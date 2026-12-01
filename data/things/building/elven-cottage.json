@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-storey elven cottage of white carved stone and pale wood posts with curving brackets, under curved grey slate eaves, vines and flowers on its walls, a pointed double door in a carved gable porch.",
+   "category": "building",
+   "condition": "new",
+   "culture": "elven",
+   "fit": "new",
+   "look": "Cobblestone Street (110560, the Grey Havens): \"a small elven village\"; its houses: The Wavecrest Tavern (110566), Well-kept House (110630), Fish Shop (110638).",
+   "placement": "An elven place's house drawn where it stands (tools/house_waves.py ELVEN_VARIANTS: a cottage by its words, else by the room's hash; house_models.py Elven_Cottage): a room's hand house_model in data/overlays/layout_hand.json.",
+   "tool": "Meshy image-to-3D meshy-t2.5 (30,000) + N1, 2026-11-30, 15 credits (first: latest, 2026-10-04, 30 credits)",
+   "when": "2026-10-04"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:elven-cottage",
+ "jobs": [
+  {
+   "at": "2026-10-04 20:01",
+   "credits": 30,
+   "job": "elven-cottage",
+   "model": "latest",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a10812-421d-71b8-b775-4b760a881c4b",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-30 16:58",
+   "credits": 15,
+   "job": "elven-cottage-t25-30k",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22d34-0cfe-7030-8ec3-e742b0c2fa19",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Cities Icons session, on Blender stills of all sides (storage cities-icons/elven) and the opened door; for the user's look",
+   "bytes": 4035904,
+   "file": "model.glb",
+   "installed": null,
+   "job": "elven-cottage",
+   "md5": "3836b9f1d7a492890eaf0b753a57d555",
+   "verdict": "replaced",
+   "when": "2026-11-30",
+   "why": "clean on every side, 2763 triangles (building 6k goal), no plate to drop; stood 12 m long because its generated door is small (1.24 m door at that size). The kept elven-house (smeared back) and elven-dwelling-latest (a 0.5 m door at house size) were not taken. Replaced 2026-11-30 (FIX.734): smeared and melted from the old 3,000-triangle remesh."
+  },
+  {
+   "by": "the Cities Icons session, on Blender stills of all sides (storage cities-icons/elven/t25) and the opened door; the user asked for it",
+   "bytes": 6614000,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-houses/Elven_Cottage.glb",
+    "pack": "props",
+    "also": [
+     {
+      "asset": "assets/town/meshy-elven/Elven_Cottage.glb",
+      "pack": "town",
+      "why": "the whole model, its door shut (tools/house_models.py's stood file, no leaf cut): an elven street's row house (bake/side_houses.py PICKS elven; 110560 Cobblestone Street S, the user's no-model room)"
+     }
+    ]
+   },
+   "job": "elven-cottage-t25-30k",
+   "md5": "eb657f70eac42051373291574ca1a774",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "FIX.734: the user, 2026-11-30, \"very high polygon count\": meshy-t2.5 Smart Topology at 30,000 (27,483 triangles, over the 12k house-shell cap by the user's word), N1 texture, from the kept 669 px picture. Clean on every side; stood 12 m long for a 1.22 m door."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

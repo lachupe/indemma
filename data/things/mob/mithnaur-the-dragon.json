@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "dragon",
+   "basis": "implied",
+   "brief": "A great dragon, side view, full body. Long scaled body of ash-grey and dark iron-coloured scales, smoky bronze belly plates, broad grey leathery wings folded, wedge-shaped horned head with bone-coloured horns, heavy clawed feet, long tail. Low-poly, muted colours, plain background.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "attack_tail",
+    "breath",
+    "fly"
+   ],
+   "colours": [
+    "ash grey",
+    "dark iron",
+    "smoky bronze belly",
+    "bone horn"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 5.0,
+   "input": {
+    "key": "mithnaur the dragon",
+    "names": [
+     "Mithnaur the Dragon"
+    ],
+    "now": {
+     "archetype": "dragon",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Mithnaur_Tripo.glb",
+     "notable": {
+      "archetype": "dragon",
+      "height": 5.0,
+      "models": [
+       "res://assets/creatures/tripo/Mithnaur_Tripo.glb",
+       "res://assets/creatures/silhouettes/dragon.tscn"
+      ],
+      "role": "notable",
+      "title": "Mithnaur"
+     },
+     "smob": true
+    },
+    "race": "dragon",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Copper ring, tower shield, ornamented sheath, The Gleaming Broadsword, adamant, fragile parchment, some gold.",
+     "location": "NOC area (see Maps)",
+     "strategy": "First go to Eoghha (4e 4n 4e 8n 12e from Rivendell moors). Say “lead dragon” (be sure he can see you). Follow his instructions (pay him like 20 gold). Meet him at crude camp (some w of slag), follow him there - he will get you to entrance and will open it. Thing is that if you get attacked while following Eoghha, he will get scared, and will stop unless you ask him again “lead dragon”, then he will want another payament and you can continue. Also he doesn't stop for bob, etc, so its better to get group at entrance and then follow him solo. (There is a bug that u can spamfollow him and he will then walk megafast to the entrance). To kill him you need group of at least 1 buffer and 4 casters. "
+    }
+   },
+   "look": "A great dragon with a long scaled body of ash-grey and dark iron scales and a paler belly. It has broad leathery wings, a horned wedge-shaped head and heavy clawed feet. It lies over its hoard in a cave beyond the slag, and the hand-made Tripo model already shows it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1a7e60265a39",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Mithnaur the Dragon",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a hand-chosen Tripo model for a super mob. Its name ('grey fire') suggests grey scales, so it is kept as it is."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mithnaur-the-dragon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mithnaur the dragon"
+ }
+}

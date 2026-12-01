@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A small stout man 1 metre tall with a round content face and curly brown hair, barefoot with furry feet, wearing an undyed linen shirt, mustard yellow waistcoat, brown knee breeches, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "talk",
+    "cower"
+   ],
+   "colours": [
+    "undyed linen",
+    "mustard yellow",
+    "brown wool",
+    "tan skin"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit merchant",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "The shopkeeper looks happy and content, and whistles a tune softly to himself. He looks as if he hates trouble in his\nshop, and would probably hide at the first sight of trouble.",
+     "gear": [
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit merchant"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A content, comfortable hobbit shopkeeper who whistles to himself. He is barefoot, in a plain waistcoat over a linen shirt and brown breeches. He looks mild and a little timid. Reuse the Adventurer body scaled to hobbit size with shopkeeper colours.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2f05efa11dd9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shopkeeper looks happy and content, and whistles a tune softly to himself",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives only his mood. The plain hobbit dress is guessed, on the Adventurer body scaled down."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-merchant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit merchant"
+ }
+}

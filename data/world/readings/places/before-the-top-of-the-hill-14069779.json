@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "before-the-top-of-the-hill-14069779",
+ "space": "space:before-the-top-of-the-hill",
+ "bundle_hash": "7d61e758eafd",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A steep, boulder-strewn hillside in Eregion where four paths meet below a hilltop, and a climb up it to the open summit. A walker comes onto the slope from the flat land, the hill path, the slopes to the east or the high cliff to the west, and climbs up and eastwards to the top of the hill, which looks out over the road, the river, the plains and the Misty Mountains far to the east.",
+ "kind": "hillside",
+ "rooms": [
+  {
+   "key": "mume:2336197",
+   "name": "Before the Top of the Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "quickly turns into a steep slope"
+  },
+  {
+   "key": "mume:6308436",
+   "name": "Top of the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This place offers the most amazing view"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2336197",
+   "exit": "up",
+   "to": "mume:6308436",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The path leads up and eastwards"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "east",
+  "evidence": [
+   "The path leads up and eastwards",
+   "leading to the top of the hill",
+   "be an experienced climber to",
+   "Down below, a small path running"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2336197",
+   "exit": "north",
+   "to": "Flat Land",
+   "what": "the slope fading into flat grassland"
+  },
+  {
+   "room": "mume:2336197",
+   "exit": "east",
+   "to": "Slopes of a Hill",
+   "what": "across the steep boulder slopes of the hill"
+  },
+  {
+   "room": "mume:2336197",
+   "exit": "south",
+   "to": "Path along the Hill",
+   "what": "down onto the grassy path below the hill"
+  },
+  {
+   "room": "mume:2336197",
+   "exit": "west",
+   "to": "High Cliff",
+   "what": "a climb onto the rocky high cliff"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws Top of the Hill one cell west of Before the Top of the Hill, but the text says the path leads up and eastwards; the drawing should follow the text and raise the summit to the east.",
+  "How high the summit stands is left open: the text asks for an experienced climber and the exit is flagged CLIMB, so check whether the rise should be deep rather than storey.",
+  "Both rooms carry the terrain MOUNTAINS while their text speaks only of a green hill with boulders; a second look should decide whether they are drawn as hill or mountain ground."
+ ]
+}

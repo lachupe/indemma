@@ -1,0 +1,1796 @@
+{
+ "name": "bruinen-shift",
+ "who": "the user, 2026-10-08",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:7517",
+   "frame": "",
+   "at": [
+    399,
+    -62,
+    0
+   ],
+   "was": [
+    400,
+    -62,
+    0
+   ],
+   "evidence": "Bend in the River Bruinen (7517) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7522",
+   "frame": "",
+   "at": [
+    400,
+    -62,
+    0
+   ],
+   "was": [
+    401,
+    -62,
+    0
+   ],
+   "evidence": "Trail (7522) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7526",
+   "frame": "",
+   "at": [
+    399,
+    -61,
+    0
+   ],
+   "was": [
+    400,
+    -61,
+    0
+   ],
+   "evidence": "The River Bruinen (7526) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7527",
+   "frame": "",
+   "at": [
+    399,
+    -60,
+    0
+   ],
+   "was": [
+    400,
+    -60,
+    0
+   ],
+   "evidence": "Bend in the River Bruinen (7527) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7528",
+   "frame": "",
+   "at": [
+    400,
+    -61,
+    0
+   ],
+   "was": [
+    401,
+    -61,
+    0
+   ],
+   "evidence": "Crossing in the Trail (7528) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7529",
+   "frame": "",
+   "at": [
+    400,
+    -60,
+    0
+   ],
+   "was": [
+    401,
+    -60,
+    0
+   ],
+   "evidence": "Ford in the River Bruinen (7529) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7530",
+   "frame": "",
+   "at": [
+    400,
+    -59,
+    0
+   ],
+   "was": [
+    401,
+    -59,
+    0
+   ],
+   "evidence": "Bend in the Trail (7530) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7531",
+   "frame": "",
+   "at": [
+    399,
+    -59,
+    0
+   ],
+   "was": [
+    400,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7531) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7532",
+   "frame": "",
+   "at": [
+    398,
+    -59,
+    0
+   ],
+   "was": [
+    399,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7532) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7533",
+   "frame": "",
+   "at": [
+    397,
+    -59,
+    0
+   ],
+   "was": [
+    398,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7533) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7534",
+   "frame": "",
+   "at": [
+    396,
+    -59,
+    0
+   ],
+   "was": [
+    397,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7534) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7535",
+   "frame": "",
+   "at": [
+    395,
+    -59,
+    0
+   ],
+   "was": [
+    396,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7535) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7536",
+   "frame": "",
+   "at": [
+    394,
+    -59,
+    0
+   ],
+   "was": [
+    395,
+    -59,
+    0
+   ],
+   "evidence": "Trail under the Cliffs (7536) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7537",
+   "frame": "",
+   "at": [
+    393,
+    -59,
+    0
+   ],
+   "was": [
+    394,
+    -59,
+    0
+   ],
+   "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7538",
+   "frame": "",
+   "at": [
+    392,
+    -59,
+    0
+   ],
+   "was": [
+    393,
+    -59,
+    0
+   ],
+   "evidence": "Trail (7538) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7539",
+   "frame": "",
+   "at": [
+    393,
+    -58,
+    0
+   ],
+   "was": [
+    394,
+    -58,
+    0
+   ],
+   "evidence": "Path near the Cliffs (7539) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7540",
+   "frame": "",
+   "at": [
+    393,
+    -57,
+    0
+   ],
+   "was": [
+    394,
+    -57,
+    0
+   ],
+   "evidence": "Bend in the Path (7540) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7541",
+   "frame": "",
+   "at": [
+    394,
+    -57,
+    0
+   ],
+   "was": [
+    395,
+    -57,
+    0
+   ],
+   "evidence": "Rocky Path (7541) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7542",
+   "frame": "",
+   "at": [
+    395,
+    -57,
+    0
+   ],
+   "was": [
+    396,
+    -57,
+    0
+   ],
+   "evidence": "Rocky and Foggy Path (7542) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7543",
+   "frame": "",
+   "at": [
+    396,
+    -57,
+    0
+   ],
+   "was": [
+    397,
+    -57,
+    0
+   ],
+   "evidence": "Rocky and Foggy Path (7543) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7544",
+   "frame": "",
+   "at": [
+    397,
+    -57,
+    0
+   ],
+   "was": [
+    398,
+    -57,
+    0
+   ],
+   "evidence": "Gentle Path (7544) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7545",
+   "frame": "",
+   "at": [
+    398,
+    -57,
+    0
+   ],
+   "was": [
+    399,
+    -57,
+    0
+   ],
+   "evidence": "Gentle Path (7545) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7546",
+   "frame": "",
+   "at": [
+    399,
+    -57,
+    0
+   ],
+   "was": [
+    400,
+    -57,
+    0
+   ],
+   "evidence": "Bend in the Path (7546) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7547",
+   "frame": "",
+   "at": [
+    399,
+    -56,
+    0
+   ],
+   "was": [
+    400,
+    -56,
+    0
+   ],
+   "evidence": "Bend in the Path (7547) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7548",
+   "frame": "",
+   "at": [
+    400,
+    -56,
+    0
+   ],
+   "was": [
+    401,
+    -56,
+    0
+   ],
+   "evidence": "Path to Angmar (7548) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7549",
+   "frame": "",
+   "at": [
+    401,
+    -56,
+    0
+   ],
+   "was": [
+    402,
+    -56,
+    0
+   ],
+   "evidence": "Path to Angmar (7549) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7550",
+   "frame": "",
+   "at": [
+    402,
+    -56,
+    0
+   ],
+   "was": [
+    403,
+    -56,
+    0
+   ],
+   "evidence": "Path to Angmar (7550) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7551",
+   "frame": "",
+   "at": [
+    402,
+    -55,
+    0
+   ],
+   "was": [
+    403,
+    -55,
+    0
+   ],
+   "evidence": "Path to Angmar (7551) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7552",
+   "frame": "",
+   "at": [
+    403,
+    -55,
+    0
+   ],
+   "was": [
+    404,
+    -55,
+    0
+   ],
+   "evidence": "Path to Angmar (7552) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7553",
+   "frame": "",
+   "at": [
+    403,
+    -54,
+    0
+   ],
+   "was": [
+    404,
+    -54,
+    0
+   ],
+   "evidence": "Path to Angmar (7553) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7554",
+   "frame": "",
+   "at": [
+    403,
+    -53,
+    0
+   ],
+   "was": [
+    404,
+    -53,
+    0
+   ],
+   "evidence": "Path to Angmar (7554) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7555",
+   "frame": "",
+   "at": [
+    393,
+    -56,
+    0
+   ],
+   "was": [
+    394,
+    -56,
+    0
+   ],
+   "evidence": "Barren Plain (7555) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7556",
+   "frame": "",
+   "at": [
+    394,
+    -56,
+    0
+   ],
+   "was": [
+    395,
+    -56,
+    0
+   ],
+   "evidence": "Barren Plain (7556) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7557",
+   "frame": "",
+   "at": [
+    394,
+    -55,
+    0
+   ],
+   "was": [
+    395,
+    -55,
+    0
+   ],
+   "evidence": "Rocky Plain (7557) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7558",
+   "frame": "",
+   "at": [
+    393,
+    -55,
+    0
+   ],
+   "was": [
+    394,
+    -55,
+    0
+   ],
+   "evidence": "Barren Plain (7558) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7559",
+   "frame": "",
+   "at": [
+    395,
+    -56,
+    0
+   ],
+   "was": [
+    396,
+    -56,
+    0
+   ],
+   "evidence": "Foggy Plain (7559) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7560",
+   "frame": "",
+   "at": [
+    396,
+    -56,
+    0
+   ],
+   "was": [
+    397,
+    -56,
+    0
+   ],
+   "evidence": "Foggy Plain (7560) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7561",
+   "frame": "",
+   "at": [
+    397,
+    -56,
+    0
+   ],
+   "was": [
+    398,
+    -56,
+    0
+   ],
+   "evidence": "Dark Forest (7561) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7562",
+   "frame": "",
+   "at": [
+    398,
+    -56,
+    0
+   ],
+   "was": [
+    399,
+    -56,
+    0
+   ],
+   "evidence": "Dark Forest (7562) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7563",
+   "frame": "",
+   "at": [
+    400,
+    -55,
+    0
+   ],
+   "was": [
+    401,
+    -55,
+    0
+   ],
+   "evidence": "Cold Plain (7563) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7564",
+   "frame": "",
+   "at": [
+    400,
+    -54,
+    0
+   ],
+   "was": [
+    401,
+    -54,
+    0
+   ],
+   "evidence": "Icy Plain (7564) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7566",
+   "frame": "",
+   "at": [
+    399,
+    -53,
+    0
+   ],
+   "was": [
+    400,
+    -53,
+    0
+   ],
+   "evidence": "Plain (7566) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7567",
+   "frame": "",
+   "at": [
+    399,
+    -54,
+    0
+   ],
+   "was": [
+    400,
+    -54,
+    0
+   ],
+   "evidence": "Icy Plain (7567) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7568",
+   "frame": "",
+   "at": [
+    394,
+    -54,
+    0
+   ],
+   "was": [
+    395,
+    -54,
+    0
+   ],
+   "evidence": "Rocky Plain (7568) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7569",
+   "frame": "",
+   "at": [
+    393,
+    -54,
+    0
+   ],
+   "was": [
+    394,
+    -54,
+    0
+   ],
+   "evidence": "Barren Plain (7569) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7570",
+   "frame": "",
+   "at": [
+    393,
+    -53,
+    0
+   ],
+   "was": [
+    394,
+    -53,
+    0
+   ],
+   "evidence": "Barren Plain (7570) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7571",
+   "frame": "",
+   "at": [
+    394,
+    -53,
+    0
+   ],
+   "was": [
+    395,
+    -53,
+    0
+   ],
+   "evidence": "Shady Plain (7571) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7572",
+   "frame": "",
+   "at": [
+    392,
+    -53,
+    0
+   ],
+   "was": [
+    393,
+    -53,
+    0
+   ],
+   "evidence": "Barren Plain (7572) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7573",
+   "frame": "",
+   "at": [
+    391,
+    -53,
+    0
+   ],
+   "was": [
+    392,
+    -53,
+    0
+   ],
+   "evidence": "Entrance to the Hillmen Village (7573) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7589",
+   "frame": "",
+   "at": [
+    397,
+    -54,
+    0
+   ],
+   "was": [
+    398,
+    -54,
+    0
+   ],
+   "evidence": "Strange-looking Hill (7589) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7590",
+   "frame": "",
+   "at": [
+    397,
+    -55,
+    0
+   ],
+   "was": [
+    398,
+    -55,
+    0
+   ],
+   "evidence": "Foggy Plain (7590) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7591",
+   "frame": "",
+   "at": [
+    396,
+    -55,
+    0
+   ],
+   "was": [
+    397,
+    -55,
+    0
+   ],
+   "evidence": "Foggy Plain (7591) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7592",
+   "frame": "",
+   "at": [
+    396,
+    -54,
+    0
+   ],
+   "was": [
+    397,
+    -54,
+    0
+   ],
+   "evidence": "Battlefield (7592) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7599",
+   "frame": "",
+   "at": [
+    402,
+    -57,
+    0
+   ],
+   "was": [
+    403,
+    -57,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7599) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7600",
+   "frame": "",
+   "at": [
+    403,
+    -57,
+    0
+   ],
+   "was": [
+    404,
+    -57,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7600) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7601",
+   "frame": "",
+   "at": [
+    403,
+    -56,
+    0
+   ],
+   "was": [
+    404,
+    -56,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7601) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7602",
+   "frame": "",
+   "at": [
+    404,
+    -56,
+    0
+   ],
+   "was": [
+    405,
+    -56,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7602) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7603",
+   "frame": "",
+   "at": [
+    404,
+    -55,
+    0
+   ],
+   "was": [
+    405,
+    -55,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7603) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7604",
+   "frame": "",
+   "at": [
+    404,
+    -54,
+    0
+   ],
+   "was": [
+    405,
+    -54,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7604) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7605",
+   "frame": "",
+   "at": [
+    405,
+    -54,
+    0
+   ],
+   "was": [
+    406,
+    -54,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7605) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7606",
+   "frame": "",
+   "at": [
+    405,
+    -53,
+    0
+   ],
+   "was": [
+    406,
+    -53,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7606) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7607",
+   "frame": "",
+   "at": [
+    400,
+    -57,
+    0
+   ],
+   "was": [
+    401,
+    -57,
+    0
+   ],
+   "evidence": "Rocky Plain (7607) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7608",
+   "frame": "",
+   "at": [
+    401,
+    -57,
+    0
+   ],
+   "was": [
+    402,
+    -57,
+    0
+   ],
+   "evidence": "End of the Cliff (7608) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7609",
+   "frame": "",
+   "at": [
+    401,
+    -58,
+    0
+   ],
+   "was": [
+    402,
+    -58,
+    0
+   ],
+   "evidence": "Northern Branch of the Bruinen (7609) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7610",
+   "frame": "",
+   "at": [
+    402,
+    -58,
+    0
+   ],
+   "was": [
+    403,
+    -58,
+    0
+   ],
+   "evidence": "Branch of the Bruinen (7610) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7611",
+   "frame": "",
+   "at": [
+    400,
+    -58,
+    0
+   ],
+   "was": [
+    401,
+    -58,
+    0
+   ],
+   "evidence": "Edge of the Cliff (7611) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7612",
+   "frame": "",
+   "at": [
+    399,
+    -58,
+    0
+   ],
+   "was": [
+    400,
+    -58,
+    0
+   ],
+   "evidence": "Cliff (7612) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7613",
+   "frame": "",
+   "at": [
+    398,
+    -58,
+    0
+   ],
+   "was": [
+    399,
+    -58,
+    0
+   ],
+   "evidence": "Cliff (7613) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7614",
+   "frame": "",
+   "at": [
+    397,
+    -58,
+    0
+   ],
+   "was": [
+    398,
+    -58,
+    0
+   ],
+   "evidence": "Rotten Forest (7614) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7615",
+   "frame": "",
+   "at": [
+    396,
+    -58,
+    0
+   ],
+   "was": [
+    397,
+    -58,
+    0
+   ],
+   "evidence": "Dark Forest (7615) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7616",
+   "frame": "",
+   "at": [
+    395,
+    -58,
+    0
+   ],
+   "was": [
+    396,
+    -58,
+    0
+   ],
+   "evidence": "Cliff (7616) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7617",
+   "frame": "",
+   "at": [
+    394,
+    -58,
+    0
+   ],
+   "was": [
+    395,
+    -58,
+    0
+   ],
+   "evidence": "Cliff (7617) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7619",
+   "frame": "",
+   "at": [
+    401,
+    -59,
+    0
+   ],
+   "was": [
+    402,
+    -59,
+    0
+   ],
+   "evidence": "Hastily Built Bridge over a River (7619) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7620",
+   "frame": "",
+   "at": [
+    402,
+    -59,
+    0
+   ],
+   "was": [
+    403,
+    -59,
+    0
+   ],
+   "evidence": "Steppes (7620) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7621",
+   "frame": "",
+   "at": [
+    403,
+    -59,
+    0
+   ],
+   "was": [
+    404,
+    -59,
+    0
+   ],
+   "evidence": "Steppes (7621) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7622",
+   "frame": "",
+   "at": [
+    403,
+    -58,
+    0
+   ],
+   "was": [
+    404,
+    -58,
+    0
+   ],
+   "evidence": "Before a Cliff (7622) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7623",
+   "frame": "",
+   "at": [
+    404,
+    -58,
+    0
+   ],
+   "was": [
+    405,
+    -58,
+    0
+   ],
+   "evidence": "Base of a Cliff (7623) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7624",
+   "frame": "",
+   "at": [
+    405,
+    -58,
+    0
+   ],
+   "was": [
+    406,
+    -58,
+    0
+   ],
+   "evidence": "Base of a Cliff (7624) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7681",
+   "frame": "",
+   "at": [
+    405,
+    -60,
+    0
+   ],
+   "was": [
+    406,
+    -60,
+    0
+   ],
+   "evidence": "Bend in the Trail (7681) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7682",
+   "frame": "",
+   "at": [
+    405,
+    -61,
+    0
+   ],
+   "was": [
+    406,
+    -61,
+    0
+   ],
+   "evidence": "Bend in the Trail (7682) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7683",
+   "frame": "",
+   "at": [
+    404,
+    -61,
+    0
+   ],
+   "was": [
+    405,
+    -61,
+    0
+   ],
+   "evidence": "Trail to the Misty Mountains (7683) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7684",
+   "frame": "",
+   "at": [
+    403,
+    -61,
+    0
+   ],
+   "was": [
+    404,
+    -61,
+    0
+   ],
+   "evidence": "Trail to the Misty Mountains (7684) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7685",
+   "frame": "",
+   "at": [
+    402,
+    -61,
+    0
+   ],
+   "was": [
+    403,
+    -61,
+    0
+   ],
+   "evidence": "Trail to the Misty Mountains (7685) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7686",
+   "frame": "",
+   "at": [
+    401,
+    -61,
+    0
+   ],
+   "was": [
+    402,
+    -61,
+    0
+   ],
+   "evidence": "Trail to the Mountains (7686) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7687",
+   "frame": "",
+   "at": [
+    401,
+    -60,
+    0
+   ],
+   "was": [
+    402,
+    -60,
+    0
+   ],
+   "evidence": "Stream Crossing (7687) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7688",
+   "frame": "",
+   "at": [
+    402,
+    -60,
+    0
+   ],
+   "was": [
+    403,
+    -60,
+    0
+   ],
+   "evidence": "Tributary of the Bruinen (7688) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7689",
+   "frame": "",
+   "at": [
+    403,
+    -60,
+    0
+   ],
+   "was": [
+    404,
+    -60,
+    0
+   ],
+   "evidence": "Tributary of the Bruinen (7689) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7690",
+   "frame": "",
+   "at": [
+    404,
+    -60,
+    0
+   ],
+   "was": [
+    405,
+    -60,
+    0
+   ],
+   "evidence": "Tributary of the Bruinen (7690) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7691",
+   "frame": "",
+   "at": [
+    404,
+    -59,
+    0
+   ],
+   "was": [
+    405,
+    -59,
+    0
+   ],
+   "evidence": "Tributary of the Bruinen (7691) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7730",
+   "frame": "",
+   "at": [
+    404,
+    -57,
+    0
+   ],
+   "was": [
+    405,
+    -57,
+    0
+   ],
+   "evidence": "Small Hut (7730) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7731",
+   "frame": "",
+   "at": [
+    405,
+    -57,
+    0
+   ],
+   "was": [
+    406,
+    -57,
+    0
+   ],
+   "evidence": "Craggy Plateau (7731) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7732",
+   "frame": "",
+   "at": [
+    405,
+    -56,
+    0
+   ],
+   "was": [
+    406,
+    -56,
+    0
+   ],
+   "evidence": "Some Woods (7732) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7733",
+   "frame": "",
+   "at": [
+    405,
+    -55,
+    0
+   ],
+   "was": [
+    406,
+    -55,
+    0
+   ],
+   "evidence": "Some Woods (7733) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7972",
+   "frame": "",
+   "at": [
+    406,
+    -44,
+    0
+   ],
+   "was": [
+    407,
+    -42,
+    0
+   ],
+   "evidence": "Rock Face (7972) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7980",
+   "frame": "",
+   "at": [
+    405,
+    -45,
+    0
+   ],
+   "was": [
+    406,
+    -45,
+    0
+   ],
+   "evidence": "Broken Forest (7980) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7981",
+   "frame": "",
+   "at": [
+    405,
+    -46,
+    0
+   ],
+   "was": [
+    406,
+    -46,
+    0
+   ],
+   "evidence": "Broken Forest (7981) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7982",
+   "frame": "",
+   "at": [
+    406,
+    -46,
+    0
+   ],
+   "was": [
+    407,
+    -46,
+    0
+   ],
+   "evidence": "Broken Forest (7982) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7983",
+   "frame": "",
+   "at": [
+    404,
+    -45,
+    0
+   ],
+   "was": [
+    405,
+    -45,
+    0
+   ],
+   "evidence": "Broken Forest (7983) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7984",
+   "frame": "",
+   "at": [
+    404,
+    -46,
+    0
+   ],
+   "was": [
+    405,
+    -46,
+    0
+   ],
+   "evidence": "Broken Forest (7984) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7985",
+   "frame": "",
+   "at": [
+    403,
+    -46,
+    0
+   ],
+   "was": [
+    404,
+    -46,
+    0
+   ],
+   "evidence": "Broken Forest (7985) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7986",
+   "frame": "",
+   "at": [
+    403,
+    -45,
+    0
+   ],
+   "was": [
+    404,
+    -45,
+    0
+   ],
+   "evidence": "Broken Forest (7986) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17774",
+   "frame": "",
+   "at": [
+    404,
+    -49,
+    0
+   ],
+   "was": [
+    405,
+    -49,
+    0
+   ],
+   "evidence": "Windswept Heights (17774) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17775",
+   "frame": "",
+   "at": [
+    405,
+    -49,
+    0
+   ],
+   "was": [
+    406,
+    -49,
+    0
+   ],
+   "evidence": "Windswept Heights (17775) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17776",
+   "frame": "",
+   "at": [
+    406,
+    -49,
+    0
+   ],
+   "was": [
+    407,
+    -49,
+    0
+   ],
+   "evidence": "Windswept Heights (17776) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17777",
+   "frame": "",
+   "at": [
+    406,
+    -50,
+    0
+   ],
+   "was": [
+    407,
+    -50,
+    0
+   ],
+   "evidence": "Windswept Heights (17777) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17778",
+   "frame": "",
+   "at": [
+    405,
+    -50,
+    0
+   ],
+   "was": [
+    406,
+    -50,
+    0
+   ],
+   "evidence": "Windswept Heights (17778) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17779",
+   "frame": "",
+   "at": [
+    404,
+    -50,
+    0
+   ],
+   "was": [
+    405,
+    -50,
+    0
+   ],
+   "evidence": "Windswept Heights (17779) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17780",
+   "frame": "",
+   "at": [
+    403,
+    -50,
+    0
+   ],
+   "was": [
+    404,
+    -50,
+    0
+   ],
+   "evidence": "Windswept Heights (17780) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17781",
+   "frame": "",
+   "at": [
+    403,
+    -47,
+    0
+   ],
+   "was": [
+    404,
+    -47,
+    0
+   ],
+   "evidence": "Broken Forest (17781) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:17782",
+   "frame": "",
+   "at": [
+    406,
+    -45,
+    0
+   ],
+   "was": [
+    407,
+    -45,
+    0
+   ],
+   "evidence": "Broken Forest (17782) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:116266",
+   "frame": "",
+   "at": [
+    400,
+    -53,
+    0
+   ],
+   "was": [
+    401,
+    -53,
+    0
+   ],
+   "evidence": "Icy Plain (116266) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:119470",
+   "frame": "",
+   "at": [
+    405,
+    -59,
+    0
+   ],
+   "was": [
+    406,
+    -59,
+    0
+   ],
+   "evidence": "Tributary of the Bruinen (119470) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\")"
+  },
+  {
+   "room": "map:7515",
+   "frame": "",
+   "at": [
+    397.75,
+    -62,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "was": [
+    398,
+    -62,
+    0
+   ],
+   "evidence": "The River Bruinen (7515), the west half of its cell (398,-62): squeezed with 7516, so that the bend (7517) can stand one cell west (the user, 2026-10-08: \"at the river, there two river rooms need to be compressed and squashed\")"
+  },
+  {
+   "room": "map:7516",
+   "frame": "",
+   "at": [
+    398.25,
+    -62,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "was": [
+    399,
+    -62,
+    0
+   ],
+   "evidence": "The River Bruinen (7516), the east half of 7515's cell (398,-62): it gives its own cell to the bend (7517) (the user, 2026-10-08: \"at the river, there two river rooms need to be compressed and squashed\")"
+  },
+  {
+   "room": "map:7625",
+   "frame": "",
+   "at": [
+    405.833,
+    -58,
+    0
+   ],
+   "size": [
+    0.666,
+    1
+   ],
+   "was": [
+    408,
+    -55,
+    0
+   ],
+   "evidence": "Base of a Cliff (7625) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\")"
+  },
+  {
+   "room": "map:7626",
+   "frame": "",
+   "at": [
+    406.5,
+    -58,
+    0
+   ],
+   "size": [
+    0.666,
+    1
+   ],
+   "was": [
+    409,
+    -55,
+    0
+   ],
+   "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\")"
+  },
+  {
+   "room": "map:7627",
+   "frame": "",
+   "at": [
+    407.167,
+    -58,
+    0
+   ],
+   "size": [
+    0.666,
+    1
+   ],
+   "was": [
+    410,
+    -55,
+    0
+   ],
+   "evidence": "Base of a Cliff (7627) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\")"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  7519,
+  7522,
+  7517,
+  7624,
+  7628,
+  7681,
+  7682,
+  119470,
+  7693,
+  7735,
+  7680
+ ]
+}

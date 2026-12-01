@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A plump middle-aged village woman standing in neutral A-pose, full body, plain background. Brown hair under a white linen cap, worried round face. Long dun brown wool dress, faded red wool shawl, plain undyed apron, simple leather shoes. Muted earthy colours, low-poly.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "dun brown",
+    "undyed linen",
+    "faded madder red",
+    "oatmeal wool"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "Her zone is not given, so making her a Bree-woman rests only on her surname."
+   ],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "mrs. brown",
+    "names": [
+     "Mrs. Brown"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "Mrs. Brown is here, looking for her husband."
+    ]
+   },
+   "look": "A plump middle-aged Bree-land housewife with brown hair pinned under a linen cap and a worried, searching face. She wears a long dun wool dress, a shawl and a plain apron. Her hands are empty and she glances about anxiously.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a0bd7217ee37",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Mrs. Brown is here, looking for her husband.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The male Hunter model was picked by her name, so she needs a woman's body; her surname is a Bree name and she is searching for her husband."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mrs-brown",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mrs. brown"
+ }
+}

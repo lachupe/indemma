@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plain unglazed tan earthenware cup without handle, filled with clear light brown tea, slightly worn rim, side view, plain background",
+   "category": "container",
+   "colours": [
+    "earthy tan",
+    "translucent amber brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cup's material is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This cup is full of a transparent liquid with a brown hue. It smells slightly sweet, though with a faint, earthy undertone.",
+    "flags": [
+     "Thistle-tea"
+    ],
+    "identify": "potion",
+    "key": "cup of thistle tea",
+    "keywords": [
+     "potion",
+     "thistle",
+     "tea",
+     "thistle-tea",
+     "thistle-potion",
+     "cup"
+    ],
+    "names": [
+     "a cup of thistle tea"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small plain earthenware cup filled with clear, brown-tinted tea. The surface is simple and unglazed. The rim shows slight wear.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1872504c5a0a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "full of a transparent liquid with a brown hue",
+   "shown": "in hand",
+   "size_m": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text names a cup full of a transparent liquid with a brown hue. The tea colour is stated, and the clay cup is a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cup-of-thistle-tea",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cup of thistle tea"
+ }
+}

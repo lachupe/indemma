@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.1005"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "0bb29a953856e9b73168ec617e9bed62"
+requested_at: "2026-11-18T22:42:17Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1005 — this cave to the east could be a bit bigger
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "14960",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "14960"
+  },
+  "created_at": "2026-11-18T22:42:17Z",
+  "description": "this cave to the east could be a bit bigger",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "0bb29a953856e9b73168ec617e9bed62",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          364,
+          -162
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          364,
+          -162,
+          21.3994560241699
+        ]
+      },
+      "key": "mume:11270315",
+      "map_id": "14960",
+      "mmapper_cell": [
+        368,
+        -162,
+        0
+      ],
+      "name": "Icy Ledge"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-18T22:42:22.707Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

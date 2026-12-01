@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy round shield, face covered in blackened hammered iron plates, crude domed iron boss, plain iron rim, rough dull surface, front view, upright, plain light grey background",
+   "category": "shield",
+   "colours": [
+    "soot black",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "With no description, its shape, size and maker are unknown; its weight of about 7 kg suggests a heavy shield."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Evil",
+     "Anti-good",
+     "Anti-neutral"
+    ],
+    "key": "blackened shield",
+    "keywords": [],
+    "names": [
+     "blackened shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 704
+   },
+   "kit": "shield",
+   "look": "A heavy round shield of iron-faced wood, its face darkened and blackened. It has a plain iron rim and a crude domed boss, and is roughly hammered.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "366ce618dcee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "blackened shield",
+   "shown": "on back",
+   "size_m": [
+    0.7,
+    0.7,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "It has no examine text; only its name and its evil, anti-good flags hint at a dark, likely orcish make. The stock shield darkened will do."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackened-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackened shield"
+ }
+}

@@ -1,0 +1,6 @@
+# gdformat (report only in tools/quick_gate.sh; never run on the tree): the same line limit as gdlintrc.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  native: null
+line_length: 200

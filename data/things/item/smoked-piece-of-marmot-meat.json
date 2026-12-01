@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded lump of smoked meat lying flat, firm dry dark tan outer surface with slight greasy sheen, cut side showing brown grain with thin pale fat streaks, no bone, plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "brown",
+    "dull amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "A marmot is small, so a cut weighing a couple of pounds is generous, but the weight is kept as given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of marmot meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "marmot-meat"
+    ],
+    "names": [
+     "a smoked piece of marmot meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A small, rounded lump of smoked meat with a dry, firm outer skin. The surface is an even dark tan from wood smoke, with a slightly glossy sheen where fat has rendered. The cut side shows a brown grain with thin fat streaks.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d9c472af813b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a smoked cut with a dark tan surface. It is pack food, and it is made a little smaller to suit a small animal."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-marmot-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of marmot meat"
+ }
+}

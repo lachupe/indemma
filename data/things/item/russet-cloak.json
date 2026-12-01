@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long cloak laid out flat, finely woven deep reddish-brown wool with thin darker brown threads and tiny silver-grey flecks in the weave, simple cut with small collar and plain dark metal clasp at the throat, soft folds, slightly rubbed hem, plain background.",
+   "category": "cloak",
+   "colours": [
+    "deep reddish-brown",
+    "dark brown",
+    "silver-grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fibre is only called 'finely-woven fabric', so wool is an assumption."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "used",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The cloak is made from a finely-woven fabric of a deep reddish-brown colour. Thin strands of darker browns, and minute flecks of silver-grey lend to the fabric a richer look, which complements the superior workmanship and subtle styling of the garment.",
+    "flags": [
+     "Magic",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "russet cloak",
+    "keywords": [
+     "cloak",
+     "russet",
+     "russet-cloak"
+    ],
+    "names": [
+     "a russet cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A full-length cloak of finely woven cloth in deep reddish-brown, cut simply with a modest collar and a plain clasp at the throat. Thin darker-brown threads run through the weave, with tiny silver-grey flecks giving a quiet tweed-like richness. It shows light use, with soft folds and slightly rubbed edges.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "151365cad4a3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a deep reddish-brown colour. Thin strands of darker browns, and minute flecks of silver-grey",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.7,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The description gives a specific colour and weave with darker strands and silver-grey flecks. No stock kit covers cloaks, and the magic is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:russet-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "russet cloak"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight wooden lance about three metres long, laid flat, side view, plain background. A single smooth pale brown pole of stripped branch wood, slightly irregular, tapering to a point capped with a simple conical sheath of dull grey steel. No guard, no decoration.",
+   "category": "weapon",
+   "colours": [
+    "pale brown wood",
+    "dull steel grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says only that the lance is \"long\" and gives no length, so three metres is a guess."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "used",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "charging",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "This long lance has been carved from a single straight branch. One end was sharpened and covered with hardened steel.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "wood charging weapon",
+    "key": "steel-tipped lance",
+    "keywords": [
+     "lance",
+     "steel",
+     "chweapon"
+    ],
+    "names": [
+     "a steel-tipped lance"
+    ],
+    "now": {},
+    "type": "Charging Weapons",
+    "weight": 146
+   },
+   "kit": "spear",
+   "look": "A long, straight wooden lance cut from a single branch, with the bark stripped away. One end is sharpened and sheathed in a plain conical cap of hardened steel. The wood is lightly worn from use.",
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "595b478fc9bd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carved from a single straight branch",
+   "shown": "in hand",
+   "size_m": [
+    3.0,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "A plain wooden pole with a steel cap is close enough to the stock spear, lengthened. The text gives nothing more distinctive."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-tipped-lance",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel-tipped lance"
+ }
+}

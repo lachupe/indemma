@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A hawk in flight, side view, broad wings spread, russet brown back and wings, cream breast with brown bars, hooked grey beak, yellow-grey feet tucked, low-poly, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide"
+   ],
+   "colours": [
+    "russet brown",
+    "barred cream",
+    "slate grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "line:a lone hawk soars high above you",
+    "names": [],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A lone hawk soars high above you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Misty Mountains",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A lone hawk soaring high on broad wings. Scale the eagle down and recolour it with brown back and wings, a barred cream breast and a hooked grey beak.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/midgewaters.md",
+       "git_blob": "a3f5e754bd064fc4dead49f0ace426fb92e9cc2d",
+       "sha": "cdb69216f664"
+      },
+      "painting": {
+       "file": "areas/midgewaters.jpg",
+       "words_sha": "9b49a80290f2"
+      },
+      "zone": "the Midgewaters"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/misty-mountains.md",
+       "git_blob": "6eeaedbf312a329d260ae4d83e69abc34871f1d9",
+       "sha": "726b2a136f0b"
+      },
+      "painting": {
+       "file": "areas/misty-mountains.jpg",
+       "words_sha": "5962e469c01c"
+      },
+      "zone": "the Misty Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "05834fcaf86f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0044",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lone hawk soars high above you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The eagle body works for a bird of prey, but a hawk is smaller and browner."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-lone-hawk-soars-high-above-you",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a lone hawk soars high above you"
+ }
+}

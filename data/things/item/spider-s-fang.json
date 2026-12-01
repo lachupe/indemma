@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A single large curved animal fang used as a dagger, side view, laid flat, plain background. Smooth tapering hooked shape of dark glossy chitin, black shading to dull amber near the needle-sharp tip, thick root end wrapped with a few turns of dark brown leather as a grip. Scratches along the base. No glow, no dripping liquid.",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark brown",
+    "dull amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is unknown whether the fang has any grip or binding at all.",
+    "It may instead be a mob's natural weapon and never be wielded by a figure."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "damage": 8,
+    "description": "No examine text available.",
+    "flags": [
+     "Lev22 venom",
+     "6 charges"
+    ],
+    "key": "spider's fang",
+    "keywords": [],
+    "names": [
+     "spider's fang"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 72
+   },
+   "kit": "dagger",
+   "look": "A single great curved fang from a giant spider, used as a stabbing weapon. It is a smooth, tapering hook of dark chitin with a needle point. The thick root is wrapped in a few turns of dark leather to make a grip. The surface is glossy near the tip and dull and scratched toward the root.",
+   "material": [
+    "bone",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb3bf50c2f27",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "spider's fang",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.05,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text. The name says it is a spider's fang, and its class is piercing, so it is modelled as a fang-dagger near the dagger kit's size. The venom is left to the client's own effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spider-s-fang",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spider's fang"
+ }
+}

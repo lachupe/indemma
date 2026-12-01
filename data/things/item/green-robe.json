@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple loose ankle-length robe of rough faded green woollen cloth, wide sleeves, no pattern, a few loose threads and thin worn patches. Laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fibre is not named; wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "green robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "green"
+    ],
+    "names": [
+     "a green robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple, loose ankle-length robe with wide sleeves, made of rough plain cloth with no pattern. Loose threads and thin patches show it has been washed many times.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ad003cd09f46",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fabric of the robes is a rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a rough, patternless everyday robe with signs of many washings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green robe"
+ }
+}

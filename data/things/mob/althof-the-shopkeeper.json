@@ -1,0 +1,134 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky dwarf shopkeeper, full body, A-pose, plain background. Full brown beard, friendly round face, grey wool cap. Brown and fawn chequered shirt, plain dun trousers, plain leather belt, black padded boots, small iron ring. Holds a large iron key. No armour. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "shop key"
+   ],
+   "clips": [
+    "work",
+    "carry"
+   ],
+   "colours": [
+    "grey wool",
+    "brown and fawn chequer",
+    "dun brown",
+    "black leather"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "althof the shopkeeper",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "This dwarf putters happily around his shop, examining inventory and moving boxes from one pile to another. He is\nfriendly and eager to help, though a bit disorganized.",
+     "gear": [
+      "a shop key (held)",
+      "a grey wool hat (worn on head)",
+      "a chequered shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a black pair of padded boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Althof the shopkeeper"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable althof",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "Althof the shopkeeper is here, examining his inventory."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A stocky, cheerful dwarf shopkeeper with a full brown beard, wearing a grey wool hat. He has a chequered shirt, plain pants, a plain leather belt, black padded boots and a ring on one finger, with a shop key in his hand. He putters about his shop, shifting boxes from pile to pile. He should use the dwarf body re-dressed in these plain clothes, not the human blacksmith.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6adb1d8cf05c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This dwarf putters happily around his shop, examining inventory and moving boxes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says 'This dwarf', so the human blacksmith body is wrong. The dwarf body dressed in his listed gear fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:althof-the-shopkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "althof the shopkeeper"
+ }
+}

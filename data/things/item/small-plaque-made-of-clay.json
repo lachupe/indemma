@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat rectangular tablet of baked terracotta clay with slightly rounded corners, lying flat on a plain light background, seen from above at an angle. Its face is carved with rows of small cut lines and marks. Fired hard, with a few chipped corners. Terracotta, dull ochre and dark brown in the grooves.",
+   "category": "other",
+   "colours": [
+    "terracotta",
+    "dull ochre",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the plaque's shape, so a rectangle is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This clay plaque has been carved and then baked to preserve what appears to be a medical formula.",
+    "flags": [
+     "Herblore - Venom"
+    ],
+    "key": "small plaque made of clay",
+    "keywords": [
+     "plaque",
+     "clay",
+     "formula",
+     "note"
+    ],
+    "names": [
+     "a small plaque made of clay"
+    ],
+    "now": {},
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A small, flat rectangular tablet of baked clay with slightly rounded corners and edges. Its face is carved with rows of small cut lines and marks recording a medical formula. It is fired hard, with a few chips at the corners.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "33ac107450cb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This clay plaque has been carved and then baked",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a carved, baked clay plaque bearing a medical formula; at four pounds it is a sizeable tablet, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-plaque-made-of-clay",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small plaque made of clay"
+ }
+}

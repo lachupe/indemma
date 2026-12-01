@@ -1,0 +1,56 @@
+{
+ "prompt": "pr-1",
+ "place": "well-kept-barn-915729",
+ "space": "space:well-kept-barn",
+ "bundle_hash": "1f88bf006c12",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small timber farmstead on the plains: from the Farmed Fields to the west large doors lead into a clean plank barn with stalls, a haystack and a cart, a small door leads east into the wooden farmhouse with its vegetable store and kitchen, and its front door opens east onto the dusty path.",
+ "kind": "farmstead",
+ "rooms": [
+  {
+   "key": "mume:4645439",
+   "name": "Well-kept Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of the barn are made of broad planks"
+  },
+  {
+   "key": "mume:5291505",
+   "name": "Wooden Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "separated partly by a wall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a small door leading to the\nliving quarters"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4645439",
+   "exit": "west",
+   "to": "Farmed Fields",
+   "what": "the barn's large doors onto the fields"
+  },
+  {
+   "room": "mume:5291505",
+   "exit": "east",
+   "to": "Bend in the Dusty Path",
+   "what": "the farmhouse's front door onto its yard and the dusty path"
+  }
+ ],
+ "doubts": [
+  "The barn names large doors at one end and a small door to the living quarters at the other, which fits west to the fields and east to the farmhouse; check that the drawing puts the large barn doors on the field side.",
+  "The farmhouse room's own text never names its material; that it is of thick wooden planks painted red and orange comes from the Bend in the Dusty Path, so the drawing should take its look from there."
+ ]
+}

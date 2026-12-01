@@ -1,0 +1,39 @@
+---
+id: "FIX.472"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "live"
+stage_note: "landed on main: 6960254d8 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# FIX.472 — Live-play manual: run.sh timeout kills the driver; --no-profile skips the character's aliases
+## Goal and scope
+
+The live checks found two traps the manual did not name: run.sh wraps script runs in `timeout` (INDEMMA_TIMEOUT, 900 s), so the driver dies after 15 minutes and leaves the character linkless; `--no-profile` loads none of the character's aliases/bindings (an alias reached MUME raw). Evidence: `storage-notes/live-checks-2026-11-12/NOTES.md`, `storage-notes/live-checks-2026-11-12/11-aliases-tab.png`, `storage-notes/live-checks-2026-11-12/12-socials.png` (arch).
+Files: docs/manual/live-play.md.
+
+## Acceptance
+
+- The manual's driver command carries INDEMMA_TIMEOUT=0 and a Trap paragraph says why.
+- It says what --no-profile leaves out and how a profile could be played (untried, FEAT.264), and lists the driver's gaps.
+
+## Validation
+
+Docs only; handover_check.
+
+## Decisions and evidence
+
+- The profile route (copy the character's profile and rules files into the sandbox's user://, start with --profile=<name>) is untried: verifying it is part of FEAT.264.
+
+## Handoff / resume
+
+Updated: 2026-11-12, ThinkPad live-windows worker
+Commit: branch fix/live-windows-1112
+Implemented: see Acceptance
+Validation: quick_gate + handover_check on arch (see the PLEASE LAND line)
+Next action: land; next live check confirms it in the game
+Blockers / unverified: no live re-check (no live tests in this package)

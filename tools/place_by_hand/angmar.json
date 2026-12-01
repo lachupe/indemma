@@ -1,0 +1,54 @@
+{
+	"name": "angmar",
+	"who": "the user, 2026-10-03",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:inside-a-towering-keep": {
+			"name": "Inside a Towering Keep",
+			"rooms": [
+				"map:102812",
+				"map:102814",
+				"map:102815",
+				"map:102844",
+				"map:102846",
+				"map:102847",
+				"map:102807",
+				"map:102813"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a tower to the lifted-house recipe, the user's answer 4): Inside a Towering Keep (102812, 436,-125) south of the Burning Stakes, with the Ceremonial Hall up from it (MMapper: 436,-120) and the rooms beyond, and A Dark Basement down from it (MMapper: 436,-128), straight over and under it at full size in their own cells, as the Fishnet Reception (1768) over its inn; with the Burning Stakes before it and the keep's east room, all in their own cells, entered from the Dark Road (102806); it was a tower frame drawn as a door",
+			"front": "map:102806 south",
+			"portals": {
+				"map:102806 south": {
+					"own": true
+				}
+			}
+		},
+		"space:inside-a-towering-keep-2": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Towering Keep's storeys are the lifted house stack:map:102812 in the keep's own cell: the rules' tower frame rejected (the user's answer 4)"
+		},
+		"space:descending-stairs": {
+			"name": "Descending Stairs",
+			"rooms": [
+				"map:102851",
+				"map:102852"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Dank Dungeon (MMapper: 440,-128) straight under the Descending Stairs (102851, 440,-126) it is down from, a storey below in the stairs' own cell as the Fishnet Reception (1768) is over its inn; it stood on a storey of the instance, drawn only when the body is down there",
+			"front": "map:102850 south",
+			"portals": {
+				"map:102850 south": {
+					"own": true
+				}
+			}
+		}
+	},
+	"watch": [
+		102807.0,
+		102806.0,
+		102813.0,
+		102850.0
+	]
+}

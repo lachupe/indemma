@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a sleeveless fitted vest laid flat, fine crimson silk with a soft sheen, front opening with small plain buttons, soft creases, plain background, front view",
+   "category": "clothing",
+   "colours": [
+    "crimson",
+    "dark red",
+    "dull brass"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and fastenings are not described; the buttons are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "crimson vest",
+    "keywords": [
+     "vest",
+     "crimson"
+    ],
+    "names": [
+     "a crimson vest"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, close-fitting vest of fine silk, dyed crimson, closing at the front. The cloth is good but has been worn for some time, with soft creases.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9786e3fd15b2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says only fine, expensive silk, and the name gives crimson. Its age is seasoned and hard to mend, so it reads as used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson vest"
+ }
+}

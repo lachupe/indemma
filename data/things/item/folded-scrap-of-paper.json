@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small folded scrap of old paper, top view, plain background. Rectangle folded once in half with a wide rough worn crease, frayed uneven edges, smooth flat faces. Yellowed cream paper with pale brown age stains, no writing visible.",
+   "category": "other",
+   "colours": [
+    "yellowed cream",
+    "pale brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "This small scrap of paper has been folded in two. The edges are frayed with signs of age, but the sides are smooth, indicating it has been kept pressed in a wallet or book. The crease is rough and wide, the result of many folds over the years.",
+    "flags": [
+     "Herblore - Thistle-tea"
+    ],
+    "key": "folded scrap of paper",
+    "keywords": [
+     "paper",
+     "scrap",
+     "recipe"
+    ],
+    "names": [
+     "a folded scrap of paper"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small scrap of paper folded once in two, with a wide, rough crease. The edges are frayed with age, but the faces are flat and smooth from being kept pressed. The paper is yellowed.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d8d65f222858",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small scrap of paper has been folded in two. The edges are frayed with signs of age",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.07,
+    0.002
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small paper folded in two, with frayed edges, smooth sides and a worn crease. It is a recipe kept in a pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:folded-scrap-of-paper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "folded scrap of paper"
+ }
+}

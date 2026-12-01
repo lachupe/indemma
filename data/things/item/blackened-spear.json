@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An all-metal spear, long straight shaft of dull matte black metal, head of bright silver metal with serrated edges and a sharp point, plain socket joining head to shaft, side view, laid flat, plain light grey background",
+   "category": "weapon",
+   "colours": [
+    "dull black",
+    "bright silver"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Its maker and culture are not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "well-maintained",
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "silver",
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.8,
+    "description": "Almost six feet tall, and rather heavy for a spear, this odd weapon is made entirely out of metal. The shaft is created out of a black, dull metal which hardly reflects any light. A bright contrast is the serrated head, sparkling and glittering silver, whose point is lethally sharp.",
+    "flags": [
+     "Eff vs riding",
+     "Magic",
+     "Eff vs spirit/spell"
+    ],
+    "identify": "silver and metal stabbing weapon",
+    "key": "blackened spear",
+    "keywords": [
+     "spear",
+     "blackened",
+     "stweapon"
+    ],
+    "names": [
+     "a blackened spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 261
+   },
+   "kit": "spear",
+   "look": "An all-metal spear almost six feet long. Its shaft is a dull black metal that hardly reflects light. It is tipped by a bright silver, serrated leaf-shaped head with a sharp point, and is heavy for its kind.",
+   "material": [
+    "iron",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f881e36ddaf7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shaft is created out of a black, dull metal",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The all-metal black shaft and the serrated silver head give it a look of its own, not the stock spear's. The client adds the magic itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackened-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackened spear"
+ }
+}

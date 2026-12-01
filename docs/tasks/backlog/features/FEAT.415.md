@@ -1,0 +1,46 @@
+---
+id: "FEAT.415"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+stage_note: "landed on main: ba572cfc1 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# FEAT.415 — Login screen: choose the MMapper link, a separate patched MMapper or the built-in core
+## Goal and scope
+
+The user (2026-11-29): "Add mmapper selection to the login screen - connect to existing (patched) or builtin. Only in
+case of builtin the new sync is used."
+
+Today the link is chosen by `--link=embedded|websocket`, `run_core.sh`, or the `link` key in `user://map-loader.json`
+(ADR 0172, src/runtime/session/link_choice.gd). Add the choice to the login/start screen: **a separate patched MMapper**
+(WebSocket, its address, today's default) or **the built-in core**. The choice is kept as the `link` setting; a flag still
+wins for one run. Only the built-in core uses mumesync (FEAT.414); the separate MMapper keeps its own path machine and
+its server ids.
+
+## Acceptance
+
+- The start/login screen offers both, shows which is chosen, and remembers it.
+- Built-in without the library: the option is shown disabled with the reason.
+- The HUD link line names the side ("MMapper connected" vs the built-in core).
+
+## Validation
+
+start_screen_smoke / login_dialog_smoke extended; tools/quick_gate.sh.
+
+## Decisions and evidence
+
+ADR 0172 (one link, two transports). The user's words above.
+
+## Handoff / resume
+
+Updated: 2026-11-29 Europe/Berlin
+Commit: none (ticket only)
+Implemented: nothing yet.
+Validation: none.
+Next action: the laptop's sub-session, with FEAT.414.
+Blockers / unverified: none.

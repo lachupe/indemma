@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall rectangular metal shield, front view, on a plain background. Heavy dark grey iron face with a raised plain rim and light rust corrosion toward the edges, nicks and dents. A five-pointed star inlaid in pale clear crystal at the centre, encircled by a ring of engraved angular letters, not glowing.",
+   "category": "shield",
+   "colours": [
+    "dark iron grey",
+    "rust brown",
+    "pale clear crystal"
+   ],
+   "condition": "ancient",
+   "culture": "numenorean",
+   "doubts": [
+    "The text does not say whether 'tower' means a straight rectangle or a tapered kite shape."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "two stone and eleven pounds"
+    },
+    "description": "It is made of an exceptionally heavy metal, easily capable of warding off the most fearsome blows. Its age is apparent, for there is a slight corrosion of the dark metal toward the edges and several nicks and dents mar its surface. On the front a bright, five-pointed star has been inlaid with some hard crystal, and around it, Adunaic runes proclaim a now-dead legacy.",
+    "flags": [
+     "Magic"
+    ],
+    "identify": "shield",
+    "key": "tower shield",
+    "keywords": [
+     "shield",
+     "tower",
+     "large"
+    ],
+    "names": [
+     "a tower shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1716
+   },
+   "kit": "shield",
+   "look": "A tall rectangular shield of heavy dark metal with a slightly curved face and a raised plain rim. At its centre is a five-pointed star inlaid in pale hard crystal, circled by a band of engraved angular runes. The edges are lightly corroded and the face is marred by nicks and dents.",
+   "material": [
+    "iron",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5edbfe77ceb5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a bright, five-pointed star has been inlaid with some hard crystal",
+   "shown": "in hand",
+   "size_m": [
+    0.65,
+    1.3,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The inlaid star and the Adunaic runes of a dead legacy mark it as old Númenórean work with a device of its own. It is shown aged even though consider says new."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tower-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tower shield"
+ }
+}

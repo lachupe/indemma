@@ -1,0 +1,1818 @@
+{
+ "name": "abr-troll-caverns",
+ "who": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\"",
+ "rooms": [
+  {
+   "room": "map:118889",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.5,
+    -122.5,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Expansive Cavern grown to 2 x 2 cells: its words make it a great cavern",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:118902",
+   "frame": "space:the-troll-caves",
+   "at": [
+    378.5,
+    -124.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Lofty Cavern grown to 2 x 2 cells: its words make it a great cavern",
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "room": "map:118907",
+   "frame": "space:the-troll-caves",
+   "at": [
+    376.5,
+    -122.5,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Luminous Cave grown to 2 x 2 cells: its words make it a great cavern",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:118863",
+   "frame": "space:the-troll-caves",
+   "at": [
+    390.0,
+    -111.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118864",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -111.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118865",
+   "frame": "space:the-troll-caves",
+   "at": [
+    388.0,
+    -111.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118866",
+   "frame": "space:the-troll-caves",
+   "at": [
+    388.0,
+    -112.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118867",
+   "frame": "space:the-troll-caves",
+   "at": [
+    388.0,
+    -113.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118868",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -113.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118869",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -113.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118870",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -114.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118871",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -115.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118872",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -116.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118873",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -116.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118874",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -115.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118875",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -115.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118876",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -115.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118880",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -117.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118881",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -118.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118882",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -118.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118883",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -119.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118884",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -119.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118885",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -120.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118886",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -120.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118887",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -123.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118888",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -123.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118890",
+   "frame": "space:the-troll-caves",
+   "at": [
+    388.0,
+    -123.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118891",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -125.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118892",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -120.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118893",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -125.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118894",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -125.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118895",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -123.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118896",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -125.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118897",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -125.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118898",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -125.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118899",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -125.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118900",
+   "frame": "space:the-troll-caves",
+   "at": [
+    381.0,
+    -125.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118901",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -125.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118910",
+   "frame": "space:the-troll-caves",
+   "at": [
+    375.0,
+    -126.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118912",
+   "frame": "space:the-troll-caves",
+   "at": [
+    375.0,
+    -127.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118919",
+   "frame": "space:the-troll-caves",
+   "at": [
+    375.0,
+    -129.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118920",
+   "frame": "space:the-troll-caves",
+   "at": [
+    374.0,
+    -129.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118921",
+   "frame": "space:the-troll-caves",
+   "at": [
+    373.0,
+    -129.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118922",
+   "frame": "space:the-troll-caves",
+   "at": [
+    372.0,
+    -129.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118923",
+   "frame": "space:the-troll-caves",
+   "at": [
+    375.0,
+    -130.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118924",
+   "frame": "space:the-troll-caves",
+   "at": [
+    374.0,
+    -130.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118925",
+   "frame": "space:the-troll-caves",
+   "at": [
+    374.0,
+    -131.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118926",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -127.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118927",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -127.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118928",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -127.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118929",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -128.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118930",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -131.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118931",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -131.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118932",
+   "frame": "space:the-troll-caves",
+   "at": [
+    362.0,
+    -131.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118934",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -132.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118935",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -131.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118936",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -132.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118937",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -132.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118938",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -132.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118939",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -130.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118940",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -133.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118941",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -134.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118942",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118943",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -134.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118944",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118945",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -136.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118946",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -136.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118947",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -136.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118948",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118949",
+   "frame": "space:the-troll-caves",
+   "at": [
+    362.0,
+    -136.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118950",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -137.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118951",
+   "frame": "space:the-troll-caves",
+   "at": [
+    362.0,
+    -136.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118952",
+   "frame": "space:the-troll-caves",
+   "at": [
+    362.0,
+    -137.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118953",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -137.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118954",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -138.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118956",
+   "frame": "space:the-troll-caves",
+   "at": [
+    370.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:118957",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -129.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119110",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -139.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119111",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -138.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119113",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -138.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119114",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -138.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119120",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -138.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119121",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -137.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119122",
+   "frame": "space:the-troll-caves",
+   "at": [
+    367.0,
+    -138.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119123",
+   "frame": "space:the-troll-caves",
+   "at": [
+    367.0,
+    -139.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119124",
+   "frame": "space:the-troll-caves",
+   "at": [
+    368.0,
+    -138.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119125",
+   "frame": "space:the-troll-caves",
+   "at": [
+    368.0,
+    -137.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119126",
+   "frame": "space:the-troll-caves",
+   "at": [
+    368.0,
+    -137.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119127",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -137.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119128",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -137.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119129",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -138.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119130",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -136.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119131",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -138.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119132",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -139.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119133",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -135.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119134",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -135.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119135",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -134.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119136",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -133.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119137",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -136.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119138",
+   "frame": "space:the-troll-caves",
+   "at": [
+    381.0,
+    -136.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119139",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -136.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119140",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -135.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119141",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119142",
+   "frame": "space:the-troll-caves",
+   "at": [
+    381.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119143",
+   "frame": "space:the-troll-caves",
+   "at": [
+    381.0,
+    -134.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119146",
+   "frame": "space:the-troll-caves",
+   "at": [
+    375.0,
+    -134.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119150",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -131.0,
+    -4.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119151",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -131.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119152",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -133.0,
+    -5.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119178",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -135.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119179",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -135.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119180",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -135.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119181",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -136.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119182",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -134.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119183",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -134.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119184",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -134.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119185",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -133.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119186",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -133.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119187",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -133.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119188",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -132.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119189",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -131.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119190",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -130.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119191",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -130.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119192",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -131.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119193",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -131.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119194",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -131.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119195",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -130.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119196",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -132.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119197",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -132.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119199",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -136.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119200",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -133.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119201",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -133.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119202",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -132.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119203",
+   "frame": "space:the-troll-caves",
+   "at": [
+    384.0,
+    -134.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119205",
+   "frame": "space:the-troll-caves",
+   "at": [
+    388.0,
+    -125.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119207",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -125.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119208",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -123.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119209",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -120.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119210",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -126.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119211",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -126.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119212",
+   "frame": "space:the-troll-caves",
+   "at": [
+    385.0,
+    -127.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119213",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -127.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119214",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -120.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119250",
+   "frame": "space:the-troll-caves",
+   "at": [
+    381.0,
+    -129.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119251",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -129.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119252",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119254",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -128.0,
+    -4.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119255",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -127.0,
+    -4.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119256",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -126.0,
+    -4.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119261",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -126.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119268",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -130.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119269",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -131.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119270",
+   "frame": "space:the-troll-caves",
+   "at": [
+    368.0,
+    -130.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119271",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -132.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119272",
+   "frame": "space:the-troll-caves",
+   "at": [
+    370.0,
+    -132.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119273",
+   "frame": "space:the-troll-caves",
+   "at": [
+    370.0,
+    -132.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119274",
+   "frame": "space:the-troll-caves",
+   "at": [
+    371.0,
+    -132.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119275",
+   "frame": "space:the-troll-caves",
+   "at": [
+    370.0,
+    -133.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119276",
+   "frame": "space:the-troll-caves",
+   "at": [
+    370.0,
+    -134.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119277",
+   "frame": "space:the-troll-caves",
+   "at": [
+    371.0,
+    -134.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119278",
+   "frame": "space:the-troll-caves",
+   "at": [
+    371.0,
+    -133.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119279",
+   "frame": "space:the-troll-caves",
+   "at": [
+    369.0,
+    -128.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119280",
+   "frame": "space:the-troll-caves",
+   "at": [
+    368.0,
+    -128.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119281",
+   "frame": "space:the-troll-caves",
+   "at": [
+    367.0,
+    -128.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119282",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -128.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119283",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -127.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119284",
+   "frame": "space:the-troll-caves",
+   "at": [
+    366.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119285",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119286",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119287",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -130.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119288",
+   "frame": "space:the-troll-caves",
+   "at": [
+    367.0,
+    -129.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119290",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -138.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119293",
+   "frame": "space:the-troll-caves",
+   "at": [
+    363.0,
+    -139.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119334",
+   "frame": "space:the-troll-caves",
+   "at": [
+    383.0,
+    -129.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:119358",
+   "frame": "space:the-troll-caves",
+   "at": [
+    382.0,
+    -130.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:16165",
+   "frame": "space:the-troll-caves",
+   "at": [
+    391.0,
+    -108.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:16166",
+   "frame": "space:the-troll-caves",
+   "at": [
+    391.0,
+    -109.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:16167",
+   "frame": "space:the-troll-caves",
+   "at": [
+    391.0,
+    -110.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:16168",
+   "frame": "space:the-troll-caves",
+   "at": [
+    390.0,
+    -110.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  },
+  {
+   "room": "map:16169",
+   "frame": "space:the-troll-caves",
+   "at": [
+    389.0,
+    -110.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept"
+  }
+ ]
+}

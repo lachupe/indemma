@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A crude circlet crown made of small yellowed bones and bone shards bound together in a ring with dark leather cord, short upright finger bones and teeth around the top edge, grimy and stained, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "yellowed bone",
+    "dark brown",
+    "grimy grey"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "There is no description, so the form and the binding are a guess.",
+    "The orcish culture is inferred only from its flags."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Dark nature (free rent for orcs)",
+     "+25% leadership"
+    ],
+    "key": "crown of bones",
+    "keywords": [],
+    "names": [
+     "crown of bones"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A light crown made of small bones and bone shards bound in a ring with dark sinew or leather cord. Upright finger bones or teeth stand around the rim. It is yellowed and grimy, crude in its make.",
+   "material": [
+    "bone",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4a60fa213b9c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crown of bones",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.22,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look rests on the name. The orc flags (dark nature, anti-good) and its leadership bonus suggest an orc chieftain's crown; it weighs only a few ounces."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crown-of-bones",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crown of bones"
+ }
+}

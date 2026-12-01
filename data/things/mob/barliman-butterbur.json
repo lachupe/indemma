@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "Short fat innkeeper man, full body, neutral A-pose, plain background. Round ruddy face, balding, brown hair at the sides, clean-shaven. White linen shirt with rolled sleeves, brown wool waistcoat, long undyed linen apron to the knees, dark brown breeches, brown shoes. Holds a pewter tankard in one hand and a cloth in the other. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [
+    "pewter tankard",
+    "cloth"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "undyed linen",
+    "chestnut brown",
+    "ruddy tan",
+    "pewter grey",
+    "dark umber"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "barliman butterbur",
+    "names": [
+     "Barliman Butterbur"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable barliman-butterbur",
+     "model": "standout7/villager/Blacksmith.fbx",
+     "notable": {
+      "archetype": "man",
+      "height": 1.65,
+      "models": [
+       "res://assets/creatures/standout7/villager/Blacksmith.fbx"
+      ],
+      "role": "innkeeper",
+      "title": "Butterbur"
+     }
+    },
+    "race": "man",
+    "room": [
+     "Barliman Butterbur, the innkeeper, offers you a room in his inn."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A short, fat, red-faced innkeeper, balding with brown hair at the sides, bustling and good-natured. Keep the notable's Blacksmith body at 1.65 m and recolour it: a white linen shirt with rolled sleeves, a brown wool waistcoat, a long undyed linen apron and dark breeches. He carries a cloth or a tankard.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "261bad2f15ab",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Barliman Butterbur, the innkeeper",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable with a hand-set Blacksmith body and height, which suits a stout man. The room calls him the innkeeper, and the books make him short and fat, so only an innkeeper's apron and colours are needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:barliman-butterbur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "barliman butterbur"
+ }
+}

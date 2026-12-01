@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse laid flat, front view, plain background. Loose cut, simple round neck, hem falling to the hips. Earth brown cloth with a narrow band of simple tan stitched pattern along each sleeve. Soft, slightly creased fabric, ordinary everyday garment.",
+   "category": "clothing",
+   "colours": [
+    "earth brown",
+    "dull tan",
+    "faded cream thread"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not describe the neck or the cut, so both are guessed as plain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "brown blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "brown"
+    ],
+    "names": [
+     "a brown blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A loose, plain linen blouse with long sleeves and a simple rounded neck, cut to hang over the hips. A narrow band of simple stitched decoration runs along each sleeve. The cloth is soft from long use but whole.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "98d0181700b0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few simple decorations along the sleeves can be spotted",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it ordinary linen with simple decorations along the sleeves, and the client shows nothing today. No stock kit covers clothing, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown blouse"
+ }
+}

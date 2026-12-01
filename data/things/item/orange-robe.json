@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple loose ankle-length robe of rough faded orange cloth, wide sleeves, no pattern, a few loose threads and worn thin patches, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "faded orange",
+    "dull ochre"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game calls it new, but the text describes wear from many washings."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "orange robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "orange"
+    ],
+    "names": [
+     "an orange robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple, loose, ankle-length robe of rough plain-woven cloth with wide sleeves and no pattern. Loose threads and worn patches show it has been washed many times.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8274abec3d00",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives rough, patternless fabric with loose threads and wear from washing. The colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange robe"
+ }
+}

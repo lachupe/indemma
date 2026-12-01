@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short broad double-edged stabbing blade 46 cm long, wide at the base tapering straight to a sharp point, narrow straight steel crossguard, plain dark brown leather-wrapped grip, small round pommel, austere and unadorned, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "bright worn steel",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "new",
+   "culture": "numenorean",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "master thief (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "half a pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "A blade of Numenorean origin, approximately one and one half feet in length. It appears to be a short, stabbing weapon with a broad blade, pointed and double-edged.",
+    "identify": "metal piercing weapon",
+    "key": "double edged eket",
+    "keywords": [
+     "eket",
+     "dagger",
+     "blade",
+     "pweapon"
+    ],
+    "names": [
+     "a double edged eket"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 30
+   },
+   "kit": "dagger",
+   "look": "A short stabbing blade about a foot and a half long, broad at the base and double-edged, narrowing straight to a sharp point. It has a narrow straight crossguard, a plain leather-wrapped grip and a small round pommel. Its lines are austere and unadorned, in old Númenórean style.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cefcd262f9c5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "short, stabbing weapon with a broad blade, pointed and double-edged",
+   "shown": "in hand",
+   "size_m": [
+    0.46,
+    0.08,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a Númenórean broad, pointed, double-edged short blade a foot and a half long, longer and broader than the stock dagger. A model of its own shows its austere make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:double-edged-eket",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "double edged eket"
+ }
+}

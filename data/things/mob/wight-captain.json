@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A gaunt corpse warrior with bone-grey skin on a skeletal frame, wearing a tarnished steel breastplate, greaves and gauntlets, a broad dull silver belt, a ragged charcoal cloak and a thin tarnished circlet, holding a sword. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [
+    "sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "tarnished steel",
+    "dull silver",
+    "charcoal cloak",
+    "bone grey"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "wight captain",
+    "names": [
+     "Wight Captain"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "notable wight-captain",
+     "model": "standout7/skeleton/Skeleton.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "circlet",
+        "tint": "#d4af37"
+       },
+       {
+        "kind": "cloak",
+        "tint": "#2a2a2e"
+       }
+      ],
+      "archetype": "undead",
+      "height": 1.85,
+      "models": [
+       "res://assets/creatures/standout7/skeleton/Skeleton.fbx"
+      ],
+      "role": "notable",
+      "title": "Wight captain"
+     },
+     "smob": true
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Broad silver belt, metal plate, metal greaves, metal gauntlets and engraved silver ring - key for loading place of The Silvery Broadsword. Sword itself loads bit east of WC, at rolling plains. Dirs from ruined outlook are: 2s, 2w, 2n, w, 4s, 5e, 2n, open tangle, w, unlock crypt, open crypt, w.",
+     "location": "From OER some east from brush (there is also clover loading on the road) - 3s 2e 2n open door n 2u.",
+     "strategy": "This place is quite small, like a tower , exits are only up/down. If you are caster - make sure your armour is fresh, and shield is up! There is a bunch of bodyguards you have to kill first. Wight bodyguards are quite easy to stab and with decent weapon they need 2 stabs. Better to use sharp thorn : spirit type undeads are ineff vs wood. Even WC himself dies in 2 thorn stabs from legend thief! With an eket some stabs+some arrows. Also they die in a few sprays/dispels. Note that, you must not stand on the stairs too long, because eventually they will collapse, so if you get a message that something moves beneath your feet, then move out of room. There are 4 rooms in the tower where you can st"
+    }
+   },
+   "look": "A gaunt, desiccated corpse-warrior with grey skin drawn tight over bone. He wears a tarnished metal plate cuirass, greaves and gauntlets with a broad silver belt, under a dark tattered cloak and a thin tarnished circlet. Keep the Skeleton body and add the plate pieces and the belt.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b83c4c854b48",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Wight Captain",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable on the Skeleton with a circlet and a cloak. Its loot of a metal plate, greaves, gauntlets and a silver belt says it should also wear plate armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wight-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wight captain"
+ }
+}

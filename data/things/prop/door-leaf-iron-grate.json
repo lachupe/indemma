@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. A single iron grate door leaf, 1.2 m wide and 2.2 m tall: a square frame of thick dark iron, vertical bars about 12 cm apart, two cross bars, two hinge loops on the left edge and a heavy square lock box on the right. All bars thick and chunky, rust-dark iron. Standing upright on its lower edge, alone: no frame, no wall, no ground. Its thickness shows at the edge. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O1 / O3: barred gates of cells, sewers, mines and gaols",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:door-leaf-iron-grate",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-door-leaf-iron-grate",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4d-f7c7-769f-a745-0496049fa30a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-door-leaf-iron-grate/still_*.png) and the finish's triangle count",
+   "bytes": 2373688,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Door_Leaf_Iron_Grate.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-door-leaf-iron-grate",
+   "md5": "ea9fd1f825bf0142b21bba9a8cb0e95a",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "rust toned to dark iron (mute); about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/prop/door-leaf-iron-grate",
+   "sha256": "4750a1807983ad81a65082bfe4f2df0a17ca997796e18d0dbd5404a03da43e84",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

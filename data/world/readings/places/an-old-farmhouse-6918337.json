@@ -1,0 +1,122 @@
+{
+ "prompt": "pr-1",
+ "place": "an-old-farmhouse-6918337",
+ "space": "space:an-old-farmhouse",
+ "bundle_hash": "d7f379215253",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A shabby rustic farmhouse north of a farm yard: a ground-floor living room with a farmer, a trapdoor (the rotten board) down to an earth-floored storage cellar full of rats, and a way up to the upper floor, where a long hallway leads to the master bedroom and a child's bedroom, and a hidden ladder climbs to a low, dusty attic under the roof.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:15689175",
+   "name": "An Old Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This farmhouse is simple and rustic."
+  },
+  {
+   "key": "mume:7410238",
+   "name": "A Long Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the upper floor of this farmhouse"
+  },
+  {
+   "key": "mume:4394663",
+   "name": "A Storage Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "floor is made of hard-packed earth"
+  },
+  {
+   "key": "fp:b14e857ba4f0",
+   "name": "Master Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A large bed stands against one wall"
+  },
+  {
+   "key": "mume:7384762",
+   "name": "A Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This rustic bedroom is small"
+  },
+  {
+   "key": "mume:1069764",
+   "name": "In the Attic",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "In the Attic"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15689175",
+   "exit": "up",
+   "to": "mume:7410238",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the upper floor of this farmhouse"
+  },
+  {
+   "from": "mume:4394663",
+   "exit": "up",
+   "to": "mume:15689175",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A Storage Cellar"
+  },
+  {
+   "from": "mume:7410238",
+   "exit": "up",
+   "to": "mume:1069764",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "In the Attic"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the upper floor of this farmhouse",
+   "A Storage Cellar",
+   "In the Attic"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15689175",
+   "exit": "south",
+   "to": "A Farm Yard",
+   "what": "the farmhouse's front door onto the run-down farm yard"
+  }
+ ],
+ "doubts": [
+  "The storage cellar is earth-floored but 'constructed with storage in mind', so it is written built under_rock; whether it is dug (hewn) or walled is open, and the drawing should keep it directly under the ground-floor room, not beside it as MMapper's sheet draws it.",
+  "The front door and the hallway's bedroom doors are flagged HIDDEN although the yard's text plainly shows the farmhouse; a second look should check whether these are really secret doors or a mapping slip, since a hidden front door changes how the house opens to the yard."
+ ]
+}

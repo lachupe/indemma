@@ -1,0 +1,181 @@
+{
+ "prompt": "pr-1",
+ "place": "dirt-road-15234926",
+ "space": "space:dirt-road",
+ "bundle_hash": "018acf312f2a",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The woodland village of Archet in the Chetwood: a dirt road from the hollow way in the west winds past a pond pasture and a cherry orchard to a cobblestone square with a crooked poplar, a wishing well, a barn and the Crooked Crocus tavern. Beyond, an abandoned orchard, hawthorn hedges and hay fields on rolling hills lead to a forest clearing where a trail goes on east; cultivated hills and a mushroom patch lie south.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:3875368",
+   "name": "Dirt Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A well-worn dirt road winds through"
+  },
+  {
+   "key": "mume:9331498",
+   "name": "Small Pond among the Oaks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the reflection of the sky above"
+  },
+  {
+   "key": "mume:9115934",
+   "name": "Poplar on a Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a meticulously crafted cobblestone street"
+  },
+  {
+   "key": "mume:828799",
+   "name": "Cherry Orchard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "making for a sizeable orchard"
+  },
+  {
+   "key": "mume:8378599",
+   "name": "Wishing Well",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sits beneath a massive weeping willow"
+  },
+  {
+   "key": "mume:5396986",
+   "name": "Overgrown Green Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang from the rafters"
+  },
+  {
+   "key": "mume:6610791",
+   "name": "Cultivated Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Neatly cultivated hills of fertile soil"
+  },
+  {
+   "key": "mume:7447884",
+   "name": "Bend in the Dirt Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Deep cart tracks scar the earth"
+  },
+  {
+   "key": "mume:7964456",
+   "name": "Mushroom Patch",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Lush, well-watered fields"
+  },
+  {
+   "key": "mume:15403720",
+   "name": "The Crooked Crocus",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small tavern provides libations"
+  },
+  {
+   "key": "mume:3654535",
+   "name": "Abandoned Orchard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "winds through an abandoned orchard"
+  },
+  {
+   "key": "mume:6847827",
+   "name": "Some Bales of Hay",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "perched atop the rolling hills of Archet"
+  },
+  {
+   "key": "mume:7280563",
+   "name": "Patch of Hawthorns",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "amongst the rolling hills of Archet"
+  },
+  {
+   "key": "mume:11373051",
+   "name": "Forest Clearing",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Hardly any sky can be seen overhead"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "winds through a remote village",
+   "amongst the rolling hills of Archet"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3875368",
+   "exit": "west",
+   "to": "Hollow Way",
+   "what": "the road leaves west down a deep hollow way into the forest"
+  },
+  {
+   "room": "mume:9115934",
+   "exit": "north",
+   "to": "Thatched-roof Cottage",
+   "what": "the door of a cottage on the square"
+  },
+  {
+   "room": "mume:8378599",
+   "exit": "south",
+   "to": "Cosy Smial",
+   "what": "the door of a hobbit smial built into a hill"
+  },
+  {
+   "room": "mume:11373051",
+   "exit": "east",
+   "to": "Intersection in a Village Trail",
+   "what": "the earthen path joins the trail to Staddle and Combe"
+  }
+ ],
+ "doubts": [
+  "The Mushroom Patch says the barn 'crowns a hill to the north', so the barn and the square behind it may stand higher than the patch; no height is given and I kept one level, so the drawing should check whether to raise the village above the southern fields.",
+  "Some Bales of Hay, Patch of Hawthorns and Cultivated Hills lie on rolling hills; how high they stand against the road is not given.",
+  "The Thatched-roof Cottage and the Cosy Smial are Archet houses left outside this place while the barn and the tavern are inside; a second look should decide whether they belong to it.",
+  "The Forest Clearing is mapped as a clearing yet its text says 'Hardly any sky can be seen overhead' under a dense canopy; draw it open (SUNDEATH) but closely wooded.",
+  "The Mushroom Patch (key mume:7964456) has no sun or light flag on the map; its open sky comes from its text and its neighbours only.",
+  "The barn's 'wooden ladder leads to the barn's loft overhead' but there is no up exit; draw the loft as part of the barn, not as a room."
+ ]
+}

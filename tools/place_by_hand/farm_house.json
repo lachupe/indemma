@@ -1,0 +1,63 @@
+{
+	"name": "farm-house",
+	"who": "the user, 2026-10-11",
+	"queries": [
+		{
+			"frame": "space:barnyard",
+			"box": [
+				200.0,
+				-56.0,
+				208.0,
+				-47.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:117467",
+			"frame": "space:barnyard",
+			"fields": {
+				"door_leaves": {
+					"east": "plank"
+				}
+			},
+			"evidence": "FIX.133 the farm house by hand (the user, 2026-10-11: \"an ordinary farmhouse door, set flush in the wall\"): the Foyer's east door to the Old Farm Track (117459) a plank door in a plain wall, no kit arch (RoomSides.plank_door()). No wall kit has a doorway without an arch (the mannish kit's is a round arch), so the hand's `door_leaves` {\"east\": \"plank\"}. Undo: drop the field from mume:599319 in data/overlays/spaces.json"
+		},
+		{
+			"room": "map:117472",
+			"frame": "space:barnyard",
+			"at": [
+				205.0,
+				-51.0,
+				1.0
+			],
+			"evidence": "FIX.133 the farm house by hand (the user, 2026-10-11: \"If direction says up, it is up\"): the Large Bedroom (117472) one storey directly over the Foyer of the Farm House (117467), its way down; MMapper drew it flat two cells north (205,-49,0), and the S-7 house drew it beside the foyer at half scale. Undo: drop this line and the farm-house spec's rejection of house:map:117470"
+		},
+		{
+			"room": "map:117473",
+			"frame": "space:barnyard",
+			"at": [
+				204.0,
+				-51.0,
+				1.0
+			],
+			"evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): the Closet (117473), west of the Large Bedroom, one storey directly over the Living Room (117469); MMapper drew it flat at (204,-49,0). Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:living-room-2": {
+			"state": "rejected",
+			"evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): S-7's house of the farm (117467-117473 less the backyard) drew it at half scale anchored on the backyard 117470, beside the foyer, which it left outside at full size and sunk 1.5 to stand under the Large Bedroom (the screenshots: sky, water and land through a gap in the foyer's walls). Rejected: the farm house is drawn at full size in its own cells of the Barnyard (patch:mume:8222468), the foyer at (205,-51), the kitchen north, the living room west, the child's room north of it, the backyard west, the bedroom and closet a storey over the foyer and living room. Undo: drop this entry and the two lines of the farm-house spec"
+		}
+	},
+	"watch": [
+		117459.0,
+		117467.0,
+		117468.0,
+		117469.0,
+		117470.0,
+		117471.0,
+		117486.0,
+		117487.0
+	]
+}

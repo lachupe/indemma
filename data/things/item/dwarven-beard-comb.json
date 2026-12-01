@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy comb with close straight teeth carved from pale ivory animal horn, a squared handle covered in dull old gold engraved with small angular runic lines, heavy angular shape, laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "horn ivory",
+    "dull old gold",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "Gems and house seals are said to be common on such combs, but this one is not said to have them."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This comb is made of carved animal horn, and the handle is covered in gold. Numerous runes have been engraved into the golden handle indicating this comb was crafted in the Iron Hills, where combs like these are greatly prized. Often, Dwarven beard-combs are inlaid with gems and bear seals of the house of the owner; prized family heirlooms handed down from father to son over many generations.",
+    "key": "dwarven beard-comb",
+    "keywords": [
+     "comb",
+     "dwarven"
+    ],
+    "names": [
+     "a Dwarven beard-comb"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A sturdy comb with a row of close teeth carved from pale animal horn, set in a squared handle covered in gold. The golden handle is engraved with flat, angular runes (not shining). The gold is old and slightly dulled from long handling.",
+   "material": [
+    "horn",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "412cb242f8ca",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of carved animal horn, and the handle is covered in gold",
+   "shown": "not shown",
+   "size_m": [
+    0.14,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives carved horn teeth and a gold-covered handle engraved with runes, made in the Iron Hills, so it is dwarven work. A comb stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dwarven-beard-comb",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dwarven beard-comb"
+ }
+}

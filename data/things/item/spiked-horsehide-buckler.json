@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round wooden buckler with a central spike, three-quarter front view, plain background. A disc of dark wood about a foot across, a short sharp iron spike at the centre, lashed down by many crossing strips of brown tanned horsehide radiating over the face, edges scuffed. Two hide straps on the back for a grip. Brown leather, dark wood, dull iron.",
+   "category": "shield",
+   "colours": [
+    "brown",
+    "dark wood brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "parrying": "awful",
+     "weight_words": "nine pounds"
+    },
+    "description": "This buckler has a diameter of slightly more than a foot. Its most noticeable feature is a sharp metal spike at its centre which is bound to the circular wooden backing by numerous strips of brown, tanned horsehide. Two hide straps on the inner side provide a grip for the shield.",
+    "flags": [
+     "OB +3"
+    ],
+    "identify": "buckler",
+    "key": "spiked horsehide buckler",
+    "keywords": [
+     "buckler",
+     "spiked",
+     "horsehide",
+     "shield"
+    ],
+    "names": [
+     "a spiked horsehide buckler"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 388
+   },
+   "kit": "shield",
+   "look": "A small round buckler of wood, slightly over a foot across. A sharp metal spike stands at its centre. The spike's base is lashed to the wooden backing by many crossing strips of brown tanned horsehide that also cover the face. Two hide straps on the back form the grip. It is well-seasoned, with the hide darkened and scuffed.",
+   "material": [
+    "wood",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c03029460d91",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a sharp metal spike at its centre which is bound to the circular wooden backing by numerous strips of brown, tanned horsehide",
+   "shown": "in hand",
+   "size_m": [
+    0.33,
+    0.33,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives its size, the central spike, the wooden backing and the horsehide strapping. That is distinct enough to need a new model, even though the shield kit is the closest."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spiked-horsehide-buckler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spiked horsehide buckler"
+ }
+}

@@ -1,0 +1,7 @@
+{"schema": 1,
+ "_comment": ["The hand's word over the generated feature catalogue (data/world/features.json, tools/feature_catalogue.py; docs/tasks/height-field/features.md).",
+  "rooms: {overlay key: {add: [{kind, side, quote, why, size: {h, w, d}, shape: [...], way}], suppress: [{kind, side ('*' for every side)}]}}. An add wins over every generated entry of its kind and side; a suppression drops them. Give the reason (the user's words, the MAPEDIT id) in why."],
+ "rooms": {
+  "mume:5778698": {"suppress": [{"kind": "cliff", "side": "north",
+    "why": "MAPEDIT.959 (the user, 2026-11-18, at Musky Forest 111644: \"this room has mountain spike to the north. remove it. it even covers the exit n\"): the words' cliff rising north (\"The cliff to the north of the forest is rising almost vertically up\") stood as a flank (bake/land_features.py: a ridge either side of the walk) on the north side, whose way leads into the Hideous Den's cave, while the cell north is the Wooded Gully 116013, about 6 under the room: a lone spike 5 over the floor beside the cave mouth. Suppressed by hand (fix/ground-bumps, 2026-11-22); data/world/features.json.gz carries the suppression for this room only (the rest of the catalogue was not regenerated: a fresh run differs in about 2000 rooms, mostly prop_drawn). Undo: drop this entry and put the room's cliff/north line back (git)."}]}
+ }}

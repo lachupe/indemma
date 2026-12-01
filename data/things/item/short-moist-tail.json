@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short severed salamander tail lying flat, side view, plain background. Thick oval base tapering to a flat thin tip, pale white moist skin with small silver-grey flecks along the sides, a wet sheen on the surface, the cut end slightly pink. Small, simple, realistic.",
+   "category": "other",
+   "colours": [
+    "pale white",
+    "silver-grey",
+    "faint pink"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This fleshy tail is covered with a moist, slimy coating; it is white in colour and the sides are flecked with silver. The tail is oval at the base, becoming more flat towards the tip.",
+    "identify": "food",
+    "key": "short, moist tail",
+    "keywords": [
+     "tail",
+     "salamander"
+    ],
+    "names": [
+     "a short, moist tail"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A short, fleshy lizard-like tail cut off at the base. It is oval in section at the thick end and flattens toward a thin tip. The skin is pale white with small silvery flecks along the sides and a wet, slick surface.",
+   "material": [
+    "flesh"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8903c8900a60",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "white in colour and the sides are flecked with silver",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.03,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in a pack, so it needs only a small inventory model. The text gives its shape and colours plainly."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:short-moist-tail",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "short, moist tail"
+ }
+}

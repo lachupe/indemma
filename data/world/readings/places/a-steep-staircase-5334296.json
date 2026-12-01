@@ -1,0 +1,142 @@
+{
+ "prompt": "pr-1",
+ "place": "a-steep-staircase-5334296",
+ "space": "space:a-steep-staircase",
+ "bundle_hash": "77a9fa843e8d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A dwarven grave under the stone ring of Amon Othar: a slab on the hilltop opens on a steep, dark stair of rough-hewn blocks that ends in the looted bottom chamber of a tomb. Behind a hidden block east lies a guarded second treasure room, from which a forced hidden way leads down to a white antechamber; a long tiled corridor runs east, gently down, through a fire-blackened stretch to a carved hall whose hidden doors open on the true tomb to the north and a small bloodstained niche to the south.",
+ "kind": "tomb",
+ "rooms": [
+  {
+   "key": "mume:3962425",
+   "name": "A Steep Staircase",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the stairs descend into the depths"
+  },
+  {
+   "key": "mume:4807660",
+   "name": "The Bottom of a Dwarven Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Surrounded on four sides by massive stone walls"
+  },
+  {
+   "key": "mume:15499986",
+   "name": "A Secret Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a narrow room with a low"
+  },
+  {
+   "key": "mume:12084810",
+   "name": "Small Antechamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:A Secret Passage"
+  },
+  {
+   "key": "mume:9508175",
+   "name": "Long Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the walls and along the ceiling"
+  },
+  {
+   "key": "mume:6701720",
+   "name": "Blackened Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "an arched passage through the mountain"
+  },
+  {
+   "key": "mume:4968746",
+   "name": "Carved Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Deep below the mountains lies this small"
+  },
+  {
+   "key": "mume:10825558",
+   "name": "A Hidden Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Carved Hall"
+  },
+  {
+   "key": "mume:3588163",
+   "name": "Cramped Cubicle",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "made by master craftsmen; the ceiling is"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4807660",
+   "exit": "up",
+   "to": "mume:3962425",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "the stairs descend into the depths"
+  },
+  {
+   "from": "mume:12084810",
+   "exit": "up",
+   "to": "mume:15499986",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "the stairs descend into the depths",
+   "You cannot see the landing of the steps yet",
+   "map:mm",
+   "gently slopes down to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3962425",
+   "exit": "up",
+   "to": "Amon Othar",
+   "what": "the head of the stair under the massive slab in the hilltop stone ring"
+  }
+ ],
+ "doubts": [
+  "The steep staircase is drawn as a flight running along, but no text gives its side and MMapper's sheet puts the stair cell four rows away from the tomb, not beside it; choose a side, or draw it as a stair well under the slab if its steepness reads better so.",
+  "The hidden forced way down from A Secret Passage to Small Antechamber is described by neither room (the antechamber even says nothing leads out but east), so over versus along and its depth are a guess.",
+  "Long Corridor gently slopes down to the east and climbs west to the antechamber; I left it on one level with no way row, but the drawing could tilt the corridor so the Carved Hall end lies a little lower.",
+  "How deep the stair goes below the hilltop is left open: the text says only that it descends into the depths and the landing cannot be seen.",
+  "Carved Hall is terrain CAVERN while its text is polished masonry and tiled floor; it should be drawn as a built hall, not a natural cave."
+ ]
+}

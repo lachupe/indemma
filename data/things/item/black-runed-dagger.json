@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender straight double-edged dagger lying flat, side view, plain background. Entirely black steel blade with small angular runes engraved along its length, short straight plain crossguard of dark steel, dark brown leather-wrapped grip, round plain pommel. Old but sharp, matte finish, no glow.",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark steel grey",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "numenorean",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.0,
+    "description": "This strange dagger is covered in very ancient runes that look Numenorean in origin. The blade is very sharp and totally black. Its quality indicates that it was made with great care by long forgotten weaponsmiths. It is clearly a weapon fit for the most skilled or fortunate of owners.",
+    "flags": [
+     "Magic",
+     "Eff vs spell",
+     "+Spell defense"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "black runed dagger",
+    "keywords": [
+     "dagger",
+     "runed",
+     "black",
+     "pweapon"
+    ],
+    "names": [
+     "a black runed dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A slender, straight, double-edged dagger whose blade is wholly black and razor sharp. Fine angular runes are engraved along both faces. It has a plain short crossguard, a leather-wrapped grip and a simple round pommel. It is austere and old, made with great care, and its runes are cut into the metal and do not shine.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e2564e9d829",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blade is very sharp and totally black",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a totally black blade with ancient runes 'Numenorean in origin', so the stock dagger needs a black, runed, austere blade. It has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-runed-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black runed dagger"
+ }
+}

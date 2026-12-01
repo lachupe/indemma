@@ -1,0 +1,582 @@
+class_name FindsShare
+extends Node
+
+# FEAT.125 stage 2: what this install shares with the project's Worker (services/requests-worker/), off as shipped.
+# The switch is the data collection program (FEAT.281): a player not in it is asked once, with DataProgramDialog (the
+# banner, after the first login once the session is quiet: FIX.721), and Game › Data collection program… opens it again with Join or Leave. A #createticket goes only to the Worker
+# (FEAT.280; MapeditRequest.send is queue_request()): while in the program it becomes one record in an outbox,
+# <root>/outbox/<id>.json; out of it, the request waits in memory while the program is offered, and goes if the player
+# joins. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
+# first send registers this install once (its id and token in <root>/install.cfg, beside the switch and whether the
+# banner was shown); nothing leaves the machine while the switch is off. A 2xx answer removes the
+# records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
+# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
+# A record carries the request as saved, the character's name, the client version and the map's hash
+# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
+# FEAT.363: a request may carry a picture of the 3D view at the moment #createticket was typed (RequestPicture: no HUD, chat or
+# log text). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
+# never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
+# <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
+# outbox only when that succeeds (or the Worker no longer has the request). Requests held for the program go without one.
+
+const URL: String = "https://mume3d-finds.mume3d.workers.dev"
+## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/manifest.py).
+const WORLD_MANIFEST: String = "res://data/world/manifest.json"
+const ROOT: String = "user://share"
+const BATCH: int = 25
+const PERIOD: float = 600.0
+const SOON: float = 5.0
+## The ids this machine has handed to the Worker and the Worker took (accepted or already held), one "<kind>:<id>" a
+## line, under `root`: an update learned again (the same content, another day) is not queued again. Agreed with the
+## release build's update design (the user, 2026-11-30: "a local file, which tracks, if this specific examine, or other
+## update already was pushed to cloudflare by this machine ... a hash over the new data"). The id is that hash
+## (content_id()). Read once; kept across packs (an id names the content, not the pack).
+const SENT_FILE: String = "sent.txt"
+const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
+const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+const PICTURE_ASK: String = "ask"
+const PICTURE_ALWAYS: String = "always"
+const PICTURE_NEVER: String = "never"
+## A picture in the outbox: its WebP bytes as base64 text, <id>.webp64 beside <id>.json.
+const PICTURE_SUFFIX: String = ".webp64"
+const PICTURE_MENU: String = "Picture with map requests"
+const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the view", PICTURE_ALWAYS],
+	["Never add a picture", PICTURE_NEVER]]
+
+var ctx: Contexts
+var root: String = ROOT
+var base_url: String = URL
+var enabled: bool = false
+var install_id: String = ""
+var token: String = ""
+## Whether the player has seen the program's banner (Join or Not now): it is shown once.
+var asked: bool = false
+## Whether to offer the program to a player not in it and not yet asked: only in the game itself, never in a headless
+## run nor under a tool's or test's `--script` main loop (an off-screen capture's fresh user:// would show the banner over
+## its pictures, 2026-11-14).
+var offer_on_start: bool = DisplayServer.get_name() != "headless" and not scripted()
+## Whether the offer waits to be made: it is made once the character is in the game and the session is quiet (FIX.721:
+## never over the start panel or the account menu; quiet as FIX.714 means it, no fight and a few seconds after the
+## player's last command, SessionGate.auto_wait()), and the start has settled (FIX.730, MapContext.starting()).
+var offer_waiting: bool = false
+## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
+var held: Array[Dictionary] = []
+var dialog := DataProgramDialog.new()
+## Whether a request carries a picture of the view: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
+var picture_mode: String = PICTURE_ASK
+## () -> Image (or a coroutine giving one; null when none can be taken): the view at this moment. Unset, RequestPicture.grab().
+var grab: Callable = Callable()
+var picture_dialog := RequestPictureDialog.new()
+## Requests waiting for the picture question, oldest first: {request, image, grabbed, choice, done}.
+var asking: Array[Dictionary] = []
+## Seconds until the next send; _process() counts it down while the switch is on.
+var wait: float = SOON
+var _http := HTTPRequest.new()
+## "register" or "records" while a request is out.
+var _busy: String = ""
+## The outbox files of the batch out (took_records() settles them).
+var batch: Array[String] = []
+## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
+var batch_requests: Array[String] = []
+var _failures: int = 0
+## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
+var _sent: Dictionary[String, bool] = {}
+var _sent_from: String = ""
+## Whether the console already said that requests could not be sent; said again only after a send succeeds.
+var _told_waiting: bool = false
+
+func _init() -> void:
+	dialog.choose = set_joined
+	dialog.answered = settle_offer
+	picture_dialog.answered = answer_picture
+
+## The request node and the dialog are made with this node but join a tree only in _ready(): free them if they never did.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for made: Node in [_http, dialog, picture_dialog]:
+			if is_instance_valid(made) and made.get_parent() == null:
+				made.free()
+
+func bind_contexts(contexts: Contexts) -> void:
+	ctx = contexts
+
+func _ready() -> void:
+	var given: String = OS.get_environment("INDEMMA_FINDS_URL")
+	if not given.is_empty():
+		base_url = given
+	load_config()
+	_http.timeout = 30.0
+	add_child(_http)
+	_http.request_completed.connect(_on_completed)
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.add_child(dialog)
+		ctx.ui.hud.add_child(picture_dialog)
+		ctx.ui.hud.menu.registry.add(&"game.data_program", "Game", DataProgramDialog.MENU_WORDS, open_program, 30)
+		register_picture_settings(ctx.ui.hud.menu.registry)
+	else:
+		add_child(dialog)
+		add_child(picture_dialog)
+	offer_waiting = offer_on_start and should_offer()
+
+## Settings › Data and logs › Picture with map requests: ask, always or never (FEAT.363).
+func register_picture_settings(registry: MenuRegistry) -> void:
+	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
+	registry.add_submenu(data, PICTURE_MENU, 15)
+	for entry: Array in PICTURE_CHOICES:
+		var mode: String = entry[1]
+		registry.add_radio(StringName("game.request_picture." + mode), data + "/" + PICTURE_MENU, entry[0],
+			func() -> void: set_picture_mode(mode), func() -> bool: return picture_mode == mode)
+
+func set_picture_mode(mode: String) -> void:
+	if not mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER]:
+		return
+	picture_mode = mode
+	save_config()
+
+## Whether this process runs a script's own main loop (`--script`: tools, probes, captures, tests), not the game's.
+static func scripted() -> bool:
+	var loop: MainLoop = Engine.get_main_loop()
+	return loop != null and loop.get_script() != null
+
+## The banner's rule: a player not in the program who has not answered it yet.
+func should_offer() -> bool:
+	return not enabled and not asked
+
+## Makes the waiting offer once the character is in the game, the gate is quiet (FIX.721) and the start has settled
+## (FIX.730: never over the loading card); true when it was made.
+func offer_when_quiet() -> bool:
+	if not offer_waiting or not should_offer():
+		offer_waiting = false
+		return false
+	var gate: SessionGate = ctx.session.gate if ctx != null else null
+	if gate == null or not gate.in_game or not gate.auto_wait().is_empty() or ctx.map.starting():
+		return false
+	offer_waiting = false
+	open_program()
+	return true
+
+## The program's dialog: Join while out, Leave while in.
+func open_program() -> void:
+	dialog.open(enabled)
+
+## Join (true) or Leave (false): the switch, kept; joining sends the requests that waited for it.
+func set_joined(join: bool) -> void:
+	enabled = join
+	asked = true
+	wait = SOON
+	save_config()
+	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; nothing more is sent"))
+	if join:
+		for request: Dictionary in held:
+			file_request(request) # held while out of the program: no picture of a view long gone
+	held.clear()
+
+## Any answer to the dialog: the banner is not shown again, and requests that waited for a Join are dropped, said so.
+func settle_offer() -> void:
+	if not asked:
+		asked = true
+		save_config()
+	if not held.is_empty():
+		tell("%d mapedit request(s) not sent: map requests go to the Indemma project only from players in the data collection program." % held.size())
+		held.clear()
+
+func tell(text: String) -> void:
+	if ctx != null:
+		ctx.ui.tell(text)
+
+func load_config() -> void:
+	var config := ConfigFile.new()
+	if config.load(root.path_join("install.cfg")) != OK:
+		return
+	enabled = bool(config.get_value("share", "enabled", false))
+	asked = bool(config.get_value("share", "asked", false))
+	install_id = str(config.get_value("share", "install_id", ""))
+	token = str(config.get_value("share", "token", ""))
+	var mode: String = str(config.get_value("share", "picture", PICTURE_ASK))
+	picture_mode = mode if mode in [PICTURE_ASK, PICTURE_ALWAYS, PICTURE_NEVER] else PICTURE_ASK
+
+func save_config() -> void:
+	DirAccess.make_dir_recursive_absolute(root)
+	var config := ConfigFile.new()
+	config.set_value("share", "enabled", enabled)
+	config.set_value("share", "asked", asked)
+	config.set_value("share", "install_id", install_id)
+	config.set_value("share", "token", token)
+	config.set_value("share", "picture", picture_mode)
+	config.save(root.path_join("install.cfg"))
+
+## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
+## What to tell the player: {ok, message}.
+func queue_request(request: Dictionary) -> Dictionary:
+	var id: String = str(request["request_id"])
+	if not enabled:
+		held.append(request)
+		open_program()
+		return {"ok": true, "message": "mapedit request %s waits: map requests go to the Indemma project, so join the data collection program to send it." % id}
+	if picture_mode == PICTURE_NEVER:
+		return file_request(request)
+	# The view is taken now, at the moment the command was typed, whatever the answer will be; it is dropped on No.
+	# "sync": while this call runs, a request filed at once is told by its answer, not by tell().
+	var entry: Dictionary = {"request": request, "image": null, "grabbed": false, "choice": "", "done": false, "sync": true}
+	entry["camera"] = RequestPicture.camera_facts(get_viewport().get_camera_3d()) if is_inside_tree() else {}
+	if picture_mode == PICTURE_ALWAYS:
+		entry["choice"] = RequestPictureDialog.YES
+	else:
+		asking.append(entry)
+		if asking.size() == 1:
+			picture_dialog.open()
+	take_picture(entry)
+	entry["sync"] = false
+	if entry["done"]:
+		return {"ok": true, "message": str(entry.get("message", ""))}
+	if picture_mode == PICTURE_ALWAYS:
+		return {"ok": true, "message": "mapedit request %s: taking a picture of the view; it is queued in a moment." % id}
+	return {"ok": true, "message": "mapedit request %s: add a picture of this view? It is queued once you answer." % id}
+
+## Takes the view for one waiting request (a coroutine: the frame that draws it), then files it if it was answered.
+func take_picture(entry: Dictionary) -> void:
+	var image: Variant = null
+	if grab.is_valid():
+		image = await grab.call()
+	elif is_inside_tree():
+		image = await RequestPicture.grab(get_viewport(), self)
+	entry["image"] = image if image is Image else null
+	entry["grabbed"] = true
+	finish_entry(entry)
+
+## The picture question's answer for the oldest waiting request; Always and Never are kept and answer the rest too.
+func answer_picture(choice: String) -> void:
+	if asking.is_empty():
+		return
+	var lasting: bool = choice in [RequestPictureDialog.ALWAYS, RequestPictureDialog.NEVER]
+	if lasting:
+		set_picture_mode(PICTURE_ALWAYS if choice == RequestPictureDialog.ALWAYS else PICTURE_NEVER)
+	var yes: bool = choice in [RequestPictureDialog.YES, RequestPictureDialog.ALWAYS]
+	var answered: Array[Dictionary] = []
+	if lasting:
+		answered.assign(asking)
+	else:
+		answered.append(asking[0])
+	for entry: Dictionary in answered:
+		asking.erase(entry)
+		entry["choice"] = RequestPictureDialog.YES if yes else RequestPictureDialog.NO
+		finish_entry(entry)
+	if not asking.is_empty():
+		picture_dialog.open()
+
+## Files a waiting request once both its answer and (on Yes) its picture are there; tells what became of it.
+func finish_entry(entry: Dictionary) -> void:
+	if entry["done"] or str(entry["choice"]).is_empty():
+		return
+	var picture: Dictionary = {}
+	if entry["choice"] == RequestPictureDialog.YES:
+		if not entry["grabbed"]:
+			return
+		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
+	entry["done"] = true
+	entry["image"] = null
+	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
+		picture["camera"] = entry["camera"]
+	var answer: Dictionary = file_request(entry["request"], picture)
+	var message: String = str(answer["message"])
+	if entry["choice"] == RequestPictureDialog.YES and picture.is_empty():
+		message += " (no picture of the view could be taken)"
+	entry["message"] = message
+	if not entry.get("sync", false):
+		tell(message)
+
+## One request into the outbox, with its picture (`picture`: RequestPicture.encode()'s answer) beside it when given.
+## What play learned (FEAT.417, ADR 0175): each entry a store saved in its own file (`learned`) goes as one `update`
+## record, only while in the data program; out of it nothing is kept for later (the store's own file keeps it). Never a
+## whole file, never a character's name.
+func listen_store(store: String, learned: Signal, base_version: Callable) -> void:
+	learned.connect(func(key: String, entry: Dictionary) -> void: queue_update(store, key, entry, str(base_version.call())))
+
+## One `update` record in the outbox: {store, key, entry, base_version} (the record of FEAT.417). Its id is its
+## content's, so the same entry queued twice is one record. Whether it was queued.
+func queue_update(store: String, key: String, entry: Dictionary, base_version: String) -> bool:
+	if not enabled or key.is_empty():
+		return false
+	var payload: Dictionary = {"store": store, "key": key, "entry": entry, "base_version": base_version}
+	var id: String = content_id(store, key, entry)
+	if was_sent("update", id):
+		return false
+	var record: Dictionary = {"id": id, "kind": "update", "created_at": Time.get_datetime_string_from_system(true) + "Z",
+		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": world_key(), "payload": payload}
+	var folder: String = root.path_join("outbox")
+	DirAccess.make_dir_recursive_absolute(folder)
+	if JsonFile.write(folder.path_join(id + ".json"), record) != OK:
+		return false
+	wait = minf(wait, SOON)
+	return true
+
+## Whether this machine has already handed `id` of `kind` to the Worker, and the Worker took it (SENT_FILE).
+func was_sent(kind: String, id: String) -> bool:
+	read_sent()
+	return _sent.has(kind + ":" + id)
+
+## The Worker took `id` of `kind`: one line more in SENT_FILE (the whole file written again, as AtomicFile writes).
+func mark_sent(kind: String, id: String) -> void:
+	read_sent()
+	var line: String = kind + ":" + id
+	if id.is_empty() or _sent.has(line):
+		return
+	_sent[line] = true
+	DirAccess.make_dir_recursive_absolute(root)
+	AtomicFile.write_text(root.path_join(SENT_FILE), "\n".join(PackedStringArray(_sent.keys())) + "\n")
+
+## SENT_FILE read into `_sent`, once for each `root`.
+func read_sent() -> void:
+	var path: String = root.path_join(SENT_FILE)
+	if _sent_from == path:
+		return
+	_sent_from = path
+	_sent.clear()
+	if not FileAccess.file_exists(path):
+		return
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		if not line.strip_edges().is_empty():
+			_sent[line.strip_edges()] = true
+
+## An update's id: its content's, the day stamps aside (JsonStore.VOLATILE), so two installs that learned the same send
+## the same id, and the Worker, which keeps the ids it has taken, stores it once (the user, 2026-11-29: "the cloudflare
+## should actually not receive update, that was already pushed by someone").
+static func content_id(store: String, key: String, entry: Dictionary) -> String:
+	var known: Variant = JsonFile.whole_numbers(JsonStore.without_volatile(entry))
+	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
+
+## The world pack's bake key, or "" where the pack has no manifest (or a key the Worker would refuse).
+static func world_key() -> String:
+	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
+	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
+	return key if key.length() <= 128 and only_of(key, LETTERS + "0123456789_.+:-") else ""
+
+func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
+	var id: String = str(request["request_id"])
+	var folder: String = root.path_join("outbox")
+	DirAccess.make_dir_recursive_absolute(folder)
+	request = request.duplicate(true)
+	if not picture.is_empty():
+		var bytes: PackedByteArray = picture["bytes"]
+		# Kept as base64 text through AtomicFile (the one writer of saved files): a failed write leaves no half picture.
+		if AtomicFile.write_text(folder.path_join(id + PICTURE_SUFFIX), Marshalls.raw_to_base64(bytes)) == OK:
+			request["picture"] = {"format": "webp", "width": int(picture["width"]), "height": int(picture["height"]),
+				"bytes": bytes.size()}
+			if picture.has("camera"):
+				request["picture"]["camera"] = picture["camera"]
+		else:
+			picture = {}
+	var map: Dictionary = request.get("map", {})
+	var record: Dictionary = {"id": str(request["request_id"]), "kind": "request", "created_at": str(request["created_at"]),
+		"character": character_name(), "client_version": client_version(), "map_sha256": str(map.get("sha256", "")),
+		"world_key": "", "payload": request}
+	if JsonFile.write(folder.path_join(record["id"] + ".json"), record) != OK:
+		DirAccess.remove_absolute(folder.path_join(id + PICTURE_SUFFIX))
+		return {"ok": false, "message": "could not queue mapedit request %s in %s." % [id, folder]}
+	wait = minf(wait, SOON)
+	return {"ok": true, "message": "mapedit request %s queued%s; it goes to the Indemma project in a few seconds." % [
+		id, " with a picture of the view" if not picture.is_empty() else ""]}
+
+## Letters only, as the Worker takes it: the character MUME named, else the name in its status, else (playing offline)
+## the character the active profile plays; "" when none is known.
+func character_name() -> String:
+	if ctx == null or ctx.session.vitals == null:
+		return ""
+	var vitals: CharVitals = ctx.session.vitals
+	var name: String = vitals.character if not vitals.character.is_empty() else str(vitals.status.get("name", ""))
+	if name.is_empty():
+		var profile: Dictionary = ctx.session.profile()
+		name = str(profile.get("character", "")) if not str(profile.get("character", "")).is_empty() else str(profile.get("name", ""))
+	return name if name.length() <= 20 and only_of(name, LETTERS) else ""
+
+static func client_version() -> String:
+	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	return version if version.length() <= 128 and only_of(version, LETTERS + "0123456789_.+:-") else ""
+
+## Whether every character of `text` is one of `allowed` (the Worker's checks, without a pattern).
+static func only_of(text: String, allowed: String) -> bool:
+	for character: String in text:
+		if not allowed.contains(character):
+			return false
+	return true
+
+func outbox() -> Array[String]:
+	var folder: String = root.path_join("outbox")
+	var files: Array[String] = []
+	if not DirAccess.dir_exists_absolute(folder):
+		return files
+	for name: String in DirAccess.get_files_at(folder):
+		if name.ends_with(".json"):
+			files.append(folder.path_join(name))
+	files.sort()
+	return files
+
+## The pictures whose record the Worker has taken, waiting for their own upload: outbox/<id>.webp64 with no <id>.json.
+func pictures() -> Array[String]:
+	var folder: String = root.path_join("outbox")
+	var files: Array[String] = []
+	if not DirAccess.dir_exists_absolute(folder):
+		return files
+	for name: String in DirAccess.get_files_at(folder):
+		if name.ends_with(PICTURE_SUFFIX) and not FileAccess.file_exists(folder.path_join(name.get_basename() + ".json")):
+			files.append(folder.path_join(name))
+	files.sort()
+	return files
+
+func _process(delta: float) -> void:
+	offer_when_quiet()
+	if not enabled or not _busy.is_empty():
+		return
+	wait -= delta
+	if wait > 0.0:
+		return
+	wait = PERIOD
+	send_next()
+
+func send_next() -> void:
+	var files: Array[String] = outbox()
+	if files.is_empty():
+		var waiting: Array[String] = pictures()
+		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
+			send_picture(waiting[0])
+		return
+	batch = files.slice(0, BATCH)
+	batch_requests.clear()
+	var records: Array = []
+	for path: String in batch:
+		var record: Variant = JsonFile.read(path)
+		records.append(record)
+		if record is Dictionary and str(record.get("kind", "")) == "request":
+			batch_requests.append(str(record.get("id", "")))
+	if install_id.is_empty() or token.is_empty():
+		batch.clear()
+		_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
+		return
+	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
+
+## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
+func send_picture(path: String) -> void:
+	batch = [path]
+	batch_requests.clear()
+	_busy = "picture"
+	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: image/webp"])
+	var url: String = base_url.path_join("/v1/pictures/%s" % path.get_file().get_basename())
+	var bytes: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(path))
+	if _http.request_raw(url, headers, HTTPClient.METHOD_PUT, bytes) != OK:
+		_busy = ""
+		batch.clear()
+		back_off()
+
+func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
+	headers.append("content-type: application/json")
+	_busy = kind
+	if _http.request(base_url.path_join(path), headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+		_busy = ""
+		back_off()
+
+func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var kind: String = _busy
+	_busy = ""
+	if result != HTTPRequest.RESULT_SUCCESS:
+		back_off()
+		return
+	var answer: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if kind == "register":
+		took_registration(code, answer)
+	elif kind == "picture":
+		took_picture(code)
+	else:
+		took_records(code, answer)
+
+func took_registration(code: int, answer: Variant) -> void:
+	if code != 200 or not answer is Dictionary:
+		back_off()
+		return
+	install_id = str(answer.get("install_id", ""))
+	token = str(answer.get("token", ""))
+	save_config()
+	wait = 0.0
+
+## The Worker's answer to a batch: taken and duplicate records leave the outbox, refused ones go to rejected/ with
+## their reason, and those over the rate limit stay for later. A token the Worker no longer knows registers anew.
+func took_records(code: int, answer: Variant) -> void:
+	if code == 401:
+		install_id = ""
+		token = ""
+		save_config()
+		back_off()
+		return
+	if not answer is Dictionary or not (code == 200 or code == 429):
+		back_off()
+		return
+	var done: Array = (answer as Dictionary).get("accepted", []) + (answer as Dictionary).get("duplicate", [])
+	var refused: Dictionary = {}
+	for entry: Variant in (answer as Dictionary).get("rejected", []):
+		if entry is Dictionary and not bool(entry.get("retry", false)):
+			refused[str(entry.get("id", ""))] = str(entry.get("reason", ""))
+	var rejected_folder: String = root.path_join("rejected")
+	for path: String in batch:
+		var id: String = path.get_file().get_basename()
+		if id in done:
+			mark_sent("request" if id in batch_requests else "update", id)
+			DirAccess.remove_absolute(path)
+			if id in batch_requests:
+				tell("mapedit request %s sent to the Indemma project." % id)
+		elif refused.has(id):
+			if id in batch_requests:
+				tell("mapedit request %s refused by the project's server: %s." % [id, refused[id]])
+			DirAccess.make_dir_recursive_absolute(rejected_folder)
+			var kept: Variant = JsonFile.read(path)
+			JsonFile.write(rejected_folder.path_join(id + ".json"), {"reason": refused[id], "record": kept})
+			DirAccess.remove_absolute(path)
+			var picture: String = path.get_basename() + PICTURE_SUFFIX
+			if FileAccess.file_exists(picture):
+				DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
+	batch.clear()
+	if code == 429:
+		back_off()
+		return
+	_failures = 0
+	_told_waiting = false
+	if not outbox().is_empty() or not pictures().is_empty():
+		wait = SOON
+
+## The Worker's answer to one picture: taken (or there already) leaves the outbox; a request the Worker no longer has
+## (processed, or never taken) drops it; a picture refused for its size or kind moves to rejected/; else it waits.
+func took_picture(code: int) -> void:
+	var path: String = batch[0] if not batch.is_empty() else ""
+	batch.clear()
+	if path.is_empty():
+		return
+	var id: String = path.get_file().get_basename()
+	match code:
+		200:
+			DirAccess.remove_absolute(path)
+			tell("picture of mapedit request %s sent to the Indemma project." % id)
+		401:
+			install_id = ""
+			token = ""
+			save_config()
+			back_off()
+			return
+		404:
+			DirAccess.remove_absolute(path)
+			tell("picture of mapedit request %s not sent: the project's server no longer has the request." % id)
+		413, 415, 507:
+			var rejected_folder: String = root.path_join("rejected")
+			DirAccess.make_dir_recursive_absolute(rejected_folder)
+			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
+			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
+		_:
+			back_off()
+			return
+	_failures = 0
+	if not outbox().is_empty() or not pictures().is_empty():
+		wait = SOON
+
+func back_off() -> void:
+	wait = BACKOFF[mini(_failures, BACKOFF.size() - 1)]
+	_failures += 1
+	if not batch_requests.is_empty() and not _told_waiting:
+		_told_waiting = true
+		tell("mapedit request(s) not sent yet (no answer from the Indemma project); they wait and are sent later, also after a restart.")

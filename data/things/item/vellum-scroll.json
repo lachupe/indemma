@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rolled parchment scroll, laid flat, side view, plain background. Pale cream vellum with yellowed soft edges, partly unrolled to show a circle of dark brown inked runes around a single symbol in the centre. Plain ink, matte.",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "yellowed tan",
+    "dark brown ink"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "Ancient runes trace a circle around this vellum scroll, with a single glyph\nencased in the centre.",
+    "flags": [
+     "Bless"
+    ],
+    "identify": "scroll",
+    "key": "vellum scroll",
+    "keywords": [
+     "scroll",
+     "vellum",
+     "vellumscroll"
+    ],
+    "names": [
+     "a vellum scroll"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A rolled sheet of pale vellum. When opened it shows a circle of old inked runes with a single glyph in the centre. The edges are yellowed and soft with age. The ink is plain and does not shine.",
+   "material": [
+    "vellum"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f89315efb732",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Ancient runes trace a circle around this vellum scroll, with a single glyph",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The description gives the vellum and the circle of runes around one glyph. The runes are plain ink with no shine, and a scroll stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:vellum-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "vellum scroll"
+ }
+}

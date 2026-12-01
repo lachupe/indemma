@@ -1,0 +1,154 @@
+{
+ "prompt": "pr-1",
+ "place": "mineshaft-10273054",
+ "space": "space:mineshaft",
+ "bundle_hash": "f855fd1d9f09",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned dwarven dwelling and mine under a small hill on the plains: a door under the bushes of Tiny Hill leads down into an enlarged cave, with a forge north of it and a timbered mineshaft that slopes gently down to a hoist over a hole. A ladder goes down the hole, but its rotten rungs give no way back, and the lower shaft bends east to a collapse. East of the cave, behind a hidden earthwall, a snake-filled cavern ends in an unstable alcove over a foul burial chamber, from which a hasty tunnel runs south to a cave-in.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:13356570",
+   "name": "Abandoned Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this was once a natural cave"
+  },
+  {
+   "key": "fp:1754627df411",
+   "name": "Forge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "vanishing up through the ceiling"
+  },
+  {
+   "key": "mume:370796",
+   "name": "In a Dark, Damp Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "holes can be seen in the walls"
+  },
+  {
+   "key": "fp:34c8f56fc1f5",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The mine-shaft is barely six feet"
+  },
+  {
+   "key": "fp:1f85bf0d7b9d",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The shaft takes a sudden stop here."
+  },
+  {
+   "key": "fp:c70a2bb0626e",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The shaft leads north, its ceiling hanging"
+  },
+  {
+   "key": "fp:0d3b8aee7926",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the ceiling is still where it ought"
+  },
+  {
+   "key": "fp:c3b7bddb713c",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The shaft seems to have collapsed here,"
+  },
+  {
+   "key": "mume:16446662",
+   "name": "In a Hole beneath the Alcove",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ground in this small burial chamber"
+  },
+  {
+   "key": "mume:8566166",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "as if hewn in great haste"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:1f85bf0d7b9d",
+   "exit": "down",
+   "to": "fp:c70a2bb0626e",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "you see a ladder"
+  },
+  {
+   "from": "mume:16446662",
+   "exit": "up",
+   "to": "mume:370796",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "In a Hole beneath the Alcove"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a ladder leading down",
+   "You stand at the bottom of a hole.",
+   "In a Hole beneath the Alcove",
+   "the floor looks rather unstable"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13356570",
+   "exit": "up",
+   "to": "Tiny Hill",
+   "what": "a door up into an indentation in the hillside under a cluster of bushes"
+  }
+ ],
+ "doubts": [
+  "The Abandoned Cave is a natural cave enlarged by dwarves with walls called sturdy and well built; I wrote hewn, a second look should decide whether its walls are drawn built.",
+  "The way down the ladder from the hoist has no way back (the rungs are rotten); I wrote it over, not fall, since one climbs down a ladder; check whether the client should treat it as a one-way drop.",
+  "The depth of the hole under the hoist is not given; storey is a guess, it may be deeper.",
+  "The east exit of In a Dark, Damp Hole is an unmapped FALL into the unstable alcove; it probably drops into In a Hole beneath the Alcove, whose only way back up is a hidden door of rotten vines; check and map that exit.",
+  "The hidden ceiling door up from the collapsed end of the lower Mineshaft is unmapped; where it leads (back to the upper mine or to the surface) is unknown.",
+  "Whether the burial chamber and Collapsed Tunnel lie at the same depth as the lower mineshaft is not said; both are at level -1 only as one storey below their upper rooms.",
+  "MMapper draws every room on one flat level 0 and puts In a Hole beneath the Alcove one cell east of the Damp Hole; the text puts it under the alcove at the Damp Hole's east end, so draw it beneath, slightly east.",
+  "Whether In a Dark, Damp Hole is natural or dug is not said; natural is a guess from 'a large cavernous area' full of snake holes."
+ ]
+}

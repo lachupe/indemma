@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat rectangular stable ticket of brownish stiff paper, slightly uneven cut edges, softened creased corners, one short line of faded dark ink handwriting across it, laid flat, top view, plain background",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "faded black ink"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no size or material beyond the colour, so paper of a small card's size is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "This is a brownish stable ticket. Across the back of it, someone has written \"a warhorse Naurroch with a leather saddle\".",
+    "key": "ticket for a warhorse",
+    "keywords": [
+     "ticket",
+     "warhorse-ticket",
+     "horse-ticket"
+    ],
+    "names": [
+     "a ticket for a warhorse"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small flat rectangle of brownish stiff paper or card, cut a little unevenly at the edges. On the back is a short line of faded handwriting in dark ink. It is a little creased and softened at the corners from being carried.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "94594eaeb1b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a brownish stable ticket",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.06,
+    0.001
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a brownish stable ticket with writing on the back. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ticket-for-a-warhorse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ticket for a warhorse"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short single-edged sword with a slightly curved steel blade, a simple iron knuckle guard bar arcing from the crossguard over the grip, grip wrapped in dark brown leather, plain unadorned dull steel, about 80 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "It is carried by an elven navigator, but the text names no elven features, so it may simply be a common sailor's blade."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven navigator (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.1,
+    "description": "This sword has a slightly curved blade with a single sharp edge. A single metal bar arcs over the grip to provide a simple guard.",
+    "identify": "metal slashing weapon",
+    "key": "cutlass",
+    "keywords": [
+     "cutlass",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a cutlass"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 132
+   },
+   "kit": "curved",
+   "look": "A short sword with a slightly curved blade, sharp on one edge only and broadening a little toward the tip. A single metal bar arcs from the crossguard over the grip to make a simple knuckle guard. The grip is wrapped in dark leather, and the steel is plain, clean and unadorned.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9d2b1b81ca9c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "slightly curved blade with a single sharp edge",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a plain, slightly curved, single-edged blade with a bar guard, which the curved kit covers. The client has no model of its own for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cutlass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cutlass"
+ }
+}

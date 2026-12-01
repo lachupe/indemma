@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude old key of dark hand-forged iron, round ring bow, thick shank, simple bit, heavily rusted with chunks eaten away, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "rust orange-brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Crudely fashioned out of dark iron, this key's age is shown by its poor condition. Chunks of it have rusted off completely, and rough handling may be enough to break it.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "rusted iron key",
+    "keywords": [
+     "key",
+     "rusted",
+     "iron"
+    ],
+    "names": [
+     "a rusted iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A crudely forged key of dark iron with a ring bow, a thick shank and a simple bit. It is badly rusted, with chunks eaten away from the bow and bit.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3f5aa44c59b0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Crudely fashioned out of dark iron",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "Keys stay in the pack. The text gives crude dark iron that has rusted away in chunks."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rusted-iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rusted iron key"
+ }
+}

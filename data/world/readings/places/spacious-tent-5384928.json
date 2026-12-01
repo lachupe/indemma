@@ -1,0 +1,79 @@
+{
+ "prompt": "pr-1",
+ "place": "spacious-tent-5384928",
+ "space": "space:spacious-tent",
+ "bundle_hash": "9088f26bd13c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The great tent of a Dunlending warlord in a camp in Eregion: from the muddy ground before it one enters a central tent held up by a carved pole, with a fur-floored pavilion of partitioned quarters to the north and a feasting chamber to the east; both lead to a hushed, lamplit receiving chamber, and behind its guards lies the warlord's chamber of trophies. All of it is canvas on the ground on one level.",
+ "kind": "tent",
+ "rooms": [
+  {
+   "key": "mume:12034990",
+   "name": "Spacious Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The awning of this fortress of cloth"
+  },
+  {
+   "key": "mume:12379961",
+   "name": "Grand Pavilion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "covers the tent floor"
+  },
+  {
+   "key": "mume:3422040",
+   "name": "Feasting Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to the limits of the canvas walls"
+  },
+  {
+   "key": "mume:11742230",
+   "name": "Receiving Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "So encased in fabric are the walls"
+  },
+  {
+   "key": "mume:1501712",
+   "name": "Large Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "hang prominently from the ceiling"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "supporting the heavy swaths of canvas",
+   "making it soft despite the\nhard ground beneath it"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12034990",
+   "exit": "west",
+   "to": "Before a Large Tent",
+   "what": "the entrance of the large fine tent, through folds of canvas"
+  }
+ ],
+ "doubts": [
+  "The Grand Pavilion's text puts a chief's flap in the centre of its northern wall, but it has no north exit and the warlord's Large Chamber is reached north from the Receiving Chamber; the drawing could show that flap as closed or place the Large Chamber so it borders both.",
+  "The Feasting Chamber is called brightly lit and the Receiving Chamber lamplit while both are flagged DARK; the light flag stands, and a lamp may be drawn as decoration only.",
+  "It is not said whether the five rooms are one great tent with canvas partitions or several tents joined; they are drawn as one tent of five compartments."
+ ]
+}

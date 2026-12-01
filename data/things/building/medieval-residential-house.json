@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:medieval-residential-house",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 3959944,
+   "file": "Meshy_AI_A_medieval_residentia_1011061943_texture.glb",
+   "job": "storage/meshy/community-1011-residential-house",
+   "md5": "ef605441dd6dca3e08091205eacdc0bd",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A two-storey stone and timber house (Meshy: \"A medieval residentia...\"): meant for the house looks (EntranceModels \"cottage\"). 70,727 triangles: waits for a Meshy remesh (5 credits, the user's yes) before it goes in. Replaced by its Meshy remesh (2026-10-16)."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 7003548,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Residential_House.glb",
+    "pack": "meshy-community-entrances-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-residential-house",
+   "md5": "b352557129e78835e1910fe84134e804",
+   "task": "01a1452e-c332-74b8-8bee-c514c076c2f5",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The remesh in place of the download: one of the house looks (EntranceModels \"cottage\"), 16,648 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

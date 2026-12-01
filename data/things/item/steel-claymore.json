@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight double-edged steel sword, upright, side view, plain background. Long grip bound in dark brown leather, flat round wheel pommel with a small crescent-shaped cap. Crossguard with straight arms angled down toward the blade, each arm ending in a four-lobed quatrefoil. Short metal tongues run from the guard down the blade centre, engraved with small dull marks. Matte grey steel, plain and austere.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which people made it, so the culture is left as common."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "well-maintained",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "slashing",
+     "weight_words": "six pounds",
+     "wield": "wielded either one- or two-handed"
+    },
+    "damage": 13.3,
+    "description": "Shorter and lighter than the normal two-handed sword, the claymore is still close to five feet long and heavy enough to cause severe damage when striking a target. The grip, carefully bound with finest leather, is large enough to allow the wielder to grasp the great sword in either one or two hands, depending on the style with which the owner prefers to fight. The sword is set with a wheel pommel, capped by a crescent shaped nut and a guard with straight, down sloping arms ending in quatrefoils and enruned langets running down the centre of the blade from the guard. A faint glow emanates from the metal, and sometimes a slight tremble runs down the length of the exceptionally sharp blade.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "steel claymore",
+    "keywords": [
+     "claymore",
+     "sword",
+     "great",
+     "blade",
+     "steel",
+     "sweapon",
+     "tweapon"
+    ],
+    "names": [
+     "a steel claymore"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 261
+   },
+   "kit": "greatsword",
+   "look": "A long straight double-edged steel blade, close to five feet in all, with a long leather-bound grip for one or two hands. The pommel is a flat steel wheel capped by a small crescent-shaped nut. The crossguard has straight arms sloping down toward the blade, each ending in a four-lobed quatrefoil. Short langets run from the guard down the centre of the blade, engraved with dull, unlit runes. The steel is well kept and sharp, with only light wear.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9d78ca93540f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a guard with straight, down sloping arms ending in quatrefoils",
+   "shown": "on back",
+   "size_m": [
+    1.5,
+    0.3,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The wheel pommel, crescent nut, down-sloping quatrefoil guard and langets give this sword a look of its own beyond the stock greatsword. The glow is a magic effect left to the client, and the runes are modelled as plain engravings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-claymore",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel claymore"
+ }
+}

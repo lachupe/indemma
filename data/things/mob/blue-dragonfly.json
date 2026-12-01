@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "Side view, plain background. Dragonfly with long thin segmented body in muted slate blue, two pairs of clear veined wings spread, large faceted eyes meeting on top of head, thin legs. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly"
+   ],
+   "colours": [
+    "slate blue",
+    "dusky teal",
+    "clear grey wing",
+    "dark eye brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.08,
+   "input": {
+    "key": "blue dragonfly",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The dragonfly's elongated body is iridescent blue in colour. Two sets of its transparent wings are a blur of perpetual\nmotion when it hangs in the air and almost invisible, gossamer-like, when it is perched on a leaf. Two enormous,\nmulti-faceted eyes meet at the top of its head, looking all around for small insects to catch.",
+     "kind": "flying insect",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A blue dragonfly",
+     "a blue dragonfly"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A blue dragonfly is circling around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Lorien",
+     "the Old East Road"
+    ]
+   },
+   "look": "A slender dragonfly with a long, dull blue sheen along its segmented body and two pairs of clear, veined wings. Two huge faceted eyes meet at the top of its head. It hovers in the air, darting.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "fc52a16a3627",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "elongated body is iridescent blue",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives a long blue body, four transparent wings and huge eyes. The wasp model has the wrong body shape, so it needs a new insect, with its blue toned down to the client's palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:blue-dragonfly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "blue dragonfly"
+ }
+}

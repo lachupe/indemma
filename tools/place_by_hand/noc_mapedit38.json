@@ -1,0 +1,1547 @@
+{
+	"name": "noc-mapedit38",
+	"who": "MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				436.0,
+				-75.0,
+				468.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "space:sloping-corridor",
+			"box": [
+				436.0,
+				-75.0,
+				468.0,
+				-44.0
+			]
+		}
+	],
+	"spaces": {
+		"space:a-crude-camp": {
+			"rooms": [
+				"map:8236"
+			],
+			"display": "miniature",
+			"icon": "cave",
+			"name": "A Crude Camp",
+			"evidence": "MAPEDIT.45 item 5: A Crude Camp (8236) a miniature in the east side of its one way's room, 8211 (the user, 2026-10-16: \"it could be a miniature squeezed in the room west of it, not disturbing the landscape\"); round 3: under a half-open rock shelter (\"Could be a half open cave instead, like still not a cave, but covering the camp\")",
+			"front": "map:8211 east",
+			"portals": {
+				"map:8211 east": {
+					"at": [
+						447.28125,
+						-53.0
+					],
+					"size": [
+						0.4375,
+						0.4375
+					]
+				}
+			}
+		},
+		"space:inside-the-hut": {
+			"display": "hidden",
+			"icon": "door",
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): the Hut hidden: entered from End of the Path 8344, drawn nowhere in the world (its roof stood in the slope as the \"flying houses\")",
+			"front": "map:8344 west",
+			"portals": {
+				"map:8344 west": {
+					"at": [
+						461.0,
+						-57.0
+					],
+					"size": [
+						0.625,
+						0.625
+					]
+				}
+			}
+		}
+	},
+	"rooms": [
+		{
+			"room": "map:8088",
+			"frame": "",
+			"at": [
+				439.0,
+				-52.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 1: A Sloping Bridge where it stands, the river a storey under its deck"
+		},
+		{
+			"room": "map:8220",
+			"frame": "",
+			"at": [
+				446.0,
+				-58.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 2 (FEAT.15 b): Mountain Peak west, beside its way down to 8219, north of 8221"
+		},
+		{
+			"room": "map:8216",
+			"frame": "",
+			"at": [
+				448.0,
+				-53.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 5: Mountain Peak its whole cell again, A Crude Camp a miniature in 8211's"
+		},
+		{
+			"room": "map:8258",
+			"frame": "",
+			"at": [
+				450.0,
+				-53.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 6: up with the trail (8254) in a whole cell, not on the lake's land (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8259",
+			"frame": "",
+			"at": [
+				451.0,
+				-53.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 6: up with the trail (8255) in a whole cell (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8260",
+			"frame": "",
+			"at": [
+				452.0,
+				-53.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 6: up with the trail (8256) in a whole cell (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8488",
+			"frame": "",
+			"at": [
+				451.0,
+				-51.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 6: the lake at the bottom, its own cell"
+		},
+		{
+			"room": "map:8487",
+			"frame": "",
+			"at": [
+				452.0,
+				-51.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.45 item 6: the lake at the bottom, squeezed with At the Base of a Cliff 8486 (the user, 2026-10-16: \"8486 ... squeezed with the lake 8487\")"
+		},
+		{
+			"room": "map:8486",
+			"frame": "",
+			"at": [
+				452.0,
+				-50.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.45 item 6: the north half of its cell, the lake 8487 in the south half"
+		},
+		{
+			"room": "map:8350",
+			"frame": "",
+			"at": [
+				464.0,
+				-51.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 item 8: End of the Broken Trail its whole cell east of 8436, their sides meeting in full"
+		},
+		{
+			"room": "map:8306",
+			"frame": "",
+			"at": [
+				459.0,
+				-57.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.45 item 12: Bubbling Spring a small shift north, the south half of Rocky Path 8293's cell (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8293",
+			"frame": "",
+			"at": [
+				459.0,
+				-56.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.45 item 12: the north half of its cell, Bubbling Spring 8306 in the south half (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8483",
+			"frame": "",
+			"at": [
+				452.75,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				453.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 item 6: A Small Crossing the west half of its cell, its west side meeting At the Base of a Cliff 8486 and its south A Narrow Trail 8484"
+		},
+		{
+			"room": "map:8482",
+			"frame": "",
+			"at": [
+				453.25,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				453.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 item 6: A Trail the east half of its cell, meeting Winding Trail 8481"
+		},
+		{
+			"room": "map:8489",
+			"frame": "",
+			"at": [
+				450.0,
+				-51.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 item 6: the lake at the bottom, its own cell, the lake's one level with 8488 and 8487"
+		},
+		{
+			"room": "map:8492",
+			"frame": "",
+			"at": [
+				449.25,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				450.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 item 6: A Small Sidetrail the east half of 8493's cell, the lake 8489 its own; its way down the secret cave's"
+		},
+		{
+			"room": "map:8493",
+			"frame": "",
+			"at": [
+				448.75,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				449.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 item 6: A Small Sidetrail the west half of its cell, its twin 8492 in the east half"
+		},
+		{
+			"room": "map:8490",
+			"frame": "",
+			"at": [
+				449.25,
+				-51.0,
+				-1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				450.0,
+				-51.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 item 6: Beneath the Trail a stony shore (\"Here, beneath some thorny bushes, you find a stony shore ... The shore is leading down to the dark waters south of you ... A small dark entrance to a cave\"): a storey under A Small Sidetrail 8492, its way up, by the lake; the secret cave (8491) entered from it as the rules have it, not taken into the cave (its words are of the open shore)"
+		},
+		{
+			"room": "map:8264",
+			"frame": "",
+			"at": [
+				445.0,
+				-51.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): Dangerous Climb at the foot (\"lower all rooms\")",
+			"was": [
+				445.0,
+				-51.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:116255",
+			"frame": "",
+			"at": [
+				445.75,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"Squeeze two rooms into the space of 116255\": the first half",
+			"was": [
+				446.0,
+				-51.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:116256",
+			"frame": "",
+			"at": [
+				446.25,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the second half of 116255's cell",
+			"was": [
+				447.0,
+				-51.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:116257",
+			"frame": "",
+			"at": [
+				447.0,
+				-51.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"only one room at the top room and let the peak go up\": At the Top alone in the last cell",
+			"was": [
+				447.0,
+				-51.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8218",
+			"frame": "",
+			"at": [
+				446.0,
+				-56.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"8218 and 8219 have to be moved one room to the east, and one room to the north\"",
+			"was": [
+				445.0,
+				-57.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8219",
+			"frame": "",
+			"at": [
+				446.0,
+				-57.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): one east and one north, north of Mountain Peak 8220, its way up",
+			"was": [
+				445.0,
+				-58.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8468",
+			"frame": "",
+			"at": [
+				455.0,
+				-52.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): Under the Waterfall a storey under Above a Waterfall 8469, which rises to the trail",
+			"was": [
+				455.0,
+				-52.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:17788",
+			"frame": "space:inside-the-hut",
+			"at": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				461.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses)"
+		},
+		{
+			"room": "map:17787",
+			"frame": "space:inside-the-hut",
+			"at": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				460.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses)"
+		},
+		{
+			"room": "map:17789",
+			"frame": "space:inside-the-hut",
+			"at": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				460.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses)"
+		},
+		{
+			"room": "map:17790",
+			"frame": "space:inside-the-hut",
+			"at": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				460.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses)"
+		},
+		{
+			"room": "map:8207",
+			"frame": "",
+			"at": [
+				438.0,
+				-52.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				439.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): the Ledge \"between water and the bridge\": a storey under A Trail along a River 8087, the south half of its cell, its way up onto the bridge, its way down into the river under it"
+		},
+		{
+			"room": "map:8195",
+			"frame": "",
+			"at": [
+				439.0,
+				-53.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				439.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"could be 1.5 instead\": On a River a cell and a half from under the bridge; FEAT.52 bake (the coordinator, 2026-10-16): one whole cell again, the cell and a half put water under the bank 8199 and pulled its ground from the deck"
+		},
+		{
+			"room": "map:8237",
+			"frame": "",
+			"at": [
+				449.0,
+				-54.0,
+				1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Trail over a Mountain Top a storey up: \"8237 still no higher than the ways down\" (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8238",
+			"frame": "",
+			"at": [
+				449.0,
+				-53.0,
+				1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-52.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Bend in the Trail a storey up, its way down to 8258 below it (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8239",
+			"frame": "",
+			"at": [
+				448.0,
+				-53.0,
+				1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-52.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Trail over a Mountain Top a storey up with 8237 and 8238, its way down to 8206 below it (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8221",
+			"frame": "",
+			"at": [
+				445.0,
+				-58.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				445.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"unwrap 8221 and its two neighbours - do not squeeze them\": its whole cell, Mountain Peak 8220 east"
+		},
+		{
+			"room": "map:8222",
+			"frame": "",
+			"at": [
+				444.0,
+				-58.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				445.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): its whole cell, 8221 east"
+		},
+		{
+			"room": "map:109283",
+			"frame": "",
+			"at": [
+				445.0,
+				-61.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				446.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Misty Mountains"
+		},
+		{
+			"room": "map:109566",
+			"frame": "",
+			"at": [
+				447.0,
+				-62.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": An Abandoned Mountain Cabin"
+		},
+		{
+			"room": "map:109567",
+			"frame": "",
+			"at": [
+				447.0,
+				-61.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Storage Room"
+		},
+		{
+			"room": "map:109568",
+			"frame": "",
+			"at": [
+				447.0,
+				-62.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Underground Study"
+		},
+		{
+			"room": "map:119833",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-70.0,
+				-5.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-70.0,
+				-5.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Flooded Mineshaft"
+		},
+		{
+			"room": "map:119834",
+			"frame": "space:sloping-corridor",
+			"at": [
+				451.0,
+				-67.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				452.0,
+				-67.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Entrance to a Cave"
+		},
+		{
+			"room": "map:8132",
+			"frame": "space:sloping-corridor",
+			"at": [
+				446.0,
+				-65.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-65.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Crumbling Shaft"
+		},
+		{
+			"room": "map:8133",
+			"frame": "space:sloping-corridor",
+			"at": [
+				446.0,
+				-66.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-66.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mineshaft"
+		},
+		{
+			"room": "map:8134",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-66.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-66.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Sloping Corridor"
+		},
+		{
+			"room": "map:8135",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-66.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-66.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Large Corridor"
+		},
+		{
+			"room": "map:8136",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-66.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-66.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Handsome Cavern"
+		},
+		{
+			"room": "map:8137",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-67.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-67.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Handsome Cavern"
+		},
+		{
+			"room": "map:8138",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-67.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-67.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Large Corridor"
+		},
+		{
+			"room": "map:8139",
+			"frame": "space:sloping-corridor",
+			"at": [
+				450.0,
+				-67.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				451.0,
+				-67.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Grand Entranceway"
+		},
+		{
+			"room": "map:8142",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-67.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-67.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Sloping Corridor"
+		},
+		{
+			"room": "map:8143",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-67.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-67.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Sloping Corridor"
+		},
+		{
+			"room": "map:8144",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-68.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-68.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Sloping Corridor"
+		},
+		{
+			"room": "map:8145",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-68.0,
+				-3.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-68.0,
+				-3.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Ladder to a Pit"
+		},
+		{
+			"room": "map:8146",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-68.0,
+				-4.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-68.0,
+				-4.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Into the Depths"
+		},
+		{
+			"room": "map:8147",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-69.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-69.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern"
+		},
+		{
+			"room": "map:8148",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-70.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-70.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern"
+		},
+		{
+			"room": "map:8149",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-70.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-70.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern"
+		},
+		{
+			"room": "map:8150",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-69.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-69.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern"
+		},
+		{
+			"room": "map:8151",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-69.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-69.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Back Cave"
+		},
+		{
+			"room": "map:8152",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-70.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-70.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mineshaft"
+		},
+		{
+			"room": "map:8153",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-70.0,
+				-3.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-70.0,
+				-3.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Descent into Darkness"
+		},
+		{
+			"room": "map:8154",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-68.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-68.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Sloping Corridor"
+		},
+		{
+			"room": "map:8155",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-68.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-68.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Large Corridor"
+		},
+		{
+			"room": "map:8156",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-68.0,
+				-4.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-68.0,
+				-4.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Tunnel's End"
+		},
+		{
+			"room": "map:8157",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-69.0,
+				-4.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-69.0,
+				-4.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Mined-Out Vein"
+		},
+		{
+			"room": "map:8158",
+			"frame": "space:sloping-corridor",
+			"at": [
+				449.0,
+				-70.0,
+				-4.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				450.0,
+				-70.0,
+				-4.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Under the Mountain"
+		},
+		{
+			"room": "map:8160",
+			"frame": "space:sloping-corridor",
+			"at": [
+				448.0,
+				-70.0,
+				-5.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				449.0,
+				-70.0,
+				-5.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Icy Blackness"
+		},
+		{
+			"room": "map:8161",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-70.0,
+				-5.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-70.0,
+				-5.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Icy Blackness"
+		},
+		{
+			"room": "map:8162",
+			"frame": "space:sloping-corridor",
+			"at": [
+				446.0,
+				-70.0,
+				-5.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-70.0,
+				-5.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Icy Blackness"
+		},
+		{
+			"room": "map:8163",
+			"frame": "space:sloping-corridor",
+			"at": [
+				447.0,
+				-68.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				448.0,
+				-68.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mineshaft"
+		},
+		{
+			"room": "map:8223",
+			"frame": "",
+			"at": [
+				445.0,
+				-59.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				446.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak"
+		},
+		{
+			"room": "map:8224",
+			"frame": "",
+			"at": [
+				446.0,
+				-59.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Small Depression"
+		},
+		{
+			"room": "map:8225",
+			"frame": "",
+			"at": [
+				445.0,
+				-60.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				446.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Misty Mountains"
+		},
+		{
+			"room": "map:8227",
+			"frame": "",
+			"at": [
+				445.0,
+				-62.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				446.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Misty Mountains"
+		},
+		{
+			"room": "map:8228",
+			"frame": "",
+			"at": [
+				446.0,
+				-62.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Misty Mountains"
+		},
+		{
+			"room": "map:8229",
+			"frame": "",
+			"at": [
+				446.0,
+				-61.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Near the Eastern Spur"
+		},
+		{
+			"room": "map:8230",
+			"frame": "",
+			"at": [
+				446.0,
+				-60.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				447.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": The Eastern Spur"
+		},
+		{
+			"room": "map:8231",
+			"frame": "",
+			"at": [
+				444.0,
+				-61.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				445.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak"
+		},
+		{
+			"room": "map:8232",
+			"frame": "",
+			"at": [
+				445.0,
+				-63.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				446.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak"
+		},
+		{
+			"room": "map:8233",
+			"frame": "",
+			"at": [
+				444.0,
+				-60.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				445.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak"
+		}
+	]
+}

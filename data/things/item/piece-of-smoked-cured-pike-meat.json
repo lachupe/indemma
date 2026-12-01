@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single oblong slab of smoked salted fish fillet, dark brown dry outer surface, layered firm flesh visible at the cut ends, slightly shrunken and matte, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured pike meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "pike-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured pike meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A thick flat slab of smoked fish flesh, roughly oblong, with a dry, slightly shrunken outer surface from salting. The cut edges show layered flakes of firm flesh. No skin or bones are visible.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0598fc7f9ea3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a dark brown smoked, salted piece of meat, and the name says it is pike. It is food that stays in the pack, so it needs only a small inventory model; no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-pike-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured pike meat"
+ }
+}

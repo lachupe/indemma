@@ -1,0 +1,54 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, with empty space all round it. Seen from a high three-quarter angle: the old carcass of a large hoofed animal, a deer or a boar, lying on its side on the ground, about 1.6 m long, long dead and picked over by scavengers: a dry torn brown hide over the back and haunches, the curved ribcage showing pale and bare, the legs stiff and thin with dark hooves, the head with its long skull lying flat; dried and weathered, not fresh. Lying flat, the underside flat as on the ground. Not gory: no blood, no red flesh, no guts. No figures, no landscape, no plants. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted browns, greys and bone colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, not cartoonish, not glossy. Solid chunky forms. Only this one object in the picture. Even soft light. Crisp edges, no blur.",
+   "category": "prop",
+   "look": "muted Tolkien, sober and weathered, never gory",
+   "placement": "TODO Y.13: bodies the room's words say lie there for good; not a slain mob's corpse (the item view draws that)",
+   "when": "2026-11-13",
+   "why": "about 97 phrases of an old animal carcass (butchered boar corpse, butchered corpse of fallow deer, dry carcass of horse, animal remain, gnawed remain of animal, carcass picked clean by bird)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:carcass-animal",
+ "jobs": [
+  {
+   "at": "2026-11-13",
+   "credits": 15,
+   "job": "corpses-003-carcass-animal",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1d209-9aaf-729c-a1dd-124c92b6342a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the corpse-models worker, off-screen Godot stills (storage-notes/corpse-models-2026-11-13/sheet.png)",
+   "bytes": 3049016,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-corpses/Carcass_Animal.glb",
+    "pack": "props"
+   },
+   "job": "corpses-003-carcass-animal",
+   "md5": "b76b123fd2084dd03aec96208a059112",
+   "verdict": "accepted",
+   "when": "2026-11-13",
+   "why": "installed scaled uniformly by one factor (never per axis, cut or decimated), 1.6 m long (Z), 0.717 m high (antlers), 0.48 m wide (X) after scaling; origin at the centre of the footprint on the ground, nothing below 0; no rule uses it yet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

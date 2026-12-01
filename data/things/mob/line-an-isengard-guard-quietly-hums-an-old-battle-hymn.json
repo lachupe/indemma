@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall man-at-arms standing in A-pose, full body, plain background. Plain black iron helm, long dull iron mail shirt, black surcoat with a white open hand on the chest, dark leather boots and gloves. A spear in one hand and a black round shield with a white hand painted on it. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "spear",
+    "black round shield with white hand"
+   ],
+   "clips": [
+    "attack_thrust",
+    "guard"
+   ],
+   "colours": [
+    "black",
+    "dull iron",
+    "off-white",
+    "dark leather"
+   ],
+   "culture": "dunlending",
+   "doubts": [
+    "He could be a Dunlending or a Man of mixed blood; his culture is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "Isengard's guards",
+    "key": "line:an isengard guard quietly hums an old battle hymn",
+    "names": [],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_02.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An Isengard guard quietly hums an old battle hymn."
+    ],
+    "side": "shadow"
+   },
+   "look": "A tall, hard-faced Man of Isengard with dark hair, wearing a black iron helm and a long mail shirt under a black surcoat. He has a white hand painted on his shield and on the breast of his surcoat. He holds a spear and a round shield. Use the knight body with its plate dulled to blackened iron and its surcoat recoloured black with the white hand badge.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2ada8e3c925a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An Isengard guard",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An Isengard guard is one of Saruman's Men and should bear the White Hand. The knight body fits once it is darkened and given the badge."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-isengard-guard-quietly-hums-an-old-battle-hymn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an isengard guard quietly hums an old battle hymn"
+ }
+}

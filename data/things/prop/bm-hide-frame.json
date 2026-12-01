@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-hide-frame",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-hide-frame",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a229a2-7896-706d-9010-2aff68cc57c0",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch",
+   "bytes": 4103740,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-crafts/Dwarven_Hide_Frame.glb",
+    "pack": "meshy-bm-crafts-2026-11-30"
+   },
+   "job": "bm-prop-hide-frame",
+   "md5": "20211aa72e5117227c3c30d3b490fdb8",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-hide-frame",
+   "sha256": "630c61f8ea40f31f48aa28f2f195c23ca895668e1ba290a5a547d44b88b1d8a4",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "on": "2026-11-29",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: dwarven hide-stretching frame. About 1.8 m wide, 2 m high and 0.6 m deep. A heavy upright square frame of dark oak posts on two feet, a whole pale brown hide laced tight inside it with thick leather thongs, a wooden mallet and a small iron scraper hanging from a peg on one post, a clay pot of oil at its foot. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

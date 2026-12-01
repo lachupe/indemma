@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length robe with long loose sleeves laid flat, front view, plain background. Rough faded grey woven cloth with no pattern, a few loose threads and small worn patches, plain neckline, no ornament.",
+   "category": "clothing",
+   "colours": [
+    "faded grey",
+    "ash grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game's consider says new, but the text describes wear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "grey robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "grey"
+    ],
+    "names": [
+     "a grey robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple ankle-length robe with long loose sleeves, made of rough, unpatterned cloth. Loose threads and small worn patches show it has been washed many times. It has no ornament.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9ca4792ec052",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the appearance of loose threads and small wear patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a simple robe of rough, plain cloth, washed many times and showing loose threads."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey robe"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "prompt": "pr-1",
+ "place": "under-an-archway-9195018",
+ "space": "space:under-an-archway",
+ "bundle_hash": "6ec3cd52218d",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small passage north off the Stock Road leads under a huge stone archway, from which a hidden door opens on an old ventilation shaft. Ladders go down to a bat-hung shaft, a half-flooded rat tunnel runs east, and a way down from it ends in a dank weasel's lair.",
+ "kind": "shaft and lair",
+ "rooms": [
+  {
+   "key": "mume:16192238",
+   "name": "Under an Archway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There is a huge stony archway above you."
+  },
+  {
+   "key": "mume:6233985",
+   "name": "The Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a very old air ventilation shaft"
+  },
+  {
+   "key": "mume:3998372",
+   "name": "Watery Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the water within the tunnel"
+  },
+  {
+   "key": "mume:16505332",
+   "name": "Weasel's Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "It is dark and dank"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6233985",
+   "exit": "up",
+   "to": "mume:16192238",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "As you climb down the ladders here"
+  },
+  {
+   "from": "mume:16505332",
+   "exit": "up",
+   "to": "mume:3998372",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a very old air ventilation shaft",
+   "As you climb down the ladders here",
+   "You are standing in the middle of a weasel's lair."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16192238",
+   "exit": "south",
+   "to": "Stock Road",
+   "what": "a small passage off the road under a stone archway"
+  }
+ ],
+ "doubts": [
+  "Under an Archway is a free-standing stone arch beside the road yet flagged NO_SUNDEATH and terrain CAVERN; check whether it should be drawn as a roofed arch passage at road level rather than a cave mouth.",
+  "The Shaft's text speaks of ladders in the plural, so the climb to the archway may be deeper than one storey; the depth is left at storey.",
+  "Nothing in the text says how the way down from Watery Tunnel to Weasel's Lair runs (a hole, a slope, or a burrow), so it is drawn over as a guess and its depth is open.",
+  "Whether Watery Tunnel was dug by hands or by the big clawed creature whose scratches mark its walls is not said; it is written hewn.",
+  "The text gives no side for the lair under the tunnel; MMapper draws it one cell east of the tunnel, which is only the mapper's sheet."
+ ]
+}

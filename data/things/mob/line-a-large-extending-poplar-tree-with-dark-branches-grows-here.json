@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall narrow columnar poplar tree standing alone, full height, side view, plain background. Ridged grey-brown trunk with buttress roots at the base, dark near-black upright branches sweeping up close to the trunk, small dull olive-green leaves in a slim high crown, patches of moss on the bark. Low-poly, one material per part, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slash"
+   ],
+   "colours": [
+    "dark bark brown",
+    "ash grey",
+    "dull olive green",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "\"Extending\" may mean the branches reach out toward the viewer rather than that the tree is very tall."
+   ],
+   "fit": "variant",
+   "height_m": 16,
+   "input": {
+    "key": "line:a large extending poplar tree with dark branches grows here",
+    "names": [],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A large extending poplar tree with dark branches grows here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A tall, narrow poplar that may be a huorn. Its column of upright dark branches rises from a ridged grey-brown trunk with a few buttress roots, and a crown of small dull-green leaves runs high up the stem. Change the treant model to a much taller, slimmer columnar shape with near-black branches. It stands still and watchful, its limbs reaching slowly outward.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0f725f427130",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large extending poplar tree with dark branches",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives its kind and its dark branches. A moving tree in Fangorn reads as a huorn, so the treant model is kept but reshaped as a poplar."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-large-extending-poplar-tree-with-dark-branches-grows-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large extending poplar tree with dark branches grows here"
+ }
+}

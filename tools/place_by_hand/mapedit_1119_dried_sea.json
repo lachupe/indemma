@@ -1,0 +1,24 @@
+{
+ "name": "mapedit-1119-dried-sea",
+ "who": "the user, 2026-11-19 (pack-1119 list; MAPEDIT.950)",
+ "rooms": [],
+ "spaces": {
+  "space:threshold-to-a-shelter": {
+   "rooms": [
+    "map:98196",
+    "map:98197",
+    "map:98198",
+    "map:98199"
+   ],
+   "display": "instance",
+   "front": "map:98043 north",
+   "evidence": "MAPEDIT.950 (the user, 2026-11-19 list, at On a Decaying Roof 98199: \"make this room, 1n, n u, and north rooms one instance\"): the two roof rooms (On a Decaying Roof 98199 and 98198 south of it) join the shelter below them (A Reconstructed Shelter 98197, up to 98198, and its Threshold 98196): one instance of four rooms entered north from Narrow Dale 98043, its second way the roof's way up to Dried Sea of Grass 98110 (the rules had stood the roofs a storey under the grass, apart from the shelter). Pack-1119, 2026-11-19. Undo: drop this line"
+  }
+ },
+ "watch": [
+  98043,
+  98110,
+  98196,
+  98199
+ ]
+}

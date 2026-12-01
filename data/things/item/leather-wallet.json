@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat rawhide carrying case, side view, plain background. Firm pale tan cured leather folded over, the seam sewn with thick rough leather stitches showing clearly along the edge.",
+   "category": "container",
+   "colours": [
+    "pale tan",
+    "yellowish brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Rough, leather stitches hold together the seam of this rawhide carrying case. The cured leather that comprises the majority of the wallet is firm but the stitches permit effortless bending and opening.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "leather wallet",
+    "keywords": [
+     "wallet"
+    ],
+    "names": [
+     "a leather wallet"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small flat folding case of firm cured rawhide. Its seam is held by rough, visible leather stitches that let it bend open easily. It is plain and roughly finished.",
+   "material": [
+    "rawhide",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "799636e6dc19",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Rough, leather stitches hold together the seam of this rawhide carrying case",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text states a rawhide carrying case of firm cured leather with a seam of rough leather stitches. It is small and stays in the pack, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-wallet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather wallet"
+ }
+}

@@ -1,0 +1,242 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The mob database: one file holding what players wrote down and what this client saw, each
+# fact under the source that gave it. Checks what is recorded of the creatures MUME shows, how a
+# creature that changes its name mid-fight is filed, that a creature's tags are the strings it
+# shows up with, how a look's reply becomes a description, how a line the importer could not name
+# is read as the creature seen with it, how a body chosen by hand reaches the figure, and that a
+# save keeps what the importer wrote -- even an import made while the explorer was running.
+#
+#   ./run.sh --headless --script tests/mobs_smoke.gd
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+## A file as tools/import_mobs.py writes it.
+func imported_file(level: String = "20") -> Dictionary:
+	return {
+		"about": "written by the importer",
+		"schema": 2,
+		"ratings": {"GO": "good"},
+		"sources": {"mobs.yml": {"read": "2026-09-23"}},
+		"mobs": {
+			"renegade uruk": {"names": ["A renegade uruk"], "room": ["A renegade uruk stands here, sneering."],
+				"sources": {"mobs.yml": [{"keywords": ["uruk"], "level": level, "name_from": "trophy"}]}},
+			"dark wraith": {"names": ["A dark wraith"], "room": [], "sources": {"wiki": [{"family": "Undead", "ob": "GO"}]}},
+			"line:a willow sways gently here": {"names": [], "room": ["A willow sways gently here."],
+				"sources": {"mobs.yml": [{"level": "5"}]}},
+		},
+	}
+
+func write(path: String, data: Dictionary) -> void:
+	var handle := FileAccess.open(path, FileAccess.WRITE)
+	handle.store_string(JsonFile.text(data))
+	handle.close()
+
+func run() -> void:
+	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
+	write(path, imported_file())
+	var link := OfflineLink.new()
+	root.add_child(link)
+	var chars := RoomChars.new()
+	root.add_child(chars)
+	chars.listen(link)
+	var db := MobDatabase.new()
+	db.persist = false
+	root.add_child(db)
+	check(db.load_file(path), "the database is read")
+	db.listen(chars)
+	db.room = "mume:123"
+
+	check(MobDatabase.key_of("*Legolas*") == "legolas" and MobDatabase.key_of("The Gatekeeper.") == "gatekeeper"
+		and MobDatabase.key_of("A  giant   rat") == "giant rat", "names reduce the way the importer reduces them")
+
+	link.feed([["Room.Chars.Set", [
+		{"id": 1, "name": "a renegade uruk", "type": "npc", "desc": "A renegade uruk stands here, sneering.",
+			"labels": ["uruk"], "flags": ["aggressive"]},
+		{"id": 2, "name": "*Gandalf*", "type": "ally"},
+		{"id": 3, "name": "a magpie", "type": "npc"},
+	]]])
+	var uruk: Dictionary = db.entry("renegade uruk")
+	check(bool(uruk.get("met", false)), "a creature met is marked so")
+	check("A renegade uruk" in uruk["tags"] and "a renegade uruk" in uruk["tags"]
+		and "A renegade uruk stands here, sneering." in uruk["tags"],
+		"its tags are the strings it shows up with, written down and seen alike: %s" % str(uruk["tags"]))
+	check(str(uruk["sources"]["mobs.yml"][0]["level"]) == "20", "what players wrote is in the same entry, under its source")
+	check("uruk" in uruk["keywords"], "and so are the keywords they noted")
+	check("uruk" in uruk.get("labels", []) and "aggressive" in uruk.get("flags", []), "with MUME's own labels and flags")
+	check(uruk.get("rooms", []) == ["mume:123"] and not str(uruk.get("first_seen", "")).is_empty(), "and where and since when it was met")
+	check(db.entry("gandalf").is_empty(), "players are not filed")
+	check(not bool(db.entry("dark wraith").get("met", true)) and db.entry("dark wraith")["sources"].has("wiki"),
+		"a creature only written about is known, and known not to be met")
+
+	# MUME relabels a creature mid-fight; it is the same creature under another description.
+	link.feed([["Room.Chars.Update", {"id": 3, "name": "an angry magpie"}]])
+	check(db.primary("angry magpie") == "magpie", "a rename is filed with the creature it renames")
+	check("an angry magpie" in db.entry("angry magpie")["tags"], "and becomes one of its tags")
+
+	# Meeting it again in the same room is nothing new, and writes nothing.
+	var changes: Array[String] = []
+	db.changed.connect(func(key: String) -> void: changes.append(key))
+	link.feed([["Room.Chars.Set", [{"id": 5, "name": "a renegade uruk", "type": "npc",
+		"desc": "A renegade uruk stands here, sneering."}]]])
+	check(changes.is_empty(), "meeting the same creature in the same room again changes nothing: %s" % str(changes))
+	db.room = "mume:124"
+	link.feed([["Room.Chars.Set", [{"id": 6, "name": "a renegade uruk", "type": "npc"}]]])
+	check(db.entry("renegade uruk")["rooms"] == ["mume:123", "mume:124"], "a new room is new")
+
+	# What a typed command looks at.
+	check(ExamineCapture.examine_target("look uruk") == {"word": "uruk", "index": 1}, "look <name>")
+	check(ExamineCapture.examine_target("exa 2.orc") == {"word": "orc", "index": 2}, "examine with MUME's N. prefix")
+	check(ExamineCapture.examine_target("l at uruk").get("word", "") == "uruk", "look at <name>")
+	check(ExamineCapture.examine_target("look").is_empty() and ExamineCapture.examine_target("look north").is_empty(),
+		"a look at the room or in a direction is not a look at anyone")
+	check(ExamineCapture.examine_target("say look uruk").is_empty(), "nor is anything else that mentions looking")
+
+	# A look at someone standing here is answered by everything up to MUME's next prompt. The word
+	# is matched as a target's is (RoomChars.answers_to): the start of a name word, or only a whole one.
+	var typed: String = "ur" if RoomChars.KEYWORD_PREFIXES else "uruk"
+	if not RoomChars.KEYWORD_PREFIXES:
+		db.command_sent("look ur")
+		check(not db.examining(), "a part of a word finds nobody while MUME is taken to match whole words")
+		# MUME answers every command with a prompt, and a look's reply begins after the prompts
+		# of the commands sent before it (ExamineCapture).
+		db.output_received("You do not see that here.\n* HP:Fine> ", "mud", true)
+	db.command_sent("look " + typed)
+	check(db.examining(), "a look at the uruk finds the creature")
+	db.output_received("\u001b[1;37mA tall, scarred orc\u001b[0m with a notched blade.\r\n", "mud", false)
+	db.output_received("It is in excellent condition.\n* HP:Fine> ", "mud", true)
+	uruk = db.entry("renegade uruk")
+	check(str(uruk.get("description", "")) == "A tall, scarred orc with a notched blade.\nIt is in excellent condition.",
+		"the reply, without colour or the prompt, is the description: %s" % str(uruk.get("description", "")))
+	check(str(uruk["examined"]["with"]) == "look " + typed, "the command that showed it is kept")
+	check(typed in uruk["keywords"] and not typed in uruk["tags"], "and the word it answered to is a keyword, not a tag")
+	check(not db.examining(), "and the wait is over")
+	db.command_sent("look gandalf")
+	check(not db.examining(), "a look at a player is not recorded")
+	db.output_received("Gandalf is here.\n* HP:Fine> ", "mud", true)
+	db.command_sent("look dragon")
+	check(not db.examining(), "nor a look at someone who is not here")
+	db.output_received("You do not see that here.\n* HP:Fine> ", "mud", true)
+	link.feed([["Room.Chars.Add", {"id": 7, "name": "a magpie", "type": "npc"}]])
+	db.command_sent("look magpie")
+	check(db.examining(), "a look at the magpie waits for its reply")
+	db.output_received("MMapper says hello.\n", "mmapper", false)
+	db.output_received("* HP:Fine> ", "mud", true)
+	check(not db.entry("magpie").has("description"), "an empty reply records nothing, and MMapper's own words are no part of it")
+
+	# A line the importer could not name is the creature seen showing up with it.
+	link.feed([["Room.Chars.Add", {"id": 8, "name": "a willow", "type": "npc", "desc": "A willow sways gently here."}]])
+	var willow: Dictionary = db.entry("willow")
+	check(str(willow.get("sources", {}).get("mobs.yml", [{}])[0].get("level", "")) == "5",
+		"what was written about its line is read as the willow's: %s" % str(willow))
+	check("willow" in db.search("willow") and not "line:a willow sways gently here" in db.search("willow"),
+		"and the search finds the willow once")
+	check("dark wraith" in db.search("wraith"), "the search finds creatures known only from what was written")
+
+	# A body chosen by hand reaches the figure in the room; Automatic gives it back.
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.database = db
+	occupants.bind(chars)
+	occupants.rebuild()
+	var automatic: Dictionary = RoomOccupantsBodies.appearance_for(occupants, {"name": "a renegade uruk", "type": "npc"})
+	check(str(automatic.get("archetype", "")) == "uruk" and not automatic.has("by_hand"), "by default the name decides")
+	db.assign("renegade uruk", "troll")
+	var chosen: Dictionary = RoomOccupantsBodies.appearance_for(occupants, {"name": "a renegade uruk", "type": "npc"})
+	check(str(chosen.get("archetype", "")) == "troll" and bool(chosen.get("by_hand", false)), "a hand's choice wins")
+	check(str(db.assignment("renegade uruk").get("by", "")) == "hand", "and says it was a hand's")
+	# A body chosen for a line nobody could name reaches a mob seen with that line, whatever MUME calls it.
+	db.assign("line:a willow sways gently here", "troll")
+	var by_line: Dictionary = RoomOccupantsBodies.appearance_for(occupants,
+		{"name": "a weeping willow", "type": "npc", "desc": "A willow sways gently here."})
+	check(str(by_line.get("archetype", "")) == "troll" and bool(by_line.get("by_hand", false)),
+		"a hand's choice for a room line reaches the mob seen with it: %s" % str(by_line))
+	# Only the body is swapped: the figure keeps what the fight gave it.
+	var before: EntityView = occupants.views[6]
+	before.position = Vector3(3.0, 0.0, -4.0)
+	before.marks.set_selected(true)
+	before.set_casting(true)
+	before.set_pose("sitting")
+	var old_body: Array[Node] = before.get_children().filter(func(child: Node) -> bool:
+		return child != before.plate and child != before.marks.selection)
+	RoomOccupantsBodies.refresh_appearance(occupants, "renegade uruk")
+	var after: EntityView = occupants.views[6]
+	check(after == before and after.position == Vector3(3.0, 0.0, -4.0), "the figure is drawn again where it stood")
+	# The old body is freed, or back in the room's pool (RigPool), out from under the figure.
+	check(old_body.all(func(child: Node) -> bool: return child.is_queued_for_deletion() or child.get_parent() != after),
+		"with a new body")
+	check(after.marks.selection != null and after.marks.selection.visible, "still wearing the target ring")
+	check(after.casting and after._pose == "sit", "and still casting, sitting where it was")
+	check(RoomOccupantsBodies.appearance_for(occupants, {"name": "*Gandalf*", "type": "ally"}).get("by_hand", false) == false,
+		"players are never given a creature's body")
+	db.unassign("renegade uruk")
+	check(str(RoomOccupantsBodies.appearance_for(occupants, {"name": "a renegade uruk", "type": "npc"}).get("archetype", "")) == "uruk",
+		"and Automatic gives the decision back")
+	db.assign("magpie", "", "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx")
+
+	# The importer runs again while the explorer is open. The client never writes the shipped file (FEAT.417, ADR 0175):
+	# what it saw, examined and chose goes to its own file, only those parts of only those creatures.
+	write(path, imported_file("21"))
+	var shipped: String = FileAccess.get_file_as_string(path)
+	var own_path: String = "user://mobs_smoke_own_%d.json" % OS.get_process_id()
+	db.local_path = own_path
+	check(db.save_file() == OK, "the database is written")
+	check(FileAccess.get_file_as_string(path) == shipped, "the shipped file is left as the importer wrote it")
+	var text: String = FileAccess.get_file_as_string(own_path)
+	var saved: Dictionary = JSON.parse_string(text)
+	var entry: Dictionary = saved["mobs"]["renegade uruk"]
+	check(not entry.has("names") and not (entry["sources"] as Dictionary).has("mobs.yml"), "the own file holds none of the importer's parts")
+	check(entry["sources"]["seen"][0]["names"] == ["a renegade uruk"], "what was seen is its own source")
+	check(entry["sources"]["examined"][0]["description"] == uruk["description"], "and so is what examining showed")
+	check(entry.get("model") == null, "a body given back to the catalogue is no model")
+	check(str(saved["mobs"]["magpie"]["model"]["model"]) == "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx",
+		"a body chosen by hand is")
+	check(not saved["mobs"].has("dark wraith"), "creatures this client never touched are not in it")
+	check("\"schema\": 2" in text and not "2.0" in text, "whole numbers stay whole")
+	check(text.begins_with("{\n \"about\""), "in the stores' layout: one space of indent, keys sorted")
+
+	# Read back by another explorer, over the new import, everything is where it was.
+	var copy := MobDatabase.new()
+	copy.local_path = own_path
+	check(copy.load_file(path), "the saved file reads")
+	check(str(copy.entry("renegade uruk")["sources"]["mobs.yml"][0]["level"]) == "21", "the view follows the new import")
+	check(copy.entry("renegade uruk").get("description", "") == uruk["description"], "with its descriptions")
+	check(copy.primary("angry magpie") == "magpie", "its renames")
+	check(copy.assignment("magpie").get("model", "") == "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx", "and its choices")
+	var again: String = FileAccess.get_file_as_string(own_path)
+	check(copy.save_file() == OK and FileAccess.get_file_as_string(own_path) == again, "and writing it again changes nothing")
+	copy.free()
+
+	# An own file that cannot be read is not written over.
+	var broken := FileAccess.open(own_path, FileAccess.WRITE)
+	broken.store_string("{ not json")
+	broken.close()
+	check(db.save_file() != OK and FileAccess.get_file_as_string(own_path) == "{ not json", "a file that cannot be read is left alone")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(own_path))
+
+	# MumeDB's gear (tools/merge_mumedb.py): each piece once, with the source that saw it, from every record.
+	var geared := MobDatabase.new()
+	geared.persist = false
+	root.add_child(geared)
+	geared.take_in({"mobs": {"dwarven captain": {"names": ["a dwarven captain", "the dwarven captain"], "room": [],
+		"sources": {"mumedb": [
+			{"level": "20", "gear": [{"slot": "wielded two-handed", "item": "a two-handed axe", "condition": "satisfactory",
+				"key": "two-handed axe"}, {"slot": "worn as belt", "item": "a plain leather belt"}]},
+			{"level": "18", "gear": [{"slot": "worn as belt", "item": "a plain leather belt"},
+				{"slot": "wielded", "item": "a battle axe"}]}]}}}})
+	var gear: Array[Dictionary] = geared.gear_of("dwarven captain")
+	check(gear.size() == 3 and str(gear[0].get("key", "")) == "two-handed axe" and str(gear[0].get("source", "")) == "mumedb"
+		and str(gear[2].get("item", "")) == "a battle axe", "a mob's gear is read from MumeDB, each piece once: %s" % str(gear))
+	check(geared.gear_of("renegade uruk").is_empty(), "a mob nobody saw the gear of has none")
+	geared.free()
+
+	if failed:
+		end_test(1)
+		return
+	print("mobs smoke OK")
+	end_test(0)

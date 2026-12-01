@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender man with pointed ears, brown leather jerkin and trousers, grey wool shirt, holding a polishing cloth, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "polishing cloth"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "brown leather",
+    "grey wool",
+    "dull steel"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.88,
+   "input": {
+    "key": "kevlar the elven armourer",
+    "names": [
+     "Kevlar the elven armourer"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable kevlar",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Kevlar"
+     }
+    },
+    "race": "elf",
+    "room": [
+     "Kevlar the elven armourer is here polishing items he has on display."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A tall elven armourer in brown leather work clothes. He polishes his armour on display with a cloth. The hand-chosen Elf_Archer body stands as it is.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d86c478e2770",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Kevlar the elven armourer is here polishing items he has on display.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a hand-chosen notable with no description beyond his room line, so his current model stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:kevlar-the-elven-armourer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "kevlar the elven armourer"
+ }
+}

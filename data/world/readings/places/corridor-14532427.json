@@ -1,0 +1,173 @@
+{
+ "prompt": "pr-1",
+ "place": "corridor-14532427",
+ "space": "space:corridor",
+ "bundle_hash": "eb84b4d291ed",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The keep of a ruined castle now held by a band of robbers: from the Castle Square one enters a tapestried hall with a cloakroom, a corridor of broken windows running west and south to a banqueting hall, and a bloodstained hallway east to a kitchen behind a hidden door. A winding stair at the east end leads down to a dungeon and its hidden prison cell, and a hidden door from the banqueting hall opens on the bandit leader's throne-hall, under whose throne a secret way drops to a hidden chamber.",
+ "kind": "keep",
+ "rooms": [
+  {
+   "key": "mume:14088939",
+   "name": "Entrance to the Castle Keep",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a few tapestries hanging from the walls"
+  },
+  {
+   "key": "mume:13545989",
+   "name": "Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dried blood stains the walls of this hallway"
+  },
+  {
+   "key": "mume:15813364",
+   "name": "Cloak Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small desk stands beside the door"
+  },
+  {
+   "key": "mume:14515731",
+   "name": "Corridor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Large windows line the walls of this corridor"
+  },
+  {
+   "key": "mume:6762244",
+   "name": "Stairs Leading Down",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walls made of a cold rough stone"
+  },
+  {
+   "key": "mume:571581",
+   "name": "End of Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls are stained with blood"
+  },
+  {
+   "key": "mume:12546118",
+   "name": "Corridor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a large stone arch that leads all"
+  },
+  {
+   "key": "mume:2215798",
+   "name": "The Dungeon",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The stairs from above widen out"
+  },
+  {
+   "key": "mume:10195447",
+   "name": "The Kitchen and Stores",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Here is a makeshift kitchen"
+  },
+  {
+   "key": "mume:7671155",
+   "name": "End of Corridor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The corridor comes to an end here"
+  },
+  {
+   "key": "mume:8448576",
+   "name": "Prison Cell",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:The Dungeon"
+  },
+  {
+   "key": "mume:1578808",
+   "name": "Banqueting Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "high above hangs a large chandelier"
+  },
+  {
+   "key": "mume:777224",
+   "name": "The Throne-Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a huge golden coloured throne in this hall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2215798",
+   "exit": "up",
+   "to": "mume:6762244",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "stairs that wind downward into the darkness"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "stairs that wind downward into the darkness",
+   "The stairs from above widen out",
+   "near:The Dungeon"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14088939",
+   "exit": "north",
+   "to": "The Castle Square",
+   "what": "the keep's large entrance onto the square with the old fountain"
+  },
+  {
+   "room": "mume:777224",
+   "exit": "down",
+   "to": "A Secret Chamber",
+   "what": "a hidden door under the throne, a panel in the ceiling of a secret chamber below"
+  }
+ ],
+ "doubts": [
+  "The Dungeon and the Prison Cell are a cellar under the keep, written under_rock and built; the drawing should keep them under the keep's east end, below the Stairs Leading Down.",
+  "How deep the dungeon lies is not given: a 'small set of stairs' that winds down suggests one storey, which was assumed.",
+  "MMapper draws the Dungeon one cell south of the Stairs Leading Down on one level; the winding stair was written as over, with no side.",
+  "A Secret Chamber, reached only through the hidden 'throne' door below the Throne-Hall and with no other way out, reads as part of this keep (a hidden room under the throne) and may belong in this place at level -1.",
+  "The Corridor has large broken windows looking out on the orchard yet is flagged DARK; check whether the drawing should let daylight in through them.",
+  "The single-room reading put the Throne-Hall on an upper storey, but nothing in the text raises it; 'a long path leading up to' the throne reads as a dais, so it was kept at level 0."
+ ]
+}

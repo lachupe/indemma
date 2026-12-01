@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A small short-legged hunting hound, side view, full body, plain background. Smooth short coat in muted tan with a dull black saddle patch, off-white chest, legs and tail tip. Long soft drop ears, broad muzzle, dark nose, tail held upright. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run",
+    "sniff"
+   ],
+   "colours": [
+    "muted tan",
+    "dull black",
+    "off-white",
+    "dark brown nose"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.38,
+   "input": {
+    "key": "beagle",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This beagle seems perfectly suited for hunting small prey like game birds or rabbits. It seems eager to please.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "a beagle"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "Fornost",
+     "the Road to Fornost",
+     "the Road to Grey Havens",
+     "the Road to Tharbad",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A small, short-legged hound with a short smooth coat, drop ears, a broad muzzle and a white-tipped tail held high. The coat is muted tan and dull black with white legs and chest. It is half the size of today's husky, with shorter fur and long hanging ears. It is eager and quick, nose to the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e27113547bb2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "perfectly suited for hunting small prey like game birds or rabbits",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names a small-game hunting dog, eager to please. The husky body suits it once it is scaled down, given drop ears and recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:beagle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "beagle"
+ }
+}

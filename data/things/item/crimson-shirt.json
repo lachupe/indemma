@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a plain long-sleeved shirt laid flat, dark crimson cloth, laced V-neck with brown cord, heavy visible stitching on the seams, long hem, plain background, front view",
+   "category": "clothing",
+   "colours": [
+    "dark crimson",
+    "brown lacing"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; linen is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "crimson shirt",
+    "keywords": [
+     "shirt",
+     "crimson"
+    ],
+    "names": [
+     "a crimson shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A common long-sleeved shirt cut long enough to hang outside the trousers. It has a V-neck closed with a crossed lace and heavy, visible stitching along the seams. The cloth is plain and dyed crimson.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ec1d9eda95cf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a laced V-neck that can be adjusted",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives the laced V-neck, the heavy stitches and that it is worn outside the pants. The name gives the colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson shirt"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "stated",
+   "brief": "A small centipede, side view, full body on a plain background. Flat body of many segments, a pair of short legs on each segment, two short feelers, small pincers at the head. Dull reddish brown shell with darker joints. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "dig",
+    "climb"
+   ],
+   "colours": [
+    "reddish brown",
+    "dark umber",
+    "dull amber"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The game gives no colour, so the brown is a guess."
+   ],
+   "fit": "new",
+   "height_m": 0.02,
+   "input": {
+    "key": "small centipede",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This centipede scurries about on its multitude of legs, easily crossing any but the sheerest of surfaces. It does not\nappear aggressive, but seems rather to prefer spending its time digging about for food.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A small centipede",
+     "a small centipede"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A small centipede is here scurrying about."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "Fangorn",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A small centipede with a flat body of many segments and a pair of short legs on each one. It has short feelers and small pincers at its head. Its shell is a dull reddish brown, and it rummages and digs about on the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "711845c558b6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This centipede scurries about on its multitude of legs",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description has it scurrying on many legs and digging for food. Today it is only a crawler silhouette, so a new beast is needed; its colour is not given."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-centipede",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small centipede"
+ }
+}

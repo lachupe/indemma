@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A dense tangled shrub, waist high and roughly rounded, side view, plain background. Knotted twisting brown branches with small thorns, sparse grey-green leaves, pale grey lichen hanging from the twigs. Low-poly, one material per part, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "rustle",
+    "attack_grab"
+   ],
+   "colours": [
+    "grey-green",
+    "dark bark brown",
+    "lichen grey",
+    "olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "line:a tangly shrub seems to rustle as if alert to its surroundings",
+    "names": [],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A tangly shrub seems to rustle as if alert to its surroundings."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A dense, rounded knot of thorny tangled branches about waist high, with sparse grey-green leaves and lichen on the twigs. It rustles and leans as though it watches whoever comes near.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9f7c19b659df",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tangly shrub seems to rustle as if alert",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says the shrub is tangly and alert. Fangorn's lichen-hung, watchful growth sets its look, and today it has only a silhouette placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-tangly-shrub-seems-to-rustle-as-if-alert-to-its-surroundings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a tangly shrub seems to rustle as if alert to its surroundings"
+ }
+}

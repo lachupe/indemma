@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting soft cap made of sewn silk panels, mostly white with a few muted coloured pieces of pale rose, dusty blue and pale gold, slight silk sheen, two thin strings hanging from the sides, side view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "white",
+    "pale rose",
+    "muted blue",
+    "pale gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says white but the text says many-coloured, so the balance of colours is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "white silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "white"
+    ],
+    "names": [
+     "a white silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting soft cap sewn from many pieces of silk in panels, with two thin strings that tie under the chin. The silk has a slight sheen. It is seasoned but flawless.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de07048bd5f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.18,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says the cap is made of many coloured silk pieces with two thin strings, while the name calls it white, so the model is mainly white with a few muted coloured panels."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white silk cap"
+ }
+}

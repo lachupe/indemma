@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of tall boots, side view, plain background. Thin soft black leather reaching just below the knee, close-fitting shaft, slight low heel, black stitching along the sole, light creases at the ankle.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark grey-black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven gateguard (dwarf)",
+     "skilled fletcher (?)"
+    ],
+    "description": "The high boots are made out of a soft, black leather. They are high enough to reach just below the knees. There is a slight heel on the soles of the boots, with black stitching that secures the sole to the leather. The leather itself is thin, giving a tight, but comfortable fit.",
+    "key": "pair of high boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "high"
+    ],
+    "names": [
+     "a pair of high boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Close-fitting boots of thin, soft black leather that reach to just below the knee. The heel is slight and the soles are sewn on with visible black stitching. They are smooth and lightly creased at the ankle.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "359b7dd18d68",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The high boots are made out of a soft, black leather",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.12,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text states soft black leather, a height just below the knee, a slight heel and black stitching at the sole."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-high-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of high boots"
+ }
+}

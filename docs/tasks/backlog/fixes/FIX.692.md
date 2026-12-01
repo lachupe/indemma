@@ -1,0 +1,42 @@
+---
+id: "FIX.692"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.692 — Zaram Durinul's pool: a basin of water in a dry room, not a pale raised patch
+## Goal and scope
+
+66 Zaram Durinul in Gabil Felak: "The ground slopes gently down to a wide clear pool ... Several Dwarves peer into the pool". The room
+is CITY, not water, so no pool is drawn: its rough ground shows as a pale, raised patch in the cavern's paving (trial 1128i,
+`cavern-pool`, `cavern-above`; the same on main, the before tour of 2026-11-24). The cave shell gives a bed with a bank only to a room
+whose terrain is water; a basin of water inside a dry room is missing (the Cave session, 2026-11-24).
+
+## Acceptance
+
+- A dry room whose words name a pool in it (a pool, a basin, a pond in the room) draws a basin of still water with a low rim, the
+  ground sloping to it, its people standing at the shore; never a pale raised patch.
+- Zaram Durinul reads as a clear pool in the open cavern, the Mirrormere's copy.
+
+## Validation
+
+Census of dry rooms with a pool in their words; quick_gate; a laptop trial capture of 66 from 62 and 67.
+
+## Decisions and evidence
+
+- The pool is FEAT.285's set piece "the pool lies east of the towers". The basin tool serves other dry rooms with a pool in them.
+
+## Handoff / resume
+
+Updated: 2026-11-29 (Europe)
+Commit: none (ticket only; filed with the halls layout, landed s1128n 9420ca4bf)
+Implemented: nothing
+Validation: none
+Next action: a census of dry rooms whose words hold a pool. Needs a hand pool basin (no tool yet; the Cave systems session
+  said a pool in a dry room needs one, 2026-11-24).
+Paused: 2026-11-29, the BM study waits for the user (not a current goal, docs/plan/goals.md).
+Blockers / unverified: none

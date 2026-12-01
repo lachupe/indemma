@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "An old man standing in A-pose, full body, stooped, thin grey beard, thinning grey hair, long undyed wool tunic, brown leather apron with needles in the pocket, rust-brown belt, soft leather shoes, a folded piece of faded green cloth in one hand, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "piece of fabric",
+    "needle"
+   ],
+   "clips": [
+    "sit",
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "rust brown",
+    "faded moss green",
+    "grey"
+   ],
+   "culture": "eriador",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "old tailor",
+    "names": [
+     "An old tailor"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An old tailor is sitting here, working with a piece of fabric."
+    ],
+    "zones": [
+     "Dunland",
+     "Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "An elderly man with stooped shoulders, a thin grey beard and thinning hair. He wears a long undyed wool tunic, a brown leather apron with needles and thread in its pocket, and soft shoes. He holds a piece of dyed fabric and sits at his work.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e20edc2c8519",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old tailor is sitting here, working with a piece of fabric.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line has an old man working fabric while seated, which the young Adventurer model cannot show. A new sitting townsman fits; he is met in Dunland, Fornost and on the Tharbad road, so his dress is plain Eriador wool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-tailor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old tailor"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender elf innkeeper, standing in a neutral A-pose, full body. Pointed ears, long fair hair, calm friendly face. Pale grey linen shirt, slate-blue wool waistcoat, long undyed linen apron, brown breeches and boots. A clay jug in one hand and a cup in the other. No weapons. Low-poly game model, plain background.",
+   "build": "lean",
+   "carries": [
+    "jug",
+    "cup"
+   ],
+   "clips": [
+    "serve",
+    "work"
+   ],
+   "colours": [
+    "pale grey linen",
+    "slate blue",
+    "undyed linen",
+    "warm brown leather"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "The room line gives no race, but the hand-made look and the town both make him an elf."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "line:eldinor the owner and bartender of the seagull inn is serving drinks here",
+    "names": [],
+    "now": {
+     "archetype": "elf",
+     "how": "notable eldinor",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "room": [
+     "Eldinor the owner and bartender of the Seagull Inn is serving drinks here."
+    ],
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Keep the hand-chosen elf body, but take away the archer's bow and quiver. Eldinor is a graceful elf innkeeper in a pale grey linen shirt, a slate-blue wool waistcoat and a clean linen apron. He holds a jug and a cup and stands with an easy, welcoming bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3597a5107115",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the owner and bartender of the Seagull Inn is serving drinks here",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is the owner and bartender of the Seagull Inn, serving drinks, so the archer's gear on today's hand-made look does not fit. The elf body stays and only his gear and colours change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-eldinor-the-owner-and-bartender-of-the-seagull-inn-is-serving-drinks-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:eldinor the owner and bartender of the seagull inn is serving drinks here"
+ }
+}

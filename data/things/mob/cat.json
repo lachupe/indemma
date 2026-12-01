@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cat",
+   "basis": "stated",
+   "brief": "A small house cat with a muted grey-brown tabby coat and a cream chest, standing calmly, side view, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "attack_claw"
+   ],
+   "colours": [
+    "tabby grey",
+    "warm brown",
+    "cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.25,
+   "input": {
+    "key": "cat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The cat looks like a gentle pet.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "female"
+    },
+    "names": [
+     "a cat"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gentle house cat, small and soft-furred. The client's Cat model fits; give it a muted tabby grey-brown coat.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a011320a736",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The cat looks like a gentle pet.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text says it is a gentle pet cat, and the Cat model matches."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cat"
+ }
+}

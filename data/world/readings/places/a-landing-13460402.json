@@ -1,0 +1,176 @@
+{
+ "prompt": "pr-1",
+ "place": "a-landing-13460402",
+ "space": "space:a-landing",
+ "bundle_hash": "94b6b12abe00",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The fishing village of Dwaling on the Brandywine: from the river one steps onto a wooden landing with moored boats, beside a storage shed and a netted fish farm built over the water. West lies the open fish market (and the way out to the Path to Dwaling), with a tackle shop and its keeper's quarters south; north is the village square with a bakery, a general store and the courtyard of the Waterside Inn, whose low steps lead up into a smoky common room, the guest wing, the stables and a small hobbit-hole alcove.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:14860182",
+   "name": "A Landing",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are on a wooden landing"
+  },
+  {
+   "key": "mume:6841668",
+   "name": "Fish Farm",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "entered some sort of storage shed"
+  },
+  {
+   "key": "mume:2918554",
+   "name": "Fish Market of Dwaling",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Barrels and crates arranged in distinct groups"
+  },
+  {
+   "key": "mume:4917511",
+   "name": "Fish Farm",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The inside of this room surprises you."
+  },
+  {
+   "key": "mume:1965948",
+   "name": "Village Square of Dwaling",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The village square appears peaceful"
+  },
+  {
+   "key": "mume:1778839",
+   "name": "Fishing Supplies Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the far wall at the back"
+  },
+  {
+   "key": "mume:11945071",
+   "name": "Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "greets you as you enter"
+  },
+  {
+   "key": "mume:12152538",
+   "name": "Courtyard of the Waterside Inn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the small courtyard of the Waterside Inn"
+  },
+  {
+   "key": "mume:8224734",
+   "name": "General Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The shop is small"
+  },
+  {
+   "key": "mume:8898272",
+   "name": "Living Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A round window in the northern wall"
+  },
+  {
+   "key": "mume:10117232",
+   "name": "The Inn's Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You see a row of hay-lined stalls"
+  },
+  {
+   "key": "mume:14384241",
+   "name": "The Waterside Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smoky common room of the Inn"
+  },
+  {
+   "key": "mume:14255554",
+   "name": "Rael's Alcove",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Being a hobbit hole"
+  },
+  {
+   "key": "mume:2776598",
+   "name": "The Inn's Rooms",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the back wing of the Inn"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "some low steps lead up",
+   "You are on a wooden landing"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14860182",
+   "exit": "east",
+   "to": "River Brandywine",
+   "what": "the end of the landing where boats put out onto the river"
+  },
+  {
+   "room": "mume:2918554",
+   "exit": "west",
+   "to": "Path to Dwaling",
+   "what": "the village entrance between two low signposts"
+  },
+  {
+   "room": "mume:8898272",
+   "exit": "north",
+   "to": "River Brandywine",
+   "what": "the shopkeeper's house giving straight onto the river"
+  }
+ ],
+ "doubts": [
+  "The Living Quarters' only described opening north is a round window onto the river, yet the exit north leads into the River Brandywine; check whether it is a door or a window one climbs through.",
+  "Rael's Alcove calls itself a hobbit hole and has NO_SUNDEATH, but it opens by a door off a flat village courtyard and MMapper draws it a level lower; decide whether it is dug into a bank by the inn or a cellar-like room, and keep it beside the courtyard.",
+  "The two Fish Farm rooms are built on the river itself; the drawing should stand them over the water north of the landing, the second one with plank floors over open pools.",
+  "The Inn's Stables could be an open row of stalls or a roofed stable; nothing says whether there is a roof.",
+  "The landing is drawn as level ground under the sky though it stands on the water; a second look should decide whether it is drawn as a pier.",
+  "The low steps from the courtyard up into the Waterside Inn are only a step and get no way row; the inn floor may be drawn slightly raised.",
+  "The found layer calls the place an inn, but it is the whole village of Dwaling: a landing, a market, a square, shops and the inn."
+ ]
+}

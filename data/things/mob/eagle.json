@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A large eagle, side view, full body, plain background. Dark umber brown plumage with a tawny gold nape, powerful hooked grey beak, strong dull yellow talons, broad long wings with separated upturned tip feathers. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide",
+    "attack_claw"
+   ],
+   "colours": [
+    "dark umber brown",
+    "tawny gold",
+    "dull yellow",
+    "grey beak"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.9,
+   "input": {
+    "key": "eagle",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This large bird of prey has a powerful curved beak, strong talons and a wingspan of seven feet. In flight it uses air\ncurrents and thermals to soar in its hunt for food. It flies with its wings outstretched and its feathers slightly\nseparated and upturned.",
+     "kind": "bird",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "an eagle"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "Fornost",
+     "the Central Anduin Vale",
+     "the Grey Havens",
+     "the Lorien Surroundings",
+     "the Old East Road",
+     "the Redhorn Pass",
+     "the Road to Fornost",
+     "the Swanfleet",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A large brown bird of prey with a powerful hooked beak, strong yellow talons and broad wings spanning about two metres. In flight its primary feathers spread and turn up at the tips. Today's eagle model fits.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4dfe6ce2b80a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This large bird of prey has a powerful curved beak, strong talons and a wingspan of seven feet",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes a plain great eagle with a seven-foot wingspan, and the Quaternius eagle matched by name shows it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:eagle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "eagle"
+ }
+}

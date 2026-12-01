@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "stated",
+   "brief": "A fat frog with muted pond green skin, a pale olive belly, dark brown spots, long folded hind legs and big bulging eyes, squatting, side view, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "jump"
+   ],
+   "colours": [
+    "pond green",
+    "pale olive belly",
+    "dark brown spots"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.15,
+   "input": {
+    "key": "bullfrog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A fat green frog with long legs and big eyes.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "a bullfrog"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "frog",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A fat green frog with long hind legs and big bulging eyes, squatting low. The client's Frog model shows it well; tint it a muted pond green.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "abecee0e6170",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fat green frog with long legs and big eyes.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description is a plain green frog, and the Frog model the name matched fits it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bullfrog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bullfrog"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall proud male elf, neutral A-pose, full body, plain background. Long dark hair, plain silver circlet. Long deep green robe with silver-grey trim, silver cloak clasp, brown leather belt with a coin pouch, soft boots. Low-poly style.",
+   "build": "lean",
+   "carries": [
+    "coin pouch"
+   ],
+   "clips": [
+    "gesture"
+   ],
+   "colours": [
+    "deep forest green",
+    "silver grey",
+    "pale gold",
+    "soft brown leather"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "noble elf",
+    "names": [
+     "A noble Elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A noble Elf stands here, proudly displaying his valuable assets."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A proud, tall elf lord with long dark hair held by a plain silver circlet. He wears a fine robe of deep green and silver-grey with a silver clasp and a belt with a pouch. His bearing is upright and assured. Recolour the Elf body in richer cloth with modest silver trim.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "41952e863cd8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "proudly displaying his valuable assets",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He proudly displays his valuable assets, which calls for finer cloth while keeping the client's sober elves; the Elf body suits with a recolour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:noble-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/noble-elf-model",
+   "sha256": "383605e5f0de2722c0871ee6373b72e1a676d1509c1ce1e058fe901ca3629f75",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "noble elf"
+ }
+}

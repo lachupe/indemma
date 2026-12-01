@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long thin knife with a narrow pale grey steel blade, small notches along one edge, tapering to a needle-sharp point, short plain black iron crossguard, black leather-wrapped grip, small dark iron pommel, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale cold grey",
+    "black",
+    "dark iron"
+   ],
+   "condition": "used",
+   "culture": "morgul",
+   "doubts": [
+    "There is no description at all, so the whole look rests on lore.",
+    "Its length is unknown; 0.4 m is assumed from 'knife' in the lore and the light weight."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "damage": 8.0,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Evil",
+     "Eff vs spell",
+     "Anti-good",
+     "Anti-neutral",
+     "Nosell",
+     "+5 HP/Mana/Moves",
+     "5 Charges"
+    ],
+    "key": "morgul blade",
+    "keywords": [],
+    "names": [
+     "the morgul blade"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 88
+   },
+   "kit": "dagger",
+   "look": "A long, thin, cruel knife with a narrow pale blade notched along its edge and tapering to a needle point. It has a small plain crossguard and a black grip with a dark iron pommel. There is no ornament. The steel is cold grey and faintly dull, with no glow modelled.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42100d179aa7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the morgul blade",
+   "shown": "in hand",
+   "size_m": [
+    0.4,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text. The name and the evil flags point to the knife of the Ringwraiths, which the lore describes as long, thin and notched, so a dagger-based new model fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:morgul-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "morgul blade"
+ }
+}

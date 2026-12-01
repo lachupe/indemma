@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "implied",
+   "brief": "A large flying insect, side view, plain background: a horned biting fly the size of a small bird, long sharp proboscis like a horn, segmented body banded in dusky brown and dull amber, smoky translucent wings spread, thin black legs tucked under, low-poly, muted colours",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_sting"
+   ],
+   "colours": [
+    "dusky brown",
+    "dull amber",
+    "smoky grey",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.15,
+   "input": {
+    "key": "big hummerhorn",
+    "names": [
+     "A big hummerhorn"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A big hummerhorn is here, flying around you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A great biting fly the size of a sparrow, with a long horned sting at its head, a banded body and fast blurring wings. Keep the pack wasp, but tone its colours down to dusky brown and dull amber bands with smoky wings. It hovers and darts around the traveller's head.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8e864192e808",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "flying around you",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name matches the pack wasp, and a hummerhorn is a huge stinging insect from the hobbit verses of the marshlands. Only the colours need muting, which a keep can carry."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:big-hummerhorn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "big hummerhorn"
+ }
+}

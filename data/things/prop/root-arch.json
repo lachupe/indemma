@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. A root arch: the huge roots of one old tree arch up out of a low earth bank and bend over a way, forming a low rough arch 2.4 m wide and 2.6 m high, thick twisted roots, earth and stones caught among them, a short stump of the trunk on top. Trunks thick and chunky, foliage in solid rounded clumps, not lacy. No path, no ground under it beyond the roots. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O4 / FEAT.143: the root arch of bent trunks (root shrines, river banks, Old Forest ways)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:root-arch",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-root-arch",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4a-05fd-7642-b75b-9736c89bd795",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-root-arch/still_*.png) and the finish's triangle count",
+   "bytes": 2744204,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Root_Arch.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-root-arch",
+   "md5": "be0bf2283d38d6e3b4bad2480aea06da",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/prop/root-arch",
+   "sha256": "d2e3b845e2f9bfdf9a5514d2db3aadde8501b5152c23efa446f17af5805abebb",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

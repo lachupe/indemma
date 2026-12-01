@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rough wooden club lying flat, side view, 80 cm long, hewn from one knotted piece of old timber. It has a thick lumpy head with knots and patches of bark, and tapers to a crude bare grip. Dark brown and grey-brown weathered wood, no metal. Plain grey background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "grey-brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "seven pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.6,
+    "description": "This rough club has been hewn from an old knotted piece of timber.",
+    "flags": [
+     "Eff vs metal/spirit"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "gnarled wooden club",
+    "keywords": [
+     "club",
+     "gnarled",
+     "cweapon"
+    ],
+    "names": [
+     "a gnarled wooden club"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 292
+   },
+   "kit": "club",
+   "look": "A rough club hewn from a single knotted length of old timber. It is thicker and lumpy at the striking end and narrows to a crude grip. The bark is partly stripped and the knots and grain are rough, with no fittings.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "84c40eadd394",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hewn from an old knotted piece of timber",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "A plain wooden club, hewn from an old knotted piece of timber, is exactly what the stock club kit shows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gnarled-wooden-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gnarled wooden club"
+ }
+}

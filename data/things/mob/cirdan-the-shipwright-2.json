@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A very tall old man with pointed ears, long silver-grey hair and a long grey beard, keen eyes, long plain sea-grey robe, pale grey mantle over the shoulders, soft grey shoes, no weapons, no jewellery, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast"
+   ],
+   "colours": [
+    "sea grey",
+    "pale silver grey",
+    "slate blue-grey",
+    "undyed linen"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "He has no description in the data, so the look rests on lore alone."
+   ],
+   "fit": "variant",
+   "height_m": 2.0,
+   "input": {
+    "key": "círdan the shipwright",
+    "names": [
+     "Círdan the Shipwright"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable cirdan",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A very tall, ancient elf with long silver-grey hair and a long grey beard, which is rare among elves, and keen bright eyes. Keep the notable elf body but drop the archer's gear: dress him in long sea-grey and pale blue-grey robes with a plain silver-grey mantle. His bearing is calm and upright, the oldest of the elves in Middle-earth.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c90753be49dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no game text, but the lore makes the Shipwright tall, grey and bearded. The hand-made notable on the elf archer body is kept, re-dressed as an elder rather than an archer."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cirdan-the-shipwright-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "círdan the shipwright"
+ }
+}

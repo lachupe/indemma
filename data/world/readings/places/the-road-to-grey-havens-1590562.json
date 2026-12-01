@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "the-road-to-grey-havens-1590562",
+ "space": "space:the-road-to-grey-havens",
+ "bundle_hash": "06554316db01",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A low earthen tunnel, hobbit-high, opens from the muddy bank of a slow river and runs south and west past fallen earth, boulders, dead frogs and fungus into a foul, sticky chamber. High above that chamber an opening leads up into an outhouse: the place is the sump under a privy, reached the back way from the river.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:8092111",
+   "name": "Near an Opening",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "earth have come loose from the ceiling"
+  },
+  {
+   "key": "mume:14381311",
+   "name": "A Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel consists mostly of a hollowed"
+  },
+  {
+   "key": "mume:358816",
+   "name": "A Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Stagnant air combined with an inexplicable heat"
+  },
+  {
+   "key": "mume:10327792",
+   "name": "Bend in a Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel leads from here to"
+  },
+  {
+   "key": "mume:1137977",
+   "name": "Within a Strange Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Discoloured water drips from the"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "High above you there seems",
+   "A low tunnel that must have"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8092111",
+   "exit": "north",
+   "to": "A Slow Moving River",
+   "what": "a low tunnel mouth in the muddy riverbank"
+  },
+  {
+   "room": "mume:1137977",
+   "exit": "up",
+   "to": "An Outhouse",
+   "what": "a hole high in the chamber's roof, up through the privy seat"
+  }
+ ],
+ "doubts": [
+  "The climb from the Strange Chamber up to An Outhouse is 'High above you' and up sheer walls, so the chamber should be drawn deep (more than a storey) under the outhouse, but no depth is given.",
+  "Seaweed in the Bend says the tunnels flood at times, which suggests they lie at or below the river's level; whether the tunnel falls from the river mouth towards the chamber is not said and all rooms are kept on one level.",
+  "Within a Strange Chamber is INDOORS terrain but is a dug pit under rock with soggy ground; it is read as hewn earth, and the drawing should keep it under the outhouse.",
+  "The two middle tunnels do not say whether they were dug; they are read as hewn because the chamber calls the tunnel 'dug many years ago' and the first one 'hollowed out', though natural boulders are embedded along the way."
+ ]
+}

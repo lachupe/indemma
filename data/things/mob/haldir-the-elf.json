@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall slender male elf, long fair hair, pointed ears, keen face. Hooded grey-green cloak, close brown leather jerkin, dark green trousers, soft boots. Longbow in hand, quiver on back, long knife at belt. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver",
+    "long knife"
+   ],
+   "clips": [
+    "attack_bow",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey-green",
+    "dark moss",
+    "brown leather",
+    "silver-grey"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "haldir the elf",
+    "names": [
+     "Haldir the Elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable haldir",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Haldir the Elf is here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, keen-eyed wood-elf warden with long fair hair. He wears a hooded grey-green cloak over a close leather jerkin. He carries a longbow, with a quiver on his back and a long knife at his belt. Keep the hand-made Elf_Archer look.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bfab4ff599af",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Haldir the Elf is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable person with a hand-made look, and an elven archer suits the march-warden of the Golden Wood."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:haldir-the-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "haldir the elf"
+ }
+}

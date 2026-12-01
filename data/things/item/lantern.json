@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy brass oil lantern standing upright, side view, plain background. It has a round base holding the oil, a short chamber with smoky glass panes behind brass bars, a domed brass hood on top and an arched carrying handle above it. The dull brass is dented and scratched, with darkened patches. No light, no flame shown.",
+   "category": "light",
+   "colours": [
+    "dull brass",
+    "dark bronze",
+    "smoky grey"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bandit bodyguard (man)",
+     "bree gateguard (man)",
+     "bree gatekeeper (man)",
+     "bree guard (man)",
+     "bree guard's quartermaster (man)",
+     "captain (man)",
+     "cerbus (?)",
+     "cirdan the shipwright (?)"
+    ],
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is a moderately sized and robust but somewhat battered oil lantern made from brass, and it is equipped with a handle to make it handy and a hood to protect its flame. There is enough oil for more than half a week.",
+    "identify": "light source",
+    "key": "lantern",
+    "keywords": [
+     "lantern"
+    ],
+    "names": [
+     "a lantern"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A robust oil lantern of medium size with a brass body, a small glass-sided chamber for the flame and a hood over the top. A carrying handle arches over the hood. The brass is dented and dulled from hard use.",
+   "material": [
+    "brass",
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "18a90bbc959c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "robust but somewhat battered oil lantern made from brass",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text names a battered brass oil lantern with a handle and a hood, and no weapon kit covers a light. It is carried by guards and travellers of Bree and elsewhere."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lantern",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lantern"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "prompt": "pr-1",
+ "place": "underneath-a-hatch-2994600",
+ "space": "space:underneath-a-hatch",
+ "bundle_hash": "fdd61f823ebc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hatch on a hilltop north of the Great Road opens down into a cramped dirt hollow under the hill. From there a long, dark, narrow dirt tunnel drops far down into the hill and ends in Nagoroth's Mighty Vault, a dwarf's silver-walled, engraved chamber at the hill's core, lit by floating magical lights, where a humble man keeps things for visitors.",
+ "kind": "dwarf vault",
+ "rooms": [
+  {
+   "key": "mume:6259284",
+   "name": "Underneath a Hatch",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the underside of a great hill"
+  },
+  {
+   "key": "mume:16773595",
+   "name": "A Long Passage Down",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "tunnel leading even further down into the hill"
+  },
+  {
+   "key": "mume:15889012",
+   "name": "Nagoroth's Mighty Vault",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "core of the bottom of a great hill"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16773595",
+   "exit": "up",
+   "to": "mume:6259284",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "underneath the hatch now far above"
+  },
+  {
+   "from": "mume:15889012",
+   "exit": "up",
+   "to": "mume:16773595",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "a tiny hatch far above with light"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the sides of the hatch above",
+   "Looking down its possible to see",
+   "a tiny hatch far above with light",
+   "core of the bottom of a great hill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6259284",
+   "exit": "up",
+   "to": "Hilltop",
+   "what": "a hatch (door) in the hilltop overhead"
+  }
+ ],
+ "doubts": [
+  "The long passage may be a steep sloping tunnel rather than a vertical shaft: the text says only that it leads far down and that the hatch is seen far above from the vault, so check whether it should be drawn as a shaft (over) or a steep slope with a bearing.",
+  "No room says how deep the passage and the vault lie; 'far above' suggests far more than a storey each, but the depth is left open.",
+  "The dirt walls of the hatch room and the passage do not say whether they were dug or are a natural hollow; they are read as hewn (dug) because of the hatch and the dwarf's home below.",
+  "The vault's walls are silver metal with carved engravings, read as built; check whether the drawing should show metal-clad walls rather than rock, and that the whole stack stays under the Hilltop room.",
+  "The mapper's terrain gives the vault TUNNEL and the hatch room CAVERN although the vault is a roomy chamber and the hatch room a cramped hollow; the symbols seem swapped against the text."
+ ]
+}

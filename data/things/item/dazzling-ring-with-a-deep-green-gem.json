@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a square silver setting on top holding a deep green emerald, muted silver, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dim silver",
+    "deep green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a lustrous green emerald.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "dazzling ring with a deep green gem",
+    "keywords": [
+     "ring",
+     "dazzling",
+     "deepgreen-ring",
+     "green"
+    ],
+    "names": [
+     "a dazzling ring with a deep green gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain round silver band. On top sits a square silver setting holding a lustrous deep green emerald. A small maker's mark is cut inside the band. Shown in muted tones.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aefa0ba61e0b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with a lustrous green emerald",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text gives a silver ring with a square silver setting and a green emerald."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dazzling-ring-with-a-deep-green-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dazzling ring with a deep green gem"
+ }
+}

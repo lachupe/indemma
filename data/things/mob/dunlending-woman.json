@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy woman with long braided black hair, long rough wool dress in olive brown, undyed wool shawl over the shoulders, apron, leather shoes. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "sit",
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "dull olive",
+    "peat brown",
+    "faded madder red"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "dunlending woman",
+    "names": [
+     "A Dunlending woman"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending woman is here tending to her children."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion"
+    ]
+   },
+   "look": "A dark-haired, swarthy Dunlending woman with long braided black hair. She wears a long rough wool dress, a woollen shawl and an apron. Her bearing is homely and watchful as she tends her children.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4633823163e1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tending to her children",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The male poacher body cannot show a woman, so she needs a new female hill-folk model in Dunland wool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-woman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending woman"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "elf--cleric--male--01",
+  "race": "elf",
+  "subrace": "sindarin",
+  "sex": "male",
+  "class": "cleric",
+  "variation": 1,
+  "style": "sindarin",
+  "image": "assets/ui/avatars/elf/cleric/elvish-male-01.png"
+}

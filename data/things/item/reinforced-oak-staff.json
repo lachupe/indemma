@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight smooth polished oak staff, dark brown, about six feet long. The top is capped by a round orb of matte black metal. Thin dull silver bands circle the shaft at regular intervals, and small angular symbols are carved into the wood between them, not glowing. The foot has a dark iron ferrule. Shown upright, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark oak brown",
+    "black",
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The bands are only called silvery; whether they are silver or polished steel is unclear."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "little",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "parrying": "excellent",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "striking",
+     "weight_words": "one stone and twelve pounds",
+     "wield": "wielded two-handed, or it can be held for defense"
+    },
+    "damage": 7.0,
+    "description": "About six feet long, this staff was crafted from a perfect branch of oak by a master woodworker. Runes are carved on its sides, and its surface is smoothly polished. Truly this is a masterwork of carpentry. Looking closer, you are able to see some more details: namely, an orb of black metal surrounds its tip, silvery bands encircle it from top to bottom, and its foot is shod with iron.",
+    "flags": [
+     "Magic",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "wood striking weapon",
+    "key": "reinforced oak staff",
+    "keywords": [
+     "staff",
+     "oak",
+     "reinforced"
+    ],
+    "names": [
+     "a reinforced oak staff"
+    ],
+    "now": {},
+    "type": "Wood striking weapon",
+    "weight": 1144
+   },
+   "kit": "staff",
+   "look": "A straight, smoothly polished oak staff about six feet long. Its tip is enclosed in an orb of black metal and its foot is shod with iron. Silvery bands circle the shaft at intervals from top to bottom, and runes are carved into the wood between them. It is fine master's work and carefully kept.",
+   "material": [
+    "wood",
+    "iron",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "107fc91b4ddb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an orb of black metal surrounds its tip, silvery bands encircle it from top to bottom, and its foot is shod with iron",
+   "shown": "in hand",
+   "size_m": [
+    1.85,
+    0.07,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The orb tip, the bands, the iron foot and the carved runes give this staff a look of its own beyond the stock staff. The runes are modelled as carvings only, since the client adds magic effects itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:reinforced-oak-staff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "reinforced oak staff"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy armoured boots of thick pale silver-grey steel plates over dark leather, segmented toe plates, a curved plate over the instep and a shin plate, the plates joined by short lengths of fine chain at ankle and toes, dull aged polish, side view standing upright, plain grey background",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "dull steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "six pounds"
+    },
+    "description": "Made from thick metal these boots offer great protection, yet are quite heavy. With the various metallic parts neatly linked together by chains, this pair makes out an extremely sturdy foot-wear for a warrior.",
+    "identify": "metal plate mail armour",
+    "key": "white pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "white",
+     "metal-boots"
+    ],
+    "names": [
+     "a white pair of metal boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "type": "Metal plate mail armour",
+    "weight": 253
+   },
+   "kit": "",
+   "look": "A pair of heavy armoured boots made of thick pale steel plates for the instep, toe and shin. The plates are neatly linked to one another by short runs of chain at the ankle and toe joints. They are well maintained and aged, with a dulled polish.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee41af3f49bc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the various metallic parts neatly linked together by chains",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text describes thick metal parts linked together by chains, so the model is a set of segmented pale-steel sabatons joined with chain."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white pair of metal boots"
+ }
+}

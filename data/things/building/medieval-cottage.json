@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:medieval-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4451152,
+   "file": "Meshy_AI_Medieval_Cottage_Mode_1011061903_texture.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Medieval_Cottage.glb",
+    "pack": "meshy-community-entrances-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-medieval-cottage",
+   "md5": "aea876387d8f8947c22158eb4d4b752d",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A two-storey timber and plaster cottage: one of the house looks (EntranceModels \"cottage\": a house's way in outside the Elves' lands and the Shire), picked by a hash of the place's id. 15,854 triangles, no remesh. Its door side is not checked (no picture)."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

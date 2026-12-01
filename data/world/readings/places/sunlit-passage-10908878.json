@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "sunlit-passage-10908878",
+ "space": "space:sunlit-passage",
+ "bundle_hash": "b037648e4431",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A short sandstone cave reached by a way down from a brushy ledge on the hillside. A crevice lit by sun through cracks leads east to a wider rock-strewn cave of spiders and south down a gently sloping, narrowing passage.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15814921",
+   "name": "Sunlit Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small crevice in the sandstone"
+  },
+  {
+   "key": "mume:4724174",
+   "name": "Rocky Threshold",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "fallen from the uneven sandstone ceiling"
+  },
+  {
+   "key": "mume:10125694",
+   "name": "Sloping Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls tapering as the passage narrows"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10125694",
+   "exit": "north",
+   "to": "mume:15814921",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "gradually slopes downward to the south"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "gradually slopes downward to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15814921",
+   "exit": "up",
+   "to": "Bush-covered Ledge",
+   "what": "a narrow way up through a crevice to the brush-covered ledge"
+  }
+ ],
+ "doubts": [
+  "Sunlit Passage has sunlight filtering through cracks above but the sun flag is NO_SUNDEATH, so it is read as under rock rather than a ravine.",
+  "The south slope is described as gradual; the rise is taken as less than a man's height, which a second look could check."
+ ]
+}

@@ -1,0 +1,42 @@
+{
+	"_comment": [
+		"R.3, the ledge, round 4 (docs/ledge-design.md, section 14): the climbs of tests/fixtures/ledge_hand.json with the cliff two storeys high by hand, which the rule lays along the face as a serpentine of two lanes. A fixture, never shipped. The pictures' other figures (three lanes, longer lanes, three storeys, the one-storey path along the face) are this file with the cliff's entry changed: `lanes`, `run`, `rise`, `lay`."
+	],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:10335322": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:16765578, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:14964877": {
+			"climb": {
+				"evidence": "one storey by hand; MMapper one cell east; the rooms say \"a few marred steps\"",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		},
+		"mume:6046056": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:11638440, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:8283266": {
+			"climb": {
+				"evidence": "two storeys by hand, for the serpentine on the face; MMapper one cell east",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 9.2
+			}
+		}
+	},
+	"schema": 3,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

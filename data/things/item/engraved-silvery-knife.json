@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small knife lying flat, side view, plain background. A short pointed silver-grey blade with fine engraved lines on its flat, a small plain crossguard, and a dark brown wooden grip. Simple, no gems.",
+   "category": "weapon",
+   "colours": [
+    "silver grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "There is no description: its shape, maker and engraving are unknown.",
+    "Its material may be silver or only a silvery steel."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "damage": 8,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Eff vs spell",
+     "+Spell defense"
+    ],
+    "key": "engraved silvery knife",
+    "keywords": [],
+    "names": [
+     "engraved silvery knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 36
+   },
+   "kit": "dagger",
+   "look": "A small, light knife with a silvery blade carrying fine engraving on its flat. It has a short crossguard and a plain grip. No further detail is known.",
+   "material": [
+    "silver",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a12c8e3cd79",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "engraved silvery knife",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text; only the name gives 'engraved' and 'silvery', and its light weight suggests a small knife. The stock dagger is close enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:engraved-silvery-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "engraved silvery knife"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "cattle",
+   "basis": "guess",
+   "brief": "A young wild forest bison, side view, full body, plain background. Shaggy dark brown coat, raised shoulder hump with thicker black-brown hair, short beard, small curved grey horns, sturdy legs. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_charge"
+   ],
+   "colours": [
+    "dark brown",
+    "black-brown mane",
+    "dull horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The bull model may lack the hump and need a small reshaping."
+   ],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "young wisent",
+    "names": [
+     "young wisent"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Bull.gltf"
+    },
+    "race": "cattle",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A young wisent, the wild forest bison, smaller than a grown bull. It has a shaggy dark brown coat, a raised shoulder hump, a short beard and small curved horns. Recolour and scale down the bull body to show this. It grazes calmly but can charge.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c27d204a5d6f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A wisent is wild cattle, so the bull body fits once it is made shaggy and dark and scaled down for youth."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-wisent",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young wisent"
+ }
+}

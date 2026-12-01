@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular lean chunk of smoked salted game meat, dark brown dry shrunken crust, cut face showing pinkish-brown flesh, faint salt dusting, no skin, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "pinkish brown",
+    "salt-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured lynx meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "lynx-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured lynx meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A lean, pale-fleshed chunk of game meat with a dark brown smoked crust. It is dry and slightly shrunken from salting. It is an irregular piece with no fur or skin.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "176d2126411a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.09,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The surface comes from the shared text, and the shape is a plain game chunk. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-lynx-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured lynx meat"
+ }
+}

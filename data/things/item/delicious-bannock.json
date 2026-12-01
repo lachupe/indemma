@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single round flat oat bannock bread cake, light golden brown crust with small cracks and a floury surface, pale cream inside edge. Object alone, slightly tilted side view, plain background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "light tan",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The light and brown bannock looks delicious.",
+    "identify": "food",
+    "key": "delicious bannock",
+    "keywords": [
+     "bannock",
+     "food"
+    ],
+    "names": [
+     "a delicious bannock"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A round, flat oat bannock, light in texture, with a golden-brown top and a slightly cracked crust. It is freshly baked.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7d66d5265fc4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The light and brown bannock looks delicious.",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text gives a light, brown bannock, which is a flat round griddle cake."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:delicious-bannock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "delicious bannock"
+ }
+}

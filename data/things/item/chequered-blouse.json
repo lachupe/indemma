@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain loose linen blouse, long sleeves, simple open neck, off-white undyed cloth, a few simple stitched faded brown bands along the sleeves, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "off-white linen",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Chequered may mean a check pattern, but the text calls the blouse ordinary, and the matching robe has no pattern."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "chequered blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "chequered"
+    ],
+    "names": [
+     "a chequered blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain, loose linen blouse with long sleeves and a simple open neck. A few simple stitched bands of decoration run along the sleeves. It is ordinary everyday wear, softened by age.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9470d7e3be20",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ordinary linen blouse with simple decorations on the sleeves. The word chequered seems to be a set name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered blouse"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude open lookout stand of rough logs and long weathered planks, about four metres (a dozen feet) high: four leaning log posts braced with crossed poles, lashed rather than carpentered, carrying a small square plank platform with gaps between the boards and a low rail of poles; no roof. A plain log ladder leans up one side to a gap in the platform. Bushes grow round its feet. Grey-brown old timber, sturdy but makeshift, built by hunters or orcs for watching the grasslands, not for shelter. Muted earthy browns and greys, no paint, no banners.",
+   "category": "building",
+   "colours": [
+    "weathered grey-brown wood",
+    "dark bark",
+    "dull green bushes"
+   ],
+   "condition": "old, makeshift but sturdy",
+   "culture": "rough hunters' or orcs' work on the plains (the room below holds their roasting pit, \"no small group that enjoys their meals here\")",
+   "doubts": [
+    "Who built it is not said; the pit's leftovers suggest a hunting band. Kept plain, neither Mannish nor orcish in detail."
+   ],
+   "fit": "new",
+   "look": "Outlook in the Plains (adra 98338, mume:3680276): \"This crude outlook built of logs and long planks can be seen from far away on these open fields. It is only about a dozen feet high ... The bushes growing below the wooden stand fail to hide the ladder leading up\". Up in the Outlook Post (adra 98356, mume:12630875, TOWER): \"constructed of old timbers ... Wide planks make up the floor of the platform, where some gaps and holes offer a glimpse of the bushy ground below. There is no ceiling\".",
+   "placement": "One per room: stands in Outlook in the Plains (98338) on its hillock, its ladder up to Up in the Outlook Post (98356), which is drawn a storey over 98338's cell as the stand's platform (MAPEDIT.88). Seen from far over open fields: readable at a distance, a small footprint (about a third of a cell).",
+   "tool": "Tripo P1 (a non-humanoid building, no rig: 50 credits a model) or Meshy text-to-3D (meshy-6 preview 20 + refine 10); not generated: needs the user's yes on list and price",
+   "when": "2026-10-22"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:timber-outlook",
+ "jobs": [
+  {
+   "at": "2026-10-22 23:47",
+   "credits": 15,
+   "job": "woodmen-buildings-crude-timber-lookout-stand",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a16595-0be5-7160-91a6-1c727514796d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the coordinator, on Blender stills (storage/tmp/timber-outlook/outlook-sheet.jpg); the user accepted it, 2026-10-22",
+   "bytes": 2947088,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Timber_Outlook.glb",
+    "pack": "meshy-mapedits-generated-2026-10-15"
+   },
+   "job": "woodmen-buildings-crude-timber-lookout-stand",
+   "md5": "b16e1467c76ec73c505d77dd7eb913b2",
+   "verdict": "accepted",
+   "when": "2026-10-22",
+   "why": "The crude outlook of Outlook in the Plains (98338), stood by its room's hand list as the kind timber_outlook (MAPEDIT.88). Small carved bear heads on the post tops (the woodmen style); a few pale leaves on its bushes."
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 6,
+   "id": "woodmen/buildings/crude-timber-lookout-stand",
+   "model": "nano-banana-2",
+   "sha256": "e1bd4d200cce5d950b58cf1ab558482d1a7175aa8d8540868331d8f32b5f3ba7",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "culture": "woodmen (set by hand: the keyword guess read 'log' as wild, nothing made by hands)",
+   "model": "Single low-poly game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, flat muted colours, hard edges, matte. Sober Middle-earth style, not cartoonish. No text, no glow. Woodmen make: logs and planks, hide, horn, carved wood, bark grey and moss green. Worn from long use, chipped edges. Object: crude timber lookout stand. About 3 m wide, 4 m high and 3 m deep. Colours: weathered grey-brown wood.",
+   "on": "2026-10-22",
+   "picture": "A single 3D game asset, one building only, isolated on a plain light grey background, no ground, no shadow on the background, no text, no labels, seen from the front three-quarter and slightly from above, the whole building visible from roof to foundation. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, matte, flat colours, hard edges and simple clean shapes with few small parts, no glow, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size. Style of the Woodmen and Beornings: the folk of the Anduin vales and the eaves of Mirkwood, who live by the forest. Materials: log and plank timber, wattle, thatch, hide, carved wood, bone, horn. Colours: dark wood brown, moss green, bark grey, dull ochre, undyed wool, muted and matte. Ornament: carved bears and beasts on posts, notched logs, simple woven patterns. No dressed stone, no fine metal, no paint. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The building: crude timber lookout stand. About 3 m wide, 4 m high and 3 m deep. Colours: weathered grey-brown wood. A crude open lookout stand of rough logs and long weathered planks, about a dozen feet high: four leaning log posts braced with crossed poles, lashed rather than carpentered, carrying a small square plank platform with gaps between the boards and a low rail of poles; no roof. A plain log ladder leans up one side to a gap in the platform. Bushes round its feet. Built by hunters for watching the grasslands, not for shelter. No people, no plants growing on it. Only this one building in the picture.",
+   "quote": "This crude outlook built of logs and long planks can be seen from far away on these open fields.",
+   "source": "Outlook in the Plains (adra 98338, mume:3680276), MMapper export adra-2026-09-20",
+   "why": "the user, 2026-10-22: MAPEDIT.88, \"there is a timber outpost in the 98338\"; yes to Meshy, nano-banana-2 and meshy-t2.5, 21 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

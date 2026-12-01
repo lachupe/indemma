@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Two dead grey trees growing 2.6 m apart, bark peeling, bare crooked branches, their trunks bent toward each other and grown together overhead into an arch about 3.3 m high over a clear passage, a few solid strands of hanging grey-green moss from the crown. Trunks thick and chunky, foliage in solid rounded clumps, not lacy. No path, no ground under it beyond the roots. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O4 / FEAT.143: the dead or haunted variant (Mirkwood, Old Forest, Barrow-downs edges)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:grown-arch-dead",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-grown-arch-dead",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac49-0a95-7089-89f4-a9863094c934",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-grown-arch-dead/still_*.png) and the finish's triangle count",
+   "bytes": 2983736,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Grown_Arch_Dead.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-grown-arch-dead",
+   "md5": "13e8e56761f968031a48103393f64298",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/prop/grown-arch-dead",
+   "sha256": "ff804d962a745c4b199dd5a7cdd5c1a5989c0e4c146a5c41b5b7cdb724d0a7bf",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

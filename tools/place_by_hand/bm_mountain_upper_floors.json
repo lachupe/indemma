@@ -1,0 +1,25 @@
+{
+ "name": "bm-mountain-upper-floors",
+ "who": "the user, 2026-11-30 (FEAT.285, \"Fix the wrong stuff\"): the mountains carved in Gabil Felak were hidden at eye level by a dark box over each base",
+ "rooms": [],
+ "spaces": {
+  "space:zirakzigil-mazurbul": {
+   "display": "instance",
+   "family": "legend",
+   "name": "Zirakzigil Mazurbul",
+   "parent": "space:the-dwarven-halls-of-the-blue-mountains",
+   "rooms": ["map:119450"],
+   "front": "map:119449 up",
+   "evidence": "the user, 2026-11-30 (FEAT.285, \"Fix the wrong stuff\"; of the cavern at eye level the mountains were hidden by dark boxes): the guild's upper floor 119450, up from the hall inside Zirakzigil (119449), stood in the cavern's frame one storey over the hall, its walls and floor a dark slab across the mountain carved over it; it is inside the mountain, so an instance entered up from the hall, drawn only when in it. Undo: drop this line"
+  },
+  "space:barazinbar-mazurbul": {
+   "display": "instance",
+   "family": "legend",
+   "name": "Barazinbar Mazurbul",
+   "parent": "space:the-dwarven-halls-of-the-blue-mountains",
+   "rooms": ["map:17676"],
+   "front": "map:72 up",
+   "evidence": "the user, 2026-11-30 (FEAT.285, \"Fix the wrong stuff\"; of the cavern at eye level the mountains were hidden by dark boxes): the guild's upper floor 17676, up from the hall inside Barazinbar (72), stood in the cavern's frame one storey over the hall, its walls and floor a dark slab across the mountain carved over it; it is inside the mountain, so an instance entered up from the hall, drawn only when in it. Undo: drop this line"
+  }
+ }
+}

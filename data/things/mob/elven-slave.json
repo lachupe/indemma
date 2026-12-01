@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall thin gaunt man with fine features and long matted dark hair, pale grimy skin, torn grey undyed tunic, barefoot, iron shackles and short chain on wrists, full body, neutral A-pose, plain background.",
+   "build": "slight",
+   "carries": [
+    "iron wrist shackles"
+   ],
+   "clips": [
+    "work",
+    "cower"
+   ],
+   "colours": [
+    "undyed grey wool",
+    "grime brown",
+    "dull iron",
+    "pale skin"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "Which elven people he comes from is not given; silvan is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven slave",
+    "names": [
+     "An elven slave"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven slave is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A tall, thin elf, gaunt from captivity, with long matted dark hair and a pale grimy face, but still upright. He wears a torn undyed tunic, bare feet and iron shackles on his wrists. Use the Ice_Elf body with no icy or jewelled parts.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6da24ac0325d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elven slave is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a slave in the goblins' pens, where prisoners are worked to death. The Ice_Elf body fits, but its dress must become rags and chains."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-slave",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elven-slave-model",
+   "sha256": "ff45b0d4e5038c9c57821863b3138aa83a2f352c4ee4951f33bf80934ada005b",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven slave"
+ }
+}

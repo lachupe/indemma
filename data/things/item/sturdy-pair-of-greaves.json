@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of leg armours made of curved dull steel plates covering the thigh and shin, a section of chain mail rings at the knee, long dark brown leather straps at the sides, and several small metal buckles. Laid flat side by side, front view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark brown",
+    "iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is given only as 'metal'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Metal plates are bent to the point where they can be worn around the leg. Long leather bands are pinched to the sides enabling them to encircle the legs. The plates cover the entire leg except for the knee, which is protected by interlinked chain mail. Several metal buckles allow attachment to other pieces of metal armour.",
+    "key": "sturdy pair of greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of greaves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of leg armours of curved metal plates covering the thigh and shin, with a section of interlinked chain mail at the knee. Long leather bands at the sides wrap around the leg, and several metal buckles let them attach to other armour. They are plain and sturdy.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2bd5db433c8a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The plates cover the entire leg except for the knee, which is protected by interlinked chain mail",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives bent plates over the whole leg, chain mail at the knee, leather bands and buckles. No carrier is known, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of greaves"
+ }
+}

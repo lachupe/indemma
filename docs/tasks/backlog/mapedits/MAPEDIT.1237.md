@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1237"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "285b43c26fb9cc5bf9be0ea855ec4258"
+requested_at: "2026-11-26T00:00:31Z"
+---
+
+# MAPEDIT.1237 — flickers. i guess this whole area is standing on the bridges, causeways etc
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "118677",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "118677"
+  },
+  "created_at": "2026-11-26T00:00:31Z",
+  "description": "flickers. i guess this whole area is standing on the bridges, causeways etc",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "285b43c26fb9cc5bf9be0ea855ec4258",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          338,
+          -138
+        ],
+        "frame": "space:the-ancient-broken-road-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-ancient-broken-road-2",
+        "position": [
+          338,
+          -138,
+          0
+        ]
+      },
+      "key": "mume:14414370",
+      "map_id": "118677",
+      "mmapper_cell": [
+        338,
+        -138,
+        0
+      ],
+      "name": "Bridge over a Pool of Darkness"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-26T00:00:36.602Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

@@ -1,0 +1,3000 @@
+0
+o+ CW>
+hit *dwarf*
+They aren't here.
+o+ CW>
+hit *dwarf*
+They aren't here.
+o+ CW>
+sc
+696/696 hits and 72/139 moves.
+o+ CW>
+cha moo agg
+Ok.
+o+ CW>
+drink skin
+Your stomach can't contain anymore!
+o+ CW>
+cha moo agg
+Ok.
+o+ CW>
+stat
+OB: 149%, DB: 27%, PB: 15%, Armour: 1%. Wimpy: 0. Mood: aggressive.
+Needed: 603,803 xp, 0 tp. Gold: 337. Alert: normal.
+Affected by:
+- novoid
+- noquit
+- strength
+- Orkish draught
+o+ CW>
+*Tuunbaq the Dwarf* has arrived from the south riding a mountain mule.
+!+ CW>
+*Tuunbaq the Dwarf* leaves west riding a mountain mule.
+o+ CW>hit *dwarf*
+They aren't here.
+o+ CW>west
+Old East Road
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^north^, ^east^, ^west^.
+!+ CW>west
+west
+hit *dwarf*
+*Tuunbaq the Dwarf* leaves west riding a mountain mule.
+Old East Road
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^north^, ^east^, ^west^.
+!+ CW>
+*Tuunbaq the Dwarf* leaves west riding a mountain mule.
+Old East Road
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^north^, ^east^, ^west^.
+!+ CW>
+hit *dwarf*
+You strongly hit *Tuunbaq the Dwarf*'s left hand and tickle it.
+!+ CW *Tuunbaq the Dwarf*:Hurt>
+You're already fighting!
+!+ CW *Tuunbaq the Dwarf*:Hurt>
+west
+No way! You are fighting for your life!
+!+ CW *Tuunbaq the Dwarf*:Hurt>west
+hit *dwarf*
+No way! You are fighting for your life!
+*Tuunbaq the Dwarf* panics, and attempts to flee.
+*Tuunbaq the Dwarf* leaves north riding a mountain mule.
+o+ CW>
+west
+They aren't here.
+o+ CW>
+hit *dwarf*
+Old East Road
+Exits: ^north^, ^east^, ^west^.
+o+ CW>
+They aren't here.
+o+ CW>west
+hit *dwarf*
+Old East Road
+Exits: ^east^, ^west^.
+o+ CW>
+They aren't here.
+o+ CW>
+west
+Old East Road
+A snake slithers towards you.
+Exits: ^north^, ^east^, ^west^.
+o+ CW>
+east
+Old East Road
+Exits: ^east^, ^west^.
+o+ CW>
+hit *dwarf*
+They aren't here.
+o+ CW>
+east
+hit *dwarf*
+Old East Road
+Exits: ^north^, ^east^, ^west^.
+o+ CW>
+They aren't here.
+o+ CW>
+north
+Muddy Grasslands
+Exits: ^north^, ^east^, ^south^.
+o. CW>hit *dwarf*
+They aren't here.
+o. CW>
+south
+Old East Road
+Exits: ^north^, ^east^, ^west^.
+o+ CW>
+hit *dwarf*
+They aren't here.
+o+ CW>
+west
+Old East Road
+Exits: ^east^, ^west^.
+o+ CW>
+west
+Old East Road
+A snake slithers towards you.
+Exits: ^north^, ^east^, ^west^.
+o+ CW>
+west
+Old East Road
+*Dagobert the Stoor Hobbit* is standing here.
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^east^, (south), ^west^.
+!+ CW>
+hit *dwarf*
+*Dagobert the Stoor Hobbit* intercepts your blow.
+You try to hit *Dagobert the Stoor Hobbit*, but he parries successfully.
+!+ CW *Dagobert the Stoor Hobbit*:Bad>                                                 <-- #Here my tunnelvision starts:P#
+west
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* strongly pounds your right leg and tickles it.
+!+ CW HP:Fine *Dagobert the Stoor Hobbit*:Bad>
+hit *dwarf*
+You're already fighting!
+!+ CW HP:Fine *Dagobert the Stoor Hobbit*:Bad>
+close exit s
+Ok.
+!+ CW HP:Fine *Dagobert the Stoor Hobbit*:Bad>
+flee
+*Dagobert the Stoor Hobbit* opens the door.
+Ragface tells you 'i rent'
+You flee head over heels.
+You flee south.
+Forsaken Inn
+A suspicious Innkeeper watches you carefully as you enter, wondering whether to give you a room.
+Exits: ^(north)^.
+![ CW HP:Fine>
+*Dagobert the Stoor Hobbit* has arrived from the north.
+![ CW HP:Fine>
+#   $targ set to {*hobbit*}[local]
+*Dagobert the Stoor Hobbit* closes the door.
+An Innkeeper hits your right leg extremely hard.
+![ CW HP:Fine an Innkeeper:Healthy>
+open exit n
+The door is opened from the other side.
+An Innkeeper swiftly dodges your attempt to hit him.
+![ CW HP:Fine an Innkeeper:Healthy>
+hit *hobbit*
+It's already open!
+![ CW HP:Fine an Innkeeper:Healthy>flee
+You're already fighting!
+![ CW HP:Fine an Innkeeper:Healthy>
+You flee head over heels.
+You flee north.
+Old East Road
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^east^, (south), ^west^.
+!+ CW HP:Fine>open exit n
+You don't see any exit there.
+*Tuunbaq the Dwarf* closes the door.
+!+ CW HP:Fine>
+open exit n
+You don't see any exit there.
+!+ CW HP:Fine>hit *hobbit*
+They aren't here.
+!+ CW HP:Fine>south
+hit *hobbit*
+The door seems to be closed.
+!+ CW HP:Fine>
+They aren't here.
+!+ CW HP:Fine>open exit s
+The door is opened from the other side.
+It's already open!
+!+ CW HP:Fine>s
+hit *hobbit*
+*Dagobert the Stoor Hobbit* has arrived from the south.
+Forsaken Inn
+A suspicious Innkeeper watches you carefully as you enter, wondering whether to give you a room.
+Exits: ^(north)^.
+![ CW HP:Fine>
+They aren't here.
+![ CW HP:Fine>bash *hobbit*
+You don't see any *hobbit* here.
+![ CW HP:Fine>
+An Innkeeper hits your left leg extremely hard.
+You feel a sharp pain there!
+![ CW HP:Fine an Innkeeper:Healthy>open exit n
+*Dagobert the Stoor Hobbit* has arrived from the north.
+It's already open!
+![ CW HP:Fine an Innkeeper:Healthy>flee
+*Dagobert the Stoor Hobbit* closes the door.
+You flee head over heels.
+PANIC! You couldn't escape!
+![ CW HP:Fine an Innkeeper:Healthy>
+open exit n
+Ok.
+![ CW HP:Fine an Innkeeper:Healthy>
+hit *hobbit*
+You're already fighting!
+You try to hit an Innkeeper, but he parries successfully.
+![ CW HP:Fine an Innkeeper:Healthy>
+You flee head over heels.
+You flee north.
+Old East Road
+*Tuunbaq the Dwarf* is standing here.
+A stocky mountain mule is here, waiting to serve.
+Exits: ^east^, (south), ^west^.
+!+ CW HP:Fine>
+*Tuunbaq the Dwarf* leaves south.
+A mountain mule leaves south.
+The door closes quietly.
+Cthar has arrived from the east.
+o+ CW HP:Fine>
+south
+hit *hobbit*
+Cthar leaves west.
+You follow Cthar.
+Old East Road
+A sparrow is flapping around on the ground.
+Alas, you cannot go that way...
+o+ CW HP:Fine>
+They aren't here.
+o+ CW HP:Fine>
+hit *hobbit*
+Cthar leaves east.
+You follow Cthar.
+Old East Road
+o+ CW HP:Fine>
+They aren't here.
+o+ CW HP:Fine>
+south
+The door seems to be closed.
+o+ CW HP:Fine>south
+The door is opened from the other side.
+Forsaken Inn
+A suspicious Innkeeper watches you carefully as you enter, wondering whether to give you a room.
+*Dagobert the Stoor Hobbit* is standing here.
+*Tuunbaq the Dwarf* is standing here.
+A stocky mountain mule is here, waiting to serve.
+Exits: ^(north)^.
+![ CW HP:Fine>
+hit *hobbit*
+south
+*Dagobert the Stoor Hobbit* leaves north.
+*Tuunbaq the Dwarf* leaves north.
+A mountain mule leaves north.
+An Innkeeper hits your body extremely hard.
+You feel a sharp pain there!
+![ CW HP:Fine an Innkeeper:Healthy>
+hit *hobbit*
+Cthar has arrived from the north.
+They aren't here.
+![ CW HP:Fine an Innkeeper:Healthy>
+Cthar closes the door.
+No way! You are fighting for your life!
+![ CW HP:Fine an Innkeeper:Healthy>
+They aren't here.
+![ CW HP:Fine an Innkeeper:Healthy>
+open exit n
+You hit an Innkeeper's right arm extremely hard and tickle it.
+An Innkeeper hits your body extremely hard.
+![ CW HP:Fine an Innkeeper:Fine>
+flee
+Ok.
+![ CW HP:Fine an Innkeeper:Fine>
+Cthar leaves north.
+You flee head over heels.
+PANIC! You couldn't escape!
+![ CW HP:Fine an Innkeeper:Fine>
+open exit n
+It's already open!
+![ CW HP:Fine an Innkeeper:Fine>open exit n
+open exit n
+It's already open!
+An Innkeeper hits your left arm extremely hard.
+You feel a sharp pain there!
+![ CW HP:Hurt an Innkeeper:Fine>
+It's already open!
+You flee head over heels.
+You flee north.
+Old East Road
+A snake slithers towards you.
+Exits: ^east^, (south), ^west^.
+o+ CW HP:Hurt>
+west
+Old East Road
+A sparrow is flapping around on the ground.
+*Dagobert the Stoor Hobbit* is here, fighting Cthar.
+*Tuunbaq the Dwarf* is standing here.
+A stocky mountain mule is here, waiting to serve.
+Cthar the Hill Troll is here, fighting *Dagobert the Stoor Hobbit*.
+Exits: ^north^, ^east^, ^west^.
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+*Dagobert the Stoor Hobbit* leaves west.
+!+ CW HP:Hurt>west
+west
+*Tuunbaq the Dwarf* cleaves Cthar's left arm very hard and tickles it.
+A sparrow leaves west.
+hit *hobbit*
+Old East Road
+A sparrow is flapping around on the ground.
+Exits: ^east^, ^south^, ^west^.
+o+ CW HP:Hurt>
+east
+Old East Road
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, ^east^, ^west^.
+*Dagobert the Stoor Hobbit* leaves west.
+o+ CW HP:Hurt>hit *hobbit*
+They aren't here.
+o+ CW HP:Hurt>east
+hit *hobbit*
+Old East Road
+A sparrow is flapping around on the ground.
+Exits: ^east^, ^south^, ^west^.
+o+ CW HP:Hurt>
+They aren't here.
+o+ CW HP:Hurt>
+west
+Old East Road
+*Tuunbaq the Dwarf* is standing here.
+A stocky mountain mule is here, waiting to serve.
+Cthar the Hill Troll is standing here.
+Exits: ^north^, ^east^, ^west^.
+!+ CW HP:Hurt>
+west
+They aren't here.
+Cthar leaves west.
+You follow Cthar.
+Old East Road
+A sparrow is flapping around on the ground.
+o+ CW HP:Hurt>
+Ragface tells you 'dagobert pretty good player'
+west
+Old East Road
+Exits: ^north^, ^east^, ^west^.
+Cthar has arrived from the east.
+o+ CW HP:Hurt>west
+Old East Road
+Exits: ^north^, ^east^, ^west^.
+Cthar has arrived from the east.
+o+ CW HP:Hurt>
+west
+Cthar leaves west.
+You follow Cthar.
+You were not able to keep your concentration while moving.
+Old East Road
+The corpse of a starved grey wolf is lying here.
+o+ CW HP:Hurt>
+west
+hit *hobbit*
+Old East Road
+Exits: ^north^, ^east^, ^south^, ^west^.
+Cthar has arrived from the east.
+o+ CW HP:Hurt>
+south
+Old East Road
+Exits: ^north^, ^east^, ^south^.
+Cthar has arrived from the east.
+o+ CW HP:Hurt>
+Alas, you cannot go that way...
+o+ CW HP:Hurt>west
+They aren't here.
+o+ CW HP:Hurt>
+Old East Road
+Exits: ^north^, ^east^, ^south^, ^west^.
+Cthar has arrived from the north.
+o+ CW HP:Hurt Move:Tired>
+west
+Cthar leaves west.
+You follow Cthar.
+You were not able to keep your concentration while moving.
+Road out of Bree-land
+Cthar leaves west.
+You follow Cthar.
+You were not able to keep your concentration while moving.
+Well Kept Road
+o+ CW HP:Hurt Move:Tired>west
+Cthar leaves west.
+You follow Cthar.
+You were not able to keep your concentration while moving.
+Junction
+o+ CW HP:Hurt Move:Tired>
+west
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+The hardened ranger yells from the east 'A Troll as here South of Bree!'
+The hardened ranger yells from the east 'I Troll as here South of Bree!'
+o+ CW HP:Hurt Move:Tired>
+west
+Paved Road
+Exits: ^east^, ^west^.
+Cristobin narrates 'inn'
+o+ CW HP:Hurt Move:Tired>west
+Paved Road
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>north
+Alas, you cannot go that way...
+o+ CW HP:Hurt Move:Tired>
+west
+Bend in the Road
+Exits: ^north^, ^east^.
+o+ CW HP:Hurt Move:Tired>north
+north
+Cristobin narrates 'cthar inn'
+Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>north
+north
+Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>close exit e
+Connecting Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>
+West of Bree
+Exits: [east], ^south^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+It's already closed!
+o+ CW HP:Hurt Move:Tired>west
+Large Road
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+west
+Old East Road Meets Greenway
+Exits: ^north^, ^east^, ^south^, ^west^.
+The ground no longer feels frosty.
+o+ CW HP:Hurt Move:Tired>
+Cristobin narrates 'w now'
+o+ CW HP:Hurt Move:Tired>
+east
+Large Road
+Exits: ^east^, ^west^.
+The frost is making the ground feel solid.
+o+ CW HP:Hurt Move:Tired>east
+West of Bree
+Exits: [east], ^south^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+south
+Connecting Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>
+south
+Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>
+south
+south
+Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Hurt Move:Tired>
+south
+south
+Bend in the Road
+Exits: ^north^, ^east^.
+o+ CW HP:Hurt Move:Tired>
+Alas, you cannot go that way...
+o+ CW HP:Hurt Move:Tired>
+east
+Alas, you cannot go that way...
+o+ CW HP:Hurt Move:Tired>
+east
+Paved Road
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+hit *hobbit*
+Paved Road
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>east
+hit *hobbit*
+They aren't here.
+o+ CW HP:Hurt Move:Tired>
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+hit *hobbit*
+They aren't here.
+o+ CW HP:Hurt Move:Tired>
+They aren't here.
+o+ CW HP:Hurt Move:Tired>east
+Junction
+*Dagobert the Stoor Hobbit* is standing here.
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Cristobin the Black Númenórean is here, riding a pack horse.
+Exits: ^north^, ^east^, ^south^, ^west^.
+!+ CW HP:Hurt Move:Tired>hit *hobbit*
+*Dagobert the Stoor Hobbit* leaves east.
+*Tuunbaq the Dwarf* leaves east riding a mountain mule.
+They aren't here.
+!+ CW HP:Hurt Move:Tired>
+hit *hobbit*
+west
+They aren't here.
+!+ CW HP:Hurt Move:Tired>
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+east
+east
+Junction
+Cristobin the Black Númenórean is here, riding a pack horse.
+Cthar the Hill Troll is standing here.
+Exits: ^north^, ^east^, ^south^, ^west^.
+You smell blood.
+Cthar leaves east.
+You follow Cthar.
+Well Kept Road
+*Dagobert the Stoor Hobbit* is standing here.
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+!+ CW HP:Hurt Move:Tired>
+east
+Cthar approaches *Dagobert the Stoor Hobbit*, trying to hit him.
+*Dagobert the Stoor Hobbit* slashes Cthar's right leg and tickles it.
+Cristobin has arrived from the west riding a pack horse.
+Road out of Bree-land
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>hit *hobbit*
+west
+Old East Road
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+They aren't here.
+o+ CW HP:Hurt Move:Tired>
+Road out of Bree-land
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^east^, ^west^.
+*Dagobert the Stoor Hobbit* leaves west.
+o+ CW HP:Hurt Move:Tired>
+west
+hit *hobbit*
+Spears tells you 'where fighting?'
+Well Kept Road
+Cristobin the Black Númenórean is here, riding a pack horse.
+Exits: ^east^, ^west^.
+!+ CW HP:Hurt Move:Tired>
+They aren't here.
+!+ CW HP:Hurt Move:Tired>west
+Junction
+The hardened ranger is here, fighting Cthar.
+The hardened ranger is here, fighting Cthar.
+Cthar the Hill Troll is here, fighting the hardened ranger.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, ^east^, ^south^, ^west^.
+The hardened ranger yells '*Beebop the Troll* ind i Trull are here at the Jonctaon!'
+The hardened ranger yells '*Beebop the Troll* and a Troll are here at the Jonctaun!'
+Cthar panics, and attempts to flee.
+hit *hobbit*
+Cthar leaves east.
+!+ CW HP:Hurt Move:Tired>west
+You hit *Dagobert the Stoor Hobbit*'s left foot extremely hard and shatter it.
+!+ CW HP:Hurt Move:Tired *Dagobert the Stoor Hobbit*:Bad>
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* lightly slashes your body and tickles it.
+!+ CW HP:Hurt Move:Tired *Dagobert the Stoor Hobbit*:Bad>
+Cthar has arrived from the east.
+You hear the long howl of a wolf from the east.
+!+ CW HP:Hurt Move:Tired *Dagobert the Stoor Hobbit*:Bad>hit *hobbit*
+west
+You're already fighting!
+!+ CW HP:Hurt Move:Tired *Dagobert the Stoor Hobbit*:Bad>
+hit *hobbit*
+flee
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+*Dagobert the Stoor Hobbit* leaves north.
+!+ CW HP:Hurt Move:Tired>
+They aren't here.
+!+ CW HP:Hurt Move:Tired>west
+You flee head over heels.
+You flee west.
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>hit *hobbit*
+Paved Road
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>east
+They aren't here.
+o+ CW HP:Hurt Move:Tired>hit *hobbit*
+north
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+o+ CW HP:Hurt Move:Tired>
+They aren't here.
+o+ CW HP:Hurt Move:Tired>
+Alas, you cannot go that way...
+o+ CW HP:Hurt Move:Tired>east
+hit *hobbit*
+Junction
+The hardened ranger is here, fighting Cristobin.
+The hardened ranger is here, fighting Cristobin.
+Cristobin the Black Númenórean is here, riding a pack horse, fighting the hardened ranger.
+Exits: ^north^, ^east^, ^south^, ^west^.
+!+ CW HP:Hurt Move:Slow>
+north
+They aren't here.
+!+ CW HP:Hurt Move:Slow>hit *hobbit*
+South of Bree
+*Dagobert the Stoor Hobbit* is here, fighting Cthar.
+Cthar the Hill Troll is here, fighting *Dagobert the Stoor Hobbit*.
+Exits: ^(north)^, ^south^.
+!+ CW HP:Hurt Move:Slow>
+south
+You hit *Dagobert the Stoor Hobbit*'s body hard and shatter it.
+Cristobin has arrived from the south riding a pack horse.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>hit *hobbit*
+No way! You are fighting for your life!
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>
+south
+You're already fighting!
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>hit *hobbit*
+Cthar closes the gate.
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>south
+hit *hobbit*
+You're already fighting!
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>
+south
+No way! You are fighting for your life!
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>
+hit *hobbit*
+You're already fighting!
+*Dagobert the Stoor Hobbit* opens the gate.
+The gate closes quietly.
+You hear a *click* in a lock.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>south
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* panics, but can't stop fighting to flee.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>hit *hobbit*
+south
+You're already fighting!
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>
+hit *hobbit*
+No way! You are fighting for your life!
+The hardened ranger leaves his hiding place.
+The hardened ranger hits Cthar's right leg hard and tickles it.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Fine>
+south
+You're already fighting!
+The hardened ranger leaves his hiding place.
+The hardened ranger hits Cthar's right arm hard and tickles it.
+*Dagobert the Stoor Hobbit* strongly slashes Cthar's left arm and tickles it.
+!+ CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful Cthar:Hurt>hit *hobbit*
+No way! You are fighting for your life!
+You hear a *click* in a lock.
+The gate is opened from the other side.
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+*Dagobert the Stoor Hobbit* leaves north.
+!+ CW HP:Hurt Move:Slow>south
+hit *hobbit*
+They aren't here.
+!+ CW HP:Hurt Move:Slow>
+Junction
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Hurt Move:Slow>
+They aren't here.
+o+ CW HP:Hurt Move:Slow>
+north
+Greenway
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^north^, ^east^, ^west^.
+The ground no longer feels frosty.
+!+ CW HP:Hurt Move:Slow>
+They aren't here.
+!+ CW HP:Hurt Move:Slow>
+north
+Junction
+Cthar the Hill Troll is standing here.
+Exits: ^north^, ^east^, ^south^, ^west^.
+The frost is making the ground feel solid.
+o+ CW HP:Hurt Move:Slow>
+South of Bree
+Cristobin the Black Númenórean is here, riding a pack horse.
+A hardened ranger is walking around, looking for tracks.
+A hardened ranger is walking around, looking for tracks.
+Exits: ^(north)^, ^south^.
+The hardened ranger hits your body and tickles it.
+The hardened ranger yells '*Beebop the Trull* ynd a Black Nomenorean are here Sooth of Bree!'
+The hardened ranger yells '*Beebop the Troll* and i Black Númenurean are here Suoth uf Bree!'
+The hardened ranger joins the hardened ranger's fight.
+The hardened ranger hits your body and tickles it.
+You hit the hardened ranger's left foot hard and tickle it.
+!+ CW HP:Hurt Move:Slow the hardened ranger:Fine>
+Cristobin leaves south riding a pack horse.
+!+ CW HP:Hurt Move:Slow the hardened ranger:Fine>
+flee
+You flee head over heels.
+You flee north.
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, ^(south)^.
+!# CW HP:Hurt Move:Slow>hit *hobbit*
+You approach *Dagobert the Stoor Hobbit*, trying to hit him.
+A Bree gateguard lightly stabs your body and tickles it.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>north
+hit *hobbit*
+No way! You are fighting for your life!
+A Bree gateguard fails to stab you.
+*Dagobert the Stoor Hobbit* slashes your head and tickles it.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+You're already fighting!
+The Gatekeeper says 'The gate is open! Stup bothering me!'
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+*Sneeky the Sindarin Elf* says 'open'
+The Gatekeeper strongly hits your body and tickles it.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+You're already fighting!
+*Dagobert the Stoor Hobbit* closes the gate.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+You're already fighting!
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+flee
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Slow>hit *hobbit*
+They aren't here.
+!# CW HP:Hurt Move:Slow>south
+hit *hobbit*
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+A Bree gateguard quickly approaches, trying to stab you.
+You hit a Bree gateguard's body extremely hard and shatter it.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Hurt>
+You're already fighting!
+The Gatekeeper quickly approaches, trying to hit you.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Hurt>hit *hobbit*
+flee
+You're already fighting!
+!# CW HP:Hurt Move:Slow a Bree gateguard:Hurt>
+You flee head over heels.
+PANIC! You couldn't escape!
+!# CW HP:Hurt Move:Slow a Bree gateguard:Hurt>hit *hobbit*
+You're already fighting!
+You swiftly dodge a Bree gateguard's attempt to stab you.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Hurt>
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Weak>get flask pack
+You get a flask of orkish draught from a leather backpack.
+!# CW HP:Hurt Move:Weak>quaff flask
+south
+Ok.
+The draught burns down your throat, and a fiery feeling fills your limbs.
+You feel sick.
+!# CW HP:Hurt Move:Slow>hit *hobbit*
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+!# CW HP:Hurt Move:Slow>
+You approach *Dagobert the Stoor Hobbit*, trying to hit him.
+A Bree gateguard lightly stabs your left hand and tickles it.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+The Gatekeeper strongly hits your left arm and tickles it.
+A Bree gateguard quickly approaches, trying to stab you.
+*Dagobert the Stoor Hobbit* lightly slashes your head and tickles it.
+!# CW HP:Hurt Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+flee
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Slow>
+south
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+A Bree gateguard quickly approaches, trying to stab you.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Healthy>hit *hobbit*
+You're already fighting!
+You swiftly dodge a Bree gateguard's attempt to stab you.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Healthy>
+flee
+The Gatekeeper quickly approaches, trying to hit you.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Healthy>south
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Weak>
+hit *hobbit*
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+A Bree gateguard quickly approaches, trying to stab you.
+You hit a Bree gateguard's right arm extremely hard and shatter it.
+Your victim is shocked by your hit!
+!# CW HP:Hurt Move:Weak a Bree gateguard:Wounded>
+*Dagobert the Stoor Hobbit* leaves north.
+They aren't here.
+The Gatekeeper quickly approaches, trying to hit you.
+!# CW HP:Hurt Move:Weak a Bree gateguard:Wounded>
+flee
+A Bree gateguard quickly approaches, trying to stab you.
+A Bree guard has arrived from the north.
+The Gatekeeper strongly hits your right leg and tickles it.
+!# CW HP:Hurt Move:Weak a Bree gateguard:Wounded>
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Weak>
+hit *hobbit*
+north
+They aren't here.
+The hardened ranger yells faintly from the south 'A Troll is here yt the Junctaon!'
+The hardened ranger yells faintly from the south 'A Troll as here at the Jonctyon!'
+!# CW HP:Hurt Move:Weak>
+The obliquedoor seems to be closed.
+!# CW HP:Hurt Move:Weak>west
+hit *hobbit*
+Main Street
+There is an old street-lamp on the border of the street.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, ^east^, [west].
+!# CW HP:Hurt Move:Weak>
+You approach *Dagobert the Stoor Hobbit*, trying to hit him.
+!# CW HP:Hurt Move:Weak *Dagobert the Stoor Hobbit*:Awful>north
+No way! You are fighting for your life!
+!# CW HP:Hurt Move:Weak *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+north
+You're already fighting!
+*Dagobert the Stoor Hobbit* lightly slashes your head and tickles it.
+!# CW HP:Hurt Move:Weak *Dagobert the Stoor Hobbit*:Awful>
+hit *hobbit*
+No way! You are fighting for your life!
+!# CW HP:Hurt Move:Weak *Dagobert the Stoor Hobbit*:Awful>north
+You're already fighting!
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+*Dagobert the Stoor Hobbit* leaves east.
+!# CW HP:Hurt Move:Weak>
+Main Street
+There is an old street-lamp on the border of the street.
+Exits: ^north^, [east], ^south^.
+!# CW HP:Hurt Move:Weak>north
+hit *hobbit*
+Main Street
+There is an old street-lamp on the border of the street.
+Exits: ^north^, ^east^, ^south^, west.
+!# CW HP:Hurt Move:Weak>
+south
+They aren't here.
+!# CW HP:Hurt Move:Weak>
+hit *hobbit*
+Main Street
+There is an old street-lamp on the border of the street.
+Exits: ^north^, [east], ^south^.
+!# CW HP:Hurt Move:Weak>
+They aren't here.
+!# CW HP:Hurt Move:Weak>hit *hobbit*
+They aren't here.
+!# CW HP:Hurt Move:Fainting>south
+hit *hobbit*
+Main Street
+There is an old street-lamp on the border of the street.
+Exits: ^north^, ^east^, [west].
+!# CW HP:Hurt Move:Fainting>
+They aren't here.
+A Bree guard has arrived from the east.
+!# CW HP:Hurt Move:Fainting>
+east
+A Bree guard slashes your right hand and tickles it.
+!# CW HP:Hurt Move:Fainting a Bree guard:Healthy>hit *hobbit*
+south
+No way! You are fighting for your life!
+You hit a Bree guard's head extremely hard and shatter it.
+!# CW HP:Hurt Move:Fainting a Bree guard:Fine>
+They aren't here.
+!# CW HP:Hurt Move:Fainting a Bree guard:Fine>flee
+No way! You are fighting for your life!
+Cthar narrates 'hes awful in bree'
+!# CW HP:Hurt Move:Fainting a Bree guard:Fine>
+south
+You flee head over heels.
+You flee east.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Hurt Move:Exhausted>hit *hobbit*
+You are too exhausted.
+!# CW HP:Hurt Move:Exhausted>
+They aren't here.
+!# CW HP:Hurt Move:Exhausted>
+south
+hit *hobbit*
+You are too exhausted.
+!# CW HP:Hurt Move:Exhausted>
+They aren't here.
+A Bree guard has arrived from the west.
+!# CW HP:Hurt Move:Exhausted>
+get flask pack
+You get a flask of orkish draught from a leather backpack.
+!# CW HP:Hurt Move:Exhausted>
+A Bree guard lightly slashes your right hand and tickles it.
+!# CW HP:Hurt Move:Fainting a Bree guard:Fine>
+get metal pack
+You hit a Bree guard's left foot extremely hard and shatter it.
+!# CW HP:Hurt Move:Fainting a Bree guard:Hurt>
+quaff flask
+You get a small metal flask from a leather backpack.
+!# CW HP:Hurt Move:Fainting a Bree guard:Hurt>
+flee
+Ok.
+The strong mixture leaves your blood burning and your limbs aching, yet you feel strangely revitalized.
+You suddenly feel a terrible headache!
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>hit *hobbit*
+You flee head over heels.
+PANIC! You couldn't escape!
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>
+They aren't here.
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>
+*Dagobert the Stoor Hobbit* has arrived from the south.
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>
+*Dagobert the Stoor Hobbit* leaves west.
+You flee head over heels.
+PANIC! You couldn't escape!
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>hit *hobbit*
+They aren't here.
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>
+*Dagobert the Stoor Hobbit* has arrived from the west.
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>
+west
+No way! You are fighting for your life!
+You flee head over heels.
+You flee south.
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+Exits: ^north^, [south].
+!# CW HP:Hurt Move:Tired>hit *hobbit*
+They aren't here.
+!# CW HP:Hurt Move:Tired>
+*Sneeky the Sindarin Elf* leaves his hiding place.
+*Sneeky the Sindarin Elf* pierces your left arm and tickles it.
+A Bree gateguard fails to stab you.
+A Bree guard has arrived from the north.
+!# CW HP:Wounded Move:Tired *Sneeky the Sindarin Elf*:Healthy>north
+hit *hobbit*
+No way! You are fighting for your life!
+You hit *Sneeky the Sindarin Elf*'s left arm very hard.
+!# CW HP:Wounded Move:Tired *Sneeky the Sindarin Elf*:Fine>
+flee
+They aren't here.
+The Gatekeeper hits your body hard.
+A Bree gateguard barely stabs your right hand and tickles it.
+!# CW HP:Wounded Move:Tired *Sneeky the Sindarin Elf*:Fine>hit *hobbit*
+The hardened ranger yells from the south 'A Blick Nomenorean and y Troll are here at the Junctyon!'
+The hardened ranger yells from the south 'A Black Númenurean ynd a Trull are here at the Jonctaun!'
+A Bree guard slashes your left leg and tickles it.
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+*Dagobert the Stoor Hobbit* is standing here.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Wounded Move:Slow>
+You approach *Dagobert the Stoor Hobbit*, trying to hit him.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+You're already fighting!
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+*Dagobert the Stoor Hobbit* strongly slashes your left hand and tickles it.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+west
+You're already fighting!
+A Bree guard lightly slashes your head and tickles it.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+No way! You are fighting for your life!
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+You're already fighting!
+A Bree guard has arrived from the west.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+You're already fighting!
+A Bree guard has arrived from the south.
+*Dagobert the Stoor Hobbit* panics, and attempts to flee.
+*Dagobert the Stoor Hobbit* leaves south.
+!# CW HP:Wounded Move:Slow a Bree guard:Healthy>hit *hobbit*
+They aren't here.
+A Bree guard quickly approaches, trying to slash you.
+!# CW HP:Wounded Move:Slow a Bree guard:Healthy>
+flee
+You flee head over heels.
+You flee south.
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+!# CW HP:Wounded Move:Slow>
+hit *hobbit*
+A Bree gateguard quickly approaches, trying to stab you.
+!# CW HP:Wounded Move:Slow a Bree gateguard:Wounded>
+You're already fighting!
+A Bree gateguard fails to stab you.
+!# CW HP:Wounded Move:Slow a Bree gateguard:Wounded>hit *hobbit*
+flee
+You're already fighting!
+!# CW HP:Wounded Move:Slow a Bree gateguard:Wounded>
+hit *hobbit*
+The Gatekeeper hits your body very hard.
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+A guard of Bree stands here.
+A guard of Bree stands here.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Wounded Move:Slow>
+south
+They aren't here.
+!# CW HP:Wounded Move:Slow>hit *hobbit*
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+A Bree guard has arrived from the north.
+!# CW HP:Wounded Move:Slow>
+You approach *Dagobert the Stoor Hobbit*, trying to hit him.
+The Gatekeeper quickly approaches, trying to hit you.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+*Dagobert the Stoor Hobbit* strongly slashes your left hand and tickles it.
+*Dagobert the Stoor Hobbit* swiftly dodges your attempt to hit him.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>hit *hobbit*
+You're already fighting!
+A Bree guard has arrived from the north.
+A Bree guard has arrived from the north.
+A Bree guard joins the Gatekeeper's fight.
+A Bree guard barely stabs your left foot and tickles it.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+hit *hobbit*
+A Bree guard slashes your left foot and tickles it.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+flee
+You're already fighting!
+A Bree gateguard quickly approaches, trying to stab you.
+A Bree guard lightly slashes your body and tickles it.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+You flee head over heels.
+PANIC! You couldn't escape!
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+You swiftly dodge a Bree gateguard's attempt to stab you.
+The Gatekeeper hits your left leg very hard.
+!# CW HP:Wounded Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A sparrow is flapping around on the ground.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Wounded Move:Weak>
+A sparrow leaves south.
+!# CW HP:Wounded Move:Weak>
+A Bree guard has arrived from the south.
+!# CW HP:Wounded Move:Weak>
+The hardened ranger yells faintly from the south 'A Black Nomenurean and a Troll are here at the Junctyon!'
+The hardened ranger yells faintly from the south 'A Black Nomenorean and a Troll are here at the Junction!'
+The hardened ranger yells faintly from the south 'A Black Nomenureyn and y Troll are here at the Junctaon!'
+The hardened ranger yells faintly from the south 'A Black Númenorean ind a Troll are here yt the Junctyon!'
+The hardened ranger yells faintly from the south 'A Black Nomenorean ynd a Trull ire here at the Jonctyon!'
+A Bree guard quickly approaches, trying to slash you.
+A Bree guard has arrived from the south.
+!# CW HP:Wounded Move:Weak a Bree guard:Hurt>hit *hobbit*
+They aren't here.
+Jack Olby has arrived from the west.
+Jack Olby crushes your left hand hard.
+!# CW HP:Bad Move:Weak a Bree guard:Hurt>south
+No way! You are fighting for your life!
+*Dagobert the Stoor Hobbit* has arrived from the south.
+A Bree guard quickly approaches, trying to slash you.
+You hit a Bree guard's right arm extremely hard and shatter it.
+!# CW HP:Bad Move:Weak a Bree guard:Bad>
+flee
+*Dagobert the Stoor Hobbit* leaves south.
+A Bree guard barely slashes your left arm and tickles it.
+You flee head over heels.
+You flee west.
+Main Street
+There is an old street-lamp on the border of the street.
+The Chief Guard is looking very upset.
+Exits: ^north^, ^east^, [west].
+!# CW HP:Bad Move:Weak>
+qi
+The Chief slashes your right leg and tickles it.
+!# CW HP:Bad Move:Weak the Chief:Healthy>
+east
+Arglebargle, glop-glyf!?!
+!# CW HP:Bad Move:Weak the Chief:Healthy>
+flee
+No way! You are fighting for your life!
+!# CW HP:Bad Move:Weak the Chief:Healthy>
+south
+A Bree guard has arrived from the east.
+A Bree guard has arrived from the east.
+You flee head over heels.
+You flee east.
+Main Street
+There is an old street-lamp on the border of the street.
+Jack stands on guard here, collecting money.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Bad Move:Weak>
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+A sparrow is flapping around on the ground.
+*Dagobert the Stoor Hobbit* is standing here.
+Exits: ^north^, [south].
+!# CW HP:Bad Move:Weak>
+cha moo wim
+*Sneeky the Sindarin Elf* barely pierces your body and tickles it.
+Jack Olby has arrived from the north.
+!# CW HP:Bad Move:Weak *Sneeky the Sindarin Elf*:Fine>
+south
+Ok.
+The Gatekeeper hits your body very hard.
+You feel a sharp pain there!
+You are wracked with overwhelming PAIN!
+!# CW HP:Bad Move:Weak *Sneeky the Sindarin Elf*:Fine>
+flee
+No way! You are fighting for your life!
+A Bree gateguard joins the Gatekeeper's fight.
+A Bree gateguard barely stabs your right arm and tickles it.
+You are wracked with overwhelming PAIN!
+!# CW HP:Bad Move:Weak *Sneeky the Sindarin Elf*:Fine>
+south
+You flee head over heels.
+You flee north.
+Main Street
+There is an old street-lamp on the border of the street.
+A guard of Bree stands here.
+Exits: [north], [east], ^south^, ^west^.
+!# CW HP:Bad Move:Exhausted>
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Sneeky the Sindarin Elf* is standing here.
+A sparrow is flapping around on the ground.
+*Dagobert the Stoor Hobbit* is standing here.
+Jack stands on guard here, collecting money.
+Exits: ^north^, [south].
+You swiftly dodge a Bree gateguard's attempt to stab you.
+Jack Olby lightly crushes your left leg and tickles it.
+You are wracked with overwhelming PAIN!
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Healthy>
+The Gatekeeper quickly approaches, trying to hit you.
+A Bree gateguard quickly approaches, trying to stab you.
+You hit a Bree gateguard's right hand very hard.
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Fine>
+A Bree guard has arrived from the north.
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Fine>
+#   $door set to {exit}[local]
+The Gatekeeper hits your body hard and shatters it.
+You feel a sharp pain there!
+You are wracked with overwhelming PAIN!
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Fine>
+The hardened ranger yells faintly from the south 'A Troll is here on the Greenway!'
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Fine>get rock pack
+use rock exit
+You get a twisted rock fragment from a leather backpack.
+Jack Olby crushes your body hard and shatters it.
+You are wracked with overwhelming PAIN!
+!# CW HP:Bad Move:Exhausted a Bree gateguard:Fine>
+flee
+As you throw a twisted rock fragment at the gate, there is an explosion.
+The gate is filled with a bright light.
+A Bree guard barely stabs your left hand and tickles it.
+You are wracked with overwhelming PAIN!
+!# CW HP:Awful Move:Fainting a Bree gateguard:Fine>south
+You flee head over heels.
+You flee south.
+South of Bree
+Exits: ^#north#^, ^south^.
+o+ CW HP:Awful Move:Exhausted>
+gfd
+You are too exhausted.
+o+ CW HP:Awful Move:Exhausted>
+Arglebargle, glop-glyf!?!
+o+ CW HP:Awful Move:Exhausted>
+quaff flask
+*Dagobert the Stoor Hobbit* has arrived from the north.
+!+ CW HP:Awful Move:Fainting>
+You swiftly dodge *Dagobert the Stoor Hobbit*'s attempt to slash you.
+Ok.
+The draught burns down your throat, and a fiery feeling fills your limbs.
+You feel sick.
+!+ CW HP:Awful Move:Weak *Dagobert the Stoor Hobbit*:Awful>
+get flask pack
+You get a flask of orkish draught from a leather backpack.
+!+ CW HP:Awful Move:Weak *Dagobert the Stoor Hobbit*:Awful>
+quaff flask
+Ok.
+The draught burns down your throat, and a fiery feeling fills your limbs.
+You feel sick.
+!+ CW HP:Awful Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+south
+*Dagobert the Stoor Hobbit* swiftly dodges your attempt to hit him.
+!+ CW HP:Awful Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+No way! You are fighting for your life!
+!+ CW HP:Awful Move:Slow *Dagobert the Stoor Hobbit*:Awful>
+flee
+south
+You flee head over heels.
+You flee south.
+Junction
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Awful Move:Slow>south
+The hardened ranger yells loudly from the south 'A Trull ys here on the Greenwai!'
+Greenway
+A hardened ranger is walking around, looking for tracks.
+A hardened ranger is walking around, looking for tracks.
+Cthar the Hill Troll is standing here.
+Exits: ^north^, ^east^, ^west^.
+The ground no longer feels frosty.
+The hardened ranger quickly approaches, trying to hit you.
+!+ CW HP:Awful Move:Slow the hardened ranger:Hurt>cha moo agg
+No way! You are fighting for your life!
+Cthar leaves north.
+The hardened ranger joins the hardened ranger's fight.
+The hardened ranger hits your right leg hard and shatters it.
+You are wracked with overwhelming PAIN!
+!+ CW HP:Awful Move:Slow the hardened ranger:Hurt>
+Ok.
+The hardened ranger hits your body and shatters it.
+You are wracked with overwhelming PAIN!
+!+ CW HP:Awful Move:Slow the hardened ranger:Hurt>
+flee
+You flee head over heels.
+You flee west.
+Greenway
+Exits: ^north^, ^east^, ^west^.
+o+ CW HP:Awful Move:Slow>
+west
+North End of the Barrow Downs
+Exits: ^north^, ^east^.
+o. CW HP:Awful Move:Slow>west
+Alas, you cannot go that way...
+o. CW HP:Awful Move:Slow>
+north
+In a Vineyard
+Exits: ^north^, ^south^, ^west^.
+o. CW HP:Awful Move:Weak>
+north
+The hardened ranger yells faintly from the south 'A Black Nomenórean ys here on the Greenway!'
+o. CW HP:Awful Move:Slow>
+In a Vineyard
+Exits: ^north^, ^south^.
+o. CW HP:Awful Move:Weak>north
+In a Vineyard
+Exits: ^east^, ^south^.
+o. CW HP:Awful Move:Weak>
+cha moo wim
+Ok.
+o. CW HP:Awful Move:Weak>
+wear tower
+You fasten a tower shield on your arm, becoming very impressive.
+o. CW HP:Awful Move:Weak>
+get blackscroll sable
+recite blackscroll
+You can't find a blackscroll in the sable.
+o. CW HP:Awful Move:Slow>
+You don't have a blackscroll.
+o. CW HP:Awful Move:Slow>
+{targ} == {*hobbit*}
+get bluescroll sable
+recite bluescroll
+You get a blue scroll from a sable pouch.
+o. CW HP:Awful Move:Slow>
+You start reciting a blue scroll.
+#   $targ set to {dagobert}[local]
+cha moo agg
+You recite a blue scroll which dissolves.
+You heal yourself.
+A warm feeling fills your body.
+o. CW HP:Bad Move:Slow>
+Ok.
+o. CW HP:Bad Move:Slow>
+get vellum sable
+recite vellum
+You get a vellum scroll from a sable pouch.
+o. CW HP:Bad Move:Slow>
+You start reciting a vellum scroll.
+You recite a vellum scroll which dissolves.
+You want to be protected from WHAT? Look at yourself...
+The light of Aman refuses to shine upon you.
+An energy begins to flow within your legs as your body becomes lighter.
+o. CW HP:Bad>
+cha moo agg
+Ok.
+o. CW HP:Bad>stat
+OB: 144%, DB: 27%, PB: 50%, Armour: 1%. Wimpy: 0. Mood: aggressive.
+Needed: 600,348 xp, 0 tp. Gold: 337. Alert: normal.
+Affected by:
+- breath of briskness
+- novoid
+- noquit
+- a deep wound at the body (clean)
+- a deep wound at the left leg (clean)
+- panic
+- strength
+- Orkish draught
+o. CW HP:Bad>
+east
+Greenway
+Exits: ^north^, ^south^, ^west^.
+o+ CW HP:Bad>
+north
+Old East Road Meets Greenway
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Bad>
+east
+Large Road
+Exits: ^east^, ^west^.
+The frost is making the ground feel solid.
+o+ CW HP:Bad>
+east
+West of Bree
+Exits: [east], ^south^, ^west^.
+o+ CW HP:Bad>south
+south
+south
+Connecting Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Bad>south
+south
+Paved Road
+Cthar the Hill Troll is standing here.
+Exits: ^north^, ^south^.
+o+ CW HP:Bad>
+Paved Road
+Exits: ^north^, ^south^.
+o+ CW HP:Bad>
+Bend in the Road
+Exits: ^north^, ^east^.
+o+ CW HP:Bad>
+Alas, you cannot go that way...
+o+ CW HP:Bad>
+east
+Paved Road
+A huge, hungry-looking rat is here.
+Exits: ^east^, ^west^.
+o+ CW HP:Bad>
+#   $targ set to {*hobbit*}[local]
+cha moo agg
+Ok.
+!+ CW HP:Bad>
+sco
+Someone says 'IUO! Beebop! Yoo wall die before your time.'
+The hardened ranger leaves his hiding place.
+The hardened ranger tries to hit you, but your parry is successful.
+!+ CW HP:Bad the hardened ranger:Hurt>
+You can't do that while fighting.
+You hit the hardened ranger's left arm extremely hard and shatter it.
+!+ CW HP:Bad the hardened ranger:Wounded>
+flee
+You flee head over heels.
+You flee east.
+Paved Road
+xits: ^east^, ^west^.
+No way! You are fighting for your life!
+You strongly hit *Tuunbaq the Dwarf*'s left leg and tickle it.
+!+ CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+They aren't here.
+!+ CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+flee
+You flee head over heels.
+You flee west.
+Paved Road
+Exits: ^east^, ^west^.
+o+ CW HP:Bad>
+east
+east
+Junction
+*Tuunbaq the Dwarf* is here, riding a mountain mule.
+Exits: ^north^, ^east^, ^south^, ^west^.
+*Tuunbaq the Dwarf* tries to cleave you, but your parry is successful.
+!+ CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+east
+flee
+No way! You are fighting for your life!
+!+ CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+No way! You are fighting for your life!
+Ragface narrates 'lumpin that is'
+!+ CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+You flee head over heels.
+You flee east.
+Well Kept Road
+Exits: ^east^, ^west^.
+o+ CW HP:Bad Move:Tired>
+east
+Road out of Bree-land
+Exits: ^east^, ^west^.
+o+ CW HP:Bad Move:Tired>east
+Old East Road
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Bad Move:Tired>
+blu
+Your cheeks are burning.
+o+ CW HP:Bad Move:Tired>
+Cristobin narrates 'get him he got my brd!'
+o+ CW HP:Bad>
+get bluescroll sable
+recite bluescroll
+You can't find a bluescroll in the sable.
+o+ CW HP:Bad>
+You don't have a bluescroll.
+o+ CW HP:Bad>
+east
+Southern Chetwood
+Exits: ^north^, ^east^, ^south^, ^west^.
+of CW HP:Bad>
+get azurescroll all
+recite azurescroll
+You get an azure scroll from a sable pouch.
+of CW HP:Bad>
+You start reciting an azure scroll.
+get azurescroll all
+recite azurescroll
+*Tuunbaq the Dwarf* has arrived from the west riding a mountain mule.
+You recite an azure scroll which dissolves.
+You heal yourself.
+A warm feeling fills your body.
+!f CW HP:Bad>
+You can't find an azurescroll in any container.
+!f CW HP:Bad>
+west
+You don't have an azurescroll.
+!f CW HP:Bad>
+*Tuunbaq the Dwarf* tries to cleave you, but your parry is successful.
+No way! You are fighting for your life!
+!f CW HP:Bad *Tuunbaq the Dwarf*:Fine>west
+No way! You are fighting for your life!
+*Tuunbaq the Dwarf* swiftly dodges your attempt to hit him.
+!f CW HP:Bad *Tuunbaq the Dwarf*:Fine>
+flee
+You flee head over heels.
+You flee west.
+Old East Road
+Exits: ^north^, ^east^, ^south^, ^west^.
+o+ CW HP:Bad>
+A sparrow has arrived from the north.
+o+ CW HP:Bad>west
+Road out of Bree-land
+Exits: ^east^, ^west^.
+o+ CW HP:Bad>
+west
+Well Kept Road
+Exits: ^east^, ^west^.
+o+ CW HP:Bad>
+north
+Alas, you cannot go that way...
+o+ CW HP:Bad>west
+Junction
+Cthar the Hill Troll is standing here searching for something.
+Exits: ^north^, ^east^, ^south^, ^west^.
+You smell blood.
+!+ CW HP:Bad>north
+South of Bree
+Exits: ^#north#^, ^south^.
+o+ CW HP:Bad>hit *hobbit*
+north
+They aren't here.
+o+ CW HP:Bad>hit *hobbit*
+Bree's South Gate
+There is an old street-lamp on the border of the street.
+A Guard of Bree is here, watching the gate.
+A Guard of Bree is here, watching the gate.
+The gatekeeper stands here.
+*Dagobert the Stoor Hobbit* is resting here.
+Exits: ^north^, ^#south#^.
+!# CW HP:Bad>south
+You hit *Dagobert the Stoor Hobbit*'s body extremely hard and shatter it.
+Your victim is shocked by your hit!
+*Dagobert the Stoor Hobbit* is incapacitated and will slowly die, if not aided.
+!# CW HP:Bad *Dagobert the Stoor Hobbit*:Dying>
+hit *hobbit*
+No way! You are fighting for your life!
+!# CW HP:Bad *Dagobert the Stoor Hobbit*:Dying>
+You're already fighting!
+!# CW HP:Bad *Dagobert the Stoor Hobbit*:Dying>
+A Bree gateguard fails to stab you.
+!# CW HP:Bad *Dagobert the Stoor Hobbit*:Dying>kick
+A Bree gateguard tries to stab you, but your parry is successful.
+The Gatekeeper hits your body very hard.
+You feel a sharp pain there!
+You kick *Dagobert the Stoor Hobbit* to death.
+You feel more experienced.
+Congratulations! This is the first time you've killed it!
+You hear *Dagobert the Stoor Hobbit*'s death cry as he collapses.
+*Dagobert the Stoor Hobbit* has drawn his last breath! R.I.P.
+A shadow slowly rises above the corpse of *Dagobert the Stoor Hobbit*.
+0 ##########################################################
+# Wheres this log lacks of being interesting it makes up   #
+# by being spammy...                                       #
+#                                                          #
+# Only cause no other logs. All your flames are justified, #
+# let it all out :)                                        #
+#                                                          #
+#  Ah, its three fights during todays session              #
+##########################################################
+# First one! #
+####################################################################
+I wont let this orc to DT, so he runs some place e of Pine Forest,
+I hope he is moveless...
+####################################################################
+*.* RW HP:Fine Mana:Burning>tr
+You carefully examine the ground around you, looking for tracks...
+!!! --- BOB DECAYD --- !!!
+You see:
+- a track of a hungry warg leading east done less than 1 hour ago
+- a track of *an Orc* leading east done less than 1 hour ago
+lead
+You stop searching.
+*.* RW HP:Fine Mana:Burning>
+You stop riding a warhorse.
+A warhorse starts following you.
+*.* W HP:Fine Mana:Burning>eq
+You are using:
+<wielded>            a black runed dagger (flawless)
+<used as shield>     a bejewelled oak staff; it has a soft glowing aura
+<worn on head>       a mithril circlet
+<worn on body>       a shining chain mail shirt (flawless)
+<worn about body>    a forest green cloak (flawless)
+<worn on arms>       a shining pair of chain mail sleeves (flawless)
+<worn on hands>      a fine pair of chain mail gloves (flawless)
+<worn on legs>       a shining pair of chain mail leggings (flawless)
+<worn on feet>       a fine pair of metal boots (flawless)
+<worn around neck>   a pale blue stone
+<worn on wrist>      a keyring with several keys and a set of lock picks
+<worn on finger>     a jewelled ring
+<worn on finger>     an icy ring
+<worn on back>       a leather backpack
+<worn across back>   an embellished longbow
+<worn as belt>       a gleaming belt
+<worn on belt>       a sable pouch
+<worn on belt>       a small pouch
+<worn on belt>       a laced quiver
+<worn on belt>       a water skin
+*.* W HP:Fine Mana:Burning>lead
+A warhorse is already following you!
+*.* W HP:Fine Mana:Burning>cha spell quick
+Ok.
+*.* W HP:Fine Mana:Burning>e
+Crumbling Gate
+There is some snow on the ground.
+Exits: east, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+*.* W HP:Fine Mana:Burning>e
+Dark Path
+There is some snow on the ground.
+*an Orc* is here, resting on a hungry warg.
+Exits: north, -east-, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+*.* W HP:Fine Mana:Burning>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* stops resting, and clambers on his feet.
+cast 'dispel evil' orc*
+Your victim has disappeared!
+*an Orc* LEAVES >>>EAST>>> riding a hungry warg.
+>>>> NO TARGET FOUND <<<<
+*.* W HP:Fine Mana:Burning>e
+Dark Path
+There is some snow on the ground.
+Exits: north, -east-, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+*.* W HP:Fine Mana:Burning>e
+cast 'dispel evil' orc*
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+A warhorse has ARRIVED from >>>WEST>>>.
+*.* W HP:Fine Mana:Burning>ride
+>>>> NO TARGET FOUND <<<<
+*.* W HP:Fine Mana:Burning>A warhorse stops following you.
+You pick up a warhorse's reins and start riding him.
+*.* RW HP:Fine Mana:Burning>n
+cast 'dispel evil' orc*
+Sunken Cobbles
+There is some snow on the ground.
+*an Orc* is here, riding a hungry warg.
+Exits: north, east, south.
+*.* RW HP:Fine Mana:Burning>
+You start to concentrate...
+*an Orc* cleaves your head.
+Aye! You cannot concentrate any more...
+*.* RW HP:Fine Mana:Burning *an Orc*:Healthy>cast 'dispel evil' orc*
+You start to concentrate...
+flee
+Ok.
+As you call upon Elbereth, *an Orc* shivers in pain.
+*.* RW HP:Fine Mana:Hot *an Orc*:Fine>
+You flee head over heels.
+You flee east.
+Alley
+There is some snow on the ground.
+Exits: east, west.
+*.* RW HP:Fine Mana:Hot>w
+cast 'dispel evil' orc*
+Sunken Cobbles
+There is some snow on the ground.
+*an Orc* is here, riding a hungry warg.
+Exits: north, east, south.
+*.* RW HP:Fine Mana:Hot>
+You start to concentrate...
+Your victim has disappeared!
+*an Orc* LEAVES // N O R T H \\ riding a hungry warg.
+*.* RW HP:Fine Mana:Hot>n
+hit orc*
+The Foot of the Hill
+There is some snow on the ground.
+*an Orc* is here, riding a hungry warg.
+cast 'dispel evil' orc*
+Exits: south, -west-.
+*(* RW HP:Fine Mana:Hot>
+You lightly pierce *an Orc*'s body and tickle it.
+*(* RW HP:Fine Mana:Hot *an Orc*:Fine>
+You start to concentrate...
+*an Orc* -------   FLEEING   -------
+Your victim has disappeared!
+*an Orc* LEAVES <<<WEST<<< riding a hungry warg.
+*(* RW HP:Fine Mana:Hot>w
+cast 'dispel evil' orc*
+A Trail up the Mountainside
+There is some snow on the ground.
+*an Orc* is here, riding a hungry warg.
+Exits: -east-, -up-.
+*(* RW HP:Fine Mana:Hot>
+*an Orc* LEAVES .: UP :. riding a hungry warg.
+>>>> NO TARGET FOUND <<<<
+*(* RW HP:Fine Mana:Hot>e
+The Foot of the Hill
+There is some snow on the ground.
+Exits: south, -west-.
+*(* RW HP:Fine Mana:Hot>w
+A Trail up the Mountainside
+There is some snow on the ground.
+Exits: -east-, -up-.
+*(* RW HP:Fine Mana:Hot>up
+Old Ledge
+There is some snow on the ground.
+Exits: -east-, -down-.
+*<* RW HP:Fine Mana:Hot>e
+Base of the Lime-Kiln
+There is some snow on the ground.
+*an Orc* is here, riding a hungry warg.
+Exits: (north), -west-, -up-.
+*<* RW HP:Fine Mana:Hot>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* barely cleaves your right leg and tickles it.
+Aye! You cannot concentrate any more...
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>
+You barely pierce *an Orc*'s body and tickle it.
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>cl exit
+Ok.
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>cl exit
+flee
+It's already closed!
+*Old Ledge
+There is some snow on the ground.
+Exits: -east-, -down-.
+*<* RW HP:Fine Mana:Hot>cast 'dispel evil' orc*
+>>>> NO TARGET FOUND <<<<
+*<* RW HP:Fine Mana:Hot>down
+A Trail up the Mountainside
+There is some snow on the ground.
+Exits: -east-, -up-.
+*(* RW HP:Fine Mana:Hot>up
+Old Ledge
+There is some snow on the ground.
+Exits: -east-, -down-.
+*<* RW HP:Fine Mana:Hot>e
+Base of the Lime-Kiln
+There is some snow on the ground.
+Exits: [north], -west-, -up-.
+*<* RW HP:Fine Mana:Hot>tr
+You carefully examine the ground around you, looking for tracks...
+You see:
+- a track of a warhorse leading west done less than 1 hour ago
+- a track of a hungry warg leading up done less than 1 hour ago
+- a track of *an Orc* leading up done less than 1 hour ago
+You stop searching.
+*<* RW HP:Fine Mana:Hot>cha spell norm
+Ok.
+*<* RW HP:Fine Mana:Hot>sc
+131/167 hits, 88/135 mana, and 93/105 moves.
+*<* RW HP:Fine Mana:Hot>get purple all
+recite purple
+You get a purple scroll from a sable pouch.
+*Rocky Hillock
+There is some snow on the ground.
+Exits: -north-, -down-.
+A warhorse has ARRIVED from --BELOW--.
+*<* W HP:Fine Mana:Hot>n
+Top of Kiln
+There is some snow on the ground.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits: -south-, down.
+A warhorse has ARRIVED from / SOUTH \.
+*<* W HP:Fine Mana:Hot>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* LEAVES __ .DOWN. __.
+Your victim has disappeared!
+A hungry warg LEAVES __ .DOWN. __.
+*<* W HP:Fine Mana:Hot>s
+Rocky Hillock
+There is some snow on the ground.
+Exits: -north-, -down-.
+A warhorse has ARRIVED from vvv NORTH vvv.
+*<* W HP:Fine Mana:Hot>down
+Base of the Lime-Kiln
+There is some snow on the ground.
+Exits: (north), -west-, -up-.
+A warhorse has ARRIVED from --ABOVE--.
+*<* W HP:Fine Mana:Hot>tr
+You carefully examine the ground around you, looking for tracks...
+You see:
+- a track of a warhorse leading up done less than 1 hour ago
+- a track of a Half-Elf coming from above done less than 1 hour ago
+- a track of a Half-Elf leading up done less than 1 hour ago
+- a track of a warhorse leading west done less than 1 hour ago
+- a track of a hungry warg leading up done less than 1 hour ago
+- a track of *an Orc* leading up done less than 1 hour ago
+You stop searching.
+*<* W HP:Fine Mana:Hot>
+*an Orc* has ARRIVED from vvv NORTH vvv.
+A hungry warg has ARRIVED from vvv NORTH vvv.
+*<* W HP:Fine Mana:Hot>ride
+A warhorse stops following you.
+You pick up a warhorse's reins and start riding him.
+*an Orc* barely cleaves your right hand and tickles it.
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>
+*an Orc* swiftly dodges your attempt to pierce him.
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>cast 'dispel evil' orc*
+You start to concentrate...
+flee
+*Rocky Hillock
+There is some snow on the ground.
+Exits: -north-, -down-.
+*<* RW HP:Fine Mana:Hot>down
+Base of the Lime-Kiln
+There is some snow on the ground.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits: (north), -west-, -up-.
+*<* RW HP:Fine Mana:Hot>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+*an Orc* lightly cleaves your body and tickles it.
+Aye! You cannot concentrate any more...
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>
+You strongly pierce *an Orc*'s right arm and tickle it.
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>flee
+You flee head over heels.
+You cannot ride there.
+You flee up.
+Rocky Hillock
+There is some snow on the ground.
+Exits: -north-, -down-.
+*<* RW HP:Fine Mana:Hot>cha spell quick
+down
+Ok.
+*<* RW HP:Fine Mana:Hot>cast 'dispel evil' orc*
+Base of the Lime-Kiln
+There is some snow on the ground.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits: (north), -west-, -up-.
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+**an Orc* cleaves your head.
+Aye! You cannot concentrate any more...
+*<* RW HP:Fine Mana:Hot *an Orc*:Fine>Ok.
+*Old Ledge
+There is some snow on the ground.
+Exits: -east-, -down-.
+*<* RW HP:Fine Mana:Hot>e
+cast 'dispel evil' orc*
+Base of the Lime-Kiln
+There is some snow on the ground.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits: [north], -west-, -up-.
+**an Orc* quickly [[APPROACHES]], trying to cleave you.
+Ok.
+As you call upon Elbereth, *an Orc* shivers in pain.
+*<* RW HP:Fine Mana:Hot *an Orc*:HURT>>
+You pierce *an Orc*'s left arm and tickle it.
+*<* RW HP:Fine Mana:Hot *an Orc*:HURT>>cast 'dispel evil' orc*
+You start to concentrate...
+flee
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES <<<WEST<<<.
+*Rocky Hillock
+There is some snow on the ground.
+Exits: -north-, -down-.
+*Base of the Lime-Kiln
+There is some snow on the ground.
+A hungry warg stands here, sniffing around for flesh.
+*an Orc* is STANDING here.
+Exits: [north], -west-, -up-.
+*<* RW HP:Fine Mana:Hot>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* sits down and rests.
+*an Orc* stops resting, and clambers on his feet.
+*an Orc* LEAVES <<<WEST<<<.
+Your victim has disappeared!
+A hungry warg LEAVES <<<WEST<<<.
+*<* RW HP:Fine Mana:Hot>w
+hit orc*
+cast 'dispel evil' orc*
+Old Ledge
+There is some snow on the ground.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits: -east-, -down-.
+**an Orc* swiftly dodges your attempt to pierce him.
+***** +N+I+G+H+T+ *****
+*an Orc* lightly cleaves your right hand and tickles it.
+!<* RW HP:HURT> Mana:Hot *an Orc*:HURT>>You start to concentrate...
+*an Orc* PANICS - cant flee - PANICS.
+cast 'dispel evil' orc*
+Ok.
+As you call upon Elbereth, *an Orc* shivers in pain.
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES __ .DOWN. __.
+!<* RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!<* RW HP:HURT> Mana:Warm>down
+A Trail up the Mountainside
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: -east-, -up-.
+!(* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+!(* RW HP:HURT> Mana:Warm>up
+Old Ledge
+There is some snow on the ground.
+A hungry warg stands here, sniffing around for flesh.
+Exits: -east-, -down-.
+!<* RW HP:HURT> Mana:Warm>down
+hit orc*
+A Trail up the Mountainside
+There is some snow on the ground.
+Exits: -east-, -up-.
+>>>> NO TARGET FOUND <<<<
+!(* RW HP:HURT> Mana:Warm>e
+!(* RW HP:HURT> Mana:Warm>hit orc*
+The Foot of the Hill
+There is some snow on the ground.
+Exits: south, -west-.
+!(* RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!(* RW HP:HURT> Mana:Warm>s
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:HURT> Mana:Warm>
+*an Orc* has ARRIVED from / SOUTH \.
+!.* RW HP:HURT> Mana:Warm>track orc*
+You carefully examine the ground around you, looking for tracks...
+You stop searching.
+!.* RW HP:HURT> Mana:Warm>hit orc*
+cast 'dispel evil' orc*
+You lightly pierce *an Orc*'s left arm and tickle it.
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>You start to concentrate...
+ARMOUR lasted  10:53
+Shit  -A-R-M-O-R-  DOWN  |||||
+*an Orc* cleaves your head.
+Aye! You cannot concentrate any more...
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+!.* RW HP:HURT> Mana:Warm>e
+hit orc*
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+*an Orc* LEAVES >>>EAST>>>.
+>>>> NO TARGET FOUND <<<<
+!.* RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!.* RW HP:HURT> Mana:Warm>w
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:HURT> Mana:Warm>e
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>hit orc*
+>>>> NO TARGET FOUND <<<<
+!.* RW HP:HURT> Mana:Warm>e
+hit orc*
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+You swiftly dodge *an Orc*'s attempt to cleave you.
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>cast 'dispel evil' orc*
+You're already fighting!
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>You start to concentrate...
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+!.* RW HP:HURT> Mana:Warm>e
+cast 'dispel evil' orc*
+*an Orc* has ARRIVED from <<<EAST<<<.
+Before the Sunken Stonehut
+There is some snow on the ground.
+Exits: west.
+!.* RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!.* RW HP:HURT> Mana:Warm>w
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+*an Orc* LEAVES <<<WEST<<<.
+Your victim has disappeared!
+!.* RW HP:HURT> Mana:Warm>w
+hit orc*
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+*an Orc* swiftly dodges your attempt to pierce him.
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>You start to concentrate...
+*an Orc* cleaves your body.
+Aye! You cannot concentrate any more...
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+!.* RW HP:HURT> Mana:Warm>e
+hit orc*
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+TOO  AFRAID - ACQUIRE BALLS!!
+!.* RW HP:HURT> Mana:Warm> TOO  AFRAID - ACQUIRE BALLS!!
+*an Orc* LEAVES >>>EAST>>>.
+!.* RW HP:HURT> Mana:Warm>cha wimpy 0
+Wimpy set to: 0
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* LEAVES <<<WEST<<<.
+Your victim has disappeared!
+!.* RW HP:HURT> Mana:Warm>w
+hit orc*
+cast 'dispel evil' orc*
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Warm>You barely pierce *an Orc*'s body and tickle it.
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>You start to concentrate...
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+!.* RW HP:HURT> Mana:Warm>cast 'armour'
+You start to concentrate...
+!.* RW HP:HURT> Mana:Warm>cha spell norm
+Ok.
+!.* RW HP:HURT> Mana:Warm>e
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+*an Orc* tries to cleave you, but your parry is successful.
+!.* RW HP:HURT> Mana:Warm *an Orc*:WOUNDED>>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+!.* RW HP:HURT> Mana:Warm>
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.* RW HP:HURT> Mana:Warm>cast 'armour'
+You start to concentrate...
+*an Orc* LEAVES <<<WEST<<<.
+A blue transparent wall slowly appears around you.
+!.* RW HP:HURT> Mana:Cold>use pale
+You attempt to use the power of a pale blue stone.
+*an Orc* has ARRIVED from >>>WEST>>>.
+*an Orc* tries to cleave you, but your parry is successful.
+flee
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>cast 'dispel evil' orc*
+You flee head over heels.
+You flee west.
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Cold>!.* RW HP:HURT> Mana:Cold>>>>> NO TARGET FOUND <<<<
+!.* RW HP:HURT> Mana:Cold>w
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:HURT> Mana:Cold>s
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+!.* RW HP:HURT> Mana:Cold>use pale
+You attempt to use the power of a pale blue stone.
+*an Orc* has ARRIVED from vvv NORTH vvv.
+*an Orc* LEAVES <<<WEST<<<.
+*an Orc* has ARRIVED from >>>WEST>>>.
+*an Orc* cleaves your body.
+Aye! You cannot concentrate any more...
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>
+*an Orc* swiftly dodges your attempt to pierce him.
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+== PANIC ==
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>
+You flee head over heels.
+You flee north.
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:HURT> Mana:Cold>cha spell quick
+Ok.
+!.* RW HP:HURT> Mana:Cold>cast 'dispel evil' orc*
+Alas, not enough mana flows through you...
+!.* RW HP:HURT> Mana:Cold>s
+cast 'dispel evil' orc*
+Dark Path
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: north, -west-.
+!.* RW HP:HURT> Mana:Cold>Alas, not enough mana flows through you...
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>
+You barely pierce *an Orc*'s right leg and tickle it.
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>
+*an Orc* lightly cleaves your body.
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>cha spell norm
+Ok.
+!.* RW HP:HURT> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+You flee north.
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:HURT> Mana:Cold>e
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Cold>e
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.* RW HP:HURT> Mana:Cold>
+*an Orc* has ARRIVED from >>>WEST>>>.
+!.* RW HP:HURT> Mana:Cold>
+*an Orc* barely cleaves your body and tickles it.
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+You flee east.
+Before the Sunken Stonehut
+There is some snow on the ground.
+Exits: west.
+!.* RW HP:WOUNDED> Mana:Cold>w
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.* RW HP:WOUNDED> Mana:Cold>w
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+!.* RW HP:WOUNDED> Mana:Cold>s
+Alas, you cannot go that way...
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+You lightly pierce *an Orc*'s right leg and tickle it.
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>w
+flee
+No way! You are fighting for your life!
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>You flee head over heels.
+You flee west.
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+!.* RW HP:WOUNDED> Mana:Cold>s
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.* RW HP:WOUNDED> Mana:Cold>*an Orc* quickly [[APPROACHES]], trying to cleave you.
+No way! You are fighting for your life!
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+You flee north.
+The Foot of the Hill
+There is some snow on the ground.
+Exits: south, -west-.
+!(* RW HP:WOUNDED> Mana:Cold>s
+s
+Sunken Cobbles
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: north, east, south.
+*an Orc* cleaves your head.
+You barely pierce *an Orc*'s left arm and tickle it.
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>w
+No way! You are fighting for your life!
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+No way! You are fighting for your life!
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>You flee head over heels.
+You flee south.
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+!.* RW HP:WOUNDED> Mana:Cold>
+*an Orc* has ARRIVED from vvv NORTH vvv.
+!.* RW HP:WOUNDED> Mana:Cold>
+Pawn tells you 'u in any group?'
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+!.* RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+You flee west.
+Dark Path
+There is some snow on the ground.
+Exits: north, -east-, west.
+!.* RW HP:WOUNDED> Mana:Cold>
+The snow has stopped.
+!.~ RW HP:WOUNDED> Mana:Cold>w
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.~ RW HP:WOUNDED> Mana:Cold>You cannot ride there.
+*an Orc* cleaves your left hand.
+==  WOUND! WOUND! MEDIC! ==
+!.~ RW HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+You flee head over heels.
+You flee east.
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+!.~ RW HP:WOUNDED> Mana:Cold>lead
+You stop riding a warhorse.
+A warhorse starts following you.
+!.~ W HP:WOUNDED> Mana:Cold>w
+Dark Path
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: north, -east-, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+You swiftly dodge *an Orc*'s attempt to cleave you.
+!.~ W HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>w
+w
+No way! You are fighting for your life!
+!.~ W HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>flee
+No way! You are fighting for your life!
+!.~ W HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>You flee head over heels.
+You flee west.
+Crumbling Gate
+There is some snow on the ground.
+Exits: east, west.
+!.~ W HP:WOUNDED> Mana:Cold>
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.~ W HP:WOUNDED> Mana:Cold>
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+!.~ W HP:WOUNDED> Mana:Cold *an Orc*:WOUNDED>>cast 'earth'
+You quickly recall your stored spell...
+*an Orc* cleaves your left arm.
+f
+The earth trembles beneath your feet!
+!.~ W HP:WOUNDED> Mana:Icy *an Orc*:B A D>>You flee head over heels.
+You flee west.
+Overgrown Ruins
+There is some snow on the ground.
+Exits: east, west.
+!.~ W HP:WOUNDED> Mana:Icy>
+*an Orc* has ARRIVED from <<<EAST<<<.
+!.~ W HP:WOUNDED> Mana:Icy>
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+!.~ W HP:WOUNDED> Mana:Icy *an Orc*:B A D>>pipi
+Arglebargle, glop-glyf!?!
+!.~ W HP:WOUNDED> Mana:Icy *an Orc*:B A D>>
+You try to pierce *an Orc*, but he parries successfully.
+!.~ W HP:WOUNDED> Mana:Icy *an Orc*:B A D>>f
+You flee head over heels.
+You flee east.
+Crumbling Gate
+There is some snow on the ground.
+Exits: east, west.
+!.~ W HP:WOUNDED> Mana:Icy>e
+Dark Path
+There is some snow on the ground.
+A large warhorse is STANDING here, clad in mail.
+Exits: north, -east-, west.
+!.~ W HP:WOUNDED> Mana:Icy>ride
+A warhorse stops following you.
+You pick up a warhorse's reins and start riding him.
+!.~ RW HP:WOUNDED> Mana:Icy>lead
+You stop riding a warhorse.
+A warhorse starts following you.
+!.~ W HP:WOUNDED> Mana:Icy>e
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+A warhorse has ARRIVED from >>>WEST>>>.
+!.~ W HP:WOUNDED> Mana:Icy>n
+e
+Sunken Cobbles
+There is some snow on the ground.
+Exits: north, east, south.
+A warhorse has ARRIVED from / SOUTH \.
+!.~ W HP:WOUNDED> Mana:Icy>e
+Alley
+There is some snow on the ground.
+Exits: east, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+!.~ W HP:WOUNDED> Mana:Icy>Alley
+There is some snow on the ground.
+Exits: east, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+!.~ W HP:WOUNDED> Mana:Icy Move:Tired>get pipe all
+wi pipe
+rest
+smoke pipe
+get dagger pack
+wi dagger
+You get a wooden pipe from a leather backpack.
+!.~ W HP:WOUNDED> Mana:Cold>You stop using a black runed dagger.
+You hold a wooden pipe.
+!.~ W HP:WOUNDED> Mana:Cold>You sit down and rest your tired bones.
+!.~ W HP:WOUNDED> Mana:Cold>Aahhh. Good Old Toby's!
+You feel focused.
+!.~ W HP:WOUNDED> Mana:Cold>You can't find a dagger in the pack.
+!.~ W HP:WOUNDED> Mana:Cold>You stop using a wooden pipe.
+You decisively wield a black runed dagger, ready to protect the weak.
+!.~ W HP:WOUNDED> Mana:Cold>st
+You stop resting, and stand up.
+!.~ W HP:WOUNDED> Mana:Cold>cha spell quick
+Ok.
+!.~ W HP:WOUNDED> Mana:Cold>w
+Alley
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+!.~ W HP:WOUNDED> Mana:Cold Move:Tired>cast 'dispel evil' orc*
+Alas, not enough mana flows through you...
+!.~ W HP:WOUNDED> Mana:Cold Move:Tired>
+*an Orc* lightly cleaves your left hand.
+!.~ W HP:B A D> Mana:Cold Move:Tired *an Orc*:B A D>>
+You try to pierce *an Orc*, but he parries successfully.
+!.~ W HP:B A D> Mana:Cold Move:Tired *an Orc*:B A D>>flee
+You flee head over heels.
+You flee east.
+Alley
+There is some snow on the ground.
+Exits: east, west.
+!.~ W HP:B A D> Mana:Cold Move:Tired>cha spell norm
+Ok.
+!.~ W HP:B A D> Mana:Cold Move:Tired>w
+w
+Alley
+There is some snow on the ground.
+A large warhorse is STANDING here, clad in mail.
+Exits: east, west.
+!.~ W HP:B A D> Mana:Cold Move:Tired>Sunken Cobbles
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: north, east, south.
+A warhorse has ARRIVED from <<<EAST<<<.
+!.~ W HP:B A D> Mana:Cold Move:Tired>s
+*an Orc* quickly [[APPROACHES]], trying to cleave you.
+No way! You are fighting for your life!
+!.~ W HP:B A D> Mana:Cold Move:Tired *an Orc*:B A D>>
+You try to pierce *an Orc*, but he parries successfully.
+!.~ W HP:B A D> Mana:Cold Move:Tired *an Orc*:B A D>>flee
+You flee head over heels.
+You flee north.
+The Foot of the Hill
+There is some snow on the ground.
+Exits: south, -west-.
+!(~ W HP:B A D> Mana:Cold Move:Tired>cast 'earth'
+You quickly recall your stored spell...
+#################################
+COOOOOOOOOOOOOMEEEEEEE......
+#################################
+The earth trembles beneath your feet!
+!(~ W HP:B A D> Mana:Icy Move:Tired>sc
+39/167 hits, 12/135 mana, and 39/105 moves.
+!(~ W HP:B A D> Mana:Icy Move:Tired>
+*an Orc* has ARRIVED from / SOUTH \.
+!(~ W HP:B A D> Mana:Icy Move:Tired>
+ARMOUR lasted  01:01
+Shit  -A-R-M-O-R-  DOWN  |||||
+*an Orc* barely cleaves your body.
+!(~ W HP:B A D> Mana:Icy Move:Tired *an Orc*:B A D>>s
+lead
+No way! You are fighting for your life!
+!(~ W HP:B A D> Mana:Icy Move:Tired *an Orc*:B A D>>No way! You are fighting for your life!
+!(~ W HP:B A D> Mana:Icy Move:Tired *an Orc*:B A D>>flee
+You flee head over heels.
+You flee south.
+Sunken Cobbles
+There is some snow on the ground.
+A large warhorse is STANDING here, clad in mail.
+Exits: north, east, south.
+!.~ W HP:B A D> Mana:Icy Move:Tired>s
+lead
+Dark Path
+There is some snow on the ground.
+Exits: north, -west-.
+A warhorse has ARRIVED from vvv NORTH vvv.
+!.~ W HP:B A D> Mana:Icy Move:Tired>s
+A warhorse is already following you!
+!.~ W HP:B A D> Mana:Icy Move:Tired>w
+Alas, you cannot go that way...
+!.~ W HP:B A D> Mana:Icy Move:Tired>Dark Path
+There is some snow on the ground.
+Exits: north, -east-, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+!.~ W HP:B A D> Mana:Icy Move:Tired>w
+Crumbling Gate
+There is some snow on the ground.
+Exits: east, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+!.~ W HP:B A D> Mana:Icy Move:Slow>w
+Overgrown Ruins
+There is some snow on the ground.
+Exits: east, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+!.~ W HP:B A D> Mana:Cold Move:Slow>w
+n
+Pine-Forest
+There is some snow on the ground.
+The leader of the pack of wargs stalks towards you, his dark eyes blazing.
+A huge warg is here, moving in for the kill.
+A huge warg is here, moving in for the kill.
+A ferocious warg is here, snarling angrily.
+A ferocious warg is here, snarling angrily.
+A ferocious warg is here, snarling angrily.
+Exits: north, east, south, west.
+A warhorse has ARRIVED from <<<EAST<<<.
+You hear some very close noise from the south.
+!f~ W HP:B A D> Mana:Cold Move:Slow>ride
+Trail to the Misty Mountains
+There is some snow on the ground.
+Exits: -north-, south, -west-.
+A warhorse has ARRIVED from / SOUTH \.
+!<~ W HP:B A D> Mana:Cold Move:Slow>A warhorse stops following you.
+You pick up a warhorse's reins and start riding him.
+!<~ RW HP:B A D> Mana:Cold Move:Slow>w
+Trail to the Misty Mountains
+There is some snow on the ground.
+Exits: -east-, south, -west-.
+!<~ RW HP:B A D> Mana:Cold Move:Slow>sc
+SANC lasted  02:15
+The white aura around your body fades.
+!<~ RW HP:B A D> Mana:Cold Move:Slow>35/167 hits, 15/135 mana, and 19/105 moves.
+!<~ RW HP:B A D> Mana:Cold Move:Slow>
+Some close noise can be heard -from- the >>EAST>>.
+!<~ RW HP:B A D> Mana:Cold Move:Slow>stat
+OB: 54%, DB: 47%, PB: 53%, Armour: 54%. Wimpy: 0. Mood: wimpy.
+Needed: 896,487 xp, 0 tp. Lauren: 67. Alert: normal.
+Affected by:
+- novoid
+- a light wound at the left hand (clean)
+- noquit
+- panic
+- bless
+- stored spell earthquake
+- stored spell earthquake
+- potion
+- strength ( 16:33 )
+- shield ( 16:36 )
+!<~ RW HP:B A D> Mana:Cold Move:Slow>use pale
+You attempt to use the power of a pale blue stone.
+You feel a surge of healing power flow through you.
+!<~ RW HP:WOUNDED> Mana:Cold>sc
+66/167 hits, 31/135 mana, and 68/105 moves.
+!<~ RW HP:WOUNDED> Mana:Cold>
+A will-of-the-wisp has ARRIVED from / SOUTH \.
+!<~ RW HP:WOUNDED> Mana:Cold>get azure all
+recite azure
+You get an azure scroll from a sable pouch.
+#################################################
+#                                               #
+# Bit dodgy without armour, I choose overkill   #
+#                                               #
+#################################################
+!<~ RW HP:WOUNDED> Mana:Cold>You start reciting an azure scroll.
+You recite an azure scroll which dissolves.
+You heal yourself.
+A warm feeling fills your body.
+!<~ RW HP:HURT> Mana:Warm>get purple all
+recite purple
+You get a purple scroll from a sable pouch.
+!Trail to the Misty Mountains
+There is some snow on the ground.
+Exits: -north-, south, -west-.
+Some close noise can be heard from the south.
+!<~ RW HP:Fine Mana:Warm>s
+Pine-Forest
+There is some snow on the ground.
+Exits: north, east, south, west.
+!f~ RW HP:Fine Mana:Warm>e
+Overgrown Ruins
+There is some snow on the ground.
+*an Orc* is RESTING here.
+Exits: east, west.
+!.~ RW HP:Fine Mana:Warm>hit orc*
+cast 'dispel evil' orc*
+You strongly pierce *an Orc*'s left leg.
+== Smack! And it bleeds! ==
+!.~ RW HP:Fine Mana:Warm *an Orc*:B A D>>You start to concentrate...
+*an Orc* cleaves your right leg.
+Aye! You cannot concentrate any more...
+!.~ RW HP:HURT> Mana:Warm *an Orc*:B A D>>cha spell quick
+Ok.
+!.~ RW HP:HURT> Mana:Warm *an Orc*:B A D>>
+!.~ RW HP:HURT> Mana:Warm *an Orc*:B A D>>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+!.~ RW HP:HURT> Mana:Warm>e
+hit orc*
+cast 'dispel evil' orc*
+You cannot ride there.
+!.~ RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!.~ RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+!.~ RW HP:HURT> Mana:Warm>lead
+You stop riding a warhorse.
+A warhorse starts following you.
+!.~ W HP:HURT> Mana:Warm>e
+Crumbling Gate
+There is some snow on the ground.
+*an Orc* is STANDING here.
+Exits: east, west.
+A warhorse has ARRIVED from >>>WEST>>>.
+!.~ W HP:HURT> Mana:Warm>hit orc*
+cast 'dispel evil' orc*
+You barely pierce *an Orc*'s head and tickle it.
+!.~ W HP:HURT> Mana:Warm *an Orc*:B A D>>You start to concentrate...
+*an Orc* cleaves your body.
+Aye! You cannot concentrate any more...
+!.~ W HP:HURT> Mana:Warm *an Orc*:B A D>>
+*an Orc* -------   FLEEING   -------
+!.~ W HP:HURT> Mana:Warm *an Orc*:B A D>>cast 'dispel evil' orc*
+You start to concentrate...
+*an Orc* PANICS - cant flee - PANICS.
+Ok.
+As you call upon Elbereth, *an Orc* shivers in pain.
+*an Orc* is == DYING == DYING == DYING ==
+!.~ W HP:HURT> Mana:Icy *an Orc*: - INCAP ->
+You pierce *an Orc*'s right leg extremely hard and SHATTER it!!
+You feel more experienced.
+Congratulations! This is the first time you've killed it!
+You hear *an Orc*'s death cry as he collapses.
+*an Orc* has drawn his last breath! R.I.P.
+!.~ W HP:HURT> Mana:Icy>exam corpse
+corpse (here) :
+a pile of coins
+a water skin
+a broad silver belt
+a darkened orkish axe (flawless)
+a leather backpack
+a forest green cloak (flawless)
+an Isengard shield (flawless)
+a sturdy pair of chain mail sleeves (flawless)
+a sturdy pair of chain mail gloves (flawless)
+a pair of smooth, black boots
+a sturdy pair of chain mail leggings (flawless)
+a spiked metal helmet (flawless)
+a fine chain mail hauberk (flawless)
+a ring
+a war arrow
+a woody, stemmed plant
+a woody, stemmed plant
+a woody, stemmed plant
+a pair of metal boots (flawless)
+-B-L-E-S-S-  DOWN ||||
+!.~ W HP:HURT> Mana:Icy>!.~ W HP:HURT> Mana:Icy>
+You feel bolder.
+!.~ W HP:HURT> Mana:Icy>trop #
+*** TROPHY *** (Number Killed, Knowledge, Mobile)
+1,  1%,  #Cerberos                 |   1,  0%,  #Terash                   |
+1,  0%,  #Bullet                   |   1,  0%,  #Mad                      |
+1,  0%,  #Lotten                   |   1,  0%,  #Hart                     |
+1,  0%,  #Gorothgor                |   2,  0%,  #Karuks                   |
+2,  0%,  #Kassitapp                |   1,  0%,  #Azogg                    |
+1,  0%,  #Nazk                     |   1,  0%,  #Scorponok                |
+1,  1%,  #Wido                     |   1,  0%,  #Eldrâk                   |
+1,  0%,  #Zamorak                  |   1,  0%,  #Vanimeldë                |
+1,  0%,  #Tuggy                    |   1,  0%,  #Soprano                  |
+1,  0%,  #Kobayashi                |   1,  0%,  #Zergo                    |
+1,  1%,  #Dreg                     |   1,  0%,  #Smierc                   |
+1,  0%,  #Durzo                    |   1,  0%,  #Domino                   |
+1,  0%,  #Blaching                 |   1,  0%,  #Kaznag                   |
+1,  0%,  #Khel                     |   1,  0%,  #Mizuko                   |
+-----------------------------------------------------------------------------------
+#####################################################################
+#                                                                     #
+# Fight two! Winny got some action NOC, I move there while he tries   #
+# to lure two orcs to hunter or fence...He tells me he is -100 hps    #
+# like 10 secs before this happens                                    #
+#                                                                     #
+#####################################################################
+!< CW>w
+The woodendoor seems to be closed.
+!< CW>open exit w
+Ok.
+!< CW>w
+close exit e
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+*Cerberos the Orc* is SITTING here, trying to fight Winny (II).
+Winny the Man (II) fighting *Cerberos the Orc*.
+*an Orc* fighting Winny (II).
+A hungry warg stands here, sniffing around for flesh.
+Exits: -(east)-, west.
+![ CW>Ok.
+![ CW>
+Winny (II) -------   FLEEING   -------
+Winny (II) LEAVES <<<WEST<<<.
+![ CW>cast 'block door' exit e
+You start to concentrate...
+Winny (II) has ARRIVED from >>>WEST>>>.
+Winny (II) strongly cleaves *Cerberos the Orc*'s right leg and tickles it.
+#######################################
+# Hm, make that 3 orcs.. of course .. #
+#######################################
+*Canina the Orc* leaves her hiding place.
+*an Orc* LEAVES <<<WEST<<<.
+A hungry warg LEAVES <<<WEST<<<.
+==>|[ exit east ]|<==  *** block BROKEN ***
+![ CW Mana:Burning>cha spell norm
+Ok.
+![ CW Mana:Burning>cast 'dispel evil' cerberos
+You start to concentrate...
+Winny (II) -------   FLEEING   -------
+Winny (II) LEAVES <<<WEST<<<.
+*an Orc* has ARRIVED from >>>WEST>>>.
+A hungry warg has ARRIVED from >>>WEST>>>.
+cast 'dispel evil' cerberos
+*Cerberos the Orc*  RECOVERS
+*Canina the Orc* LEAVES <<<WEST<<<.
+Ok.
+You feel yourself exposed.
+As you call upon Elbereth, *Cerberos the Orc* shivers in pain.
+*Cerberos the Orc* barely cleaves your right leg and tickles it.
+You barely pierce *Cerberos the Orc*'s right leg and tickle it.
+![ CW HP:Fine Mana:Hot *Cerberos the Orc*:Fine>
+You start to concentrate...
+*an Orc* LEAVES <<<WEST<<<.
+A hungry warg LEAVES <<<WEST<<<.
+Winny narrates 'quake'
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES <<<WEST<<<.
+Your victim has disappeared!
+![ CW HP:Fine Mana:Hot>na cerebros
+Ok.
+![ CW HP:Fine Mana:Hot>
+Winny (II) has ARRIVED from >>>WEST>>>.
+![ CW HP:Fine Mana:Hot>cha spell quick
+*an Orc* has ARRIVED from >>>WEST>>>.
+Ok.
+![ CW HP:Fine Mana:Hot>
+*an Orc* -------   FLEEING   -------
+![ CW HP:Fine Mana:Hot>fol ii
+Winny (II) tries to cleave *an Orc*, but he parries successfully.
+You now follow Winny (II).
+![ CW HP:Fine Mana:Hot>
+*Cerberos the Orc* has ARRIVED from >>>WEST>>>.
+![ CW HP:Fine Mana:Hot>
+*an Orc* tries to pound Winny (II), but he parries successfully.
+![ CW HP:Fine Mana:Hot>cast 'dispel evil' cerberos
+You start to concentrate...
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES <<<WEST<<<.
+Ok.
+As you call upon Elbereth, *Cerberos the Orc* shivers in pain.
+You strongly pierce *Cerberos the Orc*'s right foot and tickle it.
+![ CW HP:Fine Mana:Hot *Cerberos the Orc*:HURT>>cast 'dispel evil' cerberos
+You start to concentrate...
+Winny (II) LEAVES <<<WEST<<<.
+*Canina the Orc* leaves her hiding place.
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES <<<WEST<<<.
+Your victim has disappeared!
+![ CW HP:Fine Mana:Hot>cast 'dispel evil' cerberos
+>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Hot>
+*Canina the Orc* LEAVES <<<WEST<<<.
+![ CW HP:Fine Mana:Hot>w
+cast 'dispel evil' cerberos
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+*Cerberos the Orc* is STANDING here.
+Exits: north, east, south.
+![ CW HP:Fine Mana:Hot>
+You start to concentrate...
+*Cerberos the Orc* LEAVES // N O R T H \\.
+Your victim has disappeared!
+![ CW HP:Fine Mana:Hot>
+*Canina the Orc* leaves her hiding place.
+Winny (II) has ARRIVED from vvv NORTH vvv.
+![ CW HP:Fine Mana:Hot>n
+hit cerberos
+cast 'dispel evil' cerberos
+Kitchen
+A large piece of cheese has been placed here.
+There are two pieces of raw meat here.
+*an Orc* is STANDING here.
+*Cerberos the Orc* is STANDING here.
+Exits: south.
+![ CW HP:Fine Mana:Hot>
+You try to pierce *Cerberos the Orc*, but he parries successfully.
+*an Orc* LEAVES \\S O U T H//.
+![ CW HP:Fine Mana:Hot *Cerberos the Orc*:HURT>>You start to concentrate...
+*Cerberos the Orc* lightly cleaves your left hand and tickles it.
+Aye! You cannot concentrate any more...
+![ CW HP:Fine Mana:Hot *Cerberos the Orc*:HURT>>
+*an Orc* has ARRIVED from / SOUTH \.
+A hungry warg has ARRIVED from / SOUTH \.
+![ CW HP:Fine Mana:Hot *Cerberos the Orc*:HURT>>
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES \\S O U T H//.
+![ CW HP:Fine Mana:Hot>s
+cast 'dispel evil' cerberos
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+*Canina the Orc* is STANDING here.
+Exits: north, east, south.
+![ CW HP:Fine Mana:Hot>
+*Cerberos the Orc* has ARRIVED from / SOUTH \.
+You start to concentrate...
+Winny (II) has ARRIVED from <<<EAST<<<.
+*Cerberos the Orc* [[APPROACHES]] Winny (II), trying to cleave him.
+*Canina the Orc* LEAVES \\S O U T H//.
+Ok.
+As you call upon Elbereth, *Cerberos the Orc* shivers in pain.
+![ CW HP:Fine Mana:Warm>cast 'dispel evil' cerberos
+You start to concentrate...
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES >>>EAST>>>.
+Your victim has disappeared!
+![ CW HP:Fine Mana:Warm>
+*an Orc* has ARRIVED from vvv NORTH vvv.
+A hungry warg has ARRIVED from vvv NORTH vvv.
+![ CW HP:Fine Mana:Warm>
+*an Orc* ### Starts CASTING! ###
+*Cerberos the Orc* has ARRIVED from <<<EAST<<<.
+![ CW HP:Fine Mana:Warm>cast 'dispel evil' cerberos
+Winny (II) LEAVES >>>EAST>>>.
+You follow Winny.
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+>>>> NO TARGET FOUND <<<<
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Warm>
+Winny (II) LEAVES <<<WEST<<<.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+*Cerberos the Orc* is STANDING here.
+*Canina the Orc* is STANDING here.
+Exits/emulated: {east}, west.
+![ CW HP:Fine Mana:Warm>
+Winny (II) cleaves *Cerberos the Orc*'s left hand hard.
+![ CW HP:Fine Mana:Warm>cast 'dispel evil' cerberos
+*an Orc* LEAVES >>>EAST>>>.
+A hungry warg LEAVES >>>EAST>>>.
+You start to concentrate...
+*Cerberos the Orc* PANICS - cant flee - PANICS.
+*an Orc* has ARRIVED from <<<EAST<<<.
+A hungry warg has ARRIVED from <<<EAST<<<.
+*Canina the Orc* LEAVES // N O R T H \\.
+Winny (II) -------   FLEEING   -------
+Winny (II) LEAVES \\S O U T H//.
+Ok.
+As you call upon Elbereth, *Cerberos the Orc* shivers in pain.
+You pierce *Cerberos the Orc*'s right foot and SHATTER it!!
+![ CW HP:Fine Mana:Cold *Cerberos the Orc*:A W F U L>>cast 'dispel evil' cerberos
+Alas, not enough mana flows through you...
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES >>>EAST>>>.
+![ CW HP:Fine Mana:Cold>
+Winny (II) has ARRIVED from / SOUTH \.
+*an Orc* ### Starts CASTING! ###
+![ CW HP:Fine Mana:Cold>
+*Canina the Orc* leaves her hiding place.
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES // N O R T H \\.
+You follow Winny.
+Kitchen
+A large piece of cheese has been placed here.
+There are two pieces of raw meat here.
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES \\S O U T H//.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+*Canina the Orc* is STANDING here.
+Exits/emulated: south.
+![ CW HP:Fine Mana:Cold>cha spell norm
+Ok.
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES >>>EAST>>>.
+You follow Winny.
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Cold>hit cerberos
+cast 'dispel evil' cerberos
+>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Cold>>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Cold>hit cerberos
+Winny (II) LEAVES <<<WEST<<<.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: {east}, west.
+![ CW HP:Fine Mana:Cold>>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES // N O R T H \\.
+You follow Winny.
+Kitchen
+A large piece of cheese has been placed here.
+There are two pieces of raw meat here.
+You have found *Canina the Orc*!
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Cold>hit cerberos
+>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES \\S O U T H//.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: south.
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES \\S O U T H//.
+You follow Winny.
+Sleeping Quarters
+You see three straw pallets on the ground.
+*Cerberos the Orc* is STANDING here trying to concentrate.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+*Cerberos the Orc* utters the words 'cure light'
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Cold>
+Winny (II) tries to cleave *Cerberos the Orc*, but he parries successfully.
+*Cerberos the Orc* ### Starts CASTING! ###
+![ CW HP:Fine Mana:Cold>na awf
+Ok.
+![ CW HP:Fine Mana:Cold>hit cerberos
+![ CW HP:Fine Mana:Cold>
+Alas! You failed to reach him through the MELEE
+Winny (II) swiftly dodges *Cerberos the Orc*'s attempt to cleave him.
+cast 'burn' cerberos
+![ CW HP:Fine Mana:Cold>
+*Cerberos the Orc* -------   FLEEING   -------
+![ CW HP:Fine Mana:Cold>cast 'burn' cerberos
+You start to concentrate...
+*an Orc* ### Starts CASTING! ###
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES // N O R T H \\.
+Your victim has disappeared!
+![ CW HP:Fine Mana:Cold>>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Cold>
+Winny (II) LEAVES // N O R T H \\.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: north.
+![ CW HP:Fine Mana:Cold>n
+cast 'burn' cerberos
+Kitchen
+A large piece of cheese has been placed here.
+On the ground, there are two pieces of raw meat.
+*Cerberos the Orc* is STANDING here.
+Exits: south.
+Winny (II) has ARRIVED from / SOUTH \.
+![ CW HP:Fine Mana:Cold>
+You start to concentrate...
+*Cerberos the Orc* swiftly dodges Winny (II)'s attempt to cleave him.
+*Cerberos the Orc* strongly cleaves Winny (II)'s body.
+Ok.
+You burn *Cerberos the Orc*.
+![ CW HP:Fine Mana:Icy>
+*Cerberos the Orc* -------   FLEEING   -------
+*Cerberos the Orc* LEAVES \\S O U T H//.
+![ CW HP:Fine Mana:Icy>
+Winny (II) LEAVES \\S O U T H//.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: south.
+![ CW HP:Fine Mana:Icy>s
+cast 'burn' cerberos
+Sleeping Quarters
+On the ground, there are three straw pallets.
+*Canina the Orc* is STANDING here.
+Exits: north.
+![ CW HP:Fine Mana:Icy>Winny (II) has ARRIVED from vvv NORTH vvv.
+>>>> NO TARGET FOUND <<<<
+![ CW HP:Fine Mana:Icy>
+*Canina the Orc* LEAVES // N O R T H \\.
+![ CW HP:Fine Mana:Icy>
+Winny (II) LEAVES // N O R T H \\.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+You have found *Canina the Orc*!
+Exits/emulated: north.
+![ CW HP:Fine Mana:Icy>
+Winny (II) LEAVES >>>EAST>>>.
+You follow Winny.
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+*Cerberos the Orc* is STANDING here trying to concentrate.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Icy>
+*an Orc* ### Starts CASTING! ###
+![ CW HP:Fine Mana:Icy>cast 'burn' cerberos
+Winny (II) cleaves *Cerberos the Orc*'s right leg extremely hard and !!SHATTERS IT!!.
+*Cerberos the Orc* is == DYING == DYING == DYING ==
+![ CW HP:Fine Mana:Icy>
+You start to concentrate...
+*an Orc* utters the words '<-~~~~ BOLT ~~~~->'
+Winny (II) staggers back as the lightning bolt sent by *an Orc* hits him.
+hit cerberos
+![ CW HP:Fine Mana:Icy>
+You pierce *Cerberos the Orc*'s right hand extremely hard and SHATTER it!!
+== Smack! And it bleeds! ==
+You feel more experienced.
+Yes! You're beginning to get the idea.
+You hear *Cerberos the Orc*'s death cry as he collapses.
+*Cerberos the Orc* has drawn his last breath! R.I.P.
+*an Orc* ### Starts CASTING! ###
+![ CW HP:Fine Mana:Icy>
+Winny (II) LEAVES <<<WEST<<<.
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: {east}, west.
+![ CW HP:Fine Mana:Icy>na canina
+Winny (II) LEAVES >>>EAST>>>.
+You follow Winny.
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+The corpse of *an Orc* is lying here.
+*an Orc* is STANDING here.
+A hungry warg stands here, sniffing around for flesh.
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Icy>Ok.
+Winny (II) [[APPROACHES]] *an Orc*, trying to cleave him.
+![ CW HP:Fine Mana:Icy>
+Winny (II) swiftly dodges *an Orc*'s attempt to pound him.
+![ CW HP:Fine Mana:Icy>
+*an Orc* swiftly dodges Winny (II)'s attempt to cleave him.
+![ CW HP:Fine Mana:Icy>as
+*an Orc* -------   FLEEING   -------
+![ CW HP:Fine Mana:Icy>
+You assist Winny (II).
+![ CW HP:Fine Mana:Icy *an Orc*:Fine Winny (II):B A D>>
+You try to pierce *an Orc*, but he parries successfully.
+*an Orc* PANICS - cant flee - PANICS.
+![ CW HP:Fine Mana:Icy *an Orc*:Fine Winny (II):B A D>>
+*an Orc* PANICS - cant flee - PANICS.
+![ CW HP:Fine Mana:Icy *an Orc*:Fine Winny (II):B A D>>
+Winny (II) swiftly dodges *an Orc*'s attempt to pound him.
+![ CW HP:Fine Mana:Icy *an Orc*:Fine Winny (II):B A D>>get blackscroll all
+recite blackscroll ii
+You get a black scroll from a sable pouch.
+*an Orc* -------   FLEEING   -------
+*an Orc* LEAVES <<<WEST<<<.
+![ CW HP:Fine Mana:Icy>
+You start reciting a black scroll.
+*an Orc* has ARRIVED from >>>WEST>>>.
+Winny (II) LEAVES <<<WEST<<<.
+Your victim has disappeared!
+You follow Winny.
+Living Room
+A small oaken table has been set here.
+On the table, there are a butcher knife and a pan.
+A tall and strong hunter is STANDING here.
+Exits/emulated: {east}, west.
+![ CW HP:Fine Mana:Icy>
+Winny (II) LEAVES >>>EAST>>>.
+You follow Winny.
+Inside the Hut
+A mailbox stands here stuffed full of messages.
+The corpse of *an Orc* is lying here.
+A hungry warg stands here, sniffing around for flesh.
+*Canina the Orc* is STANDING here.
+*an Orc* is STANDING here.
+*an Orc* ### Starts CASTING! ###
+Exits/emulated: north, east, south.
+![ CW HP:Fine Mana:Icy>
+*Canina the Orc* swiftly dodges Winny (II)'s attempt to cleave her.
+![ CW HP:Fine Mana:Icy>na stay
+Ok.
+*an Orc* utters the words '<-~~~~ BOLT ~~~~->'

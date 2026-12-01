@@ -1,0 +1,57 @@
+{
+	"name": "fornost-crown",
+	"who": "the user, 2026-10-11",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				219.0,
+				-11.0,
+				224.0,
+				-7.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:3926",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.75,
+				-9.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11: \"Ok, how did that happen. Just two rooms, why are they so split and so small?\"): The Crown of Arnor Inn (3926) at full scale in the west half of its own cell (221,-9), just south of the Market Square (119803); its Dining Hall east of it in the other half, the cell east (222,-9) being the Herb Shop's (108515). Undo: drop the fornost-crown spec's lines and its rejection of house:mume:7690034"
+		},
+		{
+			"room": "map:102616",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.25,
+				-9.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11): the Dining Hall of the Crown (102616) directly east of the inn (its one way, west to 3926), in the east half of the inn's cell; MMapper drew it at (224,-10), three cells east and one south. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:the-crown-of-arnor-inn": {
+			"state": "rejected",
+			"evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11: \"Just two rooms, why are they so split and so small?\"): S-7's inn (parent compact:mume:13322210, itself rejected) fitted the two rooms at scale 0.25 into one cell keeping MMapper's three-cell spread, tiny and about 12 units apart. Rejected: every city room drawn inside the city in place at full size, every exit in its direction (the fornost-crown spec's lines). Undo: drop this entry and the spec's lines"
+		}
+	},
+	"watch": [
+		119803.0,
+		3921.0,
+		108515.0,
+		3887.0
+	]
+}

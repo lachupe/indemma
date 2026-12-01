@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Leg armour of hardened brown leather laid flat, front view, plain background. Thin curved thigh plates and shin plates joined by thick rounded knee guards, leather straps and lacing between the pieces, scuffed dark brown edges.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan",
+    "black-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Thin thigh and shin guards of hardened leather have been joined together with a\nset of thick knee guards, to create a pair of trousers-come-greaves that will\noffer the wearer nice protection, whilst allowing some flexibility.",
+    "key": "pair of hard leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "hard",
+     "leather"
+    ],
+    "names": [
+     "a pair of hard leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Leg armour built from thin moulded plates of boiled leather for the thighs and shins. Thick, rounded knee cops join the plates together. Straps and lacing hold the pieces into one trouser-like whole. The leather is darkened and scuffed at the edges.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8e99b7122d23",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thin thigh and shin guards of hardened leather have been joined together with a",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin thigh and shin guards of hardened leather joined by thick knee guards, a cross between trousers and greaves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-hard-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of hard leather trousers"
+ }
+}

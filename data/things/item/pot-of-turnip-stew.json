@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain rounded clay pot filled with pulpy white turnip stew, small soft cubes of cooked white turnip in a little cloudy liquid, simple terracotta pot with a thick rim, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "creamy white",
+    "pale beige",
+    "terracotta brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The pot's material is not stated, so clay is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The pulpy white mass inside the pot can be easily recognized on a second glance as being long-cooked turnips. The turnips have been peeled and hacked into small pieces of more or less the same size, and the long cooking has turned them very soft. Some of the liquid in which they have been cooked has been added into the pot; it is unclear if there have been additional spices have been added for an enhanced taste. Either way the stew gives an impression of being healthy, well-cooked and of having a taste at least adequate for a traveller's meal.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "pot of turnip stew",
+    "keywords": [
+     "food",
+     "turnip",
+     "stew",
+     "mass",
+     "pulpy"
+    ],
+    "names": [
+     "a pot of turnip stew"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain earthenware pot filled with a pulpy white mass of soft, small-cut turnip pieces in a little cooking liquid. The pieces are of roughly equal size and very soft. The pot is simple and homely.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df443da8e20c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pulpy white mass inside the pot",
+   "shown": "not shown",
+   "size_m": [
+    0.14,
+    0.14,
+    0.11
+   ],
+   "v": "iw-1",
+   "why": "The name gives a pot, and the text describes a pulpy white mass of small turnip pieces. The pot's material is not stated."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pot-of-turnip-stew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pot of turnip stew"
+ }
+}

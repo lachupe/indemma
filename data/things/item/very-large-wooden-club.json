@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large two-handed wooden club, side view, laid flat on a plain background. Thick honey-brown pine with visible grain, swelling to a heavy rounded blunt head. A long grip at the narrow end wrapped tightly in dark brown leather strips.",
+   "category": "weapon",
+   "colours": [
+    "honey brown",
+    "dark brown leather",
+    "weathered grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the iron rod shows at either end, so it is kept hidden."
+   ],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "considerable",
+     "defending": "awful",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "crushing",
+     "weight_words": "eleven pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 13.0,
+    "description": "Made of heavy, thick pine and weighted with a centre rod of iron, this club is a dangerous weapon. The base, wrapped tightly in leather strips, allows for two hands to wield this blunt, deadly club.",
+    "flags": [
+     "Eff vs metal/spirit"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "very large wooden club",
+    "keywords": [
+     "club",
+     "wooden",
+     "large",
+     "very",
+     "tweapon"
+    ],
+    "names": [
+     "a very large wooden club"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 481
+   },
+   "kit": "club",
+   "look": "A big, thick pine club, swelling toward a heavy blunt head. The base is wrapped tightly in leather strips to make a long two-hand grip. The iron weighting rod runs inside the wood and is not visible.",
+   "material": [
+    "wood",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c393398da80a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made of heavy, thick pine and weighted with a centre rod of iron",
+   "shown": "in hand",
+   "size_m": [
+    1.3,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "It is a large plain wooden club with a leather-wrapped base for two hands. The stock club kit, scaled up, fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:very-large-wooden-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "very large wooden club"
+ }
+}

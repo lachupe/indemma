@@ -1,0 +1,11 @@
+# Developer tools beside the game (not needed to run or bake it). tools/dev_venv.sh installs them into
+# <storage>/tools/dev-venv, where tools/gdlint_check.py looks first. gdtoolkit 4.x is the line for Godot 4.
+gdtoolkit==4.5.0
+lark==1.2.2
+docopt-ng==0.9.0
+PyYAML==6.0.4
+radon==6.0.1
+mando==0.7.1
+colorama==0.4.6
+regex==2026.11.25
+six==1.17.0

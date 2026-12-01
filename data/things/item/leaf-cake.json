@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat cake wrapped in long narrow lance-shaped green leaves with fine hairs, side view, plain background. Where the leaves part, a sticky olive-brown paste shows, flecked with small purple flower bits and tiny fluffy red tufts.",
+   "category": "other",
+   "colours": [
+    "leaf green",
+    "olive brown",
+    "muted purple",
+    "dull red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The people who made it is not known."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The cake is made of a sweet and sticky paste, containing various parts of plants, and wrapped in lance-shaped hairy green leaves. Flower fragments of a purple-like colour, with occasional fluffy red brushes, are barely visible in the mixture. It emits a sweetish and faintly aromatic smell, inviting you to take a mouthful of it.",
+    "flags": [
+     "Leaf-Cake"
+    ],
+    "identify": "food",
+    "key": "leaf-cake",
+    "keywords": [
+     "leaf-cake",
+     "mixture",
+     "cake"
+    ],
+    "names": [
+     "a leaf-cake"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small cake of sticky plant paste wrapped in long, lance-shaped, hairy green leaves. Faint purple flower bits and tiny fluffy red tufts show in the paste at the edges. It is soft, rough and handmade.",
+   "material": [
+    "plant",
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f226dfeab9da",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped in lance-shaped hairy green leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text states a sticky paste with purple flower fragments and red brushes, wrapped in lance-shaped hairy green leaves. It is food that stays in the pack, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leaf-cake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leaf-cake"
+ }
+}

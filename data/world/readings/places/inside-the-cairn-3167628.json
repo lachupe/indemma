@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-cairn-3167628",
+ "space": "space:inside-the-cairn",
+ "bundle_hash": "4a8a9878ea83",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dark chamber inside a lone cairn of piled rock out on the flat grassland, entered from the field to the north. Behind a hidden stone door to the east lies a tiny excavated storage chamber with musty supplies.",
+ "kind": "cairn",
+ "rooms": [
+  {
+   "key": "mume:15705101",
+   "name": "Inside the Cairn",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Earth and stones make up a waterproof ceiling"
+  },
+  {
+   "key": "mume:9909145",
+   "name": "A Hidden Storage Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "created to an excavation inside the cairn"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The chamber inside the cairn"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15705101",
+   "exit": "north",
+   "to": "At an Old Cairn",
+   "what": "the way into the rock pile from the field at its front"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS for both rooms, but the text describes chambers under a pile of earth and stones, so I wrote under_rock; check that the drawing shows a mound of rock rather than a house.",
+  "The main chamber's walls are 'solid stone walls' (written built) while the storage chamber was 'created to an excavation' (written hewn); a second look should decide whether the whole cairn is one made kind.",
+  "The found layer calls it a barrow, but nothing in the text speaks of burial: it reads as a shelter cairn with stores, and the kind should perhaps be cairn or shelter rather than barrow."
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small sprig of delicate soft pink five-petalled flowers in a loose cluster among several tiny rounded green leaves, short thin green stem, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "soft pink",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The petal shape is not described, so the five petals are a guess.",
+    "Calling it elven rests only on the name lissuin."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "A group of soft pink flowers blossom amidst several tiny green leaves. Their extremely sweet fragrance lingers upon everything they touch.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "cluster of soft pink flowers",
+    "keywords": [
+     "flowers",
+     "lissuin",
+     "flower",
+     "pink",
+     "cluster"
+    ],
+    "names": [
+     "a cluster of soft pink flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small sprig of soft pink, five-petalled blossoms. They open among several tiny rounded green leaves on a short thin stem. It is delicate and freshly picked.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8b3c77904f15",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A group of soft pink flowers blossom amidst several tiny green leaves.",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The description gives soft pink flowers among tiny green leaves. The keyword lissuin names a sweet-scented flower of the Elves of Tol Eressëa."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-soft-pink-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of soft pink flowers"
+ }
+}

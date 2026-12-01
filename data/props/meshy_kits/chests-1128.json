@@ -1,0 +1,196 @@
+{
+ "_comment": "Five chest models of FEAT.397 (2026-11-28), made by Meshy image-to-3D from the inventory item pictures (assets/items/generated: wooden chest 8e870491942bd8cd, heavy stone chest 316336a5e5f61465, cedar chest 1295440fa96dca7c, wooden crate f49d81ff2c5be92c, rickety wooden chest 917487ad6d71cf81); the user looked at them. Source is each job's model.glb (the first paint; the retexture of the wooden and rickety jobs was not used). Finished smooth, never decimated. Their backs are a woven-looking texture: the chest kind stands them front (lock, handle) into the room. The `chest` kind picks among them by the room line's words (its `facets`, data/props/rules.json), then by culture.",
+ "kit": "chests-1128",
+ "culture": "any",
+ "dest": "assets/props/meshy-chests-1128",
+ "piece_prefix": "",
+ "texture": 2048,
+ "class": "prop",
+ "provenance": {
+  "id": "meshy-chests-2026-11-28",
+  "name": "Meshy AI: five chest models from the inventory item pictures (2026-11-28)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, about 3,000 triangles) from the game's own item pictures (assets/items/generated)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-28",
+  "notes": [
+   "95 credits: five image3d jobs at 15 each, and two retexture repaints (wooden, rickety) at 10 each that were not used; jobs keep/meshy/chests-1128-<name>; the first paint (model.glb) kept."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    "chest"
+   ],
+   "name": "Chest_Wooden",
+   "piece": "chest_wooden",
+   "what": "a wooden chest of heavy planks with tenons, a brass lock, domed-flat lid; stand its front (the lock) into the room",
+   "tris": 3000,
+   "metallic": 0,
+   "height": 0.55,
+   "culture": "any",
+   "source_file": {
+    "path": "chests-1128-wooden/model.glb",
+    "name": "model.glb",
+    "md5": "9b54429ca48e42a6a306bd5a7179e7d9",
+    "time": "2026-11-28T20:53:43Z",
+    "bytes": 4467980
+   }
+  },
+  "2": {
+   "target": [
+    "chest:stone"
+   ],
+   "name": "Chest_Stone",
+   "piece": "chest_stone",
+   "what": "a heavy chest of dark stone with a heavy lid; its front faces the room",
+   "tris": 3000,
+   "metallic": 0,
+   "height": 0.55,
+   "culture": "any",
+   "source_file": {
+    "path": "chests-1128-stone/model.glb",
+    "name": "model.glb",
+    "md5": "9978f2b021414f920a732b4a4f6b45b0",
+    "time": "2026-11-28T20:53:58Z",
+    "bytes": 4222856
+   }
+  },
+  "3": {
+   "target": [
+    "chest:cedar"
+   ],
+   "name": "Chest_Cedar",
+   "piece": "chest_cedar",
+   "what": "a long, low cedar chest with a white leaf inlay and a copper handle; its front (the handle) faces the room",
+   "tris": 3000,
+   "metallic": 0,
+   "height": 0.38,
+   "culture": "any",
+   "source_file": {
+    "path": "chests-1128-cedar/model.glb",
+    "name": "model.glb",
+    "md5": "33a0f5a1148caba07c61c0379483ce20",
+    "time": "2026-11-28T20:53:43Z",
+    "bytes": 3307256
+   }
+  },
+  "4": {
+   "target": [
+    "chest:crate"
+   ],
+   "name": "Chest_Crate",
+   "piece": "chest_crate",
+   "what": "a wooden crate of planks with corner braces, nearly square",
+   "tris": 3000,
+   "metallic": 0,
+   "height": 0.7,
+   "culture": "any",
+   "source_file": {
+    "path": "chests-1128-crate/model.glb",
+    "name": "model.glb",
+    "md5": "85a2e9fd5bec6ef5422574ea8a292381",
+    "time": "2026-11-28T20:53:43Z",
+    "bytes": 3900596
+   }
+  },
+  "5": {
+   "target": [
+    "chest:rickety"
+   ],
+   "name": "Chest_Rickety",
+   "piece": "chest_rickety",
+   "what": "a rickety wooden chest of split old planks under iron bands, a domed lid",
+   "tris": 3000,
+   "metallic": 0,
+   "height": 0.56,
+   "culture": "any",
+   "source_file": {
+    "path": "chests-1128-rickety/model.glb",
+    "name": "model.glb",
+    "md5": "5f20e9865d4d3c6e627f075c37bd06c7",
+    "time": "2026-11-28T20:53:43Z",
+    "bytes": 4535156
+   }
+  }
+ },
+ "assign": {
+  "chest": [
+   {
+    "pieces": [
+     {
+      "item": 1,
+      "height": 0.55,
+      "widest": 1.0
+     }
+    ],
+    "why": "the plain wooden chest, the kind's base piece in place of the Quaternius Chest_Closed"
+   },
+   {
+    "mode": "appearance",
+    "appearance": "stone",
+    "of": {
+     "chest_wooden": {
+      "item": 2,
+      "height": 0.55,
+      "widest": 1.0,
+      "any": [
+       "chest_stone"
+      ]
+     }
+    },
+    "why": "the stone chest of a stone, granite or marble line"
+   },
+   {
+    "mode": "appearance",
+    "appearance": "cedar",
+    "of": {
+     "chest_wooden": {
+      "item": 3,
+      "height": 0.38,
+      "widest": 1.1,
+      "any": [
+       "chest_cedar"
+      ]
+     }
+    },
+    "why": "the cedar chest"
+   },
+   {
+    "mode": "appearance",
+    "appearance": "crate",
+    "of": {
+     "chest_wooden": {
+      "item": 4,
+      "height": 0.7,
+      "widest": 0.9,
+      "any": [
+       "chest_crate"
+      ]
+     }
+    },
+    "why": "the crate"
+   },
+   {
+    "mode": "appearance",
+    "appearance": "rickety",
+    "of": {
+     "chest_wooden": {
+      "item": 5,
+      "height": 0.56,
+      "widest": 1.0,
+      "any": [
+       "chest_rickety"
+      ]
+     }
+    },
+    "why": "the rickety chest"
+   }
+  ]
+ }
+}

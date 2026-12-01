@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small low heap of teardrop-shaped sunflower seeds in hard shells striped lengthwise black and off-white, slightly coarse matte shells, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "off-white",
+    "grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Hundreds of seeds, shaped like miniature teardrops, are wrapped in hard shells marked with black-and-white lines. The exterior of the shell is slightly coarse, typically needing a small crack to reveal the treasure inside. Inside, a soft and creamy seed waits, offering a gentle hint of a nutty flavour.",
+    "identify": "food",
+    "key": "pile of sunflower seeds",
+    "keywords": [
+     "seeds",
+     "sunflower-seeds",
+     "seed",
+     "sunflower-seed"
+    ],
+    "names": [
+     "a pile of sunflower seeds"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A small heap of hundreds of teardrop-shaped seeds in hard shells. Each shell is striped lengthwise in black and white and has a slightly coarse surface.",
+   "material": [
+    "seed"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3325c5233f1b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "shaped like miniature teardrops, are wrapped in hard shells marked with black-and-white lines",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes teardrop seeds in black-and-white striped shells. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pile-of-sunflower-seeds",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pile of sunflower seeds"
+ }
+}

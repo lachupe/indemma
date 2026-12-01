@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Slender male elf in neutral A-pose, full body, plain background. Long fair-brown hair, calm face, blue eyes. White linen hood, loose white linen shirt, white trousers, heavy brown leather shoes. Holds a small woven straw beehive skep in one hand. Plain and unadorned, low-poly style.",
+   "build": "lean",
+   "carries": [
+    "straw bee skep"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "off-white linen",
+    "undyed wool",
+    "brown leather",
+    "honey amber"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven beekeeper",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The beekeeper is a quiet and peace-loving elf, with gentle blue eyes. He is little concerned with the troubles of the\noutside world; his thoughts are given to his bees and their golden honey. Day and night he tends them under the open\nsky.",
+     "gear": [
+      "a white hood (worn on head)",
+      "a white shirt (worn on body)",
+      "a white pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "13",
+     "sex": "male"
+    },
+    "names": [
+     "An elven beekeeper",
+     "an elven beekeeper"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven beekeeper is standing here, peacefully watching his bees."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A slender, quiet male elf with gentle blue eyes and long fair-brown hair under a white hood. He wears a plain white linen shirt and white trousers with heavy brown leather shoes, a beekeeper's simple garb. He carries a small woven straw skep or a smoking pot and stands still and calm. Keep the Elf_Archer body, drop the bow and quiver, and recolour the clothing white and undyed linen.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "449c911ac69a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a white hood (worn on head)",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His gear is all white hood, shirt and pants with heavy shoes, and he tends bees under the open sky. The Elf_Archer body fits, so only the clothes and the props change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-beekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven beekeeper"
+ }
+}

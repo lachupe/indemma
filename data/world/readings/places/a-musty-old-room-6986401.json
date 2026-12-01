@@ -1,0 +1,107 @@
+{
+ "prompt": "pr-1",
+ "place": "a-musty-old-room-6986401",
+ "space": "space:a-musty-old-room",
+ "bundle_hash": "12d245b32c3f",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A forsaken-looking building in a clearing south of the Old East Road, entered by hidden doors from the clearing and from a concealed enclosure. Behind its dusty front room and hallway a hidden door opens on a warm dwarf-run caravanserai with an antechamber and a cosy bedroom, from which a hidden trapdoor drops to a small storage cellar.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:10074273",
+   "name": "A Musty Old Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls are built of sturdy oak panels"
+  },
+  {
+   "key": "mume:12365694",
+   "name": "A Dusty Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls and rafters still seem"
+  },
+  {
+   "key": "mume:2778917",
+   "name": "At a Caravanserai",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You find yourself in a tavern"
+  },
+  {
+   "key": "mume:11039207",
+   "name": "An Antechamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A smaller room adjoining the main chamber"
+  },
+  {
+   "key": "fp:e44b115d2bbf",
+   "name": "A Cozy Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a comfortable and cozy room of respite"
+  },
+  {
+   "key": "fp:6938d4614104",
+   "name": "A Storage Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A Storage Cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:6938d4614104",
+   "exit": "up",
+   "to": "fp:e44b115d2bbf",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A Storage Cellar"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A Storage Cellar",
+   "a comfortable and cozy room of respite"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10074273",
+   "exit": "north",
+   "to": "A Wide Clearing",
+   "what": "a hidden archway from the clearing into the old building"
+  },
+  {
+   "room": "mume:12365694",
+   "exit": "north",
+   "to": "A Concealed Enclosure",
+   "what": "a hidden pine door from the walled enclosure where mounts are tethered"
+  }
+ ],
+ "doubts": [
+  "The cellar's walls are not described: it is written under_rock and built, and the drawing should keep it under the bedroom, inside the house, whether its walls are dug earth or laid.",
+  "The cellar's depth is not given; a storey is assumed from the trapdoor in the bedroom floor.",
+  "MMapper's sheet draws the cellar a cell south of the bedroom on the same level; the trapdoor means it lies directly under the bedroom and should be stacked.",
+  "The caravanserai is flagged DARK although its text has a roaring fire and a sparkling chandelier; check whether the flag reflects a night visit or the room is really unlit."
+ ]
+}

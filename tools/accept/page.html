@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indemma Acceptance and questions</title>
+<!-- Template filled by tools/accept.py: the server puts the rows into the JSON block below. No external resources. -->
+<style>
+/* Layout: one working column; sticky tally, filters and Submit on top, ticket rows below grouped by kind */
+:root {
+  --bg: #eef0ea; --panel: #f8f9f5; --ink: #22281f; --muted: #636b5d; --line: #d3d8cb;
+  --accent: #4f6b46; --accent-ink: #f4f7f0;
+  --pass: #3d7a4a; --pass-bg: #dcebd9; --fail: #a4442f; --fail-bg: #f2dcd4; --unclear: #8a6d1f; --unclear-bg: #efe5c8;
+  --display: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --body: system-ui, "Segoe UI", "Noto Sans", sans-serif;
+  --mono: ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171a15; --panel: #20251d; --ink: #e3e8dc; --muted: #9aa392; --line: #343b2f;
+  --accent: #8fae84; --accent-ink: #141811;
+  --pass: #8cc596; --pass-bg: #213326; --fail: #e2917c; --fail-bg: #3b231c; --unclear: #d9bd6e; --unclear-bg: #352d17;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171a15; --panel: #20251d; --ink: #e3e8dc; --muted: #9aa392; --line: #343b2f;
+  --accent: #8fae84; --accent-ink: #141811;
+  --pass: #8cc596; --pass-bg: #213326; --fail: #e2917c; --fail-bg: #3b231c; --unclear: #d9bd6e; --unclear-bg: #352d17;
+  color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.wrap { max-width: 980px; margin: 0 auto }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 18px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 12px }
+h1 { font: 700 1.6rem/1.1 var(--display); letter-spacing: .02em; margin: 0; text-wrap: balance }
+.sub { color: var(--muted); font-size: .95rem; margin: 2px 0 0 }
+.tally { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { font: 500 .85rem var(--body); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.chip b { font-variant-numeric: tabular-nums; font-family: var(--mono); font-weight: 500 }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.chip:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: flex }
+.bar i { display: block; height: 100% }
+.groups { display: flex; flex-wrap: wrap; gap: 6px }
+.status { font-size: .85rem; color: var(--muted); min-height: 1.2em }
+section.group { margin-top: 26px }
+section.group h2 { font: 700 1.05rem var(--display); letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px }
+section.group h2 span { font: 400 .85rem var(--mono) }
+.row { display: grid; grid-template-columns: 6px minmax(0,1fr) auto; gap: 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; overflow: hidden }
+.stripe { background: var(--line) }
+.row[data-v="done"] .stripe { background: var(--pass) }
+.row[data-v="broken"] .stripe { background: var(--fail) }
+.row[data-v="skip"] .stripe { background: var(--unclear) }
+.main { padding: 12px 0; min-width: 0 }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
+.tid { font: 500 .8rem var(--mono); color: var(--muted) }
+.room { font: 500 .95rem var(--mono); background: none; border: 1px dashed var(--line); color: var(--ink); border-radius: 5px; padding: 1px 7px; cursor: copy }
+.room:hover { border-color: var(--accent) }
+.name { font-weight: 700 }
+.req { margin: 6px 0 0; color: var(--ink); overflow-wrap: anywhere }
+.req::before { content: "\201C" } .req::after { content: "\201D" }
+.note { margin-top: 8px; width: 100%; min-height: 2.2em; resize: vertical; font: .92rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+.acts { padding: 12px 12px 12px 0; display: flex; flex-direction: column; gap: 6px; justify-content: center }
+.acts button { font: 600 .85rem var(--body); border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; min-width: 84px }
+.acts button[data-k="done"][aria-pressed="true"] { background: var(--pass-bg); color: var(--pass); border-color: var(--pass) }
+.acts button[data-k="broken"][aria-pressed="true"] { background: var(--fail-bg); color: var(--fail); border-color: var(--fail) }
+.acts button[data-k="skip"][aria-pressed="true"] { background: var(--unclear-bg); color: var(--unclear); border-color: var(--unclear) }
+.acts button:disabled { opacity: .5; cursor: not-allowed }
+.empty { margin-top: 40px; color: var(--muted); text-align: center }
+@media (max-width: 560px) { .row { grid-template-columns: 6px minmax(0,1fr) } .acts { grid-column: 2; flex-direction: row; padding: 0 0 12px } .acts button { min-width: 0; flex: 1 } }
+@media (prefers-reduced-motion: no-preference) { .row { transition: border-color .15s } }
+.send { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.submit { font: 700 .95rem var(--body); border-radius: 6px; padding: 7px 18px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer }
+.submit:disabled { opacity: .6; cursor: wait }
+.row.missing { border-color: var(--fail) }
+.title { margin: 4px 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere }
+/* Cases to check: rooms under their ticket, each with its own comment */
+.cases { margin: -2px 0 12px 20px; display: grid; gap: 6px }
+.cases h3 { font: 700 .9rem var(--display); letter-spacing: .03em; color: var(--muted); margin: 0 }
+.case { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; min-width: 0 }
+.case .desc { margin: 4px 0 0; overflow-wrap: anywhere; font-size: .92rem }
+@media (max-width: 560px) { .cases { margin-left: 8px } }
+/* Questions for the user: one card per ticket, one answer box per question */
+.qcard { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--unclear); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; min-width: 0 }
+.qcard[data-answered="true"] { border-left-color: var(--pass) }
+.qcard .intro { margin: 6px 0 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere }
+.q { margin-top: 10px }
+.q .qtext { margin: 0; font-weight: 600; overflow-wrap: anywhere }
+.q .meta { margin-top: 4px }
+.pics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.pics img { max-width: 100%; max-height: 320px; border: 1px solid var(--line); border-radius: 6px }
+.pics .missingpic { font: .85rem var(--mono); color: var(--muted) }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Indemma Acceptance</h1>
+      <p class="sub">Check each ticket in the game. Click a room number to copy it, or mgoto to copy the command. Done, Broken (say what you saw) or Skip;
+        a ticket left unmarked counts as Skip. Questions: write your answer under each one (an empty box asks nothing).
+        Submit sends the results and closes this page's server.</p>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="tally" id="tally" role="group" aria-label="Filter by verdict"></div>
+    <div class="groups" id="groups" role="group" aria-label="Filter by kind"></div>
+    <div class="send"><button class="submit" id="submit" type="button">Submit</button>
+      <span class="status" id="status" aria-live="polite"></span></div>
+  </header>
+  <main id="list"></main>
+</div>
+<script id="rows" type="application/json">__ROWS__</script>
+<script>
+const DATA = JSON.parse(document.getElementById("rows").textContent);
+const S = { tickets: DATA.rows, questions: DATA.questions || [], token: DATA.token, verdicts: {}, filter: "all", group: "all" };
+const $ = (id) => document.getElementById(id);
+const VERDICTS = [["todo","To check"],["done","Done"],["broken","Broken"],["skip","Skip"],["all","All"]];
+
+function vOf(t) { return (S.verdicts[t.id] || {}).verdict || "todo"; }
+function noteOf(t) { return (S.verdicts[t.id] || {}).note || ""; }
+function counts() { const c = {todo:0,done:0,broken:0,skip:0,all:S.tickets.length}; S.tickets.forEach(t => c[vOf(t)]++); return c; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+function renderTop() {
+  const c = counts(), n = S.tickets.length || 1;
+  $("bar").innerHTML = [["done","pass"],["broken","fail"],["skip","unclear"]].map(([k,col]) => `<i style="width:${100*c[k]/n}%;background:var(--${col})"></i>`).join("");
+  $("tally").innerHTML = VERDICTS.map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l} <b>${c[k]}</b></button>`).join("");
+  const groups = [...new Set(S.tickets.map(t => t.group))];
+  const asked = S.questions.reduce((n, q) => n + q.items.length, 0);
+  const answered = S.questions.reduce((n, q) => n + q.items.filter(i => noteOf(i).trim()).length, 0);
+  $("groups").innerHTML = [["all","All kinds"], ...(asked ? [["questions", `Questions ${answered}/${asked}`]] : []), ...groups.map(g => [g, `${g} ${S.tickets.filter(t => t.group===g).length}`])]
+    .map(([k,l]) => `<button class="chip" data-g="${esc(k)}" aria-pressed="${S.group===k}">${esc(l)}</button>`).join("");
+}
+
+function roomButtons(room, name) {
+  if (!room) return "";
+  return `<button class="room" type="button" data-room="${esc(room)}" title="Copy room number">${esc(room)}</button><button class="room goto" type="button" data-copy="mgoto ${esc(room)}" title="Copy the mgoto command">mgoto</button>${name ? `<span class="name">${esc(name)}</span>` : ""}`;
+}
+
+function questionsHtml() {
+  if (!S.questions.length || !(S.group === "all" || S.group === "questions")) return "";
+  return `<section class="group"><h2>Questions for you<span>${S.questions.reduce((n, q) => n + q.items.length, 0)}</span></h2>
+    ${S.questions.map(q => `
+    <article class="qcard" data-answered="${q.items.every(i => noteOf(i).trim())}">
+      <div class="meta"><span class="tid">${esc(q.id)}</span>${roomButtons(q.room, q.room_name)}</div>
+      <p class="title">${esc(q.title)}</p>
+      ${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ""}
+      ${(q.pictures || []).length ? `<div class="pics">${q.pictures.map(p => p.url ? `<a href="${esc(p.url)}" target="_blank"><img src="${esc(p.url)}" alt="${esc(p.path)}"></a>` : `<span class="missingpic">${esc(p.path)} (not on this machine)</span>`).join("")}</div>` : ""}
+      ${q.items.map(i => `
+      <div class="q">
+        <p class="qtext">${esc(i.text)}</p>
+        ${(i.rooms || []).length ? `<div class="meta">${i.rooms.map(r => roomButtons(r, "")).join("")}</div>` : ""}
+        <textarea class="note" data-t="${esc(i.id)}" placeholder="Your answer">${esc(noteOf(i))}</textarea>
+      </div>`).join("")}
+    </article>`).join("")}</section>`;
+}
+
+function renderList() {
+  const shown = S.group === "questions" ? [] : S.tickets.filter(t => (S.filter==="all" || vOf(t)===S.filter) && (S.group==="all" || t.group===S.group));
+  const qs = questionsHtml();
+  if (!S.tickets.length && !qs) { $("list").innerHTML = `<p class="empty">No tickets and no questions.</p>`; return; }
+  if (!shown.length) { $("list").innerHTML = qs || `<p class="empty">Nothing in this view.</p>`; return; }
+  const byGroup = {};
+  shown.forEach(t => (byGroup[t.group] ||= []).push(t));
+  $("list").innerHTML = qs + Object.entries(byGroup).map(([g, ts]) => `
+    <section class="group"><h2>${esc(g)}<span>${ts.length}</span></h2>
+    ${ts.map(t => { const k = vOf(t); return `
+      <article class="row" data-v="${k}" data-t="${esc(t.id)}">
+        <div class="stripe"></div>
+        <div class="main">
+          <div class="meta"><span class="tid">${esc(t.id)}</span>${t.room ? `<button class="room" type="button" data-room="${esc(t.room)}" title="Copy room number">${esc(t.room)}</button>` : ""}${t.room ? `<button class="room goto" type="button" data-copy="mgoto ${esc(t.room)}" title="Copy the mgoto command">mgoto</button>` : ""}<span class="name">${esc(t.room_name)}</span></div>
+          ${t.request ? `<p class="req">${esc(t.request)}</p>` : ""}
+          <p class="title">${esc(t.title)}</p>
+          <textarea class="note" data-t="${esc(t.id)}" placeholder="What you saw (needed for Broken)">${esc(noteOf(t))}</textarea>
+        </div>
+        <div class="acts">${[["done","Done"],["broken","Broken"],["skip","Skip"]].map(([b,l]) => `<button type="button" data-k="${b}" aria-pressed="${k===b}">${l}</button>`).join("")}</div>
+      </article>${casesOf(t)}`; }).join("")}
+    </section>`).join("");
+}
+
+function casesOf(t) {
+  if (!(t.cases || []).length) return "";
+  return `<div class="cases"><h3>Cases to check (${t.cases.length}): a comment on each room you looked at</h3>${t.cases.map(c => `
+    <div class="case">
+      <div class="meta"><button class="room" type="button" data-room="${esc(c.room)}" title="Copy room number">${esc(c.room)}</button><button class="room goto" type="button" data-copy="mgoto ${esc(c.room)}" title="Copy the mgoto command">mgoto</button><span class="name">${esc(c.name)}</span></div>
+      <p class="desc">${esc(c.description)}</p>
+      <textarea class="note" data-t="${esc(c.id)}" placeholder="Your thoughts on this room">${esc(noteOf(c))}</textarea>
+    </div>`).join("")}</div>`;
+}
+
+function render() { renderTop(); renderList(); }
+function setV(id, patch) { S.verdicts[id] = { ...(S.verdicts[id] || {}), ...patch }; }
+
+async function submit() {
+  const missing = S.tickets.filter(t => vOf(t) === "broken" && !noteOf(t).trim());
+  if (missing.length) {
+    S.filter = "broken"; render();
+    missing.forEach(t => document.querySelector(`.row[data-t="${CSS.escape(t.id)}"]`)?.classList.add("missing"));
+    $("status").textContent = `Broken needs a comment: ${missing.map(t => t.id).join(", ")}.`;
+    return;
+  }
+  const results = S.tickets.map(t => ({ id: t.id, verdict: vOf(t) === "todo" ? "skip" : vOf(t), comment: noteOf(t) }));
+  const answers = S.questions.flatMap(q => q.items.map(i => ({ id: i.id, answer: noteOf(i) }))).filter(a => a.answer.trim());
+  const cases = S.tickets.flatMap(t => (t.cases || []).map(c => ({ id: c.id, comment: noteOf(c) }))).filter(c => c.comment.trim());
+  $("submit").disabled = true; $("status").textContent = "Sending…";
+  try {
+    const r = await fetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: S.token, results, cases, answers }) });
+    const html = await r.text();
+    if (r.ok) { try { localStorage.removeItem("indemma-accept-marks"); } catch (e) {} document.open(); document.write(html); document.close(); return; }
+    $("status").textContent = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
+  } catch (e) { $("status").textContent = "The server did not answer; is accept.py still running?"; }
+  $("submit").disabled = false;
+}
+
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-f]"); if (f) { S.filter = f.dataset.f; render(); return; }
+  const g = e.target.closest("[data-g]"); if (g) { S.group = g.dataset.g; render(); return; }
+  if (e.target.closest("#submit")) { submit(); return; }
+  const r = e.target.closest(".room");
+  if (r) { const txt = r.dataset.copy || r.dataset.room; navigator.clipboard?.writeText(txt).then(() => { $("status").textContent = `Copied: ${txt}`; }, () => { $("status").textContent = txt; }); return; }
+  const b = e.target.closest(".acts button");
+  if (b) { const t = b.closest(".row").dataset.t, k = b.dataset.k; setV(t, { verdict: (S.verdicts[t] || {}).verdict === k ? "todo" : k }); keep(); render(); }
+});
+document.addEventListener("input", (e) => { if (e.target.classList?.contains("note")) { setV(e.target.dataset.t, { note: e.target.value }); keep(); } });
+// Marks survive a reload or a restarted accept.py until Submit (this browser only).
+const KEEP = "indemma-accept-marks";
+function keep() { try { localStorage.setItem(KEEP, JSON.stringify(S.verdicts)); } catch (e) {} }
+try { const saved = JSON.parse(localStorage.getItem(KEEP) || "{}"); [...S.tickets.flatMap(t => [t, ...(t.cases || [])]), ...S.questions.flatMap(q => q.items)].forEach(t => { if (saved[t.id]) S.verdicts[t.id] = saved[t.id]; }); } catch (e) {}
+render();
+</script>
+</body>
+</html>

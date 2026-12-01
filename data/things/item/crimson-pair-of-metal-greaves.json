@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate leg armour pieces covering thigh and shin, knees left open and bridged by interwoven iron chains, black leather laces up the back, small engraved buckles at the top edge, plates painted dark crimson with polished grey steel edges, laid flat side by side, side view, plain background",
+   "category": "armour",
+   "colours": [
+    "dark crimson",
+    "polished steel grey",
+    "black leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the crimson covers the polished steel or is only a trim."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "These greaves are forged out of durable, polished steel plates. They cover the entire leg except for the knees, where strong, interwoven chains attach to the upper and lower leg parts. Black leather laces at the back of the greaves enable them to be adjusted to the size of the leg. An engraved set of buckles at the top allows attachment to other pieces of armour.",
+    "identify": "metal plate mail armour",
+    "key": "crimson pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "crimson"
+    ],
+    "names": [
+     "a crimson pair of metal greaves"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Metal plate mail armour",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "Plate greaves of polished steel that cover the whole leg except the knees, where interwoven chains join the upper and lower plates. Black leather laces at the back adjust the fit, and an engraved set of buckles at the top attaches them to other armour. They are coloured dark crimson and lightly aged.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5e8166830fb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "strong, interwoven chains attach to the upper and lower leg parts",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text gives polished steel plates, chain-linked knees, black leather laces and engraved buckles, and the name makes them crimson. The game calls them aged, so they show some use."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson pair of metal greaves"
+ }
+}

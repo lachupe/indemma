@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth deep brown silk laid flat in a loose curve, top view, plain background. Soft muted sheen on the cloth, plain straight ends, no pattern.",
+   "category": "clothing",
+   "colours": [
+    "deep brown",
+    "muted bronze sheen"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "brown silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "brown"
+    ],
+    "names": [
+     "a brown silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk tied around the waist, with its ends hanging loose. The silk has a soft sheen. It has no decoration.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b3ad68a85235",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text calls it long, sleek, shiny silk, and it is worn in the belt slot. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown silken sash"
+ }
+}

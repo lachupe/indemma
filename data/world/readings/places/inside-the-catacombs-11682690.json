@@ -1,0 +1,333 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-catacombs-11682690",
+ "space": "space:inside-the-catacombs",
+ "bundle_hash": "95f957fb4f56",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "TarnGurth, an abandoned, unfinished mine entered through a rubbled archway in a strange hill: hot, steaming hewn corridors lead north past a storeroom, an office and a flooded cellar to a fork. East, the tunnels turn to natural rock, cooling towards a damp cave that ends at the bottom of a sinkhole open to the sky; west and north they reach a mining cavern made a gravepit, then web-choked catacombs and a spider's natural cavern, whose hidden crack drops one way into a secret smugglers' tunnel between the Bleak Hills and the Old East Road.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:2514866",
+   "name": "Secret Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "no support save the rock above it"
+  },
+  {
+   "key": "mume:12667050",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small cut in the rock"
+  },
+  {
+   "key": "mume:2975057",
+   "name": "Main Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "descend further into the earth"
+  },
+  {
+   "key": "mume:10991450",
+   "name": "Main Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "in the depths of these mines"
+  },
+  {
+   "key": "mume:9809812",
+   "name": "Main Passageway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "main passageway of the mine"
+  },
+  {
+   "key": "mume:14759199",
+   "name": "Fork in Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "plunge you further down into the dark"
+  },
+  {
+   "key": "mume:13699307",
+   "name": "Side Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this was to have been a side corridor"
+  },
+  {
+   "key": "mume:4698885",
+   "name": "Inside the Rubble",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the entrance to the caverns of TarnGurth"
+  },
+  {
+   "key": "mume:2853327",
+   "name": "Eastward Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "reflecting back off the shining rocks"
+  },
+  {
+   "key": "mume:2177404",
+   "name": "Westward Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel twists and curves here"
+  },
+  {
+   "key": "mume:16334992",
+   "name": "Scalding Steam",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Side Shaft"
+  },
+  {
+   "key": "mume:7800609",
+   "name": "Among the Rubble",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a section of the roof still standing"
+  },
+  {
+   "key": "mume:1253743",
+   "name": "Eastward Branch",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sparkling down the length of the tunnel"
+  },
+  {
+   "key": "mume:4452349",
+   "name": "The Darkened Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the moist earthen walls"
+  },
+  {
+   "key": "mume:8610073",
+   "name": "Abandoned Office",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Westward Passage"
+  },
+  {
+   "key": "mume:4912550",
+   "name": "Cellar Storage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Stepping down into the cellar"
+  },
+  {
+   "key": "mume:7980240",
+   "name": "Eastward Branch",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "echos from the walls ahead"
+  },
+  {
+   "key": "mume:3580481",
+   "name": "Opened Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This large open cavern"
+  },
+  {
+   "key": "mume:4749400",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a crevice in the ceiling"
+  },
+  {
+   "key": "mume:1895021",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Opened Cavern"
+  },
+  {
+   "key": "mume:6528445",
+   "name": "An Opening",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the bottom of a huge blackened sinkhole"
+  },
+  {
+   "key": "mume:4486565",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside the Catacombs"
+  },
+  {
+   "key": "mume:7505102",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "hanging from the walls and and corridors"
+  },
+  {
+   "key": "mume:16549577",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "threads of web spindle to the ceiling"
+  },
+  {
+   "key": "mume:6548497",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside the Catacombs"
+  },
+  {
+   "key": "mume:5923554",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Thick cobwebs cover the tunnel"
+  },
+  {
+   "key": "mume:10851000",
+   "name": "Inside the Catacombs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "associated with this entire cavern"
+  },
+  {
+   "key": "mume:8448260",
+   "name": "A Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "from the high vaulted ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4912550",
+   "exit": "up",
+   "to": "mume:2177404",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Stepping down into the cellar"
+  },
+  {
+   "from": "mume:8448260",
+   "exit": "down",
+   "to": "mume:2514866",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Stepping down into the cellar",
+   "descend further into the earth",
+   "plunge you further down into the dark"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4698885",
+   "exit": "up",
+   "to": "The Strange Hill",
+   "what": "a rubbled entrance under a pock-marked archway in a man-made hill"
+  },
+  {
+   "room": "mume:2514866",
+   "exit": "north",
+   "to": "Bleak Hills",
+   "what": "a hidden door out into the hills"
+  },
+  {
+   "room": "mume:2514866",
+   "exit": "up",
+   "to": "Bleak Hills",
+   "what": "a hidden plug up to the hillside"
+  },
+  {
+   "room": "mume:2514866",
+   "exit": "south",
+   "to": "Old East Road",
+   "what": "a door out onto the road, one way"
+  }
+ ],
+ "doubts": [
+  "The Main Corridor and the Fork in Tunnel say the mine descends further into the earth northward, but no compass exit says by how much; check whether the northern part (fork, office, catacombs) should be drawn a level lower than Inside the Rubble.",
+  "The one-way hidden crack down from A Natural Cavern lands in the Secret Tunnel, which the Bleak Hills also reach directly by a plug up and a door north; the tunnel would then be at about the depth of the mine's entrance, yet the mine has descended to the cavern: its depth (-1 here) and the fall's height are a guess.",
+  "The Secret Tunnel speaks of a passage 'through the hills' to the mine and may belong with the Old East Road rather than this mine's place; check whether it should be drawn as its own short tunnel beside the road.",
+  "Cellar Storage is a flooded cellar under the Westward Passage reached by a hidden door down; 'Stepping down' could mean only a few steps rather than a storey, and its side is not given (mm draws it northwest).",
+  "Eastward Branch, Damp Cave and the catacomb rooms read as natural rock ('smooth worn rock', 'A Natural Cavern', earthen and webbed walls) while the western corridors are hewn; whether the catacombs are natural or hewn tunnels is not said.",
+  "Main Passageway has wooden planked walls, written built; the rest of the timbered mine (Inside the Rubble's wooden supports) is written hewn.",
+  "All mine rooms carry terrain INDOORS although they are tunnels under rock; Damp Cave lets the sky peer through and leaks rain, but has no sun flag and is kept under rock.",
+  "An Opening is the SUNDEATH foot of a sinkhole with 'no access to the surface'; its depth below the hills is not given."
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "prompt": "pr-1",
+ "place": "farmer-s-house-3416374",
+ "space": "space:farmer-s-house",
+ "bundle_hash": "28e4bbf9b9fc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small farmhouse by the Nen Kalthar, entered by doors from a field on its west and an old farmyard on its east, both leading into one kitchen-living room with a fireplace where Farmer Rushlight and his wife are found. From there stairs lead up through a door to a dim, creaking attic with boxes and rats under the roof.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:8777954",
+   "name": "Farmer's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in the back corner of the house"
+  },
+  {
+   "key": "mume:13987116",
+   "name": "Attic",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The boards in the attic creak heavily"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8777954",
+   "exit": "up",
+   "to": "mume:13987116",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "each step taken up the stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "each step taken up the stairs",
+   "The boards in the attic creak heavily"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8777954",
+   "exit": "east",
+   "to": "An Old Farmyard",
+   "what": "the house's door onto the overgrown stony farmyard"
+  },
+  {
+   "room": "mume:8777954",
+   "exit": "west",
+   "to": "Field before a House",
+   "what": "the house's door onto the field path toward the river"
+  }
+ ],
+ "doubts": [
+  "The way between the rooms is a plain DOOR going up but a HIDDEN door coming down from the attic; a second look should check whether it is a trapdoor or a door at the stairhead, and draw it so.",
+  "The attic is drawn over the house, but no text says on which side of the room the stairs rise; MMapper's sheet puts the attic one cell east and one south, which is only the mapper's step to the side."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Tall man, long blond hair, short braided beard, weathered face. Knee-length mail shirt over green wool tunic, leather belt and bracers, tall leather boots, long moss green cloak. Conical steel helm with white horsetail plume. Long straight sword, round wooden shield with a white horse on green. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "long sword",
+    "round shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "talk"
+   ],
+   "colours": [
+    "moss green",
+    "worn steel",
+    "tan leather",
+    "dull gold",
+    "off-white"
+   ],
+   "culture": "rohirrim",
+   "doubts": [
+    "His model was chosen by hand, but the text clearly calls for a marshal rather than a smith."
+   ],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "haldin",
+    "names": [
+     "Haldin"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "Haldin, a Rohir field marshal, is here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, weathered Rohir field marshal with long blond hair and a braided beard. He wears a knee-length mail shirt over a green wool tunic, a leather belt and bracers, and a long green cloak. His conical steel helm has a white horsetail plume. He carries a long sword and a round wooden shield painted with a white horse, and stands with a commanding bearing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1ee47a7ab97d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Haldin, a Rohir field marshal, is here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line names him a Rohir field marshal, which the hand-picked Blacksmith model cannot show. A Rohirrim officer needs a new rigged biped."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:haldin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "haldin"
+ }
+}

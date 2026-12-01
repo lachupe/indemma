@@ -1,0 +1,42 @@
+{
+ "prompt": "pr-1",
+ "place": "a-deep-rocky-hole-14678042",
+ "space": "space:a-deep-rocky-hole",
+ "bundle_hash": "437303caaaf3",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A deep rocky hole under one huge boulder among the rocks, the den of a giant. It is one damp room, warmer than the ground above, strewn with torn clothes and bones.",
+ "kind": "den",
+ "rooms": [
+  {
+   "key": "mume:14004013",
+   "name": "A Deep Rocky Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Beneath this huge rock"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Beneath this huge rock",
+   "a deep rocky hole"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14004013",
+   "exit": "up",
+   "to": "A Huge Rock",
+   "what": "a hole under a huge rock ten metres across, closed by a door, the way down from beside the rock"
+  }
+ ],
+ "doubts": [
+  "The hole is 'beneath this huge rock', so rock is overhead and it lies UNDER the rock outside, not beside it; the way in is the only way and it is an opening, so no `ways` row says so.",
+  "No sun flag is set; 'deep' is the text's word, and how deep is not said."
+ ]
+}

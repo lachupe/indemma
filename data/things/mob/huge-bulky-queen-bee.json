@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "Huge bulky queen bee, side view, plain background. Long heavy abdomen with muted amber and dark brown bands, fuzzy brown thorax, short legs, translucent pale wings. Low-poly style.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_sting"
+   ],
+   "colours": [
+    "muted amber",
+    "dark brown",
+    "dusty gold"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its true size is unclear; 'huge' may mean only large for a bee."
+   ],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "huge, bulky queen bee",
+    "names": [
+     "A huge, bulky queen bee"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A huge, bulky queen bee is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Central Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "An oversized queen bee with a long, heavy abdomen in muted amber and dark brown bands and furry thorax, with translucent wings. Use the Wasp model, recoloured, with a thicker abdomen and scaled large.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b9b5a298b7b1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge, bulky queen bee",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says huge and bulky; the Wasp body fits once its proportions are fattened and it is recoloured as a bee."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-bulky-queen-bee",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge, bulky queen bee"
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single slender arrow about 80 cm long, straight shaft of hard dark brown wood, long black feather fletchings at the end, sharp dark iron arrowhead with several backward-hooked barbs, plain grim make. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "black",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No carrier is known, so the culture is inferred from its cruel look."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "good",
+     "aura": [
+      "magical"
+     ],
+     "damage": "average",
+     "weight_words": "about an ounce"
+    },
+    "damage": 8,
+    "description": "This arrow is made of very hard, dark wood. It is slender and straight, with\nlong, black feathers glued to one end. The tip is sharp, with nasty barbs of\niron to rip and tear at the flesh of its victims.",
+    "flags": [
+     "Magic",
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "slender barbed arrow",
+    "keywords": [
+     "arrow",
+     "barbed",
+     "slender"
+    ],
+    "names": [
+     "a slender barbed arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 3
+   },
+   "kit": "missile",
+   "look": "A slender, straight arrow with a shaft of hard dark wood and long black feathers at the nock. The head is sharp iron with backward-hooked barbs. It is grim, hard-used work.",
+   "material": [
+    "wood",
+    "iron",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c7de3a7f658",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long, black feathers glued to one end. The tip is sharp, with nasty barbs of\niron",
+   "shown": "on back",
+   "size_m": [
+    0.8,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives dark hard wood, long black feathers and nasty iron barbs. That cruel look suggests orc or other servants of the Enemy."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-barbed-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender barbed arrow"
+ }
+}

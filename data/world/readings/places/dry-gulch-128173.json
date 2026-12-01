@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "dry-gulch-128173",
+ "space": "space:dry-gulch",
+ "bundle_hash": "a2865db7a690",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A short stretch of a dry, rocky gulch running north and south through the Tower Hills, with a rocky shelf on its steep west wall. A walker in the gulch floor can climb by small cracks in the west wall up to the shelf, which hangs halfway between the gulch floor and the hills above, under open sky with an eagle soaring overhead; the wall above it is sheer, so the only way off is back down.",
+ "kind": "ravine",
+ "rooms": [
+  {
+   "key": "mume:2092268",
+   "name": "Dry Gulch",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A north-south running gulch cuts through"
+  },
+  {
+   "key": "mume:15796279",
+   "name": "On a Rocky Shelf",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A rocky shelf clings to the rock wall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2092268",
+   "exit": "up",
+   "to": "mume:15796279",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Small cracks along the west rocky wall"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "reach the rocky ledge higher on",
+   "halfway between the hills above and",
+   "Small cracks along the west rocky wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2092268",
+   "exit": "north",
+   "to": "Dry Gulch",
+   "what": "the gulch floor running on north, past an off-shoot to the west"
+  },
+  {
+   "room": "mume:2092268",
+   "exit": "east",
+   "to": "Rocky Deadend",
+   "what": "a side opening into a cliff-walled dead-end off the gulch"
+  },
+  {
+   "room": "mume:2092268",
+   "exit": "south",
+   "to": "Dry Gulch",
+   "what": "the narrow gulch floor running on south"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag, so the open sky of both rests on the text alone (the shelf's eagle soaring above, the gulch cutting through the hills); a visit by day should check for SUNDEATH.",
+  "The climb from the gulch floor to the shelf is given only as halfway up the gulch's steep side, so its height is left at a storey; if the gulch is deep it may be deep.",
+  "The text puts the shelf on the west wall, while MMapper's sheet draws it to the north-west of the gulch room; the drawing should follow the west wall.",
+  "Whether this stretch of the gulch is deep and narrow enough to be a ravine rather than open level ground is not said in its own words; the neighbouring rooms' unclimbable rock walls to east and west suggest it."
+ ]
+}

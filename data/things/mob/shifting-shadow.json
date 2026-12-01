@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A tall thin shadow shaped like a hooded human figure, almost flat like a cutout, soft ragged edges, long thin arms ending in smeared fingers, no face, no features, soot black fading to charcoal grey at the edges, standing upright, full body, front view, plain light background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "float"
+   ],
+   "colours": [
+    "soot black",
+    "charcoal grey",
+    "smoky dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether it should read as flat against walls or stand free as a dark figure; the brief assumes a near-flat standing silhouette."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "shifting shadow",
+    "mumedb": {
+     "alignment": "Evil",
+     "attacks": [
+      "wraithlike",
+      "physical"
+     ],
+     "description": "First you thought it was just a shadow on a wall, but when it began to move and you couldn't see its owner you realised\nthat it wasn't an ordinary shadow.",
+     "kind": "spirit",
+     "level": "14",
+     "sex": "neuter"
+    },
+    "names": [
+     "a shifting shadow"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A flat, man-high shadow with no body and no owner, the rough outline of a hooded figure that seems cast on a wall or the ground. Its edges are soft and ragged and its long arms smear as it moves. It has no face and no gear, only a deeper dark at its core.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3842cdbfee1b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it wasn't an ordinary shadow",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text says it looks like a shadow on a wall that moves without an owner. The sheet-like Ghost model drawn today is too solid and pale for that, so it needs a new flat, dark, wraith-like shape."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shifting-shadow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shifting shadow"
+ }
+}

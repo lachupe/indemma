@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight broad double-edged sword lying flat, side view, 95 cm long, with a steel blade faintly tinted warm gold and a central fuller. It has a short straight crossguard and a grip set with rows of tiny clear stones. The round pommel holds one dark green stone. Polished but old metal, no shine effects. Plain grey background.",
+   "category": "weapon",
+   "colours": [
+    "pale gold-tinted steel",
+    "dark green",
+    "dull gold",
+    "white"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "The culture is not stated; the blessed, anti-evil and old make suggests Dúnedain or elven work."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "mend": "quite difficult to mend",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.2,
+    "description": "The broadsword is exquisitely made, and its hilt is studded with tiny\ndiamonds. On the pommel is a brilliant emerald. The blade shines with\na golden hue, and a faint golden trail follows the blade when swung.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Nosell",
+     "Eff vs spell",
+     "+Spell defense"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "gleaming broadsword",
+    "keywords": [
+     "broadsword",
+     "gleaming",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "the gleaming broadsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A straight, broad, double-edged one-handed sword with a fuller and a plain crossguard. The grip and guard are set with rows of tiny pale stones, and the round pommel holds a single green stone. The blade is steel with a faint warm gold tint. The sword is old but kept flawless.",
+   "material": [
+    "steel",
+    "gold",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dba1b1d88fdf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its hilt is studded with tiny",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text names diamonds on the hilt, an emerald pommel and a golden-hued blade, which gives it a look of its own beyond the stock sword; the golden trail is a magic effect and is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gleaming-broadsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gleaming broadsword"
+ }
+}

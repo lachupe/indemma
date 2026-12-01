@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy one-handed axe with an angular broad steel head, the flat sides carved with fine square scrollwork and a row of small engraved angular letters, polished steel grey blade, short thick dark brown wooden haft bound with iron bands below the head, worn handle, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "polished steel grey",
+    "dark brown wood",
+    "dull iron"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The haft is not described, so a wood haft with iron bands is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "cleaving",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 13.7,
+    "description": "This axe is very old, but the blade, forged from dwarven steel, is still polished, exposing fine carved dwarven scrollwork and possessing a sharpness like none you've ever seen before. There are some runes etched on the blade.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "mighty dwarven axe",
+    "keywords": [
+     "axe",
+     "mighty",
+     "dwarven",
+     "clweapon"
+    ],
+    "names": [
+     "a mighty dwarven axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 261
+   },
+   "kit": "axe",
+   "look": "A heavy one-handed axe with a broad, angular, single-bitted head of polished dwarven steel. The cheeks of the head carry fine carved scrollwork and a band of small etched runes, which are flat and do not glow. The stout haft is bound in iron near the head. The haft is darkened and worn with great age, but the blade stays bright.",
+   "material": [
+    "steel",
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "805a6559c0b1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fine carved dwarven scrollwork",
+   "shown": "in hand",
+   "size_m": [
+    0.75,
+    0.25,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text names dwarven steel, carved scrollwork and etched runes, which gives it a look of its own beyond the stock axe. It is wielded one-handed and nothing is shown for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mighty-dwarven-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mighty dwarven axe"
+ }
+}

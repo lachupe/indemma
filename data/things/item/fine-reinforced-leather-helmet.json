@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A rounded leather helmet, side view, plain background. Domed cap of stitched hardened brown leather panels, with thicker leather bands across the crown and around the brow fixed with small dull iron rivets, short cheek flaps and a thin chin strap. Muted dark brown and tan, light wear.",
+   "category": "helm",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The kind of reinforcement (bands, rivets or plates) is not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "You see nothing special...",
+    "key": "fine reinforced leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "reinforced",
+     "fine"
+    ],
+    "names": [
+     "a fine reinforced leather helmet"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A rounded cap of hardened leather made from several panels sewn together. Raised leather bands run over the crown and round the brow as reinforcement, held with a few small iron rivets. It has short cheek flaps and a chin strap, and is neatly made and lightly worn.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "140ee68d31da",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine reinforced leather helmet",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.22,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The game gives no description, so the look rests on the name alone: a reinforced leather helm of good quality. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-reinforced-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine reinforced leather helmet"
+ }
+}

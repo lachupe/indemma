@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "implied",
+   "brief": "A small land tortoise, side view, full body, high domed shell with brown and olive plates and dark growth rings, short grey scaly legs with blunt claws, wrinkled head on an outstretched neck, dried mud on its feet, low-poly, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "creep",
+    "withdraw_into_shell",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive brown",
+    "dark umber",
+    "dull grey skin",
+    "mud brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "tortoise",
+    "names": [
+     "A tortoise"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "reptile",
+    "room": [
+     "A tortoise creeps slowly through the mud."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Northern Anduin Vale",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A small land tortoise with a high, domed shell of brown and olive plates, ringed with darker growth lines. Its legs are short, scaly and grey, with blunt claws, and its wrinkled head pokes out on a slow neck. Mud is caked on its feet and lower shell, and it creeps very slowly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6dde289f138b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0011",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tortoise creeps slowly through the mud.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is drawn with a frog model, which is the wrong animal, and the client has no tortoise, so it needs a new beast mesh. The room text sets it creeping through mud."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tortoise",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tortoise"
+ }
+}

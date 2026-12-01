@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "demon",
+   "basis": "implied",
+   "brief": "A huge hunched humanoid monster with a rough hide of frost and rime, pale grey-blue and white, jagged ice spines on its shoulders and back, long arms with heavy claws, snarling face, full body, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "roar"
+   ],
+   "colours": [
+    "frost white",
+    "pale grey-blue",
+    "slate grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "No description of its form exists; a frost brute is assumed."
+   ],
+   "fit": "new",
+   "height_m": 3.0,
+   "input": {
+    "key": "ice-demon",
+    "names": [
+     "The ice-demon"
+    ],
+    "now": {
+     "archetype": "demon",
+     "how": "name",
+     "model": "silhouettes/demon.tscn"
+    },
+    "room": [
+     "The huge ice-demon looks at you once, growls, and lunges to attack."
+    ]
+   },
+   "look": "A huge, hulking brute of frost and rime, with a pale blue-grey crusted hide, jagged icy spines along its back and heavy clawed hands. It is bestial, snarling and lunging.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bc50fcfb7927",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The huge ice-demon looks at you once, growls, and lunges to attack.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette. The room line says huge and aggressive, and the name says it is of ice."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ice-demon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ice-demon"
+ }
+}

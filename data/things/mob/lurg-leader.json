@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Burly orc war leader, dark brown skin, tusks, crude ochre-red painted tribal stripes on face and arms, black iron shoulder plates over chain mail and hide, heavy cleaver-like sword, round hide shield painted with the same stripes, full body, neutral A-pose, plain background, low-poly",
+   "build": "heavy",
+   "carries": [
+    "heavy cleaver sword",
+    "painted hide shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "shout"
+   ],
+   "colours": [
+    "swart brown skin",
+    "dull black iron",
+    "ochre red paint",
+    "dark leather"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "What the Durghash markings look like is not described."
+   ],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "lurg leader",
+    "names": [
+     "A lurg leader"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ironbound_Marauder.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A lurg leader, with markings of the Durghash tribe, stands here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Moria"
+    ]
+   },
+   "look": "Make the marauder a burly orc chieftain, larger than his kin, with swart skin and crude Durghash tribal markings daubed on his face, arms and shield. He wears black iron plates and mail over hide and carries a heavy cleaver-blade.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/moria.md",
+       "git_blob": "3bc5c424e7586a0442c855b0525e313b07ba7f83",
+       "sha": "923c473136e6"
+      },
+      "painting": {
+       "file": "areas/moria.jpg",
+       "words_sha": "12a23408a7c7"
+      },
+      "zone": "Moria"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c6767fba88f2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0024",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with markings of the Durghash tribe",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "'markings of the Durghash tribe' calls for painted tribal signs added to the marauder body that matches him today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lurg-leader",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lurg leader"
+ }
+}

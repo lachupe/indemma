@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A young hobbit, full body, neutral A-pose, plain background. Small slight build, round worried face, messy light brown curls, cream linen shirt, braces, short rust brown jacket, faded blue-grey short breeches, bare hairy feet. No weapons. Low-poly, muted earth tones.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "look_around"
+   ],
+   "colours": [
+    "rust brown",
+    "undyed linen",
+    "faded blue-grey",
+    "earth brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "young hobbit",
+    "names": [
+     "A young hobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A young hobbit is here, wondering how to get home."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "A youthful hobbit, smaller and slighter than an adult, with a round, worried face and messy curls. He wears a short jacket, braces over a linen shirt and short breeches, and goes barefoot. He looks about him uncertainly. Use the hobbit body scaled down a little.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "48c07cea3a5f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young hobbit is here, wondering how to get home.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is young and lost, wondering how to get home, so he is drawn as a smaller hobbit with an anxious look. The body class fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-hobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young hobbit"
+ }
+}

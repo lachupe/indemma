@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "weed-filled-courtyard-2868095",
+ "space": "space:weed-filled-courtyard",
+ "bundle_hash": "9c21adca9ab3",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The abandoned farmstead of a forgotten hamlet near Fangorn: an open, weed-grown courtyard of compacted earth between the hamlet's well to the west and old grazing land to the east. Through doorways the walker finds an unkempt barn with empty stalls to the north and a small storage shed with a scarred bench to the south, all on the ground.",
+ "kind": "farmstead",
+ "rooms": [
+  {
+   "key": "mume:15589429",
+   "name": "Weed-filled Courtyard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this courtyard served as the hub"
+  },
+  {
+   "key": "mume:4002899",
+   "name": "Unkempt Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several planks hang loosely from old nails."
+  },
+  {
+   "key": "mume:14134314",
+   "name": "Storage Shed beside the Neglected Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this diminutive shed housed many"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Ubiquitous weeds sprout from the compacted earth here."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15589429",
+   "exit": "east",
+   "to": "East of a Dilapidated Village",
+   "what": "the courtyard opening onto the old grazing land"
+  },
+  {
+   "room": "mume:15589429",
+   "exit": "west",
+   "to": "Inside a Forgotten Hamlet",
+   "what": "the courtyard running on west to the hamlet's well"
+  }
+ ],
+ "doubts": [
+  "Weed-filled Courtyard has terrain INDOORS but is SUNDEATH and its text is an open courtyard of compacted earth: it is drawn under the sky, and the found layer's three roofed rooms should become two roofed and one open.",
+  "The courtyard's ground is compacted earth with no paving named, written natural; check whether the drawing should still give it the farmstead's made edges (the barn and shed walls round it).",
+  "The barn's and shed's doors are flagged HIDDEN from the courtyard, while the courtyard's text names a doorway north and a small entrance south: check the door flags against the text."
+ ]
+}

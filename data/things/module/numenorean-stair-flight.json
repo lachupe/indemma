@@ -1,0 +1,55 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight flight of broad Numenorean stone steps: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, the steps 3 m wide with a 4 m run and a rise of 1.6 m in eight even steps, solid stone under and beside the steps with plain flat side faces, the lowest tread and the top landing and the bottom cut flat so copies join end to end, the treads a little worn at the edges, moss in the joints. Plain and solid: no handrails, no balustrade, no walls beside the steps, no carving, no figures. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-stair-flight (block 6)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-stair-flight",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models1-009-numenorean-stair-flight",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, 2026-11-19 (off-screen Blender stills)",
+   "bytes": 2435292,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-1119/Numenorean_Stair_Flight.glb",
+    "pack": "meshy-models-2026-11-19"
+   },
+   "job": "models1-009-numenorean-stair-flight",
+   "md5": "acb89b9eae586c19df25aee3ac9773c6",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "looked at in stills: right shape, stands on its base; 4032 triangles as Meshy made it, never decimated, texture 2048"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "name": "simple-1127-instances",
+ "who": "the user, 2026-11-25 (mapedit request 1234; tools/place_by_hand.py)",
+ "rooms": [],
+ "spaces": {
+  "space:smugglers-hovel": {
+   "rooms": [
+    "map:118314"
+   ],
+   "display": "instance",
+   "front": "map:118302 north",
+   "name": "Smugglers Hovel",
+   "evidence": "MAPEDIT.1234 (the user, 2026-11-25: \"make inside an instance\"): the Smuggler's Hovel 118314, a room of its own entered north from the Small Landing 118302 (its only way). Undo: drop this line (spec simple-1127-instances)"
+  }
+ },
+ "watch": [
+  118314,
+  118302
+ ]
+}

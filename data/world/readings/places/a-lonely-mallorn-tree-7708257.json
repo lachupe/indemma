@@ -1,0 +1,82 @@
+{
+ "prompt": "pr-1",
+ "place": "a-lonely-mallorn-tree-7708257",
+ "space": "space:a-lonely-mallorn-tree",
+ "bundle_hash": "de523b7f0e59",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A lone sprawling mallorn stands in a grassy, flower-strewn spot of the Golden Wood, open to the forest on all four sides, with a rope swing hanging from a branch. An elven ladder up the trunk leads straight up to a family flet built in the tree's boughs, where an elven household keeps its table, chest and lamp.",
+ "kind": "flet",
+ "rooms": [
+  {
+   "key": "mume:13190004",
+   "name": "A Lonely Mallorn Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "grows under a lone sprawling mallorn tree"
+  },
+  {
+   "key": "mume:2401953",
+   "name": "A Lonely Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This oddly-shaped flet placed within the confines"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13190004",
+   "exit": "up",
+   "to": "mume:2401953",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "An elven ladder is hanging along the trunk"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "An elven ladder is hanging along the trunk",
+   "Weighed down by a flet",
+   "A ladder is secured on one side"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13190004",
+   "exit": "north",
+   "to": "In the Shadow of a Hill",
+   "what": "forest ground running on north to where a steep incline levels out"
+  },
+  {
+   "room": "mume:13190004",
+   "exit": "east",
+   "to": "Shadowed Spring",
+   "what": "open forest floor to a spring in the shade of tall mellyrn"
+  },
+  {
+   "room": "mume:13190004",
+   "exit": "south",
+   "to": "Golden Wood",
+   "what": "the golden forest parting north to the tree"
+  },
+  {
+   "room": "mume:13190004",
+   "exit": "west",
+   "to": "A Mushroom Field",
+   "what": "open forest floor to a clearing with a fallen tree"
+  }
+ ],
+ "doubts": [
+  "The flet has no sun flag and its text names no roof or sky; it is read as an open platform under the mallorn's boughs (as the books' flets are), but a second look should check whether it is screened or roofed and so nearer indoors.",
+  "How high the flet sits is not given; the ladder suggests at least a storey, but a mallorn flet may be far higher (rise deep), so the drawing's height is a choice."
+ ]
+}

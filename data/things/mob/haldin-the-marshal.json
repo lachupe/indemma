@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "Tall man, long blond hair, braided beard. Knee-length mail shirt over green wool tunic, leather belt and bracers, tall boots, long moss green cloak. Conical steel helm with white horsetail plume. Long sword, round wooden shield with a white horse on green. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "long sword",
+    "round shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "moss green",
+    "worn steel",
+    "tan leather",
+    "dull gold",
+    "off-white"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "haldin the marshal",
+    "names": [
+     "Haldin the Marshal"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Knight_Red.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "The same Rohir field marshal as Haldin. He is a tall blond horse-lord with a braided beard, in a mail shirt over green wool and a long green cloak. He wears a horsetail-crested steel helm and carries a long sword and a round shield bearing the white horse. Share the model with Haldin.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "03a3993d14ad",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Haldin the Marshal",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "This is the same marshal of the Rohirrim garrison under another name. The red pack knight shows neither his people nor their colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:haldin-the-marshal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "haldin the marshal"
+ }
+}

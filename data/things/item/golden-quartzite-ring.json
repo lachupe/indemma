@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain thick gold finger ring, lightly tarnished, with one small pale milky grey quartzite stone fixed on top. No engraving. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "tarnished gold",
+    "pale milky grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour of the quartzite is not given; pale grey-white is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "This plain ring is made of gold. The band has been tarnished lightly by time, but no scratches or other visible marks of use can be found on it. It has no other decorations than a small stone of quartzite attached to it. The ring feels quite heavy for its size.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Anti-evil",
+     "Nosell",
+     "Level 19 Bless if used",
+     "40 charges"
+    ],
+    "identify": "object",
+    "key": "golden quartzite ring",
+    "keywords": [
+     "ring",
+     "golden",
+     "quartzite",
+     "quartzite-ring"
+    ],
+    "names": [
+     "a golden quartzite ring"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A plain, heavy gold band, lightly tarnished but unscratched. One small quartzite stone is fixed to its top, and there is no other decoration.",
+   "material": [
+    "gold",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1849d89baf85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small stone of quartzite attached to it",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a plain, lightly tarnished gold ring with a small quartzite stone. It is a jewel, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-quartzite-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden quartzite ring"
+ }
+}

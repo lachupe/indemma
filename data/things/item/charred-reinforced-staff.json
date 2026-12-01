@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long thick wooden staff lying flat on a plain background, side view. The wood is scorched black with cracked, charred grain. Several dark iron bands are wrapped along the shaft, and iron caps cover both ends. Charcoal black wood with patches of dark brown showing through, and dull pitted iron. Heavy and plain.",
+   "category": "weapon",
+   "colours": [
+    "charcoal black",
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "There is no description, so the iron bands are inferred from 'reinforced'.",
+    "Its evil and darkness flags point to a dark user, but its culture cannot be known; the client handles any darkness effect itself."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "damage": 7.0,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Evil",
+     "Eff vs spell/spirit",
+     "Anti-good",
+     "Anti-neutral",
+     "Nosell",
+     "Darkness"
+    ],
+    "key": "charred reinforced staff",
+    "keywords": [],
+    "names": [
+     "charred reinforced staff"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 792
+   },
+   "kit": "staff",
+   "look": "A long, heavy fighting staff of thick wood whose surface is blackened and cracked as if by fire. It is reinforced with iron bands and caps along its length. The wood is scorched and old, and the iron is dark and pitted.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "17ae111a39fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "charred reinforced staff",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, but the name gives 'charred' and 'reinforced', which mark it apart from the plain staff kit. Its weight of about 8 kg suits iron fittings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:charred-reinforced-staff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "charred reinforced staff"
+ }
+}

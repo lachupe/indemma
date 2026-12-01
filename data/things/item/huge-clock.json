@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A tall standing clock in a plain dark wood case, with a round off-white face with dull brass hands near the top and a long narrow case below. Simple joinery, aged wood. Upright, front view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark brown wood",
+    "dull brass",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "This may be an out-of-game utility object that is never shown in the world.",
+    "A clock fits poorly with the Middle-earth setting, so its true form is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The current time is 4:20 pm.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "huge clock",
+    "keywords": [
+     "clock"
+    ],
+    "names": [
+     "a huge clock"
+    ],
+    "now": {},
+    "weight": 9680
+   },
+   "kit": "",
+   "look": "A tall, standing case clock of dark wood with a plain round face near the top and a long case below. The joinery is simple and the wood is darkened with age.",
+   "material": [
+    "wood",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d00df7401ce",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    0.6,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The description gives only the time and the weight is nearly 100 kg, so this is a large fixed room object; its look is guessed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-clock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge clock"
+ }
+}

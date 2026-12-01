@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge symmetrical pair of broad flat palmate antlers joined at the base, wide palms with many thick tines, deep amber colour fading to ivory-white tips, smooth and unblemished, upright, front view, plain background",
+   "category": "other",
+   "colours": [
+    "deep amber",
+    "ivory white",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The game lists the material as wood, but antlers are bone or horn."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "wood"
+     ],
+     "weight_words": "four stone and ten pounds"
+    },
+    "description": "These enormous palmate antlers have not been taken from an ordinary beast. The massive tines are of a deep-amber colour that slowly coalesces into ivory-white points. Neither blemishes nor abnormalities can be seen; the antlers are perfectly symmetrical in shape.",
+    "key": "pair of antlers",
+    "keywords": [
+     "antlers"
+    ],
+    "names": [
+     "a pair of antlers"
+    ],
+    "now": {},
+    "weight": 2904
+   },
+   "kit": "",
+   "look": "A huge, perfectly symmetrical pair of broad, flat, palmate antlers with massive tines. They are deep amber at the base, blending into ivory-white points. They are unblemished.",
+   "material": [
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a013161afcb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "enormous palmate antlers",
+   "shown": "not shown",
+   "size_m": [
+    1.6,
+    0.8,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text gives the enormous, symmetrical palmate antlers, amber fading to ivory points. At about 29 kg they are kept as a trophy, not carried on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-antlers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of antlers"
+ }
+}

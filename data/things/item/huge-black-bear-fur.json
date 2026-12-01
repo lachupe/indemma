@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole black bear pelt laid flat, top view, plain background. It has thick shaggy black fur, the head skin at one end, four paws spread at the sides, and a broad back and tail end. The edges show rough brown leather. Deep black and dark brown.",
+   "category": "cloak",
+   "colours": [
+    "deep black",
+    "dark brown-black",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "beorning",
+   "doubts": [
+    "The text does not say whether the head and paws remain on the pelt; that part is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "This is the fur of a great bear. For its enormous size and its extremely black colour, it must have belonged to one of the giant and ancient mountain bears, and specifically to the last one among them. There is no warg nor goblin in the Misty Mountains who has never shivered upon the mention of Beorn, the skin-changer.",
+    "flags": [
+     "Eff vs fire/cold",
+     "Move regen +5",
+     "Nosell"
+    ],
+    "identify": "clothing",
+    "key": "huge black bear fur",
+    "keywords": [
+     "fur",
+     "huge",
+     "black"
+    ],
+    "names": [
+     "a huge black bear fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "The whole pelt of a huge black bear is worn over the shoulders and back like a cloak. The head skin lies over the top of the shoulders and the forepaws hang down in front. It is thick and shaggy, deep black, with a rough leather underside.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7270e4058629",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is the fur of a great bear.",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    1.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text calls it the fur of an enormous, very black mountain bear, worn about the body, and ties it to Beorn's lands. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-black-bear-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge black bear fur"
+ }
+}

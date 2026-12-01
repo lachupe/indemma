@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Short sturdy woman with pointed ears and hair tied back, fine undyed wool dress-shirt, tight tan leather laced vest, brown leather trousers, leather boots, plain belt, holding a tall wooden shepherd's crook in one hand and a large cloth sack in the other, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "shepherd's crook",
+    "large sack"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "undyed wool",
+    "tan leather",
+    "dark brown",
+    "oatmeal"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "elven shepherdess",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The woman in front of you is shorter and bulkier than most elves. She is dressed in garments of finely spun wool, and\nshe also wears a tight leather vest which brings out some of her womanly features.",
+     "gear": [
+      "a shepherd's crook (held)",
+      "a large sack (held)",
+      "a soft leather jerkin (worn on body)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "7",
+     "sex": "female"
+    },
+    "names": [
+     "an elven shepherdess"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "An elf woman shorter and sturdier than most of her kind, with a plain, open face and hair tied back. She wears garments of fine undyed wool under a tight soft leather vest, with rigid leather trousers, boots and a plain belt. She holds a wooden shepherd's crook and carries a large sack. Variant: keep the elf body, scale it a little shorter and broader, and swap the fiery colours for wool and leather.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ebfe4ee7f793",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "shorter and bulkier than most elves",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says she is shorter and bulkier, in fine wool and a tight leather vest, and the gear gives a crook and a sack. The Fire_Elf palette does not fit a shepherdess."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-shepherdess",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven shepherdess"
+ }
+}

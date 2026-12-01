@@ -1,0 +1,56 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. The long-dead carcass of a large animal lying on its side by a trail, about 2.2 m long, 0.9 m wide and 0.6 m high: a horse-sized body, its dun hide dried and sunken over the ribs, the ribs showing through a torn flank, the long skull and legs stretched out, a few scattered bones nearby on the flat base. Old and dry, no blood, no gore, no flies, no wound shown. Muted dun, bone white and dry brown. The bottom cut flat. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "54 rooms with a corpse or carcass reading (33 get the stand-in); needs `corpse:animal` in tools/readings_props.py first",
+   "tool": "ChatGPT picture (the user, by hand, batch models-3 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, 4000 triangles asked",
+   "when": "2026-11-19",
+   "why": "models 3 batch (docs/image-batches/2026-11-19-models-3.md block 9; docs/model-requests.md)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:carcass-animal-large",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models3-009-carcass-animal-large",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f4f9-8bb6-7644-9ad0-07abe5e7086a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills, 2026-11-19 (storage/models3-1119)",
+   "bytes": 2573528,
+   "file": "model-noplate.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-3-1119/Carcass_Animal_Large.glb",
+    "pack": "meshy-models-3-2026-11-19"
+   },
+   "job": "models3-009-carcass-animal-large",
+   "md5": "8ce079a3caf499a1964e3b62e487db1e",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good; large animal carcass 2.2 m long; ground plate removed (drop_plate.py --island-height 0.2 --island-span 0.3 --plane); installed, unplaced (waits for corpse:animal readings, TODO Y.13)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

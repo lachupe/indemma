@@ -1,0 +1,246 @@
+{
+ "prompt": "pr-1",
+ "place": "rough-cavern-5892487",
+ "space": "space:rough-cavern",
+ "bundle_hash": "9c43cbf60b69",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A troll and orc garrison of Dol Guldur hollowed into a black rockspire: through a steel gate from the stone bridge one enters a guardroom, with barracks to the north, and passages south past a guard post into troll cells, a filthy pool and a troll-pit. East a storage room leads down a narrow stair to a larder and a landslide-blocked earthen tunnel with a stone hatch down to the Dank Tunnel, while from a small bedroom a staircase climbs through a dark sanctum and two spiral stairwells in a cone of black rock to a hatch onto the open platform atop the spire.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12260094",
+   "name": "Rough Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "western wall of this cavern-like room"
+  },
+  {
+   "key": "mume:6868776",
+   "name": "Crude Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "carved directly into the stone"
+  },
+  {
+   "key": "mume:16195003",
+   "name": "Stone Intersection",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "if this was originally a cave"
+  },
+  {
+   "key": "mume:15875643",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Stone Intersection"
+  },
+  {
+   "key": "mume:2611173",
+   "name": "At a Guard Post",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cavern narrows here"
+  },
+  {
+   "key": "mume:3702166",
+   "name": "Rancid Larder",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "looks like a natural cavern expanded"
+  },
+  {
+   "key": "mume:1150168",
+   "name": "Small Bedroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rock has been hollowed here"
+  },
+  {
+   "key": "mume:259410",
+   "name": "Deplorable Cell",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "bolted into the solid stone"
+  },
+  {
+   "key": "mume:592487",
+   "name": "Eroded Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "tunnel made primarily of dark earth"
+  },
+  {
+   "key": "mume:9932202",
+   "name": "Dark and Eerie Sanctum",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Wide, Shadowy Stairwell"
+  },
+  {
+   "key": "mume:2631784",
+   "name": "Filthy Cell",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "looks like part of a hill or mountain"
+  },
+  {
+   "key": "mume:14629966",
+   "name": "Grimy Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a depression in the cavern's floor"
+  },
+  {
+   "key": "mume:6601722",
+   "name": "Wide, Shadowy Stairwell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "rises through a cone of black rock"
+  },
+  {
+   "key": "mume:3624735",
+   "name": "Soiled Troll-pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The floor of this nasty cavern"
+  },
+  {
+   "key": "mume:14098988",
+   "name": "Foreboding Stairwell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 3,
+   "basis": "implied",
+   "quote": "on the inside of a cone of black rock"
+  },
+  {
+   "key": "mume:7285284",
+   "name": "Platform atop a Rockspire",
+   "setting": "outdoor_level",
+   "made": "hewn",
+   "level": 4,
+   "basis": "implied",
+   "quote": "for any creature lacking wings"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3702166",
+   "exit": "up",
+   "to": "mume:15875643",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A narrow stair leads up from this larder"
+  },
+  {
+   "from": "mume:1150168",
+   "exit": "up",
+   "to": "mume:9932202",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "has a staircase running through it"
+  },
+  {
+   "from": "mume:9932202",
+   "exit": "up",
+   "to": "mume:6601722",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "leading both up and down"
+  },
+  {
+   "from": "mume:6601722",
+   "exit": "up",
+   "to": "mume:14098988",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "where the stairs turn and leads further up"
+  },
+  {
+   "from": "mume:14098988",
+   "exit": "up",
+   "to": "mume:7285284",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "at the very top of the stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Wide stone steps rise in a spiral",
+   "has a staircase running through it",
+   "a small wooden door that leads below",
+   "the hatch near the centre of the platform"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12260094",
+   "exit": "west",
+   "to": "Stone Bridge",
+   "what": "a huge steel gate onto the bridge over the canyon"
+  },
+  {
+   "room": "mume:592487",
+   "exit": "down",
+   "to": "Dank Tunnel",
+   "what": "a black stone hatch in the tunnel floor"
+  }
+ ],
+ "doubts": [
+  "Every room but the platform has terrain INDOORS while its text speaks of cavern, natural rock and a cone of black rock; it is drawn under rock, so check that the INDOORS symbol does not give it a built roof.",
+  "Rough Cavern, Storage Room and Dark and Eerie Sanctum say nothing of their walls; they are written hewn from the worked rooms round them, while Stone Intersection next door calls its walls rough and natural, so a second look should decide natural or hewn for them.",
+  "How high each flight climbs is not given: the Wide, Shadowy Stairwell has a turning platform every dozen steps and the stair from the bedroom to the platform may be far more than four storeys in all, so the rise of the spire is left open.",
+  "MMapper's sheet draws the stair from Small Bedroom to the platform as steps east (518 to 522), but the text has a spiral in a cone of black rock, so it is written straight over; check the drawing stacks it rather than walking east.",
+  "Grimy Pool is a depression whose surrounding floor is somewhat higher; that is less than a step between rooms and has no way row, but the drawing should sink the pool a little.",
+  "Rancid Larder lies under the Storage Room, reached by a narrow stair and a small wooden door: the drawing should keep it under that room, with the Eroded Tunnel on its level to the west.",
+  "The Stone Bridge speaks of a solid wooden door to the east, while Rough Cavern has a huge gate of steel in its western wall; check whether these are one opening or a door before the gate."
+ ]
+}

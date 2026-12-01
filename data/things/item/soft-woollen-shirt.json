@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved hip-length shirt of soft cream wool with a round neck, the hem, neck and cuffs bound with narrow stripes of brown cotton, soft woven texture, clean and new, standing upright, front view, plain grey background, low-poly game asset.",
+   "category": "clothing",
+   "colours": [
+    "cream",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cerbus (?)",
+     "dolbeth the seer (?)",
+     "dwarven smith (dwarf)",
+     "dwarven steward (dwarf)",
+     "elf (elf)",
+     "festive hobbit (hobbit)",
+     "fussy valet (?)",
+     "gramps (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This shirt is made of soft, cream-coloured wool. The hem, the neck, and the edges of the sleeves are finished with stripes of brown cotton to protect the weave from unrolling as the material wears out.",
+    "identify": "clothing",
+    "key": "soft woollen shirt",
+    "keywords": [
+     "shirt",
+     "soft",
+     "woollen"
+    ],
+    "names": [
+     "a soft woollen shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved shirt of soft cream wool, hanging loose to the hips, with a round neck. The hem, the neck and the cuffs are bound with narrow stripes of brown cotton to keep the weave from unravelling. It is new and clean, with a soft knitted texture.",
+   "material": [
+    "wool",
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68bf876e0ab3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "soft, cream-coloured wool. The hem, the neck, and the edges of the sleeves are finished with stripes of brown cotton",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names 'soft, cream-coloured wool' and the 'stripes of brown cotton' at the hem, neck and sleeve edges, so those set the look. It is worn by elves, dwarves, hobbits and men, so it is drawn as a common shirt; the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-woollen-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft woollen shirt"
+ }
+}

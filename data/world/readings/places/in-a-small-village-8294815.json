@@ -1,0 +1,112 @@
+{
+ "prompt": "pr-1",
+ "place": "in-a-small-village-8294815",
+ "space": "space:in-a-small-village",
+ "bundle_hash": "dae5fcc44658",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small Dunlending village inside a three-yard wooden palisade at the foot of the Misty Mountains' rock faces, which close it on the south. A trail enters through the palisade on the west into four open lanes round a stone well at the centre, with a fenced cattle pen in the northeast corner, two wooden houses opening off the lanes, and a second gap in the palisade on the east onto a trail through green fields.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:7369381",
+   "name": "Inside the Palisade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A high palisade surrounds this small village"
+  },
+  {
+   "key": "mume:9692476",
+   "name": "In a Small Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a few hens are slowly walking around"
+  },
+  {
+   "key": "mume:16398523",
+   "name": "In a Small Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A few small animals are running freely"
+  },
+  {
+   "key": "mume:13745786",
+   "name": "Centre of a Small Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A well marks the centre"
+  },
+  {
+   "key": "mume:1398972",
+   "name": "In a Small Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "just below the steep slopes"
+  },
+  {
+   "key": "mume:12813073",
+   "name": "A Wooden House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a small wooden building"
+  },
+  {
+   "key": "mume:8052107",
+   "name": "A Simple House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "inside a simple wooden house"
+  },
+  {
+   "key": "mume:3436930",
+   "name": "Cattle Pen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground here is crushed and muddy"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The village lies on the very slopes",
+   "just beneath the steep rock faces"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7369381",
+   "exit": "west",
+   "to": "A Wide Footpath through the Plains",
+   "what": "a trail through a gap in the palisade"
+  },
+  {
+   "room": "mume:1398972",
+   "exit": "east",
+   "to": "Small Trail through Green Fields",
+   "what": "a small trail through the palisade"
+  }
+ ],
+ "doubts": [
+  "Inside the Palisade says the village 'lies on the very slopes of the Misty Mountains', yet no lane climbs and the terrain is FIELD: I drew all lanes level; a second look should decide whether the ground should tilt up towards the rock faces on the south.",
+  "Centre of a Small Village says the palisade runs 'in all directions but south', where the mountains are the barrier: the drawing should close the south side with rock, not palisade.",
+  "Both palisade gaps and every house and pen door are flagged HIDDEN while the texts name them plainly ('a trail goes through the palisade', 'a door leads into one of them'); check whether these flags should hide anything in the drawing."
+ ]
+}

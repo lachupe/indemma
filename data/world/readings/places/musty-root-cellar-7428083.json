@@ -1,0 +1,93 @@
+{
+ "prompt": "pr-1",
+ "place": "musty-root-cellar-7428083",
+ "space": "space:musty-root-cellar",
+ "bundle_hash": "fbe07ae25973",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "Under the largest collapsed outbuilding of the Overgrown Ruins, stairs lead down into a musty stone-walled root cellar where dripping water runs off into a dark hole in the corner. Down the hole is a flooded dirt tunnel; behind a hidden clog of slime at its south end, a small slimy tunnel runs south through two rooms to a dead-end pool of slime in a low, clammy cavern.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:454621",
+   "name": "Musty Root Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "old, stone walls and collects"
+  },
+  {
+   "key": "mume:9004013",
+   "name": "Flooded Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A tunnel of loose dirt leads down"
+  },
+  {
+   "key": "mume:14808468",
+   "name": "Slimy Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "covers the bottom of this small tunnel"
+  },
+  {
+   "key": "mume:6204439",
+   "name": "Slimy Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Sludge walls turn to muck"
+  },
+  {
+   "key": "mume:5737348",
+   "name": "Pool of Slime",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A short ceiling is crowded, round and clammy"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9004013",
+   "exit": "up",
+   "to": "mume:454621",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "into a dark hole in the corner"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "into a dark hole in the corner",
+   "distant dripping sound from down below",
+   "A tunnel of loose dirt leads down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:454621",
+   "exit": "up",
+   "to": "Overgrown Ruins",
+   "what": "stairs up through the collapsed floor of the largest outbuilding"
+  }
+ ],
+ "doubts": [
+  "The Musty Root Cellar is a stone-walled cellar under the largest building of the Overgrown Ruins: the drawing should keep it under that house, although its terrain is INDOORS and the found layer counts it as a roofed room.",
+  "The hole under the cellar has no stated depth: 'a distant dripping sound from down below' may mean more than a storey, so check whether the way should be deep rather than storey.",
+  "Whether the dirt tunnel of the Flooded Hole and the slimy tunnels were dug (by beasts or men) or are natural is not said; they are written natural.",
+  "The tunnel 'descends into some foul water' northwards and the Pool of Slime 'slants down slightly', so the tunnel floor falls a little at both ends; these are written as steps within one level, not new levels."
+ ]
+}

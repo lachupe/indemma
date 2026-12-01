@@ -1,0 +1,305 @@
+{
+ "prompt": "pr-1",
+ "place": "hall-of-celebration-11017434",
+ "space": "space:hall-of-celebration",
+ "bundle_hash": "34a06dff392c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A shadowed hill trail ends at a crude stone shelter half cut into the hillside; a hidden trapdoor in the floor of its dark side room drops into hewn tunnels, and hidden doors lead down to obsidian passages and up again into an obsidian throne hall. South of it lies the ruined Elven palace dug under the hills of Eregion: the white Friendship Hall, a wet corridor and the pillared Halls of Celebration with throne room, kitchen, living quarters and a burned workshop, left by a half-collapsed tunnel west to the Worn Stairs that climb to the surface.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7737345",
+   "name": "Shadowed Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the trail continues to the east and west"
+  },
+  {
+   "key": "mume:13503248",
+   "name": "Before a Stone House",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Around you are dark trees looming high above"
+  },
+  {
+   "key": "mume:1154186",
+   "name": "A Crude Stone Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This crude shelter seems very sturdy."
+  },
+  {
+   "key": "mume:13928041",
+   "name": "A Side Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved into the very hillside"
+  },
+  {
+   "key": "mume:6946344",
+   "name": "Eerie Intersection",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:16070344",
+   "name": "Well-hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the stone passage makes a corner"
+  },
+  {
+   "key": "mume:7747752",
+   "name": "Dank Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "condensing on the walls, this tunnel is"
+  },
+  {
+   "key": "mume:413728",
+   "name": "Dank Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The tunnel ends abruptly here,"
+  },
+  {
+   "key": "mume:15422431",
+   "name": "Obsidian Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The entire room is inlaid in obsidian"
+  },
+  {
+   "key": "mume:13658174",
+   "name": "Obsidian Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Friendship Hall"
+  },
+  {
+   "key": "mume:9482105",
+   "name": "Friendship Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Friendship Hall"
+  },
+  {
+   "key": "mume:15421591",
+   "name": "Friendship Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dug in the hard rocks under Eregion"
+  },
+  {
+   "key": "mume:16731636",
+   "name": "Entrance of the Friendship Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Wet Corridor"
+  },
+  {
+   "key": "mume:4940075",
+   "name": "Wet Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dug in the calcarian rocks under the hills"
+  },
+  {
+   "key": "mume:6863385",
+   "name": "Hall of Celebration",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The domed ceiling is supported by an"
+  },
+  {
+   "key": "mume:1984166",
+   "name": "Hall of Celebration",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:1278328",
+   "name": "Hall of Celebration",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:12888745",
+   "name": "Throne Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:12984728",
+   "name": "Hall of Celebration",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:4922335",
+   "name": "Ruined Kitchen",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:4445574",
+   "name": "Living Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Celebration"
+  },
+  {
+   "key": "mume:10979848",
+   "name": "Burned Workshop",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the chimney are now filled with earth"
+  },
+  {
+   "key": "mume:15951300",
+   "name": "Damp Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the ceiling has collapsed under"
+  },
+  {
+   "key": "mume:5193093",
+   "name": "Damp Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the tunnel is partially filled with earth"
+  },
+  {
+   "key": "fp:265b067e9b8f",
+   "name": "Well-Hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the stone passage makes a corner"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6946344",
+   "exit": "up",
+   "to": "mume:13928041",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down from A Side Room, hidden door floor"
+  },
+  {
+   "from": "mume:7747752",
+   "exit": "up",
+   "to": "mume:6946344",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down from Eerie Intersection, hidden door runes"
+  },
+  {
+   "from": "mume:413728",
+   "exit": "up",
+   "to": "mume:15422431",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up, hidden door obsidian"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "carved into the very hillside",
+   "dug in the hard rocks under Eregion",
+   "dug in the calcarian rocks under the hills",
+   "exit:down from A Side Room, hidden door floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7737345",
+   "exit": "east",
+   "to": "Shadowed Path",
+   "what": "a hidden gap in the brush off the road's side path"
+  },
+  {
+   "room": "mume:5193093",
+   "exit": "west",
+   "to": "Worn Stairs",
+   "what": "the foot of old marble stairs up to the surface"
+  }
+ ],
+ "doubts": [
+  "A Crude Stone Shelter says its roof covers only about half of the area, yet it is NO_SUNDEATH; it is drawn indoors and built, so check whether half of it should be open or under the hillside.",
+  "the Hall of Celebration rooms, Throne Room, Ruined Kitchen, Living Quarters, Burned Workshop, Damp Cavern and Damp Passageway are terrain INDOORS, but the palace is dug under the hills, so they are drawn under_rock and built.",
+  "the depth of the three hidden ways (the floor trapdoor of A Side Room, the runes under Eerie Intersection, the obsidian door up from Dank Passageway) is not given; each is drawn as one storey straight over, and the last could as well be a stair.",
+  "the Worn Stairs outside call it a deep passage, so the palace halls may lie well over a storey below the surface rooms; MMapper draws the whole place on one level.",
+  "the Dank Passageways' smooth shiny obsidian-like rock may be natural, hewn or laid; drawn hewn, and Eerie Intersection's walls (only a mural is named) are hewn by context alone.",
+  "fp:265b067e9b8f is a word-for-word copy of Well-hewn Tunnel mume:16070344 whose exits lead to itself and to Eerie Intersection with no way back; it is probably an unmerged duplicate and should be merged or dropped.",
+  "Well-hewn Tunnel's north and south exits lead to itself and its east and west both to Eerie Intersection, a looping corridor without a RANDOM flag; and Eerie Intersection's west exit is unmapped, so a second look in game should check what lies there."
+ ]
+}

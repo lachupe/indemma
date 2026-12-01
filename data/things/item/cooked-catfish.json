@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A whole fried catfish, long tapering body, broad flat head with short whisker barbels, crisp golden brown skin darker along back and tail, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a fresh fish which has been skilfully fried and smells delicious! Best to eat it before it spoils.",
+    "identify": "food",
+    "key": "cooked catfish",
+    "keywords": [
+     "fish",
+     "cooked",
+     "catfish"
+    ],
+    "names": [
+     "a cooked catfish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A whole fried catfish with a long, tapering body and a broad flat head with short whisker barbels. The skin is crisp and golden brown, darker along the back and tail.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99da735bde57",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a cooked catfish",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text is generic fried fish; the catfish's flat head, barbels and long body come from its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cooked-catfish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cooked catfish"
+ }
+}

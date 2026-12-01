@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Burly grocer man, full body, neutral A-pose, plain background. Brown hair, heavy jaw, blank stare. Oatmeal and brown striped wool shirt with rolled sleeves, undyed linen apron, brown trousers, dull blue leather belt, heavy brown shoes. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "striped oatmeal and brown",
+    "earth brown",
+    "dull slate blue",
+    "undyed linen"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "grocer",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A burly man, who works from morning till night stands over the counter here. Meeting your stare back dispassionately,\nhis only concern is whether you have a ware to sell, or something to buy.",
+     "gear": [
+      "a striped shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a blue leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "a grocer"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Tharbad",
+     "the Road to Tharbad",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A burly, dispassionate shopkeeper with brown hair and a heavy jaw, who works from morning to night behind his counter. He wears a muted striped shirt, brown trousers, a dull blue belt and heavy shoes, with an apron. His arms are folded or set on the counter.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6cff6406c6ea",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A burly man, who works from morning till night stands over the counter here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes a burly counter-man, and his gear lists a striped shirt and heavy shoes. The Adventurer body does not fit a shopkeeper."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grocer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grocer"
+ }
+}

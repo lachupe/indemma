@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat stitched from rough patches of dull blue leather, brim sloping down at the front and turned up at the back, a cloth hat band around the base of the crown, thick visible seams, side view, plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "dull blue",
+    "dark brown",
+    "grey-blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the leather or only the band is blue."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "blue hat",
+    "keywords": [
+     "hat",
+     "blue"
+    ],
+    "names": [
+     "a blue hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat stitched from rough pieces of leather, with a rounded crown. The wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown, and the seams are thick and visible.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "15c31d0a120b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The description gives the brim shape, the patched leather and the hat band. The name supplies the colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue hat"
+ }
+}

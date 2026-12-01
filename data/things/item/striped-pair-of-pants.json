@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of simple wool trousers, laid flat, front view, plain background. Vertical stripes of brown, faded green and cream. Thick padded patches sewn over the knees, cloth belt loops at the waist, no pockets. Plain seams, homely and sturdy.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "faded green",
+    "cream"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "They may be generic trousers; hobbit size is assumed only from the carrier.",
+    "The stripe colours are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit farmer (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "striped pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "striped"
+    ],
+    "names": [
+     "a striped pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain woven trousers with simple seams and no pockets. They have extra padded patches at the knees and cloth loops at the waist for a belt. The cloth is striped.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a44be0ee87c6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives padded knees, belt loops and no pockets, and the name says striped. They are carried by a hobbit farmer, so they are sized and styled as hobbit wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped pair of pants"
+ }
+}

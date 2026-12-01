@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "construct",
+   "basis": "guess",
+   "brief": "A tall weathered grey stone pillar carved as a long dragon coiled around it, head at the top, worn stone, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "weathered grey stone",
+    "lichen green-grey",
+    "dark soot"
+   ],
+   "culture": "carved stone",
+   "doubts": [
+    "With no text, it is unclear whether it is a carved pillar or a long serpentine dragon."
+   ],
+   "fit": "new",
+   "height_m": 3.5,
+   "input": {
+    "key": "dragon column",
+    "names": [
+     "A dragon column"
+    ],
+    "now": {
+     "archetype": "dragon",
+     "how": "name",
+     "model": "silhouettes/dragon.tscn"
+    },
+    "race": "dragon",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall stone column carved as a coiled serpentine dragon winding up the shaft, worn and grey. It does not walk; at most it strikes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "33bce49c595c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A column is no living dragon, so the dragon silhouette is wrong. A carved stone construct is the likeliest reading of the name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dragon-column",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dragon column"
+ }
+}

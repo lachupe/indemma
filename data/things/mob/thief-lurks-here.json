@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A lean hooded man thief in dark drab clothes crouching slightly with a knife, full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "sneak"
+   ],
+   "colours": [
+    "charcoal",
+    "dark brown",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.75,
+   "input": {
+    "key": "thief [lurks here]",
+    "names": [
+     "thief [lurks here]"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A hooded thief in dark, drab clothes who keeps to the shadows, with a knife ready. The pack poacher body fits him.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b3dcccc1b66",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thief [lurks here]",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The word 'lurks' suits a hooded, stealthy figure, and the Poacher model shows one."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thief-lurks-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thief [lurks here]"
+ }
+}

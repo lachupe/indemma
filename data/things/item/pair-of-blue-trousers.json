@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain sturdy dull blue heavy cloth work trousers, full length, tight close stitching along the seams, simple waistband, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dull blue",
+    "slate blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "These trousers are designed for durability. They are mostly worn by farmers and their ilk to protect against stains from soil and mud. They are also moderately moisture repellent because of the tight stitching.",
+    "identify": "clothing",
+    "key": "pair of blue trousers",
+    "keywords": [
+     "trousers",
+     "blue"
+    ],
+    "names": [
+     "a pair of blue trousers"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "Plain, sturdy, full-length work trousers of heavy cloth, as worn by farmers. They have tight, close stitching along the seams and a simple waistband. They are new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bbcfab626d9e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "designed for durability. They are mostly worn by farmers",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes durable, tightly stitched farmers' trousers, and the name gives the colour. No kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-blue-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of blue trousers"
+ }
+}

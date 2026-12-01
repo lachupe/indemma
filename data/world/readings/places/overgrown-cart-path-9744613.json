@@ -1,0 +1,144 @@
+{
+ "prompt": "pr-1",
+ "place": "overgrown-cart-path-9744613",
+ "space": "space:overgrown-cart-path",
+ "bundle_hash": "aa45d313fdd5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An old, half-abandoned farmstead in a narrow valley between wooded hills: a faint cart path comes down a grassy hill from the north past a broken windmill, runs south to a barn with a dilapidated shed on a rise beside it, while a horse trail branches west and down past a stable, a large tent, a leaning hovel and abandoned fields with fresh unmarked graves to a farmhouse at the valley's end. Everything here but the shed is open ground under the sky; the buildings round it are entered through their doors.",
+ "kind": "farmstead",
+ "rooms": [
+  {
+   "key": "mume:2459917",
+   "name": "Overgrown Cart Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A faint cart path travels over a grassy hill"
+  },
+  {
+   "key": "mume:1292327",
+   "name": "Overgrown Cart Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It travels up a hill to the north"
+  },
+  {
+   "key": "mume:11962649",
+   "name": "Trail through an Old Farmstead",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "traverses a narrow valley between the steep wooded"
+  },
+  {
+   "key": "mume:4779355",
+   "name": "Dilapidated Storage Shed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls and ceiling are built from roughly cut"
+  },
+  {
+   "key": "mume:7045916",
+   "name": "Before a Large Tent",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A footpath passes through a neglected field"
+  },
+  {
+   "key": "mume:8492309",
+   "name": "Middle of an Old Farmstead",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "travels over a rise in the grassy earth"
+  },
+  {
+   "key": "mume:3496929",
+   "name": "Abandoned Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A thin path turns through long abandoned fields"
+  },
+  {
+   "key": "mume:15565022",
+   "name": "Before a Farmhouse",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Nestled at the end of this valley"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "leads downhill towards a cluster of buildings to the south",
+   "Another trail branches off downhill to the west",
+   "a narrow valley between the steep wooded hills"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2459917",
+   "exit": "north",
+   "to": "Secluded Hills",
+   "what": "the faint cart path fading north onto the open hills"
+  },
+  {
+   "room": "mume:2459917",
+   "exit": "east",
+   "to": "Broken Windmill",
+   "what": "a wide gap in the windmill's western wall"
+  },
+  {
+   "room": "mume:1292327",
+   "exit": "south",
+   "to": "Sturdy Barn",
+   "what": "the large double doors of the barn"
+  },
+  {
+   "room": "mume:11962649",
+   "exit": "west",
+   "to": "Well Kept Stable",
+   "what": "the stable's wide double door"
+  },
+  {
+   "room": "mume:7045916",
+   "exit": "south",
+   "to": "Long Canvas Tent",
+   "what": "the open northern wall of the canvas tent"
+  },
+  {
+   "room": "mume:8492309",
+   "exit": "south",
+   "to": "Leaning Hovel",
+   "what": "the doorway of the leaning log hovel"
+  },
+  {
+   "room": "mume:15565022",
+   "exit": "west",
+   "to": "Enclosed Front Porch",
+   "what": "the open porch of the log farmhouse"
+  }
+ ],
+ "doubts": [
+  "The found layer draws this as a house, but only the shed is roofed; it is an open farmstead valley whose buildings lie outside the place, so draw it as open ground with the shed.",
+  "The cart path runs downhill south and west from the hilltop room, but no height is given; all rooms are kept on one level, and the drawing may want the two cart path rooms raised a little above the valley trail.",
+  "The shed sits on a grassy rise above the cart path; the rise's height is not given and no way row was written for it.",
+  "The shed's western wall is completely open onto the path; the drawing should leave that side without a wall."
+ ]
+}

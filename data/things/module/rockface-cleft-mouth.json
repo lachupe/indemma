@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A block of natural mountain rock, about 4 m wide, 4 m tall and 1.5 m deep, its front a weathered grey cliff face with cracks and small ledges; the back, sides and bottom cut flat where it joins the mountain; no plants. In the face, at its foot, a natural cave mouth: an irregular opening 1.6 m wide at the bottom, narrowing upward into a split about 3 m high, rough broken edges, a fallen boulder lying beside its foot. The mouth is open and dark inside, going deep into the rock. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "module",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "D2 / O3: a natural cave mouth flush in a face, read as rock (caves seen from outside read as rock)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-7.1",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:rockface-cleft-mouth",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 30,
+   "job": "openings-rockface-cleft-mouth",
+   "model": "meshy-7.1",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac41-0c6a-7122-bb58-713bd6cebfea",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-rockface-cleft-mouth/still_*.png) and the finish's triangle count",
+   "bytes": 2488536,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Rockface_Cleft_Mouth.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-rockface-cleft-mouth",
+   "md5": "3ddedc7eaafafe7ee617633d63a53ef3",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/module/rockface-cleft-mouth",
+   "sha256": "774c16d12ff81b655d81cf3c5573dfc753b69fa9304a95a7222a09387f93c379",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

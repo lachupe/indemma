@@ -1,0 +1,166 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FEAT.124: the procedural stand-ins for the bridge kinds no model fits (ObjectBridges.PLACEHOLDERS; the user, 2026-10-27: "a
+# procedural something-that-looks-alike for each of the new types ... do mind that there are rooms below, sometimes ... it has
+# to have it's 'feet' on the outside parts of the room"). Each is built as RoomObjectView builds it, and:
+#   - its walk is there: a piece whose top is at the floor's level spans the deck's length and the width its people stand
+#     on (ObjectBridges.WIDTH_META);
+#   - its middle is clear below: within MIDDLE_HALF of the deck's middle along it nothing hangs lower than MIDDLE_DEPTH under
+#     the walk (piers, columns, legs and the arch's springing stand at its ends);
+#   - it keeps to its cell across (no wider than the room) and reaches no more than a little into the banks along it;
+#   - nothing stands over the walk where its people stand (RoomOccupants.WALL_MARGIN in from its edges);
+#   - the catalogue picks it (PropLooks.catalogue_look()), and a look that is a build of its own stays.
+#
+#   ./run.sh --headless --script tests/bridge_placeholders_smoke.gd
+
+var failed: bool = false
+## How high a board of a rotten deck may tilt up out of the walk: a step, not a post.
+const STEP: float = 0.25
+
+func _initialize() -> void: call_deferred("run")
+
+func run() -> void:
+	for variant: String in ObjectBridges.PLACEHOLDERS:
+		check_variant(variant)
+	check_picks()
+	check_corner_model()
+	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
+		for turn: int in [1, -1]:
+			check_turn(look, turn)
+	print("bridge placeholders smoke: %d stand-ins %s" % [ObjectBridges.PLACEHOLDERS.size(), "FAILED" if failed else "OK"])
+	end_test(1 if failed else 0)
+
+func check_variant(variant: String) -> void:
+	var deck := RoomObjectView.new()
+	deck.build("bridge", variant)
+	root.add_child(deck)
+	var width: float = float(deck.get_meta(ObjectBridges.WIDTH_META, 0.0))
+	check(width > 0.0 and width <= ObjectBridges.DECK_WIDTH + 0.01, "%s: built %.1f wide for its people" % [variant, width])
+	var walk := AABB()
+	var hanging: Array[String] = []
+	var outside: Array[String] = []
+	var over: Array[String] = []
+	var inner: float = width / 2.0 - RoomOccupants.WALL_MARGIN
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		var box: AABB = NatureKit.relative_transform(piece, deck) * piece.get_aabb()
+		if absf(box.end.y) < 0.08 and (box.size.x > 4.0 or box.size.z > width * 0.5):
+			walk = box if walk.size == Vector3.ZERO else walk.merge(box)
+		var near_middle: float = 0.0 if box.position.x < 0.0 and box.end.x > 0.0 else minf(absf(box.position.x), absf(box.end.x))
+		if box.position.y < -ObjectBridges.MIDDLE_DEPTH - 0.01 and near_middle < ObjectBridges.MIDDLE_HALF:
+			hanging.append("%s down to %.2f, %.2f from the middle" % [box, box.position.y, near_middle])
+		if box.position.z < -Grid.SIZE / 2.0 - 0.01 or box.end.z > Grid.SIZE / 2.0 + 0.01 \
+				or box.position.x < -ObjectBridges.DECK_LENGTH / 2.0 - 2.6 or box.end.x > ObjectBridges.DECK_LENGTH / 2.0 + 2.6:
+			outside.append(str(box))
+		if box.end.y > STEP and box.position.z < inner and box.end.z > -inner and box.position.x < 7.5 and box.end.x > -7.5:
+			over.append("%s up to %.2f" % [box.position, box.end.y])
+	check(walk.size.x > ObjectBridges.DECK_LENGTH - 1.0 and walk.size.z > width - 0.6,
+		"%s: its walk spans the deck at the floor's level: %s" % [variant, walk])
+	check(hanging.is_empty(), "%s: nothing hangs under the middle of the deck: %s" % [variant, hanging])
+	check(outside.is_empty(), "%s: it keeps to its cell across and to the banks' edge along: %s" % [variant, outside])
+	check(over.is_empty(), "%s: nothing stands over the walk: %s" % [variant, over])
+	deck.queue_free()
+
+## A deck that turns a corner (RoomObjectView.turn, ObjectBridges.build_turn(); MAPEDIT.146): walked at the floor's level
+## all along the L from the -X edge over the middle to the `turn` edge, nothing standing on that walk, its rail open where
+## the arms join and closed round the outside of the corner, nothing under its middle, and its people's rectangle the
+## long arm.
+func check_turn(look: String, turn: int) -> void:
+	var deck := RoomObjectView.new()
+	deck.turn = turn
+	deck.build("bridge", look)
+	root.add_child(deck)
+	var boxes: Array[AABB] = []
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		boxes.append(NatureKit.relative_transform(piece, deck) * piece.get_aabb())
+	var name: String = "%s L turning %+d" % [look if not look.is_empty() else "plank", turn]
+	var half: float = float(deck.get_meta(ObjectBridges.WIDTH_META, 0.0)) / 2.0
+	var missing: Array[String] = []
+	var blocked: Array[String] = []
+	var walk: Array[Vector2] = []
+	for k: int in range(-7, 1):
+		walk.append(Vector2(k, 0.0))
+	for k: int in range(1, 8):
+		walk.append(Vector2(0.0, turn * k))
+	for at: Vector2 in walk:
+		var floored: bool = false
+		for box: AABB in boxes:
+			var inside: bool = box.position.x <= at.x and box.end.x >= at.x and box.position.z <= at.y and box.end.z >= at.y
+			# Between two planks, the hairline gap of a board's width at the most.
+			var near: bool = box.grow(0.15).position.x <= at.x and box.grow(0.15).end.x >= at.x \
+				and box.grow(0.15).position.z <= at.y and box.grow(0.15).end.z >= at.y
+			if near and box.end.y > -0.15 and box.end.y < 0.12:
+				floored = true
+			if inside and box.end.y > STEP and box.position.y < 2.0:
+				blocked.append("%s at %s" % [box, at])
+		if not floored:
+			missing.append(str(at))
+	# A rotten deck has its boards missing here and there (build_ruined_planks()).
+	check(missing.is_empty() or look == "plank_ruined", "%s: walked at the floor's level all round the turn: missing at %s" % [name, missing])
+	check(blocked.is_empty(), "%s: nothing stands on its walk, the join open: %s" % [name, blocked])
+	var hanging: Array[String] = []
+	for box: AABB in boxes:
+		var near_x: float = 0.0 if box.position.x < 0.0 and box.end.x > 0.0 else minf(absf(box.position.x), absf(box.end.x))
+		var near_z: float = 0.0 if box.position.z < 0.0 and box.end.z > 0.0 else minf(absf(box.position.z), absf(box.end.z))
+		if box.position.y < -ObjectBridges.MIDDLE_DEPTH - 0.01 and near_x < ObjectBridges.MIDDLE_HALF and near_z < ObjectBridges.MIDDLE_HALF:
+			hanging.append(str(box))
+	check(hanging.is_empty(), "%s: nothing hangs under its middle: %s" % [name, hanging])
+	if look in ["", "stone", "rope", "marble", "viaduct"]:
+		var outside: bool = false
+		for box: AABB in boxes:
+			if box.position.x <= half and box.end.x >= half - 0.35 and box.position.z <= 0.0 and box.end.z >= 0.0 and box.end.y > 0.3:
+				outside = true
+		check(outside, "%s: a rail or parapet closes the outside of the corner" % name)
+	var rect: Rect2 = ObjectBridges.deck_rect(deck)
+	check(is_equal_approx(rect.position.x, -ObjectBridges.DECK_LENGTH / 2.0) and is_equal_approx(rect.end.x, half) \
+		and is_equal_approx(rect.size.y, half * 2.0), "%s: its people stand on the long arm: %s" % [name, rect])
+	deck.queue_free()
+
+## A corner model is the deck of a turning room only, a span's model of a straight one only (FEAT.120: the L at 12133 is the fitted corner).
+func check_corner_model() -> void:
+	var corner: String = BridgeModel.LOOK + "ks2_dwarven_causeway_corner"
+	var span: String = BridgeModel.LOOK + "ks2_dwarven_causeway_span"
+	check(BridgeModel.stands(corner, {"turn": 1}) and BridgeModel.stands(corner, {"turn": -1}), "the corner model stands as the deck of a turning room, both ways")
+	check(not BridgeModel.stands(corner, {"turn": 0}), "the corner model is no deck for a straight room")
+	check(BridgeModel.stands(span, {"turn": 0}) and not BridgeModel.stands(span, {"turn": 1}), "the span's model is the deck of a straight room, not a turning one")
+	var deck: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
+	check(deck != null and absf((deck.get_child(0) as Node3D).scale.z + 1.0) < 0.001, "a turn of -1 stands the corner mirrored across Z")
+
+## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
+func check_picks() -> void:
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(PropLooks.BRIDGE_CATALOGUE))
+	check(catalogue is Dictionary, "the bridge catalogue reads")
+	if not catalogue is Dictionary:
+		return
+	var rooms: Dictionary = catalogue["rooms"]
+	var by_kind: Dictionary = {}
+	for key: String in rooms:
+		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:
+		# the Great Causeway's straight rooms, the Ruined Bridge among them, are the dwarven span (FEAT.120).
+		if not str(rooms[key].get("model", "")).is_empty():
+			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + str(rooms[key]["model"]),
+				"%s is drawn by its model %s" % [rooms[key]["name"], rooms[key]["model"]])
+			continue
+		by_kind[str(rooms[key]["kind"]) + ":" + str(rooms[key]["condition"])] = key
+	var expect: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_multi_arch": "stone_piers", "viaduct": "viaduct",
+		"ruined_stone": "stone_ruined", "elven_ornate": "elven", "stone_arch": "stone_arch", "stone_bare": "stone_bare"}
+	for key_kind: String in by_kind:
+		var kind: String = key_kind.split(":")[0]
+		var condition: String = key_kind.split(":")[1]
+		var key: String = by_kind[key_kind]
+		if expect.has(kind) and not (kind == "viaduct" and condition == "ruined"):
+			# (a fallen trunk the catalogue says is two logs wide is the two logs lashed together: FIX.525, 1196)
+			var wanted: String = "two_logs" if kind == "fallen_trunk" and str(rooms[key].get("width", "")) == "two logs" else str(expect[kind])
+			check(PropLooks.catalogue_look(key, "") == wanted and PropLooks.catalogue_look(key, "stone") == wanted,
+				"%s (%s) is drawn as %s: %s" % [rooms[key]["name"], kind, wanted, PropLooks.catalogue_look(key, "")])
+		if kind == "viaduct" and condition == "ruined":
+			check(PropLooks.catalogue_look(key, "stone") == "viaduct_ruined", "%s is a ruined viaduct" % rooms[key]["name"])
+		if kind == "plank" and condition == "rotten":
+			check(PropLooks.catalogue_look(key, "") == "plank_ruined", "%s, rotten, has rotten planks" % rooms[key]["name"])
+	for key: String in rooms:
+		check(PropLooks.catalogue_look(key, "covered_marble") == "covered_marble" and PropLooks.catalogue_look(key, "silver") == "silver",
+			"a covered or a silver bridge keeps its build (%s)" % rooms[key]["name"])
+		break
+	check(PropLooks.catalogue_look("mume:no-such-room", "stone") == "stone", "a room the catalogue lacks keeps its look")

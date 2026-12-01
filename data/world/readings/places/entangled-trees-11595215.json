@@ -1,0 +1,281 @@
+{
+ "prompt": "pr-1",
+ "place": "entangled-trees-11595215",
+ "space": "space:entangled-trees",
+ "bundle_hash": "eee790476dcf",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden thicket of entangled, web-hung Mirkwood forest in a valley under the Emyn-nu-Fuin, entered through thorny creepers from the Snarled Hollow in the west and left through foliage onto a forested slope in the north-east. Along the forest floor a walker can climb up into a spider-held canopy of branch platforms and silk tunnels, a hundred feet up, or go down a hidden rift into a dark cavern; further east a beast's den is dug under a fallen tree, and the ground begins to climb towards the mountains.",
+ "kind": "forest",
+ "rooms": [
+  {
+   "key": "mume:15673337",
+   "name": "Entangled Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Heavy, low-hanging branches bar the narrow gaps"
+  },
+  {
+   "key": "mume:4315041",
+   "name": "Entangled Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this rounded dip in the valley"
+  },
+  {
+   "key": "mume:8106558",
+   "name": "Tenebrous Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This deep cavern exists below the trees"
+  },
+  {
+   "key": "mume:8626003",
+   "name": "Entangled Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ragged briars spread across the ground"
+  },
+  {
+   "key": "mume:240116",
+   "name": "Entangled Lower Canopy",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "shrouds the lower forest canopy"
+  },
+  {
+   "key": "mume:14762062",
+   "name": "Entangled Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Thick roots snake across broken terrain"
+  },
+  {
+   "key": "mume:9142067",
+   "name": "Entangled Canopy",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "reach only to the tops of the trees"
+  },
+  {
+   "key": "mume:8037088",
+   "name": "Within the Canopy",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "narrow platforms that serve as perilous pathways"
+  },
+  {
+   "key": "mume:13534999",
+   "name": "Webbed Tunnel",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "woven from spider silk, smaller branches"
+  },
+  {
+   "key": "mume:5679133",
+   "name": "Gloomy Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cover the forest floor in an eternal darkness"
+  },
+  {
+   "key": "mume:6359930",
+   "name": "Entangled Canopy",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "form a slender platform which is snaking"
+  },
+  {
+   "key": "mume:16586272",
+   "name": "Tenebrous, Webbed Tunnel",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "tunnel zig-zags within the canopy"
+  },
+  {
+   "key": "mume:9545835",
+   "name": "Tangled Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Gnarled oaks and towering firs stand strong"
+  },
+  {
+   "key": "mume:13723562",
+   "name": "Dark Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "block out all natural light from"
+  },
+  {
+   "key": "mume:12234650",
+   "name": "Lichen-strung Grove",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "lies a dark silent grove"
+  },
+  {
+   "key": "mume:13421581",
+   "name": "Dense Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "make up the forest floor"
+  },
+  {
+   "key": "mume:1210808",
+   "name": "Black Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "beneath the impervious canopy"
+  },
+  {
+   "key": "mume:7796956",
+   "name": "Shadowy Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "no breeze will penetrate the mighty canopy"
+  },
+  {
+   "key": "mume:14724147",
+   "name": "Climbing Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "climbs sharply upward toward the mountains"
+  },
+  {
+   "key": "mume:14599807",
+   "name": "Sheltered Den",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "has been dug out to form a sizeable den"
+  },
+  {
+   "key": "mume:5420767",
+   "name": "Ascending Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ascending Forest"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8106558",
+   "exit": "up",
+   "to": "mume:15673337",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The opening at the surface"
+  },
+  {
+   "from": "mume:4315041",
+   "exit": "up",
+   "to": "mume:240116",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "shrouds the lower forest canopy"
+  },
+  {
+   "from": "mume:8626003",
+   "exit": "up",
+   "to": "mume:9142067",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "rise more than a hundred feet"
+  },
+  {
+   "from": "mume:14599807",
+   "exit": "up",
+   "to": "mume:1210808",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The dark earth beneath a fallen tree"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The canopy itself towers more than one hundred feet",
+   "This deep cavern exists below the trees",
+   "The dark earth beneath a fallen tree",
+   "engulfing the exit up with their"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15673337",
+   "exit": "west",
+   "to": "Snarled Hollow",
+   "what": "a hidden gap through thorny creepers into the hollow"
+  },
+  {
+   "room": "mume:5420767",
+   "exit": "east",
+   "to": "Densely Forested Slope",
+   "what": "a hidden way through foliage onto the forested slope"
+  }
+ ],
+ "doubts": [
+  "Webbed Tunnel and Tenebrous, Webbed Tunnel have terrain TUNNEL but their text makes them tubes of spider silk up in the canopy, not rock: they are written outdoor_level and should be drawn as silk tubes among the branches, not as tunnels.",
+  "The silk tunnels and branch platforms are woven by spiders: they are written natural, but a drawing might rather treat the silk tubes as a made (woven) cover; decide which.",
+  "No room has a sun flag and every forest room says the canopy blots out the sky; all are written as under the open sky, which a sun flag reading should confirm or overturn.",
+  "The climbs into the canopy are written over (straight up a tree) although both ends lie under the open sky and no text says directly overhead; the tree climb argues for over, check it.",
+  "All canopy rooms are put on one level, but the Lower Canopy is named lower, the Webbed Tunnel rises slightly to the north, and the far canopy is a hundred feet up: the Lower Canopy may lie below the rest of the canopy, and the height of its climb (storey) is a guess.",
+  "The Tenebrous Cavern is called a deep cavern; how far below the forest floor it lies is not given and is written as a storey.",
+  "The Sheltered Den is dug under the fallen tree lying in the Black Forest: the drawing should keep it under that tree; its depth is written as a storey but may be less.",
+  "The found layer calls this place a cave and counts all its rooms open; it is a forest thicket with a canopy above, and its two CAVERN rooms (Tenebrous Cavern, Sheltered Den) lie under earth, not open."
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A fine necklace chain of small round metal links in dull silver, small hook clasp at one end, teardrop-shaped metal pendant set with a smooth rounded milky blue opal, laid flat, plain background, top view",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep milky blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal of the chain and pendant is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Over a hundred small rings have been linked together form a chained necklace with a small hook clasp on one side, and a pendant on the other end. On examining the chain further, it appears to be quite sturdy despite its rather diminuitive size. The pendant is shaped like a teardrop and has room for a gem to be mounted. The pendant has been embedded with a lustrous opal.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "pendant with a lustrous blue gem",
+    "keywords": [
+     "pendant",
+     "lustrousblue-pendant",
+     "lustrous",
+     "blue"
+    ],
+    "names": [
+     "a pendant with a lustrous blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 22
+   },
+   "kit": "",
+   "look": "A fine chain of over a hundred small rings, with a hook clasp at one end and a teardrop pendant at the other. A lustrous blue opal is set in the teardrop. The work is plain and sturdy.",
+   "material": [
+    "silver",
+    "opal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "346ee4e00f88",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with a lustrous opal",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The chain is the same as the light blue pendant, but this teardrop holds a lustrous opal. The name makes it blue."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pendant-with-a-lustrous-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pendant with a lustrous blue gem"
+ }
+}

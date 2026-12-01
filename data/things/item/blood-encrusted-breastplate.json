@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A dark iron breastplate covering chest and back, surface smeared with flaking dried brown blood, short sharp hooks and small barbs riveted across the front and shoulders, crude hammered plates, front view, upright, plain light grey background",
+   "category": "armour",
+   "colours": [
+    "dark iron grey",
+    "dried-blood brown",
+    "rust red"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The maker is not named; orcish is inferred from its cruelty."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "one stone and one pound"
+    },
+    "description": "The metal of the armour is coated with sticky flakes of dried blood, deliberately smeared over all exposed surfaces. Many sharp hooks and barbs have been attached to the armour as well, presumably for inflicting painful and bloody wounds when grappling with an unprotected opponent.",
+    "identify": "metal plate mail armour",
+    "key": "blood-encrusted breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "bloody",
+     "metal",
+     "blood-encrusted"
+    ],
+    "names": [
+     "a blood-encrusted breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 660
+   },
+   "kit": "",
+   "look": "A plate breastplate of dark iron covering chest and back, its whole surface smeared with flaking dried blood. Short hooks and barbs are riveted over the front and shoulders. It is crude and cruel work.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e14f1dee722",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Many sharp hooks and barbs have been attached to the armour",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names deliberately smeared blood and attached hooks and barbs, the mark of crude, cruel orc-like make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blood-encrusted-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blood-encrusted breastplate"
+ }
+}

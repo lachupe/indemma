@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single thick oblong slab of smoked meat lying flat, firm dry dark tan outer surface, slightly cracked edges, faint darker ridges of rendered fat, one cut end showing reddish-brown grain, no bone, plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "reddish brown",
+    "dull amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of horse meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "horse-meat"
+    ],
+    "names": [
+     "a smoked piece of horse meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A thick, irregular slab of smoked meat, roughly oblong, with a firm dried surface and no bone. The outside is an even dark tan from wood smoke, slightly glossy and cracked at the edges, with darker ridges where fat has rendered. The cut faces show a deeper reddish-brown grain.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "796fff1de3d6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a smoked cut with a dark tan surface. It is food that stays in the pack, so no weapon kit applies and it needs its own small model for the inventory."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-horse-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of horse meat"
+ }
+}

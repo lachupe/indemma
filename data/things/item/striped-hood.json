@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose cloth hood without a cloak, side view, plain background. Rounded hood shape with a soft open face, a short loose back edge with small cloth ties. Stripes of dark brown, faded ochre and grey. Old but well kept wool, a few small mended patches.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "faded ochre",
+    "grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "striped hood",
+    "keywords": [
+     "hood",
+     "striped"
+    ],
+    "names": [
+     "a striped hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose cloth hood that covers the head and is tied at its back edge to a shirt, jerkin or cloak. It is patterned with stripes. The cloth is aged but well kept, with a few mended spots.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb4e1153c64b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a separate hood tied to other garments, and the name says striped. It is aged but well maintained."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped hood"
+ }
+}

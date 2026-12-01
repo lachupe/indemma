@@ -1,0 +1,348 @@
+{
+ "prompt": "pr-1",
+ "place": "a-hollow-ridge-7873421",
+ "space": "space:a-hollow-ridge",
+ "bundle_hash": "5a8a4e101e75",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A water-smoothed cave in a hillside, entered from a sunless gully (or from a dry aqueduct under a hidden pool), opens into a small maze of rocky passages where cavebears sleep. A hidden door in the cave floor leads down a long, crudely carved stone stair inside the cliff to a slab gate at its foot, which opens on a secluded, sunlit canyon valley holding a small Stoor village of paths, houses, a hut, a boat house and a mathom-house with a cellar, beside a small river that wells from the ground and winds south through a gorge.",
+ "kind": "hidden valley",
+ "rooms": [
+  {
+   "key": "mume:6832411",
+   "name": "Cave in the Hillside",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave is much bigger than"
+  },
+  {
+   "key": "mume:7721601",
+   "name": "A Hollow Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the twists and turns of the passages"
+  },
+  {
+   "key": "mume:9553324",
+   "name": "A Stone Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Carved crudely out of the stone"
+  },
+  {
+   "key": "mume:1580095",
+   "name": "A Hollow Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these corridors of stone"
+  },
+  {
+   "key": "mume:14730894",
+   "name": "A Hollow Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel dead-ends at a small cavern"
+  },
+  {
+   "key": "mume:1392327",
+   "name": "A Stone Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Glancing at the stone walls"
+  },
+  {
+   "key": "mume:13875530",
+   "name": "A Hollow Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "rocky passages. You try to remember"
+  },
+  {
+   "key": "mume:12482249",
+   "name": "A Hollowed-out Ridge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel must have another exit"
+  },
+  {
+   "key": "mume:14611768",
+   "name": "A Stone Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the ceiling is relatively high"
+  },
+  {
+   "key": "mume:7873421",
+   "name": "Gate to the Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the fertile beauty of the valley"
+  },
+  {
+   "key": "mume:10774604",
+   "name": "Entrance to the Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "buildings and pathways that indicate a"
+  },
+  {
+   "key": "mume:14597043",
+   "name": "Path through the Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "On either side are small dwellings"
+  },
+  {
+   "key": "mume:11648730",
+   "name": "Gate-watchers' Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This small dwelling is obviously used"
+  },
+  {
+   "key": "mume:4645565",
+   "name": "Path through the Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "this is the main road of the"
+  },
+  {
+   "key": "mume:4190743",
+   "name": "Path through the Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The well-trodden dirt path runs east-west"
+  },
+  {
+   "key": "mume:10588633",
+   "name": "A Stone Walk",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a nice cobblestone walkway"
+  },
+  {
+   "key": "mume:13094488",
+   "name": "A Quiet Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "where the Stoors gather for town meetings"
+  },
+  {
+   "key": "mume:15994514",
+   "name": "The Boat House",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "A simple shop, apparently here to"
+  },
+  {
+   "key": "mume:6105117",
+   "name": "An Important Looking House",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The floor is wooden"
+  },
+  {
+   "key": "mume:591548",
+   "name": "Stoor Homes",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "thatch roofs line the path"
+  },
+  {
+   "key": "mume:9324326",
+   "name": "A Small River",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "In the river, you get a chance"
+  },
+  {
+   "key": "mume:4952720",
+   "name": "The Village Chief's Office",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "A simple office, one that defies"
+  },
+  {
+   "key": "mume:8757377",
+   "name": "A Small Mathom-House",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the museum of the village"
+  },
+  {
+   "key": "mume:6446783",
+   "name": "A Small River",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The shallow river winds generally south"
+  },
+  {
+   "key": "mume:14458716",
+   "name": "A Small River",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The water of the river is clear"
+  },
+  {
+   "key": "mume:14465371",
+   "name": "Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "stated",
+   "quote": "The basement of the mathom is dark"
+  },
+  {
+   "key": "mume:6174943",
+   "name": "A Small River",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Rocks jut up from the bottom"
+  },
+  {
+   "key": "mume:13930623",
+   "name": "Source of the River",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This is where the river originates"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9553324",
+   "exit": "up",
+   "to": "mume:6832411",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "this staircase descends precipitously"
+  },
+  {
+   "from": "mume:1392327",
+   "exit": "up",
+   "to": "mume:9553324",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "it might be a long way to the landing"
+  },
+  {
+   "from": "mume:14611768",
+   "exit": "up",
+   "to": "mume:1392327",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "leads upward further than you can see"
+  },
+  {
+   "from": "mume:14465371",
+   "exit": "up",
+   "to": "mume:8757377",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The basement of the mathom is dark"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "north",
+  "evidence": [
+   "this staircase descends precipitously",
+   "leads upward further than you can see",
+   "The basement of the mathom is dark",
+   "Around you is the fertile beauty of the valley"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6832411",
+   "exit": "north",
+   "to": "A Rocky Gully",
+   "what": "a dark cave-mouth at the dim head of a deep gully"
+  },
+  {
+   "room": "mume:12482249",
+   "exit": "up",
+   "to": "A Hidden Pool",
+   "what": "a hidden boulder opening from the dry aqueduct up into the sheltered pool"
+  }
+ ],
+ "doubts": [
+  "The Hollow Ridge tunnels and the Cave in the Hillside are terrain INDOORS but their text gives water-smoothed caves and rocky passages: draw them as natural rock, not rooms under a roof.",
+  "The three Stone Staircase rooms are terrain MOUNTAINS, yet the text gives a carved stair between stone walls under a ceiling and NO_SUNDEATH: draw them under rock inside the cliff.",
+  "The stair's side is given only by MMapper's sheet for its lower flights (climbing north), and nothing gives the side of the top flight to the Cave in the Hillside, which the sheet draws five cells away; the text never says whether it runs as a sloping flight or nearly a shaft: check before fixing the bearing.",
+  "How far the stair drops is left open: the text says only 'descends precipitously' and 'the bottom of the large cliff', so the village's level of -3 under the caves is an order, not a measure.",
+  "The Hollow Ridge passages give no word of tools or claws: whether they are natural or dug (natural was chosen) needs a second look.",
+  "The Hollowed-out Ridge 'once served as an aqueduct' but the text does not say whether it was cut by hands or by water; hewn was chosen.",
+  "In A Hollow Ridge (mume:7721601) 'rays of light' of 'natural light, from the sun or moon' are seen round a bend, but the room is NO_SUNDEATH: draw the light as coming from a nearby opening, not open sky over this room.",
+  "The Cellar is drawn under_rock and built; the drawing should keep it under the Small Mathom-House.",
+  "The river rooms speak of 'mighty canyon walls that tower over you' and 'a gorge sixty feet deep', while the village rooms read as a wide, lush valley floor: check whether the river should run lower in a gorge beside the village rather than level with it.",
+  "The river rooms carry no sun flag; they are read as water under the sky from their text alone.",
+  "The river 'winds its way to join the Hoarwell', but no exit of the place leads out downstream from mume:6174943 or upstream from the Source: check whether rooms or an outside exit are missing.",
+  "The found layer counts 16 rooms open, 2 roofed and 6 underground, but this reading has 5 rooms indoors and 10 under rock: the village's hut, shop and houses (INDOORS, NO_SUNDEATH) should be roofed."
+ ]
+}

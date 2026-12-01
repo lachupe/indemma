@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A ragged patch of brown animal fur, irregular shape with uneven cut edges, dark brown streaks along the edges, no head or legs, laid flat, top view, plain background",
+   "category": "cloak",
+   "colours": [
+    "brown",
+    "dark brown streaks"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a patch of ragged fur with dark streaks along the edges. Since the head and legs are cut off, it cannot be told from what kind of animal it was taken.",
+    "identify": "clothing",
+    "key": "brown fur",
+    "keywords": [
+     "fur"
+    ],
+    "names": [
+     "a brown fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A ragged patch of animal fur with the head and legs cut away, draped over the shoulders. The edges are uneven and marked with dark streaks. It is plain and unworked.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7d3b088fa73e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a patch of ragged fur with dark streaks along the edges",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.6,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a ragged brown pelt with dark-streaked edges, worn about the body. It needs a simple new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown fur"
+ }
+}

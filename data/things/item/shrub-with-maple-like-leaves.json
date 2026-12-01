@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bush standing upright, side view, plain background. Thin smooth thornless brown branches from a short woody base, covered in simple lobed leaves like maple leaves but with smooth rounded edges, muted mid green and olive. Low-poly plant.",
+   "category": "other",
+   "colours": [
+    "mid green",
+    "dull brown",
+    "olive"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It may be a fixed room object rather than something ever shown on a figure."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This shrub has simple lobed leaves that appear similar to those of a maple, but with smoother-shaped edges. An aromatic scent seems to come from all the parts of the shrub. Thornless branches support the leaves.",
+    "identify": "container",
+    "key": "shrub with maple-like leaves",
+    "keywords": [
+     "shrub",
+     "bush",
+     "maple-like"
+    ],
+    "names": [
+     "a shrub with maple-like leaves"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 206
+   },
+   "kit": "",
+   "look": "A small leafy shrub with thin, thornless branches rising from a short woody base. Its leaves are simple and lobed like a maple's, but with smooth, rounded edges. It is fresh and green.",
+   "material": [
+    "wood",
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6cbd9ccbe5a1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "simple lobed leaves that appear similar to those of a maple, but with smoother-shaped edges",
+   "shown": "not shown",
+   "size_m": [
+    0.5,
+    0.4,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The game makes it a container, but it is a growing plant that is searched or gathered from, not carried. It is modelled as a small shrub from its described leaves and branches."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shrub-with-maple-like-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shrub with maple-like leaves"
+ }
+}

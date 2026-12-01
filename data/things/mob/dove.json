@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A collared dove, side view, standing, full body. Grey body with dusky pink chest, a black neck collar edged in white, pale grey-brown back with a silvery patch on the wing, dull red legs. Low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "peck_ground"
+   ],
+   "colours": [
+    "dove grey",
+    "dusky pink",
+    "grey-brown",
+    "black",
+    "dull red"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "dove",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It is a grey bird with a pink tinge on the chest. A distinctive black collar, edged in white, marks its neck; a pale\ngrey-brown mantle with a silvery patch is on the wing wrist. Its wing undersides are white, its legs red. The dove is\nabout thirteen inches long, its wing span the double amount.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "female"
+    },
+    "names": [
+     "A dove",
+     "a dove"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A dove rests near one of the flowers."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Ettenmoors",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A collared dove about thirteen inches long, grey with a pink tinge on the chest, a black neck collar edged in white, and a pale grey-brown mantle with a silvery patch at the wing wrist. It has white wing undersides and red legs. It rests quietly near the flowers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dbf4249214b2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is a grey bird with a pink tinge on the chest. A distinctive black collar, edged in white",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives every colour of the bird plainly. Today it is drawn with an eagle model, which is the wrong shape, so it needs a new small bird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dove",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dove"
+ }
+}

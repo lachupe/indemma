@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of poppy flowers on thin green stems, crinkled thin orange-red petals opened almost flat, dark near-black blotch at the base of each petal, lying flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "orange-red",
+    "near black",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "These brightly coloured flowers look like crinkled sheer silk. The orange- red petals have opened out until the blossom is almost flat, exposing the darker, almost black blotches which can be seen toward the base of each.",
+    "identify": "plant",
+    "key": "orange-red flowers",
+    "keywords": [
+     "flowers",
+     "plant",
+     "flower",
+     "poppy"
+    ],
+    "names": [
+     "some orange-red flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small bunch of poppies on thin green stems. The crinkled, sheer orange-red petals open almost flat, with dark near-black blotches at the base of each petal.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be4538860323",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "orange- red petals have opened out until the blossom is almost flat",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives the crinkled, almost flat orange-red petals and the dark blotches, and the keywords name poppy. As a gathered plant it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-red-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange-red flowers"
+ }
+}

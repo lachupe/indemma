@@ -1,0 +1,89 @@
+{
+ "prompt": "pr-1",
+ "place": "disturbed-stone-laden-hallway-12522652",
+ "space": "space:disturbed-stone-laden-hallway",
+ "bundle_hash": "084939ed28aa",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dark cave system behind hidden marked stones at the bottom of a deep chasm. A black hallway, partly shaped into an entryway and full of low mist and reptiles, leads south into echoing caverns and a junction of passages, west of which a spring rushes out of the rock in a narrow wet cave; south of the junction a high chamber hung with great roots and guarded by Elven statues hides a rock wall, behind which a large tunnel blocked by a dragon's skeleton runs on deeper under Mirkwood.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1014769",
+   "name": "Disturbed, Stone-laden Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The earth opens up into a large black hallway"
+  },
+  {
+   "key": "mume:13370983",
+   "name": "Black, Echoing Caverns",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "crowded from above by low-hanging rock formations"
+  },
+  {
+   "key": "mume:6680090",
+   "name": "At a Toadstool-covered Waypoint",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sharp and jagged rock walls"
+  },
+  {
+   "key": "mume:5638348",
+   "name": "Under the Great, Black Roots",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "have penetrated the ceiling and the walls"
+  },
+  {
+   "key": "mume:9983806",
+   "name": "Underground Tributary",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "swallowed once again by the solid, black rock"
+  },
+  {
+   "key": "mume:9688546",
+   "name": "At an Ancient Dragon Skeleton",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "into the dark unknowns under Mirkwood"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "To the east, the ground\nslopes upwards.",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1014769",
+   "exit": "north",
+   "to": "Bottom of a Deep Chasm",
+   "what": "hidden marked stones in the chasm's southern cliff opening on a shaped entryway"
+  }
+ ],
+ "doubts": [
+  "The hallway is 'a natural formation' with some rock 'broken and formed into the shape of a large entryway'; it is written hewn for that entryway, and its depth may read better as natural.",
+  "The Underground Tributary lies below the junction ('To the east, the ground slopes upwards'), but no height is given; it is drawn on the same level and a second look may lower it a step.",
+  "The dragon tunnel 'travels deeper underground' to the south and its north end is 'sealed off by a wall of large, solid blocks of stone'; the tunnel is written natural, but that sealing wall is built and should be drawn as masonry.",
+  "The tunnel south past the dragon skeleton leads on deeper, beyond this place; the drawing should leave its southern end as a blocked continuation, not a dead end."
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "warg",
+   "basis": "implied",
+   "brief": "A huge rangy wolf with a coarse dark grey-black shaggy coat, heavy head, bared fangs, raised hackles, crouched snarling, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite",
+    "snarl"
+   ],
+   "colours": [
+    "dark grey",
+    "charcoal black",
+    "dull ochre"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.3,
+   "input": {
+    "key": "ferocious warg",
+    "names": [
+     "A ferocious warg",
+     "ferocious warg"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "warg",
+    "room": [
+     "A ferocious warg is here, snarling angrily."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Ettenmoors",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A huge, rangy wolf-like beast with a coarse dark grey-black coat and a heavy head. Its fangs are bared in a snarl and its hackles are raised. It stands low and ready to spring.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "59466b242dad",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A ferocious warg is here, snarling angrily.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says it snarls angrily. The existing warg model, matched by name, shows it well."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ferocious-warg",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1606004,
+   "file": "Ferocious_Wolfkin_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Ferocious_Wolfkin_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/ferocious-warg",
+   "md5": "c63b9316ae6b04f3b12df2447abbae75",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/ferocious-warg-model",
+   "sha256": "0e46d014ee7240feab90090118abf8fe61fd35e4c34c8a2747dd7811ff6ea156",
+   "when": "2026-10-27"
+  },
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/ferocious-warg-model-2",
+   "sha256": "8203fb4a8975aa3e750721bd987f04f6f90fe56bdb0d4c39d659b1b397eaaae5",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ferocious warg"
+ }
+}

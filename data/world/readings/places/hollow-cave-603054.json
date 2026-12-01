@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "hollow-cave-603054",
+ "space": "space:hollow-cave",
+ "bundle_hash": "01ceaccafbd5",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An ancient hall of huge stone blocks, made by people long ago, entered through a door in a stone wall at the foot of the Cliffs; it is dry, warm and high-roofed, with a crack far up its eastern wall letting in air. From its floor a walker climbs down through a damp hole into a natural, dark cavebear den, whose only exit is that hole high up on its wall.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1183550",
+   "name": "Hollow Cave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It's a long way up to the roof."
+  },
+  {
+   "key": "mume:10579901",
+   "name": "Cavebear Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This warm cave is large and dry"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10579901",
+   "exit": "up",
+   "to": "mume:1183550",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "upwards through a hole high up on"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The only exit from the cave seems to be upwards",
+   "through a hole high up on the wall",
+   "the opening leading\nupwards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1183550",
+   "exit": "west",
+   "to": "Cliffs",
+   "what": "a door through an old, cracked wall of stone blocks in the cliff"
+  }
+ ],
+ "doubts": [
+  "The den's hole is 'high up on the wall', not in its ceiling, so the den may lie beside the hall and below it rather than straight under it (MMapper draws it to the south); check whether the drawing should offset it.",
+  "The den's walls read as a natural cave but 'A small plateau is carved out' of its back; it is written natural, check whether it should be hewn.",
+  "How deep the climb from the hall down to the den is goes unsaid; it is written as one storey."
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long plain off-white wool scarf, about one and a half metres, thick soft weave, plain ends, laid flat and slightly folded, top view, plain background, muted cream colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; wool is assumed from its use against the cold."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "white scarf",
+    "keywords": [
+     "scarf",
+     "white"
+    ],
+    "names": [
+     "a white scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long woollen scarf about five feet in length, wrapped around the neck with its ends hanging over the chest. Good, thick weave with plain ends. New.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df04bc9802ed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length, about five feet, and says it guards the neck and chest from cold. It is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white scarf"
+ }
+}

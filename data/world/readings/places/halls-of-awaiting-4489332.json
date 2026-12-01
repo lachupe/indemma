@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "halls-of-awaiting-4489332",
+ "space": "space:halls-of-awaiting",
+ "bundle_hash": "68c41dedeecb",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The Halls of Awaiting in the Halls of Mandos on the western shore of Aman: the out-of-the-world waiting place of the dead, one hall with a central room and three corners (notice boards, a mailbox, a steward who gives rooms). East of the centre the floor slopes down into a still, shining silver pool, still under the high roof.",
+ "kind": "hall",
+ "rooms": [
+  {
+   "key": "mume:4489332",
+   "name": "Halls of Awaiting",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Built on the western shores of Aman"
+  },
+  {
+   "key": "mume:2178027",
+   "name": "Halls of Awaiting",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Vast and strong are the Halls"
+  },
+  {
+   "key": "mume:2720245",
+   "name": "Halls of Awaiting",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "high walls rise to the distant roof"
+  },
+  {
+   "key": "mume:6133032",
+   "name": "The Silver Pool",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this part of the wide halls"
+  },
+  {
+   "key": "mume:14327036",
+   "name": "Halls of Awaiting",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this corner of the Halls of Awaiting"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "high walls rise to the distant roof"
+  ]
+ },
+ "openings": [],
+ "doubts": [
+  "The place has no exit to the world and nobody walks in; it should be drawn as a detached interior, not placed in Valinor's landscape.",
+  "The Silver Pool's floor slopes down into the water and the mapper gave it CAVERN terrain while the text calls it part of the wide halls; check whether it should be drawn a step lower than the halls and with natural rather than built edges.",
+  "No room says where the windows look out or how the corners lie against each other beyond the exits; the arrangement round the central room follows MMapper's sheet only."
+ ]
+}

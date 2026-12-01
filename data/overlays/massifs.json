@@ -1,0 +1,31 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The hand's massifs (FEAT.71; tools/massifs.py, read by the planes-and-faces stage, tools/planes_faces_stage.py): rooms (MMapper ids) and optionally an `area` [x0, x1, y0, y1] of cells whose land is laid as plateaus at the rooms' solved planes, parted by cut faces (cuts.bin) where two plateaus differ by CUT_LEAST or more and no walked side, walk or water is.",
+		"style: sheer (table tops and vertical walls), stepped (ledge over ledge), spires. Only sheer is drawn yet; the others are drawn as sheer and the stage's report says so.",
+		"Required: id (MS.n), style, rooms, reason, author, made. Optional: flat (true: each room's plateau level at its floor, not its tilted plane; MAPEDIT.752). Undo: \"off\": true keeps the entry (its provenance) and draws nothing; or remove the entry. The world carries what was drawn in massifs.json, which the client's drawers and the measures read."
+	],
+	"massifs": [
+		{
+			"id": "MS.1",
+			"name": "The Misty mountain top round 8237 Trail over a Mountain Top",
+			"style": "sheer",
+			"rooms": ["8216", "8237", "8238", "8239", "8206", "8211", "8236", "8240", "8253", "8254", "8255", "8256", "8257", "8258", "8259"],
+			"request": "FEAT.71",
+			"author": "the user, 2026-10-20",
+			"made": "2026-10-20",
+			"reason": "the user, 2026-10-20, at 8237 Trail over a Mountain Top: \"Like this mountain top, for example. There is no need to add boulders, this mountain could easily be such a cut cliff and walls.\" The rooms are FEAT.71's first area (8236 A Crude Camp: its square terrace)."
+		},
+		{
+			"id": "MS.2",
+			"name": "The top of Zirakzigil at 38005 Upon the Peak of Zirakzigil",
+			"style": "sheer",
+			"flat": true,
+			"rooms": ["38005"],
+			"request": "MAPEDIT.752",
+			"author": "the user, 2026-11-14",
+			"made": "2026-11-22",
+			"reason": "MAPEDIT.752 (the user, at Upon the Peak of Zirakzigil 38005: \"please, remove the \\\"peaks\\\" north west and also a bit east. I mean directly in the nearest vicinity of this room. The room I stand in must be the highest point\"; its words: \"This small and snow-covered plain lies atop Celebdil, the Silvertine ... In every other direction, the clouds obscure the lands\"): the peak's cell is laid as one plateau at the room's own plane (190), so nothing in it stands over the floor, with cut faces down to the three death drops (Above the Clouds 38006 east, 38007 west, 38008 north); the way south to Durin's Tower 38004 is walked and kept. `flat` (fix/bumps-2, 2026-11-22: the landed bake ef78fe98e still showed the north band 193.5 to 186.5, the stage's tilted plane of the room, which a massif lays as it is): the plateau is the floor, level. Before: the stage gave up the cell's bands beside the three drops (bake/planes_region.py stand_areas_step, CORE_KEEP) and the free points followed the mountains' prior up to 193.5 in the north-west corner, with the drops' rims holding at 190 just past the west and east edges. A hand fix of one place (fix/ground-bumps, 2026-11-22; the class is FIX ticket of the census, not built). Undo: \"off\": true, or remove this entry."
+		}
+	]
+}

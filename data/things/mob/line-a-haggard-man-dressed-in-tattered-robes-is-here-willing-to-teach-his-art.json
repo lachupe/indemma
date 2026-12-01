@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A gaunt older man with hollow cheeks, messy grey-streaked hair and a ragged beard. He wears a long faded charcoal wool robe, torn and frayed at the hem and sleeves and patched at the elbows, a cord belt with small leather pouches, and worn boots. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "faded charcoal wool",
+    "dusty brown",
+    "ash grey",
+    "worn leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The text does not say what his art is (perhaps magic), so nothing magical is shown on him."
+   ],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "line:a haggard man dressed in tattered robes is here, willing to teach his art",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A haggard man dressed in tattered robes is here, willing to teach his art."
+    ],
+    "zones": [
+     "Fornost",
+     "Tharbad"
+    ]
+   },
+   "look": "A gaunt, haggard man with hollow cheeks, unkempt grey-streaked hair and a ragged beard. He wears a long robe of faded dark wool, frayed and torn at the hem and sleeves and patched at the elbows, with a cord belt hung with small pouches. His shoulders are stooped and his eyes keen. He holds nothing in his hands.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4a2c73ff6d98",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A haggard man dressed in tattered robes",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line says haggard and in tattered robes, and the paladin model the name match picked is plainly wrong. He is a teacher of an unnamed art, so he is a new ragged robed man."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-haggard-man-dressed-in-tattered-robes-is-here-willing-to-teach-his-art",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a haggard man dressed in tattered robes is here, willing to teach his art"
+ }
+}

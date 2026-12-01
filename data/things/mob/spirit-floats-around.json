@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A pale floating spirit in a faded grey robe, hands raised in gestures, lower body trailing into mist, full body, front view, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "float",
+    "cast"
+   ],
+   "colours": [
+    "pale grey",
+    "misty white",
+    "faded blue-grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "spirit floats around",
+    "names": [
+     "A spirit floats around"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable dunland-vellum-spirit",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A spirit floats around, making strange magical gestures."
+    ],
+    "side": "neutral"
+   },
+   "look": "A pale, floating spirit with a vague robed form that drifts above the ground and moves its hands in strange gestures. Keep the hand-chosen ghost model.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "af0a9dc42f78",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "making strange magical gestures",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Its look was set by hand as a notable, and the room text of a floating spirit making gestures matches the ghost model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:spirit-floats-around",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "spirit floats around"
+ }
+}

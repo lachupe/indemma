@@ -1,0 +1,748 @@
+{
+	"schema": 1,
+	"_comment": [
+		"Which clips play on which skeleton; made by tools/animation_inventory.py with inventory.json, do not edit.",
+		"families: the humanoid rigs RetargetedBody.TARGET_RIGS retargets; every humanoid pack in `packs` plays on every body of a family, its fingers only on the bodies in `with_fingers`. own: bodies on their own rig (animals, beasts), which play only their own clips (`packs`); one with no pack has no clips yet."
+	],
+	"humanoid_packs_unbaked": [
+		"kaykit_medium_combatmelee",
+		"kaykit_medium_combatranged",
+		"kaykit_medium_general",
+		"kaykit_medium_movementadvanced",
+		"kaykit_medium_movementbasic",
+		"kaykit_medium_simulation",
+		"kaykit_medium_special",
+		"kaykit_medium_tools"
+	],
+	"families": {
+		"meshy": {
+			"title": "Meshy's rig (MESHY_BONES); the Fists bodies add finger bones",
+			"marker": "LeftForeArm",
+			"bodies": [
+				"Azure_Crest_Knight_Meshy",
+				"Barrow_Wight_Wraith_Male_Meshy",
+				"Beorning_Warrior_Female_Meshy",
+				"Beorning_Warrior_Male_Meshy",
+				"Black_Numenorean_Caster_Female_Meshy",
+				"Black_Numenorean_Caster_Male_Meshy",
+				"Black_Numenorean_Scout_Female_Meshy",
+				"Black_Numenorean_Scout_Male_Meshy",
+				"Black_Numenorean_Soldier_Male_Meshy",
+				"Black_Numenorean_Sorcerer_Male_Meshy",
+				"Black_Numenorean_Warrior_Female_Meshy",
+				"Black_Numenorean_Warrior_Male_Meshy",
+				"Blacksmith_Armored_Male_Meshy",
+				"Blacksmith_At_Rest_Male_Meshy",
+				"Blacksmith_Medieval_Male_Meshy",
+				"Brigand_Chief_Male_Meshy",
+				"Brigand_Cutthroat_Male_Meshy",
+				"Dunadan_Meshy",
+				"Dunlending_Farmer_Male_Meshy",
+				"Dunlending_Sage_Male_Meshy",
+				"Dunlending_Soldier_Male_Meshy",
+				"Dunlending_Woman_Female_Meshy",
+				"Dwarf_Caster_Female_Meshy",
+				"Dwarf_Caster_Male_Meshy",
+				"Dwarf_Miner_Male_Meshy",
+				"Dwarf_Noble_Female_Meshy",
+				"Dwarf_Noble_Male_Meshy",
+				"Dwarf_Scout_Female_Meshy",
+				"Dwarf_Scout_Male_Meshy",
+				"Dwarf_Smith_Male_Meshy",
+				"Dwarf_Warrior_Female_Meshy",
+				"Dwarf_Warrior_Male_Meshy",
+				"Dwarven_Statue_Visored_Helm_Meshy",
+				"Easterling_Warrior_Male_Meshy",
+				"Easterling_Woman_Female_Meshy",
+				"Elf_Caster_Female_Meshy",
+				"Elf_Caster_Male_Meshy",
+				"Elf_Farmer_Female_Meshy",
+				"Elf_Farmer_Male_Meshy",
+				"Elf_Noble_Female_Meshy",
+				"Elf_Noble_Male_Meshy",
+				"Elf_Ranger_Male_Meshy",
+				"Elf_Sage_Female_Meshy",
+				"Elf_Sage_Male_Meshy",
+				"Elf_Scout_Female_Meshy",
+				"Elf_Scout_Male_Meshy",
+				"Elf_Soldier_Guard_Male_Meshy",
+				"Elf_Warrior_Female_Meshy",
+				"Elf_Warrior_Male_Meshy",
+				"Ent_Bark_Meshy",
+				"Forest_Lord_Meshy",
+				"Forest_Sentinel_Meshy",
+				"Ghoul_Meshy",
+				"Ghoul_Undead_Meshy",
+				"Giant_Meshy",
+				"Goblin_Leader_Meshy",
+				"Goblin_Scout_Meshy",
+				"Goblin_Shaman_Meshy",
+				"Goblin_Warrior_Meshy",
+				"Grim_Reaper_Meshy",
+				"Half_Elf_Caster_Female_Meshy",
+				"Half_Elf_Caster_Male_Meshy",
+				"Half_Elf_Scout_Female_Meshy",
+				"Half_Elf_Scout_Male_Meshy",
+				"Half_Elf_Warrior_Female_Meshy",
+				"Half_Elf_Warrior_Male_Meshy",
+				"Hobbit_Caster_Female_Meshy",
+				"Hobbit_Caster_Male_Meshy",
+				"Hobbit_Child_Meshy",
+				"Hobbit_Meshy",
+				"Hobbit_Noble_Male_Meshy",
+				"Hobbit_Old_Male_Meshy",
+				"Hobbit_Scout_Female_Meshy",
+				"Hobbit_Scout_Male_Meshy",
+				"Hobbit_Warrior_Female_Meshy",
+				"Hobbit_Warrior_Male_Meshy",
+				"Man_Caster_Female_Meshy",
+				"Man_Caster_Male_Meshy",
+				"Man_Child_Meshy",
+				"Man_Farmer_Female_Meshy",
+				"Man_Farmer_Male_Meshy",
+				"Man_Noble_Female_Meshy",
+				"Man_Noble_Male_Meshy",
+				"Man_Ranger_Female_Meshy",
+				"Man_Ranger_Male_Meshy",
+				"Man_Scout_Female_Meshy",
+				"Man_Scout_Male_Meshy",
+				"Man_Soldier_Guard_Female_Meshy",
+				"Man_Soldier_Guard_Male_Meshy",
+				"Man_Warrior_Female_Meshy",
+				"Man_Warrior_Male_Fists_Meshy",
+				"Man_Warrior_Male_Meshy",
+				"Man_Wizard_Female_Meshy",
+				"Man_Wizard_Male_Meshy",
+				"Nagrorh_The_Vampire_Male_Meshy",
+				"Necromancer_Sorcerer_Male_Meshy",
+				"Olog_Hai_Warrior_Meshy",
+				"Orc_Archer_Meshy",
+				"Orc_Caster_Female_Meshy",
+				"Orc_Caster_Male_Meshy",
+				"Orc_Pale_Meshy",
+				"Orc_Scout_Female_Meshy",
+				"Orc_Scout_Male_Meshy",
+				"Orc_Shaman_Meshy",
+				"Orc_Snaga_Meshy",
+				"Orc_Warrior_Female_Meshy",
+				"Orc_Warrior_Male_Meshy",
+				"Orc_Warrior_Meshy",
+				"Ranger_Meshy",
+				"Ringwraith_Wraith_Male_Meshy",
+				"Shadow_Spirit_Shapeless_Meshy",
+				"Skeleton_Warrior_Meshy",
+				"Spectre_Knight_Male_Meshy",
+				"Stone_Golem_Construct_Meshy",
+				"Tom_Bombadil_Male_Meshy",
+				"Townsfolk_Barmaid_Female_Meshy",
+				"Townsfolk_Beggar_Female_Meshy",
+				"Townsfolk_Blacksmith_Male_Meshy",
+				"Townsfolk_Innkeeper_Male_Meshy",
+				"Townsfolk_Labourer_Male_Meshy",
+				"Townsfolk_Merchant_Female_Meshy",
+				"Townsfolk_Merchant_Male_Meshy",
+				"Townsfolk_Old_Man_Male_Meshy",
+				"Townsfolk_Old_Woman_Female_Meshy",
+				"Townsfolk_Washerwoman_Female_Meshy",
+				"Troll_Bert_Meshy",
+				"Troll_Bill_Meshy",
+				"Troll_Blue_Meshy",
+				"Troll_Gruff_Brown_Meshy",
+				"Troll_Gruff_Pale_Meshy",
+				"Troll_She_Female_Meshy",
+				"Troll_Stone_Male_Meshy",
+				"Troll_Tom_Meshy",
+				"Troll_Warrior_Female_Meshy",
+				"Troll_Warrior_Male_Meshy",
+				"Troll_Warrior_Slender_Female_Meshy",
+				"Troll_Warrior_Slender_Male_Meshy",
+				"Uruk_Black_Meshy",
+				"Uruk_Captain_Meshy",
+				"Uruk_Massive_Meshy",
+				"Wraith_Ghost_Hooded_Meshy",
+				"rigged",
+				"rigged"
+			],
+			"with_fingers": [
+				"Man_Warrior_Male_Fists_Meshy"
+			],
+			"packs": [
+				"grips",
+				"kaykit",
+				"kaykit_bow",
+				"kevin_archer",
+				"kevin_basic",
+				"kevin_crafting",
+				"kevin_dwarf_melee",
+				"kevin_melee",
+				"kevin_soldier",
+				"kevin_spellcasting",
+				"kevin_throwing",
+				"m2m_human_addon",
+				"m2m_human_base",
+				"m2m_human_mocap",
+				"quaternius_people",
+				"ual1",
+				"ual2"
+			],
+			"count": 143
+		},
+		"quaternius_modular": {
+			"title": "Quaternius Ultimate Modular people (MODULAR_BONES), with fingers",
+			"marker": "Index1.L",
+			"bodies": [
+				"Farmer",
+				"King",
+				"Medieval_Woman",
+				"Traveller_Female",
+				"Traveller_Male",
+				"Witch"
+			],
+			"with_fingers": [
+				"Farmer",
+				"King",
+				"Medieval_Woman",
+				"Traveller_Female",
+				"Traveller_Male",
+				"Witch"
+			],
+			"packs": [
+				"grips",
+				"kaykit",
+				"kaykit_bow",
+				"kevin_archer",
+				"kevin_basic",
+				"kevin_crafting",
+				"kevin_dwarf_melee",
+				"kevin_melee",
+				"kevin_soldier",
+				"kevin_spellcasting",
+				"kevin_throwing",
+				"m2m_human_addon",
+				"m2m_human_base",
+				"m2m_human_mocap",
+				"quaternius_people",
+				"ual1",
+				"ual2"
+			],
+			"count": 6
+		},
+		"tripo_mixamo": {
+			"title": "Tripo's Mixamo-named rig (MIXAMO_BONES), no fingers",
+			"marker": "mixamorig_LeftForeArm",
+			"bodies": [
+				"Durins_Bane_Tripo",
+				"Ranger_Tripo"
+			],
+			"with_fingers": [],
+			"packs": [
+				"grips",
+				"kaykit",
+				"kaykit_bow",
+				"kevin_archer",
+				"kevin_basic",
+				"kevin_crafting",
+				"kevin_dwarf_melee",
+				"kevin_melee",
+				"kevin_soldier",
+				"kevin_spellcasting",
+				"kevin_throwing",
+				"m2m_human_addon",
+				"m2m_human_base",
+				"m2m_human_mocap",
+				"quaternius_people",
+				"ual1",
+				"ual2"
+			],
+			"count": 2
+		},
+		"tripo_unreal": {
+			"title": "Tripo rig v3.0, spec 'unreal' (SOURCE_BONES), with fingers",
+			"marker": "upperarm_twist_01_l",
+			"bodies": [
+				"Dwarf_Warrior_Female_Schu",
+				"Noldo_Warden_Tripo"
+			],
+			"with_fingers": [
+				"Dwarf_Warrior_Female_Schu",
+				"Noldo_Warden_Tripo"
+			],
+			"packs": [
+				"grips",
+				"kaykit",
+				"kaykit_bow",
+				"kevin_archer",
+				"kevin_basic",
+				"kevin_crafting",
+				"kevin_dwarf_melee",
+				"kevin_melee",
+				"kevin_soldier",
+				"kevin_spellcasting",
+				"kevin_throwing",
+				"m2m_human_addon",
+				"m2m_human_base",
+				"m2m_human_mocap",
+				"quaternius_people",
+				"ual1",
+				"ual2"
+			],
+			"count": 2
+		},
+		"ual": {
+			"title": "the animation library's own rig (UAL, Quaternius Bestiary), with fingers",
+			"marker": "upperarm_l",
+			"bodies": [
+				"Puglin"
+			],
+			"with_fingers": [
+				"Puglin"
+			],
+			"packs": [
+				"grips",
+				"kaykit",
+				"kaykit_bow",
+				"kevin_archer",
+				"kevin_basic",
+				"kevin_crafting",
+				"kevin_dwarf_melee",
+				"kevin_melee",
+				"kevin_soldier",
+				"kevin_spellcasting",
+				"kevin_throwing",
+				"m2m_human_addon",
+				"m2m_human_base",
+				"m2m_human_mocap",
+				"quaternius_people",
+				"ual1",
+				"ual2"
+			],
+			"count": 1
+		}
+	},
+	"own": {
+		"Bat_Great_Tripo": {
+			"file": "assets/creatures/tripo/Bat_Great_Tripo.glb",
+			"bones": 25,
+			"packs": [
+				"own:Bat_Great_Tripo"
+			],
+			"clips": 3
+		},
+		"Bat_Tripo": {
+			"file": "assets/creatures/tripo/Bat_Tripo.glb",
+			"bones": 10,
+			"packs": [
+				"own:Bat_Tripo"
+			],
+			"clips": 4
+		},
+		"Bear_Tripo": {
+			"file": "assets/creatures/tripo/Bear_Tripo.glb",
+			"bones": 32,
+			"packs": [
+				"own:Bear_Tripo"
+			],
+			"clips": 12
+		},
+		"Beetle_Tripo": {
+			"file": "assets/creatures/tripo/Beetle_Tripo.glb",
+			"bones": 22,
+			"packs": [
+				"own:Beetle_Tripo"
+			],
+			"clips": 3
+		},
+		"Boar_Tripo": {
+			"file": "assets/creatures/tripo/Boar_Tripo.glb",
+			"bones": 23,
+			"packs": [
+				"own:Boar_Tripo"
+			],
+			"clips": 12
+		},
+		"Brood_Mother_Tripo": {
+			"file": "assets/creatures/tripo/Brood_Mother_Tripo.glb",
+			"bones": 37,
+			"packs": [
+				"own:Brood_Mother_Tripo"
+			],
+			"clips": 9
+		},
+		"Bull": {
+			"file": "assets/creatures/quaternius/animals/Bull.gltf",
+			"bones": 42,
+			"packs": [
+				"own:Bull"
+			],
+			"clips": 13
+		},
+		"Cow": {
+			"file": "assets/creatures/quaternius/animals/Cow.gltf",
+			"bones": 42,
+			"packs": [
+				"own:Cow"
+			],
+			"clips": 13
+		},
+		"Crow_Tripo": {
+			"file": "assets/creatures/tripo/Crow_Tripo.glb",
+			"bones": 21,
+			"packs": [
+				"own:Crow_Tripo"
+			],
+			"clips": 3
+		},
+		"Deer": {
+			"file": "assets/creatures/quaternius/animals/Deer.gltf",
+			"bones": 46,
+			"packs": [
+				"own:Deer"
+			],
+			"clips": 13
+		},
+		"Donkey": {
+			"file": "assets/creatures/quaternius/animals/Donkey.gltf",
+			"bones": 50,
+			"packs": [
+				"own:Donkey"
+			],
+			"clips": 13
+		},
+		"Duck_Mallard_Tripo": {
+			"file": "assets/creatures/tripo/Duck_Mallard_Tripo.glb",
+			"bones": 22,
+			"packs": [
+				"own:Duck_Mallard_Tripo"
+			],
+			"clips": 4
+		},
+		"Eagle_Great_Tripo": {
+			"file": "assets/creatures/tripo/Eagle_Great_Tripo.glb",
+			"bones": 65,
+			"packs": [
+				"own:Eagle_Great_Tripo"
+			],
+			"clips": 4
+		},
+		"Fell_Beast_Tripo": {
+			"file": "assets/creatures/tripo/Fell_Beast_Tripo.glb",
+			"bones": 103,
+			"packs": [
+				"own:Fell_Beast_Tripo"
+			],
+			"clips": 3
+		},
+		"Fell_Drake_Tripo": {
+			"file": "assets/creatures/tripo/Fell_Drake_Tripo.glb",
+			"bones": 63,
+			"packs": [
+				"own:Fell_Drake_Tripo"
+			],
+			"clips": 12
+		},
+		"Fish_Tripo": {
+			"file": "assets/creatures/tripo/Fish_Tripo.glb",
+			"bones": 7,
+			"packs": [
+				"own:Fish_Tripo"
+			],
+			"clips": 3
+		},
+		"Fornost_Cephalopod_Tripo": {
+			"file": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+			"bones": 45,
+			"packs": [
+				"own:Fornost_Cephalopod_Tripo"
+			],
+			"clips": 7
+		},
+		"Fox": {
+			"file": "assets/creatures/quaternius/animals/Fox.gltf",
+			"bones": 51,
+			"packs": [
+				"own:Fox"
+			],
+			"clips": 12
+		},
+		"Frychra_Tripo": {
+			"file": "assets/creatures/tripo/Frychra_Tripo.glb",
+			"bones": 37,
+			"packs": [
+				"own:Frychra_Tripo"
+			],
+			"clips": 9
+		},
+		"Great_Warg_Tripo": {
+			"file": "assets/creatures/tripo/Great_Warg_Tripo.glb",
+			"bones": 35,
+			"packs": [
+				"own:Great_Warg_Tripo"
+			],
+			"clips": 12
+		},
+		"Horse": {
+			"file": "assets/creatures/quaternius/animals/Horse.gltf",
+			"bones": 50,
+			"packs": [
+				"own:Horse"
+			],
+			"clips": 13
+		},
+		"Horse_White": {
+			"file": "assets/creatures/quaternius/animals/Horse_White.gltf",
+			"bones": 50,
+			"packs": [
+				"own:Horse_White"
+			],
+			"clips": 13
+		},
+		"Husky": {
+			"file": "assets/creatures/quaternius/animals/Husky.gltf",
+			"bones": 49,
+			"packs": [
+				"own:Husky"
+			],
+			"clips": 12
+		},
+		"Ladybird_Tripo": {
+			"file": "assets/creatures/tripo/Ladybird_Tripo.glb",
+			"bones": 22,
+			"packs": [
+				"own:Ladybird_Tripo"
+			],
+			"clips": 3
+		},
+		"Leopard_Tripo": {
+			"file": "assets/creatures/tripo/Leopard_Tripo.glb",
+			"bones": 39,
+			"packs": [
+				"own:Leopard_Tripo"
+			],
+			"clips": 12
+		},
+		"Lion_Tripo": {
+			"file": "assets/creatures/tripo/Lion_Tripo.glb",
+			"bones": 34,
+			"packs": [
+				"own:Lion_Tripo"
+			],
+			"clips": 12
+		},
+		"Lizard_Tripo": {
+			"file": "assets/creatures/tripo/Lizard_Tripo.glb",
+			"bones": 28,
+			"packs": [
+				"own:Lizard_Tripo"
+			],
+			"clips": 12
+		},
+		"Lynx_Tripo": {
+			"file": "assets/creatures/tripo/Lynx_Tripo.glb",
+			"bones": 23,
+			"packs": [
+				"own:Lynx_Tripo"
+			],
+			"clips": 12
+		},
+		"Mithnaur_Tripo": {
+			"file": "assets/creatures/tripo/Mithnaur_Tripo.glb",
+			"bones": 46,
+			"packs": [
+				"own:Mithnaur_Tripo"
+			],
+			"clips": 12
+		},
+		"Mormaeg_Tripo": {
+			"file": "assets/creatures/tripo/Mormaeg_Tripo.glb",
+			"bones": 37,
+			"packs": [
+				"own:Mormaeg_Tripo"
+			],
+			"clips": 9
+		},
+		"Mouse_Tripo": {
+			"file": "assets/creatures/tripo/Mouse_Tripo.glb",
+			"bones": 27,
+			"packs": [
+				"own:Mouse_Tripo"
+			],
+			"clips": 12
+		},
+		"Pig": {
+			"file": "assets/creatures/quaternius/farm/Pig.glb",
+			"bones": 24,
+			"packs": [
+				"own:Pig"
+			],
+			"clips": 2
+		},
+		"Pig_Tripo": {
+			"file": "assets/creatures/tripo/Pig_Tripo.glb",
+			"bones": 17,
+			"packs": [
+				"own:Pig_Tripo"
+			],
+			"clips": 12
+		},
+		"Rabbit_Tripo": {
+			"file": "assets/creatures/tripo/Rabbit_Tripo.glb",
+			"bones": 26,
+			"packs": [
+				"own:Rabbit_Tripo"
+			],
+			"clips": 12
+		},
+		"Rat": {
+			"file": "assets/creatures/quaternius/enemies/Rat.glb",
+			"bones": 31,
+			"packs": [
+				"own:Rat"
+			],
+			"clips": 6
+		},
+		"Scaly_Tripo": {
+			"file": "assets/creatures/tripo/Scaly_Tripo.glb",
+			"bones": 104,
+			"packs": [
+				"own:Scaly_Tripo"
+			],
+			"clips": 9
+		},
+		"Sheep_Tripo": {
+			"file": "assets/creatures/tripo/Sheep_Tripo.glb",
+			"bones": 22,
+			"packs": [
+				"own:Sheep_Tripo"
+			],
+			"clips": 12
+		},
+		"Snake_Tripo": {
+			"file": "assets/creatures/tripo/Snake_Tripo.glb",
+			"bones": 8,
+			"packs": [
+				"own:Snake_Tripo"
+			],
+			"clips": 3
+		},
+		"Songbird_Tripo": {
+			"file": "assets/creatures/tripo/Songbird_Tripo.glb",
+			"bones": 15,
+			"packs": [
+				"own:Songbird_Tripo"
+			],
+			"clips": 4
+		},
+		"Spider": {
+			"file": "assets/creatures/quaternius/enemies/Spider.glb",
+			"bones": 39,
+			"packs": [
+				"own:Spider"
+			],
+			"clips": 5
+		},
+		"Squirrel_Tripo": {
+			"file": "assets/creatures/tripo/Squirrel_Tripo.glb",
+			"bones": 41,
+			"packs": [
+				"own:Squirrel_Tripo"
+			],
+			"clips": 12
+		},
+		"Stag": {
+			"file": "assets/creatures/quaternius/animals/Stag.gltf",
+			"bones": 38,
+			"packs": [
+				"own:Stag"
+			],
+			"clips": 13
+		},
+		"Swan_Tripo": {
+			"file": "assets/creatures/tripo/Swan_Tripo.glb",
+			"bones": 3,
+			"packs": [
+				"own:Swan_Tripo"
+			],
+			"clips": 3
+		},
+		"Warg_Tripo": {
+			"file": "assets/creatures/tripo/Warg_Tripo.glb",
+			"bones": 25,
+			"packs": [
+				"own:Warg_Tripo"
+			],
+			"clips": 12
+		},
+		"Werewolf_Tripo": {
+			"file": "assets/creatures/tripo/Werewolf_Tripo.glb",
+			"bones": 32,
+			"packs": [
+				"own:Werewolf_Tripo"
+			],
+			"clips": 12
+		},
+		"Wolf": {
+			"file": "assets/creatures/quaternius/animals/Wolf.gltf",
+			"bones": 51,
+			"packs": [
+				"own:Wolf"
+			],
+			"clips": 12
+		},
+		"m2m_bird": {
+			"file": "assets/animations/m2m_bird/",
+			"packs": [
+				"m2m_bird"
+			],
+			"clips": 5
+		},
+		"m2m_dragon": {
+			"file": "assets/animations/m2m_dragon/",
+			"packs": [
+				"m2m_dragon"
+			],
+			"clips": 5
+		},
+		"m2m_fox": {
+			"file": "assets/animations/m2m_fox/",
+			"packs": [
+				"m2m_fox"
+			],
+			"clips": 14
+		},
+		"m2m_horse": {
+			"file": "assets/animations/m2m_horse/",
+			"packs": [
+				"m2m_horse"
+			],
+			"clips": 14
+		},
+		"m2m_kaiju": {
+			"file": "assets/animations/m2m_kaiju/",
+			"packs": [
+				"m2m_kaiju"
+			],
+			"clips": 10
+		},
+		"m2m_shark": {
+			"file": "assets/animations/m2m_shark/",
+			"packs": [
+				"m2m_shark"
+			],
+			"clips": 7
+		},
+		"m2m_snake": {
+			"file": "assets/animations/m2m_snake/",
+			"packs": [
+				"m2m_snake"
+			],
+			"clips": 8
+		},
+		"m2m_spider": {
+			"file": "assets/animations/m2m_spider/",
+			"packs": [
+				"m2m_spider"
+			],
+			"clips": 10
+		}
+	}
+}

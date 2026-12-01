@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A large leafy shrub growing from a round pool of wet brown mud, side view, plain background. Dense rounded dull-green foliage on thick dark stems, muddy roots, glistening mud around the base. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "sway"
+   ],
+   "colours": [
+    "dull moss green",
+    "dark olive",
+    "mud brown",
+    "dark bark"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is a mob, so it may be a disguised creature or trap that the text does not reveal."
+   ],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "line:a large green shrub grows in the middle of a large pool of mud",
+    "names": [],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A large green shrub grows in the middle of a large pool of mud."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Central Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A large, leafy, dull-green shrub growing from the middle of a wide pool of brown mud. It has dense rounded foliage on thick dark stems, and the mud is slick and churned around its base.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "30608a529805",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large green shrub grows in the middle of a large pool of mud.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives a large green shrub in a pool of mud. The plain bush silhouette lacks both the mud and the bulk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-large-green-shrub-grows-in-the-middle-of-a-large-pool-of-mud",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large green shrub grows in the middle of a large pool of mud"
+ }
+}

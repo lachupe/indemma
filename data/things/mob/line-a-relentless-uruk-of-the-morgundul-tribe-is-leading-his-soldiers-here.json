@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A tall straight-limbed brutish warrior captain with swart brown skin and black hair, black iron helmet with cheek guards, crude black mail over dark leather, ragged dark red cloak, a broad curved scimitar in one hand and a black-painted round shield. Muted earthy colours, low-poly, one material per part.",
+   "build": "heavy",
+   "carries": [
+    "broad scimitar",
+    "black shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "command_shout"
+   ],
+   "colours": [
+    "black iron",
+    "dark red",
+    "swart brown",
+    "dark leather"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The Morgundul tribe's colours or sign are not described."
+   ],
+   "fit": "variant",
+   "height_m": 2.0,
+   "input": {
+    "key": "line:a relentless uruk of the morgundul tribe is leading his soldiers here",
+    "names": [],
+    "now": {
+     "archetype": "uruk",
+     "how": "name",
+     "model": "meshy/Uruk_Massive_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A relentless uruk of the Morgundul tribe is leading his soldiers here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Southern Mirkwood",
+     "the Gladden Fields"
+    ]
+   },
+   "look": "A tall, hard-faced uruk captain with swart skin and black hair. He wears a black iron helm with cheek-guards, mail over leather and a dark red rag cloak, and holds a broad scimitar and a black-painted shield. He stands straight and forward-leaning, like one driving others on. Variant of today's massive uruk: add the helm, cloak and shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bf85018d04c8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "leading his soldiers here",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The uruk body fits, and leading soldiers marks him as a captain, so he gets a helm, cloak and shield. The Morgundul are a tribe of MUME's own."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-relentless-uruk-of-the-morgundul-tribe-is-leading-his-soldiers-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a relentless uruk of the morgundul tribe is leading his soldiers here"
+ }
+}

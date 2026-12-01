@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "lonely"
+ ],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Slender man with pointed ears, long pale hair, sad downcast face, plain grey travelling cloak over muted green tunic, soft boots, empty hands, full body, neutral A-pose, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit"
+   ],
+   "colours": [
+    "grey",
+    "muted green",
+    "pale hair"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "The key 'lonely' looks like a truncated name; the mob is an elf."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "lonely",
+    "names": [
+     "A lonely"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A lonely, sad-looking elf is sitting here in deep thoughts."
+    ],
+    "side": "free",
+    "zones": [
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A sad-looking elf sitting lost in thought, slender, with long pale hair and downcast grey eyes. He wears a plain grey travelling cloak over a muted green tunic. Use the elf body in place of the blacksmith, with a sitting pose.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a10460840233",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lonely, sad-looking elf is sitting here in deep thoughts.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room shows a lonely, sad elf sitting deep in thought. The blacksmith matched by name is wrong, and the client's elf body suits him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lonely",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a lonely, sad-looking elf is sitting here in deep thoughts"
+ }
+}

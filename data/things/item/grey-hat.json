@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat of rough grey leather pieces stitched together, side view, plain background. The brim slopes downward at the front and curves upward at the back. A darker grey cloth band around the base of the crown. Visible seams, simple and sturdy.",
+   "category": "clothing",
+   "colours": [
+    "dusty grey",
+    "darker grey band"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "grey hat",
+    "keywords": [
+     "hat",
+     "grey"
+    ],
+    "names": [
+     "a grey hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat sewn from rough pieces of leather. Its wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown, and the stitched seams between the leather pieces are visible.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fc6b853cf285",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text details the brim shape, the rough stitched leather and the cloth hat band. It is clothing worn on the head, and no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey hat"
+ }
+}

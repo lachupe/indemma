@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small carved wooden figurine of a bear standing upright on its hind legs, forepaws raised, mouth open roaring, shallow carved fur strokes, smooth oiled warm brown wood with darker grain. Upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "warm brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a small wooden figurine, carved with exquisite care for the shape it\nresembles. The wood has been selected and treated to make the bear seem almost\nalive and breathing. Standing on its rear legs its mouth is open, as if a great\nroar is about to erupt.",
+    "key": "wooden bear",
+    "keywords": [
+     "toy",
+     "wooden",
+     "bear"
+    ],
+    "names": [
+     "a wooden bear"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small carved wooden figurine of a bear standing upright on its hind legs, forepaws raised and mouth open in a roar. The carving is fine, with fur shown in shallow cuts. The wood is smooth and oiled, warm brown with a darker grain.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "08547bca5f12",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Standing on its rear legs its mouth is open",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.06,
+    0.13
+   ],
+   "v": "iw-1",
+   "why": "The text names a small, finely carved wooden bear standing on its rear legs with its mouth open. It is a toy that is kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden bear"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a crude thick iron key, rough hammered uneven surface, lumpy ring head, jagged edges, irregular teeth, dull dark grey with rust spots, plain background, top view",
+   "category": "other",
+   "colours": [
+    "dull dark grey",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Who made it is not known; it may be orc work."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This key is roughly fashioned from metal, with an uneven surface and an unrefined shape. Its edges are jagged and its teeth are irregular, indicating it was made with minimal tools and skill. Despite its crude appearance, the key is sturdy and functional, suggesting it was designed for practical use rather than aesthetic appeal.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "crude metal key",
+    "keywords": [
+     "key",
+     "crude",
+     "metal"
+    ],
+    "names": [
+     "a crude metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A roughly hammered metal key with an uneven, lumpy surface and an unrefined shape. It has jagged edges and irregular teeth. It is sturdy and thick, with no decoration.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4fa2cd986407",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its edges are jagged and its teeth are irregular",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text calls it roughly fashioned, with jagged edges and irregular teeth. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crude-metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crude metal key"
+ }
+}

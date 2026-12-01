@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Squat crooked orc warrior, sallow grey-green skin, narrow cruel eyes, fangs, long arms, full body, neutral A-pose, plain background. Dented black iron cap-helm, crude blackened ring mail over dark leather, rough iron bracers, wrapped boots, curved notched sword. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "blackened iron",
+    "dark leather brown",
+    "sallow grey-green skin",
+    "soot black"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "key": "orkish warrior of the durghash",
+    "names": [
+     "An orkish warrior of the Durghash"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Goblin_Warrior.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orkish warrior of the Durghash is here, with a cruel glint in his eye."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Moria"
+    ]
+   },
+   "look": "A squat, swart Moria orc of the Durghash tribe, with a crooked frame, long arms and narrow cruel eyes. He wears crude black iron mail and a dented cap-helm and carries a curved notched blade. The current goblin warrior fits; use dull iron and leather tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/moria.md",
+       "git_blob": "3bc5c424e7586a0442c855b0525e313b07ba7f83",
+       "sha": "923c473136e6"
+      },
+      "painting": {
+       "file": "areas/moria.jpg",
+       "words_sha": "12a23408a7c7"
+      },
+      "zone": "Moria"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "09225e0a6bab",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0025",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with a cruel glint in his eye",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a plain orc warrior with only a cruel glint to set him apart, so the name-matched orc body serves as it is."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-warrior-of-the-durghash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish warrior of the durghash"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A stooped squat orc soldier, full body, neutral A-pose, swart grey-brown skin, crooked face, crude black iron helmet and plates, dark leather jerkin, holding a crude curved sword and small round iron-rimmed shield, low-poly, plain background",
+   "build": "stocky",
+   "carries": [
+    "crude curved sword",
+    "small iron-rimmed shield"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-brown skin",
+    "black iron",
+    "dark leather",
+    "dull rust"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The Standout goblin may be too small or too cartoonish to read as a soldier."
+   ],
+   "fit": "variant",
+   "height_m": 1.45,
+   "input": {
+    "key": "orkish soldier",
+    "names": [
+     "An orkish soldier"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Goblin_Warrior.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orkish soldier is here, patrolling the area."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "Use the goblin warrior body, recoloured from any bright green to swart grey-brown skin and re-geared in crude black iron and dark leather. He is a stooped mountain orc on patrol with a curved blade.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "515e6cfcb3df",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orkish soldier is here, patrolling the area.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Misty Mountain orcs are goblins in Tolkien, so the goblin body fits. Its colours must be made swart and muted."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-soldier",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish soldier"
+ }
+}

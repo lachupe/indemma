@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A heap of rubble 3 m across and 1.2 m tall, the bottom cut flat: grey dressed stone blocks, some squared with a worn edge and some broken, mixed with smaller rough stones and a few fragments of an old moulded cornice, grass and moss growing over the lower parts and a few small shrubs of green moss on top. No wall standing, no timber. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "Mannish/Dunedain old stonework",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "sides-look-r3: ruin pieces; FEAT.178 row \"rubble heap\"; breaches in ruined walls",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "Closes a breach in a ruined run and fills ruin interiors."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:rubble-heap-dressed",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-rubble-heap-dressed",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ed-16f6-7739-89ba-c1a08d2ab2e4",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2578552,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Rubble_Heap_Dressed.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-rubble-heap-dressed",
+   "md5": "3a5011986ebcdd9445831fea6d5f2364",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 2885 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/rubble-heap-dressed",
+   "sha256": "c520336c56c9172316be481dcc56925099a9a21b8510523c460028d81db3bd43",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

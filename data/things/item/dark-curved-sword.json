@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A curved single-edged sword of blackened hammered iron widening toward the tip, plain iron crossguard, grip wrapped in black leather, dull dark surface with hammer marks, about 85 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "blackened iron",
+    "dark grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "Without any description its culture, guard and ornament are unknown."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "damage": 9.2,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Eff vs spell"
+    ],
+    "key": "dark curved sword",
+    "keywords": [],
+    "names": [
+     "dark curved sword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 132
+   },
+   "kit": "curved",
+   "look": "A one-handed curved blade of darkened iron, single-edged and broad toward the tip. It has a plain iron crossguard and a grip bound in black leather. The surface is hammered and dull.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9347e39f1827",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark curved sword",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.14,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look rests only on its name, which the curved kit fits once darkened. Its anti-good flag hints at orc or Mordor make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-curved-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark curved sword"
+ }
+}

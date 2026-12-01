@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A wary middle-aged innkeeper, short dark hair, stubble, narrowed eyes, off-white linen shirt with rolled sleeves, brown wool waistcoat, long stained tan apron, dark trousers, leather shoes, a rag in one hand and a pewter mug in the other. Low-poly, muted earth tones.",
+   "build": "average",
+   "carries": [
+    "cloth",
+    "pewter mug"
+   ],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "undyed linen",
+    "brown wool",
+    "stained tan apron",
+    "pewter grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A suspicious Innkeeper watches you carefully as you enter, wondering whether to give you a room."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A middle-aged man of the lonely road, wary-eyed and unshaven, with short dark hair. He wears a linen shirt with rolled sleeves, a brown wool waistcoat and a long stained apron. He holds a cloth and a pewter mug and stands with a narrow, guarded look. Use the Blacksmith body with innkeeper colours and gear and no hammer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "268d880d371b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A suspicious Innkeeper watches you carefully as you enter",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An innkeeper on the empty East Road, likely at a lonely wayside inn, suspicious of strangers; the civilian Blacksmith body fits if it is given an apron and a mug."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-suspicious-innkeeper-watches-you-carefully-as-you-enter-wondering-whether-to-give-you-a-room",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large flat slab of natural honeycomb, upright, side view, plain white background. Hexagonal wax cells in golden yellow, some filled with amber honey, with honey dripping from the ragged bottom edge. Soft matte wax surface, natural muted colours.",
+   "category": "other",
+   "colours": [
+    "golden yellow",
+    "amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a large golden honeycomb with the soft sticky feel of wax, dripping with sweet honey.",
+    "identify": "food",
+    "key": "sticky honeycomb",
+    "keywords": [
+     "honeycomb",
+     "honey"
+    ],
+    "names": [
+     "a sticky honeycomb"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A large slab of golden wax honeycomb with hexagonal cells, some of them open. Honey drips from its broken lower edge.",
+   "material": [
+    "wax",
+    "honey"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b7e319ddac52",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large golden honeycomb with the soft sticky feel of wax",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.18,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text states a large golden honeycomb dripping with honey. It is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sticky-honeycomb",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sticky honeycomb"
+ }
+}

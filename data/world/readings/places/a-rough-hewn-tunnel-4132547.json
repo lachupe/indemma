@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "a-rough-hewn-tunnel-4132547",
+ "space": "space:a-rough-hewn-tunnel",
+ "bundle_hash": "dc8d0d3d8e89",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A natural crevice under the western edge of a plateau, widened by chisels into a narrow tunnel, entered by a crude stair and a large stone trapdoor in its roof. The floor slopes down eastward into a carefully carved round chamber with a domed, soot-blackened ceiling, runes, a painted red lidless eye and a black altar: a shrine of the Eye, a dead end.",
+ "kind": "cave shrine",
+ "rooms": [
+  {
+   "key": "mume:1892528",
+   "name": "A Rough-hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a large stone trapdoor in the roof"
+  },
+  {
+   "key": "mume:13505003",
+   "name": "A Domed Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a domed ceiling has been carved"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The floor slopes downward to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1892528",
+   "exit": "up",
+   "to": "At the Edge of a Plateau",
+   "what": "a crude stair up the northern wall to a stone trapdoor in the roof"
+  }
+ ],
+ "doubts": [
+  "The tunnel floor slopes down eastward to the domed chamber but no text says by how much; it is kept on one level, and a second look could lower the chamber a step if the drawing wants the slope.",
+  "The tunnel is a natural crevice enlarged by chisels (natural high up, worked near the floor); it is written hewn, and the drawing may want natural rock above and chisel-worked walls below.",
+  "The trapdoor exit up to the plateau is drawn straight over the tunnel, but how deep the tunnel lies under the plateau's edge the text does not say."
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Graceful young elf woman, neutral A-pose, full body, plain background. Long fair hair, gentle face, pointed ears. Simple pale green ankle-length dress, undyed linen apron, soft grey shoes. Holds a plain clay pitcher. Low-poly style.",
+   "build": "slight",
+   "carries": [
+    "clay pitcher"
+   ],
+   "clips": [
+    "work",
+    "sew"
+   ],
+   "colours": [
+    "pale leaf green",
+    "undyed linen",
+    "soft grey"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "The current Fire_Elf body may not be female."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "lovely elven maid",
+    "names": [
+     "A lovely elven maid"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A lovely elven maid is serving beverages here.",
+     "A lovely elven maid is working as a seamstress here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "Rivendell",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A graceful young elf woman with long fair hair, in a simple pale green dress with a linen apron. She serves beverages or sews, and holds a pitcher. Recolour Fire_Elf, or use a female elf body.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "59e9b015338b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "serving beverages here",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Her room lines show her serving beverages and working as a seamstress, so she gets simple working dress on today's elf body, recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lovely-elven-maid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lovely elven maid"
+ }
+}

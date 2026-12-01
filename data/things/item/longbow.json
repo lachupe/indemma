@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall plain longbow of reddish-brown wood, slender limbs tapering to both tips, taut pale string tied with knots at each end, thicker sturdy grip in the middle wrapped with cord, smooth and undecorated, upright side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "reddish brown",
+    "dark brown",
+    "pale string"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "elven huntsman (elf)",
+     "skilled fletcher (?)"
+    ],
+    "consider": {
+     "accuracy": "excellent",
+     "damage": "average",
+     "speed": "fast",
+     "weight_words": "four pounds"
+    },
+    "description": "Spanning the height of a small man and made of reddish-brown wood, it has a taut string tied with knots on both ends and a sturdy grip in the middle.",
+    "identify": "missile weapon",
+    "key": "longbow",
+    "keywords": [
+     "longbow",
+     "bow",
+     "fweapon"
+    ],
+    "names": [
+     "a longbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 165
+   },
+   "kit": "bow",
+   "look": "A tall, simple self bow of reddish-brown wood that tapers evenly toward both tips. The string is tied off with knots at each end. A thickened, sturdy grip sits in the middle, perhaps bound with a little cord. It is smooth and plain, lightly used.",
+   "material": [
+    "wood",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f45705a0e2c4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of reddish-brown wood",
+   "shown": "on back",
+   "size_m": [
+    1.5,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "It is a plain wooden longbow about the height of a small man, which the stock bow kit covers. It is carried by elven huntsmen, but the text gives it no special look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:longbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "longbow"
+ }
+}

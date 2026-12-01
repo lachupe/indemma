@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain sleeveless waist-length vest of deep brown silk with a soft sheen, closed down the front with small dull bronze buttons, without pattern. Shown alone, upright, front view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "deep brown",
+    "dull bronze"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour and the fastening are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "plain vest",
+    "keywords": [
+     "vest",
+     "plain"
+    ],
+    "names": [
+     "a plain vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain sleeveless vest of fine silk, cut to the waist and closed down the front. It is a single colour with a soft sheen. It is well kept but aged at the seams.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f148d67f5c12",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it fine, expensive silk, and the name makes it plain. Garments have no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain vest"
+ }
+}

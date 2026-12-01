@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge two-handed war mattock, side view, plain background. A long straight steel shaft with a massive angular steel head: a broad flat adze blade on one side, a heavy square hammer face on the other. A short carved dark reddish-brown wooden grip at the lower end. Small angular runes cut into the head, shaft and wooden grip. Heavy, plain, well-made.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark reddish-brown mahogany",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The exact shape of the head is not given; a classic adze-and-hammer mattock head is assumed."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "catastrophic",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "crushing",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 17.0,
+    "description": "You judge the steel shaft of this huge weapon to be at least five feet long. A massive head of polished annealed steel is fitted to the head of the shank and a foot long hilt of carved mahogany is fitted to the other. Dwarven runes adorn the weapon, carved into the wood of the handle, the gleaming steel of the shaft, and tempered steel of the weighty head.",
+    "flags": [
+     "Magic",
+     "Eff vs metal/spell"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "war mattock",
+    "keywords": [
+     "mattock",
+     "war",
+     "tweapon"
+    ],
+    "names": [
+     "a war mattock"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 393
+   },
+   "kit": "hammer",
+   "look": "A huge two-handed mattock with a long steel shaft and a massive steel head: a broad flat adze blade on one side and a heavy pick or hammer face on the other. A foot-long hilt of carved dark mahogany caps the lower end. Angular dwarven runes are cut into the head, the shaft and the wooden handle, all of it well-made and kept polished.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9e4ac2399281",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dwarven runes adorn the weapon, carved into the wood of the handle",
+   "shown": "on back",
+   "size_m": [
+    1.8,
+    0.4,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names a five-foot steel shaft, a massive steel head, a mahogany hilt and carved dwarven runes, so it gets a model of its own. The hammer kit is the closest stock shape; the magic is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:war-mattock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "war mattock"
+ }
+}

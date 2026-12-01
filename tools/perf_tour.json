@@ -1,0 +1,62 @@
+{
+	"about": "PERF.1, the load test tour's route: map room ids (tools/store_paths.py map). The first leg is the spawn; each later leg starts with a relocation. A leg with \"to\" walks the shortest way from start to there (a road from A to B), otherwise \"rooms\" steps to the least-walked neighbour. Times in seconds. Without --legs the tour runs the road legs; the \"extra\" legs (town wanders) only when named. A step every 0.25 s, as a player spamming moves (the user, 2026-11-21).",
+	"arrive_s": 30,
+	"step_s": 0.25,
+	"settle_s": 15,
+	"stay_s": 10,
+	"legs": [
+		{
+			"name": "blue_mountains",
+			"start": "39",
+			"rooms": 20,
+			"what": "Trader's Way, the dwarves' halls in the Blue Mountains",
+			"extra": true
+		},
+		{
+			"name": "shire",
+			"start": "2432",
+			"rooms": 20,
+			"what": "Hobbiton Central",
+			"extra": true
+		},
+		{
+			"name": "east_of_bree",
+			"start": "117089",
+			"rooms": 20,
+			"what": "Old East Road",
+			"extra": true
+		},
+		{
+			"name": "mirkwood",
+			"start": "8778",
+			"rooms": 20,
+			"what": "Old Forest Road through Mirkwood",
+			"extra": true
+		},
+		{
+			"name": "fangorn",
+			"start": "20326",
+			"rooms": 20,
+			"what": "Fangorn Forest",
+			"extra": true
+		},
+		{
+			"name": "road_bree_last_bridge",
+			"start": "120214",
+			"to": "5549",
+			"what": "Outside the East Gate of Bree to the Last Bridge (~123 rooms, the user 2026-11-21: walks in the open, not in miniatures)"
+		},
+		{
+			"name": "road_trollshaws_brolg",
+			"start": "6054",
+			"to": "15932",
+			"what": "Dark Warped Woods above the Troll Warrens south past the moors' edge to Brolg's altar (~61 rooms, the user 2026-11-21)"
+		},
+		{
+			"name": "road_crack_mirkwood",
+			"start": "105926",
+			"to": "115460",
+			"what": "A Narrow Crack in the Central Anduin Vale to the Gloomy Hillock on Southern Mirkwood's eastern edge"
+		}
+	]
+}

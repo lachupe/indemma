@@ -1,0 +1,796 @@
+{
+	"_comment": "The Meshy community kit Arcane Workshop (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "arcane-workshop",
+	"culture": "A Meshy kit of 101 small props from a wizard's dungeon workshop: arched stone and iron-barred gates, mossy ruined stone blocks and carved columns, wooden crates and banded barrels, hanging lanterns and torch goblets, chains and winches, plus alchemical items (flasks, tomes, violet orbs, glowing crystals, a cauldron). Style is dark arcane/dungeon with bronze, iron and old oak, in a single consisten",
+	"source_file": {
+		"path": "kit-arcane-workshop/download.glb",
+		"name": "download.glb"
+	},
+	"split": {
+		"merge": [],
+		"drop": [
+			30,
+			44,
+			49,
+			54,
+			72
+		]
+	},
+	"dest": "assets/props/meshy-arcane-workshop",
+	"piece_prefix": "arcane_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-arcane-workshop",
+		"name": "Meshy community kit: Arcane Workshop",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-arcane-workshop/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Door_Arch_Stone_1",
+			"piece": "door_arch_stone_1",
+			"what": "stone-framed pointed arch with a planked, iron-strapped door",
+			"culture": "general"
+		},
+		"2": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Door_Arch_Stone_2",
+			"piece": "door_arch_stone_2",
+			"what": "stone-framed pointed arch with a planked, iron-strapped door",
+			"culture": "general"
+		},
+		"3": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Door_Arch_Stone_3",
+			"piece": "door_arch_stone_3",
+			"what": "stone-framed pointed arch with a planked, iron-strapped door",
+			"culture": "general"
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Door_Arch_Stone_4",
+			"piece": "door_arch_stone_4",
+			"what": "stone-framed pointed arch with a planked, iron-strapped door",
+			"culture": "general"
+		},
+		"5": {
+			"name": "Arcane_Ruin_Stack_Low",
+			"piece": "ruin_stack_low",
+			"what": "crumbling stack of mossy dressed stone blocks, a broken wall or pier",
+			"culture": "general"
+		},
+		"6": {
+			"name": "Arcane_Gate_Arch_Barred_1",
+			"piece": "gate_arch_barred_1",
+			"what": "stone-framed pointed arch closed by an iron-barred grille (cell or dungeon gate)",
+			"culture": "general"
+		},
+		"7": {
+			"name": "Arcane_Ruin_Stack_Tall_Stepped",
+			"piece": "ruin_stack_tall_stepped",
+			"what": "crumbling stack of mossy dressed stone blocks, a broken wall or pier",
+			"culture": "general"
+		},
+		"8": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Arcane_Gate_Arch_Barred_2",
+			"piece": "gate_arch_barred_2",
+			"what": "stone-framed pointed arch closed by an iron-barred grille (cell or dungeon gate)",
+			"culture": "general"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Crystal_Cluster_Cyan",
+			"piece": "crystal_cluster_cyan",
+			"what": "cluster of glowing cyan crystals",
+			"culture": "arcane"
+		},
+		"10": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Table_Alchemy_Small",
+			"piece": "table_alchemy_small",
+			"what": "small low wooden table with iron-bound feet and a green-stained top",
+			"culture": "arcane"
+		},
+		"11": {
+			"name": "Arcane_Gate_Arch_Barred_3",
+			"piece": "gate_arch_barred_3",
+			"what": "stone-framed pointed arch closed by an iron-barred grille (cell or dungeon gate)",
+			"culture": "general"
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Crystal_Cluster_Purple",
+			"piece": "crystal_cluster_purple",
+			"what": "cluster of purple crystals",
+			"culture": "arcane"
+		},
+		"13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Seal_Disc_Bronze",
+			"piece": "seal_disc_bronze",
+			"what": "round verdigris bronze disc with an engraved arcane sigil (wall plaque or floor seal) (guess)",
+			"culture": "arcane"
+		},
+		"14": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Arcane_Gate_Arch_Barred_4",
+			"piece": "gate_arch_barred_4",
+			"what": "stone-framed pointed arch closed by an iron-barred grille (cell or dungeon gate)",
+			"culture": "general"
+		},
+		"15": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Tome_Gem_Clasp",
+			"piece": "tome_gem_clasp",
+			"what": "thick bronze-bound tome or slab with a green gem clasp and a small crystal growth",
+			"culture": "arcane"
+		},
+		"16": {
+			"name": "Arcane_Gate_Arch_Barred_5",
+			"piece": "gate_arch_barred_5",
+			"what": "stone-framed pointed arch closed by an iron-barred grille (cell or dungeon gate)",
+			"culture": "general"
+		},
+		"17": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Tome_Brass",
+			"piece": "tome_brass",
+			"what": "thick brass-bound tome lying flat",
+			"culture": "arcane"
+		},
+		"18": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Orb_Stand_Violet",
+			"piece": "orb_stand_violet",
+			"what": "large dark violet glass orb on a small iron stand",
+			"culture": "arcane"
+		},
+		"19": {
+			"name": "Arcane_Grille_Wide",
+			"piece": "grille_wide",
+			"what": "wide iron-barred grille in a wooden frame (cage front or fence panel)",
+			"culture": "general"
+		},
+		"20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Flasks_Trio",
+			"piece": "flasks_trio",
+			"what": "three corked glass flasks, two brown and one round violet",
+			"culture": "general"
+		},
+		"21": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Handcart_Small",
+			"piece": "handcart_small",
+			"what": "small two-wheeled hand cart with iron hooks, empty",
+			"culture": "general"
+		},
+		"23": {
+			"name": "Arcane_Barrel_Banded_A",
+			"piece": "barrel_banded_a",
+			"what": "iron-banded wooden barrel",
+			"culture": "general"
+		},
+		"24": {
+			"name": "Arcane_Barrel_Banded_B",
+			"piece": "barrel_banded_b",
+			"what": "iron-banded wooden barrel",
+			"culture": "general"
+		},
+		"25": {
+			"name": "Arcane_Column_Carved_A",
+			"piece": "column_carved_a",
+			"what": "fluted stone column with a carved rune band under the capital, mossy plinth",
+			"culture": "general"
+		},
+		"27": {
+			"name": "Arcane_Barrel_Banded_C",
+			"piece": "barrel_banded_c",
+			"what": "iron-banded wooden barrel",
+			"culture": "general"
+		},
+		"28": {
+			"name": "Arcane_Crate_Small",
+			"piece": "crate_small",
+			"what": "small plank crate with cross brace",
+			"culture": "general"
+		},
+		"29": {
+			"name": "Arcane_Column_Carved_B",
+			"piece": "column_carved_b",
+			"what": "fluted stone column with a carved rune band under the capital, mossy plinth",
+			"culture": "general"
+		},
+		"31": {
+			"name": "Arcane_Barrel_Banded_D",
+			"piece": "barrel_banded_d",
+			"what": "iron-banded wooden barrel",
+			"culture": "general"
+		},
+		"32": {
+			"name": "Arcane_Crate_Carved_Wide",
+			"piece": "crate_carved_wide",
+			"what": "wide wooden crate with carved relief panels",
+			"culture": "general"
+		},
+		"33": {
+			"name": "Arcane_Ruin_Stack_Tall_Narrow",
+			"piece": "ruin_stack_tall_narrow",
+			"what": "crumbling stack of mossy dressed stone blocks, a broken wall or pier",
+			"culture": "general"
+		},
+		"34": {
+			"name": "Arcane_Crates_Pair",
+			"piece": "crates_pair",
+			"what": "two braced wooden crates joined together",
+			"culture": "general"
+		},
+		"35": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Crate_Rune_Panel",
+			"piece": "crate_rune_panel",
+			"what": "wooden crate with an engraved rune panel and round bosses",
+			"culture": "arcane"
+		},
+		"36": {
+			"name": "Arcane_Ruin_Stack_Corner",
+			"piece": "ruin_stack_corner",
+			"what": "crumbling stack of mossy dressed stone blocks, a broken wall or pier",
+			"culture": "general"
+		},
+		"38": {
+			"name": "Arcane_Block_Pile_38",
+			"piece": "block_pile_38",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"39": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Cabinet_Narrow",
+			"piece": "cabinet_narrow",
+			"what": "narrow carved wooden cabinet or box standing on end",
+			"culture": "general"
+		},
+		"40": {
+			"name": "Arcane_Block_Pile_40",
+			"piece": "block_pile_40",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"41": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Torch_Hand",
+			"piece": "torch_hand",
+			"what": "hand torch with a flame, bound wooden haft",
+			"culture": "general"
+		},
+		"43": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Panel_Carved_Tall",
+			"piece": "panel_carved_tall",
+			"what": "tall carved wooden panel with a relief figure",
+			"culture": "general"
+		},
+		"45": {
+			"name": "Arcane_Block_Pile_45",
+			"piece": "block_pile_45",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"46": {
+			"name": "Arcane_Candelabra",
+			"piece": "candelabra",
+			"what": "five-branch bare iron candelabra on a round foot",
+			"culture": "general"
+		},
+		"47": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Flasks_On_Dish",
+			"piece": "flasks_on_dish",
+			"what": "two tall pale flasks standing on a dish",
+			"culture": "general"
+		},
+		"48": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Torch_Goblet_A",
+			"piece": "torch_goblet_a",
+			"what": "small goblet-shaped torch holder with a flame",
+			"culture": "general"
+		},
+		"53": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Orb_Stand_Violet_B",
+			"piece": "orb_stand_violet_b",
+			"what": "large dark violet glass orb on a small iron stand (twin of the other)",
+			"culture": "arcane"
+		},
+		"55": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Fire_Cage_Hanging_A",
+			"piece": "fire_cage_hanging_a",
+			"what": "hanging iron basket with burning embers on a ring",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "brazier",
+				"width": 0.6,
+				"height": 0.9,
+				"at": 0.3
+			}
+		},
+		"56": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Flasks_Tray",
+			"piece": "flasks_tray",
+			"what": "tall teal flask with small red and violet bottles on a round tray",
+			"culture": "arcane"
+		},
+		"57": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Cauldron_Trivet",
+			"piece": "cauldron_trivet",
+			"what": "black iron cauldron with a side handle on a three-footed trivet",
+			"culture": "general"
+		},
+		"58": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Pelt_Roll_Bench",
+			"piece": "pelt_roll_bench",
+			"what": "rolled pelt or fleece on a plank bench (guess)",
+			"culture": "general"
+		},
+		"59": {
+			"name": "Arcane_Chain_Long_A",
+			"piece": "chain_long_a",
+			"what": "long thin chain with a ring end",
+			"culture": "general",
+			"hangs": true
+		},
+		"60": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Winch_Drum",
+			"piece": "winch_drum",
+			"what": "iron-framed winch drum with a crank, on a base plate",
+			"culture": "general"
+		},
+		"61": {
+			"name": "Arcane_Column_Carved_C",
+			"piece": "column_carved_c",
+			"what": "fluted stone column with a carved rune band under the capital, mossy plinth",
+			"culture": "general"
+		},
+		"62": {
+			"name": "Arcane_Barrel_Small_A",
+			"piece": "barrel_small_a",
+			"what": "small iron-banded cask",
+			"culture": "general"
+		},
+		"63": {
+			"name": "Arcane_Column_Drum_A",
+			"piece": "column_drum_a",
+			"what": "broken stump of a round column on a mossy base",
+			"culture": "general"
+		},
+		"64": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Banners_Pair",
+			"piece": "banners_pair",
+			"what": "two hanging banners, red and black, with gold arcane sigils",
+			"culture": "arcane"
+		},
+		"65": {
+			"name": "Arcane_Barrel_Small_B",
+			"piece": "barrel_small_b",
+			"what": "small iron-banded cask",
+			"culture": "general"
+		},
+		"66": {
+			"name": "Arcane_Column_Drum_B",
+			"piece": "column_drum_b",
+			"what": "broken stump of a round column on a mossy base",
+			"culture": "general"
+		},
+		"67": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Skull_Horned",
+			"piece": "skull_horned",
+			"what": "horned beast skull mounted on a stand",
+			"culture": "general"
+		},
+		"68": {
+			"name": "Arcane_Block_Pile_68",
+			"piece": "block_pile_68",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"69": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Winch_Chain_Pillar",
+			"piece": "winch_chain_pillar",
+			"what": "winch with a long chain running to a crank pillar (two machines fused)",
+			"culture": "general"
+		},
+		"70": {
+			"name": "Arcane_Block_Pile_70",
+			"piece": "block_pile_70",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"71": {
+			"name": "Arcane_Chain_Hanging_A",
+			"piece": "chain_hanging_a",
+			"what": "short length of heavy chain ending in a ring",
+			"culture": "general",
+			"hangs": true
+		},
+		"73": {
+			"name": "Arcane_Block_Pile_73",
+			"piece": "block_pile_73",
+			"what": "short pile of mossy cut stone blocks on a flagged base",
+			"culture": "general"
+		},
+		"74": {
+			"name": "Arcane_Chain_Hanging_B",
+			"piece": "chain_hanging_b",
+			"what": "short length of heavy chain ending in a ring",
+			"culture": "general",
+			"hangs": true
+		},
+		"75": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Brazier_Goblet_Tall",
+			"piece": "brazier_goblet_tall",
+			"what": "tall goblet brazier with a big flame",
+			"culture": "general"
+		},
+		"76": {
+			"name": "Arcane_Chain_Hanging_C",
+			"piece": "chain_hanging_c",
+			"what": "short length of heavy chain ending in a ring",
+			"culture": "general",
+			"hangs": true
+		},
+		"77": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Crank_Pillar",
+			"piece": "crank_pillar",
+			"what": "ribbed bronze pillar with a hand crank",
+			"culture": "arcane"
+		},
+		"79": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Flask_Green_Large",
+			"piece": "flask_green_large",
+			"what": "large teal-green glass flask",
+			"culture": "general"
+		},
+		"80": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Lantern_Standing",
+			"piece": "lantern_standing",
+			"what": "lit lantern on a stemmed foot",
+			"culture": "general"
+		},
+		"81": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Torch_Goblet_B",
+			"piece": "torch_goblet_b",
+			"what": "small goblet-shaped torch holder with a flame",
+			"culture": "general"
+		},
+		"83": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Goblet_Potion_Hanging",
+			"piece": "goblet_potion_hanging",
+			"what": "goblet holding a teal potion, with a hanging ring",
+			"culture": "arcane",
+			"hangs": true
+		},
+		"84": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Post_Finial",
+			"piece": "post_finial",
+			"what": "tall bronze finial-topped bollard (guess)",
+			"culture": "general"
+		},
+		"85": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_A",
+			"piece": "lantern_hanging_a",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"86": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_B",
+			"piece": "lantern_hanging_b",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"87": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_C",
+			"piece": "lantern_hanging_c",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"88": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Gear_Post",
+			"piece": "gear_post",
+			"what": "iron upright gear housing on a base plate (guess)",
+			"culture": "general"
+		},
+		"89": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_D",
+			"piece": "lantern_hanging_d",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"90": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Fire_Cage_Hanging_B",
+			"piece": "fire_cage_hanging_b",
+			"what": "hanging iron basket with burning embers on a ring",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "brazier",
+				"width": 0.6,
+				"height": 0.9,
+				"at": 0.3
+			}
+		},
+		"91": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Flask_On_Jar",
+			"piece": "flask_on_jar",
+			"what": "teal flask with horned neck on a ribbed jar",
+			"culture": "arcane"
+		},
+		"92": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Wheel_Stand",
+			"piece": "wheel_stand",
+			"what": "spoked iron wheel with a handle on a block stand",
+			"culture": "general"
+		},
+		"93": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_E",
+			"piece": "lantern_hanging_e",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"94": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Fire_Cage_Hanging_C",
+			"piece": "fire_cage_hanging_c",
+			"what": "hanging iron basket with burning embers on a ring",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "brazier",
+				"width": 0.6,
+				"height": 0.9,
+				"at": 0.3
+			}
+		},
+		"95": {
+			"name": "Arcane_Chain_Long_B",
+			"piece": "chain_long_b",
+			"what": "long thin chain with a ring end",
+			"culture": "general",
+			"hangs": true
+		},
+		"96": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Jar_Hanging",
+			"piece": "lantern_jar_hanging",
+			"what": "hanging dark barrel-shaped lantern or jar on a ring",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"97": {
+			"name": "Arcane_Chain_Long_C",
+			"piece": "chain_long_c",
+			"what": "long thin chain with a ring end",
+			"culture": "general",
+			"hangs": true
+		},
+		"98": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_F",
+			"piece": "lantern_hanging_f",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"99": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Lantern_Hanging_G",
+			"piece": "lantern_hanging_g",
+			"what": "hanging iron lantern with a ring and a warm glow",
+			"culture": "general",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.3,
+				"height": 0.4,
+				"at": 0.2
+			}
+		},
+		"100": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Arcane_Lantern_Green_Gem",
+			"piece": "lantern_green_gem",
+			"what": "lantern hung under a glowing green gem on a chain",
+			"culture": "arcane",
+			"hangs": true
+		},
+		"101": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arcane_Pole_Pommel",
+			"piece": "pole_pommel",
+			"what": "long iron pole with a round weighted foot, a staff or lamp post (guess)",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"barrel": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						23,
+						24,
+						27,
+						31,
+						62,
+						65
+					]
+				}
+			],
+			"why": "the Arcane Workshop kit"
+		},
+		"candle_stand": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						46
+					]
+				}
+			],
+			"why": "the Arcane Workshop kit"
+		},
+		"column": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						25,
+						29,
+						61
+					]
+				}
+			],
+			"why": "the Arcane Workshop kit"
+		},
+		"crate": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						28,
+						32,
+						34
+					]
+				}
+			],
+			"why": "the Arcane Workshop kit; the pair of braced crates too (2026-10-08), held to the kind's widest"
+		},
+		"portcullis": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [6, 11, 16, 19]
+				}
+			],
+			"why": "the Arcane Workshop kit"
+		},
+		"stone_blocks": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						38,
+						40,
+						45,
+						68,
+						70,
+						73
+					]
+				}
+			],
+			"why": "six piles of cut blocks"
+		},
+		"ruins": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						36,
+						5
+					],
+					"widest": 1.2
+				},
+				{
+					"index": 1,
+					"items": [
+						33,
+						7
+					],
+					"widest": 1.4
+				},
+				{
+					"index": 2,
+					"items": [
+						63,
+						66
+					],
+					"widest": 1.0
+				}
+			],
+			"why": "four crumbling stacks of dressed blocks and two column drums"
+		},
+		"shackles": {
+			"pieces": [
+				{
+					"items": [
+						71,
+						74,
+						76,
+						59,
+						95,
+						97
+					],
+					"height": 0.95,
+					"hang": 1.75,
+					"dx": -0.32,
+					"mount": "plate"
+				},
+				{
+					"items": [
+						71,
+						74,
+						76,
+						59,
+						95,
+						97
+					],
+					"height": 0.95,
+					"hang": 1.75,
+					"dx": 0.32,
+					"mount": "plate"
+				}
+			],
+			"why": "the Arcane Workshop kit's six chains in place of the built irons, a pair hung from plates on the wall (`hang`: the height of their tops, docs/meshy-kits.md \"Hung at a wall\"); an orc hold's are the Demon Dungeon Wall kit's hook chains (its `orcish` and `trollish` looks, by hand)"
+		}
+	}
+}

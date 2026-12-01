@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-24-fornost-parts-chatgpt.md",
+   "category": "building",
+   "when": "2026-11-24"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:fornost-square-well",
+ "jobs": [
+  {
+   "at": "2026-11-24",
+   "job": "keep/meshy/fornost-parts",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from picture 020",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "square-well.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 4.84 (8.00 x 8.00 x 4.84 m); never cut",
+    "path": "assets/props/meshy-icons/Fornost_Square_Well.glb",
+    "piece": "fornost_square_well",
+    "when": "2026-11-24"
+   },
+   "job": "keep/meshy/fornost-parts",
+   "triangles": 4555,
+   "verdict": "installed",
+   "why": "a part of the numenorean-ashlar kit (its buildings, for later ruins too), first used by Fornost"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user (ChatGPT)",
+   "file": "keep/meshy/fornost-parts/020-fornost-square-well.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "a small square of worn pale flagstones with an old round well under a timber frame, barrels and a stone trough"
+}

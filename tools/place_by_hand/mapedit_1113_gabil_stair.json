@@ -1,0 +1,70 @@
+{
+	"name": "mapedit-1113-gabil-stair",
+	"who": "the user, 2026-11-02 (mapedit batch 1113: MAPEDIT.569)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:18059",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"at": [
+				23.0,
+				-42.0,
+				-1
+			],
+			"was": [
+				23.0,
+				-42.0,
+				-2
+			],
+			"evidence": "MAPEDIT.569 (the user, 2026-11-02, at Gabil Felak 61: \"there should be no wall in the souther direction. There is an exit. room south should be literally south and the exit S U should be south UP from it. two storeys, two levels. The room S U is on its own level but room east of it should gradually go back down to the normal level we are at in this room. So, S U then one east is a bit lower, one more east is again lower and one more south is back to the 'ground' level.\"): Base of a Spiral Staircase 18059, the room south of Gabil Felak 61, on 61's own level (storey -1) directly south of it, so 61's south side is open (its way south) and no storey-high wall stands there; the stair rises from it. Undo: drop this line (spec mapedit-1113-gabil-stair)"
+		},
+		{
+			"room": "map:48",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"at": [
+				23.0,
+				-42.0,
+				0
+			],
+			"was": [
+				23.0,
+				-42.0,
+				-1
+			],
+			"evidence": "MAPEDIT.569 (the user, 2026-11-02, at Gabil Felak 61: \"there should be no wall in the souther direction. There is an exit. room south should be literally south and the exit S U should be south UP from it. two storeys, two levels. The room S U is on its own level but room east of it should gradually go back down to the normal level we are at in this room. So, S U then one east is a bit lower, one more east is again lower and one more south is back to the 'ground' level.\"): Top of a Spiral Staircase 48, the way up from 18059 (S U), on a level of its own, one storey over 61 and over the room under it. Undo: drop this line (spec mapedit-1113-gabil-stair)"
+		},
+		{
+			"room": "map:97311",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"was": [
+				24.0,
+				-42.0,
+				-1
+			],
+			"fields": {
+				"elevation": 3.1
+			},
+			"evidence": "MAPEDIT.569 (the user, 2026-11-02, at Gabil Felak 61: \"there should be no wall in the souther direction. There is an exit. room south should be literally south and the exit S U should be south UP from it. two storeys, two levels. The room S U is on its own level but room east of it should gradually go back down to the normal level we are at in this room. So, S U then one east is a bit lower, one more east is again lower and one more south is back to the 'ground' level.\"): Dum Khazdul 97311, east of the stair's top, a bit lower: 3.1 over the ground level (the top is 4.6), the first step back down. Undo: drop this line (spec mapedit-1113-gabil-stair)"
+		},
+		{
+			"room": "map:97310",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"was": [
+				25.0,
+				-42.0,
+				-1
+			],
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "MAPEDIT.569 (the user, 2026-11-02, at Gabil Felak 61: \"there should be no wall in the souther direction. There is an exit. room south should be literally south and the exit S U should be south UP from it. two storeys, two levels. The room S U is on its own level but room east of it should gradually go back down to the normal level we are at in this room. So, S U then one east is a bit lower, one more east is again lower and one more south is back to the 'ground' level.\"): Dum Khazdul 97310, the next east, lower again: 1.5 over the ground level. Undo: drop this line (spec mapedit-1113-gabil-stair)"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		61,
+		62,
+		97309,
+		119449
+	]
+}

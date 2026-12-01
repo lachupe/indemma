@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "stated",
+   "brief": "A giant lizard, side view, full body, plain background. Long low body about nine metres long on four splayed clawed legs, long thick tail, wide flat head with open maw showing a double row of sharp pointed teeth. Thick scaly hide in red-brown and dark brown bands. Low-poly, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_tail"
+   ],
+   "colours": [
+    "red-brown",
+    "dark umber",
+    "dusty ochre",
+    "bone white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "giant lizard",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It is a thirty foot long lizard, with a double set of sharply pointed teeth protruding from its wide maw. Its striped\nred-brown skin can probably protect it from the fiercest heat.",
+     "kind": "snake",
+     "level": "12",
+     "sex": "neuter"
+    },
+    "names": [
+     "A giant lizard",
+     "a giant lizard"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "reptile",
+    "room": [
+     "A hungry-looking giant lizard is slithering towards you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lhun Valley",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A huge lizard some nine metres long, low-slung on four splayed legs, with a long heavy tail. The wide flat maw shows a double row of sharp pointed teeth. The thick scaly hide is striped in alternating red-brown and darker brown bands. It slithers forward with its head low.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2dad67e823ed",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thirty foot long lizard, with a double set of sharply pointed teeth",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a thirty-foot lizard with double teeth and striped red-brown skin. The Frog model the client uses today cannot show this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-lizard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant lizard"
+ }
+}

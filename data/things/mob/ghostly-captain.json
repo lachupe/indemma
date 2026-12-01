@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "Tall gaunt dead warrior shade, hollow pale grey face, old open iron helm, ancient rusted mail shirt, long tattered ash-grey cloak with ragged hem trailing into rags, long sword in right hand, small round metal buckler on left arm, upright stern posture, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "bastard sword",
+    "metal buckler"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "float"
+   ],
+   "colours": [
+    "ash grey",
+    "pale bone",
+    "tarnished iron",
+    "faded black"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "The game gives no description, so his armour and face are inferred from the title and the loads."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "ghostly captain",
+    "names": [
+     "Ghostly Captain"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable ghostly-captain",
+     "model": "standout7/horror/Ghost.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak"
+       }
+      ],
+      "archetype": "wraith",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/horror/Ghost.fbx"
+      ],
+      "role": "notable",
+      "title": "Ghostly captain"
+     },
+     "smob": true
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "bastard sword or (sometimes) great warsword, metal buckler or (rarely) The Black Buckler, star sapphire , small tin ring; plate vambraces, heavy set and some other metal, chain, battle axes, dark broadsword and other swords, key for Bloodwight - on undeads.",
+     "location": "From small hut near way to DT - u e n s e e n e s n e w open shatteredbranches n kill undeads get key unlock/open rockdoor n w w pick/open door w; back from rock face - open vegetation s w s e w d. If lost: general dirs in - ne, out - sw, and spam 'exits' after each dir of course, no dts here. If you have cleric in group, skip first 6 undeads, and just break rockdoor.",
+     "strategy": "First nuke all undeads inside and rest full. Someone with good pick skill must unfollow leader and leave outside GC door. After group enters he must spam pick/open door - in case someone of group or whole group gets beaten: captain closes and locks his door after anyone enters his room. Nuke captain, loot all and flee out afterwards."
+    }
+   },
+   "look": "The pale shade of a tall dead captain of Men, in ancient mail and a long tattered cloak, with a hollow gaunt face under an old open helm. He holds a bastard sword and a metal buckler, and his lower robes fray away into rags. His bearing is stern and upright, a commander still.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f8e173f200b6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Ghostly Captain",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "He is a super mob who loads a bastard sword and a buckler. The sheet-like Ghost model cannot show an armed captain, so he needs a new armoured shade."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ghostly-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ghostly captain"
+ }
+}

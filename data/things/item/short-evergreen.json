@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small juniper bush about head high, short bare grey-brown trunk at the base, dense stiff prickly dark blue-green needles, clusters of small hard dusky blue berries along the branches, upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark blue-green",
+    "grey-brown",
+    "dusky blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the berries' colour; juniper blue is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The plant is no higher than five feet, and its branches start growing perhaps a hand and a half from the ground. The needles are picky and stiff, and have a faint bluish tinge to them. Bunched together on the branches are small, hard berries.",
+    "identify": "container",
+    "key": "short evergreen",
+    "keywords": [
+     "plant",
+     "bluish",
+     "evergreen"
+    ],
+    "names": [
+     "a short evergreen"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 748
+   },
+   "kit": "",
+   "look": "A juniper-like bush about five feet tall on a short bare trunk, with branches starting about a hand and a half above the ground. The needles are stiff and prickly with a faint blue tinge, and clusters of small hard berries sit along the branches.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "27b5aadb5b3a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The needles are picky and stiff, and have a faint bluish tinge to them",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    1.0,
+    1.0
+   ],
+   "v": "iw-1",
+   "why": "The text gives its height, the low start of its branches, the bluish stiff needles and the hard berries. It is a fixed plant that the game treats as a container for its berries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:short-evergreen",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "short evergreen"
+ }
+}

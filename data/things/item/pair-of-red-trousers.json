@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Pair of plain straight-legged work trousers laid flat, front view, plain background. Heavy woven wool cloth dyed dull madder red, simple gathered waistband with a cord tie, tight close stitching along the seams in brown thread, sturdy plain hems. Clean and new, matte cloth.",
+   "category": "clothing",
+   "colours": [
+    "madder red",
+    "dull brown stitching"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; heavy wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "These trousers are designed for durability. They are mostly worn by farmers and their ilk to protect against stains from soil and mud. They are also moderately moisture repellent because of the tight stitching.",
+    "identify": "clothing",
+    "key": "pair of red trousers",
+    "keywords": [
+     "trousers",
+     "red"
+    ],
+    "names": [
+     "a pair of red trousers"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "Plain straight-legged farmer's work trousers of heavy woven cloth with a simple gathered waistband. The seams are sewn with tight, close stitching, and the cloth is dyed a dull madder red. They are new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9fcbf9774573",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a pair of red trousers",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "These are the same durable farmer's trousers, with the named red kept to an earthy madder tone. No stock kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-red-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of red trousers"
+ }
+}

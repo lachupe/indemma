@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large leather backpack, side view, plain background. Supple mid-brown leather bag with a wide top opening covered by a broad flap fastened at the front with a small dull iron buckle, two broad dark brown shoulder straps sewn to the back.",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fastening of the flap is not named; a buckle is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "curifil (?)"
+    ],
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This large transport bag has a convenient flap closure styled for security as much as for the wearer to gain easy access to the wide opening. Two broad straps are sewn to the supple leather bag, enabling it to be slung across both shoulders, thus freeing up the hands.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "leather backpack",
+    "keywords": [
+     "backpack",
+     "pack"
+    ],
+    "names": [
+     "a leather backpack"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 176
+   },
+   "kit": "",
+   "look": "A large supple leather pack with a wide opening covered by a flap closure that fastens at the front. Two broad shoulder straps are sewn to the back so it is carried on both shoulders. It is sturdy and plainly made.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9a362ae73faf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Two broad straps are sewn to the supple leather bag",
+   "shown": "on back",
+   "size_m": [
+    0.5,
+    0.38,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text states a large bag with a flap closure and two broad straps for slinging across both shoulders, so it is worn on the back. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-backpack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather backpack"
+ }
+}

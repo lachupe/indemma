@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "guess",
+   "brief": "A tall stern man with grey eyes and dark hair, wearing a dull steel mail coat under a dark green surcoat, a grey wool cloak, a plain steel helm, dark leather boots and gloves, holding a long straight sword, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "long sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "worn steel",
+    "dark green",
+    "storm grey",
+    "dark leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "He may be the same person as the Commandant of Fornost under another key."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "commandant",
+    "names": [],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, grey-eyed Dúnadan officer of the garrison in a dull steel mail coat under a dark green surcoat, with a grey cloak and a plain helm. He carries a long sword. Use the Paladin body recoloured to sober grey and green, with no shine or ornament.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "31b1f51ac710",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He belongs to the Dunedain's garrison and has no text. The Paladin body suits an officer, but it needs the Dúnedain grey and green."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:commandant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "commandant"
+ }
+}

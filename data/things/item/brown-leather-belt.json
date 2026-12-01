@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain brown leather belt laid flat and slightly curved, top view, plain background. A simple square dull iron buckle at one end and a row of punched holes at the other. Smooth cured leather with darkened, softened edges.",
+   "category": "clothing",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "angdil (?)",
+     "bandit bodyguard (man)",
+     "elven huntsman (elf)",
+     "elven ranger (elf)",
+     "elven trapper (elf)",
+     "faldor the weaponsmith (?)",
+     "gildor the blacksmith (?)",
+     "harry the gatekeeper (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "brown leather belt",
+    "keywords": [
+     "belt",
+     "brown",
+     "leather"
+    ],
+    "names": [
+     "a brown leather belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured brown leather with a simple square iron buckle at one end and punched holes at the other. It has no decoration. The edges are softened and darkened with use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d429064c1e9a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long piece of cured leather with an iron buckle. It is a common belt worn by many men and elves, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown leather belt"
+ }
+}

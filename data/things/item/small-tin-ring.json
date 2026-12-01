@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain band ring made of dull grey tin, with no stone, standing upright on a plain light background, side view. The surface is dull and covered in fine scratches. Dull grey and pale pewter.",
+   "category": "jewel",
+   "colours": [
+    "dull grey",
+    "pale pewter"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "This small ring made of tin looks a bit old and scratched.",
+    "key": "small tin ring",
+    "keywords": [
+     "ring",
+     "tin"
+    ],
+    "names": [
+     "a small tin ring"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small, plain band of soft tin with no stone. It is old and dulled, with fine scratches all over it.",
+   "material": [
+    "tin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1271ecea3815",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small ring made of tin looks a bit old and scratched",
+   "shown": "worn",
+   "size_m": [
+    0.02,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small tin ring that is old and scratched; it is worn on a finger."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-tin-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small tin ring"
+ }
+}

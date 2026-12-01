@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small closed book with a stiff brown leather cover, its front carved in low relief with a tall plant with long dark green stalks and round white bulb-shaped flowers. Cream page edges, rubbed corners. Lying flat, seen at an angle from above, plain background.",
+   "category": "other",
+   "colours": [
+    "brown leather",
+    "dark green",
+    "off-white",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The book has a slightly hardened leather cover with an intricate carving\nof a dark green plant with long stalks and bulbous white flowers. Upon\nflipping the pages, several hand-drawn pictures of various flowers and\nherbs adorn each page with shorthand markings you cannot make out clearly.",
+    "flags": [
+     "Nosell",
+     "Quest item"
+    ],
+    "identify": "object",
+    "key": "herbal",
+    "keywords": [
+     "herbal",
+     "book"
+    ],
+    "names": [
+     "a herbal"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small hand-bound book with a stiff, slightly hardened leather cover. The front is carved in low relief with a tall plant with long stalks and round, bulbous flowers, the stalks stained dark green and the flowers left pale. The page edges are cream and uneven, and the corners are rubbed from use.",
+   "material": [
+    "leather",
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dacbce2a81b1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "slightly hardened leather cover with an intricate carving\nof a dark green plant with long stalks and bulbous white flowers",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.16,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a leather-covered book with a carved plant on it, which no weapon kit can show, so it needs a new model. It is a quest item that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:herbal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "herbal"
+ }
+}

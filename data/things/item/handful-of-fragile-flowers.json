@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of thin white trumpet-shaped honeysuckle flowers with yellow stamens on short green stems, laid flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "white",
+    "pale yellow",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "They are small and white, with a yellow stamen. From them comes a very heavy and sweet smell.",
+    "identify": "plant",
+    "key": "handful of fragile flowers",
+    "keywords": [
+     "flowers",
+     "honeysuckle",
+     "fragile"
+    ],
+    "names": [
+     "a handful of fragile flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small handful of honeysuckle flowers: thin white trumpet-shaped blooms with yellow stamens, on short green stems.",
+   "material": [
+    "flowers"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "448a1eb5eca4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are small and white, with a yellow stamen",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is a plant kept in a pack, so it is not shown. The text gives small white flowers with a yellow stamen."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:handful-of-fragile-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "handful of fragile flowers"
+ }
+}

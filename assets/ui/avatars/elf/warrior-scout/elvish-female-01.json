@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "elf--warrior-scout--female--01",
+  "race": "elf",
+  "subrace": "sindarin",
+  "sex": "female",
+  "class": "warrior-scout",
+  "variation": 1,
+  "style": "sindarin",
+  "image": "assets/ui/avatars/elf/warrior-scout/elvish-female-01.png"
+}

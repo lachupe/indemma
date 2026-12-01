@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long two-handed spear lying flat, broad long burnished steel blade with fine inlaid silver wire pattern, long smooth pale ash shaft with carved winding bands of angular letters, a short sharp steel spike capping the butt end, straight austere shape, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "polished steel grey",
+    "dull silver",
+    "pale ash brown"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "The maker's people is not stated, so dunadan is a guess.",
+    "The runes are modelled as plain carving, not as anything that shines."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "massive",
+     "defending": "average",
+     "material": [
+      "silver",
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "stabbing",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 15.0,
+    "description": "This large pole arm is comprised of a burnished metal blade, decorated with a fine pattern of silver threads embedded into the metal. The blade is affixed to a long, polished pole of ash. Its butt end is fitted with a cruel steel spike. Runic adornments wind around the shaft of the spear. It is too hefty to be wielded with a single hand.",
+    "flags": [
+     "Magic",
+     "Eff vs spell/riding/spirit"
+    ],
+    "identify": "silver and metal stabbing weapon of slashing nature",
+    "key": "burnished hewing-spear",
+    "keywords": [
+     "spear",
+     "hewing-spear",
+     "burnished",
+     "tweapon"
+    ],
+    "names": [
+     "a burnished hewing-spear"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 388
+   },
+   "kit": "spear",
+   "look": "A long two-handed pole arm with a broad, burnished blade made for hewing as well as thrusting, inlaid with a fine pattern of silver threads. The blade sits on a long, polished ash pole carved with winding runic bands, and the butt ends in a sharp steel spike. Everything is well kept and finely made.",
+   "material": [
+    "steel",
+    "silver",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5507be8afcba",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a burnished metal blade, decorated with a fine pattern of silver threads embedded into the metal",
+   "shown": "on back",
+   "size_m": [
+    2.4,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The silver-inlaid hewing blade, the rune-carved ash shaft and the butt spike set it apart from the stock spear kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:burnished-hewing-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "burnished hewing-spear"
+ }
+}

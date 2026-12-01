@@ -1,0 +1,273 @@
+class_name BuildingFront
+extends RefCounted
+## The model at the front way into a building (a tower, a dark tower, a house, a hut, a chapel, a gate): the bake decides where it stands
+## (bake/building_fronts.py, the land stage's file mouth_seats.json `buildings`): its FRONT on the side line of the room it is entered
+## from, `along` units off the side's middle, facing that room, WIDTH x DEPTH units beyond the line, at the room's floor, on land the
+## bake set to that floor (`inside`, the bake's last resort where no spot beyond the line holds: its back on the line, between it and the
+## room's walkable core, on the room's floor; ADR 0163); and for a tower its model, by the culture and state the reading gave its site. The game draws what it is
+## given: no footprint of the layout's, no centring in a cell, no move off water, no foot raised just for it (the user, 2026-11-12, at End
+## of the Worn Trail 87: "the tower is exactly this room's east exit, so its entrance must stand at the room's east side line").
+
+## The land stage's file (bake/mouth_land.py SEATS); the fronts are its `buildings`.
+const SEATS: String = "mouth_seats.json"
+## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
+const META: StringName = &"front_stand"
+
+## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
+static func of(way: Dictionary) -> Dictionary:
+	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	if not seats is Dictionary:
+		return {}
+	var found: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
+	return (found as Dictionary) if found is Dictionary and (found as Dictionary).has("width") else {}
+
+## The record PortalIcon builds the front from: the bake's footprint (width across, depth deep) and, where the bake picked one and no hand
+## gave the place a model, the bake's model, no taller than its `tall`.
+static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
+	var out: Dictionary = shown.duplicate()
+	out["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
+	out[PortalIcon.INSIDE_ROW] = bool(front.get("inside", false))   # PortalIcon: inside its room no rough cabin, no heap of rock behind it (FIX.539)
+	var piece: String = str(front.get("model", ""))
+	if not piece.is_empty() and not shown.has("model") and ResourceLoader.exists(NatureKit.path_of(piece)):
+		out["model"] = NatureKit.path_of(piece)
+		out["model_height"] = float(front.get("tall", EntranceModels.TALLEST))
+		out.erase("model_scale")
+	return out
+
+## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/entrance_fronts.py table(): a
+## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
+static func entrance_of(way: Dictionary) -> String:
+	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	if not seats is Dictionary:
+		return ""
+	return str(((seats as Dictionary).get("entrances", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], ""))
+
+## `shown` with the way's piece (`entrance`, PortalIcon.build_entrance() draws it) where a hand gave the place no model and it is no stair's head.
+static func with_entrance(shown: Dictionary, way: Dictionary) -> Dictionary:
+	if shown.has("model") or shown.has("stairwell") or shown.has(PortalIcon.ENTRANCE_PIECE):
+		return shown
+	var piece: String = entrance_of(way)
+	if piece.is_empty() or not ResourceLoader.exists(NatureKit.path_of(piece)):
+		return shown
+	var out: Dictionary = shown.duplicate()
+	out[PortalIcon.ENTRANCE_PIECE] = piece
+	return out
+
+## The side's middle (at the room's floor) and its outward normal, in the window's frame, `along` units along it (east along a north or
+## south side, north along an east or west one).
+static func side_line(layout: MapLayout, room: String, dir: String, along: float, origin: Vector3i) -> Array:
+	var placed: Transform3D = RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
+	var half := Vector2(placed.basis.x.length(), placed.basis.z.length()) * Grid.SIZE * 0.5
+	var normal := Vector3.ZERO
+	var tangent := Vector3.ZERO
+	var reach: float = 0.0
+	match dir:
+		"east":
+			normal = Vector3.RIGHT
+			tangent = Vector3.FORWARD
+			reach = half.x
+		"west":
+			normal = Vector3.LEFT
+			tangent = Vector3.FORWARD
+			reach = half.x
+		"north":
+			normal = Vector3.FORWARD
+			tangent = Vector3.RIGHT
+			reach = half.y
+		_:
+			normal = Vector3.BACK
+			tangent = Vector3.RIGHT
+			reach = half.y
+	return [placed.origin + normal * reach + tangent * along, normal]
+
+## Stands the icon of `root` (already built from shown_of()) with its model's front on the side line, facing the room, its foot at the
+## room's floor (the window's frame `origin`). Returns false, moving nothing, where the root has no room outside on the land.
+static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
+	var layout: MapLayout = root.catalogue.layout
+	var room: String = root.outside_room()
+	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+		return false
+	var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
+	var normal: Vector3 = line[1]
+	var placed: Transform3D = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
+	root.icon.transform = root.transform.affine_inverse() * placed
+	root.icon.set_meta(META, front)
+	return true
+
+## Where a model whose bounds are `box` (its own frame, its door toward -Z) stands for the bake's row `front` on the side line through `point`
+## (the room's floor) with the outward normal `normal`, in the frame of both. Pure.
+static func placed_of(box: AABB, point: Vector3, normal: Vector3, front: Dictionary) -> Transform3D:
+	# `inside`: the bake found no seat beyond the line (the land falls away, or it is another's): the model on the room's floor, its BACK
+	# `back` short of the line, its door to the room, never on a spike of rock (FIX.539 squeeze-in: the row is a third of the room deep at
+	# most; the cabin of 117032 stood its front at the row's depth and its back 1.5 short of the line, a gap of grass behind it)
+	# `gap`: the bake stood the front that far past the line, where the line itself is water (a door off a bridge: 118836 E)
+	var inside: bool = bool(front.get("inside", false))
+	# The model is drawn no larger than the bake's row (width across, depth deep): a hut or a chapel built larger than its fit is scaled down to
+	# it, so the land the bake laid or levelled under the row is the land under the model (the cabin 8228 E hung 1.1 past its line). Inside
+	# its room it fills the row (a hut built at its least size stood a third short of the strip the bake cleared for it).
+	var fit: float = minf(float(front["width"]) / maxf(box.size.x, 0.001), float(front["depth"]) / maxf(box.size.z, 0.001))
+	var shrink: float = fit if inside else minf(1.0, fit)
+	# The model's door faces its frame's -Z (PortalIcon.place_model()): -Z to the room, +Z beyond the line.
+	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z)).scaled(Vector3.ONE * shrink)
+	var at: Vector3 = point - normal * float(front.get("back", 0.0)) if inside else point + normal * float(front.get("gap", 0.0))
+	var anchor := Vector3(box.get_center().x, box.position.y, box.end.z if inside else box.position.z)
+	return Transform3D(turn, at - turn * anchor)
+
+## The gate of a town drawn as its model (the front's `gate`, a piece the bake picked by the site's culture), set in the city's face on the
+## room's side line, facing the room, at the room's floor: a PortalIcon of its own beside the town's, named "CityGate".
+static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> PortalIcon:
+	var layout: MapLayout = root.catalogue.layout
+	var room: String = root.outside_room()
+	var path: String = NatureKit.path_of(str(front.get("gate", "")))
+	if room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD or not ResourceLoader.exists(path):
+		return null
+	var gate := PortalIcon.new()
+	gate.name = "CityGate"
+	gate.space = root.space
+	root.add_child(gate)
+	if not gate.place_model(path, float(front["width"]), float(front["depth"]), float(front.get("tall", EntranceModels.TALLEST)), 0.0, true, "Gate"):
+		root.remove_child(gate)
+		gate.free()
+		return null
+	var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
+	var normal: Vector3 = line[1]
+	var box: AABB = ModelFooting.bounds(gate)
+	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
+	gate.transform = root.transform.affine_inverse() * Transform3D(turn, (line[0] as Vector3) - turn * Vector3(box.get_center().x, box.position.y, box.position.z))
+	gate.set_meta(META, front)
+	return gate
+
+## The model at the front way of `root` where the bake stood one (of()): built from `shown` and stood on the side line, a town's gate added
+## beside its own model. False where the bake gave none for the way (or the room is not on the land): the caller draws it as ever. A
+## hobbit-hole set into its hill keeps its own seat and size (SmialModel; ModelFooting: SINK); a cosy home on its square takes the bake's
+## row like any house (FIX.539: 101718 S stood at the layout's footprint, larger, a tree of the room through it).
+## A room drawn smaller than its cell (a member of a miniature, MapLayout.scale_of() under 1) takes no row: the bake measures a row in the
+## world's units against a whole cell, and on a room drawn at 0.2 its 4-unit row filled the room (Cosy Smial at 117736 S stood into the
+## hamlet's north house and on the player's spot, FIX.614); the space stands on its own footprint at its frame's scale instead.
+## A row with no ground (CaveMouth.front_no_ground()) stands nothing: true, no icon; nor a door of one house whose model stands at another
+## front (`with`, ADR 0163).
+static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3i, ground_too: bool) -> bool:
+	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
+	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.entry)
+	if front.is_empty():
+		return false
+	if not CaveMouth.front_no_ground(front).is_empty():
+		return true
+	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
+	if front.has("with"):
+		return true
+	if front.has("gate"):
+		root.add_icon(shown)
+		if ground_too:
+			root.build_ground()
+		ModelFooting.seat(root, origin, root.look())
+		add_gate(root, front, origin)
+		return true
+	root.add_icon(shown_of(shown, front))
+	if not root.icon.earthen and stand(root, front, origin):
+		ModelFooting.seat(root, origin, root.look())
+		if SpaceNesting.house_model(root.catalogue.layout, StringName(str(root.space))):
+			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")))
+		return true
+	root.remove_child(root.icon)
+	root.icon.free()
+	root.icon = null
+	return false
+
+## Whether the way in `root` draws is a gate of the land's own course (the bake's piece DoorLook.PIECE_COURSE, FIX.569: a place drawn as a
+## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the
+## place's hut behind it (course_shown()).
+static func in_course(root: LocalSpaceRoot) -> bool:
+	if root.catalogue == null:
+		return false
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
+	var portal: Dictionary = EdgeWays.portal_on(root.catalogue, root.overlay, str(way.get("room", "")), str(way.get("dir", "")), null, str(root.record.get("id", "")))
+	return str(portal.get("piece", "")) == DoorLook.PIECE_COURSE
+
+## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
+## the village"): its own small building, the hut of the bake's row (bake/building_fronts.py COURSE_GAP past the line, behind the course and its
+## gate), never the gate model its record's icon names. Where the bake laid no row nothing stands (stand_front() false, no icon).
+static func course_shown(shown: Dictionary) -> Dictionary:
+	var out: Dictionary = shown.duplicate()
+	out["icon"] = "hut"
+	out.erase("model")
+	return out
+
+## The kinds of front way (the bake's row `piece`, bake/building_fronts.py PIECES) that are a building on the distance dial's STRUCTURE
+## class (FEAT.297): a house, a hut, a chapel. A tower, a dark tower and a gate keep their size, as do a town's miniature and a door in rock.
+const STRUCTURES: Array[String] = ["house", "hut", "chapel"]
+## The icon's meta of a building on the dial: [its transform as stood, its door's foot in its own frame (the point it is sized about),
+## the factor last drawn]; laid by mark_structure(), drawn by size_structure().
+const STRUCTURE_META: StringName = &"dial_structure"
+
+## The dial class (DistanceDial) of the model at a way in: STRUCTURE for a building seen from outside -- the bake's row of one of
+## STRUCTURES (`piece`), or a house model on its pad (`house_model`, FEAT.271) -- unless it is cut into the land (`earthen`: a hobbit
+## hole keeps its seat and size) or stands in a room drawn smaller than its cell (`scaled`: a miniature's member keeps its frame's
+## scale); OFF for everything else. The one rule; mark_structure() and the tests read it. Pure.
+static func dial_class(piece: String, house_model: bool, earthen: bool, scaled: bool) -> int:
+	if earthen or scaled:
+		return DistanceDial.OFF
+	return DistanceDial.STRUCTURE if house_model or piece in STRUCTURES else DistanceDial.OFF
+
+## dial_class() of `root`'s model as built (the bake's row of its way, its space, its icon).
+static func dial_class_of(root: LocalSpaceRoot) -> int:
+	if root.icon == null or root.catalogue == null:
+		return DistanceDial.OFF
+	var outside: String = root.outside_room()
+	var scaled: bool = not outside.is_empty() and root.catalogue.layout.scale_of(outside) < 0.999
+	var front: Dictionary = of(root.entry)
+	return dial_class(str(front.get("piece", "")), SpaceNesting.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
+
+## Puts `root`'s model on the dial where dial_class_of() says it is a STRUCTURE: its transform as stood and its door's foot, the middle
+## of its front (-Z, PortalIcon.place_model()) at its base, which the land laid to the door's floor meets at every size.
+static func mark_structure(root: LocalSpaceRoot) -> void:
+	if root.icon == null:
+		return
+	root.icon.remove_meta(STRUCTURE_META)
+	if dial_class_of(root) != DistanceDial.STRUCTURE:
+		return
+	var box: AABB = ModelFooting.bounds(root.icon)
+	if box.size == Vector3.ZERO:
+		return
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, Vector3(box.get_center().x, box.position.y, box.position.z), 1.0])
+
+## The t a building of `root` is drawn at (FEAT.297), its door at `door` (the world's frame), the figure at `focus` in room `current`,
+## t_zoom `zoom`: the dial's t there, but 0 (near) for the building the figure is in or beside -- it stands in the building's room
+## outside (the room the way is entered from) or in one of the building's own rooms.
+static func structure_t(dial: Dictionary, root: LocalSpaceRoot, door: Vector3, focus: Vector3, zoom: float, current: String) -> float:
+	if not current.is_empty() and (current == root.outside_room() or (root.catalogue != null and root.catalogue.layout.space_of(current) == root.space)):
+		return 0.0
+	return DistanceDial.t_at(dial, door, focus, zoom)
+
+## Where the model marked `mark` (mark_structure()) stands at `factor` of its near size: its transform as stood, sized about its door's
+## foot, so the door stays where it was and the building gets no taller nor wider than near (factor at most 1, DistanceDial.structure_at()).
+## Pure.
+static func sized(mark: Array, factor: float) -> Transform3D:
+	var stood: Transform3D = mark[0]
+	var door: Vector3 = mark[1]
+	return stood * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * factor), door - door * factor)
+
+## Draws `icon` (marked by mark_structure()) at `factor` of its near size. Where something stood the icon again since the last draw
+## (its transform is no longer the one drawn), that is its new near transform.
+static func size_structure(icon: Node3D, factor: float) -> void:
+	var mark: Array = icon.get_meta(STRUCTURE_META)
+	if not icon.transform.is_equal_approx(sized(mark, float(mark[2]))):
+		mark[0] = icon.transform
+		mark[2] = 1.0
+	if is_equal_approx(factor, float(mark[2])):
+		return
+	mark[2] = factor
+	icon.transform = sized(mark, factor)
+
+## Draws every building of `roots` (LocalSpaceRoots) on the dial at its size now (DistanceDial.structure_at() at structure_t()), the figure
+## at `focus` in room `current`, t_zoom `zoom`. DialFollow, each frame.
+static func hold_structures(roots: Array, dial: Dictionary, focus: Vector3, zoom: float, current: String) -> void:
+	for held: Variant in roots:
+		if not is_instance_valid(held):
+			continue
+		var root := held as LocalSpaceRoot
+		if root == null or root.icon == null or not root.icon.has_meta(STRUCTURE_META) or not root.icon.is_inside_tree():
+			continue
+		var mark: Array = root.icon.get_meta(STRUCTURE_META)
+		var door: Vector3 = root.icon.get_parent_node_3d().global_transform * ((mark[0] as Transform3D) * (mark[1] as Vector3))
+		size_structure(root.icon, DistanceDial.structure_at(dial, structure_t(dial, root, door, focus, zoom, current)))

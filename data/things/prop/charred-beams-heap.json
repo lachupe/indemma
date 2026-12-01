@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A heap of burned roof timbers, 3 m long and 1.2 m tall, the bottom cut flat. Three heavy squared rafters and two shorter planks fallen crossed over each other, the wood burned black and cracked in deep scales like charcoal, the ends broken and split, a few iron nails bent in them, a low drift of grey ash and black cinders at the foot. No flame, no smoke, no glow, no stones. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "burned farm and house rooms (18763 Crumbling Ruins, 13222 Burned Hut, 101768 A Ruined Farmhouse; the burned mark, 457 rooms in the step 1 census, 988 in the words)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 6000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Row text of topic/desolation-2: three crossed charred rafters, 3 m, black cracked wood, ash at the foot. Stand-in: the `log` piece with the char tint."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:charred-beams-heap",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-010-charred-beams-heap",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34f-da1a-7104-9ebd-5a7da216c768",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 2916616,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Charred_Beams_Heap.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-010-charred-beams-heap",
+   "md5": "6fcfd1c6f0e77e44b86fe553a12fd3d1",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: crossed charred rafters on ash; 6,123 triangles; 3 m; an ash patch under it stays (part of the heap)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/010-charred-beams-heap",
+   "sha256": "58ae16365ad417ff90c0912660b250be3f9725deb29d4a1d37396383440cd058",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

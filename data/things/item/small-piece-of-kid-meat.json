@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Small irregular chunk of pale red raw meat, surface lightly browned, traces of blood, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "pale red",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of kid meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "kid-meat"
+    ],
+    "names": [
+     "a small piece of kid meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small tender lump of pale red meat, browned on the surface with traces of blood.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f8668c23195b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.11,
+    0.07,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack; a simple bloody meat chunk is enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-kid-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of kid meat"
+ }
+}

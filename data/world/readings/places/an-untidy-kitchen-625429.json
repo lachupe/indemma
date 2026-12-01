@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "an-untidy-kitchen-625429",
+ "space": "space:an-untidy-kitchen",
+ "bundle_hash": "65a1bda05fb6",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A Beorning farmhouse in the Anduin Vale, a large rough wooden building north of its cultivated plots. Its small, low-roofed kitchen is in utter disorder; a small door leads east into the animals' straw shed, which opens by a waist-high gate on a fenced meadow, and a winding staircase of high, narrow steps climbs through a trapdoor into a long attic bedroom under the roof, lit by a round east window.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:8033898",
+   "name": "An Untidy Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this small, low-roofed kitchen"
+  },
+  {
+   "key": "mume:14806673",
+   "name": "A Small Side Shed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this shed isn't even distributed in sections"
+  },
+  {
+   "key": "mume:1340670",
+   "name": "A Simple Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "its axis following the line of the roof"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8033898",
+   "exit": "up",
+   "to": "mume:1340670",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "ascends into the upper floor through a trapdoor hole"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "ascends into the upper floor through a trapdoor hole",
+   "beside the trapdoor hole"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8033898",
+   "exit": "south",
+   "to": "Cultivated Fields in Front of a Farm",
+   "what": "a broad wooden door onto the cultivated fields"
+  },
+  {
+   "room": "mume:14806673",
+   "exit": "east",
+   "to": "A Fenced Field",
+   "what": "a waist-high gate from the shed into the fenced meadow"
+  }
+ ],
+ "doubts": [
+  "The kitchen's south door and the shed's gate are flagged HIDDEN although the text names both plainly ('a broad wooden door leads outside', 'a waist-high gate'): the drawing should show them.",
+  "The bedroom is an attic under the roof, a storey up; the kitchen is low-roofed, so the house is low and the attic under its ridge."
+ ]
+}

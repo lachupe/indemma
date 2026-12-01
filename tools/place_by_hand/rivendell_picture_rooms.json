@@ -1,0 +1,72 @@
+{
+	"name": "rivendell-picture-rooms",
+	"who": "the user, 2026-11-25 (new rooms inside an instance join it; Rivendell's picture rooms)",
+	"rooms": [
+		{
+			"room": "map:123229",
+			"frame": "space:private-stair",
+			"at": [
+				396.0,
+				-10.0,
+				0.0
+			],
+			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): the Hidden Corridor (123229), behind the picture in the Private Stair's north wall (8060 north, a hidden door named picture), on the stair's own storey straight north of it, under Arwen's Suite (103175): \"The back side of the Last Homely Home stays close to a steep slope here, and this passage leads to the small house built near the top of the hill\". Undo: drop this line"
+		},
+		{
+			"room": "map:123230",
+			"frame": "space:private-stair",
+			"at": [
+				396.0,
+				-9.0,
+				0.0
+			],
+			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): A Small House (123230) at the corridor's north end (123229 north), on its storey, a small pine-walled room \"built near the top of the hill\". Undo: drop this line"
+		},
+		{
+			"room": "map:123231",
+			"frame": "space:private-stair",
+			"at": [
+				396.0,
+				-9.0,
+				1.0
+			],
+			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): Emmanuelle's Boudoir (123231) a storey straight over A Small House (123230), its only way down, beside Arwen's Suite on the suites' storey (its window in the southern wall). Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:private-stair": {
+			"name": "Private Stair",
+			"rooms": [
+				"map:8060",
+				"map:103174",
+				"map:103175",
+				"map:103176",
+				"map:123229",
+				"map:123230",
+				"map:123231"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Private Stair (8060, 396,-11) with the Private Hallway up from it (MMapper: 394,-10) and Arwen's and Elrond's suites north and south of it, a storey over the stair at full size, lifted as the Fishnet Reception (1768) over its inn (the user, 2026-10-03); and the rooms behind the picture in the stair's north wall join it (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): the Hidden Corridor (123229) and A Small House (123230) north of the stair on its storey, Emmanuelle's Boudoir (123231) over the house. Undo: put this space back in tools/place_by_hand/rivendell.json and drop the three rooms",
+			"front": "map:8061 west",
+			"portals": {
+				"map:8061 west": {
+					"own": true
+				}
+			}
+		},
+		"space:emmanuelle-s-boudoir": {
+			"state": "rejected",
+			"evidence": "Emmanuelle's Boudoir (123231) stood alone in a way-up spot over A Small House as the rules' house; with the house and the Hidden Corridor it is a room of the Private Stair's miniature (space:private-stair; the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): the rules' space rejected. Undo: drop this line"
+		}
+	},
+	"watch": [
+		8060,
+		8061,
+		103174,
+		103175,
+		103176,
+		123229,
+		123230,
+		123231
+	]
+}

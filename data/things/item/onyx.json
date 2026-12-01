@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose polished oval gemstone, deep glossy black with a few curving bands of white and pale grey across its surface, smooth rounded top, flatter underside, no setting, lying flat, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "glossy black",
+    "white",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This small gem is a deep glossy black, with a few bands of white and pale grey sweeping across its surface. It is highly polished, and seems to both absorb and reflect light at the same time.",
+    "key": "onyx",
+    "keywords": [
+     "onyx",
+     "black",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "an onyx"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small polished oval gemstone, rounded smooth on top and flatter beneath. It is deep glossy black, with a few bands of white and pale grey sweeping across its surface. It is uncut and unset, a loose stone.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "430cedf7daae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "deep glossy black, with a few bands of white and pale grey sweeping across its surface",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.015,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small loose polished black stone banded with white and grey. As loose treasure it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:onyx",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "onyx"
+ }
+}

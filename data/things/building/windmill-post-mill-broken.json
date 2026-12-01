@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A broken Mannish timber post windmill, about 6 m across at the foot and 12 m tall: a squat octagonal body of weathered grey-brown planks on a stone footing, a steep shingled cap roof, a tall wooden tail beam with a ladder, four long wooden sail frames of lattice, two of them snapped off short, the other two bare of cloth, a wide jagged gap in one side wall at the foot showing the dark interior with a vertical wooden shaft, a small door hanging crooked. Old, abandoned, grain-dusted: moss, grey wood, no flour sacks, no people, no flag. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Overgrown Cart Path 120664, the windmill is the room to its east, 120665 Broken Windmill (MAPEDIT.361); the outside look of the windmill instance",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Broken Mannish timber post windmill (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:windmill-post-mill-broken",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-windmill-post-mill-broken",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b541-2388-716b-b7c0-22e60bbf164d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2893972,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Windmill_Post_Mill_Broken.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-windmill-post-mill-broken",
+   "md5": "9710f23dec569cf662579b8220be197b",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/windmill-post-mill-broken",
+   "sha256": "5cae2d212f76ae86fc188aa62c301e5498e6fac80845497815f2b8603b84067b",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

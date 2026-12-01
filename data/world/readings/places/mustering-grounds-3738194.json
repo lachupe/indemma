@@ -1,0 +1,145 @@
+{
+ "prompt": "pr-1",
+ "place": "mustering-grounds-3738194",
+ "space": "space:mustering-grounds",
+ "bundle_hash": "6b02135a02b8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The northern of two earth forts on the eyot in the Isen: a hidden door in its earthen wall leads north off the road into a small open courtyard of packed soil, with a mess hut north, a barracks shack east and an earthen storage room west. A ladder climbs from the courtyard to a timber walkway along the top of the north wall, and another ladder from there to a small roofed watchtower; past the mess hall lies the commander's tent, from which a door leads down to an unnamed room below.",
+ "kind": "fort",
+ "rooms": [
+  {
+   "key": "mume:10959264",
+   "name": "Mustering Grounds",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small courtyard has been formed by earthen walls"
+  },
+  {
+   "key": "mume:4112836",
+   "name": "Mess Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "holes in the roof threaten to drench diners"
+  },
+  {
+   "key": "mume:13905790",
+   "name": "Dimly Lit Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "tiny lanterns dangling from the ceiling"
+  },
+  {
+   "key": "mume:12893994",
+   "name": "Storage Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof itself is nothing more"
+  },
+  {
+   "key": "mume:5944299",
+   "name": "Northern Battlements",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a narrow walkway has been constructed"
+  },
+  {
+   "key": "mume:12387964",
+   "name": "Commander's Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A large campaign tent has been erected"
+  },
+  {
+   "key": "mume:14912194",
+   "name": "North Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "attached to the tower's slanted roof"
+  },
+  {
+   "key": "fp:a83eb64ee106",
+   "name": "",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10959264",
+   "exit": "up",
+   "to": "mume:5944299",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Roughly ten feet above the ground"
+  },
+  {
+   "from": "mume:5944299",
+   "exit": "up",
+   "to": "mume:14912194",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "More than ten feet above the battlements"
+  },
+  {
+   "from": "fp:a83eb64ee106",
+   "exit": "up",
+   "to": "mume:12387964",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Sturdy ladders lead down from the battlements",
+   "Roughly ten feet above the ground",
+   "More than ten feet above the battlements",
+   "in the shape of well-constructed ladders"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10959264",
+   "exit": "south",
+   "to": "Eyot in the Isen",
+   "what": "a reinforced wooden door in the fort's earthen wall, off the road"
+  }
+ ],
+ "doubts": [
+  "Mustering Grounds is terrain INDOORS but SUNDEATH and a courtyard inside earthen walls: it is drawn under the open sky; the mapper's terrain should not give it a roof.",
+  "Northern Battlements is terrain INDOORS but SUNDEATH and an open wall-walk with parapets of spikes: it is drawn open, not roofed.",
+  "The found layer counts all 8 rooms roofed and none open, against the two SUNDEATH rooms (courtyard and battlements); its skies should be recounted.",
+  "The walkway runs along the top of the north wall and the hut lies inside it, while MMapper draws the battlements north-west of the courtyard: the ladder is written over, but the drawing may want the walkway at the courtyard's north edge; check which.",
+  "The room below the Commander's Tent (fp:a83eb64ee106) has no name, text or sun flag, only a door down from the tent: its setting (a dug cellar under the tent) and made are guesses, the drawing should keep it under the tent, and a second look in the game should read it.",
+  "The south door is flagged HIDDEN although the eyot's text names two heavily reinforced wooden doors into the forts; check whether the door should be drawn plainly visible."
+ ]
+}

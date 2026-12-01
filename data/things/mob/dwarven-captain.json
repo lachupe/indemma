@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky dwarf veteran, brown beard streaked with grey, calm hard face, slate blue wool guard shirt and trousers, plain leather belt, rigid brown leather boots, small bronze brooch at the throat, large two-handed axe held across the body, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "two-handed axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "iron grey",
+    "slate blue wool",
+    "dark leather brown",
+    "dull bronze"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.38,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "dwarven captain",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "This dwarf has some grey to his beard, but there is no hint of age or flabbiness in his frame. He is a battle-tempered\nveteran, a supremely dangerous opponent. He looks calmly at you, unafraid, judging your strength.",
+     "gear": [
+      "a two-handed axe (wielded two-handed)",
+      "a guardsman's shirt (worn on body)",
+      "a pair of guardsman's pants (worn on legs)",
+      "a fine pair of rigid leather boots (worn on feet)",
+      "a captain's brooch (worn around neck)",
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "a dwarven captain",
+     "the dwarven captain"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A hard, grey-bearded veteran dwarf, still lean and strong, with a calm, measuring stare. Change the Dwarf_Warrior gear: take off the heavy plate, give him a guardsman's shirt and trousers with a plain leather belt and rigid boots, add a small captain's brooch at the throat, and grey streaks in the beard. He grips a two-handed axe.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f7ae5d92a0e2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This dwarf has some grey to his beard, but there is no hint of age or flabbiness in his frame.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text and gear describe a grey-bearded battle veteran in guard's clothes with a two-handed axe. The dwarf warrior body fits, and only the gear and beard need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven captain"
+ }
+}

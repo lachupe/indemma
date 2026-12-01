@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Very old dignified man with pointed ears, long white hair, serene wise face, full body, neutral A-pose, plain background. Long flowing ivory robe under a pale grey over-robe, a soft blue grey sash. No staff, no ornaments. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast"
+   ],
+   "colours": [
+    "ivory",
+    "pale grey",
+    "silver white hair",
+    "soft blue grey"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "venerable elven priest",
+    "names": [
+     "A venerable elven priest"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A venerable elven priest is here, willing to teach his art."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A very old, dignified elf with long white hair and a serene, deeply wise face. He wears long flowing robes of pale grey and ivory with a plain sash. The Ice_Elf body fits, with long robes, white hair and an aged bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "18a7c95ab0b0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A venerable elven priest is here, willing to teach his art.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says venerable and the room makes him a teacher of the priest's art, so the Ice_Elf body takes an aged face, white hair and long robes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:venerable-elven-priest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "venerable elven priest"
+ }
+}

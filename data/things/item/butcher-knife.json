@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A light butcher knife lying flat, long flat single-edged grey steel blade, plain brown wooden handle held with two rivets, no guard, simple shape, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "grey steel",
+    "brown wood"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "cerbus (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "average",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of ounces",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "This light knife has a long flat blade made for cutting. The perfect tool for splitting, stripping and cutting meat.",
+    "flags": [
+     "Non-enchantable"
+    ],
+    "identify": "piercing weapon",
+    "key": "butcher knife",
+    "keywords": [
+     "knife",
+     "butcher",
+     "pweapon"
+    ],
+    "names": [
+     "a butcher knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 6
+   },
+   "kit": "dagger",
+   "look": "A light kitchen knife with a long, flat, single-edged blade and a plain wooden handle. It is new and clean.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "133443eb0cf7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This light knife has a long flat blade made for cutting.",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "It is a plain small knife with a long flat blade, which the dagger kit shows well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:butcher-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "butcher knife"
+ }
+}

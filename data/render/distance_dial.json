@@ -1,0 +1,61 @@
+{
+  "about": "The distance dial (FEAT.294, docs/tasks/distance-dial/spec.md), read once at start by DistanceDial. Every outdoor piece on it has a value t from 0 (near) to 1 (far): t = max(t_dist, t_zoom). distance: t_dist is 0 within distance[0] units of the figure and 1 at distance[1] (a room is 16). zoom: t_zoom is 0 up to a map camera of size zoom[0] (the play and landscape views are 21 and 36) and 1 at zoom[1], on a log scale. Each class's size goes linearly from 1 near to size_far at t = 1; a class whose count_far is over 1 places (count_far - 1) extra pieces for each of a room's own, which grow in from nothing over grow of t, the first starting at starts[0] and the last at starts[1] (so about count_far times as many show far off); most_extra caps a room's extra pieces of a class, reach is how far from the room's middle an extra may stand and spacing how much of two pieces' summed footprints must lie between them. area_start: an extra whose start is at least this may stand on a room's active area (outside its core) and its ways (FEAT.303, ActiveArea), the rest keep off them as the room's own pieces do. stone_most: a rock piece reaching at most this far round (units) is a small stone (class stone), a bigger one a rock. filler: the forest band between the rooms (MapFiller, FillerRanks, FEAT.295) takes the tree class's numbers. budget: what each quality tier may draw (FEAT.300), its own about. line: what stands on a line along a room's side (SideDial, FEAT.296: field walls, hedges, fences, rock lines, thickets) only gets lower, to size_far of its height over the land under it at t = 1; its length, depth and foot never change; line_thin: a side's hedges, thickets, tussocks and rock lines get lower and as much thinner across the side (SideDial), their length and foot kept. A side's wall near a gate or doorway keeps its height towards it (SideDial.GATE_REACH), so it meets the gate. A hung crown (WoodCrowns) carries how high it hangs and comes down with its size. on: false takes nothing onto the dial (the pictures of before). saving: false draws every rank of every batch (MultiMesh.visible_instance_count left at all), which must look the same. counted_kinds: a room's pieces of these kinds are counted (class counted, FEAT.319: never multiplied nor thinned, shrinking only to its size_far, the floor; so are the one tree a room is named for and the crowns hung from it, and the cover's counted accents). landmark_kinds: a room's one striking thing among its props, the kinds its words may centre on (FEAT.328, PiecePlacer.landmark_of(): one piece of these kinds, the tallest where there are several) is the class landmark: one at every t, shrinking only to its size_far, and never drawn under pixels tall on screen (its own height), a floor reached over ramp of t (0.8: a room some five rooms off, or the far view), at most most times its size, drawn as far as its room. structure: a building seen from outside (FEAT.297, BuildingFront.dial_class(): a house, a hut, a chapel, a house model on its pad) is the bake's near size at t = 0 (at most about 0.8 of a room) and size_far of that at t = 1 (0.56: about 0.45 of a room), sized about its door, never multiplied; the building the figure is in or beside stays near; towers, gates, town miniatures and hobbit holes keep their size. ranks: the extra ranks' darts (PiecePlacer.extra_ranks(), a room's and the forest band's alike): tries darts a slot before it is left empty, and the [least, most] factor of its model's size an extra rank takes.",
+  "on": true,
+  "saving": true,
+  "distance": [16.0, 96.0],
+  "zoom": [40.0, 300.0],
+  "grow": 0.15,
+  "starts": [0.05, 0.85],
+  "area_start": 0.3,
+  "stone_most": 0.5,
+  "counted_kinds": ["stump", "log", "log_small"],
+  "landmark_kinds": ["well"],
+  "ranks": {"tries": 6, "size_jitter": [0.85, 1.1]},
+  "budget": {
+    "about": "The load budget by quality tier (FEAT.300): the small-prop detail tier of Game > Graphics (the laptop preset's is near; DistanceDial.tier_of()). A tier's row caps a class's count_far and most_extra (a room's extra ranks and the forest band's), never raising them, and filler_extra caps a mesh's extra ranks in the forest band over its whole reach (MapFiller), the farthest chunks' latest starts left out first. A tier or a number the table does not name leaves the class's own.",
+    "near": {"tree": {"count_far": 3.0, "most_extra": 40}, "undergrowth": {"count_far": 2.0, "most_extra": 40}, "stone": {"count_far": 2.0, "most_extra": 15}, "filler_extra": 2500},
+    "normal": {"filler_extra": 12000},
+    "far": {"filler_extra": 16000}
+  },
+  "labels": {
+    "about": "How far from the figure the words over the world show in third person (FEAT.316; LabelKinds, DistanceDial.label_reach()). base: each kind's reach in units at the reference zoom and the normal tier; tier: its factor by the small-prop detail tier (the dial's quality tier, tier_of()); zoom: the camera's seen size (CameraRig.seen_size()) over ref is the factor, held between least and most (zoomed in close, only near words; out, far ones too); fade: the share of the reach, at its far end, over which a word shrinks out. The high view and the eyes keep the words as they were.",
+    "base": {"places": 900.0, "figures": 90.0, "things": 45.0, "exits": 50.0, "letters": 40.0},
+    "tier": {"near": 0.7, "normal": 1.0, "far": 1.5},
+    "zoom": {"ref": 36.0, "least": 0.25, "most": 12.0},
+    "fade": 0.25
+  },
+  "hold": {
+    "about": "What keeps a readable size far off (FEAT.299; DistanceDial.held(), ReadableSize): the figure, other players, mobs, loot on the ground and corpses are their true size near; where the dial's t is past 0 they are drawn no smaller on screen than pixels tall (measured on a figure's ruler, EntityView.HEIGHT, so a rat stays a rat beside a man and a pile a pile), reaching that floor over ramp of t from 0, and at most most times their true size. Their own size (the figure's room size, its gaits, the camera's measure) never changes: only what is drawn.",
+    "pixels": 26.0,
+    "ramp": 0.15,
+    "most": 12.0
+  },
+  "cover": {
+    "about": "The ground cover's standing pieces on the dial (FEAT.298, docs/tasks/distance-dial/ground-cover-pieces.md; PiecePlacer, CoverPlan, CoverClutter). classes: each piece kind's dial class (PiecePlacer.CLASSES); size_far its size at t = 1, count_far how many show far off for each near one (a chunk is planned once with all of them, the near share 1 / count_far at start 0, the rest starting evenly between the dial's starts). cover_rank: tufts, grass, crop stalks and stubble, leaves, orchard trees, plants, stand-ins, small stones; cover_flat: stooks and haycocks; cover_height: vine rows (only lower, never thinned); cover_size: few accents and mid boulders (count fixed); cover_counted: stumps, fallen trees and what the words count (exactly n near and far; its numbers are the dial's one counted class, classes.counted); cover_grass: the near grass layer's clumps (most of them near ranks). The amounts by the words (counted, few, patches, whole, many, littered) are piece_kinds.json's `amounts`, one scale with the props (FEAT.306 step 2b). budgets: per view by the small-prop detail tier (the laptop preset's is near): the most clumps and models of the cover layer, of one clump kind and one model kind, and of the near grass layer's clumps; a rank-fill piece (start over 0) is left out once a total holds fill_share of its budget, a near one at the budget, a counted one never.",
+    "classes": {
+      "cover_rank": {"size_far": 0.45, "count_far": 3.0},
+      "cover_flat": {"size_far": 0.55, "count_far": 1.5},
+      "cover_height": {"size_far": 0.5, "count_far": 1.0},
+      "cover_size": {"size_far": 0.6, "count_far": 1.0},
+      "cover_grass": {"size_far": 0.6, "count_far": 1.5}
+    },
+    "fill_share": 0.7,
+    "budgets": {
+      "near": {"clump": 14000, "model": 260, "clump_kind": 4000, "model_kind": 90, "grass": 9000},
+      "normal": {"clump": 26000, "model": 440, "clump_kind": 7000, "model_kind": 160, "grass": 16000},
+      "far": {"clump": 36000, "model": 560, "clump_kind": 9000, "model_kind": 200, "grass": 22000}
+    }
+  },
+  "classes": {
+    "tree": {"size_far": 0.35, "count_far": 6.0, "most_extra": 90, "reach": 6.7, "spacing": 0.7},
+    "undergrowth": {"size_far": 0.35, "count_far": 4.0, "most_extra": 120, "reach": 7.2, "spacing": 0.5},
+    "stone": {"size_far": 0.45, "count_far": 3.0, "most_extra": 30, "reach": 7.2, "spacing": 0.7},
+    "rock": {"size_far": 0.6, "count_far": 1.0},
+    "piece": {"size_far": 0.6, "count_far": 1.0},
+    "counted": {"size_far": 0.75, "count_far": 1.0},
+    "landmark": {"size_far": 0.8, "count_far": 1.0, "pixels": 24.0, "ramp": 0.8, "most": 8.0},
+    "structure": {"size_far": 0.56, "count_far": 1.0},
+    "line": {"size_far": 0.5, "count_far": 1.0},
+    "line_thin": {"size_far": 0.5, "count_far": 1.0}
+  }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick plain copper finger ring, smooth heavy band of dull reddish-brown copper with three small rounded knobs spaced evenly around it, no engraving, upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull copper",
+    "reddish brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its maker and culture are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "This band of copper is thicker than most rings, and it is strangely warm to the touch. It is well wrought, but lacking intricate decorations; three small knobs disturb the copper, each equidistant from the other.",
+    "flags": [
+     "Magic",
+     "Attack Spell +10",
+     "Saving Spell -10"
+    ],
+    "identify": "object",
+    "key": "copper ring",
+    "keywords": [
+     "ring",
+     "copper",
+     "copperring"
+    ],
+    "names": [
+     "a copper ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A plain finger ring of copper, thicker and heavier than most bands. It is well wrought and smooth, with no fine decoration. Three small rounded knobs rise from the band, evenly spaced around it.",
+   "material": [
+    "copper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5936cbcfd32a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "three small knobs disturb the copper, each equidistant from the other",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thick, well-wrought copper band without intricate decoration and with three equidistant knobs. Its warmth and magic aura are not modelled, as the client adds effects itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:copper-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "copper ring"
+ }
+}

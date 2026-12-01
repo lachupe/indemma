@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of thick hand-knit wool gloves laid flat side by side, five fingers each, ribbed knitted cuffs, soft undyed cream and grey wool, close knit texture, top view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "undyed cream",
+    "soft grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "No colour is given, so undyed wool is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These gloves appear to have been knit from the wool of a fine sheep, for they are comfortable and make one's hands feel warm.",
+    "key": "warm pair of wool gloves",
+    "keywords": [
+     "gloves",
+     "wool"
+    ],
+    "names": [
+     "a warm pair of wool gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of thick, hand-knit wool gloves with five fingers each and ribbed cuffs. The knit is soft and close. They are plain and undyed.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ad27f8f0fc6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "knit from the wool of a fine sheep",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text says the gloves are knit from fine sheep's wool and are warm. No kit covers handwear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:warm-pair-of-wool-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "warm pair of wool gloves"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "under-the-cliff-36510",
+ "space": "space:under-the-cliff",
+ "bundle_hash": "219efdcbf829",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave under a low river cliff of the Anduin: from the clifftop one climbs down past piled boulders into the vault of an old underground tributary's bed, smooth-walled and hung with stalactites. East the tunnel narrows into a damp, low cavern where a stream once flowed, ending at a fall of rocks.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1049013",
+   "name": "Under the Cliff",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the bed of an underground tributary of Anduin"
+  },
+  {
+   "key": "mume:9083587",
+   "name": "In a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cavern here is damp and the ceiling is low"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "To the east the tunnel\nnarrows in the darkness",
+   "To the west, the cavern\nbroadens"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1049013",
+   "exit": "up",
+   "to": "Low Cliff above the River",
+   "what": "a climb up piled boulders to an exit in the vault, out onto the clifftop"
+  }
+ ],
+ "doubts": [
+  "The way up to Low Cliff above the River carries a DOOR flag; the text gives only 'a possible exit from the vault', so check what closes it (a hidden gap or loose stones) and keep it in the cave's roof.",
+  "How deep the cave lies under the cliff is not given; the drawing should keep it below the clifftop room, under the cliff and not out beside the river.",
+  "In a Cavern says the floor shows a stream 'once flowed' there; check whether the drawing should show a dry bed rather than water."
+ ]
+}

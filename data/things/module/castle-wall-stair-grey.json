@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-24-old-castle-kit/CHATGPT-BATCH.md",
+   "category": "module",
+   "when": "2026-11-24"
+  }
+ ],
+ "decision": "use",
+ "family": "module",
+ "id": "module:castle-wall-stair-grey",
+ "jobs": [
+  {
+   "at": "2026-11-24",
+   "job": "keep/meshy/castle-parts",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from picture 016",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "wall-stair.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 9 (10.34 x 4.66 x 9.00 m); never cut",
+    "path": "assets/props/meshy-icons/Castle_Wall_Stair_Grey.glb",
+    "piece": "castle_wall_stair_grey",
+    "when": "2026-11-24"
+   },
+   "job": "keep/meshy/castle-parts",
+   "triangles": 5499,
+   "verdict": "installed",
+   "why": "a part of the grey-castle kit, first used by the Old Castle of the Lone-lands"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user (ChatGPT)",
+   "file": "keep/meshy/castle-parts/016-kit-wall-stair.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "a grey castle curtain wall section with a stone stair up its inner face; the grey-castle wall kit's stair"
+}

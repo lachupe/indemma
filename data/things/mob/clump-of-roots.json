@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A low clump of gnarled tree roots arching out of dark soil, side view, plain background. Twisted knotted roots with dark brown bark caked with earth, a few patches of moss, thin root tips curling upward like grasping fingers. Low-poly, simple flat materials, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_grab",
+    "sway"
+   ],
+   "colours": [
+    "dark bark brown",
+    "earth brown",
+    "moss green",
+    "grey-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "clump of roots",
+    "names": [
+     "A clump of roots"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "Some roots lie here waiting to ensnare weary travellers."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A low tangle of gnarled, knotted roots arching out of the leaf-mould, with grasping tips. The bark is dark and earth-caked, with tufts of moss. It lies flat and still until it snatches at a passing foot.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "16de60bf20c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Some roots lie here waiting to ensnare weary travellers.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says the roots wait to ensnare travellers, so they need a grabbing motion. The bush silhouette is a placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:clump-of-roots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "clump of roots"
+ }
+}

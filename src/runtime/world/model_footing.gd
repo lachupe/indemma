@@ -1,0 +1,761 @@
+class_name ModelFooting
+extends RefCounted
+
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+
+# ONE footing for every portal model (the user, 2026-10-17, review item 11 R2: "two houses drawn in the air"), through Placement
+# (src/runtime/ground/placement.gd, review 2026-10-18 root A): a free-standing model (a house, a hut, a tower, a town) stands LEVEL on the
+# highest ground under its REAL footprint (the model's own bounds on a 5 x 5 grid), never sunk into the hill, with a foot of rock down
+# to the lowest ground (but a whole settlement, SETTLED, which is draped over the land: FIX.308); a cave's mouth, and a gate or a door with a rock face behind it, go INTO_FACE at the floor of the room they are
+# entered from, their back in the face, a foot under them where the land falls away. Nothing is left in the air or sunk whole.
+
+## The kinds that stand free on the land (may_drop()): LEVEL, unless a face stands behind a gate or a door.
+const SET_INTO: Array[String] = ["house", "hut", "door", "path", "village", "town", "tower", "dark_tower", "gate", "chapel"]
+## The icons of a whole settlement (a walled town, a village) drawn on its footprint, which sit into the land (FIX.308).
+const SETTLED: Array[String] = ["town", "village"]
+## The free markers of a way in, small pieces standing apart (a path's signpost, cairn and stone), each laid on the land where it stands
+## (seat(): SINK and Placement.drape(), as SETTLED), never one LEVEL seat and one foot of rock under them all (FIX.531).
+const DRAPED_MARKERS: Array[String] = ["path"]
+## The least air under a model on a room's floor (a rim, a mouth against a side) that gets a foot.
+const FOOT_LEAST: float = 0.5
+## The farthest a model is moved to get off water.
+const MOVE_LIMIT: float = 8.0
+## The widest model that is moved off water.
+const OFF_WATER_LARGEST: float = 12.0
+## The foot of rock: how far it reaches out past the model, and how far under the lowest ground it ends.
+const FOOT_OUTSET: float = 0.3
+const FOOT_SINK: float = 0.8
+const FOOT_PIECE: String = "night_crag_foot"
+const FOOT_SHELF := Rect2(0.265, 0.13, 0.621, 0.687)
+
+## How far either side of a waymark in a water room the bank is read (on_bank()).
+const WAYMARK_BANK_STEP: float = 0.7
+
+## The height a side door's model stands at inside `room` at `at` (facing `facing`) once `height`, the room's drawn floor there, is
+## raised to the bank: a waymark at a water room's side (FIX.434: the muted waymark for any way in from water) stands no lower than
+## the land at its spot and a step either side of it along its facing, not sunk into the bank that rises steeply beside the river
+## (Tharbad's west gate, 11262 east: the bank 1.5 over its foot). Any other model keeps `height`.
+static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector2, facing: float, height: float, outer: StringName) -> float:
+	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceEntries.WATER_GROUNDS or outer != MapLayout.WORLD \
+			or not layout.has_land():
+		return height
+	var middle: Vector2 = layout.centre_of(room) * Grid.SIZE
+	var along := Vector2(sin(deg_to_rad(facing)), cos(deg_to_rad(facing)))
+	for step: float in [-WAYMARK_BANK_STEP, 0.0, WAYMARK_BANK_STEP]:
+		var spot: Vector2 = at + along * step
+		height = maxf(height, layout.ground.at(middle.x + spot.x, -middle.y - spot.y) - layout.ground.room_floor(room))
+	return height
+
+## How far into the land at its front a knob's foot stands (knob_on_land()).
+const KNOB_SINK: float = 0.2
+
+## A cave's knob (CaveMouth.build_knob(): a mouth the bake laid no pocket for) stands on the land at its front, whatever level the
+## footing gave it: its room's floor may lie far under the slope its side line runs on (8464 E on a mountain's side stood 28 units
+## under the land), and a mouth under the land is no mouth. Its foot KNOB_SINK in the land there.
+static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	var icon: PortalIcon = root.icon
+	if icon != null and icon.has_meta(StoneRing.META) and applies(root):
+		# A ring of stones round a way down (StoneRing): every stone lies on the land under it, no foot of rock under the ring.
+		for piece: MeshInstance3D in icon.pieces.duplicate():
+			if Placement.is_foot(piece):
+				icon.pieces.erase(piece)
+				icon.remove_child(piece)
+				piece.queue_free()
+		# (the stones: a built place's flat border is a box, level on its room's floor)
+		var stones: Array[MeshInstance3D] = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.mesh is ArrayMesh)
+		if not stones.is_empty():
+			Placement.drape(icon, stones, Placement.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
+		return
+	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
+		return      # (a knob in a room of a miniature stands on that room's floor, as seat() left it)
+	if icon.way_in().has(BankMouth.SILL):
+		bank_to_shore(root, origin)     # a cave's mouth up out of a river: against the bank's foot, never in its land (FIX.636)
+	var box: AABB = bounds(icon)
+	if box.size == Vector3.ZERO:
+		return
+	# In place of the foot seat() gave it at its old level: on a slope the land falls away under its back or its sides, and a foot of
+	# rock goes down to the lowest land under it (Placement.place() INTO_FACE: its base at the level, the air under it the foot).
+	for piece: MeshInstance3D in icon.pieces.duplicate():
+		if Placement.is_foot(piece):
+			icon.pieces.erase(piece)
+			icon.remove_child(piece)
+			piece.queue_free()
+	var where: Placement.Spot = Placement.spot(Placement.ground_through(root.catalogue.layout, origin, root.transform))
+	where.box = box
+	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
+	if not is_nan(water):
+		# The free rock in a room of water (CaveMouth.stands_in_water()): its sill (its base, MouthFrame.FLOOR_CLIP) KNOB_SINK under the
+		# room's floor, which is its water's surface (GroundHeight.baked_floor(): a room of water stands at its reach's level), so the
+		# opening sits at the waterline; sunk only, no foot of rock (one showed through the water as a pale slab, 116953 W, 15674 E).
+		# (its bounds reach under the sill to the wet rock it stands on, BankMouth.UNDER: that rock goes under the water, the base stays)
+		where.level = (root.transform.affine_inverse() * Vector3(0.0, water, 0.0)).y - KNOB_SINK + minf(box.position.y, 0.0)
+		where.close_air = false
+	else:
+		where.level = float(where.ground.call(icon.transform * Vector3(box.get_center().x, 0.0, box.position.z + 0.6))) - KNOB_SINK
+		# ... on the lowest land under it where that is less than a foot's worth lower: no sliver of air under it
+		var low: float = (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * icon.transform, origin).x, 0.0)).y
+		if where.level - low < FOOT_LEAST:
+			where.level = minf(where.level, low)
+	var foot: float = float(Placement.place(icon, where, Placement.Footing.INTO_FACE)["foot"])
+	if foot > 0.0 and is_nan(water):
+		add_foot(icon, box, foot + FOOT_SINK, root.look())
+
+## How far in from the room's side line bank_to_shore() looks for the bank's foot, and its step.
+const SHORE_REACH: float = 8.0
+const SHORE_STEP: float = 0.5
+
+## Moves the mouth of `root` up out of a river (BankMouth, FIX.636; stood with its front on the side line, to_side()) back toward its room
+## until the bank no longer stands in its rock (the land under it, across it and to its back, no higher than its sill over the water, the
+## room's floor): its back against the bank's foot where the bank rises inside the room, in the water as FIX.635's free rock; where the
+## water reaches the line it stays.
+static func bank_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	var icon: PortalIcon = root.icon
+	var layout: MapLayout = root.catalogue.layout
+	var water: float = door_floor(root, origin)
+	if layout.ground == null or is_nan(water):
+		return
+	var placed: Transform3D = root.transform * icon.transform
+	var front := Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front", bounds(icon).position.z)))
+	var back: float = 0.0
+	while back < SHORE_REACH:
+		var high: float = -INF
+		for x: float in [-1.0, 0.0, 1.0]:
+			for depth: float in [0.3, 0.6, 0.9]:
+				var at: Vector3 = placed * (front + Vector3(x, 0.0, depth * float(icon.get_meta(BankMouth.DEEP, 2.0)) - back))
+				high = maxf(high, layout.ground.at_local(Vector2(at.x, at.z), origin))
+		if is_nan(high) or high <= water + float(icon.get_meta(BankMouth.SILL, 0.0)):
+			break
+		back += SHORE_STEP
+	if back > 0.0:
+		icon.position -= icon.transform.basis * Vector3(0.0, 0.0, back)
+		icon.set_meta("shore_back", back)
+
+## The model's bounds, in the icon's own frame, without its foot.
+static func bounds(icon: PortalIcon) -> AABB:
+	var box := AABB()
+	for piece: MeshInstance3D in icon.pieces:
+		if Placement.is_foot(piece) or piece.mesh == null:
+			continue
+		var part: AABB = piece.transform * piece.mesh.get_aabb()
+		if piece.has_meta(MouthFrame.FLOOR_CLIP) and part.position.y < 0.0:
+			# a frame model sunk to its sill (MouthFrame.build()): read from the door's floor up, so its sill, not its sunk base, meets the floor
+			part = AABB(Vector3(part.position.x, 0.0, part.position.z), Vector3(part.size.x, maxf(part.end.y, 0.0), part.size.z))
+		box = part if box.size == Vector3.ZERO else box.merge(part)
+	return box
+
+## How far base_at() first looks round its point for a draped model's vertices; it doubles the reach until it meets one.
+const BASE_REACH: float = 1.0
+
+## The model's base under `at` (the frame `root` stands in, `root.transform` away from the icon's parent): the bottom of its bounds for
+## a model seated whole, which stands level; for a draped one (Placement.drape(), FIX.308) the lowest of its vertices round `at`, as it
+## follows the land there. What a check of a model's front, its door, reads against: a draped town on a slope has its lowest point on
+## the land's lowest side, its door at the land at its front (Hobbiton's front stood 3.5 over that lowest point, entrances_smoke).
+static func base_at(root: LocalSpaceRoot, at: Vector3) -> float:
+	var icon: PortalIcon = root.icon
+	var placed: Transform3D = root.transform * icon.transform
+	var box: AABB = bounds(icon)
+	if not icon.has_meta(Placement.DRAPED):
+		return placed.origin.y + box.position.y
+	var reach: float = BASE_REACH
+	var widest: float = maxf(box.size.x, box.size.z) * maxf(placed.basis.get_scale().x, 1.0)
+	while reach <= 2.0 * widest:
+		var lowest: float = INF
+		for piece: MeshInstance3D in icon.pieces:
+			if Placement.is_foot(piece) or piece.mesh == null:
+				continue
+			var to_root: Transform3D = placed * piece.transform
+			for surface: int in range(piece.mesh.get_surface_count()):
+				for vertex: Vector3 in (GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					var point: Vector3 = to_root * vertex
+					if point.y < lowest and Vector2(point.x - at.x, point.z - at.z).length() <= reach:
+						lowest = point.y
+		if is_finite(lowest):
+			return lowest
+		reach *= 2.0
+	return placed.origin.y + box.position.y
+
+## The lowest and the highest ground under `box` (the icon's frame) as it stands under `to_window`, on a 5 x 5 grid.
+static func ground_under(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> Vector2:
+	var low: float = INF
+	var high: float = -INF
+	for i: int in range(5):
+		for j: int in range(5):
+			var local := Vector3(lerpf(box.position.x, box.end.x, i / 4.0), 0.0, lerpf(box.position.z, box.end.z, j / 4.0))
+			var at: Vector3 = to_window * local
+			var h: float = layout.ground.at_local(Vector2(at.x, at.z), origin)
+			low = minf(low, h)
+			high = maxf(high, h)
+	return Vector2(low, high)
+
+## The lowest and the highest ground the model of `root` stands over (ground_under() of its bounds, in the frame `root`
+## stands in): where seat() stood it on the floor of a miniature's room drawn over the land (its Placement meta's
+## "floor", in the root's frame), that floor wherever the land lies lower. What a check of a seated model reads its ground
+## against, as seat() did (Moria's gate on The Great Gates' terrace, 17903, d285047d4).
+static func standing_ground(root: LocalSpaceRoot, origin: Vector3i) -> Vector2:
+	var icon: PortalIcon = root.icon
+	var placed: Transform3D = root.transform * icon.transform
+	var under: Vector2 = ground_under(root.catalogue.layout, bounds(icon), placed, origin)
+	var meta: Variant = icon.get_meta(Placement.META, {})
+	if meta is Dictionary and (meta as Dictionary).has("floor"):
+		var floor_y: float = (root.transform * Vector3(0.0, float((meta as Dictionary)["floor"]), 0.0)).y
+		under = Vector2(maxf(under.x, floor_y), maxf(under.y, floor_y))
+	return under
+
+## Whether a model of the world is seated by this rule: a portal's model in the world frame, on the land (not a ship, which
+## floats). Models inside a room against a side, and the heads of ways up and down, stand on the room's floor: only their
+## foot is made, never a drop.
+static func applies(root: LocalSpaceRoot) -> bool:
+	if root.icon == null or root.icon.pieces.is_empty() or root.display != "portal":
+		return false
+	var record: Dictionary = root.record
+	if str(record.get("icon", "")) == "ship":
+		return false
+	# The frame the model stands in: its outside room's, which for a way from a miniature's room drawn over the land (realised) is
+	# the world's though the space's parent is the miniature (A Gory Cave's door on A Precarious Ledge 96200 hung 0.6 over the
+	# land with no foot, FIX.262 item 5); the space's parent where no outside room is known.
+	var layout: MapLayout = root.catalogue.layout
+	var outside: String = root.outside_room()
+	var stands_in: StringName = layout.frame_of(outside) if not outside.is_empty() and root.catalogue.rooms.has(outside) \
+		else StringName(str(record.get("parent", MapLayout.WORLD)))
+	return stands_in == MapLayout.WORLD and layout.has_land()
+
+## Whether the model may be lowered into the slope: a free-standing model of the land, not one on a room's floor.
+static func may_drop(root: LocalSpaceRoot) -> bool:
+	var record: Dictionary = root.record
+	# A hand that stands it on its anchor room's floor (`stands`: "anchor") keeps it there, on a foot (LocalSpaceRoot.build_foot()).
+	if bool(record.get("inside", false)) or str(record.get("stands", "")) == "room":
+		return false
+	if not LocalSpaceRoot.vertical_of(root.entry).is_empty() and str(record.get("stairwell_model", "")).is_empty():
+		return false
+	return root.icon.kind in SET_INTO or not str(record.get("stairwell_model", "")).is_empty()
+
+## How many of the 5 x 5 points under `box` (the icon's frame, as it stands under `to_window`) lie on water: the classes' water
+## share (b) over half. The baked classes carry the rivers and lakes, the hand's river courses included.
+static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> int:
+	var surface: WorldSurfaceScript = layout.ground.surface
+	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
+		return 0
+	var wet: int = 0
+	for i: int in range(5):
+		for j: int in range(5):
+			var local := Vector3(lerpf(box.position.x, box.end.x, i / 4.0), 0.0, lerpf(box.position.z, box.end.z, j / 4.0))
+			if wet_at(layout, to_window * local, origin):
+				wet += 1
+	return wet
+
+## Whether the point `at` (the window's frame) lies on water in the baked classes; false off the surface or without it.
+static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
+	var surface: WorldSurfaceScript = layout.ground.surface
+	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
+		return false
+	var image: Image = surface.classes
+	var uv: Vector2 = surface.uv_of(Vector2(at.x, at.z), origin)
+	if uv.x < 0.0 or uv.y < 0.0 or uv.x >= 1.0 or uv.y >= 1.0:
+		return false
+	return LandClasses.is_water(image.get_pixel(int(uv.x * image.get_width()), int(uv.y * image.get_height())))
+
+## Moves the model off water (the user, 2026-10-17: 8278's portal stood on the new river and hid it): to the nearest spot
+## within MOVE_LIMIT, in eight directions, where none of its points is wet. Returns the distance moved, 0 where it stood dry
+## or no dry spot was found.
+static func off_water(root: LocalSpaceRoot, origin: Vector3i) -> float:
+	var icon: PortalIcon = root.icon
+	var box: AABB = bounds(icon)
+	var layout: MapLayout = root.catalogue.layout
+	# A cave's hill or a town is not moved for a bit of shore; a house or a mark is.
+	if maxf(box.size.x, box.size.z) > OFF_WATER_LARGEST or wet_points(layout, box, root.transform * icon.transform, origin) == 0:
+		return 0.0
+	var turn: Basis = root.transform.basis.inverse()
+	for step: int in range(1, int(MOVE_LIMIT) + 1):
+		for direction: int in range(8):
+			var angle: float = direction * PI * 0.25
+			var shift := Vector3(cos(angle), 0.0, sin(angle)) * float(step)
+			var local: Vector3 = turn * shift
+			var moved: Transform3D = root.transform * Transform3D(icon.transform.basis, icon.transform.origin + local)
+			if wet_points(layout, box, moved, origin) == 0:
+				icon.position += local
+				icon.set_meta("off_water", float(step))
+				return float(step)
+	return 0.0
+
+## How far the land behind a door's front must rise over the floor it is entered from, within FACE_REACH of the front, for the door to
+## be cut into a rock face (INTO_FACE) rather than stand free on the land (LEVEL).
+const FACE_RISE: float = 2.5
+const FACE_REACH: float = 4.0
+## The icons that may be cut into a face: a cave's mouth always is; a gate or a door only where a face stands behind it.
+const MOUTHS: Array[String] = ["cave"]
+const FACE_DOORS: Array[String] = ["gate", "door"]
+
+## The footing of the model of `root` (Placement): a cave's mouth, and a gate or a door with a rock face behind it (face_behind()), go
+## INTO_FACE at the floor of the room they are entered from; everything else stands LEVEL. Replaces the icon-keyed
+## seat_on_door_floor() that sank the hut west of 8344 (icon "door") into its hill (review 2026-10-18 point 11).
+static func footing_of(root: LocalSpaceRoot, origin: Vector3i) -> Placement.Footing:
+	var record: Dictionary = root.record
+	var kind: String = str(record.get("icon", ""))
+	if bool(record.get("inside", false)):
+		return Placement.Footing.LEVEL
+	if kind in MOUTHS:
+		return Placement.Footing.INTO_FACE
+	if kind in FACE_DOORS and face_behind(root, origin):
+		return Placement.Footing.INTO_FACE
+	return Placement.Footing.LEVEL
+
+## The floor of the room the model is entered from (the room outside its way in, LocalSpaceRoot.outside_room()), in the
+## window's frame; NAN where it has none.
+static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
+	var layout: MapLayout = root.catalogue.layout
+	var outside: String = root.outside_room()
+	if outside.is_empty() or not root.catalogue.rooms.has(outside) or layout.frame_of(outside) != MapLayout.WORLD:
+		return NAN
+	return RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
+
+## The floor of the room outside the model's way in, in the root's frame, where that room is a room of a miniature drawn in
+## the world (MapLayout.realised(): its rectangle in the frame round it, its own floor, as the room view's `miniature`); NAN
+## for any other.
+static func miniature_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
+	var layout: MapLayout = root.catalogue.layout
+	var outside: String = root.outside_room()
+	if outside.is_empty() or not root.catalogue.rooms.has(outside) or not layout.realised(outside):
+		return NAN
+	var floor_y: float = RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
+	return (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y
+
+## Whether a rock face stands behind the model's front: the land FACE_REACH behind its front, across its middle, rises more than FACE_RISE
+## over the floor it is entered from (the model faces -Z, toward that room).
+static func face_behind(root: LocalSpaceRoot, origin: Vector3i) -> bool:
+	var floor_y: float = door_floor(root, origin)
+	if is_nan(floor_y) or root.icon == null:
+		return false
+	var box: AABB = bounds(root.icon)
+	var placed: Transform3D = root.transform * root.icon.transform
+	var layout: MapLayout = root.catalogue.layout
+	for share: float in [0.3, 0.5, 0.7]:
+		var at: Vector3 = placed * Vector3(lerpf(box.position.x, box.end.x, share), 0.0, box.position.z + minf(FACE_REACH, box.size.z))
+		if layout.ground.at_local(Vector2(at.x, at.z), origin) - floor_y > FACE_RISE:
+			return true
+	return false
+
+## A way in set into the rock wall behind it (MAPEDIT.90 round 3; the user, 2026-10-25: "Why can't the entrance be IN the wall
+## beneath the room? ... Just the entrance, preferable with a fitting door leaf"; "This kind of cave entrance from above fits
+## everywhere, where we have a rock wall behind"): a cave's mouth or a door whose way in faces a wall -- the land behind the model,
+## within INSET_SEEK of its room's edge, rising from INSET_FOOT over the floor it is entered from to INSET_HOLD within INSET_STEEP --
+## is rebuilt as PortalIcon.build_inset() and moved back to stand with its front at the wall's foot, at that floor. A hand's
+## model file, a stair head and an earthen mound keep theirs.
+const INSET_ICONS: Array[String] = ["cave", "door"]
+## Read from the model's middle, 14 past it, an inset stood 5 to 22 past its room's side, out in the open before a far face (the
+## user, MAPEDIT.333, 347, 353, 442: "like a room away and yet it also just stands there almost in the open"): from the room's
+## edge, a face farther than this leaves the way's own model at the room's side, its rock and hill behind it.
+const INSET_SEEK: float = 6.0
+const INSET_STEP: float = 0.25
+const INSET_FOOT: float = 0.3
+const INSET_HOLD: float = PortalIcon.INSET_HEIGHT + 1.2
+const INSET_STEEP: float = 6.0
+## How far before the model's front (toward the room) the wall's foot is looked for from.
+const INSET_FRONT: float = 3.0
+## How far behind the wall's foot the inset's front is set (less than nothing: in front of it), so that its dark (PortalIcon.INSET_DARK
+## behind the front) begins about at the foot, where the land does not yet stand in front of it, and the frame's rock reaches back
+## into the rising face.
+const INSET_INTO: float = -0.4
+## The same for a dressed model (CaveMouth.DRESSED, its own front meets the foot): a unit before the foot, so that a cut face the bake raised
+## (a step at the foot line, bake/mouth_land.py) stands behind its front lip, not over it (8109, 14265: the land 6 to 9 over the door's floor
+## at the front when it stood 0.4 before the foot), its dark (CaveMouth.PLUG_IN behind the front) in the cut.
+const DRESSED_INTO: float = -1.0
+## The opening's half width the wall must hold across (the land is read at its middle and both sides).
+const INSET_HALF: float = PortalIcon.INSET_WIDTH * 0.5
+
+## Where a wall stands behind a way in, from the rise of the land over its floor along the model's back (`rise`: z in the model's
+## frame -> units over the floor across the opening: a float, or Vector2(least, most)): the z of the wall's foot, or NAN where no wall
+## stands within `seek` -- the land must rise past INSET_HOLD (all across) within INSET_STEEP of where it first rises past INSET_FOOT
+## (anywhere across: the opening's front never stands in land). Pure.
+static func wall_foot(rise: Callable, seek: float = INSET_SEEK, start: float = 0.0, hold: float = INSET_HOLD) -> float:
+	# Each rise is tried once, at its foot: a slope that only gets there over a long run is no wall, wherever it is read from.
+	# Read from INSET_FRONT before the model's front (`start`), toward the room: land already over the floor there is no foot (the
+	# room's floor lies under the land round it, and the inset's front would stand in that land).
+	var z: float = start - INSET_FRONT
+	var up: bool = spread(rise.call(z)).y > INSET_FOOT
+	while z <= start + seek:
+		var here: float = spread(rise.call(z)).y
+		if here > INSET_FOOT and not up:
+			up = true
+			var ahead: float = z
+			while ahead <= z + INSET_STEEP:
+				if spread(rise.call(ahead)).x >= hold:
+					return z
+				ahead += INSET_STEP
+		elif here <= INSET_FOOT:
+			up = false
+		z += INSET_STEP
+	return NAN
+
+## A rise read across the opening as Vector2(least, most): a float is both.
+static func spread(value: Variant) -> Vector2:
+	return value if value is Vector2 else Vector2(float(value), float(value))
+
+## The kinds of way-in piece smaller than a cell that stand AT THE SIDE the way leaves their room by (to_side()): a cave's mouth, a
+## door, a hut, a thicket's gap, a path's cairn and signpost, the waymark. A building, a tower, a town or a village fills its footprint,
+## its front on the footprint's front (PortalIcon.place_model()) or where the bake stood it (BuildingFront).
+const SIDE_ICONS: Array[String] = ["cave", "door", "hut", "path", "thicket", PortalIcon.WAYMARK]
+## The buildings that stand at the side too where the bake stood none (BuildingFront: the world's land only) and they are smaller than a
+## cell: a gate, a house, a tower or a chapel entered from a room of a miniature, or one the bake has no row for.
+const SIDE_BUILDINGS: Array[String] = ["gate", "house", "tower", "dark_tower", "chapel"]
+## Set on a model to_side() stood: inset() then keeps it at the side line where no face is found.
+const AT_SIDE: StringName = &"at_side"
+## How far short of the side line the back of a piece standing inside its room is kept (units).
+const SIDE_BACK: float = 0.25
+## How far the land under a free-standing piece (at its front and SIDE_PROBE behind it: where entrances_smoke reads a door's ground) may
+## stand over its base before to_side() keeps it back before that land, and how far inside the side line its front may then stand at most.
+const SIDE_LAND: float = 1.0
+## ... and how far it may fall under the base (half of FOOT_LEAST: seat() reads more points and gave 112378 N's waymark a foot at 0.5).
+const SIDE_FALL: float = 0.25
+const SIDE_PROBE: float = 0.6
+const SIDE_DEEP: float = 2.75
+
+## The way-in piece of `root` at its side (to_side()), and a door standing free on the land as a hut there (`hut`:
+## LocalSpaceRoot.free_door_as_hut(), asked once the door stands at the side; the hut built in its place is stood again).
+static func at_side(root: LocalSpaceRoot, origin: Vector3i, hut: bool) -> void:
+	to_side(root, origin)
+	var was: PortalIcon = root.icon
+	if hut:
+		root.free_door_as_hut(origin)
+	if root.icon != was:
+		to_side(root, origin)
+
+## Stands the way-in piece of `root` at the side its way leaves the room outside by (FIX.531, the user, 2026-11-15: "they were placed in
+## the middle of the parent room, or even outside of parent room"): ONE notion of where a way in stands, the room's own side line where
+## the way crosses it (RectIndex.door_local()), for every placer -- the layout's footprint (several cells wide, its middle on a cell
+## corner; a cell deep, its middle a cell beyond the line), a side door's spot, the room's plate (GroundHeight.edge_point(), up to a
+## third of a cell inside the rectangle). The piece's front (a dressed cave's mouth) comes onto the line, its middle to the way's
+## middle; a piece that stands inside the room (no cell beyond the side is free: the record's `inside`) keeps its back on the line
+## (SIDE_BACK short of it), its depth in the room. A waymark keeps its place beside the way, between the side's ends. Not a piece a hand
+## stood (`footprint_by` "hand": the hand's place is the place), one the bake stood (BuildingFront) or seats (inset(): a baked seat is
+## measured from the same line), a way up or down, or a model not smaller than a cell. True where it applies (moved or already there).
+static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
+	var icon: PortalIcon = root.icon
+	if icon == null or icon.pieces.is_empty() or root.display != "portal" or root.catalogue == null:
+		return false
+	var record: Dictionary = root.record
+	if not (icon.kind in SIDE_ICONS or icon.kind in SIDE_BUILDINGS) or icon.has_meta(BuildingFront.META) or str(record.get("footprint_by", "")) == "hand" \
+			or not LocalSpaceRoot.vertical_of(root.entry).is_empty() or not (record.get("stairwell", {}) as Dictionary).is_empty():
+		return false
+	var layout: MapLayout = root.catalogue.layout
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
+	var room: String = str(way.get("room", ""))
+	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
+	if side < 0 or not root.catalogue.rooms.has(room):
+		return false
+	# The frame the room is drawn in: the world, or the room's own miniature while the body is inside it (drawn at its own size: the
+	# root's scale 1). A place entered from a room of a castle or a town stood in the middle of that room (5048 N, the Old Castle Gate's
+	# gate in the middle of its yard, MAPEDIT.728), the rule being the world's rooms' alone; a miniature seen small from the world is left.
+	var active: StringName = layout.frame_of(room)
+	if active != MapLayout.WORLD and not root.transform.basis.get_scale().is_equal_approx(Vector3.ONE):
+		return false
+	var box: AABB = icon.transform * bounds(icon)
+	if box.size == Vector3.ZERO or box.size.x >= Grid.SIZE or box.size.z >= Grid.SIZE:
+		return false
+	# The side line where the way crosses it, and the way out of the room, in the root's frame: the footprint faces the room (-Z).
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, active, origin)
+	var inverse: Transform3D = root.transform.affine_inverse()
+	var line: Vector3 = inverse * (in_room * RectIndex.door_local(layout, room, side))
+	var out: Vector3 = (inverse.basis * (in_room.basis * RectIndex.side_normal(side))).normalized()
+	if out.z < 0.9:
+		return false
+	var front: float = box.position.z
+	var middle: float = box.get_center().x
+	if icon.has_meta("mouth_front"):
+		var mouth: Vector3 = icon.transform * Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
+		front = mouth.z
+		middle = mouth.x
+	var inside: bool = bool(record.get("inside", false))
+	# inside: only toward the line; a piece deeper than its spot (a hut under its eaves) already stands with its back past it
+	var move := Vector3(line.x - middle, 0.0, maxf(line.z - SIDE_BACK - box.end.z, 0.0) if inside else (line.z - front))
+	if icon.kind == PortalIcon.WAYMARK:
+		var tangent: Vector3 = in_room.basis.z if side % 2 == 0 else in_room.basis.x
+		var reach: float = maxf(tangent.length() * Grid.SIZE * 0.5 - box.size.x * 0.5 - SIDE_BACK, 0.0)
+		move.x = clampf(middle - line.x, -reach, reach) - (middle - line.x)
+	# On the land of its new place: a piece that is no opening in a face (a waymark, a thicket, a hut, a path's marker) was given its
+	# level at the place it was built for, and the land on the side line may stand over that or fall away from it (a room whose side
+	# a hill or a cliff crosses: the six waymarks at 18274 E, 111659 W, 112378 N, 117818 W, 111763 E, 112132 W and the thicket at
+	# 111371 E stood 1.5 to 3.4 units under the land on the line, or on a foot of rock down a cliff's edge: entrances_smoke's doors
+	# under the land). It is raised to the land at its front, never lowered; and where the land under it (read across it, at its
+	# front and SIDE_PROBE behind) still stands more than SIDE_LAND over that or falls more than SIDE_FALL under it (seat() would hang a foot of rock down the edge), it stays back
+	# before the cliff, its front at most SIDE_DEEP inside the line. A cave's or a door's opening is inset()'s to stand: its face is
+	# that land.
+	if not icon.kind in INSET_ICONS and layout.ground != null and active == MapLayout.WORLD:
+		var across: float = box.get_center().x + move.x
+		var half: float = minf(box.size.x * 0.5, INSET_HALF)
+		var land := func(x: float, z: float) -> float:
+			var at: Vector3 = root.transform * Vector3(across + x, 0.0, z)
+			return (inverse * Vector3(0.0, layout.ground.at_local(Vector2(at.x, at.z), origin), 0.0)).y
+		var behind: float = minf(box.size.z, SIDE_PROBE)
+		var base: float = box.position.y
+		while true:
+			var front_z: float = box.position.z + move.z
+			var here: float = float(land.call(0.0, front_z))
+			if is_nan(here):
+				break
+			base = maxf(box.position.y, here)
+			var most: float = -INF
+			var least: float = INF
+			for x: float in [-half, 0.0, half]:
+				for z: float in [front_z, front_z + behind]:
+					var height: float = float(land.call(x, z))
+					most = maxf(most, height)
+					least = minf(least, height)
+			if (most - base <= SIDE_LAND and base - least <= SIDE_FALL) or line.z - (front_z - INSET_STEP) > SIDE_DEEP:
+				break
+			move.z -= INSET_STEP
+		move.y = base - box.position.y
+	icon.position += move
+	icon.set_meta(AT_SIDE, true)
+	return true
+
+## Rebuilds the model of `root` as an inset where a wall stands behind it (INSET_ICONS; CaveMouth's keeps its own), moves it back; true where it did. The model is then seated INTO_FACE at its door's floor (seat()).
+static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> bool:
+	var icon: PortalIcon = root.icon
+	var record: Dictionary = root.record
+	if not LocalSpaceRoot.vertical_of(root.entry).is_empty() or not (record.get("stairwell", {}) as Dictionary).is_empty():
+		return false
+	# E21 rule 4: a mouth the bake laid a pocket for is the inset in that pocket whatever the icon (2212 S's hobbit-hole hill and its turf
+	# slab over the cut: the land is the hill); any other model only where it is a cave's or a door's and not an earthen mound.
+	var pocketed: bool = CaveMouth.mouth_of(root.catalogue, record, EntranceModels.way_of(root.catalogue, record, icon.way_in()), root.overlay) \
+		in CaveMouth.SEATED and not is_nan(CaveMouth.seat_of(root.catalogue, record, icon.way_in(), root.overlay).x)
+	# A hand's model of the place keeps its own seat, but where the bake sets this way into the land (CaveMouth.SET_IN_PIECES) and laid its pocket:
+	# the record still names the model the way does not show (the Dwarven Halls' hold; their gate stood on a tower of foot rock, MAPEDIT.330).
+	var this_way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
+	var way_set_in: bool = str(EdgeWays.portal_on(root.catalogue, root.overlay, str(this_way.get("room", "")), str(this_way.get("dir", "")), null, str(record.get("id", ""))).get("piece", "")) in CaveMouth.SET_IN_PIECES
+	if not str(record.get("model", "")).is_empty() and str(record.get("model", "")) != EntranceModels.BUILT and not (pocketed and way_set_in):
+		return false
+	if not pocketed and (not icon.kind in INSET_ICONS or icon.earthen or str(record.get("kind", "")) == "barrow"):
+		return false
+	var floor_y: float = door_floor(root, origin)
+	if is_nan(floor_y):
+		return false
+	var layout: MapLayout = root.catalogue.layout
+	var placed: Transform3D = root.transform * icon.transform
+	# Across the opening: a dressed model's stands `aside` along the front (CaveMouth.dress(), its meta), not at the footprint's middle, which
+	# on a footprint of two cells is a cell along the side from the room (5800: read 8 off, where the knoll the bake raised was not).
+	var mid: float = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
+	var rise := func(z: float) -> Vector2:
+		var least: float = INF
+		var most: float = -INF
+		for x: float in [-INSET_HALF, 0.0, INSET_HALF]:
+			var at: Vector3 = placed * Vector3(mid + x, 0.0, z)
+			var over: float = layout.ground.at_local(Vector2(at.x, at.z), origin) - floor_y
+			least = minf(least, over)
+			most = maxf(most, over)
+		return Vector2(least, most)
+	# From the room's own edge on the way's side, not the footprint's middle nor its front: a footprint's front stood 5 to 10 past
+	# its room's edge (71268, 14265: probe of 2026-11-07), the land already up in the gap, so no foot was found or one too deep.
+	var front: float = float(icon.get_meta("mouth_front", bounds(icon).position.z))
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
+	var edge: Vector3 = layout.ground.edge_point(str(way.get("room", "")), CaveMouth.SIDES.find(str(way.get("dir", ""))))
+	var start: float = minf(front, (placed.affine_inverse() * Vector3(edge.x - origin.x * Grid.SIZE, 0.0, edge.z + origin.y * Grid.SIZE)).z)
+	var dressed: bool = icon.has_meta("mouth_front")
+	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
+	var mouth: String = CaveMouth.mouth_of(root.catalogue, record, way, root.overlay)
+	# A mouth the bake raised rock or a knoll for, or cut into a water room's bank, stands where the bake says (its seat, the land stage's
+	# mouth_seats.json, CaveMouth.seat_of(): the opening's front at the foot of the face, across the side's middle; a bank's at the shore, its floor the
+	# water's level); nothing is searched for in the land (FEAT.224 D1, 1c). One notion of the room's edge: the side line.
+	if side >= 0 and mouth in CaveMouth.SEATED:
+		var seat: Vector2 = CaveMouth.seat_of(root.catalogue, record, way, root.overlay)
+		if not is_nan(seat.x):
+			var line: Vector2 = seat_point(layout.rect_of(str(way.get("room", ""))), side, seat)
+			var at_side: Vector3 = placed.affine_inverse() * Vector3(line.x - origin.x * Grid.SIZE, 0.0, -line.y + origin.y * Grid.SIZE)
+			if icon.earthen:            # a hobbit-hole's hill or a mound: the bake's land is the hill, the inset its door (E21 rule 4)
+				dressed = false
+				icon.earthen = false
+				icon.remove_meta("mouth_front")
+			if not dressed: icon.build_inset(look, CaveMouth.inset_leaf_of(root.catalogue, root.record, root.icon.way_in(), root.overlay), mouth != "hump",
+					CaveMouth.crawl_of(root.catalogue, record, way), CaveMouth.frame_of(root.catalogue, record, way))
+			var across: float = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
+			var ahead: float = at_side.z + seat.x + CaveMouth.SEAT_FRONT - (front if dressed else 0.0)
+			icon.position += icon.transform.basis * Vector3(at_side.x - across, 0.0, ahead)
+			icon.set_meta("inset", at_side.z + seat.x)
+			return true
+		icon.position += icon.transform.basis * Vector3(0.0, 0.0, start - front)
+		return false
+	var foot: float = wall_foot(rise, INSET_SEEK, start, CaveMouth.HOLD if dressed else INSET_HOLD)
+	if is_nan(foot):
+		# No face: a cave's or a door's way in stands at its room's side all the same (MAPEDIT.333, 347, 353, 442): on the side line
+		# where to_side() stood it (FIX.531: the plate's edge, `start`, lies up to a third of a cell inside the room, and the opening
+		# stood there on flat ground, "a plain door standing like in the middle"), back toward the plate only as far as the land
+		# stands over the floor at its front (the opening's front never stands in land).
+		var stand: float = start
+		if icon.has_meta(AT_SIDE):
+			stand = front
+			while stand > start and spread(rise.call(stand)).y > INSET_FOOT:
+				stand = maxf(stand - INSET_STEP, start)
+		icon.position += icon.transform.basis * Vector3(0.0, 0.0, stand - front)
+		return false
+	# CaveMouth's keeps its own model: its front, not the origin (the inset's front), meets the foot.
+	if not dressed: icon.build_inset(look, CaveMouth.inset_leaf_of(root.catalogue, root.record, root.icon.way_in(), root.overlay))
+	icon.position += icon.transform.basis * Vector3(0.0, 0.0, foot + (DRESSED_INTO - front if dressed else INSET_INTO))
+	icon.set_meta("inset", foot)
+	return true
+
+## The point on the side `side` (Grid.OFFSETS' order) of the room drawn at `rect` (cells) where a baked seat `seat` (out, along: units past
+## the side, units along it from its middle; mouth_seats.json) stands, in the map's units (x east, y north), at the side line: the seat's
+## `along` east on a north or south side, north on an east or west side (bake/mouth_land.py frame(); E20: a pocket slid along its side).
+static func seat_point(rect: Rect2, side: int, seat: Vector2) -> Vector2:
+	var offset := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+	var along := Vector2(absf(offset.y), absf(offset.x)) * seat.y
+	return (rect.get_center() + offset * rect.size * 0.5) * Grid.SIZE + along
+
+## Seats the model of `root` on the ground under it through Placement: LEVEL on the highest ground under its real footprint, or
+## INTO_FACE at its door's floor; a model that stands on a room's floor (inside it, a hand's `stands`: "anchor", the head of a way)
+## stays at the level it was given. A foot of rock goes down to the lowest ground under it. Returns {"drop", "foot", "footing"}.
+static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Dictionary:
+	var done := {"drop": 0.0, "foot": 0.0, "footing": -1}
+	if not applies(root):
+		return done
+	var icon: PortalIcon = root.icon
+	var box: AABB = bounds(icon)
+	if box.size == Vector3.ZERO:
+		return done
+	# A building's front the bake stood on its side line (BuildingFront): at its room's floor, never moved off water, set into a face or
+	# lowered onto the land; the bake laid the land under it at that floor (bake/building_fronts.py).
+	var stood: bool = icon.has_meta(BuildingFront.META)
+	var set_in: bool = false if stood else inset(root, origin, look)
+	if set_in:
+		box = bounds(icon)
+	elif not stood and not bool(root.record.get("inside", false)) and not icon.has_meta(CaveMouth.WATER):
+		off_water(root, origin)     # (never the free rock in a room of water: it stands in the water at its side, knob_on_land())
+	var layout: MapLayout = root.catalogue.layout
+	var where: Placement.Spot = Placement.spot(Placement.ground_through(layout, origin, root.transform))
+	where.box = box
+	var footing: Placement.Footing = Placement.Footing.INTO_FACE if stood or set_in or str(icon.get_meta("entrance_look", "")) in CaveMouth.DRESSED \
+		else footing_of(root, origin)
+	# A model with too little air under it for a foot sits down on the land (MAPEDIT.90 C, the user, 2026-10-23, of the dolmen over
+	# the way down at the Old Cemetery 12904: "The model needs to be dipped into the ground, so that at least its lower plane touches
+	# the ground").
+	where.close_air = not stood
+	# A way-in model (PortalIcon.build_entrance()) gets no rock of the game's under it: the bake seated it (`stood`) or left it to this
+	# plain spot, where its base comes down to the lowest land under it, the uphill side in the slope (B3 step 2c).
+	var entrance: bool = icon.has_meta(PortalIcon.ENTRANCE_META)
+	where.no_foot = entrance and not stood
+	var was: float = icon.position.y
+	var on_floor: float = NAN
+	# A model that is its own ground where the land is cut away under it (GroundEdges.cuts_land(), FIX.308: Rivendell's valley,
+	# its river in a gorge of its own) sinks till the top of its banks (`model_rim`, a share of its height) meets the land along
+	# its footprint's edge (rim_ground()): no foot, nothing of its sides over the land round it. At its lowest land it sank
+	# under the land's own river, whose water covered it.
+	# A hand's footing "draped" (Fornost's tile under the Downs) lays its ground on the land's slope over the hole, as a town's is.
+	var said: String = str(root.record.get("footing", ""))
+	var cut: bool = not stood and said == "cut" and GroundEdges.cuts_land(root.catalogue.layout, root.space) and may_drop(root) and where.ground.is_valid()
+	# A model with a ground layer (its piece's `ground_line`, WayModel.ground_line(): the ruined catacomb's paving over its narrow
+	# base) sinks alike till that layer meets the land along its footprint's edge, a little under it: the base in the ground, never on
+	# a plinth and a foot of rock (the user, 2026-11-05).
+	var line: float = WayModel.ground_line_of_path(str(icon.get_meta("model", "")))
+	# Whether or not it may drop: the catacomb at a space's way down stands on its anchor room's floor, where it stood on its base and
+	# a foot of rock (Earthy Passage at 13612).
+	var grounded: bool = not stood and not cut and line > 0.0 and footing == Placement.Footing.LEVEL and where.ground.is_valid()
+	# A free marker (DRAPED_MARKERS) is laid on the land the same way, piece by piece: its signpost and its stone stand up to a cell apart,
+	# and one LEVEL seat of that wide box hung a crag foot under the whole of it (FIX.531: 110774 N, 11950 N, a dark slab along the side).
+	var settled: bool = not stood and not cut and not grounded and (icon.kind in SETTLED or said == "draped" or icon.kind in DRAPED_MARKERS) \
+		and (may_drop(root) or icon.kind in DRAPED_MARKERS) and footing == Placement.Footing.LEVEL and where.ground.is_valid()
+	var middle: float = NAN
+	if cut:
+		var tall: float = (icon.basis * Vector3(0.0, box.size.y, 0.0)).y
+		where.level = rim_ground(icon, box, where.ground) - float(root.record.get("model_rim", 1.0)) * tall - Placement.bottom_of(icon, box)
+		where.close_air = false
+		footing = Placement.Footing.SINK
+	elif grounded:
+		# Leaned to the land (at most Placement.MAX_LEAN), then raised or lowered till its ground layer meets the land along its edge: on a
+		# steep slope a level one showed its base on the downhill side (the user, 2026-11-05: "Tilt with the slope").
+		var lean: Placement.Spot = Placement.spot(where.ground)
+		lean.box = box
+		Placement.lean_to(icon, lean)
+		where.level = icon.position.y + Placement.rim_gap(icon, box, box.position.y + line * box.size.y, where.ground) - WayModel.GROUND_LINE_SINK
+		where.close_air = false
+		footing = Placement.Footing.SINK
+	elif settled:
+		# A whole settlement (a walled town, a village) sits in the land, never on a plinth (FIX.308, the user, 2026-10-28: "The city icon
+		# sits on this bulky thermopaste like glue strip"; Fornost stood 5.2 over the lowest land under it on a foot of rock, Bree 1.6):
+		# SINK at the land under its middle, then draped over the land (Placement.drape()), no foot.
+		middle = float(where.ground.call(icon.position))
+		where.level = middle - Placement.bottom_of(icon, box) - Placement.DRAPE_SINK
+		where.close_air = false
+		footing = Placement.Footing.SINK
+	elif stood:
+		var floor_y: float = door_floor(root, origin)
+		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) \
+			else icon.position.y + Placement.bottom_of(icon, box)
+	elif icon.earthen:
+		# An earthen mound (a barrow's) sits down into the land at its footprint's level, the level it was given, never raised onto the
+		# highest ground under it on a foot of rock (the user, 2026-10-21; the Angmar Burial Mound stood 4.16 over its footprint).
+		where.level = icon.position.y
+		footing = Placement.Footing.SINK
+	elif not may_drop(root) and footing == Placement.Footing.LEVEL:
+		# On a room's floor: the level it was given, a foot under it where the land falls away.
+		where.level = icon.position.y + Placement.bottom_of(icon, box)
+		footing = Placement.Footing.INTO_FACE
+		# A room of a miniature drawn over the land (a terrace on its ledge, its own skirt round it): the ground it stands on is that
+		# floor where the land lies lower. Moria's gate on The Great Gates' terrace (17903, gate:hand:great-gates) hung a crag of
+		# 4.9 down to the land through the terrace, out over the marble stair's head before it.
+		on_floor = miniature_floor(root, origin)
+		if not is_nan(on_floor):
+			var land: Callable = where.ground
+			var floor_local: float = on_floor
+			where.ground = func(local: Vector3) -> float: return maxf(float(land.call(local)), floor_local)
+	elif footing == Placement.Footing.INTO_FACE:
+		var floor_y: float = door_floor(root, origin)
+		# A free-standing piece to_side() stood on the land of the side line (a waymark, a thicket) keeps that level before a face:
+		# at the room's floor it stood under the land there (112378 N, 112132 W, FIX.531).
+		var on_land: bool = icon.has_meta(AT_SIDE) and not icon.kind in INSET_ICONS
+		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) and not on_land \
+			else icon.position.y + Placement.bottom_of(icon, box)
+	var placed: Dictionary = Placement.place(icon, where, footing)
+	if not is_nan(on_floor):
+		# What the contract reads the foot against (placement_contract_smoke): the floor it stands on, over the land.
+		var meta: Dictionary = icon.get_meta(Placement.META)
+		meta["floor"] = on_floor
+		icon.set_meta(Placement.META, meta)
+	if settled:
+		Placement.drape(icon, icon.pieces, where.ground, middle)
+	var foot: float = float(placed["foot"])
+	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
+	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
+	if foot > 0.0 and not stood and not entrance and not settled and not cut and not grounded:
+		add_foot(icon, box, foot + FOOT_SINK, look)
+		done["foot"] = foot
+	done["drop"] = was - icon.position.y
+	done["footing"] = int(footing)
+	icon.set_meta("footing", done)
+	return done
+
+## The mean height of the land along the edge of `box` (the model's bounds in its own frame) as `icon` stands, RIM_POINTS a side:
+## what the banks of a model set into a hole cut in the land meet (seat(), GroundEdges.cuts_land()).
+const RIM_POINTS: int = 6
+static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
+	var total: float = 0.0
+	var count: int = 0
+	for side: int in range(4):
+		for step: int in range(RIM_POINTS):
+			var t: float = (float(step) + 0.5) / float(RIM_POINTS)
+			var local := Vector3(box.position.x + box.size.x * t, 0.0, box.position.z if side == 0 else box.end.z) if side < 2 \
+				else Vector3(box.position.x if side == 2 else box.end.x, 0.0, box.position.z + box.size.z * t)
+			total += float(ground.call(icon.transform * local))
+			count += 1
+	return total / float(count)
+
+## A crag of rock under the model from its base down `depth`, the box's rectangle and a little more.
+## Never under a way-in model: the bake seats those (tests/test_entrance_no_foot.py).
+static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
+	assert(not icon.has_meta(PortalIcon.ENTRANCE_META), "a way-in model's footing is the bake's, never a foot of rock of the game's")
+	var low := Vector2(box.position.x - FOOT_OUTSET, box.position.z - FOOT_OUTSET)
+	var high := Vector2(box.end.x + FOOT_OUTSET, box.end.z + FOOT_OUTSET)
+	var top: float = box.position.y + 0.05
+	var crag: Mesh = NatureKit.mesh(FOOT_PIECE)
+	var tint: Color = look.get("tint", Palette.COUNTRY)
+	var rock: Material = Palette.shade(crag.surface_get_material(0) as StandardMaterial3D, tint, float(look.get("saturation", Palette.SATURATION))) \
+		if crag != null else PortalIcon.plain_material(tint * RockMass.ROCK_TONE)
+	if crag != null:
+		var shape: AABB = crag.get_aabb()
+		var across: float = (high.x - low.x) / (FOOT_SHELF.size.x * shape.size.x)
+		var along: float = (high.y - low.y) / (FOOT_SHELF.size.y * shape.size.z)
+		var down: float = depth / shape.size.y
+		var seat := Vector3(low.x - (shape.position.x + FOOT_SHELF.position.x * shape.size.x) * across, top - shape.end.y * down,
+			low.y - (shape.position.z + FOOT_SHELF.position.y * shape.size.z) * along)
+		icon.add_piece(crag, Transform3D(Basis.from_scale(Vector3(across, down, along)), seat), rock, Placement.FOOT)
+		return
+	var block := ShapeLibrary.make_box(Vector3(high.x - low.x, depth, high.y - low.y))
+	icon.add_piece(block, Transform3D(Basis(), Vector3((low.x + high.x) * 0.5, top - depth * 0.5, (low.y + high.y) * 0.5)), rock, Placement.FOOT)

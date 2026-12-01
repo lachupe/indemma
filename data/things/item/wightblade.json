@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight sword, side view, laid flat on a plain light grey background. Narrow double-edged blade about four times the grip length, gently tapering to a point, no fuller and no engraving. Plain straight crossguard, leather-free metal grip and a small round pommel, all of the same matte black metal with a very faint dark grey edge. Smooth flat surfaces, no ornament, no shine.",
+   "category": "weapon",
+   "colours": [
+    "matte black",
+    "charcoal grey",
+    "dull iron grey"
+   ],
+   "condition": "new",
+   "culture": "dunadan",
+   "doubts": [
+    "The maker is not named; barrow blades are usually old Dúnedain work, but this one may simply be a wight's own weapon.",
+    "The text gives no hilt shape, so the plain crossguard and pommel are a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.7,
+    "description": "The sword is long, longer than most men's legs. Its surface is plain and\nblack, without markings, and it seems to hide the light around it. The\nhilt and handle are cold to the touch.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "wightblade",
+    "keywords": [
+     "wightblade",
+     "blade",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a wightblade"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 217
+   },
+   "kit": "sword",
+   "look": "A long, straight, one-handed sword whose blade is longer than a man's leg, with a narrow taper to the point and no fuller, engraving or markings. Blade, plain crossguard, grip and round pommel are all one dark matte black metal with only the faintest dull edge highlight. It is flawless and unworn, severe and unadorned.",
+   "material": [
+    "steel",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8230a598e28a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sword is long, longer than most men's legs. Its surface is plain and\nblack, without markings",
+   "shown": "in hand",
+   "size_m": [
+    1.2,
+    0.16,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it long, plain and black without markings, so it needs its own matte black model rather than the stock sword. The light-hiding quality is a magic effect left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wightblade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wightblade"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of armoured leggings laid flat, front view, plain background. Covered in small overlapping black iron scales shaped like lizard scales, crudely and unevenly fitted over dark leather, bulky and rough. Dull black metal with hammer marks and rust spots.",
+   "category": "armour",
+   "colours": [
+    "black iron",
+    "dark grey",
+    "rust brown"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These leggings are made of a black metal cold to the touch. They are composed of small pieces of metal in the shape of lizard scales. The scales have been fit together in a fashion which may prove bulky or unwielding to the wearer, however, they do provide adequate protection against a weapon. Clearly not designed for comfort, they seem to be the work of orcs.",
+    "key": "pair of scale leggings",
+    "keywords": [
+     "leggings",
+     "pants",
+     "scale"
+    ],
+    "names": [
+     "a pair of scale leggings"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Leggings covered in small black iron scales shaped like lizard scales, overlapping downward over a leather backing. The scales are crudely fitted, which makes the legs bulky and uneven. The black metal is dull, with hammer marks and patches of rust.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72fa60ffa225",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "they seem to be the work of orcs",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text names black metal made of lizard-like scales, fitted bulky and roughly, and says it is orc work. That calls for crude black iron. It is worn armour and the client shows nothing for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-scale-leggings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of scale leggings"
+ }
+}

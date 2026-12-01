@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large old iron key laid flat, top view, plain background. Blackened smooth iron with no rust, angular squared bow, thick straight shank, heavy square-toothed bit. Severe, plain old workmanship, matte black surface.",
+   "category": "tool",
+   "colours": [
+    "black",
+    "dark charcoal grey"
+   ],
+   "condition": "ancient",
+   "culture": "northern",
+   "doubts": [
+    "The \"northern realms\" could mean Arnor or Angmar, and the shape of the bow is guessed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The workmanship is strange, heralding back from the northern realms. It has been blackened by the centuries, yet it has not rusted in the least. Strangely, it is very cold to the touch.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "old iron key",
+    "keywords": [
+     "key",
+     "iron",
+     "ancient",
+     "old"
+    ],
+    "names": [
+     "an old iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A large, heavy key of blackened iron with no rust at all. It has an angular bow, a thick shank and a squared bit, all of a strange old northern workmanship. Its surface is smooth and dark.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "10e9afbfaae4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has been blackened by the centuries, yet it has not rusted in the least.",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text calls it blackened by the centuries but unrusted, with northern workmanship. Its weight of about half a kilogram means a big key."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:old-iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "old iron key"
+ }
+}

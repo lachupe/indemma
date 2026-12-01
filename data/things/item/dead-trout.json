@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh raw trout fish lying on its side, slim body, olive brown speckled back, faint pink band along the side, silver grey belly, moist scales, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "olive brown",
+    "faded pink",
+    "silver grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead trout",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "trout"
+    ],
+    "names": [
+     "a dead trout"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A whole raw trout lying on its side, with a slim body and a speckled back and flanks showing a faint pink band. Its scales are fresh and glossy, and its eye is dull.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0ad1120ddf71",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you. Its scales glisten",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.09,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text gives a fresh glistening fish, sized to a couple of pounds."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-trout",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead trout"
+ }
+}

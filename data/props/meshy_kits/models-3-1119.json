@@ -1,0 +1,233 @@
+{
+ "_comment": "The models 3 batch of 2026-11-19 (docs/image-batches/2026-11-19-models-3.md blocks 1-10; docs/model-requests.md rows prop:elven-furniture-set, prop:dwarven-forge-smithy, prop:dwarven-tomb-sarcophagus, prop:numenorean-column-intact, prop:carcass-animal-large, prop:corpse-traveller): the elven table, bed, chair, chest and bench drawn by the `elven` appearance of their kinds (a room of the elven culture); the dwarven forge and sarcophagus, the Numenorean column and the two fallen bodies kept for later use. The orc hut, elven hall and elven temple (11-13) wait for FEAT.324 door leaves; the two trees of the batch belong to FEAT.321. Sources are the job's model.glb; items 9 and 10 use model-noplate.glb, the model with its ground plate removed (tools/blender/drop_plate.py --island-height 0.2 --island-span 0.3 --plane; the user: \"The two corpses have a plate beneath them\"). Finished smooth at 2048, never decimated; `height` is the final height in metres (uniform scale, from the prompt's size along the long side, the table from its 0.78 m height).",
+ "kit": "models-3-1119",
+ "culture": "general",
+ "dest": "assets/props/meshy-models-3-1119",
+ "piece_prefix": "m3_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-models-3-2026-11-19",
+  "name": "Meshy AI: models 3, ten pieces (2026-11-19)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-19",
+  "notes": [
+   "225 credits (2026-11-19): 15 jobs (13 buildings and props, 2 trees) at 15 each, meshy-t2.5; this catalogue installs 10 of them; jobs keep/meshy/models3-<NNN-slug>; the orc hut, elven hall and elven temple wait for FEAT.324 door leaves, the two trees belong to FEAT.321.",
+   "Ground plate removed with tools/blender/drop_plate.py --island-height 0.2 --island-span 0.3 --plane in items 9 (carcass) and 10 (corpse), the user 2026-11-19; the cleaned file is model-noplate.glb in the job folder."
+  ]
+ },
+ "assign": {
+  "table": {
+   "mode": "appearance",
+   "appearance": "elven",
+   "of": {
+    "made_table_trestle": {
+     "item": 1,
+     "height": 0.78,
+     "widest": 2.6,
+     "yaw": 1.5708,
+     "any": [
+      "m3_elven_table"
+     ]
+    }
+   },
+   "why": "the elven table of the rooms of the elven culture"
+  },
+  "bed": {
+   "mode": "appearance",
+   "appearance": "elven",
+   "of": {
+    "made_bed_box": {
+     "item": 2,
+     "width": 2.1,
+     "any": [
+      "m3_elven_bed"
+     ]
+    }
+   },
+   "why": "the elven bed"
+  },
+  "chair": {
+   "mode": "appearance",
+   "appearance": "elven",
+   "of": {
+    "img_chair_plain_oak": {
+     "item": 3,
+     "height": 1.2,
+     "any": [
+      "m3_elven_chair"
+     ]
+    }
+   },
+   "why": "the elven chair"
+  },
+  "chest": {
+   "mode": "appearance",
+   "appearance": "elven",
+   "of": {
+    "chest": {
+     "item": 4,
+     "height": 0.625,
+     "widest": 1.0,
+     "any": [
+      "m3_elven_chest"
+     ]
+    }
+   },
+   "why": "the elven chest"
+  },
+  "bench": {
+   "mode": "appearance",
+   "appearance": "elven",
+   "of": {
+    "made_bench_plank": {
+     "item": 5,
+     "width": 1.8,
+     "tallest": 0.6,
+     "any": [
+      "m3_elven_bench"
+     ]
+    }
+   },
+   "why": "the elven bench"
+  }
+ },
+ "items": {
+  "1": {
+   "target": [
+    "table:elven"
+   ],
+   "name": "Elven_Table",
+   "piece": "elven_table",
+   "what": "an elven dining table: one smooth pale silver-grey slab on two arching tree-trunk trestles, vine stretcher; long along X (scaled 0.78 m high as asked, so about 2.56 x 0.91)",
+   "source_file": {"path": "models3-001-elven-table/model.glb", "name": "model.glb", "md5": "f72dce32896987f991237419150538b3", "time": "2026-11-19T18:10:32Z", "bytes": 2514600},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 0.78
+  },
+  "2": {
+   "target": [
+    "bed:elven"
+   ],
+   "name": "Elven_Bed",
+   "piece": "elven_bed",
+   "what": "an elven bed for one, pale silver-grey wood, tall headboard; long along Z, 2.1 m long",
+   "source_file": {"path": "models3-002-elven-bed/model.glb", "name": "model.glb", "md5": "5b6f2da28c95e240ef724394d5cbe9a4", "time": "2026-11-19T18:10:32Z", "bytes": 2701568},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 1.23
+  },
+  "3": {
+   "target": [
+    "chair:elven"
+   ],
+   "name": "Elven_Chair",
+   "piece": "elven_chair",
+   "what": "an elven chair, tall narrow back, seat 0.45 m; 1.2 m high to the back",
+   "source_file": {"path": "models3-003-elven-chair/model.glb", "name": "model.glb", "md5": "3c12ab84c324f1410aa956834b66b8fe", "time": "2026-11-19T18:10:32Z", "bytes": 3154320},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 1.2
+  },
+  "4": {
+   "target": [
+    "chest:elven"
+   ],
+   "name": "Elven_Chest",
+   "piece": "elven_chest",
+   "what": "an elven chest with a gently domed lid, 1.0 m long",
+   "source_file": {"path": "models3-004-elven-chest/model.glb", "name": "model.glb", "md5": "7e94f1ade4919ccbcc0f869f6b96a9d3", "time": "2026-11-19T18:10:32Z", "bytes": 2645528},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 0.625
+  },
+  "5": {
+   "target": [
+    "bench:elven"
+   ],
+   "name": "Elven_Bench",
+   "piece": "elven_bench",
+   "what": "an elven bench, 1.8 m long, about 0.44 m high",
+   "source_file": {"path": "models3-005-elven-bench/model.glb", "name": "model.glb", "md5": "404a49b5d81ce0d439f91a1f7dc83f71", "time": "2026-11-19T18:10:32Z", "bytes": 2628108},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 0.438
+  },
+  "6": {
+   "target": [
+    {
+     "none": "the dwarven appearance of the `smithy` kind, set by hand in rules.json (2026-11-19, the user: yes): one forge in place of the anvil, barrel and hammer"
+    }
+   ],
+   "name": "Dwarven_Forge",
+   "piece": "dwarven_forge",
+   "what": "a dwarven forge: stone hearth, bellows, chimney pipe; about 2.45 x 1.9 x 2.05 m",
+   "source_file": {"path": "models3-006-dwarven-forge/model.glb", "name": "model.glb", "md5": "476096c8a95c59ab5ae3adf010e5ea65", "time": "2026-11-19T18:10:32Z", "bytes": 2889480},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 2.05
+  },
+  "7": {
+   "target": [
+    {
+     "none": "the dwarven appearance of the `sarcophagus` kind, set by hand in rules.json (2026-11-19, the user: yes)"
+    }
+   ],
+   "name": "Dwarven_Sarcophagus",
+   "piece": "dwarven_sarcophagus",
+   "what": "a dwarven stone sarcophagus with a headstone, 1.7 m long, 1.25 m high; long along Z",
+   "source_file": {"path": "models3-007-dwarven-sarcophagus/model.glb", "name": "model.glb", "md5": "3c45312472d99beea1bc8d9654fc2840", "time": "2026-11-19T18:10:32Z", "bytes": 2699684},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 1.25
+  },
+  "8": {
+   "target": [
+    {
+     "none": "Numenorean set, waiting for its kinds (FEAT.178)"
+    }
+   ],
+   "name": "Numenorean_Column_Intact",
+   "piece": "numenorean_column_intact",
+   "what": "an intact Numenorean column with base and capital, 5 m tall",
+   "source_file": {"path": "models3-008-numenorean-column-intact/model.glb", "name": "model.glb", "md5": "5dd744beadb3d4605de62a9e85803a91", "time": "2026-11-19T18:10:32Z", "bytes": 2757384},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 5.0
+  },
+  "9": {
+   "target": [
+    {
+     "none": "the `corpse` kind's `carcass` appearance, beside the old carcass in its `any`, set by hand in rules.json (2026-11-19, the user: yes)"
+    }
+   ],
+   "name": "Carcass_Animal_Large",
+   "piece": "carcass_animal_large",
+   "what": "a large animal carcass (horse, warg, bear size), dun hide over ribs, 2.2 m long; ground plate removed (drop_plate.py --island-height 0.2 --island-span 0.3 --plane)",
+   "source_file": {"path": "models3-009-carcass-animal-large/model-noplate.glb", "name": "model-noplate.glb", "md5": "8ce079a3caf499a1964e3b62e487db1e", "time": "2026-11-19T18:10:32Z", "bytes": 2573528},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 0.354
+  },
+  "10": {
+   "target": [
+    {
+     "none": "the `corpse` kind's `body` appearance, beside the old body in its `any`, set by hand in rules.json (2026-11-19, the user: yes)"
+    }
+   ],
+   "name": "Corpse_Traveller",
+   "piece": "corpse_traveller",
+   "what": "the body of a traveller face down in a torn dark cloak, 1.8 m long; ground plate removed (drop_plate.py --island-height 0.2 --island-span 0.3 --plane)",
+   "source_file": {"path": "models3-010-corpse-traveller/model-noplate.glb", "name": "model-noplate.glb", "md5": "5d6070010c2b90e47ed0a65ea1d83c90", "time": "2026-11-19T18:10:32Z", "bytes": 2167824},
+   "tris": 4000,
+   "metallic": 0,
+   "height": 0.339
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "bear",
+   "basis": "stated",
+   "brief": "A young grizzly bear cub, side view, full body, plain background. It has a round chubby body with fuzzy dark brown fur that is lighter tan at the tips. The muzzle is short with a black nose, the ears are small and round, and the legs are stubby with claws. The mouth is open in a snarl showing small teeth, and the body is crouched aggressively. Low-poly, matte, earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "snarl"
+   ],
+   "colours": [
+    "dark brown",
+    "grizzled tan tips",
+    "black nose"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The white foam at her mouth is left out, since effects are not modelled."
+   ],
+   "fit": "new",
+   "height_m": 0.6,
+   "input": {
+    "key": "grizzly cub",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "bearish",
+      "animal",
+      "physical"
+     ],
+     "description": "You have never seen such an aggressive small bear, and this one is just a cub! The white foam of rage bursts from her\nmouth, spilling down the newly formed hairs. A small but significant snarling can be heard.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "A grizzly cub",
+     "a grizzly cub"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [
+     "A grizzly cub is here, snarling loudly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A small, furious bear cub with a round body, a short muzzle and fuzzy new brown fur, frosted pale at the tips. Her ears are flattened and her mouth gapes in a snarl that shows small teeth. She is braced low on stubby legs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6809ceb1bd14",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "You have never seen such an aggressive small bear, and this one is just a cub!",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws her today with a wolf model, which is wrong. The text describes a small but snarling, raging bear cub."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grizzly-cub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grizzly cub"
+ }
+}

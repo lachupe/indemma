@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "A great black spider, side view, full body. Bristling charcoal-black body, long sharp-jointed black legs, dull grey bristles, heavy curved fangs, cluster of dark eyes. Low-poly, muted dark colours, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "web",
+    "climb"
+   ],
+   "colours": [
+    "black",
+    "charcoal",
+    "dull grey bristle"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "This seems to be the same creature as 'mormaeg the spider' under a shorter name."
+   ],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "mormaeg",
+    "names": [
+     "Mormaeg"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+     "notable": {
+      "archetype": "spider",
+      "height": 1.2,
+      "models": [
+       "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+       "res://assets/creatures/quaternius/enemies/Spider.glb"
+      ],
+      "role": "notable",
+      "title": "Mormaeg"
+     },
+     "smob": true
+    },
+    "race": "spider",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A great black spider with a bristling dark body, long sharp-jointed legs and heavy fangs. It lurks among old webs and its hand-made Tripo model already shows it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3542375e88c5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Mormaeg",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a hand-chosen Tripo spider for a super mob, and its name ('black sharp') fits a dark spider."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mormaeg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mormaeg"
+ }
+}

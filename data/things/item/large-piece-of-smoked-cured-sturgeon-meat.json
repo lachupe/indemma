@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large thick side of salted smoked fish lying flat, side view, plain background. Long tapering fillet about 30 cm long, golden amber dry smoked flesh with pale flaky layers at the cut ends, dark grey skin underneath with a row of small bony ridges. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "golden amber",
+    "dark grey",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured sturgeon meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "sturgeon-meat"
+    ],
+    "names": [
+     "a large piece of smoked, cured sturgeon meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large thick side of salted, smoked sturgeon. The underside keeps grey skin with a row of bony ridges. The smoked flesh is golden-amber, glossy and dry, with pale flaky layers showing at the cut ends.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c323bc306d6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large piece of smoked, cured sturgeon meat",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. It is smoked and salted, and the name makes it sturgeon, a fish, so it is shown as a smoked fillet rather than red meat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-sturgeon-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured sturgeon meat"
+ }
+}

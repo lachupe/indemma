@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A close-fitting skullcap of soft brown leather sewn from a few panels, lined with pale grey-brown rabbit fur showing at the edge, two small leather straps with tiny buckles at the back, simple and plain, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "brown leather",
+    "pale grey-brown fur"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "simple farmer (man)"
+    ],
+    "consider": {
+     "absorbs": "very small",
+     "age": "fresh",
+     "condition": "well-maintained",
+     "protection": "awful",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Rabbit fur lines the inside of this skullcap making it both comfortable and warm. Two small straps at the back of the cap can be tightened to ensure a snug fit, which will be useful in high winds.",
+    "identify": "soft leather armour",
+    "key": "soft leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "soft"
+    ],
+    "names": [
+     "a soft leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A close-fitting skullcap of soft brown leather sewn from a few panels. A rim of pale rabbit fur shows at the edge where the lining turns out. Two small straps with buckles at the back tighten the fit. It is well kept and supple.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "685d797b0c19",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Rabbit fur lines the inside of this skullcap",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.19,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a fur-lined leather skullcap with two small straps at the back, worn by a farmer; it is not a metal helm."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft leather helmet"
+ }
+}

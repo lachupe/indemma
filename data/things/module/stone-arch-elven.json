@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A free-standing Elven stone archway: pale grey-white smooth ashlar, 4.5 m wide, 5 m tall and 0.9 m deep, flat cut at the bottom and on the outer sides where it joins a wall, with a tall slender pointed-head passage 2.4 m wide and 4 m tall, a clean moulded edge and a single carved leaf-vine band curving up one side of the arch. Graceful but solid: thick enough piers, no fine lacework. Faint weathering, a little green moss at the foot, muted warm grey, no gold, no glow. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Elven (Eldar, Lindon/Rivendell)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 plan model E; FEAT.178 rows \"stone arch\" and \"more dwarven and elven architecture\"; Rivendell, Lindon and Grey Havens ways",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The Elven arch of the built-arch set: slender, high, pointed, so elven places do not read as Mannish."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-arch-elven",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-stone-arch-elven",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4e7-98ea-73b7-86be-dead705a5631",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2423712,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Stone_Arch_Elven.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-stone-arch-elven",
+   "md5": "dbdfcbbbc8717b56172c5f290b369997",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 2609 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/stone-arch-elven",
+   "sha256": "d2134308e4f867412973ca25b6ba4fbf6223e40869cb54f674a946217651e455",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

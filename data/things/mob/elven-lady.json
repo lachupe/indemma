@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "Tall graceful elf woman, neutral A-pose, full body, plain background. Long golden-brown hair, calm face. Long flowing pale grey gown with a soft green overdress and a plain grey cord girdle. No jewels, no weapons. Low-poly style.",
+   "build": "slight",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "pale silver grey",
+    "soft leaf green",
+    "pale gold"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "The current Fire_Elf body may not be female."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "elven lady",
+    "names": [
+     "An elven lady"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven lady is walking around here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A tall, graceful elf woman with long golden-brown hair, in a flowing pale grey gown with a silver-grey girdle. She walks with serene poise and wears no jewels. Recolour the Fire_Elf body in pale grey and soft green, or use a female elf body if one exists.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bded813568db",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "She has no text beyond her name, so she gets the plain look of a Galadhrim lady in sober Lórien grey and green."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-lady",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven lady"
+ }
+}

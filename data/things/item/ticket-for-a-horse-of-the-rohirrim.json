@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rectangular brownish paper ticket lying flat, top view, plain background. A short line of hand-written dark ink across it, slightly creased edges. Plain tan colours. Low-poly.",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "dark ink"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "This is a brownish stable ticket. Across the back of it, someone has written \"a horse of the Rohirrim with a leather saddle\".",
+    "key": "ticket for a horse of the rohirrim",
+    "keywords": [
+     "ticket",
+     "horse-ticket",
+     "Rohirrim-ticket"
+    ],
+    "names": [
+     "a ticket for a horse of the Rohirrim"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small rectangular slip of brownish card or paper. A line of handwriting in ink runs across the back. The edges are slightly creased.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a418f2c2de1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a brownish stable ticket",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.06,
+    0.001
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a brownish stable ticket with handwriting on the back. It is a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ticket-for-a-horse-of-the-rohirrim",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ticket for a horse of the rohirrim"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose long-sleeved blouse of off-white linen with a plain round neck and a thin line of simple pale brown embroidery along each sleeve. Shown alone, upright, front view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "plain blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "plain"
+    ],
+    "names": [
+     "a plain blouse"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A loose linen blouse with long sleeves and a plain neck. A few simple stitched decorations run along the sleeves. It is new and clean.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6cad5b0810e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few simple decorations along the sleeves",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes ordinary linen with a few simple decorations on the sleeves. Garments have no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain blouse"
+ }
+}

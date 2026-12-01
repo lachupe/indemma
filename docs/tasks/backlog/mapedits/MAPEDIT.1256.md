@@ -1,0 +1,121 @@
+---
+id: "MAPEDIT.1256"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
+requested_at: "2026-11-28T00:20:11Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "116335",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "116335"
+  },
+  "created_at": "2026-11-28T00:20:11Z",
+  "description": "this probably is hewn stone, but it needs a better texture then",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 13864,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 334.9,
+      "looking_down_degrees": -12.9,
+      "position": [
+        5713.7,
+        1.14,
+        1053.75
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "2e20bacc45867c6f4b95c07c1ec36b4f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          383,
+          -101
+        ],
+        "frame": "space:an-old-grave-chamber",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:an-old-grave-chamber",
+        "position": [
+          383,
+          -101,
+          0
+        ]
+      },
+      "key": "mume:3028178",
+      "map_id": "116335",
+      "mmapper_cell": [
+        383,
+        -101,
+        0
+      ],
+      "name": "An Old Grave Chamber"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T00:20:21.811Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands inside the viewed room, 116335 "An Old Grave Chamber", at heading 334.9° (north-northwest, slightly west of north), tilted about 13° downward at human eye height. The camera is low, and the room is very dark.
+
+**What is drawn:**
+- **Floor:** Dark brown-grey, smooth, with no visible tiling or stone joints.
+- **Ceiling:** Very dark brown, spanning the top of the view.
+- **Left (west side of view):** A tall, weathered stone column in the near left, with a wide stepped base and a cracked, mottled surface. Behind it and further right, a thinner carved column with a band of incised ornament at the top and bottom, on a square plinth.
+- **Left wall:** Plain, flat, tan-grey, untextured.
+- **Centre-right (near):** A very large flat slab or wall panel, lit a dull tan, facing the camera. It is the dominant object. Its edges are clean and its surface is blank.
+- **Right (east side of view):** Further flat wall faces, also blank and uniform.
+- **Upper right:** A separate darker panel sits above the wall line, reading as an offset ceiling piece.
+
+**What looks wrong against the request:** The request says the room is hewn stone and needs a better texture. The walls, the large central slab and the right-hand faces are plain, uniform colour with no block seams, chisel marks or stone variation. Only the two columns carry any detail. The central slab is the largest untextured surface and the most obvious candidate for the stone texture.
+
+**Also seen:** The upper-right ceiling panel looks offset from the surrounding ceiling, which may be overlapping or misaligned geometry. The central slab's bottom edge meets the floor at an odd angle, so it may be sunken or floating slightly. Both are guesses from a dark image.
+
+**Likely target:** Room 116335 "An Old Grave Chamber", high confidence. The walls and the large central slab are the most likely pieces the request means, with moderate confidence. I cannot tell from the picture whether the columns are meant to stay as they are.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

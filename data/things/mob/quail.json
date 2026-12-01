@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "guess",
+   "brief": "A small plump quail standing still, side view, full body, plain background. Round body, short tail, small head, mottled brown and buff feathers with dark bars and pale cream streaks, light throat. Low-poly game model, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck",
+    "run",
+    "flutter_takeoff"
+   ],
+   "colours": [
+    "mottled earth brown",
+    "buff tan",
+    "pale cream streaks",
+    "dark brown bars"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.18,
+   "input": {
+    "key": "quail",
+    "names": [
+     "A quail"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A quail stands motionless."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A small, plump ground bird with a round body, short tail and small head. Its feathers are mottled brown, buff and black, with pale streaks along the flanks and a light throat. It stands still in the grass.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "33cf07b00a0e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A quail stands motionless.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a fowl silhouette, so a small new bird model is needed. The look is the plain look of the common quail, shown standing motionless as the room line says."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:quail",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "quail"
+ }
+}

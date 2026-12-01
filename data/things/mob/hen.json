@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A domestic hen, side view, full body, plain background. She has a plump body with russet brown and speckled buff feathers and a short tail. Her comb and wattles are small and dull red, her beak short and yellow, her legs yellow and scaly. Low-poly, matte, muted farmyard colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "sit",
+    "peck",
+    "attack_peck"
+   ],
+   "colours": [
+    "russet brown",
+    "speckled buff",
+    "dull red comb",
+    "straw yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "hen",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The hen is clucking happily, waiting to welcome her babies into the world.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "female"
+    },
+    "names": [
+     "A hen",
+     "a hen"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A hen sits here, keeping her eggs warm.",
+     "A hen is trying to pick some grains here.",
+     "A hen is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Lhun Valley",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A plump farmyard hen with speckled brown and russet feathers, a small red-brown comb and wattles, a yellow beak and scaly yellow legs. She sits on eggs, or pecks at grain.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aa1fdae791f5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hen sits here, keeping her eggs warm.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette for her today. The room lines show an ordinary hen sitting on eggs and picking at grain."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hen",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/hen-model",
+   "sha256": "a832191ef2a7003452d2956fcc3d13c5ef71f2db53dc05218181cc8043f28771",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hen"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tightly rolled scroll of rough woven fibre mottled from charcoal to off-white grey, its surface covered in small spidery angular letters in ivory ink, one large angular letter near the top, a round dull gold seal stamped with a white open hand pressing it shut at the middle, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "mottled grey",
+    "charcoal",
+    "ivory",
+    "dull gold"
+   ],
+   "condition": "used",
+   "culture": "isengard",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "This tightly rolled scroll is woven of rough fibers covering the spectrum\nbetween black and white. Its outer side is densely inscribed with spidery\nrunes in ivory ink. A large glowing rune \\\"N\\\" is written on the top of the\nscroll. A golden seal imprinted with a white hand secures it along the middle.",
+    "flags": [
+     "Magic",
+     "Level 20 #spell#",
+     "#spell#",
+     "#spell#",
+     "Nosell"
+    ],
+    "identify": "scroll",
+    "key": "ivory scroll",
+    "keywords": [
+     "scroll",
+     "ivory",
+     "ivoryscroll"
+    ],
+    "names": [
+     "an ivory scroll"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A tightly rolled scroll of coarse woven fibre mottled in greys from near-black to off-white. The outside is covered in dense spidery runes in ivory ink, with one large rune near the top. A round gold wax seal stamped with a white hand closes it around the middle.",
+   "material": [
+    "cloth",
+    "wax",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f115fa70c1a0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A golden seal imprinted with a white hand secures it along the middle.",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives coarse black-to-white fibre, ivory ink and a golden seal with a white hand, which is Saruman's token. The glowing rune is painted, not lit. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ivory-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ivory scroll"
+ }
+}

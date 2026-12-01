@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight broad double-edged sword, the blade of flat matte charcoal-black metal with no shine, the crossguard, grip and pommel carved as one piece of polished black stone with simple smooth lines, no ornament, about 95 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "matte charcoal black",
+    "glossy black",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "mordor",
+   "doubts": [
+    "Its maker is not named; the Mordor origin is inferred only from its anti-good flag."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "fast",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.1,
+    "description": "The hilt of the sword is carved out of a single piece of shining black stone. Its blade is of a strange dark metal, which lacks lustre and seems to absorb all light that falls on it.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "dark broadsword",
+    "keywords": [
+     "broadsword",
+     "dark",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a dark broadsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A straight, broad, double-edged sword whose blade is a flat, matte, near-black metal with no shine at all. The whole hilt (crossguard, grip and pommel) is carved from a single piece of polished black stone with smooth, simple lines. It is old but unmarked.",
+   "material": [
+    "dark metal",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "33fe6c2f5e19",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carved out of a single piece of shining black stone",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "A black stone hilt and a lightless dark blade give it a look of its own that the plain sword kit lacks. Its evil aura suggests the work of the Enemy, but no glow is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-broadsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark broadsword"
+ }
+}

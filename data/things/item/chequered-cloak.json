@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long wool cloak laid flat on a plain background, front view. It reaches from a gathered neck down to ankle length and has a simple tie at the throat. The cloth is woven in a checked pattern of earth brown and cream squares with thin dark green lines. Neat hems, plain and new.",
+   "category": "cloak",
+   "colours": [
+    "earth brown",
+    "cream",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours of the checks are not given, so muted ones were chosen."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "chequered cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "chequered"
+    ],
+    "names": [
+     "a chequered cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, warm cloak that hangs from the shoulders to just above the ankles. It is woven in a chequered pattern of muted squares and closes at the neck. The cloth is well sewn and new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dd6f9c146bab",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.35,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives a shoulder-to-ankle cloak and the name says it is chequered. No stock kit fits, so it needs a cloth model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered cloak"
+ }
+}

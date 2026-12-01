@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring, side view, on a plain background. On top is a square silver setting holding a small light blue square-cut gem. The silver is slightly dull. Simple low-poly shape.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "light blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a topaz.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "sparkling ring with a light blue gem",
+    "keywords": [
+     "ring",
+     "sparkling",
+     "lightblue-ring",
+     "light",
+     "blue"
+    ],
+    "names": [
+     "a sparkling ring with a light blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain, round silver band. On top is a square silver setting holding a light blue topaz. A small maker's mark is on the inside of the band.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "15d441b520bf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a square, silver setting with room for a gem. The ring has been embedded with a topaz",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives a silversmith's ring with a square silver setting and a topaz, and the name says the gem is light blue."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sparkling-ring-with-a-light-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sparkling ring with a light blue gem"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "hobbit--warrior--male--02",
+  "race": "hobbit",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 2,
+  "style": "gentle",
+  "image": "assets/ui/avatars/hobbit/warrior/gentle-male-02.png"
+}

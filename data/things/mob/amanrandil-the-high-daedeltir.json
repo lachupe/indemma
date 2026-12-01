@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Long dark hair under a thin plain grey metal circlet, with a calm still face. He wears a long pale grey and white robe with a slate-blue mantle from the shoulders and a simple cloth belt. Hands loosely joined. Sober, no jewels.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_slash"
+   ],
+   "colours": [
+    "pale grey",
+    "white linen",
+    "slate blue",
+    "worn silver"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "The meaning of the title 'Daedeltir' is unclear. It may name a watcher's office, which would call for some armour instead of robes."
+   ],
+   "fit": "new",
+   "height_m": 1.95,
+   "input": {
+    "key": "amanrandil the high daedeltir",
+    "names": [
+     "Amanrandil the High Daedeltir"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Amanrandil the High Daedeltir stands here resplendent in tranquility."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, serene elf-lord with long dark hair held by a plain silver-grey circlet and a still, peaceful face. He wears a long robe of pale grey and white with a grey-blue mantle falling from the shoulders and a simple belt. He stands with his hands loosely joined, utterly calm.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b83a875a0a9c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stands here resplendent in tranquility",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room's 'resplendent in tranquility' calls for a calm, high-ranking elf in pale robes. The monk model matched by name is not an elf."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:amanrandil-the-high-daedeltir",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "amanrandil the high daedeltir"
+ }
+}

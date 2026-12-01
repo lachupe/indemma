@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain woollen scarf laid flat, about five feet long, dusty pink, sturdy close weave, slightly fringed ends, matte, top view, plain light background.",
+   "category": "clothing",
+   "colours": [
+    "dusty pink",
+    "muted rose"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; wool is assumed for warmth."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "satisfactory",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "pink scarf",
+    "keywords": [
+     "scarf",
+     "pink"
+    ],
+    "names": [
+     "a pink scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long woollen scarf, about 1.5 m, worn wrapped around the neck with its ends hanging over the chest. It is a sturdy, close, good-quality weave.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d03d3b05d2ad",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a five-foot scarf for warmth over the neck and chest, of good quality; the name gives pink and the item protects against cold."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink scarf"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round flat brooch of pale silver with small soft green stones set in the shape of flower petals around a centre point. Delicate, plain metalwork. Top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "soft green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The metal of the brooch is not named; silver is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "Small green stones are arranged in the pattern of a flower's petals on this small circular brooch. Obviously elf-work, its style is unusual: it looks similar to the craft of the Elves of Gondolin, yet it is not that.",
+    "flags": [
+     "Enchanted",
+     "Bless",
+     "Anti-evil"
+    ],
+    "identify": "object",
+    "key": "green brooch",
+    "keywords": [
+     "brooch",
+     "green"
+    ],
+    "names": [
+     "a green brooch"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small round brooch. Little green stones are set in a ring like the petals of a flower. It is fine, slender elven work, plain and delicate.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1ed989dd41e6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Small green stones are arranged in the pattern of a flower's petals",
+   "shown": "worn",
+   "size_m": [
+    0.04,
+    0.04,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names the circular brooch, the green stones in a petal pattern and its elf-work make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-brooch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green brooch"
+ }
+}

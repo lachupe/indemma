@@ -1,0 +1,140 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "stated",
+   "brief": "A large heavy dark bay warhorse with a black mane, clad in dull iron ring-mail barding over neck and chest, leather saddle and straps, heavy hooves, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "gallop",
+    "rear",
+    "attack_kick"
+   ],
+   "colours": [
+    "dark bay brown",
+    "dull iron",
+    "dark leather",
+    "black mane"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "large warhorse",
+    "names": [
+     "A large warhorse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A large warhorse is standing here, clad in mail."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Weathertop",
+     "the Lorien Surroundings",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "The Horse body made larger and heavier, with a dark bay coat. It wears a mail barding of dull iron rings over its neck and chest and a leather-trimmed caparison over its back. It stands tall and heavy-boned, a trained war mount.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4890154e0c9a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large warhorse is standing here, clad in mail.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room says it is large and clad in mail. The Horse body fits but needs size, a darker coat and mail barding instead of a plain white horse."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-warhorse",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1420212,
+   "file": "Barded_Destrier_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Barded_Destrier_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/large-warhorse",
+   "md5": "097a6380bada1e2eaefb422ba9b215b6",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/large-warhorse-model",
+   "sha256": "87c4eaac786b933843d0071c3c79260343511fb03b8e1eaa45531e65af9c9e45",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large warhorse"
+ }
+}

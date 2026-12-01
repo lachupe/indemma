@@ -1,0 +1,62 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A swinging bridge of thick grey spider silk about 16 m long and 2 m wide slung between the branches of two huge dark oaks in Mirkwood: a sagging walkway of densely woven cable-thick strands, ragged edges, guy-threads running up to unseen boughs, dead leaves, twigs and husks of insects caught in it, a dull sheen; no wood, no rope, no planks. Dim, muted greys and dark greens, ominous, Middle-earth late Third Age.",
+   "category": "prop",
+   "colours": [
+    "dull grey silk",
+    "dark oak",
+    "dead leaves"
+   ],
+   "condition": "sound",
+   "culture": "spiders of Mirkwood",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "106515": "Precarious Passage: \"This platform is a gangway between two huge tree-trunks, and the air here seems fresh compared to the stinking holes east and south of here.\"",
+     "107120": "Platform above a Wide Chasm: \"High above the ground and an unknown distance below the tree tops, this small platform is located in the ever-dark canopy of Mirkwood.\"",
+     "108045": "An Arching Web Bridge: \"Threads of sticky, thick spider web have been spun from the upper canopy of the forest to form a swinging bridge two yards wide which spans across the open air, stretching between the branches of two huge oaks.\"",
+     "108046": "Platform above a Wide Chasm: \"A small platform opens up upon the branches, centred around a web-covered, black tree trunk.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind web)",
+   "look": "Mirkwood's spiders spin bridges of thick sticky web between the great oaks (108045, two yards wide and swinging) and bind oak boughs into gangways with cobwebs (106515).",
+   "material": [
+    "oak boughs",
+    "spider web"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "This platform is a gangway between two huge tree-trunks, and the air here seems fresh compared to the stinking holes east and south of here.",
+   "shown": "4 rooms: Precarious Passage 106515, Platform above a Wide Chasm 107120, An Arching Web Bridge 108045, Platform above a Wide Chasm 108046",
+   "size_m": [
+    16.0,
+    2.0,
+    3.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:rope (the readings call them rope bridges). Covers the words: no. Drawn as a tidy rope-and-plank bridge: the words say grey sticky web, sagging, threads to the boughs above. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-web",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"web\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

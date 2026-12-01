@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Broad ruddy-faced farmer with brown hair and a friendly look, homespun cream shirt with rolled sleeves, brown wool waistcoat, faded green wool breeches, sturdy leather boots, no weapons, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "talk",
+    "wave"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "faded green",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "Green is a hobbit name, but the race given is man."
+   ],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "farmer green",
+    "names": [
+     "Farmer Green"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "Farmer Green stands here, welcoming you into his home."
+    ]
+   },
+   "look": "A broad, ruddy farmer with a friendly weathered face and brown hair. He wears a homespun shirt with rolled sleeves, a brown waistcoat, wool breeches and sturdy boots. He stands at ease and welcoming. Variant: keep the body but swap the adventurer's gear for farm clothes, with no weapons.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3961c15b09bc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "welcoming you into his home",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows him welcoming guests into his home, so he is a homely farmer, and an adventurer's kit is a poor match."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:farmer-green",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "farmer green"
+ }
+}

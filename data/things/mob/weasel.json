@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A very large weasel, side view, full body, plain background. Long low sinuous body, short legs, long tail, russet-brown fur on the back, cream throat and belly, small flat head with round ears, bared sharp teeth. Muted natural colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "russet brown",
+    "cream",
+    "dark brown",
+    "black eye"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether the Shire weasel is the same giant size as the Fangorn one."
+   ],
+   "fit": "new",
+   "height_m": 0.6,
+   "input": {
+    "key": "weasel",
+    "names": [
+     "A weasel"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A gigantic weasel glares at you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Shire"
+    ]
+   },
+   "look": "A gigantic weasel with a long, low, sinuous body, short legs and a long tail. It has russet-brown fur on its back and a cream throat and belly, a small flat head, round ears and sharp teeth. It glares fiercely and moves in quick, low bounds.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dd296d28ae52",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A gigantic weasel glares at you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says the weasel is gigantic. The Rat model it uses today has the wrong body shape for a weasel's long, low frame, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:weasel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "weasel"
+ }
+}

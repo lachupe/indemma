@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall weathered man with grey eyes and dark greying hair, wearing a dull steel mail coat under a dark green surcoat, a grey wool cloak, dark leather boots and gloves, a long straight sword in a scabbard at his hip, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sheathed long sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "inspect"
+   ],
+   "colours": [
+    "worn steel",
+    "dark green",
+    "storm grey",
+    "dark leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "commandant of fornost",
+    "names": [
+     "The Commandant of Fornost"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Footman_Red.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The Commandant of Fornost is walking around, inspecting all and everything."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, weathered Dúnadan commander in mail under a dark green surcoat with a grey cloak, walking about and inspecting everything with a stern eye. He carries a long sword at his hip. Use the footman body recoloured from red to grey and dark green, and scale it taller.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dfea9daf64bd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The Commandant of Fornost is walking around, inspecting all and everything.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows an officer making his rounds, and he serves the Dunedain garrison. The red army footman body fits only once it is recoloured to the sober grey and green of the Dúnedain."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:commandant-of-fornost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "commandant of fornost"
+ }
+}

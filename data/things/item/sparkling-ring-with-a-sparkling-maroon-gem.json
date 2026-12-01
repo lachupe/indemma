@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring, side view, on a plain background. On top is a square silver setting holding a large dark red-maroon square-cut gem. The silver is slightly dull. Simple low-poly shape.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "maroon"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a large garnet.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "sparkling ring with a sparkling maroon gem",
+    "keywords": [
+     "ring",
+     "sparkling",
+     "maroon-ring",
+     "sparkling",
+     "maroon"
+    ],
+    "names": [
+     "a sparkling ring with a sparkling maroon gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain, round silver band. On top is a square silver setting holding a large maroon garnet. A small maker's mark is on the inside of the band.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "801a515bfe76",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a large garnet",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a silversmith's ring with a square silver setting and a large garnet, and the name says the gem is maroon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sparkling-ring-with-a-sparkling-maroon-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sparkling ring with a sparkling maroon gem"
+ }
+}

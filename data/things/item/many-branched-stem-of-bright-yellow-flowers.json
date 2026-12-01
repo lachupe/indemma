@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long green plant stem laid flat, side view, plain background. Branching at the top into many thin tips, each ending in a tiny yellow daisy-like flower. Ragwort stalk, slender and light.",
+   "category": "other",
+   "colours": [
+    "yellow",
+    "muted green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "A single long stem branches out into several tips, each one of which ends in a bright yellow flower. The stem is over two feet long, but each flower is less than half an inch across.",
+    "identify": "plant",
+    "key": "many-branched stem of bright yellow flowers",
+    "keywords": [
+     "flowers",
+     "flower",
+     "plant",
+     "bright",
+     "yellow",
+     "ragwort"
+    ],
+    "names": [
+     "a many-branched stem of bright yellow flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A single long green stem branching near its top into many tips. Each tip ends in a tiny yellow daisy-like flower. It is slender and light.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bf81ad3bffde",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "each one of which ends in a bright yellow flower",
+   "shown": "not shown",
+   "size_m": [
+    0.65,
+    0.15,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long stem with many tiny yellow flowers, and the keywords name it ragwort. It is a herb and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:many-branched-stem-of-bright-yellow-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "many-branched stem of bright yellow flowers"
+ }
+}

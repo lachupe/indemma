@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A knee-length chain mail shirt of small dense riveted steel rings, elbow-length sleeves, skirt split front and back, dull grey steel with slight wear, laid flat, front view, plain background",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no length; knee length is the usual hauberk."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "seasoned",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "eight pounds"
+    },
+    "description": "Countless small, yet very hard rings form this armour. The rings are linked together and have been riveted shut, reducing the chance of being split open. A very complicated six-to-one pattern offers good protection while maintaining the freedom to move for the wearer.",
+    "identify": "chain mail armour",
+    "key": "fine chain mail hauberk",
+    "keywords": [
+     "hauberk",
+     "shirt",
+     "fine",
+     "chain",
+     "mail"
+    ],
+    "names": [
+     "a fine chain mail hauberk"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 349
+   },
+   "kit": "",
+   "look": "A knee-length mail shirt of countless small, hard, riveted steel rings in a dense six-to-one weave, with elbow-length sleeves and a slit skirt for movement. The rings are tight and neat. It is in satisfactory shape, with the steel greyed and a few rings dulled from use.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1eff7d633ccb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "linked together and have been riveted shut",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes small, very hard riveted rings in a complicated six-to-one pattern, and a hauberk is a long mail shirt. It is body armour, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-chain-mail-hauberk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine chain mail hauberk"
+ }
+}

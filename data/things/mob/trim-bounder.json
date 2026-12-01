@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small trim round-faced barefoot hobbit watchman, full body, neutral A-pose, plain background. He wears a stiff brown leather helmet, a brown leather jerkin, a dusty rose cloak, mustard yellow breeches and a green leather belt with a small lantern hanging from it, and holds a short sword. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "shortsword",
+    "lantern"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dusty rose",
+    "mustard yellow",
+    "leaf green",
+    "leather brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "aggro": "the Shire's watch",
+    "key": "trim bounder",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "In times of trouble or unrest, the Shire musters able-bodied hobbits to 'beat the bounds,' or to see that no\ntrouble-makers come into this peace-loving land. However, in recent years the Shire has been troubled, and the number\nof Bounders has increased to assure that no Outsider makes a nuisance of himself.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a sturdy, rigid leather helmet (worn on head)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a pink cloak (worn about body)",
+      "a yellow pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a green leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "a trim Bounder"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A trim, round-faced hobbit, barefoot, in a stiff leather helmet and a soft leather jerkin under a pink cloak, with yellow breeches. He wears a green leather belt with a lantern hanging from it and holds a shortsword. Use the hobbit-scaled body with this gear and these colours.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "89a357d64669",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the Shire musters able-bodied hobbits to 'beat the bounds,'",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The gear lists a leather helmet and jerkin, a pink cloak, yellow pants, a lantern and a shortsword. The current body only needs this gear and these colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:trim-bounder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "trim bounder"
+ }
+}

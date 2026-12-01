@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "the-guard-house-3736581",
+ "space": "space:the-guard-house",
+ "bundle_hash": "538aabeba856",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small guard house at the edge of an old riverside trading ground in Eregion, built for a couple of guards in the days when Dwarves and Elves traded here. A flight of stairs in its north-west corner climbs to the ruined room of the town's watchtower, stripped bare by bandits, with a short view along the track.",
+ "kind": "guard house",
+ "rooms": [
+  {
+   "key": "mume:9623216",
+   "name": "The Guard House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You enter a small guard house."
+  },
+  {
+   "key": "mume:7686856",
+   "name": "A Ruined Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "what must have been the town's watchtower"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9623216",
+   "exit": "up",
+   "to": "mume:7686856",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a flight of stairs leading up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "In the north-west corner there is a flight of stairs leading up",
+   "the remains of what must have been the town's watchtower"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9623216",
+   "exit": "east",
+   "to": "Rough Field",
+   "what": "an old gate, hidden, back out onto the rough field"
+  }
+ ],
+ "doubts": [
+  "The watchtower is 'the remains' of one, but NO_SUNDEATH: it keeps a roof, and is read indoors; a second look should say whether its top is open.",
+  "The stairs climb from the guard house's north-west corner into the tower, read straight over it; MMapper draws the tower one cell west, which fits a tower standing at that corner."
+ ]
+}

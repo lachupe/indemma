@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cast metal ingot with sloping sides and a flat top, lying flat, side view, plain background. Dull old gold colour, softly rounded edges, faint casting marks.",
+   "category": "other",
+   "colours": [
+    "dull gold",
+    "dark amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This heavy bar has been carefully moulded, allowing it to be easily transported.",
+    "key": "bar of gold",
+    "keywords": [
+     "bar",
+     "gold"
+    ],
+    "names": [
+     "a bar of gold"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 113
+   },
+   "kit": "",
+   "look": "A small moulded ingot with sloped sides and a flat top. Its edges are slightly rounded and its surface dull.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d0ad120d82ec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heavy bar has been carefully moulded",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.04,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a moulded heavy bar. At 1.13 kg of gold it is about this size."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bar-of-gold",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bar of gold"
+ }
+}

@@ -1,0 +1,323 @@
+{
+	"_comment": "The Meshy community kit Demon Dungeon Wall (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "demon-dungeon-wall",
+	"culture": "A 43-item demonic dungeon kit: a big horned-skull archway wall with a glowing door, hanging lanterns and chains, orange and red dragon banners, crystal clusters on dark bases, bones and skulls, candlesticks, flame stands, iron spike fences and a banner dais. The culture is demonic or orcish (Mordor, Moria depths, orc-holds) rather than elven or mannish. Muted dark grey, brown and rust colours with",
+	"source_file": {
+		"path": "kit-demon-dungeon-wall/download.glb",
+		"name": "download.glb"
+	},
+	"split": {
+		"merge": [
+			"32+33"
+		],
+		"drop": [
+			10,
+			12,
+			25
+		]
+	},
+	"dest": "assets/props/meshy-demon-dungeon-wall",
+	"piece_prefix": "dungeon_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-demon-dungeon-wall",
+		"name": "Meshy community kit: Demon Dungeon Wall",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-demon-dungeon-wall/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Skull_Archway_Wall",
+			"piece": "skull_archway_wall",
+			"what": "building/wall piece: stone wall slab with a horned demon skull over an arched doorway, glowing eyes and a warm glowing door inside; a demonic gate front",
+			"culture": "orcish"
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Hanging_Lantern_Chain_A",
+			"piece": "hanging_lantern_chain_a",
+			"what": "lantern with glowing amber glass hanging on a long rough chain",
+			"culture": "orcish",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.4,
+				"height": 0.5,
+				"at": 0.12
+			}
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Chain_Hook_Bracket",
+			"piece": "chain_hook_bracket",
+			"what": "wall bracket arm with three hanging chains with hooks, one with a lantern, a loose chain beside it (possibly a second piece) (guess)",
+			"culture": "orcish",
+			"hangs": true
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Crystal_Cluster_Small",
+			"piece": "crystal_cluster_small",
+			"what": "small cluster of dark red crystals on a round dark base",
+			"culture": "orcish"
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Hanging_Lantern_Chain_B",
+			"piece": "hanging_lantern_chain_b",
+			"what": "longer hanging lantern on chain with glowing amber panes",
+			"culture": "orcish",
+			"hangs": true,
+			"fire": {
+				"kind": "candle",
+				"width": 0.4,
+				"height": 0.5,
+				"at": 0.12
+			}
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Hook_Chain_A",
+			"piece": "hook_chain_a",
+			"what": "long hanging chain with a hook at the top and a claw or forked grip at the bottom",
+			"culture": "orcish",
+			"hangs": true
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Hook_Chain_B",
+			"piece": "hook_chain_b",
+			"what": "long hanging chain with a hook at the top and a forked grip at the bottom (twin of 6)",
+			"culture": "orcish",
+			"hangs": true
+		},
+		"8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Fire_Altar_And_Tall_Banner",
+			"piece": "fire_altar_and_tall_banner",
+			"what": "TWO objects fused: a dark rock altar or brazier with a glowing ring and horn spikes (left) and a tall dark-red dragon banner on a rod (right); 69k tris, needs splitting",
+			"culture": "orcish"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Dragon_Banner_Orange_A",
+			"piece": "dragon_banner_orange_a",
+			"what": "hanging cloth banner on a rod, tan-orange with a dark demon-dragon face and ragged hem",
+			"culture": "orcish"
+		},
+		"11": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Banner_Red_Crest",
+			"piece": "banner_red_crest",
+			"what": "hanging red cloth banner with gold border and a gold horned-face crest",
+			"culture": "orcish"
+		},
+		"13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Dragon_Banner_Orange_B",
+			"piece": "dragon_banner_orange_b",
+			"what": "hanging cloth banner on a rod, tan-orange with a dark demon-dragon face (twin of 9)",
+			"culture": "orcish"
+		},
+		"14": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Rock_Lump_Brown",
+			"piece": "rock_lump_brown",
+			"what": "round lump of knobbly brown clustered stone or burnt matter",
+			"culture": "orcish"
+		},
+		"15": {
+			"name": "Dungeon_Skull_Large_Rounded",
+			"piece": "skull_large_rounded",
+			"what": "large pale skull, smooth, seen from the back",
+			"culture": "general"
+		},
+		"16": {
+			"name": "Dungeon_Skull_Small",
+			"piece": "skull_small",
+			"what": "small skull with eye sockets",
+			"culture": "general"
+		},
+		"17": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Horned_Skull_Plate",
+			"piece": "horned_skull_plate",
+			"what": "broad bone plate like a pelvis, shoulder blade or horned skull cap (guess)",
+			"culture": "general"
+		},
+		"18": {
+			"name": "Dungeon_Skull_Human",
+			"piece": "skull_human",
+			"what": "skull with jaw and eye sockets",
+			"culture": "general"
+		},
+		"19": {
+			"name": "Dungeon_Skeleton_Heap",
+			"piece": "skeleton_heap",
+			"what": "scattered skeleton: ribs, long bones, two skulls, a loose pelvis",
+			"culture": "general"
+		},
+		"20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Brown_Lump_And_Skull",
+			"piece": "brown_lump_and_skull",
+			"what": "TWO objects fused: a knobbly brown lump (like 14) with a skull in front of it; split or use as a mixed pile",
+			"culture": "orcish"
+		},
+		"21": {
+			"name": "Dungeon_Bone_Pile",
+			"piece": "bone_pile",
+			"what": "pile of crossed long bones, no skull",
+			"culture": "general"
+		},
+		"22": {
+			"name": "Dungeon_Crossbones",
+			"piece": "crossbones",
+			"what": "two crossed bones with knobbly ends",
+			"culture": "general"
+		},
+		"23": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Ember_Pile_A",
+			"piece": "ember_pile_a",
+			"what": "glowing orange ember lump or small fire bed",
+			"culture": "general"
+		},
+		"24": {
+			"name": "Dungeon_Skull_Plain",
+			"piece": "skull_plain",
+			"what": "plain skull, jaw bone hidden",
+			"culture": "general"
+		},
+		"26": {
+			"name": "Dungeon_Rib_Bones_A",
+			"piece": "rib_bones_a",
+			"what": "set of four curved ribs fanned out",
+			"culture": "general"
+		},
+		"27": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Crystal_Dish_Cluster",
+			"piece": "crystal_dish_cluster",
+			"what": "cluster of dark red crystals on a broad dark stone dish with embers beside",
+			"culture": "orcish"
+		},
+		"28": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Ember_Pile_B",
+			"piece": "ember_pile_b",
+			"what": "glowing orange ember bed in a rock",
+			"culture": "general"
+		},
+		"29": {
+			"name": "Dungeon_Rib_Bones_B",
+			"piece": "rib_bones_b",
+			"what": "set of four curved ribs fanned out (twin of 26)",
+			"culture": "general"
+		},
+		"30": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Crystal_On_Base",
+			"piece": "crystal_on_base",
+			"what": "single large dark red crystal with side shards on a round stone base",
+			"culture": "orcish"
+		},
+		"31": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Wall_Torch_Single",
+			"piece": "wall_torch_single",
+			"what": "wall torch sconce: dark carved holder with one glowing flame cup on a post",
+			"culture": "orcish"
+		},
+		"34": {
+			"name": "Dungeon_Candlestick_Tall_A",
+			"piece": "candlestick_tall_a",
+			"what": "tall iron candlestick on three curved feet, white candle flame",
+			"culture": "general"
+		},
+		"35": {
+			"name": "Dungeon_Candelabrum_Three",
+			"piece": "candelabrum_three",
+			"what": "three-armed iron candelabrum on curved feet with flames",
+			"culture": "general"
+		},
+		"36": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Hanging_Chains_Bar",
+			"piece": "hanging_chains_bar",
+			"what": "curved wall bar with six hanging chains and a hook (a chain curtain or pot rack)",
+			"culture": "orcish",
+			"hangs": true
+		},
+		"37": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Candle_Cup_Loose",
+			"piece": "candle_cup_loose",
+			"what": "loose short candle holder with flame (the small cups beside the candelabrum) (guess)",
+			"culture": "general"
+		},
+		"38": {
+			"name": "Dungeon_Candlestick_Tall_B",
+			"piece": "candlestick_tall_b",
+			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)",
+			"culture": "general"
+		},
+		"39": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Dungeon_Goblets_Red",
+			"piece": "goblets_red",
+			"what": "red enamel goblets, one small and one large (maybe two goblets in one item) (guess)",
+			"culture": "general"
+		},
+		"40": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Iron_Fence_Spiked_Long",
+			"piece": "iron_fence_spiked_long",
+			"what": "dark iron fence section with pointed spike finials, picket style, with taller corner posts",
+			"culture": "general"
+		},
+		"41": {
+			"name": "Dungeon_Crossbones_Large",
+			"piece": "crossbones_large",
+			"what": "two crossed bones, a little larger than 22",
+			"culture": "general"
+		},
+		"42": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Banner_Stand_Stone_Dais",
+			"piece": "banner_stand_stone_dais",
+			"what": "stone dais of flagstones with a bone-and-spike decoration, two carved posts and a crossbar with a ragged tan banner; probably carries the gold goblets (guess); 84k tris",
+			"culture": "orcish"
+		},
+		"43": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Dungeon_Iron_Fence_Spiked_Short",
+			"piece": "iron_fence_spiked_short",
+			"what": "shorter dark iron fence section with spike finials and corner posts",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"bones": {
+			"pieces": [
+				{
+					"items": [
+						16,
+						18,
+						19,
+						21,
+						22,
+						24,
+						26,
+						41,
+						15,
+						29
+					],
+					"height": 0.5,
+					"widest": 0.8
+				}
+			],
+			"why": "models from the Demon Dungeon Wall kit in place of the built shape; ribs, large crossbones and a large skull; the second set of ribs, the twin of item 26 (2026-10-08)"
+		},
+		"candle_stand": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						34,
+						35,
+						38
+					]
+				}
+			],
+			"why": "the Demon Dungeon Wall kit"
+		}
+	}
+}

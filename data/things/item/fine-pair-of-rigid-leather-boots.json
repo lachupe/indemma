@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of mid-calf boots of stiff hardened dark brown leather, firm rigid shaft and toe, neat visible stitching along the seams, plain sturdy shape, standing upright, side view, plain background, dark brown, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "black brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the height or colour of the boots."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "chief guard of bree (man)",
+     "dwarven captain (dwarf)",
+     "dwarven cityguard (dwarf)",
+     "elite bree guard (man)"
+    ],
+    "description": "These high-quality boots are made from the finest rigid leather, combining excellent protection with a touch of craftsmanship. They offer both durability and a slightly more comfortable fit.",
+    "key": "fine pair of rigid leather boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "rigid",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of rigid leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Sturdy boots of hardened leather that rise to mid-calf, with a stiff shaft and a firm toe. The seams are neatly stitched, and the leather is dark brown and shows light use. They are plain, guard-issue boots of good make.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9e5be37e9ba0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from the finest rigid leather",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text says only finest rigid leather, so this is a plain hardened leather boot. It is worn by both Bree and dwarven guards, so its make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-rigid-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of rigid leather boots"
+ }
+}

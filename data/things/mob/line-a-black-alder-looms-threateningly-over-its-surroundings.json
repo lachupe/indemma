@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "huorn",
+   "basis": "stated",
+   "brief": "A tall black alder tree leaning forward, full view, plain background. Dark fissured nearly black bark, crooked branches reaching outward, dense rounded dark green leaves, small dark brown cones and catkins. Low-poly, simple flat materials, muted dark colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "near-black bark",
+    "dark green",
+    "olive",
+    "brown catkins"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 6.0,
+   "input": {
+    "key": "line:a black alder looms threateningly over its surroundings",
+    "names": [],
+    "now": {
+     "archetype": "plant",
+     "how": "notable fangorn-trees",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A black alder looms threateningly over its surroundings."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "An awakened black alder, a huorn: a tall tree that walks. Its dark, fissured, almost black trunk splits low into two thick root-legs with clawed root-feet, and two great limbs grow out at shoulder height like arms, ending in twiggy branch-hands. Rounded dark green leaves and small dark catkins crown it, and a deep knot in the bark reads as a brooding face. No eyes glow.",
+   "model_subject": "huorn, an awakened black alder",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "484edc2ffa51",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black alder looms threateningly over its surroundings.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This mob is on a hand-made Fangorn tree list, which should be kept. The room line gives a looming, threatening black alder in the spirit of the Huorns."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-black-alder-looms-threateningly-over-its-surroundings",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-a-black-alder-looms-threateningly-over-its-surroundings-model",
+   "sha256": "ad37bc3338a40e1ef8b6fc9d677f336aca8c4bc0199f073f840120b54387a95a",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a black alder looms threateningly over its surroundings"
+ }
+}

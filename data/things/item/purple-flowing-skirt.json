@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long loose flowing linen skirt in muted purple, gathered at the waist, falling in soft folds to the ankles, a simple band of stitched decoration along the hem in a slightly paler thread, upright front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "muted purple",
+    "pale lilac grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "purple flowing skirt",
+    "keywords": [
+     "skirt",
+     "purple"
+    ],
+    "names": [
+     "a purple flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, flowing linen skirt gathered at the waist and falling loosely to the ankles. The hem is sewn with a simple band of stitched decoration. The linen is soft and carefully made.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "21d7842238f3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the skirt is long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.5,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text states a long, flowing skirt of good linen with simple decorations sewn into the hem. The colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple flowing skirt"
+ }
+}

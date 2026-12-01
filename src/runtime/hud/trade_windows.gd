@@ -1,0 +1,500 @@
+class_name TradeWindows
+extends Node
+
+# The windows for trading with MUME's keepers (docs/current/session-and-protocol.md, "Shops and guilds"): the shop (shop_window.gd),
+# the guild (guild_window.gd), the inn (inn_dialog.gd) and the trophies (trophies_window.gd), over
+# TradeState (src/runtime/session/trade_state.gd), which asks MMapper and keeps what it answers. MMapper
+# holds the conversation with MUME; these windows only ask and draw.
+#
+# Opened by Trade and Practise on a keeper's card (src/runtime/hud/thing_card.gd), the room's right-click
+# menu and the Character menu (src/runtime/features/notable_mobs.gd, which calls open_shop(), open_guild() and
+# open_inn() and listens to TradeState.keeper_answered), and the trophies by Character > Trophies.
+# An innkeeper's card asks the inn's price and rents through the inn's dialog's own ask(), with the
+# dialog shut; the dialog itself, with Retire, opens from the menus. No letter key: the keyboard
+# stays for play. While a window is open Escape closes it and the other letters stay off the world,
+# as with the character sheet; I, P, M and V are let through, and a search field typed in keeps its
+# keys.
+#
+# Nothing is asked while this client only observes, while a password is typed, or in a fight: the
+# same tests the inventory makes before it speaks (inventory.gd, may_speak()), given to TradeState
+# as its gate. A window closes when the player leaves the room, and the keeper's window when the
+# keeper leaves it; either stops what MMapper has not sent yet. After a buy, a sale or a mend the
+# purse is put in doubt on the character sheet (CharSheet.mark_stale()) until MUME states it again.
+#
+# It joins the explorer as a feature (add_feature), reachable as `app.trade_windows`, and reads the
+# explorer through the typed contexts: the link, the HUD, the character sheet, the vitals, the
+# collector, whether MUME echoes, the room's people, the map, the body's room, the last position
+# and the features (for CharItems).
+
+const ShopWindowScript = preload("res://src/runtime/hud/shop_window.gd")
+const GuildWindowScript = preload("res://src/runtime/hud/guild_window.gd")
+const InnDialogScript = preload("res://src/runtime/hud/inn_dialog.gd")
+const TrophiesWindowScript = preload("res://src/runtime/hud/trophies_window.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+
+## The figures of the character sheet the purse is made of.
+const PURSE_KEYS: PackedStringArray = ["gold", "silver", "copper"]
+## The deals that change the purse.
+## Whether a deal put the purse in doubt and no statement of the silver or the copper has come since.
+var _purse_doubted: bool = false
+
+const PAYING_DEALS: PackedStringArray = ["buy", "sell", "mend", "resize"]
+## The letters' actions a window lets through to their own features.
+const LET_THROUGH: Array[String] = ["#window inventory", "#window sheet", "#window map", "#view first", "#view next", "#view prev", "#view high", "#view third"]
+## How often an open shop redraws its receipts' countdowns and the purse, in seconds.
+const REDRAW_S: float = 1.0
+
+## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before
+## _ready(). Null for windows standing on their own, which then ask nothing of the explorer.
+var ctx: Contexts = null
+## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
+var bindings: InputBindings = InputBindings.as_shipped()
+var state := TradeState.new()
+var shop := ShopWindowScript.new()
+var guild := GuildWindowScript.new()
+var inn := InnDialogScript.new()
+var trophies := TrophiesWindowScript.new()
+var sheet: CharSheet = null
+var char_items: CharItemsScript = null
+var classifier: ItemClassifier = null
+## The room the windows were opened in (MMapper.Map.Position's server or external id).
+var room_key: String = ""
+## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
+var _answers: Dictionary = {}
+## MMapper's room flags of a shop (as the minimap and the map's labels read them).
+const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
+## The windows in the order they were opened, the last on top: Escape closes the last.
+var opened: Array[Control] = []
+var _since_redraw: float = 0.0
+
+func _init() -> void:
+	name = "TradeWindows"
+	state.name = "TradeState"
+	add_child(state)
+	shop.feature = self
+	for window: Variant in windows():
+		window.bind(state)
+		window.closed.connect(func() -> void: close(window))
+	state.gate = gate
+	state.deal_seen.connect(on_deal)
+	state.operation_changed.connect(on_answer_ended)
+	set_process(false)
+
+func bind_contexts(contexts: Contexts) -> void:
+	ctx = contexts
+
+func _ready() -> void:
+	if ctx == null:
+		return
+	var link: MumeLink = ctx.session.link
+	if link != null:
+		# A context built without a host sink (a test's) gets one over its link.
+		state.sink = ctx.commands.sink if ctx.commands.sink != null else CommandSink.over(link)
+		state.listen(link)
+		ctx.session.router().on_position(on_position)
+	sheet = ctx.session.char_sheet
+	if sheet != null:
+		sheet.changed.connect(func(section: String) -> void:
+			# A part of the sheet that states the silver or the copper (`info`) puts the purse out of doubt.
+			var said: Dictionary = sheet.sections.get(section, {}) if not section.is_empty() else {}
+			if _purse_doubted and (said.has("silver") or said.has("copper")):
+				_purse_doubted = false
+			if shop.visible:
+				shop.update_purse())
+	classifier = ctx.session.readers.classifier()
+	shop.classifier = classifier
+	char_items = ctx.session.readers.char_items
+	if char_items != null:
+		char_items.inventory_changed.connect(func(_items: Array) -> void:
+			# The Offers' answers are kept by selector ("2.helm"), which a new listing may give to another item (a sale, a
+			# mend that took the item): they go with the listing they were asked from.
+			state.values.clear()
+			if shop.visible:
+				shop.refresh())
+	var chars: RoomChars = ctx.session.room_chars
+	if chars != null:
+		chars.occupant_removed.connect(on_someone_left)
+	var hud: Hud = ctx.ui.hud
+	if hud != null:
+		bindings = hud.bindings
+		for window: Control in windows():
+			hud.add_popup(window, false)
+			# Escape is Close dialog's, in the order of every dialog's opening (FIX.233), not read here first.
+			DialogStack.join(window, close.bind(window))
+		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies.visible, 30)
+	else:
+		# No HUD (a test's bare explorer): the windows still live, out of sight.
+		for window: Control in windows():
+			add_child(window)
+
+func windows() -> Array[Control]:
+	return [shop, guild, inn, trophies]
+
+
+# -- Opening and closing ------------------------------------------------------------------------
+
+## The shop of `keeper`: MUME's plain `list` is asked for at once.
+func open_shop(keeper: String) -> void:
+	var here: String = current_room()
+	if here != room_key or keeper != shop.keeper:
+		state.reset_shop()
+	room_key = here
+	var flags: Array = room_flags()
+	shop.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
+	on_top(shop)
+	shop.list_by("", AutoCommands.SOURCE_SHOP, "list")
+	start_redraw()
+
+## The guild of `keeper`: `prac` is asked for at once.
+func open_guild(keeper: String) -> void:
+	room_key = current_room()
+	guild.open_for(keeper)
+	on_top(guild)
+	guild.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac")
+
+## The inn's dialog; it asks nothing until Offer is pressed, and shows the offer made in this room
+## this visit where there is one (TradeState.offer_here()).
+func open_inn(keeper: String) -> void:
+	room_key = current_room()
+	inn.open_for(keeper)
+	on_top(inn)
+
+## The trophies, asked for when none were listed yet.
+func open_trophies() -> void:
+	trophies.open()
+	on_top(trophies)
+	if state.trophies.is_empty():
+		trophies.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
+
+func toggle_trophies() -> void:
+	if trophies.visible:
+		close(trophies)
+	else:
+		open_trophies()
+
+func on_top(window: Control) -> void:
+	opened.erase(window)
+	opened.append(window)
+	if window.visible:
+		DialogStack.raise(window)
+
+func close(window: Control) -> void:
+	window.visible = false
+	opened.erase(window)
+	# What MMapper has not sent yet for a window no longer open is not wanted.
+	if state.busy() and (window.get("mine") as Dictionary).has(state.current):
+		state.cancel(state.current)
+	if not shop.visible:
+		set_process(false)
+
+func close_all() -> void:
+	for window: Control in windows():
+		if window.visible:
+			close(window)
+
+func any_open() -> bool:
+	for window: Control in windows():
+		if window.visible:
+			return true
+	return false
+
+## For the explorer's keypad: whether a search field here is being typed in.
+func typing() -> bool:
+	for field: LineEdit in [shop.search, shop.narrow, trophies.search]:
+		if field.is_visible_in_tree() and field.has_focus():
+			return true
+	return false
+
+## The link went away: nothing observed outlives it.
+func forget() -> void:
+	close_all()
+	state.clear()
+
+# -- The room and its keepers ---------------------------------------------------------------------
+
+func current_room() -> String:
+	return position_key(ctx.session.last_position()) if ctx != null else ""
+
+static func position_key(position: Dictionary) -> String:
+	return MumeLink.room_token(position)
+
+## The player moved: the windows of the room left behind close (the trophies are no one's), and what its inn
+## offered goes with it (TradeState.entered()).
+func on_position(position: Dictionary) -> void:
+	var key: String = position_key(position)
+	# A place MUME gives no id is still another place than the inn left behind, and names no inn of its own: the
+	# trade's room is MUME's id or nothing (ADR 0169); the windows close on any other place (room_token()).
+	state.entered(MumeLink.server_token(position))
+	if key.is_empty() or key == room_key:
+		return
+	room_key = key
+	for window: Control in [shop, guild, inn]:
+		if window.visible:
+			close(window)
+
+## Someone left the room: the window of a keeper who left closes.
+func on_someone_left(_id: int, mob: Dictionary) -> void:
+	var gone: String = RoomChars.bare_name(mob).to_lower()
+	if gone.is_empty():
+		return
+	for window: Control in [shop, guild, inn]:
+		var keeper: String = str(window.get("keeper")).to_lower()
+		if window.visible and not keeper.is_empty() and (keeper.contains(gone) or gone.contains(keeper)):
+			close(window)
+
+## The MMapper room flags of the body's room, or none.
+func room_flags() -> Array:
+	if ctx == null:
+		return []
+	var catalogue: MapCatalogue = ctx.map.catalogue()
+	var room: String = ctx.body.room()
+	if catalogue == null or room.is_empty() or not catalogue.rooms.has(room):
+		return []
+	return catalogue.rooms[room]["fields"].get("mobflag", [])
+
+static func trade_of(flags: Array) -> String:
+	for pair: Array in [["WEAPON_SHOP", "weapon"], ["ARMOUR_SHOP", "armour"], ["FOOD_SHOP", "food"], ["PET_SHOP", "pet"]]:
+		if pair[0] in flags:
+			return pair[1]
+	return ""
+
+# -- What the windows read --------------------------------------------------------------------------
+
+## The purse in copper from the character sheet, or -1 while MUME never stated it.
+func purse_copper() -> int:
+	if sheet == null:
+		return -1
+	var gold: Variant = sheet.value("gold")
+	var silver: Variant = sheet.value("silver")
+	var copper: Variant = sheet.value("copper")
+	# `stat` states only the gold; the purse is known once `info` gave the silver or the copper too.
+	if silver == null and copper == null:
+		return -1
+	return TradeState.copper_of(gold, silver, copper)
+
+## The purse's freshness, as the character sheet's dot: "fresh", "aging", "stale" or "never".
+func purse_state() -> String:
+	if sheet == null:
+		return "never"
+	# The freshest figure of the purse: `info` states no gold where there is none, so the gold's own old statement must not
+	# hold the purse in doubt. A deal puts it in doubt until any figure is stated after it (FIX.350).
+	var newest: float = -1.0
+	for key: String in PURSE_KEYS:
+		var age: float = sheet.key_age(key)
+		if age >= 0.0 and (newest < 0.0 or age < newest):
+			newest = age
+	if newest < 0.0:
+		return "never"
+	if _purse_doubted:
+		return "stale"
+	return CharSheet.dot(newest)
+
+## The carried items, each with its selector (MMapper's where it gave one, else the inventory's way
+## of naming it: "2.helm"), its place in the listing and what the classifier makes of it.
+func carried() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if char_items == null:
+		return result
+	if classifier == null:
+		classifier = SessionReaders.bare_classifier()
+	var items: Array = char_items.inventory
+	for i: int in range(items.size()):
+		var item: Dictionary = items[i]
+		var kind: Dictionary = classifier.classify(str(item.get("name", "")))
+		# MMapper writes `selector: null` on the items of a snapshot listing: only a selector in words counts.
+		var given: Variant = item.get("selector")
+		result.append({"name": str(item.get("name", "")), "count": maxi(1, int(item.get("count", 1))),
+			"condition": str(item.get("condition", "")) if item.get("condition") != null else "",
+			"target": str(given) if given is String and not (given as String).is_empty() else classifier.target_in(items, i),
+			"index": i,
+			"category": kind["category"], "matched": kind["matched"]})
+	return result
+
+## Whether the body's room is a shop (any of MMapper's shop flags), where carried things get Offer and Sell (FEAT.32).
+func in_shop() -> bool:
+	for flag: Variant in room_flags():
+		if str(flag) in SHOP_FLAGS:
+			return true
+	return false
+
+## Offer (FEAT.32): MMapper's shop.value, `value <item>`, the keeper's price without selling. MMapper reads the reply and
+## matches it to this request (FIX.351): one Shop.Deal of kind value with the item, the keeper's words as said and the
+## money it read (FIX.363). `on_line` hears the keeper's words, or why nothing was asked. False where nothing went.
+func offer(target: String, on_line: Callable = Callable()) -> bool:
+	return ask_for_item("shop.value", target, on_line)
+
+## The one way an item's question goes to the keeper: a request, its reply told to `on_line` by the request's id.
+func ask_for_item(action: String, target: String, on_line: Callable) -> bool:
+	if target.is_empty():
+		return false
+	var id: String = state.request(action, {"item": target})
+	if id.is_empty():
+		if on_line.is_valid():
+			on_line.call(state.last_refusal if not state.last_refusal.is_empty() else "The shop cannot be asked now.")
+		return false
+	if on_line.is_valid():
+		_answers[id] = on_line
+	return true
+
+## Beside a carried item: what the keeper would give for it, as MMapper read the money of the last Offer, or -1.
+func offer_copper(target: String) -> int:
+	return int((state.values.get(target, {}) as Dictionary).get("amount_copper", -1))
+
+## Whether the shop here mends (an armourer or weaponsmith, by MMapper's room flags).
+func mends_here() -> bool:
+	var flags: Array = room_flags()
+	return "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags
+
+## The repair verbs here of the carried item at `index` (in carried()'s list: its condition, the classifier's category, its
+## selector, whose mending quote may stand in state.values), by ShopWindow.repair_verbs() with this room's trade.
+func repair_verbs_of(index: int) -> Array[String]:
+	for item: Dictionary in carried():
+		if int(item["index"]) == index:
+			var quoted: bool = int((state.values.get(str(item["target"]), {}) as Dictionary).get("mend_copper", -1)) >= 0
+			var category: String = str(item["category"]) if bool(item["matched"]) else ""
+			return ShopWindowScript.repair_verbs(item, category, trade_of(room_flags()), mends_here(), quoted)
+	return []
+
+func can_show_quietly() -> bool:
+	return ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 1
+
+## MUME's `show <number>` (an item or one piece of a stack, by its stock or piece number) as a quiet read, for where MMapper has no
+## shop.show: the lines of the reply go to `on_text` as one text (the description and the keeper's price). Typed where the quiet
+## read is not there: the answer is in the Log. False where nothing went.
+func show_item(number: int, on_text: Callable) -> bool:
+	if ctx == null or number < 0:
+		return false
+	var text: String = "show %d" % number
+	var reader: QuietRead = ctx.session.quiet
+	if reader == null or reader.quiet < 1:
+		var went: bool = ctx.commands.send_to_mume(text, true)
+		if went:
+			on_text.call("Asked; the keeper's answer is in the Log.")
+		return went
+	var way: QuietRead.Way = reader.ask(text, func(reply: Dictionary) -> void:
+		var lines: PackedStringArray = []
+		for line: Variant in reply.get("lines", []):
+			if not str(line).strip_edges().is_empty():
+				lines.append(str(line).strip_edges())
+		if lines.is_empty():
+			on_text.call("Show: %s." % str(reply.get("reason", reply.get("status", "no answer"))))
+		else:
+			on_text.call("\n".join(lines)),
+		AutoCommands.SOURCE_SHOP, text, true)
+	return way != QuietRead.Way.NONE
+
+## An item's question that ended without the keeper's words (refused, stopped, failed, cancelled): its asker hears why.
+func on_answer_ended(op: Dictionary) -> void:
+	var id: String = str(op.get("id", ""))
+	var how: String = str(op.get("status", ""))
+	if not _answers.has(id) or how in ["sent", "running", "done"]:
+		return
+	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	var what: String = TradeState.label_of(str(op.get("action", "")))
+	(_answers[id] as Callable).call("%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how])
+	_answers.erase(id)
+
+## Sell (FEAT.32) asked from the inventory: one shop.sell with `selectors`, the last carried first, as the shop window's
+## Sell asks it. The request's id, or "" where it was refused here (state.last_refusal says why).
+func sell_carried(selectors: Array[String]) -> String:
+	if selectors.is_empty():
+		return ""
+	return state.request("shop.sell", {"items": selectors})
+
+func on_deal(deal: Dictionary) -> void:
+	var asked: String = str(deal.get("request", ""))
+	if _answers.has(asked):
+		(_answers[asked] as Callable).call(ShopWindowScript.deal_words(deal))
+		_answers.erase(asked)
+	if str(deal.get("kind", "")) in PAYING_DEALS and sheet != null:
+		_purse_doubted = true
+		sheet.mark_stale("", PURSE_KEYS)
+		reread_after_deal()
+
+## After a buy, a sale or a mend the carried list and the purse are asked of MUME again (FIX.350: a sold shield stayed in
+## Yours and the purse stayed "(stale)" for good, since nothing asked). The inventory by the same auto line the inventory
+## window uses. The purse stays in doubt: neither the list (no purse line) nor a typed `info` states it again, and a quiet
+## `info` read was refused here; FIX.350 stays open for it. Only where a request may go (the gate's tests).
+func reread_after_deal() -> void:
+	if ctx == null or not gate().is_empty():
+		return
+	ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
+	read_purse(1.0)
+
+## What a shop needs and a fresh login lacks (FIX.356): the carried list and the purse, read before the shop speaks. Only what is
+## not known; the purse by a quiet `info` (the character sheet's own read).
+## Once the shop's list is done (MMapper runs one request at a time, and the quiet reads wait for it) the opening reads go.
+func read_unknowns_later() -> void:
+	await get_tree().create_timer(0.6).timeout
+	if shop.visible:
+		read_unknowns()
+
+func read_unknowns() -> bool:
+	if ctx == null or not gate().is_empty():
+		return false
+	var asked: bool = false
+	if char_items != null and not char_items.inventory_known:
+		ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
+		asked = true
+	if purse_copper() < 0:
+		read_purse()
+		asked = true
+	return asked
+
+func inventory_known() -> bool:
+	return char_items != null and char_items.inventory_known
+
+## The purse by a quiet `info`, `after` seconds from now: MMapper's quiet reads wait while a trade operation runs (QuietRead.allowed()),
+## so after a deal the read comes when it has finished.
+func read_purse(after: float = 0.0) -> void:
+	if after > 0.0:
+		await get_tree().create_timer(after).timeout
+	if ctx == null or not gate().is_empty() or ctx.session.quiet == null:
+		return
+	ctx.session.quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "info for the purse")
+
+# -- When not to ask ----------------------------------------------------------------------------------
+
+## TradeState's gate: why nothing may be asked now, or "". The inventory's tests: no password being
+## typed (MMapper's echo off), no fight in the room.
+func gate() -> String:
+	if ctx == null:
+		return ""
+	match ctx.session.gate.why_not(SessionGate.TRADE):
+		SessionGate.ECHO_OFF:
+			return "Not while a password is being typed."
+		SessionGate.FIGHTING:
+			return "Not in a fight."
+	return ""
+
+# -- Keys and time ------------------------------------------------------------------------------------
+
+func start_redraw() -> void:
+	_since_redraw = 0.0
+	set_process(true)
+
+## An open shop's receipts count down, and its purse's dot ages.
+func _process(delta: float) -> void:
+	_since_redraw += delta
+	if _since_redraw >= REDRAW_S:
+		_since_redraw = 0.0
+		shop.update_receipts()
+		shop.update_purse()
+
+## While a window is open Escape closes the one opened last, and the letters do not
+## walk; the keypad still does, since a fight does not wait.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or not any_open():
+		return
+	if bindings.is_bound_to(key, "#back"):
+		for i: int in range(opened.size() - 1, -1, -1):
+			if opened[i].visible:
+				close(opened[i])
+				break
+		get_viewport().set_input_as_handled()
+		return
+	if InputBindings.normal(bindings.command_for(InputBindings.PLAY, key)) in LET_THROUGH:
+		return
+	if DialogStack.swallows_letters(key):
+		get_viewport().set_input_as_handled()

@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow straight double-edged sword laid flat, side view, plain background. Matte ash-grey steel blade with no shine, a small etched mark near the base. S-shaped sloping crossguard, one arm curving toward the blade and the other toward the grip. Grip wrapped in black leather, small dark pommel.",
+   "category": "weapon",
+   "colours": [
+    "ash grey",
+    "matte dark grey",
+    "black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is an evil-aligned magic blade with no stated maker; its culture is unknown."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.7,
+    "description": "The sword is a dull grey colour, lacking any luster or polish. Over three feet long, the double-edged blade appears well crafted despite the ashen hue. At the base of the haft, a small mark has been etched into the metal. A sloping, s-shaped cross-guard connects the blade to a hilt wrapped in black leather.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Eff vs spell",
+     "Attack Spell +5",
+     "+Spell defense"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "ashen blade",
+    "keywords": [
+     "blade",
+     "narrow",
+     "ashen",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "an ashen blade"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 173
+   },
+   "kit": "sword",
+   "look": "A long, narrow, straight double-edged blade, over a metre long, of dull ash-grey metal with no polish. A small mark is etched near the base of the blade. The cross-guard is sloping and s-shaped, one arm curving up and the other down, and the grip is wrapped in black leather. It is well made and unworn.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "131a08ca49dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sloping, s-shaped cross-guard connects the blade to a hilt wrapped in black leather",
+   "shown": "in hand",
+   "size_m": [
+    1.15,
+    0.2,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "Its dull grey colour, its etched mark and its sloping s-shaped cross-guard set it apart from the stock sword, so it needs a model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ashen-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ashen blade"
+ }
+}

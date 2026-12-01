@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "implied",
+   "brief": "A wild horse mare with no saddle or bridle, side view, full body, plain background. Lean wiry body, dun-brown coat, shaggy dark mane and tail, pale muzzle, ears pricked alert. Muted natural colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_kick",
+    "graze"
+   ],
+   "colours": [
+    "dun",
+    "bay brown",
+    "dark mane",
+    "pale muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "wild mare",
+    "names": [
+     "A wild mare"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A wild mare is watching you warily.",
+     "A wild mare is watching you warily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Central Anduin Vale",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A wild mare with no saddle or tack, a dun or bay coat, a shaggy dark mane and tail, and a lean, wiry body. She stands alert and wary, ready to bolt. The horse model is given these colours and its tack is removed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ed9f003cbff1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wild mare is watching you warily.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The horse model matched by name fits the body. A wild mare needs only to lose the tack and take a wild coat colour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wild-mare",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wild mare"
+ }
+}

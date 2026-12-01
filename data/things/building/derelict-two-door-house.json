@@ -1,0 +1,72 @@
+{
+ "active": {},
+ "aliases": [
+  "the Musty Old Room",
+  "the derelict house south of A Wide Clearing"
+ ],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long, low derelict house of one storey, about twice as wide as it is deep, alone in a meadow of brush and heath beside an old road. Old dry-stone lower walls, grey and lichen-patched, partly tumbled at one end, under walls of weathered dark timber; a sagging grey shingle roof with gaps and a broken ridge. Its long front has TWO separate doorways about ten paces apart: on the left a low stone archway with no door, on the right a narrow plank door of dark pine. Inside, through the gaps, newer oak panelling. No windows lit, no smoke, cobwebs at the eaves. Muted greys and browns, Middle-earth, Third Age, about T.A. 2900, abandoned for years.",
+   "category": "building",
+   "colours": [
+    "weathered grey stone",
+    "dark brown timber",
+    "grey shingle",
+    "muted green lichen"
+   ],
+   "condition": "derelict",
+   "culture": "mannish",
+   "doubts": [
+    "The words say \"a number of dilapidated structures\" from 5940; drawn as one building with two doors (the user: \"Its one place, not two separate houses\"); outbuildings left out."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "5940": "A Wide Clearing: \"south you note a number of dilapidated structures that appear to be uninhabited\" (its south way an archway, hidden)",
+     "6161": "A Concealed Enclosure: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\" (its south way a pinedoor, hidden)",
+     "6164": "A Musty Old Room: \"less ruined than the exterior of the building would indicate ... the walls are built of sturdy oak panels that seem to postdate the rest of the edifice\"",
+     "6165": "A Dusty Hallway: \"abandoned and disused, but the walls and rafters still seem sound. The floor is wooden\""
+    }
+   },
+   "kit": "",
+   "look": "One derelict building over two cells, its north front with two doors: an archway (from 5940) and a pine plank door (from 6161); stone below, old timber above, a sagging shingle roof, more ruined outside than in.",
+   "material": [
+    "stone",
+    "wood"
+   ],
+   "provenance": {
+    "request": "MAPEDIT.90 D",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-23",
+    "who": "the user, 2026-10-23: \"I dont like 5940. Its one place, not two separate houses that look completely different. There are two entrances, but its the same place in two adjoint rooms. We probably need special model here\""
+   },
+   "quote": "a number of dilapidated structures that appear to be uninhabited",
+   "shown": "the way into space:a-musty-old-room from 5940 south and 6161 south, spanning both cells (344..345, -83)",
+   "size_m": [
+    32.0,
+    14.0,
+    9.0
+   ],
+   "v": "hand-1",
+   "why": "Until made, the place is drawn as a miniature of its own rooms (tools/place_by_hand/mapedit90.json). A model of its own for when it is an instance: Meshy (a building, not a moving thing); the price goes to the user first."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:derelict-two-door-house",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand",
+  "rooms": [
+   "6164",
+   "6165"
+  ],
+  "space": "space:a-musty-old-room"
+ }
+}

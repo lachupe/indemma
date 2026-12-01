@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small natural pond of still clear water with a muddy brown earthen bank and a few low branches at its edge, seen from slightly above, plain background. Grey-green water, brown mud and dark twigs.",
+   "category": "other",
+   "colours": [
+    "clear grey-green water",
+    "muddy brown bank"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "It is a room fixture and may not need a model at all.",
+    "The name says brown while the text says clear water, so the brown is taken to be the bank."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Through the branches you see a pond of refreshing clear water.",
+    "identify": "drink container",
+    "key": "brown pond",
+    "keywords": [
+     "water",
+     "pond"
+    ],
+    "names": [
+     "a brown pond"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "A small natural pond of clear water seen through overhanging branches. It has a muddy brown bank and still water. It is a fixed feature of a room, not a carried object.",
+   "material": [
+    "water",
+    "earth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0384fcabc994",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a pond of refreshing clear water",
+   "shown": "not shown",
+   "size_m": [
+    4.0,
+    3.0,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text describes a pond of clear water seen through branches. Its type is drink container, but it is a room fixture that no figure carries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-pond",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown pond"
+ }
+}

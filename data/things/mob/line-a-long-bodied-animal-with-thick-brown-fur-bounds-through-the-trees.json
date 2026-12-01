@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "implied",
+   "brief": "Pine marten, side view, plain background. Long slender low body, short legs, small rounded ears, bushy tail, thick chestnut-brown fur, cream patch on the throat. Low-poly style.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite",
+    "climb"
+   ],
+   "colours": [
+    "chestnut brown",
+    "dark umber",
+    "cream throat"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It could be a weasel, wolverine or badger; marten is assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "line:a long-bodied animal with thick brown fur bounds through the trees",
+    "names": [],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "room": [
+     "A long-bodied animal with thick brown fur bounds through the trees."
+    ],
+    "zones": [
+     "Lorien",
+     "Rohan",
+     "Southern Mirkwood"
+    ]
+   },
+   "look": "A marten-like animal with a long, low body, short legs, a bushy tail and thick brown fur with a paler throat, moving with a bounding gait. The current tree model is wrong for it.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b8cd5ea2e220",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long-bodied animal with thick brown fur bounds through the trees.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line describes a long-bodied, thick-furred animal bounding through trees, which reads as a marten; the client draws a tree today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-long-bodied-animal-with-thick-brown-fur-bounds-through-the-trees",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a long-bodied animal with thick brown fur bounds through the trees"
+ }
+}

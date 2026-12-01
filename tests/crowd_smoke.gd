@@ -1,0 +1,372 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Checks the room's crowd on floors that are not a room of one cell (TODO 8.12, "the crowd in multi-cell rooms"):
+# RoomOccupants given a floor of any size and aspect, turned off the world's axes, at a miniature's scale, and no
+# wider than a line. On each, twelve figures of six kinds stand on the floor (inside the rectangle as it is turned,
+# worked out here by the floor's own axes, not by RoomOccupants' arithmetic), in view, no nearer each other than a
+# person's room at the room's scale, and spread over more than half of the floor's long side -- on the map, and from
+# the eyes as far as their view reaches. Where the view holds fewer places than there are figures, the rest stand on
+# the floor beside it, nobody on anybody. The floor a room's placement gives (RoomOccupants.floor_rect_of(),
+# floor_turn_of(), what GroundHeight.room_floor() passes) is checked on made-up placements; and with a map, on its
+# largest room of several cells and on a miniature's room.
+#
+#   ./run.sh --headless --script tests/crowd_smoke.gd [-- --map=/path/to/arda.xml]
+
+const MapReportTool = preload("res://tools/map_report.gd")
+const MapSource = preload("res://tests/map_source.gd")
+
+const NAMES: Array = ["an orc", "an orc", "an orc", "an orc", "a warg", "a warg", "a warg", "a soldier", "a soldier",
+	"a dwarf", "a hobbit", "a crebain"]
+const EPSILON: float = 0.02
+
+var failed: bool = false
+var failures: int = 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks_run += 1
+	if not condition:
+		failed = true
+		failures += 1
+		if failures <= 30:
+			push_error(message)
+
+func run() -> void:
+	placements()
+	await floors()
+	await line_floor()
+	await beside_the_view()
+	var map_path: String = ""
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--map="):
+			map_path = argument.trim_prefix("--map=")
+	if map_path.is_empty():
+		print("crowd smoke: no --map, the map's rooms skipped")
+	else:
+		await real_rooms(map_path)
+	print("crowd smoke " + ("FAILED (%d)" % failures if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func room_of(names: Array) -> RoomChars:
+	var chars := RoomChars.new()
+	var entries: Array = []
+	for index: int in range(names.size()):
+		entries.append({"id": index + 10, "name": names[index], "position": "standing"})
+	chars.apply_set(entries)
+	return chars
+
+## A floor for the checks: `size` across and deep in its own axes, its middle at `middle`, turned `turn` radians
+## about the vertical, in a room at `scale`.
+class Floor:
+	var label: String
+	var size: Vector2
+	var middle: Vector3
+	var turn: float
+	var scale: float
+
+	func _init(name: String, across: float, deep: float, at: Vector3 = Vector3.ZERO, turned: float = 0.0, room_scale: float = 1.0) -> void:
+		label = name
+		size = Vector2(across, deep)
+		middle = at
+		turn = turned
+		scale = room_scale
+
+	## The floor's own axes in the world: its east and its south.
+	func east() -> Vector3:
+		return Vector3(cos(turn), 0.0, -sin(turn))
+
+	func south() -> Vector3:
+		return Vector3(sin(turn), 0.0, cos(turn))
+
+	## A point of the floor's own frame (x east, y south of its middle) in the world.
+	func at(local: Vector2) -> Vector3:
+		return middle + east() * local.x + south() * local.y
+
+	## A world point in the floor's own frame.
+	func local(point: Vector3) -> Vector2:
+		var offset: Vector3 = point - middle
+		return Vector2(offset.dot(east()), offset.dot(south()))
+
+	func rect() -> Rect2:
+		return Rect2(Vector2(middle.x, middle.z) - size * 0.5, size)
+
+	## Where the player stands come in by the side `side` of the floor's own frame ((0, 1) its south), as
+	## MapExplorer.player_spot() has it: three sixteenths of the floor in from its middle, facing in.
+	func viewer(side: Vector2) -> Vector3:
+		return at(side * size * (3.0 / 16.0))
+
+	func facing(side: Vector2) -> Vector3:
+		return (east() * -side.x + south() * -side.y).normalized()
+
+	func long_side() -> float:
+		return maxf(size.x, size.y)
+
+	## How far `points` reach along the floor's long side.
+	func spread(points: Array[Vector3]) -> float:
+		var low: float = INF
+		var high: float = -INF
+		for point: Vector3 in points:
+			var along: float = local(point).x if size.x >= size.y else local(point).y
+			low = minf(low, along)
+			high = maxf(high, along)
+		return high - low
+
+## Twelve stood on `ground`, the player come in by `side`, seen `from_eyes` or on the map with the camera behind
+## the player. The caller frees the two.
+func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES) -> RoomOccupants:
+	var chars: RoomChars = room_of(names)
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	occupants.set_room_scale(ground.scale)
+	var facing: Vector3 = ground.facing(side)
+	occupants.set_viewer(ground.viewer(side), facing, true, ground.rect(), [], facing, from_eyes, ground.turn)
+	occupants.rebuild()
+	await process_frame
+	return occupants
+
+func close(occupants: RoomOccupants) -> void:
+	var chars: RoomChars = occupants.chars
+	occupants.queue_free()
+	await process_frame
+	chars.free()
+
+## Where everyone in `occupants` stands, on the level.
+func points_of(occupants: RoomOccupants) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for id: int in occupants.views:
+		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		points.append(Vector3(at.x, 0.0, at.z))
+	return points
+
+## Everyone on the floor inside its walls' margin, and nobody nearer anybody than a person's room.
+func on_floor_apart(ground: Floor, points: Array[Vector3], where: String) -> void:
+	var s: float = ground.scale
+	var half := Vector2(maxf(0.0, ground.size.x * 0.5 - RoomOccupants.WALL_MARGIN * s),
+		maxf(0.0, ground.size.y * 0.5 - RoomOccupants.WALL_MARGIN * s))
+	for point: Vector3 in points:
+		var local: Vector2 = ground.local(point)
+		check(absf(local.x) <= half.x + EPSILON * s and absf(local.y) <= half.y + EPSILON * s,
+			"%s: %s is on the floor (%s of ±%s in its own frame)" % [where, point, local, half])
+	var nearest: float = INF
+	for a: int in range(points.size()):
+		for b: int in range(a + 1, points.size()):
+			nearest = minf(nearest, points[a].distance_to(points[b]))
+	check(nearest >= (RoomOccupants.PERSON_ROOM - 0.01) * s, "%s: nobody stands on anybody, %.2f apart at the nearest (scale %.2f)" % [where, nearest, s])
+
+## Everyone where the view sees them: no nearer than a keeper stands; on the map ahead of the player within its
+## limits, from the eyes within theirs.
+func in_view(ground: Floor, viewer: Vector3, facing: Vector3, from_eyes: bool, points: Array[Vector3], where: String) -> void:
+	var s: float = ground.scale
+	for point: Vector3 in points:
+		var towards: Vector3 = point - Vector3(viewer.x, 0.0, viewer.z)
+		check(towards.length() >= (RoomLayout.KEEPER_NEAREST - EPSILON) * s, "%s: %s is no nearer than a keeper (%.2f)" % [where, point, towards.length()])
+		if from_eyes:
+			check(towards.angle_to(facing) <= RoomOccupants.EYES_LIMIT + 0.001, "%s: %s is in the eyes' view (%.2f rad off)" % [where, point, towards.angle_to(facing)])
+		else:
+			check(towards.dot(facing) >= (RoomOccupants.MAP_AHEAD - EPSILON) * s and towards.angle_to(facing) <= RoomOccupants.MAP_LIMIT + 0.001,
+				"%s: %s is ahead of the player on the map (%.2f ahead, %.2f rad off)" % [where, point, towards.dot(facing), towards.angle_to(facing)])
+			# On a floor larger than a cell, inside the map camera's picture too (the camera behind the player here).
+			if ground.long_side() > Grid.SIZE * s * 1.01:
+				var across: float = absf(towards.dot(Vector3(-facing.z, 0.0, facing.x)))
+				check(across <= (RoomOccupants.MAP_FRAME_SIDE + EPSILON) * s and towards.dot(facing) <= (RoomOccupants.MAP_FRAME_FAR + EPSILON) * s,
+					"%s: %s is in the map camera's picture (%.1f across, %.1f beyond the player)" % [where, point, across, towards.dot(facing)])
+
+## The floors of the task: a room of a cell, a room of two, a corridor, a rectangle turned thirty degrees off the
+## world's axes away from the world's middle, a miniature's room and a miniature's wide room. On each, come in by an
+## end and by a long side, on the map and from the eyes.
+func floors() -> void:
+	var grounds: Array[Floor] = [
+		Floor.new("16 x 16", 16.0, 16.0),
+		Floor.new("32 x 16", 32.0, 16.0, Vector3(100.0, 0.0, -40.0)),
+		Floor.new("corridor 6 x 20", 6.0, 20.0, Vector3(-30.0, 2.0, 12.0)),
+		Floor.new("24 x 12 turned 30 degrees", 24.0, 12.0, Vector3(40.0, 0.0, -25.0), deg_to_rad(30.0)),
+		Floor.new("16 x 32 turned 90 degrees", 16.0, 32.0, Vector3(-12.0, 0.0, 7.0), deg_to_rad(90.0)),
+		Floor.new("5.6 x 5.6 at 0.35", 5.6, 5.6, Vector3(3.0, 0.0, 3.0), 0.0, 0.35),
+		Floor.new("11.2 x 5.6 at 0.35, turned 30 degrees", 11.2, 5.6, Vector3(3.0, 0.0, 3.0), deg_to_rad(-30.0), 0.35),
+	]
+	for ground: Floor in grounds:
+		var long_x: bool = ground.size.x >= ground.size.y
+		# By an end, looking along the long side; by a long side, looking across.
+		var sides: Array[Vector2] = [Vector2(-1.0, 0.0) if long_x else Vector2(0.0, 1.0), Vector2(0.0, 1.0) if long_x else Vector2(-1.0, 0.0)]
+		for side_index: int in range(2):
+			var side: Vector2 = sides[side_index]
+			for from_eyes: bool in [false, true]:
+				var where: String = "%s, in by %s, %s" % [ground.label, "an end" if side_index == 0 else "a long side",
+					"from the eyes" if from_eyes else "on the map"]
+				var occupants: RoomOccupants = await stand(ground, side, from_eyes)
+				var points: Array[Vector3] = points_of(occupants)
+				check(points.size() == NAMES.size(), "%s: all twelve have a figure (%d)" % [where, points.size()])
+				on_floor_apart(ground, points, where)
+				# Whoever the view has no place for stands beside it (beside_the_view()); the rest are in view.
+				var seen: Array[Vector3] = []
+				var beside: int = 0
+				for id: int in occupants.views:
+					var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+					if RoomOccupantsFloor.on_floor(occupants, at):
+						seen.append(Vector3(at.x, 0.0, at.z))
+					else:
+						beside += 1
+				in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, seen, where)
+				check(occupants._overflow.is_empty(), "%s: nobody is left to the rows (%d)" % [where, occupants._overflow.size()])
+				# How much of the long side the view has places on at all: across a corridor the eyes see a few
+				# units of it.
+				var reach: float = ground.spread(spots_of(occupants))
+				var spread: float = ground.spread(points)
+				var wanted: float = minf(ground.long_side() * 0.5, reach * 0.7)
+				print("crowd: %s: %.1f of %.1f along the long side (the view's places reach %.1f), %d beside the view" % [where,
+					spread, ground.long_side(), reach, beside])
+				if not from_eyes or side_index == 0:
+					check(beside == 0, "%s: everyone is in view (%d beside it)" % [where, beside])
+				# More than half of the long side, or seven tenths of what the view has places on where that is
+				# less: looking along a room from three sixteenths short of its middle, the places begin a
+				# keeper's distance ahead and end at the far wall or at the edge of the map camera's picture,
+				# and the eyes see a cone. A square floor's long side is the one across the view.
+				if ground.size.x != ground.size.y or side_index == 1:
+					check(spread > wanted, "%s: the crowd covers more than half of the long side, or of what is seen of it: %.1f of %.1f, wanted %.1f" % [
+						where, spread, ground.long_side(), wanted])
+				await close(occupants)
+
+func spots_of(occupants: RoomOccupants) -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for spot: Vector3 in occupants._spots:
+		spots.append(Vector3(spot.x, 0.0, spot.z))
+	return spots
+
+## A floor no wider than its walls' margins -- a ledge, a plank, a bridge's deck one unit across -- is a line of
+## places along its middle, and six stand along it in view, in MUME's order.
+func line_floor() -> void:
+	for turn: float in [0.0, deg_to_rad(30.0)]:
+		var ground := Floor.new("a line 1 x 20, turned %.0f" % rad_to_deg(turn), 1.0, 20.0, Vector3(5.0, 0.0, -9.0), turn)
+		for from_eyes: bool in [false, true]:
+			var where: String = "%s, %s" % [ground.label, "from the eyes" if from_eyes else "on the map"]
+			var side := Vector2(0.0, 1.0)
+			var occupants: RoomOccupants = await stand(ground, side, from_eyes, ["an orc", "an orc", "an orc", "a warg", "a warg", "a dwarf"])
+			var spots: Array[Vector3] = spots_of(occupants)
+			check(spots.size() >= 6, "%s: the line has places (%d)" % [where, spots.size()])
+			for spot: Vector3 in spots:
+				check(absf(ground.local(spot).x) <= EPSILON, "%s: a place %s is on the middle line" % [where, spot])
+			var points: Array[Vector3] = points_of(occupants)
+			on_floor_apart(ground, points, where)
+			in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, points, where)
+			check(occupants._overflow.is_empty(), "%s: nobody is left to the rows" % where)
+			await close(occupants)
+
+## Where the view has fewer places than there are figures -- the eyes looking across a corridor -- the rest stand on
+## the floor beside the view, in front of the player or level with them, nobody on anybody and nobody through a
+## wall; and one of them comes into view when a place there is left.
+func beside_the_view() -> void:
+	var ground := Floor.new("corridor 6 x 20 looked across", 6.0, 20.0, Vector3(-30.0, 2.0, 12.0))
+	var side := Vector2(-1.0, 0.0)
+	var occupants: RoomOccupants = await stand(ground, side, true)
+	var where: String = ground.label
+	var viewer: Vector3 = ground.viewer(side)
+	var facing: Vector3 = ground.facing(side)
+	var points: Array[Vector3] = points_of(occupants)
+	on_floor_apart(ground, points, where)
+	var beside: Array[int] = []
+	for id: int in occupants.views:
+		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		var towards := Vector3(at.x - viewer.x, 0.0, at.z - viewer.z)
+		check(towards.dot(facing) >= -0.5 - EPSILON, "%s: %d is not behind the player (%.2f ahead)" % [where, id, towards.dot(facing)])
+		if not RoomOccupantsFloor.on_floor(occupants, at):
+			beside.append(id)
+	check(not beside.is_empty() and beside.size() < NAMES.size(), "%s: some stand in view and some beside it (%d beside)" % [where, beside.size()])
+	check(occupants._overflow.is_empty(), "%s: nobody is left to the rows (%d)" % [where, occupants._overflow.size()])
+	# Nobody beside the view moves when the room is laid out again with nothing changed.
+	var before: Dictionary = {}
+	for id: int in occupants.views:
+		before[id] = occupants.stand_point(id, occupants.mob_of(id))
+	occupants.relayout(false)
+	for id: int in occupants.views:
+		check(occupants.stand_point(id, occupants.mob_of(id)).is_equal_approx(before[id]), "%s: %d keeps its place when nothing changed" % [where, id])
+	await close(occupants)
+
+## The floor a placement gives: an unturned room of two cells by one is the rectangle its corners span, as it was;
+## a turned one keeps its own width and depth and says how far it is turned.
+func placements() -> void:
+	var plain := Transform3D(Basis.from_scale(Vector3(2.0, 1.0, 1.0)), Vector3(48.0, 1.5, -80.0))
+	check(RoomOccupants.floor_turn_of(plain) == 0.0, "an unturned placement has no turn: %f" % RoomOccupants.floor_turn_of(plain))
+	check(RoomOccupants.floor_rect_of(plain).is_equal_approx(Rect2(32.0, -88.0, 32.0, 16.0)), "its floor is the rectangle it draws: %s" % RoomOccupants.floor_rect_of(plain))
+	var cell := Transform3D(Basis.IDENTITY, Vector3(-16.0, 0.0, 32.0))
+	check(RoomOccupants.floor_turn_of(cell) == 0.0 and RoomOccupants.floor_rect_of(cell) == Rect2(-24.0, 24.0, 16.0, 16.0),
+		"a room of one cell has its cell: %s" % RoomOccupants.floor_rect_of(cell))
+	for degrees: float in [30.0, 90.0, -135.0]:
+		var turned := Transform3D(Basis(Vector3.UP, deg_to_rad(degrees)) * Basis.from_scale(Vector3(1.5, 0.4, 0.75)), Vector3(40.0, 0.0, -25.0))
+		var turn: float = RoomOccupants.floor_turn_of(turned)
+		var rect: Rect2 = RoomOccupants.floor_rect_of(turned)
+		check(absf(angle_difference(turn, deg_to_rad(degrees))) < 0.001, "a placement turned %.0f degrees says so: %.4f" % [degrees, turn])
+		check(rect.size.is_equal_approx(Vector2(24.0, 12.0)) and rect.get_center().is_equal_approx(Vector2(40.0, -25.0)),
+			"and its floor keeps its own width and depth about its middle: %s" % rect)
+		# A corner of the room's own frame, through the placement and through the floor's own axes, is one point.
+		var ground := Floor.new("turned", rect.size.x, rect.size.y, Vector3(rect.get_center().x, 0.0, rect.get_center().y), turn)
+		var corner: Vector3 = turned * Vector3(8.0, 0.0, -8.0)
+		check(ground.at(Vector2(12.0, -6.0)).distance_to(Vector3(corner.x, 0.0, corner.z)) < 0.001, "its north-east corner is where the placement draws it: %s against %s" % [
+			ground.at(Vector2(12.0, -6.0)), corner])
+
+## On the map: the largest room of several cells that is drawn in its own frame, and a room of a miniature (small,
+## at its scale). The floor is the rectangle the layout draws, and twelve stand on it in view.
+func real_rooms(map_path: String) -> void:
+	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([]))
+	check(not loaded.has("error"), "the map loads: %s" % loaded.get("error", ""))
+	if loaded.has("error"):
+		return
+	var catalogue: MapCatalogue = loaded["catalogue"]
+	var layout: MapLayout = catalogue.layout
+	var large: String = ""
+	var small: String = ""
+	var odd: String = ""
+	var sized: int = 0
+	var turned: int = 0
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort()
+	for value: Variant in ids:
+		var id: String = str(value)
+		var dims: Vector2 = layout.dims_of(id)
+		if dims == Vector2.ONE:
+			continue
+		sized += 1
+		var placed: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id), layout.cell_of(id))
+		if RoomOccupants.floor_turn_of(placed) != 0.0:
+			turned += 1
+		var area: float = dims.x * dims.y
+		if maxf(dims.x, dims.y) > 1.01 and (large.is_empty() or area > layout.dims_of(large).x * layout.dims_of(large).y):
+			large = id
+		if layout.realised(id) and maxf(dims.x, dims.y) < 0.99 and (small.is_empty() or area < layout.dims_of(small).x * layout.dims_of(small).y):
+			small = id
+		var aspect: float = maxf(dims.x, dims.y) / minf(dims.x, dims.y)
+		if aspect > 1.3 and (odd.is_empty() or aspect > maxf(layout.dims_of(odd).x, layout.dims_of(odd).y) / minf(layout.dims_of(odd).x, layout.dims_of(odd).y)):
+			odd = id
+	print("crowd: the map has %d rooms that are not a cell, %d of them turned in their own frame" % [sized, turned])
+	check(turned == 0, "no room is turned in the frame it is drawn in (%d are): a turned floor is not met in play yet" % turned)
+	var done: Dictionary = {}
+	for id: String in [large, small, odd]:
+		if id.is_empty() or done.has(id):
+			continue
+		done[id] = true
+		var dims: Vector2 = layout.dims_of(id)
+		var scale: float = clampf(layout.scale_of(id), 0.01, 1.0)
+		var placed: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id), layout.cell_of(id))
+		var rect: Rect2 = RoomOccupants.floor_rect_of(placed)
+		check(rect.size.is_equal_approx(dims * Grid.SIZE), "room %s: the floor is its rectangle, %s for %s cells" % [id, rect.size, dims])
+		check(rect.get_center().distance_to(Vector2(placed.origin.x, placed.origin.z)) < 0.001, "room %s: about its middle" % id)
+		var ground := Floor.new("room %s (%.2f x %.2f cells at %.2f)" % [id, dims.x, dims.y, scale], rect.size.x, rect.size.y,
+			Vector3(placed.origin.x, 0.0, placed.origin.z), 0.0, scale)
+		var long_x: bool = dims.x >= dims.y
+		for from_eyes: bool in [false, true]:
+			var side: Vector2 = Vector2(-1.0, 0.0) if long_x else Vector2(0.0, 1.0)
+			var where: String = "%s %s" % [ground.label, "from the eyes" if from_eyes else "on the map"]
+			var occupants: RoomOccupants = await stand(ground, side, from_eyes)
+			var points: Array[Vector3] = points_of(occupants)
+			on_floor_apart(ground, points, where)
+			var placed_on: int = 0
+			for point_id: int in occupants.views:
+				placed_on += 1 if occupants._spot_of.has(point_id) else 0
+			print("crowd: %s: %d places in view, %d of 12 on the floor, %.1f of %.1f along the long side" % [where,
+				occupants._spots.size(), placed_on, ground.spread(points), ground.long_side()])
+			check(occupants._spots.size() > 0, "%s: the floor has places in view" % where)
+			check(placed_on == NAMES.size(), "%s: all twelve stand on the floor (%d)" % [where, placed_on])
+			await close(occupants)

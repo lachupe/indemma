@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "warm-cave-8899826",
+ "space": "space:warm-cave",
+ "bundle_hash": "d8f2daf46000",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A warm cave in a red-brown cliff by the river, where a hermit sits by a small fire of pine boughs. It is one room of red stone, shut off from the cold outside.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3753592",
+   "name": "Warm Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The red-stone walls of this cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The red-stone walls of this cave"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3753592",
+   "exit": "south",
+   "to": "Base of a Cliff",
+   "what": "a door in the foot of the red-brown cliff"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS; the text says a cave of red stone and the sun does not reach it, so it is under rock, not under a built roof.",
+  "The flag says DARK though a fire burns in the centre 'providing a little warmth and light': the flag stands."
+ ]
+}

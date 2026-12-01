@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A severed animal heart, pitch black with a wet glossy surface, cut stubs of thick blood vessels at the top, a faint net of deep green veins over it, dark red blood and thick dark slime around the cut vessels, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dark red",
+    "deep green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The creature it came from is unknown, so its size is a guess from its weight."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This heart is pitch black; dark red blood still drops from the severed aorta and venous. A pattern of barely visible deep green veins stretches like a net over the black heart. Globs of undefined slime keep oozing from the heart, as if it was not entirely dead.",
+    "key": "black heart",
+    "keywords": [
+     "heart",
+     "black",
+     "slimy"
+    ],
+    "names": [
+     "a black heart"
+    ],
+    "now": {},
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A severed heart, pitch black and glossy wet, with cut stubs of the great vessels at the top. A faint net of deep green veins covers its surface. Dark red blood and thick slime cling around the severed vessels.",
+   "material": [
+    "flesh"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "048991a3242c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heart is pitch black; dark red blood still drops from the severed aorta",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a pitch black heart with green veins, dripping blood and slime. It is a trophy that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-heart",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black heart"
+ }
+}

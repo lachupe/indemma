@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. One broken fragment of an ancient Numenorean arch: a tall piece of a round arch in close-fitted pale grey ashlar blocks with no mortar showing, 3 m wide, 3.2 m tall and 1 m thick, one pier standing to full height and the arch curving up and ending broken in mid-air, the other side only a few fallen blocks at the foot, the ends and bottom cut flat, moss and grass on the ledges. Ancient, plain and worn: no carving, no inscription, no keystone ornament. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Weathertop Crown 4951",
+   "tool": "ChatGPT picture (the user, by hand, batch amon-sul 2026-11-07); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "the Crown by the book (FEAT.137 T2)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:amon-sul-arch-fragment",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-hedgerow-run-laid",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4fc-76c6-72a0-a8fa-aa0472336286",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "amon-sul-arch-fragment",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b5bd-b72a-725b-983b-6a8ddabb9939",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
+   "bytes": 2733996,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Hedgerow_Run_Laid.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-hedgerow-run-laid",
+   "md5": "abae474acdd843578dfffebd56b6db85",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  },
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
+   "bytes": 2961928,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-amonsul/Arch_Fragment.glb",
+    "pack": "meshy-amonsul-batch-2026-11-07"
+   },
+   "job": "amon-sul-arch-fragment",
+   "md5": "ef2dc2f6ceda3ff59fc53251d87abf8c",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/hedgerow-run-laid",
+   "sha256": "7f1f5b67e8360be18818dd233415cac94c232fcabc14f6921564c8e965af57f6",
+   "when": "2026-11-07"
+  },
+  {
+   "batch": "amon-sul",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/amon-sul-arch-fragment",
+   "sha256": "e2682f4ae8d87867cf1a08ae91417121c0292b6aea82d4c00b0fa4ed4facdd64",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

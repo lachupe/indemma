@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round ball of raw pale bread dough, slightly flattened at the bottom, dusted with flour, with soft creases, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The round raw dough needs to be cooked to be made into a brown bannock.",
+    "identify": "food",
+    "key": "small ball of dough",
+    "keywords": [
+     "dough",
+     "ball",
+     "food",
+     "bannock"
+    ],
+    "names": [
+     "a small ball of dough"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small round ball of raw pale dough, slightly flattened underneath and dusted with flour, with soft creases on its surface.",
+   "material": [
+    "dough"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d3df40b2a15",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The round raw dough",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a round ball of raw dough to be baked into a bannock. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-ball-of-dough",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small ball of dough"
+ }
+}

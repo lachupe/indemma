@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "troll--defensive-warrior--male--03--cave",
+  "race": "troll",
+  "subrace": "cave",
+  "sex": "male",
+  "class": "defensive-warrior",
+  "variation": 3,
+  "style": "monstrous-cave",
+  "image": "assets/ui/avatars/troll/defensive-warrior/monstrous-cave-male-03.png"
+}

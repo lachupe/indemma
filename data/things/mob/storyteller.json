@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A broad weathered man in his late forties, greying brown hair, bushy beard, grin, muted red and brown chequered wool shirt, black trousers, rigid dark leather boots, plaid leather belt, wooden pipe in one hand, pewter tankard in other, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "wooden pipe",
+    "tankard"
+   ],
+   "clips": [
+    "sit",
+    "drink",
+    "talk"
+   ],
+   "colours": [
+    "madder red check",
+    "earth brown",
+    "faded black",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "storyteller",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This man, in his late forties, has (according to himself) experienced just about everything there is to experience in\nthis world, which he never ceases to tell the world. If you buy him something to drink, he might even tell you one of\nhis good stories.",
+     "gear": [
+      "a wooden pipe (held)",
+      "a chequered shirt (worn on body)",
+      "a black pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a plaid leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "The storyteller",
+     "the storyteller"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The storyteller is sitting here, drinking beer and telling tales."
+    ],
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A Bree-man in his late forties, broad and weathered, with greying brown hair, a bushy beard and a knowing grin. He wears a chequered wool shirt in muted red and brown, black trousers, rigid leather boots, a plaid leather belt and a ring. He sits with a wooden pipe in one hand and a tankard in the other, gesturing as he talks.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2bfbe722d11e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This man, in his late forties",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description and gear give his age, chequered shirt, pipe and boots, and the room line has him drinking beer. The monk model today does not fit, so he is made new."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:storyteller",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "storyteller"
+ }
+}

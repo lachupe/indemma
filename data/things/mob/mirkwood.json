@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "A huge gnarled ancient tree, side view, full body. Thick twisted trunk of black-brown furrowed bark, heavy low branches bent like grasping arms, thick roots coiling up out of the earth around its base, sparse dark olive leaves, grey lichen and old grey cobweb on the boughs. Low-poly, muted dark colours, plain background.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "attack_bash",
+    "root_grab",
+    "sway"
+   ],
+   "colours": [
+    "black-brown bark",
+    "dark olive green",
+    "lichen grey",
+    "dull moss"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The super mob is a whole forest of tree and root mobs; one gnarled tree is proposed as its model, and the roots may need a model of their own."
+   ],
+   "fit": "new",
+   "height_m": 7.0,
+   "input": {
+    "key": "mirkwood",
+    "names": [
+     "Mirkwood"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "location": "Eastern edge of Anduin Vale zone.",
+     "strategy": "Best to have at least 1 cleric and 2-3 warriors. Start at max southern edge of the forest, Sanc primary buffer, and go east until you find mobs. When you encounter a group of trees, there will ussually also be some roots. The roots do very little damage, so unless you are unsure of your groups ability to handle Mirkwood do roots last. Now, in all of Mirkwood there is ONE gnarled tree. When you attack any other tree, it comes to help them. Gnarled tree bashes and hits VERY hard, MUCH harder than any other trees in Mirkwood, so its VERY important that as soon as gnarled tree comes, all casters nuke it, all non-buffing warriors disengage and hit gnarled. Once gnarled is dead, Mirkwood is much s"
+    }
+   },
+   "look": "A great, gnarled, hostile forest tree with a thick black-barked trunk twisted with age and heavy low branches reaching like arms. Grasping roots coil up out of the ground around its foot. Its dark, sparse leaves are tangled with grey lichen and old cobweb. It stands for the trees and roots of the dark forest that fight together, led by one gnarled tree.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bcdb12b95b55",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Mirkwood",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki says this super mob is groups of trees and roots led by a gnarled tree that bashes hard. The Hunter model shown today is wrong, and a tree needs Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mirkwood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mirkwood"
+ }
+}

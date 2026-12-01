@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge ancient tree with a massive trunk, rough pale grey bark marked with deep scratches and claw gouges near the base, a dark hollow opening in the trunk, lowest branches very high up, upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "pale grey",
+    "grey-brown",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "It is a fixed container in the world, so the client may not need a carried model at all.",
+    "The size and placement of the opening are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This enormous tree must be a thousand years old. Its rough bark looks grey and pale and bears several scratches and claw marks. Its lowest branches are higher than any mortal could reach and one can only speculate whether any living creatures dwell above.",
+    "identify": "container",
+    "key": "colossal tree",
+    "keywords": [
+     "tree",
+     "opening"
+    ],
+    "names": [
+     "a colossal tree"
+    ],
+    "now": {},
+    "type": "Container"
+   },
+   "kit": "",
+   "look": "An enormous, ancient tree trunk, many metres around. Its rough, pale grey bark is gouged with scratches and claw marks low down. Its lowest branches spread far above a man's reach, and a dark opening breaks the trunk near its base.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3ac81648becb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its rough bark looks grey and pale and bears several scratches and claw marks.",
+   "shown": "not shown",
+   "size_m": [
+    30,
+    3,
+    3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thousand-year-old tree with pale grey bark, claw marks and branches out of reach. The keyword 'opening' implies the hollow it serves as a container through. It is a room fixture, not a carried object."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:colossal-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "colossal tree"
+ }
+}

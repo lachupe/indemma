@@ -1,0 +1,77 @@
+{
+ "prompt": "pr-1",
+ "place": "front-hall-13592503",
+ "space": "space:in-a-hobbit-hole",
+ "bundle_hash": "851186e4fb5c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hobbit hole dug into a low hill north of the East Road: from the front porch one enters a front hall with cloak pegs, then walks west along the main hall past the doors of kitchen, parlour, study and pantry to its far end by a closet. A back door from the main hall leads north out into the family's vegetable garden.",
+ "kind": "hobbit hole",
+ "rooms": [
+  {
+   "key": "mume:3006807",
+   "name": "Front Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the front hall of a hobbit hole"
+  },
+  {
+   "key": "mume:7122723",
+   "name": "In a Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In a Hobbit Hole"
+  },
+  {
+   "key": "mume:14408358",
+   "name": "In a Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You continue along the main hall."
+  },
+  {
+   "key": "mume:4133836",
+   "name": "In a Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "one end of this homes' main hall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This is the main hall.",
+   "You continue along the main hall."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3006807",
+   "exit": "south",
+   "to": "The East Road",
+   "what": "the front door of the hole off its porch, facing the road"
+  },
+  {
+   "room": "mume:7122723",
+   "exit": "north",
+   "to": "Garden",
+   "what": "a back door from the main hall into the vegetable garden"
+  }
+ ],
+ "doubts": [
+  "The terrain is INDOORS but the text puts these rooms in a hobbit hole inside a low hill; they are written under earth and dug, and the drawing should keep them inside the hill north of the road rather than as a free-standing house.",
+  "A hobbit hole's hall is dug yet panelled and furnished; whether the walls should be drawn as hewn earth or as finished woodwork is open.",
+  "The garden lies north of the main hall while the hill rises north of the road; a second look should check whether the garden sits behind the hill or on its slope.",
+  "The far end of the hall has no sun flag, unlike the others; it is taken as under the hill like its neighbours."
+ ]
+}

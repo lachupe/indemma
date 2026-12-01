@@ -1,0 +1,141 @@
+"""A gate is drawn as a gate in a wall, never with towers (FIX.522; the user, 2026-11-14, at Before the Gates 15759: "Get rid of that
+2 white towers model. It just never fits, never, nowhere. THIS IS NOT A TOWER. ITS JUST A GATE"). A contract that forbids the old way
+across the tree and the shipped data, its count held at 0 (tests/gate_not_towers_smoke.gd holds the game's side):
+
+- the bake's gate pick (bake/building_fronts.py GATE_PICKS, a city's gate and a place's front gate) names no tower;
+- no hand line (data/overlays/*.json, tools/place_by_hand/*.json) gives a place drawn as a gate (`icon: gate`) a tower's model;
+- the castle set's keep and wall between towers have no entrance look (data/props/imported_pieces.json and its kit file), and no code
+  names them or an entrance look "castle"; PortalIcon keeps no towers for its gate (GATE_TOWER_HEIGHT)."""
+import json
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+TOWER_PIECES = ("entrance_castle_keep", "entrance_castle_wall_towers")
+TOWER_LOOKS = ("tower", "ruined_tower", "white_tower", "dark_keep")
+# The old way in code: the castle's tower models named, the castle look, the towers of PortalIcon's gate.
+FORBIDDEN = re.compile(r"\bentrance_castle_(?:keep|wall_towers)\b|\"castle\"\s*:\s*\[|\bGATE_TOWER_HEIGHT\b")
+CODE_DIRS = ("src", "bake", "tools")
+CODE_EXT = (".gd", ".py", ".sh")
+
+
+def pieces():
+    with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as handle:
+        doc = json.load(handle)
+    return doc.get("pieces", doc)
+
+
+def tower_paths(table):
+    """The res:// paths (and basenames) of every installed piece that is a tower: the castle set's, and every piece of a tower's look."""
+    out = set()
+    for name, row in table.items():
+        if not isinstance(row, dict):
+            continue
+        looks = (row.get("entrance") or {}).get("looks") or []
+        if name in TOWER_PIECES or any(look in TOWER_LOOKS for look in looks):
+            out.add(name)
+            out.add(str(row.get("path", "")))
+            out.add(os.path.basename(str(row.get("path", ""))))
+    out.discard("")
+    return out
+
+
+def gates_with_models(node, where, found):
+    """Every dict under `node` drawn as a gate (`icon: gate`) that names a `model`: (where, model)."""
+    if isinstance(node, dict):
+        if node.get("icon") == "gate" and node.get("model"):
+            found.append((where, str(node["model"])))
+        for key, value in node.items():
+            gates_with_models(value, "%s/%s" % (where, key), found)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            gates_with_models(value, "%s[%d]" % (where, i), found)
+
+
+class GateNotTowers(unittest.TestCase):
+    def test_no_gate_is_drawn_with_towers(self):
+        from bake import building_fronts as bf
+        table = pieces()
+        towers = tower_paths(table)
+        offences = []
+        for culture, piece in bf.GATE_PICKS.items():
+            if piece in towers or "tower" in piece.lower():
+                offences.append("GATE_PICKS[%r] = %s" % (culture, piece))
+        for piece in TOWER_PIECES:
+            if (table.get(piece) or {}).get("entrance"):
+                offences.append("%s has an entrance look" % piece)
+        with open(os.path.join(ROOT, "data", "props", "meshy_kits", "entrances.json"), encoding="utf-8") as handle:
+            for item in (json.load(handle).get("items") or {}).values():
+                if "entrance_" + str(item.get("piece", "")) in TOWER_PIECES and item.get("entrance"):
+                    offences.append("entrances.json %s has an entrance look" % item.get("name"))
+        hand = [os.path.join(ROOT, "data", "overlays", f) for f in sorted(os.listdir(os.path.join(ROOT, "data", "overlays"))) if f.endswith(".json")]
+        hand += [os.path.join(ROOT, "tools", "place_by_hand", f) for f in sorted(os.listdir(os.path.join(ROOT, "tools", "place_by_hand"))) if f.endswith(".json")]
+        for path in hand:
+            with open(path, encoding="utf-8") as handle:
+                doc = json.load(handle)
+            found = []
+            gates_with_models(doc, os.path.relpath(path, ROOT), found)
+            for where, model in found:
+                if model in towers or os.path.basename(model) in towers or "tower" in os.path.basename(model).lower():
+                    offences.append("%s: a gate drawn as %s" % (where, model))
+        for top in CODE_DIRS:
+            for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):
+                for name in files:
+                    if not name.endswith(CODE_EXT):
+                        continue
+                    path = os.path.join(folder, name)
+                    with open(path, encoding="utf-8", errors="replace") as handle:
+                        for n, line in enumerate(handle, 1):
+                            if FORBIDDEN.search(line):
+                                offences.append("%s:%d: %s" % (os.path.relpath(path, ROOT), n, line.strip()[:120]))
+        self.assertEqual(offences, [], "a gate drawn with towers (0 allowed): %d" % len(offences))
+
+    def test_course_gate_is_a_hut_behind_its_course(self):
+        """FIX.569 (the user, 2026-11-20, at Birch Gate 10332: "not as city triumph arc. This place is some village"; 2026-11-27: "Now there is
+        nothing drawn, no gate at all, no model for the village"): a way whose piece is a gate of the land's course (DoorLook.PIECE_COURSE)
+        never takes the city's gate model; its place stands as a hut set back past the side (COURSE_GAP), never inside the room, and its side
+        keeps its course either side (beyond() None), which the miniature behind does not hold; the fort's gate piece is still a gate front."""
+        from bake import building_fronts as bf, side_miniature as sm
+
+        def edge(piece):
+            return {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "way_kind": "portal",
+                    "door": {"leaf": "field_gate"}, "portal": {"face": "a", "look": "model", "by": "front", "piece": piece}}
+        self.assertNotIn(bf.COURSE, bf.PIECES)
+        fronts = bf.fronts_of([edge(bf.COURSE)])
+        self.assertEqual([(f["piece"], f.get("course")) for f in fronts], [("hut", True)])
+        self.assertNotEqual(bf.pick(fronts[0]["piece"], "", ""), bf.GATE_PICKS.get("", ""))
+        self.assertGreater(bf.COURSE_GAP, 0.0)
+        self.assertIsNone(bf.beyond(edge(bf.COURSE), "1"))
+        self.assertTrue(sm.course_gate(edge(bf.COURSE)))
+        self.assertFalse(sm.course_gate(edge("gate")))
+        self.assertEqual([f["piece"] for f in bf.fronts_of([edge("gate")])], ["gate"])
+
+    def test_course_gate_row_hangs_its_gate(self):
+        """FIX.569 (round 2): a course gate's entrance row is the side's own (its type, the gate hung in it), never "model": the place's hut
+        stands behind the course and holds no door; a way-in model's row stays "model"."""
+        from bake import side_bodies as sb
+        rec = {"entrance": {"type": "gap", "width": 2.4, "along": 0.0, "faces": {}, "frame": "posts", "leaf": "field_gate"}}
+        sides = {"1:east|2:west": rec, "3:east|4:west": rec}
+        rows = sb.entrances_of(sides, list(sides), models={"1:east", "3:east"}, courses={"1:east|2:west"})
+        self.assertEqual(rows["1:east|2:west"][2], "gap")
+        self.assertEqual(rows["3:east|4:west"][2], "model")
+
+    def test_described_secret_is_laid_as_its_door(self):
+        """ADR 0145: the shared side of a secret is laid as the door it is only where every face that hides it is described openly
+        (DoorLook.described_openly(), the faces' records); a door seen from inside stays concealed outside (0039)."""
+        from bake import side_portals as sp
+        e = {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "door": {"secret": True},
+             "discovery": {"secret": True, "secret_a": True, "secret_b": True}}
+        both = {"1:east": {"described": True}, "2:west": {"described": True}}
+        self.assertTrue(sp.described(e, both)["door"]["described"])
+        self.assertFalse(sp.described(e, {"1:east": {"described": True}, "2:west": {}})["door"].get("described"))
+        one = dict(e, discovery={"secret": True, "secret_a": True, "secret_b": False})
+        self.assertTrue(sp.described(one, {"1:east": {"described": True}})["door"]["described"])
+        self.assertIs(sp.described(dict(e, door={"secret": False}), both)["door"].get("described"), None)
+
+if __name__ == "__main__":
+    unittest.main()

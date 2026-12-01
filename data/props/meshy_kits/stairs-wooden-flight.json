@@ -1,0 +1,28 @@
+{
+	"_comment": "A second wooden flight for the stair ways (docs/meshy-kits.md, Stairs): the Meshy community download \"Escalera de Madera\" of the user's second batch of 2026-10-07, remeshed by Meshy (tools/meshy/meshy.py remesh, 7,083 triangles, 5 credits; the branch rail on its one side came back whole, seen in an off-screen still). Its rail rose a third over its top tread (the tread at 1.47 of 2.0), and a way model is made as tall as the way's reach: the top tread would have ended a quarter of a storey under the floor above. So the model is cut level just over its top tread (storage/meshy/single-wooden-stair/cut_above.py, model-cut.glb, 6,500 triangles): the rail runs up beside the lower eight treads and ends at the floor. A way picks between it and stair_flight_rustic_wood by its size and a hash of the room (RoomWaysBuilder.chosen_model()).",
+	"kit": "stairs-wooden-flight",
+	"culture": "general: timber stairs of any built place of Men or hobbits",
+	"dest": "assets/props/meshy-stairs",
+	"piece_prefix": "stair_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-stairs-2026-10-07b",
+		"name": "Meshy community stair: a straight wooden flight of twelve open treads with a branch handrail on one side",
+		"author": "A Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"The download (346,683 triangles, 18 MB), Meshy's remesh (model.glb) and the remesh cut level over its top tread (model-cut.glb, by cut_above.py beside it) are kept under storage/meshy/single-wooden-stair/ with tasks.jsonl. Its metallic map is cleared (wood)."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Stair_Flight_Wood_Branch_Rail", "piece": "flight_wood_branch_rail", "what": "straight wooden flight of twelve open treads on two stringers, a handrail of bent branches beside the lower eight on one side", "tris": 7200, "metallic": 0, "source_file": {"path": "single-wooden-stair/model-cut.glb", "name": "model-cut.glb"}, "way": {"kind": "stairs", "materials": ["wood"]}}
+	},
+	"assign": {}
+}

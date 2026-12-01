@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A thin haughty young man scholar in neutral A-pose, full body, plain background. Sharp smug face, combed dark hair. Long grey-blue wool robe with ink stains, charcoal sash, soft dark brown shoes, a leather-bound book under one arm. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [
+    "book"
+   ],
+   "clips": [
+    "read",
+    "ponder"
+   ],
+   "colours": [
+    "grey-blue",
+    "charcoal sash",
+    "parchment",
+    "dark brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "insolent scholar",
+    "names": [
+     "An insolent scholar"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An insolent scholar is here, pondering."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A thin young man with a smug, sharp face and neatly combed dark hair. He wears a long ink-stained grey-blue scholar's robe with a dark sash and a book under one arm. He has a chin-up, haughty bearing, lost in thought. Give the civilian body a robe and book in place of the hunter's gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d84264a0179e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An insolent scholar is here, pondering.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a scholar 'pondering', likely tied to Fornost's halls of tales and history, and 'insolent' sets his bearing. The hunter name match does not fit him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:insolent-scholar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "insolent scholar"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single cut coneflower plant standing upright, dark green bristly stem with lance-shaped leaves, one daisy-like flower with long drooping rays shading from pale mauve to deep purple around a raised domed fluffy dark red centre, plain background, side view, soft natural light.",
+   "category": "other",
+   "colours": [
+    "dusky purple",
+    "pale mauve",
+    "dark red",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The plant's height is not given, so 0.5 m is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "A daisy-like flower raises atop a dark green plant with stiff, bristly hairs and lance-shaped leaves. It has long pale to deep purple spreading rays, drooping around a prominent fluffy red centre. The whole plant emits a faint, aromatic scent.",
+    "identify": "plant",
+    "key": "purple flower with a fluffy red centre",
+    "keywords": [
+     "coneflower",
+     "plant",
+     "flower",
+     "echinacea"
+    ],
+    "names": [
+     "a purple flower with a fluffy red centre"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A cut coneflower stem with stiff, bristly hairs and lance-shaped dark green leaves. It is topped by a daisy-like flower whose long pale-to-deep purple rays droop around a prominent, domed, fluffy red centre.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a9d1aebe7bc3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long pale to deep purple spreading rays, drooping around a prominent fluffy red centre",
+   "shown": "not shown",
+   "size_m": [
+    0.5,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a daisy-like flower with drooping purple rays around a fluffy red centre on a bristly plant with lance-shaped leaves, which is echinacea."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-flower-with-a-fluffy-red-centre",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple flower with a fluffy red centre"
+ }
+}

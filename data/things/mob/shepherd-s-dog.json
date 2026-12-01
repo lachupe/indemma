@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A very big rough-coated herding dog, side view, deep chest, shaggy grey and tan coat with dark brown saddle and off-white chest, upright ears, alert stance, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run",
+    "bark"
+   ],
+   "colours": [
+    "grey",
+    "tan",
+    "dark brown saddle",
+    "off-white chest"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.75,
+   "input": {
+    "key": "shepherd's dog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The shepherd's dog is a well trained and very loyal dog. It is very big and well trained in fights against either human\nbeings or wild animals. It is always ready to fight and very vigilant.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "a shepherd's dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A very big, rough-coated herding dog, deep-chested and alert, with a shaggy grey and tan coat, a darker saddle and a white chest. It has upright ears and a watchful head. Use the Husky body scaled up, with a shaggier, earthier coat.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de6728f8b0cb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is very big and well trained in fights",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Its description calls it very big, loyal and trained to fight, which suits a scaled-up, shaggier Husky body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shepherd-s-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shepherd's dog"
+ }
+}

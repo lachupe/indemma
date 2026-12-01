@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall slim beeswax candle standing upright, golden honey-yellow wax with a hexagonal honeycomb pattern over its surface, a thin tin collar around the top near the unlit wick, plain background, side view",
+   "category": "light",
+   "colours": [
+    "golden honey yellow",
+    "dull tin grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "A tall golden candle is crafted of the finest beeswax from the Anduin Vale. The comb-patterned candle is lightly scented with a sweet honey fragrance. The wick is protected with a thin reflective tin collar.",
+    "identify": "light source",
+    "key": "candle",
+    "keywords": [
+     "candle",
+     "beeswax"
+    ],
+    "names": [
+     "a candle"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A tall golden beeswax candle with a honeycomb pattern pressed into its surface. A thin tin collar is fitted around the top to shield the wick.",
+   "material": [
+    "wax",
+    "tin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ecb035f7d317",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The wick is protected with a thin reflective tin collar.",
+   "shown": "in hand",
+   "size_m": [
+    0.25,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a tall golden beeswax candle with a comb pattern and a tin collar, and there is no kit for lights."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:candle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "candle"
+ }
+}

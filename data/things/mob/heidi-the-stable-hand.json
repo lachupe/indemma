@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "Short stocky young female dwarf, round sturdy face, thick braided brown hair. Rough undyed wool tunic, slate grey hood down on shoulders, dark leather apron, wide belt, sturdy boots. Wooden water pail in one hand. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "wooden pail"
+   ],
+   "clips": [
+    "work",
+    "carry"
+   ],
+   "colours": [
+    "rust brown",
+    "undyed wool",
+    "dark leather",
+    "slate grey"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "Tolkien says dwarf women look much like the men, so it is unclear whether to give her a light beard."
+   ],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "heidi the stable-hand",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "This young dwarf runs about, checking that the horses have feed and water and are properly groomed. You can rest secure\nthat your mount will be properly taken care of.",
+     "gear": [
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "female"
+    },
+    "names": [
+     "Heidi the stable-hand"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": []
+   },
+   "look": "A young dwarf stable-hand, short and stocky, with braided brown hair. She wears a rough wool tunic, a leather apron, sturdy boots and a hood thrown back. She carries a wooden pail of water or a bundle of feed, and moves briskly about the horses.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d06e472e24c4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This young dwarf runs about, checking that the horses have feed and water",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text calls her a young dwarf caring for the horses, and nothing the client has shows a dwarf woman at stable work."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:heidi-the-stable-hand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "heidi the stable-hand"
+ }
+}

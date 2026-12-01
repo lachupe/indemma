@@ -1,0 +1,118 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Big strong town guard man, full body, neutral A-pose, plain background. Brown hair, steady honest face. Dark blue wool cloak over a grey wool tunic and trousers, grey leather belt with a small iron lantern, rigid brown leather boots. Dull iron falchion in one hand, large round wooden shield on the other arm. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [
+    "falchion",
+    "large wooden shield",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "dark blue",
+    "undyed wool",
+    "slate grey",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "elite bree guard",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A big, strong, helpful, trustworthy guard.",
+     "gear": [
+      "a falchion (wielded)",
+      "a large wooden full shield (worn as shield)",
+      "a guardsman's shirt (worn on body)",
+      "a dark-blue cloak (worn about body)",
+      "a pair of guardsman's pants (worn on legs)",
+      "a fine pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "An elite Bree guard",
+     "an elite Bree guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Red.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An elite Bree guard stands here stoutly."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A big, strong, trustworthy guardsman with brown hair and a steady open face. Keep the Army Captain body but recolour its red to a dark-blue cloak over a guardsman's shirt and trousers, with rigid leather boots and a grey belt with a lantern hung on it. He carries a falchion and a large round wooden shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "10e5bcd6c3fe",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A big, strong, helpful, trustworthy guard.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Army Captain body suits a sturdy guard, but its red must become the dark-blue cloak and the gear set to the falchion, wooden shield and lantern of the text."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elite-bree-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elite bree guard"
+ }
+}

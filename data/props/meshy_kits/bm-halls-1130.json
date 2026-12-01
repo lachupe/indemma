@@ -1,0 +1,858 @@
+{
+	"_comment": "The Blue Mountains halls' second set of models (FEAT.285 curator pass; the user, 2026-11-30: \"Do all models you need\"): the crafts quarter's pieces 11-21, the smithies', kings' and feast halls' pieces 22-41 and the square pillar. Pictures by the user in ChatGPT from indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md, 2026-11-30-bm-halls-2-chatgpt.md and 2026-11-30-bm-halls-3-chatgpt.md; image-to-3D with Meshy meshy-t2.5 and meshy-n1 at 3,000 triangles (the stone tree 6,000). Wired by hand: kinds and looks in data/props/rules.json, hand lines in data/overlays/readings.json. Round 4 (2026-11-30, indemma-knowledge 2026-11-30-bm-halls-4-chatgpt.md): fireplace, bookshelf, marble counter, mushroom table, well, clock, torch bracket, gem shelf; the stone tree redrawn round (8,000 triangles).",
+	"kit": "bm-halls",
+	"culture": "dwarven",
+	"dest": "assets/props/meshy-bm-halls",
+	"piece_prefix": "bmh_",
+	"texture": 1024,
+	"class": "prop",
+	"provenance": {
+		"id": "meshy-bm-halls-2026-11-30",
+		"name": "Meshy AI: the Blue Mountains halls' props, set 2 (crafts, smithies, kings' and feast halls, pillars)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by the user in ChatGPT from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-30",
+		"notes": [
+			"SPENT credits: 32 image-to-3D jobs (keep/meshy/bm-prop-<name>); reviewed off screen (quarter, front, back, top) against the pictures.",
+			"Round 4: 9 image-to-3D jobs (about 150 credits, the user 2026-11-30 \"Do all models you need\"); reviewed off screen."
+		]
+	},
+	"assign": {},
+	"items": {
+		"1": {
+			"name": "Dwarven_Square_Pillar",
+			"piece": "square_pillar",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a square dwarven pillar of grey veined stone with a knotwork band at base and capital (the grand and long halls; \"marble pillars\", \"tall, wide pillars\")",
+			"source_file": {
+				"path": "bm-prop-square-pillar/model.glb",
+				"name": "model.glb",
+				"md5": "d409682c6d465da76e17b9b1de6b00bf",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 2377580
+			}
+		},
+		"2": {
+			"name": "Dwarven_Cloth_Bolts",
+			"piece": "cloth_bolts",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "bolts of coloured cloth and yarn on a carved stone-and-oak stand (11 Kizdin Crafts: \"stacked high with cloths and thread in a thousand colours\"; 12 Cobblers Market: \"the woolworkers and a tailor have set up a table\")",
+			"source_file": {
+				"path": "bm-prop-cloth-bolts/model.glb",
+				"name": "model.glb",
+				"md5": "c35cb2731edc6fbff8d8fcbc7cf37ec1",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3777060
+			}
+		},
+		"3": {
+			"name": "Dwarven_Wall_Lantern",
+			"piece": "wall_lantern",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")",
+			"source_file": {
+				"path": "bm-prop-wall-lantern/model.glb",
+				"name": "model.glb",
+				"md5": "678f7c642c22229308290ed663e4af2e",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3433756
+			}
+		},
+		"4": {
+			"name": "Dwarven_Axe_Rack",
+			"piece": "axe_rack",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a wall board hung with dwarven axes (11 Kizdin Crafts: \"a wide variety of axes hang upon the walls\"; 18/21 Felak Baruk: \"All along this passage hang axes\")",
+			"source_file": {
+				"path": "bm-prop-axe-rack/model.glb",
+				"name": "model.glb",
+				"md5": "73e09ca64f51c9563890092d57750582",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4229728
+			}
+		},
+		"5": {
+			"name": "Dwarven_Workbench",
+			"piece": "workbench",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a dwarven workbench of oak on stone legs with tools and a vice (13 Toymakers: \"cluttered workbenches\"; 12 Cobblers Market)",
+			"source_file": {
+				"path": "bm-prop-workbench/model.glb",
+				"name": "model.glb",
+				"md5": "c22b04387c110b03cce0777eaf885523",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3883568
+			}
+		},
+		"6": {
+			"name": "Dwarven_Drafting_Desk",
+			"piece": "drafting_desk",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a slanted drafting desk with plans, scrolls and a stool (7 Miners and Architects: \"filled with orderly desks, and more paper than tools\")",
+			"source_file": {
+				"path": "bm-prop-drafting-desk/model.glb",
+				"name": "model.glb",
+				"md5": "c6ff628082474df7606d2391f4c3845e",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4243300
+			}
+		},
+		"7": {
+			"name": "Dwarven_Iron_Bar_Cart",
+			"piece": "iron_bar_cart",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a small two-wheeled cart loaded with iron bars (Smithy: \"A small cart filled with bars of iron rests in the corner\")",
+			"source_file": {
+				"path": "bm-prop-iron-bar-cart/model.glb",
+				"name": "model.glb",
+				"md5": "35366a4f716320059aef88ca49415828",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3838804
+			}
+		},
+		"8": {
+			"name": "Dwarven_Ore_Bin",
+			"piece": "ore_bin",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a stone-and-oak bin of red iron ore with a shovel (52 Ironworks: \"they deposit their ore in large bins\")",
+			"source_file": {
+				"path": "bm-prop-ore-bin/model.glb",
+				"name": "model.glb",
+				"md5": "8aad5aec71db45971a9acb7b81b5c47e",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3808932
+			}
+		},
+		"9": {
+			"name": "Dwarven_Iron_Stacks",
+			"piece": "iron_stacks",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "stacks of iron blooms and bars on a pallet (53 Ironworks: \"adding it to the stacks on the side of the room\")",
+			"source_file": {
+				"path": "bm-prop-iron-stacks/model.glb",
+				"name": "model.glb",
+				"md5": "f8851190f6e6a2aa0a45dce001ba0853",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4016648
+			}
+		},
+		"10": {
+			"name": "Dwarven_Boot_Shelf",
+			"piece": "boot_shelf",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "an oak shelf of boots, sandals and lasts (12 Cobblers Market: \"produce most of the footwear for the city\")",
+			"source_file": {
+				"path": "bm-prop-boot-shelf/model.glb",
+				"name": "model.glb",
+				"md5": "26a705a5bde8f7cdc9f3b551945231c5",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4089384
+			}
+		},
+		"11": {
+			"name": "Dwarven_Stone_Bread_Shelf",
+			"piece": "stone_bread_shelf",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a rack of hard round dwarven loaves with a peel (82 Frar's Bread Forge: \"bread that looks like stone\")",
+			"source_file": {
+				"path": "bm-prop-stone-bread-shelf/model.glb",
+				"name": "model.glb",
+				"md5": "4b0bb37990d19ac163dc5eb687b2db09",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3980268
+			}
+		},
+		"12": {
+			"name": "Dwarven_Travel_Gear_Wall",
+			"piece": "travel_gear_wall",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a wall board hung with packs, rope, rods and a cloak (Althof's Trade Supply Shop: \"sacks and bags, fishing rods and tackles\")",
+			"source_file": {
+				"path": "bm-prop-travel-gear-wall/model.glb",
+				"name": "model.glb",
+				"md5": "e2e6e3fe2b0a1701ca8b724b5296400b",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4269104
+			}
+		},
+		"13": {
+			"name": "Dwarven_Quench_Trough",
+			"piece": "quench_trough",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a carved stone quenching trough with tongs and a bucket (the smithies)",
+			"source_file": {
+				"path": "bm-prop-quench-trough/model.glb",
+				"name": "model.glb",
+				"md5": "609ea83fa0ffb394a17937e21fd53959",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3637792
+			}
+		},
+		"14": {
+			"name": "Dwarven_Grinding_Wheel",
+			"piece": "grinding_wheel",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a treadle grinding wheel of stone on an oak frame (Vented Smithy: \"be it a dent too large or a scratch too deep\")",
+			"source_file": {
+				"path": "bm-prop-grinding-wheel/model.glb",
+				"name": "model.glb",
+				"md5": "b92e03a94e7d64a5fd660dbbf27c3601",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3843048
+			}
+		},
+		"15": {
+			"name": "Dwarven_Armour_Stand",
+			"piece": "armour_stand",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a dwarven armour stand with helm, mail and gauntlets on a stone plinth (Felak Ang-Gabil: \"Suits of completed armour line the far wall\")",
+			"source_file": {
+				"path": "bm-prop-armour-stand/model.glb",
+				"name": "model.glb",
+				"md5": "cfed37c0954ca7956cd0a34ea6b65b46",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3647312
+			}
+		},
+		"16": {
+			"name": "Dwarven_Anvil",
+			"piece": "anvil_on_block",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a heavy anvil with a hammer on a carved stone block (the smithies: \"the ringing of hammer and anvil\")",
+			"source_file": {
+				"path": "bm-prop-anvil-on-block/model.glb",
+				"name": "model.glb",
+				"md5": "913c12115372e4ea4a4d3152461dd3e6",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3247160
+			}
+		},
+		"17": {
+			"name": "Dwarven_Tool_Board",
+			"piece": "smith_tool_board",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a wall board of hammers, tongs and chisels (Shrine of Aule: \"Tool racks along the eastern wall are neatly kept and well organized\")",
+			"source_file": {
+				"path": "bm-prop-smith-tool-board/model.glb",
+				"name": "model.glb",
+				"md5": "279e12d9e85026c7b9ebde450152049c",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4059780
+			}
+		},
+		"18": {
+			"name": "Dwarven_Coal_Bin",
+			"piece": "coal_bin",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a stone bin of coal with a shovel (53 Ironworks: \"a mixture of coal and iron ore\"; Vig's Shop: \"red and yellow coals\")",
+			"source_file": {
+				"path": "bm-prop-coal-bin/model.glb",
+				"name": "model.glb",
+				"md5": "8ac12425d0239eab97833f0f4b0749cb",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3684864
+			}
+		},
+		"19": {
+			"name": "Dwarven_Obsidian_Throne",
+			"piece": "obsidian_throne",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a throne of black obsidian on a stepped dais (Iror's Private Halls: \"an obsidian throne, so dark it appears to absorb the light\")",
+			"source_file": {
+				"path": "bm-prop-obsidian-throne/model.glb",
+				"name": "model.glb",
+				"md5": "c1508a699702093c00821eccf5430752",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3649568
+			}
+		},
+		"20": {
+			"name": "Dwarven_Fur_Armchair",
+			"piece": "fur_armchair",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a carved oak armchair spread with a fur (Durin's Hall: \"Comfortable chairs have been placed around the fireplace\")",
+			"source_file": {
+				"path": "bm-prop-fur-armchair/model.glb",
+				"name": "model.glb",
+				"md5": "0aeb51c670ef506cde661f1a13c38db1",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3676556
+			}
+		},
+		"21": {
+			"name": "Dwarven_Mountain_Banner",
+			"piece": "mountain_banner",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a blue dwarven banner with three peaks and a star on a bar (the halls' hangings)",
+			"source_file": {
+				"path": "bm-prop-mountain-banner/model.glb",
+				"name": "model.glb",
+				"md5": "1d389d7fb9273fe90d7db8658ac0f439",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3393252
+			}
+		},
+		"22": {
+			"name": "Dwarven_Gem_Chandelier",
+			"piece": "gem_chandelier",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")",
+			"source_file": {
+				"path": "bm-prop-gem-chandelier/model.glb",
+				"name": "model.glb",
+				"md5": "0728f09422d6e0f90e04f77bc1a43a24",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3785888
+			}
+		},
+		"23": {
+			"name": "Dwarven_Ebony_High_Seat",
+			"piece": "ebony_high_seat",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a high-backed ebony chair with a red cushion (A Hall Fit for Feasts: \"an ebony chair, almost looking like a throne\")",
+			"source_file": {
+				"path": "bm-prop-ebony-high-seat/model.glb",
+				"name": "model.glb",
+				"md5": "81698ae5c522284872ebc0fc7c8879ee",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3675492
+			}
+		},
+		"24": {
+			"name": "Dwarven_Crimson_Drapery",
+			"piece": "crimson_drapery",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "crimson drapes with gilded hems on a rod (A Hall Fit for Feasts: \"heavy draperies of crimson, hemlined with gilded thread\")",
+			"source_file": {
+				"path": "bm-prop-crimson-drapery/model.glb",
+				"name": "model.glb",
+				"md5": "afe6d188b8df2ebde9827c113f712ce3",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3893284
+			}
+		},
+		"25": {
+			"name": "Dwarven_Ale_Barrels",
+			"piece": "ale_barrel_stand",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "two ale barrels with taps on a stand (the taverns: \"the laughter of Dwarves at ease\")",
+			"source_file": {
+				"path": "bm-prop-ale-barrel-stand/model.glb",
+				"name": "model.glb",
+				"md5": "f7625d5f7aeeccbd972c485a064e424d",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3969916
+			}
+		},
+		"26": {
+			"name": "Dwarven_Stone_Jewel_Tree",
+			"piece": "stone_jewel_tree",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a tree carved of stone, round crown as deep as wide, with jewel fruit (Felak Khazad: \"lined with trees of stone ... fruit carved from fine opals, sapphires, diamonds\")",
+			"source_file": {
+				"path": "bm-prop-stone-jewel-tree-round/model.glb",
+				"name": "model.glb",
+				"md5": "d8f9907e3fadbb254ecc0b1f4d8b3a10",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 4457344
+			},
+			"class": "building"
+		},
+		"27": {
+			"name": "Dwarven_Pedestal_Lamp",
+			"piece": "pedestal_lamp",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a lantern on a carved stone pedestal (the halls' lamps)",
+			"source_file": {
+				"path": "bm-prop-pedestal-lamp/model.glb",
+				"name": "model.glb",
+				"md5": "ac54dbce14a7e823dea5a45e8d25426e",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3408076
+			}
+		},
+		"28": {
+			"name": "Dwarven_Obsidian_Pillar",
+			"piece": "obsidian_pillar",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a pillar of black obsidian with gold rune bands (Iror's Private Halls: \"Tall obsidian pillars ... Glowing runes woven with silver and gold\")",
+			"source_file": {
+				"path": "bm-prop-obsidian-pillar/model.glb",
+				"name": "model.glb",
+				"md5": "e3f84afbef4eed859d7b76abbef29272",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 2980728
+			}
+		},
+		"29": {
+			"name": "Dwarven_Feast_Table",
+			"piece": "feast_table",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a long oak feast table laid with food and jugs (The Great Hall: \"an old table with 24 chairs around it waits to host the next feast\")",
+			"source_file": {
+				"path": "bm-prop-feast-table/model.glb",
+				"name": "model.glb",
+				"md5": "17c01f8f1296411fbea322167790faa3",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 4191504
+			}
+		},
+		"30": {
+			"name": "Dwarven_Stone_Bowl_Lamp",
+			"piece": "stone_bowl_lamp",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a white stone bowl carved into a wall block, glowing (Felak Baruk: \"white stones, carved bowl-like into the wall, emitting a faint glow\")",
+			"source_file": {
+				"path": "bm-prop-stone-bowl-lamp/model.glb",
+				"name": "model.glb",
+				"md5": "1a0884a20541bee826158c1cde3660a8",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3258712
+			}
+		},
+		"31": {
+			"name": "Dwarven_Gem_Stalactite",
+			"piece": "gem_stalactite",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a carved stalactite with a glowing gem at its tip (Felak Mahal: \"Stalactites hang down from the roof, bright gems glowing from their tips\")",
+			"source_file": {
+				"path": "bm-prop-gem-stalactite/model.glb",
+				"name": "model.glb",
+				"md5": "9960232c042dc544250c415570fbb04e",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3426388
+			}
+		},
+		"32": {
+			"name": "Dwarven_Altar",
+			"piece": "dwarven_altar",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a carved stone altar with candles and a hammer-and-anvil sign (Felak Mahal: \"An ornate altar stands here, dominating the centre of the hall\")",
+			"source_file": {
+				"path": "bm-prop-dwarven-altar/model.glb",
+				"name": "model.glb",
+				"md5": "07a9f9a3b62b59a13ac6a72f297b71d3",
+				"time": "2026-11-30T09:00:00Z",
+				"bytes": 3359016
+			}
+		},
+		"33": {
+			"name": "Dwarven_Fireplace",
+			"piece": "dwarven_fireplace",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")",
+			"source_file": {
+				"path": "bm-prop-dwarven-fireplace/model.glb",
+				"name": "model.glb",
+				"md5": "890412ec09c7ed3f519bf9d3121155c4",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3362240
+			}
+		},
+		"34": {
+			"name": "Dwarven_Bookshelf",
+			"piece": "dwarven_bookshelf",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a tall granite bookshelf packed with leather tomes and scroll cubbies (Felak Mazarbul: \"great tomes, old and yellowed\"; Barazinbar Mazurbul: \"countless scrolls and books\")",
+			"source_file": {
+				"path": "bm-prop-dwarven-bookshelf/model.glb",
+				"name": "model.glb",
+				"md5": "8d6f7f9b55d4d4c95679ee6f0c9a4551",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3803096
+			}
+		},
+		"35": {
+			"name": "Dwarven_Marble_Counter",
+			"piece": "marble_bar_counter",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a long bar counter of veined stone with tankards and a jug (Khazad Kheled-Baruk: \"a counter of pure marble marks the bar\")",
+			"source_file": {
+				"path": "bm-prop-marble-bar-counter/model.glb",
+				"name": "model.glb",
+				"md5": "2fa68681a849468099c5c6dde6fa78c4",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 2933912
+			}
+		},
+		"36": {
+			"name": "Dwarven_Mushroom_Table",
+			"piece": "stone_mushroom_table",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "an oval stone table grown from the floor like a mushroom, with two stone stools (Khazad Kheled-Baruk: \"Oval tables, growing out of the stone like mushrooms\")",
+			"source_file": {
+				"path": "bm-prop-stone-mushroom-table/model.glb",
+				"name": "model.glb",
+				"md5": "e84432e2f718b9068cb2165378dab102",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3391764
+			}
+		},
+		"37": {
+			"name": "Dwarven_Stone_Well",
+			"piece": "dwarven_stone_well",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a circular granite well with a stone frame, chain and bucket, no roof (Khazad-dum Barazinkheled: \"A circular stone well has been built here\")",
+			"source_file": {
+				"path": "bm-prop-dwarven-stone-well/model.glb",
+				"name": "model.glb",
+				"md5": "b985dd585bd8dee3ab1acef64f2f9a37",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3216464
+			}
+		},
+		"38": {
+			"name": "Dwarven_Great_Clock",
+			"piece": "dwarven_great_clock",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a huge standing clock of granite and iron with a bronze dial and pendulum (Khazad-dum Barazinkheled: \"A huge clock is standing here\")",
+			"source_file": {
+				"path": "bm-prop-dwarven-great-clock/model.glb",
+				"name": "model.glb",
+				"md5": "eac35c9a73e12a2a8938e64c84c95c9e",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3075700
+			}
+		},
+		"39": {
+			"name": "Dwarven_Torch_Bracket",
+			"piece": "dwarven_torch_bracket",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a dwarven wall torch: an iron arm and cup holding a pitch-rag torch on a knotwork backplate (the plate at -Z); unlit, the game burns it",
+			"source_file": {
+				"path": "bm-prop-dwarven-torch-bracket/model.glb",
+				"name": "model.glb",
+				"md5": "19a6ce46e8331f52f16e8e2bacff0549",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3227816
+			},
+			"hangs": true,
+			"fire": {
+				"kind": "torch",
+				"width": 0.75,
+				"height": 1.3,
+				"at": 0.98
+			}
+		},
+		"40": {
+			"name": "Dwarven_Gem_Shelf",
+			"piece": "gem_display_shelf",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a dwarven jeweller's stone shelf of labelled cut gems on red cloth, with a casket (Francis' Gundu: \"gems, each with a label attached are placed on one of the shelves\")",
+			"source_file": {
+				"path": "bm-prop-gem-display-shelf/model.glb",
+				"name": "model.glb",
+				"md5": "c85b94f4236e95fa2a81a8023c9f4c10",
+				"time": "2026-11-30T13:30:00Z",
+				"bytes": 3513416
+			}
+		},
+		"41": {
+			"name": "Dwarven_Mahal_Stalagmite",
+			"piece": "mahal_stalagmite",
+			"class": "building",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines or the dwarven look in the Blue Mountains halls",
+					"rooms": [
+						"FEAT.285"
+					]
+				}
+			],
+			"what": "a giant cave stalagmite carved into Mahal (Aule), the smith-god: a rough rock base flowing into the bearded god with his forging hammer, holding up the first small dwarf (22, 25 Felak Mahal: \"Giant stalagmites stand, carved masterfully into statues depicting Mahal in different poses\"); class building for its triangles (the user 2026-11-30: \"Make it higher poly\", 8000)",
+			"source_file": {
+				"path": "bm-prop-mahal-stalagmite/model.glb",
+				"name": "model.glb",
+				"md5": "d414af65dd3ab51b137c78407bfce2bb",
+				"time": "2026-11-30T16:54:31Z",
+				"bytes": 3541564
+			}
+		}
+	}
+}

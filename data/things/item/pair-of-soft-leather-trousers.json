@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of thin leather trousers laid flat, front view, plain background. Pieced from thin leather panels, with thicker darker leather patches stitched over the knees, and a pale soft fur lining showing at the waist and hems. Brown leather, lightly worn.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "darker brown",
+    "pale fur"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The kind and colour of the fur are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barliman (?)",
+     "dealer (?)",
+     "elven garrison commander (elf)",
+     "goatherd (man)",
+     "skilled fletcher (?)",
+     "wise old hobbit sage (hobbit)",
+     "young dwarf (dwarf)",
+     "young stable hand (man)"
+    ],
+    "description": "These trousers have been constructed from thin leather pieces joined together by a set of slightly thicker knee guards. They have also been lined with a soft delicate fur of dubious nature allowing the wearer scarce protection on a cold winter day, whilst be granted a great deal of flexibility.",
+    "key": "pair of soft leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "soft",
+     "leather",
+     "thin"
+    ],
+    "names": [
+     "a pair of soft leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Close-fitting trousers sewn from thin pieces of leather, joined at the knees by thicker leather knee guards. The inside is lined with a soft fur, and a little of it shows at the waist and hems. The leather is flexible and lightly worn.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0709c900e856",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thin leather pieces joined together by a set of slightly thicker knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin leather pieces joined by thicker knee guards and lined with soft fur. They are carried by many common folk, and nothing is shown for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-soft-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of soft leather trousers"
+ }
+}

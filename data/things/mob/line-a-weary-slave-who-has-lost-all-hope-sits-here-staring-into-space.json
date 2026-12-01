@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Gaunt starving human slave, full body, neutral A-pose, plain background. Thin limbs, sunken cheeks, matted dark hair and an unkempt beard, dirt on the skin. Torn sleeveless tunic of grimy undyed sackcloth tied with a rope, bare feet, an iron shackle with a short broken chain on one ankle. Muted grey and brown tones, low-poly, one material per part.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "cower"
+   ],
+   "colours": [
+    "grimy undyed sackcloth",
+    "ash grey",
+    "dirt brown",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "His people is not given; he is drawn as a man, since he is met in Goblin-town, Moria and Tharbad alike."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "line:a weary slave who has lost all hope sits here staring into space",
+    "names": [],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "A weary slave who has lost all hope sits here staring into space."
+    ],
+    "zones": [
+     "Goblin-town",
+     "Moria",
+     "Tharbad"
+    ]
+   },
+   "look": "A gaunt, filthy man, thin from hunger and want of light. His hair is matted, his beard unkempt, and his eyes are hollow and empty. He wears a torn, colourless tunic of sackcloth and is barefoot, with an iron shackle and a short length of chain on one ankle. He sits slumped with his arms over his knees, staring at nothing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "028a28e02763",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A weary slave who has lost all hope sits here staring into space",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The adventurer model shows a fit man in travel gear, which is wrong for a broken slave. This needs a new ragged human body, sitting, in the squalor of the goblins' slave pens."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-weary-slave-who-has-lost-all-hope-sits-here-staring-into-space",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a weary slave who has lost all hope sits here staring into space"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular patch of short black fur on thin hide, partly stained with dark brown-red dried blood, straight knife-cut edges, laid flat, top view, plain light background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dark brown-red",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This patch of short black fur is partially covered with clotted blood. A few marks, left by a sharp tool such as a knife, are visible on the edges.",
+    "key": "short, black fur",
+    "keywords": [
+     "fur",
+     "bat",
+     "bat-fur"
+    ],
+    "names": [
+     "some short, black fur"
+    ],
+    "now": {},
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A small, irregular patch of short black fur on a thin hide. Dark clotted blood stains part of it, and the edges show straight knife cuts.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "464ce147a378",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This patch of short black fur is partially covered with clotted blood",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes short black fur, partly clotted with blood, with knife marks on the edges. The keywords say it is bat fur, a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:short-black-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "short, black fur"
+ }
+}

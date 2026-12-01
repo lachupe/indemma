@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The end piece of an intact Numenorean wall: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a plain stone plinth course at the foot, a slim moulded top course, sober and old, a little moss in the joints, no carving, no inscription, no statues. a wall section 3 m long that steps down along its length from 4.5 m tall to 2.2 m tall by neat stepped courses, 1.2 m thick, the tall end and the bottom cut flat, the low end finished with a squared stone cap. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-wall-ashlar-end-half",
+   "tool": "Meshy text-to-image (nano-banana-2, 6 credits, the model maker, 2026-11-07: the user allowed it when no picture exists); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "top wanted piece of docs/model-requests.md (census 2026-11-01, importance by room counts)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-wall-ashlar-end-half",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 6,
+   "job": "things/module/numenorean-wall-ashlar-end-half",
+   "model": "nano-banana-2",
+   "status": "SUCCEEDED",
+   "step": "text2image",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "p1-numenorean-wall-ashlar-end-half",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b632-f919-7706-b6eb-89398934235f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2631460,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-p1/Wall_Ashlar_End_Half.glb",
+    "pack": "meshy-p1-batch-2026-11-07"
+   },
+   "job": "p1-numenorean-wall-ashlar-end-half",
+   "md5": "16c2d06eec755c157b81e315d1b32004",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; 6.3 m long (wider than the brief 3 m); never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "meshy-p1",
+   "by": "meshy text-to-image (nano-banana-2)",
+   "id": "things/module/numenorean-wall-ashlar-end-half",
+   "sha256": "d80000b06cd655907f498b841d195d7a19f22147828e59946b2730ee5073ae79",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Waits for recorded jobs to end (tools/lib/job.sh: a pid file and a status file), the one way to wait for a package, a preview
+# bake, a props bake or anything started with tools/job.sh. It never looks at command lines, so it cannot match itself (two
+# `pgrep -f` waiters hung for hours on 2026-11-14) and needs no pkill; a job that died without a status ends the wait at once
+# as FAILED instead of leaving a waiter for days (nine were left on the test machine); and it always has a timeout.
+#
+#   tools/wait_for.sh [--timeout=S] [--appear=S] [--poll=S] NAME...
+#
+#   NAME          a job record: package-m1115j, preview-indemma-doors, props-indemma-doors, or what job.sh was given
+#   --timeout=S   give up after S seconds (default 7200): exit 124. The job is not touched.
+#   --appear=S    wait up to S seconds for a record that is not there yet (default 60; a package still in the landing queue
+#                 needs more, e.g. --appear=7200). No record by then: exit 4.
+#   --poll=S      seconds between two looks (default 10)
+#
+# One line per job when it ends (`wait_for: NAME DONE` / `FAILED: exit N` / `FAILED: died without a status`), then the last
+# lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 4 (no record), 124 (timeout), 2 (usage).
+# From the laptop: a background Bash whose command is `ssh TEST_HOST 'cd ~/mume/indemma && tools/wait_for.sh package-NAME'`;
+# stopping that ssh stops only the waiter, never the job.
+set -uo pipefail
+source "$(dirname "$0")/lib/job.sh"
+timeout=7200 appear=60 poll=10 names=()
+for argument in "$@"; do
+  case "$argument" in
+    --timeout=*) timeout="${argument#--timeout=}" ;;
+    --appear=*) appear="${argument#--appear=}" ;;
+    --poll=*) poll="${argument#--poll=}" ;;
+    -*) echo "wait_for.sh: unknown argument $argument" >&2; exit 2 ;;
+    *) job_name_ok "$argument" || { echo "wait_for.sh: '$argument' is not a job name (tools/job.sh list)" >&2; exit 2; }; names+=("$argument") ;;
+  esac
+done
+(( ${#names[@]} )) || { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+dir="$(job_dir)"
+worst=0
+ended() {   # ended NAME CODE TEXT: the line, the log's end, the exit code so far
+  echo "wait_for: $1 $3 (after $SECONDS s)"
+  local log=""; { read -r _ _ _ log _ < "$dir/$1.job"; } 2>/dev/null
+  if [[ -n "$log" && "$log" != - && -f "$log" ]]; then tail -n 4 "$log" | sed 's/^/wait_for:   /'; fi
+  (( $2 > worst )) && worst=$2
+  return 0
+}
+left=("${names[@]}")
+while (( ${#left[@]} )); do
+  still=()
+  for name in "${left[@]}"; do
+    state="$(job_state "$name")"
+    case "$state" in
+      "DONE 0") ended "$name" 0 "DONE" ;;
+      DONE*) ended "$name" 1 "FAILED: exit ${state#DONE }" ;;
+      DIED*) ended "$name" 1 "FAILED: died without a status (pid ${state#DIED } is gone: killed, or the machine restarted)" ;;
+      NONE) if (( SECONDS >= appear )); then ended "$name" 4 "NO RECORD in $dir after $appear s (not started? tools/job.sh list)"; else still+=("$name"); fi ;;
+      *) still+=("$name") ;;
+    esac
+  done
+  left=("${still[@]+"${still[@]}"}")
+  (( ${#left[@]} )) || break
+  if (( SECONDS >= timeout )); then
+    echo "wait_for: TIMEOUT after $timeout s, still running: ${left[*]} (the jobs are not touched)"
+    exit 124
+  fi
+  sleep "$poll"
+done
+exit "$worst"

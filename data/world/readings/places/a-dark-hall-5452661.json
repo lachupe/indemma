@@ -1,0 +1,308 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dark-hall-5452661",
+ "space": "space:a-dark-hall",
+ "bundle_hash": "2ace8e28d0d5",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small shallow cave in the hills of Eregion hides a slab door into an old dwarven delving: painted, torchlit halls and hallways carved in the rock lead north to a shaft where a spiral stair goes down into the mine. Below, worked tunnels run to a rock face and, by a short southward slope and a ladder down a hole, to a lower passage with natural caverns (mushrooms, a resting place, a pool) to the east and a metal door to the operations room, under whose carpet lies the treasury.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:9931683",
+   "name": "A Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small, shallow cave is quite dry"
+  },
+  {
+   "key": "fp:578881b4363e",
+   "name": "A Dark Entryway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "they have been painted and sculpted"
+  },
+  {
+   "key": "fp:be0f75581435",
+   "name": "A Dark Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This room was carved out of the rock"
+  },
+  {
+   "key": "fp:27efe0cb40aa",
+   "name": "A Dark Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The hallway continues its way, sparsely lit"
+  },
+  {
+   "key": "fp:c89cf01876ff",
+   "name": "A Dark Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls are covered with cracked"
+  },
+  {
+   "key": "fp:27cdc8374cb6",
+   "name": "A Dark Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls are covered with cracked"
+  },
+  {
+   "key": "fp:1ead4b9eca28",
+   "name": "Descending Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a large shaft drilled into the floor"
+  },
+  {
+   "key": "fp:06472aa18493",
+   "name": "A Dark Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of the hall seem to stretch"
+  },
+  {
+   "key": "fp:0908ad03bbde",
+   "name": "A Dark Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The paintings have been done by an elven hand"
+  },
+  {
+   "key": "fp:f69e69e60030",
+   "name": "At the Base of the Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This part of the mine is very old"
+  },
+  {
+   "key": "fp:08d549e2309b",
+   "name": "A Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "passage are well finished and the craftsmanship"
+  },
+  {
+   "key": "fp:8ca711aeed1c",
+   "name": "A Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "reached a nexus in the tunnels"
+  },
+  {
+   "key": "fp:a27ac977c94d",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You enter a small side tunnel."
+  },
+  {
+   "key": "fp:4682f1665567",
+   "name": "A Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this tunnel looks newer than the rest"
+  },
+  {
+   "key": "fp:a67e9d821b6e",
+   "name": "Rock Face",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "what must be the rock face"
+  },
+  {
+   "key": "fp:a6809d56f526",
+   "name": "A Ladder Going Down",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the large round hole in the centre"
+  },
+  {
+   "key": "fp:2eecd7971175",
+   "name": "Base of a Ladder",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "looking into the passage to the south"
+  },
+  {
+   "key": "fp:4267a799d50c",
+   "name": "A Mine Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "passage are smooth and have been well mined."
+  },
+  {
+   "key": "fp:ef384fd318ea",
+   "name": "A Rough Damp Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "you have to keep one hand on the wall"
+  },
+  {
+   "key": "fp:a336f53938ff",
+   "name": "End of the Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This seems to be the end of the passage."
+  },
+  {
+   "key": "fp:27ccc0294fcc",
+   "name": "Mushroom Patch",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:A Rough Damp Tunnel"
+  },
+  {
+   "key": "fp:3dd521dd04f1",
+   "name": "The Mine Operations Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The dwarves who are working in"
+  },
+  {
+   "key": "fp:73e5fde12f23",
+   "name": "Resting Place",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The boulders lying on the caverns floor"
+  },
+  {
+   "key": "fp:f217a225b4d3",
+   "name": "The Treasury",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This is obviously a treasure chamber."
+  },
+  {
+   "key": "fp:3b146808675d",
+   "name": "A Natural Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A depression in the rocks has collected"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:f69e69e60030",
+   "exit": "up",
+   "to": "fp:1ead4b9eca28",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Set around this shaft is a steep"
+  },
+  {
+   "from": "fp:a6809d56f526",
+   "exit": "north",
+   "to": "fp:4682f1665567",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "The ground also slopes down towards the south."
+  },
+  {
+   "from": "fp:2eecd7971175",
+   "exit": "up",
+   "to": "fp:a6809d56f526",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "against one side of the wall is a stout"
+  },
+  {
+   "from": "fp:f217a225b4d3",
+   "exit": "up",
+   "to": "fp:3dd521dd04f1",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The only exit is back up into"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a large shaft drilled into the floor",
+   "the large round hole in the centre",
+   "The ground also slopes down towards the south.",
+   "The only exit is back up into"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9931683",
+   "exit": "south",
+   "to": "Rolling Hills",
+   "what": "the mouth of a small shallow cave in the hills"
+  }
+ ],
+ "doubts": [
+  "A Small Cave says daylight enters it, yet it is NO_SUNDEATH and LIT: draw it as a shallow cave under rock whose open mouth to the south lets light in, not as open ground.",
+  "The depth of the spiral staircase from Descending Stairs down to At the Base of the Stairs is not given; it is written a storey, but a 'large shaft' may be deeper.",
+  "The ladder down the hole from A Ladder Going Down and the carpet trapdoor down to The Treasury give no depth; both are written a storey.",
+  "Mushroom Patch, Resting Place and A Natural Pool read as the natural caverns the Rough Damp Tunnel smells to the east, though Mushroom Patch is TUNNEL terrain; check that they are drawn natural while the rest is dwarf-hewn.",
+  "The nexus (fp:8ca711aeed1c) says traffic goes north and west and that south and west are blocked by barriers, but its only exits are north and east; the barriers should be drawn as dead ends, not exits."
+ ]
+}

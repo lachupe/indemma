@@ -1,0 +1,719 @@
+{
+  "schema": 1,
+  "patterns": [
+    {
+      "file": "m",
+      "line": 168,
+      "label": ">+antidote_drops",
+      "pattern": "^You feel a strange taste in your mouth.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "phase": "lost"
+    },
+    {
+      "file": "m",
+      "line": 169,
+      "label": ">+watchroom_drops",
+      "pattern": "^Your awareness decreases.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "phase": "lost"
+    },
+    {
+      "file": "m",
+      "line": 176,
+      "label": ">+cast",
+      "pattern": "&1 begins some strange incantations...",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "m",
+      "line": 181,
+      "label": ">+underwatersub",
+      "pattern": "^You feel VERY tired.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "observed_effect": "very_tired"
+    },
+    {
+      "file": "m",
+      "line": 182,
+      "label": ">+underwatersub",
+      "pattern": "^You sense a portal leading here.",
+      "scope": "room",
+      "placeholder": false,
+      "observed_effect": "portal_warning"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 3,
+      "label": ">-isawfl",
+      "pattern": "^&1 is in awful condition.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 4,
+      "label": ">-isbad1",
+      "pattern": "^&1 is in very bad shape.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 5,
+      "label": ">-isbad2",
+      "pattern": "^&1 looks pretty hurt.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 6,
+      "label": ">-iswnd",
+      "pattern": "^&1 has some big nasty scratches.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 7,
+      "label": ">-ishrt",
+      "pattern": "^&1 has several bruises.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 8,
+      "label": ">-isfin1",
+      "pattern": "^&1 has some small bruises.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 9,
+      "label": ">-isfin2",
+      "pattern": "^&1 has a few scratches.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/condition.pow",
+      "line": 10,
+      "label": ">-ishea",
+      "pattern": "^&1 is in an excellent condition.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/doors.pow",
+      "line": 14,
+      "label": ">trybash",
+      "pattern": "^&3 tries to bash the $1.",
+      "scope": "door",
+      "placeholder": false,
+      "door_capture": "$1",
+      "actor_capture": "&3",
+      "phase": "attempted"
+    },
+    {
+      "file": "pow/doors.pow",
+      "line": 21,
+      "label": ">bashdoor",
+      "pattern": "The $1 gave away under the pressure.",
+      "scope": "door",
+      "placeholder": false,
+      "door_capture": "$1",
+      "phase": "result"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 14,
+      "label": ">+poinsonpsylonia",
+      "pattern": "&1You suddenly feel a terrible headache!&2",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "observed_effect": "poisoned",
+      "subtype": "psylonia",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 15,
+      "label": ">+poisonarachnia",
+      "pattern": "&1Your body turns numb as the poison speeds to your brain!&2",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "observed_effect": "poisoned",
+      "subtype": "arachnia",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 16,
+      "label": ">+poisonvenom",
+      "pattern": "&1The venom enters your body!&2",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "observed_effect": "poisoned",
+      "subtype": "venom",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 19,
+      "label": ">venom2",
+      "pattern": "^&1 is shaken with spasm as the venom enters his body!",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1",
+      "observed_effect": "poisoned",
+      "subtype": "venom",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 20,
+      "label": ">arachnia2",
+      "pattern": "^&1's body turns numb as the poison speeds to his brain!",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1",
+      "observed_effect": "poisoned",
+      "subtype": "arachnia",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 25,
+      "label": ">+bash_message1",
+      "pattern": "&1 sends you sprawling with a powerful bash.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "actor_capture": "&1",
+      "observed_effect": "bashed",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 26,
+      "label": ">+bash_message2",
+      "pattern": "&1 sends &2 sprawling with a powerful bash.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&2",
+      "actor_capture": "&1",
+      "observed_effect": "bashed",
+      "phase": "gained"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 27,
+      "label": ">+bash_message3",
+      "pattern": "You dodge a bash from &1 who loses $2 balance",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1",
+      "observed_effect": "fallen_after_failed_bash",
+      "victim": "self",
+      "victim_bashed": false
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 28,
+      "label": ">+recovered_message",
+      "pattern": "^Your head stops stinging.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self",
+      "observed_effect": "bashed",
+      "phase": "lost"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 29,
+      "label": ">+avoidbash",
+      "pattern": "&1 avoids being bashed by &2 who loses $3 balance and falls.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&2",
+      "observed_effect": "fallen_after_failed_bash",
+      "victim_capture": "&1",
+      "victim_bashed": false
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 30,
+      "label": ">rec_senses",
+      "pattern": "^&1 seems to have recovered &2",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 31,
+      "label": ">+autostand",
+      "pattern": "^You fall to the ground.",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 40,
+      "label": ">morgul",
+      "pattern": "^&1 shivers as the chill of evil touches $2 soul.",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 47,
+      "label": ">lowhps",
+      "pattern": "^You wish that your wounds would stop BLEEDING so much!",
+      "scope": "self",
+      "placeholder": false,
+      "subject": "self"
+    },
+    {
+      "file": "pow/elestir.pow",
+      "line": 65,
+      "label": ">portal_in",
+      "pattern": "^The air is filled with electricity, something strange is happening.",
+      "scope": "room",
+      "placeholder": false,
+      "observed_effect": "portal_warning"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 6,
+      "label": ">stored_spell",
+      "pattern": "^- stored spell &1.",
+      "scope": "self",
+      "placeholder": false
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 7,
+      "label": ">affected",
+      "pattern": "^Affected by:",
+      "scope": "self",
+      "placeholder": false
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 14,
+      "label": ">spellaffect",
+      "pattern": "^- &1",
+      "scope": "self",
+      "placeholder": false
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 26,
+      "label": ">armour_up",
+      "pattern": "A blue transparent wall slowly appears around you.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 27,
+      "label": ">armour_re",
+      "pattern": "Your magic armour is revitalised.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 28,
+      "label": ">armour_down",
+      "pattern": "^You feel less protected.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 29,
+      "label": ">shield_up",
+      "pattern": "You feel protected.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 30,
+      "label": ">shield_re",
+      "pattern": "Your protection is revitalised.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 31,
+      "label": ">shield_down",
+      "pattern": "^Your magical shield wears off.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 32,
+      "label": ">strength_up",
+      "pattern": "You feel stronger",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 33,
+      "label": ">strength_re",
+      "pattern": "The duration of the strength spell has been improved.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 34,
+      "label": ">strength_down",
+      "pattern": "^You feel weaker.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 35,
+      "label": ">bless_up",
+      "pattern": "You begin to feel the light of Aman shine upon you.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 36,
+      "label": ">bless_re",
+      "pattern": "You feel a renewed light shine upon you.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 37,
+      "label": ">bless_down",
+      "pattern": "^The light of Aman fades away from you.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 38,
+      "label": ">senselife_up",
+      "pattern": "You feel your awareness improve.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 39,
+      "label": ">senselife_re",
+      "pattern": "Your awareness is refreshed.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 40,
+      "label": ">senselife_down",
+      "pattern": "^You feel less aware of your surroundings.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 41,
+      "label": ">sanctuary_up",
+      "pattern": "You start glowing.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 42,
+      "label": ">sanctuary_re",
+      "pattern": "^Your aura glows more intensely.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 43,
+      "label": ">sanctuary_down",
+      "pattern": "^The white aura around your body fades.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 44,
+      "label": ">detectmagic_up",
+      "pattern": "You become sensitive of magical auras.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 45,
+      "label": ">detectmagic_re",
+      "pattern": "Your awareness of magical auras is renewed.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 46,
+      "label": ">detectmagic_down",
+      "pattern": "Your perception of magical auras wears off.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 47,
+      "label": ">tiredness_up",
+      "pattern": "You feel your muscles relax and your pulse slow as the strength that welled within you subsides.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 48,
+      "label": ">tiredness_down",
+      "pattern": "^You feel your muscles regain some of their former energy.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 49,
+      "label": ">haggardness_up",
+      "pattern": "You feel a sudden flash of dizziness causing you to pause before getting your directional bearings back.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 50,
+      "label": ">haggardness_down",
+      "pattern": "^You feel steadier now.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 51,
+      "label": ">lethargy_up",
+      "pattern": "You feel a sudden loss of energy as the power that once mingled with your own has now vanished.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 52,
+      "label": ">lethargy_down",
+      "pattern": "^You feel your magic energy coming back to you.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 53,
+      "label": ">blindness_up",
+      "pattern": "You have been blinded!",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 54,
+      "label": ">blindness_down",
+      "pattern": "^You feel a cloak of blindness dissolve.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 55,
+      "label": ">depression_up",
+      "pattern": "Alas, you realise that yet again the mighty knowledge of drowned $1 has",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 56,
+      "label": ">depression_down",
+      "pattern": "^Your heart feels lighter.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 57,
+      "label": ">nightvision_up",
+      "pattern": "Your eyes tingle.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 58,
+      "label": ">nightvision_down",
+      "pattern": "^Your vision blurs.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 61,
+      "label": ">battleglory_up",
+      "pattern": "Hearing the horn blow, you feel your urge to battle increase!",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 62,
+      "label": ">battleglory_down",
+      "pattern": "^You feel your newfound strength leaving you again.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 63,
+      "label": ">sauronblood_up",
+      "pattern": "Unknown message",
+      "scope": "self",
+      "placeholder": true,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 64,
+      "label": ">sauronblood_down",
+      "pattern": "^The warm taste of blood in your mouth vanishes.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 66,
+      "label": ">bob_up",
+      "pattern": "An energy begins to flow within your legs as your body becomes lighter.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "gained"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 67,
+      "label": ">bob_re",
+      "pattern": "The energy in your legs is refreshed.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "refreshed"
+    },
+    {
+      "file": "pow/magic.pow",
+      "line": 68,
+      "label": ">bob_down",
+      "pattern": "^Your legs feel heavier.",
+      "scope": "self",
+      "placeholder": false,
+      "phase": "lost"
+    },
+    {
+      "file": "pow/mmapper",
+      "line": 30,
+      "label": ">+blind_timer",
+      "pattern": "^&1 seems to be blinded!",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1",
+      "observed_effect": "blindness",
+      "phase": "gained",
+      "duration_policy": "estimated_only"
+    },
+    {
+      "file": "pow/timer",
+      "line": 1,
+      "label": ">+blind_timer",
+      "pattern": "^&1 seems to be blinded!",
+      "scope": "named_actor",
+      "placeholder": false,
+      "subject_capture": "&1",
+      "observed_effect": "blindness",
+      "phase": "gained",
+      "duration_policy": "estimated_only"
+    }
+  ],
+  "notice": "Observation templates only. Powwow commands must not be executed or auto-imported."
+}

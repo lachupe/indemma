@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- The room info's place mark for a room in an instance: an arched doorway with a way in, drawn for Indemma. -->
+  <g fill="none" stroke="#e6d9b0" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+    <path d="M3.5 14.2 V7.2 A4.5 4.5 0 0 1 12.5 7.2 V14.2"/>
+    <line x1="2" y1="14.2" x2="14" y2="14.2"/>
+    <path d="M6 10.6 H10 M8.4 9 L10 10.6 L8.4 12.2" stroke-width="1.1"/>
+  </g>
+</svg>

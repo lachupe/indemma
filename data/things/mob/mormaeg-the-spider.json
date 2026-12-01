@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "A great black spider, side view, full body. Bristling charcoal-black body, long sharp-jointed black legs, dull grey bristles, heavy curved fangs, cluster of dark eyes. Low-poly, muted dark colours, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "web",
+    "climb",
+    "track"
+   ],
+   "colours": [
+    "black",
+    "charcoal",
+    "dull grey bristle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "mormaeg the spider",
+    "names": [
+     "Mormaeg the Spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+     "smob": true
+    },
+    "race": "spider",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "topaz (in corpse, not always), sable pouch (on the ground).",
+     "location": "From the Last Bridge - w n 6w 3s 3w n e 3n 2w n e, d is it's area. You have to walk through mudlled Windswept plains, which eats moves a lot, have some loop and one-way exits (not random, so *follow* given dirs), and whirlwind here can randomly teleport you around.",
+     "strategy": "Mormaeg area have web mudlle, which prevents you from leaving the room, and thus causes mobdeath. Web can be burned any fire (natural or magical), but it requires to drench webs with alcohol or oil. There in Mormaeg's area loads lantern - don't forget to get it and check if it's full (try light it)! There is also instant-dt (scaling steam - so no death cry even), so examine every exit w if you don't have map! On the half-way to Mormaeg there is one-way exit; after you pass it only way out is kill Mormaeg or die: way out is down from it, and you will be not able to pick it while spider is alive (it tracks). Kill all mobs (mostly spiders and undeads) on the way. Actually you can skip them (Mor"
+    }
+   },
+   "look": "A great black spider of the windswept plains, with a bristling dark body, long sharp-jointed legs and heavy fangs. It holds a lair of sticky webs that trap all who enter, and the hand-made Tripo model already shows it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "929ecbe7b94b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Mormaeg the Spider",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a hand-chosen Tripo model for a super mob. The wiki speaks of its webbed lair and that it tracks those who flee."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mormaeg-the-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mormaeg the spider"
+ }
+}

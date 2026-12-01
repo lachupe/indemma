@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small six-sided prism-shaped crystal of dark green stone, lying on a plain light background, side view. Its smooth flat faces dimly reflect the light. Dark green, bottle green and grey green. Plain and unworked, no setting, not glowing.",
+   "category": "jewel",
+   "colours": [
+    "dark green",
+    "bottle green",
+    "grey green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "Half a pound is heavy for a small stone, so it may be somewhat larger than shown."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This is a small, prismatic stone with a dark-green surface that dimly reflects the light. It is a beryl, an elven stone, one of the tokens that the elven folk use as signs. For those that know what to look for, it can be easily spotted, but its faint gleam will not be enough to catch the attention of the casual passer-by.",
+    "key": "small, green stone",
+    "keywords": [
+     "beryl",
+     "elven",
+     "stone",
+     "gem",
+     "jewel",
+     "small",
+     "green"
+    ],
+    "names": [
+     "a small, green stone"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small, prismatic stone shaped like a six-sided crystal, with a dark-green surface that dimly reflects light. It is plain and unworked: an elven token left as a sign, easy to overlook.",
+   "material": [
+    "beryl"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e83bc488faff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, prismatic stone with a dark-green surface that dimly reflects the light",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a small, prismatic dark-green beryl, an elven stone used as a sign, like the beryl left as a token at Weathertop; it is kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-green-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small, green stone"
+ }
+}

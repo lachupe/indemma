@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "big"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "stated",
+   "brief": "A large brown bear on all fours, side view, heavy shoulder hump, shaggy dark brown fur with grizzled lighter tips, broad head lowered, ears back, mouth slightly open showing teeth, thick legs with dull horn-coloured claws, low-poly, muted earthy colours, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "rear_up",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "grizzled umber",
+    "black-brown muzzle",
+    "dull horn claws"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "big",
+    "names": [
+     "A big"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "bear",
+    "room": [
+     "A big, brown, angry-looking bear is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Central Anduin Vale",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A big brown bear, heavy-shouldered with a deep hump over the forelegs, shaggy dark-brown fur greying at the tips, a broad dished face and small dark eyes. It goes on all fours with its head low and its ears flattened, angry and ready to rear and swipe. No gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "df4a9d7813a5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A big, brown, angry-looking bear is here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says big, brown and angry-looking bear, and the race is bear. Today it draws the Monk model through a false name match on 'big', so it needs a real bear made in Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:big",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a big, brown, angry-looking bear is here"
+ }
+}

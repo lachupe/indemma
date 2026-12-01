@@ -1,0 +1,236 @@
+{
+ "_comment": "The cave formation kit of 2026-11-23/24 (FEAT.212): pictures by the user in ChatGPT, prompts docs/image-batches/2026-11-23-cave-formations.md, Meshy image-to-3D, approved by the user, never decimated or remeshed. The first stout model was replaced by stalagmite-stout-2.",
+ "kit": "cave-formations",
+ "culture": "general",
+ "dest": "assets/props/meshy-cave-formations",
+ "piece_prefix": "cave_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-cave-formations-2026-11-24",
+  "name": "Meshy AI: the cave formation kit (stalagmites, stalactites, columns, flowstone, rubble)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D from pictures the user made in the ChatGPT desktop app from Indemma's prompts (docs/image-batches/2026-11-23-cave-formations.md)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-24",
+  "notes": [
+   "Jobs and sources in the Meshy store, cave-formation-*; 240 credits in all (16 orders at 15)."
+  ]
+ },
+ "items": {
+  "1": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalagmite_tall), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalagmite_Tall",
+   "piece": "stalagmite_tall",
+   "what": "a very tall tapering stalagmite in swelling stages",
+   "source_file": {"path": "cave-formation-stalagmite-tall/model.glb", "name": "model.glb", "md5": "984b6c7e8cfbd6af5b30acd39bacc437", "time": "2026-11-23T23:29:28Z", "bytes": 7082304},
+   "height": 3.0,
+   "metallic": 0
+  },
+  "2": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalagmite_stout), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalagmite_Stout",
+   "piece": "stalagmite_stout",
+   "what": "a stout rounded stalagmite with wet drips",
+   "source_file": {"path": "cave-formation-stalagmite-stout-2/model.glb", "name": "model.glb", "md5": "df28727f89f0e562d6b2fc75bc8202cf", "time": "2026-11-23T23:29:28Z", "bytes": 6125780},
+   "height": 2.0,
+   "metallic": 0
+  },
+  "3": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalagmite_cluster), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalagmite_Cluster",
+   "piece": "stalagmite_cluster",
+   "what": "a group of stalagmites on one flowstone base",
+   "source_file": {"path": "cave-formation-stalagmite-cluster/model.glb", "name": "model.glb", "md5": "89b66f7dc1173036b6f79c1c56046f02", "time": "2026-11-23T23:29:28Z", "bytes": 6210148},
+   "height": 2.0,
+   "metallic": 0
+  },
+  "4": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalagmite_broken), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalagmite_Broken",
+   "piece": "stalagmite_broken",
+   "what": "a thick stalagmite with its top broken off",
+   "source_file": {"path": "cave-formation-stalagmite-broken/model.glb", "name": "model.glb", "md5": "e883c11454b0e30c4e808740bc7b8d64", "time": "2026-11-23T23:29:28Z", "bytes": 5953988},
+   "height": 1.7,
+   "metallic": 0
+  },
+  "5": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalagmite_nubs), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalagmite_Nubs",
+   "piece": "stalagmite_nubs",
+   "what": "a low patch of small stalagmite nubs on a flowstone skin",
+   "source_file": {"path": "cave-formation-stalagmite-nubs/model.glb", "name": "model.glb", "md5": "ec2ae6fb5c512af20cbde21a3b576844", "time": "2026-11-23T23:29:28Z", "bytes": 6811272},
+   "height": 0.35,
+   "metallic": 0
+  },
+  "6": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalactite_slender), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalactite_Slender",
+   "piece": "stalactite_slender",
+   "what": "a thin hanging stalactite",
+   "source_file": {"path": "cave-formation-stalactite-slender/model.glb", "name": "model.glb", "md5": "9d4bcd47f959a6ef308ddcf119e25c44", "time": "2026-11-23T23:29:28Z", "bytes": 6307900},
+   "height": 1.5,
+   "metallic": 0
+  },
+  "7": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalactite_stout), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalactite_Stout",
+   "piece": "stalactite_stout",
+   "what": "a thick hanging stalactite",
+   "source_file": {"path": "cave-formation-stalactite-stout/model.glb", "name": "model.glb", "md5": "679ba9ff6eee730225f99e6d0c1b7b73", "time": "2026-11-23T23:29:28Z", "bytes": 6201148},
+   "height": 1.4,
+   "metallic": 0
+  },
+  "8": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalactite_long), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalactite_Long",
+   "piece": "stalactite_long",
+   "what": "a long needle stalactite",
+   "source_file": {"path": "cave-formation-stalactite-long/model.glb", "name": "model.glb", "md5": "1d8d0b3ae6e8c29da1fceb2ddc8d35c5", "time": "2026-11-23T23:29:28Z", "bytes": 6507948},
+   "height": 2.6,
+   "metallic": 0
+  },
+  "9": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalactite_cluster), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalactite_Cluster",
+   "piece": "stalactite_cluster",
+   "what": "several stalactites hanging from one ceiling slab",
+   "source_file": {"path": "cave-formation-stalactite-cluster/model.glb", "name": "model.glb", "md5": "34c25992ff2773cba2ad67e4cd47bb85", "time": "2026-11-23T23:29:28Z", "bytes": 6796360},
+   "height": 1.6,
+   "metallic": 0
+  },
+  "10": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind stalactite_curtain), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Stalactite_Curtain",
+   "piece": "stalactite_curtain",
+   "what": "a folded curtain of dripstone hanging from the ceiling",
+   "source_file": {"path": "cave-formation-stalactite-curtain/model.glb", "name": "model.glb", "md5": "af9d647c40ad45711dc1fe54abda27a2", "time": "2026-11-23T23:29:28Z", "bytes": 6244396},
+   "height": 1.6,
+   "metallic": 0
+  },
+  "11": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind column_slender), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Column_Slender",
+   "piece": "column_slender",
+   "what": "a slender hourglass column where stalactite met stalagmite",
+   "source_file": {"path": "cave-formation-column-slender/model.glb", "name": "model.glb", "md5": "a2ee8ec0cbbb9593b39f8559d0b7fe25", "time": "2026-11-23T23:29:27Z", "bytes": 7660148},
+   "height": 3.6,
+   "metallic": 0
+  },
+  "12": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind column_massive), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Column_Massive",
+   "piece": "column_massive",
+   "what": "a massive fluted dripstone column",
+   "source_file": {"path": "cave-formation-column-massive/model.glb", "name": "model.glb", "md5": "3cf39761180c29770a69ab88839000a7", "time": "2026-11-23T23:29:27Z", "bytes": 7201812},
+   "height": 4.0,
+   "metallic": 0
+  },
+  "13": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind flowstone_wall), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Flowstone_Wall",
+   "piece": "flowstone_wall",
+   "what": "a sheet of flowstone with a flat back, for a cave wall",
+   "source_file": {"path": "cave-formation-flowstone-wall/model.glb", "name": "model.glb", "md5": "9693519866abb024597dbd842be8c692", "time": "2026-11-23T23:29:28Z", "bytes": 6547884},
+   "height": 3.0,
+   "metallic": 0
+  },
+  "14": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind flowstone_mound), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Flowstone_Mound",
+   "piece": "flowstone_mound",
+   "what": "a low rounded flowstone mound",
+   "source_file": {"path": "cave-formation-flowstone-mound/model.glb", "name": "model.glb", "md5": "d6d537a5fef5f12c49b76c730a38a791", "time": "2026-11-23T23:29:28Z", "bytes": 6471116},
+   "height": 0.7,
+   "metallic": 0
+  },
+  "15": {
+   "class": "prop",
+   "target": [
+    {
+     "none": "FEAT.212: drawn by the cave shell (CaveFormationDraw, kind rubble), from the shared sheet"
+    }
+   ],
+   "name": "Cave_Rubble_Collapse",
+   "piece": "rubble",
+   "what": "a fall of broken rock with a flat back: a cave's shut rock door, and rubble on its floor",
+   "source_file": {"path": "cave-formation-rubble-collapse/model.glb", "name": "model.glb", "md5": "291ffd0e359db4538e7b562d7b9fc8d5", "time": "2026-11-23T23:29:28Z", "bytes": 2740356},
+   "height": 1.5,
+   "metallic": 0
+  }
+ }
+}

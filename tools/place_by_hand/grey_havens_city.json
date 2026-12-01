@@ -1,0 +1,104 @@
+{
+	"name": "grey-havens-city",
+	"who": "the user, 2026-10-04",
+	"queries": [
+		{
+			"frame": "space:the-grey-havens",
+			"box": [
+				40.0,
+				-92.0,
+				50.0,
+				-76.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:1633",
+			"frame": "space:the-grey-havens",
+			"at": [
+				43.75,
+				-88.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78: The Courier Service, east of Central Street (1682), in the west half of the free cell 44,-88 between Central Street and Main Road (1630), so it stands in the town as a room of it (the user: \"1633 and its easter rooms cannot be separate instances. They got to be part of the city\"); the rules' house had drawn it and Deeds and Apportions as a separate instance at a fifth of a cell"
+		},
+		{
+			"room": "map:18862",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.25,
+				-88.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78: Deeds and Apportions, the Courier Service's (1633) only room beyond, east of it in the east half of the same cell (no free cell east: Main Road 1630 stands there); MMapper drew it four cells east, at 48,-88"
+		},
+		{
+			"room": "map:1636",
+			"frame": "space:the-grey-havens",
+			"at": [
+				43.75,
+				-85.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78: Starlight Garden, east of Starlight Square (1679), in the west half of the Small Library's cell (44,-85) against the square, so the garden and its house stand in the town (the user: \"This has to be part of the city, not some separate block.\"); MMapper drew it six cells north of the square at 44,-79, across the sea north of the Fishing Pier"
+		},
+		{
+			"room": "map:1697",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.25,
+				-84.667,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.33333
+			],
+			"evidence": "FIX.78: the Small Library keeps the north third of the east half of its cell, against Small Cobblestone Street (1637) east of it, its only way; the Starlight Garden and its house take the rest of the cell"
+		}
+	],
+	"spaces": {
+		"space:the-courier-service": {
+			"state": "rejected",
+			"evidence": "FIX.78: the Courier Service (1633) and Deeds and Apportions (18862) are placed by hand in the halves of the free cell east of Central Street, in the town's frame; the rules' house of the two (fit at a fifth of a cell, drawn as a separate instance) took them out of the town: rejected"
+		},
+		"space:observation-post": {
+			"state": "rejected",
+			"evidence": "FIX.78: the Observation Post (1709), up from Rampart Road (1608), stands a storey straight over the road on the town's storey 1, as Atop the City Wall (1710) over 1611 does (the user: \"Dammit and 1709, it got to be all ALL ROOMS IN THE CITY part of the city, just up there, nbot in some field as a single room!\"); the rules' keep of it alone, seated beside the road outside the city wall, took it out of the town: rejected"
+		},
+		"space:an-ivy-covered-portico": {
+			"state": "rejected",
+			"evidence": "FIX.78: the Ivy Covered Portico, the Hall of Remembrance and the Moonlit Terrace (101442-101444) are placed by hand with Starlight Garden in the Small Library's cell, in the town's frame; the rules' house of them took them out of it: rejected"
+		}
+	},
+	"watch": [
+		1679.0,
+		1682.0,
+		1630.0,
+		1637.0,
+		1608.0,
+		1609.0,
+		1607.0,
+		1678.0,
+		1680.0,
+		1621.0,
+		1635.0,
+		1683.0,
+		1681.0,
+		1639.0,
+		1709.0
+	]
+}

@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "muddy-cavern-14130837",
+ "space": "space:muddy-cavern",
+ "bundle_hash": "9de2c076d0a7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A way down through a door in the floor of a dark smelly swamp leads into a cold, slimy cavern of mud and decaying vines. Drag marks lead east to a pitch-black hole whose moist walls are scored with claw marks down to white chalk.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:9071533",
+   "name": "Muddy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "No\nlight enters the cavern"
+  },
+  {
+   "key": "mume:10809694",
+   "name": "Dark Muddy Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water dripping from the\nceiling"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Some\ndrag marks can be seen on the ground leading east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9071533",
+   "exit": "up",
+   "to": "A Dark Smelly Swamp",
+   "what": "a door up into the swamp floor"
+  }
+ ],
+ "doubts": [
+  "The way up to the swamp is a door, but neither room says what it is (a trapdoor, a hatch of mud and vines, a hole); a second look in the game should name it so the drawing can place it in the swamp's floor.",
+  "The claw-like scratch marks in the Dark Muddy Hole may mean a beast dug or widened it, which would make it hewn by claws rather than natural; I wrote natural because the text calls the walls solid rock under the mud.",
+  "How deep the cavern lies under the swamp is not given; I left the way in as one storey down by default."
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single flat strip of dried smoked meat, jerky, tough and leathery, slightly twisted, with uneven fibrous edges and a cracked dark surface. Dark reddish brown and smoky brown colours. Laid flat, side view from above, plain background.",
+   "category": "other",
+   "colours": [
+    "dark reddish brown",
+    "smoky brown",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The words 'reminiscent of Dwarf' are a joke about its taste and do not change the look."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Cured and dried so it will not go bad, this meat is tough and unappetizing. It tastes smoky, and is reminiscent of Dwarf.",
+    "identify": "food",
+    "key": "strip of dried meat",
+    "keywords": [
+     "meat",
+     "dried",
+     "strip"
+    ],
+    "names": [
+     "a strip of dried meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A single tough, leathery strip of cured meat, flat and slightly twisted, with a dark, smoky, cracked surface. The edges are uneven and fibrous where it was cut and dried. It is plain food with no wrapping.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d487042d398",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Cured and dried so it will not go bad, this meat is tough",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes cured, smoky, tough meat, so the model is a small strip of jerky. Food stays in the pack, so the figure does not show it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:strip-of-dried-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "strip of dried meat"
+ }
+}

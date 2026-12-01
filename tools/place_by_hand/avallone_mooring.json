@@ -1,0 +1,168 @@
+{
+	"name": "avallone-mooring",
+	"who": "Fable for the user, 2026-11-22 (FIX.596)",
+	"queries": [
+		{
+			"frame": "space:the-coastal-path",
+			"box": [
+				25.0,
+				-92.0,
+				32.0,
+				-86.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:1804",
+			"frame": "space:the-coastal-path",
+			"at": [
+				26.0,
+				-87.0,
+				2.0
+			],
+			"was": [
+				26.0,
+				-90.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1805",
+			"frame": "space:the-coastal-path",
+			"at": [
+				27.0,
+				-87.0,
+				2.0
+			],
+			"was": [
+				27.0,
+				-90.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1806",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-87.0,
+				2.0
+			],
+			"was": [
+				28.0,
+				-90.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1808",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				28.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1809",
+			"frame": "space:the-coastal-path",
+			"at": [
+				27.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				27.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1810",
+			"frame": "space:the-coastal-path",
+			"at": [
+				29.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				29.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1811",
+			"frame": "space:the-coastal-path",
+			"at": [
+				30.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				30.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1812",
+			"frame": "space:the-coastal-path",
+			"at": [
+				31.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				31.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1813",
+			"frame": "space:the-coastal-path",
+			"at": [
+				32.0,
+				-88.0,
+				2.0
+			],
+			"was": [
+				32.0,
+				-91.0,
+				2.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		},
+		{
+			"room": "map:1807",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-87.0,
+				3.0
+			],
+			"was": [
+				28.0,
+				-90.0,
+				3.0
+			],
+			"evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again."
+		}
+	],
+	"spaces": {}
+}

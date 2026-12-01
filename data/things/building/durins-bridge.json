@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A single extremely slender bridge of dark grey stone: one curving arch about 15 m long over a chasm, no railing and no kerb, its walking surface only about 1 m wide, the arch thin (about 1 m deep at the crown, thicker toward its ends), rising gently to the middle. At each end it springs from a massive square block of Dwarven stonework, cut flat at the back. Seen from the side, three-quarter, so the whole span shows. Nothing under it: empty space. Smooth grey granite, deep straight cuts, bevelled edges, no ornament on the span. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "dwarven",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "The user's fun pick (b): Durin's Bridge in Moria (34275, between the halls 34274 and 34276, over the chasm 34445)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-7.1",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:durins-bridge",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 30,
+   "job": "openings-durins-bridge",
+   "model": "meshy-7.1",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac50-6943-7434-a6ae-e39bf84c992f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-durins-bridge/still_*.png) and the finish's triangle count",
+   "bytes": 2867620,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Durins_Bridge.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-durins-bridge",
+   "md5": "cf4e095a67ed3e017ffe4a6036894c70",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "the span came whole and slender; finished at 16 m long (fifty feet); about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/durins-bridge",
+   "sha256": "71930366d32d715faea3dd00cbdb8b46a2e0326cb173976726448e223eee8a0f",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

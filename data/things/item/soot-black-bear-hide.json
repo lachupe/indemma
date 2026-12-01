@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A black bear hide hung as a rough mantle, laid flat, top view, plain background. Dark brown leather covered with old healed scars and seams, patchy tufts of coarse soot-black fur with thin bare patches between, natural irregular pelt outline, untrimmed edges. Charcoal and black tones, rugged and weathered. No head, no claws, no clasp.",
+   "category": "cloak",
+   "colours": [
+    "soot black",
+    "dark brown",
+    "charcoal"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "seven pounds"
+    },
+    "description": "The hide has a dark colour to it, full of scars from old battles of its original owner. Tufts of soot-black hair cover it here and there. It is light in weight and hearty in durability. Whoever or whatever killed the bear to apprehend the fur must have gone a tough round.",
+    "identify": "clothing",
+    "key": "soot-black bear hide",
+    "keywords": [
+     "hide",
+     "bear-hide",
+     "soot-black",
+     "soot",
+     "black"
+    ],
+    "names": [
+     "a soot-black bear hide"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 311
+   },
+   "kit": "",
+   "look": "A bear hide worn about the body as a rough mantle, the dark leather side showing many healed scars and seams from old fights. Tufts of soot-black hair remain here and there, with patches worn thin between them. The outline is the natural shape of the skin, and the edges are left untrimmed.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1595ecfa658e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "full of scars from old battles of its original owner. Tufts of soot-black hair cover it here and there",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.0,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a dark, scarred bear hide with patchy black hair, worn about the body. That calls for a new pelt-mantle model rather than any stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soot-black-bear-hide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soot-black bear hide"
+ }
+}

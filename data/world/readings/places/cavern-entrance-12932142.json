@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "cavern-entrance-12932142",
+ "space": "space:cavern-entrance-2",
+ "bundle_hash": "2f526023f8fd",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small spider's lair under the Tower Hills: from a sheltered hillock under cliffs a long, low tunnel crawls south under the hills, darkening and narrowing, to a round grey-rock cavern strung thick with webs where a huge spider waits.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5323851",
+   "name": "Cavern Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "as it crawls deeper under the hills"
+  },
+  {
+   "key": "mume:8873373",
+   "name": "Web-covered Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "they are of solid grey rock"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This long but low tunnel stretches",
+   "The only exit is a tunnel leading"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5323851",
+   "exit": "north",
+   "to": "Sheltered Hillock",
+   "what": "a low cave mouth at the foot of the cliffs"
+  }
+ ],
+ "doubts": [
+  "MMapper draws both rooms one level below the Sheltered Hillock, but no text says the tunnel goes down; the drawing may sink it gently under the hill or keep it level.",
+  "The tunnel's floor is 'surprisingly smooth for what looks like a natural cavern'; written natural, but a second look could decide whether it was worked.",
+  "The exit between the tunnel and the cavern is a DOOR that no text describes; it is probably the curtain of webs and should not be drawn as a built door."
+ ]
+}

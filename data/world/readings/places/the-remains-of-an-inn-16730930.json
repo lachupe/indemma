@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "the-remains-of-an-inn-16730930",
+ "space": "space:the-remains-of-an-inn",
+ "bundle_hash": "5ce74afd58ad",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "The stone shell of an old inn on the forgotten Great South Road, used by Dunlending hunters as shelter. Stone stairs on the western wall lead up to the guest rooms, whose roof fell away long ago.",
+ "kind": "ruin",
+ "rooms": [
+  {
+   "key": "mume:14543394",
+   "name": "The Remains of an Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this old building as shelter"
+  },
+  {
+   "key": "mume:9865260",
+   "name": "A Guest Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "These rooms of the upper level"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14543394",
+   "exit": "up",
+   "to": "mume:9865260",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a set of stone stairs on the western wall"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leading to the roofless upper level",
+   "These rooms of the upper level"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14543394",
+   "exit": "south",
+   "to": "An Overgrown Courtyard",
+   "what": "the open doorway onto the overgrown courtyard"
+  }
+ ],
+ "doubts": [
+  "A Guest Room is 'open to the elements now, the roof having fallen away', but it is flagged NO_SUNDEATH, which forbids open ground: `indoors` is written because the flag binds. A floor with walls and no roof is what the text describes; no setting says that."
+ ]
+}

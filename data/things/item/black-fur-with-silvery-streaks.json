@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge thick wolf pelt laid flat with legs and tail spread, long dense black fur with silvery grey streaks in places, a few torn patches and matted spots, leather edges visible, top view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "silver grey",
+    "dark brown"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "Whether the head is still on the pelt is not stated; it is left off."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "one stone"
+    },
+    "description": "Even if it is marred by the signs of a prolonged fight, this thick, huge fur is still almost as beautiful as when it belonged to its fearsome owner. In most places, the fur is of a luxuriant black, sign that it grew on a healthy and well-fed beast; in others, it bears silvery streaks.",
+    "key": "black fur with silvery streaks",
+    "keywords": [
+     "fur",
+     "black",
+     "silvery",
+     "wolf-fur"
+    ],
+    "names": [
+     "a black fur with silvery streaks"
+    ],
+    "now": {},
+    "weight": 616
+   },
+   "kit": "",
+   "look": "A huge, thick wolf pelt laid out with the legs and the tail. The long fur is mostly glossy black, with silvery-grey streaks in places. Torn patches and matted spots show the marks of a long fight.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "64618e2923a0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the fur is of a luxuriant black, sign that it grew on a healthy and well-fed beast; in others, it bears silvery streaks",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    1.2,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text and the wolf-fur keyword give a huge black pelt with silvery streaks, marred by a fight. It has no slot, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-fur-with-silvery-streaks",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black fur with silvery streaks"
+ }
+}

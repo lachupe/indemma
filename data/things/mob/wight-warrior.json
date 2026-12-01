@@ -1,0 +1,118 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A tall gaunt undead warrior, full body, A-pose, plain background. Shrunken grey skin over bone, hollow face, pale eyes. Corroded grey ring mail, dented conical iron helm, mouldering dark tunic, tarnished bronze belt fittings. Holds an old leaf-shaped sword and a cracked round shield. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "ancient leaf-bladed sword",
+    "cracked round shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "corroded grey mail",
+    "grave-dark wool",
+    "bone pale grey",
+    "tarnished bronze"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "wight-warrior",
+    "names": [
+     "A wight-warrior"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "standout7/undead/Zombie.glb"
+    },
+    "race": "undead",
+    "room": [
+     "A war-weary wight-warrior is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Barrow-downs",
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall, gaunt dead warrior of the old barrows, with grey shrunken skin drawn tight over the bones and pale cold eyes. It wears corroded mail and a dented old helm over a mouldering dark tunic. It holds an ancient leaf-bladed sword and a cracked round shield. It stands slumped and weary, then strikes with an iron grip.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "adcf8fd86f23",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A war-weary wight-warrior is standing here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "A shambling zombie does not suit a 'war-weary' barrow warrior of the Barrow-downs. The books' wights are tall dark figures among the arms of the old Dúnedain."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wight-warrior",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wight-warrior"
+ }
+}

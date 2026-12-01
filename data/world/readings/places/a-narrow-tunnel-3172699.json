@@ -1,0 +1,171 @@
+{
+ "prompt": "pr-1",
+ "place": "a-narrow-tunnel-3172699",
+ "space": "space:a-narrow-tunnel",
+ "bundle_hash": "2dcf902c4d23",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A wet, narrow cave system in a rocky hill under the ruined barn, used as a burial place and since plundered. A ladder from the barn comes down into the Grave Vault; from there narrow dripping tunnels run north and east to a bone-strewn crossing, a hidden iron door opens on a torch-lit treasure chamber with an altar, and further east damp caves full of broken coffins follow an underground stream south to a dead-end cave with a great stalagmite.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8658309",
+   "name": "Grave Vault",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the cavern extends into darkness"
+  },
+  {
+   "key": "mume:8824539",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "trickle from the fine cracks in the"
+  },
+  {
+   "key": "mume:4366392",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "tunnel in the solid, rocky hill"
+  },
+  {
+   "key": "mume:13524943",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "bumping his head against the tunnel roof"
+  },
+  {
+   "key": "mume:5159389",
+   "name": "A Tunnel Crossing",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the narrow tunnel splits three ways"
+  },
+  {
+   "key": "mume:15730670",
+   "name": "Treasure Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cave is more than four men"
+  },
+  {
+   "key": "mume:2476894",
+   "name": "A Very Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water trickling down from the roof"
+  },
+  {
+   "key": "mume:7071563",
+   "name": "Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "its roof almost the height of two men"
+  },
+  {
+   "key": "mume:10568072",
+   "name": "A Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The smooth, hard tunnel floor is damp"
+  },
+  {
+   "key": "mume:14972697",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the base of the rocky wall"
+  },
+  {
+   "key": "mume:4183316",
+   "name": "A Large Stone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "almost two men high and at least"
+  },
+  {
+   "key": "mume:8652686",
+   "name": "A Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cave is large and cold"
+  },
+  {
+   "key": "mume:4674551",
+   "name": "A Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cave continues to the north and south"
+  },
+  {
+   "key": "mume:15105545",
+   "name": "By an Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small underground stream runs here"
+  },
+  {
+   "key": "mume:1269957",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dominated by one very large stalagmite"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A large sturdy ladder leads up the southern wall",
+   "flag:NO_SUNDEATH",
+   "terrain:CAVERN"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8658309",
+   "exit": "up",
+   "to": "At the Ruins of an Old Barn",
+   "what": "a large ladder up the southern wall to a door under the ruined barn on the hilltop"
+  }
+ ],
+ "doubts": [
+  "A Large Stone Tunnel lists 'A large eagle soars above you' among its contents, yet the room is NO_SUNDEATH and nearly two men high under rock: kept under rock, the eagle is taken for a wandering mob.",
+  "Treasure Chamber (more than four men high, torches, a marble altar, trodden floor) and A Large Stone Tunnel (smooth floor) are written natural; a second look may prefer hewn for either.",
+  "The depth of the Grave Vault under the barn is given only as a large ladder; a ladder's height (a storey or more) should be checked when the opening is drawn.",
+  "The found layer joins this place to the world by exits of 10 cells or more; the ladder up to the barn should be checked for where the barn stands relative to the Grave Vault on MMapper's sheet."
+ ]
+}

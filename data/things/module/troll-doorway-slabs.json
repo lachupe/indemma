@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no labels, no runes, no inscription, with empty space all round it. Seen straight from the front at a slight three-quarter angle: a doorway module exactly 4.4 m wide and 4.4 m tall and 1.4 m deep, of huge rough-hewn grey stone, crude, cracked and scarred: two huge leaning slabs for the sides and one lintel boulder across the top, wedged with rough rubble, the opening about 1.7 m wide and 2.8 m tall, a third taller and wider than a man's door, left empty and open with no door and a clear floor, its sides and top forming a plain passage through the 1.4 m depth; flat bottom, flat back, flat straight vertical outer ends that butt against the next panel, nothing sticking out past its ends or back. Crude work of trolls. No figures, no glow, no ivy, no trees, no landscape round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Troll",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 2026-11-12); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-12",
+   "why": "new pieces of the culture kits (kits study 2, section E)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:troll-doorway-slabs",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-012-troll-doorway-slabs",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cc28-8713-7075-8f5c-91a9cc92786d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part1-sheet.png)",
+   "bytes": 2314432,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/wallkits/troll/gate.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-012-troll-doorway-slabs",
+   "md5": "356563db88aa730ba4a9e218252a987b",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "kits-study2",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/troll-doorway-slabs",
+   "sha256": "5d6a5ba6902b7d0e48b45986c8db0189d5a1d7a7b65a1c80e1b37bfc126f90d2",
+   "when": "2026-11-11"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

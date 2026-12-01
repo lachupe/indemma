@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "An eagle chick sitting upright, side view, full body, plain background. Fluffy off-white down, first mottled brown feathers on stubby wings, large dull yellow hooked beak open wide, oversized feet. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "beg_screech",
+    "flap_wings"
+   ],
+   "colours": [
+    "off-white down",
+    "mottled brown",
+    "dull yellow beak",
+    "grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "eaglet",
+    "names": [
+     "An eaglet"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A small, helpless eaglet screams for more food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Ancient Broken Road",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "A small, helpless eagle chick covered in fluffy off-white down, with the first brown feathers coming through on its stubby wings. It has a large yellowish hooked beak and is always gaping open-mouthed for food. Use today's eagle model scaled very small, recoloured to down, with a hunched, upright chick pose.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a599da97a362",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small, helpless eaglet screams for more food.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives a small, helpless chick screaming for food. The eagle body fits but must become a downy chick."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:eaglet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "eaglet"
+ }
+}

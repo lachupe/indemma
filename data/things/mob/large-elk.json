@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A large bull elk, side view, full body, plain background. Heavy tawny-brown body, dark shaggy neck mane, pale buff rump, very wide branching pale antlers. Low-poly, muted natural colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_gore",
+    "run"
+   ],
+   "colours": [
+    "tawny brown",
+    "dark chestnut mane",
+    "pale buff rump",
+    "bone antler"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "large elk",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see a large elk, the king of the forest, standing before you. You guess that he weighs more than a thousand pounds.\nHe looks very peaceful chewing grass and leaves, but you guess that those antlers are good weapons in a fight.",
+     "kind": "multipede",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "A large elk",
+     "a large elk"
+    ],
+    "now": {
+     "archetype": "stag",
+     "how": "name",
+     "model": "quaternius/animals/Stag.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A large elk is standing here, chewing grass and leaves."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The stag body, scaled up to a bull elk of over a thousand pounds. It has a dark mane on the neck, a tawny body, a pale rump and wide branching antlers. It stands calm and grazing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b88463b2b8bd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He looks very peaceful chewing grass and leaves, but you guess that those antlers are good weapons",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack stag fits the body. It needs more bulk, a mane and wider antlers for a beast called 'the king of the forest' that weighs over a thousand pounds."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-elk",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1463472,
+   "file": "Cervus_Canadensis_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Cervus_Canadensis_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/large-elk",
+   "md5": "972dc6ae2a82a1cc43be9281da13703e",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/large-elk-model",
+   "sha256": "ac972c0b82e540dd56ab549e075575bae29a94eab08d656e78e79417edfc26c1",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large elk"
+ }
+}

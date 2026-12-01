@@ -1,0 +1,45 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Project navigation
+
+Read the row relevant to the task, not every document. Check the implementation and
+a design's dated status before treating it as accepted. Shared working policy is in
+`AGENTS.md` and [agent-workflow.md](agent-workflow.md). Commands with worked examples: [the manual](manual/README.md).
+
+| Area | Implementation / executable contract | Explanation | Verification entry |
+|---|---|---|---|
+| Architecture and contexts | `src/runtime/app/`, `src/shared/core/` and `src/runtime/core/`, `tests/architecture_smoke.gd`, `tests/architecture_allowlist.json` | [architecture](current/architecture.md) | quick gate, `architecture_smoke` |
+| Protocol and game state | `src/runtime/session/`, sibling MMapper `src/` | `specs/mmapper_frontend_protocol_spec.md`, [session and protocol](current/session-and-protocol.md) | `protocol_smoke`, relevant replay test; MMapper Qt tests separately |
+| Layout and overlays | `src/shared/map/` and `src/runtime/map/`, `src/shared/rooms/` and `src/runtime/rooms/`, `data/overlays/` | [map layout](current/map-layout.md), [editor and map edits](current/editor-and-map-edits.md), [room rendering](current/room-rendering.md) | relevant fixture smoke; map regressions via verifier |
+| Mapedit requests and batch intake | `src/runtime/features/edit/mapedit_request.gd`, `src/runtime/features/finds_share.gd`, `tools/finds.py` | [Client command and intake](mapedit-requests.md), [batch workflow](agent-workflow.md#small-map-edits-in-batches) | `mapedit_request_smoke`, `finds_share_smoke`, `tests/test_finds_pull.py`, `tests/test_mapedit_inbox.py` |
+| Ground, relief, bake | `src/shared/ground/` and `src/runtime/ground/`, `src/runtime/world/`, `tools/world_bake.py`, `data/world/` | [bake pipeline](current/bake-pipeline.md), [ground and ways](current/ground-and-ways.md), [water, sky and weather](current/water-sky-weather.md) | Python bake tests, `ground_model_fixture_smoke`; full census separately |
+| Readings and authoring | `tools/room_reading.py`, `data/world/readings/` | [map knowledge](current/map-knowledge.md) | relevant Python reading tests; consumer smoke |
+| Rendering and performance | `src/runtime/world/`, `src/runtime/render/`, `native/` | [performance](current/performance.md), [world streaming](current/world-streaming.md), `renderer-choice.md`, `../native/README.md` | relevant headless smoke; serial timing/capture separately |
+| Bodies, animation, assets | `src/runtime/bodies/`, `src/runtime/world/`, `data/asset-provenance.json`, `tools/meshy/` | [props and figures](current/props-and-figures.md), [assets and models](current/assets-and-models.md), [model process](current/model-process.md), [asset stores](current/asset-stores.md), [animation lab](current/animation-lab.md) | relevant figure/animation smoke and pipeline tests |
+| HUD, input, inventory, combat | `src/runtime/hud/`, `src/runtime/session/`, `src/runtime/app/` | [HUD and input](current/hud-and-input.md), [HUD style](current/ui-style.md), [player guide](current/player-guide.md), [session and protocol](current/session-and-protocol.md) | named HUD/model/command smoke; replay |
+| Development and tests | `tools/quick_gate.sh`, `tools/pick_tests.py`, `tools/verifier.sh`, `tests/run_all.sh`, `tests/tiers.txt` | [testing and tools](current/testing-and-tools.md), `agent-workflow.md`, `setup.md` | quick gate, Python harness tests, verifier status |
+
+## State and records
+
+- `TODO.md`: generated geometry-first priority view. Full FIX/MAPEDIT/FEAT and
+  legacy task records live in `docs/tasks/backlog/`; use `tools/task_index.py list/show`.
+- [What waits for the user's look](tasks/review/REVIEW-LIST.md): the map first, by region, then the named items.
+- [Current decisions](decisions/current-project-decisions.md) and
+  [contract navigation](contracts/README.md) retain accepted policy outside the archive.
+- `docs/tasks/<task>/`: acceptance, evidence, decisions and handoff. Use
+  [the template](tasks/TEMPLATE.md) for substantial new work. Inspect existing task
+  status before reuse; directories can contain completed work or proposals.
+- `CHANGELOG.md`: recent integrated outcomes; older entries have a historical index
+  at `archive: history/changelog-index.md (git tag docs-archive-2026-10-21)` and detailed reasons can stay in commit bodies.
+- `docs/history/`: dated context to read on demand, not a session startup chain.
+  Older material (captures, review-2026-09-30, handovers, room-survey, research,
+  HUD/powwow proposals) lives outside the repo in the archive beside the checkout (README there); old
+  paths resolve at the git tag `docs-archive-2026-10-21`. The design docs that `docs/current/` replaced
+  resolve at `docs-archive-d6`.
+- [Setup review](reviews/2026-10-12-project-setup.md): measured findings and proposed
+  backlog migration, architecture extractions and test improvements.
+
+Refresh structural facts with `python3 tools/project_audit.py` (`--json` for saved
+output). It reads tracked files only and runs no Godot or tests.

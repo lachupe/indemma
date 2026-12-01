@@ -1,0 +1,135 @@
+{
+ "prompt": "pr-1",
+ "place": "common-room-of-the-foaming-mug-8224145",
+ "space": "space:common-room-of-the-foaming-mug",
+ "bundle_hash": "0e063ea163af",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The Foaming Mug is a village inn on the north side of Black Hill Market Square: a busy common room with a peat fire opens south to the square and east to the beer garden. North of it lies the kitchen, from whose northwest corner a steep wooden stair goes down to a dirt-floored cellar; stairs up from the common room lead to the innkeeper's counter and a corridor with three bedrooms on the floor above.",
+ "kind": "inn",
+ "rooms": [
+  {
+   "key": "mume:12584555",
+   "name": "Common Room of The Foaming Mug",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "making great use of this inn"
+  },
+  {
+   "key": "mume:659024",
+   "name": "Tavern's Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a chimney that rises up through the ceiling"
+  },
+  {
+   "key": "mume:11536433",
+   "name": "Inn's Private Rooms",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the busy common room below"
+  },
+  {
+   "key": "mume:7471384",
+   "name": "Tavern's Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This underground cellar is cramped and musty."
+  },
+  {
+   "key": "mume:12943356",
+   "name": "Corridor to the Guestrooms",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "providing support for the roof"
+  },
+  {
+   "key": "mume:10564975",
+   "name": "Guest Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "any other room in the inn"
+  },
+  {
+   "key": "mume:1902576",
+   "name": "Guest Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the roof of the inn is"
+  },
+  {
+   "key": "mume:16222597",
+   "name": "Master Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Hard, polished wooden floorboards and bare walls"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12584555",
+   "exit": "up",
+   "to": "mume:11536433",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the busy common room below"
+  },
+  {
+   "from": "mume:7471384",
+   "exit": "up",
+   "to": "mume:659024",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the staircase that ascends back up to the kitchens"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the busy common room below",
+   "the staircase that ascends back up to the kitchens",
+   "This underground cellar is cramped and musty."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12584555",
+   "exit": "east",
+   "to": "The Foaming Mug's Beer Garden",
+   "what": "a door out to the walled beer garden"
+  },
+  {
+   "room": "mume:12584555",
+   "exit": "south",
+   "to": "Black Hill Market Square",
+   "what": "the inn's front door onto the market square"
+  }
+ ],
+ "doubts": [
+  "The cellar's walls are not described, only a hard-packed dirt floor; it is read as dug (hewn), and the drawing should keep it under the house, under the kitchen's northwest corner where the stair starts.",
+  "No room says what the stair from the common room to the upper floor is like; it is read as an ordinary storey of stairs, and whether the upper floor sits over the common room or over the kitchen is not given (MMapper draws it east of the kitchen)."
+ ]
+}

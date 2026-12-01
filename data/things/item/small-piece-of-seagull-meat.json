@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small chunk of meat with a dull browned surface, lightly seared, faint dark red blood traces at the edges and in cracks, no bone, lying flat, seen from above at a slight angle, plain light grey background, matte surface.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "greyish tan",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the browning is from cooking or from spoiling."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of seagull meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "seagull-meat"
+    ],
+    "names": [
+     "a small piece of seagull meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small, smaller chunk of meat with a dull browned surface, as if lightly seared or gone off with age. Faint traces of blood show at the edges and in the cracks. It has no bone and no wrapping.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "09286b7a96bc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0057",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood. Whether it was briefly cooked or just browned from age",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is browned, whether cooked or aged, with traces of blood left. It is food kept in the pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-seagull-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of seagull meat"
+ }
+}

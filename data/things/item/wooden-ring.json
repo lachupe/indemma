@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A finger ring carved entirely from pale blond wood, a smooth band with fine intricate interlaced patterns etched around the outer face, no stone. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "pale blond",
+    "light tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "less than an ounce"
+    },
+    "description": "Intricate patterns are etched along the outer edge of this ring, which is carved entirely from wood and is light in weight and colour.",
+    "flags": [
+     "Magic",
+     "Cursed",
+     "Randomly teleports you"
+    ],
+    "identify": "object",
+    "key": "wooden ring",
+    "keywords": [
+     "ring",
+     "wooden"
+    ],
+    "names": [
+     "a wooden ring"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A plain finger band carved wholly from pale, light wood. Fine intricate patterns are etched around its outer face. It is smooth inside, with no stone or metal.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "978e74a75e59",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carved entirely from wood and is light in weight and colour",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a ring carved entirely from wood, light in colour, with intricate patterns etched along its outer edge. Its magic and curse are not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden ring"
+ }
+}

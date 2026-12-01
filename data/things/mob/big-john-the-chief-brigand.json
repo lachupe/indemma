@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A big broad-shouldered outlaw chief with a rough dark beard, a dark hooded charcoal wool cloak over a stained brown leather jerkin, dark trousers and worn boots, holding a long dull iron knife. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "sneak"
+   ],
+   "colours": [
+    "charcoal wool",
+    "dark leather brown",
+    "dull iron",
+    "faded moss green"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "big john, the chief brigand",
+    "names": [
+     "Big John, the chief brigand"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "room": [
+     "Big John is swiftly moving around, hiding in the shadows."
+    ]
+   },
+   "look": "A big, broad brigand chief in a dark hooded cloak over a stained leather jerkin, with a rough dark beard and hard eyes. Change the Scavenger's colours to shadowy browns and greys and scale him up a little. He carries a long knife and moves quickly and low, keeping to the shadows.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a16153e811b2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Big John is swiftly moving around, hiding in the shadows.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows him moving swiftly and hiding in the shadows, and his name says big. The Scavenger brigand body fits, so it only needs darker clothes and a larger size."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:big-john-the-chief-brigand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "big john, the chief brigand"
+ }
+}

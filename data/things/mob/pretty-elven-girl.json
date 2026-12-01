@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Slender young elf woman, fair narrow face, pointed ears, long loose pale gold hair tied back with a cord, ankle-length pale grey-green linen gown under a soft leaf-green tunic, thin brown leather belt, soft shoes, no jewellery, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit"
+   ],
+   "colours": [
+    "pale grey-green",
+    "leaf green",
+    "cream linen",
+    "soft brown leather",
+    "pale gold hair"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "She is also met at the Grey Havens, where she might be Sindarin rather than Silvan; the plain dress fits either."
+   ],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "pretty elven girl",
+    "names": [
+     "A pretty elven girl"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A pretty elven girl is strolling around here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A slender young elf-maid with a fair, fine-boned face and long loose hair of pale gold or dark brown, held back with a plain cord. She wears a simple ankle-length gown of pale grey-green linen with a soft leaf-green over-tunic and a narrow leather belt, and soft shoes. She carries nothing and walks lightly and at ease. Recolour the Fire_Elf body: take away its red and fire tones and any ornaments, and use sober greens, greys and cream.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b683eda06848",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0023",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A pretty elven girl is strolling around here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "She is a pretty elven girl strolling, so she is young, slight and unarmed. The Fire_Elf body suits a slender elf, but its fiery colours do not fit the sober Silvan dress of the Golden Wood."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pretty-elven-girl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pretty elven girl"
+ }
+}

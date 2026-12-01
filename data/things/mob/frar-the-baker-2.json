@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "Stout dwarf man with a full braided brown beard, plain undyed linen shirt with rolled sleeves, flour-dusted apron, brown trousers, leather sandals, holding a long wooden baker's peel, no armour, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "baker's peel"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "undyed linen",
+    "flour white",
+    "earth brown",
+    "soot grey"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "This is likely the same mob as 'frar the baker' and should share its model."
+   ],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "frár the baker",
+    "names": [
+     "Frár the baker"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable frar",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "room": [
+     "Frár the baker is here, tending to his ovens."
+    ]
+   },
+   "look": "A sturdy, broad dwarf baker with a full brown beard, tending his ovens. He wears a plain linen shirt with rolled sleeves, a floury apron, plain trousers and sandals. He holds a wooden baker's peel. Variant: keep the dwarf body but replace the armour with baker's clothes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "49e6df23ce18",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tending to his ovens",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is the same baker as Frar, and the room line shows him tending ovens, so the warrior gear is wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:frar-the-baker-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "frár the baker"
+ }
+}

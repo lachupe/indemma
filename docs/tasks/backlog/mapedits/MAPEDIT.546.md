@@ -1,0 +1,78 @@
+---
+id: "MAPEDIT.546"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9637b369eac80f8c38f5f4999354f6a0"
+requested_at: "2026-11-09T23:01:29Z"
+---
+
+# MAPEDIT.546 — this room needs more props of a ruined house and room below is a cellar, not a cave
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "13133",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "13133"
+  },
+  "created_at": "2026-11-09T23:01:29Z",
+  "description": "this room needs more props of a ruined house and room below is a cellar, not a cave",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "9637b369eac80f8c38f5f4999354f6a0",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          329.0,
+          -165.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          329.0,
+          -165.0,
+          1.81555712223053
+        ]
+      },
+      "key": "mume:7070058",
+      "map_id": "13133",
+      "mmapper_cell": [
+        329,
+        -165,
+        0
+      ],
+      "name": "Ruined Farmhouse"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: more ruined-house props come from the props reading (the room's words name only table, chairs, cutlery, chimney), and the cellar below (13163, TUNNEL) drawn as a cave is the cave-for-underground rule; no hand line without a prop list to add.

@@ -1,0 +1,578 @@
+{
+ "schema": 1,
+ "about": "Meshes built in code that stand in for art a model (Meshy, or Tripo where the user says) may replace later (L10 item 4, 2026-10-29). One entry a stand-in: what it stands in for, the code that builds it (path::function), where it shows, the tickets, a one-line brief, a priority (P1 visible in the named places, soon; P2 common; P3 rare or small). count_in_map is null until a map count is taken. `modules` names the files whose builders are all listed or excluded with a reason (tests/test_procedural_standins.py).",
+ "standins": [
+  {
+   "id": "bridge_placeholders",
+   "stands_in_for": "the bridge kinds no model fitted: fallen trunk, web, bare stone, stone arch, stone piers, viaduct, ruined viaduct, ruined stone, ruined plank, elven",
+   "owners": [
+    "src/runtime/bodies/object_bridges.gd::build_placeholder",
+    "src/runtime/bodies/object_bridges.gd::build_trunk",
+    "src/runtime/bodies/object_bridges.gd::build_web",
+    "src/runtime/bodies/object_bridges.gd::build_arch_under",
+    "src/runtime/bodies/object_bridges.gd::build_end_piers",
+    "src/runtime/bodies/viaduct_bridge.gd::build",
+    "src/runtime/bodies/viaduct_bridge.gd::build_ruined",
+    "src/runtime/bodies/object_bridges.gd::build_stone_ruined",
+    "src/runtime/bodies/object_bridges.gd::build_elven"
+   ],
+   "shows": "bridge rooms of those kinds (data/props/bridges.json, PropLooks.catalogue_look())",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.124"
+   ],
+   "meshy_brief": "one model per kind, deck about 4 wide and 16 long, feet only near the ends: a fallen mossy trunk; a sagging spider web span; a bare grey stone arch; a multi-arch viaduct, whole and ruined; a pale elven slab with a silver-lined white rail",
+   "priority": "P1",
+   "note": "the user, 2026-10-27: 'already reminds me to replace it'; data/things/prop/bridge-*.json hold each brief"
+  },
+  {
+   "id": "bridges_built",
+   "stands_in_for": "the other bridges, piers, wharves and ferries built in code: plank, stone and log decks, rails, covered and natural bridges, crossings, wharf floors and edges, pilings, quay edges, bulwarks, ferry hulls",
+   "owners": [
+    "src/runtime/bodies/object_bridges.gd::build_bridge",
+    "src/runtime/bodies/object_bridges.gd::build_turn",
+    "src/runtime/bodies/object_bridges.gd::build_arm",
+    "src/runtime/bodies/object_bridges.gd::build_bridge_silver",
+    "src/runtime/bodies/object_bridges.gd::build_bridge_natural",
+    "src/runtime/bodies/object_bridges.gd::build_bridge_cover",
+    "src/runtime/bodies/object_bridges.gd::build_bridge_cross",
+    "src/runtime/bodies/object_bridges.gd::build_plank_deck",
+    "src/runtime/bodies/object_bridges.gd::build_stone_deck",
+    "src/runtime/bodies/object_bridges.gd::build_pilings",
+    "src/runtime/bodies/object_bridges.gd::build_log_deck",
+    "src/runtime/bodies/object_bridges.gd::build_ruined_planks",
+    "src/runtime/bodies/object_bridges.gd::build_wharf_floor",
+    "src/runtime/bodies/object_bridges.gd::build_wharf_edge",
+    "src/runtime/bodies/object_bridges.gd::build_ferry_hull",
+    "src/runtime/bodies/object_bridges.gd::build_bulwark",
+    "src/runtime/bodies/object_bridges.gd::build_inside_landing",
+    "src/runtime/bodies/object_bridges.gd::build_quay_edge",
+    "src/runtime/bodies/object_bridges.gd::build_rail"
+   ],
+   "shows": "bridge, wharf, pier and ferry rooms",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.124",
+    "FEAT.3"
+   ],
+   "meshy_brief": "a modular wooden and stone bridge kit at the 4-unit module: weathered plank deck on beams, post-and-two-rail railing, stone slab with parapet, timber wharf edge with mooring posts, a small flat ferry hull",
+   "priority": "P2",
+   "note": "elven waterfront pieces are Meshy already (FEAT.3)"
+  },
+  {
+   "id": "loose_archway",
+   "stands_in_for": "a free-standing dressed-stone arch (FEAT.97 kind 3)",
+   "owners": [
+    "src/runtime/bodies/object_bridges.gd::build_archway"
+   ],
+   "shows": "rooms whose words name an archway",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.97",
+    "FEAT.143"
+   ],
+   "meshy_brief": "a weathered grey dressed-stone arch on worn piers, about 2.5 clear; variants the tickets name: natural rock arch, ruined arch, gate arch, orc-skull arch",
+   "priority": "P1",
+   "note": "Meshy after about 2026-11-06, once the user has seen the placeholders (FEAT.143)"
+  },
+  {
+   "id": "growth_arch",
+   "stands_in_for": "a tree-grown or garden arch",
+   "owners": [
+    "src/runtime/bodies/object_bridges.gd::build_growth_arch"
+   ],
+   "shows": "rooms with a grown or garden arch (the green arch at 4590)",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.143",
+    "FEAT.91"
+   ],
+   "meshy_brief": "timber posts under a hanging mass of green foliage; a root arch of two trees grown together; a rose trellis arch",
+   "priority": "P1"
+  },
+  {
+   "id": "road_signs",
+   "stands_in_for": "the one-way, climb and no-ride signs at exits",
+   "owners": [
+    "src/runtime/bodies/sign_kit.gd::warning_sign"
+   ],
+   "shows": "exits that carry those flags (RoomExits)",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.11"
+   ],
+   "meshy_brief": "a weathered dark post with a carved finial and a gabled cap, hand-cut boards with iron nails, tar, ochre and madder paint, muted",
+   "priority": "P2"
+  },
+  {
+   "id": "signpost",
+   "stands_in_for": "the signpost a room's words name",
+   "owners": [
+    "src/runtime/bodies/sign_kit.gd::fingerpost"
+   ],
+   "shows": "rooms with a 'signpost' prop",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a leaning old fingerpost with worn painted arrow boards, no lettering invented",
+   "priority": "P2"
+  },
+  {
+   "id": "trade_sign",
+   "stands_in_for": "a shop's or guild's hanging trade sign",
+   "owners": [
+    "src/runtime/bodies/sign_kit.gd::trade_sign"
+   ],
+   "shows": "shop and guild rooms",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a hand-painted hanging sign on an old wooden post with an iron bracket, one per trade emblem",
+   "priority": "P2"
+  },
+  {
+   "id": "growth_stems",
+   "stands_in_for": "bare stems, deadwood snags, fallen trunks with root plates and brambles of the natural barriers",
+   "owners": [
+    "src/runtime/rooms/growth_stems.gd::mesh",
+    "src/runtime/rooms/growth_stems.gd::make"
+   ],
+   "shows": "forest, thorn and thicket sides (GrowthBarrier, RoomBorders)",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.91"
+   ],
+   "meshy_brief": "low-poly bark stem with twigs; grey snag; fallen trunk with an upturned root plate; arching green-brown bramble; three variants each",
+   "priority": "P2"
+  },
+  {
+   "id": "barrier_rocks",
+   "stands_in_for": "boulders, rim stones and slope rocks of the natural barriers",
+   "owners": [
+    "src/runtime/rooms/barrier_rocks.gd::mesh",
+    "src/runtime/rooms/barrier_rocks.gd::_make"
+   ],
+   "shows": "closed sides and cleft openings",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.91"
+   ],
+   "meshy_brief": "bulky weathered granite boulders with flat bedding faces and lichen, 3-6 m; a tall broken crag",
+   "priority": "P2"
+  },
+  {
+   "id": "barrier_openings",
+   "stands_in_for": "the gateway, stile, ford and cleft pieces in a barrier",
+   "owners": [
+    "src/runtime/rooms/barrier_opening.gd::made_mesh"
+   ],
+   "shows": "closed sides with an exit through them",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.91"
+   ],
+   "meshy_brief": "a weathered timber field gate between a hanging and a shutting post; a wooden stile; stepping stones of a ford",
+   "priority": "P2"
+  },
+  {
+   "id": "door_leaves_generated",
+   "stands_in_for": "door leaves and doorways built in code: field gate and fence doorway, log, boulder and plug leaves, clump and growth leaves, burrow and heap, slab, cloth and furniture leaves, the box doorway",
+   "owners": [
+    "src/runtime/rooms/fence_doors.gd::gate_mesh",
+    "src/runtime/rooms/fence_doors.gd::build_fence_doorway",
+    "src/runtime/rooms/room_doors.gd::hang_log_leaf",
+    "src/runtime/rooms/room_doors.gd::hang_boulder_leaf",
+    "src/runtime/rooms/room_doors.gd::hang_plug_boulder",
+    "src/runtime/rooms/room_doors.gd::hang_clump_leaf",
+    "src/runtime/rooms/room_doors.gd::hang_growth_leaves",
+    "src/runtime/rooms/burrow_door.gd::build",
+    "src/runtime/rooms/burrow_door.gd::lumpy_dome",
+    "src/runtime/rooms/room_doors.gd::hang_slab",
+    "src/runtime/rooms/room_doors.gd::hang_slab_leaf",
+    "src/runtime/rooms/room_doors.gd::hang_cloth_leaf",
+    "src/runtime/rooms/room_doors.gd::hang_furniture_leaf",
+    "src/runtime/rooms/room_doors.gd::build_box_doorway"
+   ],
+   "shows": "doors of fences, palisades, hedges, rock, burrows, cloth and furniture",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.108"
+   ],
+   "meshy_brief": "matching leaves at the door kits' size: a two-stile three-rail field gate with a brace, a log door, a round boulder plug, a woven hedge gap, a burrow mouth, a hanging cloth, a plank door",
+   "priority": "P2"
+  },
+  {
+   "id": "hedge_gate",
+   "stands_in_for": "a rough-post three-rail gate in a hedge",
+   "owners": [
+    "src/runtime/rooms/room_hedges.gd::build_gate"
+   ],
+   "shows": "hedge sides with an exit",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "two leaning rough posts with a three-rail gate",
+   "priority": "P3"
+  },
+  {
+   "id": "wall_pieces",
+   "stands_in_for": "wall pieces with no kit piece: timber boards, dry-stone courses, packed earth, cloth, a gate doorway",
+   "owners": [
+    "src/runtime/rooms/wall_pieces.gd::mesh",
+    "src/runtime/rooms/wall_pieces.gd::build",
+    "src/runtime/rooms/wall_pieces.gd::build_boards",
+    "src/runtime/rooms/wall_pieces.gd::build_courses",
+    "src/runtime/rooms/wall_pieces.gd::build_earth",
+    "src/runtime/rooms/wall_pieces.gd::build_cloth",
+    "src/runtime/rooms/wall_pieces.gd::build_gate"
+   ],
+   "shows": "rooms whose wall look has no kit piece (timber, rough stone, earth, cloth)",
+   "count_in_map": null,
+   "tickets": [
+    "Y.21"
+   ],
+   "meshy_brief": "weathered upright boards on posts; uneven dry-stone courses; an earth wall; each 4 wide, 4.15 high, about 2 deep",
+   "priority": "P2"
+  },
+  {
+   "id": "inlay_door",
+   "stands_in_for": "carved doors recessed in a rock face",
+   "owners": [
+    "src/runtime/rooms/inlay_door.gd::build",
+    "src/runtime/rooms/inlay_door.gd::face_mesh",
+    "src/runtime/rooms/inlay_door.gd::stroke_mesh"
+   ],
+   "shows": "rooms with an inlay door",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a carved arched door recessed into rock, its edges worn",
+   "priority": "P3"
+  },
+  {
+   "id": "town_model",
+   "stands_in_for": "a town or village seen from outside: wall, towers, gatehouses, houses",
+   "owners": [
+    "src/runtime/rooms/town_model.gd::walled",
+    "src/runtime/rooms/town_model.gd::gatehouse",
+    "src/runtime/rooms/town_model.gd::village",
+    "src/runtime/rooms/town_model.gd::hill_houses"
+   ],
+   "shows": "town and village Portals where no Meshy town model is installed",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.151",
+    "MAPEDIT.93-104"
+   ],
+   "meshy_brief": "a walled square of pale stone with merlons, round corner towers and small gatehouses; thatched, shingled or slated roofs inside",
+   "priority": "P1"
+  },
+  {
+   "id": "smial_hill",
+   "stands_in_for": "a Shire hobbit hill where no hobbit-hole model fits",
+   "owners": [
+    "src/runtime/rooms/smial.gd::build"
+   ],
+   "shows": "the Shire",
+   "count_in_map": null,
+   "tickets": [
+    "A.15"
+   ],
+   "meshy_brief": "a turfed hill with a round green door and round windows",
+   "priority": "P3",
+   "note": "the Meshy hobbit-holes stand where one fits (SmialModel)"
+  },
+  {
+   "id": "portal_entrances",
+   "stands_in_for": "the ways into places drawn in code: tower, house, door (a gate too: a door in a wall), stair, cave mouth, cabin, hut, waymark, inset doorway",
+   "owners": [
+    "src/runtime/rooms/portal_icon.gd::build_tower",
+    "src/runtime/rooms/portal_icon.gd::build_house",
+    "src/runtime/rooms/portal_icon.gd::build_door",
+    "src/runtime/rooms/portal_icon.gd::build_stair",
+    "src/runtime/rooms/portal_icon.gd::build_cave_mouth",
+    "src/runtime/rooms/portal_icon.gd::build_cabin",
+    "src/runtime/rooms/portal_icon.gd::build_hut",
+    "src/runtime/rooms/portal_icon.gd::build_waymark",
+    "src/runtime/rooms/portal_icon.gd::build_inset",
+    "src/runtime/rooms/portal_icon.gd::build_smial"
+   ],
+   "shows": "every Portal whose look has no Meshy entrance model (EntranceModels)",
+   "count_in_map": null,
+   "tickets": [
+    "MAPEDIT.93-104",
+    "FEAT.108"
+   ],
+   "meshy_brief": "per look, at map scale in muted stone, timber and thatch: a slim tower, a cottage, a door in a wall, a stair head, a dark cave mouth, a log cabin, a hut, a leaning standing stone",
+   "priority": "P1",
+   "note": "the 12 places' entrances after about 2026-11-06 (MAPEDIT.93-104)"
+  },
+  {
+   "id": "portal_holes",
+   "stands_in_for": "the ways up or down at a place's stairwell: barrow, stair head, trapdoor hatch",
+   "owners": [
+    "src/runtime/rooms/portal_icon.gd::build_barrow",
+    "src/runtime/rooms/portal_icon.gd::build_stair_head",
+    "src/runtime/rooms/portal_icon.gd::build_hatch"
+   ],
+   "shows": "spaces entered by a way up or down",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a grassy barrow with a stone door frame; a timber trapdoor frame",
+   "priority": "P3"
+  },
+  {
+   "id": "watch_platform",
+   "stands_in_for": "the timber outlook platform and its roof",
+   "owners": [
+    "src/runtime/rooms/watch_platform.gd::build",
+    "src/runtime/rooms/watch_platform.gd::build_roof"
+   ],
+   "shows": "Outlook Post 98356",
+   "count_in_map": null,
+   "tickets": [
+    "MAPEDIT.88"
+   ],
+   "meshy_brief": "an open timber platform on posts with a plank floor, a rail and a shingle roof on four posts",
+   "priority": "P2",
+   "note": "'a stand-in until its model' (MAPEDIT.88)"
+  },
+  {
+   "id": "low_wall_timber_rail",
+   "stands_in_for": "a timber parapet rail",
+   "owners": [
+    "src/runtime/rooms/low_wall_run.gd::timber_rail"
+   ],
+   "shows": "watch platforms and timber low walls",
+   "count_in_map": null,
+   "tickets": [
+    "MAPEDIT.88"
+   ],
+   "meshy_brief": "a waist-to-chest timber rail on posts",
+   "priority": "P3"
+  },
+  {
+   "id": "dead_wood_and_webs",
+   "stands_in_for": "dead trees, leaf clumps, webs and vines of dark woods and spider rooms",
+   "owners": [
+    "src/runtime/rooms/terrain_dressing.gd::dead_tree_mesh",
+    "src/runtime/rooms/terrain_dressing.gd::crown_mesh",
+    "src/runtime/rooms/terrain_dressing.gd::webs_mesh",
+    "src/runtime/rooms/terrain_dressing.gd::web_mesh",
+    "src/runtime/rooms/terrain_dressing.gd::vine_mesh"
+   ],
+   "shows": "dark and deep forests, spider rooms",
+   "count_in_map": null,
+   "tickets": [
+    "FEAT.10"
+   ],
+   "meshy_brief": "a gnarled leafless tree; a sheet of old cobweb between trunks; hanging ivy strands",
+   "priority": "P3"
+  },
+  {
+   "id": "dwellings",
+   "stands_in_for": "huts and frontages beside a room where the town pack has none",
+   "owners": [
+    "src/runtime/bodies/object_dwellings.gd::build_hut",
+    "src/runtime/bodies/object_dwellings.gd::build_frontage"
+   ],
+   "shows": "huts and frontages the readings place",
+   "count_in_map": null,
+   "tickets": [
+    "Y.13"
+   ],
+   "meshy_brief": "a small hut and a house front in muted earth, straw and grey wood",
+   "priority": "P2",
+   "note": "its header: 'the stand-in until a generated model lands'"
+  },
+  {
+   "id": "ground_ways",
+   "stands_in_for": "path stones, rock steps, ledges, scree and climbing holds on the ways between rooms over open ground",
+   "owners": [
+    "src/runtime/rooms/ground_way_builder.gd::stones",
+    "src/runtime/rooms/ground_way_builder.gd::steps",
+    "src/runtime/rooms/ground_way_builder.gd::ledge",
+    "src/runtime/rooms/ground_way_builder.gd::scree",
+    "src/runtime/rooms/ground_way_builder.gd::climb",
+    "src/runtime/rooms/ground_way_builder.gd::rope_on"
+   ],
+   "shows": "ways up, down and along slopes out of doors",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a set of flat path stones, rough rock steps, a narrow rock ledge, a rope with knots on an iron peg",
+   "priority": "P3"
+  },
+  {
+   "id": "cave_columns",
+   "stands_in_for": "stalagmites and a colonnade of rock columns in caves",
+   "owners": [
+    "src/runtime/rooms/terrain_dressing.gd::stalagmites",
+    "src/runtime/rooms/terrain_dressing.gd::colonnade"
+   ],
+   "shows": "caves and caverns",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "wet limestone stalagmites in three sizes; rough rock columns",
+   "priority": "P3"
+  },
+  {
+   "id": "bridge_abutments",
+   "stands_in_for": "the stone walls and legs where a bridge meets a bank",
+   "owners": [
+    "src/runtime/rooms/bridge_abutment.gd::build",
+    "src/runtime/rooms/bridge_abutment.gd::add_wall",
+    "src/runtime/rooms/bridge_abutment.gd::add_leg"
+   ],
+   "shows": "rooms where a bridge meets a bank",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "rough coursed-stone abutment walls with a battered face",
+   "priority": "P3"
+  },
+  {
+   "id": "spiral_stair",
+   "stands_in_for": "wedge steps round a newel",
+   "owners": [
+    "src/runtime/rooms/spiral_stair_steps.gd::build",
+    "src/runtime/rooms/spiral_stair_steps.gd::build_steps",
+    "src/runtime/rooms/spiral_stair_steps.gd::build_newel"
+   ],
+   "shows": "spiral stair rooms",
+   "count_in_map": null,
+   "tickets": [
+    "MAPEDIT.17"
+   ],
+   "meshy_brief": "rock wedge steps winding round a central newel, worn in the middle",
+   "priority": "P3"
+  },
+  {
+   "id": "roofs_generated",
+   "stands_in_for": "roofs built in code where no house model fits: hipped and gabled covers, turf roofs, elven roofs, chimneys",
+   "owners": [
+    "src/runtime/rooms/map_roof.gd::build",
+    "src/runtime/rooms/map_roof.gd::build_turf",
+    "src/runtime/rooms/map_roof.gd::build_elven_roof",
+    "src/runtime/rooms/map_roof.gd::add_chimney"
+   ],
+   "shows": "town and village buildings without a Meshy house model",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "thatched, shingled and slated roofs at the room module, a stone chimney, a pale curved elven roof",
+   "priority": "P2",
+   "note": "Meshy house models stand where one fits (map_roof.gd named_house_model)"
+  },
+  {
+   "id": "ceilings",
+   "stands_in_for": "rock, vaulted, cut-rock and timber ceilings of rooms under a roof",
+   "owners": [
+    "src/runtime/rooms/room_ceiling.gd::build"
+   ],
+   "shows": "rooms indoors and under rock",
+   "count_in_map": null,
+   "tickets": [],
+   "meshy_brief": "a barrel vault of dressed blocks with ribs; timber boards on beams; rough rock overhead",
+   "priority": "P3"
+  },
+  {
+   "id": "chimney_depths",
+   "stands_in_for": "Durin's Chimney's stairs, ledges and broken bridges, drawn as layered silhouettes",
+   "owners": [
+    "src/runtime/world/chimney_depths.gd::build",
+    "src/runtime/world/chimney_depths.gd::face_mesh"
+   ],
+   "shows": "Durin's Chimney in Moria",
+   "count_in_map": null,
+   "tickets": [
+    "MAPEDIT.22"
+   ],
+   "meshy_brief": "a vast dark shaft with stairs cut in its walls and broken stone bridges fading into haze",
+   "priority": "P3"
+  }
+ ],
+ "modules": {
+  "src/runtime/bodies/sign_kit.gd": {
+   "builders": "warning_sign|fingerpost|trade_sign",
+   "excluded": {}
+  },
+  "src/runtime/rooms/barrier_opening.gd": {
+   "builders": "made_mesh",
+   "excluded": {}
+  },
+  "src/runtime/rooms/growth_stems.gd": {
+   "builders": "mesh|make",
+   "excluded": {}
+  },
+  "src/runtime/rooms/barrier_rocks.gd": {
+   "builders": "mesh|_make",
+   "excluded": {}
+  },
+  "src/runtime/bodies/object_bridges.gd": {
+   "builders": "build_[a-z_]+",
+   "excluded": {}
+  },
+  "src/runtime/rooms/room_doors.gd": {
+   "builders": "hang_[a-z_]+|build_[a-z_]+|gate_mesh",
+   "excluded": {
+    "build_doorway": "dispatches to the builders listed",
+    "hang_leaf": "dispatches to the leaves listed",
+    "hang_kit_leaf": "a wall kit's Meshy leaf",
+    "hang_own_leaf": "a door kit's own model"
+   }
+  },
+  "src/runtime/rooms/fence_doors.gd": {
+   "builders": "build_[a-z_]+|gate_mesh",
+   "excluded": {
+    "build_gate_towers": "the outpost kit's watchtower piece"
+   }
+  },
+  "src/runtime/rooms/room_hedges.gd": {
+   "builders": "build[a-z_]*",
+   "excluded": {
+    "build_hedge_tree": "the nature kit's trees"
+   }
+  },
+  "src/runtime/rooms/wall_pieces.gd": {
+   "builders": "mesh|build[a-z_]*",
+   "excluded": {}
+  },
+  "src/runtime/rooms/inlay_door.gd": {
+   "builders": "build|[a-z_]+_mesh",
+   "excluded": {}
+  },
+  "src/runtime/rooms/town_model.gd": {
+   "builders": "walled|gatehouse|village|hill_houses",
+   "excluded": {}
+  },
+  "src/runtime/rooms/portal_icon.gd": {
+   "builders": "build[a-z_]*",
+   "excluded": {
+    "build": "dispatches by the space's look",
+    "build_model": "places an installed model (EntranceModels)",
+    "build_entrance": "a kit's entrance piece",
+    "build_home": "a hobbit-hole model (SmialModel)",
+    "build_hole": "dispatches to a model or the hill",
+    "build_smial_model": "the Meshy hobbit-hole models",
+    "build_dark_tower": "the castle kit's tower pieces",
+    "build_trail": "rustic kit pieces (cairns, outcrops, menhir)",
+    "build_thicket": "the nature kit's pieces",
+    "build_path": "kit pieces (signpost, cairn, standing stone)",
+    "build_shaft_rim": "the castle kit's battlement ring"
+   }
+  },
+  "src/runtime/rooms/smial.gd": {
+   "builders": "build",
+   "excluded": {}
+  },
+  "src/runtime/rooms/watch_platform.gd": {
+   "builders": "build[a-z_]*",
+   "excluded": {}
+  },
+  "src/runtime/rooms/terrain_dressing.gd": {
+   "builders": "[a-z_]+_mesh",
+   "excluded": {
+    "canopy_mesh": "tones a kit tree's materials",
+    "toned_mesh": "tones a kit mesh's materials"
+   }
+  },
+  "src/runtime/bodies/object_dwellings.gd": {
+   "builders": "build[a-z_]*",
+   "excluded": {}
+  }
+ }
+}

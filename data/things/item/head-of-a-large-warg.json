@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A severed head of a very large wolf, side view, plain background, jaws open showing long yellowed fangs, dark matted grey-brown fur, dried dark blood at the cut neck, ears laid back. Muted colours.",
+   "category": "other",
+   "colours": [
+    "dark grey-brown",
+    "black",
+    "yellowed ivory",
+    "dark red-brown"
+   ],
+   "condition": "battered",
+   "culture": "wild beast",
+   "doubts": [
+    "It may be meant to stay in a pack rather than be held."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "eight pounds"
+    },
+    "description": "Once the head of what must have been one of the largest wargs ever, it is now\nbut a trophy of a hunter. Huge fangs and a dark matted fur, stained with blood\nshow that the once strong and powerful beast was a terrible foe in a fight.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "head of a large warg",
+    "keywords": [
+     "head",
+     "warg-head",
+     "chief-head"
+    ],
+    "names": [
+     "the head of a large warg"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "The severed head of a huge wolf-like warg, with long yellowed fangs bared and dark matted fur. The fur is clotted with dried blood at the neck. It is a hunter's trophy, carried by the scruff.",
+   "material": [
+    "fur",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4d666e6bfd3b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Huge fangs and a dark matted fur, stained with blood",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.3,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text names huge fangs and dark matted fur stained with blood, and it weighs about 3.4 kg. It is a trophy one could carry in hand."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:head-of-a-large-warg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "head of a large warg"
+ }
+}

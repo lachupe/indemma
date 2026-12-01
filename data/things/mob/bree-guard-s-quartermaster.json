@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A short, pudgy middle-aged man with a stern weathered face, wearing a faded scuffed soft leather cap-helmet, jerkin, sleeves, gloves and trousers in tan and brown, a black belt with a small lantern, hand on the hilt of a sheathed steel longsword. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "longsword",
+    "lantern"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "faded tan leather",
+    "scarred brown leather",
+    "black leather",
+    "worn steel"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "bree guard's quartermaster",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This man holds a stern expression on his face, as if he has seen much of life, and possibly a few battles. His short,\npudgy frame bulges from his faded, scarred armour, and his gristled hand lays comfortably on the hilt of his sword as\nhe scans the area for danger.",
+     "gear": [
+      "a longsword (wielded)",
+      "a sturdy, soft leather helmet (worn on head)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a sturdy pair of soft leather sleeves (worn on arms)",
+      "a sturdy pair of soft leather gloves (worn on hands)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "the Bree guard's quartermaster"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A short, pudgy veteran with a stern, weathered face on the stocky Blacksmith body. Dress him in faded, scarred soft leather armour: a helmet, jerkin, sleeves, gloves and trousers, with a black belt and a lantern. His hand rests on the hilt of his longsword.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "962df5a52013",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His short,\npudgy frame bulges from his faded, scarred armour",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes a short, pudgy frame in faded, scarred armour, and the gear is all soft leather. The stocky Blacksmith body fits with leather armour and a sword."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bree-guard-s-quartermaster",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bree guard's quartermaster"
+ }
+}

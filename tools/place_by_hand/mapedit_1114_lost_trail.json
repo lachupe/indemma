@@ -1,0 +1,217 @@
+{
+ "name": "mapedit-1114-lost-trail",
+ "who": "the user, 2026-11-13 (mapedit requests 657-660 at the Lost Trail; batch 7 of 2026-11-14)",
+ "queries": [
+  {
+   "frame": "",
+   "box": [
+    232,
+    -66,
+    235,
+    -62
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:17752",
+   "frame": "",
+   "fields": {
+    "vegetation": 0.0,
+    "hand": [
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): bones of gallant warriors. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): bones of gallant warriors. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones:heap",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): skulls in large holes. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     },
+     {
+      "prop": "corpse:skeleton",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): bones of gallant warriors. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     },
+     {
+      "prop": "chest:orcish",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): Elven daggers lie amongst orkish armour. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop"
+     }
+    ]
+   },
+   "evidence": "MAPEDIT.657/658/659 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"; the user, 2026-11-13, at A Scorched Trail 17755: \"ok, NO TREES HERE. I see at least 10\"): the battlefield of the Lost Trail, its words: \"Here lay more bones of gallant warriors ... Elven daggers lie amongst orkish armour. The skulls of obviously northern Orcs lay in large holes\": many bones, lying skeletons and orkish armour stand in the room beside what its words earn (`hand` props; corpse:skeleton is the Meshy lying skeleton, an appearance of the corpse kind added in data/props/rules.json), and no grass, flowers or trees grow on its burnt ground (vegetation 0; 17755: \"no trees or vegetation grow here\"); the hedges on the west sides, drawn as green growth, are the plateau's slope now (sides_hand.json line mapedit660-lost-trail-plateau). Undo: drop this line"
+  },
+  {
+   "room": "map:17753",
+   "frame": "",
+   "fields": {
+    "vegetation": 0.0,
+    "hand": [
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): fewer bones along this trail. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones:heap",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): fewer bones along this trail. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop"
+     },
+     {
+      "prop": "corpse:skeleton",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): the poor souls. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     },
+     {
+      "prop": "chest:orcish",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): scarred armour. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop"
+     },
+     {
+      "prop": "shield",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): Spears lay along the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     }
+    ],
+    "boundaries": {
+     "west": "none"
+    }
+   },
+   "evidence": "MAPEDIT.657/658/659 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"; the user, 2026-11-13, at A Scorched Trail 17755: \"ok, NO TREES HERE. I see at least 10\"): the battlefield of the Lost Trail, its words: \"Fewer bones lay along this trail ... Spears lay along the ground embedded in some scales, the ground is hot and dry, no grass grows here still\": many bones, lying skeletons and orkish armour stand in the room beside what its words earn (`hand` props; corpse:skeleton is the Meshy lying skeleton, an appearance of the corpse kind added in data/props/rules.json), and no grass, flowers or trees grow on its burnt ground (vegetation 0; 17755: \"no trees or vegetation grow here\"); the hedges on the west sides, drawn as green growth, are the plateau's slope now (sides_hand.json line mapedit660-lost-trail-plateau). MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): its west side, under the plateau, has no border at all (boundaries west none): no hedge of bushes and no boulders, the land itself rising to the plateau (sides_hand.json mapedit660-lost-trail-plateau, HS.667-671). Undo: drop the boundaries field, or this line"
+  },
+  {
+   "room": "map:17754",
+   "frame": "",
+   "fields": {
+    "vegetation": 0.0,
+    "hand": [
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): hundreds of decaying bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): hundreds of decaying bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): hundreds of decaying bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones:heap",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): hundreds of decaying bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 3
+     },
+     {
+      "prop": "corpse:skeleton",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): many of your own brethren have died. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 3
+     },
+     {
+      "prop": "chest:orcish",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): scarred armour. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     }
+    ],
+    "boundaries": {
+     "west": "none"
+    }
+   },
+   "evidence": "MAPEDIT.657/658/659 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"; the user, 2026-11-13, at A Scorched Trail 17755: \"ok, NO TREES HERE. I see at least 10\"): the battlefield of the Lost Trail, its words: \"all around you you see hundreds of decaying bones and scarred armour\": many bones, lying skeletons and orkish armour stand in the room beside what its words earn (`hand` props; corpse:skeleton is the Meshy lying skeleton, an appearance of the corpse kind added in data/props/rules.json), and no grass, flowers or trees grow on its burnt ground (vegetation 0; 17755: \"no trees or vegetation grow here\"); the hedges on the west sides, drawn as green growth, are the plateau's slope now (sides_hand.json line mapedit660-lost-trail-plateau). MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): its west side, under the plateau, has no border at all (boundaries west none): no hedge of bushes and no boulders, the land itself rising to the plateau (sides_hand.json mapedit660-lost-trail-plateau, HS.667-671). Undo: drop the boundaries field, or this line"
+  },
+  {
+   "room": "map:17755",
+   "frame": "",
+   "fields": {
+    "vegetation": 0.0,
+    "hand": [
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 12
+     },
+     {
+      "prop": "bones:heap",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop"
+     },
+     {
+      "prop": "corpse:skeleton",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2
+     },
+     {
+      "prop": "chest:orcish",
+      "origin": "hand",
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): armour scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop"
+     }
+    ],
+    "boundaries": {
+     "west": "none"
+    }
+   },
+   "evidence": "MAPEDIT.657/658/659 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"; the user, 2026-11-13, at A Scorched Trail 17755: \"ok, NO TREES HERE. I see at least 10\"): the battlefield of the Lost Trail, its words: \"you see the charred bones and armour scattered on the ground, and no trees or vegetation grow here\": many bones, lying skeletons and orkish armour stand in the room beside what its words earn (`hand` props; corpse:skeleton is the Meshy lying skeleton, an appearance of the corpse kind added in data/props/rules.json), and no grass, flowers or trees grow on its burnt ground (vegetation 0; 17755: \"no trees or vegetation grow here\"); the hedges on the west sides, drawn as green growth, are the plateau's slope now (sides_hand.json line mapedit660-lost-trail-plateau). MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): its west side, under the plateau, has no border at all (boundaries west none): no hedge of bushes and no boulders, the land itself rising to the plateau (sides_hand.json mapedit660-lost-trail-plateau, HS.667-671). Undo: drop the boundaries field, or this line"
+  },
+  {
+   "room": "map:4325",
+   "frame": "",
+   "fields": {
+    "boundaries": {
+     "east": "none"
+    }
+   },
+   "evidence": "MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): High Plains 4325's east side, the plateau's edge over the burnt trail (17755), has no border at all (boundaries east none), so neither room's copy draws a hedge of bushes there: the land itself falls to the trail. Undo: drop this line"
+  },
+  {
+   "room": "map:4322",
+   "frame": "",
+   "fields": {
+    "boundaries": {
+     "east": "none"
+    }
+   },
+   "evidence": "MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): Bleak Plains 4322's east side, the plateau's edge over the burnt trail (17754), has no border at all (boundaries east none), so neither room's copy draws a hedge of bushes there: the land itself falls to the trail. Undo: drop this line"
+  },
+  {
+   "room": "map:4321",
+   "frame": "",
+   "fields": {
+    "boundaries": {
+     "east": "none"
+    }
+   },
+   "evidence": "MAPEDIT.659 redo (the user, 2026-11-14, at A Scorched Trail 17755: \"There are still some bushes to the west. Side. Likely proper way would be to raise the sides and remove asl vegeration. OR at least replace it with some rocks.\"; MAPEDIT.660: \"WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): Rocky Outcropping 4321's east side, the plateau's edge over the burnt trail (17753), has no border at all (boundaries east none), so neither room's copy draws a hedge of bushes there: the land itself falls to the trail. Undo: drop this line"
+  }
+ ]
+}

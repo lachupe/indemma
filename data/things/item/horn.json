@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long single animal horn curving backwards, with thick ridges running across it, hollow open base, tapering to a sharp dark point. Pale bone and grey-brown colour, dry seasoned surface, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale bone",
+    "grey-brown",
+    "dark brown tip"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which beast the horn came from."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "poor",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.0,
+    "description": "It is a long, backwards curving horn with thick, transversal ridges. Although hollow, you feel that it's pretty resistant. Its point is also quite sharp.",
+    "identify": "piercing weapon",
+    "key": "horn",
+    "keywords": [
+     "horn",
+     "pweapon"
+    ],
+    "names": [
+     "a horn"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 116
+   },
+   "kit": "pierce",
+   "look": "A long animal horn curving backwards, with thick ridges running across it from base to tip. It is hollow at the base and tapers to a sharp point. It is seasoned, dry and hard.",
+   "material": [
+    "horn"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a94398366fef",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long, backwards curving horn with thick, transversal ridges",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is a raw animal horn used as a stabbing weapon, unlike any forged kit, so it needs a model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:horn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "horn"
+ }
+}

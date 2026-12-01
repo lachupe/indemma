@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "half-elf",
+   "basis": "implied",
+   "brief": "A tall lean man with long dark hair and grey eyes, grey hooded cloak over a fine steel mail shirt and dark green tunic, dark leather belt and boots, long straight sword at his hip, longbow on his back, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "long sword",
+    "bow"
+   ],
+   "clips": [
+    "attack_slash",
+    "shoot_bow"
+   ],
+   "colours": [
+    "storm grey",
+    "dark green",
+    "worn steel",
+    "dark leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "elrohir",
+    "names": [
+     "Elrohir"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable elrohir",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "title": "Elrohir"
+     }
+    },
+    "race": "half-elf",
+    "room": [
+     "Elrohir, son of Elrond is here."
+    ],
+    "side": "free"
+   },
+   "look": "The twin of his brother and his match in every way: tall, dark-haired, grey-eyed, with a noble elven face. He wears a grey cloak over mail and a dark green tunic, a long sword at his hip and a bow on his back. He is watchful and grim toward the Enemy.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d343c84561a2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Elrohir, son of Elrond is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A hand-chosen notable on the elf archer body, like his twin Elladan; the two should look alike, so the choice stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elrohir",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elrohir"
+ }
+}

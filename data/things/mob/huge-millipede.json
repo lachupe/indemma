@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "stated",
+   "brief": "A huge millipede, side view, plain background. Long cylindrical body of many glossy dark brown and chestnut segments, rows of many short pale amber legs underneath, rounded head with short antennae, body gently curved. Low-poly, simple flat materials, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "writhe",
+    "attack_bite",
+    "coil"
+   ],
+   "colours": [
+    "glossy dark brown",
+    "chestnut",
+    "pale amber legs",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "How huge it should be is unknown; one metre long is assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "huge millipede",
+    "names": [
+     "A huge millipede"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A huge millipede is writhing around here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A millipede a metre long, made of many glossy dark brown segments. Each segment has two pairs of short pale legs, and the head carries short antennae. It writhes and coils on the leaf-mould.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "64c7361ff39d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge millipede is writhing around here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name and room line give a huge, writhing millipede. The crawler silhouette is only a placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-millipede",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge millipede"
+ }
+}

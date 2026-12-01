@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh raw carp fish lying on its side, thick body, large round golden brown scales, small barbels at the mouth, pale cream belly, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dull gold",
+    "brown olive",
+    "cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead carp",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "carp"
+    ],
+    "names": [
+     "a dead carp"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A whole raw carp lying on its side, with a thick body, large round scales and small barbels at its mouth. The scales are fresh and slightly glossy, and the eye is dull. It is uncut.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "50e809e3f4f0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you. Its scales glisten",
+   "shown": "not shown",
+   "size_m": [
+    0.38,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text gives a fresh fish with glistening scales, and the size follows its weight of a couple of pounds."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-carp",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead carp"
+ }
+}

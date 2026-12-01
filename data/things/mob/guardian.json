@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "construct",
+   "basis": "guess",
+   "brief": "A massive blocky figure of rough grey limestone, heavy limbs, crude faceless head, damp brown stains, standing still, full body, plain background.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "limestone grey",
+    "damp stone brown",
+    "dark moss"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The text does not say whether the Guardian is stone, beast, orc or spirit."
+   ],
+   "fit": "keep",
+   "height_m": 2.5,
+   "input": {
+    "key": "guardian",
+    "names": [
+     "The Guardian"
+    ],
+    "now": {
+     "archetype": "construct",
+     "how": "name",
+     "model": "standout7/golem/Rock_Golem.fbx"
+    },
+    "room": [
+     "The Guardian is standing here, watching the treasures."
+    ],
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A massive, motionless figure of rough grey limestone standing watch over the treasure, heavy-limbed and blocky. It has no face beyond a crude cut brow. Keep the Rock_Golem with dull stone colours and no glow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f16c469d9ce6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the name and the treasure watch are known, and the Rock_Golem matched by name is a fair guess for an unnamed treasure warden in limestone caves."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:guardian",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "guardian"
+ }
+}

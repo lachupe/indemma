@@ -1,0 +1,48 @@
+---
+id: "FIX.586"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.586 — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)
+
+## Goal and scope
+
+Found by the coordinator's distance-dial check, 2026-11-20 (main d7ac56611): tiny near-black bits scattered over open land
+at zoom 140-300, not trees; probably small dressing or tufts drawn black far off. Also in FEAT.319's after7 pictures.
+Pictures on arch: the sibling storage/check294/woods/117098-z170.png, storage/check294/sides/117098-far.png, storage/check294/replica/c-zoom170.png.
+Find the class first (which pieces, which material or LOD path turns them black), fix at the source.
+
+## Goal and scope
+
+<Observable behavior; owned paths; relevant contract/design links.>
+
+## Acceptance
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

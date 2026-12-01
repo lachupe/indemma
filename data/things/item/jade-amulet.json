@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small pendant of carved green stone shaped as a tree trunk, a thin pale silver rod passing through it into a fine chain with a clasp, the tree crown made of thin curving silver bands with small leaves of dull bluish metal, side view, plain light background.",
+   "category": "jewel",
+   "colours": [
+    "jade green",
+    "pale silver grey",
+    "muted steel blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The blue-leafed metal is not named, and the maker is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The jade is carefully cut into the shape of the trunk of a tree not more than two inches high. A light and solid metal pierces through the jade, forming the necklace and the clasp. The crown is of thin silvery bands and its blue leaves of another metal, giving it a very beautiful and desirable impression.",
+    "key": "jade amulet",
+    "keywords": [
+     "amulet",
+     "jade"
+    ],
+    "names": [
+     "a jade amulet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small pendant of carved green jade shaped as a tree trunk about two inches high. A thin silvery metal rod pierces it and continues into a fine necklace chain with a clasp. The crown is formed of thin silvery bands holding small leaves of a bluish metal.",
+   "material": [
+    "jade",
+    "silver",
+    "metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0edc611c46b2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cut into the shape of the trunk of a tree not more than two inches high",
+   "shown": "worn",
+   "size_m": [
+    0.05,
+    0.04,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes a jade trunk, a crown of silvery bands and leaves of a blue metal on a metal chain. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jade-amulet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jade amulet"
+ }
+}

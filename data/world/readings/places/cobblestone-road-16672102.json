@@ -1,0 +1,99 @@
+{
+ "prompt": "pr-1",
+ "place": "cobblestone-road-16672102",
+ "space": "space:cobblestone-road",
+ "bundle_hash": "f9b92da46bdd",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The ruin of a small human village near Weathertop: one walks in through the old gate onto the derelict cobbled square, which runs east to a dead-end street with a stone well. On the north side of the square stands the Fallen Inn, whose stairs lead straight up to a roofless guest room haunted by ghosts, a hidden door north leads a few stone steps down into a stone treasure room, and a hidden way leads down to the cellar.",
+ "kind": "village ruin",
+ "rooms": [
+  {
+   "key": "mume:12609965",
+   "name": "Cobblestone Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This must have once been the village square."
+  },
+  {
+   "key": "mume:12500847",
+   "name": "Fallen Inn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:9182102",
+   "name": "End of Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sits tidily in the centre of the road"
+  },
+  {
+   "key": "mume:5438634",
+   "name": "Secret Back Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls are made of stone"
+  },
+  {
+   "key": "mume:15132373",
+   "name": "Guest Room",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The roof\nhas long since fallen in"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12500847",
+   "exit": "up",
+   "to": "mume:15132373",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the stairs leading up to the rooms"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the stairs leading up to the rooms",
+   "The rooms themselves\nhaven't fared so well"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12609965",
+   "exit": "west",
+   "to": "Village Entrance",
+   "what": "the old battered gate in the crumbling village wall"
+  },
+  {
+   "room": "mume:12500847",
+   "exit": "down",
+   "to": "Cellar of the Fallen Inn",
+   "what": "a hidden way down the rotting steps to the cellar"
+  }
+ ],
+ "doubts": [
+  "Fallen Inn is flagged SUNDEATH but its text describes a standing hall with a floor, chairs and stairs and no fallen roof; decide whether to draw the hall roofless or treat the flag as the sun coming through the ruin.",
+  "The Cellar of the Fallen Inn lies outside this place though it is reached down from the inn; the drawing should keep it under the inn's footprint.",
+  "Secret Back Room lies 'down a few stone steps' behind the inn and is NO_SUNDEATH; it is read as a slightly sunk stone room at the inn's back (north), and a second look should decide whether it is a half-cellar under the inn instead.",
+  "MMapper draws the Guest Room one cell east of the Fallen Inn, but the stairs lead straight up to it; keep it over the inn hall.",
+  "The west exit to the Village Entrance carries a HIDDEN door flag although the Village Entrance text calls the gate the only simple entrance; check whether the gate should really be hidden."
+ ]
+}

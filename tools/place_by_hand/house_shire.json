@@ -1,0 +1,1109 @@
+{
+"about": "FEAT.271: the Shire wave, one row per building; edit `model` (a type of tools/house_models.py; stand-ins until the hobbit family exists), then run tools/house_waves.py --shire",
+"rows": [
+{
+"rooms": [
+"2176"
+],
+"name": "A Small Farmhouse",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.19,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2176",
+"front": "2175 north",
+"type": "Hobbit_Stone_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.23,
+"at": [
+135.0,
+-83.2
+],
+"how": "as it stands"
+},
+"size": [
+0.591,
+0.6
+],
+"model": "Hobbit_Stone_Cottage"
+},
+{
+"rooms": [
+"2217",
+"2219",
+"110143"
+],
+"name": "The Mayor's Office",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "a hand placed its room 2217 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2227"
+],
+"name": "A Ruined Cottage",
+"kind": "hut",
+"where": "in its room",
+"wave": "shire",
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.34,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its trial moved the doorstep's floor by 0.01 (limit 0.01)",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2247"
+],
+"name": "A Stone Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": "shire",
+"culture": "mannish",
+"state": "intact",
+"pad_move": 1.18,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its trial moved the doorstep's floor by 0.03 (limit 0.01)",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb"
+},
+{
+"rooms": [
+"2248"
+],
+"name": "A Wooden Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": "shire",
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.53,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "shares 2247's doorstep, whose floor its trial moved by 0.03 (limit 0.01)",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"2371"
+],
+"name": "The Weapons and Armour Shop",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": "shire",
+"culture": "hobbit",
+"state": "worn",
+"pad_move": 0.26,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its trial moved 48 floors round Tookbank by up to 0.30 (limit 0.01)",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2372"
+],
+"name": "Guards Post",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.04,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its trial moved Waymeet's floor by 0.02 (limit 0.01)",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2389"
+],
+"name": "A Large Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2389",
+"front": "2390 west",
+"type": "Large_Barn",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.03,
+"cut": 0.02,
+"at": [
+154.1,
+-78.0
+],
+"how": "as it stands"
+},
+"size": [
+0.455,
+0.8
+],
+"model": "Large_Barn"
+},
+{
+"rooms": [
+"2410",
+"2411"
+],
+"name": "A Wooden Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": "shire",
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2410",
+"front": "2408 north",
+"type": "Small_Cabin",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.01,
+"at": [
+157.0,
+-76.3238
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+],
+"model": "Small_Cabin"
+},
+{
+"rooms": [
+"2424"
+],
+"name": "Hobson's General Store",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.1,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:hobbitonsquare",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2425"
+],
+"name": "Heldor's Clothes Emporium",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:hobbitonsquare",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2429"
+],
+"name": "Tembur's Quality Pet Store",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.37,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:hobbitonsquare",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2459"
+],
+"name": "A Poor Smial",
+"kind": "house",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-2459",
+"front": "2458 east",
+"type": "Hobbit_Hole",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.01,
+"at": [
+162.6731,
+-73.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.346
+],
+"model": "Hobbit_Hole"
+},
+{
+"rooms": [
+"2461"
+],
+"name": "A Large Smial",
+"kind": "house",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:white-square",
+"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+},
+{
+"rooms": [
+"2464"
+],
+"name": "Post Office",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:white-square",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2473"
+],
+"name": "A Mill",
+"kind": "mill",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.14,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-mill-yard",
+"model": "res://assets/props/meshy-houses/Old_Mill.glb"
+},
+{
+"rooms": [
+"2480",
+"2481"
+],
+"name": "The Ivy Bush Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.1,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:the-green-dragon",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2482"
+],
+"name": "The Green Dragon",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.55,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:the-green-dragon",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"2527",
+"2531"
+],
+"name": "A Small Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.04,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:the-fields-of-scary",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"2800",
+"2804",
+"2805",
+"2806",
+"2811",
+"2814"
+],
+"name": "Small Hobbit Farm",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2800",
+"front": "1920 south",
+"type": "Hobbit_Long_Burrow",
+"others": [
+"1921 south",
+"2799 east",
+"2807 west",
+"2810 west"
+],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.62,
+"at": [
+175.0,
+-78.6456
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.291
+],
+"model": "Hobbit_Long_Burrow"
+},
+{
+"rooms": [
+"2803"
+],
+"name": "A Pig Pen",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.38,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2803",
+"front": "2799 south",
+"type": "Small_Shed",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.06,
+"cut": 0.24,
+"at": [
+174.0,
+-79.7078
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+],
+"model": "Small_Shed"
+},
+{
+"rooms": [
+"2825"
+],
+"name": "General Store",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-2825",
+"front": "2840 north",
+"type": "Hobbit_Stone_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.0,
+"at": [
+176.0,
+-83.2
+],
+"how": "as it stands"
+},
+"size": [
+0.591,
+0.6
+],
+"model": "Hobbit_Stone_Cottage"
+},
+{
+"rooms": [
+"2841"
+],
+"name": "The Taproom of the Tipsy Cat Tavern",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 1.38,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-2841",
+"front": "2840 east",
+"type": "Hobbit_Stone_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.12,
+"cut": 1.33,
+"at": [
+176.8,
+-84.0
+],
+"how": "as it stands"
+},
+"size": [
+0.591,
+0.6
+],
+"model": "Hobbit_Stone_Cottage"
+},
+{
+"rooms": [
+"2890"
+],
+"name": "Tuckborough Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-2890",
+"front": "2889 south",
+"type": "Barn",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.04,
+"at": [
+161.0,
+-85.85
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+],
+"model": "Barn"
+},
+{
+"rooms": [
+"2897"
+],
+"name": "Brenon Took's Shop of Pipes and Pipeweed",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-2897",
+"front": "2896 north",
+"type": "Hobbit_Stone_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.02,
+"at": [
+160.0,
+-84.2
+],
+"how": "as it stands"
+},
+"size": [
+0.591,
+0.6
+],
+"model": "Hobbit_Stone_Cottage"
+},
+{
+"rooms": [
+"2917",
+"2924"
+],
+"name": "A Rotten Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": "shire",
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.28,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2917",
+"front": "100523 south",
+"type": "Ruined_Cabin",
+"others": [],
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.38,
+"cut": 0.0,
+"at": [
+165.0,
+-91.7069
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+],
+"model": "Ruined_Cabin"
+},
+{
+"rooms": [
+"2920"
+],
+"name": "A Tree House",
+"kind": "house",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.13,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-2920",
+"front": "2921 south",
+"type": "Treehouse",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.14,
+"cut": 0.05,
+"at": [
+168.0,
+-91.7597
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.519
+],
+"model": "Treehouse"
+},
+{
+"rooms": [
+"3029",
+"102650",
+"102651",
+"102652"
+],
+"name": "In a Farm",
+"kind": "farm",
+"where": "in its room",
+"wave": "shire",
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.09,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "only some of its rooms are a space (space:an-elegant-kitchen): the rest would stay on the land",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb"
+},
+{
+"rooms": [
+"3079"
+],
+"name": "Old Captain's Home",
+"kind": "house",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-3079",
+"front": "3078 west",
+"type": "Hobbit_Thatched_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.05,
+"cut": 0.08,
+"at": [
+179.2291,
+-87.0
+],
+"how": "as it stands"
+},
+"size": [
+0.55,
+0.542
+],
+"model": "Hobbit_Thatched_Cottage"
+},
+{
+"rooms": [
+"3174"
+],
+"name": "Mushroom Market",
+"kind": "other",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:rushey",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"3177"
+],
+"name": "A Wise Old Hobbit's Home",
+"kind": "house",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:rushey",
+"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+},
+{
+"rooms": [
+"17240",
+"17241"
+],
+"name": "Fish Farm",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "hobbit",
+"state": "worn",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"display": "instance",
+"space": "space:house-17240",
+"front": "17243 north",
+"type": "Small_Shed",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.29,
+"cut": 0.0,
+"at": [
+187.0,
+-63.2922
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+],
+"model": "Small_Shed"
+},
+{
+"rooms": [
+"17700"
+],
+"name": "The Mathom-house",
+"kind": "house",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.13,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "a hand placed its room 17700 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"17722"
+],
+"name": "Inn Stables",
+"kind": "farm",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:the-green-dragon",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"17823"
+],
+"name": "Stables of the River Inn",
+"kind": "farm",
+"where": "in its room",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.02,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:rushey",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"18106",
+"18107",
+"18108"
+],
+"name": "River Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": "shire",
+"culture": "hobbit",
+"state": "worn",
+"pad_move": 0.01,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:rushey",
+"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"18120"
+],
+"name": "In a Small Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-18120",
+"front": "18112 east",
+"type": "Hobbit_Thatched_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.03,
+"at": [
+162.7709,
+-71.0
+],
+"how": "as it stands"
+},
+"size": [
+0.55,
+0.542
+],
+"model": "Hobbit_Thatched_Cottage"
+},
+{
+"rooms": [
+"99026"
+],
+"name": "A Very Small House",
+"kind": "house",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.04,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-99026",
+"front": "99025 north",
+"type": "Hobbit_Hole",
+"others": [
+"99028 west"
+],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.54,
+"at": [
+178.0,
+-74.3269
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.346
+],
+"model": "Hobbit_Hole"
+},
+{
+"rooms": [
+"108540"
+],
+"name": "Large Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-108540",
+"front": "114930 north",
+"type": "Large_Barn",
+"others": [
+"114937 west"
+],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.15,
+"at": [
+185.0,
+-62.1
+],
+"how": "as it stands"
+},
+"size": [
+0.455,
+0.8
+],
+"model": "Large_Barn"
+},
+{
+"rooms": [
+"110144"
+],
+"name": "Pawn Shop",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-110144",
+"front": "1881 south",
+"type": "Hobbit_Stone_Cottage",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.01,
+"cut": 0.35,
+"at": [
+135.0,
+-87.8
+],
+"how": "as it stands"
+},
+"size": [
+0.591,
+0.6
+],
+"model": "Hobbit_Stone_Cottage"
+},
+{
+"rooms": [
+"114942"
+],
+"name": "Lomek's Warm And Cozy Smial",
+"kind": "house",
+"where": "whole cell",
+"wave": "shire",
+"culture": "",
+"state": "",
+"pad_move": 0.14,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-114942",
+"front": "114941 north",
+"type": "Hobbit_Hole",
+"others": [],
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.19,
+"at": [
+133.0,
+-82.3269
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.346
+],
+"model": "Hobbit_Hole"
+}
+]
+}

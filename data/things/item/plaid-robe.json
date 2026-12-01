@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple full-length robe laid flat, front view, plain background. Loose shape with wide long sleeves, rough coarse woven wool, faded dull brown and grey-green plaid barely visible, some loose threads and thinner washed-out patches, plain without ornament.",
+   "category": "clothing",
+   "colours": [
+    "faded brown",
+    "dull grey-green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says the fabric lacks any pattern, which contradicts the name plaid."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "plaid robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "plaid"
+    ],
+    "names": [
+     "a plaid robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "Simple, loose, full-length everyday robes with wide sleeves. The cloth is rough and coarse. Loose threads and thin, washed-out patches show long use.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a1429366be8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives simple everyday robes of rough fabric, with loose threads and wear from many washings; that wear is taken over the 'flawless' condition. The plaid is kept only faintly, from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid robe"
+ }
+}

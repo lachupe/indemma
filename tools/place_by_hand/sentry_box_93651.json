@@ -1,0 +1,15 @@
+{
+ "name": "sentry-box-93651",
+ "who": "the user, 2026-12-01 (MAPEDIT.1320: \"use ready model show me in acceptance\")",
+ "rooms": [
+  {
+   "room": "map:93651",
+   "frame": "",
+   "evidence": "MAPEDIT.1320 (the user, 2026-12-01, of the options sheet for the sentry box: \"use ready model show me in acceptance\"; option 2, recommended): Inside a Small Stone Building on the Road to Tharbad is a small square guard post of grey stone, so it stands as the installed Stonewatch_Tower (square, plain), not the waves' Timbered_House. Undo: drop this line",
+   "fields": {
+    "house_model": "res://assets/town/meshy-mannish/Stonewatch_Tower.glb"
+   }
+  }
+ ],
+ "spaces": {}
+}

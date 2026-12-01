@@ -1,0 +1,21 @@
+{
+ "_about": "A VARIANT of the draft area goblin-slopes, from its place reading (goblin-slopes.json, pr-1): laid over the area's `place` with tools/pandora_place.py --area=goblin-slopes --draft --place=THIS --out=tests/fixtures/pandora_goblin-slopes.runs.json. The reading says all 22 rooms lie under the sky on one mountain and all five ways up run ALONG the ground, but gives no bearing from the text: three are MMapper's sheet (left unsaid here: the placer takes them from the sheet) and two it leaves open. So a HAND decided four things, where `tools/place_reading.py derive`'s rows alone would not place: (1) `moves`: the three Steep Slopes over the canyon stand two cells further east than Pandora draws them, or the eyrie's row, which the way up from them leads to, would stand in the path's cells; (2) the `rooms` that go with each way's far room (the eyrie's row; each summit alone), because the mountain is a loop and no way cuts it in two; (3) the northern summit stands south of the upper Steep Slope beside the eyrie (MMapper draws it on the diagonal); (4) the second way up to that summit, from the other Steep Slope, gets no row: the summit stands a step off it on the diagonal, and its way is a plain way up, no ledge.",
+ "moves": [
+  {"from": "mume:14907028", "exit": "d", "to": "mume:11581285", "by": [2, 0, 0],
+   "rooms": ["mume:2325168", "mume:11581285", "mume:568722"],
+   "why": "the ledge of three Steep Slopes over the canyon, two cells east: the eyrie's row, a way along the ground south of it, then stands clear of the path"}
+ ],
+ "runs": [
+  {"from": "mume:11581285", "exit": "u", "to": "mume:14907028",
+   "rooms": ["mume:14907028", "mume:509172", "mume:12201772"],
+   "why": "stated: attempting to climb the steep scree-covered slope"},
+  {"from": "mume:12201772", "exit": "u", "to": "mume:6146309",
+   "why": "implied: recuperate from the arduous climb"},
+  {"from": "mume:509172", "exit": "u", "to": "mume:6179053", "bearing": "s",
+   "rooms": ["mume:6179053"],
+   "why": "stated: continue your trudge upwards"},
+  {"from": "mume:6062549", "exit": "u", "to": "mume:16104795",
+   "rooms": ["mume:16104795"],
+   "why": "stated: climb down the mountain pretty easily"}
+ ]
+}

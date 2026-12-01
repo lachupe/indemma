@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain key of smooth clean black metal, ring shaped bow, straight shank, toothed bit, no wear or scratches, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The keys black metal shows no signs of use, it is smooth and clean.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "black metal key",
+    "keywords": [
+     "key",
+     "metal",
+     "black"
+    ],
+    "names": [
+     "a black metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A plain key of smooth, clean black metal with a ring bow, a straight shank and a toothed bit. It shows no wear or scratches.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "11d940f779a9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it is smooth and clean",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.025,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text says the black metal is smooth, clean and unused. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black metal key"
+ }
+}

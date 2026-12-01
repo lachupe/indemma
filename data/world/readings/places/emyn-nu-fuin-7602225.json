@@ -1,0 +1,1157 @@
+{
+ "prompt": "pr-1",
+ "place": "emyn-nu-fuin-7602225",
+ "space": "space:emyn-nu-fuin",
+ "bundle_hash": "c92e38c196f2",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "A tract of the Emyn-nu-Fuin round a fir-clad plateau: from the west a walker wades a sodden beech morass at its foot, crosses a blighted slope into a valley of rotting trees and the lightless forest floor of Mirkwood, and reaches the cracked cliff foot and shelves under the plateau's north and east faces. Inside the plateau a spider-haunted cave system climbs from a vast webbed cavern by a tunnel high in its wall to a dome, the head of an underground cataract and a chasm whose ledges lead up a crack onto the plateau top, under a tall shelf and a rocky plateau whose cliffs fall to the forest; below the cavern webbed tunnels reach a black subterranean river and the cataract's foot, from which switchbacks climb to a bear's den opening on the cliff foot. Apart from all this, and joined to it by no exit inside, a web of narrow canyons and crevices is cut deep beneath the forest floor, climbing south to a sunless chasm and north-east to a gully that comes up into the forest.",
+ "kind": "mountainside",
+ "rooms": [
+  {
+   "key": "mume:6172139",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a sodden morass in the centre of this valley"
+  },
+  {
+   "key": "mume:13629326",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "pitch-black water pooling in the depressions"
+  },
+  {
+   "key": "mume:831593",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the lowest depths of a broad valley"
+  },
+  {
+   "key": "mume:5315165",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "spreads over the forest floor"
+  },
+  {
+   "key": "mume:10767044",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Bulbous toadstools blanket the forest floor"
+  },
+  {
+   "key": "mume:2773614",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "light peeks through the distant, obscuring canopy"
+  },
+  {
+   "key": "mume:3810521",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground beneath the trunk is damp and marshy"
+  },
+  {
+   "key": "mume:14640495",
+   "name": "Mirkwood Morass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a soft and damp forest floor"
+  },
+  {
+   "key": "mume:3017193",
+   "name": "Narrowing Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "densely packed beeches that dominate the valley floor"
+  },
+  {
+   "key": "mume:12490198",
+   "name": "Sludge beneath a Cliff",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "it eventually meets the ground"
+  },
+  {
+   "key": "mume:4111717",
+   "name": "Protruding Ridges",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Long, narrow ridges protrude from a high escarpment"
+  },
+  {
+   "key": "mume:9994385",
+   "name": "Blighted Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the northern slope of the valley"
+  },
+  {
+   "key": "mume:9691779",
+   "name": "Sludge beneath a Cliff",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rest of the sky is blocked out"
+  },
+  {
+   "key": "mume:12387253",
+   "name": "Rotting Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The patchy canopy lets in more light"
+  },
+  {
+   "key": "mume:13203937",
+   "name": "Sludge beneath a Cliff",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A plateau hangs over the valley"
+  },
+  {
+   "key": "mume:12108503",
+   "name": "Rotting Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a clear view of the steep valley walls"
+  },
+  {
+   "key": "mume:5173421",
+   "name": "Sticky Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Silk strands dangle from the ceiling"
+  },
+  {
+   "key": "mume:1014696",
+   "name": "Rotting Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The floor is a sodden mass"
+  },
+  {
+   "key": "mume:14330645",
+   "name": "Vast, Webbed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "An enormous chamber cuts into the rock"
+  },
+  {
+   "key": "mume:6917806",
+   "name": "Forested Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "beneath the great canopy of Mirkwood"
+  },
+  {
+   "key": "mume:8729625",
+   "name": "Rotting Incline",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a steep slope which climbs to the south"
+  },
+  {
+   "key": "mume:935059",
+   "name": "Vast, Webbed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "covers the ceiling of the eastern end"
+  },
+  {
+   "key": "mume:4159389",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "made of grey-and-black speckled granite"
+  },
+  {
+   "key": "mume:12093604",
+   "name": "Shadowy Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Twisted trunks and sickly plants dot the forest floor"
+  },
+  {
+   "key": "mume:9087786",
+   "name": "Rubble-Clogged Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Ripped webs dangle from the ceiling of this tunnel"
+  },
+  {
+   "key": "mume:6853613",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a bulge in a long tunnel"
+  },
+  {
+   "key": "mume:1578568",
+   "name": "Twisted Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "in the dim light under the canopy"
+  },
+  {
+   "key": "mume:13368106",
+   "name": "Dark Secluded Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a low thickly-forested valley of the foothills"
+  },
+  {
+   "key": "mume:9586403",
+   "name": "Marred Dome",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "This chamber forms a rounded dome with smooth walls"
+  },
+  {
+   "key": "mume:5650027",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Droplets of water drip from the cavern ceiling"
+  },
+  {
+   "key": "mume:5745967",
+   "name": "Crowded Evergreen Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Dry stones covered in yellow lichen"
+  },
+  {
+   "key": "mume:5217600",
+   "name": "Gloomy Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the impregnable forest canopy looming high above"
+  },
+  {
+   "key": "mume:2850713",
+   "name": "Baleful Blackened Glade",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:5111450",
+   "name": "Bottom of a Chasm",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Sheer rock walls flank a narrow crevice bottom"
+  },
+  {
+   "key": "mume:896851",
+   "name": "Subterranean Cataract",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "a recess at the eastern end of a round dome"
+  },
+  {
+   "key": "mume:9767875",
+   "name": "By a Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "broadens into a large chamber"
+  },
+  {
+   "key": "mume:2699539",
+   "name": "Thickly Forested Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Gnarled ancient trees grow evenly spaced inside a vast valley"
+  },
+  {
+   "key": "mume:239378",
+   "name": "Dark Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Rotting vegetation covers the forest floor"
+  },
+  {
+   "key": "mume:8360656",
+   "name": "Steep Wooded Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A treacherous forested slope rises to the west"
+  },
+  {
+   "key": "mume:12272950",
+   "name": "Bottom of a Chasm",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "obscures the distant ceiling"
+  },
+  {
+   "key": "mume:2248952",
+   "name": "Subterranean Cataract",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Subterranean Cataract"
+  },
+  {
+   "key": "mume:4542363",
+   "name": "By a Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Black moss covers the walls of this tunnel"
+  },
+  {
+   "key": "mume:7562343",
+   "name": "Tangled Woodland",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the forest floor appears to descend"
+  },
+  {
+   "key": "mume:14890514",
+   "name": "Two Stone Spires",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a lightly wooded slope"
+  },
+  {
+   "key": "mume:11728031",
+   "name": "Foot of a Ridge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "looming over a level valley"
+  },
+  {
+   "key": "mume:7961788",
+   "name": "Slippery Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "a narrow breach in the ceiling"
+  },
+  {
+   "key": "mume:3136579",
+   "name": "Isolated Nest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a niche in the cliff wall"
+  },
+  {
+   "key": "mume:11492130",
+   "name": "By a Subterranean Cataract",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "pours from a gaping hole in the roof"
+  },
+  {
+   "key": "mume:8547570",
+   "name": "By a Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:By a Subterranean River"
+  },
+  {
+   "key": "mume:6431676",
+   "name": "Depression in a Dark Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "sparse amid a gloomy depression"
+  },
+  {
+   "key": "mume:6742471",
+   "name": "Precarious Overhang",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A rugged slab of rock juts from a mountainside"
+  },
+  {
+   "key": "mume:8786995",
+   "name": "Ledge Skirting a Chasm",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 3,
+   "basis": "implied",
+   "quote": "the edge of a vast chamber"
+  },
+  {
+   "key": "mume:4171345",
+   "name": "By a Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "mirrored by the cavern ceiling which rises"
+  },
+  {
+   "key": "mume:15894929",
+   "name": "By Subterranean Rapids",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:1651564",
+   "name": "Forested Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "along the forest floor"
+  },
+  {
+   "key": "mume:4196977",
+   "name": "Beneath Fractured Precipices",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A sheer rock wall to the west"
+  },
+  {
+   "key": "mume:12599566",
+   "name": "Fir-Clad Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 4,
+   "basis": "stated",
+   "quote": "Tall fir trees tower over this rugged plateau"
+  },
+  {
+   "key": "mume:4033501",
+   "name": "Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "weaves back and forth along natural veins in the rock"
+  },
+  {
+   "key": "mume:13170325",
+   "name": "Beneath Fractured Precipices",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A broad shelf cuts westward"
+  },
+  {
+   "key": "mume:2740398",
+   "name": "Spacious Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This broad cavern is littered"
+  },
+  {
+   "key": "mume:11643039",
+   "name": "Fir-Clad Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 4,
+   "basis": "stated",
+   "quote": "This region of the plateau"
+  },
+  {
+   "key": "mume:6372621",
+   "name": "Fir-Clad Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 4,
+   "basis": "stated",
+   "quote": "This uplift in the land gazes west"
+  },
+  {
+   "key": "mume:954341",
+   "name": "Spacious Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "sits in a dark corner of a cave"
+  },
+  {
+   "key": "mume:268814",
+   "name": "Beneath Fractured Precipices",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Crumbling cliffs surround a dense copse of beeches"
+  },
+  {
+   "key": "mume:14717465",
+   "name": "Beneath Fractured Precipices",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A broad, level shelf runs along the base"
+  },
+  {
+   "key": "mume:2824562",
+   "name": "Fir-Clad Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 4,
+   "basis": "implied",
+   "quote": "the shelf above this plateau"
+  },
+  {
+   "key": "mume:12876487",
+   "name": "Fir-Clad Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 4,
+   "basis": "stated",
+   "quote": "Short, steep cliffs rim this region of the plateau"
+  },
+  {
+   "key": "mume:16348181",
+   "name": "Rocky Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 5,
+   "basis": "implied",
+   "quote": "Huge slabs of rock sit on the cliff edges"
+  },
+  {
+   "key": "mume:16738938",
+   "name": "Rocky Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 5,
+   "basis": "stated",
+   "quote": "The rocky plateau ends in sheer drops"
+  },
+  {
+   "key": "mume:709980",
+   "name": "Tall Shelf",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 5,
+   "basis": "stated",
+   "quote": "flanked by steep drop-offs to north and south"
+  },
+  {
+   "key": "mume:10175438",
+   "name": "Tall Shelf",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 5,
+   "basis": "stated",
+   "quote": "This wide shelf of rock is concave"
+  },
+  {
+   "key": "mume:2401926",
+   "name": "Bottom of a Black Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "winds its way through the bottom of a large canyon"
+  },
+  {
+   "key": "mume:7021917",
+   "name": "Canyon Crossroads",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The rough walls of a deep canyon"
+  },
+  {
+   "key": "mume:12872939",
+   "name": "Steep Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "imposing walls close in to form a narrow passage"
+  },
+  {
+   "key": "mume:15374265",
+   "name": "Canyon Floor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the base of the canyon walls"
+  },
+  {
+   "key": "mume:12905228",
+   "name": "Wet, Humid Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "grows along the sides of the canyon"
+  },
+  {
+   "key": "mume:6428479",
+   "name": "Rough Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Rugged rock walls are adorned with thick vegetation"
+  },
+  {
+   "key": "mume:5399152",
+   "name": "Covered Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The tall jagged walls of the canyon race ever upward"
+  },
+  {
+   "key": "mume:9918759",
+   "name": "Bend in a Humid Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the canopy above is still visible between them"
+  },
+  {
+   "key": "mume:12227775",
+   "name": "Dark Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a canyon's narrow opening above"
+  },
+  {
+   "key": "mume:7844593",
+   "name": "Widening Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "grow thick along the ravine floor"
+  },
+  {
+   "key": "mume:412692",
+   "name": "Humid Narrow Crevice",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the meagre slit of visible forest canopy"
+  },
+  {
+   "key": "mume:3253618",
+   "name": "Sunless Chasm",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "nearly vertical walls towering upward"
+  },
+  {
+   "key": "mume:7329434",
+   "name": "Bottom of a Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The cavernous walls of this steep ravine"
+  },
+  {
+   "key": "mume:14231267",
+   "name": "Swampy Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "leans precariously against the west wall"
+  },
+  {
+   "key": "mume:7139012",
+   "name": "Deep Fissure",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A wide and deep crevice cleaving the hard bedrock"
+  },
+  {
+   "key": "mume:15433905",
+   "name": "Ravine Opening",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The walls of a large ravine grow wider near its top"
+  },
+  {
+   "key": "mume:16040634",
+   "name": "Bog in the Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the wet, muddy floor of the deep crevice"
+  },
+  {
+   "key": "mume:912213",
+   "name": "Narrowing Gully",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Steep slippery stone walls converge inward from above"
+  },
+  {
+   "key": "mume:3545897",
+   "name": "Deep Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "toward a narrow gap in the forest floor above"
+  },
+  {
+   "key": "mume:12120291",
+   "name": "Overhung Crevice",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a deep crevice that gouges suddenly"
+  },
+  {
+   "key": "mume:671317",
+   "name": "Enclosed Gully",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A great forested crack in the form of a gully"
+  },
+  {
+   "key": "mume:3090426",
+   "name": "Gully Slope",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "exposing large roots in the earthen walls of a gully"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4159389",
+   "exit": "up",
+   "to": "mume:14330645",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a vast chamber that lies above it"
+  },
+  {
+   "from": "mume:935059",
+   "exit": "up",
+   "to": "mume:9087786",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "there is a dark tunnel that leads upward"
+  },
+  {
+   "from": "mume:1014696",
+   "exit": "south",
+   "to": "mume:8729625",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steep slope which climbs to the south"
+  },
+  {
+   "from": "mume:2248952",
+   "exit": "up",
+   "to": "mume:896851",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "cascades downward on its way"
+  },
+  {
+   "from": "mume:12272950",
+   "exit": "up",
+   "to": "mume:7961788",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "against a ledge on the northern wall"
+  },
+  {
+   "from": "mume:2248952",
+   "exit": "down",
+   "to": "mume:11492130",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "pours from a gaping hole in the roof"
+  },
+  {
+   "from": "mume:8786995",
+   "exit": "up",
+   "to": "mume:12599566",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a crack that leads upward"
+  },
+  {
+   "from": "mume:4171345",
+   "exit": "up",
+   "to": "mume:4033501",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "To the east the cavern floor climbs suddenly"
+  },
+  {
+   "from": "mume:4196977",
+   "exit": "north",
+   "to": "mume:13170325",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "crashed their way to the forest floor below"
+  },
+  {
+   "from": "mume:268814",
+   "exit": "south",
+   "to": "mume:13170325",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "mediator between the plateau and a valley to the north"
+  },
+  {
+   "from": "mume:16348181",
+   "exit": "east",
+   "to": "mume:4196977",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "the precipice that stretches to the east and south"
+  },
+  {
+   "from": "mume:16738938",
+   "exit": "east",
+   "to": "mume:13170325",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "ends in sheer drops to the north and east"
+  },
+  {
+   "from": "mume:709980",
+   "exit": "north",
+   "to": "mume:14717465",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "flanked by steep drop-offs to north and south"
+  },
+  {
+   "from": "mume:10175438",
+   "exit": "south",
+   "to": "mume:12599566",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "step-like rock formations climb up to a rugged shelf"
+  },
+  {
+   "from": "mume:2401926",
+   "exit": "up",
+   "to": "mume:12872939",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a large canyon that rises to the south"
+  },
+  {
+   "from": "mume:12872939",
+   "exit": "up",
+   "to": "mume:6428479",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Uncounted stones fill the bottom of a steep incline"
+  },
+  {
+   "from": "mume:5399152",
+   "exit": "up",
+   "to": "mume:7844593",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:mm"
+  },
+  {
+   "from": "mume:15433905",
+   "exit": "up",
+   "to": "mume:912213",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the trail that leads upward precariously slippery"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "its lofty ceiling soaring dozens of yards",
+   "a crack that leads upward",
+   "A gaping rent scars the centre of the plateau",
+   "a large canyon that rises to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6172139",
+   "exit": "west",
+   "to": "Forested Valley",
+   "what": "the morass valley's floor running on west into beech forest"
+  },
+  {
+   "room": "mume:5745967",
+   "exit": "down",
+   "to": "Small Cave",
+   "what": "a door down into a small cave under lichen-covered stones"
+  },
+  {
+   "room": "mume:6431676",
+   "exit": "south",
+   "to": "Webbed Recess",
+   "what": "a dark narrow webbed gap burrowing into the earth"
+  },
+  {
+   "room": "mume:12876487",
+   "exit": "east",
+   "to": "Sheltered Cranny",
+   "what": "a hidden door behind a pile of felled firs into a rock shelter under a slab"
+  },
+  {
+   "room": "mume:16348181",
+   "exit": "down",
+   "to": "Sheltered Tunnel",
+   "what": "a way down from the plateau into a short broad tunnel looking over the plateau's edge"
+  },
+  {
+   "room": "mume:7021917",
+   "exit": "west",
+   "to": "Threaded Tunnel",
+   "what": "a hole gaping in the canyon's western wall into a webbed tunnel"
+  },
+  {
+   "room": "mume:12872939",
+   "exit": "west",
+   "to": "Carved Hollow",
+   "what": "a cleft in the canyon's west wall, a small hollow"
+  },
+  {
+   "room": "mume:7844593",
+   "exit": "north",
+   "to": "Layered Alcove",
+   "what": "a natural overhang in the ravine's north wall, a recess of layered strata"
+  },
+  {
+   "room": "mume:14231267",
+   "exit": "east",
+   "to": "Subterranean Passageway",
+   "what": "a rounded tunnel entrance in the canyon's eastern wall"
+  },
+  {
+   "room": "mume:3090426",
+   "exit": "up",
+   "to": "Forest in the Hills",
+   "what": "the head of the gully, climbing out onto the forest floor"
+  },
+  {
+   "room": "mume:11643039",
+   "exit": "",
+   "to": "Ledge above a Plateau",
+   "what": "down an unstable scree slope from a ledge onto the plateau, one way"
+  },
+  {
+   "room": "mume:14640495",
+   "exit": "",
+   "to": "Crest of a Ridge",
+   "what": "down from a ridge crest into the morass, one way"
+  },
+  {
+   "room": "mume:1651564",
+   "exit": "",
+   "to": "Tall Hills in a Tangled Forest",
+   "what": "from tall forested hills into the valley floor, one way"
+  },
+  {
+   "room": "mume:7139012",
+   "exit": "",
+   "to": "Canyon-riddled Mountains",
+   "what": "down mossy boulders into the deep fissure, one way"
+  }
+ ],
+ "doubts": [
+  "The canyon system (Bottom of a Black Canyon to Gully Slope, 22 rooms) has no exit inside joining it to the rest, so its levels (-3 to -1) are set only against the forest floor its walls describe above, not against the morass; a second look should place it from the outside rooms that lead into it.",
+  "The canyon rooms have no sun flag and all describe the forest canopy hanging over a narrow top, so they are drawn as ravines; whether the Sunless Chasm and Covered Canyon, which say no light reaches them, should be roofed instead is open.",
+  "The Baleful Blackened Glade is NO_SUNDEATH but its text is a forest glade under branches; it is drawn as a ravine by the rule for a sunless forest, not by anything it says.",
+  "The cave system's levels are an order taken from the ways (the cavern at the morass's level, the dome and chasm two storeys up, the river one down); how high the Rubble-Clogged Tunnel stands over the cavern and the crack over the ledges is not said in numbers.",
+  "The Subterranean Cataract's slab sits a storey under the dome, yet its tunnel leads north to the Isolated Nest, an eyrie that looks over the blighted valley far below; the nest is given the slab's level, above the forest floor, and the drop from the dome to the slab may be smaller than a storey.",
+  "The way down from the cataract slab to its foot is CLIMB but has no way back; it is written as a fall, and might be a one-way climb drawn over.",
+  "Precarious Overhang hangs above a charred valley far below yet joins the cliff foot and the Foot of a Ridge by level exits; it is kept at the forest floor's level, and the charred valley it overhangs is no room of the place.",
+  "Protruding Ridges (SUNDEATH) and the Rotting Incline stand on ridges and slopes above the morass and the rotting valley; only the incline has a way that says it climbs, so the ridges' height is left at the valley's.",
+  "Beneath Fractured Precipices north of the cliff foot and the shelf west of it are put a storey above the forest floor from 'a steep dropoff several dozen feet' and the boulders crashing to the forest floor below; the steps between them and the cliff foot are not walked in the text.",
+  "The Rubble-Clogged Tunnel and the Marred Dome show chisels, a hammer and rock torn from the wall, so their natural tunnel was dug through by hands at that point; they are written natural."
+ ]
+}

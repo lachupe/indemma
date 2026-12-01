@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "A swarthy hillman warrior, full body, neutral A-pose, plain background. Black hair and a rough black beard, weathered dark face. Belted tunic of coarse brown wool, grey fur cloak, dark leather leggings bound with thongs, rawhide shoes. He holds an iron-headed spear and a round wooden shield with a leather rim. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "iron-headed spear",
+    "round wooden shield"
+   ],
+   "clips": [
+    "attack_thrust",
+    "block"
+   ],
+   "colours": [
+    "coarse brown wool",
+    "grey wolf fur",
+    "dark leather",
+    "dull iron",
+    "peat brown"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "swarthy dunlending warrior",
+    "names": [
+     "A swarthy Dunlending warrior"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A swarthy Dunlending warrior is here, guarding his village against intruders."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion"
+    ]
+   },
+   "look": "A swarthy, dark-haired hillman with a rough black beard and a weathered face. He wears a belted tunic of coarse brown wool, a fur cloak over his shoulders and leather leggings bound with thongs. He holds a spear and a round wooden shield and stands like a watchful village guard. Use today's poacher body recoloured, with the fur cloak, spear and shield added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4675a48a215d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A swarthy Dunlending warrior is here, guarding his village against intruders.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls him a swarthy warrior guarding his village, which matches the lore of the dark-haired Dunland hill-folk in wool and furs. The poacher body fits, and it needs only the dress and arms."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swarthy-dunlending-warrior",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/swarthy-dunlending-warrior-model",
+   "sha256": "4b1ecec1062056c6c70dd047bd6ec553e78e6bde1744730d6550e4e07c51f245",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swarthy dunlending warrior"
+ }
+}

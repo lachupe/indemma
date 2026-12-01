@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain straight double-edged steel longsword, long blade with a central fuller, simple straight iron crossguard, sturdy grip wrapped in dark brown leather, round iron pommel, no ornament, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bree cityguard (man)",
+     "bree guard's quartermaster (man)",
+     "dwarven soldier (dwarf)",
+     "elven guard (elf)",
+     "elven hunter (elf)",
+     "elven lieutenant (elf)",
+     "kevlar the armourer (?)",
+     "ranger (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.2,
+    "description": "The sword has a long straight blade, a strong hilt and a sturdy grip.",
+    "identify": "metal slashing weapon",
+    "key": "longsword",
+    "keywords": [
+     "longsword",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a longsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 204
+   },
+   "kit": "sword",
+   "look": "A long, straight, double-edged steel blade with a plain crossguard and a strong hilt. The sturdy grip is wrapped in leather and capped with a round pommel. It is new and clean, with no ornament.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "087ea73a64f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sword has a long straight blade, a strong hilt and a sturdy grip.",
+   "shown": "at belt",
+   "size_m": [
+    1.0,
+    0.18,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "It is a plain longsword carried by guards of many peoples, so the stock sword kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:longsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "longsword"
+ }
+}

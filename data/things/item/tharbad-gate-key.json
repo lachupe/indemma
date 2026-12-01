@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge plain iron key, 30 cm long, laid flat, side view, plain background. A heavy round ring bow, a long thick round shank, and a large blocky bit with square teeth. Dark hammered iron with no decoration and patches of brown rust. Low-poly.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "rust brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "six pounds"
+    },
+    "description": "This huge key is wrought in dark iron, and lacks all kinds of ornaments.",
+    "flags": [
+     "Rentable key"
+    ],
+    "identify": "key",
+    "key": "tharbad gate key",
+    "keywords": [
+     "key",
+     "tharbad",
+     "gate-key"
+    ],
+    "names": [
+     "a Tharbad gate key"
+    ],
+    "now": {},
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A huge plain key forged from dark iron. It has a heavy ring bow, a long thick round shank and a large square-toothed bit. There is no ornament, only hammer marks and some rust.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b4208dbeb9dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This huge key is wrought in dark iron, and lacks all kinds of ornaments",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.09,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text says it is huge, of dark iron and without ornament; six pounds suggests about 30 cm. A key stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tharbad-gate-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tharbad gate key"
+ }
+}

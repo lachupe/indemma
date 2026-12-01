@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "spider",
+   "basis": "stated",
+   "brief": "Enormous dark spider, huge bloated black abdomen, eight massive thick legs covered with coarse dull brown hair, huge gaping fanged jaws, low crouching stance, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "crawl"
+   ],
+   "colours": [
+    "pitch black",
+    "dull brown bristle",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "great, dark spider",
+    "mumedb": {
+     "alignment": "Evil",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Its huge jaws gape at you, ready to crush your body and devour its precious fluids. Eight hairy legs of massive\nproportion jut out from its enormous body. Judging by the pure size and tenacity of this spider it is possible that\nthis may be a descendant of none other than the mighty Ungoliant herself.",
+     "kind": "multipede",
+     "level": "16",
+     "sex": "female"
+    },
+    "names": [
+     "A great, dark spider",
+     "a great, dark spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "notable theddins-mines-spider",
+     "model": "quaternius/enemies/Spider.glb",
+     "smob": true
+    },
+    "race": "spider",
+    "room": [
+     "A great, dark spider advances toward you from the shadows."
+    ],
+    "side": "neutral"
+   },
+   "look": "An enormous dark spider with a bloated body and huge gaping jaws. Its eight massive legs are thick with coarse hair, and its hide is black with dull brown bristles. It advances low out of the shadows.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "37986f83423f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Eight hairy legs of massive proportion jut out from its enormous body.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives huge jaws, massive hairy legs and an enormous body, a brood of Ungoliant; as a super mob it needs more than the small generic pack spider."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-dark-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great, dark spider"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat, smooth fabric with a soft sheen, small check pattern of deep red and dull gold squares, straight cut ends, plain fabric with no ornament, top view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "deep red",
+    "dull gold",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the chequer are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "chequered silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "chequered"
+    ],
+    "names": [
+     "a chequered silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk with a soft sheen, woven in a chequer of two colours. It is worn knotted about the waist with the ends hanging loose, and it shows little wear.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "37fad9b6c100",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    0.12,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The game makes it a belt-slot item, and its text calls it long, sleek, shiny silk; the name gives the chequer. It is modelled as a sash worn at the waist."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered silken sash"
+ }
+}

@@ -1,0 +1,90 @@
+---
+id: "MAPEDIT.1196"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "2fb9b1669260945bbc37dafef65da532"
+requested_at: "2026-11-25T22:44:41Z"
+---
+
+# MAPEDIT.1196 — add this room to the western instance
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "6923",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "6923"
+  },
+  "created_at": "2026-11-25T22:44:41Z",
+  "description": "add this room to the western instance",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "2fb9b1669260945bbc37dafef65da532",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          341,
+          -77
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          341,
+          -77,
+          0.156521797180176
+        ]
+      },
+      "key": "mume:7042586",
+      "map_id": "6923",
+      "mmapper_cell": [
+        341,
+        -71,
+        0
+      ],
+      "name": "Dark Dip in the Valley"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:44:46.488Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): tried (space:entrance-to-a-dreadful-cave plus 6923, front 5926 down): the space refits, the Very Steep Passage 119854 falls off its way down (exit no longer meets) and the front becomes a 0.31 stairwell; needs layout work, not simple. Not staged.
+
+Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open: needs layout work, not a line (see the 11-27 handoff: adding 6923 to space:entrance-to-a-dreadful-cave refits the space and drops Very Steep Passage 119854's way down). (The question is under `## Question for the user`.)
+
+## Question for the user
+
+Is the western instance the Dreadful Cave's (space:entrance-to-a-dreadful-cave)?

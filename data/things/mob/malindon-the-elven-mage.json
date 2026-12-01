@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A pudgy old elf scholar, standing in a neutral A-pose, full body. Round jovial face, pointed ears, white beard, long grey hair. Long plain dove-grey wool robe, plain blue-grey cloak over the shoulders, simple leather sandals, a plain ring on one finger. A short wooden walking staff in one hand and an old leather-bound book in the other. Low-poly game model, plain background.",
+   "build": "stocky",
+   "carries": [
+    "small walking staff",
+    "old book"
+   ],
+   "clips": [
+    "read",
+    "cast",
+    "attack_staff"
+   ],
+   "colours": [
+    "dove grey wool",
+    "undyed linen",
+    "muted blue-grey",
+    "worn leather brown"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.82,
+   "input": {
+    "key": "malindon the elven mage",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A jovial and somewhat pudgy old elf stands before you and he even has a beard. He wears a long robe and carries a small\nstaff. He almost looks too friendly to be able to teach you much, but his skills and knowledge might surprise you.",
+     "gear": [
+      "a walking stick (held)",
+      "a plain shirt (worn on body)",
+      "a plain cloak (worn about body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "Malindon the elven mage"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable malindon",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "guildmaster",
+      "title": "Malindon"
+     }
+    },
+    "race": "elf",
+    "room": [
+     "Malindon the elven mage is here reading over some old texts."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A jovial, somewhat pudgy old elf, which is unusual for his people, with a round kindly face, a white beard and long grey hair. He wears a long plain grey robe over a shirt and pants, a plain cloak, sandals and a simple ring, and carries a small walking staff. He seems friendly and bookish and often holds an old text.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cc201b9e52e9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A jovial and somewhat pudgy old elf stands before you and he even has a beard. He wears a long robe and carries a small staff.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description of a pudgy, bearded old elf in a robe with a staff clearly contradicts the slim archer used for him today. A man-shaped figure in clothes calls for a new model through meshy."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:malindon-the-elven-mage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "malindon the elven mage"
+ }
+}

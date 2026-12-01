@@ -1,0 +1,83 @@
+{
+	"name": "rivendell-mapedit33-step2",
+	"who": "the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")",
+	"queries": [
+		{
+			"frame": "space:rivendell-2",
+			"box": [
+				380.0,
+				-40.0,
+				410.0,
+				0.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:105228",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				396.75,
+				-5.25,
+				1.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				397.0,
+				0.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33 step 2: A High, White Bridge a storey over the west half of The High Garden (105221), whose words say \"To the east, the archway transforms into narrow stairs which lead steeply upwards. The ground below ... is at least twenty yards below\": its way down meets the garden; MMapper drew it five cells north (397,0). Undo: drop this line"
+		},
+		{
+			"room": "map:105229",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.25,
+				-4.75,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.5
+			],
+			"was": [
+				398.0,
+				0.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33 step 2: The Curving Bridge east of A High, White Bridge (105228), a storey up, running north over the garden's east half and Elsurion's Ivy-draped Balcony to the south half of the Winding Building (105224), where its stair comes down (\"The bridge descends a bit while curving towards the north until it finally ends at a small, flowered platform where a relatively steep stair leads downwards\"; the building: \"A steep stair rises towards the south ... towards a curving bridge\"); MMapper drew it four cells further north (398,0). Undo: drop this line"
+		},
+		{
+			"room": "map:110148",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.0,
+				-3.75,
+				1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				397.0,
+				-4.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33 step 2: Sylvari's House of Meditation keeps the north half of the storey over the Winding Building (105224), still west of The Tower of the North (110119) it opens to; the south half is the Curving Bridge's (105229) landing. Undo: drop this line"
+		}
+	],
+	"watch": [
+		105221,
+		105224,
+		110069,
+		110070,
+		105253,
+		110119,
+		110148
+	]
+}

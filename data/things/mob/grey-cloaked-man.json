@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Lean man in a long hooded grey wool cloak, hood up and shading a weathered stubbled face, plain dark wool tunic and trousers, worn brown leather boots and belt, long knife in a sheath at the hip, cloak wrapped close around the body, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "sneak",
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed grey wool",
+    "dark brown leather",
+    "charcoal",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is not clear whether he is a ranger, a spy or a brigand; the look keeps to the cloak and leaves that open."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "grey-cloaked man",
+    "names": [
+     "A grey-cloaked man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A man walks stealthily here, enshrouded in a grey woollen cloak."
+    ],
+    "zones": [
+     "the Ettenmoors"
+    ]
+   },
+   "look": "A lean man of ordinary height, wrapped in a long grey woollen cloak with the hood drawn up so his face is half hidden. Under it he wears plain dark wool and worn leather boots, with a long knife at his belt. He moves softly and keeps low, like a watcher or a scout on the moors.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e737a1fc64ef",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A man walks stealthily here, enshrouded in a grey woollen cloak.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line names only the stealthy walk and the grey wool cloak, so the blacksmith matched by name is wrong and he needs his own cloaked figure."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-cloaked-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey-cloaked man"
+ }
+}

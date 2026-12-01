@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small raw chunk of dark red veiny meat lying flat, blood seeping from the middle, ragged bits of white fatty tissue hanging from the edges, rough cut, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "crimson",
+    "white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The small piece of meat is dark red and veiny. Blood can be seen seeping from the middle and bits of white, fatty tissue are hanging off the outer edges.",
+    "identify": "food",
+    "key": "small piece of raw bear meat",
+    "keywords": [
+     "meat",
+     "small",
+     "raw",
+     "piece",
+     "bear-meat"
+    ],
+    "names": [
+     "a small piece of raw bear meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A small raw chunk of dark-red, veiny bear meat. Blood seeps from its middle, and bits of white fatty tissue hang off the outer edges. It is fresh and rough-cut.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "942f23898a11",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark red and veiny",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description is explicit: dark red, veiny meat with fatty tissue hanging off. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-raw-bear-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of raw bear meat"
+ }
+}

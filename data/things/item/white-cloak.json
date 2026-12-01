@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain cloak of off-white wool cloth, hanging straight from the shoulders to ankle length, simple gathered neckline closed with a thin cord tie, neat even seams, straight hem, soft heavy folds, no decoration, shown upright from the back as if worn, plain grey background",
+   "category": "cloak",
+   "colours": [
+    "off-white",
+    "pale cream",
+    "light grey shadow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard (man)",
+     "grey-haired elf (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "white cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "white"
+    ],
+    "names": [
+     "a white cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A plain, large cloak of white wool cloth that hangs from the shoulders to just above the ankles. It has a simple gathered neckline closed by a plain cord tie, even and well-sewn seams, and a straight hem. It is clean and new, with only a soft off-white tone to the cloth.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b0806e8ffa30",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "designed to stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a well-sewn shoulder-to-ankle cloak with no device, so a plain white cloth cloak fits. It is carried by Bree guards and elves alike, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white cloak"
+ }
+}

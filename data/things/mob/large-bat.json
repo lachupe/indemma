@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "stated",
+   "brief": "A large bat, side view, full body, wings spread, plain background. It has short dark brown fur and broad grey-black leathery wings about one metre across. Its ears are large, its face snub, its teeth small and sharp, and it has clawed feet. Low-poly, matte, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hang",
+    "attack_bite"
+   ],
+   "colours": [
+    "dark brown-black",
+    "leathery grey",
+    "dull pink inner ears"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "large bat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This bat is very large and strong! Its short, dark fur helps it sneak around dark areas. It must find plenty of good\nfood in this area if it stays here. It is quite willing to attack large foes, such as people, to get fresh meat.",
+     "kind": "bird",
+     "level": "4",
+     "sex": "neuter"
+    },
+    "names": [
+     "A large bat",
+     "a large bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A large bat is here, hanging in the darkness."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Moria",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A large, strong bat with short dark fur, broad leathery wings about a metre across, big ears and a snub face with sharp teeth. It hangs upside down in the dark, and swoops down to bite.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "faa7e8a7bc6c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bat is very large and strong! Its short, dark fur",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette for it today. The description says it is very large, with short, dark fur."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large bat"
+ }
+}

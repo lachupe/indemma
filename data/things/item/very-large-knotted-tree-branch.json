@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very long knotted tree branch, side view, laid flat on a plain background. Nearly straight with a slight curve, covered in many knots. A thick base with a jagged splintered broken end showing pale raw wood, tapering to a narrower tip. Rough patchy dark grey-brown bark.",
+   "category": "weapon",
+   "colours": [
+    "dark grey-brown",
+    "pale raw wood",
+    "mossy brown"
+   ],
+   "condition": "used",
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "average",
+     "damage": "massive",
+     "defending": "awful",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "crushing",
+     "weight_words": "twelve pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 14.0,
+    "description": "This very large branch has been ripped from a tree. It is almost eight feet long, making it difficult to swing one-handed. Its base is splintered where it was broken off and is much thicker than the tip. Almost straight, this branch is slightly curved and covered with numerous knots.",
+    "flags": [
+     "Eff vs metal/spirit",
+     "Non-enchantable"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "very large knotted tree-branch",
+    "keywords": [
+     "branch",
+     "knotted",
+     "large",
+     "tweapon"
+    ],
+    "names": [
+     "a very large knotted tree-branch"
+    ],
+    "now": {},
+    "type": "Wood crushing weapon",
+    "weight": 522
+   },
+   "kit": "club",
+   "look": "An almost eight-foot branch, nearly straight with a slight curve, covered in many knots and knobs. It is much thicker at the base, where it is splintered from being broken off, and narrows toward the tip. The bark is rough and patchy.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e8e5dfdbde29",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its base is splintered where it was broken off",
+   "shown": "in hand",
+   "size_m": [
+    2.4,
+    0.25,
+    0.22
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length, the splintered thick base, the slight curve and the knots. It needs its own raw-wood model rather than the stock club."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:very-large-knotted-tree-branch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "very large knotted tree-branch"
+ }
+}

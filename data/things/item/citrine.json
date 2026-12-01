@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round faceted yellow gemstone with pale amber tints on some facets, side view, plain white background",
+   "category": "jewel",
+   "colours": [
+    "yellow",
+    "pale amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This faceted round jewel is yellow, yet it features with many small colour variations depending on the angle of light that hits it, or lack thereof.",
+    "key": "citrine",
+    "keywords": [
+     "citrine",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a citrine"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small, round, faceted yellow gem. Its colour shifts slightly from facet to facet as the light changes.",
+   "material": [
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9e3b76110b67",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This faceted round jewel is yellow",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.02,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text gives a faceted, round, yellow jewel. It is treasure kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:citrine",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "citrine"
+ }
+}

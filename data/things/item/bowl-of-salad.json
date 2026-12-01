@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round wooden bowl, three-quarter view, plain background. It is filled with crisp green lettuce leaves, small sliced orange carrots and little red tomatoes.",
+   "category": "other",
+   "colours": [
+    "green",
+    "dull orange",
+    "dull red",
+    "mid brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Tomatoes are out of place in Tolkien's Middle-earth, but the game text names them, so they are kept."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The salad bowl has lettuce which is green and crisp, with small, sliced carrots and little tomatoes tossed into the mix to make a nutritious meal.",
+    "identify": "food",
+    "key": "bowl of salad",
+    "keywords": [
+     "salad",
+     "bowl"
+    ],
+    "names": [
+     "a bowl of salad"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain wooden bowl of crisp green lettuce tossed with small sliced carrots and little red tomatoes.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "157a956fbe59",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "lettuce which is green and crisp, with small, sliced carrots and little tomatoes",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.22,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text names lettuce, sliced carrots and little tomatoes in a salad bowl. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-salad",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of salad"
+ }
+}

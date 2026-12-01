@@ -1,0 +1,150 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A sturdy hobbit watchman, full body, neutral A-pose, plain background. Stern weathered round face, brown curls, moss green felt hat with one pale grey feather, soft tan leather jerkin, soft leather trousers, brown leather belt with a small brass lantern, bare hairy feet, a plain steel longsword held low. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "longsword",
+    "lantern"
+   ],
+   "clips": [
+    "attack_slash",
+    "look_around"
+   ],
+   "colours": [
+    "soft tan leather",
+    "brown leather",
+    "moss green felt",
+    "pale grey feather",
+    "worn steel"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "The trousers are soft leather and no boots are listed, so he is drawn barefoot."
+   ],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "aggro": "the Shire's watch",
+    "key": "shirriff",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "He wears no uniform, only comfortable clothes. But a single feather sticks out of his cap, and his face has been\nhardened by years of care and worry. Begrudgingly he bore arms, but with a steadfast heart he defends his homeland.",
+     "gear": [
+      "a longsword (wielded)",
+      "a feathered hat (worn on head)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "A Shirriff",
+     "a Shirriff"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A Shirriff stands here, keeping a watchful eye on things."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "A hobbit in comfortable everyday clothes rather than a uniform, with a stern, care-worn face. He wears a soft leather jerkin, soft leather trousers and a brown leather belt with a lantern hanging from it, and a hat with a single feather. He holds a longsword, which looks long in his small hands, and stands steadfast. Use the Adventurer body at hobbit size with this gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "96ce3551c9de",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He wears no uniform, only comfortable clothes. But a single feather sticks out of his cap",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives his whole outfit: no uniform, a single feather in his cap, a soft leather jerkin and trousers, a belt with a lantern, and a longsword. The hobbit body is right and needs only this gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shirriff",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/shirriff-model",
+   "sha256": "4f076a4054c85a0a568803fcba912ad1995166c67db522520b9eaba21308a404",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shirriff"
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "active": {
+  "brief": 1
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A square three-storey watchtower of thick grey fitted stone. Roof, floors and stairs rotted away: the top is open to the sky, the walls end in worn battlements, the inside hollow down to a stone floor. One low round-arched doorway, a few narrow windows. A few patches of dark green ivy on the walls. Abandoned, not stormed: walls whole, no breaches.",
+   "category": "building",
+   "condition": "worn",
+   "culture": "numenorean-ruined (the Dunedain of Arnor: the fortress next door is \"plainly recognizable as that of the Dunedain\")",
+   "fit": "new",
+   "look": "An Abandoned Watchtower (adra 17759, mume:9136191): \"the wooden stairs and roof have long rotted away, leaving only the stone walls to grow ivy and the stone floor open to the Sun ... It appears that it was abandoned, not captured.\"",
+   "placement": "Stood by hand (`roofless_watchtower`) in the north half of 17759's floor, door south to the paved floor and the way to Before an Abandoned Tower (17760).",
+   "tool": "Meshy: picture nano-banana-2 (6), image-to-3D meshy-t2.5 (15), N1 retexture (10)",
+   "when": "2026-11-05"
+  },
+  {
+   "basis": "stated",
+   "brief": "A square three-storey watchtower of thick weathered grey fitted stone, long abandoned and plainly a ruin. Roof, floors and stairs rotted away: the top is wide open to the sky, the crown broken and ragged, the battlements mostly fallen, the top courses uneven with many stones missing, a few fallen blocks at its foot. Thick dark green ivy climbs two walls and spills over the broken top; moss and lichen in the joints, rain streaks down the stone. One low round-arched doorway with no door, a few narrow empty windows. Decayed by centuries, not stormed: no siege breach through the walls.",
+   "category": "building",
+   "condition": "ruined",
+   "culture": "numenorean-ruined",
+   "fit": "new",
+   "look": "An Abandoned Watchtower (adra 17759, mume:9136191): \"the wooden stairs and roof have long rotted away, leaving only the stone walls to grow ivy and the stone floor open to the Sun ... It appears that it was abandoned, not captured.\"",
+   "placement": "Stood by hand (`roofless_watchtower`) in the north half of 17759's floor, door south to the paved floor and the way to Before an Abandoned Tower (17760).",
+   "provenance": {
+    "input_hash": "ruin-2",
+    "request": "coordinator 2026-11-05",
+    "run": "n1trial-ruined-tower"
+   },
+   "tool": "ChatGPT picture (bulk, free), image-to-3D meshy-t2.5 (15)",
+   "when": "2026-11-05",
+   "why": "The first model read as an intact keep: crisp battlements, no ivy (coordinator review of final.jpg, 2026-11-05); the ruin pushed hard in the picture."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:roofless-watchtower",
+ "jobs": [
+  {
+   "at": "2026-11-05 11:14",
+   "credits": 15,
+   "job": "n1trial-roofless-ruined-watchtower",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ab33-5538-701a-9118-12d2b6a49547",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-05 11:16",
+   "credits": 10,
+   "job": "n1trial-roofless-ruined-watchtower",
+   "model": "meshy-n1",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a1ab34-e8d2-76f3-86d3-2f63cffd6c5b",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-05 14:04",
+   "credits": 15,
+   "job": "n1trial-ruined-tower",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1abcd-ad68-7046-91ea-569f20da31d1",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the N1 trial session, on Blender stills (storage n1trial-2026-11-05/*-sheet.jpg) and game captures before and after (compare.jpg, final.jpg); for the user's look",
+   "bytes": 2830696,
+   "file": "model.glb",
+   "job": "rejected/n1trial-roofless-ruined-watchtower",
+   "md5": "033b5ab2e8508abbf1544be3a402054b",
+   "verdict": "rejected",
+   "when": "2026-11-05",
+   "why": "meshy-t2.5 with Meshy 7 paint: crisp grey ashlar, ivy, a stone top; the N1 paint was paler and smeared the top. Later rejected: it reads as an intact keep, crisp battlements and almost no ivy (coordinator review of final.jpg, 2026-11-05)."
+  },
+  {
+   "by": "the N1 trial session, on Blender stills (storage n1trial-2026-11-05/*-sheet.jpg) and game captures before and after (compare.jpg, final.jpg); for the user's look",
+   "bytes": 3773308,
+   "file": "retexture-meshy-n1.glb",
+   "job": "rejected/n1trial-roofless-ruined-watchtower",
+   "md5": "f328068612ce84b7dc8e3fc71fb3166d",
+   "verdict": "rejected",
+   "when": "2026-11-05",
+   "why": "the same mesh retextured with Meshy N1: paler, the open top a flat smear"
+  },
+  {
+   "by": "the N1 trial session, on game captures (storage n1trial-2026-11-05/final2)",
+   "bytes": 3081664,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Roofless_Watchtower.glb",
+    "pack": "meshy-mapedits-generated-2026-10-15"
+   },
+   "job": "n1trial-ruined-tower",
+   "md5": "befba9436f5745f0e74dfeee2734fef3",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "meshy-t2.5 from the ChatGPT picture of the second brief: broken crown, fallen battlements, ivy on two walls, open top; 2771 triangles as generated, uncut."
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 6,
+   "id": "numenorean-ruined/buildings/roofless-ruined-watchtower",
+   "model": "nano-banana-2",
+   "sha256": "3116de237529ddd1d43e6115502fad004476a6b9abeb46c3e47021a389c869a5",
+   "used": true
+  },
+  {
+   "batch": "n1trial-ruined-tower",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/roofless-watchtower",
+   "sha256": "135af9cf83b627f056f53a5dc41f96f4c2e523992c34e7d6f4f2e7c72e2d2722",
+   "used": true,
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "culture": "numenorean-ruined",
+   "model": "Single low-poly game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, flat muted colours, hard edges, matte. Sober Middle-earth style, not cartoonish. No text, no glow. Numenorean make of Arnor, long abandoned: huge weathered grey ashlar, lichen in the joints, chunky broken edges, massive and plain. Worn from long use, chipped edges. Object: roofless ruined watchtower. About 6 m wide, 9 m high and 6 m deep. Colours: weathered grey stone, a few dark green ivy patches. A square three-storey watchtower of thick grey fitted stone.",
+   "on": "2026-11-05",
+   "picture": "A single 3D game asset, one building only, isolated on a plain light grey background, no ground, no shadow on the background, no text, no labels, seen from the front three-quarter and slightly from above, the whole building visible from roof to foundation. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, matte, flat colours, hard edges and simple clean shapes with few small parts, no glow, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size. Style of the Numenoreans of Arnor, as found now: Arnor's works, left a thousand years since the wars with Angmar: grey stone weathered to the hills' colour, lichen in the joints. Materials: huge close-fitted grey ashlar with no mortar showing, dark iron, dark oak. Colours: pale grey, weathered grey-white, slate grey, dull silver, a little dark green, muted and matte. Ornament: plain heavy mouldings, rounded arches; a White Tree or seven stars only small and rare. No gothic tracery, no Greek columns, no gold, no busy carving. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The building: roofless ruined watchtower. About 6 m wide, 9 m high and 6 m deep. Colours: weathered grey stone, a few dark green ivy patches. A square three-storey watchtower of thick grey fitted stone. Roof, floors and stairs rotted away: the top is open to the sky, the walls end in worn battlements, the inside hollow down to a stone floor. One low round-arched doorway, a few narrow windows. A few patches of dark green ivy on the walls. Abandoned, not stormed: walls whole, no breaches. No people, no plants growing on it. Only this one building in the picture.",
+   "quote": "leaving only the stone walls to grow ivy and the stone floor open to the Sun",
+   "source": "An Abandoned Watchtower (adra 17759, mume:9136191), MMapper export adra-2026-09-20",
+   "why": "FEAT.178 Meshy N1 trial (2026-11-05): the user, through the coordinator, asked to try Meshy N1 texturing and meshy-t2.5 on three wanted models, budget 150 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

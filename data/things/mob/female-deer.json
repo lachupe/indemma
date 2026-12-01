@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "stated",
+   "brief": "A doe deer, side view, no antlers, slender legs, soft fawn-brown coat, cream belly, large ears, dark eyes, grazing stance, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "graze",
+    "run"
+   ],
+   "colours": [
+    "fawn brown",
+    "cream",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.0,
+   "input": {
+    "key": "female deer",
+    "names": [
+     "A female deer"
+    ],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A soft-skinned female deer wanders peacefully among the grass."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A graceful doe without antlers, with a soft fawn-brown coat, pale belly and white under the tail. It has large ears and dark eyes. It grazes and wanders calmly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4165daecc1cd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A soft-skinned female deer wanders peacefully among the grass.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack deer matches a peaceful doe. Keep it, without antlers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:female-deer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "female deer"
+ }
+}

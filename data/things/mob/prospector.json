@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A lean weathered working man, middle aged, stubbled face, short dark hair under a brown felt cap. Rough undyed wool shirt, dark brown leather jerkin, dusty grey breeches, heavy worn boots, canvas satchel on a strap at the hip. Holds a short dull iron pick in one hand. Low-poly, muted earth tones, simple flat materials.",
+   "build": "lean",
+   "carries": [
+    "iron prospecting pick",
+    "canvas ore satchel"
+   ],
+   "clips": [
+    "work",
+    "kneel_inspect",
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed wool",
+    "dark leather brown",
+    "dusty grey",
+    "dull iron",
+    "faded ochre"
+   ],
+   "culture": "eriadorian",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "prospector",
+    "names": [
+     "A prospector"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A prospector is walking around slowly, looking for a new ore vein to mine."
+    ],
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A weathered, lean working man of middle years with a stubbled face, wind-reddened cheeks and short dark hair under a felt cap. He wears a rough undyed wool shirt, a dark leather jerkin, stained breeches and heavy boots, with a canvas satchel for ore samples at his hip. He carries a short iron pick and walks slowly, stooping to look at the rocks.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "eb3a691ecaf9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking for a new ore vein to mine",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a man hunting for ore in the foothills of the Blue Mountains, and the current Monk model was matched by mistake. A plain miner's working dress and a pick show his trade, and as a clothed man he goes to meshy."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:prospector",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "prospector"
+ }
+}

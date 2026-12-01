@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy key carved from solid grey stone, thick round ring bow, thick shank, blocky square bit, shallow scratched rune marks along the shank, softened chipped edges, matte rough stone surface, lying flat, top view, plain light background",
+   "category": "other",
+   "colours": [
+    "grey",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Who made it and the shape of its bow and bit are not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This key is made of grey stone. Some runes can be seen on it, but they don't seem to have any meaning. It is pretty heavy.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "engraved stone key",
+    "keywords": [
+     "key",
+     "stone",
+     "engraved"
+    ],
+    "names": [
+     "an engraved stone key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A heavy, chunky key cut from a single piece of grey stone, with a round bow, a thick shank and a blocky bit. Shallow scratched marks like runes run along the shank and bow, cut in and not inlaid. The edges are softened and slightly chipped from handling.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7b1715463ea7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This key is made of grey stone. Some runes can be seen on it",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives grey stone, meaningless runes and weight (three pounds), so the key is thick and chunky. No weapon kit fits, and a key stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:engraved-stone-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "engraved stone key"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of metal arm armour pieces laid flat, side view, plain background. Thin overlapping grey metal plates for the upper arm and forearm, small iron chain links covering the elbow, brown leather straps wrapped around, small metal buckles at both ends, plain scuffed surface.",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dull iron grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Several plates of thin metal are attached to each other to form this piece of armour. It covers the complete arm except for the elbow, which is covered with small iron links. Leather strips encircle the vambraces, providing a way to close them around the arm. A couple of metal buckles at the ends of the vambraces enable attachment to other pieces of armour.",
+    "key": "pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal"
+    ],
+    "names": [
+     "a pair of metal vambraces"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Arm armour of several thin overlapping plates over the upper arm and forearm, with a patch of small iron links at the elbow. Leather straps around the plates close them on the arm. Metal buckles at each end join them to other pieces of armour. The metal is plain and scuffed.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "70f0d90e1b51",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It covers the complete arm except for the elbow, which is covered with small iron links",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin plates over the arm, iron links at the elbow, leather strips and buckles."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of metal vambraces"
+ }
+}

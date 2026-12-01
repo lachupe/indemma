@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide silver wristband, a closed band about eight centimetres wide, polished surface, small engraved marks along both edges, a single line of small set blue gems around the middle, upright, side view, plain background, dim silver and deep blue colours, low-poly",
+   "category": "jewel",
+   "colours": [
+    "dim silver",
+    "deep blue",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its maker is unknown; the engraved runes might suggest elven or dwarven work."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "material": [
+      "silver"
+     ],
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a few ounces"
+    },
+    "description": "This wristband is three inches wide and has been hammered out of pure silver. Its surface is so finely polished that it reflects light like a mirror. Small runes are skilfully engraved into its surface around both edges, and a line of small sapphires is set into the central line of the wristband.",
+    "flags": [
+     "Magic",
+     "+2 move regen",
+     "-1 mana regen",
+     "-10 spell save"
+    ],
+    "identify": "silver clothing",
+    "key": "wide silvery wristband",
+    "keywords": [
+     "wristband",
+     "silvery",
+     "wide",
+     "wide-wristband"
+    ],
+    "names": [
+     "a wide silvery wristband"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A wide band of hammered silver, about three inches across, polished smooth. Small runes are engraved along both edges, with no glow. A single line of small blue sapphires runs around its middle. Old, but flawless.",
+   "material": [
+    "silver",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bfada1b8449d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a line of small sapphires is set into the central line of the wristband",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.075
+   ],
+   "v": "iw-1",
+   "why": "The text gives three inches of pure, polished silver, runes engraved at both edges and a line of sapphires. Its magic is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wide-silvery-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wide silvery wristband"
+ }
+}

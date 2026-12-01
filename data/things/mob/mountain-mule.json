@@ -1,0 +1,129 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "pony",
+   "basis": "stated",
+   "brief": "A stocky muscular mule, side view, standing, dun-brown coat, pale muzzle, long ears, short upright mane, plain worn leather pack saddle with rope lashings and two undyed wool bundles, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "pack saddle with bundles"
+   ],
+   "clips": [
+    "trot",
+    "kick"
+   ],
+   "colours": [
+    "dun brown",
+    "pale muzzle",
+    "worn leather",
+    "undyed wool"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "mountain mule",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A well built mule, bred specifically in the high mountains for carrying burdensome loads over long distances. This\nanimal looks stocky and muscular. Able to carry packages or people over long distances, its endurance is great and\nfriendship everlasting.",
+     "kind": "multipede",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "A mountain mule",
+     "a mountain mule"
+    ],
+    "now": {
+     "archetype": "pony",
+     "how": "name",
+     "model": "quaternius/animals/Donkey.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A stocky mountain mule is here, waiting to serve."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lhun Valley",
+     "the Old East Road"
+    ]
+   },
+   "look": "The pack Donkey made stockier and more muscular, with a mule's long ears and a dun-brown coat. It wears a plain leather pack saddle with rope lashings and wool-wrapped bundles. It stands patiently, waiting to serve.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3eb1304b10e9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This animal looks stocky and muscular.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls it stocky and muscular, bred for carrying loads, which the Donkey body already shows. Only the build and an added pack saddle need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mountain-mule",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1582316,
+   "file": "Mountain_Mule_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Mountain_Mule_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/mountain-mule",
+   "md5": "e4a8d1008c383dd8d8081ba5fd1e93a0",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/mountain-mule-model",
+   "sha256": "b8a26d100b13d60e52c2e672b160978c81135d2b727bab8c29721f1ed1b24aea",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mountain mule"
+ }
+}

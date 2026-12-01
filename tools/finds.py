@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Players' finds and map requests from the FEAT.125 Worker (services/requests-worker/), the one queue (FEAT.279).
+
+    python3 tools/finds.py pull                  store the finds; clear requests already filed; count the rest
+    python3 tools/finds.py review                list the requests waiting: arrival, install tag, rooms, words
+    python3 tools/finds.py accept ID,ID          preview them as MAPEDIT tickets
+    python3 tools/finds.py accept ID,ID --write  file them as MAPEDIT tickets, then delete them on the Worker
+    python3 tools/finds.py reject ID,ID --reason="..."   delete them on the Worker, with why
+    python3 tools/finds.py updates [--store=items|exits|mobs] [--port=8766]   review page of the stored play updates
+    python3 tools/finds.py apply-updates DECISIONS.json [--write]   merge the taken updates into the data (on a branch off origin/main)
+
+Play updates (FEAT.417, tools/finds_updates.py): the client sends what its player learned as `update` records
+{store: items|exits|mobs, key, entry}. `pull` stores them in keep/ like every find (verdict stored), never as tickets.
+`updates` keeps the newest per (store, key, install), diffs each against the CURRENT entry of data/items/items.json
+(items), data/world/exits.json (exits) or data/mobs/mobs.json (mobs), skips what main already has, marks installs that
+disagree on a field as conflicts, and serves a review page (Take / Drop / comment); Submit writes
+<storage>/finds-updates/YYYY-MM-DD-HHMM.json. `apply-updates` deep-merges the taken entries (dictionaries merged,
+leaves and lists replaced, a new key added) with the files' own layout; without --write it prints what would change.
+With --write it refuses unless HEAD is a branch (not main) on the latest origin/main, then logs taken / dropped in
+keep/ (verdict taken, dropped with the reason) and deletes the records on the Worker (they are already gone after a
+pull; a missing one is no error). Applying twice changes nothing. Absorbs FEAT.406.
+
+A player's request never becomes a ticket by itself (the user, 2026-11-07: "I would like the mapedits to go through your
+control first"): Claude reads each with `review`, judges whether it makes sense for the map, and accepts or rejects it.
+
+The Worker keeps a record until it is processed and then deletes it (POST /v1/admin/done), so every machine sees the
+same queue and nothing is pulled twice (the user, 2026-11-14: "remove the tickets from the cloudflare worker as soon as
+they get processed and placed in our ticket system"). No machine keeps a cursor or verdicts. A request is deleted only
+after its ticket file exists (a failed write keeps it); one already filed as a MAPEDIT on any machine (its request_id in
+a committed ticket) is deleted by the next pull. Run from a checkout with main's tickets.
+
+The Worker's address comes from --url, INDEMMA_FINDS_URL or DEFAULT_URL (the deployed Worker); its admin token from
+INDEMMA_FINDS_ADMIN_TOKEN or the file ~/.config/indemma/finds-admin-token (the user's, never committed). The evidence goes
+to --out (default <keep>/finds/remote, tools/store_paths.py keep):
+
+    records/<date>.jsonl     each processed record as exported, once, with its verdict (stored, filed, rejected)
+
+A MAPEDIT ticket is committed, so the request it carries has no character name or full install id: only a short install
+tag, the client version, the world key and when it arrived. The raw records in keep/ keep the rest.
+
+Pictures (FEAT.363): a request may carry a picture of the player's 3D view (the record's `picture` is its size). It is an
+input, not a record: `pull` downloads the pictures of the requests waiting to <storage>/request-shots/<id>.webp
+(tools/store_paths.py storage; never git, never keep/) only on the machine that is its own test host (TEST_HOST
+empty in machine.conf: the Arch desktop), and deletes pictures there older than 30 days. `accept --write` reads each
+picture with tools/request_picture_reader.py (a cheap model through tools/claude_batch.py's key and request shape, the
+user's credit) together with the request's words and context, and writes `## What the picture shows` into the ticket;
+then the Worker deletes the request and its picture. A request with a picture is filed only where its picture can be
+read, and nothing is filed when a reading fails. The ticket names no picture file: nothing downstream needs one.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import mapedit_inbox  # noqa: E402
+import request_picture_reader  # noqa: E402
+import task_index  # noqa: E402
+from bake import paths as store_paths  # noqa: E402
+
+DEFAULT_URL = "https://mume3d-finds.mume3d.workers.dev"
+TOKEN_FILE = Path(store_paths.user_config("finds-admin-token"))
+PAGE = 500
+DONE_BATCH = 100
+SHOT_DAYS = 30
+MAX_PICTURE = 1100 * 1024
+
+
+def default_out() -> Path:
+    from bake import paths
+    return Path(paths.keep()) / "finds/remote"
+
+
+def shots_dir() -> Path:
+    """<storage>/request-shots: the players' pictures, on the test machine only, at most SHOT_DAYS old."""
+    from bake import paths
+    return Path(paths.storage()) / "request-shots"
+
+
+def keeps_pictures() -> bool:
+    """Whether this machine keeps the players' pictures: only the one that is its own test host (TEST_HOST empty)."""
+    from bake import paths
+    return not paths.machine("TEST_HOST", "")
+
+
+def admin_token() -> str:
+    token = store_paths.env("FINDS_ADMIN_TOKEN")
+    if not token and TOKEN_FILE.exists():
+        token = TOKEN_FILE.read_text().strip()
+    if not token:
+        raise SystemExit(f"no admin token: set INDEMMA_FINDS_ADMIN_TOKEN or write {TOKEN_FILE}")
+    return token
+
+
+def http_fetch(url: str, token: str, body: dict | None = None) -> dict:
+    """GET `url`, or POST `body` as JSON to it, with the admin token."""
+    headers = {"authorization": f"Bearer {token}", "user-agent": "mume3d-finds"}
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["content-type"] = "application/json"
+    request = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"{url}: HTTP {error.code} {error.read()[:200]!r}") from error
+
+
+def http_bytes(url: str, token: str) -> bytes | None:
+    """GET `url` with the admin token as bytes; None on 404."""
+    request = urllib.request.Request(url, headers={"authorization": f"Bearer {token}", "user-agent": "mume3d-finds"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read(MAX_PICTURE + 1)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise SystemExit(f"{url}: HTTP {error.code} {error.read()[:200]!r}") from error
+
+
+class Worker:
+    """The Worker's admin side: what waits (export), a request's picture, and what is done (deleted)."""
+
+    def __init__(self, base_url: str, token: str, fetch=http_fetch, fetch_bytes=http_bytes):
+        self.base, self.token, self.fetch, self.fetch_bytes = base_url.rstrip("/"), token, fetch, fetch_bytes
+
+    def picture(self, ident: str) -> bytes | None:
+        """A request's picture (WebP bytes), or None when the Worker has none."""
+        return self.fetch_bytes(f"{self.base}/v1/admin/pictures/{ident}", self.token)
+
+    def records(self) -> list[dict]:
+        """Every record still on the Worker, oldest first; the seq paging lives only in this call."""
+        found, after = [], 0
+        while True:
+            page = self.fetch(f"{self.base}/v1/export?after={after}&limit={PAGE}", self.token)
+            records = page.get("records", [])
+            if not records:
+                return found
+            found.extend(records)
+            after = page["next_after"]
+
+    def done(self, ids: list[str]) -> list[str]:
+        """Delete these records on the Worker; the ids it deleted (one already gone is no error)."""
+        deleted = []
+        for start in range(0, len(ids), DONE_BATCH):
+            answer = self.fetch(f"{self.base}/v1/admin/done", self.token, {"ids": ids[start:start + DONE_BATCH]})
+            deleted.extend(answer.get("deleted", []))
+        return deleted
+
+
+def log(out: Path, records: list[dict], verdict: str, **facts) -> None:
+    """The evidence in keep/: each record once, as it was when it was processed."""
+    if not records:
+        return
+    (out / "records").mkdir(parents=True, exist_ok=True)
+    at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    with (out / "records" / f"{datetime.date.today().isoformat()}.jsonl").open("a") as file:
+        for record in records:
+            line = {**record, "verdict": verdict, "processed_at": at, **facts.get(record["id"], {})}
+            file.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def as_mrequest(record: dict) -> dict:
+    """A request in the client's mrequest shape, with the remote facts a committed ticket may carry."""
+    request = dict(record["payload"])
+    if isinstance(request.get("context"), dict) and isinstance(request["context"].get("overlay_path"), str):
+        request["context"] = {**request["context"], "overlay_path": mapedit_inbox.repo_path(request["context"]["overlay_path"])}
+    request["remote"] = {"install": record["install_id"][:8], "client_version": record.get("client_version", ""),
+                         "world_key": record.get("world_key", ""), "received_at": record.get("received_at", "")}
+    return request
+
+
+def problem(record: dict) -> str:
+    """Why a request cannot be filed as it is; "" when it can."""
+    request = as_mrequest(record)
+    try:
+        mapedit_inbox.validate(request)
+    except ValueError as error:
+        return str(error)
+    if request["map"]["sha256"] and record.get("map_sha256") and request["map"]["sha256"] != record["map_sha256"]:
+        return "map sha256 differs from the record's"
+    return ""
+
+
+def filed(root: Path) -> dict[str, str]:
+    """request_id -> MAPEDIT id of every ticket in this checkout."""
+    return {row["request_id"]: row["id"] for row in task_index.load(root) if row.get("request_id")}
+
+
+def has_picture(record: dict) -> bool:
+    return record.get("kind") == "request" and int(record.get("picture") or 0) > 0
+
+
+def shot_path(shots: Path, ident: str) -> Path:
+    return shots / f"{ident}.webp"
+
+
+def fetch_picture(worker: Worker, record: dict, shots: Path) -> Path | None:
+    """The request's picture on this machine, downloaded once; None when the Worker has none (or not a WebP)."""
+    path = shot_path(shots, record["id"])
+    if path.exists():
+        return path
+    data = worker.picture(record["id"])
+    if not data or len(data) > MAX_PICTURE or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return None
+    shots.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".part")
+    temporary.write_bytes(data)
+    temporary.replace(path)
+    return path
+
+
+def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None) -> int:
+    """Delete the pictures older than `days` (their tickets carry what they showed); how many went."""
+    if not shots.is_dir():
+        return 0
+    limit = (now or time.time()) - days * 86400
+    gone = 0
+    for path in shots.iterdir():
+        if path.is_file() and path.stat().st_mtime < limit:
+            path.unlink()
+            gone += 1
+    return gone
+
+
+def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None) -> dict:
+    """Store the finds and delete them on the Worker; delete requests already filed as tickets; the rest wait. On the
+    machine that keeps pictures, download those of the requests waiting and delete the ones older than SHOT_DAYS."""
+    records = worker.records()
+    tickets = filed(root)
+    finds = [record for record in records if record["kind"] != "request"]
+    already = [record for record in records if record["kind"] == "request" and record["id"] in tickets]
+    log(out, finds, "stored")
+    log(out, already, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in already})
+    deleted = worker.done([record["id"] for record in finds + already])
+    kinds: dict[str, int] = {}
+    for record in finds:
+        kinds[record["kind"]] = kinds.get(record["kind"], 0) + 1
+    done = {record["id"] for record in finds + already}
+    with_pictures = [record for record in records if has_picture(record) and record["id"] not in done]
+    keep_pictures = keeps_pictures() if keep_pictures is None else keep_pictures
+    fetched, swept = 0, 0
+    if keep_pictures:
+        shots = shots or shots_dir()
+        for record in with_pictures:
+            fetched += 0 if shot_path(shots, record["id"]).exists() else int(fetch_picture(worker, record, shots) is not None)
+        swept = sweep_shots(shots)
+    return {"finds": kinds, "already_filed": len(already), "deleted": len(deleted),
+            "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
+            "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}
+
+
+def waiting(worker: Worker, root: Path = ROOT) -> list[dict]:
+    """The requests on the Worker not filed as tickets yet, oldest first."""
+    tickets = filed(root)
+    return [record for record in worker.records() if record["kind"] == "request" and record["id"] not in tickets]
+
+
+def chosen(worker: Worker, given: str, root: Path = ROOT) -> list[dict]:
+    ids = [ident for ident in given.split(",") if ident]
+    by_id = {record["id"]: record for record in waiting(worker, root)}
+    unknown = [ident for ident in ids if ident not in by_id]
+    if not ids or unknown:
+        raise SystemExit("not waiting on the Worker: " + (", ".join(unknown) or "no ids given"))
+    return [by_id[ident] for ident in ids]
+
+
+def read_pictures(worker: Worker, records: list[dict], shots: Path, keep_pictures: bool, reader, say=print) -> dict[str, str]:
+    """request_id -> its ticket section `## What the picture shows`, for every request with a picture; raises (and so files
+    nothing) where a picture cannot be had or read."""
+    sections, today = {}, datetime.date.today().isoformat()
+    for record in records:
+        if not has_picture(record):
+            continue
+        if not keep_pictures:
+            raise SystemExit(f"{record['id']} carries a picture: accept it on the machine that keeps the pictures "
+                             "(TEST_HOST empty in machine.conf), where tools/finds.py pull downloads them")
+        path = fetch_picture(worker, record, shots)
+        if path is None:
+            raise SystemExit(f"{record['id']}: the Worker says it has a picture but sent none; pull again or reject it")
+        try:
+            reading = reader(as_mrequest(record), path)
+        except (ValueError, SystemExit) as error:
+            raise SystemExit(f"{record['id']}: the picture could not be read: {error}") from error
+        sections[record["id"]] = request_picture_reader.section(reading, today)
+        say(f"{record['id']}: picture read ({reading.get('model', '')}, about ${reading.get('dollars', 0.0):.4f})")
+    return sections
+
+
+def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Path = ROOT, shots: Path | None = None,
+           keep_pictures: bool | None = None, reader=None) -> list[tuple[str, str]]:
+    """File the requests as MAPEDIT tickets (or preview them); delete on the Worker only those whose ticket now exists.
+    With --write a request's picture is read into its ticket first (read_pictures()); a preview spends nothing on it."""
+    bad = {record["id"]: problem(record) for record in records if problem(record)}
+    if bad:
+        raise SystemExit("cannot file: " + "; ".join(f"{ident}: {why}" for ident, why in bad.items()))
+    sections = {}
+    if write and any(has_picture(record) for record in records):
+        keep_pictures = keeps_pictures() if keep_pictures is None else keep_pictures
+        sections = read_pictures(worker, records, shots or shots_dir(), keep_pictures, reader or request_picture_reader.read)
+    imported = mapedit_inbox.import_requests(root, [as_mrequest(record) for record in records], write=write, pictures=sections)
+    if write:
+        tickets = filed(root)
+        done = [record for record in records if record["id"] in tickets]
+        log(out, done, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in done})
+        worker.done([record["id"] for record in done])
+    return imported
+
+
+def reject(worker: Worker, records: list[dict], out: Path, reason: str) -> None:
+    log(out, records, "rejected", **{record["id"]: {"reason": reason} for record in records})
+    worker.done([record["id"] for record in records])
+
+
+def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path = ROOT) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--url", default=store_paths.env("FINDS_URL", DEFAULT_URL))
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("pull", help="store the finds, clear requests already filed, count what waits")
+    sub.add_parser("review", help="list the map requests waiting for review")
+    accepting = sub.add_parser("accept", help="file reviewed requests as MAPEDIT tickets")
+    accepting.add_argument("ids")
+    accepting.add_argument("--write", action="store_true", help="file the tickets, not only preview them")
+    rejecting = sub.add_parser("reject", help="delete reviewed requests on the Worker, with why")
+    rejecting.add_argument("ids")
+    rejecting.add_argument("--reason", required=True)
+    reviewing = sub.add_parser("updates", help="review page of the stored play updates")
+    reviewing.add_argument("--store", choices=("items", "exits", "mobs"))
+    reviewing.add_argument("--port", type=int, default=8766)
+    applying = sub.add_parser("apply-updates", help="merge the taken updates into the data files")
+    applying.add_argument("decisions", type=Path)
+    applying.add_argument("--write", action="store_true", help="write the files, log the records, delete on the Worker")
+    args = parser.parse_args(argv)
+    out = args.out or default_out()
+    if args.command == "updates":
+        import finds_updates  # noqa: PLC0415
+        rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store)
+        print(f"{len(rows)} updates to review; {len(same)} already in main; {len(older)} replaced by a newer one")
+        if rows:
+            from bake import paths  # noqa: PLC0415
+            path = finds_updates.serve(rows, same, older, args.port, Path(paths.storage()))
+            if path:
+                print(f"Decisions: {path}\nApply on a fresh branch: python3 tools/finds.py apply-updates {path} --write")
+        return 0
+    if args.command == "apply-updates":
+        import finds_updates  # noqa: PLC0415
+        decisions = json.loads(args.decisions.read_text())
+        if args.write and (why := finds_updates.on_fresh_branch(root)):
+            print(why, file=sys.stderr)
+            return 1
+        lines, taken = finds_updates.apply_decisions(decisions, root, args.write)
+        print("\n".join(lines) if lines else "Nothing to change (already applied, or nothing taken).")
+        if args.write:
+            stored = [r for r in finds_updates.stored_updates(out)]
+            done = finds_updates.mark(out, decisions, {r["id"] for r in taken}, stored)
+            worker = worker or Worker(args.url, admin_token())
+            worker.done(done)
+            print(f"{len(done)} records marked in {out}")
+        return 0
+    worker = worker or Worker(args.url, admin_token())
+    if args.command == "pull":
+        summary = pull(worker, out, root)
+        print(f"stored finds {summary['finds']} in {out}; {summary['already_filed']} requests were already tickets; "
+              f"{summary['deleted']} deleted on the Worker")
+        if summary["keeps_pictures"]:
+            print(f"pictures: {summary['pictures']} with waiting requests, {summary['pictures_fetched']} downloaded; "
+                  f"{summary['pictures_swept']} older than {SHOT_DAYS} days deleted")
+        elif summary["pictures"]:
+            print(f"pictures: {summary['pictures']} waiting requests carry one; they are kept and read only on the test "
+                  "machine (TEST_HOST empty): pull and accept those there")
+        print(f"{summary['waiting']} map requests wait for review (tools/finds.py review)")
+    elif args.command == "review":
+        for record in waiting(worker, root):
+            request = as_mrequest(record)
+            why = problem(record)
+            rooms = ", ".join(f"{room.get('name', '')} ({room.get('map_id', '')})" for room in request.get("rooms", [])
+                              if isinstance(room, dict))
+            print(f"{record['id']}  {record.get('received_at', '')}  install {record['install_id'][:8]}  "
+                  f"version {record.get('client_version', '') or '-'}" + (f"  INVALID: {why}" if why else "") +
+                  (f"  picture {int(record['picture']) // 1024} KB (read into the ticket at accept --write)"
+                   if has_picture(record) else "") +
+                  f"\n  rooms: {rooms}\n  {request.get('description', '')}\n")
+    elif args.command == "accept":
+        try:
+            imported = accept(worker, chosen(worker, args.ids, root), out, args.write, root)
+        except (ValueError, OSError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        for request_id, ident in imported:
+            print(f"{request_id}\t{ident}")
+        print(f"{'Filed' if args.write else 'Preview'}: {len(imported)} new tickets"
+              + ("; deleted on the Worker" if args.write else ""))
+    else:
+        reject(worker, chosen(worker, args.ids, root), out, args.reason)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender man with pointed ears, long straight dark hair and a warm smile, wearing a soft oatmeal wool shirt, pale cotton trousers, soft brown leather boots and a black leather belt with a small knife and an iron lantern hanging from it, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "butcher knife on belt",
+    "lantern on belt"
+   ],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "oatmeal wool",
+    "pale cotton",
+    "soft brown leather",
+    "black leather",
+    "wine red"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.92,
+   "input": {
+    "key": "cerbus",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The owner of this building stands in front of you. He is a male elf with an enchanting smile on his face. Winemaking is\nhis life and he sells his products to any happy traveller who wants to savour some of Cirdan's Finest.",
+     "gear": [
+      "a soft woollen shirt (worn on body)",
+      "a pair of cotton pants (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)",
+      "a butcher knife (worn on belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Cerbus"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": []
+   },
+   "look": "A tall, fair male elf with long straight hair and an enchanting smile. He is a winemaker of the Havens in a soft woollen shirt, cotton trousers, soft leather boots and a black belt with a butcher knife and a lantern hanging from it. His bearing is easy and welcoming.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a6082401f87",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He is a male elf with an enchanting smile on his face.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a male elf and a wine seller, so the Hunter villager the name matched is wrong. The listed gear gives his plain working clothes, and Cirdan's Finest places him at the Havens."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cerbus",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cerbus"
+ }
+}

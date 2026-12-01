@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very small simple key carved from speckled granite in grey, pink and black, with a thick round bow, a short shank and a plain flat blade with no notches, laid flat, top view, plain background",
+   "category": "tool",
+   "colours": [
+    "grey",
+    "pinkish",
+    "black speckles"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This very small key is made from solid granite; multi-coloured, hard and resistant to any weather. Since the key is so tiny it also is pretty simple, the blade does not have any cut notches or milled grooves in it.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "tiny stone key",
+    "keywords": [
+     "key",
+     "tiny",
+     "stonekey"
+    ],
+    "names": [
+     "a tiny stone key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A very small, simple key carved from solid granite, with a thick round bow, a short shank and a plain flat blade. The blade has no notches or grooves. The stone is speckled in several colours and is hard and smooth.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e7e983c4e902",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from solid granite; multi-coloured",
+   "shown": "not shown",
+   "size_m": [
+    0.05,
+    0.02,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a tiny key of multi-coloured granite with an uncut blade. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tiny-stone-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tiny stone key"
+ }
+}

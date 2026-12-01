@@ -1,0 +1,301 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-stream-13082250",
+ "space": "space:underground-stream-3",
+ "bundle_hash": "4b0f98016e59",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An old elven limestone hall under ruins in Southern Mirkwood, now an enemy hold: one comes down from the ruins into the Decrepit Hall, or in from the misty glade by a timber platform into the Ruined Hall, and walks a row of carved and crumbling halls, a smoky rune room and a clawed cave. A trapdoor drops to a planked cave; from there hewn tunnels run west to a bat depression and up through a hatch to a ledge and a hidden storeroom, natural grottoes lead east and down to a moss-lit shore, and an iron cover opens on an underground stream that runs south and east into a still cavern lake.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:908760",
+   "name": "Ruined Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walls slowly rise up to a smaller natural"
+  },
+  {
+   "key": "mume:6648634",
+   "name": "Crumbling Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This section of the ancient, limestone hall"
+  },
+  {
+   "key": "mume:12765825",
+   "name": "Boarded up Cave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "surround the walls of this dark cave"
+  },
+  {
+   "key": "mume:12794532",
+   "name": "Crumbling Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "touching the ceiling, as they support the hall"
+  },
+  {
+   "key": "mume:1516466",
+   "name": "Pitted Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Crumbling Hall"
+  },
+  {
+   "key": "mume:11488850",
+   "name": "Rising Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "An immense cave rises up into the"
+  },
+  {
+   "key": "fp:f5da552c6ed6",
+   "name": "Dripping Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "An orange dome opens up above"
+  },
+  {
+   "key": "mume:4652443",
+   "name": "Hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A pickaxe-hewn tunnel stretches down towards the"
+  },
+  {
+   "key": "fp:98d90a2d6b23",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The northern cavern above has been boarded off"
+  },
+  {
+   "key": "mume:15967887",
+   "name": "Barricaded Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "constructed on the western side of the cavern"
+  },
+  {
+   "key": "mume:6904351",
+   "name": "Smoky, Draped Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The hewn walls of limestone bedrock"
+  },
+  {
+   "key": "mume:11948975",
+   "name": "Demolished Armoury",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Pitted Hall"
+  },
+  {
+   "key": "fp:96ae34e10c00",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "drapery of rock flows over the ceiling"
+  },
+  {
+   "key": "fp:6e690eb7a390",
+   "name": "Wet Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The entire cave is bathed in a"
+  },
+  {
+   "key": "mume:4555800",
+   "name": "Hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls of the tunnel are marked"
+  },
+  {
+   "key": "mume:11370302",
+   "name": "Cavern Ledge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The limestone tunnel opens up into a larger"
+  },
+  {
+   "key": "fp:75957f1e5217",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "darkness along the underground caves"
+  },
+  {
+   "key": "mume:7739859",
+   "name": "Decrepit Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved out of the limestone cavern"
+  },
+  {
+   "key": "mume:9967092",
+   "name": "Horrid Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cavern is dug in the limestone"
+  },
+  {
+   "key": "fp:9b7b3407d170",
+   "name": "Cavern Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "lake that fills the huge, domed cave"
+  },
+  {
+   "key": "mume:15264854",
+   "name": "Filthy Depression",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern rises to an unclimbable height"
+  },
+  {
+   "key": "mume:6779145",
+   "name": "Hidden Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This dark cave bares the marks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12765825",
+   "exit": "up",
+   "to": "mume:908760",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A crude, wooden staircase made of"
+  },
+  {
+   "from": "fp:98d90a2d6b23",
+   "exit": "up",
+   "to": "mume:12765825",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "handholds that lead upwards"
+  },
+  {
+   "from": "fp:6e690eb7a390",
+   "exit": "up",
+   "to": "fp:f5da552c6ed6",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a natural stair that climbs up"
+  },
+  {
+   "from": "mume:4652443",
+   "exit": "up",
+   "to": "mume:11370302",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "as they slowly lead downwards into a"
+  },
+  {
+   "from": "mume:11370302",
+   "exit": "east",
+   "to": "mume:11488850",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "unclimbable ledge where a rusty iron grate"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A crude, wooden staircase made of",
+   "handholds that lead upwards",
+   "a natural stair that climbs up",
+   "unclimbable ledge where a rusty iron grate"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7739859",
+   "exit": "up",
+   "to": "Trail around Some Ancient Ruins",
+   "what": "worn stone stairs up from the hall's timeworn mouth to the ruins above"
+  },
+  {
+   "room": "mume:908760",
+   "exit": "east",
+   "to": "Dark Misty Glade",
+   "what": "a door at the top of a timber platform, a small mossy cave high in the glade's wall"
+  }
+ ],
+ "doubts": [
+  "Made: the Crumbling Halls and the Pitted Hall are read as built masonry (pillars, a rebuilt wall, craftsmanship), but the Decrepit Hall says the hall was carved out of the limestone cavern; a second look should decide whether the whole hall row is hewn.",
+  "Made: the Boarded up Cave is written built for its planked walls and wooden floor, though behind the planks it is a natural or dug cave.",
+  "Terrain: the nine halls carry the mapper's INDOORS terrain, but their text puts them in a limestone cavern under the ruins; they are drawn under_rock, not as roofed buildings.",
+  "Rise: the first Hewn Tunnel stretches down towards the west and the Filthy Depression lowers into guano; neither says by how much, so both are kept on the tunnel's level.",
+  "Rise: the drop from the Cavern Ledge through the iron grate into the immense Rising Cave is one way and written a storey; the text gives no height and it may be deep.",
+  "Bearing: the stream room says the boarded cavern lies above to the north, so the iron cover may sit over the stream's northern ledge rather than straight overhead; MMapper draws it one cell north.",
+  "Member: the Smoky, Draped Room and the Demolished Armoury each have an unmapped exit up; rooms above them are missing from the place.",
+  "Other: the Ruined Hall's platform rises to a mossy cavern to the upper east, which the glade outside calls an unreachable cave above a slab; the opening should be drawn high in the glade's wall, above the hall floor."
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long straight brown reed stem, slightly tapering towards the top, with a hollow cut end showing a pale inside, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This is a long, brown-coloured reed between four and five feet long. The stem is about three-quarters of an inch thick at the bottom and tapers slightly towards the top end. The inside of the reed is hollow and has a feathery appearance, while the walls are spongy, but seem to be quite strong.",
+    "identify": "plant",
+    "key": "long hollow stem",
+    "keywords": [
+     "reed",
+     "stem",
+     "rush",
+     "straw"
+    ],
+    "names": [
+     "a long hollow stem"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single straight, brown reed between four and five feet long. It is about three-quarters of an inch thick at the base and tapers slightly towards the tip. It is hollow, with spongy walls, and the cut ends show its feathery inside.",
+   "material": [
+    "reed"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "69aa00f2f1eb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long, brown-coloured reed between four and five feet long",
+   "shown": "not shown",
+   "size_m": [
+    1.4,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives its colour, its length of four to five feet, its thickness and its taper exactly. It is a plant item with no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-hollow-stem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long hollow stem"
+ }
+}

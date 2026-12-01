@@ -1,0 +1,147 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-to-a-tunnel-10331412",
+ "space": "space:entrance-to-a-tunnel",
+ "bundle_hash": "c544cf3ab80a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden boulder in a steep forest slope opens on a cramped, timber-shored tunnel dug through soil and rock, which turns north and west past bones and a broken pickaxe to a collapsed end where a dangerous shaft drops into a natural cave below. There a web-hung spiders' nest joins a passage descending north to a rancid underground spring and a stalagmite cavern to the west, and both lead down into a cold, flooded cavern whose only way out is a crack up into the stalagmite cavern.",
+ "kind": "tunnel and cave",
+ "rooms": [
+  {
+   "key": "mume:4785128",
+   "name": "Entrance to a Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls and ceiling are of"
+  },
+  {
+   "key": "mume:15874554",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Some of the beams in the ceiling"
+  },
+  {
+   "key": "mume:732003",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "spans the ceiling, filled with moths"
+  },
+  {
+   "key": "mume:1911565",
+   "name": "Abandoned Spider's Nest",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Great spider webs span across the ceiling"
+  },
+  {
+   "key": "mume:11589950",
+   "name": "Underground Spring",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Great stalactites hang from the"
+  },
+  {
+   "key": "mume:5521526",
+   "name": "End of a Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Stalagmites and stalacites encompass the whole cavern"
+  },
+  {
+   "key": "mume:12182403",
+   "name": "Submerged Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cavern walls are marked by many"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1911565",
+   "exit": "up",
+   "to": "mume:732003",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a dangerous-looking old shaft"
+  },
+  {
+   "from": "mume:11589950",
+   "exit": "south",
+   "to": "mume:1911565",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "another descending down towards the north"
+  },
+  {
+   "from": "mume:11589950",
+   "exit": "down",
+   "to": "mume:12182403",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "creates a pitch-black pool at the furthest"
+  },
+  {
+   "from": "mume:12182403",
+   "exit": "up",
+   "to": "mume:5521526",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "down through the crack into the putrid"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The tunnel comes to an end at a collapsed shaft.",
+   "a dangerous-looking old shaft",
+   "another descending down towards the north",
+   "down through the crack into the putrid"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4785128",
+   "exit": "east",
+   "to": "Underneath the Forest",
+   "what": "a hidden door behind a boulder in the overgrown slope among the oak roots"
+  }
+ ],
+ "doubts": [
+  "The shaft from the Collapsed Tunnel down to the Abandoned Spider's Nest gives fall damage, so it may be deeper than a storey; its depth is not given and was left at storey.",
+  "The descent north from the Abandoned Spider's Nest to the Underground Spring is given no height; it was written as a step on one level, and a second look should check whether the spring lies a storey lower.",
+  "The way down from the Underground Spring into the Submerged Cavern has no way back and the spring's text names no opening in the pool; check whether it is a dive into the pool and whether a return exit is missing.",
+  "The first three rooms are dug and shored with wooden poles and beams while the Narrow Tunnel says the soil gives way to stone in the west; whether the Collapsed Tunnel is hewn rock or still dug soil is not clear.",
+  "MMapper draws all seven rooms on one level 0, though the shaft and the two ways down into the Submerged Cavern put the cave beneath the tunnel; the drawing should stack them.",
+  "The Collapsed Tunnel slopes downwards to the east toward the Narrow Tunnel by an unstated amount, written as no change of level."
+ ]
+}

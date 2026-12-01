@@ -1,0 +1,92 @@
+{
+ "prompt": "pr-1",
+ "place": "abandoned-farmhouse-11395556",
+ "space": "space:abandoned-farmhouse",
+ "bundle_hash": "328ab3e4fedb",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A decaying painted barn of a farmhouse standing alone on the arid plains of the Lhun Valley, entered by doors from the farmlands to the north and the plains to the south and west. From its ground floor a way leads up to a musty, cobwebbed loft, and the loft runs on south into a dim attic under the roof, lit through slits in the ceiling and held by orcs and wargs; a door down leads to a basement that belongs to another place.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:9060161",
+   "name": "Abandoned Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This crickety barn doesn't look like"
+  },
+  {
+   "key": "mume:1829126",
+   "name": "Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a musty part of the farmhouse"
+  },
+  {
+   "key": "mume:1768924",
+   "name": "Attic",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This attic probably looks as it always did"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9060161",
+   "exit": "up",
+   "to": "mume:1829126",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "realise that not much is up here",
+   "a musty part of the farmhouse"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9060161",
+   "exit": "north",
+   "to": "Overgrown Farmlands",
+   "what": "the farmhouse's door onto the overgrown fields"
+  },
+  {
+   "room": "mume:9060161",
+   "exit": "south",
+   "to": "Plains",
+   "what": "a doorway out onto the dry plain"
+  },
+  {
+   "room": "mume:9060161",
+   "exit": "west",
+   "to": "Plains",
+   "what": "a doorway out onto the windy plains"
+  },
+  {
+   "room": "mume:9060161",
+   "exit": "down",
+   "to": "Basement",
+   "what": "a door down to the damp basement under the house"
+  }
+ ],
+ "doubts": [
+  "The Basement (mume:3985716) lies under this farmhouse behind a door down but is counted outside the place; the drawing should keep it directly under the house, or it should join this place.",
+  "No text says whether the way up from the farmhouse to the loft is a ladder, a stair or a hatch; it is written over a storey on the strength of the room name Loft alone.",
+  "The Attic opens north off the Loft with no way up, yet 'not much is up here' and a ceiling with light slits suggest it sits under the roof; a second look should decide whether it is level with the loft or a half-storey higher.",
+  "The Attic's text has light shining in through slits in the ceiling while its light flag is DARK; the drawing should keep it dim with thin shafts of light, not open to the sky."
+ ]
+}

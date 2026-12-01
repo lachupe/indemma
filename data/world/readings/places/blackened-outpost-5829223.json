@@ -1,0 +1,213 @@
+{
+ "prompt": "pr-1",
+ "place": "blackened-outpost-5829223",
+ "space": "space:blackened-outpost",
+ "bundle_hash": "cafae7e47854",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc outpost in a burned mountain valley: one enters from the west through a heavy gate under a natural arch hung with skulls, walks east along an ash-covered valley floor between sheer rock walls, past a rockslide dam and a split-level stretch where caves open north and south, to a waterfall, a skull-lined bottleneck leading out east and a muddy garbage slope below a ledge. From the rockslide a natural trail climbs the eroding western mountainside, north and then east, to a gap between two peaks, a broad ledge above a fir-clad plateau and a crumbling overlook.",
+ "kind": "valley outpost",
+ "rooms": [
+  {
+   "key": "mume:4776386",
+   "name": "Blackened Outpost",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "spans a gap between sheer cliff walls"
+  },
+  {
+   "key": "mume:12135575",
+   "name": "Blackened Outpost",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sheer, exposed rock lines the valley walls."
+  },
+  {
+   "key": "mume:11549047",
+   "name": "Blackened Outpost",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "fill the centre of this"
+  },
+  {
+   "key": "mume:2216105",
+   "name": "Blackened Outpost",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The charred valley splits into two levels"
+  },
+  {
+   "key": "mume:13106488",
+   "name": "Eroding Mountainside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "north and east up the steep slope"
+  },
+  {
+   "key": "mume:4638519",
+   "name": "Blackened Outpost",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "southern slope of a charred valley"
+  },
+  {
+   "key": "mume:5834556",
+   "name": "Eroding Mountainside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "as it meanders up a steep"
+  },
+  {
+   "key": "mume:6481261",
+   "name": "Blackened Outpost",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Steep rock walls close in to either side"
+  },
+  {
+   "key": "mume:7456347",
+   "name": "Slippery Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Mud and sodden vegetation cover this steep slope."
+  },
+  {
+   "key": "mume:10841828",
+   "name": "Eroding Mountainside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "implied",
+   "quote": "A narrow gap between two peaks"
+  },
+  {
+   "key": "mume:10077255",
+   "name": "Ledge above a Plateau",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "A broad ledge curves around a mountain"
+  },
+  {
+   "key": "mume:16333394",
+   "name": "Rugged Overlook",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "This overlook affords an excellent view"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11549047",
+   "exit": "west",
+   "to": "mume:13106488",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "on the northern and western mountainsides"
+  },
+  {
+   "from": "mume:13106488",
+   "exit": "north",
+   "to": "mume:5834556",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "north and east up the steep slope"
+  },
+  {
+   "from": "mume:5834556",
+   "exit": "east",
+   "to": "mume:10841828",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "as it meanders up a steep"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The charred valley splits into two levels",
+   "north and east up the steep slope",
+   "as it meanders up a steep",
+   "A broad ledge curves around a mountain"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4776386",
+   "exit": "west",
+   "to": "By a Gate in a Narrow Valley",
+   "what": "a heavy gate under a trophy-hung natural arch"
+  },
+  {
+   "room": "mume:2216105",
+   "exit": "north",
+   "to": "Damp Cave",
+   "what": "a cave in the northern mountainside the stream trickles into"
+  },
+  {
+   "room": "mume:2216105",
+   "exit": "south",
+   "to": "Well-Stocked Armoury",
+   "what": "a gaping cavern mouth behind a fire pit on the higher southern shelf"
+  },
+  {
+   "room": "mume:6481261",
+   "exit": "east",
+   "to": "Burned Valley",
+   "what": "the cleared path out of the bottleneck into the burned valley"
+  },
+  {
+   "room": "mume:7456347",
+   "exit": "south",
+   "to": "Ledge above an Outpost",
+   "what": "the overhang fifteen feet up at the top of the slope, from which one falls"
+  },
+  {
+   "room": "mume:10077255",
+   "exit": "east",
+   "to": "Fir-Clad Plateau",
+   "what": "an unstable scree slope climbing down to the plateau"
+  }
+ ],
+ "doubts": [
+  "The valley floor is level 0 and the mountainside trail is the serpentine part, climbing north then east from the rockslide; no height is given for any step, so levels 1 to 3 are only an order.",
+  "Whether the Ledge above a Plateau and the Rugged Overlook stand higher or lower than the gap between two peaks is not said; they are put on the gap's level.",
+  "The bearing of the way east from the second Eroding Mountainside to the gap comes only from MMapper's sheet.",
+  "Slippery Slope has an unmapped exit down, and its exit south up to the Ledge above an Outpost is one the text calls 'in all likelihood an impossibility'; check where the down exit leads and whether the climb south is a one-way fall from the ledge.",
+  "The skull-lined bottleneck (terrain FOREST) is written as a ravine because steep rock walls close in on both sides, though it holds a cleared path among stumps; a second look should decide between ravine and open valley floor.",
+  "The western gate room is a natural arch between cliffs, written natural; the heavy gate in it and the nails are built and the drawing should add them.",
+  "The east room of the valley splits into a lower northern part with a pool and a southern shelf several feet higher before the armoury cave; the drawing should raise its southern half by a step.",
+  "The Eroding Mountainside, the ledge and the overlook are a mountain trail rather than part of the outpost; check whether they belong to this place or to the mountains round it."
+ ]
+}

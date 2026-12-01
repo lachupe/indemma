@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--cleric--male--02",
+  "race": "man",
+  "subrace": "",
+  "sex": "male",
+  "class": "cleric",
+  "variation": 2,
+  "style": "",
+  "image": "assets/ui/avatars/man/cleric/male-02.png"
+}

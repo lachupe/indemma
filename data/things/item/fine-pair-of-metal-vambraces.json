@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate arm armour pieces: rounded reinforced shoulder plate, cylindrical upper arm tube, overlapping concentric bands at the elbow, narrower forearm tube with small hooks at the wrist, laid flat side by side, plain background, steel grey, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These vambraces have been masterfully forged out of steel. The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm. The elbow section is made out of concentric telescoping bands that are fitted together to allow free movement without leaving a gap. The smaller metal tubes for the forearms have strong hooks to securely attach gauntlets.",
+    "key": "fine pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of metal vambraces"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Full steel arm harness: a reinforced shoulder plate over a tube covering the upper arm, overlapping telescoping bands at the elbow, and a narrower forearm tube. Strong hooks at the wrist end take gauntlets. The steel is well forged and plain.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a2911f215c07",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elbow section is made out of concentric telescoping bands",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes the shoulders, upper-arm cylinder, telescoping elbow bands and forearm tubes with hooks, a full arm harness. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of metal vambraces"
+ }
+}

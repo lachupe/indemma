@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A great steel helmet covering the whole head, shaped like a dragon head with open jaws, the upper jaw forming the brow, low scales and short teeth worked in the metal, a smooth faceplate inside the jaws pierced with rows of small breathing holes, two clear glass eye windows, dark steel with dull bronze edging, side three-quarter view, plain white background",
+   "category": "helm",
+   "colours": [
+    "dark worn steel",
+    "dull gold-bronze",
+    "smoky clear"
+   ],
+   "condition": "new",
+   "culture": "dwarven",
+   "doubts": [
+    "The bronze edging is an assumption; the text gives no colour."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "nine pounds"
+    },
+    "description": "It is a great helm, capable of covering the wearer's head completely. It\nis in the form of a dragon's head, jaws gaping to reveal the faceplate. Its\nfaceplate is perforated by small holes to allow breathing, and two\nlaen-windows protect the eyes from all attacks.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Eff vs fire/spell"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "dragonhelm",
+    "keywords": [
+     "Dragonhelm",
+     "helm",
+     "helmet"
+    ],
+    "names": [
+     "the Dragonhelm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 388
+   },
+   "kit": "",
+   "look": "A great steel helm enclosing the whole head, shaped as a dragon's head whose upper jaw forms the brow and crown and whose lower jaw frames the chin. The faceplate shows within the gaping jaws, pierced with small breathing holes and set with two clear eye-windows. Its scales and teeth are worked low and close, with no tall crest or spikes.",
+   "material": [
+    "steel",
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "48b511da56ec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "in the form of a dragon's head, jaws gaping to reveal the faceplate",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.28,
+    0.38
+   ],
+   "v": "iw-1",
+   "why": "The text describes the dragon's-head form, the faceplate within the gaping jaws, the breathing holes and the laen windows. In lore the Dragon-helm is dwarf-made."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dragonhelm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dragonhelm"
+ }
+}

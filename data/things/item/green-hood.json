@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose green cloth hood, side view, with a rounded crown, an open face and a wide loose neck. Two short cloth ties hang from its lower back edge. Neat even stitching, muted green wool. Plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "green",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven guard (elf)",
+     "elven hunter (elf)",
+     "master thief (man)",
+     "ranger (man)",
+     "young ranger (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "green hood",
+    "keywords": [
+     "hood",
+     "green"
+    ],
+    "names": [
+     "a green hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose green cloth hood with a rounded crown and an open face. Ties at its lower edge fasten it to the back of a shirt or cloak, and the roomy neck lets the head turn freely. It is well stitched and new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "38c2a933422b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes a cloth hood tied to a shirt, jerkin or cloak and loose at the neck; it is worn by both Elves and rangers of Men."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green hood"
+ }
+}

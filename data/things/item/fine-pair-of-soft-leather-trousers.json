@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of brown leather trousers laid flat, front view, plain background. Soft leather legs with stitched thicker leather panels on the front: a long thigh guard, a rounded thick knee guard, and a shin guard below. Plain waistband with belt loops, visible seams, slight scuffing at the knees. Muted mid brown and dark brown leather, no metal studs.",
+   "category": "armour",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "crazed dwarf (dwarf)",
+     "elven navigator (elf)",
+     "kevlar the armourer (?)"
+    ],
+    "description": "Thigh and shin guards are joined together by thick leather knee guards on this pair of trousers-come-greaves. On first inspection comfort appears to be satisfactory, but some talcum powder might be prudent for long hikes.",
+    "key": "fine pair of soft leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "fine",
+     "soft",
+     "leather"
+    ],
+    "names": [
+     "a fine pair of soft leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Close-fitting leather trousers whose fronts are faced with stiffer guard panels: a long thigh guard above, a shin guard below, joined by a thick, rounded leather knee guard. The panels are stitched onto the soft leather legs with plain seams, and a simple belt loop band runs round the waist. The make is good and plain, lightly scuffed at the knees from use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9a5c49d20359",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thigh and shin guards are joined together by thick leather knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes trousers that also serve as greaves, with thigh, knee and shin guards in leather. No weapon kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-soft-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of soft leather trousers"
+ }
+}

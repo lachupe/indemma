@@ -1,0 +1,115 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "pony",
+   "basis": "stated",
+   "brief": "A brown donkey, side view, sturdy body, long ears, heavy head, big black eyes, pale muzzle, short upright mane, low-poly game animal, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_kick"
+   ],
+   "colours": [
+    "mouse brown",
+    "pale grey muzzle",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "brown donkey",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The brown donkey, used to carry heavy loads on the narrow mountain paths, has a self-content and stubborn look in her\nbig black eyes. Nodding her clumsy head slowly, she doesn't seem to be in any hurry to move at all.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "A brown donkey",
+     "a brown donkey"
+    ],
+    "now": {
+     "archetype": "pony",
+     "how": "name",
+     "model": "quaternius/animals/Donkey.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A brown donkey watches the surroundings, perhaps looking for a chance to graze."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A sturdy brown pack donkey with long ears, a heavy clumsy head and big black eyes. It stands stubborn and unhurried, nodding slowly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3d489f20773a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "used to carry heavy loads on the narrow mountain paths",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Quaternius Donkey matched by name is right for a brown mountain pack donkey."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-donkey",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown donkey"
+ }
+}

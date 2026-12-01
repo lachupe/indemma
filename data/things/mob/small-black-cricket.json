@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A black field cricket, side view, plain background. Glossless black body, long jointed hind legs, long thin antennae, folded dark wings. Low-poly, one material per part, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "chirp"
+   ],
+   "colours": [
+    "black",
+    "dark brown",
+    "dull grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "At true size it may need scaling up in the client to be readable."
+   ],
+   "fit": "new",
+   "height_m": 0.03,
+   "input": {
+    "key": "small black cricket",
+    "names": [
+     "A small black cricket"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A small black cricket is here, chirping loudly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "Rohan",
+     "the Old East Road"
+    ]
+   },
+   "look": "A small black field cricket with long hind legs, long antennae and folded wings. It sits in the grass and chirps.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "819497e3acc0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small black cricket is here, chirping loudly.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says it is small, black and chirping. Today it has only a crawler silhouette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-black-cricket",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small black cricket"
+ }
+}

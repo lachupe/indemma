@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain heavy wool cloak hanging upright, side view, plain background, knee length, thick folds, dark grey-blue cloth, simple round iron clasp at the throat, plain hem, slightly worn.",
+   "category": "cloak",
+   "colours": [
+    "dark grey",
+    "dull blue",
+    "iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its colour and the city of the guard are unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "key": "guardman's cloak",
+    "keywords": [],
+    "names": [
+     "guardman's cloak"
+    ],
+    "now": {},
+    "weight": 448
+   },
+   "kit": "",
+   "look": "A plain heavy wool cloak of the kind a town guard wears, falling to the knees. It is fastened at the throat with a simple iron clasp and has a plain hem. It is serviceable and somewhat worn.",
+   "material": [
+    "wool",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9693de2c10aa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "guardman's cloak",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.7,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look rests only on the name and its weight of about 4.5 kg, which suggests a heavy wool cloak. The client has nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:guardman-s-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "guardman's cloak"
+ }
+}

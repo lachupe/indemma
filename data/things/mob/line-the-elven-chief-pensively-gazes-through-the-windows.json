@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall, slender elf lord standing in A-pose, full body, plain background. Long dark hair, a thin plain silver circlet, a calm grave face. A long grey-green robe over a pale linen shirt, a dark brown belt, soft boots. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "gaze",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey-green",
+    "silver grey",
+    "dark brown",
+    "pale linen"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "Which elven people he leads is not stated."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "line:the elven chief pensively gazes through the windows",
+    "names": [],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "The elven chief pensively gazes through the windows."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, grave elf with long dark hair and a fine silver circlet, in a long robe of grey-green. He stands with his hands clasped behind his back, his gaze far off. Keep the elf model, with sober robes in grey-green.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5096ee0cdab4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elven chief pensively gazes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf name match is right and the room line shows only a thoughtful chief, so the existing elf body is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-the-elven-chief-pensively-gazes-through-the-windows",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:the elven chief pensively gazes through the windows"
+ }
+}

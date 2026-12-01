@@ -1,0 +1,139 @@
+{
+ "prompt": "pr-1",
+ "place": "in-a-hidden-village-13841772",
+ "space": "space:in-a-hidden-village",
+ "bundle_hash": "04e4adb9bacf",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A poor, hidden village of brush-and-mud huts on a river bluff, entered from the north: a ground-level hall and bedchambers, from which the walker goes down south and north into earth-walled sunken rooms (a fishing platform, a common room with a hearth, a guard room). Beneath the fishing platform's boards a flooded, stone-walled artificial chamber fed by a sluice drains south into a canyon stream.",
+ "kind": "sunken village",
+ "rooms": [
+  {
+   "key": "mume:4651739",
+   "name": "In a Hidden Village",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "thatched over with mud and canes"
+  },
+  {
+   "key": "mume:10029234",
+   "name": "Dwellings in a Hidden Village",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The outside walls are windowless"
+  },
+  {
+   "key": "mume:7613609",
+   "name": "Fishing Platform",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "depressed far below the dwellings north"
+  },
+  {
+   "key": "mume:8533069",
+   "name": "Common Area",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "clearly below the surface of the ground"
+  },
+  {
+   "key": "mume:5702096",
+   "name": "Flooded Underground Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The stone walls are completely sheer"
+  },
+  {
+   "key": "mume:7316228",
+   "name": "Room of Guarding",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Walls of dried and hard-packed earth"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7613609",
+   "exit": "north",
+   "to": "mume:4651739",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "depressed far below the dwellings north"
+  },
+  {
+   "from": "mume:8533069",
+   "exit": "north",
+   "to": "mume:10029234",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "clearly below the surface of the ground"
+  },
+  {
+   "from": "mume:5702096",
+   "exit": "up",
+   "to": "mume:7613609",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "below it can be heard a lapping"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "depressed far below the dwellings north",
+   "clearly below the surface of the ground",
+   "below it can be heard a lapping",
+   "floating in a dark, roughly rectangular chamber"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4651739",
+   "exit": "north",
+   "to": "Entrance to a Hidden Village",
+   "what": "a gap in the mud-and-thorn walled huts onto the brushy bluff"
+  },
+  {
+   "room": "mume:5702096",
+   "exit": "south",
+   "to": "Muddy Tributary",
+   "what": "an outflow of the flooded chamber into the canyon stream"
+  },
+  {
+   "room": "mume:5702096",
+   "exit": "",
+   "to": "Underground Sluice",
+   "what": "the sluice high in the wall, a one-way water passage in"
+  }
+ ],
+ "doubts": [
+  "The depth of the sunken rooms below the street level is left open: 'depressed far below' may mean more than a storey, so check whether the north ways from Fishing Platform and Common Area should be deep rather than storey.",
+  "No text names stairs or a ramp between Common Area and Dwellings in a Hidden Village; the climb north is only implied by 'below the surface of the ground', so a second look should confirm it is a slope and not a level passage.",
+  "Room of Guarding gives no height of its own; it is set below ground only because it opens west into the sunken Common Area and has earthen walls, so check it is not at street level.",
+  "The sunken rooms are cellars under the brush huts with earthen walls and a board floor: written under_rock and hewn, but the drawing should keep them under the village's huts rather than as a cave.",
+  "The drop from Fishing Platform's boards to the floating water of the Flooded Underground Chamber is not measured; storey is a guess from 'below it can be heard a lapping'.",
+  "The found layer counts only 2 roofed rooms as a house, while the place holds 6 rooms of which 4 lie below ground; the space should be drawn as a sunken village with a flooded chamber, not a plain house."
+ ]
+}

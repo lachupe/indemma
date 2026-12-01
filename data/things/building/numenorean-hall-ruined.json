@@ -1,0 +1,30 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The roofless ruin of a long Numenorean hall: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, a hall 14 m long and 8 m wide with the outer walls 1.2 m thick broken down to uneven heights between 1.5 m and 4 m, one gable end wall standing higher with one tall empty round-headed window and a doorway 2 m wide, inside two rows of four stout plain columns 0.9 m thick still standing 5 m tall, some with a plain square capital and some snapped lower, a level flagged floor with grass in the joints, no roof, no roof beams, no rafters, grass and moss on the broken wall tops and a little fallen stone along the foot. Third Age ruin, abandoned and worn: no glow, no ivy or trees growing on it, no figures, no carving, no inscription, no statues. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row building:numenorean-hall-ruined (block 10)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:numenorean-hall-ruined",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "prompt": "pr-1",
+ "place": "storage-tent-756424",
+ "space": "space:storage-tent",
+ "bundle_hash": "4fbf8673c59d",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two tents of an elven hunting camp on the road to the Grey Havens, by a pond and a stone fireplace inside the camp's fence. The storage tent holds hunting gear, tent parts and the cook's food, and smoke rises from a hidden trapdoor in it down to a smoking chamber where the elves cure and store their meat under a big flue. The storage tent stands west of the cooking tent with its cooker and cupboards.",
+ "kind": "tents",
+ "rooms": [
+  {
+   "key": "mume:5779774",
+   "name": "Storage Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside the storage tent there are"
+  },
+  {
+   "key": "mume:2861203",
+   "name": "Cooking Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside this large tent there is"
+  },
+  {
+   "key": "fp:cf897ab7fd9d",
+   "name": "Smoking Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a big flue for directing the smoke into"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:cf897ab7fd9d",
+   "exit": "up",
+   "to": "mume:5779774",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "You smell smoke coming up from a trapdoor."
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You smell smoke coming up from a trapdoor."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5779774",
+   "exit": "south",
+   "to": "Small Pond",
+   "what": "a hidden flap of the storage tent onto the pond"
+  },
+  {
+   "room": "mume:2861203",
+   "exit": "south",
+   "to": "Fireplace",
+   "what": "the cooking tent's opening onto the fireplace"
+  }
+ ],
+ "doubts": [
+  "The smoking chamber is dug under a tent (terrain CAVERN): under_rock is written, and whether it is cut earth or lined is not said; its flue must come out somewhere in the camp.",
+  "The tents are cloth: built is written for want of a word, and the found layer counts them roofed like houses."
+ ]
+}

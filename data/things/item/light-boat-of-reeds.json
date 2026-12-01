@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small narrow boat made of bundled dried reeds lashed with brown cord, both ends tapering and curving up to points, shallow open seat in the middle, straw and tan colours, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "straw yellow",
+    "dull tan",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The client may show boats on water rather than carried, so 'not shown' may need a different route."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and seven pounds"
+    },
+    "description": "Though light, the boat looks sturdy. It is only big enough to carry one.",
+    "identify": "vessel",
+    "key": "light boat of reeds",
+    "keywords": [
+     "boat",
+     "reed",
+     "reeds"
+    ],
+    "names": [
+     "a light boat of reeds"
+    ],
+    "now": {},
+    "type": "Boat",
+    "weight": 1540
+   },
+   "kit": "",
+   "look": "A small one-person boat made of bundles of dried reeds. The bundles are lashed tightly with cord and taper to a raised point at the bow and stern. It is light but tight-bound and sound, with a shallow open middle for a single rider.",
+   "material": [
+    "reed",
+    "cord"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b5add8933cee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a light boat of reeds",
+   "shown": "not shown",
+   "size_m": [
+    2.8,
+    0.8,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The name says reeds, and the text says it is light, sturdy and holds one. A lashed reed-bundle skiff is the plain answer, and the client has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:light-boat-of-reeds",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "light boat of reeds"
+ }
+}

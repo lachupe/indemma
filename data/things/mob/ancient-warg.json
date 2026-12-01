@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "warg",
+   "basis": "guess",
+   "brief": "A huge old wolf-like beast in side view, full body, on a plain background. Heavy shoulders and a sloping back, coarse grizzled grey-black fur, scarred muzzle, long fangs.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "grizzled grey",
+    "sooty black",
+    "dull yellow-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "ancient warg",
+    "names": [
+     "An ancient warg",
+     "ancient warg"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "warg",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A great, old warg with a grizzled grey-black coat, a scarred muzzle and a heavy, sloping back. The current warg model fits, perhaps with its coat greyed for age.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "003d46d265b7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, and the warg model matched by name fits. 'Ancient' only suggests greying its coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ancient-warg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ancient warg"
+ }
+}

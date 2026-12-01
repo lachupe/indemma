@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of calf-high boots of thick stiff leather standing upright, side view, plain background. Straight rigid shafts, thick heavy soles, reinforced toe and heel, two leather buckle straps. Dark brown leather, creased and scuffed, plain.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "black-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fastening is not described, so the straps are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bandit bodyguard (man)",
+     "barliman (?)",
+     "dubious-looking man (man)",
+     "dwarven peasant (dwarf)",
+     "elven herbalist (elf)",
+     "elven shepherdess (elf)",
+     "elven trapper (elf)",
+     "faldor the weaponsmith (?)"
+    ],
+    "description": "These calf-high boots are made from thick, inflexible leather. They offer\nsuperior protection at the expense of some comfort.",
+    "key": "pair of rigid leather boots",
+    "keywords": [
+     "boots"
+    ],
+    "names": [
+     "a pair of rigid leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Calf-high boots of thick, stiff leather that hold their shape, with heavy soles and a reinforced toe and heel. The shafts are straight and stiff, closed by a few leather straps. The plain dark leather is creased and scuffed from wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab92be0b703a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These calf-high boots are made from thick, inflexible leather.",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.11,
+    0.42
+   ],
+   "v": "iw-1",
+   "why": "The text gives calf-high boots of thick, inflexible leather made for protection. They are carried by men, dwarves and elves alike, so they are a common make, and the client has no model for them."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-rigid-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of rigid leather boots"
+ }
+}

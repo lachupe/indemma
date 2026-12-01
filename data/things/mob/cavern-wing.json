@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "implied",
+   "brief": "A large bat-like cave creature with wings spread, front view, leathery grey-black wing membranes, lean dark furred body, big pointed ears, small hooked claws, slightly odd long snout, low-poly game animal, muted colours, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite",
+    "hang"
+   ],
+   "colours": [
+    "sooty grey",
+    "black-brown membrane",
+    "dull pink-grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "How strange it should be is not said; it is kept close to a large bat."
+   ],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "cavern-wing",
+    "names": [
+     "A cavern-wing"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A strange bat-like creature is flitting around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "Moria"
+    ]
+   },
+   "look": "A strange bat-like cave creature, larger than a common bat, with leathery grey-black wings about a metre across. It has a lean furred body, oversized ears and small hooked claws. It flits erratically.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "62c15ec0c9cb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A strange bat-like creature is flitting around.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room says a strange bat-like creature, met in Moria. The bat silhouette is only a placeholder, so it needs a new, slightly uncanny bat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cavern-wing",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cavern-wing"
+ }
+}

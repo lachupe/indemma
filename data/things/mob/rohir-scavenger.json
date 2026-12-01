@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "A rough man with dirty blond hair and stubble, worn mud-stained faded green tunic, patched leather vest, rag-wrapped boots, sack of salvaged scraps over one shoulder, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sack of salvage"
+   ],
+   "clips": [
+    "work",
+    "search"
+   ],
+   "colours": [
+    "faded green",
+    "mud brown",
+    "worn leather",
+    "dirty blond"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "rohir scavenger",
+    "names": [
+     "A Rohir scavenger"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A rough-looking man of Rohan with dirty blond hair. He wears a worn, mud-stained green tunic, a patched leather vest and wrapped boots. A sack of salvaged odds and ends is slung over his shoulder. Recolour the Blacksmith body and drop the apron and hammer.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7463d2d9661f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He has only a name, so he gets a plain Rohirrim commoner who picks over leavings. The Blacksmith body is fine once recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rohir-scavenger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rohir scavenger"
+ }
+}

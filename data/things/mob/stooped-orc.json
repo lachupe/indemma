@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A hunched crooked orc with dark grey-brown skin, crude black iron and leather armour, crouching low and sniffing the air, holding a crude curved blade, full body, side view, plain background",
+   "build": "lean",
+   "carries": [
+    "crude scimitar"
+   ],
+   "clips": [
+    "crouch",
+    "sniff",
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-brown",
+    "black iron",
+    "dark leather"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.4,
+   "input": {
+    "key": "stooped orc",
+    "names": [
+     "A stooped orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A stooped orc is crouched here, sniffing the air and examining the ground."
+    ],
+    "side": "shadow"
+   },
+   "look": "A hunched, swart orc in crude black iron and leather, bent low to sniff the air and study the ground like a tracker. Keep the current orc model and give it a crouching, sniffing idle.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4d6bc5b1c947",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crouched here, sniffing the air and examining the ground",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room text shows an orc tracker crouched and sniffing. The name-matched orc body fits, and the stoop only needs a crouching clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stooped-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stooped orc"
+ }
+}

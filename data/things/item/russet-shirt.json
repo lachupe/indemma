@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved tunic shirt laid flat, red-brown cloth, a few thin dull yellow vertical stripes down the front, simple round neck opening, crisp seams, plain background.",
+   "category": "clothing",
+   "colours": [
+    "red-brown",
+    "dull yellow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; linen is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a red-brownish coloured shirt with some yellow lines on the front.",
+    "identify": "clothing",
+    "key": "russet shirt",
+    "keywords": [
+     "shirt",
+     "russet"
+    ],
+    "names": [
+     "a russet shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A simple long-sleeved tunic shirt of red-brown cloth with a plain neck opening. A few thin yellow stripes run down the front as decoration. It is new, with crisp seams.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78b7166a710a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a red-brownish coloured shirt with some yellow lines on the front",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The description names the red-brown colour and the yellow lines on the front. It is clothing, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:russet-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "russet shirt"
+ }
+}

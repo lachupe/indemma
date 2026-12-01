@@ -1,0 +1,637 @@
+{
+	"_comment": "One Meshy kit's import (tools/meshy_kit/install.py, docs/meshy-kits.md): what each split item is, the name it is kept under, and the prop kinds it draws. Item numbers are tools/meshy_kit/split.py's, back row to front, left to right, with this file's merges.",
+	"kit": "rustic-timber-stone",
+	"culture": "general: rustic, mannish; the default look of these kinds, while a culture's own appearance (the elven lamp) still wins in its region",
+	"source_file": {"path": "kits/rustic-timber-stone/kit.glb", "name": "kit.glb"},
+	"split": {
+		"merge": [
+			"23+24",
+			"35+36"
+		],
+		"drop": []
+	},
+	"dest": "assets/props/meshy-rustic",
+	"piece_prefix": "rustic_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-rustic-timber-stone",
+		"name": "Meshy community kit: Rustic Timber and Stone (fences, palisades, wells, carts, signposts, a lamp post, rocks, bushes)",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-06",
+		"notes": [
+			"The kit came as one mesh (Meshy_AI_Rustic_Timber_Stone_1006080253_texture.glb, 777,815 triangles, 4096 px base colour and normal maps), kept outside git at storage/meshy/kits/rustic-timber-stone/kit.glb."
+		]
+	},
+	"items": {
+		"1": {
+			"name": "Rustic_Fence_Rail_Roped",
+			"piece": "fence_rail_roped",
+			"what": "rail fence: two posts and two rails, lashed with rope"
+		},
+		"2": {
+			"name": "Rustic_Fence_Rail",
+			"piece": "fence_rail",
+			"what": "rail fence: two posts and two rails"
+		},
+		"3": {
+			"name": "Rustic_Fence_Gate_Braced",
+			"piece": "fence_gate_braced",
+			"what": "rail fence section with a braced gate"
+		},
+		"4": {
+			"name": "Rustic_Fence_Rail_Three_Post",
+			"piece": "fence_rail_three_post",
+			"what": "rail fence of three posts"
+		},
+		"5": {
+			"name": "Rustic_Fence_Low_Braced",
+			"piece": "fence_low_braced",
+			"what": "low fence with a cross brace"
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Posts_Pair",
+			"piece": "posts_pair",
+			"what": "two pointed posts standing together (a gate or fence end)"
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Log_A_Frame",
+			"piece": "log_a_frame",
+			"what": "logs leant together into an A-frame"
+		},
+		"8": {
+			"name": "Rustic_Palisade_Wall",
+			"piece": "palisade_wall",
+			"what": "palisade section of sharpened stakes"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Palisade_Corner",
+			"piece": "palisade_corner",
+			"what": "cluster of sharpened stakes, a palisade corner"
+		},
+		"10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Fence_Picket_Gate",
+			"piece": "fence_picket_gate",
+			"what": "picket fence with an open gate"
+		},
+		"11": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Logs_Fallen",
+			"piece": "logs_fallen",
+			"what": "fallen fence logs lying crossed"
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Fence_Broken",
+			"piece": "fence_broken",
+			"what": "collapsed rail fence, mossy"
+		},
+		"13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Palisade_Broken",
+			"piece": "palisade_broken",
+			"what": "broken palisade with fallen stakes"
+		},
+		"14": {
+			"name": "Rustic_Fence_Rail_Heavy",
+			"piece": "fence_rail_heavy",
+			"what": "heavy rail fence, damaged"
+		},
+		"15": {
+			"name": "Rustic_Log_Heap",
+			"piece": "log_heap",
+			"what": "heap of fallen timber"
+		},
+		"16": {
+			"name": "Rustic_Logs_Crossed",
+			"piece": "logs_crossed",
+			"what": "two short logs crossed"
+		},
+		"17": {
+			"name": "Rustic_Crate",
+			"piece": "crate",
+			"what": "wooden crate, X-braced"
+		},
+		"18": {
+			"name": "Rustic_Jug",
+			"piece": "jug",
+			"what": "clay jug with a handle"
+		},
+		"19": {
+			"name": "Rustic_Crate_Small",
+			"piece": "crate_small",
+			"what": "small crate with moss inside"
+		},
+		"20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Frame_Broken",
+			"piece": "frame_broken",
+			"what": "broken wooden frame, perhaps a cart or sledge without its bed (guess)"
+		},
+		"21": {
+			"name": "Rustic_Barrel",
+			"piece": "barrel",
+			"what": "wooden barrel with iron bands"
+		},
+		"22": {
+			"name": "Rustic_Planter_Herbs",
+			"piece": "planter_herbs",
+			"what": "wooden box planted with herbs"
+		},
+		"23": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Stone_Post_Short",
+			"piece": "stone_post_short",
+			"what": "short dark stone post with a small fitting on its side (guess)"
+		},
+		"25": {
+			"name": "Rustic_Well_Low",
+			"piece": "well_low",
+			"what": "stone well with a low timber frame",
+			"texture": 1024
+		},
+		"26": {
+			"name": "Rustic_Well",
+			"piece": "well",
+			"what": "stone well with a tall timber frame",
+			"texture": 1024
+		},
+		"27": {
+			"name": "Rustic_Cart",
+			"piece": "cart",
+			"what": "two-wheeled box cart",
+			"texture": 1024
+		},
+		"28": {
+			"name": "Rustic_Drying_Rack",
+			"piece": "drying_rack",
+			"what": "two trestles and a pole hung with cloth"
+		},
+		"29": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Plank_Flat",
+			"piece": "plank_flat",
+			"what": "flat board lying on the ground (guess)"
+		},
+		"30": {
+			"name": "Rustic_Stones_Heap_Tan",
+			"piece": "stones_heap_tan",
+			"what": "heap of tan stones"
+		},
+		"31": {
+			"name": "Rustic_Stones_Heap_Wide",
+			"piece": "stones_heap_wide",
+			"what": "wide heap of grey stones"
+		},
+		"32": {
+			"name": "Rustic_Stones_Heap_Mossy",
+			"piece": "stones_heap_mossy",
+			"what": "mossy heap of stones"
+		},
+		"33": {
+			"name": "Rustic_Stones_Heap_Dark",
+			"piece": "stones_heap_dark",
+			"what": "dark mossy heap of stones"
+		},
+		"34": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Thistle_Dry",
+			"piece": "thistle_dry",
+			"what": "dry spiky plant"
+		},
+		"35": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Wheelbarrow",
+			"piece": "wheelbarrow",
+			"what": "wooden wheelbarrow"
+		},
+		"37": {
+			"name": "Rustic_Urn",
+			"piece": "urn",
+			"what": "round clay urn"
+		},
+		"38": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Stand_Wooden",
+			"piece": "stand_wooden",
+			"what": "wooden stake with a small dish on top (guess)"
+		},
+		"39": {
+			"name": "Rustic_Campfire",
+			"piece": "campfire",
+			"what": "campfire: logs on a ring of stones"
+		},
+		"40": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Drying_Rack_Long",
+			"piece": "drying_rack_long",
+			"what": "long drying rack with a cloth or hide"
+		},
+		"41": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Drying_Rack_Leaning",
+			"piece": "drying_rack_leaning",
+			"what": "leaning drying rack with a cloth"
+		},
+		"42": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Thorn_Bush_Dry",
+			"piece": "thorn_bush_dry",
+			"what": "dry thorny shrub"
+		},
+		"43": {
+			"name": "Rustic_Bush_Wide",
+			"piece": "bush_wide",
+			"what": "wide leafy bush"
+		},
+		"44": {
+			"name": "Rustic_Bush_A",
+			"piece": "bush_a",
+			"what": "leafy bush"
+		},
+		"45": {
+			"name": "Rustic_Bush_B",
+			"piece": "bush_b",
+			"what": "leafy bush"
+		},
+		"46": {
+			"name": "Rustic_Bush_C",
+			"piece": "bush_c",
+			"what": "leafy bush"
+		},
+		"47": {
+			"name": "Rustic_Bush_D",
+			"piece": "bush_d",
+			"what": "leafy bush"
+		},
+		"48": {
+			"name": "Rustic_Stones_Stack_Small",
+			"piece": "stones_stack_small",
+			"what": "small stack of stones"
+		},
+		"49": {
+			"name": "Rustic_Bush_E",
+			"piece": "bush_e",
+			"what": "leafy bush"
+		},
+		"50": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Bush_Double",
+			"piece": "bush_double",
+			"what": "two leafy bushes grown together (one mesh)"
+		},
+		"51": {
+			"name": "Rustic_Bush_F",
+			"piece": "bush_f",
+			"what": "leafy bush"
+		},
+		"52": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Cauldron_Fire",
+			"piece": "cauldron_fire",
+			"what": "iron cauldron hung in a timber frame over a ring of stones, greenery beside",
+			"texture": 1024
+		},
+		"53": {
+			"name": "Rustic_Boulders_Cluster",
+			"piece": "boulders_cluster",
+			"what": "cluster of rounded boulders"
+		},
+		"54": {
+			"name": "Rustic_Stones_Heap_Round",
+			"piece": "stones_heap_round",
+			"what": "rounded heap of stones"
+		},
+		"55": {
+			"name": "Rustic_Cairn",
+			"piece": "cairn",
+			"what": "cairn of stacked stones"
+		},
+		"56": {
+			"name": "Rustic_Cairn_Small",
+			"piece": "cairn_small",
+			"what": "small cairn"
+		},
+		"57": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Stone_Plinth",
+			"piece": "stone_plinth",
+			"what": "small square stone plinth"
+		},
+		"58": {
+			"name": "Rustic_Stones_Heap_Pale",
+			"piece": "stones_heap_pale",
+			"what": "heap of pale stones"
+		},
+		"59": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft_Large",
+			"piece": "grass_tuft_large",
+			"what": "large grass tuft"
+		},
+		"60": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft_A",
+			"piece": "grass_tuft_a",
+			"what": "small grass tuft"
+		},
+		"61": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft_B",
+			"piece": "grass_tuft_b",
+			"what": "small grass tuft"
+		},
+		"62": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft_C",
+			"piece": "grass_tuft_c",
+			"what": "small grass tuft"
+		},
+		"63": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft_D",
+			"piece": "grass_tuft_d",
+			"what": "small grass tuft with flowers"
+		},
+		"64": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Grass_Tuft",
+			"piece": "grass_tuft",
+			"what": "grass tuft"
+		},
+		"65": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Fern_Tuft",
+			"piece": "fern_tuft",
+			"what": "fern-like tuft"
+		},
+		"66": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Stone_Lantern",
+			"piece": "stone_lantern",
+			"what": "stone lantern on a block"
+		},
+		"67": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Waymark_Post",
+			"piece": "waymark_post",
+			"what": "wooden post under a stone block cap"
+		},
+		"68": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Signpost_Two_Arms",
+			"piece": "signpost_two_arms",
+			"what": "signpost with two arms"
+		},
+		"69": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Signpost",
+			"piece": "signpost",
+			"what": "signpost with one cross arm"
+		},
+		"70": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Signpost_Boards",
+			"piece": "signpost_boards",
+			"what": "signpost with two broad boards"
+		},
+		"71": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Boundary_Post",
+			"piece": "boundary_post",
+			"what": "post with a stone cap and a mossy stone foot"
+		},
+		"72": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Post_Banded",
+			"piece": "post_banded",
+			"what": "tall post with iron bands and a pointed cap"
+		},
+		"73": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rustic_Banner_Post",
+			"piece": "banner_post",
+			"what": "post with a red banner bearing an emblem"
+		},
+		"74": {
+			"name": "Rustic_Lamp_Post",
+			"piece": "lamp_post",
+			"what": "post with a chain and a hanging lantern"
+		}
+	},
+	"assign": {
+		"lamp": {
+			"pieces": [
+				{
+					"item": 74,
+					"height": 2.9
+				}
+			],
+			"why": "the post with a hanging lantern; the graveyard lightpost it replaces read poorly (the user, 2026-10-06). The elven appearance stays."
+		},
+		"well": {
+			"pieces": [
+				{
+					"width": 1.4,
+					"items": [
+						26,
+						25
+					]
+				}
+			],
+			"why": "a stone well under a timber frame in place of the built one.; the low-framed well"
+		},
+		"campfire": {
+			"pieces": [
+				{
+					"item": 39,
+					"width": 1.1
+				}
+			],
+			"why": "logs on a ring of stones in place of the built fire."
+		},
+		"clothesline": {
+			"pieces": [
+				{
+					"width": 2.7,
+					"yaw": 1.5708,
+					"item": 28
+				}
+			],
+			"why": "cloth hung on a pole between two trestles in place of the built line, turned a quarter so its length runs along the side as the built one did."
+		},
+		"fence_run": {
+			"pieces": [
+				{
+					"width": 2.4,
+					"dx": -2.4,
+					"items": [
+						1,
+						14
+					]
+				},
+				{
+					"width": 2.4,
+					"items": [
+						2,
+						5
+					]
+				},
+				{
+					"width": 2.4,
+					"dx": 2.4,
+					"items": [
+						4,
+						3
+					]
+				}
+			],
+			"why": "three different rail fences in place of the forest kit's one.; the heavy rail, the low braced fence and the one with a gate"
+		},
+		"palisade": {
+			"pieces": [
+				{
+					"item": 8,
+					"width": 2.4,
+					"dx": -2.4
+				},
+				{
+					"item": 8,
+					"width": 2.4
+				},
+				{
+					"item": 8,
+					"width": 2.4,
+					"dx": 2.4
+				}
+			],
+			"why": "sharpened stakes in place of the survival kit's fortified fence."
+		},
+		"cart": {
+			"pieces": [
+				{
+					"item": 27,
+					"width": 2.4
+				}
+			],
+			"why": "a two-wheeled box cart in place of the fantasy town kit's."
+		},
+		"barrel": {
+			"pieces": [
+				{
+					"item": 21,
+					"height": 0.96
+				}
+			],
+			"why": "a weathered barrel in place of the dungeon kit's."
+		},
+		"crate": {
+			"pieces": [
+				{
+					"height": 0.7,
+					"items": [
+						17,
+						19
+					],
+					"widest": 0.9
+				}
+			],
+			"why": "a braced crate in place of the survival kit's box.; the small crate"
+		},
+		"pot": {
+			"pieces": [
+				{
+					"item": 18,
+					"height": 0.8
+				}
+			],
+			"why": "a clay jug."
+		},
+		"urn": {
+			"pieces": [
+				{
+					"item": 37,
+					"height": 0.8
+				}
+			],
+			"why": "a clay urn in place of the graveyard kit's."
+		},
+		"cairn": {
+			"pieces": [
+				{
+					"height": 1.2,
+					"items": [
+						55,
+						56,
+						48
+					],
+					"widest": 1.3
+				}
+			],
+			"why": "stacked stones in place of the forest kit's flat stones.; the small cairn and the stack of stones"
+		},
+		"boulder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						53
+					],
+					"widest": 1.4
+				}
+			],
+			"why": "a cluster of boulders"
+		},
+		"bush": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						44,
+						45,
+						46,
+						47,
+						49,
+						51,
+						43
+					],
+					"widest": 1.6
+				}
+			],
+			"why": "seven leafy bushes"
+		},
+		"rubble": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						33,
+						32,
+						58,
+						54,
+						30
+					],
+					"tallest": 0.7
+				}
+			],
+			"why": "five heaps of stones"
+		},
+		"ruins": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 3,
+					"items": [
+						31
+					]
+				}
+			],
+			"why": "the wide heap of stones"
+		},
+		"lumber": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						15,
+						16
+					]
+				}
+			],
+			"why": "a heap of timber and crossed logs"
+		},
+		"herbs": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						22
+					],
+					"tallest": 0.6
+				}
+			],
+			"why": "a box planted with herbs"
+		}
+	}
+}

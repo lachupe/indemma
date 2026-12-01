@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "smelly-cave-15567552",
+ "space": "space:smelly-cave-2",
+ "bundle_hash": "8ef9dcb9213a",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A stinking den hung with furs under a large ridge, and behind a hidden hide on its north wall something quite different: a ruined vaulted hall with murals, now the home of giants, and north of it a sanctum carved like a forest of rock with a marble fountain. The walker goes from a beast's den into what is left of fine old stonework.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1156371",
+   "name": "Smelly Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:2846845",
+   "name": "Home of the Giants",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The high arched vaulting still remains"
+  },
+  {
+   "key": "mume:4312881",
+   "name": "The Dimly-lit Sanctum",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the stone has been carved and manipulated"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The high arched vaulting still remains",
+   "the stone has been carved and manipulated"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1156371",
+   "exit": "east",
+   "to": "Underneath the Ridge",
+   "what": "the open side of the den right underneath the ridge"
+  }
+ ],
+ "doubts": [
+  "The first room's text never says cave or rock: only its name (Smelly Cave), the terrain and the DARK flag put it under rock; no sun flag is set, and whether it is natural is not said.",
+  "The vaulted hall was 'a complex piece of architecture': built, inside the rock behind a hidden door, so under_rock and not `indoors` (it does not stand on the ground under a roof of its own).",
+  "The sanctum is 'carved and manipulated' stone with 'more of a natural feel': hewn. Its lichens give a green phosphorescence and the hall has 'a dim glow', but both are flagged DARK: the flag stands.",
+  "These are three rooms of two kinds (a den, and worked halls): one drawing of natural cave rock for all three would be wrong for two of them."
+ ]
+}

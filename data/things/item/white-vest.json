@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain sleeveless fitted vest of fine white silk, front opening closed with a row of small cloth-covered buttons, soft sheen, no pattern, upright front view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "white",
+    "pale cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and fastening are not described and are guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "white vest",
+    "keywords": [
+     "vest",
+     "white"
+    ],
+    "names": [
+     "a white vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain, sleeveless, fitted vest of fine white silk that closes down the front with small cloth-covered buttons. It has no ornament beyond a soft sheen. It is seasoned but flawless.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c00b8ac4a98",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The vest is made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.45,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text only says the vest is fine, expensive silk, so the model is a plain white silk vest."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white vest"
+ }
+}

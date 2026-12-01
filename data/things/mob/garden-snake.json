@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "Small slim garter snake about 60 cm long, side view, plain background. Black body with one pale yellowish stripe down the middle of the back, dark grey belly, small head. Natural muted colours, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "slither",
+    "attack_bite"
+   ],
+   "colours": [
+    "black",
+    "pale yellow stripe",
+    "dark grey belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.05,
+   "input": {
+    "key": "garden snake",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This garden snake is about two feet long. It is black-coloured with a long stripe running down its back. Rather than\nbeing harmful to humanoids, it actually helps them by keeping the population of mice and insects under control.",
+     "kind": "snake",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A garden snake",
+     "a garden snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "The garden snake slithers harmlessly here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A small, harmless snake about two feet long, black with a single pale stripe running down the length of its back. It is slim, with a small head, and slithers in easy curves.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "09b868243178",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is black-coloured with a long stripe running down its back",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client shows only a silhouette today. The text gives the length and the black-and-stripe pattern."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:garden-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "garden snake"
+ }
+}

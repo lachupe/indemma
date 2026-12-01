@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very small delicate key with a small round loop bow, a thin shank and a tiny toothed bit, dull brown bronze, laid flat, top view, plain background",
+   "category": "tool",
+   "colours": [
+    "dull bronze",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "In comparison to most keys, this is very small. Perhaps it was made for small or delicate hands.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "tiny bronze key",
+    "keywords": [
+     "key",
+     "bronze",
+     "tiny"
+    ],
+    "names": [
+     "a tiny bronze key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A very small, delicate key with a small round bow, a thin shank and a tiny toothed bit. It is made of bronze, dulled brown with age and handling.",
+   "material": [
+    "bronze"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc51d86c7756",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this is very small",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.015,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The name says bronze, and the text says the key is very small, made for delicate hands. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tiny-bronze-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tiny bronze key"
+ }
+}

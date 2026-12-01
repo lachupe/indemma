@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dim-green-cavern-1803866",
+ "space": "space:a-dim-green-cavern",
+ "bundle_hash": "6a660f6cc35d",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small natural den under the turf of a dim green gully in the wood: one goes down from the gully into a warm grotto lit faintly green through its roof of grass, turf and branches, and north of it lies a still, moss-carpeted hollow where bears sleep.",
+ "kind": "cave, den",
+ "rooms": [
+  {
+   "key": "mume:14473049",
+   "name": "A Dim, Green Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "into this dark, warm grotto"
+  },
+  {
+   "key": "mume:5347455",
+   "name": "Mossy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls, floor and ceiling of this hollow"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:CAVERN",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14473049",
+   "exit": "up",
+   "to": "A Dim, Green Gully",
+   "what": "a closable gap in the grotto's roof of turf and branches, up into the gully"
+  }
+ ],
+ "doubts": [
+  "The grotto's roof is grass, turf and branches that let a green light through, not rock; it should be drawn as a shallow hollow just under the gully's floor, and how far down the way from the gully goes is not said.",
+  "The way up to the gully is flagged DOOR, but the text names no door; check what closes it (a flap of turf, a screen of branches).",
+  "The bear tracks lead to the cavern's northern wall where branches lie half-submerged in the moss; a second look should check whether a hidden way leads on there."
+ ]
+}

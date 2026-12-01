@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall grey-green herb plant uprooted and lying flat, side view, plain background. A straight stem with pairs of opposite serrated leaves, topped by small clustered flowers that are grey-blue fading to pink near the stem. Small brown root at the base. Muted colours. Low-poly.",
+   "category": "other",
+   "colours": [
+    "grey-green",
+    "grey-blue",
+    "faded pink"
+   ],
+   "condition": "new",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "six pounds"
+    },
+    "description": "It grows to the height of a man's chest, with pairs of opposing, serrated leaves. The flowers are grey-blue, fading to a pink near the stem.",
+    "identify": "plant",
+    "key": "tall, grey-green plant",
+    "keywords": [
+     "plant",
+     "tall"
+    ],
+    "names": [
+     "a tall, grey-green plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A tall leafy herb pulled whole, standing chest-high on a man. Paired opposite leaves with serrated edges climb a grey-green stem. Small clustered flowers sit at the top, grey-blue fading to pink near the stem.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "40ce06ff3d73",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "pairs of opposing, serrated leaves. The flowers are grey-blue, fading to a pink near the stem",
+   "shown": "not shown",
+   "size_m": [
+    1.3,
+    0.3,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The description gives chest height, opposite serrated leaves and grey-blue flowers fading to pink. It is a pack herb."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tall-grey-green-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tall, grey-green plant"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain off-white linen shirt cut long to hang over the trousers, long sleeves, laced V-neck with thin brown cord, heavy visible seam stitching, laid flat, front view, plain background, muted cream colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale cream",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; linen is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barliman (?)",
+     "elderly herbalist (man)",
+     "elven baker (elf)",
+     "elven beekeeper (elf)",
+     "elven herbalist (elf)",
+     "hobbit baker (hobbit)",
+     "hobbit shopkeeper (hobbit)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "white shirt",
+    "keywords": [
+     "shirt",
+     "white"
+    ],
+    "names": [
+     "a white shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain linen shirt cut long, to be worn outside the trousers. It has a V-neck closed with laces and heavy, visible stitching at the seams. Well kept.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "77bea4bdf14a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a laced V-neck that can be adjusted for warmth and comfort",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The description names the untucked cut, the heavy stitches and the laced V-neck. Bree-folk, elves and hobbits all wear it, so it is common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white shirt"
+ }
+}

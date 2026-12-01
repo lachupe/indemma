@@ -1,0 +1,154 @@
+{
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:13286071": {
+			"position": {"at": [178.0, -69.0, 0.0], "frame": "enclosed:mume:6305497", "was": [176.0, -69.0, -1.0]}
+		},
+		"fp:bf0c846d1807": {
+			"position": {"at": [164.0, -59.0, 0.0], "frame": "space:mume:2137388", "was": [165.0, -61.0, 0.0]}
+		},
+		"mume:11173232": {
+			"position": {"at": [157.0, -64.0, 0.0], "frame": "space:mume:2944614", "was": [157.0, -62.0, 0.0]},
+			"size": {"cells": [1.0, 2.0], "frame": "space:mume:2944614"}
+		},
+		"mume:11988921": {
+			"position": {"at": [162.0, -76.0, 0.0], "was": [159.0, -61.0, 0.0]}
+		},
+		"mume:13499239": {
+			"position": {"at": [163.0, -67.0, 0.0], "frame": "space:mume:6427292", "was": [163.0, -65.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "frame": "space:mume:6427292"}
+		},
+		"mume:14154821": {
+			"position": {"at": [163.0, -64.0, 0.0], "frame": "space:mume:2137388", "was": [163.0, -63.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "frame": "space:mume:2137388"}
+		},
+		"mume:1456144": {
+			"position": {"at": [157.0, -65.0, 0.0], "frame": "space:mume:2944614", "was": [157.0, -63.0, 0.0]}
+		},
+		"mume:1610603": {
+			"position": {"at": [162.0, -78.0, 0.0], "was": [159.0, -64.0, 0.0]}
+		},
+		"mume:16283541": {
+			"position": {"at": [165.0, -76.0, 0.0], "frame": "space:mume:9506489", "was": [165.0, -64.0, 0.0]}
+		},
+		"mume:2064268": {
+			"position": {"at": [161.0, -76.0, 0.0], "was": [158.0, -61.0, 0.0]}
+		},
+		"mume:2137388": {
+			"position": {"at": [163.0, -76.0, 0.0], "was": [163.0, -62.0, 0.0]},
+			"size": {"cells": [2.0, 3.0], "frame": "space:mume:2137388"}
+		},
+		"mume:3180603": {
+			"position": {"at": [185.0, -68.0, 0.0], "frame": "enclosed:mume:11733425", "was": [194.0, -67.0, 0.0]}
+		},
+		"mume:3511474": {
+			"position": {"at": [165.0, -64.0, 0.0], "frame": "space:mume:6427292", "was": [164.0, -64.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "frame": "space:mume:6427292"}
+		},
+		"mume:5070791": {
+			"position": {"at": [165.0, -65.0, 0.0], "frame": "space:mume:6427292", "was": [164.0, -65.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "frame": "space:mume:6427292"}
+		},
+		"mume:6081244": {
+			"position": {"at": [157.0, -62.0, 0.0], "frame": "space:mume:2944614", "was": [157.0, -61.0, 0.0]},
+			"size": {"cells": [1.0, 2.0], "frame": "space:mume:2944614"}
+		},
+		"mume:6427292": {
+			"position": {"at": [164.0, -76.0, 0.0], "was": [164.0, -62.0, 0.0]}
+		},
+		"mume:7234746": {
+			"position": {"at": [163.0, -59.0, 0.0], "frame": "space:mume:2137388", "was": [163.0, -61.0, 0.0]}
+		},
+		"mume:8255297": {
+			"position": {"at": [163.0, -65.0, 0.0], "frame": "space:mume:6427292", "was": [163.0, -64.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "frame": "space:mume:6427292"}
+		},
+		"mume:9506489": {
+			"position": {"at": [165.0, -67.0, 0.0], "frame": "space:mume:6427292", "was": [164.0, -77.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "frame": "space:mume:6427292"}
+		},
+		"mume:9849985": {
+			"position": {"at": [158.0, -64.0, 0.0], "frame": "space:mume:2944614", "was": [158.0, -62.0, 0.0]},
+			"size": {"cells": [1.0, 4.0], "frame": "space:mume:2944614"}
+		}
+	},
+	"schema": 2,
+	"spaces": {
+		"house:fp:ac712b428697": {"state": "rejected"},
+		"house:mume:13205898": {"state": "rejected"},
+		"house:mume:3511474": {"state": "rejected"},
+		"house:mume:5070791": {"state": "rejected"},
+		"space:mume:11103010": {
+			"anchor": {"room": "mume:11103010", "side": "west", "to": "mume:9940631"},
+			"evidence": "made in the editor from 1 rooms",
+			"footprint": {"at": [-16.0, -4.0], "size": [16.0, 8.0]},
+			"name": "East Road",
+			"origin": "hand",
+			"rooms": ["mume:9940631"]
+		},
+		"space:mume:13574054": {
+			"anchor": {"room": "mume:1610603", "side": "north", "to": "mume:4824327"},
+			"display": "miniature",
+			"evidence": "made in the editor from 1 rooms",
+			"footprint": {"at": [0.0, 20.0], "size": [16.0, 24.0]},
+			"name": "hobbitonsquare",
+			"origin": "hand",
+			"rooms": ["mume:4824327", "mume:13574054", "mume:3476445"]
+		},
+		"space:mume:2137388": {
+			"anchor": {"room": "mume:6427292", "side": "west", "to": "mume:2137388"},
+			"display": "miniature",
+			"evidence": "squashed into the north front of Bywater Road (2475) in the editor, 2 rooms",
+			"footprint": {"at": [-16.0, -12.0], "size": [16.0, 40.0]},
+			"name": "A Mill Yard",
+			"origin": "hand",
+			"rooms": ["mume:7234746", "fp:bf0c846d1807", "mume:2137388", "mume:14154821"]
+		},
+		"space:mume:2944614": {
+			"anchor": {"room": "mume:2944614", "side": "east", "to": "mume:11173232"},
+			"display": "miniature",
+			"evidence": "Small Street (2463) and the rooms west of it, in its cell and the one south of it, put together by hand",
+			"footprint": {"at": [16.0, 12.0], "size": [16.0, 40.0]},
+			"name": "White Square",
+			"origin": "hand",
+			"rooms": ["mume:11173232", "mume:6081244", "mume:1456144", "mume:9849985"]
+		},
+		"space:mume:6190488": {
+			"anchor": {"room": "mume:6190488", "side": "south", "to": "mume:11988921"},
+			"display": "miniature",
+			"evidence": "made in the editor from 2 rooms",
+			"footprint": {"at": [-8.0, -12.0], "size": [32.0, 8.0]},
+			"name": "Road to the Hill",
+			"origin": "hand",
+			"rooms": ["mume:11988921", "mume:2064268"]
+		},
+		"space:mume:6427292": {
+			"anchor": {"room": "mume:6427292", "side": "south", "to": "mume:3511474"},
+			"evidence": "made in the editor from 5 rooms",
+			"footprint": {"at": [0.0, -16.0], "size": [16.0, 16.0]},
+			"name": "The Green Dragon",
+			"origin": "hand",
+			"rooms": ["mume:9506489", "mume:8255297", "mume:13499239", "mume:3511474", "mume:5070791"]
+		},
+		"space:mume:9506489": {
+			"anchor": {"room": "mume:11836158", "side": "north", "to": "mume:14646427"},
+			"display": "miniature",
+			"evidence": "squashed into the cell of Bywater (2477) in the editor, 2 rooms",
+			"footprint": {"at": [0.0, 16.0], "size": [16.0, 16.0]},
+			"name": "Bywater",
+			"origin": "hand",
+			"rooms": ["mume:14646427", "mume:16283541"]
+		},
+		"village:hobbiton": {"state": "rejected"}
+	},
+	"terrain": {
+		"BRUSH": {
+			"tree_scale": 0.4
+		},
+		"FOREST": {
+			"tree_scale": 0.8
+		}
+	},
+	"world": "mume"
+}

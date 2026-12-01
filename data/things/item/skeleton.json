@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A complete human-sized skeleton lying on its back, top view, plain background. Bleached off-white bones caked with brown dirt, some bones cracked and crumbling at the ends.",
+   "category": "container",
+   "colours": [
+    "bleached off-white",
+    "earth brown",
+    "grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and eight pounds"
+    },
+    "description": "These bleached bones, covered in all sorts of dirt, used to belong to some humanoid. All flesh has withered away from the bones quite some time ago, and they are now beginning to crumble.",
+    "identify": "container",
+    "key": "skeleton",
+    "keywords": [
+     "skeleton"
+    ],
+    "names": [
+     "a skeleton"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 1584
+   },
+   "kit": "",
+   "look": "A man-sized skeleton lying on its back, its bones bleached and caked with dirt. Some bones are cracked, and the ends of the smaller ones are crumbling away.",
+   "material": [
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b77d7770d4f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These bleached bones, covered in all sorts of dirt",
+   "shown": "not shown",
+   "size_m": [
+    1.7,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives bleached, dirty, crumbling humanoid bones. It is a container lying on the ground, not something carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:skeleton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "skeleton"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "prompt": "pr-1",
+ "place": "the-lorien-surroundings-10812899",
+ "space": "space:the-lorien-surroundings-2",
+ "bundle_hash": "95e946626781",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small flooded earthen cave complex under the swamp: a climb down from the Plateau leads into a large central cave knee-deep in water, with three dead-end alcoves off it to the north (a nest), south (rubbish, snakes and lizards) and west. Those who sink through the swamp from above come into the west alcove and have to walk east to the central cave and climb up to leave.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8715481",
+   "name": "Muddy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the centre of\nthis underground complex"
+  },
+  {
+   "key": "mume:16148024",
+   "name": "Muddy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls of the cave"
+  },
+  {
+   "key": "mume:4885340",
+   "name": "Muddy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This dark and damp alcove"
+  },
+  {
+   "key": "mume:5776553",
+   "name": "Muddy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this dark cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Three smaller caves are connected to it.",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8715481",
+   "exit": "up",
+   "to": "The Plateau",
+   "what": "a climb up out of the cave onto the grassy plateau in the swamp"
+  },
+  {
+   "room": "mume:5776553",
+   "exit": "",
+   "to": "The Swamp",
+   "what": "a one-way way down from the deep swamp water into the west alcove"
+  }
+ ],
+ "doubts": [
+  "The cave's walls are earth and clay and one alcove holds a large rock nest, so it may have been dug by a beast rather than be natural; check whether it should be drawn as a burrow (hewn) instead of a natural cave.",
+  "Two different Swamp rooms lead down into the west alcove with no way back, so the drawing needs an opening in that alcove's roof that is only an entry; check that it does not get a way out.",
+  "No text says how deep under the Plateau the central cave lies; the climb up is drawn at one storey, which a second look should confirm."
+ ]
+}

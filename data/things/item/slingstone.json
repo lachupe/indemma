@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round metal pellet about 2.5 cm across, dull dark grey metal, smooth with light pitting, plain. Side view, resting on a plain light grey background.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; it may be lead rather than iron."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "very little",
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "damage": 3,
+    "description": "You see a small pellet of metal, very light but very deadly if it is thrown using a sling.",
+    "identify": "metal missile",
+    "key": "slingstone",
+    "keywords": [
+     "slingstone",
+     "stone",
+     "ball"
+    ],
+    "names": [
+     "a slingstone"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 6
+   },
+   "kit": "missile",
+   "look": "A small, smooth, round pellet of metal about the size of a large marble. It is dull and lightly pitted.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "790cc3d35ad3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small pellet of metal",
+   "shown": "not shown",
+   "size_m": [
+    0.025,
+    0.025,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small metal pellet. It is ammunition that stays in a pouch, so it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slingstone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slingstone"
+ }
+}

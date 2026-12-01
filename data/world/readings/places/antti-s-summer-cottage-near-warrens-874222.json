@@ -1,0 +1,609 @@
+{
+ "prompt": "pr-1",
+ "place": "antti-s-summer-cottage-near-warrens-874222",
+ "space": "space:antti-s-summer-cottage-near-warrens",
+ "bundle_hash": "e0611820b60e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "Not a place of Middle-earth but MUME's out-of-character staff quarter: a garden of the Ainur with board rooms round it, orc and troll halls and guild board rooms below it (the board hub 'General' and the guild market they open on are another space's now), and a string of zone-board rooms that wander from a hill in Rohan through Mirkwood down to Antti's lakeside cottage, a sauna, a beach and joke rooms. A walker goes from board room to board room through plain exits, ups and downs with no shared geography; several pieces (Staer's lab, the Paris terrace, the quest meadow, Barad-dur) hang off outside rooms alone.",
+ "kind": "staff rooms",
+ "rooms": [
+  {
+   "key": "fp:02a738cf983e",
+   "name": "Presidential Palace of Peru",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "surrounded by ancient walls that have crumbled"
+  },
+  {
+   "key": "mume:874222",
+   "name": "Garden of the Ainur",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the middle of a beautiful, wild garden"
+  },
+  {
+   "key": "mume:7405355",
+   "name": "The Entrance to the Ainur's Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "To the south of this paved square"
+  },
+  {
+   "key": "mume:9630554",
+   "name": "The Gods' Antechamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a luxurious room"
+  },
+  {
+   "key": "mume:8413777",
+   "name": "The Shapers' Board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:15261346",
+   "name": "Testzone Central",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "should read the sign in this room"
+  },
+  {
+   "key": "mume:5395123",
+   "name": "Bug Board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "except those who hang from the ceiling"
+  },
+  {
+   "key": "mume:13064836",
+   "name": "Tpyo board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:4370429",
+   "name": "Idea Board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "For a room which is supposed to represent"
+  },
+  {
+   "key": "mume:9325479",
+   "name": "Rohan",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small hill rises in the green plains"
+  },
+  {
+   "key": "fp:811b43841e7b",
+   "name": "Central Anduin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:4206572",
+   "name": "Vale of Anduin/Road to Tharbad",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:762194",
+   "name": "Lothlorien",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:3266995",
+   "name": "Southern Mirkwood Construction Co.",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You stand on a bald hill"
+  },
+  {
+   "key": "mume:10081392",
+   "name": "Mirkwood",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "below the canopy of the endless forest"
+  },
+  {
+   "key": "mume:6781759",
+   "name": "Fangorn Forest [No Smoking Please]",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "hanging on a nearby branch"
+  },
+  {
+   "key": "mume:13700818",
+   "name": "Old Forest Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this fire-lit forest glen"
+  },
+  {
+   "key": "fp:bdcadf11335e",
+   "name": "Staer's Private Lab",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these wet, rock hardened walls"
+  },
+  {
+   "key": "mume:12570883",
+   "name": "Antti's Summer Cottage near Warrens",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "in the warm, bright sunlight upon"
+  },
+  {
+   "key": "mume:12059905",
+   "name": "The Epilogue",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "springs into the sky, flickering with fire"
+  },
+  {
+   "key": "fp:fcdb64a28dcd",
+   "name": "Sauna",
+   "setting": "indoors",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The walls are made of huge"
+  },
+  {
+   "key": "mume:1627608",
+   "name": "Anne's Private Beach",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Cool wisps of fresh air sweep calmly"
+  },
+  {
+   "key": "fp:f7f52b6404ff",
+   "name": "Humala's place of Pleasure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:2527569",
+   "name": "Barad-dur",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "High upon a shelf, where only Aratar"
+  },
+  {
+   "key": "mume:6859461",
+   "name": "Halls of the Uruk-Tarkhnarb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the roof, and the floor are crudely cut"
+  },
+  {
+   "key": "mume:7106088",
+   "name": "Halls of the Zaugurz",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cave floor is"
+  },
+  {
+   "key": "mume:8797777",
+   "name": "Black Numenoreans",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:6908306",
+   "name": "Trolls",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Deep in the ground, below the roots"
+  },
+  {
+   "key": "mume:975878",
+   "name": "Home of Ilie",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the middle of the room"
+  },
+  {
+   "key": "fp:edb125a422d2",
+   "name": "Jail",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "fp:44b049aa52a6",
+   "name": "Tales",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:2326553",
+   "name": "Terrasse",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Sur cette terasse inondee de soleil"
+  },
+  {
+   "key": "fp:bb42ede7c050",
+   "name": "Classes Circle (Mages)",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "fp:8d50a7000be2",
+   "name": "Classes Circle (Thieves)",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "fp:995d2afcd012",
+   "name": "Tharbad Thieves",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "fp:0cc7e93bd76e",
+   "name": "Classes Circle (Warriors)",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "fp:5d9d40fa1bc4",
+   "name": "Classes Circle (Clerics)",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:2905402",
+   "name": "Coordination Meadow for New Quests in Old Zones",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "There is a large, oaken table on this green meadow"
+  },
+  {
+   "key": "fp:f79c13e2a25f",
+   "name": "Antti's Summer Cottage near Warrens",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The beautiful lake around the cottage"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8797777",
+   "exit": "up",
+   "to": "mume:975878",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:13700818",
+   "exit": "up",
+   "to": "mume:10081392",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:mm"
+  },
+  {
+   "from": "mume:12570883",
+   "exit": "up",
+   "to": "mume:13700818",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:mm"
+  },
+  {
+   "from": "fp:f79c13e2a25f",
+   "exit": "up",
+   "to": "mume:13700818",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:975878",
+   "exit": "down",
+   "to": "mume:975878",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "step",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:12570883",
+   "exit": "down",
+   "to": "fp:fcdb64a28dcd",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "fp:fcdb64a28dcd",
+   "exit": "up",
+   "to": "fp:f7f52b6404ff",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "stairway leads down to the Builders' Library",
+   "map:mm",
+   "Deep in the ground, below the roots"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:874222",
+   "exit": "east",
+   "to": "Tolkien Forum",
+   "what": "a way out of the garden to the forum hall"
+  },
+  {
+   "room": "mume:7405355",
+   "exit": "down",
+   "to": "The Builders' Library",
+   "what": "a stairway down in the centre of the square"
+  },
+  {
+   "room": "mume:6859461",
+   "exit": "west",
+   "to": "Orkish Roleplaying Board",
+   "what": "a way out of the hall to the board hall"
+  },
+  {
+   "room": "mume:9325479",
+   "exit": "south",
+   "to": "Western Zones",
+   "what": "a way off the hill to a zone room"
+  },
+  {
+   "room": "mume:9325479",
+   "exit": "west",
+   "to": "Building Archive",
+   "what": "a way off the hill into the archive"
+  },
+  {
+   "room": "mume:4206572",
+   "exit": "north",
+   "to": "Western Zones",
+   "what": "a way into a zone room"
+  },
+  {
+   "room": "mume:4206572",
+   "exit": "down",
+   "to": "Vestige of Numenor",
+   "what": "a way down to a room the map does not match"
+  },
+  {
+   "room": "mume:762194",
+   "exit": "north",
+   "to": "Tolkien Forum",
+   "what": "a way into the forum hall"
+  },
+  {
+   "room": "mume:3266995",
+   "exit": "down",
+   "to": "Sauna",
+   "what": "a door down into a log sauna"
+  },
+  {
+   "room": "mume:6781759",
+   "exit": "north",
+   "to": "A Giant Green Sofa",
+   "what": "a one-way way out of the forest"
+  },
+  {
+   "room": "fp:bdcadf11335e",
+   "exit": "west",
+   "to": "Staer's Big Bowl of Porridge",
+   "what": "a door out of the lab"
+  },
+  {
+   "room": "mume:2527569",
+   "exit": "east",
+   "to": "Free Peoples' Roleplaying Board",
+   "what": "a way into the board hall"
+  },
+  {
+   "room": "mume:2326553",
+   "exit": "north",
+   "to": "Cafe Francais",
+   "what": "a glass door into the cafe"
+  },
+  {
+   "room": "mume:2326553",
+   "exit": "up",
+   "to": "Inside a Gigantic Tree",
+   "what": "a door up into a hollow tree"
+  },
+  {
+   "room": "mume:2905402",
+   "exit": "north",
+   "to": "The Hall of Quests",
+   "what": "a way off the meadow into the hall"
+  },
+  {
+   "room": "fp:02a738cf983e",
+   "exit": "",
+   "to": "Marte's Bed Room",
+   "what": "a one-way way in from a bedroom hall"
+  },
+  {
+   "room": "mume:874222",
+   "exit": "down",
+   "to": "General",
+   "what": "a way out to the General board room"
+  },
+  {
+   "room": "mume:6859461",
+   "exit": "south",
+   "to": "General",
+   "what": "a way out to the General board room"
+  },
+  {
+   "room": "mume:6908306",
+   "exit": "west",
+   "to": "General",
+   "what": "a way out to the General board room"
+  },
+  {
+   "room": "fp:bb42ede7c050",
+   "exit": "north",
+   "to": "Bear Market",
+   "what": "a way out to the Bear Market"
+  },
+  {
+   "room": "fp:8d50a7000be2",
+   "exit": "east",
+   "to": "Bear Market",
+   "what": "a way out to the Bear Market"
+  },
+  {
+   "room": "fp:0cc7e93bd76e",
+   "exit": "west",
+   "to": "Bear Market",
+   "what": "a way out to the Bear Market"
+  },
+  {
+   "room": "fp:5d9d40fa1bc4",
+   "exit": "south",
+   "to": "Bear Market",
+   "what": "a way out to the Bear Market"
+  }
+ ],
+ "doubts": [
+  "The whole place is out of character (boards and private rooms); the lore card says it should not be drawn as landscape, so decide whether to draw it at all before using any setting here.",
+  "Garden of the Ainur is INDOORS terrain but its text is an open wild garden with large trees; no sun flag settles it.",
+  "Southern Mirkwood Construction Co., Mirkwood and Anne's Private Beach are INDOORS terrain while their text puts them on a bald hill, in forest and on a sunny beach; the text was followed.",
+  "Halls of the Zaugurz is INDOORS terrain but its text says cavern and cave floor; whether it is natural or hewn is not said.",
+  "Mirkwood lies under a gloomy canopy with no sun flag; it was written outdoor_level and a second look should check whether it should be shut in like a ravine.",
+  "The Epilogue is MOUNTAINS terrain with a narrated sky, yet its contents speak of a clothes line strung between two walls; outdoor or a walled yard is undecided.",
+  "The ways Black Numenoreans up to Home of Ilie and Sauna up to Humala's place are given by exits only; whether they are stairs or shafts nobody says, written over as a guess.",
+  "Old Forest Road and the day cottage climb by up exits whose side only MMapper's sheet gives (north); the night cottage's side is given by nothing; all their heights are left open.",
+  "The cottage's way down into the Sauna and that Sauna's way up into Humala's place have no way back; the sauna's depth and side are open.",
+  "Home of Ilie's down exit (a door) leads back to itself, written as a guessed row over itself; and Presidential Palace of Peru's north (CLIMB) and south exits lead to itself; no ways were written for them.",
+  "The second Antti's Summer Cottage (the night version) is reached by no exit of the place, and the found layer counts 43 rooms against 41 here: check which two rooms are missing.",
+  "Most board rooms have no description at all (Black Numenoreans, Jail, Tales, Classes Circles, Tharbad Thieves, Central Anduin, Vale of Anduin, Lothlorien); their settings are guesses.",
+  "Staer's Private Lab has wet rock-hardened walls: whether it is hewn, natural or built is not said.",
+  "Humala's place of Pleasure says only 'ororor'; its setting comes from the CAVERN terrain alone.",
+  "Levels are only an order: the cottage group was put two below the Mirkwood board because of two up exits, and the disconnected pieces each start at 0.",
+  "Edited by hand 2026-10-15 (not a new reading): found.json's refresh after FIX.131 (a02afd2d6) put General (mume:6508520) and Bear Market (mume:10573358) in the Bear Market cellar's space, so their rows, their ways and openings went, the rooms were put in the bundle's order, and the ways into those two became openings; their rows now stand in cafe-francais-8c1dde990f71."
+ ]
+}

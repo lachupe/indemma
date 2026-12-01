@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "A lean old black wolf in side view, full body, on a plain background. Thin shaggy black fur grizzled grey at the muzzle and flanks, ribs faintly showing. One eye is closed by an old scar. Head held low as if sniffing the ground. Muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sniff",
+    "growl"
+   ],
+   "colours": [
+    "sooty black",
+    "ash grey",
+    "dull brown",
+    "pale scar pink"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.8,
+   "input": {
+    "key": "one-eyed old wolf",
+    "names": [
+     "A one-eyed old wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "An old, one-eyed black wolf is here, foraging for prey."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Tower Hills"
+    ]
+   },
+   "look": "An old wild wolf of the hills with a black, thinning coat gone grey at the muzzle and flanks, ribs faintly showing. One eye is a closed, scarred socket. It moves low with its head down, sniffing the grass as it forages. Use the current wolf body, recoloured black and grey, with the scarred eye added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "23b9a09537fa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old, one-eyed black wolf is here, foraging for prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room says old, one-eyed and black, and the name-matched pack wolf already has the right body. Only its coat and face need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:one-eyed-old-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "one-eyed old wolf"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "A tall pine tree with a straight trunk, grey-brown bark at the base turning rust orange near the top, bare lower trunk, flat-topped crown of blue-green needles, full tree, side view, plain background",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "grey-brown bark",
+    "rust orange bark",
+    "blue-green needles"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 20,
+   "input": {
+    "key": "tall scots pine",
+    "names": [
+     "A tall scots pine"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall Scots pine with a straight trunk, grey-brown bark below turning orange-brown higher up, and a flat-topped crown of blue-green needles. Use the tree model stretched tall, with pine bark and needles.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a50a048a8d42",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, so it gets the plain look of a Scots pine. The client's generic tree fits once it is stretched and re-textured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-scots-pine",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall scots pine"
+ }
+}

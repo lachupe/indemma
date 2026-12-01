@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat and loosely folded, smooth fabric with a soft low sheen, deep scarlet red, plain with no pattern, simple hemmed ends, view from above, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "deep scarlet",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "scarlet silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk wrapped around the waist and knotted at one side, with the ends hanging loose. It has a soft sheen and no decoration.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9f7eda73644c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names a long, sleek, shiny piece of silk, and its slot is the belt. It needs a simple cloth band model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet silken sash"
+ }
+}

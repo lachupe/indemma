@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round bronze finger ring with a square silver setting on top holding a clear faceted gemstone with faint rainbow tints in its facets, side view at a slight angle, plain background, dull worn bronze, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull bronze",
+    "soft silver",
+    "clear with faint rainbow tints"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The adamant is elven-made, but the ring is a silversmith's common work, so it is marked common."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a brilliant adamant.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "bronze ring with a rainbow-coloured gem",
+    "keywords": [
+     "ring",
+     "bronze",
+     "rainbow-ring",
+     "rainbow-coloured",
+     "rainbow"
+    ],
+    "names": [
+     "a bronze ring with a rainbow-coloured gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain round bronze finger band with a small maker's mark inside. On top is a square silver setting holding a clear faceted adamant with faint rainbow tints in its facets. The bronze is softly worn.",
+   "material": [
+    "bronze",
+    "silver",
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b42e6293f12d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a brilliant adamant.",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round band and a square silver setting set with a brilliant adamant, which the game's own adamant text says turns light into rainbows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bronze-ring-with-a-rainbow-coloured-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bronze ring with a rainbow-coloured gem"
+ }
+}

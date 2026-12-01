@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single pale root shaped like a carrot, tapering, pale cream crinkled wrinkled skin with ridges, many tiny thin hair-like rootlets along its length, traces of brown soil, laid flat, side view, plain light background",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "dull beige",
+    "earth brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "About the shape and size of a carrot, this pale rhizome, with crinkled flesh also bears numerous tiny rootlets. But what is most distinctive about it is its strong smell, which could easily earn it a name such as phew plant.",
+    "identify": "plant",
+    "key": "foul-smelling root",
+    "keywords": [
+     "root",
+     "valerian"
+    ],
+    "names": [
+     "a foul-smelling root"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A pale rhizome about the shape and size of a carrot, tapering to a point. Its flesh is crinkled and ridged, and many tiny thin rootlets hang from it. It is freshly dug, with traces of soil.",
+   "material": [
+    "plant root"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8b800c334526",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "About the shape and size of a carrot, this pale rhizome, with crinkled flesh also bears numerous tiny rootlets",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives the shape plainly: a carrot-sized pale rhizome with crinkled flesh and many rootlets (valerian). It is a herb kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:foul-smelling-root",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "foul-smelling root"
+ }
+}

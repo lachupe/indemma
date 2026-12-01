@@ -1,0 +1,585 @@
+{
+	"name": "fornost",
+	"who": "the user, 2026-10-03",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				196.0,
+				-24.0,
+				240.0,
+				14.0
+			]
+		},
+		{
+			"frame": "space:a-long-hallway",
+			"box": [
+				210.0,
+				-20.0,
+				218.0,
+				-12.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:3857",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-11.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): Animal's Court back in its own MMapper cell 218,-11 at one cell; the Exercise Yard south of it now stands in 218,-12 (spec fornost-mapedit-1114), so the court no longer grows south over that cell to meet it. Was: TODO 2.1b, grown one row south over the empty 218,-12 to meet the yard at 218,-13. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)"
+		},
+		{
+			"room": "map:3897",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3897), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:3896",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3896), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:3895",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3895), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:3894",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Square (3894), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:3893",
+			"frame": "space:fornost-erain",
+			"at": [
+				222.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The Small, Well-tended Gardens (3893), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:102574",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (102574), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:102573",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Garden Road (102573), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell)"
+		},
+		{
+			"room": "map:102569",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arassuil's Way (102569), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); one cell, no longer a long way over 215,-5..-1"
+		},
+		{
+			"room": "map:102570",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Ancient Gardens (102570), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); north of Arassuil's Way"
+		},
+		{
+			"room": "map:102572",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Garden Road (102572), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); Garden Road (west) cell to cell between the Ancient Gardens and Garden Road (east)"
+		},
+		{
+			"room": "map:102571",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.75,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Old Ruins (102571), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); squeezed into the west half of the cell east of Arassuil's Way, which it is east of"
+		},
+		{
+			"room": "map:102593",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.25,
+				-4.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Pile of Rubble (102593), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); squeezed into the north-east quarter of that cell, under Garden Road (102572), which it is south of"
+		},
+		{
+			"room": "map:102578",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.0,
+				-5.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The House of Merchants (102578), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); squeezed into the north half of the cell south of Guild Street (102574), A Savoury Tavern (102539) in its south half"
+		},
+		{
+			"room": "map:102579",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.25,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arcade of Shops (102579), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); keeps the east half of its cell, west of the House of Merchants, the Overgrown Garden (nook:map:102587) in the west half"
+		},
+		{
+			"room": "map:18841",
+			"frame": "space:fornost-erain",
+			"at": [
+				214.0,
+				-5.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Abandoned Building (18841), the southern section stays; the room hanging south of the northern section's row now shares the cell: the south half of its cell, north of the Gate in the Palisade (3902), Staub's Home (102617) in the north half"
+		},
+		{
+			"room": "map:102539",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.0,
+				-6.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): A Savoury Tavern (102539), the southern section stays; the room hanging south of the northern section's row now shares the cell: the south half of its cell, north of the Ruined King's Road (3909), the House of Merchants (102578) in the north half"
+		},
+		{
+			"room": "map:3918",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.5,
+				-6.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Narrow Alley (3918), one cell between the Western End of Market Square (3919, 220,-7) and Arnor Square (3894, 221,-5), standing across the line between their columns so that it meets both; no longer a long alley over 220..221,-6..-3"
+		},
+		{
+			"room": "map:3884",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.25,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): City Council's Meeting Room (3884), the southern section stays; the room hanging south of the northern section's row now shares the cell: keeps the east half of its cell, north of Market Square (3885), Narrow Alley in the west half"
+		},
+		{
+			"room": "map:3883",
+			"frame": "space:fornost-erain",
+			"at": [
+				222.0,
+				-6.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883: \"this room may be full size, as well as room 1e\"): the Post Office full size in its cell 222,-6 north of Market Square (108514); the north half it gave up held Ticar's Home, now a legend home that takes no cell (fornost-legend-homes, MAPEDIT.109). Was: TODO 2.1b redo, the south half of the cell. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)"
+		},
+		{
+			"room": "map:3882",
+			"frame": "space:fornost-erain",
+			"at": [
+				223.0,
+				-6.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883: \"... as well as room 1e\"): the Small Bakery, 1e of the Post Office, full size in its cell 223,-6 north of the Eastern End of Market Square (3881); the north half held the Alchemy Laboratory, now a room of Ticar's legend home that takes no cell. Was: TODO 2.1b redo, the south half of the cell. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)"
+		},
+		{
+			"room": "map:104228",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-3.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104228), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+		},
+		{
+			"room": "map:104206",
+			"frame": "space:fornost-erain",
+			"at": [
+				223.0,
+				-3.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104206), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+		},
+		{
+			"room": "map:108501",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-2.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): A Bend in Arnor Lane (108501), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+		},
+		{
+			"room": "map:108502",
+			"frame": "space:fornost-erain",
+			"at": [
+				222.0,
+				-2.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108502), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+		},
+		{
+			"room": "map:108503",
+			"frame": "space:fornost-erain",
+			"at": [
+				223.0,
+				-2.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108503), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell)"
+		},
+		{
+			"room": "map:104201",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104201), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894); one cell, no longer a long lane over 221,0..3"
+		},
+		{
+			"room": "map:104207",
+			"frame": "space:fornost-erain",
+			"at": [
+				223.0,
+				-3.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The End of Arnor Lane (104207), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894); squeezed into the north half of its cell, A Stone Hall and Astroc's Bedroom (north of the Circular Temple) in its south-east quarter"
+		},
+		{
+			"room": "map:102531",
+			"frame": "space:a-long-hallway",
+			"at": [
+				213.0,
+				-17.0,
+				0.0
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): A Kitchen (102531), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart"
+		},
+		{
+			"room": "map:102532",
+			"frame": "space:a-long-hallway",
+			"at": [
+				213.0,
+				-16.0,
+				0.0
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Night's Bedchamber (102532), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; north of the Kitchen"
+		},
+		{
+			"room": "map:102534",
+			"frame": "space:a-long-hallway",
+			"at": [
+				214.0,
+				-16.0,
+				0.0
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Graug's Bedroom (102534), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; north of the Training Room"
+		},
+		{
+			"room": "map:102533",
+			"frame": "space:a-long-hallway",
+			"at": [
+				214.0,
+				-16.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Training Room (102533), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; east of the Kitchen, squeezed into the north half of its cell, the Meditation Chamber and Graug's Armoury in the south half"
+		},
+		{
+			"room": "map:102535",
+			"frame": "space:a-long-hallway",
+			"at": [
+				214.25,
+				-17.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Graug's Armoury (102535), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; south of the Training Room, squeezed into the south-east quarter of its cell"
+		},
+		{
+			"room": "map:102538",
+			"frame": "space:a-long-hallway",
+			"at": [
+				213.75,
+				-17.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Meditation Chamber (102538), north of A Comfortable Living Room (102536), squeezed into the south-west quarter of the Training Room's cell, which the kitchen's wing now takes"
+		}
+	],
+	"spaces": {
+		"space:the-staircase": {
+			"name": "The Staircase",
+			"rooms": [
+				"map:3863",
+				"map:17855",
+				"map:17856",
+				"map:17857",
+				"map:17858",
+				"map:17859",
+				"map:17860"
+			],
+			"display": "group",
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase by the gate of Fornost and the rooms up from it (17855-17860: the stair, the gate towers, Above the Gate, the Holy Chapel) are no miniature any more: a group (drawn as plain rooms of Fornost Erain), each room's line in spec fornost-mapedit-1114, one cell north of where the miniature stood, each upper room a storey over the room it is up from. Was: FIX.52 V, a miniature at full size (the lifted-house recipe). Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)",
+			"front": "map:3864 west",
+			"portals": {
+				"map:3864 west": {
+					"own": true
+				}
+			},
+			"parent": "space:fornost-erain",
+			"frame": {
+				"base": [
+					218,
+					-14,
+					0
+				]
+			}
+		},
+		"space:the-staircase-2": {
+			"state": "rejected",
+			"evidence": "FIX.52: the gate's stair and towers are rooms of the lifted house of The Staircase (stack:map:3863), not a tower frame of their own: the rules' tower rejected (the user's answer 4)"
+		},
+		"space:a-holy-chapel": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Holy Chapel's tower is part of the lifted house of The Staircase (stack:map:3863): the rules' tower rejected (the user's answer 4)"
+		},
+		"space:entrance-to-the-thermal-baths": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Thermal Baths' entrance and its upper rooms are the lifted house stack:map:3914 in the entrance's own cell: the rules' house inside Short Street rejected"
+		},
+		"space:minas-brethil": {
+			"name": "Minas Brethil",
+			"rooms": [
+				"map:116914",
+				"map:116915",
+				"map:116916",
+				"map:3764",
+				"map:3765",
+				"map:3766",
+				"map:3767",
+				"map:3768",
+				"map:3769",
+				"map:3770",
+				"map:3771",
+				"map:3773",
+				"map:3774",
+				"map:3775",
+				"map:3776",
+				"map:3777",
+				"map:3778",
+				"map:3779",
+				"map:3780",
+				"map:3781",
+				"map:3782",
+				"map:3783",
+				"map:17731",
+				"map:17732"
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton): Minas Brethil, the Narrow Path east of the Eastern End of Market Square (116913, 223,-8) and the 23 rooms of the castle beyond it, which MMapper drew from 228,-8, four cells east of the square: one place on the square's east side, an instance (a crowded castle), its door in the free cell straight east of the square; as a miniature at full size it does not fit beside the square, and shifted whole it would land on five rooms of the town",
+			"display": "instance",
+			"front": "map:116913 east",
+			"anchor": {
+				"room": "map:116913",
+				"side": "east",
+				"to": "map:116914"
+			},
+			"footprint": {
+				"at": [
+					16.0,
+					0.0
+				],
+				"size": [
+					16.0,
+					16.0
+				]
+			},
+			"frame": {
+				"base": [
+					228,
+					-8,
+					0
+				]
+			},
+			"parent": "space:fornost-erain"
+		},
+		"space:overgrown-garden": {
+			"state": "rejected",
+			"evidence": "TODO 2.1b (the user's answer 6, streets are the skeleton): the Overgrown Garden and the Marble Palace are the hand miniature nook:map:102587 in the Arcade of Shops' west half: the rules' house on the cells of Arassuil's Way rejected"
+		},
+		"space:the-entrance-of-the-library": {
+			"state": "rejected",
+			"evidence": "TODO 2.1b (the user's answer 6, streets are the skeleton): the library is the hand miniature nook:map:3917 west of Narrow Alley: the rules' house, which no longer fitted beside the alley and became an instance inside Guild Street, rejected"
+		},
+		"space:a-nice-garden": {
+			"state": "rejected",
+			"evidence": "TODO 2.1b (the user's answer 6, streets are the skeleton): A Nice Garden and Utgbald's rooms are the hand miniature nook:map:102596 west of Arnor Lane: the rules' house over the lane's cells rejected"
+		},
+		"space:the-circular-temple": {
+			"icon": "house",
+			"evidence": "FIX.64 (the user, 2026-10-04): The Circular Temple east of the Small, Well-tended Gardens (3893), a temple building (\"This circular temple contain statues\") with the glade and the base of a tower beside it, one storey: drawn as a house, not a door"
+		}
+	},
+	"watch": [
+		3864.0,
+		3913.0,
+		3915.0,
+		3909.0,
+		116913.0,
+		108502.0,
+		3865.0,
+		116181.0,
+		102568.0,
+		3919.0,
+		3894.0,
+		102573.0,
+		102574.0,
+		3895.0,
+		3885.0,
+		104228.0,
+		3857.0,
+		102579.0,
+		102587.0,
+		102627.0,
+		102618.0,
+		3892.0,
+		3893.0,
+		3898.0,
+		18852.0,
+		18849.0,
+		104208.0,
+		104211.0,
+		108500.0,
+		116492.0,
+		110156.0,
+		113504.0,
+		3902.0,
+		108514.0,
+		3881.0,
+		102530.0,
+		102531.0,
+		102533.0,
+		102536.0,
+		102538.0,
+		102535.0,
+		102537.0,
+		102532.0,
+		102534.0
+	]
+}

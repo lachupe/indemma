@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "guess",
+   "brief": "A tall gaunt hooded figure, long ragged faded black and ash-grey robes, deep cowl shadowing a shrunken grey face with dark eye pits, thin bony hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "float"
+   ],
+   "colours": [
+    "faded black",
+    "ash grey",
+    "bone"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "It may be the priest guarding the way to the scaly beast's lair, but nothing says so outright."
+   ],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "shadowy priest",
+    "names": [
+     "Shadowy Priest"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Grim_Reaper_Meshy.glb"
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gaunt, hooded figure in long ragged black and ash-grey robes. Its grey face is shrunken and shadowed by the cowl, with dark eye pits. Its thin hands hang empty. Keep the hand-chosen reaper body without any glow.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "55da42d8b0b0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The undead model was chosen by hand and its name only asks for a dark robed figure."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shadowy-priest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shadowy priest"
+ }
+}

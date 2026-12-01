@@ -1,0 +1,462 @@
+{
+ "prompt": "pr-1",
+ "place": "trail-in-the-camp-15320792",
+ "space": "space:trail-in-the-camp",
+ "bundle_hash": "1cccd03c06e2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc war-camp of the Morgundul cut out of the forest and ringed by a palisade: through the iron-bound gate under a rampart a packed-earth trail winds north between wooden buildings, guard towers at the corners, tents, a hut of worship and a courtyard before a stone guard house. Off its northern trail a path leads down past a burning heap of carcasses into a shallow slaughter pit behind the butchery.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:8941476",
+   "name": "Trail at an Iron-bound Gate",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:10979760",
+   "name": "Before the Gates of the Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail from the gate runs into"
+  },
+  {
+   "key": "mume:10891203",
+   "name": "Trail in the Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground is quite hard, packed down"
+  },
+  {
+   "key": "mume:16729221",
+   "name": "Rough Trail in the Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the ground is smooth earth packed down"
+  },
+  {
+   "key": "mume:315190",
+   "name": "Bend in the Camp Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail in the camp makes a bend"
+  },
+  {
+   "key": "mume:15899885",
+   "name": "At a Scarred Palisade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail itself is mostly clear"
+  },
+  {
+   "key": "mume:8784294",
+   "name": "Crossroads in a Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The camp trail comes to a crossroads"
+  },
+  {
+   "key": "mume:3667675",
+   "name": "Trail in the Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There are some rocks on the trail"
+  },
+  {
+   "key": "mume:16715593",
+   "name": "Wide Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The camp trail comes to a fork"
+  },
+  {
+   "key": "mume:9725966",
+   "name": "In Front of a Wooden Guard Tower",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The path to the guard tower turns"
+  },
+  {
+   "key": "mume:1880278",
+   "name": "Crossing in the Camp Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ground is smooth dirt, worn flat"
+  },
+  {
+   "key": "mume:15492865",
+   "name": "At a Crude Palisade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "resembles more a barren field now"
+  },
+  {
+   "key": "mume:8579348",
+   "name": "Trail next to a Warehouse",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaving the ground muddy and slippery"
+  },
+  {
+   "key": "mume:12736657",
+   "name": "In Front of a Sturdy Building",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This muddy path winds its way"
+  },
+  {
+   "key": "mume:16052553",
+   "name": "Narrow Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small dirt path leads off"
+  },
+  {
+   "key": "mume:3143924",
+   "name": "Trail by the Barracks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail through the camp narrows here"
+  },
+  {
+   "key": "mume:14900360",
+   "name": "Narrow Alley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail becomes a narrow alley here"
+  },
+  {
+   "key": "mume:10377333",
+   "name": "Silent Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this circular, windowless hut is very quiet"
+  },
+  {
+   "key": "mume:7756947",
+   "name": "Path to the Guard Tower",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A narrow path here leads along"
+  },
+  {
+   "key": "mume:14304935",
+   "name": "Muddy Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail is very muddy here"
+  },
+  {
+   "key": "mume:6452676",
+   "name": "Narrow Alleyway",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "thick, black smoke rises above the fence"
+  },
+  {
+   "key": "mume:13028473",
+   "name": "Under a Wooden Guard Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:8835391",
+   "name": "Before the Barracks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The path to the door is well-trodden"
+  },
+  {
+   "key": "mume:15492691",
+   "name": "Trail Junction",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There is a four-way intersection of the trails"
+  },
+  {
+   "key": "mume:6619344",
+   "name": "Smoky Overhang",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small canopy shields a pile of wood"
+  },
+  {
+   "key": "mume:11122356",
+   "name": "Trail Junction",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail is packed mud that gives"
+  },
+  {
+   "key": "mume:7459110",
+   "name": "Crude Palisade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A few simple tents have been pitched here"
+  },
+  {
+   "key": "mume:12808689",
+   "name": "Trail to a Guard Tower",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The camp trail comes to an end here"
+  },
+  {
+   "key": "mume:15909493",
+   "name": "Muddy Path in the Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The path through the camp is quite muddy"
+  },
+  {
+   "key": "mume:1197413",
+   "name": "Along a Palisade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground in front of the palisade"
+  },
+  {
+   "key": "mume:8246345",
+   "name": "Guarded Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The camp trail passes through a small courtyard"
+  },
+  {
+   "key": "mume:3708183",
+   "name": "Palisade under a Guard Tower",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The forest has been cut and burned"
+  },
+  {
+   "key": "mume:10551803",
+   "name": "Under a Guard Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:863269",
+   "name": "Entrance to a Slaughter Pit",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the trail continues to the east and west"
+  },
+  {
+   "key": "mume:10820456",
+   "name": "Fenced Duelling Yard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3080492",
+   "name": "Pile of Burning Carcasses",
+   "setting": "pit",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Entrance to a Slaughter Pit"
+  },
+  {
+   "key": "mume:10742512",
+   "name": "Slaughter Pit",
+   "setting": "pit",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a shallow pit dug in the ground"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3080492",
+   "exit": "north",
+   "to": "mume:863269",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads into a deep pit to the south"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The ground is smooth dirt, worn flat",
+   "leads into a deep pit to the south",
+   "a shallow pit dug in the ground",
+   "flag:SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8941476",
+   "exit": "south",
+   "to": "Trail before a Bloody Gate",
+   "what": "the iron-bound double gate in the palisade, out onto the trail"
+  },
+  {
+   "room": "mume:10891203",
+   "exit": "south",
+   "to": "Sturdy Stable",
+   "what": "the way into the stable building"
+  },
+  {
+   "room": "mume:16729221",
+   "exit": "south",
+   "to": "Warg Kennels",
+   "what": "the ramp down into the warg kennel pit"
+  },
+  {
+   "room": "mume:16715593",
+   "exit": "east",
+   "to": "Armoury",
+   "what": "the doorway of the armoury shed"
+  },
+  {
+   "room": "mume:8579348",
+   "exit": "west",
+   "to": "Butchery",
+   "what": "an opening into the butchery building"
+  },
+  {
+   "room": "mume:12736657",
+   "exit": "south",
+   "to": "Entrance to a Guardhouse",
+   "what": "a wooden door with an iron handle into the guardhouse"
+  },
+  {
+   "room": "mume:3143924",
+   "exit": "east",
+   "to": "Shabby Building",
+   "what": "the way into a shabby shelter"
+  },
+  {
+   "room": "mume:7756947",
+   "exit": "south",
+   "to": "Ground Floor of a Guard Tower",
+   "what": "the foot of the southwest guard tower"
+  },
+  {
+   "room": "mume:13028473",
+   "exit": "up",
+   "to": "In a Wooden Guard Tower",
+   "what": "clumsy stairs up into the southeast guard tower"
+  },
+  {
+   "room": "mume:8835391",
+   "exit": "west",
+   "to": "Inside the Orc Barracks",
+   "what": "the heavy oaken door of the barracks"
+  },
+  {
+   "room": "mume:8246345",
+   "exit": "north",
+   "to": "Stone Guard House",
+   "what": "the reinforced oaken door of the stone guard house"
+  },
+  {
+   "room": "mume:10551803",
+   "exit": "up",
+   "to": "Guard Tower",
+   "what": "crude log stairs up to the northeast tower's platform"
+  },
+  {
+   "room": "mume:10820456",
+   "exit": "up",
+   "to": "In a Broad Guard Tower",
+   "what": "a stairwell up into the bastion's broad guard tower"
+  },
+  {
+   "room": "mume:10742512",
+   "exit": "east",
+   "to": "Butchery",
+   "what": "an opening into the butchery building"
+  }
+ ],
+ "doubts": [
+  "Trail at an Iron-bound Gate is FIELD terrain but NO_SUNDEATH and LIT; it is written indoors as a roofed gate passage under the rampart, and a second look should check whether it is instead an open trail between palisades.",
+  "Fenced Duelling Yard reads as an open yard fenced on three sides, yet it is NO_SUNDEATH; it may lie under the broad guard tower's bastion and should be drawn roofed only if that is so.",
+  "The slaughter pit's depth is open: the entrance calls it a deep pit and the pit itself a shallow one, so the one-storey drop between Entrance to a Slaughter Pit and Pile of Burning Carcasses is a guess.",
+  "Pile of Burning Carcasses is put in the pit only because the path from the entrance leads into the pit to the south; it may still be on the rim, with the drop between it and the Slaughter Pit instead.",
+  "The place is almost one level (most of it a flat camp); the arrangement is mixed only for the slaughter pit's dip, and the drawing should keep the camp flat.",
+  "The camp's buildings and four guard towers lie outside this place; the Warg Kennels pit off the Rough Trail is a second dug pit that belongs with the camp and should be drawn sunk like the slaughter pit."
+ ]
+}

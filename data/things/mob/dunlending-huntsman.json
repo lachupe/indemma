@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy man with black hair, fur cloak, rough wool tunic, hide leggings, hunting spear. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "hunting spear"
+   ],
+   "clips": [
+    "attack_stab"
+   ],
+   "colours": [
+    "peat brown",
+    "undyed wool",
+    "grey fur"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "dunlending huntsman",
+    "names": [
+     "A Dunlending huntsman"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending huntsman is here."
+    ],
+    "zones": [
+     "Dunland"
+    ]
+   },
+   "look": "A dark-haired Dunlending huntsman in hide and rough wool with a fur cloak. He carries a spear. Recolour the scavenger body into hill-folk browns.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d66a3a8fcb03",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He has no text beyond his name, so he gets the plain look of a Dunlending hunter on the existing scavenger body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-huntsman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending huntsman"
+ }
+}

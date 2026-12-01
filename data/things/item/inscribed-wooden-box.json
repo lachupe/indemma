@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small smooth reddish-brown cherry wood box with a hinged lid, a row of tiny dim white stones just below the lid, a row of dark green stones around the base, and one dark blue sapphire set in the centre of the lid. Upright, seen at an angle, plain background.",
+   "category": "container",
+   "colours": [
+    "reddish cherry brown",
+    "dim white",
+    "dark green",
+    "dark blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says 'inscribed', but the text describes no inscription."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This beautiful little box is crafted from solid cherry wood, rich in colour with a smooth finish. Tiny white gemstones line the top of the box just below the lid, while slightly larger dark green stones border the base. Upon the lid, set in the very centre, lies a dark-blue sapphire, sparking with delight. The box is open.",
+    "flags": [
+     "Closeable"
+    ],
+    "key": "inscribed wooden box",
+    "keywords": [
+     "box",
+     "wooden",
+     "inscribed"
+    ],
+    "names": [
+     "an inscribed wooden box"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A small box of smooth, polished cherry wood with a hinged lid. A row of tiny white stones runs just below the lid, a row of slightly larger dark green stones borders the base, and a dark blue sapphire is set in the centre of the lid. The stones are dim and set flush in the wood.",
+   "material": [
+    "wood",
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "31d7605d41d8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Tiny white gemstones line the top of the box just below the lid, while slightly larger dark green stones border the base",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the cherry wood and the placement of each kind of stone."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:inscribed-wooden-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "inscribed wooden box"
+ }
+}

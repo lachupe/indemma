@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Tall weathered man, dark hair, grey eyes, hooded grey-green cloak over a dark leather jerkin, brown boots, longsword at the hip, bow on the back, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "longsword",
+    "bow"
+   ],
+   "clips": [
+    "attack_slash",
+    "look_around"
+   ],
+   "colours": [
+    "dark green",
+    "weathered grey",
+    "brown leather",
+    "dull steel"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "patrolling ranger roams the land",
+    "names": [
+     "A patrolling ranger roams the land"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    },
+    "race": "man",
+    "room": [
+     "A patrolling ranger roams the land, searching for the signs of evil-doers."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, weathered man of the Dúnedain with grey eyes and dark hair. He wears a hooded grey-green cloak over dark leather, with a sword at his side and a bow on his back. He moves warily, scanning the ground for signs.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b825cd4315ab",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A patrolling ranger roams the land, searching for the signs of evil-doers.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The Tripo ranger model was chosen by hand and fits a ranger searching for evil-doers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:patrolling-ranger-roams-the-land",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "patrolling ranger roams the land"
+ }
+}

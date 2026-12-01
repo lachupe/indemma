@@ -1,0 +1,601 @@
+{
+ "prompt": "pr-1",
+ "place": "angmar-12994237",
+ "space": "space:angmar",
+ "bundle_hash": "b445fc009ad6",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The approach to Angmar's keep and a slice of the keep itself: a sunless, snow-covered forest of twisted black trees with a black stream in a gully, a bridge, a stagnant creek, a black lake, a burnt-out hut and a forest fire, where a winding path leads east to the Iron Gates of the outer citadel. Behind the Gates to the Citadel (reached through Black Square outside) barrel-vaulted passages, checkpoints and guard chambers lead to an audience chamber with a hidden way to a fountain court, an iron spiral stair plunges to a dungeon carved in the mountain, and a steep tunnel stair climbs into rough passages hewn into the rock of Carn Dum.",
+ "kind": "forest and keep",
+ "rooms": [
+  {
+   "key": "fp:5fe414d3992a",
+   "name": "A Twisted Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:14141783",
+   "name": "Winding Path",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The desolate landscape is open to the eye"
+  },
+  {
+   "key": "fp:bba13ca41a18",
+   "name": "A Black Lake",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This pool of pitch-black water"
+  },
+  {
+   "key": "mume:3837742",
+   "name": "Winding Path",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walls of a mighty citadel rise starkly against the"
+  },
+  {
+   "key": "mume:9980602",
+   "name": "The Iron Gates",
+   "setting": "ravine",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "span the opening between the black walls"
+  },
+  {
+   "key": "fp:91992d6a77a0",
+   "name": "A Black Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Outlined by tall unclimbable banks"
+  },
+  {
+   "key": "mume:3892152",
+   "name": "Twisted Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:10561429",
+   "name": "A Twisted Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:5931738",
+   "name": "Black Stream Crossing",
+   "setting": "water",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rising high over the foetid water"
+  },
+  {
+   "key": "mume:14965144",
+   "name": "Dead Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "branches shooting straight into the skies"
+  },
+  {
+   "key": "mume:3150775",
+   "name": "Winding Path in the Dark Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12853846",
+   "name": "Warped Woods",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:c0a28545990a",
+   "name": "A Stagnant Creek",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The smelly dirty water"
+  },
+  {
+   "key": "mume:10579434",
+   "name": "Winding Path",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:6399362",
+   "name": "Path through a Dark Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3165674",
+   "name": "In the Twisted Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7919860",
+   "name": "A Dark Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:16348891",
+   "name": "Winding Path",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Their black crowns drown out the sky"
+  },
+  {
+   "key": "mume:12994237",
+   "name": "A Solemn Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The crumbling ceiling beams support the earthen roof"
+  },
+  {
+   "key": "mume:8494461",
+   "name": "A Raging Forest Fire",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7012933",
+   "name": "Checkpoint",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Directly inside the gates five niches"
+  },
+  {
+   "key": "mume:5445886",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The dilapidated rounded ceiling is missing a few stones"
+  },
+  {
+   "key": "mume:3392647",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rounded barrel-roof of the passage"
+  },
+  {
+   "key": "mume:1431875",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Hanging on heavy chains from the ceiling"
+  },
+  {
+   "key": "mume:3332181",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "their ceilings form a saddle"
+  },
+  {
+   "key": "mume:16055809",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "where the barrel roofs of its two arms meet"
+  },
+  {
+   "key": "mume:11247399",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a regular guard chamber of the Angmarian castle"
+  },
+  {
+   "key": "mume:8396078",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "meet above in a rounded ceiling"
+  },
+  {
+   "key": "mume:7358984",
+   "name": "Descending Stairs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "made entirely out of cast iron"
+  },
+  {
+   "key": "mume:2598186",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a tapestry hanging on the northern wall"
+  },
+  {
+   "key": "fp:6ac3a62a34b3",
+   "name": "Dank Dungeon",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "carved out in the rock of the mountains"
+  },
+  {
+   "key": "mume:12340400",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "connected above by a well-proportioned barrel roof"
+  },
+  {
+   "key": "mume:13801221",
+   "name": "Checkpoint",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A defensible guard checkpoint bottlenecks the passage"
+  },
+  {
+   "key": "mume:674436",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Shedding paint on the walls reveals porous limestone"
+  },
+  {
+   "key": "fp:d5becb603761",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The darkened brick walls of this room"
+  },
+  {
+   "key": "mume:14834300",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walls are made of strange black stone"
+  },
+  {
+   "key": "mume:12072818",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "all the way to the roof"
+  },
+  {
+   "key": "mume:11941123",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Leading ever deeper into the fortress"
+  },
+  {
+   "key": "mume:9911157",
+   "name": "Checkpoint",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls loom overhead"
+  },
+  {
+   "key": "mume:1903690",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "but never reaches the ceiling"
+  },
+  {
+   "key": "mume:13203107",
+   "name": "Audience Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this chamber dwarves any creature in its bowels"
+  },
+  {
+   "key": "mume:16337923",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "from their lofty perches under the ceiling"
+  },
+  {
+   "key": "mume:12743497",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The darkened sooty ceiling is low"
+  },
+  {
+   "key": "mume:9055211",
+   "name": "Fountain Court",
+   "setting": "ravine",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A large stone-laid courtyard extends here"
+  },
+  {
+   "key": "mume:15492175",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This room abuts a magnificent audience chamber"
+  },
+  {
+   "key": "mume:8827266",
+   "name": "Guest Chambers",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof is shaped like a dome"
+  },
+  {
+   "key": "fp:677eb5f23360",
+   "name": "Guard Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Solid walls contain a set of hard beds"
+  },
+  {
+   "key": "mume:3597226",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "No natural light source gives guidance"
+  },
+  {
+   "key": "mume:11022379",
+   "name": "Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "only a few feet separate the high walls"
+  },
+  {
+   "key": "mume:16363840",
+   "name": "Ascending Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls and roof lean inward, creating a narrow tunnel"
+  },
+  {
+   "key": "mume:10755525",
+   "name": "Descending Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The tunnel, narrow and quite steep"
+  },
+  {
+   "key": "mume:3709532",
+   "name": "Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "just a perforation in the dark stone"
+  },
+  {
+   "key": "mume:5083129",
+   "name": "Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a pair of rudimentary square alcoves"
+  },
+  {
+   "key": "mume:5745735",
+   "name": "Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This appears to be a natural fissure"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:6ac3a62a34b3",
+   "exit": "up",
+   "to": "mume:7358984",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "circular staircase plunges to the level below"
+  },
+  {
+   "from": "mume:16363840",
+   "exit": "up",
+   "to": "mume:10755525",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steep stairway continues upwards"
+  },
+  {
+   "from": "mume:14141783",
+   "exit": "west",
+   "to": "fp:91992d6a77a0",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "at the bottom of a precipitous drop"
+  },
+  {
+   "from": "mume:3150775",
+   "exit": "east",
+   "to": "fp:91992d6a77a0",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "gives way in the east with a sharp drop"
+  },
+  {
+   "from": "fp:91992d6a77a0",
+   "exit": "north",
+   "to": "mume:5931738",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rising high over the foetid water"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "circular staircase plunges to the level below",
+   "a steep stairway continues upwards",
+   "at the bottom of a precipitous drop",
+   "gives way in the east with a sharp drop"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9980602",
+   "exit": "east",
+   "to": "Black Square",
+   "what": "the thirty-foot iron gates in the black walls of the outer citadel"
+  },
+  {
+   "room": "mume:7012933",
+   "exit": "west",
+   "to": "Gates to the Citadel",
+   "what": "the metal citadel gates, lined with wood on the inside"
+  },
+  {
+   "room": "mume:10755525",
+   "exit": "west",
+   "to": "Passage",
+   "what": "the keep hallway going on west from the head of the tunnel stair"
+  },
+  {
+   "room": "mume:5745735",
+   "exit": "north",
+   "to": "Passage",
+   "what": "the natural fissure going on north into a low crevasse"
+  }
+ ],
+ "doubts": [
+  "Every room is NO_SUNDEATH, the forest, lake, stream and the Iron Gates included, though their text speaks of the sky ('rise starkly against the sky', 'the eternal twilights of the Angmarian sky'); I wrote the forest ravine and the water water: check whether Angmar's sunlessness is area-wide magic and the forest should be drawn as open ground.",
+  "Fountain Court is 'a large stone-laid courtyard' and a 'huge open space' but NO_SUNDEATH and INDOORS; I wrote it ravine (a court open between walls): check whether it is a roofed hall.",
+  "The place is two pieces that do not join inside it: the forest approach with the Solemn Hut up to the Iron Gates, and the keep's passages behind the Gates to the Citadel, which meet only through Black Square outside; consider splitting them into two places.",
+  "The Black Stream is set a level under the paths (a 'precipitous drop', 'tall unclimbable banks') but the Black Lake and the Stagnant Creek it runs into are left at 0 with no way row; check the height of the water against the forest floor.",
+  "The tunnel stair from Ascending Stairs up to Descending Stairs is given bearing west by the line of the passage, while MMapper's sheet draws the top four cells east: check which side the upper passages lie on.",
+  "The tunnel stair is written a storey; its text ('steep', 'slippery steps', 'hazardous') may mean a longer climb (deep).",
+  "Dank Dungeon has a west door to a prison cell that is unmapped: a room of the place is missing.",
+  "The four rooms above the tunnel stair are INDOORS on the map but their text is rock ('a perforation in the dark stone', 'a natural fissure'); I wrote them under_rock, hewn except the fissure, which is natural."
+ ]
+}

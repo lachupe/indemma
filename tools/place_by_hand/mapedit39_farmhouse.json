@@ -1,0 +1,44 @@
+{
+	"name": "mapedit39-farmhouse",
+	"who": "the user, 2026-10-16",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:entranceway-inside-a-farmhouse": {
+			"display": "instance",
+			"evidence": "MAPEDIT.39 (the user, 2026-10-16: \"108320 should be an instance, together with 108301. And can take two room, 108301 and room (space) west of 1358\"): the farmhouse entered west from An Open Courtyard (1358) -- Entranceway, Kitchen (108320), Living Room and the rest -- with A Garden of Herbs and Flowers (108301) beside the kitchen, one instance, one house from outside over two cells: the free cell west of the courtyard (63,-81) and the garden's own (63,-80); it was a miniature at a quarter scale in the one cell with the garden apart north of it, the kitchen's way east not meeting it; MAPEDIT.134 (the user, 2026-10-26): the garden back in the world, the house one cell (63,-81); MAPEDIT.247 + 248 (the user, 2026-10-31, of A Garden of Herbs and Flowers 108301: \"this house to the west, i mean the instance entrance, may also take much more space. there is at least 1 full room to the west for it\"; of An Open Courtyard 1358: \"same with the second entrance to the west here - it could also take one full room\"; the user's answer, 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): the house is one real building, two cells wide: the free cell (63,-81) and the full room west of it (62,-81), where An Overgrown Quarry 108325 stood (its words end in a building across the cell \"which roof is overgrown with vines\", Sandy Field 108297: \"The rear of a wooden building stands directly east\", A Sand Pit 108299: \"solid wooden buildings\" to its north). Both ways in, the courtyard's west door and the garden's west door, lead into this one house",
+			"front": "map:1358 west",
+			"portals": {
+				"map:1358 west": {
+					"at": [
+						62.5,
+						-81.0
+					],
+					"evidence": "MAPEDIT.134 (the user, 2026-10-26, of A Garden of Herbs and Flowers 108301 in the farmhouse's instance: \"I think this exact room may actually be place \\\"in the world\\\"\"): the farmhouse one cell, the free cell west of An Open Courtyard (63,-81); the garden (\"To the south, the garden ends at a houses's wall\") back in the world in its own cell north of it (63,-80), its way west through the door into A Kitchen 108320 a way into the instance. Was at [63.0, -80.5], size [1.0, 2.0] with the garden in the instance (MAPEDIT.39). Undo: put back that at and size, `add` [mume:6785199] and the garden's local line (tools/place_by_hand/mapedit39_farmhouse.json at the commit before) MAPEDIT.247/248 (the user, 2026-11-01): then two cells, (62,-81) and (63,-81), [62.5, -81.0] size [2.0, 1.0], the wide cottage (Cozy_Cottage, capped at 9 high, as MAPEDIT.203's farmhouse); Undo: put back at [63.0, -81.0] size [1.0, 1.0], drop the model and model_height, and the quarry's lines of mapedit-1107-e2-harlond",
+					"size": [
+						2.0,
+						1.0
+					]
+				},
+				"map:108301 west": {
+					"look": "none",
+					"evidence": "MAPEDIT.247 (the user, 2026-10-31, \"this house to the west, i mean the instance entrance\"): the garden's west door into A Kitchen 108320 is a plain way in on the same house (the garden \"ends at a houses's wall\" to the south: the house's north wall), no second model or icon beside the garden. Undo: drop this entry (spec mapedit39-farmhouse)"
+				}
+			},
+			"model": "res://assets/town/meshy-mannish/Cozy_Cottage.glb",
+			"model_height": 9
+		}
+	},
+	"watch": [
+		1357,
+		1358,
+		1361,
+		1385,
+		108297,
+		108299,
+		108300,
+		108301,
+		108324,
+		108325
+	]
+}

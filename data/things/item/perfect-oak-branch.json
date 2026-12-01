@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight unworked oak branch, thick round bough covered in grey-brown oak bark, cut flat at both ends, no knots or cracks, lying flat, plain background, side view",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It may only be carried in the pack rather than held."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "material": [
+      "wood"
+     ],
+     "weight_words": "one stone and three pounds"
+    },
+    "description": "It is about the length of a man and a handspan across. You can see no blemish or crack on its surface. In your hands, it is almost warm, almost living.",
+    "flags": [
+     "For making staff"
+    ],
+    "key": "perfect oak branch",
+    "keywords": [
+     "branch",
+     "oak",
+     "bough"
+    ],
+    "names": [
+     "a perfect oak branch"
+    ],
+    "now": {},
+    "weight": 748
+   },
+   "kit": "staff",
+   "look": "A straight, unworked oak bough about the length of a man and a handspan thick. It still has its grey-brown bark. It has no blemish or crack, and is not yet shaped into a staff.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fc0bf1603e48",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about the length of a man and a handspan across",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives a branch the length of a man and a handspan across, raw material for a staff. The stock staff kit is too thin and finished, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:perfect-oak-branch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "perfect oak branch"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long flowing yellow linen skirt, front view, upright on a plain background. Pale straw yellow fabric gathered at the waistband, falling in soft folds to the ankles. A simple stitched border pattern along the hem. Plain, no other ornament.",
+   "category": "clothing",
+   "colours": [
+    "pale yellow",
+    "straw",
+    "light ochre"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "yellow flowing skirt",
+    "keywords": [
+     "skirt",
+     "yellow"
+    ],
+    "names": [
+     "a yellow flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, flowing linen skirt gathered at the waist and falling in soft folds. The hem is stitched with a simple decorative border. It is fresh and clean.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a703d22c1578",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the skirt is long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.55,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives linen, a long flowing cut and simple stitched decoration at the hem."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow flowing skirt"
+ }
+}

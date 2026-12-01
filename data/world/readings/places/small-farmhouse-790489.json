@@ -1,0 +1,67 @@
+{
+ "prompt": "pr-1",
+ "place": "small-farmhouse-790489",
+ "space": "space:small-farmhouse",
+ "bundle_hash": "f14fdc7889b4",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small Elvish farmstead in a row from west to east: a one-room farmhouse with a hearth, a walled herb garden open to the sun between the house and the barn, and a low, spacious barn with pens and flax drying. One enters by the farmhouse door from the grain fields to the south and leaves by the barn's double doors onto the flax field, or the other way round.",
+ "kind": "farmstead",
+ "rooms": [
+  {
+   "key": "mume:2231324",
+   "name": "Small Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "consisting of a single room"
+  },
+  {
+   "key": "mume:6677553",
+   "name": "Herb Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "allowing ample sunlight to fill the area"
+  },
+  {
+   "key": "mume:7010116",
+   "name": "Large Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This barn is low but spacious"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the space between the farmhouse and the barn",
+   "terrain:FIELD"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2231324",
+   "exit": "south",
+   "to": "Well-tended Farm",
+   "what": "the farmhouse door onto the grain fields"
+  },
+  {
+   "room": "mume:7010116",
+   "exit": "south",
+   "to": "Field of Flax",
+   "what": "the barn's large double doors onto the flax field"
+  }
+ ],
+ "doubts": [
+  "Herb Garden has no sun flag; it is written outdoor_level from its words 'ample sunlight', but the found layer counts the place as enclosed and a second look should keep the garden unroofed between the two buildings.",
+  "Herb Garden is written built for its high stone wall on the north and wooden fence on the south; the ground itself is planted soil, not laid, so the drawing should show a walled garden rather than a paved yard.",
+  "Large Barn has no sun or light flag; indoors is from its own words, and its 'much smaller door, painted white' in the west wall is the door to the garden."
+ ]
+}

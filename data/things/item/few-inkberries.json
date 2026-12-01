@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of round dark purple berries with tough matte skins on thin woody brown stems, laid flat, top view, plain light background",
+   "category": "other",
+   "colours": [
+    "dark purple",
+    "woody brown"
+   ],
+   "condition": "new",
+   "culture": "wild",
+   "doubts": [
+    "The text gives no size; small berries are assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The berries are purple in colour, with woody stems connecting them to the plant. They have a tough skin, but relatively soft pulp inside.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "few inkberries",
+    "keywords": [
+     "berries",
+     "inkberries"
+    ],
+    "names": [
+     "a few inkberries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small cluster of round purple berries with tough skins, joined to the plant by thin woody stems. They are dark and slightly dull.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e20662a4c9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The berries are purple in colour, with woody stems",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives purple berries on woody stems with tough skins. Food stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:few-inkberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "few inkberries"
+ }
+}

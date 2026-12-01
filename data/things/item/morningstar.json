@@ -1,0 +1,139 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed weapon made of a stout dark brown wooden handle, a short iron chain of a few links, and a dull grey iron ball with short spikes, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game classes it as crushing, but its shape matches the flail kit rather than the mace."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.6,
+    "description": "This weapon is comprised of a spiked metal ball, attached to a stout wooden handle by a short length of iron chain.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "morningstar",
+    "keywords": [
+     "morningstar",
+     "star",
+     "cweapon"
+    ],
+    "names": [
+     "a morningstar"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 204
+   },
+   "kit": "flail",
+   "look": "A stout wooden handle with a short length of iron chain fixed to its end. A metal ball studded with short spikes hangs from the chain. It is plain and serviceable.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e79fe6f8138e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a spiked metal ball, attached to a stout wooden handle by a short length of iron chain",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "A spiked ball on a short chain from a wooden handle is exactly a flail, so the stock flail kit shows it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:morningstar",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-morningstar",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-69eb-7730-8b9c-e39bcd3e6dcb",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2535516,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Morningstar.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-morningstar",
+   "md5": "d3682cd978add3f6084a919a126acf15",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/morningstar",
+   "model": "nano-banana",
+   "sha256": "0672bda7ca968990dc91c664d4537bfa870761cd33d4b71b710e22dd12de4817",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: morningstar, a morning star: a spiked iron ball on a short haft, the spikes short and chunky. About 0.85 m long. This weapon is comprised of a spiked metal ball, attached to a stout wooden handle by a short length of iron chain.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: morningstar, a morning star: a spiked iron ball on a short haft, the spikes short and chunky. About 0.85 m long. This weapon is comprised of a spiked metal ball, attached to a stout wooden handle by a short length of iron chain. Only this one weapon in the picture, no scabbard.",
+   "quote": "This weapon is comprised of a spiked metal ball, attached to a stout wooden handle by a short length of iron chain.",
+   "source": "MumeDB item 408, Examine (https://mumedb.org/item/a+morningstar/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "morningstar"
+ }
+}

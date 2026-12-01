@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short plain key lying flat, side view, plain background. Round ring bow, straight shank, one simple square bit. Dull grey iron, no decoration, slightly worn.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Made of a dull metal, it looks as if it could only open the least complicated of locks.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "simple metal key",
+    "keywords": [
+     "key",
+     "simple",
+     "metal"
+    ],
+    "names": [
+     "a simple metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A short, plain key with a round ring bow, a straight shank and a single simple bit. It is dull grey metal with no decoration and only slight wear.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "70af3b70631a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made of a dull metal",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.03,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dull metal key for the simplest of locks. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:simple-metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "simple metal key"
+ }
+}

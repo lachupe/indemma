@@ -1,0 +1,363 @@
+{
+ "prompt": "pr-1",
+ "place": "path-on-the-slope-of-the-misty-mountains-471018",
+ "space": "space:path-on-the-slope-of-the-misty-mountains",
+ "bundle_hash": "e38606ff5484",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is that each room now names its Pandora cell, which it has since the place became a Pandora area to apply this reading's layout (ef8e17fc, 833b152e); the reading was made WITHOUT Pandora's cells and passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "The caves of the Urughash orcs in the Misty Mountains above Dunland, and the mountain paths to their two ways in. A path through a defile ends at a rusty gate into a tiled guard cave with a guardroom over it and a hidden way down; a climb up the mountainside leads to a hole and a rope down a great fissure. Inside, tunnels and tiled passages lead by rough stairs down to the lower halls: the guardhall, the hall of arms and the chieftain's quarters.",
+ "kind": "orc caves",
+ "rooms": [
+  {
+   "key": "mume:2903819",
+   "name": "Path on the Slope of the Misty Mountains",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "twisting through the high slopes"
+  },
+  {
+   "key": "mume:4228182",
+   "name": "Path in the Misty Mountains",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tiny path twists through"
+  },
+  {
+   "key": "mume:8650957",
+   "name": "High in the Mountains",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the steep mountain side"
+  },
+  {
+   "key": "mume:9354862",
+   "name": "In the Misty Mountains",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A rocky defile between two cliffs"
+  },
+  {
+   "key": "mume:8566136",
+   "name": "In the Mountain Heights",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The steep mountain side is extremely hard"
+  },
+  {
+   "key": "mume:12126737",
+   "name": "Neatly Carved Cave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of this natural cave"
+  },
+  {
+   "key": "mume:11565753",
+   "name": "The Slanting Cavern",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the sky barely visible a long way"
+  },
+  {
+   "key": "mume:11498882",
+   "name": "A Guardroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a narrow slit in the western wall"
+  },
+  {
+   "key": "mume:5555961",
+   "name": "Turn in the Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "carved by some underground torrent"
+  },
+  {
+   "key": "mume:4064678",
+   "name": "Entrance to the Tunnels",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "divides into a network of tunnels"
+  },
+  {
+   "key": "mume:16696581",
+   "name": "Rough Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "between the lower and upper levels"
+  },
+  {
+   "key": "mume:6192192",
+   "name": "The Crematory",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "lick the ceiling of this ominous cavern"
+  },
+  {
+   "key": "mume:7605610",
+   "name": "At the Stalagmites",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This small cavern continues west"
+  },
+  {
+   "key": "mume:1972235",
+   "name": "Branching Tunnels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "forming a spacious cavern"
+  },
+  {
+   "key": "mume:15083652",
+   "name": "A Crude Infirmary",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "raiding parties leaving these caves"
+  },
+  {
+   "key": "mume:12085707",
+   "name": "Intersection of Four Tunnels",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a central intersection of many tunnels"
+  },
+  {
+   "key": "mume:5166601",
+   "name": "Branching Tunnels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "confusingly similar grey tunnels"
+  },
+  {
+   "key": "mume:7209326",
+   "name": "Hall of Arms",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this corner of the vast hall"
+  },
+  {
+   "key": "mume:9656175",
+   "name": "Merchant's Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:10516587",
+   "name": "Central Guardhall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This medium-sized cavern"
+  },
+  {
+   "key": "mume:11124050",
+   "name": "Sharp Turn in the Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a sharp turn in the tunnel"
+  },
+  {
+   "key": "mume:14998145",
+   "name": "Hall of Arms",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this eastern part of the hall"
+  },
+  {
+   "key": "mume:492685",
+   "name": "The Armoury",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this corner of the huge hall"
+  },
+  {
+   "key": "mume:10319736",
+   "name": "The Chieftain's Quarters",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the middle of this large cavern"
+  },
+  {
+   "key": "mume:3812766",
+   "name": "Cave of the Guards",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the central guardroom of the caves"
+  },
+  {
+   "key": "mume:81535",
+   "name": "Dark and Steep Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "joined the lower and upper levels"
+  },
+  {
+   "key": "mume:822524",
+   "name": "Abandoned Warehouse",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this labyrinth of caves and tunnels"
+  },
+  {
+   "key": "mume:8978258",
+   "name": "The Eating Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "beds, hewn out of the rock"
+  },
+  {
+   "key": "mume:860891",
+   "name": "A Sleeping Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A rectangular chamber of cut rock"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2903819",
+   "exit": "up",
+   "to": "mume:8650957",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "strewn on the steep mountain side"
+  },
+  {
+   "from": "mume:8566136",
+   "exit": "down",
+   "to": "mume:11565753",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "A small hole, leading down into the darkness"
+  },
+  {
+   "from": "mume:12126737",
+   "exit": "up",
+   "to": "mume:11498882",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A set of stairs climbs up"
+  },
+  {
+   "from": "mume:12126737",
+   "exit": "down",
+   "to": "mume:5555961",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  },
+  {
+   "from": "mume:16696581",
+   "exit": "north",
+   "to": "mume:11565753",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "between the lower and upper levels"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "the steep mountain side",
+   "A sturdy rope has been tied here and descends below",
+   "A set of stairs climbs up in the eastern wall",
+   "passage between the lower and upper levels"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2903819",
+   "exit": "north",
+   "to": "Fields on the Lower Misty Mountains",
+   "what": "the path out to the burnt fields below, through a door in the map"
+  },
+  {
+   "room": "mume:81535",
+   "exit": "down",
+   "to": "Intersection of the Lower Caves",
+   "what": "a cracked and pitted slope where stone steps once led down to the lower caves"
+  }
+ ],
+ "doubts": [
+  "The way up from the path to High in the Mountains runs along the ground (two rooms under the sky on a steep mountain side). Its side, west, is not in any sentence: it is taken from the path's own second exit, WEST, which leads to the same room (flagged NO_MATCH), and MMapper draws it there too. `passage` is written for that; a second look may call it `map`.",
+  "The Guardroom is read as over the gate cave (its slit in the western wall looks down on the path outside, which lies west of the cave below; the stairs climb 'in the eastern wall'): `over`. MMapper draws it a cell north.",
+  "The way down from the gate cave to the Turn in the Corridor is a hidden door called 'tile': a trapdoor under a floor tile, read `over` from the exit alone.",
+  "The Slanting Cavern is the foot of a fissure 'the sky barely visible a long way above', flagged NO_SUNDEATH and mapped CAVERN: read as a pit open above; the client draws it underground, and a stated sky would need the found layer's review.",
+  "Rough Stairs joins the upper tunnels (north) and the lower halls (south) along the ground; it is written on the lower level with one storey's climb north. The text does not say which end is up beyond 'hoisted down the slope': the lower halls are taken to be the south from 'Dark and Steep Passage', which leads further down from the Central Guardhall.",
+  "`made` is `built` where grey tiles are laid, `hewn` where the room speaks of cutting or carving, `natural` elsewhere; several halls say nothing of their walls."
+ ]
+}

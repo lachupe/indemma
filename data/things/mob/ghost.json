@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A translucent pale grey ghost of a person in a tattered shroud, drawn face with open moaning mouth, arms reaching forward, lower body fading into mist, floating, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw",
+    "moan"
+   ],
+   "colours": [
+    "pale grey",
+    "misty white",
+    "ash grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "ghost",
+    "names": [
+     "A ghost"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A moaning ghost advances towards you, shimmering with a pale light."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Road to Grey Havens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A pale, translucent spectre of a person wrapped in a tattered shroud. Its face is drawn and its mouth is open in a moan, and its arms reach out as it floats forward. It is coloured pale grey-white; the client supplies the shimmer of light.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8169c512e545",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A moaning ghost advances towards you, shimmering with a pale light.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room gives a moaning ghost shimmering with pale light. The Ghost body, matched by name, fits; the light is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ghost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ghost"
+ }
+}

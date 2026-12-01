@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "A large wolf standing proud, side view, full body, plain background. Heavy body, thick black fur with silver-grey frosting on the ruff, back and muzzle, long legs, bushy tail. Low-poly, muted dark colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run",
+    "howl"
+   ],
+   "colours": [
+    "charcoal black",
+    "silver grey",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "pack leader",
+    "names": [
+     "A pack leader",
+     "pack leader"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A great black and silver wolf is standing here, at the head of the pack."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A great wolf, larger and heavier than the rest of its pack, with a black coat frosted with silver on the ruff, back and muzzle. It stands tall at the head of the pack. Use today's wolf scaled up and recoloured black and silver.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "78a33b3fbaf1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great black and silver wolf is standing here, at the head of the pack.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names a great black and silver wolf at the head of the pack. The wolf model fits with a larger size and those colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pack-leader",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pack leader"
+ }
+}

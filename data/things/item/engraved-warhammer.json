@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy warhammer lying flat, side view, plain background. A blocky angular head of dark grey-black metal; each side face is engraved with a small anvil picture surrounded by a border of angular silver runes. A straight stout metal handle inlaid with thin bands of silver and gold. Runes are not glowing.",
+   "category": "weapon",
+   "colours": [
+    "dark gunmetal grey",
+    "dull silver",
+    "dim gold"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The handle's material is not stated; metal is assumed from the inlay."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 11.7,
+    "description": "This warhammer is very heavy. The metal it is made from is dark and strange; the handle is inlaid with silver and gold. It is so massive that only the strongest Naugrim could use it, delivering deadly force when it strikes a foe. The sides of the head are covered in silvery runes, surrounding a depiction of an anvil.",
+    "flags": [
+     "Magic",
+     "Eff vs metal/spell"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "engraved warhammer",
+    "keywords": [
+     "warhammer",
+     "engraved",
+     "bonecrusher",
+     "cweapon",
+     "hammer"
+    ],
+    "names": [
+     "an engraved warhammer"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 248
+   },
+   "kit": "hammer",
+   "look": "A massive warhammer with a heavy, blocky head of dark, strange metal. Each flat side of the head is engraved with silvery runes framing a carved anvil. The straight, stout handle is inlaid with bands of silver and gold. It is angular, heavy and well made, in dwarven style.",
+   "material": [
+    "iron",
+    "silver",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6e90465bdc18",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sides of the head are covered in silvery runes, surrounding a depiction of an anvil",
+   "shown": "at belt",
+   "size_m": [
+    0.7,
+    0.24,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names it as Naugrim work, with dark metal, a silver- and gold-inlaid handle, and runes around an anvil on the head. The device calls for a new model rather than the stock hammer."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:engraved-warhammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "engraved warhammer"
+ }
+}

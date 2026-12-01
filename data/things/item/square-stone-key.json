@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single key carved from solid grey stone, lying flat, side view, plain white background. A straight square-section shank with a flat square block at the handle end and a square notched bit at the other end. Smooth surface with faint polished chisel facets along its length, no decoration. Matte grey stone, sturdy and simple.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The key is carved from hard grey stone, and seems very sturdy. No intricate designs mar its smooth surface, only polished chisel cuts along the length of it. The square ends of the key are intriguing but unremarkable.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "square stone key",
+    "keywords": [
+     "key",
+     "square"
+    ],
+    "names": [
+     "a square stone key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A heavy key carved in one piece from hard grey stone, with a squared bow at one end and a squared bit at the other. The shank is smooth and plain, with no ornament, only faint polished chisel facets running along its length. It is sturdy and unbroken.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "86c5f3532a48",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carved from hard grey stone",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.04,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain stone key with square ends and chisel cuts. It is a key carried in a pack, so the client shows no figure model for it and no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:square-stone-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "square stone key"
+ }
+}

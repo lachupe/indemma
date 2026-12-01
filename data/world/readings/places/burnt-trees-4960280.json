@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "burnt-trees-4960280",
+ "space": "space:burnt-trees",
+ "bundle_hash": "c35046a660b3",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A clearing at the eaves of the forest between two tall lightning-charred trees, open to the grasslands on the west and the woods on the other sides, with the traces of an old camp. From the clearing one climbs up the trunks into the merged, dead crown of the two trees, a lookout of strong charred branches.",
+ "kind": "clearing",
+ "rooms": [
+  {
+   "key": "mume:203768",
+   "name": "Burnt Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this clearing near the"
+  },
+  {
+   "key": "mume:7875242",
+   "name": "Lookout",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "two great trees merge into one crown"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:203768",
+   "exit": "up",
+   "to": "mume:7875242",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Two tall trees stand like a pair"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Two tall trees stand like a pair",
+   "two great trees merge into one crown",
+   "flag:CLIMB"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:203768",
+   "exit": "north",
+   "to": "Forest Edge",
+   "what": "the forest thins into scrub and brushland"
+  },
+  {
+   "room": "mume:203768",
+   "exit": "east",
+   "to": "Thin Forest",
+   "what": "deeper into the thin leafless forest"
+  },
+  {
+   "room": "mume:203768",
+   "exit": "south",
+   "to": "Wet Grassland",
+   "what": "a trail out onto wet grassland"
+  },
+  {
+   "room": "mume:203768",
+   "exit": "west",
+   "to": "Rolling Grasslands",
+   "what": "through the thin belt of trees to the grasslands"
+  }
+ ],
+ "doubts": [
+  "The way up is a climb into the crown of the two trees standing in the clearing, so it is drawn straight over the clearing, but no text says 'overhead'; check that the client stacks it rather than stepping it aside as MMapper's sheet does (mm draws Lookout two cells west).",
+  "How high the crown is the text leaves open beyond 'two tall trees'; storey is written, but a tall ancient tree may want deep.",
+  "Lookout is a perch in a tree crown under the sky (SUNDEATH), which no setting names exactly; outdoor_level is written, and the drawing should put it among branches, not on ground."
+ ]
+}

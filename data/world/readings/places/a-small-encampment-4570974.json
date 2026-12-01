@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "a-small-encampment-4570974",
+ "space": "space:a-small-encampment",
+ "bundle_hash": "69ea86cf8e4d",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The open edge of a small Dunlending encampment on the holly moor, reached up a rough track from the south, with a hide shelter to the east and a corral to the west. North of the camp ground a hidden door leads into a cramped, decaying one-room hut with a cold fireplace.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:6572603",
+   "name": "A Small Encampment",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the wind rustling through the holly bushes"
+  },
+  {
+   "key": "mume:9385084",
+   "name": "Sparse Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The single room hut, cramp and decaying"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "You stand at the edge of a small encampment."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6572603",
+   "exit": "south",
+   "to": "Track Leading to a Camp",
+   "what": "the path the camp was reached by, through a hidden door or gate"
+  },
+  {
+   "room": "mume:6572603",
+   "exit": "east",
+   "to": "Inside a Rough Shelter",
+   "what": "the hidden door of a shelter of animal hides"
+  },
+  {
+   "room": "mume:6572603",
+   "exit": "west",
+   "to": "A Small Corral",
+   "what": "the way into a hastily built corral"
+  }
+ ],
+ "doubts": [
+  "The track outside says 'the dark entrance to the wooden hut just north of here', but its north exit leads to the open camp ground (SUNDEATH), not into a hut; a second look should check whether the camp ground and the hut are drawn in the right order.",
+  "The camp's south exit, the way it was reached by, carries a hidden door, which is odd for an open camp's edge; the drawing should decide whether it is a gate in a fence or a hut door misplaced.",
+  "The hide shelter to the east and the corral to the west lie outside this place although the camp's text names both as part of the camp; the drawing should keep the three together as one camp.",
+  "The camp ground's surface is not described; it was written natural (trodden moor), not laid."
+ ]
+}

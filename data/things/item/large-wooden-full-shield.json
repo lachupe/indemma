@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large plain shield of thick brown planks, front view, plain background, with a tall rounded rectangular shape and a dark iron rim. On the back are two sturdy dark iron handles. Undecorated and new.",
+   "category": "shield",
+   "colours": [
+    "brown wood",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [
+    "The text gives no shape; 'full shield' may mean a taller rectangular form than the stock kit."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elite bree guard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "average",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "Crafted from thick wood, this large shield is capable of helping protect against heavy blows. On its backside are two sturdy handles made from cold metal.",
+    "identify": "shield",
+    "key": "large wooden full shield",
+    "keywords": [
+     "shield",
+     "full",
+     "wooden",
+     "large"
+    ],
+    "names": [
+     "a large wooden full shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 704
+   },
+   "kit": "shield",
+   "look": "A large shield of thick wood, plain on the face. Two sturdy iron handles are fixed to the back. Unpainted and unworn.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a8d712b00c1f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Crafted from thick wood, this large shield",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.9,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Only thick wood and two metal handles are described, with no device, so the stock shield serves. Elite Bree guards carry it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-wooden-full-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large wooden full shield"
+ }
+}

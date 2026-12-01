@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indemma Updates</title>
+<!-- Template filled by tools/finds_updates.py (served through tools/accept.py's serve_html): rows go into the JSON block. No external resources. -->
+<style>
+:root { --bg: #eef0ea; --panel: #f8f9f5; --ink: #22281f; --muted: #636b5d; --line: #d3d8cb; --accent: #4f6b46; --accent-ink: #f4f7f0;
+  --old: #a4442f; --new: #3d7a4a; --warn: #8a6d1f; --mono: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; color-scheme: light }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #171a15; --panel: #20251d; --ink: #e3e8dc; --muted: #9aa392;
+  --line: #343b2f; --accent: #8fae84; --accent-ink: #141811; --old: #e2917c; --new: #8cc596; --warn: #d9bd6e; color-scheme: dark } }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; margin: 0; padding: 0 16px 48px }
+.wrap { max-width: 980px; margin: 0 auto }
+header { position: sticky; top: 0; background: var(--bg); padding: 16px 0 10px; border-bottom: 1px solid var(--line); z-index: 2 }
+h1 { font-size: 1.4rem; margin: 0 }
+.sub, .status { color: var(--muted); font-size: .9rem }
+button { font: 600 .85rem system-ui; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer }
+button[aria-pressed="true"][data-k="take"] { background: var(--new); color: var(--accent-ink); border-color: var(--new) }
+button[aria-pressed="true"][data-k="drop"] { background: var(--old); color: var(--accent-ink); border-color: var(--old) }
+.submit { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 10px 14px }
+.row.conflict { border-color: var(--warn) }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: .9rem }
+.meta b { font-family: var(--mono) }
+.state { color: var(--warn); font-weight: 600 }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font: .85rem var(--mono) }
+td { border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; overflow-wrap: anywhere }
+td.f { color: var(--muted); width: 20% }
+.old { color: var(--old) } .new { color: var(--new) }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+textarea { flex: 1 1 240px; min-height: 2.2em; font: .9rem system-ui; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px }
+.warn { color: var(--warn); font-size: .85rem }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Indemma Updates</h1>
+    <p class="sub">Entries the players' clients learned, against the repo's current data. Take or Drop each (unmarked counts as skipped and stays for next time).
+      Take applies a deep merge on a branch off the latest main.</p>
+    <button class="submit" id="submit" type="button">Submit</button> <span class="status" id="status" aria-live="polite"></span>
+  </header>
+  <main id="list"></main>
+</div>
+<script id="rows" type="application/json">__ROWS__</script>
+<script>
+const DATA = JSON.parse(document.getElementById("rows").textContent);
+const V = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show = (v) => esc(typeof v === "string" ? v : JSON.stringify(v));
+function render() {
+  if (!DATA.rows.length) { $("list").innerHTML = '<p class="sub">No updates waiting.</p>'; return; }
+  $("list").innerHTML = DATA.rows.map(r => `
+    <article class="row ${r.state === "conflict" ? "conflict" : ""}" data-id="${esc(r.id)}">
+      <div class="meta"><b>${esc(r.store)}</b><b>${esc(r.key)}</b><span class="state">${esc(r.state)}</span>
+        <span>install ${esc(r.install)}</span><span>client ${esc(r.client_version || "-")}</span><span>${esc(r.created_at)}</span></div>
+      <table>${r.diff.map(d => `<tr><td class="f">${esc(d.field)}</td><td>${d.added ? '<i class="sub">(none)</i>' : `<span class="old">${show(d.old)}</span>`}</td><td class="new">${d.removed ? "&rarr; <i>removed</i>" : "&rarr; " + show(d.new)}</td></tr>`).join("")}</table>
+      ${r.conflicts.map(c => `<p class="warn">Conflict: install ${esc(c.install)} gives ${esc(c.field)} = ${show(c.value)}</p>`).join("")}
+      <div class="acts">${[["take","Take"],["drop","Drop"]].map(([k,l]) => `<button type="button" data-k="${k}" aria-pressed="${(V[r.id]||{}).verdict===k}">${l}</button>`).join("")}
+        <textarea data-id="${esc(r.id)}" placeholder="Comment (kept with the record)">${esc((V[r.id]||{}).comment || "")}</textarea></div>
+    </article>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  const id = b.closest(".row").dataset.id;
+  V[id] = {...V[id], verdict: V[id] && V[id].verdict === b.dataset.k ? "" : b.dataset.k};
+  render();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.matches("textarea")) V[e.target.dataset.id] = {...V[e.target.dataset.id], comment: e.target.value};
+});
+$("submit").addEventListener("click", async () => {
+  const results = Object.entries(V).filter(([, v]) => v.verdict).map(([id, v]) => ({id, verdict: v.verdict, comment: v.comment || ""}));
+  $("submit").disabled = true;
+  try {
+    const r = await fetch("/submit", {method: "POST", body: JSON.stringify({token: DATA.token, results})});
+    document.body.innerHTML = await r.text();
+  } catch (err) { $("status").textContent = "Send failed: " + err; $("submit").disabled = false; }
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+order	tier	space	place	name	area	rooms	ways_inside	characters	tokens_in	why
+1	A	house:mume:7497834	inside-the-burial-mound-7497834	Inside the Burial Mound	the Ettenmoors	3	4	22485	6246	a way up or down inside; the hand-work queue's area 4; one pass
+2	A	cave:mume:8473872	under-an-overhang-8473872	Under an Overhang	the Ettenmoors	21	6	46997	13055	a way up or down inside; the hand-work queue's area 4; one pass
+3	A	house:mume:10478321	a-trail-through-a-great-tree-10478321	A Trail through a Great Tree	the Old Forest Road	2	2	20226	5618	a way up or down inside; the hand-work queue's area 6; one pass
+4	A	patch:mume:6751533	sleeping-quarters-6751533	Sleeping Quarters	the Old Forest Road	3	2	22000	6111	a way up or down inside; the hand-work queue's area 6; one pass
+5	A	enclosed:mume:4244461	deep-in-a-thicket-4244461	Deep in a Thicket	the Old Forest Road	6	4	27353	7598	a way up or down inside; the hand-work queue's area 6; one pass
+6	A	cave:mume:12397136	ghastly-webbed-tunnel-12397136	Ghastly Webbed Tunnel	the Old Forest Road	7	2	28179	7828	a way up or down inside; the hand-work queue's area 6; one pass
+7	A	enclosed:mume:9670635	forest-of-cobwebs-9670635	Forest of Cobwebs	the Old Forest Road	10	4	32254	8959	a way up or down inside; the hand-work queue's area 6; one pass
+8	A	patch:mume:6148728	orkish-outpost-6148728	Orkish Outpost	the Old Forest Road	10	2	35490	9858	a way up or down inside; the hand-work queue's area 6; one pass
+9	A	cave:mume:14091629	dead-end-14091629	Dead-end	the Old Forest Road	14	6	38631	10731	a way up or down inside; the hand-work queue's area 6; one pass
+10	A	cave:mume:10422232	among-the-roots-10422232	Among the Roots	(none)	2	2	19611	5448	a way up or down inside; the hand-work queue's area 7; one pass
+11	A	cave:mume:14643916	a-smoothly-walled-chute-14643916	A Smoothly-walled Chute	(none)	2	2	19349	5375	a way up or down inside; the hand-work queue's area 7; one pass
+12	A	cave:mume:1736654	deep-beneath-the-earth-1736654	Deep beneath the Earth	(none)	2	2	19065	5296	a way up or down inside; the hand-work queue's area 7; one pass
+13	A	cave:mume:606827	dry-chamber-606827	Dry Chamber	(none)	2	2	19402	5389	a way up or down inside; the hand-work queue's area 7; one pass
+14	A	house:mume:10455488	trapper-s-lodge-10455488	Trapper's Lodge	(none)	2	2	19142	5317	a way up or down inside; the hand-work queue's area 7; one pass
+15	A	house:mume:11588525	farm-house-11588525	Farm House	(none)	2	2	19328	5369	a way up or down inside; the hand-work queue's area 7; one pass
+16	A	house:mume:14731371	inside-an-oak-14731371	Inside an Oak	(none)	2	2	19575	5438	a way up or down inside; the hand-work queue's area 7; one pass
+17	A	house:mume:3736581	the-guard-house-3736581	The Guard House	(none)	2	2	19164	5323	a way up or down inside; the hand-work queue's area 7; one pass
+18	A	house:mume:9383626	inside-a-farmhouse-9383626	Inside a Farmhouse	(none)	2	2	19378	5383	a way up or down inside; the hand-work queue's area 7; one pass
+19	A	perch:mume:15728141	landing-in-the-forest-15728141	Landing in the Forest	(none)	2	2	22167	6158	a way up or down inside; the hand-work queue's area 7; one pass
+20	A	perch:mume:2268712	high-in-a-tree-2268712	High in a Tree	(none)	2	2	20295	5638	a way up or down inside; the hand-work queue's area 7; one pass
+21	A	cave:mume:3984532	foyer-3984532	Foyer	(none)	3	2	20134	5593	a way up or down inside; the hand-work queue's area 7; one pass
+22	A	cave:mume:8619416	cavern-entrance-8619416	Cavern Entrance	(none)	3	2	20106	5585	a way up or down inside; the hand-work queue's area 7; one pass
+23	A	enclosed:mume:10871214	dark-subterranean-cave-10871214	Dark Subterranean Cave	(none)	3	2	20267	5630	a way up or down inside; the hand-work queue's area 7; one pass
+24	A	enclosed:mume:4013152	the-pine-grove-4013152	The Pine Grove	(none)	3	2	22022	6117	a way up or down inside; the hand-work queue's area 7; one pass
+25	A	house:mume:11510237	an-elegant-kitchen-11510237	An Elegant Kitchen	(none)	3	2	20931	5814	a way up or down inside; the hand-work queue's area 7; one pass
+26	A	house:mume:14408668	wooden-foyer-14408668	Wooden Foyer	(none)	3	4	20314	5643	a way up or down inside; the hand-work queue's area 7; one pass
+27	A	house:mume:625429	an-untidy-kitchen-625429	An Untidy Kitchen	(none)	3	2	22538	6261	a way up or down inside; the hand-work queue's area 7; one pass
+28	A	house:mume:6439163	the-entrance-hall-6439163	The Entrance Hall	(none)	3	4	22021	6117	a way up or down inside; the hand-work queue's area 7; one pass
+29	A	house:mume:703813	ruins-of-a-building-703813	Ruins of a Building	(none)	3	2	20809	5780	a way up or down inside; the hand-work queue's area 7; one pass
+30	A	house:mume:756424	storage-tent-756424	Storage Tent	(none)	3	2	21585	5996	a way up or down inside; the hand-work queue's area 7; one pass
+31	A	house:mume:8789654	inside-a-dim-hobbit-hole-8789654	Inside a Dim Hobbit Hole	(none)	3	2	20887	5802	a way up or down inside; the hand-work queue's area 7; one pass
+32	A	patch:mume:16050295	narrow-platform-16050295	Narrow Platform	(none)	3	2	21999	6111	a way up or down inside; the hand-work queue's area 7; one pass
+33	A	patch:mume:8486014	ground-floor-of-a-ruined-tower-8486014	Ground Floor of a Ruined Tower	(none)	3	4	21105	5862	a way up or down inside; the hand-work queue's area 7; one pass
+34	A	perch:mume:5865010	a-path-starting-at-the-foot-of-the-carrock-5865010	A Path Starting at the Foot of the Carrock	(none)	3	2	22677	6299	a way up or down inside; the hand-work queue's area 7; one pass
+35	A	tower:mume:4394113	anton-s-green-tower-4394113	Anton's Green Tower	(none)	3	4	21099	5861	a way up or down inside; the hand-work queue's area 7; one pass
+36	A	cave:mume:10551016	in-a-low-roofed-cave-10551016	In a Low-Roofed Cave	(none)	4	2	23199	6444	a way up or down inside; the hand-work queue's area 7; one pass
+37	A	cave:mume:9195018	under-an-archway-9195018	Under an Archway	(none)	4	4	21784	6051	a way up or down inside; the hand-work queue's area 7; one pass
+38	A	house:mume:3893421	inside-the-watchtower-3893421	Inside the Watchtower	(none)	4	2	22383	6218	a way up or down inside; the hand-work queue's area 7; one pass
+39	A	patch:mume:5810410	stone-cottage-5810410	Stone Cottage	(none)	4	2	23009	6391	a way up or down inside; the hand-work queue's area 7; one pass
+40	A	patch:mume:9976938	rickety-residence-9976938	Rickety Residence	(none)	4	2	21898	6083	a way up or down inside; the hand-work queue's area 7; one pass
+41	A	house:mume:7428083	musty-root-cellar-7428083	Musty Root Cellar	(none)	5	2	23293	6470	a way up or down inside; the hand-work queue's area 7; one pass
+42	A	enclosed:mume:16061021	steep-gravel-passageway-16061021	Steep Gravel Passageway	(none)	6	5	27693	7692	a way up or down inside; the hand-work queue's area 7; one pass
+43	A	house:mume:6918337	an-old-farmhouse-6918337	An Old Farmhouse	(none)	6	6	25449	7069	a way up or down inside; the hand-work queue's area 7; one pass
+44	A	cave:mume:10331412	entrance-to-a-tunnel-10331412	Entrance to a Tunnel	(none)	7	5	27549	7652	a way up or down inside; the hand-work queue's area 7; one pass
+45	A	cave:mume:1109989	entry-cave-1109989	Entry Cave	(none)	7	2	28148	7819	a way up or down inside; the hand-work queue's area 7; one pass
+46	A	cave:mume:14337055	a-large-foyer-14337055	A Large Foyer	(none)	7	2	29038	8066	a way up or down inside; the hand-work queue's area 7; one pass
+47	A	enclosed:mume:7489600	intersection-between-fields-7489600	Intersection between Fields	(none)	7	2	27882	7745	a way up or down inside; the hand-work queue's area 7; one pass
+48	A	house:mume:5595512	an-ancient-cellar-5595512	An Ancient Cellar	(none)	7	2	28035	7788	a way up or down inside; the hand-work queue's area 7; one pass
+49	A	tower:mume:14502542	crevice-in-the-rock-14502542	Crevice in the Rock	(none)	8	11	29161	8100	a way up or down inside; the hand-work queue's area 7; one pass
+50	A	cave:mume:10273054	mineshaft-10273054	Mineshaft	(none)	10	2	34946	9707	a way up or down inside; the hand-work queue's area 7; one pass
+51	A	cave:mume:8920055	behind-a-waterfall-8920055	Behind a Waterfall	(none)	10	2	29543	8206	a way up or down inside; the hand-work queue's area 7; one pass
+52	A	enclosed:mume:4548784	corridor-through-dense-trees-by-a-wooden-gate-4548784	Corridor through Dense Trees by a Wooden Gate	(none)	11	2	35551	9875	a way up or down inside; the hand-work queue's area 7; one pass
+53	A	cave:mume:8998838	abandoned-dwarven-mine-8998838	Abandoned Dwarven Mine	(none)	13	5	31900	8861	a way up or down inside; the hand-work queue's area 7; one pass
+54	A	patch:mume:7138759	rocky-ledge-7138759	Rocky Ledge	(none)	14	2	39394	10943	a way up or down inside; the hand-work queue's area 7; one pass
+55	A	tower:mume:5213486	hall-of-heroes-5213486	Hall of Heroes	(none)	14	8	39079	10855	a way up or down inside; the hand-work queue's area 7; one pass
+56	A	cave:mume:12866561	mines-12866561	Mines	(none)	16	4	43170	11992	a way up or down inside; the hand-work queue's area 7; one pass
+57	A	cave:mume:13190100	black-forest-13190100	Black Forest	(none)	22	9	51880	14411	a way up or down inside; the hand-work queue's area 7; one pass
+58	A	cave:mume:5452661	a-dark-hall-5452661	A Dark Hall	(none)	25	6	52706	14641	a way up or down inside; the hand-work queue's area 7; one pass
+59	A	compact:mume:2890247	the-river-bottom-2890247	The River Bottom	(none)	26	8	63862	17739	a way up or down inside; the hand-work queue's area 7; one pass
+60	A	special:mume:874222	antti-s-summer-cottage-near-warrens-874222	Antti's Summer Cottage near Warrens	(none)	41	12	84198	23388	a way up or down inside; the hand-work queue's area 7; one pass
+61	A	patch:mume:8429097	inside-a-dark-trunk-8429097	Inside a Dark Trunk	(none)	51	26	98281	27300	a way up or down inside; the hand-work queue's area 7; one pass
+62	A	house:mume:2848279	old-druid-s-house-2848279	Old Druid's House	the Old East Road	2	2	19354	5376	a way up or down inside; the hand-work queue's area 8; one pass
+63	A	perch:mume:11871093	towering-pines-11871093	Towering Pines	the Old East Road	2	2	22212	6170	a way up or down inside; the hand-work queue's area 8; one pass
+64	A	perch:mume:12098684	base-of-an-enormous-yew-12098684	Base of an Enormous Yew	the Old East Road	2	2	20074	5576	a way up or down inside; the hand-work queue's area 8; one pass
+65	A	perch:mume:14488148	mound-above-the-forest-14488148	Mound above the Forest	the Old East Road	2	2	21465	5962	a way up or down inside; the hand-work queue's area 8; one pass
+66	A	perch:mume:4954106	at-a-large-mighty-oak-4954106	At a Large, Mighty Oak	the Old East Road	2	2	20808	5780	a way up or down inside; the hand-work queue's area 8; one pass
+67	A	cave:mume:7042586	entrance-to-a-dreadful-cave-7042586	Entrance to a Dreadful Cave	the Old East Road	5	2	25371	7048	a way up or down inside; the hand-work queue's area 8; one pass
+68	A	enclosed:mume:1491076	main-street-1491076	Main Street	the Old East Road	6	2	24550	6819	a way up or down inside; the hand-work queue's area 8; one pass
+69	A	house:mume:6986401	a-musty-old-room-6986401	A Musty Old Room	the Old East Road	6	2	26359	7322	a way up or down inside; the hand-work queue's area 8; one pass
+70	A	patch:mume:4340622	a-limestone-passage-4340622	A Limestone Passage	the Old East Road	6	2	27619	7672	a way up or down inside; the hand-work queue's area 8; one pass
+71	A	tower:mume:3893664	inside-a-ruined-tower-3893664	Inside a Ruined Tower	the Old East Road	7	12	27136	7538	a way up or down inside; the hand-work queue's area 8; one pass
+72	A	enclosed:mume:13200751	in-front-of-a-small-lonely-house-13200751	In Front of a Small Lonely House	the Old East Road	9	4	30939	8594	a way up or down inside; the hand-work queue's area 8; one pass
+73	A	cave:mume:10409313	the-dark-hall-10409313	The Dark Hall	the Old East Road	10	1	30379	8439	a way up or down inside; the hand-work queue's area 8; one pass
+74	A	patch:mume:13668065	hidden-valley-13668065	Hidden Valley	the Old East Road	11	6	36554	10154	a way up or down inside; the hand-work queue's area 8; one pass
+75	A	keep:mume:14532427	corridor-14532427	Corridor	the Old East Road	13	2	37027	10285	a way up or down inside; the hand-work queue's area 8; one pass
+76	A	cave:mume:11682690	inside-the-catacombs-11682690	Inside the Catacombs	the Old East Road	28	3	56892	15803	a way up or down inside; the hand-work queue's area 8; one pass
+77	A	compact:mume:7873421	a-hollow-ridge-7873421	A Hollow Ridge	the Old East Road	28	8	59343	16484	a way up or down inside; the hand-work queue's area 8; one pass
+78	A	house:mume:14048581	a-rotten-hut-14048581	A Rotten Hut	the Shire	2	2	19464	5407	a way up or down inside; the hand-work queue's area 10; one pass
+79	A	house:mume:2810970	the-entrance-2810970	The Entrance	the Shire	3	2	20916	5810	a way up or down inside; the hand-work queue's area 10; one pass
+80	A	house:mume:6972820	the-zarboff-smial-6972820	The Zarboff Smial	the Shire	3	2	20547	5708	a way up or down inside; the hand-work queue's area 10; one pass
+81	A	compact:mume:11972712	deserted-smial-11972712	Deserted Smial	the Shire	8	2	27591	7664	a way up or down inside; the hand-work queue's area 10; one pass
+82	A	cave:mume:10399411	the-shire-10399411	The Shire	the Shire	9	6	29884	8301	a way up or down inside; the hand-work queue's area 10; one pass
+83	A	cave:mume:4394113	michel-delving-4394113	Michel Delving	the Shire	11	4	35048	9736	a way up or down inside; the hand-work queue's area 10; one pass
+84	A	compact:mume:11114787	rushey-11114787	Rushey	the Shire	11	4	32986	9163	a way up or down inside; the hand-work queue's area 10; one pass
+85	A	patch:mume:2757047	inside-great-smials-2757047	Inside Great Smials	the Shire	11	4	31353	8709	a way up or down inside; the hand-work queue's area 10; one pass
+86	A	cave:mume:2817864	a-side-tunnel-2817864	A Side Tunnel	the Shire	16	2	43088	11969	a way up or down inside; the hand-work queue's area 10; one pass
+87	A	cave:mume:4096512	whispering-grotto-4096512	Whispering Grotto	Emyn-nu-Fuin	5	2	23507	6530	a way up or down inside; the hand-work queue's area 16; one pass
+88	A	enclosed:mume:11595215	entangled-trees-11595215	Entangled Trees	Emyn-nu-Fuin	21	8	49261	13684	a way up or down inside; the hand-work queue's area 16; one pass
+89	A	cave:mume:9188096	emyn-nu-fuin-9188096	Emyn-nu-Fuin	Emyn-nu-Fuin	26	2	62559	17378	a way up or down inside; the hand-work queue's area 16; one pass
+90	A	cave:mume:12976958	nether-route-12976958	Nether Route	Emyn-nu-Fuin	52	22	96726	26868	a way up or down inside; the hand-work queue's area 16; one pass
+91	A	tower:mume:13373470	fortress-13373470	Fortress	the Trollshaws	3	4	20017	5560	a way up or down inside; the hand-work queue's area 17; one pass
+92	A	tower:mume:11479617	a-dirty-livingroom-11479617	A Dirty Livingroom	the Trollshaws	8	11	30471	8464	a way up or down inside; the hand-work queue's area 17; one pass
+93	A	cave:mume:5852447	a-dark-tunnel-5852447	A Dark Tunnel	the Trollshaws	12	2	34318	9533	a way up or down inside; the hand-work queue's area 17; one pass
+94	A	cave:mume:5587760	gloomy-cave-5587760	Gloomy Cave	the Lhun Valley	2	2	19028	5286	a way up or down inside; the hand-work queue's area 18; one pass
+95	A	house:mume:11788172	winemaker-s-hut-11788172	Winemaker's Hut	the Lhun Valley	2	2	19328	5369	a way up or down inside; the hand-work queue's area 18; one pass
+96	A	perch:mume:11255100	majestic-trees-11255100	Majestic Trees	the Lhun Valley	2	2	19647	5458	a way up or down inside; the hand-work queue's area 18; one pass
+97	A	house:mume:11395556	abandoned-farmhouse-11395556	Abandoned Farmhouse	the Lhun Valley	3	2	22472	6242	a way up or down inside; the hand-work queue's area 18; one pass
+98	A	house:mume:2725688	inside-the-old-lodge-2725688	Inside the Old Lodge	the Lhun Valley	4	2	22573	6270	a way up or down inside; the hand-work queue's area 18; one pass
+99	A	cave:mume:5334296	a-steep-staircase-5334296	A Steep Staircase	the Lhun Valley	9	4	31414	8726	a way up or down inside; the hand-work queue's area 18; one pass
+100	A	house:mume:10874740	end-of-a-corridor-10874740	End of a Corridor	the Lhun Valley	18	6	44163	12268	a way up or down inside; the hand-work queue's area 18; one pass
+101	A	cave:mume:8611828	inside-the-old-hobbit-mill-8611828	Inside the Old Hobbit Mill	the Northern Anduin Vale	2	2	19439	5400	a way up or down inside; the hand-work queue's area 19; one pass
+102	A	house:mume:12408581	beneath-a-big-oak-tree-12408581	Beneath a Big Oak Tree	the Northern Anduin Vale	2	2	21981	6106	a way up or down inside; the hand-work queue's area 19; one pass
+103	A	house:mume:6841640	inside-the-belly-of-an-old-tree-6841640	Inside the Belly of an Old Tree	the Northern Anduin Vale	2	2	20327	5646	a way up or down inside; the hand-work queue's area 19; one pass
+104	A	house:mume:7855767	flimsy-hut-7855767	Flimsy Hut	the Northern Anduin Vale	2	2	19208	5336	a way up or down inside; the hand-work queue's area 19; one pass
+105	A	house:mume:9225450	inside-a-house-9225450	Inside a House	the Northern Anduin Vale	2	2	20202	5612	a way up or down inside; the hand-work queue's area 19; one pass
+106	A	patch:mume:14172630	upon-a-mossy-rock-14172630	Upon a Mossy Rock	the Northern Anduin Vale	2	2	19335	5371	a way up or down inside; the hand-work queue's area 19; one pass
+107	A	perch:mume:1599541	the-valley-edge-1599541	The Valley Edge	the Northern Anduin Vale	2	2	21597	5999	a way up or down inside; the hand-work queue's area 19; one pass
+108	A	perch:mume:4421517	wolf-glade-4421517	Wolf Glade	the Northern Anduin Vale	2	2	21532	5981	a way up or down inside; the hand-work queue's area 19; one pass
+109	A	cave:mume:6262894	dark-cave-6262894	Dark Cave	the Northern Anduin Vale	3	2	20891	5803	a way up or down inside; the hand-work queue's area 19; one pass
+110	A	house:mume:15525023	a-small-rotten-hut-15525023	A Small Rotten Hut	the Northern Anduin Vale	3	2	20410	5669	a way up or down inside; the hand-work queue's area 19; one pass
+111	A	cave:mume:13413420	narrow-tunnel-13413420	Narrow Tunnel	the Northern Anduin Vale	5	3	24943	6929	a way up or down inside; the hand-work queue's area 19; one pass
+112	A	cave:mume:716753	a-hillside-cave-716753	A Hillside Cave	the Northern Anduin Vale	7	2	26639	7400	a way up or down inside; the hand-work queue's area 19; one pass
+113	A	enclosed:mume:7062201	a-flooded-escape-tunnel-7062201	A Flooded Escape Tunnel	the Northern Anduin Vale	13	8	39104	10862	a way up or down inside; the hand-work queue's area 19; one pass
+114	A	house:mume:4698379	ranger-outpost-4698379	Ranger Outpost	the Road to Grey Havens	2	1	19802	5501	a way up or down inside; the hand-work queue's area 20; one pass
+115	A	cave:mume:2994600	underneath-a-hatch-2994600	Underneath a Hatch	the Road to Grey Havens	3	4	20720	5756	a way up or down inside; the hand-work queue's area 20; one pass
+116	A	patch:mume:7048574	rocky-cavern-7048574	Rocky Cavern	the Road to Grey Havens	6	2	24764	6879	a way up or down inside; the hand-work queue's area 20; one pass
+117	A	house:mume:9105382	temple-ruins-9105382	Temple Ruins	the Road to Grey Havens	12	4	36321	10089	a way up or down inside; the hand-work queue's area 20; one pass
+118	A	house:mume:1758033	hidden-passage-1758033	Hidden Passage	the Road to Grey Havens	15	2	38593	10720	a way up or down inside; the hand-work queue's area 20; one pass
+119	A	compact:mume:1415460	elven-village-1415460	Elven Village	the Road to Grey Havens	24	4	55085	15301	a way up or down inside; the hand-work queue's area 20; one pass
+120	A	cave:mume:4802593	corridor-by-massive-metal-doors-4802593	Corridor by Massive Metal Doors	the Grey Havens	26	15	58414	16226	a way up or down inside; the hand-work queue's area 21; one pass
+121	A	cave:mume:630482	damp-sinkhole-630482	Damp Sinkhole	the Road to Tharbad	2	2	18971	5270	a way up or down inside; the hand-work queue's area 22; one pass
+122	A	house:mume:12314225	old-guardpost-12314225	Old Guardpost	the Road to Tharbad	2	2	19352	5376	a way up or down inside; the hand-work queue's area 22; one pass
+123	A	house:mume:14244999	ruined-inn-14244999	Ruined Inn	the Road to Tharbad	2	2	19927	5535	a way up or down inside; the hand-work queue's area 22; one pass
+124	A	house:mume:14425029	decayed-farm-house-14425029	Decayed Farm House	the Road to Tharbad	2	2	19050	5292	a way up or down inside; the hand-work queue's area 22; one pass
+125	A	house:mume:2508372>mume:13358318	old-barracks-13358318	Old Barracks	the Road to Tharbad	2	2	19729	5480	a way up or down inside; the hand-work queue's area 22; one pass
+126	A	house:mume:3416374	farmer-s-house-3416374	Farmer's House	the Road to Tharbad	2	2	20341	5650	a way up or down inside; the hand-work queue's area 22; one pass
+127	A	house:mume:4823071	inside-the-tree-trunk-4823071	Inside the Tree Trunk	the Road to Tharbad	2	2	20436	5677	a way up or down inside; the hand-work queue's area 22; one pass
+128	A	house:mume:8325376	an-old-mill-8325376	An Old Mill	the Road to Tharbad	3	4	20776	5771	a way up or down inside; the hand-work queue's area 22; one pass
+129	A	house:mume:1264774	jasper-s-tavern-1264774	Jasper's Tavern	the Road to Tharbad	6	2	28544	7929	a way up or down inside; the hand-work queue's area 22; one pass
+130	A	house:mume:5844336	large-farmhouse-5844336	Large Farmhouse	the Road to Tharbad	6	4	26449	7347	a way up or down inside; the hand-work queue's area 22; one pass
+131	A	cave:mume:10909634	underground-stream-10909634	Underground Stream	the Road to Tharbad	7	2	26315	7310	a way up or down inside; the hand-work queue's area 22; one pass
+132	A	compact:mume:12328766	a-prison-cell-12328766	A Prison Cell	the Road to Tharbad	11	2	33406	9279	a way up or down inside; the hand-work queue's area 22; one pass
+133	A	enclosed:mume:3136415	deep-in-the-thorns-3136415	Deep in the Thorns	the Road to Tharbad	11	2	38130	10592	a way up or down inside; the hand-work queue's area 22; one pass
+134	A	keep:mume:2508372	the-entrance-hall-2508372	The Entrance Hall	the Road to Tharbad	12	10	37544	10429	a way up or down inside; the hand-work queue's area 22; one pass
+135	A	patch:mume:7099467	brush-filled-valley-7099467	Brush-filled Valley	the Road to Tharbad	13	2	34104	9473	a way up or down inside; the hand-work queue's area 22; one pass
+136	A	cave:mume:4227667	cluttered-tomb-4227667	Cluttered Tomb	the Road to Tharbad	16	3	39265	10907	a way up or down inside; the hand-work queue's area 22; one pass
+137	A	patch:mume:2620519	entrance-to-the-ruins-2620519	Entrance to the Ruins	the Road to Tharbad	16	4	40442	11234	a way up or down inside; the hand-work queue's area 22; one pass
+138	A	cave:mume:2713166	dark-tunnel-2713166	Dark Tunnel	the Road to Tharbad	27	8	54910	15253	a way up or down inside; the hand-work queue's area 22; one pass
+139	A	enclosed:mume:4745428	rope-bridge-4745428	Rope Bridge	the Road to Tharbad	38	10	75409	20947	a way up or down inside; the hand-work queue's area 22; one pass
+140	A	cave:mume:9133554	underground-river-9133554	Underground River	the Road to Tharbad	53	16	91348	25374	a way up or down inside; the hand-work queue's area 22; one pass
+141	A	cave:mume:7523443	small-cavern-7523443	Small Cavern	the Lorien Surroundings	2	2	19290	5358	a way up or down inside; not a queue area; one pass
+142	A	house:mume:11903239	an-ancient-tomb-11903239	An Ancient Tomb	the Lorien Surroundings	2	2	19788	5497	a way up or down inside; not a queue area; one pass
+143	A	house:mume:7282498	path-in-the-mallorn-forest-7282498	Path in the Mallorn Forest	the Lorien Surroundings	2	2	21929	6091	a way up or down inside; not a queue area; one pass
+144	A	patch:mume:8256715	upon-the-silver-boughs-8256715	Upon the Silver Boughs	the Lorien Surroundings	2	2	20796	5777	a way up or down inside; not a queue area; one pass
+145	A	perch:mume:11142455	bottom-of-an-ancient-oak-11142455	Bottom of an Ancient Oak	the Lorien Surroundings	2	2	21953	6098	a way up or down inside; not a queue area; one pass
+146	A	perch:mume:11502766	at-a-cliff-11502766	At a Cliff	the Lorien Surroundings	2	2	21676	6021	a way up or down inside; not a queue area; one pass
+147	A	perch:mume:11993888	a-solitary-large-tree-11993888	A Solitary Large Tree	the Lorien Surroundings	2	2	21768	6047	a way up or down inside; not a queue area; one pass
+148	A	perch:mume:4960280	burnt-trees-4960280	Burnt Trees	the Lorien Surroundings	2	2	21894	6082	a way up or down inside; not a queue area; one pass
+149	A	perch:mume:6800263	beneath-a-tall-pine-tree-6800263	Beneath a Tall Pine Tree	the Lorien Surroundings	2	2	20408	5669	a way up or down inside; not a queue area; one pass
+150	A	perch:mume:9265234	a-very-tall-tree-9265234	A Very Tall Tree	the Lorien Surroundings	2	2	21902	6084	a way up or down inside; not a queue area; one pass
+151	A	house:mume:10678775	a-small-stone-building-10678775	A Small Stone Building	the Lorien Surroundings	3	2	21452	5959	a way up or down inside; not a queue area; one pass
+152	A	tower:mume:1828645	at-a-roasting-pit-1828645	At a Roasting Pit	the Lorien Surroundings	3	4	25582	7106	a way up or down inside; not a queue area; one pass
+153	A	cave:mume:7698561	narrow-tunnel-7698561	Narrow Tunnel	the Lorien Surroundings	4	2	23130	6425	a way up or down inside; not a queue area; one pass
+154	A	tower:mume:11307692	ruined-mill-11307692	Ruined Mill	the Lorien Surroundings	4	4	22998	6388	a way up or down inside; not a queue area; one pass
+155	A	enclosed:mume:16142877	an-enchanting-glade-16142877	An Enchanting Glade	the Lorien Surroundings	5	2	24214	6726	a way up or down inside; not a queue area; one pass
+156	A	patch:mume:10047903	on-top-of-the-barn-10047903	On Top of the Barn	the Lorien Surroundings	5	2	24706	6863	a way up or down inside; not a queue area; one pass
+157	A	cave:mume:11796632	underground-tunnel-11796632	Underground Tunnel	the Lorien Surroundings	7	2	27169	7547	a way up or down inside; not a queue area; one pass
+158	A	cave:mume:4510794	descending-into-the-depths-4510794	Descending into the Depths	the Lorien Surroundings	11	5	32610	9058	a way up or down inside; not a queue area; one pass
+159	A	cave:mume:6281820	the-lorien-surroundings-6281820	The Lorien Surroundings	the Lorien Surroundings	12	6	34554	9598	a way up or down inside; not a queue area; one pass
+160	A	cave:mume:603054	hollow-cave-603054	Hollow Cave	Eregion	2	2	19279	5355	a way up or down inside; not a queue area; one pass
+161	A	cave:mume:7000313	natural-entryway-7000313	Natural Entryway	Eregion	2	2	19828	5508	a way up or down inside; not a queue area; one pass
+162	A	house:mume:10215668	hollow-10215668	Hollow	Eregion	2	2	19662	5462	a way up or down inside; not a queue area; one pass
+163	A	house:mume:470455	the-chief-s-tent-470455	The Chief's Tent	Eregion	2	2	19163	5323	a way up or down inside; not a queue area; one pass
+164	A	perch:mume:14069779	before-the-top-of-the-hill-14069779	Before the Top of the Hill	Eregion	2	2	21882	6078	a way up or down inside; not a queue area; one pass
+165	A	perch:mume:7126247	foot-of-the-hill-7126247	Foot of the Hill	Eregion	2	2	21091	5859	a way up or down inside; not a queue area; one pass
+166	A	cave:mume:10802578	cavern-under-the-cairn-10802578	Cavern under the Cairn	Eregion	3	2	21355	5932	a way up or down inside; not a queue area; one pass
+167	A	cave:mume:16550310	tunnel-under-the-cemetery-16550310	Tunnel under the Cemetery	Eregion	4	2	21865	6074	a way up or down inside; not a queue area; one pass
+168	A	cave:mume:15144294	a-dark-pit-15144294	A Dark Pit	Eregion	5	2	24266	6741	a way up or down inside; not a queue area; one pass
+169	A	cave:mume:1186187	an-underground-cavern-1186187	An Underground Cavern	Eregion	6	1	25302	7028	a way up or down inside; not a queue area; one pass
+170	A	house:mume:13841772	in-a-hidden-village-13841772	In a Hidden Village	Eregion	6	2	26028	7230	a way up or down inside; not a queue area; one pass
+171	A	patch:mume:11017434	hall-of-celebration-11017434	Hall of Celebration	Eregion	25	6	56648	15736	a way up or down inside; not a queue area; one pass
+172	A	cave:mume:4717605	crystal-cave-4717605	Crystal Cave	the Road to Fornost	2	2	18689	5191	a way up or down inside; not a queue area; one pass
+173	A	house:mume:3725128	inside-a-run-down-mill-3725128	Inside a Run-down Mill	the Road to Fornost	3	4	20519	5700	a way up or down inside; not a queue area; one pass
+174	A	tower:mume:8928178	ground-floor-of-a-tower-8928178	Ground Floor of a Tower	the Road to Fornost	3	4	20948	5819	a way up or down inside; not a queue area; one pass
+175	A	cave:mume:1091054	tunnel-of-sticky-webs-1091054	Tunnel of Sticky Webs	the Road to Fornost	5	2	23040	6400	a way up or down inside; not a queue area; one pass
+176	A	tower:mume:10708311	entrance-hall-of-a-small-tower-10708311	Entrance Hall of a Small Tower	the Road to Fornost	5	8	24567	6824	a way up or down inside; not a queue area; one pass
+177	A	enclosed:mume:16469234	seedy-hideout-16469234	Seedy Hideout	the Road to Fornost	9	4	31079	8633	a way up or down inside; not a queue area; one pass
+178	A	patch:mume:3245907	winding-narrow-tunnel-3245907	Winding, Narrow Tunnel	the Road to Fornost	10	4	30968	8602	a way up or down inside; not a queue area; one pass
+179	A	cave:mume:6528738	karst-doline-6528738	Karst Doline	the Road to Fornost	14	4	37330	10369	a way up or down inside; not a queue area; one pass
+180	A	enclosed:mume:8269571	dense-tangled-bushes-8269571	Dense, Tangled Bushes	the Road to Fornost	14	2	36925	10257	a way up or down inside; not a queue area; one pass
+181	A	house:mume:7902471	dark-entryway-7902471	Dark Entryway	the Road to Fornost	15	6	38286	10635	a way up or down inside; not a queue area; one pass
+182	A	enclosed:mume:9955192	watery-cave-9955192	Watery Cave	the Tower Hills	2	2	18928	5258	a way up or down inside; not a queue area; one pass
+183	A	perch:mume:128173	dry-gulch-128173	Dry Gulch	the Tower Hills	2	2	20447	5680	a way up or down inside; not a queue area; one pass
+184	A	perch:mume:13468320	low-hillside-13468320	Low Hillside	the Tower Hills	2	2	21808	6058	a way up or down inside; not a queue area; one pass
+185	A	perch:mume:145556	narrow-goat-trail-145556	Narrow Goat Trail	the Tower Hills	2	2	20315	5643	a way up or down inside; not a queue area; one pass
+186	A	perch:mume:16243374	lightly-wooded-hills-16243374	Lightly-wooded Hills	the Tower Hills	2	2	21435	5954	a way up or down inside; not a queue area; one pass
+187	A	house:mume:13228177	inside-an-old-windmill-13228177	Inside an Old Windmill	the Tower Hills	3	4	20752	5764	a way up or down inside; not a queue area; one pass
+188	A	cave:mume:12487014	hollow-in-the-ridge-12487014	Hollow in the Ridge	the Tower Hills	5	2	23628	6563	a way up or down inside; not a queue area; one pass
+189	A	house:mume:8224145	common-room-of-the-foaming-mug-8224145	Common Room of The Foaming Mug	the Tower Hills	8	4	30124	8368	a way up or down inside; not a queue area; one pass
+190	A	house:mume:2430124	inside-a-tidy-farmhouse-2430124	Inside a Tidy Farmhouse	the Tower Hills	12	2	36703	10195	a way up or down inside; not a queue area; one pass
+191	A	cave:mume:4810749	dark-cave-4810749	Dark Cave	the Ancient Broken Road	2	2	18843	5234	a way up or down inside; not a queue area; one pass
+192	A	house:mume:4845376	dilapitated-outhouse-4845376	Dilapitated Outhouse	the Ancient Broken Road	2	2	19032	5287	a way up or down inside; not a queue area; one pass
+193	A	patch:mume:6418369	hidden-camp-6418369	Hidden Camp	the Ancient Broken Road	2	2	19356	5377	a way up or down inside; not a queue area; one pass
+194	A	patch:mume:15672090	in-the-rejuvenated-bruinen-15672090	In the Rejuvenated Bruinen	the Ancient Broken Road	3	2	21245	5901	a way up or down inside; not a queue area; one pass
+195	A	patch:mume:3159136	wide-cave-entrance-3159136	Wide Cave Entrance	the Ancient Broken Road	4	2	21776	6049	a way up or down inside; not a queue area; one pass
+196	A	cave:mume:2323747	damp-cave-2323747	Damp Cave	the Ancient Broken Road	8	2	28580	7939	a way up or down inside; not a queue area; one pass
+197	A	patch:mume:12547801	down-a-wet-tunnel-12547801	Down a Wet Tunnel	the Ancient Broken Road	9	6	31002	8612	a way up or down inside; not a queue area; one pass
+198	A	cave:mume:9762923	abandoned-mine-workings-9762923	Abandoned Mine Workings	the Ancient Broken Road	14	8	38749	10764	a way up or down inside; not a queue area; one pass
+199	A	patch:mume:11699631	dark-cavern-11699631	Dark Cavern	the Ancient Broken Road	21	5	50808	14113	a way up or down inside; not a queue area; one pass
+200	A	perch:mume:6071226	rotting-vegetation-6071226	Rotting Vegetation	Southern Mirkwood	2	2	20152	5598	a way up or down inside; not a queue area; one pass
+201	A	cave:mume:16593297	tunnel-of-the-hill-trolls-16593297	Tunnel of the Hill Trolls	Southern Mirkwood	5	2	24475	6799	a way up or down inside; not a queue area; one pass
+202	A	patch:mume:15906385	underground-stream-15906385	Underground Stream	Southern Mirkwood	13	5	37556	10432	a way up or down inside; not a queue area; one pass
+203	A	house:mume:13716166	hidden-orkish-outpost-13716166	Hidden Orkish Outpost	Southern Mirkwood	14	2	39302	10917	a way up or down inside; not a queue area; one pass
+204	A	cave:mume:5892487	rough-cavern-5892487	Rough Cavern	Southern Mirkwood	16	10	41864	11629	a way up or down inside; not a queue area; one pass
+205	A	cave:mume:5182530	narrow-passage-5182530	Narrow Passage	Southern Mirkwood	22	2	49395	13721	a way up or down inside; not a queue area; one pass
+206	A	patch:mume:13082250	underground-stream-13082250	Underground Stream	Southern Mirkwood	22	8	52299	14528	a way up or down inside; not a queue area; one pass
+207	A	cave:mume:15604118	underground-camp-site-15604118	Underground Camp Site	the Central Anduin Vale	3	4	20426	5674	a way up or down inside; not a queue area; one pass
+208	A	patch:mume:11707926	rotting-roots-11707926	Rotting Roots	the Central Anduin Vale	3	2	21176	5882	a way up or down inside; not a queue area; one pass
+209	A	house:mume:6455447	an-old-decaying-farmhouse-6455447	An Old Decaying Farmhouse	the Central Anduin Vale	4	4	22992	6387	a way up or down inside; not a queue area; one pass
+210	A	patch:mume:5861849	tunnel-below-the-jagged-boulders-5861849	Tunnel below the Jagged Boulders	the Central Anduin Vale	5	3	24646	6846	a way up or down inside; not a queue area; one pass
+211	A	patch:mume:8584638	deep-murky-mud-8584638	Deep, Murky Mud	the Central Anduin Vale	5	2	23543	6540	a way up or down inside; not a queue area; one pass
+212	A	cave:mume:14527810	dilapidated-hut-14527810	Dilapidated Hut	the Central Anduin Vale	7	2	27750	7708	a way up or down inside; not a queue area; one pass
+213	A	perch:mume:15163130	hidden-glade-15163130	Hidden Glade	Lorien	2	2	19201	5334	a way up or down inside; not a queue area; one pass
+214	A	perch:mume:7148707	golden-wood-7148707	Golden Wood	Lorien	2	2	22001	6111	a way up or down inside; not a queue area; one pass
+215	A	perch:mume:7708257	a-lonely-mallorn-tree-7708257	A Lonely Mallorn Tree	Lorien	2	2	22156	6154	a way up or down inside; not a queue area; one pass
+216	A	patch:mume:1690977	the-crown-talan-1690977	The Crown Talan	Lorien	7	2	26742	7428	a way up or down inside; not a queue area; one pass
+217	A	cave:mume:2868095	inside-a-decrepit-dwelling-2868095	Inside a Decrepit Dwelling	Fangorn	2	2	19246	5346	a way up or down inside; not a queue area; one pass
+218	A	cave:mume:3771021	dirty-cave-3771021	Dirty Cave	Fangorn	2	2	19130	5314	a way up or down inside; not a queue area; one pass
+219	A	compact:mume:16535410	a-shabby-stone-well-16535410	A Shabby Stone Well	Fangorn	12	4	34053	9459	a way up or down inside; not a queue area; one pass
+220	A	tower:mume:3738194>mume:3295923	south-fort-courtyard-3295923	South Fort Courtyard	Rohan	6	4	26340	7317	a way up or down inside; not a queue area; one pass
+221	A	tower:mume:3738194	mustering-grounds-3738194	Mustering Grounds	Rohan	8	6	28707	7974	a way up or down inside; not a queue area; one pass
+222	A	patch:mume:288842	underwater-tunnel-288842	Underwater Tunnel	Rohan	11	6	35133	9759	a way up or down inside; not a queue area; one pass
+223	A	perch:mume:10281973	at-a-huge-dead-tree-10281973	At a Huge, Dead Tree	Isengard	2	2	21461	5961	a way up or down inside; not a queue area; one pass
+224	A	house:mume:2836638	guardpost-along-the-wall-2836638	Guardpost along the Wall	Isengard	3	2	22675	6299	a way up or down inside; not a queue area; one pass
+225	A	house:mume:14403393	decaying-building-14403393	Decaying Building	the Swanfleet	2	2	19660	5461	a way up or down inside; not a queue area; one pass
+226	A	patch:mume:16672102	cobblestone-road-16672102	Cobblestone Road	Weathertop	5	2	25274	7021	a way up or down inside; not a queue area; one pass
+227	A	patch:mume:6100644	a-small-water-cave-6100644	A Small Water Cave	the Midgewaters	19	2	43835	12176	a way up or down inside; not a queue area; one pass
+228	A	patch:mume:6482875	entering-a-damp-chamber-6482875	Entering a Damp Chamber	the Gladden Fields	3	2	21861	6072	a way up or down inside; not a queue area; one pass
+229	A	special:mume:12994237	angmar-12994237	Angmar	Angmar	54	4	104557	29044	a way up or down inside; not a queue area; one pass
+230	B	cave:mume:9260672	underground-crypt-9260672	Underground Crypt	the Old East Road	69	27	127778	35494	a way up or down inside; over 60 rooms: read in parts of thirty by the first run
+231	B	enclosed:mume:14372299	stagnant-swamp-in-a-forest-14372299	Stagnant Swamp in a Forest	Southern Mirkwood	69	16	124362	34545	a way up or down inside; over 60 rooms: read in parts of thirty by the first run
+232	B	patch:mume:10036531	lorien-10036531	Lorien	Lorien	87	38	156179	43383	a way up or down inside; over 60 rooms: read in parts of thirty by the first run
+233	B	patch:mume:11656483	the-ancient-broken-road-11656483	The Ancient Broken Road	the Ancient Broken Road	62	19	111009	30836	a way up or down inside; over 60 rooms: read in parts of thirty by the first run
+234	C	patch:mume:12942102	inside-brandy-hall-12942102	Inside Brandy Hall	the Old Forest	3	0	21252	5903	no way up or down inside: skies and stone only
+235	C	cave:mume:10223830	cellar-10223830	Cellar	the Ettenmoors	2	0	19069	5297	no way up or down inside: skies and stone only
+236	C	cave:mume:1085197	cave-1085197	Cave	the Ettenmoors	2	0	18801	5222	no way up or down inside: skies and stone only
+237	C	cave:mume:7617192	tunnel-under-the-wall-7617192	Tunnel under the Wall	the Ettenmoors	2	0	20201	5611	no way up or down inside: skies and stone only
+238	C	enclosed:mume:8034761	a-lonely-hill-8034761	A Lonely Hill	the Ettenmoors	2	0	18704	5196	no way up or down inside: skies and stone only
+239	C	cave:mume:14149713	earth-tunnel-14149713	Earth Tunnel	the Ettenmoors	4	0	22113	6142	no way up or down inside: skies and stone only
+240	C	cave:mume:12365082	a-cramped-earth-tunnel-12365082	A Cramped Earth Tunnel	the Old Forest Road	2	0	19720	5478	no way up or down inside: skies and stone only
+241	C	cave:mume:1383819	rock-walled-tunnel-1383819	Rock-walled Tunnel	the Old Forest Road	2	0	20234	5621	no way up or down inside: skies and stone only
+242	C	cave:mume:13873352	durbuk-hai-refuge-13873352	Durbuk-hai Refuge	the Old Forest Road	2	0	19440	5400	no way up or down inside: skies and stone only
+243	C	house:mume:11646175	an-oaken-trunk-11646175	An Oaken Trunk	the Old Forest Road	2	0	20015	5560	no way up or down inside: skies and stone only
+244	C	patch:mume:7615219	mirkwood-forest-7615219	Mirkwood Forest	the Old Forest Road	3	0	21508	5974	no way up or down inside: skies and stone only
+245	C	cave:mume:8039398	dark-narrow-tunnel-8039398	Dark, Narrow Tunnel	the Old Forest Road	4	0	22483	6245	no way up or down inside: skies and stone only
+246	C	cave:mume:254416	beneath-an-overhang-254416	Beneath an Overhang	the Old Forest Road	8	0	29608	8224	no way up or down inside: skies and stone only
+247	C	enclosed:mume:16527257	secret-clearing-16527257	Secret Clearing	the Old Forest Road	12	0	35940	9983	no way up or down inside: skies and stone only
+248	C	cave:mume:12833046	hidden-crevice-12833046	Hidden Crevice	(none)	2	0	19197	5332	no way up or down inside: skies and stone only
+249	C	cave:mume:12981627	narrow-tunnel-12981627	Narrow Tunnel	(none)	2	0	18933	5259	no way up or down inside: skies and stone only
+250	C	cave:mume:14546118	an-underwater-tunnel-14546118	An Underwater Tunnel	(none)	2	0	19612	5448	no way up or down inside: skies and stone only
+251	C	cave:mume:4806058	natural-cavern-4806058	Natural Cavern	(none)	2	0	19100	5306	no way up or down inside: skies and stone only
+252	C	cave:mume:5797211	crumbling-hallway-5797211	Crumbling Hallway	(none)	2	0	18904	5251	no way up or down inside: skies and stone only
+253	C	cave:mume:8060490	in-a-cramped-tunnel-8060490	In a Cramped Tunnel	(none)	2	0	19337	5371	no way up or down inside: skies and stone only
+254	C	cave:mume:8621472	musty-tunnel-8621472	Musty Tunnel	(none)	2	0	18708	5197	no way up or down inside: skies and stone only
+255	C	enclosed:mume:2868470	an-abandoned-tavern-2868470	An Abandoned Tavern	(none)	2	0	19007	5280	no way up or down inside: skies and stone only
+256	C	enclosed:mume:6305497	a-hobbit-hole-6305497	A Hobbit Hole	(none)	2	0	19294	5359	no way up or down inside: skies and stone only
+257	C	enclosed:mume:6586257	whitewashed-kitchen-6586257	Whitewashed Kitchen	(none)	2	0	19028	5286	no way up or down inside: skies and stone only
+258	C	house:mume:11673690	a-wooden-cabin-11673690	A Wooden Cabin	(none)	2	0	18915	5254	no way up or down inside: skies and stone only
+259	C	house:mume:6794714	basketmaker-s-house-6794714	Basketmaker's House	(none)	2	0	19242	5345	no way up or down inside: skies and stone only
+260	C	house:mume:8370987	among-the-beehives-8370987	Among the Beehives	(none)	2	0	19745	5485	no way up or down inside: skies and stone only
+261	C	patch:mume:10140778	the-cave-of-snakes-10140778	The Cave of Snakes	(none)	2	0	20817	5782	no way up or down inside: skies and stone only
+262	C	patch:mume:12440359	below-the-cliff-wall-12440359	Below the Cliff Wall	(none)	2	0	21578	5994	no way up or down inside: skies and stone only
+263	C	patch:mume:13555752	damp-mine-13555752	Damp Mine	(none)	2	0	19489	5414	no way up or down inside: skies and stone only
+264	C	patch:mume:14119973	in-the-rushing-torrent-14119973	In the Rushing Torrent	(none)	2	0	20157	5599	no way up or down inside: skies and stone only
+265	C	patch:mume:14174205	overgrown-farmyard-14174205	Overgrown Farmyard	(none)	2	0	20118	5588	no way up or down inside: skies and stone only
+266	C	patch:mume:15651190	muggy-tunnel-15651190	Muggy Tunnel	(none)	2	0	19922	5534	no way up or down inside: skies and stone only
+267	C	patch:mume:36510	under-the-cliff-36510	Under the Cliff	(none)	2	0	19420	5394	no way up or down inside: skies and stone only
+268	C	cave:mume:11391820	mossy-cellar-11391820	Mossy Cellar	(none)	3	0	20581	5717	no way up or down inside: skies and stone only
+269	C	cave:mume:3340854	small-cave-3340854	Small Cave	(none)	3	0	20641	5734	no way up or down inside: skies and stone only
+270	C	cave:mume:4349956	choked-underbrush-4349956	Choked Underbrush	(none)	3	0	20734	5759	no way up or down inside: skies and stone only
+271	C	cave:mume:8768908	large-cave-8768908	Large Cave	(none)	3	0	20633	5731	no way up or down inside: skies and stone only
+272	C	house:mume:15022359	way-station-of-tower-hills-15022359	Way Station of Tower Hills	(none)	3	0	21785	6051	no way up or down inside: skies and stone only
+273	C	house:mume:2572513	a-dimly-lit-livingroom-2572513	A Dimly Lit Livingroom	(none)	3	0	21368	5936	no way up or down inside: skies and stone only
+274	C	house:mume:4679535	the-treehouse-hallway-4679535	The Treehouse Hallway	(none)	3	0	20532	5703	no way up or down inside: skies and stone only
+275	C	house:mume:6599110	gware-s-retreat-6599110	Gware's Retreat	(none)	3	0	20828	5786	no way up or down inside: skies and stone only
+276	C	patch:mume:4679535	a-dim-hallway-4679535	A Dim Hallway	(none)	3	0	20797	5777	no way up or down inside: skies and stone only
+277	C	cave:mume:12163230	narrow-crack-12163230	Narrow Crack	(none)	4	0	22898	6361	no way up or down inside: skies and stone only
+278	C	cave:mume:730848	in-a-natural-cave-730848	In a Natural Cave	(none)	4	0	24156	6710	no way up or down inside: skies and stone only
+279	C	enclosed:mume:4573720	in-a-small-encampment-4573720	In a Small Encampment	(none)	4	0	22855	6349	no way up or down inside: skies and stone only
+280	C	house:mume:13592503	front-hall-13592503	Front Hall	(none)	4	0	22024	6118	no way up or down inside: skies and stone only
+281	C	patch:mume:10863898	country-courtyard-10863898	Country Courtyard	(none)	4	0	23792	6609	no way up or down inside: skies and stone only
+282	C	patch:mume:16077342	rundown-entryway-16077342	Rundown Entryway	(none)	4	0	22812	6337	no way up or down inside: skies and stone only
+283	C	patch:mume:7063117>mume:2645558	south-end-of-stock-2645558	South End of Stock	(none)	4	0	23124	6423	no way up or down inside: skies and stone only
+284	C	cave:mume:15452486	a-waiting-room-15452486	A Waiting Room	(none)	5	0	23620	6561	no way up or down inside: skies and stone only
+285	C	cave:mume:1579492	cave-entrance-1579492	Cave Entrance	(none)	5	0	25341	7039	no way up or down inside: skies and stone only
+286	C	cave:fp:a5a8ff5c7479	decaying-tunnel-4982924	Decaying Tunnel	(none)	5	0	24470	6797	no way up or down inside: skies and stone only
+287	C	house:mume:5384928	spacious-tent-5384928	Spacious Tent	(none)	5	0	23674	6576	no way up or down inside: skies and stone only
+288	C	patch:mume:1081639	narrow-cave-1081639	Narrow Cave	(none)	5	0	23498	6527	no way up or down inside: skies and stone only
+289	C	patch:mume:2527181	dense-forest-2527181	Dense Forest	(none)	5	0	25502	7084	no way up or down inside: skies and stone only
+290	C	special:mume:4489332	halls-of-awaiting-4489332	Halls of Awaiting	(none)	5	0	22682	6301	no way up or down inside: skies and stone only
+291	C	patch:mume:11881971	stone-walled-corridor-11881971	Stone-walled Corridor	(none)	7	0	28469	7908	no way up or down inside: skies and stone only
+292	C	patch:mume:12467357	a-rushing-underground-stream-12467357	A Rushing Underground Stream	(none)	7	0	27223	7562	no way up or down inside: skies and stone only
+293	C	patch:mume:8222468	barnyard-8222468	Barnyard	(none)	7	0	30799	8555	no way up or down inside: skies and stone only
+294	C	cave:mume:3823922	mine-shaft-3823922	Mine Shaft	(none)	9	0	27831	7731	no way up or down inside: skies and stone only
+295	C	enclosed:mume:10336210	mushroom-field-10336210	Mushroom Field	(none)	9	0	29506	8196	no way up or down inside: skies and stone only
+296	C	patch:mume:625429	trail-to-a-farm-625429	Trail to a Farm	(none)	9	0	35336	9816	no way up or down inside: skies and stone only
+297	C	patch:mume:16717883	green-street-16717883	Green Street	(none)	10	0	35532	9870	no way up or down inside: skies and stone only
+298	C	cave:mume:4013152	the-brockenbores-4013152	The Brockenbores	(none)	11	0	31025	8618	no way up or down inside: skies and stone only
+299	C	patch:mume:12408278	inside-the-farmstead-12408278	Inside the Farmstead	(none)	13	0	40002	11112	no way up or down inside: skies and stone only
+300	C	house:mume:1211188	behind-the-planks-1211188	Behind the Planks	the Old East Road	2	0	19454	5404	no way up or down inside: skies and stone only
+301	C	house:mume:4280968	left-wing-of-a-dunadan-mansion-4280968	Left Wing of a Dunadan Mansion	the Old East Road	3	0	20709	5752	no way up or down inside: skies and stone only
+302	C	house:mume:10271549	forgotten-cellar-10271549	Forgotten Cellar	the Old East Road	4	0	22254	6182	no way up or down inside: skies and stone only
+303	C	house:mume:13822303	cellar-of-a-citadel-13822303	Cellar of a Citadel	the Old East Road	4	0	22383	6218	no way up or down inside: skies and stone only
+304	C	patch:mume:8082597	smugglers-burrow-8082597	Smugglers' Burrow	the Old East Road	9	0	31797	8832	no way up or down inside: skies and stone only
+305	C	patch:mume:15234926	dirt-road-15234926	Dirt Road	the Old East Road	14	0	40286	11191	no way up or down inside: skies and stone only
+306	C	patch:mume:2151421	a-gutted-tunnel-2151421	A Gutted Tunnel	the Old East Road	14	0	37095	10304	no way up or down inside: skies and stone only
+307	C	patch:mume:4961705	field-of-pipe-weed-4961705	Field of Pipe-weed	the Old East Road	15	0	39008	10836	no way up or down inside: skies and stone only
+308	C	patch:mume:7317271	subterranean-torrent-7317271	Subterranean Torrent	the Old East Road	18	0	42077	11688	no way up or down inside: skies and stone only
+309	C	patch:mume:7517067	fields-of-combe-7517067	Fields of Combe	the Old East Road	23	0	53757	14932	no way up or down inside: skies and stone only
+310	C	cave:mume:15963146	filthy-burrow-15963146	Filthy Burrow	Dunland	2	0	19716	5477	no way up or down inside: skies and stone only
+311	C	cave:mume:2528462	an-orkish-lair-2528462	An Orkish Lair	Dunland	2	0	19111	5309	no way up or down inside: skies and stone only
+312	C	enclosed:mume:1502503	a-small-barn-1502503	A Small Barn	Dunland	2	0	20540	5706	no way up or down inside: skies and stone only
+313	C	house:mume:11762504	ancient-cellar-11762504	Ancient Cellar	Dunland	2	0	19246	5346	no way up or down inside: skies and stone only
+314	C	house:mume:3565611	chieftain-s-lodge-3565611	Chieftain's Lodge	Dunland	2	0	19349	5375	no way up or down inside: skies and stone only
+315	C	enclosed:mume:3142773	inside-a-dobac-hold-3142773	Inside a Dobac Hold	Dunland	6	0	27001	7500	no way up or down inside: skies and stone only
+316	C	enclosed:mume:8294815	in-a-small-village-8294815	In a Small Village	Dunland	8	0	32072	8909	no way up or down inside: skies and stone only
+317	C	house:mume:15524351	inside-a-small-hobbit-hole-15524351	Inside a Small Hobbit Hole	the Shire	2	0	19387	5385	no way up or down inside: skies and stone only
+318	C	patch:mume:4335860	maggot-s-farm-4335860	Maggot's Farm	the Shire	4	0	25034	6954	no way up or down inside: skies and stone only
+319	C	cave:mume:2706913	foxhole-2706913	Foxhole	the Shire	5	0	23496	6527	no way up or down inside: skies and stone only
+320	C	compact:mume:13460402	a-landing-13460402	A Landing	the Shire	14	0	38504	10696	no way up or down inside: skies and stone only
+321	C	special:mume:4280816	dol-guldur-4280816	Dol Guldur	Dol Guldur	2	0	18716	5199	no way up or down inside: skies and stone only
+322	C	special:mume:13527665	dol-guldur-13527665	Dol Guldur	Dol Guldur	4	0	20817	5782	no way up or down inside: skies and stone only
+323	C	patch:mume:5829223	blackened-outpost-5829223	Blackened Outpost	Emyn-nu-Fuin	12	0	40825	11340	no way up or down inside: skies and stone only
+324	C	cave:mume:4476609	a-secret-cave-4476609	A Secret Cave	the Trollshaws	4	0	21573	5992	no way up or down inside: skies and stone only
+325	C	cave:mume:12417511	small-cave-12417511	Small Cave	the Lhun Valley	2	0	18653	5181	no way up or down inside: skies and stone only
+326	C	cave:mume:5286785	wolf-den-5286785	Wolf Den	the Lhun Valley	2	0	18885	5246	no way up or down inside: skies and stone only
+327	C	cave:mume:5365035	abandoned-mine-shaft-5365035	Abandoned Mine Shaft	the Lhun Valley	2	0	19090	5303	no way up or down inside: skies and stone only
+328	C	cave:mume:7369479	cold-cellar-7369479	Cold Cellar	the Lhun Valley	2	0	19202	5334	no way up or down inside: skies and stone only
+329	C	house:mume:6787953	roadside-alehouse-6787953	Roadside Alehouse	the Lhun Valley	2	0	19138	5316	no way up or down inside: skies and stone only
+330	C	house:mume:8346773	shepherdess-home-8346773	Shepherdess' Home	the Lhun Valley	2	0	19179	5328	no way up or down inside: skies and stone only
+331	C	cave:mume:2541844	moist-cave-2541844	Moist Cave	the Lhun Valley	3	0	21157	5877	no way up or down inside: skies and stone only
+332	C	patch:mume:11805302	hidden-path-11805302	Hidden Path	the Lhun Valley	3	0	21247	5902	no way up or down inside: skies and stone only
+333	C	cave:mume:13224615	inside-a-small-cave-13224615	Inside a Small Cave	the Lhun Valley	5	0	24299	6750	no way up or down inside: skies and stone only
+334	C	compact:mume:10311124	hidden-tunnel-10311124	Hidden Tunnel	the Lhun Valley	7	0	26844	7457	no way up or down inside: skies and stone only
+335	C	patch:mume:14844327	old-outpost-14844327	Old Outpost	the Lhun Valley	7	0	29416	8171	no way up or down inside: skies and stone only
+336	C	cave:mume:5679961	humid-cavern-5679961	Humid Cavern	the Northern Anduin Vale	2	0	19464	5407	no way up or down inside: skies and stone only
+337	C	cave:mume:5784432	pitch-black-squalor-5784432	Pitch Black Squalor	the Northern Anduin Vale	2	0	19359	5378	no way up or down inside: skies and stone only
+338	C	enclosed:mume:8926166	bee-farm-8926166	Bee Farm	the Northern Anduin Vale	2	0	20634	5732	no way up or down inside: skies and stone only
+339	C	house:mume:329608	a-dark-forest-chapel-329608	A Dark Forest Chapel	the Northern Anduin Vale	2	0	19961	5545	no way up or down inside: skies and stone only
+340	C	house:mume:915729	well-kept-barn-915729	Well-kept Barn	the Northern Anduin Vale	2	0	20325	5646	no way up or down inside: skies and stone only
+341	C	patch:mume:11578300	hidden-path-11578300	Hidden Path	the Northern Anduin Vale	2	0	19810	5503	no way up or down inside: skies and stone only
+342	C	patch:mume:9893005	an-animal-paddock-9893005	An Animal Paddock	the Northern Anduin Vale	2	0	20712	5753	no way up or down inside: skies and stone only
+343	C	patch:mume:6773474	inside-a-small-village-6773474	Inside a Small Village	the Northern Anduin Vale	4	0	25001	6945	no way up or down inside: skies and stone only
+344	C	patch:mume:5190253	ruins-of-a-house-5190253	Ruins of a House	the Northern Anduin Vale	6	0	26161	7267	no way up or down inside: skies and stone only
+345	C	patch:mume:4091363	homestead-road-4091363	Homestead Road	the Northern Anduin Vale	18	0	50973	14159	no way up or down inside: skies and stone only
+346	C	cave:mume:10469226	entrance-to-the-old-tomb-10469226	Entrance to the Old Tomb	the Road to Grey Havens	3	0	20379	5661	no way up or down inside: skies and stone only
+347	C	patch:mume:1590562	the-road-to-grey-havens-1590562	The Road to Grey Havens	the Road to Grey Havens	5	0	24051	6681	no way up or down inside: skies and stone only
+348	C	patch:mume:8784039	entranceway-inside-a-farmhouse-8784039	Entranceway inside a Farmhouse	the Road to Grey Havens	6	0	26012	7226	no way up or down inside: skies and stone only
+349	C	cave:mume:3642064	muddy-tunnel-3642064	Muddy Tunnel	the Road to Grey Havens	7	0	28865	8018	no way up or down inside: skies and stone only
+350	C	patch:mume:3172699	a-narrow-tunnel-3172699	A Narrow Tunnel	the Road to Grey Havens	15	0	38040	10567	no way up or down inside: skies and stone only
+351	C	cave:mume:14738615	a-damp-tunnel-14738615	A Damp Tunnel	the Grey Havens	2	0	19620	5450	no way up or down inside: skies and stone only
+352	C	cave:mume:7414911	broad-cave-7414911	Broad Cave	the Grey Havens	2	0	19036	5288	no way up or down inside: skies and stone only
+353	C	enclosed:mume:790489	small-farmhouse-790489	Small Farmhouse	the Grey Havens	3	0	21832	6064	no way up or down inside: skies and stone only
+354	C	cave:mume:13233324	smugglers-hiding-place-13233324	Smugglers' Hiding Place	the Road to Tharbad	2	0	20687	5746	no way up or down inside: skies and stone only
+355	C	cave:mume:14517899	slimy-cave-14517899	Slimy Cave	the Road to Tharbad	2	0	18953	5265	no way up or down inside: skies and stone only
+356	C	cave:mume:16754051	slate-tunnel-16754051	Slate Tunnel	the Road to Tharbad	2	0	18817	5227	no way up or down inside: skies and stone only
+357	C	cave:mume:8610366	boulder-strewn-cave-8610366	Boulder-strewn Cave	the Road to Tharbad	2	0	18658	5183	no way up or down inside: skies and stone only
+358	C	cave:mume:9798646	sandy-cave-9798646	Sandy Cave	the Road to Tharbad	2	0	19072	5298	no way up or down inside: skies and stone only
+359	C	house:mume:10706692	in-the-small-cottage-10706692	In the Small Cottage	the Road to Tharbad	2	0	19325	5368	no way up or down inside: skies and stone only
+360	C	house:mume:11857105	earthen-barrow-11857105	Earthen Barrow	the Road to Tharbad	2	0	18923	5256	no way up or down inside: skies and stone only
+361	C	house:mume:2508372	the-castle-stables-2508372	The Castle Stables	the Road to Tharbad	2	0	19493	5415	no way up or down inside: skies and stone only
+362	C	cave:mume:11826633	carved-grotto-11826633	Carved Grotto	the Road to Tharbad	3	0	21002	5834	no way up or down inside: skies and stone only
+363	C	cave:mume:137332	ascetic-quarters-137332	Ascetic Quarters	the Road to Tharbad	3	0	21259	5905	no way up or down inside: skies and stone only
+364	C	enclosed:mume:4884049	sloping-cave-4884049	Sloping Cave	the Road to Tharbad	3	0	20432	5676	no way up or down inside: skies and stone only
+365	C	enclosed:mume:9577427	inside-a-small-barn-9577427	Inside a Small Barn	the Road to Tharbad	3	0	24295	6749	no way up or down inside: skies and stone only
+366	C	patch:mume:16307855	rocky-cavern-16307855	Rocky Cavern	the Road to Tharbad	4	0	21580	5994	no way up or down inside: skies and stone only
+367	C	cave:mume:6684369	low-tunnel-6684369	Low Tunnel	the Road to Tharbad	5	0	23069	6408	no way up or down inside: skies and stone only
+368	C	patch:mume:12905657	sandstone-tunnel-12905657	Sandstone Tunnel	the Road to Tharbad	6	0	26299	7305	no way up or down inside: skies and stone only
+369	C	enclosed:mume:9178129	among-the-hedgerow-9178129	Among the Hedgerow	the Road to Tharbad	7	0	27072	7520	no way up or down inside: skies and stone only
+370	C	patch:mume:9744613	overgrown-cart-path-9744613	Overgrown Cart Path	the Road to Tharbad	8	0	33208	9224	no way up or down inside: skies and stone only
+371	C	cave:mume:12660008	tunnel-end-12660008	Tunnel End	the Road to Tharbad	13	0	33730	9369	no way up or down inside: skies and stone only
+372	C	cave:mume:14052005	underground-cavern-14052005	Underground Cavern	the Lorien Surroundings	2	0	19349	5375	no way up or down inside: skies and stone only
+373	C	cave:mume:14321418	muddy-entrance-14321418	Muddy Entrance	the Lorien Surroundings	2	0	19060	5294	no way up or down inside: skies and stone only
+374	C	house:mume:3167628	inside-the-cairn-3167628	Inside the Cairn	the Lorien Surroundings	2	0	19365	5379	no way up or down inside: skies and stone only
+375	C	house:mume:6911608	threshold-to-a-shelter-6911608	Threshold to a Shelter	the Lorien Surroundings	2	0	20672	5742	no way up or down inside: skies and stone only
+376	C	patch:mume:12331381	a-flet-in-the-great-beech-12331381	A Flet in the Great Beech	the Lorien Surroundings	2	0	19983	5551	no way up or down inside: skies and stone only
+377	C	patch:mume:15615716	dense-forest-near-a-tower-15615716	Dense Forest near a Tower	the Lorien Surroundings	2	0	21271	5909	no way up or down inside: skies and stone only
+378	C	patch:mume:243809	in-the-treetops-243809	In the Treetops	the Lorien Surroundings	2	0	19648	5458	no way up or down inside: skies and stone only
+379	C	cave:mume:14492327	underground-entrance-14492327	Underground Entrance	the Lorien Surroundings	3	0	21674	6021	no way up or down inside: skies and stone only
+380	C	cave:mume:710965	smelly-chamber-710965	Smelly Chamber	the Lorien Surroundings	3	0	21834	6065	no way up or down inside: skies and stone only
+381	C	cave:mume:9467343	a-filthy-tunnel-9467343	A Filthy Tunnel	the Lorien Surroundings	3	0	20818	5783	no way up or down inside: skies and stone only
+382	C	patch:mume:13502582	muddy-burrow-13502582	Muddy Burrow	the Lorien Surroundings	3	0	21144	5873	no way up or down inside: skies and stone only
+383	C	patch:mume:15343689	below-the-tunnel-entrance-15343689	Below the Tunnel Entrance	the Lorien Surroundings	3	0	21115	5865	no way up or down inside: skies and stone only
+384	C	cave:mume:10812899	the-lorien-surroundings-10812899	The Lorien Surroundings	the Lorien Surroundings	4	0	22595	6276	no way up or down inside: skies and stone only
+385	C	enclosed:mume:4786276	a-small-house-4786276	A Small House	the Lorien Surroundings	4	0	23612	6559	no way up or down inside: skies and stone only
+386	C	house:mume:2754780	the-cellar-2754780	The Cellar	the Lorien Surroundings	4	0	22889	6358	no way up or down inside: skies and stone only
+387	C	patch:mume:11730284	cavernous-roots-11730284	Cavernous Roots	the Lorien Surroundings	6	0	26025	7229	no way up or down inside: skies and stone only
+388	C	patch:mume:14898877	intertwined-paths-in-the-forest-14898877	Intertwined Paths in the Forest	the Lorien Surroundings	6	0	35278	9799	no way up or down inside: skies and stone only
+389	C	cave:mume:2533306	small-cavern-2533306	Small Cavern	the Ancient Broken Road	2	0	20102	5584	no way up or down inside: skies and stone only
+390	C	cave:mume:4132547	a-rough-hewn-tunnel-4132547	A Rough-hewn Tunnel	the Ancient Broken Road	2	0	19203	5334	no way up or down inside: skies and stone only
+391	C	cave:mume:4437683	watery-brown-cave-4437683	Watery Brown Cave	the Ancient Broken Road	2	0	18753	5209	no way up or down inside: skies and stone only
+392	C	cave:mume:6480724	mossy-cavern-6480724	Mossy Cavern	the Ancient Broken Road	2	0	19031	5286	no way up or down inside: skies and stone only
+393	C	enclosed:mume:3208989	bramble-tunnel-3208989	Bramble Tunnel	the Ancient Broken Road	2	0	19051	5292	no way up or down inside: skies and stone only
+394	C	house:mume:11699631	decrepit-stable-11699631	Decrepit Stable	the Ancient Broken Road	2	0	20215	5615	no way up or down inside: skies and stone only
+395	C	house:mume:13920729	covered-bridge-over-loseithel-13920729	Covered Bridge over Loseithel	the Ancient Broken Road	2	0	19663	5462	no way up or down inside: skies and stone only
+396	C	house:mume:16385428	an-old-grave-chamber-16385428	An Old Grave Chamber	the Ancient Broken Road	2	0	19712	5476	no way up or down inside: skies and stone only
+397	C	patch:mume:10538576	watery-cave-10538576	Watery Cave	the Ancient Broken Road	2	0	19382	5384	no way up or down inside: skies and stone only
+398	C	patch:mume:12777237	dry-cave-12777237	Dry Cave	the Ancient Broken Road	2	0	19261	5350	no way up or down inside: skies and stone only
+399	C	patch:mume:1035227	savage-garden-1035227	Savage Garden	the Ancient Broken Road	3	0	26928	7480	no way up or down inside: skies and stone only
+400	C	patch:mume:12409381	a-small-earth-chamber-12409381	A Small Earth Chamber	the Ancient Broken Road	3	0	20309	5641	no way up or down inside: skies and stone only
+401	C	cave:mume:11288230	glacier-ice-cave-11288230	Glacier Ice Cave	the Ancient Broken Road	4	0	23050	6403	no way up or down inside: skies and stone only
+402	C	cave:mume:5134608	small-cave-5134608	Small Cave	the Ancient Broken Road	4	0	21651	6014	no way up or down inside: skies and stone only
+403	C	cave:mume:3233700	smelly-cavern-3233700	Smelly Cavern	the Ancient Broken Road	5	0	24886	6913	no way up or down inside: skies and stone only
+404	C	patch:mume:8280592	gates-of-a-ruined-farm-8280592	Gates of a Ruined Farm	the Ancient Broken Road	5	0	24244	6734	no way up or down inside: skies and stone only
+405	C	patch:mume:10832498	path-to-the-bandit-camp-10832498	Path to the Bandit Camp	the Ancient Broken Road	12	0	37067	10296	no way up or down inside: skies and stone only
+406	C	cave:mume:11270315	rimy-cave-11270315	Rimy Cave	Eregion	2	0	19175	5326	no way up or down inside: skies and stone only
+407	C	cave:mume:1207430	dwarven-tunnel-1207430	Dwarven Tunnel	Eregion	2	0	19359	5378	no way up or down inside: skies and stone only
+408	C	cave:mume:15595078	an-underground-beach-15595078	An Underground Beach	Eregion	2	0	19070	5297	no way up or down inside: skies and stone only
+409	C	cave:mume:16580498	large-cave-in-a-hillside-16580498	Large Cave in a Hillside	Eregion	2	0	19789	5497	no way up or down inside: skies and stone only
+410	C	enclosed:mume:12526473	alkarambar-12526473	Alkarambar	Eregion	2	0	19687	5469	no way up or down inside: skies and stone only
+411	C	house:mume:11310302	mess-tent-11310302	Mess Tent	Eregion	2	0	20230	5619	no way up or down inside: skies and stone only
+412	C	patch:mume:4570974	a-small-encampment-4570974	A Small Encampment	Eregion	2	0	21278	5911	no way up or down inside: skies and stone only
+413	C	cave:mume:14080922	entrance-of-a-tomb-14080922	Entrance of a Tomb	Eregion	3	0	20402	5667	no way up or down inside: skies and stone only
+414	C	house:mume:2421305	tent-stable-2421305	Tent Stable	Eregion	3	0	22156	6154	no way up or down inside: skies and stone only
+415	C	cave:mume:14492411	a-hillside-cave-14492411	A Hillside Cave	Eregion	4	0	22253	6181	no way up or down inside: skies and stone only
+416	C	house:mume:10963649	under-the-causeway-1286948	Under the Causeway	Eregion	4	0	27043	7512	no way up or down inside: skies and stone only
+417	C	cave:mume:2611811	watery-chamber-2611811	Watery Chamber	Eregion	7	0	26066	7241	no way up or down inside: skies and stone only
+418	C	patch:mume:12370036	dunlending-hut-12370036	Dunlending Hut	Eregion	8	0	32283	8968	no way up or down inside: skies and stone only
+419	C	cave:mume:13365065	underground-lake-13365065	Underground Lake	Eregion	10	0	31000	8611	no way up or down inside: skies and stone only
+420	C	cave:mume:11465540	overgrown-cave-11465540	Overgrown Cave	Southern Mirkwood	2	0	19171	5325	no way up or down inside: skies and stone only
+421	C	cave:mume:12548235	hidden-burrow-12548235	Hidden Burrow	Southern Mirkwood	2	0	19975	5549	no way up or down inside: skies and stone only
+422	C	cave:mume:13198795	under-the-stump-13198795	Under the Stump	Southern Mirkwood	2	0	19037	5288	no way up or down inside: skies and stone only
+423	C	patch:mume:4045295	damp-ledge-4045295	Damp Ledge	Southern Mirkwood	2	0	20818	5783	no way up or down inside: skies and stone only
+424	C	cave:mume:4206736	smelly-cave-4206736	Smelly Cave	Southern Mirkwood	3	0	20940	5817	no way up or down inside: skies and stone only
+425	C	cave:mume:15186114	outpost-under-the-hills-15186114	Outpost under the Hills	Southern Mirkwood	4	0	22862	6351	no way up or down inside: skies and stone only
+426	C	cave:mume:4748970	rough-troll-tunnel-4748970	Rough Troll Tunnel	Southern Mirkwood	4	0	23374	6493	no way up or down inside: skies and stone only
+427	C	cave:mume:3927500	webbed-tunnel-3927500	Webbed Tunnel	Southern Mirkwood	5	0	24858	6905	no way up or down inside: skies and stone only
+428	C	cave:mume:12522652	disturbed-stone-laden-hallway-12522652	Disturbed, Stone-laden Hallway	Southern Mirkwood	6	0	26298	7305	no way up or down inside: skies and stone only
+429	C	compact:mume:5467596	vile-tunnel-5467596	Vile Tunnel	Southern Mirkwood	8	0	28487	7913	no way up or down inside: skies and stone only
+430	C	enclosed:mume:12544727	rising-ridge-12544727	Rising Ridge	Southern Mirkwood	11	0	33417	9282	no way up or down inside: skies and stone only
+431	C	patch:mume:15320792	trail-in-the-camp-15320792	Trail in the Camp	Southern Mirkwood	37	0	81415	22615	no way up or down inside: skies and stone only
+432	C	cave:mume:12932142	cavern-entrance-12932142	Cavern Entrance	the Tower Hills	2	0	18899	5250	no way up or down inside: skies and stone only
+433	C	enclosed:mume:9417893	home-of-a-pony-breeder-9417893	Home of a Pony Breeder	the Tower Hills	2	0	19644	5457	no way up or down inside: skies and stone only
+434	C	house:mume:16045416	cellar-16045416	Cellar	the Tower Hills	2	0	19263	5351	no way up or down inside: skies and stone only
+435	C	patch:mume:5474685	damp-cavern-5474685	Damp Cavern	the Tower Hills	2	0	19547	5430	no way up or down inside: skies and stone only
+436	C	house:mume:11532294	root-cellar-11532294	Root Cellar	the Tower Hills	3	0	21033	5842	no way up or down inside: skies and stone only
+437	C	cave:mume:8251808	old-mine-tunnel-8251808	Old Mine Tunnel	the Tower Hills	5	0	24429	6786	no way up or down inside: skies and stone only
+438	C	patch:mume:14165364	broken-hilltop-14165364	Broken Hilltop	the Tower Hills	8	0	29369	8158	no way up or down inside: skies and stone only
+439	C	cave:mume:2200333	tunnel-entrance-2200333	Tunnel Entrance	the Tower Hills	10	0	30819	8561	no way up or down inside: skies and stone only
+440	C	cave:mume:14130837	muddy-cavern-14130837	Muddy Cavern	the Central Anduin Vale	2	0	19184	5329	no way up or down inside: skies and stone only
+441	C	cave:mume:77096	cave-entrance-77096	Cave Entrance	the Central Anduin Vale	2	0	18984	5273	no way up or down inside: skies and stone only
+442	C	patch:mume:7428479	an-overgrown-courtyard-7428479	An Overgrown Courtyard	the Central Anduin Vale	3	0	23320	6478	no way up or down inside: skies and stone only
+443	C	patch:mume:9460777	log-jam-in-the-anduin-river-9460777	Log Jam in the Anduin River	the Central Anduin Vale	3	0	22472	6242	no way up or down inside: skies and stone only
+444	C	patch:mume:12460836	entangled-bushes-12460836	Entangled Bushes	the Central Anduin Vale	6	0	29613	8226	no way up or down inside: skies and stone only
+445	C	patch:mume:1388553	small-tunnel-1388553	Small Tunnel	the Central Anduin Vale	8	0	29383	8162	no way up or down inside: skies and stone only
+446	C	cave:mume:15917820	abandoned-mining-tunnel-15917820	Abandoned Mining Tunnel	the Road to Fornost	2	0	18791	5220	no way up or down inside: skies and stone only
+447	C	cave:mume:4750226	moist-tunnel-4750226	Moist Tunnel	the Road to Fornost	2	0	19478	5411	no way up or down inside: skies and stone only
+448	C	house:mume:519189	decaying-waystation-near-the-gates-of-fornost-519189	Decaying Waystation near the Gates of Fornost	the Road to Fornost	2	0	20142	5595	no way up or down inside: skies and stone only
+449	C	house:mume:8279190	well-kept-kitchen-8279190	Well-kept Kitchen	the Road to Fornost	2	0	19583	5440	no way up or down inside: skies and stone only
+450	C	patch:mume:5591875	farm-track-5591875	Farm Track	the Road to Fornost	6	0	27582	7662	no way up or down inside: skies and stone only
+451	C	patch:mume:14342778	foothills-14342778	Foothills	the Road to Fornost	30	0	64014	17782	no way up or down inside: skies and stone only
+452	C	cave:mume:1803866	a-dim-green-cavern-1803866	A Dim, Green Cavern	Lorien	2	0	19623	5451	no way up or down inside: skies and stone only
+453	C	cave:mume:3385032	among-the-stalactites-3385032	Among the Stalactites	Lorien	4	0	23075	6410	no way up or down inside: skies and stone only
+454	C	patch:mume:1222514	drier-cavern-1222514	Drier Cavern	Lorien	5	0	24892	6914	no way up or down inside: skies and stone only
+455	C	cave:mume:5733931	dried-up-stream-5733931	Dried Up Stream	Fangorn	2	0	20331	5648	no way up or down inside: skies and stone only
+456	C	cave:mume:4096059	inside-a-dark-and-damp-cave-4096059	Inside a Dark and Damp Cave	Fangorn	3	0	20253	5626	no way up or down inside: skies and stone only
+457	C	house:mume:2868095	weed-filled-courtyard-2868095	Weed-filled Courtyard	Fangorn	3	0	21693	6026	no way up or down inside: skies and stone only
+458	C	house:mume:2097167	inside-a-small-house-2097167	Inside a Small House	Isengard	3	0	21900	6083	no way up or down inside: skies and stone only
+459	C	cave:mume:5019414	bottom-of-the-crack-5019414	Bottom of the Crack	Isengard	4	0	24851	6903	no way up or down inside: skies and stone only
+460	C	compact:mume:1934357	beginning-of-a-dike-1934357	Beginning of a Dike	Isengard	8	0	31634	8787	no way up or down inside: skies and stone only
+461	C	house:mume:11346675	a-partly-roofless-room-11346675	A Partly Roofless Room	the Gladden Fields	2	0	19907	5530	no way up or down inside: skies and stone only
+462	C	cave:mume:12765701	underground-chamber-12765701	Underground Chamber	the Gladden Fields	3	0	21989	6108	no way up or down inside: skies and stone only
+463	C	house:mume:12999277	the-huge-wooden-building-12999277	The Huge Wooden Building	the Redhorn Pass	2	0	19365	5379	no way up or down inside: skies and stone only
+464	C	cave:mume:4203477	hidden-tunnel-4203477	Hidden Tunnel	the Redhorn Pass	3	0	21079	5855	no way up or down inside: skies and stone only
+465	C	patch:mume:16715582	weathertop-16715582	Weathertop	Weathertop	6	0	35021	9728	no way up or down inside: skies and stone only
+466	C	special:mume:6485291	weathertop-6485291	Weathertop	Weathertop	11	0	32953	9154	no way up or down inside: skies and stone only
+467	C	enclosed:mume:169408	in-the-corridor-169408	In the Corridor	the Swanfleet	5	0	23603	6556	no way up or down inside: skies and stone only
+468	C	patch:mume:2925739	a-widening-ingress-2925739	A Widening Ingress	Rohan	10	0	32075	8910	no way up or down inside: skies and stone only
+469	W	patch:mume:5398320	the-troll-warrens-5398320	The Troll Warrens	the Troll Warrens	160	53	272032	75564	read whole, written in sittings; the trial of the method: stop and report after it
+470	W	enclosed:mume:15371851	barren-hillocks-15371851	Barren Hillocks	Dol Guldur	267	118	415877	115521	read whole, written in sittings; 118 ways up or down inside
+471	W	patch:mume:13878962	the-trollshaws-13878962	The Trollshaws	the Trollshaws	170	66	273461	75961	read whole, written in sittings; 66 ways up or down inside
+472	W	patch:mume:15758418	goblin-town-15758418	Goblin-town	Goblin-town	278	44	415910	115531	read whole, written in sittings; 44 ways up or down inside
+473	W	patch:mume:648794	ost-in-edhil-648794	Ost-in-Edhil	Ost-in-Edhil	138	33	261043	72512	read whole, written in sittings; 33 ways up or down inside
+474	W	patch:mume:10085070	rivendell-10085070	Rivendell	Rivendell	88	22	170721	47422	read whole, written in sittings; 22 ways up or down inside
+475	W	patch:mume:7602225	emyn-nu-fuin-7602225	Emyn-nu-Fuin	Emyn-nu-Fuin	93	21	162855	45238	read whole, written in sittings; 21 ways up or down inside
+476	W	patch:mume:12076435	tharbad-12076435	Tharbad	Tharbad	170	21	295115	81976	read whole, written in sittings; 21 ways up or down inside
+477	W	patch:mume:15856662	the-barrow-downs-and-the-old-forest-15856662	The Barrow-downs and the Old Forest	the Barrow-downs	253	21	425676	118243	read whole, written in sittings; 21 ways up or down inside
+478	W	cave:mume:6305685	escape-route-6305685	Escape Route	(none)	132	17	244770	67992	read whole, written in sittings; 17 ways up or down inside
+479	W	patch:mume:10231973	the-grey-havens-10231973	The Grey Havens	the Grey Havens	100	6	168111	46698	read whole, written in sittings; 6 ways up or down inside
+480	W	patch:mume:15286448	bree-15286448	Bree	Bree	143	0	240103	66695	read whole, written in sittings; 0 ways up or down inside
+481	X	patch:mume:1399634	moria-1399634	Moria	Moria	1371	265	2129630	591564	not this task: a skeleton pass, parts by connection with overlap, a joining pass, later

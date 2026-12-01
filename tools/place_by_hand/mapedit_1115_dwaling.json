@@ -1,0 +1,32 @@
+{
+ "name": "mapedit-1115-dwaling",
+ "who": "the user, 2026-11-14/15 (mapedit requests 807, 808 at Dwaling; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:village-square-of-dwaling": {
+   "display": "instance",
+   "name": "Village Square of Dwaling",
+   "rooms": [
+    "map:17234",
+    "map:17233",
+    "map:17239",
+    "map:17235",
+    "map:17236",
+    "map:17237",
+    "map:17238"
+   ],
+   "front": "map:17242 north",
+   "evidence": "MAPEDIT.807 (the user, 2026-11-14, at the Village Square of Dwaling 17234: \"make this and all rooms W N E and instance\"): the Village Square 17234 with the rooms west (General Store 17233), north (Bakery 17239) and east (Courtyard of the Waterside Inn 17235, with the rooms behind it: the Inn's Stables 17238, the Waterside Inn 17236 and the Inn's Rooms 17237) one instance, entered by the way north from the Fish Market of Dwaling 17242 (the way the square's south way answers). Undo: drop this line"
+  },
+  "space:fishing-supplies-store": {
+   "display": "instance",
+   "name": "Fishing Supplies Store",
+   "rooms": [
+    "map:17246",
+    "map:17245"
+   ],
+   "front": "map:17242 south",
+   "evidence": "MAPEDIT.808 (the user, 2026-11-14, at the Fishing Supplies Store 17246: \"make this and room 1e and instance\"): the Fishing Supplies Store 17246 and the Living Quarters 17245 east of it one instance, entered by the way south from the Fish Market of Dwaling 17242. Undo: drop this line"
+  }
+ }
+}

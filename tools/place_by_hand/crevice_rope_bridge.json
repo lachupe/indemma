@@ -1,0 +1,36 @@
+{
+	"name": "crevice-rope-bridge",
+	"who": "the coordinator's brief from the canyon preview of 2026-11-12 (FEAT.227)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:104816",
+			"frame": "",
+			"at": [
+				496.0,
+				-83.0,
+				0
+			],
+			"over": true,
+			"was": [
+				496.6875,
+				-83.0,
+				0
+			],
+			"evidence": "FEAT.227 (the canyon preview of 2026-11-12, at 104653 Crevice: the rope bridge's deck stood on the crevice's east rim and only its rope lines crossed): Rope Bridge (104816) stood in the cell of Crevice beneath a Rope Bridge (104654), over it (`over`: the crevice's floor stays under the deck, as 17898 over 13812), between End of an Overgrown Trail (104643) west and Trail near a Deep Crevice (104631) east, which it now meets across the crevice; MMapper drew it a storey down at 497,-82, and the layout squeezed it into the west part of 104631's cell, on the rim. Undo: drop this line (tools/place_by_hand/crevice_rope_bridge.json)"
+		}
+	],
+	"spaces": {
+		"space:rope-bridge-2": {
+			"state": "rejected",
+			"evidence": "FEAT.227 (the canyon preview of 2026-11-12, at 104653 Crevice): the rules' house of Rope Bridge (104816, INDOORS), a miniature a fraction of a cell beside Trail near a Deep Crevice (104631), put the deck on the crevice's east rim; the deck stands by hand over the crevice (above): rejected"
+		}
+	},
+	"watch": [
+		104654,
+		104653,
+		104655,
+		104643,
+		104631
+	]
+}

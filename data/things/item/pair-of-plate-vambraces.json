@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plate arm guards laid flat side by side, side view, plain background. Each guard is made of overlapping curved steel plates covering the forearm, joined by small iron hinges, with an articulated elbow joint and a short upper-arm plate. Brown leather straps and buckles sit on the inner side. Dull grey steel, plain and unadorned, light scuffs.",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark iron",
+    "brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how the plates are strapped on, so the leather straps are assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Several metal plates cover the length of the entire forearms and are connected with iron hinges. The metal joints at the shoulders and elbows allow an ample range of motion while riding or fighting a battle.",
+    "key": "pair of plate vambraces",
+    "keywords": [
+     "vambraces",
+     "plate",
+     "metal"
+    ],
+    "names": [
+     "a pair of plate vambraces"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of arm guards made of several curved iron plates that run the whole length of the forearm and are joined by small iron hinges. Articulated metal joints at the elbow, and a cap reaching up toward the shoulder, let the arm bend for riding and fighting. The plates are plain, with no decoration, and the dull steel is lightly scuffed from use.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be62ab7d7afa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Several metal plates cover the length of the entire forearms and are connected with iron hinges.",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes hinged metal plates over the whole forearm, with joints at the elbow and shoulder. That is worn plate armour, which no weapon kit covers, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-plate-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of plate vambraces"
+ }
+}

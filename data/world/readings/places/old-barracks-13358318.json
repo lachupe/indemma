@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "old-barracks-13358318",
+ "space": "space:old-barracks",
+ "bundle_hash": "d0d30b84c137",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The old guard barracks of a ruined castle, entered by a door from the Gate to the Castle Keep: a desolate guardroom with small windows looking out in all directions, still held by two guardsmen. A narrow staircase leads down to the Prison Cells, a sunken dungeon of five broken cages with chains on the floor, whose two high windows are choked by the grass of the yard outside.",
+ "kind": "barracks",
+ "rooms": [
+  {
+   "key": "mume:13358318",
+   "name": "Old Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The barracks was built here"
+  },
+  {
+   "key": "mume:2380186",
+   "name": "Prison Cells",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "No natural light can enter this place"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2380186",
+   "exit": "up",
+   "to": "mume:13358318",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "narrow staircase leading down"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "narrow staircase leading down",
+   "No natural light can enter this place",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13358318",
+   "exit": "south",
+   "to": "Gate to the Castle Keep",
+   "what": "a door from the castle gate's marble steps"
+  }
+ ],
+ "doubts": [
+  "Prison Cells is a cellar dug under the castle with built walls, written under_rock with built: the drawing should keep it under the barracks, not as a cave.",
+  "MMapper's sheet draws Prison Cells one cell west of the barracks on the same level, while the text gives only a staircase down; a second look should check whether the cells lie under the barracks or beside it, half sunk along the yard where its high southern windows look out.",
+  "The barracks' small windows facing in all directions with a good view suggest it may stand raised in the castle wall or a tower, so the drop to the cells may be more than one storey; the text gives no height."
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "name": "mapedit-1299-swanfleet-cabin",
+ "who": "the user, 2026-11-28 (MAPEDIT.1299 at Brushy Grassland 11794)",
+ "rooms": [],
+ "spaces": {
+  "space:mume:2256101": {
+   "portals": {
+    "mume:7179290 west": {
+     "look": "none",
+     "evidence": "MAPEDIT.1299 (the user, 2026-11-28): the cottage's hidden east door from A Trail in the Plains (11473) is drawn by the one cabin icon gem.swanfleet-cabin, not a second house. Undo: drop this portal"
+    }
+   },
+   "evidence": "MAPEDIT.1299 (the user, 2026-11-28, at Brushy Grassland 11794: the two house icons side by side on the border are ugly; one icon showing the inside, a quarter of the two rooms): the cabin's outside is the one icon gem.swanfleet-cabin on the border of 11794 and 11473 (lawn west, cabin east), its two ways in its west and east sides; no house model at either way. Undo: drop this line"
+  }
+ }
+}

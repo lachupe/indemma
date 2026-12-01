@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail leggings laid flat, front view, plain background. Interlocked small iron rings forming two leg tubes from hip to ankle, uneven slightly sagging weave, leather binding at the waist with ties, dull grey iron with faint rust in the folds.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "rust brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Many rings have been locked into each other to form this armour. This piece of work offers ample protection for the legs, but is only of minor quality.",
+    "key": "pair of chain mail leggings",
+    "keywords": [
+     "leggings",
+     "chain",
+     "mail"
+    ],
+    "names": [
+     "a pair of chain mail leggings"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of riveted ring-mail chausses that cover the legs from the hip to the ankle. The rings are interlocked in a plain four-to-one weave, with uneven rows and loose spots that mark cheap work. The edges are bound with leather and tied up to a belt at the waist. They show dull iron with light rust in the folds.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e5b5fb229fc1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Many rings have been locked into each other to form this armour",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes linked rings over the legs of only minor quality, so they are modelled as plain, slightly uneven mail. No stock kit covers leg armour, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-chain-mail-leggings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of chain mail leggings"
+ }
+}

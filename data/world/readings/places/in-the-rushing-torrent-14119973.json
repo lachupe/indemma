@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "in-the-rushing-torrent-14119973",
+ "space": "space:in-the-rushing-torrent",
+ "bundle_hash": "bbac1c94c3a2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short underwater passage behind a waterfall: a swimmer dives from the pool at the bottom of the falls into the churning torrent under the plunge, then is carried east into a narrow spring channel walled by polished rock. From the spring a break near the top of the rock leads up into a small subterranean alcove.",
+ "kind": "underwater passage",
+ "rooms": [
+  {
+   "key": "fp:223b4f6cbcd7",
+   "name": "In the Rushing Torrent",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "falling water vibrates down from the surface"
+  },
+  {
+   "key": "fp:6965e9de1b8b",
+   "name": "In an Underground Spring",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "polished rock sides of the waterway"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "another strong\ncurrent can be felt rushing at you from the east",
+   "The strong current can be felt rushing westward"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:223b4f6cbcd7",
+   "exit": "west",
+   "to": "At the Bottom of the Falls",
+   "what": "up out of the plunge pool at the foot of the waterfall"
+  },
+  {
+   "room": "fp:6965e9de1b8b",
+   "exit": "up",
+   "to": "A Subterranean Alcove",
+   "what": "a break at the top of the spring's rock wall, a round opening in the alcove floor"
+  }
+ ],
+ "doubts": [
+  "In the Rushing Torrent has no sun flag; it is read as water under the open sky because it lies under the falls' plunge pool, but it may already be under the cliff, so a second look should check whether it belongs under the sky or under rock.",
+  "In an Underground Spring has 'polished rock sides', read as natural water-worn rock; check whether the drawing should show it as hewn.",
+  "The west exit from In the Rushing Torrent to At the Bottom of the Falls carries a DOOR flag that no text explains; check what the door is (perhaps the curtain of falling water).",
+  "The depth of both rooms below the pool's surface and below the alcove is not given; the up exit is drawn as an opening only, so the drawing should keep the spring below the alcove."
+ ]
+}

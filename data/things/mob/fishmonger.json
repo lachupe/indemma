@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A large stout woman with ruddy cheeks and a hard shrewd face, hair bound in a linen kerchief, heavy faded brown wool dress with sleeves rolled up, stained tan leather apron, plain leather belt, holding a fish up in one hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "heavy",
+   "carries": [
+    "a fish held up"
+   ],
+   "clips": [
+    "talk",
+    "shout",
+    "work"
+   ],
+   "colours": [
+    "faded brown wool",
+    "stained tan leather",
+    "undyed linen",
+    "muted blue-grey"
+   ],
+   "culture": "lindon men",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.68,
+   "input": {
+    "key": "fishmonger",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "Far from thin and frail is this woman; hardened by years of haggling and dealing with clever merchants, tough fishermen\nand even tougher housewives, she isn't easily fooled. Her own person is likely contributing well to the atmosphere of\nthis place, at least in a very manifest physical way. Put it in another way, she smells fish as well as business.",
+     "gear": [
+      "a ring (worn on finger)",
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "female"
+    },
+    "names": [
+     "A fishmonger",
+     "a fishmonger"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A fishmonger is standing here, loudly advertising today's catch."
+    ],
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A big, stout, hard-faced market woman, far from frail, with ruddy cheeks and hair bound in a kerchief. She wears a heavy wool dress with sleeves rolled to the elbow, a stained leather apron and a plain leather belt. She stands planted, one arm raised calling out the day's catch.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ba7b033c9a15",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Far from thin and frail is this woman",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text calls her far from thin and frail, a hardened haggler. The current Adventurer stand-in is wrong for a stout fishwife, so she is new."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fishmonger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fishmonger"
+ }
+}

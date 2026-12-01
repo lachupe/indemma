@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved blouse of black linen with a round neck and loose sleeves, a narrow band of simple grey stitched pattern along each sleeve, matte cloth, laid flat, front view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal grey",
+    "dull grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour of the sleeve decorations is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "black blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "black"
+    ],
+    "names": [
+     "a black blouse"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved blouse of black linen with a simple round neck and loose sleeves. A narrow band of simple stitched decoration runs along each sleeve. It is ordinary and lightly used.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f0ef96a0f4c1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few simple decorations along the sleeves",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives ordinary linen with a few simple decorations along the sleeves. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black blouse"
+ }
+}

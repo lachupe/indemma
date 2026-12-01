@@ -1,0 +1,95 @@
+{
+ "prompt": "pr-1",
+ "place": "an-old-decaying-farmhouse-6455447",
+ "space": "space:an-old-decaying-farmhouse",
+ "bundle_hash": "4439eb8e7a8e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A decayed two-storey timber farmhouse beside a trail, entered from the east through its ruined doorway into the main room with a fireplace and an oaken table. North of it lies the kitchen, where a hidden hatch in the floor drops to a cold earth food cellar dug into the ground; rotten stairs from the main room climb to a mildewed bedroom on the upper floor.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:13532070",
+   "name": "An Old Decaying Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is an old, two story farmhouse."
+  },
+  {
+   "key": "mume:6714301",
+   "name": "Farmhouse Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is clearly a room for food preparation."
+  },
+  {
+   "key": "mume:14449646",
+   "name": "Second Floor Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ceiling is in reasonable condition"
+  },
+  {
+   "key": "mume:12459654",
+   "name": "A Food Storage in the Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a cold earth cellar dug into the ground"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13532070",
+   "exit": "up",
+   "to": "mume:14449646",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "lead up to the second floor"
+  },
+  {
+   "from": "mume:12459654",
+   "exit": "up",
+   "to": "mume:6714301",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "through a small hatch in the ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "lead up to the second floor",
+   "through a small hatch in the ceiling",
+   "possible entrance down below the floorboards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13532070",
+   "exit": "east",
+   "to": "A Trail in Front of a Decayed Farmhouse",
+   "what": "the ruined front doorway, its door lying under a heap of debris"
+  }
+ ],
+ "doubts": [
+  "The cellar is dug earth with a solid rock north wall while the mapper marks it INDOORS; it is read as hewn under_rock, and the drawing should keep it under the kitchen floor, inside the house's footprint.",
+  "MMapper's sheet draws the bedroom one cell west of the main room, but the stairs lead up to the second floor, so it should be drawn over the main room, not beside it.",
+  "Almost half of the main room's southern wall is missing and grass grows on its floor, yet the sun flag says NO_SUNDEATH; it is drawn roofed, and a second look should check whether the drawing shows the broken south wall.",
+  "The bedroom's window on the northern wall is said to look onto the yard, while the yard lies east of the house; check which side the window is drawn on."
+ ]
+}

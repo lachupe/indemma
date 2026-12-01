@@ -1,0 +1,111 @@
+{
+ "prompt": "pr-1",
+ "place": "entranceway-inside-a-farmhouse-8784039",
+ "space": "space:entranceway-inside-a-farmhouse",
+ "bundle_hash": "140b0be8bed3",
+ "reader": "mume-ee session, 2026-10-16: the 2026-10-08 reading extended by the garden (MAPEDIT.39)",
+ "read_on": "2026-10-16",
+ "summary": "An Elven farmer's house entered by a heavy wooden door from an open courtyard: a hallway with a worn rug leads north to a kitchen, a living room and the master bedroom, south to a windowless bedroom on an earth floor, and west to a cold storage room two carved steps below the floor. A door from the kitchen leads out east into a wild herb and flower garden under the open sky, walled by the house to the south, from which an orchard lies north and a door leads east onto a small path; the house is under one roof on one level, the garden level with it.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:6230369",
+   "name": "Entranceway inside a Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a worn rug on the wooden floor"
+  },
+  {
+   "key": "mume:3069718",
+   "name": "A Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "providing view of the courtyard outside"
+  },
+  {
+   "key": "mume:12812909",
+   "name": "A Plain Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There are no windows in this room"
+  },
+  {
+   "key": "fp:17bb3ee41d0d",
+   "name": "A Storage Room",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "below ground level"
+  },
+  {
+   "key": "mume:1891063",
+   "name": "A Living Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Shelves filled with pottery and keepsakes"
+  },
+  {
+   "key": "mume:6785199",
+   "name": "A Garden of Herbs and Flowers",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a wild garden in which aromatic herbs of all kinds as well as flowers grow in patches"
+  },
+  {
+   "key": "mume:8880623",
+   "name": "Master Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Above the door leading east"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "two steps have been carved to place",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6230369",
+   "exit": "east",
+   "to": "An Open Courtyard",
+   "what": "a heavy wooden front door onto the courtyard"
+  },
+  {
+   "room": "mume:6785199",
+   "exit": "north",
+   "to": "Wild Orchard of Apple Trees",
+   "what": "the garden runs out north into an old, neglected orchard"
+  },
+  {
+   "room": "mume:6785199",
+   "exit": "east",
+   "to": "Bend in a Small Path",
+   "what": "a door out of the garden onto a small, well-kept path"
+  }
+ ],
+ "doubts": [
+  "A Storage Room lies two carved steps below the house floor on solid rock; it is kept on the house's level as a step down, but the drawing should keep it under the house roof and slightly sunk.",
+  "A Storage Room's walls are not described; it is read as hewn from its carved rock floor, though its walls may be laid stone like the rest of the house.",
+  "The Kitchen's window looks east onto the courtyard, but its east door leads into the herb garden, whose wall the text says the garden ends at to the south; check how courtyard, garden and kitchen sit against each other.",
+  "The front door east to An Open Courtyard is flagged HIDDEN from inside although the courtyard calls it a heavy wooden door; the drawing should still show it as the house's front door.",
+  "The garden (added 2026-10-16 with MAPEDIT.39's farmhouse over two cells) is read as open, level ground beside the house; its text names only a house's wall to the south, so its other edges are the client's choice."
+ ]
+}

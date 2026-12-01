@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "in-the-rejuvenated-bruinen-15672090",
+ "space": "space:in-the-rejuvenated-bruinen",
+ "bundle_hash": "d521aab5cd5e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden way under the Bruinen: a swimmer dives from the river bend into the dark water just above the bottom, follows a weak current down through an opening in the riverbed into a cold underwater stream, and swims west into a flooded storage room. From there the way leads up into a dry, rough-hewn cave.",
+ "kind": "flooded passage",
+ "rooms": [
+  {
+   "key": "mume:4477765",
+   "name": "In the Rejuvenated Bruinen",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The water of the river is nice"
+  },
+  {
+   "key": "mume:9051005",
+   "name": "Under the Rejuvenated Bruinen",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:In the Rejuvenated Bruinen"
+  },
+  {
+   "key": "mume:4313820",
+   "name": "Flooded Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Upwards is a dry and rough cave."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9051005",
+   "exit": "up",
+   "to": "mume:4477765",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "through an opening in the riverbed"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "through an opening in the riverbed",
+   "along the river's bottom",
+   "Upwards is a dry and rough cave."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4477765",
+   "exit": "up",
+   "to": "Rejuvenated Bruinen",
+   "what": "up to the river's surface at the bend, through a hidden door"
+  },
+  {
+   "room": "mume:4313820",
+   "exit": "up",
+   "to": "Roughly Cut Cave",
+   "what": "up out of the flooded room into a dry, rough-cut cave"
+  }
+ ],
+ "doubts": [
+  "In the Rejuvenated Bruinen is NO_SUNDEATH yet looks up to the riverbank and the trail above the surface: drawn as water under the river's sky, a second look should check whether the flag only reflects the depth of the water.",
+  "Under the Rejuvenated Bruinen is read as a stream under the riverbed, reached through the opening the room above names, but its own text only says along the river's bottom; it may be open river water instead.",
+  "The depth of the dive from the river to the underwater stream is not given; storey is a guess, and MMapper draws all three rooms on one level.",
+  "The Flooded Storage Room's walls are not described: hewn is read from the name and the rough cave above, it may be built masonry; the drawing should keep it under the Roughly Cut Cave like a cellar.",
+  "The found layer counts all three rooms as open sky, but all three are NO_SUNDEATH and two lie under the riverbed or a cave.",
+  "The exit up from the river water to the bend is a hidden door, odd for open water; check whether it marks a secret dive spot rather than a door."
+ ]
+}

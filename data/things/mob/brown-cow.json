@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "Side view, plain background. Brown cow with a small white spot on the forehead between the eyes, pale milky clouded eyes, short horns, chewing, standing calmly. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze"
+   ],
+   "colours": [
+    "chestnut brown",
+    "off-white",
+    "milky grey eye"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "brown cow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is just a cow. Nothing special. She isn't really doing anything to warrant attention. She is brown, but she has a\nwhite spot between her eyes. Her eyes do look a little strange when you examine them closely. They look glazed and\nmilky and she may even be blind.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "A brown cow",
+     "a brown cow"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Cow.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A brown cow is here, contemplating a higher reality whilst chewing slowly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Grey Havens",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A plain brown cow with a white spot between her eyes, slowly chewing. Her eyes are pale, milky and glazed as if she is blind. Recolour the existing cow to solid brown with the white blaze and pale eyes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d0b74e51f72b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "She is brown, but she has a white spot between her eyes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives a brown coat, a white spot and milky eyes. The cow model fits and only needs recolouring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-cow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown cow"
+ }
+}

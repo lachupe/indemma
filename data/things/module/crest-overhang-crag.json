@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A crag of weathered grey layered rock jutting out at the top of a slope: 4 m wide, 3.5 m tall and 2.5 m deep, with the back, sides and bottom cut flat where it joins the hill. The rock face drops almost vertically, the upper layers project outwards 1 m beyond the lower, with cracks and a few small ledges and fallen blocks at the foot. Only rock, a few lichen patches, a few short grass tufts at the top. No cave, no path. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "natural",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "Look round 3 (sides-look-r3 item 5): \"overhang crags at every crest\"; ridge lips; FEAT.178 row \"outcrop / tor\"",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A rocky lip along crests; with the earthy strip above, the two build every un-cut crest."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:crest-overhang-crag",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-crest-overhang-crag",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0e6-e4fb-7494-afad-bbac90278c20",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-crest-overhang-crag/still_*.png on arch)",
+   "bytes": 2194832,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Crest_Overhang_Crag.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-crest-overhang-crag",
+   "md5": "10cbf9d39a7664629a9175e098466ba7",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: grey layered rock, overhanging top, flat-cut back and bottom (faceted plain texture on the back); finished smooth at 1024, 2913 triangles, scaled to 4 m wide"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/crest-overhang-crag",
+   "sha256": "a0feff1b0f500ab16249a52d422c287e548bb3a5f8dec885859d354b5063d7dd",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

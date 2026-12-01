@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A dark brown leather riding saddle, side view, plain background. Padded seat with a raised front and back, two adjustable leather straps hanging down with plain dull iron stirrups, and a wide leather girth strap with a simple iron buckle.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is worn by a mount rather than by the figure itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "seven pounds"
+    },
+    "description": "The saddle is made of a dark brown leather, with two adjustable stirrups and a wide cinch which fastens with a simple buckle.",
+    "flags": [
+     "Magic",
+     "Nosummon"
+    ],
+    "identify": "container",
+    "key": "leather saddle",
+    "keywords": [
+     "saddle"
+    ],
+    "names": [
+     "a leather saddle"
+    ],
+    "now": {},
+    "type": "Container for mounts",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A riding saddle of dark brown leather with a raised front and back and a padded seat. Two adjustable stirrup leathers hang from it, ending in plain iron stirrups. A wide girth strap passes under the horse and fastens with a simple buckle.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e34faa4f3a46",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a dark brown leather, with two adjustable stirrups and a wide cinch",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text states dark brown leather, two adjustable stirrups and a wide cinch with a simple buckle. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-saddle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather saddle"
+ }
+}

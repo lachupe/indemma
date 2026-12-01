@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular block of coarse translucent white rock salt made of packed granules, rough crumbling edges, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is composed of coarse granules of a translucent white substance. You gather that it is salt, as it has a distinct odour and feel. Perhaps its origin is Cardolan, a region south of the Shire that is known for its salt exporting.",
+    "key": "chunk of salt",
+    "keywords": [
+     "salt",
+     "chunk",
+     "spice"
+    ],
+    "names": [
+     "a chunk of salt"
+    ],
+    "now": {},
+    "type": "Spice",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "An irregular block of coarse, translucent white salt granules pressed together. Its edges are rough and crumbling.",
+   "material": [
+    "salt"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9b843198605a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coarse granules of a translucent white substance",
+   "shown": "not shown",
+   "size_m": [
+    0.11,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes coarse, translucent white granules of salt. It is a spice kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chunk-of-salt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chunk of salt"
+ }
+}

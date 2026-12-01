@@ -1,0 +1,75 @@
+{
+ "prompt": "pr-1",
+ "place": "a-small-stone-building-10678775",
+ "space": "space:a-small-stone-building",
+ "bundle_hash": "21e20003b330",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small granite wayside shelter on the top of a grassy hill, entered through a wide opening in its south wall. Behind a hidden plank door a way leads down into a storage burrow dug in the hill underneath it, and west of that burrow a tiny round chamber of soil lies inside the hill.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:12254480",
+   "name": "A Small Stone Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "built of grey granite blocks"
+  },
+  {
+   "key": "mume:5731114",
+   "name": "Hidden Storage Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Dug in the hill underneath the building"
+  },
+  {
+   "key": "mume:12637500",
+   "name": "Small Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the empty space inside the hill"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5731114",
+   "exit": "up",
+   "to": "mume:12254480",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "underneath the building above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Dug in the hill underneath the building",
+   "underneath the building above",
+   "behind the western wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12254480",
+   "exit": "south",
+   "to": "Top of a Small Hill",
+   "what": "a wide opening in the south wall onto the hilltop"
+  }
+ ],
+ "doubts": [
+  "The Hidden Storage Chamber and the Small Chamber are a cellar dug in the hill: the drawing should keep them under the stone building, not beside it, although MMapper's sheet draws them one and two cells west of it.",
+  "The Small Chamber's text leaves its origin unclear (an empty space inside the hill or dug out); natural was chosen, hewn is also defensible.",
+  "How deep the cellar lies under the building is not given; a storey behind a hidden plank door was assumed.",
+  "The Small Chamber lies west of the storage chamber and may reach beyond the building's footprint; a second look should check whether it is drawn inside the hill outside the house's walls."
+ ]
+}

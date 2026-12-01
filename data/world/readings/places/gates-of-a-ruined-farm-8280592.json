@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "gates-of-a-ruined-farm-8280592",
+ "space": "space:gates-of-a-ruined-farm",
+ "bundle_hash": "a458e0992cdc",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned farmstead south of the Ancient Broken Road: a trail ends at a wooden gate in a high fence, and inside lies an open yard with a stable to the east, a barn to the west and a stone farmhouse with a fallen-in straw roof to the south. Goblin raiders now camp in the ruins, and a hidden cellar door in the yard leads down to a wine cellar.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:7500739",
+   "name": "Gates of a Ruined Farm",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A distinct trail can be seen"
+  },
+  {
+   "key": "mume:10793598",
+   "name": "Ruined Farm",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a chimney that\nprotrudes into the sky"
+  },
+  {
+   "key": "mume:1598381",
+   "name": "Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a wooden roof to shield the animals"
+  },
+  {
+   "key": "mume:13146912",
+   "name": "Ruined Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "its stone walls are still standing"
+  },
+  {
+   "key": "mume:418930",
+   "name": "Ruined Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls now clearly show the decaying"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7500739",
+   "exit": "north",
+   "to": "Ancient Broken Road",
+   "what": "the trail from the road to the farm gate"
+  },
+  {
+   "room": "mume:10793598",
+   "exit": "down",
+   "to": "Wine Cellar",
+   "what": "a hidden cellar door in the farmyard"
+  }
+ ],
+ "doubts": [
+  "The farmhouse's straw roof fell in at one corner, leaving it exposed to the elements, yet the room is NO_SUNDEATH; draw it roofed with a broken corner rather than open.",
+  "The Wine Cellar lies outside this place but is reached through a hidden cellardoor down from the farmyard; the drawing should keep the cellar under the farmhouse or yard, not off to one side.",
+  "The yard and gate are FIELD under the sun; whether the fence and gate should be drawn as a built ring round the yard is left to the drawing, the text gives only a high wooden fence at the gate."
+ ]
+}

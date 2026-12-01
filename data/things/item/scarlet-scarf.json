@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow woollen scarf laid flat in a gentle S-curve, plain tight weave, simple hemmed ends with a short fringe, dull scarlet red cloth, soft matte fibres, no pattern, side view from above, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "dull scarlet",
+    "dark red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The fibre is not named; wool is assumed from its use against cold."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "scarlet scarf",
+    "keywords": [
+     "scarf",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long, narrow woollen scarf about five feet long, wound once around the neck with both ends hanging down over the chest. Plain close weave with simple hemmed or lightly fringed ends. Sound, even cloth showing no wear.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b54aed51a152",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length and its job of keeping the neck and chest warm. No weapon kit applies, so it needs a simple worn-cloth model. Wool is assumed for a cold-weather scarf."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet scarf"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender straight double-edged dagger, side view, laid flat on a plain background. Blade of corroded iron, pitted with rust and with chipped dull edges. Narrow hilt finely carved with worn grooves, short straight crossguard, small round pommel. Rust brown and dull grey metal, elegant thin outline, very old and worn.",
+   "category": "weapon",
+   "colours": [
+    "rust brown",
+    "dull grey",
+    "dark umber"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The maker is not named; elegant First or Second Age work could be elven or Númenórean."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "antiquated",
+     "attacking": "awful",
+     "condition": "worn out",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite impossible to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 2.0,
+    "description": "So ravaged by the passage of time that it has become barely useable in combat, this ancient weapon, perhaps a relic of the First or Second Age, still retains some of its original elegance. The hilt is finely chiselled, and the blade - some thousand years ago - must have been extremely sharp.",
+    "flags": [
+     "Nosell",
+     "Norent",
+     "Quest item"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "ancient dagger",
+    "keywords": [
+     "dagger",
+     "ancient",
+     "rusted",
+     "pweapon"
+    ],
+    "names": [
+     "an ancient dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A slender, straight, double-edged dagger blade, now pitted and eaten by rust, its edges chipped and dull. The hilt is finely chiselled, with a narrow grip, a short crossguard and a small round pommel, all carved with fine worn lines. It is an old relic: elegant in outline but corroded all over, with the carving softened by age.",
+   "material": [
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72ae14229350",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hilt is finely chiselled",
+   "shown": "in hand",
+   "size_m": [
+    0.35,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a relic of the First or Second Age that keeps some elegance and has a finely chiselled hilt, and its keywords include 'rusted'. That is a look of its own, beyond the stock dagger, and it has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient dagger"
+ }
+}

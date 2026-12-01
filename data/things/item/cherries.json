@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of large ripe glossy dark red cherries, some joined in pairs by thin green stems, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "They are large, ripe and shiny berries, although not very filling unless you ate a huge number of them.",
+    "identify": "food",
+    "key": "cherries",
+    "keywords": [
+     "cherries",
+     "cherry",
+     "fruit"
+    ],
+    "names": [
+     "some cherries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small handful of large, ripe, glossy cherries, some still joined in pairs by thin green stems. They are dark red and round.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "17ef1f9ed490",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large, ripe and shiny berries",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack. The text names large, ripe, shiny berries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cherries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cherries"
+ }
+}

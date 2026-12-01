@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "bottom-of-the-crack-5019414",
+ "space": "space:bottom-of-the-crack",
+ "bundle_hash": "aa49cacca4ff",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A deep, narrow crack in the rocky plains of Isengard, entered by climbing down from any of three edges above. Its stony floor runs north from a shallow southern end, widening and deepening, to a dark northern end where a cavebear roams among bones; a hidden stone door there opens into a collapsed cavern littered with a dead man's gear.",
+ "kind": "ravine",
+ "rooms": [
+  {
+   "key": "mume:10743761",
+   "name": "Bottom of the Crack",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The steep walls of the narrow crevice"
+  },
+  {
+   "key": "mume:14144574",
+   "name": "Collapsed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rocky ceiling of the cavern"
+  },
+  {
+   "key": "mume:11989369",
+   "name": "Bottom of the Crack",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sandstone cliffs climb high on either side"
+  },
+  {
+   "key": "mume:13962985",
+   "name": "Bottom of the Crack",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Earth movements eons ago opened up"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the bottom is sloping slightly downwards",
+   "The crack grows wider and",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10743761",
+   "exit": "up",
+   "to": "Edge of the Crack",
+   "what": "a climb up the crevice wall to the plain's edge"
+  },
+  {
+   "room": "mume:11989369",
+   "exit": "up",
+   "to": "Cracked Plains",
+   "what": "a climb up the wide part of the crevice to the cracked plain"
+  },
+  {
+   "room": "mume:13962985",
+   "exit": "up",
+   "to": "Edge of the Crack",
+   "what": "an easy scramble up the shallow southern end of the rift"
+  }
+ ],
+ "doubts": [
+  "The three crack rooms are open above but NO_SUNDEATH and mapped as CAVERN; I read them as a ravine (walls rise close, sky obscured), so the drawing should give them a narrow strip of sky, not a rock roof as the found layer's 'underground 4' does.",
+  "The depth of the crack is not given; the text says it deepens to the north and is shallow at its southern end, so the up exits should rise more at the north than at the south.",
+  "Only the Collapsed Cavern is truly under rock; a second look should check whether the place should be drawn as a ravine with one small cave off its north end rather than as a cave."
+ ]
+}

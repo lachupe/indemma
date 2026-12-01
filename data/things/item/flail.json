@@ -1,0 +1,153 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A farm threshing flail laid flat: a long straight pale wooden handle joined at one end by a small iron ring link and leather thong to a short thick wooden beater stick hanging loose. Plain, worn smooth, no spikes or chain ball. Side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale brown",
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game lists its material as metal while the text names only wood; the joint or the beater may be iron-shod."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "average",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "crushing",
+     "weight_words": "eight pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 11.0,
+    "description": "This flail is just a short stick connected to a wooden handle, from which it can swing freely. Normally used for threshing, in case of emergency it could also become a weapon.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "flail",
+    "keywords": [
+     "flail",
+     "twohanded",
+     "tweapon"
+    ],
+    "names": [
+     "a flail"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 349
+   },
+   "kit": "flail",
+   "look": "A farmer's threshing flail. A long straight wooden handle is joined at its end by a loose leather or iron link to a short, thick wooden beater stick that swings freely. It is plain and unadorned, worn smooth from field work.",
+   "material": [
+    "wood",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88543c3dfaa7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a short stick connected to a wooden handle, from which it can swing freely",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a short stick on a wooden handle, used for threshing. The stock flail kit, a weapon flail, would look wrong, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flail",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-flail",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6a07-7301-b55e-fae88ab9f4cb",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2412964,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Flail.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-flail",
+   "md5": "9d9f3563e845262a44aa41b208dae6b2",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "id": "things/weapons/flail",
+   "sha256": "2caced8e05354a4a3f3a3b5d0321298bfddee13db05b8b7c235263a2c7f6e170",
+   "used": false,
+   "why": "a spiked ball on a rope: the kind's stock shape (a morning star) won over the examine"
+  },
+  {
+   "id": "things/weapons/flail-2",
+   "sha256": "0488f14bedd54dfb976f7512a2e6ae077790cf42f593247d8722dc9c39edfc7c",
+   "used": false,
+   "why": "a spiked ball again: the kind's stock shape; prompt.py since takes an item's own \"shape\""
+  },
+  {
+   "credits": 3,
+   "id": "things/weapons/flail-3",
+   "model": "nano-banana",
+   "sha256": "812e3757d5eb54d86371be6a3cb3bc6a28005381a7dac10bc3f3f20fa745e098",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: flail, a farmer's threshing flail: a long wooden handle with a shorter thick wooden stick hanging from its end by a leather thong, held in two hands. About 1.5 m long. All wood and leather: no metal ball, no spikes, no chain.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: flail, a farmer's threshing flail: a long wooden handle with a shorter thick wooden stick hanging from its end by a leather thong, held in two hands. About 1.5 m long. All wood and leather: no metal ball, no spikes, no chain. This flail is just a short stick connected to a wooden handle, from which it can swing freely. Normally used for threshing, in case of emergency it could also become a weapon. Only this one weapon in the picture, no scabbard.",
+   "quote": "This flail is just a short stick connected to a wooden handle, from which it can swing freely. Normally used for threshing, in case of emergency it could also become a weapon.",
+   "source": "MumeDB item 402, Examine (https://mumedb.org/item/a+flail/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flail"
+ }
+}

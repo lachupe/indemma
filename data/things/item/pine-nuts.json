@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small heap of oblong nuts in hard brown shells, varying sizes from one to one and a half inches, matte smooth to slightly rough shells, dark brown and tan tones, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "brown",
+    "dark brown",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "These nuts are varying in size, ranging from barely an inch to one and a half. The actual nut is hidden inside a brown, hard shell, serving as protection from anyone who might want to eat it.",
+    "identify": "food",
+    "key": "pine nuts",
+    "keywords": [
+     "nuts"
+    ],
+    "names": [
+     "some pine nuts"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small heap of oblong nuts in hard brown shells. The nuts vary in size, from about 2.5 cm to 4 cm long. The shells are smooth to slightly rough and matte.",
+   "material": [
+    "nutshell"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "73f085f744fd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hidden inside a brown, hard shell",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives nuts of varying size, an inch to an inch and a half, in hard brown shells. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pine-nuts",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pine nuts"
+ }
+}

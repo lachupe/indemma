@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain strap of cured black leather laid flat, a simple dark iron buckle with a tongue at one end, the other end rounded, lightly creased from use, top view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard (man)",
+     "bree guard's quartermaster (man)",
+     "cerbus (?)",
+     "dealer (?)",
+     "elven guard (elf)",
+     "mean brigand (man)",
+     "tall, muscular blacksmith (?)",
+     "thief (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "black leather belt",
+    "keywords": [
+     "belt",
+     "black",
+     "leather"
+    ],
+    "names": [
+     "a black leather belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fairly long, plain strap of cured black leather. A simple iron buckle with a tongue is fixed at one end, and the other end is cut round. The leather is lightly creased from use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ac216221eb68",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives cured leather and an iron buckle. It is worn by guards, thieves and smiths alike."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black leather belt"
+ }
+}

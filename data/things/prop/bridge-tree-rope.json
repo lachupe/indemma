@@ -1,0 +1,64 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Rope bridge among the trees. Rope-and-plank bridges between the trees of a village or the flets of Lothlorien, high above the ground, tied round trunks and branches; the Galadhrim's are two grey ropes side by side (21924). The rooms where they meet or leave are platforms and flets (role junction or platform).",
+   "category": "prop",
+   "colours": [
+    "grey rope",
+    "green-brown painted boards"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "variant",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "11312": "Rope Bridge: \"The bridge is well tied, with many thick and well made ropes wrapped around the different trees of the village.\"",
+     "11313": "Entrance to a Tree Village: \"There are a lot of wooden planks transformed into a platform in these huge crowded trees.\"",
+     "11316": "Rope Bridge: \"The bridge has many boards tied together tightly, creating a very sturdy, and well made bridge.\"",
+     "11319": "Large Tree: \"A small building is supported among the massive branches to the north, whilst to the south and east, rope bridges reach out toward the nearby trees.\"",
+     "11320": "Rope Bridge: \"An intersection stands within the trees, made with tightly bound ropes and sturdy wood for the bridge.\"",
+     "11324": "Rope Bridge: \"The rope bridge makes a turn in mid air, creating an artwork of tied rope to keep it sturdy.\"",
+     "11325": "Rope Bridge: \"The bridge has many boards tied together tightly, creating a very sturdy, and well made bridge.\"",
+     "21924": "On a Rope Bridge: \"Two grey ropes form this slender bridge that leads through the tree branches, from one flet to another.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind tree_rope)",
+   "look": "Rope-and-plank bridges between the trees of a village or the flets of Lothlorien, high above the ground, tied round trunks and branches; the Galadhrim's are two grey ropes side by side (21924). The rooms where they meet or leave are platforms and flets (role junction or platform).",
+   "material": [
+    "planks",
+    "rope"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "The bridge is well tied, with many thick and well made ropes wrapped around the different trees of the village.",
+   "shown": "12 rooms: Rope Bridge 11312, Entrance to a Tree Village 11313, Rope Bridge 11316, Large Tree 11319, Rope Bridge 11320, Rope Bridge 11324, Rope Bridge 11325, On a Rope Bridge 21924, A Flet 22031, Thick Branch with a Rope Bridge 113480, A Thick Branch with a Rope Bridge 113484, High in a Tree 118069",
+   "size_m": [
+    16.0,
+    2.0,
+    1.6
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:rope; bridge_cross:rope (models: the rope bridge models above). Covers the words: partly. The deck is the rope bridge's; its ends do not tie to trunks, and the platforms they leave from are the bridge's own deck. Lothlorien's two grey ropes have planks today."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-tree-rope",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

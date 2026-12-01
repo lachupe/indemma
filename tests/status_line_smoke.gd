@@ -1,0 +1,591 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The status rows in the lower right (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"; HUD v1, docs/specs/hud-v1.md §2: no line
+# across the bottom any more), synthetic: the world scene with no map and a link that says it is attached and
+# driving and records what would have been sent, fed MUME's GMCP and MMapper's packages by hand. That the log
+# stands on the bottom inset, in the game or not, and the rows stand right-aligned in the lower right, bottom up:
+# the system strip on the bottom inset, the settings (Mood, Alert, Cast) over it, the figures over those, the
+# effects over them, while the switches are the prompt's flags at the left of the console's command row (HUD v1
+# slice 5); each cell its row's full height, so that a click on a row's last line of pixels still hits; that the
+# lower right's rows stand clear of the log and the bars; that a switch is its bare word and its state its colour (on, off,
+# blocked and unknown all different), a setting "—" while MUME has not said it; that every cell keeps its
+# width, so a state that changes moves no neighbour, a figure's cell holding three digits or a minus and two
+# with its number at its right; that Hidden stands last and only while hidden;
+# what a click on each cell sends (lead and ride, climb, swim, sneak, stat, change mood, change spellcasting,
+# change alertness), that it flips nothing and the cell waits, faded and deaf, for MUME's answer or
+# AWAIT_SECONDS; that the three figures wait together, are drawn old at once when in doubt, and ask the
+# action model before `stat` goes; that only the cells take a click; that the names "Mood", "Cast" and
+# "Alert" are written wherever the settings' row fits right of the cells' narrowest block (1800 down to 1067
+# logical) and dropped, all three, only where it does not (800), each name then in its cell's hint; and that the
+# hints stand clear of one another and of every cell at 1280.
+#
+# HUD v1 round 3 (2026-10-10): the settings are bare words, never named, a click opens every value and a pick sends
+# it, a bold mood is highlighted, paranoid stays grey while inactive and red while active; the figures read
+# "OB 60"; the equipment buttons and a rule stand between the settings and the system strip.
+# The user's first live play-test (2026-10-16): the alias row stands where the equipment buttons stood (they are gone),
+# the alertness ("paranoid") is not drawn for now, and the mood's and the spellcasting's cells are each as wide as
+# their word, so the row's words end flush at its right (the spellcasting's always at the right edge) and a bold
+# mood's ground hugs its word; the other cells keep their widths.
+#
+#   ./run.sh --headless --script tests/status_line_smoke.gd
+
+## Loaded before Hud is named. hud.gd loaded as the root of a load leaves the scripts of its class_name cycle alive
+## at exit (tests/leaks.txt, on unit_frame_smoke), which the leak check counts; one of the scripts that name Hud,
+## loaded first, leaves nothing.
+const FIRST := preload("res://src/runtime/hud/target_bar.gd")
+
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+## A press and release at `point` of the canvas, as the mouse gives it.
+func click_at(point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var at: Vector2 = root.get_final_transform() * point
+	var down := InputEventMouseButton.new()
+	down.position = at
+	down.global_position = at
+	down.button_index = button
+	down.button_mask = MOUSE_BUTTON_MASK_RIGHT if button == MOUSE_BUTTON_RIGHT else MOUSE_BUTTON_MASK_LEFT
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(1)
+	var up: InputEventMouseButton = down.duplicate()
+	up.button_mask = 0
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(2)
+
+## A click in the middle of a cell; `wait` lets the double-click window of the mood and the effort pass.
+func click(cell: Control, wait: bool = false) -> void:
+	await settle(2)
+	await click_at(cell.get_global_rect().get_center())
+	if wait:
+		await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
+
+func sent_since(from: int) -> Array[String]:
+	return link.sent.slice(from)
+
+func say(package: String, payload: Variant) -> void:
+	link.feed([[package, payload]])
+	var hud: Hud = app.hud
+	hud.modes.refresh()
+	hud.stats.refresh()
+
+## The hero's wimpy line (2026-10-15): dragged on the hit-point bar it shows the number while held, and on release
+## sends `change wimpy N`; the line keeps MUME's value until MUME confirms the new one.
+func drag_wimpy(hud: Hud) -> void:
+	var bar: VitalBar = hud.frame.hp
+	await settle(2)
+	check(bar.marker_draggable and is_equal_approx(bar.marker, 0.2), "the wimpy line (20 of 100) can be dragged: %f" % bar.marker)
+	var rect: Rect2 = bar.get_global_rect()
+	var from := Vector2(rect.position.x + 1.0 + (rect.size.x - 2.0) * 0.2, rect.get_center().y)
+	var to := Vector2(rect.position.x + 1.0 + (rect.size.x - 2.0) * 0.35, rect.get_center().y)
+	var mark: int = link.sent.size()
+	var down := InputEventMouseButton.new()
+	down.position = root.get_final_transform() * from
+	down.global_position = down.position
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.button_mask = MOUSE_BUTTON_MASK_LEFT
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(1)
+	var move := InputEventMouseMotion.new()
+	move.position = root.get_final_transform() * to
+	move.global_position = move.position
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(move)
+	await settle(1)
+	check(bar.dragging >= 0.0 and bar.dragging_words() == "wimpy 35" and sent_since(mark).is_empty(),
+		"while held the bar says the number under the pointer and nothing is sent: %s" % bar.dragging_words())
+	var up: InputEventMouseButton = down.duplicate()
+	up.position = move.position
+	up.global_position = move.position
+	up.button_mask = 0
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(2)
+	check(sent_since(mark) == ["change wimpy 35"] and bar.dragging < 0.0 and is_equal_approx(bar.marker, 0.2) and is_equal_approx(bar.ghost, 0.35),
+		"let go, `change wimpy 35` goes once; the line stays at MUME's 20, the asked 35 drawn faintly: %s, %f, %f" % [sent_since(mark), bar.marker, bar.ghost])
+	say(Protocol.MMAPPER_CHAR_WIMPY, {"wimpy": 35})
+	await settle(2)
+	check(is_equal_approx(bar.marker, 0.35) and bar.ghost < 0.0, "MUME's answer moves the line: %f" % bar.marker)
+
+## The cells of both groups, in the order they stand.
+func cells() -> Array[Button]:
+	var hud: Hud = app.hud
+	var stats: StatsBar = hud.stats
+	var modes: ModeLetters = hud.modes
+	var badges: ModeBadges = stats.badges
+	var all: Array[Button] = []
+	for letter: String in ModeLetters.LETTERS:
+		all.append(modes.buttons[letter])
+	for figure: String in StatsBar.FIGURES:
+		all.append(stats.figure_cells[figure])
+	all.append_array([badges.mood, stats.effort, badges.alertness])
+	return all
+
+## Where every cell but Hidden and the settings' word-wide ones stands, and how wide it is.
+func places() -> Array[Rect2]:
+	var all: Array[Rect2] = []
+	for cell: Button in cells():
+		if cell.name != "ModeH" and not app.hud.mode_row.is_ancestor_of(cell):
+			all.append(cell.get_global_rect())
+	return all
+
+## What the cells read, in the order they stand: a figure's with its number.
+func words() -> String:
+	var stats: StatsBar = app.hud.stats
+	var all: PackedStringArray = []
+	for cell: Button in cells():
+		if cell.visible:
+			var figure: String = cell.name.to_lower()
+			all.append(stats.figure_text(figure) if stats.figure_cells.has(figure) else cell.text)
+	return " | ".join(all)
+
+## A setting's words as its cell writes them: its name first where the settings' row has the room (Hud.layout()).
+func named(name: String, word: String) -> String:
+	return (name if app.hud.mode_row.labelled else "") + word
+
+## The settings' cells as words() gives them (the alertness not drawn since the play-test, 2026-10-16).
+func settings(mood: String, effort: String) -> String:
+	return "%s | %s" % [named(ModeBadges.MOOD_NAME, mood), named(StatsBar.EFFORT_NAME, effort)]
+
+func colour(cell: Button) -> Color:
+	return cell.get_theme_color("font_color")
+
+func run() -> void:
+	root.size = Vector2i(1280, 800)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var hud: Hud = app.hud
+	var stats: StatsBar = hud.stats
+	var modes: ModeLetters = hud.modes
+	var badges: ModeBadges = stats.badges
+	var console: ConsolePanel = app.console
+	var screen: Vector2 = hud.screen
+
+	# -- Out of the game: the log stands on the bottom inset already --
+	# HUD v1's second round: the figures stand out of the game too, as in it (the user, 2026-10-10); the switches do not.
+	check(stats.visible and not modes.visible and not hud.status_strip.visible, "out of the game the figures stand, as in it; no switch, no strip")
+	check(is_equal_approx(Hud.STATUS_HEIGHT, HudStyle.HIT) and is_equal_approx(hud.dock_bottom(), screen.y)
+		and absf(console.get_rect().end.y - screen.y) < 0.5 and hud.info.get_rect().end.y <= console.position.y,
+		"the log stands on the bottom edge, the room panel above it: %s of %s" % [console.get_rect(), screen])
+	var dock: Rect2 = console.get_rect()
+	var room: Rect2 = hud.info.get_rect()
+
+	# -- In the game --
+	link.feed([["Char.StatusVars", {"name": "Tester", "level": 10}]])
+	link.feed([["Char.Vitals", {"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90}]])
+	await settle(5)
+	check(stats.visible and modes.visible and not hud.status_strip.visible, "both groups show once the character is in the game, with no strip across the bottom")
+	check(console.get_rect() == dock and hud.info.get_rect() == room, "and the bottom window does not move: %s" % console.get_rect())
+	# HUD v1: the switches are the prompt's flags in the console's command row (slice 5); the settings (Mood, Alert,
+	# Cast) are their own row (Hud.mode_row, StatsBar.split_modes()) under the figures, over the system strip.
+	var mode_row: ModeBadges = hud.mode_row
+	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.base and mode_row == badges and mode_row.get_parent() == hud.base
+		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.base and hud.corner.get_child_count() == 0 and not hud.corner.visible,
+		"the switches stand in the command row, the figures and the settings in rows of their own; the band's corner is empty")
+	var left: Rect2 = modes.get_global_rect()
+	var right: Rect2 = stats.get_global_rect()
+	var settings_at: Rect2 = mode_row.get_global_rect()
+	var system_at: Rect2 = hud.system.get_global_rect()
+	var right_edge: float = screen.x - Hud.EDGE_PAD
+	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
+		and absf(settings_at.end.x - right_edge) < 0.01 and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.01
+		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
+		and not hud.equip.visible and settings_at.end.y <= system_at.position.y - Hud.STATUS_GUTTER and not hud.corner_rule.visible
+		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.01
+		and hud.stats_rule.visible and hud.stats_rule.get_global_rect().position.y >= right.end.y and hud.stats_rule.get_global_rect().end.y <= settings_at.position.y,
+		"right-aligned bottom up (HUD v1 round 3, the mockup): the system strip on the bottom inset, the settings (mood, spellcasting), a thin rule (2026-10-15), the figures: %s, %s, %s on %s"
+		% [system_at, settings_at, right, screen])
+	var console_at: Rect2 = console.get_global_rect()
+	check(console_at.encloses(left) and left.end.x <= console.input.get_global_rect().position.x + 0.5,
+		"the switches at the command row's left, inside the console, left of the input: %s in %s" % [left, console_at])
+	check(not right.intersects(settings_at) and not right.intersects(hud.effects.get_global_rect()) and not settings_at.intersects(system_at)
+		and hud.effects.get_global_rect().end.y <= right.position.y,
+		"and the rows stand clear of one another, the effects over the figures: %s, %s, %s, %s" % [hud.effects.get_global_rect(), right, settings_at, system_at])
+	var flush: bool = true
+	for cell: Button in cells():
+		if cell.visible:
+			var rect: Rect2 = cell.get_global_rect()
+			var row: Rect2 = left if modes.is_ancestor_of(cell) else (settings_at if mode_row.is_ancestor_of(cell) else right)
+			flush = flush and absf(rect.end.y - row.end.y) < 0.01 and absf(rect.size.y - row.size.y) < 0.01
+			flush = flush and absf(rect.size.x - cell.get_combined_minimum_size().x) < 0.01
+	check(flush and is_equal_approx(right.size.y, Hud.STATUS_HEIGHT) and is_equal_approx(settings_at.size.y, Hud.STATUS_HEIGHT),
+		"every cell its row's full height and no wider than it needs")
+	check(not badges.alertness.visible and not badges.dot.visible and is_zero_approx(badges.mood.custom_minimum_size.x) and is_zero_approx(stats.effort.custom_minimum_size.x),
+		"no alertness and no dot before the mood (the play-test, 2026-10-16); the mood's and the effort's cells as wide as their words")
+	for rect: Rect2 in [right, settings_at, system_at]:
+		check(not rect.intersects(console.get_rect()) and rect.position.x >= console.get_rect().end.x and not rect.intersects(hud.bars.get_rect()),
+			"the lower right's rows clear of the log and the bars: %s by %s and %s" % [rect, console.get_rect(), hud.bars.get_rect()])
+	check(stats.mouse_filter == Control.MOUSE_FILTER_IGNORE and badges.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and modes.mouse_filter == Control.MOUSE_FILTER_IGNORE and hud.status_strip.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"neither group nor the strip takes the pointer: only the cells do")
+
+	# -- Every cell before MUME has said anything --
+	check(words() == "C | R | S | W | OB — | DB — | PB — | " + settings("aggressive", "normal"),
+		"before reports: the figures are dashes and the modes have display defaults: %s" % words())
+	for letter: String in ["R", "C", "W", "S"]:
+		check(colour(modes.buttons[letter]) == ModeLetters.colour(null, "") and (modes.buttons[letter] as Button).tooltip_text.is_empty(),
+			"%s the faintest while unknown, with no tooltip" % ModeLetters.LETTERS[letter][2])
+	var states: Array[Color] = [ModeLetters.colour(null, "on"), ModeLetters.colour(null, "off"), ModeLetters.colour(null, "partial"), ModeLetters.colour(null, "")]
+	var apart: bool = is_equal_approx(ModeLetters.colour(null, "on").a, 1.0) and ModeLetters.colour(null, "off").a >= 0.6 and ModeLetters.colour(null, "").a < ModeLetters.colour(null, "off").a
+	for i: int in range(states.size()):
+		for j: int in range(i + 1, states.size()):
+			apart = apart and not states[i].is_equal_approx(states[j])
+	# On against off in hue as well as in strength: off is grey, on is not.
+	apart = apart and ModeLetters.colour(null, "on").s > 0.25 and ModeLetters.colour(null, "off").s < 0.15 and absf(ModeLetters.colour(null, "on").h - ModeLetters.colour(null, "partial").h) > 0.08
+	check(apart, "on, off, blocked and unknown are four colours: on at full strength with a hue of its own, off a grey that still reads")
+	check(not (modes.buttons["H"] as Button).visible and not (modes.dots["H"] as Label).visible, "no Hidden, and no dot before it")
+	check(stats.find_child("Wimpy", true, false) == null and not hud.frame.hp.marker_draggable,
+		"no wimpy on the figures' row (2026-10-15: it is the hero's line), and no line to drag while MUME has not said it")
+	check(is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_OLD) and colour(badges.mood) == HudStyle.ink(null, &"danger") and colour(stats.effort) == HudStyle.ink(null, &"mood_normal"),
+		"the figures faint, aggressive red and normal casting green before reports (as designed; the user, 2026-11-12, FIX.453)")
+	# A figure's cell makes room for a minus once one was seen for it, and keeps it for the session (FIX.455): seen
+	# once here, so that the places below are the session's widest and no later value may move them.
+	say("MMapper.Char.Stat", {"ob": -1, "db": -1, "pb": -1})
+	await settle(3)
+	hud.layout()
+	await settle(2)
+	var before: Array[Rect2] = places()
+	print("widths at 1280: ", before.map(func(rect: Rect2) -> float: return rect.size.x), " left group ", left.size.x, " right group ", right.size.x,
+		" lower right ", hud.effects.size.x)
+
+	# -- Each state's words --
+	say("Char.Vitals", {"ride": false, "climb": null, "swim": false, "sneak": null, "mood": "normal", "spell-effort": "normal", "alertness": "normal"})
+	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 20, "affects": [], "wounds": []})
+	check(words() == "C | R | S | W | OB 60 | DB 42 | PB 55 | " + settings("normal", "normal"),
+		"everything off and normal: %s" % words())
+	# Round 4: the wimpy after the figures, as MUME stated it (the stat's 20), and its mark on the hero's hit points.
+	await settle(2)
+	check(hud.frame.hp.marker > 0.0, "the wimpy marks the hit-point bar: %f" % hud.frame.hp.marker)
+	# The figures: each name at its cell's left in a hue of its own, the number right-aligned at its right, PB's
+	# number ending where the settings' words end (2026-10-15).
+	var flush_cell: Button = stats.figure_cells["pb"]
+	var flush_value: Label = stats.figure_values["pb"]
+	var settings_text_end: float = settings_at.end.x - HudStyle.STATUS_PAD
+	var flush_font: Font = flush_value.get_theme_font("font")
+	var flush_end: float = flush_value.get_global_rect().end.x
+	check(flush_cell.text == "PB" and flush_cell.alignment == HORIZONTAL_ALIGNMENT_LEFT and flush_value.visible and flush_value.text == "55"
+		and flush_value.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT and absf(flush_end - settings_text_end) < 0.51
+		and flush_font != null, "PB's name at the left, its number right-aligned, ending where the settings' words end: %f, %f" % [flush_end, settings_text_end])
+	var hues: Array[Color] = []
+	for figure: String in StatsBar.FIGURES:
+		var hue: Color = colour(stats.figure_cells[figure])
+		check(hue == StatsBar.name_hue(null, figure) and hue.s < 0.45 and hue.v < 0.85 and not hues.has(hue),
+			"%s's name in a muted hue of its own: %s" % [figure.to_upper(), hue])
+		hues.append(hue)
+	check(colour(modes.buttons["C"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["S"]) == ModeLetters.colour(null, "off")
+		and colour(modes.buttons["R"]) == ModeLetters.colour(null, "") and (modes.buttons["R"] as Button).disabled,
+		"off is the plain grey, and Ride with no mount known the faintest, with nothing to click")
+	check(colour(badges.mood) == HudStyle.ink(null, &"mood_normal") and colour(stats.effort) == HudStyle.ink(null, &"mood_normal")
+		and is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "normal modes green, fresh figures drawn fully")
+	say("Char.Vitals", {"ride": true, "mount-moves": "tired", "climb": "c", "swim": true, "sneak": "s", "mood": "aggressive",
+		"spell-effort": "thorough", "alertness": "paranoid"})
+	say("MMapper.Char.Stat", {"ob": 215, "db": -24, "pb": 108, "affects": [], "wounds": []})
+	check(words() == "C | R | S | W | OB 215 | DB -24 | PB 108 | " + settings("aggressive", "thorough"),
+		"on, blocked and the longest values: %s" % words())
+	check(colour(modes.buttons["R"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["C"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "on")
+		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial") and colour(badges.mood) == HudStyle.ink(null, &"danger")
+		and not badges.alertness.visible and colour(stats.effort) == HudStyle.ink(null, &"mood_cool"), "aggressive red, paranoid not drawn, thorough casting cool, switches show their states")
+	# A figure's cell (HUD v1 round 3, the mockup's "OB 60 · DB 42 · PB 55"): its name at the cell's left and its number
+	# right-aligned at its right (2026-10-15), the cell wide enough for three digits or a minus and two.
+	var roomy: bool = true
+	for figure: String in StatsBar.FIGURES:
+		var cell: Button = stats.figure_cells[figure]
+		var value: Label = stats.figure_values[figure]
+		var font: Font = cell.get_theme_font("font")
+		var size: int = cell.get_theme_font_size("font_size")
+		for number: String in ["200", "100", "888", "-24", "-888", "-999"]:
+			var wide: float = font.get_string_size("%s %s" % [figure.to_upper(), number], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			roomy = roomy and wide <= cell.size.x - 2.0 * HudStyle.STATUS_PAD + 0.01
+		roomy = roomy and stats.compact and cell.text == figure.to_upper() and value.visible and value.text == stats.figure_value(figure)
+		roomy = roomy and cell.alignment == HORIZONTAL_ALIGNMENT_LEFT and value.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT
+		roomy = roomy and size == HudStyle.BODY_SIZE and value.get_theme_font_size("font_size") == HudStyle.BODY_SIZE
+	check(roomy, "OB, DB and PB read \"OB 215\" at the body size, each cell holding 200, 100 and a minus so that nothing jumps")
+	# A number that rose is tinted muted green, one that fell muted red, fading back to the text colour.
+	var ob_tint: Color = (stats.figure_values["ob"] as Label).get_theme_color("font_color")
+	var db_tint: Color = (stats.figure_values["db"] as Label).get_theme_color("font_color")
+	check(ob_tint != HudStyle.TEXT and ob_tint.g > ob_tint.r and db_tint != HudStyle.TEXT and db_tint.r > db_tint.g
+		and HudStyle.ink(null, StatsBar.RISE_TINT).s < 0.5 and HudStyle.ink(null, StatsBar.FALL_TINT).s < 0.55,
+		"OB rose (60 to 215) tinted green, DB fell (42 to -24) tinted red: %s, %s" % [ob_tint, db_tint])
+	await create_timer(StatsBar.TINT_SECONDS + 0.2).timeout
+	await settle(2)
+	check((stats.figure_values["ob"] as Label).get_theme_color("font_color") == HudStyle.TEXT
+		and (stats.figure_values["db"] as Label).get_theme_color("font_color") == HudStyle.TEXT, "and the tints fade back to the text colour")
+	check(KeyHints.hint_of(modes.buttons["R"]) == "ride · mount tired" and KeyHints.hint_of(modes.buttons["S"]) == "sneak",
+		"the mount's moves are in Ride's hint: %s" % KeyHints.hint_of(modes.buttons["R"]))
+	await settle(3)
+	check(places() == before and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.01,
+		"the longest values move no cell and widen none, the spellcasting's word still ends at the right edge: %s" % [places()])
+	await drag_wimpy(hud)
+	say("Char.Vitals", {"sneak": "S", "mood": "berserk", "hidden": true})
+	await settle(3)
+	var hidden: Button = modes.buttons["H"]
+	check(colour(modes.buttons["S"]) == ModeLetters.colour(null, "on") and badges.mood.text == named(ModeBadges.MOOD_NAME, "berserk") and colour(badges.mood) == HudStyle.ink(null, &"danger"),
+		"sneaking, and berserk in the danger colour")
+	check(hidden.visible and hidden.text == "H" and colour(hidden) == ModeLetters.colour(null, "on") and (modes.dots["H"] as Label).visible and hidden.disabled
+		and hidden.get_index() == modes.get_child_count() - 1 and hidden.get_global_rect().position.x >= (modes.buttons["S"] as Button).get_global_rect().end.x,
+		"Hidden shows while hidden, last in its group, with nothing to click: %s" % hidden.get_global_rect())
+	check(places() == before, "and moves nothing before it")
+	say("Char.Vitals", {"ridden": true, "ride": false})
+	check((modes.buttons["R"] as Button).text == "R" and colour(modes.buttons["R"]) == ModeLetters.colour(null, "partial"), "ridden is Ride in the warm colour")
+	say("Char.Vitals", {"ridden": false, "ride": true, "hidden": false, "mood": "wimpy", "spell-effort": "quick"})
+	await settle(3)
+	check(not hidden.visible and not (modes.dots["H"] as Label).visible and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy") and colour(badges.mood) == HudStyle.ink(null, &"mood_cool")
+		and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick") and colour(stats.effort) == HudStyle.ink(null, &"danger") and places() == before, "Hidden goes again, wimpy is cool blue, and every cell is where it was")
+
+	# -- A click's command, and the wait --
+	var mark: int = link.sent.size()
+	var ride: Button = modes.buttons["R"]
+	await click(ride)
+	check(sent_since(mark) == ["lead"] and modes.waiting("ride") and ride.disabled and ride.modulate.a < 0.5 and ride.text == "R" and colour(ride) == ModeLetters.colour(null, "on"),
+		"Ride sends lead while riding, flips nothing, and waits faded: %s" % [sent_since(mark)])
+	await click(ride)
+	check(sent_since(mark) == ["lead"], "a click while it waits sends nothing")
+	say("Char.Vitals", {"ride": false})
+	check(app.hud.notice().text == "Ride off",
+		"the answer says where the toggle went: %s" % app.hud.notice().text)
+	mark = link.sent.size()
+	await click(ride)
+	check(sent_since(mark) == ["ride"] and ride.text == "R" and colour(ride) == ModeLetters.colour(null, "off"), "down with a mount to take, it sends ride: %s" % [sent_since(mark)])
+	say("Char.Vitals", {"ride": true})
+	check(not modes.waiting("ride") and app.hud.notice().text == "Ride on",
+		"and the answer says it took the mount: %s" % app.hud.notice().text)
+	var unsaid: String = app.hud.notice().text
+	mark = link.sent.size()
+	await click(ride)
+	(modes.pending["ride"] as Dictionary)["at"] = modes.now() - ModeLetters.AWAIT_SECONDS - 1.0
+	modes.refresh()
+	check(not modes.waiting("ride") and not ride.disabled and is_equal_approx(ride.modulate.a, 1.0)
+		and app.hud.notice().text == unsaid, "with no answer the wait ends after AWAIT_SECONDS, and nothing is said")
+	mark = link.sent.size()
+	for letter: String in ["C", "W", "S"]:
+		await click(modes.buttons[letter])
+	check(sent_since(mark) == ["climb", "swim", "sneak"] and modes.waiting("climb") and modes.waiting("swim") and modes.waiting("sneak"),
+		"Climb, Swim and Sneak send their own commands: %s" % [sent_since(mark)])
+	say("Char.Vitals", {"climb": null})
+	check(app.hud.notice().text == "Climb off" and not modes.waiting("climb"),
+		"Climb's answer is said, as Swim's is: %s" % app.hud.notice().text)
+	say("Char.Vitals", {"swim": false})
+	check(app.hud.notice().text == "Swim off" and not modes.waiting("swim"),
+		"Swim's answer, the same way: %s" % app.hud.notice().text)
+	say("Char.Vitals", {"sneak": "S"})
+	check(app.hud.notice().text == "Sneak on" and colour(modes.buttons["S"]) == ModeLetters.colour(null, "on"),
+		"Sneak's answer too: %s" % app.hud.notice().text)
+	say("Char.Vitals", {"sneak": null, "climb": "C", "swim": true})
+	check(colour(modes.buttons["C"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "on")
+		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "off"), "and the next Char.Vitals shows where each went")
+	mark = link.sent.size()
+	await click(modes.buttons["S"])
+	say("Char.Vitals", {"sneak": "s"})
+	check(sent_since(mark) == ["sneak"] and app.hud.notice().text == "Sneak blocked"
+		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial"),
+		"and the prompt's small s -- on, but not possible just now -- is said as blocked: %s" % app.hud.notice().text)
+
+	# The three figures: one `stat`, and all three wait.
+	mark = link.sent.size()
+	var ob: Button = stats.figure_cells["ob"]
+	var db: Button = stats.figure_cells["db"]
+	var pb: Button = stats.figure_cells["pb"]
+	await click(db)
+	var waiting: bool = stats.waiting(StatsBar.STAT)
+	for cell: Button in [ob, db, pb]:
+		waiting = waiting and cell.disabled and is_equal_approx(cell.modulate.a, StatsBar.ALPHA_WAITING)
+	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all three are faded and deaf: %s" % [sent_since(mark)])
+	await click(ob)
+	await click(pb)
+	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
+	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
+	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
+		"the sheet's figures arriving anew end the wait: %s" % stats.figure_text("ob"))
+	mark = link.sent.size()
+	await click(pb)
+	check(sent_since(mark) == ["stat"] and pb.disabled, "PB sends stat too")
+	(stats.pending[StatsBar.STAT] as Dictionary)["at"] = stats.now() - StatsBar.AWAIT_SECONDS - 1.0
+	stats.refresh()
+	check(not stats.waiting(StatsBar.STAT) and not pb.disabled and is_equal_approx(pb.modulate.a, StatsBar.ALPHA_FRESH), "and with no answer the wait ends after AWAIT_SECONDS")
+	check(stats.badges.model != null and stats.badges.model == modes.model,
+		"the figures ask the action model the mood and the switches ask")
+
+	# In doubt: drawn old at once.
+	var sheet: CharSheet = app.char_sheet
+	sheet.mark_stale("", PackedStringArray(["ob", "db"]))
+	stats.refresh()
+	check(is_equal_approx(ob.modulate.a, StatsBar.ALPHA_OLD) and is_equal_approx(db.modulate.a, StatsBar.ALPHA_OLD) and is_equal_approx(pb.modulate.a, StatsBar.ALPHA_FRESH)
+		and stats.figure_text("ob") == "OB 61", "a figure in doubt is drawn as the oldest at once, the others as they were")
+	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
+	check(is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH), "until a reply states it again")
+	check(StatsBar.figure_alpha(10.0, true) == StatsBar.ALPHA_OLD and StatsBar.figure_alpha(StatsBar.FRESH + 1.0) == StatsBar.ALPHA_AGING
+		and StatsBar.figure_alpha(StatsBar.STALE + 1.0) == StatsBar.ALPHA_OLD, "fainter after two minutes, faint after ten, as before")
+
+	# Mood, Alert, Cast.
+	# HUD v1 round 3 (the user: "Let it be clickable and selectable"): one click opens every value; a pick sends it.
+	mark = link.sent.size()
+	await click(badges.mood)
+	check(badges.mood_menu.visible and sent_since(mark).is_empty(), "one click on the mood opens every mood, and sends nothing by itself")
+	badges.mood_menu.hide()
+	badges.mood_menu.id_pressed.emit(CharModes.MOODS.find("aggressive"))
+	check(sent_since(mark) == ["change mood aggressive"] and badges.waiting("mood") and badges.mood.disabled and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy")
+		and badges.mood.modulate.a < 0.5, "picking aggressive sends it, and the mood waits: %s" % [sent_since(mark)])
+	say("Char.Vitals", {"mood": "aggressive"})
+	var pill := badges.mood.get_theme_stylebox("normal") as StyleBoxFlat
+	var red: Color = HudStyle.ink(null, &"danger")
+	check(colour(badges.mood) == red and pill != null and pill.bg_color.is_equal_approx(Color(red, ModeBadges.HIGHLIGHT_GROUND))
+		and pill.border_color.is_equal_approx(Color(red, ModeBadges.HIGHLIGHT_EDGE)),
+		"aggressive is highlighted: a red word on a faint red ground with a red edge, as designed (the user, 2026-11-12, FIX.453)")
+	mark = link.sent.size()
+	await click(stats.effort)
+	check(stats.menu.visible and sent_since(mark).is_empty(), "one click on the spellcasting opens every effort")
+	stats.menu.hide()
+	stats.menu.id_pressed.emit(StatsBar.EFFORT_ID + CharModes.SPELL_EFFORTS.find("normal"))
+	check(sent_since(mark) == ["change spellcasting normal"] and stats.waiting("spell-effort") and stats.effort.disabled and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick")
+		and stats.effort.modulate.a < 0.5, "picking normal sends it, and the effort waits: %s" % [sent_since(mark)])
+	say("Char.Vitals", {"spell-effort": "normal"})
+	check(not badges.alertness.visible and not badges.dot.visible, "paranoid: the alertness is still not drawn (the play-test, 2026-10-16)")
+	say("Char.Vitals", {"alertness": "normal"})
+	check(words() == "C | R | S | W | OB 61 | DB 43 | PB 56 | " + settings("aggressive", "normal"),
+		"and each follows MUME's answer: %s" % words())
+
+	# The menus open upward, by two clicks or a right click, and send nothing by themselves.
+	mark = link.sent.size()
+	await settle(2)
+	await click_at(badges.mood.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	var scale: float = root.get_final_transform().get_scale().y
+	check(badges.mood_menu.visible and float(badges.mood_menu.position.y + badges.mood_menu.size.y) <= badges.mood.get_global_rect().position.y * scale + 1.0,
+		"a right click on the mood opens every mood, over the line: %s" % Rect2(badges.mood_menu.position, badges.mood_menu.size))
+	badges.mood_menu.hide()
+	await click_at(stats.effort.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	# The effort is the settings' last cell (spec §6), at the right edge: the menu starts at the cell, or stands
+	# against the screen's right edge where it is wider than the cell.
+	var menu_end: float = float(stats.menu.position.x + stats.menu.size.x)
+	check(stats.menu.visible and float(stats.menu.position.y + stats.menu.size.y) <= stats.effort.get_global_rect().position.y * scale + 1.0
+		and (absf(float(stats.menu.position.x) - stats.effort.get_global_rect().position.x * scale) < 2.0
+			or (float(stats.menu.position.x) <= stats.effort.get_global_rect().position.x * scale + 1.0 and menu_end <= screen.x * scale + 1.0)),
+		"and one on the effort every effort, over its own cell: %s" % Rect2(stats.menu.position, stats.menu.size))
+	stats.menu.hide()
+	check(sent_since(mark).is_empty(), "neither sends anything: %s" % [sent_since(mark)])
+
+	# Only the cells take a click: the dot between two of them, in either row, does nothing.
+	mark = link.sent.size()
+	var gap: float = (ob.get_global_rect().end.x + db.get_global_rect().position.x) * 0.5
+	await click_at(Vector2(gap, right.get_center().y))
+	var climb_cell: Rect2 = (modes.buttons["C"] as Button).get_global_rect()
+	await click_at(Vector2((climb_cell.end.x + (modes.buttons["W"] as Button).get_global_rect().position.x) * 0.5, left.get_center().y))
+	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
+	check(sent_since(mark).is_empty() and not stats.menu.visible and not badges.mood_menu.visible, "a click between the cells sends nothing and opens no menu: %s" % [sent_since(mark)])
+	# The last row of pixels still hits, and so does the first of the row.
+	mark = link.sent.size()
+	var swim: Button = modes.buttons["W"]
+	await click_at(Vector2(swim.get_global_rect().get_center().x, left.end.y - 0.4))
+	say("Char.Vitals", {"swim": false})
+	await click_at(Vector2((modes.buttons["C"] as Button).get_global_rect().get_center().x, left.position.y + 0.4))
+	say("Char.Vitals", {"climb": null})
+	check(sent_since(mark) == ["swim", "climb"], "a click on a row's last line of pixels hits its cell, and so does one on its first: %s" % [sent_since(mark)])
+	# Just over the switches' row, a click is not a switch.
+	mark = link.sent.size()
+	await click_at(Vector2(swim.get_global_rect().get_center().x, left.position.y - 2.0))
+	check(sent_since(mark).is_empty(), "a click just over the row sends no switch: %s" % [sent_since(mark)])
+
+	# -- No names (HUD v1 round 3; the user: "No need to write 'mood', 'alert', 'cast'") --
+	for width: float in [1800.0, 1422.0, 1280.0, 1067.0, 800.0]:
+		hud.layout(Vector2(width, 800.0))
+		var rect: Rect2 = badges.get_rect()
+		var figures: Rect2 = stats.get_rect()
+		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal"
+			and is_equal_approx(rect.end.x, width - Hud.EDGE_PAD) and is_equal_approx(figures.end.x, width - Hud.EDGE_PAD)
+			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
+			"at %d wide the settings are bare words, right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
+				badges.mood.text, stats.effort.text, rect, figures])
+	hud.layout()
+	await settle(3)
+	check(not badges.labelled and places() == before, "back at 1280 every cell is where it was")
+
+	# -- The hints: eight in one row, clear of one another --
+	say("Char.Vitals", {"ride": true, "mount-moves": "tired"})
+	hud.hints.hold_seconds = 0.0
+	await settle(3)
+	hud.hints.look_up()
+	var texts: PackedStringArray = hud.hints.texts()
+	var stood: Array[Rect2] = hud.hints.rects()
+	var mine: Array[Rect2] = []
+	for index: int in range(texts.size()):
+		# A cell without its name has the name before its hint ("mood: ").
+		if texts[index] in ["ride · mount tired", "climb", "swim", "sneak", "stat", ModeBadges.PICK_MOOD, ModeBadges.PICK_EFFORT, ModeBadges.PICK_ALERT]:
+			mine.append(stood[index])
+	# Every cell that is drawn has a hint (the alertness is not drawn since the play-test, 2026-10-16).
+	var clear: bool = mine.size() == 9
+	# None over a cell: a hint wider than its cell by the right edge would cover the neighbours. (HUD v1: the rows are
+	# the switches in the command row and the figures and settings in rows of their own, so "over the figures' row"
+	# is no longer where every hint stands.)
+	var covered: PackedStringArray = []
+	for rect: Rect2 in mine:
+		for cell: Button in cells():
+			if cell.visible and cell.modulate.a > 0.0 and rect.intersects(cell.get_global_rect().grow(-0.5)):
+				covered.append("%s over %s" % [rect, cell.name])
+	clear = clear and covered.is_empty()
+	for i: int in range(stood.size()):
+		clear = clear and stood[i].position.x >= 0.0 and stood[i].end.x <= screen.x and stood[i].end.y <= screen.y
+		for j: int in range(i + 1, stood.size()):
+			if stood[i].intersects(stood[j]):
+				clear = false
+				covered.append("%s over %s" % [texts[i], texts[j]])
+	check(clear, "at 1280 every cell's hint stands inside the screen, clear of every other and of every cell: %s %s; covering: %s" % [texts, mine, covered])
+	hud.hints.hold_seconds = KeyHints.DEFAULT_HOLD
+	var keyed: PackedStringArray = []
+	for cell: Button in cells():
+		if RegEx.create_from_string("(?i)click|twice|\\bF\\d+").search(cell.text) != null or not cell.tooltip_text.is_empty():
+			keyed.append(cell.text)
+	check(keyed.is_empty(), "no cell says what a click does, and none has a tooltip: %s" % [keyed])
+
+	# -- The action model is asked before `stat` goes --
+	await asked()
+
+	# -- Out of the game again --
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])
+	await settle(4)
+	check(stats.visible and not modes.visible and not hud.status_strip.visible and console.get_rect() == dock,
+		"leaving the game hides the switches, the figures stand as in the game, and the log stays where it stood")
+
+	if failed:
+		end_test(1)
+		return
+	print("PASS: the status rows: right-aligned in the lower right, bottom up, clear of the log and the bars, each cell's words and fixed width, Hidden last, every click's command and wait, the figures dim in doubt, the names wherever the line has room, the hints")
+	end_test(0)
+
+## A group by itself with a model whose one rule blocks `stat`: the first press is held and the second, within
+## the model's second, is sent.
+func asked() -> void:
+	var alone := StatsBar.new()
+	root.add_child(alone)
+	var sent: Array[String] = []
+	var clock: Array[float] = [100.0]
+	var model := ActionModel.new()
+	model.clock = func() -> float: return clock[0]
+	model.report_path = test_path("status_line_reports.log")
+	model.load_data({"rules": [{"id": "stat.test", "action": "stat", "kind": "state", "when": {}, "status": "blocked",
+		"words": "Not now", "mume": [], "source": "the test's own", "verified": true}]})
+	alone.bind(null, null, null, func(command: String) -> bool:
+		sent.append(command)
+		return true, SessionGate.playing_when(func() -> bool: return true))
+	alone.badges.bind_actions(model)
+	await settle(2)
+	var cell: Button = alone.figure_cells["ob"]
+	check(alone.figure_text("ob") == "OB —" and KeyHints.hint_of(cell) == "stat", "a figure never said is a dash, and its hint is the command")
+	cell.pressed.emit()
+	check(sent.is_empty() and not alone.waiting(StatsBar.STAT), "a block the rules have checked holds the first press of a figure")
+	clock[0] += 0.4
+	cell.pressed.emit()
+	check(sent == ["stat"] and alone.waiting(StatsBar.STAT) and cell.disabled, "and the same press again within a second is sent: %s" % [sent])
+	alone.queue_free()
+	await settle(2)

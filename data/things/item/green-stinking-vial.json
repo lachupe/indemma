@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small thin glass vial with a narrow neck, upright, side view, plain background. The glass is covered in fine carved geometric patterns and stained murky green by a green liquid inside. A dark brown cork stopper in the neck. No glow.",
+   "category": "container",
+   "colours": [
+    "murky green",
+    "dark brown",
+    "grey-green tint"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "A weight of four pounds is heavy for a thin vial, so the true size is unclear."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "Carvings forming detailed patterns cover the thin glass bottle, and a foul smell seeps past the dark-brown cork stoppering it. A green fluid has tainted the glass.",
+    "flags": [
+     "Hemlock"
+    ],
+    "identify": "drink container",
+    "key": "green stinking vial",
+    "keywords": [
+     "vial",
+     "poison",
+     "stinking",
+     "green"
+    ],
+    "names": [
+     "a green stinking vial"
+    ],
+    "now": {},
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A small, thin glass bottle with a narrow neck, stoppered with a dark-brown cork. Fine carved patterns cover its whole surface. Green fluid inside has stained the glass a murky green.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b8ce5006c765",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Carvings forming detailed patterns cover the thin glass bottle",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text names a thin carved glass bottle, a dark-brown cork and green-tainted glass. As a drink container of poison it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-stinking-vial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green stinking vial"
+ }
+}

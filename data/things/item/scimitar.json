@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single curved one-handed sword lying flat, side view, plain background. Thin dark iron blade curving backward to a sharp point, hammer marks along the flat, bright honed edge. Short plain black iron crossguard, grip wrapped in dark brown leather, small iron pommel. Crude, rough smithing, matte finish.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "black",
+    "dull brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The stock curved kit may look cleaner than crude orcish work; an orc-iron texture would suit it better."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.1,
+    "description": "This is a thin and razor-sharp sword. It curves backward and bears a sharp point. The handle and the fashioning of the blade are indicative Orcish craftsmanship.",
+    "identify": "metal slashing weapon",
+    "key": "scimitar",
+    "keywords": [
+     "scimitar",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a scimitar"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 160
+   },
+   "kit": "curved",
+   "look": "A thin, single-edged blade that sweeps backward in a steady curve to a sharp point. It has a plain short crossguard and a simple grip wrapped in leather and capped with a small iron pommel. It is crude, hammered orc work, but the edge is kept sharp and the blade is in good order.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c5bde7e8b2b8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It curves backward and bears a sharp point",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thin, backward-curving, sharp-pointed sword of orc make, which the stock curved kit covers. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scimitar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scimitar"
+ }
+}

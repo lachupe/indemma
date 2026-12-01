@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain silver finger ring, upright, side view, plain background. Smooth round band with a square silver setting on top holding one faceted deep violet amethyst. Lightly tarnished dull silver, small stamped mark inside the band.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep indigo violet"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with an amethyst.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "twinkling ring with an indigo gem",
+    "keywords": [
+     "ring",
+     "twinkling",
+     "indigo-ring",
+     "indigo"
+    ],
+    "names": [
+     "a twinkling ring with an indigo gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round silver finger ring with a square silver setting on top. A single faceted amethyst of deep violet-indigo sits in the setting. A tiny maker's mark is stamped inside the band. The silver is lightly tarnished.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ff08af06df7d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a square, silver setting with room for a gem. The ring has been embedded with an amethyst",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives a silver ring with a square setting and an amethyst. This is jewellery with no kit, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:twinkling-ring-with-an-indigo-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "twinkling ring with an indigo gem"
+ }
+}

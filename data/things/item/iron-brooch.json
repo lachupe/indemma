@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small brooch shaped like a battle axe with a broad angular head and a short haft, made of dull grey iron, with a simple pin clasp on the back. Laid flat, front view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull grey",
+    "dark iron"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven cityguard (dwarf)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This brooch is a small replica of a battle axe, made of dull grey iron. It has a clasp on the back.",
+    "key": "iron brooch",
+    "keywords": [
+     "brooch",
+     "patrolmanbrooch"
+    ],
+    "names": [
+     "an iron brooch"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small brooch in the shape of a battle axe, made of dull grey iron, with a short haft and a broad, angular head. A simple pin clasp is fixed to the back. It is plain, solid and well made.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d3a9de7b323",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small replica of a battle axe, made of dull grey iron",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.035,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small iron replica of a battle axe, and the brooch is carried by dwarven city guards, so it takes dwarven angular forms."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-brooch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron brooch"
+ }
+}

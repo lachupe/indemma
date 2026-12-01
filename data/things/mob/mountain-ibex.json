@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "implied",
+   "brief": "A wild mountain ibex, side view, full body, plain background. Long ridged backward-sweeping horns, short chin beard, grey-brown coat with a pale buff belly, dark legs, small hooves. Low-poly, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "jump",
+    "graze",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "grey-brown",
+    "pale buff",
+    "dark brown",
+    "horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.9,
+   "input": {
+    "key": "mountain ibex",
+    "names": [
+     "A mountain ibex"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "deer",
+    "room": [
+     "A mountain ibex is jumping from rock to rock."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "Fangorn",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "A wild mountain ibex with long, ridged, backward-sweeping horns and a short beard. Its coat is grey-brown with a pale belly. It leaps from rock to rock and can share the ibex model.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "00c3474f7a30",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mountain ibex is jumping from rock to rock.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line has it jumping from rock to rock, so it is a horned wild goat, not a sheep. It can use the same new model as the ibex."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mountain-ibex",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/mountain-ibex-model",
+   "sha256": "f824ce3f29b016847feb1e81f4255fb68e5ffec1207f4d8ce1660ffe649fd1f9",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mountain ibex"
+ }
+}

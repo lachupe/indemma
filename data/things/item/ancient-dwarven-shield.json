@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall heavy shield standing upright, front view, plain background. Angular shape with a squared top, straight sides and a tapering lower point, made of dark silvery-grey steel plate. On the face, a raised hammered relief of a battle axe crossed with a forging hammer. A border of small angular engraved symbols runs around the thick rim. Gunmetal and dark silver colours, faint scuffs.",
+   "category": "shield",
+   "colours": [
+    "dark silver-grey",
+    "gunmetal",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The outline of the shield is not described; a tall angular plate is assumed from its height and its dwarven make."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "one stone and six pounds"
+    },
+    "description": "Standing more than three feet high, this shield is large enough to provide cover for even the tallest of Dwarves. The shield is constructed from dark, silvery metal making it heavy and yet it remains well balanced. On the face of the shield, the raised image of a battle axe crossed with a forging hammer has been skilfully hammered out. Around the edges are the magical runes used in the creation of the shield.",
+    "flags": [
+     "Magic",
+     "Anti-evil"
+    ],
+    "identify": "shield",
+    "key": "ancient dwarven shield",
+    "keywords": [
+     "shield",
+     "ancient",
+     "dwarven"
+    ],
+    "names": [
+     "an ancient dwarven shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 880
+   },
+   "kit": "shield",
+   "look": "A tall, heavy dwarven shield, about a metre high, made as a broad angular plate (squared top, tapering lower edge) of dark silvery steel. The face bears a raised, hammered-out image of a battle axe crossed with a forging hammer. A band of angular runes is engraved around the rim, cut into the metal and not lit. It is well kept, with only faint scuffs.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1b492b95e607",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the raised image of a battle axe crossed with a forging hammer",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    1.0,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives its height, its dark silvery metal and a crossed axe-and-hammer device, which call for a model of its own. The runes are modelled as plain engravings, since the client adds magic effects itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-dwarven-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient dwarven shield"
+ }
+}

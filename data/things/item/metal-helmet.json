@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round steel helmet, plain domed cap, a hinged plate on each side covering the ears, a narrow nose guard down the front, brown leather lining showing at the rim, leather chin strap, plain matte grey metal, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "worn steel grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The phrase two plates on each side may mean one plate per side or two per side."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "seven pounds"
+    },
+    "description": "This piece of armour has been smithed in a round shape to protect the head. It is lined with leather and has two plates on each side to protect the ears, and one smaller plate at the front to protect the nose. It can be fastened using a strip of leather.",
+    "identify": "metal plate mail armour",
+    "key": "metal helmet",
+    "keywords": [
+     "helmet",
+     "metal"
+    ],
+    "names": [
+     "a metal helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A rounded steel cap with a plate hanging down on each side to cover the ears. A smaller nose plate projects down from the front of the brow. Inside it is lined with leather, and a leather strip fastens it under the chin. It is new and plain.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "85c0e4698972",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two plates on each side to protect the ears, and one smaller plate at the front to protect the nose",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.22,
+    0.27
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round helmet with ear plates, a nose plate, a leather lining and a strap. No stock kit covers helmets."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal helmet"
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "One-handed miner's pick laid flat, side view, plain background. Short stout dark brown wooden haft with a leather-wrapped grip, heavy dull grey iron head with one long slightly curved pointed spike and a short square blunt poll on the other side, angular solid shape, plain undecorated metal, worn and scuffed.",
+   "category": "weapon",
+   "colours": [
+    "dull iron grey",
+    "dark brown wood"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "Its length is not given; the light weight and one-handed use suggest a short pick."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "dwarven prospector (dwarf)"
+    ],
+    "consider": {
+     "attacking": "awful",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.8,
+    "description": "The pick is a standard type, the one usually used by dwarves.",
+    "flags": [
+     "Eff vs metal",
+     "Non-enchantable"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "pick",
+    "keywords": [
+     "pick",
+     "cweapon"
+    ],
+    "names": [
+     "a pick"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 88
+   },
+   "kit": "hammer",
+   "look": "A miner's pick with a short, stout wooden haft topped by an iron head. The head has a long, slightly curved pointed spike on one side and a short blunt poll on the other. It is plain, solid, angular dwarven work, with the iron dulled and the haft darkened from use.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1f363ede241a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pick is a standard type, the one usually used by dwarves.",
+   "shown": "at belt",
+   "size_m": [
+    0.7,
+    0.35,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text calls it the standard pick used by dwarves, and dwarven miners and prospectors carry it. A pick head differs enough from any crushing kit to need a model of its own; the hammer kit is the closest."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pick",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pick"
+ }
+}

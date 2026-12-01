@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain stout wooden mug with one side handle, filled with murky brown liquid tinged green, small clover leaves floating on the surface, tiny bits of root visible in the liquid, standing upright, side three-quarter view, plain background, simple low-poly, muted earthy colours",
+   "category": "other",
+   "colours": [
+    "dark brown wood",
+    "murky green-brown",
+    "dull leaf green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "The wooden mug contains a brown liquid with a strong tint of green. There are small clovers floating around in the brew, and tiny parts of root beneath the surface can be made out. The aroma is very strong.",
+    "flags": [
+     "Travelling"
+    ],
+    "identify": "potion",
+    "key": "mug of brew",
+    "keywords": [
+     "mug",
+     "brew"
+    ],
+    "names": [
+     "a mug of brew"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain, stout wooden mug with a single side handle. It is filled near the brim with a murky brown liquid tinged green. Small clover leaves float on top, and bits of root show beneath the surface.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b29b8e5a7f83",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The wooden mug contains a brown liquid with a strong tint of green. There are small clovers floating around in the brew",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.09,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names a wooden mug holding brown liquid with a green tint, floating clovers and bits of root. It is a drinkable potion kept in the pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mug-of-brew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mug of brew"
+ }
+}

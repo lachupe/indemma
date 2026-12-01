@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small young woman 1 metre tall with a plump smiling face and shoulder-length golden curly ringlets, wearing a muted orange wool dress with a dull crimson sash at the waist, simple tan leather sandals, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk",
+    "sit"
+   ],
+   "colours": [
+    "muted orange",
+    "dull crimson",
+    "golden blonde",
+    "tan leather"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "hobbit maiden",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "This golden-haired maiden is exceptionally pretty for a hobbit. Her plump face is framed with ringlets of curly hair\nthat fall to her shoulders. Her brown eyes are full of laughter and it's quite clear that she leads a happy life.",
+     "gear": [
+      "a fine orange dress (worn on body)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a crimson silken sash (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "a hobbit maiden"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A pretty, plump-faced hobbit maiden with golden ringlets falling to her shoulders and laughing brown eyes. She wears a fine orange dress tied with a crimson silk sash, and sandals. She is light and cheerful in her bearing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72ac1ae553a4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "golden-haired maiden is exceptionally pretty for a hobbit. Her plump face is framed with ringlets of curly hair",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "She is a girl in a dress, and the Adventurer model cannot show that. The description is clear about her hair and dress, so a new figure suits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-maiden",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit maiden"
+ }
+}

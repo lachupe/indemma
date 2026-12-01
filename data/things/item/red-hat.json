@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed leather hat, side view, plain background. Rounded crown, brim sloping down at the front and curving up at the back. Made of rough patched leather pieces dyed a dull brick red, joined with heavy visible stitching. A plain darker cloth band wraps the base of the crown. Matte, simple.",
+   "category": "clothing",
+   "colours": [
+    "brick red",
+    "dark brown",
+    "dull rust"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "red hat",
+    "keywords": [
+     "hat",
+     "red"
+    ],
+    "names": [
+     "a red hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large wide-brimmed hat with a rounded crown. The brim slopes down at the front and curls up at the back. It is stitched together from rough leather pieces with visible heavy seams, and a cloth band circles the base of the crown. It is new and sturdy.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c69d60c259a9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stitched together from rough pieces of leather, with a cloth hat band",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.42,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "It has the same text as the purple hat: a stitched leather hat with a sloped brim and a cloth band. The name gives the red dye."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red hat"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "stated",
+   "brief": "A slender river fish, side view, full body, plain background. It has silvery scales, a grey-green back, a pale belly and small fins. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim"
+   ],
+   "colours": [
+    "silver",
+    "grey-green back",
+    "pale belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "line:a silvery fish quickly darts through the water",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A silvery fish quickly darts through the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A slender river fish, trout-like, with silvery scales, a grey-green back and small fins.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "69c2c4275864",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A silvery fish quickly darts through the water.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette for it today. The room line says silvery and quick, which suits a fish of the Glanduin and its streams."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-silvery-fish-quickly-darts-through-the-water",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a silvery fish quickly darts through the water"
+ }
+}

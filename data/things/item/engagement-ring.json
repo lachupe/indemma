@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plain gold ring band, dull soft gold, fine engraved lettering on the inner side, upright, three-quarter view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Gold comes only from the keyword, not the description."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "less than an ounce"
+    },
+    "description": "A nice small ring with inscriptions inside.",
+    "flags": [
+     "Magic"
+    ],
+    "identify": "object",
+    "key": "engagement ring",
+    "keywords": [
+     "ring",
+     "engagement",
+     "gold"
+    ],
+    "names": [
+     "an engagement ring"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small, plain gold band with fine engraved inscriptions on its inner side. The gold is dim and softly worn. Model no glow or magic effect.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7132130b43e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A nice small ring with inscriptions inside.",
+   "shown": "worn",
+   "size_m": [
+    0.02,
+    0.02,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small ring with inscriptions inside, and its keyword names gold. It is worn on the finger."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:engagement-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "engagement ring"
+ }
+}

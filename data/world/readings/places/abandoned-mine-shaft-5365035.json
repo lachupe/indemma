@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "abandoned-mine-shaft-5365035",
+ "space": "space:abandoned-mine-shaft",
+ "bundle_hash": "489699fccbcf",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An old dwarf mine in the dark part of Narbrethil Forest: from the forest, past an odd structure, one walks east into a clay-walled mine strewn with abandoned picks and shovels and the corpses of spiders and a crazed dwarf, and further east into a bears' hideaway littered with half-eaten deer and elk.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:13975837",
+   "name": "Abandoned Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "obviously a mine used by the dwarves"
+  },
+  {
+   "key": "mume:1002193",
+   "name": "Bear Hideaway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Abandoned Mine Shaft"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:CAVERN",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13975837",
+   "exit": "west",
+   "to": "Narbrethil Forest",
+   "what": "a mine entrance by an odd structure in the dark forest"
+  }
+ ],
+ "doubts": [
+  "The Bear Hideaway's text says nothing of walls, roof or sky: it is drawn under rock and hewn only because it lies off the mine; a second look should check whether it is a natural cave the bears found.",
+  "Neither room has a sun flag, and the mine's walls are reddish hardened clay rather than rock: the drawing should show a clay-walled tunnel into a bank rather than stone.",
+  "The forest's text speaks of 'an odd structure of some sort' at the entrance; what the mouth of the mine looks like from outside (a timbered portal, a hut) is not settled."
+ ]
+}

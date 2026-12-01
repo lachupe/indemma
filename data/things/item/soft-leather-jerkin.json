@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless hip-length jerkin of soft brown leather, laced closed down the front with thin leather thongs, plain stitched seams and turned hems, creased and darkened at the shoulders and waist, standing upright as if worn by an unseen man, front view, plain grey background, low-poly game asset.",
+   "category": "armour",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game's description ('You produce a piece of raw chicken.') belongs to some other object, so nothing in the text shapes the look.",
+    "Its 'well-seasoned' age and 'difficult to mend' state hint at an older piece than the 'well-maintained' condition suggests."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dealer (?)",
+     "elven garrison commander (elf)",
+     "elven shepherdess (elf)",
+     "elven trapper (elf)",
+     "jari the animal-trainer (?)",
+     "lonely elf (elf)",
+     "vubur the innkeeper (dwarf)",
+     "young stable hand (man)"
+    ],
+    "consider": {
+     "absorbs": "very small",
+     "age": "well-seasoned",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "protection": "awful",
+     "weight_words": "five pounds"
+    },
+    "description": "You produce a piece of raw chicken.",
+    "identify": "soft leather armour",
+    "key": "soft leather jerkin",
+    "keywords": [
+     "jerkin"
+    ],
+    "names": [
+     "a soft leather jerkin"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "A sleeveless jerkin of soft brown leather, cut to hip length, closed down the front with leather laces or toggles. The panels are joined with plain stitched seams and the edges are turned and hemmed. It is supple and well kept, but creased and darkened at the shoulders and waist from long use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "235bf020823a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a soft leather jerkin",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The description is a broken placeholder, so the look rests on the name and on 'soft leather armour'. It is worn by elves, a dwarf and men alike, so it is drawn as a plain common jerkin; the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-leather-jerkin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft leather jerkin"
+ }
+}

@@ -1,0 +1,338 @@
+{
+ "_comment": [
+  "Moves DERIVED by a worker from the prose of fixes whose own moves left a room without a whole way (the coordinator, 2026-10-09, on the user's \"All the fixes by the reader seem to make complete sense\"). NOT the reader's own moves: each is the reader's intent made explicit, with the fix's sentence, and can be undone alone (tools/readings_ways.py --skip-derived=ITEM, or delete the entry). `to`: the frame's own cell x, y and the height in half-storeys from the main floor; `storey`: the storey the room is written on."
+ ],
+ "entries": [
+  {
+   "item": "D-STAIRS",
+   "replaces": [
+    "U021",
+    "U026",
+    "C028"
+   ],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from U021, U026 and C028",
+   "note": "Heights are the reconciled ones of fixes.json (Pandora -108, -107, -106, -106, -104). Storeys are chosen so that every way along the ground stays on one storey: the two passages and the middle Stairway stay on the mine's storey with their floors raised (the Stairway at the most a storey carries, so its north passage dips to the gallery, as U026 says); Miners' Resting Place and Top of a Stairway share the storey over it. NOT met: Top of a Stairway cannot lie both west of the middle Stairway and north of Miners' Resting Place (the simulation's check says the same; Pandora had it so). The fix's own cells are kept: the room's north way to the Top is one long way and lands south-west. The other choice, the room a cell south of the Top, makes that way whole and the short stair up from the Sloping Passage three cells long; not taken, the fix names the cell. The west way: the three Sloping Passages west of 8307045 step down a quarter storey each from the raised passage to the mine's level, so that way slopes gently as its text says instead of dropping a storey in one step.",
+   "moves": [
+    {
+     "room": "mume:8307045",
+     "name": "Sloping Passage",
+     "to": [
+      111,
+      -206.625,
+      -10
+     ],
+     "storey": -6,
+     "sentence": "Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.",
+     "laid": "in its cell, the floor a storey higher (2 half-storeys), on its own storey"
+    },
+    {
+     "room": "mume:9913058",
+     "name": "Sloping Passage",
+     "to": [
+      111.25,
+      -204,
+      -9
+     ],
+     "storey": -6,
+     "sentence": "Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.",
+     "laid": "in its cell, the floor 3 half-storeys higher, on its own storey"
+    },
+    {
+     "room": "mume:6148968",
+     "name": "Miners' Resting Place",
+     "to": [
+      110,
+      -204,
+      -8
+     ],
+     "storey": -4,
+     "sentence": "Move Miners' Resting Place out of Sloping Passage's cell to the cell next to it on the side of Top of a Stairway (Pandora 314,-76 to about 313,-76), keeping it half a storey up ... Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.",
+     "laid": "the cell west of the Sloping Passage (its side towards Top of a Stairway), half a storey over the raised passage, on the storey of Top of a Stairway"
+    },
+    {
+     "room": "mume:8354193",
+     "name": "Stairway",
+     "to": [
+      110,
+      -205.875,
+      -8
+     ],
+     "storey": -6,
+     "sentence": "Raise the middle Stairway (8354193) from z -110 to -109 (or -108 for a whole storey) at (313,-78), west of the bottom Stairway ... Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.",
+     "laid": "in its cell, 4 half-storeys higher, kept on the mine's storey so the north passage to the Exhausted Mines stays a walked way that dips"
+    },
+    {
+     "room": "mume:2657111",
+     "name": "Top of a Stairway",
+     "to": [
+      109,
+      -205.875,
+      -6
+     ],
+     "storey": -4,
+     "sentence": "Raise Top of a Stairway from Pandora z -115 to about -108, a storey over the middle Stairway, and put it a cell west of that Stairway, out of its cell; place it so that Miners' Resting Place lies south of it, as its south exit says.",
+     "laid": "a cell west of the middle Stairway and a storey over it"
+    },
+    {
+     "room": "mume:14613380",
+     "name": "Sloping Passage",
+     "to": [
+      109.875,
+      -206.5,
+      -10.5
+     ],
+     "storey": -6,
+     "sentence": "its west way, which slopes down gently, follows",
+     "laid": "in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays)"
+    },
+    {
+     "room": "mume:4656694",
+     "name": "Sloping Passage",
+     "to": [
+      108.625,
+      -206.5,
+      -11.0
+     ],
+     "storey": -6,
+     "sentence": "its west way, which slopes down gently, follows",
+     "laid": "in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays)"
+    },
+    {
+     "room": "mume:4388641",
+     "name": "Sloping Passage",
+     "to": [
+      107.625,
+      -206.375,
+      -11.5
+     ],
+     "storey": -6,
+     "sentence": "its west way, which slopes down gently, follows",
+     "laid": "in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays)"
+    }
+   ]
+  },
+  {
+   "item": "D-UNDERWATER",
+   "replaces": [
+    "C020",
+    "C026"
+   ],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from C020 and C026",
+   "note": "The Whirlpool stands at -8 half-storeys today (the slopes lowered it from the -4 the fix read), so 'a storey or two below the whirlpool's water' is laid two storeys under where it stands now, as far under it as the fix had it: -12, the torrent a storey under that. All five on one storey so the ways between them stay whole. Three ways on stretch, as the fix says: the tunnel east to An Air-filled Crevice, the east torrent down to A Submerged Fissure, the west tunnel on west.",
+   "moves": [
+    {
+     "room": "mume:7575805",
+     "name": "Underwater Tunnel",
+     "to": [
+      102,
+      -217,
+      -12
+     ],
+     "storey": -7,
+     "sentence": "Put Underwater Tunnel under the Whirlpool: game (112.5,-200.5,-16) to about (102,-217,-8), a storey or two below the whirlpool's water (-4), with Under the Whirlpool (west of it) beside it; the ways on from the tunnel (Underwater Torrent south, An Air-filled Crevice east) then stretch instead.",
+     "laid": "in the Whirlpool's cell, two storeys under it"
+    },
+    {
+     "room": "mume:7453663",
+     "name": "Under the Whirlpool",
+     "to": [
+      101,
+      -217,
+      -12
+     ],
+     "storey": -7,
+     "sentence": "Put Underwater Tunnel under the Whirlpool: game (112.5,-200.5,-16) to about (102,-217,-8), a storey or two below the whirlpool's water (-4), with Under the Whirlpool (west of it) beside it; the ways on from the tunnel (Underwater Torrent south, An Air-filled Crevice east) then stretch instead.",
+     "laid": "the cell west of the tunnel, level with it"
+    },
+    {
+     "room": "mume:1447882",
+     "name": "Underwater Torrent",
+     "to": [
+      102,
+      -218,
+      -14
+     ],
+     "storey": -7,
+     "sentence": "Lower Underwater Torrent (1447882) a storey under Underwater Tunnel ... with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.",
+     "laid": "the cell south of the moved tunnel, a storey under it"
+    },
+    {
+     "room": "mume:10406210",
+     "name": "Underwater Torrent",
+     "to": [
+      103,
+      -218,
+      -14
+     ],
+     "storey": -7,
+     "sentence": "Lower Underwater Torrent (1447882) a storey under Underwater Tunnel ... with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.",
+     "laid": "east of the torrent, level with it, as it stood"
+    },
+    {
+     "room": "mume:1668469",
+     "name": "Underwater Tunnel",
+     "to": [
+      101,
+      -218,
+      -14
+     ],
+     "storey": -7,
+     "sentence": "Lower Underwater Torrent (1447882) a storey under Underwater Tunnel ... with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.",
+     "laid": "west of the torrent, level with it, as it stood"
+    }
+   ]
+  },
+  {
+   "item": "D-DARKROAD",
+   "replaces": [
+    "C007"
+   ],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from C007",
+   "note": "The fix as written (-100), on Dark Road's storey so the way between them is whole. The Dimly Lit Room stands at +3 half-storeys today, so its chute comes down from above at -100 already and the simulation's -102 is not needed. The Dark Road north of it (851105) stays: that way becomes long and carries the rest of the descent.",
+   "moves": [
+    {
+     "room": "mume:4185011",
+     "name": "Dark Smooth Road",
+     "to": [
+      98,
+      -207,
+      -2
+     ],
+     "storey": 0,
+     "sentence": "Move Dark Smooth Road from Pandora (295,-74,-106) to about (301,-79,-100), a cell north of Dark Road and a storey under it, so the road slopes down northwards; the Dark Road north of it (851105) then takes the rest of the descent",
+     "laid": "the cell north of Dark Road, a storey under it, on its storey"
+    }
+   ]
+  },
+  {
+   "item": "D-LONGSTAIR",
+   "replaces": [
+    "C044"
+   ],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from C044",
+   "note": "The fix as written: both steps 3 half-storeys up, to -68. They stay on their own storey, which carries a floor two storeys over it at the most, and that is exactly -68; the simulation's -67 for the top step has no storey with a free cell beside a neighbour (Shallow Lake holds its cell on the storey over). So the two steps stand level with each other and the stair climbs to them from 1131207, which the slopes hang from them. The Long Stair run north of 664198 is these two rooms; Dark Snaking Passage follows.",
+   "moves": [
+    {
+     "room": "mume:664198",
+     "name": "The Long Stair",
+     "to": [
+      98,
+      -211,
+      30
+     ],
+     "storey": 13,
+     "sentence": "Raise The Long Stair (664198) from Pandora (301,-83,-71) to z -68, half a storey over 1131207 (-69), and the steps north of it (3329849 on) by the same 3 half-storeys, so the straight stair keeps climbing northward",
+     "laid": "in its cell, 3 half-storeys higher, on its own storey"
+    },
+    {
+     "room": "mume:3329849",
+     "name": "The Long Stair",
+     "to": [
+      98,
+      -210,
+      30
+     ],
+     "storey": 13,
+     "sentence": "Raise The Long Stair (664198) from Pandora (301,-83,-71) to z -68, half a storey over 1131207 (-69), and the steps north of it (3329849 on) by the same 3 half-storeys, so the straight stair keeps climbing northward",
+     "laid": "in its cell, 3 half-storeys higher, on its own storey"
+    }
+   ]
+  },
+  {
+   "item": "D-SWITCHBACKS",
+   "replaces": [
+    "U002"
+   ],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from U002",
+   "note": "Free choice, the fewest long ways taken: the three Switchbacks on ONE storey, each two storeys over the last (2, 6, 10 half-storeys: a storey can carry four storeys of climb, not the 13.5 of the fix), a zigzag a quarter cell north then south, each a cell further east. Whole: the way up from the Intersection and both ways between the Switchbacks. Long: the last way, to Azaghal's Way, which stands 7 storeys higher and west of the Intersection; no cell is both further east and beside it (the simulation's check says the same). The fix's even spread (2, 11, 20) puts each Switchbacks room on a storey of its own or leaves two ways long.",
+   "moves": [
+    {
+     "room": "mume:16486403",
+     "name": "Switchbacks",
+     "to": [
+      95,
+      -208,
+      2
+     ],
+     "storey": 3,
+     "sentence": "Move Switchbacks (16486403) from Pandora (293,-78,-69) to about (298,-80,-96), a cell east of the Intersection of Roads and a storey up, and spread the remaining 13.5 storeys over the switchback rooms east of it (Switchbacks 10111594 on), each higher and further east.",
+     "laid": "the cell east of the Intersection of Roads, a storey up"
+    },
+    {
+     "room": "mume:10111594",
+     "name": "Switchbacks",
+     "to": [
+      96,
+      -207.75,
+      6
+     ],
+     "storey": 3,
+     "sentence": "Move Switchbacks (16486403) from Pandora (293,-78,-69) to about (298,-80,-96), a cell east of the Intersection of Roads and a storey up, and spread the remaining 13.5 storeys over the switchback rooms east of it (Switchbacks 10111594 on), each higher and further east.",
+     "laid": "a cell further east, a quarter north, two storeys higher"
+    },
+    {
+     "room": "mume:15719660",
+     "name": "Switchbacks",
+     "to": [
+      97,
+      -208.25,
+      10
+     ],
+     "storey": 3,
+     "sentence": "Move Switchbacks (16486403) from Pandora (293,-78,-69) to about (298,-80,-96), a cell east of the Intersection of Roads and a storey up, and spread the remaining 13.5 storeys over the switchback rooms east of it (Switchbacks 10111594 on), each higher and further east.",
+     "laid": "a cell further east, a quarter south, two storeys higher"
+    }
+   ]
+  },
+  {
+   "item": "D-LAVA",
+   "replaces": [],
+   "by": "worker \"ledger\", 2026-10-09",
+   "fixes": "from the lava fixes C069 to C074 and C078, for the three pools no fix names",
+   "note": "The three Pools of Lava no fix names (11424148, 14280914, 1978582). Their texts differ from the five's but say the same thing: 'The lava surrounds you ... another platform can be reached to the south'; 'A platform rings this pool'; 'You are immersed in lava ... West and south you could escape'. Each opens onto Great Hall platforms like the five. They take the same storey under the platforms' level.",
+   "moves": [
+    {
+     "room": "mume:11424148",
+     "name": "Pool of Lava",
+     "to": [
+      125,
+      -199,
+      -20
+     ],
+     "storey": -9,
+     "sentence": "Lower Pool of Lava ... to -118, a storey under the Great Hall's platform (C069 to C074, C078, of the five pools they name)",
+     "laid": "in its cell, a storey under the platforms' level"
+    },
+    {
+     "room": "mume:14280914",
+     "name": "Pool of Lava",
+     "to": [
+      127,
+      -198.125,
+      -20
+     ],
+     "storey": -9,
+     "sentence": "Lower Pool of Lava ... to -118, a storey under the Great Hall's platform (C069 to C074, C078, of the five pools they name)",
+     "laid": "in its cell, a storey under the platforms' level"
+    },
+    {
+     "room": "mume:1978582",
+     "name": "Pool of Lava",
+     "to": [
+      128.5,
+      -199,
+      -20
+     ],
+     "storey": -9,
+     "sentence": "Lower Pool of Lava ... to -118, a storey under the Great Hall's platform (C069 to C074, C078, of the five pools they name)",
+     "laid": "in its cell, a storey under the platforms' level"
+    }
+   ]
+  }
+ ]
+}

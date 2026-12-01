@@ -1,0 +1,40 @@
+{
+ "prompt": "pr-1",
+ "place": "miserable-cave-6437329",
+ "space": "space:miserable-cave",
+ "bundle_hash": "8d1ace25ae9a",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A cramped, damp cave naturally formed in the side of the mountain south of a narrow pass, with miserable orcs sheltering in it. It is one room, and the wind blows in through its small opening.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7939138",
+   "name": "Miserable Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "naturally formed in the side of the"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "naturally formed in the side of the"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7939138",
+   "exit": "north",
+   "to": "Narrow Pass",
+   "what": "a small cave opening in the side of the mountain along the pass"
+  }
+ ],
+ "doubts": [
+  "Pandora has no room for it, so nothing but MMapper's sheet says where it lies; the text agrees (the opening is south of the pass)."
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "Burly unshaven man, cropped hair, rough undyed wool tunic, scuffed brown leather vest, rope belt, patched trousers, worn boots, heavy wooden cudgel in right hand, slouched waiting stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "cudgel"
+   ],
+   "clips": [
+    "attack_bash"
+   ],
+   "colours": [
+    "undyed wool",
+    "scuffed brown leather",
+    "mud brown",
+    "dark oak"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "thug",
+    "names": [
+     "A thug"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A thug is here waiting for his prey."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A burly roadside ruffian with a broad, unshaven face and cropped hair. He wears a rough wool tunic and a scuffed leather vest, and holds a heavy cudgel. He waits in a slouch, ready to spring on travellers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6c345f627a9b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A thug is here waiting for his prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Thug model already matches the name and the room line, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thug",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thug"
+ }
+}

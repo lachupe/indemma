@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "lean fair-haired man, light iron cap helm, brown leather jerkin over dark green tunic, hooded green cloak, wooden longbow in hand, quiver of arrows on back, long knife at belt, brown boots, full body, A-pose, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver of arrows",
+    "long knife"
+   ],
+   "clips": [
+    "attack_bow",
+    "scan"
+   ],
+   "colours": [
+    "dark green",
+    "brown leather",
+    "flaxen gold",
+    "dull iron"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.82,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "rohir marksman surveys the landscape",
+    "names": [
+     "A Rohir marksman surveys the landscape"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Rohir marksman surveys the landscape, targeting would-be adversaries."
+    ],
+    "side": "free",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A lean, fair-haired Rohir archer in a leather jerkin over a green tunic, with a light helm and a hooded green cloak. He holds a longbow, has a quiver of arrows at his back and a long knife at his belt. He stands shading his eyes, scanning the plains.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c0bf2951840b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Rohir marksman surveys the landscape, targeting would-be adversaries.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "\"Marksman\" and \"targeting\" call for a bowman of the garrison, not a blacksmith."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rohir-marksman-surveys-the-landscape",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rohir marksman surveys the landscape"
+ }
+}

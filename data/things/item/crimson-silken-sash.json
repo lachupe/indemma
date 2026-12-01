@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a long narrow silk sash laid flat, smooth crimson silk with a soft sheen, plain, loosely folded ends, plain background, top view",
+   "category": "clothing",
+   "colours": [
+    "crimson",
+    "dark red"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit maiden (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "crimson silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "crimson"
+    ],
+    "names": [
+     "a crimson silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth crimson silk tied around the waist, with the ends hanging loose. It has a soft sheen and no decoration.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3a13de6d5e62",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.1,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text says long, sleek, shiny silk. A hobbit maiden carries it, so it is sized for a small figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson silken sash"
+ }
+}

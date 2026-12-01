@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long ankle-length woman's gown of fine plain cotton cloth, fitted bodice, round neckline, long straight sleeves, full skirt in soft folds, muted moss green, no decoration, slight wear at hem, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "moss green",
+    "dark olive"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no cut, so the gown's shape is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine green dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "green",
+     "fine"
+    ],
+    "names": [
+     "a fine green dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, ankle-length gown of fine woven cotton with a fitted bodice, round neck and long straight sleeves, the skirt falling in soft even folds. It is plain and unadorned, dyed a muted green. It shows light wear at the hem and cuffs.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ceeba0d5fe8f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven together from fine cotton",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names a fine cotton dress for a lady of standing, and the colour comes from its name. Its condition is 'used'; no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-green-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine green dress"
+ }
+}

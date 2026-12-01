@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""The asset list (FEAT.398, ADR 0161): every installed piece (data/props/imported_pieces.json), what places it and the rooms that draw
+it, read from the release bake's own outputs in pure Python (no Godot run). Generated after each release bake by tools/land.sh, never
+edited by hand; it replaces the hand-kept "built, not used" page. Written to <storage>/asset-list/ (not committed).
+
+    tools/asset_list.py build [--world=DIR] [--map=MAP] [--release=SHA] [--out=DIR]   write the list, print the change since the last one
+    tools/asset_list.py unused [--kit=KIT] [--list=FILE]                             built, not used: the pieces no room draws, by kit
+    tools/asset_list.py piece NAME... | room ID... [--list=FILE]                     one piece's rooms and placers; what one room draws
+    tools/asset_list.py diff OLD NEW                                                 the change between two lists
+
+Exit 0 whatever the list says (ADR 0152: a report never fails a landing); 2 only when an input is missing.
+
+Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
+  props      data/overlays/props.json.gz (every room's prop kinds and looks, the props bake) through data/props/rules.json (each kind's
+             `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
+             an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
+             slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
+  sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by
+             SideDraw.MODEL_OF (src/runtime/world/side_draw.gd, read from the source), `may` where it names several models.
+  portals    edges.json.gz: each portal's model (the bake decides the entrance's look), counted in the room of its face; `models`, the
+             house and room models stood over rooms; `doorway.file`, the kit doorways.
+  sockets    surface.json `sockets`: each gem's piece and its parts on its rooms (laid and drawn only).
+  mouths     mouth_seats.json `frames`: each cave mouth's frame model and leaf.
+What no output says (so named, never counted): the scenery NatureKit grows from the land (trees, cover plants), stairs (ways.json),
+murals by culture, the town kit and wall kits inside rooms (CaveKit), and every other model a system's code picks at run time. Those
+pieces get the files that name them (tools/model_census.py's scan: code, pick lists, hand lines) and status `named`.
+
+Status per piece: drawn (a room draws it for certain) | may (only as one of several) | named (a game or bake file names it, no output
+counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it). Built, not used = rule-only + unused.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime
+import gzip
+import json
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [ROOT, HERE]
+
+SCHEMA = 1
+PIECES = "data/props/imported_pieces.json"
+RULES = "data/props/rules.json"
+PROPS = "data/overlays/props.json.gz"
+SIDE_DRAW = "src/runtime/world/side_draw.gd"
+UNUSED = ("rule-only", "unused")
+STATUSES = ("drawn", "may", "named", "rule-only", "unused")
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# reading
+# ----------------------------------------------------------------------------------------------------------------------------------
+def read(path, default=None):
+    if not os.path.exists(path):
+        return default
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def model_of(source):
+    """SideDraw.MODEL_OF from the GDScript source: mesh name -> [piece, ...] (the client's table, read, not copied)."""
+    start = source.find("const MODEL_OF")
+    if start < 0:
+        return {}
+    end = source.find("\n}", start)
+    block = re.sub(r"#[^\n]*", "", source[start:end])
+    return {name: re.findall(r'"([^"]+)"', models) for name, models in re.findall(r'"(\w+)"\s*:\s*\[([^\]]*)\]', block)}
+
+
+def side_records(path):
+    """(header, [(mesh index, edge index)]) of side_pieces.bin (bake/side_frames.py encode()): 'Z' zstd or 'D' deflate of 'SIDP', u32
+    header length, header JSON, 21-byte records whose first byte is the mesh and last four the edge."""
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    if raw[:1] == b"Z":
+        from compression import zstd
+        raw = zstd.decompress(raw[1:])
+    elif raw[:1] == b"D":
+        import zlib
+        raw = zlib.decompress(raw[1:])
+    size = int.from_bytes(raw[4:8], "little")
+    head = json.loads(raw[8:8 + size])
+    body = raw[8 + size:8 + size + int(head.get("count", 0)) * 21]
+    return head, [(body[i], int.from_bytes(body[i + 17:i + 21], "little")) for i in range(0, len(body), 21)]
+
+
+def edge_rooms(key):
+    """The rooms of a side key: '10009:north|10010:south' -> ['10009', '10010']."""
+    return [part.split(":", 1)[0] for part in str(key).split("|") if part and ":" in part]
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# the uses: (room, piece or file, exact, label)
+# ----------------------------------------------------------------------------------------------------------------------------------
+class Uses:
+    """use(room, name, exact, label): `name` a piece key or a res:// path (resolved to a piece by its path, else kept as a file)."""
+
+    def __init__(self, pieces):
+        self.pieces = pieces
+        self.by_path = {str(row.get("path", "")): name for name, row in pieces.items() if row.get("path")}
+        self.rooms = collections.defaultdict(dict)        # room -> {name: exact}
+        self.labels = collections.defaultdict(lambda: collections.defaultdict(set))   # name -> label -> rooms
+        self.files = collections.defaultdict(set)          # a model file that is no piece -> rooms
+
+    def use(self, room, name, exact, label):
+        if not name or not room:
+            return
+        name = self.by_path.get(name, name)
+        room = str(room)
+        if name not in self.pieces:
+            if str(name).startswith("res://"):
+                self.files[name].add(room)
+            return
+        self.rooms[room][name] = self.rooms[room].get(name, False) or bool(exact)
+        self.labels[name][label].add(room)
+
+
+def piece_values(node, pieces, out):
+    """Every string value of a rules subtree that is a piece key (keys starting with '_' are comments, never read)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if not str(k).startswith("_"):
+                piece_values(v, pieces, out)
+    elif isinstance(node, list):
+        for v in node:
+            piece_values(v, pieces, out)
+    elif isinstance(node, str) and node in pieces:
+        out.add(node)
+    return out
+
+
+def entry_names(entries, pieces):
+    """(exact, may) of a `pieces` list: a lone `piece` is exact, an `any` list's models are may."""
+    exact, may = set(), set()
+    for entry in entries if isinstance(entries, list) else ():
+        if not isinstance(entry, dict):
+            continue
+        if isinstance(entry.get("any"), list) and entry["any"]:
+            may |= piece_values(entry["any"], pieces, set())
+        elif entry.get("piece") in pieces:
+            exact.add(entry["piece"])
+    return exact, may
+
+
+def kind_table(spec, pieces):
+    """One rules kind: {"base": (exact, may), "looks": {look: (exact, may, swaps)}} where swaps says the look replaces the base pieces."""
+    exact, may = entry_names(spec.get("pieces", []), pieces)
+    rest = {k: v for k, v in spec.items() if k not in ("pieces", "appearances")}
+    may |= piece_values(rest, pieces, set()) - exact
+    looks = {}
+    for look, swap in (spec.get("appearances") or {}).items():
+        if not isinstance(swap, dict):
+            continue
+        e, m = entry_names(swap.get("pieces", []) + swap.get("add", []) if isinstance(swap.get("pieces", []), list) else [], pieces)
+        if swap.get("piece") in pieces and not swap.get("any"):
+            e.add(swap["piece"])
+        m |= piece_values({k: v for k, v in swap.items() if k not in ("pieces", "add", "piece")}, pieces, set()) - e
+        looks[look] = (e, m, "piece" in swap or isinstance(swap.get("pieces"), list))
+    return {"base": (exact, may), "looks": looks}
+
+
+def props_uses(uses, props, rules, key_to_id):
+    """The props layer through the rules' kinds (see the header)."""
+    kinds = rules.get("kinds", {})
+    tables = {}
+    # A look some room names (table:stone) is that item's own: it never stands in a room whose item names another or none. The
+    # other appearances (a culture's, a facet's) may stand in any room of the kind.
+    named_looks = collections.defaultdict(set)
+    for row in (props.get("rooms") or {}).values():
+        for item in row.get("baked_props", []):
+            kind, _, look = str(item.get("prop", "")).split("@", 1)[0].partition(":")
+            if look:
+                named_looks[kind].add(look)
+    for key, row in (props.get("rooms") or {}).items():
+        room = key_to_id.get(key, key)
+        for item in row.get("baked_props", []):
+            name = str(item.get("prop", "")).split("@", 1)[0]
+            kind, _, look = name.partition(":")
+            spec = kinds.get(kind)
+            if not isinstance(spec, dict):
+                continue
+            table = tables.get(kind) or tables.setdefault(kind, kind_table(spec, uses.pieces))
+            exact, may = table["base"]
+            label = "props " + kind
+            mine = table["looks"].get(look)
+            swapped = bool(mine and mine[2])
+            for piece in exact:
+                uses.use(room, piece, not swapped, label)
+            for piece in may:
+                uses.use(room, piece, False, label)
+            for other, (e, m, _s) in table["looks"].items():
+                if other != look and other in named_looks[kind]:
+                    continue
+                for piece in e | m:
+                    uses.use(room, piece, other == look and piece in e, "%s:%s" % (label, other))
+
+
+def side_uses(uses, head, records, models):
+    meshes, kits, edges = head.get("meshes", []), (head.get("kits") or {}).get("meshes", {}), head.get("edges", [])
+    seen = set()
+    for mesh, edge in records:
+        if (mesh, edge) in seen or mesh >= len(meshes) or edge >= len(edges):
+            continue
+        seen.add((mesh, edge))
+        name = meshes[mesh]
+        if name.startswith("kit:"):
+            path = str((kits.get(name) or {}).get("path", ""))
+            targets, exact, label = [path], True, "sides kit"
+        else:
+            targets = list(dict.fromkeys(models.get(name, [])))
+            exact, label = len(targets) == 1, "sides " + name
+        for room in edge_rooms(edges[edge]):
+            for target in targets:
+                uses.use(room, target, exact, label)
+
+
+def edge_uses(uses, edges):
+    for room, path in (edges.get("models") or {}).items():
+        uses.use(room, path, True, "room model")
+    for edge in edges.get("edges", []):
+        portal = edge.get("portal") or {}
+        face = edge.get(portal.get("face") or "a")
+        for field in ("model", "entrance_model", "in_piece"):
+            uses.use(face, portal.get(field), True, "portal " + field)
+        doorway = edge.get("doorway") or {}
+        if doorway.get("file"):
+            for room in (edge.get("a"), edge.get("b")):
+                uses.use(room, "res://assets/%s.glb" % doorway["file"], True, "doorway")
+
+
+def socket_uses(uses, surface):
+    sockets = (surface or {}).get("sockets") or {}
+    for gem in list(sockets.get("list") or []) + list(sockets.get("floor") or []):
+        if not gem.get("laid") or gem.get("drawn") is False:
+            continue
+        names = [gem.get("piece")] + [p.get("piece") for p in gem.get("parts") or [] if isinstance(p, dict)]
+        for room in gem.get("rooms") or {}:
+            for name in names:
+                uses.use(room, name, True, "socket " + str(gem.get("id", "")))
+
+
+def mouth_uses(uses, seats):
+    for key, frame in ((seats or {}).get("frames") or {}).items():
+        room = str(key).split(":", 1)[0]
+        for field in ("model", "leaf"):
+            uses.use(room, frame.get(field), True, "cave mouth " + field)
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# the list
+# ----------------------------------------------------------------------------------------------------------------------------------
+def status_of(exact_rooms, may_rooms, named):
+    if exact_rooms:
+        return "drawn"
+    if may_rooms:
+        return "may"
+    kinds = {v["kind"] for v in named.values()}
+    if kinds - {"rule"}:
+        return "named"
+    return "rule-only" if kinds else "unused"
+
+
+def assemble(uses, named, release="", made=""):
+    pieces_out = {}
+    for name, row in sorted(uses.pieces.items()):
+        rooms = [r for r, got in uses.rooms.items() if name in got]
+        exact = [r for r in rooms if uses.rooms[r][name]]
+        mine = named.get(name, {})
+        pieces_out[name] = {
+            "kit": row.get("kit", ""), "what": row.get("what", ""), "path": row.get("path", ""),
+            "status": status_of(exact, rooms, mine), "rooms": len(exact), "may_rooms": len(rooms) - len(exact),
+            "by": {label: len(r) for label, r in sorted(uses.labels.get(name, {}).items())},
+            "named_by": sorted(mine)[:12] + (["+%d more" % (len(mine) - 12)] if len(mine) > 12 else []),
+        }
+    counts = collections.Counter(p["status"] for p in pieces_out.values())
+    return {"schema": SCHEMA, "release": release, "made": made, "what": __doc__.split("\n\n")[0],
+            "counts": {s: counts.get(s, 0) for s in STATUSES}, "pieces": pieces_out,
+            "files": {path: len(r) for path, r in sorted(uses.files.items())},
+            "rooms": {room: {name: "drawn" if exact else "may" for name, exact in sorted(got.items())} for room, got in sorted(uses.rooms.items())}}
+
+
+def generate(world, map_path=None, root=ROOT, release="", scan=True):
+    """The list from a bake's outputs (`world`: a data/world folder) and the tree at `root`."""
+    pieces = read(os.path.join(root, PIECES))["pieces"]
+    uses = Uses(pieces)
+    key_to_id = {}
+    if map_path and os.path.exists(map_path):
+        from bake import pandora_match as pm
+        mm = pm.load_mmapper(map_path)
+        key_to_id = {key: str(i) for i, key in pm.overlay_keys(mm, pm.file_hash(map_path, "sha256")).items()}
+    props_uses(uses, read(os.path.join(root, PROPS), {}), read(os.path.join(root, RULES), {}), key_to_id)
+    sides = os.path.join(world, "side_pieces.bin")
+    if os.path.exists(sides):
+        with open(os.path.join(root, SIDE_DRAW), encoding="utf-8") as handle:
+            models = model_of(handle.read())
+        side_uses(uses, *side_records(sides), models)
+    edge_uses(uses, read(os.path.join(world, "edges.json.gz"), {}))
+    socket_uses(uses, read(os.path.join(world, "surface.json"), {}))
+    mouth_uses(uses, read(os.path.join(world, "mouth_seats.json"), {}))
+    named = {}
+    if scan:
+        import model_census as mc
+        named = mc.scan_current(mc.lookup_of(pieces), mc.tracked_sources())
+    return assemble(uses, named, release, datetime.date.today().isoformat())
+
+
+def changes(old, new):
+    """The change between two lists: {"installed_unused", "stopped", "started", "removed"} (piece names, sorted)."""
+    was, now = old.get("pieces", {}), new.get("pieces", {})
+    drawn = lambda p: p.get("status") in ("drawn", "may")
+    return {"installed_unused": sorted(n for n, p in now.items() if n not in was and not drawn(p)),
+            "installed_drawn": sorted(n for n, p in now.items() if n not in was and drawn(p)),
+            "stopped": sorted(n for n, p in now.items() if n in was and drawn(was[n]) and not drawn(p)),
+            "started": sorted(n for n, p in now.items() if n in was and not drawn(was[n]) and drawn(p)),
+            "removed": sorted(n for n in was if n not in now)}
+
+
+def summary(old, new, limit=12):
+    c = new["counts"]
+    lines = ["asset list %s: %d pieces: drawn %d, may %d, named %d, built not used %d (rule-only %d, unused %d)" % (
+        new.get("release") or "?", len(new["pieces"]), c["drawn"], c["may"], c["named"], c["rule-only"] + c["unused"], c["rule-only"], c["unused"])]
+    if old is None:
+        return lines + ["  no earlier list to compare with"]
+    lines[0] += " (since %s)" % (old.get("release") or "?")
+    said = {"installed_unused": "newly installed, never drawn", "installed_drawn": "newly installed and drawn", "stopped": "stopped being drawn",
+            "started": "drawn now, were not", "removed": "no longer installed"}
+    for key, names in changes(old, new).items():
+        if names:
+            lines.append("  %s (%d): %s%s" % (said[key], len(names), ", ".join(names[:limit]), ", ..." if len(names) > limit else ""))
+    return lines + (["  no change in what is drawn"] if len(lines) == 1 else [])
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# the command
+# ----------------------------------------------------------------------------------------------------------------------------------
+def out_dir():
+    from bake import paths
+    return os.path.join(paths.storage(), "asset-list")
+
+
+def save(data, folder):
+    os.makedirs(folder, exist_ok=True)
+    name = "asset-list-%s.json.gz" % (data.get("release") or data.get("made") or "now")
+    path = os.path.join(folder, name)
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=0, sort_keys=True)
+    shutil.copyfile(path, os.path.join(folder, "latest.json.gz"))
+    return path
+
+
+def cmd_build(a):
+    world = a.world or os.path.join(ROOT, "data", "world")
+    if not os.path.isdir(world):
+        print("asset_list: no bake outputs in %s" % world, file=sys.stderr)
+        return 2
+    map_path = a.map
+    if not map_path:
+        from bake import paths
+        map_path = paths.map_path()
+    folder = a.out or out_dir()
+    old = read(os.path.join(folder, "latest.json.gz"))
+    new = generate(world, map_path, release=a.release or "")
+    path = save(new, folder)
+    print("\n".join(summary(old, new)))
+    print("  written: %s" % path)
+    return 0
+
+
+def cmd_unused(a):
+    data = read(a.list or os.path.join(out_dir(), "latest.json.gz"))
+    if data is None:
+        print("asset_list: no list yet (tools/asset_list.py build)", file=sys.stderr)
+        return 2
+    by = collections.defaultdict(list)
+    for name, p in data["pieces"].items():
+        if p["status"] in UNUSED and (not a.kit or p["kit"] == a.kit):
+            by[p["kit"] or "(no kit)"].append((p["status"], name))
+    print("built, not used, release %s (%s): %d pieces" % (data.get("release") or "?", data.get("made", ""), sum(map(len, by.values()))))
+    for kit, rows in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        print("\n%s (%d)" % (kit, len(rows)))
+        for status, name in sorted(rows):
+            print("  %-10s %s" % (status, name))
+    return 0
+
+
+def cmd_show(a):
+    data = read(a.list or os.path.join(out_dir(), "latest.json.gz"))
+    if data is None:
+        print("asset_list: no list yet (tools/asset_list.py build)", file=sys.stderr)
+        return 2
+    table = data["pieces"] if a.what == "piece" else data["rooms"]
+    for name in a.names:
+        print("%s %s: %s" % (a.what, name, json.dumps(table.get(name, "not in the list"), indent=1, sort_keys=True)))
+    return 0
+
+
+def cmd_diff(a):
+    print("\n".join(summary(read(a.old), read(a.new))))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--world", default="")
+    b.add_argument("--map", default="")
+    b.add_argument("--release", default="")
+    b.add_argument("--out", default="")
+    u = sub.add_parser("unused")
+    u.add_argument("--kit", default="")
+    u.add_argument("--list", default="")
+    for what in ("piece", "room"):
+        s = sub.add_parser(what)
+        s.add_argument("names", nargs="+")
+        s.add_argument("--list", default="")
+        s.set_defaults(what=what)
+    d = sub.add_parser("diff")
+    d.add_argument("old")
+    d.add_argument("new")
+    a = ap.parse_args(argv)
+    return {"build": cmd_build, "unused": cmd_unused, "piece": cmd_show, "room": cmd_show, "diff": cmd_diff}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

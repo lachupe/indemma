@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall floor-standing harp carved from white marble with a gracefully curved frame. Carved winding vines and small dancing figures wrap around the frame. Fine dull silver strings. Softly aged stone, upright side view, plain background.",
+   "category": "instrument",
+   "colours": [
+    "white",
+    "pale grey",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "A cushioned seat stands beside it in the text; it is left out of the model."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The harp is nearly as high as a standing elf. Next to it is a softly cushioned seat and its decorations show vines and of dancing elves that wind itself around the harp's body. The silver strings seem to shimmer with the light of a merrily dancing stream of clear water when the sun from a unclouded sky falls onto it, getting reflected a thousandfold.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "harp made of marble",
+    "keywords": [
+     "harp",
+     "marble",
+     "white"
+    ],
+    "names": [
+     "a harp made of marble"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 9680
+   },
+   "kit": "",
+   "look": "A tall standing harp of white marble, nearly as high as an elf. Its curved frame is carved with winding vines and small dancing elven figures. It is strung with fine silver strings. It is elegant and plain in form, with the marble softly aged.",
+   "material": [
+    "stone",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b9fc1c777c4a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its decorations show vines and of dancing elves",
+   "shown": "not shown",
+   "size_m": [
+    1.7,
+    0.9,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The description gives a near elf-high harp of marble with carved vines, dancing elves and silver strings. It weighs nearly a hundred kilograms, so it is a fixture and is not carried by a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:harp-made-of-marble",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "harp made of marble"
+ }
+}

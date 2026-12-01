@@ -1,0 +1,19 @@
+{
+	"about": "The calibration rows of reading-v2 DESIGN.md 3.6 that tools/land_compile.py can check (--calibration=data/vocab/land_calibration.json). Rows with check skip are 3.6 rows about lc-2 fields or objects not built yet.",
+	"rows": [
+		{"id": "tower-hills-canyon", "check": "trench_together", "rooms": [113034, 113035, 112730], "min_members": 3, "note": "3.6 row 1 (the fourth room 4522507 is not a map id; walls and depth_u are lc-2 fields)"},
+		{"id": "canyon-trail-floor", "check": "trench_floor", "floor": 6587, "rims": [6572, 6573, 6574, 6575, 6576, 6577], "drop_m": 0, "note": "3.6 row 2 wanted > 9 m; the user, 11-12: deathtraps aside, canyons need not be deep; the depth is set by a render trial, so only floor below rim is checked"},
+		{"id": "waterfall-8210", "check": "fall_pair", "rooms": [8210, 8211]},
+		{"id": "waterfall-8467", "check": "fall_pair", "rooms": [8467, 8469]},
+		{"id": "waterfall-16477", "check": "fall_pair", "rooms": [16477, 16476]},
+		{"id": "waterfall-17396", "check": "fall_alone", "room": 17396, "side": "south"},
+		{"id": "glade-118365", "check": "patch_edge", "room": 118365, "density": "impenetrable"},
+		{"id": "small-hill-11781", "check": "hill_flank", "summit": 11781, "side": "west"},
+		{"id": "treetop-110653", "check": "perch", "room": 110653, "min_gap_m": 4.6},
+		{"id": "deep-canyon", "check": "skip", "note": "115324-115327: walls and the tunnel mouth are lc-2 fields"},
+		{"id": "cave-mouth-5533", "check": "skip", "note": "lc-2 mouth fields"},
+		{"id": "buildings-12343", "check": "skip", "note": "building objects are not in this tool"},
+		{"id": "delta-11854", "check": "skip", "note": "delta objects are not in this tool"},
+		{"id": "settlements", "check": "skip", "note": "settlement objects are not in this tool"}
+	]
+}

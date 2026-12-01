@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Full leg armour of pale polished steel plates, a curved thigh plate and a shin plate joined at the knee by a band of interwoven chain mail, black leather laces up the back, small engraved steel buckles along the top edge, dull polish, upright side view of one leg, plain grey background",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "dull steel grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "These greaves are forged out of durable, polished steel plates. They cover the entire leg except for the knees, where strong, interwoven chains attach to the upper and lower leg parts. Black leather laces at the back of the greaves enable them to be adjusted to the size of the leg. An engraved set of buckles at the top allows attachment to other pieces of armour.",
+    "identify": "metal plate mail armour",
+    "key": "white pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "white"
+    ],
+    "names": [
+     "a white pair of metal greaves"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Metal plate mail armour",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "Leg armour of polished steel plates covering the thigh and the shin, joined at each knee by interwoven chain mail instead of a plate. Black leather laces at the back adjust the fit, and engraved buckles at the top attach it to other armour. It is flawless but aged, so the polish is slightly dulled.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4477134259f6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They cover the entire leg except for the knees, where strong, interwoven chains attach",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes polished plates covering the whole leg, chain at the knees, black leather laces at the back and engraved buckles at the top. Each of these is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white pair of metal greaves"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no labels, no runes, no inscription, with empty space all round it. Seen straight from the front at a slight three-quarter angle: a flat rectangular wall panel exactly 4 m wide and 4.15 m tall and 0.5 m deep (proportion width to height about 1:1.04), flat back, flat bottom, straight vertical ends that butt against the next panel, nothing sticking out past its ends or back. Face of pale grey close-fitted Numenorean ashlar of the Dunedain of Arnor, no mortar showing, with a little moss in the joints, in even courses, with one tall round-headed blind arch in the middle, a hand deep recess about 2 m wide and 3 m tall with a plain stepped arch edge, its back solid stone, no opening through the wall; the top a flat plain coping. Third Age work, sober and weathered. No figures, no glow, no ivy, no trees, no landscape round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 2026-11-12); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-12",
+   "why": "new pieces of the culture kits (kits study 2, section E)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-wall-arch-blind",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-006-numenorean-wall-arch-blind",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cc26-0a14-7778-89d2-c713ac02858a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part1-sheet.png)",
+   "bytes": 2820400,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/wallkits/numenorean/wall-arch-blind.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-006-numenorean-wall-arch-blind",
+   "md5": "bd6d144d0441ce97ba2ffc1b3b6ee719",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "kits-study2",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/numenorean-wall-arch-blind",
+   "sha256": "f3e84ecc467e2c0d892502a1690c643ad63b47dbabeeb342a71a08cec77af9b9",
+   "when": "2026-11-11"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A tall lean man, long thin fingers, a long scar down the side of his neck, brown shirt, black trousers, black leather belt with a small iron lantern hanging from it, stiff brown leather boots, a mottled grey-brown spotted cloak, an iron shortsword in his right hand, a small round wooden shield strapped to his left forearm. Low-poly, muted earth tones.",
+   "build": "lean",
+   "carries": [
+    "shortsword",
+    "wooden target shield",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "sneak",
+    "steal"
+   ],
+   "colours": [
+    "brown",
+    "black",
+    "mottled grey-brown cloak",
+    "dull iron",
+    "pale wood"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.86,
+   "input": {
+    "key": "mean brigand",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This tall man stares back at you, waiting for a chance to make his move. He has long, slender fingers and he seems to\nbe very adept at using them to relieve you of your valuables. Out of the corner of your eye, you notice a rather large\nscar running down his neck, partially hidden by his clothing.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a wooden target shield (worn on forearm)",
+      "a brown shirt (worn on body)",
+      "a spotted cloak (worn about body)",
+      "a black pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "A mean brigand",
+     "a mean brigand"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A brigand, looking at your nice purse, is sneaking here."
+    ],
+    "zones": [
+     "the Old East Road",
+     "the Road to Tharbad",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A tall lean man with long slender fingers and a large scar running down his neck, half hidden by his collar. He wears a brown shirt, black trousers, a black leather belt with a lit lantern hanging from it, stiff leather boots and a spotted cloak. He holds a shortsword and wears a small round wooden target shield on his forearm, and he moves with a sneaking, watchful stoop. Use the Poacher body, recoloured, with the shield and the lantern added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a9708039e663",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This tall man stares back at you... a rather large scar running down his neck",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and gear give the build, the scar and every garment; the Poacher brigand body fits with these colours and the shield and lantern added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mean-brigand",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/mean-brigand-model",
+   "sha256": "720ddb221f2d7780f69ad7a65a68d73966c85e5a5039d1d3c3851eb0dbb10e91",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mean brigand"
+ }
+}

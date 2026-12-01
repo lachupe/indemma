@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat stitched from rough patches of pale off-white leather, brim sloping down at the front and curving up at the back, plain cloth band around the base of the crown, visible stitching, side view, plain background, muted cream colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale cream",
+    "light grey-brown"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "The leather is called white only in the name; it may be closer to bleached tan."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "lobelia sackville (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "white hat",
+    "keywords": [
+     "hat",
+     "white"
+    ],
+    "names": [
+     "a white hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a wide brim that slopes down at the front and curves up at the back. It is stitched together from rough pieces of pale leather, with visible seams. A cloth band circles the base of the crown. Simple, sturdy and new.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "794499179a5c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.45,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The description gives the brim shape, the rough stitched leather and the cloth band. Lobelia carries it, so it is hobbit-made, and no kit fits a hat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white hat"
+ }
+}

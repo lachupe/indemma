@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single straight arrow laid flat: smooth dark old wooden shaft, neat grey-white feather fletching at the base, and a narrow silvery steel leaf-point head. Plain and finely made. Side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "silver-grey",
+    "grey-white"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "damage": 7,
+    "description": "The base of this arrow contains feathered fletching. A silvery arrowhead adorns the top of it and assuredly adds to the deadliness if the arrow is used in combat. The shaft feels silk smooth to the hand and seems to be of an incredibly old yet still sturdy wood. This is truly the product of a meticulous and skilled craftsman.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "fletched arrow",
+    "keywords": [
+     "arrow",
+     "fletched",
+     "missile"
+    ],
+    "names": [
+     "a fletched arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 11
+   },
+   "kit": "missile",
+   "look": "A straight arrow with a smooth, dark old wooden shaft. It has neat feather fletching at the base and a narrow, bright silvery steel head. It is finely made but plain.",
+   "material": [
+    "wood",
+    "steel",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99ff2ecead7b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A silvery arrowhead adorns the top",
+   "shown": "on back",
+   "size_m": [
+    0.75,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "It is a plain if well-made arrow, so the stock missile kit shows it well enough, with a silvery head and dark old wood."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fletched-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fletched arrow"
+ }
+}

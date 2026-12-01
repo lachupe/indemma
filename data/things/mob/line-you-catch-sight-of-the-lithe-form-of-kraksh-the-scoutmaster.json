@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Lithe wiry orc scout, full body, neutral A-pose, plain background. Lean crooked body, long arms, sallow grey-green skin, sharp ears and teeth. Close-fitting dark brown leather jerkin, a grey hooded cowl, wrapped shins, a quiver on the back. Short horn bow in one hand, long iron knife at the belt. Muted brown and grey, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [
+    "short bow",
+    "quiver",
+    "long knife"
+   ],
+   "clips": [
+    "attack_bow",
+    "crouch"
+   ],
+   "colours": [
+    "dark leather brown",
+    "smoke grey",
+    "sallow green-grey skin",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "key": "line:you catch sight of the lithe form of kraksh, the scoutmaster",
+    "names": [],
+    "now": {
+     "archetype": "orc",
+     "how": "notable kraksh",
+     "model": "standout7/goblin/Goblin_Archer.glb"
+    },
+    "room": [
+     "You catch sight of the lithe form of Kraksh, the Scoutmaster."
+    ],
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A lithe, wiry orc, lighter-built than the town's warriors, in close-fitting dark leather and a hooded cowl. He carries a short horn bow, a quiver and a long knife, and moves with a quick, watchful crouch, as today's goblin archer does.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8f41479b0f1d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the lithe form of Kraksh, the Scoutmaster",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Lithe form\" and \"Scoutmaster\" match the hand-chosen goblin archer, a light, bow-carrying orc. Nothing needs changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-you-catch-sight-of-the-lithe-form-of-kraksh-the-scoutmaster",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:you catch sight of the lithe form of kraksh, the scoutmaster"
+ }
+}

@@ -1,0 +1,445 @@
+{
+ "prompt": "pr-1",
+ "place": "sloping-corridor-11747211",
+ "space": "space:sloping-corridor",
+ "bundle_hash": "ec33663591e6",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An ancient Dwarven hall under the mountain, now a dragon's lair, with the mine under it. The walker scrambles down a crumbling slanted shaft into a pick-hewn tunnel that widens eastward into carved, domed caverns and a grand entranceway whose road breaks off at a cliff; from the halls a great corridor slopes west and down, bending south, to a vast cavern at the mountain's root where the dragon sleeps, and from there ladders go down a shaft several hundred feet deep to a flooded bottom. The only way out is through the icy water, which sweeps a swimmer west through a tube to the foot of a waterfall.",
+ "kind": "dwarven hall",
+ "rooms": [
+  {
+   "key": "fp:fbd8a94148f3",
+   "name": "Icy Blackness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "through a narrow cleft barely big enough"
+  },
+  {
+   "key": "mume:7131583",
+   "name": "Icy Blackness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "The tube steadily contracts as it goes"
+  },
+  {
+   "key": "mume:12630047",
+   "name": "Icy Blackness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "You are in a small tube"
+  },
+  {
+   "key": "mume:13100919",
+   "name": "A Flooded Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The shaft is completely flooded with"
+  },
+  {
+   "key": "mume:11511820",
+   "name": "Under the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the rough-hewn walls surround you like a tomb"
+  },
+  {
+   "key": "fp:9b541d6d4a57",
+   "name": "A Mined-Out Vein",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the tunnel follows the grain of the rock"
+  },
+  {
+   "key": "mume:12110244",
+   "name": "Descent into Darkness",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "a ladder leading into the inky deepness"
+  },
+  {
+   "key": "fp:d9b506e3af58",
+   "name": "Tunnel's End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "Uncountable tons of stone surround you"
+  },
+  {
+   "key": "mume:12240948",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "A mineshaft extends from the cavern like"
+  },
+  {
+   "key": "mume:12554521",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "safe from daylight and stinging swords"
+  },
+  {
+   "key": "mume:6341363",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "encased here with you, deep below the earth"
+  },
+  {
+   "key": "mume:16402488",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "No sunshine from above could ever reach"
+  },
+  {
+   "key": "mume:16705680",
+   "name": "Back Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The cave is smaller than the one"
+  },
+  {
+   "key": "mume:13206174",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "carved deep into the living rock"
+  },
+  {
+   "key": "mume:7650017",
+   "name": "Sloping Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the tunnel opens into an enormous cavern"
+  },
+  {
+   "key": "mume:15581701",
+   "name": "Sloping Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "descend to the very root of the great mountain"
+  },
+  {
+   "key": "fp:b420b7c7afca",
+   "name": "Ladder to a Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "This shaft runs vertically for many feet"
+  },
+  {
+   "key": "mume:3437136",
+   "name": "Sloping Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the corridor delves its way into the mountain"
+  },
+  {
+   "key": "fp:19928da367ca",
+   "name": "Into the Depths",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "implied",
+   "quote": "corridors branching off from this shaft"
+  },
+  {
+   "key": "mume:5905677",
+   "name": "Large Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Ruined statues of Dwarven-lords line the walls"
+  },
+  {
+   "key": "mume:5374711",
+   "name": "Handsome Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "has been carved and polished with such skill"
+  },
+  {
+   "key": "mume:9084288",
+   "name": "Handsome Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A large domed chamber stretches off"
+  },
+  {
+   "key": "mume:4293754",
+   "name": "Grand Entranceway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the arched ceiling rises high above"
+  },
+  {
+   "key": "mume:9763418",
+   "name": "Large Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The large tunnel here slopes down to the west"
+  },
+  {
+   "key": "mume:201242",
+   "name": "Large Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The large tunnel here slopes up to the east"
+  },
+  {
+   "key": "mume:11747211",
+   "name": "Entrance to a Cave",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the road ends abruptly at a sheer cliff"
+  },
+  {
+   "key": "mume:12343186",
+   "name": "Sloping Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The passageway here gets progressively smaller as"
+  },
+  {
+   "key": "mume:14519104",
+   "name": "Sloping Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The passageway gets progressively larger as it"
+  },
+  {
+   "key": "mume:7855578",
+   "name": "Falling down a Cliff",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The wind whistles through your hair"
+  },
+  {
+   "key": "fp:950fc5bb35b0",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the walls and ceilings are scarred as if by picks"
+  },
+  {
+   "key": "mume:3071024",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "it was hewn by picks from the hard grey stone"
+  },
+  {
+   "key": "mume:13186082",
+   "name": "A Crumbling Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a sharply-slanted shaft whose floor"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13186082",
+   "exit": "down",
+   "to": "mume:3071024",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "This is a sharply-slanted shaft whose floor"
+  },
+  {
+   "from": "mume:15581701",
+   "exit": "up",
+   "to": "mume:3437136",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Deeper and deeper the passage makes its way"
+  },
+  {
+   "from": "mume:7650017",
+   "exit": "up",
+   "to": "mume:15581701",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slowly bending here to the south"
+  },
+  {
+   "from": "fp:b420b7c7afca",
+   "exit": "up",
+   "to": "mume:7650017",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "This shaft runs vertically for many feet"
+  },
+  {
+   "from": "fp:b420b7c7afca",
+   "exit": "down",
+   "to": "fp:19928da367ca",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a blind leap of faith to the bottom"
+  },
+  {
+   "from": "mume:12110244",
+   "exit": "up",
+   "to": "mume:12240948",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a ladder leading into the inky deepness"
+  },
+  {
+   "from": "mume:11511820",
+   "exit": "up",
+   "to": "mume:12110244",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "several hundred feet below its top"
+  },
+  {
+   "from": "mume:13100919",
+   "exit": "up",
+   "to": "mume:11511820",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "up or down along the ladder"
+  },
+  {
+   "from": "fp:950fc5bb35b0",
+   "exit": "up",
+   "to": "mume:12343186",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "far above and to the east"
+  },
+  {
+   "from": "mume:11747211",
+   "exit": "east",
+   "to": "mume:7855578",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "you plummet hundreds of feet down"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "Deeper and deeper the passage makes its way",
+   "several hundred feet below its top",
+   "This shaft runs vertically for many feet",
+   "far above and to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13186082",
+   "exit": "",
+   "to": "A Small Depression",
+   "what": "a hole in a small hollow of the mountains, the top of a crumbling slanted shaft; no way back up"
+  },
+  {
+   "room": "fp:fbd8a94148f3",
+   "exit": "west",
+   "to": "Bottom of a Waterfall",
+   "what": "the flooded tube's mouth at the bottom of a waterfall: the water carries a swimmer out, and there is no way back in"
+  }
+ ],
+ "doubts": [
+  "The place is of two kinds of ways down. The corridors SLOPE (walked along the ground): the crumbling shaft, the Sloping Corridors from the halls to the dragon's cavern ('Deeper and deeper the passage makes its way, slowly bending here to the south') and the way to the western Mineshaft ('far above and to the east'). The shafts are LADDERS (straight down): the Ladder to a Pit, and the mineshaft from the cavern to the water ('several hundred feet below its top'). Pandora stacks all of them and MMapper lays all of them flat.",
+  "Bearings: the upper Sloping Corridor lies east of the middle one by the passage's line (the Large Corridor 'extends to the west [and] descends noticeably', and MMapper agrees); the middle one lies NORTH of the lowest by the text ('bending here to the south', and the cavern is 'just south' of the lowest), where MMapper draws it east; the corridor above the western Mineshaft lies EAST of it by the text, where MMapper draws it north; the crumbling shaft has no side in the text, only MMapper's (north of the tunnel it drops into).",
+  "The halls' own floors slope without a word of how much: the Large Corridors 'slope down to the west' and 'up to the east', the Mined-Out Vein is 'slowly rising'. These are one level each, and no row is written.",
+  "Entrance to a Cave is the end of the Dwarves' road outside the cavern's mouth, at a sheer cliff: read under the open sky, though it has no sun flag (its terrain is ROAD). The Handsome Cavern west of it gets 'a diffuse light ... through the opening to the east'.",
+  "Two rooms are deathtraps (Into the Depths, Falling down a Cliff): by the project's rule they are not drawn, and the exits into them are marked as death. Their rows here only keep the record whole; the fall off the cliff is in the open air, the fall down the shaft under rock.",
+  "The three Icy Blackness rooms are a water-filled tube under rock (terrain UNDERWATER, flagged LIT): `under_rock`, natural; the Flooded Mineshaft behind a hidden door of rocks is the bottom of the dug shaft. The levels below the dragon's cavern are an order only: the text says 'several hundred feet'.",
+  "The Vast Cavern is 'carved deep into the living rock' and the halls are carved and polished Dwarf-work with mosaics, frescoes and statues: worked stone throughout, except the Back Cave and the water tube. The bundle starts in the water, which is the place's way OUT; the way in is the Crumbling Shaft, read as level 0."
+ ]
+}

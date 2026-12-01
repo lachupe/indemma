@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A single broomrape plant, side view, plain background. One stiff fleshy tawny stem rising from a small patch of dark soil, no green leaves, only small brown scales, the upper half crowded with hooded tube-shaped flowers in dusky mauve and pale straw. Low-poly, simple flat materials, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sway"
+   ],
+   "colours": [
+    "dusky mauve",
+    "tawny brown",
+    "pale straw",
+    "dark earth brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "broomrape plant",
+    "names": [
+     "A broomrape plant"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A spiky broomrape plant pokes its blooms out of the soil."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A leafless parasitic plant with a single stiff spike rising from the leaf-mould. It is crowded with hooded, tube-shaped blooms in dusky purple-brown, and has a few scale-like bracts and no green leaves. The stem is fleshy and tawny.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4d4712ea9829",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A spiky broomrape plant pokes its blooms out of the soil.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives a spiky plant poking blooms out of the soil; broomrape is a leafless flower spike. The bush silhouette is only a placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:broomrape-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "broomrape plant"
+ }
+}

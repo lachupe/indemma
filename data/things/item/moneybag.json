@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded brown leather coin pouch, gathered at the top and tied closed with a single leather thong, slightly bulging bottom, plain stitched leather with light wear, upright side view, plain background, simple low-poly, muted browns",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Comprised almost entirely of leather, this small sack can be used to safely store a large amount of coins out of the reach of others. A single leather tie around the top of the bag allows for easy and secure closing.",
+    "flags": [
+     "Money"
+    ],
+    "identify": "container",
+    "key": "moneybag",
+    "keywords": [
+     "moneybag"
+    ],
+    "names": [
+     "a moneybag"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, rounded leather pouch gathered at the neck by a single leather thong, tied shut. It bulges slightly at the bottom with coins. The leather is plain and somewhat worn from handling.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "813dc329132c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this small sack can be used to safely store a large amount of coins",
+   "shown": "at belt",
+   "size_m": [
+    0.15,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small leather sack with a single leather tie around the top. A coin purse hangs at the belt, and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:moneybag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "moneybag"
+ }
+}

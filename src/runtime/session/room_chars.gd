@@ -1,0 +1,599 @@
+class_name RoomChars
+extends Node
+
+# The people and creatures MUME reports in the player's current room.
+#
+# This is observed state, not anything read out of the transcript: MUME publishes it as
+# GMCP Room.Chars and MMapper relays those packages verbatim. Four messages maintain it,
+# and they do not share a payload shape:
+#
+#     Room.Chars.Set     an array of character objects; replaces the whole room
+#     Room.Chars.Add     one character object
+#     Room.Chars.Update  one character object carrying only the fields that changed
+#     Room.Chars.Remove  a bare number -- the id, with no object around it
+#
+# `id` is the only field always present, and is stable for as long as a character stays in
+# view. Everything else is optional and may be absent from an update, so absent means
+# "unchanged" rather than "empty". MUME also sends "weapon": false and "fighting": null in
+# place of omitting them, which is why cleared fields are stored rather than dropped.
+
+## A character MUME has not mentioned before, or one that entered the room.
+signal occupant_added(id: int, mob: Dictionary)
+## `changed` names only the fields this message actually carried.
+signal occupant_updated(id: int, mob: Dictionary, changed: PackedStringArray)
+signal occupant_removed(id: int, mob: Dictionary)
+## The room's population was replaced wholesale, which is what happens on every move.
+signal occupants_reset()
+
+## The fields MUME defines. "riding" and "driving" are two names for the same mount slot.
+## Anything outside this set is ignored rather than stored, so a protocol addition surfaces
+## as a warning instead of quietly becoming render state.
+const FIELDS: PackedStringArray = [
+	"name", "type", "desc", "fighting", "flags", "labels", "riding", "driving", "position", "weapon",
+]
+
+## MUME's own classification of a character, which is better evidence than the asterisks
+## around a name: "npc", "ally" and "enemy" for players of an allied or enemy (sub)race, and
+## "neutral" for every other player. MMapper's own room panel discards this field, so it is
+## only visible to a client reading the relayed package directly.
+const TYPE_NPC: String = "npc"
+const TYPE_ALLY: String = "ally"
+const TYPE_ENEMY: String = "enemy"
+const TYPE_NEUTRAL: String = "neutral"
+
+## Longest a nameplate may get. Past this the name is cut at a word boundary: a label is
+## there to tell two orcs apart, not to reproduce the room description.
+const TITLE_LIMIT: int = 16
+## Longest a name over a figure in the world may get before it is cut (plate_title()): it wraps instead.
+const PLATE_LIMIT: int = 64
+
+var occupants: Dictionary[int, Dictionary] = {}
+## The room's characters in MUME's order: the order of the last Set, with arrivals since added
+## at one end. This is what `2.orc` counts along, so it is what the crowd is laid out by and
+## what a click on a figure is turned into a target from.
+var order: Array[int] = []
+
+## Where MUME puts a newcomer in the room's list. It comes from DikuMUD, whose rooms put a new
+## arrival at the front, so `1.orc` would be the orc that walked in last -- but that is DikuMUD,
+## not something seen of MUME, so it is a switch: set it once a live session has shown which.
+## Room.Chars.Set re-states the true order on every move either way.
+const ARRIVALS_FIRST: bool = false
+
+## Whether MUME takes a word typed for a character as the start of any word of its name -- "wolf"
+## for a wolfhound -- or only as a whole word. DikuMUD, which MUME grew out of, matches whole words;
+## MUME has not been seen either way, so it is a switch, like ARRIVALS_FIRST: set it once a live
+## session has shown which. Everything that counts `2.orc` goes through answers_to(), so the
+## targets, the looks the mob database files and the looks the collector sends agree on it.
+const KEYWORD_PREFIXES: bool = false
+
+## The keyword a creature answers to in a command: the last word of its name, which is the noun
+## MUME files it under -- "a renegade uruk" is an uruk. Players go by their own name.
+static func keyword(mob: Dictionary) -> String:
+	var bare: String = bare_name(mob).to_lower()
+	if is_player(mob) and not bare.contains(" "):
+		return bare
+	var words: PackedStringArray = name_words(mob)
+	return words[-1] if not words.is_empty() else ""
+
+## The words of a name, lowercased and without punctuation, which is what MUME matches a keyword
+## against: "a large, hairy spider" is large, hairy and spider.
+static func name_words(mob: Dictionary) -> PackedStringArray:
+	return CreatureCatalogue.split_words(bare_name(mob))
+
+## Whether `word`, typed in a command, addresses this character. See KEYWORD_PREFIXES.
+static func answers_to(mob: Dictionary, word: String) -> bool:
+	var wanted: String = word.to_lower()
+	if wanted.is_empty():
+		return false
+	for part: String in name_words(mob):
+		if part == wanted or (KEYWORD_PREFIXES and part.begins_with(wanted)):
+			return true
+	return false
+
+## The character a typed `index.word` means -- "2.orc" -- counted along the room's order over
+## everyone who answers to the word, as MUME counts; -1 when there are not that many.
+func nth_answering(word: String, index: int) -> int:
+	var remaining: int = index
+	for id: int in order:
+		if occupants.has(id) and answers_to(occupants[id], word):
+			remaining -= 1
+			if remaining == 0:
+				return id
+	return -1
+
+## What to type to address this character: "2.orc" for the second orc in the room's order,
+## "orc" when it is the only one, a player's own name for a player. The one counter of `N.keyword`
+## in the client: the crowd's layout, the mob database and the collector all count the same way.
+func target_for(id: int) -> String:
+	if not occupants.has(id):
+		return ""
+	var word: String = keyword(occupants[id])
+	if word.is_empty():
+		return ""
+	var nth: int = 0
+	var total: int = 0
+	for other: int in order:
+		if not occupants.has(other) or not answers_to(occupants[other], word):
+			continue
+		total += 1
+		if other == id:
+			nth = total
+	if nth == 0:
+		return word
+	return word if total == 1 else "%d.%s" % [nth, word]
+
+# -- The exact target (TODO 8.13 step 2b) -----------------------------------------------------------------------
+#
+# A command names exactly one figure: its label where the player gave it one (MUME's `label`, which wins whenever
+# it can be meant for nobody else), else the keyword when nobody else in the room answers to it, else `N.keyword`
+# by its place among those who do. Never a bare keyword another figure answers to.
+#
+# What the logs say of the order (docs/current/session-and-protocol.md, "Friend guard and exact targets"): `1.orc` is the first orc the room
+# lists (two cases of 2005), and a newcomer is listed last (six cases), which is ARRIVALS_FIRST false. That
+# Room.Chars' order is the listing's has not been seen live, so every Set checks the order the Adds since the last
+# one predicted (order_checks, order_mismatches), and a count is not trusted for SETTLE_SECONDS after someone
+# answering to the keyword came or went (order_certain()): MUME may have counted before the client heard.
+
+## How long after an arrival or a departure among those answering to a keyword its count is not trusted.
+const SETTLE_SECONDS: float = 0.5
+
+## Seconds from anywhere; a test sets it.
+var default_clock := SessionClock.new()
+var clock: Callable = default_clock.seconds
+## A word of a name -> when someone answering to it last came or went, since the last Set.
+var _stirred: Dictionary[String, float] = {}
+## How many Sets restated an order that Adds had changed since the Set before, and how many of them put the
+## figures in another order than the client had: the check of ARRIVALS_FIRST against a live session.
+var order_checks: int = 0
+var order_mismatches: int = 0
+var _added_since_set: bool = false
+
+## Everyone answering to `word`, in the room's order.
+func answering(word: String) -> Array[int]:
+	var found: Array[int] = []
+	for id: int in order:
+		if occupants.has(id) and answers_to(occupants[id], word):
+			found.append(id)
+	return found
+
+## The labels the player gave a character (MUME's `label`), lowercased, as Room.Chars carries them.
+static func labels_of(mob: Dictionary) -> PackedStringArray:
+	var words: PackedStringArray = []
+	var given: Variant = mob.get("labels")
+	if given is String:
+		given = PackedStringArray([given])
+	if given is PackedStringArray or given is Array:
+		for word: Variant in given:
+			if not str(word).strip_edges().is_empty():
+				words.append(str(word).strip_edges().to_lower())
+	return words
+
+## The label that can only mean this figure: one of its own that no other figure in the room carries or answers
+## to as a keyword; "" for none.
+func label_for(id: int) -> String:
+	if not occupants.has(id):
+		return ""
+	for label: String in labels_of(occupants[id]):
+		var alone: bool = true
+		for other: int in order:
+			if other != id and occupants.has(other) \
+					and (label in labels_of(occupants[other]) or answers_to(occupants[other], label)):
+				alone = false
+				break
+		if alone:
+			return label
+	return ""
+
+## The figure carrying `label`, or -1 for nobody (the first in the room's order where several do).
+func labelled(label: String) -> int:
+	var wanted: String = label.to_lower()
+	for id: int in order:
+		if occupants.has(id) and wanted in labels_of(occupants[id]):
+			return id
+	return -1
+
+## What to type to address exactly this figure: its label ("a"), else as target_for() counts it ("man", "2.man").
+func exact_for(id: int) -> String:
+	var label: String = label_for(id)
+	return label if not label.is_empty() else target_for(id)
+
+## Whether the count along `word` can be trusted now: nobody answering to it came or went in the last
+## SETTLE_SECONDS, or the whole room was restated since.
+func order_certain(word: String) -> bool:
+	var at: float = _stirred.get(word.to_lower(), -INF)
+	return float(clock.call()) - at >= SETTLE_SECONDS
+
+func stir(mob: Dictionary) -> void:
+	var at: float = float(clock.call())
+	for word: String in name_words(mob):
+		_stirred[word] = at
+
+## Where the character's name is asked (CharVitals keeps it, from Char.Name and Char.StatusVars: SessionReaders.build()
+## wires it); "" without one. Used only to keep the player out of their own room's crowd.
+var name_source: Callable = Callable()
+var own_name: String:
+	get:
+		return str(name_source.call()) if name_source.is_valid() else ""
+
+func listen(link: MumeLink) -> void:
+	PackageRouter.of(link).on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.ROOM_CHARS_ADD,
+		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
+
+func receive(package: String, payload: Variant) -> void:
+	match package:
+		Protocol.ROOM_INFO:
+			# The player is in another room, or looked at this one again: the next Set is a room as it already is.
+			_room_shown = true
+		Protocol.ROOM_CHARS_SET:
+			var list: Array = payload if payload is Array else []
+			if _set_seen and not _room_shown:
+				apply_restated(list)
+			else:
+				apply_set(list)
+			_set_seen = true
+			_room_shown = false
+		Protocol.ROOM_CHARS_ADD:
+			apply_add(payload if payload is Dictionary else {})
+		Protocol.ROOM_CHARS_UPDATE:
+			apply_update(payload if payload is Dictionary else {})
+		Protocol.ROOM_CHARS_REMOVE:
+			# Deliberately not a dictionary: the payload is the bare id.
+			if payload is float or payload is int:
+				apply_remove(int(payload))
+
+## Leaving a room does not produce Remove messages for everyone in it, so the room is
+## cleared here rather than waiting for MUME to take the old occupants away one by one.
+func apply_set(list: Array) -> void:
+	check_order(list)
+	_stirred.clear()
+	_added_since_set = false
+	occupants.clear()
+	order.clear()
+	for entry: Variant in list:
+		if entry is Dictionary:
+			var mob: Dictionary = normalise(entry)
+			var id: int = int(mob.get("id", 0))
+			if id > 0:
+				occupants[id] = mob
+				if not id in order:
+					order.append(id)
+	occupants_reset.emit()
+
+## Whether a Set has come since the client connected, and whether MUME showed a room (Room.Info) since the last
+## one: a Set without a room shown before it is the same room's people restated (apply_restated()).
+var _set_seen: bool = false
+var _room_shown: bool = false
+
+## A Set for the room the player is still in, the people in it restated rather than a new room's: MUME sends one,
+## not a Remove, when the last of them goes ("Set []" at 11:11:12, "An old man leaves south.", in the live test
+## of 2026-10-03), and one, not an Add, when someone comes into a room that was empty -- 22 of that session's 72
+## Sets. Taken as the room's reset, as every Set was until then, each of those arrivals and departures popped in
+## or out without a step (TODO FIX.26), and a rooster that died as the room emptied was gone before its death line
+## came (FIX.28). So the difference is told, as the Adds, Updates and Removes it stands for: whoever is no longer
+## listed leaves, whoever is new arrives, and whoever stays is updated, in the order the Set gives. An id that now
+## names someone else is that one leaving and the other arriving.
+func apply_restated(list: Array) -> void:
+	# It restates MUME's order as any Set does: the check of ARRIVALS_FIRST still sees it.
+	check_order(list)
+	var listed: Dictionary[int, Dictionary] = {}
+	var stated: Array[int] = []
+	for entry: Variant in list:
+		if entry is Dictionary:
+			var mob: Dictionary = normalise(entry)
+			var id: int = int(mob.get("id", 0))
+			if id > 0 and not listed.has(id):
+				listed[id] = mob
+				stated.append(id)
+	for id: int in order.duplicate():
+		if not listed.has(id) or differs(occupants[id].get("name"), listed[id].get("name")):
+			apply_remove(id)
+	for id: int in stated:
+		var mob: Dictionary = listed[id]
+		if not occupants.has(id):
+			occupants[id] = mob
+			place_in_order(id)
+			_added_since_set = true
+			stir(mob)
+			occupant_added.emit(id, mob)
+			continue
+		# A Set states everyone whole: a field it leaves out is cleared, not unchanged as in an Update.
+		var was: Dictionary = occupants[id]
+		var changed := PackedStringArray()
+		for field: String in FIELDS:
+			if differs(was.get(field), mob.get(field)):
+				changed.append(field)
+		occupants[id] = mob
+		if not changed.is_empty():
+			occupant_updated.emit(id, mob, changed)
+	order.assign(stated)
+	_added_since_set = false
+
+## A Set after Adds: whether it lists those the client still has in the order the client put them in.
+func check_order(list: Array) -> void:
+	if not _added_since_set:
+		return
+	var stated: Array[int] = []
+	for entry: Variant in list:
+		if entry is Dictionary and occupants.has(int((entry as Dictionary).get("id", 0))):
+			stated.append(int((entry as Dictionary).get("id", 0)))
+	var kept: Array[int] = []
+	for id: int in order:
+		if id in stated:
+			kept.append(id)
+	if kept.size() < 2:
+		return
+	order_checks += 1
+	if kept != stated:
+		order_mismatches += 1
+		IoQueue.log_line("[room-order] Room.Chars.Set lists %s where the client had %s (ARRIVALS_FIRST=%s): %d of %d differ" % [
+			str(stated), str(kept), str(ARRIVALS_FIRST), order_mismatches, order_checks])
+
+func place_in_order(id: int) -> void:
+	if id in order:
+		return
+	if ARRIVALS_FIRST:
+		order.push_front(id)
+	else:
+		order.append(id)
+
+func apply_add(payload: Dictionary) -> void:
+	var mob: Dictionary = normalise(payload)
+	var id: int = int(mob.get("id", 0))
+	if id <= 0:
+		return
+	# An Add for someone already here is MUME restating them, not a second body.
+	if occupants.has(id):
+		apply_update(payload)
+		return
+	occupants[id] = mob
+	place_in_order(id)
+	_added_since_set = true
+	stir(mob)
+	occupant_added.emit(id, mob)
+
+func apply_update(payload: Dictionary) -> void:
+	var incoming: Dictionary = normalise(payload)
+	var id: int = int(incoming.get("id", 0))
+	if id <= 0:
+		return
+	if not occupants.has(id):
+		# MUME can describe someone this client never saw arrive, after a dropped frame or
+		# a subscription that started mid-room. Treat it as an arrival rather than lose them.
+		occupants[id] = incoming
+		place_in_order(id)
+		_added_since_set = true
+		stir(incoming)
+		occupant_added.emit(id, incoming)
+		return
+	var mob: Dictionary = occupants[id]
+	var changed := PackedStringArray()
+	# Another name answers to other words: both counts are unsure for a moment.
+	if incoming.has("name") and differs(mob.get("name"), incoming["name"]):
+		stir(mob)
+		stir(incoming)
+	for field: String in FIELDS:
+		if incoming.has(field) and differs(mob.get(field), incoming[field]):
+			mob[field] = incoming[field]
+			changed.append(field)
+	if changed.is_empty():
+		return
+	occupants[id] = mob
+	occupant_updated.emit(id, mob, changed)
+
+## Whether a field's value changed. MUME sends `fighting`, `riding` and `driving` as an id, a name or null, `weapon`
+## as a name or false and `labels` as a word or a list, and GDScript's `!=` between two kinds (a number and a
+## String, false and a String) is a script error that would drop the whole update: two kinds are a change, and
+## only values of one kind (an int and JSON's float are one) are compared.
+static func differs(was: Variant, now: Variant) -> bool:
+	var numbers: bool = (was is int or was is float) and (now is int or now is float)
+	if typeof(was) != typeof(now) and not numbers:
+		return true
+	return was != now
+
+func apply_remove(id: int) -> void:
+	if id <= 0 or not occupants.has(id):
+		return
+	var mob: Dictionary = occupants[id]
+	occupants.erase(id)
+	order.erase(id)
+	stir(mob)
+	occupant_removed.emit(id, mob)
+
+## Keeps the documented fields and nothing else, and flattens the string arrays MUME uses
+## for flags and labels so that consumers do not each have to handle both shapes.
+func normalise(payload: Dictionary) -> Dictionary:
+	var mob: Dictionary = {"id": int(payload.get("id", 0))}
+	for key: Variant in payload:
+		var field: String = str(key)
+		if field == "id":
+			continue
+		if not field in FIELDS:
+			push_warning("RoomChars: ignoring unknown Room.Chars field '%s'" % field)
+			continue
+		var value: Variant = payload[key]
+		if value is Array:
+			var words := PackedStringArray()
+			for item: Variant in value:
+				words.append(str(item))
+			mob[field] = words
+		else:
+			mob[field] = value
+	return mob
+
+# -- Reading a character -------------------------------------------------------------
+
+## True for a player. MUME's own `type` decides it when present; the asterisks it wraps
+## player names in are the fallback for a character described before the field arrived.
+static func is_player(mob: Dictionary) -> bool:
+	var given_kind: String = kind(mob)
+	if not given_kind.is_empty():
+		return given_kind != TYPE_NPC
+	var given: String = str(mob.get("name", ""))
+	return given.length() > 2 and given.begins_with("*") and given.ends_with("*")
+
+## True when this character is attacking the player specifically, rather than someone else.
+static func fights_you(mob: Dictionary) -> bool:
+	var target: Variant = mob.get("fighting")
+	return target is String and (target as String).to_lower() == "you"
+
+## MUME sends fighting, riding and driving either as a name, as the id of another character
+## in the room, or as null, so a fight is not only the string case.
+static func in_combat(mob: Dictionary) -> bool:
+	var target: Variant = mob.get("fighting")
+	if target is String:
+		return not (target as String).is_empty()
+	return (target is float or target is int) and int(target) > 0
+
+## True where MUME says the character holds no weapon: `"weapon": false`, rather than a weapon's
+## name or nothing said at all. Such a figure fights with fists, claws or teeth.
+static func unarmed(mob: Dictionary) -> bool:
+	var held: Variant = mob.get("weapon")
+	return held is bool and not held
+
+# -- Riders and their mounts ------------------------------------------------------------
+#
+# In MUME a mount is a character of its own in the room -- "A hungry warg is standing here, ridden
+# by Stolb." -- and Room.Chars links the two through `riding` or `driving`, which carry the other
+# one as an id in this room, as a name, or as "you" for the player. Which of the pair carries the
+# link has not been seen live yet, so it is read either way round: the one whose position is
+# `riding` is the rider where MUME says so; otherwise the one carrying `riding` rides what it names;
+# otherwise the one carrying `driving` does, since a driver sits on what it drives. A link naming
+# the player means the player rides that character: it is the player's own mount.
+
+## The player, where a mount link names them. Never an occupant's id.
+const PLAYER: int = -2
+
+## The other half of a character's mount link, as MUME gave it -- `riding` first, then `driving` --
+## or null when it has neither.
+static func mount_link(mob: Dictionary) -> Variant:
+	for field: String in ["riding", "driving"]:
+		var link: Variant = mob.get(field)
+		if link is String and not (link as String).is_empty():
+			return link
+		if (link is float or link is int) and int(link) > 0:
+			return int(link)
+	return null
+
+## Who a mount link means: an occupant's id, PLAYER, or -1 when it is nobody in the room.
+func linked(link: Variant) -> int:
+	if link is int or link is float:
+		return int(link) if occupants.has(int(link)) else -1
+	if not link is String:
+		return -1
+	var wanted: String = RoomChars.bare_name({"name": link}).to_lower()
+	if wanted.is_empty():
+		return -1
+	if wanted == "you" or (not own_name.is_empty() and wanted == own_name.to_lower()):
+		return PLAYER
+	for id: int in order:
+		if occupants.has(id) and RoomChars.bare_name(occupants[id]).to_lower() == wanted:
+			return id
+	return -1
+
+## Every rider in the room with the mount it sits on, rider id to mount id, and the player's own
+## mount under PLAYER. Worked out afresh each time: a room holds a handful, and either half of a
+## pair can come, go or change on its own.
+func mount_pairs() -> Dictionary[int, int]:
+	var pairs: Dictionary[int, int] = {}
+	var ridden: Dictionary[int, bool] = {}
+	for id: int in order:
+		if not occupants.has(id):
+			continue
+		var other: int = linked(mount_link(occupants[id]))
+		if other == PLAYER:
+			if not pairs.has(PLAYER):
+				pairs[PLAYER] = id
+				ridden[id] = true
+			continue
+		if other < 0 or other == id:
+			continue
+		var rider: int = id
+		var mount: int = other
+		if rides_other_way(occupants[id], occupants[other]):
+			rider = other
+			mount = id
+		if pairs.has(rider) or ridden.has(mount) or ridden.has(rider) or pairs.has(mount):
+			continue
+		pairs[rider] = mount
+		ridden[mount] = true
+	return pairs
+
+## Whether, of `carrier` (which holds the link) and `other` (which it names), it is `other` that
+## rides: MUME's position says so, or only `other` holds a `riding` link while `carrier` has
+## `driving`.
+static func rides_other_way(carrier: Dictionary, other: Dictionary) -> bool:
+	var carrier_rides: bool = str(carrier.get("position", "")).to_lower() == "riding"
+	var other_rides: bool = str(other.get("position", "")).to_lower() == "riding"
+	if carrier_rides != other_rides:
+		return other_rides
+	var carrier_says: bool = carrier.get("riding") != null and not carrier.get("riding") is bool
+	var other_says: bool = other.get("riding") != null and not other.get("riding") is bool
+	return other_says and not carrier_says and mount_link(other) != null
+
+## The mount this character rides, by id, or -1.
+func mount_of(id: int) -> int:
+	return int(mount_pairs().get(id, -1))
+
+## The character riding this one, by id, or -1. The player riding it answers -1 here: see own_mount().
+func rider_of(id: int) -> int:
+	var pairs: Dictionary[int, int] = mount_pairs()
+	for rider: int in pairs:
+		if rider != PLAYER and pairs[rider] == id:
+			return rider
+	return -1
+
+## The character the player rides, by id, or -1.
+func own_mount() -> int:
+	return int(mount_pairs().get(PLAYER, -1))
+
+func is_own_mount(id: int) -> bool:
+	return id >= 0 and own_mount() == id
+
+## MUME's classification, or "" when this character arrived without one.
+static func kind(mob: Dictionary) -> String:
+	var given: Variant = mob.get("type")
+	return (given as String).to_lower() if given is String else ""
+
+## What the character is holding, or "" when MUME says false rather than a weapon.
+static func weapon(mob: Dictionary) -> String:
+	var held: Variant = mob.get("weapon")
+	return held if held is String else ""
+
+## Stable across sessions, unlike the id, so a given kind of creature keeps its appearance.
+static func identity(mob: Dictionary) -> String:
+	return bare_name(mob)
+
+## The name with MUME's decoration removed: no player asterisks, no leading article.
+static func bare_name(mob: Dictionary) -> String:
+	var given: String = str(mob.get("name", "")).strip_edges()
+	while given.begins_with("*") and given.ends_with("*") and given.length() > 2:
+		given = given.substr(1, given.length() - 2).strip_edges()
+	for article: String in ["the ", "a ", "an "]:
+		if given.to_lower().begins_with(article):
+			given = given.substr(article.length())
+			break
+	return given.strip_edges()
+
+## The name over a figure in the world (Nameplate, TargetMarker): whole, capitalised, wrapped by the plate onto at most
+## three lines rather than cut at TITLE_LIMIT (the user, 2026-10-10: "Mob names are almost never written fully, reduce
+## font, allow word wrap"); only past PLATE_LIMIT, which no creature of MUME's reaches, is it cut at a word.
+static func plate_title(mob: Dictionary) -> String:
+	var given: String = bare_name(mob)
+	if given.is_empty():
+		return ""
+	given = given.substr(0, 1).to_upper() + given.substr(1)
+	if given.length() <= PLATE_LIMIT:
+		return given
+	var cut: int = given.rfind(" ", PLATE_LIMIT - 1)
+	return (given.substr(0, cut) if cut > PLATE_LIMIT / 2 else given.substr(0, PLATE_LIMIT - 1)) + "…"
+
+## Short enough to stand on one line of the HUD's panels (the target bar, the smart panel, the group's figures).
+static func title(mob: Dictionary) -> String:
+	var given: String = bare_name(mob)
+	if given.is_empty():
+		return ""
+	given = given.substr(0, 1).to_upper() + given.substr(1)
+	if given.length() <= TITLE_LIMIT:
+		return given
+	var cut: int = given.rfind(" ", TITLE_LIMIT - 1)
+	return (given.substr(0, cut) if cut > TITLE_LIMIT / 2 else given.substr(0, TITLE_LIMIT - 1)) + "…"

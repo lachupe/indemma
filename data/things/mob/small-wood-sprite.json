@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "Small thin woodland creature, knee-high, body of smooth silver-grey bark, twig-like arms and legs, sharp small face with dark eyes, crown of small gold leaves, crouching pose, full body, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sneak",
+    "hide"
+   ],
+   "colours": [
+    "silver-grey bark",
+    "leaf gold",
+    "moss green",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A sprite is not a Tolkien kind, so its body is a guess; it could be meant as a tiny elf-like figure instead."
+   ],
+   "fit": "new",
+   "height_m": 0.6,
+   "input": {
+    "key": "small wood sprite",
+    "names": [
+     "A small wood sprite"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "A small wood sprite is sneaking around here."
+    ],
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A small, thin woodland creature about knee-high, with a body like smooth silver-grey bark and limbs like twigs. It has a sharp little face with dark eyes and a crown of small gold leaves. It moves in a stealthy, crouching way.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6c9d8ede974b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0023",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small wood sprite is sneaking around here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "There is no race and no text beyond 'small' and 'sneaking'. The Adventurer model is wrong for it, so it needs a small woodland creature that echoes the mallorn's silver bark and gold leaves."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-wood-sprite",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small wood sprite"
+ }
+}

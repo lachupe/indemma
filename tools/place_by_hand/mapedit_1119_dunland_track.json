@@ -1,0 +1,77 @@
+{
+ "name": "mapedit-1119-dunland-track",
+ "who": "the user, 2026-11-19 (pack-1119 list; MAPEDIT.943, 944, 947)",
+ "rooms": [],
+ "spaces": {
+  "space:a-small-encampment": {
+   "display": "instance",
+   "icon": "village",
+   "family": "village",
+   "portals": {
+    "map:12862 north": {
+     "at": [
+      317.0,
+      -180.0
+     ],
+     "size": [
+      0.8,
+      0.8
+     ],
+     "facing": 180.0,
+     "icon": "village",
+     "evidence": "MAPEDIT.947 (the user, 2026-11-19 list, at Track Leading to a Camp 12862: \"place a proper vilalge icon to the north, if needed move the \\\"mansion\\\" stone dwelling in the next room to the north\"): the Dunlending camp's way in, a village icon 0.8 a side, stands in the free cell north of the track (317,-180: no room there on the map; \"the dark entrance to the wooden hut just north of here\"), its way in facing south to the track. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.947 (the user, 2026-11-19 list): the Small Encampment (the camp street, the corral, the huts) is an instance drawn as a village from the track south of it; see the portal. The palisade the user asks for needs a model (left in the ticket). Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:inside-a-small-stone-dwelling": {
+   "display": "instance",
+   "icon": "hut",
+   "portals": {
+    "map:12861 south": {
+     "at": [
+      317.0,
+      -179.3125
+     ],
+     "size": [
+      0.375,
+      0.375
+     ],
+     "facing": 0.0,
+     "icon": "hut",
+     "evidence": "MAPEDIT.944 (the user, 2026-11-19 list, at Overgrown Track 12861: \"its a small stone dwelling, not 3 floor mansion. I guess it can also stay separate from the rest to the south\") and MAPEDIT.947 (\"move the \\\"mansion\\\" stone dwelling in the next room to the north\"): the one-room dwelling's way in is a small hut against the south side of the Overgrown Track (\"the faint outlines of a structure to the south\"), inside the track's own cell, so the cell south of it is the camp's. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.944 (the user, 2026-11-19 list): Inside a Small Stone Dwelling 12853 stays its own one-room instance, apart from the camp, drawn as a small hut, not the house mark (a three-storey building). Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:crumbling-tower-1119": {
+   "rooms": [
+    "map:13663"
+   ],
+   "display": "instance",
+   "icon": "tower",
+   "front": "map:13065 up",
+   "portals": {
+    "front": {
+     "at": [
+      317.0,
+      -183.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "icon": "tower",
+     "evidence": "MAPEDIT.943 (the user, 2026-11-19 list, at On Top of a Crumbling Tower 13663: \"or more likely make it an instance with tower icon below\"): the tower stands in Below a Crumbling Tower 13065 (\"built on top of a hill making it the perfect watchtower\"), half a cell a side, its way up the tower's way in. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.943 (the user, 2026-11-19 list): On Top of a Crumbling Tower 13663 is a one-room instance entered up from Below a Crumbling Tower 13065 and drawn there as a tower, not a room-sized floor in the air over the hill (the rules stood it a storey over 13065). Pack-1119, 2026-11-19. Undo: drop this line"
+  }
+ },
+ "watch": [
+  12861,
+  12862,
+  13065,
+  13663
+ ]
+}

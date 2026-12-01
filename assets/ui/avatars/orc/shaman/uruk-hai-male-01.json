@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orc--shaman--male--01--uruk-hai",
+  "race": "orc",
+  "subrace": "uruk-hai",
+  "sex": "male",
+  "class": "shaman",
+  "variation": 1,
+  "style": "uruk-hai",
+  "image": "assets/ui/avatars/orc/shaman/uruk-hai-male-01.png"
+}

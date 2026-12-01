@@ -1,0 +1,141 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall male warrior with long hair, plain steel helm, long steel mail hauberk under a grey surcoat, dark leather belt and boots, holding a tall spear and a long kite shield in grey and dark blue, sword at the hip, standing guard, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "average",
+   "carries": [
+    "spear",
+    "long shield",
+    "sword"
+   ],
+   "clips": [
+    "attack_thrust",
+    "block",
+    "guard"
+   ],
+   "colours": [
+    "worn steel",
+    "storm grey",
+    "dark blue-grey",
+    "dark leather"
+   ],
+   "culture": "falathrim",
+   "doubts": [
+    "His arms and armour are not given anywhere."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the elves' guard",
+    "key": "elven knight",
+    "names": [
+     "An elven knight"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An impressive elven knight stands watch here."
+    ],
+    "side": "free"
+   },
+   "look": "Use the pack elf body in armour: a tall, impressive elf warrior in a long mail hauberk under a grey surcoat, with a plain steel helm. He holds a spear and a long shield, with a sword at his side, and stands still on watch.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f712df598807",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An impressive elven knight stands watch here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the room text describes him, as an impressive knight standing watch; the name-matched elf body fits, and mail, helm and shield make the knight."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-knight",
+ "jobs": [
+  {
+   "at": "2026-10-22 14:11",
+   "credits": 50,
+   "job": "elf-warrior-male-fingers",
+   "status": "success",
+   "step": "image3d",
+   "task": "9478eb04-93c1-45c0-9950-6fe1b976eda1",
+   "tool": "tripo"
+  },
+  {
+   "at": "2026-10-22 14:12",
+   "credits": 0,
+   "job": "elf-warrior-male-fingers",
+   "status": "success",
+   "step": "rigcheck",
+   "task": "b06c1aec-21da-4c37-9839-6d1dcd75a503",
+   "tool": "tripo"
+  },
+  {
+   "at": "2026-10-22 14:12",
+   "credits": 25.0,
+   "job": "elf-warrior-male-fingers",
+   "status": "success",
+   "step": "rig",
+   "task": "7b3ed8b4-8beb-42a0-be46-edc57608fcfa",
+   "tool": "tripo"
+  }
+ ],
+ "models": [
+  {
+   "by": "the user (asked that the finger trial's elf be used for an elf, 2026-10-22)",
+   "bytes": 1417572,
+   "file": "rigged.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Noldo_Warden_Tripo.glb",
+    "pack": "tripo-finger-rig-2026-10-22"
+   },
+   "job": "elf-warrior-male-fingers (keep/tripo)",
+   "md5": "3b91912280d29ce34c49ba61670b81fa",
+   "verdict": "accepted",
+   "when": "2026-10-22",
+   "why": "a Noldo in fine silver mail, grey-green cloak and circlet: the elven knight who stands watch; Tripo P1, rig v3.0 with finger bones (FEAT.89)"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 6,
+   "id": "elven-noldor/figures/elf-warrior-male-open-hands",
+   "model": "nano-banana-2",
+   "sha256": "4a4e7321fde6d7bd51c2a6248cc6386d4f0625c8a39d4722c29dd56462bd81e6",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Meshy player-body prompts (2026-10-09), then an edit by hand for the finger rig (2026-10-22)",
+   "edit": "Keep everything exactly the same — the same elf, face, hair, clothes, cloak, colours, painted style, T-pose and black background — and change only the hands: both hands open and flat, palms facing down, all five fingers straight and spread slightly apart so each finger and the thumb are clearly separate. No fists, nothing held.",
+   "from": "elven-noldor/figures/elf-warrior-male",
+   "on": "2026-10-22",
+   "picture": "A single full-body character from head to feet in a T-pose, arms straight out to the sides, legs slightly apart, facing the viewer, realistic adult proportions (the head one eighth of the height), on a plain light grey background, nothing else in the picture, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. Style of the High Elves of Rivendell, Lindon and the Grey Havens: old, graceful and serene work, well kept through the long years. Materials: pale steel, silver-grey metal, smooth pale wood, grey and green cloth, soft leather. Colours: pale grey, white, silver-grey, soft sea green, blue-grey, muted and matte. Ornament: graceful flowing lines, shallow leaf and vine patterns at the hems, close-fitting fine mail. No spikes, no bulky plates, no gold, no flowers. Old and well kept: softened edges, faded colours, cared for, nothing broken. The character: Elf warrior, male. About 1.8 m tall. A tall, slender, beardless Elf, ageless face, long dark hair falling straight past the shoulders, grey eyes. He wears a long close-fitting coat of fine elven mail in pale silver-grey over a grey-green tunic, fine metal vambraces with leaf-shaped edges, a plain mithril circlet, grey leggings, black padded boots and a long grey-green cloak. Graceful and upright, light on his feet; the armour is fine, close and quiet, never bulky. HANDS: both hands closed into loose fists, fingers curled round as if each hand held the grip of a sword, thumb over the fingers, a round hole through each fist where a grip would pass; not open, not flat, not spread. No weapon, no scabbard, nothing in the hands."
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven knight"
+ }
+}

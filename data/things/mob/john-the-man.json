@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A burly bearded man, full body, neutral A-pose, plain background: weathered face, short brown beard, rough undyed wool tunic, rust brown hood, dark leather jerkin and belt, wool trousers, work boots, holding a long-handled iron felling axe, low-poly, muted earthy colours",
+   "build": "stocky",
+   "carries": [
+    "felling axe"
+   ],
+   "clips": [
+    "chop",
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed wool",
+    "rust brown",
+    "dark leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "john the man",
+    "names": [
+     "John the Man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "room": [
+     "John the Man is here, looking for some trees to chop down."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A burly woodcutter of the Bree-land, bearded, in a rough wool tunic, leather jerkin and work boots. He carries a long felling axe. He has a plain, sturdy working bearing with no armour.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "590c6dd6849a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking for some trees to chop down",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name match gave him a plate-armoured paladin. The room shows a man looking for trees to chop down, so he is a woodcutter."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:john-the-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "john the man"
+ }
+}

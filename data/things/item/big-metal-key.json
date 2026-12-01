@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A big thick sturdy metal key with a heavy round ring bow, a stout shaft and a large blocky toothed bit, shiny grey metal covered in many fine scratches, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "polished steel grey",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; iron or steel is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Thick and sturdy, this metal key must fit a very substantial lock. It has many scratches on its shiny surface, showing the years of use it has been through.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "big metal key",
+    "keywords": [
+     "key",
+     "big",
+     "metal"
+    ],
+    "names": [
+     "a big metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 69
+   },
+   "kit": "",
+   "look": "A thick, sturdy metal key with a heavy ring bow, a stout shaft and a large toothed bit made for a substantial lock. Its surface is still shiny but covered in many scratches from years of use.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a23c7ee77642",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thick and sturdy, this metal key must fit a very substantial lock",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.05,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thick, sturdy key for a substantial lock, shiny but scratched with years of use. It is a key kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:big-metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "big metal key"
+ }
+}

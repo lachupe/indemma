@@ -1,0 +1,37 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:crenellated-mossy-wall",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4168760,
+   "file": "Meshy_AI_Crenellated_Stone_For_1011061422_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Wall_Crenellated_Mossy.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-fort-wall",
+   "md5": "d315ee09c3170f778d0a959e87ff9b3a",
+   "recoloured": {
+    "by": "tools/meshy/recolour_glb_texture.py: base-colour texture only; stone, mesh and material untouched",
+    "original": "keep/meshy-community/crenellated-mossy-wall/before-recolour/",
+    "when": "2026-10-25",
+    "why": "The user, 2026-10-25, of the overgrown watchtower's moss near rooms 117818 and 117815 (Road to Fornost): \"This acid green on the tower has to go\". The same acid yellow-green moss is here (measured by texture); pulled to a dull dark olive."
+   },
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A short crenellated length of mossy grey stone wall (Meshy: \"Crenellated Stone For...\"): among the `ruins` kind's wall fragments (piece 1, held to 1.4 wide). 10,180 triangles as downloaded."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

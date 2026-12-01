@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "A huge gnarled dark tree shaped like a stooped giant, thick twisted trunk with two long branch arms ending in knotted twig fingers, root legs, a hollow knot face in the bark, hanging grey moss and lichen, a few dull brown leaves, side view, full body, plain grey background, low-poly, muted earthy colours",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "cast",
+    "sway"
+   ],
+   "colours": [
+    "black-brown bark",
+    "moss green",
+    "grey lichen",
+    "dead-leaf brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Nothing in the text says what Eblees looks like; he could just as well be a man or a spirit haunting the trees.",
+    "His loads are ordinary arms and armour, which may point to a humanoid."
+   ],
+   "fit": "new",
+   "height_m": 3.5,
+   "input": {
+    "key": "eblees",
+    "names": [
+     "Eblees"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable eblees",
+     "model": "treant/Tree02_FBX.fbx",
+     "notable": {
+      "archetype": "plant",
+      "height": 3.0,
+      "models": [
+       "res://assets/creatures/treant/Tree02_FBX.fbx"
+      ],
+      "role": "notable",
+      "title": "Eblees"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "The equipment that loads is random, with some restrictions. The usual junk eq he loads is: a weapon sheath a large warhammer a two-handed sword (flawless) a pair of ring mail sleeves (well-maintained) a plain cloak (well-maintained) a belt pouch a plain pair of pants (worn) a plain leather belt a water skin a leather baldric a weapon harness a pair of ring mail leggings (flawless) a pair of ring mail gloves (neglected) a pair of smooth, black boots a plain hood (flawless) a pair of soft leather boots (flawless) a pair of rigid leather boots (used) a large sack a leather backpack a metal wall shield (well-maintained) Beje and Dunadan blade appears to load quite frequently. /Kegger Iron ring a",
+     "location": "From the forest gate in the northern Vale (on the western border of Mirkwood), go 6e and 2s. It works to simply spam a bit east and then a bit south, since randoms in this area will force you into Eblees's area whether you want to go there or not.",
+     "strategy": "Once you are inside, there will be two rooms open to you: Eblees's room, and the room south of him. In Eblees's room, all directions except south lead back to Eblees. The room south of him is no-cast, but otherwise reasonably safe, since neither Eblees or the mobs he summons will follow you there. If you wander into here and cannot kill him, you will be able to leave if you wait until you hear the “moan.” This is a message something like “A low moan arises from the trees”, and when you hear this, the north, east, and west exits in Eblees's room will no longer lead back to Eblees, and you will be able to leave his area. The moan occurs every sunrise and sunset and lasts exactly one mume hour "
+    }
+   },
+   "look": "A huge old tree-spirit of the Mirkwood eaves, its trunk twisted into a stooped, man-like shape with a dark bark hide and limb-like boughs. Moss and grey lichen hang from it, and its knotted face is a hollow in the bark. It stands rooted and swaying, and lashes out with heavy branches.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "91aa59bee3fd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki's looping room, the moan that 'arises from the trees' and the summoned mobs suggest a malicious forest spirit, which the hand-chosen treant tree already hints at. A super mob with signature fights gets a new tripo model with a body that can strike."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:eblees",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "eblees"
+ }
+}

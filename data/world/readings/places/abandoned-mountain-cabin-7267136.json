@@ -1,0 +1,92 @@
+{
+ "prompt": "pr-1",
+ "place": "abandoned-mountain-cabin-7267136",
+ "space": "space:abandoned-mountain-cabin",
+ "bundle_hash": "15c4872471bf",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An abandoned mountaineers' cabin nested among high rocks, with a hatch in the corner of its rotten floor down to a dark cellar. Behind the cellar's rotten south wall a troll-dug tunnel of wet earth runs west to a dead end where the trolls keep their digging tools.",
+ "kind": "cabin",
+ "rooms": [
+  {
+   "key": "mume:1585941",
+   "name": "Abandoned Mountain Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cabin seems to be abandoned"
+  },
+  {
+   "key": "mume:7373282",
+   "name": "Dark Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The southern wall of the cellar"
+  },
+  {
+   "key": "mume:13392838",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "an underground tunnel system probably made"
+  },
+  {
+   "key": "mume:16089649",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a large tunnel going east-west"
+  },
+  {
+   "key": "mume:3671603",
+   "name": "End of Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the end of this tunnel"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7373282",
+   "exit": "up",
+   "to": "mume:1585941",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "probably leading down to the cellar"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "probably leading down to the cellar",
+   "an underground tunnel system probably made"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1585941",
+   "exit": "west",
+   "to": "In Front of a Mountain Cabin",
+   "what": "the cabin's doorway, open to the ground in front of it"
+  }
+ ],
+ "doubts": [
+  "The client's rules count the cellar as roofed with the cabin; it lies under the cabin's floor and is read under the ground (`under_rock`, built: plank walls). The vocabulary has no word for a cellar, and cave rock would be the wrong drawing for it.",
+  "MMapper's sheet draws the cellar two cells east of the cabin; the text puts it under a hatch 'in the far left corner', and Pandora draws it under the cabin.",
+  "All five rooms are flagged LIT though the text calls the cabin 'very dark' and the tunnel 'very dark': the flags stand.",
+  "The tunnel is on the cellar's floor: nothing says it climbs or drops."
+ ]
+}

@@ -1,0 +1,152 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FEAT.434 (the dialogs review page 4): the inventory and the character sheet laid out by task, on the fixture's
+# inventory and a bare character sheet, with no game.
+#
+# The inventory: wide, the doll beside the carried list and no switch; narrower than both need, one column at a time
+# behind the Equipment / Carried switch (Carried first, give mode shows Carried); the Ground drawer names its count;
+# Get all names its count and container first, the keyword dialog its keyword and container; the chooser names its
+# source in the title, "source → destination" once one is chosen, and its action by what it does (Wear here, Move
+# here, Pour here, Give N); Cancel remaining names the steps left. The loot dialog's Grab all names how many it takes,
+# fixtures not counted, under the list that scrolls. The character sheet: the lead line names the character, level
+# and class; the parts stand in the groups' order; only a part not fresh shows its dot and the freshness line names
+# the parts out of date.
+#
+#   ./run.sh --headless --script tests/inventory_layout_smoke.gd
+
+const View = preload("res://src/runtime/hud/inventory_window.gd")
+const Demo = preload("res://tests/inventory_fixture.gd")
+const Sheet = preload("res://src/runtime/hud/character_sheet_window.gd")
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	await inventory_by_width()
+	chooser_words()
+	loot_count()
+	await sheet_by_task()
+	end_test(1 if failed else 0)
+
+func inventory_by_width() -> void:
+	var view := View.new()
+	root.add_child(view)
+	Demo.new(view)
+	view.visible = true
+	await settle()
+	var least: float = view.wide_least()
+	view.fit_width(least + 40.0)
+	check(not view.narrow and not view.view_switch.visible and view.shows_equipment() and view.shows_carried(),
+		"wide: the doll beside the carried list, no switch")
+	view.fit_width(least - 40.0)
+	check(view.narrow and view.view_switch.visible, "narrower than both columns: the switch shows")
+	check(view.shows_carried() and not view.shows_equipment() and view.carried_view.button_pressed,
+		"narrow shows the carried list first")
+	view.equipment_view.pressed.emit()
+	check(view.shows_equipment() and not view.shows_carried() and view.equipment_view.button_pressed,
+		"Equipment shows the doll alone")
+	view.enter_give({"id": "linn", "name": "Linn", "word": "linn"})
+	check(view.shows_carried() and not view.shows_equipment(), "give mode shows what is carried")
+	view.leave_give()
+	view.room_button.button_pressed = true
+	check(view.wide_least() > least, "the open Room drawer needs width too")
+	view.room_button.button_pressed = false
+	view.fit_width(least + 40.0)
+	check(not view.narrow and view.shows_equipment() and view.shows_carried(), "wide again: both columns")
+
+	# The Ground drawer: labelled, its count named; its frame only while something lies there.
+	view.refresh_ground()
+	check_eq(view.ground_toggle.text, "Ground (%d) ▾" % View.count_of(view.ground_items), "the drawer names what lies there")
+	view.ground_toggle.button_pressed = false
+	view.ground_toggle.pressed.emit()
+	check(view.ground_toggle.text.ends_with("▸") and not view.ground_content.visible, "closed, the drawer says so")
+	view.ground_items.clear()
+	view.refresh_ground()
+	check(not view.ground_browser.visible and view.ground_toggle.text.begins_with("Ground (0)"), "an empty ground: no frame")
+
+	# Get all: the count and the container first; the keyword dialog the keyword and the container.
+	check_eq(View.get_all_words("Pouch", 5), "Get all 5 from Pouch", "Get all names the count and the container")
+	check_eq(View.get_all_words("Pouch", -1), "Get all from Pouch", "an unknown listing: the container only")
+	view.show_tab("used|pouch|1")
+	check(view.bulk_button.get_popup().get_item_text(0).begins_with("Get all 2 from "), "the menu says it: %s"
+		% view.bulk_button.get_popup().get_item_text(0))
+	view.open_bulk_dialog()
+	view.bulk_keyword.text = "flask"
+	view.update_bulk_preview()
+	check(view.bulk_dialog.title.begins_with("Get all flask from ") and view.bulk_dialog.ok_button_text == "Get all.flask",
+		"the keyword dialog names keyword and container: %s / %s" % [view.bulk_dialog.title, view.bulk_dialog.ok_button_text])
+	view.bulk_dialog.hide()
+
+	# Cancel remaining names what is left, apart from closing.
+	view.show_operation(true, 3)
+	check(view.cancel_button.visible and view.cancel_button.text == "Cancel remaining 3", "Cancel names the steps left")
+	view.show_operation(true, 0)
+	check_eq(view.cancel_button.text, "Stop waiting", "none left: it only stops waiting")
+	view.show_operation(false, 0)
+	check(not view.cancel_button.visible, "no operation, no Cancel")
+
+	# The chooser on a carried thing: the title names it, the line names where it goes, the action what it does.
+	view.show_tab("")
+	view.select_item(view.cell_for("inventory", 1))
+	view.open_destinations("equip")
+	check(view.destination_dialog.title == "Wear a silver ring" and view.destination_dialog.ok_button_text == "Wear here",
+		"Choose wear slot: %s / %s" % [view.destination_dialog.title, view.destination_dialog.ok_button_text])
+	check(view.destination_line.text.begins_with("Choose where a silver ring goes"), "nothing chosen yet: %s" % view.destination_line.text)
+	view.destination_list.select(0)
+	view.destination_list.item_selected.emit(0)
+	check(view.destination_line.text.begins_with("a silver ring → "), "chosen: %s" % view.destination_line.text)
+	view.destination_dialog.hide()
+	view.open_destinations("move")
+	check_eq(view.destination_dialog.ok_button_text, "Move here", "Move to… moves here")
+	view.destination_dialog.hide()
+	view.queue_free()
+
+func chooser_words() -> void:
+	check_eq(View.destination_title("pour", "a flask"), "Pour from a flask", "Pour names its source")
+	check_eq(View.destination_action("pour", 1, ""), "Pour here", "and pours here")
+	check_eq(View.destination_action("give", 3, "Give · Linn"), "Give 3 to Linn", "Give names the amount and the person")
+	check_eq(View.destination_action("give", 1, ""), "Give", "a single gift, no one chosen yet")
+
+func loot_count() -> void:
+	var dialog := LootDialog.new()
+	root.add_child(dialog)
+	var shown: Array[Dictionary] = [{"name": "a sword", "count": 2}, {"name": "a torch", "count": 1},
+		{"name": "a fountain", "count": 1, "fixture": true}]
+	dialog.show_rows("On the ground", shown)
+	check_eq(dialog.grab_all.text, "Grab all 3", "Grab all names how many it takes, no fixture")
+	check(dialog.grab_all.get_parent() != dialog.list and not dialog.scroll.is_ancestor_of(dialog.grab_all),
+		"Grab all stands under the list, not in its scroll")
+	dialog.show_rows("On the ground", [] as Array[Dictionary])
+	check_eq(dialog.grab_all.text, "Grab all", "nothing to take: no count")
+	dialog.queue_free()
+
+func sheet_by_task() -> void:
+	var sheet := Sheet.new()
+	root.add_child(sheet)
+	sheet.visible = true
+	sheet.show_sheet(null, null, {})
+	await settle()
+	check_eq(sheet.lead.text, Sheet.NONE, "nothing known: the lead is a dash")
+	check(sheet.freshness_line.text.begins_with("Not said yet:"), "the freshness line names what was never said")
+	check_eq(Sheet.lead_words("Idwar", 30, "ranger"), "Idwar · Level 30 · Ranger", "the lead names name, level, class")
+	# The order: the lead, the freshness line, who and vitals, then combat and survival, then the character.
+	var order: Array[float] = []
+	for part: String in ["who", "abilities", "fight", "person"]:
+		order.append((sheet.bodies[part] as Control).global_position.y)
+	check(sheet.lead.global_position.y < order[0] and order[0] < order[1] and order[1] < order[2] and order[2] < order[3],
+		"lead, then who, then the ability grid and the fight, then the person: %s" % [order])
+	var vitals: Control = sheet.bodies["pools"]
+	check(absf(vitals.global_position.y - order[0]) < 1.0, "the vitals beside who the character is")
+	for part: String in ["wounds", "effects", "burden"]:
+		check((sheet.bodies[part] as Control).global_position.y < order[3], "%s stands with combat and survival" % part)
+	# Only what is not fresh shows its dot.
+	sheet.set_part("fight", ["OB 100%"], "fresh")
+	sheet.set_part("purse", ["Gold 1"], "stale")
+	sheet.say_freshness()
+	check(not (sheet.dots["fight"] as Control).visible and (sheet.dots["purse"] as Control).visible,
+		"a fresh part hides its dot, a stale one shows it")
+	check(sheet.freshness_line.text.begins_with("Out of date: Purse"), "the line names what is out of date: %s" % sheet.freshness_line.text)
+	sheet.queue_free()

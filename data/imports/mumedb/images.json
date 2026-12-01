@@ -1,0 +1,338 @@
+[
+  {
+    "url": "https://mumedb.org/assets/img/bastard-sword.png",
+    "alt": "A plain bastard sword with a long straight blade and extended leather-wrapped grip",
+    "source_pages": [
+      "https://mumedb.org/item/a+bastard+sword/"
+    ],
+    "item_names": [
+      "a bastard sword"
+    ],
+    "file": "images/bastard-sword.png",
+    "content_type": "image/png",
+    "size_bytes": 2065378,
+    "sha256": "439fa908ba6f1d3ed75ab1df5770d332dea87ffdf67fb385b6060cb3b2ad9b6a"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/bejewelled-oak-staff.png",
+    "alt": "A masterwork runed oak staff crowned by a glowing blue crystal in a bronze claw",
+    "source_pages": [
+      "https://mumedb.org/item/a+bejewelled+oak+staff/"
+    ],
+    "item_names": [
+      "a bejewelled oak staff"
+    ],
+    "file": "images/bejewelled-oak-staff.png",
+    "content_type": "image/png",
+    "size_bytes": 1839419,
+    "sha256": "76344687bfd4b52d018029317f97e84081520201f1192d9679c2bb97c597559a"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/black-metal-staff.png",
+    "alt": "A heavy five-foot staff made from solid, cold black metal",
+    "source_pages": [
+      "https://mumedb.org/item/a+black+metal+staff/"
+    ],
+    "item_names": [
+      "a black metal staff"
+    ],
+    "file": "images/black-metal-staff.png",
+    "content_type": "image/png",
+    "size_bytes": 1699913,
+    "sha256": "c7527538c20cba863a6011f375d8a9b2a459632f9c6f4a44eac0649e1b9f1e71"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/black-runed-sceptre.png",
+    "alt": "A black metal sceptre with shimmering silver rune inlays",
+    "source_pages": [
+      "https://mumedb.org/item/a+black+runed+sceptre/"
+    ],
+    "item_names": [
+      "a black runed sceptre"
+    ],
+    "file": "images/black-runed-sceptre.png",
+    "content_type": "image/png",
+    "size_bytes": 1789783,
+    "sha256": "9e4f29915740a22faf4bc7555def3d5d004343766e44a31377d73dedc57f9514"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/burnished-hewing-spear.png",
+    "alt": "A burnished hewing-spear with silver inlays, winding runes, and a cruel butt spike",
+    "source_pages": [
+      "https://mumedb.org/item/a+burnished+hewing-spear/"
+    ],
+    "item_names": [
+      "a burnished hewing-spear"
+    ],
+    "file": "images/burnished-hewing-spear.png",
+    "content_type": "image/png",
+    "size_bytes": 1884699,
+    "sha256": "18951c2c4303cf3f59f8ac0324db32a655019821434f102b8d6d7e078e2c870b"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/flail.png",
+    "alt": "A plain wooden threshing flail joined by a flexible leather hinge",
+    "source_pages": [
+      "https://mumedb.org/item/a+flail/"
+    ],
+    "item_names": [
+      "a flail"
+    ],
+    "file": "images/flail.png",
+    "content_type": "image/png",
+    "size_bytes": 2326062,
+    "sha256": "5d91ff27431038b9e01dce7fd004e4cc20ac9b1e7625cec269750f1c28d957fb"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/great-warsword.png",
+    "alt": "A huge bluish two-handed warsword with glowing red runes",
+    "source_pages": [
+      "https://mumedb.org/item/a+great+warsword/"
+    ],
+    "item_names": [
+      "a great warsword"
+    ],
+    "file": "images/great-warsword.png",
+    "content_type": "image/png",
+    "size_bytes": 1915993,
+    "sha256": "c0bcba9c8bf6be61734c1bf13c1b0df1140b6c49747559f171c4c9811a185b81"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/halberd.png",
+    "alt": "A long halberd with a curved axe blade, hammer head, and sharpened spike",
+    "source_pages": [
+      "https://mumedb.org/item/a+halberd/"
+    ],
+    "item_names": [
+      "a halberd"
+    ],
+    "file": "images/halberd.png",
+    "content_type": "image/png",
+    "size_bytes": 1929329,
+    "sha256": "e096e9ed20bf13f9b8e8db6c5c57aab38d548155d628a9be9e289110d3c65226"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/heavy-warhammer.png",
+    "alt": "A heavy warhammer with a massive reinforced head and long wooden shaft",
+    "source_pages": [
+      "https://mumedb.org/item/a+heavy+warhammer/"
+    ],
+    "item_names": [
+      "a heavy warhammer"
+    ],
+    "file": "images/heavy-warhammer.png",
+    "content_type": "image/png",
+    "size_bytes": 2052939,
+    "sha256": "dce69af4161a16a713cd2e4a1c7a0dcb18e505d283de687c2f9b57aa735b7117"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/large-zaugurz-axe.png",
+    "alt": "A crude dark iron Zaugurz axe with a jagged sharpened edge",
+    "source_pages": [
+      "https://mumedb.org/item/a+large+zaugurz+axe/"
+    ],
+    "item_names": [
+      "a large Zaugurz axe"
+    ],
+    "file": "images/large-zaugurz-axe.png",
+    "content_type": "image/png",
+    "size_bytes": 2126969,
+    "sha256": "4d4dcaf9703e91592d2005d30cc980aea728cc2673a0b15e184578f8896311d6"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/massive-dwarven-waraxe.png",
+    "alt": "A massive dwarven waraxe with a gleaming curved blade and black metal shaft",
+    "source_pages": [
+      "https://mumedb.org/item/a+massive+dwarven+waraxe/"
+    ],
+    "item_names": [
+      "a massive dwarven waraxe"
+    ],
+    "file": "images/massive-dwarven-waraxe.png",
+    "content_type": "image/png",
+    "size_bytes": 2178749,
+    "sha256": "90cc1c0e75a5c458c68223a0036bafb8c6258c4531797b3e336fbed054d45308"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/poleaxe.png",
+    "alt": "A crude poleaxe with an oversized iron blade attached to a very long wooden shaft",
+    "source_pages": [
+      "https://mumedb.org/item/a+poleaxe/"
+    ],
+    "item_names": [
+      "a poleaxe"
+    ],
+    "file": "images/poleaxe.png",
+    "content_type": "image/png",
+    "size_bytes": 1845577,
+    "sha256": "334839a093f610e92b42694bf0886cb9258a760ec244e52abc831c7843f1d536"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/quarterstaff.png",
+    "alt": "A plain six-foot quarterstaff made from pale, hard wood",
+    "source_pages": [
+      "https://mumedb.org/item/a+quarterstaff/"
+    ],
+    "item_names": [
+      "a quarterstaff"
+    ],
+    "file": "images/quarterstaff.png",
+    "content_type": "image/png",
+    "size_bytes": 1663220,
+    "sha256": "ee0673e6f1d21a6b272d278ec5dba62a22db6e0f54c048b12e78c28450a826fc"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/shovel.png",
+    "alt": "A plain wooden-handled shovel with a broad, worn iron scoop",
+    "source_pages": [
+      "https://mumedb.org/item/a+shovel/"
+    ],
+    "item_names": [
+      "a shovel"
+    ],
+    "file": "images/shovel.png",
+    "content_type": "image/png",
+    "size_bytes": 1891292,
+    "sha256": "1dace336ca3b31b3b498bfad5c108399ad7addeaa333685ea7807977b25ea55f"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/steel-claymore.png",
+    "alt": "A glowing steel claymore with a leather grip and quatrefoil guard",
+    "source_pages": [
+      "https://mumedb.org/item/a+steel+claymore/"
+    ],
+    "item_names": [
+      "a steel claymore"
+    ],
+    "file": "images/steel-claymore.png",
+    "content_type": "image/png",
+    "size_bytes": 2007394,
+    "sha256": "3244d7917216fbe88ff42d3df5595ff400b6754a6c27314711f4b8d2e22c26ab"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/steel-shafted-mattock.png",
+    "alt": "A faintly glowing steel-shafted mattock with a chiselled spike and leather-wrapped grip",
+    "source_pages": [
+      "https://mumedb.org/item/a+steel-shafted+mattock/"
+    ],
+    "item_names": [
+      "a steel-shafted mattock"
+    ],
+    "file": "images/steel-shafted-mattock.png",
+    "content_type": "image/png",
+    "size_bytes": 1979765,
+    "sha256": "3bc07f989c3fbc814bc1d0d668db61bdc55cbfa38509828d7462976e6ad5622c"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/two-handed-axe.png",
+    "alt": "A two-handed axe with a polished curved steel blade, rear spike, and glossy black haft",
+    "source_pages": [
+      "https://mumedb.org/item/a+two-handed+axe/"
+    ],
+    "item_names": [
+      "a two-handed axe"
+    ],
+    "file": "images/two-handed-axe.png",
+    "content_type": "image/png",
+    "size_bytes": 2072805,
+    "sha256": "86d5f757e1d1a25b1979abf569dce0cc3aa603415e7357ee44559a2bbd1f16a6"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/two-handed-sword.png",
+    "alt": "A plain two-handed sword with a long heavy blade and simple slanted quillions",
+    "source_pages": [
+      "https://mumedb.org/item/a+two-handed+sword/"
+    ],
+    "item_names": [
+      "a two-handed sword"
+    ],
+    "file": "images/two-handed-sword.png",
+    "content_type": "image/png",
+    "size_bytes": 2327462,
+    "sha256": "e6ef29e2ef0d26abf0ebf3bc1e1b2710ebf642bb559ef0ca2ceca4d1b4d033e1"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/very-large-knotted-tree-branch.png",
+    "alt": "A huge knotted tree branch with a thick, violently splintered base",
+    "source_pages": [
+      "https://mumedb.org/item/a+very+large+knotted+tree-branch/"
+    ],
+    "item_names": [
+      "a very large knotted tree-branch"
+    ],
+    "file": "images/very-large-knotted-tree-branch.png",
+    "content_type": "image/png",
+    "size_bytes": 2283143,
+    "sha256": "dbad638ebf8a7ade4438d9041b4ab1eef53537cc5698caa1dc3af2305e08002e"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/very-large-wooden-club.png",
+    "alt": "A massive iron-weighted pine club with a long two-handed leather grip",
+    "source_pages": [
+      "https://mumedb.org/item/a+very+large+wooden+club/"
+    ],
+    "item_names": [
+      "a very large wooden club"
+    ],
+    "file": "images/very-large-wooden-club.png",
+    "content_type": "image/png",
+    "size_bytes": 2303321,
+    "sha256": "84ff0481086e22110a48dccac37ebcc3bd97ae0fd84aa2480f13955b1fc7afe0"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/war-mattock.png",
+    "alt": "A dwarven war mattock with a rune-engraved steel shaft and carved mahogany hilt",
+    "source_pages": [
+      "https://mumedb.org/item/a+war+mattock/"
+    ],
+    "item_names": [
+      "a war mattock"
+    ],
+    "file": "images/war-mattock.png",
+    "content_type": "image/png",
+    "size_bytes": 2153549,
+    "sha256": "41f81ef096c69e15bc33dec34e4a650d75b64941f98612d88aae77d080af8168"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/istari-wand.png",
+    "alt": "An ancient silver-banded oak wand crowned by a pale blue crystal in gold claws",
+    "source_pages": [
+      "https://mumedb.org/item/an+istari+wand/"
+    ],
+    "item_names": [
+      "an Istari wand"
+    ],
+    "file": "images/istari-wand.png",
+    "content_type": "image/png",
+    "size_bytes": 1737000,
+    "sha256": "b400b6e6d051edd9896eeeba1780b61811b525ee7a63b5fe6232a3295ef81e49"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/axe-of-durin.png",
+    "alt": "A dwarven great axe with gold ornament and two massive blades",
+    "source_pages": [
+      "https://mumedb.org/item/the+axe+of+durin/"
+    ],
+    "item_names": [
+      "the Axe of Durin"
+    ],
+    "file": "images/axe-of-durin.png",
+    "content_type": "image/png",
+    "size_bytes": 2507881,
+    "sha256": "681e3ddf4e48e3a0e4c35cf077d9c5b91da5a4ec3df12c649788af03e42abb08"
+  },
+  {
+    "url": "https://mumedb.org/assets/img/huge-flaming-sword.png",
+    "alt": "A massive black sword covered in red flames",
+    "source_pages": [
+      "https://mumedb.org/item/the+huge+flaming+sword/"
+    ],
+    "item_names": [
+      "the huge flaming sword"
+    ],
+    "file": "images/huge-flaming-sword.png",
+    "content_type": "image/png",
+    "size_bytes": 2479359,
+    "sha256": "9c9492e6857b72497ed99db8252632b5ff3344bfa8dad8cec6cbf23a24c6ec4d"
+  }
+]

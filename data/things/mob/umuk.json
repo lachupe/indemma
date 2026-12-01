@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "guess",
+   "brief": "A huge hunched troll with stony grey-brown warty hide, long thick arms, a heavy brow and a broad jaw, wearing a ragged hide loincloth and holding a rough wooden club. Full body, neutral stance, plain background, low-poly.",
+   "build": "huge",
+   "carries": [
+    "crude wooden club"
+   ],
+   "clips": [
+    "attack_smash"
+   ],
+   "colours": [
+    "stone grey",
+    "mud brown",
+    "dark hide",
+    "weathered wood"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 3.3,
+   "input": {
+    "key": "umuk",
+    "names": [
+     "Umuk"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A huge, hunched troll with grey-brown, stony, warty hide, a heavy brow, a broad jaw and small dull eyes. It wears only a ragged hide loincloth and carries a crude wooden club.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6e9dd5d2f44b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a troll of the Shadow, but it is drawn today with the Monk model because of a chance name match. No text describes it, so it gets the plain troll look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:umuk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "umuk"
+ }
+}

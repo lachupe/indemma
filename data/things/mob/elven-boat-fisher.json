@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A strong tall elf fisherman in a rough undyed linen shirt with rolled sleeves, sleeveless brown oiled-leather jerkin, grey trousers, tall boots, long hair tied back, holding a coiled rope fishing net, neutral A-pose, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "fishing net"
+   ],
+   "clips": [
+    "work",
+    "haul_rope",
+    "cast_net"
+   ],
+   "colours": [
+    "undyed linen",
+    "oiled leather brown",
+    "sea grey",
+    "rope tan"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven boat-fisher",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This strong-looking and hard-working elf spends most of his time on a large fishing boat or in one the shipyards. He\nhas many different tasks to perform including casting out the nets for catching fish, cleaning fish, hoisting the\nship's sails, repairing any damage done to the ship by the nasty weather often found in the Gulf, and many other jobs.",
+     "kind": "humanoid",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "An elven boat-fisher",
+     "an elven boat-fisher"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven boat-fisher is here hard at work on his boat."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Keep the elf body but drop the bow and quiver: a strong, weathered elf in a rough linen shirt with rolled sleeves, a sleeveless oiled-leather jerkin and sea boots. He carries a coiled fishing net and is busy and hard-working.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "598b7d5c6c10",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "casting out the nets for catching fish, cleaning fish, hoisting the ship's sails",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes a working fisher, sailor and shipwright, not an archer, so the hero's gear is swapped for work clothes and a net."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-boat-fisher",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven boat-fisher"
+ }
+}

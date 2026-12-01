@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "low-hillside-13468320",
+ "space": "space:low-hillside",
+ "bundle_hash": "61743b06c91b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A low, gently sloping grassy hillside of weeds and dandelions above the valley road, open on every side to the hills and the Road to the Grey Havens. Under a hidden tangle of weeds a fissure drops several feet into the rock to a narrow, scratched den with a wolverine in it, open above through the weeds.",
+ "kind": "hillside",
+ "rooms": [
+  {
+   "key": "mume:7329358",
+   "name": "Low Hillside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This hillside dips to the north and east"
+  },
+  {
+   "key": "mume:462952",
+   "name": "Narrow Den",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A broad fissure cuts several feet into the rock"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:462952",
+   "exit": "up",
+   "to": "mume:7329358",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "its upper edge filled with a dense tangle"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A broad fissure cuts several feet into the rock",
+   "its upper edge filled with a dense tangle",
+   "Below the surface, the fissure gradually"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7329358",
+   "exit": "north",
+   "to": "Road to the Grey Havens",
+   "what": "the hillside dips north to the valley road"
+  },
+  {
+   "room": "mume:7329358",
+   "exit": "east",
+   "to": "Road to the Grey Havens",
+   "what": "the hillside dips east to the road bending round a plateau"
+  },
+  {
+   "room": "mume:7329358",
+   "exit": "south",
+   "to": "Top of a Low Hill",
+   "what": "open grass up to the top of a low hill"
+  },
+  {
+   "room": "mume:7329358",
+   "exit": "west",
+   "to": "Rocky Hills",
+   "what": "open ground into barren rocky hills"
+  }
+ ],
+ "doubts": [
+  "Narrow Den has no sun flag; its text makes it a fissure open above under a tangle of weeds, read here as a pit, but a second look should check in game whether the sun reaches it (if NO_SUNDEATH it stays a pit, never a cave).",
+  "The found layer draws the den as a cave entrance, but the text describes an open crack in the rock with soil at its base, not a cave under rock: draw it as a weed-choked fissure sunk into the hillside.",
+  "The depth of the fissure is only 'several feet'; it is written as a storey, but it may be no more than a step down, and the den's sideways place under the hillside is given by nobody (MMapper draws it one cell west, which the text does not support)."
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow shallow wooden rowing boat with gently pointed ends, side view on a plain background. The hull is painted pale grey with flowing curved line patterns and rows of slender letters in matte silver, ochre gold and sage green. Two white woven reed seats sit across the hull, one at each end. Three short paddles with broad leaf-shaped blades lie inside. Matte paint, light wear.",
+   "category": "other",
+   "colours": [
+    "pale grey wood",
+    "dull silver",
+    "muted gold",
+    "sage green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The runes 'shine' in the text; they are modelled as plain paint because the client adds any effects itself.",
+    "The length is not given; about 4 m suits two seats."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and one pound"
+    },
+    "description": "This boat is long and shallow in shape, masterfully built to be both light and strong. It has been painted with bright, flowing patterns and intricate elven runes that shine in hues of silver and gold and green. Two white-painted seats, one in front and one in back, have been woven from flexible reeds and attached between the walls of the skiff. Several short-handled paddles with broad, leaf-shaped blades are to be used for steering the boat.",
+    "identify": "vessel",
+    "key": "brightly painted skiff",
+    "keywords": [
+     "skiff",
+     "boat"
+    ],
+    "names": [
+     "a brightly painted skiff"
+    ],
+    "now": {},
+    "type": "Boat",
+    "weight": 1276
+   },
+   "kit": "",
+   "look": "A long, shallow, narrow boat with smooth thin wooden walls rising to a gently pointed bow and stern. The outside is painted with flowing curved patterns and rows of slender letters in matte silver, gold and green. Two white-painted seats of woven reed span the hull, one fore and one aft. Several short paddles with broad leaf-shaped blades lie inside. It is lightly used.",
+   "material": [
+    "wood",
+    "reed",
+    "paint"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d9be0d2d11fa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long and shallow in shape, masterfully built to be both light and strong",
+   "shown": "not shown",
+   "size_m": [
+    4.0,
+    0.9,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text describes a light, strong, shallow skiff with flowing patterns, elven runes, reed seats and leaf-bladed paddles. It is a vessel, not a carried item, and needs its own model; the shining runes are kept as flat matte paint."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brightly-painted-skiff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brightly painted skiff"
+ }
+}

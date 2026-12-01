@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A stout older man castle caretaker in neutral A-pose, full body, plain background. Grizzled short beard, cropped grey-brown hair, weathered face. Long slate grey wool tunic with a brown leather belt, dark green sleeveless overcoat, sturdy brown boots, a ring of dull iron keys hanging at the belt. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "ring of iron keys"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "slate grey wool",
+    "dark green",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "No race is given; the name Grumm could suggest a dwarf or a coarse local rather than a Man of the Dúnedain."
+   ],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "bura grumm",
+    "names": [
+     "Bura Grumm"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "Bura Grumm is here looking after the Castle."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A broad, weathered castle caretaker with a grizzled beard and close-cropped grey-brown hair. He wears a long grey wool tunic belted with leather, a dark green sleeveless overcoat and sturdy boots, with a ring of iron keys at his belt. He has the plodding, watchful bearing of a man who keeps an old house.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c84ef8fff335",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking after the Castle",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is 'looking after the Castle', so he is a keeper or caretaker of the keep, dressed in the grey and green of the Dúnedain household. The monk stand-in has no archetype behind it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bura-grumm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bura grumm"
+ }
+}

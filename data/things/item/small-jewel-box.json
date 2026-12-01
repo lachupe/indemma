@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rectangular box of smooth reddish brown cherry wood with a lid, a row of tiny white gems just below the lid, larger dark green stones along the base, one dark blue stone set in the centre of the lid, side view, plain background",
+   "category": "container",
+   "colours": [
+    "reddish brown",
+    "dim white",
+    "dark green",
+    "dark blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This beautiful little box is crafted from solid cherry wood, rich in colour with a smooth finish. Tiny white gemstones line the top of the box just below the lid, while slightly larger dark green stones border the base. Upon the lid, set in the very centre, lies a dark-blue sapphire, sparking with delight.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "small jewel-box",
+    "keywords": [
+     "box"
+    ],
+    "names": [
+     "a small jewel-box"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 44
+   },
+   "kit": "",
+   "look": "A small box of smooth reddish cherry wood with a lid. A row of tiny white gems runs around the top just below the lid, and larger dark green stones border the base. A dark blue sapphire is set in the centre of the lid. The stones are dim and set flush.",
+   "material": [
+    "wood",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "56367ddf1e37",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crafted from solid cherry wood",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text names the cherry wood, the white gems, the green stones at the base and the central sapphire."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-jewel-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small jewel-box"
+ }
+}

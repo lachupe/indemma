@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A single broken stone column stump, 0.7 m thick and 2 m tall, standing on a square plinth block 1 m wide and 0.4 m tall, the column made of three stacked round drums with the top drum broken and jagged, a worn simple moulded base, one drum slightly shifted. Pale grey weathered stone, moss at the base, a little lichen, no carving. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "Mannish/Dunedain and Elven old stonework",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "sides-look-r3: ruin pieces; FEAT.178 row \"column and tower stumps\" (0.5-0.8 thick, 0.5-3 high)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A single broken column for ruin edges and interiors."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:column-stump-ruin",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-column-stump-ruin",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ee-156b-77f6-8036-388175edf3b3",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2314996,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Column_Stump_Ruin.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-column-stump-ruin",
+   "md5": "1fddf829f43fa5a3e22fb5cff82db179",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 3086 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/column-stump-ruin",
+   "sha256": "efc50b37d7bbaa24b3f22c8df5a0c8fb6aec7ea330bd7445f93c331c354bbccd",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

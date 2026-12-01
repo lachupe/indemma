@@ -1,0 +1,138 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "stated",
+   "brief": "A large hairy spider the size of a big dog, side view, full body, plain background. Eight long hairy jointed legs, dark black-brown body with dusky grey hairs, small dark eyes. Low-poly, muted dark colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "black-brown",
+    "dusky grey hair",
+    "dark olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.8,
+   "input": {
+    "key": "forest spider",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This ugly spider moves with great speed through the forest. Its eight long hairy legs help it quickly catch anything\nthat comes within range. About the size of a very large dog, it is probably something you should stay away from.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "neuter"
+    },
+    "names": [
+     "A forest spider",
+     "a forest spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A forest spider is here crawling around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A fast, ugly spider about the size of a very large dog, with eight long, hairy, jointed legs and a black-brown body. Today's spider model fits; scale it to dog size and keep its colours dark and dull.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "93ad6ad39cf7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "About the size of a very large dog",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives a dog-sized spider with eight long hairy legs, as fits the spiders of Mirkwood. The name-matched spider model shows it well."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:forest-spider",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1550980,
+   "file": "Forest_Araneid_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Forest_Araneid_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/forest-spider",
+   "md5": "dff7f99fc2d445742580e91e5d24f6f4",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on wolf spider, grey spider, huge, poisonous spider"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/forest-spider-model",
+   "sha256": "d57cc9e06c8236344ef6875c6a2b1705df6be9822fdd46641d8421faa34f69cc",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "forest spider"
+ }
+}

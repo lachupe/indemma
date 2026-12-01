@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "an-oaken-trunk-11646175",
+ "space": "space:an-oaken-trunk",
+ "bundle_hash": "419ac4a66b17",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The hollow trunk of a huge fallen oak that lies across a deep crevice in Mirkwood and serves as a tunnel over it. A walker enters it from the sloping ground before the abyss in the west, passes through its dark, damp, worn-smooth hollow, and squeezes through its narrowing eastern end out by the fallen trunk's root side.",
+ "kind": "hollow trunk",
+ "rooms": [
+  {
+   "key": "mume:14573713",
+   "name": "An Oaken Trunk",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside the dark, fallen trunk"
+  },
+  {
+   "key": "mume:7657361",
+   "name": "A Narrow Trunk",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "makes a good solid roof"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "seems to expand towards the\nwest",
+   "Inside the dark, fallen trunk"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14573713",
+   "exit": "west",
+   "to": "Sloping Ground before the Abyss",
+   "what": "the trunk's open end on the ledge by the crevice"
+  },
+  {
+   "room": "mume:7657361",
+   "exit": "east",
+   "to": "By a Huge, Fallen Oak Trunk",
+   "what": "the narrow end of the fallen hollow trunk"
+  }
+ ],
+ "doubts": [
+  "This is not a house: it is the hollow trunk of a fallen oak, a natural tunnel of wood; I wrote under_rock with natural for want of a setting for a natural wooden roof, and the drawing should model a log, not rock or a building.",
+  "The trunk crosses the deep crevice between its two outside rooms, so the drawing should lay it as a bridge over the crevice, not on level ground; which of its two rooms lies over the gap the text does not say.",
+  "Its two ends lie scattered over 4x1 cells on the forest sheet; the anchor should put the trunk across the crevice between the ledge to the west and the fallen oak's side to the east."
+ ]
+}

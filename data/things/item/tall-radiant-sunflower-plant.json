@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole tall sunflower plant lying flat, side view, plain background. A thick ridged hairy green stem with alternating rough heart-shaped serrated leaves, topped by one large flower head of yellow petals around a dark brown seed disc. Muted natural colours. Low-poly.",
+   "category": "other",
+   "colours": [
+    "golden yellow",
+    "seed brown",
+    "muted green"
+   ],
+   "condition": "new",
+   "culture": "natural",
+   "doubts": [
+    "A six-foot plant weighing four pounds is odd as a pack item; it may be meant more as a picked stalk."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This majestic flower stands over six feet tall. It is crowned with bright yellow petals encircling a disc of brown seeds. The thick, coarse, and vertically ridged stem is blanketed in a prickly layer of hair. Along the stalk, rough leaves with heart-shaped, serrated edges sprout at alternating angles, giving it a tiered, elegant appearance.",
+    "identify": "plant",
+    "key": "tall, radiant sunflower plant",
+    "keywords": [
+     "plant",
+     "sunflower",
+     "tall",
+     "flower"
+    ],
+    "names": [
+     "a tall, radiant sunflower plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A whole sunflower over six feet tall. Its thick ridged stem is covered in fine bristly hair, with rough heart-shaped serrated leaves set at alternating angles. A large head at the top has yellow petals around a brown seed disc.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8feeb399fb0e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crowned with bright yellow petals encircling a disc of brown seeds",
+   "shown": "not shown",
+   "size_m": [
+    1.9,
+    0.4,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes the height, hairy ridged stalk, heart-shaped leaves and brown seed disc. A figure would not carry it visibly, so it stays a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tall-radiant-sunflower-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tall, radiant sunflower plant"
+ }
+}

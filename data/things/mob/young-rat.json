@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "A small young rat, side view, plain background. Very pale cream fur, thin enough that pink skin shows through, pink nose, pink rounded ears, long bare pink tail, small dark eyes. Low-poly, muted tones.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite"
+   ],
+   "colours": [
+    "pale cream fur",
+    "flesh pink",
+    "dark eye black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.07,
+   "input": {
+    "key": "young rat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This young rat has very pale fur and its pink skin can be seen underneath.",
+     "kind": "multipede",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A young rat",
+     "a young rat"
+    ],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "A small rat runs about, oblivious to your presence."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Road to Grey Havens",
+     "the Road to Tharbad",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A small, young rat with very pale, thin fur through which its pink skin shows. It has a pink nose, pink ears and a long pink tail. It darts about quickly. Keep the pack Rat model and recolour it pale cream and pink, at a smaller size.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3a7289c50312",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "very pale fur and its pink skin can be seen underneath",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives very pale fur and pink skin, so the existing Rat model fits and needs only a pale recolour and a smaller scale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-rat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young rat"
+ }
+}

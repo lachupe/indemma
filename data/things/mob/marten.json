@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A pine marten, side view, full body. Long slender sinuous body on short legs, dark chestnut brown fur, creamy white throat bib, small head with pointed muzzle, small dark eyes and small rounded ears, long bushy brown tail. Low-poly, muted natural colours, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "leap",
+    "climb"
+   ],
+   "colours": [
+    "dark chestnut brown",
+    "creamy white bib",
+    "black-brown tail tip"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "marten",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The marten's small head has a pointy muzzle and small eyes and ears. It has a white bib. Most of the animal is long,\nsinuous body, completed by short legs and a bushy tail. It leaps from branch to branch with an ease that suggests it\ncould catch even a squirrel.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "a marten"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "room": []
+   },
+   "look": "A long, sinuous weasel-kin on short legs, with dark brown fur, a small head, a pointed muzzle, small eyes and ears, and a pale bib on its throat. It has a long bushy tail and moves in quick bounding leaps, as if from branch to branch.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02e3f896ce7f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has a white bib. Most of the animal is long,\nsinuous body, completed by short legs and a bushy tail.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives a long sinuous body, a white bib and a bushy tail, which the stubby Rat body cannot show. A small new beast model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:marten",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "marten"
+ }
+}

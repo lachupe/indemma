@@ -1,0 +1,114 @@
+{
+ "prompt": "pr-1",
+ "place": "jasper-s-tavern-1264774",
+ "space": "space:jasper-s-tavern",
+ "bundle_hash": "ce0ab05a500d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A stone roadside tavern on the Road to Tharbad: from the path outside its west door one enters a candlelit common room with a bar, a small inn reception to the north and a back door east. South a vine-covered trellis passage runs past a little clothing shop to a wooden stable, from which a ladder climbs to a hay loft about eight feet above the stable floor.",
+ "kind": "inn",
+ "rooms": [
+  {
+   "key": "mume:10588086",
+   "name": "Jasper's Tavern",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "sloped wooden ceiling"
+  },
+  {
+   "key": "mume:13994944",
+   "name": "The Inn at Jasper's Tavern",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this room serves as a reception area"
+  },
+  {
+   "key": "mume:1264774",
+   "name": "A Covered Path",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "overhead is covered with thick, winding vines"
+  },
+  {
+   "key": "mume:8474090",
+   "name": "Inside the Stables",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:4269171",
+   "name": "Gil's Thrift Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Wide, squatty windows placed right under the ceiling"
+  },
+  {
+   "key": "mume:3372472",
+   "name": "A Well-Stocked Hay Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Only about eight feet above the floor"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8474090",
+   "exit": "up",
+   "to": "mume:3372472",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Only about eight feet above the floor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Only about eight feet above the floor",
+   "Peering\nover the hay down into the stables",
+   "past the loft on the southern wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10588086",
+   "exit": "west",
+   "to": "Outside a Noisy Tavern",
+   "what": "the tavern's sturdy metal front door onto the pebbled path"
+  },
+  {
+   "room": "mume:10588086",
+   "exit": "east",
+   "to": "Behind Jasper's Tavern",
+   "what": "a sturdy metal back door onto the trail behind"
+  },
+  {
+   "room": "mume:8474090",
+   "exit": "east",
+   "to": "Trail by the Stables",
+   "what": "the stable door onto the trail"
+  }
+ ],
+ "doubts": [
+  "Inside the Stables carries SUNDEATH although its text is a large wooden building with a high ceiling and rafters; it is written outdoor_level by the flag, but the drawing should probably keep it a roofed stable (perhaps open through its three open windows), so check the flag in the game.",
+  "A Covered Path has terrain FOREST but its text is a built trellis passage roofed with vines between the tavern and the stables, written indoors; check whether it should be drawn as a vine-roofed pergola rather than forest.",
+  "The hay loft lies on the southern wall of the stables, eight feet up; MMapper's sheet draws it to the west, so the drawing should place it over the south side of the stable, not beside it.",
+  "All three doors of the place, including the tavern's main front door, are flagged HIDDEN, which is odd for a public tavern; a second look should check whether these doors are really secret."
+ ]
+}

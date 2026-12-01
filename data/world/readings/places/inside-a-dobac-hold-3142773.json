@@ -1,0 +1,94 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-dobac-hold-3142773",
+ "space": "space:inside-a-dobac-hold",
+ "bundle_hash": "9dace7406601",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A Dunlending hold walled by a timber palisade: two open yards of packed earth, entered by the great gate from Before the Palisade on the west and by a postern gate from the Rear of a Palisade on the east, with four round timber huts opening off them. North of the west yard is the chieftain's well-furnished hut and south of it the run-down barracks; north of the east yard the winter stores and south of it a large thatched smokehouse where families sleep.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:609765",
+   "name": "Inside a Dobac Hold",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The dwellings inside the palisade"
+  },
+  {
+   "key": "mume:11373058",
+   "name": "Chieftain's Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls are of stone and timber"
+  },
+  {
+   "key": "mume:329070",
+   "name": "Inside a Dobac Hold",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "within the timber, palisade walls"
+  },
+  {
+   "key": "mume:1934278",
+   "name": "Run-Down Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved into the wooden walls"
+  },
+  {
+   "key": "mume:14276783",
+   "name": "Winter Stores",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a cool and dry, solidly built hut"
+  },
+  {
+   "key": "mume:8996737",
+   "name": "A Thatched Smokehouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "round, timber-walled hut"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The ground underfoot is hard, packed earth",
+   "terrain:FIELD"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:609765",
+   "exit": "west",
+   "to": "Before the Palisade",
+   "what": "the great bronze gate in the palisade"
+  },
+  {
+   "room": "mume:329070",
+   "exit": "east",
+   "to": "Rear of a Palisade",
+   "what": "a heavily built postern gate in the palisade"
+  }
+ ],
+ "doubts": [
+  "The two yards are open ground (SUNDEATH) but their floor is packed earth among huts: I wrote them built for the settlement round them; the drawing may prefer natural ground inside a built palisade.",
+  "The four huts have no sun flag; their roofs (hide and stone, thatch) are taken from the text, and the Smokehouse's 'roof high above' suggests it is taller than the others.",
+  "Every hut door is flagged HIDDEN although the yards' text names each hut plainly; check whether these flags are mapper artefacts before the drawing hides the doors."
+ ]
+}

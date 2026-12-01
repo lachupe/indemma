@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain wool cloak hanging from the shoulders to just above the ankles, grey-green with neat hems and a simple dark clasp at the throat, without decoration. Shown alone, upright, back view, on a plain background.",
+   "category": "cloak",
+   "colours": [
+    "grey-green",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth and its colour are not named; wool is assumed because the cloak is warm."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elf (elf)",
+     "malindon the elven mage (elf)",
+     "wise old hobbit sage (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "plain cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "plain"
+    ],
+    "names": [
+     "a plain cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long plain cloth cloak hanging from the shoulders to just above the ankles. It fastens at the throat and has neat, well-sewn hems. It is new and undecorated.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "faa46754bbd9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the ankle length and the good sewing. It is carried by elves and a hobbit sage, so it is kept plain and common in make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain cloak"
+ }
+}

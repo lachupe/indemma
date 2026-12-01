@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain cloak reaching to the ankles, thick dull scarlet red wool, neat seams, simple dark metal clasp at the throat, heavy soft folds, plain background.",
+   "category": "cloak",
+   "colours": [
+    "dull scarlet red",
+    "dark red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "scarlet cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A large, warm cloak running from the shoulders to just above the ankles. It is well sewn of thick cloth, plain, with a simple clasp. It is new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3303f93bff85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.45,
+    0.75,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The name and text give a scarlet, ankle-length, well-sewn warm cloak. The colour is kept muted to suit the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet cloak"
+ }
+}

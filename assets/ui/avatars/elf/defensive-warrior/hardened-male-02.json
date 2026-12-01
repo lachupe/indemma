@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "elf--defensive-warrior--male--02--hardened",
+  "race": "elf",
+  "subrace": "",
+  "sex": "male",
+  "class": "defensive-warrior",
+  "variation": 2,
+  "style": "hardened",
+  "image": "assets/ui/avatars/elf/defensive-warrior/hardened-male-02.png"
+}

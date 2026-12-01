@@ -1,0 +1,508 @@
+"""Checks tools/place_by_hand.py apply (FIX.256): a spec re-applied over a hand layer never drops newer hand work.
+
+    python3 -m unittest tests/test_place_by_hand.py
+"""
+import contextlib
+import copy
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import place_by_hand as pbh  # noqa: E402
+
+TAG = "(tools/place_by_hand.py, made-up)"
+SPEC = {"name": "made-up", "who": "the user", "queries": [],
+        "rooms": [{"room": "map:1", "frame": "space:s", "at": [2.5, 3, 0], "size": [0.5, 1],
+                   "evidence": "R: east half"}],
+        "spaces": {"space:s2": {"rooms": ["map:1"], "display": "miniature", "evidence": "S: a miniature"}}}
+
+
+def layer_of(path):
+    with open(path) as handle:
+        return json.load(handle)
+
+
+class MadeUpLayer(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "layout_hand.json")
+        with open(self.path, "w") as handle:
+            json.dump({"schema": 4, "world": "mume", "rooms": {}, "spaces": {}}, handle)
+        self.saved = (pbh.LAYER, pbh.stable_keys, pbh.APPLIED, pbh.bases, pbh.guard, pbh.probe)
+        pbh.LAYER = self.path
+        pbh.stable_keys = lambda ids: {id: "mume:" + id for id in ids} | {"1": "mume:1"}
+        pbh.APPLIED = os.path.join(self.dir.name, "applied")
+        # The layout's base of each room (tools/place_by_hand_probe.gd `base`), and no lost line or clash once written.
+        pbh.bases = lambda ids: {id: {"base": [int(id) + 1, 3, 0], "frame": "space:s"} for id in ids}
+        pbh.guard = lambda spec: []
+        # The layout's dead lines of the spaces' rooms (tools/place_by_hand_probe.gd `dead`): none, unless a test says.
+        self.dead = {}
+        pbh.probe = lambda ids: {"rooms": {id: {"dead": self.dead.get(id, [])} for id in ids}}
+
+    def tearDown(self):
+        pbh.LAYER, pbh.stable_keys, pbh.APPLIED, pbh.bases, pbh.guard, pbh.probe = self.saved
+        self.dir.cleanup()
+
+    def apply(self, force=False):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply(copy.deepcopy(SPEC), "", False, force)
+        return out.getvalue()
+
+    def apply_spec(self, spec, force=False):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply(copy.deepcopy(spec), "", False, force)
+        return out.getvalue()
+
+    def test_first_apply_and_a_plain_re_apply_refuse_nothing(self):
+        self.assertNotIn("refused", self.apply())
+        first = layer_of(self.path)
+        self.assertTrue(first["rooms"]["mume:1"]["local"]["evidence"].endswith(TAG))
+        self.assertNotIn("refused", self.apply())
+        self.assertEqual(layer_of(self.path), first)
+
+    def test_a_line_a_hand_rewrote_is_kept_without_force(self):
+        self.apply()
+        layer = layer_of(self.path)
+        layer["rooms"]["mume:1"]["local"]["at"] = [9, 9, 0]
+        layer["rooms"]["mume:1"]["local"]["evidence"] = "a later hand note (the user, 2026-10-22)"
+        layer["spaces"]["space:s2"]["frame"] = {"base": [1, 1, 0]}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        report = self.apply()
+        self.assertIn("rooms mume:1 local", report)
+        self.assertIn("spaces space:s2", report)
+        kept = layer_of(self.path)
+        self.assertEqual(kept["rooms"]["mume:1"]["local"], layer["rooms"]["mume:1"]["local"])
+        self.assertEqual(kept["spaces"]["space:s2"], layer["spaces"]["space:s2"])
+        # what the hand did not touch is still the spec's to rewrite
+        self.assertEqual(kept["rooms"]["mume:1"]["size"]["cells"], [0.5, 1.0])
+
+    def test_force_takes_them(self):
+        self.apply()
+        layer = layer_of(self.path)
+        layer["rooms"]["mume:1"]["local"]["evidence"] = "a later hand note"
+        layer["spaces"]["space:s2"]["frame"] = {"base": [1, 1, 0]}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.assertNotIn("refused", self.apply(force=True))
+        taken = layer_of(self.path)
+        self.assertTrue(taken["rooms"]["mume:1"]["local"]["evidence"].endswith(TAG))
+        self.assertEqual(taken["spaces"]["space:s2"]["frame"], {"base": [1, 1, 0]})  # FIX.681: a key the line does not name stays
+
+    def test_an_entry_a_hand_removed_is_not_brought_back(self):
+        self.apply()
+        layer = layer_of(self.path)
+        del layer["spaces"]["space:s2"]
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.assertIn("spaces space:s2", self.apply())
+        self.assertNotIn("space:s2", layer_of(self.path)["spaces"])
+
+    def test_into_a_rekey_wrote_is_kept_and_an_unchanged_re_apply_is_a_no_op(self):
+        spec = copy.deepcopy(SPEC)
+        spec["spaces"]["space:s2"]["front"] = "mume:1 west"
+        self.apply_spec(spec)
+        layer = layer_of(self.path)
+        layer["spaces"]["space:s2"]["into"] = "mume:2"
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        report = self.apply_spec(spec)
+        self.assertNotIn("refused", report)
+        self.assertEqual(layer_of(self.path)["spaces"]["space:s2"]["into"], "mume:2")
+
+    def test_a_field_the_spec_no_longer_states_is_put_back_and_listed(self):
+        self.apply()
+        spec = copy.deepcopy(SPEC)
+        del spec["rooms"][0]["size"]
+        report = self.apply_spec(spec)
+        self.assertIn("rooms mume:1 size (dropped)", report)
+        self.assertIn("size", layer_of(self.path)["rooms"]["mume:1"])
+        self.assertNotIn("(dropped)", self.apply_spec(spec, force=True))
+        self.assertNotIn("size", layer_of(self.path)["rooms"]["mume:1"])
+
+    def test_force_keeps_the_fields_a_spec_does_not_name(self):
+        # A space whose rooms, note, floor and name came from retired Pandora (plain hand-layer fields now), as MAPEDIT.79's.
+        layer = layer_of(self.path)
+        layer["spaces"]["space:s2"] = {"rooms": ["map:1", "map:2"], "note": "kept", "floor": 3, "name": "Barrow",
+                                       "display": "miniature", "origin": "hand", "evidence": "old " + TAG}
+        layer["rooms"]["mume:1"] = {"name": "Barrow door", "note": "mine"}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        spec = copy.deepcopy(SPEC)
+        spec["spaces"]["space:s2"] = {"display": "miniature", "evidence": "S: a miniature"}
+        for force in (False, True):
+            self.apply_spec(spec, force=force)
+            space = layer_of(self.path)["spaces"]["space:s2"]
+            for field in ("rooms", "note", "floor", "name"):
+                self.assertEqual(space[field], layer["spaces"]["space:s2"][field], (force, field))
+            self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["note"], "mine")
+            self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["name"], "Barrow door")
+
+    def test_force_keeps_what_another_wrote_on_a_space_the_spec_takes_over(self):
+        # FIX.593: a forced apply over a space an earlier tool wrote took its way in (the Dunland village) and its model at
+        # the stairwell (the catacomb at 4574), which the spec never named.
+        layer = layer_of(self.path)
+        layer["spaces"]["space:s2"] = {"rooms": ["map:1"], "display": "miniature", "front": "mume:9 west",
+                                       "stairwell_model": "res://x.glb", "origin": "hand", "evidence": "arrows (other tool)"}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        spec = copy.deepcopy(SPEC)
+        spec["spaces"]["space:s2"] = {"rooms": ["map:1"], "display": "instance", "evidence": "S: an instance"}
+        self.apply_spec(spec, force=True)
+        space = layer_of(self.path)["spaces"]["space:s2"]
+        self.assertEqual((space["display"], space["front"], space["stairwell_model"]), ("instance", "mume:9 west", "res://x.glb"))
+
+    def test_a_specs_space_takes_its_rooms_dead_lines_out(self):
+        # FIX.593: MAPEDIT.854's legend homes left their rooms' places in Rivendell's frame, lost on every load.
+        layer = layer_of(self.path)
+        layer["rooms"]["mume:1"] = {"local": {"space": "space:old", "at": [1, 1, 0], "evidence": "FIX.52 (other spec)"},
+                                    "boundaries": {"north": "rock"}}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.dead = {"1": [{"field": "local", "frame": "space:old", "reason": "room_not_in_frame"}]}
+        spec = copy.deepcopy(SPEC)
+        spec["rooms"] = []
+        out = self.apply_spec(spec)
+        room = layer_of(self.path)["rooms"]["mume:1"]
+        self.assertNotIn("local", room)
+        self.assertEqual(room["boundaries"], {"north": "rock"})
+        self.assertIn("took out 1 older lines", out)
+
+    def test_check_accepts_float_and_string_watch_ids(self):
+        self.assertEqual([pbh.room_id(value) for value in (8172, 8172.0, "8172", "8172.0", "map:8172")], ["8172"] * 5)
+        asked = []
+        saved = pbh.probe
+        pbh.probe = lambda ids: (asked.append(ids), {"rooms": {}, "spaces": {}, "warnings": []})[1]
+        try:
+            with self.assertRaises(KeyError):
+                pbh.check({"rooms": [], "watch": [8172.0, "9", 3]}, "")
+        finally:
+            pbh.probe = saved
+        self.assertEqual(asked, [{"8172", "9", "3"}])
+
+    # FIX.407: what a spec's applies wrote is listed (pbh.APPLIED), so an entry new to an applied spec is added while an entry a
+    # hand removed is still refused.
+    def extended(self):
+        spec = copy.deepcopy(SPEC)
+        spec["spaces"]["space:s3"] = {"rooms": ["map:2"], "display": "miniature", "evidence": "S3: a second miniature"}
+        spec["rooms"][0]["fields"] = {"house_model": "res://made-up.glb"}
+        spec["rooms"].append({"room": "map:2", "frame": "space:s", "at": [4.5, 3, 0],
+                              "evidence": "R2: a new line"})
+        return spec
+
+    def test_entries_new_to_an_applied_spec_are_added_without_force(self):
+        self.apply()
+        out = self.apply_spec(self.extended())
+        self.assertNotIn("refused", out)
+        layer = layer_of(self.path)
+        self.assertIn("space:s3", layer["spaces"])
+        self.assertEqual(layer["rooms"]["mume:1"].get("house_model"), "res://made-up.glb")
+        self.assertIn("local", layer["rooms"]["mume:2"])
+        self.assertIn("spaces space:s3", pbh.written_by(SPEC))
+
+    def test_a_hand_removal_is_refused_beside_an_added_entry(self):
+        self.apply()
+        layer = layer_of(self.path)
+        del layer["spaces"]["space:s2"]
+        layer["rooms"]["mume:1"]["local"]["grow"] = "ne"
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        out = self.apply_spec(self.extended())
+        self.assertIn("spaces space:s2", out)
+        self.assertNotIn("space:s3", out.split("wrote")[0])
+        layer = layer_of(self.path)
+        self.assertNotIn("space:s2", layer["spaces"])
+        self.assertIn("space:s3", layer["spaces"])
+        self.assertEqual(layer["rooms"]["mume:1"]["local"].get("grow"), "ne")
+
+    def test_a_spec_applied_before_the_list_keeps_fix_256s_rule(self):
+        self.apply()
+        os.remove(os.path.join(pbh.APPLIED, "made-up.json"))
+        out = self.apply_spec(self.extended())
+        self.assertIn("spaces space:s3", out)
+        self.assertNotIn("space:s3", layer_of(self.path)["spaces"])
+
+    def test_drift_and_a_dry_run_list_nothing_as_written(self):
+        pbh.drift(copy.deepcopy(SPEC), "")
+        with contextlib.redirect_stdout(io.StringIO()):
+            pbh.apply(copy.deepcopy(SPEC), "", True)
+        self.assertIsNone(pbh.written_by(SPEC))
+
+    def test_drift_lists_where_layer_and_spec_disagree_and_leaves_the_layer(self):
+        self.apply()
+        layer = layer_of(self.path)
+        layer["rooms"]["mume:1"]["local"]["grow"] = "ne"
+        layer["spaces"]["space:s2"]["frame"] = {"base": [1, 1, 0]}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        with open(self.path) as handle:
+            text = handle.read()
+        self.assertEqual(sorted(pbh.drift(copy.deepcopy(SPEC), "")),
+                         [("differs", "rooms", "mume:1", "local")])  # FIX.681: the space's `frame` is no drift
+        with open(self.path) as handle:
+            self.assertEqual(handle.read(), text)
+        self.assertEqual(pbh.LAYER, self.path)
+
+    def test_was_is_the_layouts_base_never_a_line_or_spec_of_its_own(self):
+        # FIX.501: `was` is the room's base as the layout gives it (RoomPositions.base_cell()), not an earlier line's `was`
+        # nor its `at` (MAPEDIT.569 wrote the Blue Mountains stair's old `at` as its base, and the line was lost at once).
+        with open(self.path, "w") as handle:
+            json.dump({"schema": 4, "world": "mume", "spaces": {}, "rooms": {"mume:1": {"local": {
+                "at": [2, 3, 0], "was": [2, 5, 0], "space": "space:s", "origin": "hand", "evidence": "earlier"}}}}, handle)
+        self.apply_spec(copy.deepcopy(SPEC), force=True)
+        self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["local"]["was"], [2.0, 3.0, 0.0])
+
+    def test_a_lines_frame_is_the_spaces_id_as_the_layer_keys_it(self):
+        # FIX.501: a space renamed in data/overlays/space_ids.json (space:mume:6745393 -> space:camp-in-the-rolling-hills) takes
+        # its rooms' lines along; they named the old id and were lost
+        ids = os.path.join(self.dir.name, "space_ids.json")
+        with open(ids, "w") as handle:
+            json.dump({"ids": {"space:mume:9": "space:camp"}}, handle)
+        saved = pbh.IDS
+        pbh.IDS = ids
+        pbh.bases = lambda wanted: {id: {"base": [1, 3, 0], "frame": "space:camp"} for id in wanted}
+        try:
+            spec = copy.deepcopy(SPEC)
+            spec["rooms"][0]["frame"] = "space:map:9"
+            spec["spaces"] = {}
+            saved_keys = pbh.stable_keys
+            pbh.stable_keys = lambda wanted: {id: "mume:" + id for id in wanted} | {"1": "mume:1"}
+            self.apply_spec(spec)
+            pbh.stable_keys = saved_keys
+        finally:
+            pbh.IDS = saved
+        self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["local"]["space"], "space:camp")
+
+    def test_a_was_a_spec_states_is_ignored(self):
+        # The specs written before FIX.501 still state `was`; the layout's base wins over it.
+        spec = copy.deepcopy(SPEC)
+        spec["rooms"][0]["was"] = [7, 7, 0]
+        self.apply_spec(spec)
+        self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["local"]["was"], [2.0, 3.0, 0.0])
+
+    def test_a_line_read_in_another_frame_is_refused(self):
+        pbh.bases = lambda ids: {id: {"base": [1, 1, 0], "frame": ""} for id in ids}
+        with self.assertRaises(SystemExit):
+            self.apply()
+
+    def test_lines_left_lost_or_clashing_put_the_layer_back(self):
+        with open(self.path) as handle:
+            text = handle.read()
+        pbh.guard = lambda spec: ["clash: Narrow Pier (110713) and Shallow Shoreline (110704) at 51, -87, 0 in the world"]
+        with self.assertRaises(SystemExit):
+            self.apply()
+        with open(self.path) as handle:
+            self.assertEqual(json.loads(handle.read()), json.loads(text))
+
+    def test_an_older_spec_never_takes_a_newer_line_even_forced(self):
+        """FIX.560: a package applies every spec it changed with --force; an older spec re-applied after a newer one took the
+        newer's line (the castle keep's model, 2026-11-18). Forced or not, a line newer than the spec stays; a newer spec
+        takes an older one's line."""
+        def spec(name, date, display):
+            return {"name": name, "who": "the user, %s" % date, "rooms": [],
+                    "spaces": {"space:s2": {"rooms": ["map:1"], "display": display, "evidence": name}}}
+        self.apply_spec(spec("old", "2026-11-07", "miniature"), force=True)
+        self.apply_spec(spec("new", "2026-11-16", "instance"), force=True)
+        self.assertTrue(layer_of(self.path)["spaces"]["space:s2"]["evidence"].endswith("(tools/place_by_hand.py, new)"))
+        report = self.apply_spec(spec("old", "2026-11-07", "miniature"), force=True)
+        self.assertIn("spaces space:s2 (newer: 2026-11-16", report)
+        held = layer_of(self.path)["spaces"]["space:s2"]
+        self.assertEqual((held["display"], held["evidence"][-len("new)"):]), ("instance", "new)"))
+
+    def test_a_newer_hand_note_on_a_specs_own_line_stays_forced(self):
+        """FIX.560: a hand note that added a model and its way in to a line of an old spec (the Eregion tent camp, 11-17, on
+        a space of arrows.json, 10-10) is kept when that spec is forced again."""
+        old = dict(copy.deepcopy(SPEC), who="the user, 2026-10-10")
+        self.apply_spec(old, force=True)
+        layer = layer_of(self.path)
+        layer["spaces"]["space:s2"]["model"] = "res://camp.glb"
+        layer["spaces"]["space:s2"]["portals"] = {"mume:1 east": {"evidence": "a hand note (the user, 2026-11-17)"}}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.assertIn("spaces space:s2 (newer: 2026-11-17", self.apply_spec(old, force=True))
+        self.assertEqual(layer_of(self.path)["spaces"]["space:s2"]["model"], "res://camp.glb")
+
+    def test_only_foreign_work_of_the_specs_day_or_later_is_kept(self):
+        spec = {"name": "me", "who": "the user, 2026-11-07"}
+        mine = "a line (the user, 2026-11-07) (tools/place_by_hand.py, me)"
+        self.assertIsNone(pbh.newer({"evidence": mine, "frame": {"base": [1, 1, 0]}}, {"evidence": mine}, spec))
+        self.assertIsNone(pbh.newer({"evidence": "undated hand note"}, {"evidence": mine}, spec))
+        self.assertIsNone(pbh.newer({"evidence": "older (the user, 2026-10-01)"}, {"evidence": mine}, spec))
+        self.assertEqual(pbh.newer({"evidence": mine + " a hand note (the user, relayed 2026-11-07)"}, {"evidence": mine}, spec),
+                         "2026-11-07")
+        self.assertEqual(pbh.newer({"evidence": mine, "portals": {"k": {"evidence": "hand, 2026-11-17"}}}, {"evidence": mine}, spec),
+                         "2026-11-17")
+
+    def test_an_interrupted_apply_leaves_the_layer_as_it_was(self):
+        """FIX.567: the layer is written part-way (the spec's lines out) while the probes run; whatever stops the apply
+        there, a failure, an interrupt or a kill, must not leave other lines of the spec gone."""
+        spec = copy.deepcopy(SPEC)
+        spec["rooms"].append({"room": "map:2", "frame": "space:s", "at": [4.5, 3, 0], "size": [0.5, 1], "evidence": "R2: east half"})
+        self.apply_spec(spec)
+        with open(self.path) as handle:
+            text = handle.read()
+        for stop in (KeyboardInterrupt, SystemExit, RuntimeError):
+            def die(ids, stop=stop):
+                raise stop()
+            pbh.stable_keys = die
+            with self.assertRaises(stop):
+                self.apply_spec(spec)
+            with open(self.path) as handle:
+                self.assertEqual(handle.read(), text)
+            self.assertFalse(os.path.exists(pbh.backup_path()))
+            pbh.stable_keys = lambda ids: {id: "mume:" + id for id in ids}
+
+    def test_the_next_apply_puts_back_what_a_killed_one_left(self):
+        spec = copy.deepcopy(SPEC)
+        self.apply_spec(spec)
+        with open(self.path) as handle:
+            text = handle.read()
+        with open(pbh.backup_path(), "w") as handle:  # a kill: the half written file and the backup beside it
+            handle.write(text)
+        with open(self.path, "w") as handle:
+            json.dump({"schema": 4, "world": "mume", "rooms": {}, "spaces": {}}, handle)
+        self.apply_spec(spec)
+        self.assertEqual(layer_of(self.path), json.loads(text))
+        self.assertFalse(os.path.exists(pbh.backup_path()))
+
+    def test_a_one_line_spec_change_changes_only_that_room(self):
+        spec = copy.deepcopy(SPEC)
+        for number in (2, 3):
+            spec["rooms"].append({"room": "map:%d" % number, "frame": "space:s", "at": [4.5, number, 0], "size": [0.5, 1],
+                                  "evidence": "R%d: east half" % number})
+        self.apply_spec(spec)
+        first = layer_of(self.path)
+        self.apply_spec(spec)
+        self.assertEqual(layer_of(self.path), first)  # unchanged spec: nothing changes
+        spec["rooms"][2]["at"] = [4.5, 7, 0]
+        self.apply_spec(spec)
+        after = layer_of(self.path)
+        changed = [id for id in set(first["rooms"]) | set(after["rooms"]) if first["rooms"].get(id) != after["rooms"].get(id)]
+        self.assertEqual(changed, ["mume:3"])
+        self.assertEqual(after["spaces"], first["spaces"])
+
+    def full_space(self):
+        layer = layer_of(self.path)
+        layer["spaces"]["space:s2"] = {"rooms": ["map:1", "map:2"], "display": "instance", "front": "mume:9 west",
+                                       "icon": "castle", "town_gate": "mume:9", "origin": "hand", "number": 7,
+                                       "evidence": "months of the user's work (2026-09-25)"}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        return copy.deepcopy(layer["spaces"]["space:s2"])
+
+    def test_a_line_with_only_remove_and_evidence_edits_only_those_keys(self):
+        # FIX.681: Fornost Erain lost display, front, icon, gate and its evidence to such a line.
+        held = self.full_space()
+        spec = dict(copy.deepcopy(SPEC), who="the user, 2026-11-28")
+        spec["spaces"]["space:s2"] = {"remove": ["map:2"], "evidence": "S: a cellar out"}
+        self.apply_spec(spec, force=True)
+        space = layer_of(self.path)["spaces"]["space:s2"]
+        self.assertEqual(space["remove"], ["mume:2"])
+        for key in ("rooms", "display", "front", "icon", "town_gate", "number"):
+            self.assertEqual(space[key], held[key], key)
+        self.assertTrue(space["evidence"].startswith(held["evidence"]))
+        self.assertEqual(space["evidence"].count("S: a cellar out"), 1)
+        self.assertTrue(space["evidence"].endswith(TAG))
+
+    def test_a_re_apply_does_not_repeat_the_evidence_line(self):
+        self.full_space()
+        spec = dict(copy.deepcopy(SPEC), who="the user, 2026-11-28")
+        spec["spaces"]["space:s2"] = {"remove": ["map:2"], "evidence": "S: a cellar out"}
+        self.apply_spec(spec, force=True)
+        once = layer_of(self.path)
+        self.apply_spec(spec, force=True)
+        self.assertEqual(layer_of(self.path), once)
+
+    def test_replace_writes_the_whole_record(self):
+        self.full_space()
+        spec = dict(copy.deepcopy(SPEC), who="the user, 2026-11-28")
+        spec["spaces"]["space:s2"] = {"display": "miniature", "replace": True, "evidence": "S: whole"}
+        self.apply_spec(spec, force=True)
+        space = layer_of(self.path)["spaces"]["space:s2"]
+        self.assertEqual(space["display"], "miniature")
+        for key in ("front", "icon", "town_gate", "replace"):
+            self.assertNotIn(key, space, key)
+        self.assertNotIn("months", space["evidence"])
+
+    def test_an_apply_that_would_drop_display_or_evidence_exits_naming_the_space(self):
+        held = self.full_space()
+        self.assertEqual(pbh.lost_from_space(held, {"rooms": [], "evidence": "other"}), ["display", "front", "evidence"])
+        self.assertEqual(pbh.lost_from_space(held, dict(held, evidence=held["evidence"] + "; more")), [])
+        spec = dict(copy.deepcopy(SPEC), who="the user, 2026-11-28")
+        spec["spaces"]["space:s2"] = {"remove": ["map:2"], "evidence": "S: a cellar out"}
+        before = layer_of(self.path)
+        saved = pbh.merged_space
+        pbh.merged_space = lambda held, written: written  # the old whole replace
+        try:
+            with self.assertRaises(SystemExit) as stop:
+                self.apply_spec(spec, force=True)
+        finally:
+            pbh.merged_space = saved
+        self.assertIn("space:s2", str(stop.exception))
+        self.assertEqual(layer_of(self.path), before)
+
+    def test_the_one_rule(self):
+        mine = {"at": [1, 1, 0], "evidence": "x " + TAG}
+        self.assertFalse(pbh.refuses(None, mine, TAG, False))
+        self.assertTrue(pbh.refuses(None, mine, TAG, True))
+        self.assertFalse(pbh.refuses(mine, {"at": [2, 2, 0], "evidence": "y " + TAG}, TAG, True))
+        self.assertTrue(pbh.refuses(dict(mine, evidence="hand"), mine, TAG, True))
+        self.assertTrue(pbh.refuses(dict(mine, grow="ne"), mine, TAG, True))
+        self.assertTrue(pbh.refuses(["no evidence"], ["changed"], TAG, True))
+
+
+class StripOwn(unittest.TestCase):
+    """FIX.435: re-applying a spec takes out only what it alone wrote; a space another spec made and this one amended stays (the
+    legend homes' re-apply deleted space:elven-village, made by grey-havens, 2026-11-09)."""
+
+    def test_a_space_another_spec_made_stays(self):
+        made = "made by hand (tools/place_by_hand.py, grey-havens)"
+        layer = {"spaces": {"space:village": {"evidence": made + "; amended (tools/place_by_hand.py, legend-homes)"},
+                            "space:own": {"evidence": "a home (tools/place_by_hand.py, legend-homes)"}},
+                 "rooms": {}}
+        pbh.strip_own(layer, {"name": "legend-homes"})
+        self.assertIn("space:village", layer["spaces"])
+        self.assertNotIn("space:own", layer["spaces"])
+
+
+class FrontPortalModel(unittest.TestCase):
+    """A place's main way takes its model from the space's own `model`: the layout reads no `model` on the front portal
+    (SpaceSchema.front_said()). Twelve places stood with no model drawn for it (2026-11-18)."""
+
+    def test_a_model_on_the_front_portal_is_named(self):
+        spec = {"name": "made-up", "spaces": {
+            "space:a": {"front": "map:1 north", "portals": {"map:1 north": {"at": [1.0, 2.0], "model": "res://m.glb"}}},
+            "space:b": {"front": "map:2 east", "model": "res://m.glb", "portals": {"map:2 east": {"at": [1.0, 2.0]}}},
+            "space:c": {"front": "map:3 east", "portals": {"map:4 west": {"model": "res://m.glb"}}}}}
+        self.assertEqual(pbh.front_models(spec), ["space:a"])
+
+    def test_apply_refuses_it(self):
+        spec = {"name": "made-up", "spaces": {"space:a": {"front": "map:1 north", "evidence": "E",
+                                                         "portals": {"map:1 north": {"model": "res://m.glb"}}}}}
+        with self.assertRaises(SystemExit) as stop:
+            pbh.apply(spec, "", True)
+        self.assertIn("space:a", str(stop.exception))
+
+    def test_no_spec_and_no_layer_entry_keeps_one(self):
+        folder = os.path.join(ROOT, "tools", "place_by_hand")
+        wrong = []
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".json"):
+                with open(os.path.join(folder, name)) as handle:
+                    spec = json.load(handle)
+                if isinstance(spec, dict):
+                    wrong += ["%s %s" % (name, id) for id in pbh.front_models(spec)]
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json")) as handle:
+            wrong += ["layout_hand.json %s" % id for id in pbh.front_models(json.load(handle))]
+        self.assertEqual(wrong, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

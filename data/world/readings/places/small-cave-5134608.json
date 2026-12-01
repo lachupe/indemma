@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "small-cave-5134608",
+ "space": "space:small-cave-5",
+ "bundle_hash": "930260024828",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small cave reached by a way down through a door on the tallest hill, the Barrow on the Hills; a little light falls into the round, damp cave from above. A smooth, cylindrical black-stone tunnel runs west from it into a muddy natural tunnel where orc shamans keep guard, and ends in a domed cave of black crystals round a corrupted sacrificial altar.",
+ "kind": "cave shrine",
+ "rooms": [
+  {
+   "key": "mume:7274456",
+   "name": "Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cave is dark and small."
+  },
+  {
+   "key": "mume:9703641",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of the tunnel are made"
+  },
+  {
+   "key": "mume:16764638",
+   "name": "Black Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this underground natural\ntunnel"
+  },
+  {
+   "key": "mume:3340316",
+   "name": "Black Altar",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Jagged black crystals line the walls"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The cave opens into a\ntunnel to the west.",
+   "The tunnel continues to the west"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7274456",
+   "exit": "up",
+   "to": "Barrow on the Hills",
+   "what": "a door in a hole overhead on the hilltop, where a little light comes down"
+  }
+ ],
+ "doubts": [
+  "The way up to the Barrow on the Hills is a door overhead through which a little light enters; how deep the cave lies under the hilltop is not said and is left open.",
+  "The Small Cave and the Dark Tunnel are perfectly round, smooth-walled and cylindrical, which may mean they were bored rather than natural; the text never says either, so a second look should decide hewn or natural.",
+  "The Black Altar is a natural domed cave with inscribed runes on its lower walls; it is written natural, and the carvings should be drawn as marks on natural rock.",
+  "The upper room outside is called a barrow, but nothing inside reads as a burial chamber; check whether the cave is meant to be a barrow's crypt."
+ ]
+}

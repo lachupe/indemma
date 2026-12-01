@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short plant with one wide-petalled muted purple flower on a stem, broad green leaves at the base, several large pale tan bulbs on slender stalks, whole plant pulled up, laid flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "muted purple",
+    "leaf green",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say where the bulbs grow from; they are shown on stalks near the base."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The flower is under ten inches tall, with a wide-petaled purple bloom. The leaves, growing at its base, are wide and near three inches long, and several large bulbs grow off of slender stalks.",
+    "identify": "plant",
+    "key": "short flower, with a purple bloom",
+    "keywords": [
+     "flower",
+     "purple",
+     "plant"
+    ],
+    "names": [
+     "a short flower, with a purple bloom"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A short plant under ten inches tall with one wide-petalled purple bloom on a stem. Broad leaves about three inches long grow at its base, and several large bulbs hang from slender stalks.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78484096322c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with a wide-petaled purple bloom",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives its height, the wide purple bloom, the broad base leaves and the bulbs on slender stalks. It is a picked plant kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:short-flower-with-a-purple-bloom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "short flower, with a purple bloom"
+ }
+}

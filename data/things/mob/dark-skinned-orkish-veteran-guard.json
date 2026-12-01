@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A squat broad creature with dark brown skin and a scarred flat-nosed face, crude black iron cap, dented iron mail over brown leather, notched curved sword in hand, full body, neutral A-pose, plain background.",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "swart dark brown",
+    "dull black iron",
+    "scuffed leather brown",
+    "rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "dark-skinned orkish veteran guard",
+    "names": [
+     "A dark-skinned orkish veteran guard"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Pale_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A dark-skinned orkish veteran guard is on sentry here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A squat, broad orc veteran with dark swart-brown skin, an old scarred face and a flat nose. He wears dented black iron mail over leather and a crude iron cap, and holds a notched scimitar. He stands like a seasoned sentry. Reskin the pale Meshy orc to dark brown and give it worn black iron.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e96807eb009a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark-skinned orkish veteran guard is on sentry here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name says dark-skinned and veteran, which contradicts the pale Meshy orc drawn today. The body fits, but the skin and gear must change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-skinned-orkish-veteran-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark-skinned orkish veteran guard"
+ }
+}

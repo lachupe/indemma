@@ -1,0 +1,154 @@
+{
+ "prompt": "pr-1",
+ "place": "angmar-mound",
+ "space": "space:entrance-to-an-angmar-burial-mound",
+ "bundle_hash": "3156ebff89b8",
+ "reader": "claude-opus-5-5, in this session, one pass a place",
+ "read_on": "2026-10-02",
+ "summary": "A burial mound of Angmar inside a small black hill that is no natural hill: a round, rune-walled chamber in its centre, a stone trapdoor down to a guarded room, and a dark tunnel west to the portal of a war-leader's grave. The grave behind the portal is a false one whose floor gives way; the true grave lies behind a hidden door to the north, and the climb down under its sarcophagus leads into a natural cave that runs round to the pit under the false grave.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "mume:14167223",
+   "name": "Entrance to an Angmar Burial Mound",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "into the centre of the hill"
+  },
+  {
+   "key": "mume:6174688",
+   "name": "Inside an Angmar Burial Mound",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "as the room above"
+  },
+  {
+   "key": "mume:6615565",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The tunnel is very dark and narrow"
+  },
+  {
+   "key": "mume:8624503",
+   "name": "Before a Portal",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A huge stone-portal can be seen"
+  },
+  {
+   "key": "mume:13497957",
+   "name": "In the Grave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A stone made sarcophagus"
+  },
+  {
+   "key": "mume:11309120",
+   "name": "Grave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this particular grave vault remains unguarded"
+  },
+  {
+   "key": "mume:5898530",
+   "name": "Under the Sarcophagus",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "rather this is a natural cave"
+  },
+  {
+   "key": "mume:2278740",
+   "name": "Deep beneath the Grave Vault",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a cold dank and dusty chamber"
+  },
+  {
+   "key": "mume:3830400",
+   "name": "In a Cramped Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the small dimensions of the crawlspace"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6174688",
+   "exit": "up",
+   "to": "mume:14167223",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "is a round stone-trapdoor"
+  },
+  {
+   "from": "mume:5898530",
+   "exit": "up",
+   "to": "mume:13497957",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "quite skilled at climbing"
+  },
+  {
+   "from": "mume:11309120",
+   "exit": "north",
+   "to": "mume:2278740",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "feels decidedly unstable"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "is a round stone-trapdoor",
+   "as the room above",
+   "Deep beneath the Grave Vault",
+   "quite skilled at climbing"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14167223",
+   "exit": "south",
+   "to": "Strange-looking Hill",
+   "what": "a door in the side of a small, smooth, black hill covered in glowing runes, with a narrow tunnel behind it into the hill's centre"
+  }
+ ],
+ "doubts": [
+  "Nothing in the text puts a room of the mound on a slope or under the sky: every room is inside the hill or under it, so its three levels lie over one another, as the Pandora draft has them.",
+  "The hill is 'about twice as high as an average human', so the entrance chamber is inside the mound at the level of the ground outside, not under ground; the client draws it under rock either way.",
+  "Pandora draws Inside an Angmar Burial Mound two storeys under the entrance (z -6 against -2) and the tunnel west of it a storey higher (z -4); the text says only 'the room above' and 'A dark tunnel leads west', so one storey is read and the tunnel level with it.",
+  "The Grave's only exit, north, is a fall through its floor into Deep beneath the Grave Vault, which by its name lies under it; the map has it as a compass exit, and the two rooms cannot both be north of and under each other.",
+  "The walls of the first two rooms are said to glow ('the walls in the rooms before were all softly glowing'), but the flag says Inside an Angmar Burial Mound is DARK: the flag stands.",
+  "The entrance's 'hole in the northern wall' has no exit on the map."
+ ]
+}

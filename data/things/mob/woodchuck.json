@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "implied",
+   "brief": "A stocky woodchuck marmot, side view, thick round body, grizzled brown fur, russet belly, short bushy tail, small round ears, blunt face, short dark legs, low-poly, muted colours, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "stand_up",
+    "run",
+    "dig"
+   ],
+   "colours": [
+    "grizzled brown",
+    "russet belly",
+    "dark brown feet"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.25,
+   "input": {
+    "key": "woodchuck",
+    "names": [
+     "A woodchuck"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A woodchuck is watching for enemies here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Central Anduin Vale",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A stocky, thick-bodied marmot with grizzled brown fur, a short bushy tail, small round ears and a blunt face. It often sits up on its hind legs to watch. The pack Rat body needs to be made fatter and its tail shortened.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e16bd1771b1e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A woodchuck is watching for enemies here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line has it watching for enemies, which means the upright sentry pose of a woodchuck. Today it draws the Rat model, which can serve if it is made bulkier, its tail shortened and it is given a sit-up clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:woodchuck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "woodchuck"
+ }
+}

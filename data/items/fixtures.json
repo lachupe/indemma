@@ -1,0 +1,98 @@
+{
+ "about": "Things in a room that stay where they are, by their name's words (FIX.349): the kind, what can be done with it, the words that name it. `verbs` ids are src/runtime/hud/subject_verbs.gd FIXTURE_VERBS plus `fill` (pour it into one of the carried drink containers: `pour <source> <container>`, src/hud/fixture_verbs.gd); `container` true: it opens, closes, locks and gives up what it holds like a chest (SubjectVerbs.container()). Read by src/runtime/session/fixed_objects.gd for objects whose line is not in room_objects.json. Not the item table: a fixture has no picture of its own in the item defaults.",
+ "kinds": [
+  {
+   "kind": "notice board",
+   "verbs": [
+    "read"
+   ],
+   "keywords": [
+    "bulletin board",
+    "notice board",
+    "message board",
+    "mailbox",
+    "letterbox",
+    "sign",
+    "signpost",
+    "direction sign",
+    "plaque",
+    "slate"
+   ]
+  },
+  {
+   "kind": "chessboard",
+   "verbs": [],
+   "keywords": [
+    "chessboard",
+    "chess board"
+   ]
+  },
+  {
+   "kind": "container",
+   "container": true,
+   "verbs": [],
+   "keywords": [
+    "sarcophagus",
+    "sarcophagi",
+    "chest",
+    "coffer",
+    "coffin",
+    "rack",
+    "weapon rack",
+    "weapons rack",
+    "bow rack",
+    "wine rack",
+    "cabinet",
+    "cupboard",
+    "table",
+    "desk",
+    "workbench"
+   ]
+  },
+  {
+   "kind": "lever",
+   "verbs": [
+    "pull",
+    "push"
+   ],
+   "keywords": [
+    "lever",
+    "plug",
+    "levers",
+    "crank"
+   ]
+  },
+  {
+   "kind": "altar",
+   "verbs": [
+    "pray"
+   ],
+   "keywords": [
+    "altar"
+   ]
+  },
+  {
+   "kind": "water source",
+   "verbs": [
+    "drink",
+    "fill"
+   ],
+   "keywords": [
+    "fountain",
+    "well",
+    "spring",
+    "water barrel",
+    "barrel",
+    "cistern"
+   ]
+  },
+  {
+   "kind": "fixture",
+   "verbs": [],
+   "keywords": [
+    "fireplace",
+    "board"
+   ]
+  }
+ ]
+}

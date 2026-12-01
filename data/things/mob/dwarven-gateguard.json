@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky dwarf guard, full chain mail coif, hauberk, sleeves and gloves, high leather boots, broad brown beard, large round iron shield on one arm, single-bladed battle axe in the other hand, upright stance, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "battle axe",
+    "large metal shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "worn steel",
+    "dark brown leather",
+    "dull iron",
+    "deep brown beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "dwarven gateguard",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "The guard stands here staring resolutely forward. You would not be surprised if he were prepared to sacrifice his life\nfor his city.",
+     "gear": [
+      "a battle axe (wielded)",
+      "a large metal shield (worn as shield)",
+      "a chain mail coif (worn on head)",
+      "a chain mail hauberk (worn on body)",
+      "a pair of chain mail sleeves (worn on arms)",
+      "a sturdy pair of chain mail gloves (worn on hands)",
+      "a pair of high boots (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "a dwarven gateguard"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A resolute dwarf guard who stands rigid and stares straight ahead. Change the Dwarf_Warrior gear to full mail: a mail coif, hauberk, sleeves and gloves, with high boots. He has a large round metal shield on one arm and a battle axe in the other hand.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39ea66d3834a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The guard stands here staring resolutely forward.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His gear lists full chain mail, a shield and a battle axe, which is close to the Dwarf_Warrior body. Only the armour pieces and the shield change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-gateguard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven gateguard"
+ }
+}

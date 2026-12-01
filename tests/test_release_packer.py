@@ -1,0 +1,155 @@
+"""FEAT.418: tools/release/packer.py splits one export into packs. A written pack reads back byte for byte, an imported
+file's .godot targets go with its source, the .godot caches stay in code, never-shipped files are left out, and a pack
+whose bytes did not change keeps its version. Only the release set's store files ship (FEAT.440); closed files are
+counted and never loose.
+
+    python3 -m unittest tests.test_release_packer        (or tests/run_all.sh python_unittests)
+"""
+# guards: tools/release/packer.py
+import os
+import sys
+import tempfile
+import unittest
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TESTS)
+sys.path.insert(0, os.path.join(ROOT, "tools/release"))
+
+import packer  # noqa: E402
+import packs  # noqa: E402
+
+RULES = packs.Packs({
+    "never": ["tools/**"],
+    "code_keeps": [],
+    "packs": [
+        {"name": "code", "format": 1, "accepts": {"world": [1], "playdata": [1]}},
+        {"name": "playdata", "format": 1, "owns": ["data/world/exits.json"]},
+        {"name": "world", "format": 1, "owns": ["data/world/**"], "except": ["data/world/exits.json"]},
+        {"name": "props", "format": 1, "store": ["props"]},
+    ],
+}, {"props": {"folder": "assets/props"}})
+
+IMPORT = b'[remap]\nimporter="texture"\npath="res://.godot/imported/rock.png-abc.ctex"\n\n[deps]\n' \
+         b'source_file="res://assets/props/rock.png"\ndest_files=["res://.godot/imported/rock.png-abc.ctex"]\n'
+
+
+def export():
+    E = packer.Entry
+    return [
+        E(".godot/project.binary", b"settings"),
+        E(".godot/uid_cache.bin", b"uids"),
+        E(".godot/imported/rock.png-abc.ctex", b"texture"),
+        E("assets/props/rock.png.import", IMPORT),
+        E("src/a.gdc", b"code"),
+        E("src/a.gd.remap", b'[remap]\npath="res://src/a.gdc"\n'),
+        E("data/world/height.bin", b"\x01\x02\x03"),
+        E("data/world/exits.json", b'{"exits": []}'),
+        E("tools/probe.gdc", b"tool"),
+    ]
+
+
+class Packer(unittest.TestCase):
+    def test_a_written_pack_reads_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.pck")
+            files = export()
+            size = packer.write_pck(path, (4, 7, 2), files)
+            self.assertEqual(size, os.path.getsize(path))
+            godot, back = packer.read_pck(path)
+            self.assertEqual(godot, (4, 7, 2))
+            self.assertEqual([(e.path, e.data) for e in back], [(e.path, e.data) for e in files])
+
+    def test_files_go_to_the_pack_of_their_source(self):
+        grouped, left_out, outside = packer.assign(export(), RULES)
+        self.assertEqual(outside, [])
+        names = {pack: sorted(e.path for e in entries) for pack, entries in grouped.items()}
+        self.assertEqual(names["props"], [".godot/imported/rock.png-abc.ctex", "assets/props/rock.png.import"])
+        self.assertEqual(names["code"], [".godot/project.binary", ".godot/uid_cache.bin", "src/a.gd.remap",
+                                         "src/a.gdc"])
+        self.assertEqual(names["world"], ["data/world/height.bin"])
+        self.assertEqual(names["playdata"], ["data/world/exits.json"])
+        self.assertEqual(left_out, ["tools/probe.gdc"])
+
+    def test_extras_take_a_folder(self):
+        files = export() + [packer.Entry("assets/emaceart/house.fbx", b"m")]
+        grouped, _, _ = packer.assign(files, RULES, {"assets/emaceart/": "emaceart"})
+        self.assertEqual([e.path for e in grouped["emaceart"]], ["assets/emaceart/house.fbx"])
+
+    def test_only_the_release_set_ships(self):
+        files = export() + [
+            packer.Entry("assets/props/crate.png.import", IMPORT.replace(b"rock", b"crate")),
+            packer.Entry(".godot/imported/crate.png-abc.ctex", b"texture"),
+            packer.Entry("assets/props/kit.tres", b"tracked"),
+        ]
+        release = packer.ReleaseSet({"assets/props/rock.png", "assets/props/rock.png.import"}, ["assets/props/"],
+                                    {"assets/props/kit.tres"})
+        grouped, _, outside = packer.assign(files, RULES, release_set=release)
+        self.assertEqual(sorted(e.path for e in grouped["props"]),
+                         [".godot/imported/rock.png-abc.ctex", "assets/props/kit.tres", "assets/props/rock.png.import"])
+        self.assertEqual(sorted(outside), [".godot/imported/crate.png-abc.ctex", "assets/props/crate.png.import"])
+        self.assertIn("data/world/height.bin", [e.path for e in grouped["world"]])
+
+    def test_a_release_set_file_missing_from_the_export_is_named(self):
+        release = packer.ReleaseSet({"assets/props/rock.png", "assets/props/gone.png", "assets/props/License.txt",
+                                     "assets/props/kit.gltf", "assets/props/kit.bin"}, ["assets/props/"], set())
+        files = export()
+        self.assertEqual(release.missing(files, packer.sources(files)), ["assets/props/gone.png", "assets/props/kit.gltf"])
+
+    def test_closed_sources_are_counted_per_pack(self):
+        files = export()
+        grouped, _, _ = packer.assign(files, RULES)
+        counts = packer.closed_count(grouped, ["assets/props/rock.png"], packer.sources(files))
+        self.assertEqual(counts, {"props": 2})
+
+    def test_loose_files_are_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("indemma.x86_64", "indemma.pck", "override.cfg", "rock.png"):
+                open(os.path.join(tmp, name), "w").close()
+            os.mkdir(os.path.join(tmp, "packs"))
+            self.assertEqual(packer.loose_files(tmp, ["indemma.x86_64"], ("override.cfg",)), ["rock.png"])
+
+    def test_versions_change_only_with_the_bytes(self):
+        files = export()[:3]
+        content = packer.content_sum(files)
+        first = packer.next_version("world", "2026.11.30", content, {})
+        self.assertEqual(first, "world-2026.11.30-1")
+        previous = {"world": {"version": first, "content": content}}
+        self.assertEqual(packer.next_version("world", "2026.12.01", content, previous), first)
+        changed = packer.content_sum(files[:2])
+        self.assertEqual(packer.next_version("world", "2026.11.30", changed, previous), "world-2026.11.30-2")
+        self.assertEqual(packer.next_version("world", "2026.12.01", changed, previous), "world-2026.12.01-1")
+
+    def test_the_engine_lists_every_file_with_its_sum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, data in (("indemma.x86_64", b"exe"), ("libmumecore_godot.so", b"library")):
+                with open(os.path.join(tmp, name), "wb") as handle:
+                    handle.write(data)
+            entry = packer.engine_entry(tmp, ["indemma.x86_64", "libmumecore_godot.so"], "2026.12.01", {}, 1, "4.7.2")
+            self.assertEqual([p["file"] for p in entry["parts"]], ["indemma.x86_64", "libmumecore_godot.so"])
+            self.assertEqual(entry["parts"][1]["bytes"], 7)
+            self.assertEqual(entry["parts"][1]["sha256"], packer.sha256_of(os.path.join(tmp, "libmumecore_godot.so")))
+            self.assertEqual((entry["file"], entry["sha256"]), ("indemma.x86_64", entry["parts"][0]["sha256"]))
+
+    def test_the_launcher_keeps_its_version_while_its_files_are_the_same(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "launcher.pck")
+            packer.write_pck(path, (4, 7, 2), export()[:2])
+            entry = packer.launcher_entry(tmp, "launcher.pck", "2026.12.01", {}, 1, "4.7.2")
+            self.assertEqual((entry["name"], entry["file"], entry["version"]), ("launcher", "launcher.pck",
+                                                                                "launcher-2026.12.01-1"))
+            self.assertEqual((entry["bytes"], entry["sha256"]), (os.path.getsize(path), packer.sha256_of(path)))
+            previous = {"launcher": entry}
+            again = packer.launcher_entry(tmp, "launcher.pck", "2026.12.02", previous, 1, "4.7.2")
+            self.assertEqual(again["version"], entry["version"])
+            packer.write_pck(path, (4, 7, 2), export()[:3])
+            changed = packer.launcher_entry(tmp, "launcher.pck", "2026.12.02", previous, 1, "4.7.2")
+            self.assertEqual(changed["version"], "launcher-2026.12.02-1")
+
+    def test_playdata_gets_its_version(self):
+        entry = packer.Entry("data/world/exits.json", b'{"exits": []}')
+        packer.stamp(entry, "playdata-2026.11.30-1")
+        self.assertIn(b'"version": "playdata-2026.11.30-1"', entry.data)
+
+
+if __name__ == "__main__":
+    unittest.main()

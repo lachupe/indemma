@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A very old small halfling man, full body, neutral A-pose, plain background. Round wrinkled face, white curly hair, bright eyes, barefoot with hairy feet, plain undyed linen shirt, soft tan leather trousers, plain faded green wool cloak, holding a wooden walking stick and a clay pipe, slightly stooped. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [
+    "walking stick",
+    "clay pipe"
+   ],
+   "clips": [
+    "sit",
+    "smoke_pipe",
+    "talk"
+   ],
+   "colours": [
+    "undyed linen",
+    "tan leather",
+    "faded moss green",
+    "white hair"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "wise old hobbit sage",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "A very old hobbit meets your glance. Though frail looking, his eyes sparkle with life and vitality. He has obviously\ntravelled far and learned much. He now resides in his simple little hut leaving the grand adventures to the younger\nfolk. But, perhaps you can benefit from his wisdom.",
+     "gear": [
+      "a walking stick (held)",
+      "a clay pipe (held)",
+      "a plain shirt (worn on body)",
+      "a plain cloak (worn about body)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "a wise old hobbit sage"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A very old hobbit, frail and slightly stooped, with a round wrinkled face, white curly hair and bright, lively eyes. He wears a plain linen shirt, soft leather trousers and a plain wool cloak, and goes barefoot with hairy feet. He leans on a walking stick and holds a clay pipe. Scale the adventurer model down to hobbit size and dress it plainly in place of the adventuring gear.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bab0e8a5020f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A very old hobbit meets your glance. Though frail looking, his eyes sparkle with life",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him a frail, very old hobbit who has retired to a simple hut, and the gear lists a stick, a pipe and plain clothes. The adventurer body serves once it is shrunk and dressed plainly."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wise-old-hobbit-sage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wise old hobbit sage"
+ }
+}

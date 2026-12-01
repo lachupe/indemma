@@ -1,0 +1,1271 @@
+{
+	"schema": 2,
+	"world": "mume",
+	"_comment": [
+		"Regional visual identity, keyed by the area names the imported map already carries.",
+		"A region says how a kind of room looks in that part of the world; the map still says",
+		"what the room is. Every area in the current Arda export is assigned, so no room falls",
+		"back to the unregioned default by accident.",
+		"Fields here are defaults for a whole region and are overridden per room in a later overlay file.",
+		"Ordinary country is one country. The Shire, Bree-land, Eriador, Dunland, the plains of Rohan, the vales of the Anduin and the lands outside Moria's gates share the ground colours under `terrain` (a field is the same field everywhere) and the palette Palette.COUNTRY, within a shade; what tells them apart is what grows and what lies about there: planting density, tree size, which of a terrain's looks it wears, and its accents.",
+		"Only places genuinely unlike their surroundings have a look of their own, with a `ground_color` that replaces the terrain's and a palette well away from the country's: Moria and the goblin warrens (worked stone and raw rock underground), Mirkwood and Dol Guldur at its heart (dark, close, sunless), and Lorien (gold). Any other region that sets a ground colour is a mistake.",
+		"`palette` and `saturation` say what colour the asset packs are drawn in here. The packs are pitched at a much sunnier kind of game than this one and each ships its own saturated colour map; the palette pulls a texture towards its own brightness before tinting it. Low saturation is a bleak place, not a dark one.",
+		"Ground colours are deliberately muted: the ground fills most of the frame, so its saturation is most of what the world's saturation is.",
+		"Underground regions also say whether their rock was cut by hand: Moria is a hall, a goblin warren is a hole.",
+		"`culture` says who built a region's places (the vocabulary of a room's `materials.culture`): the Elves' towns, Moria and Bree-land (Men). It picks the look of their built walls and doorways (WallKitRule: the wall kits, apart from `masonry`, which stays the structure), the elven roofs (MapRoof) and the elven street lamp; a room whose own readings name its builders keeps theirs. An area may say its own `culture` under `areas`, which then stands for its rooms over the region's: of the Grey Havens' region only the area the Grey Havens (Harlond, Forlond and the havens between) is elven, the Lhun Valley and the Tower Hills being mixed country of Men, Dwarves and Elves that the rooms' own readings tell apart.",
+		"`accents` names what a region leaves lying about. At most two reach a room and most get none: they are meant to tell one place from another, which they stop doing once every room has some. They are scenery, not things in the game: small, tucked against a side away from the ways out and the stairs, drawn in the ground's tones, and neither named under the mouse nor picked in play (MapProps.ACCENT_LOOKS; the editor still moves and removes them). So nothing a player would take for an object of the game is an accent: a campfire, a tent or an archery target appears only where the room's contents or words put one (data/props/rules.json), never at random (2026-09-29). Rohan's camps went with them; its accents are stones now, so that its rooms keep the same number of draws and the terrain scattered after them stays where it was.",
+		"Forest variants name trees: 0 broadleaf, 1 birch (pale bark, golden leaves), 2 conifer, 3 old and dense. Lorien keeps 1 because mallorn leaves are gold.",
+		"A dark wood -- Mirkwood, Dol Guldur at its heart -- sets `canopy`: its woods, roads and glades are close-set trees `tree_height` tall, their trunks keeping the ways clear and their crowns meeting overhead as a roof that opens when the camera looks down on it (MapTerrain.dress_deep_forest(), palette_canopy.gdshader). `dead_trees` is the share of them standing dead, `cobwebs` how many webs a room has strung between trunks, `eyes` the chance of a pair of pale eyes watching from the edge, and `gloom` how dark it is under the trees (MapLighting).",
+		"A cold region sets `snow`: how much snow lies there, on the ground, the rocks and the roofs, where MUME has said nothing of it, at its most in winter and less in the other seasons (GroundCover.climate_snow()). A report of the ground round the character always wins. The mountains (the Misty and Blue Mountains, the Redhorn Pass) and Angmar with the Ettenmoors have it.",
+		"`filler` is the forest band past a wood's rooms (TODO 2.13, the filler's first slice; ForestBand, MapFiller): cells of the world within `band` of a room of the region whose terrain is one of `seeds`, unless open country is nearer, are planted with `kinds` `height` tall (a `canopy` wood's narrower and opening from above, `dead` the share standing dead), each kept by `keep` at its distance 1, 2, ... from the wood, the edge wandering. The big five have it (the user, 2026-10-11); the other woods are to follow.",
+		"`land` (FEAT.91 package 14, mountains by region): how the region's rock looks and how its mountains are formed, on a region or, where an area is unlike its region, on the area (the area's over the region's): `rock` the rock's colour (sRGB; the land shader's palette rock 62625e where no region says; the heights' paler rock follows it in the palette's proportion), `strata_dip` how far the strata tilt (1 as everywhere, 2 twice, 0 level), `form` the bake's knobs (tools/bake/mountain.py): `ridge`, `spires`, `knolls` scale the big ridges, the pinnacles by the trails and the crags on the low rises (1 as everywhere), `terrace` 0..1 steps the mountainsides into terraces. Each with its `evidence`: the area's rooms' own words, counted. No Ered Mithrin or Emyn Muil row: the map has no area of either. A room's own `land` under `rooms` stands over its area's (MAPEDIT.126: Caradhras' red rock on its own rooms, the rest of the Redhorn Pass the Misty Mountains' grey); the land shader reads its rock and dip, the bake its form (tools/bake/regions.py form_of_room(): Mirrormere's dale in the Redhorn Pass)."
+	],
+	"terrain": {
+		"FIELD": {
+			"ground_color": "666b5a"
+		},
+		"ROAD": {
+			"ground_color": "65685a"
+		},
+		"BRUSH": {
+			"ground_color": "626656"
+		},
+		"FOREST": {
+			"ground_color": "4b5245"
+		},
+		"HILLS": {
+			"ground_color": "686b5c"
+		},
+		"MOUNTAINS": {
+			"ground_color": "62625e"
+		},
+		"WATER": {
+			"ground_color": "45514e"
+		},
+		"SHALLOW": {
+			"ground_color": "56615c"
+		},
+		"RAPIDS": {
+			"ground_color": "5d6a66"
+		}
+	},
+	"regions": {
+		"shire": {
+			"biome": "pastoral",
+			"vegetation": 1.35,
+			"tree_scale": 0.85,
+			"variant": 0,
+			"accents": [
+				"fence",
+				"crate"
+			],
+			"palette": "b3ae97",
+			"saturation": 0.2
+		},
+		"bree": {
+			"biome": "pastoral",
+			"culture": "mannish",
+			"vegetation": 1.1,
+			"tree_scale": 0.9,
+			"accents": [
+				"fence",
+				"crate"
+			],
+			"variant": 0,
+			"palette": "b0ac98",
+			"saturation": 0.2
+		},
+		"eriador": {
+			"biome": "open",
+			"vegetation": 0.85,
+			"accents": [
+				"stones",
+				"log_small"
+			],
+			"palette": "afab98",
+			"saturation": 0.2
+		},
+		"old_forest": {
+			"biome": "deep_forest",
+			"vegetation": 1.7,
+			"tree_scale": 1.25,
+			"variant": 3,
+			"accents": [
+				"log",
+				"stump",
+				"plant"
+			],
+			"palette": "aaa994",
+			"saturation": 0.19,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH"
+				],
+				"kinds": [
+					"tree_ancient",
+					"tree_ancient_b",
+					"tree_ancient_c",
+					"tree_ancient_d"
+				],
+				"height": [
+					5.5,
+					9.0
+				]
+			}
+		},
+		"barrow_downs": {
+			"biome": "downs",
+			"vegetation": 0.5,
+			"variant": 3,
+			"accents": [
+				"stones",
+				"slab"
+			],
+			"palette": "adab99",
+			"saturation": 0.18
+		},
+		"trollshaws": {
+			"biome": "broken_woodland",
+			"vegetation": 1.15,
+			"tree_scale": 1.1,
+			"variant": 2,
+			"accents": [
+				"log",
+				"stones"
+			],
+			"palette": "aeab96",
+			"saturation": 0.2,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH"
+				],
+				"kinds": [
+					"tree_conifer",
+					"tree_conifer_b",
+					"tree_conifer_c",
+					"tree_conifer_d"
+				],
+				"height": [
+					4.5,
+					7.5
+				]
+			}
+		},
+		"rivendell": {
+			"biome": "elven_vale",
+			"culture": "elven",
+			"elven_roof": "white_tile",
+			"vegetation": 1.5,
+			"tree_scale": 1.15,
+			"variant": 1,
+			"accents": [
+				"plant"
+			],
+			"palette": "b1ae9b",
+			"saturation": 0.21
+		},
+		"lorien": {
+			"biome": "elven_wood",
+			"culture": "elven",
+			"ground_color": "6a6c4e",
+			"vegetation": 1.75,
+			"tree_scale": 1.45,
+			"variant": 1,
+			"accents": [
+				"plant"
+			],
+			"palette": "b9b291",
+			"saturation": 0.22,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH"
+				],
+				"kinds": [
+					"tree_pale",
+					"tree_pale_b",
+					"tree_pale_c",
+					"tree_pale_d"
+				],
+				"height": [
+					6.5,
+					10.0
+				]
+			}
+		},
+		"mirkwood": {
+			"biome": "dark_forest",
+			"ground_color": "3a4234",
+			"vegetation": 1.9,
+			"tree_scale": 1.35,
+			"variant": 2,
+			"accents": [
+				"log",
+				"stump",
+				"plant"
+			],
+			"palette": "7a8270",
+			"saturation": 0.15,
+			"canopy": 1.0,
+			"tree_height": [
+				9.5,
+				14.0
+			],
+			"dead_trees": 0.15,
+			"cobwebs": 2,
+			"eyes": 0.3,
+			"gloom": 0.85,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH",
+					"FIELD",
+					"ROAD"
+				],
+				"kinds": [
+					"tree_mirk",
+					"tree_mirk_b",
+					"tree_ancient_c",
+					"tree_mirk_c",
+					"tree_ancient"
+				],
+				"height": [
+					9.5,
+					14.0
+				],
+				"canopy": true
+			},
+			"land": {
+				"rock": "4d5049",
+				"strata_dip": 0.9,
+				"form": {
+					"ridge": 0.85,
+					"spires": 0.9,
+					"knolls": 1.25,
+					"terrace": 0.2
+				},
+				"evidence": "near-black rock grown with moss and lichen, rounded crags: Emyn-nu-Fuin (the Mountains of Mirkwood), 230 rooms: dark 82, black 51, moss 51, lichen 24, jagged 21, grey 21, granite 10, boulder 11 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"dol_guldur": {
+			"biome": "blighted_forest",
+			"ground_color": "30342d",
+			"vegetation": 1.6,
+			"tree_scale": 1.2,
+			"variant": 3,
+			"accents": [
+				"stump",
+				"log",
+				"pot"
+			],
+			"palette": "6f6d66",
+			"saturation": 0.12,
+			"canopy": 1.0,
+			"tree_height": [
+				8.5,
+				12.5
+			],
+			"dead_trees": 0.35,
+			"cobwebs": 3,
+			"eyes": 0.35,
+			"gloom": 0.95,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH",
+					"FIELD",
+					"ROAD"
+				],
+				"kinds": [
+					"tree_mirk",
+					"tree_mirk_b",
+					"tree_ancient_c",
+					"tree_mirk_c",
+					"tree_ancient"
+				],
+				"height": [
+					8.5,
+					12.5
+				],
+				"dead": 0.15,
+				"canopy": true
+			}
+		},
+		"fangorn": {
+			"biome": "ancient_forest",
+			"vegetation": 2.0,
+			"tree_scale": 1.6,
+			"variant": 3,
+			"accents": [
+				"log",
+				"stump"
+			],
+			"palette": "a9a893",
+			"saturation": 0.19,
+			"filler": {
+				"band": 5,
+				"keep": [
+					1.0,
+					0.9,
+					0.7,
+					0.4,
+					0.2
+				],
+				"seeds": [
+					"FOREST",
+					"BRUSH"
+				],
+				"kinds": [
+					"tree_ancient",
+					"tree_ancient_b",
+					"tree_ancient_c",
+					"tree_ancient_d"
+				],
+				"height": [
+					6.5,
+					10.5
+				]
+			},
+			"land": {
+				"rock": "726d62",
+				"strata_dip": 1.3,
+				"form": {
+					"ridge": 0.9,
+					"spires": 0.6,
+					"knolls": 1.0,
+					"terrace": 0.5
+				},
+				"evidence": "yellow-grey limestone round Methedras: Fangorn, 78 rooms: grey 22, cliff 20, yellow 14, limestone 10, granite 9, glacier 6, sandstone 5 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"anduin": {
+			"biome": "river_vale",
+			"vegetation": 1.0,
+			"accents": [
+				"log_small",
+				"stones"
+			],
+			"palette": "afac98",
+			"saturation": 0.2
+		},
+		"rohan": {
+			"biome": "grassland",
+			"vegetation": 0.7,
+			"tree_scale": 0.7,
+			"variant": 1,
+			"accents": [
+				"stones",
+				"rock_small"
+			],
+			"palette": "b3ad94",
+			"saturation": 0.2
+		},
+		"dunland": {
+			"biome": "hill_country",
+			"vegetation": 0.8,
+			"variant": 3,
+			"accents": [
+				"stones"
+			],
+			"palette": "aea893",
+			"saturation": 0.19,
+			"land": {
+				"rock": "67635a",
+				"strata_dip": 0.8,
+				"form": {
+					"ridge": 0.8,
+					"spires": 0.6,
+					"knolls": 1.2,
+					"terrace": 0.25
+				},
+				"evidence": "warm grey granite hill country: Dunland, 78 rooms: cliff 7, moss 5, peak 5, jagged 4, granite 4, rust 1 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word)); its region's biome is hill_country"
+			}
+		},
+		"misty_mountains": {
+			"biome": "high_mountain",
+			"vegetation": 0.3,
+			"variant": 1,
+			"accents": [
+				"stones",
+				"log_small"
+			],
+			"palette": "adaca0",
+			"saturation": 0.17,
+			"snow": 0.75,
+			"land": {
+				"rock": "5d6064",
+				"strata_dip": 0.6,
+				"form": {
+					"ridge": 1.15,
+					"spires": 1.2,
+					"knolls": 1.0,
+					"terrace": 0.0
+				},
+				"evidence": "grey granite, snow and sharp peaks: the Misty Mountains, 448 rooms: snow 52, peak 41, dark 24, cliff 17, grey 13, white 11, ice 11, glacier 7, granite 5 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word)); granite is barely bedded, so the strata dip less"
+			}
+		},
+		"moria": {
+			"biome": "dwarven_delving",
+			"culture": "dwarven",
+			"sky": "underground",
+			"environment": "interior",
+			"ground_color": "595755",
+			"vegetation": 0.0,
+			"variant": 1,
+			"masonry": "worked",
+			"accents": [
+				"pot",
+				"crate"
+			],
+			"palette": "8d8a85",
+			"saturation": 0.13
+		},
+		"goblin_caves": {
+			"biome": "orkish_warren",
+			"sky": "underground",
+			"environment": "interior",
+			"ground_color": "474540",
+			"vegetation": 0.0,
+			"variant": 2,
+			"masonry": "natural",
+			"accents": [
+				"pot"
+			],
+			"palette": "847b6d",
+			"saturation": 0.15
+		},
+		"angmar": {
+			"biome": "bleak_highland",
+			"vegetation": 0.35,
+			"variant": 3,
+			"accents": [
+				"stones"
+			],
+			"palette": "a9a89c",
+			"saturation": 0.16,
+			"snow": 0.8,
+			"land": {
+				"rock": "57585a",
+				"strata_dip": 1.4,
+				"form": {
+					"ridge": 0.9,
+					"spires": 0.7,
+					"knolls": 0.9,
+					"terrace": 0.6
+				},
+				"evidence": "dark grey slaty rock in cliffs and terraces: the Ettenmoors, 265 rooms: cliff 45, dark 40, grey 33, gorge 7, ledge 7, granite 7, terrace 4, slate 3, heather 5 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"grey_havens": {
+			"biome": "coastal",
+			"vegetation": 0.9,
+			"accents": [
+				"crate"
+			],
+			"palette": "adad9c",
+			"saturation": 0.2,
+			"land": {
+				"rock": "6a6760",
+				"strata_dip": 1.2,
+				"form": {
+					"ridge": 0.7,
+					"spires": 0.4,
+					"knolls": 0.9,
+					"terrace": 0.35
+				},
+				"evidence": "worn, bare grey-brown hills with shale in layers: the Tower Hills, 229 rooms: bare 26, grey 21, moss 20, brown 18, cliff 16, worn 13, scree 13, layer 9, yellow 8, shale 5 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"isengard": {
+			"biome": "worked_stone",
+			"vegetation": 0.4,
+			"masonry": "worked",
+			"accents": [
+				"crate"
+			],
+			"palette": "abaa9d",
+			"saturation": 0.17
+		},
+		"valinor": {
+			"biome": "blessed",
+			"culture": "elven",
+			"vegetation": 1.4,
+			"tree_scale": 1.2,
+			"variant": 1,
+			"accents": [
+				"plant"
+			],
+			"palette": "b8b5a0",
+			"saturation": 0.22
+		}
+	},
+	"areas": {
+		"the Shire": {
+			"region": "shire",
+			"town_edge": "fence"
+		},
+		"Bree": {
+			"region": "bree",
+			"streets": "earth",
+			"town_edge": "hedge"
+		},
+		"the Midgewaters": {
+			"region": "bree"
+		},
+		"Weathertop": {
+			"region": "eriador"
+		},
+		"the Old East Road": {
+			"region": "eriador",
+			"town_edge": "fence"
+		},
+		"the Road to Tharbad": {
+			"region": "eriador"
+		},
+		"the Ancient Broken Road": {
+			"region": "eriador"
+		},
+		"the Road to Fornost": {
+			"region": "eriador"
+		},
+		"the Road to Grey Havens": {
+			"region": "eriador"
+		},
+		"the Old Forest Road": {
+			"region": "mirkwood"
+		},
+		"Fornost": {
+			"region": "eriador",
+			"land": {
+				"rock": "6c6e72",
+				"strata_dip": 0.3,
+				"form": {"ridge": 1.0, "spires": 1.0, "knolls": 1.0, "terrace": 0.0},
+				"evidence": "grey granite of Fornost's castle hill (the user, 2026-10-30: \"granite hill\"; 116769 \"Sheer rock faces of smooth granite\", 116756 \"Tall granite cliffs\"): Moria's grey granite, as the hand spot RH.2 tinted it, now the area's rock for the castle hill's range (rock_hand.json, MAPEDIT.329, 2026-11-28)"
+			}
+		},
+		"Tharbad": {
+			"region": "eriador",
+			"town_edge": "town_wall"
+		},
+		"the Swanfleet": {
+			"region": "eriador"
+		},
+		"the Lhun Valley": {
+			"region": "grey_havens",
+			"land": {
+				"rock": "79766c",
+				"strata_dip": 0.7,
+				"form": {
+					"ridge": 0.6,
+					"spires": 0.3,
+					"knolls": 0.9,
+					"terrace": 0.4
+				},
+				"evidence": "pale worn limestone: the Lhun Valley, 145 rooms: worn 32, limestone 10, cliff 9, white 4, yellow 4, marble 2 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"the Grey Havens": {
+			"region": "grey_havens",
+			"culture": "elven"
+		},
+		"the Tower Hills": {
+			"region": "grey_havens"
+		},
+		"the Blue Mountains": {
+			"region": "misty_mountains",
+			"culture": "dwarven",
+			"complex": true,
+			"land": {
+				"rock": "5a6068",
+				"strata_dip": 1.0,
+				"form": {
+					"ridge": 1.05,
+					"spires": 1.0,
+					"knolls": 1.0,
+					"terrace": 0.0
+				},
+				"evidence": "Ered Luin, the Blue Mountains: a blue-grey rock by their name (the map's area has few hill or mountain rooms with words); otherwise as the Misty Mountains' region"
+			}
+		},
+		"the Old Forest": {
+			"region": "old_forest"
+		},
+		"the Barrow-downs": {
+			"region": "barrow_downs"
+		},
+		"the Trollshaws": {
+			"region": "trollshaws"
+		},
+		"the Troll Warrens": {
+			"region": "goblin_caves"
+		},
+		"the Ettenmoors": {
+			"region": "angmar"
+		},
+		"Angmar": {
+			"region": "angmar"
+		},
+		"Rivendell": {
+			"region": "rivendell",
+			"town_edge": "low_wall"
+		},
+		"Eregion": {
+			"region": "eriador",
+			"land": {
+				"rock": "665b54",
+				"strata_dip": 1.5,
+				"form": {
+					"ridge": 0.9,
+					"spires": 0.7,
+					"knolls": 1.0,
+					"terrace": 0.5
+				},
+				"evidence": "reddish layered rock of Hollin: Eregion, 255 rooms: cliff 23, dark 20, red 13, reddish 8, worn 7, layer 6, shale 4 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"Ost-in-Edhil": {
+			"region": "rivendell"
+		},
+		"Moria": {
+			"region": "moria"
+		},
+		"the Misty Mountains": {
+			"region": "misty_mountains"
+		},
+		"the Redhorn Pass": {
+			"region": "misty_mountains",
+			"land": {
+				"strata_dip": 1.0,
+				"form": {
+					"ridge": 1.25,
+					"spires": 1.4,
+					"knolls": 1.1,
+					"terrace": 0.0
+				},
+				"evidence": "Caradhras the Redhorn, its dull red stone (Tolkien: 'the Redhorn ... Caradhras the Cruel'); the Redhorn Pass, 181 rooms: snow 24, peak 16, jagged 16, dark 13, red 7, black 7, scree 8, gorge 5 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word)); its rock the Misty Mountains' grey since MAPEDIT.126/141 (the user, 2026-10-26: \"only what we count as caradhras should be red\"): the red stone only on Caradhras' own rooms (`rooms` below, their land's rock 6a5651)"
+			}
+		},
+		"Goblin-town": {
+			"region": "goblin_caves"
+		},
+		"Lorien": {
+			"region": "lorien"
+		},
+		"the Lorien Surroundings": {
+			"region": "anduin"
+		},
+		"the Northern Anduin Vale": {
+			"region": "anduin"
+		},
+		"the Central Anduin Vale": {
+			"region": "anduin"
+		},
+		"the Gladden Fields": {
+			"region": "anduin"
+		},
+		"Southern Mirkwood": {
+			"region": "mirkwood",
+			"land": {
+				"rock": "46474a",
+				"strata_dip": 0.5,
+				"form": {
+					"ridge": 0.9,
+					"spires": 1.4,
+					"knolls": 1.1,
+					"terrace": 0.0
+				},
+				"evidence": "black basalt in spires: Southern Mirkwood, 52 rooms: black 22, dark 15, bare 8, spire 5, basalt 4, rust 2 (the words of the area's HILLS and MOUNTAINS rooms on adra.xml (FEAT.91 package 14, counts of rooms naming each word))"
+			}
+		},
+		"Emyn-nu-Fuin": {
+			"region": "mirkwood"
+		},
+		"Dol Guldur": {
+			"region": "dol_guldur"
+		},
+		"Fangorn": {
+			"region": "fangorn"
+		},
+		"Rohan": {
+			"region": "rohan"
+		},
+		"Isengard": {
+			"region": "isengard"
+		},
+		"Dunland": {
+			"region": "dunland"
+		},
+		"Valinor": {
+			"region": "valinor",
+			"town_edge": "low_wall"
+		}
+	},
+	"rooms": {
+		"mume:847625": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Westhill Way (117722): \"The street here is composed of a reddish dirt similar to clay. Wheel tracks are carved into the road\"",
+			"streets": "earth"
+		},
+		"mume:11423742": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Bluff Street (117727): no word of its surface",
+			"streets": "earth"
+		},
+		"mume:4555806": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Western Square (117728): \"The ground is strewn with a white-grey gravel that crunches underfoot\"",
+			"streets": "sand"
+		},
+		"mume:3553501": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Westhill Way (117723): \"The road here is lined with small pebbles\"",
+			"streets": "sand"
+		},
+		"mume:3413950": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Side Street (117725): no word of its surface",
+			"streets": "earth"
+		},
+		"mume:4703149": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): End of a Small Alley (117726): \"used to be cobblestone but has been worn down to the point where it is now equal parts mud and pebbles\"",
+			"streets": "earth"
+		},
+		"mume:8630961": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Intersection of Bluff Street and Westhill Way (117724): \"The ground surrounding cobblestones streets is mostly dirt\"",
+			"streets": "cobbles"
+		},
+		"mume:10599315": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Old East Road (117075): \"The street of white sand and gravel\"",
+			"streets": "sand"
+		},
+		"mume:1108641": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Metalworker's Bend (117074): \"The white sand packed street\"",
+			"streets": "sand"
+		},
+		"mume:11144691": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Stone Passage (117618): \"the coarse stone road narrows\"",
+			"streets": "paved"
+		},
+		"mume:12546817": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Stone Road (117617): its name",
+			"streets": "paved"
+		},
+		"mume:15019807": {
+			"note": "Bree's Westhill, whose rooms the map gives no area, by hand as Bree's streets are (the user, 2026-10-08): Junction of Westhill Way and North Ridge Avenue (117679): no word of its surface",
+			"streets": "earth"
+		},
+		"mume:15151292": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Hill Road Passage (117666): \"allowing the grass to grow close to the gravel\"",
+			"streets": "sand"
+		},
+		"mume:3329221": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Hummock Lane (117708): \"composed of grayish white gravel with bits of red dirt\"",
+			"streets": "sand"
+		},
+		"mume:4035729": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Hill Road (117664): \"made from an almost white gravel\"",
+			"streets": "sand"
+		},
+		"mume:4878120": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Old East Road (117076): \"White sand with stones of marbled white and black make the road surface\"",
+			"streets": "sand"
+		},
+		"mume:5239464": {
+			"note": "Training Yard (9563) of the Beornings' village Ingrove, by hand (the user, 2026-10-08: \"may be change ... the vale city where beorn lives\"; its streets are stone by their words and stay paved): \"The earth is dry here, worn barren by the repeated footfalls\"",
+			"streets": "earth"
+		},
+		"mume:5861814": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Wide Brick Alleyway (117621): \"The brick walkway here is unkempt and uneven\"",
+			"streets": "paved"
+		},
+		"mume:5870120": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Sharp Bend in the Cobble Street (117086): its name",
+			"streets": "paved"
+		},
+		"mume:9161489": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Mason Road (117624): \"The stone road bends sharply here\"",
+			"streets": "paved"
+		},
+		"mume:9545381": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Old East Road (117077): \"the white gravel and sand used to make an entirely flat road\"",
+			"streets": "sand"
+		},
+		"mume:9651502": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Hill Road (117665): \"The white gravelled road\"",
+			"streets": "sand"
+		},
+		"mume:9813515": {
+			"note": "Bree, by hand (the user, 2026-10-08: \"the city doesn't really have that many paved roads ... check it out together with descriptions\"): Hummock Lane (117709): \"Gravel has been kicked up here and there on the road\"",
+			"streets": "sand"
+		},
+		"mume:7586762": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Trail up to the Mountain (15244), the trail on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:8537772": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Foothills of Caradhras (15242), the trail on its west flank: \"Here the Misty Mountains stretching out to the west slowly melt into the lower foothills of the Caradhras to the east.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:10128951": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Mountain Trail (15238), the trail on its west flank: \"East of you, Caradhras is rising high into the sky, Its mountainside being too steep to climb.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:8899080": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Mountain Trail (15237), the trail on its west flank: \"From here it is also possible to leave the track and descend into the lower foothills of the Redhorn.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:6913948": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Mountain Trail (15236), the trail on its west flank: \"Mighty Redhorn is rising high to the east of here.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:16211967": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Trail at the Slope (15235), the trail on its west flank: \"The trail is winding up along the steep side of Caradhras, taking often the sudden turns but still holding its general course north-south.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the trail on its west flank"
+			}
+		},
+		"mume:10429876": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Trail at the Slope (119153), the piece of trail high on its west flank: \"A narrow mountain trail is running along the slope of the Caradhras, winding between the chasms and rocks and taking sharp turns every now and then.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:4572665": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Turn in the Trail (119154), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:4387787": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Misty Mountains (119155), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:1209451": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Ridge (119156), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:5588125": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Ravine (119157), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:11927812": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Slopes of Caradhras (119159), the piece of trail high on its west flank: \"The Redhorn rises to the sky in the east.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:4641297": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Rising Mountains (119160), the piece of trail high on its west flank: \"Both north and south of you, the mountains rise almost straight into the sky, to the east the Caradhras is towering above the peaks of lesser mountains.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:14977278": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Misty Mountains (119161), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:4915352": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Misty Mountains (119162), the piece of trail high on its west flank: no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the piece of trail high on its west flank"
+			}
+		},
+		"mume:13591638": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Summit (16483), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:14573450": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Ridgeline (16484), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:6899915": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Ridgeline (15331), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:4523279": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Face (16485), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:16439988": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Face (16486), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:7243374": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Face (16487), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:6028220": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Face (16480), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): \"The sheer slope climbs to the top of a reptilian-like ridge, the very backbone of Caradhras itself.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:16105321": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Mountain Face (16482), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:10074041": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Snowfield (16503), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:9893543": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Mountain Trail (15327), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:29233": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): Mountain Trail (15328), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:719933": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): On a Hidden Trail (15329), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:2681774": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): On a Hidden Trail (15330), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:9121913": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): A Small Cave (119642), its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail): no word of the rock (on the massif, among rooms that name it). Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, its south-east shoulder (the ridge, the summit of the ridge, the faces over the pass and the hidden trail)"
+			}
+		},
+		"mume:13837028": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (116223), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"Where not covered by snow they have a distinct red hue.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:8078352": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15167), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"The loose rocks strewn about have a slight reddish color in striking contrast to the blindly white snow that blankets the ground most of the year.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:1177831": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15253), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"The lee of the small overhang provides a small degree of respite from the snow which plagues this evil mountain the elves name Caradhras.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:14543314": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15263), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"Attempting to follow this scant trail in the winter, with mighty Caradhras at his peak in snowy power would be more than foolish, and only the greatest of luck would save such a poor soul.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:8458813": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15264), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"The red rock all around you is what obviously gives this area its mortal name: Redhorn.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:4894342": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15268), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"The Redhorn Pass ascends to the north, and climbs steeply upward to the south.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:1698720": {
+			"note": "Caradhras the Redhorn's red rock (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"): The Redhorn Pass (15270), the pass's rooms on its south foot whose words name its red stone or Caradhras itself: \"Ice and snow, once in a while with the marks of an animal passing, lie over the red stone the majority of the seasons.\". Undo: drop this entry",
+			"land": {
+				"rock": "6a5651",
+				"evidence": "Caradhras, the pass's rooms on its south foot whose words name its red stone or Caradhras itself"
+			}
+		},
+		"mume:2124429": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Muddy Path (16288): \"To the south is a rich, grassy field littered with wildflowers and rocks\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Muddy Path, the words: \"To the south is a rich, grassy field littered with wildflowers and rocks\""
+			}
+		},
+		"mume:16716630": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Rocky Path (16289): \"Purple flowered heather lines the roadside ... Eastwards lies a deep, long, tarn\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Rocky Path, the words: \"Purple flowered heather lines the roadside ... Eastwards lies a deep, long, tarn\""
+			}
+		},
+		"mume:715490": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Rocky Path (16290): \"It continues into the mountains to the north, and through the dale to the south\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Rocky Path, the words: \"It continues into the mountains to the north, and through the dale to the south\""
+			}
+		},
+		"mume:1904650": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Rocky Path (16291): \"The path continues up into the mountains north, and runs out of the dale to the south. To the east you can see a dark mere\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Rocky Path, the words: \"The path continues up into the mountains north, and runs out of the dale to the south. To the east you can see a dark mere\""
+			}
+		},
+		"mume:13715119": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Rocky Path (16292): \"the track which borders the smooth, dark lake ... Westwards, the grassy field meets the base of Celebdil\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Rocky Path, the words: \"the track which borders the smooth, dark lake ... Westwards, the grassy field meets the base of Celebdil\""
+			}
+		},
+		"mume:4573169": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Path by a Standing Stone (16293): \"at the bottom of a long, grassy slope, a tall standing stone can be seen, just by the shore of the Mirrormere\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Path by a Standing Stone, the words: \"at the bottom of a long, grassy slope, a tall standing stone can be seen, just by the shore of the Mirrormere\""
+			}
+		},
+		"mume:2753905": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Wild Meadow (16348): \"Carmine orchids and bright, purple gentians dot the flowing meadow\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Wild Meadow, the words: \"Carmine orchids and bright, purple gentians dot the flowing meadow\""
+			}
+		},
+		"mume:12750399": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Wild Meadow (97472): \"a wild meadow of the dale\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Wild Meadow, the words: \"a wild meadow of the dale\""
+			}
+		},
+		"mume:13341751": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Grassy Field (16347): \"a grassy field of the dale\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Grassy Field, the words: \"a grassy field of the dale\""
+			}
+		},
+		"mume:10511007": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Grassy Field (16446): \"a grassy field of the dale\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Grassy Field, the words: \"a grassy field of the dale\""
+			}
+		},
+		"mume:5163481": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Grassy Field (16447): \"a grassy field of the dale\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Grassy Field, the words: \"a grassy field of the dale\""
+			}
+		},
+		"mume:9045383": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Wild Meadow (16460): \"this dale hosts ... allowing this meadow to flourish\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Wild Meadow, the words: \"this dale hosts ... allowing this meadow to flourish\""
+			}
+		},
+		"mume:8385212": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): A Wild Meadow (16461): \"the otherwise uninterrupted carpet of tall grass ... to the south lies a long, oval lake\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "A Wild Meadow, the words: \"the otherwise uninterrupted carpet of tall grass ... to the south lies a long, oval lake\""
+			}
+		},
+		"mume:5428055": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): Mirrormere (16462): \"The tarn's midnight waters\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Mirrormere, the words: \"The tarn's midnight waters\""
+			}
+		},
+		"mume:9881977": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): Mirrormere (16464): \"The tarn's midnight waters ... a tall pillar stands on a grassy slope\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Mirrormere, the words: \"The tarn's midnight waters ... a tall pillar stands on a grassy slope\""
+			}
+		},
+		"mume:9199148": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): Mirrormere (16465): \"The tarn's midnight waters\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Mirrormere, the words: \"The tarn's midnight waters\""
+			}
+		},
+		"mume:4310637": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): Mirrormere (16466): \"The tarn's midnight waters\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Mirrormere, the words: \"The tarn's midnight waters\""
+			}
+		},
+		"mume:4114050": {
+			"note": "Mirrormere's dale, a grassy valley floor in the Redhorn Pass area (the user, mapedit 2026-11-01 at 16290: the rooms beside the lake cannot reach the water, the west side approachable; 2026-11-02: the pass's mountain relief stood rock cones between the path and the water; the user: fix by place, the cones elsewhere often add to the image): Reach of Mirrormere (16467): \"The tarn's midnight waters\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Reach of Mirrormere, the words: \"The tarn's midnight waters\""
+			}
+		}
+	}
+}

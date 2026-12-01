@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.1168"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "879878b0dd139307f79a8d40b8f7d935"
+requested_at: "2026-11-25T22:07:57Z"
+---
+
+# MAPEDIT.1168 — this bridge needs a better model
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21229",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21229"
+  },
+  "created_at": "2026-11-25T22:07:57Z",
+  "description": "this bridge needs a better model",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "879878b0dd139307f79a8d40b8f7d935",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          385,
+          -197
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          385,
+          -197,
+          4.27308702468872
+        ]
+      },
+      "key": "mume:283324",
+      "map_id": "21229",
+      "mmapper_cell": [
+        385,
+        -197,
+        0
+      ],
+      "name": "A Fallen Tree Bridges the River"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:08:02.831Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not a layout change: the fallen-oak bridge 21229 is drawn by the bridge rule (src/runtime/bodies/object_bridges.gd, words pick planks, stone, rope or lashed logs). Installed, unplaced models that could be its look: lcplants_fallen_trunk_b (a 9 m fallen trunk with its root plate) and icons_hollow_oak_trunk_fallen_span (36 m, MAPEDIT.842's); taking one as a bridge's model is the place-assets track (a model bridge as data/props/bridges.json `model`, as the Last Bridge has). Left open for that track.

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy armoured boots, side view, with thick metal plates over the toe, foot, ankle and lower shin. The plates are joined by short visible chain links at the joints, over brown leather soles. Dull muted green finish on steel. Plain grey background.",
+   "category": "armour",
+   "colours": [
+    "dull green",
+    "dark grey steel",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the green is paint, enamel or the colour of the metal itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "six pounds"
+    },
+    "description": "Made from thick metal these boots offer great protection, yet are quite heavy. With the various metallic parts neatly linked together by chains, this pair makes out an extremely sturdy foot-wear for a warrior.",
+    "flags": [
+     "Move cost -3%"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "green pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "green",
+     "metal-boots"
+    ],
+    "names": [
+     "a green pair of metal boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "type": "Metal plate mail armour",
+    "weight": 253
+   },
+   "kit": "",
+   "look": "Heavy armoured boots built from thick metal plates over the foot, ankle and shin. The plates are linked together by short chains at the joints. They have a dull green finish to match the green set.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8d540546a052",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "various metallic parts neatly linked together by chains",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text describes thick metal parts neatly linked together by chains, and the name gives the green finish shared with the rest of the set."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green pair of metal boots"
+ }
+}

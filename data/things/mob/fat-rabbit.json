@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "Very fat wild rabbit, side view, plain background. Round heavy body with the belly touching the ground, grey-brown fur, buff underside, small white tail, long ears, chewing grass calmly. Natural muted colours, low-poly.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "hop"
+   ],
+   "colours": [
+    "grey-brown",
+    "buff",
+    "white",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.22,
+   "input": {
+    "key": "fat rabbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The belly of this fat rabbit touches the ground and it doesn't even seem to notice you approach.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A fat rabbit",
+     "a fat rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A fat rabbit is here, chewing on some grass."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A plump wild rabbit so round that its belly drags on the ground. It has a grey-brown coat, a white scut, long ears laid half back and a placid look as it chews grass. It moves slowly and lazily rather than darting.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ea2776f2750f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The belly of this fat rabbit touches the ground",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws a rat today, which is the wrong animal. A rabbit needs its own small model, made fat as the text says."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fat-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fat rabbit"
+ }
+}

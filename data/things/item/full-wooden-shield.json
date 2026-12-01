@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round wooden shield made of long brown wood strips woven in a zigzag herringbone pattern, crossed by four heavy dark iron bands with rivets. Plain, sturdy, front view, plain background.",
+   "category": "shield",
+   "colours": [
+    "brown wood",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not give its shape; round is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "poor",
+     "weight_words": "one stone"
+    },
+    "description": "Long pieces of wood woven together in a zigzag pattern make this shield seem very strong. Four heavy metal bands across the shield add extra reinforcement.",
+    "identify": "shield",
+    "key": "full wooden shield",
+    "keywords": [
+     "shield",
+     "full",
+     "wooden"
+    ],
+    "names": [
+     "a full wooden shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 602
+   },
+   "kit": "shield",
+   "look": "A round shield made of long wooden strips laid in a zigzag weave across the face. Four heavy iron bands run across it for strength. It is plain and sturdy.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cdb1b457cd8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long pieces of wood woven together in a zigzag pattern",
+   "shown": "on back",
+   "size_m": [
+    0.7,
+    0.7,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the woven zigzag strips and the four metal bands, a look of its own beyond the stock shield."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:full-wooden-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "full wooden shield"
+ }
+}

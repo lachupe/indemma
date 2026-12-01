@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.776"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ef716c952f0c55f028fff0ef731a9af5"
+requested_at: "2026-11-14T23:43:51Z"
+---
+
+# MAPEDIT.776 — why isn't 1n also a house?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "101329",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "101329"
+  },
+  "created_at": "2026-11-14T23:43:51Z",
+  "description": "why isn't 1n also a house?",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "ef716c952f0c55f028fff0ef731a9af5",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          389,
+          -25.5
+        ],
+        "frame": "space:rivendell-2",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          389,
+          -26,
+          -2
+        ]
+      },
+      "key": "mume:4367437",
+      "map_id": "101329",
+      "mmapper_cell": [
+        386,
+        -19,
+        0
+      ],
+      "name": "Path Bordered by Pine Trees"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T23:43:56.452Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Worker note (batch mapedit-1115, 2026-11-15): Not done: the house of a legend home stands in the cell across its front room's side, searched from the front room's MIDDLE cell; Path Bordered by Pine Trees 101329 is two rows deep (MAPEDIT.72), so that cell is its own north row, `face`/`column_reach` finds it taken and Kazadoe's Praying Room 103023 is drawn as a door only. Needs a placement change (search from the room's far edge) or the room one cell deep; not a hand line.

@@ -1,0 +1,9 @@
+{
+  "name": "indemma-finds-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "local": "node test/local_server.js"
+  }
+}

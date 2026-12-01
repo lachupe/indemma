@@ -1,0 +1,66 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "icon:caras-galadhon-city"
+ ],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. The elven city of trees within its wall, complete on all four sides, standing on a flat level base, 14 m across, one object: a high smooth green wall of living turf and hedge in a closed ring, a rounded square in plan, forming the outer edge of the object all round; exactly in the middle of the front side, at base level, the two ends of the wall overlap to form one deep open lane leading in, with tall plain grey wooden gates standing open at its inner end, the only way in; inside the wall the ground rises gently to the middle and is crowned with a dozen enormous mallorn trees, smooth silver-grey trunks like pillars, broad crowns of pale gold and soft green leaves, the middle tree the tallest of all; among the great boughs a few small round wooden platforms with low rails and thin white ladders, half hidden; a few small pale lamps as plain shapes, no light. The Galadhrim of Lothlorien: ancient, calm, graceful and plain, nothing built on the ground but the wall and the gates. Muted silver-grey, soft gold and grey-green, no bright yellow, no jewels, no banners, no figures, no landscape, no hill, road, ditch, bridge or water outside the wall, no trees outside the wall. The bottom is one flat level slab, cut clean at the foot of the wall. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Elven, the Galadhrim of Lothlorien",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Caras Galadhon seen from End of a Forest Road 21821 (\"the white stone road that circles the fair city of the Galadhrim. Just north of the cross lies the graceful bridge that is the entrance to the capitol of Lothlorien\"), Forest Path 21822 (\"the deep shadowed fosse surrounding the high walls of Caras Galadhon ... the fair capitol of Lothlorien that stands high upon a green hilltop, covered in tall trees of unsurpassed greatness and beauty\"), Arched Bridge 21954 (\"stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... low railings\") and The Gates of Caras Galadhon 21955 (\"the deep lane formed between the green walls\").",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2026-11-17); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (15000 triangles asked)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.906 (the user, 2026-11-17: \"a better, much better icon of the city is needed!\"); icons session"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:caras-galadhon-city",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-caras-galadhon-city",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ea8b-c474-734b-9c63-6d3cf8498b08",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 4436696,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Caras_Galadhon_City.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-caras-galadhon-city",
+   "md5": "16d5b3d4d7e99c66a1481fb204bd1843",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "good against its picture: closed green wall ring, gate lane on the front, mallorns, flets, lamps; slightly oval in plan; 14695 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/002-caras-galadhon-city",
+   "sha256": "818fc99b3fa9928daa38a0f5fa14b95d84dd3e3561cd745dde01c8fbf802eca7",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

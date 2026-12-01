@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded oblong piece of fresh pale meat, off-white and pale pink, soft visible fibres, moist slightly glossy surface, no bone or crust, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "pale pink",
+    "cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The animal the meat comes from is not named; it could be fowl, fish or something else."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is whiter than most meat, with a sweet aroma. A fresh, almost sublime taste is held within its tender fibers.",
+    "identify": "food",
+    "key": "piece of sweet meat",
+    "keywords": [
+     "meat",
+     "sweet"
+    ],
+    "names": [
+     "a piece of sweet meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A pale, tender piece of fresh meat, whiter than most, with soft visible fibres. It is moist and slightly glossy, with a rounded oblong shape and no crust or bone.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "85dfe1e1b733",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is whiter than most meat",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text says the meat is whiter than most, tender and fibrous. It is food, so it gets a small inventory prop."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-sweet-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of sweet meat"
+ }
+}

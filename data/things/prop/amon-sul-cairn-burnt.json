@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A small cairn of broken pale grey stones piled by hand on a hilltop: a heap about 1.6 m across and 1.2 m high of flat and angular stones, the stones blackened by fire on the upper half, soot-black patches and cracks, round its foot a ring of scorched dead flattened grass in a dull brown-black, a few split stones lying loose. Grim and silent: no flames, no smoke, no glow, no runes, no figures, no sign. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Weathertop Crown 4951",
+   "tool": "ChatGPT picture (the user, by hand, batch amon-sul 2026-11-07); Meshy image-to-3D (prop 2k / 3k)",
+   "when": "2026-11-07",
+   "why": "the Crown by the book (FEAT.137 T2)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:amon-sul-cairn-burnt",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-hedgerow-run-laid",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4fc-76c6-72a0-a8fa-aa0472336286",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "amon-sul-cairn-burnt",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b5bb-ad8a-72de-8cd5-ffc18e64ea37",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
+   "bytes": 2733996,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Hedgerow_Run_Laid.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-hedgerow-run-laid",
+   "md5": "abae474acdd843578dfffebd56b6db85",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  },
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
+   "bytes": 2389704,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-amonsul/Cairn_Burnt.glb",
+    "pack": "meshy-amonsul-batch-2026-11-07"
+   },
+   "job": "amon-sul-cairn-burnt",
+   "md5": "142633eab6441939b1bc497512fa8987",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/hedgerow-run-laid",
+   "sha256": "7f1f5b67e8360be18818dd233415cac94c232fcabc14f6921564c8e965af57f6",
+   "when": "2026-11-07"
+  },
+  {
+   "batch": "amon-sul",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/amon-sul-cairn-burnt",
+   "sha256": "75c98b37c8e37a5e6d21aae3c4c86cf3b8d2f637e05e1a07b0337cc1f84a8f43",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

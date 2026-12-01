@@ -1,0 +1,111 @@
+"""FIX.417: a room wider than a cell met by fewer rooms across than its side is long. Each edge stands on the stretch its two rooms share
+(coarse_bodies.stretch_of()), its wall and doorway there; the rest of the side is the room's own wall (side_frames.rests()); one drawer a
+stretch, never none, never two; the entrance row places the leaf from each room's own side middle. Rules over a synthetic frame.
+
+    python3 -m unittest tests.test_side_stretch
+"""
+import unittest
+
+from bake import coarse_bodies as cb
+from bake import side_checks as chk
+from bake import side_compose as sc
+from bake import side_frames as sf
+from bake import side_kits as sk
+from bake import side_pieces as sp
+from tests import test_side_frames as tf
+from tests import test_side_kits as tk
+
+HALL = "space:test-hall"
+
+
+def hall_frame():
+    """A hall `w` three cells wide (cells 300-302), a door south into the one-cell room `n` under its west cell, a room `m` under its east cell
+    with no way into the hall (its own closed side), nothing under its middle cell; dwarven-walled rooms (KitFace facts on every face)."""
+    rows = {"w": [299.5, 89.5, 3.0, 1.0, 0, 0.0, 1.0, "kkkk"], "n": [299.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"],
+            "m": [301.5, 88.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"]}
+    face = tk.stone("building", "dwarven", roofed=True)
+    edges = []
+    for rid, sides in (("w", ("west", "north", "east")), ("n", ("west", "south", "east")), ("m", ("west", "south", "east", "north"))):
+        for side in sides:
+            edges.append(dict(tf.closed(rid, side), kit_a=face, side_kit="dwarven", outside_kit="dwarven"))
+    door = dict(tf.closed("w", "south", "n", "north"), kit_a=face, kit_b=face, side_kit="dwarven", kind="opening", way_kind="door", exit_a=True,
+                exit_b=True, discovery={}, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"},
+                door={"family": "", "flags": [], "secret": False, "size": 1.0})
+    edges.append(door)
+    return {"frames": {HALL: {"kind": "portal", "rooms": rows}}, "edges": edges}, {r: tf.fact("INDOORS") for r in rows}, door
+
+
+def line_of(g):
+    """(lo, hi) of a side's geo along a west-east line, in units."""
+    x1, _ = g.xy(g.L, 0.0)
+    return min(g.px, x1), max(g.px, x1)
+
+
+class Stretches(unittest.TestCase):
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def test_an_edge_stands_on_the_stretch_its_rooms_share(self):
+        rooms = {"w": {"rect": (300, 90, 303, 91)}, "n": {"rect": (300, 89, 301, 90)}}
+        e = {"a": "w", "dir_a": "south", "b": "n", "dir_b": "north"}
+        self.assertEqual(cb.stretch_of(rooms, e), ((300, 90), (301, 90)))
+        self.assertEqual(cb.stretch_of(rooms, dict(e, a="n", dir_a="north", b="w", dir_b="south")), ((300, 90), (301, 90)))
+        self.assertEqual(cb.stretch_of(rooms, dict(e, b="")), ((300, 90), (303, 90)))                    # no room across: the whole side
+        far = dict(rooms, n={"rect": (304, 89, 305, 90)})
+        self.assertEqual(cb.stretch_of(far, e), ((300, 90), (303, 90)))                                  # a long way: no stretch shared
+        self.assertEqual(cb.stretch_of({"n": rooms["n"]}, e), ((300, 90), (301, 90)))                     # face a elsewhere: b's side
+
+    def test_a_room_drawn_inside_another_stands_its_way_on_its_own_side(self):
+        """FIX.663: two rooms drawn smaller than their cells whose sides stand apart (a miniature inside a miniature: Rushey 3176's way south into
+        the River Inn's model drawn inside its rectangle): the edge stands on the smaller room's own side, never across the larger room's whole
+        side at the smaller one's scale; a larger room's side stays where the smaller is a's."""
+        square, inn = {"rect": (179.0, -88.5, 179.5, -88.17), "scale": 0.333}, {"rect": (179.25, -88.5, 179.36, -88.35), "scale": 0.073}
+        e = {"a": "s", "dir_a": "south", "b": "i", "dir_b": "north"}
+        self.assertEqual(cb.stretch_of({"s": square, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))
+        self.assertEqual(cb.stretch_of({"s": dict(square, scale=0.05), "i": inn}, e), ((179.0, -88.5), (179.5, -88.5)))
+        self.assertEqual(cb.stretch_of({"s": {"rect": square["rect"]}, "i": inn}, e), ((179.25, -88.35), (179.36, -88.35)))   # a full room: b's, as before
+
+    def test_a_wide_rooms_side_is_one_edge_a_stretch_never_none_never_two(self):
+        table, facts, door = hall_frame()
+        framed = tf.laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        r = framed[0]["result"]
+        rest = sf.rest_key("w", "south", 0)
+        self.assertEqual(sorted(k for k in r["pieces"] if k.startswith("rest:") and r["pieces"][k]), [rest])
+        spans = sorted(line_of(r["geos"][k]) for k in (door["key"], rest, "m:north|"))
+        side = line_of(sp.Geo("w", sp.plan_to_world((300, 90)), sp.plan_to_world((303, 90)), (0, -1), -0.5, 0.5, sc.run_course("w", 1, 1.0)))
+        self.assertAlmostEqual(spans[0][0], side[0], delta=1e-6)
+        self.assertAlmostEqual(spans[-1][1], side[1], delta=1e-6)
+        for (_, hi), (lo, _) in zip(spans, spans[1:]):
+            self.assertAlmostEqual(hi, lo, delta=1e-6)                       # end to end: no stretch bare, none laid twice
+        self.assertTrue(all(abs(b - a - cb.CELL) < 1e-6 for a, b in spans))
+
+    def test_the_doorway_stands_on_the_shared_stretch_and_each_room_hangs_the_leaf_from_its_own_side(self):
+        table, facts, door = hall_frame()
+        framed = tf.laid(table, facts)
+        ps = tf.kit_pieces(framed)[door["key"]]
+        doors = [p for p in ps if p.role == "kit_door"]
+        self.assertEqual(len(doors), 1)
+        lo, hi = line_of(framed[0]["result"]["geos"][door["key"]])
+        self.assertTrue(lo < doors[0].x < hi and abs(doors[0].x - (lo + hi) / 2.0) < 1e-6)
+        self.assertTrue(all(lo - 1e-6 <= p.x <= hi + 1e-6 for p in ps if p.role == "kit_wall"))
+        head, _ = tf.decoded(sp.encode(tf.land_result(), framed))
+        row = head["entrances"][door["key"]]
+        self.assertAlmostEqual(row[0], -cb.CELL, delta=1e-3)                # the hall's west cell, a cell west of its side's middle
+        self.assertAlmostEqual(row[5], 0.0, delta=1e-3)                     # the room under it: its own side's middle
+
+    def test_t7_fails_an_entrance_off_its_stretch_or_measured_from_another_rooms_side(self):
+        rooms = {"w": {"rect": (300, 90, 303, 91)}, "n": {"rect": (300, 89, 301, 90)}}
+        at = [300.5 * cb.CELL, 90 * cb.CELL]
+        ent = {"at": at, "faces": {"a": {"room": "w", "side": "south", "along": -cb.CELL}, "b": {"room": "n", "side": "north", "along": 0.0}}}
+        self.assertEqual(chk.entrance_off(cb.CELL / 2, 2.0, cb.CELL, ent, rooms, cb.CELL), [])
+        self.assertEqual(chk.entrance_off(1.5 * cb.CELL, 2.0, cb.CELL, ent, rooms, cb.CELL), ["entrance off the stretch"])
+        whole = {"at": at, "faces": dict(ent["faces"], a={"room": "w", "side": "south", "along": 0.0})}
+        self.assertEqual(chk.entrance_off(cb.CELL / 2, 2.0, cb.CELL, whole, rooms, cb.CELL), ["along off its room's side"])
+
+
+if __name__ == "__main__":
+    unittest.main()

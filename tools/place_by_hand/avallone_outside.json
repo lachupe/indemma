@@ -1,0 +1,13 @@
+{
+	"name": "avallone-outside",
+	"who": "the user, 2026-10-08",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:the-coastal-path": {
+			"front": "mume:6007578 north",
+			"outside": "none",
+			"evidence": "Avallone (the Lamplit Quays of Tol Eressea), entered north from Upon the White Ship (1708) at the Grey Havens: nothing of it is drawn from the ship there. Asked whether anything of Avallone should show from the ship while she lies at the Grey Havens, the user: \"no\". Its outside model had stood in the middle of the ship's deck, then on a patch of land off the rail (FIX.77)"
+		}
+	}
+}

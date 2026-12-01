@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain round wooden bowl, three-quarter view, plain background. It holds a dark brown liquid with small bits of green herbs floating on top.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "mid brown",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The bowl's material is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This bowl holds a dark, aromatic brew, its surface occasionally disturbed by floating bits of herbs. The scent is a complex blend of juniper berries, clover, marjoram, and cloves, offering a fresh and earthy fragrance.",
+    "flags": [
+     "Walking"
+    ],
+    "identify": "potion",
+    "key": "bowl of brew",
+    "keywords": [
+     "bowl",
+     "brew"
+    ],
+    "names": [
+     "a bowl of brew"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, plain round bowl of wood or clay holding a dark liquid. Bits of herbs float on the surface.",
+   "material": [
+    "wood",
+    "liquid"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a78d688961e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a dark, aromatic brew, its surface occasionally disturbed by floating bits of herbs",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.15,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text gives a bowl of dark, aromatic brew with floating herbs. It is a potion kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-brew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of brew"
+ }
+}

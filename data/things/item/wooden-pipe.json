@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden smoking pipe carved from one piece of wood: a large round bowl and a long slanted gently curved stem, smooth polished dark brown wood, the bowl rim darkened. Laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dark brown",
+    "walnut brown",
+    "charred black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "storyteller (man)"
+    ],
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This pipe is carefully crafted to hold a good quantity of pipe-weed. It has a rather large bowl and the stem is over seven inches in length. The stem of the pipe is slanted and curved. Both the stem and the bowl seem to have been taken from the same piece of wood and fit perfectly together.",
+    "flags": [
+     "Increases mana regen 1.5x for some hours",
+     "6 ticks cooldown"
+    ],
+    "identify": "container",
+    "key": "wooden pipe",
+    "keywords": [
+     "pipe",
+     "wooden"
+    ],
+    "names": [
+     "a wooden pipe"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A pipe carved from a single piece of wood, with a rather large round bowl. Its stem is long, slanted and gently curved, about seven inches. The surface is smooth, dark brown and polished by handling, and the rim of the bowl is darkened by use.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7a942d38ddcc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has a rather large bowl and the stem is over seven inches in length.",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.05,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large bowl and a slanted, curved stem over seven inches long, made from one piece of wood. A storyteller carries it, so it is common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-pipe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden pipe"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round steel cloak brooch with a pin, intricately shaped rim, the face filled with flat black enamel bearing a bold white S-shaped rune, dark steel grey metal, slightly worn, laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dark steel grey",
+    "black",
+    "white"
+   ],
+   "condition": "used",
+   "culture": "isengard",
+   "doubts": [
+    "It is unclear whether the S-rune means Saruman; the culture is inferred.",
+    "The brooch's exact shape is not given beyond 'intricately shaped'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This is an intricately shaped cloakpin made of strong steel. It has been decorated with black and white enamel, displaying a blazing S-rune against a dark background. Despite its lordly appearance, the pin seems equally fitting for the thick cloak of a traveller.",
+    "key": "enamelled cloakpin",
+    "keywords": [
+     "cloakpin",
+     "pin",
+     "enamelled"
+    ],
+    "names": [
+     "an enamelled cloakpin"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "An intricately shaped steel cloak-pin: a round brooch face with a pin behind it. The face is enamelled with a white S-shaped rune on a black field, in flat colour that does not shine. The steel rim is slightly worn.",
+   "material": [
+    "steel",
+    "enamel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "571ffda2ce02",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "black and white enamel, displaying a blazing S-rune against a dark background",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.06,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names strong steel decorated with black and white enamel showing an S-rune on a dark ground. That points to Saruman's sign, and the pin is worn at the cloak's throat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:enamelled-cloakpin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "enamelled cloakpin"
+ }
+}

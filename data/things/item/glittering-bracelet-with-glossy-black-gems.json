@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A bracelet in a closed loop with no clasp, several fine simple metal chains joining six small settings, alternating teardrop and diamond shapes, each set with a polished glossy black stone, dull silver metal, laid flat, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "glossy black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bracelet is made of several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped, diamond and tear following each other. No clasp adorns the bracelet, thus it needs to be pulled over the hand to be worn. The bracelet has been embedded with onyxes.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering bracelet with glossy black gems",
+    "keywords": [
+     "bracelet",
+     "glittering",
+     "glossyblack-bracelet",
+     "black",
+     "glossy"
+    ],
+    "names": [
+     "a glittering bracelet with glossy black gems"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A bracelet of several fine, simple chains joining six small metal settings that alternate between teardrop and diamond shapes. Each setting holds a polished black onyx. It has no clasp and forms a closed loop pulled over the hand.",
+   "material": [
+    "silver",
+    "onyx"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "76ce822397e4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bracelet has been embedded with onyxes",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "This is the same bracelet as the plain one, but the text says it 'has been embedded with onyxes'."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-bracelet-with-glossy-black-gems",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering bracelet with glossy black gems"
+ }
+}

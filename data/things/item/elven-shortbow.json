@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short wooden bow standing upright, side view, plain background. About one metre tall, carved from a single smooth piece of pale unstained wood with faint visible growth-ring lines, gently curved limbs, and a thin silver-grey string. No paint, no wrapping, no metal.",
+   "category": "weapon",
+   "colours": [
+    "pale natural wood",
+    "light brown",
+    "silvery grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The stock bow kit may be scalable to this length, which would make a new model unnecessary."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "average",
+     "speed": "very fast",
+     "weight_words": "three pounds"
+    },
+    "description": "This bow has been carefully crafted out of a single solid piece of wood. The surface of the wood is perfectly smooth, but has been neither stained nor painted, its only ornament the fine lines of the growth rings. Slightly over three feet long, this elegant weapon bears a silvery bowstring.",
+    "identify": "missile weapon",
+    "key": "elven shortbow",
+    "keywords": [
+     "shortbow",
+     "bow",
+     "elven",
+     "fweapon"
+    ],
+    "names": [
+     "an elven shortbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 146
+   },
+   "kit": "bow",
+   "look": "A short self bow, slightly over three feet long, made from one smooth piece of unstained, unpainted wood that shows its fine growth rings. Its limbs are gracefully curved. The string is silvery-grey; it has no other ornament.",
+   "material": [
+    "wood",
+    "cord"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa478f124adf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Slightly over three feet long, this elegant weapon bears a silvery bowstring",
+   "shown": "on back",
+   "size_m": [
+    0.95,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a short length (slightly over three feet), bare wood with visible growth rings, and a silvery string. A stock bow is likely longer and unlike it, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-shortbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven shortbow"
+ }
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# The pre-commit hook (AGT.2, FEAT.135): cheap checks of what is staged, seconds at most, no Godot. Install with
+# tools/install_hooks.sh (not done for you); `git commit --no-verify` skips it once. Refuses a commit that stages:
+#   1. conflict markers (lines `<<<<<<< `, `=======`, `>>>>>>> ` all in one text file: a half-finished merge);
+#   2. a file over 95 MB (it belongs in keep/ beside the checkouts; the GitHub store refuses it);
+#   3. an *.import file (the importer rewrites them in every checkout; land.sh puts them back, they are never committed);
+#   4. a new .gd file without its .uid staged with it (AGENTS.md: commit each script's .uid; a missing one fails the other
+#      checkout's import);
+#   5. a change to CHANGELOG.md (land.sh writes the entry from a `Changelog:` trailer or --changelog-file; two branches
+#      editing the top collide; set CHANGELOG_EDIT=1 for the integrator's own hand edit);
+#   6. data/world_overlay.json from a linked worktree (one writer; AGENTS.md);
+#   7. an absolute /home/<user>/ path in a staged tools/, src/ or tests/ non-comment script line it adds (AGENTS.md: no absolute
+#      paths in committed files; use ~, the git common dir or tools/store_paths.py).
+# Each refusal names the file and the fix. Exit 1 on any, 0 otherwise.
+set -u
+fail=0
+refuse() { echo "pre-commit: $*" >&2; fail=1; }
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+[[ -n "$staged" ]] || exit 0
+
+while IFS= read -r path; do
+  [[ -n "$path" ]] || continue
+  size="$(git cat-file -s ":$path" 2>/dev/null || echo 0)"
+  if (( size > 95 * 1024 * 1024 )); then refuse "$path is $((size / 1024 / 1024)) MB: files over 95 MB live in keep/, not in git"; fi
+  case "$path" in *.import) refuse "$path: *.import files are never committed (git restore --staged -- '$path')" ;; esac
+  # A half-finished merge: all three marker lines in a text file (the checks skip binary files and blobs over 5 MB).
+  if (( size < 5 * 1024 * 1024 )); then
+    text="$(git show ":$path" 2>/dev/null)"
+    if grep -q -I -E '^<<<<<<< ' <<< "$text" && grep -q -E '^=======$' <<< "$text" && grep -q -E '^>>>>>>> ' <<< "$text"; then
+      refuse "$path: conflict markers (finish the merge)"
+    fi
+  fi
+done <<< "$staged"
+
+while IFS= read -r path; do
+  case "$path" in
+    *.gd) git diff --cached --name-only --diff-filter=A | grep -qxF "$path" && ! printf '%s\n' "$staged" | grep -qxF "$path.uid" \
+            && ! git cat-file -e "HEAD:$path.uid" 2>/dev/null && refuse "$path is new without $path.uid (run Godot's import and stage the .uid)" ;;
+    CHANGELOG.md) [[ "${CHANGELOG_EDIT:-}" == 1 ]] || refuse "CHANGELOG.md is written by land.sh: put a Changelog: trailer in the commit message (CHANGELOG_EDIT=1 for the integrator's hand edit)" ;;
+    data/world_overlay.json) [[ "$(git rev-parse --git-dir)" == "$(git rev-parse --git-common-dir)" ]] || refuse "data/world_overlay.json is never written from a worktree" ;;
+  esac
+done <<< "$staged"
+
+if git diff --cached -U0 --diff-filter=ACMR -- 'tools/*.sh' 'tools/*.py' 'tools/*.gd' 'src/*.gd' 'tests/*.py' 'tests/*.sh' 'tests/*.gd' ':!tests/test_*' ':!tools/hooks/*' \
+    | grep -E '^\+[^+]' | grep -v -E '^\+[[:space:]]*(#|//|\*|""")' | grep -q -E '/home/[a-z][a-z0-9_-]*/'; then
+  refuse "a staged script line adds an absolute /home/<user>/ path (use ~, store_paths.py or the git common dir)"
+fi
+exit "$fail"

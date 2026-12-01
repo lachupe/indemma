@@ -1,0 +1,298 @@
+// FEAT.125 stage 2: players' map requests (mrequest) and play updates (items, exits, mobs entries) gathered in one place.
+//
+//   POST /v1/register              {client_version}            -> {install_id, token}   (daily limits per address and overall)
+//   POST /v1/records               {records: [...]}            -> {accepted, duplicate, rejected}
+//   PUT  /v1/pictures/<id>         WebP bytes (<= MAX_PICTURE)   -> {ok, bytes}           (FEAT.363: the view of a request)
+//        Authorization: Bearer <install_id>.<token>
+//   GET  /v1/export?after=SEQ&limit=N                          -> {records, next_after}  (Claude's fetch)
+//   POST /v1/admin/done            {ids: [...]}                -> {deleted, missing}     (filed or rejected: gone)
+//   POST /v1/admin/block           {install_id, blocked}       -> {ok}
+//   GET  /v1/admin/pictures/<id>                               -> the WebP bytes         (tools/finds.py pull)
+//        Authorization: Bearer <ADMIN_TOKEN>
+//   GET  /v1/health                                            -> {ok}
+//
+// Storage is D1 (migrations/0001_init.sql). A record's id is the client's own (a request's request_id), so a retry
+// of a batch is a no-op; the same kind and payload under a new id from the same install is a duplicate too.
+// The Worker is the one queue (FEAT.279): a record stays until tools/finds.py has stored it (a find) or filed or rejected it
+// (a request), then /v1/admin/done deletes it, so export serves only what nobody has processed; no machine keeps a cursor.
+// FEAT.363: a request may carry one picture of the player's 3D view, kept in R2 (binding PICTURES) under pictures/<id>.webp,
+// uploaded after its record by the same install and deleted with it by done. Only the picture route takes a body over
+// MAX_BODY; the record's limits count the picture too (one per request record, nothing else may carry one).
+
+export const KINDS = ["request", "update"];
+export const UPDATE_STORES = ["items", "exits", "mobs"];  // FEAT.417: the data files a play update may change
+export const MAX_KEY = 512;
+export const MAX_BODY = 256 * 1024;      // bytes per upload
+export const MAX_BATCH = 25;             // records per upload
+export const MAX_PAYLOAD = 16 * 1024;    // bytes of one record's payload JSON
+export const MAX_LINKS = 3;              // more web links than this in one record reads as spam
+export const EXPORT_LIMIT = 500;
+export const DONE_LIMIT = 100;           // ids per done call (D1 binds at most 100 values)
+export const MAX_PICTURE = 1100 * 1024;  // bytes of one picture (the client's hard cap is 1 MB)
+
+const HEX32 = /^[0-9a-f]{32}$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CHARACTER = /^[A-Za-z]{0,20}$/;    // a MUME character name; "" when the client knows none
+const SHORT = /^[\w.+:-]{0,128}$/;       // client version, world key
+const LINK = /https?:\/\//gi;
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const fail = (status, error) => json({ error }, status);
+
+const encoder = new TextEncoder();
+
+function hex(buffer) {
+  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function sha256(text) {
+  return hex(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
+}
+
+export async function installToken(secret, installId) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, encoder.encode(installId)));
+}
+
+function sameText(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function bearer(request) {
+  const header = request.headers.get("authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+}
+
+async function readBody(request) {
+  const text = await request.text();
+  if (encoder.encode(text).length > MAX_BODY) return { error: "body too large" };
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "body must be an object" };
+  } catch {
+    return { error: "body is not JSON" };
+  }
+}
+
+const now = () => new Date().toISOString();
+const limit = (env, name, fallback) => Number.parseInt(env[name] ?? "", 10) || fallback;
+
+// A record is checked alone; a bad one is rejected with its reason and the rest of the batch still counts.
+export function checkRecord(record) {
+  if (!record || typeof record !== "object") return "record must be an object";
+  if (!HEX32.test(record.id ?? "")) return "id must be 32 lowercase hex characters";
+  if (!KINDS.includes(record.kind)) return "unknown kind";
+  if (typeof record.created_at !== "string" || record.created_at.length > 40 || Number.isNaN(Date.parse(record.created_at)))
+    return "created_at must be an ISO time";
+  if (!CHARACTER.test(record.character ?? "")) return "character must be a plain name";
+  if (!SHORT.test(record.client_version ?? "")) return "bad client_version";
+  if (!SHORT.test(record.world_key ?? "")) return "bad world_key";
+  const map = record.map_sha256 ?? "";
+  if (map !== "" && !HEX64.test(map)) return "map_sha256 must be 64 hex characters";
+  const payload = record.payload;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return "payload must be an object";
+  const text = JSON.stringify(payload);
+  if (encoder.encode(text).length > MAX_PAYLOAD) return "payload too large";
+  if ((text.match(LINK) || []).length > MAX_LINKS) return "too many links";
+  if (record.kind === "request") {
+    const description = payload.description;
+    if (typeof description !== "string" || !description.trim() || description.length > 4096)
+      return "a request needs a description of 1-4096 characters";
+    if (payload.request_id !== record.id) return "a request's id must be its request_id";
+  }
+  if (record.kind === "update") {
+    if (!UPDATE_STORES.includes(payload.store)) return "an update's store must be items, exits or mobs";
+    if (typeof payload.key !== "string" || !payload.key || payload.key.length > MAX_KEY)
+      return `an update's key must be a string of 1-${MAX_KEY} characters`;
+    if (!payload.entry || typeof payload.entry !== "object" || Array.isArray(payload.entry)) return "an update's entry must be an object";
+  }
+  return "";
+}
+
+async function register(request, env) {
+  const body = await readBody(request);
+  if (body.error) return fail(400, body.error);
+  const version = String(body.value.client_version ?? "");
+  if (!SHORT.test(version)) return fail(400, "bad client_version");
+  const day = now().slice(0, 10);
+  const address = request.headers.get("cf-connecting-ip") || "local";
+  const ipHash = await sha256(`${env.TOKEN_SECRET}|${day}|${address}`);
+  const before = new Date(Date.now() - 2 * 86400e3).toISOString().slice(0, 10);
+  await env.DB.prepare("DELETE FROM registrations WHERE day < ?").bind(before).run();
+  const seen = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(ipHash, day).first();
+  if (seen && seen.count >= limit(env, "MAX_REGISTER_PER_DAY", 20)) return fail(429, "too many new installs today");
+  const today = await env.DB.prepare("SELECT COUNT(*) AS count FROM installs WHERE created_at >= ?").bind(day).first();
+  if (today.count >= limit(env, "MAX_INSTALLS_PER_DAY", 200)) return fail(429, "too many new installs today");
+  const installId = hex(crypto.getRandomValues(new Uint8Array(16)));
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO registrations (ip_hash, day, count) VALUES (?, ?, 1) " +
+      "ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1").bind(ipHash, day),
+    env.DB.prepare("INSERT INTO installs (install_id, created_at, client_version) VALUES (?, ?, ?)").bind(installId, now(), version),
+  ]);
+  return json({ install_id: installId, token: await installToken(env.TOKEN_SECRET, installId) });
+}
+
+async function authInstall(request, env) {
+  const [installId, token] = bearer(request).split(".");
+  if (!HEX32.test(installId ?? "") || !token) return { error: fail(401, "missing install token") };
+  if (!sameText(token, await installToken(env.TOKEN_SECRET, installId))) return { error: fail(401, "bad install token") };
+  const row = await env.DB.prepare("SELECT blocked FROM installs WHERE install_id = ?").bind(installId).first();
+  if (!row) return { error: fail(401, "unknown install") };
+  if (row.blocked) return { error: fail(403, "install blocked") };
+  return { installId };
+}
+
+async function upload(request, env) {
+  const auth = await authInstall(request, env);
+  if (auth.error) return auth.error;
+  const body = await readBody(request);
+  if (body.error) return fail(400, body.error);
+  const records = body.value.records;
+  if (!Array.isArray(records) || records.length === 0) return fail(400, "records must be a non-empty list");
+  if (records.length > MAX_BATCH) return fail(413, `at most ${MAX_BATCH} records per upload`);
+
+  const hour = new Date(Date.now() - 3600e3).toISOString();
+  const day = new Date(Date.now() - 86400e3).toISOString();
+  const counted = await env.DB.prepare("SELECT SUM(received_at > ?) AS hour, COUNT(*) AS day FROM records " +
+    "WHERE install_id = ? AND received_at > ?").bind(hour, auth.installId, day).first();
+  const everyone = await env.DB.prepare("SELECT COUNT(*) AS count FROM records WHERE received_at > ?").bind(day).first();
+  let room = Math.min(limit(env, "MAX_PER_HOUR", 60) - (counted?.hour ?? 0), limit(env, "MAX_PER_DAY", 300) - (counted?.day ?? 0),
+    limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count);
+
+  const accepted = [], duplicate = [], rejected = [];
+  for (const record of records) {
+    const reason = checkRecord(record);
+    if (reason) { rejected.push({ id: String(record?.id ?? ""), reason }); continue; }
+    if (room <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
+    // An update the project already took, from any install, is never stored again (FEAT.417: its id is its content's).
+    if (record.kind === "update" && await env.DB.prepare("SELECT 1 FROM taken_updates WHERE id = ?").bind(record.id).first()) {
+      duplicate.push(record.id);
+      continue;
+    }
+    const payload = JSON.stringify(record.payload);
+    const hash = await sha256(`${record.kind}\n${payload}`);
+    const result = await env.DB.prepare("INSERT OR IGNORE INTO records (id, install_id, kind, content_hash, created_at, " +
+      "received_at, character, client_version, map_sha256, world_key, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(record.id, auth.installId, record.kind, hash, record.created_at, now(), record.character ?? "",
+        record.client_version ?? "", record.map_sha256 ?? "", record.world_key ?? "", payload).run();
+    if (result.meta.changes) { accepted.push(record.id); room -= 1; } else duplicate.push(record.id);
+  }
+  return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
+}
+
+// The day's picture uploads, all installs together, counted in the registrations table under this key (no new table).
+const PICTURE_DAY_KEY = "pictures";
+const pictureKey = (id) => `pictures/${id}.webp`;
+
+// A WebP file: RIFF....WEBP.
+function isWebp(bytes) {
+  const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
+  return bytes.length >= 12 && tag(0) === "RIFF" && tag(8) === "WEBP";
+}
+
+async function putPicture(request, env, id) {
+  const auth = await authInstall(request, env);
+  if (auth.error) return auth.error;
+  if (!env.PICTURES) return fail(503, "pictures are not taken here");
+  if (!HEX32.test(id)) return fail(400, "id must be 32 lowercase hex characters");
+  const declared = Number.parseInt(request.headers.get("content-length") ?? "", 10);
+  if (declared > MAX_PICTURE) return fail(413, "picture too large");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length > MAX_PICTURE) return fail(413, "picture too large");
+  if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
+  const row = await env.DB.prepare("SELECT install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
+  if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
+  if (row.picture) return json({ ok: true, bytes: row.picture, duplicate: true });
+  // Caps on pictures only (the record itself is never refused for them). 507: the client drops the picture, no retry.
+  const day = now().slice(0, 10);
+  const stored = await env.DB.prepare("SELECT COALESCE(SUM(picture), 0) AS bytes FROM records").first();
+  if (stored.bytes + bytes.length > limit(env, "MAX_PICTURE_BYTES", 8589934592)) return fail(507, "picture storage is full");
+  const today = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(PICTURE_DAY_KEY, day).first();
+  if ((today?.count ?? 0) >= limit(env, "MAX_PICTURES_PER_DAY", 1000)) return fail(507, "too many pictures today");
+  await env.PICTURES.put(pictureKey(id), bytes, { httpMetadata: { contentType: "image/webp" } });
+  await env.DB.batch([
+    env.DB.prepare("UPDATE records SET picture = ? WHERE id = ?").bind(bytes.length, id),
+    env.DB.prepare("INSERT INTO registrations (ip_hash, day, count) VALUES (?, ?, 1) " +
+      "ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1").bind(PICTURE_DAY_KEY, day),
+  ]);
+  return json({ ok: true, bytes: bytes.length });
+}
+
+async function getPicture(env, id) {
+  if (!HEX32.test(id) || !env.PICTURES) return fail(404, "no picture");
+  const object = await env.PICTURES.get(pictureKey(id));
+  if (!object) return fail(404, "no picture");
+  return new Response(object.body, { headers: { "content-type": "image/webp" } });
+}
+
+function isAdmin(request, env) {
+  const token = bearer(request);
+  return Boolean(env.ADMIN_TOKEN) && sameText(token, env.ADMIN_TOKEN);
+}
+
+async function exportRecords(url, env) {
+  const after = Number.parseInt(url.searchParams.get("after") ?? "0", 10) || 0;
+  const count = Math.min(Number.parseInt(url.searchParams.get("limit") ?? "", 10) || EXPORT_LIMIT, EXPORT_LIMIT);
+  const { results } = await env.DB.prepare("SELECT seq, id, install_id, kind, created_at, received_at, character, " +
+    "client_version, map_sha256, world_key, picture, payload FROM records WHERE seq > ? ORDER BY seq LIMIT ?").bind(after, count).all();
+  const records = results.map((row) => ({ ...row, payload: JSON.parse(row.payload) }));
+  return json({ records, next_after: records.length ? records[records.length - 1].seq : after });
+}
+
+async function done(request, env) {
+  const body = await readBody(request);
+  if (body.error) return fail(400, body.error);
+  const ids = body.value.ids;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > DONE_LIMIT || !ids.every((id) => HEX32.test(String(id))))
+    return fail(400, `ids must be 1-${DONE_LIMIT} record ids`);
+  const unique = [...new Set(ids)];
+  const marks = unique.map(() => "?").join(", ");
+  const { results } = await env.DB.prepare(`SELECT id, kind FROM records WHERE id IN (${marks})`).bind(...unique).all();
+  const found = results.map((row) => row.id);
+  // The updates processed stay known by id, so the same knowledge from another install is a duplicate (FEAT.417).
+  const updates = results.filter((row) => row.kind === "update").map((row) => row.id);
+  if (updates.length) {
+    const at = now();
+    await env.DB.batch(updates.map((id) => env.DB.prepare("INSERT OR IGNORE INTO taken_updates (id, taken_at) VALUES (?, ?)").bind(id, at)));
+  }
+  if (found.length) {
+    await env.DB.prepare(`DELETE FROM records WHERE id IN (${marks})`).bind(...unique).run();
+    // A record's picture goes with it (filed or rejected: nothing is kept on the Worker).
+    if (env.PICTURES) await env.PICTURES.delete(found.map(pictureKey));
+  }
+  return json({ deleted: found, missing: unique.filter((id) => !found.includes(id)) });
+}
+
+async function block(request, env) {
+  const body = await readBody(request);
+  if (body.error) return fail(400, body.error);
+  const installId = String(body.value.install_id ?? "");
+  if (!HEX32.test(installId)) return fail(400, "bad install_id");
+  const blocked = body.value.blocked === false ? 0 : 1;
+  const result = await env.DB.prepare("UPDATE installs SET blocked = ? WHERE install_id = ?").bind(blocked, installId).run();
+  return result.meta.changes ? json({ ok: true }) : fail(404, "unknown install");
+}
+
+export default {
+  async fetch(request, env) {
+    if (!env.TOKEN_SECRET) return fail(500, "TOKEN_SECRET is not set");
+    const url = new URL(request.url);
+    const route = `${request.method} ${url.pathname}`;
+    if (route === "GET /v1/health") return json({ ok: true });
+    if (route === "POST /v1/register") return register(request, env);
+    if (route === "POST /v1/records") return upload(request, env);
+    const picture = url.pathname.match(/^\/v1\/pictures\/([^/]+)$/);
+    if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
+    const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
+    if (adminPicture && request.method === "GET")
+      return isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
+    const admin = { "GET /v1/export": () => exportRecords(url, env), "POST /v1/admin/block": () => block(request, env),
+      "POST /v1/admin/done": () => done(request, env) }[route];
+    if (admin) return isAdmin(request, env) ? admin() : fail(401, "admin token required");
+    return fail(404, "not found");
+  },
+};

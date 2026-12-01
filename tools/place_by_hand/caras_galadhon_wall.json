@@ -1,0 +1,395 @@
+{
+	"name": "caras-galadhon-wall",
+	"who": "the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:22024",
+			"frame": "space:lorien",
+			"at": [
+				422.0,
+				-138.025,
+				1.0
+			],
+			"was": [
+				422.0,
+				-139.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Northern Wall (22024) on its own cell of the city's ring (MMapper's 422,-138), a storey up on the green earth wall, not stacked over the street room under it; its rectangle reaches 0.05 of a cell over the side of 21985 below, which reaches as far under it, so its way down meets that room under it",
+			"size": [
+				1.0,
+				1.05
+			]
+		},
+		{
+			"room": "map:22025",
+			"frame": "space:lorien",
+			"at": [
+				423.0,
+				-138.0,
+				1.0
+			],
+			"was": [
+				423.0,
+				-139.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Northern Wall (22025) on its own cell of the city's ring (MMapper's 423,-138), a storey up on the green earth wall, not stacked over the street room under it"
+		},
+		{
+			"room": "map:22026",
+			"frame": "space:lorien",
+			"at": [
+				424.0,
+				-138.0,
+				1.0
+			],
+			"was": [
+				424.0,
+				-139.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Northern Wall (22026) on its own cell of the city's ring (MMapper's 424,-138), a storey up on the green earth wall, not stacked over the street room under it"
+		},
+		{
+			"room": "map:22027",
+			"frame": "space:lorien",
+			"at": [
+				425.0,
+				-138.0,
+				1.0
+			],
+			"was": [
+				425.0,
+				-139.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Northern Wall (22027) on its own cell of the city's ring (MMapper's 425,-138), a storey up on the green earth wall, not stacked over the street room under it"
+		},
+		{
+			"room": "map:22036",
+			"frame": "space:lorien",
+			"at": [
+				427.975,
+				-141.0,
+				1.0
+			],
+			"was": [
+				427.0,
+				-141.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Eastern Wall (22036) on its own cell of the city's ring (MMapper's 428,-141), a storey up on the green earth wall, not stacked over the city room under it; its rectangle reaches 0.05 of a cell over the side of 21981 below, which reaches as far under it, so its way down meets that room under it",
+			"size": [
+				1.05,
+				1.0
+			]
+		},
+		{
+			"room": "map:22037",
+			"frame": "space:lorien",
+			"at": [
+				428.0,
+				-142.0,
+				1.0
+			],
+			"was": [
+				427.0,
+				-142.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Eastern Wall (22037) on its own cell of the city's ring (MMapper's 428,-142), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:22038",
+			"frame": "space:lorien",
+			"at": [
+				428.0,
+				-143.0,
+				1.0
+			],
+			"was": [
+				427.0,
+				-143.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Eastern Wall (22038) on its own cell of the city's ring (MMapper's 428,-143), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:22039",
+			"frame": "space:lorien",
+			"at": [
+				428.0,
+				-144.0,
+				1.0
+			],
+			"was": [
+				427.0,
+				-144.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Eastern Wall (22039) on its own cell of the city's ring (MMapper's 428,-144), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:22522",
+			"frame": "space:lorien",
+			"at": [
+				419.025,
+				-144.0,
+				1.0
+			],
+			"was": [
+				420.0,
+				-144.0,
+				1.0
+			],
+			"evidence": "FIX.212: On the Wall (22522) on its own cell of the city's ring (MMapper's 419,-144), a storey up on the green earth wall, not stacked over the city room under it; its rectangle reaches 0.05 of a cell over the side of 21968 below, which reaches as far under it, so its way down meets that room under it",
+			"size": [
+				1.05,
+				1.0
+			]
+		},
+		{
+			"room": "map:22523",
+			"frame": "space:lorien",
+			"at": [
+				419.0,
+				-143.0,
+				1.0
+			],
+			"was": [
+				420.0,
+				-143.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Western Wall (22523) on its own cell of the city's ring (MMapper's 419,-143), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:22524",
+			"frame": "space:lorien",
+			"at": [
+				419.0,
+				-142.0,
+				1.0
+			],
+			"was": [
+				420.0,
+				-142.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Western Wall (22524) on its own cell of the city's ring (MMapper's 419,-142), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:22525",
+			"frame": "space:lorien",
+			"at": [
+				419.0,
+				-141.0,
+				1.0
+			],
+			"was": [
+				420.0,
+				-141.0,
+				1.0
+			],
+			"evidence": "FIX.212: the Western Wall (22525) on its own cell of the city's ring (MMapper's 419,-141), a storey up on the green earth wall, not stacked over the city room under it"
+		},
+		{
+			"room": "map:21985",
+			"frame": "space:lorien",
+			"at": [
+				422.0,
+				-138.975,
+				0.0
+			],
+			"was": [
+				422.0,
+				-139.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.05
+			],
+			"evidence": "FIX.212: A Small Forge (21985) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22024, on the city's ring), so that its way up meets it"
+		},
+		{
+			"room": "map:21981",
+			"frame": "space:lorien",
+			"at": [
+				427.025,
+				-141.0,
+				0.0
+			],
+			"was": [
+				427.0,
+				-141.0,
+				0.0
+			],
+			"size": [
+				1.05,
+				1.0
+			],
+			"evidence": "FIX.212: Golden Forest (21981) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22036, on the city's ring), so that its way up meets it"
+		},
+		{
+			"room": "map:21968",
+			"frame": "space:lorien",
+			"at": [
+				419.975,
+				-144.0,
+				0.0
+			],
+			"was": [
+				420.0,
+				-144.0,
+				0.0
+			],
+			"size": [
+				1.05,
+				1.0
+			],
+			"evidence": "FIX.212: The Golden Forest (21968) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22522, on the city's ring), so that its way up meets it"
+		},
+		{
+			"room": "map:22030",
+			"frame": "space:lorien",
+			"at": [
+				423.0,
+				-139.0,
+				1.0
+			],
+			"was": [
+				423.0,
+				-136.0,
+				1.0
+			],
+			"evidence": "FIX.212: A Small Treehouse (22030) straight over 21987, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22031",
+			"frame": "space:lorien",
+			"at": [
+				424.0,
+				-139.0,
+				1.0
+			],
+			"was": [
+				424.0,
+				-136.0,
+				1.0
+			],
+			"evidence": "FIX.212: A Flet (22031) straight over 21988, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22032",
+			"frame": "space:lorien",
+			"at": [
+				425.0,
+				-139.0,
+				1.0
+			],
+			"was": [
+				425.0,
+				-136.0,
+				1.0
+			],
+			"evidence": "FIX.212: On a Large Flet (22032) straight over 21991, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22033",
+			"frame": "space:lorien",
+			"at": [
+				424.0,
+				-140.0,
+				1.0
+			],
+			"was": [
+				424.0,
+				-137.0,
+				1.0
+			],
+			"evidence": "FIX.212: A Beautiful Flet (22033) straight over 21998, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22029",
+			"frame": "space:lorien",
+			"at": [
+				423.0,
+				-139.0,
+				2.0
+			],
+			"was": [
+				423.0,
+				-136.0,
+				2.0
+			],
+			"evidence": "FIX.212: Platform in the Tree (22029) straight over 22030, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22034",
+			"frame": "space:lorien",
+			"at": [
+				424.0,
+				-140.0,
+				2.0
+			],
+			"was": [
+				424.0,
+				-137.0,
+				2.0
+			],
+			"evidence": "FIX.212: High in a Tree (22034) straight over 22033, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		},
+		{
+			"room": "map:22035",
+			"frame": "space:lorien",
+			"at": [
+				425.0,
+				-139.0,
+				2.0
+			],
+			"was": [
+				425.0,
+				-136.0,
+				2.0
+			],
+			"evidence": "FIX.212: On a Flet (22035) straight over 22032, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		21985.0,
+		21987.0,
+		21988.0,
+		21991.0,
+		21981.0,
+		21980.0,
+		21979.0,
+		21975.0,
+		21968.0,
+		22526.0,
+		22527.0,
+		21978.0,
+		21957.0,
+		21955.0,
+		21954.0,
+		21956.0,
+		22040.0,
+		22041.0,
+		22042.0,
+		22047.0,
+		22030.0,
+		22031.0,
+		22032.0,
+		22033.0,
+		22028.0,
+		22029.0,
+		22034.0,
+		22035.0,
+		21997.0,
+		21998.0
+	],
+	"note": "The city's earthworks (the bank and the fosse) are the field `earthworks` of patch:mume:10036531 in data/overlays/spaces.json, written by hand into the entry that holds the city's model (an apply of `spaces` here would replace that entry whole); its evidence is inside it."
+}

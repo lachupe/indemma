@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small clear glass vial with cork stopper, half filled with dark violet liquid, partly crushed small dark purple berries visible inside, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dark violet",
+    "black-purple",
+    "cork tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The weight of about 1.5 kg seems heavy for a small vial."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "The vial is partially filled with a dark violet liquid, in which partially crushed berries can be seen.",
+    "flags": [
+     "Belladonna"
+    ],
+    "identify": "drink container",
+    "key": "dark violet vial",
+    "keywords": [
+     "vial",
+     "poison",
+     "belladonna",
+     "violet"
+    ],
+    "names": [
+     "a dark violet vial"
+    ],
+    "now": {},
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A small stoppered glass vial, partly filled with a dark violet liquid. Partly crushed dark berries float and sink inside it. A plain cork stopper seals the top.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "34fc58103874",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "partially filled with a dark violet liquid, in which partially crushed berries",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.04,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a vial of dark violet liquid with crushed berries, a belladonna poison."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-violet-vial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark violet vial"
+ }
+}

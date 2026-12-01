@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth white silk with a soft sheen, laid flat with loose flowing ends, top view, plain background, soft white and pale grey colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "white",
+    "pale silver-grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven citizen (elf)",
+     "elven grocer (elf)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "white silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "white"
+    ],
+    "names": [
+     "a white silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth white silk tied around the waist, with its ends hanging. It has a soft sheen.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b4d56a9c2430",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    0.12,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text says long, sleek, shiny silk. Elven citizens and grocers carry it, so it is elven."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white silken sash"
+ }
+}

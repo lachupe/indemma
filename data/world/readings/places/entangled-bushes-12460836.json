@@ -1,0 +1,118 @@
+{
+ "prompt": "pr-1",
+ "place": "entangled-bushes-12460836",
+ "space": "space:entangled-bushes",
+ "bundle_hash": "f34b767487a7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A thicket maze of tall entangled bushes in the plains of the Anduin vale: snarled wildlife paths whose every exit shifts at random, littered with coppers, snake corpses and a skeleton, with a tarantula about. A walker pushes in from the surrounding plains and the gorge and wanders until the brush lets him out onto the Thin Plain to the north.",
+ "kind": "thicket",
+ "rooms": [
+  {
+   "key": "mume:6406941",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  },
+  {
+   "key": "mume:9781994",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  },
+  {
+   "key": "mume:12485563",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  },
+  {
+   "key": "mume:16731961",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  },
+  {
+   "key": "mume:3415572",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  },
+  {
+   "key": "mume:2775984",
+   "name": "Entangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tall brush blocks the view"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "snarled passages, which dart to and fro",
+   "terrain:BRUSH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12485563",
+   "exit": "north",
+   "to": "Thin Plain",
+   "what": "the thicket thins out into open grass plains"
+  },
+  {
+   "room": "mume:12485563",
+   "exit": "",
+   "to": "A Hill in the Plains",
+   "what": "a way into the thicket from the plains with no mapped way back"
+  },
+  {
+   "room": "mume:16731961",
+   "exit": "",
+   "to": "Tangled Plain",
+   "what": "a way into the thicket from the plains with no mapped way back"
+  },
+  {
+   "room": "mume:16731961",
+   "exit": "",
+   "to": "A Hill in the Plains",
+   "what": "a way into the thicket from the plains with no mapped way back"
+  },
+  {
+   "room": "mume:6406941",
+   "exit": "",
+   "to": "Dense Plain",
+   "what": "a way into the thicket from the plains with no mapped way back"
+  },
+  {
+   "room": "mume:9781994",
+   "exit": "",
+   "to": "Giant Kettle in a Wide Gorge",
+   "what": "a way into the thicket from the plains with no mapped way back"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag and the text never names the sky; the open sky is read from the brush 'reaching far above' and the BRUSH terrain, so a second look could confirm it with a SUNDEATH flag.",
+  "Every exit inside is RANDOM, so the place has no fixed inner layout; five entries (from A Hill in the Plains, Tangled Plain, Dense Plain and the Giant Kettle) have no mapped way back and are written as one-way openings, which a second look in game should check.",
+  "The place is named after Dense Plain (mume:12460836), which is not one of its rooms but only an entry; check that the space's name should not be taken from one of the Entangled Bushes rooms."
+ ]
+}

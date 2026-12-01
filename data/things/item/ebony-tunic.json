@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long-sleeved black cloth tunic laid flat, front view, plain background. The hem reaches mid-thigh, with a simple round neck. Narrow bands of fine grey-silver embroidered patterns run along the hem, the neck and the cuffs. Smooth fine fabric, clean and new.",
+   "category": "clothing",
+   "colours": [
+    "deep black",
+    "dull silver grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This is a rich ebony shirt whose hem falls well below the belt. The fine cloth has a shimmering quality to it that plays tricks on the eyes. There are delicate and fine patterns embroidered along the borders and cuffs of the tunic in a silvery thread.",
+    "flags": [
+     "Magic",
+     "Confuses attackers"
+    ],
+    "identify": "clothing",
+    "key": "ebony tunic",
+    "keywords": [
+     "tunic",
+     "ebony"
+    ],
+    "names": [
+     "an ebony tunic"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long-sleeved black cloth tunic whose hem falls to mid-thigh, well below the belt. Its hem and cuffs carry bands of fine embroidered patterns in silvery thread. The cloth is fine and unworn; the shimmer the text speaks of is left to the client's effects.",
+   "material": [
+    "cloth",
+    "silver thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "506f74557201",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "rich ebony shirt whose hem falls well below the belt",
+   "shown": "worn",
+   "size_m": [
+    0.85,
+    0.55,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a rich ebony shirt, long in the hem, with silvery embroidery on the borders and cuffs. No weapon kit applies, so it needs a new model, and it has none today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ebony-tunic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ebony tunic"
+ }
+}

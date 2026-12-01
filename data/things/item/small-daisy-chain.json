@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small wrist-sized ring of thin green vine with small daisy flowers strung along it, white petals and yellow centres slightly wilted and browning, laid flat, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "faded white",
+    "dull yellow",
+    "muted green"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Strung around a thin piece of vine, the daisies look to be slightly aged. It was made to fit around the wrist of a young human, but the vine can be stretched to fit by a skilled arteficer.",
+    "key": "small daisy chain",
+    "keywords": [
+     "band",
+     "flowers",
+     "daisy",
+     "chain"
+    ],
+    "names": [
+     "a small daisy chain"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A wrist-sized ring of thin green vine with small daisies strung along it. The white petals and yellow centres are slightly wilted and browning at the edges.",
+   "material": [
+    "vine",
+    "flowers"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "434689de83c2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Strung around a thin piece of vine, the daisies look to be slightly aged",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text says the daisies are strung on a thin vine sized for a young human's wrist and slightly aged."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-daisy-chain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small daisy chain"
+ }
+}

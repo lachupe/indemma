@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat in a loose curve, top view, on a plain background. Smooth cloth with a soft sheen, deep muted red. No ornament. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "deep red",
+    "muted gold"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colour is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "spotted silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "spotted"
+    ],
+    "names": [
+     "a spotted silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow sash of smooth, shiny silk. It is worn tied around the waist with the ends hanging loose. It has no ornament.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eee297908705",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, sleek, shiny silk sash, worn in the belt slot."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted silken sash"
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "prompt": "pr-1",
+ "place": "a-limestone-passage-4340622",
+ "space": "space:a-limestone-passage",
+ "bundle_hash": "3ef183a9683e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A natural limestone cave in the uplands with three ways in: a door from a forested incline opens on a passage that winds down to a glimmering grotto of coloured columns, from which a second passage leads north to a door in a cleft between hills and a wide opening leads east to an icy subterranean lake. A pathway spirals up from the grotto to a high-vaulted chamber where a troll family lives, and west of it a low quartz-veined cavern has a hidden escape hatch up to the fractured peaks above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15965921",
+   "name": "A Limestone Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water drips slowly from the ceiling"
+  },
+  {
+   "key": "mume:7278635",
+   "name": "Glimmering Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Water drips slowly from the ceiling"
+  },
+  {
+   "key": "mume:1056982",
+   "name": "A Limestone Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Hollowed from the hills by the slow"
+  },
+  {
+   "key": "mume:7459839",
+   "name": "Subterranean Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "trapped and cradled by some impermeable layer"
+  },
+  {
+   "key": "mume:4986300",
+   "name": "A High-Vaulted Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cavern ceiling arches high above you"
+  },
+  {
+   "key": "mume:13739088",
+   "name": "Crystalline Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "lower here than in the adjoining caverns"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7278635",
+   "exit": "south",
+   "to": "mume:15965921",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "passage winds curvaceously downward into the heart"
+  },
+  {
+   "from": "mume:7278635",
+   "exit": "up",
+   "to": "mume:4986300",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "spirals up into the darkness"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "passage winds curvaceously downward into the heart",
+   "spirals up into the darkness",
+   "cavern ceiling arches high above you"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15965921",
+   "exit": "south",
+   "to": "A Densely Forested Incline",
+   "what": "a door in the steep wooded slope under a cliff"
+  },
+  {
+   "room": "mume:1056982",
+   "exit": "north",
+   "to": "Cleft in the Hills",
+   "what": "a door into the cleft between two hills"
+  },
+  {
+   "room": "mume:13739088",
+   "exit": "up",
+   "to": "Fractured Peaks",
+   "what": "a hidden escape hatch up into the broken rock of the peaks"
+  }
+ ],
+ "doubts": [
+  "How far the southern passage descends to the grotto is not given ('winds curvaceously downward'); a storey is assumed, and MMapper draws both on one level.",
+  "The northern passage 'bends and dips haphazardly' but says no more; it is set at the grotto's level, and the climb to the door into the Cleft in the Hills is left open.",
+  "The grotto's pathway 'spirals up into the darkness' to the high-vaulted chamber: written as over (a spiral rising on itself), but it could be a ramp along the grotto's wall, and MMapper draws the chamber to the west.",
+  "The spiral pathway is 'chiseled by water or humanoid hands'; the grotto is kept natural, a second look may give the path itself a hewn look.",
+  "The Glimmering Grotto has terrain INDOORS while its text is a natural cavern ('the cave floor'); it should be drawn as a cave, not a room.",
+  "The Subterranean Lake has terrain WATER and is set under_rock as the rule says; the drawing should still show a lake surface inside the cave.",
+  "The escape hatch from the Crystalline Cavern up to Fractured Peaks has no rise in the text; the cavern should lie under the peaks, and how deep is left open."
+ ]
+}

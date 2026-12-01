@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "trapper-s-lodge-10455488",
+ "space": "space:trapper-s-lodge",
+ "bundle_hash": "23c5bfe9735a",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A trapper's shack in Honey Village, its walls lined with furs and hung with traps, with a poor door but a fine lock. Under a large fur a hidden trapdoor leads down to a stash under the floor where the hunter hides his bear furs and deer skins from prying eyes, now overrun by rats.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:10018496",
+   "name": "Trapper's Lodge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls of this large shack"
+  },
+  {
+   "key": "fp:ee2e8788bc45",
+   "name": "Trapper's Stash",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "under the floor of a run-down shack"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:ee2e8788bc45",
+   "exit": "up",
+   "to": "mume:10018496",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "under the floor of a run-down shack"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Here under the floor of a run-down shack"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10018496",
+   "exit": "west",
+   "to": "Inside Honey Village",
+   "what": "the shack's haphazard front door onto the village's semicircle"
+  }
+ ],
+ "doubts": [
+  "The stash is a cellar under the shack: under_rock is written because the vocabulary has no cellar, while the found layer counts it roofed; the drawing should keep it under the house.",
+  "What the stash's walls are (dug earth or boards) is not said, only that furs and skins cover the walls and floor; built is a guess."
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small round wooden buckler made of a few joined brown boards, flat with a plain edge, two short dark brown leather straps on the back for strapping to the forearm, no decoration, shown at an angle, plain background",
+   "category": "shield",
+   "colours": [
+    "brown wood",
+    "dark brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Round is assumed from 'target'; the shape is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "four pounds"
+    },
+    "description": "The size of a small target, this wooden shield is worn on the forearm as extra protection for two-handed weapon-users.",
+    "identify": "buckler",
+    "key": "small wooden target shield",
+    "keywords": [
+     "shield",
+     "target",
+     "wooden",
+     "small",
+     "buckler"
+    ],
+    "names": [
+     "a small wooden target shield"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 170
+   },
+   "kit": "shield",
+   "look": "A small round wooden buckler, worn strapped to the forearm so both hands stay free for a two-handed weapon. It is made of a few joined boards with a plain edge. Two short leather straps are fixed inside. The wood is plain brown and unadorned.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1c3923e44237",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this wooden shield is worn on the forearm",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.4,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is 'worn on the forearm' by users of two-handed weapons, so it is a forearm buckler, smaller than the stock shield."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-wooden-target-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small wooden target shield"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "dwarf--warrior-mage--female--01",
+  "race": "dwarf",
+  "subrace": "",
+  "sex": "female",
+  "class": "warrior-mage",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/dwarf/warrior-mage/female-01.png"
+}

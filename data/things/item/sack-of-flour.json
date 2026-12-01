@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plump cloth sack of flour, upright, side view, plain background. Rough pale tan woven fabric, neck gathered and tied with brown cord, light dusting of white flour on the cloth.",
+   "category": "other",
+   "colours": [
+    "pale tan",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "You see a small sack of flour.",
+    "identify": "food",
+    "key": "sack of flour",
+    "keywords": [
+     "flour",
+     "sack"
+    ],
+    "names": [
+     "a sack of flour"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A small cloth sack, plump with flour and tied shut at the neck with cord. Rough woven fabric with a little white dust on the outside. Plain and homely.",
+   "material": [
+    "linen",
+    "cord"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7966e4d6e031",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small sack of flour",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text says only 'a small sack of flour', so the look is a plain tied cloth sack. Food stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sack-of-flour",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sack of flour"
+ }
+}

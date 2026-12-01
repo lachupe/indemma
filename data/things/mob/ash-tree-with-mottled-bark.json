@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall old ash tree, full view, plain background. Straight trunk with smooth grey bark mottled in pale and dark grey patches, a few lichen spots, upswept branches with clusters of narrow paired leaves in muted green, roots spreading at the base. Low-poly, simple flat materials, earthy muted colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "ash grey",
+    "lichen pale grey",
+    "muted olive green",
+    "bark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Whether it should look like a Huorn that can move, or just like a living tree, is not clear."
+   ],
+   "fit": "keep",
+   "height_m": 12,
+   "input": {
+    "key": "ash tree with mottled bark",
+    "names": [
+     "An ash tree with mottled bark"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "An ash tree with mottled bark stands here apparently guarding its surroundings."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A tall old ash tree. Its smooth grey bark is mottled with pale and dark patches, and its pinnate leaves are a muted green. Its branches hang a little forward, as if it is watching the ground around it. The current tree model fits; it could be tinted toward grey mottled bark.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c7d832430d3d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An ash tree with mottled bark stands here apparently guarding its surroundings.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names an ash with mottled bark that seems to guard its surroundings, which fits a watchful tree of Fangorn. The tree model chosen by name already shows it well."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ash-tree-with-mottled-bark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ash tree with mottled bark"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain stemmed wine glass with a round bowl, thin stem and flat round foot, filled with deep red wine, upright, side view, plain background, clear greyish glass and dark red colours, low-poly",
+   "category": "container",
+   "colours": [
+    "clear grey",
+    "deep red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It could be shown held in the hand while drinking."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This is your typical sized wine glass. The wine is deep red in colour and looks quite tasty. Its rich full aroma tempts your tastebuds. You should probably have a sip now. I'm sure many more will follow.",
+    "flags": [
+     "28 water"
+    ],
+    "identify": "drink container",
+    "key": "wine glass",
+    "keywords": [
+     "glass",
+     "wine"
+    ],
+    "names": [
+     "a wine glass"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "An ordinary stemmed wine glass with a round bowl, a thin stem and a flat foot. It is filled with deep red wine.",
+   "material": [
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2c8cb980db52",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is your typical sized wine glass. The wine is deep red in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a typical sized wine glass filled with deep red wine. As a drink container it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wine-glass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wine glass"
+ }
+}

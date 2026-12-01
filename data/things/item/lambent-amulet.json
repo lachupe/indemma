@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A diamond-shaped metal pendant set with a ring of small black stones around one larger black stone in the centre, hanging from a tarnished old silver chain, side view, plain light background.",
+   "category": "jewel",
+   "colours": [
+    "tarnished silver",
+    "black",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The metal of the lozenge itself is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The lozenged amulet emits a soft glow, which comes from the small, black stones that are embedded in it. All the stones save for one form a circle, with the last, rather larger stone set in the centre. A chain of aged silver has been attached to the amulet, so it might be worn as a necklace.",
+    "flags": [
+     "Magic",
+     "Gives detect magic when used"
+    ],
+    "identify": "object",
+    "key": "lambent amulet",
+    "keywords": [
+     "amulet",
+     "small",
+     "lambent",
+     "glowing"
+    ],
+    "names": [
+     "a lambent amulet"
+    ],
+    "now": {},
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A lozenge-shaped pendant set with small black stones in a ring around one larger black stone at the centre. It hangs from a chain of aged, tarnished silver. The glow is left to the client.",
+   "material": [
+    "silver",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "694855ea43da",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "All the stones save for one form a circle, with the last, rather larger stone set in the centre.",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.045,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a lozenge amulet with a circle of small black stones around a larger centre stone, on an aged silver chain. The glow is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lambent-amulet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lambent amulet"
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "_about": "A VARIANT layout of the place sloping-corridor-11747211 (the Dwarven hall and the dragon's cavern; it has no Pandora area: tools/place_reading.py place makes one up from the found layer), from its place reading (pr-1): laid over that `place` with tools/place_reading.py place --place=sloping-corridor-11747211 --hand=THIS. THREE of `derive`'s four rows, as they came. The fourth (`_left_out`) is left out because the placer refuses it: with the way up from the middle Sloping Corridor (mume:15581701) to the upper one (mume:3437136) run east by the passage's line, the western Mineshaft would stand in the Back Cave. It wants a hand's `moves` or `rooms`, which nobody has decided; until then that way stays a stair as Pandora has it.",
+ "_left_out": [
+  {
+   "from": "mume:15581701",
+   "exit": "u",
+   "to": "mume:3437136",
+   "bearing": "e",
+   "why": "stated: Deeper and deeper the passage makes its way"
+  }
+ ],
+ "runs": [
+  {
+   "from": "mume:13186082",
+   "exit": "d",
+   "to": "mume:3071024",
+   "why": "stated: This is a sharply-slanted shaft whose floor"
+  },
+  {
+   "from": "mume:7650017",
+   "exit": "u",
+   "to": "mume:15581701",
+   "bearing": "n",
+   "why": "stated: slowly bending here to the south"
+  },
+  {
+   "from": "fp:950fc5bb35b0",
+   "exit": "u",
+   "to": "mume:12343186",
+   "bearing": "e",
+   "why": "stated: far above and to the east"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "filthy-cave-7926146",
+ "space": "space:filthy-cave",
+ "bundle_hash": "f7e3d787b0d1",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A trolls' home under a hole dug in the middle of a mountain trail. The hole drops into a filthy cave with a fire whose smoke leaves by the hole in the roof; a sleeping cave lies east of it with a hidden rusty door south to a small clean treasure alcove, and under the first cave is a pit of refuse.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4902620",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "via the hole in the roof"
+  },
+  {
+   "key": "mume:10251605",
+   "name": "Disgusting Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This part of the cave is"
+  },
+  {
+   "key": "mume:6054832",
+   "name": "Refuse Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:4556667",
+   "name": "Hollow Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved out of the surrounding stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6054832",
+   "exit": "up",
+   "to": "mume:4902620",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:pandora"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "via the hole in the roof",
+   "map:pandora"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4902620",
+   "exit": "up",
+   "to": "Dirty Trail",
+   "what": "a hole dug out of the rocky ground in the middle of the trail, which is also the smoke hole in the cave's roof"
+  }
+ ],
+ "doubts": [
+  "The cave lies UNDER the trail: its way in is 'the hole in the roof'.",
+  "Nothing in the text says how the Refuse Pit lies against the cave over it but its name and the exit; `over` and a storey are read from the name and from Pandora, which draws it one storey down and half a cell south, while MMapper's sheet draws it a cell south.",
+  "The trail's text says the entrance hole 'has been dug'; the caves themselves are not said to be dug, and only the treasure alcove is 'carved': natural is read for the other three.",
+  "The Hollow Chamber has no sun flag; it is an alcove off a room the sun does not reach."
+ ]
+}

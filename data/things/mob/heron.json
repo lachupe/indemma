@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A grey heron standing, side view, full body, plain background. Long thin yellowish legs, S-curved neck, long sharp dull yellow beak, blue-grey wings, white face and neck, black crest stripe over the eye. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_peck",
+    "fly"
+   ],
+   "colours": [
+    "blue-grey",
+    "off white",
+    "black",
+    "dull yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "heron",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "With its long sharp beak ready for action the heron stands frozen by the stream. Suddenly it strikes faster than the\neye can follow and comes up with something silvery.",
+     "kind": "bird",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A heron",
+     "a heron"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A heron is stalking the area, looking for fish."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Gladden Fields",
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A tall grey heron with long thin legs, an S-curved neck and a long sharp dagger-like beak. Its plumage is blue-grey with a white face and neck and a black crest stripe. It stands frozen by the water, then strikes down with its beak.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3e68c597c59b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long sharp beak ready for action",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text shows a heron stalking fish with a long sharp beak. Today it is only a fowl silhouette, so it needs a new bird model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:heron",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/heron-model",
+   "sha256": "7133acc0bcc83465f02278e4e9d5589d0f416e11a78f9dd878fc83d73dbd862d",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "heron"
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "prompt": "pr-1",
+ "place": "seedy-hideout-16469234",
+ "space": "space:seedy-hideout",
+ "bundle_hash": "a63491a44d10",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A goatherder's white-stone house opens south onto walled pastures that climb gently east and north to a crest of sick brush; there a hidden hatch drops by a ladder to a wooden platform high in a natural cavern. A wooden construction climbs down dozens of feet to the cavern floor, used as a sleeping place, and west of it a plank-lined tunnel and a common room form the hideout, whose wooden stair climbs to a trapdoor into a wooden hut outside.",
+ "kind": "hideout",
+ "rooms": [
+  {
+   "key": "mume:8489027",
+   "name": "Goatherder's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made out of white stone blocks"
+  },
+  {
+   "key": "mume:11828101",
+   "name": "Barren Pasture",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "covered with dry grass and occasional bushes"
+  },
+  {
+   "key": "mume:9580316",
+   "name": "Depositioned Pasture",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The pasture slightly ascends and bends"
+  },
+  {
+   "key": "mume:15750593",
+   "name": "Exposed Pasture",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "very exposed to winds"
+  },
+  {
+   "key": "mume:4299498",
+   "name": "Brush among Rocks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "At the top of this slight rise"
+  },
+  {
+   "key": "mume:2116633",
+   "name": "Escape Platform",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling above the platform is stable rock"
+  },
+  {
+   "key": "mume:14708361",
+   "name": "Seedy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This natural cavern seems to be well maintained."
+  },
+  {
+   "key": "mume:2423558",
+   "name": "Seedy Hideout",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "this artificially\ncrafted tunnel"
+  },
+  {
+   "key": "mume:15778153",
+   "name": "Seedy Hideout",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This underground room seems to be"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2116633",
+   "exit": "up",
+   "to": "mume:4299498",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a small ladder leads further up"
+  },
+  {
+   "from": "mume:14708361",
+   "exit": "up",
+   "to": "mume:2116633",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a platform dozens of feet above"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The pasture slightly ascends and bends",
+   "ascends slightly toward the\nnorth",
+   "a small ladder leads further up",
+   "several dozen feet above the ground"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8489027",
+   "exit": "north",
+   "to": "Rocky Plains",
+   "what": "the house's north door onto the field path"
+  },
+  {
+   "room": "mume:2423558",
+   "exit": "up",
+   "to": "Wooden Hut",
+   "what": "a wooden stair up to a trapdoor into the hut"
+  }
+ ],
+ "doubts": [
+  "The three hideout rooms lie dozens of feet below the cavern platform, yet the tunnel's single wooden stair reaches a trapdoor into the Wooden Hut: check whether the hut stands lower than the pasture crest (in a hollow beyond the steep drops) or the stair is a long one.",
+  "MMapper's sheet draws all nine rooms on one level (z 0), so the hatch, the platform and the cavern floor have no recorded depth; the levels -1 and -3 are an order from the text, not a measure.",
+  "The first Seedy Hideout is an artificially crafted tunnel lined with planks (written built), the common room is only called underground (written hewn): decide whether both are plank-lined dug rooms.",
+  "The found layer calls the whole place a house; only the Goatherder's House is roofed, the pastures lie under the sky and the hideout under the earth, so the drawing should not make it one house.",
+  "The Escape Platform is a wooden platform in a natural cavern (written natural for its walls); the drawing should still show the timber platform and the climbing construction against the cavern's eastern wall.",
+  "The Seedy Hideout rooms carry terrain INDOORS but the text puts them underground: draw them under rock, not as a roofed house."
+ ]
+}

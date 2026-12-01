@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A tall gaunt corpse-like figure, hooded, tattered grey-black burial shroud, bony pallid face and long thin hands, tarnished gold rings and a thin dull gold circlet, bare dark eye sockets. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "cast"
+   ],
+   "colours": [
+    "grave black",
+    "ash grey",
+    "pallid bone",
+    "tarnished gold"
+   ],
+   "culture": "barrow",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.95,
+   "input": {
+    "key": "old wight",
+    "names": [
+     "The old wight"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Grim_Reaper_Meshy.glb"
+    },
+    "race": "undead",
+    "room": [
+     "An old wight is standing here, ready to fight."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall, gaunt dark figure of the barrows, hooded and shrouded in tattered grey-black grave cloth. Its face and hands are bony and pallid, and it wears old tarnished gold rings and a thin circlet. It stands ready to fight, with a cold, slow menace.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "54b30369cf18",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The model was chosen by hand and the text says nothing against it; an old wight of the barrows suits a gaunt, shrouded undead."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-wight",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old wight"
+ }
+}

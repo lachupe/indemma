@@ -1,0 +1,67 @@
+{
+ "prompt": "pr-1",
+ "place": "mirkwood-forest-7615219",
+ "space": "space:mirkwood-forest",
+ "bundle_hash": "3f4f1e37c148",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short stretch of dark Mirkwood floor off the forest further north: a dead-end thicket in the west, a ravaged forest room with a rotting corpse in the middle, and in the east a great boulder among fallen trees at the lip of an abrupt drop. Under the boulder a hidden way leads down into a collapsed cave outside the place.",
+ "kind": "forest",
+ "rooms": [
+  {
+   "key": "mume:1265373",
+   "name": "Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The forest has been heavily ravaged"
+  },
+  {
+   "key": "mume:1377144",
+   "name": "By a Boulder in the Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "great swathes of fallen trees"
+  },
+  {
+   "key": "mume:10600191",
+   "name": "Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "moss and gravel on the uneven ground"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "in the north, the forest continues",
+   "the trees seem to grow further apart"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1265373",
+   "exit": "north",
+   "to": "Mirkwood Forest",
+   "what": "the forest floor going on north under the vile trees"
+  },
+  {
+   "room": "mume:1377144",
+   "exit": "down",
+   "to": "A Collapsed Cave under the Boulder",
+   "what": "a hidden way under the great boulder down into a collapsed cave"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag and none names the sky; the three are drawn as forest floor under a closed canopy only from the terrain and the trees in the text, which a second look at the sun flags in the game should confirm.",
+  "The abrupt drop to the south of the boulder room has no exit; the drawing should show a steep fall-off on that side without a way down it.",
+  "The hidden down exit under the great boulder (door greatboulder) should be drawn as a hole under the boulder, not a visible opening, since the door is HIDDEN."
+ ]
+}

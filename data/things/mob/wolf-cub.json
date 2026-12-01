@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "Young wolf cub with fluffy soft grey fur, cream belly, oversized paws, round head and short muzzle, playful pouncing stance, side view, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "play",
+    "attack_bite"
+   ],
+   "colours": [
+    "soft grey",
+    "dusky brown",
+    "cream underside"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.45,
+   "input": {
+    "key": "wolf cub",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The wolf cub seems to be quite harmless, playfully mauling its brothers and sisters in mock battles. However, already\nthe cub is over three feet in length and it will not be long before it is out hunting with the adults.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A wolf cub",
+     "a wolf cub"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A wolf cub happily plays here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ettenmoors",
+     "the Gladden Fields",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A young grey wolf about three feet long, with big paws, a short muzzle and fluffy fur, bounding and pouncing in play. Use the pack wolf scaled to about half size, with a rounder head and larger paws.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "99510da0dd80",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "already the cub is over three feet in length",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes it a playful cub already over three feet long; a scaled-down pack wolf serves."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wolf-cub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wolf cub"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "guess",
+   "brief": "A lean woman tracker with dark hair tied back, full body, neutral A-pose, plain background. She wears a charcoal grey hooded cloak over a fitted dark brown leather jerkin, moss green trousers and soft leather boots, with a long knife at her belt. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "sneak"
+   ],
+   "colours": [
+    "charcoal grey",
+    "dark leather brown",
+    "moss green"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "Her sex and trade are inferred only from the name."
+   ],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "thena shadowstalker",
+    "names": [
+     "Thena Shadowstalker"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A lean woman of Men in a dark hooded cloak over a fitted leather jerkin, with soft boots and a long knife at her belt. Her dark hair is tied back. She moves quietly, like a tracker.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b3c8672cd527",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name suggests a woman who stalks in shadow. The male Hunter stand-in does not fit her."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thena-shadowstalker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thena shadowstalker"
+ }
+}

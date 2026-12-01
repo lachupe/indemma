@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round flat dense cake, a hand span across and two inches high, with a lightly burnt dark brown crust and a golden brown crumb showing at one broken edge. Lying flat, seen at an angle, plain background.",
+   "category": "other",
+   "colours": [
+    "dark toasted brown",
+    "golden brown",
+    "honey amber"
+   ],
+   "condition": "new",
+   "culture": "beorning",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This round cake is about a hand's span in diameter, and a couple inches high. Its crust has a light burnt shade, but the inside is golden brown, like the honey it has been made of. The Beorning bakers cook these honeycakes twice, to make them more durable. Thus, they turn out to be especially useful for weary travellers.",
+    "identify": "food",
+    "key": "honey-scented cake",
+    "keywords": [
+     "cake",
+     "honeycake",
+     "candy"
+    ],
+    "names": [
+     "a honey-scented cake"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A round, flat cake about a hand's span across and a couple of inches high. The twice-baked crust is lightly burnt and darker at the edges. A broken edge would show a dense, golden-brown inside.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3b93c84fe1b3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This round cake is about a hand's span in diameter, and a couple inches high",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the shape, size and colours of this honeycake made by Beorning bakers. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:honey-scented-cake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "honey-scented cake"
+ }
+}

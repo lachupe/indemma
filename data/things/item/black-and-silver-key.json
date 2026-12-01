@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single old key of black iron with a round bow, straight shank and toothed bit, thin dull silver inlaid lines running from the bow along the shank and splitting to follow the edges of the bit, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The black metal is not named; iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This key is made of black metal. Silver inlays form small lines from the handle all the way to the blade where they split and follow the edges.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "black and silver key",
+    "keywords": [
+     "key",
+     "black",
+     "silver"
+    ],
+    "names": [
+     "a black and silver key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A key of black metal with a round bow, a straight shank and a toothed bit. Thin silver inlaid lines run from the bow down the shank and split at the bit to follow its edges. It is cleanly made and the silver is slightly dulled.",
+   "material": [
+    "iron",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "672df3371384",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Silver inlays form small lines from the handle all the way to the blade",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.025,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The description names black metal with silver inlay lines that split along the blade. Keys have no kit and stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-and-silver-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black and silver key"
+ }
+}

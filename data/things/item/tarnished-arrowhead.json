@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose metal arrowhead without a shaft, 7.5 cm long, laid flat, top view, plain background. Very narrow with jagged notched edges and a dulled point, a small round socket hole at the base. Tarnished dark grey silver with black spots, no shine. Low-poly.",
+   "category": "other",
+   "colours": [
+    "tarnished grey",
+    "black-grey",
+    "dull silver"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who made it."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This tarnished silver arrowhead has lost all the shine and sharpness it once\nmust have possessed. Nearly three inches in length, with an extremely narrow\nand jagged width, it is rather useless, bearing only a hole at its base where\nthe shaft of the arrow would be attached.",
+    "key": "tarnished arrowhead",
+    "keywords": [
+     "arrowhead",
+     "arrow",
+     "head"
+    ],
+    "names": [
+     "a tarnished arrowhead"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A loose three-inch arrowhead with no shaft. It is very narrow, with jagged, notched edges and a blunt point. A small socket hole sits at the base. The silver is dull and blackened with tarnish.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5ab945fbe03b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This tarnished silver arrowhead has lost all the shine and sharpness it once",
+   "shown": "not shown",
+   "size_m": [
+    0.075,
+    0.012,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a narrow, jagged, three-inch tarnished silver arrowhead with a socket hole. As a useless curio it is not a missile kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tarnished-arrowhead",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tarnished arrowhead"
+ }
+}

@@ -1,0 +1,462 @@
+{
+ "about": "What looking along each exit showed, filed by room (mume:<MUME server id>) and direction. Written by Indemma's collector (src/session/collector.gd, docs/collector.md): description, door, closed, none, with, at.",
+ "exits": {
+  "mume:10012463": {
+   "west": {
+    "at": "2026-10-03",
+    "closed": "The oakendoor is closed.",
+    "door": "oakendoor",
+    "with": "look west"
+   }
+  },
+  "mume:10398350": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:10465586": {
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:10751405": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   }
+  },
+  "mume:13013326": {
+   "west": {
+    "at": "2026-10-01",
+    "closed": "The gate is closed.",
+    "door": "gate",
+    "with": "look west"
+   }
+  },
+  "mume:13131583": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:13212455": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:13322210": {
+   "east": {
+    "at": "2026-10-01",
+    "description": "The strong gate, made of wooden beams fastened with iron bolts, is hinged so\nthat it opens outward toward you. Behind it are strong trunks against which the\ndoors are braced.\nThe gate is closed.",
+    "door": "gate",
+    "with": "look east"
+   }
+  },
+  "mume:13885543": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:15795058": {
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:15985784": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:16077080": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:192452": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "The light of your lantern is becoming faint...",
+    "with": "look south"
+   }
+  },
+  "mume:2205711": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "The irongate is open.",
+    "door": "irongate",
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "The portcullis is open.",
+    "door": "portcullis",
+    "with": "look south"
+   }
+  },
+  "mume:3725510": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:463354": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   }
+  },
+  "mume:5623456": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:640209": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "The stable gate is white, with black posts used as a cross-brace, leading to\nthe north.\nThe gate is closed.",
+    "door": "gate",
+    "with": "look north"
+   }
+  },
+  "mume:6565159": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:6856793": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "Fardur says 'I can show you the shops, the guilds, and our inn.'",
+    "with": "look west"
+   }
+  },
+  "mume:7230324": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:7571137": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:7690034": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:7804456": {
+   "east": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-11",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:8172304": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "The irongate is open.",
+    "door": "irongate",
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:8299340": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   }
+  },
+  "mume:8305167": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   }
+  },
+  "mume:8487816": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:877618": {
+   "north": {
+    "at": "2026-10-01",
+    "closed": "The taverndoor is closed.",
+    "door": "taverndoor",
+    "with": "look north"
+   }
+  },
+  "mume:8999280": {
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:9103815": {
+   "east": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "west": {
+    "at": "2026-10-10",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  }
+ },
+ "schema": 1
+}

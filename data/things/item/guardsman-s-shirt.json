@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain loose grey cloth shirt with long sleeves and a simple round neck, no decoration, soft heavy folds, slightly faded fabric, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull grey",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool or linen is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven captain (dwarf)",
+     "dwarven cityguard (dwarf)",
+     "dwarven sergeant (dwarf)",
+     "elite bree guard (man)",
+     "guard (man)"
+    ],
+    "consider": {
+     "age": "old",
+     "condition": "flawless",
+     "mend": "quite difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This plain grey shirt is designed to hang loosely on the body.",
+    "identify": "clothing",
+    "key": "guardsman's shirt",
+    "keywords": [
+     "shirt",
+     "uniform"
+    ],
+    "names": [
+     "a guardsman's shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain, loose-cut shirt of grey cloth with long sleeves and a simple round neck, made to hang loosely over the body. It has no ornament or insignia. It is old but well kept, with soft folds and slightly faded cloth.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0bd97dd10d73",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This plain grey shirt is designed to hang loosely on the body.",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives only a plain grey shirt that hangs loosely. No weapon kit applies, and the client shows nothing for it today, so it needs a simple worn garment."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:guardsman-s-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "guardsman's shirt"
+ }
+}

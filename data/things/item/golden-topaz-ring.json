@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth gold finger ring whose top is wrapped by tiny gold vines with small engraved leaves, forming a setting that holds one cut amber-yellow topaz. Dull aged gold. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "amber yellow"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The topaz colour is not given; amber-yellow is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "An exceptionally smooth, polished band of gold wraps around in an unending\ncircle to form this ring. Miniature gold vines with intricately engraved leaves\nweave around to form a small inset, in which rests a finely cut topaz.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Nosummon",
+     "Strength"
+    ],
+    "identify": "object",
+    "key": "golden topaz ring",
+    "keywords": [
+     "ring",
+     "jewelled",
+     "golden",
+     "golden-ring",
+     "topaz-ring",
+     "golden-topaz",
+     "golden-topaz-ring"
+    ],
+    "names": [
+     "a golden topaz ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A smooth, polished gold band. Tiny gold vines with engraved leaves twine around the top to form a small inset, which holds a finely cut topaz.",
+   "material": [
+    "gold",
+    "topaz"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1119ef356cf7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Miniature gold vines with intricately engraved leaves",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "It has the same make as the ruby ring but holds a topaz, as its text says."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-topaz-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden topaz ring"
+ }
+}

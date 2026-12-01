@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose black gemstone cut as a faceted teardrop, upright with the point at the top, side view, plain background. Smooth rounded base, many flat facets, the tip tapering to a needle-sharp point, glossy polished black surface with faint dark grey reflections.",
+   "category": "jewel",
+   "colours": [
+    "pitch black",
+    "dark grey glints"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "Cut into a a multifaceted teardrop, the spinel shines with a mirror finish of pitch-black brilliance. The base of the gem is smooth, while the point at the top of the teardrop is as sharp as a needle and as strong as steel.",
+    "key": "pitch-black spinel",
+    "keywords": [
+     "spinel",
+     "pitch",
+     "black",
+     "gem",
+     "jewel"
+    ],
+    "names": [
+     "a pitch-black spinel"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A loose gem cut as a many-faceted teardrop, with a smooth rounded base. It narrows to a needle-sharp point at the top. The black faces are polished to a dark mirror sheen.",
+   "material": [
+    "spinel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6809d642b274",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Cut into a a multifaceted teardrop, the spinel shines with a mirror finish of pitch-black brilliance",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.018,
+    0.018
+   ],
+   "v": "iw-1",
+   "why": "The text gives a multifaceted teardrop with a smooth base and a needle-sharp point, in mirror-finished black. It is treasure kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pitch-black-spinel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pitch-black spinel"
+ }
+}

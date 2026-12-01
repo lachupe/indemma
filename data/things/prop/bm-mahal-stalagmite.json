@@ -1,0 +1,79 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-mahal-stalagmite",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 9,
+   "job": "bm-prop-mahal-stalagmite",
+   "model": "nano-banana-pro",
+   "status": "SUCCEEDED",
+   "step": "image",
+   "task": "01a22d5e-9f5e-7495-87ed-457e4ff91e6e",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-mahal-stalagmite",
+   "model": "meshy-t2.5",
+   "note": "3000 triangles, kept as model-3k.glb; replaced on the user's \"Make it higher poly\"",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22d5f-0c77-721d-8aa8-3a786258a626",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-mahal-stalagmite",
+   "model": "meshy-t2.5",
+   "note": "8000 target (8140 triangles), class building",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22d60-3c41-7418-92c7-cf5e78d7386a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on Meshy's preview render (keep/meshy/bm-prop-mahal-stalagmite/preview.png)",
+   "bytes": 3541564,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb",
+    "pack": "meshy-bm-halls-2026-11-30"
+   },
+   "job": "bm-prop-mahal-stalagmite",
+   "md5": "d414af65dd3ab51b137c78407bfce2bb",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "holds the picture: rough stalagmite base, the god with hammer and gem, the first dwarf held up; seen in game after the bake"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the Blue Mountains session with Meshy text-to-image (the user 2026-11-30: \"Render the picture yourself for this one\")",
+   "id": "dwarven/props/bm-mahal-stalagmite",
+   "sha256": "287434d173ee143a8f7e99e775d924fff1736bdb004cb69977938d5123010f8f",
+   "when": "2026-11-30"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (FEAT.285)",
+   "from": "Meshy text-to-image 01a22d5e-9f5e-7495-87ed-457e4ff91e6e",
+   "on": "2026-11-30",
+   "picture": "A single game prop on a plain light grey background, full object visible, three-quarter front view: a giant natural cave stalagmite carved masterfully by dwarves into a statue of Mahal (Aule), the smith-god of the dwarves. The lower third stays rough natural grey limestone, wet and ribbed like a real stalagmite, flowing into the carved figure: a broad, powerful bearded god in a long robe with a leather smith's apron, standing, one hand resting on a great forging hammer whose head rests on the ground beside his feet, the other hand raised holding a small unfinished stone dwarf figure. Long braided beard, calm stern face, no crown. The carving is weathered, the same grey-blue stone throughout, faint mineral sheen, small glowing gem set in the hammer head. Ancient, solemn, Tolkien Middle-earth dwarven style of the Blue Mountains, muted natural colours, realistic stone material, no paint, no gold, not cartoonish. Tall slender silhouette about four times as tall as wide, the stalagmite base slightly wider than the figure. No pedestal, no text, no people, no scenery.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

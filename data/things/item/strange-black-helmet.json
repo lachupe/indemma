@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A closed metal helmet, side three-quarter view, plain background. Smooth rounded black metal skull, deep cheek and neck guards. The front is covered by a smooth curved faceplate of dark smoky translucent glass-like material. No crest, no spikes, no ornament. Matte black surface.",
+   "category": "helm",
+   "colours": [
+    "black",
+    "dark grey",
+    "smoky translucent grey"
+   ],
+   "condition": "new",
+   "culture": "unknown",
+   "doubts": [
+    "The text does not say what the faceplate is made of, so a smoky glass is assumed.",
+    "The game calls it metal plate yet also burnable, so its true make is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "good",
+     "weight_words": "five pounds"
+    },
+    "description": "The helmet shifts and shimmers in the light as you attempt to examine it. Strange shapes flit across the surface and your head is filled with strange whispers that sends a chill down your spine. There is an exotic looking faceplate which seems made of some translucent material you have never seen before.",
+    "flags": [
+     "Magic",
+     "Ineff vs fire",
+     "True sight"
+    ],
+    "identify": "burnable, and enchanted piece of metal plate mail armour",
+    "key": "strange black helmet",
+    "keywords": [
+     "helmet",
+     "black",
+     "strange"
+    ],
+    "names": [
+     "a strange black helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 223
+   },
+   "kit": "",
+   "look": "A closed helm of smooth black metal plate, rounded over the skull and covering the cheeks and neck. The front is closed by a faceplate of dark, smoky translucent material. The surface is flawless; its shimmer and flitting shapes are magic effects left to the client.",
+   "material": [
+    "iron",
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5bad3434a2c9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an exotic looking faceplate which seems made of some translucent material",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.24,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The helm is black, closed and has an exotic translucent faceplate, so it needs its own model. The shimmer and whispers are effects and are not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:strange-black-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "strange black helmet"
+ }
+}

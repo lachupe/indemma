@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole dried salted fish laid flat, side view, plain background. Stiff flattened body, dull grey-brown skin, white salt crust in the creases, tail and head intact.",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "dull silver",
+    "white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a fish which has been cured with salt so that it will last for a long time without spoiling. It is dry, but nourishing.",
+    "identify": "food",
+    "key": "salted fish",
+    "keywords": [
+     "fish",
+     "salted",
+     "cured"
+    ],
+    "names": [
+     "a salted fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 69
+   },
+   "kit": "",
+   "look": "A whole fish, split and flattened, dried hard with salt. The skin is dull and greyish with white salt crust in the folds.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02e9d20464de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fish which has been cured with salt",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text says the fish is cured with salt and dry. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:salted-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "salted fish"
+ }
+}

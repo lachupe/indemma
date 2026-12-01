@@ -1,0 +1,72 @@
+---
+id: "FEAT.367"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "hud/settings"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+stage_note: "landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# FEAT.367 — Client language 2: keys and settings windows laid out on the one bindings list
+
+Area: hud/settings
+Depends on: FEAT.365
+Owner: unassigned
+
+## Goal and scope
+
+Spec: [docs/tasks/client-language/spec.md](../../client-language/spec.md). The user, 2026-11-27: "We need to clean up the settings and mouse and
+keyboard settings dialogs". Lay out Settings › Keys and aliases on the one bindings list FEAT.365 leaves:
+grouped by context (play, text, dialog, global), each row input ("F5", "Left on mob"), command, source (shipped,
+preset, Core, Character); edit, unbind, Press… capture, reset to shipped. Aliases, variables and (after FEAT.368)
+actions and gags tabs read the same files. The fixed native inputs at the foot, read-only. The separate "Mouse and
+more" help goes into that foot, and says what the ghost is (Alt with W A S D Q E, or with the keypad: the eyes look
+one room ahead and come back when Alt is let go; from FEAT.362, the user's live try of 2026-11-26). Then the same
+pass over the other Settings tabs.
+
+Absorbs what is left of FIX.458 (no tab holding only a button; Graphics notes in plain words) and FIX.469 (the
+menu entry opens this window, no old dialog): check both against main first, the current docs say parts are built.
+
+## Acceptance
+
+- One list, one store: each row's command is what that input runs.
+- No tab holds only a button; every way in opens this one window.
+
+## Validation
+
+Key layers and menu smokes; off-screen window shots as evidence (not acceptance).
+
+## Decisions and evidence
+
+Absorbing FIX.458/FIX.469 and checking them first: Fable, 2026-11-27.
+
+## Handoff / resume
+
+Updated: 2026-11-29 (worker on feat/settings-windows, with FEAT.386)
+Commit: feat/settings-windows (see the hand-over line for the SHA)
+Implemented:
+- Settings › Keys and aliases (`KeysDialog`): tabs Bindings, Aliases, Variables, Actions, Gags, Buttons; each a table
+  (the HUD's `TradeWindow.table()`) with a Source column (shipped / preset NAME / include:NAME / Core / Character).
+  Bindings grouped by context (Play, While typing in a field, In a window, Everywhere); New, Save, Unbind, Press…, Reset
+  to shipped (`CommandEngine.reset_binding()`); Actions and Gags: New, Save, Remove, Switch on/off; rows from shipped or
+  include files can be overridden, not removed. An empty table says how to add one.
+- The "Mouse and more" tab is gone: its help, rewritten plain and with the ghost (Alt with W A S D Q E or the keypad),
+  and the fixed inputs (`InputBindings.NATIVE`) are a fold under the Bindings table (`KeysFoot`, src/runtime/hud/keys_foot.gd).
+- Footer: Reset all keys to shipped (danger, left), "Rules files:" Open the folder, Import, Export, Reload (FEAT.386).
+- Other tabs: the Settings window's page tabs fill the height (FIX.458's note: the list stopped half way); registry tabs'
+  columns flow (HFlowContainer) instead of scrolling sideways; Interface's labels in third person are their own column,
+  one line each ("Place names  [x] Show  [Normal]"); Log and Transcript's columns flow too (its Transcript column ran off
+  at 1280x800); a check box's off mark is an outline (`HudPalette.unticked_mark()`: Godot's dark square was unseen, so
+  an unticked row read as plain words).
+- FIX.458 checked against main: the Keys tab is the editor (no tab of one button), Graphics notes are plain; left: the
+  list's height, done here. FIX.469 checked: the menu entry opens this tab and the old dialog is gone; left: the help's
+  place, done here (the foot).
+Validation: menu_smoke, settings_window_smoke, keys_capture_smoke, slot_bindings_smoke, alias_buttons_smoke,
+input_layer_smoke, client_bindings_smoke, mob_panel_smoke, log_settings_smoke, highlight_smoke, quiet_looks_smoke,
+hud_palette_smoke, window_frame_smoke, window_region_smoke, architecture_smoke; quick_gate and handover_check (see the
+hand-over). Off-screen captures (tools/hud_capture.gd --settings) in storage/settings-windows/.
+Next action: land with FEAT.386; the user's look at the windows.
+Blockers / unverified: no live look; the user may want the foot closed as shipped.

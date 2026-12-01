@@ -1,0 +1,49 @@
+class_name DataProgramDialog
+extends AcceptDialog
+
+# The data collection program (FEAT.281): what an install in it sends to the Indemma project, and Join or Leave. FindsShare
+# shows it once to a player not in the program (the banner) and from Game › Data collection program… afterwards; it only
+# asks, FindsShare keeps the switch. The wording is the user's to approve (FEAT.281).
+
+const TITLE: String = "Data collection program"
+const MENU_WORDS: String = "Data collection program…"
+const ASK: String = "Please, participate in our data collection program."
+const WHAT: String = ("Indemma's map is built from what players find. If you join, this install sends to the Indemma project:\n" +
+	"  • the map requests you file with #createticket: your words, the rooms they are about and the map's version;\n" +
+	"  • if you allow it (asked each time, or Always), a picture of the 3D view as you typed #createticket: no windows, chat or log;\n" +
+	"  • with each of them, your character's name and the client's version.\n\n" +
+	"It never sends what you say or hear in the game, your password or anything else you type.\n" +
+	"Nothing is sent before you join, and you can leave at any time in Game › Data collection program.")
+const IN: String = "You are in the program. Thank you!"
+const OUT: String = "You are not in the program."
+
+## Called with true for Join, false for Leave; Not now and Stay in call `answered` with nothing changed.
+var choose: Callable = Callable()
+## Called once the dialog is closed by any button (FindsShare remembers that the banner was shown).
+var answered: Callable = Callable()
+var _joined: bool = false
+var _not_now: Button = null
+
+func _init() -> void:
+	title = TITLE
+	dialog_autowrap = true
+	exclusive = false
+	_not_now = add_cancel_button("Not now")
+	confirmed.connect(func() -> void:
+		if choose.is_valid():
+			choose.call(not _joined)
+		_closed())
+	canceled.connect(_closed)
+
+## Shows the program's words and the button the state calls for: Join while out, Leave while in.
+func open(joined: bool) -> void:
+	_joined = joined
+	dialog_text = "%s\n\n%s\n\n%s" % [ASK if not joined else TITLE + ".", WHAT, IN if joined else OUT]
+	ok_button_text = "Leave" if joined else "Join"
+	_not_now.text = "Stay in" if joined else "Not now"
+	if is_inside_tree():
+		WindowPlace.popup(self, Vector2i(620, 0))
+
+func _closed() -> void:
+	if answered.is_valid():
+		answered.call()

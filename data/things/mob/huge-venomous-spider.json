@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "stated",
+   "brief": "A giant hairy spider as large as a crouching man, eight thick hairy black-brown legs, large fangs, dark ochre markings on the abdomen, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "black-brown",
+    "dull grey",
+    "dark ochre"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "huge, venomous spider",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This disgusting creature is the size of a man crawling on all fours. It has eight hairy legs that gives it a tremendous\nspeed on almost any surface and sharp venomous fangs to paralyse or kill its prey.",
+     "kind": "multipede",
+     "level": "9",
+     "sex": "neuter"
+    },
+    "names": [
+     "a huge, venomous spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A spider the size of a man on all fours, with eight hairy legs and sharp venomous fangs. Reuse the Quaternius spider scaled up, with hairy brown-black colouring.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "826664975d54",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the size of a man crawling on all fours. It has eight hairy legs",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack spider is the right body. Only its scale and a hairy look change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-venomous-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge, venomous spider"
+ }
+}

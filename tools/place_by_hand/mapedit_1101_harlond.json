@@ -1,0 +1,82 @@
+{
+	"name": "mapedit-1101-harlond",
+	"who": "the user, 2026-10-31 (mapedit batch 2026-11-01, group B)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				52,
+				-100,
+				72,
+				-84
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:110597",
+			"frame": "",
+			"at": [
+				59.0,
+				-89.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.256 (\"this room has to be placed next to its parent room, that of one 1d. It has to be squeezed in as stone pile or rock formation - whatever. Needs to be back where the exit is\"; the user, 2026-11-01: \"a 2 m rise with soft slopes instead of cliffs, the ladder standing at the slope\"): Atop a Stone Pile 110597, which MMapper drew at (60,-93) four cells south of its parent, is squeezed into the south half of its parent Promontory above the Ruins 110552's cell (59,-89), full width, on the ground storey (no storey for an outdoor height), raised 2 over the promontory by heights_hand HS.620 (an `at`, the up exit's step stays under the 2.4 a slope may drop). The south half, not the west half it had: its sides then border Between the Ridges 110596 (5.2, a drop of 1.6: soft), Jagged Plains 110551 (6.8: none) and the promontory (2.0: soft); only the west side meets the Ancient Ruins 110553 (1.7), the promontory's own cliff. Its way down is a ladder (`ways` down ladder: the user's word), standing where the two rooms touch. Undo: drop this line, HS.620 and the `ways` of both rooms (spec mapedit-1101-harlond)",
+			"was": [
+				60.0,
+				-93.0,
+				0.0
+			],
+			"fields": {
+				"ways": {
+					"down": "ladder"
+				}
+			}
+		},
+		{
+			"room": "map:110552",
+			"frame": "",
+			"at": [
+				59.0,
+				-88.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				59.0,
+				-89.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.256: Promontory above the Ruins 110552 keeps the north half of its cell, its east way to Jagged Plains 110551 and its west way down to the Ancient Ruins 110553 meeting it as before; Atop a Stone Pile 110597 (its up way, a ladder: the user, 2026-11-01) takes the south half (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-harlond)",
+			"fields": {
+				"ways": {
+					"up": "ladder"
+				}
+			}
+		}
+	],
+	"spaces": {
+		"space:corridor-by-massive-metal-doors": {
+			"display": "instance",
+			"front": "map:110545 down",
+			"evidence": "MAPEDIT.252/253 (the user, 2026-10-31: \"why is this room so far away from the northern one? Why is it a miniature and not an instance all together?\"; \"this whole zone including this room should be an instance. And newly laid out\"): the Corridor by Massive Metal Doors zone (26 rooms, 112620-112624, 113340-113342, 113368-113385, among them By an Old Dwarven Rune Stone 112624 and At the Top of Spiral Stairs 113385) is ONE instance, entered by the way down from Eroded Peaks 110545, its rooms laid out by their own exits (no hand cell), instead of a miniature stacked over the plains. Undo: drop this line (spec mapedit-1101-harlond)"
+		},
+		"space:whitewashed-kitchen": {
+			"display": "miniature",
+			"front": "map:110539 east",
+			"evidence": "MAPEDIT.255 (the user, 2026-10-31: \"this two rooms could be just squeezed in in that one room available\"): Whitewashed Kitchen 110540 and its upper room 110541 a miniature in the one free cell east of Path by a Back Door 110539 (63,-89), the upper room on its storey, not a portal with the rooms over two cells. Undo: drop this line (spec mapedit-1101-harlond)"
+		}
+	},
+	"watch": [
+		110552,
+		110545,
+		110539
+	]
+}

@@ -1,0 +1,143 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain spear about six feet long, straight brown wooden shaft, long narrow iron leaf-shaped spearhead on a socket, iron-shod butt cap at the bottom end, no decoration, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "mid brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven ranger (elf)"
+    ],
+    "consider": {
+     "age": "seasoned",
+     "attacking": "average",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.3,
+    "description": "This is an ordinary spear which is about six feet in length. The head of the spear is long and narrow. The butt of the spear is shod in iron to make the spear durable.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "longspear",
+    "keywords": [
+     "spear",
+     "longspear",
+     "stweapon"
+    ],
+    "names": [
+     "a longspear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 124
+   },
+   "kit": "spear",
+   "look": "A plain wooden shaft about six feet long, topped with a long, narrow iron spearhead fixed on a socket. The butt end is shod in an iron ferrule. There is no decoration, and the wood is smooth from use.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7518a427e090",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is an ordinary spear which is about six feet in length",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.05,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text calls it an ordinary spear with a long, narrow head and an iron-shod butt, so the stock spear kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:longspear",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-longspear",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-69f2-74ff-9c44-f5cc28649195",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2227672,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Longspear.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-longspear",
+   "md5": "9caa9e04dd54fa2b51bb831daccada0e",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/longspear",
+   "model": "nano-banana",
+   "sha256": "aa6f23ea003894cfea6bfcc75f0ddaa31304fbc88d2eb8b2847bf96a6daa53f7",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: longspear, a spear with a leaf-shaped iron head on a long wooden shaft. About 1.85 m long. This is an ordinary spear which is about six feet in length. The head of the spear is long and narrow.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: longspear, a spear with a leaf-shaped iron head on a long wooden shaft. About 1.85 m long. This is an ordinary spear which is about six feet in length. The head of the spear is long and narrow. The butt of the spear is shod in iron to make the spear durable. Only this one weapon in the picture, no scabbard.",
+   "quote": "This is an ordinary spear which is about six feet in length. The head of the spear is long and narrow. The butt of the spear is shod in iron to make the spear durable.",
+   "source": "MumeDB item 200, Examine (https://mumedb.org/item/a+longspear/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "longspear"
+ }
+}

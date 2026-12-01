@@ -1,0 +1,2291 @@
+{
+	"schema": 1,
+	"_comment": "Made by tools/animation_library.py from library.json and inventory.json; do not edit. seconds: the shortest and longest playing time of the pool at speed 1 after from/to.",
+	"categories": {
+		"guard": {
+			"title": "Engaged, between blows",
+			"kind": "loop",
+			"pools": {
+				"unarmed/loop": {
+					"player": 3,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						1.04,
+						1.71
+					]
+				},
+				"armed/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.33,
+						1.67
+					]
+				},
+				"two_handed/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.04,
+						1.33
+					]
+				},
+				"polearm/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.04,
+						1.33
+					]
+				},
+				"shield/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"bow/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						1.33,
+						1.57
+					]
+				},
+				"spell/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						1.67,
+						2.1
+					]
+				},
+				"race:dwarf/armed/loop": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.33,
+						1.33
+					]
+				},
+				"race:dwarf/two_handed/loop": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.33,
+						1.33
+					]
+				}
+			}
+		},
+		"attack": {
+			"title": "A blow (melee)",
+			"kind": "once",
+			"pools": {
+				"unarmed/once": {
+					"player": 4,
+					"mob": 7,
+					"distinct_for_players": 4,
+					"fingers": 0,
+					"seconds": [
+						0.87,
+						1.67
+					]
+				},
+				"one_handed_slash/once": {
+					"player": 6,
+					"mob": 6,
+					"distinct_for_players": 5,
+					"fingers": 3,
+					"seconds": [
+						0.43,
+						2.0
+					]
+				},
+				"one_handed_chop/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 1,
+					"seconds": [
+						0.53,
+						1.53
+					]
+				},
+				"one_handed_thrust/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.43,
+						1.57
+					]
+				},
+				"one_handed_crush/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 1,
+					"seconds": [
+						0.47,
+						1.4
+					]
+				},
+				"two_handed/once": {
+					"player": 6,
+					"mob": 6,
+					"distinct_for_players": 4,
+					"fingers": 5,
+					"seconds": [
+						0.53,
+						1.6
+					]
+				},
+				"polearm/once": {
+					"player": 6,
+					"mob": 6,
+					"distinct_for_players": 4,
+					"fingers": 1,
+					"seconds": [
+						1.37,
+						1.58
+					]
+				},
+				"dual/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.43,
+						0.53
+					]
+				},
+				"shield/once": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.9,
+						1.1
+					]
+				},
+				"race:dwarf/one_handed_slash/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.4
+					]
+				},
+				"race:dwarf/one_handed_chop/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.4
+					]
+				},
+				"race:dwarf/two_handed/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.6,
+						1.6
+					]
+				},
+				"race:troll/unarmed/once": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 3,
+					"fingers": 1,
+					"seconds": [
+						0.47,
+						2.71
+					]
+				},
+				"race:orc/unarmed/once": {
+					"player": 2,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						1.0,
+						1.79
+					]
+				}
+			}
+		},
+		"attack_special": {
+			"title": "A long showy blow: a combo or a leaping strike",
+			"kind": "once",
+			"pools": {
+				"one_handed_slash/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						3.0,
+						4.83
+					]
+				},
+				"two_handed/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						4.33,
+						4.33
+					]
+				},
+				"unarmed/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.83,
+						2.71
+					]
+				}
+			}
+		},
+		"shoot": {
+			"title": "Shooting and throwing",
+			"kind": "process",
+			"pools": {
+				"bow/start": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.83,
+						1.25
+					]
+				},
+				"bow/loop": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.33,
+						1.83
+					]
+				},
+				"bow/finish": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.5,
+						0.8
+					]
+				},
+				"bow/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.44,
+						1.44
+					]
+				},
+				"crossbow/once": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"thrown/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 4,
+					"seconds": [
+						1.33,
+						1.88
+					]
+				},
+				"thrown/start": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						2.0,
+						2.0
+					]
+				},
+				"thrown/finish": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.77,
+						0.77
+					]
+				},
+				"race:hobbit/thrown/once": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						1.33,
+						1.5
+					]
+				}
+			}
+		},
+		"parry": {
+			"title": "A blow parried",
+			"kind": "once",
+			"pools": {
+				"armed/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						0.96,
+						1.23
+					]
+				},
+				"two_handed/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.23,
+						1.23
+					]
+				},
+				"unarmed/once": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.96,
+						1.04
+					]
+				}
+			}
+		},
+		"block": {
+			"title": "A blow taken on the shield",
+			"kind": "once",
+			"pools": {
+				"shield/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						1.23
+					]
+				}
+			}
+		},
+		"dodge": {
+			"title": "A blow dodged: left, back or right",
+			"kind": "once",
+			"pools": {
+				"any/left": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.4,
+						0.83
+					]
+				},
+				"any/back": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.4,
+						1.0
+					]
+				},
+				"any/right": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.4,
+						0.83
+					]
+				},
+				"any/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.27,
+						1.27
+					]
+				}
+			}
+		},
+		"miss": {
+			"title": "A blow missed (the attacker over-swings)",
+			"kind": "once",
+			"pools": {}
+		},
+		"hit": {
+			"title": "Struck: the reaction by damage band",
+			"kind": "once",
+			"pools": {
+				"any/light": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.2,
+						0.25
+					]
+				},
+				"any/medium": {
+					"player": 6,
+					"mob": 7,
+					"distinct_for_players": 4,
+					"fingers": 4,
+					"seconds": [
+						0.33,
+						1.0
+					]
+				},
+				"any/heavy": {
+					"player": 3,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.87,
+						1.07
+					]
+				},
+				"any/massive": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.5,
+						0.5
+					]
+				},
+				"race:dwarf/any/medium": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.33,
+						1.0
+					]
+				}
+			}
+		},
+		"hurt": {
+			"title": "Badly hurt, standing",
+			"kind": "loop",
+			"pools": {
+				"any/loop": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						1.04,
+						1.67
+					]
+				}
+			}
+		},
+		"knockdown": {
+			"title": "Knocked down (a bash landed, a heavy blow, a fall)",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						0.83
+					]
+				},
+				"any/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.53,
+						1.53
+					]
+				}
+			}
+		},
+		"death": {
+			"title": "Death",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 13,
+					"mob": 15,
+					"distinct_for_players": 9,
+					"fingers": 13,
+					"seconds": [
+						0.67,
+						4.5
+					]
+				},
+				"any/massive": {
+					"player": 5,
+					"mob": 5,
+					"distinct_for_players": 3,
+					"fingers": 5,
+					"seconds": [
+						1.5,
+						1.88
+					]
+				},
+				"race:dwarf/any/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 4,
+					"seconds": [
+						1.07,
+						2.4
+					]
+				},
+				"mob_kind/undead": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.0,
+						2.0
+					]
+				}
+			}
+		},
+		"cast": {
+			"title": "Casting a spell",
+			"kind": "process",
+			"pools": {
+				"spell/start": {
+					"player": 3,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.53,
+						2.1
+					]
+				},
+				"spell/loop": {
+					"player": 3,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.67,
+						2.1
+					]
+				},
+				"spell/finish_target": {
+					"player": 5,
+					"mob": 5,
+					"distinct_for_players": 3,
+					"fingers": 5,
+					"seconds": [
+						0.5,
+						0.97
+					]
+				},
+				"spell/finish_self": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.75,
+						1.2
+					]
+				},
+				"spell/finish_area": {
+					"player": 3,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.46,
+						4.3
+					]
+				},
+				"spell/finish_call": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.9,
+						0.9
+					]
+				},
+				"spell/end": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.43,
+						1.2
+					]
+				},
+				"spell/fail": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 3,
+					"fingers": 1,
+					"seconds": [
+						2.42,
+						2.92
+					]
+				},
+				"spell/backfire": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.83,
+						1.1
+					]
+				},
+				"spell/interrupt": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.33,
+						1.1
+					]
+				}
+			}
+		},
+		"delayed": {
+			"title": "A delayed action that is not a spell: corrupting, making a focus, praying, searching, tracking",
+			"kind": "process",
+			"pools": {
+				"any/start": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.7,
+						0.8
+					]
+				},
+				"any/loop": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 3,
+					"seconds": [
+						1.5,
+						3.4
+					]
+				},
+				"any/finish": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						1.0,
+						1.2
+					]
+				},
+				"any/fail": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						2.5,
+						2.92
+					]
+				},
+				"any/interrupt": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.33,
+						1.1
+					]
+				}
+			}
+		},
+		"bash": {
+			"title": "Bash (a delayed attack)",
+			"kind": "process",
+			"pools": {
+				"any/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.3,
+						0.3
+					]
+				},
+				"any/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.83
+					]
+				},
+				"any/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.1
+					]
+				},
+				"any/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						0.83
+					]
+				},
+				"shield/once": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.9,
+						1.1
+					]
+				},
+				"unarmed/once": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.92,
+						1.1
+					]
+				}
+			}
+		},
+		"backstab": {
+			"title": "Backstab (and other sneak attacks)",
+			"kind": "process",
+			"pools": {
+				"armed/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.93,
+						2.93
+					]
+				},
+				"armed/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.57,
+						1.57
+					]
+				},
+				"armed/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.57,
+						1.57
+					]
+				},
+				"one_handed_thrust/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.57,
+						1.57
+					]
+				}
+			}
+		},
+		"kick": {
+			"title": "Kick, trip and other bare moves",
+			"kind": "once",
+			"pools": {
+				"unarmed/once": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.92,
+						1.83
+					]
+				},
+				"armed/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.83,
+						1.83
+					]
+				}
+			}
+		},
+		"rescue": {
+			"title": "Rescue: stepping between",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						2.67
+					]
+				}
+			}
+		},
+		"flee": {
+			"title": "Fleeing, and failing to",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.67,
+						0.67
+					]
+				},
+				"any/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				}
+			}
+		},
+		"draw": {
+			"title": "Wielding and putting away a weapon",
+			"kind": "once",
+			"pools": {
+				"armed/draw": {
+					"player": 5,
+					"mob": 5,
+					"distinct_for_players": 3,
+					"fingers": 5,
+					"seconds": [
+						0.73,
+						2.0
+					]
+				},
+				"armed/sheathe": {
+					"player": 5,
+					"mob": 5,
+					"distinct_for_players": 3,
+					"fingers": 5,
+					"seconds": [
+						0.73,
+						2.0
+					]
+				},
+				"two_handed/draw": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.63,
+						0.63
+					]
+				},
+				"two_handed/sheathe": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.1,
+						1.1
+					]
+				},
+				"bow/draw": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.73,
+						0.73
+					]
+				},
+				"bow/sheathe": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.73,
+						0.73
+					]
+				}
+			}
+		},
+		"sneak": {
+			"title": "Sneaking",
+			"kind": "loop",
+			"pools": {
+				"any/move": {
+					"player": 2,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.5,
+						2.13
+					]
+				},
+				"any/hurry": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.54,
+						0.54
+					]
+				},
+				"any/loop": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						2.93,
+						3.67
+					]
+				},
+				"race:hobbit/any/move": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.54,
+						1.5
+					]
+				}
+			}
+		},
+		"hide": {
+			"title": "Hiding",
+			"kind": "loop",
+			"pools": {
+				"any/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.5,
+						0.5
+					]
+				},
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.93,
+						2.93
+					]
+				}
+			}
+		},
+		"climb": {
+			"title": "Climbing: ladders, ropes, walls",
+			"kind": "process",
+			"pools": {
+				"ladder/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.6,
+						0.6
+					]
+				},
+				"ladder/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						3.62,
+						3.62
+					]
+				},
+				"ladder/idle": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"ladder/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.67,
+						0.67
+					]
+				},
+				"rope/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.88,
+						1.88
+					]
+				},
+				"rope/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.67,
+						0.67
+					]
+				},
+				"wall/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						2.08,
+						2.08
+					]
+				},
+				"wall/idle": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.92,
+						1.92
+					]
+				},
+				"wall/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.67,
+						0.67
+					]
+				},
+				"any/fail": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		},
+		"jump": {
+			"title": "Jumping across or down",
+			"kind": "process",
+			"pools": {
+				"any/start": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.67,
+						1.33
+					]
+				},
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"any/finish": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						0.67,
+						1.27
+					]
+				},
+				"any/once": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						1.53,
+						1.62
+					]
+				}
+			}
+		},
+		"fall": {
+			"title": "Falling",
+			"kind": "process",
+			"pools": {
+				"any/start": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"any/finish": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						1.27,
+						1.38
+					]
+				},
+				"any/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						0.83
+					]
+				}
+			}
+		},
+		"ride": {
+			"title": "Riding",
+			"kind": "loop",
+			"pools": {
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/mount": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/dismount": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/attack": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				}
+			}
+		},
+		"swim": {
+			"title": "Swimming",
+			"kind": "loop",
+			"pools": {
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						3.33,
+						3.33
+					]
+				},
+				"any/move": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.33,
+						1.33
+					]
+				}
+			}
+		},
+		"mine": {
+			"title": "Mining and digging",
+			"kind": "process",
+			"pools": {
+				"tool/start": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"tool/loop": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 2,
+					"fingers": 4,
+					"seconds": [
+						0.97,
+						0.97
+					]
+				},
+				"tool/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						0.83
+					]
+				},
+				"tool/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"dig/loop": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"dig/finish": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		},
+		"chop": {
+			"title": "Chopping wood",
+			"kind": "loop",
+			"pools": {
+				"tool/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.97,
+						0.97
+					]
+				}
+			}
+		},
+		"gather": {
+			"title": "Gathering herbs, foraging, picking up from the ground",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 7,
+					"mob": 7,
+					"distinct_for_players": 4,
+					"fingers": 7,
+					"seconds": [
+						1.0,
+						2.5
+					]
+				}
+			}
+		},
+		"loot": {
+			"title": "Looting a corpse or a container",
+			"kind": "process",
+			"pools": {
+				"any/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.8,
+						0.8
+					]
+				},
+				"any/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						3.4,
+						3.4
+					]
+				},
+				"any/once": {
+					"player": 4,
+					"mob": 4,
+					"distinct_for_players": 3,
+					"fingers": 4,
+					"seconds": [
+						0.83,
+						2.0
+					]
+				},
+				"any/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"chest/once": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.37,
+						1.37
+					]
+				}
+			}
+		},
+		"door": {
+			"title": "Doors: open, close, lock, unlock, pick, break",
+			"kind": "once",
+			"pools": {
+				"any/open": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.83,
+						2.0
+					]
+				},
+				"any/close": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						2.0,
+						2.0
+					]
+				},
+				"any/lock": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.6,
+						2.0
+					]
+				},
+				"any/unlock": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						2.0,
+						2.0
+					]
+				},
+				"any/break": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.83
+					]
+				},
+				"heavy/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.6,
+						0.6
+					]
+				},
+				"heavy/loop": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.67,
+						2.67
+					]
+				},
+				"heavy/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.67,
+						0.67
+					]
+				},
+				"heavy/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				},
+				"pick/start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						0.8,
+						0.8
+					]
+				},
+				"pick/loop": {
+					"player": 1,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						2.33,
+						3.4
+					]
+				},
+				"pick/finish": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"pick/fail": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.5,
+						2.5
+					]
+				}
+			}
+		},
+		"consume": {
+			"title": "Eating, drinking, quaffing, using an item",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						1.33,
+						4.17
+					]
+				},
+				"any/recite": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.9,
+						0.9
+					]
+				}
+			}
+		},
+		"fish": {
+			"title": "Fishing",
+			"kind": "process",
+			"pools": {
+				"tool/start": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.5,
+						0.5
+					]
+				},
+				"tool/loop": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						4.0,
+						4.0
+					]
+				},
+				"tool/finish": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.57,
+						1.57
+					]
+				},
+				"tool/fail": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						0.5,
+						0.5
+					]
+				}
+			}
+		},
+		"position": {
+			"title": "Sitting, resting, sleeping, kneeling, standing up",
+			"kind": "loop",
+			"pools": {
+				"any/sit": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/rest": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/sleep": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/kneel": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": null
+				},
+				"any/get_up": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.53,
+						1.53
+					]
+				},
+				"any/sit_down": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.3,
+						1.3
+					]
+				},
+				"any/stand_up": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.03,
+						1.03
+					]
+				}
+			}
+		},
+		"emote": {
+			"title": "Socials and moods",
+			"kind": "once",
+			"pools": {
+				"any/yes": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						0.88,
+						2.5
+					]
+				},
+				"any/no": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						2.5,
+						3.79
+					]
+				},
+				"any/wave": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.67,
+						1.67
+					]
+				},
+				"any/cheer": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						2.17,
+						2.25
+					]
+				},
+				"any/bow": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						3.75,
+						3.75
+					]
+				},
+				"any/salute": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						4.38,
+						4.38
+					]
+				},
+				"any/angry": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						2.78
+					]
+				},
+				"any/greet": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						4.83,
+						4.83
+					]
+				},
+				"any/shiver": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.25,
+						0.25
+					]
+				},
+				"any/talk": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 3,
+					"seconds": [
+						2.27,
+						2.93
+					]
+				},
+				"any/fidget": {
+					"player": 5,
+					"mob": 5,
+					"distinct_for_players": 3,
+					"fingers": 2,
+					"seconds": [
+						2.5,
+						2.7
+					]
+				}
+			}
+		},
+		"move": {
+			"title": "Walking, jogging, running",
+			"kind": "loop",
+			"pools": {
+				"any/walk": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.8,
+						1.33
+					]
+				},
+				"any/jog": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.6,
+						0.93
+					]
+				},
+				"any/run": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.53,
+						0.67
+					]
+				},
+				"any/back": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.8,
+						1.0
+					]
+				},
+				"any/turn_left": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"any/turn_right": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 1,
+					"fingers": 2,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"race:troll/any/walk": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.42,
+						1.42
+					]
+				},
+				"sex:F/any/walk": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 2,
+					"seconds": [
+						0.8,
+						1.38
+					]
+				},
+				"sex:F/any/jog": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 0,
+					"seconds": [
+						0.6,
+						0.83
+					]
+				}
+			}
+		},
+		"spawn": {
+			"title": "A mob rising or appearing (undead, summoned)",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 1,
+					"mob": 3,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						1.3,
+						3.38
+					]
+				}
+			}
+		},
+		"taunt": {
+			"title": "A mob's roar or taunt before or during a fight",
+			"kind": "once",
+			"pools": {
+				"any/once": {
+					"player": 2,
+					"mob": 3,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						0.83,
+						3.71
+					]
+				}
+			}
+		},
+		"mob_special": {
+			"title": "A mob's special attack",
+			"kind": "once",
+			"pools": {
+				"own/breath": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.5,
+						1.5
+					]
+				},
+				"own/breath_start": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						0.79,
+						0.79
+					]
+				},
+				"own/wing": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.21,
+						1.21
+					]
+				},
+				"own/tail": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 3,
+					"fingers": 1,
+					"seconds": [
+						1.2,
+						2.73
+					]
+				},
+				"own/web": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 3,
+					"fingers": 0,
+					"seconds": [
+						1.2,
+						1.2
+					]
+				},
+				"own/poison_bite": {
+					"player": 3,
+					"mob": 3,
+					"distinct_for_players": 3,
+					"fingers": 0,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"own/rear": {
+					"player": 2,
+					"mob": 2,
+					"distinct_for_players": 2,
+					"fingers": 1,
+					"seconds": [
+						1.0,
+						2.93
+					]
+				},
+				"own/grab": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.5,
+						1.5
+					]
+				},
+				"own/slam": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.2,
+						1.2
+					]
+				},
+				"own/claw": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.0,
+						1.0
+					]
+				},
+				"own/hiss": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.2,
+						1.2
+					]
+				},
+				"own/roar": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 1,
+					"seconds": [
+						6.03,
+						6.03
+					]
+				},
+				"own/howl": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.33,
+						2.33
+					]
+				},
+				"humanoid/stomp": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						2.71,
+						2.71
+					]
+				},
+				"humanoid/breath": {
+					"player": 0,
+					"mob": 0,
+					"distinct_for_players": 0,
+					"fingers": 0,
+					"seconds": null
+				},
+				"humanoid/charge": {
+					"player": 1,
+					"mob": 1,
+					"distinct_for_players": 1,
+					"fingers": 0,
+					"seconds": [
+						1.1,
+						1.1
+					]
+				}
+			}
+		}
+	},
+	"gaps": [
+		"attack: no player dual-wield blows (KayKit's are armed: mob-only policy keeps them out)",
+		"attack_special two_handed/once: one clip only",
+		"backstab armed/fail: one clip only",
+		"backstab armed/finish: one clip only",
+		"backstab armed/start: one clip only",
+		"backstab one_handed_thrust/finish: one clip only",
+		"backstab: no stab-in-the-back clip (a two-handed downward stab from behind); Sword_Dash is a lunge",
+		"bash any/fail: one clip only",
+		"bash any/finish: one clip only",
+		"bash any/start: one clip only",
+		"bash unarmed/once: one clip only",
+		"cast spell/finish_call: one clip only",
+		"climb any/fail: one clip only",
+		"climb ladder/finish: one clip only",
+		"climb ladder/start: one clip only",
+		"climb rope/finish: one clip only",
+		"climb wall/finish: one clip only",
+		"consume any/recite: one clip only",
+		"dodge any/back: one clip only",
+		"dodge any/left: one clip only",
+		"dodge any/once: one clip only",
+		"dodge any/right: one clip only",
+		"door any/close: one clip only",
+		"door any/lock: one clip only",
+		"door any/unlock: one clip only",
+		"door heavy/fail: one clip only",
+		"door heavy/finish: one clip only",
+		"door heavy/start: one clip only",
+		"door pick/fail: one clip only",
+		"door pick/finish: one clip only",
+		"door pick/start: one clip only",
+		"door: no player lockpicking with fingers at the lock's height; no clip for a key turned",
+		"draw bow/draw: one clip only",
+		"draw bow/sheathe: one clip only",
+		"draw two_handed/draw: one clip only",
+		"draw two_handed/sheathe: one clip only",
+		"emote any/bow: one clip only",
+		"emote any/greet: one clip only",
+		"emote any/salute: one clip only",
+		"emote any/shiver: one clip only",
+		"emote any/wave: one clip only",
+		"fall any/fail: one clip only",
+		"fall any/start: one clip only",
+		"fish tool/fail: one clip only",
+		"fish tool/finish: one clip only",
+		"fish tool/start: one clip only",
+		"flee any/fail: one clip only",
+		"flee any/once: one clip only",
+		"hide any/start: one clip only",
+		"hit any/massive: one clip only",
+		"kick armed/once: one clip only",
+		"kick unarmed/once: one clip only",
+		"knockdown any/finish: one clip only",
+		"knockdown any/once: one clip only",
+		"knockdown: one knockdown only; a side or forward fall would help",
+		"loot any/finish: one clip only",
+		"loot any/start: one clip only",
+		"loot chest/once: one clip only",
+		"mine dig/finish: one clip only",
+		"mine dig/loop: no clip for players",
+		"mine tool/fail: one clip only",
+		"mine tool/finish: one clip only",
+		"mine tool/start: no clip for players",
+		"mine: no shovel dig at all: KayKit's Digging and Pickaxing hold a tool, which the unarmed-mobs rule keeps out",
+		"mob_special humanoid/breath: no clip for players",
+		"mob_special humanoid/charge: one clip only",
+		"mob_special humanoid/stomp: one clip only",
+		"mob_special own/breath: one clip only",
+		"mob_special own/breath_start: one clip only",
+		"mob_special own/claw: one clip only",
+		"mob_special own/grab: one clip only",
+		"mob_special own/hiss: one clip only",
+		"mob_special own/howl: one clip only",
+		"mob_special own/roar: one clip only",
+		"mob_special own/slam: one clip only",
+		"mob_special own/wing: one clip only",
+		"move any/turn_left: one clip only",
+		"move any/turn_right: one clip only",
+		"parry two_handed/once: one clip only",
+		"parry unarmed/once: one clip only",
+		"parry: no two-handed parry: the one-handed block with the left hand on the grip would do (GRIP_CLIPS)",
+		"position any/get_up: one clip only",
+		"position any/kneel: one clip only",
+		"position any/rest: one clip only",
+		"position any/sit: one clip only",
+		"position any/sit_down: one clip only",
+		"position any/sleep: one clip only",
+		"position any/stand_up: one clip only",
+		"ride any/attack: no clip for players",
+		"ride any/dismount: no clip for players",
+		"ride any/mount: no clip for players",
+		"ride: no mount or dismount clip, no mounted swing (the saddle keeps the legs, the arms play attack: SADDLE_ACTIONS)",
+		"shoot bow/once: one clip only",
+		"shoot crossbow/once: no clip for players",
+		"shoot thrown/finish: one clip only",
+		"shoot thrown/start: one clip only",
+		"shoot: only KayKit's 2H_Ranged (armed: mob-only); none with fingers",
+		"sneak any/hurry: one clip only",
+		"spawn any/once: one clip only",
+		"swim: no diving, drowning or climbing out of the water"
+	]
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Two separate long cloth sleeves laid flat side by side, plain background. Dull violet wool tubes running from a wide shoulder opening to a narrow wrist hem. An oval padded patch is sewn over each elbow. Soft visible stitching, slightly faded and rubbed cloth.",
+   "category": "clothing",
+   "colours": [
+    "dull violet",
+    "faded mauve",
+    "brown thread"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "worn",
+     "weight_words": "about one pound"
+    },
+    "description": "These long sleeves are designed to cover the arms from the shoulder to the wrist. The elbows have an extra pad sewn into them for added protection. The stitching is such that it will not encumber the wearer.",
+    "identify": "clothing",
+    "key": "violet pair of sleeves",
+    "keywords": [
+     "sleeves",
+     "violet",
+     "violet-sleeves"
+    ],
+    "names": [
+     "a violet pair of sleeves"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Clothing",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "Two separate long cloth sleeves that run from shoulder to wrist, each with an extra pad sewn over the elbow. The stitching is soft and flexible, with plain hems at both ends. The cloth is a little rubbed and faded from use.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "71925937246b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elbows have an extra pad sewn into them",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.15,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives the shoulder-to-wrist sleeves and the padded elbows. Consider says the condition is worn, and the name gives the colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-pair-of-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet pair of sleeves"
+ }
+}

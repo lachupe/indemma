@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A clear glass flagon, upright, side view, plain background. Round bellied body, short neck with a small lip, one small loop handle. Thick transparent glass with faint grey-green tint at the edges. Plain, no decoration.",
+   "category": "container",
+   "colours": [
+    "clear glass",
+    "pale grey-green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The shape of a flagon (with or without handle) is not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The flagon is made of a clear glass. Rainbows play in it as it catches light.",
+    "flags": [
+     "116 water"
+    ],
+    "identify": "drink container",
+    "key": "flagon",
+    "keywords": [
+     "flagon",
+     "flask",
+     "mead"
+    ],
+    "names": [
+     "a flagon"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A flagon of clear glass with a round, bellied body, a short neck and a small loop handle. The glass is thick and clear, and the flagon is plainly shaped.",
+   "material": [
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3c7945673309",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The flagon is made of a clear glass.",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names clear glass. The rainbows are a light effect that is not modelled, and as a drink container it stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flagon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flagon"
+ }
+}

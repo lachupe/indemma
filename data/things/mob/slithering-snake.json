@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A small slim snake about 80 cm long, side view in an S-curve on the ground, plain background. Mottled olive-brown back, pale tan belly, small head. Low-poly, one material per part, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "slither",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive brown",
+    "dark brown",
+    "pale tan"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its colouring is not given."
+   ],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "slithering snake",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is quite a small snake, which slithers quickly along the ground towards you.",
+     "kind": "snake",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A slithering snake",
+     "a slithering snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A snake slithers towards you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, slim snake, mottled olive-brown above and pale beneath, about the length of an arm. It moves quickly in low S-curves across the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e3a739cc34dd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "quite a small snake, which slithers quickly",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description calls it quite a small snake that moves quickly. Today it has only a serpent silhouette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:slithering-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "slithering snake"
+ }
+}

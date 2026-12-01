@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "Full body, plain background. A huge hunched troll with thick grey-brown stony skin, heavy brow, small dull eyes, long arms, clenched fists, filthy hide loincloth, crude black iron collar around the neck with a broken chain hanging down. Muted earthy colours, low-poly, one material per part.",
+   "build": "huge",
+   "carries": [
+    "broken iron chain"
+   ],
+   "clips": [
+    "attack_smash",
+    "roar"
+   ],
+   "colours": [
+    "stone grey",
+    "earth brown",
+    "black iron",
+    "dirty hide tan"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The text does not show the marks of its slavery; the collar and chain are inferred from the name."
+   ],
+   "fit": "variant",
+   "height_m": 3.3,
+   "input": {
+    "key": "enslaved troll",
+    "names": [
+     "An enslaved troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Blue_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "An enslaved troll is here, eager to unleash its rage upon you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Southern Mirkwood",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A huge, hunched troll with thick grey-brown hide like weathered stone, a heavy brow and small dull eyes. It wears only a filthy hide loincloth, with a crude black iron collar and a broken chain hanging from its neck, and it clenches its huge fists in rage. Variant of today's troll: recolour the blue skin to stony grey-brown and add the collar and chain.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e844313cd8c5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An enslaved troll is here, eager to unleash its rage upon you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched troll body fits, but trolls in the client are stony and dull, not blue. Enslaved suggests a collar and chain from its orc masters."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:enslaved-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "enslaved troll"
+ }
+}

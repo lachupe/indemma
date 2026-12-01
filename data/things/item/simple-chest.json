@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain wooden chest, side view, plain background. Rectangular box of straight dark brown planks with a flat hinged lid, no carving or decoration, corners worn smooth.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "grey brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text names no hinges, lock or metal fittings."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "five stone and two pounds"
+    },
+    "description": "It is a small, simple chest made out of wood.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "simple chest",
+    "keywords": [
+     "chest"
+    ],
+    "names": [
+     "a simple chest"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 3168
+   },
+   "kit": "",
+   "look": "A small plain box chest of wooden planks with a flat hinged lid. It has no carving or ornament, and the boards are worn smooth at the corners.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3efb379dd2db",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, simple chest made out of wood",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is small, simple and wooden. It is too heavy to carry and is not a weapon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:simple-chest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "simple chest"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain black wool trousers laid flat, front view, plain background. Simple straight cut, padded rectangular patches stitched over the knees, cloth belt loops around the waistband, no pockets. Matte black and charcoal cloth, visible seams.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "angdil (?)",
+     "dwarven dye-maker (dwarf)",
+     "elven bartender (elf)",
+     "mean brigand (man)",
+     "storyteller (man)",
+     "thief (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "black pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "black"
+    ],
+    "names": [
+     "a black pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply cut black trousers of sturdy cloth, with extra padded patches sewn over the knees. They have no pockets, only belt loops around the waist. The pair is new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "352d3d944e09",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "These are simple trousers with knee pads and belt loops, carried by elves, dwarves and men alike, so their make is common. Clothing has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of pants"
+ }
+}

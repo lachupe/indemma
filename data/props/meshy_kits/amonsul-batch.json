@@ -1,0 +1,89 @@
+{
+	"_comment": "The Amon Sul batch of 2026-11-07 (docs/image-batches/2026-11-07-amon-sul.md): seven pieces for Weathertop's Crown 4951, requested by the landmarks session (FEAT.137 T2). Pack assets/props/meshy-amonsul, prefix amonsul_. Stood by hand only: no prop kinds, no placement here. Finished smooth at 1024, never decimated (tris is the cap).",
+	"kit": "amonsul-batch",
+	"culture": "general",
+	"dest": "assets/props/meshy-amonsul",
+	"piece_prefix": "amonsul_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-amonsul-batch-2026-11-07",
+		"name": "Meshy AI: Amon Sul batch, seven Weathertop Crown pieces (2026-11-07)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-07",
+		"notes": [
+			"120 credits (2026-11-07): 8 x meshy-t2.5 (15), the rune stone twice; jobs keep/meshy/amon-sul-<slug>; the first rune stone (1k) in keep/meshy/rejected/amon-sul-rune-stone-1k; never decimated."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Ring_Segment_Low",
+			"piece": "ring_segment_low",
+			"what": "a low broken segment of the Weathertop ring wall, 3 m long, 1.5 m tall, grass-grown",
+			"source_file": {"path": "amon-sul-ring-segment-low/model.glb", "name": "model.glb", "md5": "51ecb982dd9890a76148859805de4c66", "time": "2026-11-07T11:18:57Z", "bytes": 2590660},
+			"tris": 4000,
+			"metallic": 0,
+			"height": 1.5
+		},
+		"2": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Cairn_Burnt",
+			"piece": "cairn_burnt",
+			"what": "a fire-blackened cairn of broken stones with scorched grass at its foot, 1.6 m across, 1.2 m tall",
+			"source_file": {"path": "amon-sul-cairn-burnt/model.glb", "name": "model.glb", "md5": "142633eab6441939b1bc497512fa8987", "time": "2026-11-07T11:19:47Z", "bytes": 2389704},
+			"tris": 3000,
+			"metallic": 0,
+			"height": 1.2
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Rune_Stone",
+			"piece": "rune_stone",
+			"what": "a flat grey stone slab with scratched marks and moss, 1 m long, 0.25 m tall (second try at 2,000 triangles; the 1,000 one lost the scratches)",
+			"source_file": {"path": "amon-sul-rune-stone-2k/model.glb", "name": "model.glb", "md5": "a3aeb9a1d8bed74b43ed4f333eca9e5b", "time": "2026-11-07T11:26:18Z", "bytes": 2315432},
+			"tris": 3000,
+			"metallic": 0,
+			"height": 0.25
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tower_Stump_Tall",
+			"piece": "tower_stump_tall",
+			"what": "the broken Numenorean tower stump, 6 m across and 5 m tall",
+			"source_file": {"path": "amon-sul-tower-stump-tall/model.glb", "name": "model.glb", "md5": "b0d35528bd44fddbf6404a1dae7e57eb", "time": "2026-11-07T11:21:10Z", "bytes": 3348868},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 5.0
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Arch_Fragment",
+			"piece": "arch_fragment",
+			"what": "one broken Numenorean arch fragment, 3 m wide, 3.2 m tall",
+			"source_file": {"path": "amon-sul-arch-fragment/model.glb", "name": "model.glb", "md5": "ef2dc2f6ceda3ff59fc53251d87abf8c", "time": "2026-11-07T11:21:45Z", "bytes": 2961928},
+			"tris": 4000,
+			"metallic": 0,
+			"height": 3.2
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Fallen_Blocks",
+			"piece": "fallen_blocks",
+			"what": "a scatter of fallen ashlar blocks about 3.5 m across, 1 m high",
+			"source_file": {"path": "amon-sul-fallen-blocks/model.glb", "name": "model.glb", "md5": "d3ea30a603a8c76ddc3b2287918e2399", "time": "2026-11-07T11:22:19Z", "bytes": 2329072},
+			"tris": 3000,
+			"metallic": 0,
+			"height": 1.0
+		},
+		"7": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Flagstones",
+			"piece": "flagstones",
+			"what": "a patch of old flagstones in the turf, 3.5 x 2.5 m, 0.12 m thick",
+			"source_file": {"path": "amon-sul-flagstones/model.glb", "name": "model.glb", "md5": "d10f91739e8ce8949a11247c9e2b35ec", "time": "2026-11-07T11:22:53Z", "bytes": 2177360},
+			"tris": 2000,
+			"metallic": 0,
+			"height": 0.12
+		}
+	}
+}

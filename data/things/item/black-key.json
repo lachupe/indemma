@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain key of black metal with a ring shaped bow, short shank and simple toothed bit, no decoration, matte surface, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is of unknown origin; dark iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This little key is made from a black metal of unknown origin.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "black key",
+    "keywords": [
+     "key",
+     "black"
+    ],
+    "names": [
+     "a black key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small plain key of black metal with a ring bow, a short shank and a simple bit. It has no decoration.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d937eeeb599b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This little key is made from a black metal of unknown origin.",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a little key of black metal. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black key"
+ }
+}

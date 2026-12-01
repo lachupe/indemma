@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A tall young troll in A-pose, full body, plain background. Dark grey-black rough hide, upright strong build, fierce alert face, crude black iron plates strapped over shoulders and chest, brown hide kilt, heavy iron-bound wooden club. Low-poly, muted dark tones.",
+   "build": "huge",
+   "carries": [
+    "iron-bound club"
+   ],
+   "clips": [
+    "attack_slam",
+    "attack_slash"
+   ],
+   "colours": [
+    "charcoal black",
+    "dull iron",
+    "dark hide brown",
+    "slate grey"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The armour and club are a guess from the olog-hai kind; the room line does not mention gear."
+   ],
+   "fit": "variant",
+   "height_m": 3.2,
+   "input": {
+    "key": "line:a young and vicious olog-hai eagerly awaits intruders",
+    "names": [],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Gruff_Pale_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A young and vicious olog-hai eagerly awaits intruders."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Troll Warrens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A young troll of the tall, cunning breed, leaner and straighter than the common trolls. It has dark grey-black hide and a fierce, alert face. It wears crude black iron plates strapped over a hide kilt and grips a heavy iron-bound club. It stands ready and eager to fight.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1e9ddf5a3211",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young and vicious olog-hai eagerly awaits intruders.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The gruff troll body fits. Olog-hai are the strong, agile, sun-enduring troll-breed in the lore, so the pale skin should become dark hide with crude armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-young-and-vicious-olog-hai-eagerly-awaits-intruders",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a young and vicious olog-hai eagerly awaits intruders"
+ }
+}

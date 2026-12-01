@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-stone-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 5602000,
+   "file": "Meshy_AI_Hobbit_house_with_a_o_1010113021_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "a9f47ed774f9329543f81b9a20625e59",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A Shire hobbit house (SmialModel, data/props/hobbit_holes.json): the user, 2026-10-10: \"Existing house is too catrooney and bright. Take over those.\" Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1059904,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-shire/Hobbit_Stone_Cottage.glb",
+    "pack": "meshy-community-hobbit-houses-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-hobbit-stone-cottage",
+   "md5": "d068d0e78c2e7762885336e3fe4f3b06",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long chain mail shirt laid flat on a plain background, front view. Made of many small iron rings, with short sleeves, a round neck opening and a hem at mid-thigh. Dull grey iron with darker tarnish and a few small spots of brown rust, slightly sagging and well used, no decoration.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "dark grey",
+    "faint rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard (man)",
+     "dwarven gateguard (dwarf)"
+    ],
+    "consider": {
+     "absorbs": "small",
+     "age": "aged",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "protection": "good",
+     "weight_words": "eight pounds"
+    },
+    "description": "This chain mail hauberk consists of an uncountable amount of iron-rings. Upon closer inspection some half of the rings has a small gap between their begin and end, while the other half is solid; thereby compromising between overall qualtity and time as well as cost to create this armour.",
+    "identify": "chain mail armour",
+    "key": "chain mail hauberk",
+    "keywords": [
+     "hauberk",
+     "shirt",
+     "chainmail",
+     "chain",
+     "mail"
+    ],
+    "names": [
+     "a chain mail hauberk"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 349
+   },
+   "kit": "",
+   "look": "A long mail shirt of countless iron rings that reaches to mid-thigh, with short sleeves and a plain round neck. It is a cheaper make in which about half of the rings are left open at the join. It is aged and somewhat dulled, with patches of tarnish and a few stretched rings.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "15f38288d4ee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some half of the rings has a small gap between their begin and end",
+   "shown": "worn",
+   "size_m": [
+    0.85,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain iron-ring hauberk made as a compromise between quality and cost. Body armour has no stock kit, so it needs a simple model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chain-mail-hauberk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chain mail hauberk"
+ }
+}

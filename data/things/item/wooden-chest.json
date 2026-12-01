@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy wooden chest made of short thick planks joined with visible tenons and pegs at the corners, flat lid, plain front with a small simple dull brass lock plate and keyhole, weathered brown wood. Side view, plain background.",
+   "category": "container",
+   "colours": [
+    "weathered brown",
+    "dark brown",
+    "dull brass"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "description": "It is a robust chest made from short, heavy planks that have been fastened together with tenons. It is equipped with a simple brass lock.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "wooden chest",
+    "keywords": [
+     "chest",
+     "wooden"
+    ],
+    "names": [
+     "a wooden chest"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 4488
+   },
+   "kit": "",
+   "look": "A robust chest built from short, heavy planks joined with tenons whose pegged ends show on the corners. It has a flat lid, plain sides and a simple brass lock plate with a keyhole at the front. The wood is weathered brown and the brass is dull.",
+   "material": [
+    "wood",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bc82689d6b38",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "short, heavy planks that have been fastened together with tenons. It is equipped with a simple brass lock.",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.5,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text gives heavy short planks fastened with tenons and a simple brass lock. It is a large container, about 45 kg, so it is not carried on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-chest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden chest"
+ }
+}

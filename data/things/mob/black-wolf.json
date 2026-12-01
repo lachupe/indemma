@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "A large wolf, side view, plain background: lean powerful body with a thick shaggy coat that is sooty black throughout, faintly charcoal on the belly, dark red-brown eyes, long muzzle, ears forward, head held low as if stalking, low-poly, muted colours",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "sooty black",
+    "charcoal grey",
+    "dark red-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "black wolf",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Slightly larger than its grey-furred cousin, the black wolf nevertheless shares many of the same traits such as hunting\nhabits. Its howl is deeper than its cousin's which is normally good warning to leave the area before nightfall. At this\ntime, it becomes the expert at stealth as its dark fur and red-black eyes make it very hard to spot prior to being\nattacked.",
+     "kind": "multipede",
+     "level": "7",
+     "sex": "neuter"
+    },
+    "names": [
+     "A black wolf",
+     "a black wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A black wolf pads restlessly, looking for its next prey."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A wolf somewhat bigger than the common grey wolf, with thick fur that is black all over. Its eyes are a dark red-black and do not glow. It pads low and restless, head down, like a hunter that strikes from the dark.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5c720f55f196",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Slightly larger than its grey-furred cousin",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack wolf is the right body. The text asks only for black fur, red-black eyes and a slightly larger size, so this is a recolour and rescale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black wolf"
+ }
+}

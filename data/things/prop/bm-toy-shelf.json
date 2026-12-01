@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-toy-shelf",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-toy-shelf",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2299f-0c39-738a-a198-e45046246133",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch",
+   "bytes": 4415432,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-crafts/Dwarven_Toy_Shelf.glb",
+    "pack": "meshy-bm-crafts-2026-11-30"
+   },
+   "job": "bm-prop-toy-shelf",
+   "md5": "7c8a7c77179ae44e28c7a06ef327c545",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-toy-shelf",
+   "sha256": "9a1879855425bcbbd5c5ace772b77ef70a22df725da42c453c5b001ddf8c9d9c",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "on": "2026-11-29",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: dwarven shelf of children's toys. About 1.8 m wide, 1.9 m high and 0.5 m deep. A broad open shelf of dark oak with three deep square shelves on thick posts, crowded with toys: a row of small painted iron soldiers, carved wooden animals (a goat, a pony, a boar), a hobbyhorse leaning at one end, cloth dolls with yarn beards, clay ducks on wheels, a little wooden boat, spinning tops and wooden puzzle boxes. The toys chunky and closely packed, touching each other and the shelf. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

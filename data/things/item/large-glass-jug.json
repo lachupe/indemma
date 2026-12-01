@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large clear glass jug with a round bulbous body, narrow neck and plain rim, one thick glass loop handle near the neck, thick walls with faint pale green tint, empty, standing upright, side view, plain grey background.",
+   "category": "container",
+   "colours": [
+    "clear",
+    "pale green",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This is a large jug made of clear glass, with a handle near the neck that allows it to be easily carried.",
+    "flags": [
+     "388 water"
+    ],
+    "identify": "drink container",
+    "key": "large glass jug",
+    "keywords": [
+     "jug"
+    ],
+    "names": [
+     "a large glass jug"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A large round-bellied jug of clear glass with a narrower neck and a plain lip. A single glass loop handle is set near the neck. It is thick-walled and plain, with a faint green tint at the thicker parts.",
+   "material": [
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d89efcc3928f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large jug made of clear glass, with a handle near the neck",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes 'clear glass' with 'a handle near the neck'. It is a drink container that stays in the pack, and no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-glass-jug",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large glass jug"
+ }
+}

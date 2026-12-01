@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose transparent pale blue gemstone cut into a deep oval with many crisp precise facets, unset, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "pale blue",
+    "clear"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The text does not state the shape of the cut; an oval faceted cut is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This transparent gemstone is a topaz, of the rare blue variety. Topazes as large as this are quite difficult to cut, since they cleave easily; the jewel-smith who worked on this gem must have been quite experienced, perhaps one of the most skilled Dwarves of Khazad-dum, in order to obtain such a wondrous result.",
+    "flags": [
+     "for making pale blue stone"
+    ],
+    "key": "topaz",
+    "keywords": [
+     "topaz",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a topaz"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A transparent pale blue gemstone, large for its kind and cut with crisp, precise facets into a deep oval. It is loose and unset, a fine piece of skilled jewel-cutting.",
+   "material": [
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4dbc4d37a95a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "of the rare blue variety",
+   "shown": "not shown",
+   "size_m": [
+    0.035,
+    0.025,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a rare blue topaz, large and cut perhaps by a skilled Dwarf of Khazad-dum. It is a loose treasure, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:topaz",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "topaz"
+ }
+}

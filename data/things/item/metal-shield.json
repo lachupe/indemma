@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A medium round metal shield, plain dull iron face with a central boss and a rim, scratched and dented, patches of rust along the edge, leather straps on the back, no device, front view, plain background",
+   "category": "shield",
+   "colours": [
+    "dull iron grey",
+    "rust brown",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The shape of the shield is not given; round is a guess."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "neglected",
+     "mend": "starting to look difficult to mend",
+     "parrying": "poor",
+     "weight_words": "ten pounds"
+    },
+    "description": "The shield is made from metal of some kind. It is a good compromise between a large, cumbersome metal shield and a lighter, yet much smaller shield.",
+    "identify": "shield",
+    "key": "metal shield",
+    "keywords": [
+     "shield",
+     "metal"
+    ],
+    "names": [
+     "a metal shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 437
+   },
+   "kit": "shield",
+   "look": "A medium round shield of plain metal with a rim and a central boss. There is no device. It is neglected and aged, with dull scratched metal, small dents and some rust at the rim.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fddadfe9969c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a good compromise between a large, cumbersome metal shield and a lighter, yet much smaller shield",
+   "shown": "in hand",
+   "size_m": [
+    0.65,
+    0.65,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives only a metal shield of middle size with no device, so the stock shield kit fits, aged to match its neglected state."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal shield"
+ }
+}

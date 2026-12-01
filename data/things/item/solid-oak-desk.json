@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large heavy desk made of thick oak planks, side view, on a plain background. Flat rectangular top and solid plank sides reaching to the floor. One wide drawer on the front with a small dark iron keyhole. Dark brown stained and lacquered wood with a soft sheen. Simple blocky low-poly shapes.",
+   "category": "container",
+   "colours": [
+    "dark oak brown",
+    "warm brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This large wooden desk is assembled out of several planks of massive oak. It is both sturdy and durable, making it a good example of craftsmanship. A wide drawer is inserted inside the solid wood. A small keyhole is inserted in the drawer, enabling it to be locked. The top and sides have been well stained and lacquered.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "solid oak desk",
+    "keywords": [
+     "desk",
+     "drawer",
+     "oak"
+    ],
+    "names": [
+     "a solid oak desk"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 3388
+   },
+   "kit": "",
+   "look": "A large, heavy desk built from thick planks of oak, with a flat top and solid plank sides. A single wide drawer is set into the front, with a small iron keyhole. The wood is stained and lacquered to a dark, even sheen.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "69faba72e3db",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "assembled out of several planks of massive oak",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    0.75,
+    0.8
+   ],
+   "v": "iw-1",
+   "why": "The text gives massive oak planks, a wide lockable drawer, and stained, lacquered wood. It is room furniture, never carried by a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:solid-oak-desk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "solid oak desk"
+ }
+}

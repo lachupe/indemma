@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "glacier-ice-cave-11288230",
+ "space": "space:glacier-ice-cave",
+ "bundle_hash": "5b1d596547aa",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A crack in a glacier entered from the foot of a ridge: a narrow crevasse between towering ice walls broadens southward into a wider cleft where gaps hundreds of feet above show the sky, then into a frozen cave where a snow giant dens, and last into a large steaming ice cave hollowed by warm vents, which climbs steeply east into a crack leading up to the open mountains.",
+ "kind": "ice cave",
+ "rooms": [
+  {
+   "key": "mume:13806071",
+   "name": "Narrow Crevasse",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A narrow crevasse cuts through icy walls"
+  },
+  {
+   "key": "mume:7544214",
+   "name": "Broad Crevasse",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "gaps\nin the glacier hundreds of feet above"
+  },
+  {
+   "key": "mume:3003453",
+   "name": "Glacier Ice Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "broadens into a frozen\ncave"
+  },
+  {
+   "key": "mume:3961580",
+   "name": "Glacier Ice Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved out a large cave in the ice"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A wide cleft in glacial ice broadens as it runs southward",
+   "A crevasse splitting vast walls of ice to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13806071",
+   "exit": "west",
+   "to": "Before a Crevasse",
+   "what": "the narrowing mouth of the crevasse at the foot of the ridge slope, a door"
+  },
+  {
+   "room": "mume:3961580",
+   "exit": "up",
+   "to": "Misty Mountains",
+   "what": "a steep climb east up a crack in the ice to the mountainside, a door"
+  }
+ ],
+ "doubts": [
+  "The two crevasses are NO_SUNDEATH yet open above between ice walls (the broad one shows glimpses of sky through gaps hundreds of feet up): they are written ravine; check whether the broad crevasse should rather be drawn as ice roofed over with gaps.",
+  "Both crevasses carry TUNNEL terrain though their text describes clefts in the glacier open far above, not tunnels.",
+  "The two caves are under ice, not rock: under_rock is the nearest setting, and the drawing should show ice walls and ceiling.",
+  "The up exit to the Misty Mountains is described as the cave climbing steeply upward to the east into a crack; its height and whether the crack is drawn eastward of the cave are left open.",
+  "The ridge outside descends a shallow slope to the crevasse, so the whole place may lie below the ground before it; no depth is given."
+ ]
+}

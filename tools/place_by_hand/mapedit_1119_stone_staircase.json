@@ -1,0 +1,14 @@
+{
+ "name": "mapedit-1119-stone-staircase",
+ "who": "the user, 2026-11-14 (MAPEDIT.743; pack-1119, helper B)",
+ "rooms": [
+  {
+   "room": "map:5426",
+   "frame": "space:a-hollow-ridge",
+   "fields": {"door_looks": {"west": "stone"}},
+   "evidence": "MAPEDIT.743 (the user, 2026-11-14, at A Stone Staircase 5426: \"the entrance to the instance west is stonegate\"): the way west from the bottom of the stair into the Stoor village (Gate to the Valley 5427, a hidden door) is drawn as a stone slab in the rock (door_looks west stone, DoorLook's slab): \"There seems to be a massive slab of rock blocking travel to the west\". Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [5427, 5425]
+}

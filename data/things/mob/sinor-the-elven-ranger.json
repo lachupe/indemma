@@ -1,0 +1,118 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall lean male elf, full body, neutral A-pose, long dark hair, calm face, grey-green hooded cloak over a brown leather jerkin, soft grey boots, longbow and quiver of arrows on his back, long knife at the belt, sober plain clothing, low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver",
+    "long knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_bow"
+   ],
+   "colours": [
+    "grey-green",
+    "silver grey",
+    "dark leaf brown",
+    "pale gold"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "sinor the elven ranger",
+    "names": [
+     "Sinor the elven ranger"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Sinor the elven ranger is here, ready for duty."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A tall, lean elf of the Golden Wood with long dark hair and a calm, watchful face. Recolour the ice elf in grey-green and silver-grey: a hooded cloak over a leather jerkin, soft boots, a longbow and quiver on his back and a long knife at his belt. He stands upright and alert, like a sentry.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/midgewaters.md",
+       "git_blob": "a3f5e754bd064fc4dead49f0ace426fb92e9cc2d",
+       "sha": "cdb69216f664"
+      },
+      "painting": {
+       "file": "areas/midgewaters.jpg",
+       "words_sha": "9b49a80290f2"
+      },
+      "zone": "the Midgewaters"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/misty-mountains.md",
+       "git_blob": "6eeaedbf312a329d260ae4d83e69abc34871f1d9",
+       "sha": "726b2a136f0b"
+      },
+      "painting": {
+       "file": "areas/misty-mountains.jpg",
+       "words_sha": "5962e469c01c"
+      },
+      "zone": "the Misty Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "43c7b3d3c5be",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0044",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "elven ranger is here, ready for duty",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf body is right, but the ice elf's colouring does not suit a warden of Lórien. Recoloured in the wood's grey-green with a bow, it fits the guards of the Golden Wood."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sinor-the-elven-ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sinor the elven ranger"
+ }
+}

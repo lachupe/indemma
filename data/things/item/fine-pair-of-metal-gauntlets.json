@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate gauntlets, flared metal cuffs, small hinged overlapping steel plates over each finger knuckle, dark leather straps at the wrist, laid flat side by side, top view, plain background, steel grey and dark brown, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These gauntlets have been masterfully forged out of steel. The metal of the wrists flare out to overlap the armour of the forearm. There are straps to attach the gauntlets securely. The back of each knuckle on every finger is protected by thick metal, and is hinged to allow free movement of the fingers.",
+    "key": "fine pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of metal gauntlets"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Steel plate gauntlets with flared cuffs that overlap the forearm. Thick hinged plates cover the back of each finger joint, and leather straps at the wrist hold them fast. The steel is well forged and plain, with light wear.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ced37fd4d52f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal of the wrists flare out to overlap the armour of the forearm",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes flared wrists, hinged knuckle plates and straps, which make a specific plate gauntlet. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of metal gauntlets"
+ }
+}

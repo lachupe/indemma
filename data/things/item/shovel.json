@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A farm shovel about 1.2 m long, straight weathered brown wooden handle with a short crosswise grip at the top, broad slightly dished dark iron blade with a rounded point joined by an iron socket, scratched blade with spots of rust, handle worn smooth. Side view, laid flat, plain light grey background.",
+   "category": "tool",
+   "colours": [
+    "weathered brown",
+    "dark iron grey",
+    "dull rust"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "hobbit farmer (hobbit)",
+     "tall, muscular blacksmith (?)"
+    ],
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "crushing",
+     "weight_words": "five pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 6.0,
+    "description": "This often useful tool has a wooden handle and a broad metal scoop for digging.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "shovel",
+    "keywords": [
+     "shovel",
+     "tweapon"
+    ],
+    "names": [
+     "a shovel"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 217
+   },
+   "kit": "",
+   "look": "A farm shovel with a long straight wooden handle ending in a small crosswise grip. A broad, slightly dished iron blade with a rounded point is fixed to the other end by an iron socket. The handle is worn smooth and the blade is dulled and scratched from digging.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "60ed708d7a29",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wooden handle and a broad metal scoop for digging",
+   "shown": "in hand",
+   "size_m": [
+    1.2,
+    0.25,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a digging tool with a wooden handle and a broad metal scoop, and no stock weapon kit resembles a shovel. It is used by farmers and smiths."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shovel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shovel"
+ }
+}

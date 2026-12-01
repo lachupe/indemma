@@ -1,0 +1,49 @@
+{
+ "name": "mapedit150-158",
+ "who": "the user, 2026-10-26",
+ "queries": [
+  {"frame": "", "box": [379.0, -77.0, 392.0, -62.0]}
+ ],
+ "rooms": [
+  {"room": "map:6819", "frame": "", "at": [382.75, -71.0, 0.0], "size": [0.5, 1.0],
+   "evidence": "MAPEDIT.152 (the user, 2026-10-26, of Cliff over the Bruinen 6819: \"Lets move this room and room 1s about half a room to the west. Into the free rooms\"): squeezed to the east half of its own cell, leaving the free cell (382,-71) to the hill west of it (the hill trial, the user, 2026-10-27: \"That one hill completelly going away and being replaced by a rocks line - may be move this 2-3 rooms that occupied it fully a bit to the east? Like squeeze them in and still have a hill? As an experiment.\"); the river 6982 moved after it so the cliff's east side stays on the water (\"Looking down from the top there is the riverbed of the Bruinen\"); its north to Edge of the Bruinen Moors 6818 still meets over half a side. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6984", "frame": "", "at": [382.5, -72.0, 0.0], "size": [0.5, 1.0],
+   "evidence": "MAPEDIT.152: A Copse 6984 (the room 1 south of 6819) squeezed to half a cell of trees on the river's west bank, a quarter cell into the free cell (382,-72), the rest left to the hill (the hill trial; a quarter cell was too thin for the land's paint: the trial bake's verify painted its plate as the river), so the river 6981 reaches past it to the North Fork 6762 (MAPEDIT.153); its roots still \"extend down and into the river to the east\". Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6982", "frame": "", "at": [383.5, -71.0, 0.0],
+   "evidence": "MAPEDIT.152 (\"Also take the two river rooms to the east (1e and 1s 1e) and also move them to the west\"): North Bruinen 6982 half a cell west, under the cliff 6819's east side. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6981", "frame": "", "at": [383.375, -72.0, 0.0], "size": [1.25, 1.0],
+   "evidence": "MAPEDIT.152/153: North Bruinen 6981 (the shallows) west with 6982 and widened a quarter cell west past the squeezed copse (the hill trial), so its way south meets the North Fork 6762 moved half a cell east: the river runs on from the gorge into the fork (\"Then connection to the norther part of the river will be restored and water will flow through\"); it was a jump of 3 cells. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6983", "frame": "", "at": [384.75, -71.0, 0.0], "size": [1.5, 1.0],
+   "evidence": "MAPEDIT.152 (\"Expand the corner room if needed\"): North Bruinen 6983, the river's corner where it turns from south to west, widened half a cell west to meet 6982 moved west. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6762", "frame": "", "at": [382.5, -73.0, 0.0],
+   "evidence": "MAPEDIT.153 (the user, 2026-10-26, of North Fork of the Bruinen 6762: \"move this room and room 1s about 0.5 room to the east. The two eastern rooms (1e and 1s 1e) should be squeezed in. Then connection to the norther part of the river will be restored\"): half a cell east, its way north now meets 6981 (was a jump of 3 cells). Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6763", "frame": "", "at": [382.5, -74.0, 0.0],
+   "evidence": "MAPEDIT.153: North Branch by a Gravelly Riverbank 6763 (1 south of 6762) half a cell east with it. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6974", "frame": "", "at": [383.25, -73.0, 0.0], "size": [0.5, 1.0],
+   "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"): Gravelly River Bank 6974 squeezed to half a cell between the river 6762 and the cliff 6975 (\"a cliff that slopes very steeply up to the east\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6973", "frame": "", "at": [383.25, -74.0, 0.0], "size": [0.5, 1.0],
+   "evidence": "MAPEDIT.153: Gravelly River Bank 6973 squeezed to half a cell between the river 6763 and the cliff 6976 (\"A wide stretch of terrain lies between the river and the cliff\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6760", "frame": "", "at": [381.25, -74.0, 0.0], "size": [1.5, 1.0],
+   "evidence": "MAPEDIT.153: A Bend in the North Fork of the Bruinen 6760 widened half a cell east so its way east still meets 6763 moved half a cell east (the river would otherwise break there). Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:6761", "frame": "", "at": [381.25, -73.0, 0.0], "size": [1.5, 1.0],
+   "evidence": "MAPEDIT.153: Cragged River Bank 6761 widened half a cell east to stay on the river 6762 moved east (\"stony protuberances are more numerous the closer to the river, like a levee\"); no way between them, its side stays closed. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:7505", "frame": "", "at": [389.0, -74.25, 0.0], "size": [1.0, 0.5],
+   "evidence": "MAPEDIT.154 (the user, 2026-10-26, of Steep-walled Shelf 7505: \"squeeze this room 1n\"): one cell north into the south half of Edge of the Moors 7032's cell (389,-74), on the cliff under 7032's edge (\"Southwards a sheer fall of many hundreds of feet\") and over the river 7065 south of it (\"halfway up a high cliff ... jumping off into the river below\"); its hidden way west to Dried-up Bend of the Bruinen 7045 now meets (was a jump of 3 cells). MMapper's storey 1 (over 7065) dropped: it is no longer over the river's cell; HS.48 keeps it under 7032. Undo: drop this line and 7032's (tools/place_by_hand/mapedit150_158.json)"},
+  {"room": "map:7032", "frame": "", "at": [389.0, -73.75, 0.0], "size": [1.0, 0.5],
+   "evidence": "MAPEDIT.154: Edge of the Moors 7032 squeezed to the north half of its cell to make room for the shelf 7505 below its edge; its ways north (7031) and down (7045) still meet. Undo: drop this line (tools/place_by_hand/mapedit150_158.json)"}
+ ],
+ "spaces": {
+  "space:under-an-overhang": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.158 (the user, 2026-10-26, at Under an Overhang 7408: \"this whole level of Under and Overhang fits perfectly in the actual world. No need to make it an instance.\"): the rule's cave (S-8) of 7407, 7447, 7448, 7408, 7410 Cave and 116024 A Damp Cave turned down; the six rooms stand in the world in their own MMapper cells (404..407,-65; 407,-64; 406,-66), all free. Undo: drop this entry (tools/place_by_hand/mapedit150_158.json)"
+  },
+  "space:cave-4": {
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:7436 south",
+   "evidence": "MAPEDIT.150 (the user, 2026-10-26: \"7436 is still a miniature, should be an instance.\"): the rule's cave of Cave 7437 (\"You manage to pull yourself through the wet tunnel. Suddenly it becomes much wider ... there is a movement in the shallow water\") drawn as an instance, entered south from Cliff 7436 (\"You are on a top of a cliff. The cliff rises sheer from a lake\") by its hidden door: a low wet crawl in the rock on the cliff top's south side, not the miniature in the cell (412,-67). Undo: drop this entry (tools/place_by_hand/mapedit150_158.json)"
+  }
+ },
+ "watch": [6818, 6985, 6975, 6976, 6980, 6764, 6765, 6759, 7045, 7065, 7031, 7401, 7409, 7407, 7448, 7408, 7410, 7447, 116024, 7436, 7437]
+}

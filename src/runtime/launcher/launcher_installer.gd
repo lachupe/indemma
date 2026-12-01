@@ -1,0 +1,643 @@
+class_name LauncherInstaller
+extends RefCounted
+
+# Brings an install up to the remote release (FEAT.424; ADRs 0193 and 0207; the plan is LauncherPlan's). The install
+# root is the folder of the executable, where PackLoader reads packs/manifest.json; the launcher never writes
+# user://packs/.
+#
+# One run:
+#   lock     .update/lock names the launcher's process; a second launcher on the same folder is refused while it lives
+#   finish   a switch broken half way (its journal) is finished first; when it cannot be (a file held open by a
+#            running game), nothing else happens: "close the game and Retry"
+#   read     the base and the delta manifest, each verified against its detached signature (LauncherSignature) before
+#            anything is planned; unsigned or badly signed is refused. A delta that cannot be read (as opposed to one
+#            that is not there, a 404) while a delta is installed stops the run: the install never falls back to the
+#            base's older packs because the delta's host hiccuped
+#   adopt    a file already in place (or already fetched in this run, the launcher's copy of the executable) whose size
+#            and sha256 match is used as it is, per file
+#   fetch    each other file goes to .update/<file>.<sha12>.part (named by its sum, so that a part of another release is
+#            never resumed; parts and staged files no plan names are deleted at the start), is checked whole against
+#            its size and sha256 (on frames: the window keeps drawing, VERIFYING), and is renamed to
+#            .update/<file>.<sha12>. A short part stays for the next run; a longer one or a whole one with the wrong
+#            sum is deleted. Nothing is switched unless every file arrived; there must be room for about twice the
+#            download first
+#   switch   a journal (.update/switch.json) lists the moves; each file the release replaces or drops is moved to
+#            .previous/ (also how the running program's files make way on Windows: a running file can be renamed),
+#            each verified file renamed into place, the installed manifest written last, the journal deleted
+#
+# .previous/ holds the release before the switch (previous.json: its manifest, the files kept, the files added) until
+# the game has started on the new one (PackLoader writes .previous/started), so the launcher can Go back to it
+# (go_back(): the same journalled switch the other way; the installed manifest then holds the newer release back).
+
+const WORK: String = ".update"
+const JOURNAL: String = "switch.json"
+const LOCK: String = "lock"
+const PREVIOUS: String = ".previous"
+const PREVIOUS_RECORD: String = "previous.json"
+## Written by PackLoader when the game started on the release that replaced .previous/'s.
+const STARTED: String = "started"
+## .update/gone/: the files a Go back replaced, deleted at the next run's start.
+const GONE: String = "gone"
+const PART: String = ".part"
+const CHUNK: int = 1 << 20
+## A hash yields a frame every this many chunks.
+const HASH_CHUNKS_PER_FRAME: int = 8
+const SIGNATURE_CAP: int = 4096
+## rwxr-xr-x, an engine file's mode off Windows.
+const EXECUTABLE: int = FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER | FileAccess.UNIX_EXECUTE_OWNER \
+	| FileAccess.UNIX_READ_GROUP | FileAccess.UNIX_EXECUTE_GROUP | FileAccess.UNIX_READ_OTHER | FileAccess.UNIX_EXECUTE_OTHER
+
+## A file's download starts: its place among the plan's fetches (from 0) and the part it grows in (for a live count).
+signal fetching(index: int, fetch: LauncherPlan.Fetch, part: String)
+## A file's sha256 is being checked (its install path).
+signal verifying(file: String)
+## Every file arrived and checked; the switch starts.
+signal switching
+
+
+## What one run did.
+class Result:
+	extends RefCounted
+	## The whole release is installed (or already was).
+	var ok: bool = false
+	var fetched: PackedStringArray = []
+	## Files used as they were (in place, or already fetched in this run).
+	var adopted: PackedStringArray = []
+	var refused: PackedStringArray = []
+	var plan: LauncherPlan = null
+	## The base release's host answered: false when it could not be reached.
+	var reached: bool = false
+	## A download broke or a host did not answer: worth one more try by itself.
+	var broken: bool = false
+	## The run only checked (`fetch_files` off): the plan has files to download, nothing was fetched or switched.
+	var pending: bool = false
+
+
+var root: String = ""
+## The plan of the running (or last) install.
+var current_plan: LauncherPlan = null
+## One line per step, for the launcher's log and window.
+var said: PackedStringArray = []
+## The keys the manifests' signatures are checked with: the trusted list compiled in (tests set their own).
+var keys: Array[CryptoKey] = LauncherSignature.release_keys()
+## () -> int: free bytes on the install's disk, -1 when unknown.
+var space_left: Callable = _space_left
+## A Go back changed the engine or the launcher: the launcher starts itself again.
+var went_back_restart: bool = false
+## sha256 to a checked file of this run with those bytes (adopted or staged).
+var _have: Dictionary[String, String] = {}
+var _broke: bool = false
+
+
+func _init(install_root: String) -> void:
+	root = install_root
+
+
+## The install root of a release: the folder of the running executable.
+static func install_root() -> String:
+	return OS.get_executable_path().get_base_dir()
+
+
+## Reads the remote manifests, fetches what changed and switches it in. `delta` may be null (no delta source). With
+## `fetch_files` off it only checks (signatures included) and, when there is something to download, says so
+## (`pending`) and stops: the launcher's "Update automatically" off never downloads without a click.
+func install(base: LauncherSource, delta: LauncherSource, platform: String,
+		windows: bool = OS.has_feature("windows"), fetch_files: bool = true) -> Result:
+	var busy: String = _lock()
+	if not busy.is_empty():
+		var refused := Result.new()
+		refused.refused.append(busy)
+		_say(busy)
+		return refused
+	var result: Result = await _install(base, delta, platform, windows, fetch_files)
+	_unlock()
+	return result
+
+
+func _install(base: LauncherSource, delta: LauncherSource, platform: String, windows: bool, fetch_files: bool) -> Result:
+	var result := Result.new()
+	_have.clear()
+	_broke = false
+	var pending: String = finish_switch()
+	if not pending.is_empty():
+		result.refused.append(pending)
+		return result
+	if FileAccess.file_exists(root.path_join(PREVIOUS).path_join(STARTED)):
+		clear_previous()
+	var installed: ReleaseManifest = ReleaseManifest.read(root)
+	var problems: PackedStringArray = []
+	var base_reply: LauncherSource.Reply = await base.read(LauncherPlan.MANIFEST)
+	result.reached = base_reply.found != LauncherSource.Found.FAILED
+	if not result.reached:
+		result.broken = true
+		result.refused.append("the release at %s cannot be read (%s)" % [base.describe(), base_reply.why])
+		_say(result.refused[0])
+		return result
+	var base_manifest: ReleaseManifest = null
+	if base_reply.found == LauncherSource.Found.MISSING:
+		problems.append("the release at %s has no %s" % [base.describe(), LauncherPlan.MANIFEST])
+	else:
+		var why: String = await _signature_problem(base, base_reply.body)
+		if why.is_empty():
+			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
+		else:
+			problems.append("the base release: " + why)
+	var delta_manifest: ReleaseManifest = null
+	var delta_installed: bool = installed != null and not installed.base.is_empty() \
+		and installed.release != installed.base
+	if delta != null and problems.is_empty():
+		var reply: LauncherSource.Reply = await delta.read(LauncherPlan.MANIFEST)
+		match reply.found:
+			LauncherSource.Found.MISSING:
+				if delta_installed:
+					_say("note: no delta at %s any more: back to the base release" % delta.describe())
+			LauncherSource.Found.FAILED:
+				var unread: String = "the delta at %s cannot be read (%s)" % [delta.describe(), reply.why]
+				if delta_installed:
+					result.broken = true
+					problems.append(unread + "; the install stays as it is")
+				else:
+					_say("note: " + unread)
+			_:
+				var why: String = await _signature_problem(delta, reply.body)
+				if not why.is_empty():
+					problems.append("the delta: " + why)
+				else:
+					delta_manifest = ReleaseManifest.parse(reply.body.get_string_from_utf8(), delta.describe())
+					if not delta_manifest.problems.is_empty() and delta_installed:
+						problems.append("the delta does not read (%s); the install stays as it is" % "; ".join(
+							delta_manifest.problems))
+	if not problems.is_empty():
+		result.refused.append_array(problems)
+		_say("cannot install: " + "; ".join(problems))
+		return result
+	var plan: LauncherPlan = LauncherPlan.make(installed, base_manifest, delta_manifest, platform, windows,
+		size_in_install)
+	result.plan = plan
+	current_plan = plan
+	for note: String in plan.notes:
+		_say("note: " + note)
+	if not plan.problems.is_empty():
+		result.refused.append_array(plan.problems)
+		_say("cannot install: " + "; ".join(plan.problems))
+		return result
+	clean_work(plan)
+	if plan.held:
+		result.ok = true
+		return result
+	await _adopt(plan, result)
+	_say("release %s: %d files to fetch (%d bytes), %d kept, %d in place" % [str(plan.manifest["release"]),
+		plan.fetches.size(), plan.download_bytes(), plan.kept.size(), result.adopted.size()])
+	if not fetch_files and not plan.fetches.is_empty():
+		result.pending = true
+		_say("update available: release %s, %d files (%d bytes)" % [str(plan.manifest["release"]),
+			plan.fetches.size(), plan.download_bytes()])
+		return result
+	var room: String = _room_problem(plan)
+	if not room.is_empty():
+		result.refused.append(room)
+		_say(room)
+		return result
+	for index: int in plan.fetches.size():
+		var fetch: LauncherPlan.Fetch = plan.fetches[index]
+		fetching.emit(index, fetch, root.path_join(staged(fetch)) + PART)
+		var source: LauncherSource = delta if fetch.source == LauncherPlan.DELTA else base
+		var problem: String = await _fetch_one(fetch, source)
+		if problem.is_empty():
+			result.fetched.append(fetch.file)
+		else:
+			result.refused.append(problem)
+			_say("refused: " + problem)
+	result.broken = _broke
+	if not result.refused.is_empty():
+		_say("nothing switched: the install stays as it was")
+		return result
+	switching.emit()
+	var problem: String = _switch(plan, installed)
+	if not problem.is_empty():
+		result.refused.append(problem)
+		return result
+	result.ok = true
+	return result
+
+
+## Why `body` (a manifest from `source`) is not to be trusted; "" when its signature is good.
+func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String:
+	if keys.is_empty():
+		return "this launcher holds no release key"
+	var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
+		SIGNATURE_CAP)
+	if reply.found == LauncherSource.Found.MISSING:
+		return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST, LauncherSignature.SUFFIX]
+	if reply.found == LauncherSource.Found.FAILED:
+		_broke = true
+		return "its signature cannot be read (%s)" % reply.why
+	if not LauncherSignature.verify(body, reply.body, keys):
+		return "%s: the manifest's signature is not good: refused" % source.describe()
+	return ""
+
+
+func _room_problem(plan: LauncherPlan) -> String:
+	var need: int = 0
+	for fetch: LauncherPlan.Fetch in plan.fetches:
+		var part: int = file_size(root.path_join(staged(fetch)) + PART)
+		need += maxi(0, fetch.bytes - maxi(0, part))
+	need *= 2
+	var left: int = space_left.call()
+	if left >= 0 and left < need:
+		return "not enough free disk space: about %s needed (twice the download), %s free" % [
+			String.humanize_size(need), String.humanize_size(left)]
+	return ""
+
+
+func _space_left() -> int:
+	DirAccess.make_dir_recursive_absolute(root)
+	var dir: DirAccess = DirAccess.open(root)
+	return -1 if dir == null else int(dir.get_space_left())
+
+
+## Uses the files already in place whose size and sha256 match (a launcher-only download already has the executable
+## and the launcher's pack; an install that lost its manifest has every pack): they need no fetch and no move.
+func _adopt(plan: LauncherPlan, result: Result) -> void:
+	var remaining: Array[LauncherPlan.Fetch] = []
+	for fetch: LauncherPlan.Fetch in plan.fetches:
+		var in_place: String = root.path_join(fetch.file)
+		if file_size(in_place) == fetch.bytes and await hash_of(in_place, fetch.file) == fetch.sha256:
+			if fetch.executable:
+				FileAccess.set_unix_permissions(in_place, EXECUTABLE)
+			_have[fetch.sha256] = in_place
+			result.adopted.append(fetch.file)
+			continue
+		remaining.append(fetch)
+	plan.fetches = remaining
+	plan.restart = remaining.any(func(fetch: LauncherPlan.Fetch) -> bool: return fetch.running)
+
+
+## Deletes what .update/ holds that this plan does not name (parts of another release, staged files nobody switched,
+## what a Go back replaced), but the journal and the lock.
+func clean_work(plan: LauncherPlan) -> void:
+	var wanted: Dictionary[String, bool] = {WORK.path_join(JOURNAL): true, WORK.path_join(LOCK): true}
+	for fetch: LauncherPlan.Fetch in plan.fetches:
+		wanted[staged(fetch)] = true
+		wanted[staged(fetch) + PART] = true
+	for file: String in _files_under(WORK):
+		if not wanted.has(file):
+			DirAccess.remove_absolute(root.path_join(file))
+			_say("removed a leftover %s" % file)
+	_remove_empty_folders(WORK)
+
+
+## Finishes a switch whose journal is there: the moves not yet done, the removals, the manifest. "" when there was none
+## or it went through; else what stopped it (the journal stays: the next start finishes it).
+func finish_switch() -> String:
+	var journal_path: String = root.path_join(WORK).path_join(JOURNAL)
+	if not FileAccess.file_exists(journal_path):
+		return ""
+	var read: Variant = JsonFile.read(journal_path)
+	if not read is Dictionary:
+		_say("the switch's journal does not read; fetching again")
+		DirAccess.remove_absolute(journal_path)
+		return ""
+	var journal: Dictionary = read
+	var moves: Array = journal.get("moves", []) if journal.get("moves") is Array else []
+	for item: Variant in moves:
+		if not item is Dictionary:
+			continue
+		var move: Dictionary = item
+		var from: String = root.path_join(str(move.get("from", "")))
+		var to: String = root.path_join(str(move.get("to", "")))
+		var keep: String = str(move.get("keep", ""))
+		if not FileAccess.file_exists(from):
+			continue
+		DirAccess.make_dir_recursive_absolute(to.get_base_dir())
+		if not keep.is_empty() and FileAccess.file_exists(to):
+			var problem: String = _move_aside(to, root.path_join(keep))
+			if not problem.is_empty():
+				return problem
+		var err: Error = DirAccess.rename_absolute(from, to)
+		if err != OK:
+			return _stopped("%s could not replace %s (%s)" % [from.get_file(), str(move.get("to", "")),
+				error_string(err)])
+	var removals: Array = journal.get("remove", []) if journal.get("remove") is Array else []
+	for item: Variant in removals:
+		if not item is Dictionary:
+			continue
+		var removal: Dictionary = item
+		var file: String = root.path_join(str(removal.get("file", "")))
+		var keep: String = str(removal.get("keep", ""))
+		if not FileAccess.file_exists(file):
+			continue
+		if keep.is_empty():
+			DirAccess.remove_absolute(file)
+		else:
+			var problem: String = _move_aside(file, root.path_join(keep))
+			if not problem.is_empty():
+				return problem
+	var manifest: Dictionary = journal.get("manifest", {}) if journal.get("manifest") is Dictionary else {}
+	DirAccess.make_dir_recursive_absolute(root.path_join("packs"))
+	if JsonFile.write(root.path_join(ReleaseManifest.PATH), JsonFile.whole_numbers(manifest), JsonFile.Style.TAB_KEPT) != OK:
+		return _stopped("the manifest could not be written")
+	if journal.get("previous") is Dictionary:
+		var record: Dictionary = journal["previous"]
+		DirAccess.make_dir_recursive_absolute(root.path_join(PREVIOUS))
+		JsonFile.write(root.path_join(PREVIOUS).path_join(PREVIOUS_RECORD), JsonFile.whole_numbers(record),
+			JsonFile.Style.TAB_KEPT)
+	elif journal.get("drop_previous", false) == true:
+		clear_previous()
+	DirAccess.remove_absolute(journal_path)
+	_say("switched to release %s" % str(manifest.get("release", "")))
+	return ""
+
+
+func _move_aside(file: String, keep: String) -> String:
+	DirAccess.make_dir_recursive_absolute(keep.get_base_dir())
+	if FileAccess.file_exists(keep):
+		DirAccess.remove_absolute(keep)
+	var err: Error = DirAccess.rename_absolute(file, keep)
+	if err != OK:
+		return _stopped("%s could not be moved aside (%s)" % [file.get_file(), error_string(err)])
+	return ""
+
+
+func _stopped(why: String) -> String:
+	var line: String = "the switch stopped half way: %s. Close the game if it runs, then Retry" % why
+	_say(line)
+	return line
+
+
+## Writes the journal of `plan` and switches it in; "" when it went through.
+func _switch(plan: LauncherPlan, installed: ReleaseManifest) -> String:
+	var moves: Array[Dictionary] = []
+	var removals: Array[Dictionary] = []
+	var kept: Array[String] = []
+	var added: Array[String] = []
+	for fetch: LauncherPlan.Fetch in plan.fetches:
+		var keep: String = PREVIOUS.path_join(fetch.file)
+		if FileAccess.file_exists(root.path_join(fetch.file)):
+			kept.append(fetch.file)
+		else:
+			added.append(fetch.file)
+		moves.append({"from": staged(fetch), "to": fetch.file, "keep": keep})
+	for file: String in plan.removed:
+		if FileAccess.file_exists(root.path_join(file)):
+			kept.append(file)
+			removals.append({"file": file, "keep": PREVIOUS.path_join(file)})
+	if not moves.is_empty() or not removals.is_empty():
+		clear_previous()
+	var journal: Dictionary = {"moves": moves, "remove": removals, "manifest": plan.manifest}
+	var before: Variant = JsonFile.read(root.path_join(ReleaseManifest.PATH)) if installed != null else null
+	if before is Dictionary and not kept.is_empty():
+		var old: Dictionary = before
+		old.erase("held")
+		journal["previous"] = {"release": installed.release, "manifest": old, "kept": kept, "added": added,
+			"replaced_by": str(plan.manifest.get("release", ""))}
+	DirAccess.make_dir_recursive_absolute(root.path_join(WORK))
+	var err: Error = JsonFile.write(root.path_join(WORK).path_join(JOURNAL), journal, JsonFile.Style.TAB_KEPT)
+	if err != OK:
+		return "the switch's journal could not be written (%s)" % error_string(err)
+	return finish_switch()
+
+
+## The release Go back would return to; "" when there is none (or the game already started on the newer one).
+func previous_release() -> String:
+	if FileAccess.file_exists(root.path_join(PREVIOUS).path_join(STARTED)):
+		return ""
+	var read: Variant = JsonFile.read(root.path_join(PREVIOUS).path_join(PREVIOUS_RECORD))
+	if not read is Dictionary:
+		return ""
+	var record: Dictionary = read
+	return str(record.get("release", ""))
+
+
+## Switches the install back to the release in .previous/ and holds the newer one back; "" when it went through.
+func go_back() -> String:
+	var busy: String = _lock()
+	if not busy.is_empty():
+		return busy
+	var problem: String = _go_back()
+	_unlock()
+	return problem
+
+
+func _go_back() -> String:
+	went_back_restart = false
+	var pending: String = finish_switch()
+	if not pending.is_empty():
+		return pending
+	var read: Variant = JsonFile.read(root.path_join(PREVIOUS).path_join(PREVIOUS_RECORD))
+	if not read is Dictionary:
+		return "there is no earlier release to go back to"
+	var record: Dictionary = read
+	if not record.get("manifest") is Dictionary:
+		return "there is no earlier release to go back to"
+	var manifest: Dictionary = record["manifest"]
+	manifest["held"] = str(record.get("replaced_by", ""))
+	var running: Dictionary[String, bool] = _running_files(ReleaseManifest.read(root))
+	running.merge(_running_files(ReleaseManifest.parse(JSON.stringify(manifest))))
+	var moves: Array[Dictionary] = []
+	var removals: Array[Dictionary] = []
+	var kept: Array = record.get("kept") if record.get("kept") is Array else []
+	var added: Array = record.get("added") if record.get("added") is Array else []
+	for file: Variant in kept:
+		var path: String = str(file)
+		if not LauncherPlan.safe_path(path):
+			continue
+		moves.append({"from": PREVIOUS.path_join(path), "to": path, "keep": WORK.path_join(GONE).path_join(path)})
+		went_back_restart = went_back_restart or running.has(path)
+	for file: Variant in added:
+		var path: String = str(file)
+		if not LauncherPlan.safe_path(path):
+			continue
+		removals.append({"file": path, "keep": WORK.path_join(GONE).path_join(path)})
+		went_back_restart = went_back_restart or running.has(path)
+	var journal: Dictionary = {"moves": moves, "remove": removals, "manifest": manifest, "drop_previous": true}
+	DirAccess.make_dir_recursive_absolute(root.path_join(WORK))
+	var err: Error = JsonFile.write(root.path_join(WORK).path_join(JOURNAL), journal, JsonFile.Style.TAB_KEPT)
+	if err != OK:
+		return "the switch's journal could not be written (%s)" % error_string(err)
+	var problem: String = finish_switch()
+	if problem.is_empty():
+		_say("went back to release %s" % str(manifest.get("release", "")))
+	return problem
+
+
+static func _running_files(manifest: ReleaseManifest) -> Dictionary[String, bool]:
+	var files: Dictionary[String, bool] = {}
+	if manifest == null:
+		return files
+	for entry: ReleaseManifest.Entry in manifest.entries:
+		if LauncherPlan.is_running_program(entry.name):
+			for part: ReleaseManifest.Part in entry.parts:
+				files[part.file] = true
+	return files
+
+
+## Deletes the go-back point: the files .previous/previous.json lists, the record and the started mark. Only what the
+## record names is deleted (never a file of the player's), then the folders left empty.
+func clear_previous() -> void:
+	var folder: String = root.path_join(PREVIOUS)
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	var read: Variant = JsonFile.read(folder.path_join(PREVIOUS_RECORD))
+	var record: Dictionary = {}
+	if read is Dictionary:
+		record = read
+	if record.get("kept") is Array:
+		var kept: Array = record["kept"]
+		for file: Variant in kept:
+			if LauncherPlan.safe_path(str(file)):
+				DirAccess.remove_absolute(folder.path_join(str(file)))
+	DirAccess.remove_absolute(folder.path_join(PREVIOUS_RECORD))
+	DirAccess.remove_absolute(folder.path_join(STARTED))
+	_remove_empty_folders(PREVIOUS)
+	DirAccess.remove_absolute(folder)
+
+
+## The verified copy of an install file waiting for the switch, relative to the root: named by its sha256, so a part
+## of another release is never resumed into this one.
+static func staged(fetch: LauncherPlan.Fetch) -> String:
+	return WORK.path_join(fetch.file) + "." + fetch.sha256.left(12)
+
+
+func size_in_install(file: String) -> int:
+	return file_size(root.path_join(file))
+
+
+static func file_size(path: String) -> int:
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	return -1 if file == null else int(file.get_length())
+
+
+## The sha256 of a file, read a chunk at a time; "" when it cannot be read. At once (tests and tools).
+static func sha256_of(path: String) -> String:
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	while file.get_position() < file.get_length():
+		context.update(file.get_buffer(mini(CHUNK, file.get_length() - file.get_position())))
+	return context.finish().hex_encode()
+
+
+## The sha256 of a file, yielding a frame every few chunks so that the window keeps drawing; says `verifying` first.
+func hash_of(path: String, file_named: String) -> String:
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	verifying.emit(file_named)
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	var chunks: int = 0
+	while file.get_position() < file.get_length():
+		context.update(file.get_buffer(mini(CHUNK, file.get_length() - file.get_position())))
+		chunks += 1
+		if chunks % HASH_CHUNKS_PER_FRAME == 0:
+			await LauncherSource.next_frame()
+	return context.finish().hex_encode()
+
+
+## Fetches one file into .update/ and checks it; "" when it is there whole, else the reason.
+func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
+	var done: String = root.path_join(staged(fetch))
+	if file_size(done) == fetch.bytes and await hash_of(done, fetch.file) == fetch.sha256:
+		return _keep(fetch, done)
+	DirAccess.make_dir_recursive_absolute(done.get_base_dir())
+	var part: String = done + PART
+	if _have.has(fetch.sha256) and DirAccess.copy_absolute(_have[fetch.sha256], part) == OK \
+			and file_size(part) == fetch.bytes and await hash_of(part, fetch.file) == fetch.sha256:
+		return _rename_checked(fetch, part, done)
+	if source == null:
+		return "%s: no source for the %s" % [fetch.file, fetch.source]
+	var err: Error = await source.fetch(fetch.remote, part)
+	var size: int = file_size(part)
+	if err == ERR_FILE_CANT_WRITE:
+		return "%s %s: could not be written to the disk (full?); what came is kept" % [fetch.name, fetch.file]
+	if size > fetch.bytes:
+		DirAccess.remove_absolute(part)
+		return "%s %s: %d bytes, %d named; deleted" % [fetch.name, fetch.file, size, fetch.bytes]
+	if err != OK:
+		_broke = true
+		return "%s %s: the download broke (%s); it resumes next time" % [fetch.name, fetch.file, error_string(err)]
+	if size < fetch.bytes:
+		_broke = true
+		return "%s %s: %d of %d bytes came; the rest resumes next time" % [fetch.name, fetch.file, maxi(size, 0),
+			fetch.bytes]
+	if await hash_of(part, fetch.file) != fetch.sha256:
+		DirAccess.remove_absolute(part)
+		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
+	return _rename_checked(fetch, part, done)
+
+
+func _rename_checked(fetch: LauncherPlan.Fetch, part: String, done: String) -> String:
+	var err: Error = DirAccess.rename_absolute(part, done)
+	if err != OK:
+		return "%s: could not be kept (%s)" % [fetch.file, error_string(err)]
+	_say("fetched %s (%s)" % [fetch.file, fetch.version])
+	return _keep(fetch, done)
+
+
+func _keep(fetch: LauncherPlan.Fetch, done: String) -> String:
+	if fetch.executable:
+		var err: Error = FileAccess.set_unix_permissions(done, EXECUTABLE)
+		if err != OK:
+			return "%s: could not be made executable (%s)" % [fetch.file, error_string(err)]
+	_have[fetch.sha256] = done
+	return ""
+
+
+## Takes .update/lock for this process; "" when taken, else why not (another launcher lives on it).
+func _lock() -> String:
+	var path: String = root.path_join(WORK).path_join(LOCK)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if FileAccess.file_exists(path):
+		var holder: int = FileAccess.get_file_as_string(path).strip_edges().to_int()
+		if holder > 0 and holder != OS.get_process_id() and process_alive(holder):
+			return "another launcher (process %d) is updating this folder; close it, then Retry" % holder
+	var err: Error = AtomicFile.write_text(path, str(OS.get_process_id()))
+	if err != OK:
+		return "the install folder cannot be written (%s)" % error_string(err)
+	return ""
+
+
+## Whether process `pid` lives (OS.is_process_running knows only this process's children): /proc off Windows, the
+## task list on Windows (FIX.760 checks it there).
+static func process_alive(pid: int) -> bool:
+	if OS.has_feature("windows"):
+		var output: Array = []
+		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH"], output)
+		return not output.is_empty() and (" %d " % pid) in str(output[0])
+	return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+
+
+func _unlock() -> void:
+	var path: String = root.path_join(WORK).path_join(LOCK)
+	if FileAccess.get_file_as_string(path).strip_edges().to_int() == OS.get_process_id():
+		DirAccess.remove_absolute(path)
+
+
+## Files under the root's `folder` (relative to the root), recursively.
+func _files_under(folder: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	var absolute: String = root.path_join(folder)
+	if not DirAccess.dir_exists_absolute(absolute):
+		return found
+	for name: String in DirAccess.get_files_at(absolute):
+		found.append(folder.path_join(name))
+	for name: String in DirAccess.get_directories_at(absolute):
+		found.append_array(_files_under(folder.path_join(name)))
+	return found
+
+
+func _remove_empty_folders(folder: String) -> void:
+	var absolute: String = root.path_join(folder)
+	if not DirAccess.dir_exists_absolute(absolute):
+		return
+	for name: String in DirAccess.get_directories_at(absolute):
+		_remove_empty_folders(folder.path_join(name))
+		DirAccess.remove_absolute(absolute.path_join(name))
+
+
+func _say(line: String) -> void:
+	said.append(line)
+	print("launcher: " + line)

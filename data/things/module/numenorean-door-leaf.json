@@ -1,0 +1,66 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Door leaf of dark weathered oak planks bound with black iron bands and square iron studs, Numenorean work of Arnor, sober and plain, no carving, no letters; hand-painted low-poly game art, muted, matte",
+   "category": "door_leaf",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "Meshy retexture (meshy-7, 10 credits) of an installed model, texture prompt in keep/meshy/ks2-rt-numenorean-door-leaf/tasks.jsonl",
+   "when": "2026-11-12",
+   "why": "a new look for an existing shape, kits study 2 (the user said yes to the three retextures)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-door-leaf",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "ks2-rt-numenorean-door-leaf",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4b-09c3-7446-ae2e-3af66cb71de1",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-11",
+   "credits": 10,
+   "job": "ks2-rt-numenorean-door-leaf",
+   "model": "meshy-7",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a1cc38-013a-725f-a833-e837ab8f991b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part2-sheet.png)",
+   "bytes": 2270728,
+   "file": "retexture-meshy-7.glb",
+   "installed": {
+    "asset": "assets/wallkits/numenorean/door-leaf.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-rt-numenorean-door-leaf",
+   "md5": "87b1025ce73878bd6ca51c563619d2fb",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "Numenorean door leaf: the plank leaf (openings-door-leaf-planks, meshy-t2.5) retextured with Meshy meshy-7 as dark oak with black iron bands, installed uniformly scaled to the original leaf's 2.2 m height; no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

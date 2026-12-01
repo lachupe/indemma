@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:cave-door",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 9813204,
+   "file": "Meshy_AI_Lantern_Gate_of_the_S_1010013711_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-entrances/Cave_Door_Lantern_Gate.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "495c198464ab7edf067e2a9c7c21125d",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "A cave entered through a door (EntranceModels \"cave_door\": MUME's DOOR on the way in); the user, 2026-10-10: \"cave entrance with a door\"."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

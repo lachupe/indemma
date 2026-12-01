@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "overgrown-cave-11465540",
+ "space": "space:overgrown-cave",
+ "bundle_hash": "44a7fb081ed0",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A way down from the dark oak woods leads into a low cave roofed with the forest's roots, where a packed dirt trail runs east away from the light of the surface. It ends in the Putrid Warren, a large cavern hollowed out by hill trolls, stinking, with tree trunks dragged round a pile of burnt bones.",
+ "kind": "troll cave",
+ "rooms": [
+  {
+   "key": "mume:6950864",
+   "name": "Overgrown Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "They cover the entire roof and press"
+  },
+  {
+   "key": "mume:2685125",
+   "name": "Putrid Warren",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "evidently hollowed by some massive creatures."
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a packed trail of dirt leads deeper into the cave,"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6950864",
+   "exit": "up",
+   "to": "Dark Woods",
+   "what": "a hole up among the roots into the dark oak forest floor"
+  }
+ ],
+ "doubts": [
+  "The way up from the Overgrown Cave to the Dark Woods gives no form or depth (a hole, a slope among roots); the drawing should check how deep the cave lies under the forest floor.",
+  "The Overgrown Cave's own text does not say whether it is natural or dug; it is written natural, though the trolls who hollowed the warren may have dug it too.",
+  "The cave says the trail leads deeper into the cave, which may mean the warren lies somewhat lower than the entrance; no rise is given, so both rooms are on one level."
+ ]
+}

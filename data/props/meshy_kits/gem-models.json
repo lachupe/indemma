@@ -1,0 +1,24 @@
+{
+	"_comment": "Gem models: one whole special place each, made to its place study (tools/gem_spec.py spec ROW). Class gem: the ceiling is the item's or this catalogue's study_target (rock 14,000, compound 20,000, big_compound 24,000 triangles; install.py GEM_TARGETS), never decimated. Each item names its target ({\"hand\": note, \"rooms\": [...]} or {\"none\": reason}), its `gem` block with the measured `doors`, and `spec` where one was written. Doors that must open: tools/gem_leaves.py ROW after the install (FEAT.324).",
+	"kit": "gem-models",
+	"culture": "general",
+	"dest": "assets/props/meshy-gems",
+	"piece_prefix": "gem_",
+	"texture": 2048,
+	"class": "gem",
+	"study_target": "compound",
+	"provenance": {
+		"id": "gem-models",
+		"name": "Meshy AI: gem models, one whole special place each",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"added": "2026-11-22",
+		"imported_formats": [
+			"glb",
+			"jpg"
+		]
+	},
+	"items": {}
+}

@@ -1,0 +1,16 @@
+{
+	"name": "treetop-enclave",
+	"who": "TODO FIX.111 (seen off screen 2026-10-08), the night run's places worker, 2026-10-15",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:110653",
+			"frame": "",
+			"at": [54.0, -92.0, 1],
+			"was": [54.0, -93.0, 0],
+			"evidence": "FIX.111: the Treetop Enclave (110653), up from the Dense Grove of Trees (110643, 54,-92) through its door, straight over the grove a storey up; MMapper drew it flat one cell south (54,-93), a plank platform beside the grove with a flat patch of ground under it (the user's rule, 2026-10-11: \"If direction says up, it is up\"). Undo: drop this line (tools/place_by_hand/treetop_enclave.json) from data/overlays/spaces.json"
+		}
+	],
+	"spaces": {},
+	"watch": [110643, 110642, 110644, 110647]
+}

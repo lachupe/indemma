@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Lanky young farm labourer, sun-browned face, untidy light brown hair, sweat-stained undyed linen shirt with rolled sleeves, brown wool breeches, rope belt, muddy leather boots, wooden pitchfork in right hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "pitchfork"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed linen",
+    "earth brown wool",
+    "straw yellow",
+    "mud brown"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "young farm-hand",
+    "names": [
+     "A young farm-hand"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A young farm-hand is here hard at work."
+    ],
+    "zones": [
+     "the Old East Road",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A lanky young man with sun-browned skin and untidy light brown hair. He wears a sweat-stained linen shirt with rolled sleeves, plain wool breeches and muddy boots. He holds a wooden pitchfork. Use the Hunter body without bow or quiver, with the pitchfork in their place.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5a31479f56a8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young farm-hand is here hard at work.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Farm-hand hard at work\" fits the Hunter's civilian body once the hunting gear is swapped for a farm tool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-farm-hand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young farm-hand"
+ }
+}

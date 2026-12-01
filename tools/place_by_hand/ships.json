@@ -1,0 +1,140 @@
+{
+	"name": "ships",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:1840",
+			"frame": "space:the-white-ship-2",
+			"at": [
+				34.0,
+				-84.0,
+				0.0
+			],
+			"was": [
+				34.0,
+				-86.0,
+				0.0
+			],
+			"evidence": "FIX.74: The Aftdeck (1840) north of Upon the White Ship (1708), where its way north leads, inside the ship; MMapper drew it south"
+		},
+		{
+			"room": "map:1841",
+			"frame": "space:the-white-ship-2",
+			"at": [
+				34.0,
+				-86.0,
+				0.0
+			],
+			"was": [
+				34.0,
+				-84.0,
+				0.0
+			],
+			"evidence": "FIX.74, the user 2026-10-08 (asked whether the White Ship's decks should be one straight line along the pier at the Grey Havens too): \"About the white ship - yes. The idea is that the ship is docked in different direction.\" The Foredeck (1841) south of Upon the White Ship (1708), in one line with the Aftdeck north of it (where 1708's way north leads): the hull lies north-south across the end of the pier (1707), the gangway east from midships; MMapper drew the three in that line too. Its way from midships is the map's east, which the pier's gangway takes"
+		},
+		{
+			"room": "map:95615",
+			"frame": "space:the-white-ship-2",
+			"at": [
+				34.0,
+				-84.0,
+				-1.0
+			],
+			"was": [
+				34.0,
+				-86.0,
+				-1.0
+			],
+			"evidence": "FIX.74: Below Decks (95615) straight under The Aftdeck (1840) it is down from, inside the ship"
+		}
+	],
+	"spaces": {
+		"space:the-white-ship-2": {
+			"name": "The White Ship",
+			"rooms": [
+				"map:1708",
+				"map:1841",
+				"map:1840",
+				"map:95615"
+			],
+			"display": "instance",
+			"icon": "ship",
+			"evidence": "FIX.74: the White Ship moored at the Grey Havens, west of At the End of the Pier (1707): midships Upon the White Ship (1708, \"the great mainmast of white timber\"), The Foredeck (1841), The Aftdeck (1840) and Below Decks (95615) one instance, drawn outside as a wooden sailing ship, white-timbered (ShipModel, Ship_Large of Quaternius' Pirate Kit, hull and masts only, muted); the user: \"The rooms to the west of 1707 is actually a Ship. Make it an instance\"",
+			"front": "map:1707 west",
+			"portals": {
+				"map:1707 west": {
+					"at": [
+						35.0,
+						-85.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		},
+		"space:the-white-ship": {
+			"name": "The White Ship",
+			"rooms": [
+				"map:1814",
+				"map:1842",
+				"map:1843",
+				"map:95624"
+			],
+			"display": "instance",
+			"icon": "ship",
+			"evidence": "FIX.74: the same White Ship landed at Avallone in Valinor, south of the Lamplit Quays (1802): its four rooms (1814, 1842, 1843, 95624) one instance, drawn outside as the Grey Havens' mooring is (ShipModel, Ship_Large)",
+			"front": "map:1802 south",
+			"portals": {
+				"map:1802 south": {
+					"at": [
+						27.0,
+						-91.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		},
+		"space:a-large-fishing-boat": {
+			"name": "A Large Fishing Boat",
+			"rooms": [
+				"map:1725"
+			],
+			"display": "instance",
+			"icon": "ship",
+			"evidence": "FIX.74: Aboard a Large Fishing Boat (1725), south of the Fish Quay (1724), a small instance drawn outside as a boat at the quay (ShipModel, Ship_Small of the Pirate Kit, muted weathered timber and canvas)",
+			"front": "map:1724 south",
+			"portals": {
+				"map:1724 south": {
+					"at": [
+						27.0,
+						-82.0
+					],
+					"size": [
+						0.75,
+						0.5
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		1707.0,
+		1708.0,
+		1840.0,
+		1841.0,
+		95615.0,
+		1802.0,
+		1814.0,
+		1842.0,
+		1843.0,
+		95624.0,
+		1724.0,
+		1725.0
+	]
+}

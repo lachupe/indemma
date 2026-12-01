@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large hat with a wide brim sloping down at the front and curving up at the back, stitched together from rough patches of tan leather with visible seams, and a striped green and brown cloth band around the base of the crown. Side view, upright, plain background.",
+   "category": "clothing",
+   "colours": [
+    "tan brown",
+    "dark brown",
+    "faded green"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "The stripes may be on the hat band rather than on the leather."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit innkeeper (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "striped hat",
+    "keywords": [
+     "hat",
+     "striped"
+    ],
+    "names": [
+     "a striped hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a wide brim that slopes down at the front and curves up at the back, stitched from rough pieces of leather with visible seams. A striped cloth band circles the base of the low crown. It is sturdy, homely and newly made.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d93992a0bf46",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text fixes the brim shape, the patched leather and the cloth band. A hobbit innkeeper carries it, so it is given a homely hobbit make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped hat"
+ }
+}

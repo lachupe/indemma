@@ -1,0 +1,106 @@
+{
+ "prompt": "pr-1",
+ "place": "deep-murky-mud-8584638",
+ "space": "space:deep-murky-mud",
+ "bundle_hash": "8e59e63de23f",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A swamphole: from a foul, mist-covered swamp one dives down into dense murky mud, sinks to the bottom of the hole, and drifts east until lost, from where the only way is to swim up into Dark Water, a pool in a cave. Apart from these, a pool of very foul stinking water opens east off a shallow mud pond in a cave and leads on east into Deadly Mud, a deathtrap that drags the walker down.",
+ "kind": "swamphole",
+ "rooms": [
+  {
+   "key": "mume:3089726",
+   "name": "Deep, Murky Mud",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "that you are forced to swim"
+  },
+  {
+   "key": "mume:10246128",
+   "name": "Bottom of a Deep Swamphole",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Down here, it is a bit easier to swim"
+  },
+  {
+   "key": "mume:4483621",
+   "name": "Lost in a Deep Swamphole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Dark Water"
+  },
+  {
+   "key": "mume:6793244",
+   "name": "Very Foul, Stinking Water",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Foul, Shallow Pond of Mud"
+  },
+  {
+   "key": "mume:1832809",
+   "name": "Deadly Mud",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Very Foul, Stinking Water"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10246128",
+   "exit": "up",
+   "to": "mume:3089726",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "easier to swim than higher above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The deeper you dive down",
+   "easier to swim than higher above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3089726",
+   "exit": "up",
+   "to": "A Foul, Mist-covered Swamp",
+   "what": "a swamphole under a cold mist patch on the bog's surface"
+  },
+  {
+   "room": "mume:4483621",
+   "exit": "up",
+   "to": "Dark Water",
+   "what": "swimming blindly upwards into a shallow cave pool"
+  },
+  {
+   "room": "mume:6793244",
+   "exit": "west",
+   "to": "A Foul, Shallow Pond of Mud",
+   "what": "wading from the cave's mud pond into fouler water"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag: Deep, Murky Mud and the Bottom are drawn as water under the swamp's sky, but they lie beneath the mud's surface; check whether the drawing should close them over.",
+  "Lost in a Deep Swamphole is drawn under rock only because its way up comes out in Dark Water, a cave pool with a ceiling; its own text says nothing of rock.",
+  "Very Foul, Stinking Water and Deadly Mud are not joined inside to the swamphole rooms and seem to belong to the cave of the shallow mud pond; check whether they should be a place of their own.",
+  "Their level 0 is a guess from the cave pool that Lost in a Deep Swamphole swims up into; how high the cave's water lies against the swamp is not said.",
+  "Deadly Mud is mapped INDOORS, but its text is open foul mud with foul air; it is drawn under rock from its cave neighbour, not as a building.",
+  "How deep the Bottom lies under Deep, Murky Mud is not said; written a storey, it may be deeper."
+ ]
+}

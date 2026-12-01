@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very long massive straight two-handed sword with a broad blade of dull black metal, a plain heavy crossguard, a long bare metal grip with no wrapping, and a simple heavy pommel. Matte black and dark grey. Laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dull black",
+    "dark iron grey",
+    "faint reddish-brown"
+   ],
+   "condition": "used",
+   "culture": "unknown",
+   "doubts": [
+    "At this size it can only be wielded by something much larger than a man, perhaps a fiery spirit, so its maker is unclear."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "description": "Longer than the height of a man and a half, this is a truly massive weapon.\nThe metal is strange and black, and there is no wrapping on the hilt.\nThe blade is continually covered in reddish flames.",
+    "key": "huge flaming sword",
+    "keywords": [
+     "sword",
+     "flaming",
+     "huge",
+     "tweapon"
+    ],
+    "names": [
+     "the huge flaming sword"
+    ],
+    "now": {}
+   },
+   "kit": "greatsword",
+   "look": "A massive straight sword longer than a man and a half, with a broad blade of strange black metal and a plain heavy crossguard. The hilt is bare black metal with no wrapping, ending in a simple heavy pommel. The flames on the blade are left to the client's effects; the model is the bare blade only.",
+   "material": [
+    "black metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "36376cfaee92",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal is strange and black, and there is no wrapping on the hilt.",
+   "shown": "in hand",
+   "size_m": [
+    2.7,
+    0.22,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a black blade of about 2.7 m with a bare hilt, far beyond the stock greatsword, so it needs a new model. Its flames are a magic effect and are not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-flaming-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge flaming sword"
+ }
+}

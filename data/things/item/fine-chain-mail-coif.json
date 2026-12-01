@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A chain mail hood of small tightly woven steel rings, close-fitting over head and neck with a short cape over the shoulders and an open face hole, dull grey steel, even tight weave, upright, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "dull steel grey",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "four pounds"
+    },
+    "description": "Even a quick examination reveals this coif is a very good piece of armour. The rings are very smooth and form a tight and perfect six-in-one pattern which offers good protection and does not hinder the free movement of the head.",
+    "identify": "chain mail armour",
+    "key": "fine chain mail coif",
+    "keywords": [
+     "coif",
+     "chain",
+     "mail",
+     "fine"
+    ],
+    "names": [
+     "a fine chain mail coif"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A close-fitting hood of small, smooth steel rings in a tight six-in-one weave. It covers the crown, neck and shoulders and leaves an opening for the face. The work is neat and even, and the steel is slightly dulled with age but undamaged.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b7280bcc5de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tight and perfect six-in-one pattern",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.28,
+    0.32
+   ],
+   "v": "iw-1",
+   "why": "The text describes very smooth rings in a tight, perfect six-in-one pattern; a coif is a mail hood. It is worn on the head, so no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-chain-mail-coif",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine chain mail coif"
+ }
+}

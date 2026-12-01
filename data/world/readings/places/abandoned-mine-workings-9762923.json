@@ -1,0 +1,216 @@
+{
+ "prompt": "pr-1",
+ "place": "abandoned-mine-workings-9762923",
+ "space": "space:abandoned-mine-workings",
+ "bundle_hash": "80fb44b6639e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned sandstone mine entered by a tunnel mouth below the cliffs of the Scarred Land, where bandits guard a level cart staging area between a cave-in and the rail tunnel west. A ladder drops from a pillared chamber to a rail tunnel, a second pillared chamber leads through a hatch down to deeper hewn tunnels, a flooded side chamber and a gated passage, which end in natural waterlogged caves; a hole in their ceiling and a muddy chasm climb up into a ruined shack sunk in the ground by a trail near the river.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:10259175",
+   "name": "Windy Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the passage slopes gently down into the earth"
+  },
+  {
+   "key": "mume:12484883",
+   "name": "Cave-in",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof above is comprised of a single"
+  },
+  {
+   "key": "mume:11895854",
+   "name": "Creaky Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "sturdy old wooden posts shore up the roof"
+  },
+  {
+   "key": "mume:15192812",
+   "name": "Abandoned Mine Workings",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof is held firmly aloft"
+  },
+  {
+   "key": "mume:13106566",
+   "name": "Climbing a Turning Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a large hole in the roof"
+  },
+  {
+   "key": "mume:9192676",
+   "name": "Abandoned Mine Workings",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "supporting the roof above"
+  },
+  {
+   "key": "mume:196264",
+   "name": "Rock-walled Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "hole in the roof, which can be covered"
+  },
+  {
+   "key": "mume:14307470",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "dripping slowly into it from the ceiling"
+  },
+  {
+   "key": "mume:12057215",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "set here to support the roof"
+  },
+  {
+   "key": "mume:11004411",
+   "name": "Pillared Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "too large for its roof"
+  },
+  {
+   "key": "mume:12564663",
+   "name": "Sloshy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "ceiling high above, causing a constant sloshing"
+  },
+  {
+   "key": "mume:2330961",
+   "name": "Soggy Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a constant stream of dripping water from above"
+  },
+  {
+   "key": "mume:3306794",
+   "name": "Dripping Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "surrounded by slimy, muddy walls"
+  },
+  {
+   "key": "mume:3451497",
+   "name": "Ruined Old Shack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "shack's roof has all but integrated into the earth"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13106566",
+   "exit": "up",
+   "to": "mume:15192812",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A wooden ladder pokes up through the hole"
+  },
+  {
+   "from": "mume:196264",
+   "exit": "up",
+   "to": "mume:9192676",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "hole in the roof, which can be covered"
+  },
+  {
+   "from": "mume:12564663",
+   "exit": "up",
+   "to": "mume:2330961",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a hole in the ceiling on the western"
+  },
+  {
+   "from": "mume:3306794",
+   "exit": "up",
+   "to": "mume:3451497",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "streak down into the depths below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A wooden ladder pokes up through the hole",
+   "hole in the roof, which can be covered",
+   "a hole in the ceiling on the western",
+   "streak down into the depths below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10259175",
+   "exit": "north",
+   "to": "Scarred Land",
+   "what": "the mine's tunnel mouth, a door, vegetation at its edge"
+  },
+  {
+   "room": "mume:3451497",
+   "exit": "south",
+   "to": "Trail off a Road",
+   "what": "the doorway of a ruined shack onto a trail"
+  }
+ ],
+ "doubts": [
+  "Abandoned Mine Workings (mume:9192676) speaks of a ramp descending south and one climbing east, but its exits are west (to Climbing a Turning Tunnel) and down through a door; check which ramp belongs to which exit.",
+  "Climbing a Turning Tunnel says it descends to the east towards Abandoned Mine Workings (mume:9192676); both are written on level -1, so check whether that ramp drops a storey of its own.",
+  "The climb from Dripping Hole up into Ruined Old Shack is written as a storey, but the text speaks of a slim chasm with depths below and gives no height; check whether it is a deep shaft.",
+  "Ruined Old Shack is found as a separate house piece; it belongs to this place as its back way out, and its height against the mine mouth (both written level 0) is not given.",
+  "The stairs up north to the hatch in Rock-walled Tunnel could be drawn along (stairs ascending north) rather than straight over; written over because they end in a hole in the roof.",
+  "Sloshy Cave, Soggy Bend and Dripping Hole are written natural from their muddy, dripping text with no sign of tools; check whether they are still mine workings."
+ ]
+}

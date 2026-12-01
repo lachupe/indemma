@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small key lying flat, side view, plain background. The top bow is carved into a small skull with eye sockets, then a straight shank and a simple bit. Dark dull iron, blackened in the carved recesses.",
+   "category": "other",
+   "colours": [
+    "dark iron grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; it may be bone or another metal rather than iron."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A small skull has been carved out at the top of this key.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "skull key",
+    "keywords": [
+     "key",
+     "skull"
+    ],
+    "names": [
+     "a skull key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 44
+   },
+   "kit": "",
+   "look": "A small key whose bow is carved into a small skull, with a straight shank and a simple bit below it. The metal is dark and dull, and darker still in the carved recesses of the skull.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "32efccb7e063",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small skull has been carved out at the top of this key",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a small skull carved at the top of the key. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:skull-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "skull key"
+ }
+}

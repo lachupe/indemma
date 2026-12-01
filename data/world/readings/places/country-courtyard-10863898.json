@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "country-courtyard-10863898",
+ "space": "space:country-courtyard",
+ "bundle_hash": "3a69477f5c17",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A woodman's homestead in the Vale: through a birch gate on the west one comes into a grassy work courtyard with a woodpile and an animal lean-to, then north onto a yard of river stones laid in rings before the woodman's log hut. East of these lie a well-tended kitchen garden and a ditched wheat field, and the garden opens east onto a fern glen in the woods.",
+ "kind": "homestead",
+ "rooms": [
+  {
+   "key": "mume:3619863",
+   "name": "Country Courtyard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grassy courtyard is surrounded by"
+  },
+  {
+   "key": "mume:4528434",
+   "name": "River Stone Circles",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "covered in river stones"
+  },
+  {
+   "key": "mume:5445017",
+   "name": "Lush Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a very well-tended garden"
+  },
+  {
+   "key": "mume:1479470",
+   "name": "Golden Wheat Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a very well-tended wheat field"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The grassy courtyard",
+   "divided by shallow ditches"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3619863",
+   "exit": "west",
+   "to": "Birch Gate",
+   "what": "a trellised gate of white birch branches"
+  },
+  {
+   "room": "mume:4528434",
+   "exit": "north",
+   "to": "Inside a Woodman's Hut",
+   "what": "the door of the woodman's log hut"
+  },
+  {
+   "room": "mume:5445017",
+   "exit": "east",
+   "to": "Woods Glen",
+   "what": "the garden's edge giving onto a fern glen among the trees"
+  }
+ ],
+ "doubts": [
+  "The woodman's hut, whose door opens off the stone yard, is left outside this place although it is plainly the homestead's house; a second look should consider drawing it with these rooms.",
+  "Only the garden carries SUNDEATH; the courtyard, stone yard and wheat field have no sun flag and are written under the open sky from their text and FIELD terrain.",
+  "The courtyard is written as natural grassy ground, though work-tables, a lean-to and a woodpile under a timber stand on it; the drawing may want those as built props.",
+  "The Birch Gate's own room lies 11 cells from the courtyard on MMapper's sheet; the gate should be drawn at the courtyard's west side as the text gives it."
+ ]
+}

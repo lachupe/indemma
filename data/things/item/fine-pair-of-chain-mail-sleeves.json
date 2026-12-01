@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of arm-length sleeves of tight dark grey steel chain mail, small interlinked rings in a close even weave, slightly tapered from shoulder to wrist, laid flat side by side, plain background, dark grey and gunmetal, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dark grey",
+    "gunmetal"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "Elves carry it, but the text does not say it is of elven make."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)"
+    ],
+    "description": "These sleeves are the result of the work of a skilled craftsman. The rings are forged of pure steel and have a dark, grey colour. They are linked to form a tight mail and thus offer good protection but hinder the arm's movement only little.",
+    "key": "fine pair of chain mail sleeves",
+    "keywords": [
+     "sleeves",
+     "mail",
+     "chain",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of chain mail sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of arm-length mail sleeves of tightly linked dark grey steel rings, running from shoulder to wrist. The weave is close and even, and the sleeves taper slightly toward the wrists. They are well made and plain, with a darkened steel finish.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4f6fca3dc2f8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The rings are forged of pure steel and have a dark, grey colour",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text calls for tight mail of dark grey steel. It is worn by elite elven guards, so the sleeves should be slender, with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-chain-mail-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of chain mail sleeves"
+ }
+}

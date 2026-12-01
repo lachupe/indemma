@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall lean man with long braided blond hair, simple open dull iron helm, grass-green wool tunic over brown leather jerkin, leather bracers, belt with quiver of arrows, riding boots, longbow in hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver of arrows"
+   ],
+   "clips": [
+    "attack_bow",
+    "run"
+   ],
+   "colours": [
+    "grass green",
+    "brown leather",
+    "dull iron",
+    "golden blond"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "rohir marksman",
+    "names": [
+     "A Rohir Marksman"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Hero.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall blond Rider of the garrison with long braided hair. He wears a green tunic over a leather jerkin, with bracers and a simple open iron helm. He carries a long bow and a quiver at his hip. Use the Hero body in green and leather with the sword swapped for a bow.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e1c61ca5165b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Rohir Marksman",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A Rohir archer of the garrison: the Hero body fits once it is dressed in Rohirrim green and leather and given a bow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rohir-marksman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rohir marksman"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A folded letter of fine cream parchment with neat dark flowing script, tucked in a thin dark brown leather envelope with damp stains and dirt, laid flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "cream",
+    "dark brown",
+    "black ink"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This letter was written on a fine, yet robust parchment. The dark ink of the\nneat, Elven writing is still clearly visible. The letter looks as if it has\nbeen lying in a dirty, humid place for quite a long time, but is still\nreadable only thanks to the thin leather envelope that enfolds it.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "elven letter",
+    "keywords": [
+     "letter",
+     "dirty",
+     "elven"
+    ],
+    "names": [
+     "an elven letter"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A folded letter of fine parchment covered in neat dark script, held inside a thin leather envelope. The envelope is stained and damp-darkened from lying in a dirty place.",
+   "material": [
+    "parchment",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42148ebcb28f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the thin leather envelope that enfolds it",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.12,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a fine parchment letter in neat Elven writing inside a thin leather envelope, long left in a dirty, humid place. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-letter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven letter"
+ }
+}

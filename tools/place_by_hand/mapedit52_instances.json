@@ -1,0 +1,93 @@
+{
+	"name": "mapedit52-instances",
+	"who": "the user, 2026-10-17 (the walk of the height-field re-bake at the Mountain Lake; \"This is an important one, get it fixed before we move on. ... terrain gets much more complicated because of a few pieces\")",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:8469",
+			"frame": "space:the-waterfall-path",
+			"at": [
+				455.0,
+				-53.0,
+				0.0
+			],
+			"was": [
+				457.0,
+				-54.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.52 C (the user, 2026-10-17): \"starting from 8278, north of it has some icon of mountainous paths. 8466, 8464, 8467, 8469, 8470, 8471 -> all one instance\": Perilous Path, On the Side of a Mountain, Bottom of the Waterfall, Above a Waterfall, A Sparkling Spring and Tunnel through a Mountain are one instance (its portal on the north side of the Crossing of the Paths 8278), rooms at MMapper's relative layout in its own frame; its MMapper place, storey 0 (the layout stacked it a storey over 8467 by the way up)"
+		},
+		{
+			"room": "map:8470",
+			"frame": "space:the-waterfall-path",
+			"at": [
+				454.0,
+				-53.0,
+				0.0
+			],
+			"was": [
+				456.0,
+				-54.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.52 C (the user, 2026-10-17): \"starting from 8278, north of it has some icon of mountainous paths. 8466, 8464, 8467, 8469, 8470, 8471 -> all one instance\": Perilous Path, On the Side of a Mountain, Bottom of the Waterfall, Above a Waterfall, A Sparkling Spring and Tunnel through a Mountain are one instance (its portal on the north side of the Crossing of the Paths 8278), rooms at MMapper's relative layout in its own frame; its MMapper place, storey 0 (the layout stacked it a storey over 8467 by the way up)"
+		},
+		{
+			"room": "map:8471",
+			"frame": "space:the-waterfall-path",
+			"at": [
+				454.0,
+				-54.0,
+				0.0
+			],
+			"was": [
+				456.0,
+				-55.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.52 C (the user, 2026-10-17): \"starting from 8278, north of it has some icon of mountainous paths. 8466, 8464, 8467, 8469, 8470, 8471 -> all one instance\": Perilous Path, On the Side of a Mountain, Bottom of the Waterfall, Above a Waterfall, A Sparkling Spring and Tunnel through a Mountain are one instance (its portal on the north side of the Crossing of the Paths 8278), rooms at MMapper's relative layout in its own frame; its MMapper place, storey 0 (the layout stacked it a storey over 8467 by the way up)"
+		}
+	],
+	"spaces": {
+		"space:the-cliff-trail": {
+			"name": "The Cliff Trail",
+			"rooms": [
+				"map:8486",
+				"map:8483",
+				"map:8484",
+				"map:8485"
+			],
+			"display": "instance",
+			"kind": "path",
+			"origin": "hand",
+			"evidence": "MAPEDIT.52 A (the user, 2026-10-17): \"8486, 8483, 8484, 8485 - make them one instance\": At the Base of a Cliff, A Small Crossing, A Narrow Trail and Dead End are one instance (its portal on the north side of the Mountain Lake 8487), full-size rooms at MMapper's relative layout in its own frame",
+			"front": "map:8487 north"
+		},
+		"space:the-waterfall-path": {
+			"name": "The Waterfall Path",
+			"rooms": [
+				"map:8466",
+				"map:8464",
+				"map:8467",
+				"map:8469",
+				"map:8470",
+				"map:8471"
+			],
+			"display": "instance",
+			"kind": "path",
+			"origin": "hand",
+			"evidence": "MAPEDIT.52 C (the user, 2026-10-17): \"starting from 8278, north of it has some icon of mountainous paths. 8466, 8464, 8467, 8469, 8470, 8471 -> all one instance\": Perilous Path, On the Side of a Mountain, Bottom of the Waterfall, Above a Waterfall, A Sparkling Spring and Tunnel through a Mountain are one instance (its portal on the north side of the Crossing of the Paths 8278), rooms at MMapper's relative layout in its own frame",
+			"front": "map:8278 north"
+		}
+	},
+	"watch": [
+		8487.0,
+		8482.0,
+		8278.0,
+		8463.0,
+		111100.0,
+		8468.0,
+		8274.0
+	]
+}

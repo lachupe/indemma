@@ -1,0 +1,362 @@
+{
+	"about": "The cave-mouth frame models (FEAT.224): each measured once by tools/mouth_frames_measure.py (its turn to face the room, -z; its bounds and its opening's box in the model's own units, turned: x span, clear walking width, centre, sill, top, depth, open right through). `kinds`: the mouth kinds it suits (bake/mouth_frames.py pick(): a mouth's value, `dwarven` for a dwarven or worked way, `worked` for the carved door of men or elves (bake/mouth_frames.py style()), `crawl` for a culvert or burrow); `face_least`: the least face height (units over the door's floor) the pocket must have.",
+	"frames": [
+		{
+			"id": "urgent_cave_mouth_overhang_rock",
+			"path": "res://assets/props/meshy-urgent/Cave_Mouth_Overhang_Rock.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-2.725,
+					2.725
+				],
+				"y": [
+					0.0,
+					4.13
+				],
+				"z": [
+					-2.998,
+					2.998
+				]
+			},
+			"opening": {
+				"x": [
+					-1.475,
+					1.325
+				],
+				"clear": 2.35,
+				"centre": -0.05,
+				"sill": 0.15,
+				"top": 2.05,
+				"depth": 5.997,
+				"through": true
+			},
+			"kinds": [
+				"rock_face",
+				"outcrop"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "opening_rockface_cleft_mouth",
+			"path": "res://assets/props/meshy-openings/Rockface_Cleft_Mouth.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-2.299,
+					2.299
+				],
+				"y": [
+					0.0,
+					4.0
+				],
+				"z": [
+					-1.616,
+					1.616
+				]
+			},
+			"opening": {
+				"x": [
+					-0.699,
+					0.951
+				],
+				"clear": 1.25,
+				"centre": 0.101,
+				"sill": 0.0,
+				"top": 2.45,
+				"depth": 3.232,
+				"through": true
+			},
+			"kinds": [
+				"rock_face",
+				"outcrop"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "next_cave_mouth_rock_shoulder",
+			"path": "res://assets/props/meshy-next/Cave_Mouth_Rock_Shoulder.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-4.783,
+					4.783
+				],
+				"y": [
+					0.0,
+					9.0
+				],
+				"z": [
+					-4.754,
+					4.754
+				]
+			},
+			"opening": {
+				"x": [
+					-2.033,
+					2.267
+				],
+				"clear": 2.9,
+				"centre": 0.354,
+				"sill": 0.35,
+				"top": 5.6,
+				"depth": 9.508,
+				"through": true
+			},
+			"kinds": [
+				"rock_face",
+				"outcrop"
+			],
+			"face_least": 10.0
+		},
+		{
+			"id": "p1_natural_rock_arch",
+			"path": "res://assets/props/meshy-p1/Natural_Rock_Arch.glb",
+			"turn": 0,
+			"bounds": {
+				"x": [
+					-4.403,
+					4.403
+				],
+				"y": [
+					0.0,
+					5.0
+				],
+				"z": [
+					-1.561,
+					1.561
+				]
+			},
+			"opening": {
+				"x": [
+					-1.553,
+					1.747
+				],
+				"clear": 3.1,
+				"centre": 0.085,
+				"sill": 0.0,
+				"top": 3.2,
+				"depth": 3.122,
+				"through": true
+			},
+			"kinds": [
+				"rock_face",
+				"outcrop"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "way_cave_mouth_narrow",
+			"path": "res://assets/props/meshy-ways/Way_Cave_Mouth_Narrow.glb",
+			"turn": 0,
+			"bounds": {
+				"x": [
+					-2.0,
+					2.0
+				],
+				"y": [
+					0.0,
+					4.15
+				],
+				"z": [
+					-1.0,
+					0.0
+				]
+			},
+			"opening": {
+				"x": [
+					-1.15,
+					1.25
+				],
+				"clear": 2.15,
+				"centre": 0.025,
+				"sill": 0.0,
+				"top": 2.75,
+				"depth": 1.0,
+				"through": true
+			},
+			"kinds": [
+				"hump",
+				"bank",
+				"crawl"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "way_cave_mouth_wide",
+			"path": "res://assets/props/meshy-ways/Way_Cave_Mouth_Wide.glb",
+			"turn": 0,
+			"bounds": {
+				"x": [
+					-2.0,
+					2.0
+				],
+				"y": [
+					0.0,
+					4.15
+				],
+				"z": [
+					-1.0,
+					-0.0
+				]
+			},
+			"opening": {
+				"x": [
+					-1.4,
+					1.8
+				],
+				"clear": 2.95,
+				"centre": 0.225,
+				"sill": 0.0,
+				"top": 2.5,
+				"depth": 1.0,
+				"through": true
+			},
+			"kinds": [
+				"hump",
+				"bank"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "way_cave_cleft_tall",
+			"path": "res://assets/props/meshy-ways/Way_Cave_Cleft_Tall.glb",
+			"turn": 0,
+			"bounds": {
+				"x": [
+					-2.0,
+					2.0
+				],
+				"y": [
+					0.0,
+					8.75
+				],
+				"z": [
+					-1.0,
+					-0.0
+				]
+			},
+			"opening": {
+				"x": [
+					-1.55,
+					1.55
+				],
+				"clear": 2.05,
+				"centre": 0.012,
+				"sill": 0.0,
+				"top": 6.8,
+				"depth": 1.0,
+				"through": true
+			},
+			"kinds": [
+				"fissure"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "opening_rockface_doorway_hewn",
+			"path": "res://assets/props/meshy-openings/Rockface_Doorway_Hewn.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-2.138,
+					2.138
+				],
+				"y": [
+					0.0,
+					4.0
+				],
+				"z": [
+					-0.872,
+					0.872
+				]
+			},
+			"opening": {
+				"x": [
+					-0.438,
+					0.562
+				],
+				"clear": 0.95,
+				"centre": 0.087,
+				"sill": 0.35,
+				"top": 2.25,
+				"depth": 1.743,
+				"through": true
+			},
+			"kinds": [
+				"worked"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "urgent_dwarven_tunnel_portal",
+			"path": "res://assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-2.482,
+					2.482
+				],
+				"y": [
+					0.0,
+					4.0
+				],
+				"z": [
+					-2.479,
+					2.479
+				]
+			},
+			"opening": {
+				"x": [
+					-1.232,
+					1.268
+				],
+				"clear": 2.5,
+				"centre": 0.018,
+				"sill": 0.0,
+				"top": 2.6,
+				"depth": 4.959,
+				"through": true
+			},
+			"kinds": [
+				"dwarven"
+			],
+			"face_least": 0
+		},
+		{
+			"id": "opening_rockface_doorway_dwarven",
+			"path": "res://assets/props/meshy-openings/Rockface_Doorway_Dwarven.glb",
+			"turn": 2,
+			"bounds": {
+				"x": [
+					-1.993,
+					1.993
+				],
+				"y": [
+					0.0,
+					4.0
+				],
+				"z": [
+					-0.511,
+					0.511
+				]
+			},
+			"opening": {
+				"x": [
+					-0.543,
+					0.657
+				],
+				"clear": 1.2,
+				"centre": 0.057,
+				"sill": 0.0,
+				"top": 2.05,
+				"depth": 1.023,
+				"through": true
+			},
+			"kinds": [
+				"dwarven"
+			],
+			"face_least": 0
+		}
+	]
+}

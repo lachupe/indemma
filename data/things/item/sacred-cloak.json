@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thin white cloak laid out, very fine delicate cloth almost sheer, soft light folds, narrow plain hem, small plain pale metal clasp at the throat, simple slender cut, plain background.",
+   "category": "cloak",
+   "colours": [
+    "white",
+    "pale ivory"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The fibre is unnamed; silk or very fine linen is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This delicate white cloak was woven by the Noldor craftsmen of old. Thinner than parchment, the cloak almost seems to resonate with a strange glory. The spirit of the ancient Noldor can almost be felt deep within the warm fabric.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "+Spell defense",
+     "Eff vs spirit"
+    ],
+    "identify": "clothing",
+    "key": "sacred cloak",
+    "keywords": [
+     "cloak",
+     "sacred"
+    ],
+    "names": [
+     "a sacred cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, delicate white cloak of extremely thin, fine fabric that hangs in light, soft folds. It is plain and slender in cut, with a narrow hem and a small plain clasp. It looks untouched by wear.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6ce16da52ae2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This delicate white cloak was woven by the Noldor craftsmen of old. Thinner than parchment",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.7,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a delicate white cloak of Noldor work, thinner than parchment. Its 'glory' is a magic effect and is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sacred-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sacred cloak"
+ }
+}

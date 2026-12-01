@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A large red deer stag, side view, reddish-brown coat, shaggy darker neck mane, cream rump, wide twisted many-tined antlers, head held high, low-poly, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "run",
+    "attack_gore"
+   ],
+   "colours": [
+    "rust red-brown",
+    "dark brown",
+    "bone antler",
+    "cream rump"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "large red deer",
+    "names": [
+     "A large red deer"
+    ],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A great male deer with reddish hair and twisted antlers stands here proudly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "Use the antlered stag body, larger, with a reddish-brown coat and a thicker neck mane. Give it wide, twisted, many-tined antlers. It stands proud with head high.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "812b7d370d27",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great male deer with reddish hair and twisted antlers stands here proudly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names a great male with reddish hair and twisted antlers. The doe-like deer body should give way to a recoloured stag."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-red-deer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large red deer"
+ }
+}

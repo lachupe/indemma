@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of thick hardened leather gloves laid flat, side by side, top view, plain background. Stiff fingers, short flared cuffs, raised thicker panels over the knuckles and backs of the hands, plain stitching. Dark brown leather with tan worn edges.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)",
+     "bree guard (man)",
+     "dwarven miner (dwarf)",
+     "elven ranger (elf)",
+     "faldor the weaponsmith (?)",
+     "gildor the blacksmith (?)",
+     "tall, muscular blacksmith (?)",
+     "weaponsmith (?)"
+    ],
+    "description": "These gloves are crafted from tough, inflexible leather, designed to provide significant protection. The rigid material ensures durability, though at the cost of some dexterity.",
+    "key": "pair of rigid leather gloves",
+    "keywords": [
+     "gloves",
+     "leather",
+     "rigid"
+    ],
+    "names": [
+     "a pair of rigid leather gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of gauntlet-like gloves of thick, hardened leather with short flared cuffs. The leather is stiff and holds its shape, with heavier panels over the backs of the hands and knuckles. They are plainly stitched and worn smooth at the fingertips.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c905b34db0a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These gloves are crafted from tough, inflexible leather",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes tough, inflexible protective leather gloves. They are worn by smiths, guards and miners, so they are a common make, and nothing is shown for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-rigid-leather-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of rigid leather gloves"
+ }
+}

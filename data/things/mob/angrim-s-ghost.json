@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A translucent hazy grey ghost of a gaunt man, hollow cheeks, long tattered tunic and ragged cloak, lower body fading into wisps of grey mist, floating, arms hanging, all in ash and smoke grey, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw",
+    "drift"
+   ],
+   "colours": [
+    "ash grey",
+    "smoke grey",
+    "faded slate"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "angrim's ghost",
+    "names": [
+     "Angrim's ghost"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "The hazy grey shadow of a long-dead man floats in the air."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Weathertop"
+    ]
+   },
+   "look": "The Ghost body reshaped as a long-dead man: a hazy grey translucent figure with a hollow-cheeked face. He wears the tatters of an old long tunic and cloak. His lower body thins into ragged mist, and he floats above the ground. Colour is all ash and smoke grey, with no glow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "747b6aab2019",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hazy grey shadow of a long-dead man floats in the air.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room describes a hazy grey shadow of a long-dead man floating in the air. The name-matched Ghost body fits, but it needs a man's shape and an ash-grey colouring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:angrim-s-ghost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "angrim's ghost"
+ }
+}

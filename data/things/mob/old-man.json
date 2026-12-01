@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A thin slightly bent old man, wispy grey hair, white stubble, faded black shirt, earth brown wool trousers, striped tan leather belt, worn shoes, twig broom in hands, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "lean",
+   "carries": [
+    "twig broom"
+   ],
+   "clips": [
+    "work",
+    "sweep"
+   ],
+   "colours": [
+    "faded black",
+    "earth brown",
+    "tan leather",
+    "ash grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.68,
+   "input": {
+    "key": "old man",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This old man is a bit slow on his feet, but still seems to get around quite well.",
+     "gear": [
+      "a black shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a striped leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "An old man",
+     "an old man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An old man is walking around, cleaning up."
+    ],
+    "zones": [
+     "Bree",
+     "Fangorn",
+     "Fornost"
+    ]
+   },
+   "look": "A thin, slightly bent old Bree-man with white stubble and wispy grey hair. He wears a black shirt, brown wool trousers and a striped leather belt. He carries a twig broom and moves slowly but steadily as he sweeps.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4c7f6f024677",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This old man is a bit slow on his feet",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is old and cleaning up, in a black shirt, brown trousers and a striped belt. The youthful adventurer model does not fit, so an old sweeper is made new."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old man"
+ }
+}

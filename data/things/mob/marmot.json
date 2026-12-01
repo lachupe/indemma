@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A marmot, side view, full body. Plump round body on short legs, coarse brown fur greying at the tips, blunt head, small round ears, large yellowish front teeth, short bushy coarse tail. Low-poly, muted earth tones, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "hide",
+    "stand_upright"
+   ],
+   "colours": [
+    "earth brown",
+    "tawny grey",
+    "dull yellow teeth",
+    "dark brown paws"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.25,
+   "input": {
+    "key": "marmot",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It looks like a peaceful creature. Brown fur covers its body and its tail is bushy and coarse. Its large teeth remind\nyou of a beaver, but it lacks the characteristic long, flat tail. It seems to like ducking in and out of rock crevices.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "a marmot"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A plump, short-legged rodent covered in coarse brown fur, with a blunt head, small round ears and large yellowish front teeth. Its tail is short, bushy and coarse, not flat like a beaver's. Use the Rat body made stouter and rounder, recoloured brown, with a shorter bushy tail.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e2a56e9c28bd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Brown fur covers its body and its tail is bushy and coarse. Its large teeth remind\nyou of a beaver",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives brown fur, a bushy coarse tail and beaver-like teeth. The Rat body is close enough once it is thickened and given a bushier tail."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:marmot",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "marmot"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "implied",
+   "brief": "A wild rabbit crouching, side view, full body, plain background. Matted scruffy grey-brown fur, long ears, wide staring eyes, white foam at the mouth, pale belly. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "hop"
+   ],
+   "colours": [
+    "grey-brown",
+    "dirty white foam",
+    "pale belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "rabid rabbit",
+    "names": [
+     "A rabid rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A rabid rabbit is here, frothing at the mouth."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A brown wild rabbit with matted, scruffy fur, wide eyes and pale foam at its mouth. It crouches tense.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5cacd16418a4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A rabid rabbit is here, frothing at the mouth.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today the client draws a rat, which is the wrong body. The room line asks for a frothing rabbit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rabid-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rabid rabbit"
+ }
+}

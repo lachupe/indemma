@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "numenorean--mage--male--02",
+  "race": "numenorean",
+  "subrace": "",
+  "sex": "male",
+  "class": "mage",
+  "variation": 2,
+  "style": "",
+  "image": "assets/ui/avatars/numenorean/mage/male-02.png"
+}

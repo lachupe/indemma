@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall slender birch tree with a faintly living form, full figure, side view, plain background. White bark with dark horizontal marks, thin drooping branches, a light crown of small pale green leaves, roots spread at the base. Muted colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "birch white",
+    "charcoal bark marks",
+    "pale green",
+    "olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 5.0,
+   "input": {
+    "key": "tall birch",
+    "names": [
+     "A tall birch"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A tall birch is here, watching over the landscape."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "The treant body with its colours changed to a birch: a slender white trunk with dark horizontal marks and a light crown of small pale green leaves. It stands tall and watchful over the land.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "af2eafecda88",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall birch is here, watching over the landscape.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A birch needs white bark, which the generic treant model does not show, so only its colours need changing. Silver birches belong to Fangorn's Derndingle."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-birch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall birch"
+ }
+}

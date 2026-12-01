@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft cloth jester's cap, side view, plain background. It is made of velvet panels in faded red, mustard yellow and dull green. Several long tube-like cloth strands hang down from the crown, each ending in a small round brass bell. Plain, soft and slightly worn.",
+   "category": "clothing",
+   "colours": [
+    "faded red",
+    "mustard yellow",
+    "dull green",
+    "dull brass"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The exact colours are not named; only 'bright and cheerful' is stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "Made of fine velvet and cotton, this cap boasts bright and cheerful colours. From its top, several long, tube-like strands of cloth dangle, and upon each a single bell has been fastened. Called the liripipe in some cultures, this is surely only for jesters and fools.",
+    "identify": "clothing",
+    "key": "jester's cap",
+    "keywords": [
+     "liripipe",
+     "cap",
+     "jester"
+    ],
+    "names": [
+     "a jester's cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A soft cap of velvet and cotton in faded motley panels. Several long tube-like cloth strands hang from its crown. A small round bell is fastened at the end of each strand. It is seasoned, and its colours are a little worn.",
+   "material": [
+    "velvet",
+    "cotton",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "50d0a2679410",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "From its top, several long, tube-like strands of cloth dangle, and upon each a single bell has been fastened.",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.22,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text names a velvet and cotton cap with several dangling liripipe strands, each ending in a bell. Its bright colours are muted to suit the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jester-s-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jester's cap"
+ }
+}

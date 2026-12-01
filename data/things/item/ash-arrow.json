@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A single arrow laid flat, side view, plain background. A slender straight shaft of light brown ash wood with visible fine grain, plain grey feather fletching at one end and a small iron point at the other. Clean and simple.",
+   "category": "weapon",
+   "colours": [
+    "light ash brown",
+    "grey",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fletching and head are not described."
+   ],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "very little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "damage": 6,
+    "description": "This fine arrow has been made from light ash-wood, well renowned for its qualities of durability and strength.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "ash arrow",
+    "keywords": [
+     "arrow",
+     "ash",
+     "missile"
+    ],
+    "names": [
+     "an ash arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 6
+   },
+   "kit": "missile",
+   "look": "A fine, straight arrow of light ash wood with a slender shaft. It has a plain fletching and a small iron head. It is clean and well made.",
+   "material": [
+    "wood",
+    "iron",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "274cce941537",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from light ash-wood",
+   "shown": "on back",
+   "size_m": [
+    0.85,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text only names a fine arrow of ash wood, so the stock missile kit is enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ash-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ash arrow"
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "A huge tarantula, side view, full body, plain background. Thick dark brown body covered in coarse hair, eight stout hairy legs with tan bands at the joints, short heavy black fangs, front legs raised. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "rear_up"
+   ],
+   "colours": [
+    "dark brown",
+    "umber",
+    "dusty tan",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "huge tarantula",
+    "names": [
+     "A huge tarantula"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A huge, poisonous tarantula extends her legs to you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A huge hairy tarantula with a thick dark brown body furred with coarse hair and eight stout hairy legs with paler bands at the joints. The fangs are short and heavy.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "54a544f2a7a1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge, poisonous tarantula extends her legs to you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Spider model fits the body. It needs the hairy brown tarantula look and a larger size for 'huge'."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-tarantula",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/huge-tarantula-model",
+   "sha256": "1e70ea72eda9ece2198acaff590e320d6554b35415d790be2d850d7a804ed694",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge tarantula"
+ }
+}

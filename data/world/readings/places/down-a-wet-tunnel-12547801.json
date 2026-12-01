@@ -1,0 +1,182 @@
+{
+ "prompt": "pr-1",
+ "place": "down-a-wet-tunnel-12547801",
+ "space": "space:down-a-wet-tunnel",
+ "bundle_hash": "c9d404a8b8bd",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined stone cottage on a small hill hides a secret trapdoor in its floor; a ladder leads down to an old storage cavern with a dug damp cave to the north and a spider lair behind webs to the west. From the cavern a mud tunnel shored with rotten timber runs down southward into flooded sludge, then climbs steeply south to a muddy cave whose grassy, rooty incline lets one crawl up and out onto the rolling hills.",
+ "kind": "cellar and tunnel",
+ "rooms": [
+  {
+   "key": "mume:9901841",
+   "name": "Dilapidated Cottage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small cottage has not seen"
+  },
+  {
+   "key": "mume:13002414",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a small ladder leads up towards the ceiling"
+  },
+  {
+   "key": "mume:11831921",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Dug from the moist earth"
+  },
+  {
+   "key": "mume:3086351",
+   "name": "Spider Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Darkness besieges this cave"
+  },
+  {
+   "key": "mume:13851423",
+   "name": "Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The walls, ceiling and floor are all"
+  },
+  {
+   "key": "mume:1338011",
+   "name": "Down a Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "There is no hint of fresh air"
+  },
+  {
+   "key": "mume:3306464",
+   "name": "Down a Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "trickles down the walls and through the ceiling"
+  },
+  {
+   "key": "mume:6128862",
+   "name": "Steep Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "dead silence of this slimy passage"
+  },
+  {
+   "key": "mume:7268974",
+   "name": "Muddy Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the stale air of this muddy tunnel"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13002414",
+   "exit": "up",
+   "to": "mume:9901841",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a small ladder leads up towards the ceiling"
+  },
+  {
+   "from": "mume:13851423",
+   "exit": "up",
+   "to": "mume:13002414",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "upwards traces of limestone lead on"
+  },
+  {
+   "from": "mume:1338011",
+   "exit": "north",
+   "to": "mume:13851423",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "descends deeper into the mirk to the south"
+  },
+  {
+   "from": "mume:3306464",
+   "exit": "south",
+   "to": "mume:6128862",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "descends sharply towards the north"
+  },
+  {
+   "from": "mume:6128862",
+   "exit": "up",
+   "to": "mume:7268974",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The ground here rises sloping upwards"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a small ladder leads up towards the ceiling",
+   "descends deeper into the mirk to the south",
+   "descends sharply towards the north",
+   "leads to an opening one might be able"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9901841",
+   "exit": "west",
+   "to": "Short Incline",
+   "what": "the cottage's door onto the hill at whose base it stands"
+  },
+  {
+   "room": "mume:7268974",
+   "exit": "up",
+   "to": "Rolling Hills",
+   "what": "a crawl-hole at the top of a mud and root incline"
+  }
+ ],
+ "doubts": [
+  "The cottage's roof is 'filled with large holes that allow rain and snow to fall inside' yet the room is NO_SUNDEATH; it is drawn roofed, and the drawing may show the holes without letting the sun in.",
+  "The Cavern is a dug storage room under the cottage reached by a ladder through a hidden floor-door; it is written under_rock hewn, and the drawing should keep it directly under the house.",
+  "Whether the way up from the Wet Tunnel to the Cavern is a slope (written along, bearing north by the tunnel's line) or a short shaft is not said; a second look should decide.",
+  "How deep the tunnel sinks south of the Wet Tunnel is not given; levels -3 for the two 'Down a Wet Tunnel' rooms and -2/-1 for the climb back to the Muddy Cave are an order only, and the depth of the cellar under the cottage is open too.",
+  "Spider Cave's text says nothing of how it was made; it is written natural, but it may be dug like the Damp Cave beside it.",
+  "The found layer counts all nine rooms underground and calls the place a cave, but the cottage is a built room on the surface, standing on the hill's ground, not under rock."
+ ]
+}

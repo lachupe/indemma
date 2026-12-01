@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Lean swarthy man with black hair, fur-trimmed hood, rough wool tunic under a hide vest, wrapped leggings, short bow, quiver and a hunting spear. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "short bow",
+    "hunting spear"
+   ],
+   "clips": [
+    "attack_bow",
+    "sneak"
+   ],
+   "colours": [
+    "tawny hide",
+    "peat brown",
+    "undyed wool",
+    "grey fur"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "dunlending hunter",
+    "names": [
+     "A Dunlending hunter"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending hunter is here, stalking his prey."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion"
+    ]
+   },
+   "look": "A lean, swarthy, dark-haired hunter in rough wool and hides, with a fur-trimmed hood. He carries a short bow and a hunting spear and moves in a crouching stalk. Recolour the poacher into Dunland wool and hide.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b8a94f7241c7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stalking his prey",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is stalking his prey, which suits the poacher body. Dunlending wool and furs set the colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-hunter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending hunter"
+ }
+}

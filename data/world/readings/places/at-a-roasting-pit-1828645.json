@@ -1,0 +1,118 @@
+{
+ "prompt": "pr-1",
+ "place": "at-a-roasting-pit-1828645",
+ "space": "space:at-a-roasting-pit",
+ "bundle_hash": "bcfa1741ce3c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hunters' camp on the open grass: a wide sandy pit with a burnt-out roasting fire, wooden stairs up its slope to a hillock north of it, where a crude log outlook stands. A ladder of about a dozen feet climbs from the foot of the stand to its open timber platform, roofless and under the sky, with a wide view over the grasslands.",
+ "kind": "lookout",
+ "rooms": [
+  {
+   "key": "mume:11186704",
+   "name": "At a Roasting Pit",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "broken by a wide, sandy pit"
+  },
+  {
+   "key": "mume:3680276",
+   "name": "Outlook in the Plains",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "seemingly highest hillock anywhere within several miles"
+  },
+  {
+   "key": "mume:12630875",
+   "name": "Up in the Outlook Post",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "There is no ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11186704",
+   "exit": "up",
+   "to": "mume:3680276",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "wooden stairs to make climbing up and down"
+  },
+  {
+   "from": "mume:3680276",
+   "exit": "up",
+   "to": "mume:12630875",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the ladder leading up from view"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "wooden stairs to make climbing up and down",
+   "the sand-covered slope easier",
+   "the ladder leading up from view",
+   "only about a dozen feet high"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11186704",
+   "exit": "south",
+   "to": "Dusty Plains",
+   "what": "the open grass round the pit's rim"
+  },
+  {
+   "room": "mume:11186704",
+   "exit": "east",
+   "to": "Paths in the Grass",
+   "what": "the open grass round the pit's rim"
+  },
+  {
+   "room": "mume:11186704",
+   "exit": "west",
+   "to": "A Lonely Mound in the Grassy Fields",
+   "what": "the open grass round the pit's rim"
+  },
+  {
+   "room": "mume:3680276",
+   "exit": "north",
+   "to": "A Meadow of Flowers",
+   "what": "the open hillock sloping down to a meadow"
+  },
+  {
+   "room": "mume:3680276",
+   "exit": "east",
+   "to": "Fields of Tall Grasses",
+   "what": "the open hillock sloping down into tall grass"
+  },
+  {
+   "room": "mume:3680276",
+   "exit": "west",
+   "to": "Rolling Plains",
+   "what": "the open hillock sloping down to the plains"
+  }
+ ],
+ "doubts": [
+  "Up in the Outlook Post has terrain INDOORS but its text says there is no ceiling and it is SUNDEATH: draw it as an open timber platform on posts, not a roofed room.",
+  "Neither text gives how deep the pit is or how far the hillock rises above it; the stairs up the sand slope were taken as one storey, and a second look should check whether it is only a step.",
+  "The outlook was put north of the pit from the dirt path that leads from the north to the pit's edge where the stairs are, and MMapper's cell agrees; the stairs' side is not stated outright.",
+  "MMapper's sheet draws the platform over the pit's cell (460,-153) rather than over the outlook's (460,-152); the drawing should stack the platform over Outlook in the Plains.",
+  "Outlook in the Plains is natural ground on a hillock at the foot of a built log stand; whether its cell should be drawn with the stand's timbers (built) is left to the drawing."
+ ]
+}

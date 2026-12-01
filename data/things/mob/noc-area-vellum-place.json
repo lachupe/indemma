@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "guess",
+   "brief": "A tall gaunt nobleman standing in neutral A-pose, full body, plain background. Unshaven tired face, dark hair, grey eyes. Torn and dirty dark green tunic over a grey linen shirt, worn brown leather belt, ragged grey breeches, scuffed boots. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "follow",
+    "talk"
+   ],
+   "colours": [
+    "faded dark green",
+    "dirty grey",
+    "worn leather brown",
+    "undyed linen"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The key names a place rather than a mob, so it may need no model at all.",
+    "The prisoner's people are not given."
+   ],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "key": "noc area vellum place",
+    "names": [
+     "NOC area vellum place"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "vellum scroll. mume , smob , gear , pve mobs/noc_area_vellum_place.txt",
+     "location": "2s 4w d e open stonetrap d from NOC crossing.",
+     "strategy": "First kill mountain troll on stonetrap. Go down, nuke /flee ologs to the west. Get green iron key from the corpse of one of them, unlock/open prisondoor and go n. (Note: If the key does not load, which sometimes happens, prisondoor is breakable/bashable.) If there is popped noble prisoner (not just prisoner!), beckon him. Lead him outside prison, then he gives you vellum scroll as revard for saving his life. Of course noble will follow whitie only - orcs/etc can't take scroll in this place even if they kill prisoner. Note that the scroll may be obtained by BNs with charm. Charm the noble prisoner, and lead him outside. Seems to not be possible anymore for BNs to charm noble prisoner. ![ CW M"
+    }
+   },
+   "look": "Drawn as the noble prisoner held in the troll-guarded cells. He is a tall nobleman, gaunt from captivity, unshaven, in a once-fine dark green tunic now torn and filthy. He wears no weapon, his wrists are chafed, and he still holds himself proudly.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "84acfe05a56c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "This entry is a quest place, not a creature; the only person in it to draw is the noble prisoner who gives the vellum scroll, and the Blacksmith placeholder fits nothing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:noc-area-vellum-place",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "noc area vellum place"
+ }
+}

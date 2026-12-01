@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain iron key laid flat, round loop handle, straight shaft, simple toothed bit, slightly nicked edges, dull worn grey iron, side view, plain light background.",
+   "category": "tool",
+   "colours": [
+    "dull iron grey",
+    "dark brown grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This key is unremarkable and made of iron, with a utilitarian design and a simple, worn appearance. Its edges are slightly nicked from use, and it lacks any distinguishing marks or embellishments.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "key",
+    "keywords": [
+     "key"
+    ],
+    "names": [
+     "a key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A plain iron key with a ring bow, a straight shaft and a simple toothed bit. It has no marks or decoration. The edges are slightly nicked and the iron is dulled by use.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e3dbab69e9e3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "unremarkable and made of iron, with a utilitarian design and a simple, worn appearance",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.03,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes an unremarkable, worn, nicked iron key. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "key"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:wooden-pier",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 7080084,
+   "file": "Meshy_AI_Wooden_Pier_1010100849_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-c/Wooden_Pier.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "045e912bc41c44e8c63ce1231d759fe9",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "A landing's planks (props kind \"landing\", beside the plank pile)."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

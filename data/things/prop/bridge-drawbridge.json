@@ -1,0 +1,57 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Drawbridge. A castle's lowered drawbridge over its dike or ravine: the Old Castle at Fornost (3986) and the rotten, broken Decaying Drawbridge (116934).",
+   "category": "prop",
+   "colours": [
+    "dark timber",
+    "iron straps"
+   ],
+   "condition": "old",
+   "culture": "Men of Arnor",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "116934": "Decaying Drawbridge: \"These are the remains of what must have once been a mighty drawbridge, spanning the ravine below where the fast river flows.\"",
+     "3986": "On the Castle's Drawbridge: \"You are on a small drawbridge that can take you into the black gap where the gates of the castle once were.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind drawbridge)",
+   "look": "A castle's lowered drawbridge over its dike or ravine: the Old Castle at Fornost (3986) and the rotten, broken Decaying Drawbridge (116934).",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "You are on a small drawbridge that can take you into the black gap where the gates of the castle once were.",
+   "shown": "2 rooms: On the Castle's Drawbridge 3986, Decaying Drawbridge 116934",
+   "size_m": [
+    16.0,
+    6.0,
+    1.0
+   ],
+   "v": "hand-1",
+   "why": "Today: drawbridge; drawbridge:rotten. Covers the words: yes. Drawn as its own build, sound or rotten."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-drawbridge",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

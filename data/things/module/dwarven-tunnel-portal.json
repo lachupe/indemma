@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A Dwarven tunnel portal standing free as a wall piece: a squat block of close-fitted dark grey dressed granite, 5 m wide, 4 m tall and 1.5 m deep, flat cut at the back and bottom where it joins a mountain. In its middle a square-headed opening 2.5 m wide and 2.5 m tall, framed by two massive plain square piers and a deep stepped lintel with one band of angular knot-work and a few short rune notches (not letters). Straight, sharp edges, nothing rounded, no door leaves, no gems, no glow. Beyond the opening a dark rectangular tunnel mouth, plain. Grey granite worn pale at the edges, a little moss in the joints. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Dwarven",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 plan model D (waited behind the 450-credit stop); FEAT.178 row \"tunnel mouth frame\"; mines and halls of the Blue Mountains, Moria outer ways",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, 7.1 (30) or t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The one tunnel look the first render did not make: a built, dressed-stone mouth for a mine or hall that is not a hewn doorway in a cliff."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-tunnel-portal",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-dwarven-tunnel-portal",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4e5-5d7c-77fc-8e51-7bd8a9ed5e61",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2906276,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-dwarven-tunnel-portal",
+   "md5": "6d434e50f70aed6feb5cac930a5972f5",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; reads as a door frame from the front; from the side a squat block with a flat top slab, so set it into a mountain face (back flat), not free-standing; 3169 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/dwarven-tunnel-portal",
+   "sha256": "2156766fa10f188e9e9f9c2fb287e3baefac6a3d77d6f41cefac05bed5559a50",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

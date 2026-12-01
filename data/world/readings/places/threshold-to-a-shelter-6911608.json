@@ -1,0 +1,91 @@
+{
+ "prompt": "pr-1",
+ "place": "threshold-to-a-shelter-6911608",
+ "space": "space:threshold-to-a-shelter",
+ "bundle_hash": "1a1ba9b6c180",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "A small, patched wooden shelter tucked into the floor of a narrow, earth-walled dale. From the Narrow Dale a walker passes under a long wooden porch roof to an oaken door and into the shelter, then climbs through a door to its decaying roof. The roof's northern end lies under the open sky, and a ladder there, set against the dale's north wall, leads up to the dry grass fields above.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:13849868",
+   "name": "Threshold to a Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "block any sunlight or rough weather from entering"
+  },
+  {
+   "key": "mume:10753931",
+   "name": "A Reconstructed Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Large sheets of wood cover the floor"
+  },
+  {
+   "key": "mume:3589365",
+   "name": "On a Decaying Roof",
+   "setting": "ravine",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Looking down from the roof, a rocky dale"
+  },
+  {
+   "key": "mume:15147041",
+   "name": "On a Decaying Roof",
+   "setting": "ravine",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "no visibility to the fields above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10753931",
+   "to": "mume:3589365",
+   "exit": "up",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "This roof covers a very old structure"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "This roof covers a very old structure",
+   "Looking down from the roof",
+   "A ladder is set against the northern wall of the dale"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13849868",
+   "exit": "south",
+   "to": "Narrow Dale",
+   "what": "the open south end of a roofed wooden porch, onto the dale floor"
+  },
+  {
+   "room": "mume:15147041",
+   "exit": "up",
+   "to": "Dried Sea of Grass",
+   "what": "a ladder against the dale's north wall, up to a grassy ledge"
+  }
+ ],
+ "doubts": [
+  "The southern roof room (mume:3589365) is flagged NO_SUNDEATH although it is a rooftop and its northern twin is SUNDEATH. It is drawn as a ravine, a roof deep in the walled dale. Its fingerprint key suggests the flag may be a default rather than a measurement, so a second look should confirm the sun there.",
+  "Both roof rooms carry terrain INDOORS, but their text puts the walker on top of the roof in the dale, under the sky. The text was followed over the terrain symbol.",
+  "Ravine was chosen over outdoor_slope for the roof rooms because the dale's high earth walls shut out the view ('no visibility to the fields above'). The roof itself slants steeply to the west, which could argue for a slope.",
+  "The up exit from the shelter is a door. It may be the tarp-covered gaping hole in the roof rather than a hatch or ladder, but neither text says what the climb is.",
+  "The ladder up to the Dried Sea of Grass rises from the dale floor against its north wall, so the fields lie well above the roof. Its height is not stated."
+ ]
+}

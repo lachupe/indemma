@@ -1,0 +1,42 @@
+{
+ "prompt": "pr-1",
+ "place": "cave-7478927",
+ "space": "space:cave-6",
+ "bundle_hash": "da8022f64514",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A bear's den in the cliff north of a trail: one small hole, once clawed out of the rock by other creatures, with bones and torn clothes on the floor.",
+ "kind": "den",
+ "rooms": [
+  {
+   "key": "mume:8258318",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "only a small hole in the cliff"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "only a small hole in the cliff",
+   "once clawed in the rock"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8258318",
+   "exit": "south",
+   "to": "Trail under the Cliffs",
+   "what": "the entrance of the cave in the cliff face north of the trail, behind a door"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS; the text says a hole in a cliff 'clawed in the rock', so it is read as under rock and hewn (cut by claws), not as a building.",
+  "The trail outside calls it 'a larger cave' and the room 'only a small hole': the room's own word is taken."
+ ]
+}

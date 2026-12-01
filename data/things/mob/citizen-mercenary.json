@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "guess",
+   "brief": "Hired sword man, full body, neutral A-pose, plain background. Brown hair, stubble, hard weathered face. Faded green padded wool gambeson, dark leather bracers and belt, brown trousers, worn boots. Plain dull iron sword sheathed at the hip. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "brown wool",
+    "dark leather",
+    "dull iron",
+    "faded green"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.76,
+   "input": {
+    "key": "citizen mercenary",
+    "names": [
+     "A citizen mercenary"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A citizen-mercenary is here, waiting for a job."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Tharbad"
+    ]
+   },
+   "look": "A hard-faced townsman-for-hire with brown hair and stubble, broad and practical. He wears a padded wool gambeson, leather bracers, a plain belt with a sword, and worn boots. He waits leaning on the sword's pommel.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f738a12ed9f1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A citizen-mercenary is here, waiting for a job.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a citizen hired out for jobs. The Paladin's shining armour is too grand for him, so he needs a plain padded townsman-fighter."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:citizen-mercenary",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/citizen-mercenary-model",
+   "sha256": "fc3c200a6e81af1778f7568499dcc10432c3cfb61eb8f18ca224488b004fd8cc",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "citizen mercenary"
+ }
+}

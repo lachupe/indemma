@@ -1,0 +1,109 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-tunnel-13413420",
+ "space": "space:narrow-tunnel-3",
+ "bundle_hash": "01c05c1b1f14",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A troll lair under the rocky cliffs east of the plain. Behind a heavy boulder a narrow, twisting tunnel ends at a dark hole one drops down into a worn rock tunnel; from there a hole leads up into the trolls' filthy cavern with its giant furniture, and behind a hidden rockwall a tall rocky cave and a boulder-strewn cavern climb to a ledge and a boulder that open onto a stony clearing above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10636846",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a twisted tunnel runs towards the darkness"
+  },
+  {
+   "key": "mume:2613145",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A windy, dark tunnel shrivels inside the ground"
+  },
+  {
+   "key": "mume:1515442",
+   "name": "Deep inside the Ground",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A wide cavern opens up in the underground"
+  },
+  {
+   "key": "mume:6534032",
+   "name": "Rocky Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A round, rocky cave rises up"
+  },
+  {
+   "key": "mume:3553754",
+   "name": "End of a Rocky Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cavern is filled with large, grey rocks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10636846",
+   "exit": "down",
+   "to": "mume:2613145",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a dark hole leading down"
+  },
+  {
+   "from": "mume:2613145",
+   "exit": "up",
+   "to": "mume:1515442",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "via a dark hole in the floor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a dark hole leading down",
+   "via a dark hole in the floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10636846",
+   "exit": "west",
+   "to": "Rocky Area",
+   "what": "a heavy boulder closing a tunnel in the cliff"
+  },
+  {
+   "room": "mume:3553754",
+   "exit": "up",
+   "to": "End of the Path",
+   "what": "the cave ascends to a ledge and a massive boulder"
+  }
+ ],
+ "doubts": [
+  "The hole down from the Narrow Tunnel has no way back up, so it is read as a one-way drop; its depth is not given and a second look should check whether a storey is right.",
+  "Deep inside the Ground is set at the same level as the Narrow Tunnel only because it lies one hole above the Underground Tunnel; the text does not say how it stands against the entrance.",
+  "The Narrow Tunnel, with odd tracks on an earth floor in a troll lair, may be dug rather than natural; the text does not say.",
+  "End of a Rocky Cavern ascends to the ledge and boulder of its up exit, so the way out may be a slope rather than a shaft, and no text gives the side it climbs towards."
+ ]
+}

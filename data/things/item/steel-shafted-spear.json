@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A spear 1.5 metres long, laid flat, side view, plain background. The shaft is a plain round rod of dull grey steel. The head is a long broad leaf-shaped blade of dark blackened iron, joined to the shaft with a rough lumpy weld. Unpolished surface with forge scale, hammer marks and faint rust. Crude and heavy.",
+   "category": "weapon",
+   "colours": [
+    "dull steel grey",
+    "blackened iron",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The crude dark work could be orcish, but no carrier or maker is named."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "awful",
+     "condition": "neglected",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.7,
+    "description": "This spear is five feet in length, and the shaft is composed entirely of steel. The head is long and broad and composed of a dark metal. The metal of the head was fused to the shaft with a great amount of heat and force. The spear was never refinished or polished, making the weapon crude looking, but very effective.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "steel-shafted spear",
+    "keywords": [
+     "spear",
+     "steel-shafted",
+     "steel",
+     "stweapon"
+    ],
+    "names": [
+     "a steel-shafted spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 173
+   },
+   "kit": "spear",
+   "look": "A five-foot spear whose shaft is a solid rod of plain steel. It carries a long, broad head of darker metal, fused roughly to the shaft. The forge scale and hammer marks were never polished away, so it looks crude and heavy.",
+   "material": [
+    "steel",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3b4c99863076",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the shaft is composed entirely of steel",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The all-steel shaft and the dark, crudely fused head set it apart from the wooden stock spear. Its unfinished, hammered look is kept as described."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-shafted-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel-shafted spear"
+ }
+}

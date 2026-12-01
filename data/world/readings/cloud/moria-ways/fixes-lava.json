@@ -1,0 +1,170 @@
+[
+ {
+  "item": "C069",
+  "from": "mume:7291666",
+  "exit": "west",
+  "to": "mume:2400749",
+  "fix": "Lower Pool of Lava (7291666, and Pool of Lava 52190 west of the hall) from Pandora (329,-75,-116) to -118, a storey under the Great Hall's platform; nothing drawn moves, since the pool is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:7291666",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     329.0,
+     -75.0,
+     -116
+    ],
+    "pandora_to": [
+     329.0,
+     -75.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C070",
+  "from": "mume:52190",
+  "exit": "east",
+  "to": "mume:2400749",
+  "fix": "Lower Pool of Lava (52190) from Pandora (327,-75,-116) to -118, a storey under the platform, with item 89; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:52190",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     327.0,
+     -75.0,
+     -116
+    ],
+    "pandora_to": [
+     327.0,
+     -75.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C071",
+  "from": "mume:15120786",
+  "exit": "north",
+  "to": "mume:3494122",
+  "fix": "Lower Pool of Lava (3494122) from Pandora (328,-73,-116) to -118, a storey under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:3494122",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     328.0,
+     -73.0,
+     -116
+    ],
+    "pandora_to": [
+     328.0,
+     -73.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C072",
+  "from": "mume:3494122",
+  "exit": "north",
+  "to": "mume:6049793",
+  "fix": "Same change as item 91: Pool of Lava (3494122) to z -118 under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:3494122",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     328.0,
+     -73.0,
+     -116
+    ],
+    "pandora_to": [
+     328.0,
+     -73.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C073",
+  "from": "mume:5383820",
+  "exit": "south",
+  "to": "mume:13184907",
+  "fix": "Lower Pool of Lava (5383820) from Pandora (330,-73,-116) to -118, a storey under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:5383820",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     330.0,
+     -73.0,
+     -116
+    ],
+    "pandora_to": [
+     330.0,
+     -73.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C074",
+  "from": "mume:14399449",
+  "exit": "south",
+  "to": "mume:5383820",
+  "fix": "Same change as item 93: Pool of Lava (5383820) to z -118; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:5383820",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     330.0,
+     -73.0,
+     -116
+    ],
+    "pandora_to": [
+     330.0,
+     -73.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ },
+ {
+  "item": "C078",
+  "from": "mume:16629133",
+  "exit": "east",
+  "to": "mume:12704281",
+  "fix": "Lower Pool of Lava (16629133) from Pandora (333,-72,-116) to -118, a storey under the Hall of Flame's platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [
+   {
+    "room": "mume:16629133",
+    "name": "Pool of Lava",
+    "pandora_from": [
+     333.0,
+     -72.0,
+     -116
+    ],
+    "pandora_to": [
+     333.0,
+     -72.0,
+     -118
+    ]
+   }
+  ],
+  "note": "The cloud session gave this fix no move, taking the pool for a deathtrap that is not drawn. It is not one: MMapper flags the room ATTENTION, not DEATHTRAP, and the client hides only flagged rooms (SpaceRules.deathtrap()); the user, 2026-10-09: \"Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are marked by mmapper.\" The move is the fix's own words: the pool a storey under the platform, z -116 to -118."
+ }
+]

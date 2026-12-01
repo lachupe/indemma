@@ -1,0 +1,693 @@
+class_name CaptureConsole
+extends RefCounted
+
+# The capture console (FEAT.355): one running client takes a queue of set-up and screenshot commands, so one boot makes
+# many pictures. Each command is a line of the `#` family; each answers one JSON line (reply()), printed with the prefix
+# "Capture: " and handed to `replied` for a live channel. Readiness comes from CaptureEvents (the engine's own state, read
+# once a frame), never from a clock; the watchdog only gives up when nothing has moved for `watchdog_seconds`.
+#
+#   #goto ROOM [toward ROOM2 SHARE]       the body in the room (map id or key); a frame of a walk toward ROOM2
+#   #cam orbit BEARING PITCH SIZE         the orbit camera (bearing in degrees, 0 north, 90 east; pitch in radians)
+#   #cam eyes BEARING [PITCH]             the character's eyes; #cam side DIR (facing a side, a little down)
+#   #cam outside DIR [DISTANCE [ASIDE]]   the eyes outside that side looking back at it; #cam overview
+#   #cam prop KIND / look DIRECTION       the eyes on the room's first prop of a kind (sign_trade) or on its way to
+#                                         another storey (FarWays: up, down)
+#   #cam high / third / first             the view modes; #cam cut on|off (the land's cut along the sight line)
+#   #hour H [MOON 0-1], #season NAME|default, #weather NAME, #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
+#   #size WxH                             the picture's size
+#   #shot NAME [ui] [png|jpg [QUALITY]] [crop X Y W H]   waits for settled (`ui`: only for the interface's laid-out
+#                                         frame, ui_settled), then saves under the output folder
+#   #view NAME:ROOM:CAMERA:...            one view spec (name:room:camera:...): goto, camera and shot
+#   #wait EVENT [EVENT ...] [TIMEOUT]     until each event fired after the last command; #wait frames N
+#   #on EVENT COMMAND                     a command run when the event fires; #on clear
+#   #hud hide|show                        the interface's layers; #echo TEXT; #stay; #quit
+#   #open inventory|map|zone KEY|shop KEEPER|guild KEEPER|settings [TAB]|room details|keys|menu (the Game menu)|program
+#                                         (the data collection program's dialog)
+#   #close all                            every open dialog (DialogStack) and window (AcceptDialog, popups), the large
+#                                         map, the trade windows
+#   #mobs theory|off                      Game > Mobs where they belong (RoomMobs) on or off
+#   #ground NAME[, NAME ...]|off          what lies in the room, as MMapper.Room.Contents names it (the heap, its pictures,
+#                                         the fixtures), laid again after every #goto/#view until #ground off (FIX.347)
+#   #profile NAME|FOLDER                  play that profile (a folder is copied into user://profiles first)
+#   #feed FILE                            MUME/MMapper packages ([name, payload], a JSON list or one a line) into the
+#                                         offline link only (tools/capture_console.gd --offline-link; the game then acts as
+#                                         with a character in it: no theory mobs, the game's clock over #hour)
+#   #discovery on|off                     the profile's Discovery mode
+#   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
+#   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
+#
+# Not yet (FEAT.355's later steps): #clock, #anim.
+
+signal replied(line: String)
+
+const PREFIX: String = "Capture: "
+const SIDES: Array[String] = ["north", "east", "south", "west"]
+## How many times #shot draws a near-black picture again and the frames before each.
+const BLACK_RETRIES: int = 4
+## FEAT.381: under a fixed step (--fixed-fps) a #shot snaps the camera onto its target and waits until the engine's
+## frame count is a multiple of this; the runner makes shader TIME wrap at the same period, so two runs shoot at the same
+## shader time (water, sway) and the same frame-indexed shadow noise (240 is a multiple of 16), though each needed
+## another number of frames to settle. 240 frames are 8 s at 30 fps.
+const SHOT_ALIGN_FRAMES: int = 240
+const BLACK_WAIT_FRAMES: int = 90
+
+var app: MapExplorer
+var tree: SceneTree
+var events: CaptureEvents
+## Where #shot writes; nothing is written anywhere else.
+var out: String = ""
+## Seconds with nothing moving before a wait gives up and says what is still busy.
+var watchdog_seconds: float = 120.0
+## #stay asked: a script's end does not quit.
+var stay: bool = false
+## #quit asked.
+var quit_asked: bool = false
+var hooks: Array[Dictionary] = []
+var _hooked: Array[String] = []
+var _id: int = 0
+var _spots: Dictionary = {}
+## #doors open asked: each #shot opens the doors of the rooms built since.
+var doors_open: bool = false
+## The run has a fixed step (--fixed-fps), set by the runner: shots are aligned to SHOT_ALIGN_FRAMES.
+var fixed_step: bool = false
+## #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump (tools/lib/capture_looks.gd).
+var looks: CaptureLooks
+## #ground's objects ({"name": ...} rows), laid in every room the body is set down in; empty for none.
+var _ground_rows: Array = []
+
+func _init(explorer: MapExplorer, scene_tree: SceneTree, folder: String) -> void:
+	app = explorer
+	tree = scene_tree
+	out = folder
+	events = CaptureEvents.new(app)
+	looks = CaptureLooks.new(app)
+	events.fired.connect(_on_event)
+	tree.process_frame.connect(events.poll)
+	# Polled only while the game stands: a test frees its explorer, and the hub must not read a freed one.
+	app.tree_exiting.connect(func() -> void:
+		if tree.process_frame.is_connected(events.poll):
+			tree.process_frame.disconnect(events.poll))
+
+## Whether `line` is a command (a comment is "# " or "##" first, or empty).
+static func is_command(line: String) -> bool:
+	var text: String = line.strip_edges()
+	return text.begins_with("#") and not text.begins_with("# ") and not text.begins_with("##") and text.length() > 1
+
+## Runs one command line and returns its reply (also printed and handed to `replied`), then any hooks it fired.
+func run(line: String) -> Dictionary:
+	var result: Dictionary = await _run_one(line)
+	while not _hooked.is_empty():
+		await _run_one(_hooked.pop_front())
+	return result
+
+func _run_one(line: String) -> Dictionary:
+	_id += 1
+	var text: String = line.strip_edges()
+	var started: int = Time.get_ticks_msec()
+	var reply: Dictionary = {"id": _id, "cmd": text, "ok": true}
+	var words: PackedStringArray = text.split(" ", false)
+	var verb: String = words[0].trim_prefix("#") if not words.is_empty() else ""
+	var args: PackedStringArray = words.slice(1)
+	var error: String = ""
+	match verb:
+		"goto": error = await _goto(args)
+		"cam": error = _cam(args)
+		"hour": error = _hour(args)
+		"season": error = _season(args)
+		"weather": error = _weather(args)
+		"graphics": error = _graphics(args)
+		"size": error = _size(args)
+		"shot": error = await _shot(args, reply)
+		"view": error = await _view(args, reply)
+		"wait": error = await _wait(args, reply)
+		"on": error = _on(args, text)
+		"hud": error = _hud(args)
+		"open": error = _open(args)
+		"close": error = _close(args)
+		"mobs": error = _mobs(args)
+		"ground": error = _ground_objects(text)
+		"profile": error = _profile(args)
+		"feed": error = _feed(args)
+		"discovery": error = _discovery(args)
+		"doors": error = _doors(args)
+		"hide": error = looks.hide(args)
+		"dial": error = looks.dial(args)
+		"fine": error = looks.fine(args)
+		"water": error = looks.water(args)
+		"grid": error = looks.grid(args)
+		"accent": error = looks.accent(args)
+		"stats": await looks.stats(tree, maxi(1, int(args[0])) if not args.is_empty() else 10, reply)
+		"dump":
+			var dumped: Variant = looks.dump(args)
+			if dumped is String:
+				error = dumped
+			else:
+				reply["lines"] = dumped
+		"echo": reply["text"] = " ".join(args)
+		"stay": stay = true
+		"quit": quit_asked = true
+		_: error = "unknown command %s" % verb
+	if not error.is_empty():
+		reply["ok"] = false
+		reply["error"] = error
+	reply["ms"] = Time.get_ticks_msec() - started
+	reply["settled"] = events.summary()
+	var json: String = JSON.stringify(reply)
+	print(PREFIX + json)
+	replied.emit(json)
+	return reply
+
+func _on_event(event: String, data: Dictionary) -> void:
+	var line: Dictionary = {"event": event}
+	line.merge(data)
+	var json: String = JSON.stringify(line)
+	print(PREFIX + json)
+	replied.emit(json)
+	for hook: Dictionary in hooks:
+		if str(hook["event"]) == event:
+			_hooked.append(str(hook["command"]))
+
+## The room a command names: a map id, or a key (mume:<id>, fp:<fingerprint>), "" where there is none.
+func room_of(name: String) -> String:
+	if app.catalogue.rooms.has(name):
+		return name
+	var id: String = app.catalogue.room_of_key(name)
+	return id if app.catalogue.rooms.has(id) else ""
+
+func _goto(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#goto needs a room"
+	var id: String = room_of(args[0])
+	if id.is_empty():
+		return "no room %s" % args[0]
+	if app.first_person:
+		app.camera_controller.set_first_person(false)
+	events.room = id
+	app.navigator.confirm_room(id, true)
+	events.mark()
+	var error: String = await wait_for(["goto_done", "rooms_ready"])
+	if error.is_empty() and not _ground_rows.is_empty():
+		app.room_objects.take_contents(_ground_rows)
+	if error.is_empty() and args.size() >= 4 and args[1] == "toward":
+		error = between(id, room_of(args[2]), float(args[3]))
+		events.mark()
+	return error
+
+## The figure SHARE of the way from the room's spot to the same spot in `toward` (a frame of a walk).
+func between(here: String, toward: String, share: float) -> String:
+	if not app.window.views.has(here) or not app.window.views.has(toward):
+		return "no room %s drawn beside %s" % [toward, here]
+	if not _spots.has(here):
+		_spots[here] = app.actor.global_position
+	var from: Vector3 = _spots[here]
+	var goal: Vector3 = app.window.views[toward].global_position + (from - app.window.views[here].global_position)
+	app.actor.global_position = from.lerp(goal, clampf(share, 0.0, 1.0))
+	app.rig.follow(app.actor, true)
+	return ""
+
+func _cam(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#cam needs a mode"
+	var number: Callable = func(index: int, fallback: float) -> float:
+		return float(args[index]) if args.size() > index else fallback
+	match args[0]:
+		"orbit":
+			if app.first_person:
+				app.camera_controller.set_first_person(false)
+			app.rig.yaw = -deg_to_rad(number.call(1, 0.0))
+			app.rig.pitch = number.call(2, 0.7)
+			app.rig.camera.size = number.call(3, 46.0)
+			app.rig.settle_keep()
+		"eyes", "side":
+			var bearing: float = number.call(1, 0.0) if args[0] == "eyes" else 90.0 * SIDES.find(args[1] if args.size() > 1 else "")
+			if args[0] == "side" and (args.size() < 2 or not args[1] in SIDES):
+				return "#cam side needs north, east, south or west"
+			app.camera_controller.set_first_person(true)
+			app.fps.yaw = -deg_to_rad(bearing)
+			app.fps.pitch = number.call(2, -0.03) if args[0] == "eyes" else -0.12
+			app.fps.orient()
+		"outside":
+			if args.size() < 2 or not args[1] in SIDES:
+				return "#cam outside needs north, east, south or west"
+			var yaw: float = -deg_to_rad(90.0 * SIDES.find(args[1]))
+			var stand := Node3D.new()
+			tree.root.add_child(stand)
+			var toward := Vector3(-sin(yaw), 0.0, -cos(yaw))
+			stand.global_position = app.actor.global_position + toward * number.call(2, 7.0) + toward.cross(Vector3.UP) * number.call(3, 0.0)
+			app.camera_controller.set_first_person(true)
+			app.fps.target = stand
+			app.fps.global_position = app.fps.eye_of(stand)
+			app.fps.yaw = yaw + PI
+			app.fps.pitch = -0.08
+			app.fps.orient()
+		"prop", "look":
+			# The eyes on the first prop of a kind in the room (MapProps.mark()'s "kind", e.g. sign_trade), or on the room's
+			# way to another storey (FarWays: up, down).
+			if args.size() < 2:
+				return "#cam %s needs a %s" % [args[0], "prop kind" if args[0] == "prop" else "direction"]
+			var target: Node3D = prop_of(events.room, args[1]) if args[0] == "prop" else far_way(events.room, args[1])
+			if target == null:
+				return "no %s %s in room %s" % [args[0], args[1], events.room]
+			var to: Vector3 = target.global_position - app.actor.global_position
+			if args[0] == "look":
+				to = target.global_transform * (target.get_meta("extent") as AABB).get_center() - app.actor.global_position
+			app.camera_controller.set_first_person(true)
+			app.fps.yaw = atan2(-to.x, -to.z)
+			app.fps.pitch = -0.03
+			app.fps.orient()
+		"overview":
+			app.camera_controller.overview()
+		"high":
+			app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
+		"third":
+			app.camera_controller.set_view_mode(CameraController.THIRD_PERSON)
+		"first":
+			app.camera_controller.set_view_mode(CameraController.FIRST_PERSON)
+		"cut":
+			app.camera_controller.cut_forced = args.size() > 1 and args[1] == "on"
+		_:
+			return "no camera %s" % args[0]
+	events.mark()
+	return ""
+
+func _hour(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0].is_valid_float():
+		return "#hour needs an hour"
+	# `#hour H MOON`: the moon's light 0 to 1 (WorldClock.set_preview(): high in the south), none where not given.
+	if args.size() > 1 and not args[1].is_valid_float():
+		return "#hour's moon is a number from 0 to 1"
+	app.world_clock.set_preview(float(args[0]), float(args[1]) if args.size() > 1 else 0.0)
+	for step: int in range(3):
+		app.lighting.advance(30.0)
+	events.mark()
+	return ""
+
+func _season(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["spring", "summer", "autumn", "winter", "default"]:
+		return "#season needs spring, summer, autumn, winter or default"
+	app.world_clock.season = "" if args[0] == "default" else args[0]
+	_ground()
+	return ""
+
+## `#graphics ROW VALUE`: a Lighting row (GraphicsSettings.LIGHTING_ROWS, FEAT.373) for this run only, nothing written:
+## on/off for the switches, a number for the strength and the fill; drawn at once (MapLighting.refresh_lighting()).
+func _graphics(args: PackedStringArray) -> String:
+	if args.size() != 2:
+		return "#graphics needs a row and a value"
+	var value: Variant = args[1].to_float() if args[1].is_valid_float() else {"on": true, "off": false}.get(args[1], null)
+	if value == null or not GraphicsSettings.set_live_lighting(args[0], value):
+		return "#graphics: no row %s with the value %s (rows: %s)" % [args[0], args[1], ", ".join(GraphicsSettings.LIGHTING_ROWS)]
+	app.lighting.refresh_lighting()
+	for step: int in range(3):
+		app.lighting.advance(30.0)
+	events.mark()
+	return ""
+
+func _weather(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#weather needs a sky"
+	app.weather.set_preview(args[0], "none", "none")
+	for step: int in range(3):
+		app.lighting.advance(30.0)
+	_ground()
+	return ""
+
+## The ground cover worked through to the new season or weather: its steps run now (it is
+## worked out every few seconds and eased in otherwise).
+func _ground() -> void:
+	for step: int in range(40):
+		app.ground_cover.advance(0.25)
+	events.mark()
+
+func _size(args: PackedStringArray) -> String:
+	var parts: PackedStringArray = args[0].split("x") if not args.is_empty() else PackedStringArray()
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return "#size needs WIDTHxHEIGHT"
+	tree.root.size = Vector2i(int(parts[0]), int(parts[1]))
+	events.mark()
+	return ""
+
+func _hud(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["hide", "show"]:
+		return "#hud needs hide or show"
+	for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = args[0] == "show"
+	app.window.tooltip.visible = args[0] == "show"
+	events.ui_changed()
+	events.mark()
+	return ""
+
+func _on(args: PackedStringArray, text: String) -> String:
+	if not args.is_empty() and args[0] == "clear":
+		hooks.clear()
+		return ""
+	if args.size() < 2 or not args[0] in CaptureEvents.PARTS + [CaptureEvents.SETTLED]:
+		return "#on needs an event and a command"
+	hooks.append({"event": args[0], "command": text.substr(text.find(args[1], text.find(args[0]) + args[0].length()))})
+	return ""
+
+func _wait(args: PackedStringArray, reply: Dictionary) -> String:
+	if args.size() == 2 and args[0] == "frames" and args[1].is_valid_int():
+		for frame: int in range(int(args[1])):
+			await tree.process_frame
+		return ""
+	var wanted: Array[String] = []
+	for word: String in args:
+		if word.is_valid_float():
+			watchdog_seconds = float(word)
+		elif word in CaptureEvents.PARTS or word == CaptureEvents.SETTLED:
+			wanted.append(word)
+		else:
+			return "no event %s" % word
+	var error: String = await wait_for(wanted if not wanted.is_empty() else [CaptureEvents.SETTLED])
+	if not error.is_empty():
+		reply["busy"] = events.busy()
+	return error
+
+## Waits until each event in `wanted` fired since the last mark(). Gives up only when nothing moved for watchdog_seconds:
+## the error then names what still waits.
+func wait_for(wanted: Array[String]) -> String:
+	while true:
+		var missing: Array[String] = wanted.filter(func(event: String) -> bool: return not events.holds(event))
+		if missing.is_empty():
+			return ""
+		if Time.get_ticks_msec() - events.moved_msec > int(watchdog_seconds * 1000.0):
+			return "nothing moved for %.0f s; waiting for %s; busy %s" % [watchdog_seconds, ", ".join(missing), JSON.stringify(events.busy())]
+		await tree.process_frame
+	return ""
+
+func _shot(args: PackedStringArray, reply: Dictionary) -> String:
+	if args.is_empty():
+		return "#shot needs a name"
+	var name: String = args[0]
+	if name.is_empty() or "/" in name or "\\" in name or ".." in name:
+		return "a shot's name is a plain file name"
+	var kind: String = "png"
+	var quality: float = 0.9
+	var crop := Rect2i()
+	var ui_only: bool = false
+	var index: int = 1
+	while index < args.size():
+		match args[index]:
+			"ui":
+				ui_only = true
+			"png", "jpg":
+				kind = args[index]
+				if kind == "jpg" and index + 1 < args.size() and args[index + 1].is_valid_float():
+					index += 1
+					quality = clampf(float(args[index]) / (100.0 if float(args[index]) > 1.0 else 1.0), 0.05, 1.0)
+			"crop":
+				if index + 4 >= args.size():
+					return "crop needs X Y W H"
+				crop = Rect2i(int(args[index + 1]), int(args[index + 2]), int(args[index + 3]), int(args[index + 4]))
+				index += 4
+			_:
+				return "unknown word %s" % args[index]
+		index += 1
+	if DisplayServer.get_name() == "headless":
+		return "no picture: the renderer drew none (a headless run draws nothing)"
+	# `ui`: a picture of the interface over the view as it stands (a popup mid-interaction): only a laid-out frame of it
+	# (ui_settled), not the world's settled, which a test's next steps cannot wait for.
+	if doors_open:
+		open_doors(app.window)   # the rooms a #goto built since #doors open too
+	var wanted: Array[String] = [CaptureEvents.UI if ui_only else CaptureEvents.SETTLED]
+	var error: String = await wait_for(wanted)
+	reply["waited_for"] = CaptureEvents.UI if ui_only else CaptureEvents.SETTLED
+	reply["waited_for_settled"] = error.is_empty() and not ui_only
+	if not error.is_empty():
+		reply["busy"] = events.busy()
+	looks.apply()   # what #hide names, left out of this picture (and put back after it)
+	if fixed_step:
+		# The camera exactly on its target (at_rest() allows REST_DISTANCE off it), then the shot on a frame boundary.
+		var rig: OrbitRig = app.rig
+		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
+			rig.follow(rig.follow_target, true)
+		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
+			await tree.process_frame
+		reply["shot_frame"] = Engine.get_process_frames()
+		# The light at its target and applied now: MapLighting eases toward the hour and re-applies only every REFRESH
+		# seconds, so the picture otherwise depends on where in that cycle the boundary falls.
+		for step: int in range(3):
+			app.lighting.advance(30.0)
+		app.lighting.snap(app.lighting.sky)
+	for frame: int in range(3 if not looks.hidden.is_empty() or not looks.pieces.is_empty() else 0):
+		await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var picture: Image = tree.root.get_texture().get_image()
+	if picture == null or picture.is_empty():
+		looks.show_all()
+		return "no picture: the renderer drew none (a headless run draws nothing)"
+	var tries: int = 0
+	while near_black(picture) and tries < BLACK_RETRIES:
+		tries += 1
+		for frame: int in range(BLACK_WAIT_FRAMES):
+			await RenderingServer.frame_post_draw
+		picture = tree.root.get_texture().get_image()
+	looks.show_all()
+	if tries > 0:
+		reply["black_retries"] = tries
+	if crop.has_area():
+		picture = picture.get_region(crop.intersection(Rect2i(Vector2i.ZERO, picture.get_size())))
+	DirAccess.make_dir_recursive_absolute(out)
+	var path: String = "%s/%s.%s" % [out, name, kind]
+	var saved: Error = picture.save_jpg(path, quality) if kind == "jpg" else picture.save_png(path)
+	if saved != OK:
+		return "could not save %s (%s)" % [path, error_string(saved)]
+	reply["path"] = ProjectSettings.globalize_path(path)
+	var line: String = JSON.stringify({"event": "shot", "name": name, "path": reply["path"]})
+	print(PREFIX + line)
+	replied.emit(line)
+	return error
+
+## One view spec (name:room:camera:bearing:pitch:size[:toward@share]): the goto, the camera
+## and the shot, so a view list moves over unchanged.
+func _view(args: PackedStringArray, reply: Dictionary) -> String:
+	if args.is_empty():
+		return "#view needs name:room:camera..."
+	var parts: PackedStringArray = args[0].split(":")
+	if parts.size() < 2:
+		return "#view needs name:room:camera..."
+	var goto: PackedStringArray = [parts[1]]
+	if parts.size() > 6 and "@" in parts[6]:
+		goto.append_array(["toward", parts[6].get_slice("@", 0), parts[6].get_slice("@", 1)])
+	var error: String = await _goto(goto)
+	if not error.is_empty():
+		return error
+	var camera: String = parts[2] if parts.size() > 2 else "eyes"
+	var cam: PackedStringArray = [camera]
+	match camera:
+		"orbit": cam.append_array([parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0.6", parts[5] if parts.size() > 5 else "60"])
+		"eyes": cam.append(parts[3] if parts.size() > 3 else "0")
+		"up": cam = PackedStringArray(["eyes", parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0"])
+		"side": cam.append(parts[3] if parts.size() > 3 else "")
+		"outside": cam.append_array(parts.slice(3))
+		"prop", "look": cam.append(parts[3] if parts.size() > 3 else "")
+		"overview": pass
+		_: return "#view camera %s is not in the console" % camera
+	error = _cam(cam)
+	if not error.is_empty():
+		return error
+	return await _shot(PackedStringArray([parts[0]]), reply)
+
+## A feature of the explorer by its node name (Inventory, TradeWindows), or null.
+func feature(name: String) -> Node:
+	for node: Node in app.features:
+		if node.name == name:
+			return node
+	return null
+
+func _open(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#open needs a window"
+	var rest: String = " ".join(args.slice(1))
+	match args[0]:
+		"inventory":
+			var inventory: Node = feature("Inventory")
+			if inventory == null:
+				return "no Inventory feature"
+			inventory.call("open")
+		"map":
+			app.hud.set_map_large(true)
+		"zone":
+			if rest.is_empty():
+				return "#open zone needs a zone key (bree, the-shire ...)"
+			app.zones.open_card(rest)
+		"shop", "guild":
+			var trade: TradeWindows = feature("TradeWindows") as TradeWindows
+			if trade == null:
+				return "no TradeWindows feature"
+			if args[0] == "shop":
+				trade.open_shop(rest)
+			else:
+				trade.open_guild(rest)
+		"settings":
+			var tab: String = ""
+			for name: String in SettingsWindow.TABS:
+				if rest.is_empty() or name.to_lower().begins_with(rest.to_lower()):
+					tab = name
+					break
+			if not rest.is_empty() and tab.is_empty():
+				return "no settings tab %s (%s)" % [rest, ", ".join(SettingsWindow.TABS)]
+			app.main_menu.settings.open(tab)
+		"room":
+			app.hud.info.open_details()
+		"keys":
+			app.commands.open_dialog()
+		"menu":
+			app.hud.menu.open_game_menu()
+		"program":
+			var shares: Array[Node] = app.find_children("*", "FindsShare", true, false)
+			if shares.is_empty():
+				return "no FindsShare (the data collection program)"
+			(shares[0] as FindsShare).open_program()
+		_:
+			return "no window %s" % args[0]
+	events.ui_changed()
+	events.mark()
+	return ""
+
+func _close(args: PackedStringArray) -> String:
+	if args.is_empty() or args[0] != "all":
+		return "#close takes all"
+	for dialog: Control in DialogStack.open_dialogs(tree):
+		if dialog.has_method("dismiss"):
+			dialog.call("dismiss")
+		dialog.hide()
+	# Dialogs made as windows (AcceptDialog: the data collection program's), which DialogStack does not list, and popups.
+	for window: Node in app.find_children("*", "Window", true, false):
+		if (window as Window).visible:
+			(window as Window).hide()
+	app.hud.set_map_large(false)
+	app.hud.menu.hide_popups()
+	var trade: TradeWindows = feature("TradeWindows") as TradeWindows
+	if trade != null:
+		trade.close_all()
+	events.ui_changed()
+	events.mark()
+	return ""
+
+func _mobs(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["theory", "off"]:
+		return "#mobs takes theory or off"
+	app.set_theory_mobs(args[0] == "theory")
+	events.mark()
+	return ""
+
+## #doors open|shut: every door of the rooms built drawn open (a swung leaf, a wall kit's doorway standing open), and those
+## a later #goto builds at each #shot; without a session every door is drawn shut.
+func _doors(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["open", "shut"]:
+		return "#doors takes open or shut"
+	doors_open = args[0] == "open"
+	open_doors(app.window, doors_open)
+	events.mark()
+	return ""
+
+func open_doors(node: Node, open: bool = true) -> void:
+	if node is MapRoomView:
+		for direction: String in Grid.SIDES + ["up", "down"]:
+			RoomDoors.set_door_open(node as MapRoomView, direction, open, false)
+	for child: Node in node.get_children():
+		open_doors(child, open)
+
+## The first prop of `kind` in the room's view (MapProps.mark()'s "kind"), or null.
+func prop_of(room: String, kind: String) -> Node3D:
+	var view: Node3D = app.window.view_of(room)
+	if view != null:
+		for node: Node in view.find_children("*", "Node3D", true, false):
+			if str(node.get_meta("kind", "")) == kind:
+				return node as Node3D
+	return null
+
+## The node FarWays keeps for the room's way to another storey, or null.
+func far_way(room: String, direction: String) -> Node3D:
+	for node: Node in app.features:
+		if node is FarWays:
+			for way: Dictionary in (node as FarWays).ways:
+				if way["room"] == room and way["direction"] == direction:
+					return way["node"]
+	return null
+
+## #ground NAME, NAME ... (the rest of `text`, split at commas) or off: what lies in the room, laid now and after every #goto.
+func _ground_objects(text: String) -> String:
+	var rest: String = text.strip_edges().substr(len("#ground")).strip_edges()
+	if rest.is_empty():
+		return "#ground takes names (NAME, NAME) or off"
+	_ground_rows = []
+	if rest == "off":
+		app.room_objects.clear(true)
+	else:
+		for name: String in rest.split(",", false):
+			if not name.strip_edges().is_empty():
+				_ground_rows.append({"name": name.strip_edges()})
+		app.room_objects.take_contents(_ground_rows)
+	events.mark()
+	return ""
+
+func _discovery(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["on", "off"]:
+		return "#discovery takes on or off"
+	if app.discovery.discovery_enabled() != (args[0] == "on"):
+		app.discovery.toggle_discovery()
+	events.mark()
+	return ""
+
+## #profile NAME (a profile of this run's user://profiles) or FOLDER (copied there first): that profile played, as
+## a player would (nothing of it is written back with persist_settings off).
+func _profile(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#profile needs a name or a folder"
+	var name: String = " ".join(args)
+	if DirAccess.dir_exists_absolute(name):
+		var into: String = "user://profiles".path_join(name.trim_suffix("/").get_file())
+		DirAccess.make_dir_recursive_absolute(into)
+		for file: String in DirAccess.get_files_at(name):
+			DirAccess.copy_absolute(name.path_join(file), into.path_join(file))
+		name = name.trim_suffix("/").get_file()
+	var chosen: Dictionary = app.profiles.load_profile(ProfileStore.slug_of(name))
+	if chosen.is_empty():
+		return "no profile %s in %s" % [name, ProjectSettings.globalize_path("user://profiles")]
+	app.profiles_controller.apply_profile(chosen)
+	app.discovery.flush_discovery_refresh()
+	events.ui_changed()
+	events.mark()
+	return ""
+
+## #feed FILE: packages read from a JSON list, or one JSON [name, payload] a line, fed to the offline link (never to MUME).
+func _feed(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#feed needs a file"
+	if not app.link is OfflineLink:
+		return "#feed works only on the offline link (tools/capture_console.gd --offline-link)"
+	var path: String = " ".join(args)   # the rest of the line: a path may hold spaces
+	var text: String = FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		return "no packages in %s" % path
+	var packages: Array = []
+	var whole: Variant = JSON.parse_string(text)
+	if whole is Array and not (whole as Array).is_empty() and (whole as Array)[0] is Array:
+		packages = whole
+	else:
+		for line: String in text.split("\n", false):
+			var row: Variant = JSON.parse_string(line)
+			if not row is Array:
+				return "not a package: %s" % line.left(60)
+			packages.append(row)
+	(app.link as OfflineLink).feed(packages)
+	events.ui_changed()
+	events.mark()
+	return ""
+
+## Whether `picture` is near black on the mean (under 0.06 of full brightness).
+static func near_black(picture: Image) -> bool:
+	if picture == null or picture.is_empty():
+		return false
+	var small: Image = picture.duplicate() as Image
+	if small.is_compressed():
+		small.decompress()
+	small.resize(32, 18, Image.INTERPOLATE_BILINEAR)
+	var sum: float = 0.0
+	for y: int in range(18):
+		for x: int in range(32):
+			sum += small.get_pixel(x, y).get_luminance()
+	return sum / (32.0 * 18.0) < 0.06

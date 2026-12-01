@@ -1,0 +1,473 @@
+{
+	"schema": 1,
+	"about": "The user's and the editor's own knowledge of heights, laid over data/world/terrain_facts.json by the bake. No tool ever writes this file. facts: [{\"id\": \"hand:<name>\", \"kind\": \"rise|peak|valley|river|storey|height|order\", \"a\": \"<room key>\", \"b\": \"<room key or null>\", \"value\": <units>, \"evidence\": \"why\"}]. veto: [\"<fact id of terrain_facts.json>\"] drops a generated fact. height: {\"<room key>\": <units>} pins a room's height. Room keys are the overlay's: mume:<server id> or fp:<hash>. See docs/terrain-facts.md. An order (TODO Y.1) is a bound the bake keeps: b stands at least `value` over a; a rise of the hand is an exact tie.",
+	"facts": [
+		{
+			"id": "hand:redhorn-119546-119562",
+			"kind": "order",
+			"a": "mume:9031060",
+			"b": "mume:5537526",
+			"value": 3.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 119546, Foot of the Redhorn Pass"
+		},
+		{
+			"id": "hand:redhorn-119562-119578",
+			"kind": "order",
+			"a": "mume:5537526",
+			"b": "mume:2253080",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): the climb from the foot of the pass"
+		},
+		{
+			"id": "hand:redhorn-119578-119594",
+			"kind": "order",
+			"a": "mume:2253080",
+			"b": "mume:3113547",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): the climb from the foot of the pass"
+		},
+		{
+			"id": "hand:redhorn-119594-119610",
+			"kind": "order",
+			"a": "mume:3113547",
+			"b": "mume:15041599",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 119610, Under a Cliff-wall"
+		},
+		{
+			"id": "hand:redhorn-119610-15158",
+			"kind": "order",
+			"a": "mume:15041599",
+			"b": "mume:656654",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): the climb to the pass"
+		},
+		{
+			"id": "hand:redhorn-15158-15161",
+			"kind": "order",
+			"a": "mume:656654",
+			"b": "mume:6842039",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): the climb to the pass"
+		},
+		{
+			"id": "hand:redhorn-15161-15162",
+			"kind": "order",
+			"a": "mume:6842039",
+			"b": "mume:7350843",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): the climb to the pass"
+		},
+		{
+			"id": "hand:redhorn-15162-15163",
+			"kind": "order",
+			"a": "mume:7350843",
+			"b": "mume:1671803",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15163: the snow lay many feet deep ... a bend of this mountain pass"
+		},
+		{
+			"id": "hand:redhorn-15163-15164",
+			"kind": "order",
+			"a": "mume:1671803",
+			"b": "mume:12287921",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15164: You have reached the middle of the Redhorn pass"
+		},
+		{
+			"id": "hand:redhorn-15164-15165",
+			"kind": "order",
+			"a": "mume:12287921",
+			"b": "mume:3165025",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15165: Very little lives in the cold high mountains"
+		},
+		{
+			"id": "hand:redhorn-15165-15166",
+			"kind": "order",
+			"a": "mume:3165025",
+			"b": "mume:13232760",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15166: You risk your life climbing in these mountains"
+		},
+		{
+			"id": "hand:redhorn-15166-15167",
+			"kind": "order",
+			"a": "mume:13232760",
+			"b": "mume:8078352",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15167: The path travels south and west here up the side of the mountain"
+		},
+		{
+			"id": "hand:redhorn-15167-116221",
+			"kind": "order",
+			"a": "mume:8078352",
+			"b": "mume:10433311",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 116221: Looking up the mountain eastward"
+		},
+		{
+			"id": "hand:redhorn-116221-116223",
+			"kind": "order",
+			"a": "mume:10433311",
+			"b": "mume:13837028",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 116223: boulders ... appear to have fallen from higher up the mountain"
+		},
+		{
+			"id": "hand:redhorn-15248-116223",
+			"kind": "order",
+			"a": "mume:1707470",
+			"b": "mume:13837028",
+			"value": 3.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15248, Crevice in the Pass: to the north and south it rises out of the natural trench"
+		},
+		{
+			"id": "hand:redhorn-15248-15247",
+			"kind": "order",
+			"a": "mume:1707470",
+			"b": "mume:13786311",
+			"value": 3.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15248, Crevice in the Pass: to the north and south it rises out of the natural trench"
+		},
+		{
+			"id": "hand:redhorn-116223-15247",
+			"kind": "order",
+			"a": "mume:13837028",
+			"b": "mume:13786311",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15247: the Redhorn Pass bends as it continues up the mountain's heights, steadily gaining altitude"
+		},
+		{
+			"id": "hand:redhorn-15247-15251",
+			"kind": "order",
+			"a": "mume:13786311",
+			"b": "mume:5446339",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15247: continues up the mountain's heights, steadily gaining altitude"
+		},
+		{
+			"id": "hand:redhorn-15251-15253",
+			"kind": "order",
+			"a": "mume:5446339",
+			"b": "mume:1177831",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15253: The evil seems to grow more palpable the higher up the mountain a traveler gets"
+		},
+		{
+			"id": "hand:redhorn-15253-15254",
+			"kind": "order",
+			"a": "mume:1177831",
+			"b": "mume:6131215",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15254: The Pass is steeper here than below"
+		},
+		{
+			"id": "hand:redhorn-15254-15255",
+			"kind": "order",
+			"a": "mume:6131215",
+			"b": "mume:5184319",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15254: the path heading upward heads south; 15255: Descending to the north, the path leaves this icy plateau"
+		},
+		{
+			"id": "hand:redhorn-15256-15255",
+			"kind": "order",
+			"a": "mume:2455552",
+			"b": "mume:5184319",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15256: Climbing west up the path it rises determinedly"
+		},
+		{
+			"id": "hand:redhorn-15257-15256",
+			"kind": "order",
+			"a": "mume:16224941",
+			"b": "mume:2455552",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15256: The path winds down along the slopes of the mountain, here leading north"
+		},
+		{
+			"id": "hand:redhorn-15258-15257",
+			"kind": "order",
+			"a": "mume:8802974",
+			"b": "mume:16224941",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15258: The path climbs westward"
+		},
+		{
+			"id": "hand:redhorn-15259-15258",
+			"kind": "order",
+			"a": "mume:1505757",
+			"b": "mume:8802974",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15258: the descent southward seems to be less steep; 15259: Rising northward"
+		},
+		{
+			"id": "hand:redhorn-15260-15259",
+			"kind": "order",
+			"a": "mume:4680821",
+			"b": "mume:1505757",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15259: to the east where the path goes down"
+		},
+		{
+			"id": "hand:redhorn-15260-15261",
+			"kind": "order",
+			"a": "mume:4680821",
+			"b": "mume:2491160",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15261: The long narrow stretch of ground here extends westward in a gradual descent"
+		},
+		{
+			"id": "hand:redhorn-15261-15262",
+			"kind": "order",
+			"a": "mume:2491160",
+			"b": "mume:235758",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15261: northward the path climbs much more quickly"
+		},
+		{
+			"id": "hand:redhorn-15262-15263",
+			"kind": "order",
+			"a": "mume:235758",
+			"b": "mume:14543314",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15263: Descending east, the path runs along the west lip of a narrow canyon"
+		},
+		{
+			"id": "hand:redhorn-15263-15264",
+			"kind": "order",
+			"a": "mume:14543314",
+			"b": "mume:8458813",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15263: the Pass rises up sharply northward"
+		},
+		{
+			"id": "hand:redhorn-15264-15265",
+			"kind": "order",
+			"a": "mume:8458813",
+			"b": "mume:13219284",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15264: Higher and higher the trail ascends into the mountain from below"
+		},
+		{
+			"id": "hand:redhorn-15265-15266",
+			"kind": "order",
+			"a": "mume:13219284",
+			"b": "mume:4240139",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15266: This must be the highest point in the Redhorn Pass, for in both directions the path descends"
+		},
+		{
+			"id": "hand:redhorn-15269-15266",
+			"kind": "order",
+			"a": "mume:4372093",
+			"b": "mume:4240139",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15266: in both directions the path descends, to the south quite steeply"
+		},
+		{
+			"id": "hand:redhorn-15269-15270",
+			"kind": "order",
+			"a": "mume:4372093",
+			"b": "mume:1698720",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15269: The path climbs steeply uphill to the north, and almost as sharply to the south"
+		},
+		{
+			"id": "hand:redhorn-15271-15270",
+			"kind": "order",
+			"a": "mume:3293659",
+			"b": "mume:1698720",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15270: the path rises only for a moment before resuming its descent"
+		},
+		{
+			"id": "hand:redhorn-15268-15271",
+			"kind": "order",
+			"a": "mume:4894342",
+			"b": "mume:3293659",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15271: The path rises up from the north; 15268: climbs steeply upward to the south"
+		},
+		{
+			"id": "hand:redhorn-15275-15267",
+			"kind": "order",
+			"a": "mume:12917040",
+			"b": "mume:5660169",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15267: To the east the path begins a sharp descent"
+		},
+		{
+			"id": "hand:redhorn-15276-15275",
+			"kind": "order",
+			"a": "mume:13791218",
+			"b": "mume:12917040",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15275: A steep and treacherous trail is carved into the mountain"
+		},
+		{
+			"id": "hand:redhorn-15277-15276",
+			"kind": "order",
+			"a": "mume:14151316",
+			"b": "mume:13791218",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 15276: The path itself descends to the east"
+		},
+		{
+			"id": "hand:redhorn-116314-15277",
+			"kind": "order",
+			"a": "mume:7087868",
+			"b": "mume:14151316",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 116314: The trail descends at a sharp angle from the west to the east"
+		},
+		{
+			"id": "hand:redhorn-16493-116314",
+			"kind": "order",
+			"a": "mume:7269731",
+			"b": "mume:7087868",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 116314: The trail descends at a sharp angle from the west to the east"
+		},
+		{
+			"id": "hand:redhorn-16500-16493",
+			"kind": "order",
+			"a": "mume:14970383",
+			"b": "mume:7269731",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16493: The trail takes advantage of a rocky valley ... as it descends to the east"
+		},
+		{
+			"id": "hand:redhorn-16501-16500",
+			"kind": "order",
+			"a": "mume:6695240",
+			"b": "mume:14970383",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16500: A traveller heading east now would begin his descent in earnest"
+		},
+		{
+			"id": "hand:redhorn-16449-16501",
+			"kind": "order",
+			"a": "mume:14788923",
+			"b": "mume:6695240",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16501: The trail descends sharply to the east"
+		},
+		{
+			"id": "hand:redhorn-16287-16448",
+			"kind": "order",
+			"a": "mume:4916749",
+			"b": "mume:1756472",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16448: From the turning point of this ridge, a lush dale can be seen below"
+		},
+		{
+			"id": "hand:redhorn-16288-16287",
+			"kind": "order",
+			"a": "mume:2124429",
+			"b": "mume:4916749",
+			"value": 4.4,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16287: The road begins a steep descent into the dale below"
+		},
+		{
+			"id": "hand:redhorn-16289-16288",
+			"kind": "order",
+			"a": "mume:16716630",
+			"b": "mume:2124429",
+			"value": 4.0,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16288: This ancient, once paved road has turned into a steep muddy path"
+		},
+		{
+			"id": "hand:redhorn-16290-16289",
+			"kind": "order",
+			"a": "mume:715490",
+			"b": "mume:16716630",
+			"value": 1.5,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16290: It continues into the mountains to the north, and through the dale to the south"
+		},
+		{
+			"id": "hand:redhorn-16291-16290",
+			"kind": "order",
+			"a": "mume:1904650",
+			"b": "mume:715490",
+			"value": 1.5,
+			"evidence": "B.5, the Redhorn Pass climbs as its words say (the rise an order, the amount the least): 16291: The path continues up into the mountains north"
+		},
+		{
+			"id": "hand:redhorn-crest-over-15255",
+			"kind": "order",
+			"tier": "long",
+			"a": "mume:5184319",
+			"b": "mume:4240139",
+			"value": 3.0,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass (over the icy plateau 15255)"
+		},
+		{
+			"id": "hand:redhorn-crest-over-15267",
+			"kind": "order",
+			"tier": "long",
+			"a": "mume:5660169",
+			"b": "mume:4240139",
+			"value": 2.0,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass (over the cleft 15267)"
+		},
+		{
+			"id": "hand:redhorn-crest-over-15270",
+			"kind": "order",
+			"tier": "long",
+			"a": "mume:1698720",
+			"b": "mume:4240139",
+			"value": 1.5,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass (over the ridge 15270)"
+		},
+		{
+			"id": "hand:redhorn-crest-over-15261",
+			"kind": "order",
+			"tier": "long",
+			"a": "mume:2491160",
+			"b": "mume:4240139",
+			"value": 4.0,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass (over 15261)"
+		},
+		{
+			"id": "hand:redhorn-crest-over-15276",
+			"kind": "order",
+			"tier": "long",
+			"a": "mume:13791218",
+			"b": "mume:4240139",
+			"value": 6.0,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass (over 15276)"
+		},
+		{
+			"id": "hand:redhorn-crest-15266",
+			"kind": "peak",
+			"a": "mume:4240139",
+			"b": null,
+			"value": 0.5,
+			"evidence": "B.5: 15266, This must be the highest point in the Redhorn Pass"
+		},
+		{
+			"id": "hand:redhorn-16292-16435",
+			"kind": "order",
+			"a": "mume:13715119",
+			"b": "mume:1412441",
+			"value": 17.5,
+			"evidence": "The East Gate of Moria as one miniature on the ledge (docs/great-gates.md; the user, 2026-10-10: \"The behind room should not be touched AND should be higher then the gate. Elevated most likely.\" and \"Raise 16435 to ~79\"): On the Slopes of a Rising Ridge (16435), the rock behind the gate, at least 17.5 over the road A Rocky Path (16292): 79 over 61.6, over the gate's top (about 77)"
+		},
+		{
+			"id": "hand:redhorn-16292-16265",
+			"kind": "order",
+			"a": "mume:13715119",
+			"b": "mume:4878138",
+			"value": 13.0,
+			"evidence": "The East Gate of Moria (docs/great-gates.md): Atop a Narrow Ridge (16265), west of 16435, raised with it to at least 13 over the road (74.6, from 71.0), so the step east onto 16435 at 79 stays one a body walks (4.6)"
+		},
+		{"id": "hand:climb-8264-116255", "kind": "rise", "a": "mume:10426586", "b": "mume:11075568", "value": 5.0, "evidence": "MAPEDIT.53 L1 corrected (the user, 2026-10-17): \"116256 to 116257 - make it just 1/3 of current height of 116257\": the climb 8264 -> 116257 is 101 -> 116 in even steps of 5; the generated rises of the old climb (12.4, 1.5, 8.4) are vetoed"},
+		{"id": "hand:climb-116255-116256", "kind": "rise", "a": "mume:11075568", "b": "mume:7900035", "value": 21.0, "evidence": "MAPEDIT.53 L1 second correction (2026-10-18): the biggest rises between the second, third and top rooms (8264 101, 116255 106, 116256 127, 116257 146.5); MAPEDIT.53 L1 corrected (the user, 2026-10-17): \"116256 to 116257 - make it just 1/3 of current height of 116257\": the climb 8264 -> 116257 is 101 -> 116 in even steps of 5; the generated rises of the old climb (12.4, 1.5, 8.4) are vetoed"},
+		{"id": "hand:climb-116256-116257", "kind": "rise", "a": "mume:7900035", "b": "mume:2780839", "value": 19.5, "evidence": "MAPEDIT.53 L1 second correction (2026-10-18): the biggest rises between the second, third and top rooms (8264 101, 116255 106, 116256 127, 116257 146.5); MAPEDIT.53 L1 corrected (the user, 2026-10-17): \"116256 to 116257 - make it just 1/3 of current height of 116257\": the climb 8264 -> 116257 is 101 -> 116 in even steps of 5; the generated rises of the old climb (12.4, 1.5, 8.4) are vetoed"}
+	],
+	"veto": ["me:mume:10426586>mume:11075568", "me:mume:11075568>mume:7900035", "me:mume:7900035>mume:2780839"],
+	"height": {"mume:10426586": 101.0, "mume:11075568": 106.0, "mume:7900035": 127.0, "mume:3067970": 113.5, "mume:10740876": 118.5, "mume:2780839": 146.5},
+	"height_evidence": {"mume:11075568": "MAPEDIT.53 L1 corrected (the user, 2026-10-17): even steps of 5 up the climb, 116255 at 106 (the relief reading would hold it at 115.9; the hand's pin outranks it)", "mume:7900035": "MAPEDIT.53 L1 corrected (the user, 2026-10-17): even steps of 5 up the climb, 116256 at 111 (the hand's pin outranks the relief reading)", "mume:3067970": "MAPEDIT.57 L12 (the user, 2026-10-17, K12 the river trail dip): \"trail should look like a trail afterwards, more gentle\": Trail along a River 8202 raised by about +6, from 107.6 to 113.5, so that its steps to Under the Cliff 8201 (111.0 west) and Trail along a River 8203 (118.4 east) are 2.5 and 4.9 where they were 3.4 and 10.8", "mume:10426586": "MAPEDIT.53 L1 corrected (2026-10-17): the foot pinned at 101; the user, 2026-10-17, angry: \"8264 and 116255 - first room, squeezed (this is done, correct). 116256 and 116257 - squeezed in the next room (NOT DONE, INCORRECT). And the place where room 116257 currently is FREE, FOR THE TOP OF THE MOUNTAIN. 116256 to 116257 - make it just 1/3 of current height of 116257. Top of the mountain -> at current height of 116257.\"", "mume:2780839": "MAPEDIT.53 L1 corrected (2026-10-17): At the Top 116257 pinned at 116, one third of the climb above 8264 (101 -> 146.5 was the old climb); its old place (447,-51) is the mountain top, land (data/overlays/land_hand.json LH.1); the user, 2026-10-17, angry: \"8264 and 116255 - first room, squeezed (this is done, correct). 116256 and 116257 - squeezed in the next room (NOT DONE, INCORRECT). And the place where room 116257 currently is FREE, FOR THE TOP OF THE MOUNTAIN. 116256 to 116257 - make it just 1/3 of current height of 116257. Top of the mountain -> at current height of 116257.\"", "mume:10740876": "the user, 2026-10-17 (MAPEDIT.52, at 8260): \"I think this peak can [be] like 2/3 of what it is right now 8260. This will also deescalate many moves.\": Mountain Peak stood 128.4 over its land base of 88-100 (the Trail beside a Peak 8256 115.5, 8257 100.2, 8274 88.2, 8252 94.4); its rise over its surroundings scaled to 2/3, not 2/3 of the absolute height (which would put it under its neighbours): base about 96 plus 2/3 of the 32 over it = 118.5, 3.0 over 8256 (the step of its way up)"}
+}

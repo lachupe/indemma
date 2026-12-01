@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A shepherd's crook carved from one piece of oak, a straight plain shaft with a rounded hook at the top, no metal fittings, weathered grey-brown wood with fine cracks along the grain and a smooth worn handle, upright, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "weathered grey-brown",
+    "dark oak brown"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say how deep the hook is; a classic open crook is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven shepherdess (elf)"
+    ],
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This oak crook measures about four feet from the arch of the handle to its base. Carved long ago from what had to have been a single piece of wood the wood now shows marks of weather and age.",
+    "key": "shepherd's crook",
+    "keywords": [
+     "crook"
+    ],
+    "names": [
+     "a shepherd's crook"
+    ],
+    "now": {},
+    "weight": 96
+   },
+   "kit": "staff",
+   "look": "A plain staff carved from a single piece of oak, about four feet from the base to the top of a rounded hook-shaped handle. There are no fittings, and the shaft tapers slightly to its foot. The wood is grey-brown, weathered and smoothed by long use, with fine cracks along the grain.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99eff3eca4a2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This oak crook measures about four feet from the arch of the handle to its base",
+   "shown": "in hand",
+   "size_m": [
+    1.22,
+    0.2,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "Four feet of single-piece oak with a hooked handle. The staff kit has no hook, so it needs its own model, kept plain because it is carried by an elven shepherdess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shepherd-s-crook",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shepherd's crook"
+ }
+}

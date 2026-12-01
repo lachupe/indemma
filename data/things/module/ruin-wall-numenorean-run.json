@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of ruined Numenorean wall, 4 m long, 4.15 m tall and 1 m thick, the ends and bottom cut flat. Old Numenorean work, long before the Third Age 2941: very fine large pale grey-white ashlar blocks in tight even courses, a plain moulded plinth at the foot, two shallow flat pilaster strips on the face, the stone worn smooth and stained; the wall stands to the full height at both ends, but the top is broken in a long ragged slope, with the upper two courses gone in the middle, a few fine blocks fallen at the foot, moss in the joints and thin ivy. No door, no window, no inscription, no roof. The wall is a module of a kit: both ends cut straight and square, the same thickness and the same profile at both ends so runs butt end to end, the back a flat plane; it stands on one flat base 1 m deep. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "ruined walls of the Numenorean places (Amon Sul, the Weather Hills, Cardolan and Arnor ruins, ruined Dunedain halls): replaces the weathered whole wall as the ruined variant",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 8000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the Numenorean wall kit (assets/wallkits/numenorean/wall.glb, wall-weathered.glb; 4 m long, 4.15 m high, fine ashlar). Checked 2026-11-19: mapedit-models-1115-numenorean-wall-ruined-run exists (4,000 tris) but is 2.3 m high, a free prop not fitted to the module, and the installed numenorean-wall-ruined-run waits unplaced; the room-high fitted piece is new."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-wall-numenorean-run",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-005-ruin-wall-numenorean-run",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34a-0d1b-7429-81d3-dc3148896513",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3498452,
+   "file": "fitted.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Ruin_Wall_Numenorean_Run.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-005-ruin-wall-numenorean-run",
+   "md5": "a6b7ad71d5a5ab159f217c2ba965eb5d",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: pale ashlar, broken top, plinth; 6,152 triangles; fitted to the Numenorean wall box 4 x 4.15 x 1 (stretch 1.10)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/005-ruin-wall-numenorean-run",
+   "sha256": "0cb36d353a0bcece71d67fd8da2bd3d9da4b4d773e2333a9c25884aa7d5e2d6a",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small frail mushroom standing upright, side view, plain background. Thin pale stalk, small drooping irregular cap in sickly pale green, edges crumbling into a little grey-green powder at the base. Simple, realistic.",
+   "category": "other",
+   "colours": [
+    "sickly pale green",
+    "grey-green",
+    "dull off-white"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is a small and frail mushroom, which partially crumbles into a greenish dust as soon as you touch it.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "sickly green mushroom",
+    "keywords": [
+     "mushroom",
+     "sickly",
+     "green"
+    ],
+    "names": [
+     "a sickly green mushroom"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, frail mushroom with a thin stalk and a drooping, irregular cap. Its pale green flesh is crumbling at the edges into greenish powder. It looks unhealthy and half decayed.",
+   "material": [
+    "fungus"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a1f213dd4c9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small and frail mushroom, which partially crumbles into a greenish dust",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is pack food, so it needs only a small inventory model. The text names its colour, its frailty and the crumbling dust."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sickly-green-mushroom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sickly green mushroom"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small squirrel sitting upright, side view, full body, plain background. Sooty black fur, big bushy tail curled up, tufted ears, dark eyes, small paws. Low-poly, muted dark colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "climb",
+    "sit",
+    "run"
+   ],
+   "colours": [
+    "sooty black",
+    "dark grey",
+    "brown-black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "line:a black squirrel peers down from the branches of the trees",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "squirrel",
+    "room": [
+     "A black squirrel peers down from the branches of the trees."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A small black squirrel with a sooty black coat, a bushy upright tail and tufted ears. It perches in the branches and peers down with bright dark eyes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4335d1bf8a20",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black squirrel peers down from the branches of the trees.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives a black squirrel in the trees, like the black squirrels of Mirkwood in The Hobbit. The rat stand-in has neither the bushy tail nor the pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-black-squirrel-peers-down-from-the-branches-of-the-trees",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a black squirrel peers down from the branches of the trees"
+ }
+}

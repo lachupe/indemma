@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden push toy: a small four-wheeled cart with two small carved wooden horses at its front, and a long wooden pole rising at an angle from the back with a crossbar handle at the top, smooth warm brown wood. Side view, plain background.",
+   "category": "other",
+   "colours": [
+    "warm brown",
+    "light tan",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The number of horses and the length of the pole are guessed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a small wooden cart, with four working wheels. From the front hangs a team of carved wooden horses, and from its back a long pole stands up, with a handle on the end.",
+    "key": "wooden push-toy",
+    "keywords": [
+     "toy",
+     "push-toy",
+     "cart",
+     "wooden"
+    ],
+    "names": [
+     "a wooden push-toy"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small wooden cart on four turning wheels, with a team of carved wooden horses fixed at the front. A long pole rises from the back of the cart and ends in a crossbar handle for pushing. It is plain, smooth wood in warm browns.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "139bebbd128e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "From the front hangs a team of carved wooden horses",
+   "shown": "not shown",
+   "size_m": [
+    0.45,
+    0.15,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small cart with four working wheels, carved horses at the front and a long pole with a handle at the back."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-push-toy",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden push-toy"
+ }
+}

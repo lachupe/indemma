@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single small round grey pebble, smooth and hard, slightly uneven sphere about the size of a walnut, faint pits and weathering on the surface, matte stone, plain white background, side view.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "very little",
+     "material": [
+      "stone"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "damage": 2,
+    "description": "You see a very common little stone. The stone is grey, hard and round. It could certainly be used as missile with a sling.",
+    "identify": "stone missile",
+    "key": "round stone",
+    "keywords": [
+     "stone",
+     "round",
+     "missile"
+    ],
+    "names": [
+     "a round stone"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 3
+   },
+   "kit": "missile",
+   "look": "A small, smooth, roughly spherical pebble sized for a sling pouch. It has no working or decoration. The surface is plain and weathered, with faint pits.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "da6a049fd8a2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The stone is grey, hard and round.",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.04,
+    0.035
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a very common little stone for a sling, so the stock missile kit is enough. It stays in a pouch rather than being shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:round-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "round stone"
+ }
+}

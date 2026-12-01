@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "numenorean",
+   "basis": "implied",
+   "brief": "Tall weathered man with grey eyes and dark greying hair, plain open steel helm, steel mail shirt under a dark green surcoat, long grey wool cloak, brown leather belt and boots, longsword in a scabbard at the hip, upright stance, full body, neutral A-pose, plain background",
+   "build": "average",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "dark green",
+    "storm grey",
+    "worn steel",
+    "silver",
+    "dark leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "experienced dúnadan officer",
+    "names": [
+     "An experienced Dúnadan officer"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An experienced Dúnadan officer is standing here, keeping things under control."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, weathered man of the Dúnedain of the North with grey eyes and dark hair touched with grey. He wears a plain open steel helm, a mail shirt under a dark green surcoat with no emblem, a long storm-grey cloak pinned at the shoulder by a small silver star brooch, a leather belt and boots.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c8b4e730194e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "keeping things under control",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a garrison officer keeping order, and the Blacksmith model drawn today is wrong for him. A Dúnadan soldier in grey and green with mail needs a new human model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:experienced-dunadan-officer",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/experienced-dunadan-officer-model",
+   "sha256": "750c61988cff2a571b30f462b9e1bf54e915fdefff67b486c7e1ed0bf5773206",
+   "when": "2026-10-28"
+  },
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/experienced-dunadan-officer-model-2",
+   "sha256": "8d116c29f039d399b1da490f10a4572671759b91cbca3c6742dd40095cb686db",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "experienced dúnadan officer"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small key carved from light green stone, simple round bow, short shank and blocky bit, smooth matte surface. Laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "light green",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This key is carved in stone and is light green colour. It is 2 inches long and does not seem to weigh much.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "green key",
+    "keywords": [
+     "key",
+     "green"
+    ],
+    "names": [
+     "a green key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A small key carved from light green stone, about two inches long. It has a simple round bow and a short blocky bit.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "892ba760f7de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This key is carved in stone and is light green colour",
+   "shown": "not shown",
+   "size_m": [
+    0.05,
+    0.02,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a carved stone key, light green and 2 inches long."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green key"
+ }
+}

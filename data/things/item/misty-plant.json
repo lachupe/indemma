@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single tall thin plant stalk standing upright, stem made of woven pale silvery-white translucent threads, near the top thin fibrous fronds spreading out in all directions each tipped with a tiny pale sky-blue flower, side view, plain background, simple low-poly, muted soft colours",
+   "category": "other",
+   "colours": [
+    "silvery white",
+    "pale grey",
+    "soft sky blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The full height of the plant is only given as 'tall', so a carried cutting of about 0.6 m is assumed.",
+    "The fog-like haze is not modelled and is left to the client."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These tall coin-thick silvery pillars are usually found growing stiffly upright in swampy ground, the ancient guardians of springs and waterways. Their fine stalks are made of interwoven semi-translucent white threads that end with palm-wide stretches sticking out in all directions, each one of them crowned by a delicate sky-blue bloom. A trick of eye, a play of light reflecting off the threads, a strange distortion, makes for this plant's misty look, as if it was engulfed in its own cloak of fog, guarding it from those who want to look at it directly.",
+    "identify": "plant",
+    "key": "misty plant",
+    "keywords": [
+     "hithlain",
+     "misty",
+     "plant"
+    ],
+    "names": [
+     "a misty plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A cut, stiff upright stalk about as thick as a coin, made of interwoven, half-translucent silvery-white threads. Near the top, palm-wide fibrous fronds stick out in all directions, and each ends in a small, delicate sky-blue flower. It looks freshly gathered from wet ground.",
+   "material": [
+    "plant fibre"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8117dcd86605",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Their fine stalks are made of interwoven semi-translucent white threads that end with palm-wide stretches sticking out in all directions, each one of them crowned by a delicate sky-blue bloom",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives coin-thick silvery pillars of interwoven white threads with palm-wide stretches crowned by sky-blue blooms. It is a gathered herb kept in the pack. The misty distortion is an effect and is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:misty-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "misty plant"
+ }
+}

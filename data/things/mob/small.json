@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "small"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A short muscular man, a sneaking thief, full body, neutral A-pose, plain background. Cropped dark hair, stubble, sharp narrow eyes. Charcoal hooded wool jerkin, dark brown leather vest, muddy green trousers, soft leather boots, a long iron knife on the belt. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "sneak",
+    "attack_stab"
+   ],
+   "colours": [
+    "charcoal wool",
+    "dark brown leather",
+    "muddy green",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The key mixes a beagle (dog), a small earth troll (troll) and a man, and each needs its own model.",
+    "It is unclear which of the three is the one met in Fornost."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "small",
+    "names": [
+     "A small"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "A small, loyal beagle is here, eager to please.",
+     "A small, mean earth troll is standing here, thinking of something hideous.",
+     "A small, muscled man sneaks by, measuring you with a quick glance."
+    ],
+    "zones": [
+     "Fornost",
+     "the Ancient Broken Road",
+     "the Ettenmoors",
+     "the Road to Grey Havens",
+     "the Road to Tharbad",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "A short, compact man with hard, knotted muscle and quick, watchful eyes. He has dark cropped hair and a stubbled jaw. He wears a dark hooded wool jerkin, a leather vest and soft boots, with a long knife at his belt. He moves in a low, sneaking crouch. Use the adventurer body made shorter and darker, with no bright gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4ce1a5bb78dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small, muscled man sneaks by, measuring you with a quick glance.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This key covers three different mobs: a beagle, an earth troll and a small muscled man. In Fornost and on its roads the sneaking man is the likely one, so he is drawn as a brigand on the adventurer body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a small, muscled man sneaks by, measuring you with a quick glance"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long slender knife laid flat, side view, plain background. Narrow blade of blackened hammered iron with both edges notched into rows of small backward-pointing barbs like a harpoon. Small plain guard, narrow grip wrapped in dark leather. Crude, rough and darkened.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dark grey",
+    "dull brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No maker is named; orcish make is a guess from its evil aura and its cruel shape."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.0,
+    "description": "This wicked weapon is essentially a long and slender knife whose edges have been notched like a harpoon, ensuring the formation of gaping bloody wounds when ripped out of a victim.",
+    "flags": [
+     "Magic",
+     "Evil",
+     "Eff vs spell"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "barbed fang",
+    "keywords": [
+     "fang",
+     "barbed",
+     "pweapon"
+    ],
+    "names": [
+     "a barbed fang"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 77
+   },
+   "kit": "dagger",
+   "look": "A long, slender knife whose two edges are notched with rows of backward-pointing barbs, like a harpoon. It has a narrow, plain hilt of dark iron with a small guard. It is crude, cruel work, darkened and long used.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b9ee3b63a6d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long and slender knife whose edges have been notched like a harpoon",
+   "shown": "in hand",
+   "size_m": [
+    0.45,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "Its harpoon-notched slender blade is a shape of its own, beyond the stock dagger."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:barbed-fang",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "barbed fang"
+ }
+}

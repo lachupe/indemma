@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round flat bracket fungus shelf, deep orange centre fading through many concentric rings to a pale yellow rim, thick at the attached edge, thin at the outer edge, side view, plain background",
+   "category": "other",
+   "colours": [
+    "deep orange",
+    "pale yellow",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text calls the centre fluorescent; it is toned down to deep orange to suit the client's muted look."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This large bracket fungus has grown horizontally from the piece of decaying wood it has been feeding upon. Its round disc-like body is eight inches in diameter and is painted a flourescent orange colour in the centre. This vivid colour fades with the numerous concentric rings that show the seasons of its growth and at its rim the fungus has a pallid yellow hue.",
+    "identify": "plant",
+    "key": "orange bracket fungus",
+    "keywords": [
+     "fungus",
+     "bracket",
+     "fungi"
+    ],
+    "names": [
+     "an orange bracket fungus"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A flat, round, shelf-like fungus disc about 20 cm across, with a stubby edge where it grew from wood. Its centre is a strong orange that fades through many concentric growth rings to a pallid yellow rim.",
+   "material": [
+    "fungus"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fe040b440199",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "round disc-like body is eight inches in diameter",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.18,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the eight-inch disc, the orange centre, the concentric rings and the yellow rim. As a gathered plant it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-bracket-fungus",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange bracket fungus"
+ }
+}

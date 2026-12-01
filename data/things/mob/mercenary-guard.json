@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "A short stocky guild guard man, clean unscarred face, brown hair, oxblood and slate grey wool uniform tabard over padded coat, soft brown leather boots, iron battle axe held in both hands, stiff proud stance, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "battle axe"
+   ],
+   "clips": [
+    "attack_chop",
+    "guard"
+   ],
+   "colours": [
+    "oxblood",
+    "slate grey",
+    "soft brown leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "mercenary-guard",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The guard is short but his duty makes him act extremely importantly. Standing here with the guild master, he is\nwell-paid to protect his charge from violence. He is almost without a scar, demonstrating that it would perhaps be\nunwise to meddle with this man, if you hope to live to tell the tale of meeting him.",
+     "gear": [
+      "a battle axe (wielded)",
+      "a guild-guard uniform (worn about body)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "A mercenary-guard",
+     "a mercenary-guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Footman_Red.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A mercenary-guard is on sentry here."
+    ],
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "Use the footman body, shortened, as a short, self-important guard with hardly a scar. Recolour the red to a muted guild uniform: an oxblood and grey wool tabard over a padded coat, with soft leather boots and a ring on his finger. Swap the weapon for a two-handed battle axe. He stands stiff and puffed up beside his charge.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3e35ca2a75d0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The guard is short but his duty makes him act extremely importantly",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says he is short and wears a guild-guard uniform with a battle axe. The footman body fits once it is shortened, recoloured and given an axe."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mercenary-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mercenary-guard"
+ }
+}

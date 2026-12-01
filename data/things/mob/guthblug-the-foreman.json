@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A thick-set creature with swart grey-green skin, heavy jaw and furious scowl, scorched brown leather apron over dirty jerkin, iron bracers, soot-black cap, coiled leather whip and ring of keys at belt, full body, neutral A-pose, plain background.",
+   "build": "stocky",
+   "carries": [
+    "leather whip",
+    "iron key-ring"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "swart grey-green",
+    "scorched leather brown",
+    "soot black",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "His race is not given; orc is inferred from his name and the place."
+   ],
+   "fit": "variant",
+   "height_m": 1.55,
+   "input": {
+    "key": "guthblug the foreman",
+    "names": [
+     "Guthblug the Foreman"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "Guthblug the Foreman is here, scowling at you furiously."
+    ],
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A thick-set, swart orc overseer with a heavy jaw and a furious scowl. He wears a scorched leather apron over a dirty jerkin, iron bracers and a soot-black cap, with a whip and a ring of keys at his belt. Use the Ash_Walker orc body, not the villager blacksmith.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "75b77df718f1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Guthblug the Foreman is here, scowling at you furiously.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An orc-named foreman in the goblins' workshops and slave pens, scowling furiously. The villager blacksmith drawn today is a man, so the orc body with overseer gear fits better."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:guthblug-the-foreman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "guthblug the foreman"
+ }
+}

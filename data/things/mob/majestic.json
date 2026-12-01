@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "majestic"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A large white stag, side view, full body, standing alert with head raised. Pure white coat, faint pale grey on the muzzle and lower legs, dark brown hooves, dark eyes, broad branching ivory antlers with many tines. Lean, long-legged deer build. Low-poly, muted natural tones, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "run",
+    "graze",
+    "attack_gore",
+    "look_around"
+   ],
+   "colours": [
+    "chalk white",
+    "pale grey",
+    "ivory",
+    "dark brown hoof"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "majestic",
+    "names": [
+     "A majestic"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "deer",
+    "room": [
+     "A majestic, white stag stands here, eyeing the surroundings carefully."
+    ],
+    "side": "neutral"
+   },
+   "look": "A tall, proud stag with a pure white coat, pale grey at the muzzle and hocks, and a wide, many-tined spread of ivory antlers. It holds its head high and still, ears turning and eyes watchful, ready to bound away. The Hunter model drawn today is a man and is wrong for it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8805c3d85bc5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A majestic, white stag stands here, eyeing the surroundings carefully.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line names a white stag, but the name match gave it the Hunter model. A deer of the wild is not man-shaped, so it needs a new Tripo model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:majestic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a majestic, white stag stands here, eyeing the surroundings carefully"
+ }
+}

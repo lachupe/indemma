@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim flexible belt of fine woven silver mesh with a small plain silver clasp, studded along its length with small round off-white pearls and small dim amber crystals in an even row, dull grey silver tarnished slightly, laid flat in a gentle curve, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver grey",
+    "pearl white",
+    "dim amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no culture or maker, so the style is left plain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This elegant belt was probably never meant to be worn in battle, although it is far from fragile. It seems to be formed from a silver mesh to which somehow many lustrous pearls and amber crystals have been affixed.",
+    "identify": "belt",
+    "key": "belt of pearls and crystals",
+    "keywords": [
+     "belt",
+     "pearl"
+    ],
+    "names": [
+     "a belt of pearls and crystals"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A slim, flexible belt of fine silver mesh, made to wrap a man's waist and close with a small plain silver clasp. Many small pearls and amber crystals are set along its length in a regular pattern. It is elegant and was never meant for battle, but the mesh is sturdy and only lightly dulled with age.",
+   "material": [
+    "silver",
+    "pearl",
+    "amber"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dcf818745555",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "formed from a silver mesh to which somehow many lustrous pearls and amber crystals have been affixed",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a silver mesh with pearls and amber crystals and calls the belt elegant, not for battle, so it is shown as a dim, fine jewelled belt. No weapon kit applies, and no model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:belt-of-pearls-and-crystals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "belt of pearls and crystals"
+ }
+}

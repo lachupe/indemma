@@ -1,0 +1,38 @@
+---
+id: "FIX.651"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.651 — Bree: the displaced rule's 191 rooms not as the smoke expects for a walled town (local_spaces_smoke)
+## Goal and scope
+
+local_spaces_smoke's Bree check: the displaced rule's space (mume:5449420) drawn as a walled town portal of 191 rooms, its own plus the buildings nested in it, its parent the world. On the s1125s map it claims 195 rooms (142 of its own, 53 nested) and its parent reads empty, not the world.
+
+## Acceptance
+
+- The check asserts the rule (a walled town portal whose rooms are its own or its nested buildings', parent the world), not a room count of one map (AGENTS.md principle 2); and Bree's parent is the world.
+- The KNOWN FIX.651 line is gone and the `check` is hard again.
+
+## Validation
+
+Godot smoke `local_spaces_smoke` (tests/run_all.sh --out=DIR local_spaces_smoke): the KNOWN FIX.651 line gone, then the check made hard again (drop its entry from the smoke's known list, or restore the `check`).
+
+## Decisions and evidence
+
+Red in the s1125s gate (new map nazgum-faine 2026-11-25; storage/tmp/indemma-gate-795396); not known on main. The 191 is a count of the old map (the new map adds rooms to Bree); the empty parent needs a look. Made report-only on 2026-11-25 (the user: exact checks that block landings become warnings).
+
+## Handoff / resume
+
+Updated: 2026-11-25 (Europe)
+Commit: fix/map1125-gate (the check made report-only)
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing yet; the check reports KNOWN FIX.651
+Validation: none
+Next action: find the cause and fix it
+Blockers / unverified: none

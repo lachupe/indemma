@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A large heavy creature with an oversized head, swart grey-green skin, scowling face, crude black iron plates over dark leather, heavy curved sword, full body, neutral A-pose, plain background.",
+   "build": "heavy",
+   "carries": [
+    "crude iron sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "sit"
+   ],
+   "colours": [
+    "swart grey-green",
+    "dull black iron",
+    "dark leather brown",
+    "rust"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The scale of the notable model may not yet reflect the books' tremendous size."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "great goblin",
+    "names": [
+     "The Great Goblin"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable great-goblin",
+     "model": "standout7/goblin/Goblin_Warrior.glb"
+    },
+    "race": "orc",
+    "room": [
+     "The Great Goblin is here, looking at you in disapproval."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A tremendous goblin with a huge head, taller and fatter than his followers, in crude black iron and leather. He scowls in disapproval from his flat stone seat. Keep the hand-made Goblin_Warrior look, scaled up.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4a2baba727eb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The Great Goblin is here, looking at you in disapproval.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable with a hand-made look, and the room gives nothing against it. The books' tremendous goblin with a huge head suggests drawing him larger than common goblins."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-goblin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great goblin"
+ }
+}

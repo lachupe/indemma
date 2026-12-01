@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A short hunched creature with swart grey-green skin and a crooked body, one leg twisted, leaning on a rough wooden stick, wearing torn grimy leather and wool rags, miserable face, full body, neutral pose, plain background.",
+   "build": "lean",
+   "carries": [
+    "crooked wooden crutch-stick"
+   ],
+   "clips": [
+    "limp_walk",
+    "cower"
+   ],
+   "colours": [
+    "swart grey-green",
+    "grimy brown leather",
+    "soot black",
+    "dirty undyed wool"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "crippled orc",
+    "names": [
+     "A crippled orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A limping orc shuffles around here. He looks miserable."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A squat swart orc, bent and lopsided, dragging one twisted leg and leaning on a crooked stick. He wears filthy rags of leather and wool with no armour. His face is sullen and miserable and his shoulders are hunched. Use the Ash_Walker body with a stooped pose, a crutch-stick and rags instead of gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "09907aeb9b39",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A limping orc shuffles around here. He looks miserable.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room says limping, shuffling and miserable. The Ash_Walker orc body fits once it gets a limp, a crutch and rags in place of war gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:crippled-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "crippled orc"
+ }
+}

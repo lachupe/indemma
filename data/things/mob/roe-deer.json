@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "stated",
+   "brief": "A small roe deer, side view, standing, russet-brown flanks, pale fawn underbelly, dark muzzle, short upright horn spikes behind the ears, slender legs, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "graze",
+    "run"
+   ],
+   "colours": [
+    "russet",
+    "pale fawn belly",
+    "dark muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.75,
+   "input": {
+    "key": "roe deer",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Slightly larger and less skittish than the fallow deer, the roe deer is still a cautious beast. Its flanks are a russet\ncolour, but its underbelly is lighter in colour. Small horns sprout from behind the ears, but it is said both buck and\ndoe have these.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A roe deer",
+     "a roe deer"
+    ],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A roe deer is standing here, watching the terrain while chewing the vegetation."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lorien Surroundings",
+     "the Old East Road"
+    ]
+   },
+   "look": "The pack Deer scaled down to a small roe, with russet flanks and a paler underbelly. The antlers are reduced to short horn spikes behind the ears. It grazes and watches the land.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dff324c49434",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its flanks are a russet\ncolour, but its underbelly is lighter in colour.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Deer body fits a roe. The text asks for russet flanks, a lighter underbelly and small horns, so the colours, size and antlers change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:roe-deer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "roe deer"
+ }
+}

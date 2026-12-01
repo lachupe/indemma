@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a square silver bezel setting on top holding a small faceted deep red ruby, soft muted silver, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It weighs much more than its sister rings (16 against 3 to 6), which the text does not explain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a red ruby.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "scintillating ring with a fiery red gem",
+    "keywords": [
+     "ring",
+     "scintillating",
+     "fieryred-ring",
+     "fiery",
+     "red"
+    ],
+    "names": [
+     "a scintillating ring with a fiery red gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 16
+   },
+   "kit": "",
+   "look": "A plain, round silver band topped by a square silver setting holding a deep red ruby. A small maker's mark is stamped inside the band. The silver is softly polished and the stone is a dim, deep red.",
+   "material": [
+    "silver",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b1cbae6cad64",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a red ruby",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a round band, a square silver setting and a red ruby. It shares a model with the other scintillating rings, with a different stone."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scintillating-ring-with-a-fiery-red-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scintillating ring with a fiery red gem"
+ }
+}

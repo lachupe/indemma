@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a wide-brimmed leather hat, brim sloping down at the front and curving up at the back, rough stitched leather panels dyed dark crimson, a dull red cloth band around the crown, visible seams, plain background, side view",
+   "category": "clothing",
+   "colours": [
+    "dark crimson",
+    "brown",
+    "dull red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the leather itself or only the band is crimson."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "crimson hat",
+    "keywords": [
+     "hat",
+     "crimson"
+    ],
+    "names": [
+     "a crimson hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a rounded crown and a wide brim that dips down at the front and turns up at the back. It is stitched together from rough leather panels with visible seams. A cloth band circles the base of the crown.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f2dabe71e2e3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brim shape, the rough stitched leather and the cloth band. The crimson colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson hat"
+ }
+}

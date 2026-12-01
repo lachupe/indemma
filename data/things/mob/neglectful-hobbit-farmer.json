@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A small plump man one metre tall, round face red and scowling, messy curly brown hair, stained faded mustard waistcoat half buttoned, dirty off-white linen shirt, patched dull green breeches, bare large hairy feet caked with mud, a wooden hoe in one hand. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "hoe"
+   ],
+   "clips": [
+    "gesture",
+    "attack_punch",
+    "work"
+   ],
+   "colours": [
+    "faded mustard waistcoat",
+    "dirty linen",
+    "mud brown",
+    "dull green breeches"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "His tool is not stated; the hoe is a guess."
+   ],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "key": "neglectful hobbit farmer",
+    "names": [
+     "A neglectful hobbit farmer"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A neglectful hobbit farmer is wandering here, cursing at trespassers."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A small, round-bellied hobbit farmer with an unkempt mop of curly brown hair and a red, scowling face. He wears a stained, half-buttoned waistcoat over a dirty linen shirt and patched breeches, and his large hairy feet are bare and muddy. He holds a hoe and shakes his fist at trespassers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bfcdea918a66",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A neglectful hobbit farmer is wandering here, cursing at trespassers.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The client's hobbit today is a human adventurer, which cannot show hobbit proportions. 'Neglectful' and 'cursing' call for a slovenly, cross farmer, perhaps of the pipe-weed fields near Bree."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:neglectful-hobbit-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "neglectful hobbit farmer"
+ }
+}

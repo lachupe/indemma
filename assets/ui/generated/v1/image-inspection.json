@@ -1,0 +1,2686 @@
+{
+  "inspected_count": 134,
+  "method": "Read-only RGBA/alpha and strong edge checks; visual inspection through image outputs and gallery at 24/32/48 px.",
+  "images": [
+    {
+      "id": "skill.bash",
+      "file": "skills/bash.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        153,
+        104,
+        1164,
+        1094
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.kick",
+      "file": "skills/kick.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        74,
+        150,
+        1213,
+        1053
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.rescue",
+      "file": "skills/rescue-v2.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        182,
+        289,
+        1188,
+        1014
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.charge",
+      "file": "skills/charge.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        65,
+        412,
+        1196,
+        856
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.backstab",
+      "file": "skills/backstab.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        198,
+        113,
+        1103,
+        1148
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.escape",
+      "file": "skills/escape.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        276,
+        113,
+        1058,
+        1104
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.bandage",
+      "file": "skills/bandage.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        113,
+        165,
+        1167,
+        1132
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.track",
+      "file": "skills/track.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        157,
+        132,
+        1096,
+        1074
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.hide",
+      "file": "skills/hide.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        160,
+        139,
+        1087,
+        1130
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.sneak",
+      "file": "skills/sneak.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        260,
+        86,
+        1131,
+        1094
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.search",
+      "file": "skills/search.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        153,
+        87,
+        1152,
+        1098
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.steal",
+      "file": "skills/steal.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        200,
+        160,
+        1181,
+        1116
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.pick",
+      "file": "skills/pick.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        263,
+        200,
+        1176,
+        1087
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.envenom",
+      "file": "skills/envenom.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        354,
+        37,
+        892,
+        1154
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.attack",
+      "file": "skills/attack.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        127,
+        123,
+        1177,
+        1138
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.awareness",
+      "file": "skills/awareness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        138,
+        86,
+        1119,
+        1082
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.climb",
+      "file": "skills/climb.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        114,
+        172,
+        1174,
+        1127
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.command",
+      "file": "skills/command.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        190,
+        57,
+        1059,
+        1164
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.dark-oath",
+      "file": "skills/dark-oath.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        201,
+        88,
+        1117,
+        1120
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.dodge",
+      "file": "skills/dodge.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        91,
+        129,
+        1175,
+        1143
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.endurance",
+      "file": "skills/endurance.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        138,
+        98,
+        1132,
+        1171
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.leadership",
+      "file": "skills/leadership.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        58,
+        182,
+        1195,
+        1127
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.missile",
+      "file": "skills/missile.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        189,
+        53,
+        1148,
+        1097
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.parry",
+      "file": "skills/parry.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        128,
+        123,
+        1143,
+        1120
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.ride",
+      "file": "skills/ride.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        103,
+        83,
+        1160,
+        1171
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.swim",
+      "file": "skills/swim.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        114,
+        196,
+        1172,
+        1153
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.wilderness",
+      "file": "skills/wilderness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        74,
+        46,
+        1179,
+        1163
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.cleaving-weapons",
+      "file": "skills/cleaving-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        112,
+        40,
+        1209,
+        1190
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.concussion-weapons",
+      "file": "skills/concussion-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        112,
+        92,
+        1207,
+        1161
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.piercing-weapons",
+      "file": "skills/piercing-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        130,
+        47,
+        1199,
+        1143
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.slashing-weapons",
+      "file": "skills/slashing-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        71,
+        72,
+        1210,
+        1175
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.stabbing-weapons",
+      "file": "skills/stabbing-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        393,
+        55,
+        861,
+        1200
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.two-handed-weapons",
+      "file": "skills/two-handed-weapons.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        285,
+        46,
+        1158,
+        1175
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "skill.unarmed-combat",
+      "file": "skills/unarmed-combat.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        93,
+        57,
+        1216,
+        1145
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.magic-missile",
+      "file": "spells/magic-missile.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        112,
+        169,
+        1150,
+        1078
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.chill-touch",
+      "file": "spells/chill-touch.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        117,
+        81,
+        1150,
+        1205
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.burning-hands",
+      "file": "spells/burning-hands.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        271,
+        27,
+        1089,
+        1196
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.shocking-grasp",
+      "file": "spells/shocking-grasp.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        155,
+        75,
+        1178,
+        1176
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.lightning-bolt",
+      "file": "spells/lightning-bolt.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        256,
+        73,
+        1040,
+        1205
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.colour-spray",
+      "file": "spells/colour-spray.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        172,
+        99,
+        1125,
+        1108
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.call-lightning",
+      "file": "spells/call-lightning.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        154,
+        95,
+        1125,
+        1164
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.fireball",
+      "file": "spells/fireball.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        145,
+        120,
+        1175,
+        1144
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.magic-blast",
+      "file": "spells/magic-blast.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        52,
+        95,
+        1216,
+        1162
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.earthquake",
+      "file": "spells/earthquake.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        143,
+        77,
+        1124,
+        1187
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.harm",
+      "file": "spells/harm.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        188,
+        94,
+        1134,
+        1149
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.dispel-evil",
+      "file": "spells/dispel-evil.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        96,
+        54,
+        1158,
+        1167
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.energy-drain",
+      "file": "spells/energy-drain.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        204,
+        101,
+        1203,
+        1161
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.black-breath",
+      "file": "spells/black-breath.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        166,
+        79,
+        1142,
+        1188
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.smother",
+      "file": "spells/smother.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        116,
+        139,
+        1122,
+        1134
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.poison",
+      "file": "spells/poison.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        317,
+        71,
+        937,
+        1169
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.blindness",
+      "file": "spells/blindness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        105,
+        73,
+        1158,
+        1174
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.curse",
+      "file": "spells/curse.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        338,
+        91,
+        1011,
+        1153
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.fear",
+      "file": "spells/fear.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        195,
+        80,
+        1160,
+        1181
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.hold",
+      "file": "spells/hold.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        279,
+        111,
+        983,
+        1151
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.sleep",
+      "file": "spells/sleep.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        151,
+        110,
+        1124,
+        1127
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.silence",
+      "file": "spells/silence.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        98,
+        323,
+        1157,
+        1019
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.charm",
+      "file": "spells/charm.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        253,
+        174,
+        1014,
+        1119
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.dispel-magic",
+      "file": "spells/dispel-magic.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        106,
+        103,
+        1145,
+        1141
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.cure-light",
+      "file": "spells/cure-light.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        159,
+        213,
+        1110,
+        1049
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.cure-serious",
+      "file": "spells/cure-serious.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        122,
+        89,
+        1188,
+        1167
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.cure-critic",
+      "file": "spells/cure-critic.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        342,
+        85,
+        1014,
+        1160
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.heal",
+      "file": "spells/heal.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        75,
+        194,
+        1179,
+        1123
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.cure-blindness",
+      "file": "spells/cure-blindness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        77,
+        95,
+        1178,
+        1048
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.remove-poison",
+      "file": "spells/remove-poison.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        333,
+        65,
+        936,
+        1175
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.cure-disease",
+      "file": "spells/cure-disease.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        133,
+        109,
+        1079,
+        1172
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.remove-curse",
+      "file": "spells/remove-curse.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        137,
+        115,
+        1141,
+        1121
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.sanctuary",
+      "file": "spells/sanctuary.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        64,
+        94,
+        1189,
+        1116
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.shield",
+      "file": "spells/shield.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        211,
+        91,
+        1044,
+        1144
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.armour",
+      "file": "spells/armour.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        105,
+        115,
+        1150,
+        1136
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.bless",
+      "file": "spells/bless.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        255,
+        76,
+        1009,
+        1187
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.strength",
+      "file": "spells/strength.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        174,
+        92,
+        1098,
+        1127
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.breath-of-briskness",
+      "file": "spells/breath-of-briskness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        193,
+        131,
+        1167,
+        1121
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.protection-from-evil",
+      "file": "spells/protection-from-evil.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        47,
+        77,
+        1218,
+        1180
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.shroud",
+      "file": "spells/shroud.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        119,
+        80,
+        1169,
+        1178
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.block-door",
+      "file": "spells/block-door.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        177,
+        61,
+        1074,
+        1151
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.break-door",
+      "file": "spells/break-door.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        188,
+        75,
+        1100,
+        1193
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.call-familiar",
+      "file": "spells/call-familiar.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        259,
+        41,
+        1002,
+        1138
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.control-weather",
+      "file": "spells/control-weather.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        115,
+        95,
+        1173,
+        1098
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.create-food",
+      "file": "spells/create-food.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        177,
+        243,
+        1118,
+        1083
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.create-light",
+      "file": "spells/create-light.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        248,
+        61,
+        1004,
+        1179
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.create-water",
+      "file": "spells/create-water.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        290,
+        39,
+        965,
+        1179
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.darkness",
+      "file": "spells/darkness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        45,
+        44,
+        1209,
+        1194
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.detect-evil",
+      "file": "spells/detect-evil.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        110,
+        64,
+        1143,
+        1192
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.detect-invisibility",
+      "file": "spells/detect-invisibility.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        123,
+        58,
+        1131,
+        1162
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.detect-magic",
+      "file": "spells/detect-magic.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        119,
+        67,
+        1135,
+        1119
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.detect-poison",
+      "file": "spells/detect-poison.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        130,
+        54,
+        1122,
+        1191
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.divination",
+      "file": "spells/divination.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        165,
+        65,
+        1090,
+        1188
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.enchant",
+      "file": "spells/enchant.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        226,
+        125,
+        1081,
+        1143
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.find-the-path",
+      "file": "spells/find-the-path.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        61,
+        153,
+        1219,
+        1113
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.identify",
+      "file": "spells/identify.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        181,
+        151,
+        1100,
+        1092
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.locate",
+      "file": "spells/locate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        100,
+        95,
+        1154,
+        1139
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.locate-life",
+      "file": "spells/locate-life.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        66,
+        58,
+        1185,
+        1187
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.locate-magic",
+      "file": "spells/locate-magic.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        63,
+        50,
+        1190,
+        1166
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.night-vision",
+      "file": "spells/night-vision.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        99,
+        99,
+        1155,
+        1138
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.portal",
+      "file": "spells/portal.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        198,
+        62,
+        1057,
+        1120
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.raise-dead",
+      "file": "spells/raise-dead.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        251,
+        72,
+        1024,
+        1194
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.scry",
+      "file": "spells/scry.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        141,
+        93,
+        1113,
+        1183
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.sense-life",
+      "file": "spells/sense-life.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        116,
+        238,
+        1138,
+        967
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.store",
+      "file": "spells/store.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        279,
+        82,
+        974,
+        1184
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.summon",
+      "file": "spells/summon.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        238,
+        186,
+        1042,
+        1082
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.teleport",
+      "file": "spells/teleport.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        214,
+        114,
+        1159,
+        1136
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.transfer",
+      "file": "spells/transfer.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        242,
+        103,
+        1063,
+        1086
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.ventriloquate",
+      "file": "spells/ventriloquate.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        58,
+        168,
+        1196,
+        1089
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.watch-room",
+      "file": "spells/watch-room.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        190,
+        110,
+        1064,
+        1093
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.word-of-recall",
+      "file": "spells/word-of-recall.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        161,
+        84,
+        1082,
+        1097
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.create-focus",
+      "file": "spells/create-focus.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        267,
+        61,
+        1120,
+        1192
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "spell.corrupt",
+      "file": "spells/corrupt.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        74,
+        60,
+        1199,
+        1188
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.bashed",
+      "file": "effects/bashed.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        201,
+        169,
+        1226,
+        1077
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.stunned",
+      "file": "effects/stunned.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        136,
+        105,
+        1185,
+        1176
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.incapacitated",
+      "file": "effects/incapacitated.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        164,
+        236,
+        1088,
+        1053
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.mortally-wounded",
+      "file": "effects/mortally-wounded.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        148,
+        185,
+        1106,
+        1092
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.bleeding",
+      "file": "effects/bleeding.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        179,
+        129,
+        1143,
+        1028
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.wounded",
+      "file": "effects/wounded.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        138,
+        72,
+        1171,
+        1155
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.poisoned",
+      "file": "effects/poisoned.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        177,
+        223,
+        1098,
+        1041
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.diseased",
+      "file": "effects/diseased.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        193,
+        134,
+        1061,
+        1129
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.entangled",
+      "file": "effects/entangled.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        168,
+        90,
+        1177,
+        1149
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.hungry",
+      "file": "effects/hungry.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        110,
+        271,
+        1144,
+        1041
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.thirsty",
+      "file": "effects/thirsty.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        227,
+        76,
+        1027,
+        1171
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.exhausted",
+      "file": "effects/exhausted.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        197,
+        168,
+        1070,
+        1086
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.tiredness",
+      "file": "effects/tiredness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        331,
+        163,
+        1071,
+        1133
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.haggardness",
+      "file": "effects/haggardness.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        204,
+        99,
+        1072,
+        1172
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.lethargy",
+      "file": "effects/lethargy.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        213,
+        112,
+        1104,
+        1124
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.depression",
+      "file": "effects/depression.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        163,
+        157,
+        1092,
+        1076
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.evil-wound",
+      "file": "effects/evil-wound.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        174,
+        46,
+        1208,
+        1110
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.antidote",
+      "file": "effects/antidote.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        88,
+        105,
+        1127,
+        1097
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.battle-glory",
+      "file": "effects/battle-glory.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        79,
+        94,
+        1217,
+        1153
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.blood-of-sauron",
+      "file": "effects/blood-of-sauron.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        248,
+        93,
+        1007,
+        1162
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.casting",
+      "file": "effects/casting.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        178,
+        65,
+        1159,
+        1190
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "effect.hidden",
+      "file": "effects/hidden.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        85,
+        71,
+        1191,
+        1177
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "legacy.gas-blast",
+      "file": "legacy/gas-blast.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        68,
+        98,
+        1170,
+        1131
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "legacy.energy-shield",
+      "file": "legacy/energy-shield.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "strong_bbox": [
+        164,
+        159,
+        1091,
+        1108
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "legacy.stoneskin",
+      "file": "legacy/stoneskin.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        102,
+        65,
+        1182,
+        1205
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "legacy.steel",
+      "file": "legacy/steel.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        86,
+        43,
+        1165,
+        1206
+      ],
+      "strong_edge_pixels": 0
+    },
+    {
+      "id": "legacy.refresh",
+      "file": "legacy/refresh.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "strong_bbox": [
+        127,
+        119,
+        1145,
+        1125
+      ],
+      "strong_edge_pixels": 0
+    }
+  ]
+}

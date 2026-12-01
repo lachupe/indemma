@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long peasant dress of soft muted green cotton with a round neck, long sleeves and an ankle-length skirt, with several pale linen patches sewn on, simple stitching, no ornament, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "muted green",
+    "pale flax"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven girl (elf)",
+     "secretary (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is stitched from cotton and has been patched with several pieces of linen. It looks like the belongings of a commoner or peasant.",
+    "identify": "clothing",
+    "key": "soft green dress",
+    "keywords": [
+     "dress",
+     "green"
+    ],
+    "names": [
+     "a soft green dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain long dress of soft, muted green cotton with a round neck and long sleeves, falling to the ankles. Several linen patches are stitched on. It is a commoner's dress with no ornament.",
+   "material": [
+    "cotton",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9d7f535d3d4a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "patched with several pieces of linen",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "It is the same patched commoner's dress in green, worn by both elves and men."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-green-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft green dress"
+ }
+}

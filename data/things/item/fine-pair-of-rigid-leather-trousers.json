@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of leg armour trousers of stiff hardened dark brown leather, moulded thigh guards and shin guards joined by very thick rounded leather knee caps, visible seams, laid flat front view, plain background, dark brown, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "black brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Thigh and shin guards constructed from hardened leather have been joined with extra thick knee guards. Although these trousers-come-greaves offer good protection, its wearer will suffer quite a bit of discomfort.",
+    "key": "fine pair of rigid leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "rigid",
+     "leather",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of rigid leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Leg armour in which moulded hardened-leather guards cover the thighs and shins, joined by extra-thick knee caps. The whole works as trousers and greaves in one. It is stiff and heavy-looking, in dark brown leather with visible seams.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ead453fedd38",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thigh and shin guards constructed from hardened leather have been joined with extra thick knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.45,
+    0.22
+   ],
+   "v": "iw-1",
+   "why": "The text describes thigh and shin guards joined by thick knee guards, a trousers-come-greaves shape. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-rigid-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of rigid leather trousers"
+ }
+}

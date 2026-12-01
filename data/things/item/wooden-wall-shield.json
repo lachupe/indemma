@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A tall rectangular wooden shield, front view, upright on a plain background. Thick vertical dark oak boards, scuffed and darkened with age, edges worn and dented. Small iron rivet heads showing where leather straps are fixed on the back. No paint, no emblem.",
+   "category": "shield",
+   "colours": [
+    "dark oak brown",
+    "worn leather brown",
+    "dull iron"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The outline is not stated; a tall rectangle is inferred from 'wall shield' and the weight."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "parrying": "good",
+     "weight_words": "one stone and eleven pounds"
+    },
+    "description": "Crafted from sturdy oak, this wall shield offers you a moderate range of protection. Leather straps riveted to the inside provide you with a sturdy grip, allowing you to lift the shield.",
+    "identify": "shield",
+    "key": "wooden wall shield",
+    "keywords": [
+     "shield",
+     "wooden",
+     "wall"
+    ],
+    "names": [
+     "a wooden wall shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1100
+   },
+   "kit": "shield",
+   "look": "A tall, heavy rectangular shield of thick oak boards, large enough to cover a man from shoulder to shin. The back carries leather straps riveted in place for the arm and hand. It is old, with a darkened and scuffed face and worn edges.",
+   "material": [
+    "wood",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "30ff9bdc8c98",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Crafted from sturdy oak, this wall shield",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    1.2,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The name 'wall shield' and its great weight (eleven kilograms) point to a large tall shield the stock round kit does not cover. Its age and 'difficult to mend' state make it worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-wall-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden wall shield"
+ }
+}

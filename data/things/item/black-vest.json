@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless black silk vest, waist length, open front with a row of small cloth-covered buttons, fine neat seams, faint soft sheen on the fabric, slightly creased from wear, laid flat, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "black vest",
+    "keywords": [
+     "vest",
+     "black"
+    ],
+    "names": [
+     "a black vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, close-fitting vest cut to the waist, open at the front and closed with a few small cloth-covered buttons. The black silk has a soft, faint sheen and fine, neat seams. It has been worn for some time but is still whole and well kept.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "64eed4018170",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names only fine, expensive silk and the vest form, so no weapon kit applies and a simple garment model is needed. It is aged and hard to mend, so it is shown as used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black vest"
+ }
+}

@@ -1,0 +1,68 @@
+{
+	"_comment": "The walled town of Fornost (the user's decision 2026-11-23: two gems on the real land, the town here), from keep/meshy/fornost-1123/town-tall.glb with its thin base slab cut (tools/blender/drop_plate.py: town-tall-clean.glb, the 1.5 height stretch written into its vertices), never decimated or remeshed; scaled uniformly so its footprint fills what the cell allows (15 m).",
+	"kit": "fornost-1123",
+	"culture": "general",
+	"dest": "assets/props/meshy-fornost-1123",
+	"piece_prefix": "f1123_",
+	"texture": 2048,
+	"provenance": {
+		"id": "meshy-fornost-2026-11-23",
+		"name": "Meshy AI: the Fornost models of 2026-11-23 (the walled town)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D from a picture made for Indemma's prompt (keep/meshy/fornost-1123/town.prompt.txt)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-23",
+		"notes": [
+			"Sources in keep/meshy/fornost-1123; no credits spent by the install."
+		]
+	},
+	"items": {
+		"1": {
+			"class": "gem",
+			"study_target": "big_compound",
+			"target": [
+				{
+					"none": "the outside of Fornost's town (space:fornost-erain): its gem row in data/overlays/gems_hand.json"
+				}
+			],
+			"name": "Fornost_Town",
+			"piece": "fornost_town",
+			"what": "the walled town of Fornost: a square mossy patched stone wall with four round corner towers under conical roofs, two gate towers and one great arched iron-clad double gate, timber houses within",
+			"source_file": {
+				"path": "fornost-1123/town-tall-clean.glb",
+				"name": "town-tall-clean.glb",
+				"md5": "80fbb654629be5c8df1567436fab6c2e",
+				"time": "2026-11-23T14:34:41Z",
+				"bytes": 952696
+			},
+			"height": 6.83,
+			"metallic": 0,
+			"gem": {
+				"size": [
+					14.9,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"doors": [
+					{
+						"bearing": 90,
+						"at": 0.06,
+						"width": 1.68,
+						"height": 2.64,
+						"sill": 0.0,
+						"size": "large",
+						"leaf": "double",
+						"name": "the great shut gate of the town wall"
+					}
+				],
+				"measured": "2026-11-23, the front elevation at the installed size: the leaves 1.68 m wide and 2.64 m to the arch's crown, the stone arch 1.97 m outside"
+			}
+		}
+	}
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bundle of slender, pointed, dark green leaves with slightly wrinkled surfaces, gathered at the stems and lying flat, top view, plain background. A few leaves are bruised.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "pale green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the bundle is tied with anything."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A slightly sharp, very fresh scent floats up, especially when the leaves are bruised. Dark green, slender, and tapering to a point, they are also slightly wrinkled.",
+    "identify": "plant",
+    "key": "bundle of fresh-scented leaves",
+    "keywords": [
+     "leaves",
+     "plant",
+     "leaf",
+     "mint"
+    ],
+    "names": [
+     "a bundle of fresh-scented leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small bundle of slender, dark green mint leaves that taper to a point. The leaves are slightly wrinkled and gathered at their stems. Some are bruised.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b661367ffd58",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dark green, slender, and tapering to a point",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes dark green, slender, tapering, slightly wrinkled leaves, and the keywords name mint. It is a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bundle-of-fresh-scented-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bundle of fresh-scented leaves"
+ }
+}

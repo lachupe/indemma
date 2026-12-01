@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim bracelet of old dull gold with neat angular settings holding many small green stones all around it, a larger darker green stone at the front, precise solid metalwork, worn soft sheen, side view, plain light background.",
+   "category": "jewel",
+   "colours": [
+    "old dull gold",
+    "jade green",
+    "dark green"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This delicate bracelet is embedded with many small jades. They surround a large perfect jade of a green hue slightly darker than the smaller gems. The bracelet itself is golden and appears warm to the touch. Clearly this is work of the dwarven master smiths of old.",
+    "key": "jade bracelet",
+    "keywords": [
+     "bracelet",
+     "jade"
+    ],
+    "names": [
+     "a jade bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A slim gold band set all round with many small jades. At the front a large perfect jade, slightly darker green, sits in a neat, firm setting. The goldwork is precise and angular in the dwarven way, its sheen dulled by age.",
+   "material": [
+    "gold",
+    "jade"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2b8e4468984d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Clearly this is work of the dwarven master smiths of old.",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives a golden band with small jades around a larger darker jade, and calls it the work of dwarven master smiths of old. The gold is kept dim."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jade-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jade bracelet"
+ }
+}

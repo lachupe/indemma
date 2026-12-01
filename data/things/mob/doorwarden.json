@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A gnarled crouching old man in a stooped pose, full body, plain background. Pale wrinkled face with a long scar down one cheek, a large mole below the lip, tufts of white hair from ears and nose, thin white hair. Long plain slate grey wool coat, drab brown tunic, soft leather boots, an iron key in one hand. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "house key"
+   ],
+   "clips": [
+    "crouch",
+    "attack_punch"
+   ],
+   "colours": [
+    "slate grey wool",
+    "drab brown",
+    "pale skin",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "doorwarden",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A gnarled man crouches before you, white hair growing from his ears and nose. A long scar travels the length of his\nwrinkled pale cheeks, ending in a large hairy mole at the bottom of his lip. He looks at you without patience or care.",
+     "gear": [
+      "a house key (held)"
+     ],
+     "kind": "humanoid",
+     "level": "30",
+     "sex": "male"
+    },
+    "names": [
+     "A doorwarden",
+     "a doorwarden"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_03.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A doorwarden stands here ready to obey his master's wishes."
+    ],
+    "zones": [
+     "Fornost",
+     "Rivendell",
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A gnarled, crouching old man with a pale wrinkled face, a long scar down one cheek ending at a large hairy mole under the lip, and white hair sprouting from his ears and nose. He wears a plain long grey wool coat over a brown tunic, with soft boots. He holds a house key and has an impatient, sour look. He is a household servant, not the armoured knight drawn today.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a4c458a86028",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A gnarled man crouches before you, white hair growing from his ears and nose",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description is detailed: gnarled, crouching, white-haired, scarred, holding a key. He is an old doorkeeper, so the knight model matched by name is wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:doorwarden",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "doorwarden"
+ }
+}

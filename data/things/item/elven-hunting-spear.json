@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender hunting spear with a straight pale wooden shaft and a long narrow leaf-shaped steel blade, simple socket, plain and elegant, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale ash brown",
+    "bright grey steel"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The weight and weapon class are not given, so the length is a guess."
+   ],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "description": "You see an elven hunting-spear with a long and sharp blade.",
+    "key": "elven hunting-spear",
+    "keywords": [
+     "spear",
+     "elven",
+     "hunting-spear",
+     "stweapon"
+    ],
+    "names": [
+     "an elven hunting-spear"
+    ],
+    "now": {}
+   },
+   "kit": "spear",
+   "look": "A slender spear with a straight, pale wooden shaft and a long, sharp, leaf-shaped steel blade. The socket is simple and the shaft plain, as befits austere elven make. Lightly used.",
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "437d5cd2f180",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long and sharp blade",
+   "shown": "in hand",
+   "size_m": [
+    2.0,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives only a spear with a long, sharp blade, so the stock spear kit shows it well enough; the client has nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-hunting-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven hunting-spear"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large black animal pelt worn as a shoulder mantle, coarse short black fur with a faint dull sheen, thick tough hide with rough uneven cut edges, slightly worn, laid flat, top view, plain light grey background",
+   "category": "cloak",
+   "colours": [
+    "black",
+    "dark grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether it is worn as a cloak or as a rough wrap; a shoulder mantle is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "used",
+     "weight_words": "eight pounds"
+    },
+    "description": "This dark fur is composed of black hairs which, when observed closely, are somewhat reflective against the light. It is not very heavy, but the skin is surprisingly tough. It is slightly warm to the touch, as though imbued with its original owner's strength.",
+    "identify": "clothing",
+    "key": "black warg fur",
+    "keywords": [
+     "fur",
+     "warg-fur",
+     "wargfur",
+     "black"
+    ],
+    "names": [
+     "a black warg fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "A whole dark pelt worn over the shoulders and back, its coat of short coarse black hairs with a faint dull sheen. The hide underneath is thick and tough, and its edges are rough-cut and uneven. It shows some wear.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "20021f7fc445",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "composed of black hairs which, when observed closely, are somewhat reflective",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "Worn about the body, it is a pelt of black, slightly reflective hairs on tough skin. The warmth in the text is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-warg-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black warg fur"
+ }
+}

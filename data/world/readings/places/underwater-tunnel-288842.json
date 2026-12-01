@@ -1,0 +1,190 @@
+{
+ "prompt": "pr-1",
+ "place": "underwater-tunnel-288842",
+ "space": "space:underwater-tunnel",
+ "bundle_hash": "17ac121ae858",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "Two flooded passages under western Rohan that share no exit. From the bed of the River Isen a diver goes down into a water-smoothed channel, east along it, down where the floor drops away and east again to a dead end, where a wooden trapdoor in the ceiling leads up into the Crumbling Chamber. Apart from it, a hidden stone slab under the Waterlogged Cavern drops into hewn Numenorean catacombs, flooded and lined with shelves of the dead, that wind south and east to a ladder; the ladder climbs through a pool under the altar to the domed Tomb Chamber, which opens south to the Battlefield Tomb.",
+ "kind": "flooded catacomb",
+ "rooms": [
+  {
+   "key": "mume:1473266",
+   "name": "Underwater Channel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "smooth from centuries of rushing water"
+  },
+  {
+   "key": "mume:7049958",
+   "name": "Underwater Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the floor of the tunnel drops away"
+  },
+  {
+   "key": "mume:14552960",
+   "name": "Underwater Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls of the tunnel"
+  },
+  {
+   "key": "mume:10584932",
+   "name": "End of the Underwater Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dark wood is jammed into the ceiling"
+  },
+  {
+   "key": "mume:13795741",
+   "name": "At a Rock Wall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This tunnel has been purposely made"
+  },
+  {
+   "key": "mume:7801535",
+   "name": "A Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "above you the ceiling is cracked"
+  },
+  {
+   "key": "mume:6271798",
+   "name": "Bend in the Catacomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The catacomb bends to the south"
+  },
+  {
+   "key": "mume:6752978",
+   "name": "A Dark Catacomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "lined with shelves from floor to ceiling"
+  },
+  {
+   "key": "mume:2771518",
+   "name": "Flooded Catacombs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This section of the catacombs, now flooded"
+  },
+  {
+   "key": "mume:10745525",
+   "name": "Under the Altar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "An icy pool of water forms the floor"
+  },
+  {
+   "key": "mume:16595081",
+   "name": "Tomb Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A large, domed tomb opens up before"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14552960",
+   "exit": "up",
+   "to": "mume:7049958",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leading towards what must be the surface"
+  },
+  {
+   "from": "mume:2771518",
+   "exit": "up",
+   "to": "mume:10745525",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a ladder leading to the surface"
+  },
+  {
+   "from": "mume:10745525",
+   "exit": "up",
+   "to": "mume:16595081",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a ladder on the western wall leading up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the floor of the tunnel drops away",
+   "leading towards what must be the surface",
+   "a ladder leading to the surface",
+   "a ladder on the western wall leading up"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1473266",
+   "exit": "up",
+   "to": "River Isen",
+   "what": "up out of the channel to the river's surface"
+  },
+  {
+   "room": "mume:10584932",
+   "exit": "up",
+   "to": "Crumbling Chamber",
+   "what": "a wooden trapdoor in the tunnel's ceiling"
+  },
+  {
+   "room": "mume:13795741",
+   "exit": "up",
+   "to": "Waterlogged Cavern",
+   "what": "a hidden stone slab overhead"
+  },
+  {
+   "room": "mume:16595081",
+   "exit": "south",
+   "to": "Battlefield Tomb",
+   "what": "a tunnel south to the battlefield tomb"
+  }
+ ],
+ "doubts": [
+  "The place is two parts with no exit between them (the channel from the River Isen to the Crumbling Chamber, four rooms; the catacombs from the Waterlogged Cavern to the Tomb Chamber, seven rooms): it should probably be split into two places.",
+  "The found layer counts ten of these rooms under the open sky, but every room is submerged or in a tomb with a ceiling, walls or rock round it; they should be drawn under rock.",
+  "How high the catacombs lie against the channel is not given anywhere; their levels (-1 for the catacomb floor, 0 under the altar, 1 for the Tomb Chamber) are a guess to check.",
+  "How far the floor drops between the two Underwater Tunnels is not given ('drops away into the inky blackness'); written as a storey, it may be deeper.",
+  "Tomb Chamber has terrain INDOORS but lies under the battlefield beside the Battlefield Tomb; it is written under_rock and built, and the drawing should keep it below ground.",
+  "The catacomb corridors are written hewn ('purposely made' and then flooded) while Under the Altar says 'these catacombs were built'; check whether the corridors should be built masonry too."
+ ]
+}

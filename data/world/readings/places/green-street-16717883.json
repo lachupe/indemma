@@ -1,0 +1,156 @@
+{
+ "prompt": "pr-1",
+ "place": "green-street-16717883",
+ "space": "space:green-street",
+ "bundle_hash": "2c78dfc3bcbf",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Greenholm, a small hobbit village of the Greenhand clan in the Far Downs. A path comes south from the road to the Grey Havens past a walled stone house with a flower garden down to Green Street, which runs east past hobbit houses and a fine house to the west end at the Seven Stars Inn and its stables, the stables' back door opening south onto the downs; a supply shop and small homes open off the street.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:15887208",
+   "name": "Path to Greenholm",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small path leads from the road"
+  },
+  {
+   "key": "mume:8752103",
+   "name": "Green Street",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The main street of the small village"
+  },
+  {
+   "key": "mume:15160058",
+   "name": "The House Entrance",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The accessway from the gate"
+  },
+  {
+   "key": "mume:14661758",
+   "name": "Green Street",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many hobbit houses surround the eastern end"
+  },
+  {
+   "key": "mume:11888518",
+   "name": "Holman's Supply Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The shop is a surprisingly busy shop"
+  },
+  {
+   "key": "mume:1639438",
+   "name": "Green Street",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The main street of Greenholm ends"
+  },
+  {
+   "key": "mume:5218054",
+   "name": "Small Hobbit House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The single room building is a small"
+  },
+  {
+   "key": "mume:9852063",
+   "name": "A Small House in Greenholm",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "quite a plush living room of a house"
+  },
+  {
+   "key": "mume:1107826",
+   "name": "A Small Hobbit Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small window in the west wall"
+  },
+  {
+   "key": "mume:13847866",
+   "name": "Greenholm Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "which supports the roof of the stables"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a path leads up a small rise towards",
+   "The main street of Greenholm ends"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15887208",
+   "exit": "north",
+   "to": "Greenholm Junction",
+   "what": "the path up to the road to the Grey Havens"
+  },
+  {
+   "room": "mume:15887208",
+   "exit": "east",
+   "to": "The Abandoned Building",
+   "what": "the doorway of an empty hobbit house beside the path"
+  },
+  {
+   "room": "mume:15160058",
+   "exit": "west",
+   "to": "The Living Room",
+   "what": "the house door at the end of the stone accessway"
+  },
+  {
+   "room": "mume:14661758",
+   "exit": "south",
+   "to": "Living Room in the Greenhands",
+   "what": "the door of the fine painted house with its flower garden"
+  },
+  {
+   "room": "mume:1639438",
+   "exit": "west",
+   "to": "The Seven Stars Inn",
+   "what": "the inn's door under its pictured sign"
+  },
+  {
+   "room": "mume:13847866",
+   "exit": "south",
+   "to": "Far Downs",
+   "what": "the large wooden door at the back of the stables onto the downs"
+  }
+ ],
+ "doubts": [
+  "Green Street's path north \"leads up a small rise\" to the Path to Greenholm; it is taken as less than a man's height and no way is written, but the drawing may raise the path a little towards the road.",
+  "Green Street, The House Entrance and the stables have no sun flag; the streets and the garden are taken as open sky from their words and the terrain alone.",
+  "The streets are not said to be paved and are written natural ground; the House Entrance is built because of its stone-brick accessway and its low stone walls.",
+  "Most house doors are HIDDEN from the street side but are ordinary doors in the text; a second look should check whether the mapper's HIDDEN flags are meant, or are only closed doors.",
+  "The two houses the street opens into (The Living Room and the Living Room in the Greenhands) and The Seven Stars Inn and The Abandoned Building are outside this place although they belong to the village; the drawing should keep them beside their doors."
+ ]
+}

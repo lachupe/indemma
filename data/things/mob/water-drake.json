@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dragon",
+   "basis": "implied",
+   "brief": "A long wingless serpentine reptile with a sinuous scaly body, four small finned legs, a narrow toothed head and a ridged back, scales dark green-grey with a pale grey belly. Side view, plain background, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "dark green-grey",
+    "murky olive",
+    "pale belly grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "water-drake",
+    "names": [
+     "A water-drake"
+    ],
+    "now": {
+     "archetype": "dragon",
+     "how": "name",
+     "model": "silhouettes/dragon.tscn"
+    },
+    "race": "snake",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A long, wingless, serpentine drake with a sinuous body and small finned legs. Its scales are dark green-grey and its head is narrow and toothed. It lives in water and is low and eel-like in its movement.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e39b9c469fd1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A water-drake",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Its race is snake and its name is drake, so it is a serpentine water-dragon. The client shows only a dragon silhouette today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:water-drake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "water-drake"
+ }
+}

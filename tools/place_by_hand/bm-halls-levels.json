@@ -1,0 +1,1052 @@
+{
+ "name": "bm-halls-levels",
+ "who": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285",
+ "rooms": [
+  {
+   "room": "map:0",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    26.5,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Vig's Shop 0 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:1",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    28.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 1 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:10",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    30.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Azan 10 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:104031",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    34.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Khazad 104031 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:11",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    31.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 11 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:113426",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    14.0,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Hall Fit for Feasts 113426 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:119445",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    30.0,
+    -40.5,
+    -4.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Azan 119445 from storey -3 to -4: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:119449",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zirakzigil 119449 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:119450",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -38.5,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zirakzigil Mazurbul 119450 from storey 0 to -1: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:119451",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    10.0,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Shrine of Aule 119451 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:119452",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    11.0,
+    -34.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Home of the Grey 119452 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:12",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    31.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Cobblers Market 12 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:13",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    31.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Toymakers' Workshop 13 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:14",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    30.0,
+    -40.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Azan 14 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:15",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    29.0,
+    -40.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Narag 15 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:17",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    32.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Ang-Gabil 17 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:17676",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -36.5,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Barazinbar Mazurbul 17676 from storey 0 to -1: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:18",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    32.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Baruk 18 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:18059",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -42.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Base of a Spiral Staircase 18059 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); the place of MAPEDIT.569 (the user, 2026-11-02) kept; its \"two storeys, two levels\" now street over cavern, not a lifted stair top over the street; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:18880",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    35.0,
+    -40.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Deeds and Digging Office 18880 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:19",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    32.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Khazad-Baruk 19 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:2",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    28.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Craftsmen's Shop 2 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:20",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    33.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-dum Barazinkheled 20 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:21",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    33.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Baruk 21 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:22",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    33.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Mahal 22 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:23",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    33.0,
+    -40.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: The Hall of the Dead 23 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:24",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    34.0,
+    -40.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbad Khuzdul 24 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:25",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    34.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Mahal 25 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:26",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    35.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Mazarbul 26 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:27",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    35.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbadul 27 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:28",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    34.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbadul 28 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:3",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    28.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Wool-Workers 3 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:30",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    33.0,
+    -34.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 30 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:31",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    34.0,
+    -34.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 31 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:32",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    35.0,
+    -34.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 32 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:33",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    36.0,
+    -34.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 33 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:34",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    35.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad Kheled-Baruk 34 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:4",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    28.0,
+    -34.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Weavers 4 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:48",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -42.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Top of a Spiral Staircase 48 from storey 0 to -1: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); the place of MAPEDIT.569 (the user, 2026-11-02) kept; its \"two storeys, two levels\" now street over cavern, not a lifted stair top over the street; then 2 x 1 cells over its base 18059, which the stretch round Gabil Felak widened, so the stair stays one shaft",
+   "size": [
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:5",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    29.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 5 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:6",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    29.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Leatherworkers 6 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:60",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    20.5,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 60 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:61",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 61 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:62",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24.5,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 62 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:63",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    26.5,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 63 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:64",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    20.5,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 64 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:66",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24.5,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zaram Durinul 66 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:67",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    26.5,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 67 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:68",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    26.5,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 68 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:69",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    28.0,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 69 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:7",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    29.0,
+    -38.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Miners and Architects 7 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:70",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    26.5,
+    -35.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Locksmith's Shop 70 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:71",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24.5,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Bundushathur 71 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:72",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22.5,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Barazinbar 72 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:73",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    20.5,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 73 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:8",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    30.0,
+    -36.5,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 8 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:9",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    30.0,
+    -35.0,
+    -3.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Miner's Supply Room 9 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:97311",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24.0,
+    -42.0,
+    -1.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97311 level with the spiral top 48 again; the street no longer climbs to a lifted 48 (MAPEDIT.569 superseded by the cavern one storey down)"
+  },
+  {
+   "room": "map:97325",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    20.25,
+    -44.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97325 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.5,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97326",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    17.75,
+    -44.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97326 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.5,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97327",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    20.25,
+    -42.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97327 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.5,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97328",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    17.75,
+    -42.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97328 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    2.5,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97368",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    18.0,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97368 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); stretched west to 3 x 1 cells so the grown grand hall (97328 north) and Kizdin-Zirak 97369 (moved west with it) still meet it: \"a small stretch of apartments, in a passage between two large caverns\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    3.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97369",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    16.0,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin-Zirak 97369 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97395",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    15.0,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97395 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97396",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    14.0,
+    -40.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97396 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97397",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    14.0,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97397 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97398",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    13.0,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97398 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97399",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    13.0,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-Gundu 97399 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97400",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    12.0,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-Gundu 97400 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97401",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    13.0,
+    -35.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97401 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:97402",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    11.0,
+    -36.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-Gundu 97402 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97403",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    11.0,
+    -35.0,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavation 97403 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:97404",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    11.0,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97404 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:97405",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    12.0,
+    -38.5,
+    -2.0
+   ],
+   "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97405 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets",
+   "size": [
+    1.0,
+    2.0
+   ]
+  }
+ ]
+}

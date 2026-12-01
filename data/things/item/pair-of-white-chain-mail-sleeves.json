@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail sleeves laid flat side by side, shoulder to wrist, dense weave of very small interlinked rings of dull off-white metal, slim close-fitting tubes, plain background, top view",
+   "category": "armour",
+   "colours": [
+    "off-white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "unknown",
+   "doubts": [
+    "The maker of the white metal is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These sleeves are made of a strange white metal. The links are small and interwoven in a dense pattern, providing a good protection of the arms. It seems like these sleeves are less encumbering than normal chain mail would be.",
+    "key": "pair of white chain mail sleeves",
+    "keywords": [
+     "sleeves",
+     "chain",
+     "white",
+     "mail"
+    ],
+    "names": [
+     "a pair of white chain mail sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of mail sleeves running from shoulder to wrist, densely woven of small links in a white metal. They are slim and close-fitting, lighter than common mail. The finish is pale and dull.",
+   "material": [
+    "unknown white alloy"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "906ce6f9bf34",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a strange white metal",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names sleeves of a strange white metal with small, dense links that are less encumbering than common mail. They match the white gloves and leggings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-white-chain-mail-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of white chain mail sleeves"
+ }
+}

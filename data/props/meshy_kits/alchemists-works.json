@@ -1,0 +1,216 @@
+{
+	"_comment": "The Meshy community kit The Alchemist's Works (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "alchemists-works",
+	"culture": "Wizard or alchemist workshop furniture, 18 items: shelves and cabinets stocked with potion bottles and jars, a sideboard, a small cabinet, side table, writing desk, two workbenches (one a full alchemy bench), stools, a potion tray, a candelabra and a book on a lectern. Warm brown wood and jars in muted glass colours, quality PBR, detailed and heavy (up to 145k triangles for the bench). Reads as ar",
+	"source_file": {
+		"path": "kit-alchemists-works/download.glb",
+		"name": "download.glb"
+	},
+	"split": {
+		"merge": [],
+		"drop": []
+	},
+	"dest": "assets/props/meshy-alchemists-works",
+	"piece_prefix": "alchemy_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-alchemists-works",
+		"name": "Meshy community kit: The Alchemist's Works",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-alchemists-works/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Alchemy_Shelf_Long_Potions",
+			"piece": "shelf_long_potions",
+			"what": "long wooden counter shelf with potion bottles below and jars on top",
+			"culture": "arcane"
+		},
+		"2": {
+			"name": "Alchemy_Shelf_Low_Potions",
+			"piece": "shelf_low_potions",
+			"what": "small shelf unit with blue and green bottles and a bowl on top",
+			"culture": "arcane"
+		},
+		"3": {
+			"name": "Alchemy_Sideboard_Large",
+			"piece": "sideboard_large",
+			"what": "large wooden sideboard with shuttered cupboard doors and a raised back rail",
+			"culture": "general"
+		},
+		"4": {
+			"name": "Alchemy_Cabinet_Small",
+			"piece": "cabinet_small",
+			"what": "small narrow wooden cabinet with a door",
+			"culture": "general"
+		},
+		"5": {
+			"name": "Alchemy_Shelf_Narrow_Book",
+			"piece": "shelf_narrow_book",
+			"what": "narrow shelf unit with a closed book on top and bottles inside",
+			"culture": "arcane"
+		},
+		"6": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Alchemy_Cabinet_Drawers_Jars",
+			"piece": "cabinet_drawers_jars",
+			"what": "shelf with two drawers, jars and bottles on top and orange tonics inside",
+			"culture": "arcane"
+		},
+		"7": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Alchemy_Shelf_Open_Bottles",
+			"piece": "shelf_open_bottles",
+			"what": "open two-tier shelf full of green bottles and flasks, big flasks on top",
+			"culture": "arcane"
+		},
+		"8": {
+			"name": "Alchemy_Shelf_Open_Papers",
+			"piece": "shelf_open_papers",
+			"what": "open shelf with books and loose papers, empty plank top",
+			"culture": "general"
+		},
+		"9": {
+			"name": "Alchemy_Shelf_Books_Bottles",
+			"piece": "shelf_books_bottles",
+			"what": "open shelf with papers, books and green bottles, an open book on top",
+			"culture": "arcane"
+		},
+		"10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Alchemy_Side_Table_Candle",
+			"piece": "side_table_candle",
+			"what": "small square side table with a candle stub and a small book",
+			"culture": "general"
+		},
+		"11": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Alchemy_Writing_Desk_Lamp",
+			"piece": "writing_desk_lamp",
+			"what": "small writing desk with an oil lamp, open ledger and quill",
+			"culture": "general"
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Alchemy_Bench_Laboratory",
+			"piece": "bench_laboratory",
+			"what": "big alchemist bench loaded with flasks, mortar, retorts, scales and tools, with a stool and a wicker basket beside it",
+			"culture": "arcane"
+		},
+		"13": {
+			"name": "Alchemy_Workbench_Long",
+			"piece": "workbench_long",
+			"what": "long workbench with tools and herbs laid out, green jars along the back rail",
+			"culture": "general"
+		},
+		"14": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Alchemy_Stool_A",
+			"piece": "stool_a",
+			"what": "small round-seated wooden stool",
+			"culture": "general"
+		},
+		"15": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Alchemy_Stool_B",
+			"piece": "stool_b",
+			"what": "small round-seated wooden stool",
+			"culture": "general"
+		},
+		"16": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Alchemy_Potion_Tray",
+			"piece": "potion_tray",
+			"what": "round tray with flasks of green and red potions",
+			"culture": "arcane"
+		},
+		"17": {
+			"name": "Alchemy_Candelabra_Brass",
+			"piece": "candelabra_brass",
+			"what": "tall brass candelabra with many candles",
+			"culture": "general"
+		},
+		"18": {
+			"name": "Alchemy_Book_Lectern",
+			"piece": "book_lectern",
+			"what": "big open book on a small wooden stand, with a red ribbon",
+			"culture": "arcane"
+		}
+	},
+	"assign": {
+		"apothecary_shelf": {
+			"pieces": [
+				{
+					"items": [2],
+					"height": 2.0,
+					"widest": 2.0
+				}
+			],
+			"why": "models from the The Alchemist's Works kit in place of the built shape; the low potion shelf and the cabinet with drawers and jars too (2026-10-08), and none wider than 2.0: the long counter shelf stood at 2.0 tall was 4.9 wide"
+		},
+		"candle_stand": {
+			"pieces": [
+				{
+					"items": [
+						17
+					],
+					"height": 1.6
+				}
+			],
+			"why": "models from the The Alchemist's Works kit in place of the built shape"
+		},
+		"scroll_rack": {
+			"pieces": [
+				{
+					"items": [
+						8
+					],
+					"height": 1.8
+				}
+			],
+			"why": "models from the The Alchemist's Works kit in place of the built shape"
+		},
+		"shelf": {
+			"pieces": [
+				{
+					"items": [
+						9,
+						5,
+						4,
+						3
+					],
+					"height": 1.5,
+					"widest": 1.5
+				}
+			],
+			"why": "two shelves, a small cabinet and a sideboard, in place of the built shelf"
+		},
+		"workbench": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						13
+					],
+					"widest": 1.6
+				}
+			],
+			"why": "the long workbench with tools"
+		},
+		"lectern": {
+			"pieces": [
+				{
+					"items": [
+						18
+					],
+					"height": 0.95,
+					"yaw": 0.436
+				}
+			],
+			"why": "the great open book on its low stand in place of the built lectern (2026-10-08): 0.95 tall, about a metre across, squared to the wall (the model stands 25 degrees askew in its file)"
+		}
+	}
+}

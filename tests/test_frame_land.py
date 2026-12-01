@@ -1,0 +1,630 @@
+"""The rules of a local frame's own land and water (bake/frame_land.py, FEAT.231), on small synthetic frames: every room stands on the land or on a
+lower room (footing), the land never rises over a lower room's floor (nothing covered), a drop of FACE_DROP or more has a face, and a body of
+water lies at its rooms' floor with the world water's kind (the words' only where it opens on none). Rules any correct frame satisfies, no
+map state."""
+import os
+import sys
+import unittest
+
+import numpy as np
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake import frame_land as fl  # noqa: E402
+from bake import side_frames as sf  # noqa: E402
+
+LH = fl.LEVEL_HEIGHT
+
+
+def row(x, y, storey, floor=0.0, sky="open", terrain="FIELD", water="", opens="", w=1.0, h=1.0):
+    """A frame row (FrameGeometry.of()) of a room on cell (x, y)."""
+    return [x - 0.5, y - 0.5, w, h, storey, floor, 1.0, "----", sky, terrain, water, opens]
+
+
+def game_axes(land):
+    """The cell-centre coordinates of a land's point columns and rows as the game maps them (src/runtime/world/frame_land.gd window_x() and
+    window_z(): column i's left edge at west + i / per - 0.5, row j's top edge at north + 0.5 - j / per), independent of the bake's own axes."""
+    per = fl.PER
+    h, w = land.height.shape
+    return land.west + (np.arange(w) + 0.5) / per - 0.5, land.north + 0.5 - (np.arange(h) + 0.5) / per
+
+
+def mask(land, r):
+    """The points a room's own rectangle (a frame row: west, south in cell-centre coordinates, then width, height) holds, read the game's way."""
+    px, py = game_axes(land)
+    m = np.zeros(land.height.shape, bool)
+    m[np.ix_((py >= r[1]) & (py <= r[1] + r[3]), (px >= r[0]) & (px <= r[0] + r[2]))] = True
+    return m
+
+
+def top(r):
+    return int(r[4]) * LH + float(r[5])
+
+
+def footing_rooms(rows):
+    return {rid: r for rid, r in rows.items() if r[8] != fl.UNDERGROUND}
+
+
+class Rules:
+    """The four rules, asserted over any frame's land."""
+
+    def assert_footing(self, land, rows):
+        """Every point under a room holds the land at its floor (its bed under a water room's level) or a lower room."""
+        foot = footing_rooms(rows)
+        for rid, r in foot.items():
+            m = mask(land, r)
+            lower = np.zeros(m.shape, bool)
+            for oid, o in foot.items():
+                if oid != rid and top(o) < top(r) - 1e-6:
+                    lower |= mask(land, o)
+            want = top(r) - (fl.BED if fl.is_water(r) else 0.0)
+            on_land = np.abs(land.height - want) < 0.02
+            self.assertTrue(np.all(on_land[m] | lower[m]), "room %s floats or is sunk" % rid)
+
+    def assert_nothing_covered(self, land, rows):
+        """The land under a room is never above its floor."""
+        for rid, r in footing_rooms(rows).items():
+            self.assertLessEqual(float(land.height[mask(land, r)].max()), top(r) + 0.01, "land over room %s" % rid)
+
+    def assert_faces(self, land):
+        """A drop of FACE_DROP or more to a neighbour gives the higher point a face."""
+        h, f = land.height, land.face
+        for a, b, fa, fb in ((h[:, :-1], h[:, 1:], f[:, :-1], f[:, 1:]), (h[:-1, :], h[1:, :], f[:-1, :], f[1:, :])):
+            self.assertTrue(np.all(fa[a - b >= fl.FACE_DROP] > 0), "a drop with no face")
+            self.assertTrue(np.all(fb[b - a >= fl.FACE_DROP] > 0), "a drop with no face")
+
+class GameMapping(unittest.TestCase):
+    """Contract: a room's own points, read back through the game's window mapping, are that room's points (the bake's row offset once matched
+    the cell south of it), in every shape of frame."""
+
+    def frames(self):
+        yield {"1": row(0, 0, 0), "2": row(0, 0, 1)}
+        yield {"3": row(2, 5, 0), "4": row(2, 5, 1), "5": row(3, 5, 0, w=1.0, h=2.0), "6": row(-4, -3, 0, floor=-LH, sky="roofed")}
+        yield {"7": row(7, -2, 0, w=2.0, h=3.0), "8": row(7, -2, 1, w=2.0, h=3.0)}
+
+    def test_each_room_reads_back_its_own_points(self):
+        for rows in self.frames():
+            land = fl.make(rows)
+            for rid, r in rows.items():
+                inside = mask(land, r)
+                self.assertEqual(int(inside.sum()), int(round(r[2] * fl.PER)) * int(round(r[3] * fl.PER)), "room %s's points" % rid)
+                if r[4] == min(x[4] for x in rows.values()):       # the lowest room owns its column: ROOM points at its floor
+                    self.assertTrue(np.all(land.kind[inside] == fl.ROOM), "room %s's own points are not its own" % rid)
+                    self.assertTrue(np.all(np.abs(land.height[inside] - top(r)) < 0.01))
+
+    def test_the_bakes_axes_are_the_games(self):
+        for rows in self.frames():
+            land = fl.make(rows)
+            px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            gx, gy = game_axes(land)
+            self.assertTrue(np.allclose(px - 0.5, gx) and np.allclose(py - 0.5, gy))
+
+
+class UnderRoom(unittest.TestCase):
+    """Rule: the land under a room is never above the room's floor minus UNDER_ROOM (as the client draws it), save under a room of a higher storey
+    that stands on it; the open spread past a room sinks the way the room's own points do; an underground room's column is rock."""
+
+    def drawn(self, land):
+        return land.height - np.where(land.kind == fl.ROOM, fl.UNDER_ROOM, 0.0)
+
+    def test_nothing_under_a_room_rises_to_its_floor(self):
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(1, 0, 1), "4": row(2, 0, 2, 0.4), "5": row(0, 1, -1, terrain="CITY", sky="roofed"),
+                "6": row(3, 3, 3, w=2.0, h=2.0), "7": row(5, 0, 0, floor=-LH, sky="roofed", terrain="CITY")}
+        land = fl.make(rows)
+        drawn = self.drawn(land)
+        for rid, r in rows.items():
+            m = mask(land, r) & (land.kind != fl.ROCK)
+            above = np.zeros(m.shape, bool)
+            for oid, o in rows.items():
+                if o[8] != fl.UNDERGROUND and top(o) > top(r) + 1e-6:
+                    above |= mask(land, o)
+            self.assertTrue(np.all(drawn[m & ~above] <= top(r) - fl.UNDER_ROOM + 1e-3) or fl.is_water(r), "land over room %s" % rid)
+
+    def test_the_open_land_sinks_like_a_room(self):
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, 1)}
+        land = fl.make(rows)
+        px, py = game_axes(land)
+        near = mask(land, [-0.5 - 1.0 / fl.PER, -0.5 - 1.0 / fl.PER, 1.0 + 2.0 / fl.PER, 1.0 + 2.0 / fl.PER]) & ~mask(land, rows["1"])        # the ring of points just outside the room
+        self.assertTrue(near.any() and np.all(land.kind[near] == fl.OPEN))
+        self.assertTrue(np.all(np.abs(land.height[near] - (0.0 - fl.UNDER_ROOM)) < 1e-3), "open land beside a room is not sunk as its points are")
+        self.assertFalse(np.any((land.kind == fl.OPEN) & (np.abs(land.height) < 1e-3)), "open ground coplanar with a room's floor")
+
+    def test_an_underground_room_alone_in_its_column_is_rock(self):
+        rows = {"1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(3, 0, -1, sky="underground", terrain="CAVERN")}
+        land = fl.make(rows)
+        self.assertTrue(np.all(land.kind[mask(land, rows["3"])] == fl.ROCK))
+
+
+class ShellFrame(unittest.TestCase):
+    """A frame the cave shell draws (FIX.640/641): its land is only round its rooms under the open sky and past its mouths."""
+
+    def test_land_only_under_the_sky_and_past_a_mouth(self):
+        rows = {"1": row(0, 0, 0)}
+        for x in range(1, 9):
+            rows[str(x + 1)] = row(x, 0, 0, sky="underground", terrain="CAVERN")
+        rows["20"] = row(5, 4, 1, sky="roofed", terrain="INDOORS")
+        caves = {str(x + 1) for x in range(1, 9)}
+        land = fl.make(rows, shelled=caves, mouths=[("9", "east")])
+        self.assertTrue(np.any(land.kind[mask(land, row(0, 1, 0))] == fl.OPEN), "the field under the sky lost its land")
+        self.assertFalse(np.any(land.kind[mask(land, row(6, 2, 0))] == fl.OPEN), "land spread from the field along the caves")
+        self.assertFalse(np.any(land.kind[mask(land, row(5, 3, 0))] == fl.OPEN), "a roofed room inside the rock stands on land")
+        self.assertTrue(np.any(land.kind[mask(land, row(9, 0, 0))] == fl.OPEN), "no land past the cave's mouth")
+
+    def test_the_shells_rock_is_shell_not_rock(self):
+        """FIX.652 option C: the points nearer a shell room are SHELL (the shell's rock: the surround draws none there), the rest of the
+        rock stays ROCK, the field's own points stay land, and the frame says it is the shell's."""
+        rows = {"1": row(0, 0, 0)}
+        for x in range(1, 9):
+            rows[str(x + 1)] = row(x, 0, 0, sky="underground", terrain="CAVERN")
+        rows["20"] = row(5, 4, 1, sky="roofed", terrain="INDOORS")
+        caves = {str(x + 1) for x in range(1, 9)}
+        land = fl.make(rows, shelled=caves, mouths=[("9", "east")])
+        self.assertTrue(land.shell)
+        self.assertTrue(np.all(land.kind[mask(land, rows["5"])] == fl.SHELL), "a shell room's own column is not the shell's")
+        self.assertFalse(np.any(land.kind[mask(land, rows["1"])] == fl.SHELL), "the field under the sky went to the shell")
+        self.assertFalse(np.any(land.kind[mask(land, row(9, 0, 0))] == fl.SHELL), "the strip past the mouth went to the shell")
+        self.assertFalse(fl.make(rows).shell, "a frame with no shell room is the shell's")
+
+    def test_the_land_reads_a_rooms_words_as_the_shell_does(self):
+        # 110036 Landing (block B2): the shell owned it by its words (an underground lake), the land by its name alone
+        said = fl.said_of({"name": "Landing", "text": "A small underground lake.", "deathtrap": True})
+        self.assertEqual(said, {"name": "Landing", "desc": "A small underground lake.", "loadflags": "DEATHTRAP"})
+        self.assertEqual(fl.said_of(None)["desc"], "")
+
+    def test_a_shell_frame_gets_its_shell_plane(self):
+        """Every shell frame, land or none, gets the surround's plane by one rule (shell_rock()); all shell: the rooms' window alone; kept
+        rooms beside: SHELL_REACH cells past them; no shell room: no plane. A land's SHELL points are the plane's, less the strip past a mouth."""
+        caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "2": row(1, 0, 0, sky="underground", terrain="CAVERN")}
+        self.assertIsNone(fl.make(caves))
+        alone = fl.shell_plane(caves, {"1", "2"})
+        self.assertEqual((alone.wide, alone.deep), (2, 1))
+        self.assertTrue(alone.plane.all())
+        mixed = dict(caves, **{"3": row(4, 0, 0, sky="roofed", terrain="INDOORS")})
+        plane = fl.shell_plane(mixed, {"1", "2"})
+        self.assertEqual(plane.wide, 5 + 2 * fl.SHELL_REACH)
+        px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
+        rects = {rid: fl.lattice_rect(r) for rid, r in mixed.items()}
+        self.assertTrue(np.array_equal(plane.plane, fl.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
+        self.assertFalse(plane.plane[mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.plane), mixed["3"])].any(), "the kept room's own points went to the shell")
+        self.assertIsNone(fl.shell_plane(mixed, set()))
+        landed = dict(mixed, **{"4": row(4, 0, 1, sky="open")})
+        land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
+        lx, ly = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        lrects = {rid: fl.lattice_rect(r) for rid, r in landed.items()}
+        rock = fl.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
+        self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
+        self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
+
+    def test_shell_planes_round_trip(self):
+        caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "3": row(4, 0, 0, sky="roofed", terrain="INDOORS")}
+        plane = fl.shell_plane(caves, {"1"})
+        shells = {}
+        head, _ = fl.decode(fl.encode({}, {"f": plane}), shells)
+        self.assertEqual(head["shell_reach"], fl.SHELL_REACH)
+        self.assertTrue(np.array_equal(shells["f"].plane, plane.plane))
+
+
+class Terraces(Rules, unittest.TestCase):
+    def setUp(self):
+        self.rows = {
+            "1": row(0, 0, 0), "2": row(0, 0, 1), "3": row(1, 0, 1), "4": row(2, 0, 2, 0.4), "5": row(0, 1, -1, terrain="CITY", sky="roofed"),
+            "6": row(3, 3, 3, w=2.0, h=2.0),
+        }
+        self.land = fl.make(self.rows)
+
+    def test_footing(self):
+        self.assert_footing(self.land, self.rows)
+
+    def test_nothing_covered(self):
+        self.assert_nothing_covered(self.land, self.rows)
+
+    def test_faces_at_drops(self):
+        self.assert_faces(self.land)
+        self.assertTrue((self.land.face > 0).any())
+
+    def test_past_the_rooms_never_under_the_base(self):
+        self.assertGreaterEqual(float(self.land.height.min()), self.land.base - fl.UNDER_ROOM - 1e-3)
+
+    def test_round_trip(self):
+        head, lands = fl.decode(fl.encode({"f": self.land}))
+        back = lands["f"]
+        self.assertEqual(head["per"], fl.PER)
+        self.assertTrue(np.allclose(back.height, self.land.height, atol=0.006))
+        self.assertTrue(np.array_equal(back.face, self.land.face) and np.array_equal(back.kind, self.land.kind))
+        self.assertTrue(np.array_equal(back.storey, self.land.storey))
+
+    def test_storey_is_the_room_the_land_stands_for(self):
+        """Under a room the land stands for its storey or a lower room's (the client cuts the land at the storey shown by it); every point's
+        storey is one of the frame's."""
+        for rid, r in footing_rooms(self.rows).items():
+            self.assertTrue(np.all(self.land.storey[mask(self.land, r)] <= int(r[4])), "room %s's land stands for a higher storey" % rid)
+        low, high = self.land.storeys
+        self.assertTrue(np.all((self.land.storey >= low) & (self.land.storey <= high)))
+        self.assertTrue((self.land.storey == high).any(), "the top storey's room holds land of its own")
+
+
+class WallTops(Rules, unittest.TestCase):
+    """A wall top (a rampart, a wall walk: bake/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
+    next to it is a storey under it at the most, while any other raised room keeps its flat spread; a name beside or in the wall is no wall top."""
+
+    def setUp(self):
+        # a street at storey 0, a wall walk over its north side (storey 1) and a raised terrace (storey 1) far east of it
+        self.rows = {"1": row(0, 0, 0), "2": row(0, 1, 1), "3": row(6, 0, 1), "4": row(6, -1, 0)}
+        self.facts = {"1": {"name": "Below the Rampart"}, "2": {"name": "Atop the City Wall"}, "3": {"name": "A Grassy Terrace"},
+                      "4": {"name": "Wall Street"}}
+        self.land = fl.make(self.rows, self.facts)
+
+    def test_rules(self):
+        self.assert_footing(self.land, self.rows)
+        self.assert_nothing_covered(self.land, self.rows)
+        self.assert_faces(self.land)
+
+    def test_names(self):
+        low = min(fl.spread_of(r) for r in self.rows.values())
+        self.assertEqual([rid for rid in self.rows if fl.wall_top(rid, self.rows, self.facts, low)], ["2"])
+
+    def test_no_plateau_past_a_wall_top(self):
+        px, py = game_axes(self.land)
+        wall, terrace = self.rows["2"], self.rows["3"]
+        open_ = self.land.kind == fl.OPEN
+        # the open points a cell north of the wall walk, and a cell north of the terrace
+        north_of_wall = np.zeros(open_.shape, bool)
+        north_of_wall[np.ix_((py > wall[1] + 1.2) & (py < wall[1] + 2.0), (px > wall[0]) & (px < wall[0] + 1.0))] = True
+        north_of_terrace = np.zeros(open_.shape, bool)
+        north_of_terrace[np.ix_((py > terrace[1] + 1.2) & (py < terrace[1] + 2.0), (px > terrace[0]) & (px < terrace[0] + 1.0))] = True
+        self.assertTrue(np.all(self.land.height[north_of_wall & open_] < top(wall) - 1.0), "a plateau at the wall top's height past it")
+        self.assertTrue(np.all(self.land.height[north_of_terrace & open_] > top(terrace) - 0.1), "a raised terrace lost its flat spread")
+
+
+class Water(Rules, unittest.TestCase):
+    def setUp(self):
+        self.rows = {
+            "10": row(0, 0, 1), "11": row(1, 0, 1), "12": row(0, -1, -1, 0.2, terrain="WATER", water="sea", opens="south:900"),
+            "13": row(1, -1, -1, 0.2, terrain="WATER", water="river"), "14": row(4, 0, 0, terrain="WATER", water="sea"),
+        }
+
+    def test_level_is_the_rooms_floor_and_kind_the_world_waters(self):
+        land = fl.make(self.rows, world_kinds={"900": "river"})
+        bodies = {tuple(b["rooms"]): b for b in land.bodies}
+        piers = bodies[("12", "13")]
+        self.assertAlmostEqual(piers["level"], top(self.rows["12"]), places=3)
+        self.assertEqual((piers["kind"], piers["kind_by"]), ("river", "world"))
+        self.assert_footing(land, self.rows)
+        self.assert_nothing_covered(land, self.rows)
+        self.assert_faces(land)
+
+    def test_words_only_where_no_world_water(self):
+        land = fl.make(self.rows, world_kinds={})
+        bodies = {tuple(b["rooms"]): b for b in land.bodies}
+        self.assertEqual((bodies[("14",)]["kind"], bodies[("14",)]["kind_by"]), ("sea", "words"))
+        self.assertEqual(bodies[("12", "13")]["kind_by"], "words")
+
+    def test_a_body_on_the_world_runs_to_the_lands_edge(self):
+        land = fl.make(self.rows, world_kinds={"900": "river"})
+        body = next(b["id"] for b in land.bodies if "12" in b["rooms"])
+        cols = np.nonzero(mask(land, self.rows["12"]).any(axis=0))[0]
+        self.assertTrue(np.all(land.water[-1, cols] == body))
+        wet = land.water == body
+        self.assertTrue(np.all(land.height[wet] < top(self.rows["12"])))     # the bed under the level
+        self.assertGreaterEqual(float(land.height[~wet & (land.kind == fl.OPEN)].min()), top(self.rows["12"]) - fl.UNDER_ROOM - 1e-3)    # no land under it beside
+
+
+class LonePool(Rules, unittest.TestCase):
+    """MAPEDIT.799 (the user at A Big Pond 84, 2026-11-15: "the pond is not a pond here, terrain broken, floor broken"): a room of water its
+    own floor draws as a lone pool (the row's water POOL, WaterRooms.mark_pools()) is no body of the land. As a body it was a square sheet
+    hiding that floor (FrameLandFile.sheet_room()) over a pit BED deep the room's whole size; the land under it is its floor, as any room's."""
+
+    def setUp(self):
+        self.rows = {"30": row(0, 0, 1), "31": row(1, 0, 0), "32": row(2, 0, 0, terrain="SHALLOW", water=fl.POOL),
+                     "33": row(3, 0, 0, terrain="WATER", water="lake")}
+
+    def test_a_pool_its_floor_draws_is_no_body(self):
+        land = fl.make(self.rows)
+        self.assertFalse(any("32" in b["rooms"] for b in land.bodies), "a lone pool made a body")
+        m = mask(land, self.rows["32"])
+        self.assertTrue(np.all(land.water[m] == 0), "water points under a lone pool")
+        self.assertTrue(np.all(land.kind[m] == fl.ROOM), "a lone pool's points are not its floor's")
+        self.assertTrue(np.all(np.abs(land.height[m] - top(self.rows["32"])) < 0.02), "a pit under a lone pool")
+        self.assert_footing(land, self.rows)
+        self.assert_nothing_covered(land, self.rows)
+
+    def test_other_water_is_still_a_body(self):
+        land = fl.make(self.rows)
+        self.assertTrue(any(b["rooms"] == ["33"] for b in land.bodies))
+
+
+class Rock(unittest.TestCase):
+    def test_underground_frame_has_no_land(self):
+        rows = {"20": row(0, 0, 0, sky="underground", terrain="CAVERN"), "21": row(0, 0, -1, sky="underground", terrain="TUNNEL")}
+        self.assertIsNone(fl.make(rows))
+
+    def test_a_vessel_frame_has_no_land(self):
+        # FIX.596 (decided by Fable, 2026-11-21): a ship's storeys stand on its hull, its sea is its mooring's; a frame of two storeys
+        # beside it keeps its land
+        rows = {"40": row(0, 0, 0, sky="roofed", terrain="INDOORS"), "41": row(0, 0, -1, sky="roofed", terrain="INDOORS")}
+        table = {"frames": {"space:ship": {"kind": "portal", "vessel": True, "rooms": rows},
+                            "space:house": {"kind": "portal", "rooms": {"42": row(0, 0, 0), "43": row(0, 0, 1)}}}}
+        lands = fl.make_all(table)
+        self.assertNotIn("space:ship", lands)
+        self.assertIn("space:house", lands)
+
+    def test_one_storey_has_no_land(self):
+        self.assertIsNone(fl.make({"22": row(0, 0, 0), "23": row(1, 0, 0)}))
+
+    def test_underground_room_is_left_to_rock(self):
+        rows = {"24": row(0, 0, 0), "25": row(0, 0, 1), "26": row(3, 0, -2, sky="underground", terrain="CAVERN")}
+        land = fl.make(rows)
+        self.assertTrue(np.all(land.kind[mask(land, rows["26"])] == fl.ROCK))
+
+
+class SeaFront(Rules, unittest.TestCase):
+    """A quay whose west side the edge table closes as the sea's, facing out of the frame (the Grey Havens' harbour): the sea lies beyond it."""
+
+    def setUp(self):
+        self.rows = {"40": row(0, 0, 0, terrain="CITY"), "41": row(1, 0, 0, terrain="CITY"), "42": row(1, 0, 1, terrain="CITY")}
+        sea = {"bank": "", "door": False, "kind": "none", "sea": True}
+        self.table = {"frames": {"f": {"rooms": self.rows}}, "edges": [
+            {"a": "40", "b": None, "dir_a": "west", "dir_b": "", "closure_a": sea},
+            {"a": "40", "b": "41", "dir_a": "east", "dir_b": "west", "closure_a": sea, "closure_b": sea}]}
+
+    def test_fronts_face_out_of_the_frame(self):
+        fronts = fl.sea_fronts(self.table, "f")
+        self.assertEqual((fronts["sides"], fronts["by"]), ({"40": ["west"]}, "words"))
+
+    def test_the_sea_lies_beyond_the_front_to_the_lands_edge(self):
+        land = fl.make(self.rows, fronts=fl.sea_fronts(self.table, "f"))
+        sea = [b for b in land.bodies if b["kind"] == "sea"]
+        self.assertEqual(len(sea), 1)
+        self.assertAlmostEqual(sea[0]["level"], top(self.rows["40"]) - fl.SEA_DROP, places=3)
+        wet = land.water == sea[0]["id"]
+        rows_in = np.nonzero(mask(land, self.rows["40"]).any(axis=1))[0]
+        cols_in = np.nonzero(mask(land, self.rows["40"]).any(axis=0))[0]
+        self.assertTrue(np.all(wet[rows_in, :cols_in.min()]), "the sea from the quay's side to the land's edge")
+        self.assertFalse(wet[:, cols_in.max() + 1:].any(), "no sea beyond the quay's other sides")
+        self.assertTrue(np.all(land.height[wet] < sea[0]["level"]))
+        self.assert_footing(land, self.rows)
+        self.assert_nothing_covered(land, self.rows)
+        self.assert_faces(land)
+
+
+    def test_the_sea_beyond_is_the_frames_own_sea_rooms(self):
+        rows = dict(self.rows, **{"43": row(-1, 2, 0, terrain="WATER", water="sea")})
+        table = {"frames": {"f": {"rooms": rows}}, "edges": self.table["edges"]}
+        land = fl.make(rows, fronts=fl.sea_fronts(table, "f"))
+        sea = [b for b in land.bodies if b["kind"] == "sea"]
+        self.assertEqual(len(sea), 1, "one sea: the fronts' joins the frame's rooms of the sea")
+        self.assertAlmostEqual(sea[0]["level"], top(rows["43"]), places=3)
+        self.assert_footing(land, rows)
+        self.assert_nothing_covered(land, rows)
+
+
+class HandFront(Rules, unittest.TestCase):
+    """A sea front a hand states (HAND_FRONTS, FIX.596: Avallone's quay where the White Ship lies, an exit's side, no sea closure): the sea lies
+    beyond it as beyond a front the edges close as the sea's."""
+
+    def setUp(self):
+        self.rows = {"70": row(0, 0, 0, terrain="CITY"), "71": row(1, 0, 0, terrain="CITY"), "72": row(0, 2, 2, terrain="CITY")}
+        self.table = {"frames": {"f": {"rooms": self.rows}, "space:ship": {"vessel": True, "rooms": {"73": row(0, -1, 0)}}},
+                      "edges": [{"a": "73", "b": "70", "dir_a": "north", "dir_b": "south", "closure_b": {"kind": "none", "sea": False}}]}
+        self.saved = fl.HAND_FRONTS
+        fl.HAND_FRONTS = {"f": {"70": ["south"]}}
+
+    def tearDown(self):
+        fl.HAND_FRONTS = self.saved
+
+    def test_no_front_without_the_hand(self):
+        fl.HAND_FRONTS = {}
+        self.assertIsNone(fl.sea_fronts(self.table, "f"))
+
+    def test_the_sea_lies_beyond_the_hands_front(self):
+        fronts = fl.sea_fronts(self.table, "f")
+        self.assertEqual(fronts["sides"], {"70": ["south"]})
+        land = fl.make(self.rows, fronts=fronts)
+        sea = [b for b in land.bodies if b["kind"] == "sea"]
+        self.assertEqual(len(sea), 1)
+        self.assertAlmostEqual(sea[0]["level"], top(self.rows["70"]) - fl.SEA_DROP, places=3)
+        wet = land.water == sea[0]["id"]
+        rows_in = np.nonzero(mask(land, self.rows["70"]).any(axis=1))[0]
+        cols_in = np.nonzero(mask(land, self.rows["70"]).any(axis=0))[0]
+        self.assertTrue(np.all(wet[rows_in.max() + 1:, cols_in.min():cols_in.max() + 1]), "the sea from the quay's south side to the land's edge")
+        self.assert_footing(land, self.rows)
+        self.assert_nothing_covered(land, self.rows)
+
+    def test_the_hands_fronts_name_rooms_of_their_frame(self):
+        for fid, sides in self.saved.items():
+            for rid, ways in sides.items():
+                self.assertTrue(set(ways) <= set(fl.CHANNEL_WAYS), (fid, rid, ways))
+
+
+class SunkFloor(Rules, unittest.TestCase):
+    """A roofed room whose floor is sunk under its storey (a cellar) does not dig the land round its building down to it."""
+
+    def setUp(self):
+        self.rows = {"50": row(0, 0, 0), "51": row(1, 0, 0), "52": row(0, 0, 1), "53": row(4, 0, 0, -LH, sky="roofed", terrain="CITY")}
+        self.land = fl.make(self.rows)
+
+    def test_rules(self):
+        self.assert_footing(self.land, self.rows)
+        self.assert_nothing_covered(self.land, self.rows)
+        self.assert_faces(self.land)
+
+    def test_the_land_round_it_stays_at_its_storey(self):
+        inside = mask(self.land, self.rows["53"])
+        self.assertGreaterEqual(float(self.land.height[~inside].min()), 0.0 - fl.UNDER_ROOM - 1e-3)
+        self.assertEqual(self.land.base, 0.0)
+
+
+class SeaFromTheMask(Rules, unittest.TestCase):
+    """A frame on its map cells whose world sea mask holds the land west of x = 0 (sea_fronts()' `sea_at`): every open point the mask holds and
+    the open sea reaches is the sea, however near a room; a pier (a dock's name) on the mask stands over the sea; a quay keeps its land; a yard
+    the rooms close round stays land; the shore is a bank, not a step."""
+
+    def setUp(self):
+        self.rows = {"60": row(1, 0, 0, terrain="CITY"), "61": row(2, 0, 0, terrain="CITY"), "62": row(2, 0, 1, terrain="CITY"),
+                     "63": row(-1, 0, 0, terrain="CITY")}
+        self.facts = {"63": {"name": "A Short Pier"}, "60": {"name": "Grand Quay"}}
+        fronts = {"sides": {"60": ["west"]}, "by": "world", "sea_at": lambda x, y: np.asarray(x) < 1.0}
+        self.land = fl.make(self.rows, self.facts, fronts=fronts)
+        self.sea = next(b for b in self.land.bodies if b["kind"] == "sea")
+        px, _ = game_axes(self.land)
+        self.west = np.broadcast_to(px < 0.5, self.land.height.shape)
+
+    def test_the_mask_is_the_sea(self):
+        rooms = np.zeros(self.land.height.shape, bool)
+        for rid in ("60", "61", "63"):
+            rooms |= mask(self.land, self.rows[rid])
+        wet = self.land.water == self.sea["id"]
+        self.assertTrue(np.all(wet[self.west & ~rooms]), "an open point of the mask that is dry")
+        self.assertFalse(wet[~self.west & ~rooms].any(), "sea off the mask")
+
+    def test_a_pier_stands_over_the_sea_a_quay_on_land(self):
+        wet = self.land.water == self.sea["id"]
+        self.assertTrue(np.all(wet[mask(self.land, self.rows["63"]) & self.west]), "no sea under the pier")
+        self.assertFalse(wet[mask(self.land, self.rows["60"])].any(), "sea under the quay")
+        self.assertTrue(np.all(self.land.height[mask(self.land, self.rows["63"])] < self.sea["level"]))
+
+    def test_the_shore_is_a_bank(self):
+        wet = self.land.water == self.sea["id"]
+        level = self.sea["level"]
+        self.assertTrue(np.all(self.land.height[wet] < level))
+        beside = np.zeros(wet.shape, bool)
+        beside[:, :-1] |= ~wet[:, 1:] & (self.land.kind[:, 1:] == fl.OPEN)
+        beside[:, 1:] |= ~wet[:, :-1] & (self.land.kind[:, :-1] == fl.OPEN)
+        self.assertTrue(np.all(self.land.height[wet & beside] >= level - fl.BED / fl.BANK), "the sea's edge deep at an open shore: a step")
+        self.assertTrue(np.any(self.land.height[wet] <= level - fl.BED + 1e-3), "the bed never reaches its depth")
+        self.assert_nothing_covered(self.land, self.rows)
+
+    def test_a_yard_closed_by_rooms_stays_land(self):
+        ring = [(x, y) for x in range(-3, 0) for y in range(-1, 2) if (x, y) != (-2, 0)]
+        rows = {str(70 + k): row(x, y, 0, terrain="CITY") for k, (x, y) in enumerate(ring)}
+        rows["80"] = row(3, 0, 1, terrain="CITY")
+        rows["81"] = row(3, 0, 0, terrain="CITY")
+        land = fl.make(rows, {}, fronts={"sides": {"70": ["west"]}, "by": "world", "sea_at": lambda x, y: np.asarray(x) < 1.0})
+        yard = mask(land, row(-2, 0, 0, w=0.5, h=0.5))
+        self.assertFalse((land.water[yard] > 0).any(), "sea in a yard the rooms close round")
+
+
+class HandLand(Rules, unittest.TestCase):
+    """A hand's land (HAND_LAND) in a frame whose world sea mask holds the sea all round it (the coast study's C2: the mask's coast on
+    Harlond's own land): no sea on its points, the mask's or a hand sea's; the sea elsewhere is the mask's as before."""
+
+    def setUp(self):
+        self.rows = {"60": row(1, 0, 0, terrain="CITY"), "61": row(2, 0, 0, terrain="CITY"), "62": row(2, 0, 1, terrain="CITY")}
+        self.saved = (fl.HAND_LAND, fl.HAND_SEA)
+        fl.HAND_LAND = {"f": [(3.0, -10.0, 10.0, 10.0)]}       # east of the rooms
+        fl.HAND_SEA = {"f": [(3.0, 0.0, 4.0, 1.0)]}           # a hand sea inside it: the land wins
+        fronts = {"sides": {"60": ["west"]}, "by": "world", "sea_at": lambda x, y: np.ones(np.shape(x), bool), "frame": "f"}
+        self.land = fl.make(self.rows, {}, fronts=fronts)
+        self.sea = next(b for b in self.land.bodies if b["kind"] == "sea")
+        px, _ = game_axes(self.land)
+        self.px = np.broadcast_to(px, self.land.height.shape)
+
+    def tearDown(self):
+        fl.HAND_LAND, fl.HAND_SEA = self.saved
+
+    def test_no_sea_on_the_hands_land(self):
+        wet = self.land.water == self.sea["id"]
+        self.assertTrue(np.any(self.px >= 3.0), "the frame reaches the hand's land")
+        self.assertFalse(wet[self.px >= 3.0].any(), "sea on the hand's land")
+
+    def test_the_sea_elsewhere_is_the_masks(self):
+        wet = self.land.water == self.sea["id"]
+        self.assertTrue(np.all(wet[(self.px < 0.5) & (self.land.kind == fl.OPEN)]), "the mask's sea west of the rooms")
+        self.assert_nothing_covered(self.land, self.rows)
+
+    def test_the_hands_lands_are_rectangles(self):
+        for fid, boxes in self.saved[0].items():
+            for x0, y0, x1, y1 in boxes:
+                self.assertTrue(x0 < x1 and y0 < y1, (fid, x0, y0, x1, y1))
+
+
+class SideGround(unittest.TestCase):
+    def test_flat_ground_past_the_rooms_is_the_frames_land(self):
+        rows = {"30": row(0, 0, 0), "31": row(6, 0, 2)}
+        land = fl.make(rows)
+        here = {"30": {"rect": fl.lattice_rect(rows["30"]), "floor": 0.0}}
+        ground = sf.flat_ground(here, 0, land, 0)
+        far = ground.fine[0, -1]
+        self.assertAlmostEqual(float(far), float(land.at_points(ground.west, ground.north, ground.fine.shape)[0, -1]), places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class DecksOverWater(unittest.TestCase):
+    """lay_decks(): a deck over a river or a lake has its water under it (Tharbad's On the Docks 119659 beside the Greyflood)."""
+
+    def lay(self, deck_top):
+        rows = {"d": [0, 0, 0, 0, 0, deck_top], "w": [0, 0, 0, 0, -1, 0.0]}
+        rects = {"d": (0.0, 0.0, 1.0, 1.0), "w": (0.0, -1.0, 1.0, 0.0)}
+        described = [{"id": 1, "level": -fl.LEVEL_HEIGHT, "kind": "river", "rooms": ["w"]}]
+        owner = np.zeros((4, 4), np.int32)            # every point the deck's (order index 0)
+        water = np.zeros((4, 4), np.uint8)
+        height = np.full((4, 4), deck_top)
+        fl.lay_decks(described, ["d", "w"], {"w": 1}, rows, rects, {"d": {"name": "On the Docks"}}, owner, ["d", "w"], water, height)
+        return water, height
+
+    def test_a_deck_a_storey_over_the_river_has_it_under(self):
+        water, height = self.lay(0.0)
+        self.assertTrue((water == 1).all())
+        self.assertTrue(np.allclose(height, -fl.LEVEL_HEIGHT - fl.BED))
+
+    def test_a_quay_at_the_waterline_stays_dry(self):
+        water, _ = self.lay(-fl.LEVEL_HEIGHT + 0.1)
+        self.assertFalse(water.any())
+
+
+class DecksOverDikes(unittest.TestCase):
+    """lay_bridge_dikes(): a bridge's deck spans the room below it, the dry land under the deck sunk to that room's floor."""
+
+    def lay(self, deck_name, under_name, under_storey=-1):
+        rows = {"d": [0, 0, 0, 0, 0, 0.0], "u": [0, 0, 0, 0, under_storey, 0.0]}
+        rects = {"d": (0.0, 0.0, 1.0, 1.0), "u": (0.0, -1.0, 1.0, 0.0)}
+        tops = {"d": 0.0, "u": under_storey * fl.LEVEL_HEIGHT}
+        owner, water, height = np.zeros((4, 4), np.int32), np.zeros((4, 4), np.uint8), np.zeros((4, 4))
+        done = fl.lay_bridge_dikes(["d", "u"], {}, rows, rects, {"d": {"name": deck_name}, "u": {"name": under_name}}, owner, ["d", "u"], water, height, tops)
+        return done, height
+
+    def test_the_land_under_the_deck_sinks_to_the_room_below(self):
+        done, height = self.lay("On the Castle's Drawbridge", "Below the Drawbridge")
+        self.assertEqual(done, ["d"])
+        self.assertTrue((height < -fl.LEVEL_HEIGHT + 0.01).all())
+
+    def test_a_room_right_under_the_deck_owns_its_points_and_the_rest_sinks_to_its_floor(self):
+        rows = {"d": [0, 0, 0, 0, 0, 0.0], "u": [0, 0, 0, 0, -1, 0.0]}
+        rects = {"d": (0.0, 0.0, 2.0, 1.0), "u": (0.0, 0.0, 1.0, 1.0)}   # the under-room in the deck's west cell
+        tops = {"d": 0.0, "u": -fl.LEVEL_HEIGHT}
+        owner, water, height = np.full((4, 4), 1, np.int32), np.zeros((4, 4), np.uint8), np.zeros((4, 4))
+        owner[:, 2:] = 0                                                  # the lowest room wins where both lie: the deck keeps the east half
+        done = fl.lay_bridge_dikes(["d", "u"], {}, rows, rects, {"d": {"name": "On the Castle's Drawbridge"}, "u": {"name": "Below the Drawbridge"}},
+                                   owner, ["d", "u"], water, height, tops)
+        self.assertEqual(done, ["d"])
+        self.assertTrue((height[:, 2:] < -fl.LEVEL_HEIGHT + 0.01).all())
+        self.assertTrue((height[:, :2] == 0.0).all())                     # the under-room's own points are its floor's business
+
+    def test_the_land_past_a_deck_over_a_room_right_under_it_stands_at_the_deck(self):
+        # a deck with the room below it in its own cell, one storey down, and a road room off its east end: the land the deck's west end
+        # lands on (open, past the rooms) spreads the deck's floor and stands for its storey, not the dike floor of the room under it
+        rows = {"d": row(0, 0, 0, terrain="ROAD"), "u": row(0, 0, -1), "e": row(1, 0, 0, terrain="ROAD")}
+        facts = {"d": {"name": "On the Castle's Drawbridge"}, "u": {"name": "Below the Drawbridge"}, "e": {"name": "A Road"}}
+        land = fl.make(rows, facts)
+        px, py = game_axes(land)
+        west = np.zeros(land.height.shape, bool)
+        west[np.ix_(np.abs(py) < 0.3, (px > -1.3) & (px < -0.7))] = True          # the cell west of the deck
+        self.assertTrue(west.any() and np.all(land.kind[west] == fl.OPEN))
+        self.assertTrue(np.all(np.abs(land.height[west] - (0.0 - fl.UNDER_ROOM)) < 1e-3), "the land past the deck sank into the dike")
+        self.assertTrue(np.all(land.storey[west] == 0))
+        under = mask(land, rows["u"]) & ~mask(land, rows["e"])
+        self.assertTrue(np.all(land.height[under] < -LH + 0.01), "the room under the deck lost its floor")
+        self.assertTrue(np.all(land.storey[under] == -1))
+
+    def test_a_room_not_below_it_leaves_the_deck_on_its_land(self):
+        done, height = self.lay("On the Castle's Drawbridge", "Beside the Drawbridge")
+        self.assertEqual(done, [])
+        self.assertTrue((height == 0.0).all())
+
+    def test_a_room_on_the_same_level_is_no_dike(self):
+        done, _ = self.lay("On the Bridge", "Under the Bridge", 0)
+        self.assertEqual(done, [])

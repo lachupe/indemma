@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "guess",
+   "brief": "Town gate guard man, full body, neutral A-pose, plain background. Brown hair, broad build, plain face. Leather cap, dark blue wool cloak over a grey wool tunic, brown trousers, leather belt and boots. Holds a dull iron spear and a round wooden shield. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "spear",
+    "wooden shield"
+   ],
+   "clips": [
+    "attack_thrust",
+    "block"
+   ],
+   "colours": [
+    "dark blue",
+    "slate grey",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "His weapon is not given and is taken as a spear for a gate guard."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "guard of bree",
+    "names": [
+     "A Guard of Bree",
+     "A guard of Bree"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Guard of Bree is here, watching the gate.",
+     "A guard of Bree stands here.",
+     "A Guard of Bree stands here, waiting in the headquarters."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A plain Bree town guard, brown-haired, broad and rather short. Use the army soldier body rather than the Paladin, recoloured to a dark-blue cloak over a grey wool tunic with a leather cap. He carries a spear or a falchion and a wooden shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a15c9d865081",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Guard of Bree is here, watching the gate.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He has no text beyond watching the gate, so he matches his elite fellow's dark blue in a plainer form. The Paladin's armour is too grand for a town guard."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:guard-of-bree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "guard of bree"
+ }
+}

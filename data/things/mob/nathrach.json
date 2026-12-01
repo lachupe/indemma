@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A slender water snake, side view, full body stretched in a gentle S-curve, plain background. Olive-brown scales with dark brown stripes running along the body, pale belly, narrow head with round eyes. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "slither",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive brown",
+    "dark umber stripes",
+    "pale buff belly",
+    "muted sage"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "nathrach",
+    "names": [
+     "A nathrach"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A snake with brown stripes is sliding along the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A slender water snake about a metre and a half long, olive-brown with dark brown stripes running along its length and a paler belly. It has a narrow head with round eyes. It glides on the surface of the water.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "63801e17c707",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A snake with brown stripes is sliding along the water.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room describes a snake with brown stripes sliding along the water. The client has only a serpent silhouette today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nathrach",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nathrach"
+ }
+}

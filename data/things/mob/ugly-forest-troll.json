@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "Huge hulking troll with stony warty grey-brown hide flecked with green, lumpen head, heavy brow, slack jaw with crooked teeth, long arms, ragged animal hide loincloth, crude wooden club, hunched forward sniffing, full body, plain background",
+   "build": "huge",
+   "carries": [
+    "crude club"
+   ],
+   "clips": [
+    "attack_smash",
+    "sniff"
+   ],
+   "colours": [
+    "moss grey-green",
+    "bark brown",
+    "lichen grey",
+    "dirty hide"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.2,
+   "input": {
+    "key": "ugly forest troll",
+    "names": [
+     "An ugly forest troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Gruff_Pale_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A disgusting forest troll is searching for fresh meat here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ettenmoors",
+     "the Old East Road",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A huge, hulking troll with a stony, warty hide in mossy grey-brown, a lumpen head with a heavy brow and a slack jaw, and long arms. It wears a ragged hide wrap and hunts with its nose down for meat. Keep the current troll body but retint the pale skin to dull moss and bark tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ed3c70a9e3af",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A disgusting forest troll is searching for fresh meat here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "Ugly and disgusting forest trolls suit the gruff troll body, but a forest troll should be the colour of woods and stone rather than pale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ugly-forest-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/ugly-forest-troll-model",
+   "sha256": "981f53d836e17a810e4ec51a719a60105691896d624242c3176fb767c4c13533",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ugly forest troll"
+ }
+}

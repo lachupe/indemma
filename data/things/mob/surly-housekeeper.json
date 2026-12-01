@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A middle-aged woman with hair tied back and a sour bored face, wearing a soft plain long dress of brown wool, simple shoes, full body, neutral A-pose, plain background",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "work",
+    "attack_punch"
+   ],
+   "colours": [
+    "undyed wool",
+    "dull brown",
+    "faded grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "surly housekeeper",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A bored-looking housekeeper, tasked with keeping her employer's house tidy. She does not seem happy to see visitors.",
+     "gear": [
+      "a soft plain dress (worn on body)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "female"
+    },
+    "names": [
+     "a surly housekeeper"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A bored, sour-faced woman of middle years in a soft plain dress and plain shoes, perhaps with an apron, arms folded at visitors. She is ordinary in build, with her hair tied back.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "acb6ee26bfcc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A bored-looking housekeeper",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "Today's male Blacksmith model does not show a woman in a dress. The text gives a bored, unwelcoming housekeeper in a plain dress."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:surly-housekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "surly housekeeper"
+ }
+}

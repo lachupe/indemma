@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-1115-castle-keep",
+ "who": "the user, 2026-11-14/15 (mapedit requests 816 at the Castle Keep; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:the-entrance-hall-3": {
+   "add": [
+    "mume:16283149"
+   ],
+   "display": "instance",
+   "evidence": "MAPEDIT.816 (the user, 2026-11-14, at the Gate to the Castle Keep 11448: \"east is a castle, not a cottage\"): the keep east of the gate (The Entrance Hall 11455 and its 12 rooms, MAPEDIT.409) is drawn as the castle keep model (Entrance_Castle_Keep.glb), kind keep, not as the house icon's cottage. Undo: drop this line Before: MAPEDIT.409 (the user, 2026-11-07, \"from here this place east is an instance\"): the castle keep east of the Old Well (12 rooms, entered east from the Gate to the Castle Keep) an instance. The ward outside it (castlegate, stables, walls) stays world. MAPEDIT.459 (the user, 2026-11-07, at the Secret Chamber 11465: \"this whole place got to be an instance! including the room east i guess\"): On the Castle Battlements (11466), east of the attic through its hidden oak panel, a room of the same instance, beside the attic it opens from (MAPEDIT.408's raise of it in the world taken back: in the keep it stands on the attic's storey, over the chambers); its climbs from At the Castle Wall (11426, 11427) are ways into the instance. Undo: drop this line (spec mapedit-1107-greyflood) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.387-447)) (tools/place_by_hand.py, mapedit-1107-greyflood)",
+   "origin": "hand",
+   "model": "res://assets/props/meshy-entrances/Entrance_Castle_Keep.glb",
+   "kind": "keep"
+  }
+ }
+}

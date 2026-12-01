@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "moist-tunnel-4750226",
+ "space": "space:moist-tunnel",
+ "bundle_hash": "d1a38843d890",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short wet tunnel under a hilltop: a door under the roots of a shrub leads down into a muddy, root-hung tunnel that runs north to a passage of flat-carved seeping granite with no ceiling but a dark expanse overhead. From that passage nothing leads back up, but a way drops into it from the Commandant's Office above.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:7353477",
+   "name": "Moist Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "collection of roots hangs overhead"
+  },
+  {
+   "key": "mume:16679730",
+   "name": "Humid Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The seeping granite walls are carved flat"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The tunnel stretches to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7353477",
+   "exit": "up",
+   "to": "Barren Hill above a Crevice",
+   "what": "a door up under the roots of a shrub on the hilltop"
+  },
+  {
+   "room": "mume:16679730",
+   "exit": "",
+   "to": "The Commandant's Office",
+   "what": "a one-way drop from the office floor into the passage's dark open expanse"
+  }
+ ],
+ "doubts": [
+  "Humid Passageway says there is no ceiling, only an open, dark expanse, yet it is NO_SUNDEATH and a way drops into it from The Commandant's Office; it is read under rock as the foot of a dark shaft, and a second look should decide whether the drawing shows a shaft up to the office.",
+  "The Commandant's Office leads down into Humid Passageway with no way back up; check in game whether the passage has an up exit the map lacks.",
+  "Moist Tunnel is muddy and root-hung (natural) while Humid Passageway is carved granite (hewn); where the dug part begins is not said.",
+  "How far below the hilltop and below the office the tunnel lies is not given and is left open."
+ ]
+}

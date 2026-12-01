@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A tall lean weathered man in a hooded grey-green cloak, leather jerkin, dark green tunic, long sword at the hip, bow on the back, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "long sword",
+    "bow"
+   ],
+   "clips": [
+    "crouch",
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "weathered grey",
+    "dark green",
+    "brown leather",
+    "undyed wool"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "dúnadan ranger",
+    "names": [
+     "A Dúnadan ranger"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    },
+    "race": "man",
+    "room": [
+     "A Dúnadan ranger is crouched over the fire, cooking a meal."
+    ],
+    "side": "free"
+   },
+   "look": "A weathered Dúnadan ranger in a hooded grey-green cloak and leathers, crouched by a campfire cooking a meal. He carries a long sword and a bow.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5420581ffc5a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crouched over the fire, cooking a meal",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Ranger model was chosen by hand and fits. The room line asks for a crouching, cooking pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunadan-ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dúnadan ranger"
+ }
+}

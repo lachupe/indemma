@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small stringy lump of lean raw meat, a little smaller than a fist, lying flat on a plain light background, side view. The surface is browned and dry in patches, with dark red traces of dried blood in the creases. Dull brown, dark red and greyish pink. No plate, no bone.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "dark red",
+    "greyish pink"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of stoat meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "stoat-meat"
+    ],
+    "names": [
+     "a small piece of stoat meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small, stringy lump of lean meat cut from a stoat, a little smaller than a fist. Its surface is browned and dry in patches, with traces of dark dried blood in the creases.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a77c0cd0e52f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "browned from age",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small cut of meat with blood traces that is browned, either from brief cooking or from age; no kit fits food, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-stoat-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of stoat meat"
+ }
+}

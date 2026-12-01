@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "a-lonely-hill-8034761",
+ "space": "space:a-lonely-hill",
+ "bundle_hash": "a9c27721c5e3",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "From the vast plains by a small lodge a walker finds a very dark, narrow tunnel and crawls east through it, unable to turn back. It comes out on a small lonely hill under the sky, shut in by thick bushes and rocks, where a small stone stands and a feeling warns to leave the place undisturbed; a hidden rock to the south lets one out into a dense grove.",
+ "kind": "hill",
+ "rooms": [
+  {
+   "key": "mume:4712106",
+   "name": "A Lonely Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have found a small hill"
+  },
+  {
+   "key": "mume:14447451",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a very dark and narrow tunnel"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "you crawl on...",
+   "except the small\ntunnel to the west"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14447451",
+   "exit": "",
+   "to": "Vast Plains",
+   "what": "a dark narrow tunnel mouth one crawls into and cannot turn back from"
+  },
+  {
+   "room": "mume:4712106",
+   "exit": "south",
+   "to": "Dense Grove",
+   "what": "a hidden rock among the bushes and rocks south of the hill"
+  }
+ ],
+ "doubts": [
+  "The Narrow Tunnel has no sun flag and its text does not say whether it runs under earth or is a tight passage through the thick bushes; I wrote under_rock from 'tunnel' and 'crawl', and a second look should check it.",
+  "The tunnel's text and the plains' text say nothing of what the tunnel is made of; I wrote natural.",
+  "The hill stands raised over the plain but the tunnel is not said to climb; whether the hill's top should be drawn higher than the tunnel is left open.",
+  "The small stone on the hill may mark a grave (the text warns the place had better be left undisturbed); the drawing could show it, but nothing says it is built."
+ ]
+}

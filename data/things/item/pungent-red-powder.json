@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose mound of very fine dark red, almost brown, spice powder like ground paprika, resting on a small square of plain undyed cloth, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "red-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "No container is named, so the cloth under the powder is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This is a small pile of a very fine powder. It emits a distinctive, pungent frangrance. The powder is dark red, almost brown in colour.",
+    "identify": "plant",
+    "key": "pungent red powder",
+    "keywords": [
+     "powder",
+     "red",
+     "paprika",
+     "spice"
+    ],
+    "names": [
+     "some pungent red powder"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small heap of very fine, dark red-brown powder, like ground paprika. It is shown as a loose mound, perhaps on a scrap of cloth.",
+   "material": [
+    "powder"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e22305469b91",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The powder is dark red, almost brown in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small pile of very fine powder that is dark red, almost brown. Its keywords name it paprika."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pungent-red-powder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pungent red powder"
+ }
+}

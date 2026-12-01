@@ -1,0 +1,86 @@
+---
+id: "FEAT.434"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+branch: "feat/ui-434"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+---
+
+# FEAT.434 — Inventory and character sheet laid out by task (dialogs review page 4)
+## Goal and scope
+
+The user, 2026-11-30 (via the coordinator, the laptop channel): a Codex review of the UI dialogs, to be turned into tickets, one per root cause, with an order. The review: `docs/reviews/mume3d-dialogs-ux-review.pdf` (8 pages, main aa61ddb92). Order of the set: FIX.739 and FEAT.431 together (tried first on the shop, Log off and Settings, as the review proposes), then FEAT.432, FEAT.433, FEAT.434, FEAT.435, FEAT.436, FEAT.437, FEAT.438.
+
+Review page 4: the doll, container tabs, list and grid controls, Ground, Room and Actions occupy different parts of the
+inventory; the character sheet gives abilities, progress, identity, purse, languages, effects and wounds the same
+weight. Wanted: the doll beside the carried list at wide sizes and an Equipment / Carried switch when narrow; search and
+view modes in one list toolbar; Ground as a labelled drawer; room recipients near Give (item, destination, quantity,
+then Give [quantity]); Wear, Move and Pour name the source item and their destination (Wear here, Move here, Pour here);
+Get all shows the count or keyword and target first; Cancel remaining distinct from closing; the loot list keeps its
+single-row pickup and a sticky bulk action. The sheet leads with name, level and vitals, groups combat and survival,
+then character details, keeps the ability grid, and shows freshness by the stale sections.
+
+Standing references: docs/current/ui-style.md, docs/current/hud-and-input.md, ADR 0016, ADR 0165. Colours from HudStyle, never literals; no new play-mode tooltips; the room panel is never covered (the large map excepted).
+
+## Acceptance
+
+- The review's page 4 layout at wide and narrow sizes, built on FIX.739, FEAT.431 and FEAT.433.
+
+## Validation
+
+inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
+
+## Plan (2026-12-01, the UI worker)
+
+1. Inventory, wide and narrow: `InventoryWindow.fit_width(width)` (the sheet passes the width its region gives,
+   `SheetHost.fit_width()` from `Hud.place_sheet()`): wide, the doll beside the carried list as now; narrower than both
+   columns need, one column at a time behind an Equipment / Carried switch in the sheet's head (a drag resting on the
+   switch flips it, as on Room).
+2. Ground a labelled drawer: "Ground (N) ▾/▸", its empty state through `ActionReceipt.show_empty()` (FEAT.433).
+3. The chooser (Move to…, Choose wear slot…, Give to…, Pour into…): titled by the source item, a line naming source and
+   destination once one is chosen, a quantity for a stack's Give/Move, and the action named by what it does: Wear here,
+   Move here, Pour here, Give [N].
+4. Get all: the menu names the count and the container first ("Get all 5 from Pouch"); the keyword dialog's title and
+   button name the keyword and container ("Get all.flask from Pouch"). Cancel remaining names what is left and wears
+   the warning colour, apart from the sheet's "×".
+5. Loot: rows still take one at a time; Grab all, in the foot under the scrolled list, names the count ("Grab all 5").
+6. Character sheet: a lead band (name, level, class; hit points, mana, moves), then "Combat and survival" (abilities
+   grid, fight; wounds, effects, burden), then "Character" (person, languages and skills; progress, purse). Freshness:
+   a dot only on a part that is not fresh, and a head line naming the out-of-date parts ("Out of date: Fight, Purse").
+7. Smokes: inventory_layout_smoke (wide/narrow switch, ground drawer, chooser words, Get all words) and
+   character_sheet_smoke grows the lead band and the freshness line; loot_dialog_smoke the counted Grab all.
+
+## Question for the user
+
+- The sheet hides the dot of every fresh part and names the out-of-date ones in a warning line under the lead ("Out of date: Fight, Purse · Refresh asks again"); keep that, or keep a dot on every part?
+- A narrow inventory opens on Carried (the doll one click away, or by resting a drag on Equipment); open on Equipment instead?
+- The inventory turns narrow only when the doll and the list do not fit beside the room panel and the map; should the small window size (ADR 0194) always be narrow?
+- Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
+- The sheet's Pools part is now titled "Vitals"; keep the new word?
+
+## Decisions and evidence
+
+Review page 4 (sheet_host.gd, character_sheet_window.gd, inventory_window.gd, inventory_operations.gd, loot_dialog.gd).
+
+## Handoff / resume
+
+Updated: 2026-12-01 CET
+Commit: feat/ui-434 (see git log)
+Implemented: InventoryWindow wide/narrow (fit_width(), Equipment / Carried switch, give mode shows Carried; SheetHost.fit_width()
+from Hud.place_sheet()); the Ground drawer labelled with its count; the chooser names source, destination and amount (Wear
+here, Move here, Pour here, Give N; a quantity for a stack's Move or Give); Get all and the keyword dialog name count, keyword
+and container; Cancel remaining names the steps left, in warning; the loot's Grab all names its count (the foot stays under
+the scrolled list); the character sheet leads with name, level, class and vitals, groups "Combat and survival" and
+"Character", and names the out-of-date parts (only their dots show). Also fixed: show_sheet() with no sheet assigned an
+untyped array to a typed one (a script error). docs/current/ui-style.md "Laid out by task".
+Validation: inventory_layout_smoke (new), loot_dialog_smoke, inventory_visual_smoke, inventory_actions_smoke,
+window_frame_smoke pass; character_sheet_smoke in the gate (it needs the map); quick_gate.
+Next action: land; then FEAT.435.
+Blockers / unverified: no picture taken (--windows, --sheet captures are the verifier's); room recipients still live in the
+Room drawer beside give mode (the chooser's Give to… is offered only offline, as before); the review's single list toolbar
+was already one row (search, type, sort, view, stack), left as it was.

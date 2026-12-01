@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large plain wooden shield, front view, plain background, made of long brown planks laid side by side. Three dark iron bands run across the planks to hold them together. Simple, sturdy and undecorated.",
+   "category": "shield",
+   "colours": [
+    "brown wood",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Its outline, round or rectangular, is not given."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven soldier (dwarf)",
+     "elven lieutenant (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "poor",
+     "weight_words": "nine pounds"
+    },
+    "description": "This large shield is made of many long pieces of wood, held together side by side by three metal bands. It is a very simple construction; yet it seems to be very effective.",
+    "identify": "shield",
+    "key": "large wooden shield",
+    "keywords": [
+     "shield",
+     "wooden",
+     "large"
+    ],
+    "names": [
+     "a large wooden shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 388
+   },
+   "kit": "shield",
+   "look": "A large shield made of long wooden planks set side by side and held together by three metal bands across the face. A very simple construction with no decoration.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "82c728e336c6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "many long pieces of wood, held together side by side by three metal bands",
+   "shown": "in hand",
+   "size_m": [
+    0.75,
+    0.75,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "It is a simple planked shield with three metal bands, close enough to the stock shield. Both dwarves and elves carry it, so it has no single culture."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-wooden-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large wooden shield"
+ }
+}

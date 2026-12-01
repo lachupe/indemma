@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long heavy coat of rough dark brown wool, thick tight weave, long sleeves, simple front closure, knee length, with patches of mud staining near the hem. Plain and practical, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "charcoal grey",
+    "mud brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "captain (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "five pounds"
+    },
+    "description": "The coat is made of rough wool, woven tightly together. It feels heavy and warm, certain to keep all of the chill off your body. The wool is of a dark colour, stained here and there with mud and other fluids from past adventures. It is long, but not overly cumbersome.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "heavy wool coat",
+    "keywords": [
+     "coat",
+     "wool",
+     "heavy"
+    ],
+    "names": [
+     "a heavy wool coat"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 217
+   },
+   "kit": "",
+   "look": "A long, heavy coat of rough, tightly woven dark wool falling to the knees or below, with long sleeves and a simple front closure. It is stained here and there with mud and other marks. It looks thick and warm but not cumbersome.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4d7c45753ae5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The coat is made of rough wool, woven tightly together.",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names a long, dark, rough wool coat stained with mud. It is clothing, so no weapon kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:heavy-wool-coat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "heavy wool coat"
+ }
+}

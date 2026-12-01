@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small fist-sized chunk of lean deep red raw meat with a fine grain, lying flat on a plain light background, side view. The surface is browned and dry in patches, with traces of dark dried blood. Deep red, dark brown and maroon. No plate, no bone.",
+   "category": "other",
+   "colours": [
+    "deep red",
+    "dark brown",
+    "maroon"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of venison",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "deer-meat",
+     "venison"
+    ],
+    "names": [
+     "a small piece of venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small, fist-sized chunk of lean, deep-red deer meat with a fine grain. Its surface is browned and dry in patches, with traces of dark dried blood.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1cad5c981e25",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it will not keep edible for long",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small cut of meat with blood traces that is browned, either from brief cooking or from age; venison is lean and dark red, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of venison"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wild rose bush standing alone, side view, plain background. Many thin grey-brown thorny canes spreading out in all directions from a low base, small dark green leaves, a few scattered open five-petalled roses in muted red and pink.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "grey-brown",
+    "muted rose red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the colour of the flowers; red-pink is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The large rose bush has several thorny branches sticking out in all possible directions. There are several bright flowers scattered on it, emitting a vague fragrance.",
+    "identify": "container",
+    "key": "large rose bush",
+    "keywords": [
+     "bush",
+     "plant",
+     "rose-bush"
+    ],
+    "names": [
+     "a large rose bush"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 201
+   },
+   "kit": "",
+   "look": "A large wild rose bush whose thorny woody canes stick out in every direction from a low base. A few open five-petalled roses are scattered among small dark green leaves. It is untrimmed and rambling.",
+   "material": [
+    "wood",
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cd938e1f7502",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "several thorny branches sticking out in all possible directions",
+   "shown": "not shown",
+   "size_m": [
+    1.2,
+    1.0,
+    1.0
+   ],
+   "v": "iw-1",
+   "why": "The text describes thorny branches sticking out in all directions with scattered bright flowers. It is a container in the room, not something a figure carries, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-rose-bush",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large rose bush"
+ }
+}

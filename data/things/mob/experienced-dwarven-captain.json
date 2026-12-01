@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "guess",
+   "brief": "A broad veteran dwarf captain in a neutral A-pose, full body, plain background. He has a greying braided beard and wears a plain dull steel helm, a knee-length mail shirt over a slate blue wool tunic and dark leather boots and belt. He holds a single-bladed iron war axe. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "war axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dull steel",
+    "slate blue wool",
+    "dark leather",
+    "iron grey beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.4,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "experienced dwarven captain",
+    "names": [
+     "An experienced dwarven captain"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "An experienced dwarven captain stands here with an air of authority."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A broad, veteran dwarf warrior with a greying braided beard, in mail and a plain iron helm. He holds a war axe and stands with a commanding bearing. The pack Dwarf_Warrior shows him well; at most darken its trims to dull steel and deep blue-grey.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "efcdb13c3d36",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A guard captain of the dwarves with no text beyond his name; the name-matched dwarf warrior is right for him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:experienced-dwarven-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "experienced dwarven captain"
+ }
+}

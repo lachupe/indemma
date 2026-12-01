@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden walking stick standing upright, side view, plain white background. Straight oak shaft with a small rounded knob at the top for the hand and a blunt flat foot at the bottom. Small carved line patterns along the shaft, intertwining in a band around the middle. Dark brown smooth wood, no metal.",
+   "category": "tool",
+   "colours": [
+    "dark brown",
+    "mid brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its length is not given, so walking-stick length is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The stick is finely carved from an oak bough. Its upper end has a small knobby extension for a better grip, and its lower end is stumpy, fit to support its users steps. A pattern of small ornaments have been carved onto the surface of the walking stick, the lines entwining with each other at the middle of the oaken cane.",
+    "flags": [
+     "Move cost -4%"
+    ],
+    "key": "stout oaken stick",
+    "keywords": [
+     "stick",
+     "staff",
+     "cane"
+    ],
+    "names": [
+     "a stout oaken stick"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "staff",
+   "look": "A walking stick shaped from an oak bough, with a small knobbed grip at the top and a blunt, stumpy foot. Its surface is carved with a pattern of small ornaments whose lines entwine around the middle of the shaft. The oak is dark and smooth from handling.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e2da7aa850f1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its upper end has a small knobby extension for a better grip",
+   "shown": "in hand",
+   "size_m": [
+    1.1,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a carved oak cane with a knobby grip and entwined ornaments. That is shorter and more decorated than a stock staff, so it gets its own model and is held in hand while walking."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stout-oaken-stick",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stout oaken stick"
+ }
+}

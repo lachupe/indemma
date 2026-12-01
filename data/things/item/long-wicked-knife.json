@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long curved single-edged knife of dark hammered iron, the blade lightly serrated with small rough teeth, faint rust-brown stains between the teeth, small crude iron crossguard, grip wrapped in dark grimy leather, side view, laid flat, plain background",
+   "category": "weapon",
+   "colours": [
+    "blackened iron",
+    "dull steel grey",
+    "rust brown",
+    "grimy black"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No maker or carrier is named, so the orcish culture rests only on its evil aura and grim description."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "attacking": "average",
+     "aura": [
+      "evil"
+     ],
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.0,
+    "description": "This weapon is deceptively light and swift and its curved blade seems designed best to eviscerate enemies quickly. Faint traces of dried blood are imbedded between the serrations on the blade. Its hilt seems strangely sticky.",
+    "flags": [
+     "Evil"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "long, wicked knife",
+    "keywords": [
+     "knife",
+     "long",
+     "wicked",
+     "pweapon"
+    ],
+    "names": [
+     "a long, wicked knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A long, light knife with a single-edged blade that curves forward. Its back edge carries a row of small hammered serrations. The blade is dark iron with faint rust-brown stains caught between the teeth. The hilt is a plain wrapped grip, dark and grimy, with a small crude guard.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c49af8300bf2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its curved blade seems designed best to eviscerate enemies quickly",
+   "shown": "at belt",
+   "size_m": [
+    0.42,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The curved, serrated blade and the evil aura make it more than a stock dagger. The crude, grim make suggests orc work, and the client shows only the default kit today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-wicked-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long, wicked knife"
+ }
+}

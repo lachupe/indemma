@@ -1,0 +1,39 @@
+{
+	"about": "The rock entrances that stand free (MouthFrame.FREE_MOUTHS): a whole rock with its opening, for a way into a cave from a room with no land round it (a room of an instance or a miniature; the user, 2026-11-16: \"a proper rock entrance for instances, when there is no terrain\"). Rows as data/props/mouth_frames.json's (measured with tools/mouth_frames_measure.py's functions, RECESS 0.25); not the bake's: it never picks them. `hollow`: the model's hollow is black itself (tools/meshy_kit/dark_hollow.py), no dark panel; `own`: drawn in the model's own painted stone; opening `dark`: units behind the model's front the dark stands (past the rim's boulders, before the hollow's back).",
+	"frames": [
+		{
+			"id": "rock_entrance_free",
+			"path": "res://assets/props/meshy-entrances/Rock_Entrance_Free_Dark.glb",
+			"turn": 2,
+			"own": true,
+			"bounds": {
+				"x": [
+					-3.75,
+					3.75
+				],
+				"y": [
+					0.0,
+					5.157
+				],
+				"z": [
+					-3.75,
+					3.75
+				]
+			},
+			"opening": {
+				"x": [
+					-1.15,
+					1.95
+				],
+				"clear": 1.5,
+				"centre": 0.075,
+				"sill": 0.0,
+				"top": 2.7,
+				"depth": 5.982,
+				"through": false,
+				"dark": 2.3
+			},
+			"hollow": true
+		}
+	]
+}

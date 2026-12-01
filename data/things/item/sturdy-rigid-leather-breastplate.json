@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A hardened leather breastplate standing upright, front view, plain background. Thick dark brown leather moulded to the shape of a chest, a raised reinforcing ridge down the middle, thickened rolled edges, and brown leather shoulder and side straps with small iron buckles. Plain, scuffed.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "black-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its exact form and fastenings are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This breastplate is constructed from exceptionally tough leather, designed to offer superior protection and durability. The reinforced structure ensures it can withstand significant impacts while providing reliable defense.",
+    "key": "sturdy, rigid leather breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "leather",
+     "rigid",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy, rigid leather breastplate"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A breastplate of thick hardened leather moulded to the chest, with a reinforced central ridge and thickened edges. Shoulder and side straps fasten it on. Plain, with scuffs from blows.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78098cdd9780",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "constructed from exceptionally tough leather",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says exceptionally tough, reinforced leather. A moulded leather cuirass is the natural form."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-rigid-leather-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy, rigid leather breastplate"
+ }
+}

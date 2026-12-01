@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "among-the-beehives-8370987",
+ "space": "space:among-the-beehives",
+ "bundle_hash": "78412b73c32f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hidden forest nook in the Golden Wood, reached by a way down through a door from a peaceful glade, where the elves keep rows of golden pyramidal beehives. To the south a narrow opening leads into one giant beehive, loud with bees, its walls lined with honey-holding cells.",
+ "kind": "apiary",
+ "rooms": [
+  {
+   "key": "fp:0ffd316b2a96",
+   "name": "Among the Beehives",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "small forest nook, concealed from outside by trees"
+  },
+  {
+   "key": "fp:b05060da5284",
+   "name": "Within a Giant Beehive",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This enormous beehive with a narrow opening"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "getting louder to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:0ffd316b2a96",
+   "exit": "up",
+   "to": "Peaceful Glade",
+   "what": "a concealed door up through moss and leaves into the glade"
+  }
+ ],
+ "doubts": [
+  "The nook is NO_SUNDEATH but its text describes a forest nook in shade under trees, not rock or a roof; it is written ravine as a sunless hollow under a closed canopy, and a second look should decide whether it is better drawn as a sunken open hollow.",
+  "The way up to the Peaceful Glade gives the nook a depth below the glade that neither room's text states; how far below it lies is left open.",
+  "The giant beehive is drawn as a built room, but how large it is and whether its walls are wax, wood or something else the text does not say."
+ ]
+}

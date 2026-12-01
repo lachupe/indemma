@@ -1,0 +1,129 @@
+.godot/
+__pycache__/
+build/
+# The readings' facts map-wide (tools/terrain_facts.py --readings-everywhere, 27 MB, TODO Y.1): made again before
+# every bake (bake.json heights.readings.mode soft reads it), never committed.
+data/world/reading_facts.json
+
+# Agent worktrees made by the Claude desktop app for parallel packages.
+.claude/worktrees/
+# One machine's own agent notes and permissions (which host runs what, local paths): never in the public repo.
+/CLAUDE.local.md
+.claude/settings.local.json
+
+# Wrangler's local cache (services/requests-worker; `npx wrangler` run from any folder). Its secrets live in
+# Cloudflare (`wrangler secret put`) and .dev.vars, never here.
+.wrangler/
+
+# The Low World Forest Animals Kit, bought and not ours to redistribute; removed 2026-11-30. Kept ignored so an old
+# install is never committed.
+assets/creatures/lowworld/
+
+# Captures. The tests write theirs to INDEMMA_CAPTURE_DIR or user://captures/ (tests/capture_dir.gd) since
+# 2026-10-01, when the 32 committed ones were removed; this keeps any a tool or an old run still writes into
+# tests/ out of the repository. A picture a test reads as its expected image would need an exception here.
+tests/*.png
+tests/*.png.import
+
+# The found tool's run (tools/found.gd, docs/current/map-knowledge.md, "The found layer"): found.next.json, found.diff.json, found.run.json.
+# Only what a review accepts is kept, in data/overlays/found.json.
+.found/
+
+# The category READMEs are views task_index.py rebuild writes (TODO.md links to them); never committed (AGT.1).
+/docs/tasks/backlog/*/README.md
+
+# Live in-client requests. Imported task records retain their captured context.
+data/mapedit_requests/
+
+# Written by the game when this checkout is its data root (live play): kept in storage/, not in Git.
+/data/captures/
+/data/mobs/zone_models_played.json
+
+# The native libraries: built on each machine and kept in the build cache in the git common dir by their sources' key
+# (tools/native_libs.py, tools/build_native.sh; S1, 2026-10-21). Without one the GDScript fallback runs.
+/native/bin/*.so
+/native/bin/*.so.key
+
+# A bake output kept nowhere (bake/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
+/data/world/side_kinds.json
+/data/world/masses.json
+/data/world/sides.json
+/data/world/side_land.json
+/data/world/corridors.bin
+/data/world/rock.bin
+/data/world/far_rivers.bin
+
+# STORE-PACKS: made by `tools/store.sh gitignore` from tools/store_check.py PACKS. Kept in indemma-store,
+# named in data/store.json "packs", put here by tools/store.sh pull (docs/setup.md "The shared store").
+/data/world/cave_shell.bin
+/data/world/classes.bin
+/data/world/cover.bin
+/data/world/cover.json
+/data/world/cuts.bin
+/data/world/faces.bin
+/data/world/found_land.json
+/data/world/frame_land.bin
+/data/world/ground.bin
+/data/world/height.bin
+/data/world/height_fine.bin
+/data/world/heights.json
+/data/world/landform_groups.json
+/data/world/ledges.json
+/data/world/paint.bin
+/data/world/paint_classes.bin
+/data/world/paint_ways.bin
+/data/world/planes_faces.json
+/data/world/reading_targets.json
+/data/world/room_land.json.gz
+/data/world/sea_mask.bin
+/data/world/sea_mask.json
+/data/world/side_pieces.bin
+/data/world/side_probes.json
+/data/world/surface.json
+/data/world/surface_mask.bin
+/data/world/unstacked_ups.json
+/data/world/water.bin
+/data/world/water.json
+/data/world/water_sheet.bin
+/assets/items/
+/assets/animations/
+/assets/creatures/
+/assets/creatures_stock/
+/assets/murals/
+/assets/zones/
+/assets/nature/
+/assets/props/
+/assets/texture_variants/
+/assets/town/
+/assets/wallkits/
+/assets/weapons/
+/assets/emaceart/
+/assets/mountain/mountain_normals.png
+/assets/mountain/mountain_normals.png.import
+/assets/mountain/rock_albedo_height.png
+/assets/mountain/rock_albedo_height.png.import
+/assets/mountain/scree_albedo_height.png
+/assets/mountain/scree_albedo_height.png.import
+/assets/mountain/snow_normal.png
+/assets/mountain/snow_normal.png.import
+/assets/mountain/ice_albedo_height.png
+/assets/mountain/ice_albedo_height.png.import
+/assets/mountain/ice_normals.png
+/assets/mountain/ice_normals.png.import
+/assets/mountain/hewn_albedo_height.png
+/assets/mountain/hewn_albedo_height.png.import
+/assets/mountain/hewn_normals.png
+/assets/mountain/hewn_normals.png.import
+/assets/ground/ground_albedo_height.webp
+/assets/ground/ground_albedo_height.webp.import
+/assets/ground/ground_normals.webp
+/assets/ground/ground_normals.webp.import
+*.before-pull
+# STORE-PACKS end
+*.before-pull
+# STORE-PACKS end
+docs/current/code-map.md
+data/world/room_records/
+data/world/contradictions.txt
+# FIX.686: the stamp of a passed release verify (bake/release.sh step 10), this machine's only
+data/world/verified.json

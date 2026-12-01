@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "An empty free-standing weapon rack of dark hammered iron, two sturdy uprights on flat feet, a lower crossbar with cup cradles and an upper crossbar with evenly spaced notches for upright weapons, visible hammer marks, plain sturdy shape, front view, plain light grey background",
+   "category": "container",
+   "colours": [
+    "dark iron grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who made it, so a common make is assumed; dwarven work would also fit 'superbly forged'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Superbly forged and hammered, this rack can hold many times its weight in swords, hammers, spears and other tools of defence and attack.",
+    "identify": "container",
+    "key": "weapons rack",
+    "keywords": [
+     "rack"
+    ],
+    "names": [
+     "a weapons rack"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 5192
+   },
+   "kit": "",
+   "look": "A heavy, free-standing rack of forged and hammered iron bars. It has two uprights, a lower bar with cradles for weapon butts and an upper bar with notches for blades and hafts. The iron is dark, with visible hammer marks.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0068280c0426",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Superbly forged and hammered, this rack can hold many times its weight",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    0.5,
+    1.6
+   ],
+   "v": "iw-1",
+   "why": "The text says it is forged and hammered and holds swords, hammers and spears. Its great weight makes it furniture rather than carried gear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:weapons-rack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "weapons rack"
+ }
+}

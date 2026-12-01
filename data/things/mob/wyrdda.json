@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "A black-haired bearded hill-man, full body, neutral A-pose, plain background. Rough grey wool tunic with fur lining, leather leggings and boots, dark brown cloak, holding a tall spear with a worn steel shaft and iron head. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "steel-shafted spear"
+   ],
+   "clips": [
+    "attack_thrust",
+    "shout"
+   ],
+   "colours": [
+    "dark umber brown",
+    "rough grey wool",
+    "worn steel",
+    "black hair"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "wyrdda",
+    "names": [
+     "Wyrdda"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "notable wyrdda",
+     "model": "standout7/bandits/Scavenger.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak",
+        "tint": "#5a4a3a"
+       }
+      ],
+      "archetype": "dunlending",
+      "height": 1.85,
+      "models": [
+       "res://assets/creatures/standout7/bandits/Scavenger.fbx"
+      ],
+      "role": "notable",
+      "title": "Wyrdda"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Steel-shafted spear, wooden wall, Horse of Rohirrim.",
+     "location": "Follow Hollin road to Eregion/Dunland border, then follow road s from ford.",
+     "strategy": "He lives in a small village (10 rooms). He isn't a very tough mob and doesn't have many guards. Just nuke /flee, exits fleeable. After his death open door of his stables, go n w. He calls all the dunlending trappers/hunters in the zone so its best to pick the front gate shut first. For cleric with break it's even easier - don't even needed to kill Wyrdda. Just pick/open corral east from village entrance, e, break gate - and e is Rohirrim! Orc shamans (or BNs with 95% awareness/nightvision spell, or just cast unstored earthquakes) can cast darkness and just kill mobs one by one, they can't see in the dark so they wont assist each other."
+    }
+   },
+   "look": "A Dunlending village chief with long black hair and a rough beard. He wears a fur-lined wool tunic, leather leggings and the brown cloak he has today. He holds a tall steel-shafted spear. He has the bold, grasping stance of a horse thief, and he keeps a stolen Rohirric steed.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e94b940ec44",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Wyrdda",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The notable Scavenger body with a brown cloak fits a Dunlending chief. He loads a steel-shafted spear, so he should hold it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wyrdda",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wyrdda"
+ }
+}

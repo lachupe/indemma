@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain muted blue wool cloak, reaching from shoulders to just above the ankles, simple clasp at the throat, neat sewn hems, heavy soft folds, hanging upright, back view, plain light grey background",
+   "category": "cloak",
+   "colours": [
+    "muted blue",
+    "dark blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is unnamed; wool is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "blue cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "blue"
+    ],
+    "names": [
+     "a blue cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, plain blue cloak hanging from the shoulders to just above the ankle, closed at the throat. It is warm, well-sewn cloth with neat hems.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d770952828d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.35,
+    1.0,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length from shoulder to just above the ankle and its good sewing. It is a plain blue garment."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue cloak"
+ }
+}

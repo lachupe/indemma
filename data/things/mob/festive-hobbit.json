@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small plump barefoot halfling man about one metre tall, round jovial face with red cheeks and a big smile, curly brown hair, slightly pointed ears, soft cream woollen shirt, muted violet knee breeches, dull scarlet leather belt, holding a small piece of chocolate, hairy feet, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "piece of chocolate"
+   ],
+   "clips": [
+    "eat",
+    "dance",
+    "talk"
+   ],
+   "colours": [
+    "cream wool",
+    "muted violet",
+    "dull scarlet",
+    "warm brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "festive hobbit",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "This hobbit is, as all hobbits usually are, quite plump. He is over three feet tall. He has a round, jovial face with a\nbig smile and red cheeks. His ears, barely hidden by curly brown hair, are slightly pointy. He has donned his most\nfestive outfit to be ready for the feast.",
+     "gear": [
+      "a small piece of chocolate (held)",
+      "a soft woollen shirt (worn on body)",
+      "a violet pair of pants (worn on legs)",
+      "a scarlet leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "a festive hobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A plump, barefoot hobbit with a round, jovial face, red cheeks and a big smile, and curly brown hair over slightly pointed ears. He wears his best clothes: a soft woollen shirt, violet breeches and a scarlet leather belt. He holds a small piece of chocolate.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e7c7586a0972",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "quite plump. He is over three feet tall. He has a round, jovial face with a\nbig smile and red cheeks.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description is a full portrait, and the Adventurer model is the wrong size and dress for a hobbit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:festive-hobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "festive hobbit"
+ }
+}

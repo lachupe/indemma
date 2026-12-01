@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A twisted pale brownish-yellow root covered in bulging knobs, lying flat, side view, plain background. Fine hair-like rootlets sprout from small eyes, and dark brown dirt fills the crevices between the bulges.",
+   "category": "other",
+   "colours": [
+    "pale brownish-yellow",
+    "dark soil brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This root, about two handspans long and several fingers wide, is twisted and full of bulging protrusions. It is a pale brownish-yellow, with hair- like rootlets coming from eyes. Dirt fills the crevices between bulges.",
+    "identify": "plant",
+    "key": "bulbous root",
+    "keywords": [
+     "root",
+     "bulbous",
+     "comfrey"
+    ],
+    "names": [
+     "a bulbous root"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 16
+   },
+   "kit": "",
+   "look": "A twisted root about two handspans long, covered in bulging knobs. Fine hair-like rootlets sprout from small eyes. Dirt is packed into the crevices between the bulges.",
+   "material": [
+    "plant",
+    "earth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "86d4d6d68c8a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "twisted and full of bulging protrusions",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes it closely: two handspans long, twisted and bulging, pale brownish-yellow, with rootlets and dirt. It is a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bulbous-root",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bulbous root"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "rocky-cavern-16307855",
+ "space": "space:rocky-cavern-2",
+ "bundle_hash": "f31de20479e5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A bear's den under the hills: from a shaded trough on a hillside one drops below the ground into a narrow, root-laced tunnel that zig-zags east through earth and rock, past a cylindrical rock tunnel scratched by claws and a rubble-strewn bend, to a tear-shaped cavern whose floor slants east. A hidden rock in the cavern's roof opens up onto the crest of a hill.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12650301",
+   "name": "Rocky Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A tear-shaped cavern is here beneath the earth"
+  },
+  {
+   "key": "mume:11917517",
+   "name": "Rock-filled Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is low"
+  },
+  {
+   "key": "mume:9771174",
+   "name": "Rock Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sharp, bare rock covers all sides"
+  },
+  {
+   "key": "mume:3511799",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Roots from bushes and trees above"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The floor slants towards the east",
+   "travels on a zig-zagging course"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3511799",
+   "exit": "",
+   "to": "Trough in Some Hills",
+   "what": "the foot of a brush-covered trough that drops below the ground, one way in"
+  },
+  {
+   "room": "mume:12650301",
+   "exit": "up",
+   "to": "Rolling Hills",
+   "what": "a hidden rock in the cavern's roof opening onto a hill's crest"
+  }
+ ],
+ "doubts": [
+  "No room has a sun or light flag; I put all four under rock from their own words and the place's way in from above.",
+  "The way in from the Trough in Some Hills is a drop with no way back from the Narrow Tunnel; how deep the drop is, the text does not say.",
+  "The way up from the Rocky Cavern through a hidden rock to Rolling Hills gives no height; the cavern is eight feet tall, and the climb to the crest may be longer.",
+  "The tunnels look natural or dug by animals (claw scratches, a path cleared by pacing); whether the cylindrical Rock Tunnel is worked by hands should be checked.",
+  "The cavern's floor slants east, yet nothing lies east; whether the cavern lies lower than the tunnels is left open."
+ ]
+}

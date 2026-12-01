@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple sleeveless vest of grey wolf fur, front view, upright on a plain background. Shaggy grey and dark grey fur outside, pieced from several pelts, with pale tan hide edges showing at the armholes and the open front. Two short leather ties at the chest. Plain, rustic, no ornament.",
+   "category": "clothing",
+   "colours": [
+    "wolf grey",
+    "dark grey",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "four pounds"
+    },
+    "description": "The pile of fur here is a simple vest made of wolf fur.",
+    "identify": "clothing",
+    "key": "wolf fur vest",
+    "keywords": [
+     "vest",
+     "fur",
+     "wolf"
+    ],
+    "names": [
+     "a wolf fur vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A simple sleeveless vest made of wolf pelts sewn together, with the fur on the outside, open or loosely tied at the front. The edges are rough and untrimmed, with the hide visible at the seams and armholes. It is fresh and well kept.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a95539cd3dee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a simple vest made of wolf fur",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a simple vest made of wolf fur, so it is modelled as plain pieced grey pelts; no stock kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wolf-fur-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wolf fur vest"
+ }
+}

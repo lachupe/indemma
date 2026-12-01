@@ -1,0 +1,22 @@
+{
+	"_comment": "The style of each Meshy prop kit as a whole (data/props/meshy_kits/<kit>.json; a model's kit is its entry's `kit` in data/props/imported_pieces.json), and the places that may not draw some styles (MapProps.any_piece(), TODO FEAT.5; the user, 2026-10-17: tag whole kits, not each model). A kit with no style here may be drawn anywhere. A place is a space's key (MapLayout.space_of()); where every model a prop may take is banned there, it keeps them all rather than vanish (the user, 2026-10-17; the dwarven models still wanted are TODO FEAT.61).",
+	"styles": {
+		"alchemists-works": "furnished",
+		"arcane-workshop": "ruined",
+		"demon-dungeon-wall": "evil",
+		"enchanted-forest": "wild",
+		"evolution-of-a-tree": "wild",
+		"forgotten-temple": "ruined",
+		"medieval-rustic-decor": "rustic",
+		"mossy-stone-pieces": "ruined",
+		"outpost-forge-watchtower": "timber",
+		"rustic-timber-stone": "rustic",
+		"stone-towers-garden": "wild"
+	},
+	"places": {
+		"space:the-dwarven-halls-of-the-blue-mountains": {
+			"banned": ["rustic", "timber", "ruined"],
+			"evidence": "The Dwarven Halls of the Blue Mountains (the user, 2026-10-07: \"The rustic and timber stuff and old stuff do not fit the blue mountains city setting - there things should be well, not new, but not ancient and village like\")"
+		}
+	}
+}

@@ -1,0 +1,95 @@
+{
+ "prompt": "pr-1",
+ "place": "sandstone-tunnel-12905657",
+ "space": "space:sandstone-tunnel",
+ "bundle_hash": "547a45f957a3",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A water-worn sandstone tunnel full of bats running east under the grasslands between two doors up to the surface: from the Desolate Field one goes down into a tunnel that leads east to a T-junction thick with guano, on east through a broader span to a curving dead end with a door up to Bushy Grassland. North of the junction a wet, narrowing tunnel with pools and eels dips gently to a subterranean pool, a dead end.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:53429",
+   "name": "Sandstone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "its walls naturally smooth from ancient erosion"
+  },
+  {
+   "key": "mume:8420326",
+   "name": "Sandstone Tunnel Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "worn by centuries of water flow"
+  },
+  {
+   "key": "mume:4377863",
+   "name": "Wet Sandstone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling dipping slightly lower"
+  },
+  {
+   "key": "mume:15292440",
+   "name": "Sandstone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "formed by uneven erosion over centuries"
+  },
+  {
+   "key": "mume:14698113",
+   "name": "Subterranean Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Subterranean Pool"
+  },
+  {
+   "key": "mume:15930431",
+   "name": "Sandstone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling remains steady in height"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Fine grains of sand coat the flat floor",
+   "the incline barely noticeable"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:53429",
+   "exit": "up",
+   "to": "Desolate Field",
+   "what": "a door up out of the tunnel into the dry field"
+  },
+  {
+   "room": "mume:15930431",
+   "exit": "up",
+   "to": "Bushy Grassland",
+   "what": "a door up out of the tunnel's east end into the grassland"
+  }
+ ],
+ "doubts": [
+  "Both ways up to the surface are doors with no height given; whether they are short hatches or longer shafts should be checked.",
+  "The Subterranean Pool lies a little lower than the Wet Sandstone Tunnel ('dips gently downward toward the north'); I kept one level, and the drawing may lower the pool a step.",
+  "No room has a sun or light flag; all six are under rock from their own words and the TUNNEL terrain.",
+  "The two doors are made things in a natural cave; what frames them the text does not say."
+ ]
+}

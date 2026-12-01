@@ -1,0 +1,171 @@
+{
+ "prompt": "pr-1",
+ "place": "rising-ridge-12544727",
+ "space": "space:rising-ridge",
+ "bundle_hash": "9ce2518a1211",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hidden valley reached through a boulder-choked chasm from the Rocky Valley Pass: a narrow flowery valley opens east into grassland and a heather crest, with a misty marsh of fens, sedges and swamp to the south and west, and wet meadows rising southward onto a ridge under a limestone precipice. Wild bulls graze it; everything lies under the open sky.",
+ "kind": "valley",
+ "rooms": [
+  {
+   "key": "mume:14491693",
+   "name": "Narrow Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the green grasses that fill the valley"
+  },
+  {
+   "key": "mume:12616093",
+   "name": "Sloping Grassland",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "widens into a broad plain of green heather"
+  },
+  {
+   "key": "mume:12494893",
+   "name": "Grassy Ridge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "crests at the top of a grassy hill"
+  },
+  {
+   "key": "mume:9132446",
+   "name": "Muddy Fen",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "pools of muddy water"
+  },
+  {
+   "key": "mume:15188824",
+   "name": "Grassy Wetland",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The flat area is covered"
+  },
+  {
+   "key": "mume:10701039",
+   "name": "Among the Misty Sedges",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "courses around the murky channels"
+  },
+  {
+   "key": "mume:9781165",
+   "name": "Wet Lowland",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grasslands extend out towards the north"
+  },
+  {
+   "key": "mume:221677",
+   "name": "Muddy Swamp",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several pools of mud run through the land"
+  },
+  {
+   "key": "mume:9325728",
+   "name": "Rising Ridge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "cover the slope of the ridge"
+  },
+  {
+   "key": "mume:14179942",
+   "name": "Wet Meadow",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the land dips around the small pools"
+  },
+  {
+   "key": "mume:11103465",
+   "name": "Rising Ridge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ridge rises up to a dark"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12616093",
+   "exit": "east",
+   "to": "mume:12494893",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A patch of bare bedrock rises out"
+  },
+  {
+   "from": "mume:9781165",
+   "exit": "south",
+   "to": "mume:9325728",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a rocky ridge that climbs to the south"
+  },
+  {
+   "from": "mume:14179942",
+   "exit": "south",
+   "to": "mume:11103465",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The land rises as the southern"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "south",
+  "evidence": [
+   "a rocky ridge that climbs to the south",
+   "The land rises as the southern",
+   "The ridge crests at the top of a grassy hill",
+   "The grassland dips in between the feet"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14491693",
+   "exit": "west",
+   "to": "Rocky Valley Pass",
+   "what": "a door through a boulder-choked chasm entrance in the ridge"
+  }
+ ],
+ "doubts": [
+  "The arrangement is a valley floor with two raised parts: the Rising Ridge rooms climb to the south, the Grassy Ridge crest rises to the east; a second look should say whether the drawing treats them as one terrace or two.",
+  "No text gives how high the ridges and the grassy crest stand above the valley floor; storey is a guess for all three ways.",
+  "Grassy Wetland's north exit to the Grassy Ridge crest probably climbs too, but neither room says so, so no way row was written for it.",
+  "The marsh rooms (Muddy Fen, Among the Misty Sedges, Muddy Swamp) are bog with pools and channels, written water by the SHALLOW terrain; they might be drawn as wet level ground instead.",
+  "The doors in the open marsh (a hidden one between Muddy Fen and the sedges, another south to Muddy Swamp) have no text; they are probably screens of reeds and should not be drawn as built doors."
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. An adult tavern servant with a round face and short sandy hair. He wears an undyed linen shirt with rolled sleeves, brown wool trousers and a short tan apron, with a cloth over one shoulder. He holds a pale wooden cup. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "wooden cup",
+    "cloth"
+   ],
+   "clips": [
+    "work",
+    "wipe_cup"
+   ],
+   "colours": [
+    "undyed linen",
+    "tan apron",
+    "brown wool",
+    "pale wood"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "His race is not given, and he could be a hobbit rather than a man."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "olly",
+    "names": [
+     "Olly"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "Olly is standing here, cleaning some cups."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A tavern serving-man with a round face and short sandy hair. He wears a rolled-sleeve linen shirt, a short apron and a cloth over his shoulder. He holds a wooden cup in his hands, which are busy wiping it.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6705b8fd1134",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Olly is standing here, cleaning some cups.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line has him cleaning cups, so he is drawn as tavern staff. The hunter model does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:olly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "olly"
+ }
+}

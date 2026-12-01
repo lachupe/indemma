@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round shield made of several straight wooden planks joined side by side, plank seams visible, plain brown wood with no decoration, a dark brown leather strip nailed across the back with small iron nails, front view, upright, plain background",
+   "category": "shield",
+   "colours": [
+    "mid brown wood",
+    "dark brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "six pounds"
+    },
+    "description": "This small, round shield is assembled out of several wooden planks. A leather\nstrip, nailed to the inside, prevents it from falling from the arm.",
+    "identify": "shield",
+    "key": "small wooden shield",
+    "keywords": [
+     "shield"
+    ],
+    "names": [
+     "a small wooden shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 242
+   },
+   "kit": "shield",
+   "look": "A small round shield made of several wooden planks laid side by side, with the joins plainly visible on the face. It has no boss or rim fitting. A single leather strip is nailed across the back as an arm loop. The wood is plain and brown.",
+   "material": [
+    "wood",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72630f2bfe46",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small, round shield is assembled out of several wooden planks",
+   "shown": "in hand",
+   "size_m": [
+    0.55,
+    0.55,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives 'small, round' and 'assembled out of several wooden planks', a plain planked round shield that the stock shield kit can show."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-wooden-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small wooden shield"
+ }
+}

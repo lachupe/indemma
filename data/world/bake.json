@@ -1,0 +1,1066 @@
+{
+	"schema": 1,
+	"_comment": [
+		"What tools/world_bake.py makes the world surface from, besides the map and the downloaded",
+		"Arda data: the points and lines that lay Arda under MUME's rooms, how room heights are",
+		"worked out, and the ground's colours. See docs/world-surface.md. What the bake made is in",
+		"world.json beside this file."
+	],
+	"sources": {
+		"dem": {
+			"path": "arda-dem/dem.jpg",
+			"url": "https://github.com/bburns/Arda (data/rasters/10k/dem.jpg)",
+			"what": "ME-DEM: 10000x10000 8-bit heightmap of Middle-earth, 200.1 m per pixel, made on the Outerra Worlds forum by monks and Redrobes from real-world elevation data, hand editing and simulated erosion",
+			"licence": "the repository is MIT, but its README says the provenance of the original elevation data is uncertain; check before any public release",
+			"grid": "world file dem.wld: top-left x -900, y 2001100 metres, the same grid as ME-GIS (EPSG:32631 used as a plain metric grid)"
+		},
+		"gis": {
+			"path": "me-gis",
+			"url": "https://github.com/andrewheiss/ME-GIS",
+			"what": "ME-GIS: shapefiles of Middle-earth by the ME-DEM team -- coastline, rivers, lakes, roads, forests, wetlands, place names",
+			"licence": "no licence file; the README asks users to request permission and says personal and educational uses are usually approved; check before any public release"
+		},
+		"default_root": "../../../assets/downloads/fetched-2026-09-25"
+	},
+	"box": {
+		"_comment": "The world drawn, in MMapper cells: a little over half MUME's own extent again on every side, so that the whole-map view shows the land and the sea around it.",
+		"west": -360,
+		"east": 961,
+		"south": -440,
+		"north": 181,
+		"ground_texels_per_room": 2
+	},
+	"named": [
+		{
+			"name": "Hobbiton",
+			"mume": {
+				"rooms": [
+					2432
+				]
+			},
+			"arda": {
+				"place": "Hobbiton",
+				"at": [
+					515948,
+					1043820
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Michel Delving",
+			"mume": {
+				"room_name": "Michel Delving"
+			},
+			"arda": {
+				"place": "Michel Delving",
+				"at": [
+					486073,
+					1028355
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Bywater",
+			"mume": {
+				"rooms": [
+					2478
+				],
+				"note": "FIX.303 audit (the user, 2026-10-27: \"check other points. Exactly for correctness\"): Bywater 2478 on the Bywater Road by the inn, 6 east and 2 south of Hobbiton 2432, as Arda's Bywater is 7.7 km east of Hobbiton; was room_name Bywater, which also took 2477 by the Bywater Pool 13 cells south and pinned the point between the two"
+			},
+			"arda": {
+				"place": "Bywater",
+				"at": [
+					523681,
+					1044412
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Bree",
+			"mume": {
+				"rooms": [
+					117986,
+					118170
+				],
+				"note": "the Bree-hill of the overworld, where the road reaches Bree; the town is a local space drawn elsewhere"
+			},
+			"arda": {
+				"place": "Bree",
+				"at": [
+					595066,
+					1045095
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Weathertop",
+			"mume": {
+				"rooms": [
+					4951
+				]
+			},
+			"arda": {
+				"place": "Weathertop",
+				"at": [
+					679203,
+					1052590
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Midgewater Marshes",
+			"mume": {
+				"area": "the Midgewaters"
+			},
+			"arda": {
+				"place": "Midgewater Marshes",
+				"at": [
+					625505,
+					1051562
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Fornost",
+			"mume": {
+				"rooms": [
+					3373
+				],
+				"note": "before the gates; the city patch is drawn further north"
+			},
+			"arda": {
+				"place": "Fornost Erain",
+				"at": [
+					616955,
+					1128117
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Rivendell",
+			"mume": {
+				"rooms": [
+					8037
+				]
+			},
+			"arda": {
+				"place": "Rivendell",
+				"at": [
+					884331,
+					1057787
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Tharbad",
+			"mume": {
+				"rooms": [
+					11540
+				]
+			},
+			"arda": {
+				"place": "Tharbad",
+				"at": [
+					650721,
+					904317
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Ost-in-Edhil",
+			"mume": {
+				"area": "Ost-in-Edhil"
+			},
+			"arda": {
+				"place": "Ost-in-Edhil",
+				"at": [
+					758294,
+					894887
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "West-gate of Moria",
+			"mume": {
+				"room_name": "The Top of Moria Walls"
+			},
+			"arda": {
+				"place": "Khazad Dum",
+				"at": [
+					853482,
+					920253
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Dimrill Stair",
+			"mume": {
+				"room_name": "The Dimrill Stair"
+			},
+			"arda": {
+				"place": "Dimrill Stair",
+				"at": [
+					888664,
+					933528
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Mirrormere",
+			"mume": {
+				"room_name": "Mirrormere"
+			},
+			"arda": {
+				"place": "Mirrormere",
+				"at": [
+					894333,
+					928327
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Cerin Amroth",
+			"mume": {
+				"room_name": "Cerin Amroth"
+			},
+			"arda": {
+				"place": "Cerin Amroth",
+				"at": [
+					958725,
+					935419
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Carrock",
+			"mume": {
+				"rooms": [
+					9601
+				]
+			},
+			"arda": {
+				"place": "Carrock",
+				"at": [
+					1038060,
+					1087479
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Old Ford",
+			"mume": {
+				"rooms": [
+					8816
+				],
+				"note": "FIX.303 audit (the user, 2026-10-27): the ford itself, Old Ford 8816 (487,-74); was 8817 West of the Old Ford, a cell west"
+			},
+			"arda": {
+				"place": "Arthrad Iaur",
+				"at": [
+					1049706,
+					1071830
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Dol Guldur",
+			"mume": {
+				"rooms": [
+					115235
+				]
+			},
+			"arda": {
+				"place": "Dol Guldur",
+				"at": [
+					1085808,
+					929871
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Isengard",
+			"mume": {
+				"rooms": [
+					18516
+				]
+			},
+			"arda": {
+				"place": "Isengard",
+				"at": [
+					805655,
+					816465
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Fords of Isen",
+			"mume": {
+				"rooms": [
+					18816
+				],
+				"note": "FIX.303 audit (the user, 2026-10-27): the Fords of Isen are 18816 beside the Eyot in the Isen 18815 (336,-259); was room_name Fording the Isen, which also took 18274, a ford on the Road to Isengard 8 cells north, and pinned the point between them"
+			},
+			"arda": {
+				"place": "Fords of Isen",
+				"at": [
+					793024,
+					773238
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "High Pass",
+			"mume": {
+				"rooms": [
+					8209
+				]
+			},
+			"arda": {
+				"place": "High Pass",
+				"at": [
+					991476,
+					1096621
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Gladden Fields",
+			"mume": {
+				"area": "the Gladden Fields"
+			},
+			"arda": {
+				"place": "Gladden Fields",
+				"at": [
+					1018209,
+					1031693
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Swanfleet",
+			"mume": {
+				"area": "the Swanfleet"
+			},
+			"arda": {
+				"place": "Nin-in-Eilph",
+				"at": [
+					671054,
+					897580
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Barrow-downs",
+			"mume": {
+				"area": "the Barrow-downs"
+			},
+			"arda": {
+				"place": "Barrow Downs",
+				"at": [
+					591417,
+					1021045
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Old Forest",
+			"mume": {
+				"area": "the Old Forest"
+			},
+			"arda": {
+				"place": "Old Forest",
+				"at": [
+					566801,
+					1018592
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Tower Hills",
+			"mume": {
+				"area": "the Tower Hills"
+			},
+			"arda": {
+				"place": "Emyn Beriad",
+				"at": [
+					421072,
+					1052641
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Grey Havens",
+			"mume": {
+				"rooms": [
+					1607
+				]
+			},
+			"arda": {
+				"place": "Mithlond",
+				"at": [
+					358305,
+					1043882
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Caradhras",
+			"mume": {
+				"summit": "LH.H1",
+				"rooms": [
+					119159
+				],
+				"note": "FIX.303 (the user, 2026-10-27: \"119159 is not caradhras though. It's about next to it\"; \"pin the anchor to summit cell, instead of room\"): the cell of the hand horn LH.H1 (land_hand.json `horns`, the summit of the one Caradhras horn, FEAT.227; MAPEDIT.126 had it as the cone LH.3), read from it so the warp follows the summit; the room 119159 Slopes of Caradhras (382,-138, what stood for it before) only where land_hand.json has no LH.H1"
+			},
+			"arda": {
+				"place": "Caradhras",
+				"at": [
+					872481,
+					939177
+				]
+			},
+			"kind": "area"
+		},
+		{
+			"name": "Last Bridge",
+			"mume": {
+				"rooms": [
+					5549
+				]
+			},
+			"arda": {
+				"crossing": [
+					"Great East Road",
+					"Mitheithel"
+				]
+			},
+			"kind": "point"
+		},
+		{
+			"name": "Brandywine Bridge",
+			"mume": {
+				"rooms": [
+					3184
+				]
+			},
+			"arda": {
+				"crossing": [
+					"Great East Road",
+					"Baranduin"
+				]
+			},
+			"kind": "point"
+		}
+	],
+	"rivers": {
+		"_comment": "A water room whose name holds one of these words follows the ME-GIS river whose NAME starts with the value. 'Forest River' is left out: MUME's rooms of that name are not Mirkwood's river.",
+		"Anduin": "Anduin",
+		"Bruinen": "Bruinen",
+		"Glanduin": "Glanduin",
+		"Sirannon": "Sirannon",
+		"Lhun": "Lune",
+		"Celebrant": "Celebrant",
+		"Silverlode": "Celebrant",
+		"Brandywine": "Baranduin",
+		"Isen": "Isen",
+		"Gladden": "Gladden River",
+		"Greyflood": "Gwathl",
+		"Mitheithel": "Mitheithel",
+		"Hoarwell": "Mitheithel",
+		"Withywindle": "River Withywindle",
+		"Nimrodel": "Nimrodel"
+	},
+	"river_skip": "tributary|branch|fork|spur|rivulet|stream|creek|delta|pool|reach|pond|lake|mere|marsh|swamp|spring|source|falls",
+	"roads": [
+		{
+			"arda": "Great East Road",
+			"areas": [
+				"the Old East Road",
+				"the Road to Grey Havens",
+				"the Shire"
+			],
+			"name_has": [
+				"Road",
+				"Bridge"
+			]
+		},
+		{
+			"arda": "Greenway",
+			"areas": [
+				"the Road to Tharbad",
+				"the Road to Fornost"
+			]
+		},
+		{
+			"arda": "Old Forest Road",
+			"areas": [
+				"the Old Forest Road"
+			],
+			"min_x": 520
+		}
+	],
+	"coast": {
+		"_comment": [
+			"FIX.69(b), 2026-10-04: MUME's rooms on the Gulf of Lhun, read one by one, fitted to ME-DEM's coast (fit_warp(), Coast, CoastWarp): after the named places and the rivers and roads, a correction of their warp in passes of the same shrinking reach (fit.passes_km), at fit.stiffness.coast, held at nought on the named places and the river and road points within its reach at their own stiffness, whole within reach_cells[0] cells of the coast's rooms and fading to nothing at reach_cells[1], so that the warp beyond is the one without the coast to the bit (fitted as one thin-plate spline with the rest, the coast moved the empty land between MUME's zones by a median 4-9 km). A room of the sea is pulled to the nearest point of ME-DEM's sea (15 steps or under, as the sea is drawn) at least offshore_km off the coastline; a room of the shore to the nearest point of the coastline, ME-DEM's 15 contour (ME-GIS's Coastline2 is not read: the sea is drawn from the heightmap, and round the gulf Coastline2 lies a median 0.6 km, p90 2.1 km, off the heightmap's 15 contour). A room of the coast is no river point, though the gulf's rooms are named for the Lhun.",
+			"Before it the gulf stood 2-7 km west of its water rooms on the Harlond side (x 61-62) and 6-11 km west of their shore: MUME's gulf there is wider than Arda's, and nothing held its eastern side. The north shore by Forlond (x 47-48) and the south gulf (x 51-55, y -83..-88) fitted already and are listed so that they stay where they are.",
+			"Left out after reading: The Great River Lhun 104391, The Gulf of Lhun 104389 and 104376 (a river still, with a western shore or flowing south); Sheltered Bay 104401 and the bay's A Worn Path 253 (a bay one room across, which the heightmap cannot hold); Bend in a Path 254, Rocky Ground 1159, Uneven Ground 1153, Sandy Ground 1158 (inland, the sea heard to the west); A Watery Cave 1124 (a cave MMapper drew three cells west of the dock it opens on); Tunnel's End 1125 (in a cave space); the surf rooms right under the cliffs (110692, 110694) and the shallows (110682, 110683, 110684, 110704), which lie between the two.",
+			"evidence: the room's own words that place it.",
+			"carve: the hand layer after the fit (carve_coast()): a room of the sea whose own cell the surface's sea does not fill is joined to it, its cell and the shortest way to the nearest sea, in a band of carve_outline.radius cells round that way with an outline wandering by carve_outline.wander (no cell edges), soft over carve_outline.soft; the classes say sea there, the ground takes the colour of the sea it joins and the land not laid by a room comes down to its height. The cells of the rooms that are not water and the spaces' footprints are never touched: the shore keeps its land. Carved in this order, each joining the sea the ones before left. Listed after measuring the re-bake: the rooms of the sea whose own cells held less than the whole of the sea (FIX.69(b), 2026-10-04); Discovery mode draws the land of a room not entered, so without this they showed as land beside the water."
+		],
+		"offshore_km": 0.7,
+		"reach_cells": [
+			15,
+			45
+		],
+		"sea": [
+			104388,
+			104387,
+			104386,
+			104385,
+			104384,
+			104383,
+			104377,
+			104378,
+			104379,
+			104380,
+			104381,
+			104382,
+			104402,
+			110701,
+			110690,
+			110691,
+			110700,
+			110689,
+			110698,
+			110699
+		],
+		"shore": [
+			1367,
+			1368,
+			108298,
+			255,
+			256,
+			257,
+			110680,
+			110681,
+			110593,
+			110595,
+			110563,
+			385,
+			386
+		],
+		"carve": [
+			{
+				"room": 104378,
+				"evidence": "The Gulf of Lhun: south and west the gulf opens up; a swampy shore east; three quarters of the sea after the refit"
+			},
+			{
+				"room": 104401,
+				"evidence": "Sheltered Bay: low land east and north, a rockwall south; the gulf (104380) west; a bay one room across the heightmap does not hold; none of the sea after the refit"
+			},
+			{
+				"room": 104381,
+				"evidence": "Amidst Rough Waters: the open sea stretches westwards; cliffs east (255); a quarter of the sea after the refit"
+			},
+			{
+				"room": 104382,
+				"evidence": "Amidst Rough Waters: open water lies westwards; rock walls east and south; none of the sea after the refit"
+			},
+			{
+				"room": 104383,
+				"evidence": "The Gulf of Lhun: open water surrounds you in all directions; three quarters of the sea after the refit"
+			},
+			{
+				"room": 104402,
+				"evidence": "Near a Dock: the ocean opens up to the west; a quarter of the sea after the refit"
+			},
+			{
+				"cell": [
+					61,
+					-56
+				],
+				"name": "NW of An Island in the River 104357",
+				"evidence": "MAPEDIT.46 (the user, 2026-10-16: \"The island is 104357, it needs to actually become an island\"; the layout batch of 2026-10-17): the cell holds no room and its land joined 104357 to the north bank (878 A Dwarven Home, 877); 104357 'Northwest of this island the river flows over an impassible mud bank'"
+			},
+			{
+				"cell": [
+					60,
+					-59
+				],
+				"name": "west of River Lhun 104361",
+				"evidence": "MAPEDIT.46 (the user, 2026-10-16: \"104364, 104363, 104361 - they need the same gulf treatement, to get rid of the rocky edge to the west\"; the layout batch of 2026-10-17): the cell holds no room and was land (sand) beside 104361's west side, which opens on the sea"
+			},
+			{
+				"cell": [
+					60,
+					-60
+				],
+				"name": "west of River Lhun 104362",
+				"evidence": "MAPEDIT.46 (the user, 2026-10-16): the same, beside 104362's west side"
+			}
+		],
+		"carve_outline": {
+			"radius": 0.7,
+			"wander": 0.2,
+			"soft": 0.3,
+			"search": 8
+		},
+		"evidence": {
+			"104388": "where the clear water of the Lhun yields to the salty ocean",
+			"104387": "out here in the deep waters",
+			"104386": "the bay is wide here; Forlond's lighthouse far to the west",
+			"104385": "dark open water reaches out in all directions",
+			"104384": "large waves roll in from the west",
+			"104383": "open water surrounds you in all directions",
+			"104377": "the Lhun flows out into a great gulf; the shore to the east",
+			"104378": "south and west the gulf opens up; a swampy shore east",
+			"104379": "the gulf in all directions save east, where one can land",
+			"104380": "the gulf all round; shallower to the east, a haven east",
+			"104381": "cliffs to the east; the open sea westwards",
+			"104382": "rock walls east and south; open water westwards",
+			"104402": "a dock directly east; the ocean opens up to the west",
+			"110701": "the waters of the gulf are vast and deep",
+			"110690": "the gulf continues in every direction",
+			"110691": "a distant cliff to the east",
+			"110700": "deep water extends miles in every direction",
+			"110689": "the shore visible a few miles to the east",
+			"110698": "the shore a few miles to the east",
+			"110699": "a few miles to the eastern shore",
+			"1367": "the Gulf of Lhun lies to the west",
+			"1368": "the gulf stretches towards the western horizon",
+			"108298": "a small stretch of beach to the west before the waves",
+			"255": "waves batter the western cliffs; a drop to the north",
+			"256": "waves crash into the cliffs below you to the west",
+			"257": "a bridge; the water gurgles northwest into the sea",
+			"110680": "the land ends in a tall cliff over the gulf",
+			"110681": "the land drops sheer to the west into the gulf",
+			"110593": "rocky shoreline; a low cliff to the north eroded by the waves",
+			"110595": "a rocky beach; the high water mark",
+			"110563": "a sandy beach, the gulf along its northern edge",
+			"385": "the fields come to an end here, at the Gulf of Lhun",
+			"386": "the trail ends at the shores of the gulf; the ocean to the south"
+		}
+	},
+	"fit": {
+		"_comment": "Smoothing of the thin-plate spline per kind of point: a small number pins a point, a larger one lets the warp pass it by. These keep the warp from folding anywhere in the box. coast: the coast's correction (bake.json `coast`); 0.02 fits its rooms within a room (median 0, p90 1.0 km) and moves no named place outside the gulf by more than 0.7 km; 0.1 fits to p90 1.5 km.",
+		"stiffness": {
+			"point": 0.002,
+			"area": 0.2,
+			"curve": 0.3,
+			"coast": 0.02
+		},
+		"passes_km": [
+			40,
+			25,
+			15,
+			10
+		],
+		"curve_cell": 3,
+		"curve_cap": 260
+	},
+	"heights": {
+		"lifts": [],
+		"silent": [],
+		"seats": [
+			{
+				"room": "38005",
+				"level_of": "38005",
+				"evidence": "Upon the Peak of Zirakzigil (38005), the way in of the group of Above the Clouds: its cell laid level at its own land, a float16 the client reads as it is (first, so that the rooms below take it)"
+			},
+			{
+				"room": "38007",
+				"level_of": "38005",
+				"evidence": "Above the Clouds (38007), west of the peak, of the same group as 38006: seated as it is"
+			},
+			{
+				"room": "38008",
+				"level_of": "38005",
+				"evidence": "Above the Clouds (38008), north of the peak, of the same group as 38006: seated as it is"
+			},
+			{
+				"room": "38006",
+				"level_of": "38005",
+				"evidence": "Above the Clouds (38006) stands with the peak of Zirakzigil (38005), its way in, as the client lays it (MapLayout.settle_surface()); the solve leaves both out (a patch away from the main body, 0cdd6f44): its cell is laid at the peak's land, so that it sits on its land"
+			}
+		],
+		"_comment": [
+			"Relative to the whole map and chosen for a good-looking picture and for play, not metres: a room is 16 units across and a storey 4.6.",
+			"height_curve maps ME-DEM steps above the sea to units: the lowlands gently, the hills more, the mountains steeply, so that ranges stand tall while the rooms of a pass keep walkable steps and sit in a notch between the peaks.",
+			"Only the main body of the map shapes the land: patches joined to it by exits of 10 cells or more only (the client's displaced rule: the Grey Havens, Tharbad, Bree town, Moria...) take the land's height where they stand.",
+			"Nor do the rooms of any local space the client finds (tools/spaces.gd rooms): a town, a city's halls, a cave, a house stand level in their own frame. The ground of a space's footprint is laid level at the rooms round it.",
+			"water_below: how far a water room stands under the lowest dry room beside it, let down at most water_drop; river_below: how far a river painted from Arda's lies under the dry ground within a room of it, cut down at most river_deepest. A river never runs along a ridge above its banks.",
+			"The rivers fall the way they flow (docs/world-surface.md, 'The rivers'): the rooms of MMapper's FLOW exits are the channel, with the unflagged water that joins one run of them to the next or carries a run on. river_join_rooms: how many water rooms without a FLOW exit may lie between the end of one run and the head of the next for the two to be joined by the nearest way; river_line_rooms: how far a run is carried on along a single line of unflagged water rooms. river_follow_leak: how fast the land's share of a river's move fades with every room away from it (a room takes the mean of the rooms round it, over 1 + the leak).",
+			"follow_rooms and follow_share: the land within that many rooms of the rooms keeps that share of their difference from the heightmap, and blend_rooms fades the rest at 0.7 a room -- so the land right beside the rooms follows them and does not stand up as fins among them, their cells being cut out of it where the client draws them. The gaps MUME draws in its roads and rivers, 2 to 5 cells, run on at the rooms' heights.",
+			"silent (FEAT.122): the hand's silent rooms, listed rooms only, never a rule: each takes its height from its neighbours and pushes on none of them (no other room hears it in the first solve, the readings, the clamps, the water's banks, the river's spread, an area's solve or the story's; it is placed last from the rooms round it: room_heights.listen(), story.story_listen()), and stays a plain room of the map. Required: id (HQ.n), rooms, reason, author, made, undo (an \"Undo:\" line); optional request. heights.json `hand_silent` reports each (skipped, not_silenced, placed with its height and the limits the rooms round it allowed)."
+		],
+		"height_curve": [
+			[
+				0,
+				0
+			],
+			[
+				40,
+				14
+			],
+			[
+				90,
+				54
+			],
+			[
+				240,
+				294
+			]
+		],
+		"sea_value": 16,
+		"prior_weight": 0.12,
+		"step_max": 2.4,
+		"rough_step_max": 4.6,
+		"climb_max": 6.9,
+		"terrain_lift": {
+			"MOUNTAINS": 6.0
+		},
+		"displaced_cut": 10,
+		"storey_zero": [
+			{
+				"room": "745",
+				"reason": "Woody Slope: higher land, the land carries it",
+				"origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Higher land')"
+			},
+			{
+				"room": "115324",
+				"reason": "Deep Canyon: lower land in its words, storey 0",
+				"origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+			},
+			{
+				"room": "115325",
+				"reason": "Deep Canyon: lower land in its words, storey 0",
+				"origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+			},
+			{
+				"room": "115327",
+				"reason": "Deep Canyon: lower land in its words, storey 0",
+				"origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+			}
+		],
+		"storey_keep": [
+			{
+				"room": "108052",
+				"reason": "a special room, Vertical Wall of Spider Web",
+				"origin": "decision 2026-10-16 (docs/tasks/height-field/offstorey.json)"
+			},
+			{
+				"room": "112362",
+				"reason": "Camouflaged Hideout: an up exit leads into it and a down exit out, stacked in effect",
+				"origin": "decision 2026-10-16 (docs/tasks/height-field/offstorey.json)"
+			}
+		],
+		"shaping_terrain": [
+			"FIELD",
+			"FOREST",
+			"HILLS",
+			"MOUNTAINS",
+			"ROAD",
+			"BRUSH",
+			"SHALLOW",
+			"WATER",
+			"RAPIDS",
+			"CITY",
+			"INDOORS"
+		],
+		"water_below": 0.6,
+		"water_drop": 8.0,
+		"river_below": 0.4,
+		"river_deepest": 6.0,
+		"river_join_rooms": 2,
+		"river_line_rooms": 40,
+		"river_follow_leak": 0.03,
+		"follow_rooms": 1,
+		"follow_share": 0.97,
+		"blend_rooms": 6,
+		"readings": {
+			"_comment": "TODO Y.1 option A: the room readings' heights (tools/terrain_facts.py --readings-everywhere, data/world/reading_facts.json) in the first map-wide solve, world_bake.py reading_pass(). off: the bake as it was. stated: the stated quotes alone; soft: the implied ones too; areas: the same per MMapper area tag. A reading weighs weight / sigma^2 on its exit; every room is pulled to its first-solve height at anchor and moves at most cap (bake/readings.py: grid.CLIMB_MAX, over every lift a terrain flag gives: the reading decides, FEAT.226). Measured on scratch bakes 2026-10-10 (storage/scratch-bake/2026-10-10-y1-first-solve/RESULT.md).",
+			"mode": "soft",
+			"weight": 0.5,
+			"anchor": 0.1,
+			"areas": {}
+		},
+		"texels_per_room": 2
+	},
+	"planes_tuning": {
+		"_comment": "The planes stage's tuning numbers (BAKE.9: they were PF_* names read from the shell at import; a bake that obeyed the shell was no reference). Input only: tools/bake/grid.py planes_tuning() reads them. step_stay: the lower room of an up/down step between neighbours keeps its floor. wall_*: an agreed word wall (tools/room_planes.py). fact_amount: the soft pull of a stated height.",
+		"step_stay": 4,
+		"wall_agree": "both",
+		"wall_share": 0.75,
+		"wall_most": 16,
+		"wall_stay": 200,
+		"wall_walk": 6,
+		"wall_against": false,
+		"fact_amount": 0.25
+	},
+	"facts": {
+		"_comment": [
+			"The knowledge layer (docs/terrain-facts.md, docs/terrain-pandora-plan.md 4.2-4.3): how the bake applies data/world/terrain_facts.json and terrain_facts_hand.json, one area of data/world/pandora_areas.json at a time. By default every area that is not a draft is applied; --areas=a,b names them, and a draft is never written into data/world.",
+			"A local_space area's rooms take no height from the land and give it none. A surface area's rooms are solved again from the facts, every room outside it held where the first solve left it, and the land within land_reach cells of them is built from the solved heights.",
+			"inequality_weight, rounds, slack: a violated peak, valley, river or FLOW becomes an edge of that weight aiming `slack` past its bound, the solve run again at most `rounds` times. peak_above: how far a peak stands over its neighbours. flow_drop: the fall a FLOW exit asks for. passes, tolerance: one solve's Gauss-Seidel passes at most and the change it stops at. settle_passes: the sweeps that let the water down under its banks afterwards.",
+			"consume_elevation: a word step of MapElevation's on a way up or down is put into the land, and world.json lists the pair under heights.consumed_exits for the client to leave flat. prior_weight: what the heightmap under a room of the area weighs, null for heights.prior_weight.",
+			"The land of a surface area: land_reach (cells from its rooms it is built over), land_blur (cells: the blur that parts the heightmap's large shape from its detail), dem_share (how much of the detail stands beside the rooms; all of it at the region's rim), land_sweeps and land_omega (the membrane's solve).",
+			"prior, for a look of an area (a per-area setting; the draft block's dry runs): null, the heightmap under each room as everywhere; \"range\", the heightmap's large shape (a blur of prior_blur cells) for a room no fact names, its highest point within range_reach cells for a room named a peak, a summit or a top and its lowest for a valley or a river, tied at range_weight; the heights are then stretched about their middle to the heightmap's own 5th and 95th percentiles under the area's rooms, fading to nothing over range_fade exits from the area's edge -- the highs as high as the heightmap's and the lows as low, the facts shaping what lies between. An exit whose walked limit cannot hold that becomes a climb (up to heights.climb_max) and is listed in world.json (heights.layer.areas.<name>.climbs).",
+			"prior \"relief\" (docs/relief-reading.md, round 2; dry runs of a draft area): the relief reading's heights (relief_file, default data/world/relief.json, or --relief) are held for the rooms it read and for its ring outside the mask, as a hand's pins are; the bake solves only the rooms of the mask the reading left out, keeps the channel's order, and raises the reading's summits beside rooms on the land in the heightmap's own shape (summit_reach, summit_search, summit_relief, summit_most, hollow_most). For one run: --set <area>.prior=relief.",
+			"areas: the same keys per area, by its name in pandora_areas.json.",
+			"areas.misty-block (2026-10-02, docs/tasks/misty-block-ship/SHIP.md): the Misty block ships by its relief reading (docs/relief-reading.md 7b, 7c): its rooms stand where data/world/relief.json stands them (rebuilt 2026-11-01 without any Pandora input: no Pandora slopes, no Pandora z order; Pandora seeds positions only), and the land is the heightmap's shape in the reading's frame. scarp_least 16 with scarp_power 4 is round 8's step 2, the land's scarps beside rooms a climb apart; the user on the scarps, 2026-10-02: \"On\". Take the two scarp keys out for the land without them."
+		],
+		"inequality_weight": 4.0,
+		"rounds": 5,
+		"peak_above": 0.5,
+		"slack": 0.25,
+		"flow_drop": 0.3,
+		"passes": 2000,
+		"tolerance": 0.0001,
+		"settle_passes": 50,
+		"consume_elevation": true,
+		"prior_weight": null,
+		"prior": null,
+		"prior_blur": 7.0,
+		"range_reach": 3,
+		"range_weight": 6.0,
+		"range_fade": 6,
+		"land_reach": 8,
+		"land_blur": 3.0,
+		"dem_share": 0.12,
+		"land_sweeps": 300,
+		"land_omega": 1.6,
+		"areas": {
+			"redhorn": {
+				"drops": [
+					{
+						"room": "15164",
+						"side": "south",
+						"depth": 18,
+						"reach": 1.5,
+						"evidence": "\"South there lies only death at the bottom of a deep canyon.\""
+					},
+					{
+						"room": "116221",
+						"side": "south",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"The ground falls away abruptly south of the pass.\""
+					},
+					{
+						"room": "15260",
+						"side": "south",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"The plains drop away abruptly to the south\""
+					},
+					{
+						"room": "15261",
+						"side": "south",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"The plains fall away all at once in all other directions\""
+					},
+					{
+						"room": "15261",
+						"side": "east",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"The plains fall away all at once in all other directions\""
+					},
+					{
+						"room": "15262",
+						"side": "north",
+						"depth": 16,
+						"reach": 1.5,
+						"evidence": "\"A huge gorge runs from the north to the east down the side of the mountain\""
+					},
+					{
+						"room": "15262",
+						"side": "east",
+						"depth": 16,
+						"reach": 1.5,
+						"evidence": "\"A huge gorge runs from the north to the east down the side of the mountain\""
+					},
+					{
+						"room": "15268",
+						"side": "east",
+						"depth": 16,
+						"reach": 1.5,
+						"evidence": "\"Eastward a sheer drop-off makes an uninviting prospect.\""
+					},
+					{
+						"room": "15269",
+						"side": "west",
+						"depth": 16,
+						"reach": 1.5,
+						"evidence": "\"Beyond the western edge of the trail, the ground slopes very sharply down to the lip of a deep gorge.\""
+					},
+					{
+						"room": "15270",
+						"side": "south",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"Down the near-drop southwest, a thin canyon winds down the mountain side.\""
+					},
+					{
+						"room": "15270",
+						"side": "west",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "\"Down the near-drop southwest, a thin canyon winds down the mountain side.\""
+					},
+					{
+						"room": "15275",
+						"side": "east",
+						"depth": 18,
+						"reach": 1.5,
+						"evidence": "\"To the side is a sheer cliff which drops hundreds of feet.\" (its one side with no way)"
+					},
+					{
+						"room": "15161",
+						"side": "south",
+						"depth": 10,
+						"reach": 2.0,
+						"evidence": "MAPEDIT.8 (a), MAPEDIT.9: \"a steep slope covered by fallen boulders blocks your way south\" (a slope, so the longer reach)"
+					},
+					{
+						"room": "15166",
+						"side": "north",
+						"depth": 14,
+						"reach": 1.5,
+						"evidence": "MAPEDIT.8 (a): \"you will be sliding down the mountain side among tons of loose rocks ... a bad end at the bottom of a cliff\" (no side named; both have no way)"
+					},
+					{
+						"room": "15166",
+						"side": "south",
+						"depth": 14,
+						"reach": 1.5,
+						"evidence": "MAPEDIT.8 (a): \"you will be sliding down the mountain side among tons of loose rocks ... a bad end at the bottom of a cliff\" (no side named; both have no way)"
+					},
+					{
+						"room": "15256",
+						"side": "south",
+						"depth": 12,
+						"reach": 1.5,
+						"evidence": "MAPEDIT.8 (a): \"The southern end of the great Misty Mountain range lies over the valley between Caradhras and its nearest southern neighbour\""
+					},
+					{
+						"room": "15259",
+						"side": "south",
+						"depth": 14,
+						"reach": 1.5,
+						"evidence": "MAPEDIT.8 (a): \"compared to the mountain side west and south, it could be said to be [mild]\""
+					}
+				],
+				"raises": [
+					{
+						"room": "15279",
+						"side": "north",
+						"height": 12,
+						"reach": 2.5,
+						"evidence": "MAPEDIT.8 (b), MAPEDIT.10, MAPEDIT.11: Mountain Trail, \"just the rock walls rising high to the west and north\""
+					},
+					{
+						"room": "15279",
+						"side": "west",
+						"height": 12,
+						"reach": 2.0,
+						"evidence": "MAPEDIT.8 (b), MAPEDIT.11: Mountain Trail, \"the rock walls rising high to the west and north\"; the cell west is the fall Bottom of a Crevice (15252, a deathtrap, never drawn), read as a crack in that wall (\"Buried under a small mountain of boulders\"), so the land there is the wall (bake-mapedits, 2026-10-15) | 2026-10-25 (FEAT.91; the user at 15251: \"Redhorn death trap - isn't it a fall?\"): no longer through the fall 15252; its chasm and lip own its cell and the wall stops at its edge (area_solve.raise_land() never covers a fall cell)"
+					},
+					{
+						"room": "15254",
+						"side": "north",
+						"height": 8,
+						"reach": 2.0,
+						"evidence": "MAPEDIT.8 (b): \"the mountain races upward in the northeast direction here\" (its north is the fall's cell, the wall west of 15279) | 2026-10-25 (FEAT.91; the user at 15251: \"Redhorn death trap - isn't it a fall?\"): no longer through the fall 15252; its chasm and lip own its cell and the wall stops at its edge (area_solve.raise_land() never covers a fall cell)"
+					}
+				],
+				"climbs": [
+					{
+						"rooms": [
+							"15266",
+							"15269"
+						],
+						"limit": 4.4,
+						"evidence": "MAPEDIT.139 (2026-10-27): the walked step south from the pass's crown 15266 (\"This must be the highest point in the Redhorn Pass, for in both directions the path descends, to the south quite steeply\") down to 15269 (\"The path climbs steeply uphill to the north\"), held at main's 4.4: the Caradhras batch's land (the massif LH.3, the trail beside 15244/15242) moved the heightmap under the pass enough to leave it 4.8, over the walked 4.6 (redhorn_pass_smoke). Undo: drop this entry."
+					}
+				]
+			},
+			"misty-block": {
+				"prior": "relief",
+				"relief_with": [
+					"eoghha-hills"
+				],
+				"scarp_least": 16.0,
+				"scarp_power": 4.0,
+				"scarp_not": [
+					[
+						425,
+						-53
+					],
+					[
+						426,
+						-53
+					],
+					[
+						427,
+						-53
+					],
+					[
+						428,
+						-53
+					]
+				]
+			}
+		}
+	},
+	"palette": {
+		"_comment": "The world's muted colours. The land ones are MapRoomView.COLORS; tests/world_surface_smoke.gd checks they stay the same.",
+		"FIELD": "6a7357",
+		"FOREST": "485c45",
+		"HILLS": "717466",
+		"MOUNTAINS": "80827e",
+		"WATER": "425154",
+		"marsh": "5d6752",
+		"forest_fill": "465943",
+		"lake": "45565c",
+		"river": "4a5c62",
+		"road": "7b6f57",
+		"sea_deep": "34434b",
+		"sea": "3e4f57",
+		"shore": "51636a",
+		"lowland": "6f7659",
+		"upland": "70735f",
+		"high": "777a70",
+		"rock": "85867f",
+		"high_rock": "9c9c95",
+		"snow": "c9c9c2",
+		"summit_snow": "dcdcd5"
+	}
+}

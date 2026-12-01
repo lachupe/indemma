@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small deep plain clay pot, three-quarter view, plain background. It is full of red-brown sauce with dark brown roasted meat cubes of different sizes and small shiny grease drops on top.",
+   "category": "other",
+   "colours": [
+    "red-brown",
+    "dark brown",
+    "mid brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says bowl but the text says pot."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "The pot is full of steaming sauce and dark-brown meat. The meat has been cut into cubes of different sizes and roasted carefully: each and every piece looks well-done and delicious. The sauce is red-brown, and its surface has some drops of grease, which flash in all the colours of the rainbow. This food smells appetizing.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "bowl of meat soup",
+    "keywords": [
+     "food",
+     "soup",
+     "bowl",
+     "stew",
+     "meat"
+    ],
+    "names": [
+     "a bowl of meat soup"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A small pot or deep bowl full of red-brown sauce holding roasted dark-brown meat cubes of different sizes. A few drops of grease sit on the surface.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "872cdb8cd3b3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pot is full of steaming sauce and dark-brown meat",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a pot of red-brown sauce with roasted meat cubes and drops of grease. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-meat-soup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of meat soup"
+ }
+}

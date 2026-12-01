@@ -1,0 +1,134 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-hall-of-a-small-tower-10708311",
+ "space": "space:entrance-hall-of-a-small-tower",
+ "bundle_hash": "c5ec9e43f2ba",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small black tower carved into a granite cliff by the North Downs, entered from a field through a door in a chiselled arch. A spiral stone staircase links the dark ground-floor hall, a damp cellar below it, a kitchen and a witch's living chamber above, and a ladder and trapdoor climb to a flat, fenced roof under the sky. A hidden loose rock in the cellar's north wall opens onto a flooded gorge between granite cliffs.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:6181538",
+   "name": "Entrance Hall of a Small Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ground floor of this circular tower"
+  },
+  {
+   "key": "mume:1234607",
+   "name": "Tower Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "upper and lower floors of the tower."
+  },
+  {
+   "key": "mume:5091399",
+   "name": "Tower Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This damp cellar is cluttered"
+  },
+  {
+   "key": "mume:11553995",
+   "name": "Living Chamber in a Black Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "A trapdoor leads up to"
+  },
+  {
+   "key": "mume:14118918",
+   "name": "Roof of a Black Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "the flat roof of this small"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6181538",
+   "exit": "up",
+   "to": "mume:1234607",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "spiral stone staircase that"
+  },
+  {
+   "from": "mume:5091399",
+   "exit": "up",
+   "to": "mume:6181538",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "stone staircase leads upwards into the castle."
+  },
+  {
+   "from": "mume:1234607",
+   "exit": "up",
+   "to": "mume:11553995",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "staircase provides access to upper and lower floors"
+  },
+  {
+   "from": "mume:11553995",
+   "exit": "up",
+   "to": "mume:14118918",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A trapdoor leads up to"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "spiral stone staircase that",
+   "leads to the floors above and below.",
+   "A trapdoor leads up to",
+   "This damp cellar is cluttered"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6181538",
+   "exit": "south",
+   "to": "At a Black Tower",
+   "what": "a door under a wide chiselled stone arch hung with fetishes"
+  },
+  {
+   "room": "mume:5091399",
+   "exit": "north",
+   "to": "Flooded Gorge between Granite Cliffs",
+   "what": "a hidden door behind a loose rock, out to a cold lake between crags"
+  }
+ ],
+ "doubts": [
+  "The roof's terrain is INDOORS, but it is SUNDEATH and its text is a flat roof behind an iron fence: draw it open to the sky, not roofed.",
+  "The cellar has buckled floorboards (built), yet the tower is carved into a granite cliff, so the cellar may be cut into the rock: keep it under the tower's ground floor and check whether its walls should read hewn.",
+  "The cellar's hidden loose-rock door opens north onto a flooded gorge, so the cellar should lie near that lake's level; how far below the field outside it sits is not given.",
+  "MMapper's sheet draws the five rooms side by side in one row on level 0 (east 224 to 228); the text stacks them as five storeys of one tower, cellar to roof.",
+  "The cellar's text says the stair leads up 'into the castle' and the roof calls it a castle too, while every other room says a small tower: treat it as the tower, but a second look could check whether more rooms were meant."
+ ]
+}

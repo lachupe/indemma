@@ -1,0 +1,1130 @@
+[
+{
+"id": "100528",
+"name": "Within a Rocky Passage",
+"area": "",
+"cell": [
+62,
+-75,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "101292",
+"name": "Cavity Enclosed by the Brush",
+"area": "the Lorien Surroundings",
+"cell": [
+461,
+-164,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "102491",
+"name": "Ancient Stairs to the River Anduin",
+"area": "the Lorien Surroundings",
+"cell": [
+453,
+-149,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "102492",
+"name": "Partly Submerged Quay",
+"area": "the Lorien Surroundings",
+"cell": [
+451,
+-150,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "105687",
+"name": "Old Outlook",
+"area": "",
+"cell": [
+482,
+-132,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "105885",
+"name": "A Ruined Log Dock in the River Anduin",
+"area": "the Central Anduin Vale",
+"cell": [
+470,
+-121,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "107315",
+"name": "Dead Forest along the Road",
+"area": "the Old Forest Road",
+"cell": [
+569,
+-81,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "107316",
+"name": "Sinister Forest",
+"area": "the Old Forest Road",
+"cell": [
+570,
+-81,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "108052",
+"name": "Vertical Wall of Spider Web",
+"area": "",
+"cell": [
+558,
+-90,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "108259",
+"name": "Water-hole",
+"area": "the Road to Grey Havens",
+"cell": [
+96,
+-90,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "109437",
+"name": "Tunnel in the Brush",
+"area": "the Lorien Surroundings",
+"cell": [
+460,
+-164,
+-1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "110450",
+"name": "Farm Courtyard",
+"area": "the Grey Havens",
+"cell": [
+66,
+-84,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "110653",
+"name": "Treetop Enclave",
+"area": "",
+"cell": [
+54,
+-92,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "111306",
+"name": "Top of a Sprawling Black Yew",
+"area": "the Old Forest Road",
+"cell": [
+581,
+-81,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "111421",
+"name": "Precarious Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+596,
+-72,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "111422",
+"name": "Winding Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+595,
+-72,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "111423",
+"name": "Winding Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+595,
+-73,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "111425",
+"name": "Winding Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+594,
+-73,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "111426",
+"name": "Rugged Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+593,
+-73,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "111427",
+"name": "Mountain Pass beneath Two Peaks",
+"area": "Emyn-nu-Fuin",
+"cell": [
+592,
+-73,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "111428",
+"name": "Rising Mountain Pass",
+"area": "Emyn-nu-Fuin",
+"cell": [
+593,
+-74,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "112138",
+"name": "Tangled Marshlands",
+"area": "",
+"cell": [
+598,
+-62,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "112141",
+"name": "Musty Copse",
+"area": "",
+"cell": [
+597,
+-62,
+-1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "112362",
+"name": "Camouflaged Hideout",
+"area": "",
+"cell": [
+571,
+-83,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "113726",
+"name": "Small Shelf",
+"area": "",
+"cell": [
+80,
+-70,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "113727",
+"name": "High, Flat ledge",
+"area": "",
+"cell": [
+79,
+-70,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "115166",
+"name": "Between Two Precipitous Drops",
+"area": "Southern Mirkwood",
+"cell": [
+503,
+-150,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "115322",
+"name": "Garbage-strewn Canyon",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-147,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "115323",
+"name": "Deep Canyon",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-148,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "115324",
+"name": "Deep Canyon",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-149,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "115325",
+"name": "Sloping Canyon Floor",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-150,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "115326",
+"name": "Under a Stone Bridge",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-151,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "115327",
+"name": "Dead-end",
+"area": "Southern Mirkwood",
+"cell": [
+516,
+-152,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "116049",
+"name": "Platform in the Trees",
+"area": "Southern Mirkwood",
+"cell": [
+495,
+-151,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "117549",
+"name": "Partway up a Huge Tree",
+"area": "",
+"cell": [
+205,
+-71,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "117550",
+"name": "Top of a Huge Tree",
+"area": "",
+"cell": [
+205,
+-70,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "118068",
+"name": "High in a Tree",
+"area": "",
+"cell": [
+205,
+-79,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "118069",
+"name": "High in a Tree",
+"area": "",
+"cell": [
+206,
+-79,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "118070",
+"name": "Tree Top",
+"area": "",
+"cell": [
+206,
+-79,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "119686",
+"name": "A Dark Plunge",
+"area": "",
+"cell": [
+276,
+-169,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "123124",
+"name": "Bend in the Anduin River",
+"area": "the Central Anduin Vale",
+"cell": [
+469,
+-122,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "123125",
+"name": "Thin Forest",
+"area": "the Shire",
+"cell": [
+157,
+-84,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "123140",
+"name": "Deep in the Mirkwood Tangle",
+"area": "the Old Forest Road",
+"cell": [
+531,
+-85,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "12825",
+"name": "A Small Landing",
+"area": "Eregion",
+"cell": [
+304,
+-178,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "12832",
+"name": "West of the Small Bridge",
+"area": "Eregion",
+"cell": [
+305,
+-178,
+-1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "12833",
+"name": "On a Plank Bridge",
+"area": "Eregion",
+"cell": [
+306,
+-178,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "12834",
+"name": "East of a Small Bridge",
+"area": "Eregion",
+"cell": [
+307,
+-178,
+-1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "12929",
+"name": "Below Haudh-en-Morgwaith",
+"area": "Eregion",
+"cell": [
+310,
+-175,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "12930",
+"name": "Western Burrow of Haudh-en-Morgwaith",
+"area": "",
+"cell": [
+309,
+-175,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "12931",
+"name": "Northern Burrow of Haudh-en-Morgwaith",
+"area": "Eregion",
+"cell": [
+310,
+-174,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "12932",
+"name": "Eastern Burrow of Haudh-en-Morgwaith",
+"area": "",
+"cell": [
+311,
+-175,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "12933",
+"name": "Southern Burrow of Haudh-en-Morgwaith",
+"area": "",
+"cell": [
+310,
+-176,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "1379",
+"name": "Up in a Tree",
+"area": "",
+"cell": [
+67,
+-76,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "1384",
+"name": "Beneath a Large Bridge",
+"area": "",
+"cell": [
+62,
+-76,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "14352",
+"name": "Up a Cherry Tree",
+"area": "",
+"cell": [
+319,
+-236,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "15752",
+"name": "In a Lone Tree",
+"area": "the Ancient Broken Road",
+"cell": [
+381,
+-90,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "17221",
+"name": "Lethorien's Tree House",
+"area": "",
+"cell": [
+75,
+-65,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "17792",
+"name": "Peak of the Rock",
+"area": "",
+"cell": [
+495,
+-44,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "17804",
+"name": "Out on a Limb",
+"area": "",
+"cell": [
+75,
+-64,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "17805",
+"name": "A Small Alcove",
+"area": "",
+"cell": [
+75,
+-66,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "21362",
+"name": "Halfway up an Enormous Fir Tree",
+"area": "",
+"cell": [
+389,
+-209,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21363",
+"name": "Atop the Forest Canopy",
+"area": "",
+"cell": [
+389,
+-208,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "21923",
+"name": "On a Flet",
+"area": "Lorien",
+"cell": [
+438,
+-151,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21924",
+"name": "On a Rope Bridge",
+"area": "",
+"cell": [
+438,
+-152,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "21925",
+"name": "On a Small Flet",
+"area": "",
+"cell": [
+438,
+-153,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "21929",
+"name": "In the Branches of the Great Mallorn",
+"area": "Lorien",
+"cell": [
+436,
+-149,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21930",
+"name": "On a Light Platform",
+"area": "",
+"cell": [
+435,
+-148,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21931",
+"name": "On the White Flet",
+"area": "Lorien",
+"cell": [
+433,
+-149,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21949",
+"name": "Upon a Flet",
+"area": "Lorien",
+"cell": [
+417,
+-162,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21952",
+"name": "Large Talan",
+"area": "Lorien",
+"cell": [
+421,
+-158,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "21953",
+"name": "Small Talan",
+"area": "Lorien",
+"cell": [
+421,
+-157,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "22496",
+"name": "A White Flet",
+"area": "",
+"cell": [
+437,
+-156,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "22497",
+"name": "A Large Flet",
+"area": "",
+"cell": [
+437,
+-157,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "22574",
+"name": "In a Tree",
+"area": "the Misty Mountains",
+"cell": [
+471,
+-59,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "22735",
+"name": "In a Tree",
+"area": "",
+"cell": [
+468,
+-60,
+1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "3068",
+"name": "The Marish",
+"area": "",
+"cell": [
+179,
+-83,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "3069",
+"name": "The Marish",
+"area": "",
+"cell": [
+180,
+-83,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "6923",
+"name": "Dark Dip in the Valley",
+"area": "the Old East Road",
+"cell": [
+341,
+-77,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "745",
+"name": "Woody Slope",
+"area": "the Lhun Valley",
+"cell": [
+39,
+-52,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "7505",
+"name": "Steep-walled Shelf",
+"area": "the Ettenmoors",
+"cell": [
+389,
+-75,
+1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "8207",
+"name": "Ledge",
+"area": "the Misty Mountains",
+"cell": [
+438,
+-52,
+-1
+],
+"stacked": false,
+"worded": true
+},
+{
+"id": "8237",
+"name": "Trail over a Mountain Top",
+"area": "the Misty Mountains",
+"cell": [
+449,
+-53,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "8238",
+"name": "Bend in the Trail",
+"area": "the Misty Mountains",
+"cell": [
+449,
+-52,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "8239",
+"name": "Trail over a Mountain Top",
+"area": "the Misty Mountains",
+"cell": [
+448,
+-52,
+1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "8290",
+"name": "Steep Path",
+"area": "the Misty Mountains",
+"cell": [
+463,
+-56,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "8348",
+"name": "Hidden Valley",
+"area": "the Misty Mountains",
+"cell": [
+464,
+-57,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "8490",
+"name": "Beneath the Trail",
+"area": "the Misty Mountains",
+"cell": [
+449,
+-51,
+-1
+],
+"stacked": true,
+"worded": false
+},
+{
+"id": "98646",
+"name": "In a Tree",
+"area": "the Ettenmoors",
+"cell": [
+403,
+-71,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "98647",
+"name": "In a Tree",
+"area": "the Ettenmoors",
+"cell": [
+404,
+-71,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "98651",
+"name": "In a Tree",
+"area": "the Ettenmoors",
+"cell": [
+404,
+-70,
+1
+],
+"stacked": true,
+"worded": true
+},
+{
+"id": "99326",
+"name": "Glanduin Delta",
+"area": "",
+"cell": [
+253,
+-168,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "99327",
+"name": "Glanduin Delta",
+"area": "",
+"cell": [
+252,
+-168,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "99341",
+"name": "Mouth of a Culvert",
+"area": "",
+"cell": [
+273,
+-170,
+-1
+],
+"stacked": false,
+"worded": false
+},
+{
+"id": "99390",
+"name": "A Dark and Muddy Culvert",
+"area": "the Old East Road",
+"cell": [
+280,
+-75,
+-1
+],
+"stacked": false,
+"worded": true
+}
+]

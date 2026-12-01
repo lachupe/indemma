@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of full-leg armour greaves of polished steel plates over thigh and shin, chain mail links joining them at the knee, black leather laces up the back, small engraved buckles at the top edge, laid flat front view, plain background, grey steel and black, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "polished steel grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These greaves are forged out of durable, polished steel plates. They cover the entire leg except for the knees, where strong, interwoven chains attach to the upper and lower leg parts. Black leather laces at the back of the greaves enable them to be adjusted to the size of the leg. An engraved set of buckles at the top allows attachment to other pieces of armour.",
+    "key": "fine pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of metal greaves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Polished steel plates cover the thigh and shin, and the knees are left as interwoven chain linking the upper and lower parts. Black leather laces run up the back to adjust the fit. A row of engraved buckles sits at the top edge for attaching other armour.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "59f29d22bfb2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "strong, interwoven chains attach to the upper and lower leg parts",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.35,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text names steel plates, chained knees, black laces and engraved buckles, which give a full-leg greave of its own. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of metal greaves"
+ }
+}

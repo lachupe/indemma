@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.1136"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "a73d61a749e131d325e87105ffae8f36"
+requested_at: "2026-11-20T01:12:13Z"
+---
+
+# MAPEDIT.1136 — move this room to its parent s
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "111727",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "111727"
+  },
+  "created_at": "2026-11-20T01:12:13Z",
+  "description": "move this room to its parent s",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "a73d61a749e131d325e87105ffae8f36",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          586,
+          -60
+        ],
+        "frame": "space:roughly-hewn-tunnel",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:roughly-hewn-tunnel",
+        "position": [
+          586,
+          -60,
+          0
+        ]
+      },
+      "key": "mume:2665528",
+      "map_id": "111727",
+      "mmapper_cell": [
+        586,
+        -60,
+        0
+      ],
+      "name": "Dark Burrow"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-20T01:12:18.909Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: 'its parents' is ambiguous; moving 111727 beside the Sleeping Barrack breaks its way down to 111728 directly below. Not staged.

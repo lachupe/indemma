@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large tall rounded oval metal shield seen from the front. The face is painted a muted grassy green, and in the centre a raised embossed sun disc with short straight rays is painted dull gold. Plain grey iron rim, light scuffs. Plain background, simple low-poly.",
+   "category": "shield",
+   "colours": [
+    "grassy green",
+    "dull gold",
+    "iron grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the shield is round or a tall oval, and which realm the sun device belongs to."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "parrying": "excellent",
+     "weight_words": "two stone and one pound"
+    },
+    "description": "This large rounded metal shield looks able to protect almost the full length of a soldier's body, when used properly. The shield's face has been painted a grassy green colour. The embossed crest portrays a golden sun blazoned upon the green background.",
+    "identify": "shield",
+    "key": "sun-emblazoned shield",
+    "keywords": [
+     "shield",
+     "metal",
+     "sun",
+     "emblazoned"
+    ],
+    "names": [
+     "a sun-emblazoned shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1276
+   },
+   "kit": "shield",
+   "look": "A large rounded metal shield, tall enough to cover most of a soldier's body. Its face is painted grassy green, with an embossed sun raised in the centre and painted dull gold. It has a plain metal rim and is well kept, with only light scuffs.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a7a762e1009f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The embossed crest portrays a golden sun blazoned upon the green background.",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    1.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large rounded metal shield with a green face and an embossed golden sun. The device needs its own model rather than the stock shield."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sun-emblazoned-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sun-emblazoned shield"
+ }
+}

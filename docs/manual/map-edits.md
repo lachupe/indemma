@@ -1,0 +1,141 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Map edits: commands and examples
+
+Policy and the batch routine: [agent-workflow.md](../agent-workflow.md#small-map-edits-in-batches). Background:
+[editor and map edits](../current/editor-and-map-edits.md). The hand layer is `data/overlays/layout_hand.json` (that
+page still says `spaces.json`; the scripts' `LAYER` is `layout_hand.json`).
+
+## place_by_hand.py
+
+**For**: write the user's hand placements (room positions, sizes, spaces) from a JSON spec into the shipped hand layer,
+each line tagged with the spec's name and an `evidence`. Specs live in `tools/place_by_hand/` (copy a close one:
+`farm_house.json` has fields, `grey_havens.json` is a whole one).
+
+```
+tools/place_by_hand.py check --drift tools/place_by_hand/farm_house.json   # read-only: spec against layer
+tools/place_by_hand.py apply tools/place_by_hand/farm_house.json --dry-run # prints the layer it would write
+tools/place_by_hand.py apply tools/place_by_hand/farm_house.json           # WRITES layout_hand.json
+tools/place_by_hand.py check tools/place_by_hand/farm_house.json           # rooms, stale lines, exits that do not meet
+```
+
+**See**: `farm_house.json: no drift` and `drift: 0 entries` (exit 0). `apply --dry-run` prints the JSON of the lines
+and lists "refused" / "(dropped)" entries. `check` exits 1 where an exit's rooms do not meet or a line is stale.
+`tests/test_specs_apply.py` applies every spec with `--force` over a scratch copy of the layer (Godot probes stubbed), so a
+stale spec (a line without `room`, a footprint without a front way) fails the gate, not a package; it does not see the map.
+
+**Spec skeleton** (the header of `tools/place_by_hand.py` has every field): `name`, `who`, `rooms` (`room` as
+`map:<adra id>`, `frame`, `at` [x, y, storey] = the middle of the rectangle, `size` [w, d], `evidence`; no `was`: the
+tool reads each room's base from the layout and ignores a `was` or `queries` older specs state, FIX.501), `spaces` (id -> `rooms`, `display`, `front`, `evidence`).
+A space line edits only the keys it names (FIX.681): `remove`/`add` change the room list, `evidence` is appended to the
+space's held evidence, every other key stays. A line that must replace the whole record says `"replace": true`; an apply
+that would drop a space's display or front or shorten its evidence without it exits 1 naming the space.
+
+**Traps**
+- Needs a ready worktree (`tools/worktree_setup.sh`), else "geo failed (2)" or a missing libgag_index.so.
+- Re-apply is safe: it replaces its own lines and keeps newer hand work (the "refused" list); `--force` takes those too,
+  but only older work: a line of another spec or a hand note dated the spec's `who` day or later stays, listed
+  "(newer: DATE)" (FIX.560). To take such a line, the spec's `who` must carry the newer request's date.
+- A `position` is dropped as stale when its frame no longer matches: apply again after anything moves the frame.
+- An apply that leaves a spec's room lost (its base moved) or in a clash (two rooms in one place on one height band)
+  puts the layer back and exits 1, as `hand_edits_hold_smoke` would fail: a room standing over another (a pier over its
+  water) needs a storey or an `elevation` a band apart, a bridge's `over`, or half cells side by side.
+- Put "Undo: drop this line" in every `evidence`; it is how a line is taken back (below).
+- `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json` from a worktree.
+
+## mapedit_batch.py
+
+**For**: several specs at once, every proof, one `review.html` (policy: workflow, "Small map edits in batches").
+
+```
+tools/mapedit_batch.py run tools/place_by_hand/farm_house.json --trial --no-captures --out=../storage/mapedit-batch/try
+tools/mapedit_batch.py remote feat/my-edits tools/place_by_hand/farm_house.json    # from the edit machine
+```
+
+**See**: the steps in order (drift check, base proofs, apply, check, proofs `--against` the base, captures,
+`review.html`) and the first failing step. Exit 1 a step failed, 75 no Godot slot. `--trial` puts the layer back;
+without it the layer stays applied for the user's look and the commit. Also `--allow-drift`, `--captures=N`,
+`--views=play,wide`.
+
+**Traps**: refuses a checkout with modified tracked files or a merge; `remote` needs the branch pushed and containing
+`origin/main`, and its specs need not be committed. `found.json` is never written: the report says whether a refresh
+is needed ([found-and-bake.md](found-and-bake.md)).
+
+## side_kinds.py --add-line (a line of closed sides)
+
+**For**: the user's kind for a line of neighbouring closed sides ("this river side is reeds", "a stone wall along these
+fields"), written into `data/overlays/sides_hand.json`; the strongest evidence of `tools/side_kinds.py` (above a room's
+own words), and the line's sides are kept as one run (FEAT.91 package 17).
+
+```
+python3 tools/side_kinds.py --add-line=lush-fields-reeds --kind=reeds --from="118806 north" --to="118805 north" \
+  --evidence='the user, 2026-10-25: "reeds along the stream by the Lush Fields"'
+python3 tools/side_kinds.py --add-line=mill-wall --kind=wall --sides="117326 north, 117326 west" --evidence='...'
+```
+
+**See**: the line's sides (`--from/--to` walks the border between the two sides), then a bake (the table is its stage;
+`python3 tools/side_kinds.py --world=DIR --area=ID` shows the picks on a bake folder); the report's `hand sides that are no closed outdoor side` lists sides that have a way or
+are not outdoor. Undo: delete the line from the layer. Kinds: `tools/side_kinds.py` KINDS.
+
+## finds.py
+
+**For**: turn players' `#createticket` requests, waiting on the project's Worker, into MAPEDIT task records ([intake](../mapedit-requests.md)).
+
+```
+python3 tools/finds.py pull                      # store finds; delete requests already filed; count what waits
+python3 tools/finds.py review                    # read-only: the requests waiting
+python3 tools/finds.py accept ID,ID              # preview only
+python3 tools/finds.py accept ID,ID --write      # file the tickets, then delete them on the Worker
+python3 tools/finds.py reject ID,ID --reason=... # delete them on the Worker, with why
+```
+
+**Traps**: run from a checkout with main's tickets (a request already filed there is deleted, not filed twice); the
+admin token is the user's file `~/.config/indemma/finds-admin-token`; commit the new tickets on a branch.
+
+## Map-edit script commands
+
+The game's typed geometry editor was retired (FEAT.364): these verbs are lines of a script for `tools/geo.gd plan|apply`
+(`GeometryOps.HELP` lists them all, [editor and map edits](../current/editor-and-map-edits.md#the-commands)). The ones
+used most:
+
+| Command | Example | Does |
+|---|---|---|
+| `mselect ID...`, `madd`, `mdrop`, `mclear` | `mselect mume:1917 mume:117184` | choose rooms |
+| `mincx\|mincy\|mdecx\|mdecy [N]` | `mincx 0.25` | step the rooms N cells |
+| `mset X Y [Z]`, `msetx\|msety\|msetz V` | `mset 205 -51 1` | put the first room there, the rest beside it |
+| `msize W H\|off` | `msize 0.5 1` | draw the rooms W wide, H deep |
+| `mraise U\|off\|auto`, `mscale S\|auto` | `mraise 0.8` | raise a room; scale its contents |
+| `mpack A B [C ...]`, `msquash A B` | `mpack 1773 17877` | several rooms in one cell (mpack preferred) |
+| `mrelax X0 Y0 X1 Y1 [options]` | `mrelax 15 -95 52 -68 scale auto` | the solver lays the rooms out in a box |
+| `mreset`, `mkeep`, `mwhere`, `mstale` | `mwhere` | back to the rules; pin to MMapper; why a room stands there; lost hand places |
+| `snew\|ssquash\|sinto NAME`, `sadd`, `sremove`, `smerge` | `snew stand` | local spaces and their members |
+| `sdraw MODE`, `sname`, `salias`, `sreject`, `srestore` | `sdraw instance` | how a space is drawn, named, turned down |
+| `sfront`, `sportal`, `sset X Y`, `ssize W H`, `sface DEG` | `sfront 1773 east` | the space's ways in (Portals) |
+| `mlift`, `mput [X Y [Z]] [in SPACE]` | `mput 10 4 0 in world` | move rooms with their arrangement to another frame |
+| `mclashes`, `msqueeze [N]` | `mclashes` | rooms left on one another; resolve |
+| `mstorey N`, `mheight above B [by U]` | `mheight above 1773 by 1` | height statements, drawn after the next bake |
+
+**Traps**: a refusal reads "Refused: why [ids]" and stops a script; a geo script names rooms with a prefix (`mume:`,
+`map:`, `fp:`), never a bare number; `geo plan` first for anything over a few rooms. In the game, `#createticket TEXT`
+files a ticket for the room viewed and `#goto ID` moves the view.
+
+## Undo and provenance
+
+- Every written line is an overlay entry with `evidence` (who, when, why, "Undo: ..."); a spec's lines end with the
+  spec's tag. Undo a spec: take its lines out of the layer by hand, or drop them from the spec and `apply` again (a
+  dropped field is listed "(dropped)", never silently kept).
+- In the editor: `undo` / Ctrl+Z, one step per command (a script line is one); height statements are written at once,
+  the rest at `msave`.
+- From the shell, `geo.gd undo` takes the newest journal entry back where the file still is as it left it (journal in
+  `user://geo-journal/`):
+  `./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --shipped undo`.
+  Also `query room KEY`, `query box X0 Y0 X1 Y1`, `plan FILE`, `apply FILE`, `verify`, `clashes`, `lost`.
+  Exit 0 done, 1 refused, 2 usage or load error.
+
+## Captures for a look
+
+Off screen only, and only when asked (AGENTS.md). The batch tool makes before and after captures itself. By hand:
+`tools/geo.gd ... render --view=NAME [--out=PATH]` (needs `xvfb-run`, refuses without it, prints the PNG path). Keep
+pictures in `../storage/`, never the repo.

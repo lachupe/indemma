@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat in a loose curve, smooth fabric with a soft low sheen, deep muted red, plain ends without fringe, top view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "deep red",
+    "dark crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "red silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "red"
+    ],
+    "names": [
+     "a red silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long narrow band of smooth silk, wound around the waist and knotted at the side, with the ends hanging loose. The surface has a soft sheen.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de1b09ef2be1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    0.15,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, sleek piece of shiny, smooth silk, worn in the belt slot. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red silken sash"
+ }
+}

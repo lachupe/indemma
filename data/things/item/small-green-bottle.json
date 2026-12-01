@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small green glass bottle with a rounded body and slender elegant neck, plain undecorated glass, brown cork stopper, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "bottle green",
+    "cork brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The stopper material is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small green bottle is simple, yet elegant in shape. A faint smell comes out of its stopper, sweet and slightly inebriating.",
+    "identify": "potion",
+    "key": "small green bottle",
+    "keywords": [
+     "bottle",
+     "green",
+     "small"
+    ],
+    "names": [
+     "a small green bottle"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small green glass bottle, simple but elegant, with a rounded body rising into a slender neck. A stopper closes the neck. The glass is plain and undecorated.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b61a5a9b2b7c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "simple, yet elegant in shape",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says it is small, green, simple yet elegant, with a stopper. It is a potion and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-green-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small green bottle"
+ }
+}

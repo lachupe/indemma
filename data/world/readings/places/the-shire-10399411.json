@@ -1,0 +1,162 @@
+{
+ "prompt": "pr-1",
+ "place": "the-shire-10399411",
+ "space": "space:the-shire",
+ "bundle_hash": "a9a0b09a652c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hermit's hideaway in the Woody End: from the bottom of a pond a swimmer enters an underwater cave and climbs through a hole in its ceiling into a warm dry cave, which runs west to a cramped root-cavern (with a hidden way up through roots into the Woody End) and south to the hermit's small round cave. From the hermit's cave a hidden way up through roots comes out in a peaceful, enclosed glade of the Woody End, three forest rooms with a secluded spring and a mighty oak whose boughs form a terrace one can climb up to.",
+ "kind": "cave and glade",
+ "rooms": [
+  {
+   "key": "mume:7586290",
+   "name": "Underwater Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered an underwater cave"
+  },
+  {
+   "key": "mume:11154747",
+   "name": "Dry Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "find a dry cave without the water"
+  },
+  {
+   "key": "mume:8754184",
+   "name": "The Hermit's Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A small round cave opens up"
+  },
+  {
+   "key": "mume:653998",
+   "name": "Hole in the Ceiling",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a small cavern under the roots"
+  },
+  {
+   "key": "mume:10399411",
+   "name": "Woody End Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the breeze brings tidings of peace"
+  },
+  {
+   "key": "mume:3958729",
+   "name": "Woody End Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The ground is covered with ferns and moss"
+  },
+  {
+   "key": "mume:7736083",
+   "name": "Secluded Spring",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The branches of the trees enclose this small spring"
+  },
+  {
+   "key": "mume:12809404",
+   "name": "Base of a Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "sprouting from the forest floor"
+  },
+  {
+   "key": "mume:9161477",
+   "name": "Natural Terrace",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "implied",
+   "quote": "boughs serve under your feet as a floor"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7586290",
+   "exit": "up",
+   "to": "mume:11154747",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a small hole in the ceiling that leads up"
+  },
+  {
+   "from": "mume:8754184",
+   "exit": "up",
+   "to": "mume:10399411",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:12809404",
+   "exit": "up",
+   "to": "mume:9161477",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "It looks possible to ascend the tree"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a small hole in the ceiling that leads up",
+   "a small cavern under the roots",
+   "It looks possible to ascend the tree",
+   "boughs serve under your feet as a floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7586290",
+   "exit": "south",
+   "to": "Bottom of a Pond",
+   "what": "the oval-shaped cave mouth at the bottom of a pond"
+  },
+  {
+   "room": "mume:653998",
+   "exit": "up",
+   "to": "Woody End Forest",
+   "what": "a hidden way up through tree roots to the forest floor"
+  }
+ ],
+ "doubts": [
+  "The found layer counts all nine rooms as a cave, but the four glade rooms and the oak terrace (Woody End Forest x2, Secluded Spring, Base of a Tree, Natural Terrace) lie under the open sky above the caves; the drawing should give them sky and forest, not rock.",
+  "The Underwater Cave is flagged LIT although its text says it is even darker than the pond; check whether the drawing should light it.",
+  "Nothing says how far the hole from the Underwater Cave to the Dry Cave climbs, nor how far the hidden roots from the Hermit's Cave rise to the glade; both are written storey and left open.",
+  "The way up from the Hermit's Cave to the glade is not described by either room's text (only a hidden door called roots), so its run over is a guess by analogy with the Hole in the Ceiling.",
+  "The oak is said to reach high towards the canopy, so the climb from Base of a Tree to Natural Terrace may be deep rather than a storey; the terrace is a perch of boughs, written outdoor_slope though its floor is level.",
+  "The Hermit's Cave has walls partly of packed earth and partly naked stone; written natural, but the hermit may have dug or packed it (hewn).",
+  "The Secluded Spring has branches forming a natural roof over it and no sun flag; written under the sky, but a second look should decide whether the canopy closes it.",
+  "MMapper draws the glade (174,-97) two cells south of the Hermit's Cave (174,-95) on the same level, so stacking the glade over the hermit's cave needs a hand anchor."
+ ]
+}

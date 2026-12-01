@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim straight empty sword scabbard, side view, plain background. Dark brown leather cover with a thin steel throat at the top and a steel tip at the end. A small belt loop and strap ring near the top. Plain, slightly weathered.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "worn steel grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It may be of elven make, since an elf carries it, but the text does not say so."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven trapper (elf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This sheath is meant to carry swords or daggers, or other slim-bladed weapons. It is enlaid with metal, but has a leather outside which protects the blade from normal corrosion and weathering. It is meant to be girded to the belt or worn on the back of the user.",
+    "flags": [
+     "for slashing weapons"
+    ],
+    "identify": "sheath",
+    "key": "weapon sheath",
+    "keywords": [
+     "sheath"
+    ],
+    "names": [
+     "a weapon sheath"
+    ],
+    "now": {},
+    "type": "Sheath",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A slim, straight scabbard with a leather outer cover over a metal-lined core, sized for a sword or a long dagger. It has a thin metal throat and chape, with a belt loop and a strap ring. The leather is plain and darkened by weather.",
+   "material": [
+    "leather",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d71336aa911a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is enlaid with metal, but has a leather outside",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a leather-covered sheath inlaid with metal, for slim blades, worn at the belt or on the back. An elven trapper carries it, but the text shows no elven make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:weapon-sheath",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "weapon sheath"
+ }
+}

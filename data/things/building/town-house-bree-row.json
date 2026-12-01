@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A tall narrow Mannish town house of the hill-town of Bree, about 6.5 m wide, 7 m deep and 11 m tall to the ridge: a ground floor of grey brown dressed stone with a plain double door, two upper floors of dark timber frame with ochre plaster, small shuttered windows in a row, the upper floors jutting out slightly on a row of beam ends, a steep gabled roof of dark clay tiles facing the front, a tall brick chimney at one side. The side walls flat plain stone so it stands in a row with others. Old and worn, no sign, no banner, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Men of Bree",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.116 (cities: no cottages, house models sized for our rooms), FEAT.200 slice 1 (Bree first); Bree street rooms and the East Gate road",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A street-scale town house, taller than the village ones: Bree's own house type (the town clings to Bree-hill), stone and timber, steep roof."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:town-house-bree-row",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-town-house-bree-row",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f1-9569-70bc-83ca-e184daf965e1",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2805208,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Town_House_Bree_Row.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-town-house-bree-row",
+   "md5": "f099be0ab0741a163e22b631ed8aab65",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5012 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/town-house-bree-row",
+   "sha256": "fb5c39274e88eb5cb8728ecc72a94cf4c6ef7a1799bb5c0683471ba9ecec37d5",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

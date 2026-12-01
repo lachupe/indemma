@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wristband made of white wolf fur on a hide backing, a short closed band with neatly stitched seams, upright, side view, plain background, white and pale grey colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "white",
+    "pale grey",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "'A craftsman of Old' may point to Númenórean or another ancient make, but no culture is named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a couple of ounces"
+    },
+    "description": "You see a beautifully knit piece of wolfskin. The wristband must have been made by a craftsman of Old.",
+    "identify": "clothing",
+    "key": "white wolfskin wristband",
+    "keywords": [
+     "wristband",
+     "strap",
+     "wolfskin",
+     "white"
+    ],
+    "names": [
+     "a white wolfskin wristband"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A band of white wolf fur and hide wrapped around the wrist, with neat, finely made seams. It is old but kept in flawless condition.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fc3c3b2c207c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a beautifully knit piece of wolfskin",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The name and text give white wolfskin, finely worked by an old craftsman. It is worn at the wrist."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-wolfskin-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white wolfskin wristband"
+ }
+}

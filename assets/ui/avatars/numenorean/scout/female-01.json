@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "numenorean--scout--female--01",
+  "race": "numenorean",
+  "subrace": "",
+  "sex": "female",
+  "class": "scout",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/numenorean/scout/female-01.png"
+}

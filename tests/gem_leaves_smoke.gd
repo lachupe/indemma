@@ -1,0 +1,109 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FEAT.324: a gem model's own leaves move by their exit's state, on the one door path:
+#   - a row's leaf hangs in the view of the room its exit leaves, where RoomDoors.door_leaves() finds it, shut at the place the model has it;
+#   - opened as from either side it swings outward, away from the model's middle, on its hinge (Door.fixed); shut again it is back;
+#   - a stone block is pushed out and aside, not turned; hidden and shut it lies where the wall was;
+#   - the exit's room hangs no door of its own there (PalisadeRing.holds_door()), another exit of it still does;
+#   - only a cut model's leaf nodes leave its body: a model with no cut keeps every node, whatever it is called.
+#
+#   ./run.sh --headless --script tests/gem_leaves_smoke.gd
+
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const PIECE: String = "fixture_cut_model"
+
+func _initialize() -> void: call_deferred("run")
+
+func run() -> void:
+	_body()
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	LayoutOrder.add_room(map, "40", Vector3i(50, 50, 0))
+	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40", "north": "40"})
+	map.rooms["31"]["exits"]["south"]["flags"] = ["EXIT", "DOOR"]
+	map.layout.ground = GroundHeight.new()
+	# a model's front gate, a double leaf on hinges at x -1 and 1 on its z = 6 wall; a stone block on its x = 6 wall
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 2.0, 0.1)
+	var parts: Dictionary = {
+		"leaf_south_31_l": {"mesh": _from_hinge(box, 0.5), "at": Transform3D(Basis(), Vector3(-1.0, 0.0, 6.0))},
+		"leaf_south_31_r": {"mesh": _from_hinge(box, -0.5), "at": Transform3D(Basis(), Vector3(1.0, 0.0, 6.0))},
+		"leaf_north_31": {"mesh": box, "at": Transform3D(Basis(), Vector3(6.0, 0.0, 0.0))}}
+	var row: Dictionary = {"id": "gem.l", "gem": "instance_front", "piece": PIECE, "space": "space:l", "laid": true, "drawn": true, "centre": [0.0, 0.0],
+		"turn": 0.0, "level": 0.0, "base": "pad", "sink": 0.0, "rooms": {"31": "away"}, "carrier": "31", "size": [12.0, 12.0], "leaves": [
+			{"room": "31", "direction": "south", "kind": "from_wall_double", "nodes": [{"node": "leaf_south_31_l", "turn": -80.0}, {"node": "leaf_south_31_r", "turn": 80.0}]},
+			{"room": "31", "direction": "north", "kind": "from_wall", "nodes": [{"node": "leaf_north_31", "slide": [0.45, 0.0, -1.2]}]}]}
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "31")
+	check(GemLeaves.holds(row, "31", "south") and not GemLeaves.holds(row, "31", "east") and not GemLeaves.holds(row, "40", "south"), "a leaf belongs to its own exit")
+	check(GemLeaves.hang(view, GemStand.spot_in(row, map.layout, "31"), row, parts).size() == 3, "every leaf of the room's exits is hung")
+	var pair: Array[MeshInstance3D] = _hung(view, "south")
+	check(pair.size() == 2, "the room's door state finds both leaves of the gate (%d)" % pair.size())
+	if pair.size() == 2:
+		var shut: Array[Vector3] = [_middle(pair[0]), _middle(pair[1])]
+		for away: bool in [false, true]:
+			RoomDoors.set_door_open(view, "south", true, false, away)
+			for i: int in range(2):
+				check(_out(_middle(pair[i])) > _out(shut[i]) + 0.3, "open (away %s) leaf %d swings outward: %s to %s" % [away, i, shut[i], _middle(pair[i])])
+			RoomDoors.set_door_open(view, "south", false, false, away)
+			for i: int in range(2):
+				check(_middle(pair[i]).is_equal_approx(shut[i]), "shut again, leaf %d is where it was" % i)
+	var stone: Array[MeshInstance3D] = _hung(view, "north")
+	check(stone.size() == 1, "the stone block is its exit's leaf")
+	if stone.size() == 1:
+		var wall: Transform3D = stone[0].transform
+		RoomDoors.set_door_open(view, "north", true, false, false)
+		var moved: Transform3D = stone[0].transform
+		check(moved.basis.is_equal_approx(wall.basis), "a stone block moves, it does not turn")
+		check((moved.origin - wall.origin).is_equal_approx(Vector3(0.45, 0.0, -1.2)), "pushed out and aside: %s" % (moved.origin - wall.origin))
+		RoomDoors.set_door_open(view, "north", false, false, false)
+		check(stone[0].transform.is_equal_approx(wall), "shut, it lies where the wall was")
+	view.queue_free()
+	await process_frame
+	end_test(1 if failed else 0)
+
+## The leaves hung by the gem on the exit, not the room's own.
+func _hung(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	return RoomDoors.door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool:
+		return str(leaf.get_parent().name) == Door.GEM_GATE + direction)
+
+## A leaf's middle in the model's frame (its holder's).
+func _middle(leaf: MeshInstance3D) -> Vector3:
+	return leaf.transform * leaf.get_aabb().get_center()
+
+## How far out of the model a point stands on its z wall.
+func _out(at: Vector3) -> float:
+	return at.z
+
+## `mesh` with its origin moved `by` along x: a leaf whose origin is its hinge.
+func _from_hinge(mesh: Mesh, by: float) -> Mesh:
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in range(vertices.size()):
+		vertices[i].x += by
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+func _body() -> void:
+	var make := func() -> Node3D:
+		var scene := Node3D.new()
+		for name: String in ["castle", "leaf_south_31"]:
+			var part := MeshInstance3D.new()
+			part.name = name
+			part.mesh = BoxMesh.new()
+			scene.add_child(part)
+		return scene
+	var plain: Node3D = make.call()
+	GemLeaves.body_of(plain, {"gem": {"doors": []}})
+	check(plain.get_child_count() == 2, "a model with no cut keeps every node, even one called leaf_")
+	plain.free()
+	var cut: Node3D = make.call()
+	GemLeaves.body_of(cut, {"gem": {"leaves": {"openings": {}}}})
+	check(cut.get_child_count() == 1 and cut.get_child(0).name == &"castle", "a cut model's body has no leaves")
+	cut.free()
+
+var failed: bool = false

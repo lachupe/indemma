@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "bigcat",
+   "basis": "implied",
+   "brief": "A young lean wild cat the size of a large dog, side view, full body, plain background. Sandy tawny coat, faint darker leg markings, cream belly, no mane, long tail, low stalking posture. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "pounce",
+    "run"
+   ],
+   "colours": [
+    "sandy tawny",
+    "dusty brown",
+    "cream belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.7,
+   "input": {
+    "key": "young brush-lion",
+    "names": [
+     "A young brush-lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A young brush-lion stalks the wilderness, searching for prey."
+    ],
+    "side": "neutral"
+   },
+   "look": "A young, lean, tawny wild cat with no mane, scaled up well past housecat size. Its coat is sandy with faint darker markings on the legs. It stalks low through scrub with its tail held out.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a701ae063589",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young brush-lion stalks the wilderness, searching for prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows a young predator stalking the wilds. The cat body works if it is scaled up and given a tawny wild coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-brush-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young brush-lion"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "covered-bridge-over-loseithel-13920729",
+ "space": "space:covered-bridge-over-loseithel",
+ "bundle_hash": "0c953bf07401",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A rough bridge of lashed planks and foliage across the Loseithel, roofed with a canopy of sewn animal pelts on stakes; walking it from the hilly north bank southward one passes a door east into a small grubby guardroom with a goblin, pontooned to the bridge's side, then goes on south along the covered bridge.",
+ "kind": "covered bridge",
+ "rooms": [
+  {
+   "key": "mume:5225498",
+   "name": "Covered Bridge over Loseithel",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A canopy of animal pelts sewn together"
+  },
+  {
+   "key": "mume:5695764",
+   "name": "Guardroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "pontooned to the side of the bridge"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "flag:NO_SUNDEATH",
+   "terrain:INDOORS"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5225498",
+   "exit": "north",
+   "to": "Hilly Bank of a River",
+   "what": "the bridge's north end on the collapsed river bank"
+  },
+  {
+   "room": "mume:5225498",
+   "exit": "south",
+   "to": "Covered Bridge over Loseithel",
+   "what": "the covered bridge going on south over the river"
+  }
+ ],
+ "doubts": [
+  "The south exit leads to another room named Covered Bridge over Loseithel that lies outside this place; it is the same bridge, so the drawing should treat the two as one covered span rather than a house beside a bridge.",
+  "The bridge room is roofed only by a pelt canopy on stakes, not walls: draw it as a covered bridge over the river at water level, not as a closed building.",
+  "The Guardroom floats on the river ('rises and falls in accordance with the river's mood'); it should be drawn on the water east of the bridge, not on the bank.",
+  "The north bank has a 'substantial drop-off to the south' where it collapsed; how far above the river the bridge's north end lies is not given."
+ ]
+}

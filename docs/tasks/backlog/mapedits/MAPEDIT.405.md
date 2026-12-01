@@ -1,0 +1,92 @@
+---
+id: "MAPEDIT.405"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "FIX.379"
+request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
+requested_at: "2026-11-07T01:12:21Z"
+---
+
+# MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11251",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11251"
+  },
+  "created_at": "2026-11-07T01:12:21Z",
+  "description": "this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastionship. THis room here is a DAM and west leads into the water, but down leads also to the water. Which probably tells us that the water direction and heights are wrong. This room and western are on one height, eastern room (down one) is below and this is the dam",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "2ff19b5f1b4bb7ec6b297712c26298c5",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          241,
+          -170
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          241,
+          -170,
+          0.0570000000298023
+        ]
+      },
+      "key": "mume:5229585",
+      "map_id": "11251",
+      "mmapper_cell": [
+        241,
+        -170,
+        0
+      ],
+      "name": "On Top of a Dam"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "91f1a1f4",
+    "world_key": "",
+    "received_at": "2026-11-07T01:16:47.108Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Triage 2026-11-07: a bug, not a hand fix: FIX.379.
+
+Triage 2026-11-07 (map-edit coordinator): covered by FIX.379 (open); stays open until that fix lands.
+
+Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
+
+Cause found, not coded here (a rule of the height story, too big for this batch): the water's level holds the dam's floors, so the down exit 11251 -> 11252 is unmet (heights.json `unmet`: need 3.6, got 0.0, why `water`; 11251 and 11252 both 0.35, the pool 11250 at -3.6). 11 such `water` rows map-wide (bake/story.py story_finish(): rooms held by the water solve win over up/down exits). Recorded on FIX.379; stays open for that rule.

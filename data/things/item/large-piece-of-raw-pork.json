@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large raw slab of pink pork meat, irregular butchered shape, thick band of white fat and pale rind along one side, wet surface with a little dark blood, rough cut faces, lying flat, side view, plain neutral background, no plate",
+   "category": "other",
+   "colours": [
+    "pale pinkish red",
+    "creamy white",
+    "dull crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This piece of meat has been butchered from the corpse of some big animal. A bit of blood still drips from it. Once cooked it could be the main course of a big meal.",
+    "identify": "food",
+    "key": "large piece of raw pork",
+    "keywords": [
+     "meat",
+     "large",
+     "raw",
+     "piece",
+     "boar-meat",
+     "pork"
+    ],
+    "names": [
+     "a large piece of raw pork"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 192
+   },
+   "kit": "",
+   "look": "A thick, irregular slab of raw pork, paler pink-red than other meats, with a broad band of white fat and a strip of rind on one side. The cut faces are rough and wet, with traces of blood. It is freshly butchered.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6be006661bd5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A bit of blood still drips from it",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The text says it is freshly butchered and bloody, and the keyword boar-meat points to pork with a fat band. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-raw-pork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of raw pork"
+ }
+}

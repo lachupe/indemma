@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.1134"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "8db7b481fa95514a6917562eb1c90127"
+requested_at: "2026-11-20T01:00:59Z"
+---
+
+# MAPEDIT.1134 — when going east from this room it somehow make a full path south then east then north. If this is an
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "106087",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "106087"
+  },
+  "created_at": "2026-11-20T01:00:59Z",
+  "description": "when going east from this room it somehow make a full path south then east then north. If this is an override - it's not required anymore",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "8db7b481fa95514a6917562eb1c90127",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          530,
+          -85
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          530,
+          -85,
+          1.98454487323761
+        ]
+      },
+      "key": "mume:10541189",
+      "map_id": "106087",
+      "mmapper_cell": [
+        530,
+        -85,
+        0
+      ],
+      "name": "Deep in the Tangle of Mirkwood"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-20T01:01:07.752Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. No hand line touches 106087; the only one beside it is MAPEDIT.1059's swap (done, your own ask: 106086 in the north half of (531,-85), 123140 in the south half). (The question is under `## Question for the user`.)
+
+## Question for the user
+
+Should that swap be undone so that 106086 stands in its whole cell again and the way east is straight?

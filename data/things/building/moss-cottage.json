@@ -1,0 +1,48 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:moss-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 54327336,
+   "file": "Meshy_AI_Enchanted_Moss_Cottag_1010100335_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "f6866afd95ef9e89c48db684963f50fa",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A two-storey cottage (EntranceModels \"cottage\", TownKit VILLAGE); the user, 2026-10-10: \"a few more 2 storey cottages\". Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1181100,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Moss_Cottage.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-moss-cottage",
+   "md5": "2af750eabb9dd59401fe727d8244b791",
+   "recoloured": {
+    "also": "assets/texture_variants/meshy/low/town/meshy-mannish/Moss_Cottage.glb",
+    "by": "tools/meshy/recolour_glb_texture.py: base-colour texture only; stone, mesh and material untouched",
+    "original": "keep/meshy-community/moss-cottage/before-recolour/",
+    "when": "2026-10-25",
+    "why": "The user, 2026-10-25, of the overgrown watchtower's moss near rooms 117818 and 117815 (Road to Fornost): \"This acid green on the tower has to go\". The same acid yellow-green moss is here (measured by texture); pulled to a dull dark olive."
+   },
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches. 2026-10-11: taken off the three garden cottages, the user: \"Meh, i think the cottage is way over the top. May be unless we know there is alchemist or elf sage somewher out in the wild, do not use it\"; kept in assets for a lone alchemist's or elf sage's dwelling in the wild only (candidates put to the user: Silglin's Laboratory 103028, Old Druid's House 117524). 2026-10-11, later: placed at Silglin's Laboratory (103028, mume:8008506; \"Silglin, the Alchemist from Lothlorien, was granted this area by Elrond to complete his studies and experiments\"), the user's pick: \"Silglin's only\"; not at the Old Druid's House."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

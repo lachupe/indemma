@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain broad wristband of dull matte black metal, a simple closed ring with no decoration and no scratches, surface reflecting almost no light, side view, plain light grey background.",
+   "category": "jewel",
+   "colours": [
+    "matte black",
+    "charcoal"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is unnamed, and the band's width is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This wristband is made of some dull black metal. Not any decorations or other\nscratches can be found on it. Its plain black colour seems to absorb every beam\nof light. The metal feels cold, and some strange energy seems to flow from the\nitem when touched.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "+2ob/-3db if aggressive",
+     "-2ob/+2db if wimpy"
+    ],
+    "identify": "clothing",
+    "key": "black metal wristband",
+    "keywords": [
+     "wristband",
+     "black",
+     "metal"
+    ],
+    "names": [
+     "a black metal wristband"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A plain, broad band of dull black metal worn on the wrist. It has no decoration or scratches, and its matte surface reflects almost no light. Any sense of strange energy is left to the client's effects.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72bf4798074a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This wristband is made of some dull black metal.",
+   "shown": "worn",
+   "size_m": [
+    0.09,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text stresses a plain, undecorated dull black metal band. Its magic aura is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-metal-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black metal wristband"
+ }
+}

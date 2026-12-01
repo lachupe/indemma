@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude wooden club, side view, laid flat on a plain background. Single piece of brown timber, thin round grip widening to a thick blunt rounded head. Rough carved facets and knife marks, no metal, no wrapping.",
+   "category": "weapon",
+   "colours": [
+    "weathered brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "awful",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.7,
+    "description": "A simple weapon, merely a carved piece of lumber. It is crude, but still capable of making a point.",
+    "flags": [
+     "Eff vs metal/spirit"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "wooden club",
+    "keywords": [
+     "club",
+     "wooden",
+     "cweapon"
+    ],
+    "names": [
+     "a wooden club"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 132
+   },
+   "kit": "club",
+   "look": "A crude club carved from a single piece of lumber, narrow at the grip and thickening toward a blunt rounded head. Knife and adze marks are left on the surface, with no binding or fittings.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "732307cdbf48",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "merely a carved piece of lumber. It is crude",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a simple, crude, carved piece of lumber, which is exactly what the stock club shows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden club"
+ }
+}

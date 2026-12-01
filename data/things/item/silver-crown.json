@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin silver circlet lying flat, top-down view, plain background. A single fine silver wire in a circle with small clear white diamonds set evenly around it like a ring of stars. Delicate, plain, muted pale silver, stones dim.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "clear white"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "Its maker's culture is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A thin silver thread lies in a circle, holding sparkling diamonds upon it, like a crown of stars.",
+    "key": "silver crown",
+    "keywords": [
+     "crown"
+    ],
+    "names": [
+     "a silver crown"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 22
+   },
+   "kit": "",
+   "look": "A very thin circlet made of a single fine silver thread. Small diamonds are set at intervals all around it, like a ring of stars. It is light and delicate, and the stones give only a soft, dim sparkle.",
+   "material": [
+    "silver",
+    "diamond"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "26212f02f48f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A thin silver thread lies in a circle, holding sparkling diamonds upon it",
+   "shown": "worn",
+   "size_m": [
+    0.19,
+    0.19,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thin silver thread in a circle set with diamonds like a crown of stars. The starlike delicacy suggests elven work, though that is a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-crown",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver crown"
+ }
+}

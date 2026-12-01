@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small silver brooch shaped like a straight broadsword, 8 cm long, laid flat, front view, plain background. Straight double-edged blade with a thin gold line inlaid down the middle, a short straight crossguard, a small engraved mark on the grip and a round pommel. Softly tarnished grey silver, dim gold inlay. Low-poly.",
+   "category": "jewel",
+   "colours": [
+    "tarnished silver",
+    "dim gold",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which people made it; it is described only as a soldier's brooch."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This small, finely shaped brooch of silver is created in the form of a splendid sword, sharp and finely crafted. The intention of the small brooch is to keep a soldier's cloak fastened together, sheltering him from the wind and the rain. The sword itself is a fine broadsword, its blade having a thin inlaid golden thread, with a small rune carved in the hilt.",
+    "key": "sword-shaped brooch",
+    "keywords": [
+     "brooch",
+     "silver",
+     "sword-shaped",
+     "pin",
+     "cloakpin"
+    ],
+    "names": [
+     "a sword-shaped brooch"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small silver brooch in the shape of a broadsword lying flat. The straight double-edged blade has a fine gold thread inlaid along its fuller. The short crossguard and the grip carry a tiny cut rune, and the pommel is round. A pin runs along the back. The silver is softly tarnished.",
+   "material": [
+    "silver",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2cae9d4c5cfc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small, finely shaped brooch of silver is created in the form of a splendid sword",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.025,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a silver broadsword-shaped cloak brooch with an inlaid golden thread and a small rune on the hilt. It is a jewel, not a weapon, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sword-shaped-brooch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sword-shaped brooch"
+ }
+}

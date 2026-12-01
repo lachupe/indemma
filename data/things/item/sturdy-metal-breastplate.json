@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain iron breastplate shaped to the chest with a rolled rim at the neck and armholes, slightly uneven edges and faint hammer marks. Brown leather shoulder and side straps with iron buckles. Dull grey iron, undecorated. Front view, upright, plain background, simple low-poly.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This iron breastplate shows some craftsmanship, although it is by no means perfect. It provides a good protection from enemy weapons to whomever wears it.",
+    "identify": "metal plate mail armour",
+    "key": "sturdy metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A plate of iron shaped to the chest and belly, with a back plate, joined by leather straps at the shoulders and sides. It is plainly made: hammer marks and slightly uneven edges show the work is good but imperfect. The plate is undecorated, with only a rolled rim at the neck and arms.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7590b6eaf32b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This iron breastplate shows some craftsmanship, although it is by no means perfect.",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives an iron breastplate with some craftsmanship but by no means perfect, so it is plain with visible smith work. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy metal breastplate"
+ }
+}

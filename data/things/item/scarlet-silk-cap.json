@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting cap made of many pieced silk panels, mostly scarlet with some muted gold, green and blue pieces, slight sheen, two thin strings hanging for tying under the chin, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "scarlet",
+    "dull gold",
+    "deep green",
+    "dark blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The other colours are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "scarlet silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting cap pieced together from many panels of silk, mostly scarlet with other muted colours. It has a slight sheen, and two thin strings tie under the chin. It is somewhat aged but intact.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "369fae901bbe",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces.",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of many coloured silk pieces with two thin strings. Scarlet leads the colours, after its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet silk cap"
+ }
+}

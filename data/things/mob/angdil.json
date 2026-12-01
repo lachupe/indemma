@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A very tall muscular man with pointed ears standing in A-pose, full body, on a plain background. Long dark hair tied back, calm ageless face. He wears a dusky plum shirt with rolled sleeves, black trousers, a brown leather belt and heavy dark shoes. He holds a dull iron smith's hammer in one hand and long iron tongs in the other.",
+   "build": "stocky",
+   "carries": [
+    "smith's hammer",
+    "iron tongs"
+   ],
+   "clips": [
+    "work",
+    "attack_slam"
+   ],
+   "colours": [
+    "dusky plum",
+    "charcoal black",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "He is the smith of Rivendell, so his being met in the Tower Hills group is odd."
+   ],
+   "fit": "new",
+   "height_m": 2.0,
+   "input": {
+    "key": "angdil",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Angdil is the master smith of Rivendell. He has crafted for hundreds of human generations and his skill is\nunparalleled. This towering Noldo has muscles to match his height, and a certain timelessness in his eyes.",
+     "gear": [
+      "a hammer (wielded)",
+      "a pair of tongs (held)",
+      "a purple shirt (worn on body)",
+      "a black pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "Angdil"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable angdil",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Angdil"
+     }
+    },
+    "room": []
+   },
+   "look": "A towering, broad-shouldered Noldo smith with powerful arms, long dark hair tied back and timeless eyes. He wears a muted purple shirt with the sleeves rolled up, black trousers, a brown leather belt and heavy shoes. He grips a smith's hammer in one hand and iron tongs in the other, and stands square like a craftsman.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d42fdcdf84e1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This towering Noldo has muscles to match his height",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text names him a master smith and a towering, muscular Noldo, and his gear lists the hammer, tongs, purple shirt and black pants. The elf archer chosen for him does not show a smith."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:angdil",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "angdil"
+ }
+}

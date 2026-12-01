@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old book bound in battered grey leather, front cover view, plain background. On the cover an embossed round emblem of a flower with twelve slender petals in faded blue and dull white. Scuffed corners, yellowed page edges.",
+   "category": "other",
+   "colours": [
+    "worn grey",
+    "faded blue",
+    "dull white",
+    "yellowed cream"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [
+    "Its culture is guessed from the lay it contains, not from its make."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "curifil (?)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The book seems to be quite old, but its battered leather binding is still sturdy. Embossed on the grey leather is a round emblem which looks like a heraldic device: a cornflower pattern with twelve slender petals in shades of blue and white. You can look at the table of contents and the copyright notice, or hold the book and then read book page <number>.",
+    "flags": [
+     "Nosell",
+     "'Extracts from The Lay of Leithian'"
+    ],
+    "identify": "object",
+    "key": "grey leather-bound book",
+    "keywords": [
+     "book"
+    ],
+    "names": [
+     "a grey leather-bound book"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "An old book bound in battered grey leather, scuffed but still sturdy. The front cover carries an embossed round emblem: a cornflower with twelve slender petals in blue and white. The page edges are yellowed.",
+   "material": [
+    "leather",
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "620a7b23674f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a cornflower pattern with twelve slender petals in shades of blue and white",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.18,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes an old, battered grey binding with an embossed cornflower emblem of twelve petals. It holds extracts from an elvish lay."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-leather-bound-book",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey leather-bound book"
+ }
+}

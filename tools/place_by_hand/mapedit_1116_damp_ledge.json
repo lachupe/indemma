@@ -1,0 +1,15 @@
+{
+	"name": "mapedit-1116-damp-ledge",
+	"who": "the user, 2026-11-16 (MAPEDIT.845)",
+	"rooms": [],
+	"spaces": {
+		"space:murky-cave": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.845 (the user, 2026-11-16, at Damp Ledge 116207: \"116207 add to the same instance\"): the Murky Cave south of the ledge (116204 and 10 more), a cave of its own inside the Damp Ledge place (space:damp-ledge, which holds its 11 rooms already), is turned down: the ledge and the cave are rooms of one instance, no cave mouth between 116207 and 116204. Undo: drop this line (spec mapedit-1116-damp-ledge)"
+		}
+	},
+	"watch": [
+		116207,
+		116204
+	]
+}

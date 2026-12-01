@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round baked dumpling, side view, plain background. Golden-brown crust with a jagged pinched and crimped seam across the top, plump with filling, slightly darker browned edges.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This is a small, round dumpling. The exterior is a golden-brown crust and it is packed densely with savoury meat and chopped vegetables. Its top outer edges are jagged, having been pinched together to seal in the delicious contents.",
+    "identify": "food",
+    "key": "savoury baked dumpling",
+    "keywords": [
+     "dumpling",
+     "savoury",
+     "baked",
+     "food"
+    ],
+    "names": [
+     "a savoury baked dumpling"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small round baked dumpling with a golden-brown crust. Its top edges are pinched together into a jagged crimped seam. It is plump with filling.",
+   "material": [
+    "pastry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "48b58f510ea7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, round dumpling. The exterior is a golden-brown crust",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.07,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small round shape, a golden-brown crust and jagged pinched top edges. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:savoury-baked-dumpling",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "savoury baked dumpling"
+ }
+}

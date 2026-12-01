@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of curved silver shin guard plates from knee to ankle, slender shape, with fine shallow engraved line patterns, dark brown leather straps at the back, polished but slightly dull silver, side view, upright, plain background.",
+   "category": "armour",
+   "colours": [
+    "polished silver",
+    "soft grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say what the engravings show."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These greaves, made of pure silver, are light and resilient beyond your expectations. Delicate engravings decorate each plate.",
+    "key": "shining pair of greaves",
+    "keywords": [
+     "greaves",
+     "shining"
+    ],
+    "names": [
+     "a shining pair of greaves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of shin guards, each a curved silver plate shaped to the shin from knee to ankle and held on by leather straps behind. Fine, shallow engraved lines decorate each plate. The silver is polished but slightly dulled.",
+   "material": [
+    "silver",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cc8442aa4cc3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of pure silver, are light and resilient beyond your expectations. Delicate engravings decorate each plate",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text says pure silver, light and resilient, with delicate engravings on each plate. The engravings are modelled as shallow lines, not runes."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shining-pair-of-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shining pair of greaves"
+ }
+}

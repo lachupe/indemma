@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long spear made from one huge natural thorn, laid flat, side view, plain background. A dark grey-brown woody shaft tapering from a thick base to a sharp point, covered along its length with small hooked barbs. One short smooth section is wrapped in dark leather as a grip. No metal head.",
+   "category": "weapon",
+   "colours": [
+    "dark grey-brown",
+    "ash brown",
+    "black leather"
+   ],
+   "condition": "new",
+   "culture": "other",
+   "doubts": [
+    "Where it comes from (what plant or creature grew the thorn) is not said."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "massive",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 15.3,
+    "description": "This spear is made from one long thorn, almost seven feet in length. A small section of the shaft has been cut away and wrapped in leather, making it possible to wield this otherwise awkward weapon. The barbs that cover the thorn look capable of tearing flesh at the slightest brush.",
+    "flags": [
+     "Eff vs riding",
+     "Magic",
+     "Eff vs spirit/spell",
+     "Nosell"
+    ],
+    "identify": "wood stabbing weapon",
+    "key": "barbed thorny spear",
+    "keywords": [
+     "spear",
+     "barbed",
+     "thorny",
+     "stweapon"
+    ],
+    "names": [
+     "a barbed thorny spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 242
+   },
+   "kit": "spear",
+   "look": "A spear made from one single long thorn, about 2.1 m long, tapering from a thick base to a sharp point. Hard woody barbs cover its length. A short section of the shaft has been cut smooth and wrapped in leather as a grip. It has no metal head; it is natural, hard and fresh.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ea71fa8b79c6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This spear is made from one long thorn, almost seven feet in length",
+   "shown": "in hand",
+   "size_m": [
+    2.1,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a single seven-foot thorn covered in barbs with a leather-wrapped grip, which is nothing like the stock spear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:barbed-thorny-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "barbed thorny spear"
+ }
+}

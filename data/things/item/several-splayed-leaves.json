@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small handful of coriander leaves on thin stems, some leaves broad and lobed, others thin and feathery, a few tiny round pale brown seed berries on one stalk, green and olive green, laid flat, top view, plain light background.",
+   "category": "other",
+   "colours": [
+    "fresh green",
+    "olive green",
+    "pale brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The coriander leaves differ in shape. Some are broadly lobed, others slender and feathery. The small berries smell a bit of anise.",
+    "identify": "plant",
+    "key": "several splayed leaves",
+    "keywords": [
+     "leaves",
+     "splayed",
+     "coriander",
+     "herb",
+     "spice"
+    ],
+    "names": [
+     "several splayed leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A small handful of coriander leaves in two shapes: some broad and lobed, others thin and feathery. A few tiny round berries cling to a thin stalk among them. Freshly picked.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1bab643a91e4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Some are broadly lobed, others slender and feathery. The small berries",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the two leaf shapes and the small berries. It is a pack herb with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:several-splayed-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "several splayed leaves"
+ }
+}

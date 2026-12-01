@@ -1,0 +1,85 @@
+{
+	"name": "ost-in-edhil-city",
+	"who": "the user, 2026-10-04",
+	"queries": [
+		{
+			"frame": "space:ost-in-edhil",
+			"box": [
+				278.0,
+				-211.0,
+				292.0,
+				-195.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:13384",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				288.25,
+				-199.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78 (towns): The Drowning Pool, up from Watery End (13378), a storey straight over it in the east half of its cell, so that it lies in the town as a room of it (the user: \"ALL ROOMS IN THE CITY part of the city, just up there, not in some field as a single room\"); the rules' cave had drawn it and the Daunting Grotto as a separate instance; MMapper drew it at 280,-205 MAPEDIT.537 (2026-11-10): with the Toppled Stacks house rejected the town's stacking lays the Mirdain halls and the water works out again (Watery End 13378 at 288,-199 s-3), so these four moved with it, by +1,+9 and a storey down, keeping the same halves over and beside the same rooms."
+		},
+		{
+			"room": "map:13385",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				288.25,
+				-198.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78 (towns): the Daunting Grotto, north of the Drowning Pool (13384), its only way, in the east half of the cell north of it; MMapper drew it at 280,-204 MAPEDIT.537 (2026-11-10): with the Toppled Stacks house rejected the town's stacking lays the Mirdain halls and the water works out again (Watery End 13378 at 288,-199 s-3), so these four moved with it, by +1,+9 and a storey down, keeping the same halves over and beside the same rooms."
+		},
+		{
+			"room": "map:13379",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				287.75,
+				-199.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78 (towns): the Deluged Chute keeps the west half of its cell over Watery End (13378), against the Surging Waterfall (13380) south of it, its only way; the Drowning Pool (13384) takes the east half MAPEDIT.537 (2026-11-10): with the Toppled Stacks house rejected the town's stacking lays the Mirdain halls and the water works out again (Watery End 13378 at 288,-199 s-3), so these four moved with it, by +1,+9 and a storey down, keeping the same halves over and beside the same rooms."
+		},
+		{
+			"room": "map:13381",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				287.75,
+				-198.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.78 (towns): the Fluvial Aqueduct keeps the west half of its cell, between the Fluvial Aqueduct (13386) north and the Deluged Chute (13379) south of it; the Daunting Grotto (13385) takes the east half MAPEDIT.537 (2026-11-10): with the Toppled Stacks house rejected the town's stacking lays the Mirdain halls and the water works out again (Watery End 13378 at 288,-199 s-3), so these four moved with it, by +1,+9 and a storey down, keeping the same halves over and beside the same rooms."
+		}
+	],
+	"spaces": {
+		"space:the-drowning-pool": {
+			"state": "rejected",
+			"evidence": "FIX.78 (towns): The Drowning Pool (13384) and the Daunting Grotto (13385), up from Watery End (13378), are placed by hand in the town's frame a storey straight over Watery End, beside the Deluged Chute and the Fluvial Aqueduct; the rules' cave of them, entered by a way up and seated by a stairwell, drew them as a separate instance: rejected"
+		}
+	},
+	"watch": [
+		13377.0,
+		13380.0,
+		13386.0,
+		13382.0
+	]
+}

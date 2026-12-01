@@ -1,0 +1,45 @@
+---
+id: "FEAT.416"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.416 — MMapper fork: merge upstream master into Indemma; its map shows when the user runs it
+## Goal and scope
+
+The user (2026-11-29): "In mmapper branch re-enable the map showing, if the user starts it. Update it to the latest
+origin main btw."
+
+The patched MMapper (fork branch `mume3d`, the "existing" choice of FEAT.415) pauses its map rendering while a frontend
+is attached (fork commit "Pause map rendering while a frontend client is attached (P.0)"). When the user starts MMapper
+himself, its map shows as usual while Indemma is attached. Also merge upstream MMapper (`origin` = MUME/MMapper; its
+default branch is `master`) into `mume3d` (5 commits behind on 2026-11-29). Then bring the core branch `exp/core-backend`
+along (merge `mume3d` into it; "Keeping in sync" in its CORE-BACKEND.md; the core branch is on lachupe).
+
+## Acceptance
+
+- MMapper started by the user draws its map while Indemma is attached; nothing else of the pause's purpose is lost (if it
+  was for performance, say what it costs).
+- `mume3d` contains upstream master; MMapper's ctest passes; Indemma's protocol smokes pass against it.
+- `exp/core-backend` merged forward, its ctest passes.
+
+## Validation
+
+MMapper ctest (QT_QPA_PLATFORM=offscreen) on both branches; Indemma protocol_frames/protocol smokes.
+
+## Decisions and evidence
+
+Only the integrator pushes `mume3d` on lachupe: the worker hands over branch + SHA.
+
+## Handoff / resume
+
+Updated: 2026-11-29 Europe/Berlin
+Commit: none (ticket only)
+Implemented: nothing yet.
+Validation: none.
+Next action: the laptop's sub-session.
+Blockers / unverified: whether "if the user starts it" means "always when started by hand" (assumed) or a setting.

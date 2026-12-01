@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small slender phial of thin clear crystal, filled with dense black smoky cloud, surface covered in many fine branching crack lines, no stopper glow, upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "clear grey",
+    "black",
+    "smoky charcoal"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "The phial's shape and stopper are not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The phial is made of a transparent, hollow crystal. Within it swirls a darkness as black and roiling like a thundercloud. The thin layer of crystal encasing the darkness looks brittle, with many thin cracks creating strange patterns across its surface. The cracks appear to spread even as you watch the mysterious object, splintering across its surface.",
+    "flags": [
+     "Nosell",
+     "Quest item"
+    ],
+    "identify": "object",
+    "key": "dark, brittle phial",
+    "keywords": [
+     "phial",
+     "dark",
+     "brittle",
+     "dark-phial",
+     "brittle-phial"
+    ],
+    "names": [
+     "a dark, brittle phial"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, hollow phial of thin, clear crystal. It is filled with roiling black smoke-like darkness, modelled as a still dark cloud inside, without glow. Many fine cracks web across the crystal surface.",
+   "material": [
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0eba031d4d38",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "transparent, hollow crystal",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.04,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a transparent crystal phial full of black thundercloud darkness and covered in spreading cracks. The swirling motion is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-brittle-phial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark, brittle phial"
+ }
+}

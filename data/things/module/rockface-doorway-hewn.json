@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A block of natural mountain rock, about 4 m wide, 4 m tall and 1.5 m deep, its front a weathered grey cliff face with cracks and small ledges; the back, sides and bottom cut flat where it joins the mountain; no plants. In the middle of the face, at its foot, a plain rectangular doorway hewn straight into the rock, 1.4 m wide and 2.4 m tall, with sharp chiselled edges, a flat lintel of the same rock and one worn step at the sill. The doorway is open: a deep dark recess going into the rock, no door. The rock round it stays rough and natural. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "module",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "D2 'drawn on the wall' (FEAT.168): a plain way into an instance cut in a cliff or hill side (543 Blue Mountains first)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-7.1",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:rockface-doorway-hewn",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 30,
+   "job": "openings-rockface-doorway-hewn",
+   "model": "meshy-7.1",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac3d-d721-7737-ada8-59c0c0e9b2d7",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-rockface-doorway-hewn/still_*.png) and the finish's triangle count",
+   "bytes": 2154672,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Rockface_Doorway_Hewn.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-rockface-doorway-hewn",
+   "md5": "c28b185342749d50d686b4c1af28b891",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "the doorway came out narrower than asked (about 0.85 x 1.8 m at 4 m): fit at install; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/module/rockface-doorway-hewn",
+   "sha256": "a525833c58f4616a48aea8c6196243b79c664df939360a0384c497af6625f8cd",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of five oval acorns lying together on a plain background, some with rough scaly caps attached, smooth shells in light tan and dark brown, pointed tips, matte surface, top view, simple shapes, no leaves.",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "dark brown",
+    "grey-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "These acorns are the simple fruits from an oak. They are oval shaped and of a light to dark brown colour. They seem edible, yet maybe only squirrels can truly appreciate their flavour.",
+    "identify": "food",
+    "key": "acorns",
+    "keywords": [
+     "acorns",
+     "acorn"
+    ],
+    "names": [
+     "some acorns"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small loose handful of four or five oval acorns, some still sitting in their rough scaly cups. Their smooth shells run from light tan to dark brown, with a pointed tip at one end. They are fresh and plain, picked from an oak.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e2eb487d4e93",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "oval shaped and of a light to dark brown colour",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes ordinary oak acorns by shape and colour. No weapon kit applies, and as food it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:acorns",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "acorns"
+ }
+}

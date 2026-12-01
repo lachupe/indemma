@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy plate breastplate standing upright, front three-quarter view, plain background. Thick blackened steel shaped to a man's chest and belly, smooth curved front, rolled edges at the neck and armholes, matching back plate joined at the sides by dark brown leather straps with iron buckles. Matte black metal with fine scratches and dull worn patches. No decoration.",
+   "category": "armour",
+   "colours": [
+    "matte black",
+    "dark iron grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The maker is not named; it may be part of a black set that belongs with the red-eye shield, but the text does not say so."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This heavy, thick metal breastplate was obviously crafted by a master armourer. It will protect its owner from all but the mightiest blows.",
+    "identify": "metal plate mail armour",
+    "key": "black metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "black"
+    ],
+    "names": [
+     "a black metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Metal plate mail armour",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A heavy, thick breastplate of blackened metal covering chest and belly, with a smooth curved front and a back plate joined at the sides by leather straps and buckles. It is plain and well proportioned, with rolled edges at neck and armholes. The surface is kept in good order, with fine scratches and dulled spots from long use.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "98d8fc284d88",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy, thick metal breastplate",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives only a heavy, thick, masterfully made black breastplate, and no stock kit covers body armour, so it needs a plain new model. It has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black metal breastplate"
+ }
+}

@@ -1,0 +1,123 @@
+---
+id: "MAPEDIT.1273"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "d1c4ab2d33c46f36ae93254c94684c85"
+requested_at: "2026-11-28T00:46:07Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "14881",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "14881"
+  },
+  "created_at": "2026-11-28T00:46:07Z",
+  "description": "the building to the east is long, rectangular, stretches to the east",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 208664,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0.2,
+      "looking_down_degrees": 26.1,
+      "position": [
+        5087.87,
+        36.67,
+        1998.35
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "d1c4ab2d33c46f36ae93254c94684c85",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          344,
+          -157
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          344,
+          -157,
+          2.50169825553894
+        ]
+      },
+      "key": "mume:5584062",
+      "map_id": "14881",
+      "mmapper_cell": [
+        344,
+        -157,
+        0
+      ],
+      "name": "Outside a Woodhall"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T00:46:15.302Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is elevated and tilted about 26° down, looking north (heading 0.2°) across the scene. The viewed and current room is 14881, "Outside a Woodhall" (mume:5584062), the only captured room.
+
+**What is drawn:**
+- **East (right of view, mid-distance):** A timber cottage with a shingled, steep gabled roof, a stone lower storey, and a half-timbered front with a small window. Its front door faces the camera (south). A chimney sits at the back left of the roof. A dirt path curves from its front toward the lower right.
+- **Foreground centre:** A large grey boulder with green moss patches, a grassy green patch below it, and scattered small rocks.
+- **Centre:** A small figure standing on a teal ring marker. Scattered trees and shrubs fill the middle ground.
+- **West (left):** A line of grey rocks and low bushes running diagonally toward the foreground. Beyond it, open pale ground.
+- **North (far):** A brown-grey hill ridge with a boulder on top. Green meadow lies beyond it at the top left. Rocky slopes rise at the top right.
+- **East (far right):** Dense dark-green forest and bushes with a rock face beside the cottage.
+
+**What looks wrong against the request ("the building to the east is long, rectangular, stretches to the east"):**
+- The cottage at the east side of the room looks roughly square in footprint, with its gable facing the camera. It does not clearly read as a long building stretching east-west. Its length appears to run front to back (north-south), not east. This is a visual judgement; the exact footprint is hard to confirm from this angle.
+
+**Also seen:**
+- A faint checkered or dotted patch on the ground left of centre (around the middle of the picture) and another grey dotted patch next to the boulder. These may be texture or overlap artifacts.
+- A small dark figure or stump at the upper right near the rocks.
+
+**Likely target:** Room 14881, "Outside a Woodhall". Confidence is high for the room itself. The cottage is most likely a single prop on this room, not a separate room. Confidence that the request refers to this cottage is moderate, since it is the only building in view.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

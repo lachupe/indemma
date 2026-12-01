@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain leather belt laid flat, top view, plain background. Cured leather strap dyed muted scarlet red with a simple square dark iron buckle at one end, a row of punched holes, slight creases.",
+   "category": "clothing",
+   "colours": [
+    "dull scarlet",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elderly herbalist (man)",
+     "festive hobbit (hobbit)",
+     "hobbit trader (hobbit)",
+     "little girl (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "scarlet leather belt",
+    "keywords": [
+     "belt",
+     "scarlet",
+     "leather"
+    ],
+    "names": [
+     "a scarlet leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather dyed red, with a simple iron buckle at one end. It has punched holes and slight creasing from use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8f4e96c4028b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long cured leather strap with an iron buckle. It is worn by hobbits and Bree-like men."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet leather belt"
+ }
+}

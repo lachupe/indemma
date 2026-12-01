@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "A tall muscular orc warrior, full body, neutral A-pose, plain background. Swart greyish skin, coarse black hair, heavy jaw, worn black iron mail shirt over ragged dark leather, everything smeared with mud and grime, frayed straps, iron-shod boots, broad-bladed scimitar at the hip. Low-poly, simple flat materials, muted dark colours.",
+   "build": "heavy",
+   "carries": [
+    "broad-bladed scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "shout"
+   ],
+   "colours": [
+    "dull black iron",
+    "mud brown",
+    "grimy leather brown",
+    "swart grey-green skin"
+   ],
+   "culture": "uruk",
+   "doubts": [
+    "As a renegade met near the Redhorn Pass, he may not carry the White Hand, so no badge is drawn."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "dirty uruk",
+    "names": [
+     "A dirty uruk"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "name",
+     "model": "meshy/Uruk_Black_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A dirty uruk stands here, the leader of a small pack of renegades."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Fangorn",
+     "the Ancient Broken Road",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "A tall, straight-limbed uruk with swart skin and coarse black hair, leader of a small renegade band. His black iron mail and leather are crusted with mud and grime, and the straps are ragged. He bears no clean badge. Keep the current uruk body, but dirty and wear down his gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0473d15b0e8a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dirty uruk stands here, the leader of a small pack of renegades.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name and room line call him a dirty uruk, the leader of renegades. The uruk model matched by name has the right body, but he needs a grimy, worn variant of its gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dirty-uruk",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dirty-uruk-model",
+   "sha256": "314e606a07587dc129fa7d8c9dcd5dfc8b98212dd23eb82c13d5b48737ceef7e",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dirty uruk"
+ }
+}

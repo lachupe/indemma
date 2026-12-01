@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large two-handed curved single-edged sword lying flat, side view, 1.3 m long. The blade is blackened hammered iron, broadening toward the tip. It has a long grip wrapped in dark leather and a short crude crossguard. Rough forge marks, dull black and dark grey. Plain grey background.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dark grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "There is no description, so every detail beyond large, black and curved is inferred.",
+    "Its culture is guessed from the flags alone."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "damage": 14.7,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Eff vs elf/spell"
+    ],
+    "key": "great black scimitar",
+    "keywords": [],
+    "names": [
+     "the great black scimitar"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 173
+   },
+   "kit": "curved",
+   "look": "A long, heavy, single-edged curved blade of blackened iron, widening toward the tip. It has a long grip for two hands and a crude, plain crossguard. The iron is hammered and rough, with a jagged back edge near the tip.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f0dcea5bb9c9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the great black scimitar",
+   "shown": "in hand",
+   "size_m": [
+    1.3,
+    0.2,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text; the name gives a great black scimitar, and the two-handed type with anti-good and anti-elf flags points to orc or Mordor work, which the stock curved kit shows only at one-handed scale."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:great-black-scimitar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "great black scimitar"
+ }
+}

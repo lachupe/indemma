@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded leather belt pouch, upright, side view, plain background. Plain dark brown leather with a gathered drawstring lip. Thin dull blue-green metal bands spiral up from the base to the rim. Small faceted black stones are set in rows between the bands. Matte finish, slight wear on the leather.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "verdigris green",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The kind of metal is not named; copper with a green patina is a guess from the colour."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "Made of simple leather, this pouch is supported by bluish-green metal bands coiling up from the base to its lip. Studded between these mildly hued bands, black faceted jewels reflect off the glowing metal and sparkle with an unmarred lustre.",
+    "flags": [
+     "Magic",
+     "Eff vs fire/cold",
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "sable pouch",
+    "keywords": [
+     "pouch",
+     "sable"
+    ],
+    "names": [
+     "a sable pouch"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small rounded leather pouch with a drawn-in lip. Thin bluish-green metal bands coil in spirals from the base up to the lip. Small black faceted stones are set between the bands. The leather is plain and the metal is dull, with no glow modelled.",
+   "material": [
+    "leather",
+    "copper",
+    "jet"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d3884cb7066",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "simple leather, this pouch is supported by bluish-green metal bands coiling up from the base to its lip",
+   "shown": "at belt",
+   "size_m": [
+    0.2,
+    0.14,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the leather body, coiling bluish-green bands and black faceted jewels. The 'glowing metal' is a magic effect left to the client, so the metal is shown dull. There is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sable-pouch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sable pouch"
+ }
+}

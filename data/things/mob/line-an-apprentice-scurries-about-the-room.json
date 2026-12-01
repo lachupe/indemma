@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "dwarf",
+   "basis": "guess",
+   "brief": "A young dwarf apprentice in a neutral A-pose, full body, plain background. He has a short scruffy brown beard and hair tied back, and wears a plain undyed wool tunic, a small tan leather apron, a russet belt with a tool bag and leather boots. He holds a small iron hammer. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "small hammer",
+    "tool bag"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "tan leather",
+    "russet brown",
+    "dull iron"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "The text gives no race; he might be a man working among the dwarves."
+   ],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "line:an apprentice scurries about the room",
+    "names": [],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "An apprentice scurries about the room."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A young dwarf with a short, scruffy beard and his hair tied back, in a plain wool tunic and a small leather apron. He carries a tool bag and a hammer, and moves quickly with his head ducked. Use the pack dwarf body, made smaller, without armour, instead of today's hunter.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "983376c8fd8d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Met in the dwarf city's craft rooms, an apprentice is most likely a young dwarf, so the unmatched hunter stand-in should give way to a dwarf."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-apprentice-scurries-about-the-room",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an apprentice scurries about the room"
+ }
+}

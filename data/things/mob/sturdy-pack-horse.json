@@ -1,0 +1,130 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "implied",
+   "brief": "A thickset working horse, side view, full body, plain background. Bay-brown coat, black mane and tail, shaggy hair over the hooves, heavy neck. Wooden pack saddle on its back with two lashed undyed canvas bundles, a coil of rope and worn leather straps. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "pack saddle with lashed canvas bundles"
+   ],
+   "clips": [
+    "graze",
+    "trot"
+   ],
+   "colours": [
+    "bay brown",
+    "black mane",
+    "undyed canvas",
+    "worn leather",
+    "weathered wood"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "sturdy pack horse",
+    "names": [
+     "A sturdy pack horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A sturdy pack horse is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Rivendell",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A thickset, short-backed working horse with a heavy neck, shaggy fetlocks and a plain bay-brown coat. Use today's horse body with a stockier build, a wooden pack saddle and two lashed canvas bundles and a coil of rope on its back. It stands patiently with its head low.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9e24aa745610",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sturdy pack horse",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name calls it a sturdy pack horse, so the client's horse body fits once it is made heavier and given a pack saddle with loads."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sturdy-pack-horse",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1461576,
+   "file": "Sturdy_Pack_Steed_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Sturdy_Pack_Steed_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/sturdy-pack-horse",
+   "md5": "fdc9cc24d69f02e4900bb2ea9c6e3b29",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on pack horse"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/sturdy-pack-horse-model",
+   "sha256": "8c61822bcea6cdee937367df66330be08bd4501fad3cdef143c9c1f40b11bba6",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sturdy pack horse"
+ }
+}

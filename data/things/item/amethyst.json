@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single small loose faceted gemstone, oval cut, deep violet purple, lying on a plain background, side view, soft matte light, no glow, no setting.",
+   "category": "jewel",
+   "colours": [
+    "deep violet",
+    "dark purple"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This small multi-faceted gem is a deep violet in colour. It is of an ideal cut and size to be fitted into rings or necklaces, whatever is needed by the gem smith.",
+    "key": "amethyst",
+    "keywords": [
+     "amethyst",
+     "crystal",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "an amethyst"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small loose gem cut with many facets in an oval brilliant shape, ready for setting. It is a deep violet with soft, dim reflections and no glow.",
+   "material": [
+    "amethyst"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5554750e8e56",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small multi-faceted gem is a deep violet in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.015,
+    0.012,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names a small faceted deep violet gem meant for setting. As loose treasure it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:amethyst",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "amethyst"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round clay plate seen from above at an angle, plain background. A heap of finely chopped garlic, lightly browned and moist. Pale gold and light brown garlic on an earthen brown plate.",
+   "category": "other",
+   "colours": [
+    "pale gold",
+    "light brown",
+    "earthen brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The plate's material is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Being the spice it is, a pungent aroma emanates from the garlic on the plate, strong enough to be smelled from quite a few steps away. The garlic has been peeled and meticulously broken into very tiny pieces which have then been fried briefly, just long enough to develop a tint of brown. Showing no marks of being burned, it is rather obvious that there must have been a bit of liquid added afterwards in which the garlic has been cooked some more until it had reached the state in which you see it now. Although a scout would probably advise against it, eating this would probably be a tasty and very aromatic but not very sating experience.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "plate of browned chopped garlic",
+    "keywords": [
+     "food",
+     "plate",
+     "browned",
+     "chopped",
+     "garlic"
+    ],
+    "names": [
+     "a plate of browned chopped garlic"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small plate covered with finely chopped garlic, fried and cooked down until it is lightly browned and soft. It is moist but not burned.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e14890224e8c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "broken into very tiny pieces which have then been fried briefly",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives tiny pieces of garlic, fried until brown and then cooked in liquid."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-browned-chopped-garlic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of browned chopped garlic"
+ }
+}

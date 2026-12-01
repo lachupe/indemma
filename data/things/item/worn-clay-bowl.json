@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide round fired clay bowl, earthen red-brown, smooth inside, rough worn outside surface, several chips along the rim and a small crack running down from the rim. Side view, plain background.",
+   "category": "container",
+   "colours": [
+    "earthen red-brown",
+    "dull ochre",
+    "grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who of large stature it was made for."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This bowl measures nearly two feet across it has clearly been made for someone of large stature. While the inside of the bowl is extremely smooth the outer side shows signs of wear. There are chips around the rim of the bowl and a small crack is beginning to form.",
+    "flags": [
+     "176 water"
+    ],
+    "identify": "drink container",
+    "key": "worn clay bowl",
+    "keywords": [
+     "bowl",
+     "clay"
+    ],
+    "names": [
+     "a worn clay bowl"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A large, shallow, round clay bowl nearly two feet across, made for someone of great size. The inside is glazed smooth while the outside is rough and worn. The rim is chipped in several places, and a small crack runs down from it.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f734a5718c40",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "There are chips around the rim of the bowl and a small crack is beginning to form.",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.6,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text says it is nearly two feet across, smooth inside and worn outside, with chips around the rim and a forming crack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:worn-clay-bowl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "worn clay bowl"
+ }
+}

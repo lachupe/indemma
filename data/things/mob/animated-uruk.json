@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "A tall heavy-limbed brutish humanoid standing stiffly in A-pose, full body, on a plain background. Dead grey skin, dull blank eyes, torn rusted black iron armour over rotted brown leather. A notched iron blade hangs from one hand. No glow.",
+   "build": "heavy",
+   "carries": [
+    "notched iron blade"
+   ],
+   "clips": [
+    "attack_slash",
+    "stagger"
+   ],
+   "colours": [
+    "dead grey",
+    "rusted iron",
+    "rotted leather brown",
+    "dull black"
+   ],
+   "culture": "uruk",
+   "doubts": [
+    "It is unclear whether it is a raised corpse or some made thing."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "animated uruk",
+    "names": [
+     "animated uruk"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "name",
+     "model": "meshy/Uruk_Massive_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A tall uruk's corpse moved by some will not its own. Its skin is greyed and dead, its eyes dull and its armour of black iron is torn and rusted, with rotted leather beneath. It walks stiffly with its arms heavy. Use the current uruk body with dead grey skin and ruined gear, and no glow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aea2e22649fa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "animated uruk",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name says only 'animated'. A raised dead uruk is the plain reading, and the uruk body matched by name fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:animated-uruk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "animated uruk"
+ }
+}

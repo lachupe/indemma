@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of ruined old Mannish stone wall, 4 m long, 4.15 m tall and 1 m thick, the ends and bottom cut flat. Mannish old stonework: rough-dressed grey limestone blocks in even courses with pale mortar and a slight batter at the foot, as the town wall of Eriador and Arnor, the first 1.2 m at the left end and the last 1.2 m at the right end still standing to the full 4.15 m, their inner edges ragged and broken; between them the wall has fallen away over a 1.6 m width down to a low heap of tumbled dressed blocks and rubble 1.2 m high that fills the gap from the front to the back of the wall, grass and weeds growing on the heap, a few big blocks lying on top; ivy on the standing ends. No roof, no door, no ornament. The back flat. The wall is a module of a kit: both ends cut straight and square, the same thickness and the same profile at both ends so runs butt end to end, the back a flat plane; it stands on one flat base 1 m deep. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the broken stretch of a ruined Mannish wall: a gap of fallen stone between standing ends, where the words say a wall is breached, fallen or crumbled (13903 'three crumbled walls', 101489 Razed Homestead, 18763 Crumbling Ruins)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 8000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the Mannish wall kit module (4 m x 4.15 m x 1 m). The gap is closed by rubble up to about 1.2 m, so a walker would climb over it but the side stays a blocker for the side closure check (side_checks T0 fails an open gap with no rubble in it). Checked 2026-11-19: urgent-rubble-heap-dressed is a free heap, not a wall piece."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-wall-mannish-breach",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-002-ruin-wall-mannish-breach",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f346-7075-7470-9448-d913fdb6cc0c",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3665064,
+   "file": "fitted.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Ruin_Wall_Mannish_Breach.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-002-ruin-wall-mannish-breach",
+   "md5": "dd0e2c8db7ab926aa90a7bb7f9e41810",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: two standing ends, rubble heap in the gap; 8,126 triangles; fitted to the Mannish wall box (stretch across/up 1.69: the gap is taller than drawn, the integrator checks the side closure)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/002-ruin-wall-mannish-breach",
+   "sha256": "1525a53f943f75bc89e60b5aef55376ffbfbca02237291144488bfe6a6d1944d",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

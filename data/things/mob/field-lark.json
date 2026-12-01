@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A small lark standing on the ground, side view, plain background. Muted yellow breast, streaked brown and buff back and wings, a black patch on the lower back above the tail, short pointed beak, small curved claws. Low-poly, simple flat materials, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "peck",
+    "fly",
+    "sing"
+   ],
+   "colours": [
+    "muted yellow",
+    "streaked brown",
+    "buff",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "field lark",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "With its yellow breast and a black spot on the croup, this bird stands six inches above ground on its small, curved\nclaws. It seems to spend most of its time hopping around unsystematically in search of small animals such as worms or\nspiders. The song of this lark is not much varied, but it is clear and the whistling notes are frequently heard.",
+     "kind": "bird",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A field lark",
+     "a field lark"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A field lark stands here, focused on finding food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Ancient Broken Road",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A small lark with streaked brown upper parts and a muted yellow breast. It has a black spot on the croup and small curved claws, and it hops about the ground in short bursts, pecking for worms.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "541e16b8e460",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "With its yellow breast and a black spot on the croup, this bird stands six inches above ground",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a yellow breast, a black spot on the croup and a six-inch height. The eagle model matched by name is far too large and is the wrong bird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:field-lark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "field lark"
+ }
+}

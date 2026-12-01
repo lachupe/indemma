@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:gatehouse-door",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 36431384,
+   "file": "Meshy_AI_Medieval_Gatehouse_Do_1010014806_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "ce6ff569fdb421ddfe2a05f6ecdf5b0d",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A guardpost's look (EntranceModels \"guardpost\"), the small guardhouse front. Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 920404,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-entrances/Gatehouse_Door.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-gatehouse-door",
+   "md5": "b4df7662c34c55496c01dafe85021066",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

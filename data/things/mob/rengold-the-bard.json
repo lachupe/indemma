@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A man with long blond hair and braided blond beard, long grass-green wool tunic with woven border, tan leather belt and riding boots, undyed wool undershirt, small wooden harp in one arm, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "small wooden harp"
+   ],
+   "clips": [
+    "play_instrument",
+    "sit",
+    "talk"
+   ],
+   "colours": [
+    "grass green",
+    "tan leather",
+    "golden blond",
+    "undyed wool"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "rengold the bard",
+    "names": [
+     "Rengold the Bard"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A fair-haired man of the Rohirrim with a braided blond beard and long yellow hair. He wears a long green wool tunic with a woven border, a leather belt and soft riding boots. He carries a small wooden harp. Use the Monk body recoloured to green and leather, with blond hair.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a94937f3deee",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Rengold the Bard",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a bard tied to the Rohirrim garrison, so he wears their dress. A robed civilian body recoloured in green and leather fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rengold-the-bard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rengold the bard"
+ }
+}

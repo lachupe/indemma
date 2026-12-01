@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy armoured boots made of thick dull metal plates covering foot ankle and shin, the plates joined by short iron chains at the ankle and instep, sturdy plain shape, standing upright, side view, plain background, dull iron grey, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "dark steel"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Made from thick metal these boots offer great protection, yet are quite heavy. With the various metallic parts neatly linked together by chains, this pair makes out an extremely sturdy foot-wear for a warrior.",
+    "key": "fine pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "fine",
+     "metal-boots"
+    ],
+    "names": [
+     "a fine pair of metal boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Heavy armoured boots built from thick plates of metal over the foot, ankle and shin. The plates are joined by short lengths of chain at the ankle and instep so the boot can flex. The finish is dull and sturdy, made for a warrior.",
+   "material": [
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2711e3bf01a6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the various metallic parts neatly linked together by chains",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives thick metal parts linked together by chains, a distinct plated boot. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of metal boots"
+ }
+}

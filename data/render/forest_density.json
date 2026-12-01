@@ -1,0 +1,64 @@
+{
+	"_doc": "FEAT.303 D: how many trees a forest room carries at full size, by the forest's kind and the zone (ForestStand). kinds: the trees asked [least, most] and the spacing (trunk to trunk at least this share of the two crowns' reach, PiecePlacer.Crowd). regions: a region's own kind (MapOverlay.region_of()); default: any other. light_edge: a forest room with this share of forest round it or less (MapPresentation.biome_density(): of its eight neighbours) is a wood's edge or a copse, and light; light_words: a room named so is light; deep_names: a room whose name holds one of these is deep whatever its zone (a zone the overlay does not name, Mirkwood's rooms outside the regions). deep_words: a room named so (a whole word: Dense Woods, Dense Forest, Thick Forest) is deep whatever its zone, unless it is a wood's edge or its name also says light; the user, 2026-11-13 at Dense Woods 118119 (MAPEDIT.638): \"this whole area does not seem like dense woods. there are just a few trees\". Dark woods (a region's canopy) and CanopyWood rooms keep their own planting. First values from the ticket (light 6-8, ordinary 12-16, deep 20-24); deep cut by a third to 14-16 on the user's word, 2026-11-17 (\"reduce the push on mirkwood by 1/3 or so\"): a deep wood still stands closer (spacing) and asks at least as many as an ordinary one. Ordinary lowered from 12-16 to 9-12 on the user's word, 2026-11-17 (the woods north of Bree \"too dense\" close up: \"lower the ordinary forest a bit. We will tune down later\"). reach: how far from a room's middle (units) a tree's trunk may stand, its crown reaching into the next room as a wood's does; draws: the points drawn for each tree asked before the room's free ground counts as full (ForestStand.plant(); FEAT.306 step B moved both here from the placer).",
+	"kinds": {
+		"light": {
+			"trees": [
+				6,
+				8
+			],
+			"spacing": 0.75
+		},
+		"ordinary": {
+			"trees": [
+				9,
+				12
+			],
+			"spacing": 0.6
+		},
+		"deep": {
+			"trees": [
+				14,
+				16
+			],
+			"spacing": 0.5
+		}
+	},
+	"reach": 7.4,
+	"draws": 14,
+	"regions": {
+		"old_forest": "deep",
+		"fangorn": "deep",
+		"mirkwood": "deep",
+		"dol_guldur": "deep",
+		"lorien": "ordinary",
+		"rohan": "light",
+		"barrow_downs": "light",
+		"dunland": "light",
+		"angmar": "light",
+		"isengard": "light",
+		"misty_mountains": "light"
+	},
+	"default": "ordinary",
+	"light_edge": 0.25,
+	"light_words": [
+		"light",
+		"sparse",
+		"thin",
+		"scattered",
+		"copse",
+		"edge",
+		"clearing",
+		"glade",
+		"outskirts",
+		"fringe"
+	],
+	"deep_names": [
+		"mirkwood",
+		"old forest",
+		"fangorn"
+	],
+	"deep_words": [
+		"dense",
+		"thick"
+	]
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Small wooden cask of fine-grained dark aged oak staves, three neat forged iron hoops, sealed bung hole on one stave, faint half-worn burned mark on the side, lying on its side, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dark oak brown",
+    "dull iron grey",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It may be meant to stay in a pack rather than be shown in the hands."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "six stone"
+    },
+    "description": "The fine grain of the aged oak that composes this barrel as well as the skill shown in its forged iron bounds make it clear that its contents must be quite valuable. Its size is relatively small however, not longer than twenty inches or wider than a foot. As the aperture in one of its panels has been carefully sealed, there is no hint at what kind of liquid nearly fills it. On one side, a partly erased mark can be made out.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "small oaken barrel",
+    "keywords": [
+     "barrel",
+     "small",
+     "oaken",
+     "fine-barrel",
+     "ironbound"
+    ],
+    "names": [
+     "a small oaken barrel"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 3696
+   },
+   "kit": "",
+   "look": "A small cask of fine-grained aged oak staves held by well-forged iron hoops. The bung hole in one stave is carefully sealed. A partly worn-away mark is branded on one side. It is well made and clean, though the oak has darkened with age.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7c7c3458397c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "not longer than twenty inches or wider than a foot",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives its size (about twenty inches by a foot), the oak and the forged iron bands, so it gets its own model. At about six stone it would be carried in both arms."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-oaken-barrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small oaken barrel"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A necklace of a fine chain of many small linked metal rings, a small hook clasp at one end, a teardrop-shaped pendant with an empty gem setting at the other end, dull silver metal, laid flat, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is assumed from 'glittering'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Over a hundred small rings have been linked together form a chained necklace with a small hook clasp on one side, and a pendant on the other end. On examining the chain further, it appears to be quite sturdy despite its rather diminuitive size. The pendant is shaped like a teardrop and has room for a gem to be mounted.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering pendant",
+    "keywords": [
+     "pendant",
+     "glittering"
+    ],
+    "names": [
+     "a glittering pendant"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A necklace made of a chain of more than a hundred small, sturdy linked rings, with a small hook clasp at one end. At the other end hangs a teardrop-shaped pendant with an empty setting where a gem can be mounted.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72d81f9b7416",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pendant is shaped like a teardrop and has room for a gem to be mounted",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes the chain of 'over a hundred small rings', the hook clasp and the teardrop pendant with 'room for a gem'. The setting is therefore left empty."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering pendant"
+ }
+}

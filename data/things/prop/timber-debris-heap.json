@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A heap of fallen roof timbers and rotten thatch, 3 m across and 1.1 m tall, the bottom cut flat. Grey weathered rafters and split planks lying every way, some broken, a few still joined by old wooden pegs, with a slumped mass of dark rotten reed thatch and a few broken grey shingles between and over them, moss and weeds growing through, a couple of stones from a footing at the edge. Old, rotten, grey-brown, no flame, no ash, no walls standing. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "ruined timber and thatch houses and barns where the roof has fallen in but nothing burned (ruined farms in the Anduin Vale, Old East Road, Dunland: 2,855 rooms are called ruined in the words, most not burned)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 6000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; The 'rubble heap (timber)' of the list: the stone one exists (urgent-rubble-heap-dressed), the timber one does not."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:timber-debris-heap",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-011-timber-debris-heap",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f351-0c1f-76c7-b75d-236579f3bdda",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 2707244,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Timber_Debris_Heap.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-011-timber-debris-heap",
+   "md5": "e9e7f95531c7d53620338df31fb703c9",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: heap of timbers and thatch; 5,310 triangles; 3 m across; base plate removed (drop_plate.py, the user 2026-11-19)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/011-timber-debris-heap",
+   "sha256": "832cb2418f682c3c393f8dc3105e6fd1f65bd0e5f09cf08f54eb115260390a0b",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

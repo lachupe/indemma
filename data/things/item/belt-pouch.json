@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft pouch of tan deer leather and fawn suede with a rounded bottom, a fold-over flap closure with a small toggle, and two small leather belt loops on the back, plain stitching, soft creases, upright, front three-quarter view, plain background",
+   "category": "container",
+   "colours": [
+    "tan brown",
+    "soft fawn",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "grey-haired elf (elf)",
+     "hobbit stable-lad (hobbit)",
+     "nob (?)",
+     "rekk the pipeweed trader (?)",
+     "young dwarf (dwarf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Soft deer leather and suede make the little sack comfortably light and simple to wear. Small loops on the back are designed to thread onto most belts with ease. A little flap closure protects the contents adequately, when secured.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "belt pouch",
+    "keywords": [
+     "pouch",
+     "beltpouch",
+     "belt-pouch"
+    ],
+    "names": [
+     "a belt pouch"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A small soft sack of deer leather and suede, rounded at the bottom, with a little flap that folds over the top and fastens. Small leather loops on the back let it thread onto a belt. It is plain, light and supple, with soft creases from use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "607fc703d249",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Soft deer leather and suede make the little sack comfortably light",
+   "shown": "at belt",
+   "size_m": [
+    0.15,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a deer leather and suede sack with belt loops and a flap closure, so it is hung at the belt. It is carried by elves, hobbits and dwarves alike, so it is shown as common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:belt-pouch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "belt pouch"
+ }
+}

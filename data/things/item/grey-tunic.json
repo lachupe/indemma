@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A slender plain tunic laid flat, front view, plain background. Soft fine grey cloth with a faint silver-grey tint, long close-fitting sleeves, a simple round neck, a narrow cut reaching mid-thigh, hardly visible seams, no decoration.",
+   "category": "clothing",
+   "colours": [
+    "soft grey",
+    "silver grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "It is hoary in age yet flawless in condition, so ancient here means old make rather than visible wear.",
+    "The cloth is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "quite impossible to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "The material is soft and comfortable. It resembles elvish make.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Confuses attackers"
+    ],
+    "identify": "clothing",
+    "key": "grey tunic",
+    "keywords": [
+     "tunic",
+     "grey",
+     "elven"
+    ],
+    "names": [
+     "a grey tunic"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A slender, plain tunic of soft, fine cloth reaching to mid-thigh, with long close sleeves and a simple round neck. It has elven lines: narrow, unadorned, and with hardly visible seams. It is very old yet shows no wear.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42858fbcf503",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It resembles elvish make.",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it soft and of elvish make, so it is given a slender, plain elven cut. Its magic is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-tunic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey tunic"
+ }
+}

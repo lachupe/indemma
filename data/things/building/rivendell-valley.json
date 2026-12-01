@@ -1,0 +1,222 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "Imladris",
+  "the Last Homely House"
+ ],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy.",
+   "category": "building",
+   "colours": [
+    "pale weathered stone",
+    "slate grey",
+    "pine and moss green",
+    "autumn gold",
+    "grey-green water"
+   ],
+   "condition": "old, well kept, lived in",
+   "culture": "Elves of Rivendell (Elrond's house), before T.A. 2941",
+   "doubts": [
+    "The map's relief is far shallower than the 'several hundred feet' of the words: the gorge's depth is chosen for a visible drop, not to scale (FEAT.137 I10).",
+    "Whether the model's rock banks or the land's gorge carry the valley's walls is settled at placement: the land already has the Bruinen gorge and the Roaring Waterfall (7136) in the icon's cells; the model's top edges are to meet the moor's level there.",
+    "Freyja's painting draws a taller, cathedral-like house; the brief keeps Tolkien's low, rambling, homely house."
+   ],
+   "fit": "new",
+   "look": "The game's words (dossier storage/research/rivendell-2026-10-29/DOSSIER.md 3.4): 7996 Top of a Steeply Sloping Path: \"a large house lies on the northern bank\", \"A well built and obvious path leads down the valley wall\"; 8036 Meeting of the Trails: \"a large house sits atop the steep bank, surrounded by gardens and some smaller buildings\"; 8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb\"; 8030 Bottom of a Waterfall in the Bruinen: \"a great cataract\", \"plunges in a twenty-foot sheer arc\"; 20660 Small Rapids: the valley narrows to a gorge, \"towering walls of stone\"; 8020 Vineyards, 8021 Fields east of the house; 8050 Stairway: \"wide terrace of white stone ... opens to the south\"; 18141-18144 Balconies over the River; 7989 Pier on the Bruinen. Style reference: Freyja's MMapper area painting rivendell.jpg (MMapper images/areas).",
+   "placement": "The large map's icon of space:rivendell-2 (hand model of layout_hand.json, in place of assets/town/meshy-elven/Rivendell_House.glb), on its two cells (386,-76) and (387,-76) over the land's Bruinen gorge, its front south toward 7492 High Moors; the waterfall at the east cell (7136 Roaring Waterfall), the rapids at the west toward 6969 (385,-76), the house on the north bank under 7058 Massive Spur above the Waterfall. About 2 cells long (east-west) and 1 deep.",
+   "tool": "Pictures: ChatGPT desktop bulk batch rivendell-1 (four views, the user runs it). Model: Hi3D multi-view (front, back, left, right; its free credits first, the user's yes before buying any), or Meshy multi-image-to-3d; then Meshy remesh (5 credits) to a game polygon count. Not generated: needs the user's yes on the pictures first.",
+   "when": "2026-10-30"
+  }
+ ],
+ "decision": "not-needed",
+ "family": "building",
+ "id": "building:rivendell-valley",
+ "jobs": [
+  {
+   "at": "2026-10-30 02:03",
+   "credits": 25,
+   "job": "keep/hi3d/rivendell-valley/v21-views3",
+   "model": "hitem3dv2.1 1536fast face 300000",
+   "status": "SUCCEEDED",
+   "step": "multiview3d (the south, north and west views (bits 1110))",
+   "task": "bacf0f620cc946bdb06f34b6ca0393a5.jjewelry-aigc-merchant-api.fwU57yiDyi",
+   "tool": "hi3d"
+  },
+  {
+   "at": "2026-10-30 02:03",
+   "credits": 25,
+   "job": "keep/hi3d/rivendell-valley/v21-views4",
+   "model": "hitem3dv2.1 1536fast face 300000",
+   "status": "SUCCEEDED",
+   "step": "multiview3d (all four views (bits 1111))",
+   "task": "a92352b2d80c43baba30a3f9ff240647.jjewelry-aigc-merchant-api.Kc0EUPkyH0",
+   "tool": "hi3d"
+  },
+  {
+   "at": "2026-10-30 02:09",
+   "credits": 45,
+   "job": "keep/hi3d/rivendell-valley/v30-views3",
+   "model": "hi3dv3.0 2048quality face 300000",
+   "status": "SUCCEEDED",
+   "step": "multiview3d (the south, north and west views (bits 1110))",
+   "task": "c1b7d8def9934195ba7e819d5f0b9c54.jjewelry-aigc-merchant-api.A0IWbJqRnk",
+   "tool": "hi3d"
+  },
+  {
+   "at": "2026-10-30 02:26",
+   "credits": 5,
+   "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k",
+   "model": "Meshy remesh, triangle, target 40000",
+   "status": "SUCCEEDED",
+   "step": "remesh of v21-views3",
+   "task": "01a18a69-a44a-72f3-8aeb-9a25da1522de",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "Hi3D API (the user's account)",
+   "bytes": 39800428,
+   "captures": "storage/captures/rivendell-hi3d-2026-10-30/v21-views3-{south,north,west,east,above}.png",
+   "file": "model.glb",
+   "job": "keep/hi3d/rivendell-valley/v21-views3",
+   "md5": "ce9005d2dfa27fdb86d70986e883a7b9",
+   "verdict": "candidate",
+   "when": "2026-10-30",
+   "why": "Hi3D v2.1 fast, three views: the briefed layout holds (the house on the north bank, one bridge west of it, the falls at the east end, rapids west); soft, blobby detail, the south wall's zigzag path lost, a red smear at the bridge's foot, a deep rock body (1.87 x 0.97 x 0.91) with cliffs all round. The best fit so far for the map icon: the layout reads from above."
+  },
+  {
+   "by": "Hi3D API (the user's account)",
+   "bytes": 39054160,
+   "captures": "storage/captures/rivendell-hi3d-2026-10-30/v21-views4-{south,north,west,east,above}.png",
+   "file": "model.glb",
+   "job": "keep/hi3d/rivendell-valley/v21-views4",
+   "md5": "3ddffd90a06b7c49ea824c4a3cc2c997",
+   "verdict": "rejected",
+   "when": "2026-10-30",
+   "why": "Hi3D v2.1 fast, four views: the gorge's inside smeared into a muddy blur and the river lost, the piece turned round; the redrawn east view, its camera 25 degrees off the gorge's axis, spoils it."
+  },
+  {
+   "by": "Hi3D API (the user's account)",
+   "bytes": 13547152,
+   "captures": "storage/captures/rivendell-hi3d-2026-10-30/v30-views3-{south,north,west,east,above}.png",
+   "file": "model.glb",
+   "job": "keep/hi3d/rivendell-valley/v30-views3",
+   "md5": "4aab931532f30f2ca374388f1067a5ee",
+   "verdict": "rejected",
+   "when": "2026-10-30",
+   "why": "Hi3D v3.0 quality, three views: much finer and flatter (1.0 x 0.64 x 0.31, the 300000 faces asked), the house sharp with its tower and wings, but the layout drifts from the pictures: the river bends round the house, which stands on a tongue of land between two arms, with a second bridge at the east end."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 34463496,
+   "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{1,2,3}/",
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/hi3d/Rivendell_Valley.glb",
+    "pack": "none yet: trial, only in the arch worktree"
+   },
+   "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k",
+   "md5": "d68ac949e99a941ce23fee8f15bc1e5e",
+   "verdict": "rejected",
+   "when": "2026-10-30",
+   "why": "The v21-views3 candidate remeshed to 41574 triangles (from 583234), its look kept, 4096 px textures baked. Placed as space:rivendell-2's model in a hole cut in the land (footing cut, model_rim 0.68, model_scale 1.25): no plinth, the house, bridge and falls read in the land's gorge (storage/captures/rivendell-icon-2026-10-29/valley-3). Left: the oval model leaves the rectangular hole's corners open (dark straight-edged gaps, mostly west); not yet in a store pack. Rejected 2026-10-30 for its squared copy (v21-views3-remesh40k-squared): the oval left the hole's corners open."
+  },
+  {
+   "by": "Blender (glb_square.py: the outer banks stretched to the rectangle, at most 1.35, the middle kept; keep/hi3d/rivendell-valley)",
+   "bytes": 34478984,
+   "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{4,5}/",
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/hi3d/Rivendell_Valley.glb",
+    "pack": "none yet: trial, only in the arch worktree"
+   },
+   "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k-squared",
+   "md5": "5dc46ae067163dbd54d52eebefcc41e2",
+   "verdict": "candidate",
+   "when": "2026-10-30",
+   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5)."
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "rivendell-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-front",
+   "sha256": "82e56d60ea403bd1d0262510432d5fa6684a7dc9d000a48062228fca49abb5f7",
+   "when": "2026-10-30"
+  },
+  {
+   "batch": "rivendell-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-back",
+   "sha256": "74b5c47e2d7515a0a7d67d201122dff7bd1f6a7fc217324d0f72db8dcb0fb0e3",
+   "when": "2026-10-30"
+  },
+  {
+   "batch": "rivendell-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-left",
+   "sha256": "8f0fc9c782aea73de32752f84c454255edb1185c1d5d3d24b5d3b9a9dfacbfc9",
+   "when": "2026-10-30"
+  },
+  {
+   "batch": "rivendell-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-right",
+   "sha256": "82d47156e2e072546ee75225e622414102be6455f7a68149c26912d474d980f8",
+   "when": "2026-10-30"
+  },
+  {
+   "batch": "rivendell-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-left-2",
+   "sha256": "d94b2a894262bdd6807c4117375b7057c14fbf7aaf9901972586429e2f0e7f6d",
+   "when": "2026-10-30"
+  },
+  {
+   "batch": "rivendell-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/rivendell-valley-right-2",
+   "sha256": "a652d0164d24fe925eae5578b552a92ac2c0a1771c22d7b569be0ff729ed09ea",
+   "when": "2026-10-30"
+  }
+ ],
+ "prompts": [
+  {
+   "batch": "rivendell-1",
+   "by": "hand (FIX.308 follow-up, the user, 2026-10-30: option 2, a model of Rivendell as a place)",
+   "on": "2026-10-30",
+   "views": {
+    "back": "The very same piece as in picture 1 (001-rivendell-valley-front.png): identical house, wings, roofs, tower, terraces, bridge, waterfall, paths, trees, rock and colours, at the same size and with the same margin and canvas; only the camera has moved round it, at the same height and the same angle down. Seen from the north, from behind the house: the pines on the north slope and the house's back wings nearest the viewer, the gorge and the south wall beyond; the waterfall at the left (east) end, the rapids at the right (west) end. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, filling most of the picture's width. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise.",
+    "front": "Seen from the south: the south bank's rock wall with its zigzag path nearest the viewer, looking north across the gorge at the house's long south front with its terraces and balconies; the waterfall at the right (east) end, the rapids at the left (west) end, the arched bridge left of the house. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, filling most of the picture's width. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise.",
+    "left": "The very same piece as in picture 1 (001-rivendell-valley-front.png): identical house, wings, roofs, tower, terraces, bridge, waterfall, paths, trees, rock and colours, at the same size and with the same margin and canvas; only the camera has moved round it, at the same height and the same angle down. Seen from the west end, looking east up the gorge: the rapids and the narrow gorge mouth nearest the viewer, the arched bridge across the river in profile, the house on the left (north) bank, the south wall with its path on the right, the waterfall at the far end. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, filling most of the picture's width. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise.",
+    "right": "The very same piece as in picture 1 (001-rivendell-valley-front.png): identical house, wings, roofs, tower, terraces, bridge, waterfall, paths, trees, rock and colours, at the same size and with the same margin and canvas; only the camera has moved round it, at the same height and the same angle down. Seen from the east end, looking west down the gorge: the waterfall and its mist nearest the viewer, the vineyards and the house's east wing on the right (north) bank, the south wall on the left, the bridge and the rapids beyond. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, filling most of the picture's width. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise."
+   }
+  },
+  {
+   "batch": "rivendell-2",
+   "by": "hand (the user, 2026-10-30: \"Redraw west/east first\")",
+   "on": "2026-10-30",
+   "references": [
+    "rivendell-valley-front",
+    "rivendell-valley-back"
+   ],
+   "views": {
+    "left": "Two pictures are attached: REFERENCE A, the piece seen from the south (rivendell-valley-front.png), and REFERENCE B, the very same piece seen from the north (rivendell-valley-back.png). Draw that very same piece again from another side: identical house, wings, roofs, round tower, terraces, gardens, pier, bridge, waterfall, rapids, zigzag path, vineyards, trees, rock and colours; only the camera moves round it, at the same height and the same angle down (about 30 degrees) as in the references. Seen from the west end, looking east up the gorge. Nearest the viewer: the narrow gorge mouth between sheer stone walls, with the small white rapids of the river leaving the piece. Then, about a quarter of the way along the gorge, the single thin arched footbridge of off-white stone crossing the river, seen nearly side-on, with no rail. The house on its terrace stands on the LEFT (north) bank, beginning just beyond the bridge, its pier below it; the vineyards beyond the house on the left. The south wall with its zigzag path climbing from the bridge's foot is on the RIGHT. At the far end, the great waterfall pours in white cascades into the pool, mist rising. SCALE AND SHAPE, the most important rule: the piece is long and narrow, about twice as long from west to east as it is wide from north to south, as the references show. Draw it at exactly the same scale as REFERENCE A: the house, the tower, the bridge and the gorge's width from rim to rim are the same size in the picture as there. Seen from this end, the piece is therefore NARROW in the picture: its width across the picture is only about half of the width it has in REFERENCE A (a little under half the picture's width), with wide empty grey background on the left and the right, and its length runs away from the viewer into the distance, foreshortened. It must not look round or square, and it must not be enlarged to fill the picture. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, at the scale of REFERENCE A. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise.",
+    "right": "Two pictures are attached: REFERENCE A, the piece seen from the south (rivendell-valley-front.png), and REFERENCE B, the very same piece seen from the north (rivendell-valley-back.png). Draw that very same piece again from another side: identical house, wings, roofs, round tower, terraces, gardens, pier, bridge, waterfall, rapids, zigzag path, vineyards, trees, rock and colours; only the camera moves round it, at the same height and the same angle down (about 30 degrees) as in the references. Seen from the east end, looking west down the gorge. Nearest the viewer, the river comes in through a notch in the gorge's east wall and pours away from the viewer over the lip of the great waterfall: the lip and the top of the white cascades in the foreground, the white water falling into the pool below in a cloud of mist, the waterfall plainly visible as a waterfall, not only mist. The tiered vineyards and the house's east wing with the round tower stand on the RIGHT (north) bank just beyond the falls, the rest of the house beyond them, its pier below it. The south wall with its zigzag path is on the LEFT. The single thin arched footbridge crosses the river beyond the house's far (west) end, about three quarters of the way along the gorge, NOT at the very end; the small white rapids and the narrow gorge mouth are at the far end, beyond the bridge. SCALE AND SHAPE, the most important rule: the piece is long and narrow, about twice as long from west to east as it is wide from north to south, as the references show. Draw it at exactly the same scale as REFERENCE A: the house, the tower, the bridge and the gorge's width from rim to rim are the same size in the picture as there. Seen from this end, the piece is therefore NARROW in the picture: its width across the picture is only about half of the width it has in REFERENCE A (a little under half the picture's width), with wide empty grey background on the left and the right, and its length runs away from the viewer into the distance, foreshortened. It must not look round or square, and it must not be enlarged to fill the picture. The piece: Rivendell, Elrond's Last Homely House in its hidden valley, as one 3D map piece (a diorama). The piece is a short stretch of a deep, narrow river gorge cut into open moorland, running from west to east, about twice as long as it is wide. Its ground is only the gorge itself: the rock walls and green terraces of its two banks, their top edges level with the moor they would meet; no base, plinth, slab or box under it, no flat ground beyond its edges, no moorland around it. The north bank: a broad terrace shelf high on the steep bank carries the Last Homely House, a long, low, rambling house of pale grey-white stone with many wings at different levels, gently pitched slate-grey roofs, tall arched windows, wide white stone terraces and balconies on carved posts hung with vines looking south over the river, and one slender round tower; lawns and gardens with a few white statues, small outbuildings, steps down the bank to a little wooden pier; dark pines on the slope above it. The river Bruinen runs along the gorge floor from east to west, clear grey-green water; at the west end the gorge narrows between sheer stone walls into small rapids. The east end: the river enters in a great waterfall, a series of white cascades ending in one sheer plunge into a pool with a cloud of mist, out of a notch in the gorge wall; tiered vineyards and small fields on the slope east of the house. The bridge: just west of the house one single arched footbridge of off-white stone leaps the river in one thin curving span, simple and minimal, with no rail and no parapet. The south bank: a steep, sheer rock wall with a narrow path cut in it, zigzagging down in shored switchbacks to a small meadow by the river at the bridge's foot. Trees: autumn-gold oaks and beeches by the river and the house, dark pines higher on both slopes. Middle-earth as Tolkien wrote it, before the events of The Hobbit: a homely, peaceful refuge of the Elves, not a castle, a cathedral or a city; no outer walls, battlements, banners, gold or glowing lights. Muted natural earthy colours: pale weathered stone, slate grey, moss and pine green, autumn gold, grey-green water, white water at the falls; matte, not cartoonish, not glossy. A realistic, finely detailed 3D game asset. One single subject: the whole piece inside the picture with a clear margin on every side, nothing cut off, at the scale of REFERENCE A. A plain flat light grey background, no sky, no horizon, no scenery beyond the piece, no text, no border, no watermark. Even soft light, no strong shadows, no glow. Little perspective, as an orthographic view, the camera a little above the piece looking about 30 degrees down. Crisp edges, no blur, no noise."
+   },
+   "why": "rivendell-1's west and east views: drawn about 1.5x larger than the south and north views (the piece read nearly round), and the east view lost its waterfall and moved the bridge to the rapids"
+  }
+ ],
+ "status": "modelled",
+ "subject": {
+  "db": "hand",
+  "landmark": "LM.rivendell",
+  "space": "space:rivendell-2"
+ }
+}

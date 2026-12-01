@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A huge stag deer, side view, plain background. Sleek russet-brown coat, pale fawn throat and belly, dark muzzle, long legs. Enormous antlers: long bone stems ending in wide round flat plates, each edged with about ten tines, spreading far to both sides. Muted earthy colours, low-poly.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_gore",
+    "run"
+   ],
+   "colours": [
+    "russet brown",
+    "fawn",
+    "bone ivory",
+    "dark umber"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 2.1,
+   "input": {
+    "key": "noble stag",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This stag is far larger than any of the common elk or red deer. His body and head are shaped like a huge deer rather\nthan the ungainly elk, but his antlers have a shape all their own. Long stems of bone support great circular plates\nwith perhaps 10 tines each several feet on each side of his head.",
+     "kind": "multipede",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "The noble stag",
+     "the noble stag"
+    ],
+    "now": {
+     "archetype": "stag",
+     "how": "name",
+     "model": "quaternius/animals/Stag.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A huge stag with a great span of antlers is warily browsing on the vegetation."
+    ],
+    "side": "neutral"
+   },
+   "look": "A huge stag far larger than an elk, shaped like a red deer, with a sleek reddish-brown coat and a pale throat. Its antlers have long bone stems ending in great circular plates, each edged with about ten tines, spreading several feet to each side. It browses warily with its head high.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4fa48d76f4ed",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long stems of bone support great circular plates with perhaps 10 tines each",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The Quaternius stag matched by name is a common deer, but the text describes antlers of a shape all their own and a body far larger than an elk, which needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:noble-stag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "noble stag"
+ }
+}

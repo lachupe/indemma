@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of smooth black leather boots standing upright, side view, plain background. Close fitting and plain with flat soles. One boot has a narrow empty leather sheath for a small knife sewn on its outer side. Black leather with a dull sheen.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The boot height is not stated, so calf-high is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These boots are dark black and smooth on the surface. One of them has a small sheath sewn on the outer side, serving as a holder for a dagger or another equally small weapon.",
+    "key": "pair of smooth, black boots",
+    "keywords": [
+     "boots",
+     "black",
+     "leather",
+     "smooth"
+    ],
+    "names": [
+     "a pair of smooth, black boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Close-fitting boots of smooth, dark black leather with a plain surface and flat soles. One boot has a small leather sheath sewn to its outer side, sized for a dagger. The leather has a dull sheen and only light wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "10b492e53406",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "One of them has a small sheath sewn on the outer side",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.1,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives smooth black boots with a small sheath sewn on the outer side. That sheath is their one distinctive feature. They are worn footwear with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-smooth-black-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of smooth, black boots"
+ }
+}

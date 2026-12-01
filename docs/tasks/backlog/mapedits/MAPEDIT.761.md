@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.761"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "bd8138e5a24f282115e1176d2b3201ac"
+requested_at: "2026-11-14T18:20:33Z"
+---
+
+# MAPEDIT.761 — Where is out L generated model for the causeway???
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "12133",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "12133"
+  },
+  "created_at": "2026-11-14T18:20:33Z",
+  "description": "Where is out L generated model for the causeway???",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "bd8138e5a24f282115e1176d2b3201ac",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          279,
+          -170
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          279,
+          -170,
+          0.605891287326813
+        ]
+      },
+      "key": "mume:9889646",
+      "map_id": "12133",
+      "mmapper_cell": [
+        279,
+        -170,
+        0
+      ],
+      "name": "On the Great Causeway"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T18:20:41.116Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
+
+Waits on model: building:dwarven-causeway-whole (docs/model-requests.md). The installed corner prop:dwarven-causeway-corner is not used: it does not fit the grid (its arms run 4.35 m off the cell's middle), decided by Fable 2026-11-15 (FEAT.120), so 12133 keeps the built stone L until the whole-causeway model is made (FEAT.255).

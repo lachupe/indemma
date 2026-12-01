@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "implied",
+   "brief": "A large hawk perched, side view, plain background. Dark brown back and wings, cream breast with fine rust-brown horizontal barring, long barred tail, hooked dark beak, dull yellow legs and talons. Low-poly, simple flat materials, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_claw",
+    "dive"
+   ],
+   "colours": [
+    "dark brown",
+    "rust barring",
+    "cream",
+    "dull yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.55,
+   "input": {
+    "key": "large mother hawk",
+    "names": [
+     "A large mother hawk"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A large mother hawk is here looking for a prey to feed her young."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "Southern Mirkwood",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A large hawk with brown upper parts and a pale breast barred in rust. It has yellow legs, a hooked beak and a keen look as it hunts prey for her young. Keep the eagle body, but scale it down and give it a hawk's barred plumage.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0d344cd2dd2c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large mother hawk is here looking for a prey to feed her young.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name and room line call her a large hawk hunting prey. The eagle model matched by name has the right raptor body, but it needs hawk size and colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-mother-hawk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large mother hawk"
+ }
+}

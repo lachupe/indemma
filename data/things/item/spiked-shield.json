@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round shield with a large central spike, three-quarter front view, plain background. A dark wooden face with an iron rim, a long sharp rusty iron spike at the centre, the whole face caked with thick layers of dried dark red-brown crust, heaviest around the spike and streaking to the rim. Rust brown, dull grey and near-black tones.",
+   "category": "shield",
+   "colours": [
+    "rust brown",
+    "dark red-brown",
+    "dull iron grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "Neither its maker nor its material is stated; orcish is a guess from its gruesome state."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "poor",
+     "weight_words": "eleven pounds"
+    },
+    "description": "This round shield is certainly gruesome. From the centre projects a large and sharp, although rusty, spike. The spike is bathed in dried blood and gore from unfortunate opponents, and in fact the entire shield has many layers of blood encrusted upon it. The shield has apparently never been washed or cleaned in any way, and it would be impossible to remove the 'decorations'.",
+    "identify": "shield",
+    "key": "spiked shield",
+    "keywords": [
+     "shield",
+     "spiked"
+    ],
+    "names": [
+     "a spiked shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 495
+   },
+   "kit": "shield",
+   "look": "A round shield with a large, sharp, rusty spike projecting from its centre. The face and spike are caked in many layers of dried, never-cleaned blood and gore. The crust lies thickest around the spike and runs in dark streaks toward the rim. The shield itself is new, but the grime makes it look foul.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b3286676cf5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "From the centre projects a large and sharp, although rusty, spike",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.7,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round shield with a rusty central spike encrusted in layers of dried blood, which is a look of its own. The shield kit is the nearest stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spiked-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spiked shield"
+ }
+}

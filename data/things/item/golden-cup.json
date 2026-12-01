@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy gold drinking cup with a straight-sided bowl, short thick stem and broad flat foot, side embossed with a hammer under a crown with three small stars above, dim polished gold, upright, side view, plain light grey background",
+   "category": "container",
+   "colours": [
+    "dull gold",
+    "dark gold"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The text does not say whether it is a stemmed goblet or a plain cup; the keyword goblet suggests a stem."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This cup of polished gold is embossed with the sigil of the House of Durin: a hammer surmounted by a crown with three stars.",
+    "flags": [
+     "41 water"
+    ],
+    "identify": "drink container",
+    "key": "golden cup",
+    "keywords": [
+     "cup",
+     "golden",
+     "goblet"
+    ],
+    "names": [
+     "a golden cup"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A sturdy polished gold drinking cup with a straight-sided bowl on a short stem and a broad foot. On its side is embossed a hammer beneath a crown with three stars over it. The gold is old and softly dimmed.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c22d275d0fb1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embossed with the sigil of the House of Durin",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.09,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The sigil of the House of Durin makes this dwarven work, and the embossed device needs its own model. Drink containers stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-cup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden cup"
+ }
+}

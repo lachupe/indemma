@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin fine-linked silver chain necklace laid flat, top view, plain background. A small round pendant disc of white marble with a faint etched line drawing of a sailing ship on calm water under rounded clouds. Dull silver, matte white stone.",
+   "category": "jewel",
+   "colours": [
+    "dim silver",
+    "milky white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "The culture could be elven as easily as Dúnedain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "less than an ounce"
+    },
+    "description": "This is a thin, fine-linked silver chain to which a small white stone has been attached so that it can be worn around the neck. The stone is a thin round of sparkling white marble, in which has been etched a drawing of a ship sailing on a calm sea under fluffy clouds.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Eff vs mental"
+    ],
+    "identify": "object of mental nature",
+    "key": "necklace",
+    "keywords": [
+     "necklace",
+     "chain",
+     "silver"
+    ],
+    "names": [
+     "a necklace"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A thin, fine-linked silver chain carrying a small round disc of white marble. The disc is etched with a drawing of a ship on a calm sea under rounded clouds. Small and delicate.",
+   "material": [
+    "silver",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8d1df3690198",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a thin round of sparkling white marble, in which has been etched a drawing of a ship",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes the silver chain and the etched marble disc. The longing for the sea suggests Dúnedain or elven make, and its magic is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:necklace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "necklace"
+ }
+}

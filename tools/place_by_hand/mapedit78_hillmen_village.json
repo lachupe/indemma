@@ -1,0 +1,122 @@
+{
+	"name": "mapedit78-hillmen-village",
+	"who": "the user, 2026-10-20",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				388,
+				-55,
+				395,
+				-48
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:7574",
+			"frame": "",
+			"at": [
+				391,
+				-52,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Inside the Gate (7574), behind the wooden gate north of 7573, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573."
+		},
+		{
+			"room": "map:115998",
+			"frame": "",
+			"at": [
+				391,
+				-51,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Inside the Village (115998), the open yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573."
+		},
+		{
+			"room": "map:7576",
+			"frame": "",
+			"at": [
+				391,
+				-50,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Town Hall (7576), north of the yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573."
+		},
+		{
+			"room": "map:7578",
+			"frame": "",
+			"at": [
+				390,
+				-51,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Hillmen House (7578), west of the yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573."
+		},
+		{
+			"room": "map:116009",
+			"frame": "",
+			"at": [
+				392,
+				-51,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Stables (116009), east of the yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573."
+		},
+		{
+			"room": "map:115999",
+			"frame": "",
+			"at": [
+				391,
+				-51,
+				1
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Watchtower (115999), a storey over Inside the Village (115998), stacked over the yard as its way up and down says (up is directly above; MMapper set it one cell north-east), so the way is the stack itself and needs no stair; the 7573 words' \"small tower is built above the gate\" is the gate's own guard tower, drawn with the gate, not this room. The village drawn in place, its six rooms in their own cells, no portal block.",
+			"was": [
+				393,
+				-50,
+				0
+			]
+		}
+	],
+	"spaces": {
+		"space:inside-the-gate": {
+			"state": "rejected",
+			"family": "enclosed",
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): the Hillmen Village behind the wooden gate north of Entrance to the Hillmen Village (7573): its rooms fit their own cells, so it is drawn in place (a small place drawn in place), not as the enclosed rule's instance with its 2x2 gate block: rejected"
+		},
+		"space:watchtower": {
+			"state": "rejected",
+			"family": "house",
+			"evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): the Watchtower (115999) stands a storey over the yard (115998) in the village drawn in place; the house rule's tower over MMapper's cell (393,-50), outside the village, rejected"
+		}
+	},
+	"watch": [
+		7572,
+		7573
+	]
+}

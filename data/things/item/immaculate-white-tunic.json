@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long white tunic with long sleeves laid flat, front view, plain background. It reaches the ankles and has a slender cut, with faint pale embroidery at the collar, cuffs and hem. Soft off-white and ivory cloth, clean and plain.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale ivory",
+    "pale grey"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [
+    "The embroidery is added from 'exquisite workmanship' and is not stated outright."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "aldereon (elf)"
+    ],
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "three pounds"
+    },
+    "description": "Crafted with exquisite workmanship, this pure white soft tunic covers one's\nentire body. Anyone wearing it would look like a most rich and powerful lord.",
+    "identify": "clothing",
+    "key": "immaculate white tunic",
+    "keywords": [
+     "tunic",
+     "white"
+    ],
+    "names": [
+     "an immaculate white tunic"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, soft white tunic that falls from the shoulders to near the ankles, with long sleeves. It is plainly cut, with fine seams and faint tone-on-tone embroidery at the collar and hem. It is clean and well kept but aged.",
+   "material": [
+    "linen",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8fb1522c7e04",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this pure white soft tunic covers one's\nentire body",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.55,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a pure white soft tunic covering the entire body, worn by the elf Aldereon, so it is drawn as a plain, slender elven garment."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:immaculate-white-tunic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "immaculate white tunic"
+ }
+}

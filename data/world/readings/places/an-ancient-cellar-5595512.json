@@ -1,0 +1,137 @@
+{
+ "prompt": "pr-1",
+ "place": "an-ancient-cellar-5595512",
+ "space": "space:an-ancient-cellar",
+ "bundle_hash": "7dce1d4a0b00",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined building's cellar of great stone blocks with a mossy wooden floor, reached by a trapdoor down from the Ruins of the Past. A hidden board in its floor drops into a flooded basement one swims through, whose bottom slopes up east into a half-flooded room that inclines north to a door; beyond lies an old timbered escape tunnel dug through the earth, running north to a battered corner where it turns, with a rotting storage chamber to the east and a collapsed dead end to the west held by orcs.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:4608402",
+   "name": "An Ancient Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling beams are covered with spider webs"
+  },
+  {
+   "key": "fp:cd996577aa98",
+   "name": "An Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an old tunnel, dug through the earth"
+  },
+  {
+   "key": "mume:5595512",
+   "name": "Flooded Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "There appear to be walls in every direction"
+  },
+  {
+   "key": "fp:50c3f8833873",
+   "name": "Battered Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "where some of the ceiling caved in"
+  },
+  {
+   "key": "mume:15235399",
+   "name": "Flooded Escape Route",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "formed of stone\nblocks with tangles of roots"
+  },
+  {
+   "key": "fp:3423f568a029",
+   "name": "The Storage Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is low;"
+  },
+  {
+   "key": "fp:d09c005547cf",
+   "name": "Collapsed Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This was once a tunnel in the earth"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5595512",
+   "exit": "up",
+   "to": "mume:4608402",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The only roof that can be seen is"
+  },
+  {
+   "from": "mume:5595512",
+   "exit": "east",
+   "to": "mume:15235399",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "The bottom seems to slope upwards to the east."
+  },
+  {
+   "from": "mume:15235399",
+   "exit": "north",
+   "to": "fp:cd996577aa98",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "This whole room inclines to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The only roof that can be seen is water.",
+   "The bottom seems to slope upwards to the east.",
+   "This whole room inclines to the north",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4608402",
+   "exit": "up",
+   "to": "Ruins of the Past",
+   "what": "a trapdoor (cassion) up into the moss-grown ruins of a building"
+  }
+ ],
+ "doubts": [
+  "The cellar has no word of its own: it is drawn under_rock and built, and the drawing should keep it under the ruined building of Ruins of the Past rather than as a cave in a hillside.",
+  "The found layer calls the place a cave entered from a building; the text makes it a stone-walled cellar with dug escape tunnels, so the kind should be checked.",
+  "How the one-storey climb from Flooded Basement back up to An Escape Route splits between the eastward slope of the basement and the northward incline of the Flooded Escape Route is not given; I put the Flooded Escape Route on the basement's level and the main climb on its north door.",
+  "The cellar's east exit to An Escape Route is flagged NO_MATCH and the tunnel has no exit back west, while the tunnel's text says it runs north to south; a second look should check whether that exit is real or a mapping slip, and how the cellar and tunnel sit side by side.",
+  "Flooded Basement says only that there are walls and its roof is water; built is taken from the cellar above and the Flooded Escape Route beside it, not from its own words.",
+  "Battered Escape Route, The Storage Chamber and Collapsed Escape Route are read as hewn earthen tunnel (beams, cave-like); whether parts are walled in stone like the Flooded Escape Route is not said.",
+  "The Storage Chamber's ceiling held what might have been an exit upward, now destroyed; its depth below the surface is not given."
+ ]
+}

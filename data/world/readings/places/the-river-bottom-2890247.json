@@ -1,0 +1,374 @@
+{
+ "prompt": "pr-1",
+ "place": "the-river-bottom-2890247",
+ "space": "space:the-river-bottom",
+ "bundle_hash": "863e358ddcdd",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "The bed of the Greyflood beside Tharbad, reached by diving from the river's surface. A grid of river-bottom rooms runs from a calm, muddy north bank to a boulder-strewn rapids bed in the southwest, with a strong current pulling west. Off the north bank a drowned cave runs up into a damp cave on land. Behind a hidden plank on the southern bottom lies an old wreck preserved in peat: a cabin, a hold below it, hidden boards to more buried hulls, and a flooded earthen shaft that climbs to a capped, dead-end shaft.",
+ "kind": "riverbed",
+ "rooms": [
+  {
+   "key": "mume:2715745",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The river keeps its fast pace"
+  },
+  {
+   "key": "mume:6271486",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The water is still"
+  },
+  {
+   "key": "mume:8056118",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The current is swift here"
+  },
+  {
+   "key": "mume:14147076",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The current tugs you in that direction"
+  },
+  {
+   "key": "mume:4013919",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The bottom is rocky and devoid"
+  },
+  {
+   "key": "mume:5120183",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The water is calm and the bottom"
+  },
+  {
+   "key": "mume:15054896",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The river bottom is of smooth, hard mud"
+  },
+  {
+   "key": "mume:8038090",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a rather deep section of the river"
+  },
+  {
+   "key": "mume:4506690",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Bright sand covers most of the bottom"
+  },
+  {
+   "key": "mume:2948324",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The flow of the river is slow here"
+  },
+  {
+   "key": "mume:5779749",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The river's water flows in slow, fitful eddies"
+  },
+  {
+   "key": "mume:16624293",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The current here is swift and turbulent"
+  },
+  {
+   "key": "mume:4406023",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Smooth, hard mud covers the bottom here"
+  },
+  {
+   "key": "mume:892888",
+   "name": "A Dark Underwater Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rather large underwater cave in the north bank"
+  },
+  {
+   "key": "mume:12535201",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The current in the river doesn't seem"
+  },
+  {
+   "key": "mume:1586603",
+   "name": "Deep in an Underwater Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "suggest this cave was once above water"
+  },
+  {
+   "key": "fp:36aa148ea68f",
+   "name": "The River Bottom",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a rather deep section of the river"
+  },
+  {
+   "key": "fp:2bccc22095d8",
+   "name": "In the Wreck",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are inside an old ship wreck"
+  },
+  {
+   "key": "fp:4a59d6ac3893",
+   "name": "The Captain's Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This must have been the captain's room"
+  },
+  {
+   "key": "fp:b50a7d30239d",
+   "name": "In the Hold of an Ancient Wreck",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "As you enter the hold of this ship"
+  },
+  {
+   "key": "fp:136a7254e515",
+   "name": "Between Two Hulls",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "wrecked long ago and buried by debris"
+  },
+  {
+   "key": "fp:2f3e647a4037",
+   "name": "A Sunken, Buried Wreck",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "bounded by rotten wood, mud, peat, and roots"
+  },
+  {
+   "key": "fp:ef1d3f84db63",
+   "name": "A Flooded Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a water-filled vertical shaft whose earthen walls"
+  },
+  {
+   "key": "fp:16143e9f0319",
+   "name": "A Narrow Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a stifling, damp underground shaft"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:b50a7d30239d",
+   "exit": "up",
+   "to": "fp:2bccc22095d8",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "As you enter the hold of this ship"
+  },
+  {
+   "from": "fp:136a7254e515",
+   "exit": "up",
+   "to": "fp:ef1d3f84db63",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a water-filled vertical shaft whose earthen walls"
+  },
+  {
+   "from": "fp:ef1d3f84db63",
+   "exit": "up",
+   "to": "fp:16143e9f0319",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Below is a surface of black, filthy"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The River Bottom",
+   "As you enter the hold of this ship",
+   "a water-filled vertical shaft whose earthen walls",
+   "Below is a surface of black, filthy"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2715745",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the open river surface"
+  },
+  {
+   "room": "mume:6271486",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the open river surface"
+  },
+  {
+   "room": "mume:8056118",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the open river surface"
+  },
+  {
+   "room": "mume:14147076",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river above the rapids"
+  },
+  {
+   "room": "mume:4013919",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river below a steep bank"
+  },
+  {
+   "room": "mume:5120183",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the shallows by the north bank"
+  },
+  {
+   "room": "mume:15054896",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the open river surface"
+  },
+  {
+   "room": "mume:8038090",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river below a steep bank"
+  },
+  {
+   "room": "mume:4506690",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the slow water by the reedy south bank"
+  },
+  {
+   "room": "mume:2948324",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river by the brushy south bank"
+  },
+  {
+   "room": "mume:5779749",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river by the brushy south bank"
+  },
+  {
+   "room": "mume:16624293",
+   "exit": "up",
+   "to": "Turbulent Rapids of the Greyflood",
+   "what": "surface into the misty rapids"
+  },
+  {
+   "room": "mume:4406023",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the slow water by the south bank"
+  },
+  {
+   "room": "mume:12535201",
+   "exit": "up",
+   "to": "The Greyflood",
+   "what": "swim up to the river by the brushy south bank"
+  },
+  {
+   "room": "mume:1586603",
+   "exit": "up",
+   "to": "A Damp Cave",
+   "what": "rise through a pool of dark water in the floor of a cave"
+  }
+ ],
+ "doubts": [
+  "fp:36aa148ea68f repeats the text of mume:8038090 word for word, loops east onto itself, has a one-way south exit and an unmapped up exit: check in game whether it is a duplicate mapping of the same room.",
+  "The wreck rooms carry no sun flag; I drew In the Wreck, the cabin and the hold as indoors in the timber hull, though In the Wreck says most parts 'collapsed', so it may lie open to the water above.",
+  "Between Two Hulls and A Sunken, Buried Wreck are 'buried by debris' and bounded by peat, so I set them under_rock; the client's count of 23 open rooms seems to include these buried rooms.",
+  "The pillars in Deep in an Underwater Cave may be worked stone rather than natural columns; I kept the cave natural.",
+  "The Flooded Shaft and the Narrow Shaft have earthen walls and a stony cap and dead-end above, which suggests they were dug; nothing says by whom, so hewn is a guess.",
+  "The heights between the wreck and the river bottom are not stated: the hold is one storey below In the Wreck, and the shaft rises from the hold's level back to about the riverbed and one storey above it.",
+  "The river-bottom rooms have no sun flag; I set them as water under the open sky because their text mentions light from the surface above."
+ ]
+}

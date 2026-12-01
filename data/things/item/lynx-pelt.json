@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A flat tanned wild cat pelt laid out, top view, plain background. Soft grey fur darkening to black along the centre stripe, sandy white fur on the leg flaps and belly edges, short stubby tail at one end, four leg flaps spread out.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "black",
+    "sandy white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This pelt is mostly grey fur, gradually darkening to black in the centre, although the fur from the legs and underbelly of the lynx is a sandy white. The pelt retains the cat's short, stubby tail. It feels soft and silky.",
+    "key": "lynx pelt",
+    "keywords": [
+     "pelt",
+     "lynx"
+    ],
+    "names": [
+     "a lynx pelt"
+    ],
+    "now": {},
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A flat, tanned lynx skin with the legs spread out and a short stubby tail left on. The fur is grey, darkening to black along the centre of the back, with sandy-white fur on the legs and belly edges. The fur is soft and short.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d598557f3d05",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pelt is mostly grey fur, gradually darkening to black in the centre",
+   "shown": "not shown",
+   "size_m": [
+    1.0,
+    0.6,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colours of the fur and the stubby tail. The pelt is a trade good and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lynx-pelt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lynx pelt"
+ }
+}

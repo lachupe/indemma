@@ -1,0 +1,124 @@
+{
+ "prompt": "pr-1",
+ "place": "a-hillside-cave-716753",
+ "space": "space:a-hillside-cave",
+ "bundle_hash": "ecb292d28986",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small earthen den hidden in the thickets of the Anduin's east bank, used by brown bears, with a hidden door in its dirt floor. Below it a dark bat cave forms a nexus of short tunnels: a narrowing cave to the north, a dead end to the east, a web-choked cave-in to the south, and to the west a sloping, half-flooded tunnel that plunges into a water-filled chamber beneath the Anduin.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:216943",
+   "name": "A Hillside Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small cave has been"
+  },
+  {
+   "key": "mume:7466617",
+   "name": "A Dry Escape",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a small, dark nexus of these caves"
+  },
+  {
+   "key": "mume:2925054",
+   "name": "A Narrowing Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "slowly opens up to a small cave"
+  },
+  {
+   "key": "mume:14598071",
+   "name": "A Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel comes to an abrupt stop"
+  },
+  {
+   "key": "mume:9685106",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "blocked by fallen rocks and a caved-in"
+  },
+  {
+   "key": "mume:9648032",
+   "name": "Watery Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "hollowed-out cavern\nsystem beneath the Anduin"
+  },
+  {
+   "key": "mume:9635295",
+   "name": "Below the Anduin",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cave is completely filled with water"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7466617",
+   "exit": "up",
+   "to": "mume:216943",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:9635295",
+   "exit": "east",
+   "to": "mume:9648032",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "plunges downward to the west"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "exit:up",
+   "plunges downward to the west",
+   "The rocks rise",
+   "drier and higher parts"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:216943",
+   "exit": "east",
+   "to": "Rising Grasslands",
+   "what": "a door from the den out to the stony slope of the riverbank, hidden in thickets"
+  }
+ ],
+ "doubts": [
+  "A Hillside Cave is a packed-dirt den 'hollowed out over the years' without saying by whom; it is drawn natural, but a second look should decide whether it reads as dug (hewn) by animals.",
+  "A Hillside Cave has terrain INDOORS while its text is an earthen cave with packed dirt walls; it is drawn under_rock, not as a built room.",
+  "Nothing says how deep the hidden 'earthfloor' trapdoor drops into A Dry Escape; storey is assumed, and MMapper draws the two side by side one cell apart.",
+  "Watery Cavern lies lower than A Dry Escape ('the rocks rise eastward ... to drier and higher parts') but the drop is not given; both are kept on one level and the slope should be drawn falling west inside the tunnel.",
+  "Below the Anduin has a provisional fp: key and is a chamber under the river bed: check that it belongs to this place and that the drawing keeps it beneath the Anduin, not in the open river."
+ ]
+}

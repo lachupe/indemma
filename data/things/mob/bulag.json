@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "A squat hunched humanoid creature with sallow grey-green skin, long arms, a flat face with small fangs and greasy black hair, wearing a crude black iron cap, a dark hide jerkin over ragged cloth and wrapped leather feet, holding a notched black iron curved blade, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "notched iron scimitar"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "sallow grey-green",
+    "black iron",
+    "dark hide brown",
+    "soot black"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "It is unclear why the name matched the Blacksmith model; Bulag might be an orc smith, in which case he would want a leather apron and a hammer."
+   ],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "bulag",
+    "names": [
+     "Bulag"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A squat, swart orc with a crooked back, long arms and a flat, fanged face under greasy black hair. He wears a crude black iron cap and a jerkin of dark hide over rags, and carries a notched iron blade. Use the client's orc body in place of the villager blacksmith that the name match picked.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c3922476101",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The orc race and the shadow side call for the orc body. The Blacksmith villager is only a chance name match. There is no text, so he gets the plain orc look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bulag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bulag"
+ }
+}

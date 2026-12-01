@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of full plate arm armour pieces laid flat, side view, plain background. Each one has a rounded reinforced shoulder plate, a closed steel cylinder for the upper arm, a set of nested telescoping rings at the elbow, and a narrower forearm tube ending in small iron hooks. Smooth blackened steel, clean dull finish.",
+   "category": "armour",
+   "colours": [
+    "matte black",
+    "dark steel grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "twelve pounds"
+    },
+    "description": "These vambraces have been masterfully forged out of steel. The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm. The elbow section is made out of concentric telescoping bands that are fitted together to allow free movement without leaving a gap. The smaller metal tubes for the forearms have strong hooks to securely attach gauntlets.",
+    "identify": "metal plate mail armour",
+    "key": "black pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "black"
+    ],
+    "names": [
+     "a black pair of metal vambraces"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Metal plate mail armour",
+    "weight": 514
+   },
+   "kit": "",
+   "look": "Full arm harness of blackened steel: a reinforced rounded shoulder plate joined to a closed cylinder over the upper arm. The elbow is made of concentric telescoping bands, and narrower tubes enclose the forearm. Strong hooks at the wrist ends hold the gauntlets. The pair is new and well kept.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb9c8737883f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "concentric telescoping bands",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.18,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes the shoulder, the upper-arm cylinder, the telescoping elbow bands and the hooked forearm tubes in detail; arm armour has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of metal vambraces"
+ }
+}

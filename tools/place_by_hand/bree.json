@@ -1,0 +1,641 @@
+{
+	"name": "bree",
+	"who": "the user, 2026-10-03",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:117707",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-105.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-104.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117708",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-104.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117709",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-103.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117710",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-102.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Hummock Lane, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117711",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-101.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117712",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-104.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cobblestone Avenue, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117713",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-101.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117714",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-101.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117716",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-105.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-104.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Curlybraid's Beauty Salon, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119385",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-103.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cebol's Shelter, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119401",
+			"frame": "space:bree",
+			"at": [
+				242.0,
+				-101.0,
+				0.0
+			],
+			"was": [
+				242.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Gilgamel's Sanctuary, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119462",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-102.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Sapo's Smial, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119752",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-100.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-99.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Shady Grove, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119753",
+			"frame": "space:bree",
+			"at": [
+				244.0,
+				-99.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-98.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Dark Council Chamber of Dwarves, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119754",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-100.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-99.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Wrong-looking House, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:119755",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-100.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-99.0,
+				0.0
+			],
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Theilthol's House, moved with it (+0, -1)"
+		},
+		{
+			"room": "map:117667",
+			"frame": "space:bree",
+			"was": [
+				241.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Entrance to the Westhill, moved with it (+0, -2)",
+			"at": [
+				241.0,
+				-105.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117674",
+			"frame": "space:bree",
+			"was": [
+				240.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way (117674), moved with it (+0, -2) and squeezed into the north third of its cell, An Old Garden and A Cluttered House (the miniature nook:map:120170) in the two thirds south of it",
+			"at": [
+				240.0,
+				-104.666666666667,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.333333333333333
+			]
+		},
+		{
+			"room": "map:117675",
+			"frame": "space:bree",
+			"was": [
+				240.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				240.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117676",
+			"frame": "space:bree",
+			"was": [
+				239.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				239.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117677",
+			"frame": "space:bree",
+			"was": [
+				238.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				238.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117678",
+			"frame": "space:bree",
+			"was": [
+				238.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				238.0,
+				-103.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117679",
+			"frame": "space:bree",
+			"was": [
+				237.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Junction of Westhill Way and North Ridge Avenue, moved with it (+0, -2)",
+			"at": [
+				237.0,
+				-103.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117719",
+			"frame": "space:bree",
+			"was": [
+				239.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: In Front of the Riding Maiden's Inn, moved with it (+0, -2)",
+			"at": [
+				239.0,
+				-105.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117720",
+			"frame": "space:bree",
+			"was": [
+				238.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: The Riding Maiden's Inn, moved with it (+0, -2)",
+			"at": [
+				238.0,
+				-105.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117721",
+			"frame": "space:bree",
+			"was": [
+				237.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: North Ridge Avenue, moved with it (+0, -2)",
+			"at": [
+				237.0,
+				-102.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117722",
+			"frame": "space:bree",
+			"was": [
+				236.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				236.0,
+				-103.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117723",
+			"frame": "space:bree",
+			"was": [
+				235.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2)",
+			"at": [
+				235.0,
+				-103.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117724",
+			"frame": "space:bree",
+			"was": [
+				234.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Intersection of Bluff Street and Westhill Way, moved with it (+0, -2)",
+			"at": [
+				234.0,
+				-103.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117725",
+			"frame": "space:bree",
+			"was": [
+				236.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Side Street, moved with it (+0, -2)",
+			"at": [
+				236.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117726",
+			"frame": "space:bree",
+			"was": [
+				236.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: End of a Small Alley, moved with it (+0, -2)",
+			"at": [
+				236.0,
+				-105.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117727",
+			"frame": "space:bree",
+			"was": [
+				234.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Bluff Street, moved with it (+0, -2)",
+			"at": [
+				234.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117728",
+			"frame": "space:bree",
+			"was": [
+				233.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Western Square, moved with it (+0, -2)",
+			"at": [
+				233.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117729",
+			"frame": "space:bree",
+			"was": [
+				234.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Bluff Street, moved with it (+0, -2)",
+			"at": [
+				234.0,
+				-102.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:117730",
+			"frame": "space:bree",
+			"was": [
+				233.0,
+				-100.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Small Pond, moved with it (+0, -2)",
+			"at": [
+				233.0,
+				-102.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:119384",
+			"frame": "space:bree",
+			"was": [
+				242.0,
+				-103.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Sonlayr's Hall, moved with it (+0, -2)",
+			"at": [
+				242.0,
+				-105.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:119463",
+			"frame": "space:bree",
+			"was": [
+				241.0,
+				-102.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Grand Hall of Eriador, moved with it (+0, -2)",
+			"at": [
+				241.0,
+				-104.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:119464",
+			"frame": "space:bree",
+			"was": [
+				241.0,
+				-101.0,
+				0.0
+			],
+			"evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Palatial Bedchamber, moved with it (+0, -2)",
+			"at": [
+				241.0,
+				-103.0,
+				0.0
+			]
+		}
+	],
+	"spaces": {
+		"space:guard-tower": {
+			"name": "Guard Tower",
+			"rooms": [
+				"map:117644",
+				"map:117645",
+				"map:117646",
+				"map:117647",
+				"map:117643",
+				"map:117642",
+				"map:117641"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a tower to the lifted-house recipe, the user's answer 4): the guardhouse north of the East Gate of Bree (120219), the Watering Hole, the Mess Hall and the Guards' Station, with the Guard Tower's office, armament and top (MMapper: 248,-110..-108) storey over storey straight over its Base (117644, 247,-112), at full size in their own cells, as the Fishnet Reception (1768) over its inn; it was a tower frame drawn as a door off the gate",
+			"front": "map:120219 north",
+			"portals": {
+				"map:120219 north": {
+					"own": true
+				}
+			}
+		},
+		"space:guard-watering-hole": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Guard Tower and its guardhouse are the lifted house stack:map:117644 in their own cells by the East Gate: the rules' tower rejected (the user's answer 4)"
+		},
+		"space:an-old-garden": {
+			"name": "An Old Garden",
+			"rooms": [
+				"map:120170",
+				"map:120171"
+			],
+			"display": "miniature",
+			"evidence": "FIX.67 (the user, 2026-10-04): An Old Garden (120170) and A Cluttered House south of it (120171), which MMapper drew at 240,-104..-105 where the Westhill block now stands, one miniature in Westhill Way's own cell (117674, moved to 240,-105): the two thirds of the cell south of the street (239.5..240.5, -105.5..-104.83), a third each, its door on the street's south side",
+			"front": "map:117674 south",
+			"portals": {
+				"map:117674 south": {
+					"at": [
+						240.0,
+						-105.166374816895
+					],
+					"size": [
+						1.0,
+						0.66625
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		117618.0,
+		117628.0,
+		117686.0,
+		120219.0,
+		117616.0,
+		117617.0,
+		117667.0,
+		117666.0,
+		117674.0,
+		120170.0
+	]
+}

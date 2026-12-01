@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A stocky bearded warrior in full ringmail with a large iron helmet whose visor is a stern face mask, a long grey beard falling below it, leather boots and belt, holding a broad two-handed axe. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "stocky",
+   "carries": [
+    "two-handed axe"
+   ],
+   "clips": [
+    "attack_chop"
+   ],
+   "colours": [
+    "worn steel",
+    "dull iron",
+    "dark leather",
+    "grey beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "This entry names a zone, not a mob, so the guardian it stands for is unknown."
+   ],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "visored helmet zone",
+    "names": [
+     "Visored helmet zone"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Large visored helmet, full ringmail set, battle axe, 2H axe and sometimes thin plate.",
+     "location": "zone n from Forlond",
+     "strategy": "first you need to receive the oaken rod from either the young Dwarf or the Shepherdess (just enter their rooms, and: ask dwarf in Khuzdul about 'Unnumbered Tears', or ask elf in Sindarin 'Nirnaeth Arnoediad'). Listen long story, after that one of them will get rod from sack and give you (though, it loads rarely, chance is like 10-15% per zonerepop). Go to the mystical rings some sw of Shepherdess and look at glyphs on the rod. There are seven different types of glyphs on the rod, and the mystical rings contains of seven stones with diffenrent paintings. Now simply place the rod (ex. “put rod wedding”) in the right stone and in the right order. Here is a list of glyphs vs. stonepaintings. Mis"
+    }
+   },
+   "look": "A stocky dwarf warrior of old, armed for battle. He wears a full suit of ringmail and a large iron helmet with a face visor shaped like a stern mask, and his long beard spills out beneath it. He grips a broad two-handed axe.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e95a7bfea84",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Visored helmet zone",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The zone loads a large visored helmet, ringmail and axes, and its quest asks a dwarf about the Unnumbered Tears. That points to a masked dwarf-warrior of Belegost; the Blacksmith match was by chance."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:visored-helmet-zone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "visored helmet zone"
+ }
+}

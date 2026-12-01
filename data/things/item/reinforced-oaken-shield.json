@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round shield about 0.9 m across. The face is mostly covered by a thin dull grey iron sheet, with a narrow ring of dark oak showing at the edge. On the back, two crossed iron strips brace the oak planks. It has no decoration. Shown upright, front-side view, plain background.",
+   "category": "shield",
+   "colours": [
+    "dull iron grey",
+    "dark oak brown"
+   ],
+   "condition": "new",
+   "culture": "northmen",
+   "doubts": [
+    "The metal is not named; iron is assumed."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "parrying": "good",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "This rounded shield, almost a yard in diameter, is made of the extremely hard wood from the abundant oaks in the Anduin Vales. Two crossed stripes of metal strengthen its structure on the inside, while a wide, yet thin sheet covers most of the outer surface, increasing its resistance.",
+    "identify": "shield",
+    "key": "reinforced oaken shield",
+    "keywords": [
+     "shield",
+     "oaken",
+     "reinforced"
+    ],
+    "names": [
+     "a reinforced oaken shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 564
+   },
+   "kit": "shield",
+   "look": "A round shield almost a yard across, made of hard oak. A wide, thin sheet of metal covers most of the outer face, and two crossed metal strips brace the back. It is plain and new.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02e42fa87543",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wide, yet thin sheet covers most of the outer surface",
+   "shown": "on back",
+   "size_m": [
+    0.9,
+    0.9,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain round oak shield with a metal face and crossed braces and no device, so the stock shield kit shows it well enough. The oak comes from the Anduin Vales, which points to Northman make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:reinforced-oaken-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "reinforced oaken shield"
+ }
+}

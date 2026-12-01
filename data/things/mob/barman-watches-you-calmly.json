@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Calm barman, full body, neutral A-pose, plain background. Brown hair, short beard, steady face. Undyed linen shirt, dark moss green waistcoat, long undyed apron, brown trousers and shoes. Holds a pewter jug in one hand and a wooden cup in the other. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "jug",
+    "cup"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed linen",
+    "dark brown",
+    "moss green",
+    "pewter grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "barman watches you calmly",
+    "names": [
+     "A barman watches you calmly"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A barman watches you calmly, while skilfully mixing a drink."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A calm, steady barman with brown hair and a short beard, deft-handed. Keep the Blacksmith body and dress it in a linen shirt, a dark waistcoat and an undyed apron. He holds a jug and a cup as if mixing a drink.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "91ccf2bdb907",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "watches you calmly, while skilfully mixing a drink",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room shows him skilfully mixing a drink. The Blacksmith body suits a sturdy townsman, so he needs only an apron and a jug and cup."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:barman-watches-you-calmly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "barman watches you calmly"
+ }
+}

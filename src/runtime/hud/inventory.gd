@@ -1,0 +1,1302 @@
+extends Node
+
+# The inventory: what the character wears and carries, in a window of its own -- the character with its slots around it,
+# a short account of who they are, what they carry, and what is in each container they wear or carry -- where items are
+# dragged to be worn, removed, put away, taken out or dropped. I, Character > Inventory in the menu, or the system strip's
+# Inventory opens it; I, Escape or its Close button closes it (F5 did too until 2026-10-01: the F keys are for play). I is
+# a letter taken from play because the user asked for it, as MUME players type "i" for their inventory; typed into the
+# command line it is still only typed, since a field that takes a key keeps it from the hotkeys.
+#
+# It joins the explorer as a feature (add_feature) and reads what MMapper publishes in the MMapper.Char package through
+# src/runtime/session/char_items.gd, which it registers as a feature of its own when nobody has yet. The window draws;
+# inventory_model.gd keeps what it shows and turns a drag into a MUME command; this sends the commands, and only while this
+# client drives the session. While it observes another client's session the window says so in one small line and sends nothing.
+#
+# It asks MUME for fresh listings itself, as src/runtime/features/collector.gd asks for descriptions, and as carefully: only while
+# driving, never while a password is being typed, never in a fight, and only when what it has is a few seconds old -- when the
+# window opens, and a moment after a drag, once MUME has had the command. Those requests are left out of the transcript.
+#
+# A fight does not interrupt the window (FEAT.25 decision 4): one must still get things out of the backpack or a pouch,
+# drop or wear them while fought. The moves the player asks for go out in a fight (may_send()); only the window's own
+# reads wait for the fight to end (may_speak()). Being attacked shows in the room info panel, which no window covers
+# (decision 13), not in the window.
+#
+# No move is forbidden in advance (decision 5): what the player asks is sent and MUME's Refusal is shown. A reply MMapper
+# cannot read yet (an `unknown` outcome with the game's lines) is shown as the game line that followed the command, and kept
+# in `unread_lines` and in user://unread_item_lines.txt, the lines to teach MMapper (decision 15).
+#
+# While the window is open the letters do not walk the character (a key pressed over it is not meant for the world); the
+# keypad still moves, flees and escapes, since a fight does not wait for the inventory to be closed.
+
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+const Operations = preload("res://src/runtime/hud/inventory_operations.gd")
+const Model = preload("res://src/runtime/hud/inventory_model.gd")
+const ItemExamine = preload("res://src/runtime/hud/item_examine.gd")
+const InventoryWindowScript = preload("res://src/runtime/hud/inventory_window.gd")
+const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
+## Where the replies MMapper could not read are kept, one per line: the command, a tab, the game's line.
+const UNREAD_PATH: String = UnreadLines.PATH
+## The most of them kept in memory.
+const UNREAD_KEPT: int = 50
+
+## How old a listing may be before opening the window asks for it again, in milliseconds.
+const STALE_MS: int = 5000
+const INVENTORY_POLL_MS: int = 10000
+## How long after a drag's command the listings are asked for, so that several drags in a row
+## are answered by one pair of listings.
+const REFRESH_DELAY_MS: int = 1200
+## The least time between two requests for the same listing.
+const ASK_GAP_MS: int = 3000
+## After this long a refresh still waiting for a moment to speak is dropped.
+const GIVE_UP_MS: int = 30000
+const OBSERVING: String = "Observing: another client drives this session, so nothing is moved from here."
+const OFFLINE: String = "Not connected to MMapper."
+
+## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before
+## _ready(). Null for a window standing on its own, which then wires nothing.
+var ctx: Contexts = null
+## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
+var bindings: InputBindings = InputBindings.as_shipped()
+var char_items: CharItemsScript
+var room_contents: RoomContentsScript
+var operations := Operations.new()
+var confirmed_mode: bool = false
+var separate_room_queries: bool = false
+var tracked_use: bool = false
+var item_actions: bool = false
+var pour_actions: bool = false
+## MMapper tracks `empty`, `recite` and `whet` too (itemCommands 7): the rest of 9.2's actions.
+var more_actions: bool = false
+var _received_item_pending: bool = false
+var _external_item_commands: Dictionary = {}
+var _delayed_action: bool = false
+var _inspect_action: bool = false
+var _operation_echo: bool = false
+var _operation_mutates: bool = false
+var _ground_operation: bool = false
+var _queued_move: Dictionary = {}
+## The gift waiting for MUME's answer (began_giving()): {what, to, copies}; empty for none.
+var _giving: Dictionary = {}
+var _queued_look: String = ""
+## Who asked for the queued look: AutoCommands.SOURCE_INVENTORY where the window did by itself, "" for Look in.
+var _queued_look_source: String = ""
+var _external_ground_pending: bool = false
+var _recovery_commands: Array[String] = []
+var _recovery_command: String = ""
+var _recovery_retry_ms: int = 0
+var _recovery_result: String = ""
+var _automatic_refresh_failed: bool = false
+var _room_key: String = ""
+var classifier: ItemClassifier = SessionReaders.bare_classifier()
+var model := Model.new(classifier)
+var window := InventoryWindowScript.new(classifier, model)
+## Examining a set of lock picks on pointing (FEAT.56): one quiet examine per listed row, its words on the row's card.
+var examine := ItemExamine.new()
+## The bag in the skills bar.
+var bag := Button.new()
+## What was sent since the explorer started, commands and requests alike, for the tests.
+var sent: Array[String] = []
+## The game lines that followed a command and that MMapper could not read, newest last: {command, text} (decision 15).
+var unread_lines: Array[Dictionary] = []
+## Whether unread lines are also written to UNREAD_PATH; the tests turn it off.
+var keep_unread_file: bool = true
+## The race table, for the race's body where the profile names none; read when the doll first wants a body.
+var _races: ProfileRacesScript = null
+var _last_command_ms: int = -1000000
+var _refresh_due_ms: int = 0
+var _asked_equipment_ms: int = -1000000
+var _asked_inventory_ms: int = -1000000
+var _asked_ground_ms: int = -1000000
+var _ground_ms: int = -1000000
+var _ground_dirty: bool = true
+## Containers a put or get went into or out of, to be looked into again with the listings.
+var _relook: Array[String] = []
+var _equipment_dirty: bool = true
+## The sale this window asked TradeState for, by its id, until it ends; "" for none.
+var _selling: String = ""
+
+func _init() -> void:
+	name = "Inventory"
+	add_to_group(&"one_dialog")
+	window.controller = self
+	window.closed.connect(close)
+	examine.may_speak = func() -> bool: return ctx != null and may_speak() and not operations.active and not choosing_items()
+	examine.ask = ask_quietly
+	examine.changed.connect(func(_key: String) -> void: window.refresh_own_card())
+	operations.command_requested.connect(func(command: String) -> void:
+		if not may_send():
+			operations.cancel("Session cannot accept inventory commands now.")
+			return
+		if _operation_mutates and command.get_slice(" ", 0) in ["wear", "wield", "hold", "remove"]:
+			_equipment_dirty = true
+		send(command, _operation_echo))
+	operations.completed.connect(func(status: String, message: String) -> void:
+		gift_settled(status, message)
+		if status != "observed":
+			_queued_move.clear()
+		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
+			note_unread(operations.last_command, str(operations.last_lines.back()))
+		if _operation_mutates or status != "observed":
+			window.say(message, HudStyle.WARNING if status != "observed" else HudStyle.TEXT)
+		if not _recovery_command.is_empty():
+			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
+				_recovery_commands.pop_front()
+				if _recovery_commands.is_empty():
+					window.say("State refreshed. " + _recovery_result)
+			else:
+				# A failed observation is not a reason to spam equipment forever. Leave the
+				# last observations visible, stop this cycle, and let the user retry explicitly.
+				_recovery_commands.clear()
+				_automatic_refresh_failed = true
+				_refresh_due_ms = 0
+				window.say("Refresh stopped: " + message + " Select a container and Examine to retry.", HudStyle.WARNING)
+			_recovery_command = ""
+			_recovery_retry_ms = Time.get_ticks_msec() + (0 if status == "observed" else STALE_MS)
+		elif _delayed_action and status != "observed":
+			_automatic_refresh_failed = true
+			_refresh_due_ms = 0
+			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.WARNING)
+		elif _operation_mutates:
+			schedule_recovery(message, _ground_operation, status in ["observed", "refused"])
+		elif status != "observed" and not _inspect_action:
+			_automatic_refresh_failed = true
+			_refresh_due_ms = 0
+			window.say("Refresh stopped: " + message + " Reopen Inventory or Examine to retry.", HudStyle.WARNING)
+		_inspect_action = false
+		_delayed_action = false
+		_operation_mutates = false
+		_ground_operation = false)
+
+func bind_contexts(contexts: Contexts) -> void:
+	ctx = contexts
+
+func use_classifier(shared: ItemClassifier) -> void: # the session's one table in place of the bare window's own
+	classifier = shared
+	model.classifier = shared
+	window.classifier = shared
+	window.doll.classifier = shared
+
+func _ready() -> void:
+	if ctx == null:
+		return
+	if ctx.session.readers != null:
+		window.item_stats = ctx.session.readers.stats()
+		use_classifier(ctx.session.readers.classifier())
+	char_items = ctx.session.readers.char_items
+	# The registry made it; it joins the explorer's features here (a host without add_feature() gets it as a plain child).
+	if char_items.get_parent() == null:
+		if ctx.ui.can_add_feature():
+			ctx.ui.add_feature(char_items)
+		else:
+			add_child(char_items)
+	if ctx.session.link != null:
+		char_items.listen(ctx.session.link)
+	bind(char_items)
+	bind_room()
+	# What examining an item showed is on its card in the window (ItemTooltip).
+	if ctx.session.collector != null:
+		window.item_database = ctx.session.collector.items
+	ctx.session.router().on_session_state(func(state: Dictionary) -> void:
+		confirmed_mode = int(state.get("itemCommands", 0)) >= 2
+		separate_room_queries = int(state.get("itemCommands", 0)) >= 3
+		tracked_use = int(state.get("itemCommands", 0)) >= 4
+		item_actions = int(state.get("itemCommands", 0)) >= 5
+		pour_actions = int(state.get("itemCommands", 0)) >= 6
+		more_actions = int(state.get("itemCommands", 0)) >= 7
+		if not ctx.session.gate.driving():
+			operations.cancel("Session control changed; remaining commands cancelled."))
+	if "--inventory" in OS.get_cmdline_user_args():
+		call_deferred("open")
+	var hud: Hud = ctx.ui.hud
+	if hud != null:
+		bindings = hud.bindings
+		# A tab of the one sheet (P7, FEAT.25), so the doll has room; never over the room info panel.
+		hud.add_sheet_page("Inventory", window, open, 20)
+		DialogStack.join(window, close)
+		hud.menu.registry.add_check(&"character.inventory", "Character", "Inventory", toggle, is_open, 20, "#window inventory")
+		# Round 4 (the user, 2026-10-11: "remove the inventory button near the log window"): the bag is built but no
+		# longer put in the bar beside the log; the inventory opens by I, Character › Inventory or the system strip.
+		# It stays the node's child, hidden, for what still reads it.
+		build_bag()
+		add_child(bag)
+## The normal window uses the same observed room and group data as the world view.
+func bind_room() -> void:
+	room_contents = ctx.session.readers.room_contents
+	room_contents.contents_changed.connect(refresh_room_ground)
+	refresh_room_ground(room_contents.server_id, room_contents.objects)
+	var chars: RoomChars = ctx.session.room_chars
+	chars.occupants_reset.connect(refresh_room_people)
+	chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: refresh_room_people())
+	chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: refresh_room_people())
+	chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: refresh_room_people())
+	var group: GroupState = ctx.session.group
+	group.group_reset.connect(refresh_room_people)
+	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_room_people())
+	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_room_people())
+	group.member_updated.connect(func(_id: int, _member: Dictionary, _changed: PackedStringArray) -> void: refresh_room_people())
+	ctx.session.router().on_position(func(position: Dictionary) -> void:
+		var key: String = MumeLink.room_token(position)
+		if key != _room_key:
+			operations.cancel("Room changed; remaining inventory commands cancelled.")
+			_room_key = key
+			_ground_dirty = true
+			_asked_ground_ms = Time.get_ticks_msec() # Allow the move’s own room display to arrive.
+			window.ground_items.clear()
+			window.ground_note.text = "Waiting for this room’s ground…"
+			window.refresh_ground())
+	refresh_room_people()
+
+func refresh_room_ground(_server_id: int, objects: Array) -> void:
+	_ground_ms = Time.get_ticks_msec()
+	_ground_dirty = false
+	window.ground_items.clear()
+	if room_contents != null and room_contents.seen:
+		for object: Dictionary in FixedObjects.new().without(objects):
+			var item: Dictionary = object.duplicate(true)
+			var label: Variant = item.get("name")
+			item["name"] = str(label) if label != null and not str(label).is_empty() else str(item.get("line", "Unknown item"))
+			item["text"] = str(item.get("line", item.name))
+			# An XML object name is usable as keyword evidence; a whole room sentence is not.
+			item["pickup_keyword"] = classifier.keyword(str(label), int(item.get("count", 1))) if label != null and not str(label).is_empty() else str(item.get("keyword", "") if item.get("keyword") != null else "")
+			window.ground_items.append(item)
+		window.ground_note.text = "Pick up to Inventory · drop carried items here" if not objects.is_empty() else "Nothing observed on the ground · drop carried items here"
+	else:
+		window.ground_note.text = "Ground is not visible"
+	window.refresh_ground()
+
+func refresh_room_people() -> void:
+	window.people.clear()
+	var chars: RoomChars = ctx.session.room_chars
+	var group: GroupState = ctx.session.group
+	var member_names: Array[String] = []
+	for member: Dictionary in group.members.values():
+		member_names.append(RoomChars.bare_name(member).to_lower())
+	for id: int in chars.order:
+		var mob: Dictionary = chars.occupants.get(id, {})
+		if mob.is_empty() or RoomChars.bare_name(mob).to_lower() == chars.own_name.to_lower():
+			continue
+		window.people.append({"id": str(id), "name": str(mob.get("name", "Someone")), "present": true,
+			"group": RoomChars.bare_name(mob).to_lower() in member_names,
+			"kind": "mob" if RoomChars.kind(mob) == RoomChars.TYPE_NPC else "player"})
+	window.refresh_people()
+
+## The lines of the card of one of the room's people, by Room.Chars id, as the 3D hover card has them
+## (HoverCard.describe()): name, what they are doing or fighting, what mobs.json says (not in Discovery mode),
+## when met; a group member's pools. Empty when the person is not known.
+func person_lines(id: String) -> Array[Dictionary]:
+	var chars: RoomChars = ctx.session.room_chars if ctx != null else null
+	if chars == null or not id.is_valid_int() or not chars.occupants.has(int(id)):
+		return []
+	var key: int = int(id)
+	var mob: Dictionary = chars.occupants[key]
+	var entry: Dictionary = {}
+	var figures: RoomOccupants = ctx.session.occupants
+	if not RoomChars.is_player(mob) and figures != null and figures.database != null:
+		entry = figures.database.entry(MobDatabase.key_of(str(mob.get("name", ""))))
+	var group: GroupState = ctx.session.group
+	var member: Dictionary = group.member_of(group.whose_figure(chars, key)) if group != null else {}
+	return HoverCard.describe(mob, entry, member, HoverCard.fighting_words(mob, chars), written_shown())
+
+## Whether what players wrote down goes on a person's card: not in Discovery mode, as on the hover card.
+func written_shown() -> bool:
+	var hud: Hud = ctx.ui.hud if ctx != null else null
+	if hud == null:
+		return true
+	for panel: Control in hud.side:
+		if panel is MobPanel:
+			return not (panel as MobPanel).discovery_mode
+	return true
+
+## Listens to what MMapper says the character wears and carries, starting from what is known.
+func bind(items: CharItemsScript) -> void:
+	char_items = items
+	items.equipment_changed.connect(func(listed: Array) -> void:
+		model.set_equipment(listed)
+		_equipment_dirty = false
+		refresh_if_open())
+	items.inventory_changed.connect(func(listed: Array) -> void:
+		model.set_inventory(listed)
+		refresh_if_open())
+	items.container_changed.connect(func(_key: String, listing: Dictionary) -> void:
+		model.set_container(listing)
+		refresh_if_open())
+	items.item_event.connect(on_item_event)
+	items.command_observed.connect(on_command_observed)
+	if items.equipment_known:
+		model.set_equipment(items.equipment)
+		_equipment_dirty = false
+	if items.inventory_known:
+		model.set_inventory(items.inventory)
+	for key: Variant in items.containers:
+		model.set_container(items.containers[key])
+
+func build_bag() -> void:
+	bag.name = "InventoryBag"
+	bag.flat = true
+	bag.icon = classifier.icon_texture("Bag")
+	bag.expand_icon = true
+	bag.custom_minimum_size = Vector2(26, 26)
+	if bag.icon == null:
+		bag.text = "Bag"
+		bag.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(bag)
+	bag.pressed.connect(toggle)
+	# Shown while a game is attached or something is known of what the character carries, so that
+	# the skills bar takes no room over the transcript while there is nothing to open.
+	bag.visible = false
+	bag.set_process(false)
+
+# -- Opening and closing ------------------------------------------------------------------------------
+
+func is_open() -> bool:
+	return window.visible
+
+func toggle() -> void:
+	if is_open():
+		close()
+	else:
+		open()
+
+func open() -> void:
+	_automatic_refresh_failed = false
+	# One dialog at a time (the user, 2026-10-16): the character sheet closes as the inventory opens.
+	if is_inside_tree():
+		for other: Node in get_tree().get_nodes_in_group(&"one_dialog"):
+			if other != self and other.has_method("is_open") and other.call("is_open"):
+				other.call("close")
+	if ctx != null:
+		# Dragging needs the pointer, which looking out of the character's eyes has taken.
+		if ctx.body.look != null and ctx.body.look.looking:
+			ctx.body.look.set_looking(false)
+		ctx.ui.end_peek()
+	window.visible = true
+	show_body()
+	window.refresh()
+	refresh_status()
+	if confirmed_mode and not operations.active:
+		schedule_recovery("Inventory opened.")
+		_recovery_retry_ms = 0
+	request_fresh()
+
+## Give mode for the figure `id` of the room (FEAT.58, the details dialog's Give): the window opens titled "Give to
+## <name>", a click on a carried item sends `give <item> <name>`, coins ask for an amount; Escape or Give again leaves
+## it (give_active(), leave_give()). Says whether it began.
+func enter_give(id: int) -> bool:
+	var mob: Dictionary = ctx.session.room_chars.occupants.get(id, {}) if ctx != null else {}
+	if mob.is_empty():
+		return false
+	var word: String = ctx.session.room_chars.exact_for(id)
+	if word.is_empty():
+		return false
+	open()
+	var purse: Dictionary = {}
+	if ctx.session.char_sheet != null:
+		for coin: String in window.COINS:
+			purse[coin] = int(ctx.session.char_sheet.value(coin) if ctx.session.char_sheet.value(coin) != null else 0)
+	window.enter_give({"id": id, "name": ExaminePopup.display_name(mob), "word": word}, purse)
+	if not window.give_item.is_connected(give_item):
+		window.give_item.connect(give_item)
+		window.give_coins.connect(give_coins)
+	return true
+
+## Whether give mode is on, and for whom: the figure's id, or -1.
+func give_active() -> int:
+	return int(window.give_to.get("id", -1)) if window.give_mode() else -1
+
+## A carried item clicked in give mode: `give <item> <name>`, the item named as a drag names it. A stack is given whole,
+## one `give` per copy, or `amount` of it where Shift asked (FEAT.25 decision 30; source's `members` and `amount`).
+func give_item(source: Dictionary) -> bool:
+	if not window.give_mode():
+		return false
+	var commands: Array[String] = commands_for(source, {"role": "give"}, source.get("members", []), int(source.get("amount", 1 << 20)))
+	if commands.is_empty():
+		window.say("Cannot tell which one to give; use `give` on the command line.")
+		return false
+	window.say(commands[0] + ("" if commands.size() == 1 else " (×%d)" % commands.size()))
+	var what: String = str(source.get("name", "it"))
+	return began_giving(perform_all(commands, source, {"role": "give"}), what, commands)
+
+## Coins chosen in give mode, `amount` of a kind: `give <n> <kind> <name>`.
+func give_coins(coin: String, amount: int) -> bool:
+	if not window.give_mode() or amount <= 0:
+		return false
+	var command: String = "give %d %s %s" % [amount, coin, str(window.give_to["word"])]
+	window.say(command)
+	return began_giving(perform(command), "%d %s" % [amount, coin], [command])
+
+## A gift that went shows on give mode's receipt (FEAT.433): pending until MUME confirms it where the bridge confirms
+## item commands (operations.completed: given(), given in part or refused, MUME's words), else only sent.
+func began_giving(went: bool, what: String, commands: Array) -> bool:
+	if not went:
+		return false
+	var to: String = str(window.give_to.get("name", ""))
+	if confirmed_mode and operations.active and _queued_move.is_empty():
+		_giving = {"what": what, "to": to, "copies": commands.size()}
+		window.give_receipt.pending("Giving %s to %s…" % [what, to])
+	else:
+		window.give_receipt.sent("Sent: %s" % ("; ".join(PackedStringArray(commands)) if commands.size() <= 2 else "%s (×%d)" % [commands[0], commands.size()]))
+	return true
+
+## The pending gift's outcome on give mode's receipt: all given, given in part (how many of how many), or refused, with
+## MUME's last line where it said one.
+func gift_settled(status: String, message: String) -> void:
+	if _giving.is_empty():
+		return
+	var gift: Dictionary = _giving
+	_giving = {}
+	var copies: int = int(gift["copies"])
+	var given: int = mini(operations.steps_done, copies)
+	if status == "observed":
+		window.give_receipt.done("Gave %s%s to %s." % [gift["what"], (" ×%d" % copies) if copies > 1 else "", gift["to"]])
+	elif given > 0:
+		window.give_receipt.partial("Gave %d of %d %s to %s — %s" % [given, copies, gift["what"], gift["to"], message])
+	else:
+		window.give_receipt.refused(message)
+
+# -- The lantern and its oil (FEAT.31) -------------------------------------------------------------------
+
+## The oil flask dropped on a lantern, or chosen in the chooser: `fill <N.lantern> <flask>`, both numbered as MUME
+## counts things worn and then carried (InventoryModel.worn_then_carried()), the lantern always with its number. MUME's
+## reply is not known yet: an outcome MMapper cannot read is shown as the game's line and kept to teach it (decision
+## 15). `lantern` is the chooser's entry (InventoryModel.lanterns()) or {role, index} of the lantern's row.
+func fill_lantern(flask: Dictionary, lantern: Dictionary) -> bool:
+	if not item_actions or not may_send() or operations.active:
+		window.say("Wait for the current command; filling requires the updated MMapper bridge.", HudStyle.WARNING)
+		return false
+	var into: String = str(lantern.get("target", ""))
+	if into.is_empty():
+		into = model.worn_then_carried(str(lantern.get("role", "")), int(lantern.get("index", -1)))
+	var from: String = model.worn_then_carried(str(flask.get("role", "")), int(flask.get("index", -1)))
+	if from.is_empty():
+		from = classifier.keyword(str(flask.get("name", "")))
+	from = from.trim_prefix("1.")
+	if into.is_empty() or from.is_empty():
+		window.say("Cannot tell which lantern or flask; use `fill` on the command line.", HudStyle.WARNING)
+		return false
+	_recovery_commands.clear()
+	_queued_look = ""
+	window.say("fill %s %s" % [into, from])
+	return dispatch("fill %s %s" % [into, from], true, true)
+
+## The grip of the weapon wielded: `wield 2` takes it in both hands, `wield 1` in one (MUME's help, wield.txt;
+## FEAT.25 decision 29). MUME decides whether the weapon allows it.
+func grip(hands: int) -> bool:
+	if hands not in [1, 2]:
+		return false
+	return perform("wield %d" % hands, {"role": "equipment"}, {"role": "equipment", "slot": "wielded"})
+
+# -- Offer and sell in a shop (FEAT.32) ---------------------------------------------------------------
+
+## The trading windows' feature (TradeWindows), if any; untyped, or its scripts and this one would wait on each other.
+func trade_windows() -> Node:
+	if ctx == null:
+		return null
+	for feature: Node in ctx.ui.features:
+		if feature.has_method("sell_carried") and feature.has_method("offer"):
+			return feature
+	return null
+
+## Whether the character stands in a shop (the room's MMapper flags): only there do carried things get Offer and Sell.
+func in_shop() -> bool:
+	var trade: Node = trade_windows()
+	return trade != null and bool(trade.call("in_shop"))
+
+## Offer, Mend or Resize of a carried thing: MMapper's shop.value, .mend, .resize (TradeWindows.ask_for_item(), FEAT.188);
+## carried_target() is its selector, "" for what is in a container or worn.
+func ask_keeper(verb: String, source: Dictionary) -> bool:
+	var what: String = carried_target(source)
+	window.say(verb + " " + what)
+	return trade_windows() != null and not what.is_empty() and bool(trade_windows().call("ask_for_item", "shop." + verb, what, func(line: String) -> void:
+		window.say(line)
+		window.refresh_storage()))
+
+## The keeper's verbs here for a carried thing: "mend", "resize" or none (TradeWindows.repair_verbs_of()).
+func repair_verbs(source: Dictionary) -> Array:
+	return trade_windows().call("repair_verbs_of", int(source.get("index", -1))) if trade_windows() != null and not carried_target(source).is_empty() else []
+
+func carried_target(source: Dictionary) -> String:
+	return classifier.target_in(model.inventory, int(source.get("index", -1))) if str(source.get("role", "")) == "inventory" else ""
+
+## What the keeper would give for the carried thing at `index`, as MMapper read the money of its last Offer, or "".
+func offer_line(index: int) -> String:
+	var copper: int = int(trade_windows().call("offer_copper", carried_target({"role": "inventory", "index": index}))) if trade_windows() != null else -1
+	return TradeState.money(copper) if copper >= 0 else ""
+
+## Sell: `sell <item>` for each copy, through MMapper's shop.sell (TradeWindows.sell_carried(), which the shop window's
+## Sell uses), last first; a stack's whole by a drag, `amount` of it where Shift asked, one from the menu.
+func sell_item(source: Dictionary) -> bool:
+	var trade: Node = trade_windows()
+	if trade == null or str(source.get("role", "")) != "inventory":
+		return false
+	var selectors: Array[String] = []
+	for copy: Dictionary in copies(source, source.get("members", []), int(source.get("amount", 1))):
+		selectors.append(str(copy["what"]))
+	if selectors.is_empty():
+		return false
+	var trade_state: Node = trade.get("state")
+	if not trade_state.is_connected("operation_changed", on_trade_operation):
+		trade_state.connect("operation_changed", on_trade_operation)
+	var id: String = str(trade.call("sell_carried", selectors))
+	if id.is_empty():
+		var why: String = str(trade_state.get("last_refusal"))
+		window.say(why if not why.is_empty() else "The shop cannot be asked now.", HudStyle.WARNING)
+		return false
+	window.say("sell " + selectors[0] + ("" if selectors.size() == 1 else " (×%d)" % selectors.size()))
+	_selling = id
+	return true
+
+## The sale this window asked for ended (MMapper.Trade.Operation): its line is said, and the listings are read again.
+func on_trade_operation(op: Dictionary) -> void:
+	if _selling.is_empty() or str(op.get("id", "")) != _selling or str(op.get("status", "")) not in ["done", "refused", "stopped", "failed", "cancelled"]:
+		return
+	_selling = ""
+	var text: String = str(op.get("text", "")) if op.get("text") != null else ""
+	if str(op.get("status", "")) != "done":
+		window.say(text if not text.is_empty() else "Sell: %s." % str(op.get("reason", op.get("status", ""))), HudStyle.WARNING)
+	elif not text.is_empty():
+		window.say(text)
+	_last_command_ms = Time.get_ticks_msec()
+	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
+	schedule_recovery("Sold.")
+
+func close() -> void:
+	window.visible = false
+	operations.cancel("Inventory closed; remaining commands cancelled.")
+	_recovery_commands.clear()
+	_recovery_command = ""
+	_queued_move.clear()
+	_relook.clear()
+	_queued_look = ""
+	_refresh_due_ms = 0
+
+## The doll's figure is the player's own body: the profile's model, or the race's first body for the class and sex
+## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()).
+func show_body() -> void:
+	window.doll.set_body(body_model(ctx.session.profile() if ctx != null else {}))
+
+func body_model(profile: Dictionary) -> String:
+	var model: String = str(profile.get("model", ""))
+	if not model.is_empty() and ResourceLoader.exists(model):
+		return model
+	if profile.is_empty():
+		return ""
+	if _races == null:
+		_races = ProfileRacesScript.new()
+	var bodies: PackedStringArray = _races.bodies(str(profile.get("race", "")), str(profile.get("class", "")), str(profile.get("sex", "")))
+	return bodies[0] if not bodies.is_empty() else ""
+
+func refresh_if_open() -> void:
+	if window.visible:
+		window.refresh()
+
+## The link dropped: nothing observed outlives it.
+func forget() -> void:
+	operations.cancel("Disconnected; remaining commands cancelled.")
+	confirmed_mode = false
+	separate_room_queries = false
+	tracked_use = false
+	pour_actions = false
+	more_actions = false
+	_received_item_pending = false
+	_external_item_commands.clear()
+	item_actions = false
+	_delayed_action = false
+	_ground_operation = false
+	_automatic_refresh_failed = false
+	_queued_look = ""
+	_queued_move.clear()
+	_external_ground_pending = false
+	_recovery_commands.clear()
+	_recovery_command = ""
+	_equipment_dirty = true
+	model.forget()
+	examine.forget()
+	window.ground_items.clear()
+	window.people.clear()
+	window.ground_note.text = "Waiting for room observations…"
+	_room_key = ""
+	_ground_dirty = true
+	_ground_ms = -1000000
+	_asked_ground_ms = -1000000
+	_relook.clear()
+	_refresh_due_ms = 0
+	window.shown_tab = ""
+	window.say("")
+	refresh_if_open()
+
+# -- Speaking to MUME ---------------------------------------------------------------------------------
+
+## Whether this client drives the session (the window's controller API: InventoryWindow asks it).
+func driving() -> bool:
+	return ctx != null and ctx.session.gate.driving()
+
+## Whether one of the window's own requests may go out now: the session's gate for automatic commands (no fight in
+## the room, quiet since the player's last command, FIX.714).
+func may_speak() -> bool:
+	return ctx != null and ctx.session.gate.auto_wait().is_empty()
+
+## Whether a move the player asked for may go out now: driving and echo on (no password being typed). A fight does
+## not hold it (decision 4).
+func may_send() -> bool:
+	# Also held while MMapper runs a trade this client asked for: a command between its steps would stop it.
+	return ctx != null and ctx.session.gate.why_not(SessionGate.SEND).is_empty()
+
+## The card's words of what examining this very row said (ItemTooltip's `own`, FEAT.56), or {} for an item not
+## examined on pointing. With `pointed`, the pointer has just come to rest on it: its examine is sent if it may go.
+func own_examine(cell: Control, pointed: bool) -> Dictionary:
+	var role: String = str(cell.role)
+	if role not in ["inventory", "equipment", "container"] or not ItemExamine.wanted(cell.info):
+		return {}
+	if not ItemExamine.worth_asking(role):
+		return {"where": "container"}
+	var items: Array = model._list_of(cell.source())
+	var index: int = int(cell.index)
+	if index < 0 or index >= items.size():
+		return {}
+	var item: Dictionary = items[index]
+	var key: String = ItemExamine.row_key(role, items, index)
+	var count: int = maxi(int(item.get("count", 1)), 1)
+	if pointed:
+		var word: String = classifier.keyword(str(item.get("name", "")), count)
+		var nth: int = classifier.nth_in(items, index, word)
+		examine.point(key, count, func(copy: int) -> String:
+			return "" if word.is_empty() else "examine %s.%s" % [role, ItemClassifier.target(word, nth + copy)])
+	return {"copies": examine.known(key), "count": count, "asking": examine.asking(key), "bonus": examine.pick_bonus}
+
+## One of the window's quiet reads (QuietRead, MMapper.Input.Quiet), said in the Log; whether it went as one. Never
+## the old typed way: its reply would print and never come back.
+func ask_quietly(text: String, on_reply: Callable) -> bool:
+	var reader: QuietRead = ctx.session.quiet if ctx != null else null
+	if reader == null or reader.quiet < 1:
+		return false
+	return reader.ask(text, on_reply, AutoCommands.SOURCE_INVENTORY) == QuietRead.Way.QUIET
+
+## Ground has its own source list; the personal inventory model does not contain it.
+func preview_command_for(source: Dictionary, target: Dictionary) -> String:
+	return command_for(source, target, true)
+
+func command_for(source: Dictionary, target: Dictionary, preview: bool = false) -> String:
+	if not preview and ((operations.active and _operation_mutates) or not _queued_move.is_empty()):
+		return ""
+	if source.get("role") != "ground":
+		if confirmed_mode and source.get("role") in ["container", "equipment"] and target.get("role") in ["container", "equipment"]:
+			if source.get("role") == target.get("role") and source.get("tab", "") == target.get("tab", ""):
+				return ""
+			return model.command_for(source, {"role": "inventory", "index": -1})
+		return model.command_for(source, target)
+	if target.get("role") != "inventory" or _ground_dirty:
+		return ""
+	var index: int = int(source.get("index", -1))
+	if index < 0 or index >= window.ground_items.size():
+		return ""
+	var what: String = ground_target(index)
+	return "" if what.is_empty() else "get " + what
+
+## What a command names the thing at `index` of the ground by: its keyword numbered among the things listed before
+## it that answer to it, in the order MUME lists the room ("2.corpse"), as MUME counts and as the carried grid and
+## the room card name theirs (FIX.29: with two corpses on the ground every Butcher went to the first). MMapper's own
+## target where it gave one; "" where no word is sure (no name from MUME, or a word no command takes). A stack of
+## identical things is named by its first, which is any of them.
+func ground_target(index: int) -> String:
+	if index < 0 or index >= window.ground_items.size():
+		return ""
+	var item: Dictionary = window.ground_items[index]
+	var said: Variant = item.get("target")
+	if said is String and not (said as String).is_empty() and not (said as String).contains(" "):
+		return said
+	var word: String = str(item.get("pickup_keyword", ""))
+	if word.is_empty() or not word.is_valid_identifier():
+		return ""
+	var place: int = 1
+	for other_index: int in range(index):
+		var other: Dictionary = window.ground_items[other_index]
+		if str(other.get("pickup_keyword", "")) == word or classifier.answers(str(other.get("name", "")), word):
+			place += maxi(int(other.get("count", 1)), 1)
+	return ItemClassifier.target(word, place)
+
+func pickup_hint(source: Dictionary) -> String:
+	if _ground_dirty:
+		return "Waiting for a fresh Ground listing before another pickup."
+	if command_for(source, {"role": "inventory"}).is_empty():
+		return "Ground target is unclear. Use get with an explicit keyword in the command line."
+	return "Drag to Inventory to pick up."
+
+## A quiet, rate-limited room observation. Never poll through a drag or a pending item move.
+func choosing_items() -> bool:
+	return window.context_menu.visible or window.bulk_dialog.visible or window.destination_dialog.visible or get_viewport().gui_is_dragging()
+
+func request_ground() -> bool:
+	var now: int = Time.get_ticks_msec()
+	if not window.visible or not _external_item_commands.is_empty() or _automatic_refresh_failed or not may_speak() or operations.active or not _recovery_commands.is_empty() or choosing_items():
+		return false
+	if now - _asked_ground_ms < ASK_GAP_MS:
+		return false
+	if not _ground_dirty and now - maxi(_ground_ms, _asked_ground_ms) < STALE_MS:
+		return false
+	if _refresh_due_ms > now:
+		return false
+	_asked_ground_ms = now
+	read(room_query())
+	return true
+
+## Carried objects can change through gifts or theft, without any UI operation.
+func request_inventory_poll() -> bool:
+	if not window.visible or not _external_item_commands.is_empty() or _automatic_refresh_failed or not may_speak() or operations.active or not _recovery_commands.is_empty() or choosing_items():
+		return false
+	var now: int = Time.get_ticks_msec()
+	if now - maxi(model.inventory_ms, _asked_inventory_ms) < INVENTORY_POLL_MS:
+		return false
+	_asked_inventory_ms = now
+	return read("inventory")
+
+## Sends one command a drag asked for. False, with the window saying why, when it cannot go.
+func perform(command: String, source: Dictionary = {}, target: Dictionary = {}) -> bool:
+	return perform_all([command], source, target)
+
+## Sends the commands of one move, in order: one for a single item, one per copy for a stack (commands_for(); MUME has
+## no count for things, only for coins). With the bridge's confirmations each waits for MUME's answer to the one
+## before, and the first that is not confirmed stops the rest. False, with the window saying why, when none can go.
+func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = {}) -> bool:
+	var command: String = str(commands[0]) if not commands.is_empty() else ""
+	if command.is_empty() or not may_send() or (operations.active and _operation_mutates) or not _queued_move.is_empty():
+		refresh_status()
+		return false
+	if operations.active:
+		if source.is_empty() or target.is_empty() or commands.size() > 1:
+			return false
+		# Finish the in-flight read, then give this explicit move priority over background reads.
+		_queued_move = {"command": command, "source": source.duplicate(true), "target": target.duplicate(true)}
+		window.say("Move queued until the current refresh finishes…")
+		return true
+	_recovery_commands.clear()
+	_recovery_command = ""
+	if confirmed_mode:
+		_relook.clear()
+	_ground_operation = source.get("role") == "ground" or target.get("role") in ["ground", "drop"]
+	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
+	var original: Dictionary = model.item_at(source).duplicate(true)
+	if confirmed_mode and source.get("role") in ["container", "equipment"] and target.get("role") in ["container", "equipment"]:
+		var destination: Dictionary = target.duplicate(true)
+		var destination_container: Dictionary = model.tab_of(str(target.get("tab", ""))).duplicate(true)
+		_operation_echo = true
+		_operation_mutates = true
+		operations.start([
+			func() -> Dictionary: return {"command": command, "verify": reply_matches.bind(original)},
+			func() -> Dictionary: return {"command": "equipment"},
+			func() -> Dictionary: return {"command": "inventory"},
+			func() -> Dictionary:
+				var matches: Array[int] = []
+				for i: int in range(model.inventory.size()):
+					if model.inventory[i].get("name") == original.get("name"):
+						matches.append(i)
+				if matches.size() != 1 or int(model.inventory[matches[0]].get("count", 1)) != 1:
+					return {"error": "Item is now carried, but cannot be uniquely identified. Choose it in Inventory to continue."}
+				if destination.get("role") == "container":
+					var candidates: Array = model.tabs.filter(func(tab: Dictionary) -> bool:
+						return tab.get("name") == destination_container.get("name") and tab.get("source") == destination_container.get("source"))
+					if candidates.size() != 1:
+						return {"error": "Destination container is no longer uniquely identifiable. Item remains in Inventory."}
+					destination["tab"] = candidates[0].id
+				return {"command": model.command_for({"role": "inventory", "index": matches[0]}, destination), "verify": reply_matches.bind(original)}
+		], Time.get_ticks_msec())
+	elif commands.size() > 1:
+		dispatch_all(commands, reply_matches.bind(original) if not original.is_empty() else Callable())
+	else:
+		dispatch(command, true, true, reply_matches.bind(original) if not original.is_empty() and not command.begins_with("get all ") and not command.begins_with("get all.") else Callable())
+	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
+		_ground_dirty = true
+	_last_command_ms = Time.get_ticks_msec()
+	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
+	for end: Dictionary in [source, target]:
+		if str(end.get("role", "")) == "container" and not str(end.get("tab", "")).is_empty():
+			if not str(end.tab) in _relook:
+				_relook.append(str(end.tab))
+	if command.begins_with("put ") and str(target.get("role", "")) == "inventory":
+		var tab_id: String = model.tab_for("inventory", int(target.get("index", -1)))
+		if not tab_id.is_empty() and not tab_id in _relook:
+			_relook.append(tab_id)
+	window.say("Waiting for MUME…" if confirmed_mode else "")
+	return true
+
+## Asks MUME what is in a tab's container, and sends the answer to that tab.
+func room_query() -> String:
+	return "examine" if separate_room_queries else "look"
+
+func container_query(selector: String) -> String:
+	return ("examine " if confirmed_mode else "look in ") + selector
+
+## `source`: the window's own look at a container tab opened with nothing listed (AutoCommands.SOURCE_INVENTORY,
+## said in the Log); "" for the player's Look in.
+func look_in(tab_id: String, source: String = "") -> bool:
+	_automatic_refresh_failed = false
+	var into: String = model.container_target(tab_id)
+	if into.is_empty():
+		return false
+	if not may_speak() or (operations.active and _operation_mutates):
+		refresh_status()
+		return false
+	if operations.active:
+		_queued_look = tab_id
+		_queued_look_source = source
+		return true
+	_recovery_commands.clear()
+	model.expect_look(tab_id)
+	var query: String = container_query(into)
+	if source.is_empty() or ctx == null:
+		dispatch(query, true)
+	else:
+		ctx.sink().send_auto_by(query, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(query, true))
+	return true
+
+## Asks for the equipment and the inventory where what is known is stale and a request may go
+## out. True when anything was asked.
+func request_fresh() -> bool:
+	if _automatic_refresh_failed or choosing_items() or not _external_item_commands.is_empty():
+		return false
+	if confirmed_mode and not _recovery_commands.is_empty():
+		return request_recovery()
+	if not may_speak() or operations.active:
+		return false
+	var now: int = Time.get_ticks_msec()
+	var asked: bool = false
+	if (_equipment_dirty or not model.equipment_known) and may_ask(_asked_equipment_ms, now):
+		read("equipment")
+		_asked_equipment_ms = now
+		asked = true
+		if confirmed_mode:
+			return true
+	if stale(model.inventory_ms, now) and may_ask(_asked_inventory_ms, now):
+		read("inventory")
+		_asked_inventory_ms = now
+		asked = true
+		if confirmed_mode:
+			return true
+	for tab_id: String in _relook.duplicate():
+		var into: String = model.container_target(tab_id)
+		if not into.is_empty():
+			model.expect_look(tab_id)
+			read(container_query(into))
+			asked = true
+			if confirmed_mode:
+				_relook.erase(tab_id)
+				return true
+	_relook.clear()
+	asked = request_ground() or asked
+	return asked
+
+## Whether a listing asked for at `asked_ms` may be asked for again: a few seconds later, or at
+## once when a command has gone out since, which the answer to the last request predates.
+func may_ask(asked_ms: int, now: int) -> bool:
+	return now - asked_ms >= ASK_GAP_MS or asked_ms < _last_command_ms
+
+## A listing is stale when none came, when it came before the last command, or when it is a
+## few seconds old.
+func stale(listed_ms: int, now: int) -> bool:
+	return listed_ms < 0 or listed_ms < _last_command_ms or now - listed_ms > STALE_MS
+
+## Reconciliation never replays the mutation and stops on the first failed query.
+func schedule_recovery(result: String = "", ground_operation: bool = false, _settled: bool = true) -> void:
+	_recovery_result = result
+	_automatic_refresh_failed = false
+	if not window.visible:
+		_recovery_commands.clear()
+		_refresh_due_ms = 0
+		return
+	_recovery_commands.clear()
+	if ground_operation:
+		_recovery_commands.append(room_query())
+	if _equipment_dirty or not model.equipment_known:
+		_recovery_commands.append("equipment")
+	_recovery_commands.append("inventory")
+	if not _relook.is_empty():
+		_recovery_commands.append("@containers")
+	if not ground_operation and result == "Inventory opened.":
+		_recovery_commands.append(room_query())
+	_recovery_retry_ms = Time.get_ticks_msec() + (0 if ground_operation else REFRESH_DELAY_MS)
+	_refresh_due_ms = 0
+
+func request_recovery() -> bool:
+	if not window.visible or not _external_item_commands.is_empty() or _recovery_commands.is_empty() or operations.active or not may_speak() or choosing_items() or Time.get_ticks_msec() < _recovery_retry_ms:
+		return false
+	if _recovery_commands[0] == "@containers":
+		_recovery_commands.pop_front()
+		# Resolve only affected container selectors after the fresh carried listing.
+		var queries: Array[String] = []
+		for tab_id: String in _relook:
+			var selector: String = model.container_target(tab_id)
+			if not selector.is_empty():
+				queries.append(container_query(selector))
+		_relook.clear()
+		_recovery_commands = queries + _recovery_commands
+	if _recovery_commands.is_empty():
+		return false
+	_recovery_command = _recovery_commands[0]
+	window.say("Refreshing state: " + _recovery_command + "…")
+	return read(_recovery_command)
+
+## A listing the window asks for by itself (stale, the poll, a refresh after a move, a gift): not echoed, and said in
+## the Log, "· inventory (auto: inventory window)" (FIX.213). Whether it went.
+func read(command: String) -> bool:
+	if ctx == null:
+		return dispatch(command, false)
+	return ctx.sink().send_auto_by(command, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(command, false))
+
+func dispatch(command: String, echo: bool, mutates: bool = false, verify: Callable = Callable()) -> bool:
+	if not confirmed_mode:
+		send(command, echo)
+		return true
+	if operations.active:
+		return false
+	if mutates and command.get_slice(" ", 0) in ["wear", "wield", "hold", "remove"]:
+		_equipment_dirty = true
+	if command == "inventory":
+		_received_item_pending = false
+		_asked_inventory_ms = Time.get_ticks_msec()
+	elif command == "equipment":
+		_asked_equipment_ms = Time.get_ticks_msec()
+	elif command == room_query():
+		_asked_ground_ms = Time.get_ticks_msec()
+	_operation_echo = echo
+	_operation_mutates = mutates
+	return operations.start([func() -> Dictionary: return {"command": command, "verify": verify}], Time.get_ticks_msec())
+
+## Several commands the player asked for at once (a stack's copies): echoed, each confirmed before the next goes where
+## the bridge confirms; sent one after another where it does not.
+func dispatch_all(commands: Array, verify: Callable = Callable()) -> bool:
+	if not confirmed_mode:
+		for command: Variant in commands:
+			send(str(command), true)
+		return true
+	if operations.active:
+		return false
+	_equipment_dirty = _equipment_dirty or str(commands[0]).get_slice(" ", 0) in ["wear", "wield", "hold", "remove"]
+	_operation_echo = true
+	_operation_mutates = true
+	var steps: Array = []
+	for command: Variant in commands:
+		var text: String = str(command)
+		steps.append(func() -> Dictionary: return {"command": text, "verify": verify})
+	return operations.start(steps, Time.get_ticks_msec())
+
+## The commands that move `amount` copies of the stack a drag started from (`source`: its row, `members` the rows the
+## window's Stacked view drew as that one row; FEAT.25 decision 30): one command per copy, as MUME counts nothing but
+## coins. Each copy is named by its own place in the listing, from the last to the first, so that every command still
+## names what it meant when those before it have moved their copy away; a grouped row's copies all answer to the
+## row's own place. [] where the move means nothing.
+func commands_for(source: Dictionary, target: Dictionary, members: Array, amount: int) -> Array[String]:
+	var result: Array[String] = []
+	for copy: Dictionary in copies(source, members, amount):
+		var command: String = ""
+		if str(target.get("role", "")) == "give":
+			command = "give %s %s" % [copy["what"], str(window.give_to.get("word", ""))] if window.give_mode() else ""
+		else:
+			var from: Dictionary = source.duplicate(true)
+			from["index"] = copy["index"]
+			command = command_for(from, target)
+		if command.is_empty():
+			return []
+		result.append(command)
+	return result
+
+## The copies a stack's move names, at most `amount`, last first: {index (the row), what (how a command names it)}.
+func copies(source: Dictionary, members: Array, amount: int) -> Array[Dictionary]:
+	var rows: Array = members.duplicate()
+	if rows.is_empty():
+		rows = [int(source.get("index", -1))]
+	rows.sort()
+	rows.reverse()
+	var role: String = str(source.get("role", ""))
+	var list: Array = window.ground_items if role == "ground" else model._list_of(source)
+	var result: Array[Dictionary] = []
+	for row: Variant in rows:
+		var index: int = int(row)
+		if index < 0 or index >= list.size():
+			continue
+		var what: String = ground_target(index) if role == "ground" else classifier.target_in(list, index)
+		if what.is_empty():
+			return []
+		for i: int in range(maxi(1, int((list[index] as Dictionary).get("count", 1)))):
+			if result.size() >= amount:
+				return result
+			result.append({"index": index, "what": what})
+	return result
+
+func reply_matches(event: Dictionary, expected: Dictionary) -> bool:
+	for reply: Dictionary in event.get("replies", []):
+		if str(reply.get("item", "")).to_lower() == str(expected.get("name", "")).to_lower():
+			return true
+	return false
+
+func use_item(source: Dictionary) -> bool:
+	if not tracked_use or not may_speak() or operations.active or not _recovery_commands.is_empty():
+		window.say("Wait for the current operation; Use requires the updated MMapper bridge.", HudStyle.WARNING)
+		return false
+	if source.get("role") not in ["inventory", "equipment"]:
+		return false
+	var item: Dictionary = model.item_at(source)
+	if item.is_empty() or (source.has("observed_item") and source.observed_item != item):
+		window.say("The item changed. Select it again.", HudStyle.WARNING)
+		return false
+	var selector: String = classifier.target_in(model._list_of(source), int(source.get("index", -1)))
+	if selector.is_empty():
+		return false
+	# Use can search worn and carried objects: qualify the location to avoid a namesake.
+	window.say("Waiting for MUME’s use response…")
+	return dispatch("use " + str(source.role) + "." + selector, true, true)
+
+## Single-object actions: the server decides suitability and supplies the outcome.
+func item_action(verb: String, source: Dictionary) -> bool:
+	if verb not in ["eat", "taste", "drink", "sip", "butcher", "scalp", "cook", "read", "consider", "light", "snuff", "fill", "open", "close", "lock", "unlock",
+			"empty", "recite", "whet", "pour_out"]:
+		return false
+	if not item_actions or not may_speak() or operations.active:
+		window.say("Wait for the current command; item actions require the updated MMapper bridge.", HudStyle.WARNING)
+		return false
+	var role: String = str(source.get("role", ""))
+	var selector: String = ""
+	if role == "ground":
+		if not window.can_transfer(source, {"role": "inventory"}, true):
+			return false
+		selector = command_for(source, {"role": "inventory"}, true).trim_prefix("get ")
+	elif role in ["inventory", "equipment"]:
+		var item: Dictionary = model.item_at(source)
+		if item.is_empty() or not source.has("observed_item") or source.observed_item != item:
+			return false
+		selector = classifier.target_in(model._list_of(source), int(source.get("index", -1)))
+	else:
+		window.say("Get the item into Inventory first.")
+		return false
+	if selector.is_empty():
+		return false
+	_recovery_commands.clear()
+	_queued_look = ""
+	_delayed_action = verb in ["butcher", "scalp", "cook", "recite", "whet"]
+	_ground_operation = role == "ground"
+	if verb in ["open", "close", "lock", "unlock"]:
+		var tab_id: String = model.tab_for(role, int(source.get("index", -1)))
+		if not tab_id.is_empty() and tab_id not in _relook:
+			_relook.append(tab_id)
+	var mutates: bool = verb not in ["read", "consider"]
+	_inspect_action = not mutates
+	var named: String = ("room" if role == "ground" else role) + "." + selector
+	match verb:
+		# The rest of 9.2's actions (MUME's help): `pour <vessel> out` empties a vessel; `whet` works on the weapon
+		# wielded, with a whetstone worn on the belt or held, whatever item the menu was opened on.
+		"pour_out":
+			return dispatch("pour %s out" % named, true, true)
+		"whet":
+			return dispatch("whet", true, true)
+	return dispatch(verb + " " + named, true, mutates)
+
+## Resolve only a current observed item. No free-form command fragments enter pouring.
+func liquid_selector(source: Dictionary) -> String:
+	var role: String = str(source.get("role", ""))
+	if role == "ground":
+		if not window.can_transfer(source, {"role": "inventory"}, true):
+			return ""
+		return "room." + command_for(source, {"role": "inventory"}, true).trim_prefix("get ")
+	if role not in ["inventory", "equipment"]:
+		return ""
+	var item: Dictionary = model.item_at(source)
+	if item.is_empty() or not source.has("observed_item") or source.observed_item != item:
+		return ""
+	var word: String = classifier.target_in(model._list_of(source), int(source.get("index", -1)))
+	return role + "." + word if not word.is_empty() else ""
+
+func pour_liquid(source: Dictionary, destination: Dictionary, room_water: bool = false) -> bool:
+	if not pour_actions or not may_speak() or operations.active:
+		window.say("Wait for the current command; pouring requires the updated MMapper bridge.", HudStyle.WARNING)
+		return false
+	var into: String = liquid_selector(destination)
+	var from: String = "water" if room_water else liquid_selector(source)
+	if into.is_empty() or from.is_empty() or from == into:
+		window.say("The source or destination changed. Select it again.", HudStyle.WARNING)
+		return false
+	_recovery_commands.clear()
+	_relook.clear()
+	return dispatch("pour " + from + " " + into, true, true)
+
+## Bulk retrieval is explicit; dragging a stack still retrieves one item.
+func get_all(tab_id: String, keyword: String = "") -> bool:
+	if not confirmed_mode or not may_speak() or operations.active or not _recovery_commands.is_empty():
+		return false
+	var into: String = model.container_target(tab_id)
+	if into.is_empty() or bool(model.contents_of(tab_id).get("closed", false)):
+		return false
+	var word: String = keyword.strip_edges().to_lower()
+	if not word.is_empty():
+		# One keyword or an explicit hyphenated conjunction; reject command separators.
+		if WordLists.compiled("^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$").search(word) == null:
+			window.say("Enter one keyword, such as flask, or keywords joined with hyphens.", HudStyle.WARNING)
+			return false
+	return perform("get all" + ("." + word if not word.is_empty() else "") + " " + into, {"role": "container", "tab": tab_id}, {"role": "inventory"})
+
+func cancel_operation() -> void:
+	operations.cancel()
+
+func open_container(tab_id: String) -> bool:
+	if not confirmed_mode:
+		return false
+	var into: String = model.container_target(tab_id)
+	if into.is_empty():
+		return false
+	return perform("open " + into, {"role": "container", "tab": tab_id})
+
+func send(text: String, echo: bool) -> void:
+	sent.append(text)
+	ctx.commands.send_to_mume(text, echo)
+
+## Keeps a game line MMapper could not read, which followed `command`, for teaching MMapper (decision 15): in
+## memory and, unless the tests turned it off, at the end of UNREAD_PATH.
+func note_unread(command: String, text: String) -> void:
+	if text.strip_edges().is_empty():
+		return
+	unread_lines.append({"command": command, "text": text})
+	while unread_lines.size() > UNREAD_KEPT:
+		unread_lines.pop_front()
+	if keep_unread_file:
+		UnreadLines.keep(command, text)
+
+## MUME answered a wear, remove, get, put, drop or give: the window follows at once, and a refusal
+## is said in its status line.
+func on_command_observed(event: Dictionary) -> void:
+	var owned: bool = operations.active
+	var id: String = str(event.get("id", ""))
+	if event.get("status") == "pending":
+		var our_pending: bool = owned and operations.bridge_id.is_empty() and str(event.get("command", "")).to_lower() == operations.command.to_lower()
+		if not our_pending and not id.is_empty():
+			_external_item_commands[id] = true
+	else:
+		_external_item_commands.erase(id)
+	if not owned and event.get("status") == "pending":
+		_external_ground_pending = false
+	operations.observe(event, Time.get_ticks_msec())
+	# Typed get/drop commands use the same fast path, but only once their prompt outcome
+	# arrives. An item line alone must not cause a refresh to overlap the command.
+	if not owned and _external_ground_pending and event.get("status") != "pending" and event.get("action") in ["get", "drop"]:
+		_external_ground_pending = false
+		schedule_recovery("Ground operation finished.", true, event.get("status") in ["observed", "refused"])
+
+func on_item_event(event: Dictionary) -> void:
+	if confirmed_mode and event.get("action") == "receive":
+		_received_item_pending = true
+		return
+	var ground_change: bool = event.get("action") == "drop" or (event.get("action") == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
+	if confirmed_mode and ground_change and not operations.active:
+		_external_ground_pending = true
+	# Includes commands typed in the terminal. Refusals also warrant a fresh room view.
+	if str(event.get("action", "")) in ["get", "drop", "refused"]:
+		_ground_dirty = true
+		_refresh_due_ms = Time.get_ticks_msec() + REFRESH_DELAY_MS
+	if str(event.get("action", "")) == "refused":
+		window.say(str(event.get("text", "")), HudStyle.WARNING)
+		return
+	if confirmed_mode:
+		_last_command_ms = Time.get_ticks_msec()
+		_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
+		if event.get("action") in ["wear", "remove", "wield", "hold"]:
+			_equipment_dirty = true
+		# Moving a container can renumber same-named tabs: invalidate, but load on demand.
+		if classifier.classify(str(event.get("item", ""))).container:
+			model.contents.clear()
+		else:
+			var container_name: String = str(event.get("container", "") if event.get("container") != null else "")
+			if not container_name.is_empty():
+				for tab: Dictionary in model.tabs:
+					if classifier.answers(container_name, str(tab.keyword)):
+						model.contents.erase(tab.id)
+						if tab.id not in _relook:
+							_relook.append(tab.id)
+		if not operations.active:
+			schedule_recovery("Item state changed outside this inventory operation.")
+		refresh_if_open()
+	elif model.apply_event(event):
+		refresh_if_open()
+
+## The window's one line about whether it can act.
+func refresh_status() -> void:
+	var why: String = ctx.sink().refusal() if ctx != null else CommandSink.NOT_CONNECTED
+	if why == CommandSink.NOT_CONNECTED:
+		window.say(OFFLINE)
+	elif why == CommandSink.OBSERVING:
+		window.say(OBSERVING, HudStyle.WARNING)
+	elif window.status.text == OBSERVING or window.status.text == OFFLINE:
+		window.say("")
+
+func _process(_delta: float) -> void:
+	if ctx == null:
+		return
+	window.show_operation(operations.active, maxi(0, operations.steps_total - operations.steps_done - 1))
+	operations.tick(Time.get_ticks_msec())
+	if operations.active and not may_send():
+		operations.cancel("Session unavailable; remaining commands cancelled.")
+	elif operations.active and not _operation_mutates and ctx.session.gate.fight_in_room():
+		# The window's own read waits for the fight to end; a move the player asked for goes on.
+		operations.cancel("Fighting: the window's refresh waits.")
+	var link: MumeLink = ctx.session.link
+	var attached: bool = link != null and link.is_open() and ctx.session.mume_upstream() == "connected"
+	if not window.visible or not _external_item_commands.is_empty():
+		return
+	if _received_item_pending and not _automatic_refresh_failed and not operations.active and may_speak() and not choosing_items():
+		# A gift is unsolicited; coalesce notifications and wait for the in-flight prompt.
+		# Existing targeted recovery may already include the necessary carried listing.
+		if "inventory" not in _recovery_commands:
+			read("inventory")
+	if not operations.active and not _queued_move.is_empty():
+		var queued: Dictionary = _queued_move
+		_queued_move = {}
+		_recovery_commands.clear()
+		_recovery_command = ""
+		var source: Dictionary = queued.source
+		source["kind"] = "mume_item"
+		if window.can_transfer(source, queued.target):
+			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
+		else:
+			window.say("The selected item changed during refresh. Select it again.", HudStyle.WARNING)
+	elif not operations.active and not _queued_look.is_empty():
+		var tab_id: String = _queued_look
+		_queued_look = ""
+		look_in(tab_id, _queued_look_source)
+	elif confirmed_mode and not _recovery_commands.is_empty():
+		request_recovery()
+	if window.visible:
+		window.sell_cell.visible = in_shop()
+		var busy: bool = operations.active or not _recovery_commands.is_empty()
+		window.bulk_button.disabled = busy or bool(model.contents_of(window.shown_tab).get("closed", false))
+		window.look_button.disabled = busy
+		refresh_status()
+		if _refresh_due_ms == 0:
+			# Poll only the room and carried inventory. Equipment and containers stay cached.
+			if not request_ground():
+				request_inventory_poll()
+	if not operations.active and _refresh_due_ms > 0 and Time.get_ticks_msec() >= _refresh_due_ms:
+		var now: int = Time.get_ticks_msec()
+		request_fresh()
+		# Done once each listing is fresh, or has been asked for since the last command.
+		var waiting: bool = (stale(model.equipment_ms, now) and _asked_equipment_ms < _last_command_ms) \
+			or (stale(model.inventory_ms, now) and _asked_inventory_ms < _last_command_ms) or not _relook.is_empty()
+		if not waiting or now - _last_command_ms > GIVE_UP_MS:
+			_refresh_due_ms = 0
+
+# -- Keys -----------------------------------------------------------------------------------------------
+
+## I opens and closes the window (the key table's "inventory"); while it is open Escape closes it (Close dialog, TODO
+## 9.7: CommandRunner.join_known() joins the window to DialogStack), and
+## the other letters stay off the world. The keypad is the explorer's, read before this.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or ctx == null:
+		return
+	if ctx.ui.pickers_open():
+		return
+	if ctx.ui.profile_open():
+		return
+	if bindings.is_bound_to(key, "#window inventory"):
+		toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if not is_open():
+		return
+	if DialogStack.swallows_letters(key):
+		get_viewport().set_input_as_handled()

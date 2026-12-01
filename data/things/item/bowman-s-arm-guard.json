@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A leather archer's forearm guard, a curved brown leather panel slightly tapered, hand-stitched border, two rows of small dull metal eyelets laced with a braided dark brown cord. Worn, scuffed leather. Laid flat, top view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "mid brown leather",
+    "dark brown cord",
+    "dull iron grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "worn",
+     "weight_words": "a few ounces"
+    },
+    "description": "Crafted from supple, full-grain leather, this classic arm guard offers dependable protection and timeless style. Two sets of metal eyelets and a braided cord allow for a precise, comfortable fit, while the hand-stitched construction ensures years of dependable wear.",
+    "flags": [
+     "+2 missile_ob",
+     "-1pb"
+    ],
+    "identify": "clothing",
+    "key": "bowman's arm guard",
+    "keywords": [
+     "armguard",
+     "bowman",
+     "wristband",
+     "arm",
+     "guard"
+    ],
+    "names": [
+     "a bowman's arm guard"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A curved rectangle of thick leather that wraps the inside of the forearm, slightly wider at the elbow end. Two rows of small metal eyelets run along the edges, laced across with a braided cord. Hand stitching runs around the border, and the leather is supple and darkened with wear.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cf1ba00b8fe8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "supple, full-grain leather",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.12,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names full-grain leather, two sets of metal eyelets, a braided cord and hand stitching. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowman-s-arm-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowman's arm guard"
+ }
+}

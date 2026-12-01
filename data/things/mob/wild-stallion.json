@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "guess",
+   "brief": "A wild stallion, side view, full body, plain background. Bay-brown coat, darker brown legs, tangled dark mane and long uncut tail, black hooves, no saddle or bridle, muscular neck, head raised and alert. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "run",
+    "rear",
+    "attack_kick"
+   ],
+   "colours": [
+    "bay brown",
+    "dark brown mane",
+    "black hooves",
+    "dun muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "wild stallion",
+    "names": [
+     "A wild stallion"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A strong, untamed stallion with a thick neck, a tangled mane and a long uncut tail. Change the white coat to a bay-brown with darker legs, and remove any saddle or harness. It carries its head high and moves warily, ready to bolt.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78738cd845db",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched horse body is right for a stallion, but a white coat reads as a tame riding horse. A wild bay coat with no tack suits the name better."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wild-stallion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wild stallion"
+ }
+}

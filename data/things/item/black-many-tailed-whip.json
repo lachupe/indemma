@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whip with a short black leather-wrapped handle and an iron pommel, five long black braided leather tails hanging in loose coils, each tail ending in a small curved hooked iron blade, dark matte finish, laid flat, top view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark iron grey",
+    "dull brown"
+   ],
+   "condition": "new",
+   "culture": "orcish",
+   "doubts": [
+    "Tails over thirty feet long cannot be shown at figure scale, so they are coiled and shortened to about two metres.",
+    "Its maker is unknown; orcish is a guess from its evil flags."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "very little",
+     "defending": "awful",
+     "speed": "fast",
+     "weapon_class": "whipping",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "Each tail of this vicious weapon is over thirty feet, ending with a cruel\ncurved blade. It appears designed to trap foes, and rend them while they\nstruggle in its coils.",
+    "flags": [
+     "Magic",
+     "Evil",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs spell"
+    ],
+    "identify": "whipping weapon",
+    "key": "black many-tailed whip",
+    "keywords": [
+     "whip",
+     "black",
+     "wweapon"
+    ],
+    "names": [
+     "the black many-tailed whip"
+    ],
+    "now": {},
+    "type": "Other Melee Weapons",
+    "weight": 234
+   },
+   "kit": "whip",
+   "look": "A short black leather-wrapped handle with an iron pommel, from which several long black braided tails hang in loose coils. Each tail ends in a small, cruel, curved iron blade like a hook. Hammered dark work, sinister and new.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29af94bc2791",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Each tail of this vicious weapon is over thirty feet, ending with a cruel\ncurved blade",
+   "shown": "in hand",
+   "size_m": [
+    2.0,
+    0.4,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives many very long tails each ending in a curved blade, which the plain whip kit does not show. It is an evil weapon, likely of servants of the Shadow. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-many-tailed-whip",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black many-tailed whip"
+ }
+}

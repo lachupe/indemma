@@ -1,0 +1,92 @@
+{
+ "prompt": "pr-1",
+ "place": "tunnel-of-sticky-webs-1091054",
+ "space": "space:tunnel-of-sticky-webs",
+ "bundle_hash": "6e6909fd698e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small natural tunnel behind a hidden crack in the grey cliffs of a verdant basin, choked with spider webs. From the entrance it runs east to a web-filled hole in the floor; below, a quivering web tunnel runs east into the mountain, turns south and ends in a tarantula's lair heaped with corpses.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10565879",
+   "name": "Tunnel of Sticky Webs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Large webs hang from the ceiling"
+  },
+  {
+   "key": "mume:15445135",
+   "name": "Sticky Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "web-filled hole in the cave floor"
+  },
+  {
+   "key": "mume:40034",
+   "name": "Tunnel of Quivering Webs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "mossy hole opens in the rock above"
+  },
+  {
+   "key": "mume:6614766",
+   "name": "Turn in a Sticky Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "as the tunnel deepens to the south"
+  },
+  {
+   "key": "mume:9921443",
+   "name": "Tarantula's Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:40034",
+   "exit": "up",
+   "to": "mume:15445135",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "mossy hole opens in the rock above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "web-filled hole in the cave floor",
+   "mossy hole opens in the rock above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10565879",
+   "exit": "north",
+   "to": "Verdant Basin under Grey Cliffs",
+   "what": "a hidden crack (fissures) in the cliff wall"
+  }
+ ],
+ "doubts": [
+  "How deep the hole between Sticky Tunnel and the Tunnel of Quivering Webs is is not said; drawn as one storey, a second look could make it deeper.",
+  "The Turn says the tunnel deepens to the south, which may mean the way to Tarantula's Lair slopes down rather than just going farther in; the lair is kept on the same level.",
+  "The walls are read as natural (a rocky hole, a rocky tube into the mountain) though spiders may have widened it; no room says hewn.",
+  "MMapper draws all five rooms on level 0 with the down exit as a step south; the text puts the quivering-web tunnel under a hole in the floor, so it should be drawn below Sticky Tunnel."
+ ]
+}

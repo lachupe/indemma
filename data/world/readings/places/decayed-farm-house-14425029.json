@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "decayed-farm-house-14425029",
+ "space": "space:decayed-farm-house",
+ "bundle_hash": "7a172b3c0515",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned, wrecked farmhouse on the north side of a crumbling farmyard on the Road to Tharbad. Inside, under dust and cobwebs, a hidden trapdoor in the floor leads down to a dusty old cellar, once a food store, where a shadowy haunt floats.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:12002102",
+   "name": "Decayed Farm House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The interior of the farmhouse"
+  },
+  {
+   "key": "mume:6600749",
+   "name": "Dusty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This cellar shows signs of decades"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6600749",
+   "exit": "up",
+   "to": "mume:12002102",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "This cellar shows signs of decades"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "This cellar shows signs of decades",
+   "hanging\nfrom the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12002102",
+   "exit": "south",
+   "to": "Farmyard",
+   "what": "the farmhouse's front door onto the farmyard"
+  }
+ ],
+ "doubts": [
+  "The cellar has walls laid by hands with bare earth behind them; the drawing should keep it directly under the farmhouse, not beside it as MMapper's sheet draws it (two cells west).",
+  "The way between house and cellar is a hidden trapdoor (door keywords hiddentrap/trapdoor), which neither room's text mentions; check whether a ladder or steps go down under it."
+ ]
+}

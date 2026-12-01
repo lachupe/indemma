@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small hunting knife laid flat, side view, plain background. It has a single-edged steel blade about the length of a hand that curves up at the tip, with a short serrated section on the back. The slim plain wooden handle has a small guard. Grey steel and light brown wood.",
+   "category": "weapon",
+   "colours": [
+    "grey steel",
+    "light brown wood"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The serrated back is too small to read on the dagger kit."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "curifil (?)",
+     "elven huntsman (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "satisfactory",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of ounces",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "The blade is about 5 inches long, curved at the tip. Along the back of the\nblade is a serrated portion, perhaps to cut bone.",
+    "flags": [
+     "Non-enchantable"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "hunting knife",
+    "keywords": [
+     "knife"
+    ],
+    "names": [
+     "a hunting knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 6
+   },
+   "kit": "dagger",
+   "look": "A short single-edged knife with a blade about 13 cm long that curves up at the tip. A short serrated stretch runs along the back of the blade. The plain wooden or bone handle has a small guard. It is a simple, slim tool.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "472d46d6d6a2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blade is about 5 inches long, curved at the tip.",
+   "shown": "at belt",
+   "size_m": [
+    0.25,
+    0.03,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "It is a small, plain knife, and the stock dagger kit shows it well enough at a figure's scale. Elven huntsmen carry it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hunting-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hunting knife"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round steel shield, front view, plain background. It has a slightly domed face and a plain grey steel rim. The face is painted matte black, with a long white hand in the centre, one finger pointing. Black, off-white and grey, new and clean.",
+   "category": "shield",
+   "colours": [
+    "black",
+    "off-white",
+    "grey steel"
+   ],
+   "condition": "new",
+   "culture": "isengard",
+   "doubts": [
+    "The direction of the pointing finger is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "average",
+     "weight_words": "one stone"
+    },
+    "description": "A large round shield made from an annealed steel alloy. Upon the shield is emblazoned a strange symbol on a black background: a long White Hand with one pointing finger.",
+    "identify": "shield",
+    "key": "isengard shield",
+    "keywords": [
+     "shield",
+     "metal",
+     "isengard",
+     "whitehand"
+    ],
+    "names": [
+     "an Isengard shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 602
+   },
+   "kit": "shield",
+   "look": "A large round steel shield with a slightly domed face and a plain rim. The face is painted black, and in its centre is a long white hand with one finger pointing. It is new and unmarked.",
+   "material": [
+    "steel",
+    "paint"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5122dfa7edae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long White Hand with one pointing finger",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.8,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a round steel shield bearing the White Hand on black. The device makes it distinct from the stock shield kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:isengard-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "isengard shield"
+ }
+}

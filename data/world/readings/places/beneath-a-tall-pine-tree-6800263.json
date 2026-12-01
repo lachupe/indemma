@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "beneath-a-tall-pine-tree-6800263",
+ "space": "space:beneath-a-tall-pine-tree",
+ "bundle_hash": "91a4add6a1fe",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A tall pine on the forest floor beside a deep bend of the Anduin, blocking the path north; a walker comes in from the oak forest to the south or up out of the river to the west, and can climb the trunk to a broad bough high in the tree, home to squirrels and other small creatures.",
+ "kind": "tree",
+ "rooms": [
+  {
+   "key": "mume:5991179",
+   "name": "Beneath a Tall Pine Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "is blocking the path to the north"
+  },
+  {
+   "key": "mume:9445646",
+   "name": "On a Bough of a Pine Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "call this lofty place home"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5991179",
+   "exit": "up",
+   "to": "mume:9445646",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Beneath a Tall Pine Tree"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Beneath a Tall Pine Tree",
+   "On a Bough of a Pine Tree",
+   "call this lofty place home"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5991179",
+   "exit": "south",
+   "to": "Forest of Oaks",
+   "what": "the forest path back south among oaks and elms"
+  },
+  {
+   "room": "mume:5991179",
+   "exit": "west",
+   "to": "Deep Bend in the River Anduin",
+   "what": "the riverbank onto the deep water of the Anduin"
+  }
+ ],
+ "doubts": [
+  "The bough's height is not given beyond 'this lofty place' and a tree that 'seems to nearly touch the sky'; check whether the climb should be drawn as a storey or as deep.",
+  "The bough is a perch in the tree's crown, not ground: the drawing should put it in the pine directly over the foot room, not as a raised house or terrace beside it as the found layer and MMapper's sheet (two cells west, level 1) suggest."
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "prompt": "pr-1",
+ "place": "a-green-pasture-9089232",
+ "space": "space:a-green-pasture",
+ "bundle_hash": "c8b55bdde115",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A fenced farm pasture with a part-roofed livestock shelter and a manure heap, all under the open sky. It is entered through a hidden gap from the barn yard to the north, or through a thorny rose thicket behind the shelter that opens by a hidden door.",
+ "kind": "pasture",
+ "rooms": [
+  {
+   "key": "mume:11935825",
+   "name": "By a Shelter",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A fence prevents animals"
+  },
+  {
+   "key": "mume:3509834",
+   "name": "A Green Pasture",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grass here is short"
+  },
+  {
+   "key": "fp:f77b87ae4528",
+   "name": "A Wild Bush behind a Shelter",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Very dense bushes have grown large"
+  },
+  {
+   "key": "mume:4714288",
+   "name": "A Green Pasture",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Grass grows in a variety of shades"
+  },
+  {
+   "key": "fp:e4e5dcc13c41",
+   "name": "Thorny Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large rose-bushes have grown inmidst"
+  },
+  {
+   "key": "mume:15739196",
+   "name": "By a Manure Pile",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Steaming piles of manure have been heaped"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "flag:LIT"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11935825",
+   "exit": "north",
+   "to": "Outside a Barn",
+   "what": "a hidden gap in the livestock fence beside the barn"
+  },
+  {
+   "room": "fp:e4e5dcc13c41",
+   "exit": "west",
+   "to": "Dense Bushes behind a House",
+   "what": "a hidden way through the rose bushes"
+  }
+ ],
+ "doubts": [
+  "The mm map puts the two bush rooms on level 1, but no text says they climb; read as level ground.",
+  "By a Shelter has a partial roof over the trough, but the room is mostly open yard, so it is read as open sky."
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:wagon-of-stones",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4028956,
+   "file": "Meshy_AI_Wagon_of_Stones_1011000217_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Wagon_Stones.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-wagon-of-stones",
+   "md5": "f3782da73fd6ca681cc7dd850de9afdf",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A dark wooden wagon heaped with rough stone, no horse: stands behind a quarry's or a mason's yard's blocks (`stone_blocks`, rule trade-mason), 2.4 long. 10,054 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A small cheerful mongrel dog, side view, under two feet long, white coat with tan brown and black patches, solid white feet, black ring around left eye, pink tongue out, tail raised and wagging, low-poly, muted earthy colours, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sit",
+    "tail_wag"
+   ],
+   "colours": [
+    "off-white",
+    "tan brown",
+    "soot black",
+    "dusky pink"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "little dog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The little dog is less than two feet in length. From the solid white on his feet to the black ring around his left eye,\nhis furry white coat is covered with colourful spots. His pink tongue sticks out, and his tail wags happily.",
+     "kind": "multipede",
+     "level": "0",
+     "sex": "male"
+    },
+    "names": [
+     "A little dog",
+     "a little dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A little dog is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Bree",
+     "Fornost",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "Use the dog body scaled down to a small terrier-like mongrel under two feet long. Give it a white coat with patches in muted brown, tan and black, solid white feet, and a black ring around the left eye. It has a pink tongue out and a wagging tail, and it bounces cheerfully.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "05e98a572aac",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "his furry white coat is covered with colourful spots",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The husky body works as a dog but must be scaled to under two feet and recoloured to the spotted white coat the description gives. The 'colourful' spots are toned to muted browns and black."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:little-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "little dog"
+ }
+}

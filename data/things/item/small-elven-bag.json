@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round drawstring pouch sewn from patches of soft leather in several shades of brown, one patch with fine silver thread embroidery of small household objects, soft cord drawstring, glimpse of green fabric lining at the mouth, side view, plain background",
+   "category": "container",
+   "colours": [
+    "mixed browns",
+    "dull silver",
+    "muted green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The bag is round and measures one and a half handspan in diameter. It is made\nof various patches of soft leather, all coloured in different shades of brown.\nOn one of the patches there are some fine silvery stitchings, depicting various\nitems of everyday use. The bag is attached to a strong but soft string, which\ncan be used to close it or to wear it on a belt. The inside of the bag is made\nof green fabric which seems to shimmer slightly. It almost feels as if\nsomething invisible was moving within.",
+    "flags": [
+     "Closeable",
+     "Magic",
+     "Enchanted",
+     "Nosell",
+     "Provides unlimited food and water"
+    ],
+    "identify": "container",
+    "key": "small elven bag",
+    "keywords": [
+     "bag",
+     "elven",
+     "small"
+    ],
+    "names": [
+     "a small elven bag"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A round pouch about 0.3 m across, sewn from patches of soft leather in different shades of brown. One patch carries fine silvery stitching showing small everyday objects. A soft drawstring closes the mouth and ties it to a belt, and green fabric lines the inside.",
+   "material": [
+    "leather",
+    "silver thread",
+    "fabric"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0e2afce00778",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bag is round and measures one and a half handspan in diameter",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.3,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives its round shape, size, brown leather patches, silver stitching, drawstring for the belt and green lining. The shimmer is magic and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-elven-bag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small elven bag"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A smoked salted mutton chop, rounded meat with thick pale fat rim, short curved pale rib bone along one side, dark brown dry crust, faint salt dusting, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "red-brown",
+    "pale fat-cream",
+    "bone white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cut is not stated; a chop with bone is assumed so it reads as mutton."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured mutton",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "ram-meat",
+     "mutton"
+    ],
+    "names": [
+     "a piece of smoked, cured mutton"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A mutton chop-shaped piece with a curved rib bone along one side and a thick rim of fat. The smoked crust is dark brown and dry from salting. It is rounded and fatty.",
+   "material": [
+    "meat",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8984e672744b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The surface comes from the text; mutton implies a fatty cut, shown here as a chop with bone. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-mutton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured mutton"
+ }
+}

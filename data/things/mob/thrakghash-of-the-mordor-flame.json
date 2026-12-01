@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A gaunt old orc shaman, full body, neutral A-pose, wrinkled swart grey skin, sly face, ragged soot-black hooded robe, strings of small bones and teeth, rope belt, crooked wooden staff, low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "crooked staff"
+   ],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "soot black",
+    "ash grey",
+    "bone white",
+    "dried blood red"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "His race is not given; he is taken to be an orc from his notable record."
+   ],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "key": "thrakghash of the mordor flame",
+    "names": [
+     "Thrakghash of the Mordor Flame"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable thrakghash",
+     "model": "standout7/orc/Bone_Whittler.fbx",
+     "notable": {
+      "archetype": "orc",
+      "models": [
+       "res://assets/creatures/standout7/orc/Bone_Whittler.fbx"
+      ],
+      "role": "guildmaster",
+      "title": "Thrakghash"
+     }
+    },
+    "room": [
+     "Thrakghash of the Mordor Flame waits here, ready to teach his malevolent magic."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "An old, gaunt orc sorcerer in a ragged dark robe hung with bone charms. Swart wrinkled skin and a sly, cruel face. He carries a crooked staff and stands at ease, a teacher of dark craft. No flame or glow is modelled.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e7f22cadb7c5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "ready to teach his malevolent magic",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a hand-chosen guildmaster on the Bone Whittler model, which suits a malevolent orc teacher of magic. The 'Mordor Flame' is only a title, so no fire is drawn."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thrakghash-of-the-mordor-flame",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thrakghash of the mordor flame"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "An old iron key lying flat on a plain background, top view: round ring bow, long round shank, simple toothed bit, pitted dark grey metal with rust brown patches, plain and heavy.",
+   "category": "other",
+   "colours": [
+    "dark iron grey",
+    "rust brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the key's metal, so iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A ghostlike aura surrounds this key which looks very old and ancient.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "ancient key",
+    "keywords": [
+     "key",
+     "ancient"
+    ],
+    "names": [
+     "an ancient key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "An old heavy key with a ring bow, a long round shank and a simple toothed bit. The metal is pitted and darkened with great age. The ghostly aura is left to the client and not modelled.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f57e3b688b77",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looks very old and ancient",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text only says it is very old and ancient, so a plain aged key fits. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient key"
+ }
+}

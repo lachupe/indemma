@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless close-fitting vest of fine orange silk with a soft sheen, small buttons down the front, plain cut, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "orange",
+    "dark amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and fastenings are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "orange vest",
+    "keywords": [
+     "vest",
+     "orange"
+    ],
+    "names": [
+     "an orange vest"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, close-fitting vest of fine silk, buttoned down the front. It is well made but seasoned with age.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7d717612c658",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is fine, expensive silk. The game calls it seasoned and hard to mend."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange vest"
+ }
+}

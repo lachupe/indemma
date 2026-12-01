@@ -1,0 +1,37 @@
+{
+	"_comment": "Weathertop's whole crown as one model (2026-11-11, docs/image-batches/2026-11-11-amon-sul-crown.md block 2, render b): the ring, four arched gateways, tiers, burnt cairn, flagstone floor on a deep rock drum. For the crown room 4951 in place of the amonsul_ pieces (FEAT.137 T2 trial; FEAT.230 model seats). Pack assets/props/meshy-amonsul beside the batch of 2026-11-07, prefix amonsul_. Stood by hand only: no prop kinds. Finished smooth at 1024, never decimated (the soft cap: 8,099 triangles, the user 2026-11-11).",
+	"kit": "amonsul-crown",
+	"culture": "general",
+	"dest": "assets/props/meshy-amonsul",
+	"piece_prefix": "amonsul_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-amonsul-crown-2026-11-11",
+		"name": "Meshy AI: Weathertop's whole crown as one model (2026-11-11)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, 8,000 triangles asked) from a picture the user made in ChatGPT from Indemma's prompt",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-11",
+		"notes": [
+			"15 credits (2026-11-11): 1 x meshy-t2.5 image-to-3D; job keep/meshy/amon-sul-crown-whole; picture things/building/amon-sul-crown-whole (renders 1, b2, b3 kept as -reject-*); 8,099 triangles, never decimated."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Crown_Whole",
+			"piece": "crown_whole",
+			"what": "Weathertop's whole crown: a round ruin on a deep rock drum, flagstone floor, ring wall with four arched gateways, low tiers, a burnt cairn in the middle; 14.4 across, 5.9 tall",
+			"source_file": {"path": "amon-sul-crown-whole/model.glb", "name": "model.glb", "md5": "ff132a429b95880994e0d5660cf8009e", "time": "2026-11-11T00:10:52Z", "bytes": 3935352},
+			"tris": 10000,
+			"metallic": 0,
+			"height": 5.9,
+			"gem": {"size": [14.3244, 14.0309], "floor": 2.38, "sink": 1.9, "doors": [0, 90, 180, 270], "spots": {"top": [0.0, 2.38, 0.0]}},
+			"gem_note": "FEAT.287: the gem block written by hand 2026-11-15 from the installed measures (width, depth) and the hand seat it replaces (rules.json amon_sul_crown_whole: flagstones 2.36 over the drum bottom, drum let 1.9 into the land, four gateways on the four bearings); floor read from the model by tests/gem_stand_smoke.gd 2026-11-15: 2.38, not the seat's 2.36"
+		}
+	}
+}

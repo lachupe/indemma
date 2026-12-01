@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long broad straight sword with a pale white steel blade tapering gently to a point, fine engraved letters along a central groove, a slender plain crossguard in grey silver, a dark brown leather-wrapped grip, a simple rounded pommel, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "pale white steel",
+    "grey silver",
+    "dark brown leather"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The hilt is not described, so its form is guessed in the plain elven style."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "mend": "starting to look difficult to mend",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 11.2,
+    "description": "The metal of this sword is white, cold to the touch and yet oddly reassuring.\nThe runes on the blade are easily recognisable: this weapon was forged by the\nhighest skilled elves, with the purpose of vanquishing the foul powers of evil.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Bless",
+     "Anti-evil",
+     "Nosell",
+     "Eff vs orc/troll/spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "broad elven blade",
+    "keywords": [
+     "blade",
+     "sword",
+     "ancient",
+     "Beater",
+     "Glamdring",
+     "Foe-hammer",
+     "sweapon"
+    ],
+    "names": [
+     "the broad Elven blade"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A long, broad, straight elven sword with a pale white blade that tapers gently to a point. Fine runes are cut along the fuller and do not shine. It has a slender crossguard, a leather-wrapped grip and a plain rounded pommel. The blade is very old but kept flawless.",
+   "material": [
+    "steel",
+    "leather",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b8fd2639c20",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal of this sword is white",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.16,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is a famous named blade (its keywords include Glamdring and Foe-hammer): broad, of white metal, with elven runes. It deserves its own model rather than the stock sword. Its glow is left to the client's effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broad-elven-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broad elven blade"
+ }
+}

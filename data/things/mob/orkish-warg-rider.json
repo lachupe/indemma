@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Stocky orc with dark grey skin and fangs, black iron scale over a dark leather jerkin, grey fur mantle on the shoulders, leather riding boots, curved sword in one hand, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "curved sword"
+   ],
+   "clips": [
+    "ride",
+    "attack_slash"
+   ],
+   "colours": [
+    "dull black iron",
+    "dark leather",
+    "grey wolf fur",
+    "swart grey"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "It is unclear whether the warg is drawn as part of this mob or as a separate mount.",
+    "Ohurk-Uai may mean the Uruk-hai, which would call for a taller uruk body."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "orkish warg-rider",
+    "names": [
+     "An orkish warg-rider"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A warg-rider of the Ohurk-Uai is here, grunting at you."
+    ],
+    "side": "shadow"
+   },
+   "look": "A hard, swart orc in a dark leather jerkin and black iron scale, with fur over its shoulders and a curved blade at its side. It grunts and snarls and is posed to ride a warg. The meshy orc warrior body is kept, with riding gear and furs added.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0609864171c4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A warg-rider of the Ohurk-Uai is here, grunting at you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room text names it a warg-rider of the Ohurk-Uai, so the current orc warrior body is kept and given riding gear and furs."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-warg-rider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish warg-rider"
+ }
+}

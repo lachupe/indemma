@@ -1,0 +1,662 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# SideDraw draws what the bake placed (borders design 2026-11-03 sections 7-10, slice P1.6, FEAT.67). Rules, not map state:
+#   T4  the draw code has no per-room branch (its source names no room, view or edge key) and one edge's pieces come from one record;
+#       the old deciders of RoomSides.build_side() carry the `baked` guard on every branch the bake now covers;
+#   draw  a tile of the file becomes one MultiMesh a mesh, every closed course's piece drawn once, an opening's none, every pose finite and
+#         standing inside its tile's reach, small meshes with a visibility range but none on a piece the bake keeps far (FIX.505: the
+#         record's CLOSES_BIT);
+#   T7  (the plan, sides.json) every entrance is one record at one point, seen from both faces, and an entrance's edge is not a closed
+#       course for SidePieces.of() (it excludes every edge whose kind is not closed or void);
+#   frame  pieces stand inside the world (finite), their footprint and height positive;
+#   kits  (S3.3 B1) every kit module the file names is in its `kits` table and loads the kit's own mesh, the table's width and height are the
+#         mesh's (what the bake stretched it by), a mirrored module is a mesh of its own with a positive scale, an edge's modules stand under
+#         one node in the palette's material, kit_drawn() names the edge, and the fade makes them see-through and back (synthetic file).
+#         A mirrored wall look keeps its front faces, built in code with no index or a model (FIX.516).
+#   inside  (MAPEDIT.971) a kit edge the header lists `inside_only` (a building model's kit wall) shows only while the body stands in one of
+#         its building's rooms, built or followed on a room change, and never fades while hidden.
+#
+#   ./run.sh --headless --script tests/side_draw_smoke.gd
+
+var failed: bool = false
+
+func run() -> void:
+	var pieces := SidePieces.new()
+	if not FileAccess.file_exists(BakeFolder.named("side_pieces.bin")):
+		skip("data/world/side_pieces.bin is not in this checkout")
+		return
+	check(pieces.read(), "the file reads: " + pieces.reason)
+	if not pieces.loaded:
+		end_test(1)
+		return
+	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
+	# MAPEDIT.407: a thicket that closes its side draws the dense model, never the open one the eye sees through; one that closes nothing keeps
+	# its place's pick
+	if SideDraw.modelled("thicket") and NatureKit.has(str(SideDraw.models_of("thicket")[SideDraw.CLOSED_MODEL["thicket"]])):
+		for at: int in range(16):
+			check(SideDraw.variant_of("thicket", at, at * 3.7, at * 1.3, true) == "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]),
+				"a closing thicket draws the dense model (%d)" % at)
+	# FIX.554: a wall look's parapet box as the bake writes it (side_kits.table(): the look and its piece, no file) is drawn in the piece's stone
+	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
+	# No fallback box in the world: every mesh the file names has a stand-in or a model, and one given a model draws it installed, not
+	# the plain box (trial 8: a notch lip drawn as untextured boxes the user called "totally broken").
+	for mesh_name: String in pieces.meshes:
+		if SideKitDraw.is_kit(mesh_name):
+			check_kit_mesh(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
+			continue
+		check(SideDraw.KIND_OF.has(mesh_name), "the file's mesh %s has a stand-in in SideDraw.KIND_OF" % mesh_name)
+		if not SideDraw.model_of(mesh_name).is_empty():
+			check(SideDraw.modelled(mesh_name), "%s draws its model %s, installed, not a fallback" % [mesh_name, SideDraw.model_of(mesh_name)])
+	var total: int = 0
+	for tile: Vector2i in pieces.tiles:
+		total += pieces.tiles[tile].y
+	for tile: Vector4i in pieces.frame_tiles:
+		total += pieces.frame_tiles[tile].y
+	check(total == pieces.count, "the tiles hold every piece once")
+	# MAPEDIT.523: an edge the bake draws has a piece, or nothing is meant to stand on it (the raised land closes it, a city's interface);
+	# an empty edge counted drawn stood the old builders down and left the side bare (Dead End 120445). Another drawer's (`held`, S4 K2: a twin
+	# edge's pieces on the same line, a town wall) is not bare.
+	var holds := PackedByteArray()
+	holds.resize(pieces.edges.size())
+	for at: int in range(pieces.count):
+		holds[pieces.data.decode_u32(at * SidePieces.RECORD + 17)] = 1
+	var bare: Array[String] = []
+	for key: String in pieces.edge_index:
+		var edge: int = pieces.edge_index[key]
+		if pieces.closed[edge] == 1 and holds[edge] == 0 and not pieces.interface.has(key) and not pieces.land_edges.has(key) and not pieces.held.has(key):
+			bare.append(key)
+	check(bare.is_empty(), "every edge the bake draws holds a piece or is the land's, an interface's or held by another drawer (%d bare): %s" % [bare.size(), bare.slice(0, 6)])
+	# T4: no per-room branch in the draw.
+	var source: String = FileAccess.get_file_as_string("res://src/runtime/world/side_draw.gd")
+	var code: PackedStringArray = []
+	for line: String in source.split("\n"):
+		if not line.strip_edges().begins_with("##") and not line.strip_edges().begins_with("#"):
+			code.append(line.get_slice(" # ", 0))
+	var body: String = "\n".join(code)
+	for word: String in ["MapRoomView", "room_id", ".draws(", "edge_index", "\"edge\"", "catalogue.rooms[", "RoomSides"]:
+		check(not body.contains(word), "side_draw.gd names no room or edge (T4): " + word)
+	# Draw the densest tile.
+	var best := Vector2i.ZERO
+	var most: int = -1
+	for tile: Vector2i in pieces.tiles:
+		if pieces.tiles[tile].y > most:
+			most = pieces.tiles[tile].y
+			best = tile
+	var draw := SideDraw.new()
+	draw.pieces = pieces
+	# FIX.396: a wall's stone is the made-here block: unit long, its depth BLOCK_DEPTH, unit tall on y 0, normals unit and finite.
+	var stone: Mesh = draw.mesh_of("block")
+	check(stone != null and stone.get_surface_count() == 1, "the block mesh is made")
+	if stone != null:
+		var box: AABB = stone.get_aabb()
+		check(absf(box.size.x - 1.0) < 0.2 and absf(box.size.z - SideDraw.BLOCK_DEPTH) < 0.2 and absf(box.size.y - 1.0) < 0.2 and absf(box.position.y) < 0.1, "the block stands on y 0, about 1 x 1 x BLOCK_DEPTH: " + str(box))
+		var normals: PackedVector3Array = stone.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		var sound: bool = not normals.is_empty()
+		for n: Vector3 in normals:
+			sound = sound and n.is_finite() and absf(n.length() - 1.0) < 0.01
+		check(sound, "the block's normals are unit")
+	draw.build_tile(SideDraw.key_of(best))
+	var expected: int = 0
+	var span: Vector2i = pieces.tiles[best]
+	var closing: int = 0
+	for at: int in range(span.x, span.x + span.y):
+		var one: Dictionary = pieces.piece(best, at)
+		if pieces.draws(str(one["edge"])):
+			expected += 1
+			closing += 1 if bool(one["closes"]) and str(one["mesh"]) in SideDraw.SMALL else 0
+	check(draw.built.has(SideDraw.key_of(best)), "the tile is built")
+	check(draw.instances == expected, "every piece of a closed course is drawn once, none of an opening's (%d of %d)" % [draw.instances, expected])
+	var node: Node3D = draw.built[SideDraw.key_of(best)]
+	# One MultiMesh a mesh a part (SideDraw.PART, FEAT.314): a part's stand-in layers name each mesh once, so no more than the meshes there are;
+	# a kit edge's layers stand under its own holder (SideKitDraw, one a module and look), so their number grows with the kit edges a tile holds.
+	check(node.find_children("*", "MultiMeshInstance3D", true, false).size() == draw.layers, "every MultiMesh is counted a layer (%d layers)" % draw.layers)
+	for part: Node in node.get_children():
+		if not part.name.begins_with("Part_"):
+			continue
+		var stand_ins: Dictionary = {}
+		for child: Node in part.get_children():
+			if child is MultiMeshInstance3D:
+				check(not stand_ins.has(child.name), "a MultiMesh a mesh: %s once in %s" % [child.name, part.name])
+				stand_ins[child.name] = true
+				var box: AABB = (child as MultiMeshInstance3D).multimesh.get_aabb()
+				check(box.size.x <= SideDraw.PART + 12.0 and box.size.z <= SideDraw.PART + 12.0, "%s/%s stays within its part (%s)" % [part.name, child.name, box.size])
+		check(stand_ins.size() <= SideDraw.KIND_OF.size() + SideDraw.TREES.size() + SideDraw.SMALL.size(), "a MultiMesh a mesh (%d stand-in layers)" % stand_ins.size())
+	check_closing_unhidden(node, closing)
+	var inside: bool = true
+	for layer: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
+		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
+		if NatureKit.is_tree(layer.name.trim_prefix("Side_")):
+			check((layer as MultiMeshInstance3D).visibility_range_end == 0.0 and not multi.use_colors, "%s is a forest model with no visibility range (FIX.552: never cut by the camera's distance), no cone" % layer.name)
+		if layer.name.trim_prefix("Side_") in SideDraw.SMALL:
+			check((layer as MultiMeshInstance3D).visibility_range_end > 0.0, "%s has a visibility range" % layer.name)
+		for k: int in range(multi.instance_count):
+			var pose: Transform3D = multi.get_instance_transform(k)
+			inside = inside and pose.origin.is_finite() and pose.origin.x >= -1.0 and pose.origin.x <= SidePieces.TILE + 1.0 \
+				and pose.origin.z <= 1.0 and pose.origin.z >= -SidePieces.TILE - 1.0 and pose.basis.get_scale().is_finite() and pose.basis.get_scale().y > 0.0
+	check(inside, "every pose is finite and stands in its tile")
+	draw.free()
+	# Discovery: a piece shows only where one of its edge's rooms is drawn; discovering a room rebuilds only the tiles it changes.
+	var pick: int = -1
+	for at: int in range(span.x, span.x + span.y):
+		var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+		if pieces.closed[edge] == 1 and not pieces.room_a[edge].is_empty():
+			pick = edge
+			break
+	check(pick >= 0, "the densest tile has a closed edge between rooms")
+	if pick >= 0:
+		var map := MapCatalogue.new()
+		for id: String in [pieces.room_a[pick], pieces.room_b[pick]]:
+			if not id.is_empty():
+				map.rooms[id] = {}
+		map.discovery.enabled = true
+		var hidden := SideDraw.new()
+		hidden.pieces = pieces
+		hidden.catalogue = map
+		hidden.build_tile(SideDraw.key_of(best))
+		check(hidden.instances == 0 and hidden.built.has(SideDraw.key_of(best)), "no room discovered: the tile draws nothing (%d)" % hidden.instances)
+		var other := Vector2i(best.x + 100000, best.y)
+		hidden.build_tile(SideDraw.key_of(other))     # a tile with no pieces: built the real way, so free_tile finds it a child
+		hidden.follow_discovery()
+		check(hidden.built[SideDraw.key_of(best)].get_child_count() == 0, "no change in discovery: nothing is rebuilt")
+		map.discovery.visit(pieces.room_a[pick])
+		hidden.follow_discovery()
+		var wanted: int = 0
+		for at: int in range(span.x, span.x + span.y):
+			var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+			if pieces.closed[edge] == 1 and (pieces.room_a[edge] == pieces.room_a[pick] or pieces.room_b[edge] == pieces.room_a[pick]):
+				wanted += 1
+		check(hidden.instances == wanted and wanted > 0, "a room discovered: its sides' pieces draw (%d of %d)" % [hidden.instances, wanted])
+		check(hidden.built.has(SideDraw.key_of(other)) and hidden.built[SideDraw.key_of(other)].get_child_count() == 0, "a tile it does not change is left alone")
+		hidden.built[SideDraw.key_of(other)].free()
+		hidden.built.erase(SideDraw.key_of(other))
+		hidden.free()
+	check_incremental_discovery()
+	check_lips()
+	check_kits()
+	check_frames(pieces)
+	check_land_hidden(pieces)
+	check_kit_looks()
+	# T7 on the plan.
+	if FileAccess.file_exists("res://data/world/sides.json"):
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sides.json"))
+		var entrances: int = 0
+		var bad: int = 0
+		for key: String in (doc as Dictionary)["sides"]:
+			var side: Dictionary = (doc as Dictionary)["sides"][key]
+			if not side.has("entrance"):
+				continue
+			entrances += 1
+			var entrance: Dictionary = side["entrance"]
+			var faces: Dictionary = entrance.get("faces", {})
+			if not entrance is Dictionary or (entrance.get("at", []) as Array).size() != 2 or faces.is_empty() or faces.size() > 2:
+				bad += 1
+		check(entrances > 0 and bad == 0, "every entrance is one record: one point, one or two faces (%d entrances, %d bad)" % [entrances, bad])
+	end_test(1 if failed else 0)
+
+
+## A sight step swaps one shown record for another in the same tile (the count stays one): the incremental drawer is byte-for-byte on the
+## same record set as a fresh full recompute, does not replace an unrelated tile, and ignores sight revisions while Discovery mode is off.
+## FIX.505: what the bake keeps far is never hidden at a distance: every such small piece of the tile stands in a layer with no visibility range,
+## and no layer key a closing piece can take has a hide distance.
+func check_closing_unhidden(node: Node3D, closing: int) -> void:
+	for mesh_name: String in SideDraw.SMALL:
+		check(SideDraw.range_of(mesh_name + SideDraw.CLOSING) == 0.0, "a closing %s has no hide distance" % mesh_name)
+	var drawn: int = 0
+	var hidden: int = 0
+	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):   # in the tile's parts (SideDraw.PART)
+		var layer := child as MultiMeshInstance3D
+		if layer != null and String(layer.name).ends_with(SideDraw.CLOSING.replace(":", "_")):
+			drawn += layer.multimesh.instance_count
+			hidden += layer.multimesh.instance_count if layer.visibility_range_end > 0.0 else 0
+	check(drawn == closing, "every closing piece of the tile is drawn in a closing layer (%d of %d)" % [drawn, closing])
+	check(hidden == 0, "no closing piece has a hide distance (%d)" % hidden)
+
+func check_incremental_discovery() -> void:
+	var header := {"schema": 1, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
+		"count": 3, "tiles": [[0, 0, 0, 2], [1, 0, 2, 1]]}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	for k: int in range(3):
+		var record := PackedByteArray()
+		record.resize(SidePieces.RECORD)
+		record.encode_u16(2, 12000 + k * 8000)
+		record.encode_u16(4, 20000)
+		record.encode_u16(10, 100)
+		record.encode_u16(12, 100)
+		record[14] = 80
+		record[15] = 70
+		record[16] = 60
+		record.encode_u32(17, k)
+		raw.append_array(record)
+	var made := SidePieces.new()
+	check(made.from_raw(raw), "the incremental discovery fixture reads: " + made.reason)
+	var map := MapCatalogue.new()
+	for id: String in ["a", "b", "c"]:
+		map.rooms[id] = {}
+	map.discovery.enabled = true
+	map.discovery.seen = {"a": true}
+	map.discovery.sight_revision += 1
+	var changed := SideDraw.new()
+	changed.pieces = made
+	changed.catalogue = map
+	changed.follow_discovery()
+	var first: Vector4i = SideDraw.key_of(Vector2i.ZERO)
+	var other: Vector4i = SideDraw.key_of(Vector2i(1, 0))
+	changed.build_tile(first)
+	changed.build_tile(other)
+	var first_before: Node3D = changed.built[first]
+	var other_before: Node3D = changed.built[other]
+	var records_before: PackedInt32Array = changed.built_records(first)
+	map.discovery.seen = {"b": true}
+	map.discovery.sight_revision += 1
+	changed.follow_discovery()
+	var records_after: PackedInt32Array = changed.built_records(first)
+	check(records_before.size() == 1 and records_after.size() == 1 and records_before != records_after,
+		"a sight step replaces the shown record even when the tile's shown count stays one (%s -> %s)" % [records_before, records_after])
+	check(changed.built[first] != first_before and changed.built[other] == other_before,
+		"only the tile touching a room whose sight state changed is rebuilt")
+	var full := SideDraw.new()
+	full.pieces = made
+	full.catalogue = map
+	full.follow_discovery()
+	full.build_tile(first)
+	full.build_tile(other)
+	check(changed.built_records(first) == full.built_records(first) and changed.built_records(other) == full.built_records(other),
+		"incremental sight has exactly the full recompute's shown records")
+	full.free()
+
+	map.discovery.configure(map, {}, false)
+	changed.follow_discovery()
+	var first_off: Node3D = changed.built[first]
+	var other_off: Node3D = changed.built[other]
+	map.discovery.seen["c"] = true
+	map.discovery.look(map, "a", true, func(_room: String, _direction: String) -> bool: return true)
+	changed.follow_discovery()
+	check(changed.built[first] == first_off and changed.built[other] == other_off,
+		"a sight revision while Discovery mode is off rechecks no side tile")
+	changed.free()
+
+
+## A ridge lip's pseudo edge key ("lip:<ridge>/<room>#k") and a key with no "|" read without a crash, a lip shows when its room is drawn,
+## and a mound's dark colour is lifted; synthetic records, one tree piece and one lip crag.
+func check_lips() -> void:
+	check(SidePieces.rooms_of("lip:ridge:253.-72/4411#2") == PackedStringArray(["4411", ""]), "a lip's room is the one after the slash")
+	check(SidePieces.rooms_of("steps:9:north|7:south") == PackedStringArray(["9", "7"]), "a way's steps show with the way's two rooms")
+	check(SidePieces.pseudo("rest:south/8037#0") and SidePieces.rooms_of("rest:south/8037#0") == PackedStringArray(["8037", ""]),
+		"a room's own wall past its ways (FIX.417) is a pseudo side shown with its room")
+	check(SidePieces.pseudo("steps:9:north|7:south") and SidePieces.pseudo("lip:r/1#0") and not SidePieces.pseudo("9:north|7:south"),
+		"the pseudo sides are kept out of the edge table's exclusion")
+	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
+	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
+		"city": ["7:north|8:south"], "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	for k: int in range(3):
+		var record := PackedByteArray()
+		record.resize(SidePieces.RECORD)
+		record[0] = 0 if k == 0 else 1
+		record.encode_u16(2, 1000 * (k + 1))
+		record.encode_u16(4, 2000)
+		record.encode_u16(10, 100)
+		record.encode_u16(12, 600)
+		record[14] = 30
+		record[15] = 50
+		record[16] = 20
+		record.encode_u32(17, k)
+		raw.append_array(record)
+	var made := SidePieces.new()
+	check(made.from_raw(raw), "synthetic file reads: " + made.reason)
+	check(made.room_a[0] == "4411" and made.room_b[0] == "" and made.room_a[1] == "lonely" and made.room_b[2] == "6", "the rooms of lip, lonely and plain edges")
+	check(made.draws("lip:ridge:1.2/4411#0") and made.draws("lonely"), "lip and bar-less pieces are closed courses")
+	check(made.city == PackedStringArray(["7:north|8:south"]) and made.interface == PackedStringArray(["9:north|10:south"]), "the header's city and interface lists read")
+	check(not made.draws("7:north|8:south"), "a city's own side keeps its old builders (not counted drawn)")
+	check(made.draws("9:north|10:south"), "the interface beside a city counts drawn with no piece: the old builders stand down")
+	check(made.city_edges.has("7:north|8:south") and made.city_edges.has("9:north|10:south") and not made.city_edges.has("5:north|6:south"),
+		"a city's sides and its interface are the city's to close (SidePieces.by_city(): no hedge prop of the room's words there)")
+	var map := MapCatalogue.new()
+	map.rooms["4411"] = {}
+	map.discovery.enabled = true
+	check(not made.lit(0, map), "a lip does not show while its room is not drawn")
+	made.forget_lit()
+	map.discovery.visit("4411")
+	check(made.lit(0, map) and not made.lit(2, map), "a lip shows when its room is drawn")
+	var draw := SideDraw.new()
+	draw.pieces = made
+	draw.build_tile(SideDraw.key_of(Vector2i.ZERO))
+	check(draw.instances == 3 and draw.layers == 2, "tree and rock pieces draw (%d in %d layers)" % [draw.instances, draw.layers])
+	draw.free()
+	# Trees 2k (and the kit-trees trial): a tree piece is a kit model with no "tree_" prefix, and it still has a mesh (bake 8: none did).
+	var trees_key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
+	ProjectSettings.set_setting(trees_key, "2k")
+	var kit := SideDraw.new()
+	kit.pieces = made
+	kit.follow_trees()   # reads the kit's looks for the Trees row, as the game does on a change
+	kit.build_tile(SideDraw.key_of(Vector2i.ZERO))
+	var meshed: bool = kit.layers == 2
+	for layer: Node in (kit.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).find_children("*", "MultiMeshInstance3D", true, false):
+		meshed = meshed and (layer as MultiMeshInstance3D).multimesh.mesh != null
+	check(not NatureKit.trial_looks().is_empty() and meshed, "with the kit's trees every layer has a mesh (%d layers)" % kit.layers)
+	kit.free()
+	ProjectSettings.set_setting(trees_key, null)
+	check(SideDraw.lifted_colour(Color8(30, 50, 20)).v >= SideDraw.UNDERGROWTH_VALUE - 0.001 and SideDraw.lifted_colour(Color(0.9, 0.9, 0.9)).v > 0.89 \
+		and SideDraw.lifted_colour(Color8(0x4a, 0x5a, 0x2c)).s <= SideDraw.UNDERGROWTH_SATURATION + 0.001, "dark undergrowth is lifted, light is not, no lifted green is lime")
+
+
+## A kit module `mesh_name` of the file, by its table row `facts`: the kit's own mesh, as wide and tall as the table says (the bake's sizes,
+## bake/side_kits.py MODULES), and its mirror a copy of the same bounds turned end to end.
+func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
+	check(not facts.is_empty() and (facts.has("look") or ResourceLoader.exists(str(facts.get("path", "")))),
+		"the kit mesh %s is in the kits table with its file (or the wall look it is built of)" % mesh_name)
+	var kits := SideKitDraw.new()
+	var shape: Mesh = kits.mesh_of(mesh_name, facts)
+	check(shape != null and shape.get_surface_count() > 0, "the kit mesh %s loads" % mesh_name)
+	if shape == null:
+		return
+	var box: AABB = shape.get_aabb()
+	# A wall look's piece is built here (WallPieces), its top as uneven as the look (rough stone's falls short of HEIGHT by
+	# about 2 cm): the bake lays it at the module's size (LOOK_SIZE), so it is held to 5 cm; a kit's model file to 2.
+	var near: float = 0.05 if facts.has("look") else 0.02
+	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(box.size.y - float(facts.get("height", 0.0))) < near,
+		"%s is as wide and tall as the bake laid it (%s, table %s x %s)" % [mesh_name, box.size, facts.get("width"), facts.get("height")])
+	if bool(facts.get("mirror", false)):
+		var plain: Mesh = kits.mesh_of(mesh_name.trim_suffix(":m"), facts.merged({"mirror": false}, true))
+		check(plain != shape and absf(box.position.x + plain.get_aabb().end.x) < 0.01, "%s is the module turned end to end" % mesh_name)
+
+## A synthetic file of one cave wall: two modules back to back (one mirrored) and a spur, on one edge, a room on either side.
+func check_kits() -> void:
+	var kits := {"meshes": {
+		"kit:cavekit/template-wall": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": false},
+		"kit:cavekit/template-wall:m": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": true},
+		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
+		"looks": [["afab98", 0.2]]}
+	var header := {"schema": 1, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
+		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	for k: int in range(3):
+		var record := PackedByteArray()
+		record.resize(SidePieces.RECORD)
+		record[0] = k + 1
+		record[1] = 2 if k == 2 else 1
+		record.encode_u16(2, 8000)
+		record.encode_u16(4, 8000 if k < 2 else 9000)
+		record.encode_s16(6, 1000)
+		record.encode_u16(8, 0 if k == 0 else 32767)
+		record.encode_u16(10, 412 if k < 2 else 100)
+		record.encode_u16(12, 420)
+		record[16] = k
+		record.encode_u32(17, 0)
+		raw.append_array(record)
+	var made := SidePieces.new()
+	check(made.from_raw(raw), "a kit file reads: " + made.reason)
+	check(made.kit_meshes.size() == 3 and made.kit_looks.size() == 1 and made.kit_edges[0] == 1 and made.draws("1:east|2:west"),
+		"its kits table reads and the edge is a kit's, drawn by the bake")
+	var draw := SideDraw.new()
+	draw.pieces = made
+	draw.build_tile(SideDraw.key_of(Vector2i.ZERO))
+	var holders: Array = (draw.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).get_children()
+	check(draw.instances == 3 and draw.layers == 3 and holders.size() == 1 and holders[0].has_meta("plane_center"),
+		"the edge's three modules draw under one node (%d in %d layers, %d nodes)" % [draw.instances, draw.layers, holders.size()])
+	var good: bool = true
+	for layer: Node in (holders[0] as Node).get_children():
+		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
+		good = good and multi.mesh != null and not multi.use_colors and Chamber.opaque_of(layer) is ShaderMaterial
+		for k: int in range(multi.instance_count):
+			var scale: Vector3 = multi.get_instance_transform(k).basis.get_scale()
+			good = good and scale.x > 0.0 and scale.y > 0.0 and scale.z > 0.0 and absf(scale.y - 420.0 / 405.0) < 0.05 if layer.name.contains("wall") else good
+	check(good, "every module has its mesh, a palette material and no negative scale")
+	(draw.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).position = Vector3.ZERO   # the window's origin is none here: the tile at the world's
+	var camera := Camera3D.new()
+	camera.position = Vector3(8.0, 12.0, -20.0)
+	get_root().add_child(camera)
+	get_root().add_child(draw)
+	camera.look_at(Vector3(8.0, 10.0, -8.0))
+	SideKitDraw.fade(draw.built, camera, Vector3(8.0, 10.0, -2.0), true)
+	var layer0 := (holders[0] as Node).get_child(0) as GeometryInstance3D
+	check(bool(holders[0].get_meta("faded", false)) and layer0.material_override != Chamber.opaque_of(layer0),
+		"a kit wall between the camera and the player is see-through")
+	SideKitDraw.fade(draw.built, camera, Vector3(8.0, 10.0, -2.0), false)
+	check(not bool(holders[0].get_meta("faded", false)) and layer0.material_override == Chamber.opaque_of(layer0), "and solid again with the switch off")
+	check_inside_only(draw, made, camera)
+	draw.queue_free()
+	camera.queue_free()
+
+## MAPEDIT.971: a building model's kit wall (the header's `inside_only`: edge -> the building's rooms) is hidden with the body outside the
+## building and shown inside it, whether its tile is built after the room change or before (SideDraw.follow_inside()).
+func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> void:
+	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
+	made.inside_only = {"1:east|2:west": ["1"]}
+	draw.follow_inside("9")
+	draw.rebuild_tiles([tile])
+	var holder := (draw.built[tile] as Node3D).get_child(0) as Node3D
+	check(holder.has_meta("inside_only") and not holder.visible, "an inside-only kit wall built with the body outside its building is hidden")
+	(draw.built[tile] as Node3D).position = Vector3.ZERO
+	SideKitDraw.fade(draw.built, camera, Vector3(8.0, 10.0, -2.0), true)
+	check(not bool(holder.get_meta("faded", false)), "a hidden inside-only wall never fades (nor fades a lid with it)")
+	draw.follow_inside("1")
+	check(holder.visible, "it shows with the body in the building's room")
+	draw.follow_inside("2")
+	check(not holder.visible, "and hides again in the room across, outside the building")
+	draw.follow_inside("1")
+	draw.rebuild_tiles([tile])
+	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a tile built with the body inside shows it")
+	# FIX.632: a room's door leaf in such a wall's doorway (InsideOnly.tag_leaves()) shows and hides with the wall, one hung since too.
+	var leaf := MeshInstance3D.new()
+	leaf.set_meta(InsideOnly.META, PackedStringArray(["1"]))
+	leaf.add_to_group(InsideOnly.LEAVES)
+	draw.add_child(leaf)
+	draw.follow_inside("1")
+	check(leaf.visible, "a door leaf in an inside-only doorway hung with the body inside shows")
+	draw.follow_inside("2")
+	check(not leaf.visible, "it hides with the wall outside the building, where the model is the door")
+	leaf.free()
+	made.inside_only = {}
+	draw.follow_inside("")
+	draw.rebuild_tiles([tile])
+	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a kit wall not listed shows wherever the body is")
+
+## B2: a wall look's piece (no file) is built by WallPieces and drawn in WallPieces.material(); a wall kit's own colours and the look's tint reach
+## the material as the table says, and the same look at another shade is another material.
+func check_kit_looks() -> void:
+	var kits := SideKitDraw.new()
+	var look_facts := {"path": "", "width": 4.0, "height": 2.4, "depth": 0.0, "mirror": false, "look": MaterialRule.TIMBER, "piece": "wall"}
+	var shape: Mesh = kits.mesh_of("kit:look/timber/wall", look_facts)
+	check(shape != null and shape.get_surface_count() > 0, "a wall look's piece is built with no file")
+	var row: Array = ["afab98", 0.2, MaterialRule.TIMBER, [1.0, 1.0, 1.0]]
+	var plain: ShaderMaterial = kits.material_of(shape, "kit:look/timber/wall", row, 2, look_facts)
+	check(plain != null and plain == kits.material_of(shape, "kit:look/timber/wall", row, 2, look_facts)
+		and plain != kits.material_of(shape, "kit:look/timber/wall", row, 0, look_facts), "its palette material is kept per shade")
+	# A mirrored piece is the same kind of mesh as its plain one and draws in the same material, whichever of the two a drawer meets first
+	# (the material is kept by the unmirrored name): a mirrored timber model once lost its model mark and drew pale cream, plain white boards.
+	for look: String in MaterialRule.PIECE_LOOKS:
+		for piece: String in ["wall", "wall_detail"]:
+			var facts: Dictionary = look_facts.merged({"look": look, "piece": piece}, true)
+			var name: String = "kit:look/%s/%s" % [look, piece]
+			var straight: Mesh = SideKitDraw.new().mesh_of(name, facts)
+			var turned: Mesh = SideKitDraw.new().mesh_of(name + ":m", facts.merged({"mirror": true}, true))
+			if straight == null or turned == null:
+				continue
+			var look_row: Array = ["afab98", 0.2, look, [1.0, 1.0, 1.0]]
+			check(WallPieces.is_model(turned) == WallPieces.is_model(straight) and WallPieces.is_piece(turned) == WallPieces.is_piece(straight)
+				and same_material(SideKitDraw.new().material_of(turned, name + ":m", look_row, 2, facts),
+					SideKitDraw.new().material_of(straight, name, look_row, 2, facts)),
+				"the mirrored %s %s draws as its plain one" % [look, piece])
+	# FIX.516: a mirrored piece keeps its front faces, built in code (no index) or a model (indexed): as large a share of its triangles is
+	# wound as a front face against its own normals as in its plain piece (the rough stone wall's copy stood inside out, 0 against 1).
+	for look: String in MaterialRule.PIECE_LOOKS:
+		for piece: String in WallPieces.PIECES:
+			var facts: Dictionary = look_facts.merged({"look": look, "piece": piece}, true)
+			var name: String = "kit:look/%s/%s" % [look, piece]
+			var straight: Mesh = SideKitDraw.new().mesh_of(name, facts)
+			var turned: Mesh = SideKitDraw.new().mesh_of(name + ":m", facts.merged({"mirror": true}, true))
+			if straight == null or turned == null:
+				continue
+			var plain_share: float = front_share(straight)
+			check(plain_share > 0.9 and absf(front_share(turned) - plain_share) < 0.02,
+				"the mirrored %s %s keeps its front faces (%.2f of its triangles, the plain piece %.2f)" % [look, piece, front_share(turned), plain_share])
+	var bare := SurfaceTool.new()
+	bare.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector3 in [Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 0, 0)]:
+		bare.set_normal(Vector3.BACK)
+		bare.add_vertex(corner)
+	var one: ArrayMesh = bare.commit()
+	check(front_share(one) == 1.0 and front_share(SideKitDraw.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
+	var base: Mesh = kits.mesh_of("kit:cavekit/template-wall", {"path": "res://assets/cavekit/template-wall.glb"})
+	if base == null:
+		return
+	var own: Dictionary = {"path": "res://assets/cavekit/template-wall.glb", "own": [0.5, 0.5, 0.5]}
+	var coloured: ShaderMaterial = kits.material_of(base, "kit:own/a", row, 2, own)
+	var palette: ShaderMaterial = kits.material_of(base, "kit:own/b", row, 2, {"path": "x"})
+	check(coloured != null and palette != null and coloured != palette, "a kit in its own colours is not drawn in the palette's")
+
+## Whether two palette materials draw alike: one shader, every uniform equal.
+## The share of `mesh`'s triangles wound as Godot draws a front face (clockwise seen from the front: the corners' cross product points away from
+## the side its normals face), indexed or not.
+func front_share(mesh: Mesh) -> float:
+	var front: int = 0
+	var total: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		if arrays.is_empty() or not arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		var count: int = index.size() if not index.is_empty() else vertices.size()
+		for i: int in range(0, count - 2, 3):
+			var a: int = index[i] if not index.is_empty() else i
+			var b: int = index[i + 1] if not index.is_empty() else i + 1
+			var c: int = index[i + 2] if not index.is_empty() else i + 2
+			var cross: Vector3 = (vertices[b] - vertices[a]).cross(vertices[c] - vertices[a])
+			if cross.length_squared() < 1e-12:
+				continue
+			total += 1
+			if cross.dot(normals[a] + normals[b] + normals[c]) < 0.0:
+				front += 1
+	return float(front) / float(total) if total > 0 else 0.0
+
+func same_material(one: ShaderMaterial, other: ShaderMaterial) -> bool:
+	if one == null or other == null or one.shader != other.shader:
+		return false
+	for uniform: Dictionary in one.shader.get_shader_uniform_list():
+		if one.get_shader_parameter(uniform["name"]) != other.get_shader_parameter(uniform["name"]):
+			return false
+	return true
+
+## FEAT.67 S4 B8: with the body a storey under the land (a cave) the window does not draw the land, so no storey-0 tile of the world shows; back on
+## storey 0 they show again, the tiles kept (none built or freed by the switch).
+func check_land_hidden(pieces: SidePieces) -> void:
+	var under: int = 0
+	for key: Vector4i in pieces.frame_tiles:
+		if key.x == 0 and key.y < under:
+			under = key.y
+	if under == 0:
+		print("  (the file holds no world tile under the land: B8 not checked)")
+		return
+	var draw := SideDraw.new()
+	draw.pieces = pieces
+	draw.follow_origin(Vector3i.ZERO)
+	draw.follow_frame(0, [0])
+	draw.build_near(SideDraw.centre_of(SideDraw.key_of(pieces.tiles.keys()[0])), 40)
+	var land: int = 0
+	for key: Vector4i in draw.built:
+		if key.y == 0:
+			land += 1
+	var kept: int = draw.built.size()
+	var began: int = Time.get_ticks_usec()
+	draw.follow_frame(0, [under])
+	var out_ms: float = (Time.get_ticks_usec() - began) / 1000.0
+	var seen: int = 0
+	for key: Vector4i in draw.built:
+		if key.y == 0 and draw.built[key].visible:
+			seen += 1
+	check(land > 0 and seen == 0, "the player under the land: no storey-0 tile of the land shows (%d built, %d seen)" % [land, seen])
+	draw.follow_frame(0, [under, 0])
+	var back: int = 0
+	for key: Vector4i in draw.built:
+		if key.y == 0 and draw.built[key].visible:
+			back += 1
+	check(back == land and draw.built.size() == kept, "back on the land: its tiles show again, none rebuilt (%d of %d)" % [back, land])
+	print("  storey switch under the land: %.3f ms" % out_ms)
+	draw.free()
+
+## S3.4 B2: a local frame's tiles are built in their frame and storey only, stand their storey up, stay built (hidden) when another frame is drawn and
+## come back with it, and are freed when the frame cache releases the frame. The frame with the most pieces (Moria's size in the shipped file) is timed:
+## built cold, then put away and shown again as a frame switch does (SideDraw's share of it).
+func check_frames(pieces: SidePieces) -> void:
+	if pieces.frame_tiles.is_empty():
+		print("  (the file holds no frame tiles: frames not checked)")
+		return
+	var weight: Dictionary[int, int] = {}
+	for key: Vector4i in pieces.frame_tiles:
+		weight[key.x] = weight.get(key.x, 0) + pieces.frame_tiles[key].y
+	var frame: int = weight.keys()[0]
+	for f: int in weight:
+		if weight[f] > weight[frame]:
+			frame = f
+	check(frame > 0 and frame < pieces.frames.size(), "a frame tile names a frame of the header (%d of %d)" % [frame, pieces.frames.size()])
+	var storeys: Array[int] = []
+	var keys: Array[Vector4i] = []
+	for key: Vector4i in pieces.frame_tiles:
+		if key.x == frame:
+			keys.append(key)
+			if not key.y in storeys:
+				storeys.append(key.y)
+	storeys.sort()
+	var draw := SideDraw.new()
+	draw.pieces = pieces
+	draw.follow_origin(Vector3i.ZERO)
+	var began: int = Time.get_ticks_usec()
+	draw.follow_frame(frame, storeys.slice(0, 1))   # one storey drawn: the others' tiles are not built
+	draw.build_near(Vector2.ZERO, 0)
+	for key: Vector4i in keys:
+		if key.y == storeys[0]:
+			draw.build_tile(key)
+	var cold: float = (Time.get_ticks_usec() - began) / 1000.0
+	var rows: int = 0
+	var all_right: bool = true
+	for key: Vector4i in draw.built:
+		rows += 1
+		all_right = all_right and key.x == frame and key.y == storeys[0] and draw.built[key].visible \
+			and absf(draw.built[key].position.y - key.y * Grid.LEVEL_HEIGHT) < 0.001
+	check(rows > 0 and all_right, "only the tiles of the frame and storey drawn are built, shown, and stand their storey up (%d)" % rows)
+	if storeys.size() > 1:
+		draw.follow_frame(frame, [storeys[1]])
+		var hidden: bool = true
+		for key: Vector4i in draw.built:
+			hidden = hidden and not draw.built[key].visible
+		check(hidden, "another storey drawn: the tiles of the first stay built, hidden")
+		draw.follow_frame(frame, [storeys[0]])
+	var instances: int = draw.instances
+	var layers: int = draw.layers
+	var built_keys: int = draw.built.size()
+	# A frame switch: the world drawn, then the frame again (the tiles are kept, only shown).
+	var swing: int = Time.get_ticks_usec()
+	draw.follow_frame(0, [0])
+	var gone: bool = true
+	for key: Vector4i in draw.built:
+		gone = gone and not draw.built[key].visible
+	draw.follow_frame(frame, [storeys[0]])
+	var back: float = (Time.get_ticks_usec() - swing) / 1000.0
+	var shown: bool = true
+	for key: Vector4i in draw.built:
+		shown = shown and draw.built[key].visible
+	check(gone and shown and draw.built.size() == built_keys and draw.instances == instances and draw.layers == layers,
+		"a frame switch keeps the tiles: hidden in the world, shown again, none rebuilt")
+	print("  frame %s: %d pieces, %d tiles built cold in %.1f ms, out and back in %.3f ms" % [pieces.frames[frame], weight[frame], built_keys, cold, back])
+	draw.on_released(StringName(pieces.frames[frame]), 0)
+	check(draw.built.is_empty() and draw.instances == 0, "the frame cache releasing the frame frees its tiles")
+	draw.free()

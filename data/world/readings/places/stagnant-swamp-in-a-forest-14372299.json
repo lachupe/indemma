@@ -1,0 +1,788 @@
+{
+ "prompt": "pr-1",
+ "place": "stagnant-swamp-in-a-forest-14372299",
+ "space": "space:stagnant-swamp-in-a-forest",
+ "bundle_hash": "3b10c3f4849e",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
+ "read_on": "2026-10-08",
+ "summary": "A hidden pocket of Southern Mirkwood entered through a secret door in tangled brush: a little sunlit brushland with a dug spike trap gives way to dark forest under a canopy no sun passes, with a stagnant swamp of waist-deep water in the north, an elven watch-post and glade in the west, and in the east a perilous slope and a sharp rise to a wooded hilltop above the dark road. Under the forest lie two root-roofed cave systems: from a root cavern a vertical tunnel of roots climbs down to mossy caves and a hidden water-soaked pit, and from a deep dug hole at the foot of the hill a burrow opens into root tunnels, one sloping up to the forest outside, with vast caverns, a hidden mossy cavern and a mud pit below them.",
+ "kind": "forest",
+ "rooms": [
+  {
+   "key": "mume:11125088",
+   "name": "Muddy Hole",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "meets thick brushwood here"
+  },
+  {
+   "key": "mume:344782",
+   "name": "Thorny Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Thick, thorny stems grow all around"
+  },
+  {
+   "key": "mume:4911042",
+   "name": "High Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "due the stolen sunlight and soil nourishment"
+  },
+  {
+   "key": "mume:7540915",
+   "name": "Bushy, Uneven Ground",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the earth slopes up and down continuously"
+  },
+  {
+   "key": "mume:3787891",
+   "name": "Spike Trap",
+   "setting": "pit",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "those that land upon them"
+  },
+  {
+   "key": "mume:13154808",
+   "name": "Thick Brush",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "infested with thick brush and thorny plants"
+  },
+  {
+   "key": "mume:13763884",
+   "name": "Dense Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "block the sunlight coming from above"
+  },
+  {
+   "key": "mume:109403",
+   "name": "Tall Grasses",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Tall stands of pale yellow grass"
+  },
+  {
+   "key": "mume:4978691",
+   "name": "Edge of a Dismal Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "no sunlight is allowed to travel"
+  },
+  {
+   "key": "mume:14308212",
+   "name": "Fungus Patch",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the dark oak and beech trees"
+  },
+  {
+   "key": "mume:6271979",
+   "name": "Sagging Pine Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "forming a thick cover that"
+  },
+  {
+   "key": "mume:6226271",
+   "name": "Gloomy Woods",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There are looming trees in every direction"
+  },
+  {
+   "key": "mume:817744",
+   "name": "Sagging Pines",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Tall pine trees with their boughs sagging"
+  },
+  {
+   "key": "mume:9896672",
+   "name": "Thick Beech Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Thick, healthy beech trees grow here"
+  },
+  {
+   "key": "mume:5918086",
+   "name": "Opening in a Gloomy Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "open up into a small glade here"
+  },
+  {
+   "key": "mume:5737027",
+   "name": "Putrid, Slimy Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "toward a sky that is unremittingly"
+  },
+  {
+   "key": "mume:11704747",
+   "name": "Sagging Pines",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sorrowful pine trees grow here"
+  },
+  {
+   "key": "mume:8393877",
+   "name": "Beech Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large, expansive beech trees meet sad"
+  },
+  {
+   "key": "mume:4920653",
+   "name": "Thinning Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "slicing toward the veiled sky"
+  },
+  {
+   "key": "mume:12392846",
+   "name": "Forested Corridor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "makes a natural corridor as the trees"
+  },
+  {
+   "key": "mume:5993197",
+   "name": "Sinking Muck",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a safe path through the treacherous mire"
+  },
+  {
+   "key": "mume:8199276",
+   "name": "Sticky Brush",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large thorn bushes and tangled brambles"
+  },
+  {
+   "key": "mume:13404473",
+   "name": "Hidden Watch-post",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "under the stooping canopy of"
+  },
+  {
+   "key": "mume:7496518",
+   "name": "Stagnant Swamp in a Forest",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "escape the poisonous swamp"
+  },
+  {
+   "key": "mume:14010687",
+   "name": "Stagnant Swamp in a Forest",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "grow feebly in the waist deep water"
+  },
+  {
+   "key": "mume:13520380",
+   "name": "Under a Dark Canopy",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "let pass no hint of the sky above"
+  },
+  {
+   "key": "mume:8690647",
+   "name": "Stagnant Swamp in a Forest",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dark, muddy water that continues south"
+  },
+  {
+   "key": "mume:13058800",
+   "name": "Decaying, Muddy Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trees rooted here in the muck"
+  },
+  {
+   "key": "mume:9533326",
+   "name": "Swampy Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There are dry patches on which"
+  },
+  {
+   "key": "mume:16033460",
+   "name": "Exposed Roots",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "exposed to the forest air"
+  },
+  {
+   "key": "mume:14435694",
+   "name": "Foul Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to protect the cavern which they have carved"
+  },
+  {
+   "key": "mume:2780543",
+   "name": "Wicked Garden",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the remnants of an ancient"
+  },
+  {
+   "key": "mume:2964230",
+   "name": "Great Black Oak Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "blotting out any sunlight that may attempt"
+  },
+  {
+   "key": "mume:12895578",
+   "name": "Haunted Depression",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a low point of elevation in the forest"
+  },
+  {
+   "key": "mume:7736467",
+   "name": "Ladder of Roots",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this vertical tunnel almost as a ladder"
+  },
+  {
+   "key": "mume:7385084",
+   "name": "Haunted Oaks",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "creating an impenetrable canopy"
+  },
+  {
+   "key": "mume:7085486",
+   "name": "Haunted Oak Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaning, twisted oak trees"
+  },
+  {
+   "key": "mume:12943897",
+   "name": "Dead Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "to shield the ground from direct sunlight"
+  },
+  {
+   "key": "mume:11349079",
+   "name": "Mossy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "clumps of moss group thick in this cavern"
+  },
+  {
+   "key": "mume:2808000",
+   "name": "Haunted Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The thick trunks of darkened trees"
+  },
+  {
+   "key": "mume:2621",
+   "name": "Twisted Oak Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ancient, twisted oak trees grow here"
+  },
+  {
+   "key": "mume:15552047",
+   "name": "Hollow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "held fast to the tunnel roof"
+  },
+  {
+   "key": "mume:2235410",
+   "name": "Dark Oak Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang overhead within a shadowed canopy"
+  },
+  {
+   "key": "mume:3236302",
+   "name": "Mossy Oak Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Matted moss hangs from the limbs"
+  },
+  {
+   "key": "mume:8561982",
+   "name": "Back of a Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "carved this cavern out of the earth"
+  },
+  {
+   "key": "mume:14612062",
+   "name": "Black Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "light-blocking treetops make this a particularly"
+  },
+  {
+   "key": "mume:2845002",
+   "name": "Densely Packed Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "slopes perilously downward to the north"
+  },
+  {
+   "key": "mume:3535124",
+   "name": "Water-soaked Bed of Moss",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the eastern part of the cavern's ceiling"
+  },
+  {
+   "key": "mume:13181195",
+   "name": "Scum-covered Pool of Depression",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dark trees grow right up to the edge"
+  },
+  {
+   "key": "mume:2408093",
+   "name": "Damp, Hazy Woods",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "obstructing the view of the enclosing woods"
+  },
+  {
+   "key": "mume:4992328",
+   "name": "Blood-splattered Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this part of the dark, malevolent forest"
+  },
+  {
+   "key": "mume:9300909",
+   "name": "Putrid Hollow",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "forms a dismal hollow"
+  },
+  {
+   "key": "mume:13980575",
+   "name": "Thick Forest of Hideous Beeches",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the thick, ubiquitous canopy blots out the sky"
+  },
+  {
+   "key": "mume:7071069",
+   "name": "Tunnel of Tangled Branches",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The canopy above is dense and oppressive"
+  },
+  {
+   "key": "mume:8632527",
+   "name": "Height of Mirkwood",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Even at the top, the woods are dense"
+  },
+  {
+   "key": "mume:5477613",
+   "name": "Harsh Black Trees",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Looming black trees bear down on all sides"
+  },
+  {
+   "key": "mume:13259702",
+   "name": "Above the Dark Road",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Covered in thick, tangled trees"
+  },
+  {
+   "key": "mume:11646673",
+   "name": "Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Vile roots hang from the ceiling"
+  },
+  {
+   "key": "mume:16715273",
+   "name": "Narrowing Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The earth and rock walls close"
+  },
+  {
+   "key": "mume:2476139",
+   "name": "Rough-hewn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "crudely severed to form a somewhat passable tunnel"
+  },
+  {
+   "key": "mume:8740947",
+   "name": "Earthen Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling here is low"
+  },
+  {
+   "key": "mume:10390104",
+   "name": "Muddy Underground Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this narrow, underground tunnel"
+  },
+  {
+   "key": "mume:276955",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "into a dark, damp passageway"
+  },
+  {
+   "key": "mume:7970259",
+   "name": "Vast Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling of the cave is covered"
+  },
+  {
+   "key": "mume:8105732",
+   "name": "Narrow Underground Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls and ceiling are lined with roots"
+  },
+  {
+   "key": "mume:1525597",
+   "name": "Wide Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern rises up high"
+  },
+  {
+   "key": "mume:9817606",
+   "name": "Vast Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern is covered"
+  },
+  {
+   "key": "mume:497371",
+   "name": "Humid, Mossy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Roots protrude down through the cavern ceiling"
+  },
+  {
+   "key": "mume:16043409",
+   "name": "Deep Muddy Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "to ascend to the cavern above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3787891",
+   "exit": "up",
+   "to": "mume:344782",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "those that land upon them"
+  },
+  {
+   "from": "mume:7736467",
+   "exit": "up",
+   "to": "mume:14435694",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "this vertical tunnel almost as a ladder"
+  },
+  {
+   "from": "mume:11349079",
+   "exit": "up",
+   "to": "mume:7736467",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "coming from above, from a vertical tunnel"
+  },
+  {
+   "from": "mume:3535124",
+   "exit": "up",
+   "to": "mume:8561982",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the bottom of this dark, cavernous pit"
+  },
+  {
+   "from": "mume:13181195",
+   "exit": "south",
+   "to": "mume:2845002",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "more treacherously to the south"
+  },
+  {
+   "from": "mume:2408093",
+   "exit": "east",
+   "to": "mume:13980575",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The terrain rises sharply to the"
+  },
+  {
+   "from": "mume:5477613",
+   "exit": "south",
+   "to": "mume:8632527",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "leading deep into the misty tortured forest"
+  },
+  {
+   "from": "mume:11646673",
+   "exit": "up",
+   "to": "mume:5477613",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "From a small burrow below the trees"
+  },
+  {
+   "from": "mume:7970259",
+   "exit": "up",
+   "to": "mume:8740947",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steeply ascending tunnel"
+  },
+  {
+   "from": "mume:9817606",
+   "exit": "up",
+   "to": "mume:8105732",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "form steps that leads up to"
+  },
+  {
+   "from": "mume:16043409",
+   "exit": "up",
+   "to": "mume:1525597",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "crack in the floor that leads down"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "this vertical tunnel almost as a ladder",
+   "a natural stone staircase leads down",
+   "The terrain rises sharply to the",
+   "The hill drops to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11125088",
+   "exit": "west",
+   "to": "Field of Mottled Grass",
+   "what": "a hidden door through the tangled brush onto the grass field"
+  },
+  {
+   "room": "mume:276955",
+   "exit": "up",
+   "to": "Blood-dripping Spines",
+   "what": "a steep, wide worn slope up out of the root tunnels into the thorn-vined forest"
+  }
+ ],
+ "doubts": [
+  "The forest rooms are NO_SUNDEATH and drawn as ravine (shut in under a canopy that lets no sun through) by the settled convention; the swamp rooms under the same canopy are drawn as water, and both settings should be checked together in the client.",
+  "The hill's levels (Densely Packed Forest and Damp, Hazy Woods one up, the Hideous Beeches, the Height and Above the Dark Road two up, Harsh Black Trees back at the forest floor) come from slope words in single rooms; the exits from Mossy Oak Trees east and from the Tunnel of Tangled Branches east say no climb, so those two seams are unexplained steps of a storey.",
+  "The Spike Trap is read as a dug pit open to the bushes above (one lands on the spikes) although the terrain is TUNNEL; whether a roof of earth covers it the text does not say.",
+  "Foul Cavern, under a curtain of roots south of the dark canopy, is kept at the forest's level though its roots carved it out below; it could be half a storey sunk.",
+  "The underground made is natural everywhere but the Back of a Cave (carved by a malevolent force) and the Rough-hewn Tunnel (roots severed); the Sloping and Earthen tunnels show use and may be dug.",
+  "The steep tunnel up from the southern Vast Underground Cavern to the Earthen Tunnel has no bearing in the text."
+ ]
+}

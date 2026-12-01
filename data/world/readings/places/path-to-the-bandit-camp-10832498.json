@@ -1,0 +1,166 @@
+{
+ "prompt": "pr-1",
+ "place": "path-to-the-bandit-camp-10832498",
+ "space": "space:path-to-the-bandit-camp",
+ "bundle_hash": "d74f02282fe2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A trail breaks south off a bend of the Ancient Broken Road into a bandit camp built in an abandoned walled settlement: open yards of trampled field between patched-up stone buildings and wooden barricades. A walker passes churned ground, open drill grounds, a training field, an execution ground with heads on poles, a kitchen garden, a storage yard where prisoners toil, a corral and an unused field, all on one level under the sky, and can leave by a patched breach in the old wall to the south-east.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:5421735",
+   "name": "Path to the Bandit Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the trail fades into a plain"
+  },
+  {
+   "key": "mume:16404383",
+   "name": "Bandit Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The path heads further south into"
+  },
+  {
+   "key": "mume:11850890",
+   "name": "Churned up Ground",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "somewhat bare\nand churned out ground"
+  },
+  {
+   "key": "mume:13318637",
+   "name": "Inside a Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "there are more open spaces"
+  },
+  {
+   "key": "mume:14741038",
+   "name": "Execution Grounds",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:4995734",
+   "name": "Training Grounds",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "kept mostly clean and level"
+  },
+  {
+   "key": "mume:8495969",
+   "name": "Storage Yard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Piles of stone and building materials"
+  },
+  {
+   "key": "mume:9206252",
+   "name": "In Front of a Kitchen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with a garden area making up"
+  },
+  {
+   "key": "mume:9404181",
+   "name": "In a Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This flat and open field"
+  },
+  {
+   "key": "mume:3732807",
+   "name": "Breach in a Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A swallow flies high above the ground."
+  },
+  {
+   "key": "mume:8166287",
+   "name": "Empty Field in a Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the same\nwiry grass and coarse shrubs"
+  },
+  {
+   "key": "mume:5395234",
+   "name": "Muddy Corral",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Picket pins and hitching posts dot"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This flat and open field",
+   "kept mostly clean and level"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5421735",
+   "exit": "north",
+   "to": "Bend in the Ancient Broken Road",
+   "what": "the trail breaking south off the road"
+  },
+  {
+   "room": "mume:11850890",
+   "exit": "east",
+   "to": "Decrepit Hut",
+   "what": "into a hut in the patched stone wall"
+  },
+  {
+   "room": "mume:14741038",
+   "exit": "east",
+   "to": "Old Stone Building",
+   "what": "a door into a repaired stone building"
+  },
+  {
+   "room": "mume:9206252",
+   "exit": "west",
+   "to": "Kitchen",
+   "what": "into the camp kitchen building"
+  },
+  {
+   "room": "mume:3732807",
+   "exit": "south",
+   "to": "Dry Field",
+   "what": "a patched breach in the ancient camp wall"
+  }
+ ],
+ "doubts": [
+  "The Breach in a Wall is written built for the ancient stone wall it stands in, though the walker stands on open ground; the drawing should put the wall and its patched gap here and keep the floor field.",
+  "The text names an ancient stone wall round the camp, wooden barricades and repaired stone buildings on several sides of the yards; the drawing should show these built edges between the open fields, which the 12 FIELD rooms alone do not carry.",
+  "The Muddy Corral is entered through a DOOR from In a Camp, which the text does not describe; a gate in a barricade or fence is the likeliest reading and a second look should check it."
+ ]
+}

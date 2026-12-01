@@ -1,0 +1,538 @@
+{
+	"schema": 1,
+	"models": {
+		"backsword": "res://assets/weapons/meshy/Backsword.glb",
+		"axe of durin": "res://assets/weapons/meshy/Axe_of_Durin.glb",
+		"bejewelled shield": "res://assets/weapons/meshy/Bejewelled_Shield.glb",
+		"longspear": "res://assets/weapons/meshy/Longspear.glb",
+		"iron-shod mace": "res://assets/weapons/meshy/Iron_Shod_Mace.glb",
+		"morningstar": "res://assets/weapons/meshy/Morningstar.glb",
+		"flail": "res://assets/weapons/meshy/Flail.glb",
+		"heavy warhammer": "res://assets/weapons/meshy/Heavy_Warhammer.glb",
+		"maul": "res://assets/weapons/meshy/Maul.glb",
+		"cudgel": "res://assets/weapons/meshy/Cudgel.glb",
+		"rapier": "res://assets/weapons/meshy/Rapier.glb",
+		"crossbow": "res://assets/weapons/meshy/Crossbow.glb"
+	},
+	"lengths": {
+		"res://assets/weapons/meshy/Backsword.glb": 0.52,
+		"res://assets/weapons/meshy/Axe_of_Durin.glb": 0.62,
+		"res://assets/weapons/meshy/Flail.glb": 0.83,
+		"res://assets/weapons/meshy/Maul.glb": 0.76,
+		"res://assets/weapons/meshy/Cudgel.glb": 0.42,
+		"res://assets/weapons/meshy/Rapier.glb": 0.5
+	},
+	"kits": {
+		"slash": [
+			"res://assets/weapons/quaternius/Sword.glb"
+		],
+		"pierce": [
+			"res://assets/weapons/quaternius/Dagger.glb"
+		],
+		"stab": [
+			"res://assets/weapons/meshy/Longspear.glb"
+		],
+		"cleave": [
+			"res://assets/weapons/quaternius/Axe_small.glb"
+		],
+		"crush": [
+			"res://assets/weapons/meshy/Iron_Shod_Mace.glb",
+			"res://assets/weapons/meshy/Heavy_Warhammer.glb",
+			"res://assets/weapons/meshy/Cudgel.glb"
+		],
+		"whip": [],
+		"missile": [
+			"res://assets/weapons/quaternius/Bow_Wooden.glb"
+		],
+		"sword": [
+			"res://assets/weapons/quaternius/Sword.glb",
+			"res://assets/weapons/meshy/Steel_Longsword.glb"
+		],
+		"greatsword": [
+			"res://assets/weapons/quaternius/Sword_big.glb",
+			"res://assets/weapons/meshy/Curl_Guard_Greatsword.glb"
+		],
+		"dagger": [
+			"res://assets/weapons/quaternius/Dagger.glb",
+			"res://assets/weapons/meshy/Steel_Dagger.glb"
+		],
+		"curved": [
+			"res://assets/weapons/quaternius/Dagger.glb"
+		],
+		"rapier": [
+			"res://assets/weapons/meshy/Rapier.glb"
+		],
+		"axe": [
+			"res://assets/weapons/quaternius/Axe_small.glb"
+		],
+		"greataxe": [
+			"res://assets/weapons/quaternius/Axe_Double.glb",
+			"res://assets/weapons/meshy/Runed_Double_Axe.glb"
+		],
+		"hammer": [
+			"res://assets/weapons/quaternius/Hammer_Double.glb",
+			"res://assets/weapons/meshy/Spiked_Warhammer.glb",
+			"res://assets/weapons/meshy/Heavy_Warhammer.glb"
+		],
+		"mace": [
+			"res://assets/weapons/meshy/Iron_Shod_Mace.glb"
+		],
+		"flail": [
+			"res://assets/weapons/meshy/Morningstar.glb"
+		],
+		"club": [
+			"res://assets/weapons/meshy/Cudgel.glb"
+		],
+		"staff": [],
+		"spear": [
+			"res://assets/weapons/meshy/Longspear.glb"
+		],
+		"bow": [
+			"res://assets/weapons/quaternius/Bow_Wooden.glb",
+			"res://assets/weapons/meshy/Recurve_Bow.glb"
+		],
+		"crossbow": [
+			"res://assets/weapons/meshy/Crossbow.glb"
+		],
+		"shield": [
+			"res://assets/weapons/meshy/Bull_Skull_Shield.glb"
+		]
+	},
+	"named_only": {
+		"res://assets/weapons/meshy/Crystal_Staff.glb": {
+			"kind": "staff",
+			"look": "a wooden staff whose head binds a pale blue crystal in roots: a wizard's, kept out of the staff row, which stays empty for MUME's plain oak staves",
+			"for": "a wizard or a notable whose staff is not plain oak"
+		},
+		"res://assets/weapons/meshy/Fletched_Arrow.glb": {
+			"kind": "spear",
+			"look": "an arrow, steel head and grey fletching; normalised as a pole (no arrow kind: nothing carries arrows yet)",
+			"for": "a future arrow or quiver"
+		},
+		"res://assets/weapons/meshy/Dark_Fire_Staff.glb": {
+			"side": "evil",
+			"kind": "staff",
+			"look": "black staff with a glowing red fire-crystal head",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Barbed_Bow.glb": {
+			"side": "evil",
+			"kind": "bow",
+			"look": "black and red barbed bow",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Barbed_Arrow.glb": {
+			"kind": "spear",
+			"look": "black barbed arrow, red fletching; normalised as a pole (no arrow kind)",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Spiked_Mace.glb": {
+			"side": "evil",
+			"kind": "mace",
+			"look": "spiked mace with glowing lava cracks in its head",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Axe.glb": {
+			"side": "evil",
+			"kind": "greataxe",
+			"look": "horned black double axe with glowing red runes on a twisted haft",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Lava_Greatsword.glb": {
+			"side": "evil",
+			"kind": "greatsword",
+			"look": "flamberge-like black greatsword with a glowing lava crack",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Longsword.glb": {
+			"side": "evil",
+			"kind": "sword",
+			"look": "black longsword with a horned guard",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Skull_Shield.glb": {
+			"side": "evil",
+			"kind": "shield",
+			"look": "black shield with a horned skull and red glowing eyes",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		},
+		"res://assets/weapons/meshy/Dark_Bone_Dagger.glb": {
+			"side": "evil",
+			"kind": "dagger",
+			"look": "jagged red-black dagger held in a skeletal hand for a hilt",
+			"for": "evil bearers only (orcs, uruks, trolls, Morgul and Angmar folk, undead), never Men, Elves, Dwarves or Hobbits"
+		}
+	},
+	"notes": [
+		"Weapon models held in the hand (docs/weapons.md, 'Design'). 'models' maps a cleaned MUME weapon name to an exact model (the Meshy tier; empty until then). 'kits' maps a damage class (slash, pierce, stab, cleave, crush, whip, missile) or a kind (sword ... shield) to kit models; a kind's row wins over its class's, and within a row the model is picked by the name's hash. A class or kind with an empty or missing row falls back to the class, then to a primitive (whip has none).",
+		"Every model is normalised by tools/blender/normalise_weapon.py: one mesh, flat shaded, glTF +Y from the grip to the tip, +X the edge, origin at the grip, 1.0 long; shields centred, facing +Z, largest side 1.0, wider end up; bows at the riser, limbs along Y, string toward -Z. So a model needs no grip row: the core scales it to the kind's share of the figure's height and hangs it at the hand.",
+		"'sources' records where each model came from (relative to the raw packs root, /home/aza/mume/assets/packs), the kind it was normalised as, the grip chosen and the shared material its .import points at. Rebuild all with: nice -n 19 ~/opt/blender/blender -b --factory-startup -P tools/blender/normalise_weapon.py -- --batch data/weapons.json --root . (then fix the .import _subresources as the committed ones have them).",
+		"The Quaternius models share one flat-colour material per colour (assets/weapons/quaternius/*.tres). No surface carries its own copy.",
+		"Left out on the look (garish, cartoonish or off-theme): Hero_Two_Handed_Sword (red blade), Adventure Sword (gem core, blue and gold), Hero_Shield_02 (a cross), Hero_Skull_Staff (green skull), Skeleton_Staff (purple crystals), Magma_Staff_Elf, Crystal_Spear_Elf (cyan crystal), Monk_Spade (red lacquered), Furnace_Gavel (glowing face), Army_Bow_Red/Blue (striped red), Hero_Wand, Broken_Bottle, the Golden Quaternius recolours; arrows are not weapons in hand. The Quaternius Dagger is curved and stands for the curved kind until a scimitar exists.",
+		"'lengths' keeps a model's own length, as a share of its bearer's height, over its name's (WeaponProps.size_of()): the Meshy backsword at 0.52, a backsword being shorter than the kit's sword.",
+		"'named_only' holds models that no name and no kit row uses yet, each with its kind, its look and whom it is for: a `models` row under a MUME name (WeaponKinds.clean()) puts one to use. The Meshy community sheets' demonic black-and-red weapons wait here because a name alone cannot tell an orc's weapon from a Man's (2026-10-07).",
+		"A 'named_only' model with 'side': 'evil' is also carried by evil bearers (2026-10-07, the user): WeaponProps.model_path() takes the bearer's side, and an evil bearer's weapon of that kind with no model of its own name is, for one name in WeaponProps.EVIL_ONE_IN, one of the kind's evil models, by the name's hash, so a name keeps its model. The bearer's side is its archetype's 'side' in data/creature_catalogue.json (orc, uruk, troll, goblin, wraith, undead, skeleton, demon); a player has none, so players never get one by this rule. The dark arrow has no side: it is no spear.",
+		"2026-10-10 (TODO A.18, the user: \"Only the ones that have only standout 7 and known descriptions\"): the kits that had nothing but Standout 7 (stab, spear, mace, flail, crush, club, rapier, crossbow) draw Meshy models made from MumeDB's own examine texts; the hammer kit gains the heavy warhammer beside its others; the threshing flail and the maul are drawn by name only (models). Lengths kept by four of them: the flail and maul long, the cudgel and rapier short, as their texts say.",
+		"2026-10-10 (the user: \"remove the standout 7 pack files\"): every Standout 7 weapon is gone from the kits; each kit keeps at least one Meshy or Quaternius model, and slash, pierce, stab, cleave, missile, curved, rapier, axe, mace, flail, club, spear, crossbow and shield are down to one."
+	],
+	"sources": {
+		"res://assets/weapons/quaternius/Sword.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Sword.fbx",
+			"kind": "sword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.281,
+			"tris": 872
+		},
+		"res://assets/weapons/quaternius/Sword_big.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Sword_big.fbx",
+			"kind": "greatsword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.25,
+			"tris": 830
+		},
+		"res://assets/weapons/quaternius/Dagger.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Dagger.fbx",
+			"kind": "dagger",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.312,
+			"tris": 726
+		},
+		"res://assets/weapons/quaternius/Axe_small.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Axe_small.fbx",
+			"kind": "axe",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 966
+		},
+		"res://assets/weapons/quaternius/Axe_Double.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Axe_Double.fbx",
+			"kind": "greataxe",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 1454
+		},
+		"res://assets/weapons/quaternius/Hammer_Double.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Hammer_Double.fbx",
+			"kind": "hammer",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 1454
+		},
+		"res://assets/weapons/quaternius/Bow_Wooden.glb": {
+			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Bow_Wooden.fbx",
+			"kind": "bow",
+			"grip": "at the riser",
+			"grip_share": 0.5,
+			"tris": 660
+		},
+		"res://assets/weapons/meshy/Backsword.glb": {
+			"from": "Meshy text-to-3D (2026-10-04), prompt from tools/meshy/prompt.py on MUME's examine text of a backsword; /home/db/mume/storage/meshy/sword.glb",
+			"kind": "curved",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.234,
+			"tris": 543,
+			"options": {
+				"source": "meshy",
+				"texture": "256 px, embedded (tools/blender/meshy_finish.py)",
+				"blade": "flat halved above the guard (meshy_finish.py --flat 0.5); length 0.52 of the bearer's height, shorter than a sword's 0.62 (the user, 2026-10-04: too big, too thick)"
+			}
+		},
+		"res://assets/weapons/meshy/Axe_of_Durin.glb": {
+			"from": "Meshy image-to-3D (2026-10-04) of MumeDB's illustration (data/imports/mumedb/images/axe-of-durin.png, https://mumedb.org/item/the+axe+of+durin/); /home/db/mume/storage/meshy/axe-of-durin",
+			"kind": "greataxe",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 582,
+			"options": {
+				"source": "meshy",
+				"texture": "256 px, embedded (tools/blender/meshy_finish.py)",
+				"length": "0.62 of the bearer's height: a dwarven great axe, longer than an axe's 0.46, shorter than a greataxe's 0.8"
+			}
+		},
+		"res://assets/weapons/meshy/Bejewelled_Shield.glb": {
+			"from": "Meshy text-to-image (from MumeDB's examine text, https://mumedb.org/item/a+bejewelled+shield/) then image-to-3D (2026-10-04); /home/db/mume/storage/meshy/bejewelled-shield",
+			"kind": "shield",
+			"grip": "centre",
+			"grip_share": 0.5,
+			"tris": 509,
+			"options": {
+				"source": "meshy",
+				"texture": "256 px, embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Crystal_Staff.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 1 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_01.glb, 34654 triangles); a wooden staff whose head binds a pale blue crystal in roots: a wizard's, kept out of the staff row, which stays empty for MUME's plain oak staves",
+			"kind": "staff",
+			"grip": "45% up from the butt",
+			"grip_share": 0.45,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Recurve_Bow.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 2 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_02.glb, 18814 triangles); a strung recurve bow, carved brown wood with leather wraps",
+			"kind": "bow",
+			"grip": "at the riser",
+			"grip_share": 0.5,
+			"tris": 2424,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Fletched_Arrow.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 3 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_03.glb, 6040 triangles); an arrow, steel head and grey fletching; normalised as a pole (no arrow kind: nothing carries arrows yet)",
+			"kind": "spear",
+			"grip": "45% up from the butt",
+			"grip_share": 0.45,
+			"tris": 1552,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped",
+				"flip": "--flip: the normaliser took the fletching for the head"
+			}
+		},
+		"res://assets/weapons/meshy/Spiked_Warhammer.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 4 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_04.glb, 22820 triangles); a spiked iron warhammer on a wooden haft",
+			"kind": "hammer",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Runed_Double_Axe.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 5 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_05.glb, 27388 triangles); a steel double-bladed axe with runes on both blades",
+			"kind": "greataxe",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Curl_Guard_Greatsword.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 6 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_06.glb, 12928 triangles); a broad steel greatsword with a curled guard and a carved fuller",
+			"kind": "greatsword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.219,
+			"tris": 2424,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Steel_Longsword.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 7 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_07.glb, 11082 triangles); a plain steel longsword; the sheet's had a second hilt where the point belongs, cut off and the blade's end tapered to a point (cut_tip.py)",
+			"kind": "sword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.317,
+			"tris": 1527,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped",
+				"cut": "second hilt above the blade cut off at 0.505 of the normalised length, the last 0.11 tapered to a point, rescaled to 1.0 about the grip (storage/meshy/community-weapon-sheets/cut_tip.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Bull_Skull_Shield.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 8 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_08.glb, 32870 triangles); a dark steel heater shield with a bull's skull boss, no glow",
+			"kind": "shield",
+			"grip": "centre",
+			"grip_share": 0.5,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Steel_Dagger.glb": {
+			"from": "Meshy community weapon sheet A (CC0 as marked on Meshy, the user), item 9 of /home/db/mume/storage/meshy/creature-lava-golem-a/download.glb split one GLB per item (storage/meshy/creature-lava-golem-a/split/lava-golem-a_09.glb, 6368 triangles); a steel dagger with a leaf blade and a bone handle",
+			"kind": "dagger",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.375,
+			"tris": 1940,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Fire_Staff.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 2 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_02.glb, 34556 triangles); black staff with a glowing red fire-crystal head",
+			"kind": "staff",
+			"grip": "45% up from the butt",
+			"grip_share": 0.45,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Barbed_Bow.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 3 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_03.glb, 53934 triangles); black and red barbed bow",
+			"kind": "bow",
+			"grip": "at the riser",
+			"grip_share": 0.5,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Barbed_Arrow.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 4 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_04.glb, 10834 triangles); black barbed arrow, red fletching; normalised as a pole (no arrow kind)",
+			"kind": "spear",
+			"grip": "45% up from the butt",
+			"grip_share": 0.45,
+			"tris": 1551,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Spiked_Mace.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 5 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_05.glb, 24242 triangles); spiked mace with glowing lava cracks in its head",
+			"kind": "mace",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Axe.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 6 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_06.glb, 37502 triangles); horned black double axe with glowing red runes on a twisted haft",
+			"kind": "greataxe",
+			"grip": "25% up from the butt",
+			"grip_share": 0.25,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Lava_Greatsword.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 7 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_07.glb, 31220 triangles); flamberge-like black greatsword with a glowing lava crack; the sheet gave it a second hooked hilt where the point belongs, cut off",
+			"kind": "greatsword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.353,
+			"tris": 1659,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped",
+				"cut": "second hilt above the blade cut off at 0.43 of the normalised length, the last 0.1 tapered to a point, rescaled to 1.0 about the grip (storage/meshy/community-weapon-sheets/cut_tip.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Longsword.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 8 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_08.glb, 12790 triangles); black longsword with a horned guard; the sheet gave it a second grip where the point belongs, cut off",
+			"kind": "sword",
+			"grip": "where the hilt meets the guard's lower end",
+			"grip_share": 0.262,
+			"tris": 1730,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped",
+				"cut": "second hilt above the blade cut off at 0.53 of the normalised length, the last 0.1 tapered to a point, rescaled to 1.0 about the grip (storage/meshy/community-weapon-sheets/cut_tip.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Horned_Skull_Shield.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 9 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_09.glb, 43794 triangles); black shield with a horned skull and red glowing eyes",
+			"kind": "shield",
+			"grip": "centre",
+			"grip_share": 0.5,
+			"tris": 2425,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Dark_Bone_Dagger.glb": {
+			"from": "Meshy community weapon sheet B (CC0 as marked on Meshy, the user), item 10 of /home/db/mume/storage/meshy/creature-lava-golem-b/download.glb split one GLB per item (storage/meshy/creature-lava-golem-b/split/lava-golem-b_10.glb, 20044 triangles); jagged red-black dagger held in a skeletal hand for a hilt",
+			"kind": "dagger",
+			"grip": "where the skeletal hand meets the blade (set by hand, --flip --grip 0.32)",
+			"grip_share": 0.32,
+			"tris": 1939,
+			"options": {
+				"source": "meshy",
+				"texture": "512 px, embedded (tools/blender/meshy_finish.py --texture 512); normal map dropped"
+			}
+		},
+		"res://assets/weapons/meshy/Longspear.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 200's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "spear",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Iron_Shod_Mace.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 348's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "mace",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Morningstar.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 408's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "flail",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Flail.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 402's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "flail",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Heavy_Warhammer.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 565's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "hammer",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Maul.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 559's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "hammer",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Cudgel.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 196's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "club",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Rapier.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 205's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "rapier",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		},
+		"res://assets/weapons/meshy/Crossbow.glb": {
+			"from": "Meshy image-to-3D meshy-t2 (2026-10-10) from a nano-banana picture, prompt from tools/meshy/prompt.py on MumeDB item 683's examine text (data/props/prompts/mumedb-weapons-prompts.json; data/things/item/)",
+			"kind": "crossbow",
+			"options": {
+				"source": "meshy",
+				"texture": "embedded (tools/blender/meshy_finish.py)"
+			}
+		}
+	}
+}

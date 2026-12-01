@@ -1,0 +1,93 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dark-pit-15144294",
+ "space": "space:a-dark-pit",
+ "bundle_hash": "9a5d886b42cc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A spider lair in a hill of Eregion, entered by a hidden way down through a web covering from the shelter Beneath an Overhang. The walker gropes through dark, web-choked pits and caves (a dark pit, a musty pit of snakes, a web-filled cave, a gloomy dead-end cavern) and, behind a hidden eggsack in the last, climbs down into the Chamber of the Spiders deep inside the hill.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:183578",
+   "name": "A Dark Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the small cavern continuing to the east"
+  },
+  {
+   "key": "mume:278450",
+   "name": "A Musty Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "come in to get out of the open"
+  },
+  {
+   "key": "mume:11947241",
+   "name": "A Web Filled Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A Web Filled Cave"
+  },
+  {
+   "key": "mume:121311",
+   "name": "A Gloomy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "come to another wall of the cave"
+  },
+  {
+   "key": "fp:899acd519509",
+   "name": "Chamber of the Spiders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Deep down inside the hill"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:899acd519509",
+   "exit": "up",
+   "to": "mume:121311",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Deep down inside the hill"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Deep down inside the hill",
+   "the small cavern continuing to the east",
+   "the only exit is back the way you came"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:183578",
+   "exit": "up",
+   "to": "Beneath an Overhang",
+   "what": "a hidden hole up through a web covering into the shelter under the overhang"
+  }
+ ],
+ "doubts": [
+  "No room says whether its walls are natural or hewn; all five are written natural for a spider-infested cave, and a second look should confirm.",
+  "The two rooms named pits are NO_SUNDEATH and read as small caverns, so they are written under_rock, not pit; check that the Dark Pit is not meant as the foot of an open hole under the overhang.",
+  "The depth of the hidden way down from A Gloomy Cavern behind the eggsack is not given; 'Deep down inside the hill' may mean deep rather than one storey.",
+  "Nothing says on which side of A Gloomy Cavern the Chamber of the Spiders lies or whether the way down is a hole or a slope; it is written straight down."
+ ]
+}

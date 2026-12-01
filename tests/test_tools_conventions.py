@@ -1,0 +1,92 @@
+"""Tools conventions (ARCH.21): one command-line reader, one set of waits, one JSON reader, no map env var of its own."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
+BAKE = ROOT / "bake"     # the bake's code (ARCH.22b: the package and the Godot steps moved there out of tools/), held to the same conventions
+
+
+# The two map loaders of the steps came from src/map, not tools/ (BakeLoad reads the command line for the steps): the tools'
+# conventions held for the four steps that were tools before, and still do; these two never were tools.
+FROM_SRC = ("bake_answer.gd", "bake_load.gd")
+
+
+def sources(pattern):
+    return [p for folder in (TOOLS, BAKE / "steps") for p in sorted(folder.glob(pattern)) if p.is_file() and p.name not in FROM_SRC]
+
+
+def everywhere(pattern):
+    return [p for folder in (TOOLS, BAKE) for p in sorted(folder.rglob(pattern)) if p.name not in FROM_SRC]
+
+
+class ToolsConventionsTest(unittest.TestCase):
+    def test_argument_is_headless_worlds_alone(self):
+        found = [p.name for p in sources("*.gd") if re.search(r"^\s*(static )?func argument\(", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_no_tool_keeps_its_own_option_reader(self):
+        found = [p.name for p in sources("*.gd") if re.search(r"^func option\(name: String, otherwise: String\)", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_no_tool_loops_over_the_command_line_by_hand(self):
+        # HeadlessWorld.argument/flag/list/values/positional; terrain_facts.gd is ARCH.13's file, converted with it
+        left = ("terrain_facts.gd",)
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
+                 if p.name != "headless_world.gd" and p.name not in left
+                 and re.search(r"^\s*for \w+: String in OS\.get_cmdline_user_args\(\):", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_no_tool_extends_or_preloads_from_the_tests_folder(self):
+        # a tool reads a fixture under tests/fixtures by path; its code and its test base are its own (tools/lib)
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
+                 if re.search(r"(extends|preload\()\s*\"res://tests/", p.read_text(encoding="utf-8"))]
+        self.assertEqual(found, [])
+
+    def test_python_tools_take_the_repo_root_from_store_paths(self):
+        # the bake code list's files (planes_faces*, room_planes, world_bake, surface_bake) are BAKE.11's, untouched here
+        bake = ("planes_faces", "room_planes", "world_bake", "surface_bake")
+        found = [p.name for p in sources("*.py")
+                 if not p.name.startswith(bake)
+                 and re.search(r"^(ROOT|REPO|root) = (os\.path\.dirname\(os\.path\.dirname\(os\.path\.abspath\(__file__\)\)\)"
+                               r"|Path\(__file__\)\.resolve\(\)\.parents\[1\])", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_subfolder_python_tools_take_the_repo_root_from_store_paths(self):
+        found = [str(p.relative_to(ROOT)) for p in TOOLS.glob("*/*.py") if p.parent.name != "bake"  # the bake code list is BAKE.11/ARCH.26
+                 if re.search(r"^ROOT = (os\.path\.dirname\(os\.path\.dirname\(os\.path\.dirname\(os\.path\.abspath\(__file__\)\)\)\)"
+                              r"|os\.path\.normpath\(os\.path\.join\(os\.path\.dirname\(os\.path\.abspath\(__file__\)\), \"\.\.\", \"\.\.\"\)\)"
+                              r"|pathlib\.Path\(__file__\)\.resolve\(\)\.parents\[2\])", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_load_average_and_the_window_wait_are_headless_worlds(self):
+        found = [p.name for p in sources("*.gd") if re.search(r"^func load_average\(", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+        found = [p.name for p in sources("*.gd") if re.search(r"^func settle\(most: int\)", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, [])
+
+    def test_no_map_env_var_of_its_own(self):
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.py") if "INDEMMA_MAP" in p.read_text(encoding="utf-8")]
+        self.assertEqual(found, [])
+
+    def test_no_literal_overlay_schema(self):
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.py")
+                 if p.name != "overlay_layer.py" and re.search(r"['\"]schema['\"]: 3\b", p.read_text(encoding="utf-8"))]
+        self.assertEqual(found, [])
+
+    def test_read_json_has_one_owner(self):
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.py")
+                 if re.search(r"^def read_json\(", p.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(found, ["bake/paths.py"])
+
+    def test_json_loaders_named_load_json_do_not_swallow(self):
+        # a local load_json wraps store_paths.read_json; none catches a bad file itself
+        for p in everywhere("*.py"):
+            text = p.read_text(encoding="utf-8")
+            for body in re.findall(r"^def load_json\(.*?(?=^\S)", text, re.M | re.S):
+                self.assertNotIn("except (OSError, ValueError)", body, p.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

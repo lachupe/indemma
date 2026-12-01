@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A war hammer about one metre long with a straight round steel shaft, upright, side view, plain background. The lower shaft is wrapped in dark brown leather as a long grip. At the top is a steel head with a broad flat square striking face on one side and a long sharp chiselled spike on the opposite side. Matte grey steel, plain, lightly worn.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text can be read as the spike being on the reverse of the crushing face, or as the spike tipping the face itself. A face on one side and a spike on the other is assumed."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "six pounds",
+     "wield": "wielded either one- or two-handed"
+    },
+    "damage": 13.0,
+    "description": "The hilt of this three foot long weapon is delicately wrapped with leather for a fine grip, while a sharply chiselled steel spike forms the tip of a broad crushing surface on the reverse side. While it is possible to wield the weapon with only one hand, the hilt is long enough to allow grasping it with both.",
+    "flags": [
+     "Magic",
+     "Eff vs metal/spell"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "steel-shafted mattock",
+    "keywords": [
+     "mattock",
+     "hammer",
+     "steel-shafted",
+     "steel",
+     "cweapon",
+     "tweapon"
+    ],
+    "names": [
+     "a steel-shafted mattock"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 261
+   },
+   "kit": "hammer",
+   "look": "A three-foot war mattock with a straight steel shaft and a long leather-wrapped grip for one or two hands. The head carries a broad flat crushing face on one side and a sharply chiselled steel spike on the other. The metal is plain, well finished and lightly worn.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "51e183edd4b3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a sharply chiselled steel spike",
+   "shown": "on back",
+   "size_m": [
+    0.9,
+    0.3,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "Its silhouette is close to the stock hammer, but the all-steel shaft and the spike-backed head make it distinct enough to need its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-shafted-mattock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel-shafted mattock"
+ }
+}

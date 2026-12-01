@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose long-sleeved blouse of thin soft white fabric laid flat, front view, plain background. Delicate silver-white embroidered vines along the neckline and cuffs. Slightly faded off-white cloth, old but intact.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale silver grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say where the embroidery lies; the neck and cuffs are assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "condition": "satisfactory",
+     "mend": "quite impossible to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "Sewn from a fine, white fabric, this thin, soft blouse is embroidered with silver-white threads.",
+    "identify": "clothing",
+    "key": "embroidered blouse",
+    "keywords": [
+     "blouse",
+     "embroidered"
+    ],
+    "names": [
+     "an embroidered blouse"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A thin, soft, long-sleeved blouse of fine white fabric with a loose fit. Silver-white embroidery runs along the neck and cuffs. It is very old and faded to an off-white, but intact.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "942f49a98a7c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Sewn from a fine, white fabric, this thin, soft blouse is embroidered with silver-white threads",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes a fine white blouse with silver-white embroidery; its 'hoary' age suggests a faded look. It is clothing with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:embroidered-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "embroidered blouse"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A smoked duck breast with a dry glossy dark tan skin over a layer of fat, oval and rounded on top, no char marks, lying flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "amber brown",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The exact cut of duck is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of duck",
+    "keywords": [
+     "meat",
+     "smoked",
+     "duck-meat",
+     "duck"
+    ],
+    "names": [
+     "a smoked piece of duck"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A smoked duck breast with a layer of fatty skin. The skin is dry and glossy, turned dark tan by smoke. Its oval shape is rounded on top. There is no charring.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bff8d560d0df",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0059",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a smoked cut with a dark tan surface. The breast shape is a guess for a cut of duck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-duck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of duck"
+ }
+}

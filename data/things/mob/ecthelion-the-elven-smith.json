@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall lean elf smith, full body, neutral A-pose. Long dark hair tied back, grey-green wool tunic, dark brown leather apron, soft leather boots, holding a worn steel smith's hammer. Low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "smith's hammer"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey green",
+    "dark leather brown",
+    "worn steel",
+    "soft grey"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "His current model is an archer's; a leather apron and hammer would fit his name better, if the hand-made look allows."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "ecthelion the elven-smith",
+    "names": [
+     "Ecthelion the Elven-smith"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable ecthelion-smith",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Ecthelion the Elven-smith is here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A tall elven smith with long dark hair bound back. He wears a sober grey-green tunic under a leather apron and holds a smith's hammer. His bearing is calm and craftsmanlike.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "19d89dd1384a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Ecthelion the Elven-smith is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable with a hand-made look and has no text beyond his name, so the hand choice is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ecthelion-the-elven-smith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ecthelion the elven-smith"
+ }
+}

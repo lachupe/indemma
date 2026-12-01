@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of soft bell-shaped flower petals lying flat, top view, plain background. The petals are white and shade to pale blue at one end. They have no stems.",
+   "category": "other",
+   "colours": [
+    "white",
+    "pale blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The petals are white, with a slight darkening to blue at one end. A very subtle scent is associated with them.",
+    "identify": "plant",
+    "key": "bluish-white petals",
+    "keywords": [
+     "petals",
+     "bluish",
+     "white",
+     "foxglove",
+     "herb"
+    ],
+    "names": [
+     "some bluish-white petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose handful of soft, tubular foxglove petals. Each petal is white and deepens to a pale blue at one end. They are fresh and slightly limp, with no stems.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f99be2d54924",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "white, with a slight darkening to blue at one end",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The description gives white petals that darken to blue, and the keywords name foxglove. As a herb it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bluish-white-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bluish-white petals"
+ }
+}

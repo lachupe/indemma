@@ -1,0 +1,499 @@
+{
+	"name": "mapedit-1110-b2-ost-in-edhil",
+	"who": "the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10",
+	"queries": [
+		{
+			"frame": "space:ost-in-edhil",
+			"box": [
+				284.0,
+				-205.0,
+				302.0,
+				-188.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:13326",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				294,
+				-194,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): In the Shadow of the Citadel, up and one cell west of the City Steps (13304), the diagonal way up"
+		},
+		{
+			"room": "map:13325",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				294,
+				-193,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0 as one piece, north of 13326"
+		},
+		{
+			"room": "map:13327",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				294,
+				-195,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0 as one piece, south of 13326"
+		},
+		{
+			"room": "map:13328",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-195,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): straight over the Grocery (13307), its way down (R.4's stack 13307 -> 13328)"
+		},
+		{
+			"room": "map:13333",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				292,
+				-195,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0, west of 13328"
+		},
+		{
+			"room": "map:13332",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				292,
+				-194,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): straight over the Emporium (13313), its way down"
+		},
+		{
+			"room": "map:13331",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				292,
+				-193,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0, north of 13332"
+		},
+		{
+			"room": "map:13330",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-193,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): A Dismantled Shop, straight over the Armoury (13318), between 13331 and 13325"
+		},
+		{
+			"room": "map:13329",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-194,
+				1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537)"
+		},
+		{
+			"room": "map:13324",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-194,
+				2
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round)"
+		},
+		{
+			"room": "map:13322",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-194,
+				3
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Sheared Observatory, the shaft's top (FEAT.137: the citadel 4 storeys with the Observatory)"
+		},
+		{
+			"room": "map:13321",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-193,
+				3
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): Airy Descent (a fall), north of the Observatory; it falls 2 storeys straight down onto 13330",
+			"was": [
+				288,
+				-193,
+				2
+			]
+		},
+		{
+			"room": "map:13323",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				294,
+				-194,
+				3
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): Airy Descent (a fall), east of the Observatory; it falls 2 storeys straight down onto 13326",
+			"was": [
+				289,
+				-194,
+				2
+			]
+		},
+		{
+			"room": "map:13352",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-194,
+				0
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Raided Lower Gallery, the shaft under the Rotunda, in the free cell between the Emporium (13313) and the steps"
+		},
+		{
+			"room": "map:13351",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				293,
+				-194,
+				-1
+			],
+			"evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Toppled Stacks, the shaft's foot (537 names it); its hidden door north to 13350 (the House of Mirdain) stays a jump"
+		},
+		{
+			"room": "map:13250",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-196.75,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the estate north of the Speckled Path (13253) in the north half of its cell, so the layer stays visible and the way down from the hillside is a diagonal (half cells as Tharbad, MAPEDIT.419)",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13251",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				297,
+				-196.75,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the estate north of 13254, north half of the cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13252",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-196.75,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the estate north of 13255, north half of the cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13253",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-197.25,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Speckled Path one storey down and south of 13249, south half of the cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13254",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				297,
+				-197.25,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Speckled Path one storey down and south of 13248, south half of the cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13255",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-197.25,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Speckled Path one storey down and south of 13247, south half of the cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13256",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				299,
+				-197,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): one storey down and south of 13246, a full cell (no estate north of it)"
+		},
+		{
+			"room": "map:13282",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				295,
+				-198,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal)"
+		},
+		{
+			"room": "map:13283",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-198,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal)"
+		},
+		{
+			"room": "map:13284",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				297,
+				-198,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal)"
+		},
+		{
+			"room": "map:13285",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-198,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal)"
+		},
+		{
+			"room": "map:13286",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				299,
+				-198,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal)"
+		},
+		{
+			"room": "map:13290",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				295,
+				-199,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the row south of Riverbluff Walk, MMapper +0,1"
+		},
+		{
+			"room": "map:13289",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-199,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the row south of Riverbluff Walk, MMapper +0,1"
+		},
+		{
+			"room": "map:13288",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-199,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the row south of Riverbluff Walk, MMapper +0,1"
+		},
+		{
+			"room": "map:13287",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				299,
+				-199,
+				-1
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the row south of Riverbluff Walk, MMapper +0,1"
+		},
+		{
+			"room": "map:13291",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-199.75,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Ropeworks, north half of its cell, north of 99129",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13295",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-199.75,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Depot, north half of its cell, north of 13294",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:99129",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-200.25,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): Riverbluff Walk one storey down and south of 13289 (a diagonal), south half of its cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13293",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				297,
+				-200.25,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Causeway between 99129 and 13294, south half of its cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:13294",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-200.25,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): Riverbluff Walk one storey down and south of 13288 (a diagonal), south half of its cell",
+			"size": [
+				1,
+				0.5
+			]
+		},
+		{
+			"room": "map:99150",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				296,
+				-201,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the piers and the Empty Harbour, south of the causeway row"
+		},
+		{
+			"room": "map:99151",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				297,
+				-201,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the piers and the Empty Harbour, south of the causeway row"
+		},
+		{
+			"room": "map:99152",
+			"frame": "space:ost-in-edhil",
+			"at": [
+				298,
+				-201,
+				-2
+			],
+			"evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the piers and the Empty Harbour, south of the causeway row"
+		}
+	],
+	"spaces": {
+		"space:toppled-stacks": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.537 (FIX.78's rule: the rooms of the city belong to the city): the rules' house of the Toppled Stacks (13351, 13352, 13329, 13324) is the citadel's shaft, placed by hand in the town's frame at 293,-194; rejected Undo: drop this line"
+		},
+		"space:remiss-armoury": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.538 (FIX.78's rule: the rooms of the city belong to the city): the rules' house of the Remiss Armoury (13318 and the Dismantled Shop 13330 up from it) is a shop of the city steps; 13330 stands on the upper plaza over 13318, 13318 at its MMapper cell 293,-193 s0; rejected Undo: drop this line"
+		},
+		"space:ost-in-edhil": {
+			"model": "res://assets/town/meshy-elven/Ost_in_Edhil_Ruins.glb",
+			"portals": {
+				"map:12640 south": {
+					"look": "model",
+					"evidence": "MAPEDIT.539 (the user at 12640, Hollin Road, 2026-11-09: \"south lacks proper entrance and instance icon\"): the way south from Hollin Road into the Breach in the Crumbling Wall (13264) is a way into Ost-in-Edhil drawn as the place's entrance (the town's icon and model), not the rules' muted waymark Undo: drop this portal"
+				}
+			},
+			"evidence": "Ost-in-Edhil, the ruined city of the elven-smiths of Eregion (its rooms: Entangled Ruins, Breach in the Crumbling Wall, Vestige of a Grand Estate): the rules draw it as the walled town of Men; from outside it is its own model, the ruins of an elven city on a paved terrace, a fallen dome, broken columns and roofless houses (the user, 2026-10-08: \"Yes, and one for other elven places too\"; Meshy, entry 16 of the old generation list). MAPEDIT.539 (2026-11-10): the south way from Hollin Road (12640) is a proper way in Undo: drop the portal; the rest is the entry as it was"
+		}
+	},
+	"watch": [
+		12640,
+		13241,
+		13246,
+		13247,
+		13248,
+		13249,
+		13264,
+		13277,
+		13281,
+		13304,
+		13307,
+		13313,
+		13318,
+		13350,
+		13357,
+		13374
+	]
+}

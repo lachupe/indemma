@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A small Mannish hamlet of six buildings clustered along a faint cart track, about 22 m wide and 16 m deep as one group: a sturdy big timber barn with large double doors at the near end of the track, three low timber-framed cottages with grey-brown thatch roofs and stone footings, a weary leaning wooden shed standing on a small rise, a low drystone wall in places, a bare hard earth track between the houses with two shallow cart ruts, a pile of stacked logs. Old, rustic, humble: moss on the roofs, weathered wood, no smoke, no people. No bright colours, no flags, no signs, no market, no stone town houses. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Overgrown Cart Path 120666 south of 120664 (MAPEDIT.362): a cluster of buildings, a sturdy barn with double doors, a weary shed on a rise; the outside look of the small village instance",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Small Mannish village cluster on a cart path (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:village-small-cluster-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-village-small-cluster-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b53f-9f3b-7317-943a-9524ca49dcf0",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2924080,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Village_Small_Cluster_Mannish.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-village-small-cluster-mannish",
+   "md5": "3f8abc89806bb77e3b8b75b1aa95fd05",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated, scaled to 22 m wide (4.1 m tall)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/village-small-cluster-mannish",
+   "sha256": "83311ef520427261121b4c9919de0e71c920380eff78716e72cfa1a1d93fcb9d",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

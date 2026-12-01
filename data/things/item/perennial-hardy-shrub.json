@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small leafy evergreen shrub with oval dark green leaves, dull purple bell-shaped flowers tinged with green, a few round dark violet berries, branching woody stems, plain background, side view",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "dingy purple",
+    "dark violet"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text calls it large, but it weighs about a kilogram, so its size is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The shrub is a large evergreen plant, with oval leaves exhaling a foetid smell. It has dark and dingy purplish flowers, tinged with green, and a few dark violet berries.",
+    "identify": "container",
+    "key": "perennial hardy shrub",
+    "keywords": [
+     "shrub",
+     "plant"
+    ],
+    "names": [
+     "a perennial hardy shrub"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 102
+   },
+   "kit": "",
+   "look": "A small evergreen shrub with oval leaves on branching stems. It has dingy purple bell flowers tinged green and a few dark violet berries. It is leafy and unkempt.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "241a7c62a4dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark and dingy purplish flowers, tinged with green",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text describes the leaves, flowers and berries. The game types it a container, likely to hold its berries, but it is a plant and is not carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:perennial-hardy-shrub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "perennial hardy shrub"
+ }
+}

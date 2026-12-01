@@ -1,0 +1,119 @@
+{
+ "prompt": "pr-1",
+ "place": "a-large-foyer-14337055",
+ "space": "space:a-large-foyer-3",
+ "bundle_hash": "f474bba46061",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned log meeting hall of Elves and Dwarves in Eregion: a hidden door from the forest opens into a foyer and a ruined feasting hall, behind which a kitchen is dug into the hill. Steep steps under a hidden trapdoor lead down to a stone-walled cellar, and from there a concealed stone-lined tunnel runs south to a passage with a secret vault behind a tapestry and a hidden slab up into a thick clump of trees by the Redhorn Way.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:7628983",
+   "name": "A Large Foyer",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Stepping inside the abandoned building"
+  },
+  {
+   "key": "mume:13899006",
+   "name": "The Feasting Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the wood structure slowly decays around them"
+  },
+  {
+   "key": "mume:14337055",
+   "name": "The Kitchen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Cutting this room out of the hill"
+  },
+  {
+   "key": "mume:12269942",
+   "name": "Cellar of the Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "surrounded on all sides by the cool"
+  },
+  {
+   "key": "fp:361ddd7ce47a",
+   "name": "A Concealed Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "an underground refuge for the Noldor Elves"
+  },
+  {
+   "key": "fp:4a6e95fd9bb1",
+   "name": "A Concealed Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Walking further along the dim passage"
+  },
+  {
+   "key": "fp:9d58611a34b5",
+   "name": "A Secret Vault",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the walls are the same cold stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12269942",
+   "exit": "up",
+   "to": "mume:14337055",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The steps down from the kitchen are"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The steps down from the kitchen are",
+   "back up into the kitchen",
+   "the dwelling above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7628983",
+   "exit": "west",
+   "to": "Outside a Woodhall",
+   "what": "a hidden door in the log hall's wall facing the forest"
+  },
+  {
+   "room": "fp:4a6e95fd9bb1",
+   "exit": "up",
+   "to": "A Thick Clump of Trees",
+   "what": "a hidden stone slab overhead, coming up in dense forest by the Redhorn Way"
+  }
+ ],
+ "doubts": [
+  "The Kitchen has no sun flag and the terrain ROAD, but its text says it was cut out of the hill with a vent in the ceiling: check that it is drawn under earth, not under open sky (the found layer counts one open room, probably this one).",
+  "The cellar has no word of its own: it is written under_rock and built (grey stone block walls), and the drawing should keep it under the kitchen, which is itself dug into the hill behind the log hall.",
+  "The cellar steps are called smooth and steep behind a hidden 'cellar' door; drawn as over (a trapdoor with steep stairs), but they could be a short flight running beside the kitchen.",
+  "The tunnel, passage and vault run south of the cellar only on MMapper's sheet; no text gives the tunnel's direction, so the refuge's bearing under the hill is the map's.",
+  "The depth of the slab exit from A Concealed Passage up to A Thick Clump of Trees is left open: the text gives no height, and whether the refuge lies only a storey below the forest floor should be checked.",
+  "The log hall itself (foyer and feasting hall) stands on the forest floor while the kitchen is in a hill: check that the hill is drawn behind the hall to the south so the kitchen can sit in it."
+ ]
+}

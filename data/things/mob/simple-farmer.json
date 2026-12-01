@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A sturdy farmer man in a faded brown and cream chequered shirt, plain undyed wool trousers, soft tan leather cap, slate blue leather belt, scuffed worn leather boots, dirty hands, holding a small iron sickle, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "sickle"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "faded red-brown check",
+    "undyed wool",
+    "worn tan leather",
+    "dull slate blue",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "simple farmer",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The farmer seems to be strong and healthy after working in the fields. His hands are dirty and his shoes all worn out.",
+     "gear": [
+      "a sickle (wielded)",
+      "a soft leather helmet (worn on head)",
+      "a chequered shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a blue leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "a simple farmer"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A strong, healthy farmer of ordinary height, sunburnt, with dirty hands. He wears a chequered shirt in faded earth colours, plain trousers, a soft leather cap-helmet, a dull blue leather belt and worn-out soft leather boots. He holds a small iron sickle. On the villager body: recolour the clothes, swap the smith's tools for the sickle and add the leather cap.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "57dedcebc057",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His hands are dirty and his shoes all worn out.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The villager body fits a working man. The gear list gives the chequered shirt, sickle, leather helmet and blue belt, and the description gives dirty hands and worn shoes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:simple-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "simple farmer"
+ }
+}

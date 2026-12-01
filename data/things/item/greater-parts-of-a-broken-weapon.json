@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Three broken pieces of a heavy broad iron sword blade lying flat: one long shard and two short jagged pieces with chipped edges, dull dark grey iron with rust spots. Top view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "rust brown"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "The text itself is unsure that these are the remains of a sword."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "The fragments of a heavy blade suggest that these are the remains of a large sword. But it is impossible to be sure.",
+    "key": "greater parts of a broken weapon",
+    "keywords": [
+     "parts",
+     "greater",
+     "weapon",
+     "broken"
+    ],
+    "names": [
+     "some greater parts of a broken weapon"
+    ],
+    "now": {},
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A few heavy pieces of a broken blade: a long broad shard and two shorter jagged ones. The edges are chipped, and the iron is dulled and spotted with rust.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "255f41fc48da",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fragments of a heavy blade",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.15,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text speaks only of fragments of a heavy blade, probably from a large sword. As broken pieces it is not a usable weapon and would stay in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:greater-parts-of-a-broken-weapon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "greater parts of a broken weapon"
+ }
+}

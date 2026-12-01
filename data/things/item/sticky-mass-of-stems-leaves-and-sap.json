@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wet lump of crushed green plant pulp with torn stems and leaf pieces visible, glistening with sticky milky sap, lying on a plain white background, side view. Dark green and olive with pale streaks. No container.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "olive",
+    "milky white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This mass of vegetal material has been obtained by crushing and mixing all the parts of a plant. It is wet and sticky and there can easily some stems and leaves be discerned.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "sticky mass of stems, leaves and sap",
+    "keywords": [
+     "mass",
+     "sap",
+     "pulp",
+     "milkweed"
+    ],
+    "names": [
+     "a sticky mass of stems, leaves and sap"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A wet lump of crushed plant matter in which torn green stems and leaves can still be seen, bound together by milky sticky sap. It has no container.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab0a2876d254",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is wet and sticky and there can easily some stems and leaves be discerned",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes crushed, mixed plant parts, and the keywords suggest milkweed. It is a food item, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sticky-mass-of-stems-leaves-and-sap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sticky mass of stems, leaves and sap"
+ }
+}

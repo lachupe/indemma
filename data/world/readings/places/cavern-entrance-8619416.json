@@ -1,0 +1,72 @@
+{
+ "prompt": "pr-1",
+ "place": "cavern-entrance-8619416",
+ "space": "space:cavern-entrance",
+ "bundle_hash": "ab70ca0082aa",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A warrior's home in a cavern off the prairie of the downs on the road to the Grey Havens. A narrow cavern mouth with bloody footprints leads east to a stone foyer hung with pictures of one man's fights, the word KAO written in fresh blood and the scalps of Sauron's minions on the floor, and stairs climb from it to Kao's lair of armour and a table set with one glass.",
+ "kind": "cave home",
+ "rooms": [
+  {
+   "key": "mume:1867485",
+   "name": "Cavern Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is the entrance of a huge cavern."
+  },
+  {
+   "key": "mume:12969459",
+   "name": "The Stone Foyer",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The Stone Foyer"
+  },
+  {
+   "key": "mume:16720898",
+   "name": "Kao's Lair",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "At the top of the stairs"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12969459",
+   "exit": "up",
+   "to": "mume:16720898",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "At the top of the stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "At the top of the stairs, here is Kao's lair."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1867485",
+   "exit": "south",
+   "to": "Prairie",
+   "what": "the narrow mouth of the cavern, a door onto the prairie"
+  }
+ ],
+ "doubts": [
+  "The stairs from the foyer to the lair may run beside it rather than straight up: no text says; MMapper draws the lair one cell east of the foyer.",
+  "All three rooms are INDOORS on the map and the found layer counts two roofed and one under rock; the text calls the place a huge cavern, so under_rock is written for all, the foyer and the lair being hewn by guess.",
+  "The cavern opens from 'flat, grassy, turf' with only distant hills: the drawing needs a rise or a mound for the cavern to be in."
+ ]
+}

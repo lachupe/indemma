@@ -1,0 +1,444 @@
+{
+	"about": "THE landform lexicon (FEAT.226; Fable terrain rules 2026-11-12 decision 5): every word list that says what land a room is reads this file through bake/lexicon.py; no module keeps a private list (tests/test_one_land_owner.py). Hand-editable. `forms`: room-name words by the landform they name (whole words of the lowercase name, so 'bridge' is not 'ridge'; land_compile name_facts). `hill_forms`: the forms that make a room a hill member. `families`: land families of form names and rr-6 landform verdicts (one land vs different land: land_compile edges). `separators`: the natural separators a name or a side's words may carry (side_compose, tools/separator_audit.py). `canyon_forms`: the forms that make a room a canyon member (FEAT.227, tools/land_trench.py). `canyon_words`: the reading words that set a canyon member's depth (deep, shallow), width (narrow, wide) and overhang; `beside`: name words that put a room by the canyon, not in it (\"Grasslands near a Crevice\", \"Canyon Trail\": the rim). `crest_words` (FEAT.227 Ridges A, tools/land_crest.py): `names` the name words of a crest (ridge, ridgeline, spur, arete...); the cross-section words `knife` (tube-only strip, 70-78 deg faces), `narrow`, `broad` (a wide strip, 45-60 deg), `sheer` (84 deg), `both` (falls away to either side: a face on both hands); `grass` and `stone` a side's material; `top` a pass's highest room; `over` a road crossing a ridge; `drop` a vantage's edge (counted only, Fable R5). `canyon_words` `rocky` and `brook` (FEAT.227 R2, the user's CU2): a gully whose words name a brook is brook-like; its banks are low rock walls where the rooms round it are rocky, hills or mountains (`rocky` words or terrain), else low earth banks. `fall_depths`: a fall's depth class (bake/falls.py drop_kind(): crevice by the crevice and gully forms, cliff by the sheer words, else drop) in units.",
+	"forms": {
+		"canyon": [
+			"canyon",
+			"canyons",
+			"defile"
+		],
+		"crevice": [
+			"crevice",
+			"crevices",
+			"crevasse",
+			"crevasses",
+			"fissure",
+			"fissures"
+		],
+		"fall": [
+			"waterfall",
+			"waterfalls",
+			"falls",
+			"cascade",
+			"cascades",
+			"cataract"
+		],
+		"gorge": [
+			"gorge",
+			"gorges",
+			"chasm",
+			"abyss",
+			"chasms",
+			"abysses"
+		],
+		"gully": [
+			"gully",
+			"gullies",
+			"gulch",
+			"gulches"
+		],
+		"hill": [
+			"hill",
+			"hills",
+			"hillock",
+			"hillocks",
+			"hilltop",
+			"hilltops",
+			"downs",
+			"barrow",
+			"mound",
+			"heights"
+		],
+		"knoll": [
+			"knoll",
+			"knolls",
+			"summit",
+			"peak",
+			"brow"
+		],
+		"ravine": [
+			"ravine",
+			"ravines",
+			"cleft",
+			"rift",
+			"clefts",
+			"rifts"
+		],
+		"ridge": [
+			"ridge",
+			"ridges",
+			"ridgeway",
+			"crest",
+			"spine",
+			"escarpment"
+		],
+		"slope": [
+			"slope",
+			"slopes",
+			"hillside",
+			"hillsides",
+			"flank",
+			"flanks",
+			"shoulder"
+		],
+		"tor": [
+			"tor",
+			"tors"
+		],
+		"trench": [
+			"trench",
+			"trenches",
+			"ditch",
+			"ditches",
+			"furrow",
+			"furrows",
+			"dike",
+			"dikes",
+			"dyke",
+			"fosse"
+		],
+		"vale": [
+			"vale",
+			"dale",
+			"valley",
+			"glen",
+			"dell"
+		]
+	},
+	"hill_forms": [
+		"hill",
+		"knoll",
+		"ridge",
+		"slope",
+		"tor"
+	],
+	"families": {
+		"high": [
+			"hill",
+			"summit",
+			"hilltop",
+			"crest",
+			"ridge",
+			"hillside",
+			"slope",
+			"mound",
+			"peak",
+			"plateau",
+			"pass",
+			"cliff_top",
+			"cliff_face",
+			"ledge",
+			"tor",
+			"knoll",
+			"mountain",
+			"downs",
+			"trench_rim"
+		],
+		"low": [
+			"plain",
+			"valley_floor",
+			"hollow",
+			"riverbank",
+			"marsh",
+			"forest_floor",
+			"woodland",
+			"shore",
+			"foot",
+			"cliff_foot",
+			"island",
+			"flat",
+			"vale",
+			"valley"
+		],
+		"cut": [
+			"gully",
+			"ravine",
+			"trench",
+			"trench_floor",
+			"canyon",
+			"gorge",
+			"river_channel",
+			"riverbed",
+			"river",
+			"ditch",
+			"crevice"
+		],
+		"under": [
+			"cave",
+			"tunnel",
+			"tree_crown"
+		],
+		"built": [
+			"built"
+		]
+	},
+	"separators": [
+		"hill",
+		"hills",
+		"hillside",
+		"hilltop",
+		"hillock",
+		"ridge",
+		"ridges",
+		"ledge",
+		"ledges",
+		"cliff",
+		"cliffs",
+		"crevice",
+		"crevices",
+		"ravine",
+		"ravines",
+		"gully",
+		"gullies",
+		"slope",
+		"slopes",
+		"bank",
+		"banks",
+		"mountain",
+		"mountains",
+		"mountainside",
+		"crag",
+		"crags",
+		"knoll",
+		"knolls",
+		"valley",
+		"valleys",
+		"vale",
+		"canyon",
+		"gorge",
+		"escarpment",
+		"bluff",
+		"rise",
+		"downs",
+		"dale",
+		"glen",
+		"dell",
+		"hollow"
+	],
+	"canyon_forms": [
+		"canyon",
+		"crevice",
+		"gorge",
+		"gully",
+		"ravine"
+	],
+	"canyon_words": {
+		"deep": [
+			"deep",
+			"deeper",
+			"deepest",
+			"very deep",
+			"bottomless",
+			"sheer",
+			"great",
+			"immense",
+			"towering",
+			"incredibly high"
+		],
+		"shallow": [
+			"shallow",
+			"low",
+			"small",
+			"little",
+			"slight"
+		],
+		"narrow": [
+			"narrow",
+			"narrows",
+			"tight",
+			"slot",
+			"slender",
+			"cramped",
+			"squeezed"
+		],
+		"wide": [
+			"wide",
+			"broad",
+			"vast",
+			"open",
+			"spacious"
+		],
+		"overhang": [
+			"overhang",
+			"overhanging",
+			"overhangs",
+			"hang over",
+			"hangs over",
+			"undercut"
+		],
+		"beside": [
+			"near",
+			"beside",
+			"by",
+			"above",
+			"over",
+			"overlooking",
+			"edge",
+			"rim",
+			"brink",
+			"lip",
+			"top",
+			"along",
+			"trail"
+		],
+		"rocky": [
+			"rock",
+			"rocks",
+			"rocky",
+			"stone",
+			"stones",
+			"stony",
+			"boulder",
+			"boulders",
+			"crag",
+			"crags",
+			"craggy",
+			"scree",
+			"cliff",
+			"cliffs"
+		],
+		"brook": [
+			"brook",
+			"brooks",
+			"stream",
+			"streams",
+			"creek",
+			"creeks",
+			"rill",
+			"rills",
+			"rivulet",
+			"rivulets",
+			"trickle",
+			"burn"
+		]
+	},
+	"crest_words": {
+		"names": [
+			"ridge",
+			"ridges",
+			"ridgeline",
+			"ridgelines",
+			"ridgeway",
+			"crest",
+			"crests",
+			"spine",
+			"spur",
+			"spurs",
+			"arete",
+			"aretes",
+			"arrete",
+			"hogback"
+		],
+		"knife": [
+			"knife",
+			"knife-edge",
+			"knife-edged",
+			"knife-sharp",
+			"knife-like",
+			"razor",
+			"razor-sharp",
+			"narrow ridge",
+			"knife edge"
+		],
+		"narrow": [
+			"narrow",
+			"thin",
+			"slender",
+			"scant"
+		],
+		"broad": [
+			"broad",
+			"wide",
+			"rounded",
+			"gentle",
+			"grassy ridge"
+		],
+		"sheer": [
+			"sheer",
+			"precipitous",
+			"vertical",
+			"straight down"
+		],
+		"both": [
+			"either side",
+			"both sides",
+			"on both hands",
+			"either hand",
+			"all other directions",
+			"falls away on both",
+			"drops on both"
+		],
+		"grass": [
+			"grass",
+			"grassy",
+			"heather",
+			"turf",
+			"meadow",
+			"heathered"
+		],
+		"stone": [
+			"stone",
+			"rock",
+			"rocky",
+			"granite",
+			"scree",
+			"talus",
+			"bare"
+		],
+		"top": [
+			"highest point",
+			"top of the pass",
+			"summit of the pass",
+			"height of the pass",
+			"saddle",
+			"col"
+		],
+		"over": [
+			"over a ridge",
+			"over the ridge",
+			"crosses the ridge",
+			"across the ridge",
+			"over the crest",
+			"across the crest",
+			"along the crest",
+			"along the ridge"
+		],
+		"drop": [
+			"sheer drop",
+			"drops away",
+			"drop-off",
+			"far below",
+			"plummets",
+			"plunges",
+			"precipice",
+			"near-drop",
+			"abrupt drop",
+			"falls away"
+		]
+	},
+	"fall_depths": {
+		"crevice": 9.0,
+		"cliff": 14.0,
+		"drop": 12.0
+	},
+	"mouth_words": {
+		"grand": [
+			"great",
+			"large",
+			"wide",
+			"broad",
+			"huge",
+			"vast",
+			"enormous",
+			"immense",
+			"gate",
+			"gates",
+			"gateway",
+			"hall",
+			"halls",
+			"arch",
+			"arches",
+			"archway",
+			"archways"
+		]
+	}
+}

@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A cock pheasant standing, side view, full body, plain background. Rich brown body, lighter mottled breast with black flecks, dark green head, red patch around the eye, narrow white neck ring, very long barred brown tail. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck",
+    "run",
+    "fly"
+   ],
+   "colours": [
+    "rich brown",
+    "dark bottle green",
+    "muted red",
+    "white",
+    "black mottle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "pheasant",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "On closer scrutiny, one can see this is a pheasant and indeed the highly coloured cock of the species. The main body is\na rich brown colour, though the breast is lighter and mottled by small black feathers. The head though is a glorious\ngreen, except for a patch of red around the eyes and a narrow collar of white. His long tail feathers exaggerate the\nlength of the bird, and the whole array of coloured feathers serves no other purpose than to impress a mate. Sensibly,\nthe hen is a dull brown colour and so could well be hidden close by and no one would notice.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "male"
+    },
+    "names": [
+     "A pheasant",
+     "a pheasant"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A coloured game bird is visible in the vegetation, watching you warily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Old East Road",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A cock pheasant with a rich brown body, a lighter breast mottled with black, a dark green head, a red patch around the eye, a narrow white collar and a very long barred tail. It stands warily in the undergrowth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bf5cec07cebc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The head though is a glorious green, except for a patch of red around the eyes and a narrow collar of white",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today the client draws only a silhouette. The text gives the full plumage, toned down here to fit the client's look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pheasant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pheasant"
+ }
+}

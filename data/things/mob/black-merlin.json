@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "implied",
+   "brief": "small falcon, compact body, near-black sooty plumage, slate grey barred tail, faintly streaked dark breast, short hooked grey beak, dull yellow feet, wings half spread, side view, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_claw",
+    "wing_flap"
+   ],
+   "colours": [
+    "soot black",
+    "slate grey",
+    "dusky brown",
+    "dull yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "black merlin",
+    "names": [
+     "A black merlin"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A black merlin waves its wings menacingly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A small, compact falcon with dark sooty-black plumage, a paler streaked breast and a short hooked beak. Keep the eagle body but scale it down to merlin size and recolour it near-black with grey barring on the tail. Wings half-spread in a threatening display.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b9f39aaa74b9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black merlin waves its wings menacingly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The eagle model gives the right bird body. A merlin is a small dark falcon, so only the scale and colours change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-merlin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black merlin"
+ }
+}

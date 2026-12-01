@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A low evergreen herb shrub with many woody brown stems cascading outward along the ground, covered in dark green needle-like leaves, dotted with small pale blue flowers. Side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "grey-green",
+    "pale blue",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It may be meant as a whole rooted plant or as cut stems."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "eight pounds"
+    },
+    "description": "Its pine-scented evergreen branches reach nearly three feet. They are covered in needlelike leaves, and are dotted with small, pale blue flowers. The stems cascade about the ground.",
+    "identify": "plant",
+    "key": "woody, many-stemmed plant",
+    "keywords": [
+     "plant",
+     "woody",
+     "evergreen"
+    ],
+    "names": [
+     "a woody, many-stemmed plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 355
+   },
+   "kit": "",
+   "look": "A low evergreen shrub of many woody stems that cascade over the ground, reaching nearly three feet. The branches are thick with dark green needle-like leaves, dotted with small pale blue flowers, much like rosemary.",
+   "material": [
+    "wood",
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d55c39bfc34",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dotted with small, pale blue flowers",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.9,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives pine-scented evergreen branches nearly three feet long, needle-like leaves and small pale blue flowers. It is a gathered herb that stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:woody-many-stemmed-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "woody, many-stemmed plant"
+ }
+}

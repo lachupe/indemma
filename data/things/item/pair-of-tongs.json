@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "Blacksmith tongs lying flat, two long dark iron arms joined by a round rivet near the end, short flat gripping jaws, plain rounded iron handles, sooty forge-darkened surface, plain background, side view",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "sooty black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The carrier's race is unknown, so the make is plain common work."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "angdil (?)"
+    ],
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This tool is used for holding items too hot to handle properly.",
+    "key": "pair of tongs",
+    "keywords": [
+     "tongs",
+     "tool"
+    ],
+    "names": [
+     "a pair of tongs"
+    ],
+    "now": {},
+    "weight": 88
+   },
+   "kit": "",
+   "look": "Smith's tongs: two long iron arms riveted at a pivot near one end, with short flat gripping jaws. The handles are plain rounded iron bars. The iron is darkened and scaled from the forge.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "12f4afa1bc70",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "used for holding items too hot to handle",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a tool for holding hot items, and it weighs about a kilogram, so it is a pair of smith's iron tongs. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-tongs",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of tongs"
+ }
+}

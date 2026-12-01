@@ -1,0 +1,219 @@
+"""bake/desolation.py (FEAT.318 step 1): the merge order, the ignore list, the strong-basis yield of the cover state, burned and blighted never
+lent, the road condition floor by surface family, lc3_state kept, the vocab closed. Made-up rooms, no map numbers."""
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import cover_codecs as cc  # noqa: E402
+from bake import cover_stage as cs  # noqa: E402
+from bake import desolation as d  # noqa: E402
+from bake import road_surfaces as rs  # noqa: E402
+
+W = d.load_words()
+
+
+def rec(material=None, lc3=None, text="", name=""):
+    return d.own_record(material, lc3, text, W, name)
+
+
+class Merge(unittest.TestCase):
+    def test_materials_come_first_and_map_to_the_line(self):
+        self.assertEqual(rec("ruined", text="a tidy lived-in cottage")["state"], "ruined")
+        for said, state in (("abandoned", "overgrown"), ("neglected", "overgrown"), ("forgotten", "overgrown"), ("worn", "worn")):
+            r = rec(said)
+            self.assertEqual((r["state"], r["basis"]), (state, "materials"))
+
+    def test_materials_beat_words(self):
+        self.assertEqual(rec("worn", text="the walls were razed")["state"], "worn")
+
+    def test_lc3_gives_marks_not_a_state(self):
+        r = rec(lc3="burnt")
+        self.assertEqual((r["state"], r["marks"], r["basis"]), ("kept", ["burned"], "land"))
+        self.assertEqual(rec(lc3="withered")["marks"], ["blighted"])
+        for farming in ("fallow", "harvested", "growing"):
+            self.assertEqual(rec(lc3=farming)["basis"], "none")
+
+    def test_words_order_razed_ruined_overgrown(self):
+        self.assertEqual(rec(text="the farm was razed and the walls are ruined")["state"], "razed")
+        self.assertEqual(rec(text="ruined walls, overgrown with weeds")["state"], "ruined")
+        self.assertEqual(rec(text="an abandoned field")["state"], "overgrown")
+
+    def test_nothing_said_is_kept(self):
+        r = rec(text="a green meadow")
+        self.assertEqual((r["state"], r["basis"], r["marks"]), ("kept", "none", []))
+
+    def test_marks_are_orthogonal_to_the_line(self):
+        r = rec("ruined", text="blackened stones under the weeds")
+        self.assertEqual((r["state"], r["marks"]), ("ruined", ["burned"]))
+        self.assertEqual(rec(text="dead grass in clumps")["marks"], ["blighted"])
+
+
+class Words(unittest.TestCase):
+    def test_ignore_list(self):
+        for text in ("You see ruins in the distance.", "A silent, empty plain.", "Your blood chills your bones.", "The road leads to the ruins.",
+                     "Burning torches line the way.", "A once mighty hall.", "Ashes and oaks grow here."):
+            self.assertEqual(rec(text=text)["basis"], "none", text)
+
+    def test_a_kept_word_cancels_a_weak_overgrown_word(self):
+        self.assertEqual(rec(text="a well-tended yard, no longer abandoned-looking, thriving")["state"], "kept")
+
+    def test_a_negated_kept_word_cancels_nothing(self):
+        self.assertEqual(rec(text="abandoned wheat fields, not well-tended for years")["state"], "overgrown")
+        self.assertEqual(rec(text="well-kept, but the barn is a ruin")["state"], "ruined")
+
+
+class Rot(unittest.TestCase):
+    """FEAT.318 word list: rot and decay of BUILT things is overgrown; leaf, log, smell and carcass rot is nature, no desolation."""
+
+    def test_rot_of_built_things_is_overgrown(self):
+        for text in ("The fence is rotting away.", "A decaying road leads on.", "Rotten planks lie by the old hut.", "The roof has rotted and the beams are decayed.",
+                     "A rotting wagon stands in the yard."):
+            self.assertEqual(rec(text=text)["state"], "overgrown", text)
+
+    def test_rot_with_a_ruin_word_stays_ruined(self):
+        self.assertEqual(rec(text="The rotting walls of a ruined hut.")["state"], "ruined")
+
+    def test_rot_of_leaves_logs_and_smells_is_nothing(self):
+        for text in ("Rotting leaves and rotten logs cover the ground.", "The smell of decay hangs in the air.", "Decaying vegetation fills the pool.",
+                     "A rotting carcass lies by the trail."):
+            r = rec(text=text)
+            self.assertEqual((r["state"], r["basis"], r["marks"]), ("kept", "none", []), text)
+
+    def test_a_land_of_decay_is_blighted(self):
+        self.assertEqual(rec(text="This is a land of decay and death.")["marks"], ["blighted"])
+
+
+def mini_map(terrain, text, name="A place"):
+    return {1: {"terrain": terrain, "name": name, "desc": text, "exs": {}}}, {"1": {"core": [0, 1, 0, 1]}}
+
+
+class Census(unittest.TestCase):
+    def run_one(self, terrain, text):
+        mm, heights = mini_map(terrain, text)
+        return d.run(mm, {1: "k"}, heights, {}, {})
+
+    def test_forest_overgrown_by_nature_is_kept_and_not_counted(self):
+        records, census = self.run_one("FOREST", "The trees are overgrown with moss and vines.")
+        self.assertEqual((records["1"]["state"], census["unmapped"]), ("kept", 0))
+
+    def test_forest_overgrown_built_thing_is_overgrown(self):
+        for text in ("An overgrown road winds through the trees.", "An overgrown hut stands among the trees.", "The old fence is overgrown."):
+            self.assertEqual(self.run_one("FOREST", text)[0]["1"]["state"], "overgrown", text)
+
+    def test_unmapped_counts_the_word_of_the_cut_text(self):
+        records, census = self.run_one("FIELD", "Burning torches line the way, and only desolation lies beyond.")
+        self.assertEqual(records["1"]["basis"], "none")
+        self.assertEqual(census["unmapped_words"], {"desolation": 1})
+
+
+def rooms_of(**kw):
+    return {rid: dict(state=s, marks=[], basis=b, mark_basis={}, quote="", strong=b in ("materials",)) for rid, (s, b) in kw.items()}
+
+
+class Neighbours(unittest.TestCase):
+    def setUp(self):
+        self.rooms = {"1": {"text": "A farmyard", "sides": ["2", "3"]}, "2": {"text": "ruin", "sides": ["1", "4"]},
+                      "3": {"text": "A field", "sides": ["1"]}, "4": {"text": "A hall", "sides": ["2"]}}
+
+    def test_one_ring_farm_parts_only_and_never_marks(self):
+        rec_ = rooms_of(**{"1": ("kept", "none"), "2": ("ruined", "materials"), "3": ("kept", "none"), "4": ("kept", "none")})
+        rec_["2"]["marks"] = ["burned"]
+        d.lend(rec_, self.rooms, W)
+        self.assertEqual((rec_["1"]["state"], rec_["1"]["basis"]), ("overgrown", "neighbour"))
+        self.assertEqual(rec_["1"]["marks"], [])
+        self.assertEqual(rec_["4"]["state"], "kept")          # not a farm part
+        self.assertEqual(rec_["3"]["state"], "kept")          # two rings away: a lent state never lends
+        self.assertFalse(rec_["1"].get("strong"))
+
+
+class Yield(unittest.TestCase):
+    def cover(self, lc3, state, basis="materials", strong=True, marks=(), base="crop_grain"):
+        records = {"1": {"base": [(base, 1.0)], "accents": [], "state": lc3, "variant": cc.VARIANT_PLAIN}}
+        desol = {"1": {"state": state, "marks": list(marks), "basis": basis, "quote": "", "strong": strong}}
+        cs.apply_desolation(records, desol, {})
+        return records["1"]
+
+    def test_strong_record_beats_tended_states(self):
+        for lc3 in ("growing", "harvested", "fallow"):
+            r = self.cover(lc3, "overgrown")
+            self.assertEqual(r["state"], "fallow")
+            self.assertIn(("weeds", "whole"), r["accents"])
+            self.assertEqual(r["variant"], cc.VARIANT_WILD)
+            self.assertEqual(r["lc3_state"], lc3)
+
+    def test_razed_field_is_burnt(self):
+        self.assertEqual(self.cover("growing", "razed")["state"], "burnt")
+
+    def test_stronger_lc3_states_win(self):
+        for lc3 in ("burnt", "withered"):
+            r = self.cover(lc3, "ruined")
+            self.assertEqual((r["state"], r["lc3_state"]), (lc3, lc3))
+
+    def test_weak_records_never_override(self):
+        self.assertEqual(self.cover("growing", "overgrown", basis="words", strong=False)["state"], "growing")
+        self.assertEqual(self.cover("growing", "overgrown", basis="neighbour", strong=False)["state"], "growing")
+
+    def test_unknown_takes_the_record_and_marks(self):
+        self.assertEqual(self.cover("unknown", "overgrown", "words", False)["state"], "fallow")
+        self.assertEqual(self.cover("unknown", "kept", "land", False, ["burned"])["state"], "burnt")
+        self.assertEqual(self.cover("unknown", "kept", "land", False, ["blighted"])["state"], "withered")
+
+    def test_kept_changes_nothing(self):
+        r = self.cover("growing", "kept", "none", False)
+        self.assertEqual((r["state"], r["accents"]), ("growing", []))
+
+
+class Roads(unittest.TestCase):
+    def test_floor_by_surface_family(self):
+        self.assertEqual(rs.floor_condition("flagstones", "kept", "ruined"), "ruined")
+        self.assertEqual(rs.floor_condition("setts", "worn", "razed"), "ruined")
+        self.assertEqual(rs.floor_condition("dirt", "worn", "ruined"), "overgrown")
+        self.assertEqual(rs.floor_condition("grassy", "kept", "razed"), "overgrown")
+        self.assertEqual(rs.floor_condition("gravel", "worn", "overgrown"), "overgrown")
+
+    def test_never_kinder_and_kept_rooms_untouched(self):
+        self.assertEqual(rs.floor_condition("dirt", "ruined", "overgrown"), "ruined")
+        self.assertEqual(rs.floor_condition("paved", "worn", "kept"), "worn")
+        self.assertEqual(rs.floor_condition("paved", "worn", "worn"), "worn")
+
+
+class Pieces(unittest.TestCase):
+    """FEAT.318 step 3: the desolation pieces a room lays; a building named only elsewhere gives none of its own."""
+
+    def accents(self, state, text, marks=(), terrain="FIELD"):
+        return [a for a, _s in d.pieces_of({"state": state, "marks": list(marks)}, text, terrain, W)]
+
+    def test_the_rooms_own_building_gives_its_piece(self):
+        self.assertIn("burned_house", self.accents("ruined", "The burnt shell of a farmhouse stands here.", ["burned"]))
+        self.assertIn("ruined_barn", self.accents("ruined", "A collapsed barn lies in the yard."))
+
+    def test_a_building_placed_elsewhere_gives_no_own_piece(self):
+        for text in ("To the north a farmhouse burns.", "A barn stands nearby.", "The old barn lies to the east."):
+            got = self.accents("ruined", text, ["burned"])
+            self.assertNotIn("burned_house", got, text)
+            self.assertNotIn("ruined_barn", got, text)
+
+    def test_a_kept_room_without_marks_has_none(self):
+        self.assertEqual(self.accents("kept", "A barn and a farmhouse."), [])
+
+    def test_at_most_pieces_most(self):
+        self.assertLessEqual(len(self.accents("ruined", "A ruined farmhouse and barn, boards and trees.", ["burned"], "FOREST")), d.PIECES_MOST)
+
+
+class Vocab(unittest.TestCase):
+    def test_closed_vocabulary_without_room_ids(self):
+        with open(d.WORDS, encoding="utf-8") as handle:
+            table = json.load(handle)
+        for k in table["materials"].values():
+            self.assertIn(k, d.STATES)
+        for k in table["lc3"].values():
+            self.assertIn(k, d.MARKS)
+        self.assertEqual({k for k, _p in table["state"]} - set(d.STATES), set())
+        self.assertEqual({k for k, _p in table["marks"]} - set(d.MARKS), set())
+        self.assertNotRegex(json.dumps(table["state"] + table["marks"] + table["ignore"]), r"\b\d{4,6}\b")
+
+
+if __name__ == "__main__":
+    unittest.main()

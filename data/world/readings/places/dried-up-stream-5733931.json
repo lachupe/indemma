@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "dried-up-stream-5733931",
+ "space": "space:dried-up-stream",
+ "bundle_hash": "0f9b84a7e496",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small dry limestone cave by Fangorn's mountains, entered through a hidden granite slab from a mountain cirque into the bed of a vanished stream carved into dry pots. East it runs almost flat to a moss-walled end hung with white stalactites, where a door leads up onto a limestone plateau by a rough dolmen.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1479165",
+   "name": "Dried Up Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "between the granite and limestone layers"
+  },
+  {
+   "key": "mume:16730011",
+   "name": "Underground Brook",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This almost flat cave ends here"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This almost flat cave ends here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1479165",
+   "exit": "north",
+   "to": "Mountain Cirque",
+   "what": "a hidden granite slab opening onto the cirque"
+  },
+  {
+   "room": "mume:16730011",
+   "exit": "up",
+   "to": "Rough Dolmen",
+   "what": "a door up onto the limestone plateau"
+  }
+ ],
+ "doubts": [
+  "Dried Up Stream says the cave comes to an end to the north in a star-shaped room with an icy breeze, but its north exit is the hidden granite slab to the Mountain Cirque: check whether a star-shaped room is missing from the map or the slab stands in it.",
+  "Underground Brook says going deeper west becomes difficult among crystalline rocks, yet its west exit is the plain way back to Dried Up Stream: a second look should check whether the text means a further unmapped passage.",
+  "The way up from Underground Brook to the Rough Dolmen is a door with no words on how it climbs (shaft, crack or slope); its height is left open.",
+  "The text hears water flowing on a deeper level below both rooms; nothing in the map reaches it, so no lower level is drawn."
+ ]
+}

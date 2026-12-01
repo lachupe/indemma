@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A short, slight, wiry dwarf man with a shaggy brown beard and pale scars on his face and forearms, wearing a soft tan leather jerkin over an undyed wool shirt, stiff dark brown leather trousers and heavy leather boots, no armour, no helmet, empty hands. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_punch",
+    "talk"
+   ],
+   "colours": [
+    "tan leather",
+    "dark brown leather",
+    "undyed wool",
+    "chestnut beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "jari the animal-trainer",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "This slight dwarf mutters to himself as he walks around.\nHis body seems to have numerous scars.",
+     "gear": [
+      "a soft leather jerkin (worn on body)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "Jari the animal-trainer"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": []
+   },
+   "look": "A slight, wiry dwarf, thinner than most of his kind, with a weathered face, a shaggy brown beard and old scars across his forearms and cheek. He wears a soft leather jerkin over a plain shirt, stiff leather trousers and heavy leather boots, with no armour and no helm. Use the dwarf body, made narrower, with the mail and weapons removed and recoloured in browns. He walks hunched and restless, muttering to himself.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "76e444ad9954",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This slight dwarf mutters to himself as he walks around.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls him a slight, scarred dwarf in leather. Today's human Blacksmith is the wrong race, so the dwarf pack body is used, slimmed and stripped of armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:jari-the-animal-trainer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "jari the animal-trainer"
+ }
+}

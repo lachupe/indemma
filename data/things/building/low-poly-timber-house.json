@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": "not-needed",
+ "family": "building",
+ "id": "building:low-poly-timber-house",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4438712,
+   "file": "Meshy_AI_Low_Poly_wooden_medie_1011061738_texture.glb",
+   "job": "storage/meshy/rejected/community-1011-low-poly-house",
+   "md5": "1dbdde22d37fb9cc863c612d2258e5b3",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A timber house with red-tiled roofs (Meshy: \"Low Poly wooden medie...\"): the title and the bright terracotta of its texture suggest a toy look against the muted art. 92,211 triangles. Parked until the user looks at it; then a remesh (5 credits) or rejected. Rejected by the user, 2026-10-16, after the off-screen stills: too cartoonish (bright terracotta roof, white plaster, toy proportions). Download in storage/meshy/rejected/community-1011-low-poly-house/."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "not-needed",
+ "subject": {
+  "db": "hand"
+ }
+}

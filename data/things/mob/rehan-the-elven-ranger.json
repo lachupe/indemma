@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A lean male elf ranger standing, full body, neutral A-pose, plain background. Dark hair, keen face, grey hooded cloak, moss-green tunic, brown leather jerkin and boots, longbow in hand, long knife at the belt. Low-poly, sober muted colours.",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "long knife"
+   ],
+   "clips": [
+    "attack_bow",
+    "attack_slash"
+   ],
+   "colours": [
+    "silver grey",
+    "moss green",
+    "brown leather",
+    "dark hair"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "rehan the elven ranger",
+    "names": [
+     "Rehan the elven ranger"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Rehan the elven ranger is here, ready for duty."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "Swap the Fire_Elf body for the plain elf body, since a fire elf goes against the client's look. Rehan is a lean wood-elf ranger with dark hair. He wears a grey hooded cloak, a green tunic and brown leather, with a longbow and a long knife. His bearing is upright and ready.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ceb1f2f038ea",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Rehan the elven ranger is here, ready for duty.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match picked a fire elf, which breaks the client's look. A Lórien ranger is a plain elf in grey and green."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rehan-the-elven-ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rehan the elven ranger"
+ }
+}

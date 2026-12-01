@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "Village gatekeeper man, full body, neutral A-pose, plain background. Broad, rather short, dark brown hair, suspicious frowning face. Heavy dark brown wool coat with hood down, grey wool trousers, leather belt and boots. Holds an iron lantern in one hand and a short wooden staff in the other. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "lantern",
+    "short staff"
+   ],
+   "clips": [],
+   "colours": [
+    "dark brown wool",
+    "slate grey",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "harry the bree gatekeeper",
+    "names": [
+     "Harry the Bree Gatekeeper"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Knight.fbx"
+    },
+    "race": "man",
+    "room": [
+     "Harry the Bree Gatekeeper stands here."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A broad, rather short Bree man with dark brown hair and a suspicious, dark-browed face. He wears a heavy brown wool coat with a hood against the night and a leather belt. He holds a lantern and a short staff.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bc8892cfd973",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Harry the Bree Gatekeeper stands here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is the gatekeeper of the books' lodge, a townsman with a lantern rather than a knight, so the Knight body does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:harry-the-bree-gatekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "harry the bree gatekeeper"
+ }
+}

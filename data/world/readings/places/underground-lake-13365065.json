@@ -1,0 +1,130 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-lake-13365065",
+ "space": "space:underground-lake-2",
+ "bundle_hash": "7083be6834f8",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hewn stone tunnel entered by a door down from the Rocky Promontory runs south and then west, sloping down and growing wet and muddy, into a dark, ice-cold underground lake under a low stone roof. The lake bends north to a dry ledge in a man-made tunnel that dead-ends northwards, and a hidden slit in the ledge's west wall opens on a crypt with a secret stone door to an abandoned tomb guarded by stone beasts.",
+ "kind": "cave tomb",
+ "rooms": [
+  {
+   "key": "mume:14050101",
+   "name": "End of the Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the beginning of an underground tunnel"
+  },
+  {
+   "key": "mume:3187484",
+   "name": "Bend in the Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of the tunnel are damp,"
+  },
+  {
+   "key": "mume:6738152",
+   "name": "Wet Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "As the tunnel continues westwards,"
+  },
+  {
+   "key": "mume:13365065",
+   "name": "Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof becomes lower and lower"
+  },
+  {
+   "key": "mume:918255",
+   "name": "Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the distance between the water and the roof"
+  },
+  {
+   "key": "mume:7825967",
+   "name": "Bend in the Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the distance between the roof and the water"
+  },
+  {
+   "key": "mume:15687024",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a roof made of stone"
+  },
+  {
+   "key": "mume:13322086",
+   "name": "End of the Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel comes to an end here."
+  },
+  {
+   "key": "mume:12210448",
+   "name": "Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "drops of water are dripping from the roof."
+  },
+  {
+   "key": "mume:8376307",
+   "name": "The Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this place was made by cunning people."
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The tunnel inclines down to the",
+   "Still the tunnel slopes",
+   "a few feet above the water,",
+   "The tunnel slopes downwards to the south,"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14050101",
+   "exit": "up",
+   "to": "Rocky Promontory",
+   "what": "a door up out of the tunnel's end onto the rocky plateau above"
+  }
+ ],
+ "doubts": [
+  "The found layer counts three rooms under the open sky, but the three lake rooms (terrain RAPIDS) are NO_SUNDEATH and their text puts a low stone roof over the water, so all ten rooms should be drawn under rock.",
+  "The lake rooms are mapped as RAPIDS while the text describes a still, shallow-to-deep lake under rock; the drawing should use still water, not a river.",
+  "The tunnel slopes down west from the entrance to the lake and down south from the End of the Tunnel to the ledge, but no text gives how far; all rooms are written on one level and a second look should decide whether the lake lies a storey below the entrance.",
+  "The door up from End of the Wet Tunnel to the Rocky Promontory gives no depth or form (hatch, stair or crack); its rise is left open.",
+  "End of the Wet Tunnel has cracks in its roof that let light through, yet it is NO_SUNDEATH; draw only a small light crack, not an opening to the sky.",
+  "Whether the lake chamber is natural or hewn is unclear: the tunnels are said to be made by people, while the lake rooms only say everything is made of stone.",
+  "Crypt and The Tomb are mapped INDOORS but lie behind a hidden slit off a rock tunnel; they are drawn as hewn chambers under rock, and whether they have laid masonry (built) is not said."
+ ]
+}

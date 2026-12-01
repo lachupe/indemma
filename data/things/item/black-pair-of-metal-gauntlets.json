@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plate armour gauntlets laid flat, back of hand view, plain background. Blackened steel with wide flared cuffs, solid back-of-hand plate, small hinged overlapping plates over each finger knuckle on a dark brown leather glove, leather wrist straps with iron buckles. Dull matte black metal.",
+   "category": "armour",
+   "colours": [
+    "matte black",
+    "dark steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says polished steel while the name says black; a blackened finish is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "five pounds"
+    },
+    "description": "These gauntlets have been masterfully forged out of steel. The metal of the wrists flare out to overlap the armour of the forearm. There are straps to attach the gauntlets securely. The back of each knuckle on every finger is protected by thick metal, and is hinged to allow free movement of the fingers.",
+    "identify": "metal plate mail armour",
+    "key": "black pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "black"
+    ],
+    "names": [
+     "a black pair of metal gauntlets"
+    ],
+    "now": {},
+    "slot": "Hands",
+    "type": "Metal plate mail armour",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "A pair of plate gauntlets of blackened steel, with wide flared cuffs made to overlap the forearm armour and leather straps to fasten them. The back of the hand is a solid plate, and every finger carries thick hinged knuckle plates over a leather glove. They are flawless and finely made, with a dull finish.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96d9283c779d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The back of each knuckle on every finger is protected by thick metal, and is hinged",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the flared wrists, the straps and the hinged knuckle plates, and no stock kit covers handwear, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of metal gauntlets"
+ }
+}

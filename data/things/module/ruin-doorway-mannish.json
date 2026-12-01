@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A ruined stone doorway in an old Mannish wall, 4.4 m wide, 4.4 m tall at the lintel and 1 m thick, the ends and bottom cut flat. Mannish old stonework: rough-dressed grey limestone blocks in even courses with pale mortar and a slight batter at the foot, as the town wall of Eriador and Arnor, a plain squared stone doorway frame with flat square jambs of larger blocks and a heavy flat lintel, the opening 2.7 m wide and 3.4 m high, EMPTY, dark and open, with NO door leaf, no hinges, no bars and no threshold step; on both sides of the frame the wall is broken down in ragged steps to about 2.5 m, fallen blocks at the foot, ivy hanging from the lintel. The doorway is the same on both faces, the opening straight through the wall. No roof, no ornament. The wall is a module of a kit: both ends cut straight and square, the same thickness and the same profile at both ends so runs butt end to end, the back a flat plane; it stands on one flat base 1 m deep. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the lone door frame left standing in a ruined house or wall (13903 'a lone door frame west'; FEAT.144 T10 `gate-ruined`; the kit's `gate` in a ruined room)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 8000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the Mannish kit's gate module (4.4 m wide, 4.4 m high, 1.4 m deep, opening about 2.7 m wide and 3.4 m high; CaveKit.GATE_CLEAR). The opening is EMPTY: the game hangs its own leaf (the door is the game's state). Walls beside it are lower than the frame."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-doorway-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-004-ruin-doorway-mannish",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f349-1455-709a-bbb0-76f4dc434893",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3118692,
+   "file": "fitted.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Ruin_Doorway_Mannish.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-004-ruin-doorway-mannish",
+   "md5": "ca51d08e2e2bc31a625aadee0076d715",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: empty opening, steps either side, ivy; 8,122 triangles; fitted to the Mannish gate box 4.4 x 4.4 x 1.4 (stretch across/up 1.59: opening taller than drawn, the integrator checks it against GATE_CLEAR 2.7 x 3.4)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/004-ruin-doorway-mannish",
+   "sha256": "28a49c75492e54debdc595827729db7212a920c2492c9d000e9a9a344298172e",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

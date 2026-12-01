@@ -1,0 +1,189 @@
+"""The abrupt face (bake/abrupt_face.py, FEAT.226 round 6; the user's rule 1, 2026-11-12: a closed side between different land is an
+abrupt face that reads as impassable by itself, exits stay walkable):
+
+  - its angle is at least its owner's least (a hill the earth cliff, a canyon or fall sheer), never lowered;
+  - its material is rock: the local rock the words name (limestone/chalk, sandstone), else the area's rock; never clay, a cut bank or grass;
+  - face_kinds.edge_kind() gives an abrupt side that material over every soft rule, while a side that is no abrupt face (an exit, a
+    gentle side) keeps the soft rules;
+  - point_kinds() marks an abrupt face's points ABRUPT_POINT and faces_map() its texels FACE_ABRUPT, never spread past them, the family
+    and variant reading as before;
+  - the band and profile: the land across a face falls from its top to its foot, bounded by both;
+  - one owner: the old copies (bake/face_zone.py, landform_field.face_angle(), side_angle's hill census) are gone.
+
+    python3 -m unittest tests.test_abrupt_face
+"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ROOT)
+import numpy as np  # noqa: E402
+# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
+_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
+from bake import abrupt_face as af  # noqa: E402
+from bake import face_kinds as fk  # noqa: E402
+from bake import land_codecs  # noqa: E402
+from bake import planes_faces as pf  # noqa: E402
+if _seed is None:
+    del os.environ["PYTHONHASHSEED"]
+else:
+    os.environ["PYTHONHASHSEED"] = _seed
+
+SOFT = (fk.CLAY, fk.BANK)
+
+
+class Angle(unittest.TestCase):
+    def test_at_least_the_owners_least_never_lowered(self):
+        for owner in af.OWNERS:
+            for a in (None, 40.0, 60.0, 78.0, 84.0, 88.0):
+                ang, _ = af.angle(owner, a, "x")
+                self.assertGreaterEqual(ang, af.LEAST_ANGLE[owner], (owner, a))
+                self.assertGreaterEqual(ang, a or 0.0, (owner, a))
+
+    def test_a_hill_face_is_a_cut_and_a_canyon_wall_sheer(self):
+        self.assertEqual(pf.ANGLE_EARTH, af.LEAST_ANGLE["hill"])
+        self.assertGreaterEqual(af.LEAST_ANGLE["hill"], 75.0)       # letter C
+        self.assertGreaterEqual(af.LEAST_ANGLE["canyon"], 84.0)
+
+
+class Material(unittest.TestCase):
+    def test_the_read_rock_else_the_area_rock_never_soft(self):
+        for owner in af.OWNERS:
+            unread = af.material(owner, [None, None])[0]
+            self.assertEqual(unread, "clay" if owner == "bank" else af.ROCK)     # (a brook's earth bank: the user's CU2)
+            self.assertEqual(af.material(owner, [None, "limestone"])[0], "chalk")      # the first READ family, either room
+            self.assertEqual(af.material(owner, ["sandstone", "granite"])[0], "sandstone")
+            for family, face in af.ROCK_FACE.items():
+                self.assertEqual(af.material(owner, [family])[0], face)
+                self.assertIn(face, fk.KINDS)
+
+    def test_every_read_family_has_a_face(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import land_fields
+        self.assertEqual(set(af.ROCK_FACE), set(land_fields.ROCK_FAMILY) - {"unknown"})
+
+
+def room(i, terrain="HILLS", desc="Soft grassy hills.", region="", rock=None):
+    return fk.Room(i, terrain, desc, region=region, rock=rock)
+
+
+class EdgeKind(unittest.TestCase):
+    def test_an_abrupt_side_is_rock_where_the_same_side_otherwise_is_soft(self):
+        for a, b, water, drop in ((room("1"), room("2", "FIELD"), fk.NO_WATER, 6.0), (room("1"), room("2", "FIELD"), fk.RUNNING, 3.0),
+                                  (room("1", region="rohan"), room("2", "FIELD"), fk.NO_WATER, 6.0)):
+            soft, _ = fk.edge_kind(a, b, "e", drop, water)
+            self.assertNotEqual(soft, fk.ROCK)                     # (clay, a cut bank, dry sandstone: the rules for a side that is no face)
+            hard, why = fk.edge_kind(a, b, "e", drop, water, abrupt="hill")
+            self.assertEqual(hard, fk.ROCK, why)
+
+    def test_the_read_rock_names_the_face(self):
+        k, _ = fk.edge_kind(room("1", rock="limestone"), room("2", "FIELD"), "e", 6.0, abrupt="hill")
+        self.assertEqual(k, fk.CHALK)
+        k, _ = fk.edge_kind(room("1", desc="White limestone hills."), room("2", "FIELD"), "e", 6.0, abrupt="hill")
+        self.assertEqual(k, fk.ROCK)      # the words are the land reading's to read (land_world.rock_row()), not the face's
+
+    def test_ice_and_the_mountains_rule_first(self):
+        self.assertEqual(fk.edge_kind(room("1", desc="A glacier."), room("2"), "e", 6.0, abrupt="hill")[0], fk.ICE)
+        self.assertEqual(fk.edge_kind(room("1", "MOUNTAINS"), room("2"), "e", 6.0, abrupt="hill")[0], fk.ROCK)
+
+
+def two_rooms_land(drop):
+    """Two cells side by side (room 1 west, high; room 2 east, low), PER points each, a face at their shared side."""
+    per = fk.PER
+    fine = np.zeros((per, 2 * per), np.float32)
+    fine[:, :per] = drop
+    bits = np.zeros(fine.shape, np.uint8)
+    rooms = {"1": room("1"), "2": room("2", "FIELD")}
+    cells = {(0, 0): "1", (1, 0): "2"}
+    return fine, bits, rooms, cells
+
+
+class Marks(unittest.TestCase):
+    def kinds(self, abrupt):
+        fine, bits, rooms, cells = two_rooms_land(6.0)
+        return fk.point_kinds(fine, bits, rooms, cells, say=lambda *_: None, abrupt=abrupt)
+
+    def test_an_abrupt_faces_points_and_texels_are_marked_and_rock(self):
+        faces, room_faces, census = self.kinds({frozenset(("1", "2")): "hill"})
+        tagged = (faces & fk.TAGGED) != 0
+        self.assertTrue(tagged.any())
+        self.assertTrue(((faces[tagged] & fk.ABRUPT_POINT) != 0).all())
+        self.assertTrue(((faces[tagged] & fk.KIND_MASK) == fk.ROCK).all())
+        self.assertEqual(room_faces["1"]["e"][0], "rock")
+        self.assertEqual(census["abrupt_edges"], {"rock": 1})
+        texels = fk.faces_map(faces)
+        g = texels[:, :, 1].astype(int)
+        marked = (g & land_codecs.FACE_ABRUPT) != 0
+        self.assertTrue(marked.any())
+        # never spread: only texels holding a point of the face are marked
+        per = fk.PER // fk.TEXELS_PER_CELL
+        holds = tagged[:texels.shape[0] * per, :texels.shape[1] * per].reshape(texels.shape[0], per, texels.shape[1], per).any(axis=(1, 3))
+        self.assertTrue((marked <= holds).all())
+
+    def test_a_side_that_is_no_abrupt_face_is_unmarked_and_keeps_its_family(self):
+        faces, room_faces, census = self.kinds({})
+        self.assertFalse((faces & fk.ABRUPT_POINT).any())
+        self.assertNotEqual(room_faces["1"]["e"][0], "rock")
+        self.assertEqual(census["abrupt_edges"], {})
+        texels = fk.faces_map(faces)
+        self.assertFalse(((texels[:, :, 1].astype(int) & land_codecs.FACE_ABRUPT) != 0).any())
+
+    def test_the_mark_leaves_family_and_variant_readable(self):
+        for family in range(len(land_codecs.SOFT_ORDER_NAMES)):
+            for variant in range(fk.VARIANTS):
+                g = int(land_codecs.face_byte(family, variant, True))
+                self.assertLess(g, 256)
+                self.assertEqual(g // land_codecs.FAMILY_STEP, family)
+                self.assertEqual((g % land_codecs.FAMILY_STEP) // land_codecs.VARIANT_STEP, variant)
+                self.assertEqual(g & land_codecs.FACE_ABRUPT, land_codecs.FACE_ABRUPT)
+                self.assertEqual(int(land_codecs.face_byte(family, variant)) & land_codecs.FACE_ABRUPT, 0)
+
+
+class BandAndProfile(unittest.TestCase):
+    def test_the_profile_falls_from_top_to_foot_bounded_by_both(self):
+        drop, foot = np.full(9, 6.0), np.full(9, 2.0)
+        width, top, room_w, want = af.band(drop, np.full(9, 20.0), 78.0)
+        o = np.linspace(-3.0, float(width[0]) + 3.0, 9)
+        v = af.profile(o, drop, width, foot)
+        self.assertTrue((np.diff(v) <= 1e-9).all())
+        self.assertTrue(((v >= foot - 1e-9) & (v <= foot + drop + 1e-9)).all())
+        self.assertAlmostEqual(float(v[0]), 8.0)
+        self.assertAlmostEqual(float(v[-1]), 2.0)
+
+    def test_the_band_fits_its_gap_and_its_top_never_crosses_into_the_high_stand(self):
+        for gap in (2.0 * pf.UNIT, 8.0, 30.0):          # (a gap of two points or more: under it the membrane makes the land)
+            width, top, room_w, want = af.band(np.array([6.0]), np.array([gap]), 78.0)
+            self.assertLessEqual(float(width[0]), max(float(room_w[0]), 0.25 * pf.UNIT) + 1e-9)
+            self.assertLessEqual(float(top[0]), 0.0)
+            self.assertGreaterEqual(float(top[0]), -max(gap / 2.0 - pf.UNIT, 0.0) - 1e-9)
+
+
+class Census(unittest.TestCase):
+    def test_every_face_side_by_owner(self):
+        sides = [{"a": "1", "b": "2", "kind": "face", "angle": 78.0, "drop": 5.0, "why": "a hill face's earth cliff"},
+                 {"a": "2", "b": "3", "kind": "walk", "drop": 1.0}]
+        into = {}
+        af.census(sides, ["1", "2", "3"], af.faces_of([("1", "2")], "hill"), into)
+        self.assertEqual(list(into), ["1-2"])
+        self.assertEqual(af.summary(into)["kinds"], {"hill": {"C": 1}})
+
+
+class OneOwner(unittest.TestCase):
+    """The abrupt face's old copies stay gone (a check that forbids the old way across the tree)."""
+
+    def test_no_old_copy(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "face_zone.py")))
+        old = ("face_zone", "def face_angle(", "def hill_census(", "hill_face_sides")
+        for top in ("bake", "tools"):
+            for folder, _dirs, names in os.walk(os.path.join(ROOT, top)):
+                for name in names:
+                    if name.endswith(".py"):
+                        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                            text = handle.read()
+                        for word in old:
+                            self.assertNotIn(word, text, os.path.join(folder, name))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,94 @@
+---
+id: "MAPEDIT.1063"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "85c7504fd6add3495bfcf90753131fbe"
+requested_at: "2026-11-19T00:38:04Z"
+---
+
+# MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "107778",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "107778"
+  },
+  "created_at": "2026-11-19T00:38:04Z",
+  "description": "totally missing the door and blocked exit here. rocks are not representing enough",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "85c7504fd6add3495bfcf90753131fbe",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          542,
+          -77
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          542,
+          -77,
+          3.86379075050354
+        ]
+      },
+      "key": "mume:4156831",
+      "map_id": "107778",
+      "mmapper_cell": [
+        542,
+        -77,
+        0
+      ],
+      "name": "Rocky Hills"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-19T00:38:10.255Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Rocky Hills 107778's closed west side ("The view to the west is blocked by a steeply ascending hillside ... the rock wall") is a hand side line of kind cliff (data/overlays/sides_hand.json, line mapedit1063-rocky-hills-west). Undo: drop that line.
+
+Left 2026-11-19: needs code: its north door to Steep Hillside 107779 is not drawn, a matter for the doors and sides drawing (FIX.375 track). Visual acceptance: pending.
+
+## Acceptance 2026-11-20: broken
+
+The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
+
+> Still the same
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.

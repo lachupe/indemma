@@ -1,0 +1,107 @@
+{
+ "prompt": "pr-1",
+ "place": "vile-tunnel-5467596",
+ "space": "space:vile-tunnel",
+ "bundle_hash": "aabeb2e3f3b9",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A filthy orc warren dug into the canyon wall: from the canyon one climbs west into a tunnel carrying a stream of refuse out to the canyon, with a lair and a den off it, then on west past junk-lined tunnels and a cavern of green pools to a narrow passage under a high sludge-spilling opening and a slimed grotto with old carved arches. All of it lies on one level under rock.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:16738660",
+   "name": "Vile Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "continues deeper into the earth"
+  },
+  {
+   "key": "mume:1877645",
+   "name": "Horrid Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the centre of the cave"
+  },
+  {
+   "key": "mume:6333036",
+   "name": "Malodorous Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The stench in this cave is overwhelming"
+  },
+  {
+   "key": "mume:566379",
+   "name": "Garbage-strewn Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Both walls of the tunnel are lined"
+  },
+  {
+   "key": "mume:13745090",
+   "name": "Pools of Filth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cavern is dominated by dozens"
+  },
+  {
+   "key": "mume:11946261",
+   "name": "Rancid Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the rock of the tunnel is covered"
+  },
+  {
+   "key": "mume:15679715",
+   "name": "Divided Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This tunnel is narrow, with a"
+  },
+  {
+   "key": "mume:14330686",
+   "name": "Foul-smelling Grotto",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cave is narrow, and has"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:TUNNEL",
+   "flag:NO_SUNDEATH",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16738660",
+   "exit": "east",
+   "to": "Sloping Canyon Floor",
+   "what": "a climb up into the tunnel mouth where sewage spills into the canyon"
+  }
+ ],
+ "doubts": [
+  "No room says whether the tunnels are dug or natural; only the Foul-smelling Grotto's carved stone arches show hands at work, so a second look should decide whether the whole warren is hewn rather than natural.",
+  "The east exit to the canyon carries a CLIMB flag but no text gives the height of the climb; the mouth may sit a step or a storey above the canyon floor.",
+  "Divided Passage describes an opening about a hundred feet up its west wall with no exit to it; the drawing should show it as a hole high in the wall, not as a way."
+ ]
+}

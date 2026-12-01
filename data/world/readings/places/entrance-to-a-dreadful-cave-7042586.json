@@ -1,0 +1,119 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-to-a-dreadful-cave-7042586",
+ "space": "space:entrance-to-a-dreadful-cave",
+ "bundle_hash": "8c6bdc25d09d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A troll lair dug into a huge hill north of a dark dip in a valley. A stone door in the hillside opens west from the dip into a blackened cave, from which a round opening runs north down a sloping tunnel to the sooted Dreadful Cave, where three troll corpses lie; behind a hidden rock to the west is the trolls' treasure chamber, a little higher, and to the east their sinister living cave with a campfire and a straw bed. A second way in, north from the dip, is a very steep rubble tunnel one can only slide down into the living cave, and from there one climbs back out to the dip, painfully.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2569576",
+   "name": "Entrance to a Dreadful Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the eastern wall of this blackened cave"
+  },
+  {
+   "key": "mume:16376502",
+   "name": "Dreadful Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "ceiling are dark red-brown, smooth and sooted"
+  },
+  {
+   "key": "mume:5120948",
+   "name": "Sinister-looking Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls of this cave are blackened"
+  },
+  {
+   "key": "mume:14791305",
+   "name": "Trolls' Treasure Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "open space in the hill with sheer force"
+  },
+  {
+   "key": "mume:16723394",
+   "name": "Very Steep Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "slopes steeply into the dark inside"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16376502",
+   "exit": "south",
+   "to": "mume:2569576",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads to a downwards sloping tunnel"
+  },
+  {
+   "from": "mume:16723394",
+   "exit": "down",
+   "to": "mume:5120948",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "continue sliding downwards into the dark deeps"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "leads to a downwards sloping tunnel",
+   "continue sliding downwards into the dark deeps",
+   "to the lower eastern cave",
+   "slopes steeply into the dark inside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2569576",
+   "exit": "east",
+   "to": "Dark Dip in the Valley",
+   "what": "a large stone door in the side of the hill"
+  },
+  {
+   "room": "mume:16723394",
+   "exit": "south",
+   "to": "Dark Dip in the Valley",
+   "what": "a dark opening in the hillside, mouth of the steep tunnel"
+  },
+  {
+   "room": "mume:5120948",
+   "exit": "up",
+   "to": "Dark Dip in the Valley",
+   "what": "a hard climb back up the steep rubble tunnel to the dip"
+  }
+ ],
+ "doubts": [
+  "The Entrance's text puts a large dark hole high above the stone door (note 'climb hole') but the room has no up exit; check in game whether the hole is a hidden way, perhaps into the Very Steep Passage, and draw it as a dark hole in the wall either way.",
+  "How far the sloping tunnel north from the Entrance drops to the Dreadful Cave is not said; storey is a guess and it may be only a gentle slope.",
+  "The Very Steep Passage is entered northward from the dip, so the slide is written as running on north, but MMapper's sheet draws the Sinister-looking Cave west of the passage and the Dreadful Cave north of the Entrance; the drawing should check that the slide's foot and the Dreadful Cave's east side meet.",
+  "The Sinister-looking Cave's up exit leads straight to the dip (also to the Very Steep Passage) with CLIMB and DAMAGE, although the passage says the only way out is to slide on downwards; the climb is read as going back up the same tunnel, which a second look should confirm.",
+  "The Treasure Chamber's water trickles to the lower eastern cave, so it stands a step above the Dreadful Cave; no way row is written for that west exit since the text gives no man's height.",
+  "The Very Steep Passage has no sun flag; it is drawn under rock from its words, with the dip outside flagged NO_SUNDEATH although its terrain is FIELD."
+ ]
+}

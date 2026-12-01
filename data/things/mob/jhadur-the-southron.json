@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A dark-skinned woman with long black braided hair under a wrapped ochre headcloth, wearing a long layered linen robe in ochre and brick red with a wide dark umber sash, leather sandals and plain dull bronze bracelets. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "talk",
+    "attack_slash"
+   ],
+   "colours": [
+    "ochre",
+    "brick red",
+    "dark umber",
+    "dull bronze",
+    "black"
+   ],
+   "culture": "haradrim",
+   "doubts": [
+    "Nothing says which part of the South she comes from, so the cut of her garb is generic southern."
+   ],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "jhadur the southron",
+    "names": [
+     "Jhadur the Southron"
+    ],
+    "now": {
+     "archetype": "easterling",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A dark-skinned lady in foreign garb is here."
+    ]
+   },
+   "look": "A dark-skinned woman of the South, with black hair braided and bound under a wrapped headcloth. She wears a long robe in foreign cut, made of layered linen in ochre and deep red, with a broad sash and sandals, and a few dull bronze ornaments at her wrists. She carries herself with composure, like a traveller far from home.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5f685fa92470",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark-skinned lady in foreign garb is here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line names a dark-skinned lady in foreign garb, and 'Southron' points to Harad. The male Poacher model shows her wrong, so a new female figure is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:jhadur-the-southron",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "jhadur the southron"
+ }
+}

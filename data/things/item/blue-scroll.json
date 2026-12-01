@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A neatly rolled scroll of fine pale blue tinted parchment, a little unrolled at one end showing neat dark handwritten marks, side view, plain grey background.",
+   "category": "other",
+   "colours": [
+    "pale blue",
+    "dark ink grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "The fine-fibered parchment from which this scroll has been made carries a\ndistinctive blue tint. Most noticeable upon this neatly coiled scroll, however,\nare some arcane runes that look to have been written by a careful hand.",
+    "flags": [
+     "Magic",
+     "Level 20 heal",
+     "Nosell"
+    ],
+    "identify": "scroll",
+    "key": "blue scroll",
+    "keywords": [
+     "scroll",
+     "blue",
+     "bluescroll"
+    ],
+    "names": [
+     "a blue scroll"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A neatly coiled roll of fine parchment with a distinct blue tint. Dark handwritten runes are visible on the unrolled edge, and they do not shine.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2365318ae4b5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "distinctive blue tint",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives blue-tinted parchment, neatly coiled, with runes in a careful hand. It is a scroll kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue scroll"
+ }
+}

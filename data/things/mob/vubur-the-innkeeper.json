@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A short stubby dwarf innkeeper in a neutral A-pose, full body, plain background. He has a russet beard, a large scar across his forehead and callused hands, and wears a soft tan leather jerkin, rigid dark brown leather sleeves, soft leather trousers and a belt studded with dull iron, with a plain ring. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "dark brown leather",
+    "tan leather",
+    "dull iron studs",
+    "russet beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "vubur the innkeeper",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "Short and stubby, all dressed in leather this dwarf glances at your outfit with a greedy look upon his bearded face. A\nlarge scar runs across his forehead and his hands are filled with calluses.",
+     "gear": [
+      "a soft leather jerkin (worn on body)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a ring (worn on finger)",
+      "a studded leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "Vubur the innkeeper"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable vubur",
+     "model": "standout7/villager/Blacksmith.fbx",
+     "notable": {
+      "archetype": "man",
+      "models": [
+       "res://assets/creatures/standout7/villager/Blacksmith.fbx"
+      ],
+      "role": "innkeeper",
+      "title": "Vubur"
+     }
+    },
+    "race": "dwarf",
+    "room": [
+     "Vubur the innkeeper is here, offering a room at his inn."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A short, stubby dwarf with a bearded face, a large scar across his forehead and callused hands. He is all in leather: a soft jerkin, rigid leather sleeves, soft leather trousers and a studded belt, with a ring on one finger. He has a sly, greedy look. Use the dwarf body instead of today's human blacksmith.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d3cfad2f3128",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Short and stubby, all dressed in leather this dwarf",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text clearly makes him a short, stubby dwarf in leather, so the hand-chosen human blacksmith gives way to the dwarf body in leathers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:vubur-the-innkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "vubur the innkeeper"
+ }
+}

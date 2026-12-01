@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple rounded iron skullcap helmet, a single hammered bowl covering only the top of the head, open face with no nose guard and no cheek pieces, thin rolled rim at the brim, faint hammer marks, dull grey iron, no decoration, side view, plain background.",
+   "category": "helm",
+   "colours": [
+    "dull iron grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "small",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "average",
+     "weight_words": "four pounds"
+    },
+    "description": "This simple iron helm covers only the top of the head. Ears, eyes, and nose of a wearer would all be left bare. It looks cheap but sturdy.",
+    "identify": "metal plate mail armour",
+    "key": "pot helm",
+    "keywords": [
+     "helm",
+     "pot",
+     "helmet",
+     "metal"
+    ],
+    "names": [
+     "a pot helm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A plain rounded iron cap that covers only the crown of the head, with no nasal, cheek guards or neck guard. A single bowl is hammered from sheet iron and finished with a thin rolled rim at the brim. It is cheap but sturdy, with faint hammer marks and no decoration.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3cbff42f742c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This simple iron helm covers only the top of the head.",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.13
+   ],
+   "v": "iw-1",
+   "why": "The text describes a simple iron helm covering only the top of the head with ears, eyes and nose bare, which is the classic pot or skullcap form. No stock kit covers helms, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pot-helm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pot helm"
+ }
+}

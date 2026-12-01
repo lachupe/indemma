@@ -1,0 +1,77 @@
+---
+id: "FIX.205"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+legacy_id: "FIX.205"
+owner: "unassigned"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 2c4b988e9; BUT stage_note: verification 2026-11-26: failed, se"
+---
+
+# FIX.205 — Caves placed by rule on steep land stand under the land's surface (Dark Cave +16, cave 13034223 +14, Troll Cave +8)
+## Goal and scope
+
+Split out of FIX.86 (findings of 2026-10-07) by night-camera, 2026-10-15. The evening batch's probe found the land's
+surface standing well over the floor of three caves placed by rule on steep land: cave:mume:8635837 "Dark Cave"
+(+16), cave:mume:13034223 (Goblin-town, +14) and cave:mume:14549253 "Troll Cave" (+8). The probe's log
+(storage/captures/combe-miniature/probe/all-miniatures-surface.log) is no longer on this machine. The layout
+ledger's audit (archive: tasks/layout-ledger/LEDGER.md (git tag docs-archive-2026-10-21), class k) counts 128 footprint grounds over the land under them
+(portals 106, worst 3.18; miniatures 22, worst 12.44 at cave:mume:406831). Whether a cave's floor under the uphill
+land shows at all (a cave is drawn as rock with an opening, and its rooms are under rock) is not established.
+Likely paths: the cave placement (src/shared/map/layout_placement.gd, the footprint's seat on the land) and the land's
+footprint lowering (bake; not to be touched without a bake owner).
+
+## Acceptance
+
+- For each named cave: the land's height over the footprint and the floor's, measured; a verdict whether the
+  difference shows (a buried mouth, land through the rock cap) from the default view.
+- Where it shows: the cave's mouth stands open on the land, its floor no deeper than the rock it is drawn in.
+
+## Validation
+
+A headless probe over the three caves (and class k's worst, cave:mume:406831); a capture only on the user's request.
+Any change to the land's footprints needs the world bake: list it for the integrator.
+
+## Decisions and evidence
+
+A lead only, as in FIX.86: which caves, by how much and whether it shows are not established.
+
+## Handoff / resume
+
+Updated: 2026-10-15 Europe/Berlin
+Commit: none (record only)
+Implemented: nothing
+Validation: none
+Next action: measure the four caves headless
+Blockers / unverified: whether it shows
+Proposed TODO / changelog text: none yet
+
+## Re-check 2026-11-25 (Cave systems session, cave batch 1)
+
+On main 2c4b988e9 the three caves' fronts (8567 Dried Out Lake, 8437 Trail at a Cave, 8565 End of Trail) show their mouths open in the cliff face at the trail's level, no land over them (rows 8567, 8437, 8565 of storage/tmp/cave-all/batch1-before/sheet.png). Decided: the floor-under-land difference no longer shows from the default or eye view; to shots.
+
+## Verification 2026-11-26: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> All three rooms were shot at night and are almost black, so a cave floor against the land surface cannot be judged. Long yellow line artefacts cross 8437. The ticket has no implementation.
+
+Look at: 8567, 8437, 8565 in daylight from the side; the yellow lines at 8437
+
+Pictures:
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8567-play-north.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8567-play-south.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8567-overview.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8567-close.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8437-play-north.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8437-play-south.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8437-overview.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8437-close.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8565-play-north.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8565-play-south.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8565-overview.png
+- <storage>/ticket-shots/2026-11-26-0419/FIX.205/8565-close.png
+
+Capture rooms: 406831, 8567, 8437

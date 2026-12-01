@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A small Mannish farmstead of the Eriador lowlands, seen as one compact group about 18 m wide and 14 m deep: a long two-room timber-framed farmhouse of grey fieldstone below and ochre plaster between dark oak beams above, a steep roof of old grey-brown thatch, a stone chimney at one end, beside it a bigger weathered barn of grey boards with big double doors and a hay loft opening, a low drystone wall round a small yard between them with a plain gap for a cart track, a small fenced vegetable garden in lines, a stone well, a stack of firewood, a hay cart with two wheels. Worn, working, quiet: patched roofs, moss, no people, no animals. No flowers, no bright colours, no sign. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Hills before a Gate east (120584 gate, 120585 pasture, barn) and Field near a Farm west (120878, 120923 small garden with farmhouse and barn); the outside look of the farm instance (MAPEDIT.351, 375)",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Mannish farmstead: farmhouse, barn and yard (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:farmstead-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-farmstead-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b53e-dd40-741d-a5c7-881a59309283",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2800216,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-farmstead-mannish",
+   "md5": "56f3c3342542b3921ec3f73b4ac0b68d",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/farmstead-mannish",
+   "sha256": "ef5a0d1f3a9de4f039fe1f5d0f4ab09a00b6e0c1e7885c3a6d6a0edec69f7cf6",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

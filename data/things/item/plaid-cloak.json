@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long wool cloak with a muted red, dark green and brown plaid check pattern, ankle length, hanging from the shoulders, simple tie at the throat, faded worn cloth, heavy folds, upright, front view, plain background",
+   "category": "cloak",
+   "colours": [
+    "muted red",
+    "dark green",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The colours of the plaid are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "worn",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "plaid cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "plaid"
+    ],
+    "names": [
+     "a plaid cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long wool cloak in a plaid check that hangs from the shoulders to just above the ankles, closed with a simple tie at the throat. The sewing is good, but the cloth is worn and faded from long use.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a78dc9cb5794",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a well-sewn cloak running from the shoulders to above the ankle; its plaid pattern comes from its name, and its condition is worn and well seasoned."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid cloak"
+ }
+}

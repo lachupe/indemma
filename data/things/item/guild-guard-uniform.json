@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length robe of dull gold and tarnished silver woven fabric, long sleeves, a simple round embroidered emblem on the chest, muted faded sheen, slightly worn hem, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull gold",
+    "tarnished silver",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The guild's emblem is not described, so a plain round device is a placeholder."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "mercenary-guard (man)"
+    ],
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is a long robe, made of a golden and silver fabric. The emblem of the guild is embroidered on its front and back.",
+    "identify": "clothing",
+    "key": "guild-guard uniform",
+    "keywords": [
+     "uniform",
+     "guild"
+    ],
+    "names": [
+     "a guild-guard uniform"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long robe falling to the shins, of a woven fabric in dim gold and silver threads. A simple embroidered emblem sits on the chest and on the back. The robe is aged but cared for, its metallic sheen dulled and its hem lightly worn.",
+   "material": [
+    "wool",
+    "gold thread",
+    "silver thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7d87b18f18fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long robe, made of a golden and silver fabric",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The description names a long robe of golden and silver fabric with an emblem front and back. Gold is kept old and dim to fit the client's look, and the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:guild-guard-uniform",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "guild-guard uniform"
+ }
+}

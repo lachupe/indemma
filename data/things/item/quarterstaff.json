@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain straight wooden quarterstaff about six feet long, pale hard ash wood, round and even thickness, smooth rounded ends, no metal fittings, a few small dents, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale ash",
+    "light tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "awful",
+     "damage": "very little",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "reach": "longer than normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "six pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 4.0,
+    "description": "The staff is about six feet in length and is made from some pale, hard wood.",
+    "flags": [
+     "Eff vs spirit/metal"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "quarterstaff",
+    "keywords": [
+     "staff",
+     "quarterstaff",
+     "tweapon"
+    ],
+    "names": [
+     "a quarterstaff"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 261
+   },
+   "kit": "staff",
+   "look": "A straight, plain staff about six feet long, of pale hard wood, round in section and of even thickness. The ends are smoothly rounded and it has no fittings. The wood is smooth with a few knocks.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e938de3dfb8a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The staff is about six feet in length and is made from some pale, hard wood.",
+   "shown": "in hand",
+   "size_m": [
+    1.83,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a six-foot staff of pale hard wood with no special features, so the stock staff kit fits it well."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:quarterstaff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "quarterstaff"
+ }
+}

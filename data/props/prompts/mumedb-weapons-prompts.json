@@ -1,0 +1,94 @@
+[
+ {
+  "class": "weapon",
+  "name": "a longspear",
+  "examine": "This is an ordinary spear which is about six feet in length. The head of the spear is long and narrow. The butt of the spear is shod in iron to make the spear durable.",
+  "kind": "spear",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 1.85,
+  "_source": "MumeDB item 200, Examine (https://mumedb.org/item/a+longspear/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "an iron-shod mace",
+  "examine": "This mace is made of a strong timber handle over which a spiked iron cap with inch-long spikes has been fitted.",
+  "kind": "mace",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 0.75,
+  "_source": "MumeDB item 348, Examine (https://mumedb.org/item/an+iron-shod+mace/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a morningstar",
+  "examine": "This weapon is comprised of a spiked metal ball, attached to a stout wooden handle by a short length of iron chain.",
+  "kind": "flail",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 0.85,
+  "_source": "MumeDB item 408, Examine (https://mumedb.org/item/a+morningstar/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a flail",
+  "examine": "This flail is just a short stick connected to a wooden handle, from which it can swing freely. Normally used for threshing, in case of emergency it could also become a weapon.",
+  "kind": "flail",
+  "two_handed": true,
+  "age": "worn",
+  "size_m": 1.5,
+  "_source": "MumeDB item 402, Examine (https://mumedb.org/item/a+flail/; data/imports/mumedb/items.jsonl.gz)",
+  "notes": "All wood and leather: no metal ball, no spikes, no chain.",
+  "shape": "a farmer's threshing flail: a long wooden handle with a shorter thick wooden stick hanging from its end by a leather thong"
+ },
+ {
+  "class": "weapon",
+  "name": "a heavy warhammer",
+  "examine": "The long and heavy shaft of this hammer is topped by a massive head, which is secured and reinforced to the shaft by two strong pieces of metal.",
+  "kind": "hammer",
+  "two_handed": true,
+  "age": "worn",
+  "size_m": 1.2,
+  "_source": "MumeDB item 565, Examine (https://mumedb.org/item/a+heavy+warhammer/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a maul",
+  "examine": "About a yard and a half long, it is made from a hardened wood, reinforced with metal. Its head is smooth and round, well balanced so that you can move it quickly and accurately.",
+  "kind": "hammer",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 1.37,
+  "_source": "MumeDB item 559, Examine (https://mumedb.org/item/a+maul/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a cudgel",
+  "examine": "This short, heavy club is about two and a half feet long. It is little more than part of a thick tree limb which has been crudely finished; the bark has been removed, and one end has been shaped into a hand grip.",
+  "kind": "club",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 0.76,
+  "_source": "MumeDB item 196, Examine (https://mumedb.org/item/a+cudgel/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a rapier",
+  "examine": "This sword is short and is very thin, with little to its cutting edge. A crossguard covers the wielder's hand. The weapon is light and meant for thrusting.",
+  "kind": "rapier",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 0.9,
+  "_source": "MumeDB item 205, Examine (https://mumedb.org/item/a+rapier/; data/imports/mumedb/items.jsonl.gz)"
+ },
+ {
+  "class": "weapon",
+  "name": "a crossbow",
+  "examine": "This large bow is fashioned of ironwood, being very sturdy in its construction. The bow is bound, and supported by thick straps of leather to the large crosspiece of ironwood. A crank is fashioned to the end of the bow, enabling the user to pull the bow back to a loading position. Bolts are launched by the release lever on the underside of the bow. Such a weapon is designed to deliver its missile to a target with great amounts of force.",
+  "kind": "crossbow",
+  "two_handed": false,
+  "age": "worn",
+  "size_m": 0.85,
+  "_source": "MumeDB item 683, Examine (https://mumedb.org/item/a+crossbow/; data/imports/mumedb/items.jsonl.gz)"
+ }
+]

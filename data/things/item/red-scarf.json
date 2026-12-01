@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain woollen scarf laid flat and slightly folded, thick tight weave, simple hemmed ends, dull muted red, matte fabric, no pattern, top view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "dull red",
+    "muted crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Wool is assumed from its use against the cold."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "red scarf",
+    "keywords": [
+     "scarf",
+     "red"
+    ],
+    "names": [
+     "a red scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long plain scarf about five feet long, wrapped once around the neck with the ends hanging over the chest. It is made of thick, tightly woven warm cloth with simple hemmed ends and is in good, sturdy condition.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5e8dff45ab2a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives about five feet of good-quality cloth meant to keep the neck and chest warm. The scarf is worn at the neck, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red scarf"
+ }
+}

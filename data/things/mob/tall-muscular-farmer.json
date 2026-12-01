@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A tall muscular farmer, full body, neutral A-pose. Short dark hair, weathered face, rough undyed wool shirt with rolled sleeves, brown wool breeches, worn leather boots, holding a wooden pitchfork with dull iron tines. Low-poly, plain background.",
+   "build": "heavy",
+   "carries": [
+    "pitchfork"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "worn leather",
+    "dull iron"
+   ],
+   "culture": "rural mannish",
+   "doubts": [
+    "Whether the Isengard farm folk are meant as Dunlendings or plain men is not said."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "tall muscular farmer",
+    "names": [
+     "A tall muscular farmer"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A tall muscular farmer stands here, working hard."
+    ],
+    "zones": [
+     "Isengard"
+    ]
+   },
+   "look": "A tall, broad-shouldered farmer with weathered skin and short dark hair, in a rough undyed wool shirt with rolled sleeves, brown breeches and worn boots. Swap the adventurer model's gear for a pitchfork or hoe, and scale the body a little taller and broader. He works the field with steady strength.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9b36c94f5b21",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall muscular farmer stands here, working hard.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond his name and room line, which say tall, muscular and working hard. The adventurer body serves once it carries farm clothes and a tool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-muscular-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall muscular farmer"
+ }
+}

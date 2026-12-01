@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A leather back harness laid flat: two broad dark brown leather straps crossing in an X, with iron buckles for adjusting length, a stiff leather back panel and several riveted iron rings for holding a large weapon. Plain sturdy gear. Top view, plain background, simple low-poly.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The shape of the metal rungs is not specified."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This harness is built to hold larger weapons than a normal harness. It is meant to be worn on the back and has several leather straps to adjust for height. There are metal rungs attached to the harness that are meant to further secure the weapon.",
+    "flags": [
+     "for crushing/2H weapons"
+    ],
+    "identify": "sheath",
+    "key": "sturdy weapon harness",
+    "keywords": [
+     "harness",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy weapon harness"
+    ],
+    "now": {},
+    "type": "Sheath",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A broad back harness of thick leather straps crossing over the chest, with buckles to adjust the height. Iron rings riveted to the back plate hold a large two-handed or crushing weapon. It is plain, sturdy working gear.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63d4c458a51b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is meant to be worn on the back and has several leather straps to adjust for height.",
+   "shown": "on back",
+   "size_m": [
+    0.6,
+    0.35,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a back-worn harness with adjustable leather straps and metal rungs, made for crushing or two-handed weapons. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-weapon-harness",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy weapon harness"
+ }
+}

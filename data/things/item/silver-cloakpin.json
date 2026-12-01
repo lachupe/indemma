@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round cloak pin lying flat, front view, plain background. A solid plain disc of dull silver metal with a smooth bevelled rim, an oval pin loop behind it. Muted grey silver, no ornament.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is said to be silver-like but heavier and stronger, so it may not be true silver."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "silver"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "This is a smallish, round piece of solid metal, that shines like silver but is heavier and stronger. The oval-shaped pin has been cleverly crafted to securely fasten a cloak of almost any size.",
+    "key": "silver cloakpin",
+    "keywords": [
+     "cloakpin",
+     "silver",
+     "pin"
+    ],
+    "names": [
+     "a silver cloakpin"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small, round disc of solid silvery metal fastened at the shoulder of a cloak. An oval pin passes behind it to hold the cloth. It is plain, heavy and well made, with a dull sheen.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "271938a36f23",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a smallish, round piece of solid metal",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a smallish round piece of solid metal with an oval pin. It is worn at a cloak's shoulder."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-cloakpin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver cloakpin"
+ }
+}

@@ -1,0 +1,496 @@
+{"run": "S01", "from": "mume:14605767", "exit": "east", "to": "mume:5742422", "change": "up", "how": "stair", "basis": "stated", "quote": "a wide stairway rises into the gloom"}
+{"run": "S01", "from": "mume:5742422", "exit": "east", "to": "mume:11110875", "change": "up", "how": "stair", "basis": "stated", "quote": "which ascends eastward."}
+{"run": "S01", "rise": "unclear", "quote": ""}
+{"run": "S02", "from": "mume:5448170", "exit": "east", "to": "mume:10099881", "change": "down", "how": "gentle", "basis": "stated", "quote": "to the east, downward."}
+{"run": "S02", "from": "mume:10099881", "exit": "east", "to": "mume:5246578", "change": "down", "how": "gentle", "basis": "implied", "quote": "ascending to the west, descending to the east."}
+{"run": "S02", "from": "mume:5246578", "exit": "east", "to": "mume:5528819", "change": "down", "how": "gentle", "basis": "stated", "quote": "ascending to the west, descending to the east."}
+{"run": "S02", "from": "mume:5528819", "exit": "east", "to": "mume:15712174", "change": "down", "how": "gentle", "basis": "context", "quote": "The east-west passage continues as before."}
+{"run": "S02", "rise": "unclear", "quote": ""}
+{"run": "S03", "from": "mume:16088693", "exit": "south", "to": "mume:11327211", "change": "down", "how": "gentle", "basis": "stated", "quote": "which slopes downward to the south."}
+{"run": "S03", "from": "mume:11327211", "exit": "south", "to": "mume:10370771", "change": "down", "how": "gentle", "basis": "stated", "quote": "and downward to the south."}
+{"run": "S03", "rise": "unclear", "quote": ""}
+{"run": "S04", "from": "mume:4185011", "exit": "north", "to": "mume:851105", "change": "down", "how": "gentle", "basis": "stated", "quote": "sloping downward to the north."}
+{"run": "S04", "rise": "unclear", "quote": ""}
+{"run": "S05", "from": "mume:6509114", "exit": "east", "to": "mume:8540828", "change": "down", "how": "gentle", "basis": "implied", "quote": "smooth-surfaced road ascends to the west"}
+{"run": "S05", "from": "mume:8540828", "exit": "east", "to": "mume:12794585", "change": "down", "how": "gentle", "basis": "implied", "quote": "smooth-surfaced road ascends to the west"}
+{"run": "S05", "from": "mume:12794585", "exit": "north", "to": "mume:8278678", "change": "down", "how": "steep", "basis": "implied", "quote": "ramp with a median strip climbs rapidly"}
+{"run": "S05", "from": "mume:8278678", "exit": "west", "to": "mume:782081", "change": "down", "how": "steep", "basis": "stated", "quote": "to the west a similar ramp steeply descends"}
+{"run": "S05", "rise": "unclear", "quote": ""}
+{"run": "S06", "from": "mume:1668469", "exit": "west", "to": "mume:3197528", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S06", "from": "mume:3197528", "exit": "west", "to": "mume:12210704", "change": "up", "how": "gentle", "basis": "stated", "quote": "The way west is now inclined upwards"}
+{"run": "S06", "rise": "unclear", "quote": ""}
+{"run": "S07", "from": "mume:11696290", "exit": "east", "to": "mume:11679076", "change": "down", "how": "gentle", "basis": "stated", "quote": "smooth and gradually descending into the darkness."}
+{"run": "S07", "from": "mume:11679076", "exit": "east", "to": "mume:14374918", "change": "down", "how": "gentle", "basis": "stated", "quote": "descends steadily from west to east."}
+{"run": "S07", "from": "mume:14374918", "exit": "east", "to": "mume:12766214", "change": "down", "how": "gentle", "basis": "context", "quote": "continues its slow descent towards the King's"}
+{"run": "S07", "from": "mume:12766214", "exit": "south", "to": "mume:12738307", "change": "down", "how": "gentle", "basis": "stated", "quote": "continues its slow descent towards the King's"}
+{"run": "S07", "from": "mume:12738307", "exit": "east", "to": "mume:5213515", "change": "down", "how": "gentle", "basis": "implied", "quote": "continues its long descent from the northwest"}
+{"run": "S07", "from": "mume:5213515", "exit": "south", "to": "mume:7249775", "change": "down", "how": "gentle", "basis": "stated", "quote": "long descent from the northwest to the southeast;"}
+{"run": "S07", "from": "mume:7249775", "exit": "east", "to": "mume:14978908", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:14978908", "exit": "east", "to": "mume:8632304", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:8632304", "exit": "east", "to": "mume:8561661", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:8561661", "exit": "east", "to": "mume:1407432", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:1407432", "exit": "east", "to": "mume:12513342", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:12513342", "exit": "east", "to": "mume:4970608", "change": "down", "how": "gentle", "basis": "context", "quote": "where it descends towards what once"}
+{"run": "S07", "from": "mume:4970608", "exit": "east", "to": "mume:6254649", "change": "down", "how": "gentle", "basis": "stated", "quote": "to the east, where it descends towards"}
+{"run": "S07", "from": "mume:6254649", "exit": "east", "to": "mume:14580366", "change": "down", "how": "gentle", "basis": "stated", "quote": "continues its slow descent to the east"}
+{"run": "S07", "from": "mume:14580366", "exit": "east", "to": "mume:14099571", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S07", "from": "mume:14099571", "exit": "east", "to": "mume:12066345", "change": "down", "how": "gentle", "basis": "implied", "quote": "slowly climbing to the west."}
+{"run": "S07", "from": "mume:12066345", "exit": "east", "to": "mume:4056035", "change": "down", "how": "gentle", "basis": "implied", "quote": "slowly climbing to the west."}
+{"run": "S07", "from": "mume:4056035", "exit": "east", "to": "mume:11042586", "change": "down", "how": "gentle", "basis": "implied", "quote": "slowly descending as it approaches the eastern"}
+{"run": "S07", "from": "mume:11042586", "exit": "east", "to": "mume:11252502", "change": "down", "how": "gentle", "basis": "stated", "quote": "slowly descending as it approaches the eastern"}
+{"run": "S07", "rise": "unclear", "quote": ""}
+{"run": "S08", "from": "mume:10065292", "exit": "north", "to": "mume:3225432", "change": "up", "how": "gentle", "basis": "stated", "quote": "corridor which climbs slowly to the north."}
+{"run": "S08", "from": "mume:3225432", "exit": "north", "to": "mume:4246729", "change": "up", "how": "gentle", "basis": "stated", "quote": "tunnel, which climbs slowly to the north."}
+{"run": "S08", "rise": "unclear", "quote": ""}
+{"run": "S09", "from": "mume:3196564", "exit": "east", "to": "mume:4388641", "change": "up", "how": "gentle", "basis": "stated", "quote": "passage that climbs gently to the east."}
+{"run": "S09", "from": "mume:4388641", "exit": "east", "to": "mume:4656694", "change": "up", "how": "gentle", "basis": "stated", "quote": "climbing from the west to the east,"}
+{"run": "S09", "from": "mume:4656694", "exit": "east", "to": "mume:14613380", "change": "up", "how": "gentle", "basis": "stated", "quote": "gently descends to the west and climbs"}
+{"run": "S09", "from": "mume:14613380", "exit": "east", "to": "mume:8307045", "change": "up", "how": "gentle", "basis": "implied", "quote": "The western tunnel slopes down gently,"}
+{"run": "S09", "from": "mume:8307045", "exit": "north", "to": "mume:9913058", "change": "up", "how": "steep", "basis": "stated", "quote": "the corridor rises somewhat more steeply."}
+{"run": "S09", "rise": "unclear", "quote": ""}
+{"run": "S10", "from": "mume:3198487", "exit": "up", "to": "mume:9971856", "change": "up", "how": "stair", "basis": "stated", "quote": "a long and large spiral stair lead up"}
+{"run": "S10", "from": "mume:9971856", "exit": "up", "to": "mume:12111350", "change": "up", "how": "stair", "basis": "stated", "quote": "The old steps of a long spiral stair"}
+{"run": "S10", "rise": "unclear", "quote": ""}
+{"run": "S11", "from": "mume:11873875", "exit": "up", "to": "mume:8354193", "change": "up", "how": "stair", "basis": "stated", "quote": "grey stone, lead up and westwards."}
+{"run": "S11", "from": "mume:8354193", "exit": "up", "to": "mume:2657111", "change": "up", "how": "stair", "basis": "stated", "quote": "and climb westwards into the darkness."}
+{"run": "S11", "rise": "unclear", "quote": ""}
+{"run": "S12", "from": "mume:9426357", "exit": "south", "to": "mume:12733598", "change": "up", "how": "gentle", "basis": "implied", "quote": "to the north and ascending to the west."}
+{"run": "S12", "from": "mume:12733598", "exit": "west", "to": "mume:11873875", "change": "up", "how": "gentle", "basis": "stated", "quote": "and ascending to the west."}
+{"run": "S12", "rise": "unclear", "quote": ""}
+{"run": "S13", "from": "mume:3362089", "exit": "north", "to": "mume:12524632", "change": "up", "how": "gentle", "basis": "implied", "quote": "to the east and descends to the south."}
+{"run": "S13", "from": "mume:12524632", "exit": "east", "to": "mume:13037701", "change": "up", "how": "gentle", "basis": "stated", "quote": "From this point it ascends to the east"}
+{"run": "S13", "rise": "unclear", "quote": ""}
+{"run": "S14", "from": "mume:14216898", "exit": "north", "to": "mume:3011816", "change": "up", "how": "steep", "basis": "stated", "quote": "Northwards the path ascends until it reaches"}
+{"run": "S14", "rise": "unclear", "quote": ""}
+{"run": "S15", "from": "mume:3286781", "exit": "north", "to": "mume:14949508", "change": "up", "how": "gentle", "basis": "implied", "quote": "rampway which ascends to the west and descends"}
+{"run": "S15", "from": "mume:14949508", "exit": "west", "to": "mume:15840772", "change": "up", "how": "gentle", "basis": "stated", "quote": "curving rampway which ascends to the west"}
+{"run": "S15", "rise": "unclear", "quote": ""}
+{"run": "S16", "from": "mume:10726201", "exit": "east", "to": "mume:14322313", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S16", "from": "mume:14322313", "exit": "south", "to": "mume:11485800", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S16", "from": "mume:11485800", "exit": "east", "to": "mume:3810570", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S16", "from": "mume:3810570", "exit": "east", "to": "mume:13125421", "change": "down", "how": "gentle", "basis": "implied", "quote": "main corridor climbs west towards the Copper Caverns"}
+{"run": "S16", "from": "mume:13125421", "exit": "south", "to": "mume:11523958", "change": "down", "how": "gentle", "basis": "stated", "quote": "and slopes down to the south,"}
+{"run": "S16", "from": "mume:11523958", "exit": "east", "to": "mume:2723279", "change": "down", "how": "gentle", "basis": "guess", "quote": ""}
+{"run": "S16", "from": "mume:2723279", "exit": "east", "to": "mume:3511824", "change": "down", "how": "gentle", "basis": "guess", "quote": ""}
+{"run": "S16", "rise": "unclear", "quote": ""}
+{"run": "S17", "from": "mume:9983206", "exit": "east", "to": "mume:8704531", "change": "up", "how": "gentle", "basis": "implied", "quote": "and then roll down to the west"}
+{"run": "S17", "from": "mume:8704531", "exit": "east", "to": "mume:3867958", "change": "up", "how": "gentle", "basis": "implied", "quote": "and then roll down to the west"}
+{"run": "S17", "rise": "unclear", "quote": ""}
+{"run": "S18", "from": "mume:4944645", "exit": "east", "to": "mume:10931182", "change": "up", "how": "gentle", "basis": "implied", "quote": "follows the westward descent of the roadway."}
+{"run": "S18", "from": "mume:10931182", "exit": "east", "to": "mume:3927041", "change": "up", "how": "gentle", "basis": "implied", "quote": "follows the westward descent of the roadway."}
+{"run": "S18", "rise": "unclear", "quote": ""}
+{"run": "S19", "from": "mume:4960055", "exit": "south", "to": "mume:3210149", "change": "up", "how": "gentle", "basis": "implied", "quote": "descending gently, but perceptibly, to the north."}
+{"run": "S19", "from": "mume:3210149", "exit": "south", "to": "mume:4634055", "change": "up", "how": "gentle", "basis": "implied", "quote": "descending gently, but perceptibly, to the north."}
+{"run": "S19", "rise": "unclear", "quote": ""}
+{"run": "S20", "from": "mume:11182597", "exit": "west", "to": "mume:12206319", "change": "level", "how": "", "basis": "implied", "quote": "the level floor is easy to cross,"}
+{"run": "S20", "from": "mume:12206319", "exit": "west", "to": "mume:8698296", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S20", "from": "mume:8698296", "exit": "west", "to": "mume:14998927", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S20", "from": "mume:14998927", "exit": "north", "to": "mume:4626387", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S20", "from": "mume:4626387", "exit": "west", "to": "mume:1118949", "change": "up", "how": "gentle", "basis": "context", "quote": "following an ascending path to the west."}
+{"run": "S20", "from": "mume:1118949", "exit": "west", "to": "mume:6883933", "change": "up", "how": "gentle", "basis": "stated", "quote": "following an ascending path to the west."}
+{"run": "S20", "from": "mume:6883933", "exit": "west", "to": "mume:14837382", "change": "up", "how": "gentle", "basis": "stated", "quote": "it rises steadily from east to west,"}
+{"run": "S20", "from": "mume:14837382", "exit": "north", "to": "mume:13121828", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S20", "from": "mume:13121828", "exit": "west", "to": "mume:2848976", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S20", "rise": "unclear", "quote": ""}
+{"run": "S21", "from": "mume:13274441", "exit": "east", "to": "mume:15299366", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:15299366", "exit": "east", "to": "mume:6652182", "change": "up", "how": "gentle", "basis": "implied", "quote": "rising steadily in its eastward progression."}
+{"run": "S21", "from": "mume:6652182", "exit": "east", "to": "mume:5434879", "change": "up", "how": "gentle", "basis": "stated", "quote": "rising steadily in its eastward progression."}
+{"run": "S21", "from": "mume:5434879", "exit": "east", "to": "mume:15752403", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:15752403", "exit": "east", "to": "mume:14709545", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:14709545", "exit": "east", "to": "mume:9706841", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:9706841", "exit": "east", "to": "mume:915069", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:915069", "exit": "east", "to": "mume:5854981", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:5854981", "exit": "east", "to": "mume:8731434", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:8731434", "exit": "east", "to": "mume:9292756", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:9292756", "exit": "east", "to": "mume:6336620", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:6336620", "exit": "east", "to": "mume:7766014", "change": "up", "how": "gentle", "basis": "implied", "quote": "Azaghal's Way climbs ever eastward."}
+{"run": "S21", "from": "mume:7766014", "exit": "east", "to": "mume:5412427", "change": "up", "how": "gentle", "basis": "stated", "quote": "Azaghal's Way climbs ever eastward."}
+{"run": "S21", "from": "mume:5412427", "exit": "east", "to": "mume:1083392", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:1083392", "exit": "north", "to": "mume:844481", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:844481", "exit": "east", "to": "mume:11753412", "change": "up", "how": "gentle", "basis": "implied", "quote": "ascending steadily as it progresses eastward."}
+{"run": "S21", "from": "mume:11753412", "exit": "east", "to": "mume:15209566", "change": "up", "how": "gentle", "basis": "stated", "quote": "ascending steadily as it progresses eastward."}
+{"run": "S21", "from": "mume:15209566", "exit": "east", "to": "mume:6489933", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:6489933", "exit": "south", "to": "mume:15551440", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:15551440", "exit": "east", "to": "mume:9960214", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:9960214", "exit": "south", "to": "mume:14133057", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:14133057", "exit": "east", "to": "mume:5661663", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "from": "mume:5661663", "exit": "east", "to": "mume:13844745", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S21", "rise": "unclear", "quote": ""}
+{"run": "S22", "from": "mume:16486403", "exit": "east", "to": "mume:10111594", "change": "up", "how": "gentle", "basis": "stated", "quote": "each curve higher and further east than"}
+{"run": "S22", "from": "mume:10111594", "exit": "east", "to": "mume:15719660", "change": "up", "how": "gentle", "basis": "stated", "quote": "It ascends continuously to the east;"}
+{"run": "S22", "rise": "unclear", "quote": ""}
+{"run": "S23", "from": "mume:13952844", "exit": "west", "to": "mume:4490352", "change": "up", "how": "steep", "basis": "stated", "quote": "to the west, rising sharply as it"}
+{"run": "S23", "from": "mume:4490352", "exit": "west", "to": "mume:528027", "change": "up", "how": "gentle", "basis": "context", "quote": "This narrow passage slopes steadily upward,"}
+{"run": "S23", "from": "mume:528027", "exit": "west", "to": "mume:684344", "change": "up", "how": "gentle", "basis": "context", "quote": "This narrow passage slopes steadily upward,"}
+{"run": "S23", "rise": "unclear", "quote": ""}
+{"run": "S24", "from": "mume:7975853", "exit": "south", "to": "mume:7579495", "change": "up", "how": "gentle", "basis": "stated", "quote": "gaze up this narrow tunnel to the south."}
+{"run": "S24", "from": "mume:7579495", "exit": "west", "to": "mume:16148630", "change": "up", "how": "gentle", "basis": "stated", "quote": "climbing away from you to the west,"}
+{"run": "S24", "from": "mume:16148630", "exit": "west", "to": "mume:15740712", "change": "up", "how": "steep", "basis": "implied", "quote": "falling away quite markedly to the east"}
+{"run": "S24", "from": "mume:15740712", "exit": "south", "to": "mume:7973598", "change": "up", "how": "gentle", "basis": "stated", "quote": "leading upward to the south,"}
+{"run": "S24", "from": "mume:7973598", "exit": "south", "to": "mume:1329643", "change": "up", "how": "gentle", "basis": "stated", "quote": "the tunnel here ascends to the south."}
+{"run": "S24", "rise": "unclear", "quote": ""}
+{"run": "S25", "from": "mume:4558642", "exit": "east", "to": "mume:5314061", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S25", "from": "mume:5314061", "exit": "east", "to": "mume:14380578", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S25", "from": "mume:14380578", "exit": "east", "to": "mume:6793867", "change": "up", "how": "gentle", "basis": "implied", "quote": "leading downward to the west of here,"}
+{"run": "S25", "rise": "unclear", "quote": ""}
+{"run": "S26", "from": "mume:6287664", "exit": "north", "to": "mume:6070937", "change": "up", "how": "steep", "basis": "stated", "quote": "where this passage climbs away to the north."}
+{"run": "S26", "from": "mume:6070937", "exit": "west", "to": "mume:10305506", "change": "up", "how": "steep", "basis": "stated", "quote": "and rises sharply to the west of you."}
+{"run": "S26", "from": "mume:10305506", "exit": "west", "to": "mume:4969329", "change": "up", "how": "steep", "basis": "implied", "quote": "Descending rapidly from west to east,"}
+{"run": "S26", "rise": "unclear", "quote": ""}
+{"run": "S27", "from": "mume:2108922", "exit": "west", "to": "mume:15225086", "change": "up", "how": "stair", "basis": "implied", "quote": "east it begins a tight downward spiral,"}
+{"run": "S27", "from": "mume:15225086", "exit": "west", "to": "mume:1131207", "change": "up", "how": "stair", "basis": "implied", "quote": "To the east it descends,"}
+{"run": "S27", "from": "mume:1131207", "exit": "north", "to": "mume:664198", "change": "up", "how": "stair", "basis": "stated", "quote": "staircase climbs away from you to the north."}
+{"run": "S27", "from": "mume:664198", "exit": "north", "to": "mume:3329849", "change": "up", "how": "stair", "basis": "context", "quote": ""}
+{"run": "S27", "rise": "unclear", "quote": ""}
+{"run": "S28", "from": "mume:2031258", "exit": "east", "to": "mume:14023468", "change": "up", "how": "gentle", "basis": "stated", "quote": "climbing away from you in both directions."}
+{"run": "S28", "rise": "unclear", "quote": ""}
+{"run": "S29", "from": "mume:15780203", "exit": "south", "to": "mume:15521566", "change": "up", "how": "gentle", "basis": "implied", "quote": "slopes gently away to the north,"}
+{"run": "S29", "rise": "unclear", "quote": ""}
+{"run": "S30", "from": "mume:1782136", "exit": "east", "to": "mume:5151629", "change": "up", "how": "gentle", "basis": "implied", "quote": "a slight decline downwards to the west"}
+{"run": "S30", "from": "mume:5151629", "exit": "east", "to": "mume:9161111", "change": "up", "how": "gentle", "basis": "implied", "quote": "a slight decline downwards to the west"}
+{"run": "S30", "rise": "unclear", "quote": ""}
+{"run": "S31", "from": "mume:9372131", "exit": "east", "to": "mume:4082077", "change": "up", "how": "gentle", "basis": "stated", "quote": "runs climbing from west to east."}
+{"run": "S31", "from": "mume:4082077", "exit": "south", "to": "mume:4024493", "change": "up", "how": "gentle", "basis": "stated", "quote": "the roadway travels onwards and upwards"}
+{"run": "S31", "from": "mume:4024493", "exit": "south", "to": "mume:3778897", "change": "up", "how": "gentle", "basis": "implied", "quote": "where the roadway slowly descends into blackness."}
+{"run": "S31", "from": "mume:3778897", "exit": "east", "to": "mume:10153395", "change": "up", "how": "gentle", "basis": "stated", "quote": "To the east it climbs, and northwards"}
+{"run": "S31", "rise": "unclear", "quote": ""}
+{"run": "S32", "from": "mume:4053650", "exit": "south", "to": "mume:928112", "change": "down", "how": "gentle", "basis": "stated", "quote": "to the east, and down to the south."}
+{"run": "S32", "from": "mume:928112", "exit": "south", "to": "mume:3955528", "change": "down", "how": "gentle", "basis": "implied", "quote": "slopes smoothly downwards to the south,"}
+{"run": "S32", "from": "mume:3955528", "exit": "south", "to": "mume:8233635", "change": "down", "how": "gentle", "basis": "stated", "quote": "slopes smoothly downwards to the south,"}
+{"run": "S32", "from": "mume:8233635", "exit": "south", "to": "mume:1911182", "change": "down", "how": "gentle", "basis": "implied", "quote": "still gently sloping; upward to the north"}
+{"run": "S32", "from": "mume:1911182", "exit": "east", "to": "mume:11598354", "change": "down", "how": "gentle", "basis": "stated", "quote": "to the north and downward to the east."}
+{"run": "S32", "from": "mume:11598354", "exit": "east", "to": "mume:4495212", "change": "down", "how": "gentle", "basis": "stated", "quote": "steadily descending to the east."}
+{"run": "S32", "from": "mume:4495212", "exit": "north", "to": "mume:12800779", "change": "down", "how": "stair", "basis": "stated", "quote": "stone steps curves downward from west to north."}
+{"run": "S32", "rise": "unclear", "quote": ""}
+{"run": "S33", "from": "mume:8910371", "exit": "west", "to": "mume:4687459", "change": "down", "how": "steep", "basis": "stated", "quote": "a pronounced downward slope to the west."}
+{"run": "S33", "from": "mume:4687459", "exit": "north", "to": "mume:6998748", "change": "down", "how": "stair", "basis": "stated", "quote": "to the north, descending all the time."}
+{"run": "S33", "from": "mume:6998748", "exit": "east", "to": "mume:12017373", "change": "down", "how": "gentle", "basis": "stated", "quote": "The tunnel spirals downward from the south to"}
+{"run": "S33", "from": "mume:12017373", "exit": "east", "to": "mume:8000789", "change": "down", "how": "steep", "basis": "implied", "quote": "The tunnel slopes upward to the west"}
+{"run": "S33", "rise": "unclear", "quote": ""}
+{"run": "S34", "from": "mume:6594203", "exit": "north", "to": "mume:146026", "change": "up", "how": "gentle", "basis": "implied", "quote": "a curving upslope far in the north."}
+{"run": "S34", "from": "mume:146026", "exit": "east", "to": "mume:10234769", "change": "up", "how": "gentle", "basis": "stated", "quote": "sloping upward as it runs from south"}
+{"run": "S34", "from": "mume:10234769", "exit": "south", "to": "mume:15046545", "change": "level", "how": "", "basis": "stated", "quote": "one with no grade, crack or discontinuity"}
+{"run": "S34", "from": "mume:15046545", "exit": "east", "to": "mume:7990841", "change": "up", "how": "steep", "basis": "implied", "quote": "cannot hide the steep descent to the west,"}
+{"run": "S34", "from": "mume:7990841", "exit": "east", "to": "mume:11286826", "change": "up", "how": "steep", "basis": "stated", "quote": "cannot hide the steep descent to the west,"}
+{"run": "S34", "rise": "unclear", "quote": ""}
+{"run": "S35", "from": "mume:1906056", "exit": "north", "to": "mume:882771", "change": "up", "how": "steep", "basis": "stated", "quote": "The tunnel climbs sharply north from this deadend,"}
+{"run": "S35", "from": "mume:882771", "exit": "north", "to": "mume:8768257", "change": "up", "how": "steep", "basis": "implied", "quote": "plunges into utter blackness to the south."}
+{"run": "S35", "from": "mume:8768257", "exit": "north", "to": "mume:1779985", "change": "up", "how": "steep", "basis": "context", "quote": ""}
+{"run": "S35", "rise": "unclear", "quote": ""}
+{"run": "S36", "from": "mume:12415759", "exit": "east", "to": "mume:1474402", "change": "up", "how": "gentle", "basis": "implied", "quote": "The tunnel climbs to the east and descends"}
+{"run": "S36", "from": "mume:1474402", "exit": "east", "to": "mume:1828878", "change": "up", "how": "steep", "basis": "stated", "quote": "The tunnel climbs to the east and descends"}
+{"run": "S36", "rise": "unclear", "quote": ""}
+{"run": "S37", "from": "mume:11608981", "exit": "north", "to": "mume:11681979", "change": "up", "how": "gentle", "basis": "stated", "quote": "slopes upwards to the north into the"}
+{"run": "S37", "from": "mume:11681979", "exit": "east", "to": "mume:4477133", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S37", "from": "mume:4477133", "exit": "north", "to": "mume:12654333", "change": "up", "how": "gentle", "basis": "implied", "quote": "descending steadily as it curves south."}
+{"run": "S37", "from": "mume:12654333", "exit": "west", "to": "mume:2408665", "change": "up", "how": "gentle", "basis": "implied", "quote": "climbs steadily from east to west"}
+{"run": "S37", "from": "mume:2408665", "exit": "west", "to": "mume:10442520", "change": "up", "how": "gentle", "basis": "stated", "quote": "climbs steadily from east to west"}
+{"run": "S37", "from": "mume:10442520", "exit": "north", "to": "mume:12415759", "change": "up", "how": "steep", "basis": "stated", "quote": "climbing sharply to the north."}
+{"run": "S37", "rise": "unclear", "quote": ""}
+{"run": "S38", "from": "mume:12461561", "exit": "east", "to": "mume:5293565", "change": "up", "how": "gentle", "basis": "stated", "quote": "It climbs as it travels east"}
+{"run": "S38", "from": "mume:5293565", "exit": "east", "to": "mume:8835815", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S38", "rise": "unclear", "quote": ""}
+{"run": "S39", "from": "mume:15664197", "exit": "south", "to": "mume:10547922", "change": "down", "how": "steep", "basis": "context", "quote": "steep tunnel which spirals counterclockwise and downward."}
+{"run": "S39", "from": "mume:10547922", "exit": "east", "to": "mume:12590453", "change": "down", "how": "steep", "basis": "implied", "quote": "rises in a spiral curve to the west,"}
+{"run": "S39", "from": "mume:12590453", "exit": "east", "to": "mume:183186", "change": "down", "how": "gentle", "basis": "stated", "quote": "continues to descend at a slow rate."}
+{"run": "S39", "from": "mume:183186", "exit": "east", "to": "mume:14374469", "change": "down", "how": "gentle", "basis": "stated", "quote": "descends slowly as it runs from west to"}
+{"run": "S39", "from": "mume:14374469", "exit": "east", "to": "mume:6903274", "change": "down", "how": "steep", "basis": "stated", "quote": "from a steep descent to the east"}
+{"run": "S39", "from": "mume:6903274", "exit": "east", "to": "mume:13141187", "change": "down", "how": "steep", "basis": "stated", "quote": "clatters away down the slope to the east."}
+{"run": "S39", "rise": "unclear", "quote": ""}
+{"run": "S40", "from": "mume:8579357", "exit": "up", "to": "mume:11021896", "change": "up", "how": "stair", "basis": "stated", "quote": "begins here its seemingly endless ascent."}
+{"run": "S40", "from": "mume:11021896", "exit": "up", "to": "mume:6007376", "change": "up", "how": "stair", "basis": "stated", "quote": "the Endless Stair continues its steep ascent"}
+{"run": "S40", "from": "mume:6007376", "exit": "up", "to": "mume:16154360", "change": "up", "how": "stair", "basis": "stated", "quote": "the extremely steep ascent and descent resume"}
+{"run": "S40", "from": "mume:16154360", "exit": "up", "to": "mume:11377961", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:11377961", "exit": "up", "to": "mume:13700447", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:13700447", "exit": "up", "to": "mume:9279512", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:9279512", "exit": "up", "to": "mume:8812940", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:8812940", "exit": "up", "to": "mume:4926950", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:4926950", "exit": "up", "to": "mume:15379867", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:15379867", "exit": "up", "to": "mume:3860831", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:3860831", "exit": "up", "to": "mume:10829582", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:10829582", "exit": "up", "to": "mume:15619250", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:15619250", "exit": "up", "to": "mume:2545989", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:2545989", "exit": "up", "to": "mume:15350088", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:15350088", "exit": "up", "to": "mume:2184778", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:2184778", "exit": "up", "to": "mume:2542417", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:2542417", "exit": "up", "to": "mume:11306415", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:11306415", "exit": "up", "to": "mume:13051609", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:13051609", "exit": "up", "to": "mume:14515794", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:14515794", "exit": "up", "to": "mume:11244293", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:11244293", "exit": "up", "to": "mume:11912162", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:11912162", "exit": "up", "to": "mume:9763244", "change": "up", "how": "stair", "basis": "stated", "quote": "climbs ever onward through the heart of Zirakzigil."}
+{"run": "S40", "from": "mume:9763244", "exit": "up", "to": "mume:12779453", "change": "up", "how": "stair", "basis": "stated", "quote": "at the top of the stair,"}
+{"run": "S40", "rise": "several storeys", "quote": "the Deeps of Moria towards the upper levels"}
+{"run": "S41", "from": "mume:5393554", "exit": "east", "to": "mume:9058589", "change": "down", "how": "gentle", "basis": "stated", "quote": "Hwain's Way ascends, as usual, from the east"}
+{"run": "S41", "from": "mume:9058589", "exit": "east", "to": "mume:382764", "change": "down", "how": "gentle", "basis": "context", "quote": "continues its slow descent towards what was"}
+{"run": "S41", "from": "mume:382764", "exit": "east", "to": "mume:6533126", "change": "down", "how": "gentle", "basis": "stated", "quote": "continues its slow descent towards what was"}
+{"run": "S41", "rise": "unclear", "quote": ""}
+{"run": "S42", "from": "mume:12899769", "exit": "north", "to": "mume:6815804", "change": "down", "how": "gentle", "basis": "stated", "quote": "to the north, where the ground slopes down,"}
+{"run": "S42", "rise": "unclear", "quote": ""}
+{"run": "S43", "from": "mume:4883433", "exit": "east", "to": "mume:9085771", "change": "up", "how": "gentle", "basis": "stated", "quote": "road is mildly sloping up to the east,"}
+{"run": "S43", "from": "mume:9085771", "exit": "east", "to": "mume:16419120", "change": "up", "how": "gentle", "basis": "stated", "quote": "running down from the east to the west."}
+{"run": "S43", "from": "mume:16419120", "exit": "east", "to": "mume:11209978", "change": "up", "how": "gentle", "basis": "stated", "quote": "cautiously climbing from the west to the east,"}
+{"run": "S43", "rise": "a storey", "quote": "eastern end might belong to the Sixth Deep."}
+{"run": "S44", "from": "mume:10436638", "exit": "west", "to": "mume:6689052", "change": "down", "how": "gentle", "basis": "context", "quote": "The floor slopes down gently as the tunnel"}
+{"run": "S44", "from": "mume:6689052", "exit": "south", "to": "mume:11303222", "change": "down", "how": "gentle", "basis": "stated", "quote": "slopes down gently as the tunnel approaches"}
+{"run": "S44", "rise": "unclear", "quote": ""}
+{"run": "S45", "from": "mume:16519003", "exit": "south", "to": "mume:16161483", "change": "up", "how": "stair", "basis": "stated", "quote": "leading to some place far, far above."}
+{"run": "S45", "from": "mume:16161483", "exit": "up", "to": "mume:5068046", "change": "up", "how": "stair", "basis": "stated", "quote": "The old steps of a secret stone stair"}
+{"run": "S45", "from": "mume:5068046", "exit": "up", "to": "mume:12967042", "change": "up", "how": "stair", "basis": "stated", "quote": "the steepest that a Dwarf could ever manage"}
+{"run": "S45", "from": "mume:12967042", "exit": "up", "to": "mume:12516727", "change": "up", "how": "stair", "basis": "stated", "quote": "after hundreds of twisting steps."}
+{"run": "S45", "from": "mume:12516727", "exit": "west", "to": "mume:5653266", "change": "up", "how": "gentle", "basis": "context", "quote": "a long straight ramp, which gradually slopes down"}
+{"run": "S45", "from": "mume:5653266", "exit": "up", "to": "mume:11167215", "change": "up", "how": "stair", "basis": "stated", "quote": "the stair continues its long journey through"}
+{"run": "S45", "from": "mume:11167215", "exit": "up", "to": "mume:13081618", "change": "up", "how": "stair", "basis": "stated", "quote": "narrower and narrower as it descends,"}
+{"run": "S45", "from": "mume:13081618", "exit": "up", "to": "mume:2305560", "change": "up", "how": "stair", "basis": "stated", "quote": "The upper end of an old stone stair"}
+{"run": "S45", "rise": "several storeys", "quote": "leading to some place far, far above."}
+{"run": "S46", "from": "mume:16431758", "exit": "north", "to": "mume:11777574", "change": "up", "how": "gentle", "basis": "stated", "quote": "downward to the east, upward to the north."}
+{"run": "S46", "from": "mume:11777574", "exit": "east", "to": "mume:7579958", "change": "up", "how": "steep", "basis": "stated", "quote": "sloping upward into the blackness to the east"}
+{"run": "S46", "rise": "unclear", "quote": ""}
+{"run": "S47", "from": "mume:4320484", "exit": "east", "to": "mume:4158022", "change": "down", "how": "gentle", "basis": "implied", "quote": "A hard-surfaced road ascending from the east here"}
+{"run": "S47", "from": "mume:4158022", "exit": "east", "to": "mume:3934871", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "S47", "from": "mume:3934871", "exit": "east", "to": "mume:13462163", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S47", "rise": "unclear", "quote": ""}
+{"run": "S48", "from": "mume:7770110", "exit": "east", "to": "mume:7188440", "change": "up", "how": "gentle", "basis": "implied", "quote": "ascends evenly toward the east and descends"}
+{"run": "S48", "from": "mume:7188440", "exit": "east", "to": "mume:10378624", "change": "up", "how": "gentle", "basis": "stated", "quote": "ascends evenly toward the east and descends"}
+{"run": "S48", "from": "mume:10378624", "exit": "east", "to": "mume:14747215", "change": "up", "how": "gentle", "basis": "stated", "quote": "rises gently to the east and descends noticeably"}
+{"run": "S48", "from": "mume:14747215", "exit": "east", "to": "mume:11073441", "change": "up", "how": "gentle", "basis": "stated", "quote": "slopes noticeably upward to the east"}
+{"run": "S48", "rise": "unclear", "quote": ""}
+{"run": "S49", "from": "mume:2263107", "exit": "east", "to": "mume:8209770", "change": "up", "how": "stair", "basis": "implied", "quote": "These grand stairs lead upward to the east."}
+{"run": "S49", "from": "mume:8209770", "exit": "east", "to": "mume:2991500", "change": "up", "how": "stair", "basis": "stated", "quote": "the top of the stairs to the east"}
+{"run": "S49", "rise": "unclear", "quote": ""}
+{"run": "S50", "from": "mume:4808881", "exit": "north", "to": "mume:16362738", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S50", "from": "mume:16362738", "exit": "north", "to": "mume:5963771", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S50", "from": "mume:5963771", "exit": "north", "to": "mume:8116162", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S50", "from": "mume:8116162", "exit": "up", "to": "mume:7677495", "change": "up", "how": "stair", "basis": "stated", "quote": "begin to spiral up through the shaft above."}
+{"run": "S50", "from": "mume:7677495", "exit": "up", "to": "mume:1292312", "change": "up", "how": "stair", "basis": "stated", "quote": "Below, the spiralling stairs cease their winding,"}
+{"run": "S50", "from": "mume:1292312", "exit": "up", "to": "mume:5978346", "change": "up", "how": "stair", "basis": "stated", "quote": "the stairs appear to end in a corridor"}
+{"run": "S50", "from": "mume:5978346", "exit": "west", "to": "mume:8019878", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S50", "from": "mume:8019878", "exit": "up", "to": "mume:6816529", "change": "up", "how": "stair", "basis": "stated", "quote": "Plunging into blackness, these ancient stairs"}
+{"run": "S50", "from": "mume:6816529", "exit": "up", "to": "mume:1870271", "change": "up", "how": "stair", "basis": "stated", "quote": "Both above and below, these narrow stairs continue"}
+{"run": "S50", "from": "mume:1870271", "exit": "up", "to": "mume:16179559", "change": "up", "how": "stair", "basis": "stated", "quote": "A flight of stairs commences here, heading downward"}
+{"run": "S50", "from": "mume:16179559", "exit": "north", "to": "mume:15443940", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "S50", "from": "mume:15443940", "exit": "up", "to": "mume:4079689", "change": "up", "how": "stair", "basis": "stated", "quote": "stairs approach a passage of some sort below,"}
+{"run": "S50", "from": "mume:4079689", "exit": "up", "to": "mume:4159214", "change": "up", "how": "stair", "basis": "stated", "quote": "flight of narrow stairs continues its winding journey"}
+{"run": "S50", "from": "mume:4159214", "exit": "up", "to": "mume:2846677", "change": "up", "how": "stair", "basis": "stated", "quote": "very narrow set of stairs that lead down."}
+{"run": "S50", "rise": "unclear", "quote": ""}
+{"run": "S51", "from": "mume:9871621", "exit": "north", "to": "mume:8103527", "change": "down", "how": "gentle", "basis": "implied", "quote": "slopes steadily down from south to north."}
+{"run": "S51", "from": "mume:8103527", "exit": "north", "to": "mume:8709703", "change": "down", "how": "gentle", "basis": "stated", "quote": "slopes steadily down from south to north."}
+{"run": "S51", "rise": "unclear", "quote": ""}
+{"run": "S52", "from": "mume:15919618", "exit": "west", "to": "mume:2834884", "change": "up", "how": "stair", "basis": "stated", "quote": "going up some fairly broad and low stairs."}
+{"run": "S52", "from": "mume:2834884", "exit": "west", "to": "mume:6947394", "change": "up", "how": "stair", "basis": "implied", "quote": "Top of Low Stairs"}
+{"run": "S52", "rise": "unclear", "quote": ""}
+{"run": "S53", "from": "mume:6124745", "exit": "east", "to": "mume:13239173", "change": "up", "how": "steep", "basis": "stated", "quote": "proceeding east or west will take you upward"}
+{"run": "S53", "rise": "unclear", "quote": ""}
+{"run": "S54", "from": "mume:6124745", "exit": "west", "to": "mume:4863710", "change": "up", "how": "steep", "basis": "stated", "quote": "proceeding east or west will take you upward"}
+{"run": "S54", "rise": "unclear", "quote": ""}
+{"run": "S55", "from": "mume:2770333", "exit": "west", "to": "mume:11205108", "change": "up", "how": "steep", "basis": "stated", "quote": "upward to the west at a fairly steep"}
+{"run": "S55", "rise": "unclear", "quote": ""}
+{"run": "S56", "from": "mume:15781410", "exit": "up", "to": "mume:15029058", "change": "up", "how": "gentle", "basis": "implied", "quote": "small ramp slopes down to a lower level."}
+{"run": "S56", "rise": "unclear", "quote": ""}
+{"run": "R001", "from": "mume:11110875", "exit": "south", "to": "mume:5448170", "change": "down", "how": "gentle", "basis": "implied", "quote": "North of here the course is generally upward;"}
+{"run": "R001", "rise": "unclear", "quote": ""}
+{"run": "R002", "from": "mume:15712174", "exit": "south", "to": "mume:16088693", "change": "down", "how": "gentle", "basis": "context", "quote": "which slopes downward to the south."}
+{"run": "R002", "rise": "unclear", "quote": ""}
+{"run": "R003", "from": "mume:10370771", "exit": "east", "to": "mume:15671204", "change": "down", "how": "gentle", "basis": "stated", "quote": "turning left in its downward course."}
+{"run": "R003", "rise": "unclear", "quote": ""}
+{"run": "R004", "from": "mume:10343636", "exit": "south", "to": "mume:916603", "change": "down", "how": "gentle", "basis": "context", "quote": "a small stream begins its journey into the"}
+{"run": "R004", "from": "mume:916603", "exit": "east", "to": "mume:2092139", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "R004", "rise": "unclear", "quote": ""}
+{"run": "R005", "from": "mume:11658018", "exit": "east", "to": "mume:9838681", "change": "up", "how": "gentle", "basis": "stated", "quote": "a footpath which climbs up to the east"}
+{"run": "R005", "rise": "unclear", "quote": ""}
+{"run": "R006", "from": "mume:10906528", "exit": "east", "to": "mume:6678784", "change": "down", "how": "gentle", "basis": "implied", "quote": "long downward curve, at the low point of"}
+{"run": "R006", "from": "mume:6678784", "exit": "east", "to": "mume:2272867", "change": "up", "how": "gentle", "basis": "implied", "quote": "at the low point of which you are."}
+{"run": "R006", "rise": "unclear", "quote": ""}
+{"run": "R007", "from": "mume:15719660", "exit": "east", "to": "mume:13274441", "change": "up", "how": "gentle", "basis": "stated", "quote": "continues to wind upward to the east,"}
+{"run": "R007", "rise": "unclear", "quote": ""}
+{"run": "R008", "from": "mume:2096133", "exit": "east", "to": "mume:3230311", "change": "down", "how": "gentle", "basis": "context", "quote": "The water here is swirling eastward."}
+{"run": "R008", "from": "mume:3230311", "exit": "east", "to": "mume:9894734", "change": "down", "how": "gentle", "basis": "context", "quote": "as it tumbles eastward into the darkness."}
+{"run": "R008", "from": "mume:9894734", "exit": "east", "to": "mume:9685164", "change": "down", "how": "gentle", "basis": "context", "quote": "as it tumbles eastward into the darkness."}
+{"run": "R008", "from": "mume:9685164", "exit": "east", "to": "mume:12598387", "change": "up", "how": "gentle", "basis": "context", "quote": "then floods westward in a raging torrent,"}
+{"run": "R008", "from": "mume:12598387", "exit": "north", "to": "mume:3978463", "change": "up", "how": "gentle", "basis": "context", "quote": "before being sent on a new southerly course,"}
+{"run": "R008", "from": "mume:3978463", "exit": "east", "to": "mume:9993712", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "R008", "from": "mume:9993712", "exit": "east", "to": "mume:9257356", "change": "up", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "R008", "from": "mume:9257356", "exit": "east", "to": "mume:5560266", "change": "up", "how": "gentle", "basis": "context", "quote": "stream flows west from Mahal's Wells,"}
+{"run": "R008", "from": "mume:5560266", "exit": "east", "to": "mume:7305067", "change": "up", "how": "gentle", "basis": "context", "quote": "stream flows west from Mahal's Wells,"}
+{"run": "R008", "rise": "unclear", "quote": ""}
+{"run": "R009", "from": "mume:5997179", "exit": "south", "to": "mume:9026185", "change": "down", "how": "gentle", "basis": "stated", "quote": "submerged here as it descends southward."}
+{"run": "R009", "rise": "unclear", "quote": ""}
+{"run": "R010", "from": "mume:3179998", "exit": "east", "to": "mume:5238751", "change": "up", "how": "steep", "basis": "stated", "quote": "after a short but steep ascent,"}
+{"run": "R010", "rise": "unclear", "quote": ""}
+{"run": "R011", "from": "mume:16691199", "exit": "west", "to": "mume:8910371", "change": "down", "how": "steep", "basis": "context", "quote": "a pronounced downward slope to the west."}
+{"run": "R011", "rise": "unclear", "quote": ""}
+{"run": "R012", "from": "mume:851105", "exit": "east", "to": "mume:14546741", "change": "down", "how": "steep", "basis": "stated", "quote": "turns eastward and downward here."}
+{"run": "R012", "from": "mume:14546741", "exit": "north", "to": "mume:15986901", "change": "down", "how": "steep", "basis": "stated", "quote": "The tunnel bends sharply downward as it curves"}
+{"run": "R012", "rise": "unclear", "quote": ""}
+{"run": "R013", "from": "mume:9364201", "exit": "north", "to": "mume:6006052", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R013", "rise": "unclear", "quote": ""}
+{"run": "R014", "from": "mume:12718401", "exit": "east", "to": "mume:6988293", "change": "down", "how": "gentle", "basis": "implied", "quote": "twisting this way and that as it descends"}
+{"run": "R014", "from": "mume:6988293", "exit": "south", "to": "mume:3150966", "change": "down", "how": "gentle", "basis": "implied", "quote": "as it descends along the watercourse."}
+{"run": "R014", "from": "mume:3150966", "exit": "east", "to": "mume:2687156", "change": "down", "how": "gentle", "basis": "context", "quote": "Onwards races the strong flow, heading east"}
+{"run": "R014", "from": "mume:2687156", "exit": "east", "to": "mume:11328163", "change": "down", "how": "gentle", "basis": "context", "quote": ""}
+{"run": "R014", "rise": "unclear", "quote": ""}
+{"run": "R015", "from": "mume:152400", "exit": "east", "to": "mume:7997840", "change": "down", "how": "gentle", "basis": "stated", "quote": "flowing as a small stream descends eastwards."}
+{"run": "R015", "rise": "unclear", "quote": ""}
+{"run": "R016", "from": "mume:12134195", "exit": "south", "to": "mume:3927041", "change": "down", "how": "gentle", "basis": "implied", "quote": "water creeps southward across the sloping floor."}
+{"run": "R016", "rise": "unclear", "quote": ""}
+{"run": "R017", "from": "mume:10237352", "exit": "west", "to": "mume:4053650", "change": "down", "how": "gentle", "basis": "stated", "quote": "a narrower passage sloping downwards to the west"}
+{"run": "R017", "rise": "unclear", "quote": ""}
+{"run": "R018", "from": "mume:7815438", "exit": "east", "to": "mume:9372131", "change": "up", "how": "gentle", "basis": "implied", "quote": "runs climbing from west to east."}
+{"run": "R018", "rise": "unclear", "quote": ""}
+{"run": "R019", "from": "mume:12709381", "exit": "east", "to": "mume:7948500", "change": "level", "how": "", "basis": "implied", "quote": "the waters of the lake lie still,"}
+{"run": "R019", "from": "mume:7948500", "exit": "south", "to": "mume:3807380", "change": "level", "how": "", "basis": "implied", "quote": "The otherwise calm surface of the lake"}
+{"run": "R019", "rise": "unclear", "quote": ""}
+{"run": "R020", "from": "mume:8000789", "exit": "south", "to": "mume:13674463", "change": "down", "how": "steep", "basis": "implied", "quote": "a small draft rising from the southern area"}
+{"run": "R020", "rise": "unclear", "quote": ""}
+{"run": "R021", "from": "mume:2878789", "exit": "east", "to": "mume:6694919", "change": "down", "how": "gentle", "basis": "implied", "quote": "leads west and slightly up;"}
+{"run": "R021", "from": "mume:6694919", "exit": "south", "to": "mume:7265911", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R021", "from": "mume:7265911", "exit": "south", "to": "mume:3810570", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R021", "rise": "unclear", "quote": ""}
+{"run": "R022", "from": "mume:13674463", "exit": "east", "to": "mume:12322403", "change": "up", "how": "gentle", "basis": "implied", "quote": "steadily descends as it travels from the east"}
+{"run": "R022", "from": "mume:12322403", "exit": "east", "to": "mume:13319431", "change": "up", "how": "gentle", "basis": "stated", "quote": "steadily descends as it travels from the east"}
+{"run": "R022", "rise": "unclear", "quote": ""}
+{"run": "R023", "from": "mume:13674463", "exit": "south", "to": "mume:11769781", "change": "down", "how": "steep", "basis": "stated", "quote": "passage plunges downward as it travels due south,"}
+{"run": "R023", "rise": "unclear", "quote": ""}
+{"run": "R024", "from": "mume:152277", "exit": "north", "to": "mume:8369277", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R024", "from": "mume:8369277", "exit": "north", "to": "mume:8328376", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R024", "from": "mume:8328376", "exit": "west", "to": "mume:6582900", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R024", "rise": "unclear", "quote": ""}
+{"run": "R025", "from": "mume:2649675", "exit": "west", "to": "mume:7575805", "change": "down", "how": "gentle", "basis": "context", "quote": "forced up into this crevice under the shelf."}
+{"run": "R025", "from": "mume:7575805", "exit": "west", "to": "mume:7453663", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R025", "rise": "unclear", "quote": ""}
+{"run": "R026", "from": "mume:9913058", "exit": "east", "to": "mume:551813", "change": "down", "how": "gentle", "basis": "implied", "quote": "west a large passage slopes gently upwards;"}
+{"run": "R026", "rise": "unclear", "quote": ""}
+{"run": "R027", "from": "mume:11286826", "exit": "north", "to": "mume:15621306", "change": "up", "how": "steep", "basis": "stated", "quote": "rising steeply as it turns."}
+{"run": "R027", "rise": "unclear", "quote": ""}
+{"run": "R028", "from": "mume:10153395", "exit": "east", "to": "mume:8907509", "change": "up", "how": "gentle", "basis": "stated", "quote": "has a steady incline up to the east."}
+{"run": "R028", "rise": "unclear", "quote": ""}
+{"run": "R029", "from": "mume:10763153", "exit": "north", "to": "mume:1031668", "change": "up", "how": "stair", "basis": "implied", "quote": "makes a small downward dip on its way"}
+{"run": "R029", "rise": "a few steps", "quote": "carved out a number of steps"}
+{"run": "R030", "from": "mume:231491", "exit": "south", "to": "mume:12945331", "change": "down", "how": "steep", "basis": "stated", "quote": "finally plunging downward and into the south."}
+{"run": "R030", "rise": "unclear", "quote": ""}
+{"run": "R031", "from": "mume:12210704", "exit": "north", "to": "mume:4834809", "change": "up", "how": "gentle", "basis": "implied", "quote": "The torrent flows down from the north here,"}
+{"run": "R031", "from": "mume:4834809", "exit": "north", "to": "mume:4639864", "change": "up", "how": "gentle", "basis": "implied", "quote": "visible a dark tunnel leading down,"}
+{"run": "R031", "rise": "unclear", "quote": ""}
+{"run": "R032", "from": "mume:13141187", "exit": "north", "to": "mume:5654118", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R032", "rise": "unclear", "quote": ""}
+{"run": "R033", "from": "mume:4056035", "exit": "south", "to": "mume:9426357", "change": "up", "how": "gentle", "basis": "stated", "quote": "a tunnel leads up inside a mining area."}
+{"run": "R033", "rise": "unclear", "quote": ""}
+{"run": "R034", "from": "mume:13661151", "exit": "south", "to": "mume:15780203", "change": "up", "how": "gentle", "basis": "implied", "quote": "slopes gently away to the north,"}
+{"run": "R034", "rise": "unclear", "quote": ""}
+{"run": "R035", "from": "mume:1329643", "exit": "south", "to": "mume:15714894", "change": "up", "how": "gentle", "basis": "context", "quote": "lying only a little lower than the south."}
+{"run": "R035", "rise": "unclear", "quote": ""}
+{"run": "R036", "from": "mume:7683118", "exit": "east", "to": "mume:573587", "change": "down", "how": "gentle", "basis": "implied", "quote": "One leads west, sloping upwards."}
+{"run": "R036", "from": "mume:573587", "exit": "east", "to": "mume:2303562", "change": "down", "how": "steep", "basis": "stated", "quote": "The third tunnel descends steeply to the east."}
+{"run": "R036", "from": "mume:2303562", "exit": "south", "to": "mume:12190120", "change": "down", "how": "gentle", "basis": "stated", "quote": "southern exit slopes gently downwards to a chamber."}
+{"run": "R036", "rise": "unclear", "quote": ""}
+{"run": "R037", "from": "mume:2881133", "exit": "east", "to": "mume:9675363", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R037", "rise": "unclear", "quote": ""}
+{"run": "R038", "from": "mume:4639864", "exit": "north", "to": "mume:14334106", "change": "up", "how": "steep", "basis": "implied", "quote": "at a steep gradient from south to north."}
+{"run": "R038", "rise": "unclear", "quote": ""}
+{"run": "R039", "from": "mume:4639864", "exit": "west", "to": "mume:12655762", "change": "down", "how": "gentle", "basis": "context", "quote": "the water leaves in a more leisurely fashion."}
+{"run": "R039", "rise": "unclear", "quote": ""}
+{"run": "R040", "from": "mume:15714894", "exit": "south", "to": "mume:2108922", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R040", "rise": "unclear", "quote": ""}
+{"run": "R041", "from": "mume:15714894", "exit": "west", "to": "mume:514986", "change": "down", "how": "steep", "basis": "implied", "quote": "a few feet above the shoreline,"}
+{"run": "R041", "from": "mume:514986", "exit": "north", "to": "mume:5006660", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R041", "rise": "a few steps", "quote": "a few feet above the shoreline,"}
+{"run": "R042", "from": "mume:4972604", "exit": "south", "to": "mume:11042586", "change": "down", "how": "gentle", "basis": "implied", "quote": "you can see many small passages leading up."}
+{"run": "R042", "from": "mume:11042586", "exit": "south", "to": "mume:9059950", "change": "up", "how": "gentle", "basis": "stated", "quote": "you can see many small passages leading up."}
+{"run": "R042", "rise": "unclear", "quote": ""}
+{"run": "R043", "from": "mume:11252502", "exit": "east", "to": "mume:7810462", "change": "down", "how": "gentle", "basis": "stated", "quote": "as it slowly descends towards the Deeps."}
+{"run": "R043", "rise": "unclear", "quote": ""}
+{"run": "R044", "from": "mume:10746867", "exit": "east", "to": "mume:4299661", "change": "down", "how": "stair", "basis": "stated", "quote": "the walkway descends a number of roughly hewn"}
+{"run": "R044", "rise": "a few steps", "quote": "descends a number of roughly hewn stone steps,"}
+{"run": "R045", "from": "mume:10079044", "exit": "south", "to": "mume:295201", "change": "down", "how": "gentle", "basis": "implied", "quote": "appears to be its lowest section,"}
+{"run": "R045", "from": "mume:295201", "exit": "east", "to": "mume:15208506", "change": "up", "how": "gentle", "basis": "implied", "quote": "appears to be its lowest section,"}
+{"run": "R045", "rise": "unclear", "quote": ""}
+{"run": "R046", "from": "fp:d4dfa5fb5259", "exit": "west", "to": "fp:984d0b49ba16", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R046", "rise": "unclear", "quote": ""}
+{"run": "R047", "from": "mume:5520713", "exit": "east", "to": "fp:6492378c53e9", "change": "down", "how": "gentle", "basis": "implied", "quote": "A small natural passage slopes downward, continues"}
+{"run": "R047", "rise": "unclear", "quote": ""}
+{"run": "R048", "from": "mume:3676498", "exit": "west", "to": "mume:3458460", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R048", "rise": "unclear", "quote": ""}
+{"run": "R049", "from": "mume:6896286", "exit": "north", "to": "mume:1594003", "change": "up", "how": "gentle", "basis": "implied", "quote": "A rocky cavern descends into the south"}
+{"run": "R049", "from": "mume:1594003", "exit": "east", "to": "mume:14572965", "change": "down", "how": "gentle", "basis": "implied", "quote": "This small tunnel twists downward, continues"}
+{"run": "R049", "rise": "unclear", "quote": ""}
+{"run": "R050", "from": "mume:5723445", "exit": "west", "to": "mume:6793867", "change": "level", "how": "", "basis": "implied", "quote": "and levelling out to the east."}
+{"run": "R050", "rise": "unclear", "quote": ""}
+{"run": "R051", "from": "mume:8145526", "exit": "north", "to": "mume:10005063", "change": "down", "how": "gentle", "basis": "implied", "quote": "This large depression forms the northern part"}
+{"run": "R051", "rise": "unclear", "quote": ""}
+{"run": "R052", "from": "mume:4206837", "exit": "east", "to": "mume:5393554", "change": "down", "how": "gentle", "basis": "context", "quote": "Hwain's Way ascends, as usual, from the east"}
+{"run": "R052", "rise": "unclear", "quote": ""}
+{"run": "R053", "from": "mume:2195431", "exit": "west", "to": "mume:14791398", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R053", "rise": "unclear", "quote": ""}
+{"run": "R054", "from": "mume:6224624", "exit": "north", "to": "mume:1607260", "change": "up", "how": "gentle", "basis": "stated", "quote": "just above the water-line."}
+{"run": "R054", "from": "mume:1607260", "exit": "north", "to": "mume:9779432", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R054", "rise": "a few steps", "quote": "just above the water-line."}
+{"run": "R055", "from": "mume:618268", "exit": "west", "to": "mume:6452947", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R055", "from": "mume:6452947", "exit": "west", "to": "mume:6287664", "change": "up", "how": "steep", "basis": "stated", "quote": "a passage ascends rapidly to the west,"}
+{"run": "R055", "rise": "unclear", "quote": ""}
+{"run": "R056", "from": "mume:16373578", "exit": "north", "to": "mume:6007376", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R056", "rise": "unclear", "quote": ""}
+{"run": "R057", "from": "mume:2031258", "exit": "north", "to": "mume:12815369", "change": "up", "how": "gentle", "basis": "stated", "quote": "climbing away from you in both directions."}
+{"run": "R057", "rise": "unclear", "quote": ""}
+{"run": "R058", "from": "mume:13140257", "exit": "east", "to": "mume:13024973", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R058", "rise": "unclear", "quote": ""}
+{"run": "R059", "from": "mume:2218885", "exit": "west", "to": "mume:14295948", "change": "down", "how": "gentle", "basis": "implied", "quote": "To the east the bridge climbs up"}
+{"run": "R059", "from": "mume:14295948", "exit": "west", "to": "mume:590984", "change": "down", "how": "gentle", "basis": "stated", "quote": "A strange-looking tunnel descends to the west."}
+{"run": "R059", "rise": "unclear", "quote": ""}
+{"run": "R060", "from": "mume:11075391", "exit": "east", "to": "mume:398029", "change": "up", "how": "stair", "basis": "stated", "quote": "which leads upward and eastward into a forest"}
+{"run": "R060", "rise": "a few steps", "quote": "a short flight of steps,"}
+{"run": "R061", "from": "mume:7454229", "exit": "south", "to": "mume:3669189", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R061", "rise": "unclear", "quote": ""}
+{"run": "R062", "from": "mume:9253225", "exit": "west", "to": "mume:14526049", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R062", "rise": "unclear", "quote": ""}
+{"run": "R063", "from": "mume:6815804", "exit": "west", "to": "mume:568552", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R063", "rise": "unclear", "quote": ""}
+{"run": "R064", "from": "mume:13404572", "exit": "east", "to": "mume:5588507", "change": "up", "how": "stair", "basis": "stated", "quote": "low steps lead up to an even larger"}
+{"run": "R064", "rise": "unclear", "quote": ""}
+{"run": "R065", "from": "mume:11209978", "exit": "east", "to": "mume:16274436", "change": "up", "how": "gentle", "basis": "context", "quote": "Westwards, the tunnel slopes gently down,"}
+{"run": "R065", "rise": "unclear", "quote": ""}
+{"run": "R066", "from": "mume:1918893", "exit": "south", "to": "mume:15405716", "change": "down", "how": "steep", "basis": "guess", "quote": ""}
+{"run": "R066", "rise": "unclear", "quote": ""}
+{"run": "R067", "from": "mume:6273175", "exit": "west", "to": "mume:482358", "change": "down", "how": "stair", "basis": "stated", "quote": "shelves leading down in that direction functions as"}
+{"run": "R067", "rise": "unclear", "quote": ""}
+{"run": "R068", "from": "mume:2207348", "exit": "west", "to": "mume:5673850", "change": "up", "how": "steep", "basis": "implied", "quote": "at a steep angle down to the east,"}
+{"run": "R068", "rise": "unclear", "quote": ""}
+{"run": "R069", "from": "mume:969708", "exit": "east", "to": "mume:15781410", "change": "down", "how": "steep", "basis": "implied", "quote": "to the west but slopes rather sharply upward."}
+{"run": "R069", "from": "mume:15781410", "exit": "south", "to": "mume:11576362", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R069", "rise": "unclear", "quote": ""}
+{"run": "R070", "from": "mume:11760109", "exit": "west", "to": "mume:2305560", "change": "down", "how": "stair", "basis": "implied", "quote": "The upper end of an old stone stair"}
+{"run": "R070", "rise": "unclear", "quote": ""}
+{"run": "R071", "from": "mume:15884735", "exit": "north", "to": "mume:1689044", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R071", "rise": "unclear", "quote": ""}
+{"run": "R072", "from": "mume:9713570", "exit": "west", "to": "mume:9230120", "change": "up", "how": "gentle", "basis": "stated", "quote": "The ascending passage to the west ends here,"}
+{"run": "R072", "from": "mume:9230120", "exit": "west", "to": "mume:16431758", "change": "up", "how": "gentle", "basis": "stated", "quote": "the passage descending from the west becomes"}
+{"run": "R072", "rise": "unclear", "quote": ""}
+{"run": "R073", "from": "mume:1689044", "exit": "north", "to": "mume:15124370", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R073", "rise": "unclear", "quote": ""}
+{"run": "R074", "from": "mume:1689044", "exit": "east", "to": "mume:3473364", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R074", "rise": "unclear", "quote": ""}
+{"run": "R075", "from": "mume:784501", "exit": "north", "to": "mume:15094774", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R075", "rise": "unclear", "quote": ""}
+{"run": "R076", "from": "mume:13812583", "exit": "east", "to": "mume:12399412", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R076", "rise": "unclear", "quote": ""}
+{"run": "R077", "from": "mume:8709703", "exit": "north", "to": "mume:12205771", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R077", "rise": "unclear", "quote": ""}
+{"run": "R078", "from": "mume:9080722", "exit": "south", "to": "mume:10943759", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R078", "rise": "unclear", "quote": ""}
+{"run": "R079", "from": "mume:7579958", "exit": "east", "to": "mume:15002146", "change": "up", "how": "steep", "basis": "implied", "quote": "slopes sharply downward to the west here,"}
+{"run": "R079", "rise": "unclear", "quote": ""}
+{"run": "R080", "from": "mume:9495168", "exit": "east", "to": "mume:10755500", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R080", "rise": "unclear", "quote": ""}
+{"run": "R081", "from": "mume:10278925", "exit": "south", "to": "fp:1f5dc9a29ef1", "change": "down", "how": "gentle", "basis": "stated", "quote": "The floor must slope imperceptibly toward the south,"}
+{"run": "R081", "rise": "unclear", "quote": ""}
+{"run": "R082", "from": "mume:11205108", "exit": "west", "to": "mume:3854666", "change": "down", "how": "steep", "basis": "stated", "quote": "passage drops down both east and west."}
+{"run": "R082", "rise": "unclear", "quote": ""}
+{"run": "R083", "from": "mume:13410797", "exit": "south", "to": "mume:10099007", "change": "up", "how": "gentle", "basis": "implied", "quote": "slopes noticeably downward to the west and north."}
+{"run": "R083", "from": "mume:10099007", "exit": "west", "to": "mume:10781356", "change": "down", "how": "gentle", "basis": "stated", "quote": "slopes noticeably downward to the west and north."}
+{"run": "R083", "rise": "unclear", "quote": ""}
+{"run": "R084", "from": "mume:6049793", "exit": "north", "to": "mume:11424148", "change": "down", "how": "steep", "basis": "implied", "quote": "magma below you seems a bit more distant."}
+{"run": "R084", "from": "mume:11424148", "exit": "east", "to": "mume:16132532", "change": "up", "how": "steep", "basis": "context", "quote": ""}
+{"run": "R084", "rise": "unclear", "quote": ""}
+{"run": "R085", "from": "mume:14280914", "exit": "north", "to": "mume:10043263", "change": "up", "how": "steep", "basis": "implied", "quote": "island of laen rises up from the lava."}
+{"run": "R085", "rise": "unclear", "quote": ""}
+{"run": "R086", "from": "mume:9959981", "exit": "east", "to": "mume:1978582", "change": "down", "how": "steep", "basis": "context", "quote": ""}
+{"run": "R086", "rise": "unclear", "quote": ""}

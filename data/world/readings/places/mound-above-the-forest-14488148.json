@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "mound-above-the-forest-14488148",
+ "space": "space:mound-above-the-forest",
+ "bundle_hash": "cb99e097f307",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A stony hillside rising out of the forest beside a small stream, from which a path climbs to the bare top of the hill. On top a small circle of stones with boulders to sit on and the remains of old camps lie among the rocks, all under the open sky.",
+ "kind": "hilltop",
+ "rooms": [
+  {
+   "key": "mume:7930511",
+   "name": "Mound above the Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "begins to rise slowly to a stony hill"
+  },
+  {
+   "key": "mume:13373346",
+   "name": "Rocky Mound",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "small circle of stones sits atop the hill"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7930511",
+   "exit": "up",
+   "to": "mume:13373346",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "along the path to the top of"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "",
+  "evidence": [
+   "begins to rise slowly to a stony hill",
+   "along the path to the top of",
+   "sits atop the hill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7930511",
+   "exit": "north",
+   "to": "In the Forest",
+   "what": "the slope runs down into a light pine forest"
+  },
+  {
+   "room": "mume:7930511",
+   "exit": "east",
+   "to": "Hillock",
+   "what": "along the hills to a rocky hillock by the stream"
+  },
+  {
+   "room": "mume:7930511",
+   "exit": "south",
+   "to": "Small Stream",
+   "what": "down the slope into a clear forest stream"
+  },
+  {
+   "room": "mume:7930511",
+   "exit": "west",
+   "to": "In a Dark and Brooding Woodland",
+   "what": "into the edge of a dark, closed-canopy wood"
+  }
+ ],
+ "doubts": [
+  "No text gives the side on which the hilltop lies from the slope (MMapper puts both in one cell), so the drawing has to choose where the path climbs; a second look could take the side the hill rises towards from the neighbours.",
+  "The height of the hilltop above the slope is not given: the text says only that the land rises slowly to a stony hill, so storey is a guess and it may be lower.",
+  "The stone circle and the boulders to sit on may be laid by hands (a camp ring) on natural ground; the room is written natural, but the circle could be drawn as a small built piece.",
+  "Rocky Mound is flagged DARK while SUNDEATH puts it under the open sky; it is drawn open, and the darkness should not be read as a roof."
+ ]
+}

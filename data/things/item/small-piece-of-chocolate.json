@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A few squares of dark chocolate in a bar, half wrapped in shiny metallic foil wrapper painted with small red and yellow flowers, laid flat, top view, plain background",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dim gold",
+    "muted red",
+    "muted green"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "festive hobbit (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "A few squares of dark chocolate are wrapped in a glittering wrapper with bright flowers painted on it.",
+    "identify": "food",
+    "key": "small piece of chocolate",
+    "keywords": [
+     "chocolate",
+     "candy",
+     "small"
+    ],
+    "names": [
+     "a small piece of chocolate"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A few squares of dark chocolate, partly wrapped in a glittering wrapper. The wrapper is painted with bright flowers.",
+   "material": [
+    "chocolate",
+    "foil"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a6a48ef08f86",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped in a glittering wrapper with bright flowers painted on it",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "A festive hobbit carries it and it stays in the pack. The glittering, flower-painted wrapper is named in the text, so it is shown, toned down."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-chocolate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of chocolate"
+ }
+}

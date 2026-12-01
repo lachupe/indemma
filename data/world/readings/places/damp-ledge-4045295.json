@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "damp-ledge-4045295",
+ "space": "space:damp-ledge",
+ "bundle_hash": "915f5f6a146e",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two separate ledges above a black chasm, not joined to each other. The Damp Ledge is where the Murky Cave widens out at its north end into a long, steep, worn ledge with a draft going down out of sight to the chasm floor outside the lair; the Precarious Ledge lies outside a yawning cavern entrance, strewn with skeletons, reached from the Overlook into Darkness, with a steep drop of unknown depth into the dark fissure below.",
+ "kind": "ledges",
+ "rooms": [
+  {
+   "key": "mume:7408054",
+   "name": "Damp Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cave to the south widens here"
+  },
+  {
+   "key": "mume:5605894",
+   "name": "Precarious Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "edges of a cavern entrance."
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "at a long and steep ledge.",
+   "The ledge leading down is steep"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7408054",
+   "exit": "south",
+   "to": "Murky Cave",
+   "what": "the moss-grown mouth of the murky cave"
+  },
+  {
+   "room": "mume:7408054",
+   "exit": "down",
+   "to": "Outside the Lair",
+   "what": "a long, steep, worn ledge dropping out of sight to the chasm floor, one way"
+  },
+  {
+   "room": "mume:5605894",
+   "exit": "east",
+   "to": "Partially-collapsed Cavern",
+   "what": "a yawning cavern entrance"
+  },
+  {
+   "room": "mume:5605894",
+   "exit": "down",
+   "to": "Oppressive Darkness",
+   "what": "a steep drop of unknown depth into the dark fissure, one way"
+  },
+  {
+   "room": "mume:5605894",
+   "exit": "",
+   "to": "Overlook into Darkness",
+   "what": "a way west from the overlook onto the ledge with no exit back"
+  }
+ ],
+ "doubts": [
+  "The two rooms are not joined to each other at all, so this patch is two separate places; each ledge should be drawn with its own neighbours rather than as one cave.",
+  "The found layer draws both rooms under the open sky, but the Damp Ledge is NO_SUNDEATH and its text puts it where the cave widens; it is written under_rock, and it could be a ravine at the chasm's wall if the cave mouth opens onto the chasm here.",
+  "The Precarious Ledge has no sun flag; it is written under the open sky on a slope from its place outside a cavern entrance above the fissure, but nothing in its text names the sky.",
+  "Both down exits have no way back and drop to the chasm floor by a depth the text calls steep and hard to judge; the drawing should treat them as deep one-way descents, and a second look should check whether they are falls.",
+  "The Damp Ledge is mapped HILLS while its text puts it at the cave's widening, and the way in from the Overlook into Darkness has no way back, which a second look should confirm."
+ ]
+}

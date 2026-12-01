@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A two-storey Mannish village house, about 9 m wide, 6 m deep and 8 m tall to the ridge: a stone ground floor of grey fieldstone and a timber-framed upper floor with ochre-grey plaster between dark oak beams, a steep gabled roof of brown clay tiles with weathered edges, a stone chimney at one gable, a plain plank door and two small shuttered windows on the front, one small shuttered window on the upper floor. Old, tidy, lived in: dark oak, patchy plaster, moss on the tiles, no sign, no flowers, no smoke, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Mannish (Eriador/Bree-land), mid-wealth",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.116 point 2 (house models sized for our rooms; no small cottages in cities), FEAT.200 slice 1 villages; villages of Eriador (VILLAGE list)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "FEAT.116: town cottages break the scale; this is a house of about 9 m width and two storeys with a clear roof, for villages and Bree-like streets."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:village-house-timber-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-village-house-timber-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0ee-bad9-7137-8878-daf948591a7a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-village-house-timber-mannish/still_*.png on arch)",
+   "bytes": 2837304,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Village_House_Timber_Mannish.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-village-house-timber-mannish",
+   "md5": "c8ef7308d6410724519fadf6582f2c50",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: fieldstone ground floor, timber-framed upper floor, clay-tile gable roof, chimney; roof orange toned to brown; 2531 triangles, 8 m tall"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/village-house-timber-mannish",
+   "sha256": "51b85c3c1d67f8ad1236d57ab5498ffd4518af8ce9bc7174a2994c214fca3638",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

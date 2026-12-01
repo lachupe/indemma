@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A coiled length of thick woven fibre rope lying flat, top view, plain background. Straw brown and tan twisted strands, the coil tied around itself with a few wraps, slightly frayed ends. Plain.",
+   "category": "tool",
+   "colours": [
+    "straw brown",
+    "dull tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The kind of fibre is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "This is a 50 foot rope made of woven fibres. It looks like it can support a lot of weight and can be easily tied into knots.",
+    "flags": [
+     "Helps with climbing"
+    ],
+    "key": "sturdy rope",
+    "keywords": [
+     "rope"
+    ],
+    "names": [
+     "a sturdy rope"
+    ],
+    "now": {},
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A neat coil of thick rope woven from plant fibres, about fifty feet long, bound at the coil with a few turns of its own end. Plain and slightly frayed at the ends.",
+   "material": [
+    "hemp"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee1afafeb0a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a 50 foot rope made of woven fibres",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.35,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a 50-foot rope of woven fibres, which is best shown as a coil hung at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-rope",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy rope"
+ }
+}

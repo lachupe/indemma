@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "whitewashed-kitchen-6586257",
+ "space": "space:whitewashed-kitchen",
+ "bundle_hash": "5529d593751b",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The kitchen of an elven farmer's stone cottage outside the Grey Havens, entered by the back door from a farm path on its west. Past the roaring fire, the drying herbs and the flagstone floor, a door east opens into a large cottage garden walled with dry stone on three sides, its cobbled paths wandering between flower and vegetable plots.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:7762862",
+   "name": "Whitewashed Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this farmhouse kitchen"
+  },
+  {
+   "key": "mume:15983935",
+   "name": "Large Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Dry stone walls border three sides"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Small windows in the east wall look out",
+   "A small cottage abuts the western side"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7762862",
+   "exit": "west",
+   "to": "Path by a Back Door",
+   "what": "the farmhouse's back door onto the farm path"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws the garden west of the kitchen and one level higher (62,-89,1 against 63,-89,0), while both texts put it east of the cottage on the same ground; the drawing should follow the text and put it east, level.",
+  "The garden has no sun flag; it is drawn under the open sky from its walls-on-three-sides text, which a second look at its flag could confirm."
+ ]
+}

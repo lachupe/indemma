@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "short"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A short, very broad, muscular bearded warrior with a square face and a long dark braided beard tucked into his belt. Dull iron mail shirt, plain steel cap with nasal guard, slate blue-grey wool surcoat, leather belt and boots. Holds a broad war axe and a round iron-bound wooden shield. Low-poly, muted colours, simple flat materials.",
+   "build": "stocky",
+   "carries": [
+    "broad war axe",
+    "round iron-bound shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "command_gesture",
+    "block"
+   ],
+   "colours": [
+    "dull iron",
+    "slate blue-grey",
+    "dark leather brown",
+    "black-brown beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "The key 'short' is a parsing slip; he may be named more fully elsewhere."
+   ],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "short",
+    "names": [
+     "A short"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A short, muscular dwarven captain is giving orders to his soldiers."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A short, broad, heavily muscled dwarf captain with a square face and a long dark braided beard tucked into his belt. Use the Dwarf_Warrior body in place of today's Hunter, with dull iron mail, a steel cap with a nasal guard and a dark blue-grey wool surcoat as his mark of rank. He holds a broad axe and stands firm, pointing as he gives orders.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c229ff9a5d30",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A short, muscular dwarven captain is giving orders to his soldiers.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names a short, muscular dwarven captain commanding soldiers, but the client draws him as a mismatched Hunter today. The pack's Dwarf_Warrior, with a surcoat and helm for rank, fits him well."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:short",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a short, muscular dwarven captain is giving orders to his soldiers"
+ }
+}

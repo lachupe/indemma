@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of bluebells: slender green stems about a foot long with tiny violet-blue bell-shaped flowers hanging downward, long narrow green leaves at the base, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "violet-blue",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Clusters of tiny, violet-blue flowers crowd atop slender green stems, no more than about a foot high. A soft, almost aromatic scent drifts from the little bell-shaped blossoms, which hang downward, toward long, green leaves.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "cluster of pale blue flowers",
+    "keywords": [
+     "flowers",
+     "plant",
+     "bluebells",
+     "flower"
+    ],
+    "names": [
+     "a cluster of pale blue flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A few slender green stems about a foot high. Small violet-blue bell-shaped blossoms hang downward from their tops. Long, narrow green leaves gather at the base, like bluebells.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a0e4e375cf3b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the little bell-shaped blossoms, which hang downward, toward long, green leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The description gives tiny bell-shaped, downward-hanging violet-blue flowers on stems a foot high, and the keyword names bluebells."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-pale-blue-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of pale blue flowers"
+ }
+}

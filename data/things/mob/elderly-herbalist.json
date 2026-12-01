@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Elderly herb seller man, full body, neutral A-pose, plain background. Thin, slightly stooped, white hair, short white beard, shrewd eyes. Off-white linen shirt, sage green trousers, muted red leather belt hung with small pouches and dried herb bundles, soft brown boots. Holds an iron lantern. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "lantern",
+    "herb bundles"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "off-white linen",
+    "sage green",
+    "madder red",
+    "brown leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "elderly herbalist",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This keeper is older than most, but by no means senile. His eyes are shrewd, and his knowledge of herbs unparalleled.\nHis clothes and fingers have been permanently scented by the spices with which he deals.",
+     "gear": [
+      "a lit lantern (held)",
+      "a white shirt (worn on body)",
+      "a green pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a scarlet leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "An elderly herbalist",
+     "an elderly herbalist"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An elderly herbalist is here, surrounded by a cloud of spice."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "the Tower Hills"
+    ]
+   },
+   "look": "An elderly man, thin and slightly stooped, with white hair, a short white beard and sharp, shrewd eyes. He wears a white linen shirt, green trousers, a madder-red leather belt hung with herb pouches and bundles, and soft leather boots. He holds a lit lantern.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d6526d675079",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This keeper is older than most, but by no means senile. His eyes are shrewd",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text gives an old, shrewd herb-keeper, and his gear lists a lantern, a white shirt, green trousers and a scarlet belt. The burly Blacksmith body does not suit an old stooped man."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elderly-herbalist",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elderly herbalist"
+ }
+}

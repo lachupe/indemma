@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A spear made of dark red bone, side view, laid flat on a plain background. Lower half wrapped in spiralling strips of tan hide. At the middle the shaft twists into a tight spiral several times, then forks into two separate sharp pointed tines. Scratched, matte surface.",
+   "category": "weapon",
+   "colours": [
+    "dark red-brown",
+    "tan hide",
+    "dull ochre"
+   ],
+   "condition": "used",
+   "culture": "unknown",
+   "doubts": [
+    "The text says bone and also mentions wood under the wrap, while identify says metal, so the material is uncertain.",
+    "Its maker and culture are unknown."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "awful",
+     "condition": "marred",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "stabbing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.3,
+    "description": "About six feet long, it is made of a dark red bone, very light for its size. The haft is wrapped in long strips of hide that twist around the wood for a better grip. About halfway along the length of the spear, it twists and spirals several times, separating then into two sharp points.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "twisted spear",
+    "keywords": [
+     "spear",
+     "twisted",
+     "stweapon"
+    ],
+    "names": [
+     "a twisted spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 102
+   },
+   "kit": "spear",
+   "look": "A six-foot spear made from dark red bone, its lower haft wrapped in long spiralling strips of hide. Halfway up, the shaft twists and spirals several times around itself. Above the twist it splits into two diverging sharp points. The bone is scratched and marred.",
+   "material": [
+    "bone",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "981b980181f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a dark red bone",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The bone spiral and the forked double point give it an unusual look of its own, beyond the stock spear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:twisted-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "twisted spear"
+ }
+}

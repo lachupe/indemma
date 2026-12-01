@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "outpost-under-the-hills-15186114",
+ "space": "space:outpost-under-the-hills",
+ "bundle_hash": "4390f9ab13c2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc outpost of the Morgundul dug into a cave north of the Trail of Shadows, reached through thick trees. The entrance cave is barricaded with sharpened poles and being enlarged; north of it lies a carefully carved armoury with an iron-grated cell off its east wall, and east of the entrance a cramped sleeping chamber behind a wolfskin.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12794250",
+   "name": "Outpost under the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "detritus from\nexpanding the cave"
+  },
+  {
+   "key": "mume:266748",
+   "name": "Outpost under the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this room was carved out with"
+  },
+  {
+   "key": "mume:9070246",
+   "name": "Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small, rough-walled chamber"
+  },
+  {
+   "key": "mume:16226566",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the rough-hewn walls show no decoration"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "an open passage\ntowards the cave entrance",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12794250",
+   "exit": "south",
+   "to": "The Trail of Shadows",
+   "what": "a cave mouth behind a barricade of sharpened poles, reached by a narrow way through thick trunks"
+  }
+ ],
+ "doubts": [
+  "The entrance cave is a natural cave being widened by the orcs ('expanding the cave', 'dirt floor gives way to uneven rock'); it is written hewn, but its back may read better as natural rock.",
+  "The sleeping quarters' 'rough-walled chamber' does not say natural or hewn; hewn is taken from the outpost round it, so a second look may call it natural.",
+  "No text says how the cave sits in the hills or whether the trail outside is lower; the outpost is drawn level with its mouth."
+ ]
+}

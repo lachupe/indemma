@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A curled strip of thick cork oak bark, rough grey-brown furrowed outer side, smooth tan inner side covered in crude dark charcoal markings and small drawn symbols, torn uneven edges, smudges of dirt, laid flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "tan",
+    "charcoal black"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Strange signs have been drawn on the bark of the cork oak. They describe the preparation of what could be a medical concoction.",
+    "key": "dirty formula",
+    "keywords": [
+     "formula",
+     "dirty",
+     "bark",
+     "note"
+    ],
+    "names": [
+     "a dirty formula"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A curled strip of cork-oak bark, rough and furrowed on the outside, smoother tan on the inside where crude dark signs have been scratched and drawn. The edges are torn and uneven, and the surface is smudged with dirt.",
+   "material": [
+    "bark"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c8af8cf4887b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "drawn on the bark of the cork oak",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.1,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text says the signs are drawn on cork-oak bark, so it is a bark strip rather than paper. It is a recipe kept in a pack, so it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirty-formula",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirty formula"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft close-fitting cap sewn from many triangular silk panels, mostly deep crimson with a few dull gold and dark blue panels, faint sheen, two thin strings hanging from the sides, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "crimson",
+    "dull gold",
+    "dark blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the other colours of silk; the gold and blue are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "crimson silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "crimson"
+    ],
+    "names": [
+     "a crimson silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, soft, close-fitting cap sewn from many pieces of silk in segments, mostly crimson with a few other muted colours. Two thin strings hang from the sides to tie it under the chin. The silk has a faint sheen and is well kept.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6eceebee35ab",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says the cap is made of many coloured silk pieces with two thin strings, and the name makes it crimson."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson silk cap"
+ }
+}

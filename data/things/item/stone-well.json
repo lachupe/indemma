@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "An old round stone well, side view, plain white background. A waist-high circular wall of rough grey fieldstones around a dark open shaft, some stones cracked or missing at the rim, patches of moss. No roof, no bucket. Muted grey and green.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "moss green",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether there is a winch or roof, so none is modelled."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This well is fairly old and begins to crumble, it still looks as if it could get used.",
+    "identify": "drink container",
+    "key": "stone well",
+    "keywords": [
+     "well",
+     "water"
+    ],
+    "names": [
+     "a stone well"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "An old round well with a low wall of rough fitted stones around a dark shaft. Some stones at the rim are cracked, loose or fallen, but the well still holds.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a8e1245d31e0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This well is fairly old and begins to crumble",
+   "shown": "not shown",
+   "size_m": [
+    1.4,
+    1.4,
+    1.0
+   ],
+   "v": "iw-1",
+   "why": "The text says the well is old and beginning to crumble. It is a room fixture, not carried, and the round stone wall is the usual form."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stone-well",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stone well"
+ }
+}

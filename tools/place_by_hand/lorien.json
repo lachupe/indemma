@@ -1,0 +1,39 @@
+{
+	"name": "lorien",
+	"who": "the user, 2026-10-03",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:peleryn-of-the-guards": {
+			"name": "Peleryn of the Guards",
+			"rooms": [
+				"map:21957",
+				"map:22040",
+				"map:22041",
+				"map:22042",
+				"map:22043",
+				"map:22044",
+				"map:22045",
+				"map:22046",
+				"map:22047"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Peleryn of the Guards (21957, 423,-146) by the gates of Caras Galadhon, with the Wall above the Gates up from it (MMapper: 423,-147), the Southern Wall, the high platforms, Above the Gate and The Tower over that, storey over storey straight over the rooms they are up from, at full size in their own cells, lifted as the Fishnet Reception (1768) over its inn; a wall walk over the gates (the user's answer 5: acceptable as a first step, flagged)",
+			"front": "map:21956 east",
+			"portals": {
+				"map:21956 east": {
+					"own": true
+				}
+			}
+		},
+		"space:the-tower": {
+			"state": "rejected",
+			"evidence": "FIX.52: The Tower, up from Above the Gate (22044), is a storey of the gate's lifted house stack:map:21957: the rules' stairwell space rejected"
+		}
+	},
+	"watch": [
+		21956.0,
+		21955.0,
+		21963.0
+	]
+}

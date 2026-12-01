@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "implied",
+   "brief": "A large female elk without antlers, heavy dark brown body, long face, thick neck, pale buff legs, a small twig in its mouth, side view, standing, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_kick",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "grey-brown",
+    "pale buff legs",
+    "black muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "\"Elk\" may mean a moose-like beast rather than a red deer; the text only says large."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "female elk",
+    "names": [
+     "A female elk"
+    ],
+    "now": {
+     "archetype": "stag",
+     "how": "name",
+     "model": "quaternius/animals/Stag.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A large elk gazes coldly at you, chewing on a small branch."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Northern Anduin Vale",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A large, heavy-bodied cow elk with a long face, thick neck and dark brown coat paling on the legs. She has no antlers. Use the Stag body scaled up and bulkier with the antlers removed. She stands chewing a small branch and stares coldly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "034ee1183af3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large elk gazes coldly at you, chewing on a small branch.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Stag model is the closest body. The room calls her large, and a female carries no antlers, so she is scaled up with the antlers removed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:female-elk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "female elk"
+ }
+}

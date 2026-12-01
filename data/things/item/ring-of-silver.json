@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy silver finger ring standing upright, side view, the band combines flat straight facets with smooth curves, several small carved symbols on the outer face, muted soft silver finish, plain light grey background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The icons are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "skilled fletcher (?)"
+    ],
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Clean straight lines converge with curves in this striking sterling silver ring. Several fine icons are skilfully carved in the silver, creating a fascinating mixture of both sturdiness and beauty.",
+    "key": "ring of silver",
+    "keywords": [
+     "ring",
+     "silver",
+     "silver-ring"
+    ],
+    "names": [
+     "a ring of silver"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A sturdy sterling silver ring whose band mixes clean straight facets with flowing curves. Several small fine icons are carved into the outer face, and the metal is softly worn.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c5341b82749",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Clean straight lines converge with curves in this striking sterling silver ring",
+   "shown": "worn",
+   "size_m": [
+    0.023,
+    0.023,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives clean straight lines and curves in sterling silver, with fine icons carved into it. A fletcher carries it, which suggests common make. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-of-silver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring of silver"
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A sturdy young dwarf sergeant, full body, A-pose, plain background. Full dark black-brown beard, cheerful confident face. Dark slate-blue guardsman's shirt and trousers, plain leather belt, rigid leather boots, iron brooch at the neck. Holds a two-handed iron battle axe. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "battle axe"
+   ],
+   "clips": [
+    "attack_chop"
+   ],
+   "colours": [
+    "dark slate blue",
+    "black-brown beard",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.38,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "dwarven sergeant",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "The sergeant is a sturdy young dwarf with a full dark beard. He seems cheerful by nature, but is well trained,\nconfident in his authority, and ready to give savage battle at a moment's notice if the security of the dwarves or\ntheir king demands it.",
+     "gear": [
+      "a battle axe (wielded)",
+      "a guardsman's shirt (worn on body)",
+      "a pair of guardsman's pants (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a sergeant's brooch (worn around neck)",
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "19",
+     "sex": "male"
+    },
+    "names": [
+     "A dwarven sergeant",
+     "a dwarven sergeant"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A dwarven sergeant is here watching over his guards."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A sturdy young dwarf with a full dark beard and a cheerful but confident bearing. He wears a guardsman's shirt and pants, a plain leather belt, sturdy rigid leather boots and a sergeant's brooch at the neck, and holds a battle axe. The dwarf warrior body fits, made younger and darker-bearded.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "03c42a9bb7ec",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sergeant is a sturdy young dwarf with a full dark beard.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives a sturdy young dwarf with a full dark beard and a battle axe, which the dwarf warrior body shows with small changes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-sergeant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven sergeant"
+ }
+}

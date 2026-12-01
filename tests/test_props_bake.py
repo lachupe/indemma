@@ -1,0 +1,821 @@
+"""The props bake (FEAT.126 stage 2, tools/props_bake.py) on synthetic rooms: the precedence of the reading over the
+word rules, the closed outcome set, a doorway resolved once, an exit archway becoming the side's opening, and the ported
+rules of the old readings layer (where a prop stands, the Y.13 looks, frontage). Rules any correct data meets, not today's map."""
+import copy
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import json  # noqa: E402
+import props_bake as pb  # noqa: E402
+import props_registry as pr  # noqa: E402
+import props_flag_sets as pfs  # noqa: E402
+import props_reread as rr7  # noqa: E402
+
+REG = pr.load()
+SETS = pr.flag_sets()
+# The registry with every kind's words_fill on: the switch Q1 turned off, to test what it does when a kind has it.
+ON = copy.deepcopy(REG)
+for _row in ON.values():
+    if _row.get('words_fill') is False:
+        _row['words_fill'] = True
+with open(pb.RULES, encoding='utf-8') as _f:
+    RULES = json.load(_f)
+DESC = 'A natural archway of living rock stands to the east. Pale flowers grow here. A big stone has been set in the road.'
+
+
+def prop(kind, e, **more):
+    p = {'kind': kind, 'what': more.pop('what', kind), 'where': more.pop('where', 'here'), 'e': e}
+    p.update(more)
+    return p
+
+
+def word(kind, side='', rule='r', evidence='x', appearance=''):
+    return {'kind': kind, 'side': side, 'rule': rule, 'evidence': evidence, 'appearance': appearance, 'source': 'description'}
+
+
+def bake(props=(), features=(), exits=None, words=(), doors=(), open_=('east',), desc=DESC, read=True, reg=None,
+         hand=None, terrain='FIELD', variant=-1, room=None, rr7_items=None, contents=None):
+    mm = {1: dict({'name': 'Room', 'desc': desc, 'contents': '', 'terrain': terrain}, **(room or {}))}
+    reading = {'props': list(props), 'features': list(features), 'exits': exits or {}}
+    dump = {1: {'words': list(words), 'tally': {}, 'variant': variant, 'today': [], 'doors': list(doors), 'open': list(open_)}}
+    rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, RULES, hand,
+                                   sets=SETS, rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
+    return rooms['mume:1'], report, baked[1]
+
+
+def names(entry):
+    return [i['prop'] for i in entry['baked_props']]
+
+
+class Regions(unittest.TestCase):
+    """A kind its rules keep to regions (`regions`) is never baked anywhere else (the user, 2026-11-07: Durin's Chimney "may only
+    show up in moria"; a Dunlending house's chimney stood as its tower)."""
+
+    def baked(self, region):
+        mm = {1: {'name': 'A Simple House', 'desc': 'An ash-covered chimney made of stone rises here.', 'contents': '', 'terrain': 'INDOORS'}}
+        reading = {'props': [prop('chimney_tower', 'ash-covered chimney made of stone')], 'features': [], 'exits': {}}
+        dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
+        rooms, _, _ = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading}, dump, REG, RULES, regions={1: region}, sets=SETS)
+        return [pb.kind_of(n) for n in names(rooms['mume:1'])]
+
+    def test_every_region_kept_kind_names_its_regions(self):
+        for kind, spec in RULES['kinds'].items():
+            if 'regions' in spec:
+                self.assertTrue(spec['regions'] and all(isinstance(r, str) and r for r in spec['regions']), kind)
+
+    def test_durins_chimney_stands_only_in_moria(self):
+        self.assertIn('moria', RULES['kinds']['chimney_tower']['regions'])
+        self.assertIn('chimney_tower', self.baked('moria'))
+        self.assertNotIn('chimney_tower', self.baked('dunland'))
+        self.assertNotIn('chimney_tower', self.baked(''))
+
+
+class Precedence(unittest.TestCase):
+    def test_the_reading_wins_and_carries_what_it_says(self):
+        entry, _, _ = bake(props=[prop('archway', 'natural archway of living rock stands to the east',
+                                       what='massive natural archway of living rock', where='to the east')],
+                           words=[word('archway', 'east', 'archway-desc', 'natural archway')])
+        self.assertEqual(names(entry), ['archway@east'])
+        item = entry['baked_props'][0]
+        self.assertEqual((item['origin'], item['builder']), ('reading', 'opening'))
+        self.assertEqual((item['material'], item['make'], item['size']), ('living_rock', 'natural', 'massive'))
+        self.assertTrue(any('archway-desc' in a for a in item['also']), 'the words\' record rides on the reading\'s item')
+        self.assertIn('natural archway', item['evidence'])
+
+    def test_one_item_a_kind_from_the_reading(self):
+        entry, report, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('flower', 'Pale flowers')])
+        self.assertEqual(names(entry), ['flowers'])
+        self.assertEqual(report['outcomes, reading props'], {'drawn:props': 1, 'decided:merged': 1})
+
+    def test_a_read_room_takes_no_word_items_since_q1(self):
+        # FEAT.126 Q1: reading and features only. Every registry kind has words_fill false.
+        self.assertFalse(any(r.get('words_fill') for r in REG.values()))
+        entry, report, _ = bake(words=[word('flowers', evidence='Pale flowers'), word('crate'), word('chair')])
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['words: items kept in read rooms (words_fill), by kind'], {})
+        self.assertEqual(sum(report['words: records dropped, by kind and reason'].values()), 3)
+
+    def test_words_fill_is_still_the_registrys_switch(self):
+        entry, report, _ = bake(words=[word('flowers', evidence='Pale flowers')], reg=ON)
+        self.assertEqual([(i['prop'], i['origin']) for i in entry['baked_props']], [('flowers', 'words')])
+        self.assertEqual(report['words: items kept in read rooms (words_fill), by kind'], {'flowers': 1})
+
+    def test_the_herb_flag_still_places_herbs(self):
+        # The word rules' own flag record places nothing: the game's flag on the room does, through its flag set.
+        flag = dict(word('herbs', rule='herbs', evidence='HERB'), source='loadflag')
+        entry, _, _ = bake(words=[flag])
+        self.assertEqual(names(entry), [])
+        entry, report, _ = bake(words=[word('herbs', evidence='herbs grow here'), flag], room={'load': ['HERB']})
+        self.assertEqual([(i['prop'], i['origin'], i['rule']) for i in entry['baked_props']], [('herbs', 'flag', 'load:HERB')])
+        self.assertEqual(report['flag sets: items added, by flag and kind'], {'load:HERB herbs': 1})
+
+
+class FlagSets(unittest.TestCase):
+    """The game's flags add the registry's furniture set (the user, 2026-10-31), beside the reading, which wins."""
+
+    def test_the_registrys_sets_are_drawn_props_kinds(self):
+        self.assertTrue(SETS)
+        self.assertEqual(pr.set_problems(SETS, REG, pr.client_kinds()), [])
+        self.assertTrue(pr.set_problems({'mob:SHOP': {'kinds': ['dragon'], 'why': 'x'}}, REG, pr.client_kinds()))
+        self.assertTrue(pr.set_problems({'mob:SHOP': {'kinds': ['counter'] * 5, 'why': 'x'}}, REG, pr.client_kinds()))
+
+    def test_a_shop_gets_its_set_with_the_flag_as_provenance(self):
+        entry, report, _ = bake(room={'mob': ['SHOP']}, terrain='INDOORS', desc='A small shop.')
+        items = entry['baked_props']
+        kinds = [pb.kind_of(i['prop']) for i in items]
+        self.assertEqual(kinds[:2], ['counter', 'shelf'])
+        self.assertIn(kinds[2], ('crate', 'barrel', 'chest'))
+        for i in items:
+            self.assertEqual((i['origin'], i['source'], i['rule']), ('flag', 'flag', 'mob:SHOP'))
+            self.assertIn('SHOP', i['evidence'])
+        self.assertEqual(report['flag sets: rooms given items, by flag'], {'mob:SHOP': 1})
+
+    def test_the_reading_wins_where_it_names_the_kind(self):
+        entry, _, _ = bake(props=[prop('counter', 'A long counter stands here')], room={'mob': ['SHOP']},
+                           terrain='INDOORS', desc='A long counter stands here.')
+        counters = [i for i in entry['baked_props'] if pb.kind_of(i['prop']) == 'counter']
+        self.assertEqual([i['origin'] for i in counters], ['reading'])
+        self.assertIn('shelf', names(entry))
+
+    def test_outdoors_a_shop_is_a_stall_not_a_counter(self):
+        entry, _, _ = bake(room={'mob': ['SHOP']}, terrain='FIELD', desc='A market.')
+        self.assertEqual(names(entry), ['stall', 'crate'])
+
+    def test_the_choice_is_stable_per_room(self):
+        spec = {'indoor': [['a', 'b', 'c', 'd']]}
+        self.assertEqual(pfs.set_kinds(spec, True, 'mume:1', 'mob:X'), pfs.set_kinds(spec, True, 'mume:1', 'mob:X'))
+        self.assertEqual(len({pfs.set_kinds(spec, True, 'mume:%d' % n, 'mob:X')[0] for n in range(40)}), 4)
+        self.assertEqual(pfs.set_kinds(spec, False, 'mume:1', 'mob:X'), [])
+
+    def test_a_kind_two_flags_name_is_added_once(self):
+        entry, _, _ = bake(room={'load': ['STABLE', 'HORSE']}, desc='A stable.')
+        self.assertEqual(names(entry), ['trough', 'hay'])
+
+    def test_unless_skips_the_set(self):
+        entry, _, _ = bake(props=[prop('smithy', 'A forge glows here')], room={'mob': ['WEAPON_SHOP']}, terrain='INDOORS',
+                           desc='A forge glows here.')
+        self.assertNotIn('weapon_rack', names(entry))
+        self.assertIn('smithy', names(entry))
+
+    def test_herbs_grow_beside_a_readings_flowers_and_bush(self):
+        # The user, 2026-10-31: the HERB flag's herbs have no exception for flowers, mushrooms or a bush.
+        self.assertNotIn('unless', SETS['load:HERB'])
+        entry, _, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('bush', 'A thorny bush grows')],
+                           room={'load': ['HERB']}, desc='Pale flowers grow here. A thorny bush grows by the path.')
+        self.assertEqual(sorted(names(entry)), ['bush', 'flowers', 'herbs'])
+
+    def test_a_hand_layer_and_q3_still_win(self):
+        entry, report, _ = bake(room={'mob': ['RENT']}, terrain='INDOORS',
+                                hand={'mume:1': {'props': 'readings.json', 'suppress': set()}})
+        self.assertEqual(names(entry), [])
+        entry, _, _ = bake(room={'mob': ['RENT']}, terrain='INDOORS', hand={'mume:1': {'suppress': {'barrel'}}})
+        self.assertNotIn('barrel', [pb.kind_of(n) for n in names(entry)])
+        self.assertIn('table', names(entry))
+        entry, _, _ = bake(room={'mob': ['RENT']}, terrain='INDOORS', read=False)
+        self.assertEqual(names(entry), [])
+
+    def test_a_guild_banner_keeps_its_look(self):
+        entry, _, _ = bake(room={'mob': ['GUILD', 'MAGE_GUILD']}, terrain='CITY', desc='A guild.')
+        self.assertEqual(names(entry), ['guild_banner:mage', 'shelf', 'lectern'])
+
+    def test_a_room_no_reading_covers_gets_no_props(self):
+        entry, report, _ = bake(words=[word('archway', 'east'), word('flowers')], read=False, reg=ON)
+        self.assertEqual(names(entry), [])
+
+    def test_the_reading_re_kinding_the_words_quote_stops_the_words(self):
+        entry, report, _ = bake(props=[prop('boulder', 'A big stone has been set in the road')],
+                                words=[word('rubble', evidence='A big stone has been set')], reg=ON)
+        self.assertEqual(names(entry), ['boulder'])
+        self.assertEqual(report['words: records re-kinded by the reading, by kind'], {'rubble': 1})
+
+    def test_the_variant_is_baked_where_the_words_say(self):
+        self.assertEqual(bake(variant=2)[0]['variant'], 2)
+        self.assertNotIn('variant', bake(variant=-1)[0])
+
+    def test_max_props_counts_after_the_merge_and_not_an_opening(self):
+        kinds = ['table', 'chair', 'bench', 'bed', 'chest', 'shelf', 'lamp']
+        words = [word(k) for k in kinds]
+        entry, _, _ = bake(words=words, reg=ON, exits={'east': {'kind': ['archway', 'stated', 'x']}})
+        self.assertEqual(len([i for i in entry['baked_props'] if i['builder'] != 'opening']), int(RULES['limits']['max_props']))
+        self.assertIn('archway@east', names(entry))
+
+    def test_the_reading_goes_before_the_words_at_the_limit(self):
+        words = [word(k) for k in ('table', 'chair', 'bench', 'bed', 'chest', 'shelf')]
+        entry, report, _ = bake(words=words, reg=ON, props=[prop('flowers', 'Pale flowers grow here')])
+        self.assertEqual(names(entry)[0], 'flowers')
+        self.assertEqual(len(entry['baked_props']), int(RULES['limits']['max_props']))
+        self.assertEqual(sum(report['words: records dropped, by kind and reason'].values()), 1)
+
+
+class ClosedOutcomes(unittest.TestCase):
+    def test_every_reading_prop_ends_in_one_declared_outcome(self):
+        _, report, room = bake(props=[
+            prop('flowers', 'Pale flowers grow here'), prop('rabbit', 'x'), prop('wall', 'x'), prop('flowers', 'nothing like it'),
+            prop('table', 'A big stone', fixed=False), prop('bridge', 'x')])
+        self.assertEqual(len(room.records), 6)
+        for _, _, name in room.records:
+            self.assertIn(name, pb.OUTCOMES)
+        self.assertEqual(sum(report['outcomes, reading props'].values()), 6)
+        self.assertEqual(set(report['outcomes, reading props']) - pb.OUTCOMES, set())
+
+    def test_the_decisions_come_from_the_registry(self):
+        crowd = next(k for k, r in REG.items() if r['decision'] == 'crowd' and ':' not in k)
+        system = next(k for k, r in REG.items() if r['decision'] == 'system' and ':' not in k)
+        none = next(k for k, r in REG.items() if r['decision'] == 'none' and ':' not in k)
+        _, report, _ = bake(props=[prop(crowd, 'x'), prop(system, 'x'), prop(none, 'x')])
+        self.assertEqual(report['outcomes, reading props'], {'decided:crowd': 1, 'decided:system': 1, 'decided:none': 1})
+
+    def test_a_kind_with_no_row_draws_nothing_and_is_counted(self):
+        # FEAT.358: a counting check (data/count_bands.json registry_kinds), within its band a warning, past it the bake stops
+        for kw, name in ((dict(props=[prop('a-kind-nobody-decided', 'x')]), 'outcomes, reading props'),
+                         (dict(features=[['vegetation', 'a-row-nobody-decided', 'x', 'stated', 'x']]), 'outcomes, feature rows'),
+                         (dict(exits={'east': {'kind': ['an-exit-nobody-decided', 'stated', 'x']}}), 'outcomes, exit kinds')):
+            entry, report, _ = bake(**kw)
+            self.assertEqual(report[name], {'decided:unregistered': 1}, kw)
+            self.assertEqual(entry['baked_props'], [])
+            self.assertEqual(sum(report['reading kinds with no registry row (drawn nothing)'].values()), 1)
+        with self.assertRaises(pb.BakeError):
+            pb.unregistered({'kind-%d' % n: 1 for n in range(1000)})
+
+    def test_an_undecided_row_stops_the_bake(self):
+        reg = copy.deepcopy(REG)
+        reg['plough'] = {'decision': 'undecided'}
+        with self.assertRaises(pb.BakeError):
+            bake(props=[prop('plough', 'x')], reg=reg)
+
+    def test_an_outcome_outside_the_set_is_refused(self):
+        with self.assertRaises(pb.BakeError):
+            pb.outcome('decided:forgotten')
+        self.assertEqual(pb.outcome('drawn:opening'), 'drawn:opening')
+
+    def test_the_guard_leaves_a_mismap_unverified_until_the_reread(self):
+        desc = 'Steel vats stand here. ' + 'x ' * 80 + 'A rusty cauldron-like thing is in the north.'
+        entry, report, _ = bake(props=[prop('ruins', 'Steel vats stand here')], desc=desc)
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, reading props'], {'decided:unverified': 1})
+        self.assertEqual(report['unverified (Y.4b guard) by kind'], {'ruins': 1})
+
+    def test_a_quote_not_in_the_words_is_unquoted(self):
+        _, report, _ = bake(props=[prop('flowers', 'words nobody wrote'), prop('flowers', '')])
+        self.assertEqual(report['outcomes, reading props'], {'decided:unquoted': 2})
+
+    def test_a_hand_layer_owns_the_room(self):
+        entry, report, _ = bake(props=[prop('flowers', 'Pale flowers grow here')], hand={'mume:1': {'props': 'readings.json', 'suppress': set()}})
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, reading props'], {'decided:hand': 1})
+
+    def test_feature_rows_name_kinds_too(self):
+        entry, report, _ = bake(features=[['vegetation', 'flowers', 'pale flowers', 'stated', 'Pale flowers grow here'],
+                                          ['vegetation', 'density', 'thick', 'stated', 'x'],
+                                          ['built', 'decoration', 'banners', 'stated', 'x']])
+        self.assertEqual(names(entry), ['flowers'])
+        self.assertEqual(entry['baked_props'][0]['source'], 'row')
+        self.assertEqual(report['outcomes, feature rows'], {'drawn:props': 1, 'decided:skip': 1, 'decided:reread': 1})
+
+    def test_every_room_gets_an_entry_even_an_empty_one(self):
+        entry, _, _ = bake()
+        self.assertEqual(entry, {'baked_props': []})
+
+
+class Doorways(unittest.TestCase):
+    def test_an_exit_archway_with_no_prop_is_the_sides_opening(self):
+        entry, report, _ = bake(exits={'east': {'kind': ['archway', 'stated', 'an archway to the east']}})
+        item = entry['baked_props'][0]
+        self.assertEqual((item['prop'], item['builder'], item['source']), ('archway@east', 'opening', 'exit'))
+        self.assertEqual(report['outcomes, exit kinds'], {'drawn:opening': 1})
+
+    def test_a_doorway_resolves_once(self):
+        entry, report, _ = bake(
+            props=[prop('archway', 'A natural archway of living rock stands to the east', where='to the east')],
+            exits={'east': {'kind': ['archway', 'stated', 'x']}}, words=[word('archway', 'east')])
+        self.assertEqual(names(entry), ['archway@east'])
+        self.assertEqual(report['outcomes, exit kinds'], {'decided:merged': 1})
+        self.assertEqual(len(entry['baked_props'][0]['also']), 2)
+
+    def test_a_door_on_the_side_draws_it(self):
+        entry, report, _ = bake(exits={'east': {'kind': ['archway', 'stated', 'x']}}, doors=['east'])
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, exit kinds'], {'decided:doorway_elsewhere': 1})
+
+    def test_a_doorway_on_a_side_with_no_way_out_stands_free_not_on_the_side(self):
+        entry, _, _ = bake(props=[prop('archway', 'A natural archway of living rock stands to the east', where='to the east')],
+                           open_=())
+        self.assertEqual(names(entry), ['archway'])
+
+    def test_a_portcullis_with_no_side_hangs_in_its_gateway_or_nowhere(self):
+        # The way-only kind never comes out without a side: the exit its quote names, the room's single way out, a vertical
+        # way's hatch, or a declared outcome (the Old Castle Gate 5048: "A large iron gate hangs here" was read with no side).
+        gate = 'A large iron gate hangs here halfway open. Grass.'
+        entry, _, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='in the wall')], desc=gate,
+                           exits={'south': {'kind': ['gate', 'stated', 'A large iron gate hangs here']}}, open_=('north', 'south'))
+        self.assertEqual(names(entry), ['portcullis@south'])
+        entry, _, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='in the wall')], desc=gate,
+                           open_=('west',))
+        self.assertEqual(names(entry), ['portcullis@west'], 'the single way out')
+        entry, report, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='in the wall')], desc=gate,
+                                open_=('north', 'south'))
+        self.assertEqual(names(entry), [], 'no way named among several: no gateway, not loose')
+        self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1})
+        entry, _, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='on the ground',
+                                       what='old portcullis shattered in three pieces')], desc=gate, open_=('south',))
+        self.assertEqual(names(entry), [], 'laid on the ground: hangs nowhere')
+        entry, report, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='the ceiling')], desc=gate,
+                                open_=('south',), room={'xf': {'u': {'DOOR'}}})
+        self.assertEqual((names(entry), report['outcomes, reading props']), ([], {'decided:doorway_elsewhere': 1}))
+        entry, _, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='to the east')], desc=gate,
+                           open_=('south',))
+        self.assertEqual(names(entry), [], 'a side its words name with no way out there: no gateway')
+
+    def test_an_exit_that_is_a_wall_or_door_is_the_systems(self):
+        _, report, _ = bake(exits={'east': {'kind': ['gate', 'stated', 'x']}, 'north': {'kind': ['tunnel', 'stated', 'x']}})
+        self.assertEqual(set(report['outcomes, exit kinds']), {'decided:system'})
+
+
+class Fields(unittest.TestCase):
+    def test_the_first_pass_stays_in_the_closed_vocabulary(self):
+        for text in ('a massive marble column', 'a small ruined wooden hut', 'old iron chains', 'nothing at all',
+                     'a worn stone bench carved with runes', 'a bone-white skull'):
+            f = pb.closed_fields({'what': text})
+            self.assertTrue(set(f) <= {'material', 'make', 'size', 'state'})
+            self.assertIn(f.get('material', 'unknown'), pb.MATERIALS)
+            self.assertIn(f.get('make', 'unknown'), pb.MAKES)
+            self.assertIn(f.get('size', 'normal'), pb.SIZES)
+            self.assertIn(f.get('state', 'whole'), pb.STATES)
+        self.assertEqual(pb.closed_fields({'what': 'nothing at all'}), {})
+        self.assertEqual(pb.closed_fields({'what': 'a massive marble column'})['material'], 'marble')
+
+    def test_the_layer_header_holds_the_digest_of_the_inputs(self):
+        d = pb.inputs_digest(None)
+        self.assertEqual(len(d['digest']), 64)
+        self.assertIn('data/props/registry.json', d['files'])
+        layer = pb.layer({}, {'items': 0, 'items by origin / source / builder': {}}, d)
+        self.assertEqual(layer['inputs'], d)
+        self.assertIn('NO props until the next bake', ' '.join(layer['_comment']))
+
+
+class Ported(unittest.TestCase):
+    """What the old readings layer's tests pinned and the bake still does."""
+
+    def test_where_of(self):
+        self.assertEqual(pb.where_of('against the northern wall', False), ('north', 'a side'))
+        self.assertEqual(pb.where_of('to the west', False), ('west', 'a side'))
+        self.assertEqual(pb.where_of('northeast', False), ('northeast', 'a corner'))
+        self.assertEqual(pb.where_of('in the north-west corner', True), ('', 'not expressible: a corner of a way through'))
+        self.assertEqual(pb.where_of('between the north and south walls', False), ('', 'not expressible: several sides'))
+        self.assertEqual(pb.where_of('on the floor', False), ('', 'no particular place'))
+
+    def test_a_side_rides_on_the_name(self):
+        entry, _, _ = bake(props=[prop('flowers', 'Pale flowers grow here', where='in the south-eastern corner')])
+        self.assertEqual(names(entry), ['flowers@southeast'])
+        self.assertEqual(entry['baked_props'][0]['where'], 'in the south-eastern corner')
+
+    def test_a_pool_in_water_and_a_nest_aloft_are_left_out(self):
+        desc = 'A pool of water lies here. A nest sits high in a tree.'
+        entry, report, _ = bake(props=[prop('pool', 'A pool of water lies here'), prop('nest', 'A nest sits high in a tree', where='in a tree')],
+                                desc=desc, terrain='WATER')
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, reading props'], {'decided:placement': 2})
+
+    def test_a_tall_outdoor_kind_waits_out_of_a_roofed_room(self):
+        desc = 'A great oak tree grows here.'
+        entry, report, _ = bake(props=[prop('tree', 'A great oak tree grows here')], desc=desc, terrain='INDOORS')
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1})
+
+    def test_a_hut_beside_the_room_is_frontage_on_the_named_side(self):
+        desc = 'Bushes grow thick here. To the north, beside a small hut, a path winds away.'
+        entry, report, _ = bake(props=[prop('hut', 'beside a small hut', what='a small hut', where='to the north')], desc=desc)
+        self.assertEqual(names(entry), ['hut:timber@north'])
+        self.assertEqual(entry['baked_props'][0]['builder'], 'frontage')
+        self.assertEqual(report['outcomes, reading props'], {'drawn:frontage': 1})
+
+    def test_no_hut_in_an_elven_region(self):
+        desc = 'To the north, beside a small hut, a path winds away.'
+        mm = {1: {'name': 'Room', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
+        reading = {'props': [prop('hut', 'beside a small hut', where='to the north')], 'features': [], 'exits': {}}
+        dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
+        rooms, report, _ = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading}, dump, REG, RULES, regions={1: 'rivendell'})
+        self.assertEqual(rooms['mume:1']['baked_props'], [])
+        self.assertIn('an elven region', report['frontage left out'][0]['reason'])
+
+    def test_a_rack_is_the_rack_of_what_it_holds(self):
+        entry, _, _ = bake(props=[prop('rack', 'A rack of spears stands here', what='a rack of spears'),
+                                  prop('rack', 'A rack of saddles', what='a rack of saddles')],
+                           desc='A rack of spears stands here. A rack of saddles.')
+        self.assertEqual(names(entry), ['weapon_rack'])
+
+    def test_local_keyed_rooms_are_not_baked(self):
+        mm = {1: {'name': 'Room', 'desc': 'x', 'contents': '', 'terrain': 'FIELD'}}
+        rooms, report, _ = pb.plan(mm, {1: 'local:1'}, {}, {1: {'words': []}}, REG, RULES)
+        self.assertEqual(rooms, {})
+        self.assertEqual(report['rooms without a stable key (local:), not baked'], 1)
+
+
+class RereadAnswerTests(unittest.TestCase):
+    """The stage-4 reread's closed fields (tools/props_reread.py): every answer is validated against the vocabularies of
+    DESIGN 3.2 and the client kinds of rules.json. Synthetic answers; the shipped layer is checked as a whole below."""
+
+    GOOD = ['archway', 'dressed_stone', 'built', 'massive', 'whole', 3, 'west', 'fixed', 'right', '']
+
+    def test_a_valid_answer_has_no_problems(self):
+        self.assertEqual(rr7.problems(self.GOOD), [])
+
+    def test_each_closed_field_rejects_a_word_outside_its_vocabulary(self):
+        for index, bad in ((0, 'doorway'), (1, 'stone'), (2, 'forged'), (3, 'huge'), (4, 'rusty'), (6, 'by the door'),
+                           (7, 'portable'), (8, 'maybe')):
+            answer = list(self.GOOD)
+            answer[index] = bad
+            self.assertEqual(len(rr7.problems(answer)), 1, rr7.FIELDS[index])
+
+    def test_count_and_shape(self):
+        for bad in (-1, 'three', 2.5, True):
+            answer = list(self.GOOD)
+            answer[5] = bad
+            self.assertTrue(rr7.problems(answer), bad)
+        self.assertTrue(rr7.problems(self.GOOD[:9]))
+        self.assertTrue(rr7.problems(self.GOOD + ['x']))
+
+    def test_non_prop_kinds_are_allowed_and_normalise_maps_near_misses(self):
+        for kind in ('crowd', 'loose', 'system', 'none'):
+            self.assertEqual(rr7.problems([kind] + self.GOOD[1:]), [])
+        self.assertEqual(rr7.normalise(['doorway'] + self.GOOD[1:])[0], 'archway')
+        self.assertEqual(rr7.problems(rr7.normalise(['doorway'] + self.GOOD[1:5] + ['2'] + self.GOOD[6:])), [])
+
+    def test_every_vocabulary_word_is_known_to_the_registry_or_rules(self):
+        self.assertTrue({'archway', 'column', 'timber_outlook', 'bones'} <= rr7.kinds())
+
+    def test_merge_writes_only_valid_items_and_lists_incomplete_rooms(self):
+        import json as _json
+        import tempfile
+        scope = {'room_items': {'mume:1': [{'id': 'p0'}, {'id': 'x:west'}], 'mume:2': [{'id': 'p0'}]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, 'run', 'out'))
+            with open(os.path.join(tmp, 'run', 'out', 'b00.txt'), 'w') as f:
+                f.write(_json.dumps({'k': 'mume:1', 'i': {'p0': self.GOOD, 'x:west': ['doorway'] + self.GOOD[1:]}}) + '\n')
+                f.write(_json.dumps({'k': 'mume:2', 'i': {'p0': ['bogus'] + self.GOOD[1:]}}) + '\n')
+                f.write('not json\n{"k": broken\n')
+            out = os.path.join(tmp, 'rr7.jsonl.gz')
+            miss = os.path.join(tmp, 'missing.txt')
+            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss)
+            self.assertEqual((rep['rooms'], rep['items'], rep['rooms_incomplete'], rep['bad_lines']), (1, 2, 1, 1))
+            self.assertEqual(open(miss).read().split(), ['mume:2'])
+            self.assertEqual(rr7.check(out), [])
+
+    def test_the_shipped_layer_is_valid_when_present(self):
+        if os.path.exists(rr7.OUT):
+            self.assertEqual(rr7.check(), [])
+
+
+
+class Houses(unittest.TestCase):
+    """A house the words see (FEAT.126 stage 4b fixes, 2026-11-01): one the reread saw far off is neither in the room nor
+    beside it; in the Shire it is a hobbit-hole whoever the words say built it, never a Man's cottage."""
+    DESC = 'A field of barley. To the north lies a small farmhouse.'
+
+    def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
+        mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
+        reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
+                   'exits': {}}
+        dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
+        said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
+        rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
+                                   rr7={key: said})
+        return names(rooms[key]), report
+
+    def test_a_house_seen_far_off_is_not_drawn_anywhere(self):
+        for region in ('shire', 'eriador', ''):
+            drawn, report = self.bake_in(region, place='far')
+            self.assertEqual(drawn, [], region)
+            self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1})
+
+    def test_a_house_in_the_shire_is_a_hobbit_hole(self):
+        looks = set()
+        for n in range(12):
+            drawn, _ = self.bake_in('shire', key='mume:%d' % n)
+            self.assertEqual(len(drawn), 1)
+            looks.add(drawn[0].split(':')[1].split('@')[0])
+        self.assertTrue(looks and looks <= set(pb.HOUSE_SHIRE), looks)
+        appearances = RULES['kinds']['house']['appearances']
+        self.assertTrue(all(appearances[look].get('smial') for look in pb.HOUSE_SHIRE + ('shire_stone',)))
+
+    def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
+        self.assertEqual(pb.frontage_look('house', 'shire', 'a small stone building', 'k'), 'shire_stone')
+        men = {'features': [['provenance', 'built_by', {'who': 'mannish', 'what': ''}, 'stated']]}
+        self.assertEqual(pb.hut_culture(men, 'eriador')[0], 'mannish')
+        self.assertEqual(pb.hut_culture(men, 'shire')[0], 'shire')
+        elves = {'features': [['provenance', 'built_by', {'who': 'elven', 'what': ''}, 'stated']]}
+        self.assertIsNone(pb.hut_culture(elves, 'shire')[0])
+        self.assertEqual(pb.frontage_look('house', 'mannish', 'a small farmhouse', 'k') in pb.HOUSE_TIMBER, True)
+
+
+class Amounts(unittest.TestCase):
+    """FEAT.126 amounts: the amount reread's `amount` reaches the layer's item; a merge keeps a count (two statues stay
+    two) and the larger amount."""
+    BONES = 'The floor is littered with bones and corpses.'
+
+    def test_the_amount_reaches_the_item(self):
+        entry, _, _ = bake(props=[prop('bones', 'Scattered bones lie')], desc='Scattered bones lie about.',
+                           rr7_items={'p0': {'kind': 'bones', 'n': 0, 'amount': 'many'}})
+        self.assertEqual([(i['prop'], i.get('amount')) for i in entry['baked_props']], [('bones', 'many')])
+
+    def test_littered_words_make_many_littered(self):
+        # FEAT.306 step 2b: "littered" is its own amount above many, from the words (data/props/amount_words.json).
+        entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
+                           rr7_items={'p0': {'kind': 'bones', 'n': 0, 'amount': 'many'}})
+        self.assertEqual([(i['prop'], i.get('amount')) for i in entry['baked_props']], [('bones', 'littered')])
+        for words, said in (('piles of lumber lie', 'littered'), ('rocks are everywhere', 'littered'),
+                            ('strewn with debris', 'many'), ('lichen-covered boulders', 'many')):
+            self.assertEqual(pb.amount_word({'e': words}, {'amount': 'many'}), said, words)
+        self.assertEqual(pb.amount_word({'e': 'tapestries'}, {'amount': 'covers'}), 'littered')
+        self.assertEqual(pb.amount_word({'e': 'a few'}, {'amount': 'few'}), 'few')
+        self.assertIsNone(pb.amount_word({'e': 'x'}, {'amount': 'lots'}))
+
+    def test_one_and_no_amount_write_nothing(self):
+        for said in ({'kind': 'bones', 'n': 0, 'amount': 'one'}, {'kind': 'bones', 'n': 1}, None):
+            entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
+                               rr7_items={'p0': said} if said else None)
+            self.assertNotIn('amount', entry['baked_props'][0], said)
+
+    def test_a_feature_row_is_matched_by_its_index(self):
+        self.assertEqual(pb.with_amount({'kind': 'x'}, {'n': 0, 'amount': 'covers'})['amount'], 'littered')
+        self.assertTrue(pb.with_amount({'kind': 'x'}, {'n': 0, 'note': 'same as p3'})['_same'])
+        self.assertEqual(pb.with_amount({'kind': 'x'}, None), {'kind': 'x'})
+
+    def test_two_statues_stay_two(self):
+        desc = 'A statue of a king stands by the door. Another statue, of a queen, stands in the far corner.'
+        entry, report, _ = bake(props=[prop('statue', 'A statue of a king'), prop('statue', 'Another statue, of a queen')],
+                                desc=desc)
+        self.assertEqual(report['outcomes, reading props'], {'drawn:props': 1, 'decided:merged': 1})
+        self.assertEqual([(i['prop'], i.get('n')) for i in entry['baked_props']], [('statue', 2)])
+
+    def test_the_same_thing_twice_stays_one(self):
+        entry, _, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('flower', 'Pale flowers')])
+        self.assertNotIn('n', entry['baked_props'][0])
+        desc = 'A statue of a king stands by the door. The old king looks down.'
+        entry, _, _ = bake(props=[prop('statue', 'A statue of a king'), prop('statue', 'The old king looks down')], desc=desc,
+                           rr7_items={'p1': {'kind': 'statue', 'n': 1, 'note': 'same as p0'}})
+        self.assertNotIn('n', entry['baked_props'][0])
+
+    def test_a_merge_keeps_the_larger_amount(self):
+        entry, _, _ = bake(props=[prop('bones', 'a bone'), prop('bones', 'littered with bones')], desc=self.BONES + ' a bone.',
+                           rr7_items={'p0': {'kind': 'bones', 'n': 0, 'amount': 'few'},
+                                      'p1': {'kind': 'bones', 'n': 0, 'amount': 'covers'}})
+        self.assertEqual(entry['baked_props'][0].get('amount'), 'littered')
+
+    def test_answers_are_read_in_either_order(self):
+        self.assertEqual(rr7.amount_line('mume:5 p0 many'), (('mume:5', 'p0'), 'many'))
+        self.assertEqual(rr7.amount_line('p1 fp:ab12 few'), (('fp:ab12', 'p1'), 'few'))
+        self.assertEqual(rr7.amount_line('5 f3 covers'), (('mume:5', 'f3'), 'covers'))
+        self.assertIsNone(rr7.amount_line('p0 many'))
+        self.assertIsNone(rr7.amount_line('mume:5 p0 lots'))
+
+    def test_write_amounts_and_the_check(self):
+        import gzip
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, 'run', 'out'))
+            with open(os.path.join(tmp, 'run', 'out', 'a.txt'), 'w') as f:
+                f.write('mume:1 p0 many\nmume:1 p1 few\n')
+            good = {'kind': 'bones', 'material': 'bone', 'make': 'natural', 'size': 'small', 'state': 'broken', 'n': 0,
+                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': ''}
+            out = os.path.join(tmp, 'rr7.jsonl.gz')
+            with gzip.open(out, 'wt') as f:
+                f.write(json.dumps({'key': 'mume:1', 'reader': {}, 'items': {'p0': good, 'p1': dict(good, n=2)}}) + '\n')
+            rep = rr7.write_amounts([os.path.join(tmp, 'run')], 'm', 'd', out)
+            self.assertEqual((rep['many'], rep.get('few', 0), rep['rooms']), (1, 0, 1), 'a counted item keeps its n, no amount')
+            self.assertEqual(rr7.check(out), [])
+            with gzip.open(out, 'rt') as f:
+                d = json.loads(f.read())
+            self.assertEqual((d['items']['p0']['amount'], d['reader']['amount']['prompt']), ('many', 'rr-7-amount'))
+            d['items']['p1']['amount'] = 'many'
+            with gzip.open(out, 'wt') as f:
+                f.write(json.dumps(d) + '\n')
+            self.assertEqual(len(rr7.check(out)), 1)
+
+
+class Reread(unittest.TestCase):
+    """FEAT.126 stage 4b: the props reread decides what it answered -- its kind through the registry and its verdict --
+    and its closed fields ride on the drawn item; a hand layer still wins; what it did not answer keeps the old path."""
+    STONE = 'A big stone has been set in the road.'
+
+    @staticmethod
+    def said(kind, verdict='right', **more):
+        out = {'kind': kind, 'material': 'unknown', 'make': 'unknown', 'size': 'normal', 'state': 'whole', 'n': 1,
+               'place': 'unknown', 'fixed': 'fixed', 'verdict': verdict, 'note': ''}
+        out.update(more)
+        return out
+
+    def outcomes(self, report):
+        return report['outcomes, reading props']
+
+    def test_unanswered_keeps_the_guard(self):
+        entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE)
+        self.assertEqual((names(entry), self.outcomes(report)), ([], {'decided:unverified': 1}))
+
+    def test_verdict_right_draws_with_the_rereads_kind(self):
+        entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
+                                rr7_items={'p0': self.said('standing_stone')})
+        self.assertEqual(names(entry), ['standing_stone'])
+        self.assertEqual(self.outcomes(report), {'drawn:props': 1})
+        self.assertTrue(entry['baked_props'][0]['evidence'].endswith('[rr-7: standing_stone]'))
+        self.assertEqual(report['reread: re-kinded (reading key -> reread kind)'], {'statue -> standing_stone': 1})
+
+    def test_verdict_right_on_the_same_kind_passes_the_guard(self):
+        entry, _, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE, rr7_items={'p0': self.said('statue')})
+        self.assertEqual(names(entry), ['statue'])
+        self.assertTrue(entry['baked_props'][0]['evidence'].endswith('[rr-7]'))
+
+    def test_mismap_is_not_drawn(self):
+        entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
+                                rr7_items={'p0': self.said('statue', 'mismap')})
+        self.assertEqual((names(entry), self.outcomes(report)), ([], {'decided:mismap': 1}))
+        self.assertIn('decided:mismap', pb.OUTCOMES)
+
+    def test_a_catch_all_is_rekinded(self):
+        entry, report, _ = bake(props=[prop('other', self.STONE, what='a big stone')], desc=self.STONE)
+        self.assertEqual(self.outcomes(report), {'decided:reread': 1}, 'unanswered: waits as before')
+        entry, report, _ = bake(props=[prop('other', self.STONE, what='a big stone')], desc=self.STONE,
+                                rr7_items={'p0': self.said('boulder')})
+        self.assertEqual(names(entry), ['boulder'])
+
+    def test_a_rekind_to_a_non_prop_takes_its_outcome(self):
+        for kind in ('crowd', 'loose', 'system', 'none'):
+            entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE, rr7_items={'p0': self.said(kind)})
+            self.assertEqual((names(entry), self.outcomes(report)), ([], {'decided:' + kind: 1}), kind)
+
+    def test_a_feature_row_is_decided_by_its_index(self):
+        row = ['vegetation', 'flowers', 'pale', '', 'Pale flowers grow here']
+        entry, report, _ = bake(features=[row], rr7_items={'f0': self.said('flowers', 'mismap')})
+        self.assertEqual((names(entry), report['outcomes, feature rows']), ([], {'decided:mismap': 1}))
+
+    def test_the_hand_still_wins(self):
+        for hand in ({'suppress': ['standing_stone']}, {'props': [{'prop': 'well'}]}):
+            entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE, hand={'mume:1': hand},
+                                    rr7_items={'p0': self.said('standing_stone')})
+            self.assertEqual((names(entry), self.outcomes(report)), ([], {'decided:hand': 1}), hand)
+
+    def test_the_closed_fields_are_carried(self):
+        entry, _, _ = bake(props=[prop('statue', self.STONE, where='')], desc=self.STONE,
+                           rr7_items={'p0': self.said('standing_stone', material='rough_stone', size='massive',
+                                                      state='worn', make='natural', n=3, place='walls')})
+        item = entry['baked_props'][0]
+        self.assertEqual({k: item.get(k) for k in ('material', 'make', 'size', 'state', 'n', 'where')},
+                         {'material': 'rough_stone', 'make': 'natural', 'size': 'massive', 'state': 'worn', 'n': 3,
+                          'where': 'walls'})
+
+    def test_a_default_field_from_the_reread_clears_the_first_pass(self):
+        entry, _, _ = bake(props=[prop('standing_stone', self.STONE, what='big stone')], desc=self.STONE,
+                           rr7_items={'p0': self.said('standing_stone', size='normal')})
+        self.assertNotIn('size', entry['baked_props'][0], 'the first pass read "big" as large; the reread says normal')
+
+    def test_where_keeps_the_readings_side(self):
+        self.assertEqual(pb.with_reread({'where': 'against the east wall'}, self.said('x', place='west'))['where'],
+                         'against the east wall')
+        self.assertEqual(pb.with_reread({'where': 'by the road'}, self.said('x', place='west'))['where'], 'by the road, west')
+        self.assertEqual(pb.with_reread({'where': 'here'}, self.said('x', place='far'))['where'], 'here')
+
+    def test_an_exit_keeps_its_kind_and_takes_the_fields(self):
+        exits = {'east': {'kind': ['archway', '', 'A natural archway of living rock stands to the east']}}
+        entry, report, _ = bake(exits=exits, rr7_items={'x:east': self.said('none', 'mismap', material='living_rock')})
+        self.assertEqual(report['outcomes, exit kinds'], {'drawn:opening': 1})
+        self.assertEqual(entry['baked_props'][0].get('material'), 'living_rock')
+
+    def test_platform_is_a_timber_outlook(self):
+        self.assertEqual(pr.final(REG, 'platform').get('kind'), 'timber_outlook')
+
+
+LAMP_LINE = 'A street-lamp of black iron stands at the corner.'
+CONTENTS = {'lines': {LAMP_LINE: ['fixture', 'street-lamp', 'other'], 'A grassy mound rises here.': ['fixture', 'mound', 'other'],
+                      'A pale ghost glides by.': ['mob', 'ghost', '']},
+            'also': {'A skeleton lies in the dust.': ['skeleton', 'bones']},
+            'kinds': {'street-lamp': 'lamp'}}
+
+
+class ContentsSource(unittest.TestCase):
+    """FEAT.126 / FIX.349: the fixture lines of a room's contents are one more reading source."""
+
+    def test_a_fixture_line_draws_its_kind_with_the_line_as_evidence(self):
+        entry, _, _ = bake(room={'contents': LAMP_LINE + '\n'}, contents=CONTENTS)
+        lamp = [i for i in entry['baked_props'] if i['prop'] == 'lamp']
+        self.assertEqual(len(lamp), 1)
+        self.assertEqual((lamp[0]['origin'], lamp[0]['rule']), ('words', 'contents'))
+        self.assertIn(LAMP_LINE, lamp[0]['evidence'])
+
+    def test_a_thing_that_can_be_taken_but_is_worth_drawing_is_drawn_too(self):
+        entry, _, _ = bake(room={'contents': 'A skeleton lies in the dust.\n'}, contents=CONTENTS)
+        self.assertIn('corpse:skeleton', names(entry))   # a skeleton of no animal: the lying skeleton (FEAT.283)
+
+    def test_a_kind_the_room_has_is_not_drawn_twice(self):
+        entry, _, _ = bake(props=[prop('lamp', 'a street lamp')], room={'contents': LAMP_LINE + '\n'}, contents=CONTENTS)
+        self.assertEqual(names(entry).count('lamp'), 1)
+
+    def test_a_kind_the_registry_does_not_draw_is_left_out(self):
+        entry, _, _ = bake(room={'contents': 'A grassy mound rises here.\n'}, contents=CONTENTS)
+        self.assertEqual([n for n in names(entry) if n.startswith('mound')], [])
+
+    def test_a_creature_line_draws_nothing_and_an_unread_room_gets_nothing(self):
+        entry, _, _ = bake(room={'contents': 'A pale ghost glides by.\n'}, contents=CONTENTS)
+        self.assertEqual(names(entry), [])
+        entry, _, _ = bake(read=False, room={'contents': LAMP_LINE + '\n'}, contents=CONTENTS)
+        self.assertEqual(names(entry), [])
+
+    def test_a_hand_layer_that_suppresses_the_kind_wins(self):
+        entry, _, _ = bake(room={'contents': LAMP_LINE + '\n'}, contents=CONTENTS, hand={'mume:1': {'suppress': ['lamp']}})
+        self.assertNotIn('lamp', names(entry))
+
+    def test_no_frontage_no_bridge_no_roofed_tree_and_no_excluded_area(self):
+        c = {'lines': {'A hut stands here.': ['fixture', 'hut', 'other'], 'A rope bridge stretches east.': ['fixture', 'bridge', 'other'],
+                       'An apple tree grows here.': ['fixture', 'tree', 'other'], LAMP_LINE: ['fixture', 'street-lamp', 'other']},
+             'also': {}, 'kinds': {'street-lamp': 'lamp'}}
+        for line in ('A hut stands here.', 'A rope bridge stretches east.'):
+            entry, _, _ = bake(room={'contents': line + '\n'}, contents=c)
+            self.assertEqual(names(entry), [], line)
+        entry, _, _ = bake(room={'contents': 'An apple tree grows here.\n'}, terrain='INDOORS', contents=c)
+        self.assertNotIn('tree', names(entry))
+        entry, _, _ = bake(room={'contents': LAMP_LINE + '\n', 'area': 'Valinor'}, contents=c)
+        self.assertEqual(names(entry), [])
+        entry, _, _ = bake(room={'contents': LAMP_LINE + '\n', 'area': 'Eregion'}, contents=c)
+        self.assertIn('lamp', names(entry))
+
+    def test_the_shipped_contents_kinds_are_drawn_registry_kinds(self):
+        data = __import__("props_contents").load_contents()
+        self.assertGreater(len(data['lines']), 100)   # the shipped list is not empty
+        for noun, key in data['kinds'].items():
+            self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
+class RowsReread(unittest.TestCase):
+    """The rows reread (2026-11-01): a feature row the bake draws is decided by its rr-7 answer like a reading prop, and
+    the water guard keeps what grows on land off the water."""
+    FOREST = 'The water lies undisturbed by the foliage from the deep forest running eastwards.'
+    TREES = ['vegetation', 'trees', 'a deep forest to the east', 'stated', 'foliage from the deep forest running']
+
+    @staticmethod
+    def said(kind, place='unknown', verdict='right'):
+        return {'kind': kind, 'material': 'living_wood', 'make': 'grown', 'size': 'large', 'state': 'whole', 'n': 0,
+                'place': place, 'fixed': 'fixed', 'verdict': verdict, 'note': ''}
+
+    def test_an_unanswered_row_is_drawn(self):
+        entry, report, _ = bake(features=[self.TREES], desc=self.FOREST)
+        self.assertEqual(names(entry), ['tree'])
+        self.assertEqual(report['outcomes, feature rows'], {'drawn:props': 1})
+        self.assertNotIn('[rr-7', entry['baked_props'][0]['evidence'])
+
+    def test_a_row_seen_far_off_is_not_drawn(self):
+        entry, report, _ = bake(features=[self.TREES], desc=self.FOREST, rr7_items={'f0': self.said('tree', 'far')})
+        self.assertEqual((names(entry), report['outcomes, feature rows']), ([], {'decided:placement': 1}))
+        self.assertEqual(report['reread: seen far off (its place far), by kind'], {'tree': 1})
+
+    def test_a_mismapped_row_is_not_drawn(self):
+        entry, report, _ = bake(features=[self.TREES], desc=self.FOREST, rr7_items={'f0': self.said('tree', verdict='mismap')})
+        self.assertEqual((names(entry), report['outcomes, feature rows']), ([], {'decided:mismap': 1}))
+
+    def test_an_answered_row_in_the_room_is_drawn_with_its_side(self):
+        entry, _, _ = bake(features=[self.TREES], desc=self.FOREST, rr7_items={'f0': self.said('tree', 'east')})
+        self.assertEqual(names(entry), ['tree@east'])
+        self.assertIn('[rr-7', entry['baked_props'][0]['evidence'])
+
+    def test_the_water_guard_kinds_grow_and_water_plants_are_not_among_them(self):
+        on_land = {k for k, v in RULES['kinds'].items() if v.get('on_land')}
+        self.assertTrue({'tree', 'bush', 'crops', 'hedge', 'flowers', 'bracken'} <= on_land)
+        self.assertFalse({'reeds', 'lilies', 'boat_afloat'} & on_land)
+
+    def test_the_water_guard_under_water_and_on_a_river(self):
+        entry, report, _ = bake(features=[self.TREES], desc=self.FOREST, terrain='UNDERWATER')
+        self.assertEqual((names(entry), report['outcomes, feature rows']), ([], {'decided:placement': 1}))
+        self.assertEqual(report[pb.WATER_GUARD[0]], {'tree': 1})
+        reeds = 'Reeds grow thick along the bank.'
+        entry, report, _ = bake(features=[self.TREES, ['vegetation', 'water plants', 'reeds', 'stated', 'Reeds grow thick']],
+                                desc=self.FOREST + ' ' + reeds, terrain='WATER')
+        self.assertEqual(sorted(names(entry)), ['reeds', 'tree'])   # the client keeps the tree on the bank
+        self.assertEqual(report[pb.WATER_GUARD[1]], {'tree': 1})
+
+    def test_add_puts_new_items_into_the_layer_and_stamps_the_room(self):
+        import gzip
+        import tempfile
+        good = ['tree', 'living_wood', 'grown', 'large', 'whole', 0, 'far', 'fixed', 'right', '']
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, 'rr7.jsonl.gz')
+            old = {'key': 'mume:1', 'reader': {'model': 'm', 'prompt': 'rr-7', 'date': 'd'},
+                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]))}}
+            with gzip.open(out, 'wt') as f:
+                f.write(json.dumps(old) + '\n')
+            os.makedirs(os.path.join(tmp, 'run', 'out'))
+            with open(os.path.join(tmp, 'run', 'out', 'r000.txt'), 'w') as f:
+                f.write(json.dumps({'k': 'mume:1', 'i': {'f3': good, 'p0': ['bush'] + good[1:]}}) + '\n')
+                f.write(json.dumps({'k': 'mume:2', 'i': {'f1': good}}) + '\n')
+            scope = {'room_items': {'mume:1': [{'id': 'f3'}], 'mume:2': [{'id': 'f1'}, {'id': 'f2'}]}}
+            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None)
+            self.assertEqual((rep['rooms_added_to'], rep['rooms_new'], rep['rooms_incomplete']), (1, 1, 1))
+            got = {d['key']: d for d in map(json.loads, gzip.open(out, 'rt'))}
+            self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')   # an answered item keeps its answer
+            self.assertEqual(got['mume:1']['items']['f3']['place'], 'far')
+            self.assertEqual(got['mume:1']['reader']['rows'], {'model': 'm2', 'prompt': 'rr-7', 'date': 'd2'})
+            self.assertEqual(rr7.check(out), [])

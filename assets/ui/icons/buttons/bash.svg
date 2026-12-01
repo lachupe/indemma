@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Original Indemma artwork, alias button glyph (FEAT.46, 2026-10-16): bash: a shield striking, with impact marks. -->
+  <path d="M13 4.5c2.2 1.3 4.3 2 6.3 2.3v4.7c0 3.8-2.9 6.5-6.3 7.9-3.4-1.4-6.3-4.1-6.3-7.9V6.8c2-.3 4.1-1 6.3-2.3Z" fill="#e6d9b0" fill-opacity=".15" stroke="#e6d9b0" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#e6d9b0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 8h2M2 12h2.5M2.5 16h2M13 8v8"/>
+  </g>
+</svg>

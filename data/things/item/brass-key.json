@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small dull brass key with a round loop handle, short shaft and an intricate bit with many small notches and teeth, light tarnish. Laid flat, top view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dull brass yellow",
+    "brown tarnish"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The brass key is small and looks like it fits a very complicated lock.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "brass key",
+    "keywords": [
+     "key",
+     "brass"
+    ],
+    "names": [
+     "a brass key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small brass key with a round bow and a short shaft. The bit has many fine, intricate wards and notches.",
+   "material": [
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8e4cd9fe9d4f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small and looks like it fits a very complicated lock",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text calls it small and made for a very complicated lock, so the bit is drawn intricate."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brass-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brass key"
+ }
+}

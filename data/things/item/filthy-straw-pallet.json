@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A flat lumpy sleeping pallet of loose straw and feathers on the floor, stray straw stalks sticking out at the edges, matted and sagging, covered in grey dust and brown grime, top three-quarter view, plain light background",
+   "category": "other",
+   "colours": [
+    "dirty straw yellow",
+    "grey-brown",
+    "dusty grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether it has a cloth cover."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "The pallet is made of loose feathers and straw and is suitable for a nights' rest. No care is taken in its upkeep however, and over the years it has accumulated a thick layer of dust and grime.",
+    "identify": "container",
+    "key": "filthy straw pallet",
+    "keywords": [
+     "pallet",
+     "straw",
+     "filthy"
+    ],
+    "names": [
+     "a filthy straw pallet"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A flat, lumpy, man-length sleeping pallet of loose straw and feathers with stray stalks poking out at the edges. It is matted and sagging, and caked with dust and grime from years of neglect.",
+   "material": [
+    "straw",
+    "feathers"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a2ccccbadb52",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pallet is made of loose feathers and straw",
+   "shown": "not shown",
+   "size_m": [
+    1.8,
+    0.7,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes loose feathers and straw for a night's rest, with years of dust and grime. It is a room furnishing, not carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:filthy-straw-pallet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "filthy straw pallet"
+ }
+}

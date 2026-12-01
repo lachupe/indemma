@@ -1,0 +1,326 @@
+{
+	"_comment": "The Meshy community kit Medieval Rustic Decor (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "medieval-rustic-decor",
+	"culture": "Small low-poly-ish PBR set of 24 items: candlesticks and a candelabra, a mossy ruined shrine corner, pots and jugs, a wicker basket, crate, trough, bones, ore lumps, planks, straw and sacks. Mannish rustic or generic medieval, quiet earthy colours (brown, grey, cream, dull brass) with only the moss on 1, 2 and 7 a bit bright. A good fit for a muted Tolkien world and the best of the five kits for g",
+	"source_file": {
+		"path": "kit-medieval-rustic-decor/download.glb",
+		"name": "download.glb"
+	},
+	"split": {
+		"merge": [
+			"17+18"
+		],
+		"drop": []
+	},
+	"dest": "assets/props/meshy-medieval-rustic-decor",
+	"piece_prefix": "decor_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-medieval-rustic-decor",
+		"name": "Meshy community kit: Medieval Rustic Decor",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-medieval-rustic-decor/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {
+			"name": "Decor_Ruined_Shrine_Mossy",
+			"piece": "shrine_mossy",
+			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine",
+			"culture": "general"
+		},
+		"2": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Decor_Rubble_Pile_Mossy",
+			"piece": "rubble_pile_mossy",
+			"what": "pile of mossy stone chunks with a few small pots, shells and bread loaves lying among them",
+			"culture": "general"
+		},
+		"3": {
+			"name": "Decor_Candelabra_Iron",
+			"piece": "candelabra_iron",
+			"what": "dark iron three-branch candelabra with white candles",
+			"culture": "general"
+		},
+		"4": {
+			"name": "Decor_Candlestick_Brass_Tall",
+			"piece": "candlestick_brass_tall",
+			"what": "tall brass candlestick, one candle",
+			"culture": "general"
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Decor_Candlesticks_Pair",
+			"piece": "candlesticks_pair",
+			"what": "two brass candlesticks of different height with candles",
+			"culture": "general"
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Decor_Candle_Holder_Handled",
+			"piece": "candle_holder_handled",
+			"what": "small brass chamber candle holder with two handles and one candle",
+			"culture": "general"
+		},
+		"7": {
+			"name": "Decor_Pedestal_Mossy",
+			"piece": "pedestal_mossy",
+			"what": "mossy stone round pedestal or column base on a square plinth",
+			"culture": "general"
+		},
+		"8": {
+			"name": "Decor_Pot_Dark_Round_A",
+			"piece": "pot_dark_round_a",
+			"what": "round dark-glazed earthenware pot, open top",
+			"culture": "general"
+		},
+		"9": {
+			"name": "Decor_Pot_Dark_Round_B",
+			"piece": "pot_dark_round_b",
+			"what": "round dark-glazed earthenware pot, open top (twin of 8)",
+			"culture": "general"
+		},
+		"10": {
+			"name": "Decor_Jar_Speckled_Grey",
+			"piece": "jar_speckled_grey",
+			"what": "speckled grey stoneware jar with a flared neck",
+			"culture": "general"
+		},
+		"11": {
+			"name": "Decor_Jar_Speckled_Cream",
+			"piece": "jar_speckled_cream",
+			"what": "speckled cream stoneware jar with a flared neck",
+			"culture": "general"
+		},
+		"12": {
+			"name": "Decor_Jug_Dark_Handled",
+			"piece": "jug_dark_handled",
+			"what": "dark glazed jug with one handle",
+			"culture": "general"
+		},
+		"13": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Decor_Spilled_Coins_Pot",
+			"piece": "spilled_coins_pot",
+			"what": "tipped dark pot with a spill of dull coins around it",
+			"culture": "general"
+		},
+		"14": {
+			"name": "Decor_Trough_Wooden",
+			"piece": "trough_wooden",
+			"what": "shallow wooden trough or planter with pale rim",
+			"culture": "general"
+		},
+		"15": {
+			"name": "Decor_Crate_Iron_Bound",
+			"piece": "crate_iron_bound",
+			"what": "dark wooden crate with iron-braced diagonal slats",
+			"culture": "general"
+		},
+		"16": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Decor_Basket_Wicker",
+			"piece": "basket_wicker",
+			"what": "round wicker basket with a leather strap",
+			"culture": "general"
+		},
+		"17": {
+			"name": "Decor_Skull",
+			"piece": "skull",
+			"what": "human skull",
+			"culture": "general"
+		},
+		"19": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Decor_Iron_Shackles",
+			"piece": "iron_shackles",
+			"what": "dark iron shackle or manacle with a chain-like pair of handles (guess: maybe a hand-mill or tongs)",
+			"culture": "general"
+		},
+		"20": {
+			"name": "Decor_Ore_Lumps_A",
+			"piece": "ore_lumps_a",
+			"what": "heap of silver-grey ore nuggets with rust red patches",
+			"culture": "general"
+		},
+		"21": {
+			"name": "Decor_Ore_Lumps_B",
+			"piece": "ore_lumps_b",
+			"what": "two big rusty ore lumps and a small round stone",
+			"culture": "general"
+		},
+		"22": {
+			"name": "Decor_Planks_Pile",
+			"piece": "planks_pile",
+			"what": "small pile of loose weathered planks",
+			"culture": "general"
+		},
+		"23": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true,
+			"name": "Decor_Straw_Bundle",
+			"piece": "straw_bundle",
+			"what": "tied bundle of straw or thatch reed",
+			"culture": "general"
+		},
+		"24": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Decor_Sacks_Open_Coins",
+			"piece": "sacks_open_coins",
+			"what": "two burlap sacks open with grey grain or ore and some loose coins",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"altar": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						1
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"bones": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						17
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"candle_stand": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						3,
+						4
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"chest": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						15
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"crate": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						15
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"pot": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						8,
+						9,
+						10,
+						11,
+						12
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"urn": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						10,
+						11
+					]
+				}
+			],
+			"why": "the Medieval Rustic Decor kit"
+		},
+		"lumber": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						22
+					]
+				}
+			],
+			"why": "a pile of loose planks"
+		},
+		"mineworks": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						20,
+						21
+					]
+				}
+			],
+			"why": "two heaps of ore lumps"
+		},
+		"trough": {
+			"pieces": [
+				{
+					"items": [
+						14
+					],
+					"width": 1.52,
+					"yaw": -0.611
+				}
+			],
+			"why": "the wooden trough in place of the built one (the user, 2026-10-08: are the imported props in use?): 1.6 long as the built trough was, turned -35 degrees because the model lies cornerwise in its file, so its long side runs along the wall"
+		},
+		"hay": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [],
+					"widest": 1.25
+				}
+			],
+			"why": "a tied bundle of straw beside the bale, held to the bale's width (the bale is a baler's: docs/model-fit-audit.md 1.2, row 19)"
+		},
+		"ruins": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 2,
+					"items": [
+						7
+					]
+				}
+			],
+			"why": "the mossy round pedestal among the plinths and column drums"
+		}
+	}
+}

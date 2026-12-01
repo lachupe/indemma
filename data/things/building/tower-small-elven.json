@@ -1,0 +1,56 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no runes, with empty space all round it. Seen from the front at a three-quarter angle from a little above, the whole object in view from its base to the tip of its roof: a whole small round elven tower, complete and intact, about 8 m wide and 10 m tall including its roof, so only a little taller than it is wide, squat and compact, not slim, not a spire; two short storeys of smooth pale white-grey stone in long fine courses, a gently flared base, a thin carved band between the storeys; one slim pointed lancet arch doorway 1.8 m wide and 3 m high centred on the front face with a dark open doorway inside, and only two or three small narrow windows above; a conical roof of silver-grey slates, low and broad, a little overhanging, a small finial at the top. Elven work of Lindon, graceful and calm, clean, slightly weathered, a touch of moss at the foot. No figures, no landscape, no plants. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: pale greys and soft blue-greys, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, not cartoonish, not glossy. Solid chunky forms. Only this one object in the picture. Even soft light. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Elven",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the Entrances session with Fable, 2026-11-12 (TW6): a whole small tower outside, on the room's side line, marks the way in (bake/building_fronts.py)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 35); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-12",
+   "why": "replaces the tower-foot pictures 32-34 (a flat-topped ground storey reads as a stump)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:tower-small-elven",
+ "jobs": [
+  {
+   "at": "2026-11-12",
+   "credits": 15,
+   "job": "ks2-035-tower-small-elven",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ccf6-b80b-710d-9789-e2062d9551b6",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the batch-2 kit-models worker, off-screen Godot stills (storage-notes/kit-models-2026-11-12/batch2-sheet.png)",
+   "bytes": 2895788,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-ks2/Tower_Small_Elven.glb",
+    "pack": "props"
+   },
+   "job": "ks2-035-tower-small-elven",
+   "md5": "aabbf6008c4fc17a4d1d06472cd1342b",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed scaled uniformly by one factor (10.50) to 10.0 m tall, 7.95 wide and deep at most, never per axis, cut or decimated; origin at the centre of the footprint on the ground, the door faces +Z; door opening about 1.1 x 1.8 m (pointed lancet); no rule uses it yet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

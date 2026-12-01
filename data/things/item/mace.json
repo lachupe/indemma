@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple mace made of a stout dark wooden handle thickening toward the top, several square iron studs driven into the wood around the striking end, plain wooden grip with a leather thong, no metal head, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether there is a separate head or only a studded thick end of the handle."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.7,
+    "description": "This mace bears several iron studs driven into a stout wooden handle.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "mace",
+    "keywords": [
+     "mace",
+     "cweapon"
+    ],
+    "names": [
+     "a mace"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 190
+   },
+   "kit": "mace",
+   "look": "A stout wooden handle that thickens into a heavier striking end. Several square-headed iron studs are driven into the wood around that end. The grip is plain wood, perhaps bound with a leather thong. It is rough, practical work.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7c711ab30661",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "several iron studs driven into a stout wooden handle",
+   "shown": "at belt",
+   "size_m": [
+    0.6,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a studded wooden mace rather than one with a flanged metal head, so the stock mace kit would mislead."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mace"
+ }
+}

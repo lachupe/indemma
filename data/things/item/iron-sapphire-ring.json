@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single finger ring of solid dark grey iron, the band carved with fine dense patterns and small engraved angular letters, a raised iron setting holding a smooth domed oval deep blue gemstone with a faint pale six-pointed star in its middle, matte metal, slight wear, side view, plain light background.",
+   "category": "jewel",
+   "colours": [
+    "dark iron grey",
+    "deep blue",
+    "pale white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The ring is a player's personal item, so its maker's culture is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "A translucent, deep blue sapphire, cut in cabochon shape, has been mounted on this elaborately chiselled and enruned ring; a white six-rayed star shines in the centre of the jewel. The ring is made out of solid iron and emits a dim twinkling light. You realise that this ring is owned by Hoplite.",
+    "flags": [
+     "Enchanted",
+     "Blessed",
+     "Anti-evil",
+     "Anti-neutral",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "object",
+    "key": "iron sapphire ring",
+    "keywords": [
+     "ring",
+     "sapphire",
+     "sapphirering",
+     "ironring",
+     "iron-ring",
+     "iron-sapphire",
+     "iron-sapphire-ring"
+    ],
+    "names": [
+     "an iron sapphire ring"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A heavy finger ring of solid dark iron, its band chiselled with close, elaborate patterns and small cut runes. A domed cabochon sapphire sits in a raised iron bezel; it is deep translucent blue with a faint pale six-rayed star in its centre. The iron is slightly darkened with handling but sound.",
+   "material": [
+    "iron",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e2c8880ef7d2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "deep blue sapphire, cut in cabochon shape, has been mounted on this elaborately chiselled and enruned ring",
+   "shown": "worn",
+   "size_m": [
+    0.025,
+    0.025,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text describes an iron band, chiselled and enruned, with a cabochon star sapphire. No weapon kit applies. The runes are carved, and the twinkling light is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-sapphire-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron sapphire ring"
+ }
+}

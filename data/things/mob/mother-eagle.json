@@ -1,0 +1,115 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A large brown eagle with wings spread, side view, full body, plain background. Dark brown feathers, golden-brown nape, hooked dull yellow beak, strong yellow talons. Low-poly, muted natural colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide",
+    "attack_claw"
+   ],
+   "colours": [
+    "dark brown",
+    "golden brown",
+    "dull yellow",
+    "grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The notable height of 0.36 seems small for a grown eagle; about 0.8 m perched would be truer."
+   ],
+   "fit": "keep",
+   "height_m": 0.8,
+   "input": {
+    "key": "mother eagle",
+    "names": [
+     "A mother eagle",
+     "mother eagle"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "notable mother-eagle",
+     "model": "quaternius/animals-vol2/Eagle.fbx",
+     "notable": {
+      "archetype": "bird",
+      "height": 0.36,
+      "models": [
+       "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx"
+      ]
+     }
+    },
+    "race": "bird",
+    "room": [
+     "A mother eagle flies high above, looking for prey."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Ancient Broken Road",
+     "the Old East Road"
+    ]
+   },
+   "look": "A large brown eagle with broad wings, a golden-brown nape, a hooked yellow beak and strong yellow talons. It soars high and is hunting prey. The hand-chosen eagle model fits.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dab8159d8903",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mother eagle flies high above, looking for prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line has it flying high and looking for prey, and the hand-made eagle look already shows that."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mother-eagle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mother eagle"
+ }
+}

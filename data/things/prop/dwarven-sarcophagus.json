@@ -1,0 +1,56 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. A dwarven stone coffin, short and broad: 1.7 m long, 0.9 m wide and 0.8 m high, of dark grey granite, its lid a heavy flat slab carved with a long straight-lined geometric pattern in a raised border, its sides carved with squares and straight bands of knotwork, standing on a low stepped plinth; at its head end a tall upright stone slab 1.5 m high like a tombstone, squared, with a plain recessed panel and a band of straight-lined knotwork, no letters. Dwarven work of Khazad-dum: square forms and straight lines, no curves, no gold, no gems. Old, dusty and whole. The bottom cut flat. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the kind `sarcophagus` (65 rooms, today stand-in slabs): 14644 Dwarven Tomb (\"a short stone coffin, its sides and top beautifully ornamented with elaborate carvings. A slab is raised on one of the coffin's ends, like a tombstone\")",
+   "tool": "ChatGPT picture (the user, by hand, batch models-3 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, 4000 triangles asked",
+   "when": "2026-11-19",
+   "why": "models 3 batch (docs/image-batches/2026-11-19-models-3.md block 7; docs/model-requests.md)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dwarven-sarcophagus",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models3-007-dwarven-sarcophagus",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f4f8-4e0c-7491-9111-550c243dee7e",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills, 2026-11-19 (storage/models3-1119)",
+   "bytes": 2699684,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-3-1119/Dwarven_Sarcophagus.glb",
+    "pack": "meshy-models-3-2026-11-19"
+   },
+   "job": "models3-007-dwarven-sarcophagus",
+   "md5": "3c45312472d99beea1bc8d9654fc2840",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good; dwarven sarcophagus 1.7 m long, 1.25 m high with headstone; installed, unplaced (the sarcophagus kind has no appearances yet)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

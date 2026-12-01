@@ -1,0 +1,399 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The animation library: what a figure plays for each thing MUME tells, by category, armed or unarmed, and phase. docs/current/animation-library.md explains it; data/animations/inventory.json lists every clip (ids 'pack:clip'); data/animations/coverage.json (made by tools/animation_library.py) gives each pool's timings and the gaps. Not wired into the game yet (FEAT.99): src/entity_view.gd's ACTION_CLIPS and POSE_CLIPS are still what plays.",
+		"A category is 'once' (it already happened: one clip, drawn fast, `once`) or 'process' (it is under way: `start`, then `loop` until MUME says how it ended, then `finish`, `fail` or `interrupt`). A category may have both: `once` is what plays when only the outcome arrives (no start line was seen).",
+		"Pools: `unarmed`, `armed` (any weapon) and the weapon styles of src/world/weapon_kinds.gd as this library names them (one_handed_slash, one_handed_chop, one_handed_thrust, one_handed_crush, two_handed, polearm, dual, shield, bow, crossbow, thrown, spell). A style falls back on `armed`, `armed` on `any`, `unarmed` on `any`. A pool entry is a clip id or {clip, from, to, speed, weight, who, note}: from/to cut the clip (seconds, -1 its end), speed scales it, who 'mob' or 'player' limits it, weight biases the draw (default 1).",
+		"'{s}' in a Kevin Iglesias id is the body's sex, M or F (either where the body has none).",
+		"The draw is stable and random: hash(figure, category, phase, MUME's count of that event for the figure) picks from the pool, so a fight varies but a replayed log plays the same; a hand overlay pin wins (data/mobs/mobs.json 'clips').",
+		"KayKit clips carry who 'mob' and appear only in unarmed pools (policy `kaykit`: unarmed mobs only, the user's choice of 2026-10-23)."
+	],
+	"policy": {
+		"kaykit": "unarmed_mobs",
+		"kaykit_decided": "2026-10-23, the user",
+		"kaykit_options": {
+			"unarmed_mobs": "KayKit only in unarmed pools, and only for mobs (recommended: the armed KayKit clips spread the arms, turn the Tripo orc's head and slide the Meshy orc's feet)",
+			"unarmed_any": "KayKit in unarmed pools for mobs and players",
+			"mobs_only": "KayKit for mobs in every pool, armed too"
+		},
+		"prefer_fingers": "where a pool has clips with moving fingers, a body with finger bones draws among those first",
+		"speed": "MUME combat is quick: a once clip plays so that its contact lands within `once_budget` seconds (src/runtime/bodies/body_actions.gd's swing plan); a longer clip is sped up, never cut before contact",
+		"once_budget": 0.6
+	},
+	"damage_bands": {
+		"_comment": "MUME's quality word before the verb (docs/references/mume-misc-info.md 57-68; MMapper.Combat.Event 'quality' and 'effect'; CombatBlows.WEIGHT_WORDS) to a band; the band picks the hit reaction and, on the killing blow, the death. 'effect' tickle drops a band, shatter or fragment raises one.",
+		"bands": {
+			"light": ["barely", "lightly"],
+			"medium": ["", "strongly"],
+			"heavy": ["hard", "very hard"],
+			"massive": ["extremely hard", "brutally", "savagely", "incredibly hard"]
+		},
+		"hp_note": "The HP word bands (healthy ... dying) pick `hurt` (below 'wounded')."
+	},
+	"categories": {
+		"guard": {
+			"title": "Engaged, between blows",
+			"kind": "loop",
+			"trigger": "engaged (CombatStates); the weapon wielded picks the pool",
+			"unarmed": {"loop": ["m2m_human_addon:Fighting Idle", "kevin_melee:{s} CombatIdle01", {"clip": "kaykit:Unarmed_Idle", "who": "mob"}]},
+			"armed": {"loop": ["ual1:Sword_Idle", "kevin_melee:{s} CombatIdle1H01"]},
+			"two_handed": {"loop": ["grips:Grip_2H_Idle", "kevin_melee:{s} CombatIdle2H01"]},
+			"polearm": {"loop": ["kevin_melee:{s} CombatIdlePolearm01", "grips:Grip_2H_Idle"]},
+			"shield": {"loop": ["ual2:Idle_Shield"]},
+			"bow": {"loop": ["kevin_archer:{s} BowIdle01", "kaykit_bow:Ranged_Bow_Idle"]},
+			"spell": {"loop": ["kevin_spellcasting:{s} CastingIdle01", "ual1:Spell_Simple_Idle"]},
+			"races": {"dwarf": {"armed": {"loop": ["kevin_dwarf_melee:{s} CombatIdle1H01"]}, "two_handed": {"loop": ["kevin_dwarf_melee:{s} CombatIdle2H01"]}}}
+		},
+		"attack": {
+			"title": "A blow (melee)",
+			"kind": "once",
+			"trigger": "MMapper.Combat.Event kind blow (outcome hit/miss, verb, quality, part, effect); verb -> WeaponKinds.VERB_CLASSES; phase attempt = the opening approach",
+			"unarmed": {"once": ["ual1:Punch_Cross", "ual1:Punch_Jab", "m2m_human_addon:Fighting Right Jab", "m2m_human_addon:Fighting Left Jab",
+				{"clip": "kaykit:Unarmed_Melee_Attack_Punch_A", "who": "mob"}, {"clip": "kaykit:Unarmed_Melee_Attack_Punch_B", "who": "mob"},
+				{"clip": "kaykit:Unarmed_Melee_Attack_Kick", "who": "mob", "weight": 0.5}]},
+			"one_handed_slash": {"once": ["ual2:Sword_Regular_A", "ual2:Sword_Regular_B", "ual2:Sword_Regular_C", "kevin_melee:{s} Attack1H01_R",
+				{"clip": "ual1:Sword_Attack", "weight": 0.3, "note": "left arm swings wide"}]},
+			"one_handed_chop": {"once": ["ual2:Sword_Regular_B", "kevin_melee:{s} Attack1H01_R", {"clip": "ual1:Sword_Attack", "weight": 0.5}]},
+			"one_handed_thrust": {"once": ["ual2:Sword_Dash", {"clip": "ual2:Sword_Regular_A", "weight": 0.3}]},
+			"one_handed_crush": {"once": ["ual2:Melee_Hook", "ual2:Sword_Regular_B", "kevin_dwarf_melee:{s} Attack1H02_R"]},
+			"two_handed": {"once": ["grips:Grip_Sword_Regular_B", "grips:Grip_Sword_Attack", "kevin_melee:{s} Attack2H01", "kevin_dwarf_melee:{s} Attack2H01"]},
+			"polearm": {"once": ["grips:Grip_2H_Stab", "grips:Grip_Sword_Dash", "kevin_melee:{s} AttackPolearm01", "kevin_dwarf_melee:{s} AttackPolearm01"]},
+			"dual": {"once": ["ual2:Sword_Regular_A", "ual2:Sword_Regular_B"], "gap": "no player dual-wield blows (KayKit's are armed: mob-only policy keeps them out)"},
+			"shield": {"once": ["kevin_melee:{s} AttackShield01", "ual2:Shield_Dash"]},
+			"races": {
+				"dwarf": {"one_handed_slash": {"once": ["kevin_dwarf_melee:{s} Attack1H01_R", "kevin_dwarf_melee:{s} Attack1H02_R"]},
+					"one_handed_chop": {"once": ["kevin_dwarf_melee:{s} Attack1H01_R", "kevin_dwarf_melee:{s} Attack1H02_R"]},
+					"two_handed": {"once": ["kevin_dwarf_melee:{s} Attack2H01"]}},
+				"troll": {"unarmed": {"once": ["m2m_human_addon:Attack_Ground_Pound", "ual2:Melee_Hook", "m2m_human_base:Zombie_Scratch"]}},
+				"orc": {"unarmed": {"once": ["m2m_human_base:Zombie_Scratch", "ual1:Punch_Cross", {"clip": "kaykit:Unarmed_Melee_Attack_Punch_A", "who": "mob"}]}}
+			}
+		},
+		"attack_special": {
+			"title": "A long showy blow: a combo or a leaping strike",
+			"kind": "once",
+			"trigger": "none yet: a critical or a mob's special (needs data, see the doc)",
+			"one_handed_slash": {"once": ["ual2:Sword_Regular_Combo", "m2m_human_addon:Sword_Attack_Air_Vertical"]},
+			"two_handed": {"once": ["ual2:Sword_Heavy_Combo"]},
+			"unarmed": {"once": ["m2m_human_addon:Attack_Ground_Pound", "m2m_human_mocap:Kick_Breach"]}
+		},
+		"shoot": {
+			"title": "Shooting and throwing",
+			"kind": "process",
+			"trigger": "a shot line (MUME tells only the hit or miss: `once`); `start` and `loop` where the player aims (a delayed shot)",
+			"bow": {"start": ["kevin_archer:{s} BowShot01 - Load", "m2m_human_addon:Bow Pull Back"], "loop": ["kevin_archer:{s} BowShot01 - Hold", "kaykit_bow:Ranged_Bow_Aiming_Idle"],
+				"finish": ["kevin_archer:{s} BowShot01 - Release", "m2m_human_addon:Bow Release"], "once": ["kaykit_bow:Ranged_Bow_Shoot"]},
+			"crossbow": {"once": [], "gap": "only KayKit's 2H_Ranged (armed: mob-only); none with fingers"},
+			"thrown": {"once": ["kevin_throwing:{s} ThrowWeapon01_R", "ual2:OverhandThrow", "m2m_human_addon:Throw Object"],
+				"start": ["kevin_throwing:{s} ThrowWeapon01_R - Hold"], "finish": [{"clip": "kevin_throwing:{s} ThrowWeapon01_R", "from": 0.8, "to": -1}]},
+			"races": {"hobbit": {"thrown": {"once": ["kevin_throwing:{s} ThrowBall01_R", "ual2:OverhandThrow"]}}}
+		},
+		"parry": {
+			"title": "A blow parried",
+			"kind": "once",
+			"trigger": "Combat.Event blow outcome parry (detail intercept: someone stepped in; keep-at-bay: an attempt held off)",
+			"armed": {"once": ["ual2:Sword_Block", "m2m_human_addon:Defend"]},
+			"two_handed": {"once": ["ual2:Sword_Block"], "gap": "no two-handed parry: the one-handed block with the left hand on the grip would do (GRIP_CLIPS)"},
+			"unarmed": {"once": ["m2m_human_addon:Defend", {"clip": "kaykit:Block_Hit", "who": "mob"}]}
+		},
+		"block": {
+			"title": "A blow taken on the shield",
+			"kind": "once",
+			"trigger": "Combat.Event blow outcome parry, detail block",
+			"shield": {"once": ["ual2:Shield_OneShot", "ual2:Sword_Block"]}
+		},
+		"dodge": {
+			"title": "A blow dodged: left, back or right",
+			"kind": "once",
+			"trigger": "Combat.Event blow outcome dodge (detail shimmer: the tunic); MUME gives no side, so the side is drawn too",
+			"any": {"left": ["m2m_human_addon:Dodge_left", {"clip": "kaykit_medium_movementadvanced:Dodge_Left", "who": "mob"}],
+				"back": ["m2m_human_addon:Dodge_back", {"clip": "kaykit_medium_movementadvanced:Dodge_Backward", "who": "mob"}],
+				"right": ["m2m_human_addon:Dodge_right", {"clip": "kaykit_medium_movementadvanced:Dodge_Right", "who": "mob"}],
+				"once": [{"clip": "ual1:Jump_Land", "note": "the duck the game uses now"}]},
+			"note": "The KayKit dodges are not baked yet (kaykit_medium_* packs)."
+		},
+		"miss": {
+			"title": "A blow missed (the attacker over-swings)",
+			"kind": "once",
+			"trigger": "a miss line: the attacker plays its attack; the target plays nothing or a dodge",
+			"note": "No own clips: the attack pool, its follow-through not stopped (swing plan)."
+		},
+		"hit": {
+			"title": "Struck: the reaction by damage band",
+			"kind": "once",
+			"trigger": "a hit line's damage word -> band (damage_bands); a spell's or a fall's damage the same way",
+			"any": {
+				"light": [{"clip": "ual1:Hit_Chest", "to": 0.2}, {"clip": "ual1:Hit_Head", "to": 0.25}],
+				"medium": ["ual1:Hit_Chest", "ual1:Hit_Head", "kevin_soldier:{s} Damage01", "kevin_melee:{s} CombatDamage01",
+					{"clip": "kaykit_medium_general:Hit_A", "who": "mob"}],
+				"heavy": ["ual2:Idle_Shield_Break", "kevin_soldier:{s} Damage02", {"clip": "kaykit_medium_general:Hit_B", "who": "mob"}],
+				"massive": [{"clip": "ual2:Hit_Knockback", "to": 0.5, "note": "cut before it falls (reel)"}]
+			},
+			"races": {"dwarf": {"any": {"medium": ["kevin_dwarf_melee:{s} CombatDamage01", "ual1:Hit_Chest"]}}}
+		},
+		"hurt": {
+			"title": "Badly hurt, standing",
+			"kind": "loop",
+			"trigger": "GMCP Char.Vitals HP word / Room.Chars condition below 'wounded' (CharVitals.HP_WORDS)",
+			"any": {"loop": ["m2m_human_addon:Idle Hurt", "m2m_human_addon:Tired Hunched"]}
+		},
+		"knockdown": {
+			"title": "Knocked down (a bash landed, a heavy blow, a fall)",
+			"kind": "once",
+			"trigger": "Combat.Event bash (the victim), self fell, refused thrown; up again on bash recovered or the position word",
+			"any": {"once": ["ual2:Hit_Knockback"], "finish": ["ual2:LayToIdle"]},
+			"gap": "one knockdown only; a side or forward fall would help"
+		},
+		"death": {
+			"title": "Death",
+			"kind": "once",
+			"trigger": "Combat.Event kind death (actor; 'you' for the player); the last blow comes first and is flushed before it",
+			"any": {
+				"once": ["ual1:Death01", "m2m_human_addon:Death_A", "m2m_human_addon:Death_B", "m2m_human_addon:Death_C", "m2m_human_base:Death_D",
+					"kevin_melee:{s} CombatDeath01", "kevin_soldier:{s} Death01", "kevin_soldier:{s} Death02", "kevin_soldier:{s} Death03",
+					{"clip": "kaykit_medium_general:Death_A", "who": "mob"}, {"clip": "kaykit_medium_general:Death_B", "who": "mob"}],
+				"massive": ["kevin_melee:{s} CombatDeath01", "kevin_soldier:{s} Death03", "m2m_human_addon:Death_B"]
+			},
+			"mob_kinds": {"undead": ["kaykit_medium_special:Skeletons_Death"]},
+			"races": {"dwarf": {"any": {"once": ["kevin_dwarf_melee:{s} Death01", "ual1:Death01", "m2m_human_addon:Death_C"]}}},
+			"note": "Mobs die differently: the stable draw over the whole pool, the killing blow's band picking `massive` (thrown back), undead collapsing. Own-rig animals play their own Death."
+		},
+		"cast": {
+			"title": "Casting a spell",
+			"kind": "process",
+			"trigger": "Combat.Event kind cast: started ('You start to concentrate...', quality quick for a stored spell), step (the spinner), done (inferred), broken (detail backfire or lost concentration), refused; the effect: a blow with detail <spell> (target; earthquake: area) or affect up/refresh (self or other). Others are seen only at done (the incantation)",
+			"spell": {
+				"start": ["ual1:Spell_Simple_Enter", "kevin_spellcasting:{s} CastingEnter01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Raise", "who": "mob"}],
+				"loop": ["ual1:Spell_Simple_Idle", "kevin_spellcasting:{s} CastingIdle01", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Spellcasting", "who": "mob"}],
+				"finish_target": ["ual1:Spell_Simple_Shoot", "kevin_spellcasting:{s} MagicAttackDirect1H01_R - Cast", "kevin_spellcasting:{s} MagicAttackDirect2H01 - Cast"],
+				"finish_self": ["m2m_human_addon:Power Up", "kevin_spellcasting:{s} CastingExit01"],
+				"finish_area": ["kevin_spellcasting:{s} MagicAttackOmni01 - Cast", "m2m_human_addon:Two-hand Blast", {"clip": "kaykit_medium_combatranged:Ranged_Magic_Summon", "who": "mob"}],
+				"finish_call": ["kevin_spellcasting:{s} MagicAttackCall1H01_L - Cast"],
+				"end": ["ual1:Spell_Simple_Exit", "kevin_spellcasting:{s} CastingExit01"],
+				"fail": ["m2m_human_addon:Confused", "ual2:Idle_No", "m2m_human_addon:Dizzy"],
+				"backfire": ["kevin_spellcasting:{s} CastingDamage01", "ual2:Hit_Knockback"],
+				"interrupt": ["kevin_spellcasting:{s} CastingDamage01", "ual1:Hit_Chest"]
+			},
+			"note": "Unarmed and armed cast alike (the weapon stays in the right hand; MUME casters mostly fight bare or with a staff). A held long cast plays Kevin's '- Load' as `start` where a body has fingers. The self finish is weak (gap)."
+		},
+		"delayed": {
+			"title": "A delayed action that is not a spell: corrupting, making a focus, praying, searching, tracking",
+			"kind": "process",
+			"trigger": "none per action: only GMCP Char.Vitals.waiting (CharVitals.waiting()) says something is under way; MMapper parses no start or end for pick, search, hide, track, corrupt or focus (data missing)",
+			"any": {
+				"start": ["kevin_spellcasting:{s} CastingEnter01", {"clip": "ual1:Fixing_Kneeling", "to": 0.8}],
+				"loop": ["kevin_spellcasting:{s} CastingIdle01", "m2m_human_addon:Meditate", {"clip": "ual1:Fixing_Kneeling", "from": 0.8, "to": 4.2}],
+				"finish": ["kevin_spellcasting:{s} CastingExit01", {"clip": "ual1:Fixing_Kneeling", "from": 4.2, "to": -1}],
+				"fail": ["ual2:Idle_No", "m2m_human_addon:Confused"],
+				"interrupt": ["kevin_spellcasting:{s} CastingDamage01", "ual1:Hit_Chest"]
+			},
+			"kinds": {"corrupt": "loop with the cast pool, darker effect", "focus": "kneeling loop over the item", "pray": "kneeling: m2m_human_addon:Meditate", "search": "kneeling, hands on the ground: kevin_crafting Gathering", "track": "crouched: ual1:Crouch_Idle"}
+		},
+		"bash": {
+			"title": "Bash (a delayed attack)",
+			"kind": "process",
+			"trigger": "Combat.Event kind bash: no phase = landed (the target floored), phase dodged = failed (the basher falls), recovered = the victim up again; no start line for the player's own bash",
+			"any": {"start": [{"clip": "ual2:Shield_Dash", "to": 0.3, "note": "the wind-up, held"}], "once": ["ual2:Shield_Dash", "m2m_human_mocap:Kick_Breach"],
+				"finish": ["ual2:Shield_Dash"], "fail": ["ual2:Hit_Knockback"]},
+			"shield": {"once": ["ual2:Shield_Dash", "kevin_melee:{s} AttackShield01"]},
+			"unarmed": {"once": ["ual2:Shield_Dash", {"clip": "kaykit:Unarmed_Melee_Attack_Kick", "who": "mob"}]}
+		},
+		"backstab": {
+			"title": "Backstab (and other sneak attacks)",
+			"kind": "process",
+			"trigger": "Combat.Event kind backstab: attempt ('You begin to move silently to the back of your victim...' / 'X tries to sneak behind you!') = start, no phase = the stab, failed (detail sensed/caught), refused",
+			"armed": {"start": ["ual1:Crouch_Idle"], "finish": ["ual2:Sword_Dash"], "fail": [{"clip": "ual2:Sword_Dash", "note": "followed by the stumble"}]},
+			"one_handed_thrust": {"finish": ["ual2:Sword_Dash"]},
+			"gap": "no stab-in-the-back clip (a two-handed downward stab from behind); Sword_Dash is a lunge"
+		},
+		"kick": {
+			"title": "Kick, trip and other bare moves",
+			"kind": "once",
+			"trigger": "a blow with verb kick (natural class); trip is not parsed",
+			"unarmed": {"once": ["m2m_human_mocap:Kick_Breach", {"clip": "kaykit:Unarmed_Melee_Attack_Kick", "who": "mob"}]},
+			"armed": {"once": ["m2m_human_mocap:Kick_Breach"]}
+		},
+		"rescue": {
+			"title": "Rescue: stepping between",
+			"kind": "once",
+			"trigger": "Combat.Event kind rescue (no phase = made, failed, refused)",
+			"any": {"once": ["ual2:Shield_Dash", "ual1:Push"]}
+		},
+		"flee": {
+			"title": "Fleeing, and failing to",
+			"kind": "once",
+			"trigger": "Combat.Event kind flee: attempt, failed, escaped (detail the direction)",
+			"any": {"once": ["ual1:Sprint"], "fail": ["ual2:Idle_No"]}
+		},
+		"draw": {
+			"title": "Wielding and putting away a weapon",
+			"kind": "once",
+			"trigger": "wield/remove lines (the player's own; mobs when seen)",
+			"armed": {"draw": ["kevin_throwing:{s} UnsheatheHips01_R", "kevin_archer:{s} UnsheatheBack01_R", "ual1:Interact"],
+				"sheathe": ["kevin_throwing:{s} SheatheHips01_R", "kevin_archer:{s} SheatheBack01_R", "ual1:Interact"]},
+			"two_handed": {"draw": ["kevin_archer:{s} UnsheatheBack02_R"], "sheathe": ["kevin_archer:{s} SheatheBack02_R"]},
+			"bow": {"draw": ["kevin_archer:{s} UnsheatheBack01_L"], "sheathe": ["kevin_archer:{s} SheatheBack01_L"]}
+		},
+		"sneak": {
+			"title": "Sneaking",
+			"kind": "loop",
+			"trigger": "GMCP Char.Vitals.sneak (the player); others only as 'X leaves east sneaking.' in a move_out",
+			"any": {"move": ["m2m_human_addon:Walk_Stealth", "ual1:Crouch_Fwd", {"clip": "kaykit_medium_movementadvanced:Sneaking", "who": "mob"}],
+				"hurry": ["m2m_human_addon:Run_Stealth"], "loop": ["ual1:Crouch_Idle", "m2m_human_base:Crouch_Idle"]},
+			"races": {"hobbit": {"any": {"move": ["m2m_human_addon:Run_Stealth", "m2m_human_addon:Walk_Stealth"]}}},
+			"note": "Armed and unarmed alike: none of the sneaks holds a weapon pose (gap, minor)."
+		},
+		"hide": {
+			"title": "Hiding",
+			"kind": "loop",
+			"trigger": "hide lines",
+			"any": {"start": [{"clip": "ual1:Crouch_Idle", "to": 0.5}], "loop": ["ual1:Crouch_Idle"]}
+		},
+		"climb": {
+			"title": "Climbing: ladders, ropes, walls",
+			"kind": "process",
+			"trigger": "GMCP Char.Vitals.climb mode and a move along a climb exit (MMapper exit flag, the room's words: ladder, rope, cliff); refused climb-failed ('You failed to climb there and fall down') = fail; no start or end event",
+			"ladder": {"start": [{"clip": "m2m_human_addon:Climb Ladder", "to": 0.6}], "loop": ["m2m_human_addon:Climb Ladder"], "idle": ["m2m_human_addon:Ladder_Idle"], "finish": ["ual2:ClimbUp_1m"]},
+			"rope": {"loop": ["m2m_human_addon:Pipe Climb"], "finish": ["ual2:ClimbUp_1m"]},
+			"wall": {"loop": ["m2m_human_addon:Climb Wall"], "idle": ["m2m_human_addon:Ledge Hang"], "finish": ["ual2:ClimbUp_1m"]},
+			"any": {"fail": ["kevin_basic:{s} Fall01"]},
+			"note": "Armed and unarmed alike (a climber's hands are on the rungs; the game hides held weapons while climbing)."
+		},
+		"jump": {
+			"title": "Jumping across or down",
+			"kind": "process",
+			"trigger": "a jump exit or a move down with no climb",
+			"any": {"start": ["kevin_basic:{s} Jump01 - Begin", "ual1:Jump_Start"], "loop": ["ual1:Jump"], "finish": ["kevin_basic:{s} Jump01 - Land", "ual1:Jump_Land"], "once": ["kevin_basic:{s} Jump01", "m2m_human_addon:Jump_2"]}
+		},
+		"fall": {
+			"title": "Falling",
+			"kind": "process",
+			"trigger": "Combat.Event kind self, phase fell ('You lose your balance and fall!', detail earthquake); refused climb-failed; no fall-damage amount or pit/down-exit fall event",
+			"any": {"start": ["kevin_basic:{s} Fall01"], "loop": [{"clip": "ual1:Jump", "note": "the air pose"}],
+				"finish": ["m2m_human_addon:Land_Three_Point", "ual1:Jump_Land"], "fail": ["ual2:Hit_Knockback"]},
+			"note": "fail = a hard landing that floors the figure (knockdown); death by falling is the death pool."
+		},
+		"ride": {
+			"title": "Riding",
+			"kind": "loop",
+			"trigger": "GMCP Char.Vitals.ride/ridden, Room.Chars riding, Char.Followers ('You pick up X's reins, and start riding him.' / 'You stop riding X.') for mount and dismount; refused thrown floors the rider",
+			"any": {"loop": [{"clip": "grips:Pose_Ride", "note": "PoseLibrary's held pose, built at load"}],
+				"mount": [], "dismount": [], "attack": []},
+			"gap": "no mount or dismount clip, no mounted swing (the saddle keeps the legs, the arms play attack: SADDLE_ACTIONS)"
+		},
+		"swim": {
+			"title": "Swimming",
+			"kind": "loop",
+			"trigger": "the room's terrain (set_water); Char.Vitals.swim; refused swim, swim-failed, deep-water",
+			"any": {"loop": ["ual1:Swim_Idle"], "move": ["ual1:Swim_Fwd"]},
+			"gap": "no diving, drowning or climbing out of the water"
+		},
+		"mine": {
+			"title": "Mining and digging",
+			"kind": "process",
+			"trigger": "none: MMapper parses no mining or digging (data missing)",
+			"tool": {"start": [], "loop": ["kevin_crafting:{s} MiningOneHand01_R - Wall", "kevin_crafting:{s} MiningOneHand01_R - Ground"],
+				"finish": ["ual1:PickUp_Table"], "fail": ["ual2:Idle_No"]},
+			"dig": {"loop": [], "finish": ["kevin_crafting:{s} Gathering01"]},
+			"gap": "no shovel dig at all: KayKit's Digging and Pickaxing hold a tool, which the unarmed-mobs rule keeps out"
+		},
+		"chop": {
+			"title": "Chopping wood",
+			"kind": "loop",
+			"trigger": "none parsed yet",
+			"tool": {"loop": ["ual2:TreeChopping"]}
+		},
+		"gather": {
+			"title": "Gathering herbs, foraging, picking up from the ground",
+			"kind": "once",
+			"trigger": "get from the room, forage, herb lines",
+			"any": {"once": ["kevin_crafting:{s} Gathering01", "kevin_crafting:{s} Gathering02", "kevin_crafting:{s} Gathering03", "ual2:Farm_Harvest"]}
+		},
+		"loot": {
+			"title": "Looting a corpse or a container",
+			"kind": "process",
+			"trigger": "MMapper.Char.Command get (outcome) with Room.Contents / Room.Container / Char.Item; no start or end",
+			"any": {"start": [{"clip": "ual1:Fixing_Kneeling", "to": 0.8}], "loop": [{"clip": "ual1:Fixing_Kneeling", "from": 0.8, "to": 4.2}],
+				"once": ["ual1:PickUp_Table", "ual1:Interact", "kevin_crafting:{s} Gathering02"], "finish": [{"clip": "ual1:Fixing_Kneeling", "from": 4.2, "to": -1}]},
+			"chest": {"once": ["ual2:Chest_Open"]}
+		},
+		"door": {
+			"title": "Doors: open, close, lock, unlock, pick, break",
+			"kind": "once",
+			"trigger": "MMapper.Room.Door (open, closed, locked, iced, blocked, broken, molten; others' 'N opens the X'), Char.Command open/close outcomes; refused door-closed/ice. MUME has no delayed door and no pick start: heavy and pick are for a later MUME line or the player's own command",
+			"any": {"open": ["ual1:Interact", "ual1:PickUp_Table"], "close": ["ual1:Interact"],
+				"lock": [{"clip": "ual1:Interact", "note": "the key turned"}, {"clip": "kaykit_medium_general:Use_Item", "who": "mob"}],
+				"unlock": ["ual1:Interact"], "break": ["m2m_human_mocap:Kick_Breach", "ual2:Shield_Dash"]},
+			"heavy": {"start": [{"clip": "ual1:Push", "to": 0.6}], "loop": ["ual1:Push"], "finish": [{"clip": "ual1:Push", "from": 2.0, "to": -1}], "fail": ["ual2:Idle_No"]},
+			"pick": {"start": [{"clip": "ual1:Fixing_Kneeling", "to": 0.8}], "loop": [{"clip": "kaykit_medium_tools:Lockpicking", "who": "mob"}, {"clip": "ual1:Fixing_Kneeling", "from": 0.8, "to": 4.2}],
+				"finish": [{"clip": "ual1:Fixing_Kneeling", "from": 4.2, "to": -1}], "fail": ["ual2:Idle_No"]},
+			"gap": "no player lockpicking with fingers at the lock's height; no clip for a key turned"
+		},
+		"consume": {
+			"title": "Eating, drinking, quaffing, using an item",
+			"kind": "once",
+			"trigger": "eat/drink/quaff/recite lines",
+			"any": {"once": ["ual2:Consume", "m2m_human_addon:Consume Item"], "recite": ["kevin_spellcasting:{s} MagicAttackCall1H01_L - Cast"]}
+		},
+		"fish": {
+			"title": "Fishing",
+			"kind": "process",
+			"trigger": "none parsed yet",
+			"tool": {"start": ["kevin_crafting:{s} Fishing01 - Begin"], "loop": ["kevin_crafting:{s} Fishing01 - Loop"], "finish": ["kevin_crafting:{s} FishingPullOut01"], "fail": ["kevin_crafting:{s} Fishing01 - Stop"]}
+		},
+		"position": {
+			"title": "Sitting, resting, sleeping, kneeling, standing up",
+			"kind": "loop",
+			"trigger": "MUME's position word (POSES); the transitions are entity_view.gd's TRANSITIONS",
+			"any": {"sit": ["grips:Pose_Sit"], "rest": ["grips:Pose_Rest"], "sleep": ["grips:Pose_Lie"], "kneel": ["grips:Pose_Kneel"],
+				"get_up": ["ual2:LayToIdle"], "sit_down": ["ual1:Sitting_Enter"], "stand_up": ["ual1:Sitting_Exit"]},
+			"note": "The Pose_* clips are PoseLibrary's held poses, built at load, so they are not in the inventory."
+		},
+		"emote": {
+			"title": "Socials and moods",
+			"kind": "once",
+			"trigger": "socials (data/socials)",
+			"any": {"yes": ["ual2:Yes", "m2m_human_addon:Head Nod"], "no": ["ual2:Idle_No", "m2m_human_addon:Reject"], "wave": ["quaternius_people:Wave"],
+				"cheer": ["m2m_human_mocap:Cheer_One_arm", "m2m_human_addon:Victory Fist Pump"], "bow": ["m2m_human_addon:Bow"],
+				"salute": ["m2m_human_mocap:Salute"], "angry": ["m2m_human_addon:Angry", "m2m_human_mocap:Insult"], "greet": ["m2m_human_addon:Greeting"],
+				"shiver": ["m2m_human_addon:Shivering"], "talk": ["ual1:Idle_Talking", "kevin_basic:{s} Talk01"], "fidget": ["ual2:Idle_FoldArms", "kevin_archer:{s} Idle02", "kevin_archer:{s} Idle03"]},
+			"note": "Socials have their own table (data/socials); this only names the clips that fit."
+		},
+		"move": {
+			"title": "Walking, jogging, running",
+			"kind": "loop",
+			"trigger": "moves (MovementTiming)",
+			"any": {"walk": ["ual1:Walk", "kevin_basic:{s} Walk01_Forward"], "jog": ["ual1:Jog_Fwd", "kevin_basic:{s} Run01_Forward"], "run": ["ual1:Sprint", "kevin_basic:{s} Sprint01_Forward"],
+				"back": ["m2m_human_addon:Walk_Backwards", "kevin_basic:{s} Walk01_Backward"], "turn_left": ["kevin_basic:{s} Turn01_Left"], "turn_right": ["kevin_basic:{s} Turn01_Right"]},
+			"races": {"troll": {"any": {"walk": ["m2m_human_addon:Walk_Large"]}}},
+			"sexes": {"F": {"any": {"walk": ["m2m_human_addon:Walk_Female", "kevin_basic:F Walk01_Forward"], "jog": ["m2m_human_addon:Run_Female", "kevin_basic:F Run01_Forward"]}}}
+		},
+		"spawn": {
+			"title": "A mob rising or appearing (undead, summoned)",
+			"kind": "once",
+			"trigger": "'X rises from the ground', a summon's arrival line",
+			"any": {"once": ["m2m_human_addon:Zombie_Rise", {"clip": "kaykit_medium_special:Skeletons_Awaken_Floor", "who": "mob"}, {"clip": "kaykit_medium_general:Spawn_Ground", "who": "mob"}]},
+			"note": "Mob-only category."
+		},
+		"taunt": {
+			"title": "A mob's roar or taunt before or during a fight",
+			"kind": "once",
+			"trigger": "a mob's social or shout line; aggressive mobs entering",
+			"any": {"once": ["m2m_human_addon:Zombie Yell", "m2m_human_addon:Angry", {"clip": "kaykit_medium_special:Skeletons_Taunt", "who": "mob"}]}
+		},
+		"mob_special": {
+			"title": "A mob's special attack",
+			"kind": "once",
+			"trigger": "none per mob: blows with natural verbs (bite, sting, claw, gore, butt, maul, trample, burn, freeze, shock) and condition events (poison, web); data/mobs/mobs.json 'attacks' is only a damage category. Needs a per-mob specials table (FEAT.100)",
+			"own": {
+				"breath": ["own:Mithnaur_Tripo:FireBreath"], "breath_start": ["own:Mithnaur_Tripo:FireBreathStart"],
+				"wing": ["own:Mithnaur_Tripo:WingBuffet"], "tail": ["own:Mithnaur_Tripo:TailSweep", "own:Scaly_Tripo:TailSlap", "m2m_kaiju:Tail Attack"],
+				"web": ["own:Brood_Mother_Tripo:WebCast", "own:Frychra_Tripo:WebCast", "own:Mormaeg_Tripo:WebCast"],
+				"poison_bite": ["own:Brood_Mother_Tripo:PoisonBite", "own:Frychra_Tripo:PoisonBite", "own:Mormaeg_Tripo:PoisonBite"],
+				"rear": ["own:Brood_Mother_Tripo:RearUp", "m2m_horse:Rear"], "grab": ["own:Fornost_Cephalopod_Tripo:Grab"], "slam": ["own:Fornost_Cephalopod_Tripo:Slam"],
+				"claw": ["own:Scaly_Tripo:ClawRake"], "hiss": ["own:Scaly_Tripo:Hiss"], "roar": ["m2m_kaiju:Roar"], "howl": ["m2m_fox:Howl"]
+			},
+			"humanoid": {"stomp": ["m2m_human_addon:Attack_Ground_Pound"], "breath": [], "charge": ["ual2:Shield_Dash"]},
+			"note": "Own-rig clips play only on their body; another body of the kind falls back on its Attack."
+		}
+	}
+}

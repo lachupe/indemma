@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "implied",
+   "brief": "Smiling young girl about eight years old, brown braided hair, undyed linen smock over faded blue wool dress, bare feet, full body, neutral A-pose, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "undyed linen",
+    "faded blue",
+    "brown hair"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "young girl",
+    "names": [
+     "A young girl"
+    ],
+    "now": {
+     "archetype": "child",
+     "how": "name",
+     "model": "standout7/villager/Child.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A young girl is smiling at life."
+    ],
+    "zones": [
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A cheerful farm girl of about eight with braided hair. She wears a simple linen smock over a wool dress. The child model fits.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "43bc070f4bd9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young girl is smiling at life.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The child model matched by name is right for a smiling country girl."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-girl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young girl"
+ }
+}

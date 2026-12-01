@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A low stone landing slab for the edge of a stream or lake, made of three large flat grey stone slabs laid side by side to form one platform 2.5 m wide, 3 m deep and 0.4 m thick, with a squared kerb of stones along the back and the side edges, the water-side front edge worn and slightly chipped. A single rounded stone step at the front left. A little moss at the joints, no post, no boat, no rope, no water. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "Mannish, rural riverside",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.8 land shapes: a way meeting water at a bank; P1.7 section 2a (steps or ledge at high banks over water)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A flat made landing where a way reaches the water, so a bank exit has a place to step down to the water."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:landing-slab-water",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-landing-slab-water",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4e9-df76-7644-9660-e054926f361c",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2842868,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Landing_Slab_Water.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-landing-slab-water",
+   "md5": "fba7382ef7d1c13581eab4a5fdda540a",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good; a flat paved slab with kerb; 3171 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/landing-slab-water",
+   "sha256": "45dbe3a90ba2a3b0aebe52a18b72f840a64a4f117f635bde63ecb9cbd149bf3e",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

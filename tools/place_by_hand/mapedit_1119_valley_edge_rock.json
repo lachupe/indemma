@@ -1,0 +1,27 @@
+{
+ "name": "mapedit-1119-valley-edge-rock",
+ "who": "the user, 2026-11-18 (MAPEDIT.1014; pack-1119)",
+ "rooms": [
+  {
+   "room": "map:22650",
+   "frame": "",
+   "at": [
+    478.25,
+    -66.75,
+    1
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1014 (the user, 2026-11-18, at On Top of the Huge Rock 22650: \"This peak has to be moved a bit to the east, somehow. make it take a quarter of the room? ... place it to the east. There is a catch though, that the western part will have an up/down connection with the room to the east of this peak (its way down below) and the ledge has to work somehow\"): the rock (\"some twenty feet high, stands at the edge of the valley\", 9108; \"The sides of the rock are sheer except the western edge where descent seems possible\") a quarter of The Valley Edge 9108's cell, its north-east quarter (478.25,-66.75), a storey over it; 9108 keeps its whole cell, so its way up meets the rock's west side (the way down the rock) and its climb down east to Fertile Cove 9088 keeps the south half of its east side, beside the rock, not under it. Apply after mapedit_1119_valley_edge_perch.json (the perch turned down). Undo: drop this line"
+  }
+ ],
+ "watch": [
+  9108,
+  9088,
+  9107,
+  8877,
+  8875
+ ]
+}

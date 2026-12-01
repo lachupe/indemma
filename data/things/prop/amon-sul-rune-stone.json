@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A flat weathered grey standing stone slab lying slightly tilted on the ground: about 1.0 m long, 0.7 m wide and 0.25 m tall, an irregular pale grey stone with a nearly level top on which a few straight thin scratched marks are cut, as an old traveller's sign, a little moss at one edge, its bottom cut flat. The scratches are crude lines only: no readable letters, no glow, no gold, no decoration. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Weathertop Crown 4951",
+   "tool": "ChatGPT picture (the user, by hand, batch amon-sul 2026-11-07); Meshy image-to-3D (prop 1k / 2k)",
+   "when": "2026-11-07",
+   "why": "the Crown by the book (FEAT.137 T2)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:amon-sul-rune-stone",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-hedgerow-run-laid",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4fc-76c6-72a0-a8fa-aa0472336286",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "amon-sul-rune-stone",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b5bc-6f8f-700c-9346-e9eca295b451",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "amon-sul-rune-stone-2k",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b5c0-b36d-7060-969b-cb845113d3ad",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2733996,
+   "file": "model.glb",
+   "job": "next-hedgerow-run-laid",
+   "md5": "abae474acdd843578dfffebd56b6db85",
+   "verdict": "rejected",
+   "when": "2026-11-07",
+   "why": "1,000-triangle try: flat grey slab, the scratches and moss lost (stills); redone at 2,000, the first job is in keep/meshy/rejected/amon-sul-rune-stone-1k"
+  },
+  {
+   "by": "the models session (2026-11-07)",
+   "bytes": 2095312,
+   "file": "model.glb",
+   "job": "amon-sul-rune-stone",
+   "md5": "d5d79bead948e82ec64b4e2c12926b46",
+   "verdict": "rejected",
+   "when": "2026-11-07",
+   "why": "1,000-triangle try: flat grey slab, the scratches and moss lost (stills); redone at 2,000, the first job is in keep/meshy/rejected/amon-sul-rune-stone-1k"
+  },
+  {
+   "by": "the models session (2026-11-07)",
+   "bytes": 2315432,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-amonsul/Rune_Stone.glb",
+    "pack": "meshy-amonsul-batch-2026-11-07"
+   },
+   "job": "amon-sul-rune-stone-2k",
+   "md5": "a3aeb9a1d8bed74b43ed4f333eca9e5b",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "2,110 triangles; scratches and moss kept, as the picture (off-screen still); never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/hedgerow-run-laid",
+   "sha256": "7f1f5b67e8360be18818dd233415cac94c232fcabc14f6921564c8e965af57f6",
+   "when": "2026-11-07"
+  },
+  {
+   "batch": "amon-sul",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/amon-sul-rune-stone",
+   "sha256": "97612ffa7e2e44a6d62298a8414fe9194558083336c9252688128dfdcff01353",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

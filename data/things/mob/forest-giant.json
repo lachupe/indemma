@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "giant",
+   "basis": "implied",
+   "brief": "A huge man-shaped giant, full body, neutral A-pose, plain background. He is stooped and heavy-limbed with long arms and weathered bark-brown skin. His grey-brown hair and beard are tangled with leaves and moss. He wears crude stitched animal hides with a rope belt and has bare feet. He grips a rough club made from a tree branch. Low-poly, matte, earthy muted colours.",
+   "build": "huge",
+   "carries": [
+    "tree-branch club"
+   ],
+   "clips": [
+    "attack_smash",
+    "attack_stomp"
+   ],
+   "colours": [
+    "bark brown",
+    "moss green",
+    "weathered hide",
+    "grey-brown hair"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "His height is not given; 5 m is a guess."
+   ],
+   "fit": "new",
+   "height_m": 5.0,
+   "input": {
+    "key": "forest giant",
+    "names": [
+     "A forest giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "giant",
+    "room": [
+     "A giant form rustles among the trees."
+    ],
+    "zones": [
+     "Dunland",
+     "Southern Mirkwood",
+     "the Gladden Fields"
+    ]
+   },
+   "look": "A huge, rough man-shaped giant that lurks among the trees. His skin is weathered and bark-brown and his hair and beard are tangled, with leaves and moss caught in them. He is stooped, heavy-limbed and long-armed, dressed in crude hides and a belt of rope, and carries a rough tree-limb club.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f38c71854493",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A giant form rustles among the trees.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The thug model draws him at a man's size, which is far too small. The room line puts a giant form among the trees, so he is drawn as a rough wild giant of the woods."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:forest-giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "forest giant"
+ }
+}

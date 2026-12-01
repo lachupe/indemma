@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse laid flat, loose body, dusty pink cloth, a thin simple off-white embroidered band along each sleeve, matte woven texture, front view, plain light background.",
+   "category": "clothing",
+   "colours": [
+    "dusty pink",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "pink blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "pink"
+    ],
+    "names": [
+     "a pink blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain linen blouse with long sleeves and a loose body. It has simple stitched decorations, such as a thin embroidered band, along the sleeves. It is clean and new.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "76eaeb09b69e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says ordinary linen with a few simple decorations on the sleeves, and the name gives the pink colour, muted to suit the client's look. It is clothing, so no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink blouse"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A group of old laboratory vessels standing together on a plain background, side view: a long-necked clouded greenish glass alembic, two small round clay crucibles with soot-blackened rims, three plain glass beakers. Muted brown, pale green and grey.",
+   "category": "tool",
+   "colours": [
+    "pale green glass",
+    "earthen brown",
+    "soot black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the set comes in a box or case, so none is modelled."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three stone and two pounds"
+    },
+    "description": "This is a very valuable set of equipment used by the practitioners of alchemy and herb lore. A variety of alembics, crucibles and glassware beakers make this quite versatile.",
+    "key": "alchemical supplies",
+    "keywords": [
+     "supplies",
+     "alchemical",
+     "equipment"
+    ],
+    "names": [
+     "some alchemical supplies"
+    ],
+    "now": {},
+    "weight": 1936
+   },
+   "kit": "",
+   "look": "A grouped set of alchemist's gear: a long-necked glass alembic, two squat clay crucibles and several plain glass beakers. They stand together as one bundle. The glass is clouded and greenish, and the crucibles are stained dark from use.",
+   "material": [
+    "glass",
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aaf9895e4097",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A variety of alembics, crucibles and glassware beakers",
+   "shown": "not shown",
+   "size_m": [
+    0.5,
+    0.35,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text lists alembics, crucibles and glassware. It is a heavy set that stays packed, so it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:alchemical-supplies",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "alchemical supplies"
+ }
+}

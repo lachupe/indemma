@@ -1,0 +1,226 @@
+{
+ "prompt": "pr-1",
+ "place": "a-small-water-cave-6100644",
+ "space": "space:a-small-water-cave",
+ "bundle_hash": "fdba0d064fec",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A chain of dark, dripping natural water caves that one climbs up into from the Green River: past a snake-haunted cave and a hidden hole, west through bone-strewn snake lairs and a hands-and-knees crawl, behind a hidden boulder into the slimy small water caves. Near the far end a hidden passageway leads up into holes in a hillside, and a damp cave with a broken stone door leads down into the wrecked remains of a dwarven home.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2842892",
+   "name": "Inside a Large Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dark and damp inside this cave"
+  },
+  {
+   "key": "mume:5051453",
+   "name": "A Hole in the Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "natural hole in the wall of the cave"
+  },
+  {
+   "key": "mume:11597655",
+   "name": "In the Snake's Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a cave that goes on further"
+  },
+  {
+   "key": "mume:10015693",
+   "name": "A Snake Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a cave that goes on further"
+  },
+  {
+   "key": "mume:4807090",
+   "name": "In the Snake Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "from the cave ceiling above"
+  },
+  {
+   "key": "mume:3024335",
+   "name": "A Dark Snake's Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cave is filled with the"
+  },
+  {
+   "key": "mume:7686488",
+   "name": "A Small Snake's Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Going down to your hands and knees"
+  },
+  {
+   "key": "mume:5087845",
+   "name": "A Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The wet feel of the cave"
+  },
+  {
+   "key": "mume:13859438",
+   "name": "The Back of the Snake Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are in the back of a cave"
+  },
+  {
+   "key": "mume:14034818",
+   "name": "A Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "falling from the top of the cave"
+  },
+  {
+   "key": "mume:5234990",
+   "name": "Entrance to a Snake Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this is a water cave"
+  },
+  {
+   "key": "mume:16037036",
+   "name": "A Small Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are in a cave, it's walls"
+  },
+  {
+   "key": "mume:14702617",
+   "name": "Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Touching the sides of the cavern"
+  },
+  {
+   "key": "mume:6118619",
+   "name": "A Dark, Damp Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the cave is nothing"
+  },
+  {
+   "key": "mume:9672857",
+   "name": "A Small Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "drips from the ceiling falling onto your head"
+  },
+  {
+   "key": "mume:7654222",
+   "name": "A Small Water Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "losing its light from the above ground"
+  },
+  {
+   "key": "mume:10092406",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A smelly, damp cave lies dark here."
+  },
+  {
+   "key": "mume:11089859",
+   "name": "Devastated Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "at the entrance to the northern cave"
+  },
+  {
+   "key": "mume:8851671",
+   "name": "Among the Rubble",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "along the small clefts in the ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11089859",
+   "exit": "up",
+   "to": "mume:10092406",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A smelly, damp cave lies dark here.",
+   "What once must have been a dwarven home",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2842892",
+   "exit": "down",
+   "to": "Drifting in the Green River",
+   "what": "the cave's watery mouth, climbed up into from the river"
+  },
+  {
+   "room": "mume:7654222",
+   "exit": "up",
+   "to": "An Opening through the Hill",
+   "what": "a hidden passageway up into holes in a hillside"
+  }
+ ],
+ "doubts": [
+  "Neither Damp Cave nor Devastated Cave says how the way down between them goes (shaft, stair or slope) or how deep it is; it is written as a ladder-like drop of one storey by guess and a second look should check it in the game.",
+  "Devastated Cave and Among the Rubble are a ruined dwarven home with furniture and stone doors, written hewn although no text says the rock was cut; Damp Cave, with its broken stone door, is kept natural and may be hewn too.",
+  "Damp Cave, Devastated Cave and Among the Rubble read as a separate ruined dwarven dwelling rather than part of the snake water caves; check whether they should be their own nested space.",
+  "A Small Water Cave (mume:7654222) speaks of light from the above ground while it is DARK and NO_SUNDEATH; the drawing could show a faint glow from the hidden passage up to the hill, but it stays under rock.",
+  "Inside a Large Water Cave has water in it (a water moccasin below its surface) where the river comes in from below; the drawing should give it a pool at the way down to the river."
+ ]
+}

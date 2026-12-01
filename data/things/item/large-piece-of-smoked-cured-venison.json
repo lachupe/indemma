@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of salted smoked deer meat lying flat, side view, plain background. Irregular cut about 25 cm long, dry dark brown smoked crust lightly dusted with white salt, cut face showing lean dark red meat with little marbling. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dark red",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured venison",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "stag-meat",
+     "venison"
+    ],
+    "names": [
+     "a large piece of smoked, cured venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large lean slab of salted, smoked deer meat. The dry dark brown crust is lightly dusted with salt. The cut face shows dark red meat with little marbling.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9147b96a17c4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. Smoked and salted per the text; venison is lean dark meat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured venison"
+ }
+}

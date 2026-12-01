@@ -1,0 +1,130 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A cockroach, side view, plain background. Flat glossy dark chestnut-brown jointed chitin body, amber-brown wing cases, long thin antennae, six spiny black legs. Carries a small scrap in its jaws. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [
+    "scrap of debris"
+   ],
+   "clips": [
+    "scuttle",
+    "attack_bite",
+    "fly"
+   ],
+   "colours": [
+    "dark chestnut brown",
+    "amber brown",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.03,
+   "input": {
+    "key": "cockroach",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This true scavenger of organic material thrives in these surroundings. Its thick chitin-jointed body moves quickly\nalong any surface.",
+     "kind": "flying insect",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A cockroach",
+     "a cockroach"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A cockroach is scuttling across the floor carrying some debris."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Blue Mountains",
+     "the Gladden Fields",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A large brown cockroach with a flat, glossy, jointed chitin body and long twitching antennae. It has spiny legs and folded wing cases. It scuttles fast across floors and walls with a scrap of debris in its jaws.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cb47706e7f38",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its thick chitin-jointed body moves quickly along any surface.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only a silhouette exists today. The description gives a thick chitin-jointed body that moves quickly on any surface."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cockroach",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cockroach"
+ }
+}

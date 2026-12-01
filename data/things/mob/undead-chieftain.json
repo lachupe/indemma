@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "Tall broad ghostly warrior chieftain, pale sunken bearded face, old iron helm, corroded mail coat, heavy torn cloak, tarnished bronze neck ring, long sword gripped in hand, proud stance, pale grey tones, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "long sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "float"
+   ],
+   "colours": [
+    "ash grey",
+    "corroded iron",
+    "tarnished bronze",
+    "faded dark red"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Whether he was a man of Rhudaur or of Arnor is not said."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "undead chieftain",
+    "names": [
+     "An undead chieftain"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "standout7/undead/Zombie.glb"
+    },
+    "race": "undead",
+    "room": [
+     "The spirit of a mighty warrior greets you with an evil laughter."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ettenmoors"
+    ]
+   },
+   "look": "The spirit of a mighty warrior chieftain of old: tall and broad, with a pale, sunken, bearded face under an old iron helm. He wears corroded mail, a heavy torn cloak and a bronze torc, and grips a long sword. He stands proud, laughing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f4162d1161be",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The spirit of a mighty warrior greets you with an evil laughter.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line names a mighty warrior's spirit, not a rotting corpse, so the zombie is wrong; a hill-chief of Angmar's day fits the moors."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:undead-chieftain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "undead chieftain"
+ }
+}

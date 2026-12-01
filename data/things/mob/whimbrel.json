@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A wading shorebird standing in side view, long thin down-curved bill, striped head, speckled brown and white plumage with a pale belly, long grey legs, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck_probe",
+    "fly"
+   ],
+   "colours": [
+    "speckled brown",
+    "off-white",
+    "dark stripe brown",
+    "slate grey leg"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "whimbrel",
+    "names": [
+     "A whimbrel"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A speckled, brown and white bird with a long curved bill stands here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Gladden Fields",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A long-legged wading bird with a long, down-curved bill and a striped crown. Its plumage is speckled brown and white, paler on the belly. It stands alert on grey legs at the water's edge.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "43ca7c644864",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A speckled, brown and white bird with a long curved bill stands here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room gives the bird's speckled colouring and curved bill. Only a silhouette exists today, so it needs a new wader model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:whimbrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "whimbrel"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender pale man with pointed ears and shoulder-length golden hair, calm blue eyes, grey linen shirt and grey trousers, grey scarf, long forest green cloak, soft tan leather boots, grey leather belt with a small lantern and a knife, leather backpack, holding a grey book, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [
+    "grey leather-bound book",
+    "leather backpack",
+    "lantern on belt",
+    "hunting knife on belt"
+   ],
+   "clips": [
+    "read",
+    "attack_slash"
+   ],
+   "colours": [
+    "forest green",
+    "dove grey",
+    "pale gold hair",
+    "soft tan leather"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "The text does not say which elven kindred he belongs to; golden hair suggests Noldorin blood, but that is a guess."
+   ],
+   "fit": "new",
+   "height_m": 1.88,
+   "input": {
+    "key": "curifil",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Pale-skinned with shoulder-long golden hair this elf stands before you. His blue eyes are bright and keen, but there is\na distant look in them as if he is dreaming of days long gone.",
+     "gear": [
+      "a grey leather-bound book (held)",
+      "a grey shirt (worn on body)",
+      "a forest green cloak (worn about body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a grey scarf (worn around neck)",
+      "a ring (worn on finger)",
+      "a leather backpack (worn on back)",
+      "a grey leather belt (worn as belt)",
+      "a lantern (worn on belt)",
+      "a hunting knife (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "Curifil"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A slender, pale-skinned elf with shoulder-length golden hair, keen blue eyes and a distant, dreaming expression. He wears a grey shirt and trousers, a grey scarf, a forest-green cloak, soft leather boots and a grey belt with a lantern and a hunting knife hanging from it. He holds a grey leather-bound book and carries a leather backpack, like a wandering scholar rather than a warrior.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9431bcd1e799",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Pale-skinned with shoulder-long golden hair this elf stands before you.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description and gear give the whole outfit. The client shows him as a monk because of a name match, which is wrong for an elf, so he needs a new elf figure."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:curifil",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "curifil"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A chain mail hood standing upright, side view, plain background. Small fine interlinked rings of pale whitish grey metal covering the head and neck, with a face opening and a short cape over the shoulders. Matte finish, evenly made.",
+   "category": "helm",
+   "colours": [
+    "pale white-grey",
+    "matte silver-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The white metal is not named; it could be a rare or alloyed metal."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "excellent",
+     "weight_words": "six pounds"
+    },
+    "description": "This coif is made of small links of a white metal that look strong and durable. The coif will protect the head against most blows and does not hinder the wearer like a helmet would do.",
+    "identify": "chain mail armour",
+    "key": "white chain mail coif",
+    "keywords": [
+     "coif",
+     "chain",
+     "mail",
+     "white"
+    ],
+    "names": [
+     "a white chain mail coif"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 253
+   },
+   "kit": "",
+   "look": "A close-fitting hood of small, fine riveted rings that covers the head, neck and shoulders, leaving an opening for the face. The metal is a pale whitish grey. It is evenly made and new.",
+   "material": [
+    "white metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "47f2225ac719",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of small links of a white metal",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.25,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a coif of small links of a strong white metal."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-chain-mail-coif",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white chain mail coif"
+ }
+}

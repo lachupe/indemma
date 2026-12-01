@@ -1,0 +1,31 @@
+{
+ "name": "mapedit159-kizdin-stair",
+ "who": "the user, 2026-10-28",
+ "queries": [
+  {
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "box": [
+    24.0,
+    -41.0,
+    28.0,
+    -37.0
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:1",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "fields": {
+    "way_models": {
+     "up": "stair_flight_sandstone"
+    }
+   },
+   "evidence": "MAPEDIT.159 (the user, 2026-10-28, at Kizdin Crafts 1: \"Why is this room using stair with ruined look? This is a fully normal dwarven city, alive and kicking\"): the way up to Kizdin Crafts 69 (a slope in a city, stone) drew stair_flight_weathered, a broken-edged ruin, because pick_model() takes any of the untagged 'anywhere' flights by a hash of the room and direction when the words name none; the hand names the intact stair_flight_sandstone, the flight the other end (69, down) already draws, so the two ends agree and no ruin stands in a living dwarven hall. A hand fix for this one room, no new rule. Undo: drop this line (way_models up of mume:9982930) and the room draws as the hash picks (tools/place_by_hand/mapedit159_kizdin_stair.json)"
+  }
+ ],
+ "watch": [
+  1,
+  69
+ ]
+}

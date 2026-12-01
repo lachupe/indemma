@@ -1,0 +1,255 @@
+class_name AnsiText
+extends RefCounted
+
+# Converts the ANSI escape sequences MMapper forwards from MUME into BBCode for a
+# RichTextLabel. Only SGR (colour and intensity) is interpreted; every other escape
+# sequence is discarded rather than printed, so stray control codes cannot corrupt the
+# transcript.
+#
+# Colour state has to survive across chunks: MMapper delivers terminal output in pieces
+# that are not necessarily whole lines, and a colour opened in one chunk is routinely
+# closed in the next.
+
+const ESCAPE: String = ""
+
+const NORMAL: PackedStringArray = [
+	"#2e3436", "#cc0000", "#4e9a06", "#c4a000",
+	"#3465a4", "#75507b", "#06989a", "#d3d7cf",
+]
+const BRIGHT: PackedStringArray = [
+	"#555753", "#ef2929", "#8ae234", "#fce94f",
+	"#729fcf", "#ad7fa8", "#34e2e2", "#eeeeec",
+]
+
+var foreground: int = -1
+var background: int = -1
+var bold: bool = false
+
+func reset() -> void:
+	foreground = -1
+	background = -1
+	bold = false
+
+## Escapes BBCode markup so that game text containing brackets is shown verbatim.
+static func escape(text: String) -> String:
+	return text.replace("[", "[lb]")
+
+## The text with every escape sequence taken out, for keeping rather than for showing.
+static func strip(text: String) -> String:
+	var out: String = ""
+	var index: int = 0
+	while index < text.length():
+		if text[index] != ESCAPE:
+			out += text[index]
+			index += 1
+			continue
+		if index + 1 >= text.length() or text[index + 1] != "[":
+			index += 2
+			continue
+		index += 2
+		while index < text.length():
+			var code_point: int = text.unicode_at(index)
+			index += 1
+			if code_point >= 0x40 and code_point <= 0x7E:
+				break
+	return out
+
+## The text as a label outside the terminal shows it: every escape sequence taken out (CSI, OSC, a lone ESC), and
+## the colour codes whose ESC byte was already lost on the way ("[32m", "[0;32m", "[0m") with them. Only that
+## form goes: "[2] A gateguard" and "[West]" stay as they are.
+static func plain(text: String) -> String:
+	return scrub(text, false)
+
+## The text as BBCode in the terminal's own colours (NORMAL and BRIGHT, bold picking the bright one as Main does),
+## for a RichTextLabel outside the terminal: a tell looks as it does in the transcript. What cannot be shown
+## (cursor moves, OSC, a code that lost its ESC) is taken out; brackets in the text are escaped.
+static func coloured(text: String) -> String:
+	return AnsiText.new().to_bbcode(scrub(text, true))
+
+## The one colour of a line for a widget that shows only one ("#rrggbb"), as the terminal would draw the first
+## words that have a colour; "" where MUME gave the line none.
+static func dominant(text: String) -> String:
+	var state := AnsiText.new()
+	var kept: String = scrub(text, true)
+	var index: int = 0
+	while index < kept.length():
+		if kept[index] == ESCAPE:
+			index = state.consume_escape(kept, index)
+			continue
+		if kept.unicode_at(index) > 32 and not state.shade().is_empty():
+			return state.shade()
+		index += 1
+	return ""
+
+## `text` without what no widget shows. With `keep_sgr` the colour sequences (CSI ... m) stay for to_bbcode();
+## without it they go too. A bare "[<digits and ;>m" not behind an ESC is a colour code that lost its ESC.
+static func scrub(text: String, keep_sgr: bool) -> String:
+	var out: String = ""
+	var index: int = 0
+	var size: int = text.length()
+	while index < size:
+		var character: String = text[index]
+		if character == ESCAPE:
+			if index + 1 >= size:
+				break
+			var next: String = text[index + 1]
+			if next == "[":
+				var end: int = escape_end(text, index)
+				if keep_sgr and text[end - 1] == "m":
+					out += text.substr(index, end - index)
+				index = end
+			elif next == "]":
+				# OSC: to the bell, or to ESC \.
+				index += 2
+				while index < size:
+					if text.unicode_at(index) == 7:
+						index += 1
+						break
+					if text[index] == ESCAPE and index + 1 < size and text[index + 1] == "\\":
+						index += 2
+						break
+					index += 1
+			elif next == "(" or next == ")":
+				# A character set: ESC ( B.
+				index = mini(index + 3, size)
+			else:
+				# A lone ESC: only the byte goes, the text after it stays.
+				index += 1
+			continue
+		if character == "[":
+			var end: int = index + 1
+			while end < size and (text[end] == ";" or (text.unicode_at(end) >= 0x30 and text.unicode_at(end) <= 0x39)):
+				end += 1
+			if end > index + 1 and end < size and text[end] == "m":
+				index = end + 1
+				continue
+		out += character
+		index += 1
+	return out
+
+## The text with the blanks at either end of what it shows taken off, as strip_edges() does, and
+## every escape sequence kept: the colour MUME opens ahead of a line's first word, and the reset
+## after its last, belong to the line even where a newline or a space stands beside them.
+static func trim(text: String) -> String:
+	# Where each character that is shown stands; escape sequences are passed over.
+	var shown: PackedInt32Array = []
+	var index: int = 0
+	while index < text.length():
+		if text[index] == ESCAPE:
+			index = escape_end(text, index)
+		else:
+			shown.append(index)
+			index += 1
+	var first: int = 0
+	while first < shown.size() and text.unicode_at(shown[first]) <= 32:
+		first += 1
+	var last: int = shown.size() - 1
+	while last >= first and text.unicode_at(shown[last]) <= 32:
+		last -= 1
+	if first > last:
+		return ""
+	var out: String = ""
+	var next: int = 0
+	index = 0
+	while index < text.length():
+		if next < shown.size() and shown[next] == index:
+			if next >= first and next <= last:
+				out += text[index]
+			next += 1
+			index += 1
+		else:
+			var end: int = escape_end(text, index)
+			out += text.substr(index, end - index)
+			index = end
+	return out
+
+## Where the escape sequence beginning at `start` ends: past a CSI sequence's final byte, or past
+## the one character after an escape of any other kind.
+static func escape_end(text: String, start: int) -> int:
+	if start + 1 >= text.length() or text[start + 1] != "[":
+		return mini(start + 2, text.length())
+	var index: int = start + 2
+	while index < text.length():
+		var code_point: int = text.unicode_at(index)
+		index += 1
+		if code_point >= 0x40 and code_point <= 0x7E:
+			break
+	return index
+
+## Converts one chunk, continuing from the colour state left by the previous chunk.
+func to_bbcode(text: String) -> String:
+	var out: String = ""
+	var run: String = ""
+	var index: int = 0
+	while index < text.length():
+		if text[index] != ESCAPE:
+			run += text[index]
+			index += 1
+			continue
+		if not run.is_empty():
+			out += styled(run)
+			run = ""
+		index = consume_escape(text, index)
+	if not run.is_empty():
+		out += styled(run)
+	return out
+
+## Returns the index just past the escape sequence beginning at `start`.
+func consume_escape(text: String, start: int) -> int:
+	# Only CSI sequences carry SGR. Anything else is skipped without being displayed.
+	if start + 1 >= text.length() or text[start + 1] != "[":
+		return start + 2
+	var index: int = start + 2
+	var parameters: String = ""
+	while index < text.length():
+		var character: String = text[index]
+		index += 1
+		# A CSI sequence ends at the first byte in the range @ to ~.
+		var code_point: int = character.unicode_at(0)
+		if code_point >= 0x40 and code_point <= 0x7E:
+			if character == "m":
+				apply_sgr(parameters)
+			return index
+		parameters += character
+	return index
+
+func apply_sgr(parameters: String) -> void:
+	# A bare CSI m means the same as CSI 0 m.
+	var codes: PackedStringArray = parameters.split(";") if not parameters.is_empty() else PackedStringArray(["0"])
+	for code: String in codes:
+		var value: int = int(code) if code.is_valid_int() else 0
+		if value == 0:
+			reset()
+		elif value == 1:
+			bold = true
+		elif value == 22:
+			bold = false
+		elif value >= 30 and value <= 37:
+			foreground = value - 30
+		elif value == 39:
+			foreground = -1
+		elif value >= 40 and value <= 47:
+			background = value - 40
+		elif value == 49:
+			background = -1
+		elif value >= 90 and value <= 97:
+			foreground = value - 90
+			bold = true
+		elif value >= 100 and value <= 107:
+			background = value - 100
+
+## The colour the text has now, as the terminal draws it: bold picks the bright palette. "" for MUME's default.
+func shade() -> String:
+	if foreground < 0:
+		return ""
+	return (BRIGHT if bold else NORMAL)[foreground]
+
+func styled(run: String) -> String:
+	var body: String = escape(run)
+	if foreground >= 0:
+		body = "[color=%s]%s[/color]" % [shade(), body]
+	elif bold:
+		body = "[b]%s[/b]" % body
+	if background >= 0:
+		body = "[bgcolor=%s]%s[/bgcolor]" % [NORMAL[background], body]
+	return body

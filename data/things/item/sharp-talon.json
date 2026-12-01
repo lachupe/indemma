@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A severed large bird or beast foot lying flat, side view, plain background. Three or four long hooked dark grey horn claws spread from a scaly stump wrapped in rough hide. Claw tips stained with dried dark brown-red blood. Matte, rough surface.",
+   "category": "weapon",
+   "colours": [
+    "dark horn grey",
+    "dried-blood brown",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "beast",
+   "doubts": [
+    "It is unclear whether this is a single claw or a whole foot with several claws; the plural 'claws' suggests a foot."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "awful",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "average",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.1,
+    "description": "With its blood-stained claws, this talon can cause nasty wounds.",
+    "identify": "slashing weapon",
+    "key": "sharp talon",
+    "keywords": [
+     "talon",
+     "claw",
+     "sweapon"
+    ],
+    "names": [
+     "a sharp talon"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 102
+   },
+   "kit": "slash",
+   "look": "A severed beast's foot ending in several long, hooked claws, gripped by the stump. The claws are dark horn and crusted with dried blood. The stump is wrapped with hide.",
+   "material": [
+    "horn",
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e3274953f85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "With its blood-stained claws, this talon",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text speaks of a talon with blood-stained claws, a natural claw weapon that no kit covers. Its exact shape is inferred."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sharp-talon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sharp talon"
+ }
+}

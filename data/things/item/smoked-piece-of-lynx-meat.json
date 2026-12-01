@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single irregular flattened slab of smoked meat lying flat, firm dry dark tan outer surface, darker crisped edges, cut face showing pale reddish-brown grain, no bone, plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "pale reddish brown",
+    "dull amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of lynx meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "lynx-meat"
+    ],
+    "names": [
+     "a smoked piece of lynx meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A modest slab of smoked meat, irregular and somewhat flattened, with a dry firm skin. The outer surface is an even dark tan from wood smoke, with darker crisped edges. The cut faces show a pale reddish-brown grain.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "03f65ece78b5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.17,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a smoked cut with a dark tan surface. It is pack food, so no weapon kit applies and it needs a simple model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-lynx-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of lynx meat"
+ }
+}

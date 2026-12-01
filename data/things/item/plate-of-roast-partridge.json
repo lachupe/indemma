@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large oval clay plate seen from above at an angle, plain background. Half a small roast bird wrapped in strips of bacon, and two large baked potatoes topped with dollops of butter. Earthen brown plate.",
+   "category": "other",
+   "colours": [
+    "roast brown",
+    "bacon red-brown",
+    "pale butter yellow",
+    "earthen brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This young partridge was wrapped in layers of streaky bacon, then roasted whole. Half of it now takes up much of the space on a large oval plate, the other side of which is filled with two large baked potatoes, served with thick dollops of creamy butter.",
+    "identify": "food",
+    "key": "plate of roast partridge",
+    "keywords": [
+     "partridge",
+     "roast",
+     "plate",
+     "food"
+    ],
+    "names": [
+     "a plate of roast partridge"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A large oval plate holding half a roast partridge wrapped in streaky bacon. On the other side sit two large baked potatoes, each topped with a thick dollop of butter.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3f62ad221424",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped in layers of streaky bacon",
+   "shown": "not shown",
+   "size_m": [
+    0.38,
+    0.26,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives the half partridge wrapped in bacon and the buttered baked potatoes on an oval plate."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-roast-partridge",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of roast partridge"
+ }
+}

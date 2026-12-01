@@ -1,0 +1,4 @@
+# The release set of pack creatures_stock (FEAT.440, ADR 0196): files of the library pack that a release holds, one a
+# line, relative to assets/creatures_stock/. Their .import and the folders' READMEs and licences go with them.
+# Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
+# drawn. tools/asset_census.py check fails on a used file missing here.

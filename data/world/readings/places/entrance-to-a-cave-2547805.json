@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-to-a-cave-2547805",
+ "space": "space:entrance-to-a-cave",
+ "bundle_hash": "c05f450d5c69",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A cave in the side of a mountain, off a path that winds along a steep drop. Its claw-marked front gives shelter from the wind, a stinking middle cave strewn with chewed bones lies east of it, and the trolls live at the back to the south, where the walls were torn out of the rock by their hands.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:6226422",
+   "name": "Entrance to a Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cave offers you respite from"
+  },
+  {
+   "key": "mume:3061675",
+   "name": "Inside the Smelly Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave extends to the south"
+  },
+  {
+   "key": "mume:13844617",
+   "name": "Back of the Smelly Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hewn out of the rock with"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The cave extends to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6226422",
+   "exit": "west",
+   "to": "On the Side of a Mountain",
+   "what": "a cave mouth yawning in the mountainside east of the path"
+  }
+ ],
+ "doubts": [
+  "No sun flag is set on any of the three; under rock by their words.",
+  "The front cave's 'claw marks of some very large animal' are marks on the walls, not said to have made the cave: natural is read there and `hewn` only for the back, whose walls 'look like they have been hewn out of the rock with the bare hands'."
+ ]
+}

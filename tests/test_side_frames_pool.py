@@ -1,0 +1,39 @@
+"""bake/side_frames.py renumber_looks(): a storey laid in a pool worker numbers its kit looks in its own list; the parent moves them into the
+process's list in the storey's order of first use, as laying one storey after another would, and leaves other pieces' colours alone."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake import side_frames as sf, side_kits as sk  # noqa: E402
+
+
+class P:
+    def __init__(self, mesh, tint):
+        self.mesh, self.tint = mesh, tint
+
+
+class RenumberLooks(unittest.TestCase):
+    def setUp(self):
+        self.saved = list(sk.LOOKS)
+        sk.LOOKS[:] = []
+        self.a = sk.look_of(["stone", 0.5, "", [1.0, 1.0, 1.0]])
+
+    def tearDown(self):
+        sk.LOOKS[:] = self.saved
+
+    def test_kit_pieces_move_into_the_process_list(self):
+        own = [["moss", 0.2, "", [1.0, 1.0, 1.0]], ["stone", 0.5, "", [1.0, 1.0, 1.0]]]      # the worker's list: moss first, then stone
+        shared = P("kit:cavekit/wall", (0 << 8) | 3)
+        result = {"pieces": {"k1": [shared, P("kit:cavekit/wall:m", (1 << 8) | 2)], "k2": [P("boulder", 0x6b5a45)]}, "held": {"k3": [shared]}}
+        sf.renumber_looks(result, own)
+        moss = sk.LOOKS.index(own[0])
+        self.assertEqual(moss, 1)                              # new to the process: appended after its looks
+        self.assertEqual(shared.tint, (moss << 8) | 3)         # a piece held twice is moved once
+        self.assertEqual(result["pieces"]["k1"][1].tint, (self.a << 8) | 2)
+        self.assertEqual(result["pieces"]["k2"][0].tint, 0x6b5a45)      # not a kit piece: its rgb
+
+
+if __name__ == "__main__":
+    unittest.main()

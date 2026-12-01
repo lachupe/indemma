@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "decaying-building-14403393",
+ "space": "space:decaying-building",
+ "bundle_hash": "38bf9b62f9e5",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A long-abandoned stone building at the end of the road by the Glanduin, entered from the east through a doorless arch, its wooden parts rotted away. A broken dark-wood staircase on its west side is climbed to the top of the crumbling tower above it, about twenty feet high, an open lookout over the river, the lake to the east and the swamp to the west.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:591037",
+   "name": "Decaying Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered a decaying building."
+  },
+  {
+   "key": "mume:3531715",
+   "name": "Crumbling Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "no big obstacles around to obstruct the view"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:591037",
+   "exit": "up",
+   "to": "mume:3531715",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the crumbling tower that rises above you"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the crumbling tower that rises above you",
+   "It is only about twenty feet high"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:591037",
+   "exit": "east",
+   "to": "End of Road",
+   "what": "a big doorless arch in the east wall onto the road's end"
+  }
+ ],
+ "doubts": [
+  "The Crumbling Tower is terrain INDOORS with no sun flag, but its text reads as an open lookout with a wide view; it is drawn under the sky here, and a second look in the game (sun flag) should confirm the top is unroofed.",
+  "The tower top is about twenty feet up, two storeys rather than one; the rise is written storey and may want deep or a taller drawing.",
+  "The staircase stands at the west side of the building and its top part is missing, so the tower may rise over the west end rather than the middle; nobody gives the side and the bearing is left open."
+ ]
+}

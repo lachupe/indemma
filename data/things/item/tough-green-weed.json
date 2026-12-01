@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small green plant with a thick stem, a few leaves covered in small hooked burrs, and one small five-petalled yellow flower on top, upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "pale green",
+    "yellow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is small, but contains a thick stem. On its leaves are small burrs which stick to clothing and fur. At the top is a small flower with five yellow petals.",
+    "identify": "plant",
+    "key": "tough green weed",
+    "keywords": [
+     "weed",
+     "tough"
+    ],
+    "names": [
+     "a tough green weed"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A small plant with a thick green stem and a few leaves covered in small hooked burrs. At the top is a single small flower with five yellow petals.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df85f9cb0bd4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small flower with five yellow petals",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick stem, burred leaves and a five-petalled yellow flower. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tough-green-weed",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tough green weed"
+ }
+}

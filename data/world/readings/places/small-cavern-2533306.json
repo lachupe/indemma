@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "small-cavern-2533306",
+ "space": "space:small-cavern-3",
+ "bundle_hash": "723ffad14c26",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two small orc-dug caves cut into the wall of a canyon: a guard cavern behind a hidden rockwall door off the Canyon Floor, with a door up to the Cracked Plains above, and a cold sleeping chamber east of it where an orc shaman sleeps. A walker comes in through the secret door from the canyon or down from the plains, finds the guards' cavern and steps east into the shaman's chamber, a dead end.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:660182",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cut out of the rock of the"
+  },
+  {
+   "key": "mume:5744343",
+   "name": "Sleeping Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this rough cave is a work of"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "In the eastern wall there is a small opening"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:660182",
+   "exit": "north",
+   "to": "Canyon Floor",
+   "what": "a hidden door in the rockwall of the canyon"
+  },
+  {
+   "room": "mume:660182",
+   "exit": "up",
+   "to": "The Cracked Plains",
+   "what": "a door up through a crack in the plains above"
+  }
+ ],
+ "doubts": [
+  "The way up to The Cracked Plains is only a door exit with no word in either text of a shaft or a ladder; a second look should check how the cavern in the canyon wall reaches the plains above (a crack, a chimney) and how high it climbs.",
+  "The found layer notes the cavern opens onto a building because Canyon Floor is INDOORS terrain, but that room's text is an open canyon with the sky high above; the cave should be drawn into the canyon wall, not as a cellar of a house.",
+  "Both rooms read as hewn in haste (roughly cut, a work of haste and need), though the sleeping chamber's text also calls it a rough cave; if it is a natural hollow only widened, it could be natural."
+ ]
+}

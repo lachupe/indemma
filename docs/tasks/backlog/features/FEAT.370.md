@@ -1,0 +1,48 @@
+---
+id: "FEAT.370"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "hud"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.370 — Client language 5: place actions (room, mob, item) in the quick panel
+
+Area: hud
+Depends on: FEAT.366
+Owner: unassigned
+
+## Goal and scope
+
+Spec: [docs/tasks/client-language/spec.md](../../client-language/spec.md), "Slots and the quick panel". The user, 2026-11-27: "Enter some backway
+room where you have to do 'pull lever' to open exit ... or say 'open portcullis', or say 'citizenship' or some
+dialogs with mobs. This may be done as actions on rooms or mob or items and managed via the quick panel."
+
+- `#quick -room ID|-mob WORD|-item WORD LABEL=COMMAND` and `#unquick`: entries shown in the quick panel while their
+  room is the current one or their mob or item is present; a click runs the command; an entry can be bound.
+- Kept in the profile files and in a shared shipped file of place facts (facts about the game, not taste).
+- Replaces the ranked fight offers of `SmartPanel`/`QuickStrip` and `data/ui/smart_panel.json`.
+
+## Acceptance
+
+- Entering the room shows its entries, leaving hides them; a present mob or item shows its entries.
+- A click runs the entry's command; a binding to the same command shows its key on the entry.
+
+## Validation
+
+A quick panel smoke on a fixed room and fixed room contents; `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+Depends on FEAT.366 (selection) per Fable, 2026-11-27.
+
+## Handoff / resume
+
+Updated: 2026-11-27 (ticket written; Fable reviewed the drafts against main 398c9f104)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: claim after FEAT.366 lands
+Blockers / unverified: none

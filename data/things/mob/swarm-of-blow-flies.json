@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "Side view, plain background. A loose cloud swarm of many small flies with dull dark blue-green metallic bodies and clear wings, arranged in a rough sphere about a metre across, denser at the centre. Low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "sooty black",
+    "dull bottle green",
+    "dark blue-grey sheen"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "swarm of blow-flies",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see a dark, humming cloud of ugly blow-flies, looking for some carcass to put their maggots in. They emit an\naggressive, humming sound and start to circle around you.",
+     "kind": "team",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A swarm of blow-flies",
+     "a swarm of blow-flies"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "Some ugly blow-flies are buzzing around here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Troll Warrens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A dark, humming cloud of many small blow-flies with dull metallic blue-green bodies, drawn as a loose, shifting swarm about a metre across. It circles round its target rather than moving as one body.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2b28db551a4a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a dark, humming cloud of ugly blow-flies",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description is of a swarm, a dark humming cloud, which a single wasp model cannot show."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swarm-of-blow-flies",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swarm of blow-flies"
+ }
+}

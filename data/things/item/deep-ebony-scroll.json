@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tightly rolled scroll of rough woven fibre mottled black, grey and off-white, covered in thin spidery black handwriting, one large letter mark near the top, a round dull gold wax seal stamped with a small white hand at the middle. Object alone, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "charcoal black",
+    "ash grey",
+    "off-white",
+    "dim gold"
+   ],
+   "condition": "used",
+   "culture": "isengard",
+   "doubts": [
+    "The rune glows in the text but is modelled as plain ink, since the client adds glow itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "This tightly rolled scroll is woven of rough fibers covering the spectrum\nbetween black and white. Its outer side is densely inscribed with spidery\nrunes in deep ebony ink. A large glowing rune \"N\" is written on the top\nof the scroll. A golden seal imprinted with a white hand secures it along the\nmiddle.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "scroll",
+    "key": "deep ebony scroll",
+    "keywords": [
+     "scroll",
+     "deep",
+     "ebony",
+     "ebonyscroll"
+    ],
+    "names": [
+     "a deep ebony scroll"
+    ],
+    "now": {},
+    "type": "Scroll",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A tightly rolled scroll of rough woven fibre, mottled from black through grey to off-white. Its outside is covered in thin spidery black script, with a single large letter-rune near the top. A round gold-coloured seal stamped with a white hand holds it closed at the middle.",
+   "material": [
+    "fibre",
+    "ink",
+    "wax"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8e5cf2286190",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A golden seal imprinted with a white hand secures it along the middle.",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.035,
+    0.035
+   ],
+   "v": "iw-1",
+   "why": "The text describes rough fibres from black to white, spidery ebony runes and a golden seal with a white hand, which is the mark of Isengard. It stays in a pack, and the glow of the rune is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:deep-ebony-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "deep ebony scroll"
+ }
+}

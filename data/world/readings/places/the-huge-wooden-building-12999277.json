@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "the-huge-wooden-building-12999277",
+ "space": "space:the-huge-wooden-building",
+ "bundle_hash": "9ee5729f0364",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The huge wooden building of the orc camp on the hills, entered through a door from the camp to its north. Its western room is a disorganized, mostly empty shelter from the sun with a captain's equipment in a corner; east of it all inner walls have been torn down into one huge musty hall, a rotten corpse hanging from the ceiling, a chest and a sooty alcove in the walls.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:5438541",
+   "name": "The Huge Wooden Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "used more as a shelter"
+  },
+  {
+   "key": "mume:8996269",
+   "name": "The Huge Wooden Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a rotten corpse hanging from the ceiling"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "extending a fair distance to the east",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5438541",
+   "exit": "north",
+   "to": "Camp on the Hills",
+   "what": "a door in the building's north side onto the camp"
+  }
+ ],
+ "doubts": [
+  "Pandora puts both rooms at z -2, below the camp; the text gives no sign of being sunk into the hill, so a second look should check whether the building stands lower than the Camp on the Hills or Pandora's z is only its own order.",
+  "The building is named wooden but neither room describes its walls or roof; the drawing takes timber from the name alone."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single slab of raw red meat lying flat, fat-marbled, dark red flesh with white streaks, one edge covered by a strip of clean white fat, dark blood seeping at the cut, irregular butchered edges, plain background, side view",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "creamy white",
+    "deep maroon"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The shared text gives heron, a lean bird, a red marbled slab with a fat strip, which fits poorly but is what the game says."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This piece of fat-marbled, raw meat is dark-red in colour. One of the edges is covered with a strip of bright, clean white fat. Dark blood seeps through the tissue, indicating that the animal was recently butchered.",
+    "identify": "food",
+    "key": "piece of raw heron meat",
+    "keywords": [
+     "meat",
+     "raw",
+     "heron-meat"
+    ],
+    "names": [
+     "a piece of raw heron meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A thick slab of raw, fat-marbled meat, dark red, with irregular cut edges. One edge carries a clean strip of white fat. The surface is moist with dark blood seeping through.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2886b202485c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0040",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fat-marbled, raw meat is dark-red in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "Food stays in the pack, so no kit applies. The look follows the text's marbled dark-red meat with a white fat edge, at about 1.2 kg."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-raw-heron-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of raw heron meat"
+ }
+}

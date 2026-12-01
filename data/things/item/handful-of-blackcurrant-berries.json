@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small heap of tiny round blackcurrant berries, near black with a dull bloom, a few on thin green stems, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "blue-black",
+    "dark purple",
+    "green stem"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "These small, dark berries look very tasty.",
+    "identify": "food",
+    "key": "handful of blackcurrant berries",
+    "keywords": [
+     "berries",
+     "blackcurrant",
+     "currant",
+     "currants"
+    ],
+    "names": [
+     "a handful of blackcurrant berries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small handful of tiny round blackcurrants, near black with a dull bloom, a few still on thin stems.",
+   "material": [
+    "berries"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cabdba0f3265",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These small, dark berries",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text gives small dark berries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:handful-of-blackcurrant-berries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "handful of blackcurrant berries"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "guess",
+   "brief": "A dabbling duck in side view, mottled brown body, dark olive head, flat dull yellow bill, grey-white belly, orange-brown webbed feet, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "fly",
+    "quack"
+   ],
+   "colours": [
+    "mottled brown",
+    "dark olive head",
+    "dull yellow bill",
+    "grey-white belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "duck",
+    "names": [
+     "A duck"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A duck is here, quacking happily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Shire",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A plain dabbling duck with a mottled brown body, a darker head and a flat yellowish bill. It is cheerful and waddles or floats.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "83b9f9253459",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only a silhouette exists today; a common river duck suits the havens, the Shire and the Swanfleet."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:duck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "duck"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-stream-10909634",
+ "space": "space:underground-stream-4",
+ "bundle_hash": "6d1b5d2afa79",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hole worn in the bank of a calm river opens into a small mossy niche; behind a hidden mosswall a steep, almost vertical tunnel climbs down over rocky outcroppings like a stair to a small damp cavern. North of it an underground stream runs east under the river itself, fed by water pouring through the bulging ceiling, with a flooded stalactite cavern at its western head and a small dripping landing off its eastern end.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5250771",
+   "name": "A Hole in the Riverbank",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The riverbank has worn away to reveal"
+  },
+  {
+   "key": "mume:6454265",
+   "name": "A Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling above is beaded with"
+  },
+  {
+   "key": "mume:6533835",
+   "name": "Damp Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "From this small cavern there are"
+  },
+  {
+   "key": "mume:3722763",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the ceiling bulges\ndownward"
+  },
+  {
+   "key": "mume:76685",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a small opening in the rock wall"
+  },
+  {
+   "key": "mume:10444038",
+   "name": "Watery Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Large\nstalactites hang down from the ceiling"
+  },
+  {
+   "key": "mume:3211893",
+   "name": "A Small Landing",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "in\nthe roof of this small chamber"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6533835",
+   "exit": "up",
+   "to": "mume:6454265",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "another passage climbs almost\nvertically from here"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "another passage climbs almost\nvertically from here",
+   "Though it is almost vertical in places",
+   "the insistent flow of the river above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5250771",
+   "exit": "north",
+   "to": "Calm River",
+   "what": "a mossy hole worn into the riverbank, opening onto the river"
+  }
+ ],
+ "doubts": [
+  "The sloping tunnel is called both sloping and almost vertical, with outcroppings like a stair; I drew its way down as over (a steep shaft), but it could be drawn along a steep slope, and no text gives its side (MMapper's sheet puts the Damp Tunnel south-west of it).",
+  "How deep the stream level lies below the niche is left open: the climb is called almost vertical but not long; storey is a guess and it may be deeper, since the stream runs under the river bed.",
+  "The stream rooms run under the river (the river above, water pouring in through the ceiling); a second look should check that the drawing puts them under the Calm River's bed and not under dry ground beside it.",
+  "Underground Stream and the eastern stream room are WATER terrain under rock; they are drawn as water in a tunnel, not as open water, and the eastward outflow through a small opening in the rock wall has no exit, so the stream simply ends there."
+ ]
+}

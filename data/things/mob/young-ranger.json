@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A tall lean young man, full body, neutral A-pose, plain background. Dark hair, green hood, soft tan leather jerkin, black sleeves, moss green trousers, rigid brown leather boots, green leather belt with a small iron lantern, brown wool cloak, holding a single-edged steel sword. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "backsword",
+    "lantern"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "moss green",
+    "tan leather",
+    "earth brown",
+    "black",
+    "worn steel"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "young ranger",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "Although he seems to be a mere stripling, this young man is no less bold than his more fearsome elders. Until he is\nskilled enough to face fiercer opponents, he does his duty by guiding inexperienced travellers along the highways of\nMiddle-earth.",
+     "gear": [
+      "a backsword (wielded)",
+      "a green hood (worn on head)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a brown cloak (worn about body)",
+      "a black pair of sleeves (worn on arms)",
+      "a green pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a green leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a young ranger"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Ranger_Meshy.glb"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, lean youth of the Dúnedain with grey eyes and dark hair. He wears a green hood, a soft leather jerkin with black sleeves, green trousers, rigid leather boots and a green belt with a lantern hung on it, all under a brown cloak. He holds a backsword. He is bold and alert, a guide for travellers.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "26fb52cab66e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this young man is no less bold than his more fearsome elders",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The hand-chosen ranger model already fits, and the gear list confirms the green hood, brown cloak and backsword."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young ranger"
+ }
+}

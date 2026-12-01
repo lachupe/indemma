@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "entering-a-damp-chamber-6482875",
+ "space": "space:entering-a-damp-chamber",
+ "bundle_hash": "19ce2c093149",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An orc hovel dug half into the ground beside the Concealed Camp at the Anduin: through a small wooden gate a crude chamber of piled rocks and debris with a roaring fire, guarded by orcs of the Morgundul. Straight ahead a short slope leads down into filthy living quarters dug into the earth under the fields, and a flimsy ladder climbs through a hole in the rocky ceiling and a short tunnel to a crude watchtower, a walled ledge under a debris roof looking out over the lands.",
+ "kind": "hovel",
+ "rooms": [
+  {
+   "key": "mume:12811393",
+   "name": "Entering a Damp Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "serve as the needed shelter it was"
+  },
+  {
+   "key": "mume:6078405",
+   "name": "Filthy Living Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the protection from the fields above"
+  },
+  {
+   "key": "mume:8159981",
+   "name": "A Crude Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The ceiling consists of a sloping hoard"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12811393",
+   "exit": "up",
+   "to": "mume:8159981",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a flimsy ladder leads up through a"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "hole in the rocky ceiling",
+   "A ladder reaches from the chamber below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12811393",
+   "exit": "south",
+   "to": "Concealed Camp at the Anduin",
+   "what": "a small wooden gate into the hovel"
+  }
+ ],
+ "doubts": [
+  "The living quarters lie down a short slope from the entry chamber under the fields above; I kept them on level 0 as a step down, so check whether the drawing should sink them partly into the ground like a cellar under the hovel.",
+  "The living quarters are dug into the earth with stones and debris near the ceiling, between hewn and built; I wrote hewn, a second look may prefer built.",
+  "The watchtower is a walled ledge 'for watching the lands' with walls only a yard or two high, yet it is NO_SUNDEATH; the debris roof explains the flag, but check that the drawing gives it open sides under a roof rather than a closed room.",
+  "The ladder climbs 'several yards' through a narrow tunnel, so the rise may be more than a storey; MMapper draws the watchtower one cell east of the chamber, which the text does not give."
+ ]
+}

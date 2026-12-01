@@ -1,0 +1,45 @@
+{
+ "prompt": "pr-1",
+ "place": "end-of-the-ledge-12699848",
+ "space": "space:end-of-the-ledge",
+ "bundle_hash": "feccda8aa8a0",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "The dead end of a rock ledge on the south wall of a deep underground chasm, dry limestone with water splashing far below. One can only come back west along the ledge or climb down to the water at the bottom.",
+ "kind": "ledge",
+ "rooms": [
+  {
+   "key": "mume:3162265",
+   "name": "End of the Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ledge ends abruptly on the southern wall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": []
+ },
+ "openings": [
+  {
+   "room": "mume:3162265",
+   "exit": "west",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "the rest of the ledge along the wall of the Deep"
+  },
+  {
+   "room": "mume:3162265",
+   "exit": "down",
+   "to": "The Bottom of Theddin's Deep",
+   "what": "a climb down the chasm wall to the water below"
+  }
+ ],
+ "doubts": [
+  "The way down is a CLIMB to the bottom of the Deep, a storey or more, but its far room lies outside this place so no way row is written.",
+  "The terrain is INDOORS but the room is a ledge in an underground chasm; read as under rock, natural limestone, as the sun flag says."
+ ]
+}

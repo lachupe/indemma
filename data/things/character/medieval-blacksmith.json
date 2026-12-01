@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "character",
+ "id": "character:medieval-blacksmith",
+ "jobs": [
+  {
+   "at": "2026-10-10 11:15",
+   "credits": 5,
+   "job": "community-medieval-blacksmith",
+   "status": "SUCCEEDED",
+   "step": "rig",
+   "task": "01a12518-2ee6-7623-9cac-90262d7d6207",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the user (chose it)",
+   "bytes": 52357084,
+   "file": "Meshy_AI_Medieval_Blacksmith_i_1009223202_texture.glb",
+   "installed": {
+    "asset": "assets/creatures/meshy/Blacksmith_Medieval_Male_Meshy.glb",
+    "pack": "meshy-community-blacksmiths-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "47be6342d082524baf5d3dc3073d247e",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "the armourers of Bree, Fornost and Tharbad"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

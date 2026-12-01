@@ -1,0 +1,25 @@
+{
+ "name": "mapedit-225-old-outpost",
+ "who": "the screenshot check 2026-11-16 / the room's words (MAPEDIT.225)",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:1310",
+   "frame": "",
+   "fields": {
+    "place": {
+     "exit:down": {
+      "at": [
+       0.0,
+       4.5
+      ],
+      "facing": 180.0
+     }
+    }
+   },
+   "evidence": "MAPEDIT.225 (screenshot check 2026-11-16: \"1310's way down is a floor grate inside the room east of the middle\"): the way down from Old Outpost 1310 to Secret Way 1322 stands at the north side of the room, where its words put it (\"North is the highest point on the hills and in the face of the rock entry way is hewn leading down into darkness.\"), at the default way down's depth from the side (4.5 north of the middle) and the middle of the side, facing as the default (180). The way's kind (a climb, read from the words) is left as it is: a hewn way is a ticket of its own. Undo: drop this line (spec mapedit-225-old-outpost)"
+  }
+ ],
+ "spaces": {},
+ "watch": []
+}

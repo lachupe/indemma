@@ -1,0 +1,147 @@
+---
+id: "FEAT.113"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+legacy_id: "FEAT.113"
+owner: "unassigned"
+---
+
+# FEAT.113 — Bushes: the Kenney bushes replaced by the Meshy rustic set and the Quaternius megakit
+## Goal and scope
+
+The user, 2026-10-25, on a capture of a hedge gate (4590 north): "Our default bush or brush models are crap. ... It looks
+too shiny and too lowpoly for the picked style ... try to replace it." Then: "do not retire it completely yet. Can we
+replace bushes?" and "do the bush models over meshy anyways". Later: the Quaternius packs "should likely extend the lower
+tier graphics settings".
+
+Scope: the Kenney Nature Kit's bushes (plant_bush, plant_bushLarge, plant_bushSmall, plant_bushDetailed,
+plant_bushTriangle, 16-104 triangles, 0.2-0.36 native) under NatureKit's role names (callers unchanged), the hedgerow's
+masses (HEDGE_MASSES) and the pools that drew them. The Kenney kit stays for trees, rocks, grass, logs. Client only, no
+bake. Owned paths: src/runtime/rooms/nature_kit.gd (PIECES' bush roles, HEDGE_MASSES, bush_mesh()/with_lod()/clump_of()),
+src/runtime/ground/palette.gd + src/runtime/world/shaders/palette_cutout.gdshader (cut-out cards), tools/blender/bush_reduce.py,
+tools/bush_lineup.gd, assets/props/meshy-rustic-lod/, assets/nature/megakit-bushes/.
+
+## Acceptance
+
+- No Kenney bush is drawn anywhere (roles, hedgerows, bands, door leaves, portal thickets).
+- The full rustic mesh is drawn only near the camera; hedgerow masses, rows and Barrier detail Light draw reduced copies.
+- Triangles at a hedge side and a brush side within reason of before (numbers below); draws unchanged.
+
+## Validation
+
+`tools/quick_gate.sh barrier_preload_smoke borders_smoke growth_barrier_smoke growth_doors_smoke props_smoke
+variance_smoke graphics_settings_smoke` (GATE_JOBS=2): PASSED, 10 of 10, 2026-10-25 (log
+storage/tmp/indemma-gate-201554). growth_doors_smoke needed RoomDoors.hang_growth_leaves()' `most` 2.6 -> 3.4 in
+GrowthDoorway (the rustic masses are lower for their length; a leaf still stands at least 1.9). No map tier (package 8
+held the heavy slot).
+
+## Decisions and evidence
+
+**Lineup** (tools/bush_lineup.gd, off screen, eye level, palette as in rooms; storage/tmp/bushes/lineup/:
+bush-lineup-all-*.png every model, -raw own materials, bush-lineup-after-*.png the roles and masses):
+- Kenney: 16-104 triangles, flat faceted cards. Rustic A-F: 3,760-4,141 triangles (Godot's own import LOD stops at about
+  70 %: the UV seams), low wide mounds (height : length about 0.45). Wide 6,000, Double 6,000 (no import LOD).
+- Rustic Thorn Bush Dry (3,184): two crossed sticks and a tuft, not a thorn bush: not used (a Meshy gap below).
+- MegaKit Bush_Common (900): red autumn leaf cards, alpha-tested; Bush_Common_Flowers (1,368): green with mauve flowers,
+  good; Plant_1/_Big an agave, Plant_7 ground flowers, Fern_1 a palm-like fern: not Middle-earth bushes.
+- Ultimate Stylized Nature (Quaternius, CC0; keep/downloads/quaternius-ultimate-stylized-nature): Bush, Bush_Large,
+  Bush_Small and their _Flowers (190-480 triangles, flat colour, solid). Its glTF folder was still downloading and the FBX
+  and .blend need a Textures folder that was not there: converted they came out white (bush-lineup-all-5.png). Not wired;
+  the Light tier's candidates below.
+
+**Roles -> models** (NatureKit.PIECES; widths along the model's long side, z):
+
+| Role | Model | Drawn | Triangles (full / reduced / far) |
+|---|---|---|---|
+| plant (the leafy shrub) | Rustic_Bush_A | full + LODs | 4,141 / 800 / 240 |
+| bush | Rustic_Bush_B | full + LODs | 3,760 / 800 / 240 |
+| bush_small | Rustic_Bush_D | full + LODs | 3,772 / 800 / 240 |
+| bush_large | Rustic_Bush_Wide | full + LODs | 5,999 / 800 / 240 |
+| bush_triangle | Rustic_Bush_E | full + LODs | 4,079 / 800 / 240 |
+| bush_c, bush_f, bush_double (new) | Rustic C, F, Double | full + LODs | ~4,000-6,000 / 800 / 240 |
+| bush_dry, bush_dry_b, bush_thorn (new) | Rustic C, F, E, `albedo` d8c79a / cdb98f / a89a7c | reduced + far | 800 / 240 |
+| hedge_leaf_a-f, _wide, _double (new) | the rustic copies | reduced + far | 800 / 240 |
+| bush_flowering (new) | MegaKit Bush_Common_Flowers | as made, cut-out cards | 1,368 |
+| HEDGE_MASSES scrub/hedge/tall (12) | four copies of one rustic bush each (dry for bramble/thorn), stacked | mass + far mass | 3,200 / 960 |
+| HEDGE_MASSES wood_* (3) | their tree crowns only (the Kenney bushes taken out) | as before | as before |
+
+Pools: UNDERGROWTH.shrubs + bush_c, bush_f; new UNDERGROWTH.flowering (a meadow, TerrainDressing.dress_field() variant 1)
+and UNDERGROWTH.brush (dress_brush(): dry and thorny first); HEDGE_PLANTS, HEDGE_LEAFY, the "hedge" accent
+(RoomBorders.ACCENTS), BandGrowth.BAND_UNDERGROWTH and PortalIcon thickets take the reduced copies.
+
+Real sizes: entries carry the models' measured native sizes; callers still ask their own heights (a shrub thicket 0.75-1.35,
+a hedge 1.2-2.6). The rustic bushes are wider for their height than the Kenney ones (about 2.2 : 1 against 1.7 : 1), so a
+bush asked 1.2 m high stands 1.6-2.7 m long; the scatter's clearance (MAX_FOOTPRINT 2.6) turns the widest away. A role's
+stature (0.6 / 1.2 / 2 m) is not yet a field of its own: scale_for() would have to change for every caller.
+
+Matte: every bush draws through Palette.shade (palette.gdshader: ROUGHNESS 0.94, SPECULAR 0.15) with the Meshy normal map;
+the Kenney "shine" was its flat pale faces, which are gone. The MegaKit cards take Palette.CUTOUT_SHADER (both faces,
+alpha scissor at the source's cut-off), chosen in Palette.shade() for any source with an alpha scissor.
+
+**Levels of detail**: tools/blender/bush_reduce.py decimates each rustic bush to 800 (_Lod) and 240 (_Far) triangles,
+geometry only, in the source frame (assets/props/meshy-rustic-lod/, provenance meshy-rustic-bush-lods). NatureKit.with_lod()
+appends them to the full mesh as Godot LOD levels (key BUSH_LOD_ERROR 0.012 of the height, x3 for the next): a plant
+1.2 m high draws 4,141 triangles to 15 m, 800 from 20 m, 240 from 70 m (tools/bush_lineup.gd --lod, Forward+). Barrier
+detail Light makes every role its reduced copy (+ far level). A mass gets its far copies as its own LOD (clump_of(), FAR
+meta). BarrierPreload makes all of it on its worker (from_scene() -> bush_mesh(), making_entry() reads the setting first).
+
+**Triangles and draws** (world_capture eye views, 1600x900, desktop NVIDIA under xvfb; before = 8a8dc6ce6):
+
+| View | Renderer, detail | Before draws / tris | After draws / tris |
+|---|---|---|---|
+| gate 4590 north (hedge) | Forward+ full | 896 / 767 k | 927 / 991 k |
+| | Forward+ light | 896 / 766 k | 926 / 990 k |
+| | Mobile full | 801 / 767 k | 810 / 1,001 k |
+| | Mobile light | 800 / 766 k | 809 / 994 k |
+| Bree 117089 north (hedge side) | Forward+ full | 1,172 / 1,612 k | 1,164 / 1,835 k |
+| | Forward+ light | 1,157 / 1,612 k | 1,155 / 1,835 k |
+| | Mobile full / light | 1,523 / 1,612 k | 1,517 / 1,835 k |
+| brush 114041 north | Forward+ full | 1,942 / 5,162 k | 1,953 / 5,041 k |
+| | Forward+ light | 1,894 / 4,993 k | 1,903 / 4,951 k |
+| | Mobile full | 1,551 / 5,162 k | 1,563 / 5,041 k |
+| | Mobile light | 1,505 / 4,993 k | 1,516 / 4,951 k |
+
+Draws +0-3 %; triangles +14-30 % at hedge sides (the masses: 3,200 near against the Kenney masses' crowns), -1 to -2 % at
+the brush side. A first build without far copies stood at 1,426 k at the gate: the far levels took 435 k off. Light changes
+little now, since distance already picks the reduced copies; it matters near the camera.
+
+**Captures** (eye level, Forward+, before/after): storage/tmp/bushes/before/ and after/: gate4590-n/-ne, bree-117089-w/-n,
+brush-114041-n/-e, forest-114287-n/-s, meadow-2396-n/-e. 2396 turned out marshy (reeds, no shrub in view); 114287 and the
+brush views are dark woods where little of the bushes reads; the gate and Bree show the change.
+
+**Graphics tiers (proposal, the user 2026-10-25: the Quaternius packs "should likely extend the lower tier graphics
+settings")**:
+- Full (Forward+ Auto): the Meshy rustic bushes as wired here, full near / 800 / 240 by distance; later the new Meshy bushes.
+- Light (Mobile and Compatibility Auto, the laptop): now the rustic reduced copies (800 / 240). Proposed: the Ultimate
+  Stylized Nature bushes (190-480 triangles, flat colour, solid, no alpha test) once its glTF download and textures are in:
+  Bush -> bush, Bush_Small -> bush_small, Bush_Large -> bush_large / hedge leaves, *_Flowers -> bush_flowering (the MegaKit
+  cards cost alpha-test overdraw on a weak GPU). Mechanism ready: an entry's "light" path (making_entry()) would name the
+  Quaternius file instead of the reduced copy. Trees the same way later (the Stylized Tree pack).
+- Not proposed for Light: MegaKit Bush_Common (red cards, 900 triangles, alpha test).
+
+**Meshy** (the user: "do the bush models over meshy anyways"): not generated. No MESHY_API_KEY in this session's
+environment or ~/.claude.json, so the balance could not be read; the memory note says the credits reset about 11-06.
+Cost per model: a picture 3 credits + image-to-3D about 30 = about 33, plus the reduced copies (free, bush_reduce.py).
+The set that would fill the gaps, in order: (1) a dense field-hedge segment, 2 m high, 4 m long, closed at the foot
+(hawthorn/hazel, the masses' job today); (2) a hawthorn shrub in leaf, rounded, 2 m; (3) blackthorn/sloe, darker, denser,
+1.5 m; (4) a gorse/broom heath bush with yellow flowers, 1 m; (5) a dry thorn bramble tangle, low and wide, for brush and
+thorny sides (the rustic Thorn Bush Dry fails this). Muted earthy house style (tools/meshy/family.json), matte; each a
+reduced copy at 500-800. Paid steps wait for the user's go-ahead on the cost (AGENTS rule 8).
+
+## Handoff / resume
+
+Updated: 2026-10-25 (Europe)
+Commit: branch nature/bushes (see the report's SHA)
+Implemented: the roles, LODs, masses, cut-out palette, pools, provenance, store packs props + nature pushed.
+Validation: quick gate PASSED (named smokes above); captures and numbers above.
+Next action: the user's look at storage/tmp/bushes/; then the Ultimate Stylized Nature bushes as the Light tier once
+their textures are downloaded; Meshy set after the credit check.
+Blockers / unverified: Compatibility renderer not captured; the cut-out shader not in ShaderWarmup's / MapLighting.WARM_FIRST
+lists (first sight compiles it); imported rustic_bush_* props (data/props/imported_pieces.json, the `bush` prop kind) still
+draw the full mesh without LOD (install.py owns those entries); the laptop not measured.
+Proposed TODO / changelog text: Bushes: the Kenney bushes replaced by the Meshy rustic set (full near, 800/240-triangle
+copies by distance and for hedges) and a MegaKit flowering bush; Light tier proposal with Quaternius.
+
+The user, 2026-10-25, on the bush lineup (https://claude.ai/artifact/1TPr58cMbr76RjwN1rThgi): the MegaKit models (Bush_Common, Bush_Common_Flowers, Plant_1, Plant_1_Big, Plant_7, Plant_7_Big, Fern_1; also the rustic Thorn Dry in the same picture) "are ok"; "The rest is quite crappy. We need replacements and ok, this will be done on 6th (or 7th) of november." Next: Meshy bush prompts after the credits reset (about 2026-11-06).

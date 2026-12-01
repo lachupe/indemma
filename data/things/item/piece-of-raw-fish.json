@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slab of raw dark-red flesh marbled with thin white fat, with a strip of white fat along one edge, lying flat, side view, plain background. The surface is moist. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "white",
+    "deep crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Fish would usually be a pale or pink fillet with skin, not marbled red meat, so the shared text may be a placeholder."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This piece of fat-marbled, raw meat is dark-red in colour. One of the edges is covered with a strip of bright, clean white fat. Dark blood seeps through the tissue, indicating that the animal was recently butchered.",
+    "identify": "food",
+    "key": "piece of raw fish",
+    "keywords": [
+     "meat",
+     "raw",
+     "fish-meat",
+     "fish"
+    ],
+    "names": [
+     "a piece of raw fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A slab of raw, dark-red flesh marbled with fat, following the game's shared text. A strip of white fat runs along one edge. The surface is moist.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4ffd85797c13",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fat-marbled, raw meat is dark-red in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.13,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description, which wins over the name, is the generic red-meat text. The model follows it, and the item stays in the pack as food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-raw-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of raw fish"
+ }
+}

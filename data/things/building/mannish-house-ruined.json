@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A ruined Mannish village house of Eriador: a two-storey house 8 m wide and 6 m deep about 7 m tall with grey fieldstone ground-floor walls partly standing, the timber upper floor mostly collapsed leaving blackened beam stubs, half the steep roof fallen in with broken rafters and a few thatch remains, a stone chimney still standing at one gable, a doorway with the door gone, rubble and grass at the foot. Abandoned for years: no fire, no smoke, no people, no bright colours. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row building:mannish-house-ruined",
+   "tool": "Meshy text-to-image (nano-banana-2, 6 credits, the model maker, 2026-11-07: the user allowed it when no picture exists); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "top wanted piece of docs/model-requests.md (census 2026-11-01, importance by room counts)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:mannish-house-ruined",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 6,
+   "job": "things/building/mannish-house-ruined",
+   "model": "nano-banana-2",
+   "status": "SUCCEEDED",
+   "step": "text2image",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "p1-mannish-house-ruined",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b63a-42ff-7207-8795-c07fad9ca1bf",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2768424,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-p1/House_Ruined.glb",
+    "pack": "meshy-p1-batch-2026-11-07"
+   },
+   "job": "p1-mannish-house-ruined",
+   "md5": "a4c9dc6d43280fe751b9a6de8b811ac2",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; no defects seen; never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "meshy-p1",
+   "by": "meshy text-to-image (nano-banana-2)",
+   "id": "things/building/mannish-house-ruined",
+   "sha256": "ed35ced1f6c209a382d25865f3685ef2de443108b181dc18e61140d2a340f055",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Small irregular chunk of dark red raw game meat, surface lightly browned, traces of blood, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or did just brow from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of ibex meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "ibex-meat"
+    ],
+    "names": [
+     "a small piece of ibex meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small irregular lump of red game meat, browned on the surface with traces of blood.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "36c4e1a39758",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack; a simple bloody meat chunk is enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-ibex-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of ibex meat"
+ }
+}

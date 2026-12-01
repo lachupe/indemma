@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sturdy bed with a heavy frame of dark oak, thick square corner posts, a plain headboard and footboard, a plump off-white mattress and folded muted red-brown wool blankets on top. Side view at a slight angle, plain background.",
+   "category": "other",
+   "colours": [
+    "dark oak brown",
+    "off-white",
+    "muted red-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "A sturdy frame of solid oak supports the weight of a down-filled mattress that sits upon it, as well as any weary occupant within the comfortable blankets.",
+    "identify": "container",
+    "key": "sturdy bed",
+    "keywords": [
+     "bed",
+     "oak",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy bed"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 48532
+   },
+   "kit": "",
+   "look": "A heavy bed frame of solid oak with thick square posts, a plain headboard and footboard, and plank side rails. A plump down-filled mattress rests on it under folded wool blankets. It is simple, strong joinery, worn smooth at the edges.",
+   "material": [
+    "wood",
+    "linen",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "199d15ff462a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sturdy frame of solid oak supports the weight of a down-filled mattress",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    1.0,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text names the oak frame, the down mattress and the blankets. It is room furniture, far too heavy to carry, so the figure does not show it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-bed",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy bed"
+ }
+}

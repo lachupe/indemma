@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A slumped tree-giant shaped like a beech, sitting with its head bowed, full figure, side view, plain background. Smooth grey bark skin, long branch arms resting on its knees, a crown of bronze-green leaves, moss at the roots. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sit",
+    "weep"
+   ],
+   "colours": [
+    "smooth beech grey",
+    "bronze green",
+    "moss green",
+    "bark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 4.5,
+   "input": {
+    "key": "tall figure",
+    "names": [
+     "A tall figure"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "hand",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "room": [
+     "A tall figure, like that of a fine-looking beech tree, is slumped sadly here."
+    ],
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A grieving Ent shaped like a fine beech, with smooth grey bark and a crown of bronze-green leaves. It sits slumped, its head bowed. The treant model chosen by hand is kept, with a sitting pose added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b55a2fb0ba51",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "like that of a fine-looking beech tree, is slumped sadly here",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The model was chosen by hand and the beech-tree text agrees with it. It needs only a slumped sitting pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-figure",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall figure"
+ }
+}

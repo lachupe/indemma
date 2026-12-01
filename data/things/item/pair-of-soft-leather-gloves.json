@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of thin close-fitting leather gloves laid flat, top view, plain background. Slim fingers, short plain cuffs, fine soft leather, no padding or decoration. Dark brown leather.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)"
+    ],
+    "description": "These gloves have been fashioned from a delicate thin leather. They seem to offer little or no protection, save perhaps from the elements.",
+    "key": "pair of soft leather gloves",
+    "keywords": [
+     "gloves",
+     "leather",
+     "soft"
+    ],
+    "names": [
+     "a pair of soft leather gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of thin, close-fitting leather gloves with slim fingers and short cuffs. The fine leather is delicate and unpadded, and the gloves have no ornament. They show only slight wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "919d36e0e7a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned from a delicate thin leather",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes gloves of delicate thin leather that give little protection. The only carrier is an assassin, which fits a dark, close-fitting pair."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-soft-leather-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of soft leather gloves"
+ }
+}

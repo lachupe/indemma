@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Lean weathered hermit man, unkempt hair, scruffy beard, sun-browned face, shaggy cream goat-skin jacket with the hair outward, soft tan leather trousers, bare head, leather satchel on a strap at his hip, thin dagger in one hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "stiletto",
+    "leather satchel"
+   ],
+   "clips": [
+    "attack_stab",
+    "sit"
+   ],
+   "colours": [
+    "shaggy goat-hair cream",
+    "tan leather",
+    "weathered brown",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "goatherd",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "All alone without a human companion, the goatherd leads a hermit's life. The wind, sun and moon are his companions upon\nthese hills. Under stars he sits alone looking after his herd of goats. Aided by his valiant dog he ever fights against\nthe forces of nature. Solitude has made him a bit strange it seems.",
+     "gear": [
+      "a stiletto (wielded)",
+      "a leather satchel (held)",
+      "a goat skin jacket (worn on body)",
+      "a pair of soft leather trousers (worn on legs)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a goatherd"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A lean, sun-browned hermit of the hills with unkempt hair, a scruffy beard and a faraway, slightly odd look. He wears a shaggy goat-skin jacket over soft leather trousers and carries a leather satchel at his side, with a thin stiletto in his hand. The Adventurer body is kept, with the goat-skin jacket and satchel added and earth tones throughout.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d6305f2e4bba",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the goatherd leads a hermit's life",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His description and gear name the goat-skin jacket, leather trousers and satchel, and the Adventurer body fits a plain outdoorsman once it is re-dressed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:goatherd",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "goatherd"
+ }
+}

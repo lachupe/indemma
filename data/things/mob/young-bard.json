@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Slim young man, beardless, shoulder-length brown hair, russet wool tunic over cream shirt, brown breeches, travel boots, short brown cloak, holding a small wooden lyre, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [
+    "small wooden lyre"
+   ],
+   "clips": [
+    "play_instrument",
+    "sing"
+   ],
+   "colours": [
+    "russet wool",
+    "cream linen",
+    "earth brown",
+    "pale wood"
+   ],
+   "culture": "wanderer",
+   "doubts": [
+    "It is unclear where a mortal bard in Lorien comes from; plain travel dress avoids guessing a culture."
+   ],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "young bard",
+    "names": [
+     "A young bard"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A young bard is standing here, singing softly."
+    ],
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A slim young man with a beardless face and brown hair to the shoulders. He wears a plain wool tunic of russet over a cream shirt, brown breeches and travel boots, with a short cloak. He holds a small wooden lyre and sings softly. Use a slimmer civilian body than the Blacksmith and remove its apron and hammer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2e65eb5b808f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0023",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young bard is standing here, singing softly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A young man singing softly is a wandering minstrel, not a smith. A plain villager body with a lyre fits better than the Blacksmith model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-bard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young bard"
+ }
+}

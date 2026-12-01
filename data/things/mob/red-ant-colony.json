@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A small anthill mound of brown earth and pine needles, side view, plain background, with a few oversized rust-red ants crawling over it and around its base. Low-poly, one material per part, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "work",
+    "attack_bite"
+   ],
+   "colours": [
+    "rust red",
+    "earth brown",
+    "pine-needle tan",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "red ant colony",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A small colony of red ants is busy working at the construction of an anthill.",
+     "kind": "team",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A red ant colony",
+     "a red ant colony"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A colony of red ants is here. The ants seem to ignore you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A low mound of earth, pine needles and leaf bits with a cluster of rust-red ants swarming over it. It reads as one small group set on the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "de50e1236ec9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "busy working at the construction of an anthill",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description shows a small colony building an anthill. A mound with a few enlarged ants is the readable form, and today it has only a crawler silhouette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:red-ant-colony",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "red ant colony"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain metal eating spoon laid flat, top view, on a plain background. Slender straight handle and a shallow oval bowl. Dull grey metal with no engraving or decoration. Simple low-poly shape.",
+   "category": "tool",
+   "colours": [
+    "dull grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The metal is not named, so pewter is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven cook (elf)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "It is made of a plain metal, but looks durable. No designs or engravings mark it in any way; it is simply an eating utensil, nothing more.",
+    "key": "spoon",
+    "keywords": [
+     "spoon"
+    ],
+    "names": [
+     "a spoon"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A plain eating spoon of grey metal, with a slender handle and a shallow oval bowl. It has no designs or engravings. It is sturdy and simply made.",
+   "material": [
+    "pewter"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "938bbacebae2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a plain metal, but looks durable. No designs or engravings",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a plain, undecorated metal spoon. The elven cook who carries it suggests a slender make. It is a utensil kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spoon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spoon"
+ }
+}

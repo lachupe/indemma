@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver bracelet, upright, three-quarter view, plain background. Smooth band about two centimetres wide with fine interlaced line patterns inlaid flush into the surface. Pale silver with soft grey shading, gentle lustre, no gems, no scratches.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "soft grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The unusual quality of the metal may hint at mithril or elven make, but it is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A gleaming bracelet made of the truest silver offers no sign of age or damage. Intricate patterns are finely inlaid onto its otherwise flawless surface. Never hot or cold to the touch, it seems to possess a quality that distinguishes it from other metals.",
+    "key": "fine silver bracelet",
+    "keywords": [
+     "bracelet",
+     "silver"
+    ],
+    "names": [
+     "a fine silver bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A smooth, closed band of silver of modest width. Fine, intricate interlaced patterns are inlaid flush into its surface. It is unmarked and without dents, with a soft, quiet lustre rather than a bright shine.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2dd791dc4f4e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Intricate patterns are finely inlaid onto its otherwise flawless surface",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names true silver, flawless, with finely inlaid intricate patterns. It is worn jewellery, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-silver-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine silver bracelet"
+ }
+}

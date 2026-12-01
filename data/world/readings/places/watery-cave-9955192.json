@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "watery-cave-9955192",
+ "space": "space:watery-cave",
+ "bundle_hash": "497ad4e5a406",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A broad natural cavern eroded into a ridge in the Tower Hills, entered from the hills to the south and sloping quickly down northward over a slick floor until it vanishes into a dark pool. Diving into the pool leads down into a small flooded cave of stale water whose muddy bottom holds rotting cloth or leather and a half-buried skeleton.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8875448",
+   "name": "Watery Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A broad cavern has been eroded"
+  },
+  {
+   "key": "mume:6299171",
+   "name": "Underwater Grave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Dark, still water fills this small cave."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6299171",
+   "exit": "up",
+   "to": "mume:8875448",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "vanishes below the surface of a dark"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "vanishes below the surface of a dark",
+   "Dark, still water fills this small cave.",
+   "sloping quickly"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8875448",
+   "exit": "south",
+   "to": "Hills below a Ridge",
+   "what": "the cave mouth in the ridge's foot, opening south onto the hills"
+  }
+ ],
+ "doubts": [
+  "The cave's south exit carries a DOOR flag but neither room's text names a door or covering; a second look should check whether it is a hidden or blocked mouth (boulders, scree) or a mapping artefact.",
+  "The depth of the pool down to the Underwater Grave is not given; 'storey' is a guess, and the drawing should put the grave under the pool at the north, lower end of the Watery Cave, not to its east as MMapper's sheet draws it.",
+  "The Watery Cave itself slopes quickly downward to the north within one room; the drawing may want its floor tilted towards the pool rather than flat."
+ ]
+}

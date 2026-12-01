@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "A large lean wolf seen from the side, shaggy ragged near-black and smoke-grey fur, long low head, bared teeth, crouching stance, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "near-black",
+    "smoke grey",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The word demon may point to something more than a natural wolf, but the text gives no other shape."
+   ],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "demon wolf",
+    "names": [
+     "A demon wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A demon wolf lurks here, its dark form twisting and hiding its shape."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "A large, lean wolf with a ragged near-black coat that blurs its outline, and a long, low head. It moves in a crouch, skulking in the shadows. Recolour the Quaternius wolf to black-brown with shaggy, uneven fur. Model no glow or effects.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "58812273e729",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its dark form twisting and hiding its shape",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room describes a dark form that hides its shape: a black, shadowy wolf. The existing wolf body serves with a dark, ragged recolour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:demon-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/demon-wolf-model",
+   "sha256": "42d4b006e7e119888f147bd2e4e8a118bbcf0a77b845eb546960650dcd925811",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "demon wolf"
+ }
+}

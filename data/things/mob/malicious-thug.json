@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A heavy-set rough man, stubbled face, scowl, dirty brown wool tunic, patched leather jerkin, dark trousers, worn boots, wooden cudgel in his right hand. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "cudgel"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_punch"
+   ],
+   "colours": [
+    "dirty brown wool",
+    "worn leather",
+    "dark grey",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "malicious thug",
+    "names": [
+     "A malicious thug"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A malicious thug is here, threatening you."
+    ],
+    "zones": [
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A rough, heavy-set man of the roadside, unshaven, in a dirty brown wool tunic and patched leather jerkin. He carries a cudgel and stands leaning forward in a threatening way.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "41a8554e1548",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Thug model matches the name and the threatening room line; there is nothing more to go on."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:malicious-thug",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "malicious thug"
+ }
+}

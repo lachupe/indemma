@@ -1,0 +1,181 @@
+class_name SessionReaders
+extends RefCounted
+
+# The session's readers in one place (ARCH.5): a typed field for each reader of the session layer the explorer owns, the
+# one forget(reason) every one of them answers to, and the one clock they share. build() makes the whole set (the
+# composition root: MapExplorer's members are these objects), a bare SessionReaders.new() holds only the two item
+# readers a window needs and takes the rest as a test gives them. The contexts hand it out (`Contexts.session.readers`),
+# and SessionController asks it to forget instead of keeping a hand list. A reader that lives in a higher layer (the HUD's, the features') keeps its own `forget()` hook.
+
+## Why the readers forget: MMapper's link is down, or the character has left the game with the session up (rented,
+## quit, back at the menu, or MUME gone).
+const LINK_DOWN: String = "link-down"
+const LEFT_GAME: String = "left-game"
+## Pulled into the void (FEAT.195): out of its room, still in the game. Only the room's people and things go; the
+## vitals, the sheet, the modes, the group and what is carried stay true.
+const IN_VOID: String = "void"
+
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
+
+var room_chars: RoomChars = null
+var room_objects: GroundItems = null
+var vitals: CharVitals = null
+## The game's data as `$gmcp.` reads it (FEAT.369): every package's last payload, the merged ones from their readers.
+var gmcp: GmcpValues = GmcpValues.new()
+var char_sheet: CharSheet = null
+var char_modes: CharModes = null
+var skills: KnownSkills = null
+var group: GroupState = null
+var world_clock: WorldClock = null
+var weather: WeatherState = null
+## The client's own reads and the Log, and what the character can do now: their timing is the registry's too.
+var quiet: QuietRead = null
+var important_log: ImportantLog = null
+var transcript: TranscriptFilter = null
+var stat_request: CharStatRequest = null
+var actions: ActionModel = null
+## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
+var mob_db: MobDatabase = null
+var combat_feed: CombatFeed = null
+## What the character wears and carries (MMapper.Char), and what lies and stands in the room (MMapper.Room.Contents):
+## Nodes, made here once; the explorer lists them as features and puts them in the tree where their windows need them
+## (a bare registry frees the ones nobody adopted).
+var char_items: CharItemsScript = CharItemsScript.new()
+var room_contents: RoomContentsScript = RoomContentsScript.new()
+## The shared gear stats (data/items/item_stats.json), read the first time a window asks (stats()).
+var item_stats: ItemStats = null
+## The one item table (classifier()).
+var item_classifier: ItemClassifier = null
+## The doors (a world-layer Node, so only held as an Object here) and the trade: registered only for their timing; their
+## own forget hooks stay theirs.
+var doors: Object = null
+var trade: TradeState = null
+## The room a position's MUME id names in the loaded map (MapMatch, ADR 0169).
+var map_match: MapMatch = MapMatch.new()
+## The clock they share (use_clock()).
+var clock: SessionClock = SessionClock.new()
+
+## The whole set, each made here once: the session's composition root.
+static func build() -> SessionReaders:
+	var readers := SessionReaders.new()
+	readers.room_chars = RoomChars.new()
+	readers.room_objects = GroundItems.new()
+	readers.room_objects.fixed = FixedObjects.new()
+	readers.vitals = CharVitals.new()
+	var vitals: CharVitals = readers.vitals
+	readers.room_chars.name_source = func() -> String: return vitals.character
+	readers.char_sheet = CharSheet.new()
+	vitals.sheet = readers.char_sheet
+	readers.gmcp.holders[Protocol.CHAR_VITALS] = func() -> Dictionary: return vitals.vitals
+	readers.gmcp.holders[Protocol.CHAR_STATUS_VARS] = func() -> Dictionary: return vitals.status
+	readers.char_modes = CharModes.new()
+	readers.skills = KnownSkills.new()
+	readers.group = GroupState.new()
+	readers.world_clock = WorldClock.new()
+	readers.weather = WeatherState.new()
+	readers.quiet = QuietRead.new()
+	readers.important_log = ImportantLog.new()
+	readers.transcript = TranscriptFilter.new()
+	readers.stat_request = CharStatRequest.new()
+	readers.actions = ActionModel.new()
+	readers.mob_db = MobDatabase.new()
+	readers.combat_feed = CombatFeed.new()
+	readers.classifier()
+	return readers
+
+## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
+func members() -> Array[Object]:
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
+
+## Whether `reader` is one of these.
+func owns(reader: Object) -> bool:
+	return reader != null and members().has(reader)
+
+## Every reader reports empty, for `reason`. Nothing observed outlives the link or the character; the game's clock
+## and the weather go with the link only for the clock (while MMapper is attached it keeps the game's time whether
+## or not a character is in the game).
+func forget(reason: String) -> void:
+	if room_chars != null:
+		room_chars.apply_set([])
+	if room_objects != null:
+		room_objects.clear(true)
+	if reason == IN_VOID:
+		room_contents.forget()
+		return
+	gmcp.forget()
+	if vitals != null:
+		vitals.clear()
+	if char_sheet != null:
+		char_sheet.clear()
+	if char_modes != null:
+		char_modes.clear()
+	if skills != null:
+		skills.forget(reason)
+	if group != null:
+		group.clear()
+	if world_clock != null and reason == LINK_DOWN:
+		world_clock.clear()
+	if weather != null:
+		weather.clear()
+	char_items.forget()
+	room_contents.forget()
+
+## Puts `items` where the registry's own stood (a host that built its own, a test's).
+func use_char_items(items: CharItemsScript) -> void:
+	if items != char_items and is_instance_valid(char_items) and char_items.get_parent() == null:
+		char_items.free()
+	char_items = items
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		# Not members(): the script instance is going.
+		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
+		for node: Variant in held:
+			if is_instance_valid(node) and node is Node and (node as Node).get_parent() == null:
+				node.free()
+
+## The one ItemClassifier of the session: made the first time, then handed to everyone through the contexts.
+func classifier() -> ItemClassifier:
+	if item_classifier == null:
+		item_classifier = ItemClassifier.new()
+	return item_classifier
+
+## A table for a window built without a session (a test's, a probe's): the only other place one is made. A window in the
+## game gets `classifier()` of the registry when it mounts.
+static func bare_classifier() -> ItemClassifier:
+	return ItemClassifier.new()
+
+## The one ItemStats of the session: read from its file the first time, then handed to everyone.
+func stats() -> ItemStats:
+	if item_stats == null:
+		item_stats = ItemStats.loaded()
+	return item_stats
+
+## Hands `shared` (this one's, where none is given) to every reader with a timing.
+func use_clock(shared: SessionClock = null) -> void:
+	if shared != null:
+		clock = shared
+	if room_chars != null:
+		room_chars.clock = clock.seconds
+	if group != null:
+		group.following.clock = clock.seconds
+	if char_sheet != null:
+		char_sheet.clock = clock.seconds
+		char_sheet.affects.clock = clock.wall
+	if char_modes != null:
+		char_modes.clock = clock.seconds
+	if skills != null:
+		skills.clock = clock.seconds
+	if doors != null:
+		doors.set("clock", clock.msec)
+	if trade != null:
+		trade.clock = clock.seconds
+	if char_sheet != null:
+		char_sheet.needs.clock = clock.seconds
+	if quiet != null:
+		quiet.clock = clock.seconds
+	if important_log != null:
+		important_log.clock = clock.wall
+	if actions != null:
+		actions.clock = clock.seconds

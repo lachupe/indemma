@@ -1,0 +1,238 @@
+{
+ "prompt": "pr-1",
+ "place": "deep-corridor-within-the-mine-4528291",
+ "space": "space:deep-corridor-within-the-mine",
+ "bundle_hash": "02f66028202c",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "An abandoned Dwarven mine in the side of the Misty Mountains, entered under a cliff overhang. Finely hewn dusty tunnels lead to a wooden lift and to a ledge over a near-vertical natural fissure; both lead down to the deep corridors, where fresh pick marks, an iron door and a furnished chamber show someone has moved in. A flooded tunnel under the junction opens upwards into a brook.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:11712311",
+   "name": "A Dusty Mine Entrance",
+   "setting": "outdoor_level",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ground has been artificially levelled"
+  },
+  {
+   "key": "mume:11043512",
+   "name": "Dusty Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A tunnel hewed with great precision"
+  },
+  {
+   "key": "mume:13030630",
+   "name": "Dusty Intersection",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A stone ceiling curves gracefully overhead"
+  },
+  {
+   "key": "mume:4659826",
+   "name": "Dirty Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "once crafted with skill and persistence"
+  },
+  {
+   "key": "mume:11926033",
+   "name": "Before a Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "comes to a sudden stop on a ledge"
+  },
+  {
+   "key": "mume:10514322",
+   "name": "Inside a Wooden Lift",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This wooden lift"
+  },
+  {
+   "key": "mume:14158253",
+   "name": "Half-way Up a Natural Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a long natural fissure in the rock"
+  },
+  {
+   "key": "mume:6175451",
+   "name": "Deep Corridor within the Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "both sides of this tunnel"
+  },
+  {
+   "key": "mume:4843434",
+   "name": "At the Bottom of a Long Shaft",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "an almost vertical natural fissure"
+  },
+  {
+   "key": "mume:12243527",
+   "name": "Deep Corridor within the Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The Dwarven miners who carved these tunnels"
+  },
+  {
+   "key": "mume:11299632",
+   "name": "Mine Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the mining tunnels continue"
+  },
+  {
+   "key": "mume:1112788",
+   "name": "Smooth Black Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "unpolished stone and wooden props"
+  },
+  {
+   "key": "mume:4689100",
+   "name": "Muddy Dead-end",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this earthen tunnel"
+  },
+  {
+   "key": "mume:11795756",
+   "name": "Black Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Cut to a smooth chamber"
+  },
+  {
+   "key": "mume:14926900",
+   "name": "Dust-filled Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "gashes in the walls"
+  },
+  {
+   "key": "mume:8851705",
+   "name": "Cracked Dome",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "in the roof of this tunnel"
+  },
+  {
+   "key": "mume:12470365",
+   "name": "Dusty Corner",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ancient wooden supports"
+  },
+  {
+   "key": "mume:16485557",
+   "name": "A Flooded Mining Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Once this earthen tunnel was mined"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11926033",
+   "exit": "down",
+   "to": "mume:14158253",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "near vertical and very narrow"
+  },
+  {
+   "from": "mume:14158253",
+   "exit": "down",
+   "to": "mume:4843434",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "near sheer and almost impossible to climb"
+  },
+  {
+   "from": "mume:16485557",
+   "exit": "north",
+   "to": "mume:11299632",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the main tunnel leading upwards to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The smooth walls of the fissure are near vertical",
+   "Half-way Up a Natural Fissure",
+   "At the Bottom of a Long Shaft"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11712311",
+   "exit": "west",
+   "to": "Base of the Misty Mountains",
+   "what": "levelled ground under a low cliff overhang, the mine mouth"
+  },
+  {
+   "room": "mume:16485557",
+   "exit": "up",
+   "to": "Babbling Brook",
+   "what": "a hole in the roof of the flooded tunnel, up into a brook; nothing leads back in"
+  }
+ ],
+ "doubts": [
+  "Inside a Wooden Lift has no way up or down in the map: its two exits (south to the Dirty Tunnel above, west to the Deep Corridor below) are both flagged NO_MATCH, so the lift is one room that stands at either level. It is written on the upper level; no layer can say that it travels.",
+  "The lift is `under_rock` and `built` (oak planks in a shaft): a `masonry: worked` line would be wrong for it.",
+  "The Dust-filled Chamber, the Cracked Dome and the Dusty Corner are reached by no exit of the place and leave by one-way exits east (to the Smooth Black Tunnel and to the lift); they are written on the deep level by the first of those. MMapper draws them beside the upper tunnels.",
+  "A Flooded Mining Tunnel has no sun flag: under rock (an earthen tunnel with a roof), flooded."
+ ]
+}

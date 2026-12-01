@@ -1,0 +1,132 @@
+{
+ "prompt": "pr-1",
+ "place": "a-widening-ingress-2925739",
+ "space": "space:a-widening-ingress",
+ "bundle_hash": "bd21840d3a09",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A lair of caves and tunnels inside the hill of Dol Baran: from a claw-scarred earthen hollow in the south a walker passes through a widening feathered cave into a small cavern under wooden rafters, with a barred mining dead end to the west, then east along smoothly worn tunnels with a hermit's man-made side chamber and a rock-choked bird cave behind a hidden door, rising gently east and on through once-inhabited passages to the beamed hollow inside the hill, whose door opens up onto the top of Dol Baran. Everything is dark and under rock on one level.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11194413",
+   "name": "A Widening Ingress",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the floor of this section of cavern"
+  },
+  {
+   "key": "mume:16206625",
+   "name": "A Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "There are clearly wooden rafters"
+  },
+  {
+   "key": "mume:6068281",
+   "name": "Smoothly Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this section of the tunnel are quite smooth"
+  },
+  {
+   "key": "mume:1576816",
+   "name": "End of the Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel reveals many signs of mining"
+  },
+  {
+   "key": "mume:5464521",
+   "name": "Small Side Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small, side cavern is clearly man-made"
+  },
+  {
+   "key": "mume:12598365",
+   "name": "Transition",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling overhead is low, but"
+  },
+  {
+   "key": "mume:8932236",
+   "name": "Bird Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling in the cave is tall"
+  },
+  {
+   "key": "mume:5966551",
+   "name": "A Side Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The surface of the passage walls"
+  },
+  {
+   "key": "mume:11214810",
+   "name": "Smooth Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "sloped along the contours of the hill above"
+  },
+  {
+   "key": "mume:3132057",
+   "name": "Inside the Hill",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The interior of Dol Baran seems"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the ground slopes upwards towards a curve",
+   "The ground slopes downwards to the west."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11194413",
+   "exit": "south",
+   "to": "An Earthen Hollow",
+   "what": "a door back into the claw-scarred earthen hollow"
+  },
+  {
+   "room": "mume:3132057",
+   "exit": "up",
+   "to": "Atop Dol Baran",
+   "what": "a door up out of the hollowed hill onto its heather-covered crown"
+  }
+ ],
+ "doubts": [
+  "The Smoothly Worn Tunnel slopes up eastward and the Transition slopes down westward, so the eastern half lies somewhat higher than the caves in the west; no height is given, so all rooms are level 0 and the drawing may tilt the tunnel up to the east.",
+  "How far below the crown of Dol Baran the hollow Inside the Hill lies is not said; the depth of the door up is left open.",
+  "A Small Cavern and A Widening Ingress are written natural caves although they hold wooden rafters and a support beam; a second look should check whether these are worked chambers too.",
+  "The smooth western tunnels are written hewn because the Smooth Passage wonders who built the place, but smoothly worn walls could be natural; a second look could change them.",
+  "The Transition speaks of an entrance from the plains to the south, but its south exit leads to A Side Passage inside the hill; the opening it means may be the Earthen Hollow or one not mapped."
+ ]
+}

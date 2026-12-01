@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Original Indemma artwork, FEAT.27: sword for offensive equipment. -->
+  <path d="m9 13 8.5-9.5L21 3l-.5 3.5L11 15" fill="#e6d9b0" fill-opacity=".15" stroke="#e6d9b0" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#e6d9b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m11 13 7-7M6.5 10.5l7 7M8.5 15.5 5 19M7 14l3 3"/>
+    <circle cx="4.3" cy="19.7" r="1.6"/>
+  </g>
+</svg>

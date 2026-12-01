@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A small elderly plump man one metre tall, wrinkled round face, thin white curly hair, faded moss green waistcoat with dull brass buttons, off-white linen shirt, short brown wool jacket, brown breeches, bare large hairy feet, slightly stooped, leaning on a knotted wooden walking-stick. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "walking-stick"
+   ],
+   "clips": [
+    "lean",
+    "talk"
+   ],
+   "colours": [
+    "faded moss green",
+    "undyed linen",
+    "brown wool",
+    "dull brass",
+    "white hair"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "old hobbit",
+    "names": [
+     "An old hobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "An old hobbit, wrinkled with age and a bit pudgy, leans on a walking-stick."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road",
+     "the Shire"
+    ]
+   },
+   "look": "An elderly hobbit, wrinkled and a bit pudgy, with thin white curly hair and a kindly, lined round face. He wears a worn green waistcoat with brass buttons over a linen shirt, brown breeches and a short brown jacket, and his large hairy feet are bare and greyed. He leans on a knotted walking-stick, slightly stooped.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5ffdf145733a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old hobbit, wrinkled with age and a bit pudgy, leans on a walking-stick.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line gives wrinkles, pudginess and the walking-stick; the Blacksmith stand-in is a full-sized man and does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-hobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old hobbit"
+ }
+}

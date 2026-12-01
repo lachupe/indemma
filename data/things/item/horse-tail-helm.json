@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A conical metal helmet made of overlapping riveted plates and strips, side view, plain background. It has eye guards and a nose guard at the brow rim, and hammered ornament on the plates. A long white horsehair tail hangs from a socket at the peak. Dark grey iron, dull steel, off-white hair, scuffed and worn.",
+   "category": "helm",
+   "colours": [
+    "dark grey iron",
+    "dull steel",
+    "off-white horsehair"
+   ],
+   "condition": "worn",
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "worn",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "seven pounds"
+    },
+    "description": "Plates and strips of metal have been overlapped and cleverly riveted together forming this magnificent horse-tail crested helm. Eyes and nose guards extend from the rim of the helmet, which sits just at the brow. Hand-hammered decorations run over the metal plates, forming fine ornaments. From atop the helm flows a white horse-tail crest.",
+    "identify": "metal plate mail armour",
+    "key": "horse-tail helm",
+    "keywords": [
+     "helm",
+     "horse-tail",
+     "metal",
+     "helmet"
+    ],
+    "names": [
+     "a horse-tail helm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A conical helm built from overlapping metal plates and strips joined with rows of rivets. Spectacle-like eye guards and a nose guard hang from a rim that sits at the brow. Hand-hammered ornament runs over the plates. A long white horse-tail plume falls from a socket at the peak. It is seasoned and worn, with scuffed plates and a slightly yellowed tail.",
+   "material": [
+    "iron",
+    "steel",
+    "horsehair"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39a222520fd9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Plates and strips of metal have been overlapped and cleverly riveted together",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.24,
+    0.55
+   ],
+   "v": "iw-1",
+   "why": "The text gives riveted overlapping plates, eye and nose guards and a white horse-tail crest, which is a distinct Rohirric look. There is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:horse-tail-helm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "horse-tail helm"
+ }
+}

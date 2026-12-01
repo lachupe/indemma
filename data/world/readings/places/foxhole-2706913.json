@@ -1,0 +1,100 @@
+{
+ "prompt": "pr-1",
+ "place": "foxhole-2706913",
+ "space": "space:foxhole",
+ "bundle_hash": "2b568996c8d2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A fox's den dug under the chest-deep grass of the plains, reached by squeezing down a hole; a hidden dirt wall leads south into a very narrow tunnel. West, a long dark corridor runs off and comes out in deep grass; east, behind another hidden wall, a torch-lined passage slopes steeply down to a dead end of rough stone that takes a climb to leave.",
+ "kind": "foxhole and tunnels",
+ "rooms": [
+  {
+   "key": "mume:5763450",
+   "name": "Foxhole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "tight fit getting down here"
+  },
+  {
+   "key": "mume:5547378",
+   "name": "A Very Narrow Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:6721964",
+   "name": "A Passage Sloping Down",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Torches hang in small brackets along both walls"
+  },
+  {
+   "key": "mume:12384008",
+   "name": "A Really Long Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:4965356",
+   "name": "A Tunnel Going Down",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Cold, rough walls of stone stand close"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4965356",
+   "exit": "west",
+   "to": "mume:6721964",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the floor rises so sharpy"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "slopes downward at a treacherous angle",
+   "the floor rises so sharpy",
+   "To the east, it slopes"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5763450",
+   "exit": "up",
+   "to": "Plains",
+   "what": "a tight hole down from the tall grass into the den"
+  },
+  {
+   "room": "mume:12384008",
+   "exit": "west",
+   "to": "In Very Deep Grass",
+   "what": "the corridor's west end coming out into deep grass"
+  }
+ ],
+ "doubts": [
+  "A Very Narrow Passage says the corridor slopes downward to the east, so the sloping passage may already lie lower than the foxhole; a second look should decide whether that east step is a level of its own.",
+  "The rise at the dead end (CLIMB, 'a good deal of luck or skill') is written as a storey; the text gives no height, so it could be deeper.",
+  "Whether the tunnels are dug or natural is not said: the torch brackets suggest hands, while A Tunnel Going Down has 'rough walls of stone' that read natural; the corridors are marked hewn by guess.",
+  "The foxhole is a dug den, but the passages beyond it with torches and hidden walls look made by people, not foxes; the drawing should keep the den small and the passages as human tunnels.",
+  "Nothing says how far west the Really Long Corridor runs before it comes out in deep grass; MMapper's sheet puts it only one cell west, which the text ('off into the distance') contradicts."
+ ]
+}

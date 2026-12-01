@@ -1,0 +1,269 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-cavern-11699631",
+ "space": "space:dark-cavern",
+ "bundle_hash": "508894e17136",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined roadside inn at the foot of an escarpment, with a loft over its common room and a spider-webbed cellar under it, whose secret door opens on a timber-shored tunnel underpass running east and north to a deep, bat-haunted earthen cavity. A second way in drops from a hole under a gloomy forest, through roots, into a gusty slab-walled cavity, from which earth tunnels wind past four slate-blocked caverns of stone trolls and spiders; a hidden dark door at a tunnel's end leads one way into the bat cavity.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15714849",
+   "name": "Ruined Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this long,\nlow-roofed room"
+  },
+  {
+   "key": "mume:10224871",
+   "name": "Small Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Built amid the roof trusses"
+  },
+  {
+   "key": "mume:12997310",
+   "name": "Dank Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the uneven boards of the roof above"
+  },
+  {
+   "key": "mume:6518380",
+   "name": "Entrance to a Tunnel Underpass",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "to support the ceiling"
+  },
+  {
+   "key": "mume:4180892",
+   "name": "Bend in a Tunnel Underpass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling was reinforced here"
+  },
+  {
+   "key": "mume:10803951",
+   "name": "Tunnel Underpass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this underpass has not been used"
+  },
+  {
+   "key": "mume:13355680",
+   "name": "Dark Underground Cavity",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the earthen basin that was naturally formed"
+  },
+  {
+   "key": "mume:6098151",
+   "name": "Bottom of the Forest",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "through the thick tangle of roots"
+  },
+  {
+   "key": "mume:2732528",
+   "name": "Gusty Underground Cavity",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A constant gust of air flows through the underground cavity"
+  },
+  {
+   "key": "mume:4189193",
+   "name": "Tunnel Crook",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls of earthen rock in the tunnel"
+  },
+  {
+   "key": "mume:11008734",
+   "name": "Tunnel Crook",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "sharp edges of slate along the eastern wall"
+  },
+  {
+   "key": "mume:14702014",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern is dark and a fine"
+  },
+  {
+   "key": "mume:11050891",
+   "name": "Tunnel Crosscut",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a portion of the\ntunnel wall that has collapsed"
+  },
+  {
+   "key": "mume:2539188",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern is dark and a fine"
+  },
+  {
+   "key": "mume:5599150",
+   "name": "Tunnel Crook",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "sharp edges of slate along the western wall"
+  },
+  {
+   "key": "mume:3128211",
+   "name": "Tunnel Crosscut",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a portion of the\ntunnel wall that has collapsed"
+  },
+  {
+   "key": "mume:1090975",
+   "name": "Tunnel Crook",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "suspend along the tunnel\nwall"
+  },
+  {
+   "key": "mume:6545425",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern is dark and a fine"
+  },
+  {
+   "key": "mume:8605309",
+   "name": "Tunnel Crosscut",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A large portion of the tunnel wall"
+  },
+  {
+   "key": "mume:13762477",
+   "name": "Dark Underground Crosscut",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel appears to end here"
+  },
+  {
+   "key": "mume:16087759",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Suspended\nthroughout the ceiling and in the corners"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15714849",
+   "exit": "up",
+   "to": "mume:10224871",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "as wide as the inn below"
+  },
+  {
+   "from": "mume:12997310",
+   "exit": "up",
+   "to": "mume:15714849",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the uneven boards of the roof above"
+  },
+  {
+   "from": "mume:6098151",
+   "exit": "down",
+   "to": "mume:2732528",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "presumably entering from high above"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "as wide as the inn below",
+   "the uneven boards of the roof above",
+   "presumably entering from high above",
+   "The tunnel begins here and leads to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15714849",
+   "exit": "west",
+   "to": "Ancient Broken Road",
+   "what": "the inn's front door onto the roadway"
+  },
+  {
+   "room": "mume:6098151",
+   "exit": "up",
+   "to": "Forest of Twisted and Gloomy Trees",
+   "what": "a door up through the tangle of roots to the forest floor"
+  }
+ ],
+ "doubts": [
+  "The inn, its loft and its cellar are a house on the road (roofed, the loft a storey over the common room), not cave: the drawing should keep the cellar under the house and draw the inn as a building, not count all 21 rooms as underground.",
+  "The height of the gloomy forest against the road is not given; Bottom of the Forest is put at level 0 so that the troll tunnels below it meet the underpass at -1, which a second look at the outside map should confirm.",
+  "The Dark Underground Cavity is called dark and deep, a basin with niches on its south side for footing, so it may lie lower than the underpass it opens off; no rise is given and none was written.",
+  "The way down from Bottom of the Forest into the Gusty Underground Cavity is a hidden one-way door with no way back, written as a deep fall; the text only says darkness lies below and the gust comes from high above, so its depth is open.",
+  "Who made the troll tunnels and caverns is not said (earthen rock, slate edges, trampled floors); they are written natural, though they may be dug by the trolls.",
+  "The Gusty Underground Cavity is a natural depression walled by slate slabs embedded on purpose; it is written built for the laid walls, natural for the floor would also fit.",
+  "Bottom of the Forest is terrain TUNNEL but reads as a root-roofed hollow under the forest floor with pinpricks of light above; check whether it should be drawn as a pit roofed by roots rather than a tunnel."
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "tiny soft-bodied beetle, dark brown wing cases with dull orange edges, small dull orange head shield, pale yellow abdomen tip, thin legs and antennae, wings slightly open, side view, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hover"
+   ],
+   "colours": [
+    "dark brown",
+    "dull orange",
+    "pale yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.02,
+   "input": {
+    "key": "line:a tiny firefly flits around the foliage",
+    "names": [],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A tiny firefly flits around the foliage."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A tiny soft-bodied beetle with dark brown wing-cases edged in dull orange and a pale tip to its abdomen. No glow is modelled; the client adds any light. It drifts in slow, wandering flight around the leaves.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3393ab52059a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tiny firefly flits around the foliage.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A wasp is the wrong insect. A firefly is a small beetle, and any light will come from the client."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-tiny-firefly-flits-around-the-foliage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a tiny firefly flits around the foliage"
+ }
+}

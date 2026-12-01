@@ -1,0 +1,69 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "guess",
+   "brief": "A tall grave man with dark hair, in a worn steel mail shirt and dark blue surcoat, brown leather belt, a sword at his side, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "teach"
+   ],
+   "colours": [
+    "worn steel",
+    "dark blue",
+    "brown leather"
+   ],
+   "culture": "edain",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "huor",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "notable huor",
+     "model": "standout7/fantasy-heroes/Knight.fbx"
+    },
+    "room": []
+   },
+   "look": "Same as Huor of Dor-lómin: a tall, grave warrior in mail. Keep the hand-made notable look.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "66dac6ba6687",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is an alias of the notable Huor, who already has a hand-made look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huor"
+ }
+}

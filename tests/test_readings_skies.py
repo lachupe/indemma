@@ -1,0 +1,195 @@
+"""tools/readings_skies.py (TODO Y.8): the proofreading's accepted classes as the shipped layer
+data/overlays/readings_skies.json.
+
+Synthetic classes pin what each group writes, the hold on sky and environment until the space review (--with-skies),
+the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
+is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
+keeps back, a note on every room. Also the Y.4 guard that keeps a tree
+out of a room the map roofs (tools/props_bake.py).
+"""
+import gzip
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import readings_skies as rs  # noqa: E402
+import props_bake as rp  # noqa: E402
+
+LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_skies.json')
+
+
+class FakeRR:
+    """room_reading's text_hash, stood in for: every reading here is current."""
+    @staticmethod
+    def text_hash(mm, i):
+        return 'h'
+
+
+def setup(sun=''):
+    mm = {1: {'name': 'A Flet', 'flags': {'sundeath': sun}}, 2: {'name': 'A Lake', 'flags': {'sundeath': sun}}}
+    index = {'k:1': 1, 'k:2': 2}
+    readings = {
+        'k:1': {'reader': {'prompt': 'rr-6'}, 'text_hash': 'h',
+                'verdicts': {'up_a_tree': [True, 'stated', 'high in the mallorn'], 'sky': ['canopy', 'context']}},
+        'k:2': {'reader': {'prompt': 'rr-6'}, 'text_hash': 'h',
+                'verdicts': {'sky': ['under_rock', 'stated', 'a vast stone ceiling'], 'indoors': [True, 'implied']}},
+    }
+    classes = [{'id': 'T2', 'keys': ['k:1']}, {'id': 'I4', 'keys': ['k:2']}]
+    return mm, index, readings, classes
+
+
+class Plan(unittest.TestCase):
+    def setUp(self):
+        self.saved = rs.rr.text_hash
+        rs.rr.text_hash = FakeRR.text_hash
+
+    def tearDown(self):
+        rs.rr.text_hash = self.saved
+
+    def test_held_by_default(self):
+        mm, index, readings, classes = setup()
+        rooms, report = rs.plan(mm, {}, index, readings, classes, {})
+        self.assertEqual(rooms['k:1']['up_a_tree'], True)
+        self.assertIn('Y.8', rooms['k:1']['note'])
+        self.assertNotIn('k:2', rooms)
+        self.assertEqual(report['counts']['held: its sky waits for the space review, A2'], 1)
+
+    def test_with_skies(self):
+        mm, index, readings, classes = setup()
+        rooms, _ = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
+        self.assertEqual(rooms['k:2'], {'sky': 'underground', 'environment': 'interior', 'note': rooms['k:2']['note']})
+
+    def test_sundeath_wins(self):
+        mm, index, readings, classes = setup(sun='SUNDEATH')
+        rooms, report = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
+        self.assertNotIn('k:2', rooms)
+        self.assertEqual(report['counts']['SUNDEATH: the flag wins'], 1)
+
+    def test_readings_json_wins_and_is_reported(self):
+        mm, index, readings, classes = setup()
+        rooms, report = rs.plan(mm, {}, index, readings, classes, {'k:2': {'sky': 'roofed'}}, with_skies=True)
+        self.assertNotIn('k:2', rooms)
+        self.assertEqual(report['readings.json says otherwise (for Map Editing)'][0]['key'], 'k:2')
+
+    def test_reading_no_longer_says_so(self):
+        mm, index, readings, classes = setup()
+        readings['k:1']['verdicts']['up_a_tree'] = [False, 'stated', 'on the ground']
+        rooms, report = rs.plan(mm, {}, index, readings, classes, {})
+        self.assertNotIn('k:1', rooms)
+        self.assertEqual(report['counts']['the reading no longer says so'], 1)
+
+
+class Trees(unittest.TestCase):
+    """ARCH.26: every room with a current reading gets the reading's up_a_tree, true with a note, false without."""
+    def setUp(self):
+        self.saved = rs.rr.text_hash
+        rs.rr.text_hash = FakeRR.text_hash
+
+    def tearDown(self):
+        rs.rr.text_hash = self.saved
+
+    def test_every_verdict_written(self):
+        mm, index, readings, classes = setup()
+        mm[3] = {'name': 'A Glade', 'flags': {}}
+        mm[4] = {'name': 'Old Hut', 'flags': {}}
+        index.update({'k:3': 3, 'k:4': 4})
+        readings['k:2']['verdicts']['up_a_tree'] = [False, 'context']
+        readings['k:3'] = {'reader': {'prompt': 'rr-6'}, 'text_hash': 'h', 'verdicts': {'up_a_tree': [True, 'implied', 'a branch']}}
+        readings['k:4'] = {'reader': {'prompt': 'rr-5'}, 'text_hash': 'h', 'verdicts': {'up_a_tree': [True, 'stated', 'x']}}
+        rooms, report = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
+        rooms, report = rs.trees(mm, index, readings, {}, rooms, report)
+        self.assertEqual(rooms['k:2']['up_a_tree'], False)
+        self.assertIn('sky', rooms['k:2'])
+        self.assertEqual(rooms['k:3'], {'up_a_tree': True, 'note': rooms['k:3']['note']})
+        self.assertIn('ARCH.26', rooms['k:3']['note'])
+        self.assertNotIn('k:4', rooms)
+        self.assertEqual(report['counts']['up_a_tree: written by its class'], 1)
+        self.assertEqual(report['counts']['up_a_tree: reading not current'], 1)
+
+    def test_readings_json_wins(self):
+        mm, index, readings, classes = setup()
+        rooms, report = rs.trees(mm, index, readings, {'k:1': {'up_a_tree': False}}, {}, {})
+        self.assertNotIn('k:1', rooms)
+        self.assertEqual(report['readings.json says otherwise (for Map Editing)'][0]['key'], 'k:1')
+
+
+class Shipped(unittest.TestCase):
+    def test_skies_as_decided(self):
+        """The user's decision of 2026-10-04: the skies are written, but not for the rooms SKY_HELD keeps back."""
+        rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']
+        self.assertGreater(len(rooms), 400)
+        skies = {e['sky'] for e in rooms.values() if 'sky' in e}
+        self.assertEqual(skies, {'open', 'roofed', 'underground'})
+        for key, entry in rooms.items():
+            self.assertLessEqual(set(entry) - {'note'}, {'up_a_tree', 'sky', 'environment', 'look_sky'}, key)
+            if 'look_sky' in entry:
+                # The look alone (TODO B.6 P3b): only LOOK_ONLY_KEYS, never beside a stated sky or environment.
+                self.assertIn(key, rs.LOOK_ONLY_KEYS, key)
+                self.assertNotIn('sky', entry, key)
+                self.assertNotIn('environment', entry, key)
+                self.assertIn('look only', entry['note'], key)
+            self.assertGreater(len(set(entry) - {'note'}), 0, key)
+            if entry == {'up_a_tree': False}:
+                # The reading's verdict for a room on the ground (ARCH.26): no note, the layer's comment says whence.
+                continue
+            self.assertTrue(entry['note'].startswith('reading (tools/readings_skies.py, '), key)
+        # ARCH.26: the reading is the one source of up_a_tree; nearly every room of the map has its verdict here.
+        trees = [e['up_a_tree'] for e in rooms.values() if 'up_a_tree' in e]
+        self.assertGreater(len(trees), 25000)
+        self.assertGreater(trees.count(True), 150)
+        for key in rs.SKY_HELD:
+            entry = rooms.get(key, {})
+            self.assertNotIn('sky', entry, key)
+            self.assertNotIn('environment', entry, key)
+        # The spider-web tunnels of the Old Forest Road: aloft and under the open sky (the Mirkwood canopy's gloom),
+        # not under rock; a hollow tree there is roofed; Creaking Boughs (held) keeps only its up_a_tree.
+        self.assertEqual(rooms['mume:2666649'], {'sky': 'open', 'up_a_tree': True,
+                                                    'note': rooms['mume:2666649']['note']})
+        self.assertEqual(rooms['mume:11261832'].get('sky'), 'roofed')
+        self.assertEqual(set(rooms['mume:14520615']) - {'note'}, {'up_a_tree'})
+
+
+class SkyHeld(unittest.TestCase):
+    def setUp(self):
+        self.saved = rs.rr.text_hash
+        rs.rr.text_hash = FakeRR.text_hash
+
+    def tearDown(self):
+        rs.rr.text_hash = self.saved
+
+    def test_held_room_keeps_only_up_a_tree(self):
+        mm, index, readings, classes = setup()
+        readings['k:1']['verdicts']['sky'] = ['roofed', 'implied', 'webs']
+        classes.append({'id': 'S13', 'keys': ['k:1']})
+        saved = dict(rs.SKY_HELD)
+        rs.SKY_HELD['k:1'] = 'test'
+        rs.SKY_HELD['k:2'] = 'test'
+        try:
+            rooms, report = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
+        finally:
+            rs.SKY_HELD.clear()
+            rs.SKY_HELD.update(saved)
+        self.assertEqual(set(rooms['k:1']) - {'note'}, {'up_a_tree'})
+        self.assertNotIn('k:2', rooms)
+        self.assertEqual(report['counts']['sky held by place (SKY_HELD), A2'], 1)
+        self.assertEqual(report['counts']['sky held by place (SKY_HELD), A6'], 1)
+
+
+class TreesUnderARoof(unittest.TestCase):
+    def test_guard(self):
+        self.assertIn('tree', rp.UNDER_A_ROOF_NOT)
+        self.assertIn('INDOORS', rp.ROOFED_TERRAIN)
+        with gzip.open(os.path.join(ROOT, 'data', 'overlays', 'props.json.gz'), 'rt', encoding='utf-8') as handle:
+            rooms = json.load(handle)['rooms']
+        # Apple's Orchard (113315), an orchard MMapper types INDOORS: its apple tree waits for its open sky (Y.8 A3).
+        # Its flat pond (Y.13, "A placid pond is here") stands under the lid without poking through, so only the tree
+        # is held back.
+        adds = [a['prop'] for a in rooms.get('fp:fbb0311b3036', {'baked_props': []})['baked_props']]
+        self.assertNotIn('tree', [rp.kind_of(p) for p in adds])
+
+
+if __name__ == '__main__':
+    unittest.main()

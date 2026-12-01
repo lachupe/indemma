@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-mountain-11468609",
+ "space": "space:inside-the-mountain",
+ "bundle_hash": "4f23345a3d00",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A natural tunnel inside the mountain behind a boulder in a rockfall. The boulder opens into a small chamber cut with crude tools, and natural archways lead north and south from it into two long chambers with high cracked ceilings, one the den of a stone giant and the other littered with old bones.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15683241",
+   "name": "Behind the Boulder",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "have been carved from the rock"
+  },
+  {
+   "key": "mume:13237330",
+   "name": "Inside the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has a high stone ceiling"
+  },
+  {
+   "key": "mume:14430418",
+   "name": "Inside the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Above your head sits millions of tons"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Natural stone archways lead to the north and south",
+   "has a high stone ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15683241",
+   "exit": "east",
+   "to": "Rockfall",
+   "what": "a boulder in the rockfall that can be moved, a hidden door into the mountain"
+  }
+ ],
+ "doubts": [
+  "Only the middle chamber is said to be hewn ('carved from the rock by crude tools', out of 'the natural tunnel'); the two end chambers are read natural, though nothing says so of them but the 'natural archway' between."
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick square book with covers of grey stitched hide, a tarnished silver clasp on the front edge holding it shut, rows of small dark carved symbols on the spine, cream page edges, standing at an angle, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "ash grey",
+    "tarnished silver",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Who made the book is unknown, so it is given no particular culture."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "thirteen pounds"
+    },
+    "description": "This thick tome consists of two square covers, over which the grey hide of a\nbeast has been sewn. A silver clasp is affixed along the edge of the book,\nsealing it. The spine consists of a series of glyphs and wards.",
+    "flags": [
+     "Nosell",
+     "'The Libram of Curaen'"
+    ],
+    "identify": "object",
+    "key": "libram",
+    "keywords": [
+     "book",
+     "libram"
+    ],
+    "names": [
+     "a libram"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 583
+   },
+   "kit": "",
+   "look": "A thick, heavy square book. Its two covers are wrapped in grey beast hide stitched along the edges. A silver clasp on the fore-edge holds it shut, and the spine is tooled with rows of dark, unlit glyphs and ward-signs.",
+   "material": [
+    "leather",
+    "wood",
+    "silver",
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be7f36acf19e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This thick tome consists of two square covers",
+   "shown": "not shown",
+   "size_m": [
+    0.32,
+    0.32,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names square covers, sewn grey hide, a silver clasp and glyphs on the spine, and at thirteen pounds it is a thick tome. Its glyphs are modelled dark, with no glow, and the client has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:libram",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "libram"
+ }
+}

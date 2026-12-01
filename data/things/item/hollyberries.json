@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small sprig with a cluster of round dull red berries and two dark green spiny-edged holly leaves, brown woody stem. Lying flat, plain background.",
+   "category": "other",
+   "colours": [
+    "dull red",
+    "dark green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Without a description, it is unclear whether these are loose berries or a sprig."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "No examine text available.",
+    "identify": "food",
+    "key": "hollyberries",
+    "keywords": [
+     "berries",
+     "hollyberries"
+    ],
+    "names": [
+     "some hollyberries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small cluster of round red berries on a short sprig, with a couple of glossy, spiny-edged holly leaves. Plain and natural.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b9005a7a5620",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some hollyberries",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look comes from the name alone: holly berries are red and grow beside spiny leaves. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hollyberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hollyberries"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A conical brown leather helmet with a low rim. Two crossing strips of stiff darker cowhide run over the pointed crown, fastened at the rim with four dull iron studs. Plain new leather. Side view, upright, plain background, simple low-poly.",
+   "category": "helm",
+   "colours": [
+    "brown",
+    "dark tan",
+    "dull iron grey"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard's quartermaster (man)",
+     "elven lieutenant (elf)",
+     "robber (man)"
+    ],
+    "consider": {
+     "absorbs": "very small",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "awful",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This conical leather helmet is joined together with two strips of stiff cowhide, and fastened with four rather dull metal studs. The rim fits rather low on your head, just above your eyebrows.",
+    "identify": "soft leather armour",
+    "key": "sturdy, soft leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "soft",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy, soft leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A conical leather cap that sits low above the brows. Two strips of stiff cowhide cross over the crown, fastened with four dull metal studs at the rim. It is plain and new.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e2797b754e2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This conical leather helmet is joined together with two strips of stiff cowhide",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text is the same as the sturdy leather helmet: conical, with two cowhide strips and four dull studs. Its carriers include a Bree quartermaster and robbers, so it is common Bree-land gear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-soft-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy, soft leather helmet"
+ }
+}

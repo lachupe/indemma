@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A slender black grass snake, side view, about one metre long, smooth glossy black scales, slightly grey underbelly, narrow head raised, small dark eyes, body in a loose S-curve, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "slither",
+    "attack_bite",
+    "coil"
+   ],
+   "colours": [
+    "glossy black",
+    "slate grey",
+    "dark charcoal"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "black snake",
+    "names": [
+     "A black snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A black snake hurries towards you with sly intentions."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A slender, glossy black snake about a metre long with a narrow head and small dark eyes. Its scales are smooth and faintly sheened, with a slightly greyer belly. It moves quickly and low through the grass, head raised a little as it closes in.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5276fc57db83",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black snake hurries towards you with sly intentions.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette placeholder. The room text gives its colour and quick, sly approach, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black snake"
+ }
+}

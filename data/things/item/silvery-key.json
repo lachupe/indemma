@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single slender ornate key lying flat, side view, plain background. Looped decorative bow, long thin shank, finely cut bit. Delicate engraved scrollwork along bow and shank. Silver metal heavily tarnished to a blackish layer, darkest in the engraved lines, faint dull silver on the raised edges.",
+   "category": "other",
+   "colours": [
+    "tarnished black",
+    "dull silver grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The text says 'silvery', not silver; the metal may be another pale metal."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Finely wrought and with delicate engravings, this key seems to signify great status. However, ages of disuse have formed a blackish layer over the entire key, and any flesh it touches quickly becomes numb.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "silvery key",
+    "keywords": [
+     "key",
+     "silver",
+     "silvery"
+    ],
+    "names": [
+     "a silvery key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A slender key with an ornate looped bow, a long shank and a finely cut bit, all covered in delicate engraved scrollwork. Ages of disuse have left a blackish tarnish over the whole key, darkest in the engraved lines, with only faint dull silver showing on the high edges.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "165c527ec9ea",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Finely wrought and with delicate engravings",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.035,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a finely wrought, engraved key of high status, blackened by age. No weapon kit applies, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery key"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a large dark iron key with a crooked bent shaft, round head with one cut symbol, many scratches, a brown leather string tied through the head, plain background, top view",
+   "category": "other",
+   "colours": [
+    "dark iron grey",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The shape of the rune is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The crooked key has a dark tone to it, and is full of scratches. A rune has been inscripted to its head. A leather string has been threaded through its head.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "crooked iron key",
+    "keywords": [
+     "key",
+     "iron",
+     "ironkey",
+     "iron-key",
+     "crooked",
+     "crooked-key"
+    ],
+    "names": [
+     "a crooked iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A large, dark iron key with a slightly bent, crooked shaft and a ring-shaped head. One rune is cut into the head, flat and not shining. A leather string is threaded through the head, and the surface is covered in scratches.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ce83c9412ccc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The crooked key has a dark tone to it, and is full of scratches",
+   "shown": "not shown",
+   "size_m": [
+    0.13,
+    0.045,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark tone, the scratches, the rune and the leather string. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crooked-iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crooked iron key"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a plain long-sleeved linen blouse laid flat, dull faded crimson cloth, simple round neckline, a thin line of simple stitched decoration along each sleeve, soft creases, plain light background, front view",
+   "category": "clothing",
+   "colours": [
+    "faded crimson",
+    "dull red-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "crimson blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "crimson"
+    ],
+    "names": [
+     "a crimson blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain, loose linen blouse with long sleeves and a simple round neck, dyed crimson. A few simple stitched decorations run along the sleeves. It is clean but well used, with soft folds and slightly thin cloth.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eaa6f78a7e56",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says linen, ordinary, with simple sleeve decorations, and the name gives crimson. Its age is well-seasoned and hard to mend, so it reads as used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson blouse"
+ }
+}

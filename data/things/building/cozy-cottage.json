@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:cozy-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 43975552,
+   "file": "Meshy_AI_Cozy_Cottage_1010100407_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "fa70c8e01f9dbdc20bb7261da13b5ee4",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A two-storey cottage: a house place's look out of the Elves' lands and the Shire (EntranceModels \"cottage\") and a street frontage (TownKit VILLAGE, TOWN); the user, 2026-10-10: \"a few more 2 storey cottages\". Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1143916,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Cozy_Cottage.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-cozy-cottage",
+   "md5": "6cd87fdce86eb231139b7e646bfb731c",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

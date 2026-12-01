@@ -1,0 +1,63 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Covered bridge. A deck under a roof: the timber cover added as an afterthought over a Confluence (117014), the hides and pelts on poles over Loseithel (118835, 118836), Rivendell's arched roof of white tile over white marble railings (111186).",
+   "category": "prop",
+   "colours": [
+    "timber",
+    "hides",
+    "white tile"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "111186": "On a Graceful Bridge: \"This bridge links two parts of a collapsed cliff on the north side of the river Bruinen.\"",
+     "117014": "Covered Bridge over a Confluence: \"A sturdy wooden bridge has been erected here, spanning the waters that rush swiftly by beneath.\"",
+     "118835": "Covered Bridge over Loseithel: \"The bridge underfoot is composed of logs and bundles of branches lashed together.\"",
+     "118836": "Covered Bridge over Loseithel: \"Planks of wood and all manner of other types of foliage have been tightly bound together to create this bridge.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind covered)",
+   "look": "A deck under a roof: the timber cover added as an afterthought over a Confluence (117014), the hides and pelts on poles over Loseithel (118835, 118836), Rivendell's arched roof of white tile over white marble railings (111186).",
+   "material": [
+    "logs",
+    "marble",
+    "planks",
+    "wood"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "This bridge links two parts of a collapsed cliff on the north side of the river Bruinen.",
+   "shown": "4 rooms: On a Graceful Bridge 111186, Covered Bridge over a Confluence 117014, Covered Bridge over Loseithel 118835, Covered Bridge over Loseithel 118836",
+   "size_m": [
+    16.0,
+    6.0,
+    4.2
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:covered (timber roof); bridge:covered_log / covered_hide (hide canopy); bridge:covered_marble (white tile vault). Covers the words: yes. Each drawn as its words say (build_bridge_cover())."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-covered",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

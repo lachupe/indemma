@@ -1,0 +1,19 @@
+# Default ripgrep (and fd, ag) search skips history and finished work; `rg -uu` searches everything.
+# Finished task workspaces and old docs live in the archive (docs/README.md); this hides what remains of history.
+docs/history/
+docs/tasks/*
+!docs/tasks/backlog/
+!docs/tasks/TEMPLATE.md
+!docs/tasks/MAPEDIT-TEMPLATE.md
+# Active workspaces: one line each; remove the line when its task is done and archived.
+!docs/tasks/optimize/
+!docs/tasks/play-readiness/
+!docs/tasks/thinkpad-queue/
+!docs/tasks/terrain-textures/
+!docs/tasks/review/
+!docs/tasks/player-bodies/
+!docs/tasks/natural-separators/
+!docs/tasks/mountains/
+!docs/tasks/map-analysis/
+!docs/tasks/agent-efficiency/
+*.html

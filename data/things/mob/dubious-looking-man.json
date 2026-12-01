@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A shifty man with greasy dark hair under a black wide-brimmed hat, brown shirt and trousers, wide black cloak, stiff leather boots, grey belt with a small lantern, holding a large cloth sack, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "large sack",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "black wool",
+    "dull brown",
+    "grey leather",
+    "dark greasy hair"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The zone is not given; Bree-land is a guess."
+   ],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "dubious-looking man",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This man is clad in dark clothing. His dark, unkempt hair hangs down in greasy tressels beneath his wide-brimmed hat.\nHe obviously carries many things inside his wide cloak, and he examines anyone who comes near closely with his brown,\ndarting eyes.",
+     "gear": [
+      "a large sack (held)",
+      "a black hat (worn on head)",
+      "a brown shirt (worn on body)",
+      "a black cloak (worn about body)",
+      "a brown pair of sleeves (worn on arms)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "a dubious-looking man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A shifty man with greasy, dark, unkempt hair under a black wide-brimmed hat and darting brown eyes. He wears a brown shirt, sleeves and trousers, rigid leather boots, a grey belt with a lantern, and a wide black cloak bulging with hidden things. He holds a large sack.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7c77c6e954b1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His dark, unkempt hair hangs down in greasy tressels beneath his wide-brimmed hat.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text gives the hat, the greasy hair, the wide cloak and the sack. The blacksmith body matched by name has an apron and the wrong bearing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dubious-looking-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dubious-looking man"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long ankle-length woman's gown of fine cotton cloth woven in a small chequered pattern of muted red-brown and cream squares, fitted bodice, round neckline, long sleeves, full skirt, slight wear at hem, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "muted red-brown",
+    "cream",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the chequer are not stated and are guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine chequered dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "chequered",
+     "fine"
+    ],
+    "names": [
+     "a fine chequered dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, ankle-length gown of fine woven cotton with a fitted bodice, round neck and long straight sleeves, the skirt falling in soft folds. The cloth is woven in a small chequer of two muted colours. It shows light wear at the hem and cuffs.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "209b535e9980",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine chequered dress",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names a fine cotton dress for a lady of standing, and the name says chequered. The colours of the chequer are not given; no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-chequered-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine chequered dress"
+ }
+}

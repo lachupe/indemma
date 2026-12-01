@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of armoured boots, side view, plain background. Hardened dark brown leather strips, flat iron plates fixed with rows of steel nail heads over the foot and shin, long leather laces at the upper part, rounded steel toe caps, scratched grey metal.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "dull iron grey",
+    "steel grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These boots are crafted out of skilfully hardened strips of a dark-coloured leather. Several iron plates are attached to the boots by the aid of steel nails, which leaves the feet protected by durable metal. Long laces are inserted in the upper part of the boots allowing them to be closed around the foot. The toes of the boots have been steel-tipped.",
+    "key": "pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "metal-boots"
+    ],
+    "names": [
+     "a pair of metal boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Boots of hardened dark leather strips with iron plates nailed over the foot and shin by steel nails. Long laces close the upper part. The toes are capped in steel. The plates are scratched and the leather is darkened with wear.",
+   "material": [
+    "leather",
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6119c5a12ac9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Several iron plates are attached to the boots by the aid of steel nails",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.12,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text states hardened dark leather strips, iron plates fixed with steel nails, long laces and steel toe tips."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of metal boots"
+ }
+}

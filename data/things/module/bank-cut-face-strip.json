@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A 4 m long section of a steep earth bank edge, 4 m long, 2.5 m tall and 1.2 m deep, the back, sides and bottom cut flat where it joins the land. The front a near-vertical cut face of brown earth with a few exposed roots and stones, a ragged lip of grass turf overhanging at the top, and small slumps of earth at the foot. Dull brown and olive-green, matte, no flowers, no tree. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "natural",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "Look round 3 (sides-look-r3 item 5): ridge lips where no cut is possible (lift 1,478, strip too short 810, no plate 694); P1.8 land shapes banks",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The \"pieces-only earthy edge\": a 4 m module that stands along a crest where the land may not be cut, so the edge still reads as a bank."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:bank-cut-face-strip",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-bank-cut-face-strip",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0e7-c1c1-775a-a205-17b771b21e76",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-bank-cut-face-strip/still_*.png on arch)",
+   "bytes": 2337888,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Bank_Cut_Face_Strip.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-bank-cut-face-strip",
+   "md5": "6f2cf8480afdb29bf3dcae3e580b5217",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: turf lip over a brown cut face with roots and stones, flat back and bottom; turf green toned down; 3176 triangles, 4 m wide so runs tile"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/bank-cut-face-strip",
+   "sha256": "007f78915c8343fc990d99423a7095a43197d82682bbb492b851aa9406a41430",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

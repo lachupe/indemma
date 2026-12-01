@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a simple brown earthenware bowl full of braised button mushrooms, small pat of butter on top, a thick hunk of crusty bread beside it, plain background, side view",
+   "category": "other",
+   "colours": [
+    "terracotta brown",
+    "mushroom grey-brown",
+    "pale butter yellow",
+    "crust brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "A simple earthenware bowl has been filled to the brim with button mushrooms, braised in their own juices. A small knob of herbed butter is melting atop the vegetables, and a generous hunk of home-made bread sits to one side.",
+    "identify": "food",
+    "key": "crock of baked mushrooms",
+    "keywords": [
+     "mushrooms",
+     "crock",
+     "food"
+    ],
+    "names": [
+     "a crock of baked mushrooms"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A plain earthenware bowl filled to the brim with braised button mushrooms, with a small knob of butter on top. A thick hunk of home-made bread sits beside it.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "48649e4b3d78",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A simple earthenware bowl has been filled to the brim with button mushrooms",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack. The text names the earthenware bowl, the button mushrooms, the butter and the bread."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crock-of-baked-mushrooms",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crock of baked mushrooms"
+ }
+}

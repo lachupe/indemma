@@ -1,0 +1,167 @@
+{
+	"name": "rivendell-mapedit33",
+	"who": "MAPEDIT.33, the user, 2026-10-15: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\"",
+	"queries": [
+		{
+			"frame": "space:rivendell-2",
+			"box": [
+				380.0,
+				-40.0,
+				410.0,
+				0.0
+			]
+		},
+		{
+			"frame": "space:the-path-over-the-bruinen",
+			"box": [
+				375.0,
+				-20.0,
+				395.0,
+				0.0
+			]
+		}
+	],
+	"spaces": {},
+	"rooms": [
+		{
+			"room": "map:8050",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.0,
+				-27.5,
+				-1.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.33: the Stairway two cells deep (\"A carpeted hallway extends east from here ... A white, graceful archway leads towards another section of the Last Homely Home in the north\"): its east side meets the Grand Hallway and its north the Graceful Archway; still over the Entrance (8037), its way down"
+		},
+		{
+			"room": "map:111247",
+			"frame": "space:rivendell-2",
+			"at": [
+				394.0,
+				-27.0,
+				-1.0
+			],
+			"size": [
+				3.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: the west Grand Hallway three cells long (\"The spacious hallway runs east to west\"), from the Stairway (8050) to the next hallway (8051); the Dining Hall north and the Guest Rooms south still meet it"
+		},
+		{
+			"room": "map:105212",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.0,
+				-26.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.33: the Graceful Archway in the cell north of the Stairway (8050), its way south, as the Stairway's words put it (\"A white, graceful archway leads towards another section ... in the north\"); MMapper drew it nine cells north. Its way east to the White Platform of the Northern part stays a far way until the user's choice (MAPEDIT.33 Q1)"
+		},
+		{
+			"room": "map:18141",
+			"frame": "space:rivendell-2",
+			"at": [
+				394.5,
+				-30.0,
+				-1.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: one Balcony over the River along the house's south front (\"Overlooking the Bruinen, the balcony offers an expansive view southward\"; the Bridge Overlook: \"to the east the balcony continues\"): two cells, meeting the Bridge Overlook (104131) west"
+		},
+		{
+			"room": "map:18144",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.5,
+				-30.0,
+				-1.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: the Balcony over the River two cells (\"continues on its way to east and west\"), meeting its last stretch (18145) east"
+		},
+		{
+			"room": "map:18146",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-28.5,
+				-1.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.33: the south Balcony of the Sunrise two cells deep, running north to its other half (18147) by the Great Library"
+		},
+		{
+			"room": "map:18147",
+			"frame": "space:rivendell-2",
+			"at": [
+				399.5,
+				-27.0,
+				-1.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: the north Balcony of the Sunrise two cells, from the Great Library (8053) west to its south half (18146)"
+		},
+		{
+			"room": "map:8037",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.0,
+				-28.0,
+				-2.0
+			],
+			"size": [
+				3.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: the Entrance to the Last Homely Home three cells wide (\"to the east the sound of singing and merriment can be heard in the courtyard\"), meeting The Courtyard (8007) east; the Large Field north, the Ranger's Quarters south and the Stairway over it still meet it"
+		},
+		{
+			"room": "map:111192",
+			"frame": "space:the-path-over-the-bruinen",
+			"at": [
+				385.5,
+				-14.0,
+				0.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.33: A Slopy Trail over the Bruinen two cells, filling the empty cell west to The Path over the Bruinen (111193)"
+		}
+	],
+	"watch": [
+		8007.0,
+		8013.0,
+		8014.0,
+		8046.0,
+		8051.0,
+		8057.0,
+		7989.0,
+		7991.0,
+		104131.0,
+		18142.0,
+		18145.0,
+		8053.0,
+		96836.0,
+		8040.0,
+		111193.0,
+		8061.0
+	]
+}

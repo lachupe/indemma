@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "Spider with dusty grey body and long grey legs, side view, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "crawl"
+   ],
+   "colours": [
+    "dusty grey",
+    "ash grey",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its size is not given."
+   ],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "grey spider",
+    "names": [
+     "A grey spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A plain, middling spider with a dusty grey body and legs. The pack spider is kept, recoloured grey.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "619c35b7583a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey spider",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says only grey, so the existing spider fits with a grey recolour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey spider"
+ }
+}

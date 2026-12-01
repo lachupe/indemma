@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Pair of well-tailored straight trousers laid flat, front view, plain background. Sturdy russet reddish-brown wool cloth, neat waistband with a horn button, carefully finished seams, slightly faded and softened with age. Matte cloth.",
+   "category": "clothing",
+   "colours": [
+    "russet",
+    "faded reddish brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A well made pair of russet coloured pants, made for years of usage by a skilled tailor.",
+    "identify": "clothing",
+    "key": "pair of reddish-brown pants",
+    "keywords": [
+     "pants",
+     "brown"
+    ],
+    "names": [
+     "a pair of reddish-brown pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Well-tailored straight trousers of sturdy russet cloth with a neat waistband and carefully finished seams. The cut is fitted and skilled rather than rough. They are aged, with slightly faded cloth and softened seams.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0e815c82de3e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "russet coloured pants, made for years of usage by a skilled tailor",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.38,
+    0.22
+   ],
+   "v": "iw-1",
+   "why": "The text says russet pants made for years of use by a skilled tailor, and the consider output calls them aged and hard to mend. No stock kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-reddish-brown-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of reddish-brown pants"
+ }
+}

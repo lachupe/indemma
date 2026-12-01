@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A close-fitting woollen cap, side view, plain background. Thick, tightly woven rough grey wool with a rounded crown, a folded charcoal brim band round the bottom, and slightly fuzzy texture.",
+   "category": "clothing",
+   "colours": [
+    "grey",
+    "charcoal"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The shape is not described; a close cap with a folded band is guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "althof the shopkeeper (?)",
+     "captain (man)",
+     "gramps (?)"
+    ],
+    "consider": {
+     "age": "old",
+     "condition": "flawless",
+     "mend": "quite difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This hat seems very warm, as it is made out of rough wool. Soft enough not to make it uncomfortable, yet strong enough not to wear out quickly. It is tightly woven, guaranteed to keep out the elements of wind and cold.",
+    "identify": "clothing",
+    "key": "grey wool hat",
+    "keywords": [
+     "cap",
+     "wool",
+     "hat",
+     "grey"
+    ],
+    "names": [
+     "a grey wool hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 22
+   },
+   "kit": "",
+   "look": "A close-fitting, tightly woven cap of rough grey wool with a rounded crown and a folded brim band, made to keep out the wind and cold. It is old but sound, the wool slightly fuzzed.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d3ce6198c1a1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it is made out of rough wool",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.22,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a warm, rough, tightly woven wool hat. It is carried by shopkeepers and townsfolk, so the culture is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-wool-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey wool hat"
+ }
+}

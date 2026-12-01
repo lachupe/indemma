@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved brown shirt laid flat, front view, plain background. Hem long enough to hang outside trousers, heavy thick stitches along the seams, and a V-neck closed by a criss-cross tan cord lace. Plain sturdy cloth.",
+   "category": "clothing",
+   "colours": [
+    "mid brown",
+    "tan lacing"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Neither the cloth nor the lace material is named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)",
+     "dubious-looking man (man)",
+     "elven bartender (elf)",
+     "elven farmer (elf)",
+     "harry the gatekeeper (man)",
+     "mean brigand (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "brown shirt",
+    "keywords": [
+     "shirt",
+     "brown"
+    ],
+    "names": [
+     "a brown shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A common long-sleeved shirt cut to hang outside the trousers. It has heavy visible stitching at the seams and a V-neck closed by a criss-cross lace. The cloth is plain.",
+   "material": [
+    "linen",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c660806a7af",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a laced V-neck that can be adjusted",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names heavy stitches, a laced V-neck and a cut worn outside the pants. It is common wear for men and elves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown shirt"
+ }
+}

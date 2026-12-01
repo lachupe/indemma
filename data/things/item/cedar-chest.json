@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long low wooden storage chest of pinkish red-brown cedar, three times as wide as deep, flat hinged lid overlaid with large broad leaves carved from pale white wood, an ornate dull copper handle on the front, a long copper hinge along the back edge, side three-quarter view, plain background.",
+   "category": "container",
+   "colours": [
+    "pinkish red-brown",
+    "pale cream white",
+    "dull copper"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The width and height are not given, only the ratio of width to depth, so the size is a guess."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "description": "This chest is three times as wide as it is deep. Made of fragrant cedar wood, it is perfect as long-term storage for clothes and blankets. Its closeable top is encrusted with full-sized mallorn leaves made of white wood. An ornate copper handle, matching cedar's pink, is attached to its front, and a full-length copper hinge runs along its back.",
+    "flags": [
+     "Unsellable",
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "cedar chest",
+    "keywords": [
+     "chest",
+     "cedar",
+     "cedarchest"
+    ],
+    "names": [
+     "a cedar chest"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 5808
+   },
+   "kit": "",
+   "look": "A long, low storage chest of pinkish cedar, three times as wide as it is deep, with a hinged lid. The lid is overlaid with large, full-sized leaves carved in white wood. An ornate copper handle is fixed to the front, and a full-length copper hinge runs along the back.",
+   "material": [
+    "wood",
+    "copper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de943d259c60",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "encrusted with full-sized mallorn leaves made of white wood",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.3,
+    0.45
+   ],
+   "v": "iw-1",
+   "why": "The text gives its proportions, cedar wood, white-wood mallorn leaves and copper fittings. Mallorn points to elves of Lórien."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cedar-chest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cedar chest"
+ }
+}

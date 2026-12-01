@@ -1,0 +1,46 @@
+---
+id: "PERF.14"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: ["FEAT.342"]
+owner: "unassigned"
+---
+
+# PERF.14 — room building off the main thread, or its geometry saved in the bake
+Depends on: PERF.1 (the load test tour)
+## Goal and scope
+
+The room's plans run on worker threads already (two plan workers, fast rooms), but the nodes and meshes are still
+made on the main thread when a room goes in: side_draw, room.sides, room.build and the cave details showed there on
+2026-11-20 (room.dressing 12.8 s, room.build 9.5 s, side_draw 4.1 s, room.sides 3.8 s over the logged frames). Move
+what can be made on workers (arrays, meshes) off the main thread, so the main thread only adds finished nodes.
+
+And move what never moves into the bake (the user, 2026-11-21): wells, springs, pools, black altars, statues and the
+like placed by the bake, the game only loading and putting them. It has to correlate with what the game adds later
+(room words read in play, overlay edits, discoveries): one owner per thing, no double adding.
+
+## Acceptance
+
+- The tour's main-thread room work per room halves or better; the looks unchanged (pictures).
+- A list of the fixed things moved into the bake, each with one owner (bake or game), and a check that nothing is placed twice.
+
+## Validation
+
+the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
+
+## Decisions and evidence
+
+storage/perf/laptop-7fps-2026-11-20/NOTES.md step 4: side_draw 12.7 s, room.dressing 10.7 s, room.build 7.5 s of 127 s of long frames. Design call (bake vs workers) for a Fable adviser.
+Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
+Fable adviser where a design call stops it.
+
+## Handoff / resume
+
+Updated: 2026-11-21
+Commit: ticket only
+Implemented: nothing yet
+Validation: none
+Next action: refine, then measure with the tour
+Blockers / unverified: the tour (PERF.1)

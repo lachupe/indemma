@@ -1,0 +1,30 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A Numenorean gatehouse, old and weathered but mostly standing: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, two stout round flanking towers 5 m across and 9 m tall joined by a thick connecting wall over a round-arched passage 4 m wide and 5 m tall, the whole building 14 m wide and 7 m deep, the passage open with a short stone vault and no gate leaves, a few narrow arrow slits in the drums, a flat battlemented top with a few chipped and missing merlons, a little fallen stone at the foot, grass and moss on the ledges. No roof, Old and weathered, not new: no glow, no ivy or trees growing on it, no figures, no carving, no inscription, no statues. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row building:numenorean-gatehouse (block 5)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:numenorean-gatehouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

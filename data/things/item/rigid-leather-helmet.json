@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded close-fitting cap of stiff hardened brown leather made from four curved panels. Thick stitching runs along raised seams that meet at the crown. Two leather flaps hang down at the sides with a small buckle to fasten under the chin. The leather is matte dark tan. Shown upright, side view, plain background.",
+   "category": "helm",
+   "colours": [
+    "dark tan",
+    "brown",
+    "dark stitching"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "large",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "poor",
+     "weight_words": "three pounds"
+    },
+    "description": "This cap is moulded from four pieces of dried, hardened leather. The pieces have been stitched tightly together with two further flaps that you can fasten under your chin.",
+    "identify": "rigid leather armour",
+    "key": "rigid leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "rigid"
+    ],
+    "names": [
+     "a rigid leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 126
+   },
+   "kit": "",
+   "look": "A rounded cap made of four panels of dried, hardened leather moulded to the head. The panels are stitched tightly together along raised seams. Two leather flaps hang down at the sides and fasten under the chin. It is new and stiff.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "00440d2a65af",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "moulded from four pieces of dried, hardened leather",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text is the same as for the reinforced leather helmet: four hardened leather panels and chin flaps. The same model can serve both."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rigid-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rigid leather helmet"
+ }
+}

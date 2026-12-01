@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude small raft, top three-quarter view, plain background. Four or five thick rough tree branches with grey-brown bark laid side by side, uneven ends, lashed together with pale tan rope bindings at both ends and the middle. No mast, no planks.",
+   "category": "other",
+   "colours": [
+    "grey-brown bark",
+    "pale tan rope"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The size is guessed; a raft for one person is assumed."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "five stone and thirteen pounds"
+    },
+    "description": "This raft looks like nothing more than a couple of tree-branches lashed together.",
+    "identify": "vessel",
+    "key": "raft",
+    "keywords": [
+     "raft"
+    ],
+    "names": [
+     "a raft"
+    ],
+    "now": {},
+    "type": "Boat",
+    "weight": 3652
+   },
+   "kit": "",
+   "look": "A crude small raft of a few thick tree branches laid side by side and lashed together with rope at both ends. The bark is still on, the branch ends are uneven, and some twigs are left on.",
+   "material": [
+    "wood",
+    "rope"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b2eb48afef41",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a couple of tree-branches lashed together",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    0.9,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text says it is nothing more than a couple of tree branches lashed together. It is too large for a figure to carry visibly."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:raft",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "raft"
+ }
+}

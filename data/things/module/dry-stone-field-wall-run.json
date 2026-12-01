@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of free-standing dry-stone field wall, 4 m long, 1.2 m tall and 0.6 m thick, the ends and bottom cut flat. Rough fieldstones of grey and ochre fitted without mortar in uneven courses, both faces slightly battered, with a rounded cap of upright coping stones along the top and a few small gaps between stones. Grass tufts at the top edge and a little moss on the stones. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "rural Mannish/Hobbit-folk",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.178 row \"dry-stone wall run kit\" (module 2 and 4 long); sides-look-r3 (a free-standing field wall run about 1.2 m high); the stand-in `wall`",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "Replaces the retaining wall: sides-look-r3 wants a free-standing field wall run; P1.8 prefers cliff drops to boulder walls, so no retaining use."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:dry-stone-field-wall-run",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-dry-stone-field-wall-run",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ec-554a-7570-9c83-98f14ae98095",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2972264,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Run.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-dry-stone-field-wall-run",
+   "md5": "f71428b5c809e7d090120632f2dc9964",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 3059 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/dry-stone-field-wall-run",
+   "sha256": "8a0a41b20530747cece42189c49fa7505dd55f28f919dbbe3bf192ba912d75a8",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

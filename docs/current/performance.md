@@ -1,0 +1,136 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Performance
+
+What a frame costs and where, how to measure it without fooling yourself, and what has been done about it. The first
+optimization round of this kind ran on 2026-10-23 on the ThinkPad (Intel Arrow Lake iGPU); its record is below, with
+the numbers, the dead ends and the open points, so the next round starts from it. Code wins where this differs.
+Current state, every load test and every change: [perf/progress.md](../perf/progress.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `src/runtime/world/shaders/world_terrain.gdshader` | the land's shader: ring 0's vertex stage (cut snapping, heights, band, skirt), the pictures, the bake's variants (`LAND_BAKE`, `LAND_SAMPLED`) |
+| `src/runtime/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
+| `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
+| `src/runtime/world/land_bake.gd` | `LandBake`: ring 0's colour, normal and cover baked into 3 wrap-round levels round the camera, a chunk a frame |
+| `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
+| `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
+| `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
+| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up; the bake's variants warmed with it (`LandBake.warm_materials()`) |
+| `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
+| `tools/frame_cost_probe.gd` | GPU and CPU ms of one view, row by row, each row between two base samples (A-B-A) |
+| `tools/long_frames_probe.gd` | a walk through places, every frame over a limit named by its owners |
+| `tools/headless_gpu_run.sh` | runs a probe on a chosen GPU off screen (cage or Xvfb), with the GPU's clock and load in `gpu.csv` |
+| `tests/ring0_tiles_smoke.gd`, `tests/float_smoke.gd`, `tests/graphics_settings_smoke.gd` | the tiles whole and crack-free; where figures stand on both meshes; the rows |
+
+## Measuring
+
+- **Where.** Iterate, capture and gate on the desktop (`ssh arch`, RTX 3060 Ti). Time on the ThinkPad only, in short
+  runs: its GPU is the one that is slow, but long runs heat it and the user's work shares it.
+- **Pairs under one clock.** The ThinkPad's GPU clock swings 430-1450 MHz (power limit PL4, heat): the same view went
+  147 -> 314 ms in one run, and on 2026-10-23 night it fell to ~430 MHz for whole runs. Numbers from two runs do not
+  compare. Compare inside one run: `frame_cost_probe` samples each row between two base samples, and has rows that
+  switch the thing under test and back:
+  - `--alt-land=res://x.gdshader --alt-repeat=N`: another land shader, `alt_shader` against `base_pair`;
+  - `--bake --bake-repeat=N`: `live_ring0` (ring 0 drawn live) against `baked_ring0` (a control pair, both baked);
+  - `--mesh-rows --mesh-repeat=N`: Land mesh switched for the row (`mesh_4`, `mesh_2` against `--land-mesh`).
+  A `base_pair` or `baked_ring0` row measures nothing but the noise; read it as that. `--only=` keeps the rows named:
+  a `live` column needs the `live_ring0` row kept (the record below once read a control row as live).
+- **GPU ms, not wall ms.** Off screen the wall time is the compositor's pacing (~55 ms on cage while the GPU was busy
+  15-20 ms). Frames of exactly ~1000 ms are a window out of sight paced by Wayland (`ShaderWarmup.OUT_OF_SIGHT_MS`);
+  they are not the game's cost.
+- **Pictures.** `--shot=DIR` saves the base view, `--wireframe` a wireframe beside it: compare two meshes or shaders by
+  pixel difference (animation and tree sway alone differ in ~0.03-0.24 % of pixels by more than 32).
+- **Walks.** `long_frames_probe --places=bree,fornost` names each long frame's owners (`room.build`, `room.sides`,
+  `kit.mesh`, `draw` ...); `--land-mesh=` for the land's part.
+
+Example, the ThinkPad, ring 0 tiles against the 4x4 cut, baked, under one clock:
+
+```
+tools/headless_gpu_run.sh --out=DIR --method=mobile --expect=Intel -- --script res://tools/frame_cost_probe.gd -- \
+    --map=MAP --rooms=7014 --census=0 --land-mesh=adaptive --mesh-rows --mesh-repeat=2 --bake --bake-detail=medium \
+    --only=mesh_4,mesh_2 --measure=3
+```
+
+## The land's cost
+
+The land between the rooms is a clipmap: 8 square rings round the point the camera looks at, each twice as coarse as
+the one inside it. Ring 0 is the finest: 2-unit lattice quads (a room's cell is 16 units), drawn either as one mesh
+(384 across, each quad cut 4x4, 590 k vertices, re-centred every 4 units) or as tiles (416 across, see below). Its
+vertices stand on the cliffs' cut lines (`ring0_snap()`), so cliffs are vertical faces. Rings 1-7 together cost ~3 ms.
+
+At 7014 (A Natural Bridge, Misty Mountains), the worst place found, before the round: ~147 ms GPU a frame on the
+ThinkPad, ~130 ms of it the land, ring 0 most of that. What it was made of:
+
+- the ground's pictures: ~41 ms (hex tiling, 3 taps a layer plus bump and broad, 4-5 layers: 30-45 reads a pixel);
+- the mountain surface: ~15 ms (12 reads, run on every land pixel, mountain or not; its pictures uncompressed);
+- the rest of the fragment shader: ~65 ms (~80 noise taps, ~25 height reads, the rooms loop);
+- ring 0's vertices: ~35 ms that do not scale with pixels.
+
+Not the cost there (each hidden or off, no gain over noise): sun and tree shadows, trees, props, land features, the
+rooms' built geometry and grounds, scatter, figures, water, horizon. Towns with many built rooms were not measured.
+
+## Done on 2026-10-23
+
+| What | Where | Result (ThinkPad, 7014) |
+|---|---|---|
+| Land shader fixes, same look: the old flat rock skipped under the mountain surface; that surface off on gentle non-mountain ground; snow skipped far under the snow line; the ground's pictures faded under full rock; rock read biplanar (two directions, not three); rock bumps near only | `world_terrain.gdshader`, `mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` (perf/land-shader) | ~140 -> ~87 ms |
+| Land bake, Graphics > Land detail (default Medium): ring 0's colour, normal and cover baked in 3 levels (64, 192, 512 units; 1024/1536/2048 texels), 256-texel chunks a frame, 3 passes; cut faces, cover and light stay live; the coarsest level must hold ring 0's square | `land_bake.gd` | ring 0 live ~64 ms -> baked ~17 ms |
+| The bake's two shader variants compiled in the background and in the start's warm-up | `land_bake.gd` (`warm_step()`), `startup_watch.gd` (06f8e2264) | the first start's 29.7 s frame gone |
+| Graphics > Land mesh: ring 0 cut 4x4, 2x2 or 1x1 | `world_terrain.gd` (`ring0_cut_frame()`) | 2x2: 1.41 M -> 0.52 M triangles, ~5 ms less baked; cliffs slope |
+| Land mesh Adaptive, the default since 2026-10-24: ring 0 as world-fixed tiles of 32 units, 13x13, built once on the CPU from the map's cuts (`GroundHeight._cuts`); 4x4 only in cut lattice quads, an open edge folded to the end on its quad's diagonal side; tiles with no cut share one mesh; built a few a frame within 3 ms, one tile ahead | `ring0_tiles.gd`, `world_terrain.gd` (86cd6c47d, b41e3afde) | 590 k -> 70 k vertices, 1.4 M -> 0.32 M triangles; baked 64-70 -> 45-46 ms (throttled clock, one run); arch 16.1 -> 11.4 ms; same look |
+| Where figures stand follows the tiles | `ground_height.gd` (`drawn_tiled()`) | float_smoke: 2856 of 98670 points off at() by > 0.1 (4x4: 1586), within its holds |
+| The ring round each cut quad cut 4x4 too (FIX.268: the wandering cuts cross more quads; `GroundHeight.quad_refined()`, one rule for `tile_cuts()` and `drawn_tiled()`) | `ring0_tiles.gd`, `ground_height.gd` | float_smoke tiled on FIX.268's trial bake: 3954 -> 2046 of 97140 off (the untiled 4x4's own 2046); ring 0's square, 169 tiles: 7014 80.9 k -> 101.4 k vertices, Redhorn 15258 85.4 k -> 116.1 k, Broken Trail 8444 90.1 k -> 127.4 k (a 4-neighbour ring: 96.4 k, 108.4 k, 118.5 k; not measured on float_smoke); under the ~150 k where the count stops mattering |
+| Cheaper vertex stage: the 4 corner heights in one `textureGather`, a quad's cut bits read once, the footprint mask once where no footprint is in reach | `world_terrain.gdshader` (ebe68a40c) | <= 1 ms: within noise |
+| CPU (P.19): walls' ground reads, `boundary()`, SkyRule's sun and rock flanks, `MapOverlay.resolve()` memoised; KitWarmer reads kit trees, crags, way models, accents and wall kits ahead | 8f7360558 | arch Bree+Fornost: room.sides -19 to -22 %, room.build -8 to -11 % |
+| CPU (P.19): a room's words read for props on a worker ahead of its build (`MapOverlay.derive_ahead()`, deleted at FEAT.126 stage 3: the client reads the baked props layer); KitWarmer sweeps its files a few times a second, not every frame | 49c2f0806 | KitWarmer 3.9 s -> 0.9 s over the walk |
+| Two crashes the memos brought: `resolve()`'s memo filled from two threads (heap corruption), the props-from-words memos | 3b5905107, fix/overlay-memo-threads | correctness, no speed change |
+
+The tiles in more detail: a lattice quad is cut where one of its four edges is (`GroundHeight.quad_cut()`). An edge
+point of a cut quad stays only where the quad beyond is cut too; else it folds to an end of the edge, on the quad's
+own diagonal side (north-west to south-east where i + j is even). Folding everything to the north-west flipped
+triangles in odd quads; the rule was checked against every pattern of cut quads up to 3x3 (85 536) before the GDScript
+went in, and `ring0_tiles_smoke` checks area, winding, edge sharing, no T-junction and the seams. A tile's skirt drops
+only on the square's own edge (`ring_centre`, `ring_half`); the band to ring 1 is measured from `ring_centre`. The
+square moves a tile at a time, its near edge at least 192 units from the camera.
+
+## Dead ends (measured, kept out)
+
+- **Folding the 4x4 mesh in the vertex shader** (the first Adaptive, 43ee63cca): the wireframe showed the fold right,
+  the look the same, and no gain (19-22 ms against 17-18): every vertex still runs the vertex shader; only the
+  triangles' area dropped. So ring 0's cost is its vertex count, not its triangles' size.
+- **Tiles for frustum culling alone:** with the usual camera nearly all of ring 0 is on screen; worth something only
+  looking along the ground (the tiles cull now anyway).
+- **A cheaper vertex stage alone** (above): the reads were not the cost; the count was.
+- **1x1 over 2x2:** nothing more gained (the vertex count stops mattering below ~150 k).
+
+## Lessons for other shaders
+
+- A uniform `bool` keeps all the code compiled: register pressure on Intel slows even the parts switched off. Use
+  compile-time variants (`#define`, as `LandBake.variant()` puts in front of the code).
+- A texture read after a per-pixel branch needs derivatives from before it (`textureGrad`), or quads across the branch
+  take wrong mips. No vector indexed by a variable (SPIR-V OpVectorExtractDynamic); arrays are fine.
+- Gate an expensive path by where it can show, with a margin that covers the noise; never compute what the next block
+  overwrites.
+- Count vertices: on the iGPU ~11 ns a vertex (590 k: ~6 ms) whatever the shader reads.
+- Prove a mesh rule in a quick script over every small case before writing it in GDScript; the smoke found the flipped
+  triangles the reasoning missed.
+
+## Open
+
+- The 300-700 ms frames while rooms build (`kit.mesh`, `room.dressing`, the spaces): the main thread waits on the GPU
+  (pre-existing; the bake's chunks may add to it). The walk's `draw` waits were 71.5 s of 159 s of slow frames.
+- Room exteriors and barriers: `room.sides` (9.1 s of the walk) and `room.dressing` (2.9 s); kit loads on the main
+  thread wait on the disk.
+- The land fragment shader live (Land detail Off): ~64 ms at 7014, mostly the ground's pictures and the noise.
+- Re-bake on the detail and sight masks' changes; the store's mountain pack imported BPTC (store owner); Forward+ timing.
+- Towns with many built rooms: not measured on the iGPU.
+- The ThinkPad itself: its GPU clock throttles to ~430 MHz under load; the compositor (Hyprland) was seen at a full
+  core.
+
+Raw runs, logs and pictures of the round: the sibling `storage/tmp/perf-2026-10-23/` (its `RESUME.md` is the running
+record, with the corrections).

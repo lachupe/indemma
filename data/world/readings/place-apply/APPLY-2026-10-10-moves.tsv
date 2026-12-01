@@ -1,0 +1,5 @@
+# Rooms the place readings' lines of 2026-10-10 (batches P3-moves, P3-held, P3-hand) move, from the found run against main's found.json: from -> to, the space and the cell (MMapper's grid; a cell differs where the rule L-4 moves a detached group). For the picture round (TODO B.6 P3).
+place	key	id	name	from_space	to_space	from_cell	to_cell
+hidden-orkish-outpost-13716166	mume:9616171	114115	Rickety Watchtower	house:mume:4267589	house:mume:13716166	481,-158,0	481,-158,0
+hidden-orkish-outpost-13716166	mume:10166670	114108	Sleeping Quarters	house:mume:7447575#2	house:mume:13716166	478,-156,0	478,-156,0
+hidden-orkish-outpost-13716166	mume:1129053	114110	Sleeping Quarters	house:mume:7447575#2	house:mume:13716166	478,-157,0	478,-157,0

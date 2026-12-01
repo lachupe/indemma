@@ -1,0 +1,100 @@
+{
+ "prompt": "pr-1",
+ "place": "on-top-of-the-barn-10047903",
+ "space": "space:on-top-of-the-barn",
+ "bundle_hash": "6f3bd1249ab1",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The flat roof of a barn amid tall trees, reached by a ramp up from inside the barn. From the roof a thin board bridge leads east and a climb through branches leads west to two platforms slightly above it, a dark storage shack stands on the roof to the north with a rope down a hole to the forest floor, and a climb up the trees reaches a treetop with a view in all directions.",
+ "kind": "rooftop",
+ "rooms": [
+  {
+   "key": "mume:4617318",
+   "name": "On Top of the Barn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On Top of the Barn"
+  },
+  {
+   "key": "mume:5703727",
+   "name": "A Small Shack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof of this small shack"
+  },
+  {
+   "key": "mume:8327296",
+   "name": "Platform in a Tree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small wooden platform without any railing"
+  },
+  {
+   "key": "mume:15534308",
+   "name": "A Wooden Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Looking over the edge of the platform"
+  },
+  {
+   "key": "mume:11821289",
+   "name": "Atop the Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "nothing hinders your vision"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4617318",
+   "exit": "up",
+   "to": "mume:11821289",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:mm"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "Nestled in the tree-branches slightly above the",
+   "roof of the building slightly below",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4617318",
+   "exit": "down",
+   "to": "Inside the Barn",
+   "what": "a ramp down through a door into the barn"
+  },
+  {
+   "room": "mume:5703727",
+   "exit": "down",
+   "to": "Deep Forest",
+   "what": "a hole in the floor with a rope down to the forest floor"
+  }
+ ],
+ "doubts": [
+  "No text says where the treetop lies against the barn roof; the south bearing of the climb up is only MMapper's sheet, so check whether the treetop should be drawn over the roof's edge or beside it.",
+  "How high the climb from the roof to Atop the Trees is goes unsaid ('Tall trees'); storey is a guess and it may be deep.",
+  "The two platforms lie 'slightly above' the roof (the west one reached by climbing branches); they are kept at the roof's level with no ways row, so the drawing should raise them by a step.",
+  "The shack's rope runs from the roof all the way to the forest floor, a fall of the barn's height and more whose depth no text gives; the drawing should put Deep Forest at ground level, not at the roof's.",
+  "The mapper's terrain FOREST on the roof and platforms stands for the trees round them; they are built surfaces under the sky, not forest floor."
+ ]
+}

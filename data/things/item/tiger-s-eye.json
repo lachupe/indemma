@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose oval polished gemstone with a smooth domed top and no facets, golden to red-brown, a few parallel bands of lighter silky sheen across the stone, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "golden brown",
+    "red-brown",
+    "dull gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut is not stated; a smooth domed cut, which suits a chatoyant stone, is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The gemstone is golden to red-brown with a silky lustre. It is chatoyant, as a few sharply defined bands of light show across the stone due to aligned inclusions.",
+    "key": "tiger's eye",
+    "keywords": [
+     "tigereye",
+     "gem",
+     "gemstone",
+     "eye",
+     "tiger",
+     "jewel"
+    ],
+    "names": [
+     "a tiger's eye"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small loose stone, polished smooth into a rounded oval dome without facets. It is golden to red-brown, with a few sharp parallel bands of lighter sheen running across the surface. It is unset and smooth.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab86f2992e0c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "golden to red-brown with a silky lustre",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.02,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes a golden to red-brown, chatoyant stone with bands of light. This is a loose treasure, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tiger-s-eye",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tiger's eye"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "bramble-tunnel-3208989",
+ "space": "space:bramble-tunnel",
+ "bundle_hash": "7de08f5a69fa",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hidden lair in a giant bramble patch: through a discoloured circular patch in a bramble wall, a secret door, one steps south into a natural ravine a few feet below the field, roofed by a thin foot-thick arch of brambles that lets light and weather through. South of it lies a dugout room, half sunk in the earth and half above it, its bramble roof and upper walls plugged with leaves and dirt so that no light passes except through spy holes; it is a dead end.",
+ "kind": "hidden dugout",
+ "rooms": [
+  {
+   "key": "mume:2325752",
+   "name": "Bramble Tunnel",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made up of a natural ravine"
+  },
+  {
+   "key": "mume:2436253",
+   "name": "Dugout Room in the Brambles",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "partly dug out of the earth"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "several feet below the surrounding ground"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2325752",
+   "exit": "north",
+   "to": "Small Bramble Patches",
+   "what": "a discoloured circular patch in a bramble wall, a hidden door"
+  }
+ ],
+ "doubts": [
+  "The Bramble Tunnel is NO_SUNDEATH and FIELD terrain, yet its text says light and weather reach through a thin bramble arch; it is written ravine, a sunken cleft roofed only by brambles, and the drawing should show a living bramble roof, not rock.",
+  "The dugout is half sunk and half above the field under a plugged bramble roof; it is written indoors and hewn, though its CAVERN terrain would draw it as a cave, and neither word fits a bramble-roofed pit house exactly.",
+  "The ravine lies several feet below the field and the dugout's floor is below ground too, but no text says whether the step north out to the bramble patches climbs; both rooms are kept on one level, a step under the field."
+ ]
+}

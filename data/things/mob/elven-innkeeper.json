@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender man with pointed ears and long dark hair tied back, plain earnest face, grey linen shirt, moss green trousers, soft brown leather boots, a plain ring, no armour, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "dove grey",
+    "moss green",
+    "soft brown leather",
+    "pale skin"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven innkeeper",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This innkeeper has the face of a hard worker. He is always ready to offer the traveller a place in his Inn and keeps\nthe rooms in great condition.",
+     "gear": [
+      "a grey shirt (worn on body)",
+      "a green pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "19",
+     "sex": "male"
+    },
+    "names": [
+     "An Elven innkeeper",
+     "an elven innkeeper"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An Elven innkeeper stands ready to sign up his guests."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A tall, lean elf with a plain, earnest face of a hard worker and long dark hair tied back. He wears a grey linen shirt, green trousers and soft leather boots, with a plain ring. Keep the Elf body; recolour the clothes grey and moss green and remove any ornament. He stands upright and welcoming behind a counter.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8f4a190e0263",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This innkeeper has the face of a hard worker.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched Elf body suits him. The gear list gives grey shirt and green pants and the text gives a hard-working host, so only the colours change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-innkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven innkeeper"
+ }
+}

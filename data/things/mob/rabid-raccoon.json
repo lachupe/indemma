@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A sick raccoon, side view, standing hunched, matted patchy grey-brown fur, white face with black mask across the eyes, slender muzzle with white froth, large pointed ears, bushy tail with dark rings, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "stagger",
+    "attack_bite"
+   ],
+   "colours": [
+    "matted grey-brown",
+    "black mask",
+    "dirty white",
+    "dark rings"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It could share the raccoon mesh, changing only the texture and the clips."
+   ],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "rabid raccoon",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This medium-sized animal is characterized by a white face with a black mask running from the cheeks to the eyes, a\nbushy tail, slender muzzle and large pointed ears. This particular raccoon seems to be sick: it keeps staggering around\nas if drunk.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "neuter"
+    },
+    "names": [
+     "The rabid raccoon",
+     "A rabid raccoon",
+     "a rabid raccoon"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "The rabid raccoon stands here, frothing at the mouth.",
+     "A rabid raccoon stands here, frothing at the mouth."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Ettenmoors",
+     "the Old East Road",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The raccoon model, its grey fur matted and patchy, with froth at its muzzle. It moves with a staggering gait. It has a white face with a black mask, a slender muzzle, large pointed ears and a ringed bushy tail.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "409db8bcda57",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This particular raccoon seems to be sick: it keeps staggering around as if drunk.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives its mask, tail and ears, and says it is sick and staggering, frothing at the mouth. The Rat stand-in is wrong for it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rabid-raccoon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rabid raccoon"
+ }
+}

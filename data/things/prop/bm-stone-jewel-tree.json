@@ -1,0 +1,92 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-stone-jewel-tree",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-stone-jewel-tree",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22ba7-c3b5-7167-93fc-197b8e8a61c8",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-stone-jewel-tree-round",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22c66-3087-72e8-92f4-8f15cace0de8",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch (storage/bm-halls/models-1130/review-*.jpg)",
+   "bytes": 3617216,
+   "file": "model.glb",
+   "job": "bm-prop-stone-jewel-tree",
+   "md5": "9df1f6ded5375fac786bac56d5552ac3",
+   "verdict": "rejected",
+   "when": "2026-11-30",
+   "why": "flat front to back (a carved panel seen from the side); replaced by the round redraw (35b), kept in keep/meshy"
+  },
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch (storage/bm-halls/models-1130/round4-review-*.jpg)",
+   "bytes": 4457344,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb",
+    "pack": "meshy-bm-halls-2026-11-30"
+   },
+   "job": "bm-prop-stone-jewel-tree-round",
+   "md5": "d8f9907e3fadbb254ecc0b1f4d8b3a10",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-stone-jewel-tree",
+   "sha256": "9393ca4c5b8edf7f5ce4cec4cf153cbaaa3d0104484161ac5dda116def0fb5e5",
+   "when": "2026-11-30"
+  },
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-4-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-stone-jewel-tree-round",
+   "sha256": "948848ad7a8cd3d1f8f6d1339f4d1f27acef62e76da34402c9f093840f91b817",
+   "when": "2026-11-30"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "on": "2026-11-30",
+   "picture": "A single 3D game asset, one building only, isolated on a plain light grey background, no ground, no shadow on the background, no text, no labels, seen from the front three-quarter and slightly from above, the whole building visible from roof to foundation. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, painted surface detail (stone courses, grain, wear, moss), clear readable shapes, matte, no glow, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The building: tree carved from grey stone with jewel fruit. About 4 m wide, 6 m high and 4 m deep. Its gems are matte stones of flat muted colour, set flush and chunky. No people, no plants growing on it. Only this one building in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  },
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-4-chatgpt.md",
+   "on": "2026-11-30",
+   "picture": "A single 3D game asset, one sculpture only, isolated on a plain light grey background, no ground, no shadow on the background, no text. Seen from a high three-quarter view, about 35 degrees from above and 45 degrees from the side, so the crown's top, its front and one side all show and the tree is plainly as deep as it is wide. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, Middle-earth in Tolkien's tone, matte, not low-poly, not faceted, not photoreal, not cartoonish. A tree carved by Dwarves from one block of smooth grey granite with lighter bands: a thick short twisting trunk on a round stepped stone plinth, four or five heavy stone boughs reaching out in every direction, front, back and sides, and a full ROUND dome-shaped crown of thick chunky carved stone leaf clusters, the crown as deep front-to-back as it is wide, like a real oak seen in the round, not a flat relief. Fruit and flowers hang from the boughs all around the crown: chunky rounded gems, matte opal white, sapphire blue and pale diamond, each the size of a fist, set solidly in carved stone cups, nothing thin or dangling. About 4 m wide, 4 m deep and 5 m high. Everything chunky and solid, no thin twigs, no see-through gaps. No plants, no moss, no people. Only this one sculpture in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

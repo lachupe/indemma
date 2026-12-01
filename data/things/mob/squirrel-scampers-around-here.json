@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "implied",
+   "brief": "Red squirrel, russet brown fur, cream belly, tufted ears, large bushy curled tail, sitting up holding a nut in front paws, side view, plain background, low-poly",
+   "build": "slight",
+   "carries": [
+    "nut"
+   ],
+   "clips": [
+    "scamper",
+    "climb",
+    "eat"
+   ],
+   "colours": [
+    "russet brown",
+    "cream",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "squirrel scampers around here",
+    "names": [
+     "A squirrel scampers around here"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "squirrel",
+    "room": [
+     "A squirrel scampers around here, looking for nuts from the trees."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A red squirrel with russet fur, a cream belly, tufted ears and a large bushy tail. It sits up holding a nut.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d4d0f5b0494c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0010",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking for nuts from the trees",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today the client draws a rat, which lacks the bushy tail. The room text has it looking for nuts."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:squirrel-scampers-around-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "squirrel scampers around here"
+ }
+}

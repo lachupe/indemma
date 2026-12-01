@@ -1,0 +1,315 @@
+class_name VitalBar
+extends Control
+
+# One of the three pools -- hit points, mana, moves -- as a flat bar in the player's frame
+# (UnitFrame). The fill is the share MUME reports, in a muted colour of its own; the figures stand
+# inside the bar, right-aligned, over fill and trough alike ("94/120"), with MUME's word -- "hurt",
+# "hot", "slow" -- beside them, because that word is what a MUME player reads.
+#
+# Where MUME sent only the word and no figures, the fill is the middle of the word's range
+# (CharVitals.share_of_word()) and is drawn hatched, so that an estimate never looks exact, and the
+# word stands alone in the middle. Before MUME has said anything the trough is empty and says "—".
+#
+# The fill eases towards a new share rather than jumping, so a blow reads as a drop and not as a
+# flicker; the bar is drawn again only while it moves or when something new is reported.
+
+## How quickly the fill follows a change, per second.
+const EASE: float = 5.0
+## The hatching of an estimate: stripes this wide, the gaps between them at this alpha.
+const HATCH: float = 3.0
+const HATCH_ALPHA: float = 0.6
+## Space kept between the text and the bar's ends.
+const INSET: float = 4.0
+
+var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.DENSE, 3, 0.0, 0.0)
+var _fill_box: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), 2, 0.0, 0.0)
+var _edge_box: StyleBoxFlat = HudStyle.soft_panel(Color.TRANSPARENT, 3, 0.0, 0.0)
+
+var fill := Color(0.5, 0.5, 0.5)
+## What the bar shows, 0..1, and where it is heading. The names are the orbs' were, for the tests.
+var level: float = 0.0
+var target: float = 0.0
+## Whether MUME has said anything about this pool yet.
+var known: bool = false
+var word: String = "—"
+## "94/120" where MUME sent the current figure and the maximum, otherwise "".
+var figures: String = ""
+## True when the fill is only the word's estimate.
+var estimated: bool = false
+## A mark across the trough at this share of the pool, or -1 for none: the wimpy threshold on
+## hit points (UnitFrame.set_wimpy(), from MMapper.Char.Stat or .Score through
+## CharVitals.wimpy()). Below it the fill turns to the warning colour.
+var marker: float = -1.0
+## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press within GRAB of it, or of the
+## bar's left end where the pool is known and the marker is 0 (wimpy 0, no line), takes it; while held it follows
+## the pointer and the bar says `drag_text` of the share instead of its figures; let go, `marker_dropped` gives the
+## share. The marker itself stays what the owner says (MUME's value) until the owner says otherwise.
+signal marker_dropped(share: float)
+var marker_draggable: bool = false
+## Turns a share into the words shown while dragging ("wimpy 34"); unset, the share as a percentage.
+var drag_text: Callable
+## The share under the pointer while dragging, -1 when not.
+var dragging: float = -1.0
+## A share asked for and not yet confirmed, drawn as a faint line until `ghost_until` (seconds) or set_marker()
+## brings the asked value; -1 for none.
+var ghost: float = -1.0
+var ghost_until: float = 0.0
+## How near the marker (pixels) a press takes it.
+const GRAB: float = 6.0
+## How long an unconfirmed asked value is shown faintly.
+const GHOST_SECONDS: float = 5.0
+## MUME's word says the pool is nearly gone ("bad", "awful"): the fill turns to danger.
+var danger: bool = false
+## Dying, or at no hit points at all: the bar turns black, with a red edge so that it still reads as
+## a bar, and its text is drawn light. It lasts a moment: a dead character comes back in the Halls
+## of Mandos at "awful", and the bar simply follows the vitals back to red.
+var dying: bool = false
+## False for the thin bars of a group member's compact frame (GroupFrames), too low for type.
+var show_text: bool = true
+## The palette token the fill is drawn in (HUD v1): when set it wins over `fill`, and follows a palette change.
+var fill_token: StringName = &""
+## Visual subdivisions of the known pool (docs/specs/hud-v1.md §5: "segments are visual subdivisions of known resource
+## values, not invented precision"): thin dark lines at each 1/segments of the trough; 0 or 1 for none. Drawn only
+## while the pool is known.
+var segments: int = 0
+## The figures in the middle of the bar rather than at its right end, with no word beside them: the player's own
+## long hit-point track (the mockup's "94/120").
+var centred: bool = false
+## The dying bar's trough, its near-black fill and its edge.
+const DYING_TROUGH := Color(0.0, 0.0, 0.0, 0.95)
+const DYING_FILL := Color(0.14, 0.13, 0.13)
+const DYING_EDGE := Color(0.96, 0.42, 0.36, 0.7)
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	tooltip_text = "Not reported yet"
+	set_process(false)
+
+func configure(colour: Color, tip: String) -> void:
+	fill = colour
+	tooltip_text = tip
+	queue_redraw()
+
+## The fill from the palette's `token` (&"hp", &"mana", &"moves"), following a palette change.
+func configure_token(token: StringName, tip: String) -> void:
+	fill_token = token
+	fill = HudStyle.ink(self, token)
+	tooltip_text = tip
+	queue_redraw()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED:
+		if not fill_token.is_empty():
+			fill = HudStyle.ink(self, fill_token)
+		queue_redraw()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		cancel_drag()
+
+## `fraction` is the pool's fill, 0..1, or negative when unknown; `figures_text` is "94/120" or "";
+## `is_estimate` is true when the fill comes from the word alone.
+## The same report again (MUME repeats Char.Vitals with one pool changed) draws nothing.
+func set_state(fraction: float, text: String, figures_text: String, is_estimate: bool, tip: String) -> void:
+	var now_known: bool = fraction >= 0.0
+	var now_target: float = clampf(fraction, 0.0, 1.0) if now_known else 0.0
+	var now_word: String = text if now_known else "—"
+	var now_figures: String = figures_text if now_known else ""
+	var now_estimated: bool = now_known and is_estimate
+	if tooltip_text != tip:
+		tooltip_text = tip
+	if now_known == known and now_target == target and now_word == word and now_figures == figures and now_estimated == estimated:
+		return
+	known = now_known
+	target = now_target
+	word = now_word
+	figures = now_figures
+	estimated = now_estimated
+	if near_enough():
+		level = target
+	set_process(level != target or ghost >= 0.0)
+	queue_redraw()
+
+## Whether the fill is within half a pixel of where it is heading, where easing on would draw the same.
+func near_enough() -> bool:
+	return absf(level - target) * maxf(size.x, 1.0) < 0.5 or absf(level - target) <= 0.001
+
+## Jumps straight to the target, for a first report: nothing drained, it was just not known.
+func settle() -> void:
+	level = target
+	set_process(false)
+	queue_redraw()
+
+func set_marker(share: float) -> void:
+	var now: float = clampf(share, 0.0, 1.0) if share >= 0.0 else -1.0
+	if now != marker:
+		marker = now
+		# The owner's new value is the answer: an asked one is no longer shown apart.
+		ghost = -1.0
+		queue_redraw()
+
+## The share of the pool at local x `at`, on the inner trough.
+func share_at(at: float) -> float:
+	var inner := Rect2(Vector2.ZERO, size).grow(-1.0)
+	return clampf((at - inner.position.x) / maxf(inner.size.x, 1.0), 0.0, 1.0)
+
+## The local x of a share on the inner trough.
+func x_of(share: float) -> float:
+	var inner := Rect2(Vector2.ZERO, size).grow(-1.0)
+	return inner.position.x + inner.size.x * share
+
+## Whether a press at local x `at` takes the marker.
+func grabs(at: float) -> bool:
+	if not marker_draggable or dragging >= 0.0:
+		return false
+	return absf(at - x_of(maxf(marker, 0.0))) <= GRAB
+
+func _gui_input(event: InputEvent) -> void:
+	if not marker_draggable:
+		return
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if dragging >= 0.0:
+			dragging = share_at(motion.position.x)
+			queue_redraw()
+			accept_event()
+		else:
+			mouse_default_cursor_shape = Control.CURSOR_HSIZE if grabs(motion.position.x) else Control.CURSOR_ARROW
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var button := event as InputEventMouseButton
+		if button.pressed and grabs(button.position.x):
+			dragging = share_at(button.position.x)
+			queue_redraw()
+			accept_event()
+		elif not button.pressed and dragging >= 0.0:
+			var share: float = share_at(button.position.x)
+			dragging = -1.0
+			if not is_equal_approx(share, maxf(marker, 0.0)):
+				ghost = share
+				ghost_until = Time.get_ticks_msec() / 1000.0 + GHOST_SECONDS
+				set_process(true)
+			queue_redraw()
+			accept_event()
+			marker_dropped.emit(share)
+
+## Lets the marker go without a drop (the pointer left the window, the bar was hidden).
+func cancel_drag() -> void:
+	if dragging >= 0.0:
+		dragging = -1.0
+		queue_redraw()
+
+## The words drawn while dragging.
+func dragging_words() -> String:
+	return str(drag_text.call(dragging)) if drag_text.is_valid() else "%d%%" % roundi(dragging * 100.0)
+
+func set_danger(on: bool) -> void:
+	if on != danger:
+		danger = on
+		queue_redraw()
+
+func set_dying(on: bool) -> void:
+	if on != dying:
+		dying = on
+		queue_redraw()
+
+func _process(delta: float) -> void:
+	level = lerpf(level, target, 1.0 - exp(-EASE * delta))
+	if near_enough():
+		level = target
+	if ghost >= 0.0 and Time.get_ticks_msec() / 1000.0 >= ghost_until:
+		ghost = -1.0
+	set_process(level != target or ghost >= 0.0)
+	queue_redraw()
+
+## The colour the fill is drawn in now.
+func fill_colour() -> Color:
+	if dying:
+		return DYING_FILL
+	if danger:
+		return HudStyle.ink(self, &"danger").darkened(0.2)
+	if marker >= 0.0 and level < marker:
+		return HudStyle.ink(self, &"warning").darkened(0.3)
+	return HudStyle.ink(self, fill_token) if not fill_token.is_empty() else fill
+
+func _draw() -> void:
+	var area := Rect2(Vector2.ZERO, size)
+	_trough.bg_color = DYING_TROUGH if dying else HudStyle.ink(self, &"bar_back")
+	draw_style_box(_trough, area)
+	var inner := area.grow(-1.0)
+	if known and level > 0.001:
+		var filled := Rect2(inner.position, Vector2(inner.size.x * level, inner.size.y))
+		var colour: Color = fill_colour()
+		if estimated:
+			draw_hatched(filled, colour)
+		else:
+			_fill_box.bg_color = colour
+			draw_style_box(_fill_box, filled)
+		draw_rect(Rect2(filled.position, Vector2(filled.size.x, 1.0)), HudStyle.fade(0.18))
+	if known and segments > 1:
+		var line := Color(0.0, 0.0, 0.0, 0.55)
+		for index: int in range(1, segments):
+			var at: float = roundf(inner.position.x + inner.size.x * float(index) / float(segments))
+			draw_line(Vector2(at, inner.position.y), Vector2(at, inner.end.y), line, 2.0 if size.y > 12.0 else 1.0)
+	if dragging >= 0.0:
+		var held: float = x_of(dragging)
+		draw_line(Vector2(held, 0.0), Vector2(held, size.y), HudStyle.ink(self, &"title"), 2.0)
+		if marker >= 0.0:
+			draw_line(Vector2(x_of(marker), 0.0), Vector2(x_of(marker), size.y), Color(HudStyle.ink(self, &"title"), 0.35), 1.0)
+	else:
+		if ghost >= 0.0:
+			draw_line(Vector2(x_of(ghost), 0.0), Vector2(x_of(ghost), size.y), Color(HudStyle.ink(self, &"title"), 0.4), 1.0)
+		if marker >= 0.0:
+			var x: float = inner.position.x + inner.size.x * marker
+			draw_line(Vector2(x, 0.0), Vector2(x, size.y), HudStyle.ink(self, &"title"), 1.0)
+	_edge_box.border_color = DYING_EDGE if dying else Color(0, 0, 0, 0.55)
+	_edge_box.set_border_width_all(1)
+	draw_style_box(_edge_box, area)
+	if show_text:
+		draw_text()
+
+## Diagonal stripes, HATCH wide, the gaps between them fainter.
+func draw_hatched(rect: Rect2, colour: Color) -> void:
+	draw_rect(rect, Color(colour, colour.a * HATCH_ALPHA))
+	var box := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+		Vector2(rect.position.x, rect.end.y)])
+	var height: float = rect.size.y
+	var x: float = rect.position.x - height
+	while x < rect.end.x:
+		var stripe := PackedVector2Array([Vector2(x + height, rect.position.y), Vector2(x + height + HATCH, rect.position.y),
+			Vector2(x + HATCH, rect.end.y), Vector2(x, rect.end.y)])
+		for piece: PackedVector2Array in Geometry2D.intersect_polygons(stripe, box):
+			draw_colored_polygon(piece, colour)
+		x += HATCH * 2.0
+
+func draw_text() -> void:
+	var font: Font = get_theme_default_font()
+	var font_size: int = HudStyle.BODY_SIZE if centred else HudStyle.SMALL_SIZE
+	var baseline: float = (size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
+	var room: float = size.x - INSET * 2.0
+	var text_colour: Color = HudStyle.ink(self, &"text")
+	if dragging >= 0.0:
+		shadowed(font, Vector2(INSET, baseline), dragging_words(), HORIZONTAL_ALIGNMENT_CENTER, room, font_size, HudStyle.ink(self, &"title"))
+		return
+	if not known:
+		shadowed(font, Vector2(INSET, baseline), "—", HORIZONTAL_ALIGNMENT_CENTER, room, font_size, HudStyle.ink(self, &"text_dim"))
+		return
+	if figures.is_empty():
+		shadowed(font, Vector2(INSET, baseline), word, HORIZONTAL_ALIGNMENT_CENTER, room, font_size, text_colour)
+		return
+	if centred:
+		shadowed(font, Vector2(INSET, baseline), figures, HORIZONTAL_ALIGNMENT_CENTER, room, font_size, text_colour)
+		return
+	shadowed(font, Vector2(INSET, baseline), figures, HORIZONTAL_ALIGNMENT_RIGHT, room, font_size, text_colour)
+	if not word.is_empty():
+		var used: float = font.get_string_size(figures, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 6.0
+		var available: float = maxf(0.0, room - used)
+		var short_word: String = word
+		if font.get_string_size(short_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > available:
+			while not short_word.is_empty() and font.get_string_size(short_word + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > available:
+				short_word = short_word.left(short_word.length() - 1)
+			short_word = short_word + "…" if not short_word.is_empty() else ""
+		shadowed(font, Vector2(INSET, baseline), short_word, HORIZONTAL_ALIGNMENT_RIGHT, available, font_size,
+			text_colour if dying else HudStyle.ink(self, &"text_dim"))
+
+## Text with a one-pixel dark shadow, so that it reads over the fill and the trough alike.
+func shadowed(font: Font, at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, colour: Color) -> void:
+	draw_string(font, at + Vector2(1, 1), text, align, width, font_size, Color(0, 0, 0, 0.8))
+	draw_string(font, at, text, align, width, font_size, colour)

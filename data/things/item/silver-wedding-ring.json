@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain thin silver ring lying flat, side view, plain background. A smooth round band of dull silver with a rounded profile, no stone, no decoration.",
+   "category": "jewel",
+   "colours": [
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "It's a plain silver wedding band.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "silver wedding ring",
+    "keywords": [
+     "ring",
+     "silver",
+     "wedding",
+     "band"
+    ],
+    "names": [
+     "a silver wedding ring"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A plain, thin silver band with no stone or ornament. It has a smooth rounded profile, slightly worn from wear.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "abc541dc8044",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a plain silver wedding band",
+   "shown": "worn",
+   "size_m": [
+    0.021,
+    0.021,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text describes only a plain silver wedding band."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-wedding-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver wedding ring"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain strap of dull green cured leather with a simple square iron buckle at one end and a few punched holes at the other. Laid flat, top view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull green",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit child (hobbit)",
+     "hobbit innkeeper (hobbit)",
+     "otho sackville (?)",
+     "trim bounder (hobbit)",
+     "young ranger (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "green leather belt",
+    "keywords": [
+     "belt",
+     "green",
+     "leather"
+    ],
+    "names": [
+     "a green leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long, plain strap of cured leather dyed green, with a simple iron buckle at one end. It is homely work, worn by hobbits and rangers.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4f99447b3108",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives cured leather with an iron buckle. Its carriers are mostly hobbits, which suggests homely work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green leather belt"
+ }
+}

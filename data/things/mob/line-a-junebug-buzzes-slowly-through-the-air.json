@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A single june beetle in flight, three-quarter view, plain background. Plump oval body, glossy chestnut-brown wing cases lifted, thin smoky translucent wings spread, short hairy dark brown thorax, fan-shaped antennae, tan legs. Low-poly, simple flat materials, muted natural colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "fly"
+   ],
+   "colours": [
+    "glossy chestnut",
+    "dark brown",
+    "smoky wing grey",
+    "tan"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.02,
+   "input": {
+    "key": "line:a junebug buzzes slowly through the air",
+    "names": [],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A junebug buzzes slowly through the air."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Ancient Broken Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A plump beetle with glossy chestnut-brown wing cases, spread open as it flies to show thin wings. It has a hairy darker thorax and fan-like antennae, and it flies slowly and heavily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "839e7c29e8b6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A junebug buzzes slowly through the air.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives a junebug buzzing slowly, which is a heavy flying beetle. The crawler silhouette is only a placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-junebug-buzzes-slowly-through-the-air",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a junebug buzzes slowly through the air"
+ }
+}

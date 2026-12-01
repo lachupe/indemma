@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose plain hood of brown wool cloth, roomy rounded shape, neat seams, short cloth ties along the lower back edge for fastening, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "earth brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool is guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "brown hood",
+    "keywords": [
+     "hood",
+     "brown"
+    ],
+    "names": [
+     "a brown hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose, plain cloth hood with tie points at its lower edge for fastening to a shirt, jerkin or cloak. It is cut roomy so the head and neck turn freely. The stitching is neat and competent.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3bfb6e0c9dc7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a cloth hood that ties to other garments and gives warmth to the head. It is headwear with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown hood"
+ }
+}

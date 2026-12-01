@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "implied",
+   "brief": "A large mountain marmot, side view, full body, plain background. Stout round body, short thick legs, blunt broad head with small round ears, short bushy tail. Coarse grizzled grey-brown fur, pale buff muzzle and belly, dark brown feet. Low-poly, muted natural colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "run",
+    "sit_up",
+    "attack_bite"
+   ],
+   "colours": [
+    "grizzled grey-brown",
+    "pale buff",
+    "dark umber",
+    "dusty tan"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "large marmot",
+    "names": [
+     "A large marmot"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A large marmot is here, scurrying in between the rocks."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Ancient Broken Road",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "A big, heavy-bodied mountain marmot: a round, low rump, short thick legs, a blunt broad head with small round ears and a short bushy tail. Its coarse fur is grizzled grey-brown, paler buff on the muzzle and belly, with dark feet. It scurries low between rocks and may sit up on its haunches to watch.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cb8095ad0087",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large marmot is here, scurrying in between the rocks.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says marmot and the room has it among rocks on the mountain roads. The Rat model it borrows today is too lean and long-tailed for a marmot's heavy, short-tailed build."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-marmot",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/large-marmot-model",
+   "sha256": "a030e2928b1e9bfcbcae00c1ab3d9ef5db1961b4621aef1584d3d08469693223",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large marmot"
+ }
+}

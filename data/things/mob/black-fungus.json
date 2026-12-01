@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A huge tall cluster of slimy black fungus, thick fleshy stalks and swollen drooping caps with dark gills, wet mottled black and dark purple-brown surface, growing from a mound of rotting wood and leaves, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sway"
+   ],
+   "colours": [
+    "black",
+    "dark purple-brown",
+    "slime grey",
+    "rotten brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "black fungus",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "wood",
+      "physical"
+     ],
+     "description": "This huge foul entity seems to thrive on death and decay, growing tall and slimy among any rotting matter, and exuding\na fetid odour.",
+     "kind": "fungus",
+     "level": "10",
+     "sex": "neuter"
+    },
+    "names": [
+     "A black fungus",
+     "a black fungus"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A huge black fungus is here, exuding a foul stench."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A huge, tall mass of black fungus: clustered slimy stalks and swollen caps rising from a heap of rot. Its surface is wet, mottled black and dark purple-brown, with sagging gills. It sways and lashes out with heavy fleshy lobes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9caf7f26fb3f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "growing tall and slimy among any rotting matter",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description makes it huge, tall and slimy, growing in rot. The bush silhouette cannot show that, so a new creature model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-fungus",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black fungus"
+ }
+}

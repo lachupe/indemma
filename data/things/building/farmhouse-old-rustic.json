@@ -1,0 +1,30 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A simple old Mannish farmhouse of the Eriador riverlands, 8 m wide, 6 m deep and 6 m tall to the ridge: a long one-and-a-half storey cottage with rough fieldstone lower walls and weathered dark plank upper walls, a steep roof of sagging grey-brown thatch with moss patches and a few bare rafters showing, a plain plank door and two small shuttered windows, one shutter hanging crooked, a squat stone chimney at one gable, a leaning lean-to shed on the other side with a few planks missing. Neglected and quiet: faded rotting boards, weeds at the foot, no people, no animals, no smoke, no fence, no garden. No bright colours. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "An Old Farmhouse 11009 (MAPEDIT.387): simple and rustic, lacking maintenance, planks rotting; an instance, the cottage outside, with ways up and down",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits-b 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Old rustic farmhouse, neglected (Greyflood)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:farmhouse-old-rustic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

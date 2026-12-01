@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "An old man, full body, neutral A-pose, plain background. Grey stubble, thinning grey hair, tired bored face, heavy blotched tan leather apron over a coarse oatmeal shirt with rolled sleeves, dark umber patched trousers, wooden clogs, long white clay pipe in one hand. Low-poly, muted earth tones.",
+   "build": "average",
+   "carries": [
+    "clay pipe"
+   ],
+   "clips": [
+    "smoke_pipe",
+    "idle_bored"
+   ],
+   "colours": [
+    "stained tan leather",
+    "coarse oatmeal wool",
+    "ash grey",
+    "dark umber"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "He is a Man living in the Shire, which is unusual; he is drawn as a plain Eriador countryman."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "old tanner",
+    "names": [
+     "An old tanner"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An old tanner is here, smoking his pipe in boredom."
+    ],
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "An old man with a grey stubbled face, thinning grey hair and stained, work-roughened hands. He wears a heavy leather apron, blotched and stained, over a coarse shirt with rolled sleeves, with patched trousers and clogs. He holds a long clay pipe and looks bored. Keep the Blacksmith body and apron, and age it.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ee335f29689a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old tanner is here, smoking his pipe in boredom.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An old tanner smoking his pipe needs a leather work apron and a pipe. The Blacksmith body already has the apron, so it needs only age and colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-tanner",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old tanner"
+ }
+}

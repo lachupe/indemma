@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large clay platter seen from above at an angle, plain background. Roast meat covered in thick brown gravy, a pile of mashed potatoes, a spoonful of dark red berry chutney and mixed vegetables. Earthen brown platter.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "cream",
+    "deep red",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "A pleasant gamey smell assails your nostrils from this sizeable platter of roasted meat. Thick gravy steams atop and beside the meat, and partially covers a pile of mashed potatoes. A generous helping of redcurrant chutney and a large portion of mixed vegetables fill out the plate.",
+    "identify": "food",
+    "key": "plate of roast venison",
+    "keywords": [
+     "venison",
+     "roast",
+     "platter",
+     "food",
+     "plate"
+    ],
+    "names": [
+     "a plate of roast venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A sizeable platter of roast venison covered in thick gravy, next to a pile of mashed potatoes. It also holds a helping of redcurrant chutney and mixed vegetables.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c68fe1330c4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A generous helping of redcurrant chutney",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.3,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives the venison, the gravy, the mash, the redcurrant chutney and the vegetables."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-roast-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of roast venison"
+ }
+}

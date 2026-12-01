@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow strip of raw severed animal tongue lying flat, side view, plain background. Grey slimy wet surface with blotchy pale pink patches, thicker torn ragged end, tapering rounded tip, slightly curled. Small object, glossy slime sheen.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "dull pink"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This foul smelling bit of severed flesh is slimy, vile and very sticky. The surface is grey with some pink patches.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "long, sticky bit of flesh",
+    "keywords": [
+     "flesh",
+     "sticky",
+     "tongue",
+     "frog"
+    ],
+    "names": [
+     "a long, sticky bit of flesh"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A long, narrow strip of severed flesh, flattened and slightly curled, thicker at the torn root end and tapering to a rounded tip. The surface is slick and glossy with slime, mostly grey with blotchy pink patches. The cut end is ragged.",
+   "material": [
+    "flesh"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ff2fd714cd23",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface is grey with some pink patches.",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.025,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a slimy grey-and-pink strip, and its keywords say it is a frog's tongue. It is food, so it stays in the pack and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-sticky-bit-of-flesh",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long, sticky bit of flesh"
+ }
+}

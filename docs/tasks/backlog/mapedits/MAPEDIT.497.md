@@ -1,0 +1,80 @@
+---
+id: "MAPEDIT.497"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "41ddce6a8b7ad7d900138edd50a54358"
+requested_at: "2026-11-07T17:33:30Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
+---
+
+# MAPEDIT.497 — and give the rooms some roof look?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11582",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11582"
+  },
+  "created_at": "2026-11-07T17:33:30Z",
+  "description": "and give the rooms some roof look?",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "41ddce6a8b7ad7d900138edd50a54358",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          216.0,
+          -188.0
+        ],
+        "frame": "space:tharbad",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 2
+      },
+      "display": {
+        "frame": "space:tharbad",
+        "position": [
+          216.0,
+          -188.0,
+          2.0
+        ]
+      },
+      "key": "fp:a54ba3fbf3be",
+      "map_id": "11582",
+      "mmapper_cell": [
+        216,
+        -184,
+        0
+      ],
+      "name": "Atop the Roof"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: the rooftop rooms (11579-11584) draw as cobbled paving; a roof surface (shingle or slate floor) is not among the floor kinds (tools/readings_materials.py FLOORS), so it needs a floor kind and its look first.

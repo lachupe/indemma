@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A large heavy-shouldered rough man with a stubbled scowling face, wearing a worn brown leather jerkin over patched undyed wool, dark trousers and scuffed boots, holding a thick wooden cudgel, full body, neutral A-pose, plain background, low-poly",
+   "build": "heavy",
+   "carries": [
+    "cudgel"
+   ],
+   "clips": [
+    "attack_punch",
+    "attack_slash"
+   ],
+   "colours": [
+    "dirty brown leather",
+    "undyed wool",
+    "dull iron",
+    "mud grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "chief thug",
+    "names": [
+     "The chief thug"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A large rough-looking man walks towards you, eyeing you critically."
+    ]
+   },
+   "look": "A large, rough-looking man in worn leathers and patched wool, heavy-shouldered, eyeing people critically as he comes. The Thug model fits; scale it slightly larger than the common thugs.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "83c8a790f187",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large rough-looking man walks towards you, eyeing you critically.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names a large rough-looking man, and that is what the Thug model already shows."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:chief-thug",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "chief thug"
+ }
+}

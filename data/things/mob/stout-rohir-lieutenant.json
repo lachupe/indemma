@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "stout thick-set man with full braided blond beard, conical iron helm, mail shirt over dark green tunic, green cloak, brown leather belt and boots, sword in hand, round shield with faded green paint, full body, A-pose, low-poly, plain background",
+   "build": "stocky",
+   "carries": [
+    "sword",
+    "round shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "worn steel",
+    "dark green",
+    "flaxen gold",
+    "brown leather"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "stout rohir lieutenant",
+    "names": [
+     "A stout Rohir lieutenant"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A stout Rohir lieutenant is here."
+    ],
+    "side": "free",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A stout, thick-set Rohir officer with a full flaxen beard and braids. He wears a mail shirt over a green tunic, a plain conical helm and a green cloak. He carries a sword at his belt and a round painted shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "48210b7bd31a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A stout Rohir lieutenant is here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "\"Stout\" sets his heavy build, and he wears the garrison's arms. The hunter model is a name stand-in."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stout-rohir-lieutenant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stout rohir lieutenant"
+ }
+}

@@ -1,0 +1,732 @@
+{
+  "_comment": [
+    "What MUME calls a creature, and what to draw for it.",
+    "",
+    "MUME mob names decompose: the adjective is flavour and the head noun is the model.",
+    "'a renegade uruk' and 'a dirty uruk' are two uruks, not two models, so this table maps",
+    "name words onto archetypes and lets the individual vary by tint and scale instead.",
+    "",
+    "'names' are the words to look for in a mob's name, matched as whole words, longest",
+    "first. 'weak_names' are occupations rather than races, and are only consulted when no",
+    "'names' matched anywhere: an elven guard is an elf, and only a bare guard is a Man.",
+    "A hyphenated word is tried whole first and then by its parts, so a half-elf stays a",
+    "half-elf while an orc-guard is an orc and a cave-troll a troll.",
+    "",
+    "'models' are words to look for among the words of a model's filename and of the folder",
+    "holding it, anywhere under assets/creatures. Every word's models are pooled, and one is",
+    "chosen from the creature's name, so a given creature always looks the same. Where some",
+    "of the pooled models are named by a word in the creature's own name, only those are",
+    "used: 'a white horse' gets Horse_White and 'a goblin archer' Goblin_Archer.",
+    "'exclude' drops pooled models carrying any of its words.",
+    "",
+    "'stand_in' is only consulted when 'models' finds nothing: a declared substitute, drawn",
+    "with its own height, body_tint and clips, until the proper model is extracted. Its",
+    "'note' says what the proper fix is. Extracting a pack whose files carry one of the",
+    "'models' words replaces the stand-in with no code change.",
+    "",
+    "'fallback': false means an archetype that finds no model is drawn as a plain",
+    "silhouette. Otherwise it falls back to the 'neutral' pool below, the same plain",
+    "townsfolk a name matching no archetype at all is drawn as.",
+    "",
+    "'height' is in room units. A room is sixteen across and a Man stands 1.7. It is the",
+    "height of the whole model as exported, so a bird with its wings spread or a stag with",
+    "its antlers is given less than its body alone would suggest.",
+    "'tint' colours the ring at the figure's feet. 'body_tint' is multiplied into the body's",
+    "own colours (white leaves them as they are), for stand-ins that would otherwise read",
+    "as the creature they are borrowed from. 'clips' names the model's own clips for the",
+    "states and actions EntityView asks for, where the pack's names are not ones it knows.",
+    "'rise' lifts the body off the floor by that many times its height, for a model whose clips",
+    "hang below its export pose; 'turn' turns a model exported facing sideways, in degrees;",
+    "'girth' widens a stand-in that should read heavier than what it borrows.",
+    "",
+    "'plain_names' are the plain words for Men. Any other race word in the same name outranks",
+    "them, so an elven woman is an elf. Within each kind of word the one furthest into the",
+    "name wins, because English puts the head noun last: a cattle egret is an egret. What",
+    "follows 'of' only qualifies what comes before it: a horse of the Rohirrim is a horse.",
+    "",
+    "'silhouette' names the plain shape under assets/creatures/silhouettes a beast is drawn",
+    "as when it has neither a model nor a stand-in (tools/make_silhouettes.gd builds them). It",
+    "may be an object with a 'shape' and the looks above, for a shape that must float.",
+    "'female_models' are tried first for a name carrying one of 'female_words'.",
+    "",
+    "'player_races' are the only archetypes a player's name is matched against: players choose",
+    "their names, and one called Lark is not a bird. 'size_words' scale a beast by its name.",
+    "'model_looks' say what is always true of drawing a model, whoever chose it.",
+    "",
+    "'side': 'evil' marks the Shadow's own (orcs, uruks, trolls, goblins, the undead, demons): what such a",
+    "creature wields may be one of the demonic weapon models (data/weapons.json 'named_only' with the same",
+    "side; WeaponProps.model_path()). Men who serve the Shadow carry none; a player's body never has a side."
+  ],
+  "female_words": ["woman", "women", "lady", "ladies", "maid", "maiden", "maidens", "wife", "widow",
+    "girl", "lass", "barmaid", "milkmaid", "mistress", "queen", "princess", "priestess", "sorceress",
+    "seamstress", "washerwoman", "housewife", "goodwife", "matron", "nun", "daughter", "mother",
+    "grandmother", "sister", "aunt", "herbwife", "alewife", "fishwife", "laundress", "hostess",
+    "shepherdess", "huntress", "dame", "she-elf"],
+  "community_models": ["Ghoul_Meshy", "Orc_Pale_Meshy", "Orc_Warrior_Meshy", "Troll_Blue_Meshy", "Troll_Gruff_Brown_Meshy",
+    "Troll_Gruff_Pale_Meshy", "Uruk_Black_Meshy", "Uruk_Massive_Meshy", "Ent_Bark_Meshy", "Forest_Lord_Meshy", "Grim_Reaper_Meshy",
+    "Azure_Crest_Knight_Meshy", "Blacksmith_Armored_Male_Meshy", "Blacksmith_At_Rest_Male_Meshy", "Blacksmith_Medieval_Male_Meshy"],
+  "player_races": ["man", "elf", "half-elf", "dwarf", "hobbit", "orc", "uruk", "troll", "numenorean"],
+  "size_words": {"tiny": 0.5, "newborn": 0.5, "baby": 0.6, "infant": 0.55, "cub": 0.6, "pup": 0.6, "kitten": 0.6,
+    "piglet": 0.6, "calf": 0.65, "foal": 0.65, "fawn": 0.65, "small": 0.75, "little": 0.75, "young": 0.8,
+    "short": 0.9, "old": 0.95, "aged": 0.95, "tall": 1.1, "large": 1.2, "big": 1.2, "great": 1.2, "huge": 1.4,
+    "massive": 1.3, "giant": 1.6, "enormous": 1.6, "monstrous": 1.6, "gigantic": 1.8},
+  "model_looks": {
+    "Medieval_Woman": {"_comment": "A sword of her own at her side: what a figure wields is what MUME says (docs/weapons.md).",
+      "hide_meshes": ["Sword"]}
+  },
+  "neutral": {
+    "_comment": "Plain Bree-land townsfolk (Meshy, 2026-10-09: Townsfolk_*_Meshy.glb; were Standout 7 until TODO A.18) for a name that matches no archetype, and for players shown by name. The bandits' Poacher and Scavenger are left to the brigands.",
+    "models": ["townsfolk"],
+    "height": 1.70,
+    "tint": "#8c877a"
+  },
+  "archetypes": {
+    "man": {
+      "names": ["eriadorian", "eriadorians", "dunadan", "dúnadan", "dunedain", "dúnedain",
+        "rohir", "rohirrim", "beorning", "beornings"],
+      "plain_names": ["man", "men", "woman", "women", "human", "humans"],
+      "weak_names": ["ranger", "rangers", "bree-lander", "mercenary", "woodsman", "adventurer"],
+      "models": ["townsfolk", "human", "man"],
+      "female_models": ["woman", "townsfolk"],
+      "exclude": ["child"],
+      "height": 1.70, "tint": "#6a6252"
+    },
+    "civilian": {
+      "_comment": "Townsfolk by trade: plain working bodies, never the armoured Paladin or the Hero.",
+      "weak_names": ["villager", "villagers", "citizen", "citizens", "merchant", "merchants", "smith",
+        "blacksmith", "shopkeeper", "baker", "barman", "barmaid", "innkeeper", "weaponsmith", "armourer",
+        "armorer", "grocer", "herbalist", "farmer", "farmers", "shepherd", "fisherman", "sailor",
+        "scholar", "peasant", "peasants", "hunter", "priest", "hermit", "druid", "healer", "tailor",
+        "cobbler", "clerk", "beggar", "miller", "butcher", "brewer", "cook", "servant", "maid",
+        "maiden", "lady", "washerwoman", "milkmaid", "labourer", "laborer", "fishmonger", "tanner",
+        "potter", "carpenter", "mason", "stablemaster", "stableboy", "ostler", "groom", "porter",
+        "trader", "pedlar", "peddler", "minstrel", "bard", "scribe", "librarian", "sage", "cleric",
+        "monk", "pilgrim", "traveller", "traveler", "wanderer", "catcher", "keeper", "herder",
+        "herdsman", "drover", "trapper", "breeder", "tamer", "farmhand", "farmhands", "farm-hand",
+        "goatherd", "weaver", "storyteller", "explorer", "prospector", "secretary", "housekeeper",
+        "lamplighter", "lamp-lighter", "drunk", "prisoner", "mayor", "guide", "wife", "foreman"],
+      "models": ["townsfolk", "farmer"],
+      "female_models": ["woman", "townsfolk"],
+      "exclude": ["child"],
+      "height": 1.70, "tint": "#6a6252"
+    },
+    "soldier": {
+      "weak_names": ["guard", "guards", "soldier", "soldiers", "sentry", "sentries", "gateguard",
+        "guardsman", "watchman", "knight", "knights", "cavalier", "outrider", "marksman", "captain",
+        "lieutenant", "sergeant", "footman", "spearman", "swordsman", "trooper", "commandant",
+        "marshal", "warrior", "warriors", "archer", "archers", "gatekeeper", "gatekeepers",
+        "doorwarden", "warden"],
+      "models": ["knight", "paladin", "soldier", "army"],
+      "_exclude": "The army pack's Red bodies are red from helm to boot: Fornost's Rhudaurian guards stood as three red figures (2026-10-09).",
+      "exclude": ["demon", "red", "elf", "spectre"],
+      "height": 1.75, "tint": "#5d5a55"
+    },
+    "child": {
+      "exclude": ["hobbit"],
+      "weak_names": ["child", "children", "boy", "girl", "lad", "lass", "urchin", "toddler"],
+      "models": ["child"],
+      "height": 1.20, "tint": "#6a6252"
+    },
+    "brigand": {
+      "weak_names": ["bandit", "bandits", "brigand", "brigands", "thief", "thieves", "ruffian",
+        "robber", "cutthroat", "cutpurse", "smuggler", "smugglers", "highwayman", "poacher", "outlaw",
+        "thug", "raider", "raiders", "assassin", "assassins", "outcast"],
+      "models": ["brigand", "thug", "poacher", "scavenger"],
+      "height": 1.70, "tint": "#5e5446"
+    },
+    "wizard": {
+      "names": ["istar", "istari", "wizard", "wizards"],
+      "weak_names": ["sorcerer", "sorceress", "warlock", "mage", "magician", "enchanter",
+        "conjurer", "necromancer", "witch", "witches"],
+      "models": ["wizard", "necromancer"],
+      "height": 1.85, "tint": "#6c6a78"
+    },
+    "elf": {
+      "names": ["elf", "elves", "elven", "elvish", "eldar", "sinda", "sindar", "sindarin",
+        "noldo", "noldor", "noldorin", "silvan", "galadhrim", "teleri"],
+      "models": ["elf", "elven"],
+      "exclude": ["fire", "ice"],
+      "height": 1.80, "tint": "#7f8f76"
+    },
+    "half-elf": {
+      "names": ["half-elf", "half-elves", "half-elven"],
+      "models": ["elf", "hero"],
+      "exclude": ["fire", "ice"],
+      "height": 1.75, "tint": "#75857e"
+    },
+    "dwarf": {
+      "names": ["dwarf", "dwarves", "dwarven", "dwarvish", "naugrim",
+        "longbeard", "longbeards", "firebeard", "firebeards", "broadbeam", "broadbeams"],
+      "models": ["dwarf"],
+      "height": 1.25, "tint": "#8a6a4a"
+    },
+    "hobbit": {
+      "exclude": ["child"],
+      "names": ["hobbit", "hobbits", "halfling", "halflings", "shirriff", "periannath",
+        "harfoot", "harfoots", "stoor", "stoors", "fallohide", "fallohides", "fisherhobbit",
+        "fisherhobbits", "bounder", "bounders"],
+      "models": ["hobbit", "halfling"],
+      "stand_in": {
+        "models": ["townsfolk", "blacksmith"],
+        "note": "Grown townsfolk at hobbit height, for when no hobbit body is installed, so a hobbit reads as a small adult rather than a child."
+      },
+      "height": 1.10, "tint": "#8a7f5a"
+    },
+    "orc": {
+      "side": "evil",
+      "names": ["orc", "orcs", "orkish", "orcish", "snaga", "snagas", "tarkhnarb", "morruhk",
+        "zaugurz", "ohurk", "ohurks", "lurg", "lurgs", "durbuk-hai", "durbuk"],
+      "models": ["orc", "ork", "goblin"],
+      "exclude": ["/Orc_Warrior_Male_Tripo"],
+      "_exclude": "Orc_Warrior_Male_Tripo is the players' orc warrior (data/races.json), not a common orc's.",
+      "height": 1.55, "tint": "#5a6b3f"
+    },
+    "goblin": {
+      "side": "evil",
+      "names": ["goblin", "goblins", "gobbo"],
+      "models": ["goblin"],
+      "height": 1.25, "tint": "#5a6b3f"
+    },
+    "uruk": {
+      "side": "evil",
+      "names": ["uruk", "uruks", "uruk-hai", "uruk-tarkhnarb"],
+      "models": ["uruk", "orc"],
+      "exclude": ["/Orc_Warrior_Male_Tripo"],
+      "height": 1.80, "tint": "#48533a"
+    },
+    "troll": {
+      "side": "evil",
+      "names": ["troll", "trolls", "olog", "ologs", "olog-hai"],
+      "models": ["troll", "ogre", "olog", "brute", "hulk"],
+      "stand_in": {
+        "models": ["orc"],
+        "body_tint": "#a4ab9c",
+        "girth": 1.3,
+        "note": "Orc bodies at troll height, greyed and made broader, for when no troll body is installed."
+      },
+      "height": 2.60, "tint": "#5e6157"
+    },
+    "numenorean": {
+      "names": ["numenorean", "númenórean", "numenoreans", "númenóreans"],
+      "models": ["numenorean", "knight", "paladin"],
+      "exclude": ["demon", "spectre"],
+      "height": 1.85, "tint": "#3f3d45"
+    },
+    "dunlending": {
+      "names": ["dunlending", "dunlendings", "dunlendish"],
+      "models": ["dunlending", "thug", "poacher", "scavenger"],
+      "height": 1.70, "tint": "#6b5240"
+    },
+    "easterling": {
+      "names": ["easterling", "easterlings", "variag", "variags", "haradrim", "southron",
+        "southrons", "wainrider", "wainriders"],
+      "models": ["easterling", "poacher", "scavenger", "thug"],
+      "height": 1.70, "tint": "#75563c"
+    },
+    "wose": {
+      "names": ["wose", "woses", "druadan", "drúadan", "druedain", "drúedain"],
+      "models": ["wose"],
+      "stand_in": {
+        "models": ["farmer", "ranger"],
+        "body_tint": "#b09a78",
+        "note": "A farmer's and a ranger's body (Meshy), earthened. A squat Drúadan body is still wanted."
+      },
+      "height": 1.45, "tint": "#6f6047"
+    },
+    "skeleton": {
+      "side": "evil",
+      "names": ["skeleton", "skeletons", "bones", "skeletal"],
+      "models": ["skeleton"],
+      "height": 1.70, "tint": "#b9b3a2"
+    },
+    "undead": {
+      "side": "evil",
+      "names": ["wight", "wights", "bloodwight", "zombie", "zombies", "ghoul", "ghouls", "undead",
+        "mewlip", "mewlips"],
+      "models": ["ghoul", "zombie", "wight"],
+      "clips": {"idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "run": "Zombie_Walk_Fwd",
+        "attack": "Zombie_Scratch", "attack_unarmed": "Zombie_Scratch"},
+      "height": 1.75, "tint": "#5c6470"
+    },
+    "wraith": {
+      "side": "evil",
+      "names": ["wraith", "wraiths", "ringwraith", "ringwraiths", "nazgul", "nazgûl", "spectre",
+        "spectres", "specter", "spectyre", "ghost", "ghosts", "shade", "shades", "spirit", "phantom",
+        "shadow", "haunt", "lich", "liche", "wisp", "will-of-the-wisp", "death knight", "dead knight"],
+      "models": ["wraith", "spectre", "ghost"],
+      "body_tint": "#4a4a55",
+      "stand_in": {
+        "models": ["necromancer"],
+        "body_tint": "#4a4a55",
+        "note": "The robed necromancer (Meshy), darkened, for when no wraith or ghost body is installed."
+      },
+      "height": 1.90, "tint": "#474c58"
+    },
+    "horse": {
+      "names": ["horse", "horses", "mare", "mares", "stallion", "stallions", "steed", "steeds",
+        "colt", "colts", "filly", "fillies", "gelding", "charger", "warhorse", "destrier"],
+      "models": ["horse", "steed"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_Headlow",
+        "attack": "Attack_Kick", "attack_unarmed": "Attack_Headbutt", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "height": 2.00, "tint": "#6b5946"
+    },
+    "pony": {
+      "names": ["pony", "ponies", "donkey", "donkeys", "mule", "mules", "burro", "hinny", "hinnies"],
+      "models": ["pony", "donkey", "mule", "equus"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_Headlow",
+        "attack": "Attack_Kick", "attack_unarmed": "Attack_Headbutt", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "height": 1.50, "tint": "#6b5946"
+    },
+    "cattle": {
+      "names": ["cow", "cows", "bull", "bulls", "ox", "oxen", "cattle", "heifer", "calf", "steer",
+        "bullock", "wisent", "aurochs", "kine"],
+      "models": ["cow", "bull", "kine"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_Headlow",
+        "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "height": 1.60, "tint": "#6b5a48"
+    },
+    "deer": {
+      "_tripo": "Low World dropped (the user, 2026-11-19): the Quaternius deer and the Tripo fallow deer (Dama_Fallow_Tripo, beasts-1, on the same clip names).",
+      "names": ["deer", "doe", "does", "hind", "hinds", "fawn", "roe"],
+      "models": ["deer", "dama"],
+      "exclude": [],
+      "fallback": false,
+      "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_Headlow",
+        "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "height": 1.50, "tint": "#7a6349"
+    },
+    "stag": {
+      "_tripo": "Low World dropped (the user, 2026-11-19): the Quaternius stag and the Tripo red deer and elk (Cervus_Red_Tripo, Cervus_Canadensis_Tripo, beasts-1, on the same clip names).",
+      "names": ["stag", "stags", "hart", "harts", "buck", "elk"],
+      "models": ["stag", "elk", "cervus"],
+      "exclude": [],
+      "fallback": false,
+      "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_Headlow",
+        "attack": "Attack_Headbutt", "attack_unarmed": "Attack_Kick", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_toIdle", "fidget": "Eating"},
+      "height": 1.90, "tint": "#7a6349"
+    },
+    "wolf": {
+      "_tripo": "The Tripo Studio wolves of beasts-1 (Grey_Lupus, Huge_Black_Lupus) and, for variety, the warg bodies Huge_Wolfkin and Ferocious_Wolfkin (the user, 2026-11-19: 'use tripo wolves; the extra warg model may be used for wolves'); all carry the Quaternius wolf's clip names. The Quaternius and Low World wolves are no longer drawn.",
+      "names": ["wolf", "wolves", "jackal", "jackals", "pack leader"],
+      "models": ["lupus", "wolfkin"],
+      "fallback": false,
+      "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+        "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 0.95, "tint": "#57544e"
+    },
+    "warg": {
+      "exclude": ["great"],
+      "names": ["warg", "wargs", "werewolf", "werewolves"],
+      "models": ["warg", "werewolf"],
+      "fallback": false,
+      "stand_in": {
+        "models": ["wolf"],
+        "body_tint": "#6f6a64",
+        "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+          "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
+          "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+          "dodge": "Jump_ToIdle", "fidget": "Eating"},
+        "note": "Quaternius's wolf, larger and darker. A heavier warg would be the Bestiary Source werewolf (paid)."
+      },
+      "_comment": "The warg itself: assets/creatures/tripo/Warg_Tripo.glb (Tripo P1 from MUME's words, 2026-10-06), carrying the Quaternius wolf's twelve clips under their own names (tools/blender/tripo_quadruped_retarget.py). No sleep clip: it rests head low.",
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+        "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 1.35, "tint": "#48453f"
+    },
+    "dog": {
+      "names": ["dog", "dogs", "hound", "hounds", "mastiff", "cur", "mongrel", "puppy", "whelp",
+        "sheepdog", "wolfhound", "beagle"],
+      "models": ["dog", "husky", "hound", "canid"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+        "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 0.80, "tint": "#6a6258"
+    },
+    "fox": {
+      "_tripo": "Low World dropped (the user, 2026-11-19): the Tripo brown fox (Vulpes_Brown_Tripo, beasts-1) beside the Quaternius fox.",
+      "names": ["fox", "foxes", "vixen"],
+      "models": ["fox", "vulpes"],
+      "exclude": [],
+      "fallback": false,
+      "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+        "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1",
+        "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1",
+        "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 0.55, "tint": "#7a5a3e"
+    },
+    "bear": {
+      "_tripo": "Bear_Tripo.glb (Tripo P1, rigged, the Quaternius wolf's twelve clips, 2026-10-09). The Low World bear is dropped (the user, 2026-11-19); black and cave bears get bodies of their own (picture batch 2026-11-19 b).",
+      "names": ["bear", "bears", "cavebear", "grizzly"],
+      "models": ["bear"],
+      "exclude": ["meshy"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 1.30, "tint": "#5a463a"
+    },
+    "boar": {
+      "_tripo": "Boar_Tripo.glb (Tripo P1, 2026-10-09) and Wild_Sus_Tripo.glb (beasts-1), both on the Quaternius wolf's clip names. The Low World boar is dropped (the user, 2026-11-19).",
+      "names": ["boar", "boars", "warthog"],
+      "models": ["boar", "sus"],
+      "exclude": ["meshy"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 0.85, "tint": "#584b42"
+    },
+    "pig": {
+      "_tripo": "Pig_Tripo.glb: Tripo P1, rigged, the wolf's clips (2026-10-09), over the Quaternius farm pig (two clips)",
+      "exclude": ["farm"],
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "names": ["pig", "pigs", "swine", "sow", "sows", "hog", "hogs", "piglet"],
+      "models": ["pig"],
+      "fallback": false,
+      "height": 0.80, "tint": "#7a6a60"
+    },
+    "bird": {
+      "exclude": ["/quaternius/"],
+      "_tripo": "Eagle_Great_Tripo.glb (2026-10-09; Idle, Walk, Fly and Death keyed by tools/blender/tripo_body_clips.py) for every eagle, hawk, vulture and owl (the user, 2026-11-19: 'use the eagle'); the Quaternius eagle is no longer drawn. Kestrels and merlins are falcons and fly with the falcon (2026-11-21).",
+      "names": ["eagle", "eagles", "hawk", "hawks", "owl", "owls", "owlet",
+        "owlets", "vulture", "vultures", "buzzard", "eaglet", "harrier", "harriers", "osprey",
+        "bird", "birds"],
+      "models": ["eagle", "hawk"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Fly", "fly": "Fly", "die": "Death"},
+      "height": 0.70, "tint": "#4e4c4a"
+    },
+    "falcon": {
+      "_tripo": "Falcon_Tripo.glb (picture batch 2026-11-19 b): made from a picture from above, so it is a bird in flight, wings spread; laid flat back up and its Fly keyed by tools/blender/tripo_body_clips.py. It flies always, above the ground, since it cannot stand. The small falcons, kestrels and merlins, share it (2026-11-21).",
+      "names": ["falcon", "falcons", "kestrel", "kestrels", "merlin", "merlins"],
+      "models": ["falcon"],
+      "fallback": false,
+      "clips": {"idle": "Fly", "walk": "Fly", "run": "Fly", "fly": "Fly", "die": "Death",
+        "attack": "Fly", "attack_unarmed": "Fly"},
+      "rise": 8.0,
+      "height": 0.30, "tint": "#4e4c4a"
+    },
+    "crow": {
+      "_tripo": "Crow_Tripo.glb: Tripo P1, rigged, Idle, Walk and Death keyed by tools/blender/tripo_body_clips.py (2026-10-09), over the still Meshy crow",
+      "exclude": ["meshy"],
+      "names": ["crow", "crows", "raven", "ravens", "crebain", "magpie", "magpies", "jackdaw",
+        "jackdaws", "rook", "rooks", "pigeon", "pigeons", "gorcrow", "gorcrows"],
+      "models": ["crow", "raven"],
+      "fallback": false,
+      "stand_in": {
+        "models": ["eagle"],
+        "body_tint": "#3a3a3e",
+        "clips": {"walk": "Flying", "run": "Flying"},
+        "turn": 180, "rise": 2.8,
+        "note": "Quaternius's eagle, small and blackened. A corvid model is still wanted."
+      },
+      "height": 0.38, "tint": "#3e3c3c"
+    },
+    "songbird": {
+      "_tripo": "Songbird_Tripo.glb: Tripo P1, rigged, Idle, Walk, Fly and Death keyed (2026-10-09)",
+      "exclude": ["meshy"],
+      "names": ["sparrow", "sparrows", "thrush", "thrushes", "starling", "starlings", "blackbird",
+        "blackbirds", "lark", "larks", "nightingale", "nightingales", "swallow", "swallows",
+        "woodpecker", "woodpeckers", "finch", "finches", "goldfinch", "chaffinch", "bullfinch",
+        "robin", "robins", "dove", "doves", "wren", "wrens", "linnet", "linnets", "warbler",
+        "warblers", "titmouse", "songbird", "songbirds"],
+      "models": ["songbird", "sparrow", "finch"],
+      "fallback": false,
+      "stand_in": {
+        "models": ["eagle"],
+        "body_tint": "#6e5c4a",
+        "clips": {"walk": "Flying", "run": "Flying"},
+        "turn": 180, "rise": 2.8,
+        "note": "Quaternius's eagle, tiny and browned. A small bird model is still wanted."
+      },
+      "height": 0.16, "tint": "#5a5046"
+    },
+    "spider": {
+      "_tripo": "Forest_Araneid_Tripo.glb (beasts-1, 2026-10-27) with its own clips, for every spider without a pin (2026-11-19); the Quaternius spider is no longer drawn. The black widow and the tiny spider get bodies of their own (picture batch 2026-11-19 b).",
+      "names": ["spider", "spiders", "arachnid", "tarantula", "black widow"],
+      "models": ["araneid"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle",
+        "attack": "Attack", "attack_unarmed": "PoisonBite", "hit_head": "HitReact", "hit_body": "HitReact",
+        "knockdown": "HitReact", "dodge": "RearUp"},
+      "height": 0.45, "tint": "#3e3a3d"
+    },
+    "snake": {
+      "_tripo": "Snake_Tripo.glb: Tripo P1, serpentine rig, Tripo's march as Walk (2026-10-09)",
+      "exclude": ["meshy"],
+      "_comment": "Quaternius's Easy Enemy snake was left out: cartoon eyes and grin.",
+      "names": ["snake", "snakes", "adder", "adders", "serpent", "serpents", "viper", "vipers", "asp",
+        "rattlesnake", "watersnake", "moccasin", "nathrach", "nathrachs"],
+      "models": ["snake", "serpent"],
+      "fallback": false,
+      "silhouette": "serpent",
+      "height": 0.12, "tint": "#4c5a44"
+    },
+    "rodent": {
+      "_tripo": "Great_Rattus_Tripo.glb (beasts-1, 2026-10-27) with its own clips, for every rat (2026-11-19); the Quaternius rat is no longer drawn.",
+      "names": ["rat", "rats", "rodent", "rodents"],
+      "models": ["rattus"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow",
+        "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2",
+        "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "height": 0.15, "tint": "#5f574c"
+    },
+    "mouse": {
+      "_tripo": "Mouse_Tripo.glb: Tripo P1, rigged, the fox's clips (2026-10-09), over the still Meshy mouse",
+      "exclude": ["meshy"],
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating", "sleep": "sleep"},
+      "names": ["mouse", "mice", "fieldmouse", "dormouse", "vole", "voles", "shrew", "shrews"],
+      "models": ["mouse", "vole"],
+      "fallback": false,
+      "stand_in": {
+        "models": ["rat"],
+        "height": 0.04,
+        "clips": {"idle": "Rat_Idle", "walk": "Rat_Walk", "run": "Rat_Run", "die": "Rat_Death",
+          "sit": "Rat_Idle", "attack": "Rat_Attack", "attack_unarmed": "Rat_Attack", "dodge": "Rat_Jump"},
+        "note": "Quaternius's rat at mouse size. A mouse model is still wanted."
+      },
+      "height": 0.04, "tint": "#5f574c"
+    },
+    "smallbeast": {
+      "_tripo": "Rabbit_Tripo.glb and Squirrel_Tripo.glb: Tripo P1, rigged, the fox's clips (2026-10-09), over the still Meshy pair",
+      "exclude": ["meshy"],
+      "names": ["rabbit", "rabbits", "hare", "hares", "squirrel", "squirrels", "weasel", "weasels",
+        "stoat", "stoats", "ferret", "polecat", "marten", "badger", "badgers", "beaver", "beavers",
+        "otter", "otters", "hedgehog", "hedgehogs", "mole", "moles", "raccoon", "skunk", "porcupine",
+        "opossum", "woodchuck", "gopher", "marmot", "wolverine", "wolverines", "mongoose"],
+      "models": ["rabbit", "hare", "squirrel", "badger", "otter", "beaver", "hedgehog", "weasel"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating", "sleep": "sleep"},
+      "stand_in": {
+        "models": ["rat"],
+        "height": 0.14,
+        "body_tint": "#b09a7a",
+        "clips": {"idle": "Rat_Idle", "walk": "Rat_Walk", "run": "Rat_Run", "die": "Rat_Death",
+          "sit": "Rat_Idle", "attack": "Rat_Attack", "attack_unarmed": "Rat_Attack", "dodge": "Rat_Jump"},
+        "note": "Quaternius's rat, larger and browned: no rabbit, badger, otter or wolverine is installed. The Low World Forest Animals Kit (paid) would cover several."
+      },
+      "height": 0.3, "tint": "#6a5c4a"
+    },
+    "cat": {
+      "_tripo": "Lynx_Tripo.glb for a lynx: Tripo P1, rigged, the Quaternius fox's clips, found by their names (no clip map: Cat.fbx shares the entry) (2026-10-09)",
+      "_comment": "The Animal Pack Vol.2 Cat faces +X, so it is turned a quarter round.",
+      "names": ["cat", "cats", "kitten", "kittens", "tomcat", "wildcat", "wildcats", "feline", "lynx"],
+      "models": ["cat", "lynx"],
+      "fallback": false,
+      "turn": -90,
+      "silhouette": "quadruped",
+      "height": 0.30, "tint": "#6d6250"
+    },
+    "bigcat": {
+      "_tripo": "Lion_Tripo.glb: Tripo P1 from a picture of MUME's words (docs/tripo-generation-list.md entry 13), rigged, the Quaternius wolf's twelve clips (2026-10-09); Leopard_Tripo.glb the leopards and panthers (Tripo P1, rigged, the wolf's clips, 2026-10-09) over the still Meshy leopard",
+      "exclude": ["meshy"],
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "names": ["lion", "lions", "lioness", "leopard", "leopards", "panther", "panthers", "cougar",
+        "puma", "tiger", "tigers", "jaguar"],
+      "models": ["lion", "leopard", "panther", "tiger"],
+      "fallback": false,
+      "stand_in": {
+        "models": ["cat"],
+        "height": 1.00,
+        "body_tint": "#c8a878",
+        "turn": -90,
+        "note": "The Animal Pack Vol.2 cat at lion size, tawnied. A great cat model is still wanted."
+      },
+      "silhouette": "quadruped",
+      "height": 1.00, "tint": "#7a6446"
+    },
+    "bat": {
+      "_tripo": "Bat_Tripo.glb: Tripo P1 with wings spread, rigged, Idle, Walk, Fly and Death keyed (2026-10-09), over the still Meshy bat",
+      "exclude": ["great", "meshy"],
+      "_comment": "Quaternius's Animated Monster bat was left out: round and cute.",
+      "names": ["bat", "bats", "cavern-wing", "cavern-wings", "cavern wing", "cavern wings"],
+      "models": ["bat"],
+      "fallback": false,
+      "silhouette": {"shape": "bat", "rise": 8.0},
+      "height": 0.12, "rise": 8.0, "tint": "#3d3a3f"
+    },
+    "fish": {
+      "_tripo": "Fish_Tripo.glb: Tripo P1, aquatic rig, Tripo's march as Walk (2026-10-09)",
+      "exclude": ["meshy"],
+      "names": ["fish", "trout", "pike", "carp", "eel", "salmon", "perch", "bass", "catfish", "sturgeon",
+        "shark", "crab", "crayfish", "lobster"],
+      "models": ["fish"],
+      "fallback": false,
+      "silhouette": "fish",
+      "height": 0.13, "tint": "#4a5c61"
+    },
+    "insect": {
+      "_comment": "Things that fly: one Tripo body each for butterfly, fly and bee (picture batch 2026-11-19 b; Idle, Walk, Fly and Death keyed by tools/blender/tripo_body_clips.py, the wings flapping in Fly), hovering on Fly; a name that says none of the three takes one of them. The Quaternius wasp is no longer drawn; a small swarm without a body.",
+      "exclude": ["/quaternius/"],
+      "names": ["wasp", "wasps", "fly", "flies", "blow-flies", "moth", "moths", "midge", "midges",
+        "insect", "insects", "bee", "bees", "bumblebee", "bumblebees", "hornet", "hornets", "mosquito", "mosquitoes",
+        "butterfly", "dragonfly", "firefly", "dumbledor", "hummerhorn", "hummerhorns", "gnat", "gnats"],
+      "models": ["insect", "wasp", "bee", "fly"],
+      "fallback": false,
+      "clips": {"idle": "Fly", "walk": "Fly", "run": "Fly", "fly": "Fly", "die": "Death",
+        "attack": "Fly", "attack_unarmed": "Fly"},
+      "rise": 10.0,
+      "silhouette": "swarm",
+      "height": 0.05, "tint": "#464a3c"
+    },
+    "crawler": {
+      "_tripo": "Beetle_Tripo.glb and Ladybird_Tripo.glb; Termite_Bug, Cockroach_Bug and Centipede_Bug_Tripo.glb (picture batch 2026-11-19 b), all on Idle, Walk and Death keyed by tools/blender/tripo_body_clips.py; a name word picks its own body.",
+      "names": ["beetle", "beetles", "ant", "ants", "cockroach", "termite", "termites", "cricket",
+        "grasshopper", "junebug", "centipede", "centipedes", "millipede", "leech", "leeches", "slug",
+        "slugs", "worm", "worms", "scorpion", "scorpions", "bug", "bugs"],
+      "models": ["beetle", "ant", "bug", "scorpion", "slug"],
+      "named_first": true,
+      "fallback": false,
+      "silhouette": "crawler",
+      "height": 0.07, "tint": "#464a3c"
+    },
+    "plant": {
+      "names": ["willow", "huorn", "huorns", "ent", "ents", "onodrim", "tree", "trees", "oak", "elm",
+        "yew", "birch", "pine", "alder", "hornbeam", "beech", "ash-tree"],
+      "models": ["treant", "ent", "huorn"],
+      "fallback": false,
+      "clips": {"die": "Death1", "attack": "Attack_1", "attack_unarmed": "Attack2"},
+      "silhouette": "tree",
+      "height": 2.40, "tint": "#4d5a41"
+    },
+    "undergrowth": {
+      "names": ["shrub", "bush", "fungus", "fungi", "mushroom", "toadstool", "weed",
+        "weeds", "stems", "buckthorn", "broomrape", "bramble", "thistle", "nettle"],
+      "models": ["shrub", "bush", "fungus", "mushroom", "vines"],
+      "fallback": false,
+      "silhouette": "bush",
+      "height": 0.80, "tint": "#4d5a41"
+    },
+    "rootmass": {
+      "_tripo": "Roots_Tangle_Tripo.glb (picture batch 2026-11-19 b, the user: 'New root - tangle creature is needed ... vines, roots etc'): a mound of gnarled roots with grasping tendrils, a slow breath keyed by tools/blender/tripo_body_clips.py; the Meshy vines beside it, which a name saying vines picks.",
+      "names": ["root", "roots", "tangle", "vine", "vines", "creeper", "creepers"],
+      "models": ["tangle", "vines"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Idle", "run": "Idle", "die": "Death"},
+      "silhouette": "bush",
+      "height": 0.80, "tint": "#4d5a41"
+    },
+    "fowl": {
+      "_comment": "The farmyard birds and the waders, which have no model of their own: the silhouette is theirs until one is made, as each mob's writeup says. The waterfowl have the Tripo bodies and an entry of their own below, so a name that names no body is not drawn as one it is not: a fowl with no clips at all lies and dies by the shared fallback (BodyFade.settle(), FIX.28), which a body with its own clips never reaches.",
+      "exclude": ["meshy"],
+      "names": ["hen", "hens", "rooster", "chicken", "chickens", "chick", "cockerel", "heron",
+        "egret", "stork", "bustard", "pheasant", "quail", "grouse", "partridge", "gull", "seagull",
+        "whimbrel", "cormorant"],
+      "models": ["hen", "chicken"],
+      "fallback": false,
+      "silhouette": "fowl",
+      "height": 0.45, "tint": "#6a665c"
+    },
+    "waterfowl": {
+      "_tripo": "Duck_Mallard_Tripo.glb and Swan_Tripo.glb: Tripo P1, rigged, Idle, Walk and Death keyed (2026-10-09), over the still Meshy pair; Goose_Tripo.glb (supermobs batch 2026-11-19, avian: Idle, Walk, Death) for the geese, picked by its word (2026-11-21: in the fowl pool it drew roosters and gulls and never a goose)",
+      "exclude": ["meshy"],
+      "names": ["duck", "ducks", "mallard", "goose", "geese", "swan", "swans"],
+      "models": ["duck", "swan", "goose"],
+      "fallback": false,
+      "silhouette": "fowl",
+      "height": 0.45, "tint": "#6a665c"
+    },
+    "sheep": {
+      "_tripo": "Sheep_Tripo.glb: Tripo P1, rigged, the wolf's clips (2026-10-09), over the Quaternius farm sheep",
+      "exclude": ["farm"],
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "names": ["sheep", "ram", "rams", "ewe", "ewes", "lamb", "lambs", "goat", "goats", "ibex",
+        "billy"],
+      "models": ["sheep", "goat", "ram"],
+      "fallback": false,
+      "silhouette": "quadruped",
+      "height": 1.00, "tint": "#8a8272"
+    },
+    "lizard": {
+      "_tripo": "Lizard_Tripo.glb: Tripo P1, rigged, the Quaternius fox's twelve clips (2026-10-09); the frogs and toads have their own entry since, so that each body keeps clips of its own names",
+      "names": ["lizard", "lizards", "salamander", "newt", "tortoise", "turtle", "crocodile"],
+      "models": ["lizard", "salamander", "tortoise"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "silhouette": "lowbeast",
+      "height": 0.12, "tint": "#56604a"
+    },
+    "frog": {
+      "names": ["frog", "frogs", "toad", "toads", "bullfrog"],
+      "_tripo": "Bullfrog_Tripo.glb (picture batch 2026-11-19 b; Idle, Walk and Death keyed by tools/blender/tripo_body_clips.py); the Quaternius frog is no longer drawn.",
+      "exclude": ["/quaternius/"],
+      "models": ["toad", "frog", "bullfrog"],
+      "fallback": false,
+      "clips": {"idle": "Idle", "walk": "Walk", "run": "Walk", "dodge": "Walk", "die": "Death"},
+      "silhouette": "lowbeast",
+      "height": 0.12, "tint": "#56604a"
+    },
+    "giant": {
+      "weak_names": ["giant", "giants"],
+      "models": ["giant", "ogre"],
+      "stand_in": {
+        "models": ["brigand"],
+        "body_tint": "#b3a58f",
+        "girth": 1.2,
+        "note": "A brigand (Meshy) at giant height, broadened, for when no giant or ogre body is installed."
+      },
+      "height": 3.20, "tint": "#6a5f50"
+    },
+    "dragon": {
+      "stand_in": {"models": ["mithnaur"], "clips": {"run": "Gallop", "hit_body": "HitReact", "hit_head": "HitReact", "sleep": "Sleep"}, "note": "Mithnaur's Tripo body, smaller and tinted, for any dragon without a body of its own (docs/tripo-generation-list.md entry 1: the same body is the stand-in for any dragon name); the silhouette stood in before."},
+      "exclude": ["tripo"],
+      "names": ["dragon", "dragons", "drake", "drakes", "wyrm", "wyrms"],
+      "models": ["dragon", "drake", "wyrm"],
+      "fallback": false,
+      "silhouette": "dragon",
+      "height": 3.00, "tint": "#5a4a44"
+    },
+    "demon": {
+      "stand_in": {"models": ["bane"], "note": "Durin's Bane, the Balrog's Tripo body on the shared animation library, for a demon or balrog without a body of its own (MUME's demons are the Balrog and the ice-demon); the silhouette stood in before."},
+      "side": "evil",
+      "_comment": "The Bestiary Imp, a cartoon devil and never a Balrog, was removed from the project.",
+      "weak_names": ["demon", "demons", "balrog", "balrogs"],
+      "models": ["balrog", "demon"],
+      "fallback": false,
+      "silhouette": "demon",
+      "height": 3.00, "tint": "#5a3a34"
+    },
+    "construct": {
+      "exclude": ["statue"],
+      "names": ["golem", "statue", "guardian"],
+      "models": ["golem", "statue"],
+      "fallback": false,
+      "silhouette": "golem",
+      "height": 2.00, "tint": "#6a6a66"
+    },
+    "beast": {
+      "exclude": ["fell"],
+      "_comment": "Shapeless and tentacled things named only as beasts or monsters.",
+      "names": ["kraken", "krakens"],
+      "weak_names": ["beast", "beasts", "monster", "monsters", "aberration", "abomination", "creature",
+        "creatures"],
+      "models": ["kraken", "beast", "monster"],
+      "fallback": false,
+      "silhouette": "mound",
+      "height": 1.20, "tint": "#4e4a46"
+    },
+    "vapour": {
+      "names": ["mist", "mists", "fog", "vapour", "vapor", "cloud", "clouds"],
+      "models": ["mist", "cloud"],
+      "fallback": false,
+      "silhouette": "cloud",
+      "height": 0.90, "tint": "#8a9096"
+    }
+  }
+}

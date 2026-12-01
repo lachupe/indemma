@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "crumbling-passage-5097184",
+ "space": "space:crumbling-passage",
+ "bundle_hash": "e5c816fe0acf",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A hollow granite hill under a ring of standing stones, perhaps an old watchtower of Angmar or a king's tomb. The walker comes down into the hollow and finds a square of passages lined with ancient crumbling masonry, with faint carvings high on one wall.",
+ "kind": "ruin",
+ "rooms": [
+  {
+   "key": "mume:12316234",
+   "name": "Beneath the Hill",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This entire hill seems to be hollow"
+  },
+  {
+   "key": "mume:13167446",
+   "name": "Crumbling Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls are lined with ancient masonry"
+  },
+  {
+   "key": "mume:2398406",
+   "name": "Crumbling Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the exit from this underground chamber"
+  },
+  {
+   "key": "mume:5496393",
+   "name": "Crumbling Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls here are in better shape"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This entire hill seems to be hollow",
+   "the exit from this underground chamber"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12316234",
+   "exit": "up",
+   "to": "Circle of Stones",
+   "what": "a door in the hilltop inside the circle of stones, the way down into the hollow hill"
+  }
+ ],
+ "doubts": [
+  "The place lies UNDER the hilltop it is entered from (a way down through a door), inside the hill: under it, not beside it.",
+  "Only one passage names masonry; the others speak of 'the walls' and their age, and are read built with it. The hollow itself is read hewn ('an amazing accomplishment considering the solid granite exterior').",
+  "No sun flag is set on any of the four rooms; under rock by 'underground chamber' and 'Beneath the Hill'."
+ ]
+}

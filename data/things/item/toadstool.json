@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large heavy mushroom with a broad domed dark brown cap with a faint wet sheen, a spongy olive-yellow underside, and a thick bulbous pale tan stem, upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "pale tan",
+    "dull olive-yellow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "six pounds"
+    },
+    "description": "It is a large, brown boletus that must weigh nearly five pounds. The top surface is covered in a thin layer of transparent slime that emits a weak, musty smell. Not the most delicious thing you have seen.",
+    "identify": "food",
+    "key": "toadstool",
+    "keywords": [
+     "toadstool",
+     "mushroom"
+    ],
+    "names": [
+     "a toadstool"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A large, heavy brown boletus with a broad domed cap on a thick, bulbous pale stem. The underside of the cap is spongy rather than gilled. The top of the cap has a thin wet sheen of slime.",
+   "material": [
+    "fungus"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b7a02b9df8de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large, brown boletus",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.25,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large brown boletus, nearly five pounds, with a slimy cap. It is food, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:toadstool",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "toadstool"
+ }
+}

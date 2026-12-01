@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A thin grey squirrel, side view, grey fur with a few light brown spots, whitish fur rings around the eyes, fluffy tail curled up behind, low-poly, muted earthy colours, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sit",
+    "climb",
+    "run"
+   ],
+   "colours": [
+    "squirrel grey",
+    "light brown",
+    "off-white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "squirrel",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The thin squirrel has a grey coloured fur with every here and there a few light brown spots. Whitish fur rings cover\nits eyes, protecting the squirrel from too intense sunlight. This creature measures about seventeen inches, with a six\ninch long fluffy tail.",
+     "kind": "multipede",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "a squirrel"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "squirrel",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "Bree",
+     "Dunland",
+     "Eregion",
+     "Fornost",
+     "Lorien",
+     "Ost-in-Edhil",
+     "the Central Anduin Vale",
+     "the Ettenmoors",
+     "the Grey Havens",
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Misty Mountains",
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Old Forest Road",
+     "the Road to Fornost",
+     "the Road to Grey Havens",
+     "the Road to Tharbad",
+     "the Shire",
+     "the Swanfleet",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A thin grey squirrel about seventeen inches long, with sparse light brown spots in the fur and whitish rings of fur around the eyes. It has a fluffy six-inch tail held curled up over its back, and it sits up on its haunches.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "005ad9d355ea",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The thin squirrel has a grey coloured fur with every here and there a few light brown spots",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The rat stand-in cannot show the bushy tail or sitting posture, and the description gives the grey coat, brown spots and eye rings, so a new small beast is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:squirrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "squirrel"
+ }
+}

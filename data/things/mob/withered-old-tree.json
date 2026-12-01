@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "Old withered tree, nearly leafless, grey cracked peeling bark, hollowed knotted trunk, twisted claw-like bare branches leaning forward, grey-green lichen patches, a few dead brown leaves, gnarled roots, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sway"
+   ],
+   "colours": [
+    "ash grey bark",
+    "lichen green",
+    "dead leaf brown",
+    "dark hollow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 6,
+   "input": {
+    "key": "withered old tree",
+    "names": [
+     "A withered old tree"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "An old, withered tree looms above the path."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "An old tree, leafless or nearly so, with grey, cracked, peeling bark, a hollowed trunk and twisted claw-like branches leaning over the path. Patches of lichen and a few dead brown leaves cling to it. The treant body fits; strip the foliage, grey the bark and bend it into a menacing lean.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8c1ea98aa226",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old, withered tree looms above the path.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Withered\" and \"looms\" fit the treant body with a dead, leafless look and a lean."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:withered-old-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "withered old tree"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A folded cream paper letter with a line of brown handwriting on the front, lightly creased, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "cream",
+    "brown ink"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "To: The Secretary of Bree Dear cousin, How have you been? Nat and the girls keep on asking me the next time you can come over for a visit. Anyways, I had something important to ask you. The adventurer that gave you this letter has been an absolute gem. Could not ask for a more helpful person. Would you mind giving them citizenship in Bree as a favour to me? Hope to see you soon! Your Cousin, Maelton",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "letter of recommendation",
+    "keywords": [
+     "letter",
+     "recommendation"
+    ],
+    "names": [
+     "a letter of recommendation"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A single sheet of good paper folded into a letter, addressed on the outside in brown ink. The writing inside is a short friendly note. It is clean and only lightly creased.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1db82d5aa07d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "To: The Secretary of Bree",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text is a personal letter to the Secretary of Bree, so it is a plain folded letter. It is carried in the pack and has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:letter-of-recommendation",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "letter of recommendation"
+ }
+}

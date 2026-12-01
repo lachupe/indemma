@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A slender male elf with long pale gold hair and gentle smile, grey-green tunic, hooded silver-grey cloak, soft brown leather boots and belt, small wooden harp at his side, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [
+    "small harp"
+   ],
+   "clips": [
+    "play_instrument",
+    "sit"
+   ],
+   "colours": [
+    "silver grey",
+    "pale green",
+    "soft brown leather",
+    "pale gold hair"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.88,
+   "input": {
+    "key": "rumil the master bard of lothlórien",
+    "names": [
+     "Rumil the Master Bard of Lothlórien"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable rumil",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Rumil the Master Bard of Lothlórien is here smiling gently."
+    ],
+    "side": "free"
+   },
+   "look": "A slender, fair elf of the Golden Wood with long pale hair and a gentle smile. He wears a grey-green tunic and a hooded cloak in the soft grey of the wood-elves. Keep the hand-made Elf_Archer look, toned to grey and pale green, with a small harp at his side.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "59651255b679",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "smiling gently",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable with a hand-made look; a Lórien elf in grey suits it, and the bard's harp is the only addition."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rumil-the-master-bard-of-lothlorien",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rumil the master bard of lothlórien"
+ }
+}

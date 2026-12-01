@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel leg armour pieces laid flat, front view, plain background. Thin curved steel plates for the thigh and shin, a band of fine chain mail at the knee joining them, leather laces at the back, small buckles at the top edge, plain grey steel with scratches.",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These greaves are forged out of thin, steel plates. They cover the entire leg except for the knees, where small interwoven chains attach to the upper and lower leg parts. Leather laces at the back of the greaves enable them to be adjust to the size of the leg. Some small buckles at the top allow attachment to other pieces of armour.",
+    "key": "pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal"
+    ],
+    "names": [
+     "a pair of metal greaves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Leg harness of thin steel plates for the upper and lower leg, linked at the knee by a band of small interwoven chain. Leather laces at the back adjust the fit. Small buckles at the top join the greaves to other armour. The plates are plain, with scratches.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1acb364ef746",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They cover the entire leg except for the knees, where small interwoven chains attach",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.4,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text states thin steel plates over the whole leg except the knee, chain at the knee, laces at the back and buckles at the top."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of metal greaves"
+ }
+}

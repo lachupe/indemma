@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round furry grey cap with a long bushy grey animal tail hanging down from the back, the tail ringed with black and off-white bands, natural fur texture, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "grey",
+    "black",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Black and white rings circle a long grey tail which hangs down from the back of a furry grey cap.",
+    "identify": "clothing",
+    "key": "raccoon fur hat",
+    "keywords": [
+     "hat",
+     "raccoon",
+     "fur"
+    ],
+    "names": [
+     "a raccoon fur hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A round cap of grey fur with a long, bushy grey tail hanging down from the back. The tail is ringed with black and white bands. The fur is well kept.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a3cc5b9c30c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Black and white rings circle a long grey tail which hangs down from the back of a furry grey cap.",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.22,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text states a furry grey cap with a long grey tail ringed in black and white hanging down the back. The length includes the tail."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:raccoon-fur-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "raccoon fur hat"
+ }
+}

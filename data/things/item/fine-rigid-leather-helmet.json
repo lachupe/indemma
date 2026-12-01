@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded helmet of eight hardened dark brown leather segments with raised stitched seams, extra layers of reinforcement, overlapping leather flaps hanging down the back over the neck and ears, soft grey-brown fur lining showing at the rim, scuffed aged leather, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "dark brown",
+    "tan",
+    "grey-brown fur"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "protection": "average",
+     "weight_words": "three pounds"
+    },
+    "description": "This excellent helmet is moulded from eight pieces of thick, hardened leather that have been expertly stitched together and reinforced with additional layers. The inside is comfortably lined with soft lynx fur. Layers of leather hang down the back, providing additonal protection for the neck and ears.",
+    "identify": "rigid leather armour",
+    "key": "fine, rigid leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "rigid",
+     "fine"
+    ],
+    "names": [
+     "a fine, rigid leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Rigid leather armour",
+    "weight": 126
+   },
+   "kit": "",
+   "look": "A rounded cap helmet moulded from eight segments of thick, hardened leather, joined by neat raised stitched seams and reinforced with extra layers. Overlapping leather flaps hang down the back to guard the neck and ears. The inside is lined with soft lynx fur that shows at the rim. It is aged but sound, with darkened leather and scuffed seams.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "858018b4df14",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "moulded from eight pieces of thick, hardened leather",
+   "shown": "worn",
+   "size_m": [
+    0.26,
+    0.22,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives eight stitched pieces of hardened leather, a fur lining and layered neck flaps. No stock kit covers a helmet, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-rigid-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine, rigid leather helmet"
+ }
+}

@@ -1,0 +1,145 @@
+"""tools/asset_list.py (FEAT.398): the asset list read from a bake's outputs, and the change between two lists, on small fixtures only.
+
+    python3 -m unittest tests.test_asset_list
+"""
+import gzip
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+
+import asset_list as al  # noqa: E402
+
+PIECES = {name: {"path": "res://assets/props/kit/%s.glb" % name, "kit": "kit"} for name in
+          ("lone", "any_a", "any_b", "look_stone", "culture_x", "boulder", "wall_mod", "house", "gem", "gem_part", "leaf", "spare", "rule_spare")}
+RULES = {"kinds": {
+    "table": {"_comment": "mentions spare in prose", "pieces": [{"piece": "lone"}],
+              "appearances": {"stone": {"piece": "look_stone"}, "dwarven": {"piece": "culture_x"}}},
+    "chest": {"pieces": [{"piece": "any_a", "any": ["any_a", {"piece": "any_b", "culture": ["elven"]}]}]},
+    "never": {"pieces": [{"piece": "rule_spare"}]}}}
+PROPS = {"rooms": {"r1": {"baked_props": [{"prop": "table"}, {"prop": "chest@north"}]},
+                   "r2": {"baked_props": [{"prop": "table:stone"}]}}}
+SIDE_DRAW = 'const MODEL_OF: Dictionary[String, Array] = {\n\t"rock": ["boulder"], # one\n\t"fence": ["any_a", "any_b"],\n}\n'
+
+
+def side_file(path, meshes, kits, edges, records):
+    head = json.dumps({"meshes": meshes, "kits": {"meshes": kits}, "edges": edges, "count": len(records)}).encode()
+    body = b"".join(bytes([mesh]) + bytes(16) + edge.to_bytes(4, "little") for mesh, edge in records)
+    with open(path, "wb") as handle:
+        handle.write(b"SIDP" + len(head).to_bytes(4, "little") + head + body)
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        put = lambda rel, data: self.put(rel, data)
+        put(al.PIECES, {"pieces": PIECES})
+        put(al.RULES, RULES)
+        put(al.PROPS, PROPS)
+        put(al.SIDE_DRAW, SIDE_DRAW)
+        world = os.path.join(self.root, "world")
+        os.makedirs(world)
+        self.world = world
+        side_file(os.path.join(world, "side_pieces.bin"), ["rock", "fence", "kit:x/wall"],
+                  {"kit:x/wall": {"path": PIECES["wall_mod"]["path"]}}, ["s1:north|s2:south", "s3:east|"], [(0, 0), (0, 0), (1, 1), (2, 1)])
+        put("world/edges.json.gz", {"models": {"h1": PIECES["house"]["path"]},
+                                    "edges": [{"a": "p1", "b": "p2", "portal": {"face": "b", "model": "res://assets/town/not_a_piece.glb"},
+                                               "doorway": {"file": "cavekit/gate"}}]})
+        put("world/surface.json", {"sockets": {"list": [{"id": "gem.a", "piece": "gem", "parts": [{"piece": "gem_part"}], "rooms": {"g1": "on"},
+                                                         "laid": True, "drawn": True},
+                                                        {"id": "gem.b", "piece": "spare", "rooms": {"g2": "on"}, "laid": True, "drawn": False}]}})
+        put("world/mouth_seats.json", {"frames": {"m1:east": {"leaf": "leaf"}}})
+
+    def put(self, rel, data):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if rel.endswith(".gz"):
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(data, handle)
+        else:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(data if isinstance(data, str) else json.dumps(data))
+
+    def generate(self, named=None):
+        data = al.generate(self.world, None, root=self.root, release="r", scan=False)
+        if named:      # what model_census's scan would say, given by hand
+            for name, labels in named.items():
+                data["pieces"][name]["status"] = al.status_of([], [], labels)
+        return data
+
+
+class FromOutputs(Fixture):
+    def test_props_kinds_through_the_rules(self):
+        data = self.generate()
+        rooms = data["rooms"]
+        self.assertEqual(rooms["r1"]["lone"], "drawn")              # the kind's lone piece
+        self.assertEqual(rooms["r1"]["any_a"], "may")               # one of an `any` list
+        self.assertEqual(rooms["r1"]["any_b"], "may")
+        self.assertEqual(rooms["r2"]["look_stone"], "drawn")        # the look the room's item names
+        self.assertEqual(rooms["r2"]["lone"], "may")                # swapped by that look
+        self.assertNotIn("look_stone", rooms["r1"])                 # a named look never stands in a room that names none
+        self.assertEqual(rooms["r1"]["culture_x"], "may")           # a culture's appearance may stand in any room of the kind
+        self.assertNotIn("spare", rooms["r1"])                      # a comment's prose names nothing
+
+    def test_sides_portals_sockets_mouths(self):
+        data = self.generate()
+        rooms, pieces = data["rooms"], data["pieces"]
+        self.assertEqual(rooms["s1"]["boulder"], "drawn")           # MODEL_OF names one model
+        self.assertEqual(rooms["s3"]["any_a"], "may")               # MODEL_OF names several
+        self.assertEqual(rooms["s3"]["wall_mod"], "drawn")          # a kit piece by its file
+        self.assertEqual(pieces["boulder"]["by"], {"sides rock": 2})
+        self.assertEqual(rooms["h1"]["house"], "drawn")
+        self.assertEqual(data["files"], {"res://assets/cavekit/gate.glb": 2, "res://assets/town/not_a_piece.glb": 1})
+        self.assertEqual(rooms["g1"], {"gem": "drawn", "gem_part": "drawn"})
+        self.assertNotIn("g2", rooms)                               # a gem the fit check refused is not drawn
+        self.assertEqual(rooms["m1"]["leaf"], "drawn")
+
+    def test_status(self):
+        data = self.generate()
+        p = data["pieces"]
+        self.assertEqual((p["lone"]["status"], p["lone"]["rooms"], p["lone"]["may_rooms"]), ("drawn", 1, 1))
+        self.assertEqual(p["any_b"]["status"], "may")
+        self.assertEqual(p["spare"]["status"], "unused")
+        self.assertEqual(al.status_of([], [], {"rules kind never": {"kind": "rule", "n": 1}}), "rule-only")
+        self.assertEqual(al.status_of([], [], {"code x": {"kind": "code", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "named")
+        self.assertEqual(sum(data["counts"].values()), len(PIECES))
+
+    def test_model_of_reads_the_table(self):
+        self.assertEqual(al.model_of(SIDE_DRAW), {"rock": ["boulder"], "fence": ["any_a", "any_b"]})
+
+
+class Change(unittest.TestCase):
+    OLD = {"release": "a", "counts": {}, "pieces": {"kept": {"status": "drawn"}, "dropped": {"status": "may"}, "gone": {"status": "drawn"},
+                                                     "woke": {"status": "unused"}}}
+    NEW = {"release": "b", "counts": {"drawn": 2, "may": 0, "named": 0, "rule-only": 0, "unused": 3},
+           "pieces": {"kept": {"status": "drawn"}, "dropped": {"status": "named"}, "woke": {"status": "drawn"},
+                      "fresh": {"status": "unused"}, "fresh_drawn": {"status": "may"}}}
+
+    def test_changes(self):
+        self.assertEqual(al.changes(self.OLD, self.NEW), {"installed_unused": ["fresh"], "installed_drawn": ["fresh_drawn"],
+                                                         "stopped": ["dropped"], "started": ["woke"], "removed": ["gone"]})
+
+    def test_summary_names_the_change(self):
+        text = "\n".join(al.summary(self.OLD, self.NEW))
+        self.assertIn("since a", text)
+        self.assertIn("newly installed, never drawn (1): fresh", text)
+        self.assertIn("stopped being drawn (1): dropped", text)
+        self.assertIn("no earlier list", "\n".join(al.summary(None, self.NEW)))
+
+    def test_build_writes_latest_and_compares(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        al.save(self.OLD, folder)
+        path = al.save(self.NEW, folder)
+        self.assertTrue(path.endswith("asset-list-b.json.gz"))
+        self.assertEqual(al.read(os.path.join(folder, "latest.json.gz"))["release"], "b")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,102 @@
+{
+ "prompt": "pr-1",
+ "place": "rocky-cavern-7048574",
+ "space": "space:rocky-cavern",
+ "bundle_hash": "bb2bcb816f29",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A smugglers' and bandits' den in a hill by the Road to Grey Havens, entered by a hidden door of stones and a narrow ladder down from a shady, boulder-strewn hillside. From the damp cave mouth the walker goes north into a dry cavern of stacked coffins held by bandit guards, then down a fragile ladder to a lower cavern full of junk, which branches east to a stinking refuse dump and west to a tidy torchlit guard room and, north of it, the smugglers' comfortable hideout.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11353338",
+   "name": "Entrance to a Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floor of this cave is covered"
+  },
+  {
+   "key": "mume:14079705",
+   "name": "Rocky Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In a corner of the cavern"
+  },
+  {
+   "key": "mume:582354",
+   "name": "Rocky Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The cavern is filled with all types"
+  },
+  {
+   "key": "mume:12305372",
+   "name": "Dead-End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the uneven stone walls blocking passage"
+  },
+  {
+   "key": "mume:9187113",
+   "name": "Guard Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This part of the cavern is quite nice"
+  },
+  {
+   "key": "mume:15217783",
+   "name": "Smugglers' Hideout",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this part of the cavern is"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:582354",
+   "exit": "up",
+   "to": "mume:14079705",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "ladder leads up to a higher level"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "ladder leads up to a higher level",
+   "ladder leads up to the roof",
+   "fragile"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11353338",
+   "exit": "up",
+   "to": "Strange Shady Place",
+   "what": "a narrow ladder up through the cave roof to a hidden door of stones among boulders and thorn bushes"
+  }
+ ],
+ "doubts": [
+  "MMapper draws all six rooms on one level and puts the lower Rocky Cavern (mume:582354) one cell south of the entrance; the drawing should stack it under the upper Rocky Cavern (mume:14079705), which its ladder joins, rather than follow the sheet.",
+  "The Guard Room and the Smugglers' Hideout are lit by torches in their text but flagged DARK; check whether the light flag was taken while the torches were out.",
+  "Neither ladder's length is given (the entry ladder up to the roof and the fragile ladder down), so the depth of the cave under the hillside and between its two levels is left at a storey each; a second look should check whether the cave lies deeper.",
+  "The Guard Room and the Hideout are furnished (carpet, tables, chairs, a bear fur) but their walls are natural cavern with an uneven floor; drawn natural here, check whether the client should give them a dressed, lived-in look."
+ ]
+}

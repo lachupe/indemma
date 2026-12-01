@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "Side view, plain background. A plump farm hen covered in chestnut brown feathers with darker tail feathers, a muted red comb and wattles, and yellow legs. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck"
+   ],
+   "colours": [
+    "chestnut brown",
+    "dark brown",
+    "muted red",
+    "horn yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "brown hen",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This female chicken is dressed with a great deal of brown feathers. She carries a red comb and matching red wattles.\nUsually she pecks the ground, looking for any food, which she might later regurgitate to feed her young.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "female"
+    },
+    "names": [
+     "a brown hen"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A plump hen covered in brown feathers, with a red comb and red wattles. She pecks at the ground for food.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "347c4482efec",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dressed with a great deal of brown feathers. She carries a red comb and matching red wattles.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives brown feathers and a red comb and wattles, and a hen that pecks the ground. Today the client only has a silhouette, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-hen",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown hen"
+ }
+}

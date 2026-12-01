@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large thick raw fish steak, pale pink and off-white layered flesh, strip of dark grey skin along one edge, moist surface with a little red at the cut, irregular shape, lying flat, side view, plain neutral background, no plate",
+   "category": "other",
+   "colours": [
+    "pale pink",
+    "off-white",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The generic description speaks of blood and an animal corpse, which fits a fish only loosely."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This piece of meat has been butchered from the corpse of some big animal. A bit of blood still drips from it. Once cooked it could be the main course of a big meal.",
+    "identify": "food",
+    "key": "large piece of raw sturgeon meat",
+    "keywords": [
+     "meat",
+     "large",
+     "raw",
+     "piece",
+     "sturgeon-meat"
+    ],
+    "names": [
+     "a large piece of raw sturgeon meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 192
+   },
+   "kit": "",
+   "look": "A thick raw steak cut from a large fish, with pale pinkish-white flesh in layered flakes and a strip of dark grey skin along one edge. The surface is moist, with a little blood at the cut. It is fresh.",
+   "material": [
+    "fish flesh",
+    "skin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9a6dd821e35f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large piece of raw sturgeon meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The shared text calls it bloody meat from a big animal, but the name says sturgeon, so it is modelled as a fish steak. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-raw-sturgeon-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of raw sturgeon meat"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A huge stooped troll standing, full body, plain background. Grey stony skin with lichen patches, heavy brow, small dull eyes, long arms, thick legs. Crude brown hide loincloth. Rough wooden club in one hand. Muted earthy colours, low-poly.",
+   "build": "huge",
+   "carries": [
+    "wooden club"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_smash"
+   ],
+   "colours": [
+    "stone grey",
+    "lichen green",
+    "dirty hide brown",
+    "dark umber"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.4,
+   "input": {
+    "key": "mountain troll",
+    "names": [
+     "A mountain troll",
+     "mountain troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "notable noc-mountain-troll",
+     "model": "standout7/troll/Stone_Troll.fbx",
+     "notable": {
+      "archetype": "troll",
+      "height": 2.6,
+      "models": [
+       "res://assets/creatures/standout7/troll/Stone_Troll.fbx"
+      ],
+      "role": "notable",
+      "title": "Mountain troll"
+     },
+     "smob": true
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "The Stone_Troll body scaled up to a full mountain troll: a huge, stooped brute with grey, stony, lichen-crusted hide, a heavy brow and small dull eyes. It wears only a crude hide loincloth and grips a rough club of wood. Make it taller than today's 2.6 m.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1af93c163f5a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mountain troll",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand choice of the stone troll is the right body, but at 2.6 m it stands shorter than the 3 to 4 m the client gives trolls, so only the size needs changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mountain-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mountain troll"
+ }
+}

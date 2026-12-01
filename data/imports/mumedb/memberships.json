@@ -1,0 +1,6835 @@
+{
+  "items": {
+    "https://mumedb.org/item/a+large+piece+of+raw+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+raccoon+fur+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+sturdy+chain+mail+coif/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+white+chain+mail+coif/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+feathered+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pointy+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+straw+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+blood-encrusted+helm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+great+helm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+horned+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pair+of+cotton+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pot+helm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+golden+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+pelt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+fur+with+silvery+streaks/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+turbid+potion/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+exquisite+wine+glass/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pry-bar/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+wrinkled+parchment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+massive+dwarven+waraxe/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+few+flowers+of+snow-white+and+palest+green/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bench/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crystal+lamp/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+few+golden,+star-like+blooms/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+pale+blue+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shrub+with+maple-like+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+simple+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+old+metallic+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+cabinet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark+pool/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+rocks/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+chest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bookshelf/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+peg/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+solid+oak+desk/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+perennial+hardy+shrub/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+erect+shrub+with+green+pinnate+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stinging+nettle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+colossal+tree/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+low+and+wide-spread+tree/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stool/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+rose+bush/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brown+pond/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+thorny+branched+shrub/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+heavy+stone+chest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+wooden+table/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+weapons+rack/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+crate/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crude+torch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+flowering+plant+with+fern-like+foliage/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mail+box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+placid+pond/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+huge+campfire/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stone+well/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+short+evergreen/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+really+heavy+half+of+a+broken+whetstone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chessboard/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cedar+chest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+huge+clock/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+finely-wrought+lamp/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+straw+pallet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+street-lamp/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+grey+fountain/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+harp+made+of+marble/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fireplace/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+bed/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/cirdan's+private+spring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+long+rope+with+a+hook+tied+to+the+end/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+patch+of+phosphorescent+moss/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dirty+note/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+plaque+made+of+clay/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+candle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+elven+heirloom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ornamented+sabre/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+sturdy,+soft+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+sturdy,+rigid+leather+helmet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+full+metal+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fine,+rigid+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/an+ancient,+jewelled+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+blue+steel-key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+crank/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver-leaf+brooch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+book+of+kormanole/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+azure+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+guardsman's+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+plain+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+black+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/an+s-rune+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+chain+mail+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+white+chain+mail+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+scale+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+chain+mail+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+plate+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+plain+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+gilded+round+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+pair+of+plate+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+rigid+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+rigid+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+soft+leather+riding+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+plain+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+black+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tinted+brass+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+supple+pair+of+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+soft+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+rigid+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+plain+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+soft+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+soft+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+rigid+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+high+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+soft+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+rigid+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+padded+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+reinforced+oaken+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+pair+of+soft,+sequinned+slippers/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+shoes/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+heavy+shoes/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+sandals/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+rigid+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+chain+mail+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+warm+pair+of+wool+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+pair+of+cotton+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+chain+mail+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+pair+of+snowshoes/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+plain+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+white+chain+mail+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+scale+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+soft+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+rigid+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+shield+of+arthedain/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+soft+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+chain+mail+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/an+ornate,+steel-shafted+warhammer/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+small+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+buckler/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+large+wooden+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+large+wooden+full+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+large+metal+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+large+metal+full+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+full+wooden+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+full+metal+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+pair+of+black+arm+wrappings/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+metal+vambraces/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+studded+leather+collar/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+black+cape/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+majestic,+golden+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+warg+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+brown+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+scorched,+grisly+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+cave-bear+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+tattered+blanket/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+warm+blanket/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/an+isengard+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+wooden+target+shield/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+wooden+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+small+wooden+target+shield/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+small+wooden+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+small+metal+target+shield/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+small+metal+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+shield+of+cardolan/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+heavy+wool+coat/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+woollen+traveller's+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+roughly+stitched+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+ragged,+blackened+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+black+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+plain+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+forest+green+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+leather+backpack/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bar+of+iron/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+embroidered+surcoat/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+black+and+silver+surcoat/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+fine+lion+pelt/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+grey+wolf+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+brown+bear+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+two-handed+axe/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+large+warhammer/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+stone+club/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+large+visored+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+horse-tail+helm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+duck/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+iron+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+skull+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vivid+ring+with+a+cerise+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vivid+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pendant+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+sparkling+maroon+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet+with+rainbow-coloured+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet+with+sparkling+maroon+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vivid+ring+with+a+translucent+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scintillating+ring+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shimmering+ring+with+a+cerise+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+ring+with+a+translucent+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+ring+with+an+aurulent+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twinkling+ring+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twinkling+ring+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twinkling+ring+with+a+rainbow-coloured+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+ring+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+ring+with+a+chatoyant+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+ring+with+a+rainbow-coloured+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+polished+ring+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+polished+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+translucent+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+an+aurulent+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dazzling+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+clear,+sparkling+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+scalp+of+valakhor/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+saddlecloth/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bastard+sword/": [
+      "all_items",
+      "weapons_swords",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+spotted+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ancient+ruby+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shimmering+ring+with+a+chatoyant+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scintillating+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+rainbow-coloured+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark+coloured+flask/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark+broadsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+brown+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+ibex+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+pendant+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shimmering+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+clay+jar/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+goose+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+sturgeon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+raccoon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+heron+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+hawk+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+lioness+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+lynx+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+marmot+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+fox+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+chicken/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+wolf+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+pike+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+tin+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bent+brass+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tiny+stone+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+elegant+white+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brown+wool+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/some+white,+egg-shaped+berries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slender+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+blue+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+violet+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plaid+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chequered+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+striped+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yellow+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+robe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spotted+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+striped+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yellow+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chequered+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sack+of+flour/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+misty+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+elven+rope/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+icy+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+steel-shafted+mattock/": [
+      "all_items",
+      "weapons_concussion",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+metal+wall+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+leaf-embossed+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+quiver/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+yellow+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tall,+radiant+sunflower+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pile+of+sunflower+seeds/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+disgusting+elf-stew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+wood/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ivory+coloured+rose+with+a+tint+of+crimson/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+key+in+a+strip+of+silk/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+engraved+warhammer/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+bowman's+arm+guard/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+hooded+brass+lantern/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plaid+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+leather+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+lantern/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+egg/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+key+carved+from+ebony/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+wolfskin+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+jugged+hare/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+crimson+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+violet+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+scarlet+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+orange+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+grey+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+spotted+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+plaid+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+chequered+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+striped+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+purple+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+yellow+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+red+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+green+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+brown+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+ancient+silver+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+gleaming+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pale+orb/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+strange+black+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+steel+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crude+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blackened+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rough+wooden+horn/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+quartzite+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cross-pein+hammer/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slim+silvery+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large,+shimmering+pearl/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+white+chain+mail+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/an+engraved+broadsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+web/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silvery+elven+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+lobstered+steel+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+banded+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+black+buckler/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/an+ancient+dwarven+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+black+runed+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+silver+crown/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+small+marcasite+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+flask+of+orkish+draught/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+copper+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cup+of+thistle+tea/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+folded+scrap+of+paper/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leather+wallet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crumpled+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+ruby+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+portion+of+steamed+cabbage/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+clump+of+a+yellow-hued+mass/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+game+stew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+meat+soup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+browned+chopped+garlic/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pot+of+turnip+stew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+portion+of+onion+soup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+saucer+of+bright+mushroom+soup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mushroom+steak/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+baked+potato/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pot+of+carrot-puree/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+smooth,+black+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+belt+of+fell+hide/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+coarse+dusky+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+grey+leather+belt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+soft,+thick,+white+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+golden+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+herbal+kit/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+laced+quiver/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+daisy+chain/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ornate+parchment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mithril+circlet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+strange+set+of+lock+picks/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tharbad+gate+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+keyring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+necklace/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+russet+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+shining+chain+mail+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+shining+pair+of+chain+mail+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+chain+mail+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+shining+pair+of+chain+mail+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+dunadan+blade/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+ceremonial+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+lightning-shaped+pendant/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+grey+wolfskin+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+sturdy+pair+of+rigid+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+steel+claymore/": [
+      "all_items",
+      "weapons_swords",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+backsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+fine+bronze+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+hammer+of+belegost/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+green+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/an+old+plain+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+purple+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+yellow+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+red+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+blue+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+green+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+pink+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+brown+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+black+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+white+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+crimson+vest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+vest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+vest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+vest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spotted+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+plaid+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+chequered+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+striped+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+grey+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+chain+mail+coif/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+black+wolf+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+nimble+blade/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/an+elven+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+beorning+sword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+blackened+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+blackened+dwarven+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+small+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+engraved+stone+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rusted+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bent+bone+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+wolfskin+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brown+leather+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+nasty+orkish+fang/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+long,+wicked+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+small+spade/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+black+waraxe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+wicked+durbuk-hai+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+steel-tipped+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+giant+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+maul/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+huge+spiked+club/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+great+warsword/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+jagged-edged+scimitar/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+sharp+thorn/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+double+edged+eket/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/an+ebony+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+whip/": [
+      "all_items",
+      "weapons_whips"
+    ],
+    "https://mumedb.org/item/a+steel-tipped+lance/": [
+      "all_items",
+      "weapons_lances"
+    ],
+    "https://mumedb.org/item/a+lance/": [
+      "all_items",
+      "weapons_lances"
+    ],
+    "https://mumedb.org/item/an+elven+hunting-spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+twisted+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+steel-shafted+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+short+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+longspear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+burnished+hewing-spear/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+broad+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+pitchfork/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+pike/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+black+metal+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+warhammer/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+heavy+warhammer/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+hammer/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+quarterstaff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+shovel/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+pick/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+morningstar/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+heavy+morningstar/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+war+mattock/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+mace/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+cruelly-spiked+mace/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+flail/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+cudgel/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+wooden+club/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+spiked+war+club/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+gnarled+wooden+club/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+very+heavy+branch/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+very+large+wooden+club/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+very+large+knotted+tree-branch/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+poleaxe/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+hatchet/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+handaxe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+halberd/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+butcher's+cleaver/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+brutal+cleaver/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+woodsman's+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+mighty+dwarven+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+double-headed+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+battle+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+shiny+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+rough+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+black+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wide+silvery+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+narrow+runed+awlpike/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+broad+scimitar/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+sickle/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+sharp+talon/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+rapier/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+hunting+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+butcher+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+horn/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+dirk/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/an+iron-shod+mace/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+cutlass/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+broadsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+shortsword/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+brown+thorn/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+stiletto/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+sabre/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+longsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+broad-bladed+knife/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+falchion/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+two-handed+sword/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+serrated+scimitar/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+scimitar/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+reinforced+oak+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+phosphorescent+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet+with+clear,+sparkling+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+herbal+draught/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark,+brittle+phial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dazzling+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small,+black+opal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mottled+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+rough,+large+quiver/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black,+corrupted+flower/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+few+hawthorn+berries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silvan+satchel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+slender+elven+sword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+brass+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dirty+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crooked+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+brass+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+crimson+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+violet+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+scarlet+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/an+orange+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+grey+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+spotted+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+plaid+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+chequered+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+striped+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+purple+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+yellow+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+red+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+blue+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+green+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+pink+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+brown+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+black+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+crimson+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+violet+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+scarlet+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/an+orange+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+pink+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+brown+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+black+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+crimson+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+violet+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+scarlet+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+grey+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+spotted+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+plaid+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+chequered+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+striped+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+purple+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+yellow+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+red+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+blue+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+green+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+white+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+green+brooch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+spotted+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+plaid+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+chequered+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+striped+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+purple+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+yellow+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+red+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+finely+woven+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+soft+black+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+white+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+crimson+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+violet+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+scarlet+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+orange+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+grey+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+spotted+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+plaid+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+chequered+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+striped+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+purple+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+yellow+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+red+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+green+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+brown+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+pink+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+yellow+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+red+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+blue+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+green+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+brown+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+black+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+white+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+crimson+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+violet+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+scarlet+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/an+orange+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+grey+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+spotted+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+plaid+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+chequered+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+striped+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+purple+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pink+flowing+skirt/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+fine+white+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+crimson+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+violet+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+scarlet+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+orange+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+spotted+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+plaid+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+chequered+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+striped+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+purple+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+yellow+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+red+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+blue+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+green+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+pink+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+brown+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+brown+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spotted+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plaid+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chequered+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+striped+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yellow+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yellow+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spotted+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plaid+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chequered+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+striped+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/an+orange+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+spotted+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+plaid+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+chequered+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+striped+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+yellow+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+red+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+blue+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pair+of+violet+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+scarlet+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+orange+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+spotted+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+plaid+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+chequered+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+striped+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+purple+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+red+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+green+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+pink+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+brown+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+purple+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/an+orange+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pair+of+crimson+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pink+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+violet+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pink+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+blue+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+grey+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+white+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+violet+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fine+grey+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+black+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+yellow+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+white+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+red+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+chequered+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/an+orange+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+yellow+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+purple+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pink+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/an+orange+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+grey+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+blue+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+brown+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+green+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+grey+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+plaid+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+spotted+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+striped+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+brown+pair+of+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+white+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+black+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+grey+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+green+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+brown+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+grotesque+necklace/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+blouse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+spotted+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crimson+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+prickly+plant+with+blue+flower+heads/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+striped+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+yellow+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/an+orange+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+scarlet+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scarlet+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+spotted+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+striped+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+grey+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plaid+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pink+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+plaid+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+purple+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+red+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+purple+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yellow+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+brown+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+chequered+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+green+pair+of+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+brown+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pink+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+shirt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+bone+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blue+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+black+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+ashen+blade/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+wrinkly+map/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blighted+mushroom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+sweet+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+oaken+rod/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+nightingale+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+robin+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+pigeon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+woodchuck+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+woodchuck+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+woodpecker+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+dove+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sombre+runic+book/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crock+of+baked+mushrooms/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+partridge+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+pheasant+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tiny+piece+of+raw+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+partridge+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+pheasant+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+beaver+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+marmot+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+marmot+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+lynx+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+opal+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+russet+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+bright+carnelian/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+opaque+amulet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+severed+spider's+fang/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+golden+elven+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+leather+pouch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+runic+book/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+enhanced+herbal+kit/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+gleaming+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+smoky+obsidian+amulet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twisted+crown/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/some+elderberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+leather+collar/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+elven+longbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+rigid+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+big+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tiny+bronze+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ancient+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+gem-inlaid+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+red+rose+with+leaves+and+thorny+stem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bulbous+root/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+beautiful+hat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+mule+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brown+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mushroom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+radiant+ring+with+a+clear,+sparkling+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dazzling+ring+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lambent+amulet/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+vivid+ring+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scintillating+ring+with+a+clear,+sparkling+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+diamond+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+burnished+ring+with+an+indigo+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+burnished+ring+with+a+fiery+red+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+burnished+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scintillating+ring+with+a+fiery+red+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+relucent+ring+with+a+translucent+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+argent+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twinkling+ring+with+an+indigo+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sparkling+ring+with+a+sparkling+maroon+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+argent+ring+with+a+sparkling+maroon+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+brilliantly+clear+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet+with+glossy+black+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+bracelet+with+pale+blue+crystals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+citrine/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+paper/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/leonard's+notes+on+getting+through+a+scrap/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crystal+orb/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+soft+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+chain+mail+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+chain+mail+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+pair+of+metal+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+rigid+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+rigid+leather+helmet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+blue+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+soft+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+chain+mail+leggings/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+white+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+blue+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+pan/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shortbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chain+mail+hauberk/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+wooden+push-toy/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bejewelled+oak+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/some+short,+black+fur/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+soot-black+bear+hide/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+fletched+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+soft+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+soft+leather+jerkin/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/an+egg/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chicken+and+chestnut+pie/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+heron+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+horse-crested+helm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+strip+of+dried+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+greater+parts+of+a+broken+weapon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+infusion/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+lynx+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+rudd/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+pike/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+baked+trout/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+woodpecker+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+lynx+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+crayfish+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+crayfish+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+trout/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+tench/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+lioness+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+sturgeon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+raw+mule+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+sturgeon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+lioness+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+frog+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+salted+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+catfish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cooked+bream/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fresh+crab/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+few+inkberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+morsel+of+frog+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+robin+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+nightingale+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bit+of+raw+lynx+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+duck/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+donkey+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+chicken/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+goose+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+pony+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+pike+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+hawk+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+duck/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+chicken/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+beef/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+goose+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+fox+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+horse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+hawk+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+roast+partridge/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+raccoon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+pike+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/leonard's+notes+on+surviving+in+the+wild/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+hawk+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+goat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+dog+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+roast+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+kid+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+hawk+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+grizzly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+stoat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+seagull+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+stoat+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+seagull+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+dog+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+cub+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+pork/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+smoked,+cured+wolf+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+candlestick/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+fish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+raccoon+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+fox+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pure+white+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+ibex+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+fox+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+rabbit+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+fox+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+wolf+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+ibex+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+loaf+of+white+bread/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+savoury+baked+dumpling/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+cheese/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+wheat+cereals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+musty+loaf+of+bread/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+meat+pasty/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+roast+mutton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+stew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+gruel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+cod/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+cherries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+hollyberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+beans/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+barley/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+acorns/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+toadstool/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+slime+mould/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+nice+fresh+salmon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+salad/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+pine+nuts/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+roast+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+beet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+soft+candy/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+chocolate/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+turnip/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cabbage/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+perfect+oak+branch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mince-pie/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/leonard's+notes+on+staying+well+fed/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sealed+clay+jar/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+candle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+sticky+gooseberry+preserve/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+curdled+milk/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+number+of+blackberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+handful+of+blueberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+wild+strawberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+crimson+raspberries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smoked+piece+of+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bunch+of+chanterelles/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+handful+of+blackcurrant+berries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+yellow+apple/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+broad+silver+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+leather+pouch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+silvery+metal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+rigid+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+round+shield+of+the+mark/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+set+of+lock+picks/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shepherd's+crook/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smelly+bladder/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+flute+of+bone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+longbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+soft+leather+helmet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+long,+sticky+bit+of+flesh/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+barbed+fang/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+bolt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+soft+leather+sleeves/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+soft+leather+gloves/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+topaz/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+spearhead/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scrap+of+silver/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brilliant+adamant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+deep+green+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+long+and+scaly+snakeskin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chunk+of+metal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+porcelain+vase/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+saddlebag/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+worn+clay+bowl/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+archer's+wrist+guard/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tawny+bear+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+bejewelled+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+black+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+pair+of+rabbit+fur+shoes/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+fine,+soft+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+soft+cloth+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+black+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+copper+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leaf-shaped+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+broad+girdle/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+spiked+horsehide+buckler/": [
+      "all_items",
+      "weapons_bucklers",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+black+blouse/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sun-emblazoned+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+crimson+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+set+of+reed+pipes/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rickety+wooden+chest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fur-cloak+with+a+silvery+streak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+dark-blue+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+pair+of+reddish-brown+pants/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+crimson+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+brown+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+wolf+fur+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+daedeltiri+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+hardened+leather+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+spiked+collar/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+orkish+shortbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+magic+mushroom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+iron+brooch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal-cased+bolt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+zaugurz+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+cup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vial+of+preserved+blood/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+top/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+coach+ticket/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fragile+parchment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+tharbad/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+file/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brown+leather+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tincture/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+short,+moist+tail/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+brightly+painted+skiff/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+narrow+grey+boat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+buttoned+cassock/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+large+wooden+wall+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+basinet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fishing+net/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+snakeskin+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+studded+leather+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+small+fluid-sack/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+fluid-sack/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+broken+pickaxe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bright+red+amulet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+guild-guard+uniform/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+wolfskin+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/some+yellow+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bushy+flowering+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+iron+ore+fragment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chunk+of+ore/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chunk+of+copper+ore/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+metal+gauntlets/": [
+      "all_items",
+      "equipment_hands"
+    ],
+    "https://mumedb.org/item/a+pair+of+metal+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+dark+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/an+old+treasure+map/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+fornost/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+ingrove/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+rivendell/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silvery-green+leaf/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+havens+map/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+bree/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+the+freehold+of+the+shire/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+map+of+the+tower+hills/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slate+map/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ancient+parchment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+venison/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+swan+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+squirrel+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+squirrel+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+raw+rabbit+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+delicious+bannock/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bright+red+mushroom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mashed+honey-wax+mixture/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bulb+of+garlic/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+ball+of+dough/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+carrot/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+violet+berries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sticky+honeycomb/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+onion/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+juicy+plum/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+potato/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crushed+stem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+light+boat+of+reeds/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+canoe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+raft/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ornate+scabbard/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+cerise+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+jade+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+huge+silvery+bracer/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chunk+of+honey-coloured+amber/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+corberyl/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+onyx/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pitch-black+spinel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+skin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bright+green+shrub/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+clay+pipe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+blouse/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+plain+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+spiked+metal+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+large+metal+wall+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+red-skull+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+spiked+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+wooden+wall+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+dirty+apron/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+fine+grey+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+black+warg+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+black+and+red+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+grey+wool+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+white+wolf+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+crossbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+pair+of+metal+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+fine+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sickly+green+mushroom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+dark+violet+vial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ash+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blackened+bolt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+elven+shortbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twisted+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silvery+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+old+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rusted+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+and+silver+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+zaugurz+axe/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/some+red+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+pair+of+rigid+leather+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+pair+of+soft+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+rigid+leather+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+hard+candy/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+biscuit+of+cram/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pork-pie/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+blackberry+tart/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+apple+tart/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+wooden+box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+goblet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leather+baldric/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wine+glass/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+weapon+harness/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+weapon+harness/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sun-emblazoned+cloakpin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+necklace+of+bones/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shiny+flute/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+cup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+jewel-encrusted+goblet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+jewel-box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+belt+of+pearls+and+crystals/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+gold+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+of+silver/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+wedding+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+engagement+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+jade+amulet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mallorn-leaf+brooch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sword-shaped+brooch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+cloakpin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bronze+medallion/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+necklace/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+emerald+pendant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+silver+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+bracer/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+bracelet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+amethyst/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bar+of+gold/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+enamelled+cloakpin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+beautiful+diamond/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lustrous+green+emerald/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+garnet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+harp/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+nugget+of+gold/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+nugget/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+red+ruby/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small,+green+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lustrous+opal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+polished+white+quartzite/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tiger's+eye/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+apple/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+juicy+grapes/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+torch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+barrel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stout+barrel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+oak+barrel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+barrel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pint/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+big+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+firebreather/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+flagon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+aged+silver+flask/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+glass+jug/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+beer+mug/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dented+pail/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+simple+chest/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+evergreen+shrub/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+skeleton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leather+satchel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+sack/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crude-looking+bag/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+moneybag/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leather+saddle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+soft+pelt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bale+of+hay/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+meat+ragout/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+pumpkin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+portion+of+creamy+pumpkin+soup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cooking+book/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+inscribed+wooden+box/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dwarven+beard-comb/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+orkish+war-drums/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+hunting+horn/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lute/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+biscuit/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+loaf+of+bread/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+seed-cake/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+belt+pouch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+blouse/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+plain+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+goat+skin+jacket/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+black+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+plain+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+plain+hat/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+jester's+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+sacred+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+plain+leather+belt/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+plain+silken+sash/": [
+      "all_items",
+      "equipment_belt"
+    ],
+    "https://mumedb.org/item/a+silver-tipped+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+orange+bracket+fungus/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+hemlock+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+swamp+iris/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+pipe-weed/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+long,+scented,+brown+bean/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bag+of+cinnamon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+flower+with+a+fluffy+red+centre/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bright+white+flower/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+purplish-pink+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+short+flower,+with+a+purple+bloom/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+bright+orange+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+handful+of+fragile+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+many-branched+stem+of+bright+yellow+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+orange-red+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tall+yellow+iris/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bundle+of+fresh-scented+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/several+splayed+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+water+lily/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+violet+orchid/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sack+of+pepper/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+white+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sticky+mass+of+stems,+leaves+and+sap/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slender+flowering+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+bluish-white+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slender+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+grey+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tall,+grey-green+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/several+needlelike+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+woody,+many-stemmed+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+woody,+stemmed+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+dark-green+moss/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+grey-brown+powder/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+pungent+red+powder/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+long+hollow+stem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+foul-smelling+root/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+chunk+of+salt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+many-branched+shrub/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+vine+sprig/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tough+green+weed/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+plant,+with+long+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+thin,+hairy+plant/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ticket+for+a+trained+horse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ticket+for+a+warhorse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ticket+for+a+cat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ticket+for+a+pack+horse/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ticket+for+a+horse+of+the+rohirrim/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/several+cloves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+man-like+root/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+hard,+round,+black+berries/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+sweet-smelling+dried+mauve+petals/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+handful+of+clover/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+handful+of+narrow+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pinch+of+pale-green,+crushed+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+scented+crushed+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+grey-green+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sable+pouch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+faintly+glowing+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+colourful+mushroom+soup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fortune-cookie/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lembas+wafer/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+quill+pen/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fishing+rod/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+rope/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+spoon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+walking+stick/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+alchemical+supplies/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+tongs/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+pipe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+steamed+crabs/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plate+of+roast+duck/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+grilled+swordfish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pastry/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+softly+glowing+green+cup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+metal+flask/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+flask+of+miruvor/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+die/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+star+sapphire/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+unfinished+band+of+gold/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/some+long,+slender+green+leaves/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+stout+oaken+stick/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+fine+elven+pipe/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+green+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+casserole/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+water+skin/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+beer+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+riding+whip/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ceramic+cup/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+lynx+pelt/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+weapon+sheath/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bolt-case/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+war+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slingstone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+round+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sling/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+light+crossbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+yew+longbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+embellished+longbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+horn+shortbow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+scarf/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+embroidered+blouse/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+blood-encrusted+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine,+rigid+leather+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sturdy+metal+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sturdy,+rigid+leather+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+plain+dress/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+chain+mail+hauberk/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sturdy+chain+mail+hauberk/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine,+soft+leather+jerkin/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+sturdy,+soft+leather+jerkin/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+white+chain+mail+jerkin/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/an+enruned+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+black+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+chequered+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+guardsman's+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+plain+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+russet+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+scale+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+soft+woollen+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+stained+dark+shirt/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+thick+wool+vest/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+fine+chain+mail+coif/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/an+ancient+metal+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+tower+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+pale+blue+stone/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/an+imposing,+golden+mantle/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+carved+oak+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+square+stone+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+letter+of+recommendation/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+antlers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cluster+of+soft+pink+flowers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+oaken+barrel/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sealed+jug+of+dye/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+fine+silvery+morningstar/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/a+hastily+scribbled+letter/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+crumpled,+mud-smeared+piece+of+paper/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/barbed+thorny+shiv/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+burnished+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+ring+with+a+fiery+red+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pendant+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+argent+ring+with+a+glossy+black+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vivid+ring+with+a+lustrous+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sparkling+ring+with+a+light+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glittering+ring+with+an+indigo+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+polished+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked+mule+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+gristly+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+castle+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+silver+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+very+rusty+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+metal+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/an+iron,+horse-shaped+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+huge+black+bear+fur/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+pitch-black+robe/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/a+barbed+thorny+spear/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/a+rigid+metal+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ancient+dagger/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+black-thorned+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small,+worn+book/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+burnished+iron+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+steel+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+copper+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glass+flask/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+relucent+ring+with+a+brilliantly+clear+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+foetid+green+vial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+green+stinking+vial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dirty+reddish+vial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bowl+of+brew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+mug+of+brew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/charred+reinforced+staff/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+sombre+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+leaf-cake/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/tainted+grey+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/frayed+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/tainted+grey+hood/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+filthy,+bent+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+root+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+leather-bound+book/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+strange+white+skull/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+honey-scented+cake/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+filthy+straw+pallet/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pot+of+mashed+elf/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+crystal+phial/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+istari+wand/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+small,+maroon+bottle/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+polished+elven+shortsword/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/an+iron+sapphire+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+thin+parchment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+war+horn/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dirty+formula/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+cub+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+scourge/": [
+      "all_items",
+      "weapons_whips"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+quail+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+piece+of+ibex+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tiny+piece+of+raw+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+piece+of+raw+lion+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+carp/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+warhorse+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cooked+trout/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+cooked+catfish/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+large+piece+of+smoked,+cured+bear+meat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+braided+dwarven+beard/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+salmon/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dead+bass/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ruby+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+heart/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/blackened+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/defiled+dwarven+shield/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+slender+barbed+arrow/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+sturdy+reinforced+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+rainbow-coloured+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+translucent+blue+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+pale+blue+crystal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+deep+green+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+chatoyant+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+ring+with+a+cerise+gem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/orkish+battle-standard/": [
+      "all_items",
+      "weapons_spears"
+    ],
+    "https://mumedb.org/item/spider's+fang/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/the+palantir+of+amon+sul/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+glass+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+libram/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silver+rod,+marked+with+glyphs/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+head+of+a+large+warg/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+gleaming+broadsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+silver+morion/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+winged+metal+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/the+black+many-tailed+whip/": [
+      "all_items",
+      "weapons_whips"
+    ],
+    "https://mumedb.org/item/the+huge+flaming+sword/": [
+      "all_items",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/the+huge,+black+mace/": [
+      "all_items",
+      "weapons_concussion"
+    ],
+    "https://mumedb.org/item/the+axe+of+durin/": [
+      "all_items",
+      "weapons_axes",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/engraved+silvery+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+sapphire+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+dark,+silvery+stone/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+emerald+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+herbal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wooden+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+ivory+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+black+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+smelly+piece+of+worm+hide/": [
+      "all_items",
+      "weapons_shields"
+    ],
+    "https://mumedb.org/item/a+black+runed+sceptre/": [
+      "all_items",
+      "weapons_concussion",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+black+metal+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shining+breastplate/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/the+dragonhelm/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+pungent+brew/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+tarnished+arrowhead/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+purple+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+scalp+of+smiles/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+soft+pair+of+padded+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+golden+garnet+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+golden+topaz+ring/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+wightblade/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+fell+blade/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/an+archaic+copper+wristband/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+silvery+crown/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/darkened+orkish+axe/": [
+      "all_items",
+      "weapons_axes"
+    ],
+    "https://mumedb.org/item/a+small+elven+bag/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shimmering+leaf+of+metal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+pair+of+knee-high+hunting+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+dented,+dull+leaf+of+metal/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+elven+letter/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+shop+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rusty+medallion/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+black+sword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/the+silvery+broadsword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/dark+curved+sword/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/the+morgul+blade/": [
+      "all_items",
+      "weapons_piercing"
+    ],
+    "https://mumedb.org/item/a+bound+sheaf+of+papers/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+grey+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/the+great+black+scimitar/": [
+      "all_items",
+      "weapons_swords",
+      "weapons_two_handed"
+    ],
+    "https://mumedb.org/item/a+circlet+of+golden+flowers/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/some+silvery+moss/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+jade-encrusted+key/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/guardman's+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/fine+sable+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/black+hooded+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/silver+circlet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/crown+of+bones/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+fiery+red+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bracelet+with+clear,+sparkling+gems/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+plain+pair+of+riding+boots/": [
+      "all_items",
+      "equipment_feet"
+    ],
+    "https://mumedb.org/item/a+blue+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+vellum+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+twisted+rock+fragment/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+finely+woven+cloak/": [
+      "all_items",
+      "equipment_back"
+    ],
+    "https://mumedb.org/item/a+shining+pair+of+greaves/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/a+shining+pair+of+vambraces/": [
+      "all_items",
+      "equipment_arms"
+    ],
+    "https://mumedb.org/item/a+silk+cap/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fine+reinforced+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+fine+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+sturdy+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+reinforced+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+leather+helmet/": [
+      "all_items",
+      "equipment_head"
+    ],
+    "https://mumedb.org/item/a+wooden+bear/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+bale+of+wheat/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+rib-bone+of+a+skeleton/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+slender-stemmed+plant,+with+a+brown+head/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/the+broad+elven+blade/": [
+      "all_items",
+      "weapons_swords"
+    ],
+    "https://mumedb.org/item/a+pair+of+hard+leather+trousers/": [
+      "all_items",
+      "equipment_legs"
+    ],
+    "https://mumedb.org/item/an+immaculate+white+tunic/": [
+      "all_items",
+      "equipment_chest"
+    ],
+    "https://mumedb.org/item/some+white-star+forget-me-nots/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+white+rose+with+leaves+and+thorny+stem/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+small+pouch/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/a+deep+ebony+scroll/": [
+      "all_items"
+    ],
+    "https://mumedb.org/item/an+old+length+of+iron+chain/": [
+      "all_items",
+      "equipment_neck"
+    ],
+    "https://mumedb.org/item/a+sacrificial+knife/": [
+      "all_items",
+      "weapons_piercing"
+    ]
+  },
+  "mobs": {
+    "https://mumedb.org/mob/a+farmer's+wife/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+brown+hen/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+water+moccasin/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+small+leech/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+porcupine/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+craftsman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+cow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/lobelia+sackville/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/otho+sackville/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+wise+old+hobbit+sage/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+festive+hobbit/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+neekerbreeker/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+ruffian/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+bandit+bodyguard/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/angdil/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+huntsman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+blue+dragonfly/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+huge+bat/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+great,+dark+spider/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+giant+fungus/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+cockroach/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/theddin+the+foreman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+surveyor/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/jari+the+animal-trainer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+smith/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+sergeant/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/frar+the+baker/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/rekk+the+pipeweed+trader/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/althof+the+shopkeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+captain/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+gateguard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+steward/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+dwarven+captain/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+soldier/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/heidi+the+stable-hand/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/the+carpenter/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+crippled+deer/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+shifting+shadow/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+giant+slug/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/an+opossum/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+tiny+spider/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+striped+snake/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+brown+bear/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+partridge/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+shepherd's+dog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+ram/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+forest+spider/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+marten/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+pheasant/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dark+wraith/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+bullfrog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+giant+lizard/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+swarm+of+blow-flies/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+lynx/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/the+noble+stag/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+small+tangle+of+roots/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+giant+termite/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+small+termite/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+mother+wolf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+roe+deer/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+trapper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+mole/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+forest+cat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+captain/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+trained+horse/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dales-pony/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+swift+buck/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+rabid+raccoon/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+maid/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+mass+of+vines/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+wolf+cub/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+grizzled+werewolf/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+drunk+hobbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+hobbit+trader/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+farmer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+female/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+innkeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+bartender/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+stable-lad/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+fishtrader/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+shopkeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+assassin/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+tall,+muscular+blacksmith/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/cerbus/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+priest/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+grey-haired+elf/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/gildor+the+blacksmith/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+doorwarden/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+cityguard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/vubur+the+innkeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dwarven+statue/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+shepherdess/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+young+dwarf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+crazed+dwarf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+wolverine/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+falcon/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+tiny+barn+mouse/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+beaver/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dove/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+small+centipede/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+marmot/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+fat+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+mountain+goat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+grizzly+bear/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+grizzly+cub/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+tree-snake/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+nightingale/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/ruhnor+the+lumberjack/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dwarven+prospector/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dwarven+miner/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dwarven+dye-maker/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+mountain+lioness/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+mountain+lion/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+robber/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+mean+brigand/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+thief/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+black+wolf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+simple+farmer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+robin/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+starving+cow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+frog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+dwarven+peasant/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+little+boy/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+little+girl/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+hunter/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+rabid,+grey+wolf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+wild+sheep/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+mottled+snake/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+brown+donkey/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+rattlesnake/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+small+bat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+heron/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+mosquito+swarm/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+finch/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+goatherd's+dog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+goatherd/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+kid/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+haunt/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+pale+ghost/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+spirit/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+wild+bull/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+black+crow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+black+raven/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+eagle/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+sturdy+billy+goat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+garden+snake/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+swallow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+small+fat+hedgehog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+woodpecker/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+large+bat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+badger/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+animated+skeleton/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+boar+cub/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+angry+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+cook/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+elven+garrison+commander/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+black+bear/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/an+elf/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+large+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+worm/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+hunter/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+raccoon/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bloodthirsty+bat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+great+werewolf/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+huge,+venomous+spider/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+small+brown+snake/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+brown+fox/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elk+cow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/lairesur/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+goose/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+huge,+black+wolf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+thick+tangle+of+vines/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+grey+wolf/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+trout/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+young+mountain+lion/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+hawk/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+drone+bee/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+beekeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+field+lark/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+angry+bee/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+field+mouse/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+red+ant+colony/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+goat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+old+bull/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+large+hawk/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+slithering+snake/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+farmer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dreadful+snake/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+brown+snake/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+tusky+boar/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+swarm+of+hornets/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+vicious+rat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+young+rat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+giant+rat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+black+fungus/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+rooster/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+giant+earth+beetle/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+hen/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+well-fed+cow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bull/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+sheep/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+brown+cow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bee/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/gramps/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+cute,+bouncing+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+helpful+elven+citizen/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/filatior+the+elven+acolyte/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/malindon+the+elven+mage/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+baker/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+surly+housekeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+lamplighter/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+librarian/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+bartender/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+fisher/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+drunk/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+grocer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+ranger/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+citizen/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+carp/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/the+elven+cook/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+fussy+valet/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+secretary/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/kevlar+the+armourer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+tailor/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+old+fisherman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+fishmonger/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/faldor+the+weaponsmith/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+lieutenant/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/cirdan+the+shipwright/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+boy/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+young+stable+hand/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+woman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+girl/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/curifil/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/eldinor+the+bartender/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+innkeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+seagull/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+herbalist/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+navigator/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+cat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+king+crab/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+stray+dog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bouncing+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+tall+stag/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+grasshopper/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+cute+young+hawk/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+ranger/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+fallow+deer/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+large+elk/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+boar/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elite+elven+guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/aldereon/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+studious+elf/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+lonely+elf/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+beagle/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+horse/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+cute+rabbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+hobbit+child/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+young+ranger/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+stocky+bounder/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+trim+bounder/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+merchant/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+shirriff/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+maiden/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/mr+mugwort/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/gathrain/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+small+dog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/the+bree+guard's+quartermaster/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+bree+cityguard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+chief+guard+of+bree/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+mayor+of+bree/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+sorcerer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/harry+the+gatekeeper/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+brook+trout/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+beggar/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/dolbeth+the+seer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+master+thief/": [
+      "all_mobs",
+      "mobs_evil"
+    ],
+    "https://mumedb.org/mob/a+mercenary-guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+barman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+storyteller/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+pack+horse/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bree+guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+butterfly/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+squirrel/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+bree+gateguard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/the+bree+gatekeeper/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+great+rat/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+armourer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+pony/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+weaponsmith/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+skilled+fletcher/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dubious-looking+man/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+little+dog/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elderly+herbalist/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+hobbit+baker/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elite+bree+guard/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+grocer/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+old+man/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/nob/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+mountain+mule/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/a+sparrow/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/barliman/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/a+dealer/": [
+      "all_mobs",
+      "mobs_neutral"
+    ],
+    "https://mumedb.org/mob/an+elven+merchant/": [
+      "all_mobs",
+      "mobs_good"
+    ],
+    "https://mumedb.org/mob/an+elven+boat-fisher/": [
+      "all_mobs",
+      "mobs_good"
+    ]
+  }
+}

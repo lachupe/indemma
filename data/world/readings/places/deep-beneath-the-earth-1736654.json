@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "deep-beneath-the-earth-1736654",
+ "space": "space:deep-beneath-the-earth",
+ "bundle_hash": "c6ccb0c90084",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two caves deep under the Lorien Surroundings by the Silverlode. A dripping open cavern of shallow pools has a hidden way down behind a stalagmite into a damp limestone cave with an icy black pool and the sound of rushing water, from which a hidden, hurtful way down through tumbled stones drops into the Silverlode and does not come back.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "fp:36a1d7d0ff76",
+   "name": "Deep beneath the Earth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Far beneath the earth, this damp cave"
+  },
+  {
+   "key": "fp:f9ba42c754f9",
+   "name": "An Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The dripping of water from the ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:36a1d7d0ff76",
+   "exit": "up",
+   "to": "fp:f9ba42c754f9",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Far beneath the earth, this damp cave",
+   "The dripping of water from the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:36a1d7d0ff76",
+   "exit": "down",
+   "to": "The Silverlode",
+   "what": "a hidden way down through tumbled stones into the rushing Silverlode, one way and damaging"
+  }
+ ],
+ "doubts": [
+  "No room outside leads into this place: its only exit out is one way down into the Silverlode, so how one gets in (the found layer says by a way up) is not in the map; a missing exit should be looked for, perhaps from the river.",
+  "The way between the two caves is read straight up and down by guess: a hidden door behind a stalagmite, no text gives a hole, shaft or slope.",
+  "The drop into the Silverlode is flagged DAMAGE and has no way back: a fall into the river, which the client should draw as a fall, not a stair."
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "name": "cave-20680-pine-forest",
+ "who": "the Coordinator for the user, 2026-11-25 (no kit walls in the open world; a cave miss for the shell)",
+ "queries": [],
+ "rooms": [],
+ "spaces": {
+  "space:cave-under-the-pine-forest": {
+   "name": "Cave",
+   "rooms": [
+    "map:20680"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:7361 down",
+   "evidence": "The Coordinator, 2026-11-25 (the user's rule of the day: no kit walls in the open world): Cave 20680 (CAVERN, the Ettenmoors; words: \"a very strange cave ... flooded by the nearby river\"), whose ways are a door down from Pine Forest 7361 and east to Corner of a Forest 7362, stood on the open land in the cave kit, its north wall seen from outside beside Troll's Hideout 7360. A small cave is its own instance (ADR 0043; the user, 2026-11-10: \"default instance; underground always\"), entered by its way down from 7361, and the cave shell draws it (FEAT.212 wave 6). Undo: drop this line"
+  }
+ },
+ "watch": [
+  20680,
+  7361,
+  7362
+ ]
+}

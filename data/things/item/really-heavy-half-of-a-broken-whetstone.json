@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "Half of a large round grinding stone, upright, side view, plain background. A thick semicircular slab of grey sandstone with a smooth worn rim and a rough jagged broken edge along the straight side, a half hole at the centre where an axle passed. Weathered and stained.",
+   "category": "other",
+   "colours": [
+    "grey sandstone",
+    "dark weathered grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The text does not say it is a wheel; a frame-mounted grindstone is inferred from the frame and the great weight."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "Time has consumed the wooden frame which once held this stone. It would be no use reconstructing a new one either for while half of the stone is intact the other half lies on the ground broken into numerous small shards.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "really heavy half of a broken whetstone",
+    "keywords": [
+     "stone",
+     "whetstone",
+     "broken"
+    ],
+    "names": [
+     "a really heavy half of a broken whetstone"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 9680
+   },
+   "kit": "",
+   "look": "The intact half of a large round grinding stone, a thick semicircular slab with a rough broken edge across its middle. The face is worn smooth from use. Its wooden frame has rotted away.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c89ccc1efaed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Time has consumed the wooden frame which once held this stone",
+   "shown": "not shown",
+   "size_m": [
+    0.8,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text says the wooden frame that held it is gone and only half the stone is intact. Its weight suggests a large frame-mounted grindstone wheel."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:really-heavy-half-of-a-broken-whetstone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "really heavy half of a broken whetstone"
+ }
+}

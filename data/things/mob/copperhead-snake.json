@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "Side view, plain background. A medium thick-bodied snake about one metre long in loose coils, broad wedge-shaped copper-coloured head raised slightly, copper-brown and pale tan scales with darker chestnut hourglass bands along the body. Muted natural colours, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "coil",
+    "slither"
+   ],
+   "colours": [
+    "copper brown",
+    "pale tan",
+    "chestnut",
+    "dusty fawn"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "copperhead snake",
+    "names": [
+     "A copperhead snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A moderately-sized copperhead snake is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A medium-sized, thick-bodied snake about a metre long with a broad, wedge-shaped coppery head. Its scales are copper-brown and tan, crossed by darker chestnut hourglass bands. It lies in loose coils with its head raised a little, still and watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "06d8f840e2bd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A moderately-sized copperhead snake",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette, so it needs a real snake model. The name copperhead gives its colouring and the room says it is moderately sized."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:copperhead-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "copperhead snake"
+ }
+}

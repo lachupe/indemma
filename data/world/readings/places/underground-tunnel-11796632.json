@@ -1,0 +1,113 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-tunnel-11796632",
+ "space": "space:underground-tunnel",
+ "bundle_hash": "1bd1c5209d4d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hole sunk into the blighted grey soil of the Lifeless Plains, open to the sky, drops into a dark tunnel dug through foul grey clay. The tunnel slants down eastward, with a dead end to the north where the soil turns brown again and another to the east full of spiders; behind a hidden clay wall in its eastern part lies a shallow pit with a pool, a skeleton and tarantulas.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:5449599",
+   "name": "Sunken Hole",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In a few spots large holes"
+  },
+  {
+   "key": "mume:4955814",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the other digging deeper underground"
+  },
+  {
+   "key": "mume:9427282",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dead roots hang from the ceiling"
+  },
+  {
+   "key": "mume:14837986",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel comes to a sudden end"
+  },
+  {
+   "key": "mume:14646025",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The stale air is motionless and ripe"
+  },
+  {
+   "key": "mume:619193",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel comes to a sudden halt"
+  },
+  {
+   "key": "mume:10978660",
+   "name": "Shallow Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a shallow indentation in the tunnel"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4955814",
+   "exit": "up",
+   "to": "mume:5449599",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "one end leading towards an opening above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "one end leading towards an opening above",
+   "the other digging deeper underground",
+   "dead roots hang from the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5449599",
+   "exit": "up",
+   "to": "Lifeless Plains",
+   "what": "the sagging hole's rim on the dead plain above"
+  }
+ ],
+ "doubts": [
+  "Sunken Hole has terrain INDOORS but is SUNDEATH and its text describes open blighted land; it is drawn as an open pit under the sky, and the terrain should be checked.",
+  "Sunken Hole is read as a pit below the plain only from its name and its way up; the text never says how deep it sinks, so a second look should decide between a pit and level sagging ground.",
+  "How far the up/down way between Sunken Hole and the first tunnel room climbs is not given; it is written as a storey.",
+  "The first tunnel room says the tunnel slants downwards to the east, but no depth is given, so the eastern rooms are kept on one level with it; the drawing may slope the tunnel gently down eastward.",
+  "Nothing says who or what dug the tunnel through the clay (the dead ends even call it a cavern); it is written hewn, and natural is possible.",
+  "The Shallow Pit lies behind a hidden door (claywall) and is only a shallow indentation, a step below the tunnel; the drawing should keep the clay wall closed and the pit barely lower."
+ ]
+}

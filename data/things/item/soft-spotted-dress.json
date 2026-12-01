@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length peasant dress of cream cotton with small evenly spaced dark brown spots, round neck, long loose sleeves, gathered waist, several square patches of undyed linen stitched on at the elbows and hem, standing upright, front view, plain grey background, low-poly game asset.",
+   "category": "clothing",
+   "colours": [
+    "cream",
+    "dark brown",
+    "undyed linen"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the colours of the spots or of the ground cloth."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is stitched from cotton and has been patched with several pieces of linen. It looks like the belongings of a commoner or peasant.",
+    "identify": "clothing",
+    "key": "soft spotted dress",
+    "keywords": [
+     "dress",
+     "spotted"
+    ],
+    "names": [
+     "a soft spotted dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A simple ankle-length peasant dress of soft cream cotton printed with small, evenly spaced brown spots, with a round neck, long loose sleeves and a plain gathered waist. Several squares of undyed linen are stitched on as patches at the elbows and the hem. The cloth is plain and homely.",
+   "material": [
+    "cotton",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa35ecf4ba9a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stitched from cotton and has been patched with several pieces of linen",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says the dress is 'stitched from cotton' and 'patched with several pieces of linen', and calls it a commoner's belongings, so it is drawn as a plain patched peasant dress. The spots come from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-spotted-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft spotted dress"
+ }
+}

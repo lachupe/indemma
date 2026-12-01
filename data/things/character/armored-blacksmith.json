@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "character",
+ "id": "character:armored-blacksmith",
+ "jobs": [
+  {
+   "at": "2026-10-10 11:15",
+   "credits": 5,
+   "job": "community-armored-blacksmith",
+   "status": "SUCCEEDED",
+   "step": "rig",
+   "task": "01a12518-2eec-77df-bba4-0a6ea3b16342",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the user (chose it)",
+   "bytes": 28025048,
+   "file": "Meshy_AI_The_Armored_Blacksmit_1009223057_texture.glb",
+   "installed": {
+    "asset": "assets/creatures/meshy/Blacksmith_Armored_Male_Meshy.glb",
+    "pack": "meshy-community-blacksmiths-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "1f30aaa3ddf2505f1f9b09eda0c26fc9",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "the weaponsmiths of Bree, Fornost and Tharbad"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

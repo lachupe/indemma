@@ -1,0 +1,53 @@
+---
+id: "MAPEDIT.85"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+legacy_id: "MAPEDIT.85"
+owner: "unassigned"
+---
+
+# MAPEDIT.85 — Snow on the mountains: hard straight edges, covers too much
+
+## Request
+
+Request: Follow-up the user approved on 2026-10-21, after "Yes, bring snow back" (snow returned with bake ed9eac7a: the cover_land map, ground_cover.gdshaderinc). The snow now has hard straight edges and covers too much.
+Rooms / stable keys: The mountains with snow cover; captures in ~/mume/storage/captures/snow-2026-10-21/ (before/after: foot-low, foot-play, pass-play; sheet.png).
+Expected result: Snow only on the high tops (less area), with soft, wandering edges that blend into rock, never along a cell line.
+
+Small compatible requests share one batch owner/worktree and validation report;
+follow the batch workflow in `docs/agent-workflow.md`.
+These three lines are sufficient to file a request. Fill the remaining fields when
+processing it; expand into a separate design only when the change needs one.
+
+## Edit and acceptance
+
+Batch / shared handoff: <IDs or link; owner/worktree>
+Map identity: <when relevant>
+Authoring frame / displayed frame: <when relevant>
+Edit / owned layer entries: <before → after; reason/evidence>
+Undo: <script/diff/journal and this ticket's touched entries>
+Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
+Dependencies / unresolved choices: <IDs or none>
+
+Check direction first, then passages, overlaps, frame crossings and miniature
+entrances. Keep the source grid separate from float layout, compare arrows and
+exemptions before/after, and do not overwrite the game's live overlay. One named
+place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+
+## Result and handoff
+
+Geometry acceptance: <expected result met, outstanding issue or not checked>
+Focused checks / batch quick gate: <shared report link; relevant verdicts>
+Found refresh: <not needed, pending or completed; designated writer/shared evidence>
+Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
+Branch / SHA / dirty paths: <shared handoff link or record>
+Status / next action / blockers: <per-ticket result>
+
+Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
+ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+**2026-10-24 audit:** covered by FEAT.86 (snow overshoot + snow edges line).
+
+Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.86.

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A short round dwarf craftsman, brown beard blotched with faded blue, ochre and red dye stains, dull red shirt, black trousers, heavy shoes, grey belt, dirty linen apron splashed with muted dye colours, no armour, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "madder red",
+    "charcoal black",
+    "stained undyed linen",
+    "grey leather",
+    "faded woad blue"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.32,
+   "input": {
+    "key": "dwarven dye-maker",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "Like most of his ilk, this dwarf is short and stout, though he appears to be a little rounder than most. He is dressed\nneither for battle or mining, but instead wears fairly plain yet comfortable clothing. His clothes, apron, and even his\nbeard are stained with a myriad of different colours.",
+     "gear": [
+      "a scarlet shirt (worn on body)",
+      "a dirty apron (worn about body)",
+      "a black pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "a dwarven dye-maker"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A short, rather round dwarf in plain, comfortable working clothes: a dull red shirt, black trousers and heavy shoes, with a grey leather belt. Over them he wears a dirty apron. The apron, clothes and beard are blotched with many faded dye stains. He wears no armour and has a cheerful, unhurried bearing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "148828b05fda",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His clothes, apron, and even his beard are stained with a myriad of different colours.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes plain clothes and an apron stained with many colours, which the armoured warrior model cannot show, so a civilian dwarf is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-dye-maker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven dye-maker"
+ }
+}

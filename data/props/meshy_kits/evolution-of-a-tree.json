@@ -1,0 +1,242 @@
+{
+	"_comment": "The Meshy community kit Evolution of a Tree (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so. 2026-11-28: the user deleted every piece no rule placed (items marked skip, so a reinstall keeps them out; the two _Lite oaks of the 2026-10-08 density trial with them); the stumps, boulders and three dead trees stay.",
+	"kit": "evolution-of-a-tree",
+	"culture": "Stylised, saturated bright-green cartoon trees: 28 items, oaks and saplings of different ages, broken stumps, dead trees, mossy mounds, boulders and a few mossy standing stones, titled as one tree's growth stages. Generic temperate-forest look, fits Tolkien well in shape (gnarled oaks, stumps, boulders), but the leaf colour is flat bright green and far too cartoonish for the muted look, so it need",
+	"source_file": {"path": "kit-evolution-of-a-tree/download.glb", "name": "download.glb"},
+	"split": {
+		"merge": [],
+		"drop": [
+			21
+		]
+	},
+	"dest": "assets/props/meshy-evolution-of-a-tree",
+	"piece_prefix": "grove_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-evolution-of-a-tree",
+		"name": "Meshy community kit: Evolution of a Tree",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-evolution-of-a-tree/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Oak_Broad",
+			"piece": "oak_broad",
+			"what": "broad flat-crowned oak on a twisting root flare",
+			"culture": "general",
+			"tree": true
+		},
+		"2": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Oak_Round",
+			"piece": "oak_round",
+			"what": "tall round-crowned oak with a twisted trunk",
+			"culture": "general",
+			"tree": true
+		},
+		"3": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Oak_Great_Mossy",
+			"piece": "oak_great_mossy",
+			"what": "great oak with mossy root ground and a broken side branch lying beside it",
+			"culture": "general",
+			"tree": true
+		},
+		"4": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Gnarled_Sparse",
+			"piece": "gnarled_sparse",
+			"what": "thin twisted tree with a few leaf tufts, nearly bare",
+			"culture": "general",
+			"tree": true
+		},
+		"5": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Forked_Two_Crowns",
+			"piece": "forked_two_crowns",
+			"what": "forked tree with two leaf lobes",
+			"culture": "general",
+			"tree": true
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tree_Old_Leaning_Heavy",
+			"piece": "old_leaning_heavy",
+			"what": "old twisted tree leaning under a heavy lopsided crown",
+			"culture": "general",
+			"tree": true
+		},
+		"7": {
+			"name": "Tree_Boulder_Pile",
+			"piece": "boulder_pile",
+			"what": "mossy pile of rocks",
+			"culture": "general"
+		},
+		"8": {
+			"name": "Tree_Stump_Broken_Mossy",
+			"piece": "stump_broken_mossy",
+			"what": "broken tall stump splinter on a mossy mound with a small bush beside it",
+			"culture": "general"
+		},
+		"9": {
+			"name": "Tree_Stump_Splintered",
+			"piece": "stump_splintered",
+			"what": "splintered broken stump with arching roots",
+			"culture": "general"
+		},
+		"10": {
+			"name": "Tree_Stump_Cut",
+			"piece": "stump_cut",
+			"what": "straight stump with spreading roots",
+			"culture": "general"
+		},
+		"11": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Sapling_Small",
+			"piece": "sapling_small",
+			"what": "small young tree with a round crown",
+			"culture": "general",
+			"tree": true
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tree_Dead_Branching",
+			"piece": "dead_branching",
+			"what": "bare branching dead tree beside a stump, a few leaf clumps",
+			"culture": "general",
+			"tree": true
+		},
+		"13": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Ruined_Trunk_Ledge",
+			"piece": "ruined_trunk_ledge",
+			"what": "broken hollow trunk with a stepped ledge, reads half as ruin (guess)",
+			"culture": "general"
+		},
+		"14": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Sapling_Round",
+			"piece": "sapling_round",
+			"what": "young tree with a dense round crown on a thin trunk",
+			"culture": "general",
+			"tree": true
+		},
+		"15": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Mossy_Mound_Steps",
+			"piece": "mossy_mound_steps",
+			"what": "mossy mound crowned with foliage, with rough stone or wood steps on its side (guess, hobbit-hill like)",
+			"culture": "general"
+		},
+		"16": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Young_Oak",
+			"piece": "young_oak",
+			"what": "young oak with a round crown and root flare",
+			"culture": "general",
+			"tree": true
+		},
+		"17": {
+			"name": "Tree_Stump_Leaning_Snag",
+			"piece": "stump_leaning_snag",
+			"what": "wide stump with a curved snag rising from it",
+			"culture": "general"
+		},
+		"18": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Mossy_Mound_Crown",
+			"piece": "mossy_mound_crown",
+			"what": "large mossy mound or rock with a dense leafy crown on top",
+			"culture": "general"
+		},
+		"19": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Sapling_Bent",
+			"piece": "sapling_bent",
+			"what": "small bent tree with a crown and a floating leaf clump to one side",
+			"culture": "general",
+			"tree": true
+		},
+		"20": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Stone_Stub",
+			"piece": "stone_stub",
+			"what": "small flat rock base with a stub on it",
+			"culture": "general"
+		},
+		"22": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Slab_Stack",
+			"piece": "slab_stack",
+			"what": "stack of rough flat stone slabs or planks on a rocky base (guess)",
+			"culture": "general"
+		},
+		"23": {
+			"name": "Tree_Boulders_Small",
+			"piece": "boulders_small",
+			"what": "small cluster of three boulders",
+			"culture": "general"
+		},
+		"24": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tree_Gnarled_Tall_Bare",
+			"piece": "gnarled_tall_bare",
+			"what": "tall bare twisted tree with two leaf tufts on side branches",
+			"culture": "general",
+			"tree": true
+		},
+		"25": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Standing_Stones_Mossy",
+			"piece": "standing_stones_mossy",
+			"what": "three mossy standing stone slabs with a pinkish tint on a rocky base",
+			"culture": "general"
+		},
+		"26": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Round_Crown_Short",
+			"piece": "round_crown_short",
+			"what": "short-trunked tree with a big round crown",
+			"culture": "general",
+			"tree": true
+		},
+		"27": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Twisted_Sapling",
+			"piece": "twisted_sapling",
+			"what": "slim twisted sapling with leaf clumps at the top",
+			"culture": "general",
+			"tree": true
+		},
+		"28": {"target": {"none": "deleted by the user 2026-11-28 (asset list: built, never placed)"}, "skip": true, 
+			"name": "Tree_Oak_Wide_Crown",
+			"piece": "oak_wide_crown",
+			"what": "big tree with a very wide round crown on a short trunk",
+			"culture": "general",
+			"tree": true
+		}
+	},
+	"assign": {
+		"stumps": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						9,
+						10,
+						8,
+						17
+					],
+					"widest": 1.0
+				}
+			],
+			"why": "the Evolution of a Tree kit; a splintered stump and one with a snag"
+		},
+		"boulder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						23,
+						7
+					],
+					"widest": 1.4
+				}
+			],
+			"why": "small boulders and a mossy pile"
+		}
+	}
+}

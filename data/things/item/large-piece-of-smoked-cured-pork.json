@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of salted smoked pork lying flat, side view, plain background. Rectangular cut about 25 cm long, golden brown dry smoked rind on one side lightly dusted with white salt, cut face showing pink meat layered with broad bands of white fat. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pink",
+    "white fat",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured pork",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "boar-meat",
+     "pork"
+    ],
+    "names": [
+     "a large piece of smoked, cured pork"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large slab of salted, smoked pork with a thick rind on one side. The golden-brown smoked crust is dry and lightly salted. The cut face shows pinkish meat layered with broad bands of white fat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b502667cc85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. Smoked and salted per the text, shown as a fatty, rind-on cut like bacon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-pork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured pork"
+ }
+}

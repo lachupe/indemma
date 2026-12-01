@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall slender elderly male elf, long grey hair, grey eyes, pointed ears. Plain grey shirt, undyed trousers, grey silk sash with a small pouch, sandals, long off-white cloak. Empty hands. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "pale grey",
+    "off-white wool",
+    "undyed linen",
+    "tan leather"
+   ],
+   "culture": "lindon elf",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "grey-haired elf (forlond mage gm)",
+    "names": [
+     "A grey-haired elf (Forlond Mage GM)"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "The same tall, grey-haired elf mage as the Forlond guildmaster. He has a lined, calm face and long grey hair, and wears a grey shirt, grey silk sash, white cloak and sandals. Use the Elf body recoloured grey and white so that it matches the grey-haired elf.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2e5bf91e984d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey-haired elf (Forlond Mage GM)",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This has no text of its own, but its name makes it the same guildmaster as the grey-haired elf, so it should share that look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-haired-elf-forlond-mage-gm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey-haired elf (forlond mage gm)"
+ }
+}

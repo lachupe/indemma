@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A tall thin older man with greying dark hair tied back, a short trimmed beard and grey eyes. He wears a long grey-blue wool robe, a charcoal sleeveless overgown and a brown leather belt with a pouch and an iron key. He holds a heavy brown leather-bound book with a cream page edge. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "large leather-bound tome"
+   ],
+   "clips": [
+    "sit",
+    "read",
+    "turn_page"
+   ],
+   "colours": [
+    "slate grey-blue wool",
+    "charcoal grey",
+    "brown leather",
+    "parchment cream"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "librarian of fornost",
+    "names": [
+     "The Librarian of Fornost"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The Librarian of Fornost sits here perusing a tome."
+    ],
+    "side": "free",
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A stooped, thin man of middle years with greying dark hair tied back, a close-trimmed beard and grey eyes. He wears a long robe of grey-blue wool with a darker sleeveless overgown and a leather belt with a small pouch and a key. He holds a heavy leather-bound tome open in both hands. His bearing is quiet and absorbed: he sits reading, head bent over the page.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f29b073602d0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sits here perusing a tome",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line has him sitting with a tome, and the hunter model the name match picked does not fit a librarian. He is drawn as a Dúnedain scholar of the keep's book-halls, a new robed civilian."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:librarian-of-fornost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "librarian of fornost"
+ }
+}

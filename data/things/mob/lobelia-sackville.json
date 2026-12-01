@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small elderly woman of half size standing in A-pose, full body, plain background. A round, sharp-nosed face with a stern, pinched mouth and grey curls under a white bonnet hat. A long soft dull-scarlet dress, a brown leather belt with a small brass lantern hanging from it, a plain ring, simple sandals on her feet. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [
+    "small lantern on belt"
+   ],
+   "clips": [
+    "scold",
+    "attack_punch"
+   ],
+   "colours": [
+    "dull scarlet",
+    "off-white",
+    "brown leather",
+    "dull brass"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "Her gear gives her sandals, though hobbits usually go barefoot."
+   ],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "lobelia sackville",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "You see a small hobbit lady before you. Even though you have known a good number of nice hobbits in your life, this one\nis certainly not one of them! In fact, her main interest right now seems to be to get you out of Bag End. It seems that\nyou are not welcome here.",
+     "gear": [
+      "a white hat (worn on head)",
+      "a soft scarlet dress (worn on body)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "6",
+     "sex": "female"
+    },
+    "names": [
+     "Lobelia Sackville"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A small, sharp-faced elderly hobbit lady with grey curls under a white bonnet and a pinched, disapproving mouth. She wears a soft dull-scarlet dress, a brown leather belt with a small lantern hanging from it, a ring, and sandals. She stands stiff-backed and scolding.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ce56315e0b44",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small hobbit lady before you",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description makes her a small, hostile hobbit lady, and her gear gives the white hat, scarlet dress, sandals and belt lantern. The monk model does not fit her."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lobelia-sackville",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lobelia sackville"
+ }
+}

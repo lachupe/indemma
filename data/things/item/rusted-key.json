@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain old iron key about ten centimetres long, round ring bow, straight shank, simple bit, completely covered in brown rust, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "rust brown",
+    "dark orange-brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The key is four inches long and is totally rusted.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "rusted key",
+    "keywords": [
+     "key",
+     "rusted"
+    ],
+    "names": [
+     "a rusted key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A plain key about four inches long, with a ring bow, a straight shank and a simple bit. It is rusted all over.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "640e93b5faf9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The key is four inches long and is totally rusted",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "Keys stay in the pack. The text gives only its length of four inches and that it is totally rusted."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rusted-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rusted key"
+ }
+}

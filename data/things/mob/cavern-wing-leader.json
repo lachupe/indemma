@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "guess",
+   "brief": "A large cave bat with a furred dark brown body, big pointed ears and broad charcoal leathery wings spread in flight, side view, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "dark brown fur",
+    "charcoal wing leather",
+    "dusky grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "cavern wing [leader]",
+    "names": [
+     "cavern wing [leader]"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A larger cave bat that leads the flock, with broader dark leathery wings and a heavier furred body. It uses the same model as the follower, scaled up by a third.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "409f06a878d3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is the leader of the cavern wing flock and is known only by its name. A somewhat bigger bat of the same kind marks it as the leader."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cavern-wing-leader",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cavern wing [leader]"
+ }
+}

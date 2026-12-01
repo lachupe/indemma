@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "implied",
+   "brief": "A large ram, side view, full body, plain background. Heavy sheep body with a thick neck and shaggy off-white fleece, big grey-brown horns curled in spirals beside the head, dark face and legs. Standing square and alert. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "undyed wool",
+    "horn grey-brown",
+    "dark muzzle grey",
+    "dusty cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "line:a large ram guards his flock of sheep",
+    "names": [],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "sheep",
+    "room": [
+     "A large ram guards his flock of sheep."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Tower Hills"
+    ]
+   },
+   "look": "The pack sheep, scaled up and made heavier in the shoulder and neck. It gains thick spiralling horns curled tight at the sides of the head and a shaggy, undyed off-white fleece. It stands square with its head up, guarding.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "489995855960",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large ram guards his flock of sheep.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Sheep model it matches by name is the right body. A ram guarding his flock needs curled horns and a larger, heavier frame, so only those change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-large-ram-guards-his-flock-of-sheep",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large ram guards his flock of sheep"
+ }
+}

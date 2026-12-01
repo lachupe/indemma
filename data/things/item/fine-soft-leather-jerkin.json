@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless leather jerkin, front view, upright, plain background. Tight-fitting vest made of thick soft brown leather panels joined with visible coarse brown twine stitching, laced front closure, slight creases. Mid brown and dark brown, no metal.",
+   "category": "armour",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)",
+     "skilled fletcher (?)",
+     "tall, muscular blacksmith (?)",
+     "weaponsmith (?)"
+    ],
+    "description": "This tightly fitting jerkin is constructed from thick pieces of leather sewn together using strong brown twine. The suppleness of the leather, however, allows flexibility and comfort as well as protection.",
+    "key": "fine, soft leather jerkin",
+    "keywords": [
+     "jerkin",
+     "leather",
+     "soft",
+     "fine"
+    ],
+    "names": [
+     "a fine, soft leather jerkin"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A close-fitting sleeveless jerkin made of several thick pieces of leather. The panels are sewn together with visible strong brown twine along the seams, and the front closes with laces. The leather is supple and shows soft creases from wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f317d40864af",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thick pieces of leather sewn together using strong brown twine",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives thick leather pieces sewn with strong brown twine in a tight fit. It is worn armour, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-soft-leather-jerkin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine, soft leather jerkin"
+ }
+}

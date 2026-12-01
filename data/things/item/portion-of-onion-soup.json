@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain round wooden bowl filled with onion soup, small pieces of golden fried onion in a thick amber-brown broth, tiny green herb flecks scattered on top, simple dark brown wooden bowl, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "amber",
+    "dull green",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text names no vessel, so the wooden bowl is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Although it might sound very easy to throw onions into some liquid and cook them until a soup develops, this meal proves this assumption very wrong. Masterfully its creator has first peeled the onions and somehow reduced them to small pieces, then fried them to a golden colour and finally added just enough liquid so that the soup retains a strong taste and is not too thin. Tiny flecks with a greenish colour can be discerned as well, indicating that the cook must have used some spice to further enhance the flavour, although their precise origin cannot be specified. Perhaps they are just small pieces of leaves, but either way their taste is pleasant. The soup is not that sating, but tasty, and with bread it could be a very decent meal.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "portion of onion soup",
+    "keywords": [
+     "food",
+     "soup",
+     "onion",
+     "portion",
+     "pieces"
+    ],
+    "names": [
+     "a portion of onion soup"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain wooden bowl of thick soup made of small pieces of onion fried golden, in a brownish broth. Tiny greenish flecks of herb are scattered through it. The bowl is simple and homely.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a98cbb16ccc4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fried them to a golden colour",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes small onion pieces fried to a golden colour and tiny greenish flecks. No vessel is named, so a bowl is assumed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:portion-of-onion-soup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "portion of onion soup"
+ }
+}

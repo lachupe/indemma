@@ -1,0 +1,369 @@
+{
+	"name": "mapedit50-steep-slope",
+	"who": "the user, 2026-10-17 (the walk of the height-field re-bake after going up from 8186)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:8165",
+			"frame": "space:a-steep-slope",
+			"at": [
+				440.0,
+				-69.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				440.0,
+				-69.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8166",
+			"frame": "space:a-steep-slope",
+			"at": [
+				439.0,
+				-69.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-69.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8167",
+			"frame": "space:a-steep-slope",
+			"at": [
+				439.0,
+				-68.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-68.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8168",
+			"frame": "space:a-steep-slope",
+			"at": [
+				438.0,
+				-68.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-68.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8169",
+			"frame": "space:a-steep-slope",
+			"at": [
+				438.0,
+				-67.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-67.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8170",
+			"frame": "space:a-steep-slope",
+			"at": [
+				439.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-66.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8171",
+			"frame": "space:a-steep-slope",
+			"at": [
+				440.0,
+				-67.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-65.0,
+				2.0
+			]
+		},
+		{
+			"room": "map:8172",
+			"frame": "space:a-steep-slope",
+			"at": [
+				440.0,
+				-68.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot One spot of the miniature (MAPEDIT.50 round 2, 2026-10-23: found.json's old squeeze kept it 1.5 spots deep, over Small Valley 8165 and On Top of a Mountain 8171; the request's \"none sharing a spot\").",
+			"was": [
+				439.0,
+				-67.0,
+				2.0
+			],
+			"size": [
+				1,
+				1
+			]
+		},
+		{
+			"room": "map:8173",
+			"frame": "space:a-steep-slope",
+			"at": [
+				440.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-65.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:8174",
+			"frame": "space:a-steep-slope",
+			"at": [
+				439.0,
+				-67.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-67.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8175",
+			"frame": "space:a-steep-slope",
+			"at": [
+				437.0,
+				-67.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-67.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8176",
+			"frame": "space:a-steep-slope",
+			"at": [
+				437.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-66.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8177",
+			"frame": "space:a-steep-slope",
+			"at": [
+				437.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-65.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8178",
+			"frame": "space:a-steep-slope",
+			"at": [
+				438.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-65.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8179",
+			"frame": "space:a-steep-slope",
+			"at": [
+				438.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-66.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8180",
+			"frame": "space:a-steep-slope",
+			"at": [
+				437.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-64.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8188",
+			"frame": "space:a-steep-slope",
+			"at": [
+				443.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				440.0,
+				-64.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8189",
+			"frame": "space:a-steep-slope",
+			"at": [
+				442.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-64.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8190",
+			"frame": "space:a-steep-slope",
+			"at": [
+				441.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-64.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8191",
+			"frame": "space:a-steep-slope",
+			"at": [
+				441.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				438.0,
+				-65.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:8192",
+			"frame": "space:a-steep-slope",
+			"at": [
+				442.0,
+				-66.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				439.0,
+				-65.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:8193",
+			"frame": "space:a-steep-slope",
+			"at": [
+				440.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot",
+			"was": [
+				437.0,
+				-65.0,
+				2.0
+			]
+		}
+	],
+	"spaces": {
+		"space:a-steep-slope": {
+			"display": "miniature",
+			"origin": "hand",
+			"evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186 (the block x 433-435, y -57..-55, the cells the other caves' fits do not take), every room at MMapper's relative position on storey 0, none sharing a spot; entries: 8186 up into 8189's side, 8180 east to 8181, 8176 down to the cave 8131",
+			"front": "map:8181 west",
+			"portals": {
+				"map:8181 west": {
+					"at": [
+						434.0,
+						-56.0
+					],
+					"size": [
+						3.0,
+						3.0
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		8186,
+		8181,
+		8180,
+		8176,
+		8131,
+		8189
+	]
+}

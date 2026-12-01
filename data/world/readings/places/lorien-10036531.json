@@ -1,0 +1,1371 @@
+{
+ "prompt": "pr-1",
+ "place": "lorien-10036531",
+ "space": "space:lorien",
+ "bundle_hash": "0cd14d1862f7",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
+ "read_on": "2026-10-08",
+ "summary": "Caras Galadhon, the city of the Galadhrim: a green hill of mallorns inside a broad green wall and a deep fosse, entered from the south over an arched bridge and through gates set in a deep lane between the walls. From the gates white-stone and winding paths climb the slopes past vineyard, orchard, peleryn and Galadriel's garden to the crown, a lawn with the shimmering fountain, a wooden pavilion and the great mallorn of Celeborn and Galadriel, while the fountain stream runs down past the garden and under a white bridge to leave beneath the wall. On the north slope ladders climb from the forest floor to a web of flets joined by rope bridges, and ladders and climbs lead from the foot of the hill onto the wall walk and the archers' platforms above the gate.",
+ "kind": "city",
+ "rooms": [
+  {
+   "key": "mume:9580728",
+   "name": "Arched Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stretches across the deep, shadowed fosse"
+  },
+  {
+   "key": "mume:6623912",
+   "name": "The Gates of Caras Galadhon",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the deep lane formed between"
+  },
+  {
+   "key": "mume:5527791",
+   "name": "Path by the Gates",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "climbs the gently sloping hill"
+  },
+  {
+   "key": "mume:8901556",
+   "name": "Winding Path up the Hill",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A few steps of marble"
+  },
+  {
+   "key": "mume:10019152",
+   "name": "Peleryn of the Guards",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "at the foot of a large mallorn"
+  },
+  {
+   "key": "mume:374912",
+   "name": "Below the Bronze Bells",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "North, up the slope of the hill"
+  },
+  {
+   "key": "mume:3885680",
+   "name": "Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the southern slope of the hill"
+  },
+  {
+   "key": "mume:5780396",
+   "name": "Path below the Wall",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Skirting the great wall, the trail"
+  },
+  {
+   "key": "mume:11813710",
+   "name": "Wall above the Gates",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "on top of the green wall"
+  },
+  {
+   "key": "mume:9370014",
+   "name": "Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "just below the crest of the hill"
+  },
+  {
+   "key": "mume:16018574",
+   "name": "A Beautiful Vineyard",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "grows on the bank of the fountain stream"
+  },
+  {
+   "key": "mume:779060",
+   "name": "The Winding Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ascends the hillside, beckoning travellers to climb"
+  },
+  {
+   "key": "mume:5370924",
+   "name": "Galadriel's Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "allowing the light of heavens to fall"
+  },
+  {
+   "key": "mume:16688957",
+   "name": "Southern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "High up on the broad southern wall"
+  },
+  {
+   "key": "mume:4910039",
+   "name": "On a High Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "On the outside it is walled"
+  },
+  {
+   "key": "mume:12845006",
+   "name": "Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "high on the western slope just below"
+  },
+  {
+   "key": "mume:14849454",
+   "name": "The Winding Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Working its way up the slope"
+  },
+  {
+   "key": "mume:13400585",
+   "name": "Fountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Hurrying down the slope, the water"
+  },
+  {
+   "key": "mume:15279034",
+   "name": "The Golden Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The slope is rather level here"
+  },
+  {
+   "key": "mume:5066816",
+   "name": "A Graceful Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The bridge is cut out of white stone"
+  },
+  {
+   "key": "mume:6532217",
+   "name": "Galadriel's Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "let the sun and stars shine unhindered"
+  },
+  {
+   "key": "mume:8544577",
+   "name": "Southern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a splendid view above the surrounding forest"
+  },
+  {
+   "key": "mume:11674173",
+   "name": "Above the Gate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Above the wall, a large platform"
+  },
+  {
+   "key": "mume:15752667",
+   "name": "The Winding Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Stretching along the slope of the hill"
+  },
+  {
+   "key": "mume:7485007",
+   "name": "The Winding Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "almost halfway up the western slope"
+  },
+  {
+   "key": "mume:14727413",
+   "name": "A Tranquil Glade",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "upon the grass on the western slope"
+  },
+  {
+   "key": "mume:1757624",
+   "name": "A Small Stream through the Lawn",
+   "setting": "water",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Flowing gently down the slope, heading southeast"
+  },
+  {
+   "key": "mume:6484931",
+   "name": "Fountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "making its way down the slope slowly"
+  },
+  {
+   "key": "mume:15418117",
+   "name": "On the Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the top of the green and broad wall"
+  },
+  {
+   "key": "mume:13325595",
+   "name": "At the Mirror of Galadriel",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "yet open to the skies above"
+  },
+  {
+   "key": "mume:13599144",
+   "name": "Fountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The small glittering stream gains speed here"
+  },
+  {
+   "key": "mume:6757524",
+   "name": "On a High Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "High above the ground, this elevated platform"
+  },
+  {
+   "key": "mume:9309017",
+   "name": "The Peleryn of the Armourers",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Under its sprawling branches the smiths"
+  },
+  {
+   "key": "mume:3401711",
+   "name": "A Fork in the Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the path reaches the crown of the hill"
+  },
+  {
+   "key": "mume:6112482",
+   "name": "Bend in the Winding Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the twisting trail runs up the slope"
+  },
+  {
+   "key": "mume:689314",
+   "name": "The Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "By the foot of the western slope"
+  },
+  {
+   "key": "mume:1133092",
+   "name": "A Wooden Pavilion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Built of the finest wood covered"
+  },
+  {
+   "key": "mume:4637073",
+   "name": "At the Home of Celeborn and Galadriel",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "is crowned by a lush green lawn"
+  },
+  {
+   "key": "mume:6888391",
+   "name": "Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "on the eastern slope of the hill"
+  },
+  {
+   "key": "mume:14236101",
+   "name": "In the Shadow of a Bridge",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the shadows below the bridge are friendly"
+  },
+  {
+   "key": "mume:3345983",
+   "name": "Western Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the wall here faces almost due west"
+  },
+  {
+   "key": "mume:8855483",
+   "name": "Wall above the Gates",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "From this high ledge on the green wall"
+  },
+  {
+   "key": "mume:1324557",
+   "name": "A Small Forge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small forge with a roof supported"
+  },
+  {
+   "key": "mume:3196460",
+   "name": "Flet of the Armourers",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "rests comfortably among the branches high"
+  },
+  {
+   "key": "mume:12486651",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "on the northern slope of the large hill"
+  },
+  {
+   "key": "mume:1294328",
+   "name": "A Path through the Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Running along the slope of the hill"
+  },
+  {
+   "key": "mume:12711706",
+   "name": "The Shimmering Fountain",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Surrounded by grass, the white marble fountain"
+  },
+  {
+   "key": "mume:5711174",
+   "name": "Forest near the Wall",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "almost touching the sky as they stretch"
+  },
+  {
+   "key": "mume:15754379",
+   "name": "An Orchard",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On the western slope of the hill"
+  },
+  {
+   "key": "mume:15713852",
+   "name": "Curving Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "along the slope of the hill"
+  },
+  {
+   "key": "mume:15363595",
+   "name": "Trail through the Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "High trees arch above the trail"
+  },
+  {
+   "key": "mume:15083015",
+   "name": "Western Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "High and broad, this strong wall"
+  },
+  {
+   "key": "mume:10098525",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On the northern slope of the high hill"
+  },
+  {
+   "key": "mume:5891100",
+   "name": "Northern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the top of the great green wall"
+  },
+  {
+   "key": "mume:2466404",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "some way up the northern slope"
+  },
+  {
+   "key": "mume:2303576",
+   "name": "The Tailors' Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "hung in pouches from the branches"
+  },
+  {
+   "key": "mume:12905124",
+   "name": "Curving Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "running along the gentle slope"
+  },
+  {
+   "key": "mume:12778027",
+   "name": "The Jewellers' Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "placed along the edge of the flet"
+  },
+  {
+   "key": "mume:4947844",
+   "name": "Arching Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Following the slope, the trail curves gently"
+  },
+  {
+   "key": "mume:3995759",
+   "name": "Golden Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ground levels out until the slope"
+  },
+  {
+   "key": "mume:8925006",
+   "name": "Peleryn of the Bards",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "its branches reaching high up into the sky"
+  },
+  {
+   "key": "mume:12284345",
+   "name": "Western Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Positioned on the great defensive walls"
+  },
+  {
+   "key": "mume:8717608",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "by the wall on the northern slope"
+  },
+  {
+   "key": "mume:7830074",
+   "name": "A Small Treehouse",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The dense foliage forms a canopy"
+  },
+  {
+   "key": "mume:7538363",
+   "name": "Northern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the broad city walls rise high"
+  },
+  {
+   "key": "mume:15278304",
+   "name": "Clearing",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "stones are laid out, covering the ground"
+  },
+  {
+   "key": "mume:16368415",
+   "name": "A Beautiful Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "rest amid the thick branches"
+  },
+  {
+   "key": "mume:13299555",
+   "name": "A Stand of Young Mellyrn",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "What must have been a clearing"
+  },
+  {
+   "key": "mume:1611450",
+   "name": "At a Large Mallorn",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "closer to the wall the woods"
+  },
+  {
+   "key": "mume:4996265",
+   "name": "A Vibrant Clearing",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the centre of this small clearing"
+  },
+  {
+   "key": "mume:14360365",
+   "name": "Flet of the Bards",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "walls hung with instruments"
+  },
+  {
+   "key": "mume:6694844",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "among the well-trodden paths"
+  },
+  {
+   "key": "mume:854190",
+   "name": "A Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the leaves that act as a roof"
+  },
+  {
+   "key": "mume:5252282",
+   "name": "Platform in the Tree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "A low railing encircles the flet"
+  },
+  {
+   "key": "mume:10314218",
+   "name": "Northern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the wall rises high above the ground"
+  },
+  {
+   "key": "mume:5160164",
+   "name": "Beneath the Flets of the Galadhrim",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "close to the towering wall that surrounds"
+  },
+  {
+   "key": "mume:11264062",
+   "name": "High in a Tree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "This white talan is rather small"
+  },
+  {
+   "key": "mume:16326956",
+   "name": "Golden Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the eastern slope of Caras Galadhon"
+  },
+  {
+   "key": "mume:7194745",
+   "name": "High in the Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "look out over the golden forest"
+  },
+  {
+   "key": "mume:5701788",
+   "name": "On a Large Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "This large wooden platform high among"
+  },
+  {
+   "key": "mume:2762253",
+   "name": "Northern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "allows a few elves to walk abreast"
+  },
+  {
+   "key": "mume:14534821",
+   "name": "A Large Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "this large wooden platform rests securely"
+  },
+  {
+   "key": "mume:14734960",
+   "name": "Eastern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "From atop the great green wall"
+  },
+  {
+   "key": "mume:11038634",
+   "name": "On a Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "stand along the low wooden railing"
+  },
+  {
+   "key": "mume:128088",
+   "name": "Eastern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "High upon the slightly curving wall"
+  },
+  {
+   "key": "mume:5725280",
+   "name": "Eastern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the post on the eastern wall"
+  },
+  {
+   "key": "mume:14212126",
+   "name": "Eastern Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "perched on top of the great defensive walls"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10019152",
+   "exit": "up",
+   "to": "mume:11813710",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A ladder stands against the wall"
+  },
+  {
+   "from": "mume:11813710",
+   "exit": "up",
+   "to": "mume:4910039",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Above the Gate"
+  },
+  {
+   "from": "mume:15279034",
+   "exit": "up",
+   "to": "mume:15418117",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "in competition with the green wall"
+  },
+  {
+   "from": "mume:9309017",
+   "exit": "up",
+   "to": "mume:3196460",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "among the branches high in a tree"
+  },
+  {
+   "from": "mume:8855483",
+   "exit": "up",
+   "to": "mume:6757524",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Above the Gate"
+  },
+  {
+   "from": "mume:8901556",
+   "exit": "north",
+   "to": "mume:374912",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The small path runs up the hill"
+  },
+  {
+   "from": "mume:779060",
+   "exit": "east",
+   "to": "mume:374912",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Below the Bronze Bells"
+  },
+  {
+   "from": "mume:374912",
+   "exit": "north",
+   "to": "mume:9370014",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "North, up the slope of the hill"
+  },
+  {
+   "from": "mume:3885680",
+   "exit": "north",
+   "to": "mume:16018574",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to your north higher on the slope"
+  },
+  {
+   "from": "mume:5370924",
+   "exit": "north",
+   "to": "mume:13400585",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Hurrying down the slope, the water"
+  },
+  {
+   "from": "mume:13400585",
+   "exit": "north",
+   "to": "mume:1757624",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the stream leaves the crown of the hill"
+  },
+  {
+   "from": "mume:14236101",
+   "exit": "north",
+   "to": "mume:6484931",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "making its way down the slope slowly"
+  },
+  {
+   "from": "mume:779060",
+   "exit": "north",
+   "to": "mume:14849454",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the winding path climbs slowly towards the top"
+  },
+  {
+   "from": "mume:14727413",
+   "exit": "east",
+   "to": "mume:14849454",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "just below the great green city wall"
+  },
+  {
+   "from": "mume:14849454",
+   "exit": "east",
+   "to": "mume:9370014",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "just below the crest of the hill"
+  },
+  {
+   "from": "mume:689314",
+   "exit": "east",
+   "to": "mume:7485007",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "By the foot of the western slope"
+  },
+  {
+   "from": "mume:7485007",
+   "exit": "east",
+   "to": "mume:12845006",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "high on the western slope just below"
+  },
+  {
+   "from": "mume:6112482",
+   "exit": "east",
+   "to": "mume:15752667",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climbing higher and higher towards the crown"
+  },
+  {
+   "from": "mume:9309017",
+   "exit": "south",
+   "to": "mume:15752667",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rooted in ground lower down the slope"
+  },
+  {
+   "from": "mume:1324557",
+   "exit": "south",
+   "to": "mume:9309017",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Close to the wall the forest gives way"
+  },
+  {
+   "from": "mume:12486651",
+   "exit": "south",
+   "to": "mume:3401711",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Northward it travels down the slopes"
+  },
+  {
+   "from": "mume:5066816",
+   "exit": "south",
+   "to": "mume:13599144",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "step",
+   "basis": "implied",
+   "quote": "onto the flowing water below it"
+  },
+  {
+   "from": "mume:1324557",
+   "exit": "up",
+   "to": "mume:5891100",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Close to the wall the forest gives way"
+  },
+  {
+   "from": "mume:12486651",
+   "exit": "up",
+   "to": "mume:2303576",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "hung in pouches from the branches"
+  },
+  {
+   "from": "mume:5711174",
+   "exit": "up",
+   "to": "mume:12778027",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:10098525",
+   "exit": "up",
+   "to": "mume:7830074",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "High above the ground this platform lies cradled"
+  },
+  {
+   "from": "mume:2466404",
+   "exit": "up",
+   "to": "mume:16368415",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "High above the sloping ground"
+  },
+  {
+   "from": "mume:8925006",
+   "exit": "up",
+   "to": "mume:14360365",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A ladder stands against the bole"
+  },
+  {
+   "from": "mume:8717608",
+   "exit": "up",
+   "to": "mume:854190",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a white ladder leads down to the ground"
+  },
+  {
+   "from": "mume:7830074",
+   "exit": "up",
+   "to": "mume:5252282",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:16368415",
+   "exit": "up",
+   "to": "mume:11264062",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:14360365",
+   "exit": "up",
+   "to": "mume:7194745",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A narrow ladder reaches higher up"
+  },
+  {
+   "from": "mume:6694844",
+   "exit": "up",
+   "to": "mume:5701788",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "Rope and wooden ladders climb up the boles"
+  },
+  {
+   "from": "mume:5160164",
+   "exit": "up",
+   "to": "mume:14534821",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "High up in the air"
+  },
+  {
+   "from": "mume:16326956",
+   "exit": "up",
+   "to": "mume:14734960",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "close to the great defensive wall"
+  },
+  {
+   "from": "mume:5701788",
+   "exit": "up",
+   "to": "mume:11038634",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A ladder leads up to another flet"
+  },
+  {
+   "from": "mume:15754379",
+   "exit": "east",
+   "to": "mume:6112482",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "of the hill close to the wall"
+  },
+  {
+   "from": "mume:5711174",
+   "exit": "south",
+   "to": "mume:6112482",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the twisting trail runs up the slope"
+  },
+  {
+   "from": "mume:10098525",
+   "exit": "south",
+   "to": "mume:12486651",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "rising high on the slope below you"
+  },
+  {
+   "from": "mume:8717608",
+   "exit": "south",
+   "to": "mume:2466404",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "some way up the northern slope"
+  },
+  {
+   "from": "mume:6694844",
+   "exit": "south",
+   "to": "mume:15278304",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Curving Path"
+  },
+  {
+   "from": "mume:5160164",
+   "exit": "west",
+   "to": "mume:15278304",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "close to the towering wall that surrounds"
+  },
+  {
+   "from": "mume:5160164",
+   "exit": "south",
+   "to": "mume:13299555",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the outskirts of Caras Galadhon"
+  },
+  {
+   "from": "mume:16326956",
+   "exit": "west",
+   "to": "mume:13299555",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "on the eastern slope of Caras Galadhon"
+  },
+  {
+   "from": "mume:1611450",
+   "exit": "west",
+   "to": "mume:4947844",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "farther down the slope towering trees loom"
+  },
+  {
+   "from": "mume:3995759",
+   "exit": "west",
+   "to": "mume:15363595",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the ground levels out until the slope"
+  },
+  {
+   "from": "mume:8925006",
+   "exit": "north",
+   "to": "mume:15363595",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Arching Path"
+  },
+  {
+   "from": "mume:1294328",
+   "exit": "west",
+   "to": "mume:3401711",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the path reaches the crown of the hill"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "North, up the slope of the hill",
+   "the path reaches the crown of the hill",
+   "Ladders run up almost every tree.",
+   "A ladder stands against the wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9580728",
+   "exit": "south",
+   "to": "End of a Forest Road",
+   "what": "the bridge's south end, where the forest road meets the white stone road outside the fosse"
+  },
+  {
+   "room": "mume:11674173",
+   "exit": "up",
+   "to": "The Tower",
+   "what": "a small tower built on the archers' platform above the gate"
+  },
+  {
+   "room": "mume:13599144",
+   "exit": "south",
+   "to": "Underground Stream",
+   "what": "the fountain stream running into the ground below the wall"
+  },
+  {
+   "room": "mume:4637073",
+   "exit": "up",
+   "to": "On the Wooden Stairs",
+   "what": "the stair up the trunk of the great mallorn to its flets"
+  }
+ ],
+ "doubts": [
+  "The hill is drawn in three bands (the foot along the wall 0, the middle slope 1, the crown and the rooms just below the crest 2) from words like 'halfway up', 'just below the crest' and 'down the slopes'; where a crossing has only its neighbours to go by (The Winding Path to Below the Bronze Bells, the north Clearing, Peleryn of the Bards to the trail) the band is a context choice that a second look could move.",
+  "The four stretches of the wall walk (south, west, north, east) are each reached by an up exit from the ground inside and are all put at level 1 as one wall height; only Peleryn of the Guards says in words on which side the wall stands (south), the other three bearings are MMapper's sheet.",
+  "The archers' platforms above the gate (two On a High Platform rooms and Above the Gate) are put over the wall walk because Above the Gate says 'Above the wall'; neither platform's own text says whether its way down is straight down or to the side.",
+  "Flet heights are an order only: the north quarter's flets joined by rope bridges are kept on one level (2), so their ladders climb two levels from the ground by the wall and one from the higher slope, which is the layout's need rather than the text's; the talans above them are 3.",
+  "The Jewellers' Flet has terrain INDOORS but its text describes an open flet with an edge, and is read as an open platform; the Flet of the Bards, terrain FOREST, has 'walls hung with instruments' and 'the room', and is read as a walled, roofed flet: check both against the game.",
+  "The Gates lie 'in the deep lane formed between the green walls' and are drawn as level open ground with built walls rather than a ravine, and the Mirror's 'low green hollow' is kept at the garden's level with no way down to it.",
+  "The Graceful Bridge's one-way south exit into the Fountain Stream is read as a short drop off the arch into the water below, and In the Shadow of a Bridge as the stream under that bridge at the water's level.",
+  "No room of the place carries a sun or light flag, so every setting rests on the text and the terrain."
+ ]
+}

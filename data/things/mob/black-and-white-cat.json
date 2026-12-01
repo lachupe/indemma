@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "cat",
+   "basis": "stated",
+   "brief": "A small domestic cat in side view, black and white patched fur, white chest and paws, tail raised, playful pose, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "play_pounce",
+    "sit"
+   ],
+   "colours": [
+    "soot black",
+    "chalk white",
+    "pale pink nose"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.25,
+   "input": {
+    "key": "black and white cat",
+    "names": [
+     "A black and white cat"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A black and white cat is playing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Midgewaters",
+     "the Tower Hills"
+    ]
+   },
+   "look": "Keep the pack cat body, recoloured in black and white patches with a white chest and paws. It is playful and lithe.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bf52cfc49287",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black and white cat is playing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to the pack cat fits. Only the coat needs recolouring to black and white, as the name says."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-and-white-cat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black and white cat"
+ }
+}

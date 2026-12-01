@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender male figure with long silver-fair hair and a smooth unlined face, long plain off-white wool robe to the ankles, faded slate blue leather belt with a small brass lantern hanging at the hip, heavy dark leather shoes, calm commanding stance, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "lantern on belt"
+   ],
+   "clips": [
+    "cast",
+    "bless"
+   ],
+   "colours": [
+    "off-white wool",
+    "faded slate blue",
+    "dark leather",
+    "dull brass"
+   ],
+   "culture": "falathrim",
+   "doubts": [
+    "His hair colour is not given."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven priest",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This ancient elf does not show his age on his face or body, it shows in his confident, commanding manner and the great\nrespect that other elves show him.",
+     "gear": [
+      "a white robe (worn on body)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a blue leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "an elven priest"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall elf whose face is unlined but whose bearing is ancient and commanding, with long silver-fair hair. He wears a long white robe girt with a blue leather belt, from which hangs a lantern, and heavy shoes. He stands straight and grave, his hands folded or raised in blessing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a8b967624c8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This ancient elf does not show his age on his face or body",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text says an ancient elf who shows his age only in his commanding manner, and his gear is a white robe, blue belt and lantern; the pack elves are not robed, so a new meshy model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-priest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven priest"
+ }
+}

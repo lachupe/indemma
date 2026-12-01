@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A small black songbird perched, side view, full body, plain background. Sooty black feathers, short pointed beak with dull red markings, thin dark legs. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hop",
+    "peck"
+   ],
+   "colours": [
+    "sooty black",
+    "dull red",
+    "dark grey legs"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "line:a small black bird with red markings on its beak is here",
+    "names": [],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A small black bird with red markings on its beak is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Road to Tharbad",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A small black songbird with a short pointed beak marked with dull red. It is plain and perched.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "37d9e8d38aa6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small black bird with red markings on its beak",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A small songbird cannot be shown with the eagle mesh it has today. The text gives a black body and a red-marked beak."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-small-black-bird-with-red-markings-on-its-beak-is-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a small black bird with red markings on its beak is here"
+ }
+}

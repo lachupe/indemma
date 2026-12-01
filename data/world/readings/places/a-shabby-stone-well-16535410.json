@@ -1,0 +1,168 @@
+{
+ "prompt": "pr-1",
+ "place": "a-shabby-stone-well-16535410",
+ "space": "space:a-shabby-stone-well",
+ "bundle_hash": "7fa15130d3b5",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A poor, run-down village of Fangorn behind a lopsided wooden gate: a muddy street runs west from the gate past a stone well and a small square to a narrow dirty street, with a dingy bar, a tiny stable and its fenced practice yard, and three hunters' houses opening off it. Two of the houses have an upper room reached by a way up from the ground floor.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:4868741",
+   "name": "A Shabby Stone Well",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The rest of the surface of the street"
+  },
+  {
+   "key": "mume:7251412",
+   "name": "A Dingy Bar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The odour in this dingy room"
+  },
+  {
+   "key": "mume:7572154",
+   "name": "A Small Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the centre of this small village"
+  },
+  {
+   "key": "mume:11453381",
+   "name": "A Tiny Stable",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of the stable are thin"
+  },
+  {
+   "key": "mume:8426527",
+   "name": "Parlour",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small sitting-room leads into the house."
+  },
+  {
+   "key": "mume:11893163",
+   "name": "A Dirty Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The narrow street barely allows two"
+  },
+  {
+   "key": "mume:3825296",
+   "name": "A Practice Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A wooden fence creates a large oval"
+  },
+  {
+   "key": "mume:11053407",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The small kitchen is crammed"
+  },
+  {
+   "key": "mume:14528263",
+   "name": "Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The bedroom area is filled with knickknacks"
+  },
+  {
+   "key": "mume:8143431",
+   "name": "Hunter's Lodge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cover the walls of this dwelling"
+  },
+  {
+   "key": "mume:10140795",
+   "name": "A Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "are readily apparent in the ceiling"
+  },
+  {
+   "key": "mume:13541736",
+   "name": "Hunter's Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The walls of this room are lined"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8426527",
+   "exit": "up",
+   "to": "mume:14528263",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "from": "mume:8143431",
+   "exit": "up",
+   "to": "mume:13541736",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A small sitting-room leads into the house.",
+   "The bedroom area is filled with knickknacks",
+   "terrain:INDOORS",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4868741",
+   "exit": "east",
+   "to": "Before a Wooden Gate",
+   "what": "the village's lopsided wooden gate in its wall"
+  }
+ ],
+ "doubts": [
+  "Neither the Parlour nor the Hunter's Lodge names a stair or ladder for its way up, and neither upper room says it is upstairs: both are drawn as a storey over the ground room by the exit alone; a second look should check whether the game's exit text names stairs.",
+  "MMapper's sheet draws the Bedroom east of the Parlour and Hunter's Quarters west of the Hunter's Lodge on the same level; this reading puts each directly over its ground room, so the drawing should not take the sheet's side step as a bearing.",
+  "A Small House has holes readily apparent in its ceiling yet is NO_SUNDEATH: keep it roofed (a ruined roof, not open), and check whether the holes should show.",
+  "A Practice Yard is a fenced field with an open-air shelter attached to the stable: written built for the fence, hurdles and shelter, but its ground is a natural field and the drawing may prefer grass inside a fence."
+ ]
+}

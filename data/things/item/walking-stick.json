@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple wooden walking stick standing upright, waist high, straight slightly tapered dark brown shaft with a curved crook handle at the top, smooth hand-worn wood, blunt worn tip, side view, plain light grey background",
+   "category": "tool",
+   "colours": [
+    "dark brown",
+    "worn tan"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "gramps (?)",
+     "malindon the elven mage (elf)",
+     "wise old hobbit sage (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A simple stick, with a curved handle. Useful for supporting anyone who may be unsteady on their feet.",
+    "key": "walking stick",
+    "keywords": [
+     "stick",
+     "walking"
+    ],
+    "names": [
+     "a walking stick"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "staff",
+   "look": "A simple, waist-high stick of plain dark wood with a crook-curved handle at the top. The shaft is straight and slightly tapered, and the foot is worn blunt. The wood is smoothed by long handling.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7fb1696427a0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A simple stick, with a curved handle",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text names a simple stick with a curved handle, which is shorter and hooked unlike the long straight staff kit. It is carried by old men, an elf and a hobbit, so it is given a common make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:walking-stick",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "walking stick"
+ }
+}

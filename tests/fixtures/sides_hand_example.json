@@ -1,0 +1,11 @@
+{
+ "_comment": ["A test fixture of data/overlays/sides_hand.json's shape (tests/test_side_kinds.py): one line on the test's small map of fields, rooms 1-3 north."],
+ "lines": {
+  "test-field-wall": {
+   "kind": "wall",
+   "sides": ["1 north", "2 north", "3 north"],
+   "origin": "hand",
+   "evidence": "a test: \"a dry stone wall along the north of these fields\""
+  }
+ }
+}

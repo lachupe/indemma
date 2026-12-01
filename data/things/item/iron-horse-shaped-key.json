@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old iron key laid flat, its handle shaped as a horse's head in profile with the mane flowing down into the long shaft, the shaft etched with fine lines and scrolling patterns, a simple toothed bit at the end, darkened iron with paler rubbed edges, side view, plain light background.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "blackened brown",
+    "dull grey highlights"
+   ],
+   "condition": "worn",
+   "culture": "rohirrim",
+   "doubts": [
+    "The horse motif hints at Rohirrim work, but the text does not say who made it."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This key, masterfully fashioned from robust iron, boasts an antique finish and a handle designed in the likeness of a horse's head. The horse's mane elegantly transitions into the shaft, adorned with delicately etched fine lines and elaborate patterns. The body of the key, crafted from sturdy, darkened iron, exudes a time-honoured, vintage appearance.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "iron, horse-shaped key",
+    "keywords": [
+     "key",
+     "iron",
+     "horse-shaped"
+    ],
+    "names": [
+     "an iron, horse-shaped key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "An iron key whose bow is cast as a horse's head in profile. The mane flows down into the shaft, and the shaft is etched with fine lines and elaborate patterns. It ends in a plain toothed bit. The darkened antique finish is rubbed paler on the high points.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "65950fcb63aa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a handle designed in the likeness of a horse's head",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a horse-head handle, a mane flowing into the shaft and darkened iron. The horse motif suggests the horse-folk, though this is not stated. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-horse-shaped-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron, horse-shaped key"
+ }
+}

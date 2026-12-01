@@ -1,0 +1,144 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall lean graceful man with pointed ears, calm grey eyes, dark hair, black hood, grey shirt, forest green cloak, brown breeches, soft leather boots, longbow and quiver on his back, hunting knife on a brown belt, plain shortsword in hand, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "shortsword",
+    "longbow",
+    "quiver",
+    "hunting knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "shoot_bow"
+   ],
+   "colours": [
+    "grey",
+    "earth brown",
+    "forest green",
+    "black"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven huntsman",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Raised among the golden trees of Lothlorien this elven huntsman is as one with the surroundings. Dressed in grey and\nbrown he moves silently among the trees keeping a constant watch over his beloved forest. In his deep grey eyes is the\nknowledge of several ages and the wisdom that comes from a long life of caring for the woods and defending them. Like\nmost of his kin he wears the feared longbow as well as a sharp knife at his side.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a black hood (worn on head)",
+      "a grey shirt (worn on body)",
+      "a green cloak (worn about body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a longbow (worn on back)",
+      "a quiver (worn across back)",
+      "a brown leather belt (worn as belt)",
+      "a hunting knife (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "18",
+     "sex": "male"
+    },
+    "names": [
+     "An elven huntsman",
+     "an elven huntsman"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven huntsman is standing here, watching for signs of evil."
+    ],
+    "side": "free",
+    "zones": [
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A tall, lean wood-elf with deep grey eyes, ageless and calm, and dark hair under a black hood. He wears a grey shirt, brown breeches, soft leather boots and a green cloak. A longbow and quiver are on his back, a hunting knife is at his belt, and he holds a shortsword. Use the elf body, recoloured from fire tones to grey, brown and green, with the bow gear added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "44a1355943a0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dressed in grey and brown he moves silently among the trees",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text dresses him in grey and brown with a longbow. The elf body is right, but the fire-elf colours are not."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-huntsman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven huntsman"
+ }
+}

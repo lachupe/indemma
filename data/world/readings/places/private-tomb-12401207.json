@@ -1,0 +1,110 @@
+{
+ "prompt": "pr-1",
+ "place": "private-tomb-12401207",
+ "space": "space:private-tomb",
+ "bundle_hash": "4913ca02b770",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 4, underground 3 -> underground 7), which this reading's own stated skies changed when they were applied through the found layer (branch found, TODO B.6); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A tomb under a circle of standing stones: stone steps lead down into a painted chamber, a narrow tunnel with grave shelves cut in the rock and a mausoleum room, off which two private tombs lie behind hidden doors. Under the sarcophagus of the southern one a slab opens on an altar room cut square from the rock, with a small chamber of dark glyphs beside it.",
+ "kind": "tomb",
+ "rooms": [
+  {
+   "key": "mume:12146216",
+   "name": "In an Underground Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In an Underground Tomb"
+  },
+  {
+   "key": "mume:4253996",
+   "name": "Shelved Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "shelves cut into the rock"
+  },
+  {
+   "key": "mume:4349238",
+   "name": "Shelved Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this seemingly long unused mausoleum"
+  },
+  {
+   "key": "mume:4302159",
+   "name": "Private Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside this tomb, there are no burial"
+  },
+  {
+   "key": "mume:1826100",
+   "name": "Private Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside this tomb are no burial shelves"
+  },
+  {
+   "key": "mume:1601024",
+   "name": "Altar Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "cut out of the surrounding rock"
+  },
+  {
+   "key": "fp:b5a4995db54a",
+   "name": "A Small Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You have entered a small chamber"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1826100",
+   "exit": "down",
+   "to": "mume:1601024",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "stone steps leading up to the ceiling",
+   "exit:down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12146216",
+   "exit": "up",
+   "to": "Circle of Stones",
+   "what": "stone steps up through the ceiling into the circle of stones"
+  }
+ ],
+ "doubts": [
+  "Five of the seven rooms are mapped INDOORS and four are drawn roofed today; by the text all seven are one tomb under the ground ('In an Underground Tomb', shelves 'cut into the rock', a room 'cut out of the surrounding rock').",
+  "The way down from the southern Private Tomb is a hidden door called 'sarcophagus' and, from below, 'stoneslab': a slab under the coffin, read `over` from the door words alone; no sentence describes it. MMapper draws the Altar Room a cell east.",
+  "Only two rooms say they are cut from rock; `hewn` is written for all seven."
+ ]
+}

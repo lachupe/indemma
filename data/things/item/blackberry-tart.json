@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round baked tart with a golden-brown cracked crust, fluted edge, dusted with cinnamon, dark purple berry jam oozing from the cracks, on a plain light background, side view.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "dark purple",
+    "cinnamon brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a small golden-brown tart, sprinkled generously with cinnamon and filled with blackberry jam which is oozing from the cracks in its crust.",
+    "identify": "food",
+    "key": "blackberry tart",
+    "keywords": [
+     "tart",
+     "blackberry",
+     "pastry"
+    ],
+    "names": [
+     "a blackberry tart"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small round tart with a golden-brown crust and fluted edges, dusted with cinnamon. Dark purple blackberry jam oozes through cracks in the crust.",
+   "material": [
+    "pastry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dd6ed89eab37",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small golden-brown tart, sprinkled generously with cinnamon",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The description is a clear picture of a small baked tart. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackberry-tart",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackberry tart"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old broken pickaxe lying flat, side view, plain background. The rusty pitted iron head has one blunt point and one worn flat chisel end. It sits on a short weathered wooden handle snapped and splintered, cracked through in two places with jagged splinters, the rest of the handle missing.",
+   "category": "tool",
+   "colours": [
+    "rust brown",
+    "dark iron grey",
+    "weathered grey-brown wood"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the broken pieces stay joined; a cracked, shortened haft is assumed.",
+    "The maker is not stated; it may be dwarven mine work."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "This old pickaxe is no longer of use to anyone. The head is rusty and rather blunt by long use. The handle completes the image of uselessness by being broken in two places.",
+    "key": "broken pickaxe",
+    "keywords": [
+     "pick",
+     "pickaxe",
+     "broken"
+    ],
+    "names": [
+     "a broken pickaxe"
+    ],
+    "now": {},
+    "weight": 292
+   },
+   "kit": "",
+   "look": "An iron pick head with one blunted point and one worn chisel end, pitted and orange-brown with rust. It sits on a short splintered stub of wooden haft. The haft is cracked through in two places, with jagged splinters at each break. It is worn out and useless.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab0b7d1a7493",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The head is rusty and rather blunt by long use. The handle completes the image of uselessness by being broken in two places.",
+   "shown": "in hand",
+   "size_m": [
+    0.55,
+    0.45,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives a rusty, blunt pick head and a handle broken in two places. No stock kit shows a broken mining tool."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broken-pickaxe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broken pickaxe"
+ }
+}

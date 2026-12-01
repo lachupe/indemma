@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A campfire ring of rough grey stones of uneven sizes around a heap of charred logs, with no flame. A simple dark iron grill on short legs stands over the logs with a roasted joint of meat on it. Side view, plain background, grey, black and brown.",
+   "category": "light",
+   "colours": [
+    "grey stone",
+    "charred black",
+    "dark iron",
+    "brown meat"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "This is a fixed scenery piece; it may need a ground-object placement rather than an item slot."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "It is surrounded with stones of various sizes, and you can see an iron grill upon which some meat is roasting.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "light source",
+    "key": "huge campfire",
+    "keywords": [
+     "campfire",
+     "fire",
+     "huge"
+    ],
+    "names": [
+     "a huge campfire"
+    ],
+    "now": {},
+    "type": "Light source",
+    "weight": 1936
+   },
+   "kit": "",
+   "look": "A wide ring of rough stones of uneven sizes surrounds a heap of charred logs and embers. An iron grill on short legs stands over it, with a joint of meat lying on it. The fire itself is not modelled; the client adds it.",
+   "material": [
+    "stone",
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ea5958652356",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is surrounded with stones of various sizes, and you can see an iron grill upon which some meat is roasting.",
+   "shown": "not shown",
+   "size_m": [
+    1.2,
+    1.2,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text gives a stone ring, an iron grill and roasting meat. At nearly 20 kg and unsellable, it stays on the ground rather than in a figure's hands."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-campfire",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge campfire"
+ }
+}

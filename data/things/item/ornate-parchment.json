@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sheet of thin pale skin stretched over a backing of birch bark and pine bark, upper half covered with simple ink drawings of a man in white, fallen horses and men holding long poles, a tall tower, lower half filled with rows of angular runes and one large rune at the bottom, laid flat, top view, plain background",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "birch white",
+    "dark brown",
+    "faded black ink"
+   ],
+   "condition": "used",
+   "culture": "dunlending",
+   "doubts": [
+    "It is unclear what 'maggot skin' means; it is read here as a thin pale skin.",
+    "Its maker's culture is uncertain: the drawings honour Dunlendings, but the runes are elven."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The parchment is made of a maggot skin pulled over a support of birch rind and pine bark. Several pictures have been drawn in the first half of it and elven runes cover the remaining space. The drawings are easy to decipher: In the centre stands a tall man clad in white, who holds three lightning bolts in his right hand and throws a ball of fire from the other. Lying at his feet are several horses and blond-haired men, you figure to be dead Rohirrim. On either side are men wearing furs, the Dunlendings, impaling the corpses with long poles. Another picture shows the same white man at the foot of a huge tower, donating treasures and a crown to the Dunlendings. Below this is a short text written with decorated elven runes. At the bottom is a large elven S rune.",
+    "key": "ornate parchment",
+    "keywords": [
+     "ornate",
+     "parchment"
+    ],
+    "names": [
+     "an ornate parchment"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A sheet of thin pale skin stretched over a backing of birch rind and pine bark. Its upper half is covered in ink drawings of figures, horses and a tower. Its lower half holds lines of decorated angular runes, with a large rune at the bottom.",
+   "material": [
+    "skin",
+    "bark"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7f5a969c9a89",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a maggot skin pulled over a support of birch rind and pine bark",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.2,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives the skin-over-bark make, the drawings and the runes. It is a document that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ornate-parchment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ornate parchment"
+ }
+}

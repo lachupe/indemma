@@ -1,0 +1,1094 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The hand's summits: land with no room in it (tools/world_bake.py read_hand_summits(), MAPEDIT.53). Only the bake reads this file.",
+		"A summit: at [x, y] in MMapper cells of the world's frame as the client draws them, height (units), radius (cells), optional steep {toward (degrees, 0 east, 90 north), radius}: the far side shorter, so steeper. The bake raises the coarse land to it, smoothly, the edge wandering by noise; the rooms and their bands are stamped after it. Required: id (LH.n, reserved with tools/hand_ids.py new LH), at, height, reason, author, made.",
+		"Also read by the bake: `lakes` (review 22: the lake stands as high as the world's rooms that touch it allow, less `step`; its shore room just above; the river RV.1 starts at its outflow), `open_water_sides` (D3: {room: [sides]} that open on water: the land across lies at the room's water level, no bank wall), `ridges` (D1: land raised behind rooms, to the room's floor falling by `grade` a unit over `cells` cells toward `toward`, degrees, 0 east, 90 north).",
+		"`not_canyon` (MAPEDIT.1146): rooms that are never a canyon member whatever their words or land reading: tools/land_compile.py hands them to land_trench.trenches(), so no canyon body, sink, census or room_land edge counts them. Each {id NC.n (tools/hand_ids.py new NC), room, reason, author, made, request}.",
+		"The hand's horns (FEAT.227 Ridges A, bake/horns.py): one row per mountain drawn as one summit with knife-edge aretes; read by nothing in the bake yet (Ridges B lays them, Ridges C deletes the summits a row replaces).",
+		"`walks` (MAPEDIT.1303): the walked way between two rooms at most `grade` steep (rise over run), softer than its rooms' class lets the surface walk it (bake/hand.py walk_grades(): the surface's corridor bends to that grade, the side land lays its band at it). Required: id (LW.n, tools/hand_ids.py new LW), rooms [a, b], grade (over 0, at most 1), reason, author, made.",
+		"`not_crest` (MAPEDIT.1307): rooms that are never a crest room whatever their words (tools/land_crest.py crests(): no ridge line room, no knife faces), each {id NR.n, room, reason, author, made}; read by tools/land_compile.py the way `not_canyon` is."
+	],
+	"summits": [
+		{
+			"id": "LH.2",
+			"at": [
+				365.0,
+				-159.5
+			],
+			"height": 110.0,
+			"radius": 3.0,
+			"steep": {
+				"toward": 180.0,
+				"radius": 1.6
+			},
+			"reason": "MAPEDIT.77 (e), the mountain Moria is hidden in (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"; 14968: \"To the east, the mountains begin in earnest\"): the land east of the gate cliff's shelf (14968, 14963 at x 363) rises to a higher mountain, about 25 over the shelf, steepest on its west side behind the shelf; the rooms' own cells (the shelf, the Goats Trail, the climb to the Rimy Cave) keep their floors. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-25",
+			"request": "MAPEDIT.77"
+		},
+		{
+			"id": "LH.4",
+			"at": [
+				28.0,
+				-45.0
+			],
+			"height": 32.0,
+			"radius": 3.0,
+			"steep": {
+				"toward": 0.0,
+				"radius": 1.6
+			},
+			"reason": "MAPEDIT.162 (the user, 2026-10-28, at 86 Marble Staircase: \"Bluemountains gate should be part of the ridge to the west, i guess the ridge should be closer\"): the gate of the Dwarven Halls (Blue_Mountains_Hold.glb, a carved gate in a blue-grey mountainside, mouth on the west side of 86) stood alone on low land: no room's land rose behind it (86 is at 10.6, the rooms of the halls' front and the pond about 6.8, the foothills east of it lower). A ridge is raised right behind the gate, over the hold's front (the park, the pond, the Entranceway: cells 26..31,-47..-43 of the world's frame; they are drawn in the instance, so the land only shows round and behind it): centre 28,-45, 3 cells round, 32 high (about 21 over the gate's floor, a crest taller than the gate like LH.2's 25 over its shelf), steepest toward the east (0 degrees, 1.6 cells) so its face stands over the mouth and the mouth reads as cut into it. The rooms' own cells (86, the walkway, the trail) keep their floors. Shows only after the next release bake; the height and place are a first estimate, to be tuned at the user's look. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-28",
+			"request": "MAPEDIT.162"
+		},
+		{
+			"id": "LH.5",
+			"at": [
+				213.0,
+				-76.375
+			],
+			"height": 12.0,
+			"radius": 2.6,
+			"steep": {
+				"toward": 90.0,
+				"radius": 0.47
+			},
+			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Bree-hill, the user: \"place a hill 1n of current bree city room. Move the room currently 1n one more north and squeeze in with another room\" (done 2026-10-28, FIX.308 step 0: 118170 Field North of Bree-hill squeezed into the south half of 118088's cell, leaving (213,-77) free). The Bree icon stands at (213,-78) on land at about 5 (the Old East Road 117063 4.9); Bree-hill 117065: \"An approximately four hundred feet tall hill to the west\"; 117092: \"a steeply rising hill to the north\". A summit on the free cell north of the town, 17 high (about 12 over the road and the town, FEAT.137's +12..18), 1.4 cells round. Round 2 (the user, 2026-10-30: \"Bree hill is a bit too high, i think\"): 12 high, about 7 over the town, 1.8 cells round (from 17 and 1.4: a steep chalk dome in the trial bake). Round 5 (The user, 2026-10-30, on round 4: \"Fix Bree, Rivendell\" (Bree-hill's west side drew a bare white face). ): its flat top fell about 7 within half a cell onto the room cell west of it (117759 Dusty Plains, 4.9, which the stamp leaves alone), steep enough to draw as a bare face; 11 high, a sixth of a cell east, with 117759 raised to the hill's west foot (HS.92). Round 6 (the user, 2026-11-29, on Bree on its hill): \"Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster\" (a long gentle slope on the town side, south and west; a short steep back face to the north). The crest moves a quarter cell east and 0.05 south to (213.4,-76.95), still on the free strip of cell 213,-77 south of Field North of Bree-hill 118170 (213,-76.375) and not on any room; its height stays 11 (6.1 over the road 4.9, the study's +6 for the hill inside); the gentle radius grows from 1.8 to 2.2 cells and the far side, toward 75 degrees (north, a little east, away from the town cell 213,-78), has radius 0.4 (a 5.5th of it). The cells of rooms keep their own floors (118170, 118088, the pipe-weed miniature on 214,-77 at 9.25). Round 7 (the user, 2026-11-29, Bree outside as the composed gem.bree on its flat pad at the road level 4.97 on cell 213,-78): the town cell is flat at the road under the pad and the hill rises behind the pad's north-east edge, its gentle side starting there: the crest moves to (213.45,-76.62), still inside the free cell 213,-77 (the pipe-weed miniature's cell 214,-77 stays clear of it), nine tenths of a cell from the pad's north-east corner (213.47,-77.47) (from half a cell), the gentle radius grows to 2.4 cells so the town side climbs the whole way, the steep back face turns to 55 degrees (north-east, away from the pad) at radius 0.5. Height stays 11 (6 over the road). Rooms keep their own floors: 118170 (213,-76.375), 118088 (213,-75.75) and the pipe-weed miniature on 214,-77 at 9.25 are not buried by the crest (the bake shows it; not measured here: tools/gem_fit.py reads the last baked world, not this file). Undo of round 7: put the round 6 numbers back (at 213.4,-76.95, radius 2.2, steep toward 75 radius 0.4). Undo: put the round 5 numbers back (at 213.15,-77.0, radius 1.8, no steep) and bake again. Round 7 (2026-11-29, package s1129e's release verify: \"LH.5 summit at 10.82, wants 11.00\"): the point [213.45, -76.62] lay on the plate of Field North of Bree-hill 118170 (rect x 212.5..213.5, y -76.75..-76.0, 0.05 from its east edge); the planes join never raises a plate's land (hold_summits keep) and the plate's relief read 10.82 there, and summit_floors had lifted 118170 to 11. The point moves to [213.1, -77.1] on free land (no plate, no gem bed: the south strip of cell 213,-77 between gem.bree's bed and 118170, 0.4 from the pipe-weed miniature's rooms), where the join holds the top at 11; 118170 keeps its own floor. Round 8 (the user, 2026-11-29, s1129g pictures: the hill was a small bare grey knob, the wide views flat farmland, because almost every cell round Bree is a room plate the summit never raises; asked, chose \"A\": the rooms climb with the hill): the crest is the room Field North of Bree-hill 118170 itself (point at its centre 213.0,-76.375, as LH.18 sits on Weathertop 4951; summit_floors() lifts the room to the summit height), far from the town pad (1.1 cells from its edge, 1.9 from the road 117097); height 12.0, 7.0 over the road 4.97 (the user's +8..9 was cut to what the exits allow: with step_max 2.4 along the ways 118170-118088-117864-117862 (5.03) the crest cannot stand over 12.2); gentle radius 2.6 (reaches the town's south edge at 2.1) and the steep back toward 90 (north, over 118088 and 117864) at 0.47, a 5.5th of it. The rooms climb with it: the pipe-weed miniature 9.25 -> 9.7 (HS.77..91, its gate rooms 2.3 under the crest and 2.35 over 117864), 118088 at 9.7 (HS.779), 117864 at 7.35 (HS.780); 117759 stays 7.5 (HS.92, its west exit to 116848 at 5.11 allows 7.51); the roads and the town pad keep the road level. The words partly fight it: 118170 says the ground \"slopes upward toward Bree-hill\" to the south, i.e. its own cell is the hill's north foot; the crest on it is the user's form (far from the town), not the room's words. Undo of round 8: put round 7 back ([213.1, -77.1], height 11, radius 2.4, steep toward 55 radius 0.5), drop HS.779/HS.780 and put HS.77..91 back to 9.25.",
+			"author": "the user",
+			"made": "2026-10-30",
+			"request": "FIX.308",
+			"undo": "delete this entry (LH.5) from summits and bake again"
+		},
+		
+		{
+			"id": "LH.6",
+			"at": [217.0, -28.0],
+			"height": 19.0,
+			"radius": 1.2,
+			"steep": {
+				"toward": 0.0,
+				"radius": 0.6
+			},
+			"reason": "FIX.308 / FEAT.137 T8: Fornost's castle hill. The user, 2026-10-30: \"Bake the land, place some stuff (granite hill, ruined castle on it, ruins around) into the western room and city with formidable gate in the eastern one\"; chosen \"Spur of the castle\": Stony Hill (116642, HS.59) its outer foot. The rooms' words: 3935 Ruins at the Wooden Wall \"the old castle, that still stands on a high hill to the south-west\"; 3934 \"the castle that lies on the cliff that towers above you to the west and the south\"; 3944 \"the large hill with the abandoned castle on top\"; 3851 Ruined Park under the High Cliff \"Its face is sheer, as it runs about a hundred yards straight up ... On its top lies the even taller tower of the citadel\" (the park east of it: the steep side east, toward the town); 4026 the castle's balcony looks south to the Old North Road. The summit stands on the castle's cell (217,-28), free of rooms (the Decaying Waystation 116656 left it, MAPEDIT.34), 23 high (about 12 over the gate's road and the town, 10..13), 1.2 cells round, steep toward the east (0.6): the cliff into the town in (218,-28). Round 3 (The user, 2026-10-30, on round 2: \"Yes, granite hill, slightly lower, higher tower, no ridge (впадина?) on the west side.\" ): 20 high, about 9 over the gate (from 23). Round 4 (the user, 2026-11-28, Cities Icons, MAPEDIT.329: \"old castle is on the same height as fornost now? The lore says clearly, that it is on granite hill/rock\"; chose about 15 m above the town): 26 high (the town's ground about 11), its peak at the castle's bed, which stands 3 east on the cell's east edge since the user's \"Smaller castle, west slope\" (so the summit is read on the castle's floor, not in its dike). Round 5 (the user, 2026-11-29: the castle \"on the edge, almost falling into the city\" and \"too high up the hill\"; chose half the rise): 19 high, about 8 over the town, its peak back at the cell's centre under the centred castle.",
+			"author": "the user",
+			"made": "2026-10-30",
+			"request": "FIX.308",
+			"undo": "delete this entry (LH.6) from summits and bake again"
+		},
+		{
+			"id": "LH.8",
+			"at": [
+				30.2,
+				-45.0
+			],
+			"height": 82.0,
+			"radius": 2.4,
+			"steep": {
+				"toward": 0.0,
+				"radius": 1.2
+			},
+			"reason": "MAPEDIT.177 (the user, 2026-10-31, at 86 Marble Staircase: \"this entrance is still looking not so nice. It just stands here in the open, whilst it must be an entrance into the mountain. and behind it is also nearly nothing. Please, \\\"grow\\\" some mountain behind at least as a join to the mountains to the north. Make the high enough also mountain looking, with points and sharp edges.\"; review round 1: \"still no mountains behind the Blue Mountains entrance\"). The land behind the gate (west of 86 at 49, cells 28..31,-46..-40, all the halls' instance rooms, no world room) stood at 37..50 and LH.4 (32) under it; the mountains north of the Nan Duin stand 64..77 at (30..36,-41..-38). One of four summits of different heights, a ridge with points from behind the gate north to them: the mass right behind the gate, about 33 over 86, its face steepest toward the east (1.0 cell) so that it stands over the mouth on 86's west side (86's own cell is never raised: stamp_hand_summits() leaves the rooms' cells). At 30.2, not further east: the summit's held top (hold_summits(), 0.7 cells round its point) is laid after the portals' doors are held, so a top nearer 86's west side stood 1.36 over its threshold (trial bake round 2, verify 'the portals' doors'). Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-31",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.9",
+			"at": [
+				29.8,
+				-42.6
+			],
+			"height": 90.0,
+			"radius": 2.0,
+			"steep": {
+				"toward": 0.0,
+				"radius": 1.2
+			},
+			"reason": "MAPEDIT.177 (the user, 2026-10-31, at 86 Marble Staircase: \"this entrance is still looking not so nice. It just stands here in the open, whilst it must be an entrance into the mountain. and behind it is also nearly nothing. Please, \\\"grow\\\" some mountain behind at least as a join to the mountains to the north. Make the high enough also mountain looking, with points and sharp edges.\"; review round 1: \"still no mountains behind the Blue Mountains entrance\"). The land behind the gate (west of 86 at 49, cells 28..31,-46..-40, all the halls' instance rooms, no world room) stood at 37..50 and LH.4 (32) under it; the mountains north of the Nan Duin stand 64..77 at (30..36,-41..-38). One of four summits of different heights, a ridge with points from behind the gate north to them: the highest point, west of the Nan Duin's first rooms (258, 259 In the Waterfall: their cells keep their water), so that the river comes out of the mountain. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-31",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.10",
+			"at": [
+				30.2,
+				-40.6
+			],
+			"height": 86.0,
+			"radius": 1.8,
+			"reason": "MAPEDIT.177 (the user, 2026-10-31, at 86 Marble Staircase: \"this entrance is still looking not so nice. It just stands here in the open, whilst it must be an entrance into the mountain. and behind it is also nearly nothing. Please, \\\"grow\\\" some mountain behind at least as a join to the mountains to the north. Make the high enough also mountain looking, with points and sharp edges.\"; review round 1: \"still no mountains behind the Blue Mountains entrance\"). The land behind the gate (west of 86 at 49, cells 28..31,-46..-40, all the halls' instance rooms, no world room) stood at 37..50 and LH.4 (32) under it; the mountains north of the Nan Duin stand 64..77 at (30..36,-41..-38). One of four summits of different heights, a ridge with points from behind the gate north to them: the join to the mountains to the north (76.9 at (31,-40)). Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-31",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.11",
+			"at": [
+				28.6,
+				-44.2
+			],
+			"height": 74.0,
+			"radius": 2.2,
+			"reason": "MAPEDIT.177 (the user, 2026-10-31, at 86 Marble Staircase: \"this entrance is still looking not so nice. It just stands here in the open, whilst it must be an entrance into the mountain. and behind it is also nearly nothing. Please, \\\"grow\\\" some mountain behind at least as a join to the mountains to the north. Make the high enough also mountain looking, with points and sharp edges.\"; review round 1: \"still no mountains behind the Blue Mountains entrance\"). The land behind the gate (west of 86 at 49, cells 28..31,-46..-40, all the halls' instance rooms, no world room) stood at 37..50 and LH.4 (32) under it; the mountains north of the Nan Duin stand 64..77 at (30..36,-41..-38). One of four summits of different heights, a ridge with points from behind the gate north to them: a lower point behind the ridge, west, so that it is no single dome. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-10-31",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.18",
+			"at": [
+				256.0,
+				-75.0
+			],
+			"height": 17.0,
+			"radius": 4.0,
+			"steep": {
+				"toward": 90.0,
+				"radius": 2.0
+			},
+			"reason": "Weathertop for P1.8 trial 10 (the coordinator, 2026-11-07: an LH summit at the crown, steep toward north, and the rooms round it held under it), HAND DATA for one place, not a rule. The Crown of Weathertop (4951, cell 256,-75), the top of Amon Sul, the highest of the Weather Hills: the land of its ring rises to the crown's floor (17.1 in the release bake of 557b53e1a), 4 cells round, steeper toward the north (Northern Flank 4950 at 8.1, Valley's End 4949 at 6.0, Mouth of the Valley 4980 at 5.2 below it). The crown keeps its five ways. 2026-11-18 (the coordinator, FEAT.287 step 1): the crown's own ground is the Weathertop socket bed now (gems_hand.json, a sunk base let into the hill); the verify reads the summit there as the bed's level (bake/verify.py under_bed). Undo: drop this summit and bake again.",
+			"author": "P1.8 land-shapes session (on the coordinator's brief)",
+			"made": "2026-11-07",
+			"request": "FEAT.137"
+		},
+		{
+			"id": "LH.40",
+			"at": [
+				26.2,
+				-45.2
+			],
+			"height": 78.0,
+			"radius": 2.4,
+			"reason": "The land behind the gate of the Dwarven Halls (Marble Staircase 86, west of 86 at cells 26..31,-50..-40: all the halls' instance rooms, no world room) stood as one narrow wall (LH.4, LH.8-11 stand within 3 cells of x 30): the user, 2026-11-02, of the first look: \"mountains are too narrow on the west side, mountain south is still a sandy one\"; MAPEDIT.197: \"remove the valley to the west. Actually place nice mountains to the west going north and south and west, which accomodate the blue mountains entrance\"; MAPEDIT.177: \"Make the high enough also mountain looking, with points and sharp edges\". The west mass behind LH.4/LH.11: the ridge as deep as it is high, so the gate stands in a range and not before a wall. Shows only after the next release bake; height and place are an estimate, tuned at the user's look. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-11-07",
+			"request": "MAPEDIT.162"
+		},
+		{
+			"id": "LH.41",
+			"at": [
+				27.6,
+				-48.4
+			],
+			"height": 70.0,
+			"radius": 2.0,
+			"reason": "The land behind the gate of the Dwarven Halls (Marble Staircase 86, west of 86 at cells 26..31,-50..-40: all the halls' instance rooms, no world room) stood as one narrow wall (LH.4, LH.8-11 stand within 3 cells of x 30): the user, 2026-11-02, of the first look: \"mountains are too narrow on the west side, mountain south is still a sandy one\"; MAPEDIT.197: \"remove the valley to the west. Actually place nice mountains to the west going north and south and west, which accomodate the blue mountains entrance\"; MAPEDIT.177: \"Make the high enough also mountain looking, with points and sharp edges\". The south flank, round the south of the gate (86 and the walkway stand at 49.8, the flank about 20 over them): the mountain south of the gate is rock and not the foothills' sand. Shows only after the next release bake. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-11-07",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.42",
+			"at": [
+				27.6,
+				-41.4
+			],
+			"height": 74.0,
+			"radius": 2.0,
+			"reason": "The land behind the gate of the Dwarven Halls (Marble Staircase 86, west of 86 at cells 26..31,-50..-40: all the halls' instance rooms, no world room) stood as one narrow wall (LH.4, LH.8-11 stand within 3 cells of x 30): the user, 2026-11-02, of the first look: \"mountains are too narrow on the west side, mountain south is still a sandy one\"; MAPEDIT.197: \"remove the valley to the west. Actually place nice mountains to the west going north and south and west, which accomodate the blue mountains entrance\"; MAPEDIT.177: \"Make the high enough also mountain looking, with points and sharp edges\". The north-west flank, a point between the west mass and the mountains north of the Nan Duin (LH.10 at 30.2,-40.6, 64..77 at 30..36,-41..-38): the join to the mountains to the north. Shows only after the next release bake. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-11-07",
+			"request": "MAPEDIT.177"
+		},
+		{
+			"id": "LH.43",
+			"at": [
+				23.8,
+				-47.2
+			],
+			"height": 62.0,
+			"radius": 2.8,
+			"reason": "The land behind the gate of the Dwarven Halls (Marble Staircase 86, west of 86 at cells 26..31,-50..-40: all the halls' instance rooms, no world room) stood as one narrow wall (LH.4, LH.8-11 stand within 3 cells of x 30): the user, 2026-11-02, of the first look: \"mountains are too narrow on the west side, mountain south is still a sandy one\"; MAPEDIT.197: \"remove the valley to the west. Actually place nice mountains to the west going north and south and west, which accomodate the blue mountains entrance\"; MAPEDIT.177: \"Make the high enough also mountain looking, with points and sharp edges\". Far south-west, lower than the mass in front of it, so the range falls away west of the gate and the valley is not left open there. Shows only after the next release bake. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-11-07",
+			"request": "MAPEDIT.197"
+		},
+		{
+			"id": "LH.44",
+			"at": [
+				23.8,
+				-42.6
+			],
+			"height": 66.0,
+			"radius": 2.8,
+			"reason": "The land behind the gate of the Dwarven Halls (Marble Staircase 86, west of 86 at cells 26..31,-50..-40: all the halls' instance rooms, no world room) stood as one narrow wall (LH.4, LH.8-11 stand within 3 cells of x 30): the user, 2026-11-02, of the first look: \"mountains are too narrow on the west side, mountain south is still a sandy one\"; MAPEDIT.197: \"remove the valley to the west. Actually place nice mountains to the west going north and south and west, which accomodate the blue mountains entrance\"; MAPEDIT.177: \"Make the high enough also mountain looking, with points and sharp edges\". Far north-west, the same: the range goes on north and west behind the gate. Shows only after the next release bake. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-11-07",
+			"request": "MAPEDIT.197"
+		},
+		{
+			"id": "LH.45",
+			"at": [
+				233.0,
+				-66.0
+			],
+			"height": 10.0,
+			"radius": 1.0,
+			"steep": {
+				"toward": 270.0,
+				"radius": 0.6
+			},
+			"reason": "MAPEDIT.655 (the user, 2026-11-13, at A Dusty Path 3479: \"north is very likely still high scarp\"): the cell north of 3479 (233,-66) has no room; the scarp's plateau runs on there from Top of Scarp 4311 (232,-66, \"Running from east to west, this scarp overlooks a depression\") west of it. The land there is raised to the plateau's height (about 10, where HS.659 puts 4311 over the trail), steepest on its south side over the path (floor 4.5 today). Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.655"
+		},
+		{
+			"id": "LH.46",
+			"at": [
+				236.0,
+				-65.0
+			],
+			"height": 12.0,
+			"radius": 1.0,
+			"reason": "MAPEDIT.667 (the user, 2026-11-13, at A Trail along the Hills 4920: \"the empty space to the current 1W and 2W should be hills\"): the empty cell one west of 4920 (236,-65), between A Large Tree on Top of a Hill 4925 to the north and A Trail near the River 115022's old cell to the south, is a hill: land raised to about 12, a little under the tree's hill (4925, raised by HS.660-662), with a rounded skirt down to the rooms round it. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.667"
+		},
+		{
+			"id": "LH.47",
+			"at": [
+				235.0,
+				-65.0
+			],
+			"height": 11.0,
+			"radius": 1.0,
+			"reason": "MAPEDIT.667 (the user, 2026-11-13, at A Trail along the Hills 4920: \"the empty space to the current 1W and 2W should be hills\"): the empty cell two west of 4920 (235,-65), south of Trail around the Hills 101323 (\"This land is just full of hills and nothing else\"), is a hill too: land raised to about 11, with a rounded skirt down to the rooms round it (A Lost Trail 17752 west of it keeps its floor). Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.667"
+		},
+		{
+			"id": "LH.48",
+			"at": [
+				233.0,
+				-83.4
+			],
+			"height": 2.4,
+			"radius": 1.3,
+			"reason": "MAPEDIT.673 (the user, 2026-11-13, at On Top of a Hill 4470: \"this does not seem like TOP of the hill, the hill somehow continues south and south east. Fix\"): the empty cell south of 4470 (233,-83) is the hill going on, a little under the top (4470 stands about 3.0, its neighbours 1.3-1.9): land raised to about 2.4 with a rounded skirt down to the rooms round it (the crypt room 4599 east of it keeps its floor). Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.673"
+		},
+		{
+			"id": "LH.49",
+			"at": [
+				234.5,
+				-84.6
+			],
+			"height": 1.5,
+			"radius": 1.4,
+			"reason": "MAPEDIT.673 (the user, 2026-11-13, at On Top of a Hill 4470: \"this does not seem like TOP of the hill, the hill somehow continues south and south east. Fix\"): the empty land south-east of 4470 (cells 234-235, -85/-84, south of the Citadel crypts) is the hill running on, lower than the cell south of the top: raised to about 1.5. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.673"
+		},
+		{
+			"id": "LH.50",
+			"at": [
+				232.0,
+				-83.4
+			],
+			"height": 2.0,
+			"radius": 1.2,
+			"reason": "MAPEDIT.675 (the user, 2026-11-13, at South Downs 104177: \"i guess this whole souther line are hills\"): the empty cell south of 104177 (232,-83), the first of the southern line: hills as the room itself (104177 stands about 1.85), raised to about 2.0. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.675"
+		},
+		{
+			"id": "LH.51",
+			"at": [
+				230.5,
+				-83.4
+			],
+			"height": 1.6,
+			"radius": 1.2,
+			"reason": "MAPEDIT.675 (the user, 2026-11-13, at South Downs 104177: \"i guess this whole souther line are hills\"): the empty cell south of 104177 and 104176 (230-231,-83): \"The grass-covered hills of the South Downs rise on all sides\" (104177): raised to about 1.6, between the cells either side. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.675"
+		},
+		{
+			"id": "LH.52",
+			"at": [
+				229.0,
+				-83.5
+			],
+			"height": 1.5,
+			"radius": 1.2,
+			"reason": "MAPEDIT.676 (the user, 2026-11-13, at South Downs 104174: \"Mmm, hills runs to the west and south form here\"): 104174 stands at 1.33 with its south room 111250 a cavern (228,-83); the empty cell south-east of it (229,-83) is the same low ridge (\"the hills rise up and form a low ridge that runs north and south\") carrying on: raised to about 1.5. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.676"
+		},
+		{
+			"id": "LH.53",
+			"at": [
+				230.0,
+				-84.6
+			],
+			"height": 1.0,
+			"radius": 1.5,
+			"reason": "MAPEDIT.676 (the user, 2026-11-13, at South Downs 104174: \"Mmm, hills runs to the west and south form here\"): the empty land two cells south of the southern line (cells 229-230, -85/-84): the hills fall away but go on, raised to about 1.0, so the hill does not end at the line. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.676"
+		},
+		{
+			"id": "LH.54",
+			"at": [
+				232.5,
+				-84.7
+			],
+			"height": 1.3,
+			"radius": 1.5,
+			"reason": "MAPEDIT.675 (the user, 2026-11-13, at South Downs 104177: \"i guess this whole souther line are hills\"): the empty land south of the southern line (cells 232-233, -85/-84), the hills run on south behind it: raised to about 1.3. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.675"
+		},
+		{
+			"id": "LH.55",
+			"at": [
+				237.0,
+				-82.3
+			],
+			"height": 1.6,
+			"radius": 1.3,
+			"reason": "MAPEDIT.670 (the user, 2026-11-13, at The South Downs 4580: \"all this rooms, named south downs, seems to be sandy dunes\"). The words of 4578-4580, 4595, 99417-99418 say sandy \"hillplains\" and \"somewhat sandy and hilly\"; the ground colour stays the words' (sand), the land goes hilly: the empty cells south of the Wastelands (237,-82), land raised to about 1.6 over the rooms' 1.1. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.670"
+		},
+		{
+			"id": "LH.56",
+			"at": [
+				239.0,
+				-82.4
+			],
+			"height": 1.8,
+			"radius": 1.3,
+			"reason": "MAPEDIT.670 (the user, 2026-11-13, at The South Downs 4580: \"all this rooms, named south downs, seems to be sandy dunes\"). The words of 4578-4580, 4595, 99417-99418 say sandy \"hillplains\" and \"somewhat sandy and hilly\"; the ground colour stays the words' (sand), the land goes hilly: the empty cells south of 4579 and 4580 (239,-82), raised to about 1.8: \"the downs continue\" south as hills rather than a flat sand plain. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.670"
+		},
+		{
+			"id": "LH.57",
+			"at": [
+				241.0,
+				-82.4
+			],
+			"height": 1.6,
+			"radius": 1.3,
+			"reason": "MAPEDIT.670 (the user, 2026-11-13, at The South Downs 4580: \"all this rooms, named south downs, seems to be sandy dunes\"). The words of 4578-4580, 4595, 99417-99418 say sandy \"hillplains\" and \"somewhat sandy and hilly\"; the ground colour stays the words' (sand), the land goes hilly: the empty cells south of 99418 and 99417 (241-242,-82), \"hilly, sandy plains stretch out to the west\": raised to about 1.6. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.670"
+		},
+		{
+			"id": "LH.58",
+			"at": [
+				238.0,
+				-83.8
+			],
+			"height": 1.2,
+			"radius": 1.7,
+			"reason": "MAPEDIT.670 (the user, 2026-11-13, at The South Downs 4580: \"all this rooms, named south downs, seems to be sandy dunes\"). The words of 4578-4580, 4595, 99417-99418 say sandy \"hillplains\" and \"somewhat sandy and hilly\"; the ground colour stays the words' (sand), the land goes hilly: a second, lower swell further south (cells 237-239, -84/-83) so the rise is a hill and not one dune ridge: about 1.2. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.670"
+		},
+		{
+			"id": "LH.59",
+			"at": [
+				241.0,
+				-83.8
+			],
+			"height": 1.1,
+			"radius": 1.7,
+			"reason": "MAPEDIT.670 (the user, 2026-11-13, at The South Downs 4580: \"all this rooms, named south downs, seems to be sandy dunes\"). The words of 4578-4580, 4595, 99417-99418 say sandy \"hillplains\" and \"somewhat sandy and hilly\"; the ground colour stays the words' (sand), the land goes hilly: the same further south-east (cells 240-242, -84/-83): about 1.1. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.670"
+		},
+		{
+			"id": "LH.60",
+			"at": [
+				244.5,
+				-78.2
+			],
+			"height": 2.0,
+			"radius": 1.3,
+			"reason": "MAPEDIT.680 (the user, 2026-11-13, at The High Path 4634: \"do not leave this whole patch to the north fully empty north, west, north east - place a forest, or more hills - do something about the space\"). The High Path's words: \"on the top of the hills ... You guess the hills must continue to the north\". Hills, not forest, as nothing draws forest land where no room is (the forest rooms 4636, 4637, 5376, 5377 keep their trees); land raised to about 2.0 over the empty cells north-west of 4634 (243-245,-78), 4634 standing about 1.4. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.680"
+		},
+		{
+			"id": "LH.61",
+			"at": [
+				246.0,
+				-77.5
+			],
+			"height": 2.2,
+			"radius": 1.2,
+			"reason": "MAPEDIT.680 (the user, 2026-11-13, at The High Path 4634: \"do not leave this whole patch to the north fully empty north, west, north east - place a forest, or more hills - do something about the space\"). The High Path's words: \"on the top of the hills ... You guess the hills must continue to the north\". Hills, not forest, as nothing draws forest land where no room is (the forest rooms 4636, 4637, 5376, 5377 keep their trees); land raised to about 2.2 over the empty cells straight north of 4634 (246,-78/-77). Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.680"
+		},
+		{
+			"id": "LH.62",
+			"at": [
+				249.5,
+				-76.5
+			],
+			"height": 2.3,
+			"radius": 1.7,
+			"reason": "MAPEDIT.680 (the user, 2026-11-13, at The High Path 4634: \"do not leave this whole patch to the north fully empty north, west, north east - place a forest, or more hills - do something about the space\"). The High Path's words: \"on the top of the hills ... You guess the hills must continue to the north\". Hills, not forest, as nothing draws forest land where no room is (the forest rooms 4636, 4637, 5376, 5377 keep their trees); land raised to about 2.3 over the empty block north-east of 4634 (248-251,-77/-76), the largest hole. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.680"
+		},
+		{
+			"id": "LH.63",
+			"at": [
+				246.5,
+				-75.0
+			],
+			"height": 1.9,
+			"radius": 1.4,
+			"reason": "MAPEDIT.680 (the user, 2026-11-13, at The High Path 4634: \"do not leave this whole patch to the north fully empty north, west, north east - place a forest, or more hills - do something about the space\"). The High Path's words: \"on the top of the hills ... You guess the hills must continue to the north\". Hills, not forest, as nothing draws forest land where no room is (the forest rooms 4636, 4637, 5376, 5377 keep their trees); land raised to about 1.9 over the empty cells further north (246-248,-75), above the tunnel rooms. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.680"
+		},
+		{
+			"id": "LH.64",
+			"at": [
+				244.5,
+				-73.8
+			],
+			"height": 1.6,
+			"radius": 1.5,
+			"reason": "MAPEDIT.680 (the user, 2026-11-13, at The High Path 4634: \"do not leave this whole patch to the north fully empty north, west, north east - place a forest, or more hills - do something about the space\"). The High Path's words: \"on the top of the hills ... You guess the hills must continue to the north\". Hills, not forest, as nothing draws forest land where no room is (the forest rooms 4636, 4637, 5376, 5377 keep their trees); land raised to about 1.6 over the empty cells in the north-west (243-246,-74), where the patch ends in the fields. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit worker (MAPEDIT batch 4, Old East Road)",
+			"made": "2026-11-14",
+			"request": "MAPEDIT.680"
+		},
+		{
+			"id": "LH.65",
+			"at": [
+				313.0,
+				-182.55
+			],
+			"height": 1.5,
+			"radius": 0.7,
+			"reason": "MAPEDIT.574 (the user, 2026-11-16, acceptance of Deep in the Mist 12836: \"The cave 1s states this is a HIllside cave. There got to be a hill, at least small one in the northern room i guess.\"): a small hill on the south edge of Deep in the Mist 12836 (313,-182), where its way south into Large Cave in a Hillside 96163 is drawn (the portal at 313,-182.28), toward the valley walls of Cultivated Valley 12837 (\"the small protection from the elements given by the valley walls\"), so the cave mouth has a hillside to sit in. Rooms are stamped after a summit, so the rise shows between the rooms' bands. Shows only after the next bake. Undo: drop this summit.",
+			"author": "pack-1119 helper B (laptop)",
+			"made": "2026-11-19",
+			"request": "MAPEDIT.574"
+		},
+		{
+			"id": "LH.67",
+			"at": [
+				325.0,
+				-74.4
+			],
+			"height": 6.5,
+			"radius": 1.1,
+			"reason": "Height 6.5: the 10.0 first asked baked to 6.65 (package s1201d verify; the land round a radius-1.1 hill holds no more), so the line states what the land holds. MAPEDIT.1187 and 1184 (the user, 2026-11-25, at On the Ridge of Hills 5718: \"and west exit hier may as well be covered by the chapel side. Chapel should be on a hill! similar to thw one w s, it should be one and the same hill\"; at Forest by the Temple Wall 103154: \"the chapel may be well higher and stand in the actual room east.\"): one hill under the east priest's temple, whose front model stands in the free cell 325,-74 (space:the-last-bridge-fortress, front mume:4403180 east), joined with the hill of Among the Ruins 5705 south of it (325,-75, floor about 8.5, \"A stone building, which had probably once been a castle or a temple, rises to the north of you\"): the summit on the cell's south half, 10 high, a cell and a tenth across, so the temple stands raised over Forest by the Temple Wall (about 4.8, \"Dark pines and firs climb up the steep slope to the wall of the ancient half-ruined temple on the hill to the east\") and its side covers 5718's closed west side (5703: \"To the south an almost vertical side of a hill rises\"). Rooms are stamped after a summit and keep their floors. Shows only after the next bake. Undo: drop this summit.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.1187"
+		}
+	],
+	"lakes": [
+		{
+			"id": "LK.1",
+			"rooms": [
+				"8487",
+				"8488",
+				"8489"
+			],
+			"shore": [
+				"8490"
+			],
+			"step": 2.0,
+			"request": "MAPEDIT.52",
+			"author": "the user, 2026-10-17 (review 22)",
+			"made": "2026-10-17",
+			"reason": "the user, 2026-10-17: \"The added artificial river is much higher than the lake behind it. Lake should be part of the river system, it should be the beginning of the river. Raise lake as high as it goes (depending on its neighbours; down exits from trails, it has to be a valley after all) and then drop down the river as deep into the valley, sort of canyon, as possible.\" The level is the lowest floor of the rooms that touch the lake less 2.0; the shore room 8490 a quarter unit and more above."
+		}
+	],
+	"open_water_sides": {
+		"104356": [
+			"west"
+		],
+		"104359": [
+			"north"
+		],
+		"6969": [
+			"east"
+		]
+	},
+	"open_water_sides_reason": "the user, 2026-10-17, decision D3: an inland open-water side kind so 104356 (west side) and 104359 (north side) open onto the new Lhun-mouth water; the sea's own list is sea_sides_hand.json (104361-104363 west sides). 6969 Rapids in the River Bruinen, east (FIX.308, the user, 2026-10-30, of the river round Rivendell: \"rooms are often looking like they are disconnected lakes\"; \"Dig into the pool\"): the River Bruinen leaves Rivendell's valley (space:rivendell-2's tile over (386,-76)..(387,-76); in the game 20660 Small Rapids west to 6969) through this room's east side, which has no exit on the map, so the bake banked it a storey high (14.7 against the water's 10.5) and 6969 stood as a walled pool beside the valley.",
+	"ridges": [
+		{
+			"id": "LH.R2",
+			"rooms": [
+				"5558"
+			],
+			"toward": 180.0,
+			"cells": 1.0,
+			"grade": 0.2,
+			"reason": "MAPEDIT.23, the user, 2026-10-25, at 5558 On a Ridge: \"mapedit 23. It is still too low and the exit south should be this lip like drop or at least obvious that there is no exit.\" On a Ridge's words: \"This ridge continues both to the east and west\": the ridge's land runs on west of it into the empty cell (312,-75) at its floor, falling gently (0.2 a unit), not down to the plains at once; east it runs on as Ridge 5572 (HS.41). No room's cell is crossed (the reason LH.R1 went). Undo: drop this ridge.",
+			"author": "the user",
+			"made": "2026-10-25",
+			"request": "MAPEDIT.23"
+		}
+	],
+	"ridges_reason": "LH.R1 (D1, the Deep Valley's ridge, crest 126 three cells west of 7855, 7856, 7844, 7854, 7847) is out (review worker, 2026-10-17): every cell west of the rim holds a room, so the crest stood inside their cells over their floors: the map's worst fins (7823 33.7, 7826 18.8, 7842 16.8, 7844 16.4, 7856 14.9, 7822 14.6, 7821 12.2, 7855 8.1). The user's \"west rim raised to the full +20\" is now the rim rooms' floors (HS.5-HS.7, which a hand statement's wider move cap lets the story hold); \"the land behind it\" is the walked slope from the rim down to 7855, 7844 and 7853.",
+	"rock_edges": [
+		{
+			"id": "LE.1",
+			"room": "101929",
+			"sheer": "south",
+			"gentle": "north",
+			"reason": "the user, 2026-10-25, at 101929 Top of a Huge Boulder: \"Make the edges steeper. rather - make the southers edge steeper and the norther one more approachable.\"",
+			"author": "the user",
+			"made": "2026-10-25",
+			"request": "FEAT.91",
+			"undo": "delete this entry (LE.1) from rock_edges and bake again"
+		}
+	],
+	"rock_edges_reason": "the hand's edges of a word-rock (tools/planes_faces.py rock_edge_shape()): toward `sheer` the flank falls nearer, as a face; toward `gentle` it reaches further out as a slope one can climb",
+	"horns": [
+		{
+			"id": "LH.H1",
+			"name": "Caradhras, the Redhorn",
+			"at": [
+				378.5,
+				-147.5
+			],
+			"height": 200.0,
+			"reach": 5.5,
+			"rock": "red",
+			"face_angle": 66.0,
+			"faces": {
+				"south": 74.0
+			},
+			"aretes": [
+				{
+					"name": "SE",
+					"toward": 336.8,
+					"points": [
+						[
+							378.5,
+							-147.5,
+							200.0
+						],
+						[
+							380.6,
+							-148.4,
+							168.0
+						],
+						[
+							381.6,
+							-150.0,
+							140.0
+						],
+						[
+							381.0,
+							-152.0,
+							null
+						]
+					],
+					"ends_on": 15270,
+					"why": "Down to the pass: the rib east of 15266 (\"The slope eastward is unpassable\") and west of 15268 (\"The mountain face to the west is far too sheer\"), its tail crossed by the road at 15270 (\"Curving eastward over a ridge trailing down the mountain, the path rises only for a moment\"): the notch at 15270 is the road floor."
+				},
+				{
+					"name": "SW",
+					"toward": 210.3,
+					"points": [
+						[
+							378.5,
+							-147.5,
+							200.0
+						],
+						[
+							377.3,
+							-148.2,
+							160.0
+						],
+						[
+							376.2,
+							-148.8,
+							135.0
+						],
+						[
+							374.0,
+							-150.0,
+							null
+						]
+					],
+					"ends_on": 15247,
+					"why": "Over 15279 Mountain Trail to the pass road at 15247: the user, 2026-11-01, \"north and west walls of 15279 must already be Caradhras rising\", and 2026-11-12, the tops north and west of 15279 at most half as high over its floor as the old cones LH.12/LH.13 made them: a knife edge falling steeply from the summit to a low shoulder north-west of 15279.",
+					"knees": [
+						{
+							"at_point": 2,
+							"why": "the low shoulder north-west of 15279 (the user, 2026-11-12: half the rise LH.12/LH.13 had), where the edge flattens toward the road at 15247"
+						}
+					]
+				},
+				{
+					"name": "NW",
+					"toward": 115.3,
+					"points": [
+						[
+							378.5,
+							-147.5,
+							200.0
+						],
+						[
+							377.6,
+							-145.6,
+							168.0
+						],
+						[
+							375.0,
+							-144.0,
+							null
+						]
+					],
+					"ends_on": 119156,
+					"why": "To A Mountain Ridge 119156 (drawn at 375,-144 by MAPEDIT.140), \"The end of a path on a windy ridge\": the west trail (15235, 119153-119156) climbs onto its foot."
+				},
+				{
+					"name": "E",
+					"toward": 26.6,
+					"points": [
+						[
+							378.5,
+							-147.5,
+							200.0
+						],
+						[
+							380.9,
+							-146.3,
+							170.0
+						],
+						[
+							383.0,
+							-147.0,
+							140.0
+						],
+						[
+							384.0,
+							-147.0,
+							null
+						]
+					],
+					"ends_on": 15331,
+					"why": "To A Mountain Ridgeline 15331 through 16484, both \"A Mountain Ridgeline\" (\"A writhing, treacherous ridgeline with no safe foothold\"): the compiled crest 16483-15331-16484 is this edge's foot."
+				}
+			],
+			"pass_top": {
+				"room": 15266,
+				"seat": "shelf",
+				"crossing": 15270,
+				"why": "Fable R10 (2026-11-12): at 15266 the land rises north (\"the north might be attainable ... foot- and hand-holds\") and east (\"unpassable\") only, and falls west to the bridge 15265 and steeply south (\"in both directions the path descends\"): a shelf at the foot of the SE arete's west face, not a cut and not a crest. The arete's tail crosses the road at 15270 as a low notch. land_crest.py compiles the same seat from the words."
+			},
+			"beyond": [
+				{
+					"room": 16483,
+					"why": "A Mountain Summit (385,-147), 6.5 cells east, past the E arete's end: its own small top on the ridgeline, not a second head of Caradhras"
+				}
+			],
+			"checks": [
+				{
+					"kind": "one_summit",
+					"prominence": 5.0,
+					"why": "Fable R8: no other top with prominence over 5 in the reach beyond the declared knees"
+				},
+				{
+					"kind": "rise_at_most",
+					"room": 15279,
+					"cells": [
+						[
+							377.0,
+							-149.0
+						],
+						[
+							376.0,
+							-149.0
+						],
+						[
+							376.0,
+							-150.0
+						]
+					],
+					"rise": 27.5,
+					"why": "the user, 2026-11-12: \"The secondary peaks north and west of 15279 should be at least twice not tall compared to now. I mean the difference to the room 15279 height.\" On the shipped land with the cones (main 48f509adb) the cells north and north-west of 15279 rose 58.0 and 55.4 over its floor (LH.12 175 and LH.13 170 stood 61 and 56 over it): half is 27.5, at the cells north, north-west and west of it."
+				},
+				{
+					"kind": "land_at_least",
+					"cell": [
+						378.0,
+						-150.0
+					],
+					"height": 150.0,
+					"why": "LH.15/LH.16: the user, 2026-11-01, \"a door in the mountain\"; 15279: \"To the east you notice a sheer rock face\""
+				},
+				{
+					"kind": "slope_over_walk",
+					"room": 15264,
+					"side": "nw",
+					"why": "LH.14; 15264: \"the slope to the north-west remains much too steep to climb\"",
+					"over": "one cell, from the room middle toward its north-west corner: the land rises more than the hardest climb (bake.json heights.climb_max)"
+				},
+				{
+					"kind": "highest_road",
+					"room": 15266,
+					"why": "15266: \"This must be the highest point in the Redhorn Pass, for in both directions the path descends\"; the road is the pass chain whose top is this room (land_crest saddles, compiled beside the bake)"
+				}
+			],
+			"reason": "Caradhras as ONE horn (Fable R1, the user's reference refs/user-caradhras-ref.png: one pyramidal summit, knife-edge aretes, steep faces, lower shoulders): the six hand cones LH.3, LH.12-16 made a crenellated wall of six tops (storage-notes canyons/canyon-design-2026-11-12.md \"Why Caradhras has several peaks today\"). Data only in Ridges A; Ridges B lays it, Ridges C deleted the six cones it replaced. Moved 2026-11-12 (the user, looking at the cones: \"The west of 15279 is not correct. Move the peak labeled Caradhras like one room west, max two rooms. And 1 room south. There should be the peak. The rest of the mountain should look like on the image i pasted. The secondary peaks north and west of 15279 should be at least twice not tall compared to now. I mean the difference to the room 15279 height.\"): the summit one cell west and one south, from (379.5, -146.5) to (378.5, -147.5); the aretes re-aimed from it to the same ends (the reach 5 to 5.5, so the E arete still runs to 15331); the SW arete's shoulder lowered from 175/170 to 160/135; the 2026-11-01 wish for land at least 150 west and north of 15279 dropped. Undo: at (379.5, -146.5), the aretes' and checks' rows as of commit ed37f71e2.",
+			"author": "FEAT.227 Ridges A worker (Opus), 2026-11-12, from the room words and the hand summits; Fable R1-R3, R10",
+			"made": "2026-11-12",
+			"request": "FEAT.227"
+		},
+		{
+			"id": "LH.H2",
+			"name": "Celebdil, the Silvertine (Zirakzigil)",
+			"at": [
+				377.0,
+				-158.0
+			],
+			"height": 190.0,
+			"reach": 4.5,
+			"rock": "grey",
+			"face_angle": 66.0,
+			"faces": {
+				"north": 72.0,
+				"east": 74.0
+			},
+			"aretes": [
+				{
+					"name": "N",
+					"toward": 63.4,
+					"points": [
+						[
+							377.0,
+							-158.0,
+							190.0
+						],
+						[
+							378.2,
+							-155.6,
+							160.0
+						],
+						[
+							379.4,
+							-153.2,
+							128.0
+						],
+						[
+							380.0,
+							-152.0,
+							null
+						]
+					],
+					"ends_on": 15261,
+					"why": "North to the Redhorn road's head at 15261: \"The plains fall away all at once in all other directions as it comes to a head and curves away\" (a spur end the road climbs onto); 15277: \"to the south you note another great mountain, the Celebdil\"."
+				},
+				{
+					"name": "WSW",
+					"toward": 196.7,
+					"points": [
+						[
+							377.0,
+							-158.0,
+							190.0
+						],
+						[
+							373.0,
+							-159.2,
+							165.0
+						],
+						[
+							369.0,
+							-160.8,
+							140.0
+						],
+						[
+							366.5,
+							-161.5,
+							132.0
+						],
+						[
+							364.0,
+							-162.0,
+							null
+						]
+					],
+					"ends_on": 14960,
+					"why": "Down to the Icy Ledge 14960 (drawn at 364,-162): \"High on the shoulder of a spur of Celebdil\"; 14958 \"high on the slopes of Celebdil\", 14739 \"climbing high onto the back of Celebdil\".",
+					"knees": [
+						{
+							"at_point": 3,
+							"why": "the spur's shoulder above the Icy Ledge 14960"
+						}
+					]
+				},
+				{
+					"name": "SE",
+					"toward": 320.2,
+					"points": [
+						[
+							377.0,
+							-158.0,
+							190.0
+						],
+						[
+							380.0,
+							-160.5,
+							150.0
+						],
+						[
+							383.0,
+							-163.0,
+							null
+						]
+					],
+					"ends_on": 16337,
+					"why": "To Atop a Plateau 16337: \"The western end of a high narrow plateau, a mighty cliff to the south\"."
+				}
+			],
+			"seat": {
+				"at": [
+					377.0,
+					-158.7
+				],
+				"radius": 1.0,
+				"height": 190.0,
+				"rooms": [
+					38005,
+					38004
+				],
+				"why": "Durin's Tower: in MUME, Upon the Peak of Zirakzigil 38005 (\"The snowy summit of Zirakzigil above the clouds, Durin's Tower to the south\") is drawn on this cell (layout_hand mume:1829749) and Durin's Tower 38004 (\"Carved from the living rock of Zirakzigil\") stands south of it (space:durin-s-tower, portal at 377,-159), entered from Moria by the top of the Endless Stair (38003, 38235, 38236, 38922-38941, Beneath the Tower 38942): a small flat top for the snow plain and the tower, not a bare point. FIX.627 (2026-11-24): Durin's Tower is now a room of the world on its own cell south of the peak (377,-159), drawn as the tower's model, so the flat top, the most a seat may be (1.0 cells round), is centred 0.7 cells south of the peak: it holds the tower's whole cell and its edges and the peak room's floor, whose north edge lies 0.2 cells past its rim (at 0.8 round the peak the tower's cell stood on a plate 26 units over the falling land beside it)."
+			},
+			"beyond": [
+				{
+					"room": 16513,
+					"why": "A Towering Summit (382,-158), 5 cells east: \"far from being the highest of the Misty Mountains, much shorter in stature than the Redhorn, Silvertine or Cloudyhead\": its own lesser peak, outside the reach"
+				},
+				{
+					"room": 16250,
+					"why": "The Jagged Ridge 16250-16251, 16494-16495 (a compiled crest of its own) stands across the dale from the east face: 16250 \"Directly across the dale the steep slopes of Celebdil rear up above you, their craggy faces hemming in the valley below\"; it is no arete of the horn"
+				}
+			],
+			"checks": [
+				{
+					"kind": "one_summit",
+					"prominence": 5.0,
+					"why": "Fable R8"
+				},
+				{
+					"kind": "seat_flat",
+					"within": 0.8,
+					"why": "the tower and the peak room stand on one flat top"
+				}
+			],
+			"reason": "The user, 2026-11-12, on horns for Celebdil and Fanuidhol too: \"If possible, that would be very much welcome\". Celebdil has no hand cone; its summit is the cell the hand already gave Upon the Peak of Zirakzigil. Lower than Caradhras (16448: \"Caradhras, whose towering peak ranks tallest among these mountains\"). Data only in Ridges A.",
+			"author": "FEAT.227 Ridges A worker (Opus), 2026-11-12, from the room words and the hand summits; Fable R1-R3, R10",
+			"made": "2026-11-12",
+			"request": "FEAT.227"
+		},
+		{
+			"id": "LH.H3",
+			"name": "Fanuidhol, Cloudyhead",
+			"at": [
+				398.0,
+				-147.0
+			],
+			"height": 185.0,
+			"reach": 4.5,
+			"rock": "grey",
+			"face_angle": 66.0,
+			"faces": {
+				"south": 76.0
+			},
+			"aretes": [
+				{
+					"name": "SW",
+					"toward": 221.3,
+					"points": [
+						[
+							398.0,
+							-147.0,
+							185.0
+						],
+						[
+							395.5,
+							-149.2,
+							150.0
+						],
+						[
+							393.0,
+							-151.2,
+							110.0
+						],
+						[
+							392.0,
+							-152.0,
+							null
+						]
+					],
+					"ends_on": 16461,
+					"why": "The arm down to Mirrormere's north-east shore by A Wild Meadow 16461: 16466 \"the lake narrows, reaching between mountain on the east and rocky shore to the west\"; 16469 the dale \"cradled between the arms of Caradhras and Fanuidhol\"."
+				},
+				{
+					"name": "W",
+					"toward": 172.4,
+					"points": [
+						[
+							398.0,
+							-147.0,
+							185.0
+						],
+						[
+							395.0,
+							-146.6,
+							150.0
+						],
+						[
+							391.0,
+							-146.0,
+							null
+						]
+					],
+					"ends_on": 16454,
+					"why": "West to the Naragul's source 16454 under Caradhras's knife spurs (16455 \"A knife-sharp spur of rock on Caradhras\"): 16448 \"Northwards stands proud Caradhras ... Beside him, to the east, glitters the summit of Fanuidhol\"."
+				},
+				{
+					"name": "SE",
+					"toward": 320.2,
+					"points": [
+						[
+							398.0,
+							-147.0,
+							185.0
+						],
+						[
+							401.0,
+							-149.5,
+							150.0
+						],
+						[
+							404.0,
+							-152.0,
+							110.0
+						]
+					],
+					"ends_on": null,
+					"why": "Toward the Silverlode, roomless: 21579 (Lorien) \"Fanuidhol stands out in the distance, the tall white spur jutting into the clouds\"."
+				}
+			],
+			"beyond": [],
+			"checks": [
+				{
+					"kind": "one_summit",
+					"prominence": 5.0,
+					"why": "Fable R8"
+				}
+			],
+			"reason": "The user, 2026-11-12: \"If possible, that would be very much welcome\". No hand cone and no room on it: its summit placed from the words round it, north of 110751 (\"The land slopes upward to the north, first gradually, then becoming a sheer slope thrusting upwards towards great Fanuidhol\") and 110752 (\"Fanuidhol ... blotting the northern horizon\"), north-east of 16352 (\"to the northeast Fanuidhol is the dominant feature\") and east of Caradhras (16448). The least certain of the three: the place may move on the user's look. Data only in Ridges A.",
+			"author": "FEAT.227 Ridges A worker (Opus), 2026-11-12, from the room words and the hand summits; Fable R1-R3, R10",
+			"made": "2026-11-12",
+			"request": "FEAT.227"
+		}
+	],
+	"not_canyon": [
+		{
+			"id": "NC.1",
+			"room": "15267",
+			"reason": "The Redhorn Pass 15267 (\"Onward through a deep cleft in the mountains ... Sheer cliffs stand to either side ... To the east the path begins a sharp descent, whilst bending southward it can only climb\") is a cleft on the ledge road (HS.42), not a canyon to sink: the land reading made it a one-room ravine (depth 7.8, walls n and w), its north side faces A Kennel 15285 of the old orc caves' instance (outside the solve), so the side counted free and the room sank its whole depth, 14.4 under 15268 (redhorn_pass_smoke, FIX.596). The pass road there falls 36.5 over 8 steps (15270 to 16493), each near the 4.6 a body walks, so only the solve can spread it: 15267 takes no sink. Its cliffs stay HS.42's faces (north and west up 12). The user, 2026-11-21: \"Yes, hand list\" (a hand exception, not a canyon rim rule). Undo: drop this entry and bake again.",
+			"author": "the user",
+			"made": "2026-11-21",
+			"request": "MAPEDIT.1146"
+		},
+		{
+			"id": "NC.2",
+			"room": "116013",
+			"reason": "MAPEDIT.959 (the user, 2026-11-18, at Musky Forest 111644: \"this room has mountain spike to the north. remove it. it even covers the exit n\"): the Wooded Gully 116013 (a \"V-shaped gully\", its own words) was a one-room canyon body (land_trench: member 116013, depth 5.98, wall s), whose wall stands inside 111644's cell (landform_field.canyon_pairs: 111644|116013); between that wall and the Hideous Den's door, which holds the land at 111644's floor along its north side, the 4b17 tile solve left a two-point peak 14.5 over the floor 9.6 (fine j 2058, i 7531-7533, the release snapshot 07-planes.tiles; neither the stand nor the door's band). A hand exception of one place: the gully is no canyon body; its side toward 111644 keeps the words' cliff as a plain face. fix/bumps-3, 2026-11-22. Undo: drop this entry and bake again.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.959"
+		}
+	],
+	"not_crest": [
+		{
+			"id": "NR.1",
+			"room": "8549",
+			"reason": "MAPEDIT.1307 (the user, 2026-11-29: the place had \"lots of cracks and crevices so there was almost no place to stand\"): On a Ridge 8549 is squeezed into On a Cliff 8546's cell as a 4-unit strip (MAPEDIT.1307); its words read a knife ridge (land_crest: faces falling on both hands at 74 degrees), which dug 27-unit holes at the strip's ends inside the cell. No crest room here: the cell is one ledge with low shelves (HS.776-778). Route A (the land faces read on the drawn layout) follows on its own branch. Undo: drop this row",
+			"author": "the user",
+			"made": "2026-11-29",
+			"request": "MAPEDIT.1307"
+		},
+		{
+			"id": "NR.2",
+			"room": "8548",
+			"reason": "MAPEDIT.1307 (the user, 2026-11-29: the place had \"lots of cracks and crevices so there was almost no place to stand\"): On the Edge 8548 is squeezed into On a Cliff 8546's cell as a 4-unit strip (MAPEDIT.1307); its words read a knife ridge (land_crest: faces falling on both hands at 74 degrees), which dug 27-unit holes at the strip's ends inside the cell. No crest room here: the cell is one ledge with low shelves (HS.776-778). Route A (the land faces read on the drawn layout) follows on its own branch. Undo: drop this row",
+			"author": "the user",
+			"made": "2026-11-29",
+			"request": "MAPEDIT.1307"
+		}
+	],
+	"walks": [
+		{
+			"id": "LW.3",
+			"rooms": [
+				"8442",
+				"8443"
+			],
+			"grade": 0.3,
+			"reason": "MAPEDIT.1011 (the user, 2026-11-18, at Broken Trail 8442: \"the exit west here is completelly broken. it takes a full everest climb to get westr\"): the road west from Broken Trail 8442 (floor 34.7 in the shipped bake) to Broken Trail 8443 (39.2), one trail through a col (\"This difficult trail winds through a rock-strewn col\"), walked at most 0.3 steep (the grade of LW.2, a modest trail slope; the words give no number) instead of over the land between. Undo: drop this walk",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.1011"
+		},
+		{
+			"id": "LW.1",
+			"rooms": [
+				"8536",
+				"8543"
+			],
+			"grade": 0.4,
+			"reason": "MAPEDIT.1303 (the user, 2026-11-29, of the way west from Pebbled Path 8536 up to On a Steep Slope 8543: \"I would not change the height of the room much, but instead change the slope of the exit going down to the lower room. Make it softer, sloppier.\"; first asked 2026-11-28: \"exit west could be slopier\"). The rooms keep their heights (8543 about 4.6 over 8536, the relief reading's); the way between them is walked at 0.4, a long gentle path instead of the rock step. Undo: delete this row",
+			"author": "the user",
+			"made": "2026-11-29",
+			"request": "MAPEDIT.1303"
+		},
+		{
+			"id": "LW.2",
+			"rooms": [
+				"15267",
+				"15268"
+			],
+			"grade": 0.3,
+			"reason": "MAPEDIT.991 (the user, 2026-11-18, at The Redhorn Pass 15267: \"the exit south needs to be quite a bit gentler, needs a ledge or something\"): the way south from The Redhorn Pass 15267 up to the next Redhorn Pass room 15268 (about 4.4 higher on the last bake) is walked at 0.3, a long gentle path along the pass instead of a step; the rooms keep their heights. Undo: delete this row",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.991"
+		}
+	]
+}

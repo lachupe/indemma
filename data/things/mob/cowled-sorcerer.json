@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wizard",
+   "basis": "stated",
+   "brief": "A lean man in long dark charcoal wool robes with a deep cowl hiding most of his face, plain cord belt, dark leather shoes, hands bare, one hand slightly raised, no staff, no jewellery, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_slash"
+   ],
+   "colours": [
+    "charcoal wool",
+    "near-black",
+    "ash grey",
+    "dull leather brown"
+   ],
+   "culture": "mannish",
+   "doubts": [
+    "Neither his people nor his allegiance is given, so the face and skin are left plain."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "cowled sorcerer",
+    "names": [
+     "A cowled sorcerer"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Wizard.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A cowled sorcerer, in dark robes, gestures when he sees you."
+    ]
+   },
+   "look": "A lean man of middle years under a deep cowl that shadows his face, in long dark robes belted with plain cord. Use the pack wizard body without a pointed hat, retinted to near-black wool and charcoal, with no staff ornament or gems. His bearing is watchful and stooped, and one hand is raised as if to gesture.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e4e917d36ff2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cowled sorcerer, in dark robes, gestures when he sees you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives dark robes and gesturing, and the wizard body matched by name already suits a robed caster. Only the hat and the colours need to change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cowled-sorcerer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cowled sorcerer"
+ }
+}

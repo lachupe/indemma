@@ -1,0 +1,515 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Session and protocol
+
+How the client talks to MUME through MMapper and what it makes of what comes back: the link and its packages, the
+Transcript, the Log and the Line rules on it, the fight's events and how the figures play them, the group and the
+followers, the client's own reads, the keepers' windows, and the rules that decide what a press may send.
+
+Terms are those of [CONTEXT.md](../../CONTEXT.md) (Transcript, Log, Line rule, Gag, Gag list, Highlight, Stub, Info
+sheet, Refusal, Command, Client command). The wire contract is
+[the MMapper frontend protocol spec](../specs/mmapper_frontend_protocol_spec.md); this page links its sections and does
+not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-client-engine.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `src/runtime/session/mume_link.gd`, `protocol.gd` | `MumeLink`: the parse, handshake, dispatch, the signals; `Protocol`: every package name |
+| `src/runtime/session/link_transport.gd`, `websocket_transport.gd`, `core_transport.gd`, `link_choice.gd` | The link's two transports (ADR 0170): the WebSocket to a separate MMapper, or MMapper's core in the game (`MumeCoreGodot`, `native/mumecore_godot/`) with its own TLS socket to MUME; `LinkChoice` picks one at start |
+| `src/runtime/session/xml_stream.gd`, `mmapper_probe.gd` | `XmlStream`: MUME's markup by category; `MmapperProbe`: does MMapper listen |
+| `src/runtime/session/transcript_filter.gd`, `quiet_read.gd`, `known_skills.gd`, `char_level_request.gd` | Descriptions left out of the Transcript; the client's own reads (`prac`, level) |
+| `src/runtime/session/important_log.gd`, `auto_commands.gd` | MMapper's ranked Log lines and rules; the Log line for each command the client sends itself |
+| `src/runtime/session/gags/` | `LineRuleList`, `GagRule`, `GagIndex`, `LineStart`, `HighlightList`, `HighlightRule`, `HighlightStyle`, `HighlightPulse`, `HighlightStarter` |
+| `native/gags/`, `native/gag_index.gdextension` | `NativeGagIndex`, the C++ matcher behind `LineRuleList` (the Highlights) |
+| `src/runtime/session/combat_feed.gd` | `CombatFeed`: `MMapper.Combat.Event` routed to typed signals |
+| `src/runtime/world/combat_director.gd` | `CombatDirector`: the fight on the figures; helpers `combat_blows.gd`, `combat_states.gd`, `combat_group.gd`, `combat_targets.gd` (the nameplates' labels), `combat_tethers.gd`, `combat_camera.gd`, `cast_ring.gd`; `TargetState` (`target_state.gd`, `combat.targets`) owns the pick (`selected`, `own_pick`, `lost`), the opponent and the target's words, and is what the HUD binds instead of the director (lint `hud_director`: 0) |
+| `src/runtime/session/group_state.gd`, `followers_state.gd`, `src/runtime/hud/order_bar.gd`, `group_calls.gd` | The group from GMCP; followers as one list; their orders (keys: plain `order $follower ...` bindings); the calls |
+| `src/runtime/features/collector.gd`, `examine_capture.gd`, `exit_database.gd`, `item_database.gd` | The collector, the shared reply capture, the exit and item stores |
+| `src/runtime/session/social_matcher.gd`, `social_feed.gd`, `social_director.gd`, `src/runtime/bodies/social_billboard.gd` | Socials: the package, who and at whom, the stamp |
+| `src/runtime/session/trade_state.gd`, `src/hud/trade_window*.gd`, `shop_window.gd`, `guild_window.gd`, `inn_dialog.gd`, `trophies_window.gd`, `skills_window.gd` | Trade requests and MMapper's answers; the keepers' windows |
+| `src/runtime/session/action_model.gd`, `action_facts.gd`, `friend_rules.gd`, `door_state.gd`, `place_actions.gd` | The action rules, their facts, the friend guard, the doors' states, place actions |
+| `src/runtime/hud/live_capture.gd`, `tools/capture_review.py` | Capture mode and its reader |
+| `src/runtime/session/item_stats.gd`, `tools/import_item_stats.py`, `merge_mumedb.py`, `mob_sides.py` | Item numbers for the card and their importers; the mobs' sides |
+| `data/ui/action_rules.json`, `smart_panel.json`, `friends.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, friend words, calls, the wishlist |
+| `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
+| `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
+| `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
+| `user://highlights.txt`, `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
+
+## The MUME link
+
+MMapper keeps the MUME connection, telnet, GMCP and parsing; the map is Indemma's own (ADR 0169), and `MumeLink` is
+not a MUD client. Each package is
+`Package.Name <optional json>`; a malformed payload is warned and dropped. On open it sends
+`Core.Hello` and `Core.Supports.Set` (`MODULES`), and MMapper replays its state, so a late attach waits for nothing.
+
+### Two transports
+
+One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse, the handshake, the dispatch, `state`,
+`role` and the signals are `MumeLink`'s alone, so the router, the readers and the HUD cannot tell which runs
+(tests/link_transports_smoke.gd feeds both the same frames and compares what they tell).
+
+| Transport | What | Started by | Log in connects to |
+|---|---|---|---|
+| `WebSocketTransport` (`websocket`) | a WebSocket to a separate MMapper (or the standalone `mmapper-core`); the web export's only one | `./run.sh` (the default) | `--mmapper=ws://host:port`, `ws://127.0.0.1:4243` by default; the start window probes that port first |
+| `CoreTransport` (`embedded`) | MMapper's core library in process (the `MumeCoreGodot` GDExtension, native/README.md "The MMapper core") with its own StreamPeerTCP/StreamPeerTLS to MUME, pumped each frame (bytes in, `tick` on a `SessionClock`, bytes out, the close request, the packages) | `./run_core.sh`, or `./run.sh -- --link=embedded` | MUME at `--mume-host=` (`mume.org`), `--mume-port=` (4242), TLS unless `--mume-insecure` (MMapper's defaults: TLS required) |
+
+- **Choosing** (`LinkChoice`, once at start): the user argument `--link=embedded|websocket` (after `--`), else the
+  setting `"link"` in `user://map-loader.json` (kept as written, never set by the flag), else `websocket`. The web
+  export always takes the WebSocket. One start-log line says which and why, e.g.
+  `link: embedded, to the embedded MMapper core, MUME at mume.org:4242 (TLS) (--link=embedded)`.
+- **Library missing**: an embedded link asked for stays embedded and never falls back; the start-log line adds
+  `it cannot connect: the embedded core is not there: ...`, the start window says "MMapper core missing", and Log in
+  leaves the link disconnected with the reason. `run_core.sh` refuses to start without `native/bin/libmumecore_godot.so`.
+- **The embedded link's life**: Log in makes the core (once a process), subscribes (link "connected") and connects to
+  MUME; MMapper.Session.State's `upstream` tells MUME's connection as on the WebSocket. MUME closing or failing is told
+  to the core (`disconnected()` / `connection_failed()`), its last packages are delivered, and the link goes
+  "disconnected" with the reason; the start window comes back and Log in (or Game > MMapper link) opens it again on the
+  same core, which connects afresh. The core's close request (`take_close_request()`) ends the stream the same way.
+- **What the client keeps now that MMapper keeps nothing** (MMapper's CORE-BACKEND.md, "What Indemma has to take over"):
+  the user's Log rules, in `user://log-rules.json` (`ImportantLog.RULES_FILE`: the user layer without ids and the
+  defaults switched off), written whenever MMapper sends them while this client drives, and sent again
+  (`SetRule`/`DeleteRule`) once per connection to an MMapper whose user layer is empty; an MMapper with rules of its
+  own is not overwritten. The remembered login stays MMapper's, in memory while it runs: the embedded core lives as
+  long as the game, so a reconnect in one run logs in by itself and the next start asks again; the client writes no
+  pass phrase anywhere.
+
+- `package_received` carries every package. Typed signals: `terminal_output(text, source, go_ahead)` (a chunk;
+  `go_ahead` marks a prompt), `position_changed` (`MMapper.Map.Position`, never inferred from typed moves),
+  `session_state_changed`, `protocol_error`, `channel_text`, `rooms_known`. Nothing connects to them but the link's
+  `PackageRouter` (`PackageRouter.of(link)`); a reader registers there for the packages it reads, or for one of the
+  typed signals, and is called synchronously in registration order (lint: architecture_smoke "link_subscribe").
+- `role` is MMapper's: `driving` may send (`send_command()`: `MMapper.Input.Command {text}`), `observing` may not.
+- **Room identity is MUME's `serverId` alone** (ADR 0169). `MapMatch.resolve_room()` (`SessionReaders.map_match`) gives
+  the loaded map's room with that id, else "". MMapper's session `id`, `externalId`, `fingerprint`, `layout` and its map
+  identity in `MMapper.Session.State` (`mapLoaded`, `mapName`, `mapRooms`, `mapGeneration`) are not read; the core
+  backend (MMapper `exp/core-backend`) no longer sends them, and architecture_smoke "mmapper_map_identity" forbids the
+  names in src/ and tools/. A position without `serverId` (958 of the 30,035 rooms of the store's 2026-11-25 export have none) places no
+  body: it stays unconfirmed, with a line in Main, until MUME names a room again. `MumeLink.room_token()` still tells
+  two such positions apart (`place:` and a hash of name, area, terrain and exits) for the step and window bookkeeping;
+  it names no map room. `RoomContents.is_for_room()` matches objects by `serverId` too; objects without one belong to
+  a room without one.
+- `Protocol` names every package; `tests/architecture_smoke.gd` ("protocol") counts literals elsewhere. Planned
+  packages with client Stubs: `MMapper.Examine.Reply`
+  ([spec §14](../specs/mmapper_frontend_protocol_spec.md#14-proposed-initial-package-set)).
+- **The MMapper probe** (`MmapperProbe.probe(url)`): a bare TCP connect for the start window, closed once answered
+  (`TIMEOUT_S` 1.5); no handshake, no session. Only Log in connects; the client never starts MMapper. The embedded
+  transport has no port to probe: the start window says whether its library loads.
+
+## The XML stream
+
+`XmlStream` reads `MMapper.Xml.Element`, one closed element with its children, just after its line's terminal output.
+Signals: `combat_event`, `entity_seen`, `speech_heard`, `movement_seen`, `magic_seen`, `achievement_earned`. Read:
+speech, blows and achievements copied to the transcript's tabs; `object` fills the ground pile (`GroundItems`);
+`move_in`/`move_out` say which way figures walk. The fight never uses these blow elements. Unknown tags: `unknown`.
+
+## Transcript filter and quiet reads
+
+**What is left out.** The room's description paragraph is left out of the Transcript unless Settings › Log and
+Transcript › "Room descriptions in the transcript" is ticked (`TranscriptFilter.shown`, off as shipped, saved as
+`transcript_descriptions`; missing means left out). The room card keeps the text; nothing is said about the cut.
+With `hidden` >= 1 in `MMapper.Session.State` the client sends `MMapper.Terminal.Filter {"roomDescriptions": true}`
+once per connection and on a change, and MMapper cuts
+([spec §9.3](../specs/mmapper_frontend_protocol_spec.md#93-sparing-a-frontend-parts-of-the-stream-and-saying-what-was-hidden));
+`MMapper.Terminal.Hidden` is read by nobody. The client keeps no cut of its own (ARCH.8: `TranscriptFilter.cut()` is gone);
+an MMapper without `hidden` is below the minimum (see "The minimum MMapper").
+
+**Quiet reads.** `QuietRead.ask()` is the one way the client sends a read-only command of its own: `KnownSkills`'s
+`prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
+text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
+([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)); else it is typed, not echoed. One out,
+four waiting, duplicates dropped, given up after 60 s; only while playing, driving and no trade runs. Readers take
+`MMapper.Char.Skills`/`.Level`, never the reply's lines. A refused, failed or cut-short read writes one warning line
+in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
+on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
+changes, never in a fight.
+
+**No automatic command in a fight (FIX.714).** The user, 2026-11-29: "In fight, even with mobs, every command in the
+queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
+by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()` and `QuietRead.ask()`
+(`tests/test_auto_gate_contract.py` forbids any other). It is shut while anyone in the room fights; in the game until
+the character's vitals and the room's people are known; until MUME has answered the player's last command; and for
+`SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
+end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
+(`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
+level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
+command is dropped and asked again by its window's own schedule.
+
+**Automatic commands.** Each command the client sends itself writes one muted Log line through `AutoCommands.note()`
+("· examining the hardened ranger (auto: collector)"), repeats counted. Every look's reply, the collector's and the
+details dialog's included, is shown in the Log like a typed one's (FEAT.125, the user 2026-10-27: "No need to filter");
+the quiet reads alone are hidden, by MMapper. The Transcript keeps everything.
+
+## Gags and Highlights
+
+The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));
+without `log` >= 1 the Log shows the full stream. Client Line rules apply on top of it, never to the Transcript.
+
+- **Gags** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#gag [>label] PATTERN`, an action of
+  the player's rules (`actions.txt` of the Core or Character profile; docs/current/hud-and-input.md, "Commands, Aliases
+  and Bindings") in powwow's pattern syntax (`ActionPattern`). `ImportantLog.gag` is `CommandEngine.gags_entry()`: a
+  Log line a Gag that is on matches is not kept; the player's own echoed commands and the client's own lines never
+  are. The Gag list of before (`gags.txt`, `gags-state.json`) was migrated once into `#gag` lines (`RulesMigration`).
+- **Line rule lists** (`LineRuleList`, under the Highlights): one client-wide file, one rule per line, `# comments`,
+  `[group]` headers; group switches and hit counts in a state file. The file is polled once a second and reloaded on
+  change; a rule applies from the next line. A line that does not compile is kept, skipped and listed in `problems`.
+- **Rule syntax** (`GagRule`, the Highlights'): `*` any text, `%w` one word, `%d` a number, `{a|b}` one of, `re:` a raw regex, `\x`
+  a literal; matched from the line's start, to its end unless the rule ends in `*`; an optional colour condition
+  after ` @ ` (`$1=bold`, `hungry=yellow`). Each rule compiles to one regex string.
+- **Engine** ([ADR 0001](../adr/0001-gags-in-a-client-engine.md), for the Highlights since 0156): `NativeGagIndex` where the library loads,
+  `GagIndex` (GDScript, the reference) otherwise or with `INDEMMA_NATIVE_GAGS=0`. Exact lines in a hash set, rules
+  bucketed by their first whole literal word, the rest tried on every line; the smallest matching id wins. Colour
+  rules are tried in GDScript in the same id order.
+- **Line start** (`LineStart.clean()`): a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is
+  removed before the rules read it; the Transcript keeps the line as it came.
+- **Highlights** (`HighlightList`, `HighlightRule`): `user://highlights.txt`, the same file rules, then
+  ` => [PART:] COLOUR [bold] [pulse|notice]`. The first matching rule of an enabled group styles a Log line the Gags
+  kept; level 2 pulses (`HighlightPulse`), level 3 also shows a notice by the player's frame. A new file gets
+  `HighlightStarter`'s list.
+- **Client commands**: `#gag`, `#gag PATTERN`, `#ungag LABEL|PATTERN|N`, `#reload` (CommandEngine's); never sent to MUME.
+
+## The combat feed
+
+`CombatFeed` reads `MMapper.Combat.Event` ([spec §14](../specs/mmapper_frontend_protocol_spec.md#14-proposed-initial-package-set)),
+MMapper's reading of the fight's prose (`CombatLines.cpp`); the client matches no fight text. Names are as MUME wrote
+them; `CombatDirector` finds the figures. Kinds and their signals: `blow` (`ranged_ready` for an `attempt` with
+`aim|nock|load`), `flee` (`disengaged`), `refused` (`attack_refused` for `ATTACK_REFUSALS`, `disengage_refused`,
+else `move_refused`, and `refused` for the engaged one), `bash` (`bash_dodged`, `bash_recovered`), `backstab`
+(`backstab_setup`), `rescue`, `assist`, `condition` (`afflicted` for `HARMS`), `death` (`you_died`), `cast`
+(`own_cast`, `cast_refused`), `affect`, `self`. An unknown kind, phase or reason is counted in `unrouted`. A quiet
+feed is not a quiet fight: MUME's text varies with the player's settings, and one log is not a spec.
+
+**Combat messages.** Facts come from GMCP (`Char.Vitals`, `Room.Chars`, `Group`); only events come from text,
+through MMapper. **Glued prefixes**: a prompt with no go-ahead
+before a message is stripped for the Line rules (`LineStart`); a player's blow whose name still resolves to nobody
+plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirector.SPELLS` is released from the
+hands, not swung; `call lightning` flashes the sky (`CombatBlows.call_lightning()`); garbled spell words float as
+MUME gave them.
+
+## The fight on the figures
+
+`CombatDirector` turns events into what figures do. Fight state is GMCP's; only events are text's. Blows play one
+exchange at a time (MUME has no rounds). The player's opponent is joined by a red tether on the floor; everyone
+fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's zoom.
+**Who fights whom** (`CombatTethers`): pairs read from `Room.Chars` `fighting` alone; one fighting the player gets
+the warm tether, the player's target and its foe an amber one, other pairs a faint ochre one; they fade in
+`PAIR_FADE` 0.25 s. **Who is who** (`blow_pair()`): look-alikes are resolved by the `fighting` links, the player's
+blow goes to the opponent, and a line naming one figure twice takes the next look-alike.
+
+### The blow's timing
+
+The attacker turns and swings, stepping in up to `EntityView.STEP_IN` 0.6 where the defender stands beyond `REACH`
+1.1. The defender's answer and the words come at the swing's impact (`impact_seconds()`); a parry or dodge
+`PARRY_LEAD` 0.1 s before. A miss is the attacker's alone. A figure in a blow is held `REACT_BEAT` 0.2 s past the
+impact before its next blow; several blows on one defender answer `REACT_SPACING` 0.25 s apart; no blow waits more
+than `LAG_CAP` 0.9 s (`OWN_LAG_CAP` 0.5 for the player's). A death line lands blows still waiting on that figure.
+Weight from MUME's words (`CombatBlows.WEIGHT_WORDS`, `PLAIN_WEIGHT` 0.4) picks the reaction: under 0.2 a flinch,
+from 0.65 a stagger, from 0.95 a reel. A hard hit on or by the player jolts the view (`JOLT` 0.3); an earthquake
+shakes it (`QUAKE` 1, felt from nearby 0.3).
+
+### The swing
+
+Shaped clips (`EntityView.SHAPED`) play in phases: wind-up, strike to contact, follow-through, with contact shares
+per clip in `EntityView.STRIKES` (e.g. Sword_Regular_A 0.39/0.54). Pace follows power: `HEFT_SHARE` 0.55 of the
+weapon's `HEFT` plus 0.45 of the blow's weight. At contact both stop briefly; the defender recoils by weight; the body
+leans into the blow and drives in, never into the defender (`STRIKE_TRAVEL`). A parry stops the blade, springs it
+back and throws sparks (`CombatBlows.SPARK_COLOUR`). A combo's `_Rec` half recovers the stance.
+
+### From the saddle
+
+A rider fights from its mount, which stands quartering: the foe `MOUNT_BEARING` (60 degrees) to the right of its
+heading, `SADDLE_REACH` 1.3 from the saddle, two riders `SADDLES_APART` 1.65. `RoomOccupants.fight_places()` places
+the mount (`SADDLE_ROW` 1.5 round a mounted player). The rider turns in the saddle (`SaddleLock.aim`, at most
+`AIM_MOST`, held `AIM_HOLD` 3 s); leans go to the trunk, the drive is the mount's surge, a struck rider gives half the
+recoil (`RIDER_RECOIL`) and the mount shies from weight `SHY_FROM` 0.65. One on foot keeps `MOUNT_FLANK` 0.45 off.
+Timing is the on-foot plan. `tests/rider_combat_smoke.gd` (map) holds it.
+
+### States on the figures
+
+Poses come from `Char.Vitals` for the player and `Room.Chars` for others, with text events on top: sleeping,
+resting, sitting, stunned or incapacitated (down, dazed), bashed (held down until a structured word gets it up;
+the player's after `BASH_HOLD_SECONDS` 4 at the latest), dead (the player's until the death hall, at most 30 s),
+running away (`HURRY_SECONDS` 3), riding (`RoomChars.mount_pairs()`), casting. Refused moves balk; affects and
+harms tint (`CombatStates.AFFECT_COLOURS`; entangled holds still).
+
+### Delayed actions and interruption
+
+`CastRing`, one per caster, from `cast` events: a 14 px ring beside the name (30 px round the crosshair from the
+eyes). The player's `step` events (MUME's spinner, about every 0.25 s) each close a fixed part of the gap, three
+quarters full after the median nine steps, never above 96%; without steps it fills by the clock on the same curve.
+It completes with a flash (0.4 s) on `done`, the spell's hit or `Char.Vitals.waiting` ending; breaks into red
+shards (0.6 s) on `broken`; fades (0.25 s) on the 8 s timeout (`CAST_TIMEOUT`), a refusal, the victim gone or death.
+
+## Group fight
+
+Whose a figure is: `GroupState.figures()` (by label, name, or place), never one of an `ambiguous` match.
+
+- **Tinted blows** (`blow_colour()`): defence light blue, on the player red, by the player gold, on a member or
+  follower `FRIEND_TAKES`, by one `FRIEND_DEALS`, strangers grey; the one struck washes briefly, at most every 0.4 s.
+- **Close to death** (`GroupState.danger_rank()`: bad 1, awful 2, dying 3): an edge on the frame or line, the
+  figure's ring in the danger colour (`mark_group()`, five times a second).
+- **Rescue** (`TargetBar`, key `save`, Shift+F9): names `GroupState.endangered()`'s first (members and followers at
+  bad or worse whom someone fights; worst first, players before followers), held a second; one `rescue` per press.
+- **Where a member went**: `move_out` plus a flee attempt or a fight says "fled east", else "left east" (half a
+  second late, not after the player moved); shown six seconds, with an arrow at that way out. With no line, the
+  map's neighbour of the member's new `mapid`; a way is never guessed.
+- **Calls** (`GroupCalls`, `data/ui/group_calls.json`): six calls sent through `via` (`emote says : {text}`), no
+  default keys. Heard from speech markup and `Comm.Channel.Text`, from members only; the leader's as a banner.
+- **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `leader`, else GMCP's
+  `leader`); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
+  `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
+  package's change, MUME's refusal line or five seconds.
+
+## One source: the group in hard sync
+
+GMCP `Group` is the one authority on who is in the group and how they are (`GroupState`). `Group.Set` is a hard
+replace (`apply_set()`, `reconcile()`): members become exactly the list, and what changed is said through
+`member_left`, `member_joined`, `member_updated`, then `group_reset`; the same Set again says nothing. `Add`,
+`Update`, `Remove` change one member. MUME has no snapshot request; MMapper replays its own fold of `Group.Set` to a
+late or re-subscribing client (`snapshots`, `snapshot_at` count them). Text adds only overlays with an origin and a
+time: departures (`settle_overlays()`, `SETTLE_SECONDS` 1.5, `DEPARTURE_SECONDS` 6). Who fights a member is
+`Room.Chars` and `Char.Vitals.buffer`, never `Group`. The Group tab gets a line for joins, leaves and changes a
+player would want (a pool's word, room, position, affects), never for raw pool figures.
+
+## Charmies
+
+Followers (charmed, tamed, summoned, a led mount) are `FollowersState`'s one list: `Group` members of type `npc`,
+merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, then name. States: `following`,
+`refusing` (6 s; a count kept 5 min), `lost` (out of the room 1.5 s), `left`, `dead` (fading 3 s); an order's `reply`
+(ok, failed, none-here, syntax, asleep) ends its wait.
+
+- **Order bar** (`OrderBar`): Assist, Hit, Kill, Bash, Rescue me, Stand, Rest, Sleep, Wake, Flee, Open/Close at a
+  door; `order followers <cmd>`, or `order <label> <cmd>` to the one picked ("Label it" and "Group it" where it lacks
+  a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
+- **Keys** (`OrderKeys`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
+  rest, sleep, wake, flee and `charmie.next` unbound. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
+  in a green bond ring, gold for the one orders go to.
+
+## The collector
+
+`Collector` examines what the stores have no description of, one queue rebuilt on every change: creatures
+(`examine <target>`, players never), then exits (`look <direction>`, north to down; hidden exits never), then the
+room's objects (`examine <keyword>`), then carried and worn items once the room is done. On by default; Developer ›
+Collect descriptions or `collect on|off|status`; saved as `collect`. A test run starts with it off.
+
+- **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), the room
+  quiet `settle_ms` 1.5 s, the player silent `player_quiet_ms` 2 s, MUME's pager closed, one look at a time
+  `interval_ms` 1.5 s apart, each target at most once a session. A room change drops the queue.
+- **Keywords**: at most `NOUNS_PER_LINE` 3 guesses per target, none a creature or another kind answers to; "You do
+  not see that here." moves to the next word. `Collector.means` checks the capture reads a look as that target.
+- **The capture** (`ExamineCapture`): every look, typed or not, goes through it. It counts prompts so a reply is
+  only what answers that command, drops arrivals and departures, and stops at a `Room.Info`. Parsing these replies
+  is a client-side Stub for the planned `MMapper.Examine.Reply`.
+- **Files** (`JsonStore`): `data/world/exits.json` by `mume:<server id>` and direction (`description`, `nothing`,
+  `door`, `closed`, `none`, `with`, `at`); `data/items/items.json` by `line:<reduced line>` for objects and by name
+  for items (`description`, `keywords`, `rooms`, `names`, `slots`). Re-read before each write; written 3 s after a
+  change and at exit; `user://` copies where the project's cannot be written.
+
+## Socials
+
+A social line raises a stamp over the actor that flies to the target. `SocialFeed.social_seen` comes from
+`MMapper.Room.Social` alone (ARCH.8 slice 5; the markup and the transcript are not read); `SocialMatcher` holds the table
+(`data/socials/socials.json`, 148 socials) for categories and colours.
+`SocialDirector` requires the actor to be a figure in the room (`RoomOccupants.id_named()`) and picks the race's picture, else `assets/ui/socials/_default/`, else a lettered disc. In a fight:
+smaller, faster, never over a figure mid-blow (waits `WAIT_SECONDS` 1), one stamp per actor every 2 s, a queue of 3.
+`socials on|quiet|off`, saved as `socials`. Packages naming a social the table lacks count in `SocialFeed.unknown`.
+
+## Shops and guilds
+
+### The protocol
+
+Talking to MUME is MMapper's ([spec §34](../specs/mmapper_frontend_protocol_spec.md#34-trade-guilds-and-viewed-texts)).
+`TradeState.request()` sends `MMapper.Trade.Request {id, action, ...}`, `cancel()` `MMapper.Trade.Cancel {id}`; one
+request out at a time, none while observing, the link down, or `gate` says no (a pass phrase, a fight). MMapper
+answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed, cancelled) and the readers'
+packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
+`Char.Trophies`, `View.Text` (kept as a Stub). Nothing is asked until `MMapper.Session.State` says `trade`; an
+action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
+**The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
+sends a MUME command or answers a pager itself.
+
+### The shop window
+
+Chips and search are MUME's `list` filters (one `shop.list` per choice, never while typing); a local search narrows
+what is listed. Rows keep MUME's number, singular name, count, condition, age and price ceiling; unaffordable rows
+are dimmed. Multi-piece rows open on `shop.pieces`. Buy (`shop.buy`, 1-20), Show (`shop.show`). Yours lists carried
+items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. The closed line
+disables Buy, Sell and Mend. The purse is `CharSheet`'s, marked stale after a deal.
+
+### The guild window
+
+`prac` beside a teacher, as `MMapper.Guild.Teacher`: one compact row per skill or spell (name, knowledge word and
+the teacher's %, sessions, difficulty, advice). Under the rows, the sessions left and the chosen row's
+used of most come first, then Practise once and Practise [N], N set to what is left of the chosen row (FEAT.435); narrow,
+difficulty and advice fold into a details line. Practise asks `guild.practise` with that `times`; each
+`Guild.Practised` updates its row. Done rows have no button; several teachers become tabs. Train on/off is not built.
+**The skills window** shows the general `prac` table (`KnownSkills`) in any room: knowledge word with its band or a
+teacher's exact figure, mana and casting time, difficulty, class; tooltips from `data/ui/skill_help.json`. A copy kept
+per character shows until MUME's comes and never makes a skill known for the action rules.
+
+### The inn dialog and the trophies window
+
+The inn: Offer (`inn.offer`), Rent (asks first), Retire (explained from help's thirty days of rent; `rent retire`
+twice). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
+
+## Item stats
+
+`tools/import_item_stats.py` writes `data/items/item_stats.json` from Faine's lists (`data/items/faine/`) and the
+MUME wiki, and calls `tools/merge_mumedb.py` (`data/imports/mumedb`), whose identify numbers lead where they exist;
+other sources' differing values sit under `other`. A weapon's `basis` (`max_enchanted`, `as_found`, `enchanted`,
+`as_identified`) is shown under the numbers as written. `ItemStats.find()` takes a result only when exactly one item answers the name, an alias,
+or the same words reordered. Weight is in Faine's units (10 g).
+
+## Action rules
+
+`ActionModel` says whether an action is available, useless or blocked, in which words, by which rule. It has no
+sender: a control asks `ActionModel.press(action, target)`, then sends its own command.
+
+- **Data** (`data/ui/action_rules.json`): `rules` (in order; the first whose `when` holds decides), `states`, `facts`,
+  `aliases`, `always`, `model`.
+- **What a press does**: only a verified block that is not held stops a press; the same press within
+  `override_seconds` 1 s sends anyway. Held blocks (bashed, a delayed command) are sent for MUME to keep; useless and
+  unverified answers are sent with a word; `move` and `flee` always send (`always_send`). `ActionNotice` shows why.
+- **The facts** (`ActionFacts.gather()`): position, mood, fighting, bashed, riding, wimpy, modes, pinned, group and
+  followers, affects, the place and its exits (`ridable` of the body's room and of the room behind each exit, from Indemma's own map:
+  `SessionController.riding_here()`, `ActionFacts.take_riding()`), doors, skills. A
+  fact not said never matches (`UNSAID`), so the model never blocks on a guess.
+- **Refusals**: `MMapper.Char.Refused {action, reason, text, target, dir}` is learnt by action and reason
+  (`refused_event()`): `already` useless, `queued` nothing, others a block in MUME's words until a fact changes or
+  `refusal_seconds` 30. Without the package the Transcript's line within `answer_seconds` 3 of a press is matched
+  (`heard()`, `learn()`); both within 1.5 s count once (`count_once()`). A right click on the reason reports a wrong
+  block to `user://action_reports.log`.
+- **Noride**: riding beside an exit into a noride room, quick actions offer `lead`; a step that way is sent and
+  warned of (`line_sent()`). MUME's refusal teaches the way for the session. Nothing dismounts by itself.
+
+### Friend guard and exact targets
+
+`FriendRules.judge()`: the one fighting the player is neither; the profile's hand list (`friends`); the group,
+followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
+`do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
+angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
+(`CombatDirector.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
+`N.keyword` in `Room.Chars` order. For `RoomChars.SETTLE_SECONDS` 0.5 after the room changed under a pick, presses send
+nothing. A lost pick is not silently retargeted. Typed attacks on a friend's word warn and are sent.
+
+### Quick actions and armed actions
+
+`SmartPanel` ranks `data/ui/smart_panel.json` rows (`ActionModel.ranked()`, `choose()`): one large offer and two
+alternatives, drawn by the strip under the minimap (`QuickStrip`, Quick actions). A press calls the band's own
+function: one command, one wait. Armed actions (`ActionModel.arm()`) are plain data and a highlight: lit when their
+row holds, never sent, at most three, 60 s, never against players. Keys `smart.*` are unbound.
+
+## Place actions and doors
+
+**The door's word** (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)).
+One rule, `MapDoorWord`, gives the word the client puts for a door of the body's room: Discovery off, the map's name,
+secret doors included; Discovery on with Settings › Discovery › "Door names in commands" on *Found doors (hints)*, the
+map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never:
+exit (no hints)*, `exit` always. A way with no door, or a door the map names none, is `exit`. A name the player typed
+this session (`DoorState.note_typed()`) or MUME printed (`MMapper.Room.Door` `name`) wins over the map's
+(`SessionController.door_word()`). It replaces the earlier rule (the July 2006 news read as "never the map's name for a
+hidden door"): the user, 2026-11-27, chose a setting instead. `$map.door.<dir>`, the door row, the order row,
+the keys and Tab completion all read it.
+
+- **Door lines** (FEAT.400, [ADR 0164](../adr/0164-doors-by-variable-no-door-command-never-refused.md)): there is no
+  `#door`; a door key or alias is a plain line over the variables (`cast quick 'break door' ${map.door.$1} $1`,
+  `open $map.door.north north`, `bash $door`). Bare `$map.door` is the word alone of the room's first secret door the
+  setting offers, else `exit` (`SessionController.secret_door_word()`, `MapDoorWord.first_secret_way()`); `$door` reads
+  it until the player sets one (Ctrl+Alt+keypad DIR: `#var door=$map.door.DIR DIR`). The client never refuses a door
+  line: it goes to MUME, since a key may be pressed before the step before it is processed.
+- **Door states** (`DoorState`): open and closed from `Room.Info`/`Room.UpdateExits`; locked, iced, blocked,
+  broken, molten from `MMapper.Room.Door {room, doors: [{dir, name, state, since}]}` or a learnt refusal; dropped on
+  leaving the room. A state is a flag of its exit for the rules.
+- **The door row** (`DoorRow`): the current door, Open, Close, Unlock, Lock, the known door skills (bash, break
+  door, pick, block door), Knock and the place actions that apply; `door.*` keys unbound. Its buttons send
+  `<verb> <name|exit> <direction>`, the name from the same rule.
+- **Place actions** (`PlaceActions`): `data/place_actions.json`, overlaid by `user://place_actions.json` by `id`
+  (`disabled` removes one). An entry has `where` (`room` or `any_room`, `exit`, `door` with `door_from`
+  user-logs|user|mume, else the name is dropped), `label`, ONE `command` (`$door`, `$dir`, `$spell`, `$container`),
+  `requires` (spell, skill, item, mana, moves, position, not, race, level, class; each yes, no or unknown via
+  `ActionFacts.meets()`), `alternatives`, `when`/`until` (door states), `unknown` (`ask` or `hide`), `source`,
+  `verified`. Shipped: the two Unqalome ice doors ("Melt the ice") and the blocked-door rock.
+
+## Capture mode and the wishlist
+
+`LiveCapture` (Settings › Data and logs › "Capture everything MUME sends"; on unless the profile says no) writes
+every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
+1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
+`data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to
+`<date>.jsonl`, dropping a window that holds a `known` outcome. It sends nothing. `tools/capture_review.py` groups the records, proposes patterns and, with `--all`, summarises an
+all-log. Live checks against MUME go through these captures and the `live` tier (`session_live_smoke`).
+
+## The minimum MMapper
+
+`SessionState.MINIMUM` (`quiet` 1, `hidden` 1) is the least `MMapper.Session.State` this client works with, the integration
+branch's own; `SessionState.missing()` names what is short, and `SessionController` says it once per connection in Main (a
+state without `upstream`, as a test's or a demo's, says nothing). Below it the text fallbacks that once covered an older
+MMapper are gone (ARCH.8): `TranscriptFilter`'s own description cut, and `CharAffects`' rules over the player's `affect` and
+`condition` events and each `Char.Stat`'s list, so the effects are `MMapper.Char.Affects` alone (MMapper publishes the whole
+list after every change and after the first `stat`, even empty, and replays it to a late client). `tests/protocol_frames_smoke.gd`
+shows the golden `Session.State` offering the minimum and `ProtocolFrames.char_affects()` reaching `CharAffects`;
+`tests/affects_feed.gd` is what a test uses to say "a spell took hold" as MMapper's tracker would.
+
+`MMapper.Session.State`'s `packages` lists what that MMapper sends of the packages the client stops parsing text for
+(`Account.Reply.prompt`, `Char.Affects`, `Char.Consider`, `Char.Needs`, `Char.Refused`, `Comm.Group`, `Room.Social`,
+`Xml.Element.verb`); `SessionState.packages` holds it and `SessionState.mapper_sends(name)` asks. Nothing in `src/` asks: the
+client keeps no text reading for an older MMapper (the user runs one MMapper build everywhere, 2026-11-03), so each of those
+packages is the only source of what it carries and the gates (`sends_needs()` and its kin) are deleted. The architecture
+smoke's `package_gate` count (allowlist 0) keeps a gate from coming back. `tests/protocol_frames_smoke.gd` checks the golden
+list through `ProtocolFrames.session_state()`.
+
+## Interim text parsers
+
+The client reads MUME's text in these places only, each until the named package arrives from MMapper. The architecture
+smoke counts them (`mume_text`: a terminal-text handler or a function of its file it calls, using `contains(`, `begins_with(`,
+`ends_with(`, `match(` or `RegEx.`); the allowlist is today's, may only shrink, and names the retiring package or ticket per file
+under "reasons". A new reader goes to MMapper first; the list below must change with the allowlist. ARCH.8 slice 1 is done: refusals (`MMapper.Char.Refused`, including follow/protect) and the movers' verb (`move_in`/`move_out` `verb`) come as packages and the client's own readers are deleted. ARCH.8 is closed: the account prompt (`Account.Reply` kind `prompt`, listed as `Account.Reply.prompt`; the login state was MMapper's already), the group channel (`MMapper.Comm.Group`, read by GroupCalls), the needs, the verdict on `consider`, the socials and the effects all come as packages, and the fallbacks for an older MMapper are deleted.
+
+| File | Reads | Retires with |
+|---|---|---|
+| `session/action_model.gd` | timed states' begin/end lines (`heard()`) | a state package |
+| `session/examine_capture.gd` | an examine reply's end, a figure leaving (6.4) | `Char.Consider` / an examine package (FEAT.58) |
+| `hud/group_calls.gd`, `hud/account_screen.gd` | a speech line's `group:` (other channels); the `info` reply's text up to the prompt MMapper names | `Comm.Channel.Text` carrying the channel (FEAT.34 follow-up); the reply as a package |
+| `hud/live_capture.gd` | a package name in the capture filter (not MUME text) | stays |
+
+Also still text and not yet counted by name: `QuietRead`'s typed path (`quiet` < 1; the minimum makes it dead code, ARCH.8
+part 2), `ExaminePopup`'s own `_gear` store.
+
+## Contracts and invariants
+
+1. MUME text is parsed in MMapper and named by `Protocol` constants (`tests/architecture_smoke.gd`, "protocol");
+   client-side text readers are the "Interim text parsers" below, counted by the `mume_text` kind of the architecture smoke.
+2. Nothing is sent without a press, and one press sends one command (`SmartPanel.press()`; `PlaceActions` refuses a
+   `commands` list), except the documented reads: `QuietRead` (`prac`, level), the collector's looks, the
+   inventory's and shop's reads, each with an `AutoCommands` line. `ActionModel`, `FollowersState`, `PlaceActions`
+   and `DoorState` have no sender.
+3. A door's word in a command comes from one rule, `MapDoorWord` by the Discovery setting, under a name typed or
+   printed this session (`SessionController.door_word()`); `tests/map_doors_smoke.gd`. The collector
+   (`Collector.hidden_exits`) and `PlaceActions` `door_from` keep their own sources.
+4. GMCP `Group` is the authority on the group; text gives only timed overlays (`GroupState.settle_overlays()`).
+5. Gags and Highlights touch the Log only; the Transcript keeps every line (`CommandEngine.gags_entry()`, `HighlightList`).
+6. A pass phrase is never written to the Transcript, Log or captures (`LiveCapture`, `ExamineCapture.login_noted`).
+7. The action model never blocks on an unsaid fact, and only a verified, not held block stops a first press
+   (`ActionModel.may_send()`); walking and flee always send.
+
+## How to verify
+
+Fast tier (`tests/tiers.txt`; `tools/verifier.sh` and gates): `protocol_smoke`, `xml_stream_smoke`,
+`transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `gag_engine_smoke`, `client_actions_smoke`,
+`gag_editor_smoke`, `log_rule_editor_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
+`friends_fight_smoke`, `friend_guard_smoke`, `friend_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
+`follow_protect_smoke`, `group_sync_smoke`, `group_minimap_smoke`, `followers_state_smoke`, `order_bar_smoke`,
+`trade_windows_smoke`, `shop_window_smoke`, `item_stats_smoke`, `action_rules_smoke`, `action_model_smoke`,
+`action_cutover_smoke`, `smart_panel_smoke`, `armed_actions_smoke`, `door_row_smoke`, `place_actions_smoke`,
+`refused_events_smoke`, `noride_warning_smoke`, `live_capture_smoke`. Map tier: `combat_smoke`, `rider_combat_smoke`,
+`highlight_smoke`. Nightly: `combat_timing_smoke`, `collector_perf_smoke`. Live: `session_live_smoke`. Python:
+`python3 -m unittest tests.test_capture_review tests.test_import_item_stats tests.test_merge_mumedb
+tests.test_mob_sides`. Pictures: `tools/transcript_filter_capture.gd`. Run one with `tools/quick_gate.sh name_smoke`.
+
+## History
+
+`git show docs-archive-d6:docs/<old>.md` for action-rules, combat, combat-messages, group-fight, charmies,
+collector, socials, shops-and-guilds, transcript-filter, item-stats, capture-wishlist and live-checklist.

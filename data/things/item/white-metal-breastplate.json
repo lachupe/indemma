@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy thick steel breastplate with matching back plate, pale silver-grey metal, shaped chest with a low vertical central ridge, rolled edges at neck and armholes, brown leather side and shoulder straps with plain iron buckles, fine scratches and dull worn polish, front view upright, plain grey background",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "dull steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its culture is not given, and 'white' may mean pale steel rather than a painted finish."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "old",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This heavy, thick metal breastplate was obviously crafted by a master armourer. It will protect its owner from all but the mightiest blows.",
+    "identify": "metal plate mail armour",
+    "key": "white metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "white"
+    ],
+    "names": [
+     "a white metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Metal plate mail armour",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A heavy, thick breastplate of pale polished steel, shaped to the chest with a low central ridge and rolled edges at the neck and arms. It has a matching back plate joined by leather straps and buckles at the sides and shoulders. The surface is well cared for but dulled, with fine scratches from long use.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "77a3498c3e85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heavy, thick metal breastplate was obviously crafted by a master armourer",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The name says white metal and the text says heavy, thick, master-made plate, so a pale polished steel cuirass with no device fits. Its age is 'old' and its condition 'used', so it shows light scratching."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white metal breastplate"
+ }
+}

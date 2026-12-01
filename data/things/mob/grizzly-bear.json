@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "stated",
+   "brief": "A huge grizzly bear on all fours, side view, plain background. Massive body with a high shoulder hump, grizzled brown fur with silver-tan tips, darker legs, broad dished face, small ears, very large paws with long pale claws. Low-poly, muted natural colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "rear_up",
+    "sniff"
+   ],
+   "colours": [
+    "grizzled brown",
+    "silver-tipped tan",
+    "dark brown legs",
+    "horn grey claws"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The height given is on all fours; reared up it should reach about 2.5 m."
+   ],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "grizzly bear",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "bearish",
+      "animal",
+      "physical"
+     ],
+     "description": "This animal is huge -- its paws are about the size of the average man's skull, and it stands over eight feet tall. It\nsniffs the air and turns in your direction....",
+     "kind": "multipede",
+     "level": "15",
+     "sex": "neuter"
+    },
+    "names": [
+     "A grizzly bear",
+     "grizzly bear",
+     "a grizzly bear"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [
+     "A huge grizzly bear is here, roaming the wild."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A huge grizzly bear that stands over eight feet tall when it rears, with a heavy shoulder hump and grizzled, silver-tipped brown fur. It has a broad dished face and paws the size of a man's skull, with long claws. It roams on all fours and rears up to sniff the air. It can share the new brown bear model, scaled up and recoloured.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f746be5a28de",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its paws are about the size of the average man's skull, and it stands over eight feet tall",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws a wolf for it today; the text gives a huge bear, over eight feet tall standing, with skull-sized paws."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grizzly-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grizzly bear"
+ }
+}

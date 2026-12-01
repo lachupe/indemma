@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose plain orange shirt with long sleeves, heavy visible stitching along the seams, laced V-neck with a brown cord, hem cut to hang outside trousers, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "orange",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [
+    "The cloth is not named, so linen is a guess.",
+    "If it is hobbit-made it may be smaller than man-size."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit farmer (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "orange shirt",
+    "keywords": [
+     "shirt",
+     "orange"
+    ],
+    "names": [
+     "an orange shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A common loose shirt made to hang outside the trousers. It has heavy visible stitching and a laced V-neck. It is homely, sturdy work.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b35243d3f9a6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "laced V-neck that can be adjusted",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives the heavy stitches and the laced V-neck. It is carried by a hobbit farmer."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange shirt"
+ }
+}

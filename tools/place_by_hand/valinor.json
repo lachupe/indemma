@@ -1,0 +1,176 @@
+{
+	"name": "valinor",
+	"who": "the user, 2026-10-04",
+	"queries": [
+		{
+			"frame": "space:the-coastal-path",
+			"box": [
+				25.0,
+				-92.0,
+				32.0,
+				-89.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:1804",
+			"frame": "space:the-coastal-path",
+			"at": [
+				26.0,
+				-90.0,
+				2.0
+			],
+			"was": [
+				26.0,
+				-90.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1805",
+			"frame": "space:the-coastal-path",
+			"at": [
+				27.0,
+				-90.0,
+				2.0
+			],
+			"was": [
+				27.0,
+				-90.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1806",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-90.0,
+				2.0
+			],
+			"was": [
+				28.0,
+				-90.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1808",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				28.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1809",
+			"frame": "space:the-coastal-path",
+			"at": [
+				27.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				27.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1810",
+			"frame": "space:the-coastal-path",
+			"at": [
+				29.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				29.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1811",
+			"frame": "space:the-coastal-path",
+			"at": [
+				30.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				30.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1812",
+			"frame": "space:the-coastal-path",
+			"at": [
+				31.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				31.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1813",
+			"frame": "space:the-coastal-path",
+			"at": [
+				32.0,
+				-91.0,
+				2.0
+			],
+			"was": [
+				32.0,
+				-91.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		},
+		{
+			"room": "map:1807",
+			"frame": "space:the-coastal-path",
+			"at": [
+				28.0,
+				-90.0,
+				3.0
+			],
+			"was": [
+				28.0,
+				-90.0,
+				2.0
+			],
+			"evidence": "TODO 2.23: the Court of Chimes' storey of Valinor's Tol Eressea quay (with the Coastal Path, and Under the Great Tower over it) one storey up, to free the column over the Tol Eressea Wharf Inn (115631) for its Reception (115632), storey 1 of the inn's miniature (house:mume:15891832>mume:13908231), which stood in the Court of Chimes; the Winding Stairs (1803 up to 1804) now climb two storeys"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		1802.0,
+		1803.0,
+		115631.0,
+		1814.0,
+		1843.0,
+		95624.0
+	]
+}

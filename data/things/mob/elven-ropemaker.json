@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Lean male elf craftsman, neutral A-pose, full body, plain background. Dark hair tied back. Plain grey-brown tunic with rolled sleeves, linen trousers, soft boots. Holds a coil of thin silver-grey rope over one arm. Low-poly style.",
+   "build": "lean",
+   "carries": [
+    "coil of grey rope"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "silver grey",
+    "bark brown",
+    "undyed linen"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven ropemaker",
+    "names": [
+     "An elven ropemaker"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven ropemaker is fiddling with some thread here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A lean elf craftsman in a plain grey-brown tunic and trousers with rolled sleeves. He holds a coil of grey elven rope and a strand of thread. Recolour Fire_Elf in grey and brown.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "143bdf585b64",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fiddling with some thread",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is fiddling with thread, and Lórien is known for its grey ropes, so today's elf body gets a craftsman's recolour and a coil of rope."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-ropemaker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven ropemaker"
+ }
+}

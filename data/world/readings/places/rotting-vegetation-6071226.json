@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "rotting-vegetation-6071226",
+ "space": "space:rotting-vegetation",
+ "bundle_hash": "11edd45c1433",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A patch of upheaved, rotting forest floor in Southern Mirkwood under a sunless canopy, full of muck-laden holes beside a prominent mound, with a lost path parting the vines to the north. Behind a hidden way through the rotten vegetation one goes down into the Soggy Hole, a deep lichen-slick depression whose bottom is a mat of vines and roots floating on stagnant water, and climbs back up the same way.",
+ "kind": "sinkhole",
+ "rooms": [
+  {
+   "key": "mume:2201140",
+   "name": "Rotting Vegetation",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:6526723",
+   "name": "Soggy Hole",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "forming a deep depression in"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6526723",
+   "exit": "up",
+   "to": "mume:2201140",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "slopes considerably downward from all sides"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "slopes considerably downward from all sides",
+   "deep, muck-laden holes",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2201140",
+   "exit": "north",
+   "to": "Hidden Path",
+   "what": "a lost path parting the vines and boughs northward"
+  },
+  {
+   "room": "mume:2201140",
+   "exit": "east",
+   "to": "Rotten Corner",
+   "what": "the rotting forest floor going on towards the sinkholes"
+  }
+ ],
+ "doubts": [
+  "Rotting Vegetation is flagged NO_SUNDEATH but its text describes open forest ground, not walls; ravine here stands for a sunless floor under a closed canopy, and a second look should decide whether the drawing treats it as canopy-covered forest rather than a rock-walled cleft.",
+  "Soggy Hole is a depression whose sides slope down from all sides, so it may be drawn either as a pit directly under the holes of Rotting Vegetation (over, as written) or as a sunken hollow beside it (along); no text gives a side, and MMapper draws it in the same cell one level down.",
+  "How deep the Soggy Hole is is only 'deep'; whether the climb out is a storey or more is left open."
+ ]
+}

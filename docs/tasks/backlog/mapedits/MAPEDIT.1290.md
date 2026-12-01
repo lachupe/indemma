@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1290"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "33e2862a2c446348af3bce4e478a6e7b"
+requested_at: "2026-11-28T01:07:12Z"
+stage: "shots"
+branch: "mapedit/misty-west-1129@219116b24"
+stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+---
+
+# MAPEDIT.1290 — this room in the room w s w is strange. why do we have it?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "13404",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "13404"
+  },
+  "created_at": "2026-11-28T01:07:12Z",
+  "description": "this room in the room w s w is strange. why do we have it?",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 16378,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 241.1,
+      "looking_down_degrees": 20.6,
+      "position": [
+        4925.13,
+        16.22,
+        1974.08
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "33e2862a2c446348af3bce4e478a6e7b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          331,
+          -160
+        ],
+        "frame": "space:hall-of-celebration",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:hall-of-celebration",
+        "position": [
+          331,
+          -160,
+          -1
+        ]
+      },
+      "key": "mume:4445574",
+      "map_id": "13404",
+      "mmapper_cell": [
+        331,
+        -160,
+        0
+      ],
+      "name": "Living Quarters"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T01:07:18.614Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly west-southwest (heading 241.1°, between south-west and west) and tilts about 20.6° downward, with a 40° field of view. The viewed room is Living Quarters (map id 13404). Its display position (331, -160) is far from the camera position (4925, 16, 1974), so I cannot confirm from the numbers alone which room the player stands in.
+
+**What is drawn:**
+- **Ground:** A large flat plaza of dark brown-grey stone fills the lower half and runs toward the viewer. A pale grey slab sits on it near the centre-bottom.
+- **Centre:** A rocky mound rises with a warm, lit tan surface. A small figure stands at its base. A diamond label reads "slab" above the mound, and the label is the only text in the view.
+- **Left (south-west side):** A low wall of rough stacked stone blocks with tall, irregular tops, running away from the viewer.
+- **Right (north-west side):** A carved wall with a recessed arched niche or doorway-like panel. A lamp post stands in front of it, and a second lamp post stands near the centre.
+- **Far right:** A small red light, possibly a torch or brazier.
+- **Overhead:** Dark, tiered slab shapes hang over the mound and the far right, looking like overhanging or floating roof pieces.
+
+**What looks wrong against the request:** The request calls this room "strange" and asks why it exists. The likely oddity is the overhead tiered slabs, which appear to float with no supporting structure, and the "slab" labelled object on the mound. The lamp posts and carved wall look like ordinary room dressing.
+
+**Also seen:** Floating or hanging dark slabs above the mound and right side. The pale grey slab on the plaza floor may be a stray or misplaced piece. The scene is very dark, so wall edges and the lower plaza are hard to read.
+
+**Likely target:** Living Quarters (map 13404), the viewed room. Confidence is low to moderate. The request names a room to the west-southwest, and the camera heading matches that direction, but the captured context only includes 13404, so I cannot confirm the exact room from the picture.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome (2026-11-29, laptop map-edit batch)
+
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. The room inside a room was the rules' house of Worn Stairs 13408 (west, south, west of 13404), a little building drawn in the cave; the house space:worn-stairs is rejected, 13408 is a plain hall room. Undo: drop the space:worn-stairs line. Visual acceptance: pending.
+
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.

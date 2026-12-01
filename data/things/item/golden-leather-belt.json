@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long leather belt strap in golden tan cured leather with a simple dark iron buckle at one end, slightly worn edges, lying flat, top view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "golden tan",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "None of the listed kits is a belt, so marking it as kit assumes the client has a plain belt model."
+   ],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "golden leather belt",
+    "keywords": [
+     "belt",
+     "golden",
+     "leather"
+    ],
+    "names": [
+     "a golden leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fairly long strap of plain cured leather in a golden-tan colour. A simple iron buckle is fixed to one end. It is undecorated and shows ordinary wear.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95855454f266",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The description is only cured leather with an iron buckle, so golden is taken as the leather's colour. A plain belt does not need a special look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden leather belt"
+ }
+}

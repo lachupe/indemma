@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:deathtrap-skull-pole",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 8105920,
+   "file": "Meshy_AI_Eternal_Vigilance_1010100642_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "c6582a0334bef213056524d376f35973",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "The warning post at a way to death (RoomExits.death_post()); the user, 2026-10-10: \"better death trap sign\"."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

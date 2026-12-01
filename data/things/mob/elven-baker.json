@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall slender man with pointed ears, golden shoulder-length hair, narrow nose, full body, neutral A-pose, plain background. White linen shirt and white trousers, a white leather belt, tan leather sandals. Both forearms dusted pale with flour. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed white linen",
+    "pale flour grey",
+    "warm gold hair",
+    "tan sandal leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven baker",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A tall, noble elf stands before you. His eyes are bright blue and his golden hair reaches his shoulders. His nose is\nnarrow and his eyes are large. His arms are covered with flour, but it doesn't seem to become him. There is a faint\nglow about him.",
+     "gear": [
+      "a white shirt (worn on body)",
+      "a white pair of sleeves (worn on arms)",
+      "a white pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "An elven baker",
+     "an elven baker"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven baker is standing here, covered in flour."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A tall, noble elf with bright blue eyes, a narrow nose and golden hair to his shoulders. He wears a white linen shirt and sleeves, white trousers, a white leather belt and sandals. His forearms are dusted pale with flour. The plain Elf body fits, recoloured to white linen with flour-grey arms.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "82464815b9a0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His arms are covered with flour",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives his hair, face and flour-covered arms, and his gear is all white. The current Elf model only needs recolouring; the faint glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-baker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven baker"
+ }
+}

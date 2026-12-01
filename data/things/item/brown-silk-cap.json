@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded skullcap sewn from wedge-shaped silk panels meeting at the crown, panels in brown, dull ochre, faded green and dark red, soft faint sheen, two thin cords hanging from the sides for tying under the chin, no brim, plain background, side view",
+   "category": "clothing",
+   "colours": [
+    "warm brown",
+    "dull ochre",
+    "faded green",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says brown but the text says many colours, so brown is taken as the main colour among the others."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "brown silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "brown"
+    ],
+    "names": [
+     "a brown silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting rounded cap sewn from many wedge-shaped silk panels in different colours, mostly brown. The silk has a faint sheen. Two thin strings hang from the sides to tie under the chin. It is in flawless condition but not new.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ad8ef2b158a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces.",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a patchwork silk cap with tie strings, and no stock kit covers caps."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown silk cap"
+ }
+}

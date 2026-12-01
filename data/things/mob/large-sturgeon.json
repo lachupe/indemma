@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "fish",
+   "basis": "implied",
+   "brief": "A large sturgeon, side view, full body, plain background. Long body about two metres, pointed snout with four barbels under the mouth, rows of bony plates along the back and sides, upturned shark-like tail. Olive-grey above, pale cream belly. Low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "swim"
+   ],
+   "colours": [
+    "olive grey",
+    "slate",
+    "pale cream",
+    "dull bone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "large sturgeon",
+    "names": [
+     "A large sturgeon"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A large sturgeon swims slowly along the bottom."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Grey Havens",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A large sturgeon about two metres long, with a long pointed snout, barbels under the mouth and rows of bony plates along its back and flanks. It has a shark-like upturned tail. Its colour is olive-grey above and pale beneath. It glides slowly along the riverbed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "961d8fff1623",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large sturgeon swims slowly along the bottom.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a fish silhouette, and a sturgeon has a very distinct shape that needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-sturgeon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large sturgeon"
+ }
+}

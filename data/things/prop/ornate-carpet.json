@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:ornate-carpet",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 3960084,
+   "file": "Meshy_AI_An_elegant_antique_ca_1011061923_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Carpet_Ornate.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-carpet-ornate",
+   "md5": "8e85dfd71d2be51f3424645886d35bed",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "An oblong carpet, red and gold ornament on a grey-brown ground: the `rug` kind's look where the words call the rug ornate, rich, fine, elegant, embroidered, luxurious, plush, red, crimson or scarlet (rules rug-desc, rug-seen); every other rug stays built. Rich rather than muted, so only where the words say so."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

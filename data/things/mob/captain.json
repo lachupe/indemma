@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A tall gaunt older man with a lined weathered face, dark hair streaked with grey and bushy eyebrows, wearing a grey wool brimless hat, a heavy dark wool coat to the knee, faded blue trousers, soft brown leather boots and a pale leather belt with a small iron lantern hanging from it, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "lantern on belt"
+   ],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "grey wool",
+    "dark undyed wool",
+    "faded blue",
+    "pale leather",
+    "soft brown leather"
+   ],
+   "culture": "mannish",
+   "doubts": [
+    "It is not stated whether he is a ship's captain or a military recruiter; the wool coat and lantern lean toward a seaman."
+   ],
+   "fit": "new",
+   "height_m": 1.88,
+   "input": {
+    "key": "captain",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "He is a tall and gaunt fellow, his face marked by the passage of time. His dark hair is shot through with strands of\ngrey and his worn appearance presents an experienced demeanour. He peers at you from below his bushy eyebrows as you\napproach him, seemingly judging your physique and stamina.",
+     "gear": [
+      "a grey wool hat (worn on head)",
+      "a heavy wool coat (worn about body)",
+      "a blue pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "a Captain"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Red.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A tall, gaunt older man with a lined, weathered face, dark hair shot with grey and bushy eyebrows. He wears a grey wool hat, a heavy wool coat to the knee, blue trousers, soft leather boots and a white leather belt with a lantern hanging from it. He stands with a hard, appraising look and carries no weapon.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99a0b8876431",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He is a tall and gaunt fellow, his face marked by the passage of time.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The gear is a wool coat and hat, not armour, so the red army captain model does not fit. His weighing of physique and stamina suggests a man who hires crew or recruits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "captain"
+ }
+}

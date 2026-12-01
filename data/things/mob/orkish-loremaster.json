@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Old bent orc storyteller, full body, neutral A-pose, plain background. Thin crooked body, wrinkled sallow grey skin, wispy hair, jagged teeth. Long ragged grey-brown hooded robe hung with strings of bones, teeth and knotted leather tallies, a rope belt. Crooked wooden staff in one hand. Muted grey, brown and bone tones, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [
+    "crooked staff"
+   ],
+   "clips": [
+    "talk",
+    "cast"
+   ],
+   "colours": [
+    "faded grey-brown",
+    "bone white",
+    "sallow grey skin",
+    "dark leather brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.45,
+   "input": {
+    "key": "orkish loremaster",
+    "names": [
+     "The orkish loremaster"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Bone_Whittler.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "The orkish loremaster is standing here, looking for his audience."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "Today's bone whittler body, made old and bent: a grey-skinned, wrinkled orc in a long, ragged, hooded robe hung with bones, teeth and leather tallies. He leans on a crooked staff, and stands with a gesturing, storyteller's bearing, looking for listeners.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a55ab078de16",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking for his audience",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A loremaster looking for his audience is a talker, not a fighter. The bone whittler suits him once aged and robed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-loremaster",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish loremaster"
+ }
+}

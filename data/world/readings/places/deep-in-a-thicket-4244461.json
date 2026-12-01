@@ -1,0 +1,125 @@
+{
+ "prompt": "pr-1",
+ "place": "deep-in-a-thicket-4244461",
+ "space": "space:deep-in-a-thicket",
+ "bundle_hash": "728b1f291a1a",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spiders' lair in Mirkwood. Through branches pushed aside in the dense black forest one comes into a thorny thicket strewn with bones under a net of interlocked branches, then a lair walled with trees and silk, and a forest floor where a web-covered hole drops into a giant domed cavern webbed from floor to ceiling, rising south-east to the spider lord's throne. A hidden web hatch in the lair leads down into rough earthy burrows that wind on to a tunnel with a slippery hole up to an animal trail.",
+ "kind": "spider lair",
+ "rooms": [
+  {
+   "key": "mume:349259",
+   "name": "Deep in a Thicket",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this dense part of the forest"
+  },
+  {
+   "key": "mume:1717477",
+   "name": "Woven Lair between the Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "surrounded by walls of trees and web"
+  },
+  {
+   "key": "mume:16509005",
+   "name": "A Webbed Hole",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "their crowns disappearing into the green, overgrown canopy"
+  },
+  {
+   "key": "mume:15181601",
+   "name": "Rough, Earthy Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "no exit to the forest above can be seen"
+  },
+  {
+   "key": "mume:15850118",
+   "name": "Giant, Webbed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Below the cavern dome enormous spider webs"
+  },
+  {
+   "key": "mume:11643253",
+   "name": "Winding Earthy Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A rough, dug-out tunnel stretches north."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15181601",
+   "exit": "up",
+   "to": "mume:1717477",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "no exit to the forest above can be seen"
+  },
+  {
+   "from": "mume:15850118",
+   "exit": "up",
+   "to": "mume:16509005",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A large, web-covered hole can be seen"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A large, web-covered hole can be seen on the ground",
+   "no exit to the forest above can be seen",
+   "A hole in the ceiling leads to the forest above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:349259",
+   "exit": "west",
+   "to": "Dense, Black Forest",
+   "what": "branches blocking the way through, easily moved aside, into the dense black forest"
+  },
+  {
+   "room": "mume:15850118",
+   "exit": "east",
+   "to": "Enclosure of Black Trees",
+   "what": "a hidden way through a pile of corpses into the enclosure of black trees"
+  },
+  {
+   "room": "mume:11643253",
+   "exit": "",
+   "to": "Secluded Animal Trail",
+   "what": "the slippery hole in the tunnel's ceiling, down from the animal trail; too slippery to climb back"
+  }
+ ],
+ "doubts": [
+  "The three forest rooms have no sun flag and are DARK, under a canopy and a net of branches 'well below the level of the canopy': outdoor_level is written; the found layer counts 3 open and 1 underground of what are 6 rooms, so check the found entry.",
+  "The giant cavern lies under the webbed hole (level -1) but leaves east by a hidden door straight into a forest enclosure at ground level; its floor 'slopes up' towards the south-east, so that exit may climb out: the cavern may be a hollow that opens at one side rather than wholly underground.",
+  "The way in from the Secluded Animal Trail is one way down through 'A hole in the ceiling', too slippery to climb: it is a drop into the winding tunnel, not a walked way, and the tunnel's 'slopes up and down' gives no depth.",
+  "The burrows are read hewn, dug by spiders or animals ('like a giant animal burrow'); whether claws or nature made them is not said."
+ ]
+}

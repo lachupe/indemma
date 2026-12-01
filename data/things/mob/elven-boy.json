@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "stated",
+   "brief": "Young elf boy of about ten, neutral A-pose, full body, plain background. Slim build, clean bright face, slightly pointed ears, neat light-brown hair. Plain cream linen shirt, pale green trousers, white leather belt, tan leather sandals. Low-poly style.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run"
+   ],
+   "colours": [
+    "undyed linen",
+    "pale moss green",
+    "white leather",
+    "tan sandal leather"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "elven boy",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This young elf is fit and trim from hours upon hours of playing with his friends. His face and hair are clean and\nbright, and his eyes shine with an innocence known only to those inexperienced in the ways of the world.",
+     "gear": [
+      "a plain shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "An elven boy",
+     "an elven boy"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven boy is running about here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A young elf boy, fit and trim, with a clean bright face, shining innocent eyes and neat light-brown hair. He wears a plain linen shirt and plain trousers with a white leather belt, sandals and a simple ring. He has a quick, playful bearing and is often running.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "869f08a72dfd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His face and hair are clean and\nbright",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes a child, and no pack elf model has child proportions, so a new small figure is needed rather than a recoloured Fire_Elf."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-boy",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven boy"
+ }
+}

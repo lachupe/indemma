@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rigid chest breastplate made of many small neatly cut dark brown leather pieces sewn together in a patchwork of panels with visible stitching, covering the whole chest, with leather shoulder straps and side buckles. Plain and clean, upright front view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull bronze"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "fresh",
+     "condition": "flawless",
+     "protection": "poor",
+     "weight_words": "eight pounds"
+    },
+    "description": "A large number of small, neatly cut pieces of leather have been sewn together to make this armour breastplate. Covering the whole chest, the sturdy plate offers decent protection while not being too cumbersome.",
+    "identify": "rigid leather armour",
+    "key": "hardened leather breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "leather",
+     "rigid",
+     "hardened"
+    ],
+    "names": [
+     "a hardened leather breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 363
+   },
+   "kit": "",
+   "look": "A rigid breastplate covering the whole chest, made of many small, neatly cut pieces of hardened leather sewn together into a mosaic of panels. It has shoulder straps and side buckles. It is fresh and clean, with even stitching and a firm, dark finish.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dac241a1daed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large number of small, neatly cut pieces of leather have been sewn together",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes a chest plate sewn from many small pieces of hardened leather. It is armour, so no weapon kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hardened-leather-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hardened leather breastplate"
+ }
+}

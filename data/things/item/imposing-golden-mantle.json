@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide fur mantle laid flat, top view, plain background. The body is fine golden-tan fur, with a band of black fur along all the edges and a small silvery metal clasp at the neck. Dull gold, tawny brown, black and pale silver.",
+   "category": "cloak",
+   "colours": [
+    "dull gold",
+    "tawny brown",
+    "black",
+    "pale silver"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The mantle's length is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "four pounds"
+    },
+    "description": "This mantle is made of a fine, golden fur of exquisite quality. It is lined with black fur along the edges and has a fine clasp of silvery metal to fasten it around its wearer's neck.",
+    "flags": [
+     "Magic",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "imposing, golden mantle",
+    "keywords": [
+     "mantle",
+     "golden",
+     "imposing",
+     "golden-mantle",
+     "imposing-mantle"
+    ],
+    "names": [
+     "an imposing, golden mantle"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A wide shoulder mantle of fine golden-tan fur falling to mid-back. Its edges are trimmed with a band of black fur. A silvery metal clasp fastens it at the throat. It is aged but flawless.",
+   "material": [
+    "fur",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b687a541f741",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is lined with black fur along the edges and has a fine clasp of silvery metal",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    1.0,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text names golden fur lined with black fur along the edges and a silvery clasp at the neck. No kit fits a cloak."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:imposing-golden-mantle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "imposing, golden mantle"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "deer",
+   "basis": "stated",
+   "brief": "A young deer fawn, side view, small body, long thin legs, russet-brown coat dappled with cream spots, big ears, no antlers, playful stance, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "romp"
+   ],
+   "colours": [
+    "russet brown",
+    "cream spots",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "line:a reddish fawn romps harmlessly among the tender grass shoots",
+    "names": [],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A reddish fawn romps harmlessly among the tender grass shoots."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "Use the deer model scaled down to a fawn, with a reddish-brown coat dappled with pale spots. It has long legs, big ears and no antlers, and it bounds playfully.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "fc9b25c20e3e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A reddish fawn romps harmlessly among the tender grass shoots.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The deer body serves a fawn. It needs a smaller size and a reddish, spotted coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-reddish-fawn-romps-harmlessly-among-the-tender-grass-shoots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a reddish fawn romps harmlessly among the tender grass shoots"
+ }
+}

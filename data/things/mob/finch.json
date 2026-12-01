@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "implied",
+   "brief": "A small finch perched, side view, plain background. Stout short conical beak, soft rust breast, grey-blue cap and nape, brown back, dark wings with pale off-white bars, small dark legs. Low-poly, simple flat materials, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "sing",
+    "peck"
+   ],
+   "colours": [
+    "soft rust",
+    "grey-blue",
+    "brown",
+    "off-white"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The text gives no plumage colours; chaffinch-like colours are assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.12,
+   "input": {
+    "key": "finch",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The finch flies low above the ground and sings a joyful tune.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A finch",
+     "a finch"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A finch flies low above the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "Lorien",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A small finch with a stout seed beak and a soft rust breast. Its head is grey-blue, its back brown, and its wings carry pale bars. It flies low over the ground, singing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "129f0b1e4119",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The finch flies low above the ground and sings a joyful tune.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text only says it flies low and sings, so its colours are a plain guess at a common finch. The eagle model matched by name is the wrong bird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:finch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "finch"
+ }
+}

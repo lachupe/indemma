@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "stated",
+   "brief": "A large bat with wings spread, broad veiny grey-brown wing membranes, a stocky dark brown furred body, small pointed ears, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "dark brown fur",
+    "grey-brown membrane",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Her wingspan is not given; about 1.5 m is assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "huge bat",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This huge bat is extremely large and strong. She is likely the mother of a large number of bats in this colony. She\nspreads her immense, veiny wings as she searches aloft for insects and water.",
+     "kind": "bird",
+     "level": "9",
+     "sex": "female"
+    },
+    "names": [
+     "a huge bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A very large bat with immense, veiny membrane wings and a strong furred body. She is the mother of the colony. She flies about hunting insects.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bfffea5b61ff",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "She spreads her immense, veiny wings",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette for her. The description stresses her size and veiny wings."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge bat"
+ }
+}

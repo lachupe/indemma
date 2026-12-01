@@ -1,0 +1,135 @@
+"""FIX.294 and FIX.295, the user, 2026-10-25.
+
+  - room_planes.shore_cap() (the walked shore's cap in the plane solve): at Mirrormere 16465 and 16466, "the river coastlive looks totally unapproachable, but exit west is there and
+    works very well in both rooms": the land a compass exit walks into the water from stands over it as a ramp, not a stair;
+  - bake/water_shape.water_core_mask(): at 110836 Curve in the River, "And then there are some squares": a room of water's stand is a
+    rounded, wandering shape inside its core box, no box with cell corners.
+
+    python3 -m unittest tests.test_shores
+"""
+import os
+import sys
+import unittest
+
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, ROOT)  # the project, for the package bake
+from bake.surface_recipe import G_WALK  # noqa: E402
+from bake.water_shape import water_core_mask  # noqa: E402
+
+
+def cell(x, y):
+    return (x - 0.5, y - 0.5, 1.0, 1.0)
+
+
+class WalkedShores(unittest.TestCase):
+    """Mirrormere: 16465 (391,-154) and 16466 (391,-153) at 56.44, the Rocky Path 16291 and 16290 west of them at 65.7 and 69.2 (hills)."""
+
+    def setUp(self):
+        if os.environ.get("PYTHONHASHSEED") != "0":
+            self.skipTest("room_planes (planes_faces) needs PYTHONHASHSEED=0")
+        import room_planes
+        self.rp = room_planes
+
+    def test_the_rocky_path_comes_down_to_the_lake(self):
+        cap = self.rp.shore_cap("hills")
+        self.assertLess(cap, 65.7368 - 56.4375, "16291 stands too high today")
+        self.assertLess(cap, 69.158 - 56.4375, "16290 too")
+        self.assertAlmostEqual(cap, self.rp.SHORE_CAP_SHARE * 8.0 * G_WALK["hills"])
+
+    def test_by_the_land_class(self):
+        self.assertAlmostEqual(self.rp.shore_cap("field"), self.rp.SHORE_CAP_SHARE * 8.0 * G_WALK["field"])
+        self.assertAlmostEqual(self.rp.shore_cap("city"), self.rp.SHORE_CAP_SHARE * 8.0 * G_WALK["water"], msg="never under the water's own")
+        self.assertGreater(self.rp.shore_cap("mountains"), self.rp.shore_cap("hills"))
+
+    def test_a_bank_between_the_water_and_the_cap(self):
+        """FIX.295: the land beside a room of water stands BANK_OVER over it at least (no pit under the river: 110760 beside 110839), and a
+        walked shore at most shore_cap() over it: the window is never empty."""
+        for cls in ("city", "field", "forest", "hills", "mountains", "rock"):
+            self.assertGreater(self.rp.shore_cap(cls), self.rp.BANK_OVER + 1.0, cls)
+
+
+class RiversStep(unittest.TestCase):
+    """110836 Curve in the River (37.38) feeds 110839-110841 (one reach at 33.53), then 110842 at 26.5; the plane solve left 110760 and
+    110781 south of them at 29.67 and 30.30, 110833 at 31.3: the river steps down to lie between its banks (the user's choice)."""
+
+    def setUp(self):
+        if os.environ.get("PYTHONHASHSEED") != "0":
+            self.skipTest("room_planes (planes_faces) needs PYTHONHASHSEED=0")
+        import room_planes
+        self.rp = room_planes
+        self.level = {"110836": 37.375, "110839": 33.53125, "110840": 33.53125, "110841": 33.53125, "110842": 26.5}
+        self.joined = [("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")]
+
+    def test_the_silverlode_steps_under_its_south_bank(self):
+        beside = {"110839": [29.67, 36.88], "110840": [30.30, 36.9], "110841": [31.3, 36.5], "110836": [38.4], "110842": [27.0]}
+        out = self.rp.step_rivers(self.level, beside, self.joined)
+        self.assertEqual(set(out), {"110839", "110840", "110841"}, "the curve over its banks and the reach below stay")
+        for r in ("110839", "110840", "110841"):
+            self.assertLessEqual(out[r], 29.67 - self.rp.RIVER_BANK_UNDER)
+        self.assertEqual(len({out[r] for r in ("110839", "110840", "110841")}), 1, "never rising downstream: one level")
+
+    def test_a_drop_the_water_stays_off(self):
+        out = self.rp.step_rivers(self.level, {"110839": [33.53 - self.rp.RIVER_STEP_MOST - 1.0]}, self.joined)
+        self.assertEqual(out, {}, "a gorge's floor under a river on its top")
+
+    def test_upstream_stays_and_the_hand_keeps(self):
+        flows = {("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")}
+        out = self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, flows=flows)
+        self.assertEqual(set(out), {"110841"}, "only it and what it feeds (110842 is lower already): a cascade from 110840")
+        self.assertEqual(set(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined)), {"110839", "110840", "110841"},
+                         "no FLOW way: one flat reach")
+        self.assertEqual(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, keep={"110841"}), {})
+
+
+class WaterRound(unittest.TestCase):
+    def test_no_corner_of_the_box(self):
+        for box in ((100, 108, 40, 48), (2001, 2007, 513, 516), (6009, 6016, 2680, 2687)):
+            m = water_core_mask(*box)
+            self.assertEqual(m.shape, (box[3] - box[2], box[1] - box[0]))
+            for corner in (m[0, 0], m[0, -1], m[-1, 0], m[-1, -1]):
+                self.assertFalse(corner, "no cell corner: %s" % (box,))
+            h, w = m.shape
+            self.assertTrue(m[h // 2, w // 2] and m[(h - 1) // 2, (w - 1) // 2], "its middle is water")
+
+    def test_it_wanders(self):
+        """The outline of one room's water is not its neighbour's copy: the shapes of eight boxes in a row differ."""
+        shapes = {water_core_mask(100 + 8 * k, 108 + 8 * k, 40, 48).tobytes() for k in range(8)}
+        self.assertGreaterEqual(len(shapes), 6)
+        m = water_core_mask(100, 108, 40, 48)
+        rows = [int(r.sum()) for r in m]
+        self.assertGreater(len(set(rows)), 2, "a rounded outline: its rows of different widths")
+
+
+    def test_a_river_room_is_narrower(self):
+        """A river reach's room stands smaller in its box than a lake's (the user at the River Bruinen: "disconnected lakes"), still
+        rounded, with no corner of the box and its middle water."""
+        for box in ((100, 108, 40, 48), (6009, 6016, 2680, 2687)):
+            lake, river = water_core_mask(*box), water_core_mask(*box, river=True)
+            self.assertLess(int(river.sum()), int(lake.sum()) * 0.6, "a river room's water is well under a lake room's: %s" % (box,))
+            self.assertTrue(not (river & ~lake).any(), "and inside it")
+            h, w = river.shape
+            self.assertTrue(river[h // 2, w // 2], "its middle is water")
+            self.assertFalse(river[0, 0] or river[0, -1] or river[-1, 0] or river[-1, -1])
+
+
+class ChannelWander(unittest.TestCase):
+    def test_a_river_in_a_row_is_no_band_of_one_width(self):
+        if os.environ.get("PYTHONHASHSEED") != "0":
+            self.skipTest("planes_faces needs PYTHONHASHSEED=0")
+        from bake import planes_faces as pf
+        half = np.full((8, 64), 4.0)
+        bank = np.full((8, 64), 0.6)
+        out = pf.channel_half(half, bank, 1260, 3160)
+        self.assertGreaterEqual(float(out.min()), 4.0 * pf.CHANNEL_WANDER_LEAST - 1e-6)
+        self.assertLessEqual(float(out.max()), 4.0 * (pf.CHANNEL_WANDER_LEAST + pf.CHANNEL_WANDER) + 1e-6)
+        edge = np.floor(out[4] / pf.UNIT)              # the bank's point off the line, along it
+        self.assertGreaterEqual(len(set(edge.tolist())), 3, "the bank wanders along the river")
+        canyon = pf.channel_half(half, np.full((8, 64), 3.0), 1260, 3160)
+        self.assertTrue((canyon == 4.0).all(), "a canyon's walls keep their line")
+
+
+if __name__ == "__main__":
+    unittest.main()

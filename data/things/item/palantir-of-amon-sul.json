@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large perfectly smooth black crystal sphere resting in a low slender ring-shaped cradle of dull silver metal with thin curved supports, polished black surface without markings, plain background, side view",
+   "category": "other",
+   "colours": [
+    "deep black",
+    "dim silver"
+   ],
+   "condition": "ancient",
+   "culture": "numenorean",
+   "doubts": [
+    "It may never be carried, so a ground or table placement may suit it better than an inventory model."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "seven stone and twelve pounds"
+    },
+    "description": "One of the greatest artefacts ever wrought by mortal hands, this palantir is\nconsidered one of the greater stones, both because of its size and its power.\nIt is a large spherical stone nearly three feet across, of a black crystal of\nunknown composition. The surface of the palantir is perfectly smooth and there\nare no marks to suggest any orientation. Yet, what lore one has gathered tells\nyou that if one can master the stone, then all the lands around are yours to\nsurvey. Around the base of the stone runs a delicate silvery cradle, providing\na base upon which to sit the palantir.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "palantir of amon sul",
+    "keywords": [
+     "palantir",
+     "crystal",
+     "sphere",
+     "cradle",
+     "stone"
+    ],
+    "names": [
+     "the palantir of Amon Sul"
+    ],
+    "now": {},
+    "weight": 4840
+   },
+   "kit": "",
+   "look": "A great smooth sphere of black crystal nearly a metre across, with no marks or orientation. It rests in a low, delicate cradle of silvery metal that runs round its base. It is very old but unblemished; no glow or inner image is modelled.",
+   "material": [
+    "crystal",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "38cf698c02fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "nearly three feet across, of a black crystal",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.9,
+    0.95
+   ],
+   "v": "iw-1",
+   "why": "The text gives a black crystal sphere nearly three feet across set in a silvery cradle. In lore it is one of the seeing-stones of Westernesse. At about 48 kg it is not carried on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:palantir-of-amon-sul",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "palantir of amon sul"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stout powerfully built dwarf house steward, neatly combed brown beard, moss green wool shirt, soft brown leather trousers, rigid leather boots, small bronze ring, no armour, no weapon, upright attentive stance, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "moss green wool",
+    "brown leather",
+    "undyed linen",
+    "dull bronze"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.36,
+   "input": {
+    "key": "dwarven steward",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A stout, powerfully built Dwarf stands here, keeping himself busy with the duties of the home. Though he may look\nindifferent, he is quick to act when his Master or his keep are threatened.",
+     "gear": [
+      "a soft woollen shirt (worn on body)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a Dwarven steward"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A stout, powerfully built dwarf servant of a household, busy with the duties of the home. He wears a soft woollen shirt, soft leather trousers and rigid boots, and his beard is neatly kept. He looks calm and indifferent, but stands ready to act.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aff8ad8f7cef",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "keeping himself busy with the duties of the home",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a domestic dwarf in plain clothes, and the warrior model is too martial. A civilian dwarf body fits him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-steward",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven steward"
+ }
+}

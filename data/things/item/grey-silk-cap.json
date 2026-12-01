@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft round cap, side view, plain background. It is sewn from many wedge-shaped silk panels meeting at the crown, mostly grey with a few dull blue and dull gold panels, with a faint sheen. Two thin cord strings hang from the sides.",
+   "category": "clothing",
+   "colours": [
+    "grey",
+    "dull blue",
+    "dull gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says the cap is many-coloured while the name says grey; it is taken here as mostly grey."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "grey silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "grey"
+    ],
+    "names": [
+     "a grey silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small soft round cap pieced from many silk panels, mostly grey with a few other muted colours, the seams meeting at the crown. The silk has a faint sheen. Two thin strings hang from the sides to tie under the chin.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9f278dd9744b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "This is the same text as the green silk cap, with grey taken from the name as the main colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey silk cap"
+ }
+}

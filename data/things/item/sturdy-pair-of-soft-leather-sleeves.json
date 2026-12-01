@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of soft leather arm sleeves laid flat, side view, plain background. Patched pieces of supple brown and tan leather sewn together with visible brown twine stitching, with a soft pale fur lining showing at the cuffs and openings. Plain, lightly worn.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "tan",
+    "pale grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard's quartermaster (man)",
+     "elven lieutenant (elf)",
+     "elven trapper (elf)"
+    ],
+    "description": "These durable sleeves have been constructed using softened leather pieces sewn together using a brown twine. They are lined with some soft fur providing the wearer with warmth and protection, whilst also allowing a fair amount of flexibility.",
+    "key": "sturdy pair of soft leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "soft",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of soft leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Flexible sleeves made of softened leather pieces sewn together with brown twine, so the seams show clearly. Soft fur lines the inside and peeks out at the cuffs. Supple and plain.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b5a0c0f4fa1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "softened leather pieces sewn together using a brown twine",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes softened leather pieces sewn with brown twine and lined with fur. The visible patchwork and twine are what make it readable."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-soft-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of soft leather sleeves"
+ }
+}

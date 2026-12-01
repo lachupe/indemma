@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A stone aqueduct bridge of the old Elven kingdom of Eregion, seen from the side three-quarter: three tall round arches in a row on two thick piers and two end abutments, the whole piece 24 m long, 9 m tall and 3 m wide, the ends cut flat. On top an open water channel with straight granite side walls 0.8 m high and a narrow stone walkway on one side, the channel dry and empty, no water, otherwise plain. Pale grey weathered granite blocks, slightly greened at the arch feet, a few small ferns in the joints, no carving apart from a plain moulded cornice. The arches are open and empty: you can see the grey background through them. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Elven-built old stonework, Eregion style (Third Age, weathered)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 openings notes and FEAT.124 bridge catalogue; the Fluvial Aqueduct at Ost-in-Edhil (granite channel walls), FIX.78 and FIX.264 (river in a channel between two ridges)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, 7.1 (30))",
+   "when": "2026-11-06",
+   "why": "A water channel on arches that is a way and a sight: a stone bridge with an open channel on its top; the bridge catalogue has no aqueduct kind."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:aqueduct-bridge-three-arch",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-aqueduct-bridge-three-arch",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ef-d604-77e5-9762-d5588b0712fe",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 3239096,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Aqueduct_Bridge_Three_Arch.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-aqueduct-bridge-three-arch",
+   "md5": "2d80ed393ac2962c7ea00c82a06f43ad",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 6299 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/aqueduct-bridge-three-arch",
+   "sha256": "18604b39d7843749045c5bd258b79130a8b0bc21c3d2df755a86ee5f113aa13a",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

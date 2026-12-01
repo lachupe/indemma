@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A gaunt undead figure with withered grey skin, sunken dark eye sockets and long clawed fingers, wrapped in tattered black grave-cloths stained dark brown. No glow. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw"
+   ],
+   "colours": [
+    "corpse grey",
+    "rotted black cloth",
+    "dried blood brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is not clear whether this is a barrow-wight in grave goods or a more bestial ghoul."
+   ],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "bloodwight",
+    "names": [
+     "Bloodwight"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "meshy/Ghoul_Meshy.glb"
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gaunt undead figure with grey, withered skin, sunken eyes and long claw-like fingers, wrapped in rotting dark grave-cloths. It moves in a hunched, creeping way.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0c4bc6e1ad15",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "There is no text, only the name. The Ghoul model matched by name already shows a wight-like corpse well enough."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bloodwight",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bloodwight"
+ }
+}

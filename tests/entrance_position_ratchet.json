@@ -1,0 +1,1 @@
+{"_why": "tests/entrance_position_smoke.gd (tools/entrance_position_census.gd, FIX.531): the ways in whose piece stands off the side its way leaves the room by. May only fall. Before the rule (main b77e9717a, of 645 ways): middle 158, outside 34, wrong_side 1, undrawn 29. What is left and whose it is: FIX.531.", "middle": 73, "outside": 13, "wrong_side": 1, "undrawn": 29}

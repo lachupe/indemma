@@ -1,0 +1,59 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "the Blackened Outpost's camp"
+ ],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-22-gems.md #1 (the exit table's prompt block)",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:orc-war-camp-gem",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/orc-war-camp",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture 001-orc-war-camp.png",
+   "task": "01a2025a-ac4e-7638-9a59-d5dd3e648812",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "orc-camp-20k.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 5.17 (12.0 x 12.0 x 5.17 m; never cut); 2026-11-22: ground plate cut (drop_plate.py), leaves cut again (gem_leaves.py)",
+    "path": "assets/props/meshy-icons/Orc_War_Camp_No_Plate_Leaves.glb",
+    "piece": "icons_orc_war_camp",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/orc-war-camp",
+   "triangles": 18681,
+   "verdict": "installed",
+   "why": "the user: '6000 will be too little' (accepted over the 8k building cap)"
+  },
+  {
+   "file": "orc-camp-6k.glb",
+   "job": "keep/meshy/orc-war-camp",
+   "verdict": "rejected",
+   "why": "too little detail (the user)"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/orc-war-camp/001-orc-war-camp.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "an orc war camp, 12 m square: crude black palisade with corner lookouts, shut double gates front and back, a gap in a side wall (an open gap in BOTH side walls as made), black hide tents, fire, cauldron, skulls, banner; the Blackened Outpost's outside (MAPEDIT.1089 round 2)"
+}

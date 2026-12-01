@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple curved hammered bronze horn, side view, plain background. Smooth curve from a narrow mouthpiece to a flared bell. Dull bronze with dark patina, many small scrapes and shallow dents. A braided black horsehair cord is tied at the mouthpiece and looped as a strap.",
+   "category": "instrument",
+   "colours": [
+    "dull bronze",
+    "dark brown patina",
+    "jet black"
+   ],
+   "condition": "worn",
+   "culture": "rohirrim",
+   "doubts": [
+    "The culture is not stated; the Rohirrim are guessed from the bronze and horsehair."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A solid piece of bronze has been curled and hammered to form a simple horn. A braid of jet black horse hair has been tied to the mouthpiece and looped to form a strap. The surface of the horn is riddled with small scrapes and dents but nothing deep enough to affect the horn's pitch.",
+    "key": "war horn",
+    "keywords": [
+     "horn",
+     "war",
+     "bronze"
+    ],
+    "names": [
+     "a war horn"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A simple curved horn hammered from a single piece of bronze, flaring from a narrow mouthpiece to a wide bell. A braided strap of jet-black horsehair is tied at the mouthpiece and looped back as a carrying cord. The surface is covered in small scrapes and shallow dents.",
+   "material": [
+    "bronze",
+    "horsehair"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "06ea08b8e92a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A solid piece of bronze has been curled and hammered to form a simple horn",
+   "shown": "at belt",
+   "size_m": [
+    0.4,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a curled, hammered bronze horn with a horsehair strap and many scrapes. Bronze and horsehair suggest the Rohirrim."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:war-horn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "war horn"
+ }
+}

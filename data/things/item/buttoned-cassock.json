@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long heavy wool coat standing upright, full length below the knees, long sleeves, high collar, a single row of small round brass buttons down the front each stamped with a tiny star emblem, worn faded dark grey cloth, plain background, front view",
+   "category": "cloak",
+   "colours": [
+    "dark grey",
+    "charcoal",
+    "dull brass"
+   ],
+   "condition": "worn",
+   "culture": "dunadan",
+   "doubts": [
+    "The cloth's colour is not stated.",
+    "The exact form of Arnor's emblem is unclear, so a small star is used."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "old",
+     "condition": "used",
+     "mend": "quite difficult to mend",
+     "weight_words": "five pounds"
+    },
+    "description": "Made of a heavy cloth, this coat could easily cover a man, sheltering him from the weather. Down the front are buttons made from brass, with the symbol of Arnor on each one.",
+    "flags": [
+     "Eff vs water/cold"
+    ],
+    "identify": "clothing",
+    "key": "buttoned cassock",
+    "keywords": [
+     "cassock",
+     "coat"
+    ],
+    "names": [
+     "a buttoned cassock"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 209
+   },
+   "kit": "",
+   "look": "A long, heavy cloth coat large enough to cover a man against the weather, falling well below the knees. A row of brass buttons runs down the front, each stamped with a small emblem. The cloth is old and worn.",
+   "material": [
+    "wool",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c906cc4dfe57",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Down the front are buttons made from brass, with the symbol of Arnor on each one.",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The heavy coat with Arnor-marked brass buttons is a garment of the northern Dúnedain, and no kit covers it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:buttoned-cassock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "buttoned cassock"
+ }
+}

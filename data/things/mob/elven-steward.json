@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender ageless elf steward in neutral A-pose, full body, plain background. Long straight dark hair, calm grave face, pointed ears. Long plain grey-blue robe, deep green sash, silver-grey mantle on the shoulders, soft brown leather shoes, no jewels. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "bow_greet"
+   ],
+   "colours": [
+    "grey-blue",
+    "deep green",
+    "silver grey",
+    "soft brown leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "key": "elven steward",
+    "names": [
+     "An Elven steward"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An Elven steward stands here, watching over the household."
+    ],
+    "side": "free",
+    "zones": [
+     "Fornost",
+     "Rivendell",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A tall, slender, ageless elf with long dark hair and a calm, grave face. He wears a long grey-blue robe with a deep green sash and a grey mantle, plain and unjewelled. He stands quietly and attentively over the household. The fire-elf model keeps its body but loses its fiery reds and ornaments for these sober colours.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "242762041d31",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "watching over the household",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a steward 'watching over the household', so he should look sober and courtly. The elf body fits, but the Fire_Elf colouring breaks the client's look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-steward",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven steward"
+ }
+}

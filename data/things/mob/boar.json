@@ -1,0 +1,150 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "boar",
+   "basis": "stated",
+   "brief": "Large wild boar sow, thick coarse bristly dark brown hide, heavy humped shoulders, long snout, two sharp ivory tusks curving up from the lower jaw, short sturdy legs, side view, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "rust brown",
+    "dull ivory tusks"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "boar",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is a sort of wild swine, but much bigger than her tame relatives. She has a thick, brown hide and two sharp tusks\non her lower jaw.",
+     "kind": "multipede",
+     "level": "8",
+     "sex": "female"
+    },
+    "names": [
+     "A boar",
+     "a boar"
+    ],
+    "now": {
+     "archetype": "boar",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "boar",
+    "room": [
+     "A fierce boar is here, making grunting noises."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Road to Fornost",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A wild sow, much bigger than tame swine, with a thick, bristly brown hide, a heavy shoulder hump and a long snout. Two sharp tusks curve up from her lower jaw. The farm pig model lacks the tusks, the bristles and the wild build.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a515400d45dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a thick, brown hide and two sharp tusks on her lower jaw",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text says she is wild, brown-hided, tusked and bigger than tame pigs. The pink farm pig used today cannot show that."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:boar",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1316888,
+   "file": "Wild_Sus_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Wild_Sus_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/boar",
+   "md5": "fb1646fa111829ca75ee13daaa19293e",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on tusky boar"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/boar-model",
+   "sha256": "386185e0458844429f0a3f3dae4302a9acf52da509cf3d0935394ebcfc662328",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "boar"
+ }
+}

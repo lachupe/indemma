@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long thin dark brown dried bean pod, wrinkled and bumpy along its length, slightly flattened, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "black-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "It is long, with many bumps. It smells distinctly like vanilla.",
+    "identify": "plant",
+    "key": "long, scented, brown bean",
+    "keywords": [
+     "bean",
+     "vanilla",
+     "herb"
+    ],
+    "names": [
+     "a long, scented, brown bean"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single long, thin, dark brown pod. It is wrinkled and bumpy along its length, slightly flattened, and dry and leathery.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7f71d9c695d6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is long, with many bumps.",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.008,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long bumpy pod that smells of vanilla, and the keywords say vanilla, so it is a dried vanilla pod. It is a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-scented-brown-bean",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long, scented, brown bean"
+ }
+}

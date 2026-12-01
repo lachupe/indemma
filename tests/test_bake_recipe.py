@@ -1,0 +1,130 @@
+"""One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline and the quick world
+take their commands from it, and the Arda inputs have one resolver (store_paths.arda())."""
+import os
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "bake"))
+import recipe  # noqa: E402
+from bake import paths as store_paths  # noqa: E402
+
+MAP = "/nowhere/map.xml"
+
+
+def dry_run():
+    """{step number: argv} of `release.sh --dry-run --no-found` (the line after each step's title, words as bash quoted them)."""
+    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
+                          cwd=ROOT, capture_output=True, text=True, check=True)
+    steps, number = {}, None
+    for line in done.stdout.splitlines():
+        if line.startswith("["):
+            number = int(line[1:line.index("]")])
+        elif line.startswith("    nice -n"):
+            steps[number] = shlex.split(line)[3:]
+    return steps
+
+
+def after(words, first):
+    return words[words.index(first):]
+
+
+class ReleaseDryRun(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.steps = dry_run()
+
+    def paths(self):
+        work = [word for word in self.steps[3] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
+        return work, os.path.join(work, "settle_input.json"), os.path.join(work, "census_storyoff.json")
+
+    def test_stage_one_and_two_are_the_recipes(self):
+        work, settle, census = self.paths()
+        arda = store_paths.arda()
+        one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
+                             tiles=work + "/tiles", planes=work + "/planes1")
+        self.assertEqual(after(self.steps[5], "python3"), one)
+        # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
+        two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
+                             ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
+                             planes=work + "/planes2")
+        self.assertEqual(after(self.steps[7], "python3"), two)
+        self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
+
+    def test_the_inputs_are_the_recipes(self):
+        work, _, _ = self.paths()
+        made = recipe.inputs(MAP, work)
+        self.assertEqual(len(made), 3)
+        for number, (_, argv) in zip((2, 3, 4), made):
+            self.assertEqual(after(self.steps[number], argv[0]), argv)
+        # BAKE.7: the settle input and the census are ONE Godot start, the story off; step 4 is the edge table (borders P1.1)
+        godot = made[1][1]
+        self.assertIn("INDEMMA_HEIGHTS=off", godot)
+        self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
+        self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))
+
+
+class Tiers(unittest.TestCase):
+    paths = dict(arda="/a", settle="/s", census="/c", readings="/r", workers=8, dump="/d/inputs.pkl")
+
+    def test_release_stage_two_ships_the_ledges_from_the_notch(self):
+        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run")
+        self.assertIn("--ledges", two)
+        self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
+        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c")
+        self.assertNotIn("--ledges", one)
+
+    def test_baseline_tiers_keep_their_flags(self):
+        fast = recipe.command("baseline-fast", MAP, "/o", **self.paths)
+        full = recipe.command("baseline-full", MAP, "/o", **self.paths)
+        self.assertEqual(fast[fast.index("--surface") + 1], "quick")
+        self.assertIn("--surface-dump", fast)
+        self.assertEqual(full[full.index("--surface") + 1], "release")
+        self.assertIn("--planes-faces=all", full)
+        self.assertNotIn("--ledges", full)   # written down: the baseline's reference is one stage (docs/current/bake-pipeline.md)
+
+    def test_quick_reads_the_readings_it_is_given(self):
+        quick = recipe.command("quick", MAP, "/o", arda="/a", settle="/s", census="/c", readings="/r")
+        self.assertEqual(quick[quick.index("--readings") + 1], "/r")
+        self.assertEqual(quick[quick.index("--surface") + 1], "quick")
+
+    def test_an_unknown_tier_is_refused(self):
+        with self.assertRaises(ValueError):
+            recipe.command("nope", MAP, "/o")
+
+
+class OneResolver(unittest.TestCase):
+    def test_arda_prefers_the_store_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = os.path.join(tmp, "store")
+            with mock.patch.object(store_paths, "store_repo", return_value=store), \
+                    mock.patch.object(store_paths, "arda_pulled", return_value=os.path.join(tmp, "pulled")):
+                self.assertEqual(store_paths.arda(), os.path.join(store, "arda"), "nothing there: the store's path")
+                for folder in ("pulled", "store/arda"):
+                    for sub in store_paths.ARDA_SUBFOLDERS:
+                        os.makedirs(os.path.join(tmp, folder, sub))
+                self.assertEqual(store_paths.arda(), os.path.join(store, "arda"))
+                for sub in store_paths.ARDA_SUBFOLDERS:
+                    os.rmdir(os.path.join(store, "arda", sub))
+                self.assertEqual(store_paths.arda(), os.path.join(tmp, "pulled"), "the store holds none: where pull copies them")
+
+    def test_the_scripts_do_not_find_the_arda_or_beside_themselves(self):
+        for name in ("bake/release.sh", "bake/baseline.sh", "tools/height_quick_world.sh", "map.conf"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
+                text = handle.read()
+            for needle in ("default_root", "git-common-dir"):
+                self.assertNotIn(needle, text, "%s: %s belongs to store_paths.py" % (name, needle))
+
+    def test_the_shell_asks_the_same_answers(self):
+        for word, expected in (("arda", store_paths.arda()), ("beside", store_paths.beside_checkout()), ("map", store_paths.map_path())):
+            got = subprocess.run([sys.executable, os.path.join(ROOT, "tools/store_paths.py"), word], capture_output=True, text=True, check=True)
+            self.assertEqual(got.stdout.strip(), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

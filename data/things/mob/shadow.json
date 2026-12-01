@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A thin man-shaped shadow figure, full body, flat dark silhouette with no face, long reaching arms with grasping fingers, edges frayed into wisps, soot black and charcoal grey, slightly translucent, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "emerge",
+    "attack_grab",
+    "float"
+   ],
+   "colours": [
+    "soot black",
+    "deep charcoal",
+    "smoke grey"
+   ],
+   "culture": "spirit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "shadow",
+    "names": [
+     "A shadow"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A shadow suddenly leaves its place on the wall, trying to reach your neck."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Goblin-town",
+     "the Ettenmoors"
+    ]
+   },
+   "look": "A thin, flat man-shaped darkness with long reaching arms and grasping fingers. It has no face and its edges fray into smoke-like wisps. It is black-grey with no glow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b881cf6b37f3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A shadow suddenly leaves its place on the wall, trying to reach your neck.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line has a shadow leaving the wall to reach for the neck, so a wall-born dark shape. The Ghost model is a sheet ghost and does not show this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shadow",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/shadow-model",
+   "sha256": "97e10dbcfd82a47c1fec62eb27903efe80700a34d3e00d457e95b77dec30f6d4",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shadow"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A circular wreath of woven thin green flower stems, the outer side covered with small golden yellow five-pointed star-shaped flowers and a few small green leaves, fresh and neat, top view, plain white background",
+   "category": "jewel",
+   "colours": [
+    "golden yellow",
+    "leaf green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "It has no wear slot, so it may never be shown on a head.",
+    "The shining described in the text is left to the client and not modelled."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The delicate green stems of the golden flowers are woven together on the\ninner side of the circlet, and its outer side is formed by the golden\nstar-shaped flower-heads that seem to shine as if the Sun itself was looking\nthrough their petals. Golden and green, with every flower, leaf or stem in it\nperfect in shape and colour, the circlet looks like a jewelled ornament, a\ndiadem fit for a king to wear.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "circlet of golden flowers",
+    "keywords": [
+     "circlet",
+     "golden",
+     "wreath",
+     "flowers",
+     "elanor"
+    ],
+    "names": [
+     "a circlet of golden flowers"
+    ],
+    "now": {},
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A ring of real flowers: fine green stems woven together on the inside, with small golden star-shaped blossoms covering the outside. It is perfectly formed and fresh, like a living diadem. No glow is to be modelled.",
+   "material": [
+    "flowers"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a2b443d7bc1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "golden star-shaped flower-heads",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes green stems woven inside and golden star-shaped flower-heads outside. The keyword elanor names the golden flower of Lórien."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:circlet-of-golden-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "circlet of golden flowers"
+ }
+}

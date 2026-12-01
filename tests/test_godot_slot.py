@@ -1,0 +1,712 @@
+"""tools/godot_slot.sh without Godot: the queue, the limit, the stagger, the gates and --exclusive, with `sleep` and
+`true` as the commands, a slots directory of its own (GODOT_SLOT_DIR), a made-up /sys/class/thermal
+(GODOT_SLOT_THERMAL_DIR) and a made-up `powerprofilesctl` first on the PATH.
+
+    python3 -m unittest tests.test_godot_slot        (or tests/run_all.sh python_unittests)
+"""
+import fcntl
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+HELPER = str(Path(__file__).resolve().parent.parent / "tools" / "godot_slot.sh")
+
+
+class GodotSlot(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="godot-slot-test-"))
+        self.slots = self.root / "slots"
+        self.thermal = self.root / "thermal"
+        self.bin = self.root / "bin"
+        for d in (self.slots, self.thermal, self.bin):
+            d.mkdir()
+        self.profile = self.root / "profile"
+        self.profile.write_text("balanced\n")
+        fake = self.bin / "powerprofilesctl"
+        fake.write_text(f'#!/bin/sh\ncat "{self.profile}"\n')
+        fake.chmod(0o755)
+        self.log = self.root / "log"
+        self.started = []
+        # A test run inside a package (land.sh's gate) inherits the package's own marks: drop them, or the package
+        # under test is the real one and the lock holder is everyone (m1115s, 2026-11-15).
+        self.env = {k: v for k, v in os.environ.items() if k not in ("BAKE_LOCK_HELD", "GODOT_SLOT_PACKAGE", "LANDING_QUEUE_HELD")}
+        for name in list(self.env):
+            if name.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "GODOT_BIN")) or name == "NICE":
+                del self.env[name]
+        self.conf = self.root / "machine.conf"
+        self.settings = {}
+        self.env.update(
+            PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
+            GODOT_SLOT_THERMAL_DIR=str(self.thermal), GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0",
+            STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30")
+
+    def tearDown(self):
+        for process in self.started:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            for stream in (process.stdout, process.stderr):
+                if stream:
+                    stream.close()
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def setting(self, key, value):
+        # The machine's settings are one file (machine.conf); the test's own, named by MUME_MACHINE_CONF.
+        self.settings[key] = value
+        self.conf.write_text("".join(f"{k}={v}\n" for k, v in self.settings.items()))
+
+    def limit(self, n):
+        self.setting("GODOT_SLOTS", n)
+
+    def zone(self, index, kind, millidegrees):
+        z = self.thermal / f"thermal_zone{index}"
+        z.mkdir(exist_ok=True)
+        (z / "type").write_text(kind + "\n")
+        (z / "temp").write_text(f"{millidegrees}\n")
+
+    def start(self, *command, **env):
+        """The helper, in the background."""
+        process = subprocess.Popen([HELPER, *command], env={**self.env, **env}, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, text=True)
+        self.started.append(process)
+        return process
+
+    def marked(self, name, seconds=0.0, *flags, **env):
+        """A command that writes `name start T` and `name end T` to the log, `seconds` apart."""
+        script = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; sleep {seconds}; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
+        return self.start(*flags, "sh", "-c", script, **env)
+
+    def finish(self, *processes, within=30):
+        for process in processes:
+            process.wait(timeout=within)
+
+    def events(self):
+        out = {}
+        for line in self.log.read_text().splitlines():
+            name, what, at = line.split()
+            out[(name, what)] = float(at)
+        return out
+
+    def waiting(self):
+        queue = self.slots / "queue"
+        return sorted(p.name for p in queue.iterdir() if p.name[0].isdigit()) if queue.is_dir() else []
+
+    def until_waiting(self, count):
+        deadline = time.time() + 10
+        while len(self.waiting()) < count:
+            self.assertLess(time.time(), deadline, "the waiters never queued")
+            time.sleep(0.02)
+
+    def test_first_come_first_served(self):
+        self.limit(1)
+        holder = self.marked("holder", 1.0)
+        # The holder must hold before the first waiter comes: under load the two raced, and the waiters' tickets
+        # were then counted one short (a failure seen on 2026-10-07 with the game running).
+        deadline = time.time() + 10
+        while not self.log.exists():
+            self.assertLess(time.time(), deadline, "the holder never started")
+            time.sleep(0.02)
+        waiters = []
+        for i in range(5):
+            waiters.append(self.marked(f"w{i}"))
+            self.until_waiting(i + 1)
+        self.finish(holder, *waiters)
+        order = [line.split()[0] for line in self.log.read_text().splitlines() if " start " in line]
+        self.assertEqual(order, ["holder", "w0", "w1", "w2", "w3", "w4"])
+        self.assertEqual(self.waiting(), [])
+
+    def test_a_package_goes_first_and_others_wait_for_its_end(self):
+        package = self.start("--package=pkg", "sleep", "2")
+        deadline = time.time() + 10
+        while not (self.slots / "package").exists():
+            self.assertLess(time.time(), deadline, "the package never wrote its mark")
+            time.sleep(0.02)
+        outsider = self.marked("outsider")
+        inside = self.marked("inside", 0.0, GODOT_SLOT_PACKAGE=str(package.pid))
+        status = subprocess.run([HELPER, "--package-status"], env=self.env, capture_output=True, text=True)
+        self.assertEqual(status.returncode, 0, status.stderr)
+        self.assertIn("package pkg runs", status.stdout)
+        self.finish(package, outsider, inside)
+        e = self.events()
+        self.assertLess(e[("inside", "start")], e[("outsider", "start")])
+        self.assertFalse((self.slots / "package").exists())
+        after = subprocess.run([HELPER, "--package-status"], env=self.env, capture_output=True, text=True)
+        self.assertEqual(after.returncode, 1)
+
+    def test_limit_is_machine_conf_two_when_unset_and_environment_cannot_raise_it(self):
+        out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOTS": "8"}, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "2")
+        self.assertFalse((self.slots / "limit").exists(), "no limit file is made any more (AGT.7)")
+        self.limit(3)
+        for asked, got in (("8", "3"), ("1", "1"), ("", "3")):
+            out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOTS": asked}, capture_output=True, text=True)
+            self.assertEqual(out.stdout.strip(), got, f"GODOT_SLOTS={asked}")
+
+    def test_memory_budget_caps_the_limit(self):
+        # A full-map Godot grows to 3.5-5.6 GB after its start (2026-11-07: 12 slots ran a 30 GB machine out of memory),
+        # so the limit is at most MemTotal / GODOT_SLOT_GB, whatever GODOT_SLOTS says; 0 turns the budget off.
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   20000000 kB\n")
+        self.limit(12)
+        for gb, want in (("4.5", "6"), ("6", "5"), ("2", "12"), ("0", "12"), ("64", "1")):
+            out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": gb},
+                                 capture_output=True, text=True)
+            self.assertEqual(out.stdout.strip(), want, f"GODOT_SLOT_GB={gb}: {out.stderr}")
+
+    def test_no_more_at_once_than_the_limit(self):
+        self.limit(2)
+        runs = [self.marked(f"r{i}", 0.6, GODOT_SLOTS="8") for i in range(5)]
+        self.finish(*runs)
+        events = self.events()
+        most = 0
+        for (name, what), at in events.items():
+            if what == "start":
+                most = max(most, sum(1 for i in range(5) if events[(f"r{i}", "start")] <= at < events[(f"r{i}", "end")]))
+        self.assertEqual(most, 2)
+
+    def test_lower_limit_takes_effect_on_waiters(self):
+        self.limit(1)
+        holder = self.marked("holder", 1.0)
+        time.sleep(0.3)
+        waiter = self.marked("waiter", 0.1)
+        self.until_waiting(1)
+        self.limit(2)
+        self.finish(waiter, holder)
+        events = self.events()
+        self.assertLess(events[("waiter", "start")], events[("holder", "end")])
+
+    def test_stagger(self):
+        self.limit(3)
+        runs = [self.marked(f"r{i}", 0.1, STAGGER="2") for i in range(3)]
+        self.finish(*runs)
+        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
+        self.assertGreaterEqual(starts[1] - starts[0], 1.95)
+        self.assertGreaterEqual(starts[2] - starts[1], 1.95)
+
+    def test_stagger_is_the_machines_setting_and_off_by_default(self):
+        # The user, 2026-10-21: no waiting unless the machine's STAGGER says so (the ThinkPad's heat guard).
+        del self.env["STAGGER"]
+        self.limit(3)
+        runs = [self.marked(f"d{i}", 0.1) for i in range(3)]
+        self.finish(*runs)
+        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
+        self.assertLess(starts[2] - starts[0], 1.5)
+        self.log.unlink()
+        self.setting("STAGGER", 2)
+        runs = [self.marked(f"f{i}", 0.1) for i in range(2)]
+        self.finish(*runs)
+        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
+        self.assertGreaterEqual(starts[1] - starts[0], 1.5)  # a 2 s stagger measured by two processes' own clocks jitters under load; 1.5 still tells it from none
+        self.log.unlink()
+        runs = [self.marked(f"e{i}", 0.1, STAGGER="0") for i in range(2)]
+        self.finish(*runs)
+        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
+        self.assertLess(starts[1] - starts[0], 1.5)
+
+    def test_exclusive_waits_for_all_and_keeps_others_out(self):
+        self.limit(2)
+        first = self.marked("first", 0.8)
+        time.sleep(0.3)
+        whole = self.marked("whole", 0.8, "--exclusive")
+        self.until_waiting(1)
+        later = self.marked("later", 0.1)
+        self.finish(first, whole, later)
+        events = self.events()
+        self.assertGreaterEqual(events[("whole", "start")], events[("first", "end")])
+        self.assertGreaterEqual(events[("later", "start")], events[("whole", "end")])
+        self.assertIn("exclusive=1", (self.slots / "runs.log").read_text())
+
+    def test_exclusive_from_inside_a_slot_does_not_wait_for_itself(self):
+        self.limit(1)
+        outer = self.start("sh", "-c", f'"{HELPER}" --exclusive true && echo inner done')
+        self.finish(outer, within=10)
+        self.assertEqual(outer.returncode, 0)
+        self.assertIn("inner done", outer.stdout.read())
+
+    def test_a_yielding_waiter_lets_later_ones_go_first(self):
+        self.limit(1)
+        holder = self.marked("holder", 1.0)
+        time.sleep(0.3)
+        background = self.marked("background", 0.1, GODOT_SLOT_YIELD="1")
+        time.sleep(0.3)
+        self.assertEqual(self.waiting(), [], "a yielding ticket must not be one the others count")
+        later = [self.marked(f"later{i}", 0.3) for i in range(2)]
+        self.until_waiting(2)
+        self.finish(holder, background, *later)
+        order = [line.split()[0] for line in self.log.read_text().splitlines() if " start " in line]
+        self.assertEqual(order[0], "holder")
+        self.assertEqual(order[-1], "background")
+        self.assertEqual([p.name for p in (self.slots / "queue").iterdir()], [])
+
+    def test_two_yielding_waiters_keep_their_order(self):
+        self.limit(1)
+        holder = self.marked("holder", 0.6)
+        time.sleep(0.2)
+        first = self.marked("first", 0.1, GODOT_SLOT_YIELD="1")
+        time.sleep(0.2)
+        second = self.marked("second", 0.1, GODOT_SLOT_YIELD="1")
+        self.finish(holder, first, second)
+        order = [line.split()[0] for line in self.log.read_text().splitlines() if " start " in line]
+        self.assertEqual(order, ["holder", "first", "second"])
+
+    def test_dead_waiters_ticket_does_not_block(self):
+        self.limit(1)
+        gone = subprocess.Popen(["true"])
+        gone.wait()
+        queue = self.slots / "queue"
+        queue.mkdir(exist_ok=True)
+        (queue / f"{1:016d}{gone.pid:08d}").write_text(f"{gone.pid} 12345\n")
+        # A live process under a ticket another process wrote (the pid given out again): its start time differs.
+        (queue / f"{2:016d}{os.getpid():08d}").write_text(f"{os.getpid()} 1\n")
+        began = time.time()
+        run = self.start("true")
+        self.finish(run, within=10)
+        self.assertEqual(run.returncode, 0)
+        self.assertLess(time.time() - began, 5)
+        self.assertEqual(self.waiting(), [])
+
+    def test_hot_board_sensor_waits_then_releases(self):
+        self.limit(2)
+        self.zone(0, "x86_pkg_temp", 72000)
+        self.zone(1, "SEN3", 75000)
+        run = self.marked("run")
+        time.sleep(1.0)
+        self.assertFalse(self.log.exists(), "started although SEN3 was over 70")
+        self.zone(1, "SEN3", 55000)
+        self.finish(run, within=10)
+        self.assertEqual(run.returncode, 0)
+        self.assertTrue(self.log.exists())
+
+    def test_hot_cpu_waits_and_gives_up_waiting_when_nothing_runs(self):
+        self.limit(2)
+        self.zone(0, "x86_pkg_temp", 91000)
+        self.zone(1, "SEN1", 40000)
+        began = time.time()
+        run = self.marked("run", 0.0, GODOT_SLOT_HOT_WAIT="2")
+        self.finish(run, within=10)
+        self.assertGreaterEqual(time.time() - began, 1.0)
+        self.assertEqual(run.returncode, 0)
+        self.assertIn("starting anyway", run.stderr.read())
+
+    def test_hot_wait_does_not_run_out_while_a_godot_runs(self):
+        self.limit(2)
+        holder = self.marked("holder", 2.5)
+        while not self.log.exists():
+            time.sleep(0.02)
+        self.zone(0, "SEN2", 78000)
+        run = self.marked("run", 0.0, GODOT_SLOT_HOT_WAIT="2")
+        self.finish(holder, run)
+        events = self.events()
+        self.assertGreaterEqual(events[("run", "start")], events[("holder", "end")] + 0.9)
+
+    def test_no_readable_zone_is_no_gate(self):
+        (self.thermal / "thermal_zone0").mkdir()
+        run = self.start("true")
+        self.finish(run, within=10)
+        self.assertEqual(run.returncode, 0)
+
+    def test_old_style_holder_is_respected(self):
+        """The older script holds flock on slot.N itself, and knows no queue: its slots count."""
+        self.limit(2)
+        self.slots.joinpath("queue").mkdir(exist_ok=True)
+        holders = [subprocess.Popen(["flock", str(self.slots / f"slot.{i}"), "sleep", "1.2"]) for i in (0, 3)]
+        time.sleep(0.3)
+        began = time.time()
+        run = self.marked("run")
+        self.finish(run)
+        for holder in holders:
+            holder.wait()
+        self.assertGreaterEqual(time.time() - began, 0.7)
+        self.assertEqual(run.returncode, 0)
+
+    def test_old_style_holder_leaves_the_other_slot(self):
+        self.limit(2)
+        holder = subprocess.Popen(["flock", str(self.slots / "slot.0"), "sleep", "1.5"])
+        time.sleep(0.3)
+        began = time.time()
+        run = self.marked("run")
+        self.finish(run)
+        self.assertLess(time.time() - began, 1.0)
+        holder.wait()
+
+    def test_headless_gpu_run_starts_no_godot_without_a_slot(self):
+        script = str(Path(HELPER).parent / "headless_gpu_run.sh")
+        env = {k: v for k, v in self.env.items() if k != "GODOT_SLOT_HELD"}
+        bare = subprocess.run([script, "--out=/nonexistent"], env=env, capture_output=True, text=True)
+        self.assertEqual(bare.returncode, 75, bare.stderr)
+        self.assertIn("no slot held: run through tools/godot_slot.sh", bare.stderr)
+        # Through the helper the slot is held: it gets on to its own checks (here: no --method, exit 2), not exit 75.
+        held = subprocess.run([HELPER, script, "--out=/nonexistent"], env=env, capture_output=True, text=True)
+        self.assertEqual(held.returncode, 2, held.stderr)
+        self.assertIn("--method", held.stderr)
+
+    def test_performance_profile_means_one(self):
+        self.limit(3)
+        self.profile.write_text("performance\n")
+        out = subprocess.run([HELPER, "--limit"], env=self.env, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "1")
+        runs = [self.marked(f"r{i}", 0.5) for i in range(2)]
+        self.finish(*runs)
+        events = self.events()
+        first, second = sorted(("r0", "r1"), key=lambda n: events[(n, "start")])
+        self.assertGreaterEqual(events[(second, "start")], events[(first, "end")])
+        self.assertIn("performance", runs[0].stderr.read())
+
+    def test_exit_codes_and_the_runs_log(self):
+        self.limit(1)
+        run = self.start("sh", "-c", "exit 7")
+        self.finish(run)
+        self.assertEqual(run.returncode, 7)
+        cut = self.start("sleep", "5", GODOT_SLOT_TIMEOUT="1")
+        self.finish(cut)
+        self.assertEqual(cut.returncode, 124)
+        holder = self.start("sleep", "2.5")
+        time.sleep(0.4)
+        never = self.start("./run.sh", "--headless", "--script", "tests/some_smoke.gd", GODOT_SLOT_WAIT="1")
+        self.finish(never, holder)
+        self.assertEqual(never.returncode, 75)
+        lines = (self.slots / "runs.log").read_text().splitlines()
+        self.assertEqual(len(lines), 4)
+        self.assertRegex(lines[0], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d waited=[\d.]+ ran=[\d.]+ code=7 wt=\S+ sha=\S+ cmd=sh -c exit_7$")
+        self.assertIn("code=124", lines[1])
+        self.assertRegex(lines[2], r"ran=- code=75 .* cmd=tests/some_smoke.gd$")
+
+    @unittest.skipUnless(shutil.which("choom"), "no choom (util-linux) here")
+    def test_the_oom_killer_takes_a_slots_job_first(self):
+        """2026-12-01 OOM: a slot's command and its children carry a raised oom_score_adj, so the kernel kills a Godot,
+        not the desktop; GODOT_SLOT_OOM_ADJ sets it, 0 leaves the inherited one."""
+        self.limit(1)
+        own = int(Path("/proc/self/oom_score_adj").read_text())
+        for env, want in (({}, max(own, 500)), ({"GODOT_SLOT_OOM_ADJ": "700"}, max(own, 700)), ({"GODOT_SLOT_OOM_ADJ": "0"}, own)):
+            run = self.start("sh", "-c", "sh -c 'cat /proc/self/oom_score_adj'", **env)
+            out, _ = run.communicate(timeout=30)
+            self.assertEqual(int(out.strip()), want, env)
+
+    def test_a_light_jobs_timeout_is_capped_unless_package_or_uncapped(self):
+        self.limit(2)
+        for requested in ("100", "0"):
+            capped = self.start("sleep", "5", GODOT_SLOT_TIMEOUT=requested, GODOT_SLOT_TIMEOUT_MAX="1")
+            self.finish(capped)
+            self.assertEqual(capped.returncode, 124, requested)
+        free = self.start("sleep", "2", GODOT_SLOT_TIMEOUT="100", GODOT_SLOT_TIMEOUT_MAX="1", GODOT_SLOT_UNCAPPED="1")
+        self.finish(free)
+        self.assertEqual(free.returncode, 0)
+
+    def test_an_exclusive_waiter_holds_no_slot_while_it_waits(self):
+        self.limit(2)
+        first = self.marked("first", 2.0)
+        time.sleep(0.4)
+        whole = self.marked("whole", 0.1, "--exclusive")
+        self.until_waiting(1)
+        time.sleep(0.5)
+        free = 0
+        for n in (0, 1):
+            fd = os.open(self.slots / f"slot.{n}", os.O_RDWR | os.O_CREAT)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                free += 1
+            except OSError:
+                pass
+            finally:
+                os.close(fd)
+        self.assertEqual(free, 1, "only the first job may hold a slot")
+        self.finish(first, whole)
+
+    def package_up(self, **env):
+        package = self.start("--package=pkg", "sleep", "40", **env)
+        deadline = time.time() + 10
+        while not (self.slots / "package").exists():
+            self.assertLess(time.time(), deadline, "the package never wrote its mark")
+            time.sleep(0.02)
+        return package
+
+    def test_the_bake_locks_holder_gets_a_slot_while_a_package_runs(self):
+        """The deadlock of 2026-11-14: a preview held the bake lock and waited for a slot, the package waited for the lock."""
+        self.limit(1)
+        package = self.package_up()
+        holder = self.marked("holder", 0.0, BAKE_LOCK_HELD="1")
+        self.finish(holder, within=15)
+        self.assertEqual(holder.returncode, 0)
+        outsider = self.marked("outsider", 0.0, GODOT_SLOT_WAIT="2")
+        self.finish(outsider, within=15)
+        self.assertEqual(outsider.returncode, 75, "anyone else still waits for the package")
+        package.kill()
+
+    def test_an_outside_exclusive_waiter_holds_no_place_in_line_while_a_package_runs(self):
+        """The deadlock of 2026-11-29: a fresh worktree's import (--exclusive) took the head of the queue while package s1129p ran;
+        it waited for the package, a gate test (an outside job the package lets beside it) waited behind its ticket, and the
+        package's land.sh waited in the landing queue behind that gate."""
+        self.limit(4)                                  # two kept for the package (GODOT_SLOT_PACKAGE_RESERVE), two beside it
+        package = self.start("--package=pkg", "sleep", "8")
+        deadline = time.time() + 10
+        while not (self.slots / "package").exists():
+            self.assertLess(time.time(), deadline, "the package never wrote its mark")
+            time.sleep(0.02)
+        importer = self.marked("import", 0.0, "--exclusive", GODOT_SLOT_WAIT="60")
+        time.sleep(1.0)
+        self.assertEqual(self.waiting(), [], "the --exclusive waiter keeps no ticket while the package runs")
+        gate = self.marked("gate", 0.0, GODOT_SLOT_WAIT="10")
+        self.finish(gate, within=15)
+        self.assertEqual(gate.returncode, 0, "an outside job beside the package is not stuck behind the import")
+        self.assertIsNone(importer.poll(), "the import still waits for the package")
+        self.finish(package, importer, within=40)
+        self.assertEqual(importer.returncode, 0, "the import runs once the package has ended")
+
+    def test_the_landing_queues_holder_gets_a_slot_while_a_package_runs(self):
+        """The deadlock of 2026-11-16: a landing held the landing queue and waited for a slot, the package waited in the queue."""
+        self.limit(1)
+        package = self.package_up()
+        holder = self.marked("holder", 0.0, LANDING_QUEUE_HELD="1")
+        self.finish(holder, within=15)
+        self.assertEqual(holder.returncode, 0)
+        outsider = self.marked("outsider", 0.0, GODOT_SLOT_WAIT="2")
+        self.finish(outsider, within=15)
+        self.assertEqual(outsider.returncode, 75, "anyone else still waits for the package")
+        package.kill()
+
+    def test_a_light_job_runs_beside_a_package_within_the_reserve(self):
+        """The user, 2026-11-17: sessions' tests do not wait for the whole bake; GODOT_SLOT_PACKAGE_RESERVE slots stay for it."""
+        self.limit(4)
+        package = self.package_up()
+        light = [self.marked(f"light{n}", 1.0) for n in range(3)]
+        self.finish(*light, within=20)
+        self.assertTrue(all(p.returncode == 0 for p in light))
+        e = self.events()
+        # two fit beside the package (4 less 2 kept), the third starts only after one of them ended
+        starts = sorted(e[(f"light{n}", "start")] for n in range(3))
+        ends = sorted(e[(f"light{n}", "end")] for n in range(3))
+        self.assertLess(starts[1], ends[0])
+        self.assertGreaterEqual(starts[2], ends[0] - 0.05)
+        package.kill()
+
+    def test_beside_a_package_an_exclusive_job_and_a_small_limit_still_wait(self):
+        self.limit(4)
+        package = self.package_up()
+        importer = self.marked("import", 0.0, "--exclusive", GODOT_SLOT_WAIT="2")
+        self.finish(importer, within=15)
+        self.assertEqual(importer.returncode, 75, "an outside --exclusive job waits for the package's end")
+        self.limit(2)
+        light = self.marked("light", 0.0, GODOT_SLOT_WAIT="2")
+        self.finish(light, within=15)
+        self.assertEqual(light.returncode, 75, "a limit of 2 keeps both slots for the package")
+        package.kill()
+
+    def test_beside_a_package_a_light_job_yields_to_the_packages_waiter(self):
+        self.limit(4)
+        package = self.package_up()
+        ticket = self.slots / "queue" / ("p%016d%08d" % (time.time_ns() // 1000, package.pid))
+        ticket.write_text("%d %s\n" % (package.pid, subprocess.run(
+            ["sh", "-c", "cut -d' ' -f22 /proc/%d/stat" % package.pid], capture_output=True, text=True).stdout.strip()))
+        light = self.marked("light", 0.0, GODOT_SLOT_WAIT="2")
+        self.finish(light, within=15)
+        self.assertEqual(light.returncode, 75, "the package's own waiter goes first")
+        ticket.unlink()
+        package.kill()
+
+    def test_package_wait_returns_when_the_package_is_gone_and_gives_up_in_time(self):
+        package = self.start("--package=pkg", "sleep", "3")
+        deadline = time.time() + 10
+        while not (self.slots / "package").exists():
+            self.assertLess(time.time(), deadline)
+            time.sleep(0.02)
+        short = subprocess.run([HELPER, "--package-wait=1"], env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(short.returncode, 75, short.stderr)
+        waited = subprocess.run([HELPER, "--package-wait=30"], env=self.env, capture_output=True, text=True, timeout=40)
+        self.assertEqual(waited.returncode, 0, waited.stderr)
+        self.assertIn("waiting for its end", waited.stderr)
+        self.finish(package)
+        idle = subprocess.run([HELPER, "--package-wait"], env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(idle.returncode, 0)
+
+    def test_a_waiting_package_stops_a_hung_light_job(self):
+        self.limit(1)
+        channel = self.root / "FROM-LAPTOP.md"
+        channel.write_text("# channel\n")
+        job = self.start("sleep", "40", GODOT_SLOT_TIMEOUT="3000", GODOT_SLOT_TIMEOUT_MAX="100000")
+        time.sleep(2.5)
+        package = self.package_up()
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="1",
+                           GODOT_SLOT_CHANNEL=str(channel))
+        self.finish(job, mine, within=40)
+        self.assertNotEqual(job.returncode, 0)
+        self.assertEqual(mine.returncode, 0)
+        self.assertIn("HANG: stopped", channel.read_text())
+        self.assertIn("for package pkg", channel.read_text())
+        self.assertIn("HANG: stopped", (self.slots / "runs.log").read_text())
+        package.kill()
+
+    def test_a_waiting_package_leaves_a_young_light_job_alone(self):
+        self.limit(1)
+        channel = self.root / "FROM-LAPTOP.md"
+        channel.write_text("# channel\n")
+        job = self.marked("young", 2.0)
+        time.sleep(0.4)
+        package = self.package_up()
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_CHANNEL=str(channel))
+        self.finish(job, mine)
+        self.assertEqual(job.returncode, 0)
+        self.assertNotIn("HANG", channel.read_text())
+        self.assertGreaterEqual(self.events()[("pkgjob", "start")], self.events()[("young", "end")])
+        package.kill()
+
+    def test_a_waiting_package_stops_an_exclusive_waiter_that_holds_slots(self):
+        self.limit(1)
+        channel = self.root / "FROM-LAPTOP.md"
+        channel.write_text("# channel\n")
+        # An older copy of the script: an --exclusive waiter that holds a slot and has not started its command.
+        holder = subprocess.Popen(["bash", "-c", f'exec 9>> "{self.slots}/slot.0"; flock -n 9; exec -a "godot_slot.sh --exclusive fake" sleep 40'],
+                                  env=self.env)
+        self.started.append(holder)
+        time.sleep(0.5)
+        package = self.package_up()
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_CHANNEL=str(channel))
+        self.finish(mine, holder, within=40)
+        self.assertIn("an --exclusive waiter holding slots", channel.read_text())
+        package.kill()
+
+    @unittest.skipUnless(shutil.which("taskset"), "no taskset")
+    def test_cores(self):
+        show = "grep Cpus_allowed_list /proc/self/status"
+        allowed = sorted(os.sched_getaffinity(0))
+        one = self.start("sh", "-c", show, GODOT_SLOT_CPUS=str(allowed[-1]))
+        self.finish(one)
+        self.assertEqual(one.stdout.read().split()[-1], str(allowed[-1]))
+        everything = subprocess.run(["sh", "-c", show], capture_output=True, text=True).stdout.split()[-1]
+        # Not headless: every core, whatever the machine's cores are; and headless with `all`.
+        for command, env in ((("sh", "-c", show), {}), (("sh", "-c", show, "x", "--headless"), {"GODOT_SLOT_CPUS": "all"})):
+            run = self.start(*command, **env)
+            self.finish(run)
+            self.assertEqual(run.stdout.read().split()[-1], everything)
+
+
+ROOT = Path(__file__).resolve().parent.parent
+LIB = ROOT / "tools" / "lib" / "machine.sh"
+CONF = """# a comment
+GODOT_SLOTS = 5
+NICE='7'
+STAGGER="3"
+GATE_JOBS=4
+BAKE_JOBS=2
+DEV_MODE=1
+SCRATCH=/x/y
+GODOT_BIN=/opt/godot
+ROLE=integrator
+SCREEN=bogus
+"""
+
+
+class MachineLib(unittest.TestCase):
+    """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
+    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="machine-lib-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.conf = self.tmp / "machine.conf"
+        self.conf.write_text(CONF)
+        self.env = {k: v for k, v in os.environ.items() if k not in self.KEYS and k != "TMPDIR"}
+        self.env["MUME_MACHINE_CONF"] = str(self.conf)
+        self.procs = []
+
+    def tearDown(self):
+        for p in self.procs:
+            p.kill()
+            p.wait()
+
+    def sh(self, snippet, **extra):
+        return subprocess.run(["bash", "-c", f'source "{LIB}"; {snippet}'], env={**self.env, **extra},
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def spawn(self, name):
+        script = self.tmp / name
+        script.write_text("#!/bin/sh\nsleep 60\n")
+        script.chmod(0o755)
+        process = subprocess.Popen([str(script)])
+        self.procs.append(process)
+        deadline = time.time() + 5
+        while time.time() < deadline and Path(f"/proc/{process.pid}/comm").read_text().strip() != name[:15]:
+            time.sleep(0.02)
+        return process
+
+    def test_conf_get_reads_the_fixture(self):
+        self.assertEqual(self.sh("conf_get GODOT_SLOTS"), "5")
+        self.assertEqual(self.sh("conf_get NICE"), "7")
+        self.assertEqual(self.sh("conf_get STAGGER"), "3")
+        self.assertEqual(self.sh("conf_get NOSUCH"), "")
+
+    def test_machine_export_resolves_every_key_with_its_default(self):
+        exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
+        self.assertEqual(list(exported), list(self.KEYS))
+        self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
+        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
+        # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default
+        self.assertEqual((exported["ROLE"], exported["SCREEN"], exported["CAPTURES"], exported["TEST_HOST"]), ("integrator", "ask", "ask", ""))
+        self.conf.write_text("")
+        exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
+        self.assertEqual(exported["ROLE"], "worker")
+        self.assertEqual((exported["GODOT_SLOTS"], exported["STAGGER"], exported["NICE"]), ("2", "0", "0"))
+        self.assertTrue(exported["GODOT_BIN"].endswith("Godot_v4.7.2-stable_linux.x86_64"))
+        # The environment beats the file, except GODOT_SLOTS, which it may only lower per caller (godot_slot.sh).
+        self.conf.write_text(CONF)
+        got = dict(line.split("=", 1) for line in self.sh("machine_export", NICE="19", GODOT_SLOTS="1").splitlines())
+        self.assertEqual((got["NICE"], got["GODOT_SLOTS"]), ("19", "5"))
+        self.assertEqual(self.sh("engine_path", GODOT_BIN="/elsewhere/godot"), "/elsewhere/godot")
+
+    def test_store_paths_and_machine_show_agree_with_the_export(self):
+        sys.path.insert(0, str(ROOT))
+        from bake import paths as store_paths
+        exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
+        old = dict(os.environ)
+        try:
+            for key in self.KEYS + ("TMPDIR", "MUME_MACHINE_CONF"):
+                os.environ.pop(key, None)
+            os.environ["MUME_MACHINE_CONF"] = str(self.conf)
+            for key, value in exported.items():
+                self.assertEqual(store_paths.machine(key) or "", value, key)
+            show = subprocess.run([str(ROOT / "tools/machine.sh"), "--show"], env=self.env, capture_output=True, text=True).stdout
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+        shown = {line.split()[0]: line.split()[1] for line in show.splitlines()[1:]}
+        for key, value in exported.items():
+            if value:
+                self.assertEqual(shown[key], value, key)
+
+    def test_proc_start_survives_a_comm_with_a_space_and_a_parenthesis(self):
+        process = self.spawn("we ird) x")
+        stat = Path(f"/proc/{process.pid}/stat").read_text()
+        self.assertIn(")", stat.split(" ", 2)[1] + stat.rsplit(")", 1)[0])
+        expected = stat.rsplit(") ", 1)[1].split()[19]
+        self.assertEqual(self.sh(f"proc_start {process.pid}"), expected)
+        self.assertEqual(self.sh(f"proc_parent {process.pid}"), str(os.getpid()))
+        self.assertEqual(self.sh("proc_start 999999999"), "")
+
+    def test_godot_count_counts_godot_processes_and_not_the_slot_helper(self):
+        before = int(self.sh("godot_count"))
+        self.spawn("Godot_fake")
+        self.spawn("godot_slot.sh")
+        self.assertEqual(int(self.sh("godot_count")), before + 1)
+        self.assertEqual(self.sh("godot_young 100 && echo young || echo old"), "young")   # the fake Godot is seconds old
+
+    def test_hottest_zone_and_power_profile(self):
+        for index, (kind, milli) in enumerate((("x86_pkg_temp", 61000), ("SEN3", 72500), ("acpitz", 40000))):
+            zone = self.tmp / "thermal" / f"thermal_zone{index}"
+            zone.mkdir(parents=True)
+            (zone / "type").write_text(kind + "\n")
+            (zone / "temp").write_text(f"{milli}\n")
+        self.assertEqual(self.sh(f'hottest_zone "{self.tmp}/thermal"'), "SEN3 72500")
+        self.assertEqual(self.sh(f'hottest_zone "{self.tmp}/none"'), "")
+        fake = self.tmp / "bin"
+        fake.mkdir()
+        (fake / "powerprofilesctl").write_text("#!/bin/sh\necho performance\n")
+        (fake / "powerprofilesctl").chmod(0o755)
+        self.assertEqual(self.sh("power_profile", PATH=f"{fake}:{self.env['PATH']}"), "performance")
+
+
+if __name__ == "__main__":
+    unittest.main()

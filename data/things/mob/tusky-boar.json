@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "boar",
+   "basis": "stated",
+   "brief": "A small wild boar, side view, bristly back ridge, coarse brown hair with scattered white hairs, long snout raised, large yellow tusks curling upward over the snout, small eyes, short sturdy legs, dark hooves, low-poly, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "root_ground",
+    "sniff"
+   ],
+   "colours": [
+    "coarse earth brown",
+    "grizzled white hairs",
+    "yellowed tusk",
+    "dark grey snout"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "tusky boar",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This male wild boar has coarse brown hair with some random white hairs mixed in. Large yellow tusks protrude from\neither side of his mouth and bend upwards in a curl over his snout. The boar prods the ground looking for food when it\nis not busy fighting another boar or other intruder. Its nose is constantly lifted into the air to check for enemies\nthat its weak eyes can not see.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "A tusky boar",
+     "a tusky boar"
+    ],
+    "now": {
+     "archetype": "boar",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "boar",
+    "room": [
+     "A small boar with big yellow tusks looks eager to fight."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Gladden Fields",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small wild boar with a bristly ridge and coarse brown hair shot with stray white hairs. Big yellow tusks curl upward over its long snout. Its nose is lifted to sniff the air, and its eyes are small and weak.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "84c48fd1b0af",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coarse brown hair with some random white hairs mixed in. Large yellow tusks protrude",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives a hairy brown wild boar with curled yellow tusks. Today it is drawn with the pink farm pig, whose shape and hide do not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tusky-boar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tusky boar"
+ }
+}

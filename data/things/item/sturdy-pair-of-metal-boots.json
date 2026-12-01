@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of armoured boots standing upright, side view, plain background. Dark brown hardened leather boots covered with large heavy plates of dull grey steel over the foot and shin. Long black iron clamps fix the plates to the leather, and small metal clips run up the side to close them. Plain shapes, scuffed metal, no decoration.",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark brown",
+    "iron black"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The heavy plating does not sit easily with slender elven make, so the elven culture rests only on the carrier."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)"
+    ],
+    "description": "These hardened leather boots are completely covered with large and heavy plates of pure steel. Long iron vises attach the plates to the leather, preventing them from slipping off. Several metal clips enable enclosure of the boots.",
+    "key": "sturdy pair of metal boots",
+    "keywords": [
+     "boots",
+     "sturdy",
+     "metal",
+     "metal-boots"
+    ],
+    "names": [
+     "a sturdy pair of metal boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of hardened leather boots covered in large, heavy steel plates over the foot, shin and calf. Long iron clamps hold each plate to the leather beneath, and a row of metal clips closes each boot up the side. Plain and solid, with scuffed plates and darkened leather showing at the joints.",
+   "material": [
+    "leather",
+    "steel",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "761e7155f74f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hardened leather boots are completely covered with large and heavy plates of pure steel",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.42
+   ],
+   "v": "iw-1",
+   "why": "The text describes leather boots fully plated in steel and held by iron vises, so the look is a plated sabaton-boot; no weapon kit applies. An elite elven guard carries them, which suggests clean, plain lines."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of metal boots"
+ }
+}

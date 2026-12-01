@@ -1,0 +1,701 @@
+{
+	"schema": 1,
+	"what": "The hand's special places (FEAT.287 sockets and gems): one row per place, a gem seated in a socket. The bake reads it through bake/hand_layers.py (`gems`), lays the bed (bake/socket_bed.py) and writes surface.json `sockets`; GemSchema.gem_fault() holds every row. `rooms`: overlay key -> the room's place on the gem (on, atop, under, away, inside). `cells`: [w, h] cells centred on the rooms, or a list of [x, y] cells. `piece`: an installed piece of data/props/imported_pieces.json whose `gem` block gives its size, floor, sink and marked spots (the bake never opens a model); without one the row's `size` and `parts` (existing pieces) are the gem. `share`: auto (the whole cell on open land, 80% in the mountains) or 0.5-1.0.",
+	"gems": [
+		{
+			"id": "gem.swanfleet-cabin",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:swanfleet-cabin",
+			"space": "space:mume:2256101",
+			"rooms": {"mume:12454714": "away", "mume:7179290": "away"},
+			"cells": [[245, -181], [246, -181]],
+			"turn": 0,
+			"size": [8.0, 8.0],
+			"base": "pad",
+			"level": "way",
+			"share": "auto",
+			"replaces": ["sides"],
+			"parts": [
+				{"piece": "houses_small_cabin", "at": [2.0, 0.0], "turn": 270, "scale": 0.6},
+				{"piece": "towers_primrose_red", "at": [-2.4, 1.6], "turn": 0, "scale": 0.6},
+				{"piece": "towers_primrose_yellow", "at": [-1.6, -1.2], "turn": 40, "scale": 0.6},
+				{"piece": "m1121_wildflowers", "at": [-2.8, -0.2], "turn": 0, "scale": 0.6},
+				{"piece": "rustic_fence_low_braced", "at": [-1.8, 3.5], "turn": 0, "scale": 0.5},
+				{"piece": "single_driftwood_bough", "at": [0.8, -3.0], "turn": 20, "scale": 0.6},
+				{"piece": "lcplants_reed_clump_a", "at": [-3.4, -3.2], "turn": 0, "scale": 0.6}
+			],
+			"exits": [
+				{"key": "11794 east", "side": "W", "way": "opening", "size": "small", "leaf": "none", "main": true},
+				{"key": "11473 west", "side": "E", "way": "door", "size": "small", "leaf": "single"}
+			],
+			"reason": "The river-hoarder's cabin of Swanfleet (space:mume:2256101: A Fine Lawn 11792 and Small Cottage 11793, an instance with two ways in) drawn as ONE icon showing what is inside (the user, 2026-11-28, MAPEDIT.1299: the two house icons side by side are ugly; answering the Cities Icons session on its size: \"should be smaller. I'd in general go for 1/4 of 2 rooms, i think. If thats too little, then 1/3 of two rooms\"). It stands on the border of Brushy Grassland 11794 and A Trail in the Plains 11473, 8 m across (a quarter of the two rooms' 32 m), so each room keeps three quarters of its floor: from west to east the lawn (11792 \"short, well-tended grass, many plants and flowers in the flower-bed\": primroses and wildflowers, a low fence, a reed clump toward the muddy bank 11794 climbs from) open to 11794, then the small plank cabin (houses_small_cabin at 0.6) with its hidden door east to 11473, driftwood by it (11793 \"driftwood ... hauled out of the river\"). Fallback if too small: 1/3 of the two rooms (about 10.7 m). Undo: drop this row.",
+			"author": "the user",
+			"made": "2026-11-28",
+			"request": "MAPEDIT.1299"
+		},
+		{
+			"id": "gem.weathertop-crown",
+			"socket": "land",
+			"gem": "room_model",
+			"model": "building:amon-sul-crown-whole",
+			"piece": "amonsul_crown_whole",
+			"rooms": {"mume:10158749": "atop"},
+			"cells": [1, 1],
+			"turn": 0,
+			"base": "sunk",
+			"share": "auto",
+			"replaces": ["sides", "props"],
+			"landmark": "LM.weathertop",
+			"parts": [
+				{"piece": "amonsul_fallen_blocks", "at": [5.5, 5.0], "turn": 35, "scale": 0.6},
+				{"piece": "amonsul_fallen_blocks", "at": [-5.9, 4.6], "turn": 160, "scale": 0.45},
+				{"piece": "amonsul_fallen_blocks", "at": [4.8, -5.8], "turn": 290, "scale": 0.55}
+			],
+			"reason": "The Crown of Weathertop (4951) is the whole ruin of Amon Sul as one model: the room stands ATOP its flagstone floor, the drum let into a level bed on the hill top, its four gateways on the four ways in, a few fallen blocks of its ring at the drum's foot off the ways (FEAT.287 step 1, the base left to the session by the user 2026-11-15; replaces the hand prop line of FEAT.137 T2)",
+			"author": "the user",
+			"made": "2026-11-15",
+			"request": "FEAT.287"
+		},
+		{
+			"id": "gem.dunlending-village",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:dunlending-village",
+			"space": "space:dunlending-hut",
+			"rooms": {"mume:12370036": "away"},
+			"cells": [[328, -179]],
+			"turn": 0,
+			"base": "pad",
+			"share": "auto",
+			"size": [14.4, 14.4],
+			"replaces": ["sides"],
+			"enclosure": {"kind": "palisade", "culture": "dunlending", "run": "urgent_palisade_run_village", "corner": "next_palisade_ring_corner",
+				"gate": "next_dunland_palisade_gate", "gate_side": "north"},
+			"parts": [
+				{"piece": "next_dunland_round_house", "at": [-2.6, -2.4], "turn": 20},
+				{"piece": "instance_dunland_hide_tent", "at": [3.6, -3.4], "turn": 0},
+				{"piece": "instance_dunland_hide_tent", "at": [3.8, 1.8], "turn": 90},
+				{"piece": "next_hut_hearth_fire_pit", "at": [0.6, 0.2], "turn": 0},
+				{"piece": "next_post_rail_fence_run", "at": [-4.6, 4.9], "turn": 0},
+				{"piece": "next_post_rail_fence_run", "at": [-2.4, 4.9], "turn": 0},
+				{"piece": "next_post_rail_fence_run", "at": [-5.7, 3.8], "turn": 90},
+				{"piece": "next_post_rail_fence_run", "at": [-1.3, 3.8], "turn": 90},
+				{"piece": "next_dunland_cattle_byre", "at": [-3.5, 3.4], "turn": 0, "scale": 0.45}
+			],
+			"reason": "In Front of a Palisade (12998): the Dunlending village behind it stays an instance (space:dunlending-hut, the user's 549-551 arrangement inside); its outside is an INSTANCE FRONT in the land socket on the footprint cell south of 12998: one palisade ring with its gate on the way in from 12998, several huts and the pen, composed from existing pieces (no new model, no credits), in place of the one-hut icon (FEAT.276)",
+			"author": "the user",
+			"made": "2026-11-15",
+			"request": "FEAT.287"
+		},
+		{
+			"id": "gem.blackened-outpost",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:orc-war-camp-gem",
+			"piece": "icons_orc_war_camp",
+			"space": "space:blackened-outpost",
+			"rooms": {"mume:5829223": "away", "mume:10610681": "away", "mume:947659": "away"},
+			"cells": [[590, -70]],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "111503 east", "side": "W", "way": "gate", "size": "large", "leaf": "double", "main": true},
+				{"key": "111659 west", "side": "E", "way": "gate", "size": "large", "leaf": "double"},
+				{"key": "112378 north", "side": "S", "way": "opening", "size": "large", "leaf": "none"}
+			],
+			"plug": [{"door": "left gap", "tint": "#7a6a5a"}],
+			"reason": "The Blackened Outpost (1089) is an orc camp instance in cell (590,-70), entered from three sides: By a Gate 111503 east (the front), Burned Valley 111659 west, Ledge above an Outpost 112378 north. Round 2 (Q2: 'a generated model later'): its outside is the generated orc war camp (building:orc-war-camp-gem, the user's 18,681-triangle model), a general orc camp with four measured openings (two shut gates, two gaps); turned (auto: 90) so its front gate faces 111503, its back gate 111659 and its right gap 112378, the left gap, which no way uses, plugged by a run of palisade logs (`plug`; the user, 2026-11-22: 'This way the kit becomes usable for other places. Has 4 exits'), in place of the kit's composition of 2026-11-21",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.1089"
+		},
+		{
+			"id": "gem.savage-garden",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:castle-ruined-broken-road",
+			"piece": "icons_castle_ruined_broken_road",
+			"space": "space:savage-garden",
+			"rooms": {"mume:1035227": "away", "mume:6058540": "away", "mume:16669669": "away"},
+			"cells": [[376, -96]],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "15759 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "main": true},
+				{"key": "15757 west", "side": "E", "way": "door", "size": "small", "leaf": "stone"},
+				{"key": "17932 east", "side": "W", "way": "door", "size": "small", "leaf": "single"}
+			],
+			"reason": "The ruined castle of the Ancient Broken Road north of Before the Gates 15759 (MAPEDIT.562: 'THIS IS NOT A TOWER. ITS JUST A GATE ... need a proper tower icon') is its own installed model, 14 m square (icons_castle_ruined_broken_road, made for this place): turned so its shut front gates face 15759's way in from the south and its round tower's side door the way from 15757 in the east (both doors read from the model's elevations, 2026-11-22; the space's two far ways in at (375,-94) and (373,-94) keep their own waymarks, they do not cross this cell), in place of the 2-white-towers gate icon; decided by Fable, 2026-11-22 (the user may overturn)",
+			"author": "Claude (census, decided by Fable)",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.562"
+		},
+		{
+			"id": "gem.dwarven-guard-tower",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:dwarven-guard-tower-arched",
+			"piece": "mapedit_models_dwarven_guard_tower_arched",
+			"space": "space:hall-of-heroes-2",
+			"rooms": {"mume:5213486": "away"},
+			"cells": [[34, -45]],
+			"level": 38.5,
+			"turn": "auto",
+			"scale": 1.4,
+			"accepted": [{"check": "fills its bed x", "has": "78% (12.52 m at scale 1.40)", "by": "the user", "date": "2026-11-23", "words": "The user accepted the guard tower at 78% of its bed, after asking to scale it up a bit (2026-11-23: yes)."}],
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "87 east", "side": "W", "way": "door", "size": "large", "leaf": "none", "main": true}
+			],
+			"reason": "The dwarven guard tower east of End of the Worn Trail 87 at the foot of the Blue Mountains (MAPEDIT.178: 'too thin, without any visible entrance') is its own installed model, made for this ticket (mapedit_models_dwarven_guard_tower_arched: a tower with a gate-house wing and a tall arched entrance on its front), its entrance turned to 87's way in from the west, in place of the thin tower icon; decided by Fable, 2026-11-22 (the user may overturn)",
+			"author": "Claude (census, decided by Fable)",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.178"
+		},
+		{
+			"id": "gem.small-encampment",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:small-encampment",
+			"space": "space:a-small-encampment",
+			"rooms": {"mume:4570974": "away", "mume:1157799": "away"},
+			"cells": [[317, -180]],
+			"turn": "auto",
+			"size": "auto",
+			"told": 14.4,
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "12862 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "main": true},
+				{"key": "12864 east", "side": "W", "way": "gate", "size": "large", "leaf": "double"}
+			],
+			"kit": "dunlending-village",
+			"reason": "The Dunlending encampment north of Track Leading to a Camp 12862 (MAPEDIT.947: 'we'd better still get a Wuda village icon'; MAPEDIT.573: 'This is a dunlending place') is an instance on cell (317,-180), entered from 12862 (south, its front) and 12864 (west). Its outside is an INSTANCE FRONT on its own bed built by the dunlending-village kit (gem_draft --kit=dunlending-village: a palisade ring with a gate on each way in, hide tents, a hearth, the byre and a pen; the kit's round house (7.9 m) finds no quadrant off the two lanes and is left out rather than shrunk; no new model, no credits), in place of the village icon; decided by Fable, 2026-11-22 (the user may overturn)",
+			"author": "Claude (census, decided by Fable)",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.947"
+		},
+		{
+			"id": "gem.goblin-town",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:goblin-town-wolfs-gate-gem",
+			"piece": "icons_goblin_town_wolfs_gate",
+			"space": "space:goblin-town",
+			"rooms": {"mume:15758418": "away"},
+			"cells": [[461, -53]],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "set_in",
+			"height_class": "hill",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "8345 west", "side": "E", "way": "gate", "size": "cart", "leaf": "double", "main": true}
+			],
+			"reason": "Goblin-town's main way in, the Wolf's Gate (tickets 939 and 940, study docs/gem-studies/goblin-town.md), entered from At the Wolf Gate 8345 by its west door. The user, 2026-11-22: \"Wolfsgate is a gate leading into a cave\": the generated model is a shoulder of mountain rock with one cave mouth, rock-cut steps and a shut studded double gate inside it, the other three faces closed rock; in place of the cave icon",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "939"
+		},
+		{
+			"id": "gem.black-altar-101448",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:ancient-black-altar",
+			"piece": "icons_ancient_black_altar",
+			"rooms": {"mume:13505003": "on"},
+			"cells": [1, 1],
+			"at": [1.55, 0.0],
+			"turn": 0,
+			"scale": 1.3,
+			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". A Domed Chamber 101448. Its short end toward the one way in (west), long axis east-west as the study has it; set just east of the middle so the way in stays clear.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.964"
+		},
+		{
+			"id": "gem.black-altar-15932",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:ancient-black-altar",
+			"piece": "icons_ancient_black_altar",
+			"rooms": {"mume:13557070": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 1.2],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". A Dark Altar 15932. Its short end toward the way in (south), set just north of the middle so the way stays clear.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.964"
+		},
+		{
+			"id": "gem.black-altar-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:ancient-black-altar",
+			"piece": "icons_ancient_black_altar",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [1.0, 0.0],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". By the Dark Altar 119746. Long axis along the north-south way through the room, set just east of it so both ways stay clear.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.964"
+		},
+		{
+			"id": "gem.black-altar-116468",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:ancient-black-altar",
+			"piece": "icons_ancient_black_altar",
+			"rooms": {"mume:11018547": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 1.2],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". A Damp Cave 116468. Its short end toward the way in (south), set north of the middle, toward the pool the room names.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.964"
+		},
+		{
+			"id": "gem.black-altar-38169",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:ancient-black-altar",
+			"piece": "icons_ancient_black_altar",
+			"rooms": {"mume:9675363": "on"},
+			"cells": [1, 1],
+			"at": [1.55, 0.0],
+			"turn": 0,
+			"scale": 1.3,
+			"reason": "The ancient black altar (MAPEDIT.964, the user: \"black altar ... is very important!\", study on docs/gem-studies: ancient-black-altar.md) stands in this room, whose contents read \"An ancient black altar\". Temple of the Red Eye 38169. The \"great black altar\": its short end toward the way in (west), just east of the middle; the hidden east way stays hidden.",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "MAPEDIT.964"
+		},
+		{
+			"id": "gem.the-troll-caves",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:troll-caves-gem",
+			"piece": "icons_troll_caves_mouth",
+			"space": "space:the-troll-caves",
+			"rooms": {"mume:4696707": "away"},
+			"cells": [[365, -139]],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "set_in",
+			"height_class": "rock",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "119109 north", "side": "S", "way": "opening", "size": "cart", "leaf": "none", "main": true}
+			],
+			"reason": "The Troll Caves (ticket 169, study docs/gem-studies/the-troll-caves.md) are an instance on cell (365,-139), entered from Mouth of a Cavernous Passage 119109 by its north way into Cavernous Maw 119110. Its outside is the generated crag model made to that study: dark mountain rock with snow in the hollows, one wide open cave mouth on the front face with stone teeth hanging in it, the other three faces closed rock; no hidden way is drawn, in place of the cave icon",
+			"author": "the user",
+			"made": "2026-11-22",
+			"request": "169"
+		},
+		{
+			"id": "gem.run-down-mill",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:windmill-tower-mill-rundown",
+			"piece": "m1123_tower_mill_rundown",
+			"space": "space:inside-a-run-down-mill",
+			"rooms": {
+				"mume:3725128": "away"
+			},
+			"cells": [[210, -60]],
+			"offset": [-4.0, 0.0],
+			"accepted": [{"check": "fills its bed x", "has": "48% (7.74 m at scale 1.00)", "by": "models-1123 worker, pending the coordinator", "date": "2026-11-23", "words": "The rule counts the whole 16 m cell; this mill stands in the west half of 117336's own cell (MAPEDIT.635 redo, decided by Fable 2026-11-14), 8 m east to west, which its 7 m foot and apron fill. Recorded by the install of 2026-11-23 for the coordinator to confirm."}, {"check": "fills its bed z", "has": "44% (7.00 m at scale 1.00)", "by": "models-1123 worker, pending the coordinator", "date": "2026-11-23", "words": "The rule counts the whole 16 m cell; this mill stands in the west half of 117336's own cell (MAPEDIT.635 redo, decided by Fable 2026-11-14), 8 m east to west, which its 7 m foot and apron fill. Recorded by the install of 2026-11-23 for the coordinator to confirm."}],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "pad",
+			"level": "way",
+			"share": "auto",
+			"replaces": [
+				"sides"
+			],
+			"exits": [
+				{
+					"key": "117336 west",
+					"side": "E",
+					"way": "door",
+					"size": "small",
+					"leaf": "single",
+					"main": true
+				}
+			],
+			"reason": "The run-down mill west of Before a Large Mill 117336 (Inside a Run-down Mill 117345: 'stone walls', 'this tower'; MAPEDIT.635: 'West is THE mill') is its own working tower-mill model, standing in the west half of 117336's own cell where the hand layout already keeps it, its door turned east onto the room's way in, in place of the white round tower icon",
+			"author": "Claude",
+			"made": "2026-11-23",
+			"request": "MAPEDIT.635"
+		},
+		{
+			"id": "gem.mirkwood-tower-stairs",
+			"is_way": "up",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:orc-corner-guard-tower-stairs",
+			"piece": "icons_orc_guard_tower_stairs",
+			"rooms": {"mume:10551803": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 3.0],
+			"turn": 90,
+			"scale": 1.0,
+			"accepted": [{"check": "left wall", "has": "gap 2.30 m at +0.03 (mesh)", "by": "special-places session", "date": "2026-11-23", "words": "The tower stands free on four posts, so its foot is open on two opposite sides; one faces the room's way in, the other only the palisade corner and leads nowhere. The model is kept whole; the user judges it from the room pictures."}, {"check": "right wall", "has": "gap 2.15 m at +0.01 (mesh)", "by": "special-places session", "date": "2026-11-23", "words": "The tower stands free on four posts, so its foot is open on two opposite sides; one faces the room's way in, the other only the palisade corner and leads nowhere. The model is kept whole; the user judges it from the room pictures."}],
+			"reason": "The orc corner guard tower with its log stair (MAPEDIT.993, the user: \"i think we need special models for this towers\") stands in Under a Guard Tower 115505, south. It is set back from the room's middle with its open foot on the way \"The northeast guard tower rises above the camp here\", so the walk stays clear.",
+			"author": "Claude (special-places session)",
+			"made": "2026-11-23",
+			"request": "MAPEDIT.993"
+		},
+		{
+			"id": "gem.mirkwood-tower-stairs-se",
+			"is_way": "up",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:orc-corner-guard-tower-stairs",
+			"piece": "icons_orc_guard_tower_stairs",
+			"rooms": {"mume:13028473": "on"},
+			"cells": [1, 1],
+			"at": [0.0, -3.0],
+			"turn": 90,
+			"scale": 1.0,
+			"accepted": [{"check": "left wall", "has": "gap 2.30 m at +0.03 (mesh)", "by": "special-places session", "date": "2026-11-23", "words": "The tower stands free on four posts, so its foot is open on two opposite sides; one faces the room's way in, the other only the palisade corner and leads nowhere. The model is kept whole; the user judges it from the room pictures."}, {"check": "right wall", "has": "gap 2.15 m at +0.01 (mesh)", "by": "special-places session", "date": "2026-11-23", "words": "The tower stands free on four posts, so its foot is open on two opposite sides; one faces the room's way in, the other only the palisade corner and leads nowhere. The model is kept whole; the user judges it from the room pictures."}],
+			"reason": "The orc corner guard tower with its log stair (MAPEDIT.993, the user: \"i think we need special models for this towers\") stands in Under a Wooden Guard Tower 115525, north. It is set back from the room's middle with its open foot on the way \"Clumsily built stairs lead up to the top of a guard tower\", so the walk stays clear.",
+			"author": "Claude (special-places session)",
+			"made": "2026-11-23",
+			"request": "MAPEDIT.993"
+		},
+		{
+			"id": "gem.fornost-town",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:fornost-town",
+			"space": "space:fornost-erain",
+			"rooms": {
+				"mume:1685212": "away"
+			},
+			"cells": [[218, -28]],
+			"turn": 180,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": [
+				"sides"
+			],
+			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "towers": ["ne", "nw"], "tower_height": 6.5, "gate": true, "gate_scale": 1.0},
+			"parts": [
+				{"piece": "fornost_square_well", "at": [2.4, 3.3], "turn": 0, "scale": 0.55},
+				{"piece": "fornost_barracks_roofless", "at": [4.1, -3.3], "turn": 90, "scale": 0.5},
+				{"piece": "fr1128_house_roofless", "at": [-3.8, 3.8], "turn": 0, "scale": 0.6},
+				{"piece": "fr1128_house_roofless", "at": [-4.0, -1.0], "turn": 90, "scale": 0.6},
+				{"piece": "fr1128_house_roofless", "at": [-0.8, -5.0], "turn": 180, "scale": 0.6},
+				{"piece": "amonsul_fallen_blocks", "at": [0.6, -1.4], "turn": 40, "scale": 0.35}
+			],
+			"exits": [
+				{
+					"key": "3373 north",
+					"side": "S",
+					"way": "gate",
+					"size": "large",
+					"leaf": "double",
+					"main": true
+				}
+			],
+			"reason": "The walled town of Fornost on its own cell north of Before the Gates 3373 (the user, 2026-11-23: two separate gems on the real land, in place of the study's one model), built from parts (the user, 2026-11-24: big places from parts; the parts replace the single town model f1123_fornost_town, which stays installed for another place): the pale Arnor wall kit round the cell, 4.5 m high, two corner towers either side of the front and the kit's arched gate on the line of 3373's road, shut with its iron-banded double gate (\"iron-clad and looks extremely massive\", 3855; the portcullis is not drawn: it is \"usually raised in times of peace\"); inside, the square with the well \"which apparently still serves its purpose\" (At the Well 3890) just within the gate, the roofless barracks of the Royal Guard (\"The roof has fallen in\", The Old Barracks 3999) to the east, and the citadel at the back, \"the even taller tower\" (3851), the tallest thing in the town. The gate faces south onto 3373 (turn 180: the front, north at turn 0, turned south); that way is HIDDEN on the map, so it opens only once found. The Decaying Waystation keeps its own cell to the west. MAPEDIT.1107 step 2 (the user, 2026-11-28: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): the citadel part is gone from the town; the citadel the town's rooms see (3851 \"On its top lies the even taller tower of the citadel\", 3862 \"the high cliff on which the old castle of Fornost is situated\") is the Old Castle on its hill west of the town, gem.fornost-old-castle. Undo: put the part {\"piece\": \"fornost_citadel\", \"at\": [-2.4, -2.3], \"turn\": 0, \"scale\": 0.45} back first in `parts`. Round 2 (the user, 2026-11-29: \"fornost itself is still rather empty\"): three roofless pale Dunedain houses (fr1128_house_roofless at 0.6) and fallen blocks fill the town round its square and barracks.",
+			"author": "the user",
+			"made": "2026-11-23",
+			"request": "FIX.308"
+		},
+		{
+			"id": "gem.fornost-old-castle",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:fornost-old-castle",
+			"space": "space:the-old-castle",
+			"rooms": {"mume:14805664": "away"},
+			"cells": [[217, -28]],
+			"turn": 90,
+			"size": [9.0, 9.0],
+			"base": "pad",
+			"level": 19.0,
+			"share": "auto",
+			"replaces": ["sides"],
+			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "gate": false, "bare": ["ne", "nw", "se", "sw"], "broken": 0.4, "open": [["north", -4.5, 4.5], ["east", -4.5, 4.5], ["west", 0.1, 4.5], ["south", 0.4, 4.5]]},
+			"ditch": {"side": "north", "width": 2.0, "depth": 2.0},
+			"parts": [
+				{"piece": "fr1128_old_castle_gate", "at": [0.0, 1.2], "turn": 0, "scale": 0.6},
+				{"piece": "single_rope_bridge_mossy", "at": [0.3, 3.5], "turn": 90, "scale": 1.6},
+				{"piece": "fr1128_citadel_tower", "at": [2.6, -2.6], "turn": 0, "scale": 0.5}
+			],
+			"reason": "The Old Castle of Fornost (space:the-old-castle, 45 rooms, an instance of its own) drawn from outside on its hill west of the town, close to the city but not part of it (the user, 2026-11-28, MAPEDIT.1107: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): built from parts (ADR 0088). Its front faces west (turn 90), down the old road to the ruins (3986 On the Castle's Drawbridge: \"Looking downhill, to the west, you can only see traces of the road\"): the gate wall with its arch and small crowned tower (fr1128_old_castle_gate, made for it, 12.4 m at 0.9) across the whole front; before it the dike (3986 \"the dike which was once used to stop the ferocious hordes of orcs\"; 3988 Below the Drawbridge \"the steep dike\"), dug 2.5 under the bed along the front (`ditch`, socket_fit.ditch_part()), with a plank deck over it on the gate's line (single_rope_bridge_mossy at 2.4: the installed plank deck that spans it; no drawbridge model exists, the instance's own 3986 draws its built drawbridge); behind, in the north-east corner, the citadel's tall tower (fr1128_citadel_tower at 0.55, 13 m: \"the unusually well preserved northwestern tower\", 4024 \"the circular tower\", 4026 its balcony; 102606 sees \"the citadel on the small hill to the north east\"), the tallest thing of Fornost (3851 \"the even taller tower of the citadel\"); the pale Arnor wall kit closes the north, south and east sides (`curtain`, numenorean-ashlar, 4.5 m), two in five runs ruined to a broken top (102615 Ruined Battlements: \"the narrow walkway has crumbled almost completely away\"). Its bed stands at the castle hill's height (LH.6, 20: the land is shaped to the castle, the user's rule 2026-11-28 for hand models), 14 m on its 16 m cell so the hill falls from it on every side. The ways in: none from the world (the map has no exit from 116642 north: the Stony Hill is the hill's south shoulder, \"This solitary hill rises high\", so the castle's south side stays wall and the bed is entered from 116642 only as the land rises to it); inside the ruins instance the Sloping Path 3985 east to the drawbridge 3986 (the instance draws it; the outside gate faces that way). In place of the space's overgrown watchtower (its `model`, the fallback should the fit check fail). Undo: drop this row. MAPEDIT.329 (the user, 2026-11-28, answering the Cities Icons session on the hill's sheer faces: \"Smaller castle, west slope\"): the castle is 9 m across (from 14) and stands on the hilltop's east edge (offset 3 east), above the sheer rock cliff into the town; the west half of its cell is the hill's own slope down to the ruins, so the hill eases west instead of standing as a flat block; the gate wall (0.6), the deck over a 2 m dike and the citadel tower (0.5) are scaled to it. Round 4 (the user, 2026-11-28: \"The lore says clearly, that it is on granite hill/rock\"; about 15 m above the town): the bed at 26 with the summit LH.6 raised to it and its peak moved under the bed. Round 5 (the user, 2026-11-29, on the s1128l pictures: \"The old castle stands like on the edge, almost falling into. The city. It is also too high up the hill, may be lik half or even 1/3 of it\"; chose half): the castle stands in the middle of its hilltop again (no offset), its bed at 19, about 8 m over the town, the hill falling on every side.",
+			"author": "the user",
+			"made": "2026-11-28",
+			"request": "MAPEDIT.1107",
+			"offset": [0.0, 0.0]
+		},
+		{
+			"id": "gem.fornost-ruins",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:fornost-ruins",
+			"space": "space:a-space-in-fornost-1",
+			"rooms": {"mume:851682": "away"},
+			"cells": [[216, -27], [216, -28]],
+			"turn": 90,
+			"size": [26.0, 10.0],
+			"offset": [-1.5, -2.0],
+			"base": "pad",
+			"level": "way",
+			"share": "auto",
+			"replaces": ["sides"],
+			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "gate": false, "bare": ["ne", "nw", "se", "sw"], "broken": 0.6, "open": [["north", -2.8, 2.8], ["north", 7.0, 13.0], ["east", -5.0, -3.4], ["south", -13.0, 13.0], ["west", -5.0, 5.0]]},
+			"parts": [
+				{"piece": "fr1128_wall_breach", "at": [0.0, 4.36], "turn": 0, "scale": 1.0},
+				{"piece": "fr1128_house_roofless", "at": [9.0, -2.2], "turn": 90, "scale": 0.8},
+				{"piece": "fr1128_house_roofless", "at": [3.5, -1.5], "turn": 0, "scale": 0.8},
+				{"piece": "fr1128_house_roofless", "at": [-7.0, -0.5], "turn": 180, "scale": 0.8},
+				{"piece": "amonsul_fallen_blocks", "at": [0.0, 2.2], "turn": 20, "scale": 0.45},
+				{"piece": "amonsul_fallen_blocks", "at": [-9.0, 3.0], "turn": 200, "scale": 0.4}
+			],
+			"exits": [
+				{"key": "116704 east", "side": "W", "way": "opening", "size": "large", "leaf": "none", "main": true, "at": 10.0}
+			],
+			"reason": "The ruins west of Fornost (space:a-space-in-fornost-1, 56 rooms, an instance since MAPEDIT.1107 step 1, ADR 0147) drawn from outside on their two cells (216,-27) and (216,-28) at the castle hill's west foot, built from parts (ADR 0088; the user, 2026-11-28, ADR 0155). Front west (turn 90): the old city wall of pale Arnor ashlar (`curtain`, numenorean-ashlar, 4.5 m, three in five runs ruined to a broken top) along the west face and the north face, meeting in the north-west corner (3957 At the Corner of the City Wall: \"the northwestern corner of the once mighty city. The high city wall turns from the east to the south here\"); in the west face the breach the orcs broke (fr1128_wall_breach, made for it; 3958 \"they managed to break down the city wall at this very point. Looking through the wide hole, you see a green forest\") with fallen blocks inside, and north of it the open way in from the Aged Pine Forest 116704 (exit table: 116704 east, an opening with no door or gate, on 116704's own row, `at` 8); inside, three roofless pale stone houses (fr1128_house_roofless at 0.8: 3958 \"A few houses with their walls still standing can be seen to the east\", 3957 \"the back of a small house\"). No town-house roofs, no wattle fences, no bush rows (ADR 0147). The east side toward the castle hill and the south side are open: \"Hill stops at ruins\" (the user, 2026-11-28), the bed 11 m of the 16 m cell, offset 1.5 west, so the hill rises from its east edge to the castle (gem.fornost-old-castle) as a steep slope (3934: \"the castle that lies on the cliff that towers above you to the west and the south\"), not a cut. Its bed stands at the floor of its way in (`level` way: 116704). Undo: drop this row. MAPEDIT.1107 (the user, 2026-11-28, on the bare earth face cut into the hill of Hilltop above a Pine Forest 116725 north of the ruins: \"Shorten the ruins\"): 26 m long (from 30), the north end 4 m shorter (offset 2 south, the pieces kept where they stood but the north house moved 2.6 m south), so 116725's hill slopes down to the ruins; every corner of the wall is bare (no clean corner block).",
+			"author": "the user",
+			"made": "2026-11-28",
+			"request": "MAPEDIT.1107"
+		},
+		{
+			"id": "gem.the-old-castle-of-the-lone-lands",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:old-castle-lone-lands-gem",
+			"piece": "icons_old_castle_lone_lands",
+			"space": "space:the-old-castle-of-the-lone-lands",
+			"rooms": {"mume:7301378": "away"},
+			"cells": [[264, -83], [265, -83], [264, -82], [265, -82], [264, -81], [265, -81]],
+			"offset": [8.22, 0.0],
+			"bed_cells": [[264, -83], [265, -83], [264, -82], [265, -82], [264, -81], [265, -81], [266, -83], [266, -82], [266, -81]],
+			"turn": "auto",
+			"scale": 0.49,
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"curtain": {"kit": "grey-castle", "height": 9, "towers": ["nw"], "tower_height": 19.5, "gate": true, "gate_scale": 1.15, "stairs": [["west", 20]], "broken": 0.4, "open": [["east", -47.4, -7.7], ["south", 0.9, 30.0]]},
+			"parts": [{"piece": "castle_keep_grey", "at": [15.4, -26.75], "turn": 0, "scale": 1}],
+			"exits": [
+				{"key": "5049 south", "side": "N", "way": "opening", "size": "great", "leaf": "none", "main": true}
+			],
+			"reason": "The Old Castle of the Lone-lands (Barbaras's castle, census 683; study docs/gem-studies/the-old-castle-of-the-lone-lands.md) is its own model, from the user's picture 011b: curtain walls, the gatehouse with its portcullis stuck halfway, the yard with its fountain and stone building, the great keep, the orchard and the remaining tower. The one way in is 5049 south. At half size (the user, 2026-11-24, at 5049: \"The castle also is like twice the size of the weathertop ... It may be scaled down a bit\"): scale 0.49, about 29 x 46 m on 2 x 3 cells and the column east of them (`bed_cells`), shifted 8.22 units east so that the gate stands on the line of 5049; the model, its kit walls and its parts scale together. The user accepted the model as generated, with its slightly uneven walls (2026-11-23). Its walls, its north-west tower and its gate are the grey-castle wall kit laid round it (`curtain`, bake/curtain_walls.py; the keep's own walls close the east and south stretches it stands against); two in five runs are the ruined run with its top broken, as the rooms say: \"The castle wall is full of holes but its structure is still pretty stable\" (5049), \"The walls are broken and impassable\" (5050)). The gate is the gatehouse made as its own part (the user, 2026-11-24: build big places from parts, the front the player faces sharpest): 16.1 m wide at scale 1.15, so it hides the whole model's melted gatehouse (13.3 m wide, 10.2 m high), its 5.5 m passage on the gate's line, inside the old 5.9 m opening.",
+			"author": "the user",
+			"made": "2026-11-23",
+			"request": "census 683"
+		},
+		{
+			"id": "gem.tharbad",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:tharbad",
+			"space": "space:tharbad",
+			"rooms": {"mume:1258012": "away"},
+			"cells": [[247, -173], [248, -173]],
+			"turn": 0,
+			"size": [30.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"curtain": {"kit": "grey-castle", "height": 4.0, "towers": ["ne", "nw", "se", "sw"], "tower_height": 6.0, "gate": false, "broken": 0.25, "open": [["north", -12.6, -3.4], ["south", 3.4, 12.6], ["west", -2.4, 2.4], ["east", -2.4, 2.4]]},
+			"parts": [
+				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8.0, 3.9], "turn": 0, "scale": 0.3},
+				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8.0, -3.9], "turn": 180, "scale": 0.3},
+				{"piece": "p1_gate_arch", "at": [-14.4, 0.0], "turn": 90, "scale": 0.6},
+				{"piece": "opening_door_leaf_iron_grate", "at": [-14.4, 0.0], "turn": 90, "scale": 1.6},
+				{"piece": "p1_gate_arch", "at": [14.4, 0.0], "turn": 270, "scale": 0.6},
+				{"piece": "opening_door_leaf_iron_grate", "at": [14.4, 0.0], "turn": 270, "scale": 1.6},
+				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [9.0, 3.0], "turn": 0, "scale": 0.6},
+				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [1.5, 4.0], "turn": 180, "scale": 0.4},
+				{"piece": "ks2_fountain_grey_stone_town", "at": [-3.0, -1.0], "turn": 0, "scale": 0.6},
+				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-8.0, -3.5], "turn": 0, "scale": 0.45},
+				{"piece": "urgent_town_house_bree_row", "at": [3.0, -3.0], "turn": 0, "scale": 0.4},
+				{"piece": "urgent_town_house_bree_row", "at": [-11.5, 2.5], "turn": 90, "scale": 0.4},
+				{"piece": "singles_c_wooden_pier", "at": [12.0, -2.0], "turn": 0, "scale": 1.5}
+			],
+			"exits": [
+				{"key": "11214 south", "side": "N", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": -8.0},
+				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0}
+			],
+			"reason": "Tharbad (space:tharbad, the ruined city on the Greyflood, 173 rooms, its own instance) drawn from outside as a composed icon on its 2 x 1 cells (247..248,-173), as Fornost's town is (ADR 0154: Fornost, then Tharbad; the user, 2026-11-28: \"i thought about making it bigger, but none of ither cities is so big. Keep the size as is\"). In place of the procedural town symbol. Grey granite walls (the grey-castle kit, 4 m, a corner tower at each corner, a quarter of the runs crumbled: 11214 \"granite slabs ... tall smooth walls\", 11529 the old walls \"falling to pieces\"). The city's own gate tower (mapedits_c_tharbad_gate_tower, made for it, MAPEDIT.485) at 0.3 over the north gate, where Approaching the North Gate 11214 comes south (11215 \"huge wooden gate\"), and again over the south gate, where the North-South Road 11603 comes north (11602 \"huge wooden gate with great spars of iron\"). The Greyflood passes under the walls through iron-barred arches in the west and east walls (11599/11591 \"rusted metal gate\", \"gate of closely-spaced iron bars\"); the river gates' own markers stay at their rooms (the user: \"keep it as is for now\"). Inside: the Old Tower in the north-east (11541 \"old watching tower\", 11491 \"parts of the walls missing\"), the Chief's small palace (11570, dunedain_mansion_worn), the fountain, a ruined street and two houses, a wooden jetty by the east river arch (11576 docks). Undo: drop this row.",
+			"author": "the user",
+			"made": "2026-11-28",
+			"request": "ADR 0154"
+		},
+		{
+			"id": "gem.minhiriath-castle",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:minhiriath-castle",
+			"space": "space:the-entrance-hall-3",
+			"rooms": {"mume:12314225": "away"},
+			"cells": [[235, -170], [236, -170]],
+			"turn": 180,
+			"size": [30.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"share": "auto",
+			"replaces": ["sides"],
+			"curtain": {"kit": "grey-castle", "height": 6.0, "towers": ["sw"], "tower_height": 12.0, "gate": true, "gate_scale": 1.0, "broken": 0.2},
+			"parts": [
+				{"piece": "castle_keep_grey", "at": [-9.3, -0.8], "turn": 90, "scale": 0.3},
+				{"piece": "fornost_barracks_roofless", "at": [-1.9, -3.6], "turn": 90, "scale": 0.4},
+				{"piece": "urgent_village_house_timber_mannish", "at": [-1.9, 3.4], "turn": 90, "scale": 0.4}
+			],
+			"exits": [
+				{"key": "11446 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": 7.5}
+			],
+			"reason": "The castle of Minhiriath (space:the-entrance-hall-3, the keep and its ward, an instance) drawn from outside as a two-cell icon next to its way in (the user, 2026-11-28, MAPEDIT.1297/1298: \"take this room, room 1s and 1s one up. Take them out of the instance ... The castle icon shall be recreated and will take two rooms\"; answering the Cities Icons session: \"3 rooms are taken out, the others stay in the instance and build a 2 room icon for the castle ... place the castle next to the entrance and let me live-check\"). At the Outer Castlegate 11446 is a world room again and the castle stands on the two cells north of it, since 2026-11-30 moved east with the whole island beside the castle wall rooms 11426/11427 (235..236,-170; the user: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"), its front south (turn 180) toward the road: the grey gatehouse (the grey-castle kit's gate, icons_old_castle_gatehouse, two squat towers and a stuck portcullis: 11446 \"old gate ... the main entrance to the main castle of Minhiriath ... huge and tall wall\") in the south wall over 11446's column, its double leaves the map's door 11446-11447; the grey kit wall 6 m round the rest, a fifth of the runs crumbled at the top (11427 \"crumbling stone walls\"), one round corner tower at the north-east (local sw), and the slate keep at the back-east (castle_keep_grey at 0.4, 11448 \"built halfway inside the castle walls\"). Inner buildings (the user, 2026-11-30: the far view showed only the gatehouse and the keep round an empty yard; installed pieces only, MAPEDIT.1298): the 14 m gatehouse fills the yard from the gate to the east wall and the keep the rest, so the keep is drawn smaller (0.3 instead of 0.4) to free a 4 m strip between it and the gatehouse: the Old Barracks (11458, the roofless pale-ashlar barracks hall fornost_barracks_roofless at 0.4) on the north side of it and the Castle Stables (11449, a Mannish timber outbuilding urgent_village_house_timber_mannish at 0.4, STAND-IN: no stable model is installed) on the south side, the way from the gate to the keep door left open between them; the Forges (11452) and the Great Hall are the keep itself. Built from parts (ADR 0088): the whole-castle model (60 m) no longer fits the icon. The land is shaped to the icon (ADR 0151). Undo: drop this row.",
+			"author": "the user",
+			"made": "2026-11-28",
+			"request": "MAPEDIT.1298"
+		},
+		{
+			"id": "gem.bree",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:bree",
+			"space": "space:bree",
+			"rooms": {"mume:15286448": "away"},
+			"cells": [[213, -78]],
+			"turn": 0,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"enclosure": {"kind": "hedge", "inset": 1.5, "gate_width": 6.0, "open": [["north", 1.5, 7.5], ["east", 2.0, 7.5]]},
+			"ditch": {"side": ["west", "south", "east"], "width": 1.2, "depth": 1.4, "gaps": [["west", -3.0, 3.0], ["east", -3.0, 3.0]]},
+			"parts": [
+				{"piece": "entrance_timber_gatehouse", "at": [-5.3, 0.0], "turn": 90, "scale": 3.0},
+				{"piece": "urgent_town_house_bree_row", "at": [-1.0, 3.3], "turn": 0, "scale": 0.36, "rise": 1.1},
+				{"piece": "urgent_town_house_bree_row", "at": [3.0, 3.2], "turn": 315, "scale": 0.36, "rise": 1.6},
+				{"piece": "urgent_town_house_bree_row", "at": [1.9, -3.1], "turn": 0, "scale": 0.46},
+				{"piece": "urgent_village_house_thatched_long", "at": [-2.2, -3.4], "turn": 0, "scale": 0.33},
+				{"piece": "urgent_village_house_timber_mannish", "at": [-3.6, 2.6], "turn": 270, "scale": 0.3, "rise": 0.6}
+			],
+			"exits": [
+				{"key": "117097 east", "side": "W", "way": "gate", "size": "large", "leaf": "double", "at": 0.0},
+				{"key": "117063 west", "side": "E", "way": "opening", "size": "large", "leaf": "none", "main": true, "at": 0.0}
+			],
+			"reason": "Bree (space:bree, 195 rooms, an instance) drawn from outside as a composed icon on its cell (213,-78) between its two ways in, the Old East Road 117097 on the west and 117063 on the east (the user, 2026-11-29, Bree on its hill: the lore's edge is \"a deep dike with a thick hedge on the inner side\", more than half a circle round the town from the hill and back to it, the hill closing the north-east; the Road crossing it at the West-gate; houses on the hill's west flank looking west). Parts instead of the single hand model Bree_Village.glb (the user OK'd retiring it on 2026-11-29; ADR 0151: the land fits the model): the dike (`ditch`, west, south and east, left whole where the two roads cross it) with the hedge (`enclosure` kind hedge) on its inner side, open on the north and the north-east where Bree-hill (LH.5) closes the town; the timber gatehouse of the West-gate (117095: \"set shallow in a tall timber wall\") on the Road's west mouth, the east road coming round the hill's foot with no gate (117064 \"Old East Road\"); inside, Bree's own stone house rows along the north and east half looking south and west (urgent_town_house_bree_row, \"the town clings to Bree-hill\"), the Prancing Pony by the east road where it bends (STAND-IN: a larger Bree house row at 0.46; bree-prancing-pony* is kept in keep/meshy but not installed), a thatched long house and a timbered house on the south and west. The bed stands at the road's floor (`level` way) and fills 15 of the cell's 16 units, so nothing stands in the middle third of 117097 or 117063 (ADR 0158). FIX.308 round 10 (the user, 2026-12-01, asked whether the rooms round the summit should climb with the hill or take more free land: \"I'd say let the houses climb a bit\"; then, asked which houses: \"Outside houses step\"): the three houses on the town's north edge stand on stone terraces stepping up toward Bree-hill, the timbered house in the north-west 0.6, the Bree row on the north 1.1, the Bree row in the north-east 1.6 over the bed (a part's `rise`, GemStand.terrace()); the gates, the road and the south houses keep the road level. Undo of round 10: drop the three `rise` keys. Undo: drop this row and put \"model\": \"res://assets/town/meshy-mannish/Bree_Village.glb\" back on space:bree in layout_hand.json.",
+			"author": "the user",
+			"made": "2026-11-29",
+			"request": "FIX.308"
+		},
+		{
+			"id": "gem.rivendell-house",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:rivendell-house",
+			"space": "space:rivendell-2",
+			"rooms": {
+				"mume:10085070": "away"
+			},
+			"cells": [
+				[
+					386,
+					-76
+				]
+			],
+			"turn": 0,
+			"size": [
+				13.0,
+				4.0
+			],
+			"offset": [
+				0.0,
+				5.5
+			],
+			"base": "pad",
+			"level": 14.0,
+			"height_class": "building",
+			"share": 1.0,
+			"replaces": [
+				"sides"
+			],
+			"parts": [
+				{
+					"piece": "town_rivendell_house",
+					"at": [
+						0.0,
+						0.0
+					],
+					"turn": 180,
+					"scale": 7.0
+				},
+				{
+					"piece": "stair_flight_weathered",
+					"at": [
+						-5.2,
+						0.4
+					],
+					"turn": 0,
+					"scale": 1.2
+				},
+				{
+					"piece": "stair_flight_weathered",
+					"at": [
+						5.2,
+						0.4
+					],
+					"turn": 0,
+					"scale": 1.2
+				},
+				{
+					"piece": "urgent_stone_arch_elven",
+					"at": [
+						-5.2,
+						-1.4
+					],
+					"turn": 0,
+					"scale": 0.5
+				},
+				{
+					"piece": "single_footbridge_stone",
+					"at": [
+						-3.0,
+						-5.5
+					],
+					"turn": 90,
+					"scale": 4.0
+				}
+			],
+			"exits": [],
+			"reason": "MAPEDIT.903 / FIX.308 step 2 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; \"lets first try to place some parts and see how it works out\"; ADR 0171): Rivendell from outside is the Last Homely House on a shelf of the north bank, in the vale cell (386,-76) between the Roaring Waterfall 7136 east of it and the Rapids 6969 west (the study, mume3d-knowledge readings/rivendell-2026-11-29: the world's \"wide bowl-shaped valley ... westward\" of the falls, 7058; the House \"atop the steep bank\" north of the river, 8036; balconies \"facing south over the river\"). The bed is a narrow shelf (13 x 4) on the cell's north side, offset 5.5 north so the Bruinen's channel from the falls to the rapids (LM.rivendell-falls) runs south of it, at level 14.0: about 4 over the pool (6969 at 9.8) and 8 under the north rim (119699 High Moor 22.0, HS.60), the walls of the gorge above and below it. Parts, installed models only: the House (town_rivendell_house, the town pack's Rivendell_House.glb, 7 m wide, its front south), two weathered stone flights either side of it climbing north toward the rim (the hidden paths down from the moors; the ways in themselves stay the instance's portals on the rims: 7492 N the front, 7491 N, 7488 W, 6977 E, 120218 S, 6972 E, 6978 S, 120216 S), the slim Elven arch at the foot of the west flight (8037's \"beautifully painted archway\"), and step 3, the one bridge: the pale railless stone footbridge (single_footbridge_stone, 8 m span at scale 4, turned to run north-south) from the shelf's south edge over the Bruinen's channel (8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb ... off-white stone\"; 7988 \"graceful and thin\"); west of the House as the words have it (the House \"east of the bridge\", 8036); it stands at the shelf's level, about 4 over the pool. No way enters the vale cell from the world (exits []), so the gem has no door. Undo: drop this row and put the model back on space:rivendell-2 (spec rivendell-icon-1129).",
+			"author": "the user (2026-11-29: the valley from the lore, parts first; Cities Icons)",
+			"made": "2026-11-29",
+			"request": "MAPEDIT.903"
+		}
+	]
+}

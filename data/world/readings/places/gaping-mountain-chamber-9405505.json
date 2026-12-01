@@ -1,0 +1,99 @@
+{
+ "prompt": "pr-1",
+ "place": "gaping-mountain-chamber-9405505",
+ "space": "space:gaping-mountain-chamber",
+ "bundle_hash": "3fd79db58a86",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A crude orc dwelling torn out of the mountain behind a huge hole in the rock at the forest's edge. A tunnel leads south to a smoke-filled cavern with a fireplace, a draped sleeping dugout and an unfinished tunnel; a slanting passage scrambles up to a small store chamber just overhead.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:9499292",
+   "name": "Gaping Mountain-Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "recklessly wrought out of the mountain"
+  },
+  {
+   "key": "mume:16605078",
+   "name": "Lacerating Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The core of the mountain has been ripped"
+  },
+  {
+   "key": "mume:4803292",
+   "name": "Smoke-filled Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A broad smoke-filled cavern"
+  },
+  {
+   "key": "fp:91b15f623662",
+   "name": "Secluded Dwelling",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small dugout lies nestled deep"
+  },
+  {
+   "key": "mume:2611837",
+   "name": "Serrated Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A seemingly unfinished tunnel"
+  },
+  {
+   "key": "fp:cb7c1abfaae1",
+   "name": "Smoke-filled Mountain-Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Smoke filters in from below"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4803292",
+   "exit": "up",
+   "to": "fp:cb7c1abfaae1",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "small chamber just over- head"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "small chamber just over- head",
+   "Smoke filters in from below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9499292",
+   "exit": "west",
+   "to": "Forest at the Base of the Mountains",
+   "what": "a huge hole punched through the westernmost wall, onto the forest at the mountain foot"
+  }
+ ],
+ "doubts": [
+  "The way up is 'a slanting passage' that takes 'a good bit of scrambling', to a chamber 'just over- head' into which the smoke rises: the chamber is over the cavern by the text's own word, so `over`, though the passage itself slants. MMapper draws it a cell east.",
+  "The forest outside is flagged NO_SUNDEATH (the sun does not reach it); the chamber is under rock by its text."
+ ]
+}

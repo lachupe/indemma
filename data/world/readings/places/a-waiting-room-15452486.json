@@ -1,0 +1,80 @@
+{
+ "prompt": "pr-1",
+ "place": "a-waiting-room-15452486",
+ "space": "space:a-waiting-room",
+ "bundle_hash": "10502791e0bb",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small dwarven dwelling hidden under the stone basin called A Natural Crown: a spiral stair leads down through a slab into a torchlit waiting room, from which a great feasting hall opens east, a ruined room with a fireplace west, and a bare bedchamber south, behind which a hidden door leads to a small dusty study. All of it lies under rock on one level.",
+ "kind": "dwarf hall",
+ "rooms": [
+  {
+   "key": "mume:3518277",
+   "name": "A Waiting Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "to the natural crown above you"
+  },
+  {
+   "key": "mume:2990595",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a tiny hole in the roof"
+  },
+  {
+   "key": "mume:849902",
+   "name": "The Silent Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3532715",
+   "name": "The Restroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Waiting Room"
+  },
+  {
+   "key": "mume:7093907",
+   "name": "A Hidden Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The air is stale"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A spiraling stair leads up",
+   "to the natural crown above you"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3518277",
+   "exit": "up",
+   "to": "A Natural Crown",
+   "what": "a spiral stair up through a slab (a door) into the floor of the stone basin"
+  }
+ ],
+ "doubts": [
+  "No room says whether its walls are cut from the rock or laid in masonry; hewn is assumed for a dwarven dwelling under a stone basin, and a second look should check whether built suits the furnished rooms better.",
+  "The Restroom is terrain INDOORS while its neighbours are TUNNEL and CAVERN; its text (fireplace, ash, rotted furniture) does not say what is overhead, so it is drawn under rock with the rest.",
+  "The Great Hall has a tiny hole in the roof letting in pale light, yet is NO_SUNDEATH; the drawing may show a small light shaft but the room stays under rock.",
+  "The gigantic fireplace in The Restroom needs a chimney through the rock to the basin above; nothing in the text places it, so it is left out."
+ ]
+}

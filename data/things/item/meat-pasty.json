@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A baked meat pasty lying flat, top view, plain background. Square of pastry dough folded corner to corner into a triangle, crimped sealed edges, golden brown crust with paler tan edges, slightly puffed.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Barliman's special meat pasty is a delicious wonder to behold. It is made from a square of rolled dough, folded over at a corner and filled with meat, potatoes and vegetables. It is quite the pride of the establishment; travellers come from Archet and beyond to partake of the tasty bake.",
+    "identify": "food",
+    "key": "meat pasty",
+    "keywords": [
+     "pasty",
+     "meat",
+     "pie",
+     "meal"
+    ],
+    "names": [
+     "a meat pasty"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A golden-brown baked pastry made from a square of dough folded corner to corner into a triangle. The edges are crimped shut over a filling of meat, potato and vegetables. It is a homely inn bake.",
+   "material": [
+    "pastry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b68c38835958",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from a square of rolled dough, folded over at a corner",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.18,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says the pasty is made from a square of dough folded at a corner. It comes from the inn at Bree, and it is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:meat-pasty",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "meat pasty"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crumpled sheet of rough cream parchment with deep creases, grey-brown dirt stains and rows of strange faded black handwritten glyphs, laid flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "dirty cream",
+    "grey-brown",
+    "faded black"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "A weight of a couple of pounds is odd for a single note."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Strange glyphs have been drawn on a now crumpled and dirty note. Their meaning is difficult to understand, but they could describe a medical formula of some sort.",
+    "flags": [
+     "Herblore - Belladonna"
+    ],
+    "key": "dirty note",
+    "keywords": [
+     "formula",
+     "note",
+     "dirty"
+    ],
+    "names": [
+     "a dirty note"
+    ],
+    "now": {},
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A crumpled sheet of rough paper or parchment, creased and stained with dirt. Strange dark glyphs are written across it.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2fa795502f34",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a now crumpled and dirty note",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a crumpled, dirty note covered in glyphs that may be a medical formula. It is kept in the pack, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirty-note",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirty note"
+ }
+}

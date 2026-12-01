@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single round raised pork pie, fully enclosed in flaky golden brown pastry, straight sides, crimped edge around the lid, small vent hole on top, plain unglazed crust, resting on a plain background, side view, soft light.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This pie is fully covered with dough, but exudes a distinct smell of pork. The crust of the pie is flaky and unsweetened. The meat of this pie is seasoned with salt and pepper, as well as other herbs and spices.",
+    "identify": "food",
+    "key": "pork-pie",
+    "keywords": [
+     "pie",
+     "pork",
+     "pork-pie"
+    ],
+    "names": [
+     "a pork-pie"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A round, raised pork pie fully enclosed in pastry, with straight sides and a lidded top crimped at the rim. The crust is flaky, unsweetened and baked golden brown. It is a plain, homely food item.",
+   "material": [
+    "pastry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "86fc2a922dcd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pie is fully covered with dough",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.15,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text says the pie is fully covered with dough and has a flaky crust. As food, it stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pork-pie",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pork-pie"
+ }
+}

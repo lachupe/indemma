@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "Weathered man in rough undyed wool tunic and brown leather jerkin, faded green hood, pack strap across chest, long knife at belt, furtive stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed wool",
+    "mud brown",
+    "faded green",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.78,
+   "input": {
+    "key": "experienced smuggler",
+    "names": [
+     "An experienced smuggler"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An experienced smuggler is here, conspiring with his cohorts."
+    ],
+    "zones": [
+     "Tharbad",
+     "Weathertop",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A weathered man in rough wool and leather, with a hood and a heavy pack strap, and a long knife at his belt. He has the furtive, sidelong bearing of a man used to moving goods by night.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1aae64942136",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "conspiring with his cohorts",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The scavenger name-match is a fair rough road-man for a smuggler, and the text gives nothing to change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:experienced-smuggler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "experienced smuggler"
+ }
+}

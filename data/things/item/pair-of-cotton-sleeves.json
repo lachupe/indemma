@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of detached cloth sleeves laid flat, plain background. Thin tightly woven off-white cotton tubes reaching shoulder to wrist, two simple cloth ties at the top of each sleeve.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour is not given in the text."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "rekk the pipeweed trader (?)",
+     "young dwarf (dwarf)"
+    ],
+    "description": "Thin, yet tightly woven material was used in making these sleeves. They attach at the shoulders with common ties and cover the arms to the wrists.",
+    "key": "pair of cotton sleeves",
+    "keywords": [
+     "sleeves",
+     "cotton"
+    ],
+    "names": [
+     "a pair of cotton sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Two separate sleeves of thin, tightly woven cotton that cover the arm from shoulder to wrist. Simple cloth ties at the top fasten them to the shoulders of a vest or tunic. They are plain and lightly worn.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3972f63714bf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They attach at the shoulders with common ties and cover the arms to the wrists",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.14,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives thin, tightly woven cloth, ties at the shoulders and a length to the wrists."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-cotton-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of cotton sleeves"
+ }
+}

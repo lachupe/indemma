@@ -1,0 +1,81 @@
+"""What may close a side beside the land's own pieces: the hand's lines and the green mound's rule (FIX.546, MAPEDIT.902). Read by bake/side_compose.py.
+
+The green mound (bank, ditch, gully: side_pieces "mound", drawn by src/runtime/world/bank_mesh.gd) stands only where the words or a hand line
+name one, or where the floors step BANK_STEP or more across the side (from coarse_bodies.DROP_CLOSES the land's own face closes it). A hill's
+landform (hill-object membership, ~3,950 rooms) is no evidence of a closing piece by itself: it speaks only where the land steps across the side
+(LANDFORM_DROP and over), never with a mound (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground to the north - still there!";
+decided by Fable, 2026-11-17). tests/test_side_compose.py test_no_mound_without_words_hand_or_step holds it.
+
+A hand line (data/overlays/sides_hand.json, written by tools/side_kinds.py --add-line) decides its sides above every word: until 2026-11-17
+only tools/side_kinds.py read it, and the fine pass laid its own kind (the dock 13144's north fence stood in side_kinds.json, a bank was drawn).
+"""
+from __future__ import annotations
+
+import json
+import os
+
+MOUND_KINDS = ("bank", "ditch", "gully")
+BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
+LANDFORM_DROP = 0.5         # the step from which a room's landform speaks (a slope, a shelf, a crown's crest)
+WHY_MOUND = ("words", "drop")
+# a hand line's kind (tools/side_kinds.py KINDS) -> the kind side_compose lays
+HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillside", "rock": "boulder_field", "mountain": "crag", "ice": "ice",
+              "marsh": "marsh_pool", "water": "shore", "hedge": "hedgerow", "thorns": "bramble", "growth": "forest_edge", "fence": "fence",
+              "ruin": "ruined_wall", "wall": "drystone_wall", "rock_slope": "scree", "bank": "bank", "reeds": "reed_bed", "shore": "shore",
+              "rapids": "rapids"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
+SIDES = ("north", "east", "south", "west")
+
+
+def hand_sides(overlays_dir):
+    """{(map room id, side): (kind laid, line name)} of the hand's lines (sides_hand.json in `overlays_dir`), {} without the file."""
+    path = os.path.join(overlays_dir, "sides_hand.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        lines = json.load(handle).get("lines") or {}
+    out = {}
+    for name, line in sorted(lines.items()):
+        kind = HAND_KINDS.get(line.get("kind"))
+        for text in line.get("sides") or ():
+            rid, _, side = str(text).partition(" ")
+            if kind and side in SIDES:
+                out[(rid, side)] = (kind, name)
+    return out
+
+
+def hand_of(hand, faces):
+    """(kind, line name) a hand line (hand_sides()) gives a side with `faces` [(room id, room, side)], either face, or None."""
+    return next((hand[(rid, side)] for rid, _, side in faces if (rid, side) in (hand or {})), None)
+
+
+def strip_unfounded(weights, why, drop):
+    """Drops from `weights` (in place) every mound kind the words or a step did not give, and a ledge (a shelf) where the land does not step
+    LANDFORM_DROP across the side unless the words or the closure name it."""
+    for kind in [k for k in weights if k in MOUND_KINDS and why.get(k) not in WHY_MOUND]:
+        del weights[kind]
+    if drop < LANDFORM_DROP and why.get("ledge") not in ("words", "closure"):
+        weights.pop("ledge", None)
+
+
+SEA_LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")     # closed_sides.LAYERS: the layers with side_kinds, lowest first
+
+
+def sea_cliffs(map_path, overlays_dir=None):
+    """{(room id, side name)} of the cliff tops' sides onto the sea (the layers' side_kinds sea_edge with `cliff`: MapPresentation.sea_cliff()),
+    the client's own SeaCliffs face: no course is composed there. Read here, not through closed_sides (a later bake stage's module)."""
+    from bake import room_reading as rr
+    overlays_dir = overlays_dir or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "overlays")
+    entries = {}
+    for name in SEA_LAYERS:
+        path = os.path.join(overlays_dir, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                for key, patch in (json.load(handle).get("rooms") or {}).items():
+                    for side, e in ((patch or {}).get("side_kinds") or {}).items() if isinstance(patch, dict) else ():
+                        if isinstance(e, dict):
+                            entries[(key, side)] = e
+    cliffs = {k for k, e in entries.items() if e.get("kind") == "sea_edge" and e.get("cliff") and k[1] in SIDES}
+    if not cliffs:
+        return set()
+    _, ids = rr.by_key(rr.load(map_path))
+    return {(str(ids[key]), side) for key, side in cliffs if key in ids}

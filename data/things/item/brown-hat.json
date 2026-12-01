@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat stitched from rough pieces of weathered brown leather, the brim sloping down at the front and curving up at the back, a dark cloth band around the base of the crown, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "weathered brown",
+    "dark brown band"
+   ],
+   "condition": "used",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "harry the gatekeeper (man)",
+     "old fisherman (man)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "well-maintained",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "brown hat",
+    "keywords": [
+     "hat",
+     "brown"
+    ],
+    "names": [
+     "a brown hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large leather hat with a wide brim that slopes down at the front and curves up at the back. It is stitched together from rough pieces of leather. A cloth band circles the base of the crown.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "639146f58d19",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.38,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives a clear shape: a wide brim that slopes down in front and up behind, rough leather, and a cloth band. It is worn by the Bree gatekeeper and a fisherman."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown hat"
+ }
+}

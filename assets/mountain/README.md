@@ -1,0 +1,46 @@
+# Mountain surface textures (poc/mountain-surface, 2026-10-21; integrated on terrain/mountain-surface)
+
+Read by `src/runtime/world/shaders/mountain_surface.gdshaderinc` (the land's rock, scree and snow), Forward+ and Mobile only.
+
+| File | Made from | Channels |
+| --- | --- | --- |
+| `rock_albedo_height.png` (1024) | ambientCG **Rock030** 1K-JPG: Color, Displacement | rgb colour as authored (sRGB), a height |
+| `scree_albedo_height.png` (512) | ambientCG **Gravel040** 1K-JPG: Color, Displacement | rgb colour, a height |
+| `mountain_normals.png` (1024) | Rock030 NormalGL (rg), Gravel040 NormalGL (ba) | x, y of each; z rebuilt in the shader |
+| `snow_normal.png` (512) | ambientCG **Snow006** 1K-JPG: NormalGL, Displacement | rg normal x, y; b height |
+
+Sources (fetched 2026-10-21; the originals, zips and previews kept in `../assets/downloads/ambientcg-mountain-2026-10-21/`):
+
+- https://ambientcg.com/view?id=Rock030 (https://ambientcg.com/get?file=Rock030_1K-JPG.zip)
+- https://ambientcg.com/view?id=Gravel040 (https://ambientcg.com/get?file=Gravel040_1K-JPG.zip)
+- https://ambientcg.com/view?id=Snow006 (https://ambientcg.com/get?file=Snow006_1K-JPG.zip)
+
+Licence: CC0 1.0 Universal (public domain), https://docs.ambientcg.com/license/ — free to use and redistribute, no
+attribution required (credited here all the same; the user checks licensing). The packing script is the POC's own
+(channels resized with Lanczos and merged; no other change).
+
+The pictures and their `.import` files (7.5 MB) are not in git: they are the store's **mountain** pack (`packs/mountain`
+in indemma-store, named in `data/store.json`; `tools/store.sh pull` puts them here; docs/setup.md "The packs"). This
+README stays in git. Without the pack the land draws its old flat rock and snow and warns once
+(`WorldTerrain.mountain_surface_maps()`).
+
+## Cave stone: ice and hewn rock (caves/b9-ice-hewn-textures, 2026-11-30)
+
+The user's pick of the CC0 candidates (2026-11-30, "use, implement"): **Ice001** for ice, **Rock050** for rock cut by hand.
+Read by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`) for the cave shell's frames of that stone
+(`bake/cave_shell/tone.py` `stone_of()`: "ice" from the rooms' words, "hewn" from their hand-cut finish). Without these files
+the shell draws that stone as the land's rock above.
+
+| File | Made from | Channels |
+| --- | --- | --- |
+| `ice_albedo_height.png` (1024) | ambientCG **Ice001** 1K-JPG: Color, Displacement | rgb colour as authored (sRGB), a height |
+| `ice_normals.png` (1024) | Ice001 NormalGL | rg normal x, y (z rebuilt in the shader); b 128, a 255 |
+| `hewn_albedo_height.png` (1024) | ambientCG **Rock050** 1K-JPG: Color, Displacement | rgb colour, a height |
+| `hewn_normals.png` (1024) | Rock050 NormalGL | rg normal x, y; b 128, a 255 |
+
+Sources (fetched 2026-11-30; the zips, every map and the contact sheets kept in keep/downloads/cc0-ice-hewn-2026-11-30/, PROVENANCE.md there):
+
+- https://ambientcg.com/view?id=Ice001 (https://ambientcg.com/get?file=Ice001_1K-JPG.zip)
+- https://ambientcg.com/view?id=Rock050 (https://ambientcg.com/get?file=Rock050_1K-JPG.zip)
+
+Licence: CC0 1.0 Universal, as the files above. Made again by `python3 tools/pack_cave_stone.py` (channels merged only, no other change).

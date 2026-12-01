@@ -1,0 +1,113 @@
+class_name GemLeaves
+extends RefCounted
+## The movable leaves of a gem's cut model (FEAT.324; tools/gem_leaves.py cuts them, bake/socket_bed.py leaves_of() ties each to its exit in the
+## row's `leaves`). The user's rule of 2026-11-09: the bake decides the look, the game only the state. So this hangs what the row names, in the
+## view of the room the exit leaves, under Door.GEM_GATE + direction, as DoorLeaf and DoorLeafB: RoomDoors.door_leaves() finds them there and
+## the exit's door state moves them, the one door path. They open outward whoever opens them (Door.fixed). A stone block is the wall's own
+## faces, so hidden and shut it is that wall; open it is pushed out and slid aside (Door.slide). A model with no cut has no `leaves`, and
+## draws as it always did.
+
+## What a cut model's leaf node is called.
+const NODE_PREFIX: String = "leaf_"
+
+## Whether `entry` (a piece's) is a cut model: only then are its leaf nodes kept out of its body, whatever another model's nodes are called.
+static func is_cut(entry: Dictionary) -> bool:
+	return (entry.get("gem", {}) as Dictionary).has("leaves")
+
+## Whether `node` is a leaf node of a cut model, or the mesh under one (an importer may nest it).
+static func is_leaf(node: Node) -> bool:
+	return str(node.name).begins_with(NODE_PREFIX) or (node.get_parent() != null and str(node.get_parent().name).begins_with(NODE_PREFIX))
+
+## `root` (a model's scene, in no tree) with its leaves taken out where `entry` is a cut model: what NatureKit merges as the model's body.
+static func body_of(root: Node3D, entry: Dictionary) -> Node3D:
+	if not is_cut(entry):
+		return root
+	for child: Node in root.find_children(NODE_PREFIX + "*", "Node3D", true, false):
+		if is_instance_valid(child) and child.get_parent() != null:
+			child.get_parent().remove_child(child)
+			child.free()
+	return root
+
+## The leaves of cut model `piece`: {node name: {"mesh", "at": where it lies shut in the piece's drawn frame (the body's centring applied)}}.
+static func parts(piece: String) -> Dictionary:
+	var found: Dictionary = {}
+	var entry: Dictionary = NatureKit.entry_of(piece)
+	var path: String = NatureKit.path_of(piece)
+	if is_cut(entry) and not path.is_empty() and ResourceLoader.exists(path):
+		var scene: PackedScene = KitLoad.scene(path, &"kit.load")
+		var root: Node3D = scene.instantiate() as Node3D if scene != null else null
+		if root != null:
+			var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+			var shift: Vector3 = centring(root, meshes) if bool(entry.get("centre", false)) else Vector3.ZERO
+			for child: Node in meshes:
+				if is_leaf(child):
+					var at: Transform3D = NatureKit.relative_transform(child as Node3D, root)
+					var named: Node = child if str(child.name).begins_with(NODE_PREFIX) else child.get_parent()
+					found[str(named.name)] = {"mesh": (child as MeshInstance3D).mesh, "at": Transform3D(at.basis, at.origin + shift)}
+			root.free()
+	return found
+
+## The shift NatureKit.centred() gives the model's body (its leaves left out), so a leaf stands where the body's hole is.
+static func centring(root: Node3D, meshes: Array[Node]) -> Vector3:
+	var body := AABB()
+	var started: bool = false
+	for child: Node in meshes:
+		if is_leaf(child):
+			continue
+		var box: AABB = NatureKit.relative_transform(child as Node3D, root) * (child as MeshInstance3D).mesh.get_aabb()
+		body = body.merge(box) if started else box
+		started = true
+	return Vector3(-body.get_center().x, -body.position.y, -body.get_center().z)
+
+## Whether gem `row` has a leaf of its own on room `id`'s exit `direction`: the room's side then hangs none.
+static func holds(row: Dictionary, id: String, direction: String) -> bool:
+	for leaf: Variant in row.get("leaves", []) as Array:
+		if str((leaf as Dictionary).get("room", "")) == id and str((leaf as Dictionary).get("direction", "")) == direction:
+			return true
+	return false
+
+## Hangs, in `view`, the leaves of gem `row` on the exits of its room, the model standing at `spot` in the view (GemStand.spot_in(); `given`:
+## the model's parts() where the caller has them). Returns the leaves hung. The model file is read only for a room that has a leaf.
+static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}) -> Array[MeshInstance3D]:
+	var hung: Array[MeshInstance3D] = []
+	var piece: String = str(row["piece"]) if row.get("piece") is String else ""
+	var found: Dictionary = given
+	for way: Variant in row.get("leaves", []) as Array:
+		if str((way as Dictionary).get("room", "")) != view.id:
+			continue
+		if found.is_empty():
+			found = parts(piece)
+		var nodes: Array = ((way as Dictionary).get("nodes", []) as Array).filter(func(n: Variant) -> bool: return found.has(str((n as Dictionary)["node"])))
+		if nodes.is_empty():
+			continue
+		var holder := Node3D.new()
+		holder.name = Door.GEM_GATE + str((way as Dictionary)["direction"])
+		holder.transform = spot * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
+		view.add_child(holder)
+		# The door's frame stands at the opening's middle: where the walk goes through it (RoomDoors.door_middle()).
+		var middle := Vector3.ZERO
+		for node: Variant in nodes:
+			middle += (found[str((node as Dictionary)["node"])]["at"] as Transform3D).origin / float(nodes.size())
+		for i: int in range(mini(nodes.size(), RoomDoors.LEAF_NAMES.size())):
+			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], RoomDoors.LEAF_NAMES[i], middle))
+	return hung
+
+## One leaf, shut, on its hinge: its baked open pose (`turn` degrees about up, or `slide` in the model's frame) is the Door's.
+static func hang_one(view: MapRoomView, holder: Node3D, node: Dictionary, part: Dictionary, leaf_name: String, middle: Vector3) -> MeshInstance3D:
+	var leaf := MeshInstance3D.new()
+	leaf.name = leaf_name
+	leaf.mesh = part["mesh"]
+	for surface: int in range(leaf.mesh.get_surface_count()):
+		leaf.set_surface_override_material(surface, view.kit_surface_material(leaf.mesh, surface))
+	holder.add_child(leaf)
+	var at: Transform3D = part["at"]
+	var turn: float = float(node.get("turn", 0.0))
+	var axis: Vector3 = Vector3.UP if turn >= 0.0 else Vector3.DOWN
+	var open_angle: float = deg_to_rad(absf(turn)) if node.has("turn") else 1.0
+	RoomDoors.hang_leaf(view, leaf, Transform3D(Basis(), middle), axis, at.origin - middle, Vector3.ONE, Transform3D(at.basis, Vector3.ZERO), open_angle)
+	var door: Door = Door.of(leaf)
+	door.fixed = true
+	if node.has("slide"):
+		var slide: Array = node["slide"]
+		door.slide = Vector3(float(slide[0]), float(slide[1]), float(slide[2]))
+	return leaf

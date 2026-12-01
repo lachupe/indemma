@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "Gaunt pale grey ghost of an old soldier, hollow cheeks, open laughing mouth, rotted mail shirt under a torn faded surcoat, broken sword in hand, one leg hanging almost severed below the knee, feet off the ground, monochrome ash grey, full body, plain background",
+   "build": "lean",
+   "carries": [
+    "broken sword"
+   ],
+   "clips": [
+    "float",
+    "attack_slash",
+    "cast"
+   ],
+   "colours": [
+    "ash grey",
+    "pale bone",
+    "faded slate blue",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The hand-made look borrowed from the Dunland spirit may have been meant to stay; the text clearly describes a soldier, so it is replaced here.",
+    "The old war it belongs to, Arnor against Angmar, is assumed and not stated."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "spirit",
+    "mumedb": {
+     "alignment": "Evil",
+     "attacks": [
+      "wraithlike",
+      "physical"
+     ],
+     "description": "It seems to be a restless spirit of an old soldier, one of its legs almost separated from its body. The spirit is\ntransparent and hard to see clearly.",
+     "kind": "spirit",
+     "level": "12",
+     "sex": "neuter"
+    },
+    "names": [
+     "A spirit",
+     "a spirit"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable dunland-vellum-spirit",
+     "model": "standout7/horror/Ghost.fbx",
+     "smob": true
+    },
+    "race": "spirit",
+    "room": [
+     "A spirit floats towards you and howls with an evil laughter."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ettenmoors",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The restless ghost of an old soldier: a gaunt, hollow-cheeked man in rotted mail and a torn surcoat, with one leg hanging nearly severed at the knee. He drifts with his feet off the ground, mouth open in a laugh. The model is solid and pale grey; the client makes it see-through.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a234d3bd24f5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "restless spirit of an old soldier, one of its legs almost separated from its body",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description makes it an old soldier's spirit with a leg almost cut off, which the borrowed generic ghost does not show; it is a super mob, so it goes to tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:spirit",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/spirit-model",
+   "sha256": "14b55875a7402a962806e6031b898374bc5bda4c181d77cafecab692a95dea7f",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "spirit"
+ }
+}

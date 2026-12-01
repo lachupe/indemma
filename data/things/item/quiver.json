@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A slim leather quiver, upright, side view, plain background. A narrow tube of dark brown leather with a stitched seam, a stiffened round base and a tan leather shoulder strap. About ten wooden arrows inside, their grey feather fletchings standing above the rim. Plain, slender, no ornament.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "tan",
+    "grey feather"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "Its make is guessed from the elven carrier only."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven huntsman (elf)",
+     "skilled fletcher (?)"
+    ],
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "In your quiver (worn across back):\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow\nan arrow",
+    "flags": [
+     "Arrows quiver"
+    ],
+    "identify": "quiver",
+    "key": "quiver",
+    "keywords": [
+     "quiver"
+    ],
+    "names": [
+     "a quiver"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A slim cylindrical leather quiver worn across the back on a shoulder strap. About ten arrows stand inside with their fletching showing above the rim. It is plain, slender work with a stitched seam and a stiffened base.",
+   "material": [
+    "leather",
+    "wood",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e29fdba565e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "In your quiver (worn across back)",
+   "shown": "on back",
+   "size_m": [
+    0.75,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text shows a quiver worn across the back holding ten arrows. It is carried by an elven huntsman and a fletcher, so it is given slender, plain elven lines. No kit exists for quivers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:quiver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "quiver"
+ }
+}

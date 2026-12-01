@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "A huge spider, side view, full body, plain background. It has a hairy black-brown body with mottled umber markings and a dull ochre band on the bulbous abdomen. It stands on eight long jointed legs and has large curved fangs. Low-poly, matte, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "crawl"
+   ],
+   "colours": [
+    "black-brown",
+    "mottled umber",
+    "dull ochre"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "huge, poisonous spider",
+    "names": [
+     "A huge, poisonous spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A huge, poisonous spider is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Ancient Broken Road",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "Keep the pack spider and scale it up to about a metre tall at the body. Colour it a dark, mottled brown-black with a dull ochre band on the abdomen, and give it heavy fangs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "833f01df60dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge, poisonous spider",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack spider matches the name. The word huge calls for a larger size and darker, venomous colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-poisonous-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge, poisonous spider"
+ }
+}

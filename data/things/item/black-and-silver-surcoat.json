@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A knee-length sleeveless surcoat of fine black cloth, split at front and back, dull silver thread embroidered border along the hems, small embroidered silver stars and a simple crown on the chest, plain austere design, laid flat, front view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dull silver",
+    "charcoal grey"
+   ],
+   "condition": "ancient",
+   "culture": "dunadan",
+   "doubts": [
+    "The exact device of the kingdom is not described; the stars and crown are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "weight_words": "six pounds"
+    },
+    "description": "Bearing the markings of the long-lost kingdom of Arthedain, this black surcoat embroidered with silvery threads seems to have withstood quite well the passage of time, also thanks to its excellent manufacture.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "+Spell defense"
+    ],
+    "identify": "clothing",
+    "key": "black and silver surcoat",
+    "keywords": [
+     "surcoat",
+     "black",
+     "silver",
+     "arthedain"
+    ],
+    "names": [
+     "a black and silver surcoat"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A knee-length sleeveless surcoat of fine black cloth, split front and back for riding. Silver thread embroidery runs along the hems, with an emblem on the chest: a few silver stars above a crown. The work is old and austere but has held up well, the silver slightly dulled.",
+   "material": [
+    "wool",
+    "silver thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4efd402ac3ce",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this black surcoat embroidered with silvery threads",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.6,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives a black surcoat embroidered with silver bearing the marks of a lost northern Dúnedain kingdom, so the make is long, plain and austere. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-and-silver-surcoat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black and silver surcoat"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "prompt": "pr-1",
+ "place": "a-small-house-4786276",
+ "space": "space:a-small-house-2",
+ "bundle_hash": "e432721c1157",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small ruined village behind a collapsed fortification: from the fallen wall one walks south through a roofless burnt-out hall into a cobbled inner court with a dry fountain, off which two small houses open, one still roofed and barred, one with holes in its roof. The roofed house's south door leads back out to the field by the old building.",
+ "kind": "ruined village",
+ "rooms": [
+  {
+   "key": "mume:1960965",
+   "name": "A Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof of this building seems to be intact"
+  },
+  {
+   "key": "mume:736820",
+   "name": "The Inner Court",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "chewed up central square"
+  },
+  {
+   "key": "mume:6434888",
+   "name": "A Roofless Building",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A Roofless Building"
+  },
+  {
+   "key": "mume:1659212",
+   "name": "A Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Some large holes in the roof"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "chewed up central square",
+   "flag:SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1960965",
+   "exit": "south",
+   "to": "Outside an Old Building",
+   "what": "a door through a narrow opening in the house's wall, blocked by an obstacle"
+  },
+  {
+   "room": "mume:6434888",
+   "exit": "north",
+   "to": "Collapsed Fortification",
+   "what": "a door from the roofless hall out to the collapsed village wall"
+  }
+ ],
+ "doubts": [
+  "A Roofless Building has terrain INDOORS but is SUNDEATH and its roof rafters lie on the ground, so it is drawn under the open sky inside its broken walls; check that the drawing gives it walls and no roof.",
+  "The west Small House is NO_SUNDEATH yet has large holes in its roof; draw it roofed with holes rather than open.",
+  "The two small houses each have an alcove smelling of soot (a hearth) and the found layer calls the whole place a house, but two of its four rooms lie under the sky; it reads better as a ruined village court than as one house."
+ ]
+}

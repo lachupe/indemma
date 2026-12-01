@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "old"
+ ],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall tree-like giant standing upright, full body, front view, plain background. Body of grey-brown ridged bark, long branch-like arms with twiggy fingers, root-like feet, broad bark face with deep-set green eyes and a long grey lichen beard, small leafy twigs on the head and shoulders. Low-poly, one material per part, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "talk"
+   ],
+   "colours": [
+    "bark grey-brown",
+    "moss green",
+    "lichen grey",
+    "deep green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key \"old\" merges three different mobs: a deaf shopkeeper, an old Zaugurz uruk and this tree. Only the Fangorn tree is described here.",
+    "It is not clear whether this is an Ent or a huorn."
+   ],
+   "fit": "new",
+   "height_m": 4.5,
+   "input": {
+    "key": "old",
+    "names": [
+     "An old"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "An old, deaf shopkeeper attends to his shop.",
+     "An old, but powerful uruk of the Zaugurz tribe stands here.",
+     "An old, wise tree with penetrating green eyes stands here."
+    ],
+    "zones": [
+     "Fangorn",
+     "the Misty Mountains",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "An ancient tree-like being, likely an Ent, with a tall trunk-like body of grey-brown bark. Its arms and long fingers are like boughs, and it has a broad face with a mossy grey beard of lichen and deep-set green eyes that do not glow. Leaves sprout from its shoulders and head. It stands slow and thoughtful, with a sense of great age and wisdom.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9c44a561252f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old, wise tree with penetrating green eyes stands here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "In Fangorn the \"old\" mob is the wise tree with eyes, which reads as an Ent of the forest. The blacksmith model it gets today is wrong, and no Ent model exists."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an old, wise tree with penetrating green eyes stands here"
+ }
+}

@@ -1,0 +1,262 @@
+{
+ "prompt": "pr-1",
+ "place": "fields-of-combe-7517067",
+ "space": "space:fields-of-combe",
+ "bundle_hash": "050fb907a1e7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Combe, a logging and farming village on the edge of the Chetwood: a few rutted trails and a crossroads, with a stable, a cow shed, a log preparation building and an open-air log yard, a farmhouse, the Blue Trout Inn, crop fields to the north-west and worked forest to the north-east. Everything lies on one level under the open sky except the buildings, which are single rooms entered by a door off the trails.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:8878635",
+   "name": "Lightly-worn Logging Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this trail is lightly worn down"
+  },
+  {
+   "key": "mume:2671302",
+   "name": "Crossroads of Combe",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Small ruts from carriages can be seen"
+  },
+  {
+   "key": "mume:8842612",
+   "name": "Path before a Stable",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grass is yellowed and patchy"
+  },
+  {
+   "key": "mume:12803968",
+   "name": "Worn Logging Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ruts from carts and carriages"
+  },
+  {
+   "key": "mume:6579231",
+   "name": "Path to a Logging Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "On the trail leading into Combe"
+  },
+  {
+   "key": "mume:13180149",
+   "name": "Bend in the Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several pigs play in their pen"
+  },
+  {
+   "key": "mume:3392354",
+   "name": "Stables of Combe",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside the stable, there is"
+  },
+  {
+   "key": "mume:11074480",
+   "name": "Deeply-worn Logging Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ruts are quite deep"
+  },
+  {
+   "key": "mume:1540837",
+   "name": "Cow Shed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stored under the shed's roof"
+  },
+  {
+   "key": "mume:3733133",
+   "name": "Worn Crossroad",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The wash of previous rains"
+  },
+  {
+   "key": "mume:1199518",
+   "name": "Log Preparation Site",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sliding wall of this building"
+  },
+  {
+   "key": "mume:9199051",
+   "name": "Farmhouse Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Pebbles and stones line the way"
+  },
+  {
+   "key": "mume:15948869",
+   "name": "Path through a Clear-cut Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a large patch of forest is"
+  },
+  {
+   "key": "mume:15647338",
+   "name": "Fields of Combe",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Medium-sized crops grow among the cultivated"
+  },
+  {
+   "key": "mume:8419838",
+   "name": "Log Collection Area",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Within this large open-air building"
+  },
+  {
+   "key": "mume:12656400",
+   "name": "Farmer's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The wood floor seems to creak"
+  },
+  {
+   "key": "mume:1328222",
+   "name": "Inn in the Combe Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:5413595",
+   "name": "Combe Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A large path through the forest"
+  },
+  {
+   "key": "mume:5470393",
+   "name": "Fields of Combe",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "reaching upwards toward the sky"
+  },
+  {
+   "key": "mume:1459824",
+   "name": "Barren Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Rows of crops line the area"
+  },
+  {
+   "key": "mume:8925077",
+   "name": "Blue Trout Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The building is made entirely out"
+  },
+  {
+   "key": "mume:708606",
+   "name": "Combe Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a thicker canopy above the forest floor"
+  },
+  {
+   "key": "mume:10325033",
+   "name": "Fields of Combe",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "some dust moves around in the"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This crossroad marks the busiest part",
+   "The logging trail extends in an east-west direction"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8878635",
+   "exit": "west",
+   "to": "Sloping Trail",
+   "what": "the logging trail leaves westward, climbing into the wood out of the valley"
+  },
+  {
+   "room": "mume:12803968",
+   "exit": "south",
+   "to": "Crop Storage",
+   "what": "the way into the crop storage building south of the trail"
+  },
+  {
+   "room": "mume:6579231",
+   "exit": "south",
+   "to": "Trail Heading toward Combe",
+   "what": "the trail into Combe from the wooded south"
+  },
+  {
+   "room": "mume:11074480",
+   "exit": "east",
+   "to": "Mature and Overgrown Coppice",
+   "what": "the rutted trail runs east into a cut-over coppice"
+  }
+ ],
+ "doubts": [
+  "Log Collection Area calls itself a large open-air building but is NO_SUNDEATH; it is drawn indoors, built, and a second look should decide whether it is a roofed shed open at the sides.",
+  "Fields of Combe (mume:10325033) has no sun flag; it is read as open field from its text and its neighbours, which a mapper's visit should confirm.",
+  "Inn in the Combe Forest says nothing of the sky in its own words; its open setting rests on its SUNDEATH flag.",
+  "Sloping Trail outside the place descends toward a deeply carved valley, so Combe may lie lower than the wood to the west; that drop falls on the opening and is not given a height here.",
+  "Crop Storage is an indoor building just south of Worn Logging Trail but lies outside the place; it may belong with the village's buildings.",
+  "Combe Forest (mume:708606) has a thicker canopy above the forest floor yet is SUNDEATH; it stays open ground under trees."
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "A tall old beech tree with a smooth silver-grey trunk, thick spreading roots, a broad crown of copper-green leaves, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "silver-grey bark",
+    "copper green",
+    "dark moss"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether it moves and fights or is only scenery."
+   ],
+   "fit": "variant",
+   "height_m": 8.0,
+   "input": {
+    "key": "imposing beech tree",
+    "names": [
+     "An imposing beech tree"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall, imposing beech with a smooth, silver-grey trunk and a broad crown of copper-green leaves. Reuse the treant tree model, recoloured to beech bark and leaves.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3222abdfa092",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An imposing beech tree",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The tree model fits. The beech needs its smooth grey bark."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:imposing-beech-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "imposing beech tree"
+ }
+}

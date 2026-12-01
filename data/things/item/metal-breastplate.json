@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A two-piece steel breastplate, front and back plates shaped to a man's torso, joined at the sides by dark leather straps, small iron buckles at the neck, shoulders and lower belly, mended dents and hammer marks, matte grey metal, three-quarter view, plain background",
+   "category": "armour",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "well-seasoned",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "Plates of thin, steel-like metal are bent and mended to resemble the shape of a torso. It exists out of two pieces, a front and a back, that can be attached to each other by leather bands. Metal buckles are pinched to the neck, the shoulders and the lower belly, allowing attachment for other pieces of metal armour.",
+    "identify": "metal plate mail armour",
+    "key": "metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal"
+    ],
+    "names": [
+     "a metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A two-piece cuirass of thin steel plates bent to the shape of a man's torso, with a front and a back half. Leather bands at the sides hold the two halves together. Small metal buckles are fixed at the neck, the shoulders and the lower belly for attaching further plates. Mended dents and old hammer marks show it has seen use.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d627d3272002",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It exists out of two pieces, a front and a back, that can be attached to each other by leather bands",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.4,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes front and back plates joined by leather bands, with buckles at the neck, shoulders and belly. It has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal breastplate"
+ }
+}

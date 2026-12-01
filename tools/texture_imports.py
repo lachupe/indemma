@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""The one rule for a model's pictures (FEAT.148, PERF M1): a picture a .glb names imports VRAM-compressed with
+mipmaps, and as a normal map where the .glb uses it as one.
+
+Godot extracts a .glb's pictures beside it (<stem>_Image_N.jpg|png) and writes their .import with compress/mode=0
+(lossless) and no mipmaps; the switch to VRAM compression only happens when the editor sees the texture drawn in 3D,
+which a headless import never does. Lossless textures sit in the card as RGBA8: about 4x the memory.
+
+    tools/texture_imports.py check [--root=assets]                       # every model picture that breaks the rule; exit 1
+    tools/texture_imports.py fix   [--root=assets] [--only=assets/props/meshy-rustic]   # rewrites only those settings
+
+Only compress/mode, mipmaps/generate and (normal maps) compress/normal_map change, and the remap (path.s3tc, metadata,
+dest_files) is written whole, as Godot's own import writes it: every other line, the uid included, is kept. A .import
+without its remap does not load although .godot/imported holds the texture; the store's packs carry .import files, so
+such a copy pushed once comes back with every pull (Fornost's parts drew as nothing, 2026-11-25..28). Not touched:
+pictures under assets/ui/, a picture not beside a .glb, an .import with detect_3d/compress_to=0 (someone chose that), and
+the picture bytes themselves (in a worktree they are hard links: only .import files are written).
+"""
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import struct
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PICTURES = (".jpg", ".png", ".webp")
+SKIP_DIRS = ("ui",)  # directly under the root: 2D pictures stay lossless
+
+# A new .import (character_tiers writes one before Godot has seen the picture).
+IMPORT = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=true\n'
+WANT = (("compress/mode", "2"), ("mipmaps/generate", "true"))
+NORMAL = ("compress/normal_map", "1")
+
+
+def glb_document(path):
+    raw = path.read_bytes()
+    length = struct.unpack_from("<I", raw, 12)[0]
+    return json.loads(raw[20:20 + length])
+
+
+def image_names(doc):
+    """(names of all images by index, set of indices a material uses as normalTexture). An unnamed image is
+    `Image_<index>`, which is what Godot's extraction calls it."""
+    names = []
+    for index, image in enumerate(doc.get("images", [])):
+        name = image.get("name") or (pathlib.PurePosixPath(image["uri"]).stem if image.get("uri") else "")
+        names.append(name or "Image_%d" % index)
+    textures = doc.get("textures", [])
+    normals = set()
+    for material in doc.get("materials", []):
+        index = material.get("normalTexture", {}).get("index")
+        if index is not None and index < len(textures) and "source" in textures[index]:
+            normals.add(textures[index]["source"])
+    return names, normals
+
+
+def model_pictures(model):
+    """(pictures: {path: is_normal_map}, strays: pictures the glob finds that the .glb's JSON does not name)."""
+    names, normals = image_names(glb_document(model))
+    named = {}
+    for index, name in enumerate(names):
+        # Godot's extraction names a picture by the image's name, without a file extension in it, and `<index>` for an
+        # unnamed one (checked on the murals); `Image_<index>` is the same index under the name we gave it above.
+        for alias in {name, pathlib.PurePosixPath(name).stem, str(index)}:
+            named[alias] = named.get(alias, False) or index in normals
+    found, strays = {}, []
+    for picture in sorted(model.parent.glob(model.stem + "_*")):
+        if picture.suffix.lower() not in PICTURES:
+            continue
+        name = picture.stem[len(model.stem) + 1:]
+        if name in named:
+            found[picture] = found.get(picture, False) or named[name]
+        else:
+            strays.append(picture)
+    return found, strays
+
+
+def setting(text, key):
+    match = re.search(r"(?m)^%s=(.*)$" % re.escape(key), text)
+    return match.group(1) if match else None
+
+
+def wanted(is_normal):
+    return WANT + ((NORMAL,) if is_normal else ())
+
+
+STALE = re.compile(r"(?m)^(path(\.[a-z0-9_]+)?=.*\n|dest_files=.*\n|generator_parameters=\{\n[^}]*\}\n|metadata=\{\n[^}]*\}\n)")
+
+
+def stale_remap(text):
+    """True when the .import still names a plain (non-VRAM) imported file although the rule wants VRAM: Godot only writes
+    `path.s3tc` for a VRAM texture, so this is the remap of the old lossless import (the .godot copy has only
+    .s3tc.ctex and every load fails 'Unable to open file ... .ctex')."""
+    return setting(text, "compress/mode") == "2" and re.search(r"(?m)^path=", text) is not None
+
+
+def res_path(picture):
+    """The picture's res:// path: relative to the folder holding project.godot (else the parent of its `assets`)."""
+    picture = pathlib.Path(picture).resolve()
+    base = next((f for f in picture.parents if (f / "project.godot").exists()), None)
+    base = base or next((f.parent for f in picture.parents if f.name == "assets"), picture.parent)
+    return "res://" + picture.relative_to(base).as_posix()
+
+
+def imported(res):
+    """The file Godot's texture importer writes for a VRAM picture: <file>-<md5 of the res path>.s3tc.ctex. The project
+    imports only the desktop formats (s3tc_bptc; no etc2_astc in project.godot)."""
+    return "res://.godot/imported/%s-%s.s3tc.ctex" % (res.rsplit("/", 1)[-1], hashlib.md5(res.encode()).hexdigest())
+
+
+def remap_complete(text, res):
+    return (setting(text, "path.s3tc") == '"%s"' % imported(res) and setting(text, "source_file") == '"%s"' % res
+            and setting(text, "dest_files") == '["%s"]' % imported(res))
+
+
+def rewrite(text, is_normal, res):
+    """The .import by the rule for the picture at `res`: settings, then the remap Godot writes for them."""
+    if stale_remap(text) or any(setting(text, k) != v for k, v in wanted(is_normal)) or not remap_complete(text, res):
+        text = STALE.sub("", text)  # the old import outputs; the right remap follows (uid kept)
+    else:
+        return text
+    for key, value in wanted(is_normal):
+        if setting(text, key) is None:
+            text = text.rstrip("\n") + "\n%s=%s\n" % (key, value)
+        else:
+            text = re.sub(r"(?m)^%s=.*$" % re.escape(key), "%s=%s" % (key, value), text)
+    dest = imported(res)
+    remap = 'path.s3tc="%s"\nmetadata={\n"imported_formats": ["s3tc_bptc"],\n"vram_texture": true\n}\n' % dest
+    anchor = re.search(r'(?m)^uid=.*\n', text) or re.search(r'(?m)^type=.*\n', text) or re.search(r'(?m)^importer=.*\n', text)
+    text = text[:anchor.end()] + remap + text[anchor.end():]
+    deps = 'source_file="%s"\ndest_files=["%s"]\n' % (res, dest)
+    text = re.sub(r'(?m)^source_file=.*\n', "", text)
+    if re.search(r"(?m)^\[deps\]\n", text):
+        text = re.sub(r"(?m)^\[deps\]\n\n?", lambda m: "[deps]\n\n" + deps, text, count=1)
+    else:
+        text = text.replace("\n[params]", "\n[deps]\n\n" + deps + "\n[params]", 1)
+    return text
+
+
+def breaks(settings, is_normal):
+    """The settings of an .import that break the rule, or [] (also when someone chose compress_to=0)."""
+    text = settings.read_text()
+    if setting(text, "detect_3d/compress_to") == "0":
+        return []
+    broken = [key for key, value in wanted(is_normal) if setting(text, key) != value]
+    if stale_remap(text):
+        broken.append("stale remap")
+    elif not remap_complete(text, res_path(settings.with_suffix(""))):
+        broken.append("no remap")
+    return broken
+
+
+def models(root, only=None):
+    base = pathlib.Path(only) if only else root
+    for model in sorted(base.rglob("*.glb")):
+        parts = model.relative_to(root).parts if model.is_relative_to(root) else model.parts
+        if parts and parts[0] in SKIP_DIRS:
+            continue
+        yield model
+
+
+def scan(root, only=None):
+    """(findings: [(picture, [broken keys], is_normal)], strays, models without an .import for a picture)."""
+    findings, strays, missing = [], [], []
+    for model in models(root, only):
+        try:
+            pictures, extra = model_pictures(model)
+        except (OSError, ValueError, KeyError, struct.error):
+            continue
+        strays += extra
+        for picture, is_normal in pictures.items():
+            settings = picture.with_name(picture.name + ".import")
+            if not settings.exists():
+                missing.append(picture)
+                continue
+            broken = breaks(settings, is_normal)
+            if broken:
+                findings.append((picture, broken, is_normal))
+    return findings, strays, missing
+
+
+def compress_pictures(model):
+    """Each picture `model` names imports by the rule: its .import written, or the settings changed in the one Godot
+    already wrote (the rest kept, so its uid stays). character_tiers.py (FEAT.102) calls this for its tier copies."""
+    pictures, _ = model_pictures(model)
+    for picture, is_normal in pictures.items():
+        settings = picture.with_name(picture.name + ".import")
+        if not settings.exists():
+            settings.write_text(rewrite(IMPORT, is_normal, res_path(picture)))
+        elif breaks(settings, is_normal):
+            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture)))
+
+
+def refuse(root, folders, stop):
+    """`store.sh push` refuses a pack whose pictures break the rule: raises `stop` naming them (FIX.588: 210 lossless
+    pictures of eight install paths had reached the store). `folders` relative to `root`, the checkout; others skipped."""
+    found = []
+    for folder in folders:
+        base = pathlib.Path(root, folder)
+        if folder.startswith("assets/") and base.is_dir():
+            found += sorted(str(p.relative_to(root)) for p, _, _ in scan(pathlib.Path(root, "assets"), base)[0])
+    if found:
+        raise stop("%d model pictures break the import rule, nothing pushed: run tools/texture_imports.py fix, then "
+                   "./run.sh --headless --import:\n%s" % (len(found), "\n".join("  " + p for p in found[:20])))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("command", choices=("check", "fix"))
+    parser.add_argument("--root", default=str(ROOT / "assets"))
+    parser.add_argument("--only", default=None, help="a folder under the root")
+    args = parser.parse_args()
+    root = pathlib.Path(args.root).resolve()
+    only = (ROOT / args.only).resolve() if args.only else None
+    findings, strays, missing = scan(root, only)
+    for picture in strays:
+        print("warning: not named by its .glb: %s" % picture, file=sys.stderr)
+    for picture in missing:
+        print("warning: no .import yet (import once first): %s" % picture, file=sys.stderr)
+    if args.command == "fix":
+        for picture, _, is_normal in findings:
+            settings = picture.with_name(picture.name + ".import")
+            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture)))
+        print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
+            len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))
+        return 0
+    for picture, broken, is_normal in findings:
+        print("%s: %s%s" % (picture.relative_to(root.parent) if picture.is_relative_to(root.parent) else picture,
+                            ", ".join(broken), " (normal map)" if is_normal else ""))
+    print("%d model pictures break the rule" % len(findings))
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

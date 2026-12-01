@@ -1,0 +1,308 @@
+{
+	"_comment": "Single Meshy community models of 2026-10-08: the 10-07 shortlist's \"Worth importing\" group that survived Meshy's remesh, and one new download (the ruined gate). Installed as pieces only, assigned to no kind: the proposal for their use is archive: handovers/handover-2026-10-08/meshy-batch-3.md (git tag docs-archive-2026-10-21), for the session that integrates them. Each remesh was looked at in an off-screen flat-light still before it went in (storage/meshy/batch-2026-10-08/remesh_views/). docs/meshy-kits.md.",
+	"kit": "singles-2026-10-08",
+	"culture": "mixed, per item: general (Men and the wild) for the well, fountain, cart, table, counter, stool, driftwood and hollow tree; ruins for the gate, the ruin stair and the mossy arch; orcs and goblins for the stone pick; noble halls of Men for the gilded shield; evil dens for the bones heap",
+	"dest": "assets/props/meshy-singles-b",
+	"piece_prefix": "single_",
+	"texture": 1024,
+	"weld": true,
+	"angle": 40,
+	"provenance": {
+		"id": "meshy-community-singles-2026-10-08",
+		"name": "Meshy community single models, third batch: a ruined gate, a stone well, a lion-head fountain, a cart, a table with stools, a bar counter and stool, a ruin with stairs, a mossy archway, a heap of bones, a stone pick, a gilded shield, a driftwood bough, a hollow old tree",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-08",
+		"notes": [
+			"Downloads kept under storage/meshy/<job>/download.glb, each remeshed by Meshy (model.glb, tasks.jsonl, 5 credits each; the bones heap thinned in Blender first, thinned.glb, being over Meshy's 100 MB limit). The stool is item 2 of the bar kit's split (storage/meshy/kit-timber-bar/stool.glb; the four stools are alike), thinned in Blender. Every metal map is cleared. Heights set to a plausible real size; the kinds that take them will scale them anyway."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Gate_Ruined_Carved",
+			"piece": "gate_ruined_carved",
+			"what": "ruined castle gatehouse: a pointed arch of dressed stone, knotwork panels over the opening, crenellations, rubble at its feet; open both sides",
+			"tris": 8500,
+			"metallic": 0,
+			"height": 6.0,
+			"source_file": {
+				"path": "single-ruined-gate/model.glb",
+				"name": "model.glb",
+				"md5": "03f086d9f31ffe449ac522e56f7cecae",
+				"time": "2026-10-08T12:14:24Z",
+				"bytes": 17946260
+			},
+			"entrance": {
+				"looks": [
+					"ruin"
+				],
+				"tallest": 9.0
+			}
+		},
+		"2": {
+			"name": "Single_Well_Stone_Roofed",
+			"piece": "well_stone_roofed",
+			"what": "round fieldstone well, tiled gable roof on two posts, windlass with crank and rope",
+			"tris": 6500,
+			"metallic": 0,
+			"height": 2.6,
+			"source_file": {
+				"path": "single-stone-well/model.glb",
+				"name": "model.glb",
+				"md5": "7ea5e9e90ea02f05aa4ef87678c9ae74",
+				"time": "2026-10-08T12:14:16Z",
+				"bytes": 16455676
+			}
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Fountain_Lion_Head",
+			"piece": "fountain_lion_head",
+			"what": "wall fountain: a stone back with a lion's head spout over a round basin; the water would fall from the mouth, not a central jet",
+			"tris": 5500,
+			"metallic": 0,
+			"height": 1.6,
+			"source_file": {
+				"path": "single-lion-fountain/model.glb",
+				"name": "model.glb",
+				"md5": "cac109f1f9e9c2e979068a519a08c601",
+				"time": "2026-10-08T12:13:22Z",
+				"bytes": 16819960
+			}
+		},
+		"4": {
+			"name": "Single_Cart_Weathered",
+			"piece": "cart_weathered",
+			"what": "two-wheeled stake-sided cart, long shafts resting on the ground, grey weathered wood",
+			"tris": 6500,
+			"metallic": 0,
+			"height": 1.2,
+			"source_file": {
+				"path": "single-weathered-wagon/model.glb",
+				"name": "model.glb",
+				"md5": "2d0db9c3f48fc6c9857322819f271bd0",
+				"time": "2026-10-08T12:13:57Z",
+				"bytes": 29528620
+			}
+		},
+		"5": {
+			"name": "Single_Table_Plank_Stools",
+			"piece": "table_plank_stools",
+			"what": "plank table with a round stool at each end (one model), light wood, chunky",
+			"tris": 4500,
+			"metallic": 0,
+			"height": 0.8,
+			"source_file": {
+				"path": "single-wooden-table-stools/model.glb",
+				"name": "model.glb",
+				"md5": "20441c4c790ceae31d52d934d2def625",
+				"time": "2026-10-08T12:14:26Z",
+				"bytes": 25176844
+			}
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Counter_Bar_Timber",
+			"piece": "counter_bar_timber",
+			"what": "L/U-shaped plank bar counter with panelled front and short returns at both ends",
+			"tris": 4500,
+			"metallic": 0,
+			"height": 1.1,
+			"source_file": {
+				"path": "kit-timber-bar/model.glb",
+				"name": "model.glb",
+				"md5": "b70dc2a06c8af815d233b0ccae4fad80",
+				"time": "2026-10-08T12:16:35Z",
+				"bytes": 63665196
+			}
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Stool_Timber",
+			"piece": "stool_timber",
+			"what": "round three-legged bar stool (the bar kit's)",
+			"tris": 2500,
+			"metallic": 0,
+			"texture": 512,
+			"height": 0.7,
+			"source_file": {
+				"path": "kit-timber-bar/stool.glb",
+				"name": "stool.glb",
+				"md5": "643004bd26af1c25ac0b8366c7dab39c",
+				"time": "2026-10-08T12:20:34Z",
+				"bytes": 1257092
+			}
+		},
+		"8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Ruin_Stairs_Arched",
+			"piece": "ruin_stairs_arched",
+			"what": "grey ruin: a flight rising along a wall with two pointed windows, over a dark arched doorway; rubble round it",
+			"class": "building", "tris": 8500,
+			"metallic": 0,
+			"height": 5.0,
+			"source_file": {"path": "single-ruin-stairs/model_noplate.glb", "name": "model_noplate.glb", "md5": "ae111e8789ed1d4185fd372e5c7bbcd0", "time": "2026-11-19T12:34:56Z", "bytes": 11616312},
+			"entrance": {
+				"looks": [
+					"ruin"
+				],
+				"tallest": 8.0
+			}
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Archway_Mossy_Slabs",
+			"piece": "archway_mossy_slabs",
+			"what": "rough arch of stacked flat rock slabs, two thick piers and a heavy lintel, moss and vines; for ruins and wild places, not towns (measured 2026-10-08: at the archway kind's 3.4 its opening is 0.67 wide at the narrowest below head height, too tight for a figure: not used as an archway)",
+			"tris": 5500,
+			"metallic": 0,
+			"height": 3.4,
+			"source_file": {
+				"path": "single-mossy-archway/model.glb",
+				"name": "model.glb",
+				"md5": "b35c5409cc2d5b364d65c46efc151478",
+				"time": "2026-10-08T12:16:33Z",
+				"bytes": 19546320
+			}
+		},
+		"10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Bones_Heap",
+			"piece": "bones_heap",
+			"what": "a wide heap of skulls, rib cages and long bones on dark rubble (a den's floor, not a small pile)",
+			"tris": 6500,
+			"metallic": 0,
+			"height": 0.9,
+			"source_file": {
+				"path": "single-bones-heap/model.glb",
+				"name": "model.glb",
+				"md5": "8eb148791996c8acf0ed3ff731a85022",
+				"time": "2026-10-08T12:15:26Z",
+				"bytes": 6049584
+			}
+		},
+		"11": {
+			"name": "Single_Pickaxe_Stone",
+			"piece": "pickaxe_stone",
+			"what": "primitive pick: two chipped stone points lashed with cord to a rough haft, standing head up",
+			"tris": 1600,
+			"metallic": 0,
+			"texture": 512,
+			"height": 0.9,
+			"source_file": {
+				"path": "single-primitive-pickaxe/model.glb",
+				"name": "model.glb",
+				"md5": "b95d7b535e577229c7583447cc0905ee",
+				"time": "2026-10-08T12:15:15Z",
+				"bytes": 5067228
+			}
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Shield_Gilded_Kite",
+			"piece": "shield_gilded_kite",
+			"what": "kite shield: steel field, gold border, cross and boss in filigree, two straps behind",
+			"tris": 2200,
+			"metallic": 0,
+			"texture": 512,
+			"height": 1.0,
+			"source_file": {
+				"path": "single-gilded-shield/model.glb",
+				"name": "model.glb",
+				"md5": "d92be17ab2ea0bf2337fd11c83690dd1",
+				"time": "2026-10-08T12:16:21Z",
+				"bytes": 17810928
+			}
+		},
+		"13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Driftwood_Bough",
+			"piece": "driftwood_bough",
+			"what": "one bare crooked bough, sawn ends, pale weathered brown, lying",
+			"tris": 2600,
+			"metallic": 0,
+			"texture": 512,
+			"source_file": {
+				"path": "single-timeless-driftwood/model.glb",
+				"name": "model.glb",
+				"md5": "47eddbca684a86685f8fe7c2ab492200",
+				"time": "2026-10-08T12:16:22Z",
+				"bytes": 15773824
+			}
+		},
+		"14": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Tree_Hollow_Old",
+			"piece": "tree_hollow_old",
+			"what": "huge dead split trunk, a dark hollow opening at its foot, a few bare boughs; a landmark tree",
+			"tris": 5500,
+			"metallic": 0,
+			"height": 6.0,
+			"source_file": {
+				"path": "single-hollow-old-tree/model.glb",
+				"name": "model.glb",
+				"md5": "6b2b72709b5d6e53d07ed872501032d7",
+				"time": "2026-10-08T12:17:10Z",
+				"bytes": 6617952
+			}
+		}
+	},
+	"assign": {
+		"cart": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						4
+					]
+				}
+			],
+			"why": "the weathered stake cart beside the rustic one (2026-10-08, the desktop's integration)"
+		},
+		"table": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						5
+					],
+					"widest": 2.2
+				}
+			],
+			"why": "the plank table with a stool at each end beside the trestle table, held to 2.2 across"
+		},
+		"mineworks": {
+			"mode": "appearance",
+			"appearance": "orcish",
+			"of": {
+				"pickaxe": {
+					"item": 11
+				}
+			},
+			"why": "the stone pick lashed to a haft, in mines and racks of rooms orcs built (as the dwarven pick is the dwarves')"
+		},
+		"tool_rack": {
+			"mode": "appearance",
+			"appearance": "orcish",
+			"of": {
+				"pickaxe": {
+					"item": 11
+				}
+			},
+			"why": "the stone pick lashed to a haft, in mines and racks of rooms orcs built (as the dwarven pick is the dwarves')"
+		},
+		"well": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						2
+					],
+					"height": 2.6,
+					"widest": 2.45
+				}
+			],
+			"why": "the round fieldstone well under its tiled roof beside the two timber wells; the kind now stands a well 2.6 tall (the timber wells as they were, within a hand) and none wider than 2.45, since by the old width of 1.4 the roofed well came out 1.5 tall"
+		}
+	}
+}

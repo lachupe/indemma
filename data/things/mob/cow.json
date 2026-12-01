@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "guess",
+   "brief": "A plain farm cow, side view, standing, full body. Russet brown hide with off-white patches, short dull horns, calm stance. Low-poly, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "chew",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "russet brown",
+    "dun white",
+    "dark horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.4,
+   "input": {
+    "key": "cow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The cow seems to be content to do little more than chew her cud.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "A cow",
+     "a cow"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Cow.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A cow stands here, chewing her cud."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Isengard",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A plain farm cow standing at rest and chewing her cud, with a brown hide and paler patches. The pack cow shows her well as she is.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "eac05e2d5e11",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cow stands here, chewing her cud.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text says only that she is content to chew her cud. The cow model matched by name is right, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cow"
+ }
+}

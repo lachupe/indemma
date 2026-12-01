@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude necklace loop of thick uneven dark brown rubbery hide thong with a rough knot, laid flat, side view, plain background. Grimy, irregular cut edges, no pendants.",
+   "category": "jewel",
+   "colours": [
+    "dark brown",
+    "grey-brown",
+    "dull red-brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No carrier is given, so the orcish culture is a guess.",
+    "Added trophies may later change its look."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The thong is made from some rubbery material, most likely taken from a butchered corpse. It seems possible to add adornments to it.",
+    "key": "grotesque necklace",
+    "keywords": [
+     "thong",
+     "necklace",
+     "grotesque",
+     "trophy",
+     "trophies"
+    ],
+    "names": [
+     "a grotesque necklace"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A crude loop of thong cut from some rubbery skin, knotted at the back. It hangs bare for now, ready for trophies to be tied on. It is dark, uneven and grimy.",
+   "material": [
+    "leather",
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "18e1d66e6207",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The thong is made from some rubbery material",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.01,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes only a rubbery thong from a corpse, to which adornments can be added. Its gruesome make suggests orcs, but no carrier is listed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grotesque-necklace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grotesque necklace"
+ }
+}

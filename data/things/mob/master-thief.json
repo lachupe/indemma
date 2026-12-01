@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A lean man, full body, neutral A-pose. Dark green hood, long dark green wool cloak, black shirt, dark green trousers, soft brown leather boots, brown leather belt with a small hooded brass lantern hanging from it, a plain ring. A short double-edged blade in one hand. Low-poly, muted colours, plain background.",
+   "build": "lean",
+   "carries": [
+    "double edged eket",
+    "hooded brass lantern on belt"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak",
+    "backstab"
+   ],
+   "colours": [
+    "dark forest green",
+    "black",
+    "brown leather",
+    "dull brass"
+   ],
+   "culture": "tharbad",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "master thief",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "He is a thief who has specialized in killing others as effectively as possible, using all sorts of weapons. His\nsuperior knowledge of how and where to use them combined with his extraordinary stealth makes him a deadly opponent.",
+     "gear": [
+      "a double edged eket (wielded)",
+      "a green hood (worn on head)",
+      "a black shirt (worn on body)",
+      "a green cloak (worn about body)",
+      "a green pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lit hooded brass lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "19",
+     "sex": "male"
+    },
+    "names": [
+     "a master thief"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A lean, quiet man in a green hood and a long green cloak over a black shirt, with green trousers and soft leather boots. A brown leather belt carries a small hooded brass lantern, and he wears a ring. He holds a double-edged short blade and moves in a low stealthy crouch. Recolour the Thug to these greens and black and give him the hood, cloak and lantern.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b7c43b27cfac",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a green hood (worn on head)",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His gear lists the green hood, cloak and pants, the black shirt, the boots, the belt and the lantern. The Thug body fits, so only the colours and gear change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:master-thief",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "master thief"
+ }
+}

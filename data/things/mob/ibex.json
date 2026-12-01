@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "guess",
+   "brief": "A wild mountain goat, side view, full body, plain background. Long backward-curving ridged horns, short chin beard, grey-brown coat with a pale buff belly and dark brown legs, small hooves. Low-poly, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "jump",
+    "graze",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "grey-brown",
+    "pale buff belly",
+    "dark brown legs",
+    "horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.9,
+   "input": {
+    "key": "ibex",
+    "names": [
+     "An ibex"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "deer",
+    "room": [
+     "An ibex is watching you from afar."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Ancient Broken Road",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "A wild mountain goat, the male with long, backward-curving, ridged horns and a short beard. Its coat is grey-brown with a pale belly and dark leg stripes, and it has sure-footed hooves. It stands wary on rocks, watching from a distance.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a79d6e6dfdaa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "An ibex is a wild horned goat, not a farm sheep, so it needs a new model. The room text gives only its wariness."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ibex",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ibex"
+ }
+}

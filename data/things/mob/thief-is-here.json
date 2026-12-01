@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "A lean man thief in a worn dun hood and patched grey clothes holding a knife, full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "knife"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dun brown",
+    "faded grey",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.75,
+   "input": {
+    "key": "thief [is here]",
+    "names": [
+     "thief [is here]"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A plain thief in a worn hood and patched clothes, carrying a knife. The pack scavenger body serves.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db67b6ca4674",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, and the brigand Scavenger model is a fair plain thief."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thief-is-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thief [is here]"
+ }
+}

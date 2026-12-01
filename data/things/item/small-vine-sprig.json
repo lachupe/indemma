@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short forking sprig of mistletoe lying flat on a plain light background, seen from above. It has pairs of fleshy light green oval leaves along a thin olive vine, and clusters of small waxy pale white berries at the forks.",
+   "category": "other",
+   "colours": [
+    "light green",
+    "pale white",
+    "olive"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the colour of the berries; white, as in common mistletoe, is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The mistletoe is an attractive plant with small waxy berries and light green fleshy leaves along its vine.",
+    "identify": "plant",
+    "key": "small vine sprig",
+    "keywords": [
+     "sprig",
+     "mistletoe",
+     "plant",
+     "vine",
+     "tangle"
+    ],
+    "names": [
+     "a small vine sprig"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A short, forking sprig of mistletoe vine with pairs of fleshy, light-green leaves. Small, waxy, pale white berries cluster at the forks.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5eeb74c3a3d8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small waxy berries and light green fleshy leaves along its vine",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text names mistletoe, with small waxy berries and light-green fleshy leaves along its vine; it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-vine-sprig",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small vine sprig"
+ }
+}

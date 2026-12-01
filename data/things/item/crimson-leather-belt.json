@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a long leather belt laid flat, dark crimson cured leather strap, plain square iron buckle at one end, punched holes at the other end, plain background, top view",
+   "category": "clothing",
+   "colours": [
+    "dark crimson",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "crimson leather belt",
+    "keywords": [
+     "belt",
+     "crimson",
+     "leather"
+    ],
+    "names": [
+     "a crimson leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long strap of cured leather dyed crimson, with a plain iron buckle at one end and punched holes at the other. It has simple edges with no tooling.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dd3b7a43dbee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names cured leather and an iron buckle, and the name gives the colour. It is worn at the waist."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson leather belt"
+ }
+}

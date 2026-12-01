@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "implied",
+   "brief": "A large shark seen from the side, long torpedo body about four metres, pointed snout, tall triangular dorsal fin, crescent tail fin, broad pectoral fins, gill slits. Slate grey back shading to a pale off-white belly, dark blue-grey fin edges. Low-poly game model, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "slate grey",
+    "pale ash white",
+    "dark blue-grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "line:a large shark moves swiftly through the water",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A large shark moves swiftly through the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A large sea shark, long and torpedo-shaped, about four metres from snout to tail. It has a tall triangular dorsal fin, a crescent tail and a pointed snout. Its back is slate grey and its belly is pale. It swims fast and smoothly through the firth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bd479a80091b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large shark moves swiftly through the water.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room shows only a large shark moving swiftly through the water. The generic fish silhouette is a placeholder, and a shark of this size wants its own beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-large-shark-moves-swiftly-through-the-water",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large shark moves swiftly through the water"
+ }
+}

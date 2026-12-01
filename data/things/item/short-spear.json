@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short spear lying flat, side view, plain background. Plain straight wooden shaft about one and a half metres long. Crude dark iron spearhead, a rough narrow point with uneven hammered faces and a lumpy socket, spots of rust brown. Plain butt end, no decoration.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "rust brown",
+    "dull wood brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the whole spear is iron or only its head; an iron head on a wooden shaft fits the weight better."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "stabbing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.3,
+    "description": "This short, rough iron spear was crafted without paying much attention to the details, probably during a period of unrest when it was important to forge many weapons quickly. Its ugliness does not make the spear less lethal.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "short spear",
+    "keywords": [
+     "spear",
+     "short",
+     "stweapon"
+    ],
+    "names": [
+     "a short spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 102
+   },
+   "kit": "spear",
+   "look": "A short spear with a roughly forged leaf-less iron head on a plain wooden shaft. The head is lumpy and uneven, hastily hammered, and fixed to the shaft with a crude socket. It is aged but serviceable.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b8daa4418deb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This short, rough iron spear was crafted without paying much attention to the details",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it short, rough and hastily made, which is shorter and cruder than the stock 2.4 m spear, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:short-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "short spear"
+ }
+}

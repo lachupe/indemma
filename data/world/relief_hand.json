@@ -1,0 +1,504 @@
+{
+ "schema": 1,
+ "about": "The hand's corrections of the relief reading (tools/relief_read.py, docs/relief-reading.md): single rooms whose reading a check by sense found wrong. Read on every run, written by none. A systematic error belongs in the tool's rules, not here. Per area, by room key: p (0 valley floor .. 1 summit, null for nothing said), class, conf, evidence, and optionally dirs (the room's directional cues, replacing what was read: dir, kind rise/fall/high/low, far, steep). And per area `sides` (2026-10-02, hand_side_rows()): what a person read of the side between two rooms, each with its `why` (the quote, the rooms, the date): `upper` stands at least `least` and at most `most` over `lower` (either may be left out), a bound of the solve over every other; the two need no exit between them. A sheer face with no height said is 10 at least, \"towering\" or \"huge\" 16, a measure in metres x 1.5 and 30 at the most, a gentle climb 2.4 at the most, a way that only says up or down 1.0 at least. `place` and `names` are for the reader.",
+ "areas": {
+  "misty-block": {
+   "readings": {
+    "mume:7450954": {
+     "p": null,
+     "note": "Pine-Forest: 'canopy of trees overhead' is no relief (the sense check of 2026-10-01)."
+    },
+    "mume:11747211": {
+     "p": 0.6,
+     "class": "shoulder",
+     "conf": 0.6,
+     "evidence": "To the east the road ends abruptly at a sheer cliff",
+     "dirs": [
+      {
+       "dir": "e",
+       "kind": "low",
+       "steep": true
+      }
+     ],
+     "note": "Entrance to a Cave: the room stands at the top of a drop (the east exit is 'Falling down a Cliff'); it was inferred at 0.11."
+    },
+    "mume:16658211": {
+     "p": 0.8,
+     "class": "ridge",
+     "conf": 0.7,
+     "evidence": "Ridge above a Trail",
+     "note": "The rules averaged the name with 'far below, at the foot of the ridge' to 0.57."
+    },
+    "mume:13292363": {
+     "p": 0.1,
+     "class": "valley",
+     "conf": 0.3,
+     "evidence": "to the north the river borders the road",
+     "note": "Trail to the Misty Mountains: on the river's bank; it was inferred at 0.21."
+    },
+    "mume:10426586": {
+     "p": 0.25,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "Dangerous Climb",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): the climb lower (\"lower all rooms\")"
+    },
+    "mume:11075568": {
+     "p": 0.42,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "Dangerous Climb",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): the climb lower"
+    },
+    "mume:7900035": {
+     "p": 0.48,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "Dangerous Climb",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): the climb lower"
+    },
+    "mume:2780839": {
+     "p": 0.6,
+     "class": "peak",
+     "conf": 0.9,
+     "evidence": "At the Top",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): At the Top about half the height, the peak over it"
+    },
+    "mume:15755869": {
+     "p": 0.95,
+     "class": "ridge",
+     "conf": 0.9,
+     "evidence": "Trail over a Mountain Top",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"make sure 8237 and 8238 are higher then now. Their exits down should lead to rooms below them\""
+    },
+    "mume:3726030": {
+     "p": 0.95,
+     "class": "ridge",
+     "conf": 0.9,
+     "evidence": "Bend in the Trail",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): higher than the rooms its way down leads to"
+    },
+    "mume:14209402": {
+     "p": 0.55,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "Above a Waterfall",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): \"raise rooms 8469, 8470 and 8471 to the level of the trail\""
+    },
+    "mume:12902546": {
+     "p": 0.55,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "A Sparkling Spring",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): to the trail's level"
+    },
+    "mume:4003165": {
+     "p": 0.55,
+     "class": "slope",
+     "conf": 0.9,
+     "evidence": "Tunnel through a Mountain",
+     "note": "MAPEDIT.45 round 3 (the user, 2026-10-16): to the trail's level"
+    }
+   },
+   "sides": [
+    {
+     "upper": "mume:9007186",
+     "lower": "mume:11613232",
+     "least": 1.0,
+     "most": 4.6,
+     "place": "river-valley",
+     "names": "River Valley (431,-50) over On a River (431,-51)",
+     "why": "River Valley (431,-50): \"You are in a lush river valley.\" On a River (431,-51), south of it: \"The banks of the river are steep and slick, giving no hope of climbing them.\" The valley is this river's: it lies on the bank, a storey over the water at the most. It stood 38 over the river, hung from Broad Ridge by its way up. 2026-10-02."
+    },
+    {
+     "upper": "mume:8474786",
+     "lower": "mume:648894",
+     "least": 1.0,
+     "most": 4.6,
+     "place": "river-valley",
+     "names": "River Valley (432,-50) over On a River (432,-51)",
+     "why": "River Valley (432,-50): \"The grass here is soft and green ... There is a small pool of water here, probably excess runoff from the mountains.\" On a River (432,-51), south of it: \"The banks of the river are steep and slick, giving no hope of climbing them.\" The same valley floor, on the river's bank. 2026-10-02."
+    },
+    {
+     "upper": "mume:7521152",
+     "lower": "mume:15920999",
+     "least": 1.0,
+     "most": 4.6,
+     "place": "river-valley",
+     "names": "River Valley (433,-50) over On a River (433,-51)",
+     "why": "River Valley (433,-50): \"The valley starts to slope up here, and the grass isn't quite as green as it is in other areas.\" On a River (433,-51), south of it: \"The sides of the river are lined with slick and treacherous rocks\". The same valley floor, on the river's bank. 2026-10-02."
+    },
+    {
+     "upper": "mume:1338986",
+     "lower": "mume:11339623",
+     "least": 1.0,
+     "most": 4.6,
+     "place": "river-valley",
+     "names": "River Valley (434,-50) over On a River (434,-51)",
+     "why": "River Valley (434,-50): \"The valley ends here, and there is a large overhang to your east.\" On a River (434,-51), south of it: \"The river pounds westward, leaving a shallow gorge to the east.\" The same valley floor, on the river's bank. 2026-10-02."
+    },
+    {
+     "upper": "mume:9917604",
+     "lower": "mume:9007186",
+     "most": 13.8,
+     "place": "river-valley",
+     "names": "Broad Ridge (431,-49) over River Valley (431,-50)",
+     "why": "Broad Ridge (431,-49): \"You are on a broad, flat ridge overlooking the river valley ... As you look down and see the river\". Its way down leads to River Valley (431,-50). A way up or down is a ledge of three storeys (13.8) at the most, the tallest the client draws; with the valley brought down to its river the ridge was left 31 over it. 2026-10-02."
+    },
+    {
+     "upper": "mume:14010384",
+     "lower": "mume:1338986",
+     "most": 13.8,
+     "place": "river-valley",
+     "names": "Broad Ridge (434,-49) over River Valley (434,-50)",
+     "why": "Broad Ridge (434,-49): \"You can see down into the valley from here too, and seeing the green grass reminds you of much better days.\" Its way down leads to River Valley (434,-50). A way up or down is a ledge of three storeys (13.8) at the most; with the valley brought down to its river the ridge was left 23 over it. 2026-10-02."
+    },
+    {
+     "upper": "mume:6800116",
+     "lower": "mume:14010384",
+     "least": 10.0,
+     "most": 13.8,
+     "place": "river-valley",
+     "names": "Broken Ledge (435,-49) over Broad Ridge (434,-49)",
+     "why": "Broad Ridge (434,-49): \"You think you can climb up to a ledge here, because the cliff face is very broken and full of all kinds of handholds.\" Broken Ledge (435,-49), up from it: \"This ledge overlooks the valley and the ridge below you.\" A cliff face that is climbed: 10 at least, a ledge of three storeys at the most. With the ridge brought down the ledge was left 1.0 over it, and the outcropping and the path behind it sank with it. 2026-10-02."
+    },
+    {
+     "upper": "mume:4408105",
+     "lower": "mume:2316680",
+     "most": 6.9,
+     "keep": "upper",
+     "place": "held",
+     "names": "Split in the Ridge (436,-47) over Path through the Misty Mountains (436,-48)",
+     "why": "Held as it was: Split in the Ridge (436,-47) over Path through the Misty Mountains (436,-48). No text asks for a face here. Split in the Ridge: \"You are inside a huge crack in the ridge\"; the path: \"The mountains rise up on all sides of you, and no matter which way you travel you are in for a treacherous climb\" (a climb, on no named side). They stood 4.9 apart; with River Valley brought down the path sank and a face of 30 came. 2026-10-02."
+    },
+    {
+     "upper": "mume:4408105",
+     "lower": "mume:2096710",
+     "most": 12.0,
+     "keep": "upper",
+     "place": "held",
+     "names": "Split in the Ridge (436,-47) over Path through the Misty Mountains (437,-47)",
+     "why": "Held as it was: Split in the Ridge (436,-47) over Path through the Misty Mountains (437,-47). No text names this side (the path: \"The mountains rise up on all sides of you\"). They stood 11.7 apart; it became 22.5. 2026-10-02."
+    },
+    {
+     "upper": "mume:4431404",
+     "lower": "mume:16428685",
+     "most": 12.0,
+     "keep": "upper",
+     "place": "held",
+     "names": "Narrow Ridge (436,-46) over Path through the Misty Mountains (437,-46)",
+     "why": "Held as it was: Narrow Ridge (436,-46) over Path through the Misty Mountains (437,-46). Narrow Ridge: \"On your east, you can see the mountains looming overhead\": no drop to the east is said. They stood 11.7 apart; it became 17.8. 2026-10-02."
+    },
+    {
+     "upper": "mume:14038038",
+     "lower": "mume:940937",
+     "most": 10.5,
+     "keep": "upper",
+     "place": "held",
+     "names": "Plateau (438,-48) over Path through the Misty Mountains (437,-48)",
+     "why": "Held as it was: Plateau (438,-48) over Path through the Misty Mountains (437,-48). Plateau: \"The mountains loom to your west and north, making you want to stick to the safety of the plateau\": no drop to the west is said. They stood 10.4 apart; it became 18.8. 2026-10-02."
+    },
+    {
+     "upper": "mume:4436356",
+     "lower": "mume:4402218",
+     "most": 12.5,
+     "place": "held",
+     "names": "End of the Plateau (434,-43) over Path to the Valley (434,-42)",
+     "why": "Held as it was: End of the Plateau (434,-43) over Path to the Valley (434,-42). End of the Plateau: \"The plateau simply ends here. If you want to continue west here, you might be in for a long fall\": the fall is to the west; nothing is said of the north. They stood 12.4 apart; it became 16.5. 2026-10-02."
+    },
+    {
+     "upper": "mume:5669895",
+     "lower": "mume:10327426",
+     "least": -2.4,
+     "most": 2.4,
+     "place": "held",
+     "names": "Broad Plateau (436,-43) over Broad Plateau (437,-43)",
+     "why": "Held as it was, level: Broad Plateau (436,-43) and Broad Plateau (437,-43). (436,-43): \"You are in a broad plateau, which is quite flat\"; (437,-43): \"You are on a flat, dry, and rocky plateau that heads further west.\" With the slope east of it stood over the plateau, a step of 4.6 came between the two plateau rooms. They stood 2.1 apart. 2026-10-02."
+    },
+    {
+     "upper": "mume:16596925",
+     "lower": "mume:3677675",
+     "least": 10.0,
+     "place": "high-pass-trail",
+     "names": "Trail (442,-51) over Under the Cliff (442,-52)",
+     "why": "Under the Cliff (442,-52): \"A daunting cliff looms ominously to the north, dwarfing the small trail that winds along between its foot and the river to the south.\" Trail (442,-51) is the room north of it. A face: 10 at least. (\"Daunting\" would be a tall face, 16; the river trail, two exits from the fork, cannot be walked down to 16 under the main trail, so 16 is left for the text-driven round.) It stood 1.4 higher. 2026-10-02."
+    },
+    {
+     "upper": "mume:10454839",
+     "lower": "mume:3067970",
+     "least": 10.0,
+     "place": "high-pass-trail",
+     "names": "Trail (443,-51) over Trail along a River (443,-52)",
+     "why": "Trail along a River (443,-52): \"The trail follows the northern bank, nestled between the icy water and a bleak cliff to the north.\" Trail (443,-51) is the room north of it. A face with no height said: 10 at least. It stood 2.2 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:8187924",
+     "lower": "mume:7851910",
+     "least": 10.5,
+     "place": "high-pass-trail",
+     "names": "Trail along a River (441,-52) over On a River (441,-53)",
+     "why": "Trail along a River (441,-52): \"The river flows just to the south, about 10 metres below the level of this trail.\" On a River (441,-53) is the room south of it. 10 metres x 1.5 would be 15. 10.5 is what stands with every walked exit kept walked: the fork is one walked exit west of this room, and four rooms downstream the trail steps into this same river (\"allowing access to the cold water\", (437,-52)), so the water cannot lie lower here. The rest is left for the text-driven round. The river stood 2.0 below. 2026-10-02."
+    },
+    {
+     "upper": "mume:11696963",
+     "lower": "mume:2764404",
+     "least": 4.0,
+     "most": 4.6,
+     "place": "high-pass-trail",
+     "names": "A Trail along a River (437,-52) over On a River (437,-51)",
+     "why": "A Trail along a River (437,-52): \"The trail again runs right along the river here, and due to the caprice of nature, the sharp rocks that usually border the riverbed are not as frequent here, allowing access to the cold water.\" On a River (437,-51), north of it: \"The trail that follows the southern bank is accessible here\". The step down the bank into the water is a storey at the most, and at least 4: this lets the river lie lower under the trail upstream (the two sides above) without the step into it becoming a climb nobody could take. It stood 2.4 over the water. 2026-10-02."
+    },
+    {
+     "upper": "mume:8187924",
+     "lower": "mume:3677675",
+     "least": 5.0,
+     "most": 6.9,
+     "place": "high-pass-trail",
+     "names": "Trail along a River (441,-52) over Under the Cliff (442,-52)",
+     "why": "Trail along a River (441,-52): \"Either the trail slopes down to the east, or the riverbed slopes\" upward, \"for the two seem to be much closer together to the east.\" Under the Cliff (442,-52) is the room east of it: \"To the east, the trail gets much closer to the river's edge\". The trail slopes down to the east, by a walked climb (6.9) at the most: this keeps the river trail walked while it is let down under the cliff; the river is let down instead. They stood level. 2026-10-02."
+    },
+    {
+     "upper": "mume:4057499",
+     "lower": "mume:13709452",
+     "least": 10.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Cliff (395,-58) over Trail under the Cliffs (395,-59)",
+     "why": "Cliff (395,-58): \"The cliff is a break in the slowly rising landscape ... Down the cliff you can see a trail bending from the east to the west.\" Trail under the Cliffs (395,-59), south of it: \"You can see strange paintings in small caves in the cliff.\" A face with no height said: 10 at least. It stood 5.1 higher, a ramp. 2026-10-02."
+    },
+    {
+     "upper": "mume:7153358",
+     "lower": "mume:7478927",
+     "least": 10.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Cliff (396,-58) over Trail under the Cliffs (396,-59)",
+     "why": "Trail under the Cliffs (396,-59): \"In the cliff to the north you can see the entrance to a larger cave.\" Cliff (396,-58) is the room north of it: \"you are not sure where the cliff ends\". 10 at least. It stood 4.5 higher, a ramp. 2026-10-02."
+    },
+    {
+     "upper": "mume:11825719",
+     "lower": "mume:7609679",
+     "least": 10.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Dark Forest (397,-58) over Trail under the Cliffs (397,-59)",
+     "why": "Trail under the Cliffs (397,-59): \"Maybe they have fallen down the cliff and above you is a forest or another kind of vegetation?\" Dark Forest (397,-58) is that forest, the room north of it, between two rooms named Cliff. 10 at least. It stood 2.9 higher. 2026-10-02."
+    },
+    {
+     "upper": "mume:585149",
+     "lower": "mume:16518092",
+     "least": 10.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Cliff (399,-58) over Trail under the Cliffs (399,-59)",
+     "why": "Cliff (399,-58): \"Down you can see a trail coming out of the west leading towards a ford in the Bruinen.\" Trail under the Cliffs (399,-59), south of it: \"Big rocks have fallen down from the cliff.\" 10 at least. It stood 6.8 higher, a ramp. 2026-10-02."
+    },
+    {
+     "upper": "mume:7845523",
+     "lower": "mume:99109",
+     "least": 16.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Cliff (400,-58) over Trail under the Cliffs (400,-59)",
+     "why": "Trail under the Cliffs (400,-59): \"it leads slowly towards a cliff in the north. The cliff is pretty high and you feel icy winds coming down from it.\" Cliff (400,-58), the room north of it: \"Icy gusts of wind may blow you away and over the cliff.\" \"Pretty high\": a tall face, 16 at least. It stood 7.4 higher, a ramp. 2026-10-02."
+    },
+    {
+     "upper": "mume:4057499",
+     "lower": "mume:14931362",
+     "least": 10.0,
+     "keep": "lower",
+     "place": "ettenmoors-cliff",
+     "names": "Cliff (395,-58) over Path near the Cliffs (394,-58)",
+     "why": "Path near the Cliffs (394,-58): \"The path is leading north-south and fast up around a cliff ... To the east you can see overhanging rocks above your head\". Cliff (395,-58) is the room east of it. 10 at least. It stood 4.2 higher, a ramp. 2026-10-02."
+    },
+    {
+     "upper": "mume:4009165",
+     "lower": "mume:15230399",
+     "least": 1.0,
+     "most": 2.4,
+     "place": "against-the-text",
+     "names": "A Narrow Pass (424,-62) over Misty Mountains (425,-62)",
+     "why": "A Narrow Pass (424,-62): \"You can descend from this place to the east and the west.\" Misty Mountains (425,-62), east of it: \"West of here, the mountains rise up slightly into a high pass.\" Both rooms: the pass is the higher, slightly (2.4 at the most). It stood 4.6 LOWER than the room east. 2026-10-02."
+    },
+    {
+     "upper": "mume:6814304",
+     "lower": "mume:16098396",
+     "least": 4.6,
+     "place": "against-the-text",
+     "names": "Windswept Ridge (429,-63) over Misty Mountains (429,-62)",
+     "why": "Misty Mountains (429,-62): \"A steep rise climbs to another ridge to the south\". Windswept Ridge (429,-63), south of it: \"the northern slope is almost a complete drop to the ground far below.\" Both rooms: the ridge south is the higher, steeply (a walked step between mountain rooms, 4.6, at least). It stood 6.6 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:9214887",
+     "lower": "mume:10327426",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "Slope up the Mountain (438,-43) over Broad Plateau (437,-43)",
+     "why": "Broad Plateau (437,-43): \"If you choose, you can go following the sloping ground east, which leads straight into the mountains.\" Slope up the Mountain (438,-43), east of it: \"You are on a somewhat steep slope that leads directly up to the mountains.\" The slope stands over the plateau. It stood 4.6 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:2292209",
+     "lower": "mume:7763030",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "A Dangerous Road (438,-53) over A Dangerous Road (438,-54)",
+     "why": "A Dangerous Road (438,-54): \"To the north, the trail rises higher while it leads to lower elevations to the south.\" A Dangerous Road (438,-53) is the room north of it. It stood 1.6 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:7763030",
+     "lower": "mume:15554938",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "A Dangerous Road (438,-54) over A Dangerous Road (438,-55)",
+     "why": "A Dangerous Road (438,-54): \"To the north, the trail rises higher while it leads to lower elevations to the south.\" A Dangerous Road (438,-55) is the room south of it. It stood 0.8 HIGHER. 2026-10-02."
+    },
+    {
+     "upper": "mume:12789583",
+     "lower": "mume:2873505",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "A Dangerous Road (437,-55) over A Dangerous Road (437,-56)",
+     "why": "A Dangerous Road (437,-56): \"To the north, the road slants upward, again following the only path between the two peaks\". A Dangerous Road (437,-55) is the room north of it. It stood 4.6 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:2873505",
+     "lower": "mume:12704004",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "A Dangerous Road (437,-56) over A Dangerous Road (437,-57)",
+     "why": "A Dangerous Road (437,-56): \"To the south, the road slopes downward through a narrow gap between two large mountains.\" A Dangerous Road (437,-57) is the room south of it. It stood 4.6 HIGHER. 2026-10-02."
+    },
+    {
+     "upper": "mume:6480684",
+     "lower": "mume:1665649",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "On a Mountain (442,-45) over An Eyrie (442,-46)",
+     "why": "An Eyrie (442,-46): \"Northward, it is possible to ascend the mountain, for though the terrain is harsh, the slope is not as great as in other places.\" On a Mountain (442,-45) is the room north of it. It stood 4.6 LOWER than the eyrie. 2026-10-02."
+    },
+    {
+     "upper": "mume:10701629",
+     "lower": "mume:1602759",
+     "least": 1.0,
+     "most": 2.4,
+     "place": "against-the-text",
+     "names": "Trail on a Mountainside (458,-56) over Crossing of the Paths (458,-55)",
+     "why": "Crossing of the Paths (458,-55): \"The mountainside slopes steeply downwards in the north, and rises slightly to the south.\" Trail on a Mountainside (458,-56) is the room south of it: higher, slightly (2.4 at the most). The same sentence as the side to the north: with the path north let down, the room south sank under the crossing. It stood 3.1 higher. 2026-10-02."
+    },
+    {
+     "upper": "mume:1602759",
+     "lower": "mume:11439557",
+     "least": 4.6,
+     "place": "against-the-text",
+     "names": "Crossing of the Paths (458,-55) over Perilous Path (458,-54)",
+     "why": "Perilous Path (458,-54): \"The mountain rises steeply to the south, and falls down to a deep valley to the north.\" Crossing of the Paths (458,-55), south of it: \"The mountainside slopes steeply downwards in the north, and rises slightly to the south.\" Both rooms: the crossing is the higher, steeply (4.6 at least). It stood 8.1 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:12659157",
+     "lower": "mume:16608327",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "Narrow Gap (462,-62) over In a Valley (461,-62)",
+     "why": "In a Valley (461,-62): \"to the east a smaller valley climbs up towards a narrow gap in the Hithaeglir.\" Narrow Gap (462,-62) is the room east of it. It stood 6.5 LOWER. 2026-10-02."
+    },
+    {
+     "upper": "mume:7223048",
+     "lower": "mume:1512009",
+     "least": 10.0,
+     "place": "against-the-text",
+     "names": "Misty Mountains (432,-55) over Trail to the Misty Mountains (431,-55)",
+     "why": "Trail to the Misty Mountains (431,-55): \"To the east, a cliff wall keeps you from being able to ascend to the mountain tops above you.\" Misty Mountains (432,-55) is the room east of it: \"You'd better get down from here before you drive yourself crazy.\" A face with no height said: 10 at least. It stood 8.0 LOWER than the trail. 2026-10-02."
+    },
+    {
+     "upper": "mume:4544650",
+     "lower": "mume:7956268",
+     "least": 1.0,
+     "place": "against-the-text",
+     "names": "Trail through the Mountains (462,-56) over Rocky Path (462,-57)",
+     "why": "Trail through the Mountains (462,-56): \"North of you rises an impenetrable wall of rock, while in the south the mountains fall away into a valley before rising again to form a magnificent line of peaks.\" Rocky Path (462,-57) is the room south of it, the path to the hut in that valley. The trail stands over it. It stood 10.8 LOWER, under a cliff. 2026-10-02."
+    },
+    {
+     "upper": "mume:759656",
+     "lower": "mume:11430737",
+     "least": 2.3,
+     "most": 4.6,
+     "place": "grey-mountains-climb",
+     "names": "Foothills of the Grey Mountains (429,-53) over A Shallow Section of the River (429,-54)",
+     "why": "Foothills (7649): \"Clambering up the boulders from the river below, you find yourself among some foothills\"; the river room (7650): \"boulders have fallen from the mountains all the way down to the banks of the river, and you can probably make your way among them\". A scramble up a bank of boulders, a storey at the most. It stood 13.8 over the river, the highest room of the climb. the user, 2026-10-08 (TODO MAPEDIT.19): \"7649 doesn't have to be that high.\" 2026-10-08."
+    },
+    {
+     "upper": "mume:1610297",
+     "lower": "mume:759656",
+     "least": 3.5,
+     "place": "grey-mountains-climb",
+     "names": "Climbing into the Grey Mountains (428,-53) over Foothills of the Grey Mountains (429,-53)",
+     "why": "Foothills (7649): \"foothills made of dark stone that rise up sharply to the west\"; 7648, west of it: \"The foothills are getting bigger and steeper.\" A step of 3.5. It stood 8.0 UNDER the foothills. the user, 2026-10-08 (TODO MAPEDIT.19): \"The rooms 1w and then both exits up could on the other hand also demonstrate a stronger decrease.\" 2026-10-08.",
+     "most": 4.1
+    },
+    {
+     "upper": "mume:11013799",
+     "lower": "mume:1610297",
+     "least": 3.5,
+     "place": "grey-mountains-climb",
+     "names": "Climbing into the Grey Mountains (427,-53) over Climbing into the Grey Mountains (428,-53)",
+     "why": "7648: \"To continue on, you must climb up the steep, darkly coloured stone. It looks quite dangerous from here\" (its way up). 7647: \"Up and up you go ... here you are only about halfway up.\" A step of 3.5; it stood 1.0 over it. the user, 2026-10-08 (TODO MAPEDIT.19): \"the exits down should form a real ladder.\" 2026-10-08.",
+     "most": 4.1
+    },
+    {
+     "upper": "mume:7113167",
+     "lower": "mume:11013799",
+     "least": 3.5,
+     "place": "grey-mountains-climb",
+     "names": "Grey Mountains (426,-53) over Climbing into the Grey Mountains (427,-53)",
+     "why": "7647: \"Just a little higher and you'll be there.\" 7646, up from it: \"Phew! You're finally there ... Far below you see the river\". The second half of the climb, a step of 3.5; it stood 1.0 over it. the user, 2026-10-08 (TODO MAPEDIT.19): \"the exits down should form a real ladder.\" 2026-10-08.",
+     "most": 4.1
+    },
+    {
+     "upper": "mume:7113167",
+     "lower": "mume:9805706",
+     "least": 1.0,
+     "most": 18.4,
+     "place": "grey-mountains-climb",
+     "names": "Grey Mountains (426,-53) over Grey Mountains (423,-53)",
+     "why": "7645: \"You have descended a bit in elevation from when you were east of here, and you are now surrounded completely by mountains.\" East of it, three cells along, is 7646, the top of the climb. A bit: a walked step a cell of the trail between them, which runs four cells since the climb stands one row north. It stood 13.9 under the top, and the land between the two ended in a face. West of it the road at the tower (7642) says \"any entrance further east becomes decidedly tougher\": the hard step is that one, up from the tower, and is left to the reading. the user, 2026-10-08 (TODO MAPEDIT.19): \"This is a very strange abrupt block on the eastern side.\" 2026-10-08."
+    },
+    {
+     "upper": "mume:11430737",
+     "lower": "mume:3854749",
+     "most": 2.3,
+     "place": "grey-mountains-climb",
+     "names": "A Shallow Section of the River (429,-54) over Tributary of the Bruinen (428,-54)",
+     "why": "7650: \"Here, the river is very wide and shallow, making a crossing without a boat possible.\" West of it 7719 is plain river; the rapids are the two rooms after it (Rough Whitewater Rapids 7718, Whitewater Rapids 7717). The ford and the room below it are one water, half a storey apart at the most: the fall belongs in the rapids. It stood 4.6 over it, a pool on a shelf. the user, 2026-10-08 (TODO MAPEDIT.19): \"the water room 1s may be lower, aligned with the river.\" 2026-10-08."
+    }
+   ]
+  },
+  "eoghha-hills": {
+   "readings": {
+    "mume:2556473": {
+     "p": 0.12,
+     "class": "valley",
+     "conf": 0.5,
+     "evidence": "The river itself with its splashing and sparkling water is a bit further south of here.",
+     "note": "In the Grass: 'looking down' at the grass under one's feet is no view from a height (the sense check of 2026-10-02)."
+    },
+    "mume:8037847": {
+     "p": 0.72,
+     "class": "shoulder",
+     "conf": 0.7,
+     "evidence": "you have the river Bruinen about forty feet below",
+     "dirs": [
+      {
+       "dir": "s",
+       "kind": "rise"
+      },
+      {
+       "dir": "e",
+       "kind": "fall"
+      }
+     ],
+     "note": "Cliff at the Bruinen: a cliff's top forty feet over the river; the highest point of the plateau is south, the cliff ends in a slope down east. Both cues were dropped and it stood at the floor (the sense check of 2026-10-02)."
+    }
+   }
+  }
+ }
+}

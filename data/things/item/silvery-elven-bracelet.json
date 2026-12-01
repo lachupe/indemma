@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A silver bracelet lying flat, top-down view, plain background. A twisting vine of small smooth silver leaves forming a ring, each leaf with thin faint gold inlaid lines, fine hairline cracks over the old dull silver. Delicate, muted.",
+   "category": "jewel",
+   "colours": [
+    "old silver",
+    "dim gold",
+    "grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "This old bracelet is created by the elven smiths of old. Carefully fashioned and gently perfected it is polished smooth and shaped into a twisting vine of silver leaves. The leaves have small golden strands inlaid on the surface and these faint traces of gold gleam very faintly. What appears to be small cracks in the metal are present all over the ancient silver piece.",
+    "flags": [
+     "Magic",
+     "Eff vs mental",
+     "Nosell"
+    ],
+    "identify": "object of mental nature",
+    "key": "silvery elven bracelet",
+    "keywords": [
+     "bracelet",
+     "ancient",
+     "silvery",
+     "elven"
+    ],
+    "names": [
+     "a silvery elven bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A bracelet shaped as a twisting vine of small silver leaves wound around the wrist, polished smooth. Thin strands of gold are inlaid on the leaves and show only faintly. Fine hairline cracks run all over the old silver.",
+   "material": [
+    "silver",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e628f42984ce",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "shaped into a twisting vine of silver leaves",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives a twisting vine of silver leaves with faint gold inlay and small cracks. It is said to be made by the elven smiths of old."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-elven-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery elven bracelet"
+ }
+}

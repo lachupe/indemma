@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain one-handed war hammer, side view, plain background. A straight tough dark brown wooden handle with a solid squared dull iron head. Angular, sturdy and plain, lightly used.",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "crazed dwarf (dwarf)"
+    ],
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "pounding",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.6,
+    "description": "This hammer has a tough wooden handle and a solid metal head.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "warhammer",
+    "keywords": [
+     "warhammer",
+     "hammer",
+     "cweapon"
+    ],
+    "names": [
+     "a warhammer"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 132
+   },
+   "kit": "hammer",
+   "look": "A plain one-handed hammer with a tough wooden handle and a solid squared iron head. It has no decoration. It is sturdy and used.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "734f8848b484",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This hammer has a tough wooden handle and a solid metal head",
+   "shown": "at belt",
+   "size_m": [
+    0.6,
+    0.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes only a wooden handle and a solid metal head, which the stock hammer kit already shows. A dwarf carries it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:warhammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "warhammer"
+ }
+}

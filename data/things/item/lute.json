@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden lute, rounded half-sphere bowl back, flat pale soundboard with a round sound hole, long flat neck, several strings running down to a bridge, head at the end with several wooden tuning pegs, plain honey-brown wood, side view, plain background",
+   "category": "instrument",
+   "colours": [
+    "honey brown",
+    "dark brown",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The lute is perhaps three feet long, with a long, flat neck comprising of the most of the length. The bottom is a hemisphere, with the lute-strings attached to the flat side, and a hole beneath the strings. Several tuning keys are on the head.",
+    "key": "lute",
+    "keywords": [
+     "lute",
+     "instrument"
+    ],
+    "names": [
+     "a lute"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A wooden lute about three feet long, mostly made up of a long, flat neck. It has a rounded, hemispherical bowl at the back and a flat soundboard on the front, with a round sound hole beneath the strings. A head at the end of the neck carries several wooden tuning pegs. The varnish is plain and slightly worn.",
+   "material": [
+    "wood",
+    "gut"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "22ed74d257cd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bottom is a hemisphere, with the lute-strings attached to the flat side",
+   "shown": "on back",
+   "size_m": [
+    0.9,
+    0.33,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text gives the lute's shape exactly: a long flat neck, a hemispherical body, a sound hole and tuning keys. No stock kit covers instruments."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lute",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lute"
+ }
+}

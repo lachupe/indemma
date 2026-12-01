@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless waist-length vest of smooth silk cloth, muted mustard yellow with a faint soft sheen, open front with a row of small cloth-covered buttons, plain neat seams, slightly faded edges, laid flat, front view, plain light background",
+   "category": "clothing",
+   "colours": [
+    "muted mustard yellow",
+    "pale ochre"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and fastenings are not described; buttons are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "yellow vest",
+    "keywords": [
+     "vest",
+     "yellow"
+    ],
+    "names": [
+     "a yellow vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, close-fitting vest of fine silk that falls to the waist, open at the front and closed with a few small cloth-covered buttons. The cloth is smooth with a soft sheen, and the seams are neat with no ornament. It is a little faded at the edges from long wear but has no tears.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5f385df03a0f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text names only fine, expensive silk, and the name gives the colour, so it is a plain silk vest with no stock kit. 'Seasoned' and 'difficult to mend' suggest light age, not damage."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow vest"
+ }
+}

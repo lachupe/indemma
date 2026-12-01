@@ -1,0 +1,617 @@
+{
+	"name": "fornost-legend-homes",
+	"who": "the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				205.0,
+				-20.0,
+				240.0,
+				12.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:113504",
+			"frame": "space:fornost-erain",
+			"at": [
+				222.0,
+				-3.0,
+				0.0
+			],
+			"evidence": "Arnor Park (113504) a room of Fornost Erain in the cell south of Arnor Lane (108502) where the door of the hand instance space:arnor-park stood: with the tower, Radar's Keep and Razputin's Den legend homes the park alone was left in that instance, so the instance is taken out (the fornost spec no longer writes it) and the park drawn in its place; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\". Undo: drop this line and put space:arnor-park back into tools/place_by_hand/fornost.json (MAPEDIT.109 has it)"
+		}
+	],
+	"spaces": {
+		"space:pedrag-s-home": {
+			"display": "instance",
+			"family": "legend",
+			"name": "The Great Hall",
+			"rooms": [
+				"map:104211",
+				"map:104212"
+			],
+			"evidence": "The Great Hall (104211) a legend home: 104212 Pedrag's Chamber, entered from Arnor Lane (104201) by its west way, drawn only as a door there, taking no cell; why a legend home: Pedrag's: The Great Hall is his own hall, not a public one: its words sing \"Pedrag's favourite songs\", and its only ways are the lane's door and Pedrag's Chamber; drawn until now as space:the-great-hall's squeezed front (the two cells west of the lane's north halves, the fornost spec, TODO 2.1b redo); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:104201 west",
+			"portals": {
+				"map:104201 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:utgbald-s-home": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Nice Garden",
+			"rooms": [
+				"map:102596",
+				"map:102597",
+				"map:102598"
+			],
+			"evidence": "A Nice Garden (102596) a legend home: 102597 Utgbald's Livingroom, 102598 Utgbald's Bedroom, entered from Guild Street (3895) by its north way, drawn only as a door there, taking no cell; why a legend home: Utgbald's garden, living room and bedroom (\"Utgbald who lives here\"); drawn until now as the hand miniature space:a-nice-garden-2 in the south halves of 219..220,-4 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3895 north",
+			"portals": {
+				"map:3895 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sylan-s-home": {
+			"display": "instance",
+			"family": "legend",
+			"name": "The Foyer",
+			"rooms": [
+				"map:18849",
+				"map:18850",
+				"map:18851"
+			],
+			"evidence": "The Foyer (18849) a legend home: 18850 Hall of Trophies, 18851 Sylan's Quarters, entered from The Small, Well-tended Gardens (3893) by its north way, drawn only as a door there, taking no cell; why a legend home: Sylan's home: a statue of Sylan's father, his hall of honour and his quarters (\"this elegant home\"); drawn until now as space:the-foyer's squeezed front (the south half of 222,-4, the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3893 north",
+			"portals": {
+				"map:3893 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-domed-chamber-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Domed Chamber",
+			"rooms": [
+				"map:104208",
+				"map:104209",
+				"map:104210"
+			],
+			"evidence": "A Domed Chamber (104208) a legend home: 104209 A Cluttered Studyroom, 104210 A Cozy Bedchamber, entered from Arnor Lane (104201) by its east way, drawn only as a door there, taking no cell; why a legend home: a private home behind a pair of lion doors: a domed hall, a sorcerer's study and a bedchamber with its owner's war trophies; no shop, no public word; drawn until now as space:a-domed-chamber's squeezed front (the north half of 222,-4, the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:104201 east",
+			"portals": {
+				"map:104201 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:ticar-s-home-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Ticar's Home",
+			"rooms": [
+				"map:18852",
+				"map:18853",
+				"map:18854"
+			],
+			"evidence": "Ticar's Home (18852) a legend home: 18853 Alchemy Laboratory, 18854 The Courtyard, entered from The Small, Well-tended Gardens (3893) by its south way, drawn only as a door there, taking no cell; why a legend home: Ticar's home, his alchemy laboratory and \"Ticar's own private garden\" (The Courtyard, until now drawn in the world, not the city); drawn until now as space:ticar-s-home's squeezed front (the north halves of 222..223,-6, the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3893 south",
+			"portals": {
+				"map:3893 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:inner-sanctum-of-aquiles": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Inner Sanctum of Aquiles",
+			"rooms": [
+				"map:102591"
+			],
+			"evidence": "Inner Sanctum of Aquiles (102591) a legend home: one room, entered from Guild Street (3897) by its north way, drawn only as a door there, taking no cell; why a legend home: \"Aquiles, the legend from Eriador, who keeps this home\"; drawn until now as its hand line, the east half of 218,-4 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3897 north",
+			"portals": {
+				"map:3897 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:aratha-s-domed-chamber-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Aratha's Domed Chamber",
+			"rooms": [
+				"map:108500"
+			],
+			"evidence": "Aratha's Domed Chamber (108500) a legend home: one room, entered from Garden Road (102573) by its east way, drawn only as a door there, taking no cell; why a legend home: Aratha's chamber: a warrior's shields, furs and rug, one room behind a door; drawn until now as its hand line, the west half of 218,-4 (the fornost-houses spec), and the rules' house rejected there; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102573 east",
+			"portals": {
+				"map:102573 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:babai-s-sleeping-chamber": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Babai's Sleeping Chamber",
+			"rooms": [
+				"map:103260"
+			],
+			"evidence": "Babai's Sleeping Chamber (103260) a legend home: one room, entered from Garden Road (102573) by its north way, drawn only as a door there, taking no cell; why a legend home: Babai's sleeping chamber, one room behind a door; drawn until now as its hand line, 217,-3 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102573 north",
+			"portals": {
+				"map:102573 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-decorative-garden": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Decorative Garden",
+			"rooms": [
+				"map:102594",
+				"map:102595"
+			],
+			"evidence": "A Decorative Garden (102594) a legend home: 102595 Zack's Armoury, entered from Garden Road (102572) by its north way, drawn only as a door there, taking no cell; why a legend home: Zack's garden and armoury (\"Zack, the owner of this garden ... an invitation to his home\"); drawn until now as their hand lines, 216,-3 and 216,-2 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102572 north",
+			"portals": {
+				"map:102572 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:entrance-hall-4": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Entrance Hall",
+			"rooms": [
+				"map:102627",
+				"map:102628"
+			],
+			"evidence": "Entrance Hall (102627) a legend home: 102628 Rhand's Private Bedroom, entered from Ancient Gardens (102570) by its north way, drawn only as a door there, taking no cell; why a legend home: Rhand's entrance hall (\"statues ... in eternal watch for their master\") and private bedroom; drawn until now as the rules' house space:entrance-hall-3, in 215,-3..-2; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102570 north",
+			"portals": {
+				"map:102570 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:staub-s-home": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Staub's Home",
+			"rooms": [
+				"map:102617"
+			],
+			"evidence": "Staub's Home (102617) a legend home: one room, entered from Arassuil's Way (102569) by its west way, drawn only as a door there, taking no cell; why a legend home: \"the simple home of an old dwarf\", Staub's; drawn until now as its hand line, the north half of 214,-5 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102569 west",
+			"portals": {
+				"map:102569 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:avid-s-residence": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Avid's Residence",
+			"rooms": [
+				"map:102592"
+			],
+			"evidence": "Avid's Residence (102592) a legend home: one room, entered from Guild Street (102574) by its west way, drawn only as a door there, taking no cell; why a legend home: Avid's residence (\"This home obviously belongs to some great and merciless warrior\"); drawn until now as its hand line, the south-east quarter of 216,-5 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102574 west",
+			"portals": {
+				"map:102574 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-stone-hall": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Stone Hall",
+			"rooms": [
+				"map:95150",
+				"map:95151"
+			],
+			"evidence": "A Stone Hall (95150) a legend home: 95151 Astroc's Bedroom, entered from The Circular Temple (3892) by its north way, drawn only as a door there, taking no cell; why a legend home: Astroc's hall of statues and bedroom (\"the feeling of greatness the owner must have intended\"), north of the public Circular Temple; drawn until now as their hand lines, quarters of 223,-4 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3892 north",
+			"portals": {
+				"map:3892 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-dwarven-hall-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Dwarven Hall",
+			"rooms": [
+				"map:102618",
+				"map:102619",
+				"map:102620",
+				"map:102621",
+				"map:102622",
+				"map:102623",
+				"map:102624",
+				"map:102625",
+				"map:102626"
+			],
+			"evidence": "A Dwarven Hall (102618) a legend home: 102619 A Large Armoury, 102620 Khazdul's Guest Room, 102621 A Dwarven Hallway, 102622 Meeting Room, 102623 Khozdul's Bedroom, 102624 Khazdul's Bed Chamber, 102625 Basement Entrance, 102626 Cosy Livingroom, entered from Old Ruins (102571) by its down way, drawn only as a hatch there, taking no cell; why a legend home: Khazdul's dwarven home under the Old Ruins: his bed chamber and guest room, Khozdul's bedroom, an armoury, a meeting room and a living room with Bagger's portrait; entered by the stone door down; drawn until now as FIX.78's hand lines, two storeys under 215..217,-6..-4 as rooms of the city (the fornost-city spec), and the rules' cave rejected there; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:102571 down",
+			"portals": {
+				"map:102571 down": {
+					"look": "door"
+				}
+			}
+		},
+		"space:miriath-s-stable-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Miriath's Stable",
+			"rooms": [
+				"map:119734",
+				"map:119735",
+				"map:119736"
+			],
+			"evidence": "Miriath's Stable (119734) a legend home: 119735 White-Stoned House, 119736 Flowery Terrace, entered from Small Pond under the Cliff (3852) by its north way, drawn only as a door there, taking no cell; why a legend home: Miriath's stable, white-stoned house and terrace (\"a very relaxing ambience to the home\"; the Flowery Terrace until now drawn in the world, not the city); drawn until now as the rules' house space:miriath-s-stable at 215,-10..-9; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3852 north",
+			"portals": {
+				"map:3852 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:feera-s-private-library": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Feera's Private Library",
+			"rooms": [
+				"map:98654"
+			],
+			"evidence": "Feera's Private Library (98654) a legend home: one room, entered from Among the Bookshelves (17891) by its west way, drawn only as a door there, taking no cell; why a legend home: Feera's private library behind a door off the public library's upper hall (\"ready for its owner\"); drawn until now as its hand line, a storey up in the west half of 219,-6 (the fornost-houses spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:17891 west",
+			"portals": {
+				"map:17891 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:logazor-s-private-chamber": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Logazor's Private Chamber",
+			"rooms": [
+				"map:108504"
+			],
+			"evidence": "Logazor's Private Chamber (108504) a legend home: one room, entered from A Bend in Arnor Lane (108501) by its west way, drawn only as a door there, taking no cell; why a legend home: Logazor's private chamber, one room behind a door; drawn until now as its hand line, 220,-2 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:108501 west",
+			"portals": {
+				"map:108501 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:obbah-s-corner": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Obbah's Corner",
+			"rooms": [
+				"map:108505"
+			],
+			"evidence": "Obbah's Corner (108505) a legend home: one room, entered from A Bend in Arnor Lane (108501) by its north way, drawn only as a door there, taking no cell; why a legend home: Obbah's corner, one room behind a door; drawn until now as its hand line, 221,-1 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:108501 north",
+			"portals": {
+				"map:108501 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:oriza-s-villa": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Oriza's Villa",
+			"rooms": [
+				"map:108506"
+			],
+			"evidence": "Oriza's Villa (108506) a legend home: one room, entered from Arnor Lane (108502) by its north way, drawn only as a door there, taking no cell; why a legend home: Oriza's villa, one room behind a door; drawn until now as its hand line, 222,-1 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:108502 north",
+			"portals": {
+				"map:108502 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sari-s-house": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Sari's House",
+			"rooms": [
+				"map:108507"
+			],
+			"evidence": "Sari's House (108507) a legend home: one room, entered from Arnor Lane (108503) by its north way, drawn only as a door there, taking no cell; why a legend home: Sari's house, one room behind a door; drawn until now as its hand line, 223,-1 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:108503 north",
+			"portals": {
+				"map:108503 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:arvegil-s-stone-hall": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Arvegil's Stone Hall",
+			"rooms": [
+				"map:110127"
+			],
+			"evidence": "Arvegil's Stone Hall (110127) a legend home: one room, entered from Arnor Lane (104228) by its west way, drawn only as a door there, taking no cell; why a legend home: Arvegil's stone hall, one room behind a door; drawn until now as its hand line, 220,-3 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:104228 west",
+			"portals": {
+				"map:104228 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:radar-s-keep": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Radar's Keep",
+			"rooms": [
+				"map:111255"
+			],
+			"evidence": "Radar's Keep (111255) a legend home: one room, entered from Arnor Park (113504) by its west way, drawn only as a door there, taking no cell; why a legend home: Radar's keep, one room behind a door on Arnor Park (\"some citizens have built small houses ... at the borders of the wild park\"); drawn until now as a room of the hand instance space:arnor-park (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:113504 west",
+			"portals": {
+				"map:113504 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:razputin-s-den": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Razputin's Den",
+			"rooms": [
+				"map:110128"
+			],
+			"evidence": "Razputin's Den (110128) a legend home: one room, entered from Arnor Park (113504) by its south way, drawn only as a door there, taking no cell; why a legend home: Razputin's den, one room behind a door on Arnor Park; drawn until now as a room of the hand instance space:arnor-park (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:113504 south",
+			"portals": {
+				"map:113504 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-secluded-garden": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Secluded Garden",
+			"rooms": [
+				"map:108508",
+				"map:108509",
+				"map:110156",
+				"map:113521"
+			],
+			"evidence": "A Secluded Garden (108508) a legend home: 108509 A Simple Building at the Garden's Edge, 110156 The Bottom Floor of the Tower, 113521 Inside the White Tower, entered from Arnor Lane (108503) by its east way, drawn only as a door there, taking no cell; why a legend home: a private garden behind a door (\"an invitation to the low white round tower\"), its owner's stable and the two floors of the white tower, a home (a dining table for guests, armchairs, bookshelves); drawn until now as the garden and stable's hand lines at 224..225,-2 (the fornost spec) and the rules' tower space:the-bottom-floor-of-the-tower; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:108503 east",
+			"portals": {
+				"map:108503 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:an-ornate-entrance-hall": {
+			"display": "instance",
+			"family": "legend",
+			"name": "An Ornate Entrance Hall",
+			"rooms": [
+				"map:108511"
+			],
+			"evidence": "An Ornate Entrance Hall (108511) a legend home: one room, entered from The End of Arnor Lane (104207) by its south way, drawn only as a door there, taking no cell; why a legend home: a private entrance hall of trophies (\"figurines ... a visual testament to foes slain\") behind a door at the lane's end; drawn until now as its hand line, the south-east quarter of 222,-4 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:104207 south",
+			"portals": {
+				"map:104207 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:well-kept-stable-3": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Well-kept Stable",
+			"rooms": [
+				"map:116492",
+				"map:119855"
+			],
+			"evidence": "Well-kept Stable (116492) a legend home: 119855 Stone-lined Chamber, entered from Arnor Lane (104206) by its east way, drawn only as a door there, taking no cell; why a legend home: a private stable behind a door with a locked cellar under it, on the lane of homes; drawn until now as the rules' house space:well-kept-stable at 224,-3; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:104206 east",
+			"portals": {
+				"map:104206 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:front-entrance-of-a-tower": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Front Entrance of a Tower",
+			"rooms": [
+				"map:113505",
+				"map:113506",
+				"map:113507",
+				"map:113508",
+				"map:113509",
+				"map:113510",
+				"map:113511",
+				"map:113512",
+				"map:113513",
+				"map:113514",
+				"map:113515",
+				"map:113516",
+				"map:113517",
+				"map:113518",
+				"map:113519",
+				"map:113520",
+				"map:113535",
+				"map:113536",
+				"map:116164"
+			],
+			"evidence": "Front Entrance of a Tower (113505) a legend home: 113506 Staircase, 113507 Hallway, 113508 Hallway, 113509 Hallway, 113510 Hallway, 113511 Hallway, 113512 Reading Room, 113513 Staircase, 113514 Top of the Tower, 113515 Bottom of a Staircase, 113516 Tower Balcony, 113517 Excavated Tunnel, 113518 Excavated Tunnel, 113519 Storage Room, 113520 Wine Cellar, 113535 Brewer's Brewery, 113536 Dwarven Training Home, 116164 Dawnborn's Shelter, entered from Arnor Park (113504) by its east way, drawn only as a door there, taking no cell; why a legend home: the tower on Arnor Park with its cloakroom, hallways, reading room and balcony, and under it the dwarves' homes off its tunnels: Dawnborn's Shelter, the Dwarven Training Home (Khurmin's), Brewer's Brewery, a storage room and wine cellar; one household's house; drawn until now as rooms of the hand instance space:arnor-park (the fornost spec), the rules' tower space:hallway and keep space:hallway-2 inside it; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:113504 east",
+			"portals": {
+				"map:113504 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-hunting-lodge-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "A Hunting Lodge",
+			"rooms": [
+				"map:18858",
+				"map:18859",
+				"map:18860"
+			],
+			"evidence": "A Hunting Lodge (18858) a legend home: 18859 Crowded Pantry, 18860 Master Bedroom, entered from Wall Street (3879) by its west way, drawn only as a door there, taking no cell; why a legend home: \"the interior of this private home\": a hunting lodge, its pantry (\"where the master of the house prepares his rations\") and the master bedroom; drawn until now as the rules' house space:a-hunting-lodge squeezed beside Wall Street; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3879 west",
+			"portals": {
+				"map:3879 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:tranquil-garden": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Tranquil Garden",
+			"rooms": [
+				"map:119733"
+			],
+			"evidence": "Tranquil Garden (119733) a legend home: one room, entered from Ruined Park under the High Cliff (3851) by its west way, drawn only as a door there, taking no cell; why a legend home: a garden behind a gate, \"hidden away from the world\", one room, of the same building round as Miriath's home (119733..119736); drawn until now as a room of the city at its MMapper cell, 214,-12; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3851 west",
+			"portals": {
+				"map:3851 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:foyer-2": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Foyer",
+			"rooms": [
+				"map:95164",
+				"map:95165",
+				"map:95166"
+			],
+			"evidence": "Foyer (95164) a legend home: 95165 Study, 95166 Bedroom, entered from Entrance to the Thermal Baths (3914) by its up way, drawn only as a hatch there, taking no cell; why a legend home: a home over the Thermal Baths through a secret grate: a foyer, a study and a bedroom (\"the owner of this house is a man of simplistic pleasure\"); drawn until now as rooms of the hand miniature space:entrance-to-the-thermal-baths-2 over 3914 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3914 up",
+			"portals": {
+				"map:3914 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-long-hallway": {
+			"display": "instance",
+			"family": "legend",
+			"evidence": "A Long Hallway (102530) a legend home: the rules' space of its nine rooms (102530..102538) kept and drawn as a legend home (sdraw legendhome), entered from The King's Road (3910) by its east way, drawn only as a door there, taking no cell; why a legend home: the shared home of Night, Graug and Tumeric behind a door off the King's Road: a hallway, a kitchen, a training room, their bedchambers, Graug's armoury, a living room and a meditation chamber; drawn until now as the rules' space space:a-long-hallway with FIX.64's icon house (the fornost spec), FIX.64's room lines inside it kept; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)",
+			"front": "map:3910 east",
+			"portals": {
+				"map:3910 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:the-great-hall": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:pedrag-s-home), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:the-foyer": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:sylan-s-home), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:a-domed-chamber": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:a-domed-chamber-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:ticar-s-home": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:ticar-s-home-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:aratha-s-domed-chamber": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:aratha-s-domed-chamber-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:entrance-hall-3": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:entrance-hall-4), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:a-dwarven-hall": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:a-dwarven-hall-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:miriath-s-stable": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:miriath-s-stable-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:the-bottom-floor-of-the-tower": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:a-secluded-garden), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:well-kept-stable": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:well-kept-stable-3), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:hallway": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:front-entrance-of-a-tower), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:hallway-2": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:front-entrance-of-a-tower), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		},
+		"space:a-hunting-lodge": {
+			"state": "rejected",
+			"evidence": "the rules' space of a Fornost legend home turned down: the home is its own legend home (space:a-hunting-lodge-2), the room it is entered from a room of Fornost Erain; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713)"
+		}
+	},
+	"watch": [
+		104201,
+		104228,
+		108501,
+		108502,
+		108503,
+		104206,
+		104207,
+		3893,
+		3894,
+		3895,
+		3897,
+		102569,
+		102570,
+		102571,
+		102572,
+		102573,
+		102574,
+		3892,
+		3852,
+		3851,
+		3879,
+		3910,
+		3914,
+		17891,
+		113504
+	]
+}

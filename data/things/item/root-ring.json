@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A finger ring formed from one living tree root grown into a circle that joins itself, slightly meandering, small broken-off side shoot stubs, cracked weathered brown bark surface, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "weathered brown",
+    "dark brown",
+    "grey-brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "The withered ring is made of a single root that is surprisingly sturdy and was somehow coaxed to grow into a near perfect circle that solidly reconnects back into itself. Its brown surface is becoming increasingly weathered with cracks and some of the terminated lateral shoots along its meandering path have broken off. The root is still alive even though it is starting to show signs of decay.",
+    "flags": [
+     "Magic",
+     "Nosummon",
+     "Eff vs earthquake",
+     "Can nourish tree and encourage it to grow",
+     "400 charges"
+    ],
+    "identify": "object",
+    "key": "root ring",
+    "keywords": [
+     "ring",
+     "root",
+     "rootring"
+    ],
+    "names": [
+     "a root ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A ring made of a single brown root that grows round into a near-perfect circle and joins back into itself. Its path meanders slightly, with small stubs where side shoots have broken off. The surface is weathered and cracked, with patches of decay.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "58119fe9c380",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a single root that is surprisingly sturdy and was somehow coaxed to grow into a near perfect circle",
+   "shown": "worn",
+   "size_m": [
+    0.025,
+    0.025,
+    0.007
+   ],
+   "v": "iw-1",
+   "why": "The text describes a ring of living root with broken lateral shoots and cracks. That is a look of its own, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:root-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "root ring"
+ }
+}

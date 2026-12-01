@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "dry-cave-14647630",
+ "space": "space:dry-cave-2",
+ "bundle_hash": "6f7f0cac328a",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A troll's cave in the corner of a deep valley under sheer cliffs. A dry granite front cave leads east into a sleeping cave with three beds of pine needles, and that turns south into a narrow dead end used for refuse.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7581294",
+   "name": "Dry Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave extends further into the rock"
+  },
+  {
+   "key": "mume:12603981",
+   "name": "Sleeping Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This dark cave smells of unwashed"
+  },
+  {
+   "key": "mume:13921007",
+   "name": "Back of Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave dead-ends here"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The cave extends further into the rock",
+   "The cave dead-ends here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7581294",
+   "exit": "north",
+   "to": "Deep Valley",
+   "what": "the mouth of the cave in the corner of the valley, sheer cliffs rising to the west and above it"
+  }
+ ],
+ "doubts": [
+  "Nothing in the text makes any room higher or lower than another: one floor."
+ ]
+}

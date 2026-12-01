@@ -1,0 +1,455 @@
+{
+	"_comment": ["A DRAFT hand layout of the chasm of Unqalome (the found space patch:mume:7103648, Dunland), third design, written by a script from a table (docs/tasks/place-readings/unqalome/scripts/layout.py). Nothing loads it.", "The user, 2026-10-07: \"Chasm trails and even the rooms before, starting at 60190 go in a counter clockwise downward spiral. each room is slightly lower then the one before, until they reach the bottom, where the boss and other rooms are ... Do a natural exits layout, but following the concept of the downward spiral.\" On walking the first design (a funnel on one storey): \"right now this looks like a diamonds mine, it should look like a chasm. The rooms may be placed one above the other ... Use up&downs for the needed vertical distance, use rooms downslope for the distance as well.\" On the second (a shaft on three storeys running): \"The exit west is not visible here\" (60842), \"there used to be a gap to the south, like one room gap, which is nice\" (60192), \"Strange artefacts here\" (the Dry Stream), \"the lower rooms are not rendered at all, when you stand high above\".", "A shaft: the trail's turns lie one over the other round a void two cells wide, every room one cell, on three levels whose storeys are numbered a level's fall apart (-1, -5, -9), so that a room's height in the frame (storey x 4.6 + elevation) falls all the way from 4.6 at the Top to -50.6 on the cavern floor and the levels can be drawn together. 1.5333 at each step along the trail, 6.1333 down giant steps on level 2, 13.8000 down the face to the cavern floor. The void is deathtrap rooms' rectangles, which the game cuts out of the rock and builds nothing in; the trail's sides towards it are open over a face of rock. A cell is left empty south of the Pathway: the breach. The one compass exit that changes storey is 60819's north. The design, its plans, what the game can and cannot show of it, the texts it contradicts: docs/tasks/place-readings/unqalome/DESIGN.md"],
+	"areas": {},
+	"pandora": {"areas": {"unqalome-chasm-7103648": {"by": "hand", "climbs": ["mume:2491122", "mume:8368279", "mume:9533089"], "crypt": {"entrance": "mume:1450601", "footprint": "own cells", "space": "keep:mume:12182505"}, "elevations": [-9.2, 9.2], "falls": ["fp:1fa54027d324", "fp:7d87e84b123e", "fp:8d9c5ebabb76", "fp:19ef8986d82f", "fp:3676c4fbdd49", "fp:a1e53707eb56", "fp:c373e9b01fb4", "local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:120221", "local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:60845", "mume:2408324", "mume:8612094"], "kind": "local_space", "level_storeys": [-1.0, -5.0, -9.0], "levels": [{"long_way_down": 0.0, "storey": -1.0, "trail": [{"by": "the level's first room", "elevation": 9.2, "height_in_frame": 4.6, "mmapper": 60190.0, "name": "Top of the Chasm", "room": "mume:15398628"}, {"by": "a step along the Pathway", "elevation": 8.4333, "height_in_frame": 3.8333, "mmapper": 60191.0, "name": "Pathway", "room": "mume:3784832"}, {"by": "a step along the Pathway", "elevation": 7.6667, "height_in_frame": 3.0667, "mmapper": 60192.0, "name": "Pathway", "room": "mume:14852205"}, {"by": "a step along the trail", "elevation": 6.1333, "height_in_frame": 1.5333, "mmapper": 60196.0, "name": "Start of the Chasm Trail", "room": "mume:3809669"}, {"by": "a step along the trail", "elevation": 4.6, "height_in_frame": 0.0, "mmapper": 60197.0, "name": "Chasm Trail", "room": "mume:529713"}, {"by": "a step along the trail", "elevation": 3.0667, "height_in_frame": -1.5333, "mmapper": 60198.0, "name": "Under an Overhang", "room": "mume:9664924"}, {"by": "a step along the trail", "elevation": 1.5333, "height_in_frame": -3.0667, "mmapper": 60199.0, "name": "Chasm Trail", "room": "mume:9129782"}, {"by": "a step along the trail", "elevation": 0.0, "height_in_frame": -4.6, "mmapper": 60815.0, "name": "Chasm Trail", "room": "fp:872ed4cebab5"}, {"by": "a step along the trail", "elevation": -1.5333, "height_in_frame": -6.1333, "mmapper": 60816.0, "name": "Chasm Trail", "room": "fp:a65c72b30db3"}, {"by": "a step along the trail", "elevation": -3.0667, "height_in_frame": -7.6667, "mmapper": 60817.0, "name": "Chasm Trail", "room": "fp:298657fa1c91"}, {"by": "a step along the trail", "elevation": -4.6, "height_in_frame": -9.2, "mmapper": 60818.0, "name": "Chasm Trail", "room": "fp:038f4b5f83d5"}, {"by": "a step along the trail", "elevation": -6.1333, "height_in_frame": -10.7333, "mmapper": 60819.0, "name": "Chasm Trail", "room": "mume:2010589"}]}, {"long_way_down": 6.1333, "storey": -5.0, "trail": [{"by": "the level's first room", "elevation": 9.2, "height_in_frame": -13.8, "mmapper": 60843.0, "name": "Chasm Trail", "room": "mume:2862251"}, {"by": "a step along the trail", "elevation": 7.6667, "height_in_frame": -15.3333, "mmapper": 60842.0, "name": "Chasm Trail", "room": "mume:16551680"}, {"by": "a step along the trail", "elevation": 6.1333, "height_in_frame": -16.8667, "mmapper": 60841.0, "name": "Chasm Trail", "room": "mume:12638969"}, {"by": "a step along the trail", "elevation": 4.6, "height_in_frame": -18.4, "mmapper": 60839.0, "name": "Chasm Trail", "room": "mume:16687122"}, {"by": "the long way down", "elevation": -1.5333, "height_in_frame": -24.5333, "mmapper": 60838.0, "name": "Chasm Trail", "room": "mume:2491122"}, {"by": "a step along the trail", "elevation": -3.0667, "height_in_frame": -26.0667, "mmapper": 60837.0, "name": "Chasm Trail", "room": "mume:10835512"}, {"by": "a step along the trail", "elevation": -4.6, "height_in_frame": -27.6, "mmapper": 60833.0, "name": "Junction in the Chasm Trail", "room": "mume:151169"}, {"by": "a step along the trail", "elevation": -6.1333, "height_in_frame": -29.1333, "mmapper": 60834.0, "name": "Chasm Trail", "room": "mume:4996670"}]}, {"long_way_down": 13.8, "storey": -9.0, "trail": [{"by": "the level's first room", "elevation": 9.2, "height_in_frame": -32.2, "mmapper": 60236.0, "name": "Dry Stream", "room": "mume:6704734"}, {"by": "a step along the trail", "elevation": 7.6667, "height_in_frame": -33.7333, "mmapper": 60235.0, "name": "Frozen Waterfall", "room": "mume:7122024"}, {"by": "a step along the trail", "elevation": 6.1333, "height_in_frame": -35.2667, "mmapper": 60218.0, "name": "Chasm Trail", "room": "mume:5174791"}, {"by": "a step along the trail", "elevation": 4.6, "height_in_frame": -36.8, "mmapper": 60219.0, "name": "Chasm Trail", "room": "mume:12182505"}, {"by": "the long way down", "elevation": -9.2, "height_in_frame": -50.6, "mmapper": 60220.0, "name": "Silhouettes on the Trail", "room": "mume:8368279"}, {"by": "level", "elevation": -9.2, "height_in_frame": -50.6, "mmapper": 60221.0, "name": "Ice Mound", "room": "mume:9049025"}]}], "lines": [{"exit": "s", "from": "mume:14852205", "names": "Pathway -> Start of the Chasm Trail", "to": "mume:3809669", "why": "the breach: one empty cell between the two, as the shipped layout has it (the user, 2026-10-07: \"there used to be a gap to the south, like one room gap, which is nice\")"}], "members": ["fp:1fa54027d324", "fp:7d87e84b123e", "fp:038f4b5f83d5", "fp:1ab3b8523373", "fp:298657fa1c91", "fp:4997ef6b2228", "fp:8d9c5ebabb76", "fp:58e8e589d70e", "fp:872ed4cebab5", "fp:19ef8986d82f", "fp:3676c4fbdd49", "fp:a1e53707eb56", "fp:a65c72b30db3", "fp:adf106d4a2a5", "fp:baf92a95c597", "fp:bc728ad45815", "mume:12183101", "fp:eb9ec70c77f8", "fp:ebaf6dfb482c", "fp:c373e9b01fb4", "local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:120221", "local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:60845", "mume:1015797", "mume:10535814", "mume:10541577", "mume:10835512", "mume:10944733", "mume:11393350", "mume:11448917", "mume:11629300", "mume:1184793", "mume:12066613", "mume:12112907", "mume:12182505", "mume:12193364", "mume:12288377", "mume:12638969", "mume:13078703", "mume:14302025", "mume:14417797", "mume:1450601", "mume:14819651", "mume:14851374", "mume:14852205", "mume:151169", "mume:15287054", "mume:15398628", "mume:15404333", "mume:1605287", "mume:16444863", "mume:16551680", "mume:16684235", "mume:16687122", "mume:1760975", "mume:1919961", "mume:2010589", "mume:2163611", "mume:2408324", "mume:2467937", "mume:2491122", "mume:2862251", "mume:2864603", "mume:3074491", "mume:3410657", "mume:3784832", "mume:3809669", "mume:4016555", "mume:4076730", "mume:4226750", "mume:4742815", "mume:4930059", "mume:4996670", "mume:5115165", "mume:5174791", "mume:529713", "mume:5335164", "mume:5378584", "mume:5640450", "mume:5733075", "mume:6309342", "mume:640165", "mume:6704734", "mume:6734335", "mume:7122024", "mume:8368279", "mume:8582754", "mume:8612094", "mume:8783311", "mume:9049025", "mume:9129782", "mume:9138563", "mume:9211781", "mume:9432134", "mume:9446370", "mume:9533089", "mume:9664924", "mume:9805699", "mume:990920"], "offset": [350.0, -191.0], "rooms": 98.0, "sides": {"fp:1fa54027d324": {"north": "none", "south": "none", "west": "none"}, "fp:038f4b5f83d5": {"south": "none"}, "fp:298657fa1c91": {"north": "none", "south": "none"}, "fp:8d9c5ebabb76": {"east": "none", "north": "none", "south": "none", "west": "none"}, "fp:872ed4cebab5": {"south": "none"}, "fp:19ef8986d82f": {"west": "none"}, "fp:3676c4fbdd49": {"north": "none"}, "fp:a65c72b30db3": {"north": "none", "south": "none"}, "mume:10835512": {"west": "none"}, "mume:12182505": {"north": "none", "west": "none"}, "mume:12638969": {"north": "none", "south": "none"}, "mume:14852205": {"north": "none"}, "mume:151169": {"north": "none"}, "mume:15398628": {"north": "none", "south": "none"}, "mume:16551680": {"north": "none", "south": "none"}, "mume:16687122": {"north": "none"}, "mume:2010589": {"east": "none", "north": "rock", "west": "none"}, "mume:2491122": {"east": "none", "west": "none"}, "mume:2862251": {"east": "none", "south": "rock"}, "mume:3784832": {"north": "none", "south": "none"}, "mume:3809669": {"east": "none", "west": "none"}, "mume:4996670": {"east": "none", "north": "none", "south": "none"}, "mume:5174791": {"north": "none", "south": "none"}, "mume:529713": {"east": "none", "south": "none"}, "mume:6704734": {"east": "none", "south": "none", "west": "none"}, "mume:7122024": {"east": "none"}, "mume:8368279": {"south": "none", "west": "none"}, "mume:9049025": {"east": "none", "north": "none", "south": "none"}, "mume:9129782": {"east": "none"}, "mume:9664924": {"north": "none", "west": "none"}}, "sized": ["fp:1fa54027d324", "fp:8d9c5ebabb76", "fp:19ef8986d82f", "fp:3676c4fbdd49", "mume:11448917"], "skies_wanted": {"fp:a65c72b30db3": "underground", "mume:8368279": "underground", "mume:9049025": "underground"}, "space": "patch:mume:7103648", "step": 1.5333, "storey_offset": 0.0, "storey_range": [-13.0, 1.0], "storeys": {"-1": 31.0, "-12": 1.0, "-13": 3.0, "-2": 17.0, "-3": 4.0, "-4": 3.0, "-5": 19.0, "-9": 12.0, "0": 7.0, "1": 1.0}, "stubs": [{"exit": "d", "fall_by_height": 19.9333, "from": "mume:9533089", "names": "Tight Cavern Pit -> Rounded Tunnel", "storeys": [-1.0, -5.0], "to": "mume:4226750", "what": "a way down"}, {"exit": "d", "fall_by_height": 13.8, "from": "mume:8783311", "names": "In the Crack -> In the Crack", "storeys": [-5.0, -9.0], "to": "mume:8582754", "what": "a way down"}, {"exit": "u", "fall_by_height": -13.8, "from": "mume:8582754", "names": "In the Crack -> In the Crack", "storeys": [-9.0, -5.0], "to": "mume:8783311", "what": "a way up"}, {"exit": "d", "fall_by_height": 4.6, "from": "mume:9049025", "names": "Ice Mound -> Crypt Entrance", "storeys": [-9.0, -12.0], "to": "mume:1450601", "what": "a way down"}, {"exit": "u", "fall_by_height": -4.6, "from": "mume:1450601", "names": "Crypt Entrance -> Ice Mound", "storeys": [-12.0, -9.0], "to": "mume:9049025", "what": "a way up"}, {"exit": "u", "fall_by_height": -3.0667, "from": "mume:6704734", "names": "Dry Stream -> Chasm Trail", "storeys": [-9.0, -5.0], "to": "mume:4996670", "what": "a way up"}, {"exit": "n", "fall_by_height": 3.0667, "from": "mume:2010589", "names": "Chasm Trail -> Chasm Trail", "storeys": [-1.0, -5.0], "to": "mume:2862251", "what": "a compass exit to another storey"}, {"exit": "d", "fall_by_height": 9.2, "from": "fp:eb9ec70c77f8", "names": "Sewage -> Circular Tunnel", "storeys": [-2.0, -5.0], "to": "mume:9432134", "what": "a way down"}, {"exit": "d", "fall_by_height": 3.0667, "from": "mume:4996670", "names": "Chasm Trail -> Dry Stream", "storeys": [-5.0, -9.0], "to": "mume:6704734", "what": "a way down"}, {"exit": "s", "fall_by_height": -3.0667, "from": "mume:2862251", "names": "Chasm Trail -> Chasm Trail", "storeys": [-5.0, -1.0], "to": "mume:2010589", "what": "a compass exit to another storey"}], "variant": "hand layout of the chasm of Unqalome, third design (the user, 2026-10-07: \"a counter clockwise downward spiral\"; on walking the first: \"it should look like a chasm. The rooms may be placed one above the other ... Use up&downs for the needed vertical distance, use rooms downslope for the distance as well\"; on the second: \"The exit west is not visible here\", \"there used to be a gap to the south\", \"the lower rooms are not rendered at all, when you stand high above\")", "void": ["fp:1fa54027d324", "fp:8d9c5ebabb76", "fp:19ef8986d82f", "fp:3676c4fbdd49"]}}, "generated_by": "docs/tasks/place-readings/unqalome/scripts/write_layer.py (a hand layout, not the placer)"},
+	"regions": {},
+	"rooms": {
+		"fp:1fa54027d324": {
+			"boundaries": {"north": "none", "south": "none", "west": "none"},
+			"elevation": -9.2,
+			"local": {"at": [351.5, -192.0, -5.0], "evidence": "hand: a fall (MMapper 60809): THE VOID on level 2: the two cells the second turn rings (the fall off the Top, which stands on level 1); no wall to the north and south and west (`boundaries`): the trail's rooms stand there, their sides towards the void open", "origin": "hand", "space": "space:dunland"},
+			"size": {"cells": [2.0, 1.0], "evidence": "hand: 2 by 1 cells: two cells of the void", "in": "local", "origin": "hand"}
+		},
+		"fp:7d87e84b123e": {
+			"elevation": -9.2,
+			"local": {"at": [351.0, -196.0, -5.0], "evidence": "hand: a fall (MMapper 60234): the deep pit south of the rivers' confluence: the cell south of it (\"a torrent that hurled down into the deep pit to the south\")", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:038f4b5f83d5": {
+			"boundaries": {"south": "none"},
+			"elevation": -4.6,
+			"local": {"at": [353.0, -193.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60818): \"the southeast corner of the trail ... continues to slope downwards towards the north\"; no wall to the south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:1ab3b8523373": {
+			"elevation": -9.2,
+			"local": {"at": [355.0, -193.0, -2.0], "evidence": "hand: Dark Cavern (MMapper 60825): south of the junction", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:298657fa1c91": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": -3.0667,
+			"local": {"at": [352.0, -193.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60817): \"Hugging the souther wall of the chasm, the trail slopes sharply downwards towards the east\"; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:4997ef6b2228": {
+			"elevation": 6.9,
+			"local": {"at": [353.0, -190.0, -5.0], "evidence": "hand: A Pit (MMapper 60844): A Pit north of the NE corner (\"indentations in the southern wall\")", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:8d9c5ebabb76": {
+			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
+			"elevation": -9.2,
+			"local": {"at": [351.5, -192.0, -1.0], "evidence": "hand: a fall (MMapper 60835): THE VOID on level 1: the two cells the first turn rings (this fall's own exits are level 2's); no wall to the north and east and south and west (`boundaries`): the trail's rooms stand there, their sides towards the void open", "origin": "hand", "space": "space:dunland"},
+			"size": {"cells": [2.0, 1.0], "evidence": "hand: 2 by 1 cells: two cells of the void", "in": "local", "origin": "hand"}
+		},
+		"fp:58e8e589d70e": {
+			"elevation": -9.2,
+			"local": {"at": [355.0, -190.0, -2.0], "evidence": "hand: Dark Cavern (MMapper 60827): north again", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:872ed4cebab5": {
+			"boundaries": {"south": "none"},
+			"elevation": 0.0,
+			"local": {"at": [350.0, -193.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60815): \"the top southwest corner of the trail\"; no wall to the south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:19ef8986d82f": {
+			"boundaries": {"west": "none"},
+			"elevation": -9.2,
+			"local": {"at": [352.0, -190.5, -1.0], "evidence": "hand: a fall (MMapper 60836): THE VOID on level 1: the cell east of the bend and the cell east of the Start, north of the ringed two (this fall's own exit is 60842's, on level 2); no wall to the west (`boundaries`): the trail's rooms stand there, their sides towards the void open", "origin": "hand", "space": "space:dunland"},
+			"size": {"cells": [1.0, 2.0], "evidence": "hand: 1 by 2 cells: two cells of the void", "in": "local", "origin": "hand"}
+		},
+		"fp:3676c4fbdd49": {
+			"boundaries": {"north": "none"},
+			"elevation": -9.2,
+			"local": {"at": [352.5, -189.0, -1.0], "evidence": "hand: a fall (MMapper 60840): THE VOID on level 1: the two cells under the south sides of the Pathway and of the Top, east of the breach (this fall's own exit is 60839's, on level 2); no wall to the north (`boundaries`): the trail's rooms stand there, their sides towards the void open", "origin": "hand", "space": "space:dunland"},
+			"size": {"cells": [2.0, 1.0], "evidence": "hand: 2 by 1 cells: two cells of the void", "in": "local", "origin": "hand"}
+		},
+		"fp:a1e53707eb56": {
+			"elevation": 0.0,
+			"local": {"at": [346.0, -190.0, -13.0], "evidence": "hand: Silhouettes on the Trail (MMapper 60814): the fall off the first turn (Silhouettes on the Trail, the deathtrap; open to the sky by the game's count): out of the way", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:a65c72b30db3": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": -1.5333,
+			"local": {"at": [351.0, -193.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60816): \"This segment of the chasm trail runs east-west\": the void north of it; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:adf106d4a2a5": {
+			"elevation": -9.2,
+			"local": {"at": [354.0, -193.0, -2.0], "evidence": "hand: Smelly Corner (MMapper 60822): south of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:baf92a95c597": {
+			"elevation": -9.2,
+			"local": {"at": [355.0, -191.0, -2.0], "evidence": "hand: Dark Cavern (MMapper 60826): north of the junction", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:bc728ad45815": {
+			"elevation": -8.05,
+			"local": {"at": [354.0, -193.0, -1.0], "evidence": "hand: A Pit (MMapper 60820): A Pit east of the SE corner (\"escape via the western wall\")", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12183101": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -188.0, -4.0], "evidence": "hand: Underwater Corridor (MMapper 60849): west of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:eb9ec70c77f8": {
+			"elevation": -9.2,
+			"local": {"at": [354.0, -194.0, -2.0], "evidence": "hand: Sewage (MMapper 60829): the Sewage, behind the grid south of the Smelly Corner; its hole drops to the tunnel, a level down", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:ebaf6dfb482c": {
+			"elevation": -9.2,
+			"local": {"at": [354.0, -191.0, -2.0], "evidence": "hand: Bloody Corner (MMapper 60823): north of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"fp:c373e9b01fb4": {
+			"elevation": 0.0,
+			"local": {"at": [347.0, -190.0, -13.0], "evidence": "hand: a fall (MMapper 60831): the fall off the end of the trail (it lands on the floor): out of the way", "origin": "hand", "space": "space:dunland"}
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:120221": {
+			"elevation": 0.0,
+			"local": {"at": [354.0, -186.0, 1.0], "evidence": "hand: a fall (MMapper 120221): the climb off the Mouth of the pass: over it, as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:60845": {
+			"elevation": 0.0,
+			"local": {"at": [348.0, -190.0, -13.0], "evidence": "hand: a fall (MMapper 60845): the unclimbable shaft over the tunnel's east end (open to the sky by the game's count): out of the way", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1015797": {
+			"elevation": 1.5333,
+			"local": {"at": [347.0, -193.0, -1.0], "evidence": "hand: Icy Chamber (MMapper 60811): west of the south cavern", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:10535814": {
+			"elevation": 0.0,
+			"local": {"at": [354.0, -188.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 60189): west of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:10541577": {
+			"elevation": 0.0,
+			"local": {"at": [353.0, -190.0, -9.0], "evidence": "hand: A Small Dislocated Cave (MMapper 60217): west of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:10835512": {
+			"boundaries": {"west": "none"},
+			"elevation": -3.0667,
+			"local": {"at": [350.0, -193.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60837): \"Looping around in the darkness\": the south-west corner, under the first turn's; no wall to the west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:10944733": {
+			"elevation": 1.5333,
+			"local": {"at": [347.0, -192.0, -1.0], "evidence": "hand: Cavern (MMapper 60201): west of the opening", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:11393350": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -188.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 60184): east again: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:11448917": {
+			"elevation": 1.5333,
+			"local": {"at": [348.5, -192.0, -1.0], "evidence": "hand: Cavern Opening (MMapper 60200): the Cavern Opening, the one room two cells long: the way through the wall from the trail (\"Crouched in the narrow opening of the cavern\"). With one cell, the cavern east of the one south of it (60204) would stand in the trail's south-west corner; MMapper draws this exit two cells long for the same reason", "origin": "hand", "space": "space:dunland"},
+			"size": {"cells": [2.0, 1.0], "evidence": "hand: 2 by 1 cells: the one room made longer (the way through the wall)", "in": "local", "origin": "hand"}
+		},
+		"mume:11629300": {
+			"elevation": -9.2,
+			"local": {"at": [356.0, -192.0, -2.0], "evidence": "hand: Dark Cavern (MMapper 60828): east of the junction: the rear of the dark cavern; the air pocket under its fractured floor, a cell north-east", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1184793": {
+			"elevation": 0.0,
+			"local": {"at": [354.0, -186.0, 0.0], "evidence": "hand: Mouth of a Mountain Pass (MMapper 60177): the Mouth of the pass, the way in: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12066613": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -187.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 61019): west of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12112907": {
+			"elevation": 0.0,
+			"local": {"at": [358.0, -188.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 61021): east again, the whirlpool: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12182505": {
+			"boundaries": {"north": "none", "west": "none"},
+			"elevation": 4.6,
+			"local": {"at": [351.0, -191.0, -9.0], "evidence": "hand: Chasm Trail (MMapper 60219): \"Looking down, you can see the floor of the cavern\"; the long way down south; no wall to the north and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12193364": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -188.0, -3.0], "evidence": "hand: Underwater Corridor (MMapper 60847): west of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12288377": {
+			"elevation": -4.6,
+			"local": {"at": [351.0, -195.0, -5.0], "evidence": "hand: Rounded Tunnel (MMapper 60851): south of the opening: the \"confluence of two underground rivers, one coming from the north and another from the east\"", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:12638969": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": 6.1333,
+			"local": {"at": [351.0, -191.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60841): \"On and on the chasm trail continues along the northern wall\": under the first turn's bend, the void south of it; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:13078703": {
+			"elevation": 7.6667,
+			"local": {"at": [349.0, -189.0, -1.0], "evidence": "hand: Back Chamber (MMapper 60195): west of the Small Cavern (as today)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:14302025": {
+			"elevation": 9.2,
+			"local": {"at": [355.0, -188.0, -1.0], "evidence": "hand: Underground Lake (MMapper 60187): east of the corridor: \"To the east, beyond a granite door, there is a dark lake\" (cell and storey as today)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:14417797": {
+			"elevation": -4.6,
+			"local": {"at": [351.0, -194.0, -5.0], "evidence": "hand: Opening in Rounded Tunnel (MMapper 60207): south of the Junction: \"A chilling murmur comes out of a large opening in the north wall\"", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1450601": {
+			"elevation": 0.0,
+			"local": {"at": [352.0, -192.0, -12.0], "evidence": "hand: Crypt Entrance (MMapper 60222): the Crypt Entrance, straight under the Ice Mound and 4.6 under its floor by height (three storeys by number: the cavern floor is the bottom of its storey's reach); the crypt east of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:14819651": {
+			"elevation": 0.0,
+			"local": {"at": [355.0, -189.0, -9.0], "evidence": "hand: A Huge Dislocated Cavern (MMapper 60214): east of that", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:14851374": {
+			"elevation": 0.0,
+			"local": {"at": [355.0, -188.0, -4.0], "evidence": "hand: Underground River (MMapper 60850): the Underground River, the way out under the Rocky Overhang: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:14852205": {
+			"boundaries": {"north": "none"},
+			"elevation": 7.6667,
+			"local": {"at": [351.0, -188.0, -1.0], "evidence": "hand: Pathway (MMapper 60192): west again (as today); \"The path ... curves to the south, but a deep and narrow chasm makes it unwise to continue in that direction\": the breach is the empty cell south of it, the Start beyond; no wall to the north (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:151169": {
+			"boundaries": {"north": "none"},
+			"elevation": -4.6,
+			"local": {"at": [351.0, -193.0, -5.0], "evidence": "hand: Junction in the Chasm Trail (MMapper 60833): the Junction, \"At the foot of the granite wall\": the void north, the maw south; no wall to the north (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:15287054": {
+			"elevation": 4.6,
+			"local": {"at": [357.0, -191.0, -3.0], "evidence": "hand: An Air Pocket (MMapper 60846): An Air Pocket: three cells south of the corridor it is surfaced from and a storey over it, and under the Dark Cavern's rear, a cell north-east of straight under", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:15398628": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": 9.2,
+			"local": {"at": [353.0, -188.0, -1.0], "evidence": "hand: Top of the Chasm (MMapper 60190): the Top of the Chasm, on the rim (cell and storey as today); the void under its south side; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:15404333": {
+			"elevation": -4.6,
+			"local": {"at": [350.0, -194.0, -5.0], "evidence": "hand: Rounded Tunnel (MMapper 60830): west of the opening: \"a flat segment of a circular tunnel\"", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1605287": {
+			"elevation": 7.6667,
+			"local": {"at": [350.0, -188.0, -1.0], "evidence": "hand: Entrance to a Small Cavern (MMapper 60193): west of the Pathway: \"to the west the entrance of a small natural cavern\" (as today)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:16444863": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -187.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 60183): north of 60184, under the Dark Lake: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:16551680": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": 7.6667,
+			"local": {"at": [352.0, -191.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60842): west of the corner, the void south of it (\"Far below ... the floor of the chasm is plainly visible\"); both its exits are steps now; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:16684235": {
+			"elevation": -9.2,
+			"local": {"at": [355.0, -192.0, -2.0], "evidence": "hand: Dark Cavern Junction (MMapper 60824): the junction east of the Dark Cavern", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:16687122": {
+			"boundaries": {"north": "none"},
+			"elevation": 4.6,
+			"local": {"at": [350.0, -191.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60839): \"the northwest corner of the chasm trail\", under the Overhang; \"To the east the trail slopes upwards\"; its four giant steps lead down south; no wall to the north (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1760975": {
+			"elevation": 4.6,
+			"local": {"at": [356.0, -191.0, -3.0], "evidence": "hand: Small Cavern (MMapper 61040): west of the air pocket", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:1919961": {
+			"elevation": -4.6,
+			"local": {"at": [354.0, -195.0, -5.0], "evidence": "hand: Small Circular Tunnel (MMapper 60210): the tunnel's east end", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2010589": {
+			"boundaries": {"east": "none", "north": "rock", "west": "none"},
+			"elevation": -6.1333,
+			"local": {"at": [353.0, -192.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60819): \"along the eastern wall\", the void west of it; the hole to the Dark Cavern in its floor. The last room of level 1: its north exit leads on into the rock, a level down; no wall to the east and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face); rock with the way as a gap in it to the north (`boundaries`): the one exit of the trail that leads to another storey, its far room a level down", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2163611": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -188.0, -4.0], "evidence": "hand: Underwater Corridor (MMapper 60848): under the corridor: cell and storey as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2408324": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -186.0, 0.0], "evidence": "hand: a fall (MMapper 60807): off the pass, east of 60178 and north of 60180: cell, storey and height as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2467937": {
+			"elevation": 0.0,
+			"local": {"at": [355.0, -187.0, 0.0], "evidence": "hand: Mountain Pass (MMapper 60179): west again: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2491122": {
+			"boundaries": {"east": "none", "west": "none"},
+			"climb": {"evidence": "hand: the way up to Chasm Trail (MMapper 60839) climbs the face between the two rooms, side by side: \"four steps have been dug into the solid granite floor ... greater in height than those that one of your stature would normally traverse\"", "origin": "hand", "rise": 6.1333},
+			"elevation": -1.5333,
+			"local": {"at": [350.0, -192.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60838): the platform at the foot of the steps (\"a few steps lead upwards to the north\"); the void east of it; no wall to the east and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2862251": {
+			"boundaries": {"east": "none", "south": "rock"},
+			"elevation": 9.2,
+			"local": {"at": [353.0, -191.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60843): \"the northeast corner of the chasm trail\", the first room of level 2, a step and a half under 60819 south of it (which stands a level up: the one compass exit of the trail that changes storey); no wall to the east (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face); rock with the way as a gap in it to the south (`boundaries`): the one exit of the trail that leads to another storey, its far room a level up", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2864603": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -188.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 60185): east of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:3074491": {
+			"elevation": 1.5333,
+			"local": {"at": [345.0, -192.0, -1.0], "evidence": "hand: Mossy Chamber (MMapper 60320): behind the moss door", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:3410657": {
+			"elevation": 7.6667,
+			"local": {"at": [350.0, -189.0, -1.0], "evidence": "hand: Small Cavern (MMapper 60194): south of its entrance (as today)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:3784832": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": 8.4333,
+			"local": {"at": [352.0, -188.0, -1.0], "evidence": "hand: Pathway (MMapper 60191): west of the Top: the Pathway (as today), the void under its south side; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:3809669": {
+			"boundaries": {"east": "none", "west": "none"},
+			"elevation": 6.1333,
+			"local": {"at": [351.0, -190.0, -1.0], "evidence": "hand: Start of the Chasm Trail (MMapper 60196): the Start, two cells south of the Pathway, the breach between (\"To the north a breach in the path is visible\"); the cell it has today. The void east of it (\"The bottom of the chasm is visible to the east\"); no wall to the east and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4016555": {
+			"elevation": 1.5333,
+			"local": {"at": [348.0, -193.0, -1.0], "evidence": "hand: Cavern (MMapper 60203): south of the opening's inner end", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4076730": {
+			"elevation": 0.0,
+			"local": {"at": [354.0, -189.0, -9.0], "evidence": "hand: A Dislocated Cavern (MMapper 60215): north of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4226750": {
+			"elevation": -4.6,
+			"local": {"at": [349.0, -194.0, -5.0], "evidence": "hand: Rounded Tunnel (MMapper 60206): the tunnel's west end, straight under the Tight Cavern Pit's slab (\"a conduit above\"), a level under it", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4742815": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -187.0, 0.0], "evidence": "hand: Craggy Crater (MMapper 60181): the Craggy Crater, over its lake: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4930059": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -189.0, -9.0], "evidence": "hand: A Dislocated Cavern (MMapper 60213): east again", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:4996670": {
+			"boundaries": {"east": "none", "north": "none", "south": "none"},
+			"elevation": -6.1333,
+			"local": {"at": [352.0, -193.0, -5.0], "evidence": "hand: Chasm Trail (MMapper 60834): \"cut a few yards into the southern wall\"; the last room of level 2, the way down to the Dry Stream; no wall to the north and east and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5115165": {
+			"elevation": 0.0,
+			"local": {"at": [357.0, -187.0, -1.0], "evidence": "hand: A Dark Lake (MMapper 60182): A Dark Lake, under the crater and over the flooded cavern it is dived from: cell, storey and height as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5174791": {
+			"boundaries": {"north": "none", "south": "none"},
+			"elevation": 6.1333,
+			"local": {"at": [352.0, -191.0, -9.0], "evidence": "hand: Chasm Trail (MMapper 60218): \"near the end of the trail, looking south ... the floor of the chasm several yards below\": the Ice Mound under its south side; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:529713": {
+			"boundaries": {"east": "none", "south": "none"},
+			"elevation": 4.6,
+			"local": {"at": [351.0, -191.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60197): \"bends sharply from north to west, avoiding the chasm to the east and south\": the void east of it and south of it; no wall to the east and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5335164": {
+			"elevation": 1.5333,
+			"local": {"at": [346.0, -192.0, -1.0], "evidence": "hand: Cavern (MMapper 60202): west again", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5378584": {
+			"elevation": 1.5333,
+			"local": {"at": [349.0, -193.0, -1.0], "evidence": "hand: Cavern (MMapper 60204): east of the south cavern, against the back of the trail's corner", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5640450": {
+			"elevation": 0.0,
+			"local": {"at": [358.0, -188.0, -3.0], "evidence": "hand: Underwater Corridor (MMapper 61022): the underwater corridor under the whirlpool: cell and storey as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:5733075": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -187.0, 0.0], "evidence": "hand: Mountain Pass (MMapper 60180): west of the crater: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:6309342": {
+			"elevation": -9.2,
+			"local": {"at": [354.0, -192.0, -2.0], "evidence": "hand: Dark Cavern (MMapper 60821): the Dark Cavern, a cell east of straight under the hole in 60819 and 7.67 under it: \"Some five yards up, through a hole in the ceiling, the chasm trail can be seen\". Not straight under: that cell is the shaft's east wall, and a room there would show through the void", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:640165": {
+			"elevation": 0.0,
+			"local": {"at": [358.0, -187.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 61020): east of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:6704734": {
+			"boundaries": {"east": "none", "south": "none", "west": "none"},
+			"elevation": 9.2,
+			"local": {"at": [353.0, -192.0, -9.0], "evidence": "hand: Dry Stream (MMapper 60236): the Dry Stream, the first room of level 3, under the first turn's east side: the way down from 60834 leads north-east to it (the spiral's sense; its text's \"southward\" is a slip, the user); no wall to the east and south and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:6734335": {
+			"elevation": -4.6,
+			"local": {"at": [353.0, -195.0, -5.0], "evidence": "hand: Circular Tunnel (MMapper 60209): east again", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:7122024": {
+			"boundaries": {"east": "none"},
+			"elevation": 7.6667,
+			"local": {"at": [353.0, -191.0, -9.0], "evidence": "hand: Frozen Waterfall (MMapper 60235): the Frozen Waterfall, north of it: \"water came crashing down the slope to the south\"; no wall to the east (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:8368279": {
+			"boundaries": {"south": "none", "west": "none"},
+			"climb": {"evidence": "hand: the way up to Chasm Trail (MMapper 60219) climbs the face between the two rooms, side by side: \"Looking down, you can see the floor of the cavern\"; \"where the chasm trail meets the cavern floor\"", "origin": "hand", "rise": 13.8},
+			"elevation": -9.2,
+			"local": {"at": [351.0, -192.0, -9.0], "evidence": "hand: Silhouettes on the Trail (MMapper 60220): Silhouettes on the Trail: \"where the chasm trail meets the cavern floor\", the void's west cell; no wall to the south and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:8582754": {
+			"elevation": 0.0,
+			"local": {"at": [356.0, -190.0, -9.0], "evidence": "hand: In the Crack (MMapper 60212): south of it: the foot of the crack (its head is the tunnel's, a level up: a cut)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:8612094": {
+			"elevation": 0.0,
+			"local": {"at": [358.0, -187.0, 0.0], "evidence": "hand: a fall (MMapper 60808): off the crater, east of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:8783311": {
+			"elevation": -4.6,
+			"local": {"at": [354.0, -194.0, -5.0], "evidence": "hand: In the Crack (MMapper 60211): north of it, behind the crack: the crack's head", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9049025": {
+			"boundaries": {"east": "none", "north": "none", "south": "none"},
+			"elevation": -9.2,
+			"local": {"at": [352.0, -192.0, -9.0], "evidence": "hand: Ice Mound (MMapper 60221): the Ice Mound, the void's east cell: Unqalome; no wall to the north and east and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9129782": {
+			"boundaries": {"east": "none"},
+			"elevation": 1.5333,
+			"local": {"at": [350.0, -192.0, -1.0], "evidence": "hand: Chasm Trail (MMapper 60199): \"the path runs along the western edge of the chasm\": the void east of it, the cavern opening west; no wall to the east (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9138563": {
+			"elevation": 9.2,
+			"local": {"at": [354.0, -188.0, -1.0], "evidence": "hand: Short Corridor (MMapper 60188): east of the Top, behind the granite door (cell and storey as today)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9211781": {
+			"elevation": 0.0,
+			"local": {"at": [354.0, -190.0, -9.0], "evidence": "hand: A Dislocated Cavern (MMapper 60216): the Dislocated Cavern 60218's crevice leads down into (\"At your feet a wide crevice forms a passage that leads into a crumbling cavern\"): 6.13 under it, two cells east and one north. Not the cell north of 60218 (the second design): that cell and the two north of it lie under the void east of the Start, and rooms there would show at its bottom", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9432134": {
+			"elevation": -4.6,
+			"local": {"at": [352.0, -195.0, -5.0], "evidence": "hand: Circular Tunnel (MMapper 60208): east of the confluence (\"a black hole in the ceiling high above\": the Sewage's, 9.2 over it by height)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9446370": {
+			"elevation": 0.0,
+			"local": {"at": [355.0, -186.0, 0.0], "evidence": "hand: Mountain Pass (MMapper 60178): north of it: as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9533089": {
+			"climb": {"evidence": "hand: the way up to Cavern (MMapper 60204) climbs the face between the two rooms, side by side: \"While it is possible to climb up, it will take a great deal of effort\"", "origin": "hand", "rise": 4.6},
+			"elevation": -3.0667,
+			"local": {"at": [349.0, -194.0, -1.0], "evidence": "hand: Tight Cavern Pit (MMapper 60205): the Tight Cavern Pit, south of the cavern it is climbed down from, a storey lower; its slab straight over the tunnel's west end, a level down", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9664924": {
+			"boundaries": {"north": "none", "west": "none"},
+			"elevation": 3.0667,
+			"local": {"at": [350.0, -191.0, -1.0], "evidence": "hand: Under an Overhang (MMapper 60198): Under an Overhang, west of the bend: \"dug into the western wall\"; the second turn's north-west corner lies under it; no wall to the north and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:9805699": {
+			"elevation": 0.0,
+			"local": {"at": [355.0, -188.0, -2.0], "evidence": "hand: Underwater Cavern (MMapper 60186): under the Underground Lake: cell and storey as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:990920": {
+			"elevation": 1.5333,
+			"local": {"at": [348.0, -191.0, -1.0], "evidence": "hand: Cavern (MMapper 60810): north of the opening's inner end", "origin": "hand", "space": "space:dunland"}
+		}
+	},
+	"schema": 4,
+	"spaces": {
+		"space:back-corridor": {
+			"floor": "rooms",
+			"front": "mume:1450601 east",
+			"note": "hand layout of the chasm of Unqalome, third design (the user, 2026-10-07: \"a counter clockwise downward spiral\"; on walking the first: \"it should look like a chasm. The rooms may be placed one above the other ... Use up&downs for the needed vertical distance, use rooms downslope for the distance as well\"; on the second: \"The exit west is not visible here\", \"there used to be a gap to the south\", \"the lower rooms are not rendered at all, when you stand high above\"). The crypt stands in its own rooms' cells, the Archway in the cell east of the Crypt Entrance, which is the side its exit names: the fit by a rectangle (LayoutPlacement.place()) centred the crypt's box of 3 by 4 cells on the door's row and so stood the Archway a row north of east",
+			"portals": {"mume:1450601 east": {"own": true}}
+		},
+		"space:dunland": {
+			"floor": "cave",
+			"front": "mume:7103648 south",
+			"name": "Dunland",
+			"note": "hand layout of the chasm of Unqalome, third design (the user, 2026-10-07: \"a counter clockwise downward spiral\"; on walking the first: \"it should look like a chasm. The rooms may be placed one above the other ... Use up&downs for the needed vertical distance, use rooms downslope for the distance as well\"; on the second: \"The exit west is not visible here\", \"there used to be a gap to the south\", \"the lower rooms are not rendered at all, when you stand high above\"). The 98 rooms of the found space, every one placed by hand (11 of them falls the game does not draw, 4 of which hold the void); its floor the cave's rock; the design: docs/tasks/place-readings/unqalome/DESIGN.md"
+		}
+	},
+	"terrain": {},
+	"world": "mume"
+}

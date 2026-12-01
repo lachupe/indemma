@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--warrior-mage--male--01",
+  "race": "man",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior-mage",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/man/warrior-mage/male-01.png"
+}

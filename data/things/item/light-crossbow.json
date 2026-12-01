@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain crossbow, straight dark wooden stock, short iron bow across the front, hemp string, a simple iron crank lever along the stock, small iron trigger underneath, no decoration, unloaded, side view from above, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "dull iron grey",
+    "pale hemp"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "good",
+     "damage": "average",
+     "material": [
+      "wood"
+     ],
+     "speed": "average",
+     "weight_words": "six pounds"
+    },
+    "description": "A simple crossbow, fashioned of timber with an iron bow. It is loaded with a simple crank-lever keeping the weapon fast and light, although somewhat limited in its firing power. It is currently not loaded.",
+    "identify": "wood missile weapon",
+    "key": "light crossbow",
+    "keywords": [
+     "crossbow",
+     "bow",
+     "light",
+     "fweapon"
+    ],
+    "names": [
+     "a light crossbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 267
+   },
+   "kit": "crossbow",
+   "look": "A plain crossbow with a straight timber stock and a short iron bow lashed across the front. A simple crank-lever is fitted along the stock for spanning the string, with a small trigger beneath. No decoration; the wood is oiled and lightly handled.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ed892b8b81df",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned of timber with an iron bow",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.6,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "It is a simple wooden crossbow with an iron bow and a crank-lever, which the stock crossbow kit shows well enough. Nothing is modelled for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:light-crossbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "light crossbow"
+ }
+}

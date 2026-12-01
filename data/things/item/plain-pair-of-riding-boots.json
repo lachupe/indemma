@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of tall knee-high riding boots of smooth dark brown leather, laced up the front with narrow tan leather strips, with thick heels and thin hard soles. Shown standing upright, side view, on a plain background.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These tall boots are made of smooth leather and reach to just below the knee.\nNarrow strips of well-tanned leather serve as laces according a good fit to\nthe wearer. Thick heels make them useful for holding their place in stirrups\nand the thin hard leather soles are lined on the inside with a slim\ncomfortable layer of animal skin.",
+    "flags": [
+     "Move cost -12%"
+    ],
+    "identify": "soft leather armour",
+    "key": "plain pair of riding boots",
+    "keywords": [
+     "boots",
+     "high",
+     "leather",
+     "rohir",
+     "riding",
+     "plain"
+    ],
+    "names": [
+     "a plain pair of riding boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "type": "Soft leather armour",
+    "weight": 107
+   },
+   "kit": "",
+   "look": "Tall boots of smooth leather reaching to just below the knee, with narrow leather laces up the front. They have thick heels for holding the stirrup and thin hard soles. Inside they are lined with a thin layer of animal skin.",
+   "material": [
+    "leather",
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29811279dd0c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These tall boots are made of smooth leather and reach to just below the knee.",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.28,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives the knee height, the leather laces, the thick heels and the lining. The keyword rohir marks them as Rohirrim riding gear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-pair-of-riding-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain pair of riding boots"
+ }
+}

@@ -1,0 +1,206 @@
+"""What grows in a natural cave, chosen room by room: stalagmites, stalactites, columns, flowstone, rubble and small stones.
+
+The walked part of a room stays free. Nothing stands on a walking line, an aisle beside it or where figures stand; what hangs over them ends
+above a head. Dug and finished rooms grow nothing. Where a way up or down stands is the game's to know (RoomLayout): it leaves out what touches one.
+A piece: {kind, x, z (the room's frame: east, south of its middle), y (over the room's floor: its foot, or its top if it hangs), yaw, scale, stretch}."""
+from __future__ import annotations
+
+import zlib
+from dataclasses import dataclass
+
+import numpy as np
+
+from bake.cave_shell import mesh
+from bake.cave_shell.field import segment
+from bake.cave_shell.query import STAND, WAY_HALF
+
+HEAD = 2.7            # units over the floor a hanging tip keeps above the walked part
+LEAST_TIP = 0.9       # and over any floor
+GRID = 0.5
+TAU = 2.0 * np.pi
+GAP = 0.35            # units between two pieces
+ROOF_LEAN = 2.0       # units a natural wall curls in by its top: what hangs keeps this far in
+WALL_BAND = (0.35, 1.1)
+SINK = 0.12           # how far a foot goes into the floor
+ROOF_SINK = 0.25      # how far a top goes into the ceiling
+COLUMN_STRETCH = (0.75, 1.5)
+FREE_PER_PIECE = {"passage": 32.0, "chamber": 18.0, "high": 14.0}
+SECTORS = 4           # a room's sides, which take its pieces in turn so that no side stays bare
+MOST = {"passage": 3, "chamber": 8, "high": 11}
+STONES = {"passage": 2, "chamber": 4, "high": 5}   # clumps of small stones, over the pieces
+NAMED_MORE, NAMED_LEAST = 3, 5   # how many more pieces a room whose text names dripstone grows, and the fewest it has
+APRON_CORE, APRON_REACH, APRON_RISE, APRON_MOST = 0.7, 2.2, 0.42, 0.5   # a piece's foot, of its radius; how far and high the floor swells round it
+
+
+@dataclass(frozen=True)
+class Kind:
+    name: str
+    place: str       # floor, ceiling, column, wall
+    radius: float
+    size: float      # height, or how far it hangs
+    aisle: float     # units it keeps off the walked part
+    least: tuple     # scale range
+    most: float
+    weights: tuple   # in a passage, a chamber, a high hall
+    wet: float = 1.0 # weight in a damp room
+
+
+KINDS = [
+    Kind("stalagmite_tall", "floor", 0.6, 3.0, 0.7, (0.55, 1.0), 1.0, (0.3, 1.2, 1.6)),
+    Kind("stalagmite_stout", "floor", 1.0, 2.0, 0.7, (0.6, 1.0), 1.0, (0.1, 1.0, 1.2)),
+    Kind("stalagmite_cluster", "floor", 1.4, 2.0, 0.7, (0.6, 1.0), 1.0, (0.1, 0.9, 1.1)),
+    Kind("stalagmite_broken", "floor", 1.1, 1.7, 0.7, (0.6, 1.0), 1.0, (0.1, 0.5, 0.6)),
+    Kind("stalagmite_nubs", "floor", 1.2, 0.35, 0.15, (0.6, 1.1), 1.1, (1.2, 1.2, 1.0), 1.3),
+    Kind("flowstone_mound", "floor", 1.5, 0.7, 0.2, (0.6, 1.0), 1.0, (0.2, 0.7, 0.8), 2.5),
+    Kind("rubble", "floor", 1.4, 1.5, 0.6, (0.45, 0.85), 1.0, (0.2, 0.4, 0.5), 0.6),
+    Kind("stalactite_slender", "ceiling", 0.35, 1.5, 0.0, (0.6, 1.1), 1.1, (1.5, 1.6, 1.4), 1.3),
+    Kind("stalactite_stout", "ceiling", 0.7, 1.4, 0.0, (0.6, 1.0), 1.0, (0.3, 0.8, 1.0)),
+    Kind("stalactite_long", "ceiling", 0.4, 2.6, 0.0, (0.6, 1.0), 1.0, (0.0, 0.5, 1.3), 1.3),
+    Kind("stalactite_cluster", "ceiling", 1.2, 1.6, 0.0, (0.6, 1.0), 1.0, (0.3, 1.0, 1.2), 1.3),
+    Kind("stalactite_curtain", "ceiling", 1.6, 1.6, 0.0, (0.6, 1.0), 1.0, (0.2, 0.6, 0.8), 2.5),
+    Kind("column_slender", "column", 0.7, 3.6, 0.9, (0.75, 1.0), 1.0, (0.0, 0.25, 0.6), 1.2),
+    Kind("column_massive", "column", 1.3, 4.0, 1.1, (0.8, 1.0), 1.0, (0.0, 0.05, 0.4)),
+    Kind("flowstone_wall", "wall", 1.6, 3.0, 0.4, (0.6, 1.0), 1.0, (0.1, 0.5, 0.7), 4.0),
+]
+STONE = Kind("stones", "floor", 0.8, 0.25, 0.1, (0.6, 1.2), 1.2, (0, 0, 0))
+INDEX = {k.name: i for i, k in enumerate(KINDS + [STONE])}
+
+
+def size_of(place, r):
+    if not r.chamber:
+        return 0
+    return 2 if mesh.room_height(place, r) >= mesh.HEIGHT["high"] or r.reach else 1
+
+
+class RoomGrid:
+    """A room's candidate points, with what each is: depth, distance off the walked part, floor and ceiling."""
+
+    def __init__(self, f, r):
+        (cx, cy), (hx, hy) = r.centre, r.half
+        xs = np.arange(cx - hx + GRID / 2, cx + hx, GRID)
+        ys = np.arange(cy - hy + GRID / 2, cy + hy, GRID)
+        self.X, self.Y = np.meshgrid(xs, ys)
+        self.depth = -f(self.X, self.Y)
+        off = np.full(self.X.shape, 1e9)
+        for ax, ay, bx, by in f.lines + f.secret_lines:
+            if min(ax, bx) > cx + hx + 8 or max(ax, bx) < cx - hx - 8 or min(ay, by) > cy + hy + 8 or max(ay, by) < cy - hy - 8:
+                continue
+            off = np.minimum(off, segment(self.X, self.Y, ax, ay, bx, by) - WAY_HALF)
+        for o in f.members:
+            off = np.minimum(off, np.hypot(self.X - o.centre[0], self.Y - o.centre[1]) - STAND)
+        self.off = off
+        self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
+        base = mesh.heights(f, self.X, self.Y)[1]
+        self.roof = mesh.roof_field(self.X, self.Y, -self.depth, base, f.blended(self.X, self.Y, "soft"), mesh.SEED) - r.floor
+        e = 0.1
+        gx, gy = -f(self.X + e, self.Y) + f(self.X - e, self.Y), -f(self.X, self.Y + e) + f(self.X, self.Y - e)
+        size = np.maximum(np.hypot(gx, gy), 1e-9)
+        self.fx, self.fy = gx / size, gy / size
+
+
+def allowed(g, k, scale):
+    """Where `k` at `scale` may stand in the room."""
+    radius = k.radius * scale
+    if k.place == "wall":
+        return (g.depth >= WALL_BAND[0]) & (g.depth <= WALL_BAND[1]) & (g.off >= radius + k.aisle) & (g.roof - g.floor >= k.size * scale + 0.3)
+    if k.place == "floor":
+        return (g.depth >= radius * 0.7 + 0.12 * k.size * scale) & (g.off >= radius + k.aisle)
+    if k.place == "column":
+        tall = g.roof - g.floor + SINK + ROOF_SINK
+        fit = tall / (k.size * scale)
+        return (g.depth >= radius + ROOF_LEAN * 0.5) & (g.off >= radius + k.aisle) & (fit >= COLUMN_STRETCH[0]) & (fit <= COLUMN_STRETCH[1])
+    tip = g.roof + ROOF_SINK - k.size * scale
+    return (g.depth >= radius + ROOF_LEAN) & (tip - g.floor >= LEAST_TIP) & ((g.off >= radius) | (tip - g.floor >= HEAD))
+
+
+def piece(g, r, k, at, scale, rng):
+    (cx, cy) = r.centre
+    x, y = float(g.X[at]), float(g.Y[at])
+    yaw = float(rng.uniform(0.0, TAU))
+    stretch = 1.0
+    if k.place == "wall":
+        yaw = float(np.arctan2(g.fx[at], -g.fy[at]))
+    elif k.name == "stalactite_curtain":
+        yaw = float(np.arctan2(g.fx[at], -g.fy[at]))
+    if k.place == "ceiling":
+        height = float(g.roof[at]) + ROOF_SINK
+    else:
+        height = float(g.floor[at]) - SINK
+    if k.place == "column":
+        stretch = (float(g.roof[at]) + ROOF_SINK - height) / (k.size * scale)
+    return {"kind": k.name, "x": round(x - cx, 3), "z": round(cy - y, 3), "y": round(height, 3),
+            "yaw": round(yaw % TAU, 3), "scale": round(scale, 3), "stretch": round(stretch, 3)}
+
+
+def plan_room(f, r):
+    """The pieces of room `r`, the same on every bake."""
+    if r.owner != "natural" or r.wet:
+        return []
+    g = RoomGrid(f, r)
+    rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))
+    which = size_of(f.place, r)
+    label = ("passage", "chamber", "high")[which]
+    free = float(((g.depth > 0.4) & (g.off > 0.5)).sum()) * GRID * GRID
+    # A room grown past one cell (tools/cavern_space.py) keeps a one-cell room's density, not its count: every cap times its area in
+    # cells (the user, 2026-11-24: "a few ... then its scale 1/factor * the normal number"), each piece at its normal size.
+    area = max(1, round(r.width * r.height))
+    count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
+    if r.named_growth:     # its text speaks of them: they are what the room is
+        count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
+    weights = np.array([k.weights[which] * (k.wet if r.tone == "damp" else 1.0) for k in KINDS], float)
+    taken, out = [], []
+    bearing = np.floor((np.arctan2(g.Y - r.centre[1], g.X - r.centre[0]) + np.pi + rng.uniform(0.0, TAU)) / TAU * SECTORS).astype(int) % SECTORS
+    turn = [int(rng.integers(SECTORS))]
+
+    def place_one(k, scale):
+        keep = allowed(g, k, scale)
+        side = keep & (bearing == turn[0] % SECTORS)
+        keep = side if side.any() else keep
+        radius = k.radius * scale
+        for x, y, other in taken:
+            keep = keep & (np.hypot(g.X - x, g.Y - y) >= radius + other + GAP)
+        if not keep.any():
+            return False
+        # Formations gather toward the walls and by each other, not evenly over the floor.
+        score = rng.random(g.X.shape) - np.clip(g.depth, 0.0, 8.0) * 0.09
+        for x, y, other in taken:
+            score += 0.35 * np.exp(-((np.hypot(g.X - x, g.Y - y) - radius - other) / 2.5) ** 2)
+        at = np.unravel_index(np.argmax(np.where(keep, score, -1e9)), g.X.shape)
+        out.append(piece(g, r, k, at, scale, rng))
+        taken.append((float(g.X[at]), float(g.Y[at]), radius if k.place != "ceiling" else radius * 0.6))
+        turn[0] += 1
+        return True
+
+    for _ in range(count):
+        for _try in range(4):
+            if weights.sum() <= 0:
+                break
+            i = int(rng.choice(len(KINDS), p=weights / weights.sum()))
+            k = KINDS[i]
+            if place_one(k, float(rng.uniform(k.least[0], k.most))):
+                if k.place in ("column", "wall") or k.name == "stalactite_curtain":
+                    weights[i] *= 0.25     # one such is a feature of the room, three a pattern
+                break
+            weights[i] = 0.0
+    for _ in range(STONES[label] * area if free > 12.0 else 0):
+        place_one(STONE, float(rng.uniform(STONE.least[0], STONE.most)))
+    return out
+
+
+def plan(f):
+    """{room id: its pieces} of a storey."""
+    return {r.id: plan_room(f, r) for r in f.members}
+
+
+def aprons(f, plans):
+    """The floor's build-up round what stands on it (aprons.py), from the rooms' pieces. Small stones lie on the ground and raise none."""
+    kinds = {k.name: k for k in KINDS}
+    out = []
+    for r in f.members:
+        for p in plans.get(r.id, ()):
+            k = kinds.get(p["kind"])
+            if k is None or k.place not in ("floor", "column"):
+                continue
+            core = k.radius * p["scale"] * APRON_CORE
+            out.append((r.centre[0] + p["x"], r.centre[1] - p["z"], core * APRON_REACH + 0.5, min(APRON_MOST, core * APRON_RISE + 0.06), core))
+    return out

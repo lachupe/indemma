@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Scarred veteran orc warrior, full body, neutral A-pose, plain background. Squat, broad and crooked, with long arms, sallow grey-green skin, a heavy jaw and tusked teeth. Crude riveted black iron plates over dark leather, an iron helm with a nasal guard, spiked leather bracers. Broad curved scimitar in one hand, short knotted leather lash in the other. Dull iron, dark brown, muted tones, low-poly, one material per part.",
+   "build": "stocky",
+   "carries": [
+    "curved scimitar",
+    "knotted lash"
+   ],
+   "clips": [
+    "attack_slash",
+    "taunt"
+   ],
+   "colours": [
+    "dull black iron",
+    "dark leather brown",
+    "sallow green-grey skin",
+    "old blood red-brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "line:an orkish master-warrior torments his recruits here",
+    "names": [],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Goblin_Warrior.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orkish master-warrior torments his recruits here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "Today's goblin warrior body, made larger and harder: a scarred veteran orc with a thick neck and long arms. He wears overlapping plates of crude black iron over leather, an iron helm with a nasal guard, and spiked bracers. He holds a broad curved scimitar in one hand and a short knotted lash in the other, and stands like a drillmaster, leaning in to bully.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c100279487fa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orkish master-warrior torments his recruits",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The goblin warrior body fits an orc fighter in the Chamber of Combat. A master who torments recruits should be bulkier, better armoured and carry a lash."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-orkish-master-warrior-torments-his-recruits-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an orkish master-warrior torments his recruits here"
+ }
+}

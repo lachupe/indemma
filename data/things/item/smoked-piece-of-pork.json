@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick slab of smoked pork lying flat, firm glossy dark tan rind on top, a thick pale cream fat layer beneath, cut face showing pinkish-brown lean in bands with fat, no bone, plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "pinkish brown",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of pork",
+    "keywords": [
+     "meat",
+     "smoked",
+     "boar-meat",
+     "pork"
+    ],
+    "names": [
+     "a smoked piece of pork"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A thick slab of smoked pork with a broad layer of fat beneath a dark tan smoked rind. The surface is firm and slightly glossy. The cut face shows pink-brown lean in bands with pale fat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5736bde75c8c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a smoked cut with a dark tan surface. Pork from boar suggests a fatty, bacon-like slab; it is pack food with its own small model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-pork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of pork"
+ }
+}

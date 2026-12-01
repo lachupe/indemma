@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved shirt of coarse dark grey-black wool, loose and shapeless, laid flat, front view, plain background. Frayed cuffs and ragged hem, thin worn weave, dull brown stains and dried crusty spots across the chest and front. Matte cloth, no pattern, no buttons.",
+   "category": "clothing",
+   "colours": [
+    "charcoal black",
+    "faded grey",
+    "dull brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who wore it. Orc or troll ownership is possible but not stated, so culture is left as common."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "neglected",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a very worn shirt but its previous owner has not done much to increase its appeal. Dried saliva is mingled with brown stains, while small pieces of meat seem to have stuck to the weave, allowing an examination of the previous meals eaten by the wearer.",
+    "identify": "clothing",
+    "key": "stained dark shirt",
+    "keywords": [
+     "shirt",
+     "faded",
+     "stained",
+     "dark",
+     "black"
+    ],
+    "names": [
+     "a stained dark shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved shirt of coarse dark woven cloth, loose and shapeless, falling to the hips. The weave is thin and frayed at the cuffs and hem. Dull brown blotches and dried crusts streak the chest and front.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "639f059deb6f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dried saliva is mingled with brown stains",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a very worn, filthy shirt and the keywords call it dark and black. No weapon kit applies, so it needs a simple garment model with stains in the texture."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stained-dark-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stained dark shirt"
+ }
+}

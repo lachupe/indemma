@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Big heavy orc captain, thick neck, scarred swart skin, black iron helmet with a cheek guard, mail shirt under crude iron plates, dark leather, dull red rag at the belt, broad heavy scimitar and coiled whip, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "broad scimitar",
+    "whip"
+   ],
+   "clips": [
+    "attack_slash",
+    "shout"
+   ],
+   "colours": [
+    "swart grey",
+    "black iron",
+    "dark leather",
+    "dull red rag"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "very strong orkish leader",
+    "names": [
+     "A very strong orkish leader"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Basic_Goblin.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A very strong orkish leader is here on patrol."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ettenmoors",
+     "the Misty Mountains",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A big, thick-necked orc captain, heavier than his troop, with swart scarred skin. He wears a black iron helm, mail and plate, and carries a heavy broad-bladed scimitar and a whip. Swap the goblin body for the heaviest pack orc and give it better iron.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "430630bd5445",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A very strong orkish leader is here on patrol.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Very strong and leading patrols, he is no goblin; a heavier orc pack body fits him better."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:very-strong-orkish-leader",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/very-strong-orkish-leader-model",
+   "sha256": "6a7a7c4a44555e5dd011c1b79336aa52f03e8838301b845e90214a604c76365f",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "very strong orkish leader"
+ }
+}

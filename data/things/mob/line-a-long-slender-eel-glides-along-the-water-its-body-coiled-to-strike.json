@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "eel",
+   "basis": "stated",
+   "brief": "long slender freshwater eel, smooth olive brown back fading to dull yellow belly, narrow head with small mouth, continuous low dorsal fin to the tail, body curved in an S-coil, side view, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite",
+    "coil"
+   ],
+   "colours": [
+    "olive brown",
+    "murky green",
+    "dull yellow",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its length is not given; about 1 m long is assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "line:a long slender eel glides along the water, its body coiled to strike",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A long slender eel glides along the water, its body coiled to strike."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Rohan",
+     "Southern Mirkwood",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A long, slender river eel with smooth slimy skin, dark olive-brown on top fading to a dull yellowish belly. It has a narrow head with a small mouth and a low fin running along its back to the tail. It swims with sinuous coils and draws back into an S-curve before it strikes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c63c3efe6ae9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long slender eel glides along the water, its body coiled to strike.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client only has a fish silhouette. An eel's long coiling body needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-long-slender-eel-glides-along-the-water-its-body-coiled-to-strike",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-a-long-slender-eel-glides-along-the-water-its-body-coiled-to-strike-model",
+   "sha256": "48104cbe7fb052b7704907d3a405ea74bbde7c625316f8442f08a766dbdd3bf2",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a long slender eel glides along the water, its body coiled to strike"
+ }
+}

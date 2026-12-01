@@ -1,0 +1,480 @@
+{
+	"name": "mapedit-1107-greenway",
+	"who": "the user, 2026-11-07 (MAPEDIT batch A, Greenway)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				212.0,
+				-118.0,
+				216.0,
+				-114.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				200.0,
+				-119.0,
+				204.0,
+				-115.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				212.0,
+				-107.0,
+				214.0,
+				-105.0
+			]
+		},
+		{
+			"frame": "space:overgrown-cart-path",
+			"box": [
+				205.0,
+				-95.0,
+				208.0,
+				-93.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:121484",
+			"frame": "",
+			"evidence": "MAPEDIT.371 (the user, 2026-11-07: \"dune?? this room claims to be a dune slack?\"; answered \"Yes, dunes\"): Thistle-covered Dune Slack 121484 (words: \"Inside the dune slack ... harsh winds and shifting sands ... the pale landscape ... a babbling brook\") is drawn with a sandy floor and sand cover in patches among its thistles, as a dune slack reads, not heather moor like its thistle-patch neighbours. Only this room's words say dune; the low grassy hummocks need landform (the Greenway landform trial). Fields: ground_cover and materials.floor. Undo: drop this line (spec mapedit-1107-greenway)",
+			"fields": {
+				"ground_cover": {
+					"kind": "sand",
+					"amount": "patches",
+					"family": "dust",
+					"origin": "hand",
+					"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape"
+				},
+				"materials": {
+					"floor": "sand",
+					"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape"
+				}
+			}
+		},
+		{
+			"room": "map:121461",
+			"frame": "",
+			"at": [
+				209.0,
+				-114.0,
+				0.0
+			],
+			"was": [
+				202.0,
+				-117.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.365 follow-up (the user, 2026-11-07: \"this and norther rooms are an instance, actually a tree\"): In a Thistle Patch 121461 (\"a deep, muddy hole ... a dark, putrid, and stagnant pond\"), whose only way is north to 120843 (209,-113), stands in the cell south of it, freed by the tree instance; MMapper has it at (202,-117), seven cells west"
+		},
+		{
+			"room": "map:120504",
+			"frame": "",
+			"fields": {
+				"suppress": [
+					"house"
+				]
+			},
+			"evidence": "MAPEDIT.520 (the user, 2026-11-07: \"the buildings to the east is the village, we have it. remove the cottages\"): the two frontage cottages the reading \"some decrepit buildings\" put east of Greenway 120504 are taken out (kind house suppressed in the room); the ruined village's model stands there to the south-east Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		{
+			"room": "map:120664",
+			"frame": "space:overgrown-cart-path",
+			"fields": {
+				"suppress": [
+					"windmill"
+				]
+			},
+			"evidence": "MAPEDIT.522 (the user, 2026-11-07: \"the mill is still in the SW corner of the room, and erast is till just a buildinmg\"): the windmill prop the words \"a broken windmill\" put to the east of Overgrown Cart Path 120664 (drawn in its SW corner) is taken out (kind windmill suppressed in the room); the windmill model stands in the east cell Undo: drop this line (spec mapedit-1107-greenway)"
+		}
+	],
+	"spaces": {
+		"space:deep-damp-cave-in-a-hillside": {
+			"display": "instance",
+			"origin": "hand",
+			"icon": "stair",
+			"front": "map:118020 down",
+			"add": [
+				"map:118026"
+			],
+			"evidence": "MAPEDIT.346 (the user, 2026-11-07: \"make this room part of the instance east\"): A Terrace on the Side of the Down 118026 (its only ways: up to the hilltop 118020, and the cave opening in the cliff east) joins Deep, Damp Cave in a Hillside 118027 as one instance, entered by the way down from the hilltop room; the terrace is no space of its own any more. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:a-terrace-on-the-side-of-the-down": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.346 (the user, 2026-11-07: \"make this room part of the instance east\"): the terrace's own one-room stair space is turned down: its room is a room of the cave instance (space:deep-damp-cave-in-a-hillside). Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:sandy-cave": {
+			"display": "instance",
+			"origin": "hand",
+			"icon": "cave",
+			"front": "map:110373 north",
+			"portals": {
+				"map:110373 north": {
+					"at": [
+						223.0,
+						-84.75
+					],
+					"size": [
+						1.0,
+						0.5
+					],
+					"facing": 180.0,
+					"evidence": "MAPEDIT.347 (the user, 2026-11-07: \"yet again, there is exit north. It is an instance, but on the map I see a whole room space to the north and only then there is an entrance on the cliff side\"): the cave's mouth stands in the cliff on the north side of Curving Valley 110373 (its north exit is a hidden door), no room away. Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"evidence": "MAPEDIT.347 (the user, 2026-11-07: \"yet again, there is exit north. It is an instance, but on the map I see a whole room space to the north and only then there is an entrance on the cliff side\"): Sandy Cave 110401 and Damp Cavern 110402 are an instance entered north from Curving Valley 110373, drawn as an instance instead of a block of room cells one cell north; the door sits on the valley's own cliff side. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:expansive-farmhouse": {
+			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+			"portals": {
+				"map:120584 east": {
+					"at": [
+						215.2,
+						-105.0
+					],
+					"size": [
+						0.6,
+						1.0
+					],
+					"facing": 270.0,
+					"evidence": "MAPEDIT.518 (the user, 2026-11-07: \"turns out this room is taken in the world and the icon for the village has to me placed west and squeezed in\"): South Downs 120595 (216,-105) is a room of the world, so the farm's model no longer stands over it: it is squeezed into the east half of Hills before a Gate 120584 (214.9 to 215.5), 0.6 wide, west of 120595. Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"name": "Expansive Farmhouse",
+			"family": "village",
+			"frame": {
+				"base": [
+					224,
+					-105,
+					0
+				]
+			},
+			"parent": "",
+			"number": 1444,
+			"rooms": [
+				"mume:8195463",
+				"mume:10809033",
+				"mume:13975539",
+				"mume:4584321",
+				"mume:3349146"
+			],
+			"display": "instance",
+			"origin": "hand",
+			"icon": "village",
+			"front": "map:120584 east",
+			"evidence": "MAPEDIT.351 (the user, 2026-11-07: \"this is not a multistorey house to the east, but a farm with some hose and some outside rooms\"): the farm east of Hills before a Gate 120584 (pasture, wheat fields, vineyard, barn, farmhouse) is drawn as a small farm village outside, not one multistorey house; a farmstead model is wanted (model request). Undo: drop this line (spec mapedit-1107-greenway)",
+			"footing": "draped"
+		},
+		"space:cosy-farmhouse": {
+			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+			"name": "Cosy Farmhouse",
+			"family": "village",
+			"frame": {
+				"base": [
+					201,
+					-120,
+					0
+				]
+			},
+			"parent": "",
+			"number": 1438,
+			"rooms": [
+				"mume:6937923",
+				"mume:12150025",
+				"mume:16141522",
+				"mume:713795"
+			],
+			"display": "instance",
+			"origin": "hand",
+			"icon": "village",
+			"front": "map:120878 west",
+			"portals": {
+				"map:120878 west": {
+					"at": [
+						203.5,
+						-120.0
+					],
+					"size": [
+						1.1,
+						1.0
+					],
+					"facing": 90.0,
+					"evidence": "MAPEDIT.375 (the user, 2026-11-07: \"there is a farm to the west, but the entrance is a cottage again and it stands right in the middle of the room\"): the farm's way in stands on the west edge of Field near a Farm 120878, not in the middle of the room, and is drawn as a small farm, not a cottage. Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"evidence": "MAPEDIT.375 (the user, 2026-11-07: \"there is a farm to the west, but the entrance is a cottage again and it stands right in the middle of the room\"): Cosy Farmhouse (garden, barn, farmhouse, kitchen) drawn as a small farm village at the field's west edge. Undo: drop this line (spec mapedit-1107-greenway)",
+			"footing": "draped"
+		},
+		"space:overgrown-cart-path": {
+			"model": "res://assets/props/meshy-mapedits/Village_Small_Cluster_Mannish.glb",
+			"portals": {
+				"map:120663 south": {
+					"at": [
+						210.0,
+						-101.15
+					],
+					"size": [
+						1.2,
+						0.7
+					],
+					"facing": 0.0,
+					"evidence": "MAPEDIT.521 (the user, 2026-11-07: \"this room is to half covered by the village icon, which is not correct\"): the small village model covered half of Sloping Hills 120455 (210,-102); it now stands inside Secluded Hills 120663's own south half, 1.2 wide, 0.7 deep (y -101.5 to -100.8), clear of 120455. Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"display": "instance",
+			"origin": "hand",
+			"icon": "village",
+			"front": "map:120663 south",
+			"evidence": "MAPEDIT.362 (the user, 2026-11-07: \"and again, to the south ius not a cottage, but a small village or city like settlement\"): Overgrown Cart Path (25 rooms: the cart path, farmyard, tent, stable, barn, porch and windmill) is one instance entered south from Secluded Hills 9744613, drawn as a small village outside (a settlement model is wanted, model request); MAPEDIT.357-361 below put the nested houses' rooms into it. Undo: drop this line (spec mapedit-1107-greenway)",
+			"footing": "draped"
+		},
+		"space:enclosed-front-porch": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.357 (the user, 2026-11-07: \"this room, room s and room d must be part of the same instance that is east of here. The rooms may then be moved 1s\"): Enclosed Front Porch 120681 and its two rooms are rooms of the Overgrown Cart Path instance, not a nested house; they stand where the instance's own layout puts them. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:well-kept-stable-2": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.358 (the user, 2026-11-07: \"this room and then W W S rooms (3) should be also part of the same instance and placed correctly\"): Well Kept Stable 120674 and its three rooms are rooms of the Overgrown Cart Path instance, not a nested house. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:long-canvas-tent": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.359 (the user, 2026-11-07: \"this room also, must be part of the instance\"): Long Canvas Tent 120684 and its two rooms are rooms of the Overgrown Cart Path instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:sturdy-barn": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.360 (the user, 2026-11-07: \"this room also, must be part of the instance\"): Sturdy Barn 120667 and its two rooms are rooms of the Overgrown Cart Path instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:broken-windmill": {
+			"state": "accepted",
+			"display": "instance",
+			"origin": "hand",
+			"icon": "hut",
+			"front": "map:120664 east",
+			"model": "res://assets/props/meshy-mapedits/Windmill_Post_Mill_Broken.glb",
+			"footing": "draped",
+			"portals": {
+				"map:120664 east": {
+					"at": [
+						207.0,
+						-94.0
+					],
+					"size": [
+						1.0,
+						1.0
+					],
+					"facing": 270.0,
+					"evidence": "MAPEDIT.522 (the user, 2026-11-07: \"the mill is still in the SW corner of the room, and erast is till just a buildinmg\"): the broken windmill (post mill model) stands in the cell east of Overgrown Cart Path 120664 as the instance of its two rooms, wide gap facing the room; the mill prop in the room's SW corner is taken out (rooms line). Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"evidence": "MAPEDIT.522 (the user, 2026-11-07: \"the mill is still in the SW corner of the room, and erast is till just a buildinmg\"): Broken Windmill (the two rooms east of Overgrown Cart Path 120664) is an instance again, with the windmill model, nested in the village instance; MAPEDIT.361 had put its rooms into the village as plain rooms. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:cluttered-tomb": {
+			"origin": "hand",
+			"stairwell_model": "res://assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb",
+			"portals": {
+				"map:120738 west": {
+					"at": [
+						202.2,
+						-108.0
+					],
+					"size": [
+						1.15,
+						1.1
+					],
+					"facing": 90.0,
+					"evidence": "MAPEDIT.363 (the user, 2026-11-07: \"we need some temple model to the west\"): the ancient stone temple stands west of In Front of an Ancient Temple 120738, its doorless entrance facing the room; the cluttered tomb is an instance with two ways in: the temple here (Entrance of an Ancient Temple 120745 is its first room) and, as its front, the ruined catacomb entrance at 120769 down (a stairwell_model draws only at the front way, so the temple is the second way). Undo: drop this line (spec mapedit-1107-greenway)",
+					"icon": "tower",
+					"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
+				}
+			},
+			"evidence": "MAPEDIT.363 (the user, 2026-11-07: \"we need some temple model to the west\"): the Cluttered Tomb (16 rooms from Entrance of an Ancient Temple 120745) is an instance whose front stays the ruined catacomb entrance at 120769 down; the temple model stands at its second way, west of 120738 (a stairwell_model draws only at the front, and the catacomb smoke test checks it there). Undo: drop this line (spec mapedit-1107-greenway)",
+			"display": "instance"
+		},
+		"space:entrance-to-the-ruins": {
+			"model": "res://assets/props/meshy-mapedits/Ruined_Village_Mannish.glb",
+			"display": "instance",
+			"origin": "hand",
+			"icon": "village",
+			"front": "map:120597 south",
+			"portals": {
+				"map:120597 south": {
+					"at": [
+						214.0,
+						-107.0
+					],
+					"size": [
+						1.6,
+						1.6
+					],
+					"facing": 0.0,
+					"evidence": "MAPEDIT.353 (the user, 2026-11-07: \"the entrance to the south is again very distance, like a room away and yet it also just stands there almost in the open.\"): the ruins' way in stands on the south side of Field in Front of the Ruins 120597, where its words put the crumbling buildings, not a room away. Undo: drop this line (spec mapedit-1107-greenway)"
+				}
+			},
+			"evidence": "MAPEDIT.354 (the user, 2026-11-07: \"and turns out its some ruins of some village or even town\"): the 18 rooms from Entrance to the Ruins 120599 (a walled, abandoned town) are one instance drawn as the ruins of a village or town (a ruined settlement model is wanted, model request). Undo: drop this line (spec mapedit-1107-greenway)",
+			"footing": "draped"
+		},
+		"space:within-a-massive-hornet-nest": {
+			"stairwell_model": "res://assets/props/meshy-mapedits/Hornet_Nest_Massive.glb",
+			"display": "instance",
+			"origin": "hand",
+			"icon": "hut",
+			"front": "map:120492 up",
+			"evidence": "MAPEDIT.356 (the user, 2026-11-07: \"this seems to be a massive nest, not a watchtower\"): Within a Massive Hornet Nest 121787, climbed from the tree 120492, is an instance entered up the tree, drawn as a hut in the branches and no watchtower; a hornet nest model is wanted (model request). Undo: drop this line (spec mapedit-1107-greenway) Acceptance 2026-11-15 (\"Still a watchtower\"): the way up the tree is a vertical way, which draws a stair head (a stone stub with a timber lid) and never a space model, so the nest model is now the hand's stairwell_model (as the catacomb entrance over a way down): the massive hornet nest stands in the tree at the way up, where the stub stood. Undo: drop stairwell_model from this entry (spec mapedit-1107-greenway)",
+			"footing": "draped"
+		},
+		"space:earthen-barrow": {
+			"display": "instance",
+			"origin": "hand",
+			"front": "map:120832 west",
+			"evidence": "MAPEDIT.364 (the user, 2026-11-07: \"make this two rooms and instance\"): Earthen Barrow 122736 and Dry Earthy Hollow 122752 are one instance entered west by the hidden door from Trail near a Short Log Structure 120832, drawn as an instance, not displaced into the world. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:simple-earthen-dugout": {
+			"name": "Simple Earthen Dugout",
+			"rooms": [
+				"map:123182"
+			],
+			"display": "instance",
+			"family": "cave",
+			"icon": "door",
+			"origin": "hand",
+			"front": "map:120996 down",
+			"evidence": "MAPEDIT.381 (the user, 2026-11-07: \"should be an instance\"): Simple Earthen Dugout 123182 (a packed-earth dwelling under a hidden door below Bushy Ledge 120996) is an instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:tunnel-end": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.367 (the user, 2026-11-07: \"should be an instance\"): Tunnel End 122277 and its twelve rooms (a man-made tunnel, ladder to a trap door under the Ruined Building 120809) are one instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:musty-tunnel": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.370 (the user, 2026-11-07: \"should be an instance\"): Musty Tunnel 121488 and its second room are one instance below the Rim of a Plateau. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:burial-chamber": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.372 (the user, 2026-11-07: \"should be an instance\"): Burial Chamber 122735 under Withered Hill is an instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:sandstone-tunnel": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.374 (the user, 2026-11-07: \"should be an instance\"): Sandstone Tunnel 123127 and its five rooms, entered down from Desolate Field, are one instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:crumbling-hallway": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.376 (the user, 2026-11-07: \"should be an instance\"): Crumbling Hallway 120947 and its second room, down from the Crumbling Ruins, are one instance. Undo: drop this line (spec mapedit-1107-greenway)",
+			"stairwell_model": "res://assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb"
+		},
+		"space:slate-tunnel": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.377 (the user, 2026-11-07: \"should be an instance\"): Slate Tunnel 122946 and its second room, down from Tall Grass below a Ledge, are one instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:low-tunnel": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.378 (the user, 2026-11-07: \"should be an instance\"): Low Tunnel 122978 and its four rooms, down from Ruined Wagon below a Ledge, are one instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:jagged-crevice": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.379 (the user, 2026-11-07: \"should be an instance\"): Jagged Crevice 121448, a narrow crevice carved into the ridge above the Greenway, is an instance drawn as a cave mouth. Undo: drop this line (spec mapedit-1107-greenway)",
+			"icon": "cave"
+		},
+		"space:inside-an-earthy-hole": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.380 (the user, 2026-11-07: \"should be an instance\"): Inside an Earthy Hole 122683, an animal den, is an instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:cramped-cave": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.383 (the user, 2026-11-07: \"should be an instance\"): Cramped Cave 122639, a root-covered earth cave under the hillside, is an instance drawn as a cave mouth. Undo: drop this line (spec mapedit-1107-greenway)",
+			"icon": "cave"
+		},
+		"space:underground-river": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.384 (the user, 2026-11-07: \"this is for sure an instance\"): Dank Tunnel 121044 and the whole underground river place (53 rooms, down from End of a Gully) are one instance. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:small-cave-9": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.385 (the user, 2026-11-07: \"this is for sure an instance\"): Small Cave 120921, a cave with its inhabitant's bones, is an instance drawn as a cave mouth. Undo: drop this line (spec mapedit-1107-greenway)",
+			"icon": "cave"
+		},
+		"space:inside-a-rotten-tree": {
+			"name": "Inside a Tree",
+			"rooms": [
+				"map:121459",
+				"map:121460"
+			],
+			"display": "instance",
+			"family": "cave",
+			"icon": "door",
+			"origin": "hand",
+			"front": "map:121458 north",
+			"evidence": "MAPEDIT.365 (the user, 2026-11-07: \"this and norther rooms are an instance, actually a tree\"): Inside a Tree 121459 and Hole in a Tree 121460 (the hollow trunk and its nest, door north of Stand of Trees 121458) are one instance, drawn as a door in the decayed tree. Undo: drop this line (spec mapedit-1107-greenway)"
+		},
+		"space:in-a-thistle-patch": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.365 follow-up (the user, 2026-11-07: \"this and norther rooms are an instance, actually a tree\"): In a Thistle Patch 121461 (the pond hole, south of 120843) is drawn as a displaced one-room stand beside 120843 because the tree room 121459 holds the cell south of 120843 (209,-114), where MMapper puts both; with the tree an instance that cell is the pond room's, so its stand space is turned down. Undo: drop this line (spec mapedit-1107-greenway)"
+		}
+	},
+	"watch": [
+		120595,
+		120455,
+		120584,
+		120663,
+		120665,
+		120738,
+		120745,
+		121458,
+		120843,
+		121459,
+		121460,
+		121484,
+		120492,
+		120878,
+		120597,
+		110373,
+		118020,
+		123182,
+		120996,
+		118026,
+		118027,
+		118020,
+		110373,
+		110401,
+		110402,
+		120597,
+		120599,
+		120504,
+		120469,
+		120492,
+		121787,
+		120664,
+		120681,
+		120674,
+		120684,
+		120667,
+		122736,
+		122752,
+		120996,
+		123182,
+		120878
+	]
+}

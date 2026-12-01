@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A tall weathered man with grey eyes, in a moss-green hood, a grey wool cloak, a black shirt, green trousers, a grey leather belt and dusty soft leather boots. A plain steel longsword hangs at his hip. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "moss green",
+    "weathered grey",
+    "black",
+    "dusty brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The description says his clothes are brown, while the gear list gives green and grey; the gear is kept."
+   ],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "ranger",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "He is an expert ranger who seems to be very experienced in all mixed skills. His clothes are brown like the natural\nlife and he has a lot of dust on his boots.",
+     "gear": [
+      "a longsword (wielded)",
+      "a green hood (worn on head)",
+      "a black shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a green pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "17",
+     "sex": "male"
+    },
+    "names": [
+     "A ranger",
+     "a ranger"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    },
+    "race": "man",
+    "room": [
+     "A ranger stands quietly here, willing to teach his knowledge of woodcraft."
+    ],
+    "side": "free",
+    "zones": [
+     "Fornost",
+     "the Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "The hand-chosen ranger model stays: a tall, weathered man in a green hood, a grey cloak, a black shirt and green trousers, with a grey belt and dusty soft leather boots. He carries a longsword. His bearing is quiet and watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "476bb9c3f54c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His clothes are brown like the natural life and he has a lot of dust on his boots.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The model was chosen by hand and matches the gear: green hood, grey cloak and longsword. So it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ranger"
+ }
+}

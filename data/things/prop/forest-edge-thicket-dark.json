@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A dense dark thicket clump 3 m across and 2 m tall, the bottom cut flat: a tangle of dark brown thorny stems and bramble canes under clustered small leaves in deep muted olive and dark green, a few dead grey twigs, some stems arching outward, the shape a rounded irregular mound with a ragged top. No flowers, no berries, no tree trunk, nothing bright. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "natural; woodland of Eriador and Mirkwood edges",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "sides-look-r3: replaces the bright green mound blobs on forest edges (the bake's mound row near 100358); FEAT.178 row \"bramble / thicket mound\"",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The forest line reads as bright blobs today; a dark, muted thicket reads as a woodland edge. Keep today's liked thicket look but darker."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:forest-edge-thicket-dark",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-forest-edge-thicket-dark",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0e9-d46a-762a-9804-199ffb0cd1b0",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-forest-edge-thicket-dark/still_*.png on arch)",
+   "bytes": 2210924,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Forest_Edge_Thicket_Dark.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-forest-edge-thicket-dark",
+   "md5": "713353091c44623a1de33a5e045c668d",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "acceptable: a dark thorny bush with olive leaves, rounded but not a blob; the leaves are single thin planes, flat bottom; 2721 triangles"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/forest-edge-thicket-dark",
+   "sha256": "5c356ee6b4c69fbeae349427b58fe733afbe2fc92c656f8a7cff8cba8ae30a45",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

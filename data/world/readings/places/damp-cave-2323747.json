@@ -1,0 +1,129 @@
+{
+ "prompt": "pr-1",
+ "place": "damp-cave-2323747",
+ "space": "space:damp-cave",
+ "bundle_hash": "50fa2b0554b7",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small wet cave system under the hills by the rivers, entered by a door down from the bed of the Trickling Stream into an algae-drenched cave with knee-deep seepage water. Westward and south the damp caves lead to a crossing that stone giants have made into their home, with a modest abode in a dry granite cavern to the west, a natural dry cavern and a sloping tunnel that climbs out through a door to the Corner of the Hills; south of the crossing a smoothed deep tunnel leads down to the giants' bunk cave, where the system ends.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4464068",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Hidden from the outside world, this cave"
+  },
+  {
+   "key": "mume:13196461",
+   "name": "Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern is formed"
+  },
+  {
+   "key": "mume:5604394",
+   "name": "Crossing in a Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "these caverns were undoubtedly built by nature"
+  },
+  {
+   "key": "mume:7510324",
+   "name": "Deep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cut into the unyielding rock"
+  },
+  {
+   "key": "mume:10054170",
+   "name": "Modest Abode",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "formed inside the hard granite mountainside"
+  },
+  {
+   "key": "mume:2433382",
+   "name": "Modest Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the cavern\nsystem ends here"
+  },
+  {
+   "key": "mume:15487208",
+   "name": "Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a sizable natural cavern with a high ceiling"
+  },
+  {
+   "key": "mume:6283433",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rocky ceiling has a large, deep fissure"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2433382",
+   "exit": "up",
+   "to": "mume:7510324",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "going down a long flight of stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "going down a long flight of stairs",
+   "cut into the unyielding rock",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4464068",
+   "exit": "up",
+   "to": "Trickling Stream",
+   "what": "a door up through the cave roof, near a boulder, into the shallow stream's bed"
+  },
+  {
+   "room": "mume:6283433",
+   "exit": "up",
+   "to": "Corner of the Hills",
+   "what": "a door up through a deep fissure in the tunnel's rocky ceiling onto the hillside"
+  }
+ ],
+ "doubts": [
+  "The Deep Tunnel's long cut stair may be the way down from the Crossing (its south exit) rather than its own down exit to the Modest Cave; a second look should decide which exit the stair belongs to and level the rooms accordingly.",
+  "The stair's depth is left open: 'a long flight' was read as deep, but the Modest Cave could be only a storey below.",
+  "The bearing of the Modest Cave from the Deep Tunnel (north of it, so the cave lies south) comes only from MMapper's sheet.",
+  "The Sloping Tunnel is named sloping and its ceiling closes to the floor at its north end, but no text says how far it falls or rises towards the Natural Cavern; it is drawn level.",
+  "The way in from the Trickling Stream is a door down out of a stream bed (SHALLOW terrain) into a water-filled cave; check whether the boulder in the Damp Cave's ceiling is meant to be that door, and draw the opening under the water.",
+  "The Crossing, Modest Abode and Modest Cave are natural caves altered into dwellings with smoothed walls and wooden bunks; they are written natural, but the drawing might show some dressed rock.",
+  "The Sloping Tunnel's floor is 'built of clay and rocks' yet nothing else in it is made; written natural."
+ ]
+}

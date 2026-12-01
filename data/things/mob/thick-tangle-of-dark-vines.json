@@ -1,0 +1,70 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undergrowth",
+   "basis": "implied",
+   "brief": "A thick knotted mass of dark woody vines heaped on the ground, long coiling tendrils rising from it, dark green-black and bark brown, side view, plain background, low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dark green-black",
+    "bark brown",
+    "dull olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.2,
+   "input": {
+    "key": "thick tangle of dark vines",
+    "names": [
+     "thick tangle of dark vines"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A thick, knotted mass of dark woody vines heaped low on the ground, with long tendrils that can lash and coil around a passer-by.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "10f4a29785f2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thick tangle of dark vines",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says a dark, thick tangle of vines, and today only the bush silhouette placeholder is drawn."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thick-tangle-of-dark-vines",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thick tangle of dark vines"
+ }
+}

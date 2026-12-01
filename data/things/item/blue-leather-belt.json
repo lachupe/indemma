@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain leather belt dyed muted blue, a simple square iron buckle at one end, laid flat and straight, top view, plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "muted blue",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven priest (elf)",
+     "grocer (man)",
+     "hobbit female (hobbit)",
+     "simple farmer (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "blue leather belt",
+    "keywords": [
+     "belt",
+     "blue",
+     "leather"
+    ],
+    "names": [
+     "a blue leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather dyed a muted blue. A simple iron buckle is fixed at one end.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cf92817c15dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a cured leather strap with an iron buckle. Elves, men and hobbits all carry it, so it is common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue leather belt"
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large two-handed war axe, long straight shaft of smooth black metal, single broad curved crescent blade of grey steel with angular runes engraved on its side, heavy squared socket, handle at the base tightly wound with dark brown leather, no glow, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "blackened iron",
+    "worn steel grey",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The text says only that the blade is curved, not whether the axe has one blade or two."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "catastrophic",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 18.0,
+    "description": "This huge axe is several feet in length. The curved blade at the end gleams as if on its own accord, and strange runes lie embedded on the side. The shaft is made of smooth black metal, culminating in a handle made from tightly wound leather at the base.",
+    "flags": [
+     "Magic",
+     "Eff vs spell/troll"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "massive dwarven waraxe",
+    "keywords": [
+     "axe",
+     "waraxe",
+     "massive",
+     "dwarven",
+     "Trollsbane",
+     "tweapon"
+    ],
+    "names": [
+     "a massive dwarven waraxe"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 415
+   },
+   "kit": "greataxe",
+   "look": "A huge two-handed axe with a long shaft of smooth black metal. The shaft ends in a single broad, curved, crescent blade of steel. Angular dwarven runes are cut into the side of the blade and do not glow. The base of the shaft is wound tightly with dark leather for the grip. It is old but kept flawless.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c90d01f08d6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shaft is made of smooth black metal, culminating in a handle made from tightly wound leather",
+   "shown": "on back",
+   "size_m": [
+    1.3,
+    0.4,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "This is a named dwarven axe with a black metal shaft, a leather-wound grip and runes on the blade, so it needs its own model beyond the stock greataxe. The gleam is left to the client's own effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:massive-dwarven-waraxe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "massive dwarven waraxe"
+ }
+}

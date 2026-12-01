@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Pair of two small squat drums lashed together side by side, side view, plain background. Drum bodies built from crude mismatched wooden slabs of different browns, bound with frayed cord. Blotchy pale tan rawhide heads stretched over the tops with rough lacing and ragged edges, dark stains. Rough hammered black iron pegs.",
+   "category": "instrument",
+   "colours": [
+    "dark brown",
+    "grey-brown",
+    "sickly pale tan",
+    "dull black"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "It is unclear whether the drums are carried in hand or slung at the belt when played."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This pair of drums is crudely fashioned with mismatched pieces of wood. Skin from a humanoid, still reeking of dead flesh, has been stretched across them. The drums make a hollow noise of terrible pitch, which resounds effectively enough that it can be heard for miles around.",
+    "key": "pair of orkish war-drums",
+    "keywords": [
+     "drums",
+     "pair",
+     "orkish",
+     "war",
+     "instrument"
+    ],
+    "names": [
+     "a pair of orkish war-drums"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "Two squat drums lashed side by side. Each body is made of crude, mismatched staves and slabs of wood of different tones, bound with cord. Stretched hide is pegged and laced over the tops; it is blotched, uneven and badly cured, with ragged edges. Everything is rough and stained.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8dc4e6587d9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crudely fashioned with mismatched pieces of wood",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The description gives drums crudely fashioned from mismatched wood with stretched skin, fitting crude orc work. The weight of four pounds suggests small hand-carried drums, and no kit covers instruments."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-orkish-war-drums",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of orkish war-drums"
+ }
+}

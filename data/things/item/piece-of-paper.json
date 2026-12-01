@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single blank sheet of rough off-white paper with slightly uneven edges and a softly creased corner, lying flat, top view, plain background. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "There is no writing on the note.",
+    "flags": [
+     "To write notes"
+    ],
+    "key": "piece of paper",
+    "keywords": [
+     "note",
+     "paper",
+     "piece"
+    ],
+    "names": [
+     "a piece of paper"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A single blank sheet of rough off-white paper. Its edges are slightly uneven and one corner is a little creased.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e5eb951e1935",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "There is no writing on the note.",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.001
+   ],
+   "v": "iw-1",
+   "why": "The text says the note has no writing on it, so the sheet is shown blank. It is a writing item kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-paper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of paper"
+ }
+}

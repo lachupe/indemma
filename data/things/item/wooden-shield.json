@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain wooden shield, front view, upright on a plain background. Single board of brown oak with visible straight wood grain, edges slightly rounded. A row of large grey steel nail heads along each side edge. No paint, no boss, no emblem.",
+   "category": "shield",
+   "colours": [
+    "oak brown",
+    "dull steel grey",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The outline is not given: round, oval or squared are all possible from one plank."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "gathrain (man)",
+     "robber (man)",
+     "stocky bounder (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "seven pounds"
+    },
+    "description": "A single, large oaken plank has been skilfully cut and carved to form this wooden shield. Two metal bands are pinched to the inner part, allowing a firm grip on the shield. A couple of large steel nails are inserted in the sides, reinforcing the shield and making it very strong.",
+    "identify": "shield",
+    "key": "wooden shield",
+    "keywords": [
+     "shield",
+     "wooden"
+    ],
+    "names": [
+     "a wooden shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 292
+   },
+   "kit": "shield",
+   "look": "A shield cut and carved from one large oak plank, with a plain face and slightly rounded edges. Large steel nails are driven into the sides to reinforce it, and two metal bands fixed across the back form the grip. It is new and well finished but undecorated.",
+   "material": [
+    "wood",
+    "steel",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f49a082fbb97",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A single, large oaken plank has been skilfully cut and carved",
+   "shown": "in hand",
+   "size_m": [
+    0.65,
+    0.7,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "An undecorated oak shield with nails is close enough to the stock shield, and it is carried by common men and hobbit bounders. A plank grain and nail heads along the sides would help if a variant texture exists."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden shield"
+ }
+}

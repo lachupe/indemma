@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain grey leather belt with a simple dark iron buckle at one end, shown coiled loosely, top view, plain background. Cured leather strap with a row of holes, no decoration.",
+   "category": "clothing",
+   "colours": [
+    "grey-brown leather",
+    "dull dark iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)",
+     "assassin (man)",
+     "curifil (?)",
+     "dolbeth the seer (?)",
+     "dubious-looking man (man)",
+     "dwarven dye-maker (dwarf)",
+     "eldinor the bartender (?)",
+     "elite bree guard (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "grey leather belt",
+    "keywords": [
+     "belt",
+     "grey",
+     "leather"
+    ],
+    "names": [
+     "a grey leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long strap of cured leather with a plain iron buckle at one end and a row of holes at the other. The edges are cut plain. It is in sound everyday use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e70de6c7d4d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.04,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names cured leather with an iron buckle. Many different people carry it, so it is common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey leather belt"
+ }
+}

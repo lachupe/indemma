@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "dol-guldur-4280816",
+ "space": "space:dol-guldur-4",
+ "bundle_hash": "c6a1e2d77168",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two out-of-game rooms of the Black Numenoreans beside the Pool of Remembrance: from the crypt's pool one steps west into a shady grove with a huge mailbox where people have camped, and further west into The Forgotten Tales, a limbo room with a bulletin board, a chessboard and a steward, where one sits and remembers until one types 'leave'.",
+ "kind": "limbo",
+ "rooms": [
+  {
+   "key": "mume:4280816",
+   "name": "The Forgotten Tales",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A large sign is posted on the wall"
+  },
+  {
+   "key": "mume:5567340",
+   "name": "A Huge Mailbox",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "located in a shady grove"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "located in a shady grove",
+   "sit and remember..."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5567340",
+   "exit": "east",
+   "to": "The Pool of Remembrance",
+   "what": "the way back to the shining pool at the end of the crypt"
+  }
+ ],
+ "doubts": [
+  "A Huge Mailbox is terrain INDOORS but its text puts it in a shady grove shielded from sunlight, under trees; the text was followed, and no sun flag settles it.",
+  "The Forgotten Tales is an out-of-game limbo room whose only clue to a roof is a sign posted on a wall, while its terrain is FIELD; decide whether it is drawn at all, and if so as a room or as open ground.",
+  "A grove opening straight off a dark underground crypt (The Pool of Remembrance, CAVERN) does not fit together; check whether these two rooms should be drawn as a separate scene rather than beside the crypt."
+ ]
+}

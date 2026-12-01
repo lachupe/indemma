@@ -1,0 +1,175 @@
+{
+	"_comment": "Single Meshy community models the user downloaded on 2026-10-11 and left in manual_downloads/ (found 2026-10-16, never imported): room props. Judged headlessly (bounds, triangles, texture colours, vertex outlines); no picture was made. Items 1-5 were light enough to go in as they came; 6-8 are Meshy's remeshes (the user's yes, 2026-10-16). No item is decimated: each `tris` is above its count. The buildings of the same day are entrances-2026-10-11.json. docs/meshy-kits.md.",
+	"kit": "singles-2026-10-11",
+	"culture": "general (Men and the wild): a shelf, a leaning ladder, a wagon of quarry stone, a mossy crenellated wall piece among ruins; the ornate carpet only where the words call a rug rich or ornate",
+	"dest": "assets/props/meshy-singles-d",
+	"piece_prefix": "single_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-singles-2026-10-11",
+		"name": "Meshy community single models of 2026-10-11: a weathered timber shelf, a leaning ladder, an ornate carpet, a crenellated mossy wall piece, a wagon of stones, a rustic signboard, a candlelit chandelier, a trapdoor lid, a rope bridge (short, and tiled 16 long)",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-16",
+		"notes": [
+			"Downloads kept under storage/meshy/community-1011-<name>/download.glb (moved from manual_downloads/, with SOURCE.txt naming the downloaded file). Not API tasks: meshy_list_tasks has no text-to-3d task of 2026-10-11, so the prompts are not recorded; the titles are the downloads' names.",
+			"The signboard, the chandelier and the trapdoor lid were remeshed by Meshy first (model.glb and tasks.jsonl in their job folders, 5 credits each; the user's yes 2026-10-16, 25 credits with the two houses); never decimated in Blender.",
+			"The rope bridge was remeshed by Meshy (5 credits, the user's yes 2026-10-16: \"Remesh, keep original size as prop ... And then try your proposed trick with blender\"); the long one is cut and tiled from that remesh in Blender (no decimation)."
+		]
+	},
+	"items": {
+		"1": {
+			"name": "Single_Shelf_Weathered_Timber",
+			"piece": "shelf_weathered_timber",
+			"what": "tall open shelf of weathered dark timber, three boards between two uprights, crocks and odds on them (Meshy: \"Weathered Timber Shel...\")",
+			"tris": 3500,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-timber-shelf/download.glb", "name": "download.glb", "md5": "145a6ccbe2c3339eb687640b680f8c37", "time": "2026-10-11T06:14:12Z", "bytes": 3777348}
+		},
+		"2": {
+			"name": "Single_Ladder_Leaning",
+			"piece": "ladder_leaning",
+			"what": "plain wooden ladder leaning back, its top at -Z against the wall (Meshy: \"Ladder to the Sky\")",
+			"tris": 3500,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-ladder/download.glb", "name": "download.glb", "md5": "39464574a9fcd8991f69ad49c5bad826", "time": "2026-10-11T06:13:39Z", "bytes": 3006712}
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Carpet_Ornate",
+			"piece": "carpet_ornate",
+			"what": "flat oblong carpet, deep red and gold ornament on a grey-brown ground, 1.6 x 2.0 (Meshy: \"An elegant antique ca...\")",
+			"tris": 9000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-carpet-ornate/download.glb", "name": "download.glb", "md5": "8e85dfd71d2be51f3424645886d35bed", "time": "2026-10-11T06:19:24Z", "bytes": 3960084}
+		},
+		"4": {
+			"name": "Single_Wall_Crenellated_Mossy",
+			"piece": "wall_crenellated_mossy",
+			"what": "short length of mossy grey stone wall with crenellations, 1.9 long, 0.95 high, 0.3 thick (Meshy: \"Crenellated Stone For...\")",
+			"tris": 11000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-fort-wall/download.glb", "name": "download.glb", "md5": "d315ee09c3170f778d0a959e87ff9b3a", "time": "2026-10-11T06:14:23Z", "bytes": 4168760}
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Wagon_Stones",
+			"piece": "wagon_stones",
+			"what": "dark wooden four-wheeled wagon heaped with rough quarry stone, no horse, 1.9 long (Meshy: \"Wagon of Stones\")",
+			"tris": 11000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-wagon-of-stones/download.glb", "name": "download.glb", "md5": "f3782da73fd6ca681cc7dd850de9afdf", "time": "2026-10-11T06:20:34Z", "bytes": 4028956}
+		},
+		"6": {
+			"name": "Single_Signboard_Rustic",
+			"piece": "signboard_rustic",
+			"what": "big rustic signboard of mossy weathered planks on two posts, its face +Z (Meshy: \"A rustic wooden signb...\"), Meshy's remesh",
+			"tris": 7000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-signboard/model.glb", "name": "model.glb", "md5": "64760db6d98b5c81ea82e7bb86f4d0d0", "time": "2026-10-16T14:50:36Z", "bytes": 6369684},
+			"from": {"path": "community-1011-signboard/download.glb", "name": "download.glb", "md5": "534e0cfe71f40aa7c1aff6d76ba137b4", "time": "2026-10-11T06:17:01Z", "bytes": 3018092}
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Chandelier_Candlelit",
+			"piece": "chandelier_candlelit",
+			"what": "rustic wheel chandelier of dark wood and iron, candles round its rim, hung by chains from its top ring (Meshy: \"Candlelit Rustic Chan...\"), Meshy's remesh",
+			"tris": 9000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"hangs": true,
+			"source_file": {"path": "community-1011-chandelier/model.glb", "name": "model.glb", "md5": "6f78c01ff55ded8d0b008f99030c49b7", "time": "2026-10-16T14:51:26Z", "bytes": 7154440},
+			"from": {"path": "community-1011-chandelier/download.glb", "name": "download.glb", "md5": "cfc9ed9d7bec529c02a3ad70f06838b3", "time": "2026-10-11T06:14:01Z", "bytes": 4933728}
+		},
+		"8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Trapdoor_Hatch",
+			"piece": "trapdoor_hatch",
+			"what": "square wooden trapdoor lid 1.9 across, plank boards, a ring handle and two hinge blocks on top (Meshy: \"Wooden Chest Lid with...\"), Meshy's remesh; for the built trapdoor over a way down, later (needs code)",
+			"tris": 5000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-hatch/model.glb", "name": "model.glb", "md5": "3efeb087f5fd72d50e495be85e8d7b59", "time": "2026-10-16T14:52:19Z", "bytes": 5210000},
+			"from": {"path": "community-1011-hatch/download.glb", "name": "download.glb", "md5": "f57d929d5cafed931a0d78e2ccad333a", "time": "2026-10-11T06:13:45Z", "bytes": 13344524}
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Rope_Bridge_Mossy",
+			"piece": "rope_bridge_mossy",
+			"what": "short rope bridge, 2.0 long and 0.9 wide: weathered plank deck with moss, rope rails sagging on rope hangers between four mossy posts (Meshy: \"An old weathered woo...\", taken for a box until the stills), Meshy's remesh; along its local Z",
+			"tris": 9000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-weathered-wooden-box/model.glb", "name": "model.glb", "md5": "d2a4bbc82178a36161ce974e96236228", "time": "2026-10-16T21:18:17Z", "bytes": 6945288},
+			"from": {"path": "community-1011-weathered-wooden-box/download.glb", "name": "download.glb", "md5": "ba4f5897bbf38097daf47b83598397d2", "time": "2026-10-11T06:18:24Z", "bytes": 9095172}
+		},
+		"10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Single_Rope_Bridge_Long",
+			"piece": "rope_bridge_long",
+			"what": "the same rope bridge 16 long, 3.6 wide: its two post ends cut off in Blender and a flat stretch of its deck (0.7 of the 2.0) laid five times between them, scaled alike (storage/meshy/community-1011-weathered-wooden-box/rope_cut.py, end 0.3, half-middle 0.35, 5); one rope rail along each side, posts only at the ends; along its local Z",
+			"tris": 16000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-weathered-wooden-box/cut_tiled16.glb", "name": "cut_tiled16.glb", "md5": "1eda77c46d2c306f25005c550ed89f7d", "time": "2026-10-16T21:19:05Z", "bytes": 7222388},
+			"from": {"path": "community-1011-weathered-wooden-box/model.glb", "name": "model.glb", "md5": "d2a4bbc82178a36161ce974e96236228", "time": "2026-10-16T21:18:17Z", "bytes": 6945288}
+		}
+	},
+	"assign": {
+		"shelf": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						1
+					]
+				}
+			],
+			"why": "the weathered timber shelf beside the alchemist's shelves and cabinets"
+		},
+		"ladder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						2
+					]
+				}
+			],
+			"why": "the leaning wooden ladder beside the built one"
+		},
+		"ruins": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						4
+					]
+				}
+			],
+			"why": "the mossy crenellated wall piece among the ruined wall fragments, held to the piece's 1.4 width"
+		},
+		"notice": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						6
+					],
+					"widest": 1.45
+				}
+			],
+			"why": "the big rustic signboard on two posts beside the roofed notice board, held to 1.45 wide"
+		}
+	}
+}

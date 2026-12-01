@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless waist-length vest of silk in a muted plaid of dull green, dark red and soft gold, closed down the front with small buttons, with a faint sheen. Shown alone, upright, front view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull green",
+    "dark red",
+    "muted gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the plaid and the way the front closes are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "plaid vest",
+    "keywords": [
+     "vest",
+     "plaid"
+    ],
+    "names": [
+     "a plaid vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless vest of fine silk in a plaid, cut to the waist and buttoned or laced down the front. The checks are muted and the silk has a faint sheen. It is well kept but shows age at the seams.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "987460eb1a99",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it fine, expensive silk, and the name gives the plaid pattern. Garments have no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid vest"
+ }
+}

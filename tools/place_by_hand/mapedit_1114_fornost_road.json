@@ -1,0 +1,438 @@
+{
+	"name": "mapedit-1114-fornost-road",
+	"who": "the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				205,
+				-64,
+				232,
+				-26
+			]
+		},
+		{
+			"frame": "space:seedy-hideout",
+			"box": [
+				216,
+				-50,
+				227,
+				-45
+			]
+		},
+		{
+			"frame": "space:intersection-between-fields",
+			"box": [
+				222,
+				-58,
+				228,
+				-53
+			]
+		},
+		{
+			"frame": "space:entrance-hall-of-a-small-tower",
+			"box": [
+				222,
+				-31,
+				227,
+				-26
+			]
+		},
+		{
+			"frame": "space:dark-entryway",
+			"box": [
+				206,
+				-43,
+				214,
+				-34
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:117114",
+			"frame": "",
+			"at": [
+				222.5,
+				-39.0,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.621 (the user, 2026-11-13: \"move this room like 0.5 rooms west and the western entrance together with it.\"): Edge of the Brush 117114 half a cell west, (222.5,-39) the middle (222.0 to 223.0), so its way south to Dense Bushes 117113 (222,-40) meets across the side and its way north to the top of the Roaring Waterfall 118611 (223,-38) still does; the Wolves' Den's mouth west of it moves with it (see the space's portal). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:116924",
+			"frame": "",
+			"at": [
+				215.0,
+				-42.0,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"over": true,
+			"evidence": "MAPEDIT.628 (the user, 2026-11-13: \"this room could take full space of the room. it is exactly below the bridge\"): On a Creaking Bridge 116924 fills its cell (215,-42) and stands over the ravine room of its cell (`over`, as the Natural Bridge over a Fissure 17898, MAPEDIT.26), so Muddy Ravine within the Thorns 116937 can take the whole cell under it. Takes over arrow census A052's half-cell squash of this room (tools/place_by_hand/arrows.json). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:116937",
+			"frame": "",
+			"at": [
+				215.0,
+				-42.0,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.628 (the user, 2026-11-13: \"this room could take full space of the room. it is exactly below the bridge\"): Muddy Ravine within the Thorns 116937 takes the whole cell (215,-42) under On a Creaking Bridge 116924 (\"A short distance above, a creaking wooden bridge hangs over the gap formed by the ravine\"), not its north half; its one way, north to In a Thorny Holly 116932 (215,-41), still meets. Takes over arrow census A052's half-cell squash (tools/place_by_hand/arrows.json). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:117253",
+			"frame": "space:seedy-hideout",
+			"at": [
+				224.0,
+				-47.0,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.629 (the user, 2026-11-13: \"this and north should be one instance\"): Goatherder's House 117253 straight north of Barren Pasture 117254 in the hideout's instance (224,-47), where the pasture's words put it (\"To the north, the backside of a house made out of white stone is built right into the stone wall with a large veranda facing the pasture\"), so the house and the pasture are one place and the house's south door meets the pasture; the instance's frame had it six cells west at (218,-48). Its north door is still the instance's way in from Rocky Plains 117154. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:117965",
+			"frame": "space:intersection-between-fields",
+			"at": [
+				226.0,
+				-55.0,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.633 (the user, 2026-11-13: \"move this room one east and link it with the D room via sort of diagonal up/down\"): Main Room of a Farm House 117965 one cell east, on its grid cell (226,-55), straight north of the Verdant Herb Garden 117962 whose door north it meets; the farm house's two rooms are no miniature any more (space:cool-cellar rejected), so the house stands at full size in the farm's instance. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:117966",
+			"frame": "space:intersection-between-fields",
+			"at": [
+				225.5,
+				-55.0,
+				-1
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.633 (the user, 2026-11-13: \"move this room one east and link it with the D room via sort of diagonal up/down\"): Cool Cellar 117966 a storey under the farm house, its middle at (225.5,-55), half under the Main Room 117965 (its west half), so the farm house's narrow staircase down (\"a narrow wooden staircase in the corner leads down to the cellar\") is a diagonal way down, and the cellar door from the Overflowing Field of Grain 117961 south of it goes down into it. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		{
+			"room": "map:117336",
+			"frame": "",
+			"fields": {
+				"suppress": [
+					"windmill"
+				]
+			},
+			"evidence": "MAPEDIT.635 redo (the user, 2026-11-14: \"I think this mill is functioning. Check the descriptions. If it is functioning and not ruined, we need a proper modes for normal mill. Also, the mill is placed JUST outside of the room it belongs in. It is west of the western border of the room.\"): Decided by Fable, 2026-11-14: a working, run-down stone tower mill (\"stone walls\", \"this tower\", sails whole), drawn for now as the white round stone tower in the west half of 117336's own cell, door east; a working tower-mill model requested (docs/model-requests.md building:windmill-tower-mill-rundown). Before a Large Mill 117336 is drawn in the east half of its cell (210.0 to 210.5), the mill in the west half; the windmill prop of its words stays out (kind windmill suppressed): the mill is the instance west of the room. Its way east to 117335 still meets. Undo: drop this line (spec mapedit-1114-fornost-road)",
+			"at": [
+				210.25,
+				-60.0,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			]
+		},
+		{
+			"room": "map:117145",
+			"frame": "",
+			"fields": {
+				"suppress": [
+					"hut"
+				]
+			},
+			"evidence": "MAPEDIT.632 (the user, 2026-11-13: \"East is a cliff! And there is a hut on it (not the one in the room). This hut IS already in the eastern room. So, make eastern room higher, make cliff drop down to this room. Just keep the hut in the eastern room\"): the frontage hut the words \"At the top of the eastern cliff a small shabby wooden hut can be seen\" put on the east side of Depositioned Plains 117145 is taken out (kind hut suppressed in the room): the hut is the Abandoned Hut 117162, drawn in Burned Plains 117131 east of it, on top of the cliff (height statement of MAPEDIT.632). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		}
+	],
+	"spaces": {
+		"space:tunnel-of-sticky-webs": {
+			"display": "instance",
+			"front": "map:116709 south",
+			"portals": {
+				"map:116709 south": {
+					"at": [
+						213.0,
+						-28.375
+					],
+					"size": [
+						0.375,
+						0.25
+					],
+					"facing": 0.0,
+					"evidence": "MAPEDIT.606 (the user, 2026-11-13: \"proper entrnce is missing, to the south\"): the crack into the Tunnel of Sticky Webs stands against the south side of Verdant Basin under Grey Cliffs 116709, under the southern rock face (\"High upon the southern rock face, an overhang forms a small ledge. Under it, a shadowy crack snakes its way to the ground\"), a narrow mouth 6 by 4 units, opening north into the basin; its look a fissure (the hand's site, data/overlays/instances_hand.json). Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.606 (the user, 2026-11-13: \"proper entrnce is missing, to the south\"): the Tunnel of Sticky Webs (5 rooms, entered south from Verdant Basin under Grey Cliffs 116709 by the hidden fissures) is an instance whose way in is a crack in the south cliff of the basin; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:entrance-hall-of-a-small-tower": {
+			"add": [
+				"map:116673",
+				"map:116674"
+			],
+			"front": "map:116672 east",
+			"display": "instance",
+			"portals": {
+				"map:116672 east": {
+					"at": [
+						224.0,
+						-28.0
+					],
+					"size": [
+						1.0,
+						1.0
+					],
+					"facing": 180.0,
+					"evidence": "MAPEDIT.617 (the user, 2026-11-13: \"add this and eastrn room to the instance, this will remove the unnecessary yellow arrow. However entrance (tower) should be placed 1w\"): the small black tower stands one cell west of its old place, at (224,-28), straight north of where Twisted Path stood (\"Shifting gaps in the thorny tangle to the north reveal snippets of a small, black tower\"), its door facing south. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.617 (the user, 2026-11-13: \"add this and eastrn room to the instance, this will remove the unnecessary yellow arrow. However entrance (tower) should be placed 1w\"): Twisted Path 116673 and At a Black Tower 116674 are rooms of the small black tower's instance, entered east from Reedy Plains near Fornost 116672 by the hidden blackthorn door, so the arrow from 116672 to Twisted Path four cells away is gone; the tower stands one cell west (see the portal). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:dark-entryway": {
+			"add": [
+				"map:116935",
+				"mume:10427186",
+				"mume:14598429",
+				"mume:16474715",
+				"mume:2635586",
+				"mume:321824"
+			],
+			"front": "map:116934 north",
+			"display": "instance",
+			"portals": {
+				"map:116934 north": {
+					"at": [
+						213.0,
+						-37.0
+					],
+					"size": [
+						1.0,
+						1.0
+					],
+					"facing": 180.0,
+					"evidence": "MAPEDIT.618 (the user, 2026-11-13: \"the entrance north stands outside of the room at the moment. Place it actually in THIS room, plus add this room to the instance\"): the ruined castle's gate stands in the cell of Gates of a Ruined Castle (213,-37), north of the Decaying Drawbridge 116934 (\"to the north looms the crumbling castle gate\"), the whole cell, its opening facing the drawbridge; it no longer stands outside the room. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				},
+				"map:116953 west": {
+					"at": [
+						213.75,
+						-37.75
+					],
+					"size": [
+						0.375,
+						0.375
+					],
+					"facing": 90.0,
+					"evidence": "MAPEDIT.620 (the user, 2026-11-13: \"place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the water under the bridge, it is great\"): the crack into the Flooded Basement 116952 stands in the north-west corner of Fast Flowing River 116953 (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), 6 by 6 units, opening east to the river; its look a fissure (the hand's site, data/overlays/instances_hand.json). The river and the water under the bridge are kept as they are. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.618 (the user, 2026-11-13: \"the entrance north stands outside of the room at the moment. Place it actually in THIS room, plus add this room to the instance\"): Gates of a Ruined Castle 116935 is a room of the ruined castle's instance (the Dark Entryway and the 14 rooms behind it), entered north from the Decaying Drawbridge 116934, with the gate in the room's own cell (see the portal); MAPEDIT.620 the crack into the flooded basement from the river (the second portal). The basement and the rooms under the ruins (the Flooded Basement 116952 and the four rooms beneath, the cave piece the rules found with the keep) stay rooms of the keep: with the crack drawn as a way in, the rules would split them off as a cave of their own. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:the-road-to-fornost": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.620 (the user, 2026-11-13: \"place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the water under the bridge, it is great\"): the rules' cave The Road to Fornost (the Flooded Basement 116952 and the four rooms beneath the ruins, flagged \"opens into a building\") rejected by hand: the found refresh of the batch-2 landing split it off the ruined castle's keep, where the found layer of main kept it as one place found in two pieces; it is the castle's basement, so its five rooms stay rooms of space:dark-entryway (its add). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:wolves-den": {
+			"front": "map:117114 west",
+			"portals": {
+				"map:117114 west": {
+					"at": [
+						221.75,
+						-39.0
+					],
+					"size": [
+						0.5,
+						1.0
+					],
+					"facing": 90.0,
+					"evidence": "MAPEDIT.621 (the user, 2026-11-13: \"move this room like 0.5 rooms west and the western entrance together with it.\"): the Wolves' Den's mouth moves half a cell west with Edge of the Brush 117114: the west half of the old cell (221.5 to 222.0), against the room's west side (\"To the west, a large mound rises up from under some brambles\"), clear of Muddy Path 117192 west of it. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.621 (the user, 2026-11-13: \"move this room like 0.5 rooms west and the western entrance together with it.\"): the Wolves' Den's way in moved with Edge of the Brush 117114; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:ground-floor-of-a-tower": {
+			"front": "map:117141 north",
+			"portals": {
+				"map:117141 north": {
+					"at": [
+						219.0,
+						-43.66
+					],
+					"size": [
+						0.3125,
+						0.3125
+					],
+					"facing": 180.0,
+					"evidence": "MAPEDIT.623 (the user, 2026-11-13: \"the tower should be a bit smaller and sit a bit more to the north, but still in this room\"): the black tower is smaller (0.3125 of a cell a side, was 0.4375) and stands further north, against the north side of Black Tower on an Isolated Badland 117141 (\"The tall black tower to the north\"), still inside the room. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.623 (the user, 2026-11-13: \"the tower should be a bit smaller and sit a bit more to the north, but still in this room\"): the black tower's look in Black Tower on an Isolated Badland 117141 made smaller and moved north; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:dead-end-in-a-narrowing-tunnel": {
+			"name": "Damp, Narrowing Tunnel",
+			"front": "map:117275 down",
+			"display": "instance",
+			"icon": "cave",
+			"portals": {
+				"map:117275 down": {
+					"at": [
+						222.0,
+						-53.0
+					],
+					"size": [
+						0.3125,
+						0.3125
+					],
+					"facing": 0.0,
+					"evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world. Only the other exit down (E E N D) should be an instance, the rest fits\"): the hidden way down into the tunnel stands inside Tangled Bushes 117275 (222,-53), whose way down it is; the rules' stairwell put it west of the room, in Corner in Some Tangled Bushes 117276. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world. Only the other exit down (E E N D) should be an instance, the rest fits\"): the ten rooms of tangled bushes from Dense, Tangled Bushes 117268 (behind the hidden door east of Low Ridge 117266) to Wild Roses 117278 are rooms of the world again, each at its own grid cell (220 to 222, -53 to -56), which are free; only the tunnel under them, from Entrance to a Damp Tunnel 117169 to the Dead-end 117166 (4 rooms), stays an instance, entered by the hidden way down from Tangled Bushes 117275 (from 117268: east, east, north, down as the user walked it); its other way, up from the Dead-end to Burned Plains 117136, is its second way. Undo: drop this line (spec mapedit-1114-fornost-road) FIX.593: re-keyed from space:dense-tangled-bushes to the tunnel's own id, since FIX.592 (6d439cfc2) the rules find the tunnel (Entrance to a Damp Tunnel 117169 to the Dead-end 117166) as space:dead-end-in-a-narrowing-tunnel and the bushes alone under the old id."
+		},
+		"space:dense-tangled-bushes": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world. Only the other exit down (E E N D) should be an instance, the rest fits\"): the rules' space of the ten tangled-bush rooms (Dense, Tangled Bushes 117268 to Wild Roses 117278) is turned down, so they stay rooms of the world at their own cells; the tunnel under them is space:dead-end-in-a-narrowing-tunnel. FIX.593: this was the line's `remove` of all ten rooms, which left the space with no rooms once FIX.592 split the tunnel off. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:cool-cellar": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.633 (the user, 2026-11-13: \"move this room one east and link it with the D room via sort of diagonal up/down\"): the rules' miniature of the farm house (Main Room 117965 over the Cool Cellar 117966 in one cell) rejected by hand: the two rooms stand at full size in the farm's instance (their lines). Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:intersection-between-fields": {
+			"display": "instance",
+			"front": "map:117418 east",
+			"add": [
+				"map:117965",
+				"map:117966"
+			],
+			"icon": "village",
+			"family": "village",
+			"footing": "draped",
+			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+			"portals": {
+				"map:117418 east": {
+					"at": [
+						216.25,
+						-56.0
+					],
+					"size": [
+						0.5,
+						1.0
+					],
+					"facing": 270.0,
+					"evidence": "MAPEDIT.634 (the user, 2026-11-13: \"east is a farm with a building or so, not a tower. replae the icon\"): the farm stands in the east half of In Front of a Farm 117418 (216.0 to 216.5), behind its gate (\"Wagon tracks lead up to the entrance of a farm just to the east ... the sturdy wooden gate is the only visible entrance into the farm\"), clear of Field 117407 east of it, its yard facing the room. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.634 (the user, 2026-11-13: \"east is a farm with a building or so, not a tower. replae the icon\"): the farm east of In Front of a Farm 117418 (fields, orchard, pond, herb garden and the farm house) is drawn as a farm with its buildings, the installed farmstead model (building:farmstead-mannish, as the Expansive Farmhouse of MAPEDIT.351), not the gate icon; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:inside-a-run-down-mill": {
+			"display": "instance",
+			"front": "map:117336 west",
+			"icon": "tower",
+			"portals": {
+				"map:117336 west": {
+					"at": [
+						209.75,
+						-60.0
+					],
+					"size": [
+						0.5,
+						0.5
+					],
+					"facing": 90.0,
+					"evidence": "MAPEDIT.635 redo (the user, 2026-11-14: \"I think this mill is functioning. Check the descriptions. If it is functioning and not ruined, we need a proper modes for normal mill. Also, the mill is placed JUST outside of the room it belongs in. It is west of the western border of the room.\"): Decided by Fable, 2026-11-14: a working, run-down stone tower mill (\"stone walls\", \"this tower\", sails whole), drawn for now as the white round stone tower in the west half of 117336's own cell, door east; a working tower-mill model requested (docs/model-requests.md building:windmill-tower-mill-rundown). The mill stands in the west half of Before a Large Mill 117336's own cell (209.5 to 210.0), against the room's west side, its door facing east into the room; no longer in the cell of Burned Field behind a Mill 117330, which has its whole cell again. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.635 redo (the user, 2026-11-14: \"I think this mill is functioning. Check the descriptions. If it is functioning and not ruined, we need a proper modes for normal mill. Also, the mill is placed JUST outside of the room it belongs in. It is west of the western border of the room.\"): Decided by Fable, 2026-11-14: a working, run-down stone tower mill (\"stone walls\", \"this tower\", sails whole), drawn for now as the white round stone tower in the west half of 117336's own cell, door east; a working tower-mill model requested (docs/model-requests.md building:windmill-tower-mill-rundown). The run-down mill (Inside a Run-down Mill 117345, its upper level and cellar) is an instance whose outside is a stone tower (icon tower, no model: the broken post mill is gone), standing in the room's own cell; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:old-druid-s-house": {
+			"display": "instance",
+			"evidence": "MAPEDIT.637 (the user, 2026-11-13: \"this should be an instance really, this and 1u\"): the Old Druid's House 117524 and the Library 117525 up from it are an instance entered north from Strange Path 117518, not a miniature. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:crude-shelter": {
+			"display": "instance",
+			"icon": "thicket",
+			"evidence": "MAPEDIT.639 (the user, 2026-11-13: \"should be an instance, probably. does not look like a shelter at the moment, more like a platform\"): the Crude Shelter 118148 is an instance entered east from Dense Forest 118143, not a miniature. Redo (MAPEDIT.639/640, the user, 2026-11-14: \"You placed a 2 storey building where a \\\"shelter of leaning trunks\\\" was expected\"; \"From the outside it's a usual timber house\"): its way in is the forest's way-in look (icon thicket), which a place named a shelter draws as the lean-to (LayoutPlacement.forest_variant() lean_to, PortalIcon.build_lean_to()): \"dozens of slim, downed trunks are organised in a wide circle with their tops leaning against each other and forming a primitive shelter\" (118143), no house. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		},
+		"space:wide-cavern": {
+			"display": "instance",
+			"front": "map:117952 down",
+			"icon": "cave",
+			"portals": {
+				"map:117952 down": {
+					"at": [
+						231.0,
+						-61.0
+					],
+					"size": [
+						0.5,
+						0.5
+					],
+					"facing": 270.0,
+					"evidence": "MAPEDIT.642 (the user, 2026-11-13: \"this room is actually a cavern. Description suggest it might be placed for example 1 east or 1 north of the parent room and presented as an exit down.\"): the way down into the Wide Cavern stands in the free cell east of Cedar Brake 117952 (231,-61), where the grid has the cavern (237,-51 east of 236,-51), a mouth half a cell a side facing the brake. Undo: drop this line (spec mapedit-1114-fornost-road)"
+				}
+			},
+			"evidence": "MAPEDIT.642 (the user, 2026-11-13: \"this room is actually a cavern. Description suggest it might be placed for example 1 east or 1 north of the parent room and presented as an exit down.\"): the Wide Cavern 117954 (\"The walls of this cavern, several yards apart, are smoothly cut into the earth\") is a cave instance entered by the way down from Cedar Brake 117952, its mouth one cell east of the brake, not a stair miniature under the room; see the portal. Undo: drop this line (spec mapedit-1114-fornost-road)"
+		}
+	},
+	"watch": [
+		116709,
+		116672,
+		116673,
+		116674,
+		117448,
+		116935,
+		116934,
+		116938,
+		116953,
+		116952,
+		117114,
+		117113,
+		118611,
+		117192,
+		117141,
+		116924,
+		116937,
+		116932,
+		116925,
+		117254,
+		117253,
+		117154,
+		117268,
+		117275,
+		117169,
+		117266,
+		117145,
+		117131,
+		117965,
+		117966,
+		117962,
+		117961,
+		117418,
+		117336,
+		117330,
+		117329,
+		117332,
+		117524,
+		118148,
+		117952,
+		117954
+	]
+}

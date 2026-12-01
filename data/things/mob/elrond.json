@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "half-elf",
+   "basis": "implied",
+   "brief": "A tall slender man with long dark hair and a plain silver circlet, grey eyes, ageless calm face, long flowing robe of grey and deep green wool with wide sleeves, dark belt, soft shoes, no weapon, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "talk",
+    "cast"
+   ],
+   "colours": [
+    "silver grey",
+    "deep green",
+    "dark blue-grey",
+    "dull silver"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "The archer body's bow and quiver suit a lord of Rivendell poorly; a robed variant may be better."
+   ],
+   "fit": "keep",
+   "height_m": 1.95,
+   "input": {
+    "key": "elrond",
+    "names": [
+     "Elrond"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable elrond",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "crown",
+        "style": "circlet",
+        "tint": "#cfd2d6"
+       }
+      ],
+      "archetype": "elf",
+      "height": 1.95,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "notable",
+      "title": "Elrond"
+     }
+    },
+    "race": "half-elf",
+    "room": [
+     "Elrond the Master of Rivendell is standing here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, ageless lord with dark hair, a smooth face both young and old, and grey eyes. He wears long robes of grey and deep green with a plain silver circlet on his brow. He bears no weapon and stands calm and grave.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eb8a0e1c138e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Elrond the Master of Rivendell is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A hand-chosen notable with a silver circlet already added; the room text says only 'Master of Rivendell', which does not clearly overrule the choice, so it stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elrond",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elrond"
+ }
+}

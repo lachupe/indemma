@@ -1,0 +1,30 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A ruined great gate arch in a Numenorean town wall: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, a wall section 6 m long and 1.6 m thick, the two ends and the bottom cut flat, in the middle a round gateway 4 m wide, open, no gate leaves; one jamb and the first courses of the wall beside it stand to 6 m with the springing of the arch and three wedge-shaped voussoir stones still in place, the other jamb broken down to knee height, the rest of the arch fallen, several wedge-shaped voussoir stones and the keystone lying tumbled beside the opening so the passage stays clear, grass and moss on the broken top. Third Age ruin, abandoned and worn: no glow, no ivy or trees growing on it, no figures, no carving, no inscription, no statues. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-gate-arch-ruined (block 4)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-gate-arch-ruined",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

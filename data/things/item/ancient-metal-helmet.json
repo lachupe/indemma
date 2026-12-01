@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded close helmet with a nose-guard, side view, plain background. Dull almost black iron with a sharp raised ridge of faded gold running from the nose-guard over the top. The brim band is pale grey metal set with small dark blue stones at the sides, amber stones in the middle and milky white stones around an empty round socket above the brow. Dim old metal with a dark patina.",
+   "category": "helm",
+   "colours": [
+    "blackened grey",
+    "faded gold",
+    "dim blue",
+    "dull amber"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "four pounds"
+    },
+    "description": "Made from a dull, almost blackened metal, and forged by dwarven hands in an era now long gone by, this helmet is a true masterpiece. A sharp, faded-golden ridge rises from the nose-guard up onto the helmet's crest. The brim, crafted from some unknown metal, is inset with a sequence of jewels, ranging from sapphires at the edges, topazes in the middle, and opals closest to the hole where the centrepiece once rested. Judging by the size of the cavity, it must have once housed a great jewel indeed.",
+    "flags": [
+     "Magic"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "ancient metal helmet",
+    "keywords": [
+     "helmet",
+     "helm",
+     "metal",
+     "jewelled-helmet",
+     "jewelled-helm",
+     "ancient"
+    ],
+    "names": [
+     "an ancient metal helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A close dwarven helmet of dull, almost black metal, with a nose-guard. A sharp ridge of faded gold runs from the nose-guard over the crest. The brim is a band of a different pale metal, set with small jewels: sapphires at the sides, topazes further in, and opals around an empty socket above the brow where a great centre stone once sat. It is old, with dim gold and a dark patina.",
+   "material": [
+    "iron",
+    "gold",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "30fa09bc0f32",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sharp, faded-golden ridge rises from the nose-guard up onto the helmet's crest",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.22,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text describes a blackened dwarven helmet with a golden ridge, a jewelled brim and an empty cavity where a great jewel once sat. There is no helm kit, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-metal-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient metal helmet"
+ }
+}

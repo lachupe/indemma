@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "small-cave-3340854",
+ "space": "space:small-cave-2",
+ "bundle_hash": "ec2c68fc8b68",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave in the South Downs, entered from the west through a bramble-hidden mouth off the Narrow Pass into the Hills. A hidden crack in its east wall opens into a smugglers' hideout, smoothed by hands, and a secret door north of that leads into a cramped treasure nook.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3154511",
+   "name": "Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The entrance to the cave in the west"
+  },
+  {
+   "key": "mume:10236440",
+   "name": "Smuggler's Hiding Place",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "evidently bear the marks of human craftsmanship"
+  },
+  {
+   "key": "mume:11727698",
+   "name": "Smuggler's Treasure Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "resembling a crack in the cave's rock"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a sinuous\ncrack in the rock just wide enough"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3154511",
+   "exit": "west",
+   "to": "Narrow Pass into the Hills",
+   "what": "a cave mouth half hidden by brambles and roots"
+  }
+ ],
+ "doubts": [
+  "Smuggler's Hiding Place has 'naturally formed walls' that 'bear the marks of human craftsmanship': it was drawn hewn (a natural cave smoothed by hands); natural would also fit.",
+  "Smuggler's Treasure Room says 'little work was put into its construction': drawn hewn, but rough natural rock with barely any work would also be honest; a second look should pick one look for both smuggler rooms."
+ ]
+}

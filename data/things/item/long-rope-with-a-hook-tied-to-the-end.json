@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A coil of thick tan hemp rope with a dark forged iron hook knotted to one end, slightly rusted, lying flat, top view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dull tan",
+    "dark iron grey",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the hook is single or a multi-pronged grapnel.",
+    "It could equally be carried at the belt or in the pack."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "A strong iron hook is attached to one end of a long coil of rope. Perhaps this might be used to help you climb, if thrown over something high above.",
+    "key": "long rope with a hook tied to the end",
+    "keywords": [
+     "rope",
+     "hook"
+    ],
+    "names": [
+     "a long rope with a hook tied to the end"
+    ],
+    "now": {},
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A long coil of thick hemp rope, worn from use. A strong forged iron hook is tied to one end with a knot. The hook is dull and slightly rusted.",
+   "material": [
+    "hemp",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d9683164af14",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A strong iron hook is attached to one end of a long coil of rope.",
+   "shown": "on back",
+   "size_m": [
+    0.4,
+    0.4,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names a long coil of rope with a strong iron hook on one end, for throwing up to climb. At seven pounds it is likely slung over the shoulder, and there is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-rope-with-a-hook-tied-to-the-end",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long rope with a hook tied to the end"
+ }
+}

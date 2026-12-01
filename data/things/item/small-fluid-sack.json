@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small irregular sealed animal bladder sack filled with liquid, thin membrane skin in greyish pink and dull yellow-brown, tied off at one end, side view, plain background",
+   "category": "container",
+   "colours": [
+    "greyish pink",
+    "dull yellow-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The creature and the look of its organ are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This appears to have been taken from some creature, or the corpse of that creature. It is sealed, and contains some liquid.",
+    "key": "small fluid-sack",
+    "keywords": [
+     "sack",
+     "fluid-filled",
+     "fluid-sack",
+     "small",
+     "smallfluid-sack"
+    ],
+    "names": [
+     "a small fluid-sack"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small sealed bladder of animal membrane, taken from a creature and filled with liquid. It is lumpy and irregular, tied off and sealed at one end.",
+   "material": [
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e28a8bdea25f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "taken from some creature, or the corpse of that creature",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text says it was taken from some creature and is sealed with liquid inside. It is small and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-fluid-sack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small fluid-sack"
+ }
+}

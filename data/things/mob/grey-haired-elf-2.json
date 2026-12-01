@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall slender elderly male elf, long straight grey hair, grey eyes, pointed ears, calm lined face. Plain grey shirt, loose undyed cotton trousers, grey silk sash with a small leather pouch, leather sandals, long off-white cloak. Plain silver ring. Empty hands. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "belt pouch"
+   ],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "pale grey",
+    "off-white wool",
+    "undyed linen",
+    "tan leather"
+   ],
+   "culture": "lindon elf",
+   "doubts": [
+    "Tolkien's elves rarely look aged, so how strongly to show his age on the face is a judgement call."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "grey-haired elf",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "He is a tall, elderly elf, with grey hair and grey eyes. This experienced magician has travelled all over Arda,\nlearning the most exotic spells and incantations. He can teach you many formidable spells, if you are willing to learn\nthem.",
+     "gear": [
+      "a grey shirt (worn on body)",
+      "a white cloak (worn about body)",
+      "a pair of cotton pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey silken sash (worn as belt)",
+      "a belt pouch (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "a grey-haired elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, elderly elf magician with long grey hair, grey eyes and a calm, lined face. He wears a grey shirt and cotton trousers, a grey silk sash with a belt pouch, sandals and a long white cloak. His hands are empty and his bearing is quiet and learned. Keep the elf body but swap Fire_Elf's fiery colours for grey and white, and give him sandals and a sash.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "32c499da5aa8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He is a tall, elderly elf, with grey hair and grey eyes.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes an elderly grey-haired magician in grey and white, so the elf body fits. Fire_Elf's colours do not, so this is a recolour of the pack model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-haired-elf-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey-haired elf"
+ }
+}

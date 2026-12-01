@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small clear glass cup shaped like a half-closed lily flower, with petals curling up to form the bowl. It stands on one broad flat glass leaf as its base. The cup is filled with a golden-green liquid. Side view, upright, on a plain background. Simple smooth low-poly shapes, no glow.",
+   "category": "other",
+   "colours": [
+    "pale green",
+    "golden green",
+    "clear"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "The transparent cup is shaped like a half-closed lily resting on a large leaf. It is full of a liquid that has the scent of fresh grass and pine-needles. The fragrant liquid is golden-green like sunlight filtered through the crowns of the trees of the Golden Wood. It is not clear whether the cup itself or the liquid in it is the source of the soft green glow emanating from the potion.",
+    "flags": [
+     "Magic",
+     "Nosell"
+    ],
+    "identify": "potion",
+    "key": "softly glowing green cup",
+    "keywords": [
+     "cup",
+     "green",
+     "glowing",
+     "potion",
+     "glowing-cup",
+     "green-cup"
+    ],
+    "names": [
+     "a softly glowing green cup"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small transparent cup shaped like a half-closed lily flower, with curled petals forming the bowl. It rests on a broad, flat leaf that serves as its base. It is filled with a golden-green liquid. Its make is delicate and plain.",
+   "material": [
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f55b4cb54cd7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The transparent cup is shaped like a half-closed lily resting on a large leaf",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a lily cup on a leaf, filled with a golden-green liquid, and ties it to the Golden Wood, so it is elven work. The glow is a magic effect left to the client. It is a potion kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:softly-glowing-green-cup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "softly glowing green cup"
+ }
+}

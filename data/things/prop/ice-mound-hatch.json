@@ -1,0 +1,37 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A low mound of old grey-blue glacier ice on a dark cavern floor, about two metres across and knee to waist high, its surface rough, cracked and frosted, dull rather than glassy. Set into its top or its low side, a small square hatch of black metal-like stone, rimmed with frost, shut flush: the way down into an ancient crypt. Muted cold greys and pale blue, no glow, no crystals, very old and still.",
+   "category": "way head",
+   "colours": [
+    "grey-blue ice",
+    "frost white",
+    "black stone"
+   ],
+   "condition": "ancient",
+   "culture": "none (natural ice over an ancient crypt's door)",
+   "doubts": [
+    "The words name only 'a mound of ice' and a door down (DOOR, SPECIAL); the hatch's stone is guessed from the crypt below ('The black walls glisten as if they were metallic')."
+   ],
+   "fit": "new",
+   "look": "Ice Mound (adra 60221, mume:9049025), the bottom of the chasm of Unqalome: \"The trail comes to a sudden end at a mound of ice. The temperature, well below freezing, eats through the warmest of clothing\". The way down (a door) leads straight under to the Crypt Entrance (adra 60222): \"a narrow entrance to an ancient crypt. The black walls glisten as if they were metallic and seem bitterly cold to the touch\".",
+   "placement": "One room: stands over the room's way down as its way head (`way_models` with a `way_head` entry, as ruined_catacomb_entrance does), its hatch facing the way's mouth; FIX.217. Until it exists the built trapdoor is drawn there (hand place in data/overlays/spaces.json).",
+   "tool": "Tripo P1 (a non-humanoid prop; docs/tripo.md) or Meshy text-to-3D; not generated: needs the user's yes on the price",
+   "when": "2026-10-16"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:ice-mound-hatch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

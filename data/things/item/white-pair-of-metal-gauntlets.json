@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate gauntlets, pale silver-grey metal, wide flared cuffs, hinged segmented plates over each finger knuckle, a plate over the back of the hand, a brown leather glove underneath, small leather wrist straps with iron buckles, dull polish, laid flat side view, plain grey background",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "dull steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "five pounds"
+    },
+    "description": "These gauntlets have been masterfully forged out of steel. The metal of the wrists flare out to overlap the armour of the forearm. There are straps to attach the gauntlets securely. The back of each knuckle on every finger is protected by thick metal, and is hinged to allow free movement of the fingers.",
+    "identify": "metal plate mail armour",
+    "key": "white pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "white"
+    ],
+    "names": [
+     "a white pair of metal gauntlets"
+    ],
+    "now": {},
+    "slot": "Hands",
+    "type": "Metal plate mail armour",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "A pair of steel gauntlets with flared cuffs that overlap the forearm armour. Every finger has hinged knuckle plates of thick metal over a leather glove, and straps at the wrist fasten them securely. They are finely forged and flawless, with an aged, dulled polish.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa7b79a4773f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal of the wrists flare out to overlap the armour of the forearm",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives flared wrists, hinged knuckle plates on every finger and securing straps, and the model follows those parts directly."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white pair of metal gauntlets"
+ }
+}

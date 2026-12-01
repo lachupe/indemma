@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "implied",
+   "brief": "A small slim bird with a very long tail, side view, perched, plain background. Its back is dusky brown-grey and its breast pale grey, with dark wing bars and a small dark beak. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hop",
+    "peck"
+   ],
+   "colours": [
+    "dusky brown",
+    "pale grey breast",
+    "dark wing bars"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its kind is not given; it could be anything from a magpie to a pheasant."
+   ],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "line:a long-tailed bird watches you from the vegetation",
+    "names": [],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A long-tailed bird watches you from the vegetation."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lorien Surroundings",
+     "the Old East Road"
+    ]
+   },
+   "look": "A small, slim bird with a very long tail, perched in the brush. Its back is dusky brown-grey and its breast pale, with dark wing bars.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a9661860df8f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long-tailed bird watches you from the vegetation.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The eagle model is the wrong size and kind. All the text gives is a long tail and a perch in the vegetation."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-long-tailed-bird-watches-you-from-the-vegetation",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a long-tailed bird watches you from the vegetation"
+ }
+}

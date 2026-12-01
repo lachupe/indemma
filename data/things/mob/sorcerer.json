@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wizard",
+   "basis": "stated",
+   "brief": "A stern middle-aged mage man, short brown beard, grey hood up, grey wool shirt and sleeves, long grey cloak, grey trousers, grey leather belt, plain ring, empty hands, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_punch"
+   ],
+   "colours": [
+    "ash grey",
+    "slate grey",
+    "charcoal",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "sorcerer",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "He is an experienced mage who has specialized in the field of Combat Magic. He is here to guard the Mage's Guild and\nhis superior knowledge of offensive as well as defensive spells make him a deadly opponent.",
+     "gear": [
+      "a grey hood (worn on head)",
+      "a grey shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a grey pair of sleeves (worn on arms)",
+      "a grey pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "A sorcerer",
+     "a sorcerer"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Wizard.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A sorcerer is waiting here to teach his art."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost"
+    ]
+   },
+   "look": "Keep the wizard body as a grave, experienced mage of middle years, brown-bearded and stern. Recolour all his clothing to grey: hood, shirt, sleeves, trousers, a long cloak and a grey leather belt, with a ring on his finger. Remove any staff or ornament. He stands watchful, guarding the guild, with his hands free to cast.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6af6350fa6e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an experienced mage who has specialized in the field of Combat Magic",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The wizard body fits a combat mage, but his gear is all grey and lists no staff, so only the colours and props change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sorcerer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sorcerer"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Old lean man, long grey beard, lined thoughtful face, deep wool hood, long undyed wool robe tied with a cord, moss green mantle over the shoulders, brown leather satchel at the hip, plain wooden staff in one hand, simple leather shoes, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "ash walking staff",
+    "herb satchel"
+   ],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "undyed wool",
+    "moss green",
+    "ash grey",
+    "brown leather"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Middle-earth has no druids, so it is unclear whether he is meant as a Bree-land herb-man or a wild hermit."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "old wise druid",
+    "names": [
+     "An old wise druid"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An old wise druid is standing here. He looks very clever and savant."
+    ]
+   },
+   "look": "An old, lean man with a long grey beard and a lined, thoughtful face under a deep hood. He wears a long undyed wool robe belted with a cord and a moss-green mantle, with a leather satchel of herbs at his hip. He leans on a plain ash staff and carries himself calmly, like a scholar.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d80aad2cb629",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He looks very clever and savant.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "Today he is drawn as the Blacksmith because of a word in his name, which is wrong for a sage. The room text calls him old and clever, so he gets the plain dress of a hermit-scholar."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-wise-druid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old wise druid"
+ }
+}

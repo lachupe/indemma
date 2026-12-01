@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Sturdy old man in his sixties, broad shoulders, weathered face, bright blue eyes, short grey hair, grey wool brimmed hat, soft oatmeal woollen shirt, plain brown trousers, simple dark leather shoes, holding a wooden walking stick, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "walking stick"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "grey wool",
+    "oatmeal wool",
+    "brown",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "His town is not given, so his culture is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.76,
+   "input": {
+    "key": "gramps",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The old man seems to be in his early sixties and must once have been a very strong person. His behaviour indicates he\nmight be deaf but he still seems very aware on what is going on here. His bright blue eyes seem to be following every\nmovement in his shop, and his hands never seem to rest.",
+     "gear": [
+      "a walking stick (held)",
+      "a grey wool hat (worn on head)",
+      "a soft woollen shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "Gramps"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A sturdy old shopkeeper in his sixties, once very strong, with bright blue eyes and restless hands. He wears a grey wool hat, a soft woollen shirt, brown trousers and plain shoes, and leans on a walking stick. The robed Monk model is replaced with a plain townsman body in these clothes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "873cda2bf57f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The old man seems to be in his early sixties and must once have been a very strong person.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His description and gear give an old shopkeeper in wool clothes with a stick; the Monk was a poor name match."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gramps",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gramps"
+ }
+}

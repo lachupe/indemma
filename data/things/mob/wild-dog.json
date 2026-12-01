@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "implied",
+   "brief": "Lean feral dog, narrow muzzle, pricked ears, scruffy patchy coat of dusty brown and grey, ribs faintly showing, lips drawn back over yellowed fangs, tail low, side view, full body, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "snarl",
+    "run"
+   ],
+   "colours": [
+    "dusty brown",
+    "ash grey",
+    "dirty tan",
+    "yellowed bone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "wild dog",
+    "names": [
+     "A wild dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A wild dog bares his yellow fangs at you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A lean, rangy feral dog with a narrow muzzle, pricked ears and a scruffy, patchy coat of dusty brown and grey. Its lips are drawn back over yellowed fangs and its tail hangs low. Use the husky body, thinner, with a mangy brown coat in place of the clean sled-dog markings.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "346160230721",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bares his yellow fangs at you",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The husky body is right in size, but a clean sled dog does not fit a feral dog of the forest and roads. The room's 'bares his yellow fangs' asks for a snarling, mangy look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wild-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/wild-dog-model",
+   "sha256": "21395aa1ae1dba51502b07a2f2617aeb2ccafa177a5c67598c24799905fb6bc1",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wild dog"
+ }
+}

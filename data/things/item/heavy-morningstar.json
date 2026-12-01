@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed flail: a stout brown wooden handle bound with dark iron straps, a heavy iron chain, and a heavy iron ball with thick conical spikes at the end of the chain. Plain darkened iron, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "brown wood"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "average",
+     "damage": "average",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "crushing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.5,
+    "description": "This morningstar has a heavy metal ball with large spikes. A length of heavy iron chain joins it to a tough wooden handle which is reinforced with iron straps.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "heavy morningstar",
+    "keywords": [
+     "morningstar",
+     "star",
+     "heavy",
+     "cweapon"
+    ],
+    "names": [
+     "a heavy morningstar"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 261
+   },
+   "kit": "flail",
+   "look": "A tough wooden handle reinforced with iron straps, joined by a length of heavy iron chain to a heavy metal ball set with large spikes. The spikes are thick and of modest length. It is plain and heavy, with darkened iron.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6446133e3b7f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a heavy metal ball with large spikes",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "A spiked ball on a chain from a strapped wooden handle is a flail by shape, so the stock flail kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:heavy-morningstar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "heavy morningstar"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed leather hat, side view, plain background. Rounded crown, brim sloping down at the front and curving up at the back. Made of rough patched leather pieces dyed a muted plum colour, joined with heavy visible stitching. A plain darker cloth band wraps the base of the crown. Matte, simple, sturdy.",
+   "category": "clothing",
+   "colours": [
+    "muted plum",
+    "dark brown",
+    "dull grey-purple"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "purple hat",
+    "keywords": [
+     "hat",
+     "purple"
+    ],
+    "names": [
+     "a purple hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large wide-brimmed hat with a rounded crown. The brim slopes down at the front and curls up at the back. It is stitched together from rough leather pieces with visible heavy seams, and a cloth band circles the base of the crown. It is new and sturdy, with a plain finish.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a97e1072c06d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.42,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The description gives the brim shape, the stitched leather pieces and the cloth band. The name gives the colour. No kit fits a hat, and the client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple hat"
+ }
+}

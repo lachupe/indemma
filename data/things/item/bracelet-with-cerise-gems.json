@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round bracelet with no clasp, several thin linked metal chains in dull silver joining six small settings that alternate teardrop and diamond shapes, each set with a dusky pink-red faceted stone. Laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dusky pink-red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal of the chains is not stated, so silver is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bracelet is made of several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped, diamond and tear following each other. No clasp adorns the bracelet, thus it needs to be pulled over the hand to be worn. The bracelet has been embedded with rubellites.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "bracelet with cerise gems",
+    "keywords": [
+     "bracelet",
+     "cerise-bracelet",
+     "pink",
+     "cerise"
+    ],
+    "names": [
+     "a bracelet with cerise gems"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A clasp-free loop of several fine chains joining six small settings. The settings alternate between teardrops and diamond shapes. Each setting holds a pinkish-red stone, softly dimmed.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2ce8a78f8ec1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with rubellites",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This is the same bracelet design as the others, set with rubellites, which are cerise-pink."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bracelet-with-cerise-gems",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bracelet with cerise gems"
+ }
+}

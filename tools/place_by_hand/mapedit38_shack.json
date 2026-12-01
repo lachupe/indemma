@@ -1,0 +1,43 @@
+{
+	"name": "mapedit38-shack",
+	"who": "the user, 2026-10-16",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				60,
+				-82,
+				64,
+				-78
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:108324",
+			"frame": "",
+			"at": [
+				61.75,
+				-80,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				62,
+				-80,
+				0
+			],
+			"evidence": "MAPEDIT.38 (\"I guess this room 108324 could be smaller, taking just the west side of the room\"): A Shack, \"This small building is quite rickety\", a boat-building shed in the west half of its cell against Sandy Beach (1370), its one way west; the cell's east half is free"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		1370,
+		108301,
+		108323,
+		108325
+	]
+}

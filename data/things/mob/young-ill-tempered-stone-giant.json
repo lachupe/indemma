@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "giant",
+   "basis": "implied",
+   "brief": "A huge young giant, full body, front view, plain background. Grey rough stone-textured skin with patches of lichen, broad scowling face, bald lumpy head, heavy limbs, crude dark hide loincloth, holding a rough grey boulder, hunched. Low-poly, muted earthy colours.",
+   "build": "huge",
+   "carries": [
+    "boulder"
+   ],
+   "clips": [
+    "attack_smash",
+    "throw"
+   ],
+   "colours": [
+    "granite grey",
+    "lichen green",
+    "dark hide brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its height as a young giant is guessed."
+   ],
+   "fit": "new",
+   "height_m": 4.0,
+   "input": {
+    "key": "young ill-tempered stone giant",
+    "names": [
+     "A young ill-tempered stone giant",
+     "young ill-tempered stone giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "giant",
+    "room": []
+   },
+   "look": "A young giant, huge and heavy-limbed, with grey, rough, stone-like skin and a broad, scowling, brutish face. It wears a crude loincloth of hide and holds a rough boulder. It hunches forward in a sullen, ill-tempered way.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2ea24b1c5519",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "young ill-tempered stone giant",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name makes it a young stone giant, which the man-sized Thug body cannot show. A new giant with stone-grey skin is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-ill-tempered-stone-giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young ill-tempered stone giant"
+ }
+}

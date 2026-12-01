@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small heap of dried curled flower petals, top view, plain background. Thin papery crinkled petals in faded pink-lilac and mauve, some edges browned. A loose pile about 6 cm across. Low-poly, soft muted colours.",
+   "category": "other",
+   "colours": [
+    "pink-lilac",
+    "faded mauve",
+    "pale brown"
+   ],
+   "condition": "used",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "These petals have been removed from the plant and have carefully been dried. Their colour is pink-lilac and they diffuse a strong, distinctive scent.",
+    "identify": "plant",
+    "key": "sweet-smelling dried mauve petals",
+    "keywords": [
+     "petals",
+     "dried",
+     "sweet",
+     "mauve"
+    ],
+    "names": [
+     "some sweet-smelling dried mauve petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose heap of dried, curled flower petals. They are papery and crinkled at the edges. The colour is a faded pink-lilac.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5a9fa0535dd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Their colour is pink-lilac",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes carefully dried petals of a pink-lilac colour. This is a pack item that needs only a tiny inventory model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sweet-smelling-dried-mauve-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sweet-smelling dried mauve petals"
+ }
+}

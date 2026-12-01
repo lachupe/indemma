@@ -1,0 +1,140 @@
+{
+ "prompt": "pr-1",
+ "place": "burned-forest-4862538",
+ "space": "space:burned-forest",
+ "bundle_hash": "530f33b15705",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A burned forest in a hollow below the way through it: black standing trunks, ash and trolls, shut in to the south by a steep cliff wall, and so sunk or shaded that no sun reaches its floor. A bare small hill rises out of it to the north into the daylight, and from the first room a way leads down further, to a dark barren place under the forest floor where nothing burned grows.",
+ "kind": "hollow",
+ "rooms": [
+  {
+   "key": "mume:2650541",
+   "name": "Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3131070",
+   "name": "Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:14718764",
+   "name": "Under the Burned Forest",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "descended even further from the forest floor"
+  },
+  {
+   "key": "mume:16023733",
+   "name": "A Hill above the Burned Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This hill rises out of the"
+  },
+  {
+   "key": "mume:14564987",
+   "name": "Centre of the Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:15677876",
+   "name": "Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:845018",
+   "name": "Deep in the Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7373451",
+   "name": "Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "is a steep cliff wall"
+  },
+  {
+   "key": "mume:15987196",
+   "name": "Back of the Burned Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14718764",
+   "exit": "up",
+   "to": "mume:2650541",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "descended even further from the forest floor"
+  },
+  {
+   "from": "mume:3131070",
+   "exit": "north",
+   "to": "mume:16023733",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "if you can clamber up it"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "descended even further from the forest floor",
+   "This hill rises out of the",
+   "get out of here by heading upwards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2650541",
+   "exit": "up",
+   "to": "A Way through the Burned Forest",
+   "what": "the way up out of the burned forest to the way through it"
+  }
+ ],
+ "doubts": [
+  "Eight of the nine rooms are flagged NO_SUNDEATH though their terrain is FOREST or FIELD and their text is a forest under the sky ('the trees are the only things that obstruct your view'). The flag forbids open ground, so the forest floor is read as a `ravine` (a sunless hollow under the sky, a cliff to the south), which the client draws open as today. Nothing but the flag says so: the trees are burned and bare, and a second look should say whether these rooms are meant sunless.",
+  "Under the Burned Forest is 'dark and barren except for a few strange plants', reached by going down from the forest floor: read as a `pit` open above, but it could as well be a cave under the forest (the single-room reader said under rock). The text does not settle it.",
+  "The way down to it is read ALONG the ground, since both rooms lie under the sky and the text names no shaft or hole, only 'head down and deeper into the forest'; no bearing is said, and only MMapper's sheet puts the lower room south of the upper. The room's name says 'Under', which would argue for `over`.",
+  "The hill is 'small' and is clambered up: a storey is read from 'rises out of the forest of burned trees below you'; a step would fit too."
+ ]
+}

@@ -1,0 +1,5006 @@
+# Drawn by tools/gag_fixture.py (seed 15) from the elvenrunes logs.
+[combat]
+A *
+\*Dagobert the Stoor Hobbit\* has arrived from the west.
+You flee west.
+They aren't here.
+stat
+<worn around neck>   a lambent amulet; it glows blue
+Felam the Man is {here,|nothing} *
+Winny *
+The corpse *
+Exits: east, *
+\*a *
+10am on Sunday, the 20th of Solmath, Year 2977 of the Third Age.
+A*mother eagle (second) has arrived from the east.
+Exits: east, south, west.
+Pr*(P) cannot manoeuvre past a huge stone giant.
+Exits: *
+A statue of Aucher the Troll is here.
+\*Istui the Noldorin Elf\* leaves <<< W E S T <<<.
+Gilsuul the Elf is standing here.
+You try *
+PANIC! You {couldn't|nothing} *
+%w cW HP:Bad Mana:Cold Move:Tired>oeu
+Entrance of the {Cave|nothing} *
+A grey wolf is here, snarling aggressively.
+P*the Man is standing here.
+A lithe orc stabs a mountain troll (bb)'s body and tickles it.
+re:o= \S+ HP:Fine>s.*
+!<~ RW HP:B *
+%w ^north^, ^east^, ^west^.
+\*Canina the Orc\* leaves {her|nothing} *
+Ti*is standing here.
+hit \*dwarf\*
+bash \*orc\*You don't see any \*orc\* here.
+%w the Beorning Woman\* is here, fighting Bill the stone-troll (glowing).
+Exits: (north), -west-, -up-.
+!.\* *
+451/451 hits, 43/43 mana, and 161/161 moves.
+%w the Black Numenorean\* is standing here.
+re:Exits: \S+ west,.*
+The *
+\*Brunbjörn the Bear\* *
+!+ *
+!= cW XP:1.62M HP:Bad Mana:Warm Move:Tired>NORTH
+\*Alhazred the Tarkhnarb Orc\* leaves *
+%w flee head over heels.
+%w the Uruk-hai smith stands here, working his forge.
+You start to concentrate...
+%w village guard is here, fighting \*Zimrathôn the Black Númenórean\*.
+\*Sumba *
+The shadow of a huge stone giant is floating *
+re:Exits: \S+ \-south\-\..*
+A mother eagle joins \*a Man\*'s fight.
+![ cW Mana:Burning>Alas! You failed to reach him through the melee.
+hps and ran *
+\*Nimféa the Half-Elf\* is standing here.
+You flee *
+kill \*elf\*
+%w way! You are fighting for your life!
+A silver-tipped *
+Hallway
+Dark Valley
+Burberry *
+Exits: #north#, east, south, -west-.
+An elven Marchwarden says 'Face the agony of your demise, wretched Rasta!'
+<worn on *
+Exits: up. - w:crack.
+The door *
+It's already *
+You *
+The hardened *
+%w metal wall shield rests on the ground.
+You don't {see|nothing} *
+Crypts *
+A deep, *
+A mother eagle *
+\*Canina the Orc\* strongly pierces Pieli's right arm and shatters it.
+You feel a sharp pain there!
+re:A \S+ eagle.*
+re:It's \S+ open!.*
+Some debris *
+A Guard of Bree is here, watching the {gate.|nothing} *
+A sable *
+lookAbandoned Foreman's {Office|nothing} *
+\*a Zaugurz *
+\*Dagobert the Stoor *
+%w CW>b waterhole
+\*an Orc\* *
+\*Dagobert the *
+Dong                {|nothing} *
+west
+Y*are wracked with overwhelming PAIN!
+%w CW HP:Fine>w
+\*Cendir *
+You hear \*Raaz the Mountain Troll\*'s death cry as he collapses.
+hit \*hobbit\*
+Exits: [east], south, west.
+Exits: south.
+T*shadow of \*a Man\* is floating here.
+Y*receive your share of experience.
+shoot borghozor
+%w north, =east=, -south-, =west=.
+<used *
+Exits: ^north^, ^east^, ^south^, ^west^.
+\*f cW>open exit
+\*an Elf\* has arrived from the south riding a pack horse.
+Heretic panics, and attempts to flee.
+stones and uneven surfaces abounding.
+Exits: [north], {west.|nothing} *
+\*an Orc\* cleaves your left arm.
+The shadow of \*a Man\* is floating here.
+A great black orc yells 'Argh!  Ingludars!' in *
+Living Room
+- a track of a mountain mule leading north done less than 2 hours ago
+re:A \S+ horse.*
+%w East Road
+%w the Orc\* leaves NORTH.
+Nobody here *
+Exi*[north], [east], ^south^, ^west^.
+Sunken Cobbles
+An elite Dúnadan *
+Ok.
+re:A \S+ clan.*
+\*Curve the *
+%w crude metal key
+A Dusty Hallway
+Exits: north.
+![ HP:Hurt>w
+%w about body>    a forest green cloak (neglected)
+re:You \S+ to.*
+You sit down {and|nothing} *
+// I get to see your hit points, your general tankiness and
+%w north, east, south.
+re:There \S+ an.*
+!: CRW Mana:Burning>c *
+\*Gilgalbor the Dúnadan Man\*, wielding the silvery broadsword, is standing here (glowing).
+re:Old \S+ Road.*
+re:Exits: \S+ south,.*
+Exits: south, *
+You will attempt to flee!
+a keyring with a set of lock picks
+You pick *
+No *
+<worn about body> *
+re:There \S+ some.*
+re:A \S+ orc.*
+re:You're \S+ fighting!.*
+%w CW \*Dagobert the Stoor Hobbit\*:Bad>                                                 <-- #Here my tunnelvision starts:P#
+bash
+kill katse
+Junction
+score
+Ball*the Dwarf is here, fighting a lithe orc.
+\*: CSHW XP:946k HP:Hurt>w
+Exits/emulated: south.
+Affected by:
+%w east, west. - s:rock.
+A sturdy trained horse is standing here.
+A Secret *
+Erkhonk *
+\*f W>Ok.
+Rivendell.
+\*Tuunbaq *
+%w reboot due to a manual reboot at Thu May 15 06:49:58 2014 GMT.
+A huge warg is here, moving in for the kill.
+Inside the Hut
+Th*aren't here.
+a keyring with several keys and a set of lock picks
+A Dunlending hunter says 'Dular brod tagada!' in Dunnish.
+Khratt leaves east.
+You stop tracking *
+\*an Orc\* has ARRIVED from <<<EAST<<<.
+flee
+a *
+A heavy *
+a plain *
+An elite *
+get vellum sable
+A two-handed sword is on the ground.
+%w bluish glow on your shortsword fades entirely.
+![ CSW HP:Wounded>close exit west
+Suave leaves {east.|nothing} *
+A mailbox stands here stuffed full of messages.
+T*corpse of \*an Elf\* is lying here.
+You {flee|nothing} *
+!O cW HP:Bad Mana:Icy \*a sturdy Dwarf\*:Fine>close *
+cmacha mo *
+lead
+\*a {Half-Elf\*|nothing} *
+A Guard of {Bree|nothing} *
+Snorlax has arrived from below.
+You lightly pound \*Dong the Black Númenórean\*'s head and tickle it.
+Well *
+\*Kur the Orc\* *
+A hungry warg stands here, sniffing around for flesh.
+Y*put a handful of fragile flowers in a leather backpack.
+A*sturdy trained horse is standing here.
+\*Zimrathôn the *
+A cockroach panics, {and|nothing} *
+The culvert *
+An Innkeeper hits your right leg extremely hard.
+![ CW Mana:Burning>cha spell norm
+Arie*(ariel) has arrived from the east.
+\*a noble Elf\* leaves *
+%w the rack is a longspear.
+Cristobin *
+Bree's South Gate
+The corpse of a citizen is lying *
+--------------------
+%w Huge Wooden Building
+get azurescroll all
+Exits: east, west.
+314/314 hits, 70/117 mana, and 127/127 moves.
+\*[ *
+search quick
+Winny (II) swiftly dodges \*Cerberos the Orc\*'s attempt to cleave him.
+!O CW HP:Hurt *
+f0\\b0 \\cf1
+A young cavetroll hits your head and tickles it.
+\*Dalpha the Black Numenorean\* strongly {shoots|nothing} *
+Eiluvial
+\*Dalpha the Black Numenorean\* leaves north.
+\*< CRW HP:Hurt Mana:Warm>westFlat Terrace
+No way! You are fighting for your {life!|nothing} *
+%w the Half-Elf\* (DEAD) has arrived from the EAST.
+get *
+re:I \S+ let.*
+The corpse of a young troll is lying here.
+Exits: east, [west].
+!.\* RW *
+a*turbid potion
+!O cW HP:Fine Mana:Cold>east
+A large bulletin board, entitled "News of Arda", is mounted here.
+%w aren't here.
+They *
+A lithe orc is sleeping here (red *
+You're *
+Traces of fierce red and fierce white tones form the aura of this *
+%w CW HP:Hurt Mana:Icy Move:Tired a lithe orc (tar):Bad>flee
+o[ cW HP:Fine \*Ful the Orc\*:Healthy>sc
+f0\\b0  from *
+!.\* RW HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>w
+!O CW HP:Wounded Move:Slow \*an {Orc\*|nothing} *
+Q   leaves *
+Your bash at \*a Man\* sends him sprawling.
+re:!\+ \S+ HP:Fine>hit.*
+Escape Tunnel
+\*an *
+A Guard *
+kill \*orc\*north
+<worn on back>       a leather *
+==>|[ exit east ]|<==  \*\*\* block BROKEN \*\*\*
+Exits: west.
+You swiftly *
+%w out of Bree-land
+Under the {Sarcophagus|nothing} *
+Exits: ^(north)^.
+\*Cerberos the Orc\* barely cleaves your right leg and tickles it.
+Y*flee head over heels.
+A pack horse now follows *
+%w silvan satchel
+Y*stop riding a warhorse.
+Alas, you cannot go that *
+Y*smite Rahku the Mountain Troll's left arm extremely hard and shatter it.
+\*Borghozor *
+Noracatho narrates 'wtf *
+re:Gimilzagar \S+ Black.*
+You flee head over *
+re:\*Hube \S+ Rohirric.*
+k \*dwarf\*
+<worn on hands>      a fine pair of chain mail gloves *
+You {start|nothing} *
+You flee head over heels.
+Revolt the Dwarf, *
+Y*flee west.
+Winny (II) LEAVES >>>EAST>>>.
+--->close *
+It's *
+o [\*elf\*]O W HP:Hurt>sc
+\*Jabez the Noldorin Elf\* barely slashes a brown-skinned orc's right arm and tickles *
+)< HP:Wounded>e
+\*a Zaugurz Orc\* leaves vvvSOUTHvvv .
+\*f~ cRW Mana:Warm Move:Tired>east
+o+ *
+Bend in the Road
+Exits: [north], *
+\*+' CRW M3 XP:78.5k TP:0>kill \*elf\*
+The gatekeeper stands here.
+re:Your \S+ tunic.*
+%w start to concentrate...
+\**Orc\* LEAVES ^^^ NORTH ^^^
+%w delicate brass lamps are attached to the walls here.
+\*< CRW HP:Fine *
+A great dark-grey horse stamps restively.
+T*corpse of a bandit bodyguard is lying here.
+Crumbling Gate
+N*way! You are fighting for your life!
+A Hideout in the *
+[look]\}
+\*Torvi the Black Númenórean\* (k) leaves *
+re:On \S+ table,.*
+re:!<\~ \S+ HP:B.*
+re:o \S+ CW.*
+<worn *
+\*Luzher the Orc\* leaves west.
+A sturdy pack horse is standing *
+Bash what or whom?
+You start to *
+re:!= \S+ HP:Bad.*
+%w the Orc\*  -< BASHED >- You!
+Exits: north, east, south, west.
+%w is some snow on the ground.
+%w W HP:B A D> Mana:Icy Move:Tired>s
+%w -north-, -down-.
+\*Leatherface the Orc\* leaves north.
+It's already open!
+A spirit *
+Exi*north, east, south.
+Y*are carrying:
+a bejewelled oak staff
+\*Frat the Orc\* has drawn his last breath! R.I.P.
+They aren't *
+hit orc\*
+\*a Troll\* leaves north.
+On the ground, *
+Exits: {-north-,|nothing} *
+Yenkas narrates *
+Exits: north, east, south.
+east
+Alas, *
+%w on belt>       a water skin
+%w  0\%,  #Lotten                   |   1,  0\%,  #Hart                     |
+%w flee down.
+%w the Black Númenórean\* leaves vvv SOUTH vvv
+A*Trail up the Mountainside
+wield sword
+k $\{target\}
+!*CW HP:Bad Move:Weak a Bree guard:Hurt>south
+Snappy the Stoor, aiming a crossbow, is standing *
+The stonedoor *
+A small campfire burns here, its low flames giving off only a little *
+Exits: north, east, *
+o[ HP:Awful>where
+%w mother eagle is here, fighting Prodigy (LDR).
+A cup has been set here.
+%w CW HP:Fine>southOutside a Woodhall
+![ *
+Ore Pit
+A mother eagle (uno) has arrived from the *
+\*Karvajalka the Fallohid Hobbit\* LEAVES vvv SOUTH vvv
+\*Dreg the Black *
+There are two pairs of rigid leather sleeves *
+re:\*an \S+ stops.*
+>>>> NO TARGET *
+Old East Road
+You flee E A S *
+Winny (II) has ARRIVED from vvv NORTH vvv.
+\*Kohrn the *
+re:Someone \S+ here,.*
+\**Orc\* is here, riding a hungry warg.
+The earth trembles *
+On the table, there are a butcher knife and a *
+You pierce \*an Orc\*'s right leg extremely hard and SHATTER it!!
+An *
+%w quickly recall your stored spell...
+re:Tölpa \S+ arrived.*
+The Dungeon
+\*Joponen the Black *
+As the warmth of the draught recedes from your limbs, you feel less energetic.
+%w Storage Chamber
+- a deep wound at the body (clean)
+%w CW HP:Fine an orkish scout:Healthy>westNo way! You are fighting for your life!
+\*Zal*the Noldorin Elf\* issues the order 'kill daemonicus'.
+re:cast \S+ bolt'.*
+re:You \S+ using.*
+\*Canina the *
+%w (g) panics, and attempts to flee.
+Rektus stops resting and clambers to his feet.
+%w You cannot concentrate any more...
+%w Man\* has arrived from the EAST riding a pack horse.
+A*Isengard guard is standing here, alert for trouble-makers.
+qua draught
+Kitchen
+Thick *
+!.~ *
+![ C HP:Hurt Mana:Icy \*Bray the Black Numenorean\*:Hurt>clo
+!!! --- *
+A large rabbit looks peacefully at you, {ready|nothing} *
+Cold Plain
+Ugúlukk the Orc (ug), wielding the great black scimitar, is {here,|nothing} *
+Exi*east, west.
+small cracks in the roof.
+Exits: (north), west. - {n:slab.|nothing} *
+re:\*an \S+ is.*
+T*corpse of a Zaugurz uruk is lying here.
+![ CW>e
+Hansel (han) closes *
+>>> YOU ARE IN COMBAT <<<
+A small oaken table has been set here.
+!= CW HP:Bad Mana:Warm>scout e
+You get the corpse of an orc *
+%w large beaver is here, gnawing on a piece of wood.
+![ cW XP:1.96M *
+Somneidan {the|nothing} *
+%w the Stoor Hobbit\* is standing here.
+o*HP:Bad Move:Slow>hit \*orc\*
+!O cW *
+\*Agandaûr the Black Númenórean\* {has|nothing} *
+The corpse of a trained horse is lying here.
+re:An \S+ shadow.*
+%w tall and strong hunter is standing here.
+%w W M1 XP:160k HP:Wounded Mana:Cold Move:Tired>quaff 2.flask
+The lightning bolt hits \*Smúlk the Orc\* with full impact.
+A*robin is here, carrying small pieces of wood to its nest.
+Exits: south, [down].
+A*Bree guard has arrived from the north.
+upwest\*Murduk {the|nothing} *
+\*Tars the Zaugurz Orc\* is standing here.
+o [\*elf\*][ CW XP:1.65M>sc
+A*falchion lies on the ground.
+\*Shog *
+Exits: ^east^, *
+\* CW HP:Hurt>hit \*dwarf\*
+You flee {north.|nothing} *
+![ cW HP:Bad Mana:Icy Move:Tired>cha mood aggr
+%w already open!
+g*pack corpse
+A hungry warg (u) has arrived from the north.
+Exits: ^east^, ^west^.
+No way! *
+Traces *
+You flee head *
+bash \*man\*
+Be*in the Old Forest Road
+You approach *
+\*an Orc\* LEAVES *
+\*Morgase *
+\*an Orc\* is STANDING here.
+%w 'dispel evil' orc\*
+<worn on arms> *
+!# CW HP:Hurt Move:Weak \*Dagobert the Stoor Hobbit\*:Awful>north
+T*hardened ranger yells faintly from the south 'A Black Nomenorean and a Troll are here at the Junction!'
+There is some snow on the ground.
+![ cW HP:Fine Mana:Hot>n
+%w cW HP:Hurt Mana:Warm \*Oclash the Orc\*:Fine>flee
+Alas! You failed to reach her through the melee.
+Cthar leaves east.
+SOUTH
+Traces of intense *
+%w flee west.
+re:Thelxinoë \S+ Black.*
+recite vellum
+re:A \S+ Tunnel.*
+No way! You are fighting for your life!
+%w carefully examine the ground around you, looking for tracks...
+Grass-filled Lowlands
+\*Dagobert the Stoor Hobbit\* is standing here.
+An ebon wraith {utters|nothing} *
+Exits: east. - *
+\*an Orc\* quickly [[APPROACHES]], trying to cleave you.
+re:They \S+ here\..*
+%w grey-skinned mountain troll stands here.
+Kuntet has arrived from the south.
+pursue
+!O cW XP:1.32M HP:Hurt Mana:Hot>get azurescroll sable
+\*Risha the *
+!O CW HP:Hurt>ko
+%w the Dwarf\* has arrived from the east.
+![ CW HP:Hurt Mana:Warm>order follower hit pewpew
+You flee south.
+Shit  -A-R-M-O-R-  DOWN  |||||
+A*trained horse [MIN] is STANDING here.
+%w RW HP:Fine Mana:Hot>up
+\**Orc\* LEAVES >>>EAST>>>.
+You don't see any exit there.
+You see *
+Yo*victim has disappeared!
+Dreg clambers on *
+XPCOU*37272899 208398 477101 0
+re:A \S+ ibex.*
+Karhulina swiftly dodges \*Thelxinoë the Black Númenórean\*'s attempt to pierce her.
+Tra*of fierce white tones form the aura of this place.
+re:\*Dagobert \S+ Stoor.*
+\* CW HP:Fine>hit \*dwarf\*
+\*Telperién the Black *
+There is *
+re:Exits: \S+ \^south\^\..*
+A dirty uruk is dead! {R.I.P.|nothing} *
+!*CW HP:Fine Mana:Hot>cast 'dispel evil' cerberos
+!O *
+%w hits, 96/122 mana, and 111/111 moves.
+\**TROPHY \*\*\* (Number Killed, Knowledge, Mobile)
+two coach tickets
+re:A \S+ boy.*
+There is some *
+\*an Orc\* has ARRIVED from vvv NORTH vvv.
+%w mother eagle has arrived from the south.
+A guard of {Bree|nothing} *
+re:a \S+ round.*
+\*Gorothgor the *
+A mother eagle is dead! R.I.P.
+\*Lumpin the Fallohide Hobbit\* pierces a ferocious warg's left forefoot hard.
+or*followers flee
+Winny (II) {LEAVES|nothing} *
+re:\*a \S+ Half\-Elf\*.*
+re:A \S+ arrow.*
+sc
+!O CW HP:Fine>where
+Some debris falls on you from above.
+T*ancient walls are wreathed in painted flames, strewn by an enormous wyrm.
+Tillbaka är *
+order yx hit rova
+Exits: north, =east=, =south=, west.
+A stocky *
+!.~ W HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>flee
+\*Facelift the Orc\* {confidently|nothing} *
+\*Sjivi the Half-Elf\* *
+- fatigue
+A hardened ranger *
+Prodigy *
+Exits: (north), east, [south], [west], up.
+%w ^north^, ^east^, [west].
+o*cSW HP:Awful>da
+A brutish forest troll is hunting here, looking for some tasty flesh.
+Road *
+The shadow of \*a Man\* is floating *
+A pack *
+!(~ W HP:B A D> Mana:Icy {Move:Tired|nothing} *
+You flee north.
+%w east, west. - d:strawmats.
+The corpse of \*a Dwarf\* is lying here.
+![ HP:Bad \*Dagar the Beorning Man\*:Hurt>west
+Your victim is *
+%w Orc\* stops resting, and clambers on his feet.
+\*Dagobert the Stoor Hobbit\* leaves west.
+A village *
+%w CW HP:Hurt Move:Tired a Bree guard:Hurt>hit \*hobbit\*
+- novoid
+%w mother eagle is here, fighting Erkhonk.
+The corpse of an Ohurk-uai soldier is lying here.
+bears, judging by the massive paw marks indented into the ground. Also on the
+\*Telperien the *
+get flask *
+You approach \*Dagobert the Stoor Hobbit\*, trying to hit him.
+A pack horse *
+A bloodthirsty orc barely slashes \*Thiwzan the Half-Elf\*'s right arm and tickles it.
+Y*follow Winny.
+%w Leading Down
+!O CW HP:Bad Mana:Cold Move:Slow>order followers hit bomboclatOk.
+%w CW HP:Hurt Move:Tired>hit \*hobbit\*
+A*warhorse is already following you!
+\* W C HP:Fine Mana:Hot>i
+You pierce \*an Orc\*'s left arm and tickle it.
+o. CW>hit \*dwarf\*
+\*+ RW *
+13/104 hits, 52/102 mana, and 107/107 moves.
+a sturdy *
+re:No \S+ You.*
+West of the Small *
+You don't see any \*orc\* {here.|nothing} *
+re:a \S+ ring.*
+You approach \*Gilhdur *
+o+ CW *
+A warhorse is already following *
+Alley
+\*an Orc\* has *
+T*Foot of the Hill
+A sturdy pack {horse|nothing} *
+A goblin warrior barely pounds your right leg and tickles *
+o[ W HP:Bad>eastThe Great Hall
+\**CW HP:Awful Mana:Icy Move:Weak>rest
+Rising Hills
+!*cRW HP:Hurt Mana:Burning>e
+!f~ *
+Exits: =up=, *
+A large, *
+- strength
+down
+! [\*man\*][ *
+hit 1.\*dwarf\*
+A sturdy trained horse is {standing|nothing} *
+!. CW HP:Bad Mana:Hot Move:Slow>west
+Old East Road Meets Greenway
+!*CW HP:Fine Mana:Hot>look e
+\*< CSW *
+== PANIC ==
+re:Bree's \S+ Gate.*
+\**RW HP:Fine Mana:Hot>down
+A Zaugurz officer lightly crushes your head and tickles it.
+\*Lenu the Half-Elf\* has arrived from the east riding a pack *
+Traces of rich white tones form the aura of this place.
+cast *
+here.
+%w of Bree
+Exits: north, east, {south,|nothing} *
+f1\\b \\cf2 *
+A*elite Dúnadan soldier says 'YOU! Ramangth! You will die before your time.'
+an imposing, golden mantle (flawless)
+%w north, east, south, west.
+PANIC! *
+%w is an old street-lamp on the border of the street.
+of CSW HP:Wounded {Move:Fainting>u|nothing} *
+![ CW HP:Fine Mana:Cold>cc
+\*Cerberos the Orc\* *
+You approach \*a Man\*, trying to pierce him.
+A snake *
+open exit
+!.\* RW HP:HURT> Mana:Warm>cast 'dispel evil' *
+-*unable to void
+The scalped, butchered corpse of \*a Hobbit\* is lying *
+A*mother eagle (one) has arrived from the S O U T H.
+wshoot \*elf\*Living {Room|nothing} *
+Aye! *
+Exits/emulated: \{up\}, {down.|nothing} *
+Traces of fierce white tones form the aura of this place.
+%w behind the Walls
+%w the Orc\* leaves her hiding place.
+Exits: south, down.
+Tangled Plain
+%w has arrived from below.
+Granvil issues the *
+![ CW HP:Fine *
+The corpse of an olog-hai troll is lying *
+%w hungry warg stands here, sniffing around for flesh.
+![ C HP:Hurt *
+%w hungry warg has ARRIVED from <<<EAST<<<.
+Exits/emulated: north, {east,|nothing} *
+\*a Troll\* (z) quickly approaches, trying {to|nothing} *
+a woody, *
+k dwarf\*
+%w #west#, [down].
+A plain leather belt is lying here.
+You stop using a fine pair of metal boots.
+Brundeor issues the order 'kill sentrosi'.
+Exits: ^north^, ^east^, *
+\*Mu*the Black Númenórean\* starts aiming a crossbow.
+%w the Orc\* swiftly dodges your attempt to slash him.
+>>>> NO TARGET FOUND *
+!O cW HP:Fine *
+A tall and strong hunter is STANDING here.
+![ CW *
+\*Tuunbaq the Dwarf\* leaves *
+%w the table, there are a butcher knife and a pan.
+A demon wolf lurks here, its dark form twisting and hiding its shape.
+\*Torkild the *
+cha *
+\*. *
+%w Orc\* lightly cleaves your body.
+nosneak
+yell nazuleOk.
+%w S Mana:Burning>in
+\*Brundeor *
+\*Kur the *
+A*fine pair of metal vambraces lies here.
+%w CW HP:Wounded Mana:Hot>79/182 hits, 70/142 mana, and 111/111 moves.
+Old East *
+1,  0\%,  A large rabbit            |   1,  0\%,  #Korhûr                   |
+track \*troll\*
+Sinister-looking Cave
+Éadig stabs \*Zûd the Orc\*'s left hand hard.
+\*an Orc\* ### {Starts|nothing} *
+\*<\* RW HP:Fine Mana:Hot \*an Orc\*:Fine>cl exit
+A cockroach *
+Someone fails to hit you.
+Pine-Forest
+re:Nothing \S+ to.*
+Trail before a Bloody Gate
+\*an Orc\* LEAVES // N O R T H \\\\ riding a hungry *
+\*Dagobert the Stoor Hobbit\* opens the gate.
+A warhorse has ARRIVED from <<<EAST<<<.
+The gate is {filled|nothing} *
+cha moo *
+A*hungry warg stands here, sniffing around for flesh.
+- unable to void
+%w CW HP:Hurt Mana:Cold>e
+re:You \S+ in.*
+re:A \S+ warg.*
+re:Exits: \S+ west\..*
+%w n 'earthquake'
+%w warhorse (minu) has arrived from the west.
+A large warhorse is STANDING here, clad in *
+A dark *
+!*C HP:Hurt>kill \*elf\*
+re:You \S+ a.*
+re:\*Telolet \S+ Beorning.*
+!O {CW|nothing} *
+Pine Forest
+- unable to quit
+recite bluescroll
+Y*flee east.
+A*spirit leaves vvv SOUTH vvv.
+\*. CW HP:Wounded Move:Weak>east
+![ cW HP:Hurt Mana:Cold \*a dreadful Orc\* (DEAD):Wounded>f
+%w west, [down].
+%w gatekeeper stands here.
+\*Ignacio *
+recite purple
+A {fat|nothing} *
+Notch "El Notcho" Johnson seems to *
+a keyring with a few keys and a set of lock picks
+%w the Grave
+a gleaming *
+You don't see any corpse to get things from.
+A large sack {is|nothing} *
+Exits: ~\\north/~, *
+A heavy desk, made of solid oak, stands *
+%w lithe orc (yx) has arrived from the west.
+A Zaugurz orc soldier is standing here.
+- armour
+!.~ CW *
+<worn on head> *
+Tra*of -RED- tones form the aura of this place.
+!# *
+%w CSW HP:Fine a huge, poisonous spider:Fine>No way! You are fighting for your life!
+Cthar *
+A darkened orc {barely|nothing} *
+Y*barely pierce \*Ashep the Rohirric Man\*'s left leg and tickle it.
+Traces of fierce red and fierce white tones form the aura of this place.
+re:You \S+ east\..*
+Pewpew utters the *
+!+ cW HP:Fine Mana:Cold>c 'dispel' \*troll\*
+%w warhorse leaves south.
+1,  0\%,  #Khel                     |   1,  0\%,  #Mizuko                   |
+\*a Troll\* seems to have recovered his senses.
+\*a Dwarf\* *
+\*Ca*the Orc\* leaves her hiding place.
+Odd narrates 'calamoor in backway'
+Ibuki panics, and attempts to flee.
+![ CW HP:Wounded Mana:Cold Move:Slow>n
+The corpse of a mountain mule is lying here.
+Hidden Camp
+south
+174/215 hits, *
+Exits: north, \*(up)\*.
+%w are already standing.
+%w Elf\* (x) panics, but can't stop fighting to flee.
+A Bree *
+You have played 22 days (real time). Session: 2 hrs.
+Exits: north, *
+Exits: -north-, south, -west-.
+\* mesia *
+%w the Zaugurz Orc\* lightly stabs your left leg and tickles it.
+- noquit
+Magica is standing here trying {to|nothing} *
+re:A \S+ lizard.*
+och\\fs24\\lang1023
+You're already fighting!
+o= HP:Bad>north
+\*Dagobert the Stoor Hobbit\* is here, fighting Cthar.
+You flee west *
+Some close noise can be heard from the north.
+a ring
+Note: longspear
+According to the *
+\*Pewpew the Orc\* (x) panics, and attempts to flee.
+%w CW HP:Wounded Move:Tired \*Sneeky the Sindarin Elf\*:Healthy>north
+\*a Hobbit\*, wielding a Dúnadan blade, is sleeping here.
+You stop following Copoa (H).
+You are five feet eleven and weigh ten stone and twelve pounds.
+You hit a bloodthirsty bat's body extremely hard and shatter it.
+%w of fierce white tones form the aura of this place.
+Exits/emulated: west, |up|. - u:(fall).
+You are *
+- *
+%w 6am [N:6pm D:8am], MONTH: [17th] Afteryule (1st of Winter).
+\*Tint*the Dunadan Man\* (my) ------ IS TRYING TO FLEE!!! ------
+close exit *
+A mugger lurks here, looking for a stranger to rob.
+Vi*the Tarkhnarb Orc, wielding an ornate, steel-shafted warhammer, is here, riding a hungry warg.
+There is an {old|nothing} *
+%w orkish patrol-leader has arrived from the W E S T.
+Exits: [north], east, (south), *
+You need 669,959 exp. points and 0 travel points {to|nothing} *
+\*+ CRW HP:Fine Mana:Hot>order followers kill slavering
+\*a Troll\* {is|nothing} *
+\*< *
+A sturdy *
+na *
+Your victim *
+!.~ W HP:B A D> Mana:Cold Move:Tired>w
+%w successfully escaped the fight!
+You stop resting, *
+re:Your \S+ has.*
+Th*are two pieces of raw meat here.
+A mother eagle {(uno)|nothing} *
+Exits/emulated: east, west.
+re:\*Slit \S+ Orc\*.*
+%w on belt>       a red ruby; it has a soft glowing aura
+%w on feet>       a black pair of padded boots (flawless)
+Mieldor leaves south.
+%w the table, there are a pan and a butcher knife.
+\*a Half-Elf\* heals \*Kuntet the Dwarf\*.
+\*Kuzzim the Orc\*, wielding an ornate, steel-shafted warhammer, is standing here.
+%w the Orc\* leaves south.
+Exits: south. - u:slab.
+%w young troll tries to hit Faine, but she parries successfully.
+Exits: ^east^, (south), ^west^.
+Y*begin to move silently to the back of your victim...
+A stone statue fails to hit you.
+PANIC! You couldn't escape!
+%w follow Winny.
+![ CW HP:Fine Mana:Cold>cast 'burn' cerberos
+cast 'dispel *
+\*< CW {HP:Fine|nothing} *
+%w huge tarantula (bud) has arrived from the east.
+On a Plank *
+By *
+hit \*troll\*
+\*a Half-Elf\* *
+The corpse of a grizzly bear is lying here.
+%w someone already bashed? Aren't we funny?
+\*<\* RW HP:Fine *
+A small grasshopper clings to a blade of grass, ready to spring.
+An albino salamander is here, perched on some rocks.
+!. cW *
+\*an Elf\* leaves {west.|nothing} *
+A warhorse has *
+???                                                 ???|
+- armour (1m28s/6m54s/17\%)
+You {hear|nothing} *
+Glimmering Grotto
+o*CW HP:Hurt Move:Tired>north
+fY*flee head over heels.
+!*CW HP:Hurt Move:Tired>hit \*hobbit\*
+>>>> NO TARGET FOUND <<<<
+cast 'harm' \*orc\*
+Winny (II) staggers back as the lightning bolt sent by \*an Orc\* hits him.
+Exits/emulated: \{east\}, *
+%w already fighting!
+north
+\*an Orc\* is *
+!< CW HP:Fine Mana:Cold>sco
+%w as belt>       a broad silver belt; it glows blue
+!.\* RW HP:HURT> Mana:Cold \*an Orc\*:WOUNDED>>flee
+The corpse of a pack horse is lying here.
+You follow Cthar.
+Ugúlukk (lead) leaves west riding a slavering warg.
+!.~ W HP:WOUNDED> Mana:Cold Move:Tired>cast 'dispel evil' orc\*
+??????????????????   *
+%w the Dwarf\* (DEAD) has arrived from the north.
+![ CRW A1 M5 P8 S3 XP:1.09M TP:0 HP:Fine>n
+A renegade uruk *
+oO CW Wounded *
+You follow Scab.
+!.\* RW HP:HURT> Mana:Warm>w
+%w stops resting, and clambers on his feet.
+%w on back>       a leather backpack
+A stocky mountain {mule|nothing} *
+\*<\* W HP:Fine Mana:Hot>down
+%w pack horse leaves east.
+An albino fish is swimming here, looking for some food.
+You are wracked with overwhelming PAIN!
+!= CW HP:Fine Mana:Warm>scout n
+O*East Road
+![ cW HP:Wounded Mana:Icy>kill \*orc\*
+!.~ W HP:WOUNDED> Mana:Cold>You sit down and rest your tired bones.
+A trained horse has arrived from the north.
+re:Ibuki \S+ leaves.*
+Exi*(east), west.
+The wooden is opened from the other *
+fYou flee head over *
+Gate-watchers' Hut
+But you have no loyal subjects here?
+%w gate closes quietly.
+Y*masterfully wield a war mattock, looking very evil-minded.
+A*huge warg is here, moving in for the kill.
+!= cW HP:Wounded Move:Tired \*Zûd the Orc\*:Fine>od
+\*an Elf\* has *
+!.\* RW HP:HURT> *
+The {Great|nothing} *
+!<\* RW HP:HURT> Mana:Warm>down
+Mineshaft
+Exits: =north=, east, ~south~, *
+\*an Orc\* LEAVES <<<WEST<<<.
+It's already closed!
+You feel more experienced.
+\*+ cRW HP:Bad>s
+Diane the Half-Elf (lead) is standing here.
+Exits: south, west.
+Lush Plains
+Muzgash narrates 'well, actually they have no warrior now... unless those 2
+!< cRW XP:1.45M HP:Hurt Mana:Hot>stat
+Exits: \*north\*, \*east\*, \*west\*.
+Silvery Cavern
+You feel more *
+A Bree guard barely stabs {your|nothing} *
+Plains beside the Trail
+re:The \S+ of.*
+%w (dol) approaches \*Obbàh the Rohirric Man\*, trying to pound him.
+\*Tuunbaq the Dwarf\* cleaves Cthar's left arm very hard and tickles it.
+\*Dag*the Stoor Hobbit\* leaves south.
+%w on feet>       a black pair of padded boots (well-maintained)
+re:Alas, \S+ cannot.*
+\*Dag*the Stoor Hobbit\* leaves north.
+%w hardened ranger yells faintly from the south 'A Black Nomenurean and a Troll are here at the Junctyon!'
+<w*on feet>       a fine pair of rigid leather boots (used)
+\*Isham *
+- a track of a Half-Elf leading up done less than 1 hour ago
+An enslaved shadow says 'Prepare to die, *
+Exits: ^east^, {^west^.|nothing} *
+Hut *
+Traces {of|nothing} *
+Frederik narrates {'bn'|nothing} *
+\*Canina the Orc\* is STANDING here.
+!O CW *
+re:You \S+ head.*
+a*red ruby
+!*CW HP:Hurt Mana:Cold>cs
+Y*heal yourself.
+<worn on head>       a great helm (flawless)
+o[ CW HP:Wounded Mana:Cold>cl
+An orkish warg-rider has arrived from the west riding a hungry warg.
+re:Exits: \S+ \[east\],.*
+\*Menna *
+%w mother eagle (yx) hits \*Ugúlukk the Orc\*'s right hand and tickles it.
+!.~ W HP:WOUNDED> {Mana:Icy|nothing} *
+cast 'dispel evil' orc\*
+Exits: north, south.
+%w burly orc says 'O zall wuvt you until yoa'ra teab, Czazen!'
+quaff flask
+Exits/emulated: *
+![ CW HP:Bad *
+A warhorse has arrived from above.
+The hardened ranger yells '\*Beebop the Troll\* ind i Trull are here at {the|nothing} *
+open exit {u|nothing} *
+Bert the stone-troll licks his lips {at|nothing} *
+%w the Bear\* joins \*a Man\*'s fight.
+Exits: [east], south.
+Exits/emulated: north, \{up\}. - *
+%w on legs>       a fine pair of chain mail leggings (flawless)
+A tall and strong hunter is standing *
+kill \*dwarf\*
+Br*now follows Suave.
+The Ruined *
+Y*hear your warg's answer in the distance.
+Y*flee south.
+Exits: \*(north)\*, *
+Your victim is shocked {by|nothing} *
+re:Zellik \S+ arrived.*
+Exits: west, {down.|nothing} *
+!< *
+o[ CSW {HP:Bad|nothing} *
+Exits: [north], west.
+The one-eyed *
+order followers assist
+- stored spell earthquake
+re:!\[ \S+ XP:719k.*
+Greenway
+Exits: {^(north)^,|nothing} *
+A sparrow is flapping around on the ground.
+A heavy, steel {mattock|nothing} *
+%w mountain troll (x) is here, fighting \*Masozi the Black Númenórean\*.
+??*                                                        ????|
+re:Exits: \S+ down\..*
+%w cW HP:Fine Mana:Cold>cast normal 'colour spray' zakzirak
+Trail to the Misty *
+![ cW HP:Fine *
+A sturdy pack horse is standing here.
+You smell *
+Vae*(val) nods solemnly.
+the CORPSE of an orc-guard is lying here.
+Slippery Slope
+![ CW HP:Fine \*Gambâd the Broadbeam Dwarf\*:Bad>hit *
+You lightly pierce \*Feara the Dwarf\*'s left arm and tickle it.
+An uruk-hai {orc|nothing} *
+!*CW HP:Fine>They aren't here.
+It*already closed!
+First Hall of Moria
+A*Bree guard barely stabs your left hand and tickles it.
+cast 'burn' cerberos
+- potion
+![ cW HP:Fine Mana:Hot>bash rahsta
+Grey Mountains
+%w CW HP:Hurt Move:Tired>east
+o+ CW HP:Hurt Move:Tired>hit *
+f0\\b0
+The Crumbling Stairs
+!.~ W *
+Day the Elf (d) is standing here *
+A hungry warg has arrived {from|nothing} *
+Traces of fierce red tones form the aura of this *
+\*Purge *
+cf4 The *
+A fallow deer *
+! [1.suave][ W *
+or*followers assist
+A young man stands here carefully guarding his village.
+There is some snow on the {ground.|nothing} *
+c norm 'cure light'
+\*Zor*the Orc\* swiftly dodges your attempt to pierce him.
+Exits: east, {[south].|nothing} *
+Culindo {leaves|nothing} *
+No way! You are {fighting|nothing} *
+You smite {\*an|nothing} *
+You stop using an elven longbow.
+A slavering warg leaves south.
+%w the Noldorin Elf\* begins some strange incantations...
+%w already closed!
+%w flee up.
+\*Bâü the Mountain Troll\* leaves west.
+<worn around *
+[movement]
+!.\* RW {HP:WOUNDED>|nothing} *
+\*Apsalar the {Black|nothing} *
+You lightly pierce \*an Orc\*'s right leg and tickle it.
+Kadol the Dwarf, holding a mighty dwarven axe, is sleeping *
+The corpse of \*an Orc\* is lying here.
+Exits: north, (south), #west#.
+You approach \*Hambaork *
+A mother eagle (second) has arrived from the *
+!*CW HP:Fine Mana:Cold>>>>> NO TARGET FOUND <<<<
+???????   *
+A Bree gateguard fails to stab you.
+hit \*orc\*
+!.~ W HP:B A D> Mana:Cold Move:Tired>Sunken Cobbles
+!. SW {HP:Fine|nothing} *
+A small campfire is here, ready to be lit.
+Winny (II) ------- *
+A*shadow says 'If I find ouz hzere you are, you'll die!'
+![ c HP:Bad *
+A*warhorse has ARRIVED from / SOUTH \\.
+Adragor the Numenorean, commander of the camp, {is|nothing} *
+You flee head over heels. === Y O U   F L E E ===
+%w tells the group '0 movements'
+re:Vittles \S+ pierces.*
+The scalped corpse of \*an Orc\* is lying here.
+// Ah well, there was no snow *
+or*rawr k horse
+Exits: [north], east, [south], up. - e:panel.
+You try to pierce \*an Orc\*, but he parries successfully.
+Monst (j) leaves north.
+Jeru the Dwarf is standing here (glowing).
+\*Tuunbaq the Dwarf\* *
+a*green leather bag
+A half-rotten corpse is hanging here.
+o. cW HP:Fine Mana:Warm>sc
+%w dwarf is here, bearing a grim and competent demeanour.
+Underground Stream
+Your victim has disappeared!
+- a plain track of a Dwarf {leading|nothing} *
+You barely hit \*Vinter the Half-Elf\*'s right arm and tickle it.
+\*Gilghel the Noldorin Elf\* closes the stonedoor.
+\*Lonewülf the Black Númenórean\* is {standing|nothing} *
+An orc-guard yells loudly from the west 'An Olf as here en tho Drazty Tannil!'
+\**Orc\* leaves NORTH.
+Exits: ^north^, ^east^, ^south^, *
+\*Ami*the Orc\* crushes a mother eagle (one)'s body very hard.
+%w Track through the Gardens
+re:Exits: \S+ \[south\]\..*
+%w the Mountain Troll\* (DEAD) is standing here.
+rem mantle
+%w CW HP:Bad \*Tuunbaq the Dwarf\*:Fine>west
+Deserted Mine Shaft
+%w musty loaf of bread has been left here.
+%w NO TARGET FOUND <<<<
+%w huge clock is standing here.
+A*small oaken table has been set here.
+info XPCOUNTER: \%x *
+That *
+A*small vicious black rat squeaks at you for disturbing it.
+A hungry warg leaves *
+On the table, there are a butcher knife and a pan.
+%w Orc\* has ARRIVED from >>>WEST>>>.
+Exits/emulated: down.
+%w mother eagle lightly hits Prodigy (LDR)'s right arm.
+You cannot ride *
+![ CW HP:Bad Mana:Frozen Move:Exhausted>sc
+Shoot whom?
+You carefully examine *
+Aramarth (ara) has arrived from the {west|nothing} *
+You are subjected *
+Alas, you cannot go that way...
+!.~ RW HP:WOUNDED> Mana:Cold>w
+%w cW XP:691k TP:0 HP:Hurt Mana:Cold>kill \*dwarf\*
+%w on legs>       a pair of ashen grey pants (marred)
+f1\\b leaves
+\*Broseph the Orc\* *
+%w east, west.
+!O CW HP:Fine Mana:Hot a mother eagle:Healthy>order followers hit \*elf\*
+You strongly {pierce|nothing} *
+New *
+%w hungry warg has arrived from the east.
+<worn on belt>    a lantern; it is *
+slow *
+You start reciting a black scroll.
+Arglebargle, glop-glyf!?!
+o[ CW HP:Wounded>n
+Exi*^north^, ^east^, ^west^.
+%w cW HP:Fine Mana:Hot>/cast n 'earthquake'
+%w the Dwarf\* leaves N O R T H.
+Ba*of the Lime-Kiln
+\*Cl*the Dwarf\* is standing here.
+The hardened ranger yells faintly from the south 'A Black Nomenureyn and y Troll are here at the Junctaon!'
+Chill touch        Very good  Easy        Magic User     8  Very short
+You start {to|nothing} *
+![ CW HP:Fine Mana:Icy>na canina
+You try to hit \*a Man\*, but he parries *
+re:Inside \S+ Hut.*
+kill \*orc\*
+a wooden pipe
+South Downs
+re:Your \S+ and.*
+![ cW XP:1.16M Mana:Burning>cas 'earthquake'
+o+ CW HP:Hurt>hit *
+re:\*Raudo \S+ Noldorin.*
+A*Morgundul Uruk-rogtar leaves <<< [W E S T] <<<.
+Your victim has *
+A fine pair of rigid {leather|nothing} *
+Skruf (SK) has *
+f1\\b *
+![ CW HP:Fine Mana:Burning>c
+%w black candle; it glows blue
+An {olog-hai|nothing} *
+%w of a Small Bridge
+A vicious olog-hai refuses to let {Bruenar|nothing} *
+You flee over *
+%w corpse of a prison guard is lying here.
+Angelfire *
+\*( CRW HP:Fine Mana:Burning>mix kit
+%w ^north^, [east], ^south^.
+You are wracked with overwhelming *
+A*ruffian is sneaking around here, looking for some mischief to do.
+!O CSW HP:Fine Mana:Burning \*a noble Elf\*:Healthy>f
+Ka*the Dwarf, wielding a mighty dwarven axe, is standing here.
+o[ cW HP:Fine>bota *
+You quickly *
+%w Trail up the Mountainside
+!= CW HP:Hurt Mana:Hot>n
+\*Baldwíg the *
+c*n 'blind' 3.troll
+Netto leaves down.
+![ CW HP:Hurt Move:Tired>kill \*man\*You lightly pierce \*Leedar the Dúnadan Man\*'s right leg and tickle it.
+An orc-guard has arrived from below.
+Slave Pits
+re:Your \S+ at.*
+ttrack
+%w (up). - u:niche.
+You strongly hit \*an Elf\*'s right leg and shatter it.
+Exi*-north-, -down-.
+%w RW HP:Fine Mana:Hot>cha spell quick
+Argh! You cannot {concentrate|nothing} *
+Gjurza gets *
+\**cW HP:Fine Mana:Hot>u
+Maethel Road
+You put a black pair of sleeves in a leather backpack.
+%w hefty stone club is on the ground.
+Winny the Man (II) fighting \*Cerberos the Orc\*.
+\*Cerberos the Orc\* -------   FLEEING   -------
+a stone
+Trail to the Misty Mountains
+o[ cW HP:Hurt Mana:Warm Move:Tired>kk
+%w corpse of \*a Man\* is lying here.
+Nothing *
+You hit {the|nothing} *
+re:Ooops! \S+ fumble\.\.\..*
+![ CW HP:Wounded Move:Slow>north
+a*water skin
+You bleed from open wounds.
+!. *
+Ugúlukk the Orc (ug), wielding a darkened orkish axe, is standing here.
+!= C *
+\*an Orc\* has ARRIVED from / SOUTH \\.
+!+ cSW HP:Fine Mana:Burning a great werewolf:Fine Makkie:Dying>rescue makkie
+Th*is some snow on the ground.
+%w on legs>       a shining pair of chain mail leggings (flawless)
+%w the Zaugurz Orc\* leaves his hiding place.
+!( cRW XP:1.43M *
+The hardened ranger hits Cthar's right arm hard and tickles *
+![ CW HP:Fine Mana:Hot>w
+Qïï has arrived *
+re:\*< \S+ M3.*
+Kohrn (koh) panics, *
+\*Zack the Dwarf\* confidently draws an ornate, steel-shafted warhammer.
+Vo*has arrived from the north.
+A wooden statue of a guardian suddenly creaks, slowly turning to life.
+Garrett (GG) leaves *
+- panic
+Exits: -east-, south, *
+%w (II) -------   FLEEING   -------
+%w Half-Elf\* panics, and attempts to flee.
+\*Cendir the *
+!*HP:Fine Mana:Cold>w
+re:PANIC! \S+ couldn't.*
+Ugúlukk (lead) leaves east riding a slavering warg.
+You flee east.
+You {didn't|nothing} *
+You pound \*Topo the Dwarf\*'s right foot extremely hard and tickle it.
+A hungry warg stands here, sniffing {around|nothing} *
+%w north, south, west.
+A Trail up the Mountainside
+o[ HP:Fine>' maybe he links to the one currently p
+A hungry warg (bux) is standing here, ridden {by|nothing} *
+At *
+re:Exits: \S+ \(south\)\..*
+%w broad silver belt
+227/392 hits, *
+%w try to pierce \*Cerberos the Orc\*, but he parries successfully.
+The {gate|nothing} *
+Vaelrin (val) leaves north.
+!# CW HP:Hurt Move:Slow a Bree gateguard:Healthy>south
+a jewelled *
+%w water barrel has been left here.
+A*shade is here, shrouded in an inky blackness.
+The shadow of \*a Woman\* is floating {here.|nothing} *
+He*I notice Balron was resting. A thought went through my mind.
+You finish gathering *
+here, riding a mountain mule.
+An orc-guard is here, fighting \*Slayah the Fallohid Hobbit\*.
+You quietly *
+The Gatekeeper quickly approaches, trying to hit you.
+You feel sick.
+%w CW HP:Fine Mana:Burning>south
+\*an Orc\* lightly cleaves your body and tickles it.
+Granvil leaves south riding a pack horse.
+Trail at *
+%w fearsome Troll\* is standing here.
+Barren Plains along a Shallow Stream
+Crypts of a *
+%w corpse of an orc-guard is lying here.
+You follow Squeegee.
+!+ CW *
+Kinghal (KI) approaches *
+\*Kn*the Black Númenórean\* seems to have recovered her senses.
+Crossing
+\*: cRW XP:1.43M HP:Fine *
+On an Open Plain
+You follow the tracks north.
+hit 1.\*man\*
+\*Cerberos the Orc\* PANICS - cant flee - PANICS.
+![ CW HP:Hurt *
+A*cup of pungent-smelling brew is here.
+A pack horse has arrived from the south.
+The corpse of an Ohurk-uai scout is lying here.
+%w east, south, west.
+%w Half-Elf\* tries to slash you, but your parry is successful.
+\*Dig the Hill Troll\* leaves south.
+1,  0\%,  #Uge                      |   1,  0\%,  #Galundíl                 *
+%w hardened ranger yells faintly from the south 'A Troll as here at the Jonctyon!'
+A hungry *
+The corpse of a vicious olog-hai is lying here.
+Your victim is shocked by your *
+Y*feel more experienced.
+bash elajt
+Exi*(down). - d:woodendoor.
+%w the Half-Elf\* is standing here gathering wood for a campfire.
+\*an {Orc\*|nothing} *
+Boltok sprays the Balrog with painfully bright, concentrated rays of light.
+\*Sert the Orc\* *
+You get an azure scroll from a leather backpack.
+\*Purge the *
+\*Granvil the Black *
+A pack horse leaves east.
+The corpse of *
+!.\* RW HP:HURT> Mana:Warm \*an Orc\*:WOUNDED>>You start to concentrate...
+A mother eagle is sleeping here.
+You carefully examine the ground around {you,|nothing} *
+%w CW HP:Hurt Mana:Burning>c 'blind' \*troll\*
+%w hit a Bree gateguard's body extremely hard and shatter it.
+Faeona the Half-Elf {is|nothing} *
+Exits/emulated: \{north\}, east. - n:warghide.
+A mother eagle (XX) barely hits \*a dreadful Orc\*'s left leg and tickles *
+cast 'earthquake'
+%w diminutive rogue tries to pierce you, but your parry is successful.
+You're already *
+Deep-cut Valley
+!.\* RW HP:HURT> Mana:Cold>cha spell *
+A dwarven *
+!*CW HP:Hurt Mana:Burning>e
+!= CW *
+re:The \S+ bodyguard.*
+Rah*(MM) . . . . . . o 0 'or boar?' 0 o .
+re:A \S+ House.*
+%w CRW HP:Hurt Mana:Icy>eastsouthDirty Trail
+\*Celdinumbra *
+%w Orc\* LEAVES <<<WEST<<<.
+\*# R *
+%w the Half-Elf\* has arrived from the south riding a pack
+That really HURT!
+You stop tracking your *
+Alas, not enough *
+![ CW Mana:Hot an evil priest:Wounded a mother eagle (BB):Hurt>flee
+Ugúlukk (ug) has arrived from the west riding a {slavering|nothing} *
+\*Tsa the Harfoot Hobbit\* leaves //DOWN//.
+You hear the long howl of a wolf from the east.
+Yo*head stops stinging.
+You*already fighting!
+You get a *
+re:A \S+ black.*
+A goblin warrior *
+%w  Gained   xp: 2965337tp: 94507
+You approach \*Zakzirak *
+close exit
+%w trained horse now follows \*Taelesse the Dúnadan Woman\*.
+No way! You are fighting {for|nothing} *
+<worn on finger>     a ruby ring
+A trained horse is standing here, ridden by \*Manaja the {Sindarin|nothing} *
+Your scratches and *
+\*#~ Mana:Burning>w
+A short, broad stabbing blade lies here.
+Exits: -east-, -up-.
+%w legs feel heavier.
+Main Street
+A dark-skinned orc, born of the tunnels, draws his weapon.
+\*an Elf\* has arrived from the east.
+A*you call upon Elbereth, \*an Orc\* shivers in pain.
+You approach \*a Troll\* (ff), trying to {cleave|nothing} *
+!*CW HP:Wounded Mana:Cold>e
+est.
+o= CW *
+You pick up a pony's reins and start riding him.
+\**cW HP:Hurt>n
+\*an Elf\* has arrived from below.
+!O CW M1 S3 XP:116k HP:Fine>s
+\*T*the Harfoot Smurf\* leaves his hiding place.
+An intact skeleton of a man is walking around here.
+cha wim 150
+![ CW Mana:Warm>cast 'lig' dalpha
+Entrance *
+\*Marty *
+\*.\* W HP:Fine Mana:Burning>A warhorse stops following you.
+Old Dwarven Road
+re:The \S+ closes.*
+The Foot of *
+wi pipe
+%w victim is shocked by your hit!
+%w the Zaugurz Orc\* panics, and attempts to flee.
+Alas, you {cannot|nothing} *
+T*hardened ranger yells '\*Beebop the Troll\* and a Troll are here at the Jonctaun!'
+\*Cocktail the *
+Wild Weeds
+An elven acolyte fails to hit *
+A*mother eagle flies high above, looking for prey.
+The corpse of \*a Man\* {is|nothing} *
+A huge, smoking campfire is burning here.
+!f cRW>where
+sneadOk, you'll try to move silently for a while.
+Copoa gets a *
+\*Nazar the Orc\* tries to pierce you, but your parry is *
+Exits: {(east),|nothing} *
+[*Belt    ]:       a small pouch
+%w the Dwarf\* is standing here.
+a pair of snowshoes (used)
+\*an Orc\* has arrived from the *
+66/167 hits, 31/135 *
+Bragollach *
+\*Telolet the Beorning Man\*, wielding an engraved broadsword, is here, riding a warhorse, fighting a
+Zéfar tells you 'they are moving towards it ^^'
+<worn about body>    a russet cloak (well-maintained); it glows blue
+Wreak swiftly dodges a mother eagle's attempt to hit *
+You fall, and *
+But you have *
+\*Thelleithian the Half-Elf\* is here, riding a horse of the Rohirrim.
+Trail through the {Mountains|nothing} *
+kill \*man\*
+A warhorse has ARRIVED {from|nothing} *
+A*albino salamander is here, perched on some rocks.
+<wielded>            a nimble blade (flawless)
+%w has arrived from the south riding a hungry warg.
+Exits: north, -east-, west.
+It seems to be locked.
+%w (SOUTH), [WEST], UP.
+\*an Orc\* ### *
+Paved Road
+Your magic missile hits \*Indomie the Half-Elf\*.
+%w CW HP:Bad>s
+\*<\* RW HP:Fine Mana:Hot>tr
+Old East Road *
+re:!\#\~ \S+ Mana:Burning>l.*
+A sturdy pack horse is standing {here.|nothing} *
+An infant troll, baring its teeth, snarls here.
+%w [south], west.
+You put *
+Exits: (north), (up). - n:curtain.
+%w =east=, =west=.
+\*Thralk the Orc\* leaves \*\* D O W N *
+Needed: 320,309 xp, *
+A brass lantern has been set on the *
+\*Krejcí the Orc\* panics, and attempts to flee.
+cha moo agg
+A neat {straw|nothing} *
+![ W HP:Bad Mana:Hot Move:Tired>look
+A tall and strong hunter is STANDING *
+A trained horse has arrived from the {west.|nothing} *
+Y*failed to control ..... BUFF THIS SHIT!!
+Exits: ^north^, ^south^.
+Exits: west, *
+![ CW HP:Fine \*Cleon the *
+!.~ cW XP:699k TP:0 HP:Wounded Mana:Cold>e
+A mother eagle (uno) hits \*Czarnooka the Black Númenórean\*'s body hard and shatters *
+%w cW HP:Bad Mana:Cold Move:Weak>rev quick
+wOld Forest *
+re:A \S+ warhorse.*
+You approach \*Hube the Rohirric Man\*, trying to hit him.
+\*a Man\* *
+\*Timo the Cave Troll\* has arrived from the east.
+%w Intersection in a Cavern
+!(~ W HP:B A D> Mana:Icy Move:Tired \*an Orc\*:B A *
+In your backpack *
+\*Dreg the Black Númenórean\* has arrived from the east.
+%w dreadful Orc\* (DEAD) stabs Bombi (B)'s head very hard.
+A pack horse has arrived from the west.
+%w shaman of the Ohurk-uai, is here, chanting some evil incantations.
+Exits: north, east, west.
+!f CW HP:Bad \*Tuunbaq the Dwarf\*:Fine>west
+! [1.varaug][ CW HP:Hurt *
+Aye! You cannot concentrate any more...
+The gatekeeper *
+![ CW HP:Bad Mana:Cold \*a dreadful Orc\*:Awful a {soot-covered|nothing} *
+You now follow Winny (II).
+Ragface tells *
+\*We*the Broadbeam Dwarf\*, wielding a Dúnadan blade, is standing here.
+! cW XP:469k HP:Fine Mana:Hot Move:Tired a spirit-soldier:Wounded {Rûhn:Fine>l|nothing} *
+%w the Orc\* has arrived from the north.
+You barely *
+A sparrow *
+%w (L) issues the order 'assist'.
+Y*shoot \*Víí the Half-Elf\*'s right arm hard and shatter it.
+A sparrow leaves {south.|nothing} *
+%w CW HP:Wounded Mana:Cold>1 zud
+%w corpse of an uruk-hai is lying here.
+You step out of the coach.
+Old *
+You pick up a warhorse's reins and start riding {him.|nothing} *
+Exits: EAST, *
+%w you cannot go that way...
+An orkish scout has arrived from the east.
+!.~ W HP:WOUNDED> Mana:Icy>e
+Exits: ^north^, [south].
+A blue transparent wall slowly appears around *
+o[ CSW HP:Bad>quitGoodbye, friend.. Come back soon!
+Ugúlukk (ug) nods solemnly.
+%w brook trout is here, swimming in the current.
+Your head *
+Boom-Doom!  {Boom-Doom!|nothing} *
+T*earth trembles beneath your feet!
+Cristobin the Black Númenórean is here, riding a pack *
+Exits: [east], west.
+\*Ca*the Orc\* swiftly dodges Winny (II)'s attempt to cleave her.
+You hear Voïx's death cry as she collapses.
+A beer *
+Rough Passageway
+of~ {CW|nothing} *
+\*Starscream the Orc\* panics, but can't stop fighting to flee.
+Bash what or *
+Abandoned *
+%w Orc\* is STANDING here.
+\*a Tarkhnarb Orc\* *
+re:!\[ \S+ HP:Wounded.*
+!= *
+\**Orc\* LEAVES <<<WEST<<<.
+%w you should get on your feet first?
+leadAbandoned Trail
+A guard of Bree stands here.
+call
+the CORPSE of an Ohurk-uai soldier is lying here.
+clo rock
+%w the Black Númenórean\* is standing here.
+A Bree guard quickly approaches, trying to slash *
+\*Cerberos the Orc\* [[APPROACHES]] Winny (II), trying to cleave him.
+\*Z*the Dwarf\* panics, and attempts to flee.
+\*Nazar the Orc\* has arrived from the west.
+%w cRW HP:Fine Mana:Warm Move:Fainting>sc
+Exits: =east=, ~south~, *
+!. CW HP:Bad *
+-*strength ( 16:33 )
+op exit *
+A pack horse has arrived from *
+%w warhorse is already following you!
+Exits: [east], down. - e:panel.
+\*Kazàrak the *
+The Kitchen
+The hardened ranger is here, fighting Cristobin.
+A mother eagle (kax) seems to have recovered her senses.
+Y*feel yourself exposed.
+\*Telperién the Black Númenórean\* has arrived from the south.
+A Bree gateguard quickly approaches, trying to stab you.
+A Dunlending trapper is here searching for animals.
+A huge *
+%w corpse of \*a Bear\* is lying here.
+A mountain mule has arrived from the north.
+Bray *
+Nockurzh             - Small *
+- a *
+Trail through *
+You need 55,904 exp. points and 0 travel points to reach the next level.
+A ferocious warg has arrived from the {west.|nothing} *
+Exits: [north], -west-, *
+close exit uOk.
+%w mother eagle (Kongo) has arrived from the east.
+%w east, south.
+\*#~ HP:Fine>north
+You try to hit \*Dagobert the Stoor {Hobbit\*,|nothing} *
+%w (mal) joins Ugúlukk (lead)'s fight.
+!*cW>view warlord
+You see some plain tracks of \*a Man\* leading west, done less than 1 hour ago.
+%w Orc\* is standing here.
+Kinghal (KI) smites Grachalg the Uruk-hai's left leg extremely hard.
+%w \*north\*, \*east\*, \*west\*.
+T*earth trembles and shivers.
+The Gatekeeper *
+A mother eagle (barry) lightly hits \*a dreadful Orc\*'s left foot and tickles
+%w OR demon wolf x 3
+<=*     .|-=-=-=-=-=-=-=-=-=-=-|        / \\                  |[]    |
+\*Ugúlukk the *
+%w hear a mother eagle's death cry as she collapses.
+%w Dwarf\* (x) panics, and attempts to flee.
+A*large brown wolf stands here, its teeth partly bared.
+A noticeable crack runs down one of the walls.
+recite purplescroll
+(o)=*YOU FLEE FROM BATTLE! ---===(o)
+\*Maddy the Silvan Elf\*, wielding a black runed dagger, is standing here.
+!+ CW HP:Fine>hit \*hobbit\*
+\*\*\*\*\* +N+I+G+H+T+ *
+recite azurescroll
+A hungry warg *
+The draught burns down your throat, and a fiery feeling fills your limbs.
+Base of {a|nothing} *
+\*an Orc\* lightly cleaves your left hand.
+%w mountain troll is dead! R.I.P.
+A powerful lioness barely hits your left leg and tickles *
+Burnt Field
+![ CW HP:Wounded Mana:Cold Move:Tired>w
+%w Dwarf\* quickly approaches, trying to cleave you.
+%w [north], east, west, [up].
+You strongly *
+%w the Elf, wielding a reinforced oak staff, is standing here.
+al z *
+\*Canina *
+\*Valejo the Black Númenórean\* {quickly|nothing} *
+![ cW {HP:Fine>e|nothing} *
+T*orkish bodyguard says 'Blood nor Hauran!'
+South of Bree
+A {large|nothing} *
+!(~ cW XP:691k TP:0 HP:Hurt Mana:Cold Move:Tired>kill *
+%w the Dwarf\* is here, riding a mountain mule.
+close darkboulder
+%w CW HP:Bad Mana:Hot>cast 'earthquake'
+%w the Black Númenórean\* leaves south.
+Your head stops stinging.
+<worn about body>    a forest green cloak (flawless)
+140/241 hits, 31/143 mana, and 90/99 *
+Z*has arrived from the east riding a hungry warg.
+Exits: north, east, \*south\*, \*west\*.
+WE STORE *
+![ cSW HP:Fine \*a Man\* (DEAD):Fine>#   $target set to *
+Deserted *
+\*Bray the Black Númenórean\* is here, riding a pack horse.
+A small oaken table {has|nothing} *
+use *
+Kill \*elf\*
+A warhorse (minu) *
+\*Kazongal the Dwarf\* panics, and attempts to flee.
+A mother eagle (mo) has arrived from the *
+A large {bat|nothing} *
+%w HP:Wounded \*Mog the Half-Elf\*:Hurt>unl exit w
+%w hatch is opened from the other side.
+A weapons rack stands against the *
+a fortune in *
+A sparrow is *
+Exits: north, {east,|nothing} *
+OB: 89\%, DB: 62\%, PB: 20\%, Armour: 75\%. Wimpy: 100. Mood: *
+\*Ha*the Zaugurz Orc\* has arrived from the south.
+A Bree guard has arrived from the east.
+A mother eagle (AA) joins your fight.
+%w mother eagle (kax) has arrived from the west.
+re:Aye! \S+ cannot.*
+te  You {hear|nothing} *
+<worn on arms>       a fine pair of metal vambraces (flawless)
+O*the ground, there are two rafts.
+The tapestry seems to be closed.
+%w shadow barely hits \*a Half-Elf\* (ff)'s right leg and tickles it.
+!# CW XP:798k HP:Awful Move:Weak>get blackscroll all
+!+ CW HP:Hurt Move:Slow \*Dagobert the Stoor Hobbit\*:Awful Cthar:Fine>hit \*hobbit\*
+\*Cer*the Orc\* is STANDING here trying to concentrate.
+A slavering warg has arrived from above.
+\*an Orc\* is standing here.
+%w   ------------------------------------------  ???|
+Exits: (south), down.
+YOU.
+%w are three straw pallets here.
+A sickly hen is here, thinned from *
+Alas, not enough mana flows through *
+T*corpse of a demon wolf is lying here.
+%w sturdy Dwarf\* leaves north.
+Exits: up.
+The butchered *
+Using your lockpicks, you try to pick the *
+A tall {and|nothing} *
+\**Man\* is here, riding a pack horse, fighting a bandit bodyguard.
+!. {CW|nothing} *
+Congratulations! This is the first time you've killed it!
+!*W HP:WOUNDED> Mana:Icy>e
+!O W HP:Fine Mana:Hot Bert the stone-troll:Fine>f
+A Narrow Crawlway
+%w the Dwarf\* quickly approaches, trying to slash you.
+The earth *
+re:!\# \S+ HP:Hurt.*
+On the ground, there are two black pairs of pants.
+re:\*an \S+ has.*
+I wont let this orc to DT, so he runs some place e of Pine Forest,
+T*corpse of \*an Orc\* falls down to the dark cave below.
+\*Kasdur the Noldorin Elf\* quickly approaches, trying to slash *
+\*an Orc\* {is|nothing} *
+[exits]: NORTH, EAST, *
+%w hungry warg has arrived from above.
+Sanctuary of the {High|nothing} *
+%w cW HP:Bad Mana:Cold>n
+A {Dark|nothing} *
+Th*is an old street-lamp on the border of the street.
+The woodendoor is opened from the other *
+\*Pewpew the Orc\* (x) has arrived from below.
+!<~ RW HP:WOUNDED> Mana:Cold>You start reciting an azure scroll.
+Hemera the Half-Elf is standing here trying to concentrate.
+re:an \S+ golden.*
+A Bree guard has arrived from the *
+re:!\# \S+ HP:Wounded.*
+Alkarambar
+You swiftly dodge \*a Woman\*'s attempt to pierce you.
+%w the Half-Elf\* (k) panics, and attempts to flee.
+a leather backpack
+!.\* RW HP:HURT> {Mana:Warm>e|nothing} *
+\*an Orc\* swiftly dodges Winny (II)'s attempt to cleave him.
+%w of Eregion
+Exits: (south).
+%w can't find a pipe in the backpack.
+re:o= \S+ Move:Slow>k.*
+Crypts of a Citadel
+\*Brunbjörn the Bear\* LEAVES vvv SOUTH *
+%w warhorse has ARRIVED from / SOUTH \\.
+%w slavering warg (wa) stops following you.
+A dirty ruffian draped in rags advances towards you.
+Your *
+Exits: up, down.
+Exits: #north#, east, south, -west-. - n:door.
+A stocky {mountain|nothing} *
+Step by step you make your way down an elegant flight of *
+%w CW HP:Fine Mana:Cold>hit cerberos
+<w*on belt>       a sable pouch
+%w narrates 'inn'
+Your eyes tingle.
+re:\*a \S+ panics,.*
+Filthy Cave\}
+An orc, of *
+Exits/e*north, east, south.
+%w CW HP:Hurt Mana:Hot>w
+re:Exits: \S+ up\..*
+o[ CSW HP:Fine>close {exit|nothing} *
+%w cW HP:Hurt \*an Orc\*:Fine>close corner
+A warhorse has ARRIVED from / SOUTH \\.
+You follow *
+The Entrance
+%w CW HP:Bad Mana:Cold>stYou stop resting and stand up.
+Sea*(se) has arrived from below.
+The hardened {ranger|nothing} *
+You {get|nothing} *
+Muddy Grasslands
+!= HP:Bad>east
+The Gatekeeper hits your body hard and shatters it.
+%w corpse of a bandit is lying here.
+\*Telperién *
+The corpse of a stone troll is lying here.
+\*Bigin *
+\*# CW>info
+Snake Alley
+A sturdy pack *
+re:OB: \S+ DB:.*
+Exits: [north], -west-, -up-.
+sc200/200 hits, 133/133 mana, and 97/108 moves.
+A huge, *
+A black steed {stops|nothing} *
+Exits: {(north),|nothing} *
+%w Orc\* (x) has arrived from above.
+Dark *
+%w the Dwarf\* has arrived from the south.
+%w the Orc\* has drawn his last breath! R.I.P.
+%w on wrist>      a keyring with a couple of keys and a set of lock picks
+You hit a dwarven cityguard's right leg extremely hard and shatter it.
+). {CSW|nothing} *
+You stop riding a pack horse.
+!O cW HP:Fine Mana:Warm>sc
+%w (II) has ARRIVED from <<<EAST<<<.
+!= CW HP:Fine Mana:Hot>n
+Stairs Leading *
+oO W>gc key 1
+You fasten a tower shield on your arm, becoming very impressive.
+\*Praska the {Orc\*|nothing} *
+A Bree gateguard fails {to|nothing} *
+Winny (II) LEAVES \\\\S O U T H//.
+69/168 hits, 16/128 mana, and 42/105 moves.
+%w feel yourself exposed.
+!*cW HP:Hurt Mana:Hot>bash \*orc\*
+T*temporary mender is here, keeping everyone happy (glowing).
+Exits: [east], [west], up, {down.|nothing} *
+%w CW HP:Bad>west
+\*Cerberos the *
+!# S HP:Wounded \*a *
+\*an Orc\* LEAVES {<<<WEST<<<.|nothing} *
+%w Bear\* hits your left hand extremely hard and shatters it.
+re:A \S+ wild.*
+\*Knack the Zaugurz Orc\* has arrived from the north.
+%w shadow is here, fighting Sert.
+\*Bulaba the Orc\* seems to have recovered her senses.
+!< CRW HP:Fine Mana:Burning *
+You follow Karhulina.
+re:A \S+ campfire.*
+\*Tsa the Harfoot Smurf\* is using:
+Alms the Man (leader), wielding a steel claymore, is here, riding a warhorse, fighting a demon *
+- stored spell *
+A Guard of Bree is here, watching the gate.
+No way! You *
+%w start reciting a black scroll.
+%w of the Path
+\*a Black Númenórean Man\*, wielding an ashen blade, is standing *
+You swiftly draw an embellished longbow from across your back.
+\*Jessy the Half-Elf\* is standing here (( SANCED )).
+%w followers flee
+a woody, stemmed plant
+get all.coins *
+\*Pastori the Half-Elf\* has arrived from the west riding a horse of the {Rohirrim.|nothing} *
+South of *
+%w hungry warg has ARRIVED from >>>WEST>>>.
+re:\*a \S+ \(v\),.*
+\*( RW HP:Hurt Mana:Frozen a huge, black wolf:Wounded>n
+You stop using a ragged, blackened cloak.
+The slab *
+Sert tries to bash the woodendoor.
+You quickly recall your stored spell...
+\*Kazongal the Dwarf\* panics, {and|nothing} *
+%w didn't find anyone.
+A domesticated pony, beast of burden to many, stands here.
+Pitted Hall
+a fine pair *
+%w black steed has arrived from the west.
+A Lonely *
+That really HURT!					### *
+A sparrow is flapping around on {the|nothing} *
+An elven *
+!.~ RW HP:HURT> Mana:Warm>lead
+\*Cer*the Orc\* -------   FLEEING   -------
+\*Dag*the Stoor Hobbit\* is standing here.
+%w blackscroll ii
+%w Crudely Carved Passage
+without any difficulties on this nice and smooth road. But be sure not to get
+\*. CRW {Mana:Burning>cmw|nothing} *
+== Smack! *
+Baelish leaves *
+moors, you all know the place :)
+The corpse of \*an Elf\* is lying here.
+o[ CSW>close trapdoorAssembly *
+\*Bifi the Dwarf\* panics, and attempts to flee.
+You hit *
+Treacherous Swamps
+A Zaugurz {orc|nothing} *
+\*Rocky Hillock
+!.~ RW HP:WOUNDED> *
+Exits: north, east, {south.|nothing} *
+You're already fighting *
+!~~ CW Mana:Burning>sc
+Exits: east, south.
+A mailbox *
+A*mailbox stands here stuffed full of messages.
+\*Rasta the Orc\* *
+%w the Bear\* quickly approaches, trying to hit you.
+a pair of smooth, black boots
+A Bree guard has arrived from the south.
+You cleave \*a Man\*'s body hard and shatter it.
+%w Elf\* is standing here trying to concentrate.
+!." CRW HP:Fine>c s
+Winny (II) *
+cast 'dispel evil' *
+A broad orc works here, burnt from the fire over which he stoops (red aura).
+\*Taramikir the *
+!*CW HP:Hurt Move:Slow \*Dagobert the Stoor Hobbit\*:Awful Cthar:Fine>hit \*hobbit\*
+A warm feeling fills your *
+\*a {dreadful|nothing} *
+re:c \S+ tug.*
+Malantur (mal) has *
+Exits: north, east.
+\*a Hobbit\* (t) has arrived from below.
+\*Bâü *
+\*Ripple the Black Númenórean\* has drawn his last breath! *
+You start reciting a vellum scroll.
+Eating Cavern
+!.~ RW HP:WOUNDED> Mana:Icy>lead
+!.~ W HP:WOUNDED> Mana:Icy>Alley
+\*Tje*the Noldorin Elf\* barely hits your head and tickles it.
+You don't see any \*hobbit\* here.
+A warhorse has ARRIVED from >>>WEST>>>.
+I*is loaded with a metal-cased bolt.
+\**RW HP:Fine Mana:Hot>cast 'dispel evil' orc\*
+%w c HP:Fine Mana:Warm \*Gárwine the Rohirric Man\*:Fine>open exit s
+A stocky mountain mule is here, waiting to serve.
+T*lightning has stopped.
+\**dreadful Orc\* panics, and attempts to flee.
+%w CW HP:Fine>cn
+\*Kur the Orc\* tries to <E S C A P *
+![ C>kill \*orc\*
+kill \*orc\*They *
+![ CSW>west
+It's {already|nothing} *
+a*pike (flawless)
+Bash *
+A butcher knife is lying here.
+Some rather far noise can be heard from the west.
+The Foot of the Hill
+!.~ W HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>w
+%w a track of a Half-Elf coming from above done less than 1 hour ago
+You have %d lauren coins, %d celeb pennies, and %d busc pennies.
+Needed: 600,348 xp, 0 tp. Gold: 337. Alert: normal.
+\*Sneeky the Sindarin *
+!*RW HP:Fine Mana:Warm>e
+bash \*troll\*
+A tall *
+The shadow of \*an Orc\* is floating here.
+%w sturdy trained horse is standing here.
+!.~ RW HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>flee
+Globb (z) has arrived from the --WEST--.
+\*Tuunbaq the Dwarf\* leaves north riding a mountain mule.
+Exits: ^#north#^, ^south^.
+You stop *
+) *
+A small oaken table has been {set|nothing} *
+Wimpy removed.
+You have found *
+!. CRW HP:Fine Move:Tired>east
+\*Nicolae the *
+![ W>kill *
+%w hardened ranger yells from the east 'I Troll as here South of Bree!'
+open exit *
+%w \\cf1  (k):Bad>kill k
+%w ^north^, [south].
+A hen *
+re:You \S+ west\..*
+You are five feet three and weigh eight stone and ten *
+Exits: ^north^, *
+== Smack! And it bleeds! ==
+OB: 91\%, DB: {44\%,|nothing} *
+![ cW XP:1.45M {HP:Fine|nothing} *
+The hardened ranger leaves his hiding place.
+casters'
+A weapons rack *
+A*simple servant goes quietly about her duties.
+????-------------------------                              ????|
+An orkish captain is here, gleefully whipping his troops into obedience.
+Rocky Plains
+%w the Noldorin Elf\* issues the order 'hit ghashral'.
+Rocky Hillock
+%w CRW HP:Fine Mana:Burning>n
+Exits: north, {east.|nothing} *
+\*Alfank the Dwarf\* panics, and attempts to flee.
+The door seems to be {closed.|nothing} *
+Whinge panics, {but|nothing} *
+PANIC! You couldn't {escape!|nothing} *
+Shelved Room
+Y*have found Fastolph (F)!
+%w mother eagle flies high above, looking for prey.
+1  Pimeys the Zaugurz Footpad
+\**cRW XP:1.45M Mana:Burning>NORTH
+kill t
+You reached your inactivity limit. Dropping {link...|nothing} *
+The shady innkeeper is here looking you over with shifty eyes.
+%w wears a golden belt about his waist.
+The corpse of the orkish bodyguard is lying here.
+\*an Orc\* {cleaves|nothing} *
+<worn on hands>      a fine pair of metal gauntlets *
+%w east, west. - u:cliff.
+%w feel stealthy again.
+Exits: [north], east, [south], west.
+Large Road
+A lithe orc *
+a great helm (flawless)
+A large WARNING SIGN is here.
+<worn on belt>   {|nothing} *
+A lithe orc (kax) {has|nothing} *
+A small campfire *
+The corpse of a young ill-tempered stone giant is lying here.
+%w flee south.
+\*a dreadful Orc\* sends you sprawling with a powerful bash.
+\**Half-Elf\* has arrived from the north.
+You see:
+A Bree guard *
+You start *
+A pair of {soft|nothing} *
+%w hit a Bree gateguard's right hand very hard.
+%w corpse of \*a Hobbit\* is lying here.
+Southern Chetwood
+%w cW HP:Hurt Mana:Hot Move:Tired>k \*man\*
+! [\*elf\*].~ CW *
+??????????????????--------                   ??????????????????|
+![ cW {Mana:Hot>do|nothing} *
+%w orc soldier is standing here.
+A burly orc has arrived from *
+\*Bray the Black Numenorean\* is standing here.
+Ro*out of Bree-land
+Y*pick up a warhorse's reins and start riding him.
+Exits: ^north^, ^east^, ^west^.
+A tall and *
+\*an Orc\* panics, and attempts to *
+!# XP:592k HP:Fine Mana:Hot Move:Tired>cast q 'lightning bolt' yussif
+Thieves Shop
+\*F*the Dwarf\* leaves south riding a dales-pony.
+A sturdy trained *
+The Huge Wooden Building
+!= cW *
+Algroth (a) hits \*Celdinumbra the Noldorin Elf\* (ti)'s right hand extremely hard and shatters it.
+%w burly orc-guard is here, sniffing at the air.
+Inner Caves
+The corpse of an olog-hai troll is lying here.
+%w leaves south.
+Which tracks?
+Inside the *
+![ cSW XP:513k TP:0 HP:Fine Mana:Icy Move:Tired>e
+Narrow *
+re:\*Tindoome \S+ Noldorin.*
+A hungry warg barely hits your body and tickles {it.|nothing} *
+A huge stone giant strongly hits your left hand.
+%w Man\* panics, and attempts to flee.
+There is some snow on the *
+The scaly *
+%w ^north^, ^east^, ^south^, ^west^.
+![ cW HP:Hurt Mana:Warm Move:Tired a wight bodyguard:Fine>DOWN
+Hillmen House
+%w the Orc\* is STANDING here.
+2* 0\%,  #Kassitapp                |   1,  0\%,  #Azogg                    |
+%w the Noldorin Elf\* leaves west.
+re:Vapahtaja \S+ joins.*
+a fine *
+\*Bhugbór the Dwarf\* begins some strange incantations...
+Gritty (MAT) gritts: wanna try raudo pherhaps
+But you are already wielding *
+!# CW HP:Wounded *
+%w seems to avoid the fight.
+\*a dreadful *
+%w a Vineyard
+![ {CW|nothing} *
+%w in the Old East Road
+!< cRW XP:1.43M HP:Hurt Mana:Cold>UP
+A Beorning tower-guard slashes \*Leman the Orc\*'s head hard.
+%w gets a fragrant-smelling bag from the corpse of \*a Dwarf\*.
+close slab
+!.~ RW HP:HURT> Mana:Warm>e
+Dark Path
+\*Taube the Orc\* *
+%w the Noldorin Elf\* draws upon the power of a pale blue stone.
+!. CRW \*Deth *
+%w the Dwarf\* panics, and attempts to flee.
+\*Olugaar the Orc\* (my) smites your right arm very hard.
+%w sparrow is flapping around on the ground.
+A mother eagle (AA) has ARRIVED from the west.
+A rotten corpse *
+A large troll, wielding a spiked war club, is here, fighting a dark wraith (bud).
+A huge clock is standing here.
+\*+ CW *
+You confidently wield a war mattock, ready to protect the weak.
+The bending road *
+open tendrils
+Glorizmaeg *
+%w get a flask of orkish draught from a leather backpack.
+!# CW HP:Wounded Move:Slow \*Dagobert the Stoor Hobbit\*:Awful>hit \*hobbit\*
+--> Needed *
+Enzetee the *
+No {way!|nothing} *
+<worn on finger>     a jewelled ring
+T*gatekeeper stands here.
+Exits: ~north~, *
+\*a Dwarf\* (dead) leaves *
+%w large sack
+ssouth
+A trained horse leaves *
+close crack
+re:\*<\* \S+ HP:Hurt.*
+\*Kur the Orc\* panics, and {attempts|nothing} *
+a long hollow stem
+An Old *
+\*a Zaugurz Orc\* leaves {west.|nothing} *
+%w the Black Númenórean\* leaves north riding a trained horse.
+The corpse of a Zaugurz uruk is lying here.
+A*mother eagle hits your right arm hard.
+![ HP:Bad Move:Weak>They aren't here.
+re:A \S+ pack.*
+\*Véanorë {the|nothing} *
+Exits/emulated: -\{east\}-, *
+\*Dipsy the *
+%w (II) LEAVES <<<WEST<<<.
+You pick up a warhorse's reins and start riding *
+\*a Man\*
+Path to the Misty Mountains
+!O cW HP:Fine Mana:Burning>Nobody here by that name.
+%w CW HP:Hurt Move:Slow \*Dagobert the Stoor Hobbit\*:Awful Cthar:Fine>hit \*hobbit\*
+![ CW HP:Fine Mana:Cold>hit cerberos
+%w \*north\*, east, \*south\*, \*up\*.
+!O CW HP:Hurt Mana:Cold Move:Slow>kill *
+Exits: [EAST], *
+%w great werewolf hits your left leg very hard.
+\*Base of the Lime-Kiln
+A large piece of cheese has been placed here.
+%w smell blood.
+Deep in the Mirkwood {Tangle|nothing} *
+Ostara the Elven Witch
+!<\* *
+!+ C>e
+Winny (II) strongly cleaves \*Cerberos the Orc\*'s right leg and {tickles|nothing} *
+[spam]
+\*.\* {RW|nothing} *
+A*large warhorse is STANDING here, clad in mail.
+re:\*\.\* \S+ HP:Fine.*
+![ CW>cast 'block door' exit *
+A lithe orc (two) is here, fighting a huge stone giant.
+order followers hit lithe
+131/167 hits, 88/135 mana, and 93/105 moves.
+s
+%w trained horse (mine) has ARRIVED from the east.
+!O cW HP:Fine>Hit \*Orc\*
+%w You couldn't escape!
+Cloak Room
+You hear some close noise from *
+!# S>pick chest
+T*corpse of a wiry smuggler is lying here.
+Peetie *
+An undead chieftain is here, fighting \*Svarten the Mountain Troll\*.
+![ CW HP:Fine an Innkeeper:Healthy>flee
+A tawny-coated bear is sleeping here.
+%w you call upon Elbereth, \*Cerberos the Orc\* shivers in pain.
+re:There \S+ three.*
+Exi*north, east, south, west.
+\*a Hobbit\* barely pierces Piastr (pi)'s right arm and tickles it.
+%w corpse of \*an Orc\* is lying here.
+Dirty Trail
+%w east, [west].
+<worn on belt>       a fragrant-smelling bag
+\*a Zaugurz Orc\* (DEAD) barely pierces your left foot and tickles it.
+!O cW TP:2203 HP:Bad Mana:Icy>st
+the party. But its over. And ill leaving asap.
+!*CW HP:Fine Mana:Warm>cast quick 'dispel evil' \*man\*
+Orc\* (glowing).
+re:You \S+ recall.*
+On the *
+Base of the *
+A horse *
+The corpse of a hobwill is lying here.
+A pony has arrived from *
+Broad Stair
+A lithe orc is lying here, {mortally|nothing} *
+You flee WEST.
+Tra*of pale white tones form the aura of this place.
+\*Cromdreath the Mountain Troll\* leaves N O R T H.
+![ cW *
+<w*on belt>       a water skin
+%w cRW HP:Bad Mana:Icy Move:Tired>sc
+A brown wolf (wa) starts following you.
+There are three {straw|nothing} *
+-*a track of a horse of the Rohirrim leading south done less than 2 hours ago
+\*Fitzcarraldo the Half-Elf\* leaves up.
+a leather *
+%w hits, 37/143 mana, and 99/99 moves.
+Someone freed *
+\*Tje*the Noldorin Elf\* swiftly dodges your attempt to pierce her.
+Winny {(II)|nothing} *
+%w the Dwarf\*, wielding a burnished hewing-spear, is standing here.
+You feel stealthy again.
+re:\*\( \S+ HP:Fine>sco.*
+Abandoned Storage Cave
+%w the Rohirric Man\* has arrived from below.
+A mother eagle flies high above, looking for prey.
+Exi*south. - n:(guarded) s:mural.
+!( CRW HP:Hurt {Mana:Hot|nothing} *
+!O W {HP:Fine|nothing} *
+A stocky mountain mule is here, {waiting|nothing} *
+%w CSW HP:Hurt Mana:Warm>[hit t]
+A Secret Cave
+\*a Man\* is standing here.
+%w Orc\* LEAVES >>>EAST>>>.
+Exits: south, (up). - u:crack.
+You begin to search...
+close exit s
+5/207 hits, *
+On *
+Wi*(II) LEAVES >>>EAST>>>.
+Winny (II) LEAVES *
+\*a Hobbit\* leaves *
+![ cSW XP:613k TP:0 HP:Fine Mana:Warm>s
+%w 53\%, DB: -15\%, PB: 61\%, Armour: 82\%. Wimpy: 191. Mood: wimpy.
+Exits: (up).
+A*pony is lying here, incapacitated.
+\*Mammoth the Orc\* *
+\*an Orc\*  <<< DOWN >>>  <<< DOWN >>>  <<< DOWN >>> .
+Rocky Path
+Y*start to concentrate...
+a water *
+Old Camp
+Ramangth (ra) rests next to the campfire.
+There *
+An Innkeeper hits your body extremely *
+Gritty (MAT) *
+![ CW Mana:Burning>cast 'dispel evil' *
+!= CW>Players in your {zone|nothing} *
+eIn {the|nothing} *
+A tall statue of a dwarven warrior stands in a niche in the wall.
+Your head stops stinging.>>> R E C O V E R E D <<<
+oO CSW {HP:Wounded>eastThe|nothing} *
+On {the|nothing} *
+%w little boy is here, running around.
+Congratu*This is the first time you've killed it!
+!= CW M5 XP:115k TP:0>r
+You decisively wield a black runed dagger, ready to protect the weak.
+Ins*the Hut
+%w lithe orc (B) lightly slashes \*Roga the Noldorin Elf\*'s left arm.
+Exits: north, south, west. - n:(oneway) *
+You want to be protected from WHAT? Look at yourself...
+Aye! You *
+Cobblestone Road
+%w snake slithers towards you.
+%w powerful young troll stares at you.
+\*R*the Beorning Man\* closes the panel.
+%w carefully try to walk on the frozen water.
+%w warhorse has ARRIVED from vvv NORTH vvv.
+Exits: (north), south, west, [up].
+oO>ppa mithril
+- bless (13s/46s/22\%)
+!O HP:Fine>exa *
+Dragomir opens the desk.
+\*# S HP:Wounded {Mana:Warm>south|nothing} *
+Y*hit \*Dagobert the Stoor Hobbit\*'s body hard and shatter it.
+R*dor (KK) stabs a rigorous goblin leader's head extremely hard.
+They {aren't|nothing} *
+A*Low Tunnel
+Exits/emulated: north, east, west, \{down\}. - d:stone.
+Dour*tells the group 'any darkies remaining?'
+\*Ghurgor the Orc\* opens the panel.
+A horse of the Rohirrim (MJ) is standing here.
+\**Man\* nods solemnly.
+![ cW XP:1.71M Mana:Burning>a
+Exits: west, [up].
+\*Kazongal *
+You stop watching the surroundings.
+!< C HP:Wounded Mana:Hot Move:Tired>east
+![ CSHW XP:2.34M *
+T*loud booming of drums echoes through the tunnels.
+You burn \*Cerberos *
+%w are welcome in the Blue Mountains, Bree, Fornost, the Grey Havens, L rien,
+re:wherPlayers \S+ your.*
+Dark Hallway
+[exits]: #WEST#. - n:wallstone.
+!< CW HP:Bad *
+A demon wolf *
+Exits: [north], [east], ^south^, {^west^.|nothing} *
+\**fearsome Troll\* gets a bloody pair of elf ears from the corpse of \*a Troll\*.
+Exits: north, [east], south.
+\*.~ CW HP:Hurt Mana:Burning>east\*Raghnar the Zaugurz Orc\* quickly approaches, trying to cleave you.
+!# HP:Wounded Mana:Burning>recite scroll
+Traces of white tones form {the|nothing} *
+%w cRW HP:Bad Mana:Icy Move:Tired
+!. R Mana:Burning>east
+![ cW HP:Hurt Mana:Burning \*an {Elf\*:Wounded>as|nothing} *
+eastkill \*elf\*No way! *
+A black raven squawks loudly in *
+The shadow *
+Exits: (east), up.
+\*a Man\* leaves *
+cast 'light' \*man\*
+A pair *
+%w don't have any pipe.
+\*.~ CRW HP:Fine Mana:Warm Move:Tired>kill Rayne
+re:You \S+ your.*
+A shadow slowly rises above the corpse of \*a Man\*.
+re:The \S+ arrow.*
+!+ CW HP:Bad>north
+!O HP:Wounded \*Fess the Dúnadan Man\*:Fine>bash \*man\*
+%w young troll is here, fighting \*Frostwolf the Zaugurz Orc\*.
+%w hardened ranger hits your body and tickles it.
+%w W HP:WOUNDED> Mana:Icy \*an Orc\*:B A D>>You flee head over heels.
+You have played 3 months and 20 {hours|nothing} *
+cast 'dispel evil' cerberos
+wifYou hear a death cry from the west.
+You hear \*an Orc\*'s death cry as he *
+A*pack horse (minu) has arrived from the east.
+Small droplets of *
+\*Belegûr *
+!*cW HP:Wounded Mana:Hot Move:Tired>u
+kill DEAD
+%w W HP:Wounded Mana:Warm>eastclose exitlock exitThe door seems to be closed.
+A*sparrow is flapping around on the ground.
+It looks *
+Exits: north, =east=, south, *
+Glaurog panics, and attempts to *
+Cthar leaves west.
+\*Ignacio the Black Númenórean\* panics, and attempts to flee.
+!# CW HP:Wounded Move:Slow a Bree gateguard:Wounded>hit *
+%w elven hunter, fair and mighty, roams here warding against evil.
+PANIC! You couldn't *
+!*CW HP:Fine Mana:Hot \*a Man\*:Hurt>uYou flee head over heels.
+A mountain troll *
+You pick up a warhorse's reins and start riding him.
+![ cW HP:Awful Mana:Warm>It's already closed!
+!*RW HP:HURT> Mana:Cold>s
+%w were not able to keep your concentration while moving.
+You barely pierce \*an {Orc\*'s|nothing} *
+Copoa has arrived from the *
+!.~ cRW XP:244k TP:1253 HP:Fine Mana:Hot a mother eagle:Fine>[order followers assist]
+track \*elf\*
+!# CW HP:Bad \*Dagobert the Stoor Hobbit\*:Dying>kick
+%w [north], [east], ^south^, ^west^.
+A vicious olog-hai YELLS 'A Bear is here {in|nothing} *
+\*Ilfàng the Beorning Man\* panics, and attempts to flee.
+\*Arsenio the Rohirric Man\* leaves north.
+%w Mail Office
+Hardcôre the Troll (har) is {standing|nothing} *
+re:Bash \S+ already.*
+o(>west
+re:== \S+ WOUND!.*
+cast 'light' jaagern
+\*Dreg the Black Númenórean\* leaves west.
+a metal buckler *
+%w the Orc\* has arrived from the west.
+!: CRW Mana:Hot>s
+re:\*Dreg \S+ Black.*
+You just see a dense fog around you...
+emote bops: 1 tick
+\*an Orc\* cleaves your left *
+![ cRW HP:Hurt Mana:Warm>j
+There are two black candles here.
+Forest of *
+An energy begins to flow within your legs as your body becomes lighter.
+![ cW Mana:Hot>pick *
+\**W HP:Fine Mana:Burning>lead
+Michio (M) *
+\*a Half-Elf\*, wielding a steel-tipped {spear,|nothing} *
+%w the Black Númenórean\*, wielding a black runed dagger, is standing here.
+>>>> *
+\*Ainariël the Noldorin Elf\* utters the {word|nothing} *
+A somber *
+with domesticated animals. The path also lacks wagon tracks. This must be *
+ekill \*dwarf\*The Sacked *
+\*Misdur the Half-Elf\*, wielding an ornamented sabre, is standing here trying to concentrate.
+Exits: north, east, south, /west\\.
+Exits: (north), east, [south], (west), up.
+A*pack horse is mortally wounded and will die soon if not aided.
+A {warhorse|nothing} *
+\*Bardock the *
+The corpse of a mother eagle is lying here.
+!.\* RW HP:WOUNDED> Mana:Cold \*an *
+of *
+![ cW>Ok.
+!*cW HP:Hurt>k
+%w the Zaugurz Orc\* has arrived from below.
+The corpse of a young cavetroll is lying here.
+\*.\* RW HP:Fine Mana:Burning>n
+Wimpy *
+- Orkish draught
+\*a fearsome Troll\* strongly hits your left foot and tickles it.
+%w 142\%, DB: 42\%, PB: 60\%, Armour: 86\%. Wimpy: 0. Mood: aggressive.
+sco
+![ CW HP:Wounded Mana:Cold>order followers kill man
+%w is standing here.
+As \*Slider the Half-Elf\* greedily kneels down towards the corpse, the icy grasp of a shadow stops him!
+You begin to move silently to the back of your victim...
+%w barely hits Bill the stone-troll's left foot and tickles it.
+A hungry warg (min) is standing here.
+Forsaken Inn
+%w Paved Road
+You quietly scout downwards...
+A Dúnadan {soldier|nothing} *
+236/238 hits, 132/142 {mana,|nothing} *
+\*an Orc\* cleaves your left hand.
+![ W HP:Hurt Mana:Icy>\}
+Mon*(mar) leaves west.
+A tall and strong hunter is standing here.
+It's already unlocked, it seems.
+%w mother eagle has arrived from the east.
+%w cW XP:470k HP:Fine Mana:Hot Move:Tired>kill wraith
+>>>> NO *
+The corpse of a wise-looking barn-owl is lying here.
+o+ CW HP:Hurt Move:Tired>east
+re:A \S+ and.*
+!< cW XP:1.33M HP:Wounded Mana:Cold>EAST
+Secret Cave
+a dark coloured *
+- breath of {briskness|nothing} *
+Cthar the Hill *
+A hungry warg has ARRIVED from vvv NORTH vvv.
+Tuunbaq tells *
+\*an Elf\* *
+%w the Dwarf\* leaves west riding a mountain mule.
+Exi*[east], west. - e:crack.
+- a track of \*an Orc\* leading east done {less|nothing} *
+o[ W HP:Fine>open exit u
+The corpse of Bill the stone-troll is lying here.
+You swiftly dodge a wraith of Sauron's attempt to hit you.
+In a Vineyard
+close exit d
+%w Zaugurz Orc\* (k) leaves east.
+There is an *
+cast 'lightning *
+You barely {smite|nothing} *
+The corpse of a sickly {hen|nothing} *
+![ CW HP:Hurt Mana:Cold>w
+%w the rack are a broad spear, two short spears, and a two-handed sword.
+%w have found \*Sardaukar the Zaugurz Orc\* (l)!
+%w corpse of a young ill-tempered stone giant is lying here.
+You approach \*Joponen the Black Numenorean\*, trying to cleave her.
+An old-looking *
+You flee UP
+reveal quick
+%w east, #up#.
+Sloping Corridor
+\*Sert the Tarkhnarb Orc\* has arrived from the east.
+Basha has ARRIVED from the NORTH
+You {smite|nothing} *
+\*Zépir the Silvan *
+A*mercenary is here, following his employer.
+!*W HP:Fine Mana:Cold>c 'earthquake'-\*Salber the Dwarf\* quickly approaches, trying to cleave you.
+re:Traces \S+ pale.*
+re:\*a \S+ Orc\*.*
+A*huge stone giant (AA) pounds \*Grriknak the Zaugurz Orc\*'s left foot very hard and shatters it.
+esMixed Forest
+A domesticated {pony,|nothing} *
+\**Orc\* sits down and rests.
+re:f1\\b \S+ are.*
+%w crease is opened from the other side.
+%w (south), west.
+%w Tarkhnarb Orc\* panics, and attempts to flee.
+\*a Dwarf\* has {arrived|nothing} *
+There is an old street-lamp on the border of the street.
+re:\*an \S+ \-\-\-\-\-\-\-.*
+gt Come
+174*hits, 27/125 mana, and 60/120 moves.
+>>> *
+WARNING: inactivity timeout in {5|nothing} *
+wicha mood *
+%w (II) LEAVES \\\\S O U T H//.
+re:Exits: \S+ east,.*
+You begin to *
+![ C HP:Hurt Mana:Frozen Move:Fainting>k \*orc\*
+Ibuki (ib) issues the order 'kill glasya *
+Fording *
+T*shadow of \*an Elf\* is floating here.
+\* W C HP:Fine Mana:Hot>cast '$qspell' $tar
+get draught pack
+You are a *
+A*mother eagle (barry) hits a bandit's right hand very hard and shatters it.
+%w shoot \*an Elf\*'s left arm extremely hard and shatter it.
+You swiftly dodge a Bree gateguard's attempt to stab you.
+Old Ledge
+A crimson pair of metal boots are standing *
+re:You \S+ Squeegee\..*
+!= cW HP:Hurt *
+%w pair of smooth, black boots
+re:A \S+ has.*
+T*strong mixture leaves your blood burning and your limbs aching, yet you feel strangely revitalized.
+Winny (II) [[APPROACHES]] \*an Orc\*, trying to cleave *
+%w exit south
+\*an Orc\* starts *
+You start reciting an azure scroll.
+\*Im*the Noldorin Elf\* has arrived from the west.
+\*Dagobert the Stoor Hobbit\* is standing *
+Exits: ^east^, ^south^, ^west^.
+cast 'dispel {evil'|nothing} *
+\*an Orc\* LEAVES __ .DOWN. __.
+!. cW HP:Fine Mana:Hot>close exit
+A huge, poisonous *
+88/191 hits, {29/141|nothing} *
+!= CW HP:Fine Mana:Cold>ko
+Y*drop a strip of dried meat.
+%w mother eagle (mo) hits \*Smulk the Orc\*'s right arm and tickles it.
+Thruîm has arrived from the west.
+You load a metal-cased bolt into your *
+Exits: -east-, south, -west-.
+ce s
+Base of the Lime-Kiln
+T*corpse of a mother eagle is lying here.
+%w rabid rabbit is here, frothing at the mouth.
+Narrow Opening
+%w small oaken table has been set here.
+![ cW XP:2.14M Mana:Burning>cas 'blind' 1.\*Orc\*
+Róva (MM) has arrived from the west riding a warhorse.
+%w hit the hardened ranger's left foot hard and tickle it.
+\*Hu*the Silvan Elf\*
+Low Hills
+\*Tuunbaq {the|nothing} *
+Y*narrate 'geez talk about wizkill, damn stored spells, wish someone
+384/557 hits and 88/152 moves.
+The brush is opened from the other *
+\**Man\* closes the door.
+Glorizmaeg the Dwarf (G) is standing here (glowing).
+re:out \S+ a.*
+A*mother eagle has arrived from the west.
+Exits/emulated: =east=, =up=.
+You flee {head|nothing} *
+\*Gloomer the Orc\* leaves east.
+!O CW HP:Fine Mana:Cold>close exit upclose exit upOk.
+A great warg *
+There is some snow on {the|nothing} *
+\*.\* *
+T*corpse of an orc slavemaster is lying here.
+!< cRW HP:Fine *
+A*grizzly bear has arrived from the west.
+\*: C {HP:Fine>Ok.|nothing} *
+!.~ W HP:WOUNDED> {Mana:Icy>e|nothing} *
+\*Tuunbaq the Dwarf\* leaves west riding a mountain mule.
+Alas, you *
+![ cW Mana:Burning>l
+lock exit *
+re:\*an \S+ begins.*
+You feel *
+%w CRW HP:Fine Mana:Hot>n
+\*a grim Man\* lightly pierces your left leg and tickles it.
+The corpse of a warhorse is lying here.
+re:You \S+ sick\..*
+%w leaves north.
+\**cW HP:Fine Mana:Warm>order followers k hildifons
+!.~ W HP:WOUNDED> Mana:Icy \*an Orc\*:B A D>>f
+re:f\*Thromonk \S+ Orc\*.*
+%w Kept Road
+Ithara (ith) joins Haramir (lead)'s {fight.|nothing} *
+!f CW HP:Bad Move:Tired>n
+%w great dark-grey horse stamps restively.
+You fasten a strange set of lock picks on your belt.
+\*Tyrion the *
+A darkened orc has arrived from the south.
+k \*elf\*
+Murky Pool
+\*Zûd the Orc\* *
+You see some plain tracks of \*an Elf\* leading south, done less than 1 hour ago.
+%w cW TP:2203 HP:Wounded Mana:Cold>cas 'earthquake'
+%w followers bash
+\*Cerberos the Orc\* LEAVES // N O R T H \\\\.
+re:!O \S+ Mana:Burning>e.*
+\*Rasta the Orc\* has arrived from the *
+Bree's South *
+Exits: ^north^, ^east^.
+On the table, there are a butcher knife {and|nothing} *
+\**Half-Elf\* has arrived from below.
+>>> YOU CANNOT RIDE THERE <<<
+%w black uruk, armoured heavily, stands confidently here.
+A huge stone giant quickly approaches, trying to crush you.
+f1*You are using:
+o*CW HP:Awful Move:Slow>south
+%w horse fails to hit you.
+Glaurog the Cave Troll is standing here.
+An enslaved shadow has arrived from the *
+You go to sleep.
+![ cW XP:604k *
+Narrow Tunnel
+%w RW HP:HURT> Mana:Warm \*an Orc\*:WOUNDED>>You start to concentrate...
+A soft pouch, made from leather, has been left here.
+You slash \*Hanír the Silvan Elf\*'s left hand hard and shatter {it.|nothing} *
+An elven slave is standing here.
+!O W>kill *
+Cave
+\*Bray the *
+the *
+the CORPSE of a stone troll is lying here.
+%w the Noldorin Elf\* tries to pierce you, but you keep her ## AT BAY! ##.
+Felam bleeds from *
+%w the Orc\* leaves east.
+Exits: -north-, *
+- shield
+Inside *
+You don't have a sword.
+A*Side Tunnel in the Cavern
+![ cW Mana:Burning>rem *
+The corpse of a huge tarantula is lying here.
+A Bree gateguard quickly approaches, trying {to|nothing} *
+!O CW HP:Hurt>bash \*man\*
+!.~ W HP:WOUNDED> *
+re:Exits: \S+ \^east\^,.*
+\*<\* W HP:Fine *
+Cthar has arrived from the north.
+<worn on feet>       a black pair of padded boots *
+T*hardened ranger hits your body and tickles it.
+!(~ W HP:B A D> Mana:Icy Move:Tired \*an Orc\*:B A D>>No way! You are fighting for your *
+You cannot bash someone you aren't fighting!
+%w pale blue stone lies forgotten here.
+%w flee east.
+\*(\* *
+Netto approaches *
+Exits: -east-, -down-.
+o+ CW HP:Hurt *
+Cardinal throws back his head and cackles with insane glee!
+Bill *
+You carefully examine the ground around you, looking for tracks...
+The Corridor
+You see some vague tracks of a trained horse leading west, done less than 1 hour ago.
+A huge, poisonous tarantula extends her legs to *
+<w*on legs>       a shining pair of chain mail leggings (flawless)
+<worn on back>     {|nothing} *
+You hit \*Eladamri the Noldorin Elf\*'s left hand hard.
+Y*barely pierce \*Pewpew the Orc\*'s left leg and tickle it.
+Exits: south, -west-.
+Exits: [north], up.
+%w corpse of a pack horse is lying here.
+A brown wolf has arrived from the {west.|nothing} *
+!+ CW M3 XP:72.7k TP:0 HP:Hurt>kill \*dwarf\*
+!*RW HP:HURT> Mana:Warm>e
+%w on feet>       a green pair of metal boots (flawless)
+%w hold a wooden pipe.
+%w are already attempting to flee!
+Argh! You cannot concentrate any *
+A shadow slowly rises above the corpse of \*Dagobert the Stoor *
+\*an Orc\* is here, resting on a hungry warg.
+%w leaves up.
+re:!\[ \S+ HP:Fine.*
+a butcher knife (flawless)
+!O W *
+Cthar the Hill Troll is here, fighting \*Dagobert the Stoor Hobbit\*.
+The golden mantle chafes {against|nothing} *
+The Chief Guard is looking very upset.
+Winny (II) strongly cleaves \*Cerberos the Orc\*'s right leg and tickles it.
+You see some *
+Vaelrin narrates *
+On the table, *
+!.~ RW HP:HURT> *
+The corpse of a prison guard is lying here.
+216/239 hits, 75/92 mana, and 70/123 moves.
+1,  0\%,  #Durzo                    |   1,  0\%,  #Domino                   |
+%w Half-Elf\* (dead) tries to pierce you, but your parry is successful.
+A weary slave who has lost all hope sits {here|nothing} *
+A scimitar has been left here.
+Exits: {^east^,|nothing} *
+Khratt the Dwarf is standing here smiling.
+!O CW HP:Fine Mana:Cold>corpse (here) :
+Malantur (mal) has arrived from the east riding a black *
+%w RW HP:Fine Mana:Hot>w
+A metal *
+A*tall and strong hunter is standing here.
+A hungry warg leaves << W E S T <<
+Dâgmâr leaves *
+\*Heysus the Black *
+\*an Orc\* has {ARRIVED|nothing} *
+!.~ {W|nothing} *
+%w (veh) has arrived from the south.
+The corpse of \*a Troll\* is lying here.
+Exits: (north), *
+A Dunlending trapper *
+Pryst (P) gets a fine pair of metal boots from the corpse of \*a *
+You receive your share of experience.
+A hungry warg has ARRIVED from >>>WEST>>>.
+%w hungry warg has arrived from the west.
+Your stomach can't contain anymore!
+take all.draught *
+A barefoot goblin pads silently over the stone (hidden).
+- two vague *
+!O C HP:Fine>east
+re:<worn \S+ neck>.*
+Norsy *
+\*Razed the Orc\*, wielding a black runed dagger, is standing here.
+o[ W HP:Fine a mother eagle:Fine>hit \*man\*
+%w CW Mana:Burning>The stonetrap seems to be closed.
+Exits: east, south. - s:(smob).
+\*Abberation the Black Númenórean\*, wielding a dark broadsword, is standing here (glowing).
+cast 'lig'
+A mother eagle (AA) has arrived from     ++++  W E S T  ++++   .
+You swiftly dodge \*Iminyë the Noldorin Elf\*'s attempt to hit you.
+\*Jarvik the Orc\* quickly approaches, trying to smite you.
+Kakaroto *
+![ CW HP:Awful Mana:Cold \*Sylvari the Noldorin Elf\*:Awful>cast 'earthquake'
+57/527 hits and 143/153 moves.
+![ cW HP:Fine>l
+\*Nixon the Zaugurz Orc\* pounds your left foot extremely hard and shatters it.
+A stiletto is lying here.
+o. CsW HP:Wounded {Move:Tired|nothing} *
+An elven acolyte *
+Exits: (south). - n:vegetation.
+A tall brown-skinned orc, with wide arms, examines you harshly.
+re:Vryth \S+ 'CLAP'.*
+![ cW XP:100k HP:Hurt Mana:Icy Move:Tired \*Cendir the Half-Elf\*:Wounded>look in pack
+\*+ cW HP:Bad Mana:Icy *
+An enslaved elven spirit ### Starts CASTING! ###
+The depression is opened from the other side.
+%w CW HP:Fine Mana:Hot an elite Dúnadan soldier:Hurt>k \*man\*
+%w see some tracks of a hungry warg leading west, done less than 1 hour ago.
+a sturdy pair of chain mail sleeves *
+You hear a *
+a fine pair of metal greaves (flawless)
+A little boy is here, running *
+re:Exits: \S+ \*east\*,.*
+You pierce \*Zuul the Orc\*'s right leg.
+![ W HP:Hurt Mana:Cold>\}
+--->close ice
+\*<\* RW HP:Fine Mana:Hot \*an Orc\*:Fine>Ok.
+\*Slayah the Fallohid Hobbit\* is here, riding a mountain mule.
+\*a Dwarf\* swiftly dodges Ripple (rip)'s attempt to pound her.
+A*deep, impenetrable darkness lingers here.
+A mother eagle (mo) has arrived from the west.
+\*Tuunbaq the Dwarf\* cleaves Cthar's left arm very hard and tickles *
+A sparrow is flapping around on the *
+Risky tells the group 'nod'
+A grey *
+A powerful uruk of the Zaugurz tribe is standing *
+![ CW XP:559k HP:Fine Mana:Burning>south
+You see four silver-tipped arrows on the {ground.|nothing} *
+\*Deland\*Delandra the Half-Elf\* *
+The {metaldoor|nothing} *
+\*Flum the Orc\* seems to have recovered his senses.
+re:You \S+ examine.*
+Grass
+\*Cerberos *
+%w about body>    a forest green cloak (flawless)
+%w butcher knife, pan, lembas (2x)
+The rock >> CLOSES <<     >>  quietly.  <<
+A water *
+The corpse of an orc {slavemaster|nothing} *
+\*Urcut the Zaugurz Orc\* tries to pierce you, but your parry is successful.
+hit grymlak
+Exits: [north], [east], ^south^, ^west^.
+Y*pierce \*Cerberos the Orc\*'s right hand extremely hard and SHATTER it!!
+!= S HP:Wounded Mana:Cold Move:Slow \*Stitch the Half-Elf\*:Hurt>shoot \*elf\*
+![ CW HP:Fine Mana:Icy>na *
+%w Orc\* has ARRIVED from / SOUTH \\.
+re:In \S+ Vineyard.*
+%w Tarkhnarb Orc\*, wielding an engraved warhammer, is here, fighting a black snake.
+%w (ldr) closes the gate.
+!.\* RW HP:HURT> Mana:Warm>hit orc\*
+T*the stone-troll leaves east.
+![ CW HP:Fine Mana:Cold Move:Tired>cast 'light' *
+%w cW HP:Fine an orc slavemaster:Hurt>qhois morgend
+sed!
+A*beer barrel has been left here.
+%w pick up a warhorse's reins and start riding him.
+Exits: north, east, south, *
+%w Bree gateguard fails to stab you.
+A mother *
+A brown fox is here, looking for some rabbits to chew up.
+\*<\* RW HP:Fine Mana:Hot>e
+Ugúlukk *
+f0\\b \\cf2 \*Grubshuk the Orc\*
+!*RW HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>flee
+\*Dreg the Black Númenórean\*, wielding a black runed dagger, is standing here.
+\*Ca*the Orc\* LEAVES // N O R T H \\\\.
+<w*across back>   an embellished longbow
+k man\*
+%w the Sindarin Elf\* is here, fighting Gâgzík (gz).
+[exits]: *
+\*an Orc\* has ARRIVED from *
+y pack horse *
+\*Mantra the Fallohid Hobbit\* issues the order 'kill xoone'.
+You stop riding a warhorse.
+Elrem begins some *
+!.\* RW HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>flee
+doorder followers kill kruzgukkorder followers bash kruzgukkHughes leaves *
+\*an Orc\* is here, riding a hungry warg.
+You barely pierce \*a Man\*'s body and tickle it.
+The Castle *
+A burly orc-guard is here, sniffing at the air.
+Rhaerys stops {following|nothing} *
+A Secret {Cave|nothing} *
+re:A \S+ corpse.*
+Qx  has arrived from the north.
+Shaghroth leaves *
+!.\* RW HP:HURT> Mana:Cold>cha spell quick
+\*Pharazûl the Black Númenórean\* opens the hutdoor.
+\*. CRW Mana:Burning *
+Thrakghash of the Mordor {Flame|nothing} *
+A spirit floats *
+!O CW HP:Bad Mana:Cold Move:Slow>cast {quick|nothing} *
+You flee {west.|nothing} *
+Exi*[east], up.
+%w are inside.
+\*Knack the *
+PANIC! You can't quit the *
+Exits: ^north^, ^east^, [west].
+Y*try to hit \*Dagobert the Stoor Hobbit\*, but he parries successfully.
+%w mother eagle lightly hits your head and tickles it.
+re:\*Grisha \S+ Orc\*.*
+\*Telolet the Beorning Man\* begins some strange incantations...
+The bars are opened from the other side.
+rem staff
+\*Bles the Orc\*, wielding a nimble blade, is standing here.
+Nobody here by that name.
+You stab \*a Hobbit\*'s left foot extremely hard and shatter it.
+\*. CRW Mana:Warm>w
+\*Tuunbaq the Dwarf\* is here, riding a mountain mule.
+You approach \*a noble Elf\*, trying to smite her.
+\*[ CW HP:Hurt *
+You failed *
+Nob*here by that name.
+f1\\b \*Ivin the Half-Elf\*
+%w across back>   a shortbow
+A lithe orc strongly hits your left *
+%w piece of raw meat is on the ground.
+\*an Elf\*
+Felam the *
+\*. cRW>They aren't *
+!+ CW HP:Hurt Move:Tired>west
+g*key all.corpse
+%w on hands>      a pair of lobstered steel gauntlets (flawless)
+Cthar the Hill Troll is standing here.
+\*Ugurz the Zaugurz Orc\* is mortally wounded and will die soon if not *
+c 'lightning bolt'  \*man\*
+\*Taramikir the Half-Elf\* leaves EAST riding >> a horse of the Rohirrim <<
+=* WOUND! WOUND! MEDIC! ==
+ago.
+%w pile of coins is here.
+You get an ornate, steel-shafted warhammer from a leather backpack.
+re:\*a \S+ Hobbit\*.*
+!f CW HP:Fine \*an Orc\*:Wounded>No way! You are fighting for your life!
+Eve opens the *
+A mother eagle swiftly  D O D G E s your attempt to slash her.
+A warhorse (MIN) is standing here.
+A*huge, smoking campfire is burning here.
+Xoone leaves {east.|nothing} *
+Some apparently very close noise can be heard from the east.
+A*sparrow leaves west.
+%w Orc\* leaves up riding a hungry warg.
+%w =west=, =up=.
+\*.~ CRW HP:Hurt Mana:Burning \*Mathat the Zaugurz Orc\*:Bad>fleeNo way! You are fighting for your *
+\*Xoone the Orc\* is standing here.
+\*Piglet the Zaugurz Orc\* removes a black runed dagger.
+\*# CSW>s
+\*an Orc\* ### Starts CASTING! ###
+op*exit e
+You flee down.
+\*Dagobert *
+\**Orc\* barely cleaves your body.
+Y*hit a Bree gateguard's right hand very hard.
+%w the stone-troll has arrived from the --EAST--.
+\*Nockrip the Zaugurz Orc\* leaves south.
+\*Dy*the Black Númenórean\*  <<< NORTH >>>  <<< NORTH >>>  <<< NORTH >>> .
+A large *
+You wake, and {sit|nothing} *
+\*Grizzle the Beorning Man\* is incapacitated and will slowly die, if not *
+%w warhorse has ARRIVED from >>>WEST>>>.
+\*Cerberos the Orc\* is STANDING here trying to concentrate.
+![ cRW HP:Hurt Mana:Warm \*Smúlk the Orc\*:Bad>No way! You are fighting for your life!
+%w CS HP:Fine>trm
+You barely pierce *
+%w CW HP:Bad Mana:Icy
+%w purple scroll; it glows blue
+Road through *
+%w CW HP:Fine Mana:Icy>na stay
+re:You \S+ see.*
+A dark-skinned orc tries to hit
+re:\- \S+ to.*
+Musty Room
+Note: lockpicks
+%w small rat runs about, oblivious to your presence.
+A huge, poisonous spider is here.
+mos*featureless. A gash runs between two of the hills making for somewhat of
+%w cRW HP:Fine Mana:Hot>sq
+\*+ cRW>w
+\*Ful the Orc\* has arrived from      ++++  N O R T H  ++++
+\*Nelle the Black Númenórean\* has arrived from below.
+%w CRW HP:Hurt Mana:Warm Move:Weak>sc
+!. CW *
+A burly bodyguard {stands|nothing} *
+%w large warhorse is standing here, clad in mail.
+A*snake slithers towards you.
+Ugúlukk (lead) has finished mixing the contents of an enhanced herbal *
+A wooden box, made from rich wood, rests on the ground.
+A warhorse stops following you.
+%w domesticated pony, beast of burden to many, stands here.
+\*an Orc\* cleaves *
+A*sparrow has arrived from the north.
+Exits: east, up.
+empty skinwA *
+Exits: east, west, up. {-|nothing} *
+A Bree gateguard fails to stab {you.|nothing} *
+\*[ {CRW|nothing} *
+\*Gl*the Black Númenórean\* begins some strange incantations...
+\*Murduk the Orc\* is here, riding a hungry warg (glowing).
+%w cW XP:891k HP:Fine Mana:Burning>WEST
+\*Dagobert the Stoor Hobbit\* has arrived from the north.
+a shortsword *
+Back *
+\*Canina the Orc\* *
+40/347 hits and 40/147 moves.
+Wi*set to: 730
+You have found \*Oclash the Orc\*!
+A strong and *
+!(\* RW *
+%w of white tones form the aura of this place.
+cast 'lightning bolt' elf
+\*<\* RW HP:Fine Mana:Hot \*an Orc\*:HURT>>cast 'dispel evil' orc\*
+Traces of fierce red tones form the aura of this place.
+\*Sneeky the Sindarin Elf\* is standing *
+\*Buzzkill the Orc\*, holding an engraved warhammer, is sleeping here.
+Dana *
+Exi*(north), east, south, -west-.
+\*an Orc\* cleaves your *
+Cristobin leaves south riding a pack horse.
+You can't find any coins in the corpse.
+\*Krûzgukk the Orc\* leaves east.
+Trail {under|nothing} *
+![ HP:Wounded>east
+There is {some|nothing} *
+Y*begin to search...
+\*a grim {Man\*|nothing} *
+!*CW HP:Hurt Mana:Icy Move:Tired>k 2.lithe
+o>info You have \%x xp and \%t tps.\%.Your fortune is \%r.\%.\%f\%.Mkay.
+%w the Zaugurz Orc\* has arrived from the east.
+%w have 0 practice sessions left.
+\*Liart the Orc\* leaves down.
+%w corpse of a young ruffian is lying here.
+\*a Dwarf\* is {standing|nothing} *
+Y*swiftly dodge an enslaved shadow's attempt to hit you.
+!# CW *
+<worn as *
+%w Secret Cave
+A mother eagle (uno) is here, fighting \*Icetee the Black Númenórean\*.
+A*black steed stops following Malantur (mal).
+Y*will attempt to flee!
+226*hits, 5/117 mana, and 78/127 moves.
+Glasya narrates 'ouch'
+%w tells the group 'do orc'
+sclose exit s
+A brown shirt is on the {ground.|nothing} *
+\*# CW HP:Bad the Gatekeeper:Healthy>west
+\*Narugil the {Noldorin|nothing} *
+re:Exits: \S+ east\..*
+!*CSHW XP:1.16M HP:Fine>w
+Escape has arrived from the east.
+%w (II) LEAVES // N O R T H \\\\.
+\*Jaagern the *
+Staircase
+%w tells the group 'skip i guess'
+A slavering warg leaves >>>> EAST >>>>.
+Exits: -north-, -east-, *
+%w dor (KK) successfully binds his wound.
+ki*theziFact closes the door.
+%w  -------------------------------------------------    ??|
+A bulky cave *
+Underground Crypt
+!.~ W HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>cast 'earth'
+A*small animal, all covered in spines, snuffles amongst the undergrowth.
+171/171 hits, 96/132 mana, and 102/102 {moves.|nothing} *
+%w tall, stately, dome-topped tree grows here.
+\*Tuu*the Dwarf\* is here, riding a mountain mule.
+A small flask with an elegant metal cork has been left here.
+- {a|nothing} *
+%w This is the first time you've killed it!
+The corpse of a brown-skinned orc is lying here.
+%w stops resting, and clambers on her feet.
+A vicious olog-hai SAYS 'Me stomp you into stew, eat for *
+The corpse of \*a Man\* is lying here.
+The hardened ranger *
+Ughnok *
+re:Thzúmog \S+ has.*
+A skeleton *
+%w black spider crawls here, a shiny red spot visible on its belly.
+re:!\# \S+ HP:Fine.*
+%w cW HP:Wounded Mana:Hot \*Greenleaf the Silvan Elf\*:Healthy>e
+Inside {the|nothing} *
+Fi*Hall of Moria
+A huge, hungry-looking rat is here.
+re:cast \S+ 'lightning.*
+%w CRW HP:Bad Move:Tired>rem all.slateYou stop using a pair of slate blue pants.
+!*RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+re:1, \S+ 0%,.*
+A small, *
+\*<\* RW HP:Fine Mana:Hot>w
+You barely pierce \*a Troll\* (z)'s right *
+%w cW HP:Fine Mana:Burning>e
+A*goblin raider (due) strongly slashes a lithe orc's body and tickles it.
+Exits: ~south~, ~west~. - s:(underwater) w:(underwater).
+Obbàh the Rohir is standing here.
+A*Zaugurz soldier is dead! R.I.P.
+\*Balron the Orc\* gets a fine pair of chain mail gloves from the corpse of \*an Orc\*.
+?????????   *
+!O sW M5 XP:160k HP:Hurt \*an *
+\*Svarten the Mountain Troll\* has arrived from the east.
+of CSW HP:Wounded Move:Slow>inf
+You get a fine pair of chain mail gloves from the corpse of \*a Dwarf\*.
+). cRW HP:Hurt>e
+%w the Zaugurz Orc\* is standing here.
+!O CW HP:Hurt Mana:Warm Move:Slow a lithe orc:Wounded>ofk *
+4/6 \*a dreadful Orc\* is casting!
+T*corpse of an orkish warg-rider is lying here.
+%w sense life
+PANIC! {You|nothing} *
+\**Bear\* is here, fighting a demon wolf.
+\*Facelift *
+re:<worn \S+ belt>.*
+!*CW HP:Fine Mana:Warm>order followers assistYou slash \*an Orc\* (DEAD)'s right foot very hard and shatter it.
+A*Guard of Bree is here, watching the gate.
+You can't do *
+You stop searching.
+\*Gutom the Cave Troll\* leaves north.
+%w W HP:B A D> Mana:Cold Move:Slow>w
+%w exit n
+Tharbad's Reception
+Sla*has arrived from the west riding a mountain mule.
+\*Sonlayr the Dwarf\* confidently draws a mighty dwarven axe.
+![ cRW *
+K*r utters the word 'earthquake'
+A Bree guard lightly slashes your head and tickles it.
+%w black wolf pads restlessly, looking for its next prey.
+\*Troth *
+A hungry warg has arrived from the E A S T.
+You swiftly {dodge|nothing} *
+You approach \*a Troll\* (x), trying to cleave him.
+Obbàh --<TRIES TO ESCAPE>--.
+Entrance to *
+o [\*elf\*][ CW XP:1.64M HP:Fine>l
+!.~ RW HP:HURT> Mana:Warm \*an Orc\*:B A D>>cha spell quick
+%w try to pierce \*an Orc\*, but he parries successfully.
+Traces of intense white tones form the aura of this place.
+1  Superb the Black Númenórean Burglar
+An orkish axewarrior bleeds from open *
+\*[ cRW HP:Wounded Mana:Hot \*an Orc\*:Fine>close exit
+re:The \S+ ranger.*
+%w see some vague tracks of \*an Orc\* leading south, done less than 2 hours
+You see some apparent, bloody tracks of \*a Dwarf\* leading west, done less than 1 hour ago.
+tg quaken?
+A Guard of *
+Small Chamber
+Exits: ^#north#^, *
+A dark-skinned orc is dancing around the fire.
+%w -CORPSE- of \*an Orc\* is lying here.
+197/226 hits, *
+Rahsta {"The|nothing} *
+%w \*dwarf\*Bash what or whom?
+%w strong, heavy-set goblin glares blankly ahead.
+\*#~ HP:Fine a guard:Healthy>east
+rest
+%w pack horse (pet) is standing here.
+%w Orc\* (ff) leaves east.
+%w the north-west corner of the room. A simple door in the west wall
+!# CW HP:Hurt Move:Tired a Bree guard:Hurt>hit \*hobbit\*
+Whinge has arrived from the north.
+A*pack horse (MIN) has arrived from the west.
+%w swarm of midges is here, humming around you.
+A black candle burns in a silver stand, giving off little light.
+An enslaved shadow lightly hits Warathrum (WA)'s left arm and tickles *
+Thanuin sits down and rests.
+!*cW XP:1.33M HP:Wounded Mana:Cold>UP
+You approach \*Nazrashu *
+![ CSW>It's already closed!
+!. CRW>e
+A hungry {warg|nothing} *
+%w CSW HP:Wounded>b dwar
+The irontrap closes *
+a pair of metal gauntlets {(brand|nothing} *
+%w tunnel is dark and disgusting. You feel nauseous from breathing the
+shoot \*orc\*
+re:Bend \S+ the.*
+!O CW HP:Hurt Mana:Warm
+Marsh
+An orc-guard has arrived from the east.
+Exits: -east-, {south,|nothing} *
+o+~ *
+Dwarven Tunnel
+\*Rael the Fallohid Hobbit\* swiftly dodges a mother eagle (Kongo)'s attempt to stab *
+\*\**Orc\* cleaves your head.
+Exits: {north,|nothing} *
+%w [south], up, down.
+No*Mob: hillman-warrior
+%w cRW XP:1.43M HP:Fine Mana:Hot Mount:Tired>SOUTH
+upwPANIC! You can't *
+re:a \S+ pair.*
+Bend in the *
+re:You \S+ yourself\..*
+Y*get a twisted rock fragment from a leather backpack.
+Insignificant Ruin
+!. cR HP:Fine {Mana:Burning>w|nothing} *
+A Bree guard lightly slashes your head and tickles *
+%w orc-soldier ---ASSISTS--- an orc-soldier
+A fine young *
+%w W HP:HURT> Mana:Icy>exam corpse
+A dark wraith slashes your right foot very hard and shatters it.
+re:A \S+ troll.*
+\*an Elf\*, wielding a slender dagger, is standing *
+Murog, the Captain says 'I hall hunk yeu angil yoe'ra puog, Sliyah!' in Orkish.
+A*grey-skinned mountain troll stands here.
+Gently *
+%w CW HP:Fine a huge tarantula:Fine>Ok, you'll try to move silently for a while.
+\*Su*the Black Númenórean\* leaves |||   NORTH   |||.
+!( cRW XP:1.43M HP:Hurt Mana:Cold Move:Tired \*Risha the Black Númenórean\*:Hurt a mother eagle (yx):Fine>order followers assist
+A small oaken *
+kill kivyr
+!( RW *
+The corpse of \*an Elf\* {is|nothing} *
+Domed Chamber
+On the bookshelf, there is a grey leather-bound book.
+You begin to feel hungry.
+Exits: #north#, *
+%w the Dwarf\* tries to cleave you, but your parry is successful.
+re:\- \S+ track.*
+\**Elf\* lightly slashes your right hand and tickles it.
+Y*have found \*an Orc\*!
+ast.
+Exi*~north~, east, south, west.
+%w east, #south#. - n:pinedoor.
+re:\*Boogerz \S+ Zaugurz.*
+\*Alhazred the Tarkhnarb Orc\* crushes your left hand very hard.
+\*Cerberos the Orc\* is SITTING here, trying to fight Winny (II).
+gfd
+A mailbox stands here stuffed full of *
+![ cW HP:Wounded Mana:Icy Move:Tired \*Moraxus the Orc\*:Wounded>g pipe pack
+A*mother eagle lightly hits your head and tickles it.
+cons*foot, hoof, and cart travel.
+Your legs feel heavier.
+\*Telperién the *
+%w CW HP:Wounded Mana:Cold>sc
+a forest green cloak (flawless)
+Hidden Tunnel
+A holly bush with dark green leaves is growing here [Inkberries, loads: *
+An elite Dúnadan soldier stands here, guarding the stronghold against evil.
+%w cW HP:Fine>n
+%w \{east\}, west.
+even think of *
+Adams panics, and attempts to flee.
+<worn on belt>       a sable pouch
+A*mother eagle has arrived from the south.
+[chatter]
+%w beer barrel has been left here.
+dflee
+\*Kohrn the Orc\* panics, and attempts to flee.
+Bi*the stone-troll joins Tom the stone-troll's fight.
+info to level \%XCongratulations! This is the first time you've killed it!
+re:\*<\* \S+ HP:Fine.*
+o[ SW HP:Hurt>close *
+Exits: north, ~east~, {south,|nothing} *
+!O {cW|nothing} *
+You barely pierce \*Bomboclat the Black Númenórean\*'s left foot and tickle it.
+Graymouser
+\*Amidemon the Orc\* *
+A Slag Pit
+%w the Black Númenórean\* is here, fighting YOU.
+%w noble Elf\* leaves west.
+Exi*^east^, ^west^.
+!<~ W HP:B *
+[On Belt    ]: {|nothing} *
+\*Krejcí the *
+\*Murduk the Orc\* is here, fighting Eonril.
+%w group consists of:
+A*cute rabbit is here.
+!+ CSW HP:Hurt Mana:Hot \*Zorgoth the Orc\*:Fine>fleeYou flee head over heels.
+%w follow the tracks west.
+%w CW HP:Hurt Mana:Cold>fa
+\*Caruso the {Black|nothing} *
+Voïx leaves *
+Exits: [north], [east], *
+re:A \S+ gateguard.*
+Free rent.
+Needed: 138,211 xp, 1,815 tp. Gold: 204. Alert: normal.
+A Small Clump of Pines in the Grasslands
+close *
+!O C *
+\*an Orc\* -------   FLEEING   -------
+flush q
+Y*follow Cthar.
+Connecting Paved *
+re:You \S+ south\..*
+\*Svarten the Mountain Troll\* leaves down.
+%w here by that name.
+You get a pair of white chain mail sleeves from the corpse of \*a Man\*.
+A lithe orc tries to pound you, but your parry is successful.
+A wooden chest stands in the corner.
+\*[ cW HP:Hurt Mana:Burning>whe
+\*Sn*the Sindarin Elf\* is standing here.
+A Broad *
+%w have found \*Canina the Orc\*!
+Note: *
+\*Gelmir the Noldorin *
+\*a Dwarf\* <Bashes> <Bashes> <Bashes> Stôran (ST).
+??????*                                        ????????????|
+%w dreadful Tarkhnarb Orc- panics, and attempts to flee.
+Well Kept Road
+a silver-tipped arrow; it glows blue
+Tra*of rich red and rich white tones form the aura of this place.
+A pan is here, ready for use.
+Grumbles the Tarkhnarb Orc, wielding a great warsword, is standing here.
+!# cSW HP:Awful Mana:Cold *
+You don't have a second boots.
+\*Dagobert {the|nothing} *
+<worn as belt>       a gleaming belt
+- a clear, bloody track of \*a Dwarf\* leading west done less than 1 hour ago
+\*Variant the Orc\* (x) tries to stab you, but your parry is
+\**Orc\* quickly [[APPROACHES]], trying to cleave you.
+\**Orc\* -------   FLEEING   -------
+Argh! *
+!O CW HP:Wounded Mana:Warm Move:Tired>Ok.
+![>d
+Trail at a Cave
+\*a dreadful Orc\* gets a purple scroll from a silvan satchel.
+\*\*an Orc\* cleaves your head.
+A hungry warg (min) is STANDING here, ridden by you.
+There are two pieces of raw meat here.
+!. R Mana:Burning>west
+1,  0\%,  #Zamorak                  |   1,  0\%,  #Vanimeldë                |
+\*Sumba the Black *
+Bush Covered *
+oO CW HP:Bad>south
+%w mountain mule (mine) has arrived from the east.
+Some close noise can be heard from the south.
+cast 'dispel evil' {orc\*|nothing} *
+!*cW TP:2203 HP:Wounded Mana:Cold>cha spell normal
+%w grim Man\*
+\*Katse the Orc\* quickly approaches, trying to pound you.
+%w spirit floats towards you and howls with an evil laughter.
+T*small fierce-looking bat is hanging from the ceiling, obviously sleeping.
+A hungry warg says 'Come on! Show me your *
+!.~ W HP:WOUNDED> Mana:Icy Move:Tired>get {pipe|nothing} *
+You see some vague, bloody tracks of \*an Elf\* leading west, done less than 1 hour ago.
+%w joins your fight.
+Tr*to the Misty Mountains
+!*CW HP:Wounded Mana:Warm>w
+Your perception of magical auras wears off.
+!(~ W HP:B A D> Mana:Cold Move:Tired>cast 'earth'
+\*Cerberos the Orc\* is STANDING here.
+Y*stop resting, and stand up.
+A Beorning captain *
+The ugly troll mother is roaming the cave, taking care of her loved ones.
+\*Nimmeth the Noldorin Elf\* panics, and attempts to flee.
+\*Canina the Orc\* smites your right leg.
+Aha, you have found your victim!
+Exits: north, EAST, south, *
+%w the Orc\* panics, and attempts to flee.
+T*corpse of \*an Orc\* is lying here.
+\*Aldweth the Firebeard Dwarf\*, wielding an ornate, steel-shafted {warhammer,|nothing} *
+%w RW HP:Wounded Mana:Warm>southkill \*dwarf\*Overlooking a River
+o[ CSW>upeastAnother Room daubed in Red
+%w large bulletin board, entitled "News of Arda", is mounted here.
+%w barely stab \*an Orc\*'s left leg and tickle it.
+re:\*a \S+ Elf\*.*
+![ cSW HP:Hurt>troph #
+hit \*elf\*
+You feel a sharp pain *
+An arcane spirit floats around, making strange magical {gestures|nothing} *
+With great care you bypass the broken steps.
+%w south, west.
+\*Raudo the Noldorin Elf\*, wielding a double edged eket, is standing here.
+Winny (II) LEAVES \\\\S O U T *
+eastMain Street
+The corpse of a goblin warrior is lying *
+wdnorth
+![ cW HP:Hurt Mana:Hot>#   $sd {is|nothing} *
+cha wim *
+\*Vaelrin {the|nothing} *
+Exits: (east), south, [west]. - n:wallstone.
+Kinghal *
+!# S HP:Hurt>s
+Mieldor begins some strange incantations...
+!<~ RW HP:B A D> Mana:Cold Move:Slow>35/167 hits, 15/135 mana, and 19/105 *
+A bulldog is *
+o= CW HP:Bad Move:Tired>drink *
+%w (enz) has arrived from the west riding a trained horse.
+%w the Troll is standing here.
+%w \*orc\*You try to pierce \*an Orc\*, but he parries successfully.
+61/426 hits, 9/44 mana, and 112/154 moves.
+\*Winny the Bear\* leaves *
+re:\*an \S+ seems.*
+Alas! The melee is too dense to target him safely!
+Fyr utters the words 'judicandus noselacri'
+A half wolf is here, loyally protecting his master (hidden).
+Throgg has arrived from the east.
+As you call upon Elbereth, \*an Orc\* shivers in pain.
+The corpse of a large leech is lying here.
+A large pile of boulders is sitting here, probably debris from a *
+%w village guard is here, fighting \*Kuzzim the Orc\*.
+\*an Elf\* issues *
+Exits: {east,|nothing} *
+![ CW {HP:Hurt|nothing} *
+Outside an Old Tower
+%w mother eagle has arrived from the north.
+You quietly scout northwards...
+A dwarven cityguard, wielding a handaxe, is here, fighting Taara.
+\*Cth*the Black Numenorean\* has arrived from the south riding a pack horse.
+!O CW HP:Fine an earth troll:Hurt>look
+<w*on wrist>      a keyring with several keys and a set of lock picks
+<worn on belt>       a laced quiver
+op *
+A warhorse (min) has arrived from above.
+Y*get a vellum scroll from a sable pouch.
+<worn on body>       a fine metal breastplate (flawless)
+cast normally 'lightning *
+\*Lóminolwë the Noldorin Elf\* begins some strange incantations...
+You were not {able|nothing} *
+\*an Orc\* (DEAD) has arrived from the {west.|nothing} *
+\*Aicha the Noldorin Elf\* (ff) seems to have recovered her senses.
+%w boar cub is playing here, and exploring the wide world.
+A small barrel made of aged oak and strong iron hoops stands here.
+%w pierce \*Cerberos the Orc\*'s right foot and SHATTER it!!
+re:Winny \S+ tries.*
+You hit \*a Man\*'s left foot.
+A shadow swiftly *
+re:\*Vegas \S+ Noldorin.*
+!O cW HP:Hurt Mana:Cold>n
+Exits: north, west.
+o. CS HP:Hurt {Mana:Cold>nar|nothing} *
+A hairy *
+%w elven slave is standing here.
+Mor*utters the word 'grzzs'
+Smesh the Troll *
+![ CW>agg
+Kalgon narrates *
+You are too *
+%w spirit begins some strange incantations...
+Y*approach \*Tintadtur the Dunadan Man\* (my), trying to hit him.
+\*a powerful Woman\*, wielding a black runed dagger, is STANDING here.
+%w strong bulldog, with sharp teeth, growls at strangers.
+!(~ W HP:B A D> Mana:Icy Move:Tired \*an {Orc\*:B|nothing} *
+Hoplite shoots Bert *
+Cthar has {arrived|nothing} *
+re:A \S+ made.*
+%w big open crate takes up a quarter of the room.
+!= CW HP:Wounded Mana:Warm {Move:Tired>kill|nothing} *
+<worn on finger>     a golden topaz ring
+quaff draught
+re:Cthar \S+ north\..*
+A*brutish forest troll is here, fighting
+![ CW HP:Hurt Mana:Icy>kill knotyThey aren't here.
+\*Vidgri the Dwarf\* is here, riding a mountain mule.
+A*elven scout strongly pierces \*a Troll\*'s right foot and tickles it.
+%w corpse of \*an Elf\* is lying here.
+re:\*Dytra \S+ Black.*
+A horse of {the|nothing} *
+g *
+%w secretdoor is opened from the other side.
+You can't do that while fighting.
+A*village guard has arrived from the south.
+\*Theskunk the Stoor Hobbit\* has arrived from the *
+%w laced quiver
+oO CW *
+\*Hops *
+Granvil issues *
+\*a noble Elf\* (dead) begins {some|nothing} *
+!*CW HP:Bad Mana:Icy
+!*RW HP:HURT> Mana:Cold>use pale
+![ {cRW|nothing} *
+Exi*-east-, -up-.
+\*a Hobbit\* slashes your right arm extremely hard.
+You don't have a *
+\*a Hobbit\*, wielding a nimble blade, is here, fighting a wight bodyguard.
+<worn on belt> *
+In *
+No way! You are fighting for {your|nothing} *
+You get a blue scroll from a sable pouch.
+%w a Landing
+Y*cannot ride there.
+tell Soronto {nod|nothing} *
+Y*get a shortsword from the corpse of \*a Man\*.
+Quarry Overlook
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*
+Winny (II) tries to cleave \*Cerberos the Orc\*, but he parries successfully.
+\*+ CW HP:Bad *
+%w the Silvan Elf\* stops resting and clambers to his feet.
+\*Idr*the Half-Elf\* leaves --EAST--.
+A*very rusty key lies here, crumbling into dust.
+%w warhorse has arrived from the north.
+cha mood aggr
+You receive your share of *
+A horse of the Rohirrim has arrived from the *
+re:You \S+ the.*
+\*Aenol *
+?                     ----------                      *
+w
+o= CW HP:Fine>close panel
+- a track of a Half-Elf coming from above done less than 1 hour ago
+The lightning bolt hits \*an Elf\* with full impact.
+%w corpse of a goblin warrior is lying here.
+\*Fitzcarraldo the Half-Elf\* *
+You see some tracks of \*an Orc\* leading east, done less than 2 hours ago.
+Pa*in the Bushes
+!.~ RW *
+\*. cRW XP:1.13M HP:Fine Mana:Burning>SOUTH
+Though it *
+A small oaken table has been set *
+Winny the {Man|nothing} *
+A warhorse (naz) is standing here.
+You hear some *
+re:Demure \S+ 'i.*
+A guard approaches \*Drizel the Noldorin Elf\*, trying to slash him.
+Ugúlukk (lead) is surrounded by a white *
+re:The \S+ quickly.*
+A mother eagle {is|nothing} *
+Y*hit a Bree gateguard's body extremely hard and shatter it.
+!= CW HP:Fine Mana:Hot>eastsouthNarrow Tunnel
+A large earth troll lightly crushes your right leg and tickles it.
+\*<~ *
+%w [\*man\*].~ CW XP:1.64M HP:Fine>j
+take all corpse
+A*mountain mule has arrived from the west.
+\*Gilhdur *
+![ CW HP:Fine Mana:Cold>na {awf|nothing} *
+Lir awkwardly draws an engraved broadsword.
+Yo*frayed tunic shimmers as a great warg fails to engage you.
+!O CW HP:Fine \*Quartermaine the Dúnadan Man\* (o):Hurt Nockrip (marc):Fine>b
+Valamir {narrates|nothing} *
+\*+' *
+Nothing seems to *
+Exi*#west#, down. - w:stonedoor.
+The corpse of a Dunlending warrior is lying here.
+%w dreadful Orc\*
+%w Beorning child stands here, craning his neck skywards.
+You {follow|nothing} *
+Before *
+You recite a purple scroll which dissolves.
+Khuzur the *
+You try to flee, but cannot!
+sLiving Room
+A*Nimribâth greedily kneels down towards the corpse, the icy grasp of a shadow stops her!
+\*Tuunbaq the Dwarf\* panics, and {attempts|nothing} *
+\**cW HP:Fine Mana:Burning \*Willie the Dwarf\*:Healthy>Ok.
+re:A \S+ mountain.*
+An Innkeeper hits *
+!= CW HP:Fine Mana:Warm \*Ium the Orc\*:Hurt>close exit northIt's already closed!
+!.\* RW HP:HURT> Mana:Warm \*an Orc\*:WOUNDED>>cast 'dispel evil' orc\*
+\*an Orc\* ------- *
+re:\* \S+ CRW.*
+The Stables
+Qïï leaves *
+%w 'lightning bolt' marty
+\*Gast the Sindarin Elf\* leaves EAST.
+A mother eagle leaves north.
+Exits: north, EAST, south. - e:woodendoor.
+Exits: north, east, west, up.
+Rascal has *
+The corpse of a Zaugurz soldier is lying here.
+A body lies on a funeral pyre, the flames consuming the flesh.
+!:" *
+!< CRW *
+Wu*the Dunlending Chief is proudly standing here.
+%w Elf\* (KILL) leaves his hiding place.
+%w shadow suddenly leaves its place on the wall, trying to reach your neck.
+kill ff
+a gem-inlaid knife (flawless)
+A brown-skinned *
+You get a fine metal breastplate from the corpse of \*an Orc\*.
+%w Elf\* has arrived from the east.
+!. C>w
+%w RW HP:Fine Mana:Burning>t greolta i picked it in
+wA Field of *
+lA *
+-----------------------------
+Voïx leaves east.
+re:A \S+ trained.*
+An orc soldier is standing *
+You're already {fighting!|nothing} *
+You get a purple scroll from a sable pouch.
+Exi*north, east, ~west~.
+<w*on belt>       a small pouch
+!# CW HP:Hurt *
+!= W HP:Fine *
+- Trip     xp: 2588960          tp: 3409        wp: 7           in: 226 min
+re:!\(\* \S+ HP:HURT>.*
+Mem*(mem) has arrived from the north.
+![ CW HP:Bad Mana:Hot>close *
+![ cW HP:Hurt Mana:Burning>cast n 'armour'
+You barely stab \*Wadlbeissa the Zaugurz Orc\*'s body and tickle it.
+\*f SW M1 XP:160k HP:Hurt Mana:Cold Move:Tired \*an *
+![ HP:Hurt>north
+\* [1.eagle]. CRW>o
+!<~ RW HP:B A D> Mana:Cold Move:Slow>use pale
+A strong and agile dales-pony is {standing|nothing} *
+%w door seems to be closed.
+!*cSW XP:400k TP:0 HP:Fine Mana:Burning \*Zûd the Orc\*:Bad>shoot zud
+<worn about body>    a forest green cloak (flawless); it glows blue
+\*Narugil the *
+\*<\* W HP:Fine Mana:Hot>n
+You see some plain tracks of \*a Man\* leading east, done less than 1 hour ago.
+!= cW HP:Wounded Move:Tired \*Zûd the {Orc\*:Wounded>cd|nothing} *
+%w W HP:Wounded Mana:Cold a large earth troll:Healthy>flee
+%w large bookshelf sits against the wall.
+A lithe orc has {ARRIVED|nothing} *
+\*Sneeky the Sindarin Elf\* pierces your left arm and tickles it.
+![ CW HP:Hurt Mana:Burning \*an Elf\* (DEAD):Hurt>l
+op*exit n
+<worn on wrist>      a keyring with a key and a set of lock picks
+\*Sneeky the Sindarin Elf\* is standing here.
+%w lie down on the throne and go to sleep.
+\*Xoone the Orc\* closes the *
+%w brown-skinned orc sends you sprawling with a powerful bash.
+re:A \S+ stands.*
+\*Eolo the Silvan Elf\* is standing here.
+\*Frostwolf the Zaugurz Orc\* seems to have recovered his senses.>>> R E C O V E R E D *
+re:recite \S+ ii.*
+Note: butcher knife, pan, {lembas|nothing} *
+%w are totally corrupted by the Evilness of Morgoth!
+\*an Orc\*
+\*Copoa the Silvan *
+A lithe orc (one) sends \*Knoty the Black Númenórean\* sprawling with a powerful
+Fallen Inn
+%w flee north.
+The light of Aman refuses to shine upon you.
+\*Arkadij the Tarkhnarb Orc\* has arrived from the *
+Gritty (MAT) gritts: mana?
+A*mother eagle (y) hits the witch's right foot very hard and -SHATTERS- it.
+A Broken Road
+Exi*[north], east, [south], up. - e:panel.
+The lock finally yields to {your|nothing} *
+Day tells you 'ah'
+Your victim is SHOCKED by your HIT!
+![ HP:Fine *
+\*a grim Man\* *
+On the ground, there are two pieces of raw meat.
+PAN*You couldn't escape!
+You follow {Cthar.|nothing} *
+Josie leaves *
+1,  1\%,  #Bravehe?rt               |   2,  2\%,  #Qiansa                   |
+A huge, hungry-looking *
+\**W HP:Fine Mana:Burning>e
+You put a steel claymore in a silvan *
+re:Brundeor \S+ south\..*
+You hear some very close noise from {the|nothing} *
+\*a Half-Elf\* (dead) leaves west.
+)*CRW HP:Bad Mana:Cold>You try to crush \*a Zaugurz Orc\*, but she parries successfully.
+A warm feeling fills your body.
+!O cW Mana:Warm>order {followers|nothing} *
+Kampfkoloss the Dwarf is here, fighting \*Oraghoz the Orc\* (glowing).
+A plain leather belt slowly decays into dust.
+The corpse of a Zaugurz officer is lying here.
+!# CW HP:Bad Move:Weak a Bree guard:Hurt>south
+cast normal 'harm' riel
+%w [north], -west-, -up-.
+371/642 hits and *
+Jack *
+A small, mean earth troll is standing here, thinking of something *
+\*Zakuzka the Black Númenórean\* panics, but can't stop fighting to *
+- bless
+A hungry warg has ARRIVED from vvv NORTH *
+A spirit is here, fighting \*Canina the Orc\*.
+!(\* RW HP:HURT> Mana:Warm>>>>> NO TARGET FOUND <<<<
+<<< \*Bray the *
+Some very close noise can be heard from the west.
+close exit n
+\*an Orc\* has ARRIVED from >>>WEST>>>.
+\*Lekexul *
+%w the Orc\* tries to slash you, but your parry is successful.
+\*Crizash the Black *
+![ cW {XP:1.55M|nothing} *
+!O CW HP:Fine>kill \*orc\*
+order followers hit 1.stifler
+in*XPCounter \%x \%X \%t \%T
+![ cW XP:1.55M HP:Fine Mana:Cold>e
+%w stored spell earthquake
+![ CW HP:Fine Mana:Hot>rest
+\*Kazongal the Dwarf\* has arrived from the *
+Ramangth (ra) leaves south.
+!.\* RW HP:HURT> Mana:Warm>cast 'dispel evil' orc\*
+A large piece of cheese has been placed *
+%w pair of metal boots (flawless)
+%w Stone Building
+Mikasa tells the *
+\*Ku*the Orc\* stops following \*Sumba the Black Númenórean\*.
+%w Orc\* is here, riding a hungry warg.
+== {Smack!|nothing} *
+You pierce a goblin warrior's left arm hard and tickle it.
+!# HP:Wounded *
+The Hedge-Trail
+The corpse of Bert the stone-troll is lying here.
+Exits: north, /up\\, *
+%w the Silvan Elf\* leaves up.
+Aldalómë leaves *
+!#~ HP:Fine>s
+A mother eagle {leaves|nothing} *
+%w cHW HP:Fine>sneak
+Jack Olby crushes your body hard and shatters it.
+The corpse of a Morgundul orc guard is lying here.
+%w heal yourself.
+Fyr *
+EAST
+A skeleton of *
+%w CW Mana:Hot>rid
+%w huge, hungry-looking rat is here.
+re:Fyr \S+ \*Jabez.*
+A slavering warg *
+!*RW HP:HURT> Mana:Cold>e
+A pack horse (mine) has arrived from the "E A S *
+\*Fiend the Orc\* (x) panics, and attempts to flee.
+The clouds {begin|nothing} *
+kill \*elf\*They aren't {here.|nothing} *
+Exits: [north], east.
+Wreak the Tarkhnarb Orc is standing here.
+re:You \S+ Burberry\..*
+\*. CW HP:Fine Mana:Icy Move:Tired>sc
+A large troll *
+The earthy tunnel walls give way to bare rock to the north {and|nothing} *
+Y*stop searching.
+Thrakghash of the Mordor Flame pierces your left leg.
+You fall, and hit yourself!
+Exits: north. - *
+Needed: 284,732 xp, 0 tp. Gold: 69. Alert: normal.
+Inside a Small *
+The corpse of \*an Orc\* is lying *
+re:A \S+ bear.*
+%w Orc\* cleaves your head.
+%w a vague track of a hungry warg leading east done less than 4 hours ago
+You're {already|nothing} *
+Exits: north, east, south. - e:woodendoor.
+A black pair of pants are on the *
+\*a noble *
+Exits: ^east^, ^south^.
+re:Climbing \S+ the.*
+Exits: north, =east=, {south,|nothing} *
+A mother eagle (Kao) has arrived {from|nothing} *
+\*\*\*Round 2\*\*\*
+A*demon wolf strongly hits \*Honeyclaw the Bear\*'s right hindleg.
+The slab is opened from the other side.
+%w South Road
+Exits: north, west, up, down. - u:(attention).
+%w the Black Numenorean\* opens the cornerstone.
+A large warhorse is STANDING here, clad in mail.
+<w*about body>    an imposing, golden mantle (flawless); it glows blue
+Tâcö raises his *
+An orc-guard *
+\*Svarten the Mountain Troll\* {panics,|nothing} *
+%w W>unlock boardopen board\*click\*
+%w Orc\* panics, and attempts to flee.
+Alas, {you|nothing} *
+![ CW HP:Fine Mana:Icy>Winny (II) has {ARRIVED|nothing} *
+%w mother eagle barely hits your left hand.
+%w swiftly dodge \*a dreadful Orc\*'s attempt to hit you.
+According to the Dúnadan calendar, it is:
+%w hits your left hand hard.
+Alas, you cannot {go|nothing} *
+<worn on head>       a large visored helmet (flawless)
+\**Half-Elf\* is standing here.
+You cannot *
+smoke pipe
+Been staying in ABR caves as the resident troll for a while now. Trying to learn it and get xp during Summer etc.
+%w ^east^, ^west^.
+!*W HP:B A D> Mana:Icy Move:Tired>s
+\*.~ cW {XP:1.43M|nothing} *
+%w shadow lightly hits \*Brelgo the Rohirric Man\*'s head and tickles it.
+%w to a Dreadful Cave
+A sturdy trained horse is standing *
+%w feel a sharp pain there!
+bash \*orc\*
+%w (g) nods solemnly.
+![ CW HP:Fine \*a Woman\*:Wounded Muzgash:Healthy>hit *
+Y*feel sick.
+\*Honeyclaw the *
+Exi*east, [west].
+\**Orc\* swiftly dodges your attempt to pierce him.
+Your {victim|nothing} *
+%w victim has disappeared!
+You follow Ugúlukk.
+A small campfire burns here, its low flames giving off only a little light.
+%w Dwarf\* yells faintly from the south 'tho he had me trapped =)'
+You barely slash \*Djaqur the Black Numenorean\*'s body and tickle it.
+cha mood wimpy
+Exits: (east), {down.|nothing} *
+%w stop trying to pick the lock.
+You stop resting and stand *
+Exi*^north^, ^east^, ^south^.
+%w large sack is on the ground.
+o= W HP:Bad Move:Slow>d
+You hear a \*click\* in {a|nothing} *
+West    - Rocky *
+Morthan Blacksoul says 'Wait... I remember you, Herumor! This time you will not escape alive!' in Westron.
+Faeona bleeds from *
+\*< {CSW|nothing} *
+<w*on wrist> a wide silvery wristband (flawless)
+A brown wolf (wa) has arrived from the east.
+A very muscular orc with a cruel and dominant gaze in her cold eyes is here.
+%w drops a keyring.
+131/167 hits, 88/135 *
+re:Drispleac \S+ has.*
+%w (west), down.
+A short burly man stands here, looking around for something.
+Nee*1,429,626 xp, 0 tp. Lauren: 157. Alert: normal.
+!<~ RW HP:WOUNDED> *
+The small fierce-looking *
+\*a fearsome Troll\* panics, and attempts to flee.
+Players *
+Glorizmaeg (g) cleaves \*Grriknak the Orc\*'s right foot extremely hard.
+![ cW HP:Hurt *
+Hidden Room
+A simple servant goes quietly about her duties.
+Some close noise can be heard from above.
+You descend into the hidden camp.
+%w CW HP:Fine>They aren't here.
+\*K*the Orc\* lightly crushes your right foot.
+The Wolf's Gate
+Graystar panics, and {attempts|nothing} *
+\**Orc\* has arrived from the south.
+Dúinhalm tries *
+%w the Orc\* is standing here.
+o~ CSW HP:Bad>n
+Róva the Elf (MM) is here searching for tracks, riding a warhorse.
+Exi*north, \*east\*, south, west.
+\*+ CRW XP:0 TP:1529 *
+\*Pewpew the Orc\* leaves north.
+You lost some renown in this {battle!|nothing} *
+<worn on wrist>      a small daisy chain {(worn)|nothing} *
+A*circular stone well has been built here.
+\*Vis*the Dúnadan Man\* panics, and attempts to flee.
+Madeline hits \*a Dwarf\*'s right arm extremely hard.
+cure
+!*C HP:Hurt Mana:Warm Move:Tired>sc
+A hungry warg has arrived from the south.
+wi dagger
+You are now under water, slowly using up your oxygen.
+Cthar approaches \*Dagobert the Stoor Hobbit\*, trying to hit him.
+Exits: east, -(west)-. - s:archway e:bushypath.
+!.~ W HP:HURT> Mana:Icy>exam corpse
+%w stocky mountain mule is here, waiting to serve.
+re:You \S+ some.*
+! [\*elf\*]<~ W HP:Wounded Move:Weak \*Taramikir the Half-Elf\* (my):Fine>f
+%w               - The Corridor
+Edge of the Forest
+Almost *
+!+ cRW HP:Hurt *
+\*Is*the Noldorin Elf\* has arrived from the east.
+Traces of *
+!*RW HP:HURT> Mana:Cold>cast 'dispel evil' orc\*
+oO CSW>s
+A trained horse leaves << EAST >>.
+Y*feel stealthy again.
+A*enslaved shadow has arrived from the south.
+Exits: (north), #east#. {-|nothing} *
+%w CW HP:Hurt Move:Exhausted>hit \*hobbit\*
+re:You \S+ need.*
+%w the Half-Elf is standing here.
+\*Mestre *
+Soart puts *
+A sturdy peg *
+%w [north], =east=, =west=. - n:mountainside.
+a*black candle
+o+ CW HP:Hurt Move:Tired>west
+%w CRW HP:Fine Mana:Hot>st
+You recite a *
+\**Elf\* leaves --WEST--.
+Ah*you have found your victim!
+%w Tarkhnarb Orc\* has reconnected.
+286/314 hits, 17/117 mana, and 67/127 moves.
+\*# S HP:Fine Mana:Burning Vilku:Hurt>shoot 1.vilku
+o[ CW {HP:Wounded>s|nothing} *
+A broadsword *
+%w the Stoor Hobbit\* has arrived from the north.
+Heloise the Man Adventurer
+You hear a \*click\* in a lock.
+horse, fighting Kohrn *
+re:You \S+ attempt.*
+A Gutted *
+471/471 *
+Exits: east. - s:rock.
+\*Sert the Orc\* (DEAD) has arrived from the *
+Y*swiftly dodge a Dunlending warrior's attempt to crush you.
+\*Det*the Tarkhnarb Orc\* is standing here.
+Picking *
+\*Cerberos the Orc\* -------   {FLEEING|nothing} *
+%w RW HP:HURT> Mana:Warm>cast 'dispel evil' orc\*
+A young cave troll is here, staying close to his mother.
+%w CW HP:Hurt \*Lonewülf the Black Númenórean\*:Fine>kill \*man\*
+A set of tools, wrapped in black leather, lies *
+A*great warg is dead! R.I.P.
+You swiftly dodge {an|nothing} *
+re:\*Azule \S+ Orc\*.*
+%w Orkish draught
+%w feel sick.
+T*shadow of \*an Orc\* is floating here.
+%w (Sn) panics, but can't stop fighting to flee.
+1,  1\%,  #Brave                    |   1,  0\%,  #Stahl                    |
+%w large piece of cheese has been placed here.
+<w*as belt>       a plain leather belt
+tr \*orc\*
+\*Bafo the Dwarf\* quickly approaches, trying to cleave you.
+The sesame seems to be *
+%w Half-Elf\* is here, FIGHTING ---> Khuzur the Olog-hai.
+Climbing up the rocky wall, you ascend onto a *
+A sturdy pack horse is STANDING here.
+\*Zakzirak the Orc\* sends you sprawling with a powerful *
+%w powerful Woman\* has suddenly arrived.
+A boar cub is playing here, and exploring the wide world.
+%w corpse of a warhorse is lying here.
+Collapsed Inner Cave
+%w black leather belt
+re:A \S+ of.*
+!= CW M3 XP:78.2k TP:0 HP:Hurt Mana:Warm>a
+c q 'light' \*dwarf\*
+!.- cRW HP:Fine Mana:Hot {Move:Tired|nothing} *
+You have found \*Canina the Orc\*!
+!*W HP:WOUNDED> Mana:Cold>You stop using a black runed dagger.
+f0*\\cf1  (k) panics, and attempts to flee.
+Needed: 896,487 xp, 0 tp. Lauren: 67. Alert: normal.
+Traces of rich red tones form the aura of this place.
+A warhorse says 'YUU!  rF! YaRrhrllod e *
+\*#~ cW *
+They aren't {here.|nothing} *
+%w the Hut
+oO CSHW {HP:Wounded|nothing} *
+Exits/emulated: \{north\}. - n:fence.
+A*emaciated warg, half-mad with hunger, is here.
+\*Jinjer the Cave *
+Jack Olby crushes your left hand hard.
+An orkish warrior is here, fighting a dreadful warg.
+You hear some apparently very close noise from below.
+Loud drum rolls *
+%w CW HP:Fine Mana:Hot \*Tars the Zaugurz Orc\*:Wounded>cast quick 'colour spray' tars
+%w sturdy pack horse is standing here.
+Zûd *
+re:First \S+ of.*
+Deep Valley
+%w feel bolder.
+!.\* RW {HP:HURT>|nothing} *
+\*Kasdur the Noldorin Elf\* is standing {here.|nothing} *
+![ cW HP:Fine Mana:Burning>bash \*orc\*
+e The *
+Kelsier {carefully|nothing} *
+re:! \S+ CW.*
+A noticeable crack *
+Traces of intense red tones form the aura of this place.
+A dwarven cityguard is patrolling the streets.
+Trail to the High *
+%w what or whom?
+Curve panics, and attempts to flee.
+\*Rennes the Eriadorian Man\* masterfully draws an engraved broadsword.
+You have found \*an Elf\*!
+Ibuki begins some strange incantations...
+%w               Distance    Direction  Room
+3,  0\%,  #Möigas                           |   1,  0\%,  #Darkman                          |   1,  0\%,  #Nacho                          {|nothing} *
+Jack Olby crushes *
+A powerful young troll stares at you.
+Woodlands {of|nothing} *
+Angmarian Trail
+\*Zimrathôn *
+A trained horse (minu) has arrived from the north.
+%w stand up.
+Exits: ^east^, (south), *
+Tomb Chamber
+An orc-soldier quickly *
+Someone says 'IUO! Beebop! Yoo wall die before your time.'
+A Dark {Tunnel|nothing} *
+a jewel-encrusted {goblet|nothing} *
+%w across back>   an embellished longbow
+\*[ cW HP:Fine *
+You don't have a green.
+Alas! There was no clear line of sight to him!
+![ CSW *
+\*an Orc\* cleaves your body.
+<worn on finger>     an icy ring
+Exits: down.
+\*Leatherface the Orc\* *
+Stôran (ST) tries to <E S C A P *
+A Zaugurz uruk has arrived from the west.
+171/171 hits, *
+c 'earthquake'
+!*RW HP:HURT> Mana:Warm>cha wimpy 0
+Rolling Plains
+\*Canina the Orc\* LEAVES <<<WEST<<<.
+\*Ignacio the Black *
+\*Glasya *
+oO {W|nothing} *
+Derek utters the words {'eugszr|nothing} *
+Exi*(west), down. - e:stonedoor.
+You swiftly dodge \*a noble Elf\*'s attempt to pierce you.
+The shadow of *
+A shadow slowly rises above the corpse of \*an Orc\*.
+\*Murduk the Orc\* yells from the east 'he fhould'
+re:The \S+ Study.*
+%w the ground, there are two pieces of raw meat.
+cas 'burn'
+!<\* cW HP:Fine Mana:Hot>b
+A lithe orc sends you sprawling with a powerful bash.
+A pack horse has arrived from the east.
+Bend in {the|nothing} *
+![ CW HP:Wounded Mana:Warm \*an Orc\*:Wounded> PANIC! You can't quit the fight!     ++ P A N I C++
+![ C HP:Hurt Mana:Frozen Move:Fainting>order followers *
+%w black leather belt is lying here.
+\*Dearth the Orc\* swiftly dodges a mother eagle (TWO)'s attempt to hit him.
+\*< CS *
+The leader of *
+A blue transparent *
+Wi*set to: 60
+! [my]+~ {CW|nothing} *
+Cristobin has arrived from the south riding a pack horse.
+%w CRW HP:Bad Mana:Icy>north
+!*cRW Mana:Burning>east
+%w the Orc\*, wielding a crossbow, is here, riding a hungry warg.
+You begin to see some clouds.
+Jir sits down *
+\*a noble Elf\* sprays you with piercing {rays|nothing} *
+wake
+a great *
+Arayna has arrived from the *
+A*brown wolf (wa) is standing here.
+A mother eagle (X) barely hits \*a dreadful Orc\*'s left arm and tickles it.
+Yo*cheeks are burning.
+Excavation Site
+an amethyst
+Exits: [north], east, [south], *
+A pair of metal gauntlets are lying here.
+Exits: \*north\*, \*east\*, {\*west\*.|nothing} *
+A*young man stands here carefully guarding his village.
+A*butcher knife is lying here.
+%w north, -west-.
+Aldweth the *
+Ugúlukk narrates 'elf hobbit man *
+re:!O \S+ HP:Fine.*
+Country Path
+You follow Winny.
+! [1.varaug][ *
+%w a track of \*an Orc\* leading east done less than 1 hour ago
+An enslaved *
+Deep inside *
+%w [east], west. - e:woodendoor.
+\*Ana*the Noldorin Elf\* issues the order 'Bash gritty'.
+The corpse of a large bat is lying here.
+Aye! {You|nothing} *
+Vande*(vander) has arrived from the east.
+Congratulations! This is the first time {you've|nothing} *
+!*CW Mana:Warm>sc
+An orc-guard of the Morgundul is on patrol here.
+M*of Nearby Zones
+Grumbles has arrived from the east riding a hungry warg.
+!(\* RW HP:WOUNDED> Mana:Cold>s
+Exits: -east-, {-up-.|nothing} *
+%w descend into the hidden camp.
+Exi*\*north\*, \*east\*, \*south\*, \*west\*.
+You decisively wield a black runed {dagger,|nothing} *
+A*raft has been left here.
+re:A \S+ Livingroom.*
+re:An \S+ slave.*
+Tunnel End
+On Top of *
+\*Fitzcarraldo the Half-Elf\* starts to --> C A S T  <--.
+You attempt {to|nothing} *
+\*[ CW HP:Hurt Mana:Cold \*a Dwarf\*:Hurt>No way! You are fighting for your life!
+!*CW Mana:Warm>cast 'lightning bolt' \*man\*
+A burly *
+A mother eagle (AA) lightly hits \*a Dwarf\*'s right hand and tickles *
+!= S *
+--> Trip     xp: 0  {|nothing} *
+\*a Troll\* has drawn his last breath! *
+Exi*EAST, south.
+(glowing).
+Eiluvial  *
+You feel {stealthy|nothing} *
+re:Cendir \S+ arrived.*
+Exits: {-east-,|nothing} *
+Amidemon (am) has arrived from the east.
+Old {East|nothing} *
+%w CW HP:Fine Mana:Burning>rest
+%w Dwarven Road
+!O C HP:Fine>north
+Prodigy swiftly {dodges|nothing} *
+%w CORPSE of a troll scavenger is lying here.
+You muster all of your concentration...
+The corpse of a ruffian is lying here.
+\*Manaja the Sindarin Elf\* has ARRIVED from the WEST riding a trained horse.
+Ethar the Man *
+!. CW HP:Bad Mana:Hot Move:Weak>st
+%w exit nnYou see \*a Man\* scouting from the north!
+![ cSW HP:Hurt>close exit e
+\*a Hobbit\*, wielding a ceremonial dagger, is standing *
+%w Orc\* LEAVES >>>EAST>>> riding a hungry warg.
+!.~ W HP:B *
+Cthar leaves *
+o+ CW HP:Bad>hit \*hobbit\*
+)+~ CW HP:Hurt *
+There are two *
+The shadow of a vicious olog-hai is {floating|nothing} *
+%w slashes a demon wolf's head extremely hard.
+No way! You are fighting for your *
+A hungry warg stands {here,|nothing} *
+Old Ruins
+%w ^north^, ^south^.
+%w surly secretary is sitting at the desk.
+\*Avranc *
+!+ {CW|nothing} *
+A finch flies low {above|nothing} *
+kill *
+The Guardian *
+%w begin to search...
+f1\\b \\cf2 \*Xoone the Orc\*
+Malantur (mal) has arrived from the north riding a black steed.
+A Slag {Pit|nothing} *
+![ cW XP:800k TP:0 HP:Fine>They aren't here.
+T*Roof of the Tower
+a*fine chain mail hauberk (flawless)
+\**noble Elf\* panics, and attempts to flee.
+A powerful lioness *
+![ cW HP:Bad Mana:Icy Move:Slow \*Róva the Noldorin Elf\*:Bad>close exit
+A*stocky mountain mule is here, waiting to serve.
+Fa*staggers back as the lightning bolt sent by \*a grim Man\* hits her.
+![ CSW HP:Hurt>It's already closed!
+%w CsW HP:Hurt \*Adamanta the Fallohid Hobbit\*:Fine>cha mood wimpy\*Adamanta the Fallohid Hobbit\* drops an obsidian eye.
+Needed: 479,227 xp, 0 tp. {Lauren:|nothing} *
+T*smalldoor seems to be closed.
+A limping orc shuffles around here. He looks miserable.
+A*burly orc tries to slash \*Levita the Rohirric Man\* (o), but he parries successfully.
+A large bookshelf sits against the *
+re:A \S+ guard.*
+Bruenar is here, fighting a mountain troll (x).
+op*exit nOk.
+%w corpse of a hungry warg is lying here.
+Traces of white tones form the aura of this place.
+%w dreadful Zaugurz Orc\* masterfully draws a black metal staff.
+%w CW HP:Fine \*Lonewülf the Black Númenórean\*:Hurt>look
+%w the Dwarf\* leaves down.
+%w ancient black altar stands in the centre of the room.
+chang wimpy *
+A*mother eagle (yx) quickly approaches, trying to hit you.
+There is a portal here.
+%w  1\%,  #Ratnob                   |   1,  1\%,  #Mandalorian              |
+!.\* RW HP:HURT> {Mana:Warm>w|nothing} *
+An experienced orkish scout is looking for tracks on the ground.
+You feel stealthy {again.|nothing} *
+<worn on finger> {|nothing} *
+Eve closes *
+a*pale blue stone; it glows blue
+%w cW HP:Fine Mana:Warm>n
+\*Ca*the Orc\* is STANDING here.
+%w stop watching the surroundings.
+%w get a war arrow.
+%w x    Living Room
+%w corpse of Farmer Black is lying here.
+%w seek to escape...
+\**Orc\* LEAVES <<<WEST<<< riding a hungry warg.
+!~ cW HP:Wounded Move:Tired \*Sert the Orc\*:Wounded an eel:Bad>oe pw
+%w Hobbit\* tries to pierce you, but your parry is successful.
+In the corpse *
+!# S>inv
+![ CW HP:Bad>close exit
+re:!% \S+ HP:Fine>They.*
+%w noble Elf\*, wielding an engraved broadsword, is here, fighting a wight-warrior.
+%w the Dúnadan Man\* quickly approaches, trying to slash you.
+In your silvan satchel (worn on back):
+Giant Cave
+Trolls Sleeping Cave
+!(~ W HP:B A D> Mana:Icy Move:Tired \*an Orc\*:B A D>>flee
+\*an Orc\* is STANDING *
+re:o\+ \S+ HP:Hurt>west.*
+A hardened *
+A mountain lion eyes you closely and prepares to pounce for his next meal.
+You hit \*Dagobert the Stoor Hobbit\*'s body hard and shatter it.
+%w BREATH of BRISKNESS
+A lithe orc (kax) has arrived from below.
+\*Baranli the Firebeard *
+Alas! You failed to reach him through the melee.
+\*a Dwarf\* has *
+![ CW>b
+The hardened ranger yells '\*Beebop the Trull\* ynd a Black Nomenorean are here Sooth of Bree!'
+re:o\. \S+ HP:Bad>open.*
+re:Exits: \S+ /up\\\..*
+%w assist Smárbeorn.
+- a track of a Man coming from the south done less than %d hours ago
+1/6 Alas, not *
+\*a sturdy Dwarf\* *
+%w Man\* has arrived from the west riding a trained horse.
+!: R HP:Hurt Mana:Cold>south
+Needed: *
+The corpse of a stone statue is lying here.
+Ragface narrates *
+Your {blade|nothing} *
+A hungry warg has arrived from the east.
+\*an Elf\* approaches Gâgzík (gz), trying to slash *
+\*Aghneidon the Half-Elf\*
+\*\*\* You flee S O U T H \*\*\*\*
+On the ground, there are three straw pallets.
+re:Dwarf \S+ Home.*
+A guard has arrived {from|nothing} *
+![ cW HP:Hurt Mana:Hot>w
+[stand]\}
+o[ sW HP:Wounded>close exit southIt's already closed!
+<worn around neck>   a pale blue stone
+a glass *
+Atumhnar (z) has *
+wear bow
+%w on head>       a mithril circlet
+A great, wild boar is here, fighting Drispleac *
+%w hungry warg has arrived from the north.
+%w [manaja][ CW XP:1.64M HP:Wounded>l
+westOld Forest {Road|nothing} *
+A shadowy and lithe orc stands here, half-hidden in the darkness.
+You are 47 years, 9 months and 25 days old.
+%w CSW HP:Bad>-east
+You feel stealthy *
+!*CW HP:Hurt Mana:Frozen Move:Slow>yy
+\**Orc\* is STANDING here.
+%w the Stoor Hobbit\* (qq) panics, and attempts to flee.
+!.~ W HP:WOUNDED> Mana:Icy Move:Tired>get pipe all
+st*and disgusting air. However the walls and room appear firm and
+%w feel more experienced.
+Balbo has arrived from {the|nothing} *
+%w RW HP:WOUNDED> Mana:Cold \*an Orc\*:WOUNDED>>w
+!= CW HP:Wounded Mana:Cold Move:Slow>OB: 122\%, DB: 44\%, PB: 32\%, Armour: 63\%. Wimpy: 0. Mood: aggressive.
+unstable footing. Plains are visible to the north, bisected by a well-travelled
+O*50\%, DB: 60\%, PB: 59\%, Armour: 82\%. Wimpy: 0. Mood: wimpy.
+A Musty Old Room
+%w tells the group 'where does he need cure'
+A small leech is here, floating in the water.
+The stones beneath your feet shift slightly.
+- night vision
+A mother eagle (aa) barely hits \*Ful the Orc\*'s right foot and tickles it.
+re:\*\. \S+ HP:Wounded.*
+%w W HP:Fine Mana:Burning>e
+\*+ CRW *
+Large Cavern
+%w follow Gritty.
+A spirit is *
+??                --------------------                         *
+%w the Noldorin Elf\* tries to pierce you, but your parry is successful.
+%w CRW Mana:Burning>t ripple man elf
+A large warhorse is standing here, clad in *
+re:Dawnreborn \S+ 'kill.*
+A Bree gateguard *
+Buzzkill has arrived from the east.
+An orc soldier is standing here.
+\*Vinter *
+\*an Elf\* begins some strange incantations...
+A young and *
+%w Fallow Pasture
+Dusty Barn
+re:A \S+ leader.*
+re:Before \S+ Sunken.*
+Sleeping Quarters
+!.\* RW HP:HURT> Mana:Cold \*an Orc\*:WOUNDED>>cha spell norm
+A large metal shield is {on|nothing} *
+%w Rogon atic (Linkless)
+A half-rotten corpse *
+A mother eagle strongly hits your right foot and shatters *
+[misc]
+The remains of a thick tangle of vines lie here in a heap of rotting *
+cast 'cure light'
+Exits: -north-, -east-, -south-.
+Your bash at \*Breaux the Orc\* sends him sprawling.
+%w Guard of Bree is here, watching the gate.
+drink skin
+\*O W Mana:Hot *
+\**grim Woman\* panics, and attempts to flee.
+HP:*Mana:Cold>They aren't here.
+\*an Orc\* LEAVES >>>EAST>>>.
+!(~ W HP:B A D> Mana:Icy Move:Tired>sc
+A ferocious warg {has|nothing} *
+%w begins some strange incantations...
+A Small Library
+Exits: {south,|nothing} *
+The earth trembles beneath your feet!
+You hit \*Karvajalka the Fallohid Hobbit\*'s body extremely hard.
+re:\- \S+ of.*
+Thick Forest
+\*an Orc\* (k) is here, riding a hungry warg.
+\*Troth the Cave *
+Trail *
+a cave-bear fur (flawless)
+Bill the stone-troll has arrived from the *
+%w hits, 21/140 mana, and 57/110 moves.
+So*close noise can be heard from the east.
+o[ CsW HP:Wounded>e
+%w flee head over heels. === Y O U   F L E E ===
+\*Canina the Orc\* leaves her hiding place.
+\*Dagobert the Stoor Hobbit\* has arrived from the south.
+\*[ cW HP:Hurt \*Rhaegar the Eriadorian Man\*:Bad Korp (K):Fine>kill \*man\*
+The Tunnelcrossing
+%w north, east, west.
+\*Murduk the Orc\* leaves west.
+cl*exit w
+<used as shield>     a bejewelled oak staff; it has a soft glowing *
+!= CW>sa they even take damage
+view warlord
+Exits: north, (south), (west). - e:greystonewall w:greystonewall.
+!.~ W HP:HURT> Mana:Warm \*an Orc\*:B A D>>You start to *
+A*hungry warg (mine) is standing here.
+%w RW HP:Fine Mana:Hot>sc
+Saai *
+a fine pair of chain mail gloves (flawless)
+A fine pair *
+\*Balron *
+%w are too weak to use this mattock effectively.
+You flee {east.|nothing} *
+re:!\[ \S+ HP:Hurt>A.*
+%w the Zaugurz Orc\* begins to recite a blue scroll.
+T*corpse of a pack horse is lying here.
+Plains by the Escarpment
+\*Tuunbaq the {Dwarf\*|nothing} *
+%w cW HP:Fine Mana:Burning>DOWN
+\*Lugbúrz the Orc\* tries to pound you, but you keep him at bay.
+A*trained horse (mine) is standing here, ridden by you.
+A small but powerful shaman is here, chanting some evil incantations.
+o[ cW HP:Hurt Mana:Warm Move:Tired>They aren't *
+re:\*Suave \S+ Dwarf\*.*
+The corpse of a hillman woman is lying {here.|nothing} *
+re:\- \S+ spell.*
+%w CW HP:Bad Move:Tired>Ok.
+o+ CW HP:Hurt>west
+!*RW HP:B A D> Mana:Cold Move:Slow>sc
+open exit e
+\*Zamorak *
+\*Grriknak the Zaugurz Orc\* panics, and attempts to *
+%w gained some renown in this battle!
+\*a grim *
+c norm 'create w'
+Tra*of red tones form the aura of this place.
+T*gate closes quietly.
+\*Katse the Orc\* quickly approaches, trying to pound *
+A beer barrel has been left *
+![ CSW HP:Fine>Alas! The melee is too dense to target her safely!
+<worn on back>       a longbow
+!*W HP:WOUNDED> Mana:Icy Move:Tired>get pipe all
+A burly orc is here, fighting \*a sturdy Dwarf\*.
+Z*stabs \*Frostwolf the Zaugurz Orc\*'s head very hard.
+\*click\*
+Inside a Small Stone *
+A mother eagle (one) swiftly dodges \*an Orc\* (dead)'s attempt to stab her.
+Yo*victim is shocked by your hit!
+%w hear a hungry warg's death cry as it collapses.
+Hard*(har) tries to bash the irondoor.
+kill k
+Southern Battlements
+Midst of a *
+A mother eagle (BB) joins your fight.
+A mother eagle hits a boar's right hindleg very hard and shatters it.
+Y*decisively wield a black runed dagger, ready to protect the weak.
+Exits: =north=, *
+\*( W HP:Fine>open tomb
+Cristobin the Black {Númenórean|nothing} *
+\*Cerberos the Orc\* -------   FLEEING   *
+%w cockroach leaves north.
+%w on finger>     a ring of silver
+<w*around neck>   a necklace
+!.~ W HP:B A D> Mana:Icy Move:Slow>w
+\*Mrruhk the Orc\* (DEAD) has arrived from the north riding a slavering *
+On the bookshelf, there is a grey leather-bound *
+Exits/emulated: \{east\}, west.
+\*Cyn*the Black Númenórean\* panics, and attempts to flee.
+o(~ *
+Felam the Man is standing here.
+\*a Dwarf\* panics, and attempts to *
+a fine metal breastplate (well-maintained)
+![ cW HP:Bad *
+Exi*north, east, west, (down).
+Eve opens the corner.
+Exits: -east-, {-west-.|nothing} *
+\**Woman\* panics, and attempts to flee.
+468/665 hits and 116/144 moves.
+%w the Orc\* PANICS - cant flee - PANICS.
+![ CW HP:Bad {Mana:Cold|nothing} *
+\*~ CRW Mana:Hot>kill *
+!.~ W HP:B A D> Mana:Cold Move:Tired \*an Orc\*:B A *
+%w mother eagle (mine) is standing here.
+a black leather belt
+Exi*[south], west.
+Ar*You cannot concentrate any more...
+%w Circular Cave
+The corpse of a hungry warg is lying here.
+%w huge, smoking campfire is burning here.
+%w            an ornate, steel-shafted warhammer; it glows blue
+re:!\.\* \S+ HP:HURT>.*
+A warhorse (kud) is standing here.
+A mother eagle (bob) tries to hit the Necromancer, but he parries successfully.
+Exits: \\down/.
+!*cW HP:Fine Mana:Cold>pp
+Small Path
+%w are two black candles here.
+re:The \S+ bolt.*
+re:Sazukeka \S+ arrived.*
+cavern.
+\*Dagobert the Stoor Hobbit\* is incapacitated and will {slowly|nothing} *
+re:!\[ \S+ HP:Hurt.*
+The corpse of \*a Hobbit\* is lying *
+Exi*^north^, ^east^, ^south^, ^west^.
+<worn on head>       a fine chain mail coif (flawless)
+\*Aranaeth the Dúnadan Man\* panics, and attempts to flee.
+%w gate is filled with a bright light.
+%w cW XP:989k HP:Hurt Mana:Cold>hit 1.gutom
+You feel a *
+A demon wolf is sleeping *
+A {grey-skinned|nothing} *
+The {Old|nothing} *
+\*<\* RW *
+!# {CW|nothing} *
+Here stands the *
+re:Exits: \S+ south\..*
+Exits: [north], south, *
+==  WOUND! WOUND! MEDIC! ==
+You feel a surge of healing power flow through you.
+\*Narugil *
+A dwarven cityguard quickly approaches, trying to cleave {you.|nothing} *
+You stop resting *
+%w dirty uruk barely slashes your body and tickles it.
+at one *
+%w the Orc\* is here, fighting -Arturas the Bear-.
+You assist *
+The orkish bodyguard says 'YIO! Aln! Yea walr dee kefole {youl|nothing} *
+%w cW HP:Fine Mana:Burning>hit \*man\*
+%w CW Mana:Hot>They aren't here.
+\*Hughes the Silvan Elf\* barely pierces Grozh (gro)'s head and tickles it.
+Ugúlukk (ug) has *
+%w spirit floats around, making strange magical gestures (glowing).
+\*an Elf\* has arrived from the west riding a mountain {mule.|nothing} *
+A*warhorse (minu) is standing here.
+%w the Rohirric Man\* is standing here.
+There are *
+T*woodendoor seems to be closed.
+- Orkish *
+0
+Nazûle (naz) leaves west.
+Exits: east, {south.|nothing} *
+The secretdoor is opened from the other side.
+A great *
+Your tunic shimmers *
+re:\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\?\? \S+ .*
+A*large warhorse is standing here, clad in mail.
+a*black pair of padded boots (used)
+Barn Attic
+You get an azure scroll from a {sable|nothing} *
+%w the Orc\* quickly approaches, trying to slash you.
+re:!\+\~ \S+ M3.*
+\*a Dwarf\* is *
+![ cSW HP:Fine *
+1,  1\%,  #Wido                     |   1,  0\%,  #Eldrâk                   |
+You see some tracks of a hungry warg leading west, done less than %d hour ago.
+cha spellcasting norm
+Exi*=north=, east, =south=, west.
+![ cSHW XP:513k TP:0 HP:Fine Mana:Icy Move:Tired>w
+\*Canina {the|nothing} *
+A mother eagle (yx) joins your fight.
+You stop searching, you don't seem to find anything else.
+Alas, not enough mana flows through you...
+Narrow Trail
+An armourer is dead! R.I.P.
+a shining pair of greaves *
+Great *
+A ferocious warg *
+A tall and strong hunter is standing {here.|nothing} *
+%w narrates 'where'
+You wear a *
+\*Korp the Tarkhnarb Orc\* has drawn his last breath! R.I.P.
+- three plain tracks of a Man leading down done less than %d hour ago
+\**CRW M5 XP:1.09M TP:0 HP:Fine>n
+%w are two cutlasses here.
+\*an Orc\* gets a broad silver belt from the corpse of \*an Orc\*.
+1, *
+\*Oik *
+%w CW HP:Fine>s
+re:Demure \S+ a.*
+A Bree gateguard lightly stabs your left hand and tickles it.
+![ cW XP:125k HP:Fine Mana:Hot>cast 'cure l'
+A strong, *
+The hardened ranger yells faintly from the south 'A Troll is here yt the *
+An Innkeeper swiftly dodges your attempt to hit him.
+%w wooden target shield is on the ground.
+\*Dagobert the Stoor {Hobbit\*|nothing} *
+Exits: ^north^, {^south^.|nothing} *
+a {pale|nothing} *
+The Tunnel Intersection
+A warhorse (gigio) leaves *
+%w have found an elven hunter!
+Needed: 600,348 {xp,|nothing} *
+A burly orc has arrived from below.
+re:A \S+ tarantula.*
+Exits: (north), south, *
+\*Dagobert the Stoor Hobbit\* leaves north.
+Canina the *
+Cristobin has arrived from the west riding a pack horse.
+%w shadow of \*a Man\* is floating here.
+%w hear Rascal's death cry as he collapses.
+Ripple (rip) utters the words 'diesilla barh'
+You hear a death cry from the west.
+%w hungry warg LEAVES __ .DOWN. __.
+\**Dwarf\* is standing here.
+a metal-shod staff
+%w the Sunken Stonehut
+%w 'dispel evil' cerberos
+\*Sl*the Fallohid Hobbit\* is standing here.
+\*a Dwarf\* leaves south.
+! csW XP:649k HP:Wounded Mana:Burning>n
+The door seems to be closed.
+cf8 Tillbaka {är|nothing} *
+A sturdy guardsman is here, his weapon at the ready.
+![ CW HP:Bad Mana:Icy>OB: 57\%, DB: 60\%, PB: 52\%, Armour: 52\%. Wimpy: 0. Mood: wimpy.
+%w Hills Trail
+\*a Woman\* utters the word 'pabraw'
+You quietly scout *
+You hit a Bree gateguard's right hand very *
+\*Sjivi *
+! *
+re:A \S+ iron.*
+You see an Elf riding a pack horse moving close to the south.
+a black pair *
+\*Tuunbaq the *
+Wi*set to: 50
+%w stomach can't contain anymore!
+%w CW HP:Hurt Mana:Icy
+\*M*the Black Númenórean\*, wielding a dark broadsword, is here, fighting a mother eagle (a).
+![ CW HP:Fine Mana:Burning>cc2 $\{doornametwo\}
+Exi*north, east, south, west, (down). - d:tomb.
+\*Andraax the Sindarin Elf\* cries on your shoulder.
+Exits: -south-, -west-, down.
+\*an Orc\* swiftly dodges Winny (II)'s attempt to cleave *
+Word*tells you 'GT: whos quakin'
+Traces of rich red and white {tones|nothing} *
+Mala*(mal) has arrived from the south riding a black steed.
+re:A \S+ ram.*
+\*Barnur the Rohirric {Man\*|nothing} *
+Gate to the *
+%w the Black Numenorean\* panics, and attempts to flee.
+![ cW {XP:1.45M|nothing} *
+You skilfully wield a black runed dagger, ready to fight evil.
+Dreg stops using {the|nothing} *
+%w the Orc\*, wielding a mighty dwarven axe, is standing here.
+![ CW HP:Hurt Mana:Frozen *
+There is {an|nothing} *
+A ferocious warg is here, snarling angrily.
+You strongly hit *
+%w Orc\* -------   FLEEING   -------
+re:Exits: \S+ =east=,.*
+The corpse of {a|nothing} *
+A*sable pouch lies on the ground.
+A mother eagle has arrived from the east.
+!O W HP:Hurt Mana:Cold>north
+?????   *
+%w CW HP:Hurt Move:Slow \*Dagobert the Stoor Hobbit\*:Awful>hit \*hobbit\*
+%w crumbling fountain is in the middle of the place.
+You follow the tracks east.
+%w stop using a ragged, blackened cloak.
+%w CW HP:Hurt Mana:Warm>order followers sta
+!*cW HP:Fine Mana:Warm>u
+%w CW HP:Wounded Move:Tired \*Sneeky the Sindarin Elf\*:Fine>hit \*hobbit\*
+%w don't have a bluescroll.
+oO a shadow:Healthy Soart:Fine>eq
+YOU START TO CONCENTRATE...
+%w dreadful Orc\* has ARRIVED from the WEST.
+\*Karv*the Fallohid Hobbit\* gets a water skin from the corpse of \*an Orc\*.
+// And then it's off to Tharbad, trying to wear/sell the newly found equipment,
+\*Dawn*the Half-Elf\*, wielding a nimble blade, is here, fighting a demon
+You hear \*Dagobert the Stoor Hobbit\*'s death cry as he collapses.
+Glorizmaeg the Dwarf (g) is standing here (glowing).
+Exits: north, ~east~, {up.|nothing} *
+\*an Orc\* panics, *
+\*. CW M1 S3 XP:1.59M *
+Exits: #down#.
+re:!\[ \S+ XP:1\.33M.*
+A young *
+\*. CW HP:Hurt Mana:Hot>wnorth
+\*<~ cW HP:Hurt Mana:Hot \*Smúlk the Orc\*:Wounded>d
+%w CW HP:Fine Mana:Burning>k \*orc\*
+The corpse of a demon wolf is lying *
+re:Deep \S+ the.*
+A small *
+!*cW HP:Fine Mana:Burning>close exit s
+\*. CRW>ko
+\*[~ cW XP:1.96M HP:Fine Mana:Burning>cha spell normal
+a*ticket for a dales-pony
+You cannot {open|nothing} *
+!. CW HP:Bad {Mana:Icy>_close|nothing} *
+%w has arrived from the west riding a trained horse.
+!.~ W HP:B A D> Mana:Cold Move:Tired>Sunken *
+Exits: east.
+%w cW HP:Awful Mana:Cold>e
+Zack  *
+)<\* CW HP:Bad Move:Fainting>e
+\*.~ cRW {HP:Fine|nothing} *
+%d  Telperién the Black Númenórean Scholar
+him.
+%w There was no clear line of sight to him!
+wsouth
+\**Orc\* fighting Winny (II).
+re:\*Glasya \S+ Black.*
+A warhorse has ARRIVED from {<<<EAST<<<.|nothing} *
+a vellum *
+Bramble Tunnel
+!.\* RW HP:WOUNDED> *
+%w CW HP:Awful Move:Weak>north
+![ cW XP:719k TP:0 HP:Hurt *
+It's already {closed!|nothing} *
+You seek to escape...
+Small Crossing
+\*an Orc\* swiftly dodges your attempt to pierce *
+warg.
+\*an Orc\*, wielding *
+cast 'armour'
+\*Smúlk the {Orc\*|nothing} *
+)*CW HP:Bad Move:Exhausted an orc-soldier:Healthy>e
+Kadol pounds Bill the stone-troll's body extremely hard and shatters it.
+A pack horse leaves west.
+%w mailbox stands here stuffed full of messages.
+No way! You {are|nothing} *
+\*Katse the Orc\* is incapacitated and will slowly die, if not aided.
+g*bluescroll sable
+A*small campfire burns here, its low flames giving off only a little light.
+\*a Dwarf\* panics, and attempts to flee.
+%w of Mandos
+Exits: =north=, east, =west=.
+The corpse of a huge, poisonous spider is lying here.
+%w horse is standing here, ridden by you.
+Glorizmaeg (g) approaches \*Orak the Mountain Troll\*, trying to cleave *
+\*Dreg the *
+Hollow Chamber
+re:A \S+ slave.*
+T*Huge Wooden Building
+\*Starscream the Orc\* has arrived from the *
+A*mountain mule has arrived from above.
+Hit \*Orc\*
+Traces of fierce red and fierce white tones form the {aura|nothing} *
+%w the Dwarf\* panics, but can't stop fighting to flee.
+%w CW Mana:Burning>sc182/182 hits, 111/133 mana, and 107/108 moves.
+Waldo the Dwarf is standing *
+Argh! You cannot *
+???--*                                                   ???|
+\*Dagobert the Stoor Hobbit\* strongly pounds your right leg and tickles it.
+troll (x).
+Aenaeas stabs Amanrandil's body and {tickles|nothing} *
+!*CW HP:Wounded Mana:Warm>cha mood wimpy
+Y*seem to be unable to pick this lock.
+Exits: north, -west-.
+\*.\* W HP:Fine Mana:Burning>lead
+kill \*man
+re:It's \S+ closed!.*
+kmk \*man\*
+\*Dagobert the Stoor Hobbit\* lightly slashes your head and tickles it.
+%w narrates 'lumpin that is'
+![ cW HP:Hurt Mana:Burning \*a dreadful Orc\*:Fine>f
+Kakaroto, wielding *
+\*a dreadful Orc\* *
+%w the Orc\*, wielding an ornamented sabre, is standing here.
+You recite *
+\*F*the Orc\* quickly approaches, trying to slash you.
+-------
+You hang *
+an ornate, steel-shafted warhammer
+A dreadful *
+![~ W XP:833k *
+Nah*You feel too relaxed to do that.
+a {forest|nothing} *
+\*. CW *
+A hungry warg stands here, sniffing around {for|nothing} *
+Kazlak (Kaz) has *
+%w plain leather belt
+bash DEAD
+\*Glasya the Black Númenórean\* leaves >>>>> EAST >>>>>.
+![ cW HP:Bad>fol sert
+Krûzgukk             - A Hidden Cellar
+Old Courtyard
+\*Rac*the Black Númenórean\* pierces a dales-pony (my)'s right hindleg extremely hard and shatters it.
+Exits: -south-, -west-.
+Dark Cellar
+You don't see any \*orc\* here.
+%w has arrived from the south.
+The corpse of \*a Woman\* is lying here.
+An Underground Stream
+A brown *
+T*corpse of a goblin is lying here.
+%w (north), west.
+Malantur *
+Karanli has arrived from the *
+![ CW S3 XP:938k HP:Hurt Mana:Cold Move:Tired>use stone
+\*.~ cRW XP:1.43M *
+The {crack|nothing} *
+\*Eldreth the Noldorin *
+!O CW HP:Hurt>Ok.
+![ cRW HP:Hurt Mana:Warm \*Murduk the Orc\*:Fine>n
+%w mood wimp
+Your broadsword starts to glow very *
+\*Bifi the Dwarf\*, wielding a burnished hewing-spear, is standing here.
+\*Ta*the Rohirric Man\* (K) sprays you with piercing rays of many-coloured light.
+A*mother eagle (m) has arrived from the south.
+n
+A cute *
+label  x
+!. CW HP:Fine *
+\*End the Silvan Elf\* is shaken with spasms as the venom enters his body!
+Y*swiftly dodge a Bree gateguard's attempt to stab you.
+\*Tjemara the Noldorin Elf\* tries to slash you, but your parry is successful.
+Crypts {of|nothing} *
+A troll bitch is here, fighting Järv (J).
+A mountain mule has {arrived|nothing} *
+o[ W HP:Awful>acts faine bad
+Exits: \*north\*, \*east\*, *
+You smite \*Narugil the Noldorin Elf\*'s head hard.
+o= CW M3 XP:78.9k TP:0>s
+%w sable pouch lies on the ground. (blue aura).
+Armscor has arrived from the north.
+%w issues the order 'assist'.
+You follow Pation.
+%w north, west. - e:(guarded).
+!. cRW HP:Hurt Mana:Icy a burly *
+No way! {You|nothing} *
+?????     {|nothing} *
+Thorny Brush
+Under *
+Ripple tells the group 'label *
+re:!\[ \S+ HP:Fine>bash.*
+![ CW HP:Hurt Mana:Warm Move:Tired>examine millieYou see nothing special about *
+A surly secretary is sitting at the desk.
+A brown-skinned orc says 'Foal, dia ahd die surribly!'
+A*spirit floats around, making strange magical gestures (glowing).
+Day (d) has arrived from the east.
+re:Minde \S+ east\..*
+Feld *
+%w white chain mail jerkin (flawless)
+%w Sloping Roadway
+%w the Orc\* dismounts from a hungry warg, and stops riding it.
+\*Raum the Rohirric Man\* quickly approaches, trying to slash you.
+Grassland
+?????????*            ??????????????????|
+You try to hit \*Dagobert the Stoor Hobbit\*, but he parries successfully.
+re:You \S+ Winny\..*
+%w engraved broadsword (flawless)
+Exits: [south], *
+a path between *
+Traces of fierce *
+Scorched Mansion
+\*Beradûr the Dwarf\* *
+\*Masozi the Black Númenórean\* sends a powerful lightning {bolt|nothing} *
+Tenderheart (T) has *
+Exits: north, {-west-.|nothing} *
+Exits: (north), (east), (south), (west), up. - n:tapestry *
+A small campfire burns here, its low {flames|nothing} *
+\*Lakota *
+Vardamir has arrived from *
+Exi*^north^, ^east^, [west].
+\* CRW HP:Fine Mana:Burning Mount:Tired>s
+Exits: [north], (east). - n:desk.
+Exi*-east-, south, -west-.
+re:You \S+ already.*
+Exits: ^north^, ^east^, {^south^.|nothing} *
+o< S>s
+%w HP:Bad Mana:Warm \*a noble Elf\*:Hurt Brolg the orkish shamanWOUNDED!
+Eälros the *
+\**Hobbit\*, wielding a Dúnadan blade, is standing here.
+Bash someone already bashed? Aren't we funny?
+A mother eagle has arrived from the {east.|nothing} *
+On the ground, there are 16 clusters of {hard,|nothing} *
+%w CW HP:Fine Mana:Cold Move:Slow>order followers hit motaClimbing up the rocky wall, you ascend onto a ledge.
+%w are stunned and cannot realize what is going on!
+Cthar the *
+-----------------------------------------------------------------------------------
+%w the Black Númenórean is here, fighting a Dunlending warrior.
+\*Ugúlukk the Orc\* yells faintly from the north *
+%w stop using a sturdy rope.
+You are not known for any acts of *
+!f *
+A suspicious Innkeeper watches you carefully as you enter, wondering whether to give {you|nothing} *
+!*cSW HP:Fine Mana:Burning>ope exit
+A lithe orc is here, fighting a mother eagle (kax).
+!< HP:Bad Move:Weak>w
+%w the Dwarf\*, wielding an ornate, steel-shafted warhammer, is here, fighting Grotbrúg the Morgundul leader.
+\*Jessy the Half-Elf\*     STARTS CASTING!
+?   *
+\*a Troll\* (yks) leaves east.
+\*Cr*the Orc\* panics, and attempts to flee.
+Rascal has arrived from the south.
+\*a Bear\* has arrived from the west.
+Bert *
+Exi*(up). - d:planks.
+Thrakghash of the Mordor Flame waits here, ready to teach his malevolent {magic.|nothing} *
+burn \*orc\*
+You flee head over {heels.|nothing} *
+Järv {narrates|nothing} *
+A*experienced orkish scout is looking for tracks on the ground.
+!( cW HP:Fine Mana:Icy \*a fearsome {Troll\*:Hurt|nothing} *
+2,  0\%,  #Cromdreath                    |   1,  0\%,  #Leonan                        |
+A trained horse stops following you.
+Alaradriel (x) sits *
+t pelu they on me still
+%w Olby has arrived from the north.
+!= W HP:Hurt Mana:Warm a young troll:Fine>hit \*troll\*
+%w CW HP:Awful Mana:Warm>kill \*orc
+Exits: (east), down.
+%w strongly pierce \*an Orc\*'s left leg.
+info *
+T*Golden Knife Bar
+!<~ *
+The ground no longer feels frosty.
+The shadow of \*a Half-Elf\* is floating *
+A proud man *
+Path through *
+the Midgewater reach to the edge of the road itself.
+%w mother eagle (ss) barely hits \*Stitch the Half-Elf\*'s left arm and tickles it.
+!+ CW HP:Hurt Move:Tired>hit \*hobbit\*
+Nah... You feel too relaxed to do *
+!*W HP:Hurt Mana:Hot>west
+Ugúlukk the Morruhk Orc, wielding the great black scimitar, {is|nothing} *
+\*Cleon the *
+an enhanced herbal kit
+\**W HP:Fine Mana:Hot>s
+\*Olugaar the {Orc\*|nothing} *
+%w Dwarf\* has arrived from the west.
+Suvorov (Su) leaves VV SOUTH VV.
+(o)===--- *
+![ CW HP:Fine Mana:Burning>open {exit|nothing} *
+\*Eladamri the Noldorin Elf\* (my) leaves VVV [S O U T H] VVV.
+!.~ W HP:WOUNDED> Mana:Cold>You stop using a wooden *
+\*Cthulhu the Black {Númenórean\*|nothing} *
+Valamir (m) has arrived from the north.
+\*Cleon the Dwarf\* leaves east.
+![ cW XP:1.45M Mana:Burning>cha spell normal
+%w young man stands here carefully guarding his village.
+%w the Hobbit, holding an embellished longbow, is sleeping here.
+\*Le*the Rohirric Man\* has arrived from below.
+!O cW HP:Fine Mana:Icy>alias 1 kill orc
+%w Elf\* (o) pierces a hungry warg (u)'s left forefoot and shatters it.
+Exi*[north], =east=, =west=. - n:mountainside.
+%w let your inner eye watch around you... and see:
+Note: Avalanche
+The gate is opened from the other side.
+An olog-hai troll tries to crush you, but your parry is successful.
+a tainted grey cloak (flawless)
+\*Îs*the Black Númenórean\* swiftly  D O D G E s a warhorse (kud)'s attempt to hit
+!#~ HP:Fine *
+%w the Dúnadan Man\* is standing here.
+an icy {ring|nothing} *
+A great black and silver wolf is standing here, at the head of the pack.
+\*Caruso the Black Númenórean\* datang dari     ++++  A B O V E  ++++   .
+%w warhorse has arrived from below.
+%w brown wolf (wa) has arrived from the north.
+%w RW HP:HURT> Mana:Warm>e
+The shadow of the Great Goblin is floating here.
+A*sturdy pack horse is standing here.
+A pony has arrived from below.
+A raft has been left here.
+It begins to be automatic...
+re:You \S+ an.*
+%w Dwarf\*, wielding a battle axe, is here, riding a mountain mule.
+A*warhorse says 'YRO! Blackk hzrVKriaf!nYoruHullkdmr bafozukyuurktHhe.'
+two {coach|nothing} *
+lab DEAD
+\*Porter the Noldorin Elf\* (DEAD) leaves north.
+Gahar has arrived from {the|nothing} *
+Hit K
+\*Fyr the Orc\* has arrived from the west riding a hungry warg.
+\*a Woman\* *
+%w the Dúnadan Man\*, wielding a Dúnadan blade, is standing here (glowing).
+%w Isengard guard is standing here, alert for trouble-makers.
+%w has arrived from the north.
+o. *
+![ CW>w
+![ W HP:Fine *
+The ground *
+![ cRW HP:Hurt {Mana:Warm|nothing} *
+\*a noble Elf\* has arrived from above.
+An enslaved shadow tries to hit you, but your parry is successful.
+\*Dagobert the Stoor Hobbit\* panics, {and|nothing} *
+\*Ashep the *
+The obliquedoor {seems|nothing} *
+Sla*has arrived from the south riding a mountain mule.
+o[ *
+%w corpse of a bloodthirsty orc is lying here.
+Exits: north, east. - e:marbledoor.
+![ cW HP:Bad Mana:Cold Move:Tired
+A deep, impenetrable darkness lingers here.
+The hardened ranger yells faintly from the south 'A Black Nomenurean and a Troll are here at the Junctyon!'
+Bert the stone-troll licks his lips at the prospect of food.
+! W HP:Fine *
+\*Zûd the Orc\* opens the corner.
+????????????????????????               ????????????????????????|
+\*an Orc\* tries to cleave you, but your parry is successful.
+Nobody {here|nothing} *
+Bunk approaches *
+Y*try to pierce \*an Orc\*, but he parries successfully.
+- growth
+Cluttered Room
+\*Riel the Noldorin Elf\* has arrived from the west.
+%w of the Dark Lord
+Exits: =east=, *
+<w*as shield>     a gilded round shield (flawless)
+examine corpse
+Plains
+\*Breaux the *
+%w g the Orc\* gives a dreadful warg an order.
+%w brown wolf (wa) has arrived from the west.
+\*Dagobert the Stoor Hobbit\* panics, and attempts to *
+\*Berol the Dúnadan Man\* leaves west.
+The corpse of a mindless slime is lying here.
+\*Rael the Fallohid Hobbit\* opens the door.
+ca*'lightning bolt' elfThey aren't here.
+Exits/emulated: north, east, *
+The corpse of an orc apprentice is lying here.
+Applefell the *
+66/167 *
+!= cRW *
+%w ^east^, ^south^.
+\*Arammis *
+Kiv begins some strange incantations...
+- stored spell sleep
+!# HP:Hurt Mana:Hot *
+Winny the Man *
+!# {cW|nothing} *
+\*Sl*the Fallohid Hobbit\* has ARRIVED from the west riding a mountain mule.
+Exits: west, /up\\.
+An Orkish Lair
+Grobb yells 'HELP! \*a dreadful Morruhk Orc\* is in the Gathering Hall' in
+\*\*an Orc\* swiftly dodges your attempt to pierce him.
+\*Dalpha the Black *
+A large warhorse is standing here, clad in mail.
+\*Dag*the Stoor Hobbit\* strongly slashes your left hand and tickles it.
+%w lithe orc (BOB) tries to hit a mastiff, but he parries successfully.
+A*large wooden cooking spoon, covered with slimy goo, lies here.
+%w intact skeleton of a man is walking around here.
+????????????? *
+\*Dagobert the Stoor Hobbit\* strongly slashes your left hand and tickles it.
+A beer barrel has {been|nothing} *
+!.~ CRW HP:Bad>tell *
+Ugú*(ug) has arrived from below riding a slavering warg.
+%w corpse of \*a Woman\* is lying here.
+%w spirit of a mighty warrior greets you with an evil laughter.
+A large bat *
+Exits: {^north^,|nothing} *
+Your grey *
+Oh this is *
+\*Cerberos the Orc\* -------   FLEEING   {-------|nothing} *
+A disgusting forest troll {is|nothing} *
+\*Basturasva the Cave Troll\* leaves *
+\*<\* cSW *
+You {are|nothing} *
+%w assassin is here looking for fresh blood and shining coins.
+%w sturdy Dwarf\* lightly smites your left arm and tickles it.
+You hear a horse of the Rohirrim's death cry as he collapses.
+An elven acolyte lightly hits Gurko's right arm and tickles *
+Cen*begins some strange incantations...
+You stop scouting.
+Spears tells you 'where fighting?'
+\*.~- CRW HP:Fine *
+ca*quick 'dispel evil' \*man\*
+Moby puts a bejewelled shield in a leather {backpack.|nothing} *
+\*Jabez the Noldorin Elf\* barely slashes your body and tickles *
+You can't find an azurescroll in any container.
+\*Faehran the *
+re:Inside \S+ Ruined.*
+a pile of coins
+tg daratang *
+O*East Road Meets Greenway
+You {shoot|nothing} *
+A mountain mule has arrived from the west.
+Your mount refuses to follow your *
+f1\\b \*Nukafuka the *
+A brown-skinned orc, wielding a spiked war club, is here, fighting \*a *
+a water skin
+!< CW>w
+You are in a city.
+%w Old Tower Street
+There is an old street-lamp on the {border|nothing} *
+A*shadow whispers 'I won't allow the looting of my fallen body!'
+\*an Orc\* has arrived from the west.
+\*. W *
+%w corpse of an elven slave is lying here.
+re:A \S+ oaken.*
+oO CW HP:Fine>Gritty (MAT) LEAVES .: UP :..
+\*a Half-Elf\* leaves *
+You put a necklace in a leather *
+%w mood aggr
+A stove *
+39/167 hits, 12/135 mana, and 39/105 *
+re:!\.\~ \S+ XP:244k.*
+You try to pound the orkish bodyguard, but he parries successfully.
+Traces of fierce white tones form the aura of this *
+\*. CRW HP:Fine Mana:Burning \*an Elf\*:Healthy>cast 'burning hands' \*elf\*
+%w Orc\* lightly cleaves your body and tickles it.
+%w CW HP:Fine>open exit n
+re:Abandoned \S+ Office.*
+A warhorse has ARRIVED from {--ABOVE--.|nothing} *
+%w the Orc\* (x) strongly pounds your left leg.
+You take something off the something.
+The corpse of an orc-guard is lying *
+!. CW HP:Fine Mana:Hot>kill \*dwarf\*They aren't here.
+%w keyring slowly decays into dust.
+Exi*east, south, west.
+Exits: =east=, =west=.
+T*hardened ranger yells faintly from the south 'A Troll is here yt the Junctaon!'
+%w ^north^, ^east^.
+a*pair of plain trousers (marred)
+!+ CW HP:Fine \*Vegas the Noldorin Elf\*:Fine>They aren't here.
+Climb                 Very good  Very easy   None
+hungry warg.
+The Endless *
+\*Sert the Orc\* leaves *
+re:You \S+ ride.*
+\*Leatherface the Orc\* has arrived from the south.
+\*Alemor {the|nothing} *
+- detect magic
+k \*orc\*
+The cubicle closes *
+\*Krûzgukk the Orc\* lies down and falls asleep.
+You feel bolder.
+lock exit
+- breath *
+%w huge olog-hai troll is here staring blankly at you.
+%w CRW Mana:Burning>west
+\*Locram the Rohir {Man\*|nothing} *
+![ cW XP:1.45M HP:Hurt Mana:Burning>track ugulukk
+%w hear a death cry from the west.
+disp tom
+<worn on wrist>      a keyring with several keys and a set of lock picks
+/// logging and seemed to be regretting it, so I had to pull it from my scrollback. Turn on your loggers if you have 'em, folks.
+\*<\* CW HP:Hurt Mana:Warm Move:Slow>ti
+\*a Man\* issues the order 'hit dwarf\*'.
+%w Dirty Livingroom
+A great dark-grey *
+There is an old street-lamp on the border {of|nothing} *
+\*Ramangth the Black Númenórean\* gulps down the draught, staggers but regains his balance.
+\*an Elf\* is here, fighting Deth.
+o*CW HP:Bad>kill 1.\*dwarf\*
+%w small campfire burns here, its low flames giving off only a little light.
+A mother eagle (a) hits \*Raghnar the Zaugurz Orc\*'s left arm and tickles *
+%w End of the Barrow Downs
+Exits: north, -east-, -south-, -west-.
+134/241 hits, 38/143 *
+!*HP:Fine Mana:Cold>ke
+re:!= \S+ HP:Hurt.*
+o[ W HP:Hurt *
+You have found {\*Canina|nothing} *
+\*Svarten the Mountain Troll\* opens the door.
+A huge orc bodyguard looks at {you|nothing} *
+!O W HP:Fine \*a Dwarf\*:Wounded>bash
+Heretic the Tarkhnarb Orc is -RESTING- here.
+!*cW HP:Fine Mana:Icy Move:Tired>a
+\*Nimmeth the Noldorin Elf\* picks up a horse of the Rohirrim's reins and starts riding him.
+!*CW HP:Wounded Move:Slow a Bree gateguard:Wounded>hit \*hobbit\*
+A little *
+A trained horse (MIN) is standing here, ridden by you.
+The Gatekeeper quickly approaches, trying to hit *
+%w smell smoke nearby.
+!+ CW {HP:Hurt|nothing} *
+A mother eagle (yx) has arrived from the *
+A low *
+a ring; it glows blue
+![ CW HP:Fine {Mana:Burning>flee|nothing} *
+!# CW HP:A W F U L> Mana:Warm {Move:Tired>cast|nothing} *
+<w*around neck>   a pale blue stone
+Forest North of a {Ford|nothing} *
+A*elven slave is standing here.
+Drafty Tunnel
+A war-weary wight-warrior *
+a*black pair of padded boots (flawless)
+Exits: [north], [east], ^south^, *
+A small hunting knife lies on the ground.
+Nazril is incapacitated and will slowly die, if not aided.
+A guard of *
+Some debris falls on you from *
+%w leaves west.
+In a *
+\*Rael the Fallohide Hobbit\* leaves south.
+re:Winny \S+ 'quake'.*
+Exits/emulated: north, east, south, west.
+A mother eagle (TWO) has arrived from the E A S *
+Before the Sunken *
+!. cW HP:Bad *
+!*cRW Mana:Burning>te
+\*Deimos *
+re:!\[ \S+ HP:Bad.*
+%w cW HP:Hurt Mana:Icy \*Tjemara the Noldorin Elf\*:Hurt>flee
+Bend in the Old Forest Road
+Exits: [north], east. {-|nothing} *
+WARNING: *
+An uruk-hai orc growls at the sight of *
+A lithe orc (yx) has arrived from the west.
+%w corpsecorpse (here) :
+Rektus *
+\*Dag*the Stoor Hobbit\* has arrived from the west.
+Mandalorian the *
+%w CRW HP:Hurt Mana:Burning Move:Tired>cas 'breath of brisk'
+!= cSHW *
+You will swim if necessary.
+Traces of white *
+%w lightly pierce \*an Orc\*'s body and tickle it.
+sack (carried) :
+A*shadowy and lithe orc stands here, half-hidden in the darkness.
+- sanctuary
+A half-rotten *
+Wi*(II) has ARRIVED from vvv NORTH vvv.
+Aye! You cannot *
+c 'shocking grasp'  \*elf\*
+re:Traces \S+ intense.*
+!O CW HP:B A D> Mana:Cold Move:Exhausted>\*Granvil the Black Númenórean\* quickly [[APPROACHES]], trying to slash you.
+%w RW HP:Fine Mana:Hot>down
+%w South Gate
+Basturasva (bas) hits \*Creed the Dwarf\*'s right leg extremely hard and shatters *
+A water barrel has been left here.
+The shadowy wight of a bodyguard stands *
+%w slavering warg leaves west.
+\*Kobayashi the Black Numenorean\* starts *
+\*Pi*the Zaugurz Orc\* skilfully draws a nimble blade.
+You have 103 lauren coins, 4 celeb pennies, and 50 busc pennies.
+Exits: north, -east-, south, *
+\*Mormeril the Noldorin Elf\* lightly slashes your left foot and tickles it.
+A pack horse has arrived from the north.
+\*an Elf\* leaves *
+\*Porter the Noldorin Elf\* (DEAD) is resting here.
+Maddy is here, riding a warhorse.
+re:who \S+ to.*
+hit \*man\*
+!. cRW XP:2.25M HP:Fine *
+![ cW XP:1.42M *
+Sleeping Chamber
+ARMOUR lasted  *
+\*Baratheon the Dwarf\* pounds your body.
+Deor *
+%w CW HP:Fine>search q-You begin to search...
+a softly glowing green cup
+A dark orkish archer barely hits your head and tickles it.
+re:Sudo \S+ Superuser.*
+get dagger {pack|nothing} *
+A guard joins a guard's *
+Lovebug approaches \*Pharazûl the Black Númenórean\* (h), trying to slash him.
+\*Kazongal the Dwarf\* has arrived from the east.
+![ CW HP:Fine Mana:Icy>Winny (II) has ARRIVED from vvv NORTH vvv.
+A*warhorse has ARRIVED from --ABOVE--.
+Galél nocks a missile in {an|nothing} *
+%w CW HP:Fine Mana:Cold>sc
+\*Berengar the Beorning Man\* leaves north.
+- a plain track of an Orc coming from the north done less than 1 hour ago
+!< cW *
+!*CW HP:Fine Mana:Burning>e
+Exits: [east], *
+--> Gained xp: 404 tp: 33
+\*Lekexul the Orc\* bleeds from open wounds.
+\*Ulteron the *
+!O CW HP:Fine *
+Bash someone *
+ca*'dispel evil' orc\*
+The mean bandit *
+A lithe orc (second) has arrived from the south.
+%w hits and 5/131 moves.
+You assist Upstart (Srg).
+%w young ill-tempered stone giant (BB)   I  N  T  E  R  C  E  P  T  s \*Knack the Zaugurz Orc\*'s blow.
+re:Tâcö \S+ arrived.*
+re:\*Mildred \S+ Black.*
+The corpse of a hunter is lying here.
+!= cW>o
+westYou are already standing.
+\*Ainariël the Noldorin Elf\* is standing here (glowing).
+Exits/emulated: north, south.
+northA Tunnel
+an *
+Needed: 896,487 xp, *
+The remains *
+a red ruby
+\*an Orc\* panics, and {attempts|nothing} *
+264/384 hits, *
+The shadow of Bert the stone-troll is floating here.
+Your stomach can't contain *
+A lithe *
+A*Secret Cave
+A*great, wild boar (george) is here, fighting a mother eagle.
+!.~ W HP:WOUNDED> Mana:Cold>You stop using a black runed dagger.
+\*an Orc\*, wielding a great warsword, is here, fighting a lithe orc *
+A*lithe orc has arrived ^^ FROM THE NORTH ^^.
+re:A \S+ bat.*
+!<\* CW>emote says 'they not w now :P'
+%w CW M5 XP:728k TP:0 HP:Fine>w
+%w pan is here, ready for use.
+![ CW HP:Bad Mana:Cold Move:Slow \*Nelson the Orc\*:Hurt>cl
+\*Breaux the Orc\* has arrived from the EAST riding a hungry warg.
+A*moaning ghost is here, fighting Mikasa.
+re:A \S+ piece.*
+![ cW Mana:Hot a diminutive rogue:Fine>cast q 'col' 1.purge
+Exits: east, {south,|nothing} *
+%w the Orc\* drinks a flask of orkish draught.
+A huge orc bodyguard looks at you *
+Zhirinovsky (z) makes some impressive smoke rings.
+An olog-hai troll is here, fighting *
+%w heavy morningstar; it glows blue
+You have *
+%w demon wolf [JOINS] a demon wolf's fight.
+o[ W HP:Awful>cha mood wimpy46/638 hits and 123/142 moves.
+An enslaved elven spirit barely hits \*Arsenio the Rohirric Man\*'s body and tickles it.
+\*a noble Elf\* sends a powerful lightning bolt at you, you stagger from the *
+%w corpse of a dwarven gateguard is lying here.
+Ugúlukk (ug) has arrived from the west riding a slavering *
+Cristobin narrates *
+\*Torvi *
+>>*NO TARGET FOUND <<<<
+![ CW HP:Hurt Mana:Warm Move:Slow \*Alemor the Rohirric Woman\*:Bad>cc \\$\{doorname\}
+%w stop riding a warhorse.
+%w noble Elf\* has arrived from the east riding a horse of the Rohirrim.
+A {skeleton|nothing} *
+\*an Elf\* leaves east.
+%w broadsword made of a dark metal lies here.
+%w corpse of a stone troll is lying here.
+A*lithe orc has arrived >> FROM THE EAST >>.
+Morgase *
+Inside the Gate
+Livingroom
+re:!\.\~ \S+ HP:WOUNDED>.*
+You pound \*Maleevus the Dwarf\* (o)'s head extremely hard and shatter it.
+T*corpse of a huge tarantula is lying here.
+- a clear track of a mountain troll leading west done less than 2 hours ago
+!(~ cW HP:Bad Mana:Cold \*Aiyir the Noldorin {Elf\*:Wounded>close|nothing} *
+- bless (0m 52s)
+\*Risky the *
+Y*get a rough staff from the corpse of an orc apprentice.
+o+ CW>hit \*dwarf\*
+A warhorse stops following {you.|nothing} *
+A brown pond between old branches and roots is *
+According *
+Some dark, thick writhing vines whip {all|nothing} *
+Exi*#north#, east, south, -west-.
+!# cW HP:Bad Mana:Burning \*an Elf\*:Fine>No way! You are fighting for your life!
+\*a Man\* begins some strange incantations...
+The shadow of \*an Orc\* is floating *
+%w receive your share of experience.
+Your bash *
+I *
+Your bash at Barbaras sends him sprawling.
+%w says 'IUO! Beebop! Yoo wall die before your time.'
+T*corpse of a large troll is lying here.
+!f cRW {HP:Fine|nothing} *
+%w Zaugurz Orc\*
+OB: *
+%w hit \*a Hobbit\*'s body extremely hard and shatter it.
+The exit east seems to blur for a while.
+get blackscroll sable
+Elbyn (f) leaves north.
+%w 51\%, DB: 60\%, PB: 59\%, Armour: 82\%. Wimpy: 0. Mood: wimpy.
+Needed: 896,487 *
+A large warhorse {is|nothing} *
+exa bag
+%w the Orc\* (x) is standing here.
+Cellar Storage
+a bejewelled oak *
+![ cW HP:Wounded Mana:Icy \*Nazar the Orc\*:Bad>Ok.
+A swallow leaves NORTH.
+re:\*Yussif \S+ Dunadan.*
+look
+!O CW HP:Hurt Mana:Warm \*Krejci the Orc\*:Hurt>flee
+A stone statue occupies the bottom of a sunken *
+!*CW HP:B A D> Mana:Hot Move:Weak \*Elajt the Orc\*:WOUNDED>>nna s
+The corpse of a bandit bodyguard is lying here.
+![ W HP:Hurt Mana:Cold>close exit downclose exit downIt's already closed!
+beep *
+%w sturdy Dwarf\* has arrived from the east.

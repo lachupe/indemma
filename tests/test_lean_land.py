@@ -1,0 +1,98 @@
+"""FEAT.223 J3: release stage 1 (--lean-land) leaves out the paint and the side pieces after the planes; stage 2 and every other bake keep them
+and the release still stops on their checks. Stage 1 still writes sides.json (fine_field_stage), stage 2 composes its own."""
+import os
+import subprocess
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "bake"))
+import recipe  # noqa: E402
+import world_bake  # noqa: E402
+
+MAP = "/nowhere/map.xml"
+
+
+def context(lean):
+    args = SimpleNamespace(planes_faces="off", lean_land=lean, map=MAP, out="/nowhere/out", edges="/nowhere/edges.json.gz")
+    return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={})
+
+
+class AfterPlanes(unittest.TestCase):
+    def run_stage(self, lean, side=None):
+        with mock.patch.object(world_bake.os.path, "exists", return_value=True), \
+                mock.patch.object(world_bake, "paint_after_planes") as paint, \
+                mock.patch.object(world_bake, "vertical_ways_after_planes"), \
+                mock.patch.object(world_bake.side_pieces, "after_planes", side or mock.Mock()) as sides, \
+                mock.patch.object(world_bake.cave_shell, "in_bake"), \
+                mock.patch.object(world_bake.stage_clocks, "cover_map") as cover, \
+                mock.patch.object(world_bake, "log"), \
+                mock.patch("bake.sites.write"), \
+                mock.patch("bake.room_floors.write"), \
+                mock.patch("bake.play_zones.write"):   # the site step, the play zones and the room floors at the planes stage's start: their own tests
+            try:
+                world_bake.planes_stage(context(lean))
+            finally:
+                pass
+        self.cover = cover
+        return paint, sides
+
+    def test_lean_land_skips_both(self):
+        paint, sides = self.run_stage(True)
+        paint.assert_not_called()
+        sides.assert_not_called()
+        self.cover.assert_not_called()
+
+    def test_stage_two_and_every_other_bake_run_both(self):
+        paint, sides = self.run_stage(False)
+        paint.assert_called_once()
+        sides.assert_called_once()
+        self.cover.assert_called_once()
+
+    def test_stage_two_stops_the_release_on_the_side_checks(self):
+        failing = mock.Mock(side_effect=SystemExit("side pieces: 1 rule failures (T0/T1/T3/T7/T8/T9), 0 in frames"))
+        with self.assertRaises(SystemExit):
+            self.run_stage(False, failing)
+        with mock.patch.object(world_bake.os.path, "exists", return_value=True), mock.patch.object(world_bake, "paint_after_planes"), mock.patch.object(world_bake, "vertical_ways_after_planes"), \
+                mock.patch.object(world_bake, "log"), mock.patch.object(world_bake.side_pieces, "extras", side_effect=SystemExit("T7")), \
+                mock.patch.object(world_bake.stage_clocks, "cover_map"), mock.patch.object(world_bake.cave_shell, "in_bake"), \
+                mock.patch("bake.sites.write"), mock.patch("bake.play_zones.write"), mock.patch("bake.room_floors.write"):
+            with self.assertRaises(SystemExit):
+                world_bake.planes_stage(context(False))
+
+
+class Recipe(unittest.TestCase):
+    def test_only_stage_one_is_lean(self):
+        common = dict(arda="/a", settle="/s", census="/c")
+        self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", **common))
+        for tier in ("release-world", "baseline-full", "quick"):
+            self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", ledges="/l", snapshot_run="/r", workers=1, dump="/d", readings="/r", **common))
+
+    def test_release_sh_passes_it_to_stage_one_only(self):
+        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
+                              cwd=ROOT, capture_output=True, text=True, check=True)
+        runs = {}
+        number = None
+        for line in done.stdout.splitlines():
+            if line.startswith("["):
+                number = int(line[1:line.index("]")])
+            elif line.startswith("    nice -n") and "world_bake.py" in line:
+                runs[number] = line.split()
+        self.assertIn("--lean-land", runs[5])
+        self.assertNotIn("--lean-land", runs[7])
+
+
+class StageTwoReplay(unittest.TestCase):
+    def test_a_dry_run_with_nothing_kept_replays_no_tile(self):
+        """A dry run keeps no release, so stage 2 has no touched file and solves every tile (the replay itself is test_bake_touched's)."""
+        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
+                              cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertNotIn("touched2.json", done.stdout)        # (nothing kept: stage 2 solves every tile)
+
+
+if __name__ == "__main__":
+    unittest.main()

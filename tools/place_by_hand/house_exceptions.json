@@ -1,0 +1,15 @@
+{
+ "about": "FEAT.271: the only buildings that may keep kit walls on open land, each with its reason (tests/test_house_walls.py). Keep it short.",
+ "rooms": {
+  "116627": "Elven Village, a legend home of 30 rooms: no owned model (building:temple-elven requested, docs/model-requests.md)",
+  "19814": "legend home in rock under a hill: its words name no house",
+  "101425": "legend home, a cavern: its words name no house",
+  "17720": "legend home, a pine grove: its words name no house",
+  "19817": "legend home inside a great tree: its words name no house",
+  "19820": "legend home under a hill's hatch: its words name no house",
+  "18071": "a legend home on a town's street: stays as it is",
+  "114940": "a legend home on a town's street: stays as it is",
+  "119747": "a legend home on a town's street: stays as it is",
+  "105039": "a legend home entered from the water: no ground for a house"
+ }
+}

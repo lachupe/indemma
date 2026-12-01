@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-belly-of-an-old-tree-6841640",
+ "space": "space:inside-the-belly-of-an-old-tree",
+ "bundle_hash": "ad14ee31c359",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A huge rotten old oak standing between a small river and the plains, entered through openings on its north and south sides into its hollow trunk, where termites and ensnaring roots lurk and the sky shows through the open top. A climb up the inside of the trunk leads to its decaying high branches, far above the ground, stinking of decay.",
+ "kind": "hollow tree",
+ "rooms": [
+  {
+   "key": "mume:14160215",
+   "name": "Inside the Belly of an Old Tree",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you can see the sky lying above"
+  },
+  {
+   "key": "mume:7042228",
+   "name": "Rotten Branches",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14160215",
+   "exit": "up",
+   "to": "mume:7042228",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "falling from this height could cause serious injury"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "At\nthe top of the tree you can see the sky",
+   "or in the area below",
+   "falling from this height could cause serious injury"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14160215",
+   "exit": "north",
+   "to": "Silent River",
+   "what": "an opening (door) in the trunk onto the river bank"
+  },
+  {
+   "room": "mume:14160215",
+   "exit": "south",
+   "to": "Large Tree in the Plains",
+   "what": "an opening (door) in the trunk onto the plains"
+  }
+ ],
+ "doubts": [
+  "Inside the Belly of an Old Tree says the sky shows at the top of the tree but is NO_SUNDEATH: written as a pit (a hollow trunk open far above); check whether it should be drawn roofed by the rotten crown instead.",
+  "Rotten Branches is NO_SUNDEATH and DARK although it is up among the branches: written ravine as a sunless canopy, but no setting fits a tree crown; the drawing should place it in the tree's crown, shaded by foliage.",
+  "Both rooms have terrain INDOORS although nothing here is built: the tree is natural, and the found layer's count of one room under the open sky contradicts both rooms' NO_SUNDEATH flags.",
+  "The climb up is written over (up the inside of the trunk) with rise deep from 'the ground below seems incredibly far away', but MMapper draws Rotten Branches one cell east; how high the branches are is left open.",
+  "The north door leads straight into Silent River, a WATER room: check whether the tree stands on the bank with its opening at the water's edge."
+ ]
+}

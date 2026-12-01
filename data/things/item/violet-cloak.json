@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain cloak of muted violet woollen cloth, ankle length, shown upright from the side on a plain background. Neat seams, straight hem, soft folds, a simple small dull bronze clasp at the throat. No embroidery.",
+   "category": "cloak",
+   "colours": [
+    "muted violet",
+    "dark plum",
+    "dull bronze"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "violet cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "violet"
+    ],
+    "names": [
+     "a violet cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, well-sewn cloak of plain cloth in a muted violet, hanging from the shoulders to just above the ankles. The seams are neat and the hem is straight. There is no ornament beyond a simple clasp at the throat.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a3c5febc87d8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length from shoulders to ankles and good sewing. Its colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet cloak"
+ }
+}

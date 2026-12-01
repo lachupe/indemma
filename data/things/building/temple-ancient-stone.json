@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. An ancient stone temple the size of a small keep, built into a hillside long ago: a long low hall of rough-cut grey stone bricks about 14 m wide, 9 m deep and 6 m tall, a low shallow roof of grey slate slabs, a gaping rectangular entrance in the middle of the front, 3 m wide and 3.5 m tall, with no doors, dark inside, high up to the left of the entrance a square stone tower with glassless windows rising to 12 m, the back of the hall sunk into a grassy bank, a rusted iron railing fence of upright bars joined to the right front corner and running 4 m along the front, ending cut flat. Old, strong in spite of its age: moss in the joints, a few stones fallen, weeds at the foot, stained walls. No statues, no carvings, no glow, no flags. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "In Front of an Ancient Temple, west of 120738 (MAPEDIT.363): the outside of the temple (its inside is 120745 onward); place as an instance's outside look",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Ancient stone temple with a tower (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:temple-ancient-stone",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-temple-ancient-stone",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b53e-1b9d-77cf-887f-62a478897996",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2608964,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-temple-ancient-stone",
+   "md5": "5178816d9aa4efee8e31c3906238fa79",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/temple-ancient-stone",
+   "sha256": "58cbf73d3252a78bddaa91a41aab44403ad275df9312a8321c727bce42098cd5",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

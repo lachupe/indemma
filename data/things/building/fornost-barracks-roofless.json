@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-24-fornost-parts-chatgpt.md",
+   "category": "building",
+   "when": "2026-11-24"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:fornost-barracks-roofless",
+ "jobs": [
+  {
+   "at": "2026-11-24",
+   "job": "keep/meshy/fornost-parts",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from picture 019",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "barracks.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 4 (9.90 x 7.37 x 4.00 m); never cut",
+    "path": "assets/props/meshy-icons/Fornost_Barracks_Roofless.glb",
+    "piece": "fornost_barracks_roofless",
+    "when": "2026-11-24"
+   },
+   "job": "keep/meshy/fornost-parts",
+   "triangles": 6697,
+   "verdict": "installed",
+   "why": "a part of the numenorean-ashlar kit (its buildings, for later ruins too), first used by Fornost"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user (ChatGPT)",
+   "file": "keep/meshy/fornost-parts/019-fornost-barracks-roofless.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "a roofless ruined barracks hall of pale ashlar, walls broken unevenly, fallen beams and rubble inside"
+}

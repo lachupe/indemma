@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. One half of a heavy double gate of a keep or town wall, 1.6 m wide, 3.2 m tall and 12 cm thick, its top edge a quarter-round curve so that two halves side by side make a round-arched gate: thick vertical oak planks, rows of square iron studs, three broad dark iron bands across, big strap hinges on the outer left edge. Standing upright on its lower edge, alone: no frame, no wall, no ground. Its thickness shows at the edge. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O1 / X: one half of a keep's or town wall's double gate (mirrored for the other half)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:door-leaf-studded-gate",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-door-leaf-studded-gate",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4c-0251-7025-8add-7e1b11c2e30b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-door-leaf-studded-gate/still_*.png) and the finish's triangle count",
+   "bytes": 2079376,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Door_Leaf_Studded_Gate.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-door-leaf-studded-gate",
+   "md5": "4d5ba09cf6ca1fe1bccb03e1799d04c7",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "oak toned (mute); about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/prop/door-leaf-studded-gate",
+   "sha256": "ef61d396d6a9ecc4964ed6341601744e33d2cf474a74c24729877a6aefbdd647",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

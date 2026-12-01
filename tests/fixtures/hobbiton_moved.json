@@ -1,0 +1,14 @@
+{
+	"_comment": ["A hand's layer that differs from the shipped ones by one moved room, for a test that needs a hand over the stored path (tests/found_equivalence_smoke.gd): the Path Surrounded by Trees west of Hobbiton (room 2417, mume:3873570) moved from its cell (158, -78) one east and one north, into a cell MMapper leaves empty. Since 2026-10-02 the shipped layers hold the user's Hobbiton, so data/fixtures/hobbiton_hand.json says nothing they do not."],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:3873570": {
+			"position": {"at": [159.0, -77.0, 0.0], "was": [158.0, -78.0, 0.0]}
+		}
+	},
+	"schema": 2,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

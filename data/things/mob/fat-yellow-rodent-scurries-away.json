@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "A fat round-bodied ground rodent, side view, short legs, short furry tail, small rounded ears, dull straw-yellow fur with a pale buff belly, mouth open as if barking, low-poly, muted colours, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "run",
+    "bark",
+    "stand_up"
+   ],
+   "colours": [
+    "straw yellow",
+    "pale buff belly",
+    "dark brown eyes",
+    "dusky pink paws"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A barking yellow rodent could mean a marmot-like ground squirrel or a plain fat rat; the brief takes the ground squirrel."
+   ],
+   "fit": "variant",
+   "height_m": 0.15,
+   "input": {
+    "key": "fat yellow rodent scurries away",
+    "names": [
+     "A fat yellow rodent scurries away"
+    ],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "A fat yellow rodent scurries away, barking wildly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "The pack rat body made plump and round-bodied like a ground squirrel or marmot, with a short tail and small ears. The fur is dull straw-yellow, paler on the belly. It scurries low and fast and stops to bark.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "25db64ac3b23",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fat yellow rodent scurries away, barking wildly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names a fat yellow rodent that barks, which suggests a ground squirrel rather than a rat. The pack Rat body can serve if it is fattened, its tail shortened and its fur recoloured yellow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fat-yellow-rodent-scurries-away",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fat yellow rodent scurries away"
+ }
+}

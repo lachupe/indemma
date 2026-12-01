@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small crude hand-hammered black iron key, lopsided ring bow, crooked square bit, slightly bent dented shank, patches of orange-brown rust and dark grime, laid flat, top view, plain light background",
+   "category": "other",
+   "colours": [
+    "black iron",
+    "rust brown",
+    "grimy grey"
+   ],
+   "condition": "battered",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small metal key is covered in filth and has started to rust. It is slightly bent and dented from careless use, but might still work on a lock somewhere. The design is very crude and likely of orkish origin.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "filthy, bent key",
+    "keywords": [
+     "key",
+     "bent",
+     "dented",
+     "filthy",
+     "metal",
+     "filthy-key",
+     "bent-key"
+    ],
+    "names": [
+     "a filthy, bent key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, crude iron key hammered roughly into shape, with a lopsided ring bow and a crooked bit. The shank is slightly bent and dented, and the whole key is caked in filth and spotted with rust.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dda97f15e531",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The design is very crude and likely of orkish origin.",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.03,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a small metal key that is filthy, rusting, bent and dented, with a crude design likely orkish. So it is made in crude black iron, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:filthy-bent-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "filthy, bent key"
+ }
+}

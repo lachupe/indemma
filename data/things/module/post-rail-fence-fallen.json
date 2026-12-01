@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A short run of fallen post-and-rail fence, 2 m long, the ends and bottom cut flat. Two weathered grey rough-hewn oak posts leaning over at about 25 degrees, one nearly down, the posts about 1.1 m tall; three long split rails, two of them come off the posts and lying on the ground askew across the run, one still hanging from a post by a rusty nail, the whole a low tangle no higher than 1.1 m filling the 2 m run from end to end without a clear gap. Grey, rotting, split wood, dark damp stains, moss on the rails, a few weeds grown through. No gate, no wire, no stone. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the fences of ruined or razed farm rooms (18731 'a fallen fence rotting', 12182 'broken rickety fences', 5370): one run, 2 m",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 6000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Row text of topic/desolation-2: side pieces have a yaw only, no tilt, so a fence cannot be laid fallen from the standing piece; a gap in a closed fence side fails side_checks T0 unless rubble closes it, so the fallen rails and posts must make a low continuous tangle across the whole 2 m. Stand-in: next-post-rail-fence-run, standing."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:post-rail-fence-fallen",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-007-post-rail-fence-fallen",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34b-c53e-7570-bc08-a3b5c0a0652b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3346364,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Post_Rail_Fence_Fallen.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-007-post-rail-fence-fallen",
+   "md5": "f5fc9de2288bee1394fbe9f99b317096",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good, with a note: leaning posts and rails on a tilted plank slab the plate tool could not cut (the slab is tilted, a flat cut would take rails); 6,162 triangles; 2 m long, 0.9 high; redo if the slab shows"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/007-post-rail-fence-fallen",
+   "sha256": "261522c9b592edd120d78a0b819bf513511a37b68b64957a6a8cad8117b03c0f",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

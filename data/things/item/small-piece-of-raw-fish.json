@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small raw chunk of dark red veiny flesh lying flat, blood seeping from the middle, ragged bits of white fatty tissue on the edges, rough cut, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "crimson",
+    "white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text describes red mammal meat, not fish flesh; a fish fillet look may suit the name better."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The small piece of meat is dark red and veiny. Blood can be seen seeping from the middle and bits of white, fatty tissue are hanging off the outer edges.",
+    "identify": "food",
+    "key": "small piece of raw fish",
+    "keywords": [
+     "meat",
+     "small",
+     "raw",
+     "piece",
+     "fish-meat",
+     "fish"
+    ],
+    "names": [
+     "a small piece of raw fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A small raw piece of dark-red, veiny flesh with blood seeping from its middle and white fatty bits on the edges. Per the shared text it reads like red meat more than fish. It is fresh and rough-cut.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "40c7fe5d17d1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark red and veiny",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description is shared with the mammal meats and gives dark red, veiny flesh. The look follows the text over the name. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-raw-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of raw fish"
+ }
+}

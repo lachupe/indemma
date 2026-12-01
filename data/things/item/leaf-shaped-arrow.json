@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single arrow, side view, laid flat on a plain background. A straight pale pine shaft carries a slender, finely made leaf-shaped steel head at the front and three grey-white feathers at the back. Simple and elegant.",
+   "category": "weapon",
+   "colours": [
+    "pale pine",
+    "grey steel",
+    "grey-white"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The fletching and the metal of the head are not described."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "good",
+     "aura": [
+      "magical"
+     ],
+     "damage": "very little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "damage": 5,
+    "description": "This arrow is about two feet and a half long pine shaft, but more noticeable is its finely crafted leaf-shaped tip.",
+    "flags": [
+     "Magic",
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "leaf-shaped arrow",
+    "keywords": [
+     "arrow",
+     "missile",
+     "leaf-shaped",
+     "leaf"
+    ],
+    "names": [
+     "a leaf-shaped arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 6
+   },
+   "kit": "missile",
+   "look": "An arrow with a pine shaft about two and a half feet long. It has a finely made leaf-shaped head and plain fletching.",
+   "material": [
+    "wood",
+    "steel",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bd5de282cb6b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two feet and a half long pine shaft",
+   "shown": "on back",
+   "size_m": [
+    0.76,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "It is an ordinary arrow at a figure's scale, so the missile kit serves. The leaf-shaped head hints at elven make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leaf-shaped-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leaf-shaped arrow"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A conical soft brown leather cap helmet with two crossing strips of stiff dark brown cowhide over the crown, four dull grey metal studs at the low rim, plain clean leather, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "dull grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It may be meant as elven work, since an elven ranger carries it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven ranger (elf)"
+    ],
+    "consider": {
+     "absorbs": "small",
+     "age": "fresh",
+     "condition": "flawless",
+     "protection": "poor",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This conical leather helmet is joined together with two strips of stiff cowhide, and fastened with four rather dull metal studs. The rim fits rather low on your head, just above your eyebrows.",
+    "identify": "soft leather armour",
+    "key": "fine, soft leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "soft",
+     "fine"
+    ],
+    "names": [
+     "a fine, soft leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A conical cap of soft leather made of panels joined by two crossing strips of stiff cowhide running over the crown. Four dull metal studs fasten the strips at the rim. The rim sits low, just above the brows. It is fresh and unmarked.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b185156e3ec2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This conical leather helmet is joined together with two strips of stiff cowhide",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.21,
+    0.26
+   ],
+   "v": "iw-1",
+   "why": "The text gives a conical leather helmet joined by two cowhide strips and fastened with four dull studs. An elven ranger carries it, but the text shows no elven make, so it is modelled as common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-soft-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine, soft leather helmet"
+ }
+}

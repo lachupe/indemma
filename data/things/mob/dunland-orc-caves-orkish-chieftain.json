@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "A squat broad orc warrior chief, swart grey-green scarred skin, crooked tusked snarl, crude black iron plates over hide, rough fur collar, heavy notched curved blade in one hand, hunched stance, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "shout"
+   ],
+   "colours": [
+    "dull black iron",
+    "swart grey-green",
+    "rust brown",
+    "dirty fur"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The key names the whole cave area, so which mob the chieftain is exactly is not stated."
+   ],
+   "fit": "keep",
+   "height_m": 1.6,
+   "input": {
+    "key": "dunland orc caves / orkish chieftain",
+    "names": [
+     "Dunland Orc Caves / Orkish Chieftain"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable orkish-chieftain",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "smob": true
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow",
+    "wiki": {
+     "location": "Dunland",
+     "strategy": "Main point of this strategy is to avoid mobrips (which are frequent here). Do tower first, and then do the patrol under tile (which is secret d from guardroom). Get the key that loads on the patrol. It works on the door dww of tile. Now people usually mobrip due to repop of dunland orc caves. If you lure 2 patrols from central cave area, and lock them in under tile, then you can xp safely in the caves. Leave the locked-away patrols alone - they are mobs that you will get a lot of trophy on soon enough anyway. Patrols will NOT go up tile, and if gate-guards are alive, you can not go down tile. Note that patrols also prevent you from going up tile, so be extremely careful here."
+    }
+   },
+   "look": "A squat, broad orc chieftain, larger and heavier than his band, with swart, scarred skin and a crooked snarl. He wears crude black iron plates over hide and a rough fur collar. He carries a heavy notched scimitar and walks with a hunched, swaggering gait.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7dedbe30a19e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a super mob entry with no text of its own. The hand-made notable look from the Ironbound Marauder suits a Dunland cave orc chief, so it stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunland-orc-caves-orkish-chieftain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunland orc caves / orkish chieftain"
+ }
+}

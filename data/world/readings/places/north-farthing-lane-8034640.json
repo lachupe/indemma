@@ -1,0 +1,656 @@
+{
+ "prompt": "pr-1",
+ "place": "north-farthing-lane-8034640",
+ "space": "space:north-farthing-lane",
+ "bundle_hash": "23ad2d50c6cc",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "North Farthing Lane is the east end of Hobbiton and its lanes: a village of streets, shops and hobbit smials on the flat, with Farthing Lane and the roads round The Hill rising gently through hobbit holes set into the hillsides. A walker goes in from the East Road or the fields, passes the market square, then climbs by North Farthing Lane or the Hill road to Bag End's garden and the hill-top; all of it lies under the open sky except the shops and smials, which are roofed rooms.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:6427292",
+   "name": "Bywater Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small coppice of chestnut trees"
+  },
+  {
+   "key": "mume:3511474",
+   "name": "By an Inn on the Bywater Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A lonely inn, in an old wooden house"
+  },
+  {
+   "key": "mume:2137388",
+   "name": "Bywater Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "made of earth as hard as stone"
+  },
+  {
+   "key": "mume:16283541",
+   "name": "Bywater",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The streets are bordered by lots"
+  },
+  {
+   "key": "mume:5070791",
+   "name": "Inn Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "divided in stalls separated by wooden walls"
+  },
+  {
+   "key": "mume:7234746",
+   "name": "A Mill Yard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "busy mill yard"
+  },
+  {
+   "key": "mume:14154821",
+   "name": "A Green Meadow",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This field, uncultivated, is a grazing field"
+  },
+  {
+   "key": "mume:2325856",
+   "name": "East of Hobbiton",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the eastern border of Hobbiton"
+  },
+  {
+   "key": "mume:1610603",
+   "name": "Fields near Hobbiton",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Lush fields stand between the East Road"
+  },
+  {
+   "key": "mume:4657997",
+   "name": "A Comfortable Smial",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "inside a comfortable hobbit hole"
+  },
+  {
+   "key": "mume:16689405",
+   "name": "Small Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street progresses east and west"
+  },
+  {
+   "key": "mume:4824327",
+   "name": "Hobbiton Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the village of Hobbiton"
+  },
+  {
+   "key": "mume:9917856",
+   "name": "In a Small Hobbit Hole",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Small round windows set into the front"
+  },
+  {
+   "key": "mume:10825691",
+   "name": "Heldor's Clothes Emporium",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A sign hangs above the entrance"
+  },
+  {
+   "key": "mume:8135276",
+   "name": "Small Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This street crosses east-west through the"
+  },
+  {
+   "key": "mume:13574054",
+   "name": "Hobbiton Central",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this square is often used as a gathering place"
+  },
+  {
+   "key": "mume:3476445",
+   "name": "Hobson's General Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In this large well equipped store"
+  },
+  {
+   "key": "mume:8480258",
+   "name": "Entrance to Farthing Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Farthing Lane winds gently westward into Hobbiton"
+  },
+  {
+   "key": "mume:8384325",
+   "name": "Tembur's Quality Pet Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a modest shop of animals"
+  },
+  {
+   "key": "mume:11988921",
+   "name": "Road to the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaves the village of Hobbiton towards the lands north"
+  },
+  {
+   "key": "mume:9849985",
+   "name": "Small Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This street goes east and west through Hobbiton"
+  },
+  {
+   "key": "mume:3814744",
+   "name": "Demure Hobbit Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Built into a hill near the riverbank"
+  },
+  {
+   "key": "mume:11967208",
+   "name": "Farthing Lane",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "alongside Farthing Lane"
+  },
+  {
+   "key": "mume:6190488",
+   "name": "Bridge over the Water",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A bridge made of solid wood"
+  },
+  {
+   "key": "mume:2064268",
+   "name": "Docks on the Bank of the Water",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the wood of the docks"
+  },
+  {
+   "key": "mume:11173232",
+   "name": "White Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Small trees grow on the sides of the square"
+  },
+  {
+   "key": "mume:6098649",
+   "name": "Farthing Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Farthing Lane splits ahead"
+  },
+  {
+   "key": "mume:1424457",
+   "name": "Road to the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "wide and its sides are covered by flowers"
+  },
+  {
+   "key": "mume:6081244",
+   "name": "A Large Smial",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "large and comfortable smial"
+  },
+  {
+   "key": "mume:1456144",
+   "name": "Post Office",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the local post office of the Shire"
+  },
+  {
+   "key": "mume:14409966",
+   "name": "North Farthing Lane",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "nestled into the slopes along its edges"
+  },
+  {
+   "key": "mume:10615818",
+   "name": "South Farthing Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "grassy verges and the occasional hobbit hole"
+  },
+  {
+   "key": "mume:10779128",
+   "name": "Hobbiton North Place",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "begins to climb the tall green hill"
+  },
+  {
+   "key": "mume:14498643",
+   "name": "North Farthing Lane",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "As the lane rises gently"
+  },
+  {
+   "key": "mume:197358",
+   "name": "Bend along South Farthing Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "tall hedges and wildflowers"
+  },
+  {
+   "key": "mume:5851365",
+   "name": "Road around the Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road winds up The Hill"
+  },
+  {
+   "key": "mume:957132",
+   "name": "The Forge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A huge glowing fire stands in the middle"
+  },
+  {
+   "key": "mume:11458390",
+   "name": "Bagshot Row",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The slope of the hill above it"
+  },
+  {
+   "key": "mume:12042013",
+   "name": "North Farthing Lane",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "follows the gentle rise of the land"
+  },
+  {
+   "key": "mume:9724161",
+   "name": "South Farthing Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "winding through quiet fields"
+  },
+  {
+   "key": "mume:4374302",
+   "name": "The Entrance Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are in the entrance garden of Bag End"
+  },
+  {
+   "key": "mume:11860748",
+   "name": "Road to Overhill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "bends around the Hill"
+  },
+  {
+   "key": "mume:12117014",
+   "name": "Bagshot Row",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "extends east and west along the southern flank"
+  },
+  {
+   "key": "mume:14255401",
+   "name": "The Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the well tended garden of Bag End"
+  },
+  {
+   "key": "mume:11294977",
+   "name": "The Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A huge old tree stands in the middle"
+  },
+  {
+   "key": "mume:4023136",
+   "name": "Road to Overhill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "wraps around the hill towards the small village"
+  },
+  {
+   "key": "mume:11477454",
+   "name": "In Front of a Purple Door",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "flowers have been tramped into the mud"
+  },
+  {
+   "key": "mume:4011649",
+   "name": "Twofoot's Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The rows of vegetables are straight"
+  },
+  {
+   "key": "mume:3184262",
+   "name": "Bagshot Row",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the western end of Bagshot Row"
+  },
+  {
+   "key": "mume:198208",
+   "name": "Road to Overhill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You have finally reached the village"
+  },
+  {
+   "key": "mume:10822577",
+   "name": "An Abandoned Pen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "formerly a goat pen"
+  },
+  {
+   "key": "fp:d20aa9dd0f11",
+   "name": "In a Dusty Hobbit Hole",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the thick dust and the cobwebs"
+  },
+  {
+   "key": "mume:9558621",
+   "name": "Twofoot's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a typical low-class hobbit house"
+  },
+  {
+   "key": "mume:11020430",
+   "name": "Gamgee's Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the garden of Bagshot Row"
+  },
+  {
+   "key": "mume:15223154",
+   "name": "The Home of Baradoc",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The floor is made of rich old wood"
+  },
+  {
+   "key": "mume:6440781",
+   "name": "Overhill Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a small group of houses that form this tiny"
+  },
+  {
+   "key": "mume:14304629",
+   "name": "Gamgee's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the house of the family Gamgee"
+  },
+  {
+   "key": "mume:1622461",
+   "name": "On the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the highest point for leagues in any direction"
+  },
+  {
+   "key": "mume:14378775",
+   "name": "A Deserted Smial",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This smial doesn't look very sturdy"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "begins to climb the tall green hill",
+   "As the lane rises gently"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6427292",
+   "exit": "north",
+   "to": "The Water",
+   "what": "a river bank across a small coppice, the Water itself"
+  },
+  {
+   "room": "mume:6427292",
+   "exit": "east",
+   "to": "Bywater Pool",
+   "what": "the shore of the pool, open water beyond"
+  },
+  {
+   "room": "mume:3511474",
+   "exit": "west",
+   "to": "The Ivy Bush Inn",
+   "what": "a hidden door into the inn"
+  },
+  {
+   "room": "mume:16283541",
+   "exit": "north",
+   "to": "Bywater Pool",
+   "what": "the pool shore at the north edge of the village"
+  },
+  {
+   "room": "mume:16283541",
+   "exit": "south",
+   "to": "Bywater",
+   "what": "the village street running on south"
+  },
+  {
+   "room": "mume:7234746",
+   "exit": "north",
+   "to": "The Water",
+   "what": "the river bank behind the yard"
+  },
+  {
+   "room": "mume:7234746",
+   "exit": "east",
+   "to": "A Mill",
+   "what": "a hidden door into the mill building"
+  },
+  {
+   "room": "mume:14154821",
+   "exit": "south",
+   "to": "The East Road",
+   "what": "open meadow edge meeting the East Road"
+  },
+  {
+   "room": "mume:1610603",
+   "exit": "south",
+   "to": "The East Road",
+   "what": "the field trail running down to the East Road"
+  },
+  {
+   "room": "mume:2064268",
+   "exit": "north",
+   "to": "The Water",
+   "what": "a wooden dock where the river can be entered by boat"
+  },
+  {
+   "room": "mume:11173232",
+   "exit": "west",
+   "to": "Path Surrounded by Trees",
+   "what": "a tree-lined path leaving the square west"
+  },
+  {
+   "room": "mume:1424457",
+   "exit": "west",
+   "to": "The Old Grange",
+   "what": "a door of a supply house"
+  },
+  {
+   "room": "mume:4374302",
+   "exit": "north",
+   "to": "Bag End",
+   "what": "the hidden round green door in the hillside"
+  },
+  {
+   "room": "mume:3184262",
+   "exit": "down",
+   "to": "Underground Foyer",
+   "what": "a door down into an earthen tunnel dug below"
+  },
+  {
+   "room": "mume:198208",
+   "exit": "north",
+   "to": "Filthy Entrance",
+   "what": "a door into a dirt-walled hole"
+  },
+  {
+   "room": "mume:6440781",
+   "exit": "north",
+   "to": "Overhill Village",
+   "what": "the road on into the next group of smials"
+  }
+ ],
+ "doubts": [
+  "The only way down in the bundle is Bagshot Row's down exit to the Underground Foyer, which lies outside the place, so no ways row is written.",
+  "Hobbiton North Place, Road around the Hill and North Farthing Lane climb gently but the text gives no man's-height rise, so all rooms are level 0 and the hill-top On the Hill is not raised.",
+  "Small Street (mume:9849985) has a south door flagged UNMAPPED with no target; no opening was written for it.",
+  "Hobbit holes (smials) are called indoors and built; some may be dug into the hill and better drawn as hewn earth, a second look at made for Demure Hobbit Home is advised."
+ ]
+}

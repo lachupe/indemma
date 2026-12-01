@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "A tall stooped figure made of grey-green willow wood, full body, front view, plain background. Cracked bark skin, hollow dark eye-holes, long thin arms with root-like fingers, drooping willow-switch hair, the lower body a tangle of twisting roots, patches of moss. No glow. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "grab",
+    "cast"
+   ],
+   "colours": [
+    "grey-green bark",
+    "dark river-mud brown",
+    "pale willow green",
+    "mossy grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The game gives no description, so it is unclear whether the soul is meant to look like wood or like a pale spirit."
+   ],
+   "fit": "new",
+   "height_m": 2.4,
+   "input": {
+    "key": "willow soul",
+    "names": [
+     "Willow Soul"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable willow-soul",
+     "model": "standout7/horror/Ghost.fbx",
+     "notable": {
+      "archetype": "wraith",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/horror/Ghost.fbx"
+      ],
+      "role": "notable",
+      "title": "Willow's Soul"
+     },
+     "smob": true
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "The Black Sword.",
+     "location": "Sleep at the roots of Old Man Willow. After a while, you will be dragged into him and affected by 'sleep' (cannot wake up until it wears off).",
+     "strategy": "Once Willow drags you inside, his soul will remove all eq from you and place it on the ground. You cannot pick up any item in here while Willow's Soul is still alive - if you try, the Soul will move all the items in the room from the ground into its inventory (minus the black sword, so don't worry). The first person to wake up should wake the rest of the group - either bash disengage them, or just hit them. The inside of Willow is mudlled so that it is easy to 'escape' even if you don't have the skill practiced - so don't worry about being engaged to a groupmate in a no-exit room. Just have both people fighting 'escape'. After all of the party wakes up from Willow's magical sleep, sanc your "
+    }
+   },
+   "look": "The living spirit inside Old Man Willow, shaped as a tall, stooped half-man of grey-green willow wood. It has a cracked, bark-skinned face with deep hollow eye-holes, long arms ending in root-like fingers, and drooping willow switches for hair. Its legs fade into a mass of twisting roots. It stands bent and patient, and it reaches and grasps rather than strikes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c69f8c1620d0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Willow Soul",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "This is the heart of the Old Forest's willow, met inside the tree, so a stock ghost misses its woody, rooted nature. As a super mob with special behaviour (stripping gear, magical sleep) it needs a new tripo model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:willow-soul",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "willow soul"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A plump hairy bumble bee, side view, full body. Muted ochre yellow head and thorax, abdomen banded yellow and rusty black, smoky grey translucent wings. Low-poly, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_sting"
+   ],
+   "colours": [
+    "muted ochre yellow",
+    "rusty black",
+    "smoky grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.03,
+   "input": {
+    "key": "bee",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This working bee is robust and densely hairy. Its features are a largely yellow head and thorax, its abdomen yellow and\nrusty-black banded, its wings smoky. The bumble bee is not aggressive, but has the ability to sting more than once if\nprovoked.",
+     "kind": "flying insect",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A bee",
+     "a bee"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A bee flies around here, collecting nectar from the flowers."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A robust, densely hairy bumble bee. Recolour the wasp model to a muted ochre-yellow head and thorax, an abdomen banded yellow and rusty black, and smoky translucent wings, and make the body plumper and fuzzier. It drifts from flower to flower.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1bc2854a5d19",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "robust and densely hairy. Its features are a largely yellow head and thorax, its abdomen yellow and rusty-black banded, its wings smoky",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives its hairiness and its yellow, rusty-black and smoky colours. The wasp body fits an insect and needs only a rounder shape and new colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bee",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bee"
+ }
+}

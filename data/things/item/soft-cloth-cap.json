@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple soft cloth cap of thin dark fabric with a faint simple check pattern, slightly dirty, with a slightly stiffened short brim at the front, slouchy crown, dark brown and charcoal grey, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "charcoal grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)"
+    ],
+    "consider": {
+     "age": "seasoned",
+     "condition": "used",
+     "weight_words": "a few ounces"
+    },
+    "description": "The cap is little more than a thin piece of fabric, which has been shaped into the simplest headwear. The material is dark, and a little dirty, so it is hard to see the pattern, but it appears to be a simple check. The rim has been stiffened slightly, so that it might protect the wearer's eyes from the sun.",
+    "identify": "clothing",
+    "key": "soft cloth cap",
+    "keywords": [
+     "cap",
+     "soft",
+     "cloth"
+    ],
+    "names": [
+     "a soft cloth cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A simple soft cap of thin fabric with a slightly stiffened short brim at the front to shade the eyes. The cloth is dark, with a faint simple check under the dirt. The cap is somewhat grimy and slack from use.",
+   "material": [
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "65d9839190d1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The rim has been stiffened slightly",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.21,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thin fabric cap that is dark and a little dirty, with a faint check and a stiffened rim to shade the eyes."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-cloth-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft cloth cap"
+ }
+}

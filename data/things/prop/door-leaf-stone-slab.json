@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. A single Dwarven stone door leaf, 1.4 m wide, 2.4 m tall and 20 cm thick: smooth grey granite with lighter bands, a bevelled edge all round, one band of angular knots across the middle, no handle, a short dark iron pivot pin at the top and bottom of the left edge. Standing upright on its lower edge, alone: no frame, no wall, no ground. Its thickness shows at the edge. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "dwarven",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O1 / O3 / rock and Dwarven doors, found secret doors in stone",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:door-leaf-stone-slab",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-door-leaf-stone-slab",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4d-002c-73c8-85fc-08f6378bc64b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-door-leaf-stone-slab/still_*.png) and the finish's triangle count",
+   "bytes": 2582508,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Door_Leaf_Stone_Slab.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-door-leaf-stone-slab",
+   "md5": "98a3cfd3caa977fcddef10e1c3845035",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/prop/door-leaf-stone-slab",
+   "sha256": "992b20a106c3f7299ff83412f6e7eae3a9edd38f10c3815d84c288875a3f1ea2",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

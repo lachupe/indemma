@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded loaf of bread lying on its side, side view, plain background. Dull brown crust blotched with patches of fuzzy white and grey-green mould. Matte, stale surface.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "mould green",
+    "chalky white"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "A strong, musty odour emanates from this loaf of bread. The crust is covered by white and green mould, which is possibly the source of the scent.",
+    "identify": "food",
+    "key": "musty loaf of bread",
+    "keywords": [
+     "bread",
+     "musty",
+     "loaf"
+    ],
+    "names": [
+     "a musty loaf of bread"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small rounded loaf of bread with a dull brown crust. The crust is blotched with patches of white and green mould.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8d98e18d7819",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The crust is covered by white and green mould",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The mouldy crust is the defining feature. The weight of a few ounces suggests a small loaf."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:musty-loaf-of-bread",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "musty loaf of bread"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A long Mannish farmhouse, about 11 m long, 5.5 m wide and 5.5 m tall to the ridge: low whitewashed daub walls on a stone footing with dark timber posts, a deep thick thatched roof of grey-brown straw reaching almost to the ground with a rounded edge and a ridge row of straw, a small stone chimney at one end, a wide wooden plank door in the middle of the long front and one small shuttered window beside it. Old and plain: grey-weathered thatch, patched daub, a little moss, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Mannish (Eriador), country",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.116 point 2; FEAT.200 slice 1 villages (country villages, Bree-land farms and hamlets)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A second village house of a different silhouette so a village is not all one model; low and long, thatched."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:village-house-thatched-long",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-village-house-thatched-long",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f0-971f-74c6-af3f-ce91ebe48101",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2719272,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Village_House_Thatched_Long.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-village-house-thatched-long",
+   "md5": "632becd53b89463fbba4ed6fb27efdf8",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5413 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/village-house-thatched-long",
+   "sha256": "f720e529b0118fc89ae50f39617e4f4a7d83879ddeaf721d4c58bbe575f7f6d4",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small halfling boy, round cheerful face, curly brown hair, bare hairy feet. Faded rose shirt with cream-and-brown checked sleeves, rust orange trousers, green leather belt. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "play"
+   ],
+   "colours": [
+    "faded rose",
+    "rust orange",
+    "moss green",
+    "cream check"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "hobbit child",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "Even smaller than his grown ups, this child seems not to be worried about any of the dangers of life.",
+     "gear": [
+      "a pink shirt (worn on body)",
+      "a chequered pair of sleeves (worn on arms)",
+      "an orange pair of pants (worn on legs)",
+      "a green leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit child"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A small, carefree hobbit child with a round face and curly hair, and bare feet. He wears a faded rose shirt with chequered sleeves and rust-orange trousers held by a green leather belt. He is bouncy and fearless.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63efea9b08f0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Even smaller than his grown ups, this child seems not to be worried",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text and gear give a carefree child smaller than grown hobbits, in a pink shirt and orange trousers. The Adventurer model is too large and the wrong age."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-child",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit child"
+ }
+}

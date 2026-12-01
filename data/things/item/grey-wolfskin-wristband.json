@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A narrow wristband of grey wolf fur, laid flat, side view, plain background. Short dense grey fur on the outer face, brown leather backing, neat even stitched edges, a thin leather tie at one end. Old but whole, fur slightly flattened, muted grey and brown colours.",
+   "category": "clothing",
+   "colours": [
+    "ash grey",
+    "dark grey",
+    "brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its maker is only called a craftsman of Old, so the culture is unclear.",
+    "It is listed as flawless yet seasoned, so between new and used."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a couple of ounces"
+    },
+    "description": "You see a beautifully knit piece of wolfskin. The wristband must have been made by a craftsman of Old.",
+    "identify": "clothing",
+    "key": "grey wolfskin wristband",
+    "keywords": [
+     "wristband",
+     "strap",
+     "wolfskin",
+     "grey"
+    ],
+    "names": [
+     "a grey wolfskin wristband"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A narrow band of grey wolfskin that wraps the wrist, with the short fur outward and the leather side inward. It is finely knit and stitched, with neat even seams and a small leather tie to close it. It is old work, still whole, the fur a little flattened from wear.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "955666b1b4be",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a beautifully knit piece of wolfskin",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a beautifully knit piece of wolfskin made by a craftsman of old, so it is a fine fur band. The client has nothing for it today, and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-wolfskin-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey wolfskin wristband"
+ }
+}

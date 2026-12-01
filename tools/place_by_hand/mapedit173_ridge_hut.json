@@ -1,0 +1,55 @@
+{
+ "name": "mapedit173-ridge-hut",
+ "who": "the user, 2026-10-28",
+ "queries": [],
+ "rooms": [],
+ "spaces": {
+  "space:inside-a-small-village": {
+   "display": "instance",
+   "front": "mume:6773474 north",
+   "into": "mume:12440403",
+   "icon": "village",
+   "model": "built",
+   "portals": {
+    "mume:6773474 north": {
+     "at": [
+      491.0,
+      -71.0
+     ],
+     "size": [
+      0.8,
+      0.8
+     ],
+     "facing": 180.0,
+     "icon": "village",
+     "evidence": "MAPEDIT.1017 (the user, 2026-11-19 list, at A Ridge in the Fields 8896: \"place the entrance in the actual room 1n, not here\") and MAPEDIT.1018 (\"We need one village to the north, thats it\"): the Small Village's one way in, a village icon 0.8 a side, stands in the free cell north of the ridge (491,-71: no room there on the map), its way in facing south to the ridge (\"it continues to the north\"), not a house in the middle of the ridge's cell. Pack-1119, 2026-11-19. Undo: drop this line (the mark goes back to the middle of 8896 as MAPEDIT.173 had it)"
+    }
+   },
+   "evidence": "the Small Village north of A Ridge in the Fields (8896; Inside a Small Village 9191, Blacksmiths, Wooded Pasture, Inside a Barn, Main Hall, Sleeping Chambers, In a Watchtower): MUME keeps it and its burnt state, the Razed Village (patch:mume:6773474>fp:4f7467503c1d), and the ridge's door north leads to either. It was a miniature in the cell north of the ridge, the razed state an instance with its own mark in the ridge's north-east corner: two entrances for one way. \"Is it razed and non-razed entrances? Actually, leave ONE entrance for the village and make both instances.\" (the user, 2026-10-21, MAPEDIT.82) Both states are instances by hand on one entrance: this one carries the one mark, a small house with its door (icon house, the icon's own shape), on the spot in the ridge's north-east corner; the razed state draws nothing outside (outside none), so the cell north of the ridge is the land's. Which state is shown is the room MUME puts you in. Undo: delete this entry and the razed entry's outside line.; MAPEDIT.173 (the user, 2026-10-28, at A Ridge in the Fields 8896: \"Place the hut in the middle at least.\"): the one house mark of the village's entrance (shared by both states) moved from the ridge's north-east corner (491.3125, -71.6875) to the middle of the ridge's cell (491, -72), the rest of the entry unchanged. Undo: put the portal's at back to [491.3125, -71.6875] (or drop this line from the spec and apply it again with --force) MAPEDIT.1017/1018 (pack-1119, 2026-11-19): drawn as a village (icon village, family village), its mark in the cell north of the ridge; see the portal. Undo: drop the icon village and family and the portal's line The map of 2026-11-25 (nazgum+Faine) records the ridge's way north into the Razed Village (113418) only, 9191 Inside a Small Village's way south back to the ridge left one-way: the intact village is entered by the same way, into 9191 (into mume:12440403), as before that map (the user, MAPEDIT.1018: \"Sometimes it is intact, sometimes it is razed. Never both. ... Game will sort it out\"; the coordinator with the user, 2026-11-25). Undo: drop the into line.",
+   "family": "village"
+  },
+  "space:a-burnt-down-house": {
+   "display": "instance",
+   "front": "mume:6773474 north",
+   "into": "fp:4f7467503c1d",
+   "portals": {
+    "mume:6773474 north": {
+     "at": [
+      491.0,
+      -71.0
+     ],
+     "look": "none",
+     "size": [
+      0.25,
+      0.25
+     ],
+     "evidence": "MAPEDIT.1018 (the user, 2026-11-19 list, at A Ridge in the Fields 8896: \"do an override. This is a dynamic changing places. Sometimes it is intact, sometimes it is razed. Never both. ... just hide the entrance. Game will sort it out\"): the razed state's way in draws nothing (look none) and sits on the intact village's spot north of the ridge, so only the village mark shows. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "the Razed Village, the burnt state of the Small Village north of A Ridge in the Fields (8896): MUME keeps both, and the ridge's way north leads to either; both were miniatures wanting the one free cell north of the ridge, and the razed one took it, so the village the user stood in (Wooded Pasture, 9192) was squeezed into a spot inside the ridge at a fifth of its size, its Main Hall at a twentieth (\"completely broken\", the user, 2026-09-30). The razed state is an instance by hand. Since MAPEDIT.82 (2026-10-21) it shares the intact village's one entrance (patch:mume:6773474 carries the mark) and draws nothing outside: \"Is it razed and non-razed entrances? Actually, leave ONE entrance for the village and make both instances.\" (the user, 2026-10-21, MAPEDIT.82); MAPEDIT.173 (the user, 2026-10-28, at A Ridge in the Fields 8896: \"Place the hut in the middle at least.\"): the one house mark of the village's entrance (shared by both states) moved from the ridge's north-east corner (491.3125, -71.6875) to the middle of the ridge's cell (491, -72), the rest of the entry unchanged. Undo: put the portal's at back to [491.3125, -71.6875] (or drop this line from the spec and apply it again with --force)"
+  }
+ },
+ "watch": [
+  8896
+ ]
+}

@@ -1,0 +1,469 @@
+"""One distance field a storey: negative in the cave's hollow, positive in the rock, in plan units (a room is 16).
+
+  rooms    a rounded rectangle (or a circle) each, from the room's real rectangle: a chamber wide, a passage narrow
+  finish   one dial a room: natural rock wanders and melts, rough-dug rock runs nearly straight, a finished room is square and clean.
+           It blends by distance, so a natural cave tightens into a dug tunnel
+  ways     along each walking line: a round tube in natural rock, a straight box in dug rock
+  blocks   four rooms joined all round are one cave: their middle is hollow, no rock island
+  wander   the plan is read through the land's natural face line (bake/face_line.py) and a finer noise. It fades to nothing on the
+           walking lines, so a way can never be bent into the rock
+  reach    a vast place runs on past its rooms into free rock, round every room not of it: seen, never walked
+  ribs     touching rooms with no exit keep a rock rib: the last word over the hollow
+  built    the shell stays out of a room whose builder's kit stays, but for the way into it
+  ends     where a way leaves the shell its wall never stands across it: into a built room beside it the wall is left out along their
+           shared side (openings()), and a way out's flat end stands upright (way_ends()). The built room draws no side there (the way's
+           edge is the shell's gap), so the shell closes its rock along the rest of that side itself: the wall's cut ends stand upright on
+           the side, and a flat face of the rock (a jamb, mesh.jambs()) stands over the whole side up to the built room's ceiling, cut only
+           by the way's hollow; a side the room's kit walls (rooms.kit_walls()) gets no face, the kit's wall stands there"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from bake import face_line
+from bake.cave_shell import outline
+from bake.cave_shell import rooms as R
+from bake.cave_shell.rooms import CELL
+from bake.noise import value_noise
+
+STEP = 0.5
+
+
+@dataclass(frozen=True)
+class Finish:
+    wander: float       # share of face_line's wander
+    fine: float         # units of the finer noise
+    corner: float       # share of the half width a corner is rounded by
+    chamber: float      # share of a room's half a chamber's hollow takes
+    passage: float      # the same for a passage
+    jitter: float       # share of the natural offset and size change of a room
+    melt: float         # how far a way flares into a room
+    soft: float         # share of the outline's smoothing it takes
+
+
+FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
+            "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35),
+            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10)}
+WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
+WAY_NARROW = 2.6                # radius of any other way
+MELT_WIDE = 3.5
+BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
+RIB_HALF = 0.8                  # half a rock rib's thickness
+WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
+WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking line
+CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
+CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
+STUB_PAST = 1.2                 # units a way out reaches past the room's side, ended flat (behind the frame or kit wall it meets)
+PREPARED_REACH = 2.4            # units round the middle of a side bearing wall art over which the rock is dressed flat (a prepared face)
+PREPARED_SPAN = 0.7             # the share of the side it runs along
+VAST_KEEP = 2.5                 # units of rock a vast hollow keeps round a room not of its place
+VAST_MELT = 4.0
+VAST_WANDER, VAST_FINE = 7.0, 2.2  # units of the far outline's large and small bays
+END_MARGIN = 8.0                # units a long room's hollow keeps of its cell's half at each end, times (1 - share)
+
+
+def outline_rect(px, py, x0, y0, x1, y1):
+    """The distance to an axis rectangle (x0, y0, x1, y1), negative inside: a sharp one."""
+    return rounded_rect(px, py, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, 0.01)
+
+
+def smin(a, b, k):
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
+    return b + (a - b) * h - k * h * (1.0 - h)
+
+
+def rounded_rect(px, py, cx, cy, hx, hy, corner):
+    corner = min(corner, hx, hy)
+    qx, qy = np.abs(px - cx) - (hx - corner), np.abs(py - cy) - (hy - corner)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - corner
+
+
+def segment(px, py, ax, ay, bx, by):
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((px - ax) * vx + (py - ay) * vy) / max(vx * vx + vy * vy, 1e-9), 0.0, 1.0)
+    return np.hypot(px - ax - t * vx, py - ay - t * vy)
+
+
+def way(px, py, ax, ay, bx, by, radius, square):
+    """A way's hollow along one straight piece: a tube, or in dug rock a box with small corners."""
+    if square and (abs(ax - bx) < 1e-6 or abs(ay - by) < 1e-6):
+        return rounded_rect(px, py, (ax + bx) / 2, (ay + by) / 2, abs(ax - bx) / 2 + radius, abs(ay - by) / 2 + radius, radius * 0.3)
+    return segment(px, py, ax, ay, bx, by) - radius
+
+
+def stub_line(room, direction):
+    """The walking line of a way out of `room`: from its middle to its side."""
+    (cx, cy), (hx, hy) = room.centre, room.half
+    dx, dy = direction
+    reach = hx if dx else hy
+    return cx, cy, cx + dx * reach, cy + dy * reach
+
+
+def stub(px, py, room, direction):
+    """The hollow of a way out of `room`: along its walking line, ended flat STUB_PAST beyond the room's side."""
+    ax, ay, bx, by = stub_line(room, direction)
+    dx, dy = direction
+    far = STUB_PAST + WAY_NARROW
+    tube = way(px, py, ax, ay, bx + dx * far, by + dy * far, WAY_NARROW, room.owner != "natural")
+    return np.maximum(tube, (px - bx) * dx + (py - by) * dy - STUB_PAST)
+
+
+def into_built(place, k, other):
+    """The side (x0, y0, x1, y1) a way from shell room `k` crosses into `other`, a built room beside it on its storey; else None."""
+    r, o = place.rooms[k], place.rooms.get(other)
+    if o is None or o.shell or o.storey != r.storey:
+        return None
+    return R.shared_side(r, o)
+
+
+def openings(place, storey):
+    """The sides a way of `storey` crosses from the shell into a built room beside it (hidden ways too, as their patches cut them): the shell
+    has no wall along them: the built room's own door and kit walls stand there, or, where its kit does not wall the side, the shell's
+    jamb (closing_rows()) (MAPEDIT.1218: the shell's wall stood across the way into the Hewn Halls 109770, at the side, its foot leaning
+    into the cave). One rule for the bake (mesh.walls()) and the census."""
+    return [side for _k, _o, side in opening_rows(place, storey)]
+
+
+def opening_rows(place, storey):
+    """[(shell room id, built room id, side)] of openings(): the side (x0, y0, x1, y1) and the two rooms either side of it. The built room
+    draws no side there (the way's edge is the shell's gap in the cave's frame), so the shell closes its rock along the rest of the side
+    itself (mesh.jambs())."""
+    rows = list(place.stubs) + [(k, s, "secret", o) for k, s, _d, o in place.secrets]
+    out, seen = [], set()
+    for k, _step, _kind, other in rows:
+        if place.rooms[k].storey == storey:
+            side = into_built(place, k, other)
+            if side is not None and (k, str(other)) not in seen:
+                seen.add((k, str(other)))
+                out.append((k, str(other), side))
+    return out
+
+
+def closing_rows(place, storey):
+    """[(step, side, built room, ways)] of the sides of built rooms on `storey` where the shell's rock meets them with a flat face of its own
+    facing the room (mesh.jambs(); `step` the unit step (dx, dy) out of the built room into the rock, `side` (x0, y0, x1, y1), `ways` the
+    distances along the side where a way's walking line crosses it): the sides a way crosses into a built room (opening_rows()) whose kit does
+    not wall them (kit_closes()), and the stretches behind a ruined kit's gaps the shell owns the rock past (rooms.closing_sides(): no way on
+    them, so never one of the first). One face a side: over the whole side, from under the lower floor to the built room's ceiling, cut only
+    by the way's own hollow (block B1, MAPEDIT.1294: the jambs stopped at the rock's cap and where the rock left the side, and the room saw the
+    void over and beside them)."""
+    out = []
+    for k, other, side in opening_rows(place, storey):
+        if not kit_closes(place, k, other, side):
+            out.append((inward(place, k, side), side, place.rooms[other], crossings(place, k, other, side)))
+    return out + [(step, side, place.rooms[k], ()) for k, _side, side, step in place.closings if place.rooms[k].storey == storey]
+
+
+def kit_closes(place, k, other, side):
+    """Whether built room `other`'s kit walls the side (x0, y0, x1, y1) a way from shell room `k` crosses into it (rooms.kit_walls()): its own
+    wall and door stand there, and the shell stands no face of its own on it."""
+    dx, dy = inward(place, k, side)
+    return R.kit_walls(place.rooms[other], {(1.0, 0.0): "east", (-1.0, 0.0): "west", (0.0, 1.0): "north"}.get((dx, dy), "south"))
+
+
+def crossings(place, k, other, side):
+    """The distances along `side` (from its start) where the walking lines of shell room `k`'s ways into `other` (its stubs and hidden ways)
+    cross it."""
+    x0, y0, x1, y1 = side
+    length = max(float(np.hypot(x1 - x0, y1 - y0)), 1e-9)
+    ux, uy = (x1 - x0) / length, (y1 - y0) / length
+    out = []
+    for room, step, _kind, to in list(place.stubs) + [(r, s, "secret", o) for r, s, _d, o in place.secrets]:
+        if room == k and str(to) == str(other):
+            _ax, _ay, bx, by = stub_line(place.rooms[k], step)
+            out.append(float((bx - x0) * ux + (by - y0) * uy))
+    return tuple(out)
+
+
+def inward(place, k, side):
+    """The unit step (dx, dy) across `side` from the built room into shell room `k`."""
+    x0, y0, x1, y1 = side
+    (cx, cy) = place.rooms[k].centre
+    if x0 == x1:
+        return (1.0 if cx > x0 else -1.0, 0.0)
+    return (0.0, 1.0 if cy > y0 else -1.0)
+
+
+def way_end(room, direction):
+    """The flat end (x0, y0, x1, y1) of a way out of `room`: across its walking line STUB_PAST past the room's side."""
+    _ax, _ay, bx, by = stub_line(room, direction)
+    dx, dy = direction
+    ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
+    wide = WAY_NARROW + 0.6
+    return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
+
+
+def blocks(place, members):
+    """The middles of four rooms joined all round: [(x, y)]."""
+    ids = {r.id for r in members}
+    near = {k: set() for k in ids}
+    for a, b, _, _ in place.links:
+        if a in ids and b in ids:
+            near[a].add(b)
+            near[b].add(a)
+    found = set()
+    for a in ids:
+        for b in near[a]:
+            for c in near[a]:
+                if b >= c:
+                    continue
+                for d in (near[b] & near[c]) - {a}:
+                    pts = np.array([place.rooms[k].centre for k in (a, b, c, d)])
+                    mid = pts.mean(0)
+                    if np.allclose(np.abs(pts - mid), CELL / 2, atol=0.6):
+                        found.add((float(mid[0]), float(mid[1])))
+    return sorted(found)
+
+
+def prepared_side(r, side):
+    """The middle of room `r`'s side `side` (plan units): where its wall art stands."""
+    (cx, cy), (hx, hy) = r.centre, r.half
+    if side in ("north", "south"):
+        y = cy + hy if side == "north" else cy - hy
+        return (cx - hx * PREPARED_SPAN, y, cx + hx * PREPARED_SPAN, y)
+    x = cx + hx if side == "east" else cx - hx
+    return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
+
+
+class StoreyField:
+    """The field of one storey of a place, ready to be read at plan points."""
+
+    def __init__(self, place, storey, seed=7.0, cut=None, window=None):
+        """`cut` ([(room id, (dx, dy), other room)], the patch's box (x0, y0, x1, y1), which edge is its far end): a hidden way's patch (secrets.patches()), the storey's own field with that one way cut and
+        all else read as the tiles read it (its walls meet theirs, its cap rolls down where theirs does; FIX.655: from a field of its own the
+        vine veil's patch at 110035 stood off the tiles' walls and ran its cap flat past their rolled edge). `window` (x0, y0, x1, y1): grid()
+        only round it."""
+        self.place, self.storey, self.seed, self.window = place, storey, seed, window
+        self.members = place.on(storey)
+        self.built = place.built_on(storey)
+        ids = {r.id for r in self.members}
+        self.links = [row for row in place.links if row[0] in ids]
+        self.stubs = [(place.rooms[k], d, w, o) for k, d, w, o in place.stubs if k in ids]
+        self.ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
+        self.blocks = blocks(place, self.members)
+        self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
+        self._guarded = None
+        self.way_rooms = {row[0] for row in place.vertical}
+        self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
+        self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
+        self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]   # hidden ways: rock here, but nothing may stand in them
+        # the way a patch cuts: a stub to the hollow, but not a walking line to the wander (bent()), so that all round it the rock stands as the tiles'
+        self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
+        self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
+        # a hidden way between two shell rooms: along its walking line, as a way between them runs, so that it reaches round an offset too
+        self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, _d, _w, o in self.cuts if self.beside_shell(r, o)]
+        self.cut_lines = [stub_line(r, d) for r, d, _, _ in self.cuts]
+        # Where a way leaves the shell: the sides into built rooms, open (openings()); the flat ends of the other ways out, upright. A way
+        # into a shell room beside it (one that runs past others) ends in that room's hollow and needs neither.
+        ways = self.stubs + self.cuts
+        self.openings = [s for s in (into_built(place, r.id, o) for r, _d, _w, o in ways) if s is not None]
+        self.way_ends = [way_end(r, d) for r, d, _w, o in ways if into_built(place, r.id, o) is None and not self.beside_shell(r, o)]
+
+    def beside_shell(self, r, other):
+        o = self.place.rooms.get(other)
+        return o is not None and o.shell and o.storey == r.storey and R.shared_side(r, o) is not None
+
+    def near_lines(self, px, py, lines):
+        """The distance from plan points to the nearest of `lines` [(x0, y0, x1, y1)]; 1e9 where there are none."""
+        far = np.full(np.shape(px), 1e9)
+        for x0, y0, x1, y1 in lines:
+            far = np.minimum(far, segment(px, py, x0, y0, x1, y1))
+        return far
+
+    def clearance(self, px, py):
+        """0 on a walking line or a room's middle, 1 where the wall may wander whole."""
+        far = np.full(px.shape, 1e9)
+        for ax, ay, bx, by in self.lines:
+            far = np.minimum(far, segment(px, py, ax, ay, bx, by))
+        for r in self.members:
+            far = np.minimum(far, np.hypot(px - r.centre[0], py - r.centre[1]))
+        t = np.clip((far - CLEAR_FROM) / (CLEAR_TO - CLEAR_FROM), 0.0, 1.0)
+        return t * t * (3 - 2 * t)
+
+    def blended(self, px, py, name):
+        """A Finish field `name` at plan points: the nearest rooms' finishes, blended over a few units."""
+        total, value = np.zeros(px.shape), np.zeros(px.shape)
+        for r in self.members:
+            (cx, cy), (hx, hy) = r.centre, r.half
+            out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
+            w = 1.0 / (out ** 4 + 1.0)
+            total += w
+            value += w * getattr(FINISHES[r.owner], name)
+        value = value / total
+        if self.prepared:   # a face prepared for wall art: dressed as a finished room's
+            near = np.full(px.shape, 1e9)
+            for x0, y0, x1, y1 in self.prepared:
+                near = np.minimum(near, segment(px, py, x0, y0, x1, y1))
+            share = np.exp(-(near / PREPARED_REACH) ** 2)
+            value = value * (1.0 - share) + share * getattr(FINISHES["finished"], name)
+        return value
+
+    def bent(self, px, py):
+        we, wn = face_line.warp(px, py)
+        share, fine = self.blended(px, py, "wander"), self.blended(px, py, "fine")
+        fade = self.clearance(px, py)
+        s = self.seed
+        fx = (value_noise(px / 7.3 + s, py / 7.3 + 3.1) - 0.5) * 2
+        fy = (value_noise(px / 7.3 + 11.9, py / 7.3 + s) - 0.5) * 2
+        return px + fade * (fine * fx - share * we), py + fade * (fine * fy - share * wn)
+
+    def room_shape(self, qx, qy, r):
+        cx, cy = r.centre
+        hx, hy = r.half
+        f = FINISHES[r.owner]
+        s = self.seed
+        share = f.chamber if r.chamber else f.passage
+        grow = 1.0 + f.jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
+        ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
+        oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
+        if r.shape == "circle":
+            return np.hypot(qx - cx, qy - cy) - min(hx, hy) * 0.78
+        across = min(hx, hy) * share * grow
+        # a long room is as wide as a short one and runs its length, its ends kept off the neighbours
+        wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
+        tall = hy - END_MARGIN * (1 - share) if hy > hx * 1.2 else hy * share * grow
+        wide, tall = max(wide, across), max(tall, across)
+        if r.id in self.way_rooms:      # a way up or down stands off the room's middle: the hollow holds the whole room, so that it stands in the open
+            wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
+            across = min(wide, tall)      # its corners stay as round as its finish makes them at this size
+        return rounded_rect(qx, qy, cx + ox, cy + oy, wide, tall, across * f.corner)
+
+    def vast(self, px, py):
+        """The hollow past the rooms of a vast place, in rock round every room not of it; None where the storey has none."""
+        out = None
+        fade = self.clearance(px, py)
+        wx = fade * (VAST_WANDER * (value_noise(px / 31.0 + 3.7, py / 31.0) - 0.5) * 2 + VAST_FINE * (value_noise(px / 9.0, py / 9.0 + 1.9) - 0.5) * 2)
+        wy = fade * (VAST_WANDER * (value_noise(px / 31.0, py / 31.0 + 8.3) - 0.5) * 2 + VAST_FINE * (value_noise(px / 9.0 + 6.1, py / 9.0) - 0.5) * 2)
+        for r in self.members:
+            if not r.reach:
+                continue
+            (cx, cy), (hx, hy) = r.centre, r.half
+            x0, x1 = cx - hx - r.reach.get("w", 0.0), cx + hx + r.reach.get("e", 0.0)
+            y0, y1 = cy - hy - r.reach.get("s", 0.0), cy + hy + r.reach.get("n", 0.0)
+            half = ((x1 - x0) / 2, (y1 - y0) / 2)
+            one = rounded_rect(px + wx, py + wy, (x0 + x1) / 2, (y0 + y1) / 2, half[0], half[1], min(half) * 0.55)
+            for o in self.place.rooms.values():
+                if o.storey == self.storey and o.hall != r.hall:
+                    (ox, oy), (ax, ay) = o.centre, o.half
+                    one = np.maximum(one, VAST_KEEP - rounded_rect(px, py, ox, oy, ax, ay, 0.5))
+            out = one if out is None else np.minimum(out, one)
+        return out
+
+    def __call__(self, px, py):
+        px, py = np.asarray(px, float), np.asarray(py, float)
+        if not self.cuts:
+            return self.distance(px, py, ())
+        # a patch: the cut eased out to the tiles' own field over CUT_BLEND in from its edges (but its far end, the way's own), where the
+        # game lays it in: the way's melt into the room bends the room's wall near its mouth, and at the patch's edge that stood off the tiles'
+        own, cut = self.distance(px, py, ()), self.distance(px, py, self.cuts)
+        x0, y0, x1, y1 = self.cut_box
+        edges = [px - x0, py - y0, x1 - px, y1 - py]
+        edges[self.cut_far] = np.full(px.shape, 1e9)
+        share = np.clip(np.minimum.reduce(edges) / CUT_BLEND, 0.0, 1.0)
+        return own + (cut - own) * share * share * (3.0 - 2.0 * share)
+
+    def distance(self, px, py, cuts):
+        """The field at plan points with hidden ways `cuts` cut (none for the tiles)."""
+        qx, qy = self.bent(px, py)
+        d = np.full(px.shape, 1e9)
+        for r in self.members:
+            d = np.minimum(d, self.room_shape(qx, qy, r))
+        for a, b, _, path in self.links:
+            ra, rb = self.place.rooms[a], self.place.rooms[b]
+            natural = ra.owner == "natural" and rb.owner == "natural"
+            wide = natural and ra.chamber and rb.chamber
+            radius = WAY_CHAMBERS if wide else WAY_NARROW
+            melt = MELT_WIDE if wide else min(FINISHES[ra.owner].melt, FINISHES[rb.owner].melt) + (0.0 if natural else 0.3)
+            square = ra.owner != "natural" and rb.owner != "natural"
+            line = np.full(px.shape, 1e9)
+            for i in range(len(path) - 1):
+                line = np.minimum(line, way(qx, qy, *path[i], *path[i + 1], radius, square))
+            d = smin(d, line, melt)
+        for x, y in self.blocks:
+            d = smin(d, np.hypot(qx - x, qy - y) - BLOCK_RADIUS, MELT_WIDE)
+        for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
+            d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
+        far = self.vast(px, py)
+        if far is not None:
+            d = smin(d, far, VAST_MELT)
+        for r, direction, _, _ in self.stubs:
+            d = smin(d, stub(qx, qy, r, direction), FINISHES[r.owner].melt)
+        for r, direction, _, _ in cuts:     # unbent: a cut is no walking line, so the wander runs whole round it and would carry its end on past the patch
+            d = smin(d, stub(px, py, r, direction), FINISHES[r.owner].melt)
+        paths = self.cut_paths if cuts else []
+        for ra, rb, path in paths:
+            d = smin(d, self.path_hollow(px, py, ra, rb, path), min(FINISHES[ra.owner].melt, FINISHES[rb.owner].melt))
+        opened = {frozenset((r.id, str(o))) for r, _d, _w, o in cuts}     # a hidden way between two shell rooms: no rib between them once it shows
+        for a, b, (x0, y0, x1, y1) in self.ribs:
+            if frozenset((a, b)) in opened:
+                continue
+            d = np.maximum(d, RIB_HALF - segment(qx, qy, x0, y0, x1, y1))
+            d = np.maximum(d, RIB_HALF * 0.6 - segment(px, py, x0, y0, x1, y1))   # on the true side too, where a wide room reaches it
+        for r, direction, _, _ in self.stubs + list(cuts):
+            d = np.minimum(d, stub(px, py, r, direction))
+        for ra, rb, path in paths:
+            d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
+        for x0, y0, x1, y1 in self.guarded():
+            d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
+        # Last, a built room is rock to the shell, whatever way runs into it: the hollow of a way stops at its side, where its own door
+        # stands (5591 Storage Room in the Last Bridge Fortress: the walking lines from the tunnels beside it carved the cave's floor, walls
+        # and ceiling through its middle, the user, 2026-11-25).
+        for r in self.built:
+            cx, cy = r.centre
+            hx, hy = r.half
+            d = np.maximum(d, -rounded_rect(px, py, cx, cy, hx, hy, 0.01))
+        return d
+
+    @staticmethod
+    def path_hollow(px, py, ra, rb, path):
+        """The hollow of a way along `path` [(x, y)] between rooms `ra` and `rb`: narrow, square in dug rock."""
+        square = ra.owner != "natural" and rb.owner != "natural"
+        line = np.full(px.shape, 1e9)
+        for i in range(len(path) - 1):
+            line = np.minimum(line, way(px, py, *path[i], *path[i + 1], WAY_NARROW, square))
+        return line
+
+    def guarded(self):
+        """The walking lines a rib or a built room would close: they are kept open whatever stands there, because an exit is always walkable."""
+        if self._guarded is None:
+            self._guarded = []
+            ribs = [row[2] for row in self.ribs]
+            for line in self.lines:
+                n = max(2, int(np.hypot(line[2] - line[0], line[3] - line[1]) / 0.5) + 1)
+                x, y = np.linspace(line[0], line[2], n), np.linspace(line[1], line[3], n)
+                near = any((segment(x, y, *rib) < RIB_HALF + WALK_CLEAR).any() for rib in ribs)
+                for r in self.built:
+                    (cx, cy), (hx, hy) = r.centre, r.half
+                    near = near or ((np.abs(x - cx) < hx + WALK_CLEAR) & (np.abs(y - cy) < hy + WALK_CLEAR)).any()
+                if near:
+                    self._guarded.append(line)
+        return self._guarded
+
+    def soften(self, loop):
+        """The outline evened out: all of the smoothing in natural rock, little in dug rock, so its corners stay corners."""
+        share = self.blended(loop[:, 0], loop[:, 1], "soft")[:, None]
+        return loop * (1 - share) + outline.smooth(loop) * share
+
+    def grid(self, margin=CELL):
+        xs_, ys_ = [], []
+        for r in self.members:
+            (cx, cy), (hx, hy) = r.centre, r.half
+            xs_ += [cx - hx - r.reach.get("w", 0.0), cx + hx + r.reach.get("e", 0.0)]
+            ys_ += [cy - hy - r.reach.get("s", 0.0), cy + hy + r.reach.get("n", 0.0)]
+        xs = np.arange(min(xs_) - margin, max(xs_) + margin + STEP, STEP)
+        ys = np.arange(min(ys_) - margin, max(ys_) + margin + STEP, STEP)
+        if self.window is not None:     # the same grid points, round the window only; it starts on a point of the coarser grids too (mesh.build())
+            x0, y0, x1, y1 = self.window
+            xs, ys = within(xs, x0, x1), within(ys, y0, y1)
+        return xs, ys
+
+
+ALIGN = 4    # grid points a window's grid starts on a multiple of: mesh.GRID over STEP, times the bed's stride
+
+
+def within(values, lo, hi):
+    """`values` (an even grid) from lo to hi, its first one a multiple of ALIGN points from the grid's first."""
+    first = max(0, int(np.floor((lo - values[0]) / STEP)) // ALIGN * ALIGN)
+    last = min(len(values), int(np.ceil((hi - values[0]) / STEP)) + 2)
+    return values[first:max(last, first + 2)]

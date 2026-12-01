@@ -1,0 +1,266 @@
+---
+status: current
+checked: 2026-11-14
+---
+# Landing: worktree, land, task records, hand-over
+
+Policy: [agent-workflow.md](../agent-workflow.md#branches-and-integration). Only the designated integrator lands and
+pushes main and edits CHANGELOG.md; a worker pushes its branch and reports.
+
+## Worktree routine
+
+**For**: a branch beside active work, ready for its first Godot run.
+
+```
+git fetch origin
+git worktree add .claude/worktrees/my-edits -b feat/my-edits origin/main     # from the main checkout
+cd .claude/worktrees/my-edits
+tools/worktree_setup.sh            # idempotent: import cache, packs from the store (--local), native libraries
+tools/worktree_setup.sh --check    # exit 0 ready; 3 and one line naming what is missing
+tools/store.sh pull                # when data/store.json moved (a merge of main), then: tools/store.sh check
+./run.sh --headless --import       # after a merge that brought assets or project.godot
+```
+
+**See**: setup prints the pack table, ending "OK: every file the records name is here" and the native libraries
+copied. **Traps**: `quick_gate.sh` and `land.sh` run the setup once themselves and exit 75 when still not ready;
+commit each new script's `.uid`; claim files with `tools/claim.sh --session="name" PATH...` (`--list`, `--release`),
+advisory only. Never stash, reset, `git add -A`, or touch another session's worktree.
+
+## land.sh (the integrator)
+
+**For**: one call lands a worktree's branch: waits in the queue (one landing at a time), merges origin/main (TODO.md and the
+old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
+brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
+fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
+is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+alone is for a single branch or text only.
+
+```
+tools/land.sh --session="RC: feat88" --gate --changelog-file=entry.md --cleanup   # the usual way
+tools/land.sh --session="RC: docs" --no-tests              # a gated batch, or docs only: reads the gate record
+tools/land.sh --session="RC: x" --show-tests               # print the tests it would run; merges and pushes nothing
+tools/land.sh --session="RC: x" --gate --dry-run           # merge and test, stop before the lock
+tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/foo onto the target first (below)
+```
+
+**Two modes.** `--gate` runs `quick_gate.sh` on the merge result. `--no-tests` lands what was gated: it reads
+`<git common dir>/gate-results/<tip sha>.json` (which `quick_gate.sh` left for the branch tip) and refuses (exit 5, naming
+the wanted record) when there is none, when its status is not 0 or when it was made on a dirty tree; a diff of text only
+(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. Still working but to be deleted once the
+coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
+`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`.
+
+**The bake is decided, not chosen** (2026-11-07). After the merge `bake/stale.py` says whether `data/world` is fresh against
+the merge result: fresh lands with the gate alone; stale needs `--bake` (the release bake with its own verify, the props
+layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
+they are the verifier's, run when the user asks.
+
+**Topic mode: land on a previewed bake (`--bake-from`)** (the user, 2026-11-18: "run only them, in one branch ... bake like
+once"). The coordinator's look-first path (ADR 0140: workers do not bake), used only when the user wants to see a change
+before it lands. One branch, alone; its preview bake becomes the release, so the landing does not bake again:
+
+```
+tools/preview_bake.sh --steps=land --then=capture:ROOMS      # in the branch's worktree, committed and clean; OUT printed
+# the user looks at the pictures; fix, commit, bake again until accepted
+tests/run_all.sh ... / tools/quick_gate.sh                   # fix the tests (commit; a new commit means: bake again)
+tools/preview_bake.sh --verify                               # the bake's checks and the map tier on the SAME OUT; leaves OUT/preview.verified
+tools/land_package.sh NAME --bake-from=OUT BRANCH            # or, in the worktree: tools/land.sh --session=... --gate --bake-from=OUT
+```
+
+`--bake-from=OUT` is `--bake` with the release taken from OUT. `tools/bake_from.py check` accepts OUT only when its stamp is a
+`steps=land` bake at the branch tip or an earlier commit of it (later commits, such as a test fixed after the look, are held
+by the freshness check below) on a clean tracked tree, `OUT/preview.verified` is that bake's passed `--verify`, and OUT's
+manifest is fresh against the merge result (`bake/stale.py`, the map held): main, and in a package the found refresh, moved no bake
+input. Else exit 5 before the gate, nothing pushed: land it with `--bake`. Accepted, the outputs are copied into `data/world`
+(`bake_from.py adopt`, held by sum), `readings_sides.json` is built again, and the release goes on from its verify
+(`bake/release.sh --from=10`: `world_bake.py --verify`, the store push), the props layer when stale, one commit, the gate. A branch
+with a hand edit lands through `land_package.sh` (it refreshes found.json, as the preview did); `land.sh` alone refuses it.
+
+**Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
+one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
+reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
+refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
+READMEs) or only in a ticket record's `status`/`stage`/`branch`/`stage_note` lines does not drop a branch: the views are rebuilt
+(`task_index.py rebuild`), the record keeps the further status (`tools/merge_task_views.py`); any other conflict still drops it.
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs older
+than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
+(a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
+Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
+`tools/landing_queue.py add NAME BRANCH...` puts branches into the line that already waits; `--alone` keeps a package apart.
+The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
+file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about half a minute)
+runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
+(`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
+modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
+exits that do not meet are counted). A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
+`preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
+cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`).
+**Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
+a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
+from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/stale.py`
+decides what that makes stale (a test, ticket or docs fix: no bake step; a data fix: `release.sh` restarts at the earliest stale
+stage), then the gate and the landing. When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
+specs, found and props are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
+branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
+A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
+`tools/publish_pending.sh` pushes the world pack again, or only records it where GitHub took the earlier push, and commits
+`data/store.json`; a world that is not one bake (`tools/store.sh world-pending` exit 3) or whose inputs changed is never sent, and
+`bake/stale.py` calls a world whose fine grid is not the one its `world.json` names stale. A push that fails again stops the resume before the sync.
+
+`tools/package_status.py NAME [--json]` (FEAT.391, read-only) shows a package's attempts in order, where each failed, the evidence files (`land.attempt-N.log` keeps an earlier attempt's land log) and the next command; a run that is not landed is never shown as landed.
+
+Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep.
+
+**Exit**: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict (resolve in the worktree and run again), 4 push
+refused or main kept moving, 5 usage, state, a refused gate record or CHANGELOG.md edited by the branch, 75 worktree not
+ready. **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
+each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
+
+`tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
+commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
+worktree setup call it. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
+a new `.gd` without `.uid`, edits to CHANGELOG.md, world_overlay.json from a worktree, absolute home-directory paths); not installed by default.
+
+## MMapper half of a landing
+
+**For**: a task needing an MMapper commit. The record carries one line, `MMapper: <https URL> <branch> <SHA>` (all three; a
+URL, never a remote alias; no other line of a record names an MMapper SHA: `task_index.py check` refuses both). `land.sh`
+fetches the MMapper remote with that URL (`MMAPPER_REPO`, default `../MMapper`; `MMAPPER_REMOTE`; target branch
+`MMAPPER_BRANCH`, default `mume3d`) and refuses (exit 5, before the queue, merge and gate) unless the SHA is on
+the target. The SHA on another fork branch: `tools/land.sh --session=... --gate --mmapper=<branch>`: that branch must contain the
+target; once the gate passed and the lock is taken it is pushed onto the target (fast-forward only) BEFORE Indemma's push, so a
+failed gate publishes nothing (the MMapper build script of AGT.14 runs its tests first, once it exists). After every landing
+the MMapper checkout's target branch fast-forwards from the fork and `land.sh` prints `MMapper: ... rebuild needed
+(the build script) when the head moved. **Traps**: push the SHA to `lachupe` first; the refusal names the remote, branch
+and (when it is on the record's branch) the `--mmapper=` to use. **The GUI line** (FIX.722): the target is the user's
+mapper, so a branch without its GUI (MMapper's main-window and display folders, `MMAPPER_GUI_PATHS`; the embedded core's
+`exp/core-backend`) never reaches it: `--mmapper=` refuses such a branch; a record naming one is checked on that branch and
+nothing is pushed (no `MMAPPER_REPO`/`MMAPPER_BRANCH` by hand); the checkout is never fast-forwarded onto a target without
+the GUI (it stays, with a note: restoring the target is the user's call).
+
+## CHANGELOG
+
+Written by `land.sh` at the landing, never by the branch (a branch that edits `CHANGELOG.md` is refused): one grouped entry per
+landing, from `--changelog-file=FILE` (a complete `## YYYY-MM-DD title (ids)` entry), `--changelog=TEXT`, or the `Changelog:`
+trailers of the branch's commits (a file or text given wins; the trailers are read only when neither is; first line the title, indented lines the body, as git folds a trailer; it must sit in the
+message's last paragraph, beside `Co-Authored-By:`, with no blank line between, or git does not read it as a trailer). Reason and
+result; long dumps go to the task. The entry is one commit on the merge result, added after the gate passed and taken back
+if the push does not happen. Keep the file short:
+
+```
+python3 tools/changelog_roll.py --dry         # "nothing to roll", or what would move to the archive
+python3 tools/changelog_roll.py               # rolls entries older than 7 days / past 300 lines; --max-lines, --max-days
+```
+
+The archive goes beside the main checkout, not into the repo. `tools/changelog_add.py` (so `land.sh`) rolls after each entry; run it by hand for a roll alone.
+
+## Task records
+
+**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features}/`; `TODO.md` and the
+indexes are generated. `tools/task_index.py` is not executable: run it with `python3`.
+
+```
+python3 tools/task_index.py show FEAT.82                       # one record
+python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab separated; bare `list` is compact
+python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
+python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
+python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record)
+python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` on a branch; a ticket with a `## Cases to check` table opens at any stage and lists its rooms
+python3 tools/accept.py --questions                    # only the open `## Question for the user` sections (also listed above the tickets on the plain page); answers land under `## Answer DATE` with apply
+python3 tools/task_index.py rebuild                            # after editing any record: TODO.md (+ ignored views)
+python3 tools/task_index.py check                              # "Task indexes current: N records", else what breaks a rule
+```
+
+**Traps**
+- Edit the record's metadata (status, priority) and `rebuild`; never edit `TODO.md` or an index.
+- `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken): any branch, any machine,
+  no renumbering at integration. Offline it refuses; `--provisional` files `FIX.p-<slug>`, `assign` numbers it before
+  landing. A branch need not commit `TODO.md`; `land.sh` rebuilds it after the merge (and drops a conflicting
+  one). The category READMEs and `index.json` are no longer committed.
+- A task's remaining scope and status say what is left; set `needs-verification` for done-but-unseen, not `done`.
+
+## Screenshot check
+
+**For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) moves every ticket a landed
+commit message or merged branch names (`tools/land_stages.py`: fixed, or in gate/package/baking) to stage `shots`, in one
+commit beside the CHANGELOG entry. After each package the coordinator runs:
+
+```
+python3 tools/verify_tickets.py capture --stage=shots          # or IDS...; --plan-only; --local (this machine's Godot)
+python3 tools/verify_tickets.py judge DIR                      # the verifier agent's brief (Opus or Fable)
+python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> stage user, fail -> fixing, status open
+```
+
+`capture` plans per ticket up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named
+rooms) and per room a play view towards each side the user named (north ... ; north and south when none), the eyes on that
+side, up/down views when named, an overview and a close view; all in ONE off-screen Godot on the test machine
+(`VERIFY_SSH`, default ssh to the test machine; its checkout `VERIFY_DIR`, i.e. landed main) through `tools/verify_capture.sh`, a Light job
+that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMM`) gets `<ID>/<room>-<view>.png`,
+`<ID>/ticket.md` (rooms, the user's words and last "broken", the fix's Outcome note) and `index.json` (with the main sha drawn).
+The verifier Reads every picture and writes `{"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}`: pass
+only when the room matches the user's words; unsure is a fail with what to look at. `apply` refuses the whole file on an
+unknown id or verdict and changes nothing the second time; a fail appends `## Verification DATE: failed` with the reason and
+the picture paths. Only `user` tickets reach `tools/accept.py` (`--unchecked` names others on purpose).
+
+## Coordinator rules and lessons
+
+The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 2026-11-28).
+
+- **The batch loop and its recovery are skill indemma-run-batch** (the one statement; ADR 0140 one builder; the user,
+  2026-11-14: "collect a few changes and land them at once", 2026-12-01: "solo warrior"). A red package is fixed on the
+  branch and resumed (skill indemma-run-batch step 6); a branch is dropped only when it cannot be fixed within the hour.
+- **Trial look before landing** (the coordinator's call, ADR 0140), only when the user wants to see a change before it
+  lands: topic mode above, run by the coordinator on the test machine or delegated to the edit machine over the channel
+  (the edit machine's trial bakes are looks, never releases). It follows the user's 11-16 rule ("run bake, take pictures
+  until you reach the desired result, then only run tests"): `preview_bake.sh` on only the needed `--steps` with
+  `--then=capture`, never `--verify`, until the pictures are right, then the checks once; any commit after that bake (even
+  a test) forces a rebake (2026-11-21: 8 bakes for 3 tickets on that path). The full suite is the verifier's, run when
+  the user asks.
+- **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
+  → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
+  coordinator package and baking; the landing itself sets shots.
+- **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
+  tickets"; "add checking if the fix really works"): after each package `tools/verify_tickets.py capture --stage=shots`,
+  a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.
+- **The WHOLE room** (the user, 2026-11-15, after MAPEDIT.800 passed with one odd wall and a grey floor): every side, the
+  floor and the look against the user's words, by the worker before staging and by the verifier. A ticket closed as a side
+  effect of a code rule stays `fixing` until its own picture.
+- Propose TODO changes in the task.
+- Lessons of the night 2026-11-21/22:
+  - Before a package, on the merged integration branch: `tools/merge_survival.py BRANCH...` (every added line still there).
+    A conflicted hand layer goes through `tools/hand_merge.py`, never a hand resolution (lost HS.685-687 cost a bake).
+  - A red at the release verify: prove the fix offline on the failed bake's own land (the landing worktree's
+    `data/world`), then `tools/land_package.sh --resume`, not a new package (s1122h → s1122i baked everything again).
+  - One rule for stage and verify: an exception a bake stage gains is read by the release verify through the same
+    function (the E21 rock door and the gem thresholds passed their stage and failed the verify).
+  - A hand statement that does not move the bake is a mechanism fault, not a reason for another statement: find the
+    stage that reads it. Broken-ground and walls classes are fixed by a map-wide detector, one fix of the mechanism, and
+    the detector as a ratchet (the user, 2026-11-22: "fix the broken mechanics, so that all of the issues disappear").
+  - Dry fits see only their stage's input: check a gem's result on the final land (R6) or in the bake's rule check.
+  - After fixing named reds, rerun those tests uncached (`tests/run_all.sh --no-cache NAME...`), not the whole verifier.
+  - Remove a landed worktree and its `storage/tmp` scratch right after the landing (about 7 GB each on the test machine).
+  - A generated special-place model: a place study first (rooms around, lore, exits and leaves), Fable reviews the
+    prompt, the user approves the price, `tools/gem_spec.py check` at install.
+
+## Hand-over
+
+**For**: report branch, SHA and gate evidence so the integrator can land without asking.
+
+```
+tools/quick_gate.sh editor_smoke            # once, on the committed tree
+tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
+git push -u origin feat/my-edits
+```
+
+`handover_check.sh` refuses (exit 1, each check named) unless: no tracked file is modified; the branch lands on origin/main as it is
+(at most `--max-behind`, default 5, commits behind, or up to 60 when a trial merge is clean; a conflict with main is
+refused and named); `store.sh check` passes; the import is newer than the merge; a
+passed gate record exists for HEAD with no red beyond main's; the branch holds no claim (`claim.sh --release`). On success
+it prints the hand-over line: branch, SHA, gate line, reds shared
+with main, what is left, and the notes: `NEEDS BAKE` (the checks of the baked world that wait for the package's bake: the
+plain gate passes with them when `bake/stale.py` says the branch needs the bake) and `CONTAINS` (another unlanded branch
+merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
+**Traps**: commit as `lachupe@gmail.com`, stage named files, put reason, result and the unverified parts in the commit
+body, and never push main yourself.

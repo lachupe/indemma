@@ -1,0 +1,194 @@
+"""tools/handover_check.py in a scratch repository (a bare origin, a branch, made-up gate records and claims).
+
+    python3 -m unittest tests.test_handover_check
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REAL = Path(__file__).resolve().parent.parent
+
+
+class Handover(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="handover-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                    "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
+        self.repo = self.tmp / "repo"
+        (self.repo / "tools").mkdir(parents=True)
+        for name in ("handover_check.py", "gate_results.py", "uid_check.py"):
+            shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
+        (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
+        (self.repo / "tools/store.sh").chmod(0o755)
+        self.git("init", "-q", "-b", "main")
+        self.git("init", "-q", "--bare", str(self.tmp / "origin.git"), cwd=self.tmp)
+        self.git("remote", "add", "origin", str(self.tmp / "origin.git"))
+        self.commit("first")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "-b", "feat/x")
+        (self.repo / "work.txt").write_text("work\n")
+        self.commit("work")
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd or self.repo, env=self.env, capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def record(self, **fields):
+        head = self.git("rev-parse", "HEAD")
+        body = {"head": head, "kind": "code", "status": 0, "line": "tests: 4 of 4 passed; PASSED in 20 s", "dirty": False,
+                "main": "x", "main_known": True, "reds": [], "new_reds": [], "shared_reds": []}
+        body.update(fields)
+        folder = self.repo / ".git/gate-results"
+        folder.mkdir(exist_ok=True)
+        (folder / f"{head}.json").write_text(json.dumps(body))
+
+    def check(self, *args):
+        done = subprocess.run([sys.executable, "tools/handover_check.py", *args], cwd=self.repo, env=self.env,
+                              capture_output=True, text=True)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_good_handover_prints_the_done_line(self):
+        self.record(shared_reds=["redhorn_pass_smoke"], reds=["redhorn_pass_smoke"])
+        code, said = self.check("--what=fix the thing", "--left=a look in the editor")
+        self.assertEqual(code, 0, said)
+        sha = self.git("rev-parse", "HEAD")
+        self.assertIn(f"- feat/x (fix the thing): SHA {sha}; gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
+                      "redhorn_pass_smoke. Left: a look in the editor.", said)
+
+    def test_each_refusal(self):
+        code, said = self.check()
+        self.assertEqual(code, 1, said)
+        self.assertIn("no gate record for HEAD", said)
+        self.record(new_reds=["a_smoke"], reds=["a_smoke"])
+        self.assertIn("reds beyond main's: not on main: a_smoke", self.check()[1])
+        self.record(status=1)
+        self.assertIn("did not pass", self.check()[1])
+        self.record(dirty=True)
+        self.assertIn("dirty tree", self.check()[1])
+        self.record(reds=["a_smoke"], main_known=False)
+        self.assertIn("cannot be compared", self.check()[1])
+        self.record()
+        (self.repo / "work.txt").write_text("changed\n")
+        self.assertIn("tracked files are modified", self.check()[1])
+        self.git("checkout", "-q", "--", "work.txt")
+        self.assertEqual(self.check()[0], 0)
+        claims = self.repo / ".git/claims"
+        claims.mkdir()
+        (claims / "feat__x").write_text("# branch: feat/x\nsrc/a.gd\n")
+        self.assertIn("still holds file claims", self.check()[1])
+        claims.joinpath("feat__x").unlink()
+        self.assertEqual(self.check()[0], 0)
+        code, said = subprocess.run([sys.executable, "tools/handover_check.py"], cwd=self.repo,
+                                    env={**self.env, "STORE_CODE": "1"}, capture_output=True, text=True).returncode, ""
+        self.assertEqual(code, 1)
+
+    def test_a_new_script_needs_its_uid_committed(self):
+        (self.repo / "tools/new_tool.gd").write_text("extends Node\n")
+        self.commit("script without .uid")
+        self.record()
+        code, said = self.check("--no-fetch")
+        self.assertEqual(code, 1, said)
+        self.assertIn("git add tools/new_tool.gd.uid", said)
+        (self.repo / "tools/new_tool.gd.uid").write_text("uid://x\n")
+        self.commit("the .uid")
+        self.record()
+        self.assertEqual(self.check("--no-fetch")[0], 0)
+
+    def test_main_ahead_is_refused_and_the_import_must_follow_a_merge_of_assets(self):
+        self.record()
+        self.git("checkout", "-q", "main")
+        for i in range(6):
+            (self.repo / f"m{i}.txt").write_text("m\n")
+            self.commit(f"main {i}")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        code, said = self.check()
+        self.assertEqual(code, 0, said)   # further behind than 5, but the trial merge is clean: no merge and no second gate
+        self.assertIn("6 behind main, merges cleanly", said)
+        code, said = self.check("--max-behind-clean=5")
+        self.assertEqual(code, 1, said)
+        self.assertIn("6 commits ahead", said)
+        self.git("checkout", "-q", "main")
+        (self.repo / "assets").mkdir()
+        (self.repo / "assets/model.glb").write_text("glb\n")
+        self.commit("main adds a model")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        self.git("merge", "-q", "--no-edit", "origin/main")
+        self.record()
+        code, said = self.check()
+        self.assertEqual(code, 1, said)
+        self.assertIn("import is older than the merge", said)
+        (self.repo / ".godot").mkdir()
+        (self.repo / ".godot/imported").mkdir()
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+
+    def test_a_conflict_with_main_is_refused_and_named(self):
+        self.record()
+        self.git("checkout", "-q", "main")
+        (self.repo / "work.txt").write_text("main's own\n")
+        (self.repo / "TODO.md").write_text("main's view\n")
+        self.commit("main touches the same file")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        code, said = self.check()
+        self.assertEqual(code, 1, said)
+        self.assertIn("conflicts with origin/main in work.txt", said)
+
+    def test_a_conflict_the_landing_resolves_by_script_is_no_refusal(self):
+        (self.repo / "TODO.md").write_text("the branch's view\n")
+        self.commit("the generated view")
+        self.record()
+        self.git("checkout", "-q", "main")
+        (self.repo / "TODO.md").write_text("main's view\n")
+        self.commit("main's view")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+
+    def test_a_branch_inside_this_one_and_a_pending_bake_are_said(self):
+        self.git("checkout", "-q", "-b", "fix/doors", "main")
+        (self.repo / "doors.txt").write_text("doors\n")
+        self.commit("doors")
+        self.git("push", "-q", "origin", "fix/doors")
+        self.git("checkout", "-q", "feat/x")
+        self.git("merge", "-q", "--no-edit", "fix/doors")
+        self.record(needs_bake="bake data/world: stale from land", bake_reds=["entrances_smoke"], reds=["entrances_smoke"])
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+        self.assertIn("CONTAINS fix/doors", said)
+        self.assertIn("NEEDS BAKE (bake data/world: stale from land); waiting for the package's bake: entrances_smoke", said)
+
+    def test_a_needs_bake_red_in_a_test_main_lacks_is_the_branchs_own(self):
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests/ways_climb_smoke.gd").write_text("extends SceneTree\n")
+        (self.repo / "tests/ways_climb_smoke.gd.uid").write_text("uid://w\n")
+        self.commit("the branch adds a map-tier smoke")
+        for main_known in (True, False):
+            self.record(needs_bake="bake data/world: stale from land", bake_reds=["ways_climb_smoke"],
+                        reds=["ways_climb_smoke"], new_reds=["ways_climb_smoke"] if main_known else [], main_known=main_known)
+            code, said = self.check("--no-fetch")
+            self.assertEqual(code, 0, said)
+            self.assertNotIn("beyond main's", said)
+            self.assertIn("the branch's own new test(s), red until the bake (main does not have them yet): ways_climb_smoke", said)
+        # without NEEDS BAKE, or for a test main already has, the red is still judged against main
+        self.record(reds=["ways_climb_smoke"], new_reds=["ways_climb_smoke"])
+        self.assertIn("reds beyond main's: not on main: ways_climb_smoke", self.check("--no-fetch")[1])
+        self.record(needs_bake="stale", bake_reds=["other_smoke"], reds=["other_smoke"], main_known=False)
+        self.assertIn("cannot be compared: other_smoke", self.check("--no-fetch")[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

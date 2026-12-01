@@ -1,0 +1,125 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A badger standing on all fours, side view, low wide body, short legs with long claws, coarse grizzled grey fur on the back, black legs, white head with two black stripes over the eyes, small ears, low-poly game animal, muted natural colours, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "dig",
+    "attack_bite"
+   ],
+   "colours": [
+    "grizzled grey",
+    "black",
+    "off-white",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "badger",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A badger is wandering about his business, which only he knows. Two large eyes upon his curious black and white face\nconsider you for a moment and then turn away to more pressing matters.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "A badger",
+     "a badger"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "badger",
+    "room": [
+     "A badger is here, exploring for food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A low, broad-bodied badger with short strong legs and digging claws. It has a coarse grey back and a black-and-white striped face with dark eyes, and it noses the ground for food.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3f87af534dc3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Two large eyes upon his curious black and white face",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text names a black and white face and has the badger foraging. The Rat stand-in has the wrong shape and colours, so it needs a new beast."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:badger",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/badger-model",
+   "sha256": "e6cba83753798148e03b9ff77cda0846487603c58c13e952bc98ca4afdff49ad",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "badger"
+ }
+}

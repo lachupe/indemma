@@ -1,0 +1,146 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short heavy wooden club made from a thick tree branch, bark stripped off, roughly smoothed with knots and knife marks, thicker at the striking end, one end carved into a narrower hand grip, pale brown wood darkened at the grip, about 75 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "pale brown",
+    "dark brown",
+    "grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "ruffian (man)"
+    ],
+    "consider": {
+     "attacking": "awful",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.8,
+    "description": "This short, heavy club is about two and a half feet long. It is little more than part of a thick tree limb which has been crudely finished; the bark has been removed, and one end has been shaped into a hand grip.",
+    "flags": [
+     "Eff vs metal/spirit"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "cudgel",
+    "keywords": [
+     "cudgel",
+     "club",
+     "cweapon"
+    ],
+    "names": [
+     "a cudgel"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 102
+   },
+   "kit": "club",
+   "look": "A short, thick length of tree limb, stripped of its bark and roughly smoothed, wider at the striking end. One end is whittled down into a plain hand grip. Knots and tool marks remain on the pale-brown wood, which is dark and greasy where the hand holds it.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b92f936ee14",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "part of a thick tree limb which has been crudely finished",
+   "shown": "in hand",
+   "size_m": [
+    0.76,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain, crudely finished club of rough wood, so the stock club kit shows it well. The client has no model of its own for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cudgel",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "wild-weapons-cudgel",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6a78-75bb-84a7-4a633bd3b781",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 3417352,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Cudgel.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "wild-weapons-cudgel",
+   "md5": "219b38559c1dfda0934a580ec1020846",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "id": "wild/weapons/cudgel-2",
+   "sha256": "8a844ac62dad5dc50c1d5dea2519f88b6caaa44f5e32ca06500357ba9b69ad7c",
+   "used": false,
+   "why": "made again by mistake (the first was under wild/, not looked for there); the first used"
+  },
+  {
+   "credits": 3,
+   "id": "wild/weapons/cudgel",
+   "model": "nano-banana",
+   "sha256": "51cb549e20dfe3e7d326658bdd4d906c3713137710334a4b85a4314a3e5fa771",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Natural, nothing made by hands: irregular rock, wood, earth, moss, fur, no straight lines. Worn from long use, chipped edges. Object: cudgel, a heavy wooden club. About 0.76 m long. This short, heavy club is about two and a half feet long.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Natural: nothing made by hands: natural rock, wood, earth or a living animal. Materials: natural rock, earth, wood and bark, moss, fur, hide, horn. Colours: grey-brown rock, moss green, bark brown, earth brown, lichen grey-green, muted and matte. natural irregular outlines, weathered layers and cracks, no straight lines. No masonry, no cut blocks, no carving, no tools. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: cudgel, a heavy wooden club. About 0.76 m long. This short, heavy club is about two and a half feet long. It is little more than part of a thick tree limb which has been crudely finished; the bark has been removed, and one end has been shaped into a hand grip. Only this one weapon in the picture, no scabbard.",
+   "quote": "This short, heavy club is about two and a half feet long. It is little more than part of a thick tree limb which has been crudely finished; the bark has been removed, and one end has been shaped into a hand grip.",
+   "source": "MumeDB item 196, Examine (https://mumedb.org/item/a+cudgel/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cudgel"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain cloth breeches laid flat, front view, plain background. Dull violet wool fabric with simple seams. Padded oval patches sewn over both knees in a darker plum cloth. Cloth belt loops around the waistband, no pockets. Straight legs ending at the shin, small homely cut, clean and new.",
+   "category": "clothing",
+   "colours": [
+    "dull violet",
+    "dark plum",
+    "brown thread"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "The cloth is not named; wool is assumed for leg wear meant to keep out the weather."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "festive hobbit (hobbit)",
+     "mr. mugwort (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "violet pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "violet"
+    ],
+    "names": [
+     "a violet pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A simple pair of breeches cut straight to the shin, with extra padded patches sewn over the knees. There are no pockets; a row of cloth belt loops runs around the waistband. Plain seams and homely make, clean and unfaded.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3ebd514211f0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes simple padded breeches with belt loops. Hobbits carry them and they are named violet, so they get a small homely cut. There is no kit for clothing and the client has nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet pair of pants"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "Side view, plain background. A gnarled old broadleaf tree, thick twisted grey-brown trunk with deep cracked bark, heavy low branches curved like grasping arms, roots raised above the ground, a dark knot-hollow in the trunk like a frowning face, dull olive and dark green leaves. Low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sway"
+   ],
+   "colours": [
+    "grey-brown bark",
+    "dark moss green",
+    "dull olive leaves"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 6.0,
+   "input": {
+    "key": "menacing looking tree",
+    "names": [
+     "A menacing looking tree"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A menacing looking tree is here, just waiting for a lost wanderer."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A gnarled old broadleaf tree with a thick, twisted grey-brown trunk, deep fissured bark and heavy low boughs reaching like arms over the path. Its roots stand out of the ground, and a dark knot-hollow in the trunk reads as a frown. It does not walk; it sways and swings its branches.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "53f5587635a0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "just waiting for a lost wanderer",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A malicious tree of the Old Forest's edge waiting for wanderers; the treant tree model already matches the name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:menacing-looking-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "menacing looking tree"
+ }
+}

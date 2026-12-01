@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A knee-length cape of smooth very dark black fabric with a simple clasp at the throat, faint very thin silver lines and small symbols scattered over the cloth, matte finish, laid flat, back view, plain white background",
+   "category": "cloak",
+   "colours": [
+    "deep black",
+    "faint silver grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The length of the cape is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "weight_words": "three pounds"
+    },
+    "description": "This cape is very dark black and appears to be made of some fabric which you cannot identify. You can see faint indications of some markings and symbols on the fabric. They are silvery in colour but they are so thin you cannot see their overall pattern. If there is any meaning in the markings, it is unlikely you can figure it out.",
+    "flags": [
+     "Magic",
+     "+Spell defense"
+    ],
+    "identify": "clothing",
+    "key": "black cape",
+    "keywords": [
+     "cape",
+     "black"
+    ],
+    "names": [
+     "a black cape"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A hip-to-knee length cape of a very dark, smooth, unfamiliar black fabric, fastened at the throat. Very fine, faint silvery lines of markings and symbols are scattered over it, too thin to form a clear pattern. It is fresh and whole.",
+   "material": [
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e14d9e89dd0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are silvery in colour but they are so thin you cannot see their overall pattern",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.7,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives very dark unknown fabric with faint, thin silvery markings, so these are best kept barely visible in the texture. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-cape",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black cape"
+ }
+}

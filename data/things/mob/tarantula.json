@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "guess",
+   "brief": "A large hairy spider with a heavy round body and thick bristly legs, dark brown with rust-brown bands, side view, plain background, low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "dark brown",
+    "rust brown",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "How large the game means it to be is unknown."
+   ],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "tarantula",
+    "names": [
+     "tarantula"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A large, hairy, heavy-bodied spider with thick legs, its body covered in dark brown bristles. Use the pack spider, recoloured hairy brown and scaled to a large but not monstrous size.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d0e41a2a2f4a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Quaternius spider matched by name fits. Only its colour and size need changing to read as a hairy tarantula."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tarantula",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tarantula"
+ }
+}

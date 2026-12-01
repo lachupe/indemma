@@ -1,0 +1,4 @@
+{
+ "_comment": "The elf lands (bake/cover_stage.py, design land-cover-render-2026-11-15 section 4.2 step 5): rooms of these MMapper areas carry the cover map's bloom bit, the flowers' tints at full strength (elsewhere half). The user's list: Lorien, Rivendell, Lindon and the Grey Havens, Eregion (with its city Ost-in-Edhil) and the Woodland Realm. The map has no area named Lindon or the Woodland Realm today (Lindon's rooms are the Grey Havens'); the names stay so a future area of that name takes the bit.",
+ "bloom": ["Lorien", "Rivendell", "the Grey Havens", "Lindon", "Eregion", "Ost-in-Edhil", "the Woodland Realm"]
+}

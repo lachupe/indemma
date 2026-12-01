@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose clump of soft spongy moss, side view, plain background. Made of many tiny star-shaped and snowflake-shaped sprigs packed together. Silver-grey on the surface, deepening to muted soft green in the thick centre. No glow.",
+   "category": "other",
+   "colours": [
+    "silver grey",
+    "pale grey",
+    "muted green"
+   ],
+   "condition": "new",
+   "culture": "lorien",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "A multitude of tiny stars makes up this silvery carpet. This moss, indigenous\nto Lorien, is soft and spongy to the touch. It grows in the shape of stars or\nsnowflakes, all distinct, to match the grey and silver of mellyrn bark. Where\nit grows deep, it attains a shade of green, as if a green light was shining\nthrough a snow blizzard in a twilight hour.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "silvery moss",
+    "keywords": [
+     "moss",
+     "star-shaped",
+     "silvery"
+    ],
+    "names": [
+     "some silvery moss"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small soft, spongy clump of moss made of countless tiny star- or snowflake-shaped sprigs, each distinct. It is silver-grey on top and deepens to a soft green where the clump is thickest.",
+   "material": [
+    "moss"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "037648bf3b78",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It grows in the shape of stars or snowflakes",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The description is precise: star-shaped sprigs, silver and grey, green where it grows deep. It is a plant that is carried in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-moss",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery moss"
+ }
+}

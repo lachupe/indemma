@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "a-hillside-cave-14492411",
+ "space": "space:a-hillside-cave-2",
+ "bundle_hash": "3ea90c07ef54",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A natural cave in a rocky ridge, entered from a wide rock-ledge to the south and running straight north on one level. Past a dry, bone-strewn mouth the light fails, bats hang over a floor of droppings, and a hidden way through the droppings opens into the foetid back of the cave, a cavebear's den full of rotting corpses.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3592023",
+   "name": "A Hillside Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Entering into the cave"
+  },
+  {
+   "key": "mume:11619980",
+   "name": "A Hillside Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you can stand easily in its main cavern"
+  },
+  {
+   "key": "mume:14270144",
+   "name": "A Hillside Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "all remnants of sunlight have disappeared"
+  },
+  {
+   "key": "mume:5356317",
+   "name": "A Foetid Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The back of the cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the back of the cave, which lies straight north",
+   "Moving further into the cave"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3592023",
+   "exit": "south",
+   "to": "A Wide Rock-ledge",
+   "what": "the cave mouth in the hillside onto a ledge"
+  }
+ ],
+ "doubts": [
+  "The first two rooms carry the very same description word for word, both written as the entrance; the drawing should treat the second as the inner part of the main cavern, not as a second mouth.",
+  "No room has a sun flag; under rock rests on the text alone ('The sun cannot penetrate more than a few meters'), so the first room may keep some daylight at its mouth.",
+  "The text gives no slope from the ledge into the cave nor along it; the whole cave is drawn on one level, and a second look should check whether the ridge's ledge lies higher or lower than the cave floor.",
+  "The way into the bear's den is a hidden door named 'droppings' in the bat cave; the drawing should show no open passage there, only a heap of droppings against the north wall."
+ ]
+}

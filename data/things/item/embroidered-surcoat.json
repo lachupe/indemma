@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long heavy sleeved surcoat laid flat, front view, plain background. Thick dark red wool reaching the knees. Narrow bands of fine dull gold embroidery along the hem, the side seams, the neckline and the length of the sleeves. Well kept, slightly aged cloth.",
+   "category": "clothing",
+   "colours": [
+    "deep wine red",
+    "dull gold",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "No colours are given; the red cloth and gold thread are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "six pounds"
+    },
+    "description": "A long and heavy shirt worn on the outside, this article of clothing has the distinctive mark of gentility. Along its borders and seams, and along the sleeves, fine embroidery catches the light.",
+    "identify": "clothing",
+    "key": "embroidered surcoat",
+    "keywords": [
+     "surcoat",
+     "embroidered"
+    ],
+    "names": [
+     "an embroidered surcoat"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A long, heavy, sleeved over-shirt worn outside other garments, reaching to the knee. Bands of fine embroidery run along its borders, seams and sleeves. It is well kept and shows a little age.",
+   "material": [
+    "wool",
+    "thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a09ef569ee9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Along its borders and seams, and along the sleeves, fine embroidery catches the light",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long, heavy outer shirt with fine embroidery along its borders, seams and sleeves, worn about the body. It is clothing with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:embroidered-surcoat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "embroidered surcoat"
+ }
+}

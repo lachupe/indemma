@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small stout man of child height, full body, neutral A-pose, plain background: round ruddy face, curly brown hair, muted burnt orange shirt, brown and fawn striped trousers to the shin, brown leather belt, bare hairy feet, holding a wooden-handled iron shovel, low-poly, muted earthy colours",
+   "build": "stocky",
+   "carries": [
+    "shovel"
+   ],
+   "clips": [
+    "dig",
+    "attack_bash"
+   ],
+   "colours": [
+    "burnt orange",
+    "brown and fawn stripe",
+    "brown leather",
+    "undyed linen"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit farmer",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "He is little, almost like a human child. Though he is stout, you know his hairy feet can move very quickly. He seems\nvery proud of his farm.",
+     "gear": [
+      "a shovel (wielded two-handed)",
+      "an orange shirt (worn on body)",
+      "a striped pair of pants (worn on legs)",
+      "a brown leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "A hobbit farmer",
+     "a hobbit farmer"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A hobbit farmer is here, thinking about seeds and vegetables."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road",
+     "the Old Forest",
+     "the Shire"
+    ]
+   },
+   "look": "A little stout halfling, child-sized, barefoot with quick hairy feet. He wears a muted orange shirt, striped trousers and a brown leather belt, and holds a shovel in both hands. Swap the hunter's bow and gear for the shovel and recolour the clothes. He has a proud, cheerful farmer's bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f368b2effde4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He is little, almost like a human child. Though he is stout, you know his hairy feet",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and gear give the shirt, the striped trousers, the belt and the two-handed shovel. The hobbit body fits as it is."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit farmer"
+ }
+}

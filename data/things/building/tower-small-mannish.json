@@ -1,0 +1,56 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no runes, with empty space all round it. Seen from the front at a three-quarter angle from a little above, the whole object in view from its base to the tip of its roof: a whole small round stone tower of common men, complete and intact, about 8 m wide and 10 m tall including its roof, so only a little taller than it is wide, squat and sturdy, not slim; rough uneven fieldstone in lime mortar, big dressed stones round the door, a slightly battered base; one plain round-arched doorway 1.8 m wide and 3 m high centred on the front face with a closed door of vertical oak planks with black iron straps, and only two small square windows above; a low broad conical roof of dark weathered timber shingles, a little overhanging. Plain country work of Eriador, sturdy and humble, weathered, a little moss and grass at the foot. No figures, no landscape, no plants. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted browns and greys, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, not cartoonish, not glossy. Solid chunky forms. Only this one object in the picture. Even soft light. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Mannish",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the Entrances session with Fable, 2026-11-12 (TW6): a whole small tower outside, on the room's side line, marks the way in (bake/building_fronts.py)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 37); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-12",
+   "why": "replaces the tower-foot pictures 32-34 (a flat-topped ground storey reads as a stump)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:tower-small-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-12",
+   "credits": 15,
+   "job": "ks2-037-tower-small-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ccf6-cf44-7205-b495-ca4b30b6b4cd",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the batch-2 kit-models worker, off-screen Godot stills (storage-notes/kit-models-2026-11-12/batch2-sheet.png)",
+   "bytes": 2797948,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+    "pack": "props"
+   },
+   "job": "ks2-037-tower-small-mannish",
+   "md5": "f0b670e39c1d7522189574e4defaf3d1",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed scaled uniformly by one factor (8.29) so the plank door opening is 3.0 m tall (about 1.6 m wide): tower 7.82 wide x 7.87 tall, never per axis, cut or decimated; origin at the centre of the footprint on the ground, the door faces +Z; no rule uses it yet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,29 @@
+# gdlint (gdtoolkit 4, pinned in tools/requirements-dev.txt), matched to the code as it is (measured 2026-11-27 on
+# 1469 scripts with the defaults: 82k findings, 94% line length, 5% definition order). Rules the whole tree breaks by
+# its own style are relaxed or off; the rest stay as gdtoolkit has them. tools/gdlint.sh runs it; the gate fails only on
+# findings beyond tools/gdlint_baseline.json (tests and gates manual, "gdlint").
+#
+# Off: the definition order (our files group by topic, not by kind), public-method and return counts (static helper
+# modules, early returns).
+disable:
+- class-definitions-order
+- max-public-methods
+- max-returns
+# Our comments and doc lines run long (p90 116, p99 150 columns); 200 catches only the runaway lines.
+max-line-length: 200
+# The longest scripts are near 2500 lines; a new one past that is worth a look.
+max-file-lines: 2500
+function-arguments-number: 10
+# Names: a trailing underscore that dodges a keyword or a member (floor_, range_, diff_) is our style; UPPER_CASE
+# static vars act as constants; a private preload is _Pascal.
+function-argument-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*_?
+function-variable-name: '[a-z][a-z0-9]*(_[a-z0-9]+)*_?'
+loop-variable-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*_?
+class-variable-name: (_?[a-z][a-z0-9]*(_[a-z0-9]+)*_?|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
+load-constant-name: (_?([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
+class-load-variable-name: (_?([A-Z][a-z0-9]*)+|_?[a-z][a-z0-9]*(_[a-z0-9]+)*)
+function-preload-variable-name: _?([A-Z][a-z0-9]*)+
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  native: null

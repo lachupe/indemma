@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Wiry orc tracker, full body, neutral A-pose, plain background. Lean crooked body, long arms, sallow grey-green skin, flat sniffing nose, sharp ears. Dark brown leather jerkin, a grey hooded cowl, cloth-wrapped shins, a quiver on the back. Short horn bow in one hand, long iron knife at the belt. Muted brown and grey, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [
+    "short bow",
+    "quiver",
+    "long knife"
+   ],
+   "clips": [
+    "attack_bow",
+    "crouch",
+    "track"
+   ],
+   "colours": [
+    "dark leather brown",
+    "smoke grey",
+    "sallow grey-green skin",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.45,
+   "input": {
+    "key": "orkish scout",
+    "names": [
+     "An orkish scout"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Bone_Whittler.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "An experienced orkish scout is looking for tracks on the ground."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "Today's bone whittler body, made lean and light: a wiry orc in dark leather and a hooded cowl, with a short bow and quiver and a long knife. He is bent low, sniffing and reading tracks on the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5722373b3e8a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking for tracks on the ground",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An experienced scout looking for tracks wants light gear and a bow, like Kraksh's men. The orc body stays, with the gear changed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-scout",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/orkish-scout-model",
+   "sha256": "111ba7c178eeb062814775bc5235f73952a40c57c36f96c94c393be8a2283dc7",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish scout"
+ }
+}

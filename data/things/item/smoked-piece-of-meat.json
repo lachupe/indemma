@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain oblong slab of smoked meat lying flat, firm dry dark tan outer surface, darker cracked edges, cut end showing reddish-brown grain, no bone, plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "reddish brown",
+    "dull amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of meat",
+    "keywords": [
+     "meat",
+     "smoked"
+    ],
+    "names": [
+     "a smoked piece of meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A plain oblong slab of smoked meat with a firm, dry outside and no bone. The surface is an even dark tan from wood smoke, with darker cracked edges. The cut ends show a reddish-brown grain.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d3abe0f15d39",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.11,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "This is the generic smoked cut with a dark tan surface. It is pack food, so it gets a simple model of its own that can also stand in for the other smoked meats."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of meat"
+ }
+}

@@ -1,0 +1,102 @@
+{
+	"_comment": "Buildings among the Meshy community models the user downloaded on 2026-10-11 (found in manual_downloads/ 2026-10-16, never imported): looks for instance places seen from outside (EntranceModels): two cottages for a house's way in, a stone watchtower for a tower's. Judged headlessly (bounds, triangles, texture colours); no picture was made, so which side each one's door is on is not checked (EntranceModels stands every model with its +Z to the way). The light ones go in as they came, their `tris` above their count; the heavy ones are Meshy's remeshes (the user's yes, 2026-10-16). Room props of the same day are singles-2026-10-11.json. docs/meshy-kits.md, \"Entrances\".",
+	"kit": "entrances-2026-10-11",
+	"culture": "Men outside the Elves' lands and the Shire (EntranceModels.COTTAGE_NOT_REGIONS), as the 2026-10-10 cottages",
+	"dest": "assets/town/meshy-mannish",
+	"piece_prefix": "entrance_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-entrances-2026-10-11",
+		"name": "Meshy community buildings of 2026-10-11: a medieval cottage, a Tudor cottage, a stone watchtower, a residential house, a gabled timber house",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-16",
+		"notes": [
+			"Downloads kept under storage/meshy/community-1011-<name>/download.glb (moved from manual_downloads/, with SOURCE.txt naming the downloaded file). Not API tasks, so the prompts are not recorded; the titles are the downloads' names.",
+			"The residential and the gabled house were remeshed by Meshy first (model.glb and tasks.jsonl in their job folders, 5 credits each; the user's yes 2026-10-16); never decimated in Blender."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Medieval_Cottage",
+			"piece": "medieval_cottage",
+			"what": "two-storey cottage of brown timber and pale plaster under a dark roof (Meshy: \"Medieval Cottage Mode...\")",
+			"tris": 17000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-medieval-cottage/download.glb", "name": "download.glb", "md5": "aea876387d8f8947c22158eb4d4b752d", "time": "2026-10-11T06:19:04Z", "bytes": 4451152},
+			"entrance": {
+				"looks": [
+					"cottage"
+				],
+				"tallest": 8.0
+			}
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tudor_Cottage",
+			"piece": "tudor_cottage",
+			"what": "half-timbered cottage, black beams on white plaster, an ochre thatch or tile roof (Meshy: \"Tudor Cottage\"); Bree-like",
+			"tris": 18000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-tudor-cottage/download.glb", "name": "download.glb", "md5": "25b7931c6537082f86b920f3e5ad80f3", "time": "2026-10-11T06:16:09Z", "bytes": 2917652},
+			"entrance": {
+				"looks": [
+					"cottage"
+				],
+				"tallest": 8.0
+			}
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Stonewatch_Tower",
+			"piece": "stonewatch_tower",
+			"what": "slender square watchtower of mossy grey stone, 0.54 across and 1.9 high in the file (Meshy: \"Stonewatch Tower\")",
+			"tris": 11000,
+			"metallic": 0,
+			"source_file": {"path": "community-1011-stonewatch-tower/download.glb", "name": "download.glb", "md5": "95ae68e9d8c791be7d76446a6aae41a7", "time": "2026-10-11T06:14:18Z", "bytes": 4011504},
+			"entrance": {
+				"looks": [
+					"tower"
+				]
+			}
+		},
+		"4": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Residential_House",
+			"piece": "residential_house",
+			"what": "two-storey medieval house of fieldstone and timber under a dark roof (Meshy: \"A medieval residentia...\"), Meshy's remesh",
+			"tris": 17000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-residential-house/model.glb", "name": "model.glb", "md5": "b352557129e78835e1910fe84134e804", "time": "2026-10-16T14:48:39Z", "bytes": 7003548},
+			"from": {"path": "community-1011-residential-house/download.glb", "name": "download.glb", "md5": "ef605441dd6dca3e08091205eacdc0bd", "time": "2026-10-11T06:19:43Z", "bytes": 3959944},
+			"entrance": {
+				"looks": [
+					"cottage"
+				],
+				"tallest": 8.0
+			}
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Gabled_Timber_House",
+			"piece": "gabled_timber_house",
+			"what": "tall narrow gabled timber house (Meshy: \"Gabled Timber House\"), Meshy's remesh",
+			"tris": 17000,
+			"metallic": 0,
+			"weld": true,
+			"angle": 40,
+			"source_file": {"path": "community-1011-gabled-timber-house/model.glb", "name": "model.glb", "md5": "54bc51879f15a96a49fe3cf304238f25", "time": "2026-10-16T14:49:30Z", "bytes": 8040268},
+			"from": {"path": "community-1011-gabled-timber-house/download.glb", "name": "download.glb", "md5": "22e49791e89d25e682d1b1389a02c950", "time": "2026-10-11T06:14:40Z", "bytes": 6133524},
+			"entrance": {
+				"looks": [
+					"cottage"
+				],
+				"tallest": 8.0
+			}
+		}
+	}
+}

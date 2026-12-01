@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded helmet of four thick hardened brown leather panels joined by heavy visible stitched seams, with extra layered leather. Grey-brown rabbit fur lining shows at the rim. Several hanging leather strips at the back cover the neck and ears. New clean leather. Side view, upright, plain background, simple low-poly.",
+   "category": "helm",
+   "colours": [
+    "brown",
+    "tan",
+    "grey-brown fur"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "trim bounder (hobbit)"
+    ],
+    "consider": {
+     "absorbs": "large",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "poor",
+     "weight_words": "three pounds"
+    },
+    "description": "This durable helmet is moulded from four pieces of thick, hardened leather that have been thoroughly stitched together and reinforced with additional layers. The inside is comfortably lined with rabbit fur. Some strips of leather hang down the back, providing additonal protection for the neck and ears.",
+    "identify": "rigid leather armour",
+    "key": "sturdy, rigid leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "rigid",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy, rigid leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 126
+   },
+   "kit": "",
+   "look": "A rounded helmet moulded from four panels of thick hardened leather, thickly stitched along the seams and layered for strength. A rabbit fur lining shows at the rim. Several leather strips hang down the back to guard the neck and ears. It is new.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e6f418d7986e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Some strips of leather hang down the back, providing additonal protection for the neck and ears.",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.22,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text matches the reinforced leather helmet: four hardened leather pieces, a fur lining and neck strips. Dwarves and hobbits both carry it, so it is common make. There is no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-rigid-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy, rigid leather helmet"
+ }
+}

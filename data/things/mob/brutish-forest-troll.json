@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A huge hunched troll, full body, long arms, thick rough moss-grey hide, heavy brow, small dull eyes, wide mouth, filthy brown hide loincloth, crude tree-branch club, low-poly, plain background.",
+   "build": "huge",
+   "carries": [
+    "tree-branch club"
+   ],
+   "clips": [
+    "attack_smash",
+    "attack_grab"
+   ],
+   "colours": [
+    "moss grey",
+    "dull green-brown",
+    "dirty hide brown"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The current model's pale skin may read lighter than a forest troll should; a mossier grey would suit it better."
+   ],
+   "fit": "keep",
+   "height_m": 3.2,
+   "input": {
+    "key": "brutish forest troll",
+    "names": [
+     "A brutish forest troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Gruff_Pale_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A brutish forest troll is hunting here, looking for some tasty flesh."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Misty Mountains",
+     "the Old East Road",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A huge, hunched troll with long arms and thick, rough, grey-green hide. It has a heavy brow, small dull eyes and a wide mouth. It wears only a filthy hide loincloth and prowls hungrily through the woods.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/midgewaters.md",
+       "git_blob": "a3f5e754bd064fc4dead49f0ace426fb92e9cc2d",
+       "sha": "cdb69216f664"
+      },
+      "painting": {
+       "file": "areas/midgewaters.jpg",
+       "words_sha": "9b49a80290f2"
+      },
+      "zone": "the Midgewaters"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/misty-mountains.md",
+       "git_blob": "6eeaedbf312a329d260ae4d83e69abc34871f1d9",
+       "sha": "726b2a136f0b"
+      },
+      "painting": {
+       "file": "areas/misty-mountains.jpg",
+       "words_sha": "5962e469c01c"
+      },
+      "zone": "the Misty Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c88d2f9fe95e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0044",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hunting here, looking for some tasty flesh",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "A name match to the client's troll model, which fits a brutish troll of the woods."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brutish-forest-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brutish forest troll"
+ }
+}

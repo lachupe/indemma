@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lump of lean raw red meat clinging to a thin piece of off-white bone, almost no fat, a drop of dark dried blood on the bone, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dull red",
+    "dark brownish red",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small bit of bright red raw meat clinging to the bone has almost no visible fat. A drip of dark red blood has already dried on a bone.",
+    "identify": "food",
+    "key": "bit of raw frog meat",
+    "keywords": [
+     "meat",
+     "bit",
+     "raw",
+     "frog-meat"
+    ],
+    "names": [
+     "a bit of raw frog meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small lump of lean raw red meat clinging to a bit of bone, with almost no fat. A drop of dark dried blood marks the bone.",
+   "material": [
+    "meat",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6265ea926744",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small bit of bright red raw meat clinging to the bone",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small bit of bright red raw meat on the bone with dried blood. It is food that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bit-of-raw-frog-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bit of raw frog meat"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "prompt": "pr-1",
+ "place": "ghastly-webbed-tunnel-12397136",
+ "space": "space:ghastly-webbed-tunnel",
+ "bundle_hash": "023694f1067a",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Spider tunnels under Mirkwood. A hidden way down through the roots of the forest floor leads into a narrow, webbed tunnel cleared between the roots of great trees, which zigzags east past a dried-up spring and on north to a collapsed tunnel mouth whose slope climbs back up to a forest glade. Under a hidden boulder at the spring a vast pit cave, its top closed by one immense web, holds the spiders' bloody lair and a narrow burrow strewn with the remains of their victims.",
+ "kind": "spider tunnels",
+ "rooms": [
+  {
+   "key": "mume:12990674",
+   "name": "Ghastly Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "creating a treacherous underground path"
+  },
+  {
+   "key": "mume:3809343",
+   "name": "Exhausted Underground Spring",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "which are mainly what holds the ceiling"
+  },
+  {
+   "key": "mume:15863739",
+   "name": "Ghastly Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "create a twisting tunnel"
+  },
+  {
+   "key": "mume:15516631",
+   "name": "Pit Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "covers the entire upper body of the cave"
+  },
+  {
+   "key": "mume:6448865",
+   "name": "Collapsed Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A tunnel opening has collapsed"
+  },
+  {
+   "key": "mume:1153063",
+   "name": "Lair of Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Immense cobwebs drape the ceiling of the cavern."
+  },
+  {
+   "key": "mume:11417585",
+   "name": "Secluded Burrow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cave ends in a narrow hollow"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15516631",
+   "exit": "up",
+   "to": "mume:3809343",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A tiny stream of water pours through the opening"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A tiny stream of water pours through the opening",
+   "leads upwards, into the ground level of Mirkwood",
+   "creating a treacherous underground path"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12990674",
+   "exit": "up",
+   "to": "Expanding Shadows",
+   "what": "a hidden way up through the roots to the forest floor"
+  },
+  {
+   "room": "mume:6448865",
+   "exit": "up",
+   "to": "Forest Glade",
+   "what": "a slope lined with fallen trunks climbing out of the collapsed tunnel mouth to the glade"
+  }
+ ],
+ "doubts": [
+  "Level 0 is the tunnel the place is entered by, which itself lies under the forest floor: the whole place is below the forest, the pit cave and its side rooms a storey further down.",
+  "The way from the collapsed tunnel up to the Forest Glade is a walked slope ('A slope lined by fallen trunks'), not a shaft, but it leaves the place, so it is only an opening here; the client should draw it along the ground, and no text gives its side.",
+  "The pit cave lies under the spring because the spring's water pours through the hole in the web at the top of the cave; MMapper's sheet draws it two cells south-west of the spring.",
+  "The spring, the pit cave, the lair and the burrow carry no light or sun flag while the tunnels round them are DARK and NO_SUNDEATH; nothing in their text suggests light, so the missing flags look like gaps in the map."
+ ]
+}

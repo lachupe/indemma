@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small wooden cask standing upright, side view, plain background. Coarse, aged grey-brown oak staves with gently bulging sides. Three dull black iron hoops: one at the top, one at the middle, one at the bottom. Flat round lid, rough grain, worn.",
+   "category": "container",
+   "colours": [
+    "weathered grey-brown",
+    "dark oak brown",
+    "dull black iron"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Whether a figure would carry it on its back or keep it in the pack is unclear."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "nine pounds"
+    },
+    "description": "The wood of the barrel is coarse and aged. Three hoops of iron, one in the middle and one placed around each top and bottom hold it together.",
+    "flags": [
+     "976 water"
+    ],
+    "identify": "drink container",
+    "key": "oak barrel",
+    "keywords": [
+     "barrel",
+     "oak"
+    ],
+    "names": [
+     "an oak barrel"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 388
+   },
+   "kit": "",
+   "look": "A small cask of coarse, aged oak staves with bulging sides. It is held by three iron hoops: one around the top, one around the middle and one around the bottom. The wood is greyed and rough.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "12e47ab66d97",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Three hoops of iron, one in the middle and one placed around each top and bottom",
+   "shown": "on back",
+   "size_m": [
+    0.5,
+    0.35,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text names the coarse aged oak and the three iron hoops and where they sit. A weight of about 4 kg suggests a small cask that could be carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:oak-barrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "oak barrel"
+ }
+}

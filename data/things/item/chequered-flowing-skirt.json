@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long ankle-length linen skirt standing on a plain background, side view. Full and loosely flowing from a gathered waistband. Checked pattern of oatmeal and faded blue squares, with a simple stitched brown band along the hem. Plain, clean and homely.",
+   "category": "clothing",
+   "colours": [
+    "oatmeal",
+    "faded blue",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours of the checks are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "chequered flowing skirt",
+    "keywords": [
+     "skirt",
+     "chequered"
+    ],
+    "names": [
+     "a chequered flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, flowing linen skirt in a chequered pattern that falls to the ankles. The hem is finished with simple sewn decoration. It is fresh, clean and well made.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa920b94f651",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.55,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long, flowing linen skirt with a decorated hem, and the name adds the chequered pattern."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered flowing skirt"
+ }
+}

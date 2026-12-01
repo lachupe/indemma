@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A giant rose thorn the length of a short sword lying flat, side view, plain background. Broad flat base curving and tapering to a very long needle point. Smooth hard reddish-brown wood with fine grain. The tip is stained dark green. Single solid piece, no handle.",
+   "category": "weapon",
+   "colours": [
+    "reddish brown",
+    "dark wood brown",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "poor",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "good",
+     "material": [
+      "wood"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "The thorn is very much like the thorn of a rose, with only a slight difference in size: it is big as a short sword and, in fact, feels quite comfortable in one's hand. Its point is immensely sharp, and a green liquid slowly drips from it. Since it is not made of iron, it is also rustproof.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood piercing weapon",
+    "key": "sharp thorn",
+    "keywords": [
+     "thorn",
+     "sharp",
+     "pweapon"
+    ],
+    "names": [
+     "a sharp thorn"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 58
+   },
+   "kit": "pierce",
+   "look": "A rose thorn the size of a short sword: a broad, curved base narrowing to a long, needle-sharp point. It is all one piece of hard reddish-brown wood with no hilt. The tip is stained dark green where its liquid drips.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5be55dd3e00d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The thorn is very much like the thorn of a rose",
+   "shown": "in hand",
+   "size_m": [
+    0.55,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a rose-shaped thorn as big as a short sword and made of wood. The dripping liquid is shown only as a green stain, since effects are left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sharp-thorn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sharp thorn"
+ }
+}

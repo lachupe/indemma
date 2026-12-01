@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth oval pendant of deep red copper-like metal with faint shallow engraved marks, hanging on a fine pale silver chain. Laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "deep copper red",
+    "pale silver"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The metal and the shape of the pendant are not named.",
+    "Size_m gives the hanging length of the chain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "The amulet is forged from a vibrant red metal, its surface smooth but marked with faint, ancient runes that catch the light. It feels unnaturally warm to the touch, as though alive with hidden power. Suspended from a silver chain that gleams as if untouched by time, the amulet radiates an aura both unsettling and compelling, drawing the eye.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Eff vs fire",
+     "Saving Spell +10"
+    ],
+    "identify": "object",
+    "key": "bright red amulet",
+    "keywords": [
+     "amulet",
+     "red"
+    ],
+    "names": [
+     "a bright red amulet"
+    ],
+    "now": {},
+    "weight": 63
+   },
+   "kit": "",
+   "look": "A smooth oval pendant of reddish metal, faintly engraved with old worn marks, hung on a fine silver chain. The runes are cut shallow and do not glow. The pendant is plain and old, and the chain is unblemished.",
+   "material": [
+    "copper",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a5975a690cf4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "forged from a vibrant red metal",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a red metal amulet with faint ancient runes on a silver chain. The warmth and the aura are magic effects the client adds itself, so they are not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bright-red-amulet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bright red amulet"
+ }
+}

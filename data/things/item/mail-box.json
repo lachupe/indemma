@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain wooden pigeonhole letter box standing upright, front view, plain background. Dark brown plank frame divided into a grid of small square open slots, many slots crammed with folded yellowed paper letters. Worn wood.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "yellowed parchment"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not describe the box's own shape or material."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "You see a mailbox which has tons of old useless mail in other peoples slots. You wish they would read their mail and throw away the useless messages so that you would have room to leave them a note.",
+    "key": "mail box",
+    "keywords": [
+     "mailbox"
+    ],
+    "names": [
+     "a mail box"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A wooden box of pigeonhole slots, a grid of small open compartments stuffed with folded old letters and papers. It has a plain plank frame and is worn with use.",
+   "material": [
+    "wood",
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "060902772ec1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tons of old useless mail in other peoples slots",
+   "shown": "not shown",
+   "size_m": [
+    0.8,
+    0.3,
+    0.8
+   ],
+   "v": "iw-1",
+   "why": "The text mentions slots crammed with old mail, which suggests a pigeonhole box. It is a fixed object, so it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mail-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mail box"
+ }
+}

@@ -1,0 +1,292 @@
+// The Worker's rules over a local D1 (test/d1_sqlite.js): tokens, idempotent uploads, limits, export, done, blocking.
+//   node --test test/*.test.js
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import worker, { MAX_BATCH, MAX_PICTURE } from "../src/index.js";
+import { LocalD1 } from "./d1_sqlite.js";
+import { MemoryR2 } from "./r2_memory.js";
+
+const BASE = "http://worker.test";
+
+function freshEnv(extra = {}) {
+  return { DB: new LocalD1(), PICTURES: new MemoryR2(), TOKEN_SECRET: "secret", ADMIN_TOKEN: "admin", MAX_PER_HOUR: "60", MAX_PER_DAY: "300",
+    MAX_REGISTER_PER_DAY: "5", MAX_INSTALLS_PER_DAY: "200", MAX_RECORDS_PER_DAY: "5000", ...extra };
+}
+
+async function call(env, method, path, { body, token, ip = "10.0.0.1" } = {}) {
+  const headers = { "content-type": "application/json", "cf-connecting-ip": ip };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const response = await worker.fetch(new Request(BASE + path,
+    { method, headers, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) }), env);
+  return { status: response.status, body: await response.json() };
+}
+
+async function register(env, ip) {
+  const { status, body } = await call(env, "POST", "/v1/register", { body: { client_version: "0.9.0" }, ip });
+  assert.equal(status, 200);
+  return `${body.install_id}.${body.token}`;
+}
+
+let counter = 0;
+function request(text = "Move this room closer to the gate") {
+  const id = (++counter).toString(16).padStart(32, "0");
+  return { id, kind: "request", created_at: "2026-11-06T10:00:00Z", character: "Idwar", client_version: "0.9.0",
+    map_sha256: "a".repeat(64), world_key: "w-123", payload: { schema_version: 1, request_id: id, description: text } };
+}
+
+function update(text) {  // a play update (FEAT.417) carrying `text`
+  return { id: (++counter).toString(16).padStart(32, "0"), kind: "update", created_at: "2026-11-06T10:00:00Z",
+    payload: { store: "mobs", key: "an orc", entry: { sources: { examined: { reply: text } } } } };
+}
+
+test("an install registers and uploads; a retry of the same batch is a no-op", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const records = [request(), update("A big orc.")];
+  const first = await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.equal(first.status, 200);
+  assert.deepEqual(first.body.accepted, records.map((r) => r.id));
+  const again = await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.deepEqual(again.body.accepted, []);
+  assert.deepEqual(again.body.duplicate, records.map((r) => r.id));
+});
+
+test("the same text under a new id from one install is a duplicate", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  await call(env, "POST", "/v1/records", { body: { records: [update("Same words.")] }, token });
+  const second = await call(env, "POST", "/v1/records", { body: { records: [update("Same words.")] }, token });
+  assert.equal(second.body.duplicate.length, 1);
+});
+
+test("uploads need a valid install token", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const [id] = token.split(".");
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: [request()] } })).status, 401);
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: [request()] }, token: `${id}.${"0".repeat(64)}` })).status, 401);
+  const stranger = "f".repeat(32);
+  const forged = (await import("../src/index.js")).installToken("secret", stranger);
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: [request()] }, token: `${stranger}.${await forged}` })).status, 401);
+});
+
+test("bad records are rejected one by one, the rest still count", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const spam = update("buy gold " + "http://x.example ".repeat(4));
+  const noText = request("   ");
+  const wrongKind = { ...update("x"), kind: "tell" };
+  const badName = { ...update("y"), character: "Idwar the Great" };
+  const good = request();
+  const result = await call(env, "POST", "/v1/records", { body: { records: [spam, noText, wrongKind, badName, good] }, token });
+  assert.deepEqual(result.body.accepted, [good.id]);
+  assert.deepEqual(result.body.rejected.map((r) => r.reason),
+    ["too many links", "a request needs a description of 1-4096 characters", "unknown kind", "character must be a plain name"]);
+});
+
+test("an update needs a known store, a key of 1-512 characters and an object entry", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const bad = (payload) => ({ ...update("x"), payload });
+  const good = update("fine");
+  const records = [bad({ store: "rooms", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
+    bad({ store: "items", key: "k".repeat(513), entry: {} }), bad({ store: "exits", key: "mume:1", entry: [] }),
+    bad({ store: "exits", key: "mume:1" }), { ...update("x"), kind: "examine" }, good];
+  const result = await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.deepEqual(result.body.accepted, [good.id]);
+  assert.deepEqual(result.body.rejected.map((r) => r.reason), [
+    "an update's store must be items, exits or mobs", "an update's key must be a string of 1-512 characters",
+    "an update's key must be a string of 1-512 characters", "an update's entry must be an object",
+    "an update's entry must be an object", "unknown kind"]);
+});
+
+test("size caps: batch length, body bytes, payload bytes", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const many = Array.from({ length: MAX_BATCH + 1 }, () => update(String(Math.random())));
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: many }, token })).status, 413);
+  const huge = JSON.stringify({ records: [update("z".repeat(300 * 1024))] });
+  assert.equal((await call(env, "POST", "/v1/records", { body: huge, token })).status, 400);
+  const big = await call(env, "POST", "/v1/records", { body: { records: [update("z".repeat(20 * 1024))] }, token });
+  assert.equal(big.body.rejected[0].reason, "payload too large");
+});
+
+test("rate limit: records past the hour's allowance are refused with retry", async () => {
+  const env = freshEnv({ MAX_PER_HOUR: "3" });
+  const token = await register(env);
+  const records = Array.from({ length: 5 }, (_, i) => update(`words ${i}`));
+  const result = await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.equal(result.status, 429);
+  assert.equal(result.body.accepted.length, 3);
+  assert.ok(result.body.rejected.every((r) => r.reason === "rate limit" && r.retry));
+});
+
+test("registration is limited per address and day", async () => {
+  const env = freshEnv({ MAX_REGISTER_PER_DAY: "2" });
+  await register(env, "1.2.3.4");
+  await register(env, "1.2.3.4");
+  assert.equal((await call(env, "POST", "/v1/register", { body: {}, ip: "1.2.3.4" })).status, 429);
+  await register(env, "5.6.7.8");
+  const stored = await env.DB.prepare("SELECT ip_hash FROM registrations").all();
+  assert.ok(stored.results.every((row) => !row.ip_hash.includes("1.2.3.4")));
+});
+
+test("new installs are capped per day over all addresses", async () => {
+  const env = freshEnv({ MAX_INSTALLS_PER_DAY: "2" });
+  await register(env, "1.1.1.1");
+  await register(env, "2.2.2.2");
+  assert.equal((await call(env, "POST", "/v1/register", { body: {}, ip: "3.3.3.3" })).status, 429);
+});
+
+test("records are capped per day over all installs", async () => {
+  const env = freshEnv({ MAX_RECORDS_PER_DAY: "3" });
+  const first = await register(env, "1.1.1.1");
+  const second = await register(env, "2.2.2.2");
+  await call(env, "POST", "/v1/records", { body: { records: [update("a"), update("b")] }, token: first });
+  const result = await call(env, "POST", "/v1/records", { body: { records: [update("c"), update("d")] }, token: second });
+  assert.equal(result.status, 429);
+  assert.equal(result.body.accepted.length, 1);
+  assert.equal(result.body.rejected[0].reason, "rate limit");
+});
+
+test("export pages by cursor and needs the admin token", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const records = [request(), update("one"), update("two")];
+  await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.equal((await call(env, "GET", "/v1/export")).status, 401);
+  assert.equal((await call(env, "GET", "/v1/export", { token: "wrong" })).status, 401);
+  const page = await call(env, "GET", "/v1/export?after=0&limit=2", { token: "admin" });
+  assert.deepEqual(page.body.records.map((r) => r.id), records.slice(0, 2).map((r) => r.id));
+  assert.equal(page.body.records[0].payload.description, records[0].payload.description);
+  assert.equal(page.body.records[0].character, "Idwar");
+  const rest = await call(env, "GET", `/v1/export?after=${page.body.next_after}`, { token: "admin" });
+  assert.deepEqual(rest.body.records.map((r) => r.id), [records[2].id]);
+  const done = await call(env, "GET", `/v1/export?after=${rest.body.next_after}`, { token: "admin" });
+  assert.deepEqual(done.body, { records: [], next_after: rest.body.next_after });
+});
+
+test("done deletes filed records: export never serves them again, a retry is a no-op, the admin token is needed", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const records = [request("first"), request("second"), update("An orc.")];
+  await call(env, "POST", "/v1/records", { body: { records }, token });
+  const body = { ids: [records[0].id, records[2].id] };
+  assert.equal((await call(env, "POST", "/v1/admin/done", { body, token })).status, 401);
+  const gone = await call(env, "POST", "/v1/admin/done", { body, token: "admin" });
+  assert.equal(gone.status, 200);
+  assert.deepEqual(gone.body.deleted.sort(), body.ids.sort());
+  const left = await call(env, "GET", "/v1/export?after=0", { token: "admin" });
+  assert.deepEqual(left.body.records.map((r) => r.id), [records[1].id]);
+  const again = await call(env, "POST", "/v1/admin/done", { body, token: "admin" });
+  assert.deepEqual([again.body.deleted, again.body.missing.sort()], [[], body.ids.sort()]);
+  assert.equal((await call(env, "POST", "/v1/admin/done", { body: { ids: ["nope"] }, token: "admin" })).status, 400);
+  assert.equal((await call(env, "POST", "/v1/admin/done", { body: { ids: [] }, token: "admin" })).status, 400);
+});
+
+test("an update already taken, from any install, is never stored again (FEAT.417)", async () => {
+  const env = freshEnv();
+  const first = await register(env, "10.0.0.1");
+  const second = await register(env, "10.0.0.2");
+  const known = update("A grey wolf.");
+  await call(env, "POST", "/v1/records", { body: { records: [known] }, token: first });
+  await call(env, "POST", "/v1/admin/done", { body: { ids: [known.id] }, token: "admin" });
+  const again = await call(env, "POST", "/v1/records", { body: { records: [known] }, token: second });
+  assert.deepEqual([again.body.accepted, again.body.duplicate], [[], [known.id]]);
+  const left = await call(env, "GET", "/v1/export?after=0", { token: "admin" });
+  assert.deepEqual(left.body.records, []);
+  // A request is not remembered that way: only updates are.
+  const asked = request("a request");
+  await call(env, "POST", "/v1/records", { body: { records: [asked] }, token: first });
+  await call(env, "POST", "/v1/admin/done", { body: { ids: [asked.id] }, token: "admin" });
+  const resent = await call(env, "POST", "/v1/records", { body: { records: [asked] }, token: first });
+  assert.deepEqual(resent.body.accepted, [asked.id]);
+});
+
+test("a blocked install can no longer upload", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const [id] = token.split(".");
+  assert.equal((await call(env, "POST", "/v1/admin/block", { body: { install_id: id }, token: "admin" })).status, 200);
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: [request()] }, token })).status, 403);
+});
+
+// FEAT.363: one picture of the player's view per request, from the install that sent the request, deleted with it.
+function webp(size) {
+  const bytes = new Uint8Array(size);
+  bytes.set(new TextEncoder().encode("RIFF"), 0);
+  bytes.set(new TextEncoder().encode("WEBP"), 8);
+  return bytes;
+}
+
+async function putPicture(env, id, bytes, token) {
+  const headers = { "content-type": "image/webp", "cf-connecting-ip": "10.0.0.1" };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const response = await worker.fetch(new Request(`${BASE}/v1/pictures/${id}`, { method: "PUT", headers, body: bytes }), env);
+  return { status: response.status, body: await response.json() };
+}
+
+test("a request's picture: uploaded by its install, exported as its size, fetched by admin, deleted with the record", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  const records = [request("look at this wall"), request("and this one")];
+  await call(env, "POST", "/v1/records", { body: { records }, token });
+  const picture = webp(200 * 1024);
+  const put = await putPicture(env, records[0].id, picture, token);
+  assert.equal(put.status, 200);
+  assert.equal(put.body.bytes, picture.length);
+  assert.equal((await putPicture(env, records[0].id, picture, token)).body.duplicate, true);
+  const page = await call(env, "GET", "/v1/export?after=0", { token: "admin" });
+  assert.deepEqual(page.body.records.map((r) => r.picture), [picture.length, 0]);
+  const path = `/v1/admin/pictures/${records[0].id}`;
+  assert.equal((await worker.fetch(new Request(BASE + path), env)).status, 401);
+  const got = await worker.fetch(new Request(BASE + path, { headers: { authorization: "Bearer admin" } }), env);
+  assert.equal(got.status, 200);
+  assert.equal((await got.arrayBuffer()).byteLength, picture.length);
+  await call(env, "POST", "/v1/admin/done", { body: { ids: [records[0].id] }, token: "admin" });
+  assert.equal(env.PICTURES.objects.size, 0);
+  const gone = await worker.fetch(new Request(BASE + path, { headers: { authorization: "Bearer admin" } }), env);
+  assert.equal(gone.status, 404);
+});
+
+test("pictures: size cap on that route only, WebP only, only for the install's own request", async () => {
+  const env = freshEnv();
+  const token = await register(env, "1.1.1.1");
+  const other = await register(env, "2.2.2.2");
+  const mine = request("my request");
+  const find = update("an orc");
+  await call(env, "POST", "/v1/records", { body: { records: [mine, find] }, token });
+  assert.equal((await putPicture(env, mine.id, webp(64))).status, 401);
+  assert.equal((await putPicture(env, mine.id, webp(MAX_PICTURE + 1), token)).status, 413);
+  assert.equal((await putPicture(env, mine.id, new Uint8Array(64), token)).status, 415);
+  assert.equal((await putPicture(env, mine.id, webp(64), other)).status, 404);
+  assert.equal((await putPicture(env, find.id, webp(64), token)).status, 404);
+  assert.equal((await putPicture(env, "f".repeat(32), webp(64), token)).status, 404);
+  assert.equal((await putPicture(env, mine.id, webp(MAX_PICTURE), token)).status, 200);
+  // The records route keeps its own cap: a picture-sized JSON body is still refused there.
+  const huge = JSON.stringify({ records: [update("z".repeat(600 * 1024))] });
+  assert.equal((await call(env, "POST", "/v1/records", { body: huge, token })).status, 400);
+  assert.equal(env.PICTURES.objects.size, 1);
+});
+
+test("pictures: total-size cap and daily cap refuse the picture with 507, never the record", async () => {
+  const env = freshEnv({ MAX_PICTURE_BYTES: String(300 * 1024), MAX_PICTURES_PER_DAY: "3" });
+  const token = await register(env);
+  const records = [request("a"), request("b"), request("c")];
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records }, token })).status, 200);
+  assert.equal((await putPicture(env, records[0].id, webp(200 * 1024), token)).status, 200);
+  assert.equal((await putPicture(env, records[1].id, webp(200 * 1024), token)).status, 507);
+  assert.equal((await putPicture(env, records[1].id, webp(100 * 1024), token)).status, 200);
+  // Space freed by done is usable again; records stay accepted at the cap.
+  assert.equal((await call(env, "POST", "/v1/records", { body: { records: [request("d")] }, token })).status, 200);
+  assert.equal(env.PICTURES.objects.size, 2);
+
+  const day = freshEnv({ MAX_PICTURES_PER_DAY: "2" });
+  const t = await register(day);
+  const rs = [request("1"), request("2"), request("3")];
+  await call(day, "POST", "/v1/records", { body: { records: rs }, token: t });
+  assert.equal((await putPicture(day, rs[0].id, webp(64), t)).status, 200);
+  assert.equal((await putPicture(day, rs[1].id, webp(64), t)).status, 200);
+  assert.equal((await putPicture(day, rs[2].id, webp(64), t)).status, 507);
+  assert.equal((await call(day, "POST", "/v1/records", { body: { records: [request("4")] }, token: t })).status, 200);
+});

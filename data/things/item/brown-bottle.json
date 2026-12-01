@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small round-bodied bottle with a short narrow neck and a cork stopper, standing upright, side view, plain background. Dark amber brown glass with thick syrup visible inside. Plain cork in the neck, no label.",
+   "category": "other",
+   "colours": [
+    "dark amber brown",
+    "dull cork tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the bottle is glass or glazed clay."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The liquid inside the bottle is thick, kind of like syrup. Smells nice though.",
+    "flags": [
+     "Antidote"
+    ],
+    "identify": "potion",
+    "key": "brown bottle",
+    "keywords": [
+     "bottle",
+     "brown",
+     "medicine",
+     "antidote"
+    ],
+    "names": [
+     "a brown bottle"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small stoppered bottle with a round body and a short narrow neck, holding a thick syrupy medicine. The brown colour comes from the vessel itself. A plain cork closes the neck.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e4e3cc52a37a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a brown bottle",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The name gives a brown bottle and the text a thick syrup, which marks it as an antidote potion that stays in the pack. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown bottle"
+ }
+}

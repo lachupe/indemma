@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of stiff leather boots standing upright, side view, plain background. Thick hardened dark brown leather, mid-calf height, heavy flat soles, plain stitched seams, rigid shafts. Scuffed toes and heels, no decoration.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "black-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The height of the boots is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)",
+     "bree cityguard (man)",
+     "dwarven miner (dwarf)",
+     "dwarven sergeant (dwarf)",
+     "dwarven smith (dwarf)",
+     "dwarven steward (dwarf)",
+     "elven craftsman (elf)",
+     "elven farmer (elf)"
+    ],
+    "description": "These boots are constructed from exceptionally tough leather, providing excellent durability and protection. They are ideal for harsh terrains.",
+    "key": "sturdy pair of rigid leather boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "rigid",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of rigid leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Stiff boots of thick, hardened leather with heavy soles, made for rough ground. Plain stitched seams and a firm shaft to mid-calf. Scuffed at the toes and heels.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a00a9bc4f9e7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "constructed from exceptionally tough leather",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.38
+   ],
+   "v": "iw-1",
+   "why": "The text only says the boots are of exceptionally tough leather for harsh terrain. Carriers range from Bree guards to dwarves and elves, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-rigid-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of rigid leather boots"
+ }
+}

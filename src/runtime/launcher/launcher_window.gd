@@ -1,0 +1,156 @@
+class_name LauncherWindow
+extends Control
+
+# The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn): one line saying what it does
+# (checking, downloading N of M with the bytes, installing, starting), a progress bar, the last log lines, and the
+# buttons the step allows: Play once installed, Retry after a failure, Offline start when the remote cannot be reached
+# (or a download broke) but a whole install is there, Go back to <release> while the release before the last update
+# is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
+# automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
+# away on start"). The steps are LauncherRun's; the look is the project's theme.
+
+const WINDOW_SIZE := Vector2i(560, 300)
+const LOG_LINES: int = 4
+
+## Starts the check when the window is ready (off in tests, which set `run` and call check themselves).
+@export var auto_start: bool = true
+
+var run: LauncherRun = null
+var status: Label = null
+var bar: ProgressBar = null
+var details: Label = null
+var play_button: Button = null
+var retry_button: Button = null
+var offline_button: Button = null
+var back_button: Button = null
+var update_button: Button = null
+var automatic_box: CheckBox = null
+
+
+func _ready() -> void:
+	if run == null:
+		run = LauncherRun.new(LauncherInstaller.install_root())
+	run.quit = func() -> void: get_tree().quit()
+	run.changed.connect(show_step)
+	_build()
+	if not DisplayServer.get_name() == "headless":
+		var window: Window = get_window()
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+		window.title = "Indemma launcher"
+		window.min_size = WINDOW_SIZE
+		window.size = WINDOW_SIZE
+	show_step()
+	if auto_start:
+		run.check()
+
+
+func _process(_delta: float) -> void:
+	if run != null and run.step in [LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING]:
+		show_step()
+
+
+## Says the step and shows the buttons it allows.
+func show_step() -> void:
+	if status == null:
+		return
+	status.text = step_text()
+	bar.visible = run.step in [LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING, LauncherRun.Step.SWITCHING]
+	bar.max_value = maxi(1, run.bytes_total)
+	bar.value = run.bytes_done()
+	var lines: PackedStringArray = run.installer.said.slice(-LOG_LINES)
+	details.text = run.problem if run.step in [LauncherRun.Step.FAILED, LauncherRun.Step.RETRYING] \
+		else "\n".join(lines)
+	play_button.visible = run.step == LauncherRun.Step.READY \
+		or (run.step == LauncherRun.Step.AVAILABLE and run.can_start_offline())
+	update_button.visible = run.step == LauncherRun.Step.AVAILABLE
+	retry_button.visible = run.step == LauncherRun.Step.FAILED
+	offline_button.visible = run.step == LauncherRun.Step.FAILED and run.can_start_offline()
+	var previous: String = run.installer.previous_release() \
+		if run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED] else ""
+	back_button.visible = not previous.is_empty()
+	back_button.text = "Go back to %s" % previous
+
+
+## The one line for the step.
+func step_text() -> String:
+	match run.step:
+		LauncherRun.Step.CHECKING:
+			return "Checking for updates…"
+		LauncherRun.Step.FETCHING:
+			return "Downloading %d of %d: %s of %s" % [run.fetch_index + 1, run.fetch_count,
+				String.humanize_size(run.bytes_done()), String.humanize_size(run.bytes_total)]
+		LauncherRun.Step.VERIFYING:
+			return "Checking %s…" % run.verifying_file.get_file()
+		LauncherRun.Step.RETRYING:
+			return "The download broke; trying once more in %d s…" % ceili(run.retry_after_s)
+		LauncherRun.Step.SWITCHING:
+			return "Installing…"
+		LauncherRun.Step.AVAILABLE:
+			return "Update available: %s, %s." % [run.available_release, String.humanize_size(run.available_bytes)]
+		LauncherRun.Step.READY:
+			return "Release %s is installed." % run.release if not run.release.is_empty() else "Installed."
+		LauncherRun.Step.RESTARTING:
+			return "The launcher was updated; starting it again…"
+		LauncherRun.Step.STARTING:
+			return "Starting the game…"
+		LauncherRun.Step.FAILED:
+			return "The update server cannot be reached." if run.offline else "The update did not go through."
+	return ""
+
+
+func _build() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(panel)
+	var margin := MarginContainer.new()
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 16)
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	var title := Label.new()
+	title.text = "Indemma"
+	title.add_theme_font_size_override("font_size", 22)
+	column.add_child(title)
+	status = Label.new()
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(status)
+	bar = ProgressBar.new()
+	bar.show_percentage = false
+	column.add_child(bar)
+	details = Label.new()
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details.modulate = Color(1, 1, 1, 0.7)
+	column.add_child(details)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	column.add_child(buttons)
+	automatic_box = CheckBox.new()
+	automatic_box.text = "Update automatically"
+	automatic_box.button_pressed = run.automatic
+	automatic_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	automatic_box.toggled.connect(_on_automatic)
+	buttons.add_child(automatic_box)
+	back_button = _button(buttons, "Go back", run.go_back)
+	offline_button = _button(buttons, "Offline start", run.play)
+	retry_button = _button(buttons, "Retry", run.check)
+	update_button = _button(buttons, "Update", run.update)
+	play_button = _button(buttons, "Play", run.play)
+
+
+func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(110, 0)
+	button.pressed.connect(func() -> void: action.call())
+	row.add_child(button)
+	return button
+
+
+func _on_automatic(on: bool) -> void:
+	run.set_automatic(on)
+	if on and run.step == LauncherRun.Step.AVAILABLE:
+		run.update()

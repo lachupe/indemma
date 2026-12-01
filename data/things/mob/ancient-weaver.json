@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A very old tall slender elf man in a long plain grey robe over undyed linen, long silver-white hair, slightly stooped, holding a length of woven slate-blue cloth in both hands, neutral A-pose, low-poly, plain background",
+   "build": "slight",
+   "carries": [
+    "a length of woven cloth"
+   ],
+   "clips": [
+    "work",
+    "examine"
+   ],
+   "colours": [
+    "silver grey",
+    "undyed linen",
+    "slate blue",
+    "pale cream"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "ancient weaver",
+    "names": [
+     "An ancient weaver"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "hand",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An exceptionally old elf is here, examining a piece of cloth."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Keep the hand-chosen elf body, but recolour it from its fire theme to sober grey and undyed linen. Show great age: long silver-white hair and a slightly stooped, careful bearing. He wears a long plain robe and holds up a length of woven cloth to examine it.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5bd3013a2f20",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An exceptionally old elf is here, examining a piece of cloth.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The body was chosen by hand and fits an elf. The text asks for exceptional age and cloth work, so only the hair, colours and the held cloth change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ancient-weaver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ancient weaver"
+ }
+}

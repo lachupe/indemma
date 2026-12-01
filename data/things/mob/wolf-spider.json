@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "guess",
+   "brief": "Large hairy hunting spider the size of a dog, long sturdy legs, mottled brown and grey bristly body, low crouching stance, side view, plain background",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "bark brown",
+    "ash grey",
+    "dun"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its size is not given; a dog-sized spider is assumed."
+   ],
+   "fit": "keep",
+   "height_m": 0.5,
+   "input": {
+    "key": "wolf spider",
+    "names": [
+     "A wolf spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A wolf spider is here, among the trees."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old Forest Road",
+     "the Shire",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A large hunting spider about the size of a dog, hairy and long-legged, mottled brown and grey. It does not spin webs; it hunts low to the ground among roots and leaf litter. The existing spider model fits; it only needs earthy colours.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3df247fb1675",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to the spider pack model is right for a forest spider."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wolf-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wolf spider"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-old-lodge-2725688",
+ "space": "space:inside-the-old-lodge",
+ "bundle_hash": "3562470b0d33",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned inn in the Lhun Valley: one ruined ground-floor room, half its roof gone, with a hidden hatch and a creaking stairway down to an old wine and beer cellar. Behind a hidden barrel on the cellar's east wall lies the brigands' secret hideout, and behind a curtain east of that their small treasure room.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:4523615",
+   "name": "Inside the Old Lodge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this inn was populated and gave shelter"
+  },
+  {
+   "key": "mume:4435695",
+   "name": "Old Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "darkness down here"
+  },
+  {
+   "key": "mume:16557053",
+   "name": "Brigands' Secret Hideout",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Old Cellar"
+  },
+  {
+   "key": "mume:10590972",
+   "name": "Hidden Treasure Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Brigands' Secret Hideout"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4435695",
+   "exit": "up",
+   "to": "mume:4523615",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The stairway gives out creaking noises"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The stairway gives out creaking noises",
+   "darkness down here",
+   "when the inn was operative"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4523615",
+   "exit": "south",
+   "to": "In Front of an Old Lodge",
+   "what": "the doorless front entrance of the old inn"
+  }
+ ],
+ "doubts": [
+  "The lodge says half of the roof is missing, yet it is flagged NO_SUNDEATH; draw it roofed (indoors) with a ruined, partly open roof only if the drawing can keep the sun out, and check in game whether the sun reaches it.",
+  "The Old Cellar is a cellar under the house: the drawing should keep it directly under the lodge, though MMapper draws it one cell north at the same level.",
+  "The hideout and the treasure room say nothing of lying underground; they are put at the cellar's level only because they open off it through a hidden barrel on its east wall, so a second look should confirm they are dug cellars under the ground and not rooms at ground level behind the inn.",
+  "Whether the hideout and treasure room walls are planked, masonry or dug earth is not said; built is a guess from the cellar's loose planks."
+ ]
+}

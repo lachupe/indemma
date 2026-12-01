@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy man with long black hair and beard, brown hide jerkin over rough wool tunic, grey fur shoulder cape, wrapped leggings, iron-tipped spear, round wooden shield. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "spear",
+    "round wooden shield"
+   ],
+   "clips": [
+    "attack_stab",
+    "guard"
+   ],
+   "colours": [
+    "peat brown",
+    "undyed wool",
+    "grey fur",
+    "dull iron"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "dunlending warrior",
+    "names": [
+     "A Dunlending warrior"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending warrior stands here, guarding the gates."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion"
+    ]
+   },
+   "look": "A swarthy, black-haired hill warrior in a hide jerkin over rough wool, with a fur shoulder cape. He carries a spear and a round wooden shield and stands guard at a gate. Recolour the scavenger and give it the spear and shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9ccf2e546163",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "guarding the gates",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a Dunlending gate guard, armed in the rough hill-folk way. A recolour of the pack body with a spear and shield is enough."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-warrior",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending warrior"
+ }
+}

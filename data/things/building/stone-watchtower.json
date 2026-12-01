@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:stone-watchtower",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 55557564,
+   "file": "Meshy_AI_Stone_Watchtower_1009185256_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "fd94a7a7ce54a1851ead4ab139f1a220",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "The tower look of instance places (EntranceModels \"tower\"), in place of the white castle tower everywhere but the Elves' lands; the user, 2026-10-10: \"new tower to replace most of our white towers\". Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1083868,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Stone_Watchtower.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-stone-watchtower",
+   "md5": "b8eac3f5081cc11b6c318305da84d1b6",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

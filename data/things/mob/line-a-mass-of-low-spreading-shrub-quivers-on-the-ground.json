@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A wide low-spreading shrub, flat and mat-like, full view from the side, plain background. Tangled woody brown stems close to the ground, small dark moss-green and olive leaves, dead brown leaves caught among the stems. Low-poly, one material per part, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "quiver",
+    "attack_grab"
+   ],
+   "colours": [
+    "dark moss green",
+    "bark brown",
+    "olive",
+    "leaf-litter brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.6,
+   "input": {
+    "key": "line:a mass of low-spreading shrub quivers on the ground",
+    "names": [],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A mass of low-spreading shrub quivers on the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A wide, flat mat of low shrub spread over leaf-mould: woody stems tangled close to the ground under small dark-green leaves. It quivers as if alive and could clutch at the feet of anyone passing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bfc020351664",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mass of low-spreading shrub quivers on the ground.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line describes a low, spreading, quivering shrub. Today the client draws only a silhouette placeholder, so a new plant model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-mass-of-low-spreading-shrub-quivers-on-the-ground",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a mass of low-spreading shrub quivers on the ground"
+ }
+}

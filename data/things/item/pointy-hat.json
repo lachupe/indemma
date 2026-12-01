@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall cone-shaped hat of thick soft blue-grey cloth narrowing to a slightly bent point, with a wide brim and a broad band embroidered with faint grey and ochre patterns and small letters. Shown alone, side view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "dark blue-grey",
+    "faded silver-grey",
+    "dull ochre"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the band is around a brim or around the base of a brimless cone.",
+    "The colours are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "The hat has a wide ornamented band around the rim, and is made in a flexible, yet thick cloth, which narrows to a pointed tip. Several symbols and letters can vaguely be seen among the ornaments, shifting with the movement of the fabric.",
+    "identify": "clothing",
+    "key": "pointy hat",
+    "keywords": [
+     "hat",
+     "pointy"
+    ],
+    "names": [
+     "a pointy hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A tall cone hat of thick, flexible cloth narrowing to a pointed tip, with a wide brim. A broad ornamented band circles the rim, and faint symbols and letters are worked among its ornaments. The hat is new; the shifting of the symbols is left to the client's effects.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "18b60037d06c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "narrows to a pointed tip",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives the thick cloth narrowing to a point and the wide ornamented band with symbols. The shifting of the symbols is magic and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pointy-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pointy hat"
+ }
+}

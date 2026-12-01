@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long peasant dress of soft cotton in a simple dull red and cream check pattern, with a round neck, long sleeves and an ankle-length skirt, with several plain pale linen patches sewn on, no ornament, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dull red",
+    "cream",
+    "pale flax"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the check are not given; dull red and cream is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is stitched from cotton and has been patched with several pieces of linen. It looks like the belongings of a commoner or peasant.",
+    "identify": "clothing",
+    "key": "soft chequered dress",
+    "keywords": [
+     "dress",
+     "chequered"
+    ],
+    "names": [
+     "a soft chequered dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain long dress of soft cotton in a simple muted check, with a round neck and long sleeves, falling to the ankles. Several plain linen patches are sewn over the check. It is a commoner's dress with no ornament.",
+   "material": [
+    "cotton",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab38dc90ac8a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a soft chequered dress",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "It is the same patched commoner's dress, with a chequered cloth as its name says."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-chequered-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft chequered dress"
+ }
+}

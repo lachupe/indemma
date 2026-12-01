@@ -1,0 +1,37 @@
+---
+id: "FIX.564"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.564 — A hand open_water side kind draws boulders and land where no water room lies beyond (Tharbad docks 119659 south)
+## Goal and scope
+
+On the Docks 119659 (Tharbad) holds a hand side kind open_water on its south side (tools/place_by_hand/tharbad.json, MAPEDIT.480: "draw water to the south"), but the bake draws boulders and flat land south of the dock (verifier 2026-11-15). Its south way leads to The Greyflood 11597, which the city's frame lays a storey lower in the row north (MAPEDIT.425: the river under the city), so no water room lies beyond the side. A hand open_water side should draw water beyond the side whether or not a water room is there.
+
+## Acceptance
+
+- 119659's south side shows open water at the dock's foot, no land or boulders.
+
+## Validation
+
+A preview bake of Tharbad with a capture of 119659 south; quick gate.
+
+## Decisions and evidence
+
+Filed 2026-11-19 by the pack-1119 helper C (laptop) from MAPEDIT.480; no existing FIX found (task_index find: open_water).
+
+## Handoff / resume
+
+Updated: 2026-11-19 (filed by pack-1119 helper C)
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing
+Validation: none
+Next action: make the side drawer honour open_water with no water room beyond
+Blockers / unverified: none

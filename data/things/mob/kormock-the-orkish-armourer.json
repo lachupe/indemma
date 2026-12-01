@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Squat crooked orc smith, full body, neutral A-pose, plain background. Sallow grey-green skin smeared with soot, long arms, bowed legs, sharp teeth. Scorched brown leather apron over a bare torso, thick leather gauntlets, a rag tied around the head, iron-studded belt with small tools. Heavy iron hammer in one hand, long blacksmith tongs in the other. Dull black iron and rust tones, low-poly, one material per part.",
+   "build": "stocky",
+   "carries": [
+    "smith's hammer",
+    "iron tongs"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "soot black",
+    "scorched leather brown",
+    "dull iron",
+    "sallow grey-green skin",
+    "ember-stained rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "kormock the orkish armourer",
+    "names": [
+     "Kormock the orkish armourer"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable kormock",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "notable": {
+      "archetype": "orc",
+      "height": 1.65,
+      "models": [
+       "res://assets/creatures/standout7/orc/Ironbound_Marauder.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Kormock"
+     }
+    },
+    "race": "orc",
+    "room": [
+     "Kormock the orkish armourer is working at his bench."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "The same stooped, swart, broad-shouldered orc body as today, re-dressed as a smith: a scorched leather apron over a bare, soot-dark torso, thick leather gauntlets, and a rag tied over the brow. He holds a heavy iron hammer and long tongs, and a crude black-iron helm or blade lies half-finished at the bench. He has a hunched, busy bearing, with his eyes on the work.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "24295bc5df22",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the orkish armourer is working at his bench",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a named shopkeeper with a hand-chosen orc body, which is right. Only his gear changes, to fit an armourer at his bench in a town where goblins make hammers, tongs and weapons."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:kormock-the-orkish-armourer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "kormock the orkish armourer"
+ }
+}

@@ -1,0 +1,171 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
+# order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
+# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new column headed by
+# its label -- each with its key; a row does what its entry does and every row then shows its value; a greyed entry's
+# row is off (a drop-down too); a page stands as a whole tab in place of rows; toggle() on the open tab closes, on another switches;
+# the window fills the region it is given; an entry registered after a tab was drawn is there the next time it opens.
+#
+#   ./run.sh --headless --script tests/settings_window_smoke.gd
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var menu := EdgeMenu.new()
+	menu.bindings = InputBindings.as_shipped()
+	root.add_child(menu)
+	var registry: MenuRegistry = menu.registry
+	var state: Dictionary = {"walls": false, "hold": "never", "panels": true, "pressed": 0, "ready": false}
+	var interface: String = SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE
+	registry.add_separator(interface, 0, "HUD")
+	registry.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void: state["panels"] = not state["panels"],
+		func() -> bool: return state["panels"], 10)
+	registry.add_submenu(interface, "Key hints", 20)
+	for hold: String in ["1 s", "never"]:
+		registry.add_radio(StringName("game.hints." + hold.replace(" ", "")), interface + "/Key hints", hold,
+			func() -> void: state["hold"] = hold, func() -> bool: return state["hold"] == hold)
+	registry.add(&"game.hints.reset", interface + "/Key hints", "Reset", func() -> void: state["hold"] = "1 s", 50)
+	registry.add_separator(interface, 40, "View")
+	registry.add_check(&"view.large_map", interface, "Large map", func() -> void: pass, func() -> bool: return false, 50, "#window map")
+	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
+		func() -> bool: return state["walls"], 51)
+	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
+	registry.add(&"map.load", data, "Load map XML…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
+	# A drop-down of choices greyed by their condition (Discovery's minimap while the mode is off, FEAT.9).
+	registry.add_submenu(data, "Shown", 20)
+	for shown: String in ["Off", "All"]:
+		registry.add_radio(StringName("data.shown." + shown), data + "/Shown", shown, func() -> void: state["shown"] = shown,
+			func() -> bool: return state.get("shown", "Off") == shown).when(func() -> bool: return state["ready"])
+
+	var window := SettingsWindow.new()
+	window.registry = registry
+	window.words_of = menu.text_of
+	var area := Rect2(400, 40, 900, 500)
+	# Held in an array: a lambda keeps the value a local had when it was made.
+	var region_now: Array[Rect2] = [area]
+	window.region = func() -> Rect2: return region_now[0]
+	var page := Label.new()
+	page.name = "GraphicsPage"
+	window.add_page(SettingsWindow.GRAPHICS, page)
+	root.add_child(window)
+	await process_frame
+
+	check(not window.visible, "shut to begin with")
+	var names: Array[String] = []
+	for index: int in window.tabs.get_tab_count():
+		names.append(window.tabs.get_tab_title(index))
+	check(names == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
+		"seven tabs in their order: %s" % [names])
+
+	window.open(SettingsWindow.INTERFACE)
+	await process_frame
+	check(window.visible and window.current() == SettingsWindow.INTERFACE, "opens on the tab asked for")
+	# The categories (FEAT.432): a rail of the seven beside the page where the window is wide, the tab bar hidden.
+	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
+		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
+	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
+	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
+	await process_frame
+	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
+		"a rail button shows its category, and the selector follows")
+	window.show_category(SettingsWindow.INTERFACE)
+	await process_frame
+	# A short page (this registry's few rows) keeps the region's top, left and width and ends under its rows (FEAT.432).
+	var rect: Rect2 = window.get_rect()
+	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, area.size.x) and rect.size.y <= area.size.y,
+		"and stands in the region it is given, from its top: %s" % rect)
+	check(rect.size.y < area.size.y, "a short page leaves the rest of the region to the game: %s of %s" % [rect.size.y, area.size.y])
+	# Narrow: the selector in place of the rail; each page keeps its place (its own scroll) when another is shown.
+	region_now[0] = Rect2(400, 40, 600, 300)
+	window.place()
+	await process_frame
+	check(window.selector.visible and not window.rail.visible, "a narrow window shows the category selector instead")
+	var page_scroll := window.tabs.get_node(NodePath(SettingsWindow.INTERFACE)) as ScrollContainer
+	page_scroll.custom_minimum_size = Vector2.ZERO
+	await process_frame
+	var most: int = int(page_scroll.get_v_scroll_bar().max_value - page_scroll.get_v_scroll_bar().page)
+	page_scroll.scroll_vertical = mini(40, most)
+	var kept: int = page_scroll.scroll_vertical
+	window.selector.select(SettingsWindow.TABS.find(SettingsWindow.DATA))
+	window.selector.item_selected.emit(SettingsWindow.TABS.find(SettingsWindow.DATA))
+	await process_frame
+	check(window.current() == SettingsWindow.DATA, "the selector shows its category")
+	window.show_category(SettingsWindow.INTERFACE)
+	await process_frame
+	check(page_scroll.scroll_vertical == kept, "the page kept its place: %d, was %d" % [page_scroll.scroll_vertical, kept])
+	region_now[0] = area
+	window.place()
+	await process_frame
+	var panels := window.controls.get(&"view.hud_panels") as CheckBox
+	var walls := window.controls.get(&"view.walls") as CheckBox
+	var large := window.controls.get(&"view.large_map") as CheckBox
+	var hints := window.controls.get(&"game.hints.never") as OptionButton
+	var reset := window.controls.get(&"game.hints.reset") as Button
+	check(panels != null and walls != null and large != null and hints != null and reset != null, "a row for every entry of the tab")
+	if panels == null or walls == null or large == null or hints == null or reset == null:
+		end_test(1)
+		return
+	check(panels.button_pressed and not walls.button_pressed, "each check shows its value")
+	check(window.controls.get(&"game.hints.1s") == hints and hints.item_count == 2 and hints.get_item_text(hints.selected) == "never",
+		"the submenu's choices are one drop-down, showing the one chosen")
+	var map_key: String = menu.bindings.hint("#window map")
+	check(not map_key.is_empty() and large.text == "Large map   [%s]" % map_key, "a row shows the key bound to its command as the menus do: %s" % large.text)
+	var box: Container = window._boxes[SettingsWindow.INTERFACE]
+	var headings: Array[String] = []
+	for column: Node in box.get_children():
+		headings.append((column.get_child(0) as Label).text if column.get_child(0) is Label else "")
+	check(headings == ["HUD", "View"], "a labelled separator starts a column headed by it: %s" % [headings])
+	check(panels.get_parent() == box.get_child(0) and walls.get_parent() == box.get_child(1), "each row in its column")
+
+	walls.toggled.emit(true)
+	check(state["walls"] and walls.button_pressed, "a check row does what its entry does, and shows it")
+	hints.item_selected.emit(0)
+	check(state["hold"] == "1 s" and hints.get_item_text(hints.selected) == "1 s", "a choice picked is chosen")
+	state["hold"] = "never"
+	reset.pressed.emit()
+	check(state["hold"] == "1 s" and hints.get_item_text(hints.selected) == "1 s", "a button does its entry, and the drop-down follows")
+	# Changed elsewhere (a key), shown on the next refresh.
+	state["panels"] = false
+	window.refresh()
+	check(not panels.button_pressed, "a value changed elsewhere is shown on refresh")
+
+	window.toggle(SettingsWindow.DATA)
+	await process_frame
+	var load := window.controls.get(&"map.load") as Button
+	var shown_picker := window.controls.get(&"data.shown.All") as OptionButton
+	check(window.visible and window.current() == SettingsWindow.DATA and load != null and load.disabled, "a greyed entry's row is off")
+	check(shown_picker != null and shown_picker.disabled, "a drop-down of greyed choices is off")
+	state["ready"] = true
+	window.refresh()
+	check(not load.disabled and shown_picker != null and not shown_picker.disabled, "and on once it can be chosen")
+	load.pressed.emit()
+	check(state["pressed"] == 1, "and does its entry")
+
+	window.open(SettingsWindow.GRAPHICS)
+	await process_frame
+	check(page.is_visible_in_tree() and page.get_parent() == window._boxes[SettingsWindow.GRAPHICS], "a page stands as the whole tab")
+	# A feature registering later: there the next time the tab opens.
+	registry.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: pass, func() -> bool: return true, 52)
+	window.open(SettingsWindow.INTERFACE)
+	await process_frame
+	var lines := window.controls.get(&"view.exit_lines") as CheckBox
+	check(lines != null and lines.button_pressed, "an entry registered later has its row")
+	window.toggle(SettingsWindow.INTERFACE)
+	check(not window.visible, "toggle() on the open tab closes")
+	window.toggle(SettingsWindow.COMFORT)
+	check(window.visible and window.current() == SettingsWindow.COMFORT, "and on another tab opens it")
+	window.close()
+	check(not window.visible, "close() closes")
+
+	window.queue_free()
+	menu.queue_free()
+	await process_frame
+	await process_frame
+	if not failed:
+		print("PASS: seven tabs; rows drawn from the registry, in columns, with their keys; a row does its entry and shows its value; greyed rows off; pages; toggle and close; the region filled")
+	end_test(1 if failed else 0)

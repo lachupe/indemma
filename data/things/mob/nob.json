@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small chubby man with a round cheerful face and curly brown hair, standing in neutral A-pose, full body, plain background. Barefoot with large hairy feet. Muted brick-red shirt with rolled sleeves, brick-red knee breeches, grey leather belt with a small pouch, a plain ring. Muted earthy colours, low-poly.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "brick red",
+    "grey leather",
+    "undyed linen",
+    "chestnut brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "key": "nob",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "A typical Bree Hobbit, small and chubby. He has worked in the Prancing Pony Inn for many a year, and knows most of the\nregulars.",
+     "gear": [
+      "a red shirt (worn on body)",
+      "a red pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a belt pouch (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "Nob"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": []
+   },
+   "look": "A typical Bree hobbit, small and chubby with a round friendly face and curly brown hair. He wears a muted red shirt and red breeches, a grey leather belt with a pouch and a ring on one finger. He goes barefoot on hairy feet. He bustles about like an inn servant.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e6769cdcd5d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A typical Bree Hobbit, small and chubby.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description and gear give a chubby Bree hobbit in red serving at the Prancing Pony; the Blacksmith picked by his name is a full-sized man."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nob",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nob"
+ }
+}

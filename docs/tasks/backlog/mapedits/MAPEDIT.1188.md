@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1188"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cf892626ef6271b9850c19bc6bca6d0e"
+requested_at: "2026-11-25T22:36:33Z"
+---
+
+# MAPEDIT.1188 — i guess we need terrain type "used to be a wheat field" this one is desolated. a bit of wheat, but m
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5765",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5765"
+  },
+  "created_at": "2026-11-25T22:36:33Z",
+  "description": "i guess we need terrain type \"used to be a wheat field\"  this one is desolated. a bit of wheat, but mostlz grass",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "cf892626ef6271b9850c19bc6bca6d0e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          320,
+          -80
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          320,
+          -80,
+          0.861497938632965
+        ]
+      },
+      "key": "mume:16188335",
+      "map_id": "5765",
+      "mmapper_cell": [
+        320,
+        -80,
+        0
+      ],
+      "name": "Old Farmland"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:36:39.208Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

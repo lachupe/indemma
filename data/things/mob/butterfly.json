@@ -1,0 +1,123 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "Small butterfly, side view, plain background. Tiny slender dark body with several thin flat translucent wing panels of different sizes, each a soft muted tint: pale saffron, dusky rose, faded blue, soft green. Delicate, simple low-poly shapes.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly"
+   ],
+   "colours": [
+    "pale saffron",
+    "dusky rose",
+    "faded sky blue",
+    "soft moss green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The text says brightly-coloured, which must be softened to fit the client's muted palette.",
+    "The pulsing and replacing of the planes cannot be modelled and is left to the client."
+   ],
+   "fit": "new",
+   "height_m": 0.08,
+   "input": {
+    "key": "butterfly",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It is, on closer inspection, not really an animal, but a variable number of brightly-coloured, translucent planes of\nbreathtaking beauty and delicacy. The planes pulse, waver, sometimes disappear, but are always replaced by another.\nNone of the planes move, but through continuous replacement, the butterfly does, in random sweeps.",
+     "kind": "flying insect",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "a butterfly"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "Bree",
+     "Dunland",
+     "Eregion",
+     "Fangorn",
+     "Fornost",
+     "Isengard",
+     "Lorien",
+     "Weathertop",
+     "the Ancient Broken Road",
+     "the Central Anduin Vale",
+     "the Gladden Fields",
+     "the Grey Havens",
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Old Forest",
+     "the Redhorn Pass",
+     "the Road to Fornost",
+     "the Road to Grey Havens",
+     "the Road to Tharbad",
+     "the Shire",
+     "the Swanfleet",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A strange, delicate butterfly made of several thin, translucent wing-planes of soft shifting colours around a tiny dark body. The planes are flat and uneven in number. It moves in random sweeping flight.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aef6cbdfcebe",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a variable number of brightly-coloured, translucent planes of\nbreathtaking beauty and delicacy",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes translucent coloured planes rather than an ordinary insect. The Wasp model is wrong for it, so a new delicate butterfly with muted tints is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:butterfly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "butterfly"
+ }
+}

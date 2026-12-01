@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A conical helmet of hardened dark brown leather with a low plain rim, two stiff tan cowhide strips crossing over the crown, four dull grey metal studs, old but undamaged, upright, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "old",
+     "condition": "flawless",
+     "mend": "quite difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This conical leather helmet is joined together with two strips of stiff\ncowhide, and fastened with four rather dull metal studs. The rim fits rather\nlow on your head, just above your eyebrows.",
+    "identify": "soft leather armour",
+    "key": "fine leather helmet",
+    "keywords": [
+     "helmet",
+     "leather",
+     "fine"
+    ],
+    "names": [
+     "a fine leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Soft leather armour",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A conical cap of hardened brown leather with a low rim that sits just above the eyebrows. Two strips of stiff cowhide cross over the crown to join the panels, fastened with four dull metal studs. It is old but well kept and undamaged.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5ef668899d2c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "conical leather helmet is joined together with two strips of stiff\ncowhide",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.22,
+    0.26
+   ],
+   "v": "iw-1",
+   "why": "The text describes it plainly: a conical leather helmet joined with two strips of stiff cowhide, four dull studs and a low rim. It is headwear, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine leather helmet"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "warg",
+   "basis": "guess",
+   "brief": "Huge rangy wolf beast, coarse sooty black and dark grey coat, heavy head, long fangs, lean ribs, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run",
+    "howl"
+   ],
+   "colours": [
+    "sooty black",
+    "dark grey",
+    "dirty brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.3,
+   "input": {
+    "key": "great warg",
+    "names": [
+     "A great warg"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "warg",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A huge, rangy wolf-beast of the Shadow with a coarse dark coat, a heavy head and long fangs. The current warg model serves, scaled up.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "85c8e6e401cb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name matched the existing warg model, which is right; a great warg only needs a larger scale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-warg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great warg"
+ }
+}

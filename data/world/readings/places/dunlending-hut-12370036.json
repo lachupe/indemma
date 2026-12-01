@@ -1,0 +1,125 @@
+{
+ "prompt": "pr-1",
+ "place": "dunlending-hut-12370036",
+ "space": "space:dunlending-hut",
+ "bundle_hash": "7ff46aab9dd6",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A palisaded Dunlending village in Eregion: through a gate in the palisade a walker enters a guarded open ground among crude huts, with a dog cage and a plank-roofed horse pen beside the gate. South lies the open Village Circle with the chieftain's throne and a well, east of it a stone hearth in the open, and small leather-lined huts open off both; a hidden boulder in the circle hides a way down to a secret corridor.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:15742969",
+   "name": "Entrance to a Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "crudely made huts can be seen spread out"
+  },
+  {
+   "key": "mume:3715097",
+   "name": "Animal Pen",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:404773",
+   "name": "Village Circle",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small clearing in the camp"
+  },
+  {
+   "key": "mume:13530609",
+   "name": "Dog Cage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It is a small cramp room, with no\nwindows"
+  },
+  {
+   "key": "mume:10360777",
+   "name": "Central Hearth",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made of stones stands here in the open"
+  },
+  {
+   "key": "mume:14417816",
+   "name": "Dunlending Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "inside the small hut"
+  },
+  {
+   "key": "fp:291963559a37",
+   "name": "Dunlending Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the inside of the hut"
+  },
+  {
+   "key": "mume:4170396",
+   "name": "Dunlending Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Leather skins line the inside walls"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A small clearing in the camp",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15742969",
+   "exit": "north",
+   "to": "In Front of a Palisade",
+   "what": "a crudely made palisade gate, hidden from outside"
+  },
+  {
+   "room": "mume:3715097",
+   "exit": "east",
+   "to": "Private Corral",
+   "what": "a small double-locked gate in the pen's east wall"
+  },
+  {
+   "room": "mume:404773",
+   "exit": "down",
+   "to": "Secret Corridor",
+   "what": "a hidden boulder over a way down into a holly cave"
+  },
+  {
+   "room": "mume:10360777",
+   "exit": "east",
+   "to": "Chieftain's Quarters",
+   "what": "the door of the chieftain's hut"
+  }
+ ],
+ "doubts": [
+  "The Animal Pen is SUNDEATH and FIELD, yet its text speaks of a 'plank covered roof' over the stalls; the flag binds it under the sky, so draw it as an open pen with a roofed lean-to of stalls along its walls, and check the flag on a second visit.",
+  "The Chieftain's Quarters and the Private Corral are plainly part of this village (the hearth and the pen lead into them by doors) but lie outside the place; the drawing should keep them beside the hearth and the pen, and a second look should check whether they belong in this place.",
+  "The place is the whole village, not one hut as its found name says; the kind 'hut' undersells it, and it should be drawn as a small walled village of open ground and huts.",
+  "The hidden way down under a boulder in the Village Circle leads to a Secret Corridor described as a holly cave; its depth is not given, and the drawing should keep that cave under the village."
+ ]
+}

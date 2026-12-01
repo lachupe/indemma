@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain irregular slab of smoked salted meat, dark brown dry slightly wrinkled crust, small pale fat edge, faint white salt dusting, cut face with red-brown grain, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "red-brown",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked"
+    ],
+    "names": [
+     "a piece of smoked, cured meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A plain, irregular slab of smoked meat with a dark brown crust. It is dry and slightly wrinkled from salting, with a little pale fat at one edge. It is the generic cured ration piece.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e924654a26ff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.17,
+    0.1,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The description is the whole evidence: dark brown from smoke, dry from salt. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured meat"
+ }
+}

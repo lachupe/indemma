@@ -1,0 +1,23 @@
+---
+name: indemma-task-records
+description: >-
+  Create, find, update and stage Indemma tickets (FEAT, FIX, MAPEDIT, PERF records in docs/tasks/backlog,
+  task_index.py, pipeline stages, the user's acceptance page) and record the user's decisions as ADRs. Use for "make a
+  ticket", "file this", "what is the status of FIX.123", "find the ticket about X", "record this decision", an ADR
+  number, moving a ticket's stage, or accept.py.
+---
+
+# Task records
+
+Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+
+Commands and traps: docs/manual/landing.md, "Task records"; the tracker: docs/agents/issue-tracker.md; stages: docs/manual/landing.md "Coordinator rules and lessons" and docs/tasks/pipeline.md.
+
+1. `python3 tools/task_index.py show ID`, `find "words"`, `list --kind=mapedit --priority=P0`. Never load the whole backlog.
+2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit --title="..."` reserves the number on origin (offline: `--provisional`, then `assign` before landing). Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
+3. Edit a record's metadata, then `rebuild` and `check`. Never edit `TODO.md` or an index; a branch need not commit `TODO.md`.
+4. Status: `set ID needs-verification` for done but unseen, never `done` (the user's OK sets done). Stage: `stage ID... fixing|gate` (workers); package and baking are the coordinator's; the landing sets shots.
+5. A user decision that changes how something is built or judged: an ADR in docs/adr (INDEX.md, "How to add an ADR") in the same landing; its number from `python3 tools/adr_index.py reserve "Title"` (one shared counter; the gate refuses a number taken twice).
+6. A design call that would stop a ticket: ask a Fable adviser; record "decided by Fable, DATE" in the ticket.
+7. `python3 tools/accept.py [IDS]` is the user's Done/Broken/Skip page (stage `user` only); `accept.py apply RESULTS.json` on a branch.
+8. A question only the user can answer goes under a `## Question for the user` heading in its record: one sentence, or one bullet per question (text before the bullets is context), an optional `Pictures: <storage>/...png` line. accept.py lists every open one in its questions section (`accept.py --questions` for those alone; the user, 2026-12-01: "Preferably add a questions section to acceptance app"); `apply` writes the answer under `## Answer DATE` and takes the question out of the section. A decided record with no change: the answer under `## Answer`, status `done`, owner `unassigned`.

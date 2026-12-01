@@ -1,0 +1,139 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "Large rat, long low agile body, dark brown almost black fur with oily sheen, tail as long as its body, keen pointed nose, four long yellowed front teeth, side view, full body, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "near-black brown",
+    "oily dark umber",
+    "pale pink-grey",
+    "yellowed teeth"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "giant rat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Even though this particular rat is bigger than most, it is also agile and able to sneak through the tiniest of holes.\nIts tail is as long as its body, which it helps it keep its balance. Its mouth is adorned with four long, sharp and\nstrong teeth, which it uses to gnaw on anything it finds interesting. The nose is keen and helps the rat find food in\nthe most barren locations. On the rare occasions when the animal is at rest, as when it gorges on food or recuperates\nafter a successful hunt, it is possible to see that its fur is dark brown, bordering on black, with a slick, oily\nsheen.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "neuter"
+    },
+    "names": [
+     "A giant rat",
+     "a giant rat"
+    ],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "A giant rat patters against you, squeaking maliciously."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Tharbad",
+     "the Old East Road",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A rat far larger than common, agile and low, with a keen nose, a tail as long as its body and four long gnawing teeth. Its fur is dark brown bordering on black with a slick, oily sheen; recolour the existing rat model and lengthen its tail.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "09fb0e213c4a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its fur is dark brown, bordering on black, with a slick, oily\nsheen",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat model is the right body. The description fixes the colour and the long tail."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-rat",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 2004612,
+   "file": "Great_Rattus_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Great_Rattus_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/giant-rat",
+   "md5": "9e8c6b0e870086a1fa64337a5f57fda2",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on great rat, vicious rat"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/giant-rat-model",
+   "sha256": "52bbd443cf8188d4cca230d52c20b7ed74506977c5c95b82f15dc01722331fbd",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant rat"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall lean man with pointed ears, dark hair tied back, calm face, full body, neutral A-pose, plain background. Long brown leather smith's apron over a dark green linen shirt with sleeves rolled to the elbow, slate grey breeches, soft brown leather boots. A dull iron hammer in the right hand and iron tongs in the left. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "smith's hammer",
+    "iron tongs"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "dark leather brown",
+    "deep forest green",
+    "slate grey",
+    "dull iron"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "The hand-chosen archer model may have been picked for its face alone, so only the gear is changed."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "angdil the elven smith",
+    "names": [
+     "Angdil the elven smith"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable angdil",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Angdil"
+     }
+    },
+    "race": "elf",
+    "room": [
+     "Angdil the elven smith is here, fashioning exquisite armour and weaponry."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell"
+    ]
+   },
+   "look": "A tall, lean elf smith with dark hair tied back, a calm and intent face, and strong forearms. He wears a long leather apron over a dark green linen shirt with rolled sleeves, plain grey breeches and soft boots. He holds a smith's hammer and tongs in place of the archer model's bow. He keeps the Elf_Archer body but needs the smith's gear and apron.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4ce49d18cc02",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioning exquisite armour and weaponry",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room shows him at work on armour and weapons, so the hand-chosen archer body stays but the bow goes and a smith's apron and hammer come in. Rivendell's Noldor were famed smiths."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:angdil-the-elven-smith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "angdil the elven smith"
+ }
+}

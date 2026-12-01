@@ -1,0 +1,62 @@
+---
+id: "FIX.641"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit c8a67a35f"
+---
+
+# FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
+## Goal and scope
+
+Seen in the Cave session's FIX.626 captures on c8a67a35f (storage/tmp/cave-all/fix626b/sheet-other.png): the built rooms next to cave 5114 in weathertop-2 still draw as flat floating slabs.
+
+## Acceptance
+
+- The rooms beside 5114 stand on their land or in their building, not floating.
+- 5114 itself unchanged.
+
+## Validation
+
+Off-screen capture of the room; quick gate.
+
+## Decisions and evidence
+
+Not yet traced to code.
+
+## Handoff / resume
+
+Updated: 2026-11-24 CET
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing yet
+Validation: none
+Next action: reproduce with a capture
+Blockers / unverified: none
+
+### State 2026-11-25 (WIP on fix/640-shell-surround, not for landing)
+- Cause (FIX.640 and FIX.641 alike): InstanceSurround.follow() hid the whole surround in every cave-shell frame, its way-out land past a
+  mouth and the ground round built rooms too; and the frame's baked land (FrameLand, bake/frame_land.py) spread its open rooms' land over the
+  whole frame, which the surround's rock had covered round the caves.
+- WIP: SurroundField leaves bare the points nearer a shell room than any other (`shells`, as a look-out's opening); the surround stays shown;
+  frame_land.py makes the points nearer a shell room than any other ROCK (shelled(), the same partition; 58 frames change, only shell frames).
+- Seen (storage/tmp/cave-all/fix640c/sheet.png, the new frame_land.bin dropped into the worktree, no bake): the pale sheet round deep caves
+  is gone (9447, 112300); 8438's mouth still shows no land outside it, and 5114's built neighbours still read as slabs over pale terraces.
+- Next: why the way-out strip (InstanceSurround.way_out()) draws nothing past 8438's mouth (a frame with a land takes ground from FrameLand
+  only: the strip's ground is not laid there); 5114: what the slabs are (built rooms with no surround rock: check their sky and holes).
+- 2026-11-25 later: 8438 is Goblin-town's front room (south to the mountainside 8437). The frame's land made every point nearer a shell
+  room rock, the strip past the mouth too, so nothing stood outside it. frame_land.outside()/mouths_of(): a cell's depth past each way
+  out to another space stays land. Preview: storage/tmp/cave-all/fix640d. Open: frame_land.shelled() judges rooms with no kit, the shell
+  with their kit (ABR's orc rule on feat/abr-caves): align them once that lands.
+- 2026-11-25 fixed (storage/tmp/cave-all/fix640e/sheet.png): in a frame the cave shell draws, the frame's land is only round its rooms
+  under the open sky (as far as they spread) and a cell past each mouth; the rest is rock. Goblin-town's one open field (9340) had spread
+  land under all 280 rooms, and weathertop-2's roofed tombs and laboratories stood on pale terraces. The land reads the shell's own owner
+  rule (rooms.frame_rooms(): kits, the orc rule), and the surround gives way only round shell rooms. 8438 sits in Misty Mountains rock
+  with ground past its mouth; 5114's terraces are gone; 9447 and 112300 unchanged.
+
+Capture rooms: 5114

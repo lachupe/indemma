@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A dark green glass wine bottle with sloping shoulders and long corked neck, an aged cream paper label on the front, coated with a fine layer of grey dust, upright, side view, plain light background",
+   "category": "container",
+   "colours": [
+    "dark green",
+    "dusty grey",
+    "aged cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The glass colour and the bottle's shape are assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A fine layer of dust coats this bottle, and the label proclaims it is of distinctive vintage, aged handsomely.",
+    "flags": [
+     "116 water"
+    ],
+    "identify": "drink container",
+    "key": "fine bottle",
+    "keywords": [
+     "bottle",
+     "fine"
+    ],
+    "names": [
+     "a fine bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A wine bottle of dark glass with a round body, sloping shoulders and a long neck closed with a cork. A paper label is pasted on the front. A fine layer of dust dulls the whole surface.",
+   "material": [
+    "glass",
+    "paper",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "98f535ce726d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fine layer of dust coats this bottle, and the label proclaims it is of distinctive vintage",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dusty bottle with a label of distinctive vintage, which suggests a wine bottle. A drink container stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine bottle"
+ }
+}

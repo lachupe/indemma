@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "mossy-cellar-11391820",
+ "space": "space:mossy-cellar",
+ "bundle_hash": "08f5d0b8f939",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The cellar of a ruined stone building in the woods by the Road to Tharbad: one drops through a small hole in the roof onto a pile of rotting leaves into a dry, mossy earth cellar with one wall of ancient masonry. Behind a hidden loose stone in that wall a crawl-high earthen tunnel runs east to a small domed chamber packed with the skeletons of women and children who tried to dig their way out, haunted by spirits.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:15788401",
+   "name": "Mossy Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls are hard earth"
+  },
+  {
+   "key": "fp:6b6db867f296",
+   "name": "Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The earthen roof\nhangs low"
+  },
+  {
+   "key": "fp:b3a1183b891a",
+   "name": "Mass Grave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof of the chamber is hardened earth"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "to the east it enters a chamber of some sort",
+   "To the west, the tunnel ends in\na wall of masonry"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15788401",
+   "exit": "up",
+   "to": "Overgrown Ruins",
+   "what": "a small hole in the cellar roof among the ruined foundations"
+  }
+ ],
+ "doubts": [
+  "Mossy Cellar is a cellar under the ruined stone building of Overgrown Ruins; the drawing should keep it under that building's foundations, with its east wall of ancient masonry.",
+  "Mossy Cellar is written hewn for its hard earth walls although its east wall is masonry; check whether it should be drawn as built.",
+  "Low Tunnel and Mass Grave are written hewn as dug earth, but whether they were dug as a hiding place or by the trapped people is not said; check that the grave reads as a dug earthen dome, not a cave.",
+  "How far below the ruins the cellar lies is not given beyond a small hole one can scramble out of over a leaf pile; the drawing should keep it about a storey down.",
+  "None of the three rooms has a sun or light flag; all are read as under earth from their text, so a second look should check the flags in the map."
+ ]
+}

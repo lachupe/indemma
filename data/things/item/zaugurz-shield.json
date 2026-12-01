@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall rough rectangular wooden wall shield made of thick crudely cut planks with uneven edges, joined by rough crossbars and rawhide lashings, front daubed with simple crude paintings of wolves, bears and snowflakes in dull white and grey paint on dark brown wood, upright front view, plain light background",
+   "category": "shield",
+   "colours": [
+    "dark weathered brown",
+    "dull bone white",
+    "ash grey"
+   ],
+   "condition": "new",
+   "culture": "orcish",
+   "doubts": [
+    "No metal fittings or straps are mentioned; the hide lashings are a guess.",
+    "The exact outline of a 'wall shield' is unclear, and a tall rectangle is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "parrying": "excellent",
+     "weight_words": "two stone and one pound"
+    },
+    "description": "Crafted from thick wood, the design resembles the man-made wall shields, but it is clearly a lot more crude. The front is covered with Zaugurz tribal symbols of winter wolves, white bears and snow.",
+    "identify": "shield",
+    "key": "zaugurz shield",
+    "keywords": [
+     "shield",
+     "zaugurz",
+     "zaugurz-shield"
+    ],
+    "names": [
+     "a Zaugurz shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1276
+   },
+   "kit": "shield",
+   "look": "A tall, roughly rectangular wall shield made of thick wooden planks, crudely cut and joined. It copies the shape of men's wall shields, but the edges are uneven and it is held together with rough crossbars and hide lashings. The front is daubed with crude tribal paintings of wolves, white bears and snowflakes. It is newly made and solid, with hacked tool marks and no metal rim.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "36a9c81f0663",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Crafted from thick wood, the design resembles the man-made wall shields",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.95,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick wooden wall shield, cruder than men's work, painted with Zaugurz wolf, bear and snow symbols. That device-painted face needs a new model rather than the stock shield. The Zaugurz are a northern orc tribe, so it is orcish in make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:zaugurz-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "zaugurz shield"
+ }
+}

@@ -1,0 +1,126 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "Small stout man about one metre tall, round friendly face, clean-shaven, curly brown hair, bare large hairy feet, moss green wool jacket over buff waistcoat, undyed linen shirt, brown knee breeches, short brown cloak, felt cap with a feather, holding a plain wooden staff, alert stance, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "wooden staff"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "moss green",
+    "buff yellow",
+    "earth brown",
+    "undyed linen"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.1,
+   "input": {
+    "aggro": "the Shire's watch",
+    "key": "bounder",
+    "names": [
+     "A Bounder"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A Bounder is here safeguarding the Shire.",
+     "A Bounder is here, patrolling the Shire and watching for evil."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old Forest",
+     "the Shire"
+    ]
+   },
+   "look": "A sturdy adult hobbit of the Shire's border watch, round-faced and clean-shaven, with curly brown hair and bare hairy feet. He wears a moss-green wool jacket over a buff waistcoat and a short brown cloak, with a feathered felt cap.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d4ea3b2f28e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "patrolling the Shire and watching for evil",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Bounders are the Shire's border watch. The name match gives a hunter body, which fits once it is scaled to hobbit size and given a staff and Shire colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bounder",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/bounder-model",
+   "sha256": "9dc1c5c79be99022513c565ab2f3dfdebb7d024d6f2e79fc21b5b18103730df1",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bounder"
+ }
+}

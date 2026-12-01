@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A plain townsman in an undyed wool tunic, dark brown trousers, a short slate grey hooded cape and a soft cap, holding a big dull iron-framed lantern with glass panes in one hand and a long wooden pole with a hook in the other. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "average",
+   "carries": [
+    "big lantern",
+    "lighting pole"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "dark brown",
+    "slate grey",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "No zone is given, so the town and the cut of his clothes are guessed."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "lamp-lighter",
+    "names": [
+     "A lamp-lighter"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A lamp-lighter is here, holding a big lantern in his hand."
+    ]
+   },
+   "look": "An ordinary townsman in a plain wool tunic, trousers and a short hooded cape, with a soft cap. He holds a big iron-framed lantern in one hand and maybe a long hooked pole in the other. Use a townsfolk body with the adventurer's gear removed and the lantern added; the client lights it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8cc66ab4b880",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lamp-lighter is here, holding a big lantern in his hand.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows him holding a big lantern. A plain townsfolk body with a lantern fits him better than the Adventurer."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lamp-lighter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lamp-lighter"
+ }
+}

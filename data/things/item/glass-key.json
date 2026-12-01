@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thin key made of dark smoky grey glass, simple toothed bit at one end, surface scratched with small lines and symbols, the stem fused into a flat smooth oval handle of black stone, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark smoky grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a long thin key, the bulk of it made of a single piece of dark glass.\nThe surface is scratched with small lines and symbols. The stem of the key is\nfused with a flat handle of black rock, smooth to the touch.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "glass key",
+    "keywords": [
+     "key",
+     "glass"
+    ],
+    "names": [
+     "a glass key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, thin key whose stem and bit are made of one piece of dark glass. The surface is scratched with small lines and symbols. The stem is fused to a flat, smooth handle of black rock.",
+   "material": [
+    "glass",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "49c3b75ea71f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long thin key, the bulk of it made of a single piece of dark glass",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text states the material and shape plainly: long and thin, dark glass, with a flat black rock handle. A key stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glass-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glass key"
+ }
+}

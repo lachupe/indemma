@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single ivory garlic bulb with several visible cloves and a dry papery skin, a short stem stub on top and a small root tuft below, side view, plain background. A few cloves are partly crushed.",
+   "category": "other",
+   "colours": [
+    "ivory",
+    "pale cream",
+    "light tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This ivory coloured bulb of garlic consists of several sections. A spicy, pungent aroma, emanating from the partly crushed sections of the bulb, flows in the air around it.",
+    "identify": "food",
+    "key": "bulb of garlic",
+    "keywords": [
+     "garlic",
+     "bulb",
+     "vegetable"
+    ],
+    "names": [
+     "a bulb of garlic"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small, round, ivory-coloured garlic bulb made of several cloves, with a dry papery skin. Some cloves are partly crushed. A short stem stub sits on top and a root tuft below.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d083c782c4e2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This ivory coloured bulb of garlic consists of several sections",
+   "shown": "not shown",
+   "size_m": [
+    0.05,
+    0.05,
+    0.045
+   ],
+   "v": "iw-1",
+   "why": "The text gives an ivory bulb in several sections, partly crushed. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bulb-of-garlic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bulb of garlic"
+ }
+}

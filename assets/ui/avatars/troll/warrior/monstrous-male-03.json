@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "troll--warrior--male--03--monstrous",
+  "race": "troll",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 3,
+  "style": "monstrous",
+  "image": "assets/ui/avatars/troll/warrior/monstrous-male-03.png"
+}

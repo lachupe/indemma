@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A tall rough wooden pole with a crude hammered black iron spike on top, a short wooden crossbar below the spike holding a ragged torn dark red cloth banner, nailed iron bands around the pole, dirty and soot-stained, upright, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "blackened iron",
+    "dark brown wood",
+    "dull dark red",
+    "soot black"
+   ],
+   "condition": "battered",
+   "culture": "orcish",
+   "doubts": [
+    "There is no description, so the banner, its colour and any device on it are guesses.",
+    "It is not known whether it is wielded with one hand or two.",
+    "Its game weight of about 1.2 kg is light for a full-size standard pole."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "damage": 7.1,
+    "description": "No examine text available.",
+    "flags": [
+     "Eff vs riding",
+     "Evil",
+     "Anti-good"
+    ],
+    "key": "orkish battle-standard",
+    "keywords": [],
+    "names": [
+     "orkish battle-standard"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 116
+   },
+   "kit": "spear",
+   "look": "A tall rough wooden pole tipped with a crude, hammered black-iron spike. Below the spike a short crossbar hangs a ragged, dark, stained cloth banner. Iron bands are nailed around the pole, and it is smeared with soot and grime.",
+   "material": [
+    "wood",
+    "iron",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9e8b0152bb86",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "orkish battle-standard",
+   "shown": "in hand",
+   "size_m": [
+    2.2,
+    0.5,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text. The name says it is an orc army's standard, and the stabbing class with 'Eff vs riding' points to a spear-like spiked pole, so a banner is added to the spear form. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orkish-battle-standard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orkish battle-standard"
+ }
+}

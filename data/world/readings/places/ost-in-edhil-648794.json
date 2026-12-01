@@ -1,0 +1,1648 @@
+{
+ "prompt": "pr-1",
+ "place": "ost-in-edhil-648794",
+ "space": "space:ost-in-edhil",
+ "bundle_hash": "4005a925c228",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "The ruin of the elven city of Ost-in-Edhil on a granite bluff above the meeting of the Sirannon and the Estelin: through the corroded gate a walker follows open cobbled streets round a raised plaza at the foot of the toppled citadel, past a bell tower and the broken ramparts of the north wall, into overgrown parkland that crumbles into the Sirannon on the east. South the ground falls through a sunken garden district of ruined homes to the Riverbluff Walk, which winds down the bluff to a harbour, piers and a leaning causeway at the water. Under the plaza, behind a hidden door, the carved halls of the House of the Mirdain lead down a spiral stair to lamplit halls along an aqueduct, whose sluice opens on a long stair to the Enchanted Forge and whose chute leaves the bluff's south face as a waterfall into the river.",
+ "kind": "ruined city",
+ "rooms": [
+  {
+   "key": "mume:11981661",
+   "name": "Remnants of the City Gate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carrying on westwards is a cobblestone street"
+  },
+  {
+   "key": "mume:7550417",
+   "name": "Foundation of the Bell Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Only the north wall remains intact"
+  },
+  {
+   "key": "mume:6088188",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This piece of the cobblestone street"
+  },
+  {
+   "key": "mume:13180636",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Looking skyward one can see this"
+  },
+  {
+   "key": "mume:4660470",
+   "name": "Sheltered Barracks",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "although the roof is gone"
+  },
+  {
+   "key": "mume:11612006",
+   "name": "Vaulted Belfry",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "where the roof once began"
+  },
+  {
+   "key": "mume:317310",
+   "name": "A Tangle of Iron",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a great eastern lawn dividing the city's"
+  },
+  {
+   "key": "mume:16413718",
+   "name": "Remains of the City Steps",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these steps served a decorative purpose"
+  },
+  {
+   "key": "mume:11028329",
+   "name": "Cobblestone Street amid the Rubble",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "almost completely block this portion of street"
+  },
+  {
+   "key": "mume:7926665",
+   "name": "Northwest Corner of a Broken Rampart",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "moss grows heavily here along with vines"
+  },
+  {
+   "key": "mume:786854",
+   "name": "Forgotten Flora",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "making this area a small jungle"
+  },
+  {
+   "key": "mume:11897051",
+   "name": "At the Old Iron Gate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "trees that now tower several stories high"
+  },
+  {
+   "key": "mume:12712618",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the careless marching of an army"
+  },
+  {
+   "key": "mume:5577830",
+   "name": "In the Shadow of the Citadel",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "casts a wide shadow over the plaza below"
+  },
+  {
+   "key": "mume:1218022",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "setting the width of the ancient street"
+  },
+  {
+   "key": "mume:13168428",
+   "name": "Narrow Remains of a Rampart",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "more of a badly decayed bridge"
+  },
+  {
+   "key": "mume:3416201",
+   "name": "Entangled Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "engulfed by a large system of vines"
+  },
+  {
+   "key": "mume:11016725",
+   "name": "Entangled Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "gather what the trees needed from the sun"
+  },
+  {
+   "key": "mume:1757713",
+   "name": "Arched Timbers",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "trees arch in lush profusion over"
+  },
+  {
+   "key": "mume:9221533",
+   "name": "A Trapping of Iron",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "trees and weeds growing waist high"
+  },
+  {
+   "key": "mume:15129656",
+   "name": "Southeast Corner of the Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the city's main thoroughfare"
+  },
+  {
+   "key": "mume:3163045",
+   "name": "Plaza Engulfed in Ruin",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "these exposed slabs of granite"
+  },
+  {
+   "key": "mume:12393248",
+   "name": "A Shattered Plaza",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "part of a grand checkerboard design"
+  },
+  {
+   "key": "mume:1994781",
+   "name": "Northwest Corner of the Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tall city wall that ran along"
+  },
+  {
+   "key": "mume:1952404",
+   "name": "Rampart's End",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "this elevated ledge"
+  },
+  {
+   "key": "mume:1115232",
+   "name": "Breach in the Crumbling Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a continuance of the forest region"
+  },
+  {
+   "key": "mume:11437450",
+   "name": "Entangled Framework",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a mostly obscured iron framework"
+  },
+  {
+   "key": "mume:12175177",
+   "name": "A Place of Remembrance",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large thick bushes dominate this small square"
+  },
+  {
+   "key": "mume:6761365",
+   "name": "Sky Lit Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this area gets a great deal of light"
+  },
+  {
+   "key": "mume:11158962",
+   "name": "Bygone Parkland",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A vast number of berry bushes"
+  },
+  {
+   "key": "mume:11558562",
+   "name": "Hillside Stand of Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "as they descend the hillside toward the south"
+  },
+  {
+   "key": "mume:8652316",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "walkway leading down and along the river"
+  },
+  {
+   "key": "mume:7969165",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "grass and extraneous flowering weeds to sprout"
+  },
+  {
+   "key": "mume:9241571",
+   "name": "Desolate Eatery",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "carefully constructed for outdoor use"
+  },
+  {
+   "key": "mume:14315699",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stands three stories above the old cobblestone street"
+  },
+  {
+   "key": "mume:9368396",
+   "name": "Entangled Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "some thirty feet into the air"
+  },
+  {
+   "key": "mume:7255716",
+   "name": "Mossy Granite Bluff",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "call the dirt from this bluff"
+  },
+  {
+   "key": "mume:13305166",
+   "name": "Pillared Enclave",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "large stone steps descending down many feet"
+  },
+  {
+   "key": "mume:15994468",
+   "name": "Splintered Trellis Gazebo",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "see down the sloping hillside to the south"
+  },
+  {
+   "key": "mume:7770357",
+   "name": "Fallen Hillside Hamlet",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Fallen Hillside Hamlet"
+  },
+  {
+   "key": "mume:12757140",
+   "name": "Speckled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "In the shadow of the hillside above"
+  },
+  {
+   "key": "mume:11974211",
+   "name": "Waning Overlook",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This fragile precipice is only half intact"
+  },
+  {
+   "key": "mume:4543070",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this granite walkway travels up and down"
+  },
+  {
+   "key": "mume:5969298",
+   "name": "Cobblestone Street beside an Iron Railing",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a river lies several feet below"
+  },
+  {
+   "key": "mume:2185431",
+   "name": "Amidst the Broken Tiles",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Tiny flakes of granite float up"
+  },
+  {
+   "key": "mume:2824012",
+   "name": "Grotesque Remains of a Grocery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to the restaurant above"
+  },
+  {
+   "key": "mume:6116731",
+   "name": "Cobblestone Street along the Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Weeds have forced their way past the stones"
+  },
+  {
+   "key": "mume:14192020",
+   "name": "At the Source of the Crack",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this point on the bluff"
+  },
+  {
+   "key": "mume:13446001",
+   "name": "Beside an Old Stone Bench",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this may have once been a park"
+  },
+  {
+   "key": "mume:11235291",
+   "name": "Hillside Berth",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "What is left of the foundation slopes southward"
+  },
+  {
+   "key": "mume:4341402",
+   "name": "Speckled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the garden district of this city"
+  },
+  {
+   "key": "mume:7963654",
+   "name": "Vestige of a Grand Estate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This granite slab, more than a foot thick"
+  },
+  {
+   "key": "mume:15435274",
+   "name": "Speckled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Overgrown with weeds, the path's dirt foundation"
+  },
+  {
+   "key": "mume:1373878",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "continues up some overgrown and mildewed stone steps"
+  },
+  {
+   "key": "mume:14634904",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cobblestone street carries on"
+  },
+  {
+   "key": "mume:4169516",
+   "name": "Resting Place of the Toppled Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "crashing through the ceiling of this small shop"
+  },
+  {
+   "key": "mume:12442799",
+   "name": "Regressed Emporium",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "protrudes through the ceiling of this room"
+  },
+  {
+   "key": "mume:16193886",
+   "name": "Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the light of the sun"
+  },
+  {
+   "key": "mume:4073233",
+   "name": "Eroding Bluff",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the decaying soil of the bluff"
+  },
+  {
+   "key": "mume:15048913",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "path cut deep into the river bluff"
+  },
+  {
+   "key": "mume:11574607",
+   "name": "Speckled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a long ago well-travelled path"
+  },
+  {
+   "key": "mume:5583672",
+   "name": "A Scorched Hearth",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "almost completely obscured by large bushes and shrubs"
+  },
+  {
+   "key": "mume:5416012",
+   "name": "Abandoned Playground",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This entire surrounding area resembles a shallow bowl"
+  },
+  {
+   "key": "mume:8311675",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "have drifted down the hillside"
+  },
+  {
+   "key": "mume:2410988",
+   "name": "Misty Embrasure",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The city street extends like a shelf"
+  },
+  {
+   "key": "mume:2112796",
+   "name": "Southwest Corner of the Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This quiet corner of cobblestone street"
+  },
+  {
+   "key": "mume:6831469",
+   "name": "Perishing Plaza",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "granite tiles that make up this plaza's surface"
+  },
+  {
+   "key": "mume:14319332",
+   "name": "Where the Sidewalk Ends",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The railing follows the length of this street"
+  },
+  {
+   "key": "mume:1831688",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "walkway carved into the side of the bluff"
+  },
+  {
+   "key": "mume:6704318",
+   "name": "Ransacked Estate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the walls of this structure are long gone"
+  },
+  {
+   "key": "mume:368445",
+   "name": "Speckled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "trees have sprouted up where the residents"
+  },
+  {
+   "key": "mume:10109843",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "this junction in the river bluff walk"
+  },
+  {
+   "key": "mume:13403641",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this sloping portion of the path"
+  },
+  {
+   "key": "mume:10156863",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Carved high into the granite bluff"
+  },
+  {
+   "key": "mume:5759992",
+   "name": "Decaying Ropeworks",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "covering every inch of the decaying foundation"
+  },
+  {
+   "key": "mume:1317406",
+   "name": "A Skewed Stone Causeway",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "low-arched granite causeway"
+  },
+  {
+   "key": "mume:11812692",
+   "name": "Receding Pier",
+   "setting": "water",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "stone pillars coming out of the water"
+  },
+  {
+   "key": "mume:13853469",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "standing close to a twisted iron railing"
+  },
+  {
+   "key": "mume:3554729",
+   "name": "Riverbluff Walk",
+   "setting": "outdoor_slope",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Carved into the riverside bluff"
+  },
+  {
+   "key": "mume:768729",
+   "name": "Empty Harbour",
+   "setting": "water",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "docked their ships in this safe river harbour"
+  },
+  {
+   "key": "mume:6111637",
+   "name": "Perishing Depot",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the exposed foundation of this structure"
+  },
+  {
+   "key": "mume:1032292",
+   "name": "Flooded Pier",
+   "setting": "water",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "leaving everything here knee-deep under water"
+  },
+  {
+   "key": "mume:12405045",
+   "name": "Airy Descent",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "step off the edge of the tower ruins"
+  },
+  {
+   "key": "mume:12401578",
+   "name": "Sheared Observatory",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "stated",
+   "quote": "the roof been sheared off the top"
+  },
+  {
+   "key": "mume:3253949",
+   "name": "Airy Descent",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "step off the edge of the tower ruins"
+  },
+  {
+   "key": "mume:15578917",
+   "name": "Master Repository",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the granite walls that form this room"
+  },
+  {
+   "key": "mume:6769187",
+   "name": "The East Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the stone picture frames carved into the walls"
+  },
+  {
+   "key": "mume:13629697",
+   "name": "Inside an Engraved Vault",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "protrude from the north and east walls"
+  },
+  {
+   "key": "mume:10279481",
+   "name": "Arch of the Jewelsmiths",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ceiling out of the solid granite bluff"
+  },
+  {
+   "key": "mume:613069",
+   "name": "Before the Bronze Doors",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the large columns that run the course"
+  },
+  {
+   "key": "mume:3515415",
+   "name": "Ledge along a Water Wall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hitting the domed ceiling above"
+  },
+  {
+   "key": "mume:12896423",
+   "name": "In the Presence of the Eldar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Along the smooth granite wall to the south"
+  },
+  {
+   "key": "mume:5145514",
+   "name": "Concourse Amidst the Spray",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hits the domed ceiling above"
+  },
+  {
+   "key": "mume:6521529",
+   "name": "A Carved Corner",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this partial granite column fills the gap"
+  },
+  {
+   "key": "mume:10377954",
+   "name": "Captured Geyser",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "into the domed granite ceiling"
+  },
+  {
+   "key": "mume:4013899",
+   "name": "Hall of the Mirdain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the grand underground hall"
+  },
+  {
+   "key": "mume:304110",
+   "name": "Before the Silvery Doors",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an arched frame in the western wall"
+  },
+  {
+   "key": "mume:15912542",
+   "name": "Concealed Precipice",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small crack in the dome above"
+  },
+  {
+   "key": "mume:4986799",
+   "name": "Ledge along a Water Wall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "crashes into the domed roof above"
+  },
+  {
+   "key": "mume:10420886",
+   "name": "Threshold to the House of Mirdain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "sweeps down gently northward to the hall below"
+  },
+  {
+   "key": "mume:2958962",
+   "name": "In the Presence of the Valar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "four along the southern wall"
+  },
+  {
+   "key": "mume:13057693",
+   "name": "An Ornate Archway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This hall with its high ceiling"
+  },
+  {
+   "key": "mume:10247342",
+   "name": "Inner Aperture",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Along the carved granite walls"
+  },
+  {
+   "key": "mume:5816697",
+   "name": "A Carved Corner",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the sharp edge of two walls meeting"
+  },
+  {
+   "key": "mume:9068073",
+   "name": "Inside a Circular Antechamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "high domed ceiling carved out of the bluff"
+  },
+  {
+   "key": "mume:15194416",
+   "name": "Top of the Serpentine Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "entirely contained in a five-foot wide cylindrical space"
+  },
+  {
+   "key": "mume:11696219",
+   "name": "Court of the Mirdain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "along the granite ceiling"
+  },
+  {
+   "key": "mume:7233083",
+   "name": "Councillors Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "line up perfectly with this chambers walls"
+  },
+  {
+   "key": "mume:11750858",
+   "name": "Cylindrical Stairwell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "firmly planted in the granite flooring"
+  },
+  {
+   "key": "mume:1673666",
+   "name": "Along a Resplendent Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this far underground"
+  },
+  {
+   "key": "mume:6709027",
+   "name": "Stately Concourse",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "common to places deep underground"
+  },
+  {
+   "key": "mume:16215868",
+   "name": "Regal Repository",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Carved rectangular holes in the granite walls"
+  },
+  {
+   "key": "mume:16388816",
+   "name": "Candescence Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling curves upward to an arch"
+  },
+  {
+   "key": "mume:2374939",
+   "name": "Gilded Suspension Bridge",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "blowing through this carved channel"
+  },
+  {
+   "key": "mume:5400703",
+   "name": "Candescence Hall Steps",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "granite steps that lead into the channel"
+  },
+  {
+   "key": "mume:12169501",
+   "name": "Metal Works",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this hollowed out workshop"
+  },
+  {
+   "key": "fp:1664874babef",
+   "name": "Coruscate Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the same curved ceiling that arches above"
+  },
+  {
+   "key": "mume:8626052",
+   "name": "Fluvial Aqueduct",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "rushing through this elven-made conduit"
+  },
+  {
+   "key": "mume:995650",
+   "name": "Candescence Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "far below the great elven city"
+  },
+  {
+   "key": "fp:e6b0179f43ec",
+   "name": "Glass Works",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "line the ceiling of this intricate workshop"
+  },
+  {
+   "key": "mume:5855973",
+   "name": "Coruscate Hall Steps",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "from this hall down into the water"
+  },
+  {
+   "key": "mume:1572919",
+   "name": "",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Fluvial Aqueduct"
+  },
+  {
+   "key": "mume:13655772",
+   "name": "Fluvial Aqueduct",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The granite channel walls are nicked"
+  },
+  {
+   "key": "mume:11511547",
+   "name": "Siphoning Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "four smooth granite walls, a squat ceiling"
+  },
+  {
+   "key": "mume:3275877",
+   "name": "Gilded Suspension Bridge",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Suspended above the watery channel"
+  },
+  {
+   "key": "mume:12116193",
+   "name": "Artisan Works",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This spacious, carved granite workshop"
+  },
+  {
+   "key": "mume:14270787",
+   "name": "Coruscate Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A doorway carved out of the eastern wall"
+  },
+  {
+   "key": "mume:4583646",
+   "name": "Deluged Chute",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "There is no air above"
+  },
+  {
+   "key": "mume:14400635",
+   "name": "Burnished Banister",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "this dimly lit corridor"
+  },
+  {
+   "key": "fp:e11ed6b14853",
+   "name": "Gemstone Works",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this workshop might lead one"
+  },
+  {
+   "key": "mume:96703",
+   "name": "Surging Waterfall",
+   "setting": "water",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a hole carved out of the southern face"
+  },
+  {
+   "key": "mume:8225524",
+   "name": "Pool of Light",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Carved out of the granite and polished smooth"
+  },
+  {
+   "key": "fp:1aa683d4b241",
+   "name": "Infusion of the Water",
+   "setting": "water",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "crashing into the river at this point"
+  },
+  {
+   "key": "mume:12595576",
+   "name": "Infusion of the Water",
+   "setting": "water",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "crashing into the river at this point"
+  },
+  {
+   "key": "mume:9101009",
+   "name": "The Enchanted Forge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Carved out of the granite rock"
+  },
+  {
+   "key": "mume:12710044",
+   "name": "Turbulent Undertow",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "not far below the river surface"
+  },
+  {
+   "key": "mume:10797729",
+   "name": "Flooded Channel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "leads north under the granite bluff"
+  },
+  {
+   "key": "mume:11207079",
+   "name": "Watery End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the close granite roof that covered this passage"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7550417",
+   "exit": "up",
+   "to": "mume:11612006",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "fallen the great distance from the belfry above"
+  },
+  {
+   "from": "mume:16413718",
+   "exit": "up",
+   "to": "mume:5577830",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "at the base to the level above"
+  },
+  {
+   "from": "mume:13168428",
+   "exit": "down",
+   "to": "mume:1115232",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "for a careless traveller to fall through"
+  },
+  {
+   "from": "mume:2824012",
+   "exit": "up",
+   "to": "mume:9241571",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "supplying produce to the restaurant above"
+  },
+  {
+   "from": "mume:12442799",
+   "exit": "up",
+   "to": "mume:4169516",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "pierced the floor leading to the room below"
+  },
+  {
+   "from": "mume:12757140",
+   "exit": "up",
+   "to": "mume:11558562",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "as they descend the hillside toward the south"
+  },
+  {
+   "from": "mume:4341402",
+   "exit": "up",
+   "to": "mume:7770357",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:HILLS"
+  },
+  {
+   "from": "mume:11574607",
+   "exit": "up",
+   "to": "mume:11235291",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Below here is a meandering footpath"
+  },
+  {
+   "from": "mume:4543070",
+   "exit": "up",
+   "to": "mume:8652316",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "walkway leading down and along the river"
+  },
+  {
+   "from": "mume:1373878",
+   "exit": "north",
+   "to": "mume:4543070",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "mildewed stone steps to the north"
+  },
+  {
+   "from": "mume:1831688",
+   "exit": "up",
+   "to": "mume:15048913",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "walkway carved into the side of the bluff"
+  },
+  {
+   "from": "mume:10109843",
+   "exit": "up",
+   "to": "mume:8311675",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "this scenic walk continues upward"
+  },
+  {
+   "from": "mume:3554729",
+   "exit": "up",
+   "to": "mume:10156863",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "dirt that have fallen from higher ground"
+  },
+  {
+   "from": "mume:3253949",
+   "exit": "down",
+   "to": "mume:5577830",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "before you plummet downward"
+  },
+  {
+   "from": "mume:4013899",
+   "exit": "south",
+   "to": "mume:10420886",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "sweeps down gently northward to the hall below"
+  },
+  {
+   "from": "mume:11750858",
+   "exit": "up",
+   "to": "mume:15194416",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a long cylindrical stairway leading upward"
+  },
+  {
+   "from": "mume:11511547",
+   "exit": "up",
+   "to": "mume:8626052",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "from the sliding metal panel above"
+  },
+  {
+   "from": "mume:8225524",
+   "exit": "east",
+   "to": "mume:14400635",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "descends gradually from east to west"
+  },
+  {
+   "from": "mume:12595576",
+   "exit": "up",
+   "to": "mume:96703",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "straight down to the waters below"
+  },
+  {
+   "from": "fp:1aa683d4b241",
+   "exit": "north",
+   "to": "mume:96703",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "just a short distance above"
+  },
+  {
+   "from": "mume:12595576",
+   "exit": "down",
+   "to": "mume:12710044",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "push anything floating here deeper and deeper"
+  },
+  {
+   "from": "mume:12710044",
+   "exit": "up",
+   "to": "fp:1aa683d4b241",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "not far below the river surface"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "north",
+  "evidence": [
+   "at the base to the level above",
+   "as they descend the hillside toward the south",
+   "walkway leading down and along the river",
+   "a long cylindrical stairway leading upward"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11981661",
+   "exit": "north",
+   "to": "Ost-in-Edhil's Gate",
+   "what": "the broken copper city gate onto the Hollin Road"
+  },
+  {
+   "room": "mume:11028329",
+   "exit": "south",
+   "to": "Remiss Armoury",
+   "what": "a partly blocked arched shop doorway"
+  },
+  {
+   "room": "mume:5577830",
+   "exit": "west",
+   "to": "Venerable Rotunda",
+   "what": "the citadel's great doorway, battered wider"
+  },
+  {
+   "room": "mume:3163045",
+   "exit": "west",
+   "to": "A Dismantled Shop",
+   "what": "the breached front of a jeweller's shop"
+  },
+  {
+   "room": "mume:6831469",
+   "exit": "east",
+   "to": "A Dismantled Shop",
+   "what": "the back of the same ruined shop"
+  },
+  {
+   "room": "mume:1115232",
+   "exit": "north",
+   "to": "Hollin Road",
+   "what": "a breach smashed through the city wall"
+  },
+  {
+   "room": "mume:7255716",
+   "exit": "east",
+   "to": "",
+   "what": "the eroding bluff edge, a fall into the Sirannon (deathtrap)"
+  },
+  {
+   "room": "mume:7255716",
+   "exit": "down",
+   "to": "",
+   "what": "the eroding bluff edge, a fall into the Sirannon (deathtrap)"
+  },
+  {
+   "room": "mume:14192020",
+   "exit": "east",
+   "to": "",
+   "what": "the cracked bluff edge, a fall into the river (deathtrap)"
+  },
+  {
+   "room": "mume:14192020",
+   "exit": "down",
+   "to": "",
+   "what": "the cracked bluff edge, a fall into the river (deathtrap)"
+  },
+  {
+   "room": "mume:4073233",
+   "exit": "east",
+   "to": "",
+   "what": "the slippery bluff edge, a fall into the Sirannon (deathtrap)"
+  },
+  {
+   "room": "mume:4073233",
+   "exit": "down",
+   "to": "",
+   "what": "the slippery bluff edge, a fall into the Sirannon (deathtrap)"
+  },
+  {
+   "room": "mume:14319332",
+   "exit": "east",
+   "to": "",
+   "what": "the street's broken end over the river (deathtrap)"
+  },
+  {
+   "room": "mume:14319332",
+   "exit": "down",
+   "to": "",
+   "what": "the street's broken end over the river (deathtrap)"
+  },
+  {
+   "room": "mume:768729",
+   "exit": "south",
+   "to": "The Estelin",
+   "what": "the open river out of the harbour"
+  },
+  {
+   "room": "mume:12405045",
+   "exit": "down",
+   "to": "A Dismantled Shop",
+   "what": "a plunge off the tower top onto the shop"
+  },
+  {
+   "room": "mume:12401578",
+   "exit": "down",
+   "to": "Forsaken Council Chamber",
+   "what": "the way down into the citadel's council chamber"
+  },
+  {
+   "room": "mume:10420886",
+   "exit": "south",
+   "to": "Toppled Stacks",
+   "what": "a hidden door at the top of the stair into the library"
+  },
+  {
+   "room": "mume:1572919",
+   "exit": "north",
+   "to": "",
+   "what": "the aqueduct's water running north to a deathtrap"
+  },
+  {
+   "room": "mume:12595576",
+   "exit": "south",
+   "to": "Confluence of the Sir Lantalaith and Estelin",
+   "what": "the river below the waterfall"
+  },
+  {
+   "room": "mume:11207079",
+   "exit": "up",
+   "to": "The Drowning Pool",
+   "what": "a rise out of the water into a cave pool in the bluff"
+  }
+ ],
+ "doubts": [
+  "The City Steps lead up to the citadel plaza a storey above the streets, but no text says on which side the plaza lies, so the bearing of that way is left open (MMapper draws them six cells apart).",
+  "The bell tower, the belfry and the ramparts are put two storeys over the streets from the bell's great fall and walls three stories high; the rampart walk could be one storey lower.",
+  "The Sheared Observatory and the two Airy Descents are reached only from the Forsaken Council Chamber outside the place; their level 4 is taken from the once four-story citadel, not measured.",
+  "The rooms of the park, the hillside and the bluff edge that carry no sun flag (Barracks, Belfry, ramparts, Source of the Crack, Eroding Bluff, several streets and walks) are drawn under the sky from their words of roofless walls and open views; a second look should confirm none is covered.",
+  "The Riverbluff Walk drops a storey at each way down, but no text gives on which side the lower stretch lies, so those four ways have no bearing.",
+  "The harbour, the two piers and the causeway are put at the same level as the lower walk, though the causeway spanned the harbour down below; the water may lie a little lower.",
+  "The halls of the Mirdain are put one storey under the threshold and at the order of the streets, the lower halls and the waterfall one under that, which keeps the river at the foot of the waterfall at the harbour's level; the text says the halls lie far below the city, so a renderer should place them under the bluff, not beside the streets.",
+  "The forty-step spiral stair and the sixty-three-step Burnished Banister are drawn one and two storeys; their true depth is not given.",
+  "The unnamed water room north of the Fluvial Aqueduct has no text and is drawn as part of the carved channel from its neighbour alone.",
+  "The deathtrap rooms inside the place (the two Airy Descents and the Captured Geyser) have rows but are not to be drawn."
+ ]
+}

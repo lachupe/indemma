@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "An old fisherman with a weathered kind face and short grey beard, standing in neutral A-pose, full body, plain background. Brown felt hat, faded blue wool shirt, stained tan apron, pale undyed linen trousers, simple shoes. Holding a plain wooden fishing rod. Muted earthy colours, low-poly.",
+   "build": "average",
+   "carries": [
+    "fishing rod"
+   ],
+   "clips": [
+    "work",
+    "cook"
+   ],
+   "colours": [
+    "faded blue",
+    "felt brown",
+    "undyed linen",
+    "stained tan"
+   ],
+   "culture": "havens",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "old fisherman",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "An old and amiable looking fellow, this old fisherman is one of the humans who makes his living in Grey Havens. His\nfood is delicious if the rumours you have heard are true. Years of catching fish for his dinner have taught him the\nsecrets of being a good chef.",
+     "gear": [
+      "a brown hat (worn on head)",
+      "a blue shirt (worn on body)",
+      "a dirty apron (worn about body)",
+      "a white pair of pants (worn on legs)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "an old fisherman"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "The Hunter body aged into an amiable old fisherman of the Grey Havens, with a weathered face, a grey beard and a kindly smile. Recolour it to a brown hat, a faded blue shirt, a stained apron and pale linen trousers, and add a ring. He carries a fishing rod.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d6ec0f9c870b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old and amiable looking fellow, this old fisherman",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The civilian body picked by name fits a human fisherman; only his colours, apron and hat need changing from the text and gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-fisherman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old fisherman"
+ }
+}

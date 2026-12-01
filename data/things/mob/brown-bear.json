@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "stated",
+   "brief": "A brown bear on all fours, side view, plain background. Heavy body with a shoulder hump, thick shaggy dark brown fur, broad head, small round ears, long snout, black nose, long pale curved claws. Low-poly, muted natural colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "sleep"
+   ],
+   "colours": [
+    "dark brown",
+    "earth brown",
+    "tawny brown",
+    "horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.1,
+   "input": {
+    "key": "brown bear",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "bearish",
+      "animal",
+      "physical"
+     ],
+     "description": "Seven feet long and several hundred pounds, the brown bear carries with it a thick brown fur that protects it from most\nharm. Its long claws are used mostly for digging in roots and excavating the burrows of small mammals. A very keen\nsense of smell makes up for its mediocre sight and hearing. The bear consumes a wide variety of food, such as of\nberries, grass, fish, roots and even some other mammals such as the elk.",
+     "kind": "multipede",
+     "level": "12",
+     "sex": "neuter"
+    },
+    "names": [
+     "A brown bear",
+     "a brown bear"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [
+     "A brown bear is sleeping here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A heavy brown bear, about seven feet long, with a shoulder hump and a thick shaggy brown coat. It has a broad head with small ears and small eyes, a long snout, and long pale claws made for digging. It moves on all fours with a slow rolling gait and often lies asleep.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0a4bc7970d32",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Seven feet long and several hundred pounds, the brown bear carries with it a thick brown fur",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws a wolf model for it today, which cannot show a bear; the description gives a seven-foot brown bear with thick fur and long digging claws."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown bear"
+ }
+}

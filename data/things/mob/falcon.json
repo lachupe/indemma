@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A large falcon in flight, side view, plain background. Long pointed wings, slate grey back and wings, pale cream chest with dark bars, dark cheek stripe, hooked dark bill, muted yellow feet. Low-poly, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "circle",
+    "attack_claw"
+   ],
+   "colours": [
+    "slate grey",
+    "cream barred chest",
+    "dark brown cheek",
+    "yellow-grey feet"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.5,
+   "input": {
+    "key": "falcon",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The falcon looks like a strong, fierce bird of prey.",
+     "kind": "bird",
+     "level": "3",
+     "sex": "neuter"
+    },
+    "names": [
+     "A falcon",
+     "a falcon"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A large, loyal falcon is circling above."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A large, strong falcon with long pointed wings, a slate-grey back, a pale barred chest, dark cheek marks and a hooked dark bill. It mostly circles above. Variant of the eagle model: scale it down, give the wings a pointed falcon shape and recolour it slate grey and cream.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "098c72b8d6b1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The falcon looks like a strong, fierce bird of prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The eagle body serves a bird of prey; a falcon is smaller with pointed wings and grey plumage, and the room says it circles above."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:falcon",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/falcon-model",
+   "sha256": "c04b71a6ed8d5b403e104d10f142aba6f08ce6de4b0c415c5473ac8ca7e85be2",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "falcon"
+ }
+}

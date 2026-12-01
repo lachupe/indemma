@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall longbow standing upright, side view, plain background. A dark aged wooden stave with thin flush inlaid lines and small angular symbols of dull silver running along both limbs, a plain grip, and a thin pale string. Old, smooth wood. The metal inlay is dim, not glowing.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "dull silver",
+    "pale grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "Its culture is not stated; elven work is guessed from the mithril and the keyword 'alrehir'."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "massive",
+     "speed": "fast",
+     "weight_words": "four pounds"
+    },
+    "description": "This ancient-looking six-foot longbow has been embellished and ornamented with lines and glyphs of mithril and silver. The inlaid metals sparkle and shimmer in the light, especially under star- or moonlight. The bow appears to be more a work of art than a tool of war; however, when you draw the string, you realize the bow is quite lethal and capable of inflicting great damage.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "missile weapon",
+    "key": "embellished longbow",
+    "keywords": [
+     "longbow",
+     "bow",
+     "embellished",
+     "alrehir",
+     "fweapon"
+    ],
+    "names": [
+     "an embellished longbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 165
+   },
+   "kit": "bow",
+   "look": "A six-foot longbow of dark, aged wood, inlaid along both limbs with thin lines and small glyphs of silver and pale mithril. The inlay is flush with the wood and dulled by age; it is drawn as metal, not as light. It looks old and finely made, more ornament than war tool.",
+   "material": [
+    "wood",
+    "silver",
+    "mithril"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ae0d78804ba",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embellished and ornamented with lines and glyphs of mithril and silver",
+   "shown": "on back",
+   "size_m": [
+    1.83,
+    0.05,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a six-foot, ancient-looking bow inlaid with lines and glyphs of mithril and silver, a look the stock bow lacks. It needs a new model; it has none today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:embellished-longbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "embellished longbow"
+ }
+}

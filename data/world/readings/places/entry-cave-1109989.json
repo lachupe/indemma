@@ -1,0 +1,111 @@
+{
+ "prompt": "pr-1",
+ "place": "entry-cave-1109989",
+ "space": "space:entry-cave",
+ "bundle_hash": "6033905da1d4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A dry cave left by an underground river, entered down stone steps behind a rocky door from the dead end of an old riverbed; its upper level is a worked, battle-razed Beorning dwelling: a carved square with a bear-shaped fountain, sleeping quarters and a storage chamber. A hidden cornerstone in the sleeping quarters opens on a slippery staircase that descends from high above into a black underground pool, and beyond it the lower level of the stronghold runs east, untouched, through the Bear Gate to a ruined sanctum carved in the old riverbed.",
+ "kind": "cave stronghold",
+ "rooms": [
+  {
+   "key": "mume:3628258",
+   "name": "Entry Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave has a high ceiling"
+  },
+  {
+   "key": "mume:15843159",
+   "name": "Fountain Square inside the Stone",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "skilfully carved to the stone"
+  },
+  {
+   "key": "mume:7527977",
+   "name": "Razed Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the inhabitants of this\ncave"
+  },
+  {
+   "key": "mume:15589947",
+   "name": "Small Storage Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this cave has not only been used"
+  },
+  {
+   "key": "mume:1109989",
+   "name": "A Sunken Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a wide underground pool"
+  },
+  {
+   "key": "fp:7bfdc4a773a3",
+   "name": "The Bear Gate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this underground stronghold"
+  },
+  {
+   "key": "fp:fc221f4299a1",
+   "name": "Ruined Sanctum",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "An ancient, underground riverbed has been transformed"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1109989",
+   "exit": "up",
+   "to": "mume:7527977",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "descends along the cavern walls from high"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "descends along the cavern walls from high",
+   "Unlike the upper level of this underground stronghold"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3628258",
+   "exit": "up",
+   "to": "Dead End of an Old Riverbed",
+   "what": "stone steps up to a rocky door hidden in the riverbed's rock wall"
+  }
+ ],
+ "doubts": [
+  "A Sunken Staircase has no sun flag and the terrain WATER; its text puts it in an abandoned cave with a pool, so it is drawn under rock, and the terrain should be read as the pool, not open water.",
+  "The staircase from the Razed Sleeping Quarters down to the pool runs along the cavern walls; I wrote it as over (the upper room above the cavern), but it may wind down beside it, in which case MMapper's sheet puts the stair foot south of the quarters.",
+  "How far the staircase descends is left open beyond 'from high above'; the lower level could lie more than one storey down.",
+  "Whether the Sunken Staircase and its stair are hewn or a natural flooded cave with a made stair is not said; check the drawing.",
+  "The Ruined Sanctum's eastern side has caved in, and a crack runs across its back wall; a second look should check whether a room beyond it is missing from the map."
+ ]
+}

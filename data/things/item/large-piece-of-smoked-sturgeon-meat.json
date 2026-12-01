@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A thick slab of smoked fish, glossy amber-brown outer surface, dark grey skin on one side, flaky pale golden flesh at the cut edge, irregular shape, lying flat, side view, plain neutral background, no plate",
+   "category": "other",
+   "colours": [
+    "amber brown",
+    "pale gold",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This large piece of meat is smoked to keep it from spoiling. It still has the odour of smoke and is surely nourishing.",
+    "identify": "food",
+    "key": "large piece of smoked sturgeon meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "large",
+     "sturgeon-meat"
+    ],
+    "names": [
+     "a large piece of smoked sturgeon meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 135
+   },
+   "kit": "",
+   "look": "A thick slab of smoked fish with a glossy amber-brown outer surface and dark grey skin on one side. A cut edge shows flaky, pale golden flesh. It is cured.",
+   "material": [
+    "fish flesh",
+    "skin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0651223921ae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large piece of smoked sturgeon meat",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.13,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The text says it is smoked, and the name says sturgeon, so it is shown as a smoked fish slab. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-sturgeon-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked sturgeon meat"
+ }
+}

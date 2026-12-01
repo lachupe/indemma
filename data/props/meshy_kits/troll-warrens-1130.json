@@ -1,0 +1,267 @@
+{
+ "_comment": "The Troll Warrens' props (FEAT.285 curator method on the Troll Warrens; the user, 2026-11-30: \"The 7 Warrens props\" then \"Yes, make all 5\"): pictures by the user in ChatGPT from the batch 2026-11-30-troll-warrens-chatgpt.md (storage/zones/troll-warrens beside the main checkout; pictures in keep/image-batches/2026-11-30-troll-warrens-inbox) (part C, P1-P12); image-to-3D with Meshy meshy-t2.5 at 3,000-4,000 triangles. Wired by hand: named looks and kinds in data/props/rules.json, hand lines in data/overlays/readings.json. The trolls' existing culture looks (night-generated: slab bed, cooking pit, bone heap) stay as they are.",
+ "kit": "troll-warrens",
+ "culture": "trollish",
+ "dest": "assets/props/meshy-troll-warrens",
+ "piece_prefix": "trw_",
+ "texture": 1024,
+ "class": "prop",
+ "provenance": {
+  "id": "meshy-troll-warrens-2026-11-30",
+  "name": "Meshy AI: the Troll Warrens' props (sleeping pile, refuse, shoring, tools, slab stair, shelves, cauldron, hoard, stone bed, roots, skull niche, petrified troll)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by the user in ChatGPT from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-30",
+  "notes": [
+   "SPENT credits: 12 image-to-3D jobs (180 credits, the user's yes of 2026-11-30), kept in keep/meshy/troll-<name> (ids: storage/zones/troll-warrens/meshy-jobs-1130.tsv); review pictures review-quarter.png beside each."
+  ]
+ },
+ "items": {
+  "1": {
+   "name": "Troll_Sleeping_Pile",
+   "piece": "sleeping_pile",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a troll's sleeping pile of straw, leaves and matted furs, trodden flat (109530 \"Crude sleeping piles of straw and fur\"; 6886 \"crude beds of leaves\"; 6872 \"matted straw in one corner\")",
+   "source_file": {
+    "path": "troll-sleeping-pile/model.glb",
+    "name": "model.glb",
+    "md5": "34248023bc92c5c66343e5a5501058df",
+    "time": "2026-11-30T20:14:56Z",
+    "bytes": 3833284
+   }
+  },
+  "2": {
+   "name": "Troll_Refuse_Mound",
+   "piece": "refuse_mound",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a tall mound of troll refuse: bones, hides, splintered wood, smashed pots (109485 \"some are heaped nearly to the ceiling\"; 109482 \"Large piles of refuse\"; 6869 Refuse Room)",
+   "source_file": {
+    "path": "troll-refuse-mound/model.glb",
+    "name": "model.glb",
+    "md5": "88904aaa58e02742a79a191b0e5970c4",
+    "time": "2026-11-30T20:14:54Z",
+    "bytes": 3529864
+   }
+  },
+  "3": {
+   "name": "Troll_Timber_Supports",
+   "piece": "timber_supports",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "crude troll ceiling shoring: two barely trimmed trunks and a wedged cross-beam (6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\")",
+   "source_file": {
+    "path": "troll-timber-supports/model.glb",
+    "name": "model.glb",
+    "md5": "27bcbf517c9cfdf0db861b72eb9187ca",
+    "time": "2026-11-30T20:14:58Z",
+    "bytes": 3588164
+   }
+  },
+  "4": {
+   "name": "Troll_Digging_Tools",
+   "piece": "digging_tools",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a heap of troll-sized digging tools, broken and whole: mattock, maul, snapped pick, iron bar (109483 \"Excavation tools, both broken and functional, have been piled on the floor\")",
+   "source_file": {
+    "path": "troll-digging-tools/model.glb",
+    "name": "model.glb",
+    "md5": "492d182a2c0e2702eab66b83d22e4183",
+    "time": "2026-11-30T20:14:50Z",
+    "bytes": 3145092
+   }
+  },
+  "5": {
+   "name": "Troll_Slab_Stair",
+   "piece": "slab_stair",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a crude troll-built stair of wedged stone slabs of every size (109443 \"a series of stone slabs of various shapes and sizes\"; 6914 \"Assorted rocks have been thrown together to make a rough stairway\")",
+   "source_file": {
+    "path": "troll-slab-stair/model.glb",
+    "name": "model.glb",
+    "md5": "64565795e225269cc5c9db659a0d2587",
+    "time": "2026-11-30T20:14:55Z",
+    "bytes": 3014828
+   }
+  },
+  "6": {
+   "name": "Troll_Stone_Shelves",
+   "piece": "troll_stone_shelves",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "crude troll shelves: stone slabs on stacked rocks crammed with pots, sacks, bones (6860 \"Crude shelves cover the walls, all kinds of things crammed into them\"; 6821 \"broken stone shelves\")",
+   "source_file": {
+    "path": "troll-stone-shelves/model.glb",
+    "name": "model.glb",
+    "md5": "4b8ee72ed4e85c0c5edb4dfc660dc852",
+    "time": "2026-11-30T20:14:57Z",
+    "bytes": 3418824
+   }
+  },
+  "7": {
+   "name": "Troll_Cauldron_Goo",
+   "piece": "troll_cauldron_goo",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")",
+   "source_file": {
+    "path": "troll-cauldron-goo/model.glb",
+    "name": "model.glb",
+    "md5": "fd07b04fcc8bad14767b2f1e4ca649fd",
+    "time": "2026-11-30T20:14:50Z",
+    "bytes": 3833876
+   }
+  },
+  "8": {
+   "name": "Troll_Hoard",
+   "piece": "troll_hoard",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a troll's hoard: chests, mail, helmets, shields, a stone club (Troll's Treasure Heap 120209, Hoard 119210, Treasure Cave 116263, King's Private Hoard 38203)",
+   "source_file": {
+    "path": "troll-hoard/model.glb",
+    "name": "model.glb",
+    "md5": "d7b6212dac668a2572f03bcbe5842670",
+    "time": "2026-11-30T20:14:52Z",
+    "bytes": 3578304
+   }
+  },
+  "9": {
+   "name": "Troll_Stone_Bed",
+   "piece": "troll_stone_bed",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a troll's stone bed: a raised slab heaped with furs (Enormous Troll Home 118894 stone slabs \"a couple of feet high\")",
+   "source_file": {
+    "path": "troll-stone-bed/model.glb",
+    "name": "model.glb",
+    "md5": "3ad4e280ea5506ac71437e284b798524",
+    "time": "2026-11-30T20:14:56Z",
+    "bytes": 3392244
+   }
+  },
+  "10": {
+   "name": "Troll_Hanging_Roots",
+   "piece": "hanging_roots",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "tree roots dangling from a packed-earth ceiling (6883 \"a few intrepid tree roots dangle from the ceiling\"; 6846 \"Roots stick out from all directions\")",
+   "source_file": {
+    "path": "troll-hanging-roots/model.glb",
+    "name": "model.glb",
+    "md5": "fd4450cae75614e858ebd87f157b46b3",
+    "time": "2026-11-30T20:14:51Z",
+    "bytes": 3443680
+   }
+  },
+  "11": {
+   "name": "Troll_Skull_Niche",
+   "piece": "skull_niche",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "skulls of men, orcs and beasts pushed into cracks of a cave wall (6909 \"Skulls decorate the walls\")",
+   "source_file": {
+    "path": "troll-skull-wall-niche/model.glb",
+    "name": "model.glb",
+    "md5": "74537213ab36fd95d8471e257a994013",
+    "time": "2026-11-30T20:14:54Z",
+    "bytes": 3549412
+   }
+  },
+  "12": {
+   "name": "Petrified_Troll",
+   "piece": "petrified_troll",
+   "target": [
+    {
+     "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",
+     "rooms": [
+      "FEAT.285"
+     ]
+    }
+   ],
+   "what": "a troll turned to stone mid-stride, cracked and mossy (119213 troll-shaped pillars; 115319 \"hundreds of troll statues\")",
+   "source_file": {
+    "path": "troll-petrified-troll/model.glb",
+    "name": "model.glb",
+    "md5": "4f4c8f51174c65dd117f5f8cd85bce89",
+    "time": "2026-11-30T20:14:53Z",
+    "bytes": 3324052
+   }
+  }
+ }
+}

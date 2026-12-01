@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short crossbow bolt, dark stained wooden shaft with thin grooves along its sides, small iron point pierced by three tiny holes, fletching vanes in dull green and faded orange, side view, laid flat, plain light grey background",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "dull green",
+    "faded orange",
+    "dark iron grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The head's metal is not stated; iron is assumed.",
+    "Who makes these poisoned bolts is not known, so the culture is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "very little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "damage": 5,
+    "description": "It is a shorter quarrel than most, with the vanes in green and orange. Along the sides are slight grooves, made of perhaps darker wood or stained darker. The head is smaller than the other quarrels, but three small holes puncture it.",
+    "flags": [
+     "Eff vs spirit/dwarf/elf",
+     "Level 8 Psylonia for 4 hours"
+    ],
+    "identify": "wood missile of poisonous nature",
+    "key": "blackened bolt",
+    "keywords": [
+     "bolt",
+     "blackened",
+     "quarrel",
+     "poison"
+    ],
+    "names": [
+     "a blackened bolt"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 3
+   },
+   "kit": "missile",
+   "look": "A short crossbow quarrel with a dark-stained wooden shaft and slight grooves running along its sides. The small iron head is pierced by three tiny holes. Its fletching vanes are dull green and faded orange.",
+   "material": [
+    "wood",
+    "iron",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc8414f4348d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "vanes in green and orange. Along the sides are slight grooves",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The green and orange vanes, the grooves and the holed head give it its own look beyond the plain missile kit. The poison is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackened-bolt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackened bolt"
+ }
+}

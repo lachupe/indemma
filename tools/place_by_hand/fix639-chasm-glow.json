@@ -1,0 +1,48 @@
+{
+ "name": "fix639-chasm-glow",
+ "who": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\"",
+ "rooms": [
+  {
+   "room": "map:60220",
+   "frame": "space:dunland",
+   "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"A bright light ... glowing beneath the ice\"",
+   "fields": {
+    "lamp": {
+     "dark": true,
+     "kind": "glow",
+     "from": "below",
+     "origin": "hand",
+     "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"A bright light ... glowing beneath the ice\"; the bottom of the shaft lit, so each level reads against it"
+    }
+   }
+  },
+  {
+   "room": "map:60221",
+   "frame": "space:dunland",
+   "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": the Ice Mound at the bottom of the chasm, \"the source of the light\" (60196)",
+   "fields": {
+    "lamp": {
+     "dark": true,
+     "kind": "glow",
+     "from": "below",
+     "origin": "hand",
+     "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": the Ice Mound at the bottom of the chasm, \"the source of the light\" (60196); the bottom of the shaft lit, so each level reads against it"
+    }
+   }
+  },
+  {
+   "room": "map:60842",
+   "frame": "space:dunland",
+   "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"the floor of the chasm is plainly visible\" below this turn",
+   "fields": {
+    "lamp": {
+     "dark": true,
+     "kind": "glow",
+     "from": "below",
+     "origin": "hand",
+     "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"the floor of the chasm is plainly visible\" below this turn; the bottom of the shaft lit, so each level reads against it"
+    }
+   }
+  }
+ ]
+}

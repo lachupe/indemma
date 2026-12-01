@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "left-wing-of-a-dunadan-mansion-4280968",
+ "space": "space:left-wing-of-a-dunadan-mansion",
+ "bundle_hash": "30e8578782f1",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An old wooden Dunadan mansion hidden in a desolate valley behind thick shrubs, lately patched and tarred. From the plateau a walker enters its left wing, a kitchen and sleeping room with chalk circles on the floor, crosses the large main room with its meeting table, and ends in the sheet-draped right wing where a strange book is bolted to a pedestal.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:3920576",
+   "name": "Left Wing of a Dunadan Mansion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the iron bars in the old fireplace"
+  },
+  {
+   "key": "mume:4325513",
+   "name": "Refurnished Dunadan Mansion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "by patching the roof and covering the walls"
+  },
+  {
+   "key": "mume:9843537",
+   "name": "Right Wing of a Dunadan Mansion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is hanging\nfrom the ceiling and focuses"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The interior appears to consist of three fairly large rooms"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3920576",
+   "exit": "south",
+   "to": "Plateau on the Plains",
+   "what": "the house's door in the left wing"
+  }
+ ],
+ "doubts": [
+  "The main room says the house is hidden in a desolate valley, while the room outside is a plateau on the plains whose ground slopes east; the drawing should check whether the house stands in a hollow below the plateau's rim.",
+  "The text says the house is of wooden planks tarred black with a patched roof, and the drawing should use timber, not stone, although it is called a Dunadan mansion."
+ ]
+}

@@ -1,0 +1,283 @@
+{
+ "prompt": "pr-1",
+ "place": "demolished-gate-in-a-rockwall-3363643",
+ "space": "space:demolished-gate-in-a-rockwall",
+ "bundle_hash": "075484117573",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An abandoned orc delve behind a demolished iron gate in a rockwall south of a trail. Natural tunnels and old mine tunnels lead south through a dismantled grate into burned caverns with a deep pit and a warg kennel, and east of them into what was one vast vaulted cavern whose ceiling fell in at the centre, so that its edges are walked round the rubble past a forge, cages, a hole and a ruined well. Under the well's corner a door leads down to a second ruined kennel.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1743852",
+   "name": "Demolished Gate in a Rockwall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This natural tunnel is wide in its"
+  },
+  {
+   "key": "mume:7970182",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel goes mostly north to south"
+  },
+  {
+   "key": "mume:14864922",
+   "name": "Massive Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a curtain of shadow obscures the ceiling"
+  },
+  {
+   "key": "mume:2401229",
+   "name": "Intersection in a Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the tunnel appears to be bigger"
+  },
+  {
+   "key": "mume:10982019",
+   "name": "Confined Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls rise to the ceiling above"
+  },
+  {
+   "key": "mume:16700264",
+   "name": "Excavated Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On the wet walls of this mine shaft"
+  },
+  {
+   "key": "mume:1321921",
+   "name": "Dismantled Grate in a Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Between the boulder-like walls and ceiling"
+  },
+  {
+   "key": "mume:16022895",
+   "name": "Cold Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel gradually ascends while following"
+  },
+  {
+   "key": "mume:6489818",
+   "name": "Demolished Grate in a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "unyielding earthen walls of this cavern"
+  },
+  {
+   "key": "mume:9563335",
+   "name": "Burnt Intersection in a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of this cavern's intersection"
+  },
+  {
+   "key": "mume:8081084",
+   "name": "Dead-end in a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cavern's westernmost section is a"
+  },
+  {
+   "key": "mume:2310622",
+   "name": "Entrance to a Collapsed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of the cave collapsed"
+  },
+  {
+   "key": "mume:15695092",
+   "name": "Deep Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "occupies the majority of the cavern's floor space"
+  },
+  {
+   "key": "mume:11096575",
+   "name": "Littered Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of the cavern are strewn"
+  },
+  {
+   "key": "mume:16403643",
+   "name": "Collapsed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "because the cavern has fully collapsed"
+  },
+  {
+   "key": "mume:2123876",
+   "name": "Burned Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling of this portion of the cavern"
+  },
+  {
+   "key": "mume:15668571",
+   "name": "Collapsed Warg Kennel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "line the walls of this filthy cavern"
+  },
+  {
+   "key": "mume:446617",
+   "name": "Dead-End in a Large Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the cave's natural wall"
+  },
+  {
+   "key": "mume:14415534",
+   "name": "Burnt-out Forge in a Collapsed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the sloping floor of the cavern"
+  },
+  {
+   "key": "mume:1190327",
+   "name": "Littered Grounds in the Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floor of this cavern's far southern side"
+  },
+  {
+   "key": "mume:15543589",
+   "name": "Decaying Cages in the Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in the centre of the cavern"
+  },
+  {
+   "key": "mume:2955895",
+   "name": "Dark Hole in the Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cavern has a large, deep hole"
+  },
+  {
+   "key": "mume:1362718",
+   "name": "Dusty Grounds in a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "brought up from the collapsed ceiling"
+  },
+  {
+   "key": "mume:15915854",
+   "name": "Shaft in the Corner of a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an intact shaft that provides the cavern"
+  },
+  {
+   "key": "mume:2795723",
+   "name": "Trickle in a Collapsed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the west and south entrances to the cave"
+  },
+  {
+   "key": "mume:1091228",
+   "name": "Ruinous Warg Kennel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "fallen from the cavern ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1091228",
+   "exit": "up",
+   "to": "mume:2795723",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "exit:down from Trickle in a Collapsed Cavern",
+   "This is the westernmost part of a vast cavern"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1743852",
+   "exit": "north",
+   "to": "Trail before a Darkened Delve",
+   "what": "a demolished iron gate in the northern rockwall of a natural tunnel, on the trail"
+  }
+ ],
+ "doubts": [
+  "Nothing in either room says how the way down from the Trickle to the Ruinous Warg Kennel goes: `over` and a storey are a guess. MMapper's sheet draws the kennel a cell north of the Trickle; Pandora has none of the 26 rooms, so no older map helps and the Pandora placer cannot place this delve.",
+  "Rooms 12 to 25 of the bundle (from the Entrance to a Collapsed Cavern on) are the edges of ONE vast cavern whose ceiling fell in at the centre ('the westernmost part of a vast cavern', 'collapsed toward the centre', 'a tall ceiling akin to a vault or a dome'): they are parted by rubble, not by rock walls. Drawn as separate cave rooms they lose that.",
+  "The Deep Pit and the Dark Hole are holes in the floor of their rooms with no exit down: features of the room, not levels.",
+  "The Cold Tunnel 'gradually ascends' as it narrows north towards the Confined Tunnel, and the forge sits 'in a depression in the sloping floor': gentle slopes inside one level, no `ways` row.",
+  "Only the Excavated Mine Tunnel says of itself that it was dug; the Dark Tunnel says the areas south and east of it 'appear to be former mine tunnels' and that much of the rest is natural. Natural is written for every room but that one, which understates the mining.",
+  "Made things in natural rooms (the gate, two grates, cages, a forge, a table 'chiselled into the northern wall', a stone well on a dais) are furniture of the place, not its walls."
+ ]
+}

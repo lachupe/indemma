@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "beneath-a-big-oak-tree-12408581",
+ "space": "space:beneath-a-big-oak-tree",
+ "bundle_hash": "dca19ea4c3f9",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A lone ancient oak towering over the open plains of the Anduin Vale, reached from the grassland on all four sides. Behind a hidden screen of vines a walker climbs the trunk into its branches, a leafy perch under the sky with a wide view to the Anduin, a grassy mound and the meadows.",
+ "kind": "tree",
+ "rooms": [
+  {
+   "key": "mume:12408581",
+   "name": "Beneath a Big Oak Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "towering above the surrounding plains"
+  },
+  {
+   "key": "mume:1162353",
+   "name": "Up in a Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Thick green leaves rustle in the wind"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12408581",
+   "exit": "up",
+   "to": "mume:1162353",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Climbing up the large branches"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Climbing up the large branches",
+   "A giant tree looms here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12408581",
+   "exit": "north",
+   "to": "Grassy Fields",
+   "what": "open grassland, no barrier"
+  },
+  {
+   "room": "mume:12408581",
+   "exit": "east",
+   "to": "Rolling Plains",
+   "what": "open plains, no barrier"
+  },
+  {
+   "room": "mume:12408581",
+   "exit": "south",
+   "to": "Meadowlands",
+   "what": "open meadows, no barrier"
+  },
+  {
+   "room": "mume:12408581",
+   "exit": "west",
+   "to": "A Sparsely Forested Plain",
+   "what": "open plain with beech trees, no barrier"
+  }
+ ],
+ "doubts": [
+  "Up in a Tree has terrain INDOORS and no sun flag, but its text (wind, shade from the sun, a wide view) puts it in the open crown of the tree; draw it under the sky among leaves, not under a roof.",
+  "Up in a Tree is a perch in branches, written outdoor_slope for want of a tree setting; check whether the client should draw it as a platform in the oak's crown.",
+  "How high the branches are is not given beyond a gigantic, towering oak; the climb was written as a storey and may deserve deep.",
+  "The hidden door 'vines' on the way up is named by no word of either room's text; check whether the vines should be drawn on the trunk."
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "flimsy-hut-7855767",
+ "space": "space:flimsy-hut",
+ "bundle_hash": "be710599c069",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A decayed plank hut standing alone in abandoned fields, entered from the field to its south through a door. Under a hidden trapdoor of planks in its floor lies a small dark cellar with clay walls, once a food store, now dusty and haunted.",
+ "kind": "hut",
+ "rooms": [
+  {
+   "key": "mume:6937174",
+   "name": "Flimsy Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made of splintery planks"
+  },
+  {
+   "key": "mume:10147758",
+   "name": "A Hidden Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This small cellar was once a storage"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10147758",
+   "exit": "up",
+   "to": "mume:6937174",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the floor is covered by a few planks"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "This small cellar was once a storage",
+   "A Hidden Cellar"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6937174",
+   "exit": "south",
+   "to": "Field at a Hut",
+   "what": "the hut's door onto the abandoned field"
+  }
+ ],
+ "doubts": [
+  "The cellar is written under_rock with built walls of clay; the drawing should keep it directly under the hut rather than beside it as MMapper's sheet draws it (one cell east on the same level).",
+  "The cellar's clay walls could be dug earth (hewn) rather than laid (built); a second look should decide the material.",
+  "The hut's south door is flagged HIDDEN though the field's text plainly shows the hut just north; check whether the door itself is meant to be secret or only the cellar trapdoor (keyword planks)."
+ ]
+}

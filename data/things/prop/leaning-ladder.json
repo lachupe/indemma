@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:leaning-ladder",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 3006712,
+   "file": "Meshy_AI_Ladder_to_the_Sky_1011061338_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Ladder_Leaning.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-ladder",
+   "md5": "39464574a9fcd8991f69ad49c5bad826",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A plain wooden ladder leaning back (Meshy: \"Ladder to the Sky\"): the `ladder` kind's second model beside the built one, where the words name a ladder. 3,000 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

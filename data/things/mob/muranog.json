@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A tall upright troll standing, full body, plain background. Dark grey scaly skin, heavy jaw, small eyes. Crude black iron plates strapped over shoulders and chest with dark leather straps, a rust-brown hide kilt. A heavy wooden club bound with iron bands in one hand. Muted earthy colours, low-poly.",
+   "build": "huge",
+   "carries": [
+    "iron-bound club"
+   ],
+   "clips": [
+    "attack_smash",
+    "attack_slash"
+   ],
+   "colours": [
+    "slate grey",
+    "black iron",
+    "dark leather",
+    "rust brown"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The hand choice of an uruk at 2.1 m may mean an olog-hai was intended, and with no text it is unclear how large and armoured he should be."
+   ],
+   "fit": "variant",
+   "height_m": 3.0,
+   "input": {
+    "key": "muranog",
+    "names": [
+     "Muranog"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "notable muranog",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "notable": {
+      "archetype": "uruk",
+      "height": 2.1,
+      "models": [
+       "res://assets/creatures/standout7/orc/Ironbound_Marauder.fbx"
+      ],
+      "role": "notable",
+      "title": "Muranog"
+     }
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A troll of the Dark Lord's breed, taller and straighter than a stone troll, with dark scaly grey hide. It wears plates of crude black iron strapped over its shoulders and chest. It carries a heavy iron-bound club and stands upright and alert, not stooped. Use the troll body rather than today's uruk, armoured and darkened.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d86f84b1140d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Muranog",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His race is troll and his side is the Shadow, which clearly argues against the hand-picked uruk body; an armoured olog on the troll body fits better."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:muranog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "muranog"
+ }
+}

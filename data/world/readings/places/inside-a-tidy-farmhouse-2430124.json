@@ -1,0 +1,187 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-tidy-farmhouse-2430124",
+ "space": "space:inside-a-tidy-farmhouse",
+ "bundle_hash": "f56ae61f99e0",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small timber farmhouse in the Tower Hills with a lofty barn joined to it by a door, both opening east onto the yard and the fields. A hatch in the barn floor leads down rickety stairs to rat-infested cellars, and hidden doors from them open into rats' nests and low earthen tunnels, which climb west and then up to a collapsed tunnel, whence one drops back east into a storage cellar through a hole in its ceiling.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:6402152",
+   "name": "Inside a Tidy Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In this cosy house a gambrel roof"
+  },
+  {
+   "key": "mume:14732662",
+   "name": "Lofty Timbered Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is high and triangular"
+  },
+  {
+   "key": "mume:14999208",
+   "name": "Cellar Entrance",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a dirty cellar floor to a wooden hatch overhead"
+  },
+  {
+   "key": "mume:568018",
+   "name": "Root Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a poor base for a root cellar"
+  },
+  {
+   "key": "mume:11453196",
+   "name": "Storage Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Storage Cellar"
+  },
+  {
+   "key": "mume:3762241",
+   "name": "Rat's Nest",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A small tunnel is a veritable mishmash"
+  },
+  {
+   "key": "mume:5116758",
+   "name": "Rat's Nest",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "covers most of a small tunnel"
+  },
+  {
+   "key": "mume:10304420",
+   "name": "Disused Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "form veritable banners that line the tunnel"
+  },
+  {
+   "key": "mume:14958367",
+   "name": "Storage Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A large hole overhead is one of"
+  },
+  {
+   "key": "mume:16688001",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The tunnel is only five feet high"
+  },
+  {
+   "key": "mume:10415058",
+   "name": "Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "thick roots poke out through the ceiling"
+  },
+  {
+   "key": "mume:4139476",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls and ceiling are barely holding up"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14999208",
+   "exit": "up",
+   "to": "mume:14732662",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Rickety stairs lead from a dirty cellar floor"
+  },
+  {
+   "from": "mume:10415058",
+   "exit": "south",
+   "to": "mume:4139476",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a bumpy path that ascends from the east"
+  },
+  {
+   "from": "mume:4139476",
+   "exit": "east",
+   "to": "mume:14958367",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A large hole overhead is one of"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a dirty cellar floor to a wooden hatch overhead",
+   "a bumpy path that ascends from the east",
+   "A large hole overhead is one of"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6402152",
+   "exit": "east",
+   "to": "Front Yard",
+   "what": "the farmhouse's front door onto the fenced yard"
+  },
+  {
+   "room": "mume:14732662",
+   "exit": "east",
+   "to": "Lush Fields",
+   "what": "the barn's huge doorway with a high threshold"
+  }
+ ],
+ "doubts": [
+  "The cellars and tunnels are written under_rock: the drawing should keep the cellar rooms under the barn and farmhouse, although MMapper draws them on the same level a few cells west of the house.",
+  "The rats' nests, the three Underground and Collapsed Tunnels may belong to a separate warren under the fields rather than to this house (found counts only the two roofed rooms); check whether they should be split off.",
+  "The one-way east exit from Collapsed Tunnel into the western Storage Cellar is read as a fall through that cellar's 'large hole overhead'; the text never says the hole is where one drops in, so check it in play.",
+  "How far the cellar lies below the barn and how high the tunnel's ascent to Collapsed Tunnel climbs are not said; both are guessed as a storey.",
+  "The CLIMB exits between Disused Cellar and the two Underground Tunnels give no direction of climb in the text, so no up or down is drawn for them; a second look should check whether the tunnel rises or falls westward.",
+  "Disused Cellar and the western Storage Cellar are INDOORS on the map but their text calls them a tunnel; read as hewn passages under earth.",
+  "Whether the cellar walls are laid (built) or dug in earth (hewn) is not said: Cellar Entrance and the eastern Storage Cellar are guessed built, the rest hewn."
+ ]
+}

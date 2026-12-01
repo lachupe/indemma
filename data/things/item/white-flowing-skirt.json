@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long loose flowing skirt of plain white linen, simple narrow waistband, soft vertical folds falling to ankle length, a modest stitched border pattern along the hem in white thread, no other decoration, upright front view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "white",
+    "pale cream",
+    "light grey shadow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "white flowing skirt",
+    "keywords": [
+     "skirt",
+     "white"
+    ],
+    "names": [
+     "a white flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, loose skirt of white linen that falls in soft folds from a plain waistband to the ankles. The hem carries a simple sewn border of small repeated stitches in the same white thread. It is carefully made and fresh, with no wear.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "476a6e9627f6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hem of this skirt was sewn into simple decorations",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names a long, flowing linen skirt with simple decorations sewn into the hem, so the model is a plain white linen skirt with a stitched hem border."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white flowing skirt"
+ }
+}

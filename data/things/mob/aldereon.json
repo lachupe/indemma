@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Pale skin, long straight very dark hair, fine grave face with sad eyes. He wears a plain clean white linen tunic to the knee, pale grey hose and soft grey boots, with a plain dull gold bracelet on his wrist and a simple ring. No weapon. Sober, unadorned.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_unarmed",
+    "gaze"
+   ],
+   "colours": [
+    "clean white linen",
+    "near-black hair",
+    "pale skin",
+    "dull gold",
+    "soft grey"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.95,
+   "input": {
+    "key": "aldereon",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Before you stands the pale figure of an elf with the darkest hair and the finest elven features. But even when he owns\nthe eternal youth of the first born, you notice in his eyes and expression the wisdom of countless years. Different\nfrom any elf you have known before, this Noldo crossed the Helcaraxe in a time lost for memory, as one of Fingolfin's\npeople following a twisted dream. Sad and nostalgic memories come to him as he dreams of the day of his return to the\nBlessed Realm.",
+     "gear": [
+      "an immaculate white tunic (worn on body)",
+      "a golden elven bracelet (worn on wrist)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "25",
+     "sex": "male"
+    },
+    "names": [
+     "Aldereon"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, pale Noldo with very dark, straight, long hair and fine, ageless features. His eyes are grave and sad with long memory. He wears an immaculate white tunic to the knee over pale hose, with a plain golden bracelet on one wrist and a ring on one finger. He stands still and upright and carries no weapon.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "84fe4d628208",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the pale figure of an elf with the darkest hair and the finest elven features",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description gives a pale Noldo with the darkest hair, and the gear gives a white tunic and a gold bracelet. The monk model matched by name shows none of this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:aldereon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "aldereon"
+ }
+}

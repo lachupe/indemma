@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orc--warrior-shaman--male--02",
+  "race": "orc",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior-shaman",
+  "variation": 2,
+  "style": "",
+  "image": "assets/ui/avatars/orc/warrior-shaman/male-02.png"
+}

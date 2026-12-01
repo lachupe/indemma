@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A clear white rounded crystal about fist size held inside a fine net of thin silver chain, the net gathered at the top into a short silver chain with a small ring for hanging, delicate and plain, upright side view, plain background",
+   "category": "light",
+   "colours": [
+    "clear white",
+    "pale silver"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The size of the crystal is not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "Clear white light emanates from the white crystal hung within a fine chain net of silver. Its inner radiance is both like sunlight in its morning glory and moonlight on the waters of the Mirrormere, for it was made in Lorien by the most skilful of elven craftsmen with the blessing of Lady Galadriel. The light of the Evening Star is imprisoned within its crystal heart. The power that made it is that of the land of Lorien itself, and with this power it shall burn or fade.",
+    "flags": [
+     "Glowing"
+    ],
+    "identify": "light source",
+    "key": "crystal lamp",
+    "keywords": [
+     "lamp",
+     "crystal",
+     "silver"
+    ],
+    "names": [
+     "a crystal lamp"
+    ],
+    "now": {},
+    "type": "Light source",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A clear white crystal about the size of a fist, held within a fine net of silver chain gathered at the top into a short hanging chain and loop. The work is delicate and plain, in elven make. No light is modelled; the client adds the glow.",
+   "material": [
+    "crystal",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e56a0950c46b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "white crystal hung within a fine chain net of silver",
+   "shown": "in hand",
+   "size_m": [
+    0.25,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a white crystal hung within a fine silver chain net, made by elven craftsmen of Lórien. Its glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crystal-lamp",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crystal lamp"
+ }
+}

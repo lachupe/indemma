@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A gaunt corpse warrior with dried grey skin on a skeletal frame and wisps of white hair, wearing old dark iron mail, a ragged charcoal cloak and a tarnished gold clasp, holding an old sword. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [
+    "old sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "bone grey",
+    "dark iron",
+    "charcoal",
+    "tarnished gold"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "wight noble",
+    "names": [
+     "A wight noble"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "meshy/Ghoul_Meshy.glb"
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gaunt barrow-wight with grey dried flesh over bone and wisps of hair. It wears ancient mail under a tattered dark cloak with a few tarnished ornaments, and carries an old sword. Use the Skeleton body like the lord's, smaller and plainer, in place of the hunched Ghoul.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "228eb9ac73d4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wight noble",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Wight nobles attend the Wight Lord in the barrows, so they should match his Skeleton body rather than the bestial Ghoul they were matched to by name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wight-noble",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wight noble"
+ }
+}

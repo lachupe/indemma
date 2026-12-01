@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall dignified man with pointed ears, long dark hair, grave calm face, long blue-grey wool robe, silver-grey mantle, plain belt, no jewellery, empty hands, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "blue-grey",
+    "silver grey",
+    "deep green",
+    "dark hair"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "elven landowner",
+    "names": [
+     "An elven landowner"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven landowner is here ruling his land."
+    ],
+    "side": "free",
+    "zones": [
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A tall, dignified elf lord of the western lands with long dark hair and a grave face. He wears a long robe of deep blue-grey wool with a silver-grey mantle and no jewels. He stands composed, with his hands at rest. Use the elf body, recoloured away from fire tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d373026e18e4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "ruling his land",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no description; an elf holding land near the Havens gets a sober noble look on the existing elf body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-landowner",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven landowner"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A stiff moulded breastplate of thick hardened dark brown leather, shaped to the chest and back. It has leather shoulder straps and side straps with small dull iron buckles, and neatly stitched edges. The surface is matte, darkened and creased with use. Shown upright as on an invisible form, front-side view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull iron buckles"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the piece covers the back as well as the chest."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "elven ranger (elf)"
+    ],
+    "consider": {
+     "absorbs": "large",
+     "age": "well-seasoned",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "protection": "poor",
+     "weight_words": "seven pounds"
+    },
+    "description": "This breastplate is made from thick, inflexible leather, meticulously crafted to provide maximum protection. Its rigid nature offers substantial defense, though it restricts the wearer's mobility.",
+    "identify": "rigid leather armour",
+    "key": "rigid leather breastplate",
+    "keywords": [
+     "breastplate",
+     "leather",
+     "plate",
+     "rigid"
+    ],
+    "names": [
+     "a rigid leather breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A stiff breastplate of thick hardened leather, moulded to the chest and back. Straps join the two halves at the shoulders and sides. It is carefully made, and the leather is darkened and creased with long use but well kept.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e133f48bb831",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from thick, inflexible leather",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes thick, inflexible leather shaped as a breastplate. A dwarven miner and an elven ranger both carry it, so it is common rather than of one people's make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rigid-leather-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rigid leather breastplate"
+ }
+}

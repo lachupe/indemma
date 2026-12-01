@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh raw rudd fish lying on its side, deep flattened body, brassy silver scales, faded red fins, pale belly, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dull brass",
+    "faded red",
+    "silver grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead rudd",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "rudd"
+    ],
+    "names": [
+     "a dead rudd"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A whole raw rudd lying on its side, with a deep flattened body, reddish fins and bright scales. It is fresh and uncut, and its eye is dull.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e1879440ad2f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you. Its scales glisten",
+   "shown": "not shown",
+   "size_m": [
+    0.33,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in a pack, so it is not shown. The text gives a fresh fish with glistening scales, sized to a couple of pounds."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-rudd",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead rudd"
+ }
+}

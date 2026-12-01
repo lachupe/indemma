@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "Ancient massive yew tree, thick twisted fluted red-brown trunk, dense dark green needle foliage, gnarled roots, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "dark yew green",
+    "red-brown bark",
+    "deep shadow green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 8.0,
+   "input": {
+    "key": "giant yew",
+    "names": [
+     "A giant yew"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "An ancient, massive yew with a thick, fluted red-brown trunk and dense dark evergreen needles. The current treant tree serves well.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f97ab18e1dd4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name matched a treant tree, and that is right for a giant yew; nothing in the text asks for more."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-yew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant yew"
+ }
+}

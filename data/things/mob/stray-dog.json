@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A small scruffy mongrel dog with light to dark brown fur, a black ring around its right eye, right ear bent down, black nose, tail up, side view, full body, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "wag",
+    "attack_bite"
+   ],
+   "colours": [
+    "light brown",
+    "dark brown",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "stray dog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The stray dog is roughly two feet in length. His fur is coloured in shades from light to dark brown and only a ring of\nblack around his right eye is darker. His black, wet nose constantly finds new, interesting smells as he snuffles\naround while his tail wags without pause. The dog's right ear is slightly bent down, while his eyes seem to beg you to\n'give' him some food.",
+     "kind": "multipede",
+     "level": "0",
+     "sex": "male"
+    },
+    "names": [
+     "a stray dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A scruffy stray dog about two feet long with fur in light to dark brown, a black ring around its right eye and a bent-down right ear. Its tail always wags and its nose stays low. On the husky body: scale it down and recolour it brown, with the eye ring and bent ear.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a241739d42c1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "only a ring of black around his right eye is darker",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes the coat, the eye ring and the bent ear exactly. A recoloured, smaller husky body shows it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stray-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stray dog"
+ }
+}

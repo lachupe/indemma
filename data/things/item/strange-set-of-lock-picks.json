@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small open brown leather tool roll lying flat, top view, plain white background, holding about ten thin dull grey steel picks: flat slim strips, long thin rods, hooked tips, some with small notches or a bump near the tip, one with a sharp side spur, some with long grooves. Matte muted colours.",
+   "category": "tool",
+   "colours": [
+    "dull grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Neither the metal nor a holder is named, so steel and a leather roll are assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "notes": [
+      "Two of the lockpicks have shallow notches on them.",
+      "A couple of lockpicks have a small bump near the tip.",
+      "There is a strange lockpick, with a sharp protrusion on one side, in the set.",
+      "Several of the picks have long, smooth grooves along their length."
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "There is a variety of tools, including slim, flat pieces and long, thin pieces, as well as strangely hooked and flattened pieces. Two of the lockpicks have shallow notches on them. A couple of lockpicks have a small bump near the tip. There is a strange lockpick, with a sharp protrusion on one side, in the set. Several of the picks have long, smooth grooves along their length.",
+    "key": "strange set of lock picks",
+    "keywords": [
+     "lockpicks",
+     "set",
+     "picks",
+     "tools",
+     "strange"
+    ],
+    "names": [
+     "a strange set of lock picks"
+    ],
+    "now": {},
+    "weight": 44
+   },
+   "kit": "",
+   "look": "A bundle of slim steel picks of several kinds: flat strips, long thin rods, hooked and flattened tips. Some are notched, some have small bumps near the tip, and one has a sharp side spur. Several bear long smooth grooves. They are shown laid out on a small leather roll.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c74b5b7df5d7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "slim, flat pieces and long, thin pieces, as well as strangely hooked and flattened pieces",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text lists the varied shapes of the picks. They are small tools kept in the pack, and the leather roll is assumed for display."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:strange-set-of-lock-picks",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "strange set of lock picks"
+ }
+}

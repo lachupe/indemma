@@ -1,0 +1,125 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "Small plump woman about one metre tall, rosy round face, brown curly hair under a cream kerchief, bare hairy feet, long dull red wool skirt, linen blouse with rolled sleeves, broad undyed apron, wicker basket held on hip, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "wicker basket"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "madder red",
+    "undyed linen",
+    "oatmeal",
+    "chestnut brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "busy hobbit female",
+    "names": [
+     "A busy hobbit female"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A busy hobbit female is here worrying about the home labours."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old Forest",
+     "the Road to Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A plump adult hobbit woman with rosy cheeks and brown curls pinned under a kerchief, barefoot. She wears a long madder-red wool skirt, a linen blouse with rolled sleeves and a broad undyed apron. She carries a laundry basket on her hip and moves in a quick, bustling way.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ae16e2c12607",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "worrying about the home labours",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The blacksmith body the name match gives is a man's. A hobbit housewife at her chores needs a small female model of her own."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:busy-hobbit-female",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/busy-hobbit-female-model",
+   "sha256": "3249e2342bb1cafb2b93a2d456ac0f74e1282e42f6f4516f05fc34e55b80e734",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "busy hobbit female"
+ }
+}

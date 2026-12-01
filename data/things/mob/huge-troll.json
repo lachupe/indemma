@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "stated",
+   "brief": "Huge troll with rough pitch-black skin, heavy glowering brow, small dark eyes, massive shoulders, scraps of crude black iron plate strapped on with leather, dark hide kilt, giant iron-bound hammer, full body, side three-quarter view, plain background, low-poly",
+   "build": "huge",
+   "carries": [
+    "great iron-bound hammer"
+   ],
+   "clips": [
+    "attack_bash",
+    "attack_slam"
+   ],
+   "colours": [
+    "pitch black",
+    "dull black iron",
+    "dark hide brown",
+    "shadow umber"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The black iron and the hammer are a guess; the text gives only its skin."
+   ],
+   "fit": "variant",
+   "height_m": 3.6,
+   "input": {
+    "key": "huge troll",
+    "names": [
+     "A huge troll",
+     "huge troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "standout7/troll/Stone_Troll.fbx"
+    },
+    "race": "troll",
+    "room": [
+     "A huge troll, with skin as black as pitch, glowers at you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Moria"
+    ]
+   },
+   "look": "Recolour the stone troll's hide to pitch-black, rough and hard as scale. Keep its huge, heavy frame, give it a sullen glowering brow, and dress it in scraps of black iron plate with a great hammer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/moria.md",
+       "git_blob": "3bc5c424e7586a0442c855b0525e313b07ba7f83",
+       "sha": "923c473136e6"
+      },
+      "painting": {
+       "file": "areas/moria.jpg",
+       "words_sha": "12a23408a7c7"
+      },
+      "zone": "Moria"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3e530f4cf988",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0024",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with skin as black as pitch",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "'skin as black as pitch' calls for a black recolour of the stone troll body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge troll"
+ }
+}

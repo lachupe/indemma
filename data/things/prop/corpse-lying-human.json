@@ -1,0 +1,59 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, with empty space all round it. Seen from a high three-quarter angle: the body of a dead man lying face down full length on the ground, 1.8 m long, one arm stretched out, one leg bent, in ragged dark brown and grey travelling clothes and a torn hooded cloak, worn leather boots, the cloak hiding the head and face; long dead and weathered, the cloth faded, dusty and torn at the edges, a little dry grass caught in it. Lying flat, the underside flat as on the ground. Not gory: no blood, no wounds, no bones showing, no face visible. No weapons, no figures standing, no landscape, no plants round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted browns and greys, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, not cartoonish, not glossy. Solid chunky forms. Only this one object in the picture. Even soft light. Crisp edges, no blur.",
+   "category": "prop",
+   "look": "muted Tolkien, sober and weathered, never gory",
+   "placement": "TODO Y.13: bodies the room's words say lie there for good; not a slain mob's corpse (the item view draws that)",
+   "when": "2026-11-13",
+   "why": "about 245 phrases of a lying human body (half rotten corpse, rotten corpse, corpse of bandit, bloated corpse of easterling, victim left to decay along wall; also elves, dwarves, hobbits) A dwarf uses it at scale 0.75 and a hobbit at 0.6 (the user's approval, 2026-11-13); data for the placing rule, which is not written yet."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:corpse-lying-human",
+ "jobs": [
+  {
+   "at": "2026-11-13",
+   "credits": 15,
+   "job": "corpses-001-corpse-lying-human",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1d209-835e-7758-81e3-9e0a7a007d00",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the corpse-models worker, off-screen Godot stills (storage-notes/corpse-models-2026-11-13/sheet.png)",
+   "bytes": 2409364,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-corpses/Corpse_Lying_Human.glb",
+    "pack": "props"
+   },
+   "job": "corpses-001-corpse-lying-human",
+   "md5": "a530b45c2850514d470be0efd1369dd8",
+   "verdict": "accepted",
+   "when": "2026-11-13",
+   "why": "installed scaled uniformly by one factor (never per axis, cut or decimated), 1.8 m long (head to foot, Z), 1.57 m wide (arm out), 0.357 m high after scaling; origin at the centre of the footprint on the ground, nothing below 0; no rule uses it yet A dwarf uses it at scale 0.75 and a hobbit at 0.6 (the user's approval, 2026-11-13); data for the placing rule, which is not written yet."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ },
+ "scale_by_people": {
+  "dwarf": 0.75,
+  "hobbit": 0.6,
+  "approved": "the user, 2026-11-13"
+ }
+}

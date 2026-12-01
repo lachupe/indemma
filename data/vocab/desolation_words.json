@@ -1,0 +1,72 @@
+{
+	"about": "FEAT.318 step 1: the words that sort a room's name and description into a desolation state (bake/desolation.py: kept, worn, overgrown, ruined, razed) and marks (burned, blighted), for a room whose readings (materials.state, lc-3 cover.state) say nothing or less. bake/desolation.py reads it in the cover stage; nothing reads it at run time. `ignore` is cut out of the text first (a far view, a sign, a noisy word). `kept` is a pattern whose match makes a weak state (overgrown) kept. `state` is tried in order, the first match wins (razed before ruined before overgrown); `marks` are each tried, all that match are set. `materials` maps the readings' materials.state to a state; `lc3` maps lc-3 cover.state to a mark. Abandoned, neglected, forgotten, deserted, disused, untended are words for overgrown, not states. Defiled is no desolation. Words that name a desolation but match no pattern are not guessed; the census lists the rooms' own sort words that nothing took (`unmapped`). `built` names the made things (road, hut, fence, bridge ...): rot or decay of one is overgrown (it sits inside the overgrown pattern), and in a FOREST an overgrown word beside one is a made thing gone wild, not the forest's own undergrowth. `nature` is cut out for the unmapped count only: rot of leaves, logs, smells, carcasses is nature (no state, no mark); a land of decay is a blighted mark. `pieces` (FEAT.318 step 3): what a desolated room has lying about. Each row: the cover accent it lays (a counted one, bake/cover_codecs.py ACCENT_COUNTS) and its size; `states` the record's state must be one of (empty: any), `marks` the record must carry all of, `words` a pattern the room's name or description must hold (null: none needed), `terrains` the room's terrain must be one of (absent: any). Every row that holds lays its accent once, in order, at most desolation.PIECES_MOST a room.",
+	"materials": {
+		"ruined": "ruined",
+		"abandoned": "overgrown",
+		"neglected": "overgrown",
+		"forgotten": "overgrown",
+		"worn": "worn"
+	},
+	"lc3": {
+		"burnt": "burned",
+		"withered": "blighted"
+	},
+	"ignore": [
+		"\\b(?:in|into|from|towards?|toward|past|beyond|across|over|near|by|to) (?:the |a |an )?(?:\\w+ ){0,2}(?:distance|far)\\b[^.]{0,60}\\b(?:ruins?|ruined)\\b",
+		"\\b(?:you (?:can )?(?:see|spot|make out|glimpse)|visible|seen)\\b[^.]{0,50}\\b(?:ruins?|ruined|burn\\w*)\\b[^.]{0,30}\\b(?:distance|far|ahead|beyond|north|south|east|west)\\b",
+		"\\b(?:to|towards?|toward|past|from|near|by|of) (?:the |a |an )?(?:\\w+ )?ruins?\\b",
+		"\\bonce (?:mighty|great|proud|grand|fine)\\b",
+		"\\b(?:silent|empty|lost|nobody|deserted streets?)\\b",
+		"\\b(?:sign|signpost|plaque|inscription)\\b[^.]{0,40}\\b(?:ruin\\w*|burn\\w*)\\b",
+		"\\bburn(?:ing|s)? (?:torch|torches|lamps?|fires?|candles?)\\b",
+		"\\bdead (?:end|quiet|silence|calm|still)\\b",
+		"\\bchills? (?:your|the|you to the) bones?\\b|\\bto the bones?\\b|\\bbones? (?:chill|ache)\\w*",
+		"\\bcharred (?:remains|ashes|wood|logs?)[^.]{0,20}(?:campfires?|fires?pits?|cooking fires?)\\b|\\b(?:campfires?|bonfires?|fires?pits?)\\b",
+		"\\b(?:ruins?|ruined \\w+|ruined)\\b[^.]{0,40}\\b(?:can (?:also )?be seen|are visible|in the distance|far (?:away|off)|off to the)\\b",
+		"\\b(?:see|spot|glimpse|make out)\\b[^.]{0,40}\\b(?:ruins?|ruined)\\b",
+		"\\b(?:above|beside|outside|overlooking|around|surrounding|near|leading to|toward|towards) (?:a |an |the )?ruined\\b",
+		"\\bdevastating deforestations?\\b|\\bdeforest\\w*",
+		"\\brubble[- ]clogged\\b|\\bcrumbl(?:y|es? (?:easily|in))\\b",
+		"\\bdesolate\\b"
+	],
+	"kept": "(?<!not )(?<!no longer )(?<!never )(?:\\bwell[- ](?:tended|kept|cared|maintained)\\b|\\bthriving\\b|\\blived[- ]in\\b|\\bfreshly\\b|\\btidy\\b|\\bneatly (?:kept|tended)\\b|\\bprosperous\\b)",
+	"state": [
+		[
+			"razed",
+			"\\brazed\\b|\\bsack(?:ed|ing)\\b|\\bpillag(?:ed|ing)\\b|\\blaid waste\\b|\\bburn(?:ed|t)[- ]down\\b|\\bburned to the ground\\b"
+		],
+		[
+			"ruined",
+			"\\bruin(?:s|ed)?\\b|\\bcrumbl(?:ing|ed)\\b|\\bcollapsed\\b|\\brubble\\b|\\broofless\\b|\\bfallen (?:walls?|stones?|beams?|roof)\\b|\\btoppled\\b|\\bwreck\\w*|\\bin disrepair\\b|\\bderelict\\b|\\bdilapidated\\b|\\bbroken[- ]down\\b"
+		],
+		[
+			"overgrown",
+			"\\bovergrown\\b|\\babandoned\\b|\\bdeserted\\b|\\bforsaken\\b|\\bneglect\\w*|\\bdisused\\b|\\buntended\\b|\\bweed[- ]?(?:grown|choked|covered|infested)\\b|\\breclaimed\\b|\\bwild(?:ly)? (?:grown|overgrown)\\b|\\blong[- ]abandoned\\b|\\bgone to seed\\b|\\bgone wild\\b|\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b[ ,-]+(?:(?!and\\b)[\\w-]+[ ,-]+)?\\b(?:planks?|boards?|beams?|roofs?|thatch\\w*|walls?(?! of)|fences?|palisades?|doors?|gates?|houses?|huts?|cabins?|shacks?|bridges?|piers?|jett(?:y|ies)|boats?|wagons?|carts?|furniture|roads?|roadways?|thoroughfares?|buildings?|hovels?|sheds?|barns?|towers?|stairs?|steps|docks?|cottages?|mills?|ships?|hulks?|walkways?|ladders?|trails?|paths?|footpaths?|tracks?|wooden posts?|fortress|hall|village|farmstead|stables?|cities|city|ruined)\\b|\\b(?:planks?|boards?|beams?|roofs?|thatch\\w*|walls?(?! of)|fences?|palisades?|doors?|gates?|houses?|huts?|cabins?|shacks?|bridges?|piers?|jett(?:y|ies)|boats?|wagons?|carts?|furniture|roads?|roadways?|thoroughfares?|buildings?|hovels?|sheds?|barns?|towers?|stairs?|steps|docks?|cottages?|mills?|ships?|hulks?|walkways?|ladders?|trails?|paths?|footpaths?|tracks?|wooden posts?|fortress|hall|village|farmstead|stables?|cities|city|ruined)\\b(?:(?!\\bwith\\b|\\bleaves\\b|\\bcovered\\b|\\band\\b)[^.,;!?\\n]){0,25}\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b"
+		]
+	],
+	"marks": [
+		[
+			"burned",
+			"\\bburn(?:ed|t)\\b|\\bcharred\\b|\\bblackened\\b|\\bscorched\\b|\\bcinders?\\b|\\bsmoulder\\w*|\\bsmolder\\w*|\\bsoot\\w*|\\bgutted\\b|\\bash(?:es)? (?:of|from|covers?|lies|lie)\\b|\\b(?:layer|pile|heaps?|drifts?|beds?) of (?:grey |gray |white |black )?ash\\b"
+		],
+		[
+			"blighted",
+			"\\bdead (?:grass|trees?|land|vegetation|bushes|plants?|clumps?|undergrowth|branches)\\b|\\bbarren\\b|\\blifeless\\b|\\bwither\\w*|\\bblight\\w*|\\bpoison(?:ed|ous) (?:land|ground|earth|soil|grass)\\b|\\bblasted\\b|\\bbleached bones?\\b|\\bskeletons?\\b|\\bscattered bones\\b|\\bdisease and decay\\b|\\bdecay and disease\\b|\\b(?:land|world|realm|country|place|earth) (?:of|in) (?:decay|rot|death and decay)\\b|\\bsickly (?:plains|land|earth|ground|grass)\\b|\\beverything (?:decays|is decaying|rots)\\b"
+		]
+	],
+	"elsewhere": "\\b(?:(?:to|in|on|at|from|towards?) the (?:\\w+ ){0,2}(?:north|south|east|west|northeast|northwest|southeast|southwest|distance)(?:ern)?\\b|(?:north|south|east|west)(?:ern)? (?:side|end|part|of)\\b|nearby|next door|across the|beyond the|neighbou?r\\w*)",
+	"pieces": [
+		{"accent": "burned_house", "own": true, "size": "whole", "states": ["ruined", "razed"], "marks": ["burned"],
+			"words": "\\b(?:house|farmhouse|home|homestead|hut|cottage|hovel|cabin|hall|dwelling|shack|lodge)s?\\b"},
+		{"accent": "ruined_barn", "own": true, "size": "whole", "states": ["ruined", "razed"], "marks": [],
+			"words": "\\b(?:barns?|byres?|stables?|haylofts?|cowsheds?|sheds?)\\b"},
+		{"accent": "charred_beams", "size": "patches", "states": ["ruined", "razed"], "marks": ["burned"], "words": null},
+		{"accent": "debris", "size": "patches", "states": ["ruined", "razed"], "marks": [],
+			"words": "\\b(?:house|farmhouse|home|homestead|hut|cottage|hovel|cabin|dwelling|shack|farm|farmstead|barn|byre|stable|boards?|planks?|beams?|timbers?|debris|furniture)s?\\b"},
+		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "words": null, "terrains": ["FOREST", "BRUSH"]},
+		{"accent": "burned_trees", "size": "few", "states": [], "marks": ["burned"], "words": "\\b(?:trees?|trunks?|stumps?|oaks?|pines?|woods?|orchards?|groves?)\\b"}
+	],
+	"farm_parts": "\\b(?:yard|farmyard|field|fields|pen|pens|barn|byre|stable|stables|orchard|paddock|pasture|garden|farmland)\\b",
+	"built": "\\b(?:planks?|boards?|beams?|roofs?|thatch\\w*|walls?(?! of)|fences?|palisades?|doors?|gates?|houses?|huts?|cabins?|shacks?|bridges?|piers?|jett(?:y|ies)|boats?|wagons?|carts?|furniture|roads?|roadways?|thoroughfares?|buildings?|hovels?|sheds?|barns?|towers?|stairs?|steps|docks?|cottages?|mills?|ships?|hulks?|walkways?|ladders?|trails?|paths?|footpaths?|tracks?|wooden posts?|fortress|hall|village|farmstead|stables?|cities|city|ruined)\\b",
+	"nature": "\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b(?:[ ,-]+[\\w-]+){0,3}?[ ,-]+\\b(?:leaves|leaf|logs?|vegetation|stumps?|branch\\w*|twigs?|trees?|trunks?|wood|plants?|foliage|vines?|needles|debris|matter|mat|humus|grass|roots|bark|fruit|vegetables?|flesh|meat|corpses?|carcass\\w*|bod(?:y|ies)|bones?|remains|animals?|earth|mud|muck|mushrooms?|fungi|undergrowth|bushes|shrubs?|compost|organics?|layer|carpet|blanket|limbs?|timber|pieces|blades|creatures|soil|ground|fur|rubbish|garbage|waste|filth|stench|smell|scent|odou?r|reek|stink|gases|gas|stale|air)\\b|\\b(?:leaves|leaf|logs?|vegetation|stumps?|branch\\w*|twigs?|trees?|trunks?|wood|plants?|foliage|vines?|needles|debris|matter|mat|humus|grass|roots|bark|fruit|vegetables?|flesh|meat|corpses?|carcass\\w*|bod(?:y|ies)|bones?|remains|animals?|earth|mud|muck|mushrooms?|fungi|undergrowth|bushes|shrubs?|compost|organics?|layer|carpet|blanket|limbs?|timber|pieces|blades|creatures|soil|ground|fur|rubbish|garbage|waste|filth|stench|smell|scent|odou?r|reek|stink|gases|gas|stale|air)\\b[^.]{0,30}\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b|\\b(?:smells?|scents?|stench|odou?rs?|reek|stink|air|death|darkness|shadows|miasma)\\b[^.]{0,25}\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b|\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b[ ,]+(?:and|or)[ ,]+(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b|\\b(?:devoid|full|free|age|growth|death|disease|touch|stages?|state|signs?|traces?|process|lack) (?:of |and )(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b|\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b|\\b(?:rott(?:ing|en|ed)|half-rotten|decay(?:ing|ed|s)?|rot|rots)\\b(?: and| or)? (?:mulch|moss|mould|mold|death|disease|humus|litter)\\b"
+}

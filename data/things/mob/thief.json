@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A small slight man with sandy hair, plain furtive face, black hood, grey shirt and sleeves, grey cloak, black trousers, rigid dark leather boots, black belt with small hooded brass lantern, iron dagger in right hand, hunched stance, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "slight",
+   "carries": [
+    "dagger",
+    "hooded brass lantern on belt"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak"
+   ],
+   "colours": [
+    "charcoal black",
+    "ash grey",
+    "dull brass",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "thief",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This is a small man with sandy hair and an undistinguished appearance. His face has a cringing, furtive look, and his\nfingers are lithe, practiced, and ready for action.",
+     "gear": [
+      "a dagger (wielded)",
+      "a black hood (worn on head)",
+      "a grey shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a grey pair of sleeves (worn on arms)",
+      "a black pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a black leather belt (worn as belt)",
+      "a lit hooded brass lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "A thief",
+     "a thief"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A thief lurks here, looking for a stranger to rob.",
+     "A thief is here looking for some stranger to rob.",
+     "A thief is waiting here to teach his art."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Tharbad",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, slight, sandy-haired man with a forgettable face and a cringing, furtive look. He wears a black hood, a grey shirt and sleeves, a grey cloak, black trousers, rigid leather boots and a black belt with a hooded brass lantern hanging from it. He has long nimble fingers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2a50331fe4ef",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small man with sandy hair and an undistinguished appearance",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The thug body suits a brigand but must be slighter and shorter, since the text says he is small and furtive. His gear gives the grey and black clothing, the dagger and the lantern."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thief",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/thief-model",
+   "sha256": "d0609d13cc32c87fced498b41468b6d0eeb64af04bc6860f0ae653802056ed71",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thief"
+ }
+}

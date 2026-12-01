@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A tall lean man in a moss green hood, brown leather jerkin and undyed wool trousers, a bow in hand and a quiver on his back, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "bow",
+    "quiver"
+   ],
+   "clips": [
+    "attack_bow",
+    "sneak"
+   ],
+   "colours": [
+    "moss green",
+    "brown leather",
+    "undyed wool"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "hunter",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This tall and strong hunter has perfected his skills through years of silently tracking his quarry across untamed\nlandscapes. His uncanny ability to remain undetected has been pivotal to his success, whether he's pursuing wildlife or\nsurviving amidst malevolent creatures. Despite his neutral demeanor, there is a genuine friendliness about him and the\narea, as if he sincerely appreciates the company of others.",
+     "kind": "humanoid",
+     "level": "13",
+     "sex": "male"
+    },
+    "names": [
+     "a hunter"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A tall, strong woodsman in muted leather and wool, quiet and watchful but friendly. He carries a bow. The Hunter model already fits him.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b460c2e1a0fc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This tall and strong hunter has perfected his skills through years of silently tracking",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A tall, strong tracker matches the Hunter model that the name match chose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hunter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hunter"
+ }
+}

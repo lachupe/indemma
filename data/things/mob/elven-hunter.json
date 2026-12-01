@@ -1,0 +1,126 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall fair man with pointed ears and a bright-eyed face, full body, neutral A-pose, plain background. Green hood and shirt, a long forest green cloak, earth brown trousers, soft tan leather boots. A plain worn steel longsword in the right hand. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "forest green",
+    "moss green",
+    "earth brown",
+    "soft leather tan",
+    "worn steel"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "elven hunter",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "His face is fair and his eyes shine bright as he continues to hunt and destroy evil down throughout these countless\nyeni, defending the beauty of Arda as he cherishes it.",
+     "gear": [
+      "a longsword (wielded)",
+      "a green hood (worn on head)",
+      "a green shirt (worn on body)",
+      "a forest green cloak (worn about body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "18",
+     "sex": "male"
+    },
+    "names": [
+     "An elven hunter",
+     "an elven hunter"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven hunter is here, ready to teach.",
+     "An elven hunter, fair and mighty, roams here warding against evil."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Central Anduin Vale",
+     "the Ettenmoors",
+     "the Grey Havens",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A fair and mighty elf with a bright-eyed face, roving the wild against evil. He wears a green hood and shirt under a forest green cloak, brown trousers and soft leather boots. He carries a longsword. The Fire_Elf body fits, recoloured to forest greens and browns, with the sword added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bc0232bf5b15",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elven hunter, fair and mighty, roams here warding against evil.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room calls him fair and mighty and a warder against evil, and his gear gives green and brown woodland dress with a sword. Fire_Elf needs only a recolour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-hunter",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elven-hunter-model",
+   "sha256": "31dea178ed6ae3e18231974740a8a7396972a0829e03d544b8a6e3ef3371882d",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven hunter"
+ }
+}

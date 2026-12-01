@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "Enormous ancient willow tree, thick gnarled grey trunk with deep wide cracks and hollows, long drooping branches with narrow grey-green leaves hanging to the ground, thick twisting roots spread over the earth, patches of moss, side view, plain background",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "grab_root",
+    "crack_close"
+   ],
+   "colours": [
+    "ash grey bark",
+    "grey-green leaves",
+    "dark brown roots",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The notable entry is 6 m tall, but a great willow of the Old Forest could be taller."
+   ],
+   "fit": "new",
+   "height_m": 8.0,
+   "input": {
+    "key": "old-man willow",
+    "names": [
+     "Old-Man Willow"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable old-man-willow",
+     "model": "treant/Tree02_FBX.fbx",
+     "notable": {
+      "archetype": "plant",
+      "height": 6.0,
+      "models": [
+       "res://assets/creatures/treant/Tree02_FBX.fbx"
+      ],
+      "role": "notable",
+      "title": "Old-Man Willow"
+     },
+     "smob": true
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A huge, ancient grey willow, rooted in place. Its trunk is gnarled, hollowed and split by wide cracks that can close like jaws. Long drooping boughs and trailing grey-green leaves hang down to the ground, and thick roots coil over the riverbank. It does not walk; its limbs and roots move slowly.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9b1af97ee217",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Old-Man Willow",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "He is a rooted willow, not a walking treant, so the Tree02 model does not show him well. A super mob gets a new tripo model with clips for its grasping roots and closing cracks."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-man-willow-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old-man willow"
+ }
+}

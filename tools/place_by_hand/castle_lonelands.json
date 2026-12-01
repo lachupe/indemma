@@ -1,0 +1,43 @@
+{
+	"name": "castle-lonelands",
+	"who": "the user, 2026-10-09",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:the-old-castle-s-tower": {
+			"name": "The Old Castle's Tower",
+			"rooms": [
+				"map:5047",
+				"map:5046",
+				"map:5045"
+			],
+			"display": "miniature",
+			"evidence": "FIX.125 P5 (\"The tower must be a tower\"): the Castle Yard (5047, 265,-82) with On the Castle Walls up from it and In the Tower up from the walls, which MMapper draws flat beside the yard (264,-82 and 263,-82), stacked as a lifted house in the yard's own cell at full size, the walls a storey over the yard and the tower over the walls; entered south from the Old Castle Gate (5048), and the yard's ways south to the Castle Square (5086) and east to the Old Stone Building (5094) stay in their cells; the gate rooms and the Old Stone Building are not in it (the lesson of the rejected tower:mume:15159112, 2026-09-30)",
+			"front": "map:5048 south",
+			"portals": {
+				"map:5048 south": {
+					"own": true
+				}
+			}
+		},
+		"space:before-the-castle-gate": {
+			"state": "rejected",
+			"evidence": "Before the Castle Gate, the Old Castle Gate, the Castle Yard and the Old Stone Building beside it, and On the Castle Walls and In the Tower up from the yard: the rules' tower rejected by hand, as the user asked (2026-09-30): \"there was no need to make a miniature out of it\"; \"inner miniature is ok, but the first 2 rooms break the map\". The rules had found a tower in the yard's three storeys and taken the roofed rooms along the ground into it; the fit drew them at half size on the two cells of the gate, the yard's own cell left bare, so that the yard's way south to the Castle Square jumped two cells. Since FIX.125 P5 the yard, the walls and the tower alone are the lifted house stack:map:5047 in the yard's own cell; the gate rooms and the Old Stone Building stay rooms of the world. The keep behind the square (keep:mume:14532427) stays a miniature",
+			"members": [
+				"mume:14768360",
+				"mume:15499915",
+				"mume:2997092",
+				"mume:481690",
+				"mume:5498344",
+				"mume:7301378"
+			]
+		}
+	},
+	"watch": [
+		5048.0,
+		5049.0,
+		5086.0,
+		5094.0,
+		103448.0
+	]
+}

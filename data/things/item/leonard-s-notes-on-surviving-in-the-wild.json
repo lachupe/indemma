@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small stack of folded off-white paper sheets with lines of faded brown handwriting, creased corners, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game's description is missing ('Description too long'), so the look is taken from the sibling notes."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Description too long.",
+    "key": "leonard's notes on surviving in the wild",
+    "keywords": [
+     "note",
+     "notes",
+     "paper"
+    ],
+    "names": [
+     "Leonard's notes on surviving in the wild"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A few loose sheets of plain paper, folded and creased. They are filled with a numbered hand-written list in faded brown ink. It is shown like the other notes in the same series.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5fb36a784352",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Leonard's notes on surviving in the wild",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "No description is given, but the keywords say paper notes, and the name matches the other notes in the same series. It is a pack item with no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leonard-s-notes-on-surviving-in-the-wild",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leonard's notes on surviving in the wild"
+ }
+}

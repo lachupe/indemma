@@ -1,0 +1,1497 @@
+{
+ "prompt": "pr-1",
+ "place": "bree-15286448",
+ "space": "space:bree",
+ "bundle_hash": "846f4cb6751b",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Bree is a hedged and gated town on the flanks of Bree-hill: the Old East Road comes in from the Chetwood, bends round the foot of the hill, crosses the dike on a humpback bridge and passes the East Gate in a stone wall, then runs west through the trade district past the Prancing Pony to the West Gate and the gap cut in the great western hedge. Streets branch south to houses, the cemetery and a pond with a pier, north-east to the stable, archery range, sawmill and the lanes below the hill's northern slope, and Hill Road climbs north into the hill to the park, the guards' training grounds, smials and the Westhill quarter. Almost all of it is open street and yard under the sky, with shops, houses and halls opening off it and a few hobbit smials dug into the hill.",
+ "kind": "town",
+ "rooms": [
+  {
+   "key": "mume:5449420",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The dirt on the road is smooth"
+  },
+  {
+   "key": "mume:3427422",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road turns gradually to the east"
+  },
+  {
+   "key": "mume:15175196",
+   "name": "Bend in the Old East Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A swallow flies high above the ground."
+  },
+  {
+   "key": "mume:765471",
+   "name": "Foot of Bree-hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Green grass and a few plants dot"
+  },
+  {
+   "key": "mume:15795121",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road gently curves east and south."
+  },
+  {
+   "key": "mume:442926",
+   "name": "Small Bridge over a Dike",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a humpback bridge that spans the dike"
+  },
+  {
+   "key": "mume:3473277",
+   "name": "Outside the East Gate of Bree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "transitions into stone slabs before the gate"
+  },
+  {
+   "key": "mume:4543235",
+   "name": "East Gate of Bree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a hinged gate is set"
+  },
+  {
+   "key": "mume:1069877",
+   "name": "Small Pond",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "connects to a shallow pond here"
+  },
+  {
+   "key": "mume:1868444",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:557048",
+   "name": "Bill Ferny's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this house stands out in the Bree"
+  },
+  {
+   "key": "mume:295304",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "packed firm underfoot by heavy foot"
+  },
+  {
+   "key": "mume:12836483",
+   "name": "Armour Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the armourer's large working area"
+  },
+  {
+   "key": "mume:1108641",
+   "name": "Metalworker's Bend",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The white sand packed street"
+  },
+  {
+   "key": "mume:13490668",
+   "name": "Metalworker's Square",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The dirt is mostly packed flat"
+  },
+  {
+   "key": "mume:10599315",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The street of white sand and gravel"
+  },
+  {
+   "key": "mume:14475497",
+   "name": "Fletcher's Workshop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The long and narrow interior of this house"
+  },
+  {
+   "key": "mume:4878120",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "White sand with stones of marbled white"
+  },
+  {
+   "key": "mume:9512230",
+   "name": "Rope Carver's Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "contrasting a red wooden floor"
+  },
+  {
+   "key": "mume:14742156",
+   "name": "Narrow Alley between Wooden Houses",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "water that drips from rooftops during rain"
+  },
+  {
+   "key": "mume:9545381",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "used to make an entirely flat road"
+  },
+  {
+   "key": "mume:15299102",
+   "name": "Spice Shop",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the park stretches, almost flat"
+  },
+  {
+   "key": "mume:1963579",
+   "name": "Brightly Lit Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the room is both tall and wide"
+  },
+  {
+   "key": "mume:5861814",
+   "name": "Wide Brick Alleyway",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The brick walkway here is unkempt"
+  },
+  {
+   "key": "mume:15496063",
+   "name": "Sign of the Prancing Pony Inn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This wide space has become the natural"
+  },
+  {
+   "key": "mume:8483210",
+   "name": "Bazaar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The room is narrow with small alcoves"
+  },
+  {
+   "key": "mume:8862351",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The road is made from large stones"
+  },
+  {
+   "key": "mume:3936837",
+   "name": "Cobble Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the large stone slabs the street"
+  },
+  {
+   "key": "mume:13430693",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Paved with large stones, the Old East Road"
+  },
+  {
+   "key": "mume:14338230",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made from large stones packed together"
+  },
+  {
+   "key": "mume:9161489",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stone road bends sharply here"
+  },
+  {
+   "key": "mume:4956618",
+   "name": "Bree Official Planning Office",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "finely cut wooden planks painted brightly yellow"
+  },
+  {
+   "key": "mume:7504729",
+   "name": "Towering Stable",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Above each stall a roof holding food"
+  },
+  {
+   "key": "mume:855363",
+   "name": "Cobble Street",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "continues with a small incline"
+  },
+  {
+   "key": "mume:7892977",
+   "name": "Dainty Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a sloping roof down south and west"
+  },
+  {
+   "key": "mume:5825144",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "North of the road the Bree-hill rises"
+  },
+  {
+   "key": "mume:6790524",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The wide paved Old East Road continues"
+  },
+  {
+   "key": "mume:9449823",
+   "name": "Shaded Stone Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Even the ceiling and the floor are made"
+  },
+  {
+   "key": "mume:11996876",
+   "name": "Clint's Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the rafters of its sloped roof"
+  },
+  {
+   "key": "mume:9413760",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Only four large stones stacked together"
+  },
+  {
+   "key": "mume:16085161",
+   "name": "Animal Market",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:305372",
+   "name": "Mill Road",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "winds north up a gentle hill"
+  },
+  {
+   "key": "mume:5870120",
+   "name": "Sharp Bend in the Cobble Street",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Down a decline northbound"
+  },
+  {
+   "key": "mume:14712462",
+   "name": "Open Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It is almost entirely flat"
+  },
+  {
+   "key": "mume:15177935",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has been paved with large stones"
+  },
+  {
+   "key": "mume:6234266",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A narrower stretch of the paved Old East Road"
+  },
+  {
+   "key": "mume:15405842",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stone road is wide and dusty"
+  },
+  {
+   "key": "mume:8314730",
+   "name": "Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a mixture of smaller stones among"
+  },
+  {
+   "key": "mume:7799271",
+   "name": "Mill Road",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "With a slight descent going west"
+  },
+  {
+   "key": "mume:9896707",
+   "name": "Mill Road",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the road traverses slightly up towards the north"
+  },
+  {
+   "key": "mume:57263",
+   "name": "Archery Range",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "immersed white logs mark out three"
+  },
+  {
+   "key": "mume:5262204",
+   "name": "Tranquil Grassy Park",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "some low rolling highs sprawling"
+  },
+  {
+   "key": "mume:6574329",
+   "name": "Ranger's Retreat",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "An enormous white fur is spread out on the floor"
+  },
+  {
+   "key": "mume:2277632",
+   "name": "Hill Road",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "traverses northbound in the hillsides"
+  },
+  {
+   "key": "mume:14062611",
+   "name": "Old East Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the wide paved Old East Road passes"
+  },
+  {
+   "key": "mume:16492168",
+   "name": "South Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Long stones have been embedded in the dirt"
+  },
+  {
+   "key": "mume:14551021",
+   "name": "Pier upon a Small Pond",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On the dock a solid shack has been built"
+  },
+  {
+   "key": "mume:2690211",
+   "name": "End of Mason Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "widens into a dirt packed square"
+  },
+  {
+   "key": "mume:7722841",
+   "name": "White Timber House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a more intricate pattern of triangles in the ceiling"
+  },
+  {
+   "key": "mume:15623638",
+   "name": "Wide Part of Mill Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:12546817",
+   "name": "Stone Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "travels through a dip in the terrain"
+  },
+  {
+   "key": "mume:2654619",
+   "name": "Woodsman's Roofed Yard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a wooden roof covered in stone shingles"
+  },
+  {
+   "key": "mume:4035729",
+   "name": "Hill Road",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "naturally follows the hills of Bree"
+  },
+  {
+   "key": "mume:15710865",
+   "name": "Tranquil Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "with a large flat area stretching"
+  },
+  {
+   "key": "mume:12574319",
+   "name": "A Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This house is built with a timber front"
+  },
+  {
+   "key": "mume:10221596",
+   "name": "Placid Pond",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The water is deep and calm"
+  },
+  {
+   "key": "mume:6681408",
+   "name": "West Gate of Bree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a wide wooden gate fixed using metal hinges"
+  },
+  {
+   "key": "mume:1973068",
+   "name": "South Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A well-crafted stretch of stone road"
+  },
+  {
+   "key": "mume:15410579",
+   "name": "Poor House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls and roof seem solid"
+  },
+  {
+   "key": "mume:6473083",
+   "name": "Well-tended City Cemetery",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Pathways of white gravel marbled with grey"
+  },
+  {
+   "key": "mume:4321993",
+   "name": "At the Woodworkers' Cabins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A wide pathway covered in sawdust and rind"
+  },
+  {
+   "key": "mume:15003990",
+   "name": "Tanner's Workshop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Suspended from the ceiling hangs a large skin"
+  },
+  {
+   "key": "mume:11144691",
+   "name": "Stone Passage",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "it passes through an opening in a stone wall"
+  },
+  {
+   "key": "mume:9651502",
+   "name": "Hill Road",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "flows naturally though Bree-hill"
+  },
+  {
+   "key": "mume:9051789",
+   "name": "A Hillside Burrow",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Halfway formed as a hobbit hole"
+  },
+  {
+   "key": "mume:7954567",
+   "name": "Bree-hill Park",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Most of the hill is slanting upwards"
+  },
+  {
+   "key": "mume:8414000",
+   "name": "Heavy Wool Marquee",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this octagonal tent accommodates all features"
+  },
+  {
+   "key": "mume:11489126",
+   "name": "Slow Creek",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A broad and shallow stream slowly moves"
+  },
+  {
+   "key": "mume:3983196",
+   "name": "Harry's Manor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof slopes only northwards"
+  },
+  {
+   "key": "mume:3030095",
+   "name": "Outside the West Gate of Bree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Deep tracks in the ground"
+  },
+  {
+   "key": "mume:10953752",
+   "name": "South Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This road is paved with finely cut blocks"
+  },
+  {
+   "key": "mume:14932423",
+   "name": "Southwind Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The road here is built from packed red clay."
+  },
+  {
+   "key": "mume:9628124",
+   "name": "Long Dusty Sawmill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof over the saw is supported"
+  },
+  {
+   "key": "mume:15911067",
+   "name": "Hummock Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The flat, grassy road is bordered"
+  },
+  {
+   "key": "mume:15151292",
+   "name": "Hill Road Passage",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "On either side of the road the Bree-hill rises"
+  },
+  {
+   "key": "mume:2265412",
+   "name": "Bree-hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "where they rise eastwards towards a park"
+  },
+  {
+   "key": "mume:6331864",
+   "name": "Training Grounds",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The few patches of grass still visible"
+  },
+  {
+   "key": "mume:15629207",
+   "name": "Under a Large Hedge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Growing massively thick and tall, the hedge"
+  },
+  {
+   "key": "mume:16111094",
+   "name": "Hilly Glade",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ground here rises and falls gently."
+  },
+  {
+   "key": "mume:13833775",
+   "name": "South Mason Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stone-paved road is cracked and weathered"
+  },
+  {
+   "key": "mume:4755795",
+   "name": "Southwind Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The street consists of packed, reddish-brown clay"
+  },
+  {
+   "key": "mume:3329221",
+   "name": "Hummock Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "composed of grayish white gravel"
+  },
+  {
+   "key": "fp:8c52a8196135",
+   "name": "Curlybraid's Beauty Salon",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This private beauty salon is an establishment"
+  },
+  {
+   "key": "mume:7258631",
+   "name": "Entrance to the Westhill",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "dotting the hillside to the north"
+  },
+  {
+   "key": "mume:15065860",
+   "name": "Secluded Hobbit Smial",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a nice home set in the lush Bree-hill"
+  },
+  {
+   "key": "mume:5516827",
+   "name": "Hilly Playground",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a natural flat and shaded area"
+  },
+  {
+   "key": "mume:7371452",
+   "name": "Quartermaster's Corner",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a tarped roof being slanted"
+  },
+  {
+   "key": "mume:16476236",
+   "name": "Highbluff Plaza",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Well-maintained grass stretches about the plaza"
+  },
+  {
+   "key": "mume:4724749",
+   "name": "Southwind Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Some wooden planks have been placed on the ground"
+  },
+  {
+   "key": "mume:9813515",
+   "name": "Hummock Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Gravel has been kicked up here"
+  },
+  {
+   "key": "mume:8339377",
+   "name": "Cobblestone Avenue",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cobblestone street worn smooth"
+  },
+  {
+   "key": "fp:81d1a97ff323",
+   "name": "Sonlayr's Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this hall shows a distinctly dwarven architecture"
+  },
+  {
+   "key": "mume:3533200",
+   "name": "Westhill Way",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "wind between the northern knolls of Bree"
+  },
+  {
+   "key": "mume:1317111",
+   "name": "Cosy Hobbit Hole",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "this cosy hobbit home in Bree-hill"
+  },
+  {
+   "key": "mume:15866523",
+   "name": "Practice Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "large stone walls enclose this yard"
+  },
+  {
+   "key": "mume:4631774",
+   "name": "Training Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The manicured stone ground is free"
+  },
+  {
+   "key": "fp:79b648a649e3",
+   "name": "Scylhiun's Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this small and dank room"
+  },
+  {
+   "key": "mume:1960390",
+   "name": "Hummock Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Sludge-like mud has been splashed"
+  },
+  {
+   "key": "fp:71abab076e06",
+   "name": "Mahadewi's Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Crushed pebbles form a path in the garden"
+  },
+  {
+   "key": "fp:17036b09f1d8",
+   "name": "Cebol's Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this small and dank room"
+  },
+  {
+   "key": "fp:ececc47a746e",
+   "name": "Small Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12508776",
+   "name": "Westhill Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The cobblestone streets are worn"
+  },
+  {
+   "key": "fp:4c7604485757",
+   "name": "An Old Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "An old gravel path worms its way"
+  },
+  {
+   "key": "mume:1129134",
+   "name": "In Front of the Riding Maiden's Inn",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "big, old trees stretch upwards"
+  },
+  {
+   "key": "mume:7066839",
+   "name": "Oak Hill Road",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The road itself is made up of a red"
+  },
+  {
+   "key": "fp:55dbf8949e57",
+   "name": "Sapo's Smial",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "built into the bottom of the northern slope"
+  },
+  {
+   "key": "fp:655d0766baaa",
+   "name": "Simple Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "here in this master chamber"
+  },
+  {
+   "key": "fp:023549f54960",
+   "name": "The Taphouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Dark, stained wood lines the wall and the floor"
+  },
+  {
+   "key": "mume:10263419",
+   "name": "Westhill Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a large, muddy pothole that mars"
+  },
+  {
+   "key": "fp:b735ba9e6590",
+   "name": "A Cluttered House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A soft wooly carpet has been laid"
+  },
+  {
+   "key": "mume:9957344",
+   "name": "The Riding Maiden's Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the yellow thatched roof above"
+  },
+  {
+   "key": "mume:12437720",
+   "name": "Shady Grove",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "enclosed by a circle of tall dark trees"
+  },
+  {
+   "key": "mume:15525201",
+   "name": "Oak Hill Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made from gravel packed with earth and mud"
+  },
+  {
+   "key": "mume:6488040",
+   "name": "Oak Hill Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The houses bordering the street seem"
+  },
+  {
+   "key": "mume:1938621",
+   "name": "Westhill Way",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A few houses cover the hillside"
+  },
+  {
+   "key": "fp:c104146ddb95",
+   "name": "Dark Council Chamber of Dwarves",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cover most of the stonework in the room"
+  },
+  {
+   "key": "fp:8475f8f60de9",
+   "name": "Theilthol's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Other than that the house is empty."
+  },
+  {
+   "key": "fp:1a3b8140b824",
+   "name": "Wrong-looking House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floors, ceiling, and walls of this room"
+  },
+  {
+   "key": "fp:ad444b4c1e17",
+   "name": "Gilgamel's Sanctuary",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Bright walls and the white ceiling"
+  },
+  {
+   "key": "mume:7789069",
+   "name": "Westhill Way",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A few larger homes have been constructed in the hills"
+  },
+  {
+   "key": "mume:15019807",
+   "name": "Junction of Westhill Way and North Ridge Avenue",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Here, the wide road of Westhill Way joins"
+  },
+  {
+   "key": "mume:11700877",
+   "name": "North Ridge Avenue",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The distinctive rough red brick laid"
+  },
+  {
+   "key": "mume:847625",
+   "name": "Westhill Way",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "composed of a reddish dirt similar to clay"
+  },
+  {
+   "key": "mume:3413950",
+   "name": "Side Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "almost like an alley that has been squeezed"
+  },
+  {
+   "key": "mume:3553501",
+   "name": "Westhill Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The road here is lined with small pebbles"
+  },
+  {
+   "key": "mume:4703149",
+   "name": "End of a Small Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The alley comes to an abrupt stop here."
+  },
+  {
+   "key": "mume:8630961",
+   "name": "Intersection of Bluff Street and Westhill Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "come to a crossing"
+  },
+  {
+   "key": "mume:3510094",
+   "name": "Bluff Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "this pebble strewn road"
+  },
+  {
+   "key": "mume:11423742",
+   "name": "Bluff Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "wraps around some patchy lawns"
+  },
+  {
+   "key": "mume:12254511",
+   "name": "Small Pond",
+   "setting": "water",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The water itself is relatively clear"
+  },
+  {
+   "key": "mume:4555806",
+   "name": "Western Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ground is strewn with a white-grey gravel"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:855363",
+   "exit": "south",
+   "to": "mume:5870120",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "continues with a small incline"
+  },
+  {
+   "from": "mume:15177935",
+   "exit": "north",
+   "to": "mume:2277632",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "winds its way upwards into the Bree hills"
+  },
+  {
+   "from": "mume:15710865",
+   "exit": "east",
+   "to": "mume:2277632",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "leads into an isolated garden further down"
+  },
+  {
+   "from": "mume:10221596",
+   "exit": "north",
+   "to": "mume:14062611",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "in a sloping drop into a small lake"
+  },
+  {
+   "from": "mume:11489126",
+   "exit": "north",
+   "to": "mume:6681408",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "just down a slippery grass slope"
+  },
+  {
+   "from": "mume:4035729",
+   "exit": "west",
+   "to": "mume:7954567",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "Heading down east leads to a road"
+  },
+  {
+   "from": "mume:6331864",
+   "exit": "east",
+   "to": "mume:7954567",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "implied",
+   "quote": "before it tips downwards to the Bree"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "winds its way upwards into the Bree hills",
+   "Rising from the Old East Road in the south",
+   "wind between the northern knolls of Bree",
+   "leads into an isolated garden further down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5449420",
+   "exit": "east",
+   "to": "Old East Road",
+   "what": "the road running on east through the Chetwood"
+  },
+  {
+   "room": "mume:4543235",
+   "exit": "north",
+   "to": "Guard Watering Hole",
+   "what": "a door into the guard room of the gate tower"
+  },
+  {
+   "room": "mume:13490668",
+   "exit": "west",
+   "to": "Weapon Shop",
+   "what": "the weaponsmith's shop off the metal yard"
+  },
+  {
+   "room": "mume:15496063",
+   "exit": "north",
+   "to": "Prancing Pony Inn",
+   "what": "the inn's front door on the square"
+  },
+  {
+   "room": "mume:9161489",
+   "exit": "east",
+   "to": "Freebooters' Society",
+   "what": "the door of a dark house on the street corner"
+  },
+  {
+   "room": "mume:8314730",
+   "exit": "south",
+   "to": "Seer's Lodging",
+   "what": "a house with a triangular wall south of the road"
+  },
+  {
+   "room": "mume:5262204",
+   "exit": "north",
+   "to": "Tidy Hobbit Hole",
+   "what": "a door into a hobbit hole in the park"
+  },
+  {
+   "room": "mume:16492168",
+   "exit": "east",
+   "to": "On a Descending Staircase",
+   "what": "a house door onto marble stairs going down"
+  },
+  {
+   "room": "mume:15710865",
+   "exit": "west",
+   "to": "Sorcerer's Stone Tower",
+   "what": "the arched opening of a tower on the hilltop above the garden"
+  },
+  {
+   "room": "mume:6473083",
+   "exit": "east",
+   "to": "Seer's Lodging",
+   "what": "a door from the cemetery into the lodging"
+  },
+  {
+   "room": "mume:7954567",
+   "exit": "north",
+   "to": "Mayor's Front Office",
+   "what": "a small opening into the mayor's house"
+  },
+  {
+   "room": "mume:6331864",
+   "exit": "north",
+   "to": "City Barracks",
+   "what": "the stone guard building north of the grounds"
+  },
+  {
+   "room": "mume:15629207",
+   "exit": "west",
+   "to": "Old East Road",
+   "what": "the road leaving through the hedge west towards the Shire"
+  },
+  {
+   "room": "mume:16476236",
+   "exit": "west",
+   "to": "Arched Tunnel",
+   "what": "a door onto stairs down into a white tunnel"
+  },
+  {
+   "room": "mume:8339377",
+   "exit": "south",
+   "to": "Elysian Sanctum",
+   "what": "the door of a manor house"
+  },
+  {
+   "room": "mume:1960390",
+   "exit": "west",
+   "to": "Telolet's War Room",
+   "what": "a house door off the lane"
+  },
+  {
+   "room": "fp:71abab076e06",
+   "exit": "up",
+   "to": "Ashep's Study Room",
+   "what": "a way up from the garden into a study room"
+  },
+  {
+   "room": "mume:1938621",
+   "exit": "west",
+   "to": "Entrance Hall",
+   "what": "the door of a dwarven home in the hillside"
+  },
+  {
+   "room": "mume:7258631",
+   "exit": "north",
+   "to": "Grand Hall of Eriador",
+   "what": "a way into the Grand Hall, now a house of its own"
+  }
+ ],
+ "doubts": [
+  "The hill quarter (Hill Road above its foot, Bree-hill, the park, the training grounds behind it and all of Westhill) is set one level above the town from roads the text calls rising and winding up into the hills, but no room gives a height; check whether Westhill and the training grounds should stand a full storey above the Old East Road.",
+  "Animal Market and Small Courtyard read as an open plaza and a courtyard with a fountain, but the map flags them NO_SUNDEATH, so they are drawn indoors; check whether they are roofed or the flag is wrong.",
+  "The hobbit smials and the hillside burrow (Secluded Hobbit Smial, Cosy Hobbit Hole, Sapo's Smial, A Hillside Burrow) are drawn under earth with built walls, while A Small House, timber in front and dug into the hill behind, is drawn indoors; the line between the two is a judgment.",
+  "The ponds and the creek (Placid Pond, Slow Creek, the Small Ponds) lie down a grass slope from their roads, written as a step since no depth is given; the Pier's shack is drawn indoors by its NO_SUNDEATH flag although it stands open to north and south over the water.",
+  "Many streets and yards carry no sun flag (South Mason Road, Southwind Lane, Hummock Lane, Oak Hill Road, Westhill Way, Bluff Street, the parks and gardens) and are drawn under the sky from their text and terrain; Hill Road Passage runs through a timber passage that may be roofed.",
+  "Quartermaster's Corner has two walls and a tarped roof but the sun reaches it, so it is drawn as open ground under a lean-to.",
+  "The found layer calls this a gate, but it is a whole town of 143 rooms; the outside Old East Road west of the hedge is also recorded entering the West Gate of Bree directly, a long crossing that should be checked on the map.",
+  "The down exit at Outside the East Gate of Bree and many house doors along South Mason Road, Hummock Lane, Westhill Way, Oak Hill Road and Hilly Glade are unmapped, so rooms beyond them are missing from the place.",
+  "Edited by hand 2026-10-15 (not a new reading): found.json's refresh after FIX.131 (a02afd2d6) split the Grand Hall of Eriador (fp:d3b929475673) and the Palatial Bedchamber (fp:88e955f89e76) from Bree's patch as a 2-room house, so their rows went and the way north out of Entrance to the Westhill became an opening; their rows now stand in grand-hall-of-eriador-7258631."
+ ]
+}

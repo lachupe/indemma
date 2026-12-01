@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain long trousers laid flat, front view, plain background. Sturdy grey woven wool, straight legs, darker grey padded patches sewn over both knees, a row of small cloth belt loops round the waistband, no pockets, simple visible seams.",
+   "category": "clothing",
+   "colours": [
+    "grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barman (man)",
+     "bree guard (man)",
+     "curifil (?)",
+     "dolbeth the seer (?)",
+     "eldinor the bartender (?)",
+     "elven cook (elf)",
+     "elven herbalist (elf)",
+     "elven librarian (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "grey pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "grey"
+    ],
+    "names": [
+     "a grey pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain long trousers of sturdy woven cloth, straight-legged, with no pockets. Extra padded patches are sewn over the knees, and cloth belt loops run round the waist. Simple seams, new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1cee5540a0fb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "This is the same text as the green trousers, in grey. They are worn by Bree folk and elves alike."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey pair of pants"
+ }
+}

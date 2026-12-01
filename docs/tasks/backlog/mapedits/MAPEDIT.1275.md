@@ -1,0 +1,125 @@
+---
+id: "MAPEDIT.1275"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "5f8278ca026032bf04c00ac508f6e411"
+requested_at: "2026-11-28T00:48:14Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1275 — too few trees for the forest
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "14630",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "14630"
+  },
+  "created_at": "2026-11-28T00:48:14Z",
+  "description": "too few trees for the forest",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 224010,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 245,
+      "looking_down_degrees": 34.5,
+      "position": [
+        5190.89,
+        61.52,
+        2095.25
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "5f8278ca026032bf04c00ac508f6e411",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          348,
+          -167
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          348,
+          -167,
+          7.47282600402832
+        ]
+      },
+      "key": "mume:10689569",
+      "map_id": "14630",
+      "mmapper_cell": [
+        348,
+        -167,
+        0
+      ],
+      "name": "Sirannon Forest"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T00:48:21.563Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands well above and southwest of the scene, looking southwest (heading 245°, between south and west) and tilted down 34.5°. Height is about 62 units. The viewed room is 14630 "Sirannon Forest" (display position 348, -167, 7.5). The camera position is far from that room's display position, so I can't confirm from the camera alone that the view centres on it. The request and the viewed room make it the likely subject.
+
+**What is drawn:**
+- **Left foreground (west/near):** A huge tan-brown rock cliff face fills the left third, rising from bottom to top, with horizontal strata and cracks.
+- **Centre and far (south/west, behind the cliff):** Grey-green sloped ground with scattered single trees: pines, broadleaf and small saplings. There are several clusters of larger dark-green trees on the right.
+- **Right and upper right (east/north):** Open pale grey-green ground running toward a blue-green lake or river. Beyond it are green meadows, a few more trees and some rocky outcrops.
+- **Middle-left:** A small dark figure stands near the cliff base. A low rock ledge or sloped bank runs along the cliff foot.
+- **Bottom centre:** A large grey boulder with moss, and smaller stones at bottom right.
+- **Bottom left:** A stone structure, possibly a small doorway or cave mouth, sits at the base of the cliff. It is dark inside.
+- **Top left:** Dark trees on a plateau above the cliff.
+- No labels are visible.
+
+**What looks wrong against the request ("too few trees for the forest"):**
+- The open central and right ground, roughly the middle third of the picture, is bare grey ground with only widely spaced single trees. That is where the forest should be dense.
+- The tree spacing reads as scattered parkland, not canopy.
+- The cliff in the foreground may be hiding part of the forest, though this is a guess.
+
+**Also seen:** The large boulder and the stone doorway at bottom left look like unrelated props. The cliff-to-ground transition at the middle-left looks abrupt.
+
+**Likely target:** Room 14630 "Sirannon Forest" (map id 14630), with the sparse open ground in its centre and right as the probable area. Confidence is moderate, because the viewed-room match depends on the viewed-room context rather than on the camera position.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

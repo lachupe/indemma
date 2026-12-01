@@ -1,0 +1,305 @@
+{
+ "prompt": "pr-1",
+ "place": "goblin-slopes",
+ "space": "space:a-steep-slope",
+ "bundle_hash": "2c173b91b706",
+ "reader": "claude-opus-5-5, in this session, one pass a place",
+ "read_on": "2026-10-02",
+ "summary": "One mountain under the open sky: a path runs along its flank from a ledge over a canyon, past a cleft that hides the goblins' door, to a gentle slope and a small valley at its foot. Above the path the mountain goes on: steep scree ledges climbed from the canyon, a shelf with an eagles' eyrie and a hidden perch that looks down on the whole road, and a summit ridge whose southern tip is an easy climb down to the gentle slope.",
+ "kind": "mountainside",
+ "rooms": [
+  {
+   "key": "mume:2425971",
+   "name": "Ledge above Canyon",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a gravel-covered slope leading steeply down"
+  },
+  {
+   "key": "mume:14529609",
+   "name": "A Mountain Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "at a bend in the path"
+  },
+  {
+   "key": "mume:9003926",
+   "name": "A Mountain Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "further into the mountains"
+  },
+  {
+   "key": "mume:11039262",
+   "name": "A Mountain Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a path that is fairly wide"
+  },
+  {
+   "key": "mume:2100436",
+   "name": "Narrow Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "nothing more than a mountain ledge"
+  },
+  {
+   "key": "mume:7508978",
+   "name": "A Mountain Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the rocky and treacherous route"
+  },
+  {
+   "key": "mume:6062549",
+   "name": "A Gentle Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Going down the mountain"
+  },
+  {
+   "key": "mume:14754001",
+   "name": "A Gentle Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you climb lower down the mountain"
+  },
+  {
+   "key": "mume:8327964",
+   "name": "Dry Streambed",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the sides are too steep"
+  },
+  {
+   "key": "mume:16104795",
+   "name": "On Top of a Mountain",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "tip of the mountain top"
+  },
+  {
+   "key": "mume:8210943",
+   "name": "Small Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the lowest point of the mountain"
+  },
+  {
+   "key": "mume:8102616",
+   "name": "Dry Streambed",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sides of this narrow valley"
+  },
+  {
+   "key": "mume:6179053",
+   "name": "On Top of a Mountain",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "a grand view from this summit"
+  },
+  {
+   "key": "mume:4489276",
+   "name": "Narrow Cleft",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "between two sheer rock faces"
+  },
+  {
+   "key": "mume:3585901",
+   "name": "Back of Cleft",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rise steep rock faces"
+  },
+  {
+   "key": "mume:12201772",
+   "name": "An Eagle's Eyrie",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "This wide shelf houses an eyrie"
+  },
+  {
+   "key": "mume:509172",
+   "name": "A Steep Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "continue your trudge upwards"
+  },
+  {
+   "key": "mume:6146309",
+   "name": "Hidden Perch",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "the whole of the road beneath you"
+  },
+  {
+   "key": "mume:14907028",
+   "name": "A Steep Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Steep slopes all around"
+  },
+  {
+   "key": "mume:568722",
+   "name": "A Steep Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Here again the steep slope continues"
+  },
+  {
+   "key": "mume:11581285",
+   "name": "A Steep Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the steep scree-covered slope"
+  },
+  {
+   "key": "mume:2325168",
+   "name": "A Steep Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The steep mountain side continues"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11581285",
+   "exit": "up",
+   "to": "mume:14907028",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "attempting to climb the steep scree-covered slope"
+  },
+  {
+   "from": "mume:14907028",
+   "exit": "up",
+   "to": "mume:6179053",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Steep slopes all around"
+  },
+  {
+   "from": "mume:509172",
+   "exit": "up",
+   "to": "mume:6179053",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "continue your trudge upwards"
+  },
+  {
+   "from": "mume:12201772",
+   "exit": "up",
+   "to": "mume:6146309",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "recuperate from the arduous climb"
+  },
+  {
+   "from": "mume:6062549",
+   "exit": "up",
+   "to": "mume:16104795",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "climb down the mountain pretty easily"
+  }
+ ],
+ "levels": {
+  "arrangement": "serpentine",
+  "direction": "east",
+  "evidence": [
+   "the whole of the road beneath you",
+   "attempting to climb the steep scree-covered slope",
+   "climb down the mountain pretty easily",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2425971",
+   "exit": "east",
+   "to": "Narrow Canyon",
+   "what": "a steep gravel slope down to the floor of a shallow canyon, slid down and not climbed back"
+  },
+  {
+   "room": "mume:3585901",
+   "exit": "down",
+   "to": "High Chamber",
+   "what": "boulders piled before a shallow recess at the back of the cleft: the goblins' door, a short tunnel sloping down behind it"
+  },
+  {
+   "room": "mume:11581285",
+   "exit": "",
+   "to": "Wide Canyon",
+   "what": "the steep scree slope climbed up from the canyon's northern edge onto the ledge, with no way back down"
+  }
+ ],
+ "doubts": [
+  "The sun reaches every one of the 22 rooms, so none of them lies under another: the three storeys of the Pandora draft, with the eyrie's row over the path and the summit over both, are a drawing of heights, not of what is overhead.",
+  "The text gives the mountain's shape but not one compass bearing for its five ways up: three bearings are MMapper's sheet, and the two ways up to the northern summit are not side by side on it.",
+  "The Hidden Perch may be meant straight over the eyrie (a perch behind twigs above the nest); the text says only that the road is beneath it, so it is read as a climb along the rock.",
+  "How high the lower Steep Slopes (the ledge over the canyon) stand against the path the text does not say: Pandora draws them half a storey over it.",
+  "A Gentle Slope up to the southern summit is climbed 'pretty easily' and is two and a half storeys in Pandora: a long ledge, not a stair. Whether the slope lies south of the summit's 'southern most tip' or east of it, as MMapper draws it, the text does not settle.",
+  "Both ways west of the path that the text names ('To the west you can leave the path and get onto the mountain') have no exit on the map."
+ ]
+}

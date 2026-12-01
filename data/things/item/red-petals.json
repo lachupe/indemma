@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of rose petals lying flat, about eight curled oval petals overlapping, some deep dull red and some pale pink, soft creased edges, matte surface, no stem or leaves, viewed from above at a slight angle, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "dull crimson",
+    "soft pink",
+    "faded rose"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "These petals are red and pink, and still hold a potent and beautiful scent.",
+    "identify": "plant",
+    "key": "red petals",
+    "keywords": [
+     "petals",
+     "rose",
+     "red"
+    ],
+    "names": [
+     "some red petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose handful of rose petals, a few curled and overlapping, some deep red and some paler pink. Soft rounded petals with slightly creased edges, still fresh.",
+   "material": [
+    "petal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3e5fb95c7f4d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These petals are red and pink",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls them 'red and pink' petals and no weapon kit applies. They are kept in the pack, and the client shows nothing for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red petals"
+ }
+}

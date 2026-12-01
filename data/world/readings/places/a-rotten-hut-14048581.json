@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "a-rotten-hut-14048581",
+ "space": "space:a-rotten-hut",
+ "bundle_hash": "914315f77d3b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The ruins of a once great wooden building at the edge of a forest clearing in Woody End, its rooms scattered and its eastern wall nearly gone. A hidden trapdoor leads down to the flooded basement where the Woody End Brewers keep their secret hide-out, the floor awash with beer.",
+ "kind": "ruined hut",
+ "rooms": [
+  {
+   "key": "mume:14073320",
+   "name": "A Rotten Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "ruins of a once great wooden building"
+  },
+  {
+   "key": "mume:8981516",
+   "name": "The Flooded Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The Flooded Basement"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8981516",
+   "exit": "up",
+   "to": "mume:14073320",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The Flooded Basement"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The Flooded Basement",
+   "the secret hide-out"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14073320",
+   "exit": "north",
+   "to": "A Tiny Forest Clearing",
+   "what": "the open ruins back onto the clearing"
+  }
+ ],
+ "doubts": [
+  "The hut's text describes scattered ruins with the eastern wall nearly gone, which reads as open to the sky, yet the flag is NO_SUNDEATH; it is drawn indoors, so a second look should decide whether some roof still stands over the ruin.",
+  "The basement is a cellar under the hut (written under_rock, built, though its walls are not described); the drawing should keep it directly under the hut, not beside it as MMapper's sheet draws it one cell south.",
+  "Neither room says whether the basement's walls are dug earth or laid timber or stone, so made is a guess for the basement."
+ ]
+}

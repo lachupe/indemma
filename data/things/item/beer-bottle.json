@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A brown glass bottle with a rounded body and short neck, standing upright, side view, plain background. Stoppered with a dark yellow cork. A smudged grey paper label on the side.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "ochre yellow",
+    "dirty grey"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "drunk hobbit (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This bottle is made of brown glass and can contain any fluid. It is kept closed by a dark yellow cork and its label is so dirty that it is impossible to read.",
+    "flags": [
+     "77 water"
+    ],
+    "identify": "drink container",
+    "key": "beer bottle",
+    "keywords": [
+     "bottle",
+     "beer"
+    ],
+    "names": [
+     "a beer bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A brown glass bottle with a rounded body and a short neck, stoppered with a dark yellow cork. A dirty paper label is stuck on its side.",
+   "material": [
+    "glass",
+    "cork",
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "52ca31ae388a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bottle is made of brown glass",
+   "shown": "not shown",
+   "size_m": [
+    0.28,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives brown glass, a dark yellow cork and a dirty label. It is carried by a drunk hobbit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beer-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beer bottle"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Pair of leg armour trousers laid flat, front view, plain background. Thin hardened brown leather thigh plates and curved shin plates joined by thick rounded leather knee guards, laced together with dark leather thongs and small buckled straps, plain dull iron buckles. Scuffed, dull, neglected leather, matte surface.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan",
+    "black straps"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "elven shepherdess (elf)",
+     "faldor the weaponsmith (?)",
+     "gildor the blacksmith (?)",
+     "jari the animal-trainer (?)",
+     "tall, muscular blacksmith (?)",
+     "weaponsmith (?)"
+    ],
+    "consider": {
+     "absorbs": "large",
+     "age": "new",
+     "condition": "neglected",
+     "protection": "poor",
+     "weight_words": "five pounds"
+    },
+    "description": "Thin thigh and shin guards of hardened leather have been joined together with a set of thick knee guards, to create a pair of trousers-come-greaves that will offer the wearer nice protection, whilst allowing some flexibility.",
+    "identify": "rigid leather armour",
+    "key": "pair of rigid leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "rigid",
+     "leather"
+    ],
+    "names": [
+     "a pair of rigid leather trousers"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Rigid leather armour",
+    "weight": 223
+   },
+   "kit": "",
+   "look": "Leg armour of thin hardened leather plates: a long guard over each thigh and a curved guard over each shin, joined by thick, bulging knee cops. The plates are laced and strapped together over the legs, leaving gaps at the joints for movement. The leather is scuffed and dull from neglect.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4ac8a182f5b7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thin thigh and shin guards of hardened leather have been joined together with a set of thick knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The description names hardened leather thigh and shin guards joined by thick knee guards into trousers-cum-greaves, and the consider output calls them neglected. Many peoples carry them, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-rigid-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of rigid leather trousers"
+ }
+}

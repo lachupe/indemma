@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rectangular wooden box with a closed flat lid, built from several narrow wooden slats with visible seams, plain butted corners, no metal fittings, mid brown and pale tan wood, lightly worn edges, side view, plain background",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "pale tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Made from several narrow pieces of wood, this small box is a handy container for little items. The box has a lid that can be closed firmly to protect stored articles.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "small box",
+    "keywords": [
+     "box",
+     "small"
+    ],
+    "names": [
+     "a small box"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A small lidded box made of narrow wooden slats joined edge to edge, with a flat lid that closes tight over the top. The slats show faint seams, and the corners are plainly butted with no metal fittings. The wood is lightly worn from handling.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02d933ddf990",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made from several narrow pieces of wood",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of several narrow pieces of wood with a lid that closes firmly. No weapon kit applies, and it stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small box"
+ }
+}

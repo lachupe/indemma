@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A round light steel shield standing upright, front view, plain background. Plain grey steel face with a raised rim and a small round central boss. A simple painted emblem on the face: a dark red band with one pale cream star. Light scratches, matte finish, austere make.",
+   "category": "shield",
+   "colours": [
+    "worn steel grey",
+    "dark red",
+    "pale cream"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "Lore gives no known device for Cardolan, so the emblem is invented.",
+    "The shape of the shield is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "parrying": "good",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This is a light metal shield bearing the markings of Cardolan.",
+    "identify": "shield",
+    "key": "shield of cardolan",
+    "keywords": [
+     "shield",
+     "metal",
+     "cardolan"
+    ],
+    "names": [
+     "a shield of Cardolan"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 704
+   },
+   "kit": "shield",
+   "look": "A light steel shield with a slightly raised rim and a plain round boss. A simple painted marking sits on its face. It is well kept but seasoned with use.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa2fc0319a93",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a light metal shield bearing the markings of Cardolan",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.7,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a light metal shield bearing the markings of Cardolan. Since it carries a device it needs a new model, but the marking and shape are guessed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shield-of-cardolan",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shield of cardolan"
+ }
+}

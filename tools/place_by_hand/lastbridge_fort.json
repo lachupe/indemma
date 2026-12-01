@@ -1,0 +1,293 @@
+{
+	"name": "lastbridge-fort",
+	"who": "the user, 2026-10-15",
+	"queries": [
+		{
+			"frame": "space:the-last-bridge-fortress",
+			"box": [
+				316.0,
+				-72.0,
+				323.0,
+				-60.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:5588",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				319.5,
+				-69.5,
+				0.0
+			],
+			"size": [
+				2.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.16: the Ruined Tower (5588) the fort's south-west corner tower, two cells by two on the ground, its north side on the Old Courtyard (5581, the hidden door) and the Guard Room (5580), its east side on the Tower Stairwell (5587); the tower's upper floors (5631, 5630, 5632) stand over it"
+		},
+		{
+			"room": "map:5587",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				321.0,
+				-70.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Tower Stairwell (5587) one cell south, east of the Ruined Tower's southern half, so that its stair north goes north and up into The Tower's Second Floor (5630), whose south side stands over its north side one storey up (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\")"
+		},
+		{
+			"room": "map:5584",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				321.0,
+				-68.5,
+				0.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.16: the Old Courtyard (5584) two cells deep, down to the Tower Stairwell (5587) moved south, the east half of The Tower's Second Floor (5630) over its southern half (\"the southern battlement still stands high above your head\")"
+		},
+		{
+			"room": "map:5631",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				319.0,
+				-69.0,
+				1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Crumbling Stairs (5631) a storey up in the corner tower over the Ruined Tower (5588), under the Top of the Ruined Tower (5632) its way up leads to, west of The Tower's Second Floor (5630)"
+		},
+		{
+			"room": "map:5630",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				320.5,
+				-69.0,
+				1.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: The Tower's Second Floor (5630) a storey up, its south side one storey over the Tower Stairwell's (5587) north side, the stair between them going north and up; over the Ruined Tower (5588) and the south half of the Old Courtyard (5584); east of the Crumbling Stairs (5631) (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly. Please, rework the layout of the upper part. If you place the exits above each other, as they should be!\")"
+		},
+		{
+			"room": "map:5639",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				318.75,
+				-67.5,
+				1.0
+			],
+			"size": [
+				0.5,
+				2.0
+			],
+			"evidence": "MAPEDIT.16: The Second Floor (5639) of the gatehouse a storey up over the west halves of the Ruined Gatehouse (5579) and the Guard Room (5580), its arrow slits in the west wall, west of The Gatehouse's Armoury (5638)"
+		},
+		{
+			"room": "map:5638",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				319.25,
+				-67.0,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: The Gatehouse's Armoury (5638) a storey straight over the Ruined Gatehouse (5579) its way down leads to, in the east half of its cell, under The Gatehouse's Roof (5637) its way up leads to (the user: \"5638 should be above 5579!\")"
+		},
+		{
+			"room": "map:5632",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				319.0,
+				-69.0,
+				2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Top of the Ruined Tower (5632) two storeys up, straight over the Crumbling Stairs (5631) its way down leads to; its doorways north onto the Western Battlements (5635) and east onto the Southern Battlements (5633)"
+		},
+		{
+			"room": "map:5633",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				320.0,
+				-69.0,
+				2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Southern Battlements (5633) two storeys up along the south wall, over the west half of The Tower's Second Floor (5630), east of the Top of the Ruined Tower (5632)",
+			"fields": {
+				"side_kinds": {
+					"north": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"south": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					}
+				},
+				"road_style": "paved",
+				"vegetation": 0.0,
+				"boundaries": {
+					"north": "stone",
+					"south": "stone"
+				}
+			}
+		},
+		{
+			"room": "map:5634",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				321.0,
+				-69.0,
+				2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Decaying Battlements (5634) two storeys up, the south wall's east end over the east half of The Tower's Second Floor (5630)",
+			"fields": {
+				"side_kinds": {
+					"north": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"east": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"south": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					}
+				},
+				"road_style": "paved",
+				"vegetation": 0.0,
+				"boundaries": {
+					"north": "stone",
+					"east": "stone",
+					"south": "stone"
+				}
+			}
+		},
+		{
+			"room": "map:5635",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				318.75,
+				-68.0,
+				2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639)",
+			"fields": {
+				"side_kinds": {
+					"west": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"east": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					}
+				},
+				"road_style": "paved",
+				"vegetation": 0.0,
+				"boundaries": {
+					"west": "stone",
+					"east": "stone"
+				}
+			}
+		},
+		{
+			"room": "map:5636",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				318.75,
+				-67.0,
+				2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: Above the Gatehouse (5636) two storeys up, over the north half of The Second Floor (5639), west of The Gatehouse's Roof (5637)"
+		},
+		{
+			"room": "map:5637",
+			"frame": "space:the-last-bridge-fortress",
+			"at": [
+				319.25,
+				-67.0,
+				2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579)",
+			"fields": {
+				"side_kinds": {
+					"north": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"east": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					},
+					"south": {
+						"kind": "parapet",
+						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
+					}
+				},
+				"road_style": "paved",
+				"vegetation": 0.0,
+				"boundaries": {
+					"north": "stone",
+					"east": "stone",
+					"south": "stone"
+				}
+			}
+		}
+	],
+	"watch": [
+		5579.0,
+		5580.0,
+		5581.0,
+		5582.0,
+		5583.0,
+		5585.0,
+		5586.0,
+		5589.0,
+		5590.0,
+		5567.0
+	]
+}

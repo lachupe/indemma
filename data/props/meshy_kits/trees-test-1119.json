@@ -1,0 +1,45 @@
+{
+	"_comment": "The two test trees of FEAT.321 (docs/image-batches/2026-11-19-trees-test.md; requested by docs/model-requests.md tree:ancient-forest-giant and tree:broad-oak-common): Meshy image-to-3D, smart topology at 8,000 triangles, NO remesh to a low count (the 2k Evolution of a Tree oaks were Meshy's remesh at 2,000 finished with weld angle 180, every edge smoothed: the blobby look). Finished here with a gentle smoothing angle of 35 degrees so the hard leaf-clump and bark edges stay crisp; never decimated (`class` building only for the 8,000-triangle cap), `tree` so NatureKit.is_kit_tree() and FarTree.wanted() take them. Drawn by the forest trial (data/props/tree_trial.json), the ancient giant in the old and dense woods, the broad oak in the common ones; middle distance is FarLevels, far is FarTree. Sources: keep/meshy/trees-test-1119/<job>/model.glb (made 2026-11-19, copied from storage/meshy/<job>).",
+	"kit": "trees-test-1119",
+	"culture": "general",
+	"dest": "assets/props/meshy-trees-test",
+	"piece_prefix": "trees_test_",
+	"texture": 1024,
+	"angle": 35,
+	"class": "building",
+	"provenance": {
+		"id": "meshy-trees-test-2026-11-19",
+		"name": "Meshy AI: two test trees, ancient forest giant and broad oak (2026-11-19)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (smart topology, 8,000 triangles, no remesh) from pictures the user made from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-11-19",
+		"notes": [
+			"60 credits (2 x 30), jobs trees-001-tree-ancient-forest-giant and trees-002-tree-broad-oak-common, raw models kept in keep/meshy/trees-test-1119/; never decimated, no weld (the models are not remeshed), smoothing angle 35."
+		]
+	},
+	"items": {
+		"1": {
+			"target": [{"none": "drawn by the forest trial (data/props/tree_trial.json: the old and dense woods), not a prop kind"}],
+			"name": "Tree_Ancient_Forest_Giant",
+			"piece": "ancient_forest_giant",
+			"what": "ancient forest giant tree, 20 m: massive furrowed trunk, root flare, three limbs, a crown of seven or eight faceted clumps",
+			"tree": true,
+			"source_file": {"path": "trees-test-1119/trees-001-tree-ancient-forest-giant/model.glb", "name": "model.glb", "md5": "147e9d810f73ec8ba5e1d25fd4cc0449", "time": "2026-11-19T18:10:46Z", "bytes": 2686540},
+			"height": 20,
+			"metallic": 0
+		},
+		"2": {
+			"target": [{"none": "drawn by the forest trial (data/props/tree_trial.json: the common woods), not a prop kind"}],
+			"name": "Tree_Broad_Oak_Common",
+			"piece": "broad_oak_common",
+			"what": "the common broad oak, 12 m: straight trunk, five strong limbs, a wide crown of five or six faceted lobes",
+			"tree": true,
+			"source_file": {"path": "trees-test-1119/trees-002-tree-broad-oak-common/model.glb", "name": "model.glb", "md5": "f3f8ffb9e89f2c1852abb2daf8270954", "time": "2026-11-19T18:10:46Z", "bytes": 2428568},
+			"height": 12,
+			"metallic": 0
+		}
+	}
+}

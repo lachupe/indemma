@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "warg",
+   "basis": "implied",
+   "brief": "Huge warg, wolf-like beast, side view, plain background. Massive shoulders, coarse shaggy charcoal and grey-brown fur, heavy jaws with bared teeth, head low, stalking. No glowing eyes. Muted colours, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "charcoal",
+    "dark grey-brown",
+    "dull bone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.4,
+   "input": {
+    "key": "huge warg",
+    "names": [
+     "A huge warg"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "warg",
+    "room": [
+     "A huge warg is here, moving in for the kill."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Eregion",
+     "the Ancient Broken Road",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A huge, wolf-like warg, larger than the common kind, with a dark, coarse and shaggy coat, heavy jaws and a lowered stalking head. Keep the Tripo warg, scaled up.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d6db3a576a1f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge warg is here, moving in for the kill.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The client already has a warg model. 'Huge' only asks for a larger scale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-warg",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1454364,
+   "file": "Huge_Wolfkin_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Huge_Wolfkin_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/huge-warg",
+   "md5": "d7276e93d7ff0ccf65246af95ed03f74",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge warg"
+ }
+}

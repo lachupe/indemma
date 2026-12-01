@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small frame harp standing upright, side view, 60 cm tall. It has a gold frame with a curved neck, a straight pillar and a narrow soundbox, with squared, faceted edges and fine geometric engraving. Many very thin silver strings. Old dim gold, not shiny. Plain grey background.",
+   "category": "instrument",
+   "colours": [
+    "dim gold",
+    "pale silver"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The frame's material is only given by the name golden; it may be gilded rather than solid gold."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This delicate musical instrument represents the height of Dwarven manufacture. The strings are formed from filaments of pure silver, somehow stretched impossibly thin, and plucking them results in a chorus of beautiful sounds.",
+    "key": "golden harp",
+    "keywords": [
+     "harp",
+     "golden",
+     "instrument"
+    ],
+    "names": [
+     "a golden harp"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A small, delicate frame harp with a curved neck, a straight pillar and a slim soundbox, all of gold. The angular dwarven make shows in the squared, faceted edges of the frame. Very thin silver strings are stretched across it, and the gold is old and dim.",
+   "material": [
+    "gold",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eaec9cd13764",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The strings are formed from filaments of pure silver",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.4,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names a delicate instrument of Dwarven manufacture with silver strings, and the name says golden, so the gold is used but kept old and dim."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-harp",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden harp"
+ }
+}

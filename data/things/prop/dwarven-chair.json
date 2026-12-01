@@ -1,0 +1,55 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "see docs/image-batches/2026-11-19-models-1.md and -models-2.md (prompt block of models1-005-dwarven-chair)",
+   "category": "prop",
+   "culture": "general",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row for prop:dwarven-chair",
+   "tool": "ChatGPT picture (the user, by hand); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-19",
+   "why": "docs/model-requests.md"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dwarven-chair",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models1-005-dwarven-chair",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, 2026-11-19 (off-screen Blender stills)",
+   "bytes": 2442632,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-1119/Dwarven_Chair.glb",
+    "pack": "meshy-models-2026-11-19"
+   },
+   "job": "models1-005-dwarven-chair",
+   "md5": "1052664c002e7264ac3c748b5c0b6da7",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "looked at in stills: right shape, stands on its base; 3967 triangles as Meshy made it, never decimated, texture 2048"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

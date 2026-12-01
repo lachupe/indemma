@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "guess",
+   "brief": "A tall stern man in chain mail under a dark grey surcoat, dark green cloak, long straight sword, plain round shield, leather boots, full body, neutral A-pose, plain background",
+   "build": "average",
+   "carries": [
+    "long sword",
+    "shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "dark grey",
+    "worn steel",
+    "dark green",
+    "brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "dúnadan gateguard",
+    "names": [],
+    "now": {
+     "archetype": "soldier",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Dunadan_Meshy.glb"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall Dúnadan guard in mail under a dark grey surcoat, with a long sword and a shield. He stands upright and stern at the gate.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b575beff5ff0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Dunadan model was chosen by hand and there is no text that argues against it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunadan-gateguard-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dúnadan gateguard"
+ }
+}

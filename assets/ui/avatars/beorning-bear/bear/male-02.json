@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "beorning-bear--bear--male--02",
+  "race": "beorning-bear",
+  "subrace": "beorning",
+  "sex": "male",
+  "class": "bear",
+  "variation": 2,
+  "style": "",
+  "image": "assets/ui/avatars/beorning-bear/bear/male-02.png"
+}

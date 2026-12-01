@@ -1,0 +1,160 @@
+{
+ "prompt": "pr-1",
+ "place": "cafe-francais-8c1dde990f71",
+ "space": "space:cafe-francais",
+ "bundle_hash": "26f39bcfab09",
+ "reader": "antti-s-summer-cottage-near-warrens-874222's rows for General and Bear Market (claude-opus-5-5, 2026-10-08) and the four rooms' stored single-room readings, assembled by hand (FIX.198), no new reading",
+ "read_on": "2026-10-15",
+ "summary": "The Cafe Francais house of MUME's out-of-character board quarter: a smoky French cafe with a changes hall off it, two roleplaying board halls of the Nexus, the General board room over them and the Bear Market cellar under it. Its rooms are reached from the boards round them and from the cafe's terrace.",
+ "kind": "staff rooms",
+ "rooms": [
+  {
+   "key": "mume:10209554",
+   "name": "Cafe Francais",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cette piece est sombre et enfumee"
+  },
+  {
+   "key": "mume:6508520",
+   "name": "General",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:15083838",
+   "name": "The Hall of Small Changes",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:14495930",
+   "name": "Free Peoples' Roleplaying Board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A huge hall stretches away into the distance"
+  },
+  {
+   "key": "mume:10573358",
+   "name": "Bear Market",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You can also go up from here"
+  },
+  {
+   "key": "mume:1705982",
+   "name": "Orkish Roleplaying Board",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A huge hall stretches away into the distance"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10573358",
+   "exit": "up",
+   "to": "mume:6508520",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "You can also go up from here"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You can also go up from here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10209554",
+   "exit": "south",
+   "to": "Terrasse",
+   "what": "a way out to Terrasse"
+  },
+  {
+   "room": "mume:6508520",
+   "exit": "north",
+   "to": "Halls of the Uruk-Tarkhnarb",
+   "what": "a way out to Halls of the Uruk-Tarkhnarb"
+  },
+  {
+   "room": "mume:6508520",
+   "exit": "east",
+   "to": "Trolls",
+   "what": "a way out to Trolls"
+  },
+  {
+   "room": "mume:6508520",
+   "exit": "up",
+   "to": "Garden of the Ainur",
+   "what": "a way out to Garden of the Ainur"
+  },
+  {
+   "room": "mume:14495930",
+   "exit": "west",
+   "to": "Barad-dur",
+   "what": "a way out to Barad-dur"
+  },
+  {
+   "room": "mume:14495930",
+   "exit": "up",
+   "to": "Garden of the Ainur",
+   "what": "a way out to Garden of the Ainur"
+  },
+  {
+   "room": "mume:10573358",
+   "exit": "north",
+   "to": "Classes Circle (Clerics)",
+   "what": "a way out to Classes Circle (Clerics)"
+  },
+  {
+   "room": "mume:10573358",
+   "exit": "east",
+   "to": "Classes Circle (Warriors)",
+   "what": "a way out to Classes Circle (Warriors)"
+  },
+  {
+   "room": "mume:10573358",
+   "exit": "south",
+   "to": "Classes Circle (Mages)",
+   "what": "a way out to Classes Circle (Mages)"
+  },
+  {
+   "room": "mume:10573358",
+   "exit": "west",
+   "to": "Classes Circle (Thieves)",
+   "what": "a way out to Classes Circle (Thieves)"
+  },
+  {
+   "room": "mume:1705982",
+   "exit": "east",
+   "to": "Halls of the Uruk-Tarkhnarb",
+   "what": "a way out to Halls of the Uruk-Tarkhnarb"
+  }
+ ],
+ "doubts": [
+  "Assembled by hand 2026-10-15 (FIX.198), not a new reading: found.json's refresh after FIX.131 (a02afd2d6) made this a space of its own. The rows of General and Bear Market are the 2026-10-08 place reading's of antti-s-summer-cottage-near-warrens-874222 (reader: claude-opus-5-5, one subagent a place given the prepare file, one pass), as stored there; the other four rooms' rows are taken from their stored single-room readings (data/world/readings: roofed, built, indoors), with the levels made relative to General (was -1, Bear Market -2).",
+  "Bear Market lies under General (General down, Bear Market up); written under_rock built as a cellar, the drawing should keep it under General.",
+  "Most board rooms have no description (General); their settings are guesses.",
+  "The Hall of Small Changes' single-room reading has an open sky by context and indoors by guess; it is written indoors here, a guess, like the board rooms round it."
+ ]
+}

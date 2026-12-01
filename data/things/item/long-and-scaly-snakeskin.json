@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long flat snake hide, tan with tough scales and criss-crossing black stripes forming a diamond pattern along its length, tapering at one end, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "tan",
+    "black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The length of the skin is not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "It is thick and tan, covered with tough scales. The criss-cross formation of the black stripes, makes a diamond pattern up its length. You also notice how supple it is, perhaps the hide could be tanned and formed into a garment of some sort.",
+    "flags": [
+     "tanner makes snakeskin belt from it"
+    ],
+    "key": "long and scaly snakeskin",
+    "keywords": [
+     "skin",
+     "snakeskin"
+    ],
+    "names": [
+     "a long and scaly snakeskin"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A long, thick, supple snake hide covered in tough scales. It is tan with criss-crossing black stripes that form a diamond pattern down its length, and it tapers at one end. It is raw and untanned, and could be laid flat or loosely coiled.",
+   "material": [
+    "snakeskin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7154a2fac396",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is thick and tan, covered with tough scales.",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    0.14,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick tan scaly hide with black stripes in a diamond pattern. It is raw material for a tanner, so it stays in the pack, and there is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-and-scaly-snakeskin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long and scaly snakeskin"
+ }
+}

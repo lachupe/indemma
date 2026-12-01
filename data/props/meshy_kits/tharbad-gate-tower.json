@@ -1,0 +1,36 @@
+{
+ "_comment": "The Tharbad north gate tower with a passage (MAPEDIT.485, the user, 2026-11-15: \"generate proper gate tower, with a passage below and make it fade when user enters\"; two rooms wide in the game). Picture by the user in ChatGPT from docs/image-batches/2026-11-15-tharbad-gate-tower.md; Meshy image-to-3D meshy-t2.5 smart topology 12,000 triangles asked (an infrastructure piece, the user: 'use more polygons'), 12,389 came, 15 credits, job keep/meshy/tharbad-gate-tower-passage. Stood by hand only: no prop kinds. Finished smooth at 1024, never decimated.",
+ "kit": "tharbad-gate-tower",
+ "culture": "general",
+ "dest": "assets/props/meshy-mapedits-c",
+ "piece_prefix": "mapedits_c_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-tharbad-gate-tower-2026-11-15",
+  "name": "Meshy AI: Tharbad north gate tower (2026-11-15)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from a picture the user made in the ChatGPT desktop app from Indemma's prompt",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-15",
+  "notes": [
+   "15 credits (2026-11-15): meshy-t2.5 smart topology, target 12,000 triangles, 12,389 came; task 01a1df6e-aa90-76e3-ae3d-a86e074d6edb; never decimated."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"hand": "the north and south gates of Tharbad's outside icon (data/overlays/gems_hand.json gem.tharbad parts; ADR 0154, the Cities Icons session 2026-11-28)", "rooms": ["11214", "11603"]}], 
+   "class": "compound",
+   "name": "Tharbad_Gate_Tower",
+   "piece": "tharbad_gate_tower",
+   "what": "the north gate of Tharbad: a broad squat granite gate tower with a round-arched passage running right through it, a stone gallery over the passage, a portcullis slot, a crenellated top with a timber guard hut, a stub of the city wall at each side; about 30 m wide, 23 m deep and 17 m high",
+   "source_file": {"path": "tharbad-gate-tower-passage/model.glb", "name": "model.glb", "md5": "d88fa6afde5937788c6a12149d4fc8d6", "time": "2026-11-15T13:39:42Z", "bytes": 3481756},
+   "tris": 13000,
+   "metallic": 0,
+   "height": 17.5
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy shaggy brown bear pelt with the limbs cut off, roughly oval with uneven hide edges, thick dark brown fur, a short tan cord tied at the top edge, laid flat, top view, plain background",
+   "category": "cloak",
+   "colours": [
+    "dark brown",
+    "earth brown",
+    "tan cord"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "one stone and seven pounds"
+    },
+    "description": "The fur is thick and brown and was taken from a brown bear with its limbs cut off. A short cord hangs from the upper portion of the fur so it can be tied.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "brown bear fur",
+    "keywords": [
+     "fur",
+     "bearfur",
+     "bear",
+     "bear-fur"
+    ],
+    "names": [
+     "a brown bear fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 924
+   },
+   "kit": "",
+   "look": "A whole brown bear pelt with the limbs cut off, worn over the shoulders like a heavy cloak. The fur is thick and shaggy, with the hide edges left rough. A short cord at the top ties it at the neck.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "673ed6994309",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A short cord hangs from the upper portion of the fur",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.9,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick brown bear pelt worn about the body and tied with a cord. It is a fur cloak with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-bear-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown bear fur"
+ }
+}

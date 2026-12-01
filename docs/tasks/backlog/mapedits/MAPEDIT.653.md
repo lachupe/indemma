@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.653"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "aa65a967e6933e749ac35b7b8265d5e0"
+requested_at: "2026-11-13T20:43:48Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.653 — bottom of the SCARP TO THE NORTH
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3480",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3480"
+  },
+  "created_at": "2026-11-13T20:43:48Z",
+  "description": "bottom of the SCARP TO THE NORTH",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "aa65a967e6933e749ac35b7b8265d5e0",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          232.0,
+          -67.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          232.0,
+          -67.0,
+          0.83963143825531
+        ]
+      },
+      "key": "mume:4698223",
+      "map_id": "3480",
+      "mmapper_cell": [
+        232,
+        -67,
+        0
+      ],
+      "name": "Narrow Trail"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-11-14 (batch 3 Midgewaters, branch mapedit/batch3-midgewater)
+
+Partly fixed (heights); the rest put back. HS.659: Top of Scarp 4311, north of Narrow Trail 3480, at least 6 over it ("the bottom of a scarp that separates the plains to the north"), today 7.8 over 3.9. Left open: the scarp drawn as a face is FIX.499's (the bake read a side fact up 9.6 on 3480 north and got 2.9). Undo: drop HS.659 from data/overlays/heights_hand.json and bake again. Visual acceptance: pending (no captures taken; heights show after the next bake).

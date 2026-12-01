@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy war hammer with a large angular rectangular head of dark grey metal on a thick straight metal-bound haft with a dark brown leather-wrapped grip. Shallow carved angular runes run along the sides of the head, unlit. Dulled, aged surface, upright side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "dull steel",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The text calls it huge, yet it is wielded one-handed and weighs six pounds, so its size is a compromise."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 13.8,
+    "description": "This is truly an impressive and huge weapon. As you weigh it, you realize that only the strongest could ever hope to wield it successfully. It seems to be made of a solid and heavy metal and you can feel a strange vibration from it when grasped. Strange runes carved on its main body make it look like some kind of ancient artefact; runes that tell of its purpose and its power.",
+    "flags": [
+     "Magic",
+     "Eff vs metal"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "hammer of belegost",
+    "keywords": [
+     "hammer",
+     "Belegost",
+     "cweapon"
+    ],
+    "names": [
+     "the Hammer of Belegost"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 261
+   },
+   "kit": "hammer",
+   "look": "A massive dwarven war hammer with a heavy, angular, block-shaped head of dark solid metal on a thick metal-bound haft. Bands of angular runes are carved, not shining, into the sides of the head. It looks ancient, with dulled edges, a darkened surface and a leather-wrapped grip.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3a163f5b14a8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Strange runes carved on its main body",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.3,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "A named hammer of Belegost, a dwarf city, described as huge, of heavy metal and carved with runes, so it gets an angular dwarven head of its own. The runes are carved only; the client adds any magic effect itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hammer-of-belegost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hammer of belegost"
+ }
+}

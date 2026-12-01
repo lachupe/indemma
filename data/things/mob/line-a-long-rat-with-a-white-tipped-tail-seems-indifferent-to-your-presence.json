@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "A long slender rat, side view, grey-brown fur, long tail with a white tip, small pinkish paws, calm posture, low-poly, muted earthy colours, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sit",
+    "groom",
+    "run"
+   ],
+   "colours": [
+    "grey-brown",
+    "dusky belly",
+    "white tail tip",
+    "pinkish paws"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.12,
+   "input": {
+    "key": "line:a long rat with a white-tipped tail seems indifferent to your presence",
+    "names": [],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "A long rat with a white-tipped tail seems indifferent to your presence."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Central Anduin Vale",
+     "the Gladden Fields"
+    ]
+   },
+   "look": "The pack rat body stretched longer and slimmer, in grey-brown fur. Its long tail ends in a white tip. It sits calm and unbothered, grooming or sniffing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5604aeb7bdcd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long rat with a white-tipped tail",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives a long rat with a white-tipped tail. The client's Rat model already fits the body, so it only needs a longer body and a white tail tip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-long-rat-with-a-white-tipped-tail-seems-indifferent-to-your-presence",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a long rat with a white-tipped tail seems indifferent to your presence"
+ }
+}

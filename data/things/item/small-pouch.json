@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded brown leather pouch, gathered at the neck and tied with a loop of plain string, standing upright on a plain light background, side view. Its surface is dusted with smudges of dirty white powder. Brown, dull tan and dirty white.",
+   "category": "container",
+   "colours": [
+    "brown",
+    "dirty white",
+    "dull tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say what the pouch is made of; it may be cloth rather than leather."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The pouch is small and brown, closed with a loop of string. Some dirty-white\npowder can be seen on its surface.",
+    "key": "small pouch",
+    "keywords": [
+     "pouch",
+     "powder",
+     "small",
+     "small-pouch"
+    ],
+    "names": [
+     "a small pouch"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small, rounded brown pouch gathered at the neck and closed with a loop of string. Smudges of dirty-white powder dust its surface.",
+   "material": [
+    "leather",
+    "string"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "747b227152a9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small and brown, closed with a loop of string",
+   "shown": "at belt",
+   "size_m": [
+    0.1,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small brown pouch closed with a string loop and dusted with white powder; such a pouch would hang at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-pouch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small pouch"
+ }
+}

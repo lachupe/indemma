@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of salted smoked meat lying flat, side view, plain background. Irregular cut about 25 cm long, dry dark brown smoked crust with white salt crystals in the crevices, cut face showing red meat and a strip of pale fat. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "red",
+    "cream fat",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large"
+    ],
+    "names": [
+     "a large piece of smoked, cured meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large irregular slab of salted, smoked meat with a dry dark brown crust. Salt shows in the crevices. The cut face shows red meat with a strip of pale fat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e8ff1c92d36a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Generic pack food with no kit. Smoked and salted per the text, and no animal is named."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured meat"
+ }
+}

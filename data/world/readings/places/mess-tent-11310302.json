@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "mess-tent-11310302",
+ "space": "space:mess-tent",
+ "bundle_hash": "0a7d024c2a7d",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two joined tents in a Dunlending war camp: the very large Mess Tent, entered from the camp to the east, with long tables, stone ovens and carcasses roasting over a firepit, and to its west the crowded Barracks Tent of heaped bedrolls and a weapons rack, which opens south onto a trampled camp path.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:12784919",
+   "name": "Mess Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hold up the tent's ceiling"
+  },
+  {
+   "key": "mume:7071158",
+   "name": "Barracks Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "many sleepers occupy this tent"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "several long, low tables with benches"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12784919",
+   "exit": "east",
+   "to": "In a Camp",
+   "what": "a tent flap (door) onto the trampled camp ground"
+  },
+  {
+   "room": "mume:7071158",
+   "exit": "south",
+   "to": "Well-trampled Path in a Camp",
+   "what": "the barracks tent's open entrance onto a muddy camp path"
+  }
+ ],
+ "doubts": [
+  "The two tents are joined by a door (east-west) with no outside ground between them; the drawing should decide whether they are one large tent with two parts or two tents pitched against each other.",
+  "The Mess Tent has 'stone ovens' along its north wall inside a tent of poles; the drawing should keep these as free-standing masonry within the canvas, not a stone wall.",
+  "The Barracks Tent's way out south has no door flag while the path outside places 'a large tent to the north'; a second look could check whether that large tent is this barracks or the mess tent."
+ ]
+}

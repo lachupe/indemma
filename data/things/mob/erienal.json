@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall gracious man with pointed ears, dark hair, warm composed face, full body, neutral A-pose, plain background. Long deep green robe over a pale linen tunic, a silver grey sash belt, soft brown leather shoes. No weapon. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "deep green",
+    "pale linen",
+    "silver grey",
+    "soft brown leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "erienal",
+    "names": [
+     "Erienal"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable erienal",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "innkeeper",
+      "title": "Erienal"
+     }
+    },
+    "race": "elf",
+    "room": [
+     "Erienal, the host to guests of Imladris is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell"
+    ]
+   },
+   "look": "A tall, gracious elf who hosts the guests of the house, with a warm, composed face and dark hair. He wears a long robe of deep green over a pale linen tunic, belted, with soft shoes. The hand-chosen Elf_Archer body stays, but the bow and quiver go and the long robe comes in.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3641194f765f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the host to guests of Imladris",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room makes him the host of Imladris, an innkeeper, not an archer, so he keeps the hand-chosen body without its bow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:erienal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "erienal"
+ }
+}

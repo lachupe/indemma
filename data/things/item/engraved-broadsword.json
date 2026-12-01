@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A broad straight double-edged sword lying flat, side view, plain background. A wide polished silver-grey blade with small carved runes and symbols cut into its flat, a plain straight crossguard, a grip of dark brown leather wound with thin dull gold threads, and a heavy round solid silver pommel. Engravings are not glowing.",
+   "category": "weapon",
+   "colours": [
+    "dull silver grey",
+    "dark brown",
+    "dim gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its maker is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "silver"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.2,
+    "description": "This weapon has a broad polished silver blade upon which many strange runes and symbols have been carved. The hilt is bound with fine leather through which threads of gold have been entwined. A solid silver pommel protects the wielder's hand in combat. The weapon is perfectly balanced and can be swung with an ease belying its deadliness.",
+    "flags": [
+     "Magic",
+     "Eff vs spirit/spell"
+    ],
+    "identify": "silver slashing weapon",
+    "key": "engraved broadsword",
+    "keywords": [
+     "broadsword",
+     "sword",
+     "engraved",
+     "sweapon"
+    ],
+    "names": [
+     "an engraved broadsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 190
+   },
+   "kit": "sword",
+   "look": "A broadsword with a wide, polished silver blade whose flat is carved with many strange runes and symbols, cut in and not glowing. A simple crossguard sits above a grip bound in fine leather interwoven with threads of gold. It ends in a solid silver pommel and is well balanced and little worn.",
+   "material": [
+    "silver",
+    "leather",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "82bd9e71207d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "broad polished silver blade upon which many strange runes and symbols have been carved",
+   "shown": "at belt",
+   "size_m": [
+    0.9,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a broad silver blade carved with runes, a leather and gold grip, and a silver pommel. These are distinctive details beyond the stock sword."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:engraved-broadsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "engraved broadsword"
+ }
+}

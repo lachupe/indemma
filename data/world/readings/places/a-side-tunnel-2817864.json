@@ -1,0 +1,230 @@
+{
+ "prompt": "pr-1",
+ "place": "a-side-tunnel-2817864",
+ "space": "space:a-tunnel-in-the-hills",
+ "bundle_hash": "17c09922b63a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A grand, hand-worked natural tunnel under the hills west of the Brandywine: from a door off a grassy riverside field the side tunnel slopes up west into a carved passageway that runs past an old store cavern to a main tunnel turning north and south, which opens east into a beautiful valley and west onto a hidden tree-lined trail. A further side tunnel leads west to a hidden carving-door into an abandoned hobbit hole of three rooms, whose doors open east onto the Bridgefields, and the trail ends at a hidden way through branches into another valley.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:10760459",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:13551419",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:3030358",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:14913899",
+   "name": "A Tunnel in the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:7266643",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "entered a large natural cavern"
+  },
+  {
+   "key": "mume:391162",
+   "name": "A Tunnel in the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:60648",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:12165185",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, such that you feel"
+  },
+  {
+   "key": "mume:12773357",
+   "name": "A Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "ceiling is high, giving the impression"
+  },
+  {
+   "key": "mume:3405010",
+   "name": "Abandoned Hobbit Hole",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "to have been built by hobbits"
+  },
+  {
+   "key": "mume:13133838",
+   "name": "Abandoned Hobbit Hole",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "to have been built by hobbits"
+  },
+  {
+   "key": "mume:15013023",
+   "name": "Abandoned Hobbit Hole",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "to have been built by hobbits"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10760459",
+   "exit": "up",
+   "to": "mume:13551419",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The ground slopes upwards to your west"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "The ground slopes upwards to your west",
+   "the ground rushes downwards in a",
+   "sudden slope"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10760459",
+   "exit": "east",
+   "to": "Grassy Field",
+   "what": "a door in the hillside onto the riverside grass"
+  },
+  {
+   "room": "mume:391162",
+   "exit": "east",
+   "to": "A Beautiful Valley",
+   "what": "the main tunnel's mouth into a hidden valley"
+  },
+  {
+   "room": "mume:13133838",
+   "exit": "east",
+   "to": "Bridgefields",
+   "what": "the hobbit hole's front door onto the fields"
+  },
+  {
+   "room": "mume:15013023",
+   "exit": "east",
+   "to": "Bridgefields",
+   "what": "a hidden door from the hobbit hole onto the fields"
+  },
+  {
+   "room": "mume:14913899",
+   "exit": "west",
+   "to": "A Hidden Trail",
+   "what": "the tunnel's west mouth onto the hidden trail under the trees (by hand, MAPEDIT.886)"
+  }
+ ],
+ "doubts": [
+  "The only climb is the slope up west from the entrance, which puts every other room a storey above the Grassy Field, yet the hobbit holes open by doors straight onto the Bridgefields and the tunnel onto a valley: check whether level 1 is just a rise inside the hill or whether the slope should be drawn as a step.",
+  "MMapper's sheet draws the upper side tunnel (mume:13551419) east of the entrance room although the text has the ground rising to the west; the layout should follow the text.",
+  "The four Hidden Trail rooms are an open trail under a tree canopy with sunlight, not cave rooms (no sun flag, terrain HILLS): check whether they belong to this place or to the valley country outside it.",
+  "The three Abandoned Hobbit Hole rooms, terrain INDOORS, were written under_rock as a hole dug into the hill; the drawing should keep them as a smial in the hillside, and whether their walls are built or hewn is not said beyond 'built by hobbits'.",
+  "The hobbit holes are reached from the tunnel only by a hidden carving door and may rather be their own place opening on the Bridgefields, as the found layer's note suggests."
+ ],
+ "moved_out": {
+  "why": "MAPEDIT.886 (the user, 2026-11-16: \"this and 3 western rooms may be placed into the world outside, they fit\"; batch-875, 2026-11-17): the four Hidden Trail rooms left A Tunnel in the Hills for the world west of it; their rows are kept here as read, out of the place's rooms and openings.",
+  "rooms": [
+   {
+    "key": "mume:3180603",
+    "name": "A Hidden Trail",
+    "setting": "outdoor_level",
+    "made": "natural",
+    "level": 1,
+    "basis": "implied",
+    "quote": "Overhead the tree branches form a canopy"
+   },
+   {
+    "key": "mume:9291717",
+    "name": "A Hidden Trail",
+    "setting": "outdoor_level",
+    "made": "natural",
+    "level": 1,
+    "basis": "implied",
+    "quote": "Overhead the tree branches form a canopy"
+   },
+   {
+    "key": "mume:12682641",
+    "name": "A Hidden Trail",
+    "setting": "outdoor_level",
+    "made": "natural",
+    "level": 1,
+    "basis": "implied",
+    "quote": "Overhead the tree branches form a canopy"
+   },
+   {
+    "key": "mume:16295239",
+    "name": "A Hidden Trail",
+    "setting": "outdoor_level",
+    "made": "natural",
+    "level": 1,
+    "basis": "implied",
+    "quote": "Overhead the tree branches form a canopy"
+   }
+  ],
+  "openings": [
+   {
+    "room": "mume:16295239",
+    "exit": "north",
+    "to": "A Valley",
+    "what": "a hidden way through branches at the trail's end"
+   }
+  ]
+ }
+}

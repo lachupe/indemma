@@ -1,0 +1,198 @@
+{
+ "prompt": "pr-1",
+ "place": "subterranean-torrent-7317271",
+ "space": "space:subterranean-torrent",
+ "bundle_hash": "d8211f8ca7f0",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A cave system under a small hill, entered down a hole beneath the roots of an old tree into a vast, muddy cavern. Narrow stone tunnels lead to a glowing golden cave, an alcove over a misty lake and a sandy underground beach, from which a river under a lowering arched ceiling runs past a waterfall into a still lake and on as a violent torrent through narrow, slippery tunnels to a stony beach with rafts and a small bat-haunted beach where a rockfall closes the river.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10514358",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the ceiling, a large hole can be seen"
+  },
+  {
+   "key": "mume:11918357",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Dark grey stone makes up most of the tunnel"
+  },
+  {
+   "key": "mume:13733680",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the walls and the ceiling"
+  },
+  {
+   "key": "mume:2591352",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of this small cavern"
+  },
+  {
+   "key": "mume:6034057",
+   "name": "Alcove above an Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The condensation on the ceiling above the lake"
+  },
+  {
+   "key": "mume:9030177",
+   "name": "Golden Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ones that cling from the ceiling"
+  },
+  {
+   "key": "mume:9805885",
+   "name": "Underground Beach",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "between the eastern and western cave walls"
+  },
+  {
+   "key": "mume:11807469",
+   "name": "Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The arched ceiling lowers even more"
+  },
+  {
+   "key": "mume:16775837",
+   "name": "Subterranean River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Below the arched ceiling, the underground streams"
+  },
+  {
+   "key": "mume:8825303",
+   "name": "Large Subterranean Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water is dripping from the high ceiling"
+  },
+  {
+   "key": "mume:14831961",
+   "name": "Subterranean Torrent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "constantly erode the walls into a smooth texture"
+  },
+  {
+   "key": "mume:4411724",
+   "name": "Subterranean Torrent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the smooth, wet walls offer nearly no handholds"
+  },
+  {
+   "key": "mume:6222879",
+   "name": "Subterranean Torrent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:1309003",
+   "name": "Subterranean Beach",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is formed from jagged rock"
+  },
+  {
+   "key": "mume:9649189",
+   "name": "Subterranean Torrent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Both the ceiling and walls are covered"
+  },
+  {
+   "key": "mume:7769215",
+   "name": "Subterranean Torrent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rushes through a narrow, low tunnel"
+  },
+  {
+   "key": "mume:16015764",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The narrow tunnel has caved in"
+  },
+  {
+   "key": "mume:10526082",
+   "name": "Small Beach",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "can be spotted in the cavern's roof"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "An underground river flows between",
+   "The rushing river ends abruptly"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10514358",
+   "exit": "up",
+   "to": "Small Hill",
+   "what": "a large hole up under the roots of an old twisted tree"
+  }
+ ],
+ "doubts": [
+  "The Alcove lies 'a dozen feet above a mist-covered underground lake' while the lake rooms are reached from the beach without any climb; I kept every room on one level, so the drawing should either lower the river and lake below the tunnels or raise the alcove over the Large Subterranean Lake.",
+  "How deep the Vast Cavern lies under the Small Hill (the way up through the hole under the roots) is not given and should be chosen for play.",
+  "The Vast Cavern is flagged LIT though its text says its entrance 'is dark and damp'; the light may be daylight through the hole in its ceiling, which a second look should confirm.",
+  "The Small Beach has 'A jagged hole' in its roof with no exit and no sun; draw it as a closed crack, not an opening to the sky.",
+  "The waterfall that 'gushes down along the western cave wall' of the Subterranean River comes from no room, and the river's FLOW exits run one way downstream; the drawing should show water falling from above and the current south and east."
+ ]
+}

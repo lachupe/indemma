@@ -1,0 +1,153 @@
+{
+ "prompt": "pr-1",
+ "place": "a-prison-cell-12328766",
+ "space": "space:a-prison-cell",
+ "bundle_hash": "0481cbec1e32",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small stronghold hewn out of boulders on top of a steep hill, with a hidden flagstone leading down into an ancient brick dungeon: a corridor of old prison cells, a hidden living chamber and a store room. At the dungeon's far end a hidden wooden beam in the store room's rafters lets one climb up into a circle of stones in the field above.",
+ "kind": "dungeon",
+ "rooms": [
+  {
+   "key": "mume:4150770",
+   "name": "A Stone Citadel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hewn out of"
+  },
+  {
+   "key": "mume:4234376",
+   "name": "An Ancient Dungeon",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "An Ancient Dungeon"
+  },
+  {
+   "key": "mume:1416795",
+   "name": "An Old Prison",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:An Ancient Dungeon"
+  },
+  {
+   "key": "mume:13247098",
+   "name": "A Stone Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:An Ancient Dungeon"
+  },
+  {
+   "key": "mume:12975552",
+   "name": "A Prison Cell",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:An Old Prison"
+  },
+  {
+   "key": "mume:15933025",
+   "name": "An Old Prison Cell",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "no fresh breeze penetrates this place"
+  },
+  {
+   "key": "mume:7946032",
+   "name": "A Prison Cell",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:An Old Prison"
+  },
+  {
+   "key": "mume:12812585",
+   "name": "A Bend in the Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:A Stone Corridor"
+  },
+  {
+   "key": "mume:11440491",
+   "name": "End of the Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:A Bend in the Corridor"
+  },
+  {
+   "key": "mume:14417538",
+   "name": "A Living Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Cold stone walls and a stony ceiling"
+  },
+  {
+   "key": "mume:2827600",
+   "name": "A Hidden Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:End of the Corridor"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4234376",
+   "exit": "up",
+   "to": "mume:4150770",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "An Ancient Dungeon",
+   "one of the rafters looks different"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4150770",
+   "exit": "south",
+   "to": "A Steep Hill",
+   "what": "the stronghold's mouth at the top of a gruelling hill climb"
+  },
+  {
+   "room": "mume:2827600",
+   "exit": "up",
+   "to": "A Circle of Stones",
+   "what": "a hidden wooden beam in the ceiling, a trapdoor up into the stone circle"
+  }
+ ],
+ "doubts": [
+  "The Stone Citadel is hewn out of a large rock but paved with laid stone slabs; it is written hewn, check whether the drawing should show built paving.",
+  "No text says how deep the dungeon lies under the citadel's hidden flagstone; a storey is assumed and should be checked against how far the hill rises.",
+  "The rise from the Hidden Chamber up through the wooden beam to the Circle of Stones is not given; the dungeon must lie under the ground between the hilltop and the circle, so the drawing should keep it underground there rather than as a level keep apart.",
+  "The ten dungeon rooms are INDOORS and NO_SUNDEATH but speak of rafters, a roof and wooden ceiling beams rather than rock; they are written under_rock from their place below the citadel, which a second look should confirm.",
+  "MMapper's sheet draws the dungeon beside the citadel on the same level, while the way down is a hidden flagstone; no text gives a side, so the way is drawn straight down."
+ ]
+}

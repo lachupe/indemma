@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy dark-brown clay bottle, wide broad base tapering to a narrow neck, sealed with a large tan cork, dull unglazed surface with small chips, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "cork tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Made from dark-brown clay, this ceramic piece is quite heavy for a bottle. Its base is large and wide and gets thinner towards the neck. The bottle is kept sealed by a large cork.",
+    "flags": [
+     "77 water"
+    ],
+    "identify": "drink container",
+    "key": "dark bottle",
+    "keywords": [
+     "bottle",
+     "local",
+     "dark"
+    ],
+    "names": [
+     "a dark bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A heavy ceramic bottle of dark-brown clay. It has a broad, wide base that tapers up to a narrow neck. A large cork plugs the neck. The surface is dull and slightly chipped from use.",
+   "material": [
+    "clay",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8d1ffdad8457",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made from dark-brown clay",
+   "shown": "at belt",
+   "size_m": [
+    0.12,
+    0.12,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives its clay, colour, shape and cork exactly."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark bottle"
+ }
+}

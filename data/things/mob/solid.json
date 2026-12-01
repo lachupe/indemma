@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "solid"
+ ],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A short stunted rowan tree with a thick twisted grey trunk, side view, plain background. A few strong low boughs, feathery pinnate dull-green leaves, small clusters of muted dark red berries, roots gripping rocky ground with moss. Low-poly, one material per part, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "sway"
+   ],
+   "colours": [
+    "ash grey bark",
+    "dull green",
+    "muted rowan red",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key \"solid\" is a fragment of the name.",
+    "It could instead be drawn as a variant of the treant pack model."
+   ],
+   "fit": "new",
+   "height_m": 3,
+   "input": {
+    "key": "solid",
+    "names": [
+     "A solid"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A solid, but stunted, rowan tree has established itself here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Lorien Surroundings",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A short, stunted but sturdy rowan with a thick, twisted grey trunk and a few strong low boughs. It has feathery pinnate leaves and clusters of dull red berries. It stands firm and rooted, perhaps among rocks.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9dc733de9030",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A solid, but stunted, rowan tree has established itself here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line names a solid but stunted rowan, and rowans grow in Fangorn. Today's blacksmith model is wrong for it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:solid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a solid, but stunted, rowan tree has established itself here"
+ }
+}

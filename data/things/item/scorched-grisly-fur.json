@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A ragged animal fur pelt cape laid flat, top view, plain background. Matted hair scorched black and grey with soot, crude angular symbols smeared in dried dark brown-red blood across it. Rows of yellowed animal teeth sewn along the edges with thin sinew cords. Torn uneven edges, filthy and rough.",
+   "category": "cloak",
+   "colours": [
+    "soot black",
+    "dried-blood brown",
+    "dirty grey-brown",
+    "yellowed ivory"
+   ],
+   "condition": "battered",
+   "culture": "orcish",
+   "doubts": [
+    "The game calls it flawless, but its description reads as filthy and scorched; the look follows the description."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "seven pounds"
+    },
+    "description": "It is impossible to discern what colour this fur might have been originally. Its entire surface is covered with crude orkish symbols that appear to have been drawn in blood. Where it is not smeared with dried blood, the hairs of the fur are scorched black and covered by soot. Animal teeth have been sewn into the fur with strings of sinew.",
+    "flags": [
+     "Magic",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "scorched, grisly fur",
+    "keywords": [
+     "fur",
+     "grisly",
+     "scorched",
+     "grisly-fur",
+     "scorched-fur"
+    ],
+    "names": [
+     "a scorched, grisly fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A rough animal pelt worn about the shoulders and body, with ragged edges and no clear original colour. Its hair is scorched black and sooty, and crude symbols are daubed over it in dried blood. Animal teeth hang from it, sewn on with strings of sinew.",
+   "material": [
+    "fur",
+    "sinew",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "118cba0eb977",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the hairs of the fur are scorched black and covered by soot. Animal teeth have been sewn into the fur",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.9,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives the scorched hair, the blood-drawn orkish symbols and the sewn-on teeth, and the item is worn about the body. No kit fits a worn fur."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scorched-grisly-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scorched, grisly fur"
+ }
+}

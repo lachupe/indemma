@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A closed metal helmet, side view, upright on a plain background. Dark blackened iron shell with star-shaped plates covering forehead, nose, ears and neck, an open slot at the mouth. A second riveted layer of scorched dark metal over the dome. A small flat dull silver inlaid emblem at the top. On each side plate, three thin overlapping flat metal wings swept back. Brown cloth lining visible at the edges.",
+   "category": "helm",
+   "colours": [
+    "scorched dark grey",
+    "blackened iron",
+    "dull silver",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "numenorean",
+   "doubts": [
+    "How the five star points map onto the face, and whether the wings are flat blades or curved feathers, is open to interpretation."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "seven pounds"
+    },
+    "description": "Forged in a creative shape, this rare and sturdy piece of armour is lined with a brown textile and reinforced with an additional layer of a dark, scorched metal. The helm protects the wearer through the shape of a five-pointed star that splits at the neck and high forehead, covering the nose and ears as well, and leaving a space for breathing. An enruned insignia of a silvery metal is inlaid at the top and indicates that the helm was wrought by Numenorean smiths. Attached on the two sideplates are three dark layers of thin metallic wings gracefully pointing backwards.",
+    "identify": "metal plate mail armour",
+    "key": "winged metal helmet",
+    "keywords": [
+     "helm",
+     "dark",
+     "helmet",
+     "winged",
+     "metal"
+    ],
+    "names": [
+     "a winged metal helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A closed metal helm whose plates form a five-pointed star: points run down over the nose, out over each ear and back to the nape, with a gap left at the mouth for breathing. A second layer of dark, scorched-looking metal is riveted over the shell, and the inside is lined with brown cloth. A small flat insignia of inlaid silvery metal sits at the crown, and from each side plate three thin, layered metal wings sweep straight backwards.",
+   "material": [
+    "steel",
+    "iron",
+    "silver",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5e5b92e9f6e6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the shape of a five-pointed star that splits at the neck and high forehead",
+   "shown": "worn",
+   "size_m": [
+    0.32,
+    0.26,
+    0.34
+   ],
+   "v": "iw-1",
+   "why": "The description gives a distinct shape (five-pointed star plates, triple swept wings, silver insignia) and names Númenórean smiths, so it needs a new austere model with no kit behind it. The runes are modelled as a flat inlay with no glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:winged-metal-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "winged metal helmet"
+ }
+}

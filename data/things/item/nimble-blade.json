@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender delicate dagger with a thin double-edged pale steel blade, both faces covered in fine intricate engraved patterns, a small narrow crossguard, slim grip and small pommel in dim silver, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "pale steel grey",
+    "dim silver",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "Its maker is not stated; elven is a reading of its delicacy and age."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "half a pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.0,
+    "description": "This dagger is slender and appears delicate, but despite its looks it has remarkable balance. Both sides of the thin, double-edged blade are engraved with intricate, softly shimmering patterns that seem to rest impossibly deep within the metal.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "nimble blade",
+    "keywords": [
+     "blade",
+     "nimble",
+     "nimbleblade",
+     "pweapon"
+    ],
+    "names": [
+     "a nimble blade"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 25
+   },
+   "kit": "dagger",
+   "look": "A slender, delicate dagger with a thin double-edged blade and a narrow, well-balanced hilt. Both faces of the blade are engraved with fine, intricate patterns that look deeply set in the metal. No shimmer or glow is modelled. It is very old but flawless.",
+   "material": [
+    "steel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b23dc8cd76bd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the thin, double-edged blade are engraved with intricate, softly shimmering patterns",
+   "shown": "in hand",
+   "size_m": [
+    0.33,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "A slender, delicate, ancient dagger with deep engraving reads as fine elven make. The engraving gives it a look beyond the stock dagger."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:nimble-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "nimble blade"
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Log bridge. Logs laid side by side and tied, cut flat on top (Bridge before the Grey Havens) or thrown together roughly (the Hastily Built Bridge on the Bruinen).",
+   "category": "prop",
+   "colours": [
+    "dark brown bark",
+    "pale cut tops"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "257": "Bridge before the Grey Havens: \"The bridge has been constructed to easily support a heavy load.\"",
+     "7619": "Hastily Built Bridge over a River: \"However, roughly carved logs have been haphazardly thrown together to allow passage.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind log_deck)",
+   "look": "Logs laid side by side and tied, cut flat on top (Bridge before the Grey Havens) or thrown together roughly (the Hastily Built Bridge on the Bruinen).",
+   "material": [
+    "logs"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "The bridge has been constructed to easily support a heavy load.",
+   "shown": "2 rooms: Bridge before the Grey Havens 257, Hastily Built Bridge over a River 7619",
+   "size_m": [
+    16.0,
+    4.0,
+    0.9
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:log (sixteen logs side by side, two cross ties). Covers the words: yes. Drawn as its words say; a rough haphazard deck (7619) is as tidy as a built one."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-log-deck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

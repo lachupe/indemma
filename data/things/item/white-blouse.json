@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain linen blouse laid flat, front view, plain background. Off-white undyed linen with long loose sleeves and a simple round neckline. A thin band of simple stitched pattern runs along each sleeve in faded blue thread. Clean and new.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "undyed cream",
+    "faded blue thread"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colour of the decoration is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "white blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "white"
+    ],
+    "names": [
+     "a white blouse"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain linen blouse with long sleeves and a simple round neck. A few modest stitched decorations run along the sleeves. It is clean and new.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f103bc86949b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few simple decorations along the sleeves can be spotted",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives an ordinary linen blouse with simple decorations on the sleeves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white blouse"
+ }
+}

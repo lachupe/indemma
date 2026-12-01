@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dank-grotto-406831",
+ "space": "space:a-dank-grotto",
+ "bundle_hash": "0bd19199a357",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A shallow dank grotto behind an arched entrance on a mountain shelf, with an icy pool in its back. The pool is a narrow flooded chamber under the grotto, and a U-shaped underwater passage leads west from it into a small blackened cavern where a shade keeps a skeleton.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10048815",
+   "name": "A Dank Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "scattered on the cavern floor"
+  },
+  {
+   "key": "mume:5971723",
+   "name": "Cavern Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this icy pool"
+  },
+  {
+   "key": "mume:13152626",
+   "name": "A Blackened Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the isolation of this small cavern"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5971723",
+   "exit": "up",
+   "to": "mume:10048815",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Upwards, a faint shimmering of light"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "an icy pool of water in the back of the cave",
+   "Upwards, a faint shimmering of light",
+   "travel through a U-shaped tunnel into a deep pool"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10048815",
+   "exit": "east",
+   "to": "A Broad Shelf",
+   "what": "an arched entrance onto a broad stone shelf"
+  }
+ ],
+ "doubts": [
+  "The pool lies under the grotto (one dives into it and sees light upwards), though MMapper draws it a cell west: `over`.",
+  "The Blackened Cavern is reached through a U-shaped flooded tunnel, so its floor may stand as high as the grotto's; it is written on the pool's level because nothing says it rises.",
+  "The Cavern Pool is flagged LIT though its text speaks of utter blackness."
+ ]
+}

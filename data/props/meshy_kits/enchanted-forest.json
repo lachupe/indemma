@@ -1,0 +1,166 @@
+{
+	"_comment": "The Meshy community kit Enchanted Forest (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "enchanted-forest",
+	"culture": "Forest-floor dressing, 14 items: four rectangular ground slabs (mud, flagstone, roots, mossy stones), a tall grass clump, four mushroom/flower patches (fly agaric, purple, yellow, purple spikes), a white-flower plant, orange bracken, a mossy boulder, a fallen log and a hollow stump. Photoreal scanned-style PBR, the most natural look of the five. The red, purple and yellow mushrooms are fairy-tale ",
+	"source_file": {"path": "kit-enchanted-forest/download.glb", "name": "download.glb"},
+	"split": {
+		"merge": [],
+		"drop": []
+	},
+	"dest": "assets/props/meshy-enchanted-forest",
+	"piece_prefix": "forest_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-enchanted-forest",
+		"name": "Meshy community kit: Enchanted Forest",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-enchanted-forest/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Forest_Floor_Tile_Mud",
+			"piece": "floor_tile_mud",
+			"what": "rectangular slab of mossy forest ground with a muddy patch, rectangular edges",
+			"culture": "general"
+		},
+		"2": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Forest_Floor_Tile_Stone",
+			"piece": "floor_tile_stone",
+			"what": "rectangular slab of dark flagstone path under moss and leaves",
+			"culture": "general"
+		},
+		"3": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Forest_Floor_Tile_Roots",
+			"piece": "floor_tile_roots",
+			"what": "rectangular slab of forest floor with big branching roots and a purple flower",
+			"culture": "general"
+		},
+		"4": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Forest_Floor_Tile_Stone_Moss",
+			"piece": "floor_tile_stone_moss",
+			"what": "rectangular slab of dark flagstones with vines and pale fungus at one corner",
+			"culture": "general"
+		},
+		"5": {
+			"name": "Forest_Grass_Tall_Clump",
+			"piece": "grass_tall_clump",
+			"what": "large clump of tall wild grass or reeds on a patch of earth, 288k triangles, 4096 px (very heavy)",
+			"culture": "general"
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Forest_Mushroom_Fly_Agaric",
+			"piece": "mushroom_fly_agaric",
+			"what": "red white-spotted toadstool with small ones around, on a moss patch",
+			"culture": "general"
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Forest_Mushrooms_Purple",
+			"piece": "mushrooms_purple",
+			"what": "cluster of purple glossy toadstools on moss",
+			"culture": "arcane"
+		},
+		"8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Forest_Mushrooms_Yellow",
+			"piece": "mushrooms_yellow",
+			"what": "cluster of yellow-orange button mushrooms on moss",
+			"culture": "general"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Forest_Flowers_Purple_Spikes",
+			"piece": "flowers_purple_spikes",
+			"what": "tall spikes of purple loosestrife-like flowers with leaves",
+			"culture": "general"
+		},
+		"10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Forest_Flowers_White_Leafy",
+			"piece": "flowers_white_leafy",
+			"what": "low leafy plant with a few white flowers",
+			"culture": "general"
+		},
+		"11": {
+			"name": "Forest_Bracken_Orange",
+			"piece": "bracken_orange",
+			"what": "low bush of orange-red autumn bracken fronds",
+			"culture": "general"
+		},
+		"12": {
+			"name": "Forest_Rock_Mossy_Fungus",
+			"piece": "rock_mossy_fungus",
+			"what": "mossy grey boulder with orange bracket fungi at its foot",
+			"culture": "general"
+		},
+		"13": {
+			"name": "Forest_Log_Fallen_Mossy",
+			"piece": "log_fallen_mossy",
+			"what": "fallen mossy log with a bracket fungus",
+			"culture": "general"
+		},
+		"14": {
+			"name": "Forest_Stump_Hollow",
+			"piece": "stump_hollow",
+			"what": "tall hollow tree stump with a ragged rim, fungus and leaf litter",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"boulder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						12
+					]
+				}
+			],
+			"why": "the Enchanted Forest kit"
+		},
+		"bracken": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						5,
+						11
+					]
+				}
+			],
+			"why": "the Enchanted Forest kit"
+		},
+		"log": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						13
+					]
+				}
+			],
+			"why": "the Enchanted Forest kit"
+		},
+		"stumps": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						14
+					]
+				}
+			],
+			"why": "the Enchanted Forest kit"
+		}
+	}
+}

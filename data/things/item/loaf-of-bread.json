@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large oval loaf of bread with a thick brown crust, cracked along the top, a light dusting of white flour, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "brown",
+    "pale flour white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This large loaf of white bread has a thick brown crust and smells faintly of\nflour.",
+    "identify": "food",
+    "key": "loaf of bread",
+    "keywords": [
+     "bread"
+    ],
+    "names": [
+     "a loaf of bread"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A large rounded loaf of white bread. Its thick brown crust is cracked along the top, with a light dusting of flour.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cbb9e3e79873",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large loaf of white bread has a thick brown crust",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.16,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large white loaf with a thick brown crust that smells of flour. It is food kept in the pack, with no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:loaf-of-bread",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "loaf of bread"
+ }
+}

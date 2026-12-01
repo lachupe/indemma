@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "implied",
+   "brief": "A large wild stallion, side view, full body, plain background. He has a sturdy, muscular body and a dun tan coat with a dark stripe down the back. His legs are dark, his mane and tail black and shaggy, and he wears no saddle or bridle. His head is held high and alert. Low-poly, matte, earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "run",
+    "rear",
+    "attack_kick"
+   ],
+   "colours": [
+    "dun tan",
+    "black mane",
+    "dark legs"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "His coat colour is not given."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "large wild horse",
+    "names": [
+     "A large wild horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A large wild horse is here, protecting his herd."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Fangorn",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "Use the pack horse recoloured from white to a dun stallion: a big, sturdy body with a dark dorsal stripe and dark legs. Give him a shaggy black mane and tail and no saddle or tack. He stands with his head high, guarding his herd.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "58909fe62689",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large wild horse is here, protecting his herd.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack horse fits his shape. A wild stallion protecting his herd is better shown as a dun without tack, which also suits the moorland palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-wild-horse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large wild horse"
+ }
+}

@@ -1,0 +1,388 @@
+{
+ "prompt": "pr-1",
+ "place": "corridor-by-massive-metal-doors-4802593",
+ "space": "space:corridor-by-massive-metal-doors",
+ "bundle_hash": "f96461dd7bb1",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined dwarven delve under the Eroded Peaks: a collapsing tunnel and a nearly vertical shaft of wooden stairs lead down to a tiled hall, from which a long climbing shaft drops to a pillared hall, a flooded corridor climbs by a spiral to a landing over a chasmed column hall, and a hidden panel opens on spiral stairs down to natural caverns. A wet, crudely mined tunnel climbs from the caverns to a fine hall with magic metal doors and a small complex of marble tombs, niches and living statues, which a deep smooth pit from the corridor beyond the column hall's metal doors drops into.",
+ "kind": "dwarven delve",
+ "rooms": [
+  {
+   "key": "mume:9950368",
+   "name": "By an Old Dwarven Rune Stone",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "as it was dug through solid rock"
+  },
+  {
+   "key": "mume:4397749",
+   "name": "Unstable Staircase",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "constructed in this nearly vertical shaft"
+  },
+  {
+   "key": "mume:5788380",
+   "name": "Stone-walled Hall at the Base of a Staircase",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This hall is fifteen yards wide"
+  },
+  {
+   "key": "mume:13386564",
+   "name": "Slanting Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "lacking any sign of chisel or pickax"
+  },
+  {
+   "key": "mume:4802593",
+   "name": "Flooded Corridor between Halls",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This narrow corridor is only about"
+  },
+  {
+   "key": "mume:3881070",
+   "name": "At the Top of Spiral Stairs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "walls and floor are tiled with flat stones"
+  },
+  {
+   "key": "mume:3146199",
+   "name": "Slanting Corridor at the Bottom of a Shaft",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The corridor walls are very smooth"
+  },
+  {
+   "key": "mume:3415762",
+   "name": "Landing on the Western Wall of a Column Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "landing protrudes from the western wall"
+  },
+  {
+   "key": "mume:13913193",
+   "name": "Tunnel at the Foot of Spiral Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "stated",
+   "quote": "This tunnel cuts straight through solid rock"
+  },
+  {
+   "key": "mume:7491179",
+   "name": "Large Hall with Massive Pillars",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -5,
+   "basis": "implied",
+   "quote": "This hall is gigantic, spreading dozens"
+  },
+  {
+   "key": "mume:10411287",
+   "name": "Narrowing Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "A long cavern extends here from the east"
+  },
+  {
+   "key": "mume:6843003",
+   "name": "Elongated Cavern with a Small Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "many natural structures on the floor and ceiling"
+  },
+  {
+   "key": "mume:4418738",
+   "name": "Steep, Wet, Roughly-mined Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "This crudely excavated tunnel runs mostly up"
+  },
+  {
+   "key": "mume:10166125",
+   "name": "Hall at a Steep Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "implied",
+   "quote": "it is well built with walls of"
+  },
+  {
+   "key": "mume:13476806",
+   "name": "Corridor by Massive Metal Doors",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "implied",
+   "quote": "with a paved floor and tiled walls"
+  },
+  {
+   "key": "mume:12792623",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "This cavern is roughly circular"
+  },
+  {
+   "key": "mume:12954557",
+   "name": "Small Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "This tomb is small and cramped"
+  },
+  {
+   "key": "mume:6422295",
+   "name": "Crossroad of Stone Corridors",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "their uniform width and height suggest that"
+  },
+  {
+   "key": "mume:12509323",
+   "name": "Crossroad beneath a Steep Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Four broad corridors meet at this underground junction"
+  },
+  {
+   "key": "mume:14810448",
+   "name": "Eastern End of a Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "stated",
+   "quote": "A long, wide hall with a high ceiling"
+  },
+  {
+   "key": "mume:16533678",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "This cavern is natural in origin"
+  },
+  {
+   "key": "mume:11491636",
+   "name": "Western End of a Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "stated",
+   "quote": "A long, wide hall with a high ceiling"
+  },
+  {
+   "key": "mume:6036273",
+   "name": "Central Area of a Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "stated",
+   "quote": "A long, wide hall with a high ceiling"
+  },
+  {
+   "key": "mume:8690826",
+   "name": "Landing on the Eastern Wall of a Column Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "landing protrudes from the eastern wall"
+  },
+  {
+   "key": "mume:5107394",
+   "name": "Between Massive Metal Doors",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This square room is situated between two portals"
+  },
+  {
+   "key": "mume:3927872",
+   "name": "Corridor by Massive Metal Doors",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "A twenty yard corridor with a square"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4397749",
+   "exit": "up",
+   "to": "mume:9950368",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "turns into a shaft with almost vertical stairs"
+  },
+  {
+   "from": "mume:5788380",
+   "exit": "up",
+   "to": "mume:4397749",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "constructed in this nearly vertical shaft"
+  },
+  {
+   "from": "mume:4802593",
+   "exit": "west",
+   "to": "mume:5788380",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "western staircase runs straight"
+  },
+  {
+   "from": "mume:4802593",
+   "exit": "up",
+   "to": "mume:3415762",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the eastern staircase spirals tightly"
+  },
+  {
+   "from": "mume:3146199",
+   "exit": "up",
+   "to": "mume:13386564",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "beneath a vertical shaft at its western end"
+  },
+  {
+   "from": "mume:7491179",
+   "exit": "west",
+   "to": "mume:3146199",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "corridor climbs steeply from a huge cavern"
+  },
+  {
+   "from": "mume:13913193",
+   "exit": "up",
+   "to": "mume:3881070",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "it ends under a spiral set of stairs"
+  },
+  {
+   "from": "mume:6843003",
+   "exit": "up",
+   "to": "mume:4418738",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the bottom end expands into a damp cavern"
+  },
+  {
+   "from": "mume:4418738",
+   "exit": "up",
+   "to": "mume:10166125",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "tunnel ends in a small hall"
+  },
+  {
+   "from": "mume:3927872",
+   "exit": "down",
+   "to": "mume:12509323",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a deep pit on its eastern end"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "turns into a shaft with almost vertical stairs",
+   "The shaft is long and has",
+   "This crudely excavated tunnel runs mostly up",
+   "a deep pit on its eastern end"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9950368",
+   "exit": "up",
+   "to": "Eroded Peaks",
+   "what": "a half-collapsed tunnel mouth among the eroded rock pillars of the mesa, climbing out"
+  }
+ ],
+ "doubts": [
+  "No text gives the depth of the spiral stairs between At the Top of Spiral Stairs and Tunnel at the Foot of Spiral Stairs; it is drawn deep only so that the tomb complex lies below the pit corridor, and a second look should check this order.",
+  "The levels are an order chosen to make the loops close (hall stairs, flooded corridor and spiral back up to the column hall; caverns and wet tunnel up to the tomb complex; the pit down into it); MMapper draws every room on level 0, so no map confirms them.",
+  "Slanting Corridor descends northward from the Stone-walled Hall by a height the text does not give; it is kept on the hall's level with no way row.",
+  "The two Slanting Corridors have smooth walls lacking any sign of chisel or pickax; they are written natural, but they may be worked by magic or something else and could be drawn hewn.",
+  "The way down from Corridor by Massive Metal Doors (mume:3927872) into Crossroad beneath a Steep Shaft carries a CLIMB flag but has no way back and both rooms call the walls unclimbable; it is written as a fall, and a check should say whether one climbs down or drops.",
+  "Both landings of the Column Hall have unmapped exits north, east, south and west onto the platforms and footbridges over the chasm; those rooms are missing from the place, and the two landings are assumed to stand on one level.",
+  "Flooded Corridor between Halls has terrain UNDERWATER; it is written under_rock and should be drawn as a water-filled stone corridor, not open water.",
+  "Narrowing Cavern has a large hole in its ceiling, too high to climb, yet it is NO_SUNDEATH; where the hole leads is not said, and it should be drawn dark, not open to the sky.",
+  "Corridor by Massive Metal Doors (mume:13476806) is well crafted to the west and rough and unfinished to the east; it is written built as a whole.",
+  "Every room is tagged the Grey Havens, but this is a dwarven delve under the Eroded Peaks mesa; the area tag may be wrong."
+ ]
+}

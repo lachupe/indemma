@@ -1,0 +1,111 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of twelve commands
+# (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
+# Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
+# (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
+# (no wait counts frames or seconds); an unknown command answered with an error, not a stop; and the shot: a picture
+# written under the output folder where the run draws, or a plain error where it is headless.
+#
+#   ./run.sh --headless --script tests/capture_console_smoke.gd -- --map=/path/to/adra.xml
+
+const MapSource = preload("res://tests/map_source.gd")
+const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
+	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
+	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none"]
+
+var failed: bool = false
+var app: MapExplorer
+
+func run() -> void:
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	var offline := OfflineLink.new()
+	app.link.free()
+	app.link = offline
+	root.add_child(app)
+	app.readers.use_clock(offline.clock)
+	current_scene = app
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	while app.loading:
+		await process_frame
+	var folder: String = ProjectSettings.globalize_path("user://capture_console_smoke_%d" % OS.get_process_id())
+	var inbox: String = folder.path_join("inbox")
+	for old: String in DirAccess.get_files_at(inbox):
+		DirAccess.remove_absolute(inbox.path_join(old))
+	for old: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(old))
+	var console := CaptureConsole.new(app, self, folder)
+	var channel := CaptureInbox.new(console, inbox)
+	var feed: String = folder.path_join("feed.json")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var packages := FileAccess.open(feed, FileAccess.WRITE)
+	packages.store_string(JSON.stringify([ProtocolFrames.char_score({"reply": "info", "gold": 12, "silver": 40, "copper": 7})]))
+	packages.close()
+	var file := FileAccess.open(inbox.path_join("001.cmd"), FileAccess.WRITE)
+	file.store_string("## the smoke's commands\n" + "\n".join(COMMANDS).replace("FEED", feed) + "\n")
+	file.close()
+	check(await channel.step(), "The inbox took its command file")
+	check(FileAccess.file_exists(inbox.path_join("001.done")) and not FileAccess.file_exists(inbox.path_join("001.cmd")),
+		"and renamed it 001.done")
+	var replies: Array[Dictionary] = []
+	var events: Array[String] = []
+	var rooms_ready: Dictionary = {}
+	for line: String in FileAccess.get_file_as_string(inbox.path_join("001.reply")).split("\n", false):
+		var parsed: Variant = JSON.parse_string(line)
+		check(parsed is Dictionary, "Each line of the reply is JSON: %s" % line.left(80))
+		if not parsed is Dictionary:
+			continue
+		var row: Dictionary = parsed
+		if row.has("cmd"):
+			replies.append(row)
+		elif row.has("event"):
+			events.append(str(row["event"]))
+			if str(row["event"]) == "rooms_ready" and rooms_ready.is_empty():
+				rooms_ready = row
+	check_eq(replies.size(), COMMANDS.size(), "One reply a command")
+	for index: int in range(mini(replies.size(), COMMANDS.size())):
+		var reply: Dictionary = replies[index]
+		check(str(reply["cmd"]) == COMMANDS[index].replace("FEED", feed) and reply.has("id") and reply.has("ok") and reply.has("ms") and reply.has("settled"),
+			"Reply %d answers %s with its id, ok, duration and settled state" % [index + 1, COMMANDS[index]])
+	if replies.size() == COMMANDS.size():
+		check(bool(replies[0]["ok"]) and str(replies[0].get("text", "")) == "hello", "#echo says its text")
+		check(bool(replies[1]["ok"]) and bool(replies[2]["ok"]), "#goto and #wait rooms_ready end ok: %s" % [replies[1].get("error", "")])
+		check(bool(replies[3]["ok"]) and bool(replies[4]["ok"]), "#cam and #hour end ok")
+		check(not bool(replies[5]["ok"]) and "unknown" in str(replies[5].get("error", "")), "An unknown command is an error, and the run goes on")
+		var shot: Dictionary = replies[6]
+		if DisplayServer.get_name() == "headless":
+			check(not bool(shot["ok"]) and "headless" in str(shot.get("error", "")), "A headless run says it drew no picture: %s" % [shot.get("error", "")])
+		else:
+			check(bool(shot["ok"]) and FileAccess.file_exists(str(shot.get("path", ""))) and str(shot["path"]).begins_with(folder),
+				"#shot writes its picture under the output folder: %s" % [shot.get("path", "")])
+			check(bool(shot.get("waited_for_settled", false)), "and took it once settled")
+	if replies.size() == COMMANDS.size():
+		check(bool(replies[7]["ok"]) and app.main_menu.settings.visible == false, "#open settings ends ok (and #close all closed it again): %s" % [replies[7].get("error", "")])
+		check(bool(replies[8]["ok"]), "#feed plays a package into the offline link: %s" % [replies[8].get("error", "")])
+		check(bool(replies[9]["ok"]), "#open program (the data collection program's dialog) ends ok: %s" % [replies[9].get("error", "")])
+		var windows: Array = app.find_children("*", "Window", true, false).filter(func(w: Node) -> bool: return (w as Window).visible)
+		check(bool(replies[10]["ok"]) and DialogStack.open_dialogs(self).is_empty() and windows.is_empty(),
+			"#close all leaves no dialog or window open: %s" % [windows.map(func(w: Node) -> String: return str(w.name))])
+		check(bool(replies[11]["ok"]), "#mobs off ends ok")
+		check(bool(replies[12]["ok"]) and bool(replies[13]["ok"]) == false and "no prop" in str(replies[13].get("error", "")),
+			"#doors open ends ok; #cam prop of a kind the room has not says so: %s" % [replies[13].get("error", "")])
+		check(bool(replies[14]["ok"]) and not bool(replies[15]["ok"]) and "no layer" in str(replies[15].get("error", "")) and bool(replies[17]["ok"]),
+			"#hide takes layers and none, and refuses a layer it does not know: %s" % [replies[15].get("error", "")])
+		check(bool(replies[16]["ok"]) and replies[16].get("lines") is Array, "#dump near answers its lines: %s" % [replies[16].get("error", "")])
+	var goto_at: int = events.find("goto_done")
+	var rooms_at: int = events.find("rooms_ready")
+	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
+	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "4951",
+		"rooms_ready names the room and the rooms built: %s" % [rooms_ready])
+	for dir: String in [inbox, folder]:
+		for left: String in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir.path_join(left))
+		DirAccess.remove_absolute(dir)
+	print("Capture console smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)

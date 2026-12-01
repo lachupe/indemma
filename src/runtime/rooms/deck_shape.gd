@@ -1,0 +1,40 @@
+class_name DeckShape
+extends RefCounted
+
+## The props that are a room's deck (ObjectBridges: a bridge, a drawbridge, a crossing of bridges): it runs from one way in to
+## the other, so it is drawn the room's whole length along its crossing (FIX.495).
+const DECKS: Array[String] = ["bridge", "drawbridge", "bridge_cross"]
+
+## LocalSpaceRoot.unstretch_by()'s turn back for one of the view's props: `back` (its shape kept, at the room's scale), but for a deck
+## (DECKS) along its crossing, where it keeps the room's own length: a deck kept to its shape in a room narrower than long
+## stopped short of the sides its ways leave by, a slab floating in its ravine (118738 Weathered Narrow Bridge, half a cell
+## wide by hand and so drawn at 0.71: 11.3 of its 16 units, 2.3 short at each end). A crossing of bridges keeps both.
+static func turned(thing: Node3D, carry: Basis, back: Basis) -> Basis:
+	if not str(thing.name) in DECKS or back == Basis.IDENTITY:
+		return back
+	var along: Vector3 = (carry * thing.basis).x
+	var cross: bool = str(thing.name) == "bridge_cross"
+	var on_x: bool = cross or absf(along.x) >= absf(along.z)
+	var on_z: bool = cross or absf(along.z) >= absf(along.x)
+	return Basis.from_scale(Vector3(1.0 if on_x else back.x.x, back.y.y, 1.0 if on_z else back.z.z))
+
+## One deck a room (FEAT.120: is the Great Causeway's bridge drawn twice?): `items` with at most one of DECKS among them, the first a hand
+## placed, else the first listed; every other deck recorded in `fates` and left out. A bridge model is the deck's own look (BridgeModel,
+## FIX.491), so a room never draws two bridge decks, a generic one and a model or two generic ones, whatever map or overlay lists them.
+static func one_deck(items: Array[Dictionary], fates: Dictionary) -> Array[Dictionary]:
+	var keep: int = -1
+	for index: int in range(items.size()):
+		if is_deck(items[index]) and (keep < 0 or (str(items[index].get("origin", "")) == "hand" and str(items[keep].get("origin", "")) != "hand")):
+			keep = index
+	var kept: Array[Dictionary] = []
+	for index: int in range(items.size()):
+		if index != keep and is_deck(items[index]):
+			fates[str(items[index].get("id", index))] = "a second deck in the room: one owner per bridge (DeckShape.one_deck())"
+		else:
+			kept.append(items[index])
+	return kept
+
+## Whether a room's item is a deck (DECKS) by its kind.
+static func is_deck(item: Dictionary) -> bool:
+	var name: String = str(item.get("prop", ""))
+	return (name if str(item.get("origin", "")) == "seeded" else RoomProps.kind_of(name)) in DECKS

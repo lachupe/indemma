@@ -1,0 +1,70 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "Tall elm tree with a living wooden body, straight grey-brown furrowed trunk, branch arms, spreading crown of dark green leaves, root feet. Side view, standing, plain background, low-poly, muted colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam"
+   ],
+   "colours": [
+    "grey-brown bark",
+    "dark green leaves",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 6.0,
+   "input": {
+    "key": "haughty elm",
+    "names": [
+     "A haughty elm"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall, aloof elm tree with a stirring wooden body. It has a straight grey-brown trunk, a spreading crown of dark leaves and roots like feet. It bears itself proud and upright. The treant tree model fits.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ea83aa646912",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name gives a living elm, and the treant tree model the client matches by name already shows one."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:haughty-elm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "haughty elm"
+ }
+}

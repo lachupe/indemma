@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length woman's dress of fine woven cotton dyed deep subdued scarlet, fitted bodice, long sleeves, full skirt in soft folds, plain round neckline, no ornament, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "subdued scarlet",
+    "dark crimson"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine scarlet dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "scarlet",
+     "fine"
+    ],
+    "names": [
+     "a fine scarlet dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, ankle-length lady's dress of fine woven cotton dyed a deep, subdued scarlet, with a fitted bodice, long sleeves and a full skirt in soft folds. It has a plain neckline and no ornament. It is clean and whole, lightly used.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1afaebfdc29d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine scarlet dress",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a fine flawless cotton dress for nobility, and the name gives the scarlet colour, kept muted for the client's look. No kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-scarlet-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine scarlet dress"
+ }
+}

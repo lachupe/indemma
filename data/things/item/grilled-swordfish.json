@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round earthenware plate, side view, plain background, holding a thick grilled fish steak with dark grill lines, a mound of white rice and some cooked green and orange vegetables. Muted cream plate.",
+   "category": "other",
+   "colours": [
+    "cream",
+    "golden brown",
+    "white",
+    "dull green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This plate of spicy grilled swordfish, rice and vegetables looks very tasty. The smell is very aromatic. It appears that the fish has been seasoned quite well, but what is that seasoning? Well, stop thinking about it and eat your meal.",
+    "identify": "food",
+    "key": "grilled swordfish",
+    "keywords": [
+     "swordfish",
+     "grilled",
+     "fish",
+     "plate"
+    ],
+    "names": [
+     "some grilled swordfish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 173
+   },
+   "kit": "",
+   "look": "A plain round plate holding a grilled swordfish steak with dark grill marks, a heap of rice and some vegetables. The plate is simple glazed earthenware.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "caad20f4e30c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This plate of spicy grilled swordfish, rice and vegetables",
+   "shown": "not shown",
+   "size_m": [
+    0.28,
+    0.28,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "This is food that is eaten rather than carried, so it is not shown. The text names a plate of fish, rice and vegetables."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grilled-swordfish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grilled swordfish"
+ }
+}

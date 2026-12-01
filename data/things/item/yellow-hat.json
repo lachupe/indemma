@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed leather hat, side view, plain background. Rounded crown, the brim sloping down at the front and curving up at the back. Made from rough patched pieces of dull yellow-tan leather joined by visible brown stitched seams, with a plain dark ochre cloth band around the base of the crown. Sturdy and simple.",
+   "category": "clothing",
+   "colours": [
+    "dull yellow-tan leather",
+    "dark ochre band",
+    "brown stitching"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the leather itself or only the band is yellow."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "yellow hat",
+    "keywords": [
+     "hat",
+     "yellow"
+    ],
+    "names": [
+     "a yellow hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large leather hat with a rounded crown and a wide brim that slopes down at the front and curls up at the back. It is stitched together from rough pieces of leather with visible seams. A band of cloth circles the base of the crown where it meets the brim.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e5a7c3961347",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The description gives the brim shape, the stitched rough leather and the cloth hat band exactly; no stock kit covers hats."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow hat"
+ }
+}

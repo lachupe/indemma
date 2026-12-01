@@ -1,0 +1,50 @@
+[
+ {
+  "class": "character",
+  "name": "Tom Bombadil, male",
+  "culture": "bree",
+  "age": "kept",
+  "size_m": 1.7,
+  "description": "Tom Bombadil, the merry Master of the Old Forest: a stout, ruddy man, not tall, with a broad cheerful face creased with laughter, bright blue eyes, a long brown beard. A bright blue jacket, plain breeches, big yellow boots, and an old battered tall hat with a long blue feather in the band. Hearty, jolly, timeless, at ease."
+ },
+ {
+  "class": "character",
+  "name": "Wraith ghost, hooded",
+  "culture": "angmar",
+  "age": "ruined",
+  "size_m": 1.9,
+  "description": "A restless spirit of the barrows and haunted places: a tall gaunt hooded figure in long tattered grave-robes and a ragged hooded cloak that hangs in shreds to the ground, the face lost in the shadow of the hood, thin bony hands. Pale grey-white cloth and ashen skin, faded and dusty, as if half made of mist. Sorrowful and cold, no armour."
+ },
+ {
+  "class": "character",
+  "name": "Spectre knight, male",
+  "culture": "angmar",
+  "age": "ruined",
+  "size_m": 1.95,
+  "description": "The spirit of a long-dead captain of a fallen northern kingdom: a tall armoured figure in ancient corroded mail and a dented plate cuirass, a cracked open-faced helm over a gaunt pale face with hollow eyes, a ragged faded surcoat and a torn cloak. Everything pale grey and ashen, pitted and dusty, as if risen from a barrow. Grim and menacing."
+ },
+ {
+  "class": "character",
+  "name": "Shadow spirit, shapeless",
+  "culture": "dol-guldur",
+  "age": "ruined",
+  "size_m": 2.8,
+  "description": "A shapeless shadow-spirit of the dark: a towering, hunched man-like shape of black smoke and ragged darkness, long wisping strands of shadow hanging from its arms and trailing to the ground in place of a cloak, no clear face, only a darker hollow where a face would be. Near-black, charcoal grey edges, matte. Dread, not gore."
+ },
+ {
+  "class": "character",
+  "name": "Nagrorh the vampire, male",
+  "culture": "dol-guldur",
+  "age": "worn",
+  "size_m": 1.9,
+  "description": "Nagrorh, an undead sorcerer who prays to the dark powers: a tall gaunt man with grey-white bloodless skin, sunken cheeks, deep-set dull red eyes, thin black hair. A long black high-collared robe over a dark grey tunic, a heavy iron chain clasp across the chest, a long ragged black cloak. Cold, cruel, ancient. Not a modern vampire: no fangs on show, no cape lining in red silk, no bat wings."
+ },
+ {
+  "class": "character",
+  "name": "Dwarven statue, visored helm",
+  "culture": "dwarven",
+  "age": "worn",
+  "size_m": 2.0,
+  "description": "A carved stone statue of a dwarf warrior from a hall of Khazad-dum, that can come to life: everything carved from one block of grey granite, no other colours. A broad stocky dwarf in carved plate armour, a great closed helm with a visor hiding the face, a long carved beard below the visor, a carved cloak at the back, broad carved belt and heavy boots. Chipped edges, dust in the grooves. Stone through and through: grey granite texture on every part."
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:wooden-trapdoor-hatch",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 13344524,
+   "file": "Meshy_AI_Wooden_Chest_Lid_with_1011061344_texture.glb",
+   "job": "storage/meshy/community-1011-hatch",
+   "md5": "f57d929d5cafed931a0d78e2ccad333a",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A square wooden lid 1.9 across with a ring handle and two hinges (Meshy: \"Wooden Chest Lid with...\"): reads as a trapdoor; a possible model for the built trapdoor over a way down (RoomWaysBuilder), which needs code. 344,332 triangles: a remesh first (5 credits, the user's yes). Replaced by its Meshy remesh (2026-10-16)."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 5210000,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Trapdoor_Hatch.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-hatch",
+   "md5": "3efeb087f5fd72d50e495be85e8d7b59",
+   "task": "01a14532-4eba-7429-92f1-41ef6c78a1e3",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The remesh in place of the download, installed as a piece in no kind (3,314 triangles): to be wired to the built trapdoors over ways down later (needs code in RoomWaysBuilder)."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

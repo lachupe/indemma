@@ -1,0 +1,138 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long wooden maul, straight haft of hardened dark wood, smooth round ball-shaped wooden head at the end, iron bands reinforcing the head and the haft, plain grip, no spikes, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "A yard and a half is long for a one-handed weapon of about a kilogram, so the length may be overstated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "pounding",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.7,
+    "description": "About a yard and a half long, it is made from a hardened wood, reinforced with metal. Its head is smooth and round, well balanced so that you can move it quickly and accurately.",
+    "flags": [
+     "Eff vs metal/spirit"
+    ],
+    "identify": "wood pounding weapon",
+    "key": "maul",
+    "keywords": [
+     "maul",
+     "cweapon"
+    ],
+    "names": [
+     "a maul"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 102
+   },
+   "kit": "club",
+   "look": "A long, straight haft of hardened dark wood ending in a smooth, round ball head. Iron bands bind the neck of the head and the haft. The finish is smooth and well-balanced.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bfa5921d29b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its head is smooth and round",
+   "shown": "in hand",
+   "size_m": [
+    1.35,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "It is a long wooden haft with a smooth, round head, reinforced with metal. That is closest to a club, but the long haft and ball head need their own shape."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:maul",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-maul",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6ab7-70ad-886a-509469eafd28",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2211936,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Maul.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-maul",
+   "md5": "94e76fce16c2346a62574a0395dd83c0",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/maul",
+   "model": "nano-banana",
+   "sha256": "118be068dcda0baa89611c37f729bf70dc84da8202aabfa142901e9a75f5dbc7",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: maul, a war hammer with a heavy square head on a haft. About 1.37 m long. About a yard and a half long, it is made from a hardened wood, reinforced with metal. Its head is smooth and round, well balanced so that you can move it quickly and accurately.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: maul, a war hammer with a heavy square head on a haft. About 1.37 m long. About a yard and a half long, it is made from a hardened wood, reinforced with metal. Its head is smooth and round, well balanced so that you can move it quickly and accurately. Only this one weapon in the picture, no scabbard.",
+   "quote": "About a yard and a half long, it is made from a hardened wood, reinforced with metal. Its head is smooth and round, well balanced so that you can move it quickly and accurately.",
+   "source": "MumeDB item 559, Examine (https://mumedb.org/item/a+maul/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "maul"
+ }
+}

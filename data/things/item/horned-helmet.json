@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple rounded iron skullcap helmet with an open face and no neck guard, with two curving bull horns attached to the sides. Dull grey iron, pale horns with darker tips, plain, upright front view, plain background.",
+   "category": "helm",
+   "colours": [
+    "dull iron grey",
+    "pale bone",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "No carrier is known, so its culture is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "fresh",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "good",
+     "weight_words": "five pounds"
+    },
+    "description": "This iron helmet would cover the top of the head, but would leave the face and the neck bare. Great curving horns from a wild bull have been attached to it.",
+    "identify": "metal plate mail armour",
+    "key": "horned helmet",
+    "keywords": [
+     "helmet",
+     "horned"
+    ],
+    "names": [
+     "a horned helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "A rounded iron cap covering the top of the head, leaving the face and neck bare. A pair of great curving bull horns is attached to its sides. It is fresh and plain, with dull iron and pale horns.",
+   "material": [
+    "iron",
+    "horn"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8df6a270e91f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Great curving horns from a wild bull have been attached to it.",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.3,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives an open-faced iron cap fitted with great curving bull horns. It is a helm, so no weapon kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:horned-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "horned helmet"
+ }
+}

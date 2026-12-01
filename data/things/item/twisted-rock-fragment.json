@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lump of black rock, side view, plain background. Twisted and folded convoluted shape, about hand-sized, matte black surface crossed by thin veins of pale silvery metal. Rough unworked stone.",
+   "category": "other",
+   "colours": [
+    "black",
+    "pale silver",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This rock, not much larger than a small hand, appears too twisted and\nconvoluted to be natural. Veins of a silvery metallic substance glisten on\nthe black surface, like liquid ice. Periodically the rock seems to pulsate,\nas if the insides were full of a hidden power waiting for its time to break\nfree.",
+    "flags": [
+     "Magic",
+     "Level x break door",
+     "Nosell"
+    ],
+    "identify": "stone object",
+    "key": "twisted rock fragment",
+    "keywords": [
+     "rock",
+     "twisted",
+     "fragment",
+     "black"
+    ],
+    "names": [
+     "a twisted rock fragment"
+    ],
+    "now": {},
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A palm-sized lump of black rock, twisted and convoluted into folds that do not look natural. Thin veins of silvery metal run across its surface. It is a rough stone with no worked edges.",
+   "material": [
+    "stone",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d54866e0994",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "too twisted and convoluted to be natural. Veins of a silvery metallic substance glisten on the black surface",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.07,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The description gives the size, black colour, twisted shape and silvery veins. The pulsing is a magic effect and is not modelled; the stone stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:twisted-rock-fragment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "twisted rock fragment"
+ }
+}

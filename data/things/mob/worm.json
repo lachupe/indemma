@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "stated",
+   "brief": "A small earthworm, side view, full body, plain background. Long thin segmented body with visible rings, pinky-brown skin, a slightly thicker band near the front. Muted natural colours, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "crawl"
+   ],
+   "colours": [
+    "pinky brown",
+    "dusky pink",
+    "earth brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.02,
+   "input": {
+    "key": "worm",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You try to get a peek at this little worm but you can only see its pinky-brown body and the rings of muscle that flex\nand stretch.",
+     "kind": "snake",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A worm",
+     "a worm"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "animal",
+    "room": [
+     "A worm is here slithering around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small earthworm with a pinky-brown, ringed, segmented body. It slithers along the ground, the muscle rings flexing and stretching as it moves.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cc386171f4f8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its pinky-brown body and the rings of muscle that flex\nand stretch",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The game text describes a pinky-brown body with rings of muscle. Today the client shows only a crawler silhouette as a placeholder, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:worm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "worm"
+ }
+}

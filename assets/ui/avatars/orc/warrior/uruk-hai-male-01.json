@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orc--warrior--male--01--uruk-hai",
+  "race": "orc",
+  "subrace": "uruk-hai",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 1,
+  "style": "uruk-hai",
+  "image": "assets/ui/avatars/orc/warrior/uruk-hai-male-01.png"
+}

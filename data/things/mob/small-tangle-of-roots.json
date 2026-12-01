@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A low knotted mound of many long thin tree roots woven together, tendrils reaching out from the edges, earthy brown with pale woody tips, no face, side view, full shape, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_lash",
+    "writhe"
+   ],
+   "colours": [
+    "root brown",
+    "dark earth",
+    "pale woody tan"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "small tangle of roots",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "wood",
+      "physical"
+     ],
+     "description": "Dozens of long, thin roots are tangled together in an intricate network. They seem to slide and shift across one\nanother, constantly weaving new patterns.",
+     "kind": "root",
+     "level": "5",
+     "sex": "neuter"
+    },
+    "names": [
+     "a small tangle of roots"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A low, knee-high mass of dozens of long, thin roots woven tightly together, always sliding over each other. The roots are earthy brown with pale tips, with no head and no face.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bc59bab89061",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dozens of long, thin roots are tangled together in an intricate network.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description is of woven, shifting roots. The bush silhouette used today is only a placeholder, so a new beast-type shape is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-tangle-of-roots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small tangle of roots"
+ }
+}

@@ -1,0 +1,10 @@
+[configuration]
+
+entry_symbol = "band_body_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+
+linux.x86_64 = "res://native/bin/libband_body.so"
+windows.x86_64 = "res://native/bin/band_body.dll"

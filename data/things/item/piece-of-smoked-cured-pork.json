@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick slab of smoked salted pork, dark brown dry outer rind, a pale cream fat layer along one edge over reddish brown lean meat, matte slightly cracked surface, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "pale cream",
+    "reddish brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured pork",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "boar-meat",
+     "pork"
+    ],
+    "names": [
+     "a piece of smoked, cured pork"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A thick slab of smoked pork with a dry, darkened outer rind. A layer of pale fat runs along one edge above the brown lean meat. The surface is matte and slightly cracked from salting.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f8be3371fdf6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes smoked, salted, dark brown meat, and the keywords say pork or boar. A fat edge makes pork readable at small size; it is a food prop kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-pork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured pork"
+ }
+}

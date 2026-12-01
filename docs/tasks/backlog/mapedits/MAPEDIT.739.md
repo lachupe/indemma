@@ -1,0 +1,94 @@
+---
+id: "MAPEDIT.739"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c24f1a4de2bcbb0d2bf48a0bed7ab48c"
+requested_at: "2026-11-14T16:15:41Z"
+---
+
+# MAPEDIT.739 — Hmm, room name suggests the hobbit settlement is down there, below. Place an icon of the hobbit vill
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5409",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5409"
+  },
+  "created_at": "2026-11-14T16:15:41Z",
+  "description": "Hmm, room name suggests the hobbit settlement is down there, below. Place an icon of the hobbit village for it, 2 west of me",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c24f1a4de2bcbb0d2bf48a0bed7ab48c",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          295,
+          -82
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          295,
+          -82,
+          1.07082200050354
+        ]
+      },
+      "key": "mume:9190530",
+      "map_id": "5409",
+      "mmapper_cell": [
+        297,
+        -85,
+        0
+      ],
+      "name": "Ledge Overlooking a Settlement"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T16:15:47.706Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Model request: `icon:stoor-village-valley` (new, P2) in docs/model-requests.md (2026-11-15)
+
+Left 2026-11-19 (pack-1119): needs a model: the hobbit settlement below the ledge has a model request (icon:stoor-village-valley, docs/model-requests.md).
+
+## Acceptance 2026-11-20: broken
+
+The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
+
+> Nope, no settlement placed. I know we even generated an icon!
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.

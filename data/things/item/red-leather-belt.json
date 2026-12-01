@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain leather belt laid flat, top view, plain background. A long strap of cured leather dyed a dull red-brown, with a simple square iron buckle at one end and a row of punched holes near the other end. Matte leather, dark grey iron.",
+   "category": "clothing",
+   "colours": [
+    "dull red-brown",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The hobbit carrier may mean it is sized for a smaller waist."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "drunk hobbit (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "red leather belt",
+    "keywords": [
+     "belt",
+     "red",
+     "leather"
+    ],
+    "names": [
+     "a red leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather with a simple iron buckle at one end. There is no decoration, only a row of punched holes near the free end. It is worn at the waist.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a3ed5d7803f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The description is cured leather with an iron buckle, and the name gives the red dye. It is carried by a drunk hobbit, but the text is the same generic belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red leather belt"
+ }
+}

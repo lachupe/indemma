@@ -1,0 +1,3281 @@
+{
+ "prompt": "pr-1",
+ "place": "barren-hillocks-15371851",
+ "space": "space:barren-hillocks",
+ "bundle_hash": "7decbd9206e6",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Behind a hidden rubble door off the Road to Dol Guldur lie the bare black hills of Dol Guldur: a dozen rooms of hillside, carved boulders, ledges and outcroppings under the sky, with two sunless thorn thickets at the Mirkwood edge. From a high rubble terrace a crack leads into the hill, and the walker goes down storey after storey by stairs, shafts and holes through natural basalt and obsidian caverns: a lava tube, two black underground lakes ringed by ledges, flooded caves, mud grottoes, the basalt lairs of a hive of bat-creatures and a country of spider webs, pits and chutes. At the far end an old carved Elven tunnel and abandoned mine workings lead out by a hatch under Mirkwood and a rubble wall into a mine, while the bat lairs open on a sheer cliff above the hillside.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:160301",
+   "name": "Barren Hillocks",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The hills continue to the south"
+  },
+  {
+   "key": "mume:14378587",
+   "name": "Rocky Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rises and falls erratically over the expansive hills"
+  },
+  {
+   "key": "mume:14775058",
+   "name": "Carved Boulders",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Jutting up from the blackened earth"
+  },
+  {
+   "key": "mume:15816807",
+   "name": "Heinous Rising",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "lodged into the hillside"
+  },
+  {
+   "key": "mume:8072871",
+   "name": "Craggy Hillside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The broken hills of Dol Guldur continue here."
+  },
+  {
+   "key": "mume:12683104",
+   "name": "Choked Underbrush",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12717767",
+   "name": "Naked Hillside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the entire hillside is made of black stone"
+  },
+  {
+   "key": "mume:7855205",
+   "name": "On a Narrowing Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in the middle of a steep slope"
+  },
+  {
+   "key": "mume:2345053",
+   "name": "Merciless Outcroppings",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "rock formations jutting into the sky"
+  },
+  {
+   "key": "mume:14608658",
+   "name": "Blood-dripping Spines",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "making the canopy above a terrifying shroud"
+  },
+  {
+   "key": "mume:3595490",
+   "name": "Pernicious Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "make the steep slope dangerous"
+  },
+  {
+   "key": "mume:9450519",
+   "name": "Terrace of Treacherous Rock",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this terrace on Dol Guldur"
+  },
+  {
+   "key": "mume:10499591",
+   "name": "Narrow Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the crevice tunnels through the rock"
+  },
+  {
+   "key": "mume:9327886",
+   "name": "Narrow Crack in the Rocks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cave cuts through jagged black"
+  },
+  {
+   "key": "mume:6059084",
+   "name": "Cavern in the Jagged Rocks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "might be more to this cavern"
+  },
+  {
+   "key": "mume:2190589",
+   "name": "Cavern of Vertical Columns",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "columns along the wall reach from floor to ceiling"
+  },
+  {
+   "key": "mume:2833126",
+   "name": "Winding Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The massive mountain above presses down"
+  },
+  {
+   "key": "mume:15122887",
+   "name": "Rubble-filled Breach",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "have fallen from above"
+  },
+  {
+   "key": "mume:8595982",
+   "name": "Staircase of Pillars",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a higher part of the cavern"
+  },
+  {
+   "key": "mume:3332204",
+   "name": "Branch in a Winding Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This area of the cave opens up"
+  },
+  {
+   "key": "mume:14625336",
+   "name": "Rock-filled Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The tunnel bends to the west"
+  },
+  {
+   "key": "mume:13220468",
+   "name": "Wide Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "made of a smooth grey basalt rock"
+  },
+  {
+   "key": "mume:16330799",
+   "name": "Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "large rocks partially fill the tunnel"
+  },
+  {
+   "key": "mume:9499462",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "narrow tunnel runs east and west"
+  },
+  {
+   "key": "mume:70733",
+   "name": "Natural Stone Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:11037084",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Stalactites hang from the ceiling"
+  },
+  {
+   "key": "mume:16203643",
+   "name": "Rock Shelf above Some Pillars",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "echoing off the walls of the cavern"
+  },
+  {
+   "key": "mume:10254799",
+   "name": "Eastern End of a Winding Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this rift in the stone"
+  },
+  {
+   "key": "mume:7538964",
+   "name": "Stone above a Winding Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cavern continues off to the west"
+  },
+  {
+   "key": "mume:6334580",
+   "name": "Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the walls and ceiling are quite smooth"
+  },
+  {
+   "key": "mume:10293527",
+   "name": "Wide Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "curving into a smooth grey ceiling"
+  },
+  {
+   "key": "mume:766463",
+   "name": "Steep, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The steep walls and floor are made"
+  },
+  {
+   "key": "mume:5270317",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The narrow tunnel continues along east and west."
+  },
+  {
+   "key": "mume:14627113",
+   "name": "Steep Stone Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:2146313",
+   "name": "Glistening Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls, ceiling, and floor all glisten"
+  },
+  {
+   "key": "mume:5915872",
+   "name": "Damp, Musty Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This is a much smaller cave"
+  },
+  {
+   "key": "mume:13208184",
+   "name": "Slanted Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof of the cave slants"
+  },
+  {
+   "key": "mume:831971",
+   "name": "Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Water drips from the smooth ceiling"
+  },
+  {
+   "key": "mume:2146358",
+   "name": "Wide Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the smooth, curved ceiling above"
+  },
+  {
+   "key": "mume:14515428",
+   "name": "Tunnel Descending into Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "slopes steeply downward into complete darkness"
+  },
+  {
+   "key": "mume:8874842",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "connects to the ceiling"
+  },
+  {
+   "key": "mume:7947043",
+   "name": "Steep Stone Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "implied",
+   "quote": "this narrow vertical channel"
+  },
+  {
+   "key": "mume:9128046",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "Twisting and turning, the tunnel leads"
+  },
+  {
+   "key": "mume:5800117",
+   "name": "Fog-filled Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Three tunnels meet here"
+  },
+  {
+   "key": "mume:1031015",
+   "name": "Tunnel Descending into Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The grey walls and ceiling narrow"
+  },
+  {
+   "key": "mume:13530526",
+   "name": "Tunnel Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The tunnel splits off into three directions"
+  },
+  {
+   "key": "mume:6235706",
+   "name": "Bottom of a Stair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "A stone stair coming from above ends"
+  },
+  {
+   "key": "mume:4523958",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The twisting and turning tunnel curves"
+  },
+  {
+   "key": "mume:10975000",
+   "name": "Windy Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "strong wind through this narrow tunnel"
+  },
+  {
+   "key": "mume:13385095",
+   "name": "Narrow Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "A large opening from above narrows"
+  },
+  {
+   "key": "mume:670258",
+   "name": "Dark Tunnel Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "The floor of the tunnel here is level."
+  },
+  {
+   "key": "mume:5046436",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "formed from jagged, grey basalt stone"
+  },
+  {
+   "key": "mume:10219494",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The floor of the tunnel rises upward"
+  },
+  {
+   "key": "mume:11558721",
+   "name": "End of a Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "stated",
+   "quote": "A carved tunnel leading north ends abruptly"
+  },
+  {
+   "key": "mume:1933627",
+   "name": "Musty Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Stale, heavy air saturates this dead-end tunnel."
+  },
+  {
+   "key": "mume:13678505",
+   "name": "Variegated Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cover every surface of this huge cavern"
+  },
+  {
+   "key": "mume:3822330",
+   "name": "Cramped Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Water drips from the low ceiling"
+  },
+  {
+   "key": "mume:16303900",
+   "name": "Vast Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "Tunnels open into this huge cavern"
+  },
+  {
+   "key": "mume:6433944",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "cover the grey basalt walls"
+  },
+  {
+   "key": "mume:8244298",
+   "name": "Side Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Large stalactites hang from the ceiling"
+  },
+  {
+   "key": "mume:16272086",
+   "name": "Wide Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a wide, high-ceiling cavern"
+  },
+  {
+   "key": "mume:3646176",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The passageway has been carved from solid rock."
+  },
+  {
+   "key": "mume:12846226",
+   "name": "Rough Intersection",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "other parts of this cave complex"
+  },
+  {
+   "key": "mume:15704601",
+   "name": "Obsidian Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "outcroppings from the walls and ceiling"
+  },
+  {
+   "key": "mume:7170340",
+   "name": "Abandoned Workshop",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the corner of this small cave"
+  },
+  {
+   "key": "mume:692600",
+   "name": "Precipitous Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The narrow tunnel from the south ends abruptly"
+  },
+  {
+   "key": "mume:10157477",
+   "name": "Stagnant Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "Large stalactites hang like chandeliers"
+  },
+  {
+   "key": "mume:1142673",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "Rocks jut out of the cave wall"
+  },
+  {
+   "key": "mume:8169794",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "On the ceiling, small dry stalactites protrude downward."
+  },
+  {
+   "key": "mume:15367128",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "formed from a rough, jagged, grey basalt stone"
+  },
+  {
+   "key": "mume:9990805",
+   "name": "Side Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling is low and stalactites hang"
+  },
+  {
+   "key": "mume:2373067",
+   "name": "Long, Wide Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The walls are jagged with small rocks"
+  },
+  {
+   "key": "mume:16026153",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "a tunnel cut from solid stone long ago"
+  },
+  {
+   "key": "mume:14641173",
+   "name": "Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "A rough tunnel extends nearly vertically below"
+  },
+  {
+   "key": "mume:6752303",
+   "name": "Passageway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The walls are wet and covered"
+  },
+  {
+   "key": "mume:16477025",
+   "name": "Tiny Nook",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The walls, floor, and ceiling are perfectly square"
+  },
+  {
+   "key": "mume:8645518",
+   "name": "Pit Crater",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The floor of this cave opens"
+  },
+  {
+   "key": "mume:10433456",
+   "name": "Bottom of a Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "a large hole leading upwards into the darkness"
+  },
+  {
+   "key": "mume:7632230",
+   "name": "Stagnant Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "the vast darkness of the cavern"
+  },
+  {
+   "key": "mume:15135785",
+   "name": "Stagnant Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "Giant stalactites protrude from the ceiling above"
+  },
+  {
+   "key": "mume:12664502",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The ceiling here slopes low toward the wall"
+  },
+  {
+   "key": "mume:3379887",
+   "name": "Cavern Opening",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "This is a large cavern"
+  },
+  {
+   "key": "mume:6389764",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel opens into a wide, vast cavern"
+  },
+  {
+   "key": "mume:2156048",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The tunnels intersect into three different directions here."
+  },
+  {
+   "key": "mume:14219417",
+   "name": "Noiseless Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "the very walls are swallowing every ounce"
+  },
+  {
+   "key": "mume:2490017",
+   "name": "Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The rough, natural walls show no evidence"
+  },
+  {
+   "key": "mume:7189570",
+   "name": "Rough Steps",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The rough passageway runs steeply up and down"
+  },
+  {
+   "key": "mume:9209101",
+   "name": "Lava River Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "A spiralling tunnel of black basalt"
+  },
+  {
+   "key": "mume:15474241",
+   "name": "Refuse Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "piled in rotting mounds all around this chamber"
+  },
+  {
+   "key": "mume:11404085",
+   "name": "Wet Corner of a Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "small stalactites lining the ceiling"
+  },
+  {
+   "key": "mume:8448072",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the ceiling slopes down toward the north"
+  },
+  {
+   "key": "mume:11890816",
+   "name": "Stagnant Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "hang from the ceiling above"
+  },
+  {
+   "key": "mume:125558",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the ceiling begins to slope downward"
+  },
+  {
+   "key": "mume:4213041",
+   "name": "Dead End Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "This cave has a very high ceiling"
+  },
+  {
+   "key": "mume:7565399",
+   "name": "Dark, Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "The cavern wall makes a sudden turn"
+  },
+  {
+   "key": "mume:15353835",
+   "name": "Dark, Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "stalactites hanging from the ceiling above"
+  },
+  {
+   "key": "mume:12880855",
+   "name": "Musty Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cover the walls and ceiling of the cave"
+  },
+  {
+   "key": "mume:15816042",
+   "name": "Wide Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling some thirty feet overhead"
+  },
+  {
+   "key": "mume:1097140",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "form a curved ceiling"
+  },
+  {
+   "key": "mume:11356526",
+   "name": "Narrow, Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "The walls are close together"
+  },
+  {
+   "key": "mume:1010876",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this pitch black tunnel"
+  },
+  {
+   "key": "mume:2235901",
+   "name": "Bottom of a Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "A fissure ends abruptly here"
+  },
+  {
+   "key": "mume:10809842",
+   "name": "Broken Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "arranged like a large staircase"
+  },
+  {
+   "key": "mume:15054244",
+   "name": "Filthy Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "climb through the hole above"
+  },
+  {
+   "key": "mume:3166329",
+   "name": "Extinct Volcanic Vent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the western wall of this cave"
+  },
+  {
+   "key": "mume:7393522",
+   "name": "Musty Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "the rest of this cave"
+  },
+  {
+   "key": "mume:7332431",
+   "name": "Trash Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "An opening above appears to be a vent shaft"
+  },
+  {
+   "key": "mume:11926331",
+   "name": "Small Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "A small indentation in the rock"
+  },
+  {
+   "key": "mume:7194412",
+   "name": "Hidden Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "the entrance to this hidden cavern"
+  },
+  {
+   "key": "mume:1839859",
+   "name": "Low Roofed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling here becomes low"
+  },
+  {
+   "key": "mume:13353200",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "The smooth, grey, columnar walls are dry"
+  },
+  {
+   "key": "mume:11528580",
+   "name": "Narrow Ledge above a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The ceiling is high and large stalactites hang"
+  },
+  {
+   "key": "mume:5772755",
+   "name": "Flooded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The ceiling of the cave is low"
+  },
+  {
+   "key": "mume:1638218",
+   "name": "Cramped Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this tight, cramped space"
+  },
+  {
+   "key": "mume:713201",
+   "name": "Wide Cavern Opening",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls are steep and vertical"
+  },
+  {
+   "key": "mume:2409331",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The jagged rocks protruding from the walls"
+  },
+  {
+   "key": "mume:8829271",
+   "name": "Cramped Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the ceiling is no more than six feet"
+  },
+  {
+   "key": "mume:7111036",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:1373164",
+   "name": "Dark Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "A deep fissure in the solid stone"
+  },
+  {
+   "key": "mume:9781601",
+   "name": "Rough Passageway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "the rockslide that seems to have blocked"
+  },
+  {
+   "key": "mume:3786884",
+   "name": "Cleft in the Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The rugged, natural stairway that runs up"
+  },
+  {
+   "key": "mume:5410523",
+   "name": "Small Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Sticky cobwebs hang from the ceiling"
+  },
+  {
+   "key": "mume:3600936",
+   "name": "Basalt Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Black basalt forms a tunnel"
+  },
+  {
+   "key": "mume:1322484",
+   "name": "Blocked Vent",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This narrow shaft appears to have been formed"
+  },
+  {
+   "key": "mume:5751291",
+   "name": "Narrow Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "stalactites that hang from the ceiling"
+  },
+  {
+   "key": "mume:14264379",
+   "name": "Wide Ledge around a Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the corner of the vast cavern"
+  },
+  {
+   "key": "mume:13991146",
+   "name": "Flooded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The ceiling slopes down to the east"
+  },
+  {
+   "key": "mume:15996562",
+   "name": "Flooded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "Stalactites hang from the ceiling"
+  },
+  {
+   "key": "mume:3135427",
+   "name": "Wide Basalt Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the walls are crude and jagged"
+  },
+  {
+   "key": "mume:16081361",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "rounded ceiling of this tunnel"
+  },
+  {
+   "key": "mume:11688731",
+   "name": "Vast Basalt Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The ceiling is high"
+  },
+  {
+   "key": "mume:2047783",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this tunnel continues for an eternity"
+  },
+  {
+   "key": "mume:11763998",
+   "name": "Dark Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "A fissure in the rock"
+  },
+  {
+   "key": "mume:8055233",
+   "name": "Vacant Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "This cramped cave"
+  },
+  {
+   "key": "mume:11493774",
+   "name": "Vacant Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this small cave as a home"
+  },
+  {
+   "key": "mume:2634792",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "condenses on the walls"
+  },
+  {
+   "key": "mume:15059771",
+   "name": "Rough Steps",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "echoing through the caves and tunnels"
+  },
+  {
+   "key": "mume:15293683",
+   "name": "Round Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "hollowed out the surrounding stone"
+  },
+  {
+   "key": "mume:2520276",
+   "name": "Convergence",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The low ceiling makes it difficult"
+  },
+  {
+   "key": "mume:10467378",
+   "name": "Branching Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "A tunnel branches into several directions here."
+  },
+  {
+   "key": "mume:963123",
+   "name": "Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The roof of the cavern is high"
+  },
+  {
+   "key": "mume:13571013",
+   "name": "Wet Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "into the depths of the caves beyond"
+  },
+  {
+   "key": "mume:7878979",
+   "name": "Muddy Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this small corner cave"
+  },
+  {
+   "key": "mume:9893402",
+   "name": "Top of Some Basalt Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The corridor opens up to the north"
+  },
+  {
+   "key": "mume:11729964",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the smooth walls and rounded ceiling"
+  },
+  {
+   "key": "mume:8373429",
+   "name": "Tunnel Leading Down",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "with a low, jagged ceiling"
+  },
+  {
+   "key": "mume:8854247",
+   "name": "Rocky Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The large stalactites are close"
+  },
+  {
+   "key": "mume:14295335",
+   "name": "Disquieting Delve",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this tunnel was made ages ago"
+  },
+  {
+   "key": "mume:4979089",
+   "name": "Dark Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "Solid stone has been split somehow"
+  },
+  {
+   "key": "mume:14002384",
+   "name": "Narrow Channel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "This narrow channel is barely passable."
+  },
+  {
+   "key": "mume:6325765",
+   "name": "Small Hollow in the Stone",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "eroded from the stone by a constant trickle"
+  },
+  {
+   "key": "mume:10014814",
+   "name": "Cramped Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This space is cramped and small"
+  },
+  {
+   "key": "mume:15370575",
+   "name": "Top of a Rough Stairway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large stones and ledges form natural"
+  },
+  {
+   "key": "mume:15352084",
+   "name": "End of a Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "a small opening in the ceiling"
+  },
+  {
+   "key": "mume:13899013",
+   "name": "Above a Sinister Burrow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "off of the walls and ceiling"
+  },
+  {
+   "key": "mume:13850455",
+   "name": "Blocked Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "apparently from a massive cave-in long ago"
+  },
+  {
+   "key": "mume:74260",
+   "name": "Sticky Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Thick, sticky cobwebs cover every surface"
+  },
+  {
+   "key": "mume:7792235",
+   "name": "Abandoned Storage Area",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "near:Branching Tunnel"
+  },
+  {
+   "key": "mume:2485646",
+   "name": "Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling is densely covered with short"
+  },
+  {
+   "key": "mume:14921338",
+   "name": "Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "huge stalactites hanging from the ceiling"
+  },
+  {
+   "key": "mume:9464308",
+   "name": "Back of a Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "The walls to the south and east"
+  },
+  {
+   "key": "mume:11504354",
+   "name": "Corner of the Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "roots cover the ceiling"
+  },
+  {
+   "key": "mume:14165485",
+   "name": "Wide Basalt Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "caverns split off into the walls"
+  },
+  {
+   "key": "mume:7718245",
+   "name": "Vast Basalt Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The ceiling of this cavern disappears"
+  },
+  {
+   "key": "mume:4994313",
+   "name": "Sharp Turn",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "Two tunnels come together in a perfect corner"
+  },
+  {
+   "key": "mume:15963018",
+   "name": "Cave-in",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "the result of a massive cave-in"
+  },
+  {
+   "key": "mume:6374471",
+   "name": "Foul-smelling Spring",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "a small crack in the stone above"
+  },
+  {
+   "key": "mume:16102795",
+   "name": "Huge Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "this grotto is inhabited"
+  },
+  {
+   "key": "mume:15506338",
+   "name": "Curving Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A tunnel has been formed in solid stone."
+  },
+  {
+   "key": "mume:14385897",
+   "name": "Damp Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "A long, narrow corridor runs east-west here."
+  },
+  {
+   "key": "mume:5860698",
+   "name": "Web-covered Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "The ceiling extends dozens of feet above"
+  },
+  {
+   "key": "mume:5939077",
+   "name": "Sinister Burrow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "A deep depression has been burrowed"
+  },
+  {
+   "key": "mume:5181083",
+   "name": "Web-filled Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "the entire width of the cave"
+  },
+  {
+   "key": "mume:5171056",
+   "name": "Clogged Bottleneck",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "An east-west tunnel narrows here"
+  },
+  {
+   "key": "mume:10188292",
+   "name": "Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling here is covered with thick clusters"
+  },
+  {
+   "key": "mume:2295766",
+   "name": "Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling is high above the lake below"
+  },
+  {
+   "key": "mume:3874068",
+   "name": "Corner of a Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern slopes down"
+  },
+  {
+   "key": "mume:9011394",
+   "name": "Dark, Muddy Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -8,
+   "basis": "stated",
+   "quote": "created under the cavern floor above"
+  },
+  {
+   "key": "mume:14833119",
+   "name": "Small, Cramped Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this cave forms a sleeping lair"
+  },
+  {
+   "key": "mume:16366970",
+   "name": "Threshhold of a Vast Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A wide, high ceiling and clean"
+  },
+  {
+   "key": "mume:692442",
+   "name": "Basalt Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "They are crude, naturally carved, and steep."
+  },
+  {
+   "key": "mume:7213758",
+   "name": "Partially Caved-in Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the ceiling above is cracked"
+  },
+  {
+   "key": "mume:1994901",
+   "name": "Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "Large, grey stalactites hang from above"
+  },
+  {
+   "key": "mume:2470147",
+   "name": "Entrance",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "carved in the walls and ceiling"
+  },
+  {
+   "key": "mume:4341169",
+   "name": "Partially Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "the low, uneven ceiling appears unstable"
+  },
+  {
+   "key": "mume:5784285",
+   "name": "Huge Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Water drips down from above"
+  },
+  {
+   "key": "mume:11566002",
+   "name": "Huge Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This huge grotto is rank"
+  },
+  {
+   "key": "mume:4797187",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the bottom of this tunnel"
+  },
+  {
+   "key": "mume:8698552",
+   "name": "Damp Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "condensation drips constantly from above"
+  },
+  {
+   "key": "mume:8277910",
+   "name": "Web-covered Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "in this narrow pit"
+  },
+  {
+   "key": "mume:12765612",
+   "name": "Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "Black walls with tiny specks of glistening crystals"
+  },
+  {
+   "key": "mume:534843",
+   "name": "Choked Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Layers upon layers of delicate, spiralling webs"
+  },
+  {
+   "key": "mume:13451100",
+   "name": "Damp Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "a wide rock ledge that juts out"
+  },
+  {
+   "key": "fp:592e2e5421c5",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "fungi line the walls and ceiling here"
+  },
+  {
+   "key": "mume:5578562",
+   "name": "Dark Open Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "cave fungi hang from the ceiling"
+  },
+  {
+   "key": "mume:3081717",
+   "name": "Basalt Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "toward the ceiling above"
+  },
+  {
+   "key": "mume:2972769",
+   "name": "Piles of Guano",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This large cave, naturally cut"
+  },
+  {
+   "key": "mume:138069",
+   "name": "Basalt Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "a large opening is carved"
+  },
+  {
+   "key": "mume:5015951",
+   "name": "Basalt Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the ceiling is rounded"
+  },
+  {
+   "key": "mume:364857",
+   "name": "Blood-stained Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "all over the cavern here"
+  },
+  {
+   "key": "mume:16222561",
+   "name": "Humid Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "moisture has collected on the walls"
+  },
+  {
+   "key": "mume:189322",
+   "name": "Intersecting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "A vaulting tunnel ceiling opens up"
+  },
+  {
+   "key": "mume:8340956",
+   "name": "Unstable Rock Formation",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The limestone walls and ceiling are crumbling"
+  },
+  {
+   "key": "mume:10376338",
+   "name": "Huge Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the bottom of this cavern"
+  },
+  {
+   "key": "mume:9302498",
+   "name": "Steep Shaft",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A narrow shaft extends upward"
+  },
+  {
+   "key": "mume:2145126",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "A long corridor coming from the east"
+  },
+  {
+   "key": "mume:11879056",
+   "name": "Sinkhole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "the floor of the corridor above"
+  },
+  {
+   "key": "mume:10794055",
+   "name": "Converging Tunnels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "The grey stone is strangely free"
+  },
+  {
+   "key": "mume:3175755",
+   "name": "Above a Web-covered Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Every nook and cranny in this cave"
+  },
+  {
+   "key": "mume:9205321",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "the northern wall and roof of the cavern"
+  },
+  {
+   "key": "mume:8285641",
+   "name": "Corner of a Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "Small stalactites hang from the ceiling here."
+  },
+  {
+   "key": "mume:14188673",
+   "name": "Basalt Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Large stalagmites climb toward the ceiling"
+  },
+  {
+   "key": "mume:8162569",
+   "name": "Blood-stained Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The cave continues to the south"
+  },
+  {
+   "key": "mume:11448609",
+   "name": "Foot of Some Basalt Stairs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "A wide, grey basalt stairway leads up"
+  },
+  {
+   "key": "mume:14766253",
+   "name": "Tunnel Opening",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "The tunnel comes to a sudden end"
+  },
+  {
+   "key": "mume:5865982",
+   "name": "Pitted Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "Cobwebs drape the tunnel ceiling"
+  },
+  {
+   "key": "mume:11876439",
+   "name": "Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this twisting tunnel is quite disorienting"
+  },
+  {
+   "key": "mume:13362714",
+   "name": "Meandering Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "Fissures in the soft stone"
+  },
+  {
+   "key": "mume:7181044",
+   "name": "Top of a Steep Shaft",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A narrow shaft opens below"
+  },
+  {
+   "key": "mume:14443489",
+   "name": "Connecting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "A natural tunnel extends north-south"
+  },
+  {
+   "key": "mume:1298473",
+   "name": "Web-choked Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "this narrow chute is choked"
+  },
+  {
+   "key": "mume:4792675",
+   "name": "Feeding Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "all over the floor of this room"
+  },
+  {
+   "key": "mume:3254505",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern slopes drastically"
+  },
+  {
+   "key": "mume:2804481",
+   "name": "Damp Recess",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this natural indentation in the rock"
+  },
+  {
+   "key": "mume:13929367",
+   "name": "Basalt Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Rock shelves protrude from the walls"
+  },
+  {
+   "key": "mume:15200438",
+   "name": "Corner of a Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "near the corner of the cavern"
+  },
+  {
+   "key": "mume:8925054",
+   "name": "Bloody Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Deep within the cavernous lair"
+  },
+  {
+   "key": "mume:14696919",
+   "name": "Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "A tunnel from the south meets"
+  },
+  {
+   "key": "mume:10552122",
+   "name": "Mined Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "Jagged marks on the walls and ceiling"
+  },
+  {
+   "key": "mume:3064377",
+   "name": "Long, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "A long, narrow shaft seems to extend"
+  },
+  {
+   "key": "mume:5305004",
+   "name": "Dome-shaped Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a few cracks in the roof"
+  },
+  {
+   "key": "mume:249266",
+   "name": "Rubbish Pile",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "implied",
+   "quote": "on the floor of this cave"
+  },
+  {
+   "key": "mume:13427056",
+   "name": "Steep Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "This narrow tube in the stone"
+  },
+  {
+   "key": "mume:8989851",
+   "name": "Web-choked Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "this entire vertical passage"
+  },
+  {
+   "key": "mume:5268893",
+   "name": "Musty Cavern Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The ceiling is low"
+  },
+  {
+   "key": "mume:14124279",
+   "name": "Muddy Depression",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The walls and ceiling are covered"
+  },
+  {
+   "key": "mume:1963044",
+   "name": "Depths of a Basalt Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Deep within the vast cavern"
+  },
+  {
+   "key": "mume:3002968",
+   "name": "Back of a Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The very back of the lair"
+  },
+  {
+   "key": "mume:14469353",
+   "name": "Bottom of a Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "A steep tunnel coming down from the east"
+  },
+  {
+   "key": "mume:8384306",
+   "name": "Mined Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "A crude tunnel continues into the darkness."
+  },
+  {
+   "key": "mume:14930281",
+   "name": "Ruined Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The walls and ceiling of this tunnel"
+  },
+  {
+   "key": "mume:8841835",
+   "name": "Feculent Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "Faint scratching sounds can be heard all around"
+  },
+  {
+   "key": "mume:14396335",
+   "name": "Precarious, Glistening Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "reaching upwards towards the roof far above"
+  },
+  {
+   "key": "mume:15801597",
+   "name": "Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "web that covers this whole pit"
+  },
+  {
+   "key": "fp:0f8bb5574f32",
+   "name": "Food Storage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "hang from the ceiling on thick strands"
+  },
+  {
+   "key": "mume:15322602",
+   "name": "Web-filled Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "hang from the walls and ceiling"
+  },
+  {
+   "key": "mume:10477682",
+   "name": "Hidden Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "the corner of this cave is surprisingly large"
+  },
+  {
+   "key": "mume:2888851",
+   "name": "Narrow Ditch",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "this cramped channel extends from east to west"
+  },
+  {
+   "key": "mume:14388030",
+   "name": "Steeply-sloped Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "implied",
+   "quote": "The floor of this tunnel slopes very steeply"
+  },
+  {
+   "key": "mume:12193914",
+   "name": "Dark Echoing Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "the walls extend upward out of sight"
+  },
+  {
+   "key": "mume:1877627",
+   "name": "Cramped Cavity",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The sloping floor and low ceiling"
+  },
+  {
+   "key": "mume:9702738",
+   "name": "Tangled Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "Thick strands of sticky silk span this cave"
+  },
+  {
+   "key": "mume:1220910",
+   "name": "Roughly Hewn Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "The walls and ceiling are only roughly formed"
+  },
+  {
+   "key": "mume:11027172",
+   "name": "Narrow Corner",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -6,
+   "basis": "stated",
+   "quote": "an equally featureless ceiling above"
+  },
+  {
+   "key": "mume:10860421",
+   "name": "Black Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "Large basalt columns extend up from the floor"
+  },
+  {
+   "key": "mume:3615726",
+   "name": "Infested Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "clicking noises echo in the deep"
+  },
+  {
+   "key": "mume:5871888",
+   "name": "Narrow Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "slopes steeply upward from the cave below"
+  },
+  {
+   "key": "mume:15909426",
+   "name": "Crude Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "stated",
+   "quote": "Heavy, square timbers support the walls and ceiling"
+  },
+  {
+   "key": "mume:12171807",
+   "name": "Carved Stone Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "from the ceiling above"
+  },
+  {
+   "key": "mume:1360661",
+   "name": "Transition",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "expand into a much larger cave"
+  },
+  {
+   "key": "mume:749561",
+   "name": "Entrance to a Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -7,
+   "basis": "implied",
+   "quote": "the tunnel walls have been chipped away"
+  },
+  {
+   "key": "mume:9096816",
+   "name": "Narrow Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "implied",
+   "quote": "high above the cave floor below"
+  },
+  {
+   "key": "mume:10949889",
+   "name": "Curved Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "implied",
+   "quote": "The walls and floor have been skilfully crafted"
+  },
+  {
+   "key": "mume:1241843",
+   "name": "Jagged Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "stated",
+   "quote": "protrude from the walls and ceiling like daggers"
+  },
+  {
+   "key": "mume:5392114",
+   "name": "Glittering Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -7,
+   "basis": "implied",
+   "quote": "Veins of glittering ore run through the stone"
+  },
+  {
+   "key": "mume:12668999",
+   "name": "Smooth Sloping Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "implied",
+   "quote": "this tunnel was created by master craftsmen"
+  },
+  {
+   "key": "mume:13340286",
+   "name": "Dank Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "set into the muddy ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10499591",
+   "exit": "up",
+   "to": "mume:9450519",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steps leading up towards an opening"
+  },
+  {
+   "from": "mume:15122887",
+   "exit": "up",
+   "to": "mume:6059084",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "A deep breach in the rock below"
+  },
+  {
+   "from": "mume:70733",
+   "exit": "up",
+   "to": "mume:15122887",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "lead up to a large opening"
+  },
+  {
+   "from": "mume:8595982",
+   "exit": "up",
+   "to": "mume:16203643",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climb up them to a higher part"
+  },
+  {
+   "from": "mume:3332204",
+   "exit": "up",
+   "to": "mume:7538964",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "clamber up the stones here"
+  },
+  {
+   "from": "mume:6334580",
+   "exit": "up",
+   "to": "mume:14625336",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Stone stairs lead upward to the south"
+  },
+  {
+   "from": "mume:766463",
+   "exit": "up",
+   "to": "mume:16330799",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the south descends suddenly and is very steep"
+  },
+  {
+   "from": "mume:14627113",
+   "exit": "up",
+   "to": "mume:70733",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Steep stairs extend up and down"
+  },
+  {
+   "from": "mume:14515428",
+   "exit": "up",
+   "to": "mume:766463",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slopes steeply downward into complete darkness"
+  },
+  {
+   "from": "mume:7947043",
+   "exit": "up",
+   "to": "mume:14627113",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "these stairs continue upward indefinitely"
+  },
+  {
+   "from": "mume:1031015",
+   "exit": "up",
+   "to": "mume:14515428",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel is steep and descends"
+  },
+  {
+   "from": "mume:6235706",
+   "exit": "up",
+   "to": "mume:7947043",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A stone stair coming from above"
+  },
+  {
+   "from": "mume:4523958",
+   "exit": "up",
+   "to": "mume:9128046",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climbs drastically upward to the south"
+  },
+  {
+   "from": "mume:13385095",
+   "exit": "up",
+   "to": "mume:5800117",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The slope upward is slick"
+  },
+  {
+   "from": "mume:670258",
+   "exit": "up",
+   "to": "mume:1031015",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads up into a dark, steep tunnel"
+  },
+  {
+   "from": "mume:13530526",
+   "exit": "up",
+   "to": "mume:5046436",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel to the west climbs gradually upward"
+  },
+  {
+   "from": "mume:10219494",
+   "exit": "up",
+   "to": "mume:13530526",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "tunnel rises upward to the north"
+  },
+  {
+   "from": "mume:7170340",
+   "exit": "up",
+   "to": "mume:13678505",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:2373067",
+   "exit": "up",
+   "to": "mume:16272086",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:10433456",
+   "exit": "up",
+   "to": "mume:692600",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a large hole leading to darkness below"
+  },
+  {
+   "from": "mume:15367128",
+   "exit": "up",
+   "to": "mume:6389764",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a sudden, steep ascent to the west"
+  },
+  {
+   "from": "mume:2490017",
+   "exit": "up",
+   "to": "mume:14641173",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "extends nearly vertically below"
+  },
+  {
+   "from": "mume:9209101",
+   "exit": "up",
+   "to": "mume:8645518",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The edges of the pit curve steeply downward"
+  },
+  {
+   "from": "mume:16303900",
+   "exit": "south",
+   "to": "mume:1142673",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a natural ramp made of grey gravel slopes upward"
+  },
+  {
+   "from": "mume:15135785",
+   "exit": "west",
+   "to": "mume:1142673",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "fifteen feet below the ledge"
+  },
+  {
+   "from": "mume:3379887",
+   "exit": "east",
+   "to": "mume:8169794",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "with a ramp made of gravel leading up"
+  },
+  {
+   "from": "mume:7632230",
+   "exit": "east",
+   "to": "mume:8448072",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the surface of the lake becomes closer"
+  },
+  {
+   "from": "mume:15135785",
+   "exit": "south",
+   "to": "mume:125558",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "what appears to be a ledge"
+  },
+  {
+   "from": "mume:11890816",
+   "exit": "east",
+   "to": "mume:13353200",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steep grey columnar stone walls rise from the water"
+  },
+  {
+   "from": "mume:11890816",
+   "exit": "south",
+   "to": "mume:11528580",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "far below the ledge"
+  },
+  {
+   "from": "mume:1839859",
+   "exit": "south",
+   "to": "mume:8448072",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the floor slopes upward into the darkness"
+  },
+  {
+   "from": "mume:11356526",
+   "exit": "up",
+   "to": "mume:2156048",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Two tunnels branch off to the east"
+  },
+  {
+   "from": "mume:2235901",
+   "exit": "up",
+   "to": "mume:2490017",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steep, rough tunnel coming from above"
+  },
+  {
+   "from": "mume:7189570",
+   "exit": "up",
+   "to": "mume:10809842",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The rough passageway runs steeply up and down"
+  },
+  {
+   "from": "mume:15054244",
+   "exit": "up",
+   "to": "mume:7189570",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climb through the hole above"
+  },
+  {
+   "from": "mume:7393522",
+   "exit": "up",
+   "to": "mume:9209101",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "An opening in the hard stone leads upward"
+  },
+  {
+   "from": "mume:10809842",
+   "exit": "up",
+   "to": "mume:3786884",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "natural stairway that runs up and down"
+  },
+  {
+   "from": "mume:7332431",
+   "exit": "up",
+   "to": "mume:1322484",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "An opening above appears to be a vent shaft"
+  },
+  {
+   "from": "mume:3135427",
+   "exit": "up",
+   "to": "mume:713201",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "it twists upward to the east"
+  },
+  {
+   "from": "mume:16081361",
+   "exit": "up",
+   "to": "mume:2409331",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steep as it leads downward to the south"
+  },
+  {
+   "from": "mume:15474241",
+   "exit": "north",
+   "to": "mume:7332431",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "chute slopes steeply upwards to the north"
+  },
+  {
+   "from": "mume:3786884",
+   "exit": "up",
+   "to": "mume:15059771",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rugged staircase running up and down"
+  },
+  {
+   "from": "mume:2520276",
+   "exit": "up",
+   "to": "mume:5410523",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A small hole leads down"
+  },
+  {
+   "from": "mume:11688731",
+   "exit": "up",
+   "to": "mume:8854247",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "with a steep ramp providing access there"
+  },
+  {
+   "from": "mume:11763998",
+   "exit": "up",
+   "to": "mume:14002384",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "There are no hand- or foot-holds here"
+  },
+  {
+   "from": "mume:6325765",
+   "exit": "up",
+   "to": "mume:11763998",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The only way out is up."
+  },
+  {
+   "from": "mume:15059771",
+   "exit": "up",
+   "to": "mume:15370575",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "form natural, though rugged, stairs leading down"
+  },
+  {
+   "from": "mume:15352084",
+   "exit": "up",
+   "to": "mume:15293683",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a small opening in the ceiling"
+  },
+  {
+   "from": "mume:10467378",
+   "exit": "up",
+   "to": "mume:7792235",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "an opening above leading to a small cave"
+  },
+  {
+   "from": "mume:14165485",
+   "exit": "up",
+   "to": "mume:9893402",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steep set of natural stairs"
+  },
+  {
+   "from": "mume:8373429",
+   "exit": "down",
+   "to": "mume:4213041",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "too high to climb back up to"
+  },
+  {
+   "from": "mume:14002384",
+   "exit": "up",
+   "to": "mume:6374471",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "at the top of this narrow channel"
+  },
+  {
+   "from": "mume:5939077",
+   "exit": "up",
+   "to": "mume:13899013",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A large hole opens below"
+  },
+  {
+   "from": "mume:9011394",
+   "exit": "up",
+   "to": "mume:11504354",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "created under the cavern floor above"
+  },
+  {
+   "from": "mume:8277910",
+   "exit": "up",
+   "to": "mume:14385897",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "several large cavities along the floor"
+  },
+  {
+   "from": "mume:692442",
+   "exit": "up",
+   "to": "mume:14165485",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "travel upward or down"
+  },
+  {
+   "from": "mume:16366970",
+   "exit": "up",
+   "to": "mume:3081717",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "A small set of natural stairs"
+  },
+  {
+   "from": "mume:138069",
+   "exit": "up",
+   "to": "mume:692442",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the natural basalt stairs continue upward"
+  },
+  {
+   "from": "mume:11879056",
+   "exit": "up",
+   "to": "mume:8698552",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the floor of the corridor above has collapsed"
+  },
+  {
+   "from": "mume:11448609",
+   "exit": "up",
+   "to": "mume:138069",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads up into the darkness to the north"
+  },
+  {
+   "from": "mume:9302498",
+   "exit": "up",
+   "to": "mume:7181044",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A narrow shaft extends upward"
+  },
+  {
+   "from": "mume:2145126",
+   "exit": "down",
+   "to": "mume:4979089",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steam drifts up from an opening below"
+  },
+  {
+   "from": "mume:4792675",
+   "exit": "up",
+   "to": "mume:3175755",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A large hole below is spanned"
+  },
+  {
+   "from": "mume:9205321",
+   "exit": "down",
+   "to": "mume:2804481",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a large, gaping crack in the stone floor"
+  },
+  {
+   "from": "mume:10188292",
+   "exit": "west",
+   "to": "fp:592e2e5421c5",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a crawlspace that can be reached by climbing"
+  },
+  {
+   "from": "mume:14766253",
+   "exit": "south",
+   "to": "mume:12717767",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a sheer rock cliff drops down"
+  },
+  {
+   "from": "mume:13427056",
+   "exit": "up",
+   "to": "mume:14443489",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A small hole leads down into the darkness"
+  },
+  {
+   "from": "mume:15801597",
+   "exit": "up",
+   "to": "mume:13427056",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "extends sharply up and down"
+  },
+  {
+   "from": "mume:8989851",
+   "exit": "up",
+   "to": "mume:1298473",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Nearly vertical, this narrow chute"
+  },
+  {
+   "from": "mume:15322602",
+   "exit": "up",
+   "to": "mume:8989851",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "nearly blocks this entire vertical passage"
+  },
+  {
+   "from": "mume:5305004",
+   "exit": "down",
+   "to": "mume:15816042",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a small opening can be spotted"
+  },
+  {
+   "from": "mume:9702738",
+   "exit": "up",
+   "to": "mume:5871888",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slopes steeply upward from the cave below"
+  },
+  {
+   "from": "mume:14469353",
+   "exit": "east",
+   "to": "mume:14388030",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A steep tunnel coming down from the east"
+  },
+  {
+   "from": "mume:11027172",
+   "exit": "north",
+   "to": "mume:12171807",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "extending upwards to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "A deep breach in the rock below",
+   "Steep stairs extend up and down",
+   "A small hole leads down",
+   "fifteen feet below the ledge"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:160301",
+   "exit": "north",
+   "to": "The Road to Dol Guldur",
+   "what": "a hidden door through broken rubble at the road's edge"
+  },
+  {
+   "room": "mume:14608658",
+   "exit": "down",
+   "to": "Sloping Tunnel",
+   "what": "a steep wide slope down from the thorn thicket into a tunnel under the wood"
+  },
+  {
+   "room": "mume:14396335",
+   "exit": "north",
+   "to": "Massive Pile of Rubble",
+   "what": "a mine wall of rubble at the end of a miners' passage"
+  },
+  {
+   "room": "mume:13340286",
+   "exit": "up",
+   "to": "Eroded Tunnel",
+   "what": "a black stone hatch in the muddy ceiling up into an earthen tunnel"
+  }
+ ],
+ "doubts": [
+  "The bat lairs' Tunnel Opening looks out from a sheer cliff over Naked Hillside, yet every stair counted down from the terrace puts it about five storeys below the hills: either the hills climb far higher towards the Terrace of Treacherous Rock than read (all hill rooms are level 0) or the stairs are fewer storeys; a second look should set the hills' heights against that cliff.",
+  "The twelve hill rooms have no way up or down between them, so all are level 0 although the texts give a terrace high above the forest, cliffs and towering outcroppings; their relative heights are open.",
+  "Choked Underbrush and Blood-dripping Spines are NO_SUNDEATH forest thickets read as ravine (shut in under a closed canopy), not walls of rock.",
+  "The long stairways and steep tunnels (Steep Stone Stairs, Tunnels Descending into Darkness, Basalt Stairs, Rough Steps, the web chutes) are read one storey a room; the texts say 'seemingly forever', so the depths down to level -8 are an order, not a measure.",
+  "Most ways along stairs and slopes have no compass side in the text and keep an empty bearing; MMapper's sheet draws most of those rooms far apart, so it was not used.",
+  "The plain tunnels and caverns (the Wide Tunnels, Dark Tunnels, lairs, web tunnels) mostly say nothing of their roof; their under_rock rests on the flag, the terrain and the neighbours.",
+  "Made is natural wherever no carving is named; the long north tunnel (Noiseless Tunnel, Dark Tunnels) is hewn from its carved neighbours, the Basalt Corridors 'more intentional than natural' are hewn by judgement, and the Crude Mineshaft's timber supports are not drawn as built.",
+  "The ledges round the first lake are one storey above the water (fifteen feet, thirty at the Wide Ledge, steps between them), while the Damp Dark Cavern's ledge over the second lake is kept at the lake's level because no height is given.",
+  "The ways down from Variegated Cavern to the Abandoned Workshop and from Wide Cavern to Long, Wide Tunnel have no words at all; along is a guess.",
+  "Vacant Den behind the Cleft in the Stairs has no sun flag and MMapper draws it a level lower; it is read as a cave at the stair's level.",
+  "Dome-shaped Cave is LIT through cracks in an earthen roof with roots and vines, so it lies just under the surface (level 1); its one-way drop into Wide Open Cavern is through the hole in that cavern's ceiling.",
+  "The found layer calls this a gate of 12 open rooms; the reading holds 255 rooms under rock on ten levels below the hills, with three more ways out (Sloping Tunnel, Massive Pile of Rubble, Eroded Tunnel)."
+ ]
+}

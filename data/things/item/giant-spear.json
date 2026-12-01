@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long heavy spear laid flat with a thick dark hardwood shaft and a long broad leaf-shaped iron spearhead with dark stains along its edges. Plain, no decoration. Side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron",
+    "dark brown",
+    "rust red-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game says it is wielded one-handed despite its size; the length is guessed."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "good",
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.3,
+    "description": "This huge spear has a long broad spearhead, its edge stained with blood from several battles. The shaft is dark and made out of hard wood, making it even heavier to fight with. This is a weapon made for strong warriors.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "giant spear",
+    "keywords": [
+     "spear",
+     "giant",
+     "stweapon"
+    ],
+    "names": [
+     "a giant spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 261
+   },
+   "kit": "spear",
+   "look": "A long, heavy spear with a long, broad leaf-shaped iron head. The edges of the head are darkened by old blood stains. The shaft is thick and dark, of hard wood.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d7935346dc4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long broad spearhead, its edge stained with blood",
+   "shown": "in hand",
+   "size_m": [
+    2.6,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is a long spear with a broad head and a dark wooden shaft, so the stock spear kit shows it well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:giant-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "giant spear"
+ }
+}

@@ -1,0 +1,302 @@
+// Brings a pack's own colours into the world's.
+//
+// The asset packs each ship a saturated colour map, and they do not agree with one another:
+// mint hedges next to lavender rock next to teal water. Multiplying an albedo cannot fix
+// that, because multiplication can darken a hue but never remove it. This pulls each texel
+// towards its own brightness first, then tints what is left, so a region can actually say
+// what colour its world is.
+//
+// Shared by the opaque shader and the see-through one the walls fade to, so both agree on
+// what a room's colour is.
+
+// The pack's colour map, read as it is stored (sRGB, as every colour here): the shader that includes this
+// turns its colour linear once, at the end, where the renderer wants it (colour_space.gdshaderinc).
+uniform sampler2D source_texture : filter_linear_mipmap;
+// Whether the pack supplies a texture at all; a few pieces are flat-coloured.
+uniform bool use_texture = true;
+uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// 0 leaves nothing but brightness, 1 keeps the pack's own colour untouched.
+uniform float saturation : hint_range(0.0, 1.0) = 0.45;
+// Shifts the whole thing lighter or darker after tinting.
+uniform float lift : hint_range(-0.4, 0.4) = 0.0;
+// The piece's own normal map, where its model brings one (most finished Meshy models do): the relief of its stone,
+// timber and carving, which a shape cut down to a few thousand triangles cannot carry. Without it a sculpted wall
+// is drawn as smooth lumps (the user, 2026-10-23, of the Dwarven Guard Tower). Palette.shade passes the source
+// material's map and strength; a piece without one keeps its surface's own normals.
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
+uniform bool use_normal_map = false;
+uniform float normal_depth = 1.0;
+
+varying vec4 instance_tint;
+
+// The grain of what a piece is made of, which a flat colour map at this scale cannot carry: 0
+// nothing, 1 rock and stone, 2 thatch, 3 wooden shingles, 4 slate. Palette.shade sets it from
+// the material a piece comes with, and MapRoof asks for a roof's covering.
+uniform int detail_kind = 0;
+// Where the grain is read from: the point on the piece, measured from the piece's own origin,
+// plus that origin's place within its room. The window's origin is a whole number of rooms, so
+// a piece shows the same grain in every session, however the window was placed that time.
+varying vec3 detail_point;
+// The piece's distance dial class (INSTANCE_CUSTOM.g, 0 off): palette_canopy.gdshader keeps a counted one whole far off.
+varying flat float dial_class;
+
+// The distance dial (FEAT.294, FEAT.296): dial_vertex() in vertex() below; see distance_dial.gdshaderinc.
+#include "res://src/runtime/world/shaders/distance_dial.gdshaderinc"
+
+#ifdef PALETTE_CROWN
+// Round crowns (FEAT.382 A, after Terrain3D's foliage material): a crown's leaves light as one rounded mass, not as a
+// speckle of separate cards. Their normals lean out from the crown's middle: crown.xyz, in the mesh's own space, the middle
+// of the leaf surface's bounds (Palette.crowned()); crown.w how far (0 keeps the surface's own normals: bark, or a crown whose
+// mesh was not known). Mixed rather than replaced, so the leaves keep some grain. Before the distance dial moves VERTEX.
+uniform vec4 crown = vec4(0.0);
+// A model of one surface (a kit tree, its trunk in the same mesh): the lean fades out below crown_floor.y and is whole from
+// crown_floor.x up, so the trunk keeps its own normals (Palette.crowned()); the default leans everywhere.
+uniform vec2 crown_floor = vec2(-1.0e6, -1.0e6);
+void crown_vertex(vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal) {
+	vec3 out_from = at - crown.xyz;
+	float lean = crown.w * smoothstep(crown_floor.y, crown_floor.x, at.y);
+	if (lean <= 0.0 || dot(out_from, out_from) < 1e-6) {
+		return;
+	}
+	normal = normalize(mix(normal, normalize(out_from), lean));
+	vec3 side = abs(normal.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+	tangent = normalize(cross(side, normal));
+	binormal = cross(normal, tangent);
+}
+#endif
+
+void vertex() {
+	// MultiMesh passes a per-instance colour here; a plain mesh passes white.
+	instance_tint = COLOR;
+	dial_class = INSTANCE_CUSTOM.g;
+	vec3 anchor = MODEL_MATRIX[3].xyz;
+	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
+		+ mod(anchor, vec3(16.0, 4.6, 16.0)) * 3.17;
+#ifdef PALETTE_CROWN
+	crown_vertex(VERTEX, NORMAL, TANGENT, BINORMAL);
+#endif
+	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
+}
+
+// A dusting of snow on what stands in a snowy room, and only a little: tree tops, rock tops,
+// wall tops and roofs, never a wall's face. GroundCover keeps a map of the rooms round the
+// body, one texel a room -- how much snow lies on its props in red, how high its floor stands
+// against the body's in green (within COVER_REACH), and in blue whether only its roof takes it, for a roofed room whose own
+// things are indoors -- and says where it lies; with cover_strength at zero, as it is until
+// GroundCover runs, nothing is snowy. Materials are shared across rooms, so the room is found
+// from where the fragment is rather than from a parameter of the material (cover_texel(): the maps and their lookup are
+// ground_cover.gdshaderinc's, which the land's snow reads too).
+#include "res://src/runtime/world/shaders/ground_cover.gdshaderinc"
+
+// Grid.LEVEL_HEIGHT: how far apart two storeys stand. A roof's lid starts at MapRoof.eave_height(), 4.55
+// with the kits installed (MapRoof.BASE, 4.15, without them), above its room's floor, and nothing indoors stands as
+// high as COVER_ROOF.
+const float COVER_STOREY = 4.6;
+const float COVER_ROOF = 3.6;
+// A roof's eaves over its floor (at least MapRoof.BASE; 4.55 with the kits, MapRoof.eave_height()) and about how far
+// its ridge rises over them (MapRoof.COVERINGS): a roof's coat of snow is thickest towards the ridge.
+const float COVER_EAVES = 4.15;
+const float COVER_ROOF_RISE = 4.5;
+
+float cover_hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float cover_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cover_hash(i), cover_hash(i + vec2(1.0, 0.0)), f.x),
+		mix(cover_hash(i + vec2(0.0, 1.0)), cover_hash(i + vec2(1.0)), f.x), f.y);
+}
+
+// The slope of the face being drawn, facing the eye, from how the surface runs across the
+// screen. Not the mesh's normal: the packs smooth theirs, and a lid's pieces are stretched to
+// fit, which tips their normals sideways -- seen off-screen, no roof took snow by them. Called
+// at the top of fragment(), where every fragment of a quad runs it, as derivatives need.
+vec3 cover_face(vec3 world, vec3 eye) {
+	vec3 face = normalize(cross(dFdx(world), dFdy(world)));
+	return dot(face, eye - world) < 0.0 ? -face : face;
+}
+
+vec3 dusting(vec3 albedo, vec3 world, vec3 face) {
+	ivec2 at;
+	if (!cover_texel(world.xz, at)) {
+		return albedo;
+	}
+	vec4 texel = texelFetch(cover_map, at, 0);
+	// A roof's covering -- thatch, shingles, slate (MapRoof) -- takes the snow lying round it as a coat, not a share of
+	// it as a dusting: GroundCover puts the whole of it in alpha. detail_kind is a uniform, so this does not diverge.
+	bool roof = detail_kind >= 2 && detail_kind <= 4;
+	float snow = (roof ? texel.a : texel.r) * cover_strength;
+	// Nothing below the room's own floor, so a cave under a snowy field stays bare; and in a
+	// roofed room nothing below its roof.
+	float floor_height = cover_level + (texel.g * 2.0 - 1.0) * COVER_REACH;
+	float lowest = floor_height - 0.3 + (texel.b > 0.5 ? COVER_ROOF : 0.0);
+	if (snow <= 0.001 || world.y < lowest) {
+		return albedo;
+	}
+	if (roof) {
+		// On every face of the lid that looks up at all, not only the flatter ones a dusting keeps to, and thicker
+		// towards the ridge than at the eaves, where it slides off: deep snow is a whole white roof, some a roof white
+		// towards its ridge with the covering showing through below.
+		float up = clamp((world.y - floor_height - COVER_EAVES) / COVER_ROOF_RISE, 0.0, 1.0);
+		float lying_on = smoothstep(0.15, 0.45, face.y);
+		float drift = cover_noise(world.xz * 1.7 + world.y * 0.9) * 0.6 + cover_noise(world.xz * 5.3 - world.y * 1.7) * 0.4;
+		float edge = 1.0 - snow * (1.25 + 0.6 * up);
+		// A wide edge and a snow that never quite hides the covering: from afar a hard white-on-brown patch reads as
+		// stripes on a box (abandoned hovel, 17900 east).
+		float coat = smoothstep(edge - 0.3, edge + 0.35, drift);
+		return mix(albedo, mix(albedo, vec3(0.66, 0.69, 0.74), 0.85), lying_on * coat);
+	}
+	// Where it lies it is snow, as on the ground; how much lies is how much of what faces the
+	// sky it covers. Seen off-screen, a thin wash over everything only looked grubby.
+	float facing = smoothstep(0.45, 0.8, face.y);
+	float edge = 1.0 - snow * 1.1;
+	// Two scales of patch, fine enough to read as snow caught on a surface rather than paint.
+	float grain = cover_noise(world.xz * 3.1 + world.y * 1.3) * 0.65
+		+ cover_noise(world.xz * 7.3 - world.y * 2.1) * 0.35;
+	float lying = smoothstep(edge, edge + 0.2, grain);
+	return mix(albedo, vec3(0.60, 0.63, 0.68), facing * lying);
+}
+
+// A hash of a whole-numbered point, in integers, so that it holds at any distance from the
+// origin; the sine hash above repeats itself in blocks once its argument is large.
+float detail_hash(ivec3 c) {
+	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+	h ^= h >> 13u;
+	h *= 1274126177u;
+	h ^= h >> 16u;
+	return float(h & 16777215u) / 16777215.0;
+}
+
+float detail_noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	ivec3 c = ivec3(i);
+	float low = mix(mix(detail_hash(c), detail_hash(c + ivec3(1, 0, 0)), f.x),
+		mix(detail_hash(c + ivec3(0, 1, 0)), detail_hash(c + ivec3(1, 1, 0)), f.x), f.y);
+	float high = mix(mix(detail_hash(c + ivec3(0, 0, 1)), detail_hash(c + ivec3(1, 0, 1)), f.x),
+		mix(detail_hash(c + ivec3(0, 1, 1)), detail_hash(c + ivec3(1, 1, 1)), f.x), f.y);
+	return mix(low, high, f.z);
+}
+
+// Grain on stone and on roofs, as light and dark in the colour rather than as geometry. Rock
+// gets small-scale mottling, faint strata along the height of what stands up, and a few thin
+// cracks, all of it gone by the time the camera has pulled back to where it would only be
+// noise: readability comes first. A roof gets its courses -- layered thatch, rows of shingles
+// or of slates, each a little lighter or darker than the next -- which fade into the mean as
+// they get too fine for the pixels rather than by distance, because a town from above is
+// roofs. Called at the top of fragment(), before any branch that is not uniform, since it
+// takes derivatives.
+vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
+	if (detail_kind <= 0) {
+		return albedo;
+	}
+	vec3 p = detail_point;
+	float pixel = length(fwidth(p));
+	if (detail_kind == 1) {
+		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye)))
+			* (1.0 - smoothstep(0.08, 0.3, pixel));
+		float fine = detail_noise(p * 3.1) * 0.6
+			+ mix(0.5, detail_noise(p * 8.3), 1.0 - smoothstep(0.03, 0.09, pixel)) * 0.4;
+		float broad = detail_noise(p * 0.55);
+		// Strata as soft bands of lighter and darker stone along the height, patchy, on faces that
+		// stand up; drawn as thin lines they read as a contour map.
+		float band = abs(fract(p.y * 1.3 + broad * 0.8) - 0.5);
+		float strata = (smoothstep(0.1, 0.4, band) - 0.5) * (1.0 - abs(face.y))
+			* smoothstep(0.35, 0.65, detail_noise(p * 0.35 + 2.0));
+		// A crack is a short stretch of a line, not the whole of it: the line where one noise field
+		// crosses its middle, shown only where a second, coarser one allows.
+		float crack = (1.0 - smoothstep(0.008, 0.024, abs(detail_noise(p * 1.9 + 7.3) - 0.5)))
+			* smoothstep(0.62, 0.8, detail_noise(p * 0.9 + 3.1));
+		float shade = 1.0 + (fine - 0.5) * 0.18 + (broad - 0.5) * 0.12 + strata * 0.1 - crack * 0.14;
+		return albedo * mix(1.0, shade, near);
+	}
+	if (detail_kind == 5) {
+		// Flagstones where the face looks up, a bridge's deck: courses along the world's east, each stone its own
+		// tone, the joints between them darker; the stone's grain everywhere, its sides included.
+		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.3, pixel));
+		float grain = 1.0 + ((detail_noise(p * 3.1) * 0.6 + detail_noise(p * 8.3) * 0.4) - 0.5) * 0.16 * near;
+		float course = floor(p.z / 0.9);
+		float slide = p.x / 1.25 + mod(course, 2.0) * 0.5 + detail_hash(ivec3(int(course), 5, 17)) * 0.35;
+		float tone = detail_hash(ivec3(int(floor(slide)), int(course), 23));
+		float edge = min(min(fract(slide), 1.0 - fract(slide)) * 1.25, min(fract(p.z / 0.9), 1.0 - fract(p.z / 0.9)) * 0.9);
+		float joint = 1.0 - smoothstep(0.0, 0.05, edge);
+		float fade = 1.0 - smoothstep(0.05, 0.25, pixel);
+		float flags = 1.0 + ((tone - 0.5) * 0.14 - joint * 0.22) * fade;
+		return albedo * grain * mix(1.0, flags, smoothstep(0.6, 0.9, face.y));
+	}
+	// A roof's courses run level, so rows are counted up the height and a course's pieces
+	// along the level line of the face they are on.
+	vec3 level = cross(vec3(0.0, 1.0, 0.0), face);
+	float run = length(level);
+	vec3 along = run > 0.05 ? level / run : vec3(1.0, 0.0, 0.0);
+	float u = dot(p, along);
+	float h = p.y;
+	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
+	if (detail_kind == 2) {
+		float straw = detail_noise(vec3(u * 10.0, h * 1.3, 1.0)) * 0.6 + detail_noise(vec3(u * 26.0, h * 2.8, 5.0)) * 0.4;
+		float layer = fract(h / 0.8 + detail_noise(vec3(u * 0.7, 0.0, 9.0)) * 0.4);
+		float shade = 0.95 + (straw - 0.5) * 0.2 * fade - (1.0 - smoothstep(0.0, 0.2, layer)) * 0.09 * fade;
+		return albedo * shade;
+	}
+	float rise = detail_kind == 3 ? 0.26 : 0.2;
+	float width = detail_kind == 3 ? 0.55 : 0.72;
+	float row = floor(h / rise);
+	float slide = u / width + mod(row, 2.0) * 0.5 + detail_hash(ivec3(int(row), 3, 11)) * 0.3;
+	float piece = floor(slide);
+	float tone = detail_hash(ivec3(int(piece), int(row), detail_kind));
+	vec2 f = vec2(fract(slide), fract(h / rise));
+	float joint = 1.0 - smoothstep(0.0, 0.07, min(f.x, 1.0 - f.x));
+	float shadow = smoothstep(0.72, 1.0, f.y);
+	float butt = 1.0 - smoothstep(0.0, 0.1, f.y);
+	float shade = 0.96 + ((tone - 0.5) * 0.2 - shadow * 0.2 - joint * 0.14 + butt * 0.05) * fade;
+	vec3 cast = detail_kind == 4 ? mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.96), tone) : vec3(1.0);
+	return albedo * shade * mix(vec3(1.0), cast, fade);
+}
+
+// What stands between the map camera and the figure, left out (FEAT.291; SightClear, whose rule this is, written out
+// for the explorer and tests/landscape_view_rules_smoke.gd: change one, change the other). sight_line.xyz is the eye, .w the cone's
+// radius at the figure (0: off -- first person, a camera looking down); sight_figure is the figure's middle (MapExplorer).
+// A fragment in the cone's core, from the eye to a little short of the figure, is left out; at its edge, a screen-door
+// pattern of fewer and fewer. Left out, never see-through: the opaque pass and the Compatibility renderer alike.
+global uniform vec4 sight_line;
+global uniform vec3 sight_figure;
+const float SIGHT_AT_EYE = 0.15;
+const float SIGHT_CORE = 0.75;
+const float SIGHT_SPARE = 0.35;
+
+float sight_amount(vec3 world) {
+	float radius = sight_line.w;
+	vec3 line = sight_figure - sight_line.xyz;
+	float len = length(line);
+	if (radius <= 0.0 || len < 0.001) {
+		return 0.0;
+	}
+	float along = dot(world - sight_line.xyz, line) / len;
+	if (along <= 0.0 || along >= len - SIGHT_SPARE * radius) {
+		return 0.0;
+	}
+	float reach = radius * (SIGHT_AT_EYE + along / len);
+	float off = length(world - (sight_line.xyz + line * (along / len)));
+	return 1.0 - smoothstep(SIGHT_CORE * reach, reach, off);
+}
+
+// Whether the fragment at `world` is left out, on the screen at `pixel`: a 4x4 ordered pattern against how much is.
+bool sight_cleared(vec3 world, vec2 pixel) {
+	float amount = sight_amount(world);
+	if (amount <= 0.0) {
+		return false;
+	}
+	ivec2 p = ivec2(mod(pixel, 4.0));
+	int index = p.x + p.y * 4;
+	int pattern[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
+	return amount > (float(pattern[index]) + 0.5) / 16.0;
+}
+
+vec4 palette_albedo(vec2 uv) {
+	vec4 texel = use_texture ? texture(source_texture, uv) : vec4(1.0);
+	float brightness = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
+	vec3 muted = mix(vec3(brightness), texel.rgb, saturation);
+	return vec4(clamp(muted * srgb_in(tint.rgb) * instance_tint.rgb + lift, vec3(0.0), vec3(1.0)),
+		texel.a * tint.a);
+}

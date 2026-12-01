@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A young strongly built smith man, short brown hair, clean-shaven, soft saddle brown leather jerkin, rigid dark leather sleeves, gloves and trousers, sturdy leather boots, striped tan leather belt, steel shortsword in right hand, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "shortsword"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "saddle brown",
+    "dark leather",
+    "worn steel",
+    "tan"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "weaponsmith",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A young weaponsmith, yet he seems to have strength beyond the extent of his years.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a fine, soft leather jerkin (worn on body)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a striped leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "A weaponsmith",
+     "a weaponsmith"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "A weaponsmith stands here."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Tharbad"
+    ]
+   },
+   "look": "Use the blacksmith body as a young, strongly built smith with short brown hair and a clean-shaven face. Dress him entirely in leather: a soft leather jerkin, rigid leather sleeves, gloves, trousers and sturdy boots, with a striped leather belt and a ring. He holds a shortsword and stands broad and confident.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "463f9b36af48",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young weaponsmith, yet he seems to have strength beyond the extent of his years",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The blacksmith model fits his trade; only his age, all-leather gear and shortsword from the gear list need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:weaponsmith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "weaponsmith"
+ }
+}

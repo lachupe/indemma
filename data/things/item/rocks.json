@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A low oblong heap of rough grey stones of mixed sizes, twice as long as wide, slumped and uneven with gaps between stones, some earth between them, plain background",
+   "category": "container",
+   "colours": [
+    "grey",
+    "dark grey",
+    "earth brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The heap may be a burial cairn; its size is guessed from its proportions."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "An assortment of stones has been placed here, making a rough heap on the ground. Twice as long as it is wide, the mound has shifted over time, sometimes exposing a glimmer of something within.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "containers",
+    "key": "rocks",
+    "keywords": [
+     "rocks",
+     "pile",
+     "mound"
+    ],
+    "names": [
+     "some rocks"
+    ],
+    "now": {},
+    "type": "Containers"
+   },
+   "kit": "",
+   "look": "A rough, low, oblong heap of grey stones of mixed sizes, twice as long as it is wide. The heap has slumped and shifted with time, leaving gaps between the stones.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6f68f348eabf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "making a rough heap on the ground. Twice as long as it is wide",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    1.0,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "This is a heap that lies on the ground and is never carried; the text gives its shape as twice as long as it is wide. It looks like a cairn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rocks",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rocks"
+ }
+}

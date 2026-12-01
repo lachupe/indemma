@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A great double-bladed axe standing upright, side view, plain background. Two broad angular crescent blades of dark steel, one on each side of the head. Long straight haft shod with bands of pale silver metal, grip wrapped in gold, a round gold knob on top. Heavy precise geometric shapes, dim old gold.",
+   "category": "weapon",
+   "colours": [
+    "pale silver",
+    "dim gold",
+    "dark steel grey"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "massive",
+     "defending": "average",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "six pounds",
+     "wield": "wielded either one- or two-handed"
+    },
+    "damage": 19.4,
+    "description": "This wonderful dwarven great axe was once wielded by Durin the Deathless, the father and King of the dwarves of Moria. Forged in the mightiest of their great, ancient furnaces, it emanates awe and power. The shaft is shod with truesilver, and both the hilt and the knob at the top shine with the purest of gold. On either side of the top, two huge blades leave you wondering how anyone, save Aule himself, could ever create such a truly magnificent masterpiece of craftsmanship.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Eff vs spell"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "axe of durin",
+    "keywords": [
+     "axe",
+     "durin",
+     "tweapon"
+    ],
+    "names": [
+     "the Axe of Durin"
+    ],
+    "now": {
+     "model": "res://assets/weapons/meshy/Axe_of_Durin.glb"
+    },
+    "type": "Two-Handed Weapons",
+    "weight": 261
+   },
+   "kit": "greataxe",
+   "look": "A great double-bladed dwarven axe with two broad, angular crescent blades, one on either side of the head. The long haft is shod with bands of pale silver metal. The grip and the knob at the top of the haft are of gold, kept dim and old rather than bright. It is a royal heirloom, flawless and of heavy, precise make.",
+   "material": [
+    "steel",
+    "silver",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39406a2d317b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On either side of the top, two huge blades",
+   "shown": "in hand",
+   "size_m": [
+    1.2,
+    0.5,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "A unique named heirloom with two huge blades, a shaft shod with truesilver and gold fittings. The existing Axe_of_Durin model fits this text and should be kept."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:axe-of-durin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "axe of durin"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender graceful woman with long fair hair and bright grey eyes, grey and cream chequered linen shirt, plain soft blue-grey flowing ankle-length skirt, simple leather sandals, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "pale gold",
+    "grey and cream check",
+    "soft blue-grey",
+    "light leather"
+   ],
+   "culture": "falathrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "elven maid",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This beautiful lithe maid moves with exceptional grace. Her hair is fair, and her eyes glimmer with the light of stars.",
+     "gear": [
+      "a chequered shirt (worn on body)",
+      "a plain flowing skirt (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "7",
+     "sex": "female"
+    },
+    "names": [
+     "an elven maid"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "Use the pack elf body in plain dress and without the icy tint: a lithe, beautiful elf maid with long fair hair and bright grey eyes. She wears a chequered shirt, a plain flowing skirt and sandals. She moves with exceptional grace.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cb9bc2110a60",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Her hair is fair, and her eyes glimmer with the light of stars.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives her fair hair, starlike eyes and grace, and her gear is a chequered shirt, flowing skirt and sandals; the elf body fits, but she needs plain dress."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-maid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven maid"
+ }
+}

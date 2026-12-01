@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small square pendant of polished black volcanic glass on a dark iron chain, jagged angular symbols engraved into the stone and the links, a small round crystal bead set in the centre clouded with dark grey smoke, laid flat, plain background, top view.",
+   "category": "jewel",
+   "colours": [
+    "glossy black",
+    "dark iron grey",
+    "smoky grey"
+   ],
+   "condition": "used",
+   "culture": "dark make",
+   "doubts": [
+    "The anti-good flag and jagged runes point to a servant of the Shadow, but who made it is not stated.",
+    "The length of the chain is not given; about 0.5 m is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "A small square amulet of obsidian has been fastened to a dark metal chain. Both the amulet and the chain have been inscribed with jagged, angular runes. A crystal sphere has been inlaid into the middle of the stone. Inside the crystal, clouds of dark smoke shift constantly in a mesmerizing display of dark power.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Anti-good"
+    ],
+    "identify": "object",
+    "key": "smoky obsidian amulet",
+    "keywords": [
+     "amulet",
+     "smoky",
+     "obsidian"
+    ],
+    "names": [
+     "a smoky obsidian amulet"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small square plaque of polished black obsidian hangs from a dark metal chain. Jagged, angular runes are cut shallowly into both the stone and the chain links, and they do not shine. A small clear crystal sphere is set into the centre of the stone and is clouded inside with dark grey smoke, modelled as still, opaque tinted glass.",
+   "material": [
+    "stone",
+    "iron",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0344d42186e0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small square amulet of obsidian has been fastened to a dark metal chain",
+   "shown": "worn",
+   "size_m": [
+    0.05,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a small square obsidian amulet on a dark metal chain, with runes and an inlaid crystal holding smoke. The shifting smoke is a magic effect the client adds itself, so the crystal is modelled as plain tinted glass."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoky-obsidian-amulet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoky obsidian amulet"
+ }
+}

@@ -1,0 +1,98 @@
+---
+id: "MAPEDIT.890"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c6e3a0cbb89a7b8ac46d8291c4a5f96d"
+requested_at: "2026-11-16T21:17:53Z"
+---
+
+# MAPEDIT.890 — north needs a huge tree icon
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "121458",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "121458"
+  },
+  "created_at": "2026-11-16T21:17:53Z",
+  "description": "north needs a huge tree icon",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c6e3a0cbb89a7b8ac46d8291c4a5f96d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          209,
+          -115
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          209,
+          -115,
+          3.10971474647522
+        ]
+      },
+      "key": "mume:854997",
+      "map_id": "121458",
+      "mmapper_cell": [
+        209,
+        -115,
+        0
+      ],
+      "name": "Stand of Trees"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-16T21:17:58.457Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome (2026-11-17, mapedit/batch-875): Inside a Tree's instance (space:inside-a-rotten-tree) is now drawn at 121458's north way by a big hollow trunk, Tree_Trunk_Giant_Chamber.glb, 0.8 cell, its north face flush with the cell edge (spec mapedit_1116_rotten_tree.json). The model is a living tree; a dead decayed tree would need a new model (row text in the batch notes). Undo: drop the portal. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+
+## Acceptance 2026-11-17: broken
+
+The user's words (tools/accept.py, 2026-11-17-1543.json):
+
+> No tree yet
+
+Capture rooms: 121458
+
+## Acceptance 2026-11-28: broken
+
+The user's words (tools/accept.py, 2026-11-28-1321.json):
+
+> Yes, but the tree right now takes like the whole room. Make it smaller, push it as far north as possible, may be even squeeeze in with the northern room.
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01); back to the open pool.

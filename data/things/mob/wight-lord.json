@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A tall gaunt corpse king with grey withered skin on a skeletal frame and long thin white hair, wearing a tarnished gold crown, a fine ash-grey cloak over dark iron mail and a dull red ring, holding a long sword. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [
+    "long blade",
+    "heavy morningstar"
+   ],
+   "clips": [
+    "attack_slash",
+    "cast"
+   ],
+   "colours": [
+    "ash grey",
+    "tarnished gold",
+    "dark iron",
+    "dull ruby red"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 2.1,
+   "input": {
+    "key": "wight lord",
+    "names": [
+     "Wight Lord"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "notable wight-lord",
+     "model": "standout7/skeleton/Skeleton.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "crown",
+        "tint": "#d4af37"
+       },
+       {
+        "kind": "cloak",
+        "tint": "#1e1e22"
+       }
+      ],
+      "archetype": "undead",
+      "height": 2.1,
+      "models": [
+       "res://assets/creatures/standout7/skeleton/Skeleton.fbx"
+      ],
+      "role": "notable",
+      "title": "Wight-lord"
+     },
+     "smob": true
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "On lord : fine grey cloak, ruby ring, wightblade (all rarely), heavy morningstar (if blade not popped), key for chest (always); in the chest: blue scroll.",
+     "location": "From Bombadil's hunting place: max e open hatch 2d 3s w s e open barrel 2d s 2e s 2d e 2s - e is his area (random exits); back from lord 's room - w n 2e n max w. Alternately, from outside 'fissures' - open fissures s e n w s e n 3e to above hatch. Another way to get from above hatch to the sign east of the hunting place - w n e s. From sign to get out of randoms - 2s w e 2n w.",
+     "strategy": "In the 6-8 rooms with random exits around the Wightlord (room names 'The Noble Room', 'The White Room', 'The Sacrificial Hall', and 'The Wightlord's Chamber') are ten wight nobles and the wight lord himself. Eight of the nobles wander in all of the above listed rooms, while the other two stay with the wight lord in his chamber. Kill all the wandering wight nobles first. Since this zone will not repop while players are in it, the rooms other than that with the wight lord will now be safe. Gather the group at 'The Sacrificial Hall' - the wight lord and his two nobles will be east. Kill the nobles first, then kill the wight lord . The wight lord will drain any damage spells cast on him, but not"
+    }
+   },
+   "look": "A tall, gaunt barrow-wight lord with grey withered flesh over bone and long thin white hair. He wears a fine grey cloak over ancient dark mail, a tarnished crown and a ruby ring. He holds a long pale blade or a heavy morningstar. Keep the Skeleton notable and add the grey cloak and the weapon.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4f2e9ceb702e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Wight Lord",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable Skeleton with a crown and a cloak, and its loot of a fine grey cloak, a ruby ring and a wightblade or morningstar sets the colours and the weapon. The look is kept with only those additions."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wight-lord",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wight lord"
+ }
+}

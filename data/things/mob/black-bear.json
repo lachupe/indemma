@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "stated",
+   "brief": "A black bear standing on all fours, side view, full body, plain background. Thick coarse black fur, broad head, small rounded ears, short tan-brown muzzle, dark nose. Large paws with sharp curved pale claws. Heavy rounded shoulders. Low-poly, muted natural colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "run",
+    "rear_up"
+   ],
+   "colours": [
+    "coarse black fur",
+    "dusky brown muzzle",
+    "horn-grey claws",
+    "dark nose"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "black bear",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "bearish",
+      "animal",
+      "physical"
+     ],
+     "description": "The bear is covered with a thick black fur that is very coarse. It is said that some black bears may actually be able\nto outrun horses. Both black bears and grizzly bears have very sharp claws that protrude from their paws. Their paws\nlook dangerous and are perfect for scooping fish out of the water.",
+     "kind": "multipede",
+     "level": "13",
+     "sex": "neuter"
+    },
+    "names": [
+     "A black bear",
+     "a black bear"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [
+     "A bear is here, covered with coarse black fur."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A heavy black bear on all fours with a broad head, small round ears and a short muzzle. Its coat is thick, coarse black fur. Short curved claws stick out from its big paws. It moves with a loose, rolling gait.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e8c67782f8a1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered with a thick black fur that is very coarse",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes a coarse-furred black bear with sharp claws. Today the client draws a wolf, which is the wrong body, so a new quadruped is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black bear"
+ }
+}

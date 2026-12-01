@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plate leg armour pieces laid upright, side view, plain background. Blackened steel thigh plates and shin plates joined at the open knee by woven iron chain, black leather laces criss-crossed up the back, a row of small engraved iron buckles at the top edge. Dented and scratched dull black metal with a faint polish.",
+   "category": "armour",
+   "colours": [
+    "black",
+    "dark steel grey",
+    "dull iron"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text says polished steel while the name says black; a blackened finish is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "well-seasoned",
+     "condition": "marred",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "These greaves are forged out of durable, polished steel plates. They cover the entire leg except for the knees, where strong, interwoven chains attach to the upper and lower leg parts. Black leather laces at the back of the greaves enable them to be adjusted to the size of the leg. An engraved set of buckles at the top allows attachment to other pieces of armour.",
+    "identify": "metal plate mail armour",
+    "key": "black pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "black"
+    ],
+    "names": [
+     "a black pair of metal greaves"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Metal plate mail armour",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "Full leg greaves of blackened steel plates covering thigh and shin, left open at the knee, where interwoven chains join the upper and lower parts. Black leather laces at the back adjust the fit, and a row of engraved buckles at the top attaches them to other armour. They are marred with dents and scratches from long service.",
+   "material": [
+    "steel",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cfe63b35e60b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Black leather laces at the back of the greaves",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives the plates, the chained knees, the leather laces and the engraved buckles; leg armour has no stock kit. The condition is taken from 'marred'."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of metal greaves"
+ }
+}

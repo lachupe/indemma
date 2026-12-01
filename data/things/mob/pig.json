@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "pig",
+   "basis": "stated",
+   "brief": "A farm pig standing, side view, full body, plain background. Dusty pink-grey hide, legs, belly and flanks caked in brown mud, snout down. Low-poly game model, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "root",
+    "eat",
+    "lie_down"
+   ],
+   "colours": [
+    "dusty pink-grey",
+    "wet mud brown",
+    "dry clay tan"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.7,
+   "input": {
+    "key": "pig",
+    "names": [
+     "A pig"
+    ],
+    "now": {
+     "archetype": "pig",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "pig",
+    "room": [
+     "A pig is here, covered in mud."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Shire"
+    ]
+   },
+   "look": "An ordinary farm pig with a pinkish-grey hide. Keep the pack pig, but cover its legs, belly and flanks in caked brown mud and dull the pink toward a dusty grey.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "011e68e362c3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A pig is here, covered in mud.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to the pack pig is right; the room line asks only for mud added to its colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pig",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pig"
+ }
+}

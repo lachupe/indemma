@@ -1,0 +1,55 @@
+---
+id: "FIX.502"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.502 — Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits
+## Goal and scope
+
+The found rules' S-18 merge (one place found in pieces, `src/shared/map/space_rules_finds.gd` near "one place found in
+%d piece", and its id keeping in `src/shared/map/space_rules.gd` S-18) gives a different answer after hand edits that do
+not touch the place: a keep is split into a cave rule space, or pieces merge or part, when only a space far away changed
+its display. A found refresh then shows a rule space nobody meant, and the landing refuses it (flagged) until a hand pins
+the rooms back. The merge must depend only on the rooms, ways and hand entries of the place itself.
+
+Owned paths: `src/shared/map/space_rules_finds.gd`, `src/shared/map/space_rules.gd` (S-18), the found refresh's diff
+(`tools/found.gd`), a new rule test.
+
+## Acceptance
+
+- A hand edit to a space that shares no room, way or front with a place leaves that place's found pieces and merge as
+  they were (same rule spaces, same rooms, same ids).
+- The Dark Entryway case below holds without the hand pin of batch 2: with `space:old-druid-s-house` drawn as an
+  instance, the found refresh keeps Dark Entryway (keep, S-6) whole and finds no cave "The Road to Fornost" (S-8).
+- No order dependence: the rules give the same spaces whatever order the hand entries are read in.
+
+## Validation
+
+A rule test on a synthetic map (two places far apart; a display change on one does not change the other's pieces),
+for any map, not today's room lists; `tools/found_refresh.sh --dry-run` on main with the batch-2 pin taken out shows 0
+flagged for the Fornost road; `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+Found by the map-edit batch 2 worker (2026-11-14, Road to Fornost, branch `mapedit/batch2-fornost-road`), by bisecting
+`tools/found_refresh.sh --dry-run`: Dark Entryway (keep, S-6) split into a cave rule space "The Road to Fornost" (S-8,
+flag "opens into a building") taking 5 rooms (mume:10427186, mume:14598429, mume:16474715, mume:2635586, mume:321824)
+when the only edit was `space:old-druid-s-house`'s display changed to instance (at 202,-73, far from the keep); the
+same split came from crude-shelter, the tower space and wide-cavern edited together. Fixed for now by hand: the rule
+space rejected and its rooms in dark-entryway's `add` (`tools/place_by_hand/mapedit_1114_fornost_road.json`). Once this
+fix lands, that pin may be taken out (keep its evidence until the refresh shows it is not needed).
+
+## Handoff / resume
+
+Updated: 2026-11-14 (Europe/Berlin)
+Commit: filed on `mapedit/batch6-caves` (no code yet)
+Implemented: none
+Validation: none yet
+Next action: reproduce with the batch-2 pin taken out on a scratch copy of the hand layer, then find which input of
+S-18 the far display change reaches.
+Blockers / unverified: the cause is not diagnosed; only the symptom and its bisection are known.

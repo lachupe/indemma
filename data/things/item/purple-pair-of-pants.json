@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain straight-cut wool trousers in dull purple, thicker padded patches sewn over both knees, cloth belt loops around the waist, no pockets, simple seams, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull purple",
+    "dark plum"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "purple pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "purple"
+    ],
+    "names": [
+     "a purple pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply made cloth trousers with extra padded patches sewn over the knees. Cloth belt loops run around the waist, and there are no pockets. The cut is straight and the sewing is neat.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4ec13f5e6517",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text states simple trousers with extra padding at the knees, belt loops at the waist and no pockets. The colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple pair of pants"
+ }
+}

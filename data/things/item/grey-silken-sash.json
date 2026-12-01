@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth silk cloth in dove grey with a soft silvery sheen, tied in a simple knot with two loose ends hanging down, shown as a waist band ring, side view, plain background. No pattern, no fringe, no jewels.",
+   "category": "clothing",
+   "colours": [
+    "dove grey",
+    "soft silver-grey sheen"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "grey-haired elf (elf)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "grey silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "grey"
+    ],
+    "names": [
+     "a grey silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk wound around the waist and knotted at one hip, with the two ends hanging loose. The cloth has a soft silvery sheen and no ornament. It is clean and unworn.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "760e7cbaae38",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.1,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is long, sleek, shiny silk, and it is worn in the belt slot. A grey-haired elf carries it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey silken sash"
+ }
+}

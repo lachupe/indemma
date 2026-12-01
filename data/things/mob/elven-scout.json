@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Lithe male elf scout, neutral A-pose, full body, plain background. Long dark hair, hood of a grey-green cloak. Moss green tunic, brown leather belt, soft brown boots. Longbow in hand, quiver on his back. Low-poly style.",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver"
+   ],
+   "clips": [
+    "attack_bow"
+   ],
+   "colours": [
+    "grey-green",
+    "moss green",
+    "bark brown",
+    "dull silver grey"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven scout",
+    "names": [
+     "An elven scout"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven scout stands here, blending in with the background."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Ancient Broken Road",
+     "the Gladden Fields"
+    ]
+   },
+   "look": "A lithe Galadhrim scout in a grey-green hooded cloak that blends with the trees, over a leaf-green tunic and soft boots. He carries a longbow and a quiver and stands still and alert. Recolour Fire_Elf in muted greys and greens and give it a bow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d49139a9d1b2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "blending in with the background",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He blends in with the background, which matches the Lórien grey cloaks and the wood's guarded borders; only the recolour and a bow are needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-scout",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven scout"
+ }
+}

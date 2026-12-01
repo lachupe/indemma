@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:weathered-timber-shelf",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 3777348,
+   "file": "Meshy_AI_Weathered_Timber_Shel_1011030956_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Shelf_Weathered_Timber.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-timber-shelf",
+   "md5": "145a6ccbe2c3339eb687640b680f8c37",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A tall open shelf of weathered timber: the `shelf` kind's fifth model (`any`, a stable pick per room and slot), held to its 1.5 height and width. 2,996 triangles as downloaded, no remesh."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

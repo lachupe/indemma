@@ -1,0 +1,1693 @@
+{
+	"name": "noc-shift-mapedit36",
+	"who": "MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\"",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				440.0,
+				-75.0,
+				470.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "space:inside-the-mountain",
+			"box": [
+				440.0,
+				-75.0,
+				470.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "space:dark-cave-2",
+			"box": [
+				440.0,
+				-75.0,
+				470.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "space:entrance-to-a-cave",
+			"box": [
+				440.0,
+				-75.0,
+				470.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "space:filthy-cave-2",
+			"box": [
+				440.0,
+				-75.0,
+				470.0,
+				-44.0
+			]
+		}
+	],
+	"spaces": {},
+	"rooms": [
+		{
+			"room": "map:8216",
+			"frame": "",
+			"at": [
+				448.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Mountain Peak",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8234",
+			"frame": "",
+			"at": [
+				447.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8235",
+			"frame": "",
+			"at": [
+				448.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8236",
+			"frame": "",
+			"at": [
+				448.0,
+				-52.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Crude Camp",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8237",
+			"frame": "",
+			"at": [
+				449.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail over a Mountain Top (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8238",
+			"frame": "",
+			"at": [
+				449.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bend in the Trail (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8239",
+			"frame": "",
+			"at": [
+				448.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail over a Mountain Top (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8240",
+			"frame": "",
+			"at": [
+				449.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8241",
+			"frame": "",
+			"at": [
+				449.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8242",
+			"frame": "",
+			"at": [
+				448.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8243",
+			"frame": "",
+			"at": [
+				447.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8244",
+			"frame": "",
+			"at": [
+				450.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Among the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8245",
+			"frame": "",
+			"at": [
+				450.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8246",
+			"frame": "",
+			"at": [
+				451.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Mountain Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8247",
+			"frame": "",
+			"at": [
+				452.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8248",
+			"frame": "",
+			"at": [
+				452.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Atop a Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8249",
+			"frame": "",
+			"at": [
+				451.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Among the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8250",
+			"frame": "",
+			"at": [
+				452.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Mountain Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8251",
+			"frame": "",
+			"at": [
+				451.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Among the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8252",
+			"frame": "",
+			"at": [
+				453.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8253",
+			"frame": "",
+			"at": [
+				450.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Trail (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8254",
+			"frame": "",
+			"at": [
+				450.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8255",
+			"frame": "",
+			"at": [
+				451.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8256",
+			"frame": "",
+			"at": [
+				452.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail beside a Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8257",
+			"frame": "",
+			"at": [
+				453.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail Leading Upwards (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8258",
+			"frame": "",
+			"at": [
+				450.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8259",
+			"frame": "",
+			"at": [
+				451.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8260",
+			"frame": "",
+			"at": [
+				452.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Mountain Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8273",
+			"frame": "",
+			"at": [
+				453.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8274",
+			"frame": "",
+			"at": [
+				454.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8275",
+			"frame": "",
+			"at": [
+				455.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8276",
+			"frame": "",
+			"at": [
+				456.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8277",
+			"frame": "",
+			"at": [
+				457.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8278",
+			"frame": "",
+			"at": [
+				458.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Crossing of the Paths (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8279",
+			"frame": "",
+			"at": [
+				459.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8280",
+			"frame": "",
+			"at": [
+				460.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bend in the Trail (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8282",
+			"frame": "",
+			"at": [
+				460.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8283",
+			"frame": "",
+			"at": [
+				459.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8285",
+			"frame": "",
+			"at": [
+				458.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8286",
+			"frame": "",
+			"at": [
+				458.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8287",
+			"frame": "",
+			"at": [
+				460.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8288",
+			"frame": "",
+			"at": [
+				461.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8289",
+			"frame": "",
+			"at": [
+				462.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Gap (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8290",
+			"frame": "",
+			"at": [
+				463.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Steep Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8291",
+			"frame": "",
+			"at": [
+				461.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8292",
+			"frame": "",
+			"at": [
+				461.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8293",
+			"frame": "",
+			"at": [
+				459.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8294",
+			"frame": "",
+			"at": [
+				462.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8295",
+			"frame": "",
+			"at": [
+				463.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Small Crossing (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8296",
+			"frame": "",
+			"at": [
+				464.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8297",
+			"frame": "",
+			"at": [
+				462.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8306",
+			"frame": "",
+			"at": [
+				459.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bubbling Spring (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8307",
+			"frame": "",
+			"at": [
+				461.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8308",
+			"frame": "",
+			"at": [
+				461.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8309",
+			"frame": "",
+			"at": [
+				461.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8310",
+			"frame": "",
+			"at": [
+				460.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8311",
+			"frame": "",
+			"at": [
+				460.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8312",
+			"frame": "",
+			"at": [
+				460.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8313",
+			"frame": "",
+			"at": [
+				457.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8314",
+			"frame": "",
+			"at": [
+				456.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8315",
+			"frame": "",
+			"at": [
+				458.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8316",
+			"frame": "",
+			"at": [
+				457.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8317",
+			"frame": "",
+			"at": [
+				456.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8318",
+			"frame": "",
+			"at": [
+				455.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8319",
+			"frame": "",
+			"at": [
+				456.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8320",
+			"frame": "",
+			"at": [
+				457.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8321",
+			"frame": "",
+			"at": [
+				458.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8322",
+			"frame": "",
+			"at": [
+				459.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8323",
+			"frame": "",
+			"at": [
+				459.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Very High Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8324",
+			"frame": "space:dark-cave-2",
+			"at": [
+				457.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Cave Entrance (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8325",
+			"frame": "space:dark-cave-2",
+			"at": [
+				457.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Back of the Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8326",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8327",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8328",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Smelly Corner (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8329",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8330",
+			"frame": "",
+			"at": [
+				455.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8331",
+			"frame": "",
+			"at": [
+				456.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8332",
+			"frame": "",
+			"at": [
+				457.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8333",
+			"frame": "",
+			"at": [
+				456.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8334",
+			"frame": "",
+			"at": [
+				457.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): The Trail (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8335",
+			"frame": "",
+			"at": [
+				457.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8336",
+			"frame": "",
+			"at": [
+				456.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8337",
+			"frame": "",
+			"at": [
+				455.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8338",
+			"frame": "",
+			"at": [
+				454.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8339",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8340",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8341",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8342",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Island (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8343",
+			"frame": "",
+			"at": [
+				462.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Animal Pen"
+		},
+		{
+			"room": "map:8344",
+			"frame": "",
+			"at": [
+				462.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): End of the Path"
+		},
+		{
+			"room": "map:8345",
+			"frame": "",
+			"at": [
+				462.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): At the Wolf Gate (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8346",
+			"frame": "",
+			"at": [
+				464.0,
+				-52.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Abandoned Hovel",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8347",
+			"frame": "",
+			"at": [
+				464.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Steep Path"
+		},
+		{
+			"room": "map:8350",
+			"frame": "",
+			"at": [
+				464.0,
+				-51.5,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): End of the Broken Trail"
+		},
+		{
+			"room": "map:8413",
+			"frame": "",
+			"at": [
+				466.0,
+				-63.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Vale in the Hithaeglir",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8414",
+			"frame": "",
+			"at": [
+				465.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): The Mountainside"
+		},
+		{
+			"room": "map:8415",
+			"frame": "",
+			"at": [
+				465.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Canyon"
+		},
+		{
+			"room": "map:8416",
+			"frame": "",
+			"at": [
+				466.0,
+				-62.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Mountain Ridge",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8436",
+			"frame": "",
+			"at": [
+				463.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Part of the Broken Trail"
+		},
+		{
+			"room": "map:8437",
+			"frame": "",
+			"at": [
+				462.0,
+				-51.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail at a Cave",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8438",
+			"frame": "",
+			"at": [
+				462.0,
+				-50.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Dark Dry Cave",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8440",
+			"frame": "",
+			"at": [
+				461.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Broken Trail"
+		},
+		{
+			"room": "map:8441",
+			"frame": "",
+			"at": [
+				460.0,
+				-51.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Broken Trail",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8442",
+			"frame": "",
+			"at": [
+				460.0,
+				-50.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Broken Trail",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8459",
+			"frame": "",
+			"at": [
+				450.0,
+				-49.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8462",
+			"frame": "",
+			"at": [
+				450.0,
+				-50.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8463",
+			"frame": "",
+			"at": [
+				458.5,
+				-52.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Deep Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				2.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8464",
+			"frame": "",
+			"at": [
+				459.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Side of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8466",
+			"frame": "",
+			"at": [
+				458.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Perilous Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8467",
+			"frame": "",
+			"at": [
+				457.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bottom of the Waterfall (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8468",
+			"frame": "",
+			"at": [
+				455.0,
+				-52.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Under the Waterfall",
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				455.0,
+				-54.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:8469",
+			"frame": "",
+			"at": [
+				455.0,
+				-52.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Above a Waterfall (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8470",
+			"frame": "",
+			"at": [
+				454.0,
+				-52.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Sparkling Spring (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8471",
+			"frame": "",
+			"at": [
+				454.0,
+				-53.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Tunnel through a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8478",
+			"frame": "",
+			"at": [
+				456.25,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Top of a Mountain",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:8479",
+			"frame": "",
+			"at": [
+				455.75,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountain Ridge",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:8482",
+			"frame": "",
+			"at": [
+				453.0,
+				-50.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Trail",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8483",
+			"frame": "",
+			"at": [
+				453.0,
+				-51.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Small Crossing",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8484",
+			"frame": "",
+			"at": [
+				453.0,
+				-51.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Narrow Trail",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8485",
+			"frame": "",
+			"at": [
+				453.0,
+				-52.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Dead End",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8486",
+			"frame": "",
+			"at": [
+				452.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): At the Base of a Cliff"
+		},
+		{
+			"room": "map:8487",
+			"frame": "",
+			"at": [
+				452.0,
+				-51.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Mountain Lake",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8488",
+			"frame": "",
+			"at": [
+				451.0,
+				-51.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Mountain Lake",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8489",
+			"frame": "",
+			"at": [
+				450.0,
+				-51.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Mountain Lake",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8490",
+			"frame": "",
+			"at": [
+				450.0,
+				-51.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Beneath the Trail"
+		},
+		{
+			"room": "map:8492",
+			"frame": "",
+			"at": [
+				450.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Small Sidetrail",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:8761",
+			"frame": "",
+			"at": [
+				463.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Small Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8762",
+			"frame": "",
+			"at": [
+				454.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On a Mountainside"
+		},
+		{
+			"room": "map:8763",
+			"frame": "space:filthy-cave-2",
+			"at": [
+				455.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Shallow Cave"
+		},
+		{
+			"room": "map:8764",
+			"frame": "",
+			"at": [
+				452.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Deep Gully"
+		},
+		{
+			"room": "map:8765",
+			"frame": "",
+			"at": [
+				452.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Deep Gully"
+		},
+		{
+			"room": "map:8766",
+			"frame": "",
+			"at": [
+				453.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Deep Gully"
+		},
+		{
+			"room": "map:8767",
+			"frame": "space:filthy-cave-2",
+			"at": [
+				454.0,
+				-56.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave"
+		},
+		{
+			"room": "map:8768",
+			"frame": "space:filthy-cave-2",
+			"at": [
+				454.0,
+				-55.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Prison Cell"
+		},
+		{
+			"room": "map:8769",
+			"frame": "space:filthy-cave-2",
+			"at": [
+				455.0,
+				-56.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave"
+		},
+		{
+			"room": "map:8770",
+			"frame": "space:filthy-cave-2",
+			"at": [
+				456.0,
+				-56.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave"
+		},
+		{
+			"room": "map:8771",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				452.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Inside the Mountain"
+		},
+		{
+			"room": "map:8772",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				452.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Behind the Boulder"
+		},
+		{
+			"room": "map:8773",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				452.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Inside the Mountain"
+		},
+		{
+			"room": "map:8774",
+			"frame": "",
+			"at": [
+				453.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rockfall"
+		},
+		{
+			"room": "map:8775",
+			"frame": "",
+			"at": [
+				453.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): In a Deep Gully"
+		},
+		{
+			"room": "map:17787",
+			"frame": "",
+			"at": [
+				460.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Living Room"
+		},
+		{
+			"room": "map:17788",
+			"frame": "",
+			"at": [
+				461.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Inside the Hut"
+		},
+		{
+			"room": "map:17789",
+			"frame": "",
+			"at": [
+				460.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Kitchen"
+		},
+		{
+			"room": "map:17790",
+			"frame": "",
+			"at": [
+				460.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Sleeping Quarters"
+		},
+		{
+			"room": "map:17900",
+			"frame": "",
+			"at": [
+				463.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bend in the Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:101262",
+			"frame": "",
+			"at": [
+				459.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Slag Pit (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:109561",
+			"frame": "",
+			"at": [
+				460.0,
+				-55.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bend in the Trail (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:111100",
+			"frame": "space:entrance-to-a-cave",
+			"at": [
+				460.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Entrance to a Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:111102",
+			"frame": "space:entrance-to-a-cave",
+			"at": [
+				461.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Inside the Smelly Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:111103",
+			"frame": "space:entrance-to-a-cave",
+			"at": [
+				461.0,
+				-54.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Back of the Smelly Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		}
+	]
+}

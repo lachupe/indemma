@@ -1,0 +1,432 @@
+{
+  "all_items": {
+    "key": "all_items",
+    "url": "https://mumedb.org/items/",
+    "page_count": 17,
+    "listed_count": 1642,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/items/",
+        "listed_count": 100
+      },
+      {
+        "page": 2,
+        "url": "https://mumedb.org/items/?page=2",
+        "listed_count": 100
+      },
+      {
+        "page": 3,
+        "url": "https://mumedb.org/items/?page=3",
+        "listed_count": 100
+      },
+      {
+        "page": 4,
+        "url": "https://mumedb.org/items/?page=4",
+        "listed_count": 100
+      },
+      {
+        "page": 5,
+        "url": "https://mumedb.org/items/?page=5",
+        "listed_count": 100
+      },
+      {
+        "page": 6,
+        "url": "https://mumedb.org/items/?page=6",
+        "listed_count": 100
+      },
+      {
+        "page": 7,
+        "url": "https://mumedb.org/items/?page=7",
+        "listed_count": 100
+      },
+      {
+        "page": 8,
+        "url": "https://mumedb.org/items/?page=8",
+        "listed_count": 100
+      },
+      {
+        "page": 9,
+        "url": "https://mumedb.org/items/?page=9",
+        "listed_count": 100
+      },
+      {
+        "page": 10,
+        "url": "https://mumedb.org/items/?page=10",
+        "listed_count": 100
+      },
+      {
+        "page": 11,
+        "url": "https://mumedb.org/items/?page=11",
+        "listed_count": 100
+      },
+      {
+        "page": 12,
+        "url": "https://mumedb.org/items/?page=12",
+        "listed_count": 100
+      },
+      {
+        "page": 13,
+        "url": "https://mumedb.org/items/?page=13",
+        "listed_count": 100
+      },
+      {
+        "page": 14,
+        "url": "https://mumedb.org/items/?page=14",
+        "listed_count": 100
+      },
+      {
+        "page": 15,
+        "url": "https://mumedb.org/items/?page=15",
+        "listed_count": 100
+      },
+      {
+        "page": 16,
+        "url": "https://mumedb.org/items/?page=16",
+        "listed_count": 100
+      },
+      {
+        "page": 17,
+        "url": "https://mumedb.org/items/?page=17",
+        "listed_count": 42
+      }
+    ]
+  },
+  "weapons_two_handed": {
+    "key": "weapons_two_handed",
+    "url": "https://mumedb.org/weapons/smite/",
+    "page_count": 1,
+    "listed_count": 29,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/smite/",
+        "listed_count": 29
+      }
+    ]
+  },
+  "weapons_swords": {
+    "key": "weapons_swords",
+    "url": "https://mumedb.org/weapons/swords/",
+    "page_count": 1,
+    "listed_count": 30,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/swords/",
+        "listed_count": 30
+      }
+    ]
+  },
+  "weapons_axes": {
+    "key": "weapons_axes",
+    "url": "https://mumedb.org/weapons/axes/",
+    "page_count": 1,
+    "listed_count": 13,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/axes/",
+        "listed_count": 13
+      }
+    ]
+  },
+  "weapons_concussion": {
+    "key": "weapons_concussion",
+    "url": "https://mumedb.org/weapons/concussion/",
+    "page_count": 1,
+    "listed_count": 25,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/concussion/",
+        "listed_count": 25
+      }
+    ]
+  },
+  "weapons_piercing": {
+    "key": "weapons_piercing",
+    "url": "https://mumedb.org/weapons/piercing/",
+    "page_count": 1,
+    "listed_count": 30,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/piercing/",
+        "listed_count": 30
+      }
+    ]
+  },
+  "weapons_spears": {
+    "key": "weapons_spears",
+    "url": "https://mumedb.org/weapons/spears/",
+    "page_count": 1,
+    "listed_count": 14,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/spears/",
+        "listed_count": 14
+      }
+    ]
+  },
+  "weapons_lances": {
+    "key": "weapons_lances",
+    "url": "https://mumedb.org/weapons/lances/",
+    "page_count": 1,
+    "listed_count": 2,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/lances/",
+        "listed_count": 2
+      }
+    ]
+  },
+  "weapons_whips": {
+    "key": "weapons_whips",
+    "url": "https://mumedb.org/weapons/whips/",
+    "page_count": 1,
+    "listed_count": 3,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/whips/",
+        "listed_count": 3
+      }
+    ]
+  },
+  "weapons_shields": {
+    "key": "weapons_shields",
+    "url": "https://mumedb.org/weapons/shields/",
+    "page_count": 1,
+    "listed_count": 39,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/shields/",
+        "listed_count": 39
+      }
+    ]
+  },
+  "weapons_bucklers": {
+    "key": "weapons_bucklers",
+    "url": "https://mumedb.org/weapons/bucklers/",
+    "page_count": 1,
+    "listed_count": 6,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/weapons/bucklers/",
+        "listed_count": 6
+      }
+    ]
+  },
+  "equipment_head": {
+    "key": "equipment_head",
+    "url": "https://mumedb.org/equipment/head/",
+    "page_count": 1,
+    "listed_count": 89,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/head/",
+        "listed_count": 89
+      }
+    ]
+  },
+  "equipment_neck": {
+    "key": "equipment_neck",
+    "url": "https://mumedb.org/equipment/neck/",
+    "page_count": 1,
+    "listed_count": 27,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/neck/",
+        "listed_count": 27
+      }
+    ]
+  },
+  "equipment_chest": {
+    "key": "equipment_chest",
+    "url": "https://mumedb.org/equipment/chest/",
+    "page_count": 1,
+    "listed_count": 106,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/chest/",
+        "listed_count": 106
+      }
+    ]
+  },
+  "equipment_back": {
+    "key": "equipment_back",
+    "url": "https://mumedb.org/equipment/back/",
+    "page_count": 1,
+    "listed_count": 59,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/back/",
+        "listed_count": 59
+      }
+    ]
+  },
+  "equipment_arms": {
+    "key": "equipment_arms",
+    "url": "https://mumedb.org/equipment/arms/",
+    "page_count": 1,
+    "listed_count": 41,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/arms/",
+        "listed_count": 41
+      }
+    ]
+  },
+  "equipment_hands": {
+    "key": "equipment_hands",
+    "url": "https://mumedb.org/equipment/hands/",
+    "page_count": 1,
+    "listed_count": 20,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/hands/",
+        "listed_count": 20
+      }
+    ]
+  },
+  "equipment_legs": {
+    "key": "equipment_legs",
+    "url": "https://mumedb.org/equipment/legs/",
+    "page_count": 1,
+    "listed_count": 83,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/legs/",
+        "listed_count": 83
+      }
+    ]
+  },
+  "equipment_feet": {
+    "key": "equipment_feet",
+    "url": "https://mumedb.org/equipment/feet/",
+    "page_count": 1,
+    "listed_count": 25,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/feet/",
+        "listed_count": 25
+      }
+    ]
+  },
+  "equipment_belt": {
+    "key": "equipment_belt",
+    "url": "https://mumedb.org/equipment/belt/",
+    "page_count": 1,
+    "listed_count": 30,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/equipment/belt/",
+        "listed_count": 30
+      }
+    ]
+  },
+  "items_missing": {
+    "key": "items_missing",
+    "url": "https://mumedb.org/items/missing/",
+    "page_count": 1,
+    "listed_count": 0,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/items/missing/",
+        "listed_count": 0
+      }
+    ]
+  },
+  "all_mobs": {
+    "key": "all_mobs",
+    "url": "https://mumedb.org/mobs/",
+    "page_count": 4,
+    "listed_count": 308,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/mobs/",
+        "listed_count": 100
+      },
+      {
+        "page": 2,
+        "url": "https://mumedb.org/mobs/?page=2",
+        "listed_count": 100
+      },
+      {
+        "page": 3,
+        "url": "https://mumedb.org/mobs/?page=3",
+        "listed_count": 100
+      },
+      {
+        "page": 4,
+        "url": "https://mumedb.org/mobs/?page=4",
+        "listed_count": 8
+      }
+    ]
+  },
+  "mobs_neutral": {
+    "key": "mobs_neutral",
+    "url": "https://mumedb.org/mobs/neutral/",
+    "page_count": 2,
+    "listed_count": 159,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/mobs/neutral/",
+        "listed_count": 100
+      },
+      {
+        "page": 2,
+        "url": "https://mumedb.org/mobs/neutral/?page=2",
+        "listed_count": 59
+      }
+    ]
+  },
+  "mobs_evil": {
+    "key": "mobs_evil",
+    "url": "https://mumedb.org/mobs/evil/",
+    "page_count": 1,
+    "listed_count": 29,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/mobs/evil/",
+        "listed_count": 29
+      }
+    ]
+  },
+  "mobs_good": {
+    "key": "mobs_good",
+    "url": "https://mumedb.org/mobs/good/",
+    "page_count": 2,
+    "listed_count": 120,
+    "pages": [
+      {
+        "page": 1,
+        "url": "https://mumedb.org/mobs/good/",
+        "listed_count": 100
+      },
+      {
+        "page": 2,
+        "url": "https://mumedb.org/mobs/good/?page=2",
+        "listed_count": 20
+      }
+    ]
+  }
+}

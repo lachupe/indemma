@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "in-a-small-encampment-4573720",
+ "space": "space:in-a-small-encampment",
+ "bundle_hash": "7495d87d7cdd",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small palisaded logging camp of the Dunlending foresters, entered from the forest through a large reinforced wooden gate on its north side. Inside is an open yard round a fire, with the chief's hut to the east, a common hut of bunks to the west and a paddock for the draught beasts to the south.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:8163153",
+   "name": "In a Small Encampment",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "surrounded by a tall wooden palisade"
+  },
+  {
+   "key": "mume:16182162",
+   "name": "Inside the Chief's Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This building seems to be more important"
+  },
+  {
+   "key": "mume:7793483",
+   "name": "In a Paddock",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many mounts mill around in this paddock."
+  },
+  {
+   "key": "mume:15698052",
+   "name": "Inside a Common Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Upon entering this austere hut"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a couple of huts on either side",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8163153",
+   "exit": "north",
+   "to": "In Front of a Gate",
+   "what": "a large reinforced wooden gate in the palisade, opening onto muddy forest ground"
+  }
+ ],
+ "doubts": [
+  "The paddock has no sun flag; it is drawn under the open sky from its text and FIELD terrain, and a second look should confirm the sun reaches it.",
+  "The paddock's walls are not described; it is written built as a fenced enclosure inside the palisade, but it could be drawn as open trampled ground with troughs and stacked trunks.",
+  "The camp's exits all carry HIDDEN doors, including the great gate the text calls large and reinforced, while the common hut's own door back east is not hidden; the drawing should still show the gate and the hut doors plainly."
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large clay plate seen from above at an angle, plain background. A whole roast duck with browned skin surrounded by mixed vegetables, carrots and greens. Earthen brown plate.",
+   "category": "other",
+   "colours": [
+    "roast brown",
+    "green",
+    "orange",
+    "earthen brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The plate's material is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "An entire roast duck is here waiting to be eaten. The plate is also filled up with many types of vegetables. It smells and looks delicious. I hope you are hungry since this is a big meal.",
+    "identify": "food",
+    "key": "plate of roast duck",
+    "keywords": [
+     "duck",
+     "roast",
+     "plate"
+    ],
+    "names": [
+     "a plate of roast duck"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A whole roast duck with browned skin on a plate heaped with mixed vegetables. It is a large, fresh meal.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "21432ff18254",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An entire roast duck is here waiting to be eaten.",
+   "shown": "not shown",
+   "size_m": [
+    0.38,
+    0.28,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives an entire roast duck with many vegetables."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-roast-duck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of roast duck"
+ }
+}

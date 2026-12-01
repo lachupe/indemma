@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large plain straight-sided pewter tankard, side view, plain background. Heavy flat base, one thick loop handle on the side, dull grey metal with small dents, cold droplets on the outside, a little white foam at the rim. Simple tavern mug, no lid, no decoration.",
+   "category": "container",
+   "colours": [
+    "dull grey pewter",
+    "pale amber ale",
+    "off-white foam"
+   ],
+   "condition": "used",
+   "culture": "bree-land",
+   "doubts": [
+    "The material is not stated; it could be glazed earthenware or wood instead of pewter."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This is a large, frosty mug. From one side sprouts a sturdy handle.",
+    "flags": [
+     "116 water"
+    ],
+    "identify": "drink container",
+    "key": "pint",
+    "keywords": [
+     "ale",
+     "pint"
+    ],
+    "names": [
+     "a pint"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A large, straight-sided drinking mug with a heavy base and one sturdy loop handle on the side. The outside is dull and beaded with cold, and a little foam of ale shows at the rim. It is a plain tavern piece with some dents and scuffs.",
+   "material": [
+    "pewter"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "441213649e20",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large, frosty mug. From one side sprouts a sturdy handle",
+   "shown": "in hand",
+   "size_m": [
+    0.15,
+    0.13,
+    0.11
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large frosty mug with a sturdy handle, and the keyword ale makes it an inn pint. The material is not stated; pewter is guessed because the mug is frosty."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pint",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pint"
+ }
+}

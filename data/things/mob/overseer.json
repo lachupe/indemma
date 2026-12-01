@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "Stocky dwarf, long dark braided beard, stern face, dark iron circlet, heavy steel mail shirt over a brown leather long coat, hood down on the shoulders, thick boots, large two-handed axe held in both hands, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "two-handed axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "worn steel",
+    "dark iron",
+    "brown leather",
+    "charcoal grey"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "overseer",
+    "names": [
+     "Overseer"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "circlet",
+        "tint": "#4a4a4a"
+       }
+      ],
+      "archetype": "dwarf",
+      "height": 1.3,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+      ],
+      "role": "notable",
+      "title": "Dwarven overseer"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Sometimes (much more often than in Amon Othar ) MDA , always 2H axe, golden and silver nuggets can be mined in one of the rooms in the zone.",
+     "location": "From Wyrdda ford 4n 4e 4n 5w n open turf.",
+     "strategy": "First get the key from under trapdoor s 3e n e d from turf. Then enter turf, kill widow and cavebear. Wait until sunrise and say: “By the might of Aule I command thee to open” It can be said by any race, but you must speak Khuzdul well. Slab opens, enter it and clear all mobs inside (3 pairs of crazed dwarves and 3 pairs of black spiders). Be warned: crazeds hit not only the buffer, but 2.player too, so buffer should have good rescue! Unlock irondoor using engraved key from trapdoor, enter it and kill overseer+another pair of dwarves. Crazeds are not aggressive to dwarves, and overseer isn't aggressive to anyone, so start with crazeds. Get small iron key from overseer's corpse, unlock/open c"
+    }
+   },
+   "look": "A stocky, hard dwarf with a long dark braided beard and a stern face, wearing a dark iron circlet. He is dressed in heavy dwarven mail over a brown leather apron-coat, with a hood thrown back. He holds a great two-handed axe and stands like the master of a mine. The notable Dwarf_Warrior body is kept and given the two-handed axe.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d175cde89d2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "always 2H axe",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His hand-made notable look as a dwarf warrior fits. The wiki says he always loads a two-handed axe and often dwarven mail, so those are added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:overseer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "overseer"
+ }
+}

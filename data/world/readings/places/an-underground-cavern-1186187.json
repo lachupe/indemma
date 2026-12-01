@@ -1,0 +1,109 @@
+{
+ "prompt": "pr-1",
+ "place": "an-underground-cavern-1186187",
+ "space": "space:an-underground-cavern",
+ "bundle_hash": "60abaa7575f8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A muddy hole dug in a hollow of the moors drops the walker down a steep slide, with no way back, into a small lightless natural cavern system of four dark passages full of bats and foul stench. The passages run west and southwest to a bat roost, from which a hidden dirt door leads up to the edge of a forest.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:13036323",
+   "name": "Entrance to the Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "slide down into a hole"
+  },
+  {
+   "key": "mume:10224475",
+   "name": "An Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "you step into a system of caverns"
+  },
+  {
+   "key": "mume:12139398",
+   "name": "An Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "casting flickering shadows on the walls"
+  },
+  {
+   "key": "mume:6238389",
+   "name": "An Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The crudely wrought walls reach out"
+  },
+  {
+   "key": "mume:5172786",
+   "name": "An Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "passages and side tunnels must have eluded"
+  },
+  {
+   "key": "mume:7340121",
+   "name": "An Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "echoing eerily all around you"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13036323",
+   "exit": "down",
+   "to": "mume:10224475",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The fall is steep though"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "slide down into a hole",
+   "you would probably not get up again",
+   "the way behind you is blocked"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13036323",
+   "exit": "north",
+   "to": "Hollow in the Moors",
+   "what": "a muddy hole dug in the floor of the hollow"
+  },
+  {
+   "room": "mume:7340121",
+   "exit": "up",
+   "to": "Edge of Forest",
+   "what": "a hidden dirt trapdoor up into the forest"
+  }
+ ],
+ "doubts": [
+  "The depth of the steep slide from the entrance hole into the cavern is not given; it is written as a storey and should be checked against how far below the moors the cavern lies.",
+  "How far the bat roost lies below the Edge of Forest through its hidden dirt door is not given; the cavern is kept one level under both openings.",
+  "The walls of the passage 'An Underground Cavern' (mume:6238389) are called 'crudely wrought', which could mean hewn by hand; it is written natural because the entrance calls the whole a 'large natural cavern'.",
+  "The entrance hole is dug out of mud by the walker himself; it is written natural as an earthen hole, but could be drawn as a dug pit under the hollow.",
+  "All six rooms are flagged LIT while their text speaks of all-consuming darkness and a torch's feeble light; the drawing should follow the flag only if the darkness is the walker's mood, not the room's light."
+ ]
+}

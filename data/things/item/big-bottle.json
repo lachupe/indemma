@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain big brown bottle with a rounded body, a short narrow neck and a cork stopper, glazed brown stoneware, no decoration, slight scuffs, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dull brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The material is not given and could be brown glass or stoneware; stoneware was chosen."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The bottle itself is plain, just an ordinary brown container. From inside the bottle, whether empty or full, comes the aroma of a stout fermented beverage. The tales of Dwarven ale say that it is a strong brew, and from the smell you can only agree.",
+    "flags": [
+     "96 water"
+    ],
+    "identify": "drink container",
+    "key": "big bottle",
+    "keywords": [
+     "bottle",
+     "dwarven"
+    ],
+    "names": [
+     "a big bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain, ordinary brown bottle with a rounded body, a short neck and a stopper. It has no decoration. The smell of dwarven ale clings to it.",
+   "material": [
+    "stoneware",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bfb1d0858f6f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bottle itself is plain, just an ordinary brown container",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.13,
+    0.13
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a plain, ordinary brown container smelling of dwarven ale, and its keyword is dwarven, so it is shown as a simple stout bottle."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:big-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "big bottle"
+ }
+}

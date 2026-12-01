@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "smelly-cavern-3233700",
+ "space": "space:smelly-cavern",
+ "bundle_hash": "1a2162d4182e",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll cave system under the grasslands at the spurs of the Misty Mountains, entered down a hole hidden under mud-covered branches into a reeking cavern with a garbage heap. South lies a damp cavern enlarged by crude hands, with a muddy nursery den of infant trolls and, behind a heavy door, a dripping prison cell to the east and north, and behind another door to the south a dug-out sleeping lair with a second way up to a ridge in the plains.",
+ "kind": "troll cave",
+ "rooms": [
+  {
+   "key": "mume:13699900",
+   "name": "Smelly Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "lichen is suspended from the ceiling"
+  },
+  {
+   "key": "mume:6245361",
+   "name": "Damp Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "enlarged by crude hands"
+  },
+  {
+   "key": "mume:15958898",
+   "name": "Muddy Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this part of the cave"
+  },
+  {
+   "key": "mume:2154654",
+   "name": "Troll Lair",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small cavern has been dug out"
+  },
+  {
+   "key": "mume:10891215",
+   "name": "Damp Prison Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cold water drips from the roof"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The cavern\nopens up to the south.",
+   "A moist cavern extends under the spurs"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13699900",
+   "exit": "up",
+   "to": "Sparse Grasslands",
+   "what": "a hole in the ground hidden under a pile of mud-covered branches, a door"
+  },
+  {
+   "room": "mume:2154654",
+   "exit": "up",
+   "to": "Ridge in the Plains",
+   "what": "a way up through a door to the top of a ridge in the plains"
+  }
+ ],
+ "doubts": [
+  "The Smelly Cavern and the Muddy Den give no word on whether they were dug; they are written natural while their neighbours were enlarged or dug by crude hands, so the drawing may as well treat the whole system as rough-hewn.",
+  "The Damp Prison Cell is called a room with a roof and a heavy door, but nothing says whether it was cut or is natural; it is written hewn by its troll-dug neighbours.",
+  "The Troll Lair's way up comes out on a ridge that stands higher than the lowlands round it, so the lair may lie deeper below its opening than the Smelly Cavern lies below the grasslands; both depths are left open.",
+  "The Muddy Den's mud is said to leak from under the heavy door to the north, which may mean the prison cell lies slightly higher; no step is given."
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "lightly-wooded-hills-16243374",
+ "space": "space:lightly-wooded-hills",
+ "bundle_hash": "efa897c608b8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A stretch of lightly wooded hills of low, isolated trees, crossed from all four sides, where one tall oak rises above the rest. A walker can climb the oak into its thick, walkable branches, where a tree-snake lives and the leaves hide the land below; the only way on from there is back down.",
+ "kind": "tree perch",
+ "rooms": [
+  {
+   "key": "mume:3288891",
+   "name": "Lightly-wooded Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Hundreds of trees stand on these hills"
+  },
+  {
+   "key": "mume:11384086",
+   "name": "Tall Oak",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Thick branches spread out in every direction"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3288891",
+   "exit": "up",
+   "to": "mume:11384086",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "tall oak rising above thirty feet"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "tall oak rising above thirty feet",
+   "Thick branches spread out in every direction",
+   "flag:CLIMB"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3288891",
+   "exit": "north",
+   "to": "Tree-covered Hills",
+   "what": "open wooded hills, trees thickening to the south"
+  },
+  {
+   "room": "mume:3288891",
+   "exit": "east",
+   "to": "Green Hills",
+   "what": "open rolling grassy hills"
+  },
+  {
+   "room": "mume:3288891",
+   "exit": "south",
+   "to": "Broken Trees",
+   "what": "open storm-felled hilltop"
+  },
+  {
+   "room": "mume:3288891",
+   "exit": "west",
+   "to": "Rolling Green Hills",
+   "what": "open grassy ridged hills"
+  }
+ ],
+ "doubts": [
+  "The text gives the oak's height (above thirty feet) but not how high its walkable branches are, so the rise of the climb is written storey and the perch's height should be chosen for play.",
+  "Neither room has a sun flag and the oak's leaves block any view, so whether the Tall Oak counts as under the open sky or under a canopy should be checked; it is written outdoor_level on its branches.",
+  "MMapper draws the Tall Oak one cell to the north-west of its foot, but a tree is climbed straight up, so the drawing should put it over the Lightly-wooded Hills room, not beside it."
+ ]
+}

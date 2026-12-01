@@ -1,0 +1,15 @@
+# Python test modules that python_unittests (tests/run_all.sh) skips: they run only when named, or when their tool
+# changes (tools/pick_tests.py --python-modules, the quick gate, picks them by the tool they name). One module per line.
+# Added 2026-10-21 (the user, cutting the suite's time and upkeep).
+# Run one: tests/run_all.sh test_pandora_place.py
+#      or: python3 -m unittest discover -s tests -p test_pandora_place.py
+test_pandora_match.py
+test_pandora_place.py
+test_cloud_moria_ways.py
+test_cloud_place_parts.py
+test_place_reading.py
+test_quick_gate.py
+test_godot_slot.py
+test_place_by_hand.py
+test_pick_tests.py
+test_landing.py

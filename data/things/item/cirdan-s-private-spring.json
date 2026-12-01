@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide natural rock pool of clear blue-green water, partly lined with pale white marble slabs around its edge, rough grey natural stone elsewhere, three-quarter view, plain background",
+   "category": "other",
+   "colours": [
+    "pale white",
+    "grey",
+    "blue-green"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "As a room fixture it may need no model at all."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This is a natural spring. To make it more comfortable, it has been partially lined with marble. It is quite large and can easily fit several elves. Cirdan spends a great deal of time relaxing in these waters. Since the water in the spring runs fairly quickly, relaxing in this bath is quite soothing.",
+    "flags": [
+     "Enchanted",
+     "Blessed",
+     "Unsellable"
+    ],
+    "identify": "drink container",
+    "key": "cirdan's private spring",
+    "keywords": [
+     "spring",
+     "bath"
+    ],
+    "names": [
+     "Cirdan's private spring"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "A large natural pool of running water, partly lined with pale marble slabs along its edges. It is wide enough for several people to bathe in.",
+   "material": [
+    "stone",
+    "water"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b208c722a60c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "partially lined with marble",
+   "shown": "not shown",
+   "size_m": [
+    3.0,
+    2.0,
+    0.8
+   ],
+   "v": "iw-1",
+   "why": "This is a fixed drink container in a room, not a carried item. The text describes a large natural spring partly lined with marble."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cirdan-s-private-spring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cirdan's private spring"
+ }
+}

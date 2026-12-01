@@ -1,0 +1,343 @@
+{
+	"name": "grey-havens",
+	"who": "the user, 2026-10-03",
+	"queries": [
+		{
+			"frame": "space:the-grey-havens",
+			"box": [
+				15.0,
+				-95.0,
+				52.0,
+				-68.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:1692",
+			"frame": "space:the-grey-havens",
+			"at": [
+				44.25,
+				-90.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.55: the Guard's Mess Hall, south of Main Road (1632), in the free cell directly south of the road, its east half; MMapper drew it two cells south, at 44,-91"
+		},
+		{
+			"room": "map:1693",
+			"frame": "space:the-grey-havens",
+			"at": [
+				43.75,
+				-90.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.55: the Guard's Quarters, west of the Mess Hall (1692), in the west half of the same cell"
+		},
+		{
+			"room": "map:1701",
+			"frame": "space:the-grey-havens",
+			"at": [
+				41.0,
+				-82.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.56: the Spicy Swordfish House keeps the north half of its cell; its Inner Room south of it takes the south half (the cell south is Faldor's Fine Weapons)"
+		},
+		{
+			"room": "map:1702",
+			"frame": "space:the-grey-havens",
+			"at": [
+				41.0,
+				-83.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.56: the Inner Room, the Spicy Swordfish House's (1701) only room beyond, squeezed into the house's cell on its south side; MMapper drew it at 38,-81"
+		},
+		{
+			"room": "map:1739",
+			"frame": "space:the-grey-havens",
+			"at": [
+				26.25,
+				-80.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.58: the Fishing Yard, entered from the Fish Quay (1723) east of it, in the east half of its cell, on the quay's side; the Stable Yard and the Stables share the cell on the street's side"
+		},
+		{
+			"room": "map:104482",
+			"frame": "space:the-grey-havens",
+			"at": [
+				25.75,
+				-79.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.58: the Stable Yard, east of Lhun Street (104481), in the cell east of the street beside the Fishing Yard, its north-west quarter on the street's side; MMapper drew it at 29,-82"
+		},
+		{
+			"room": "map:104483",
+			"frame": "space:the-grey-havens",
+			"at": [
+				25.75,
+				-80.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.58: the Stables, south of the Stable Yard (104482), in the south-west quarter of the same cell; MMapper drew them at 29,-83"
+		},
+		{
+			"room": "map:1699",
+			"frame": "space:elven-village",
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "FIX.53: the Elven Village room, two cells wide in the village's own frame, east over the column of the Small but Elegant Home, so that it stands at the miniature's east edge facing Small Cobblestone Street (1616), its way in"
+		},
+		{
+			"room": "map:1762",
+			"frame": "space:the-grey-havens",
+			"at": [
+				21.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "FIX.59: the Laboratory, west of Armazac's Entrance (1761), one cell east into the empty 21,-76, so the way west no longer jumps a cell"
+		},
+		{
+			"room": "map:1777",
+			"frame": "space:the-grey-havens",
+			"at": [
+				21.0,
+				-76.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.59: Armazac's Home Sweet Home, south of the Laboratory (1762), one cell east into 21,-77, its north half against the Laboratory"
+		},
+		{
+			"room": "map:1776",
+			"frame": "space:the-grey-havens",
+			"at": [
+				21.0,
+				-77.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half"
+		}
+	],
+	"spaces": {
+		"space:elven-village": {
+			"name": "Elven Village",
+			"rooms": [
+				"map:1699",
+				"map:1698",
+				"map:108327",
+				"map:108329",
+				"map:108330",
+				"map:108331",
+				"map:108332",
+				"map:119421",
+				"map:119422",
+				"map:119844",
+				"map:119845"
+			],
+			"display": "miniature",
+			"evidence": "FIX.53: the Grey Havens' Elven Village, 11 rooms entered west from Small Cobblestone Street (1616), which MMapper drew at 41,-78 away from the street: one miniature on the street's west side, scaled to fit, with Hvezdicka's Hideout over the Old Statue it is up from (FIX.52)",
+			"front": "map:1616 west"
+		},
+		"space:hvezdicka-s-hideout": {
+			"state": "rejected",
+			"evidence": "FIX.53: Hvezdicka's Hideout is a room of the Elven Village's one miniature, over the Old Statue: the rules' space of it alone rejected"
+		},
+		"stack:map:1611": {
+			"name": "Rampart Road",
+			"rooms": [
+				"map:1611",
+				"map:1710"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: Atop the City Wall (MMapper: 48,-82) straight over Rampart Road (1611, 47,-82) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the street is drawn unchanged",
+			"front": "map:1610 north"
+		},
+		"stack:map:1642": {
+			"name": "Valinor Street",
+			"rooms": [
+				"map:1642",
+				"map:1703"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Watchtower (MMapper: 40,-90) straight over Valinor Street (1642, 40,-89) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the street is drawn unchanged",
+			"front": "map:1641 west"
+		},
+		"space:seagull-inn-2": {
+			"name": "Seagull Inn",
+			"rooms": [
+				"map:1672",
+				"map:1675"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Seagull Inn (1672, 39,-87) with its Reception (MMapper: 38,-87) straight over it, a house in place as the Fishnet Inn (119497) with its Fishnet Reception (1768), the look the user named for every up and down in the city",
+			"front": "map:1669 west"
+		},
+		"space:grand-library-2": {
+			"name": "Grand Library",
+			"rooms": [
+				"map:1748",
+				"map:1749"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Grand Library (1748, 27,-75) with the Map Room (MMapper: 27,-74) straight over it, a house in place as the Fishnet Inn with its Reception",
+			"front": "map:1747 north"
+		},
+		"space:post-office-2": {
+			"name": "Post Office",
+			"rooms": [
+				"map:1751",
+				"map:1750"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Post Office (1751, 26,-75) with On Top of the City Wall (MMapper: 26,-74) straight over it, a house in place as the Fishnet Inn with its Reception",
+			"front": "map:104476 east"
+		},
+		"space:guild-of-the-arcane-2": {
+			"name": "Guild of the Arcane",
+			"rooms": [
+				"map:1736",
+				"map:17876"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Guild of the Arcane (1736, 24,-79) with the Magicians' Meeting Room (MMapper: 23,-79) straight over it, a house in place as the Fishnet Inn with its Reception",
+			"front": "map:104480 west"
+		},
+		"space:guild-of-the-arcane": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Magicians' Meeting Room stood alone over the Guild of the Arcane's stairwell, off its middle; it is a room of the guild's house in place (stack:map:1736): the rules' space rejected"
+		},
+		"space:guard-s-mess-hall": {
+			"state": "rejected",
+			"evidence": "FIX.55: the Guard's Mess Hall (1692) and Quarters (1693) are placed by hand in the halves of the free cell south of Main Road, in the town's frame; the rules' house of the two (from found.json's refresh, fit at half scale) took them out of it: rejected"
+		},
+		"space:the-spicy-swordfish-house": {
+			"state": "rejected",
+			"evidence": "FIX.56: the Spicy Swordfish House (1701) and its Inner Room (1702) are placed by hand in the halves of the house's cell, in the town's frame; the rules' house of the two (from found.json's refresh, fit at a third scale) took them out of it: rejected"
+		},
+		"space:laboratory": {
+			"state": "rejected",
+			"evidence": "FIX.59: the Laboratory (1762) and Armazac's Home Sweet Home (1777) are placed by hand in the town's frame, west of Armazac's Entrance; the rules' house round them took them out of it: rejected"
+		},
+		"space:a-grand-foyer": {
+			"state": "rejected",
+			"evidence": "FIX.59: A Luxurious Pipeweed Lounge (1776) is placed by hand in the south half of its cell in the town's frame, north of A Grand Foyer; the rules' house round it and the Foyer took it out of it: rejected"
+		},
+		"space:osse-s-temple-2": {
+			"name": "Osse's Temple",
+			"rooms": [
+				"map:1773",
+				"map:17877"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: Osse's Temple (1773, 28,-76) with the Acolytes' Sanctuary (MMapper: 29,-76) straight over it, a house in place as the Fishnet Inn with its Reception",
+			"front": "map:1747 east"
+		},
+		"space:osse-s-temple": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Acolytes' Sanctuary stood alone over Osse's Temple's stairwell, off its middle; it is a room of the temple's house in place (stack:map:1773): the rules' space rejected"
+		},
+		"space:a-book-lined-study-2": {
+			"name": "A Book Lined Study",
+			"rooms": [
+				"map:1765",
+				"map:17836"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 and FIX.59: A Book Lined Study (1765, 21,-80) with the Crystal Chamber (MMapper: 20,-80) straight over it, a house in place as the Fishnet Inn with its Reception; the user said under it, but the map has the chamber as the study's way up (17836 down to 1765), so it stands over the study",
+			"front": "map:1764 south"
+		},
+		"space:a-large-foyer-2": {
+			"name": "A Large Foyer",
+			"rooms": [
+				"map:1649",
+				"map:1704",
+				"map:17870"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: A Large Foyer (1649, 37,-90) with A Cluttered Observatory (MMapper: 38,-90) straight over it and A Vaulted Chamber of Stone (MMapper: 36,-90) straight under it, a house in place as the Fishnet Inn with its Reception",
+			"front": "map:1645 south"
+		},
+		"space:musical-garden": {
+			"name": "Musical Garden",
+			"rooms": [
+				"map:101437",
+				"map:101439"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52: the Tree Balcony (MMapper: 41,-92) straight over the Musical Garden (101437, 41,-91) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the garden is drawn unchanged",
+			"front": "map:119419 east"
+		}
+	},
+	"watch": [
+		1647.0,
+		1648.0,
+		1705.0,
+		1706.0,
+		1616.0,
+		1632.0,
+		1669.0,
+		1747.0,
+		104476.0,
+		104480.0,
+		1764.0,
+		1645.0,
+		1732.0,
+		1761.0,
+		1763.0,
+		1723.0,
+		104481.0,
+		1609.0,
+		1610.0,
+		1641.0,
+		1607.0,
+		1615.0,
+		17219.0,
+		1697.0,
+		1638.0,
+		1663.0,
+		119419.0,
+		119497.0,
+		1768.0
+	]
+}

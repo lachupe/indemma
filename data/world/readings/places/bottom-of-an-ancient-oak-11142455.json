@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "bottom-of-an-ancient-oak-11142455",
+ "space": "space:bottom-of-an-ancient-oak",
+ "bundle_hash": "45b9e7f2dd80",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A lone, centuries-old oak stands on a flat, grassy patch amid the bushy plains near Lorien, with rose bushes, flowers and rotting stumps round its foot. A walker climbs straight up the trunk into its crown, where the sturdy branches form a natural platform and lookout over the surrounding land.",
+ "kind": "tree",
+ "rooms": [
+  {
+   "key": "mume:5678163",
+   "name": "Bottom of an Ancient Oak",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "On the grassy, flat area"
+  },
+  {
+   "key": "mume:4399727",
+   "name": "Crown of an Ancient Oak",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The top of the high oak"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5678163",
+   "exit": "up",
+   "to": "mume:4399727",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The top of the high oak"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The top of the high oak",
+   "a huge, several hundred years old oak",
+   "they form a\nnatural platform"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5678163",
+   "exit": "north",
+   "to": "Field of Hawthorns",
+   "what": "a door (DELAYED) out onto the hawthorn field"
+  },
+  {
+   "room": "mume:5678163",
+   "exit": "east",
+   "to": "Depressed Land",
+   "what": "open grass running on east"
+  },
+  {
+   "room": "mume:5678163",
+   "exit": "south",
+   "to": "Grassy Prairie",
+   "what": "open grass running on south"
+  },
+  {
+   "room": "mume:5678163",
+   "exit": "west",
+   "to": "Bushy Plains",
+   "what": "open ground into the bushy plains"
+  }
+ ],
+ "doubts": [
+  "The crown has no sun flag and its leafage gives shadow 'from spring to fall'; it is read as open sky on a perch in the branches, but a second look should check whether the sun reaches it in-game.",
+  "The climb is a 'high oak' of several hundred years; rise is written storey, but it may deserve deep, which the text does not measure.",
+  "The north exit onto Field of Hawthorns is flagged DOOR (DELAYED) though nothing in either text names a door or gate on open plains; check what the door is (perhaps a hedge or thicket).",
+  "The mapper gives the crown terrain FOREST and the foot FIELD; the place is one tree on open ground, so the crown should be drawn as branches of the oak, not as a wood."
+ ]
+}

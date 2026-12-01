@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A small plump songbird, side view, perched upright, soft grey back, head and wings, rust orange-red breast and belly, short dark beak, dark eyes, thin legs, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "sing",
+    "hop"
+   ],
+   "colours": [
+    "dove grey",
+    "rust orange-red",
+    "dark slate",
+    "off-white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "line:a grey bird with a bright orange-red belly sits here, singing a melodic tune",
+    "names": [],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A grey bird with a bright orange-red belly sits here, singing a melodic tune."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small plump songbird with a soft grey back, wings and head, and an orange-red breast and belly. It has a short dark beak and dark eyes. It perches upright, singing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dc7c80c60522",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey bird with a bright orange-red belly sits here, singing a melodic tune.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A small grey songbird with an orange-red breast is nothing like the eagle used now. The bright belly is kept a little muted for the client's palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-grey-bird-with-a-bright-orange-red-belly-sits-here-singing-a-melodic-tune",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a grey bird with a bright orange-red belly sits here, singing a melodic tune"
+ }
+}

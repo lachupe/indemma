@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "implied",
+   "brief": "Side view, plain background. A low dense clump of rank weeds, broad dock leaves, thistles, coarse grass and long thin curling tendril stems reaching outward, rooted in a mound of dark earth, olive and straw brown. Low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_whip"
+   ],
+   "colours": [
+    "dull olive",
+    "faded yellow-green",
+    "dry straw brown",
+    "dark earth"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "patch of weeds",
+    "names": [
+     "A patch of weeds"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "The patch of weeds here shifts strangely in the breeze."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A low, dense clump of rank weeds: thistle, dock and coarse grass with long, thin stems that curl and twitch against the wind. It is rooted in place and lashes out with tangling stems.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e1aeedfa65a9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The patch of weeds here shifts strangely in the breeze.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a bush silhouette. The text makes it a weed patch that moves against the breeze, so it needs its own animated plant model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:patch-of-weeds",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "patch of weeds"
+ }
+}

@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.993"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "41a81a747e470bb4a60474f252a26c73"
+requested_at: "2026-11-18T22:05:44Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.993 — i think we need special models for this towers. there are a few around this place
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "115505",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "115505"
+  },
+  "created_at": "2026-11-18T22:05:44Z",
+  "description": "i think we need special models for this towers. there are a few around this place",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "41a81a747e470bb4a60474f252a26c73",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          515,
+          -166
+        ],
+        "frame": "space:trail-in-the-camp",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:trail-in-the-camp",
+        "position": [
+          515,
+          -166,
+          0
+        ]
+      },
+      "key": "mume:10551803",
+      "map_id": "115505",
+      "mmapper_cell": [
+        515,
+        -166,
+        0
+      ],
+      "name": "Under a Guard Tower"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-18T22:05:49.306Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

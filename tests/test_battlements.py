@@ -1,0 +1,85 @@
+"""Battlements (FEAT.322; bake/battlements.py, side_kits.parapet()/run()): a wall walk's or a tower top's closed sides, on synthetic frames. Rules any
+correct map satisfies: a battlement room's sides are never room high, its outer side is a merlon run that covers the side, its inner side over the
+yard a knee-high kerb, a face the edge bake left without facts is closed all the same, and a room the rule does not name is left as it was.
+
+    python3 -m unittest tests.test_battlements
+"""
+import unittest
+
+import numpy as np
+
+from bake import battlements as bl
+from bake import coarse_bodies as cb
+from bake import side_compose as sc
+from bake import side_kits as sk
+from bake import side_pieces as sp
+from tests.test_side_kits import closed, covered, ground_of, stone
+
+
+def row(x, y, storey, sky):
+    """A frame row (side_frames.ROW): west, south, width, height, storey, floor, scale, walls, sky, terrain."""
+    return [x - 0.5, y - 0.5, 1.0, 1.0, storey, 0.0, 1.0, "kkkk", sky, "ROAD", "", ""]
+
+
+def fort(name="Southern Battlements", storey=2, sky="open", yard="Old Courtyard", facts=True):
+    """A walk w over a yard y north of it and a hall h south of it (both on storey 0); w's north and south sides closed, nobody across."""
+    rows = {"w": row(0, 0, storey, sky), "y": row(0, 1, 0, "open"), "h": row(0, -1, 0, "roofed")}
+    facts_of = {"y": yard, "h": "The Great Hall", "w": name}
+    rooms = {"w": {"x": 0, "y": 0, "z": 0, "terrain": "ROAD", "region": "r", "floor": 10.0, "text": "", "name": name}}
+    walk = stone(kit="mannish_ruined", roofed=sky != "open") if facts else None
+    edges = [closed(r, s, **({"kit_a": walk} if walk else {})) for r, s in (("w", "north"), ("w", "south"))]
+    world = dict(cb.make_world(rooms), plates={}, frame_rows=rows, frame_facts={k: {"name": v} for k, v in facts_of.items()})
+    return world, edges
+
+
+def laid(world, edges):
+    composed = sc.compose(world, edges)
+    doc = {"sides": composed["sides"], "runs": composed["runs"]}
+    flat = ground_of(lambda X, Y: np.full(X.shape, 10.0))
+    return sp.verify(sp.run(world, edges, doc, flat), world, edges, doc, flat)
+
+
+class Rule(unittest.TestCase):
+    def test_the_side_over_the_yard_is_a_kerb_every_other_a_run(self):
+        world, edges = fort()
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.KERB, bl.RUN])
+
+    def test_a_room_the_rule_does_not_name_is_read_as_it_is(self):
+        for world, edges in (fort(name="Old Road"), fort(storey=0), fort(sky="roofed")):
+            for e in edges:
+                self.assertIs(bl.with_facts(world, e), e)
+
+    def test_a_lower_room_not_named_as_the_places_inside_is_outside(self):
+        world, edges = fort(yard="Before the Gates")
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, bl.RUN])
+
+
+class Laid(unittest.TestCase):
+    def check(self, world, edges):
+        result = laid(world, edges)
+        north, south = result["pieces"].get("w:north|") or [], result["pieces"].get("w:south|") or []
+        self.assertTrue(north and south, "a battlement side left open")
+        for p in north + south:
+            self.assertLessEqual(p.h, bl.MOST + sk.PARAPET_SINK, p.mesh)          # never room high
+        self.assertTrue(all(p.h <= bl.KERB_LOW + sk.PARAPET_SINK + 1e-6 for p in north))       # the kerb over the yard
+        self.assertTrue(all(p.role == sk.KIT and p.mesh.startswith("kit:") for p in south))      # the merlon run outside
+        self.assertLess(covered(south, cb.CELL), 0.05)                                    # corner to corner
+        for rule in ("T0", "T1", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_a_walk_with_kit_facts_gets_its_run_and_kerb(self):
+        self.check(*fort())
+
+    def test_a_walk_the_edge_bake_left_without_facts_is_closed_too(self):
+        self.check(*fort(name="Crumbling Battlement", facts=False))
+
+    def test_every_run_model_is_installed(self):
+        import os
+        for file, high, depth in bl.PIECES.values():
+            self.assertTrue(os.path.exists(os.path.join(sk.HERE, "assets", sk.WALLKITS + file + ".glb")), file)
+            self.assertLessEqual(high, bl.MOST)
+            self.assertIn(sk.WALLKITS + file, sk.PROPS)
+
+
+if __name__ == "__main__":
+    unittest.main()

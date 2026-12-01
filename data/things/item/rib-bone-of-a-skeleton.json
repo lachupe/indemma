@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long curved rib bone lying flat in side view, thin flattened shaft tapering to a sharp point at one end, slightly knobbed at the other, dry porous dull ivory surface with grey-brown stains, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "dull ivory",
+    "grey-brown",
+    "pale yellow"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The rib-bone is dry and well preserved, as magic was holding it together until\nrecently. It is sharp-pointed and can be used as a weapon, but a rather\nineffective one. Being the bone of a formerly undead skeleton, a sombre aura\nfences it, as if it was already partially in the world of the Shadows.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "rib-bone of a skeleton",
+    "keywords": [
+     "bone",
+     "rib",
+     "rib-bone"
+    ],
+    "names": [
+     "a rib-bone of a skeleton"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 19
+   },
+   "kit": "stab",
+   "look": "A single long, curved human rib bone, dry and whole, narrowing to a sharp point at one end and slightly knobbed at the other. The surface is dull, porous and stained. The sombre aura is left to the client's effects.",
+   "material": [
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a89da93706ce",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is sharp-pointed and can be used as a weapon",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.04,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text calls it sharp-pointed and usable as a weapon, but a bone is not a blade, so the stab kit does not show it well. Its aura is a magic effect, so the client adds it and the model does not. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rib-bone-of-a-skeleton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rib-bone of a skeleton"
+ }
+}

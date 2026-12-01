@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A full-length long-sleeved robe laid flat, front view, plain background. Smooth dark grey cloth with a narrow band of fine thin script stitched along the hem, the neckline and the cuffs, and a few large embroidered angular symbols in pale grey thread across the chest. Embroidery is not glowing.",
+   "category": "clothing",
+   "colours": [
+    "dark slate grey",
+    "pale grey",
+    "faded blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth's colour and its 'strange material' are not described; the dark grey is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The robe is made from a strange material, which keeps you neither too warm nor too cold. Along its borders and its cuffs, a spidery writing can be seen. Along the back and front strange runes are embroidered, crafted to help protect the wearer against hostile sorcery.",
+    "flags": [
+     "Magic",
+     "+Spell defense"
+    ],
+    "identify": "clothing",
+    "key": "enruned robe",
+    "keywords": [
+     "robe",
+     "enruned"
+    ],
+    "names": [
+     "an enruned robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A full-length, long-sleeved robe of an odd, smooth cloth. Its borders and cuffs carry a band of fine, spidery script. Larger embroidered runes are worked across the front and back. It is new and unworn.",
+   "material": [
+    "cloth",
+    "thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88aac62818a6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Along the back and front strange runes are embroidered",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a robe with spidery writing on its borders and cuffs and runes embroidered on the back and front. It is clothing with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:enruned-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "enruned robe"
+ }
+}

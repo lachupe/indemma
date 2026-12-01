@@ -1,0 +1,716 @@
+{
+	"_comment": [
+		"FEAT.110 review, 2026-10-25. The user: 'remove models like this from prominent positions. Keep a list to replace them almost asap.' (a screenshot of Man_Warrior_Female_Meshy on Janice the guide).",
+		"The parked Meshy player bodies are one class: 2,900-3,300 triangles each (the Tripo player bodies: 10,000-20,600), the Quaternius stand-ins flat-shaded (70-80% of their area on flat facets). Each pin they had on a named NPC (cff14daf2) is removed; the NPC is back to what it had before. These are the NPCs that wait for a new body.",
+		"'replacement' is the NPC's look brief (data/things/mob/<npc>.json, briefs[0]) written from its MUME description; it is the prompt to start a Tripo model from. 'old_body' is now in data/races.json parked_unused ('crude low-poly: replace'), except where 'still_used' says otherwise.",
+		"Not changed, same class, listed for the next round: 'also_crude' below."
+	],
+	"npcs": [
+		{
+			"npc": "Aldereon",
+			"mobs_key": "aldereon",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Pale skin, long straight very dark hair, fine grave face with sad eyes. He wears a plain clean white linen tunic to the knee, pale grey hose and soft grey boots, with a plain dull gold bracelet on his wrist and a simple ring. No weapon. Sober, unadorned.",
+			"carries": [],
+			"colours": [
+				"clean white linen",
+				"near-black hair",
+				"pale skin",
+				"dull gold",
+				"soft grey"
+			],
+			"brief_from": "data/things/mob/aldereon.json"
+		},
+		{
+			"npc": "Amanrandil",
+			"mobs_key": "amanrandil",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Long dark hair and a calm face. He wears a long grey-blue wool robe, a darker grey cloak and soft boots. Plain and sober.",
+			"carries": [],
+			"colours": [
+				"sea grey",
+				"slate blue",
+				"undyed linen",
+				"dark hair brown"
+			],
+			"brief_from": "data/things/mob/amanrandil.json"
+		},
+		{
+			"npc": "Amanrandil the High Daedeltir",
+			"mobs_key": "amanrandil the high daedeltir",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Long dark hair under a thin plain grey metal circlet, with a calm still face. He wears a long pale grey and white robe with a slate-blue mantle from the shoulders and a simple cloth belt. Hands loosely joined. Sober, no jewels.",
+			"carries": [],
+			"colours": [
+				"pale grey",
+				"white linen",
+				"slate blue",
+				"worn silver"
+			],
+			"brief_from": "data/things/mob/amanrandil-the-high-daedeltir.json"
+		},
+		{
+			"npc": "Anarwen",
+			"mobs_key": "anarwen",
+			"race": "elf",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A slender woman with pointed ears standing in A-pose, full body, on a plain background. Long dark hair and a calm face. She wears a fitted grey-green gown, a darker moss-green cloak and soft brown boots. Plain, sober, no jewels.",
+			"carries": [],
+			"colours": [
+				"grey green",
+				"moss green",
+				"undyed linen",
+				"dark brown"
+			],
+			"brief_from": "data/things/mob/anarwen.json"
+		},
+		{
+			"npc": "Bathmhurz the Ancient",
+			"mobs_key": "bathmhurz the ancient",
+			"race": "troll",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Full body, side view, plain background. A huge ancient troll, stooped, long-armed, with cracked grey stony skin flecked with pale green lichen, a heavy brow, small dull eyes and thick knuckled hands. Ragged dark hide loincloth. Low-poly, muted earthy colours.",
+			"carries": [],
+			"colours": [
+				"stone grey",
+				"lichen green",
+				"dark hide brown",
+				"dull ochre"
+			],
+			"brief_from": "data/things/mob/bathmhurz-the-ancient.json"
+		},
+		{
+			"npc": "Bulag",
+			"mobs_key": "bulag",
+			"race": "orc",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A squat hunched humanoid creature with sallow grey-green skin, long arms, a flat face with small fangs and greasy black hair, wearing a crude black iron cap, a dark hide jerkin over ragged cloth and wrapped leather feet, holding a notched black iron curved blade, full body, neutral A-pose, plain background, low-poly",
+			"carries": [
+				"notched iron scimitar"
+			],
+			"colours": [
+				"sallow grey-green",
+				"black iron",
+				"dark hide brown",
+				"soot black"
+			],
+			"brief_from": "data/things/mob/bulag.json"
+		},
+		{
+			"npc": "Celebrindal",
+			"mobs_key": "celebrindal",
+			"race": "elf",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb",
+			"now": "its earlier hand entry (archetype only)",
+			"replacement": "A tall slender elf woman, full body, neutral A-pose. Long pale gold hair, calm grey-eyed face, long silver-grey gown, soft green-gold mantle over the shoulders, no jewels. Low-poly, plain background.",
+			"carries": [],
+			"colours": [
+				"silver grey",
+				"pale gold",
+				"soft leaf green",
+				"ivory"
+			],
+			"brief_from": "data/things/mob/celebrindal.json"
+		},
+		{
+			"npc": "Cinard the Master Thief",
+			"mobs_key": "cinard the master thief",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A lean man in a dark charcoal hooded cloak over close-fitting dark brown leather jerkin and trousers, soft leather boots, a belt with small pouches, holding a long steel dagger, full body, neutral A-pose, plain background, low-poly",
+			"carries": [
+				"long dagger"
+			],
+			"colours": [
+				"charcoal grey",
+				"dark brown leather",
+				"dull steel"
+			],
+			"brief_from": "data/things/mob/cinard-the-master-thief.json"
+		},
+		{
+			"npc": "Dolbeth the Seer",
+			"mobs_key": "dolbeth the seer",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "An old hunched man with a long grey beard and a weathered face, grey wool robe and grey cloak, cream wool shawl over the shoulders, grey leather belt, soft brown leather boots, empty hands, full body, neutral A-pose, plain background, low-poly",
+			"carries": [],
+			"colours": [
+				"ash grey",
+				"undyed wool",
+				"slate grey",
+				"soft brown leather"
+			],
+			"brief_from": "data/things/mob/dolbeth-the-seer.json"
+		},
+		{
+			"npc": "Fardur the guide",
+			"mobs_key": "fardur the guide",
+			"race": "civilian",
+			"sex": "male",
+			"old_body": "res://assets/creatures/quaternius/people/Traveller_Male.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A lean weathered older man guide in neutral A-pose, full body, plain background. Grey-streaked beard, wind-burnt face. Hooded dark green wool travelling cloak, earth brown tunic, leather satchel on a strap, worn boots, holding a tall plain ash walking-stick. Low-poly, muted earthy colours.",
+			"carries": [
+				"walking-stick",
+				"leather satchel"
+			],
+			"colours": [
+				"dark green wool",
+				"earth brown",
+				"ash wood",
+				"worn leather"
+			],
+			"brief_from": "data/things/mob/fardur-the-guide.json"
+		},
+		{
+			"npc": "Farmer Green",
+			"mobs_key": "farmer green",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/quaternius/people/Farmer.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Broad ruddy-faced farmer with brown hair and a friendly look, homespun cream shirt with rolled sleeves, brown wool waistcoat, faded green wool breeches, sturdy leather boots, no weapons, full body, neutral A-pose, plain background",
+			"carries": [],
+			"colours": [
+				"undyed wool",
+				"earth brown",
+				"faded green",
+				"dark leather"
+			],
+			"brief_from": "data/things/mob/farmer-green.json"
+		},
+		{
+			"npc": "Grachul the Ohurk-murg",
+			"mobs_key": "grachul the ohurk-murg",
+			"race": "orc",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Squat crooked orc, swart grey-green skin, brutally scarred face, torn ear, split lip, crude black iron shoulder plates and breastplate over dark ragged leather, holding a long leather lash whip, crude cleaver at belt, hunched cruel stance, full body, neutral A-pose, plain background, low-poly",
+			"carries": [
+				"whip",
+				"cleaver on belt"
+			],
+			"colours": [
+				"swart grey-green",
+				"crude black iron",
+				"dark rag brown",
+				"dried blood brown"
+			],
+			"brief_from": "data/things/mob/grachul-the-ohurk-murg.json"
+		},
+		{
+			"npc": "Haldin",
+			"mobs_key": "haldin",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+			"now": "its earlier hand entry (archetype only)",
+			"replacement": "Tall man, long blond hair, short braided beard, weathered face. Knee-length mail shirt over green wool tunic, leather belt and bracers, tall leather boots, long moss green cloak. Conical steel helm with white horsetail plume. Long straight sword, round wooden shield with a white horse on green. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+			"carries": [
+				"long sword",
+				"round shield"
+			],
+			"colours": [
+				"moss green",
+				"worn steel",
+				"tan leather",
+				"dull gold",
+				"off-white"
+			],
+			"brief_from": "data/things/mob/haldin.json"
+		},
+		{
+			"npc": "Haldin the Marshal",
+			"mobs_key": "haldin the marshal",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Tall man, long blond hair, braided beard. Knee-length mail shirt over green wool tunic, leather belt and bracers, tall boots, long moss green cloak. Conical steel helm with white horsetail plume. Long sword, round wooden shield with a white horse on green. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+			"carries": [
+				"long sword",
+				"round shield"
+			],
+			"colours": [
+				"moss green",
+				"worn steel",
+				"tan leather",
+				"dull gold",
+				"off-white"
+			],
+			"brief_from": "data/things/mob/haldin-the-marshal.json"
+		},
+		{
+			"npc": "Harry the Bree Gatekeeper",
+			"mobs_key": "harry the bree gatekeeper",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Village gatekeeper man, full body, neutral A-pose, plain background. Broad, rather short, dark brown hair, suspicious frowning face. Heavy dark brown wool coat with hood down, grey wool trousers, leather belt and boots. Holds an iron lantern in one hand and a short wooden staff in the other. Low-poly, muted earthy colours.",
+			"carries": [
+				"lantern",
+				"short staff"
+			],
+			"colours": [
+				"dark brown wool",
+				"slate grey",
+				"brown leather",
+				"dull iron"
+			],
+			"brief_from": "data/things/mob/harry-the-bree-gatekeeper.json"
+		},
+		{
+			"npc": "Harry the Gatekeeper",
+			"mobs_key": "harry the gatekeeper",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Middle-aged man, thin shifty face, narrow eyes, stubble. Floppy brown felt hat, brown wool shirt, grey trousers, brown leather belt with a small iron lantern, stiff leather boots. Short sword in right hand, large iron key in left. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+			"carries": [
+				"shortsword",
+				"iron key",
+				"lantern on belt"
+			],
+			"colours": [
+				"earth brown",
+				"grey wool",
+				"dark leather",
+				"dull iron"
+			],
+			"brief_from": "data/things/mob/harry-the-gatekeeper.json"
+		},
+		{
+			"npc": "Heidi the stable-hand",
+			"mobs_key": "heidi the stable-hand",
+			"race": "dwarf",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Short stocky young female dwarf, round sturdy face, thick braided brown hair. Rough undyed wool tunic, slate grey hood down on shoulders, dark leather apron, wide belt, sturdy boots. Wooden water pail in one hand. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+			"carries": [
+				"wooden pail"
+			],
+			"colours": [
+				"rust brown",
+				"undyed wool",
+				"dark leather",
+				"slate grey"
+			],
+			"brief_from": "data/things/mob/heidi-the-stable-hand.json"
+		},
+		{
+			"npc": "Janice the guide",
+			"mobs_key": "janice the guide",
+			"race": "civilian",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A friendly woman with brown hair tied back, wearing an undyed wool dress, a moss green hooded cloak and brown leather boots and belt, holding a wooden walking staff, full body, neutral A-pose, plain background, low-poly",
+			"carries": [
+				"walking staff"
+			],
+			"colours": [
+				"undyed wool",
+				"moss green",
+				"brown leather"
+			],
+			"brief_from": "data/things/mob/janice-the-guide.json"
+		},
+		{
+			"npc": "Jhadur the Southron",
+			"mobs_key": "jhadur the southron",
+			"race": "man",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A dark-skinned woman with long black braided hair under a wrapped ochre headcloth, wearing a long layered linen robe in ochre and brick red with a wide dark umber sash, leather sandals and plain dull bronze bracelets. Full body, neutral A-pose, plain background, low-poly.",
+			"carries": [],
+			"colours": [
+				"ochre",
+				"brick red",
+				"dark umber",
+				"dull bronze",
+				"black"
+			],
+			"brief_from": "data/things/mob/jhadur-the-southron.json"
+		},
+		{
+			"npc": "Karcarak",
+			"mobs_key": "karcarak",
+			"race": "troll",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A huge stooped troll with rough grey-brown stony skin, a heavy brow, a wide flat nose, small dull eyes and long thick arms, wearing a crude dark hide loincloth and holding a crude club with a stone head. Full body, standing, plain background, low-poly.",
+			"carries": [
+				"crude stone-headed club"
+			],
+			"colours": [
+				"stone grey",
+				"earth brown",
+				"dark hide",
+				"rust"
+			],
+			"brief_from": "data/things/mob/karcarak.json"
+		},
+		{
+			"npc": "Khorg the Ohurk-gothai",
+			"mobs_key": "khorg the ohurk-gothai",
+			"race": "orc",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A squat crooked goblin-like warrior chief, full body, neutral A-pose, plain background: swart grey-green skin, yellow-green slit-pupil eyes like a cat, tusked snarl, crude black iron helm, black iron mail shirt over patched dark leather, dirty red rag sash, holding a long spear with a barbed jagged iron head, low-poly, muted colours",
+			"carries": [
+				"barbed spear"
+			],
+			"colours": [
+				"swart grey-green",
+				"black iron",
+				"dark leather",
+				"dirty red"
+			],
+			"brief_from": "data/things/mob/khorg-the-ohurk-gothai.json"
+		},
+		{
+			"npc": "Lazrria the Orkish Commander",
+			"mobs_key": "lazrria the orkish commander",
+			"race": "orc",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A female orc warrior standing, full body, neutral A-pose, plain background. Very muscular, squat, swart grey-green skin, cold narrow eyes, coarse black hair tied back. Crude black iron shoulder plates over a dark leather jerkin, studded belt, rust-red rag at the shoulder, heavy curved blade. Low-poly, muted dark colours.",
+			"carries": [
+				"heavy scimitar"
+			],
+			"colours": [
+				"swart grey-green skin",
+				"black iron",
+				"dark leather",
+				"dull rust red"
+			],
+			"brief_from": "data/things/mob/lazrria-the-orkish-commander.json"
+		},
+		{
+			"npc": "Maheel the elven Captain",
+			"mobs_key": "maheel the elven captain",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall male elf captain standing, full body, neutral A-pose, plain background. Long fair hair, grave face, grey cloak over a fine steel mail shirt, dark green tunic, brown leather belt and boots, long straight sword at the hip, bow on the back. Low-poly, sober muted colours.",
+			"carries": [
+				"long sword",
+				"longbow"
+			],
+			"colours": [
+				"silver grey",
+				"dark green",
+				"worn steel",
+				"soft brown leather"
+			],
+			"brief_from": "data/things/mob/maheel-the-elven-captain.json"
+		},
+		{
+			"npc": "Mr. Mugwort",
+			"mobs_key": "mr. mugwort",
+			"race": "hobbit",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb",
+			"now": "its earlier hand entry (archetype only)",
+			"replacement": "A small plump round-faced halfling man, curly brown hair, barefoot with hairy feet, dusky violet shirt, violet and cream chequered sleeves, violet knee breeches, spotted tan leather belt, friendly smile, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+			"carries": [],
+			"colours": [
+				"dusky violet",
+				"cream",
+				"tan leather",
+				"chestnut brown"
+			],
+			"brief_from": "data/things/mob/mr-mugwort.json"
+		},
+		{
+			"npc": "Mrak the orkish shaman",
+			"mobs_key": "mrak the orkish shaman",
+			"race": "orc",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A hunched old orc figure, full body, neutral A-pose, swart grey-brown wrinkled skin, crooked face, thin wisps of grey hair, long arms with claw-like nails, ragged black hides, stained leather apron hung with bones and teeth, holding a crooked wooden staff, low-poly, plain background",
+			"carries": [
+				"crooked wooden staff",
+				"string of bones"
+			],
+			"colours": [
+				"swart grey-brown skin",
+				"soot black hide",
+				"stained leather brown",
+				"bone white"
+			],
+			"brief_from": "data/things/mob/mrak-the-orkish-shaman.json"
+		},
+		{
+			"npc": "Mrs. Brown",
+			"mobs_key": "mrs. brown",
+			"race": "civilian",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A plump middle-aged village woman standing in neutral A-pose, full body, plain background. Brown hair under a white linen cap, worried round face. Long dun brown wool dress, faded red wool shawl, plain undyed apron, simple leather shoes. Muted earthy colours, low-poly.",
+			"carries": [],
+			"colours": [
+				"dun brown",
+				"undyed linen",
+				"faded madder red",
+				"oatmeal wool"
+			],
+			"brief_from": "data/things/mob/mrs-brown.json"
+		},
+		{
+			"npc": "Orophin",
+			"mobs_key": "orophin",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb",
+			"now": "its earlier hand entry (archetype only)",
+			"replacement": "Tall slender elf man, long fair hair, calm smooth face, grey-green tunic, long grey hooded cloak with a small leaf brooch, soft brown leather boots, longbow in one hand, quiver on the back, full body, neutral A-pose, plain background",
+			"carries": [
+				"longbow"
+			],
+			"colours": [
+				"silver grey",
+				"leaf green",
+				"pale gold",
+				"soft brown leather"
+			],
+			"brief_from": "data/things/mob/orophin.json"
+		},
+		{
+			"npc": "Otho Sackville",
+			"mobs_key": "otho sackville",
+			"race": "hobbit",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "Small plump halfling man, sour pinched round face, curly brown hair, dull scarlet soft hat, black shirt, mustard yellow trousers, moss green leather belt with a small iron lantern hanging from it, simple leather sandals, plain ring on a finger, full body, neutral A-pose, plain background",
+			"carries": [
+				"lantern on belt"
+			],
+			"colours": [
+				"dull scarlet",
+				"black",
+				"mustard yellow",
+				"moss green leather"
+			],
+			"brief_from": "data/things/mob/otho-sackville.json"
+		},
+		{
+			"npc": "Rehan the elven ranger",
+			"mobs_key": "rehan the elven ranger",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A lean male elf ranger standing, full body, neutral A-pose, plain background. Dark hair, keen face, grey hooded cloak, moss-green tunic, brown leather jerkin and boots, longbow in hand, long knife at the belt. Low-poly, sober muted colours.",
+			"carries": [
+				"longbow",
+				"long knife"
+			],
+			"colours": [
+				"silver grey",
+				"moss green",
+				"brown leather",
+				"dark hair"
+			],
+			"brief_from": "data/things/mob/rehan-the-elven-ranger.json"
+		},
+		{
+			"npc": "Sinor the elven ranger",
+			"mobs_key": "sinor the elven ranger",
+			"race": "elf",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall lean male elf, full body, neutral A-pose, long dark hair, calm face, grey-green hooded cloak over a brown leather jerkin, soft grey boots, longbow and quiver of arrows on his back, long knife at the belt, sober plain clothing, low-poly, plain background.",
+			"carries": [
+				"longbow",
+				"quiver",
+				"long knife"
+			],
+			"colours": [
+				"grey-green",
+				"silver grey",
+				"dark leaf brown",
+				"pale gold"
+			],
+			"brief_from": "data/things/mob/sinor-the-elven-ranger.json"
+		},
+		{
+			"npc": "Thena Shadowstalker",
+			"mobs_key": "thena shadowstalker",
+			"race": "man",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A lean woman tracker with dark hair tied back, full body, neutral A-pose, plain background. She wears a charcoal grey hooded cloak over a fitted dark brown leather jerkin, moss green trousers and soft leather boots, with a long knife at her belt. Muted earthy colours, low-poly.",
+			"carries": [
+				"long knife"
+			],
+			"colours": [
+				"charcoal grey",
+				"dark leather brown",
+				"moss green"
+			],
+			"brief_from": "data/things/mob/thena-shadowstalker.json"
+		},
+		{
+			"npc": "Uiniel half-elven",
+			"mobs_key": "uiniel half-elven",
+			"race": "half-elf",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A tall slender woman with slightly pointed ears, a grave calm face and a pale scar across one cheek, dark hair tied back. She wears a long plain gown of muted blue wool, a grey-blue cloak and a brown leather belt. Full body, neutral A-pose, plain background, low-poly.",
+			"carries": [],
+			"colours": [
+				"muted woad blue",
+				"slate grey",
+				"dark brown leather",
+				"pale skin"
+			],
+			"brief_from": "data/things/mob/uiniel-half-elven.json"
+		},
+		{
+			"npc": "Umuk",
+			"mobs_key": "umuk",
+			"race": "troll",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A huge hunched troll with stony grey-brown warty hide, long thick arms, a heavy brow and a broad jaw, wearing a ragged hide loincloth and holding a rough wooden club. Full body, neutral stance, plain background, low-poly.",
+			"carries": [
+				"crude wooden club"
+			],
+			"colours": [
+				"stone grey",
+				"mud brown",
+				"dark hide",
+				"weathered wood"
+			],
+			"brief_from": "data/things/mob/umuk.json"
+		},
+		{
+			"npc": "Urgorl",
+			"mobs_key": "urgorl",
+			"race": "troll",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "A huge hunched troll with cracked stony grey hide, long heavy arms, a heavy brow and a wide mouth, wearing a crude hide wrap and holding a rough club with a stone head. Full body, neutral stance, plain background, low-poly.",
+			"carries": [
+				"stone-headed club"
+			],
+			"colours": [
+				"stone grey",
+				"earth brown",
+				"dark hide"
+			],
+			"brief_from": "data/things/mob/urgorl.json"
+		},
+		{
+			"npc": "Yerik the Sage",
+			"mobs_key": "yerik the sage",
+			"race": "man",
+			"sex": "male",
+			"old_body": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb",
+			"now": "no pin: the common pool for its race",
+			"replacement": "An elderly scholar, full body, neutral A-pose, plain background. Grey beard, long plain undyed wool robe with a rope belt, leather sandals. Low-poly, muted earthy colours.",
+			"carries": [],
+			"colours": [
+				"undyed wool",
+				"earth brown",
+				"grey"
+			],
+			"brief_from": "data/things/mob/yerik-the-sage.json"
+		},
+		{
+			"npc": "ugly-troll-mother",
+			"notables_key": "ugly-troll-mother",
+			"race": "troll",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb",
+			"now": "its next notable model, Troll_She_Female_Meshy.glb",
+			"replacement": "Huge old female troll, sagging grey warty skin, lumpen ugly face, stringy dark hair, heavy stooped body, long arms, full body, side three-quarter view, plain background. Stained brown hide wrap, rough dark fur over the shoulders, bare feet. Low-poly, muted colours.",
+			"carries": [],
+			"colours": [
+				"dull grey hide",
+				"dirty fur brown",
+				"rotted hide brown",
+				"dark slate"
+			],
+			"brief_from": "data/things/mob/ugly-troll-mother.json"
+		},
+		{
+			"npc": "line-an-ancient-she-troll-awaits-her-next-meal",
+			"notables_key": "line-an-ancient-she-troll-awaits-her-next-meal",
+			"race": "troll",
+			"sex": "female",
+			"old_body": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb",
+			"now": "its next notable model, Troll_She_Female_Meshy.glb",
+			"replacement": "A very old female troll in A-pose, full body, plain background. Cracked stony grey skin with lichen patches, stooped sagging body, long lank grey hair, ragged brown hide wrap, long clawed hands. Low-poly, muted grey tones.",
+			"carries": [],
+			"colours": [
+				"stone grey",
+				"lichen green-grey",
+				"ragged hide brown",
+				"ash white"
+			],
+			"brief_from": "data/things/mob/line-an-ancient-she-troll-awaits-her-next-meal.json"
+		}
+	],
+	"also_crude": [
+		{
+			"body": "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb",
+			"still_used": "the notables vig, nordri, rekk, ginnar, dori, frar, frag and overseer (pinned 2026-10-09, A.18, before cff14daf2; the overseer is an accepted proposal in data/demo/smob_proposals.json) and a zone pool in zone_models.json",
+			"replacement": "A stocky dwarf shopkeeper/craftsman: braided beard, leather apron or plain mail, one body per trade if credits allow."
+		},
+		{
+			"body": "res://assets/creatures/quaternius/people/Farmer.glb",
+			"still_used": "zone pools in zone_models.json (common 'farmer' mobs, not named); Farmer Green's hand pin is removed",
+			"replacement": "see Farmer Green above"
+		},
+		{
+			"body": "res://assets/creatures/meshy/players/Half_Elf_*_Meshy.glb (6) and the other Meshy bodies still in races.json bodies/female_bodies",
+			"still_used": "player bodies for races and looks no Tripo body covers yet",
+			"replacement": "Tripo bodies from the half-elf portraits, as FEAT.110 does for the others"
+		},
+		{
+			"body": "the hand-picked Meshy notable bodies (Elf_Noble_*, Man_Wizard_Male, Elf_Sage_Male, the Townsfolk_* ...)",
+			"still_used": "Elrond, Galadriel, Gandalf and other notables, chosen by hand before FEAT.110",
+			"replacement": "the same Meshy generation (about 3,000 triangles); not demoted here, the user to decide"
+		}
+	]
+}

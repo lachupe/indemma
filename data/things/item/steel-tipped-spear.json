@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim hunting spear 1.5 metres long, laid flat, side view, plain background. Smooth brown wooden shaft with a small simple leaf-shaped steel tip. A band of dark brown leather wrapped around the shaft as a handgrip in the lower part. Just above the grip, a small galloping horse is carved into the wood. Plain, worn, well made.",
+   "category": "weapon",
+   "colours": [
+    "warm brown wood",
+    "dark leather brown",
+    "dull steel grey"
+   ],
+   "condition": "worn",
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "attacking": "average",
+     "condition": "satisfactory",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.3,
+    "description": "This spear has a smooth wooden shaft, about five feet long, with a small metal tip at its top. Quality craftsmanship is obvious in the weapon's balance - it is perfectly weighted and very easy to handle. A leather wrap two feet from the bottom acts as a handgrip, with the emblem of a horse prominent in the wood just above.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "steel-tipped spear",
+    "keywords": [
+     "spear",
+     "hunting",
+     "steel-tipped",
+     "steel",
+     "stweapon"
+    ],
+    "names": [
+     "a steel-tipped spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 116
+   },
+   "kit": "spear",
+   "look": "A five-foot hunting spear with a smooth, well-balanced wooden shaft and a small steel point. A leather handgrip is wrapped two feet up from the butt. Just above the grip, a horse emblem is carved into the wood. The spear is seasoned and shows honest wear.",
+   "material": [
+    "wood",
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d12d7f9171c1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the emblem of a horse prominent in the wood just above",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The carved horse emblem is a clear mark of the Rohirrim, and it gives the spear a detail the stock kit lacks."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-tipped-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel-tipped spear"
+ }
+}

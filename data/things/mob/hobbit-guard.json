@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A small sturdy hobbit gate guard, full body, neutral A-pose, plain background. Round watchful face, brown curly hair, dark green hooded wool cloak, brown leather jerkin over a cream shirt, brown breeches, short leather boots, a stout wooden cudgel in one hand, a small brass lantern on his belt. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "wooden cudgel",
+    "lantern"
+   ],
+   "clips": [
+    "attack_blunt",
+    "look_around"
+   ],
+   "colours": [
+    "dark green wool",
+    "brown leather",
+    "oatmeal linen",
+    "dull brass"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "His weapon is not given; the cudgel is a guess in the spirit of the Bounders."
+   ],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "aggro": "the Shire's watch",
+    "key": "hobbit guard",
+    "names": [
+     "A hobbit guard"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A hobbit guard is here, watching over Buckland's north gate."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "A sturdy Buckland hobbit with a serious face. He wears a dark green hooded wool cloak over a brown leather jerkin, with breeches and, as a Bucklander, short leather boots. He holds a stout cudgel and has a lantern at his belt. Use the Adventurer body at hobbit size, with a cudgel in place of the sword.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aa0f6f2b0b44",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "watching over Buckland's north gate",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He watches Buckland's north gate, so he gets a Shire watchman's plain gear. The Bucklanders' boots come from the books. The hobbit archetype fits and needs only gear changes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit guard"
+ }
+}

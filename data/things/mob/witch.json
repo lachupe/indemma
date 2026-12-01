@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "A gaunt old woman, full body, neutral A-pose, plain background. Wild tangled black hair streaked grey, sharp lined face, staring eyes, ragged black wool robe, dark grey shawl, bone and twine charms on a leather belt, holding a gnarled black stick, hunched posture. No glow. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "gnarled black walking stick"
+   ],
+   "clips": [
+    "cast",
+    "attack_slash"
+   ],
+   "colours": [
+    "soot black",
+    "ash grey",
+    "bone white",
+    "dark peat brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Her sex is not stated, but 'witch' implies a woman."
+   ],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "witch",
+    "names": [
+     "The witch"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "name",
+     "model": "standout7/wizard/Wizard.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A wicked black witch glares at you with mad eyes."
+    ]
+   },
+   "look": "A gaunt woman of Men with wild, tangled black hair streaked with grey and a sharp, lined face with a staring, mad look. She wears ragged black wool robes and a dark shawl, with charms of bone and twine at her belt. She holds a gnarled black stick and stands hunched and glaring.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a7fa2ca151a2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wicked black witch glares at you with mad eyes.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line calls her a wicked black witch with mad eyes, which the stock male wizard model cannot show. A new figure of a woman in black is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:witch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "witch"
+ }
+}

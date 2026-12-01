@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A set of thin dark iron lock picks laid out on an open brown leather roll, flat slim strips, long thin rods, small hooked and bent tips, worn darkened metal, view from above, plain light grey background",
+   "category": "tool",
+   "colours": [
+    "dark grey",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The leather wrap is a guess; the text names only the tools."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "There is a variety of tools, including slim, flat pieces and long, thin pieces, as well as strangely hooked and flattened pieces.",
+    "key": "set of lock picks",
+    "keywords": [
+     "lockpicks",
+     "set",
+     "picks",
+     "tools"
+    ],
+    "names": [
+     "a set of lock picks"
+    ],
+    "now": {},
+    "weight": 44
+   },
+   "kit": "",
+   "look": "A set of slim iron picks: flat strips, long thin rods, and hooked and flattened tips. They lie in a rolled leather wrap. The iron is darkened and worn.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78ddfb636c8d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "slim, flat pieces and long, thin pieces, as well as strangely hooked and flattened pieces",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text names slim flat pieces, long thin pieces and hooked pieces. It is a tool kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:set-of-lock-picks",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "set of lock picks"
+ }
+}

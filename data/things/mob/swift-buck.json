@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A slender brown male deer, side view, plain background. Light lean body, fawn-brown coat, pale cream belly and throat, small short antlers with few tines, alert raised head. Low-poly, one material per part, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "run",
+    "graze",
+    "attack_butt"
+   ],
+   "colours": [
+    "fawn brown",
+    "pale cream",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "swift buck",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This deer moves about with lightning speed, darting to and fro. It is brown and has small antlers that it uses during\nthe mating season.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "A swift buck",
+     "a swift buck"
+    ],
+    "now": {
+     "archetype": "stag",
+     "how": "name",
+     "model": "quaternius/animals/Stag.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A buck runs swiftly from place to place, looking about warily as it grazes."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A slender, light-bodied brown buck with a pale belly and throat and small, short-tined antlers. Reduce the Stag model's antlers and slim its build. It is alert and wary, darting quickly between grazing spells.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5978f7a15378",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is brown and has small antlers",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says it is brown with small antlers and lightning-quick. The Stag model fits with smaller antlers and a lighter build."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swift-buck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swift buck"
+ }
+}

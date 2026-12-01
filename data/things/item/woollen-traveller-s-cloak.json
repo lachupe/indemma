@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long brown wool traveller's cloak, back view, hanging upright on a plain background. Two panels of tight-woven brown wool with a seam down the centre back. A thick extra wrap of cloth around the shoulders and neck. Heavy thick hem along the bottom edge. Plain, no clasp ornament.",
+   "category": "cloak",
+   "colours": [
+    "brown",
+    "dark brown",
+    "earth brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "weight_words": "four pounds"
+    },
+    "description": "Two pieces of worsted, brown fabric were sewn together to craft this cloak. The fine, closely-woven wool is very effective at keeping the wind at bay making the cloak extremely warm and comfortable. Across the shoulders, an additional wrap has been added to protect the wearer's neck from the weather, while, along the bottom, a thick hem prevents the edges of the cloak from being blown around.",
+    "flags": [
+     "Magic",
+     "Move regen +2"
+    ],
+    "identify": "clothing",
+    "key": "woollen traveller's cloak",
+    "keywords": [
+     "cloak",
+     "woollen",
+     "traveller",
+     "travellers"
+    ],
+    "names": [
+     "a woollen traveller's cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 173
+   },
+   "kit": "",
+   "look": "A warm cloak of two panels of closely woven brown worsted wool, seamed together down the back. An extra wrap of cloth across the shoulders forms a neck guard, and a thick heavy hem runs along the bottom edge. It is plain and serviceable.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "83a61bc9ce66",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Two pieces of worsted, brown fabric were sewn together to craft this cloak",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.65,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives its fabric, seam, shoulder wrap and thick hem, so it is modelled as a plain brown wool cloak; the regeneration magic is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:woollen-traveller-s-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "woollen traveller's cloak"
+ }
+}

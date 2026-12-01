@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of thin close-fitting black leather gloves laid flat, back of hand up. Small three-lobed leaves stitched in dark green thread cover the fingers. On the back of each hand is a large embroidered tree with a brown trunk, green crown and dim gold thread highlights. Top view, plain background, simple low-poly.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark green",
+    "brown",
+    "dim gold"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The culture is not stated; the elven make is inferred from the tree motif."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "old",
+     "condition": "flawless",
+     "mend": "quite difficult to mend",
+     "protection": "poor",
+     "weight_words": "half a pound"
+    },
+    "description": "These gloves are made of supple black leather, almost silky to the touch. Though thin, light, and malleable, they still seem very durable. Trefoil leaves, stitched in green thread, cover the fingers and the palm. On the back, a large, stately tree has been embroidered in green, brown, and gold.",
+    "flags": [
+     "PB +2"
+    ],
+    "identify": "soft leather armour",
+    "key": "supple pair of leather gloves",
+    "keywords": [
+     "gloves",
+     "leather",
+     "supple"
+    ],
+    "names": [
+     "a supple pair of leather gloves"
+    ],
+    "now": {},
+    "slot": "Hands",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "Thin, close-fitting gloves of supple black leather. The fingers and palms are stitched with small green trefoil leaves. On the back of each hand a large stately tree is embroidered in green, brown and gold thread. The gloves are old but in flawless condition.",
+   "material": [
+    "leather",
+    "thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b58981e9a5c3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On the back, a large, stately tree has been embroidered in green, brown, and gold.",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.11,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text states black leather with green trefoil leaves and a tree embroidered in green, brown and gold. The tree motif suggests elven work. There is no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:supple-pair-of-leather-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "supple pair of leather gloves"
+ }
+}

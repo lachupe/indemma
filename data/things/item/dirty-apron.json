@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain cloth work apron with a neck loop and waist ties, covered almost entirely in overlapping stains of brown, grey and faded ochre, frayed edges, old and well used, laid flat, front view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "stained brown",
+    "grey",
+    "faded ochre"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The cloth itself is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven dye-maker (dwarf)",
+     "elven cook (elf)",
+     "hobbit baker (hobbit)",
+     "old fisherman (man)",
+     "tall, muscular blacksmith (?)"
+    ],
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "three pounds"
+    },
+    "description": "A small apron can be worn as a protection so other clothes do not dirty. It has served that purpose very well, as many stains of varying sizes and colours cover it almost completely, effectively hiding its original colour.",
+    "identify": "clothing",
+    "key": "dirty apron",
+    "keywords": [
+     "apron",
+     "dirty"
+    ],
+    "names": [
+     "a dirty apron"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A small cloth work apron with a neck loop and waist ties, covering chest to knee. It is almost completely covered in overlapping stains of many sizes and muddy colours, so its original colour is hidden. The edges are frayed and old.",
+   "material": [
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a97de6eab75",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "many stains of varying sizes and colours cover it almost completely",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small apron hidden under stains. It is common work clothing worn by many crafts and peoples."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirty-apron",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirty apron"
+ }
+}

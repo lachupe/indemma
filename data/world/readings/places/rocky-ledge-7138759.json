@@ -1,0 +1,202 @@
+{
+ "prompt": "pr-1",
+ "place": "rocky-ledge-7138759",
+ "space": "space:rocky-ledge",
+ "bundle_hash": "3a82ed112b5b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A cliff face in the low hills of Mirkwood above the Old Forest Road, carrying two ledges in the open air. One climbs up from the forest onto a lower ledge running east and west just under the canopy, takes a steep tunnel in the rock up into a narrow crack open to a strip of sky, and comes out on a high ledge that runs round the mountain above the treetops, past fractures, boulders and stone giants, to a boulder-strewn shelf by a cave mouth; three places allow a climb back down into the forest.",
+ "kind": "cliff ledges",
+ "rooms": [
+  {
+   "key": "mume:14648365",
+   "name": "Rocky Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A shred of the sky is visible"
+  },
+  {
+   "key": "mume:9291586",
+   "name": "Rocky Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A wide ledge, littered with loose rocks"
+  },
+  {
+   "key": "mume:3185978",
+   "name": "Rocky Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ledge goes on to the east and west"
+  },
+  {
+   "key": "mume:13692886",
+   "name": "Rocky Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A rocky ledge lies just below the forest canopy"
+  },
+  {
+   "key": "mume:16511897",
+   "name": "Narrow Shaft in a Cliff",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a thin shred of sky is visible above"
+  },
+  {
+   "key": "mume:12067725",
+   "name": "Fork on a High Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The cliff drops steeply to the west"
+  },
+  {
+   "key": "mume:12084422",
+   "name": "End of a High Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "there is a clear view of the Mountains"
+  },
+  {
+   "key": "mume:1101480",
+   "name": "Corner on a High Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the view shows a great expanse"
+  },
+  {
+   "key": "mume:3652019",
+   "name": "Narrow Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This ledge clings precariously to the side"
+  },
+  {
+   "key": "mume:11615506",
+   "name": "Fractured Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the great green canopy of Mirkwood spreads out"
+  },
+  {
+   "key": "mume:5980010",
+   "name": "Corner on a Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the forest floor lies far below"
+  },
+  {
+   "key": "mume:8313590",
+   "name": "Stony Precipice",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The ledge gets wider here"
+  },
+  {
+   "key": "mume:12742830",
+   "name": "Turn upon a Precipice",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "rises over a hundred feet above the canopy"
+  },
+  {
+   "key": "mume:5398385",
+   "name": "Boulder-strewn Shelf",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A rugged mountainside rises steeply to the south"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3185978",
+   "exit": "up",
+   "to": "mume:16511897",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a tunnel in the wall that ascends steeply"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "possible to\nreach a higher ledge",
+   "a tunnel in the wall that ascends steeply",
+   "descend onto a lower ledge via a steep tunnel",
+   "rock face of the southern cliff wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14648365",
+   "exit": "down",
+   "to": "Forest below a Ledge",
+   "what": "a climb down the cliff into the oak forest below"
+  },
+  {
+   "room": "mume:13692886",
+   "exit": "down",
+   "to": "Forest below a Ledge",
+   "what": "a climb down the cliff to the forest at its foot"
+  },
+  {
+   "room": "mume:12084422",
+   "exit": "down",
+   "to": "Rocky Forest",
+   "what": "a daring climb down the vertical cliff face into the forest"
+  },
+  {
+   "room": "mume:16511897",
+   "exit": "east",
+   "to": "End of a Narrow Shaft",
+   "what": "the crack runs on east to its dead end with a niche and shelter"
+  },
+  {
+   "room": "mume:5398385",
+   "exit": "west",
+   "to": "Shallow Cave",
+   "what": "a dark cave mouth beneath an overhang"
+  }
+ ],
+ "doubts": [
+  "Rocky Ledge (mume:14648365) is DARK, with branches reaching the ledge and only a shred of sky through the canopy, and Rocky Ledge (mume:13692886) lies just below the canopy: check whether the lower ledge should be drawn under overhanging boughs rather than wholly open.",
+  "How far the steep tunnel climbs from the lower ledge to the narrow shaft is not given; storey is assumed, but the high ledge is called very high and over a hundred feet above the canopy while the lower one sits in it, so the gap may be deep.",
+  "The tunnel enters from the shaft's southern wall, so the shaft is put north of the lower ledge, but the lower ledge says the tunnel turns slightly west: the exact side is uncertain.",
+  "The high ledge is drawn as one level from the fork round to the Boulder-strewn Shelf, but nothing says whether it rises or falls along its length (Turn upon a Precipice and End of a High Ledge sound highest): check its slope.",
+  "Whether the steep tunnel between the ledges is natural or cut is not said; natural is assumed.",
+  "End of a Narrow Shaft (CAVERN, NO_SUNDEATH) is the dead end of the same crack as Narrow Shaft in a Cliff and may belong to this place rather than outside it.",
+  "Narrow Shaft in a Cliff is HILLS terrain but its text makes it a deep crack between vertical cliffs with only a thin strip of sky, read here as a ravine."
+ ]
+}

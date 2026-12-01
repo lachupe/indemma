@@ -1,0 +1,125 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A towering upright troll, full body, stony dark grey hide, blank staring eyes, heavy jaw, crude black iron plates on shoulders and chest, rough leather belt, large iron-bound hammer, low-poly, plain background.",
+   "build": "huge",
+   "carries": [
+    "iron-bound hammer"
+   ],
+   "clips": [
+    "attack_smash",
+    "attack_slash"
+   ],
+   "colours": [
+    "dark stone grey",
+    "black iron",
+    "rust brown"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.8,
+   "input": {
+    "key": "huge olog-hai troll",
+    "names": [
+     "A huge olog-hai troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "standout7/troll/Stone_Troll.fbx"
+    },
+    "race": "troll",
+    "room": [
+     "A huge olog-hai troll is here staring blankly at you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Misty Mountains",
+     "the Troll Warrens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A towering, more upright troll with stony dark grey hide and a vacant stare. On top of the stone troll, add crude black iron plates on the shoulders and chest and a heavy iron-bound hammer. Make it larger than common trolls.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/midgewaters.md",
+       "git_blob": "a3f5e754bd064fc4dead49f0ace426fb92e9cc2d",
+       "sha": "cdb69216f664"
+      },
+      "painting": {
+       "file": "areas/midgewaters.jpg",
+       "words_sha": "9b49a80290f2"
+      },
+      "zone": "the Midgewaters"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/misty-mountains.md",
+       "git_blob": "6eeaedbf312a329d260ae4d83e69abc34871f1d9",
+       "sha": "726b2a136f0b"
+      },
+      "painting": {
+       "file": "areas/misty-mountains.jpg",
+       "words_sha": "5962e469c01c"
+      },
+      "zone": "the Misty Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c48e54c6ef70",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0044",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge olog-hai troll is here staring blankly",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The stone troll body fits. The Olog-hai were bred by Sauron, bigger and armed, so the model needs scale and crude black iron added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-olog-hai-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/huge-olog-hai-troll-model",
+   "sha256": "10a705fd178342bde7c49ee1917ed1d21d03b67d6b483b152ad7436267bdc7b7",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge olog-hai troll"
+ }
+}

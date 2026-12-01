@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain rough wooden bowl, three-quarter view, plain background. It is filled with thick lumpy pale beige porridge flecked with yellow cracked corn and barley grains.",
+   "category": "other",
+   "colours": [
+    "pale beige",
+    "dull yellow",
+    "mid brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a bowl of cracked corn, barley, and other local grains, boiled up into a thick porridge. Perhaps not the tastiest of meals but cheap and filling.",
+    "identify": "food",
+    "key": "bowl of gruel",
+    "keywords": [
+     "gruel",
+     "bowl",
+     "meal"
+    ],
+    "names": [
+     "a bowl of gruel"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A plain, rough bowl of thick, pale grain porridge, lumpy with cracked corn and barley.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab28301626aa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cracked corn, barley, and other local grains, boiled up into a thick porridge",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick porridge of cracked corn and barley, a cheap meal. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-gruel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of gruel"
+ }
+}

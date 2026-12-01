@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""A test's tier is declared in the test (AGT.8, FEAT.135): the first line of tests/NAME_smoke.gd is
+
+    # tier: fast            (or: # tier: map serial timeout=900,  # tier: nightly idle,  # tier: fast own)
+
+The words are exactly what tests/tiers.txt says after the name. tests/tiers.txt stays the file the runners, the
+verifier, the cache and pick_tests.py read; this tool keeps it equal to the declarations. Its comments, its order, its
+`name@variant` lines (run variants: engine arguments, hand-written) and `python_unittests` are kept; the entry line of a
+smoke takes its words from the smoke's header, and a smoke with a header and no line is appended.
+
+    tools/tiers.py --check     exit 1 when a smoke has no header, a header and a line disagree, or tiers.txt is not
+                               what --write would produce
+    tools/tiers.py --write     regenerate tests/tiers.txt from the headers
+    tools/tiers.py --migrate   one time: put a header on each smoke that has none, from its tiers.txt line (a smoke
+                               with no line is `map`)
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TESTS = ROOT / "tests"
+TIERS = TESTS / "tiers.txt"
+HEADER = re.compile(r"^# tier:[ \t]*(.*?)\s*$")
+
+
+def header_words(path: Path) -> list[str] | None:
+    """The words of the `# tier:` line on a smoke's first line, or None."""
+    try:
+        first = path.read_text(encoding="utf-8").split("\n", 1)[0]
+    except OSError:
+        return None
+    match = HEADER.match(first)
+    return match.group(1).split() if match else None
+
+
+def smokes(tests: Path = TESTS) -> list[str]:
+    return sorted(p.stem for p in tests.glob("*_smoke.gd"))
+
+
+def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
+    """tiers_text with each smoke's entry line rewritten from its declaration; unseen declared smokes are appended."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for line in tiers_text.split("\n"):
+        body, hash_, comment = line.partition("#")
+        words = body.split()
+        name = words[0] if words else ""
+        if name in declared and not line.lstrip().startswith("#"):
+            seen.add(name)
+            text = " ".join([name, *declared[name]])
+            out.append(text + ("  #" + comment if hash_ else ""))
+        else:
+            out.append(line)
+    tail = [n for n in declared if n not in seen]
+    if tail:
+        while out and out[-1] == "":
+            out.pop()
+        out.extend(" ".join([n, *declared[n]]) for n in tail)
+        out.append("")
+    return "\n".join(out)
+
+
+def declarations(tests: Path = TESTS) -> tuple[dict[str, list[str]], list[str]]:
+    declared: dict[str, list[str]] = {}
+    missing: list[str] = []
+    for name in smokes(tests):
+        words = header_words(tests / f"{name}.gd")
+        if words:
+            declared[name] = words
+        else:
+            missing.append(name)
+    return declared, missing
+
+
+def check(tests: Path = TESTS) -> list[str]:
+    declared, missing = declarations(tests)
+    problems = [f"tests/{n}.gd has no `# tier:` line as its first line" for n in missing]
+    current = (tests / "tiers.txt").read_text(encoding="utf-8")
+    listed: dict[str, list[str]] = {}
+    for line in current.split("\n"):
+        words = line.split("#", 1)[0].split()
+        if len(words) >= 2 and "@" not in words[0]:
+            listed[words[0]] = words[1:]
+    for name, words in declared.items():
+        if words[0] in ("",) or not words:
+            problems.append(f"tests/{name}.gd: empty `# tier:` line")
+        elif name in listed and listed[name] != words:
+            problems.append(f"{name}: header says `{' '.join(words)}`, tests/tiers.txt says `{' '.join(listed[name])}`")
+        elif name not in listed:
+            problems.append(f"{name}: not in tests/tiers.txt (run tools/tiers.py --write)")
+    for name in listed:
+        if name not in declared and name != "python_unittests" and (tests / f"{name}.gd").is_file():
+            problems.append(f"{name}: tests/tiers.txt lists it, its file has no header")
+    if not problems and generate(current, declared) != current:
+        problems.append("tests/tiers.txt differs from its generation (run tools/tiers.py --write)")
+    return problems
+
+
+def migrate(tests: Path = TESTS) -> int:
+    listed: dict[str, list[str]] = {}
+    for line in (tests / "tiers.txt").read_text(encoding="utf-8").split("\n"):
+        words = line.split("#", 1)[0].split()
+        if len(words) >= 2 and "@" not in words[0]:
+            listed[words[0]] = words[1:]
+    changed = 0
+    for name in smokes(tests):
+        path = tests / f"{name}.gd"
+        if header_words(path) is None:
+            text = path.read_text(encoding="utf-8")
+            path.write_text(f"# tier: {' '.join(listed.get(name, ['map']))}\n" + text, encoding="utf-8")
+            changed += 1
+    return changed
+
+
+def main(argv: list[str]) -> int:
+    if "--migrate" in argv:
+        print(f"{migrate()} smokes got a header")
+        return 0
+    if "--write" in argv:
+        declared, missing = declarations()
+        if missing:
+            print("no header:", ", ".join(missing), file=sys.stderr)
+            return 1
+        current = TIERS.read_text(encoding="utf-8")
+        TIERS.write_text(generate(current, declared), encoding="utf-8")
+        return 0
+    problems = check()
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if not problems:
+        print("tiers: declarations and tests/tiers.txt agree")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

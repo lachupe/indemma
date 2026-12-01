@@ -1,0 +1,154 @@
+{
+ "_comment": "Props generated with Meshy from our own pictures in the models night (the user, 2026-10-09: \"finish generating props and geometry/architecture models, the most important ones\"): five troll pieces (docs/meshy_moria.md G4, G13, G16, a crude stone seat, a cooking pit), and the props the day's workers named: a gallows and a gibbet, a torch on a standing post, a large ground brazier, a banner on a pole, ground ivy. Each: a picture (nano-banana, 3 credits; data/images/library.json troll/props/<name>, things/props/<name>), image-to-3D meshy-t2 (15). Assigned by hand in data/props/rules.json: the troll pieces as `trollish` looks, the others as the `standing` forms of kinds that hang on a wall, or by word.",
+ "kit": "night-generated",
+ "culture": "trollish pieces never a general kind's default look; the rest general",
+ "dest": "assets/props/meshy-night",
+ "piece_prefix": "night_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-night-generated-2026-10-09",
+  "name": "Meshy AI: troll pieces (bone heap, stone seat, club rack, cooking pit, slab table) and props (gallows, gibbet, torch post, ground brazier, banner pole, ground ivy)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-10-09",
+  "notes": [
+   "198 credits: eleven pictures at 3 and eleven image-to-3D at 15; every picture and model kept. Jobs storage/meshy/props-troll/<name> and props-night/<name>.",
+   "Later the same night: a troll bed and a crag foot (two pictures, two models, 36 credits). Rejected: the troll hoard (job props-troll/hoard: the coins came as grey blobs, 18 credits) and the picture of a cliff for the Great Gates (things/rock/gate-cliff: a peak with a small door, not a cliff with a wide recess; 3 credits, no model made)."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Bone_Heap",
+   "piece": "troll_bone_heap",
+   "what": "a troll den's heap of very large skulls and thick bones, hides and helmets among them (G16)",
+   "source_file": {"path": "props-troll/bone-heap/model.glb", "name": "model.glb", "md5": "49d74548114b2a66b9e7cd183fdb193c", "time": "2026-10-09T00:21:58Z", "bytes": 3069380},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Stone_Seat",
+   "piece": "troll_seat",
+   "what": "a troll's crude seat: a broken boulder with a tall slab behind it, a hide over it",
+   "source_file": {"path": "props-troll/stone-seat/model.glb", "name": "model.glb", "md5": "27fefda2f6b6e6eed6274e532b2b5e8c", "time": "2026-10-09T00:21:58Z", "bytes": 1474612},
+   "tris": 2500,
+   "metallic": 0,
+   "lift": 1.5
+  },
+  "3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Club_Rack",
+   "piece": "troll_clubs",
+   "what": "three huge stone-headed clubs leaning together against a boulder (G13)",
+   "source_file": {"path": "props-troll/club-rack/model.glb", "name": "model.glb", "md5": "ccd96d18794013a3bee8a0ef83163764", "time": "2026-10-09T00:21:43Z", "bytes": 2548596},
+   "tris": 2500,
+   "metallic": 0,
+   "lift": 1.4
+  },
+  "4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Cooking_Pit",
+   "piece": "troll_cooking_pit",
+   "what": "a troll's cooking pit: a ring of boulders round ash and logs, a huge black pot hung from crossed trunks; unlit, the game burns it",
+   "source_file": {"path": "props-troll/cooking-pit/model.glb", "name": "model.glb", "md5": "2e1c1979a3c2b01744d7d0be1ab0c94c", "time": "2026-10-09T00:22:17Z", "bytes": 2056188},
+   "tris": 2500,
+   "metallic": 0,
+   "lift": 1.5,
+   "fire": {
+    "kind": "campfire",
+    "width": 0.35,
+    "height": 0.5,
+    "at": 0.2
+   }
+  },
+  "5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Slab_Table",
+   "piece": "troll_table",
+   "what": "an immense split slab of red granite on two boulders, bones and a wooden jug on it (G4)",
+   "source_file": {"path": "props-troll/slab-table/model.glb", "name": "model.glb", "md5": "6d8efa6f96d1aaf71a3ff44252bd9516", "time": "2026-10-09T00:22:32Z", "bytes": 2739192},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Gallows_Platform",
+   "piece": "gallows",
+   "what": "a gallows: a plank platform with steps, a post with a beam and brace, an empty noose",
+   "source_file": {"path": "props-night/gallows/model.glb", "name": "model.glb", "md5": "d87843df9a7c60b76157c6129c872722", "time": "2026-10-09T00:22:31Z", "bytes": 2060468},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Gibbet_Iron_Cage",
+   "piece": "gibbet",
+   "what": "a gibbet: a post in a heap of stones with an arm and brace, an iron cage on a chain",
+   "source_file": {"path": "props-night/gibbet/model.glb", "name": "model.glb", "md5": "72da7b12364e348bafc96cab49584232", "time": "2026-10-09T00:22:50Z", "bytes": 2286328},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Torch_Standing_Post",
+   "piece": "torch_post",
+   "what": "a torch on a standing post set in stones, an iron basket holding its head; unlit, the game burns it",
+   "source_file": {"path": "props-night/torch-post/model.glb", "name": "model.glb", "md5": "c11f96d8b02e60e9958ba2b7a06ea5b4", "time": "2026-10-09T00:22:49Z", "bytes": 2295892},
+   "tris": 2500,
+   "metallic": 0,
+   "fire": {
+    "kind": "torch",
+    "width": 0.75,
+    "height": 1.3,
+    "at": 0.98
+   }
+  },
+  "9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Brazier_Ground_Large",
+   "piece": "brazier",
+   "what": "a large iron brazier on three legs, coals and wood in its bowl; unlit, the game burns it",
+   "source_file": {"path": "props-night/ground-brazier/model.glb", "name": "model.glb", "md5": "555ab51373a516832c3c48d85ebf63a4", "time": "2026-10-09T00:23:05Z", "bytes": 2019812},
+   "tris": 2500,
+   "metallic": 0,
+   "lift": 1.6,
+   "fire": {
+    "kind": "brazier",
+    "width": 0.5,
+    "height": 0.8,
+    "at": 0.8
+   }
+  },
+  "10": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Banner_Pole_Plain",
+   "piece": "banner_pole",
+   "what": "a banner on a pole: a broad pale cloth with a swallow-tailed foot hanging from a crossbar, no device (the room's dye colours it)",
+   "source_file": {"path": "props-night/banner-pole/model.glb", "name": "model.glb", "md5": "a558085ed3094af68e350388335c20f3", "time": "2026-10-09T00:23:22Z", "bytes": 2602712},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "11": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Ivy_Ground_Patch",
+   "piece": "ground_ivy",
+   "what": "a patch of ivy creeping over the ground and a low stone",
+   "source_file": {"path": "props-night/ground-ivy/model.glb", "name": "model.glb", "md5": "4f7415fbce18d1c5d79d56438b1790a7", "time": "2026-10-09T00:23:24Z", "bytes": 2691504},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Troll_Bed_Slab",
+   "piece": "troll_bed",
+   "what": "a colossal bed: a stone slab on boulders heaped with great hides, a boulder for a pillow (G5)",
+   "source_file": {"path": "props-troll/bed/model.glb", "name": "model.glb", "md5": "7b5b00db1333ebf2f81820e687a4bd89", "time": "2026-10-09T00:37:18Z", "bytes": 2044644},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Crag_Foot_Flat_Top",
+   "piece": "crag_foot",
+   "what": "a crag of weathered rock with a broad flat top, boulders at its foot: the foot under a model stood on its anchor's floor over lower land (LocalSpaceRoot.build_foot(), FOOT_PIECE: the Dwarven Guard Tower by the Worn Trail)",
+   "source_file": {"path": "props-night/crag-foot/model.glb", "name": "model.glb", "md5": "01e675f0bd9e03fb27fba174420a6d8f", "time": "2026-10-09T00:36:44Z", "bytes": 1716820},
+   "tris": 3000,
+   "metallic": 0
+  }
+ },
+ "assign": {}
+}

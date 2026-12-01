@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain sturdy heavy cloth work trousers woven in a chequered pattern of brown and fawn squares, full length, tight close stitching along the seams, simple waistband, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "fawn",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours of the checks are not named, so those given are guesses.",
+    "The fabric is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "These trousers are designed for durability. They are mostly worn by farmers and their ilk to protect against stains from soil and mud. They are also moderately moisture repellent because of the tight stitching.",
+    "identify": "clothing",
+    "key": "pair of chequered trousers",
+    "keywords": [
+     "trousers",
+     "chequered"
+    ],
+    "names": [
+     "a pair of chequered trousers"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "Plain, sturdy, full-length work trousers of heavy cloth woven in a chequered pattern, as worn by farmers. They have tight, close stitching along the seams and a simple waistband. They are new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "051b8ff11823",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a pair of chequered trousers",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes durable, tightly stitched farmers' trousers, and the name says they are chequered. No kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-chequered-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of chequered trousers"
+ }
+}

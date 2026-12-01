@@ -1,0 +1,1120 @@
+#!/usr/bin/env python3
+# ticket: FIX.532
+"""The walls census of places (FIX.532; the user, 2026-11-15: "Most broken and annoying things - cities, walls, instance entrances",
+"Miniature and instances, it seems - villages and cities"): every side with no exit of every room of a place -- a space of the edge
+table (an instance, a miniature, a legend home, a hidden space) or a town's rooms on the land -- held against what the bake laid on it
+(side_pieces.bin: the pieces that close the side, the header's held reasons, the city's own list, the interface). Read-only.
+
+A side is OUTER where no room of its place stands across it (the place meets the world or its parent there), else INNER.
+Buckets (one per side with no exit, the first that fits):
+  kit          closed from end to end by its own kit's wall (pieces of a kit mesh)
+  kit_gap      a kit wall with a gap of GAP units or more along the side's line: WRONG (a wall cut for a way that is not the side's)
+  twin         such a gap left for the way of a room drawn on the same rectangle (the header's `twin_ways`, side_kits.lay()): two rooms
+               the layout draws as one place; a fault of the layout, counted (only falls)
+  course       closed from end to end by other pieces (the town's wall, a hedge, a fence, rock, the land's course)
+  course_gap   such pieces with a gap of GAP or more where they stack lower than CLOSE_H: an upper bound (the land's own steep face
+               may close it: the bake's census of walkable sides, FIX.496, measures the land too), reported, not held
+  city         the room's own builders draw it (the header's `city`: a town's stated wall, its gate): not measured here
+  reason       nothing laid, with a stated reason (held: a twin on the line, a way-in model's room, a drop, a bridge's parapet, a mouth,
+               a ring, the land closes it, an `open_by` on the edge's closure)
+  interface    nothing laid: the side lies beside a town's footprint (the header's `interface`): WRONG
+  bare         nothing laid and no reason (held `unstated` with no open_by, `frame_left`, `open`, or no row at all): WRONG
+Groups: towns (a space with a town or village way in, or mostly CITY rooms; a town's CITY rooms on the land), the land beside a town
+(the interface's sides of rooms that are no town's), other places (every other space; a building's room drawn in place on the land).
+
+The city ring (FIX.535; the user, 2026-11-15: "Each building must have walls. City walls are additional, around the whole city ... Not in
+every room - piers, sea, may be ruined walls ... When looking at miniature from the outside, this are the walls that define it's exits
+outside too"): ring_census() holds the header's `ring` rows (bake/city_ring.py: the outline's sides of every town, [kind, why no ring
+stands, a gate, laid]) against the pieces:
+  ring_missing       a side of the outline with no exit, no stated exception, and no ring on it (no ring piece; a hedge, fence or low
+                     wall town's side left bare or on the interface): WRONG
+  ring_inner         a ring's piece on a side that is not the outline's (no row), or between two rooms of the town: WRONG
+  ring_on_exception  a ring's piece on a side whose words or stated facts except it (a pier, the sea, a bridge, water): WRONG
+  gate_missing       a way out of a walled town with no gate or flank of the ring: WRONG
+  town_no_ring       a town, village or camp (the header's `ring_towns`) with an outline and no side of it carrying its ring (FIX.536; the
+                     user, 2026-11-15: "It is in general always a ring, except for exceptions"): WRONG
+  exit_bare          a way out of a miniature (its room's way to a room that is not the place's) with nothing drawn on it: no piece,
+                     no entrance row, not the city's own, no held reason: WRONG (the place's outer walls show its exits)
+and prints the towns' rings by kind and the exceptions by reason.
+
+    python3 tools/place_walls_census.py [--world=DIR] [--map=MAP] [--out=DIR] [--examples=N] [--rooms=ID,...] [--json]
+    python3 tools/place_walls_census.py --miniatures [--rooms=ID,...] [--out=DIR] [--json]     the miniatures' four fault classes (FEAT.360; see below);
+        their unnamed counts are report-only bands of data/count_bands.json (miniature_land_sides, ...; FEAT.361): a line each, never a failure
+
+--out writes census.tsv (place, kind, town, room, dir, key, where, bucket, gap, why) and summary.json. tests/test_place_walls.py holds
+the WRONG buckets and `twin` of the shipped bake to tests/place_walls_ratchet.json (each only falls).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import gzip
+import json
+import math
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import side_miniature as smi      # noqa: E402  (FEAT.216: the miniatures and the along rule, the side pass's own)
+
+CELL = 16.0
+GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
+OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
+STEP = 0.25                     # units: the step the side's line is sampled at
+CLOSE_H = 1.0                   # units: the pieces over a spot of the line close it where their heights add up to this (bake/side_checks.py CLOSE_H); a kit's piece always does
+SIDES = ("north", "east", "south", "west")
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+WRONG = ("kit_gap", "interface", "bare")     # held at 0 by tests/test_place_walls.py
+LISTED = ("twin", "course_gap")                 # printed with examples: the layout's and the land's
+BUCKETS = ("kit", "kit_gap", "twin", "course", "course_gap", "city", "reason", "interface", "bare")
+NO_REASON = ("unstated", "frame_left", "open")      # held rows that state no reason by themselves
+TOWN_ICONS = ("town", "village")
+CITY = "CITY"
+BUILT = ("INDOORS",)            # a room of the land in no space and no town that is a building of its own (a house drawn in place)
+LAND_TOWN = "land:"             # the id prefix of a town's rooms drawn on the land (CITY rooms in no frame), by area
+
+
+def world_dir(given):
+    for d in (given, os.environ.get("MUME_WORLD_FINE", ""), os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")):
+        if d and os.path.exists(os.path.join(d, "edges.json.gz")):
+            return d
+    raise SystemExit("place_walls_census: no edges.json.gz (give --world=DIR)")
+
+
+def read_pieces(path):
+    """(header, records) of side_pieces.bin."""
+    import numpy as np
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    if raw[:1] == b"Z":
+        from compression import zstd
+        raw = zstd.decompress(raw[1:])
+    n = struct.unpack_from("<I", raw, 4)[0]
+    head = json.loads(raw[8:8 + n])
+    dtype = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")])
+    return head, np.frombuffer(raw, dtype, offset=8 + n)
+
+
+def piece_spans(head, rec):
+    """{edge key: [(x, y, diameter, height, kit)]} of the pieces that close their side (the role's 0x80), in the units of their frame."""
+    import numpy as np
+    tile = float(head["tile"])
+    x = np.zeros(len(rec)); y = np.zeros(len(rec))
+    for tx, ty, first, count, _frame, _storey in head["tiles"]:
+        x[first:first + count] = tx * tile
+        y[first:first + count] = ty * tile
+    x += rec["x"] / 65535.0 * tile
+    y += rec["y"] / 65535.0 * tile
+    kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
+    ring = np.array([any(m in str(name) for m in RING_MESHES) for name in head["meshes"]], bool)[rec["mesh"]]
+    closes = (rec["role"] & 0x80) != 0
+    keys = head["edges"]
+    out = collections.defaultdict(list)
+    for i in np.nonzero(closes | kit)[0]:
+        out[keys[rec["edge"][i]]].append((float(x[i]), float(y[i]), rec["w"][i] / 100.0, rec["h"][i] / 100.0, bool(kit[i]), bool(ring[i])))
+    return out
+
+
+def side_line(rect, side):
+    """((x0, y0), (x1, y1)) in units of a rect's (west, south, w, h in cells) side."""
+    w, s, dw, dh = (v * CELL for v in rect[:4])
+    return {"north": ((w, s + dh), (w + dw, s + dh)), "south": ((w, s), (w + dw, s)), "east": ((w + dw, s), (w + dw, s + dh)), "west": ((w, s), (w, s + dh))}[side]
+
+
+def along(line, x, y):
+    """(u, L, v): where (x, y) falls along the line from its start, the line's length, and how far off the line it lies."""
+    (x0, y0), (x1, y1) = line
+    L = math.hypot(x1 - x0, y1 - y0) or 1.0
+    ax, ay = (x1 - x0) / L, (y1 - y0) / L
+    return (x - x0) * ax + (y - y0) * ay, L, abs(-(x - x0) * ay + (y - y0) * ax)
+
+
+def own_stretch(line, rect, side, others):
+    """The stretches [(lo, hi)] of a room's side line that are one edge's own: where the room across (`rect`, None for no room) stands along it,
+    or for a side with no room across the whole line less where the rooms of the side's other edges (`others`) stand."""
+    def shadow(r):
+        a = side_line(r, side)
+        u0, L, _ = along(line, *a[0])
+        u1, _, _ = along(line, *a[1])
+        return max(0.0, min(u0, u1)), min(L, max(u0, u1))
+    L = along(line, *line[0])[1]
+    if rect is not None:
+        lo, hi = shadow(rect)
+        return [(lo, hi)] if hi - lo > 0.01 else []
+    out, at = [], 0.0
+    for lo, hi in sorted(shadow(r) for r in others):
+        if lo - at > 0.01:
+            out.append((at, lo))
+        at = max(at, hi)
+    if L - at > 0.01:
+        out.append((at, L))
+    return out
+
+
+def cell_of(rect):
+    """The whole cell a rect's middle lies in, as a rect."""
+    return (math.floor(rect[0] + rect[2] / 2.0 + 0.5) - 0.5, math.floor(rect[1] + rect[3] / 2.0 + 0.5) - 0.5, 1.0, 1.0)
+
+
+def widest_gap(line, stretches, pieces, scale=1.0, close_h=CLOSE_H):
+    """The widest part of the side's own stretches where the pieces standing on the line (within OFF_LINE of it: farther ones are another
+    line's, a corner's post or a twin's wall) stack lower than CLOSE_H, in units. A kit's piece closes by itself; courses stack (a wall of
+    blocks is several low pieces over one spot)."""
+    on = []
+    for px, py, d, h, kit, *_ in pieces:
+        u, _, v = along(line, px, py)
+        if v <= OFF_LINE:
+            on.append((u - d / 2.0, u + d / 2.0, close_h if kit else h / scale))
+    best = 0.0
+    for lo, hi in stretches:
+        run, n = 0.0, max(1, int(round((hi - lo) / STEP)))
+        for i in range(n):
+            u = lo + (i + 0.5) * (hi - lo) / n
+            if sum(h for s0, s1, h in on if s0 <= u <= s1) >= close_h:
+                run = 0.0
+            else:
+                run += (hi - lo) / n
+                best = max(best, run)
+    return best
+
+
+def places_of(table, found, terrain, area, cells=None):
+    """({place id: {"kind", "town", "rooms": {room: rect}}}, {room: place id}): the table's frames, the CITY rooms of the land by area, and
+    each building's room on the land (BUILT) as a house of its own: at the table's `world` rect where the layout moved it, else on its own
+    map cell (`cells` {room: (x, y)}: the table lists only the moved rooms; before FIX.616 the census left the unmoved houses out)."""
+    spaces = (found.get("bake") or {}).get("spaces") or {}
+    places, of = {}, {}
+    for fid, frame in (table.get("frames") or {}).items():
+        rooms = {rid: row[:4] for rid, row in frame["rooms"].items()}
+        icons = {p.get("icon") for p in (spaces.get(fid) or {}).get("portals") or () if isinstance(p, dict)}
+        city = sum(1 for r in rooms if terrain.get(r) == CITY)
+        town = bool(icons & set(TOWN_ICONS)) or len(rooms) >= 4 and city * 2 >= len(rooms)
+        places[fid] = {"kind": frame.get("kind", ""), "town": town, "rooms": rooms}
+        of.update({rid: fid for rid in rooms})
+    world = table.get("world") or {}
+    for rid, t in terrain.items():
+        if t == CITY and rid not in of and rid in world:
+            pid = LAND_TOWN + (area.get(rid) or "")
+            places.setdefault(pid, {"kind": "land", "town": True, "rooms": {}})["rooms"][rid] = world[rid][:4]
+            of[rid] = pid
+    for rid, row in world.items():
+        if rid not in of and terrain.get(rid) in BUILT:
+            places["house:" + rid] = {"kind": "house", "town": False, "rooms": {rid: row[:4]}}
+            of[rid] = "house:" + rid
+    for rid, (x, y) in (cells or {}).items():
+        if rid not in of and terrain.get(rid) in BUILT:
+            places["house:" + rid] = {"kind": "house", "town": False, "rooms": {rid: [x - 0.5, y - 0.5, 1.0, 1.0]}}
+            of[rid] = "house:" + rid
+    return places, of
+
+
+def census(table, head, spans, places, of):
+    """The rows: one per side with no exit of a place's room."""
+    held = head.get("held") or {}
+    laid = set(head.get("edges") or ())
+    city, interface = set(head.get("city") or ()), set(head.get("interface") or ())
+    twins = head.get("twin_ways") or {}
+    by_face = {}
+    for e in table["edges"]:
+        if e.get("dir_a") in SIDES:
+            by_face.setdefault((e["a"], e["dir_a"]), []).append(e)
+        if e.get("b") and (e.get("dir_b") or OPPOSITE.get(e.get("dir_a"))) in SIDES:
+            by_face.setdefault((e["b"], e.get("dir_b") or OPPOSITE[e["dir_a"]]), []).append(e)
+    rows = []
+    rects = {rid: rect for place in places.values() for rid, rect in place["rooms"].items()}
+    scales = {rid: float(row[5]) for rid, row in (table.get("world") or {}).items() if len(row) > 5}
+    for rid, row in (table.get("world") or {}).items():
+        rects.setdefault(rid, row[:4])
+    for frame in (table.get("frames") or {}).values():
+        scales.update({rid: float(row[6]) for rid, row in frame["rooms"].items() if len(row) > 6})
+    for pid, place in places.items():
+        for rid, rect in place["rooms"].items():
+            for side in SIDES:
+                es = by_face.get((rid, side)) or ()
+                if not es or any(e.get("kind") != "closed" for e in es):
+                    continue                              # a way crosses the side (or the table holds no side): not a wall's
+                for e in es:
+                    other = e.get("b") if e.get("a") == rid else e.get("a")
+                    if other and of.get(other) == pid and e.get("a") != rid:
+                        continue                          # an inner side is counted once, from its a face
+                    where = "inner" if other and of.get(other) == pid else "outer"
+                    key = e["key"]
+                    pieces = spans.get(key) or ()
+                    why = held.get(key, "")
+                    open_by = next(((e.get(c) or {}).get("open_by") for c in ("closure_a", "closure_b") if (e.get(c) or {}).get("open_by")), "")
+                    gap = 0.0
+                    if pieces:
+                        line = side_line(rect, side)
+                        scale = scales.get(rid, 1.0)
+                        if scale < 1.0 and not any(along(line, p[0], p[1])[2] <= OFF_LINE for p in pieces):
+                            line = side_line(cell_of(rect), side)      # a small room's side the bake lays on its cell's line (a coarse body's, a canopy's)
+                        across = rects.get(other) if other else None
+                        rest = [rects[o] for o in (x.get("b") if x.get("a") == rid else x.get("a") for x in es if x is not e) if o in rects]
+                        gap = widest_gap(line, own_stretch(line, across, side, rest), pieces, scale)
+                        kit = any(p[4] for p in pieces)
+                        bucket = ("kit" if kit else "course") + ("_gap" if gap >= GAP * scale else "")
+                        if bucket == "kit_gap" and key in twins:
+                            bucket, why = "twin", "the way of a room on its rectangle: " + ", ".join(twins[key])
+                    elif key in city:
+                        bucket = "city"
+                    elif key in interface:
+                        bucket = "interface"
+                    elif open_by or why and why not in NO_REASON:
+                        bucket, why = "reason", open_by or why
+                    else:
+                        bucket = "bare"
+                        why = why or ("laid no closing piece" if key in laid else "no row")
+                    rows.append({"place": pid, "kind": place["kind"], "town": place["town"], "room": rid, "dir": side, "key": key, "where": where,
+                                 "bucket": bucket, "gap": round(gap, 2), "why": why})
+    return rows
+
+
+def beside(table, head, places, of):
+    """Rows of the land's sides with no exit beside a town: the header's interface sides of rooms that are no town's (nothing is laid there)."""
+    by_key = {e["key"]: e for e in table["edges"]}
+    rows = []
+    for key in head.get("interface") or ():
+        e = by_key.get(key)
+        if e is None or e.get("kind") != "closed":
+            continue
+        if any(places.get(of.get(r), {}).get("town") for r in (e.get("a"), e.get("b")) if r):
+            continue                                      # a town's own room: census() has it
+        rows.append({"place": "beside:" + (of.get(e.get("a")) or "land"), "kind": "beside", "town": True, "room": e["a"], "dir": e.get("dir_a", ""), "key": key,
+                     "where": "beside", "bucket": "interface", "gap": 0.0, "why": "beside a town's footprint"})
+    return rows
+
+
+GROUPS = (("towns", lambda r: r["town"] and r["kind"] != "beside"), ("beside a town", lambda r: r["kind"] == "beside"),
+          ("other places", lambda r: not r["town"]))
+
+
+def summary(rows):
+    out = {}
+    for name, pick in GROUPS:
+        for where in ("outer", "inner", "beside"):
+            sel = [r for r in rows if pick(r) and r["where"] == where]
+            if sel:
+                c = collections.Counter(r["bucket"] for r in sel)
+                out["%s, %s" % (name, where)] = {b: c.get(b, 0) for b in BUCKETS}
+    return out
+
+
+def ratchet_counts(rows):
+    """{"<group>/<bucket>": n} of the WRONG buckets: what tests/test_place_walls.py holds."""
+    out = {}
+    for name, pick in GROUPS:
+        for b in WRONG:
+            n = sum(1 for r in rows if pick(r) and r["bucket"] == b)
+            if name != "beside a town" or b == "interface":
+                out["%s/%s" % (name, b)] = n
+        if name != "beside a town":
+            out["%s/twin" % name] = sum(1 for r in rows if pick(r) and r["bucket"] == "twin")
+    return out
+
+
+# The buildings' walls (FIX.616; the user, 2026-11-22: "Main ticket for miniatures missing walls complained because buildings lacked walls,
+# btw. Not rocks or something"): every side with no exit of a building's room (a room MMapper calls INDOORS, in any frame: a miniature, a
+# town, a village, an instance, a house on the land) carries a wall of its own: a kit's room-high wall (the ruined kit's for a ruin), or the
+# twin edge's on the same line, or the city's own builders'. Rocks, thickets, trees, a low course or nothing is no building's wall.
+#   wall          a kit's wall closes it (bucket kit), the city's own builders draw it (city), or its twin on the line does (held `twin`)
+#   wall_gap      a kit wall with a gap (kit_gap, twin): the layout's or a way's, listed
+#   no_wall       anything else: course pieces only (rock, thicket, tree, fence, a low course), nothing with a held reason, nothing at all
+# A no_wall side is put down to its cause: `open sky, names a building` (the sky rule draws the room under the open sky, a ruin, a roofless
+# or sun-flagged hut, and its name names a building: Settlements.roofless_building(), the building's wall since FIX.616), `open sky, an open
+# place` (a tower's top, battlements, a flet, a deck, a garden, a deathtrap's fall: no building's side, kept), or the bucket and held reason.
+BUILDING = "INDOORS"
+BUILDING_NAMES = r"\b(?:huts?|houses?|homes?|cottages?|cabins?|shack|sheds?|hovel|barns?|stables?|storerooms?|store ?rooms?|storage|building|farmhouse|watchtower|watch ?room|guard ?room|towers?|shelter|cellar|quarters|inns?|tavern|shops?|chapel|temple|mill|smithy|workshop)\b"   # Settlements.ROOFLESS_BUILDING_NAMES
+OPEN_NAMES = r"\b(?:balcony|terraces?|terrasse|patio|battlements?|ramparts?|rooftops?|roofs?|tower-roof|top of|atop|platform|veranda|porch|portico|ledge|gardens?|park|lawn|orchard|grove|beach|overlook|lookout|look-out|gazebo|deck|promenade|pavilion|under|beneath|below|above|before|outside|yard|courtyard|in front of)\b"   # Settlements.OPEN_PLACE_NAMES and ROOFLESS_OPEN_NAMES
+BUILDING_VERDICTS = ("wall", "wall_gap", "no_wall")
+
+
+def names_building(name):
+    """Whether a room's name names a building and no open place (Settlements.roofless_building()'s words)."""
+    import re
+    low = (name or "").lower()
+    return bool(re.search(BUILDING_NAMES, low)) and not re.search(OPEN_NAMES, low)
+
+
+def building_census(table, rows, terrain, names):
+    """Rows of the buildings' sides: each census row with a building's room (BUILDING) on a face, once a face, with `verdict` (BUILDING_VERDICTS)
+    and `cause` for a no_wall side (the module's words)."""
+    by_key = {e["key"]: e for e in table["edges"]}
+    out = []
+    for r in rows:
+        e = by_key.get(r["key"]) or {}
+        for k in ("a", "b"):
+            rid = e.get(k)
+            if not rid or terrain.get(rid) != BUILDING or rid != r["room"] and r["where"] != "inner":
+                continue
+            b = r["bucket"]
+            if b in ("kit", "city") or b == "reason" and r["why"] == "twin":
+                verdict, cause = "wall", ""
+            elif b in ("kit_gap", "twin"):
+                verdict, cause = "wall_gap", b
+            else:
+                verdict = "no_wall"
+                if e.get("outdoors_" + k):
+                    cause = "open sky, names a building" if names_building(names.get(rid)) else "open sky, an open place"
+                else:
+                    cause = b + (": " + r["why"].split(":")[0] if r["why"] else "")
+            out.append(dict(r, room=rid, name=names.get(rid, ""), verdict=verdict, cause=cause))
+    return out
+
+
+def building_report(brows, examples):
+    """Lines of the buildings' census: verdicts by place kind, the no_wall sides by cause with examples."""
+    lines = ["buildings (FIX.616): %d sides with no exit of %d building rooms" % (len(brows), len({r["room"] for r in brows}))]
+    kinds = sorted({r["kind"] for r in brows})
+    lines.append("%-14s %s" % ("", " ".join("%9s" % v for v in BUILDING_VERDICTS)))
+    for kind in kinds:
+        c = collections.Counter(r["verdict"] for r in brows if r["kind"] == kind)
+        lines.append("%-14s %s" % (kind, " ".join("%9d" % c.get(v, 0) for v in BUILDING_VERDICTS)))
+    bad = [r for r in brows if r["verdict"] == "no_wall"]
+    for cause, n in collections.Counter(r["cause"] for r in bad).most_common():
+        sel = [r for r in bad if r["cause"] == cause]
+        lines.append("  no_wall / %s: %d sides of %d rooms" % (cause, n, len({r["room"] for r in sel})))
+        seen = []
+        for r in sel:
+            if r["room"] not in seen:
+                seen.append(r["room"])
+        lines.extend("     %s %s  [%s]" % (rid, next(r["name"] for r in sel if r["room"] == rid)[:40], next(r["place"] for r in sel if r["room"] == rid)) for rid in seen[:examples])
+    return lines
+
+
+RING_LAID = ("stone", "ruined", "palisade")     # bake/city_ring.py LAID: the kinds with pieces of their own
+RING_MESHES = ("Town_Wall_", "Town_Gatehouse", "Tharbad_Gate_Tower", "Palisade_Run_Village", "Ruin_Wall_Run", "Palisade_Gate", "Dunland_Bronze_Gate")
+RING_WRONG = ("ring_missing", "ring_inner", "ring_on_exception", "gate_missing", "exit_bare", "town_no_ring")
+
+
+def ring_keys(head, rec):
+    """The edge keys with a piece of a ring's model (RING_MESHES)."""
+    import numpy as np
+    ring = np.array([any(m in str(name) for m in RING_MESHES) for name in head["meshes"]], bool)
+    return {head["edges"][i] for i in set(rec["edge"][ring[rec["mesh"]]].tolist())} if len(rec) else set()
+
+
+def ring_census(table, head, with_ring, rows, places, of, terrain):
+    """({name: count}, {name: [keys]}) of the city ring's rows (the module's words): RING_WRONG and what is printed beside them."""
+    ring = head.get("ring") or {}
+    bucket = {r["key"]: r["bucket"] for r in rows}
+    by_key = {e["key"]: e for e in table["edges"]}
+    drawn = set(head.get("edges") or ()) | set(head.get("entrances") or ()) | set(head.get("city") or ()) | set(head.get("held") or ()) | set(head.get("interface") or ())
+    count, keys = collections.Counter(), collections.defaultdict(list)
+
+    def hit(name, key):
+        count[name] += 1
+        keys[name].append(key)
+
+    by_town = collections.defaultdict(lambda: [0, 0])     # place -> [outline sides, of them with the ring laid]
+    for key, row in sorted(ring.items()):
+        kind, why, gate, laid = row[:4]
+        if len(row) > 4:
+            by_town[row[4]][0] += 1
+            by_town[row[4]][1] += int(bool(laid))
+        count["outline"] += 1
+        count["kind:" + kind] += 1
+        if kind in RING_LAID and laid and (row[5] if len(row) > 5 and row[5] else key) not in with_ring:
+            hit("ring_missing", key)                      # the header says laid and no ring's piece stands on the side or with its room
+        if why:
+            count["excepted:" + why] += 1
+            if key in with_ring or laid:
+                hit("ring_on_exception", key)
+        elif gate:
+            count["gates"] += 1
+            if kind in RING_LAID and not laid:
+                hit("gate_missing", key)
+        elif not laid:
+            hit("ring_missing", key)
+    for place, (kind, _by, _rooms) in sorted((head.get("ring_towns") or {}).items()):      # FIX.536: "It is in general always a ring"
+        count["towns"] += 1
+        count["town_kind:" + (kind or "none")] += 1
+        if not by_town.get(place, [0, 0])[0]:
+            count["towns_no_outline"] += 1                # every room of it up a tree or under the ground, or none of this bake's: nothing to ring
+        elif not kind or not by_town[place][1]:
+            hit("town_no_ring", place)
+    for key in sorted(with_ring):
+        if key.startswith("ring:"):
+            continue
+        e = by_key.get(key) or {}
+        both = e.get("a") and e.get("b") and of.get(e["a"]) == of.get(e["b"]) and terrain.get(e["a"]) == CITY and terrain.get(e["b"]) == CITY
+        if key not in ring or both:
+            hit("ring_inner", key)
+    for e in table["edges"]:
+        a, b = e.get("a"), e.get("b")
+        pa, pb = of.get(a), of.get(b or "")
+        if e.get("kind") not in ("opening", "drawn") or pa == pb or not any(places.get(p, {}).get("kind") == "miniature" for p in (pa, pb)):
+            continue
+        count["miniature_exits"] += 1
+        faces = {e["key"], "%s:%s|" % (a, e.get("dir_a")), "%s:%s|" % (b, e.get("dir_b") or OPPOSITE.get(e.get("dir_a"), ""))}     # a way laid by one face has that face's key
+        if not faces & drawn:
+            hit("exit_bare", e["key"])
+    for name in RING_WRONG:
+        count[name] += 0
+    return dict(count), dict(keys)
+
+
+# The miniatures' wall detectors (FEAT.360, batch D1; the plan: storage/packages/batch-d-plan.md; FEAT.216, FIX.653, FIX.597): four classes of fault
+# at a miniature, counted from the shipped world (side_pieces.bin, the edge table) and found.json, each only to fall once batch D's fixes land.
+# A miniature is a found space the bake draws small, no cave (family `cave`, or a portal whose icons are all NATURAL_ICONS): an IN-PLACE one (display `miniature`, no frame of the table: its rooms stand on the land
+# at found's `realised` rects, its footprint is where its rooms are), a FRAME one (a table frame of kind `miniature` or `portal`: its rooms stand
+# in the frame at the frame's rects; its found footprint, a portal's model, is the cell it stands on the land).
+#   land_sides            a land room's side pieces (frame 0, not a kit's, not a ring's, not a door's) lying along a miniature's footprint
+#                         or inside it: the land lays only terrain there (FEAT.216 point 3, batch D3). A key counts where its pieces stand on
+#                         the footprint grown by OFF_LINE for ALONG_SHARE of them or more (bake/side_miniature.py on_footprint(), the rule the
+#                         side pass holds a side by: a side meeting the footprint at a corner is not along it), and an in-place miniature's
+#                         own side counts where a piece of it stands taller than TALLEST times its room's scale (laid at the land's scale,
+#                         a land body's mass on the cell's line: the rock band across Fornost, MAPEDIT.615, FIX.370)
+#   overlap_sides         (B6) the own side of ONE in-place miniature's room standing on ANOTHER miniature's footprint (Hobbiton's road: hobbitonsquare's
+#                         rooms 2427, 2428, 2432 in road-to-the-hill's and a-mill-yard's cells): laid by its own miniature's pass, never the land's, so
+#                         not a land side; two miniatures one on the other, a fault of the layout (found `realised`)
+#   side_no_course        (B6, B5's rule at miniature scale) a closed or void side of a miniature's room with no piece of any kind on its line
+#   door_bare_side        a side of a miniature's room with a way that has a door or an arch (a closure door, or an entrance of kind doorway,
+#                         archway, portal, gate, gateway) and, outside that way's opening and an open floor's stretch, a gap of GAP or more
+#                         where no course piece COURSE_H tall at the room's scale stands (a low dry-stone wall is a course; batch D4)
+#   closed_across_way     a piece that closes its side (not a door's, a gate's or a threshold's) standing inside the opening of a real exit
+#                         (an `opening` or `drawn` way) or of a model's entrance (an entrance of kind `model`) of a miniature's room: a wall or
+#                         a ring across a way (MAPEDIT.907; batch D4)
+#   Batch D4's measure: the opening is the way's own furniture on the line (between a gate's posts, a doorway's span; a way laid on its face alone,
+#   side_portals, under its face key), else its entrance row's width at the room's scale; the pieces of the room's own storey of a frame only, never
+#   another room's canopy. Each row's `held` names a remainder's reason: the header's (held, city, interface), or twin, neighbour, secret (below).
+#   plate_no_room         a cell of an in-place miniature's ground plate that no room of the miniature takes on any storey (FIX.653: the plate
+#                         was laid over the bounding box; batch D2). The plate's cells are the answer's: `room_cells` where `own_ground` (a
+#                         cellar, LayoutLand.ground_cells(), FIX.662), none on the land; an answer made before them: the footprint of a
+#                         miniature whose level is by `cells`
+MINI_CLASSES = ("land_sides", "overlap_sides", "door_bare_side", "closed_across_way", "side_no_course", "plate_no_room")
+TALLEST = 15.0                                   # units: over the tallest piece a full room's side lays (a hero tree, 14.3)
+OPENING_ROLES = ("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth")      # side_pieces.bin roles of a way's own furniture
+DOOR_KINDS = ("doorway", "archway", "portal", "gate", "gateway")      # entrance kinds with a door or an arch
+WAY_KINDS = ("opening", "drawn")                 # the edge kinds of a real exit with a door, an arch or a threshold
+DOOR_W = 2.0                                     # units: the opening of a way with no entrance row (a door is 2 wide)
+TILE_UNITS = 64.0
+Piece = collections.namedtuple("Piece", "frame x y d h closes kit ring role mesh key storey", defaults=(0,))
+CANOPY_MESHES = ("crown", "limb")                # side_canopy.py: a room up a tree's leaves and limb, lifted to its platform
+
+
+def located_pieces(head, rec):
+    """[Piece]: every piece of side_pieces.bin with its place in its frame's units (frame: the header's index, 0 the world), whether it closes its
+    side, whether it is a kit's or a ring's, its role and mesh names and its edge key."""
+    import numpy as np
+    tile = float(head["tile"])
+    x = np.zeros(len(rec)); y = np.zeros(len(rec)); frame = np.zeros(len(rec), int); storey = np.zeros(len(rec), int)
+    for tx, ty, first, count, fr, st in head["tiles"]:
+        storey[first:first + count] = st
+        x[first:first + count] = tx * tile
+        y[first:first + count] = ty * tile
+        frame[first:first + count] = fr
+    x += rec["x"] / 65535.0 * tile
+    y += rec["y"] / 65535.0 * tile
+    meshes, roles, keys = [str(m) for m in head["meshes"]], [str(r) for r in head["roles"]], head["edges"]
+    kit = [m.startswith("kit:") for m in meshes]
+    ring = [any(r in m for r in RING_MESHES) for m in meshes]
+    return [Piece(int(frame[i]), float(x[i]), float(y[i]), rec["w"][i] / 100.0, rec["h"][i] / 100.0, bool(rec["role"][i] & 0x80), kit[rec["mesh"][i]],
+                  ring[rec["mesh"][i]], roles[rec["role"][i] & 0x7F], meshes[rec["mesh"][i]], keys[rec["edge"][i]], int(storey[i])) for i in range(len(rec))]
+
+
+class Pieces:
+    """The pieces by frame and tile: near() the pieces of a frame inside a box."""
+    def __init__(self, pieces):
+        self.grid = collections.defaultdict(list)
+        for p in pieces:
+            self.grid[(p.frame, int(p.x // TILE_UNITS), int(p.y // TILE_UNITS))].append(p)
+
+    def near(self, frame, x0, y0, x1, y1):
+        for tx in range(int(x0 // TILE_UNITS), int(x1 // TILE_UNITS) + 1):
+            for ty in range(int(y0 // TILE_UNITS), int(y1 // TILE_UNITS) + 1):
+                for p in self.grid.get((frame, tx, ty), ()):
+                    if x0 <= p.x <= x1 and y0 <= p.y <= y1:
+                        yield p
+
+
+def is_opening(p):
+    """Whether a piece is a way's own furniture (a door's frame, a lintel, a ford, a gate) and so closes nothing."""
+    return p.role in OPENING_ROLES or "gate" in p.mesh.lower()
+
+
+def faces_of(key):
+    """The rooms of an edge key ('a:north|b:south', 'a:north|'): the key's faces, the ring keys' none."""
+    return [f.split(":")[0] for f in key.split("|") if ":" in f and not key.startswith("ring:")]
+
+
+def miniatures_of(table, found):
+    """[{"id", "kind" (the frame's kind, or `land` for an in-place miniature), "display", "family", "frame" (the table's frame name, '' in place),
+    "rooms" {room: (rect, scale)}, "footprint" [(x, y)], "plate" [(x, y)] (its own ground's cells: plate_cells()), "storeys" {room: storey} (a
+    frame miniature's: the side pieces of its other storeys stand on the same lines)}]: the miniatures of the shipped
+    world, as the side pass reads them (bake/side_miniature.py miniatures_of())."""
+    frames = table.get("frames") or {}
+    return [dict({k: v for k, v in m.items() if k != "space"}, plate=plate_cells(m["space"], m["footprint"]) if m["kind"] == "land" else [],
+                 storeys={r: int(row[4]) for r, row in ((frames.get(m["frame"]) or {}).get("rooms") or {}).items() if len(row) > 4})
+            for m in smi.miniatures_of(table, found)]
+
+
+def plate_cells(sp, foot):
+    """The cells an in-place miniature lays its own ground plate in, as the answer says (bake/steps/bake_answer.gd, FIX.662): its `room_cells`
+    where it has `own_ground`, none where it stands on the land; for an answer made before them, the footprint of one whose level is by `cells`."""
+    if "own_ground" in sp:
+        return sorted({(int(c[0]), int(c[1])) for c in sp.get("room_cells") or () if int(c[2]) == 0}) if sp["own_ground"] else []
+    return list(foot) if sp.get("floor_by") == "cells" else []
+
+
+def cell_rect_units(cell, grow=0.0):
+    """(x0, y0, x1, y1) in units of the map cell (x, y) (its middle), grown by `grow` units."""
+    return ((cell[0] - 0.5) * CELL - grow, (cell[1] - 0.5) * CELL - grow, (cell[0] + 0.5) * CELL + grow, (cell[1] + 0.5) * CELL + grow)
+
+
+def land_piece(p):
+    """Whether piece `p` is a land side's that closes (frame 0, not a kit's, a ring's, a tree room's canopy or a way's own furniture: the side pass
+    keeps a kit wall and a canopy on a held side, bake/side_miniature.py kept())."""
+    return (p.frame == 0 and p.closes and not p.kit and not p.ring and p.mesh not in CANOPY_MESHES and not is_opening(p)
+            and not p.key.startswith("ring:"))
+
+
+def course_gate_keys(edges):
+    """{key}: the edge keys and face keys ('a:east|', a way laid on its face alone) of the land course's gates (bake/side_miniature.py course_gate():
+    the hedge or fence with the gate in it is the land's side, laid by the side pass, never held for the miniature behind: Birch Gate 10332 east)."""
+    out = set()
+    for e in edges:
+        if smi.course_gate(e):
+            out.add(e["key"])
+            out.add("%s:%s|" % (e["a"], e.get("dir_a")))
+            if e.get("b"):
+                out.add("%s:%s|" % (e["b"], e.get("dir_b") or OPPOSITE.get(e.get("dir_a"))))
+    return out
+
+
+def line_on_footprint(cells, rect, side):
+    """Whether a side's line (side_line() of `rect`, SAMPLES points) touches the footprint `cells` (bake/side_miniature.py touches()): the side pass's own test of a
+    land side (bake/side_miniature.py held_keys(): the line's points, not its pieces, so a side meeting the footprint at a corner whose band's
+    pieces crowd that corner is not along it)."""
+    (x0, y0), (x1, y1) = side_line(rect, side)
+    n = smi.SAMPLES
+    return smi.touches(cells, [(x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n) for i in range(n)])
+
+
+def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
+    """Rows of a miniature's land_sides and overlap_sides, one per edge key: with a land room's pieces along or inside the footprint (land_sides), or
+    an in-place room's own side laid at the land's scale (land_sides), or the own side of ANOTHER in-place miniature's room standing on this footprint
+    (overlap_sides: that side is its own miniature's, laid by its own pass at its scale: two miniatures one on the other, a layout fault, no land
+    side). `by_key` {key: [Piece]}: every land piece by its key (from `index` when not given). `rect_of(room)`
+    (rects_of()): where a land face's rect is known, its side's LINE must touch the footprint too (line_on_footprint(), FEAT.361: 33 of 35
+    findings of the piece test alone were sides meeting a portal's cell at a corner, their bands' pieces within OFF_LINE of it). `gates`
+    course_gate_keys(): the land course's gates, laid by design. `others` {room: space}: the rooms of every in-place miniature (side_miniature
+    load(), world["mini_rooms"])."""
+    if by_key is None:
+        by_key = collections.defaultdict(list)
+        for ps in index.grid.values():
+            for p in ps:
+                if land_piece(p):
+                    by_key[p.key].append(p)
+    others = others or {}
+    members, cells, found_keys = set(mini["rooms"]), set(mini["footprint"]), {}
+    for cell in mini["footprint"]:
+        for p in index.near(0, *cell_rect_units(cell, OFF_LINE)):
+            if not land_piece(p) or p.key in found_keys or p.key in gates:
+                continue
+            faces = faces_of(p.key)
+            land = [r for r in faces if r not in members]
+            own = [r for r in faces if r in members] if mini["kind"] == "land" else []
+            foreign = [r for r in land if others.get(r, mini["id"]) != mini["id"]]
+            if own:
+                most = TALLEST * min(mini["rooms"][r][1] for r in own)
+                if any(q.h > most for q in by_key[p.key]):
+                    found_keys[p.key] = ("land_sides", own, "own side laid at the land's scale")
+            elif (foreign or land) and smi.touches(cells, [(q.x, q.y) for q in by_key[p.key]]):
+                rects = [(r, rect_of(r)) for r in (foreign or land) if side_of(p.key, r) in SIDES] if rect_of else []
+                if any(q is not None for _r, q in rects) and not any(q is not None and line_on_footprint(cells, q, side_of(p.key, r))
+                                                                     for r, q in rects):
+                    continue
+                if foreign:
+                    found_keys[p.key] = ("overlap_sides", foreign, "the own side of %s's room standing on this footprint" % others[foreign[0]])
+                else:
+                    found_keys[p.key] = ("land_sides", land, "land pieces along the footprint")
+    return [{"class": cls, "space": mini["id"], "room": ",".join(rooms), "dir": side_of(key, rooms[0]), "key": key, "detail": why}
+            for key, (cls, rooms, why) in sorted(found_keys.items())]
+
+
+def side_of(key, room):
+    """The side of `room` an edge key names."""
+    return next((f.split(":")[1] for f in key.split("|") if f.startswith(room + ":")), "")
+
+
+def plate_no_room(mini):
+    """Rows of a miniature's plate_no_room: the footprint cells no room takes (a room takes the cells its rect overlaps, on any storey)."""
+    if not mini["plate"]:
+        return []
+    taken = set()
+    for rect, _scale in mini["rooms"].values():
+        x0, y0, w, h = rect
+        for cx in range(math.floor(x0 + 0.5), math.ceil(x0 + w - 0.5) + 1):
+            for cy in range(math.floor(y0 + 0.5), math.ceil(y0 + h - 0.5) + 1):
+                if x0 < cx + 0.5 - 1e-6 and cx - 0.5 < x0 + w - 1e-6 and y0 < cy + 0.5 - 1e-6 and cy - 0.5 < y0 + h - 1e-6:
+                    taken.add((cx, cy))
+    return [{"class": "plate_no_room", "space": mini["id"], "room": "", "dir": "", "key": "%d,%d" % cell, "detail": "cell (%d, %d): a ground plate, no room on any storey" % cell}
+            for cell in mini["plate"] if cell not in taken]
+
+
+def way_window(rect, side, key, entrances, near=(), scale=1.0, room="", way_scale=None):
+    """(line, lo, hi): a way's opening along the line of a rect's side, in units from the line's start: the span the way's own furniture of its
+    key takes on the line (a door's frame, a kit's doorway, a lintel, a mouth: is_opening()); else the entrance row's width at the room's scale
+    (the row's width is a full room's; the client draws the way at the room's scale) about `room`'s own offset (the row's first, room b's the
+    sixth; a smaller room's is per cell of its side, side_small.room_units()), else DOOR_W at the room's scale at the middle (batch D4: a full room's 4-unit window on a room drawn at 0.4 took
+    the wall beside its door for a wall across it). `way_scale`: the scale the way is laid at where it is not the room's (a way into a room drawn
+    smaller, way_scale_of()): the width's."""
+    line = side_line(rect, side)
+    L = along(line, *line[0])[1]
+    keys = {key, "%s:%s|" % (room, side)} if room else {key}        # a way out of a frame is laid on its face alone (side_portals.face_key())
+    own = [(along(line, p.x, p.y)[0], p.d) for p in near if p.key in keys and is_opening(p) and along(line, p.x, p.y)[2] <= OFF_LINE]
+    if len(own) > 1:        # a gate's two posts (a frame's, a lintel's ends): the opening is between them
+        return line, max(0.0, min(u for u, _d in own)), min(L, max(u for u, _d in own))
+    if own:                 # a kit's doorway, a mouth: the one piece's span
+        return line, max(0.0, own[0][0] - own[0][1] / 2.0), min(L, own[0][0] + own[0][1] / 2.0)
+    row = entrances.get(key) or (entrances.get("%s:%s|" % (room, side)) if room else None)
+    if row:
+        face_b = len(key.split("|")) > 1 and key.split("|")[1].startswith(room + ":")
+        val = float(row[5]) if face_b and len(row) > 5 else float(row[0])
+        width, offset = float(row[1]) * (way_scale or scale), val * (L / CELL if scale < 1.0 else 1.0)
+    else:
+        width, offset = DOOR_W * (way_scale or scale), 0.0
+    return line, L / 2.0 + offset - width / 2.0, L / 2.0 + offset + width / 2.0
+
+
+def row_of(edge, room, entrances):
+    """The entrance row of a way at `room`'s face: the edge's, else its face's own where the way is laid on each face alone (side_portals)."""
+    side = edge.get("dir_a") if edge.get("a") == room else (edge.get("dir_b") or OPPOSITE.get(edge.get("dir_a")))
+    return entrances.get(edge["key"]) or entrances.get("%s:%s|" % (room, side))
+
+
+def has_door(edge, room, entrances):
+    """Whether a way is a door or an arch at `room`'s face: a closure door, or an entrance row of kind DOOR_KINDS."""
+    face = "closure_a" if edge.get("a") == room else "closure_b"
+    row = row_of(edge, room, entrances)
+    return bool((edge.get(face) or {}).get("door")) or bool(row and row[2] in DOOR_KINDS)
+
+
+OPEN_KINDS = ("open",)
+CLOSED_KINDS = ("closed", "void")                # the edge kinds of a side with no way: the bake owes it one closer (B5's rule at miniature scale)
+TINY = 0.25                                     # decision 11: a room drawn under this scale (sides_checks()'s `tiny`)
+COURSE_H = 0.4                                  # units at the room's scale: a course piece this tall stands on the line (door_bare_side asks whether a
+                                                # wall course runs beside the door, a knee-high dry-stone wall's or a ruin's blocks too, not whether it shuts)                          # an open floor between two rooms: no wall course on its stretch by design
+
+
+def subtract(gaps, cuts):
+    """The stretches [(lo, hi)] of `gaps` outside every stretch of `cuts`."""
+    out = list(gaps)
+    for c0, c1 in cuts:
+        nxt = []
+        for g0, g1 in out:
+            if c1 <= g0 or c0 >= g1:
+                nxt.append((g0, g1))
+                continue
+            if c0 - g0 > 0.01:
+                nxt.append((g0, c0))
+            if g1 - c1 > 0.01:
+                nxt.append((c1, g1))
+        out = nxt
+    return out
+
+
+# Named remainders of closed_across_way beyond the header's reasons (the census's own words, each a fault of another stage than the side pass):
+#   twin       the pieces are another room's side drawn on this room's or the way's other room's rectangle (the layout draws two rooms on one place)
+#   neighbour  the pieces are a third room's side standing in the opening (the way leads elsewhere, a legend home's door or a space's way,
+#              and the layout draws another room where it opens: Fornost's 102574 west into Avid's residence, 102593's east side in its door)
+#   secret     a hidden way whose course runs whole over it until found (D4, FIX.512)
+#   natural    (door_bare_side) a place's front from the open land whose side is the land's own growth, no wall course by nature (natural_front())
+#   apart      (door_bare_side, B6 step 2) the rooms either side of the way do not meet on one line in the miniature's layout (the room across stands
+#              more than OFF_LINE from this side's line: a cell or more off, a way laid between rooms placed apart, Moria's halls, Savage Garden): the
+#              pair's key laid its wall and doorway on ONE face's line (before B6 step 2b bake/side_portals.py long_lone() split only a way with one kit
+#              face); now each such way is two faces, so a row left here is a face the split did not reach. Counted, named so it is not read as the door's gap
+#   tiny       a room drawn under TINY (the Fields of Combe at about 0.17): the pieces are the room's or its neighbours' other sides, none of them the
+#              way's own, crowding a window a few units wide (decision 11, batch D4b, decided by Fable 2026-11-26: an accepted remainder)
+
+
+WALK_REACH = 0.1                                # units a piece must reach into the walk line to stand across it (D4b)
+
+
+def on_walk(u, p, lo, hi, scale=1.0):
+    """Whether piece `p` at `u` along the side stands on the way's walk: its span reaches more than WALK_REACH into the stretch a body walks through,
+    DOOR_W at the room's scale about the window's middle (batch D4b: a kit wall's halves beside its 2-unit doorway stood inside a portal row's
+    4-unit window, The Grey Havens 1608 west), and it is no plank door's head (a `kit_plain` piece as wide as the gap: the wall over the door,
+    side_frames.plank_pieces(), the Farm House 117467 east)."""
+    mid, half = (lo + hi) / 2.0, min(hi - lo, DOOR_W * scale) / 2.0
+    if p.role == "kit_plain" and p.d <= (hi - lo) + 0.1 and abs(u - mid) < 0.25:
+        return False
+    return min(u + p.d / 2.0, mid + half) - max(u - p.d / 2.0, mid - half) > WALK_REACH
+
+
+def natural_front(e, rid, side, entrances, near):
+    """Whether way `e` at `rid`'s side is a place's front from the open land (a portal's way in: entrance row type "portal", no frame, D5 answer 6)
+    whose side is the land's own growth (NATURAL_MESHES: a thicket, reeds, stones of a bank): no wall course runs there by nature, a gap in it is
+    the land's (door_bare_side's `natural`, batch D4b: Entangled Bushes, Intertwined Paths, the Log Jam, the Shallow Gulf)."""
+    row = row_of(e, rid, entrances)
+    if not row or row[2] != "portal" or (row[4] if len(row) > 4 and isinstance(row[4], dict) else {}).get("frame", "none") != "none":
+        return False
+    own = [p for p in near if p.closes]
+    return bool(own) and all(p.mesh.split(":")[0] in NATURAL_MESHES for p in own)
+
+
+NATURAL_MESHES = ("thicket", "tree", "tuft", "reed", "stone", "rock", "bush", "shrub", "boulder")
+
+
+def secret_whole(e, room, entrances):
+    """Whether way `e` is a secret whose course runs whole over it at `room`'s face (D4, FIX.512: side_frame.runs_whole(), no entrance row): a
+    hidden way whose leaf is no built door (a thicket, a slab of the wall), closed until found by design."""
+    disc = e.get("discovery") or {}
+    k = "a" if e.get("a") == room else "b"
+    secret = bool(disc.get("secret_" + k, disc.get("secret"))) or bool((e.get("door") or {}).get("secret"))
+    return secret and row_of(e, room, entrances) is None
+
+
+def twin_piece(p, rid, rect, rect_of):
+    """Whether piece `p` is another room's side standing on room `rid`'s rectangle `rect`: a face of its key that is not `rid` drawn over it
+    (rect_of(): their rectangles overlap by more than a sliver), so the layout draws two rooms on one place (the census's `twin`: a fault of the
+    layout, counted)."""
+    for r in faces_of(p.key):
+        o = rect_of(r) if r != rid else None
+        if o is not None and len(o) > 4 and len(rect) > 4 and o[4] != rect[4]:
+            continue
+        if o is not None and min(rect[0] + rect[2], o[0] + o[2]) - max(rect[0], o[0]) > 0.05 and min(rect[1] + rect[3], o[1] + o[3]) - max(rect[1], o[1]) > 0.05:
+            return True
+    return False
+
+
+def named_of(head):
+    """{edge key: the reason the side pass states for what it laid there}: the header's `held` reasons, `city` (the town's own builders draw it) and
+    `interface` (the land beside a town): a finding on such a key is a named remainder, not a fault of the side pass."""
+    named = {k: str(v) for k, v in (head.get("held") or {}).items()}
+    for k in head.get("city") or ():
+        named.setdefault(k, "city")
+    for k in head.get("interface") or ():
+        named.setdefault(k, "interface")
+    return named
+
+
+def apart_from(rect, side, other_rect):
+    """Whether the room across (`other_rect`) stands apart from side `side` of `rect`: its facing side's line is more than OFF_LINE from this side's
+    line, or it stands beside it with no stretch of it along this side (B6 step 2: a way between rooms placed a cell or more off, laid by its pair's key on one face only, side_portals.long_lone())."""
+    if other_rect is None:
+        return False
+    a, b = side_line(rect, side), side_line(other_rect, OPPOSITE[side])
+    return along(a, *b[0])[2] > OFF_LINE or not own_stretch(a, other_rect, OPPOSITE[side], ())
+
+
+def way_scale_of(scale, other, scale_of=None):
+    """The scale a way of a room drawn at `scale` into room `other` is laid at: the smaller of the two rooms' (side_small.scale_of(): an edge is laid
+    at its smallest face's scale), `scale` where `other`'s is unknown. FIX.663: a way from a full room into a miniature drawn at a third is laid
+    at the miniature's scale; a miniature's front (The Grey Havens 1616 west into the Elven Village's 1699) is cut wider in the row itself
+    (side_small.front_width(): the row's width times this scale is the full room's door)."""
+    theirs = scale_of(other) if scale_of and other else None
+    return min(scale, theirs) if theirs else scale
+
+
+def landing_face(e, rid):
+    """Whether room `rid` is the landing face of one-way way `e`: the other room has the exit, `rid` has none on this side. The bake
+    closes such a face as the room's own closed side (B5 step 5, bake/side_portals.one_face(landing=True): the forest mazes' one-way
+    paths, 98536, 116022), so its course across the arriving way is the game's own: no way out of the room there."""
+    if not e.get("one_way"):
+        return False
+    k, o = ("a", "b") if e.get("a") == rid else ("b", "a")
+    return not e.get("exit_" + k) and bool(e.get("exit_" + o))
+
+
+def sides_checks(mini, by_face, entrances, index, frame_ix, rect_of=None, named=None, scale_of=None):
+    """Rows of a miniature's door_bare_side and closed_across_way over its rooms' sides. `rect_of(room)`: a room's rect where known (its
+    stretch on the side an open floor takes: no course there by design); `named` named_of(): a row's stated reason (`held`); `scale_of(room)`: a
+    room's scale where drawn smaller than its cell (scales_of(); a way into such a room opens at its scale, way_scale_of())."""
+    rows, named = [], named or {}
+    for rid, (rect, scale) in sorted(mini["rooms"].items()):
+        for side in SIDES:
+            face = by_face.get((rid, side), ())
+            ways = [e for e in face if e.get("kind") in WAY_KINDS or (row_of(e, rid, entrances) or [0, 0, ""])[2] == "model"]
+            line = side_line(rect, side)
+            L = along(line, *line[0])[1]
+            keys_of = {e["key"] for e in face}
+            box = (min(line[0][0], line[1][0]) - OFF_LINE, min(line[0][1], line[1][1]) - OFF_LINE, max(line[0][0], line[1][0]) + OFF_LINE, max(line[0][1], line[1][1]) + OFF_LINE)
+            near = [p for p in index.near(frame_ix, *box) if along(line, p.x, p.y)[2] <= OFF_LINE and 0.0 <= along(line, p.x, p.y)[0] <= L
+                    and (not frame_ix or p.storey == (mini.get("storeys") or {}).get(rid, p.storey)) and not (p.mesh in CANOPY_MESHES and p.key not in keys_of)]
+            if not ways:
+                if face and all(e.get("kind") in CLOSED_KINDS for e in face) and not near:     # B6 gap: a closed side with no piece of any kind on its line
+                    side_keys = keys_of | {"%s:%s|" % (rid, side)}
+                    rows.append({"class": "side_no_course", "space": mini["id"], "room": rid, "dir": side, "key": sorted(keys_of)[0],
+                                 "held": ",".join(sorted({named[k] for k in side_keys if k in named})), "detail": "a closed side with no course on its line (%.1f units)" % L})
+                continue
+            windows = []
+            for e in ways:
+                ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)
+                _, lo, hi = way_window(rect, side, e["key"], entrances, near, scale, rid, ws)
+                windows.append((max(0.0, lo), min(L, hi), e))
+            for lo, hi, e in windows:
+                ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)
+                across = [p for p in near if p.closes and not is_opening(p) and lo + 0.25 < along(line, p.x, p.y)[0] < hi - 0.25
+                          and on_walk(along(line, p.x, p.y)[0], p, lo, hi, ws)]
+                if across:
+                    held = sorted({named[k] for k in {p.key for p in across} | {e["key"]} if k in named})
+                    if not held and secret_whole(e, rid, entrances):
+                        held = ["secret"]
+                    if not held and landing_face(e, rid):
+                        held = ["landing"]
+                    other = e.get("b") if e.get("a") == rid else e.get("a")
+                    rects = [(rid, rect)] + ([(other, rect_of(other))] if rect_of and other and rect_of(other) is not None else [])
+                    if not held and rect_of and all(p.key not in (e["key"], "%s:%s|" % (rid, side)) and any(twin_piece(p, r, q, rect_of) for r, q in rects) for p in across):
+                        held = ["twin"]
+                    if not held and all(not {rid, other} & set(faces_of(p.key)) and not p.key.startswith("ring:") for p in across):
+                        held = ["neighbour"]
+                    if not held and scale < TINY and all(p.key not in (e["key"], "%s:%s|" % (rid, side)) for p in across):
+                        held = ["tiny"]
+                    rows.append({"class": "closed_across_way", "space": mini["id"], "room": rid, "dir": side, "key": e["key"], "held": ",".join(held),
+                                 "detail": "%d closing pieces (%s) in the opening" % (len(across), ", ".join(sorted({p.mesh for p in across})[:3]))})
+            doors = [(lo, hi) for lo, hi, e in windows if has_door(e, rid, entrances)]
+            if doors:
+                gaps, at = [], 0.0
+                for lo, hi in sorted((lo, hi) for lo, hi, _e in windows):
+                    if lo - at > 0.01:
+                        gaps.append((at, lo))
+                    at = max(at, hi)
+                if L - at > 0.01:
+                    gaps.append((at, L))
+                cuts = []
+                for o in by_face.get((rid, side), ()):
+                    other = o.get("b") if o.get("a") == rid else o.get("a")
+                    r = rect_of(other) if rect_of and other and o.get("kind") in OPEN_KINDS else None
+                    if r is not None:
+                        cuts += own_stretch(line, r, side, ())
+                gaps = subtract(gaps, cuts)
+                walls = [(p.x, p.y, p.d, p.h, p.kit) for p in near if (p.closes or p.kit) and not is_opening(p) and p.role != "small"]
+                widest = widest_gap(line, gaps, walls, scale, COURSE_H)
+                if widest >= GAP * scale:
+                    side_keys = {o["key"] for o in by_face.get((rid, side), ())} | {"%s:%s|" % (rid, side)}
+                    held = sorted({named[k] for k in side_keys if k in named})
+                    door_e = next(e for lo, hi, e in windows if has_door(e, rid, entrances))
+                    if not held and natural_front(door_e, rid, side, entrances, near):
+                        held = ["natural"]
+                    across = door_e.get("b") if door_e.get("a") == rid else door_e.get("a")
+                    if not held and rect_of and across and apart_from(rect, side, rect_of(across)):
+                        held = ["apart"]
+                    rows.append({"class": "door_bare_side", "space": mini["id"], "room": rid, "dir": side, "key": next(e["key"] for lo, hi, e in windows if has_door(e, rid, entrances)),
+                                 "held": ",".join(held), "detail": "a gap of %.1f units in the wall course beside the door" % widest})
+    return rows
+
+
+def rects_of(table, found, cells=None):
+    """rect_of(room): a room's rect (west, south, w, h in cells) as the miniature rows read it: its frame's row, the table's `world` row of a room
+    moved or drawn smaller, found's `realised` one, else its map cell (`cells` {room: (x, y)}, the land's rooms at full size); None unknown."""
+    rows = {rid: row for f in (table.get("frames") or {}).values() for rid, row in f["rooms"].items()}
+    world, realised, cells = table.get("world") or {}, ((found.get("bake") or {}).get("realised") or {}), cells or {}
+
+    def rect_of(rid):
+        row = rows.get(rid) or world.get(rid) or realised.get(rid)
+        if row is not None:
+            return [float(v) for v in row[:4]]
+        if rid in cells:
+            return [cells[rid][0] - 0.5, cells[rid][1] - 0.5, 1.0, 1.0]
+        return None
+    return rect_of
+
+
+def scales_of(table, found):
+    """scale_of(room): the scale of a room drawn smaller than its cell (its frame's row's seventh, the table's `world` row's sixth), None for a
+    room at full size or unknown."""
+    scales = {rid: float(row[6]) for f in (table.get("frames") or {}).values() for rid, row in f["rooms"].items() if len(row) > 6}
+    scales.update({rid: float(row[5]) for rid, row in (table.get("world") or {}).items() if len(row) > 5})
+
+    def scale_of(rid):
+        s = scales.get(rid)
+        return s if s is not None and s < 1.0 else None
+    return scale_of
+
+
+def miniature_census(table, found, head, rec, cells=None):
+    """[row]: every miniature class's findings of the shipped world, with the miniature's `kind`, `display` and `family` (`rows` of the module's words).
+    `cells` {room: (x, y)}: the map's cells (rects_of()). Each row's `held` is the reason the side pass states for its keys (named_of()), '' none."""
+    minis = miniatures_of(table, found)
+    rect_of, named, scale_of = rects_of(table, found, cells), named_of(head), scales_of(table, found)
+    located = located_pieces(head, rec)
+    index = Pieces(located)
+    by_key = collections.defaultdict(list)
+    for p in located:
+        if land_piece(p):
+            by_key[p.key].append(p)
+    frames = {name: i for i, name in enumerate(head.get("frames") or ())}
+    by_face = {}
+    for e in table["edges"]:
+        if e.get("dir_a") in SIDES:
+            by_face.setdefault((e["a"], e["dir_a"]), []).append(e)
+        if e.get("b") and (e.get("dir_b") or OPPOSITE.get(e.get("dir_a"))) in SIDES:
+            by_face.setdefault((e["b"], e.get("dir_b") or OPPOSITE[e["dir_a"]]), []).append(e)
+    entrances = head.get("entrances") or {}
+    gates = course_gate_keys(table["edges"])
+    others = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}      # the rooms of every in-place miniature (side_miniature.load()'s mini_rooms)
+    rows = []
+    for m in minis:
+        got = land_sides(m, index, by_key, rect_of, gates, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of)
+        rows += [dict(r, kind=m["kind"], display=m["display"], family=m["family"], held=r.get("held", "")) for r in got]
+    return minis, rows
+
+
+def miniature_report(minis, rows, examples):
+    """Lines of the miniatures' census: each class's findings, spaces and rooms, by kind, with examples."""
+    lines = ["miniature wall detectors (FEAT.360): %d miniatures (%s)" % (len(minis), ", ".join("%s %d" % kv for kv in sorted(collections.Counter(m["kind"] for m in minis).items())))]
+    for name in MINI_CLASSES:
+        sel = [r for r in rows if r["class"] == name]
+        by_kind = collections.Counter(r["kind"] for r in sel)
+        lines.append("%-18s %5d findings in %4d miniatures; by kind %s" % (name, len(sel), len({r["space"] for r in sel}), dict(sorted(by_kind.items()))))
+        held = collections.Counter(r["held"] for r in sel if r.get("held"))
+        if held:
+            lines.append("     %d unnamed; named (held) %s" % (sum(1 for r in sel if not r.get("held")), dict(sorted(held.items()))))
+        worst = collections.Counter(r["space"] for r in sel).most_common(examples)
+        for space, n in worst:
+            rs = sorted({r["room"] or r["key"] for r in sel if r["space"] == space})
+            lines.append("     %-44s %3d  %s" % (space, n, ", ".join(rs[:8]) + (" ..." if len(rs) > 8 else "")))
+    return lines
+
+
+def bands(rows):
+    """The report-only band lines of data/count_bands.json (FEAT.361), one a class over its rows with no held reason: never a failure."""
+    from bake import count_bands
+    n = {c: sum(1 for r in rows if r["class"] == c and not r.get("held")) for c in MINI_CLASSES}
+    say = "miniature %s: %d unnamed findings"
+    return [count_bands.check("miniature_land_sides", n["land_sides"], say % ("land_sides", n["land_sides"]))[1],
+            count_bands.check("miniature_overlap_sides", n["overlap_sides"], say % ("overlap_sides", n["overlap_sides"]))[1],
+            count_bands.check("miniature_door_bare_side", n["door_bare_side"], say % ("door_bare_side", n["door_bare_side"]))[1],
+            count_bands.check("miniature_closed_across_way", n["closed_across_way"], say % ("closed_across_way", n["closed_across_way"]))[1],
+            count_bands.check("miniature_side_no_course", n["side_no_course"], say % ("side_no_course", n["side_no_course"]))[1],
+            count_bands.check("miniature_plate_no_room", n["plate_no_room"], say % ("plate_no_room", n["plate_no_room"]))[1]]
+
+
+def run_miniatures(world, found_path, map_path=""):
+    from bake import mapxml
+    with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        table = json.load(handle)
+    with open(found_path, encoding="utf-8") as handle:
+        found = json.load(handle)
+    head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
+    cells = {m.id: (m.x, m.y) for m in mapxml.rooms_of(map_path or mapxml.default_map())}
+    return miniature_census(table, found, head, rec, cells)
+
+
+def run(world, map_path, found_path, ring=False, buildings=False):
+    from bake import mapxml
+    with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        table = json.load(handle)
+    with open(found_path, encoding="utf-8") as handle:
+        found = json.load(handle)
+    rooms = list(mapxml.rooms_of(map_path))
+    terrain = {m.id: m.terrain for m in rooms}
+    area = {m.id: m.area for m in rooms}
+    head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
+    places, of = places_of(table, found, terrain, area, {m.id: (m.x, m.y) for m in rooms})
+    rows = census(table, head, piece_spans(head, rec), places, of) + beside(table, head, places, of)
+    if buildings:
+        return building_census(table, rows, terrain, {m.id: m.name for m in rooms})
+    if ring:
+        return rows, places, ring_census(table, head, ring_keys(head, rec), rows, places, of, terrain) if "ring" in head else None
+    return rows, places
+
+
+def main(argv=None):
+    from bake import mapxml, paths as store_paths
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--world", default="")
+    ap.add_argument("--map", default="")
+    ap.add_argument("--found", default=os.path.join(store_paths.ROOT, "data", "overlays", "found.json"))
+    ap.add_argument("--out", default="")
+    ap.add_argument("--examples", type=int, default=6)
+    ap.add_argument("--rooms", default="")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--miniatures", action="store_true", help="the miniatures' wall detectors (FEAT.360): four classes of fault at a miniature")
+    ap.add_argument("--buildings", action="store_true", help="the buildings' census (FIX.616): every building room's sides with no exit")
+    args = ap.parse_args(argv)
+    world = world_dir(args.world)
+    if args.miniatures:
+        minis, mrows = run_miniatures(world, args.found, args.map)
+        if args.rooms:
+            want = set(args.rooms.split(","))
+            mrows = [r for r in mrows if want & set(r["room"].split(",")) or want & set(faces_of(r["key"]))]
+        if args.out:
+            os.makedirs(args.out, exist_ok=True)
+            with open(os.path.join(args.out, "miniatures.tsv"), "w", encoding="utf-8") as handle:
+                cols = ("class", "space", "kind", "display", "family", "room", "dir", "key", "held", "detail")
+                handle.write("\t".join(cols) + "\n")
+                for r in mrows:
+                    handle.write("\t".join(str(r[c]) for c in cols) + "\n")
+        if args.json:
+            out = {"miniatures": len(minis), "counts": {n: sum(1 for r in mrows if r["class"] == n) for n in MINI_CLASSES},
+                   "unnamed": {n: sum(1 for r in mrows if r["class"] == n and not r.get("held")) for n in MINI_CLASSES},
+                   "spaces": {n: sorted({r["space"] for r in mrows if r["class"] == n}) for n in MINI_CLASSES},
+                   "rooms": {n: sorted({x for r in mrows if r["class"] == n for x in r["room"].split(",") if x}) for n in MINI_CLASSES}}
+            if args.rooms:
+                out["rows"] = mrows
+            print(json.dumps(out, indent=1, sort_keys=True))
+            return 0
+        if args.rooms:
+            for r in mrows:
+                print("%(class)s  %(space)s [%(kind)s]  %(room)s %(dir)s  %(key)s  %(detail)s%(held_note)s" % dict(r, held_note="  (held: %s)" % r["held"] if r["held"] else ""))
+            return 0
+        print("\n".join(miniature_report(minis, mrows, args.examples)))
+        if not args.rooms:
+            print("\n".join("  " + line for line in bands(mrows)))
+        return 0
+    if args.buildings:
+        brows = run(world, args.map or mapxml.default_map(), args.found, buildings=True)
+        if args.out:
+            os.makedirs(args.out, exist_ok=True)
+            with open(os.path.join(args.out, "buildings.tsv"), "w", encoding="utf-8") as handle:
+                cols = ("place", "kind", "room", "name", "dir", "key", "where", "bucket", "verdict", "cause", "why")
+                handle.write("\t".join(cols) + "\n")
+                for r in brows:
+                    handle.write("\t".join(str(r[c]) for c in cols) + "\n")
+        if args.json:
+            c = collections.Counter((r["verdict"], r["cause"]) for r in brows)
+            print(json.dumps({"%s/%s" % k if k[1] else k[0]: n for k, n in sorted(c.items())}, indent=1))
+            return 0
+        print("\n".join(building_report(brows, args.examples)))
+        return 0
+    rows, places, ringed = run(world, args.map or mapxml.default_map(), args.found, ring=True)
+    if args.rooms:
+        want = set(args.rooms.split(","))
+        for r in rows:
+            if r["room"] in want:
+                print("%(room)s %(dir)s  %(where)s  %(bucket)s  gap %(gap)s  %(why)s  [%(place)s]  %(key)s" % r)
+        return 0
+    s = summary(rows)
+    if args.out:
+        os.makedirs(args.out, exist_ok=True)
+        with open(os.path.join(args.out, "census.tsv"), "w", encoding="utf-8") as handle:
+            cols = ("place", "kind", "town", "room", "dir", "key", "where", "bucket", "gap", "why")
+            handle.write("\t".join(cols) + "\n")
+            for r in rows:
+                handle.write("\t".join(str(r[c]) for c in cols) + "\n")
+        with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as handle:
+            json.dump({"world": world, "summary": s, "wrong": ratchet_counts(rows), "ring": ringed[0] if ringed else None, "ring_keys": ringed[1] if ringed else None}, handle, indent=1, sort_keys=True)
+    if args.json:
+        print(json.dumps({"summary": s, "wrong": ratchet_counts(rows), "ring": ringed[0] if ringed else None}, indent=1, sort_keys=True))
+        return 0
+    print("place walls census: %d sides with no exit of %d places (%s)" % (len(rows), len(places), world))
+    print("%-28s %s" % ("", " ".join("%10s" % b for b in BUCKETS)))
+    for name, c in s.items():
+        print("%-28s %s" % (name, " ".join("%10d" % c[b] for b in BUCKETS)))
+    if ringed:
+        count, keys = ringed
+        print("\ncity ring (FIX.535, FIX.536): %d settlements %s (%d with no outline); %d sides of their outlines; by kind %s; excepted %s; gates %d; miniatures' ways out %d" % (
+            count.get("towns", 0), {k[10:]: n for k, n in sorted(count.items()) if k.startswith("town_kind:")}, count.get("towns_no_outline", 0),
+            count.get("outline", 0), {k[5:]: n for k, n in sorted(count.items()) if k.startswith("kind:")},
+            {k[9:]: n for k, n in sorted(count.items()) if k.startswith("excepted:")}, count.get("gates", 0), count.get("miniature_exits", 0)))
+        for name in RING_WRONG:
+            print("   %-18s %4d  %s" % (name, count[name], ", ".join(keys.get(name, ())[:args.examples])))
+    else:
+        print("\ncity ring: a side_pieces.bin from before FIX.535 (no `ring` in its header)")
+    for name, pick in GROUPS:
+        for b in WRONG + LISTED:
+            sel = [r for r in rows if pick(r) and r["bucket"] == b]
+            if not sel:
+                continue
+            worst = collections.Counter(r["place"] for r in sel).most_common(args.examples)
+            print("\n%s / %s: %d; most in %s" % (name, b, len(sel), ", ".join("%s %d" % w for w in worst)))
+            for r in sorted(sel, key=lambda r: -r["gap"])[:args.examples]:
+                print("   %(key)s  %(where)s  gap %(gap)s  %(why)s  [%(place)s]" % r)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

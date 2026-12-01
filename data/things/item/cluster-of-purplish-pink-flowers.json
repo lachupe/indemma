@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A short woody sprig of heather densely covered in small round swollen purplish-pink flowers like tiny grapes, short needle-like dark green leaves, brown stem, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "purplish pink",
+    "dark green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "'Large grapes' fits bell heather's round flowers only loosely, so the scale of the blossoms is uncertain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "It is a cluster of purplish-pink flowers that are shaped like large grapes.",
+    "identify": "plant",
+    "key": "cluster of purplish-pink flowers",
+    "keywords": [
+     "flower",
+     "flowers",
+     "heather",
+     "cluster"
+    ],
+    "names": [
+     "a cluster of purplish-pink flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A short woody sprig of heather. Small, round, swollen purplish-pink flowers crowd along it like tiny grapes. Short needle-like leaves show between the blossoms.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee4c6599006e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "purplish-pink flowers that are shaped like large grapes",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives only the colour and the grape-like shape; the keyword heather supplies the woody sprig and needle leaves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-purplish-pink-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of purplish-pink flowers"
+ }
+}

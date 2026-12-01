@@ -1,0 +1,1044 @@
+class_name CommandRunner
+extends RefCounted
+
+# Where a Command meets the game (TODO 9.7, FEAT.365; CONTEXT.md: Command, Alias, Binding, Client command, Prompted
+# binding, Core/Character profile). The language itself is CommandEngine's; this gives it the game's sinks and the one
+# registry of its built-in Client commands (add(): name, help, handler, group, label), keeps the profiles in Godot's
+# user folder, lays every Binding into the one resolver (InputBindings, hud.bindings) and runs what a key, a click or a
+# menu entry is bound to (run_bound(), with the action guard on the outgoing line: spec rule 7).
+#
+#   a typed line          SessionController.submit_typed() -> run_typed(): `#` Client commands, Aliases, `;`; each
+#                         resulting line goes on as a typed one went (SessionController.run_line(): offline steps
+#                         and doors, then MUME).
+#   a key                 InputController asks the resolver for the key's command and hands it to run_bound()
+#   a click               mouse() from InputController._input(), ahead of the view: "Left on mob" first, then "Left"
+#
+# The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
+# Windows #window #dismiss #leave #back #menu; Text
+# #print #show #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
+# Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
+
+## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the figures, the body's eyes and the viewport.
+var ports: Contexts
+## The peers the Client commands and the dialogs call, set once by ExplorerRoot.wire_controllers().
+var session_controller: SessionController
+var input_controller: InputController
+var main_menu: MainMenu
+var room_menu: RoomMenu
+var start_controller: StartController
+var thing_card: ThingCard
+var ground_loot: GroundLoot
+var examine_popup: ExaminePopup
+var engine := CommandEngine.new()
+var prompt := PromptField.new()
+## The two-key combos in effect (FEAT.45), from the play Bindings written "Shift+W+E"; InputController asks it.
+var combos := KeyCombos.new()
+var dialog: KeysDialog = null
+## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
+var open_keys: Callable
+## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
+var root: String = ScriptRun.players(InputProfile.ROOT)
+## The character whose profile is laid ("" for none) and what loading said, once.
+var character_name: String = ""
+## What the last load of the profiles found wrong, shown in the window.
+var problems: PackedStringArray = []
+## The figure picked when $target was last set by the player: a pick since makes $target the game's again.
+var _target_pick: int = -1
+## Whether `$target` was filled from the fight's target (as against typed by the player with #var).
+var _target_synced: bool = false
+## The label of the alias button being edited in the Prompted field, "" when one is added.
+var _editing_button: String = ""
+## The rules files as last read or written, path -> "modified:size" ("" for none): a file changed on disk since (by
+## hand, while the game runs) is read again within a second (poll_rules()).
+var _stamps: Dictionary[String, String] = {}
+var _poll := Timer.new()
+const POLL_S: float = 1.0
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+## slot_ask()'s "the cell's own label".
+const ASK_OWN: String = "-ask"
+## What #unslot hands put_slot(): the cell emptied (a bare `#slot N` presses it).
+const EMPTY_SLOT: String = "-empty"
+## Whether the line now running came from a Binding (a key, a click, a menu entry): its outgoing lines are guarded
+## (spec rule 7) and a bare direction is a step (Navigator.move_key()).
+var _bound_run: bool = false
+## The figures' facts of the binding running, for the guard: {} or TargetBar.hit_about().
+var _bound_about: Dictionary = {}
+
+func _init(explorer_ports: Contexts) -> void:
+	ports = explorer_ports
+	engine.send = send_line
+	engine.game_var = game_var
+	engine.var_set = on_var_set
+	engine.said.connect(func(text: String, bad: bool) -> void:
+		ports.ui.console.write_reply(text, HudStyle.markup_colour(&"danger") if bad else ""))
+	engine.changed.connect(on_changed)
+	prompt.answered.connect(answer)
+	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
+	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
+	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
+	add("window", "#window map|transcript|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.window(args)
+		if not why.is_empty():
+			engine.said.emit("#window: " + why, true), "Windows", "Window")
+	add("walk", "#walk forward|back|left|right|up|down: a step the way the camera faces in first and third person (north, west ... by the compass)", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.walk(args, false)
+		if not why.is_empty():
+			engine.said.emit("#walk: " + why, true), "Moving", "Walk")
+	add("ghost", "#ghost DIR: a ghost looks ahead one room (forward, left ... by the camera; north, west ... by the compass); let go of Alt to return", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.walk(args, true)
+		if not why.is_empty():
+			engine.said.emit("#ghost: " + why, true), "Moving", "Ghost")
+	add("view", "#view next|prev|first|third|high: the camera's view", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.view(args)
+		if not why.is_empty():
+			engine.said.emit("#view: " + why, true), "Camera", "View")
+	add("turn", "#turn left|right: a quarter turn of the view (high view and third person)", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.turn(args)
+		if not why.is_empty():
+			engine.said.emit("#turn: " + why, true), "Camera", "Turn")
+	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
+	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
+	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
+	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev: a mode through the HUD (its word waits, faded, for MUME;"
+		+ " the fight's rules are asked as for a click); next and prev step along MUME's order (FEAT.413)", change, "Things", "Change")
+	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
+		if ports.ui.hud != null:
+			ports.ui.hud.stats.press_stat(), "Things", "Stat")
+	add("rescue", "#rescue [worst]: rescue the ally picked (worst: the member worst off)", func(args: String, _c: Dictionary) -> void:
+		input_controller.rescue(args.strip_edges() == "worst"), "Things", "Rescue")
+	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Data and logs › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.developer_window(args)
+		if not why.is_empty():
+			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
+	add("prompt", "#prompt LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was typed as $0, $1 ...", ask, "Text", "Prompt")
+	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
+	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
+	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
+		ground_loot.take(args, context), "Things", "Take")
+	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
+		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
+		room_menu.show_room_context(point), "Windows", "Room menu")
+	add("reload", "#reload: read the rules files again", func(_a: String, _c: Dictionary) -> void: reload(true), "Rules", "Reload the rules")
+	add("import", "#import [FILE]: take in the #alias, #bind, #var, #action and #gag lines"
+		+ " of a file (import.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
+	add("export", "#export [FILE]: write every rule to one file (export.txt in the rules folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
+	# The client's own words that were bare before FEAT.364: a word without `#` only goes to MUME.
+	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
+		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
+	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
+		session_controller.create_ticket(args), "Project", "Create a ticket")
+	add("socials", "#socials on|quiet|off: how socials show (quiet: not while anyone in the room fights)", func(args: String, _c: Dictionary) -> void:
+		session_controller.run_socials(args), "Text", "Socials")
+	add("collect", "#collect [on|off|status]: the collector", func(args: String, _c: Dictionary) -> void:
+		session_controller.run_collect(args), "Developer", "Collect")
+	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
+		session_controller.scouting(args), "Developer", "Scouting")
+	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
+	# Off the menu since FEAT.386 (ADR 0165), kept as commands.
+	add("loadmap", "#loadmap [FILE]: play on another MMapper XML map (no FILE: pick one); at launch, --map=FILE", func(args: String, _c: Dictionary) -> void:
+		load_map(args), "Developer", "Load map XML")
+	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
+		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
+	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; the cell's picker does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
+	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
+	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
+		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+
+## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
+var zones := OutputZones.new()
+
+## #show ZONE [TEXT]: TEXT in a zone of the HUD; in an action with no TEXT the line it matched ($0). Shows only.
+func show(args: String, context: Dictionary) -> void:
+	zones.console = ports.ui.console
+	if ports.ui.hud != null:
+		zones.notice = func(text: String) -> void: ports.ui.hud.highlight_notice.add(text)
+		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
+	zones.status = func(text: String) -> void:
+		ports.ui.status.say(text)
+		ports.ui.update_status()
+	var why: String = zones.run(args, context)
+	if not why.is_empty():
+		engine.said.emit("#show: " + why + ".", true)
+
+## A Prompted field's Enter: its Command with the text as $0, $1 ... A definition (a Client command that keeps its
+## arguments as written, `#prompt alias: #alias $0`, the alias row's `#button $0`) takes the text as it was typed:
+## not split at `;`, its `$` kept for later.
+func answer(text: String, command: String) -> void:
+	var client: Array[String] = CommandEngine.split_client(command)
+	if client.is_empty() or client[0] not in CommandEngine.RAW or not client[1].ends_with("$0"):
+		run(command, args_of(text))
+		return
+	engine.run_client(client[0], client[1].trim_suffix("$0") + text.strip_edges())
+	# An edited button given another label: the old one goes.
+	var label: String = CommandEngine.split_assignment(text)[0]
+	if client[0] == "button" and not _editing_button.is_empty() and label != _editing_button and not engine.stopped():
+		# The icon goes with the button to its new label (the Prompted field asks only label=command).
+		for layer: InputProfile in [engine.core, engine.character]:
+			if layer.buttons.has(label) and layer.button_icons.has(_editing_button) and not layer.button_icons.has(label):
+				layer.button_icons[label] = layer.button_icons[_editing_button]
+		engine.run_client("unbutton", client[1].trim_suffix("$0") + _editing_button)
+	_editing_button = ""
+
+## The alias row's Add and Edit (FEAT.46): `label=command` asked in the Prompted field, or a section's name;
+## `option` "-char" keeps it in the Character profile.
+func ask_button(initial: String, option: String, section: bool = false) -> void:
+	_editing_button = CommandEngine.split_assignment(initial)[0] if not initial.is_empty() else ""
+	var layer: String = option + " " if not option.is_empty() else ""
+	if section:
+		prompt.ask("section:", "#button %s|$0" % layer, initial)
+	else:
+		prompt.ask("button (label=command):", "#button %s$0" % layer, initial)
+
+## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as the bar's picker puts it: in that very cell,
+## whatever cells before it are free (FIX.238); no name empties the slot. `#slot N =COMMAND` or
+## `#slot N LABEL=COMMAND` (FEAT.60) puts a command cell there instead: a click sends the line as a Binding does, with the
+## label made from the line where none is given. Slots 13-24 are the commands row, which has no keys.
+## `#slot N -ask [ASK:] [LABEL]=COMMAND` (decision 6) makes that cell ask for input: a click opens the Prompted field
+## under ASK (a word ending in ":", the cell's label where none is given) and runs COMMAND with the text as $0, $1 ...
+func put_slot(args: String) -> void:
+	var text: String = args.strip_edges()
+	var digits: int = 0
+	while digits < text.length() and text[digits] >= "0" and text[digits] <= "9":
+		digits += 1
+	var number: int = text.left(digits).to_int()
+	var rest: String = text.substr(digits).strip_edges()
+	# A bare `#slot N` presses the cell, so a key bound to it follows whatever stands there (spec, "Slots").
+	if digits > 0 and rest.is_empty():
+		var fight: FightKeys = ports.ui.hud.fight_keys()
+		if fight != null and fight.playing() and not fight.press_slot(number):
+			engine.said.emit("#slot %d: the cells are 1 to %d." % [number, FightKeys.SLOTS], true)
+		return
+	if rest == EMPTY_SLOT:
+		rest = ""
+	var asks: Array = slot_ask(rest)
+	var ask_label: String = asks[0]
+	rest = asks[1]
+	for row: ActionButtons in cell_rows():
+		if digits > 0 and row.cells and number >= row.first_slot and number < row.first_slot + row.places:
+			var place: int = number - row.first_slot
+			var equals: int = rest.find("=")
+			if equals >= 0:
+				var parts: Array[String] = CommandEngine.split_assignment(rest)
+				var line: String = parts[1] if parts.size() > 1 else ""
+				if ask_label == ASK_OWN:
+					ask_label = (parts[0] if not parts[0].is_empty() else ActionButtons.command_label(line)).to_lower() + ":"
+				if line.is_empty() or not row.put_command(place, parts[0], line, "", ask_label):
+					engine.said.emit("#slot %d: %s." % [number, "a command is wanted after '='" if line.is_empty() else "the cells are full"], true)
+					return
+				engine.said.emit("Slot %d: %s = %s%s." % [number, parts[0] if not parts[0].is_empty() else ActionButtons.command_label(line), line,
+					", asks " + ask_label if not ask_label.is_empty() else ""], false)
+				return
+			if not ask_label.is_empty():
+				engine.said.emit("#slot %d: -ask is for a command cell (NAME=COMMAND)." % number, true)
+				return
+			var skill: String = rest.to_lower()
+			row.put(place, skill)
+			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
+			return
+	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % (FightKeys.SLOTS + ActionButtons.EXTRAS_PLACES), true)
+
+## `-ask` of #slot, taken off the front of `rest`: [the input label ("" for none, ASK_OWN for the cell's own), the rest].
+## The label is the next word where it ends in ":" and holds no "="; "tell:" in `-ask tell: Tell=tell $0`.
+func slot_ask(rest: String) -> Array:
+	if not (rest == "-ask" or rest.begins_with("-ask ")):
+		return ["", rest]
+	var after: String = rest.trim_prefix("-ask").strip_edges()
+	var space: int = after.find(" ")
+	var word: String = after if space < 0 else after.substr(0, space)
+	if word.ends_with(":") and not "=" in word:
+		return [word, "" if space < 0 else after.substr(space + 1).strip_edges()]
+	return [ASK_OWN, after]
+
+## The action bar's rows, in slot order: the skills' six, the spells' six, the commands row.
+func cell_rows() -> Array[ActionButtons]:
+	var hud: Hud = ports.ui.hud
+	return [hud.skill_buttons, hud.spell_buttons, hud.extra_buttons]
+
+## A Client command of the game's, in one of CommandEngine.GROUPS, with the label a menu or the keys window shows.
+func add(name: String, about: String, handler: Callable, group: String = "Rules", label: String = "") -> void:
+	engine.handlers[name] = handler
+	engine.help[name] = about
+	engine.groups[name] = group
+	engine.labels[name] = label if not label.is_empty() else name.capitalize()
+
+## Once the HUD is up: the prompt over the command line, the dialogs Close dialog knows.
+func setup() -> void:
+	ports.ui.hud.mount(prompt, Hud.Mount.ROOT, prompt.cancel)
+	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
+	ports.ui.hud.bindings.group_of = engine.group_of
+	join_known()
+	# The action bar's cells send their commands through the runner, and the picker lists the player's aliases (FEAT.60,
+	# which took in the alias row of FEAT.46); buttons.txt moves into free cells (ActionBar).
+	for cells: ActionButtons in cell_rows():
+		cells.run = func(command: String) -> void: run(command)
+		cells.run_cell = run_cell
+		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
+	ports.ui.hud.action_bar.engine = engine
+	# The command line reads Escape before the explorer does (its own _input): it asks the contexts here.
+	ports.ui.console.dismiss_foreground = escape_contexts
+	_poll.name = "RulesPoll"
+	_poll.wait_time = POLL_S
+	_poll.timeout.connect(poll_rules)
+	ports.ui.hud.mount(_poll, Hud.Mount.ROOT)
+	_poll.start()
+
+## Lets go of everything that holds this runner, as the game is freed (MapExplorer, NOTIFICATION_PREDELETE). The
+## engine keeps the runner's lambdas and methods (its Client commands, sinks and signal connections), and a lambda
+## holds the runner it was made in, so runner -> engine -> lambda -> runner is a cycle that reference counting never
+## frees: the runner, its engine, profiles and combos were alive at exit (console_lines_smoke's leak count).
+func release() -> void:
+	engine.handlers.clear()
+	engine.help.clear()
+	engine.send = Callable()
+	engine.game_var = Callable()
+	engine.var_set = Callable()
+	# The resolver and the engine hold each other's callables (lay_bindings()): a cycle reference counting never frees.
+	engine.check_bind = Callable()
+	engine.developer = Callable()
+	if ports.ui.hud != null and ports.ui.hud.bindings != null:
+		ports.ui.hud.bindings.group_of = Callable()
+	for connection: Dictionary in engine.said.get_connections():
+		var said_callable: Callable = connection["callable"]
+		engine.said.disconnect(said_callable)
+	for connection: Dictionary in engine.changed.get_connections():
+		var changed_callable: Callable = connection["callable"]
+		engine.changed.disconnect(changed_callable)
+	combos.reset()
+	# The peers hold this runner in turn (the room menu's `commands`): let go of them, or runner <-> peer is a cycle.
+	session_controller = null
+	input_controller = null
+	main_menu = null
+	room_menu = null
+	start_controller = null
+	thing_card = null
+	ground_loot = null
+	examine_popup = null
+	# A cell's question still open holds a lambda of this runner (run_cell()).
+	prompt.handler = Callable()
+	if _poll.timeout.is_connected(poll_rules):
+		_poll.timeout.disconnect(poll_rules)
+	if not _poll.is_inside_tree():
+		_poll.free()
+
+## Escape in the dialog and text contexts, as the command line asks for it (ConsolePanel.dismiss_foreground). FIX.240
+## (the user, 2026-10-17, over FEAT.57's decision 8: "escape does not stop scroll back, it first closes the dialogs. Even
+## if the dialogs were opened before scrollback started"): newest first across both -- the split scrollback counts as
+## opened when it opened (ConsolePanel.split_opened), so Escape closes whichever of it and the open dialogs came last
+## (the split: back to the newest line), then the next; with neither, Escape does what it did (Leave field, then play
+## escape).
+func escape_contexts() -> bool:
+	join_known()
+	var top: Control = DialogStack.top(ports.ui.viewport().get_tree())
+	if ports.ui.console.split and (top == null or DialogStack.opened_at(top) < ports.ui.console.split_opened) \
+			and ports.ui.console.close_split():
+		return true
+	return context_key(InputBindings.parse_chord("Escape").event())
+
+## The windows Close dialog closes, with how each closes (the ones made later join when they exist; joining again
+## changes nothing). The character sheet and the trade windows read the key bound to #back themselves, in play.
+func join_known() -> void:
+	var hud: Hud = ports.ui.hud
+	if hud == null:
+		return
+	DialogStack.join(hud.info.details, hud.info.details.dismiss)
+	DialogStack.join(thing_card, thing_card.close, thing_card.up)
+	# The examine card, over the thing card it was examined from: closed first (FIX.233).
+	if examine_popup != null:
+		DialogStack.join(examine_popup, examine_popup.close, examine_popup.up)
+	DialogStack.join(session_controller.log_rules, session_controller.log_rules.close)
+	DialogStack.join(session_controller.gag_editor, session_controller.gag_editor.close)
+	DialogStack.join(main_menu.settings, main_menu.settings.close)
+	var login: LoginDialog = ports.ui.login_dialog()
+	if login != null:
+		DialogStack.join(login, login.dismiss)
+	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
+	if account != null:
+		DialogStack.join(account, func() -> void:
+			if account.create_row.visible:
+				account.hide_create()
+			else:
+				account.dismiss())
+	var screen := ports.ui.profile_screen()
+	if screen != null:
+		DialogStack.join(screen, screen.escape)
+	if start_controller.offline_screen != null:
+		var offline: OfflineScreen = start_controller.offline_screen
+		DialogStack.join(offline, func() -> void: offline.back_pressed.emit())
+	if start_controller.log_off != null and start_controller.log_off.dialog != null:
+		DialogStack.join(start_controller.log_off.dialog, start_controller.log_off.dialog.cancel)
+
+# -- Running -------------------------------------------------------------------------------------------------------
+
+## A line typed on the command line (never a pass phrase: SessionController.submit_typed()).
+func run_typed(text: String) -> void:
+	_begin()
+	engine.run_typed(text)
+
+## Wires an alias row (FEAT.46's AliasButtons, which the HUD no longer stands up; tests/alias_buttons_smoke.gd) to this
+## engine as the HUD once did.
+func wire_alias_row(row: AliasButtons) -> void:
+	row.engine = engine
+	row.run = func(command: String) -> void: run(command)
+	row.ask = ask_button
+	row.moved = save
+
+## A button's, a cell's or a prompt's Command (they guard themselves, or are the player's typing).
+func run(command: String, context: Dictionary = {}) -> void:
+	_begin()
+	engine.run(command, context)
+
+## What a key, a click or a menu entry is bound to (spec rule 1): run as a Command, with the action guard on its
+## outgoing lines (spec rule 7: a bound flee, escape, kill or bash asks the action model as its cell does) and a bare
+## direction taken as a step. A line naming $target sends nothing while there is no target or the room has just
+## changed under it (TargetState.aim_held()). A door line is never refused here (FEAT.400): it goes to MUME, `exit` where
+## no door is known, since a key may be pressed before the step it follows is processed.
+func run_bound(command: String, context: Dictionary = {}) -> void:
+	if command.strip_edges().is_empty():
+		return
+	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
+	# A `#` line (a Prompted binding, a definition) names $target for later: it asks nobody about it now.
+	var client: bool = command.strip_edges().begins_with("#")
+	_begin()
+	if "$target" in command and not client and not context.has("target") and (_target_synced or not engine.vars.has("target")) and targets != null:
+		if targets.target_word().is_empty():
+			ports.ui.flash("No target.")
+			return
+		if targets.aim_held():
+			return
+	_bound_about = ports.ui.hud.target.hit_about() if "$target" in command and ports.ui.hud != null and ports.ui.hud.target != null else {}
+	_bound_run = true
+	run(command, context)
+	_bound_run = false
+	_bound_about = {}
+
+## The verbs whose bound lines ask the action model first, each with the rule id it is asked by
+## (data/ui/action_rules.json; its aliases take `hit` to `kill`). `order` as the order bar's buttons ask it.
+const GUARDED: Dictionary[String, String] = {"flee": "flee", "escape": "escape", "kill": "kill", "hit": "kill", "bash": "bash",
+	"order": "order"}
+## The directions a bound line steps by.
+const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
+
+## An action bar cell's click (FEAT.60 decision 6; the user, 2026-10-17: "it should be possible to set that alias or
+## commands needs input or variable"). The variables the line reads ($target, $mob, the player's own #var; those of the
+## Aliases it calls too, CommandEngine.variables_of()) are filled now, at the click, and kept for the run; one that is
+## unset or empty opens the Prompted field under its name ("mob:") instead of sending a broken line, and the text typed
+## stands for it in this run only. Then a cell with `ask` opens the Prompted field under that label, and Enter runs the
+## line with the text as $0, $1 ...; Escape, at any of the fields, sends nothing. `filled` holds what was given so far.
+func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
+	var context: Dictionary = filled.duplicate()
+	for name: String in engine.variables_of(command):
+		if context.has(name):
+			continue
+		var value: Variant = engine.value_of(name, context)
+		if value == null or str(value).strip_edges().is_empty():
+			prompt.ask(name + ":", command, "", func(text: String) -> void:
+				if text.strip_edges().is_empty():
+					engine.said.emit("$%s is not set: nothing sent." % name, true)
+					return
+				var given: Dictionary = context.duplicate()
+				given[name] = text.strip_edges()
+				run_cell(command, ask_label, given))
+			return
+		context[name] = str(value)
+	if ask_label.is_empty():
+		run(command, context)
+		return
+	prompt.ask(ask_label, command, "", func(text: String) -> void:
+		var client: Array[String] = CommandEngine.split_client(command)
+		# A definition (`#alias x=$0`) takes the text as typed, as a Prompted binding's does (answer()).
+		if not client.is_empty() and client[0] in CommandEngine.RAW and client[1].ends_with("$0"):
+			answer(text, command)
+			return
+		var given: Dictionary = args_of(text)
+		given.merge(context)
+		run(command, given))
+
+## $target follows the fight's target (TargetState: Tab, #target, a frame, the opponent taken) whenever it changed since
+## the variable was last set, as the player's own variable `#target` sets; a `#var target=...` of the player's own
+## stands until the target changes.
+func _begin() -> void:
+	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
+	if targets == null:
+		return
+	var pick: int = targets.selected
+	if pick == _target_pick and not _target_synced:
+		return
+	_target_pick = pick
+	var word: String = targets.target_word()
+	if word.is_empty():
+		engine.vars.erase("target")
+		_target_synced = false
+	else:
+		engine.vars["target"] = word
+		_target_synced = true
+
+## One line of a Command on its way: run as a typed line is. From a Binding, a bare direction is a step (free travel,
+## a ghost, offline: Navigator.move_key(), as the keypad always was) and a guarded verb asks the action model.
+func send_line(text: String) -> void:
+	if _bound_run:
+		var word: String = text.strip_edges().to_lower()
+		if word in STEPS:
+			session_controller.navigator.move_key(word, false)
+			return
+		var verb: String = InputBindings.first_word(word)
+		if GUARDED.has(verb):
+			var about: Dictionary = _bound_about if word != verb else ({"kind": "none"} if verb == "bash" else {})
+			if not session_controller.actions.press(StringName(GUARDED[verb]), about):
+				return
+	session_controller.run_line(text)
+
+static func args_of(text: String) -> Dictionary:
+	var args: Dictionary = {"0": text.strip_edges()}
+	var words: PackedStringArray = CommandEngine.words_of(text)
+	for n: int in range(1, 10):
+		args[str(n)] = words[n - 1] if n <= words.size() else ""
+	return args
+
+## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
+## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
+## (FEAT.369, CommandEngine.read_only()): `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
+## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
+## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
+func game_var(name: String) -> Variant:
+	if CommandEngine.read_only(name):
+		return read_only_value(name)
+	match name:
+		"follower":
+			return ports.ui.hud.orders.address() if ports.ui.hud != null and ports.ui.hud.orders != null else "followers"
+		"me":
+			return ports.ui.hud.orders.own_word() if ports.ui.hud != null and ports.ui.hud.orders != null else ""
+	return null
+
+func read_only_value(name: String) -> Variant:
+	if session_controller == null:
+		return null
+	if GmcpValues.is_ours(name):
+		return session_controller.readers.gmcp.value(name) if session_controller.readers != null else null
+	var parts: PackedStringArray = name.split(".")
+	# `${map.door.$1}` with no $1 (`oe` alone) reads as the bare word too.
+	if parts.size() >= 2 and parts[1] == "door" and (parts.size() == 2 or (parts.size() == 3 and parts[2].is_empty())):
+		return session_controller.secret_door_word()
+	if parts.size() == 3 and parts[1] == "door":
+		var way: String = DoorStateScript.direction_of(parts[2])
+		var word: String = session_controller.door_word(way) if not way.is_empty() else ""
+		return word if not word.is_empty() else null
+	return null
+
+func current_pick() -> int:
+	return ports.ui.combat.targets.selected if ports.ui.combat != null else -1
+
+## `#var target=...` typed or bound: it stands until the target changes (_begin()).
+func on_var_set(name: String, _value: String, _context: Dictionary) -> void:
+	if name == "target":
+		_target_pick = current_pick()
+		_target_synced = false
+
+## #prompt LABEL: COMMAND.
+func ask(args: String, context: Dictionary) -> void:
+	var colon: int = args.find(":")
+	if colon <= 0:
+		engine.said.emit("#prompt wants LABEL: COMMAND", true)
+		return
+	# The label's variables are filled as it opens ("tell $tell:" reads "tell Kili:"); the Command's when it runs.
+	prompt.ask(engine.substitute(args.substr(0, colon + 1).strip_edges(), context, false),
+		CommandEngine.unbrace(args.substr(colon + 1).strip_edges()))
+
+func close_dialog() -> bool:
+	return DialogStack.close_top(ports.ui.viewport().get_tree())
+
+## Leave field: the text field with the caret lets go of it; what was typed stays.
+func leave_field() -> bool:
+	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
+	if focused == null or not (focused is LineEdit or focused is TextEdit):
+		return false
+	focused.release_focus()
+	ports.ui.viewport().gui_release_focus()
+	return true
+
+# -- Keys and the mouse --------------------------------------------------------------------------------------------
+
+## A key press in the dialog or the text context (InputBindings.CONTEXTS): its Command run and true, ahead of the
+## GUI; false when neither context is up or binds it. The play and global contexts are InputController's.
+func context_key(key: InputEventKey) -> bool:
+	var contexts: Array[String] = []
+	join_known()
+	if DialogStack.top(ports.ui.viewport().get_tree()) != null:
+		contexts.append(InputBindings.DIALOG)
+	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit:
+		contexts.append(InputBindings.TEXT)
+	for context: String in contexts:
+		var command: String = bindings().command_for(context, key)
+		if not command.is_empty():
+			run_bound(command)
+			return true
+	return false
+
+## The one resolver (InputBindings), the HUD's.
+func bindings() -> InputBindings:
+	return ports.ui.hud.bindings
+
+## A mouse press on the view: the play context's Binding for it run, true; false where none binds it (the view's own
+## handling goes on: the camera, the room menu, the minimap) or a window is under the pointer (plain UI).
+func mouse(button: InputEventMouseButton) -> bool:
+	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
+		return false
+	if over_gui(ports.ui.viewport()):
+		return false
+	# Space held: a left click is where to escape to (InputController.escape_click()).
+	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
+		return false
+	if ports.body.first_person() and ports.ui.hud.map_large:
+		return false
+	var looking: bool = ports.body.look.looking
+	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
+	var context: Dictionary = {"point": point}
+	var on: String = thing_at(point, looking, context)
+	var command: String = ""
+	var found: bool = false
+	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
+		if input.is_empty():
+			continue
+		var bound: Array = mouse_binding(input)
+		if bound[0]:
+			# A shipped Right on a figure waits for the button to go up (right_click()): holding it orbits the camera.
+			if button.button_index == MOUSE_BUTTON_RIGHT and not profile_binds(input):
+				return false
+			found = true
+			command = bound[1]
+			break
+	if not found or command.is_empty():
+		return found
+	ports.ui.viewport().gui_release_focus()
+	run(command, context)
+	return true
+
+## The figure of the room `args` names (`2.orc`, as `examine` counts), else the clicked one when `args` is empty or
+## is the clicked figure's own word; -1 for none.
+func figure_of(args: String, context: Dictionary) -> int:
+	var word: String = args.strip_edges()
+	if word.is_empty() or (context.has("figure") and word in [str(context.get("mob", "")), str(context.get("player", ""))]):
+		return TypedRead.int_of(context, "figure", -1)
+	var target: Dictionary = ExamineCapture.examine_target("examine " + word)
+	if target.is_empty():
+		return -1
+	return ports.session.room_chars.nth_answering(str(target["word"]), TypedRead.int_of(target, "index"))
+
+## #select [WORD]: the figure becomes what the cards and dialogs show (a click's, or WORD's), its card up; a clicked thing
+## or loot picture opens its card. The target stays as it is.
+func select(args: String, context: Dictionary) -> void:
+	var id: int = figure_of(args, context)
+	if id >= 0:
+		input_controller.select_figure(id)
+	elif context.has("loot") or context.has("thing"):
+		card("", context)
+	else:
+		engine.said.emit("#select: no such figure here.", true)
+
+## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
+## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
+## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
+func change(args: String, _context: Dictionary) -> void:
+	var hud: Hud = ports.ui.hud
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	var setting: String = CharModes.setting_of(words[0]) if not words.is_empty() else ""
+	if hud == null or hud.mode_row == null or setting.is_empty() or words.size() < 2:
+		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev.", true)
+		return
+	var value: String = CharModes.word_of(setting, words[1])
+	var step: int = 1 if value == "next" else -1 if value == "prev" else 0
+	match setting:
+		"mood":
+			if step != 0:
+				hud.mode_row.press_mood(step)
+			else:
+				hud.mode_row.choose_mood(value)
+		"spellcasting":
+			if step != 0:
+				hud.stats.step_spellcasting(step)
+			else:
+				hud.stats.choose_spellcasting(value)
+		"alertness":
+			if step != 0:
+				hud.mode_row.press_alertness()
+			else:
+				hud.mode_row.choose_alertness(value)
+		"wimpy":
+			if value.is_valid_int():
+				hud.mode_row.ask_wimpy(value.to_int())
+			else:
+				engine.said.emit("#change wimpy: a number of hit points.", true)
+
+func target(args: String, context: Dictionary) -> void:
+	var word: String = args.strip_edges().to_lower()
+	var why: String = ""
+	if word.is_empty() or word in TARGET_WORDS:
+		why = input_controller.target(word)
+	else:
+		var id: int = figure_of(args, context)
+		if id < 0 or ports.ui.combat == null:
+			why = "no such figure here"
+		else:
+			ports.ui.combat.targets.select(id)
+	if not why.is_empty():
+		engine.said.emit("#target: " + why, true)
+	_begin()
+
+const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "friend", "kind", "label", "a", "b", "c", "clear"]
+
+## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
+func card(args: String, context: Dictionary) -> void:
+	var id: int = figure_of(args, context) if not args.strip_edges().is_empty() or context.has("figure") else -1
+	if id >= 0:
+		thing_card.click_figure(id)
+	elif context.has("loot"):
+		ground_loot.open()
+	elif context.has("thing"):
+		thing_card.click_thing(TypedRead.int_val(context["thing"]))
+	else:
+		engine.said.emit("#card: nothing to show a card of here.", true)
+
+## #examine [WORD]: a figure (the clicked one, or WORD's) opens its details dialog; anything else is `examine <WORD>`
+## sent as the player's own command (echoed, its reply in the Log like a typed one), for the clicked thing of the room
+## ($item: a loot picture's, a chest's or a corpse's word) or the WORD given.
+func examine(args: String, context: Dictionary) -> void:
+	var word: String = args.strip_edges()
+	var id: int = -1 if (context.has("item") and word == str(context["item"])) else figure_of(word, context)
+	if id >= 0:
+		if not thing_card.examine_dialog(id):
+			engine.said.emit("#examine: no such figure here.", true)
+		return
+	if word.is_empty():
+		engine.said.emit("#examine: nothing to examine here.", true)
+		return
+	session_controller.sink.send("examine " + word)
+
+## The right button let go at `point` without a drag, on a figure or a thing of the room: the play context's Binding for
+## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
+## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
+## is taken at the press (mouse()).
+func right_click(point: Vector2) -> bool:
+	var context: Dictionary = {"point": point}
+	var on: String = thing_at(point, false, context)
+	# FEAT.125: a loot picture's, a chest's or a corpse's right click is the shipped Right on item, where it has a word.
+	if on not in ["mob", "player"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
+		return false
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_RIGHT
+	press.pressed = true
+	var bound: Array = mouse_binding(InputBindings.of_mouse(press, on))
+	if not bound[0] or str(bound[1]).is_empty():
+		return false
+	ports.ui.viewport().gui_release_focus()
+	run_bound(str(bound[1]), context)
+	return true
+
+## A press on the figure `id` away from the scene -- its row in the room info panel (FIX.239) -- runs the Binding the
+## same button runs on it in the world ("Left on mob", "Right on player", with modifiers), with $mob/$player and the
+## figure as context. False where nothing is bound.
+func figure_press(id: int, press: InputEventMouseButton) -> bool:
+	if not ports.session.room_chars.occupants.has(id):
+		return false
+	var kind: String = "player" if RoomChars.is_player(ports.session.room_chars.occupants[id]) else "mob"
+	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "figure": id}
+	context[kind] = ports.session.room_chars.exact_for(id)
+	for input: String in [InputBindings.of_mouse(press, kind), InputBindings.of_mouse(press)]:
+		if input.is_empty():
+			continue
+		var bound: Array = mouse_binding(input)
+		if bound[0]:
+			if str(bound[1]).is_empty():
+				return true
+			run_bound(str(bound[1]), context)
+			return true
+	return false
+
+## Whether a profile (Core or Character, or a file they include) binds `input` in the play context, as against the shipped defaults.
+func profile_binds(input: String) -> bool:
+	var key: String = InputBindings.PLAY + "|" + input
+	return engine.own_layers().any(func(layer: InputProfile) -> bool: return layer.bindings.has(key))
+
+## [bound at all, command] for a mouse input in the play context, from the resolver.
+func mouse_binding(input: String) -> Array:
+	return bindings().mouse_binding(input)
+
+## What is under a point of the view, as a click's thing: "mob" or "player" (a figure), "door", "item" (a loot picture, the
+## heap or the herb patch, a container or a corpse), "room", or "" for nothing. Fills `context` with its variable and id.
+func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
+	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
+	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0:
+		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
+		var kind: String = "player" if RoomChars.is_player(who) else "mob"
+		context[kind] = ports.session.room_chars.exact_for(figure)
+		context["figure"] = figure
+		return kind
+	# FEAT.24: a little picture of the ground's loot, with its row (its word as $item), or the heap or the herb patch.
+	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
+	# The player's own figure, after the pictures and before the heap and the room, picks nothing (FIX.347: at the Crown of
+	# Arnor Inn a click on the player's figure, beside the heap, opened "On the ground").
+	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
+		return ""
+	if not loot.is_empty():
+		var row: Dictionary = loot.get("row", {})
+		context["item"] = str(row.get("target", ""))
+		context["loot"] = row
+		return "item"
+	var thing: int = thing_card.container_at(point) if not looking else -1
+	if thing >= 0:
+		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
+		context["thing"] = thing
+		return "item"
+	# FEAT.366: a door of the room, by the leaf or doorway drawn under the pointer: its word is $door.
+	var door: Dictionary = door_at(point, camera) if not looking else {}
+	if not door.is_empty():
+		context["door"] = DoorRow.word_of(door)
+		context["dir"] = str(door["dir"])
+		return "door"
+	var room: String = room_menu.room_at_screen(point) if not looking else ""
+	if not room.is_empty():
+		context["room"] = room
+		return "room"
+	return ""
+
+## The door of the body's room (the door row's doors: the ones the client may name) drawn under `point`: {dir, name, ...}
+## or {}. A door is hit where its leaf's or doorway's box, as the camera sees it, holds the point.
+func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
+	if camera == null or ports.ui.hud == null or ports.ui.hud.doors == null:
+		return {}
+	var room: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+	var view: MapRoomView = ports.map.window().view_of(room) if not room.is_empty() else null
+	if view == null:
+		return {}
+	for one: Dictionary in ports.ui.hud.doors.doors():
+		var parts: Array[MeshInstance3D] = RoomDoors.door_leaves(view, str(one["dir"]))
+		var arch: MeshInstance3D = RoomDoors.door_arch(view, str(one["dir"]))
+		if arch != null:
+			parts.append(arch)
+		for part: MeshInstance3D in parts:
+			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
+				return one
+	return {}
+
+## The screen rectangle a mesh's box covers, grown a little so that a thin leaf can be hit.
+static func box_on_screen(part: MeshInstance3D, camera: Camera3D) -> Rect2:
+	var box: AABB = part.get_aabb()
+	var rect := Rect2()
+	var first: bool = true
+	for corner: int in range(8):
+		var world: Vector3 = part.global_transform * box.get_endpoint(corner)
+		if camera.is_position_behind(world):
+			continue
+		var at: Vector2 = camera.unproject_position(world)
+		rect = Rect2(at, Vector2.ZERO) if first else rect.expand(at)
+		first = false
+	return rect.grow(6.0) if not first else Rect2()
+
+## Whether the player's own figure is under `point` (FigurePick.score()), as narrowly as its body: OWN_REACH.
+const OWN_REACH: float = 16.0
+func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
+	var own: Node3D = ports.body.actor
+	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+
+## Whether a control that takes the mouse is under the pointer: a click there is the window's (plain UI).
+static func over_gui(viewport: Viewport) -> bool:
+	var control: Control = viewport.gui_get_hovered_control()
+	while control != null:
+		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
+			return true
+		if control.top_level:
+			return false
+		control = control.get_parent() as Control
+	return false
+
+# -- Profiles ------------------------------------------------------------------------------------------------------
+
+## Reads the Core profile and the Character profile of `character` ("" for none) from the rules' folder; the
+## session's variables start from them. What could not be read is said in the Info tab and kept for the window.
+func load_rules(character: String) -> void:
+	var switched: bool = character != character_name
+	character_name = character
+	for line: String in RulesMigration.run(root):
+		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
+	var core := InputProfile.new()
+	var mine := InputProfile.new(character)
+	problems = core.load_from(root)
+	if not character.is_empty():
+		problems.append_array(mine.load_from(root))
+	engine.core = core
+	engine.character = mine
+	# What the Core and the Character include (FEAT.394), laid under each; a cycle or a missing file is a notice.
+	engine.includes.root = root
+	problems.append_array(engine.restack())
+	engine.start_vars(switched)
+	_stamps = rules_stamps()
+	for line: String in problems:
+		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
+
+## Every Binding laid into the resolver: the shipped layers of `preset`, Core, Character. The two-key combos go to
+## KeyCombos. Returns what the resolver refused, one line each.
+func lay_bindings(preset: String) -> PackedStringArray:
+	var resolver: InputBindings = bindings()
+	resolver.group_of = engine.group_of
+	engine.shipped = resolver.shipped(preset)
+	engine.check_bind = resolver.refusal
+	engine.developer = func() -> bool: return resolver.developer
+	var bound: Dictionary = {}
+	var all: Dictionary = engine.effective_bindings()
+	for key: String in all:
+		bound[key] = all[key][0]
+	combos.set_bindings(bound)
+	return resolver.lay(engine.own_layers(), preset)
+
+## The rules changed by a Client command or the window: saved, and the keys laid again.
+func on_changed(_kind: String, layer: InputProfile) -> void:
+	save(layer)
+	if _kind in ["bindings", "includes"]:
+		main_menu.load_key_layers()
+
+func save(layer: InputProfile) -> void:
+	for line: String in layer.save_to(root):
+		engine.said.emit("Rules: " + line, true)
+	_stamps = rules_stamps()
+
+## The rules files of the Core profile and of the character's, each with its stamp ("" where there is none).
+func rules_stamps() -> Dictionary[String, String]:
+	var stamps: Dictionary[String, String] = {}
+	for layer: InputProfile in [InputProfile.new(), InputProfile.new(character_name)] if not character_name.is_empty() else [InputProfile.new()]:
+		for kind: String in InputProfile.KINDS:
+			var path: String = layer.path_of(kind, root)
+			var stamp: String = ""
+			if FileAccess.file_exists(path):
+				var file := FileAccess.open(path, FileAccess.READ)
+				stamp = "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
+			stamps[path] = stamp
+	# The player's own include files too (FEAT.394), as last laid.
+	for layer: InputProfile in engine.own_layers():
+		if not layer.path.is_empty() and layer.path.begins_with(root):
+			var file := FileAccess.open(layer.path, FileAccess.READ)
+			stamps[layer.path] = "%d:%d" % [FileAccess.get_modified_time(layer.path), file.get_length() if file != null else -1]
+	return stamps
+
+## Once a second: the rules files changed on disk since they were last read or written (an editor's save while the
+## game runs) are read again, and the keys laid again, as #reload does; Info says which. True where they were.
+func poll_rules() -> bool:
+	var now: Dictionary[String, String] = rules_stamps()
+	# Nothing read yet: what stands now is the start, not a change.
+	if _stamps.is_empty():
+		_stamps = now
+		return false
+	if now == _stamps:
+		return false
+	var changed: PackedStringArray = []
+	for path: String in now:
+		if now[path] != _stamps.get(path, ""):
+			changed.append(path.get_file())
+	main_menu.load_key_layers()
+	_stamps = rules_stamps()
+	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
+		": " + "; ".join(problems) if not problems.is_empty() else ""])
+	return true
+
+## #reload, Game › Rules › Reload: the rules' files read again (actions and Gags among them), the keys laid again.
+func reload(say: bool = false) -> void:
+	main_menu.load_key_layers()
+	if say:
+		engine.said.emit("Rules read again%s." % (": " + "; ".join(problems) if not problems.is_empty() else ""), not problems.is_empty())
+
+func file_in_folder(args: String, fallback: String) -> String:
+	var name: String = args.strip_edges()
+	if name.is_empty():
+		name = fallback
+	return name if name.is_absolute_path() or name.begins_with("user://") else root.path_join(name)
+
+## #import [FILE]: the #alias, #bind, #var, #action and #gag lines of a file into the Core profile (-char: the Character's).
+func import_file(args: String) -> void:
+	var into: InputProfile = engine.core
+	var text: String = args.strip_edges()
+	if text.begins_with("-char"):
+		into = engine.character
+		text = text.trim_prefix("-char").strip_edges()
+	var path: String = file_in_folder(text, "import.txt")
+	if not FileAccess.file_exists(path):
+		engine.said.emit("#import: no file %s." % ProjectSettings.globalize_path(path), true)
+		return
+	var trial := InputProfile.new(into.character)
+	var errors: PackedStringArray = trial.read_text(FileAccess.get_file_as_string(path), path.get_file())
+	for alias: String in trial.aliases:
+		into.aliases[alias] = trial.aliases[alias]
+	for key: String in trial.bindings:
+		into.bindings[key] = trial.bindings[key]
+	for variable: String in trial.vars:
+		into.vars[variable] = trial.vars[variable]
+	for key: String in trial.actions:
+		into.actions[key] = trial.actions[key]
+	save(into)
+	engine.start_vars()
+	main_menu.load_key_layers()
+	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions into %s from %s.%s" % [trial.aliases.size(), trial.bindings.size(),
+		trial.vars.size(), trial.actions.size(), into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
+
+## #export [FILE]: every rule of both profiles to one file of Client commands.
+func export_file(args: String) -> void:
+	var path: String = file_in_folder(args, "export.txt")
+	var written: Error = AtomicFile.write_text(path, engine.core.all_text() + ("\n" + engine.character.all_text() if not engine.character.character.is_empty() else ""))
+	if written != OK:
+		engine.said.emit("#export: %s cannot be written (%s)." % [ProjectSettings.globalize_path(path), error_string(written)], true)
+		return
+	engine.said.emit("Rules written to %s." % ProjectSettings.globalize_path(path), false)
+
+## #loadmap: the map file `path` played (as the picker's choice is, the overlay editor asked first), or the picker.
+func load_map(path: String) -> void:
+	var map_picker: FileDialog = ports.ui.map_picker
+	if map_picker == null:
+		return
+	if path.strip_edges().is_empty():
+		map_picker.popup_centered_ratio(0.7)
+	elif not FileAccess.file_exists(path.strip_edges()):
+		engine.said.emit("#loadmap: no file %s." % path.strip_edges(), true)
+	else:
+		map_picker.file_selected.emit(path.strip_edges())
+
+## #rules and the Keys and aliases window's footer: the rules folder in the system's file manager (the player's own click asks for it).
+func open_folder() -> void:
+	OS.shell_open(ProjectSettings.globalize_path(root))
+
+## The Keys and aliases editor (also the Locked fallback: the menu's entry, #window keys and Ctrl+Shift+Esc): the Settings
+## window's tab where MainMenu set `open_keys` (FIX.458), else a window of its own.
+func open_dialog() -> void:
+	if open_keys.is_valid():
+		open_keys.call()
+		return
+	if keys_page().get_parent() == null:
+		ports.ui.hud.add_popup(dialog)
+		DialogStack.join(dialog, dialog.close)
+	dialog.open()
+
+## The editor, made once, with the engine as it is now.
+func keys_page() -> KeysDialog:
+	if dialog == null:
+		dialog = KeysDialog.new()
+		dialog.bindings = ports.ui.hud.bindings
+		dialog.asked.connect(on_dialog_asked)
+	dialog.engine = engine
+	return dialog
+
+## The window's footer: the folder, Import, Export, Reload, and the Locked fallback's reset.
+func on_dialog_asked(what: String) -> void:
+	match what:
+		"folder": open_folder()
+		"import": import_file("")
+		"export": export_file("")
+		"reload": reload(true)
+		"reset": reset_bindings()
+
+## Every Binding of the Core and the Character profile taken away: the keys as shipped (the preset stays).
+func reset_bindings() -> void:
+	engine.core.bindings.clear()
+	save(engine.core)
+	if not engine.character.character.is_empty():
+		engine.character.bindings.clear()
+		save(engine.character)
+	main_menu.load_key_layers()
+	engine.said.emit("Keys and clicks back to their defaults.", false)

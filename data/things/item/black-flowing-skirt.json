@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length flowing skirt of black linen gathered at the waist, a simple stitched decorative band along the hem, soft matte cloth, front view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal grey",
+    "dull grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "black flowing skirt",
+    "keywords": [
+     "skirt",
+     "black"
+    ],
+    "names": [
+     "a black flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, loose, flowing skirt of good black linen falling to the ankles, gathered at the waist. The hem is sewn into a band of simple stitched decoration. It is fresh and carefully made.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2dae8cc28b80",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the skirt is long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.5,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long flowing skirt of good linen with a simply decorated hem. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black flowing skirt"
+ }
+}

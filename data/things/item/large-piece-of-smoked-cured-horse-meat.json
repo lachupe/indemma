@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of salted smoked lean meat lying flat, side view, plain background. Irregular cut about 25 cm long, dry dark brown smoked crust dusted with white salt, cut face showing fine grained dark red meat with a thin seam of yellowish fat. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dark red",
+    "yellowish fat",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured horse meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "horse-meat"
+    ],
+    "names": [
+     "a large piece of smoked, cured horse meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large lean slab of salted, smoked horse meat. The dry crust is dark brown and dusted with salt. The cut face shows fine-grained dark red meat with only a thin seam of yellowish fat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "34894b471892",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. Smoked and salted per the text; horse is lean dark meat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-horse-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured horse meat"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A large hairy drone bumble bee with big dark eyes, side view, full body. Muted ochre yellow head and thorax, yellow and black banded abdomen, no sting, smoky grey translucent wings. Low-poly, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "muted ochre yellow",
+    "sooty black",
+    "smoky grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.035,
+   "input": {
+    "key": "drone bee",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Larger and bigger-eyed than the working bee, the drone's only job is to mate with young queens and die in the process.\nDensely hairy, the bee has a largely yellow head and thorax, a yellow and black banded abdomen and smoky wings. It\ncarries no sting, yet it does not take kindly to intruders.",
+     "kind": "flying insect",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A drone bee",
+     "a drone bee"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A drone bee flies around here, angrily buzzing."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Grey Havens",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A drone bumble bee, larger and bigger-eyed than the worker and densely hairy. Recolour the wasp model to a muted yellow head and thorax, a yellow-and-black banded abdomen and smoky wings. Scale it up, enlarge the eyes and remove the sting.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8bdb5ac5459e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Larger and bigger-eyed than the working bee",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives its larger size, big eyes, colours and lack of a sting. The wasp body fits once it is recoloured and the sting is dropped."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:drone-bee",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "drone bee"
+ }
+}

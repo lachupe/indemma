@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long peasant dress of soft faded blue cotton with a round neck, long sleeves and an ankle-length skirt, with several pale grey linen patches sewn on, frayed hems and thin worn spots, no ornament, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "faded blue",
+    "pale grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is stitched from cotton and has been patched with several pieces of linen. It looks like the belongings of a commoner or peasant.",
+    "identify": "clothing",
+    "key": "soft blue dress",
+    "keywords": [
+     "dress",
+     "blue"
+    ],
+    "names": [
+     "a soft blue dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain long dress of soft, faded blue cotton with a round neck and long sleeves, falling to the ankles. Several linen patches are sewn on. It is well-worn, with thin spots and frayed hems. It is a commoner's dress with no ornament.",
+   "material": [
+    "cotton",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cc003960f90b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "patched with several pieces of linen",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "It has the same text as the other dresses: cotton patched with linen. It is 'well-seasoned' and getting hard to mend, so it is shown more worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-blue-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft blue dress"
+ }
+}

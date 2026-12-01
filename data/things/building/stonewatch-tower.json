@@ -1,0 +1,37 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:stonewatch-tower",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4011504,
+   "file": "Meshy_AI_Stonewatch_Tower_1011014624_texture.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+    "pack": "meshy-community-entrances-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-stonewatch-tower",
+   "md5": "95ae68e9d8c791be7d76446a6aae41a7",
+   "recoloured": {
+    "by": "tools/meshy/recolour_glb_texture.py: base-colour texture only; stone, mesh and material untouched",
+    "original": "keep/meshy-community/stonewatch-tower/before-recolour/",
+    "when": "2026-10-25",
+    "why": "The user, 2026-10-25, of the overgrown watchtower's moss near rooms 117818 and 117815 (Road to Fornost): \"This acid green on the tower has to go\". The same acid yellow-green moss is here (measured by texture); pulled to a dull dark olive."
+   },
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A slim square watchtower of mossy grey stone: the second tower look (EntranceModels \"tower\") beside the Stone Watchtower, picked by a hash of the place's id. 9,970 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

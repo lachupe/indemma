@@ -1,0 +1,86 @@
+{
+	"_comment": "The mapedit models of batch B (Greyflood), 2026-11-07 (docs/image-batches/2026-11-07-mapedits-b.md): outside looks of instances and a hand prop, requested by the mapedit batches; integrator the coordinator. Pack assets/props/meshy-mapedits-b, prefix mapedits_b_. Stood by hand only: no prop kinds, no placement here. Finished smooth at 1024, never decimated.",
+	"kit": "mapedits-b-batch",
+	"culture": "general",
+	"dest": "assets/props/meshy-mapedits-b",
+	"piece_prefix": "mapedits_b_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-mapedits-b-batch-2026-11-07",
+		"name": "Meshy AI: mapedit batch B, four pieces (2026-11-07)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-07",
+		"notes": [
+			"60 credits (2026-11-07): 4 x meshy-t2.5 (15); jobs keep/meshy/mapedits-b-<slug>; buildings 6,000 triangles (cap 8,000), stone circle 3,000 (cap 4,000); never decimated."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Village_Small_Stone_Riverside",
+			"piece": "village_small_stone_riverside",
+			"what": "a small riverside hamlet of five stone-walled, shingle-roofed buildings round a muddy yard with a drystone wall, drainage channel, reeds and a wooden landing, about 20 m wide",
+			"source_file": {
+				"path": "mapedits-b-village-small-stone-riverside/model.glb",
+				"name": "model.glb",
+				"md5": "2da939aa79f8bc480a89864c8cdaee73",
+				"time": "2026-11-07T13:09:17Z",
+				"bytes": 2878300
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 5.5
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Stables_Wooden_Hamlet",
+			"piece": "stables_wooden_hamlet",
+			"what": "a wayside stable hamlet: tall two-storey wooden stables, keeper's house with stone chimney, post-and-rail paddock fence, trough, hay cart, about 18 m wide",
+			"source_file": {
+				"path": "mapedits-b-stables-wooden-hamlet/model.glb",
+				"name": "model.glb",
+				"md5": "34dceaf527b161fa8be2fe5e143d1ac2",
+				"time": "2026-11-07T13:10:07Z",
+				"bytes": 2851752
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 6.5
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tree_Trunk_Giant_Chamber",
+			"piece": "tree_trunk_giant_chamber",
+			"what": "the lower trunk of a huge ancient living tree, 6 m across and 8 m tall, with a rounded opening 1.4 m wide into the heart of the tree",
+			"source_file": {
+				"path": "mapedits-b-tree-trunk-giant-chamber/model.glb",
+				"name": "model.glb",
+				"md5": "f1aeb401640a05d3ed1617b16c16051a",
+				"time": "2026-11-07T13:11:27Z",
+				"bytes": 2413656
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 8.0
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Stone_Circle_Tomb_Entrance",
+			"piece": "stone_circle_tomb_entrance",
+			"what": "a stone circle of nine standing stones 6 m across round a mound of loose stones that covers a tomb doorway",
+			"source_file": {
+				"path": "mapedits-b-stone-circle-tomb-entrance/model.glb",
+				"name": "model.glb",
+				"md5": "6a43ef9070399e759e3c8d8389e09c51",
+				"time": "2026-11-07T13:12:48Z",
+				"bytes": 2560128
+			},
+			"tris": 4000,
+			"metallic": 0,
+			"height": 2.5
+		}
+	}
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short thick dagger with a broad heavy steel blade tapering to a stout point, small plain iron guard, black wooden handle carved with a rough criss-cross pattern, dull worn steel, about 33 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "black",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bandit bodyguard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.0,
+    "description": "The dirk has quite a thick blade, which is wide in relation to its length. The blade is set in a black wooden handle with a rough criss-cross pattern carved into it.",
+    "identify": "metal piercing weapon",
+    "key": "dirk",
+    "keywords": [
+     "dirk",
+     "knife",
+     "pweapon"
+    ],
+    "names": [
+     "a dirk"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 72
+   },
+   "kit": "dagger",
+   "look": "A short, thick dagger blade, broad for its length, tapering to a stout point. It has a small plain guard and a black wooden handle carved with a rough criss-cross pattern for grip. It is plain iron and steel work.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b8ddddaecbf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "black wooden handle with a rough criss-cross pattern",
+   "shown": "in hand",
+   "size_m": [
+    0.33,
+    0.07,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "A broad, thick blade on a black criss-cross handle stays close to the stock dagger. It is carried by a bandit bodyguard."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirk"
+ }
+}

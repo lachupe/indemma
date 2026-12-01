@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A cobbler craftsman, full body, A-pose, plain background. Plain wool shirt with rolled sleeves, dark brown trousers, thick dark leather apron, worn boots. Holds a small hammer and a leather sandal. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "awl",
+    "small hammer",
+    "sandal"
+   ],
+   "clips": [
+    "sit",
+    "work"
+   ],
+   "colours": [
+    "dark leather",
+    "undyed wool",
+    "peat brown",
+    "dull iron"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "The race is given as man but he works in the dwarf city; he may be meant to be a dwarf."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "cobbler",
+    "names": [
+     "A cobbler"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A cobbler is here mending a pair of sandals."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A plain working craftsman with a leather apron over a wool shirt and dark trousers, sleeves rolled up. He sits bent over a sandal with an awl and a small hammer. He should use a villager body in work clothes in place of the monk's robe.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a57cc07caf64",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cobbler is here mending a pair of sandals.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room shows a man mending sandals, and a monk's robe does not suit that. A villager body in an apron does."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cobbler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cobbler"
+ }
+}

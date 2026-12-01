@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long loose flowing skirt standing upright, side view, plain background. Light grey linen falling in soft folds to ankle length, a plain waistband, and a simple band of darker grey stitched pattern along the hem.",
+   "category": "clothing",
+   "colours": [
+    "light grey",
+    "darker grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "grey flowing skirt",
+    "keywords": [
+     "skirt",
+     "grey"
+    ],
+    "names": [
+     "a grey flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, loose skirt of good linen that falls in soft folds to the ankles. The hem is sewn with a simple decorative band of stitching. Fresh and unworn.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f31f29e6b051",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the skirt is long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.6,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text states a long flowing linen skirt with simple decorations on the hem."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey flowing skirt"
+ }
+}

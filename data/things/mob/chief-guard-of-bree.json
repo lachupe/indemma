@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "A straight-backed middle-aged man with black hair and a short beard streaked with grey, wearing a plain faded blue shirt, brown wool trousers, a leather belt and stiff dark leather boots, holding a worn steel broadsword in one hand and a large iron key in the other, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "broadsword",
+    "jail key"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "faded blue",
+    "earth brown",
+    "dark leather",
+    "worn steel",
+    "grey-black"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.82,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "chief guard of bree",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "Staunchly straight stands this man, his eyes shining with old knowledge of fighting. Clad in a simple garb, this man\ndiffers from the other guards only by his grey-tainted black hair and beard. The chief guard of Bree is known in the\nBree-land as a wise and sturdy leader. He has seen trouble and learned ways to fight throughout several decades.",
+     "gear": [
+      "a broadsword (wielded)",
+      "a Jail key (held)",
+      "a blue shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a fine pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "16",
+     "sex": "male"
+    },
+    "names": [
+     "the Chief Guard of Bree"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_03.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A straight-backed veteran guard of Bree with black hair and beard tainted grey and a keen fighter's eye. He wears simple garb like his men, not plate: a blue shirt, brown trousers and rigid leather boots. He holds a broadsword and carries the jail key.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "67302e028d21",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Clad in a simple garb, this man differs from the other guards only by his grey-tainted black hair and beard.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text says he is clad in a simple garb and differs from the guards only by his greying hair. The armoured Knight_03 model is too grand for a Bree-land guard."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:chief-guard-of-bree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "chief guard of bree"
+ }
+}

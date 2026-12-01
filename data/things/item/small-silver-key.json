@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small simple key with a round bow, a short shank and a small toothed bit, lying flat on a plain light background, side view. It is made of dull tarnished silver, with cloudy black streaks across the surface. Dull silver, grey and black.",
+   "category": "tool",
+   "colours": [
+    "dull silver",
+    "tarnish black",
+    "grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small key appears to be made from silver, as cloudy black streaks are beginning to mar the surface, dulling the shine of the metal. Its small size suggests that it fits a small lock, perhaps on a chest rather than a door.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "small silver key",
+    "keywords": [
+     "key",
+     "small",
+     "silver"
+    ],
+    "names": [
+     "a small silver key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small, simple key with a round bow, a short shank and a small toothed bit, sized for a chest lock rather than a door. The silver is tarnished, with cloudy black streaks dulling its shine.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4c0dc6d9f5e7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cloudy black streaks are beginning to mar the surface",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small silver key marred by cloudy black streaks, likely for a chest lock; it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-silver-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small silver key"
+ }
+}

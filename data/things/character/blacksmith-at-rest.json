@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "character",
+ "id": "character:blacksmith-at-rest",
+ "jobs": [
+  {
+   "at": "2026-10-10 11:15",
+   "credits": 5,
+   "job": "community-blacksmith-at-rest",
+   "status": "SUCCEEDED",
+   "step": "rig",
+   "task": "01a12518-2ee6-7622-9e73-75384c3150af",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the user (chose it)",
+   "bytes": 19743404,
+   "file": "Meshy_AI_Blacksmith_at_Rest_1009223150_texture.glb",
+   "installed": {
+    "asset": "assets/creatures/meshy/Blacksmith_At_Rest_Male_Meshy.glb",
+    "pack": "meshy-community-blacksmiths-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "4aa578132b869fd7b013ad75a1784cf5",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "the blacksmiths of Men: a burly blacksmith (Rohan), a tall, muscular blacksmith"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

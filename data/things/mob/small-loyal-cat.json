@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cat",
+   "basis": "guess",
+   "brief": "A small domestic tabby cat standing, side view, full body, plain background. Short brown coat with grey stripes, cream belly, upright tail. Low-poly game model, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "follow_trot",
+    "attack_claw"
+   ],
+   "colours": [
+    "tabby brown",
+    "grey stripes",
+    "cream belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.25,
+   "input": {
+    "key": "small loyal cat",
+    "names": [
+     "A small loyal cat"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A small loyal cat is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small domestic cat with a short tabby-brown coat. The pack cat serves at a slightly smaller scale.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "fb12440ee725",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A plain small cat with no further text, so the matched pack cat is right."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-loyal-cat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small loyal cat"
+ }
+}

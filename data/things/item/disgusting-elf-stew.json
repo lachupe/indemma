@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude rough wooden bowl filled with thick black gruel with small lumps of meat, a greenish film around the rim of the bowl, upright, three-quarter side view, plain background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "sickly green",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The bowl's material is not named."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This steaming stew is made up of small pieces of flesh and gruel. The liquid is black and thick. A greenish tinge surrounds the edge of the bowl of stew.",
+    "identify": "food",
+    "key": "disgusting elf-stew",
+    "keywords": [
+     "stew"
+    ],
+    "names": [
+     "a disgusting elf-stew"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A crude wooden or clay bowl filled with thick black gruel holding small lumps of flesh. A greenish film rims the edge of the bowl. Model no steam.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ef96c5de2894",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The liquid is black and thick. A greenish tinge surrounds the edge of the bowl",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes a bowl of thick black stew with a greenish tinge at the edge; the name suggests orc fare. As food it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:disgusting-elf-stew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "disgusting elf-stew"
+ }
+}

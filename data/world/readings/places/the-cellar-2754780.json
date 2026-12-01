@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "the-cellar-2754780",
+ "space": "space:the-cellar",
+ "bundle_hash": "8dfd9322957c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Under a small stone ruin in the grasslands a way down leads into an old storage cellar used by travellers; a finely crafted locked door in its south wall opens into a hidden suite of dust-free rooms lit by crystal prisms: a small chamber, a larger hall with paintings, and behind a curtain on the hall's west wall a study with a desk and a few treasures.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:6674997",
+   "name": "The Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This old cellar looks as if"
+  },
+  {
+   "key": "mume:2179291",
+   "name": "A Dimly-lit Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Cellar"
+  },
+  {
+   "key": "mume:1649761",
+   "name": "A Dimly-lit Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Cellar"
+  },
+  {
+   "key": "mume:13668392",
+   "name": "The Study Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Dimly-lit Hall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A large arched door is in the southern wall.",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6674997",
+   "exit": "up",
+   "to": "A Small Ruin",
+   "what": "a door up out of the cellar into the centre of the stone ruin"
+  }
+ ],
+ "doubts": [
+  "The Cellar lies under the Small Ruin; the drawing should keep it under that ruin's walls, not beside them.",
+  "Only the Cellar says it is below ground; the chamber, hall and study are taken as underground rooms on the same level because they are entered only through it, with no way up or down; a second look should check they are not meant as a separate building.",
+  "The found layer draws these as four roofed rooms of a house on a street, but they are a cellar and rooms under the ground; draw them under earth, not as a house above ground.",
+  "No text gives the walls' material beyond the Cellar's stone floor; the three inner rooms are taken as built (shelves, paintings, a structure that will last) rather than hewn."
+ ]
+}

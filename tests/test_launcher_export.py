@@ -1,0 +1,88 @@
+"""FEAT.424: the launcher's own export (preset Launcher in export_presets.cfg, launcher.pck) carries every script its
+scripts name. The preset lists its files by hand (export_filter "resources"), and Godot follows a scene's scripts and
+preloads but not a class named by its class_name, so a launcher script that starts using another class must list that
+class's script too, or launcher.pck fails at its start. Also its main scene (application/run/main_scene.launcher) is
+in the list.
+
+    python3 -m unittest tests.test_launcher_export        (or tests/run_all.sh python_unittests)
+"""
+# guards: export_presets.cfg
+import configparser
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PRESET = "Launcher"
+CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
+WORD = re.compile(r"\b[A-Z]\w*\b")
+EXT_SCRIPT = re.compile(r'\[ext_resource[^\]]*path="res://([^"]+\.gd)"')
+STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+
+
+def presets():
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    parser.read(os.path.join(ROOT, "export_presets.cfg"))
+    return parser
+
+
+def launcher_files():
+    parser = presets()
+    for section in parser.sections():
+        if parser.get(section, "name", fallback="").strip('"') == PRESET:
+            return re.findall(r'"res://([^"]+)"', parser.get(section, "export_files")), parser.get(section, "custom_features")
+    raise AssertionError(f"no export preset {PRESET}")
+
+
+def classes():
+    """class_name to script path, over src/."""
+    out = {}
+    for folder, _, names in os.walk(os.path.join(ROOT, "src")):
+        for name in names:
+            if name.endswith(".gd"):
+                path = os.path.join(folder, name)
+                with open(path, errors="replace") as handle:
+                    found = CLASS_NAME.search(handle.read())
+                if found:
+                    out[found.group(1)] = os.path.relpath(path, ROOT)
+    return out
+
+
+def code_of(path):
+    with open(os.path.join(ROOT, path), errors="replace") as handle:
+        lines = [line.split("#", 1)[0] for line in handle.read().splitlines()]
+    return STRING.sub('""', "\n".join(lines))
+
+
+def named_scripts(path, known):
+    if path.endswith(".tscn"):
+        with open(os.path.join(ROOT, path)) as handle:
+            return set(EXT_SCRIPT.findall(handle.read()))
+    if not path.endswith(".gd"):
+        return set()
+    return {known[w] for w in WORD.findall(code_of(path)) if w in known} - {path}
+
+
+class LauncherExport(unittest.TestCase):
+    def test_every_named_script_is_listed(self):
+        files, features = launcher_files()
+        self.assertIn("launcher", features)
+        known = classes()
+        listed = set(files)
+        missing = {}
+        for path in files:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), f"{path} is listed but not there")
+            for script in named_scripts(path, known):
+                if script not in listed:
+                    missing.setdefault(script, path)
+        self.assertEqual(missing, {}, "scripts the launcher names but its export does not list (script: named in)")
+
+    def test_its_main_scene_is_listed(self):
+        with open(os.path.join(ROOT, "project.godot")) as handle:
+            found = re.search(r'^run/main_scene\.launcher="res://([^"]+)"', handle.read(), re.M)
+        self.assertIsNotNone(found, "project.godot names no main scene for the launcher feature")
+        self.assertIn(found.group(1), launcher_files()[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

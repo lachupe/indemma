@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall elf man in a plain brown shirt, black trousers, heavy dark shoes, striped tan leather belt, long dark hair, cheerful face, neutral A-pose, low-poly, plain background",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "brown shirt",
+    "black trousers",
+    "striped tan leather",
+    "dark shoe leather"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven bartender",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "With a firm hand, the tall elven bartender keeps trouble out of his establishment; with a cheerful smile and a mind for\nstories, he keeps many happy guests inside.",
+     "gear": [
+      "a brown shirt (worn on body)",
+      "a black pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a striped leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "The elven bartender",
+     "an elven bartender"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "The elven bartender is standing here, gossiping behind the bar."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Use the elf body recoloured from its ice theme into a brown shirt, black trousers, heavy shoes and a striped leather belt. He is tall with a cheerful smile, firm and friendly. He leans as if at a bar, ready with a story.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "058a2bfbf006",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the tall elven bartender keeps trouble out of his establishment; with a cheerful smile",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Its plain clothes fit the elf body once its colours change, following the gear list and the text's tall, smiling host."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-bartender",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven bartender"
+ }
+}

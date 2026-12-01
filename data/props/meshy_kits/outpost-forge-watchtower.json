@@ -1,0 +1,198 @@
+{
+	"_comment": "The Meshy community kit Outpost Forge Watchtower (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "outpost-forge-watchtower",
+	"culture": "Orc/mannish raider outpost kit of 22 items: three wooden watchtowers, a bone-spiked palisade platform, a skull totem, six fire pits (embers, campfire, cauldron tripod, spit roasts), a training dummy, spear, polearm and sword racks, a shield, a plank gate, a skull banner and a punching bag. Pale peeled-log wood with rope lashings, bone, dull iron and a saturated red cloth; mostly ordinary raw-timbe",
+	"source_file": {"path": "kit-outpost-forge-watchtower/download.glb", "name": "download.glb"},
+	"split": {
+		"merge": [],
+		"drop": [
+			16,
+			17
+		]
+	},
+	"dest": "assets/props/meshy-outpost-forge-watchtower",
+	"piece_prefix": "outpost_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-outpost-forge-watchtower",
+		"name": "Meshy community kit: Outpost Forge Watchtower",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-outpost-forge-watchtower/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Watchtower_Hide_Roof",
+			"piece": "watchtower_hide_roof",
+			"what": "wooden watchtower on lashed legs, with a ladder, a railed cab and a red hide stretched as a roof",
+			"culture": "orcish"
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Watchtower_Low",
+			"piece": "watchtower_low",
+			"what": "low plain wooden watchtower with open cab and flat roof",
+			"culture": "general"
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Watchtower_Braced",
+			"piece": "watchtower_braced",
+			"what": "taller wooden watchtower with cross-braced legs, railed cab and flat plank roof",
+			"culture": "general"
+		},
+		"4": {
+			"name": "Outpost_Fire_Pit_Embers",
+			"piece": "fire_pit_embers",
+			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)",
+			"culture": "general"
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Palisade_Platform",
+			"piece": "palisade_platform",
+			"what": "raised platform on log legs with a bone-spike parapet, ladder and red hide hanging down",
+			"culture": "orcish"
+		},
+		"6": {
+			"name": "Outpost_Campfire_Logs",
+			"piece": "campfire_logs",
+			"what": "stone ring campfire with burning logs and flame",
+			"culture": "general"
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Tripod_Frame",
+			"piece": "tripod_frame",
+			"what": "lashed wood tripod with a hanging pot (thin, over the fire pit 8)",
+			"culture": "general"
+		},
+		"8": {
+			"name": "Outpost_Fire_Pit_Embers_B",
+			"piece": "fire_pit_embers_b",
+			"what": "small stone ring fire with embers, base of the tripod 7",
+			"culture": "general"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Cauldron_Tripod_Fire",
+			"piece": "cauldron_tripod_fire",
+			"what": "tripod with black iron cauldron hanging over a burning stone-ring fire, complete",
+			"culture": "general"
+		},
+		"10": {
+			"name": "Outpost_Spit_Roast_Fire",
+			"piece": "spit_roast_fire",
+			"what": "fire ring with two posts holding a spit with a roasting carcass",
+			"culture": "general"
+		},
+		"11": {
+			"name": "Outpost_Spit_Hide_Rack_Fire",
+			"piece": "spit_hide_rack_fire",
+			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack",
+			"culture": "orcish"
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Totem_Skull_Horns",
+			"piece": "totem_skull_horns",
+			"what": "lashed log totem with a horned skull on top and a torn red rag",
+			"culture": "orcish"
+		},
+		"13": {
+			"name": "Outpost_Training_Dummy",
+			"piece": "training_dummy",
+			"what": "stuffed leather torso dummy with a bullseye target head on a post",
+			"culture": "general"
+		},
+		"14": {
+			"name": "Outpost_Spear_Rack",
+			"piece": "spear_rack",
+			"what": "wooden rack holding five iron-tipped spears",
+			"culture": "general"
+		},
+		"15": {
+			"name": "Outpost_Polearm_Rack",
+			"piece": "polearm_rack",
+			"what": "wooden rack with spears and halberd heads",
+			"culture": "general"
+		},
+		"18": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Gate_Wooden_Small",
+			"piece": "gate_wooden_small",
+			"what": "small plank gate between two capped posts",
+			"culture": "orcish"
+		},
+		"19": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Round_Shield_Spear",
+			"piece": "round_shield_spear",
+			"what": "round red shield with iron boss, upright on a spear or stand",
+			"culture": "general"
+		},
+		"20": {
+			"name": "Outpost_Sword_Rack",
+			"piece": "sword_rack",
+			"what": "wooden base rack holding three swords by their hilts",
+			"culture": "general"
+		},
+		"21": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Banner_Skull",
+			"piece": "banner_skull",
+			"what": "red banner on a short stand with a skull and a spear tip finial",
+			"culture": "orcish"
+		},
+		"22": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Outpost_Punching_Bag",
+			"piece": "punching_bag",
+			"what": "hanging canvas sand sack on a short chain, with red base band",
+			"culture": "general",
+			"hangs": true
+		}
+	},
+	"assign": {
+		"campfire": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						4,
+						6,
+						10,
+						8,
+						11
+					]
+				}
+			],
+			"why": "the Outpost Forge Watchtower kit; a second ember pit and the fire with a hide rack"
+		},
+		"training_dummy": {
+			"pieces": [
+				{
+					"items": [
+						13
+					],
+					"height": 1.8
+				}
+			],
+			"why": "models from the Outpost Forge Watchtower kit in place of the built shape"
+		},
+		"weapon_rack": {
+			"pieces": [
+				{
+					"items": [
+						14,
+						15,
+						20
+					],
+					"height": 1.5,
+					"widest": 1.5
+				}
+			],
+			"why": "racks of spears, polearms and swords, in place of the loose weapons"
+		}
+	}
+}

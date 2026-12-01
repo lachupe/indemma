@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A large troll in A-pose, full body, plain background. Rough earth-brown hide caked with mud, hunched back, long arms with thick clawed fingers, dull brutish face, crude hide loincloth. Low-poly, muted earthy browns.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "dig",
+    "attack_slam"
+   ],
+   "colours": [
+    "earth brown",
+    "mud grey",
+    "dirty hide",
+    "dark umber"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 3.2,
+   "input": {
+    "key": "large earth troll",
+    "names": [
+     "A large earth troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Gruff_Brown_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A large earth troll is digging here, looking for some tasty morsels."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Troll Warrens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A big brown-hided troll, hunched and earth-stained, with long arms and thick clawed fingers for digging. Its face is dull and brutish. It wears a crude hide loincloth. It is shown digging in the soil for food.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1a36476c694b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large earth troll is digging here, looking for some tasty morsels.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The brown gruff troll model already suits an earth troll. It only needs a digging clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-earth-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/large-earth-troll-model",
+   "sha256": "743efd76b22b1ff22562e0a97d790e68c810085df56b4af0d318e9ff5fec80e2",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large earth troll"
+ }
+}

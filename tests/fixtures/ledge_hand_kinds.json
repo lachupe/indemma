@@ -1,0 +1,45 @@
+{
+	"_comment": [
+		"R.3, the ledge, round 2 (docs/ledge-design.md): the climbs of tests/fixtures/ledge_hand.json with a `kind` said by hand, the other one than each derives, for the side-by-side pictures: the cliff as stairs hewn in the rock, the two small rises of the switchback as small ledges (paths), the temple's stairs as a path. A fixture, never shipped."
+	],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:10335322": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:16765578, MMapper one cell north",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:14964877": {
+			"climb": {
+				"evidence": "one storey by hand; MMapper one cell east; the rooms say \"a few marred steps\"",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		},
+		"mume:6046056": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:11638440, MMapper one cell north",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:8283266": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +2 up to mume:6136932, MMapper one cell east",
+				"kind": "stairs",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		}
+	},
+	"schema": 3,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

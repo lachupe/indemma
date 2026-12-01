@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A short stocky young dwarf, full body, neutral A-pose, plain background. Short brown beard, alert eyes, plain brown wool hood pushed back. Undyed wool tunic, dark leather apron, wide leather belt, heavy brown boots. Holds an iron mining pick. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "mining pick"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "dark leather brown",
+    "rust brown",
+    "dull iron",
+    "chestnut beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "The text does not say what work he does; a mining pick is assumed from the valley's mines."
+   ],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "alert young dwarf",
+    "names": [
+     "An alert young dwarf"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "An alert young dwarf is working here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A stocky young dwarf with a short brown beard, not yet long, and quick watchful eyes. He wears a work tunic of undyed wool under a leather apron, with a plain hood thrown back and heavy boots. He carries a mining pick or smith's hammer instead of the warrior's armour and axe. Variant of the dwarf warrior body: swap the armour for work clothes and the weapon for a tool.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "536d4954b771",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An alert young dwarf is working here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room says he is working, and the Lune dwarves mine and work iron, so the dwarf body stays but the warrior gear becomes work clothes and a tool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:alert-young-dwarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "alert young dwarf"
+ }
+}

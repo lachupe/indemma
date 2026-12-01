@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of buttercups: thin stems with small cup-shaped flowers of five glossy bright yellow petals, grassy grey-green divided leaves at the base, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "bright yellow",
+    "grey-green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Grassy, grey-green foliage frames delicate bright yellow flowers, which have beautiful, glossy petals.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "cluster of yellow flowers",
+    "keywords": [
+     "flowers",
+     "plant",
+     "buttercups",
+     "flower",
+     "yellow"
+    ],
+    "names": [
+     "a cluster of yellow flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A few thin stems of buttercups. Each carries a small cup-shaped flower of five glossy, bright yellow petals. Grassy, grey-green divided leaves frame the base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7eb37de39dc5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Grassy, grey-green foliage frames delicate bright yellow flowers, which have beautiful, glossy petals.",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives glossy bright yellow petals framed by grey-green grassy foliage, and the keyword names buttercups."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-yellow-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of yellow flowers"
+ }
+}

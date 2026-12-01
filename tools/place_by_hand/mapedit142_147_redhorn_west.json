@@ -1,0 +1,110 @@
+{
+	"name": "mapedit142-147-redhorn-west",
+	"who": "the user, 2026-10-26",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				348,
+				-145,
+				362,
+				-134
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:118684",
+			"frame": "",
+			"at": [
+				353.0,
+				-139.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). High Cliff, directly north of On a Mountain 118663 (its way down). Undo: drop this line"
+		},
+		{
+			"room": "map:118663",
+			"frame": "",
+			"at": [
+				353.0,
+				-140.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). On a Mountain, directly west of 118647 (its east exit). Undo: drop this line"
+		},
+		{
+			"room": "map:118647",
+			"frame": "",
+			"at": [
+				354.0,
+				-140.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Slope on the North Face, directly south of the Box Canyon 118646 (its way down) and north of the Mountain Staircase 118658 (its south exit). Undo: drop this line"
+		},
+		{
+			"room": "map:118662",
+			"frame": "",
+			"at": [
+				355.0,
+				-140.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Mountain Slope, directly east of 118647 (its west exit); its way south into the Weatherworn Gully (118664, an instance) a mouth on the wall of its south side. Undo: drop this line"
+		},
+		{
+			"room": "map:118658",
+			"frame": "",
+			"at": [
+				354.0,
+				-141.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Mountain Staircase, directly south of 118647 (its north exit), east of the Tiny Mountain Vale 118657 (its way down). Undo: drop this line"
+		},
+		{
+			"room": "map:118659",
+			"frame": "",
+			"at": [
+				355.0,
+				-141.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Along a Ridge, east of 118658 (its west exit). Undo: drop this line"
+		},
+		{
+			"room": "map:118660",
+			"frame": "",
+			"at": [
+				356.0,
+				-141.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Silent Peak, east of 118659 (its west exit). Undo: drop this line"
+		},
+		{
+			"room": "map:118738",
+			"frame": "",
+			"at": [
+				360.0,
+				-141.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.142 (the user, 2026-10-26, at 118738 Weathered Narrow Bridge: \"make the bridge narrower\"): a hand exception, the bridge half a cell wide east-west across its ravine (its ways north and south, to 118739 and 118737, meet in the middle of their sides); words: \"The bridge spans a deep, rocky ravine ... Flat and without any form of hand rails\". Rooms that scale in one direction everywhere (the player and mobs narrowing with them) are a FEAT of their own. Undo: drop this line"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		118646,
+		118657,
+		118664,
+		118739,
+		118737,
+		116962
+	]
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large chunk of smoked cured dark meat, very dark brown dry crust, coarse fibrous grain, streaks of yellowed fat along one side, irregular block shape, lying flat, side view, plain neutral background, no plate",
+   "category": "other",
+   "colours": [
+    "very dark brown",
+    "deep red-brown",
+    "dull yellow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This large piece of meat is smoked to keep it from spoiling. It still has the odour of smoke and is surely nourishing.",
+    "identify": "food",
+    "key": "large piece of smoked grizzly meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "large",
+     "grizzly-meat"
+    ],
+    "names": [
+     "a large piece of smoked grizzly meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 135
+   },
+   "kit": "",
+   "look": "A heavy chunk of smoked bear meat with a very dark brown crust and coarse, fibrous grain. Streaks of yellowed fat run along one side. It is dry and cured.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "13f65b9bd760",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "smoked to keep it from spoiling",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.13,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The text describes smoked meat, and bear meat is coarse and fatty. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-grizzly-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked grizzly meat"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless waist-length vest of fine brown silk standing upright, front opening with small fabric-covered buttons, soft faint sheen on the cloth, simple cut, no embroidery, plain background, front view",
+   "category": "clothing",
+   "colours": [
+    "rich brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "How it closes and how long it is cut are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "brown vest",
+    "keywords": [
+     "vest",
+     "brown"
+    ],
+    "names": [
+     "a brown vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain sleeveless vest of fine brown silk, cut to the waist and closing down the front. The cloth has a soft faint sheen. It is still flawless, though its age shows a little.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02e31daefa72",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The vest is made from fine and expensive silk.",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text only says it is a vest of fine brown silk, so the cut is the plain common one."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown vest"
+ }
+}

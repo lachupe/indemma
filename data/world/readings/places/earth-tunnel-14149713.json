@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "earth-tunnel-14149713",
+ "space": "space:earth-tunnel",
+ "bundle_hash": "b49619df0b2f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A large dug earth tunnel entered by a hole under tree roots in the Dark Forest; it runs north to a webbed bend, then west to a troll den strewn with bones. Behind a hidden earthwall at its end lies a big dark chamber full of trolls.",
+ "kind": "troll den",
+ "rooms": [
+  {
+   "key": "mume:13761433",
+   "name": "Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "seem to have been dug out by someone"
+  },
+  {
+   "key": "mume:9142728",
+   "name": "Bend in the Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You wonder\nwho made theese tunnels"
+  },
+  {
+   "key": "mume:7533682",
+   "name": "Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "it is dug out\nof the earth"
+  },
+  {
+   "key": "fp:5509333237ea",
+   "name": "Hidden Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a hidden chamber behind the wall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "an earth tunnel continue to the north",
+   "continues to the west and south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13761433",
+   "exit": "up",
+   "to": "Dark Forest",
+   "what": "a hole under the roots of the forest, behind a door"
+  }
+ ],
+ "doubts": [
+  "The way in is a door up into the Dark Forest, a hole under roots; how deep the tunnel lies below the forest floor is not given, so the drawing should sink it about a storey.",
+  "The Hidden Chamber's text does not say whether it was dug like the tunnels or is a natural hollow (the mapper calls it CAVERN); I wrote hewn, a second look may make it natural.",
+  "The Hidden Chamber lies behind a hidden earthwall door at the north end of the troll den; the drawing should keep that wall closed in discovery mode."
+ ]
+}

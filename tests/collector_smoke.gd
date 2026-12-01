@@ -1,0 +1,454 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Checks the collector (src/runtime/features/collector.gd, docs/current/session-and-protocol.md, "The collector"): what it asks in a room with
+# exits, objects and a creature, and in what order; that what is known is skipped; that a fight,
+# echo off, sleep and a room change stop it and empty its queue; where the replies are filed and
+# under which keys; the next word after "You do not see that here."; a look in the dark; the
+# shared capture's prompt counting and twiddlers; a guessed word a creature answers to; carried
+# items last; a typed look filed as the collector's would be; the stores' files; `collect` and
+# the default; the word index of the carried things and the room's objects following them.
+#
+#   ./run.sh --headless --script tests/collector_smoke.gd
+#
+# Synthetic: no map, no MMapper, no MUME. The explorer is a stand-in that records what would have
+# been sent, the link one that only carries packages, and every store is kept out of the tree.
+
+## A link that says it is attached and drives when told to; kept out of the tree, it opens no socket.
+class FakeApp extends Node:
+	var link := OfflineLink.new()
+	var remote_echo: bool = true
+	var vitals: CharVitals = null
+	var capture: ExamineCapture
+	var sent: Array[String] = []
+	var announced: Array[bool] = []
+	func send_to_mume(text: String) -> bool:
+		sent.append(text)
+		if remote_echo:
+			capture.command_sent(text)
+		return true
+	func collecting_changed(on: bool) -> void:
+		announced.append(on)
+
+const CHEST: String = "A wooden chest stands in the corner."
+const CORPSE: String = "The corpse of a giant rat is lying here."
+const TORCH: String = "A large torch lies here among the dust."
+
+var failed: bool = false
+var app: FakeApp
+var collector: Collector
+var chars: RoomChars
+var db: MobDatabase
+var files: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func scratch(stem: String) -> String:
+	var file: String = "user://collector-test-%s-%d.json" % [stem, OS.get_process_id()]
+	files.append(file)
+	return file
+
+## MUME's reply to the last command, and the prompt that closes it.
+func answer(text: String) -> void:
+	collector.capture.output_received(text + "\r\n", "mud", false)
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+
+func tick() -> void:
+	collector._process(0.0)
+
+func package(name: String, payload: Variant) -> void:
+	app.link.package_received.emit(name, payload)
+
+func object(index: int, line: String, keyword: Variant = null) -> Dictionary:
+	return {"index": index, "line": line, "name": null, "count": 1, "container": keyword != null, "keyword": keyword,
+		"target": keyword, "state": {}}
+
+func run() -> void:
+	chars = RoomChars.new()
+	db = MobDatabase.new()
+	db.persist = false
+	db.path = scratch("mobs")
+	db.local_path = scratch("mobs-own")
+	db.listen(chars)
+	app = FakeApp.new()
+	collector = Collector.new(SessionReaders.new().classifier())
+	check(collector.enabled, "The collector is on by default")
+	collector.exits.persist = false
+	collector.items.persist = false
+	# No shipped base here: the stores' own files are all they have (FEAT.417).
+	collector.exits.path = ""
+	collector.items.path = ""
+	collector.exits.local_path = scratch("exits")
+	collector.items.local_path = scratch("items")
+	# What the explorer does in setup_link(): the typed contexts, over the stand-in's members.
+	var contexts := Contexts.new()
+	contexts.session.link = app.link
+	contexts.session._remote_echo = func() -> bool: return app.remote_echo
+	contexts.commands._send_to_mume = func(text: String, _echo: bool) -> bool: return app.send_to_mume(text)
+	contexts.commands._send_auto = func(text: String, _source: String, _said: String, _echo: bool) -> bool: return app.send_to_mume(text)
+	contexts.ui._collecting_changed = app.collecting_changed
+	collector.bind_contexts(contexts)
+	collector.settle_ms = 0
+	collector.interval_ms = 0
+	collector.player_quiet_ms = 0
+	collector.listen(chars, db, app.link)
+	app.capture = collector.capture
+	check(db.capture == collector.capture, "The mob database's looks go through the collector's capture")
+
+	room_checks()
+	known_checks()
+	stop_checks()
+	capture_checks()
+	collision_checks()
+	typed_checks()
+	file_checks()
+	toggle_checks()
+	index_checks()
+
+	collector.free()
+	app.link.free()
+	app.free()
+	db.free()
+	chars.free()
+	for file: String in files:
+		for leftover: String in [file, file + ".tmp"]:
+			if FileAccess.file_exists(leftover):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(leftover))
+	print("PASS: the collector asks each unknown exit, object, carried item and creature once, in order, only when it may, and files the replies" if not failed else "FAIL: collector")
+	end_test(1 if failed else 0)
+
+## A room with a creature, two exits (one a closed door) and objects, one line listed twice.
+func room_checks() -> void:
+	chars.apply_set([{"id": 1, "name": "a giant rat", "type": "npc"}, {"id": 2, "name": "*Gandalf*", "type": "neutral"}])
+	package("Room.Info", {"id": 100, "exits": {"n": {"id": 101}, "e": {"id": 102, "name": "gate", "flags": ["door", "closed"]}}})
+	package("MMapper.Room.Contents", {"serverId": 100, "seen": true, "entered": true, "objects": [object(0, CHEST, "chest"),
+		object(1, CORPSE), object(2, TORCH), object(3, CHEST, "chest")]})
+	package("MMapper.Char.Equipment", {"owner": "you", "items": [{"slot": "wielded", "label": "wielded",
+		"name": "an engraved broadsword", "count": 1, "condition": null, "flags": [], "text": "<wielded> an engraved broadsword"}]})
+	package("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [{"name": "a sturdy chain mail hauberk",
+		"count": 1, "condition": null, "flags": [], "text": "a sturdy chain mail hauberk"}]})
+	collector.rebuild()
+	var wanted: PackedStringArray = ["examine rat", "look north", "look east", "examine chest", "examine corpse", "examine torch"]
+	check(collector.commands() == wanted, "Creatures, then exits, then objects, each once, the player never, the carried things not yet: %s" % str(collector.commands()))
+	check(collector.status_text() == "collecting: 6 waiting", "The status line counts them: " + collector.status_text())
+	# A hidden exit the player found is never looked along by the collector (MUME's rules, docs/current/session-and-protocol.md, "Place actions and doors").
+	package("Room.Info", {"id": 100, "exits": {"n": {"id": 101}, "e": {"id": 102, "name": "gate", "flags": ["door", "closed"]},
+		"w": {"id": 103, "name": "panel", "flags": ["door", "hidden"]}}})
+	collector.rebuild()
+	check(not "look west" in collector.commands(), "A hidden exit is not looked along: %s" % str(collector.commands()))
+	package("Room.Info", {"id": 100, "exits": {"n": {"id": 101}, "e": {"id": 102, "name": "gate", "flags": ["door", "closed"]}}})
+	collector.rebuild()
+
+	tick()
+	check(str(app.sent) == str(["examine rat"]), "The creature is asked first: %s" % str(app.sent))
+	tick()
+	check(app.sent.size() == 1, "Nothing more goes while a look waits for its reply")
+	answer("A big grey rat, its whiskers twitching.")
+	check(str(db.entry("giant rat").get("description", "")) == "A big grey rat, its whiskers twitching.", "The creature's reply is in the mob database")
+	tick()
+	check(app.sent.back() == "look north", "then the first exit")
+	answer("A narrow path winds up the hill.")
+	tick()
+	check(app.sent.back() == "look east", "then the door")
+	answer("The gate is closed.")
+	tick()
+	check(app.sent.back() == "examine chest", "then the first object")
+	answer("A sturdy chest of dark oak, bound in iron.")
+	tick()
+	check(app.sent.back() == "examine corpse", "then the corpse, by its head noun")
+	answer("The corpse of a rat, already stiff.")
+	tick()
+	check(app.sent.back() == "examine torch", "then the torch")
+	answer("You do not see that here.")
+	tick()
+	check(app.sent.back() == "examine large", "and when MUME does not see the first word, the next: %s" % app.sent.back())
+	answer("A large pine torch, soaked in pitch.")
+
+	var north: Dictionary = collector.exits.filed_exit("mume:100", "north")
+	check(str(north.get("description", "")) == "A narrow path winds up the hill." and str(north.get("with", "")) == "look north",
+		"The exit's reply is filed under mume:<server id> and its direction: %s" % str(collector.exits.entries))
+	var east: Dictionary = collector.exits.filed_exit("mume:100", "east")
+	check(str(east.get("door", "")) == "gate" and str(east.get("closed", "")) == "The gate is closed." and not east.has("description"),
+		"A closed door's reply is kept with the door's name and is not taken for the description: %s" % str(east))
+	var chest: Dictionary = collector.items.entries.get("line:a wooden chest stands in the corner", {})
+	check(str(chest.get("description", "")) == "A sturdy chest of dark oak, bound in iron." and chest.get("keywords") == ["chest"]
+		and chest.get("rooms") == ["mume:100"] and str(chest.get("line", "")) == CHEST,
+		"The object is filed under its reduced line, with its keyword and room: %s" % str(collector.items.entries.keys()))
+	var torch: Dictionary = collector.items.entries.get(ItemDatabase.object_key(TORCH), {})
+	check(torch.get("keywords") == ["large"], "The word that answered is kept, the one that did not is not: %s" % str(torch))
+	check(ItemDatabase.object_key("[ 3] " + TORCH) == ItemDatabase.object_key(TORCH) and ItemDatabase.object_key(TORCH + " [3]") == ItemDatabase.object_key(TORCH),
+		"A folded count is no part of the key")
+
+	# The room is done: the carried things are next, worn first.
+	tick()
+	check(app.sent.back() == "examine broadsword", "Once the room has nothing left, the worn things: %s" % app.sent.back())
+	answer("A long blade engraved with runes.")
+	tick()
+	check(app.sent.back() == "examine hauberk", "then the carried ones: %s" % app.sent.back())
+	answer("Rings of steel, closely linked.")
+	var sword: Dictionary = collector.items.entries.get("engraved broadsword", {})
+	check(str(sword.get("description", "")) == "A long blade engraved with runes." and sword.get("slots") == ["wielded"]
+		and sword.get("names") == ["an engraved broadsword"], "A worn item is filed under its name with its slot: %s" % str(sword))
+	var before: int = app.sent.size()
+	tick()
+	check(app.sent.size() == before and collector.queue.is_empty(), "and then there is nothing left to ask: %s" % str(collector.commands()))
+	check(collector.filed["exit"] == 1 and collector.filed["object"] == 3 and collector.filed["item"] == 2 and collector.filed["mob"] == 1,
+		"What was filed is counted: %s" % str(collector.filed))
+
+## What the stores know is not asked again, in any room.
+func known_checks() -> void:
+	collector.exits.entries["mume:200"] = {"north": {"description": "Known already."}}
+	collector.items.entries[ItemDatabase.object_key("A stone bench stands here.")] = {"description": "Cold stone."}
+	db.record_examined("grey wolf", "examine wolf", "wolf", "A lean grey wolf with yellow eyes, watching you.")
+	chars.apply_set([{"id": 10, "name": "a grey wolf", "type": "npc"}, {"id": 11, "name": "a brown bear", "type": "npc"}])
+	package("Room.Info", {"id": 200, "exits": {"n": {"id": 201}, "s": {"id": 202}}})
+	package("MMapper.Room.Contents", {"serverId": 200, "objects": [object(0, "A stone bench stands here."), object(1, CHEST, "chest"),
+		object(2, "A small fountain gurgles here.")]})
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["examine bear", "look south", "examine fountain"]),
+		"A known creature, exit and object are skipped, and so is what was filed in the last room: %s" % str(collector.commands()))
+	var bench: Dictionary = collector.items.entries[ItemDatabase.object_key("A stone bench stands here.")]
+	check(bench.get("rooms", []) == ["mume:200"], "A known object seen in a room keeps the room: %s" % str(bench))
+	# FIX.43: a creature MUME renames after the look ("Clint the Dwarf" to "Clint") is not looked at again.
+	collector.ask(collector.queue[0])
+	chars.apply_update({"id": 11, "name": "Bruin"})
+	collector.rebuild()
+	check(not collector.commands().has("examine bruin") and not collector.commands().has("examine bear"),
+		"A creature looked at and then renamed is not asked again in the room: %s" % str(collector.commands()))
+	collector.capture.abort("test")
+
+## A fight, echo off, sleep and a room change stop the collector and empty its queue.
+func stop_checks() -> void:
+	var before: int = app.sent.size()
+	chars.apply_update({"id": 11, "fighting": "you"})
+	tick()
+	check(app.sent.size() == before and collector.queue.is_empty(), "Nothing is asked while someone fights, and the queue is emptied")
+	chars.apply_update({"id": 11, "fighting": null})
+	collector.rebuild()
+	check(not collector.queue.is_empty(), "After the fight the queue is made again")
+	app.remote_echo = false
+	tick()
+	check(app.sent.size() == before and collector.queue.is_empty(), "Nor while MUME has echo off")
+	app.remote_echo = true
+	app.vitals = CharVitals.new()
+	collector.ctx.session.vitals = app.vitals
+	app.vitals.vitals["position"] = "sleeping"
+	tick()
+	check(app.sent.size() == before and collector.queue.is_empty(), "Nor while the character sleeps")
+	app.vitals.vitals["position"] = "standing"
+	app.vitals.vitals["opponent"] = "a brown bear"
+	tick()
+	check(app.sent.size() == before, "Nor while the character has an opponent")
+	app.vitals.free()
+	app.vitals = null
+	collector.ctx.session.vitals = null
+	app.link.driving = false
+	tick()
+	check(app.sent.size() == before, "Nor while another client drives")
+	app.link.driving = true
+	collector.rebuild()
+	check(not collector.queue.is_empty(), "Room 200 still has things to ask")
+	package("Room.Info", {"id": 300, "exits": {"w": {"id": 301}}})
+	check(collector.queue.is_empty(), "A room change drops the queue at once")
+	chars.apply_set([])
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["look west"]), "and the next is the new room's own: %s" % str(collector.commands()))
+	# A look in the dark counts for nothing, and is asked again on the next visit.
+	tick()
+	check(app.sent.back() == "look west", "The new room's exit is asked")
+	answer("It is pitch black...")
+	check(not collector.exits.known("mume:300", "west"), "A look in the dark is not filed")
+	collector.rebuild()
+	check(collector.queue.is_empty(), "nor asked again in this visit")
+	package("Room.Info", {"id": 200, "exits": {"n": {"id": 201}, "s": {"id": 202}}})
+	package("Room.Info", {"id": 300, "exits": {"w": {"id": 301}}})
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["look west"]), "but on the next: %s" % str(collector.commands()))
+	answer_next("look west", "A dark alley.")
+
+func answer_next(command: String, reply: String) -> void:
+	tick()
+	check(app.sent.back() == command, "%s is asked: %s" % [command, app.sent.back()])
+	answer(reply)
+
+## The capture's prompt counting: a look sent behind another command starts after that command's
+## prompt, and a twiddler neither ends a reply nor is part of it.
+func capture_checks() -> void:
+	package("Room.Info", {"id": 400, "exits": {}})
+	package("MMapper.Room.Contents", {"serverId": 400, "objects": [object(0, "A black anvil stands here."), object(1, "An iron chest is here.", "chest")]})
+	collector.set_enabled(false, false)
+	app.send_to_mume("n")
+	app.send_to_mume("examine chest")
+	collector.capture.output_received("Village Square\r\nA busy square, full of people.\r\nExits: north.\r\n", "mud", false)
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	check(collector.capture.examining(), "The room display went to the walk, and the look still waits")
+	answer("An iron-bound chest, dented.")
+	var chest: Dictionary = collector.items.entries.get(ItemDatabase.object_key("An iron chest is here."), {})
+	check(str(chest.get("description", "")) == "An iron-bound chest, dented.", "The chest's own reply is filed, not the room display: %s" % str(chest))
+	app.send_to_mume("examine anvil")
+	collector.capture.output_received("The anvil is heavy", "mud", false)
+	collector.capture.output_received("|", "mud", true)
+	collector.capture.output_received(" and black.\r\nA dwarf arrives from the north.\r\n", "mud", false)
+	check(collector.capture.examining(), "A twiddler does not end the reply")
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	var anvil: Dictionary = collector.items.entries.get(ItemDatabase.object_key("A black anvil stands here."), {})
+	check(str(anvil.get("description", "")) == "The anvil is heavy and black.",
+		"and is no part of it, nor is someone arriving: %s" % str(anvil.get("description", "")))
+	check(ExamineCapture.is_prompt("* HP:Fine> ") and ExamineCapture.is_prompt("text\n> ") and not ExamineCapture.is_prompt("|"),
+		"A prompt is told from a twiddler by its closing >")
+	# The user's own prompt shape on 2026-10-01 (a whole evening collected nothing; the prompt was a suspect).
+	check(ExamineCapture.is_prompt("!#~ HP:Fine>") and ExamineCapture.is_prompt("!#~>") and ExamineCapture.is_prompt("text\n!#~ HP:Fine> "),
+		"The user's prompts count as prompts")
+	# The live test of 2026-10-03 (FIX.27): MUME answers a look along a plain exit with its prompt alone. That is
+	# filed as nothing to see, so the exit is known and not asked again.
+	package("Room.Info", {"id": 401, "exits": {"w": {"id": 402}}})
+	app.send_to_mume("look west")
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	var plain: Dictionary = collector.exits.filed_exit("mume:401", "west")
+	check(plain.get("description") == "" and bool(plain.get("nothing", false)) and collector.exits.known("mume:401", "west"),
+		"A look answered with the prompt alone is filed as nothing to see: %s" % str(plain))
+	# A look sent while MUME's pager waits is the pager's to read: the collector holds back until a prompt.
+	collector.capture.output_received("\r\n", "mud", false)
+	collector.capture.output_received("*** Ret:cont, b:back, r:redisp, q:quit, <:top, >:bot (21%) *** ", "mud", true)
+	check(collector.capture.pager_open and ExamineCapture.is_pager("*** Return: continue, b: back, r: redisplay, q: quit ***"),
+		"MUME's pager line is told from a prompt and a twiddler")
+	collector.set_enabled(true, false)
+	check(collector.blocked() == "pager open", "Nothing is asked while the pager waits: " + collector.blocked())
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	check(not collector.capture.pager_open and collector.blocked() == "", "and the next prompt frees it")
+	# FIX.43: no look within player_quiet_ms of the player's own command; the collector's own looks do not count.
+	collector.player_quiet_ms = 60000
+	collector._player_ms = -1000000
+	collector.ask({"kind": "exit", "key": "mume:401/up", "command": "look up"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	check(collector.ready_to_speak(), "The collector's own look does not hold it back")
+	app.send_to_mume("north")
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	check(not collector.ready_to_speak(), "The player's own command holds the looks back for a while")
+	collector.player_quiet_ms = 0
+	var typing: Array[bool] = [true]
+	collector.ctx.ui._command_pending = func() -> bool: return typing[0]
+	check(not collector.ready_to_speak(), "A command half typed on the command line holds the looks back")
+	typing[0] = false
+	check(collector.ready_to_speak(), "and sending or clearing it frees them")
+
+## A word guessed from an object's line that a creature answers to is not used.
+func collision_checks() -> void:
+	db.record_examined("giant rat", "examine rat", "rat", "A big grey rat, its whiskers twitching.")
+	chars.apply_set([{"id": 20, "name": "a giant rat", "type": "npc"}])
+	package("Room.Info", {"id": 500, "exits": {}})
+	package("MMapper.Room.Contents", {"serverId": 500, "objects": [object(0, "The corpse of a rotting rat lies here.")]})
+	var words: PackedStringArray = collector.object_words(collector.objects[0])
+	check(words[0] == "corpse", "The corpse is named by its head noun first: %s" % str(words))
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["examine corpse"]), "and never by the rat: %s" % str(collector.commands()))
+	answer_next("examine corpse", "A rat, rotting.")
+	check(str(db.entry("giant rat").get("description", "")) == "A big grey rat, its whiskers twitching.", "The creature's description is untouched")
+	check(str(collector.items.entries.get(ItemDatabase.object_key("The corpse of a rotting rat lies here."), {}).get("description", "")) == "A rat, rotting.",
+		"and the corpse's is filed as the corpse's")
+	check(Collector.subject_of("[ 2] There are two small (glowing) stones here.") == "two small stones", "A line's naming part: %s" % Collector.subject_of("[ 2] There are two small (glowing) stones here."))
+	# Every word used up: given up for the session.
+	package("Room.Info", {"id": 501, "exits": {}})
+	chars.apply_set([])
+	package("MMapper.Room.Contents", {"serverId": 501, "objects": [object(0, "A strange thing is here.")]})
+	answer_next("examine thing", "You do not see that here.")
+	answer_next("examine strange", "You do not see that here.")
+	collector.rebuild()
+	check(collector.queue.is_empty() and not collector.items.known(ItemDatabase.object_key("A strange thing is here.")),
+		"When no word is seen the object is left for the session and not filed: %s" % str(collector.commands()))
+
+## A typed look is filed as the collector's would be.
+func typed_checks() -> void:
+	package("Room.Info", {"id": 600, "exits": {"d": {"id": 601, "name": "trapdoor"}}})
+	package("MMapper.Room.Contents", {"serverId": 600, "objects": [object(0, "A barrel of ale stands here.", "barrel")]})
+	collector.set_enabled(false, false)
+	app.send_to_mume("look d")
+	answer("A ladder leads down into the cellar.")
+	app.send_to_mume("exa barrel")
+	answer("A big barrel smelling of ale.")
+	var down: Dictionary = collector.exits.filed_exit("mume:600", "down")
+	check(str(down.get("description", "")) == "A ladder leads down into the cellar." and str(down.get("door", "")) == "trapdoor",
+		"A typed look along an exit is filed with its door: %s" % str(down))
+	check(collector.items.known(ItemDatabase.object_key("A barrel of ale stands here.")), "and a typed examine of an object as the object's")
+	app.send_to_mume("say look at the barrel")
+	answer("You say 'look at the barrel'")
+	check(not collector.capture.examining(), "Anything else is not a look")
+	collector.set_enabled(true, false)
+
+## The stores' files: sorted, one-space indent, what another run wrote kept, a broken file left alone.
+func file_checks() -> void:
+	var exits_file: String = collector.exits.local_path
+	check(collector.exits.save_file() == OK, "The exits are written")
+	var text: String = FileAccess.get_file_as_string(exits_file)
+	var parsed: Variant = JSON.parse_string(text)
+	check(parsed is Dictionary and (parsed as Dictionary).get("exits", {}).has("mume:100") and text.begins_with("{\n \"about\""),
+		"with the about first and one space of indent: %s" % text.left(60))
+	# Another run added a room since.
+	var other: Dictionary = parsed
+	other["exits"]["mume:999"] = {"up": {"description": "Written by another run."}}
+	var file := FileAccess.open(exits_file, FileAccess.WRITE)
+	file.store_string(JSON.stringify(other, " ", true))
+	file.close()
+	collector.exits.record("mume:100", "west", "A wall.", "look west")
+	collector.exits.save_file()
+	var again: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(exits_file))
+	check(again["exits"].has("mume:999") and again["exits"]["mume:100"].has("west"), "What another run wrote is kept with this run's")
+	var broken: String = scratch("broken")
+	file = FileAccess.open(broken, FileAccess.WRITE)
+	file.store_string("{ not json")
+	file.close()
+	var items_path: String = collector.items.local_path
+	collector.items.local_path = broken
+	check(collector.items.save_file() != OK and FileAccess.get_file_as_string(broken) == "{ not json", "A broken file is left alone")
+	collector.items.local_path = items_path
+	check(collector.items.save_file() == OK and FileAccess.file_exists(items_path), "The items are written")
+	var fresh := ItemDatabase.new()
+	fresh.path = ""
+	fresh.local_path = items_path
+	fresh.load_file()
+	check(fresh.known(ItemDatabase.object_key(CHEST)) and fresh.known("engraved broadsword"), "and read back")
+	fresh.free()
+
+## `collect on|off|status` and the default.
+func toggle_checks() -> void:
+	var shown: Array[String] = []
+	collector.status_changed.connect(func(text: String) -> void: shown.append(text))
+	var switched: Array[bool] = []
+	collector.toggled.connect(func(on: bool) -> void: switched.append(on))
+	var said: String = collector.command("collect off")
+	check(not collector.enabled and said.begins_with("Collecting is off"), "collect off switches it off: " + said)
+	check(shown.back() == "collecting: off" and str(switched) == str([false]), "and the status line and the setting follow")
+	var before: int = app.sent.size()
+	package("Room.Info", {"id": 700, "exits": {"n": {"id": 701}}})
+	tick()
+	check(app.sent.size() == before, "Off, nothing is asked")
+	said = collector.command("collect on")
+	check(collector.enabled and said.begins_with("Collecting is on"), "collect on switches it on: " + said)
+	check(collector.command("collect").begins_with("Collecting is on"), "collect alone says how it stands")
+	collector.toggle()
+	check(not collector.enabled and app.announced.back() == false, "F8 toggles it and says so in the transcript")
+	collector.toggle()
+	var another := Collector.new(SessionReaders.new().classifier())
+	check(another.enabled, "A new collector is on")
+	another.free()
+
+## The words the carried things and the room's objects answer to are read once, and again whenever
+## either changes, however it changes.
+func index_checks() -> void:
+	package("Room.Info", {"id": 800, "exits": {}})
+	package("MMapper.Room.Contents", {"serverId": 800, "objects": [object(0, CHEST), object(1, "A pick-axe (glowing) lies here.")]})
+	check(collector.room_answers("chest") and collector.room_answers("pick") and collector.room_answers("pick-axe")
+		and not collector.room_answers("glowing"), "The room's objects answer to their words, and to a hyphenated word's pieces")
+	package("MMapper.Room.Contents", {"serverId": 800, "objects": [object(0, TORCH)]})
+	check(collector.room_answers("torch") and not collector.room_answers("chest"), "New contents are read afresh")
+	package("MMapper.Char.Equipment", {"items": []})
+	package("MMapper.Char.Inventory", {"items": [{"name": "a steel dagger"}]})
+	check(collector.carried_keys("dagger").keys() == ["steel dagger"], "A carried dagger answers: %s" % str(collector.carried_keys("dagger")))
+	package("MMapper.Char.Inventory", {"items": [{"name": "a steel dagger"}, {"name": "two bronze daggers", "count": 2}]})
+	check(collector.carried_keys("dagger").size() == 2 and collector.carried_keys("daggers").size() == 1,
+		"A new inventory is read afresh: %s" % str(collector.carried_keys("dagger")))
+	collector.carried = []
+	check(collector.carried_keys("dagger").is_empty(), "and so is a list set by hand")
+	package("Room.Info", {"id": 801, "exits": {}})
+	check(not collector.room_answers("torch"), "Another room has no objects until its contents come")

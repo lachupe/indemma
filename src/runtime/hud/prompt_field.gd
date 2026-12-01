@@ -1,0 +1,115 @@
+class_name PromptField
+extends PanelContainer
+
+# The field of a Prompted binding (CONTEXT.md; TODO 9.7): one small field, always at the same spot just over the
+# command line, labelled with the binding's own label ("target:", "tell:"). Enter runs the binding's Command with the
+# typed text as its argument ($0 all of it, $1, $2 ... its words); Escape cancels (it is a dialog: Close dialog).
+# One prompt at a time: a second one replaces the first.
+#
+# The room search (FEAT.59; the user, 2026-10-17: "it uses the same input field as gtell, reply etc."): the minimap's
+# magnifier puts this field in its search mode (ask_search()), labelled "find:", with the search's own line, its
+# results and Go (attach_search(): the explorer's, MainMenu.find_rooms()) in place of the binding's line. Enter
+# searches and the field stays; Go goes to the chosen room and closes it; Escape closes it.
+
+## The typed text, for the Command waiting on it.
+signal answered(text: String, command: String)
+
+var caption := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var field := LineEdit.new()
+## The Command run with the answer.
+var command: String = ""
+## Takes the answer in place of `answered` where set (an action bar cell's input or one of its variables, FEAT.60):
+## Callable(text: String). Each ask() sets it anew; Escape drops it.
+var handler: Callable = Callable()
+## The room search's line, results and Go, shown in search mode in place of `field` (attach_search()).
+var search_row := HBoxContainer.new()
+var search: LineEdit
+var searching: bool = false
+
+func _init() -> void:
+	name = "PromptField"
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.window_ground(self, 6.0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	add_child(row)
+	row.add_child(caption)
+	field.custom_minimum_size.x = 260.0
+	field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	field.keep_editing_on_text_submit = false
+	field.text_submitted.connect(submit)
+	row.add_child(field)
+	search_row.add_theme_constant_override("separation", 6)
+	search_row.visible = false
+	row.add_child(search_row)
+	# Bottom centre, over the command line: always the same spot.
+	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_bottom = -232.0
+
+## Takes in the room search's line, its results and Go, for search mode.
+func attach_search(line: LineEdit, results: Control, go: Button) -> void:
+	search = line
+	for control: Control in [line, results, go]:
+		if control.get_parent() != null:
+			control.get_parent().remove_child(control)
+		search_row.add_child(control)
+
+## Opens the field in search mode: "find:", the search's line focused, its results and Go beside it.
+func ask_search() -> void:
+	if search == null:
+		return
+	caption.text = "find:"
+	command = ""
+	handler = Callable()
+	searching = true
+	field.visible = false
+	search_row.visible = true
+	visible = true
+	if is_inside_tree():
+		search.grab_focus()
+		search.edit()
+
+## Opens the field labelled `label` for `run_command`, holding `initial` (an entry being edited) or nothing.
+## `taker`, where given, takes the answer (handler) instead of `run_command`.
+func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable()) -> void:
+	leave_search()
+	caption.text = label if label.ends_with(":") else label + ":"
+	command = run_command
+	handler = taker
+	field.text = initial
+	visible = true
+	if is_inside_tree():
+		field.grab_focus()
+		field.edit()
+
+func submit(text: String) -> void:
+	if not visible:
+		return
+	visible = false
+	field.release_focus()
+	if handler.is_valid():
+		var taker: Callable = handler
+		handler = Callable()
+		taker.call(text)
+		return
+	answered.emit(text, command)
+
+func cancel() -> void:
+	visible = false
+	handler = Callable()
+	field.text = ""
+	field.release_focus()
+	leave_search()
+
+## Back from search mode to the binding's line; the search keeps what it found.
+func leave_search() -> void:
+	if not searching:
+		return
+	searching = false
+	search_row.visible = false
+	field.visible = true
+	if search != null:
+		search.release_focus()

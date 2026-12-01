@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth orange silk with a soft sheen, plain with no pattern, loosely folded, laid flat, top view, plain background",
+   "category": "clothing",
+   "colours": [
+    "orange",
+    "soft amber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "orange silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "orange"
+    ],
+    "names": [
+     "an orange silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk with a soft sheen, tied around the waist. It is plain, with no fringe or pattern.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b514ba44a85",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, sleek, shiny silk band. It is worn at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange silken sash"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "implied",
+   "brief": "Large lean wild cat, long low body, heavy tail, tufted ears, muscular shoulders, dun and stone-grey mottled coat with dark brown spots, pale cream belly, crouching stalking posture, side view, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "stalk",
+    "pounce"
+   ],
+   "colours": [
+    "dun tawny",
+    "stone grey",
+    "dark brown mottle",
+    "pale cream belly"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The exact kind of cat is not given; a big mottled wildcat is assumed."
+   ],
+   "fit": "new",
+   "height_m": 0.75,
+   "input": {
+    "key": "great feline",
+    "names": [
+     "A great feline"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A great feline is stalking here, blending into the terrain."
+    ],
+    "side": "neutral"
+   },
+   "look": "A large, lean wild cat of the hills, long-bodied and low, with a heavy tail and tufted ears. Its coat is a dun and grey mottle that blends into rock and grass. It moves in a slow, crouching stalk.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2f5f18c7c126",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great feline is stalking here, blending into the terrain.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The current model is a house cat, but the name says great and the room line has it stalking and blending into the terrain, so it needs a new large wild cat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-feline",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great feline"
+ }
+}

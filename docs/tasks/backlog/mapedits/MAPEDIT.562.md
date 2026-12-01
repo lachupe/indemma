@@ -1,0 +1,135 @@
+---
+id: "MAPEDIT.562"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c6b25685efe06a0e1ce2161257872cfc"
+requested_at: "2026-11-09T23:20:44Z"
+stage: "shots"
+branch: "feat/gems-global@02d8a0112"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1117_castle.json; BUT stage_note: verification 2026-11-22: failed, see the record"
+---
+
+# MAPEDIT.562 — north should be a nice tower, not this icon. May be a specially rendered after the rooms layout, if 
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "15759",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "15759"
+  },
+  "created_at": "2026-11-09T23:20:44Z",
+  "description": "north should be a nice tower, not this icon. May be a specially rendered after the rooms layout, if you will",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c6b25685efe06a0e1ce2161257872cfc",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          376.0,
+          -97.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          376.0,
+          -97.0,
+          2.12296199798584
+        ]
+      },
+      "key": "mume:1035227",
+      "map_id": "15759",
+      "mmapper_cell": [
+        376,
+        -97,
+        0
+      ],
+      "name": "Before the Gates"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance (FIX.522, 2026-11-14, after the user's "THIS IS NOT A TOWER. ITS JUST A GATE"): the hand tower is gone (space:savage-garden's entry dropped from tools/place_by_hand/mapedit_1110_broken_road_b5.json and data/overlays/layout_hand.json); Before the Gates 15759 north is the rule's gate front, a gate in a wall: its culture's (mannish) stone arch on the room's north side line (bake/building_fronts.py GATE_PICKS), and where no front is seated the gate icon's own dressed-stone wall with the kit's arch and leaf, never the two white towers, which no gate anywhere draws now (FIX.522's contract, count 0). Needs the package bake. Undo: revert FIX.522's commit (the spec's entry back, re-apply with tools/place_by_hand.py apply). Visual acceptance: pending the user's look.
+
+## Acceptance 2026-11-14: broken
+
+The user's words (tools/accept.py, 2026-11-14-1951.json):
+
+> Get rid of that fucking 2 white towers model. Just get rid of it. It just never fits, never, nowhere. THIS IS NOT A TOWER. ITS JUST A GATE
+
+Model request: `building:castle-gate-overgrown-plain` (fits with a retexture, needs the user's yes, else new; P1) in docs/model-requests.md (2026-11-15)
+
+## Acceptance 2026-11-15: broken
+
+The user's words (tools/accept.py, 2026-11-15-2257.json):
+
+> The gate is nice, but we need a proper tower icon here. With a few exits, possibly even keeping this current gate at a smaller size
+
+## Addition 2026-11-17 (the user's new request on the same room, merged here instead of a new ticket)
+
+The user, in Before the Gates (15759), request 5e039169fc6da397fb73f61c44e3df64, 2026-11-17 14:49 UTC:
+
+> Not sure if the ticket already exists - the has to be a great model for the complex to the north. Multiple entrances, east, south, west. multi storey tower. Check the descriptions of the rooms
+
+The user, 2026-11-17, on being told this ticket exists: "combine existing tickets, no need to create new ones. May be merge the descriptions."
+So this ticket now asks for ONE great model of the whole complex north of the gates: several entrances (east, south and west) and a
+multi-storey tower, taken from the rooms' descriptions. It does not undo FIX.522 (2026-11-14: the hand tower at the gate room was
+removed after "THIS IS NOT A TOWER. ITS JUST A GATE"): the gate room stays a gate; the tower belongs to the complex beyond it.
+For the model session (docs/model-requests.md names 15759).
+
+## Verification 2026-11-22: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> North is still the same walled ruin with its big gate, the gate not smaller; the only tower is a corner turret, so it does not read as the tower icon with a few exits the user asked for.
+
+Look at: 15759-side-north, 15759-play-north
+
+Pictures:
+- <storage>/tmp/shots-4b17-b2/MAPEDIT.562/15759-play-north.png
+- <storage>/tmp/shots-4b17-b2/MAPEDIT.562/15759-side-north.png
+- <storage>/tmp/shots-4b17-b2/MAPEDIT.562/15759-overview.png
+- <storage>/tmp/shots-4b17-b2/MAPEDIT.562/15759-close.png
+
+## Verification 2026-11-22: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> North is now the ruined castle with a tall round tower (better), but it has only one door, off to the east end of its south face; the way from 15757 on the east runs into a solid wall with two big standing stones in front of it. Not the tower with a few exits the user asked for.
+
+Look at: gem savage-garden in-15757, 15759-side-north
+
+Pictures:
+- <storage>/ticket-shots/s1122i-a/MAPEDIT.562/15759-play-north.png
+- <storage>/ticket-shots/s1122i-a/MAPEDIT.562/15759-side-north.png
+- <storage>/ticket-shots/s1122i-a/MAPEDIT.562/15759-overview.png
+- <storage>/ticket-shots/s1122i-a/MAPEDIT.562/15759-close.png
+
+Capture rooms: 15759

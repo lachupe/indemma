@@ -1,0 +1,45 @@
+{
+	"_comment": "FEAT.418 (docs/current/plan-release-build-2026-11.md): what a release ships, in which pack. A pack owns files, never folders by accident: every shipped file is in exactly one pack. `code` owns every shipped file no other pack names. `owns` are repository globs (fnmatch on the path, `**` across folders); `store` names packs of data/store.json, whose folder the pack then owns whole; `extra` names files outside git and the store (`map`: the map the release loads, tools/store_paths.py map). `except` takes globs back out of a pack's `owns`. `never` are globs no release ships (bake, tools, tests, studies); `code_keeps` are the few the code pack ships although `never` names their folder. `format` rises only when the code that reads the pack changes incompatibly; `code.accepts` lists the formats the code reads, and always names world and playdata. tools/release/packs.py check holds the rules; tests/test_release_packs.py runs it.",
+	"schema": 1,
+	"never": [
+		"tests/**", "tools/**", "bake/**", "docs/**", "services/**", "native/**",
+		"**/*.md", "**/*.py", "**/*.sh", "**/.gitignore", "**/.gdignore", "**/.gitattributes",
+		".claude/**", ".agents/**", ".github/**", ".editorconfig",
+		"map.conf", "gdformatrc", "gdlintrc", "export_presets.cfg",
+		"data/store.json", "data/schemas/**", "data/model_writeups/**", "data/gem_studies/**", "data/imports/**",
+		"data/captures/**", "data/special_places.json", "data/cave_shell_pilot.json", "data/cave_shell_waves.json",
+		"data/count_bands.json", "data/animation_packs.json", "data/world/readings/retired/**"
+	],
+	"code_keeps": [
+		"native/*.gdextension", "native/*.gdextension.uid"
+	],
+	"packs": [
+		{"name": "engine", "per_platform": true, "format": 1,
+		 "about": "the executable (Godot's export template) and the native libraries the .gdextension files name (Qt Core linked into mumecore_godot, ADRs 0182 and 0189); written by the export, not from repository files"},
+		{"name": "launcher", "format": 1,
+		 "about": "the launcher (FEAT.424): its own export (preset Launcher in export_presets.cfg), launcher.pck beside the executable, run by launcher.x86_64 / launcher.exe (an engine file: a copy of the executable, since Godot loads the pck named as its executable and release templates refuse --main-pack) on the Compatibility renderer; never loaded by the game; written by the export, not from repository files"},
+		{"name": "code", "format": 1, "accepts": {"playdata": [1], "world": [1]},
+		 "about": "scripts, scenes, shaders, project settings, UI art and the small data the client reads; everything a script preloads"},
+		{"name": "playdata", "format": 1, "owns": ["data/items/items.json", "data/mobs/mobs.json", "data/world/exits.json"],
+		 "about": "the files reviewed updates replace (FEAT.417, ADR 0175); the packer stamps their top-level \"version\""},
+		{"name": "world", "format": 1, "store": ["world"], "extra": ["map"],
+		 "owns": ["data/world/**", "data/overlays/**", "data/world_overlay.json"], "except": ["data/world/exits.json"],
+		 "about": "what a bake makes and the map and overlays it is made from"},
+		{"name": "animations", "format": 1, "store": ["animations"]},
+		{"name": "creatures", "format": 1, "store": ["creatures", "creatures_stock"]},
+		{"name": "ground", "format": 1, "store": ["ground"]},
+		{"name": "items", "format": 1, "store": ["items"]},
+		{"name": "mountain", "format": 1, "store": ["mountain"]},
+		{"name": "murals", "format": 1, "store": ["murals"]},
+		{"name": "zones", "format": 1, "store": ["zones"],
+		 "about": "the Zone cards' paintings (Freyja) and the area music (Lewis Buckingham, CC BY-SA 4.0), FEAT.439"},
+		{"name": "nature", "format": 1, "store": ["nature"]},
+		{"name": "props", "format": 1, "store": ["props"]},
+		{"name": "texture_variants", "format": 1, "store": ["texture_variants"]},
+		{"name": "town", "format": 1, "store": ["town"]},
+		{"name": "wallkits", "format": 1, "store": ["wallkits"]},
+		{"name": "weapons", "format": 1, "store": ["weapons"]},
+		{"name": "emaceart", "format": 1, "store": ["emaceart"],
+		 "about": "the EmacEArt town pack: shipping it inside the game is allowed, redistributing its files is not (data/asset-provenance.json)"}
+	]
+}

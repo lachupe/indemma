@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow belt of scaled snakeskin laid flat, light brown fading to light grey with a running pattern of black diamond stripes, fine scale texture, plain dark iron buckle at one end, plain background, top view.",
+   "category": "clothing",
+   "colours": [
+    "light brown",
+    "light grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The buckle is not described, so a plain iron buckle is assumed.",
+    "Rattlesnakes are foreign to Middle-earth, but the text is followed as written."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The belt looks very tough, as it is made out of a long snakeskin. You notice the black stripes form a diamond pattern, and surmise that the hide once covered a large rattlesnake. Its colour is light brown, almost leading into a light grey. The scales on it are very strong and form a durable material.",
+    "identify": "belt",
+    "key": "snakeskin belt",
+    "keywords": [
+     "belt",
+     "snakeskin"
+    ],
+    "names": [
+     "a snakeskin belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long, narrow belt made of a single strip of tough scaled snakeskin. It is light brown fading to light grey, with black stripes that form a running diamond pattern along its length. A plain dark iron buckle closes it, and the scales are slightly worn smooth at the edges.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "991b802acbf2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the black stripes form a diamond pattern",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a snakeskin belt, light brown into light grey, with black stripes in a diamond pattern and strong scales. It is a worn item with no weapon kit, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:snakeskin-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "snakeskin belt"
+ }
+}

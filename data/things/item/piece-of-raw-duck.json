@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slab of raw dark-red meat marbled with thin white fat, with a strip of clean white fat along one edge, lying flat, side view, plain background. The surface is moist with dark blood. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "white",
+    "deep crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "A slab of three pounds is large for a piece of duck, but the text gives no other shape."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This piece of fat-marbled, raw meat is dark-red in colour. One of the edges is covered with a strip of bright, clean white fat. Dark blood seeps through the tissue, indicating that the animal was recently butchered.",
+    "identify": "food",
+    "key": "piece of raw duck",
+    "keywords": [
+     "meat",
+     "raw",
+     "duck-meat",
+     "duck"
+    ],
+    "names": [
+     "a piece of raw duck"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A slab of raw, dark-red meat marbled with fat. A strip of clean white fat runs along one edge. The surface is moist with blood.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2dd329f83fe6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fat-marbled, raw meat is dark-red in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.13,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The shared text describes fat-marbled dark-red meat, and duck meat is fairly dark, so the text fits well enough. It is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-raw-duck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of raw duck"
+ }
+}

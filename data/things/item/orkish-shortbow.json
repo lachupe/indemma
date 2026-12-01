@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short wooden self bow carved from a single stave, the wood stained very dark almost black like charred wood, evenly tapered limbs and a plain grip, a narrow dark leather strip used as the bowstring tied at the nocks, upright, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "charred black-brown",
+    "dark brown",
+    "dark leather brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "average",
+     "speed": "very fast",
+     "weight_words": "three pounds"
+    },
+    "description": "Carved out of a stave of wood slightly over three feet long, this bow had been stained a dark, almost black, colour, as if the wood had been charred in a fire. The workmanship is simple yet not crude; all lengths and proportions appear carefully measured, giving the bow a look of a swift, deadly weapon. Attached to the nocks is a dark bowstring made of a narrow strip of leather.",
+    "identify": "missile weapon",
+    "key": "orkish shortbow",
+    "keywords": [
+     "shortbow",
+     "bow",
+     "orkish",
+     "fweapon"
+    ],
+    "names": [
+     "an orkish shortbow"
+    ],
+    "now": {},
+    "type": "Missile weapon",
+    "weight": 146
+   },
+   "kit": "bow",
+   "look": "A short self bow carved from a single wooden stave a little under a metre long. It is stained so dark it is nearly black, like charred wood. The limbs are evenly shaped and carefully proportioned, simple but not crude. The string is a narrow strip of dark leather tied at the nocks.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95d75f600344",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stained a dark, almost black, colour, as if the wood had been charred in a fire",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a short, near-black, charred-looking stave with a leather-strip string. That size and finish differ from the stock bow, so it gets its own model. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orkish-shortbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orkish shortbow"
+ }
+}

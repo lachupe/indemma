@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "A very tall slender tree-giant shaped like a man, smooth grey-brown bark skin, long thin arms with twig fingers, root-like feet, long neck, deep-set eyes in a long wooden face, mossy beard, hair of grey-green rowan leaves with small dull red berry clusters, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sway",
+    "hum",
+    "attack_slam"
+   ],
+   "colours": [
+    "smooth grey-brown bark",
+    "grey-green leaf",
+    "dull rowan red",
+    "moss green"
+   ],
+   "culture": "ent",
+   "doubts": [
+    "The client has no ent archetype, so plant is only the nearest body class."
+   ],
+   "fit": "new",
+   "height_m": 4.5,
+   "input": {
+    "key": "quickbeam the ent",
+    "names": [
+     "Quickbeam the Ent"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable quickbeam",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "ent",
+    "room": [
+     "Quickbeam the Ent is swaying gently and humming to himself."
+    ],
+    "side": "neutral"
+   },
+   "look": "A tall, slender tree-herd built like a young rowan, with a long neck and long thin limbs. His bark-skin is smooth and grey-brown, his hair is grey-green leaves with clusters of dull red berries, and his face is deep-eyed and long, with a long mossy beard. Twig fingers, root-like feet. He sways slowly and seems to hum.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29f63b864ff8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "is swaying gently and humming to himself",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The Monk placeholder cannot show a tree-herd, so he needs a new non-human model. The swaying, humming bearing and his rowan-like slenderness come from the room line and the lore."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:quickbeam-the-ent",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "quickbeam the ent"
+ }
+}

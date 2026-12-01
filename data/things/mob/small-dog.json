@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A small sturdy dog with a shaggy brown and tan coat, long floppy ears, medium-long tail, short legs, alert stance, side view, full body, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "mid brown",
+    "tan",
+    "cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "small dog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "About one foot tall, this four-legged creature has been tamed by humans and has become one of their most loyal\ncompanions. Its body is robust and mostly covered with fur; it has long ears and a medium-long tail. This dog's jaws\ncontain sharp teeth, which it is not afraid to use.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "a small dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A small, robust, furry dog about a foot tall at the shoulder, with long ears, a medium-long tail and sharp teeth. On the husky body: shrink it to a third of the size, give it long drooping ears and a plain brown coat.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1761181669da",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "About one foot tall",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives a small, robust, long-eared dog. The husky body works once it is scaled down and given different ears and coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small dog"
+ }
+}

@@ -1,0 +1,291 @@
+{
+ "name": "mapedit-1031-east-lhun",
+ "who": "the user, 2026-10-31 (mapedit batch, east Lhun valley)",
+ "queries": [
+  {
+   "frame": "",
+   "box": [
+    55,
+    -72,
+    80,
+    -48
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:1310",
+   "frame": "",
+   "at": [
+    76.0,
+    -68.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Old Outpost on the hill over Secret Way 1322's cell (1322 an instance now), a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1311",
+   "frame": "",
+   "at": [
+    76.0,
+    -69.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Old Outpost south of 1310, a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1312",
+   "frame": "",
+   "at": [
+    76.0,
+    -70.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Grassy Slope south of 1311, north of Brushwood 1026 (its south way), a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1313",
+   "frame": "",
+   "at": [
+    77.0,
+    -70.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Small Camp east of 1312, a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1316",
+   "frame": "",
+   "at": [
+    77.0,
+    -69.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Upon a Tall Grassy Hill north of 1313, east of 1311, a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1315",
+   "frame": "",
+   "at": [
+    78.0,
+    -69.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Tall Hill east of 1316, one more east than the miniature had it, a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:1314",
+   "frame": "",
+   "at": [
+    78.0,
+    -70.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): Tall Hill east of 1313, south of 1315, one more east, a world room at MMapper's relative layout (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:293",
+   "frame": "",
+   "at": [
+    58.0,
+    -50.5,
+    0.0
+   ],
+   "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin one east and stretched over two cells, so 292 north of it meets it directly and 294 east of its south half (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "size": [
+    1,
+    2
+   ]
+  },
+  {
+   "room": "map:294",
+   "frame": "",
+   "at": [
+    59.0,
+    -51.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): River below the Cliffs one south-east (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:295",
+   "frame": "",
+   "at": [
+    59.0,
+    -52.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin one south-east (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:296",
+   "frame": "",
+   "at": [
+    60.0,
+    -51.75,
+    0.0
+   ],
+   "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin one south-east, the north half of its cell (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "size": [
+    1,
+    0.5
+   ]
+  },
+  {
+   "room": "map:297",
+   "frame": "",
+   "at": [
+    60.0,
+    -52.25,
+    0.0
+   ],
+   "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin squeezed into the south half of 296's cell, so its east way meets 298 beside it (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "size": [
+    1,
+    0.5
+   ]
+  },
+  {
+   "room": "map:1020",
+   "frame": "",
+   "at": [
+    69.0,
+    -69.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.218 (\"this exact room may still be world room, it fits both style and spacing, the rooms to the west should be instance\"): Old Ruins 1020 a world room at its MMapper cell, west of Plains 985 (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "was": [
+    69,
+    -69,
+    0
+   ]
+  },
+  {
+   "room": "map:111158",
+   "frame": "space:inside-a-small-cave",
+   "at": [
+    76.0,
+    -69.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.222 (\"move this and nothern room 1n, so that the east west exits of this room match\"): Connecting Tunnel one north, beside Moist Cave 111155 (its east way) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "was": [
+    76,
+    -70,
+    0
+   ]
+  },
+  {
+   "room": "map:111159",
+   "frame": "space:inside-a-small-cave",
+   "at": [
+    76.0,
+    -68.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.222 (\"move this and nothern room 1n, so that the east west exits of this room match\"): Old Weapon Storage one north with it (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "was": [
+    76,
+    -69,
+    0
+   ]
+  },
+  {
+   "room": "map:982",
+   "frame": "space:abandoned-farmhouse",
+   "at": [
+    70.0,
+    -65.75,
+    1.0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "was": [
+    70,
+    -66,
+    1
+   ],
+   "evidence": "MAPEDIT.221 (\"ok, i changed my mind. Just RAISE this and souther rooms, squeeze them and place right no top of the room 929\"): Loft 982 a storey over the farmhouse (its up way), the north half of its cell (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  {
+   "room": "map:17692",
+   "frame": "space:abandoned-farmhouse",
+   "at": [
+    70.0,
+    -66.25,
+    1.0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "was": [
+    70,
+    -67,
+    1
+   ],
+   "evidence": "MAPEDIT.221 (\"ok, i changed my mind. Just RAISE this and souther rooms, squeeze them and place right no top of the room 929\"): Attic 17692, south of the Loft, the south half a storey up (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  }
+ ],
+ "spaces": {
+  "space:old-outpost": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\"): the rule's miniature is taken out; its seven rooms are world rooms (lines above) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  "space:secret-way": {
+   "name": "Secret Way",
+   "rooms": [
+    "map:1322"
+   ],
+   "display": "instance",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:943 west",
+   "evidence": "MAPEDIT.225 (\"#1310 belongs to a miniature ... not necessary here. Place miniature in the world. 1322 becomes an instance, terrain of this room becomes a hill or rock ... Above, on top of the hill room 1310 is placed. Rooms 1315 and 1314 move one more east. The rest of the rooms just expand and take the place\") and MAPEDIT.223 (\"This is not a house. It's a cave with square walls ... make it an instance and replace the outside with hill, rock or whatever the right terrain is\"): Secret Way 1322 an instance entered west from Worn Trail 943, its cell the hill Old Outpost 1310 stands on (1322 up to 1310); the way in drawn on the hill's face is FEAT.168 (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  "space:small-cave-3": {
+   "display": "instance",
+   "evidence": "MAPEDIT.213 (\"make it an instance\"): Small Cave 966 and 967 drawn as an instance, not a miniature (the user, 2026-10-31). Undo: drop this line (spec mapedit-1031-east-lhun)"
+  },
+  "space:hidden-tunnel-2": {
+   "remove": [
+    "map:1020"
+   ],
+   "front": "map:1020 west",
+   "evidence": "Basement 987 is the farmhouse's way into this place (added by hand, 2026-09-26, kept). MAPEDIT.218 (\"this exact room may still be world room, it fits both style and spacing, the rooms to the west should be instance\"): Old Ruins 1020 out of the instance, which is entered west from it now (to A Damp Cave 986). Undo: drop this line (spec mapedit-1031-east-lhun) Round 2: its entrance stands inside 1020 against the west side, no plate (Portal at 68.625,-69). Undo: drop this line (spec mapedit-1031-east-lhun)",
+   "add": [
+    "map:987"
+   ],
+   "portals": {
+    "map:1020 west": {
+     "at": [
+      68.625,
+      -69.0
+     ],
+     "size": [
+      0.25,
+      0.375
+     ],
+     "evidence": "MAPEDIT.218 round 2 (the user: \"The paved tile is gone, but there is some other strange tile. What is it?\"): the flat plate of the entrance's own cell; the entrance now stands inside Old Ruins 1020 against its west side (a spot 0.25 x 0.375 at 68.625,-69, as the Mine Entrance and the Warm Cave do), like a cave mouth in a hill, taking no cell and laying no ground. Undo: drop this line (spec mapedit-1031-east-lhun)"
+    }
+   }
+  }
+ },
+ "watch": [
+  1026,
+  943,
+  942,
+  944,
+  17217,
+  292,
+  298,
+  890,
+  929,
+  985,
+  986,
+  111155,
+  111157
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular slab of raw dark red meat with visible veins, wet blood at the centre and ragged strips of white fat hanging off the edges, no bone, lying flat, seen from above at a slight angle, plain light grey background, matte surface.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "deep crimson",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The small piece of meat is dark red and veiny. Blood can be seen seeping from the middle and bits of white, fatty tissue are hanging off the outer edges.",
+    "identify": "food",
+    "key": "small piece of raw rabbit meat",
+    "keywords": [
+     "meat",
+     "small",
+     "raw",
+     "piece",
+     "rabbit-meat"
+    ],
+    "names": [
+     "a small piece of raw rabbit meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A small irregular slab of raw meat, dark red and veiny, with blood pooling at its centre. Ragged strips of white fat hang from its outer edges. It has no bone and no wrapping.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ec3d5dceff4c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0057",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark red and veiny. Blood can be seen seeping from the middle",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a raw cut with blood and fat. It is food kept in the pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-raw-rabbit-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of raw rabbit meat"
+ }
+}

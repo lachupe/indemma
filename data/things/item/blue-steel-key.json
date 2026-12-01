@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small heavy forged steel key lying flat, side view, plain background. It has a squarish flat handle with one small angular mark cut near its end, worn faint. The shank is thick and straight and the bit is blocky with plain square cuts. The metal is dull blue-grey with darker grey wear.",
+   "category": "tool",
+   "colours": [
+    "blue-grey steel",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "The key is forged from strong steel with a bluish hue. A single worn rune near the end of the handle suggests the key is of dwarven manufacture.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "metal key",
+    "key": "blue steel-key",
+    "keywords": [
+     "key",
+     "blue",
+     "steel",
+     "steelkey"
+    ],
+    "names": [
+     "a blue steel-key"
+    ],
+    "now": {},
+    "type": "Metal key",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, sturdy forged key with a flat, squarish bow for a handle, a thick straight shank and a blocky, angular bit with plain cuts. The steel has a faint bluish tint. A single worn rune is cut near the end of the handle, almost rubbed away. It is heavy for its size, cleanly made and dulled by handling.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "17ac2ad8b2f9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "forged from strong steel with a bluish hue",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.035,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names bluish steel and a worn rune of dwarven make, so the key is given dwarven heavy, angular lines. No weapon kit applies, and a key stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-steel-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue steel-key"
+ }
+}

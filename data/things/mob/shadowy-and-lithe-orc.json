@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A lean wiry orc, full body, neutral A-pose, swart grey-brown skin, narrow crooked face, lank black hair, hooded soot-black ragged cloak, tight dark brown leather jerkin and leggings, wrapped feet, short curved dull iron knife in hand, low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "short curved knife"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak"
+   ],
+   "colours": [
+    "soot black",
+    "dark leather brown",
+    "swart grey-brown",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "shadowy and lithe orc",
+    "names": [
+     "A shadowy and lithe orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Pale_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A shadowy and lithe orc stands here, half-hidden in the darkness."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A lean, wiry orc, slighter and quicker than its kin, crouched to move softly in the dark. Swart grey-brown skin, narrow face, lank black hair. It wears close-fitting dark leather and a soot-black hooded rag cloak, with a short curved knife. Make it the pale meshy orc darkened in skin and dress, with a thinner build.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "529bab14870a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "shadowy and lithe orc stands here, half-hidden in the darkness",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "'Shadowy and lithe' and 'half-hidden in the darkness' call for a lean orc in dark dress. The current pale orc body works, but it needs darker colours and a thinner build."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shadowy-and-lithe-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shadowy and lithe orc"
+ }
+}

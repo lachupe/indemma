@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long lean slab of smoked salted deer meat, very dark brown dry outer surface, cut ends showing deep red brown flesh with almost no fat, matte, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "deep red brown",
+    "near black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured venison",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "elk-meat",
+     "venison"
+    ],
+    "names": [
+     "a piece of smoked, cured venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A long, lean strip-like slab of smoked deer meat. The outer surface is very dark and dry. The cut ends show deep red-brown flesh with almost no fat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1c63d5a810be",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes smoked, salted, dark brown meat; venison is lean and dark, which shapes the look. It is a food prop for the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured venison"
+ }
+}

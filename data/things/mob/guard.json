@@ -1,0 +1,136 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Burly frowning watchman, plain dun-brown guardsman's shirt, dark grey wool trousers, stiff black leather boots, iron ring on finger, holding an iron lantern up in one hand, no armour, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "lantern"
+   ],
+   "clips": [
+    "attack_punch",
+    "hold_lantern"
+   ],
+   "colours": [
+    "dun brown",
+    "dark grey wool",
+    "stiff black leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "He carries no weapon in the gear list; a club could be added if the fight needs one."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "Tharbad's guards",
+    "key": "guard",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This guard frowns at you, trying to decide if you belong in his master's house or not. Maybe you should get out before\nhe decides to help you...",
+     "gear": [
+      "a lit lantern (held)",
+      "a guardsman's shirt (worn on body)",
+      "a pair of guardsman's pants (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "14",
+     "sex": "male"
+    },
+    "names": [
+     "A guard",
+     "a guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "meshy/Azure_Crest_Knight_Meshy.glb"
+    },
+    "race": "man",
+    "room": [
+     "A guard is here looking for someone to abuse.",
+     "A guard is here looking suspiciously at everyone passing."
+    ],
+    "zones": [
+     "Tharbad",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A burly town guard in a plain guardsman's shirt and trousers, with rigid leather boots and a ring on one hand. He has a frowning, suspicious face. He is no knight: he wears no plate and has the slouching menace of a hired watchman.",
+   "model_subject": "town guard",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "431bbd873ca4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "trying to decide if you belong in his master's house",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The azure crest knight is far too grand and bright for a Tharbad house guard. The gear lists only a shirt, trousers, boots and a lantern, and the description has him guarding his master's house."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/guard-model",
+   "sha256": "75e33ff149950a8f17f74878bd819f4800970e9b2822115da066169d59ed9d1d",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "guard"
+ }
+}

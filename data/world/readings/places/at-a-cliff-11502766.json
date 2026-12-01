@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "at-a-cliff-11502766",
+ "space": "space:at-a-cliff",
+ "bundle_hash": "93b0996a3542",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A lone steep rock spike stands in the grassy plains south of a wood edge, with a spring gurgling from a crack at its foot into a granite basin. From the grass at its foot a walker climbs the spike to its wind-polished, nearly flat top, which has rocks for shelter and a view over the flat land; from the foot one can also climb down into the Forested Valley basin.",
+ "kind": "rock spike",
+ "rooms": [
+  {
+   "key": "mume:14537957",
+   "name": "At a Cliff",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "looms here over the bed of grass"
+  },
+  {
+   "key": "mume:85188",
+   "name": "On a Flat Plateau",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "top of this cliff is nearly flat"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14537957",
+   "exit": "up",
+   "to": "mume:85188",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "A steep rock spike with a flat plateau"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A steep rock spike with a flat plateau",
+   "looms here over the bed of grass",
+   "The surface on the top of this cliff"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14537957",
+   "exit": "north",
+   "to": "Below a Steep Cliff",
+   "what": "open grass to a stand of trees on the plain"
+  },
+  {
+   "room": "mume:14537957",
+   "exit": "east",
+   "to": "Magnolia-filled Plains",
+   "what": "open plain into magnolia bushes"
+  },
+  {
+   "room": "mume:14537957",
+   "exit": "west",
+   "to": "Wheat Field",
+   "what": "open plain into a wild wheat field"
+  },
+  {
+   "room": "mume:14537957",
+   "exit": "down",
+   "to": "Forested Valley",
+   "what": "a climb down into a walled forest basin"
+  }
+ ],
+ "doubts": [
+  "The way up is written over because the plateau is the top of the spike that looms in the foot room, but neither text says directly overhead; a second look should decide whether the spike should instead stand beside the foot room (along, bearing unknown).",
+  "The height of the spike is not given; deep is chosen from 'steep rock spike' and the CLIMB flag, and the drawing may want a smaller rise.",
+  "The plateau's terrain is MOUNTAINS while the text makes it the top of a single rock spike in the plains; draw it as a rock top, not a mountain range.",
+  "The foot room's text says nothing of the basin that its climb down leads into (Forested Valley, with high overhanging walls); check where the basin's rim lies against the spike."
+ ]
+}

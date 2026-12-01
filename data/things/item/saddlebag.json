@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A leather saddlebag, upright, side view, plain background. Boxy brown leather bag with a stitched front flap, two small dull brass locks, and leather straps on the back for fixing to a saddle. Light scuffs on the leather.",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dull brass"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The client might show it on a mount's saddle; on a walking figure it is left unshown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This bag attaches to the saddle of a mount. It has enough room for smaller items. It is made of sturdy leather, with brass locks.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "saddlebag",
+    "keywords": [
+     "saddlebag",
+     "bag"
+    ],
+    "names": [
+     "a saddlebag"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A boxy leather bag with a flap lid and stitched seams, with straps for fixing it to a saddle. Two small brass locks close the flap. The leather is sturdy and lightly scuffed.",
+   "material": [
+    "leather",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4540524cf4e6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of sturdy leather, with brass locks",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives sturdy leather and brass locks. It belongs on a mount, not a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:saddlebag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "saddlebag"
+ }
+}

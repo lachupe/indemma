@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim hunting knife laid flat, with a narrow single-edged steel blade, a short dark leather grip and a small guard. Several small dim gemstones of various shapes, red, green and blue, are inlaid in the guard and pommel. Side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "steel grey",
+    "dark brown",
+    "dim red",
+    "dim green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of ounces",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "This slim hunting knife has been inlaid with several dazzling gemstones of various shapes and colours. The feel is light, yet sturdy in the hand.",
+    "identify": "metal piercing weapon",
+    "key": "gem-inlaid knife",
+    "keywords": [
+     "knife",
+     "inlaid",
+     "pweapon",
+     "gemknife",
+     "gem-inlaid"
+    ],
+    "names": [
+     "a gem-inlaid knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 6
+   },
+   "kit": "dagger",
+   "look": "A slim hunting knife with a narrow single-edged steel blade and a short grip. Several small gemstones of different shapes and colours are set into the hilt and guard. The gems are dim and the blade is plain.",
+   "material": [
+    "steel",
+    "gems",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "921019a095a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This slim hunting knife has been inlaid with several dazzling gemstones",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.03,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "It is a slim hunting knife, so the dagger kit is close, but the inlaid gems give it a look of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gem-inlaid-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gem-inlaid knife"
+ }
+}

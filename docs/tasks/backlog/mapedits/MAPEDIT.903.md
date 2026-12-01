@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.903"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c3d49244beab683707b98ab2d0cb5557"
+requested_at: "2026-11-16T21:36:21Z"
+stage: "fixing"
+branch: "feat/icons-rivendell-minhiriath-1130"
+stage_note: "steps 1-3 in data, waits for the package bake and pictures"
+---
+
+# MAPEDIT.903 — the icon to the east breaks terrain
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "6969",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "6969"
+  },
+  "created_at": "2026-11-16T21:36:21Z",
+  "description": "the icon to the east breaks terrain",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c3d49244beab683707b98ab2d0cb5557",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          385,
+          -76
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          385,
+          -76,
+          2.2826087474823
+        ]
+      },
+      "key": "mume:3391999",
+      "map_id": "6969",
+      "mmapper_cell": [
+        385,
+        -76,
+        0
+      ],
+      "name": "Rapids in the River Bruinen"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-16T21:36:37.500Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome (2026-11-17, mapedit/batch-875): space:rivendell-2's valley model footing "draped" (laid on the land) in place of "cut" (FIX.308's hole, a sheer square pit in the Bruinen gorge east of 6969); layout_hand.json, evidence on the space. Undo: footing back to "cut". Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+
+## Acceptance 2026-11-17: broken
+
+The user's words (tools/accept.py, 2026-11-17-1543.json):
+
+> The icon now does not break the terrain, but there are other issues now. It is completelly distorted. I guess we need to assign this to the special objects session on arch. It is sleeping atm. One this - the water east and watern west is same level. While the rivendell sits on at least two rapids and waterfalls, east and west.
+
+## The user's decision, 2026-11-29 (Cities Icons session, on the re-study storage/cities-icons/rivendell-study-1129.md)
+
+"About rivendell - yes, retire the model and i guess prepare the valley according to the lore." So:
+`assets/town/hi3d/Rivendell_Valley.glb` (the Hi3D trial, MAPEDIT.903 "completely distorted") is retired as Rivendell's look;
+the world side becomes the valley the lore gives: the Bruinen in a deep gorge stepping down in falls (data-driven with
+bake/water_falls.py; the water is lowered, never the banks raised), the House on a shelf on the north bank as a composed
+gem of installed parts, the railless stone bridge and the switchback path where the exits are. Rapids: no rapids look
+exists yet (RAPIDS only narrows the channel and colours the minimap); a white-water look needs its own ticket.
+Still to decide with the user before building: the drawn valley depth (the study suggests one number between 20 and 30),
+instance vs open land (the study recommends keeping the instance), the far-view icon (optional, after the first pictures).
+Queued after Bree (goal A order: Fornost, Tharbad, Bree, Rivendell); no code before Bree lands.
+
+## Work 2026-11-29 (Cities Icons, branch feat/icons-rivendell-minhiriath-1130; ADR 0171)
+
+Steps 1-3 of the Rivendell plan, data only, not baked (the Coordinator bakes in a package):
+- Step 1, the gorge's water: the South Fork pinned downhill westward round the Ford (HS.801-808, HS.73-74: 7181 14.3 to 7135
+  13.85); the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls fall fact 7135 to 6969, drop 4.0) and the rapids a
+  real step (6969 to 6945, drop 1.2, a curtain); 6969 9.8 and 6945 8.6 (HS.75-76), the reach downstream let down to 8.6 over the
+  Meeting of the Forks (8.2). Rim rooms keep their floors (HS.60-72). Depth reached: about 12.7 from the Massive Spur 7058 (22.5)
+  to the pool under the falls, about 8.7 above them; ~40 needs the rims and moors raised or the lower Bruinen sunk (the
+  user's call, ADR 0171 Consequences). The caps checked: canyon_gorge GREAT_DEPTH (a bridge's memberless gorge) and the
+  fall_depths do not bind here; the trench depth (tools/land_trench.py DEPTH_MOST 19) is not the limit either: the water is.
+- Step 2: gem.rivendell-house (gems_hand.json), an away instance front of space:rivendell-2 on the vale cell (386,-76), a 13 x 4
+  shelf offset 5.5 north of the river's channel at level 14.0, parts town_rivendell_house (Rivendell_House.glb, a new piece row
+  for the installed town model, scale 7, front south), two weathered stone flights toward the rim, the Elven arch.
+  tools/gem_fit.py: LAID. space:rivendell-2 lost the trial model (spec tools/place_by_hand/rivendell_icon_1129.json, replace).
+- Step 3: the railless pale footbridge (single_footbridge_stone, scale 4, north-south) over the channel west of the House, a part.
+- Pictures after the bake: the gate from the ford side (7066), the gorge from the rim (7058, 119699), the House shelf (from 6977),
+  the bridge (from 7487), one wide view over (386,-76).
+
+## The user's depth choice (2026-11-30, after the s1129p pictures)
+
+The user, on the pictures of the vale: "The waterfall and rapids do no seem that big and deadly". The great fall drops only 4.0
+(7135 to 6969), the rapids 1.2, the gorge about 12.7 from the Massive Spur 7058. Of the ways ADR 0171 left open the user chose
+"Both, raise the rims and sink the Bruinen": the rims and moors round the valley rise, and the lower Bruinen sinks from the falls
+past the Meeting of the Forks (6303) toward the Ford, so the fall and the rapids can drop far more. Rule kept: water is lowered,
+banks are never raised to meet it; the rims rise as land, not as banks of a reach. Next round (Cities Icons, after package s1130k
+and the elven models): split the depth between the two, fall a deadly height (study: valley 20-30 deep), new pictures from the same
+views (storage/cities-icons/rivendell/views-after-landing.txt). A white-water look on the rapids stays its own ticket.

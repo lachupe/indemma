@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single cut water lily flower head with no stem, layered pointed soft whitish-pink petals opening around a cluster of long thin yellow-gold stamens, matte natural surfaces, side view, plain light grey background",
+   "category": "other",
+   "colours": [
+    "whitish pink",
+    "pale cream",
+    "dull gold"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "It is actually just the flower of the plant, the stem and roots being hidden underwater, and the leaves being not attractive. It has soft, delicate whitish-pink petals with long stamens that shed a shining gold pollen. The flower also has a sweet perfume which makes you feel dizzy.",
+    "identify": "plant",
+    "key": "water lily",
+    "keywords": [
+     "lily",
+     "plant",
+     "flower",
+     "water-lily"
+    ],
+    "names": [
+     "a water lily"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single water-lily flower head with no stem or leaves. It has layered, pointed whitish-pink petals around a cluster of long golden stamens dusted with pollen. It is soft and freshly picked.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1b25092dd1ac",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "soft, delicate whitish-pink petals with long stamens that shed a shining gold pollen",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes only the flower, with whitish-pink petals and long stamens shedding gold pollen. The shine of the pollen is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:water-lily",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "water lily"
+ }
+}

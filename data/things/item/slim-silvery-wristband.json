@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim round silver wristband, side view, plain background. A narrow band of polished silver with a row of small engraved angular letters along both edges and a single line of small deep blue stones set along the centre. Slightly dulled polish.",
+   "category": "jewel",
+   "colours": [
+    "bright silver grey",
+    "deep blue"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say who made it; elven work is a guess from its fine runes and its magic.",
+    "The consider says 'neglected' while the text says it is finely polished; slight dulling is a compromise."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "neglected",
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This wristband is less than an inch wide and has been hammered out of pure silver. Its surface is so finely polished that it reflects light like a mirror. Small runes are skilfully engraved into its surface around both edges, and a line of small sapphires is set into the central line of the wristband.",
+    "flags": [
+     "Magic",
+     "+1 mana regen",
+     "-1 move regen",
+     "-10 spell save"
+    ],
+    "identify": "silver clothing",
+    "key": "slim silvery wristband",
+    "keywords": [
+     "wristband",
+     "silvery",
+     "slim",
+     "slim-wristband"
+    ],
+    "names": [
+     "a slim silvery wristband"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A slim closed band of hammered silver less than an inch wide, polished to a mirror finish. A row of small engraved runes runs along each edge, and a line of small sapphires is set along the centre. The polish is a little dulled from neglect.",
+   "material": [
+    "silver",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ffac429d6d24",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a line of small sapphires is set into the central line of the wristband",
+   "shown": "worn",
+   "size_m": [
+    0.07,
+    0.07,
+    0.022
+   ],
+   "v": "iw-1",
+   "why": "The text gives a narrow, mirror-polished silver band with engraved runes on both edges and a central line of sapphires. It is worn on the wrist; the runes are engraved, not glowing, and its magic is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slim-silvery-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slim silvery wristband"
+ }
+}

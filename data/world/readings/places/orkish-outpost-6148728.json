@@ -1,0 +1,155 @@
+{
+ "prompt": "pr-1",
+ "place": "orkish-outpost-6148728",
+ "space": "space:orkish-outpost",
+ "bundle_hash": "9f2f7e621450",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc outpost of the Durbuk-hai in Mirkwood inside a palisade of pikes and sharpened stakes. One enters by the great metal-banded east gate or the crude north gate past the warg kennel, crosses yards of a target range, a fire pit with a cauldron of spider limbs and barracks huts of mud and wood round a camp fire, and leaves by a hidden gap behind the garbage pile; a rope ladder climbs a pine to a hidden lookout platform in the canopy watching the road to the south.",
+ "kind": "orc camp",
+ "rooms": [
+  {
+   "key": "mume:647542",
+   "name": "Orkish Outpost",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "there is a wooden palisade built from pikes"
+  },
+  {
+   "key": "mume:6876717",
+   "name": "Below a Watchtower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the midst of the trees"
+  },
+  {
+   "key": "mume:1346552",
+   "name": "Untidy Target Range",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "there is an open area with no huts"
+  },
+  {
+   "key": "mume:9212411",
+   "name": "At the Outpost's Barracks",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several shoddy huts have been constructed here"
+  },
+  {
+   "key": "mume:6860601",
+   "name": "Lookout in the Trees",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "built amidst the forest canopy"
+  },
+  {
+   "key": "mume:12853388",
+   "name": "Fire Pit",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A huge fire pit has been dug"
+  },
+  {
+   "key": "mume:9136716",
+   "name": "Garbage Pile",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This end of the outpost has an opening"
+  },
+  {
+   "key": "mume:3247063",
+   "name": "Inside a Barrack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof is made of branches and vines"
+  },
+  {
+   "key": "mume:9316737",
+   "name": "By a Kennel",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "has been fenced in by a solid-looking fence"
+  },
+  {
+   "key": "mume:842359",
+   "name": "North Gate of an Outpost",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "has a crude gate blocking the passage"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6876717",
+   "exit": "up",
+   "to": "mume:6860601",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A rope ladder hangs from the hatch"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A rope ladder is hanging from a wooden platform",
+   "A rope ladder hangs from the hatch"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:647542",
+   "exit": "east",
+   "to": "At a Wooden Gate",
+   "what": "the huge wooden gate in the east palisade, reinforced with bands of metal"
+  },
+  {
+   "room": "mume:9212411",
+   "exit": "north",
+   "to": "A Captain's Corner",
+   "what": "the door of the captain's hut off the barracks yard"
+  },
+  {
+   "room": "mume:9136716",
+   "exit": "west",
+   "to": "Shrouded Forest",
+   "what": "a hidden gap in the palisade, blocked by the garbage pile"
+  },
+  {
+   "room": "mume:842359",
+   "exit": "north",
+   "to": "Vine-covered Forest",
+   "what": "the crude north gate in the stockade"
+  }
+ ],
+ "doubts": [
+  "A Captain's Corner, an orc hut entered from the barracks yard, lies outside this place though it is plainly one of the outpost's huts: the found layer's membership should be checked.",
+  "The gate yard is SUNDEATH while the room beside it says the trees were hacked down 'but not so much as to let the sun shine through' and has no sun flag; both are written open ground.",
+  "The lookout is a platform in a pine's crown reached by rope ladder through a hatch: outdoor_slope is written for a perch; it watches 'the road that runs through the forest to the south', while MMapper draws it one cell south-east of the ladder.",
+  "The made of the yards is read from the palisade or fence each one names; the ground itself is the forest floor."
+ ]
+}

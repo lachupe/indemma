@@ -1,0 +1,26 @@
+{
+	"_comment": "A single Meshy community model through the kit tools (docs/meshy-kits.md): Meshy remeshed it first (tools/meshy/meshy.py remesh spiral-ascent, 790,000 -> 5,737 triangles), so it is not decimated again.",
+	"kit": "stairs-spiral-stone",
+	"culture": "general: a plain stone spiral, for towers and stairwells of any built place",
+	"source_file": {"path": "spiral-ascent/model.glb", "name": "model.glb"},
+	"split": {"merge": [], "drop": []},
+	"dest": "assets/props/meshy-stairs",
+	"piece_prefix": "stair_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-spiral-ascent",
+		"name": "Meshy community model: Spiral Ascent (a stone spiral stair)",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-06",
+		"notes": ["Downloaded as Meshy_AI_Spiral_Ascent_1006213710_texture.glb (789,924 triangles, kept at storage/meshy/spiral-ascent/download.glb); remeshed by Meshy (5 credits, task in storage/meshy/spiral-ascent/tasks.jsonl) to 5,737 triangles with 2048 px textures, capped to 1024 here."]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Stair_Spiral_Stone", "piece": "spiral_stone", "what": "stone spiral stair round a newel, a little under one turn", "tris": 6000,
+			"way": {"kind": "winding", "materials": ["stone"]}}
+	},
+	"assign": {}
+}

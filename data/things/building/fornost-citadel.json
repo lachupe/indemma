@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-24-fornost-parts-chatgpt.md",
+   "category": "building",
+   "when": "2026-11-24"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:fornost-citadel",
+ "jobs": [
+  {
+   "at": "2026-11-24",
+   "job": "keep/meshy/fornost-parts",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from picture 018",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "citadel.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 18 (16.20 x 17.45 x 18.00 m); never cut",
+    "path": "assets/props/meshy-icons/Fornost_Citadel.glb",
+    "piece": "fornost_citadel",
+    "when": "2026-11-24"
+   },
+   "job": "keep/meshy/fornost-parts",
+   "triangles": 10240,
+   "verdict": "installed",
+   "why": "a part of the numenorean-ashlar kit (its buildings, for later ruins too), first used by Fornost"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user (ChatGPT)",
+   "file": "keep/meshy/fornost-parts/018-fornost-citadel.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the citadel of Fornost: a tall square keep-tower of pale ashlar with a broken crown, in a short ring wall with one empty gateway"
+}

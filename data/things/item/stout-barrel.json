@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A squat wooden barrel standing upright, side view, plain white background. Thick dark brown oak staves with visible grain, bulging middle, flat top, bound by two broad dull grey iron hoops. Plain, sturdy, a little worn.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "eleven pounds"
+    },
+    "description": "Assembled from thick wooden planks and held together by two strong iron hoops, this barrel has a scent of beer floating around it.",
+    "flags": [
+     "1452 water"
+    ],
+    "identify": "drink container",
+    "key": "stout barrel",
+    "keywords": [
+     "barrel",
+     "stout"
+    ],
+    "names": [
+     "a stout barrel"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 484
+   },
+   "kit": "",
+   "look": "A squat barrel of thick wooden staves, bulging at the middle and closed with flat heads. It is bound by two strong iron hoops, plainly made and well used.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "90279b7663c1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Assembled from thick wooden planks and held together by two strong iron hoops",
+   "shown": "not shown",
+   "size_m": [
+    0.45,
+    0.45,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text states thick planks and two strong iron hoops. It is a container left in place, not carried by figures."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stout-barrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stout barrel"
+ }
+}

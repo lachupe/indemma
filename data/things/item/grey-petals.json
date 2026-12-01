@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of flower petals, grey-blue fading to soft pink at one end, resting on a plain background, top view.",
+   "category": "other",
+   "colours": [
+    "grey-blue",
+    "soft pink"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "They are grey-blue, lightening to pink at the centre of one end.",
+    "identify": "plant",
+    "key": "grey petals",
+    "keywords": [
+     "petals",
+     "grey",
+     "figwort",
+     "turtlehead"
+    ],
+    "names": [
+     "some grey petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose handful of figwort (turtlehead) petals. They are grey-blue and lighten to pink at the base of one end. They are soft and fresh.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c32443baf92f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "grey-blue, lightening to pink at the centre of one end",
+   "shown": "not shown",
+   "size_m": [
+    0.05,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colours: grey-blue lightening to pink. It is a herb item kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey petals"
+ }
+}

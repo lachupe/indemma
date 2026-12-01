@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large block of salted smoked beef lying flat, side view, plain background. Rectangular cut about 25 cm long, dark brown dry smoked crust, cut face showing red meat with white fat marbling, a cap of creamy fat along the top, white salt crystals in the crevices. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "red",
+    "cream fat",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured beef",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "bull-meat",
+     "beef"
+    ],
+    "names": [
+     "a large piece of smoked, cured beef"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A large block of salted, smoked beef with a dark brown dry crust. The cut face shows red meat with white marbling and a cap of creamy fat along the top. A light crust of salt shows in the crevices.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1ea9f8543acd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. Smoked and salted per the text, shown as marbled beef."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-beef",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured beef"
+ }
+}

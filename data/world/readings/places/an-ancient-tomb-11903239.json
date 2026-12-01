@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "an-ancient-tomb-11903239",
+ "space": "space:an-ancient-tomb",
+ "bundle_hash": "8811ffb2285b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A beehive-shaped stone tomb on a small hill in the grass plains, entered by a hidden stone door leading down into its decorated chamber, panelled in travertine and fouled by bats. Under its floor a second hidden door, in the crypt's ceiling, opens down into a cold beehive crypt with a stone chest and a bear statue, where an unnatural cold bites the skin.",
+ "kind": "tomb",
+ "rooms": [
+  {
+   "key": "mume:14193883",
+   "name": "An Ancient Tomb",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "inside is more richly decorated"
+  },
+  {
+   "key": "fp:bd59a4946171",
+   "name": "A Cold Crypt",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:An Ancient Tomb"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:bd59a4946171",
+   "exit": "up",
+   "to": "mume:14193883",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "exit:up",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14193883",
+   "exit": "up",
+   "to": "An Ancient Tomb",
+   "what": "a hidden stone door up into the beehive structure on the hilltop"
+  }
+ ],
+ "doubts": [
+  "The outside room is the beehive structure on the hilltop yet leads down into the tomb chamber: check whether the chamber is sunk into the hill (under_rock) rather than standing under the dome at ground level.",
+  "The crypt lies under the tomb only by its ceiling door; how deep it lies is not said, so storey is a guess and the drawing should keep it under the tomb, not beside it as MMapper's sheet draws it (one cell west).",
+  "The crypt's six honeycomb-decorated walls read as built masonry, but the text never says whether it is laid stone or hewn from the hill.",
+  "The found layer calls this a barrow; the text describes a built beehive stone tomb with a crypt, so a tomb or tholos drawing may fit better than an earthen mound."
+ ]
+}

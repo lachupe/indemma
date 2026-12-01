@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small thick glass vial with a cork stopper, grimy smudged glass, filled with dark red liquid with several small dead black spiders floating inside, standing upright, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "dark red",
+    "smoky glass grey",
+    "cork brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "A weight of five pounds is heavy for a vial; it may be a larger flask."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "The vial is filled with a dark red liquid in which are floating dead spiders.",
+    "flags": [
+     "Arachnia"
+    ],
+    "identify": "drink container",
+    "key": "dirty reddish vial",
+    "keywords": [
+     "vial",
+     "poison",
+     "arachnia",
+     "reddish",
+     "dirty"
+    ],
+    "names": [
+     "a dirty reddish vial"
+    ],
+    "now": {},
+    "weight": 204
+   },
+   "kit": "",
+   "look": "A small, thick glass vial with a cork stopper and a grimy surface. It is filled with dark red liquid in which several small dead spiders float.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "31156bef9dba",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "filled with a dark red liquid in which are floating dead spiders",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a vial of dark red liquid with dead spiders floating in it. It is a poison kept in the pack, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirty-reddish-vial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirty reddish vial"
+ }
+}

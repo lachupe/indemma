@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A tall ghostly man, full body, neutral A-pose, plain background: noble stern face, long hair, dark grey translucent form, long old-fashioned robe in faded black and ash grey over faint tarnished mail, a simple circlet, hands empty at his sides, no glow, low-poly, muted colours",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "float",
+    "cast"
+   ],
+   "colours": [
+    "ash grey",
+    "faded black",
+    "tarnished silver",
+    "dim blue-grey"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "Galerel's people are not told: Elvish-sounding name, but an Arnorian noble of the old ruins is assumed."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "ghost of galerel",
+    "names": [
+     "The ghost of Galerel"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "The darkened figure of a once noble being lingers here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall, grave figure that was once noble, now darkened and faded. It wears long old-fashioned robes over a hint of ancient mail. The form is greyish-dark and half translucent, with no glow. It lingers motionless with a sorrowful, upright bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "75867ba44f04",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The darkened figure of a once noble being lingers here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The ghost model fits a spirit. The room says a once noble being, darkened, so the variant gives it an old lordly dress in dark tones."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ghost-of-galerel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ghost of galerel"
+ }
+}

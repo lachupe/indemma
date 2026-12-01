@@ -1,0 +1,1073 @@
+{
+	"name": "tharbad",
+	"who": "the user, 2026-10-03",
+	"queries": [
+		{
+			"frame": "space:tharbad",
+			"box": [
+				205,
+				-203,
+				225,
+				-181
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				245,
+				-178,
+				251,
+				-168
+			]
+		},
+		{
+			"frame": "space:the-dungeons-of-tharbad",
+			"box": [
+				222,
+				-195,
+				240,
+				-175
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:11567",
+			"frame": "space:the-inner-yard",
+			"at": [
+				206.0,
+				-196.5,
+				0.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"was": [
+				206.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "FIX.52 G: the Inner Yard two cells tall in its miniature's own frame, down to the miniature's south edge, so that it meets Master Road (11509), its way in"
+		},
+		{
+			"room": "map:11518",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-194.75,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11511",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-195.25,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11517",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-194.75,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11512",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-195.25,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11510",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11509",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11508",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11507",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11506",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11505",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11504",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11503",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-197.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11513",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11514",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11515",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11500",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11501",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-195.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11516",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11502",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11499",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11493",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-189.0,
+				0.0
+			],
+			"was": [
+				217.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.498 \"this room may be moved 1n\" (the user, MAPEDIT.498, 2026-11-07): The Illusionist's House one north, beside The Old Tower Street 11528 (216,-189), its west way, so that the two meet across the side; 423's east move stays Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11528",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-189.0,
+				0.0
+			],
+			"was": [
+				216.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.424 \"no need to keep this room in a miniature, place it properly one north\" (the user, MAPEDIT.424, 2026-11-07): a normal room of the street one north, next to The Old Tower Street 11529 (216,-188); 428 (\"move this room 1n, and norther room one more north\") moves 11527 below it the same way Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11527",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-190.0,
+				0.0
+			],
+			"was": [
+				216.0,
+				-191.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.428 \"actually move this room 1n, and norther room one more north\" (the user, MAPEDIT.428, 2026-11-07): 11527 one north, 11528 north of it keeps its place at 216,-189 (424), so that the street runs 11527, 11528, 11529 without a gap; the jump to A Small Bridge 11526 (216,-192) stays one cell (the user did not ask to move the bridge) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11532",
+			"frame": "space:tharbad",
+			"at": [
+				214.75,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				214.0,
+				-191.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.493 \"move this and western room one east\" (the user, MAPEDIT.493, 2026-11-07) and 427/429 (the inn pair squeezed into one cell): The Thirsty Ranger's Inn (11532) and its Entrance (11533) one cell east, so that Chapman's Lane (11578) takes the cell south of the Grocery that the inn pair stood in Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11533",
+			"frame": "space:tharbad",
+			"at": [
+				215.25,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				215.0,
+				-191.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.493 (\"move this and western room one east\"): the Entrance of the Thirsty Ranger's Inn, east half of the inn's cell, one east; its east is the Old Tower Street (11527, 216,-190) as before Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11589",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-190.0,
+				1.0
+			],
+			"was": [
+				217.0,
+				-186.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.494 \"move this and eastern room one east\" (the user, MAPEDIT.494, 2026-11-07): the Narrow Corridor stays over the inn (11532), one east with it Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11580",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-190.0,
+				1.0
+			],
+			"was": [
+				216.0,
+				-186.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.494 (\"move this and eastern room one east\"): the Humble Workshop, west of the corridor on the same storey, one east; it stands over Chapman's Lane (11578). 464 (\"this and eastern room should be squeezed as well and placed 1e (and 1n)\") asked the same of the pair before 437 and 494: they stand in full cells, as 494 says Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11578",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.495 \"put this room 1s of grocery, its northern room\" (the user, MAPEDIT.495, 2026-11-07) and 462 (\"this room should be 1s of the grocery, place it properly\"): Chapman's Lane in the cell south of the Grocery (11537, 214,-189), on the street's storey, with the inn east of it (11532 W 11578) and the workshop over it; 430-433's ledge below stays one cell south (11577) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11577",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-191.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.430 and 433 (\"just a bit lower, so that the eastern room fits under the bridge and this all looks like a ledge\"): Chapman's Lane 2s of the Grocery, one storey down Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11576",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-191.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.432 \"this room, room 1w and room 2w my be placed below the bridge in the city\" (the user, MAPEDIT.432, 2026-11-07): the Landing on the ledge below the bridge, its south the river (11593) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11575",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-191.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.432: Chapman's Lane below the small bridge (11526), on the ledge Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11574",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-191.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.432: Bottom of Some Stairs, the foot of the Back Alley's stairs (11573), on the ledge below the bridge Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11573",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-192.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.431 \"this room should sit in the city, exactly next to the bridge\" (the user, MAPEDIT.431, 2026-11-07): Back Alley in the city exactly east of A Small Bridge 11526 (216,-192), whose east exit it is Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11599",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11598",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11597",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11596",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11595",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11594",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11593",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11592",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11590",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11591",
+			"frame": "space:tharbad",
+			"at": [
+				218.0,
+				-192.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11600",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-192.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.425: Below the Water Surface under the river room 11595 (its down exit), two storeys down Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11579",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-190.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.496/434: On the Rooftop west of Upon the Rooftops (11584), beside it on the same storey Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11584",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-190.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.496/434 (the user, 2026-11-07: \"We may place them above the corresponding rooms\"), and the window's rule that a roof is drawn with its town: Upon the Rooftops over the Humble Workshop (11580, its way down), on the storey over the inn's upper rooms, so that the rooftops stand over a room that stands over the street Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11581",
+			"frame": "space:tharbad",
+			"at": [
+				213.0,
+				-189.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) MAPEDIT.525 (the user, 2026-11-09): one cell north of its parent On the Rooftop (11579, 213,-190), at 213,-189. Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11582",
+			"frame": "space:tharbad",
+			"at": [
+				214.0,
+				-189.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) MAPEDIT.525 (the user, 2026-11-09): one cell north of its parent Upon the Rooftops (11584, 214,-190), at 214,-189. Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11583",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-188.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11586",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-188.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11585",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-188.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) Undo: drop this line (spec tharbad)",
+			"was": [
+				216.0,
+				-183.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11587",
+			"frame": "space:tharbad",
+			"at": [
+				218.0,
+				-188.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) Undo: drop this line (spec tharbad)",
+			"was": [
+				218.0,
+				-183.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11588",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-187.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.434 \"ok, all this \"upper\" rooms should be placed where they belong, just one above the other, as they belong to the city\" (the user, MAPEDIT.434, 2026-11-07), 435 (\"this room apparently is one east and up, on the tower top\") and 436 (\"normal not a miniature, just one more level higher, on the tower\"): the rooftops are two storeys over the city's north end, in the exits' own arrangement (the roofs block of MMapper moved four cells south), the Tower-roof (11586) one storey over the roof on the tower (217,-188) Undo: drop this line (spec tharbad)",
+			"was": [
+				217.0,
+				-182.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11565",
+			"frame": "space:tharbad",
+			"at": [
+				209.75,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				209.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11566",
+			"frame": "space:tharbad",
+			"at": [
+				210.25,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				210.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:119659",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-193.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-193.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07) and 481 (\"and actually a wall to the east\"): On the Docks: open water on its south side (a side kind, no bank), a built wall on its west and east sides; MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)",
+			"fields": {
+				"boundaries": {
+					"south": "none",
+					"west": "stone",
+					"east": "stone"
+				},
+				"side_kinds": {
+					"south": {
+						"kind": "open_water",
+						"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07)"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:11553",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-192.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-192.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11552",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-191.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-191.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:119658",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-190.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-190.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11547",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-189.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-189.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11546",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-188.0,
+				0.0
+			],
+			"was": [
+				208.0,
+				-188.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11548",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-189.0,
+				0.0
+			],
+			"was": [
+				209.0,
+				-189.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11545",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-188.0,
+				0.0
+			],
+			"size": [
+				1,
+				1
+			],
+			"was": [
+				209.0,
+				-188.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.484 \"actually this room and eastern room do not need to be squeezed, they should be properly connected to the room south of the northern gate\" (the user, MAPEDIT.484, 2026-11-07): The Old Tower Street's two rooms west of Before the North Gate (11540, 213,-188) stand in full cells next to it, 11544 at 212, 11545 at 211; the north-west corner (11546, 209) keeps its cell, a gap of one cell (210) between the corner and its east neighbour Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11544",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-188.0,
+				0.0
+			],
+			"size": [
+				1,
+				1
+			],
+			"was": [
+				210.0,
+				-188.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.484 (\"they should be properly connected to the room south of the northern gate\"): The Old Tower Street next to Before the North Gate (11540), in a full cell Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11526",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-191.5,
+				0.0
+			],
+			"size": [
+				1,
+				2
+			],
+			"was": [
+				216.0,
+				-192.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.499 \"extend the bridge one more north, make the bridge span 2 rooms\" (the user, MAPEDIT.499, 2026-11-07): A Small Bridge is a room of 1 x 2 cells over the Greyflood, 216,-192 and the cell north of it (216,-191, the ledge's Chapman's Lane 11575 below), meeting the Black Moon Street (11498) in the south and the Old Tower Street (11527, 216,-190) in the north; 500 (\"the bridge needs some connection to the east though. three way bridge or something?\") its east way to the Back Alley (11573) leaves the bridge's long side, a third arm of the one room Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11214",
+			"frame": "",
+			"at": [
+				247.0,
+				-172.0,
+				0.0
+			],
+			"was": [
+				213.0,
+				-185.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.474 \"i changed my mind, remove this and eastern room from their corresponding instances and place them in the world. At the same time reduce tharbards icon by two northern rooms\" (the user, MAPEDIT.474, 2026-11-07): Approaching the North Gate of Tharbad in the world, south of On the Road to Tharbad (11213, 247,-171), its south way into the city is the icon's Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:93651",
+			"frame": "",
+			"at": [
+				248.0,
+				-172.0,
+				0.0
+			],
+			"was": [
+				234.0,
+				-182.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad)"
+		},
+		{
+			"room": "map:11602",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-198.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-173.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.501 \"this and northern room should be both part of the city instance\" (the user, MAPEDIT.501, 2026-11-07): Outside the South Gate of Tharbad, south of Inside the South Gate (11507), in the city Undo: drop this line (spec tharbad)"
+		}
+	],
+	"spaces": {
+		"space:the-old-tower": {
+			"name": "The Old Tower",
+			"rooms": [
+				"map:11491",
+				"map:116238",
+				"map:11492"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a tower to the lifted-house recipe, the user's answer 4): The Old Tower (11491, 217,-188) east of the Old Tower Street, with Up in the Tower (MMapper: 217,-187) straight over it and Under the Tower (MMapper: 217,-189) straight under it, in its own cell at full size as the Fishnet Reception (1768) over its inn; it was a tower drawn as a door off the street",
+			"front": "map:11529 east",
+			"portals": {
+				"map:11529 east": {
+					"own": true
+				}
+			}
+		},
+		"space:the-old-tower-2": {
+			"state": "rejected",
+			"evidence": "FIX.52: The Old Tower's rooms are the lifted house stack:map:11491 in the tower's own cell, not a tower frame entered by a door: the rules' tower rejected (the user's answer 4)"
+		},
+		"space:the-dungeons-of-tharbad": {
+			"add": [
+				"map:11706",
+				"map:116474",
+				"map:116475",
+				"map:93650"
+			],
+			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474).",
+			"front": "map:11532 north",
+			"portals": {
+				"map:11532 north": {
+					"look": "none",
+					"evidence": "MAPEDIT.426: the way into the sewers is The Staircase (116474) north of the inn; no model at it until the sewers are looked at Undo: drop this line (spec tharbad)"
+				},
+				"map:93651 down": {
+					"look": "none",
+					"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)"
+				}
+			}
+		},
+		"space:the-inner-yard": {
+			"name": "The Inner Yard",
+			"rooms": [
+				"map:11567",
+				"map:11568",
+				"map:11569",
+				"map:11570",
+				"map:11571",
+				"map:11572"
+			],
+			"display": "instance",
+			"evidence": "FIX.52 G: the Inner Yard north of Master Road (11509, 211,-197) with the thieves' rooms beyond it (the Chief's Vault over his office), which MMapper drew from 206,-196, five cells west of the road's north side: one miniature in the free cell straight north of the road; shifted whole it would land on the road's next room. MAPEDIT.40 (the user, 2026-10-16, from Master Road: \"this archway and small houses actually make little sense. May be this should be an instance after all, with an entrance as in a small house?\"; option b, which the user leaned to): the Chief of Thieves' small palace is one instance in that cell, drawn from outside as one house entered through the white archway on Master Road's north side, its rooms at full size inside; the archway is Master Road's own (\"a dominating white archway\"), kept as its words say",
+			"front": "map:11509 north",
+			"anchor": {
+				"room": "map:11509",
+				"side": "north",
+				"to": "map:11567"
+			},
+			"footprint": {
+				"at": [
+					0.0,
+					16.0
+				],
+				"size": [
+					16.0,
+					16.0
+				]
+			}
+		},
+		"space:the-waiting-room": {
+			"state": "rejected",
+			"evidence": "FIX.52: the thieves' rooms off the Inner Yard are the yard's one miniature group:map:11567 on Master Road: the rules' house of them rejected"
+		},
+		"space:entrance-of-the-thirsty-ranger-s-inn": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.426/427/429/437: the inn's rooms stand in the city in place, one above the other (the user: \"just one above the other, as they belong to the city\"); The Staircase (116474) and The Cellar (116475) go to the sewers Undo: drop this line (spec tharbad)"
+		},
+		"space:the-old-tower-street": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.423/424/434-436: The Old Tower Street's rooms are normal rooms of the city (\"no need to make it a miniature\"), the rooftops one above the other Undo: drop this line (spec tharbad)"
+		},
+		"space:tharbad": {
+			"front": "map:11214 south",
+			"portals": {
+				"map:11214 south": {
+					"at": [
+						247.5,
+						-173.0
+					],
+					"size": [
+						2.0,
+						1.0
+					],
+					"evidence": "MAPEDIT.474 \"i changed my mind, remove this and eastern room from their corresponding instances and place them in the world. At the same time reduce tharbards icon by two northern rooms\" (the user, MAPEDIT.474, 2026-11-07) and 501 (\"this and northern room should be both part of the city instance. The city may keep 2x2 icon space\"): the icon is 2 x 1 cells (247..248, -173), the two northern rooms (Approaching the North Gate 11214 and the stone building 93651) in the world's row -172 and the Outside the South Gate (11602) in the city under it; the North-South Road (11603) stays a room of the world, because heights_hand.json HS.49 (FEAT.124, the embankment road over the Greyflood 11845) needs its height in the world, and its way north into the city is the third way in; the way in is south of Approaching the North Gate Undo: drop this line (spec tharbad)"
+				},
+				"map:11846 west": {
+					"look": "model",
+					"icon": "gate",
+					"evidence": "MAPEDIT.472 2026-11-19 (pack-1119, the user's acceptance 2026-11-15: \"There is no entrance\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.472 (the user, MAPEDIT.472, 2026-11-07: \"add an \\\"instance entrance\\\" here - for the western entrance into tharbard\"): the east river gate's way in, west from On a River Drawing Close to Tharbad (11846) to the Outside the East Gate (11591), into the same city space Undo: drop this line (spec tharbad)"
+				},
+				"map:11262 east": {
+					"look": "model",
+					"icon": "gate",
+					"evidence": "MAPEDIT.473 2026-11-19 (pack-1119, the verifier 2026-11-15: \"no entrance to Tharbad to the east\"): the way is drawn as the city's water gate (look model, icon gate) instead of a bare way. MAPEDIT.473 (the user, MAPEDIT.473, 2026-11-07: \"and add an entrance to the east here, also to the tharbad\"): the west river gate's way in, east from The Greyflood (11262) to the Outside the West Gate (11599), into the same city space Undo: drop this line (spec tharbad)"
+				},
+				"map:11603 north": {
+					"evidence": "MAPEDIT.501 (the user, MAPEDIT.501, 2026-11-07: \"this and northern room should be both part of the city instance\"): the North-South Road (11603) stays in the world (HS.49 holds it over the Greyflood 11845), its way north into Outside the South Gate (11602) is the south way into the same space Undo: drop this line (spec tharbad)"
+				}
+			},
+			"evidence": "The rule's own entry, kept: 170 rooms joined to the world only by exits of 10 cells or more; one place drawn in 2 pieces, merged; drawn as a gate (its area). MAPEDIT.400-402, 416: the way in of the town's drawing from outside, east of the Greyflood road, said by hand so that its icon can be sized (2 x 3 cells); the rule's own entry (kind gate, icon town) stays Undo: drop this line (spec tharbad) MAPEDIT.474/501 (2026-11-07): the icon of 2 x 1; 472/473: the two river gates are ways in too.",
+			"remove": [
+				"map:11214",
+				"map:93651"
+			],
+			"add": [
+				"map:11602"
+			]
+		},
+		"space:a-dark-tunnel": {
+			"display": "instance",
+			"evidence": "the user, 2026-11-07, looking at the review picture of Under the Bridge (11595) in chat: \"About the city - i bet this cave is not a cave. Make it an instance may be?\": A Dark Tunnel (113524), north of Under the Bridge, which the rule drew as a cave (a rock with a dark opening), is an instance entered north from the river room 11595, its way in kept. Undo: drop this line (spec tharbad)"
+		},
+		"space:the-river-bottom": {
+			"display": "instance",
+			"evidence": "MAPEDIT.460 \"this all is still an instance\" (the user, MAPEDIT.460, 2026-11-07), viewing Between Two Hulls (116555): the River Bottom, 27 rooms under the Greyflood east of Tharbad, an instance by hand like the other larger caves the user chose (the rules drew it as a miniature under its front room 11270 once the rejection was dropped, b10f06a6c; FIX.406) Undo: drop this line (spec tharbad)"
+		},
+		"space:warehouse": {
+			"display": "instance",
+			"evidence": "MAPEDIT.479 \"probably to fix the previous problem with the roof drawin through the road - make this room an instance instead, or just place it into the world?\" (the user, MAPEDIT.479, 2026-11-07) and 478 (\"this room has a roof of the underlying house drawn on top of it, it interferes with this rooms rendering\", viewing The Black Moon Street 11524): the Warehouse (11601) and the Cluttered Loft over it (11605), which stood a storey under the Black Moon Street with their roof through the road, an instance of their own entered by the way south of the Greyflood (11594) Undo: drop this line (spec tharbad)"
+		}
+	},
+	"watch": [
+		11214,
+		11498,
+		11499,
+		11508.0,
+		11509.0,
+		11526,
+		11527,
+		11528,
+		11529.0,
+		11530,
+		11532,
+		11533,
+		11537,
+		11573,
+		11574,
+		11578,
+		11592,
+		11595,
+		11671.0,
+		11704.0,
+		11705.0,
+		11706.0,
+		11707.0
+	]
+}

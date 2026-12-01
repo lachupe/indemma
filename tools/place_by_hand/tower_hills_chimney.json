@@ -1,0 +1,140 @@
+{
+	"name": "tower-hills-chimney",
+	"who": "the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:113727",
+			"frame": "",
+			"at": [
+				82.25,
+				-70.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				79.0,
+				-70.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.48 (the user, 2026-10-17): High, Flat ledge (113727) is a ledged room squeezed into Ridge Overlooking the Tower Hills (112996), in the east half of its cell (its west exit leads to 112996), raised as a ledge (heights_hand.json HS.1: above 112996 by at least 2.5); MMapper drew it at 79,-70 storey -1"
+		},
+		{
+			"room": "map:112996",
+			"frame": "",
+			"at": [
+				81.75,
+				-70.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				82.0,
+				-70.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.48 (the user, 2026-10-17): Ridge Overlooking the Tower Hills (112996) keeps the west half of its cell for High, Flat ledge (113727), which is squeezed into the east half; its south and west exits are unchanged"
+		},
+		{
+			"room": "map:113726",
+			"frame": "",
+			"at": [
+				82.75,
+				-70.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				80.0,
+				-70.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.227 (the user, 2026-10-31, of Small Shelf 113726: \"this should be a normal room, not a miniature. Normal room taking place on top of the hill, or its western \\\"shelf\\\" side\"): the shelf leaves the chimney's miniature and is a normal world room on the hill's western side, east of High, Flat ledge (113727, its west exit), in the west half of Rocky Deadend's cell (83,-70); its way down is the climb into the Natural Chimney (113725). Undo: drop this line (tools/place_by_hand/tower_hills_chimney.json)"
+		},
+		{
+			"room": "map:113001",
+			"frame": "",
+			"at": [
+				83.25,
+				-70.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				83.0,
+				-70.0,
+				0.0
+			],
+			"fields": {
+				"door_looks": {
+					"west": "inlay"
+				},
+				"door_sizes": {
+					"west": 0.5
+				},
+				"boundaries": {
+					"west": "rock"
+				}
+			},
+			"evidence": "MAPEDIT.226 (the user, 2026-10-31, of Natural Chimney 113725: \"this room should be an instance with \\\"drawing on the wall\\\" type of entrance\") + MAPEDIT.227: Rocky Deadend 113001 keeps the east half of its cell for the Small Shelf (113726) on the hill's western side; its hidden west way into the chimney is a door drawn as a picture on the smooth rock face (door_looks west inlay, as MAPEDIT.77 c), no model at the way (the chimney's front Portal look none; the model is FEAT.168). Review round 2 (the user, 2026-10-31: \"The entrances are way too massive.\"): the face drawn at half size (door_sizes west 0.5, src/runtime/rooms/inlay_door.gd). Undo: drop this line (tools/place_by_hand/tower_hills_chimney.json)"
+		}
+	],
+	"spaces": {
+		"space:natural-chimney": {
+			"name": "Natural Chimney",
+			"rooms": [
+				"map:113725"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.226 (the user, 2026-10-31: \"this room should be an instance with \\\"drawing on the wall\\\" type of entrance\") over MAPEDIT.48 (the user, 2026-10-17, \"in reality\"): Rocky Deadend (113001) has the hidden entrance to the Natural Chimney (113725) by its west exit; the chimney is now an instance of its one room behind it, its way in drawn on the rock face (113001's door_looks west inlay), no model at the way; the Small Shelf (113726) is no longer in it but a normal room of the hill (MAPEDIT.227). Undo: drop this space's display/portals, put 113726 back in rooms, display miniature (tools/place_by_hand/tower_hills_chimney.json)",
+			"front": "map:113001 west",
+			"portals": {
+				"map:113001 west": {
+					"look": "none",
+					"at": [
+						83.125,
+						-70.0
+					],
+					"size": [
+						0.25,
+						0.5
+					],
+					"evidence": "MAPEDIT.226 (the user, 2026-11-15, acceptance: \"Still broken a bit, the entrance is broken, room is an instance\") and MAPEDIT.227 (the same day, of Small Shelf 113726: \"This is a normal room, but fully covered by a misplace entrance of the lower room\"): the chimney's way in stands inside Rocky Deadend 113001 against its west side (83.125,-70; a quarter cell wide, half deep), where the drawing on the rock (door_looks west inlay) is, no longer straddling the shelf's east edge (82.97,-70, 0.44 wide). Pack-1119, helper B. Undo: drop this line"
+				}
+			},
+			"family": "house",
+			"frame": {
+				"base": [
+					81,
+					-70,
+					-1
+				]
+			},
+			"number": 608,
+			"origin": "hand",
+			"parent": ""
+		}
+	},
+	"watch": [
+		113001.0,
+		112994.0,
+		1032.0,
+		947.0,
+		112992.0,
+		113726.0,
+		113725.0,
+		113727.0
+	]
+}

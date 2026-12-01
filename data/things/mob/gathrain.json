@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Grizzled older man warrior, short grey beard, weathered face, dull steel basinet helmet, scale armour shirt, stiff brown leather sleeves, mail gloves and mail leggings, soft leather boots, studded leather belt with a small brass lantern, single-edged sword in one hand, round plain wooden shield in the other, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "backsword",
+    "round wooden shield",
+    "hooded brass lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "talk"
+   ],
+   "colours": [
+    "worn steel",
+    "dark brown leather",
+    "weathered oak",
+    "dull brass",
+    "grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "gathrain",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A veteran of many battles and services of the Mayor, this warrior has now settled in Bree, turning his hand to training\nothers in the art of fighting. Though his techniques are not exemplary, you can probably hone some of your skills in\nwarcraft here.",
+     "gear": [
+      "a backsword (wielded)",
+      "a wooden shield (worn as shield)",
+      "a basinet (worn on head)",
+      "a scale shirt (worn on body)",
+      "a fine pair of rigid leather sleeves (worn on arms)",
+      "a pair of chain mail gloves (worn on hands)",
+      "a sturdy pair of chain mail leggings (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a studded leather belt (worn as belt)",
+      "a lit hooded brass lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "17",
+     "sex": "male"
+    },
+    "names": [
+     "Gathrain"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable gathrain",
+     "model": "standout7/fantasy-heroes/Paladin.fbx",
+     "notable": {
+      "archetype": "man",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Paladin.fbx"
+      ],
+      "role": "guildmaster",
+      "title": "Gathrain"
+     }
+    },
+    "race": "man",
+    "room": [
+     "Gathrain, a retired Bree guard lives here, looking for pupils to train."
+    ],
+    "side": "free"
+   },
+   "look": "A grizzled retired guard, broad and still strong, with a short grey beard and weathered face. He wears a dull steel basinet, a scale shirt over stiff leather sleeves, mail gloves and leggings, and soft leather boots, with a studded belt hung with a small brass lantern. He holds a backsword and a round wooden shield. The Paladin body is kept, but its bright plate is recoloured to worn steel and leather and it is given the wooden shield and basinet.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0adb7b1c7fee",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A veteran of many battles and services of the Mayor",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-picked Paladin body suits a veteran fighter, and his gear list is detailed enough to recolour and re-equip it to match the scale shirt, basinet and wooden shield."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gathrain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gathrain"
+ }
+}

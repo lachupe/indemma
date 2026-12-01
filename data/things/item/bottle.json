@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An upright bottle of thick dark brown glass, side view, plain background. It is wide at the base and narrows toward the top. A large tan cork sits in the neck.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The bottle of dark-brown glass is wider at the base then at the top and could contain all sorts of liquids. A big cork seals the bottle.",
+    "flags": [
+     "77 water"
+    ],
+    "identify": "drink container",
+    "key": "bottle",
+    "keywords": [
+     "bottle",
+     "ale"
+    ],
+    "names": [
+     "a bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A dark-brown glass bottle with a broad base that narrows toward the top. It is sealed with a big cork. The glass is thick and slightly uneven.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "90ec608ae474",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark-brown glass is wider at the base then at the top",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark-brown glass, the shape that narrows toward the top and the big cork. It is a drink container kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bottle"
+ }
+}

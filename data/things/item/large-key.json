@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge heavy steel key, plain round ring bow, long thick round shank, broad bit with simple square wards, dull grey worn steel with light scratches, laid flat, side view, plain grey background.",
+   "category": "tool",
+   "colours": [
+    "dull steel grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This huge key is made from solid steel.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "large key",
+    "keywords": [
+     "key",
+     "large",
+     "steel"
+    ],
+    "names": [
+     "a large key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A huge, heavy key of solid steel with a plain ring bow and a long round shank. It ends in a broad, simple bit with square wards. The surface is dull and grey and lightly scratched.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f72130a0abc5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This huge key is made from solid steel.",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text says 'huge' and 'solid steel', and it weighs about a kilogram, so it is oversized but plain. A key stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large key"
+ }
+}

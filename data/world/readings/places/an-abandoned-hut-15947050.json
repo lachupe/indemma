@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "an-abandoned-hut-15947050",
+ "space": "space:an-abandoned-hut",
+ "bundle_hash": "222ec7bd6aec",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A rotting wooden hut in worn foothills with more under it than it shows. A hidden trap in its floor leads down to an old wine cellar under the hut's beams, and behind a hidden panel in the cellar's south wall is a newly made room of polished stone carved with runes, where trolls wait.",
+ "kind": "hut",
+ "rooms": [
+  {
+   "key": "mume:12129372",
+   "name": "An Abandoned Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It is made of a hard wood"
+  },
+  {
+   "key": "mume:14268158",
+   "name": "Smelly Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the floor of the hut above you"
+  },
+  {
+   "key": "mume:7505017",
+   "name": "Strange Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Smelly Cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14268158",
+   "exit": "up",
+   "to": "mume:12129372",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the floor of the hut above you"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "the floor of the hut above you",
+   "this was once a wine cellar"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12129372",
+   "exit": "west",
+   "to": "Worn Foothills",
+   "what": "the hut's door, hidden from outside"
+  }
+ ],
+ "doubts": [
+  "The client's rules count all three rooms as roofed; the cellar lies under the hut's floor ('the wooden beams that support the floor of the hut above you') and the stone room beside it, so both are read under the ground (`under_rock`, built), not `indoors`. A stated underground sky would make the rules find the place anew: a look before it is applied.",
+  "The Strange Room's walls are 'an odd polished stone' and 'look newly made': built; that it is under the ground follows only from its being entered from the cellar.",
+  "MMapper's sheet draws the cellar east of the hut; the text puts it under the hut, as Pandora does.",
+  "No sun flag is set on any room."
+ ]
+}

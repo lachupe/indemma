@@ -1,0 +1,1374 @@
+{
+  "name": "arrows",
+  "who": "the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\"",
+  "queries": [],
+  "rooms": [
+    {
+      "at": [
+        440.0,
+        -156.25,
+        0.0
+      ],
+      "evidence": "arrow census A004 (2026-10-10): 21829 squashed into the south half of 22495's cell [440, -156, 0] (as 7515/7516 share (398,-62)) [arrow:A004, squash; removes 6 arrows (21824 north->21829, 21829 east->21830, 21829 north->22495, 21829 south->21824, 21830 west->21829, 22495 south->21829); undo: take the lines tagged arrow:A004 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:21829",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        440.0,
+        -156.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        440.0,
+        -155.75,
+        0.0
+      ],
+      "evidence": "arrow census A004 (2026-10-10): 21829 squashed into the south half of 22495's cell [440, -156, 0] (as 7515/7516 share (398,-62)) [arrow:A004, squash; removes 6 arrows (21824 north->21829, 21829 east->21830, 21829 north->22495, 21829 south->21824, 21830 west->21829, 22495 south->21829); undo: take the lines tagged arrow:A004 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:22495",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        440.0,
+        -156.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        437.0,
+        -156.0,
+        1.0
+      ],
+      "evidence": "arrow census A007 (2026-10-10): the part shifted by [2, 0, 0] into free cells [arrow:A007, move; removes 4 arrows (21806 up->22496, 21807 up->22497, 22496 down->21806, 22497 down->21807); undo: take the lines tagged arrow:A007 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:22496",
+      "was": [
+        435.0,
+        -156.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        437.0,
+        -157.0,
+        1.0
+      ],
+      "evidence": "arrow census A007 (2026-10-10): the part shifted by [2, 0, 0] into free cells [arrow:A007, move; removes 4 arrows (21806 up->22496, 21807 up->22497, 22496 down->21806, 22497 down->21807); undo: take the lines tagged arrow:A007 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:22497",
+      "was": [
+        435.0,
+        -157.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        305.0,
+        -178.0,
+        -1.0
+      ],
+      "evidence": "arrow census A008 (2026-10-10): the part shifted by [0, 5, -1] into free cells [arrow:A008, move; removes 4 arrows (12636 down->12832, 12638 down->12834, 12832 up->12636, 12834 up->12638); undo: take the lines tagged arrow:A008 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12832",
+      "was": [
+        305.0,
+        -183.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        306.0,
+        -178.0,
+        -1.0
+      ],
+      "evidence": "arrow census A008 (2026-10-10): the part shifted by [0, 5, -1] into free cells [arrow:A008, move; removes 4 arrows (12636 down->12832, 12638 down->12834, 12832 up->12636, 12834 up->12638); undo: take the lines tagged arrow:A008 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12833",
+      "was": [
+        306.0,
+        -183.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        307.0,
+        -178.0,
+        -1.0
+      ],
+      "evidence": "arrow census A008 (2026-10-10): the part shifted by [0, 5, -1] into free cells [arrow:A008, move; removes 4 arrows (12636 down->12832, 12638 down->12834, 12832 up->12636, 12834 up->12638); undo: take the lines tagged arrow:A008 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12834",
+      "was": [
+        307.0,
+        -183.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        500.0,
+        -28.25,
+        0.0
+      ],
+      "evidence": "arrow census A009 (2026-10-10): 10348 squashed into the north half of 10140's cell [500, -28, 0] (as 7515/7516 share (398,-62)) [arrow:A009, squash; removes 4 arrows (10139 south->10348, 10140 north->10348, 10348 north->10139, 10348 south->10140); undo: take the lines tagged arrow:A009 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:10140",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        500.0,
+        -28.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        377.25,
+        -214.0,
+        0.0
+      ],
+      "evidence": "arrow census A013 (2026-10-10): 21364 squashed into the west half of 20985's cell [377, -214, 0] (as 7515/7516 share (398,-62)) [arrow:A013, squash; removes 4 arrows (20984 east->21364, 20985 west->21364, 21364 east->20985, 21364 west->20984); undo: take the lines tagged arrow:A013 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:20985",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        377.0,
+        -214.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        376.75,
+        -214.0,
+        0.0
+      ],
+      "evidence": "arrow census A013 (2026-10-10): 21364 squashed into the west half of 20985's cell [377, -214, 0] (as 7515/7516 share (398,-62)) [arrow:A013, squash; removes 4 arrows (20984 east->21364, 20985 west->21364, 21364 east->20985, 21364 west->20984); undo: take the lines tagged arrow:A013 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:21364",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        377.0,
+        -216.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        75.0,
+        -65.0,
+        1.0
+      ],
+      "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:17221",
+      "was": [
+        74.0,
+        -60.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        75.0,
+        -64.0,
+        1.0
+      ],
+      "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:17804",
+      "was": [
+        74.0,
+        -59.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        75.0,
+        -66.0,
+        1.0
+      ],
+      "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:17805",
+      "was": [
+        74.0,
+        -61.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        552.0,
+        -79.0,
+        0.0
+      ],
+      "evidence": "arrow census A024 (2026-10-10): the part shifted by [1, -4, 0] into free cells [arrow:A024, move; removes 2 arrows (109115 west->109117, 109117 east->109115); undo: take the lines tagged arrow:A024 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109117",
+      "was": [
+        551.0,
+        -75.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        453.0,
+        -149.0,
+        -1.0
+      ],
+      "evidence": "arrow census A025 (2026-10-10): 102491 moved into the free cell across the up side [arrow:A025, move; removes 2 arrows (98502 down->102491, 102491 up->98502); undo: take the lines tagged arrow:A025 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:102491",
+      "was": [
+        451.0,
+        -149.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        482.0,
+        -132.0,
+        1.0
+      ],
+      "evidence": "arrow census A026 (2026-10-10): the part shifted by [0, 4, 1] into free cells [arrow:A026, move; removes 2 arrows (105422 up->105687, 105687 down->105422); undo: take the lines tagged arrow:A026 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:105687",
+      "was": [
+        482.0,
+        -136.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        553.0,
+        -78.0,
+        0.0
+      ],
+      "evidence": "arrow census A027 (2026-10-10): the part shifted by [1, -4, 0] into free cells [arrow:A027, move; removes 2 arrows (109115 north->109116, 109116 south->109115); undo: take the lines tagged arrow:A027 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109116",
+      "was": [
+        552.0,
+        -74.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        581.0,
+        -81.0,
+        1.0
+      ],
+      "evidence": "arrow census A029 (2026-10-10): the part shifted by [-5, 0, 1] into free cells [arrow:A029, move; removes 2 arrows (111305 up->111306, 111306 down->111305); undo: take the lines tagged arrow:A029 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:111306",
+      "was": [
+        586.0,
+        -81.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        495.0,
+        -151.0,
+        1.0
+      ],
+      "evidence": "arrow census A030 (2026-10-10): the part shifted by [2, 0, 0] into free cells [arrow:A030, move; removes 2 arrows (114332 up->116049, 116049 down->114332); undo: take the lines tagged arrow:A030 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:116049",
+      "was": [
+        493.0,
+        -151.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        304.0,
+        -178.0,
+        -1.0
+      ],
+      "evidence": "arrow census A031 (2026-10-10): the part shifted by [1, 4, -1] into free cells [arrow:A031, move; removes 2 arrows (12635 down->12825, 12825 up->12635); undo: take the lines tagged arrow:A031 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12825",
+      "was": [
+        303.0,
+        -182.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        495.0,
+        -44.0,
+        1.0
+      ],
+      "evidence": "arrow census A032 (2026-10-10): the part shifted by [4, -1, 1] into free cells [arrow:A032, move; removes 2 arrows (10287 up->17792, 17792 down->10287); undo: take the lines tagged arrow:A032 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:17792",
+      "was": [
+        491.0,
+        -43.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        96.0,
+        -90.0,
+        -1.0
+      ],
+      "evidence": "arrow census A033 (2026-10-10): the part shifted by [0, -6, -1] into free cells [arrow:A033, move; removes 2 arrows (1553 down->108259, 108259 up->1553); undo: take the lines tagged arrow:A033 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:108259",
+      "was": [
+        96.0,
+        -84.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        341.0,
+        -77.0,
+        -1.0
+      ],
+      "evidence": "arrow census A034 (2026-10-10): the part shifted by [0, -6, -1] into free cells [arrow:A034, move; removes 2 arrows (5926 down->6923, 6923 up->5926); undo: take the lines tagged arrow:A034 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:6923",
+      "was": [
+        341.0,
+        -71.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        461.0,
+        -164.0,
+        -1.0
+      ],
+      "evidence": "arrow census A038 (2026-10-10): the part shifted by [-4, -1, -1] into free cells [arrow:A038, move; removes 2 arrows (101290 down->109437, 109437 up->101290); undo: take the lines tagged arrow:A038 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:101292",
+      "was": [
+        465.0,
+        -163.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        460.0,
+        -164.0,
+        -1.0
+      ],
+      "evidence": "arrow census A038 (2026-10-10): the part shifted by [-4, -1, -1] into free cells [arrow:A038, move; removes 2 arrows (101290 down->109437, 109437 up->101290); undo: take the lines tagged arrow:A038 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109437",
+      "was": [
+        464.0,
+        -163.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        558.0,
+        -90.0,
+        1.0
+      ],
+      "evidence": "arrow census A041 (2026-10-10): the part shifted by [2, 4, 1] into free cells [arrow:A041, move; removes 4 arrows (108048 up->108052, 108052 down->108048, 108052 up->108066, 108066 down->108052); undo: take the lines tagged arrow:A041 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:108052",
+      "was": [
+        556.0,
+        -94.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        558.0,
+        -91.0,
+        1.0
+      ],
+      "evidence": "arrow census A041 (2026-10-10): the part shifted by [2, 4, 1] into free cells [arrow:A041, move; removes 4 arrows (108048 up->108052, 108052 down->108048, 108052 up->108066, 108066 down->108052); undo: take the lines tagged arrow:A041 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109137",
+      "was": [
+        556.0,
+        -95.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        557.0,
+        -90.0,
+        1.0
+      ],
+      "evidence": "arrow census A041 (2026-10-10): the part shifted by [2, 4, 1] into free cells [arrow:A041, move; removes 4 arrows (108048 up->108052, 108052 down->108048, 108052 up->108066, 108066 down->108052); undo: take the lines tagged arrow:A041 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109138",
+      "was": [
+        555.0,
+        -94.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        559.0,
+        -90.0,
+        1.0
+      ],
+      "evidence": "arrow census A041 (2026-10-10): the part shifted by [2, 4, 1] into free cells [arrow:A041, move; removes 4 arrows (108048 up->108052, 108052 down->108048, 108052 up->108066, 108066 down->108052); undo: take the lines tagged arrow:A041 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:109193",
+      "was": [
+        557.0,
+        -94.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        310.0,
+        -175.0,
+        -1.0
+      ],
+      "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12929",
+      "was": [
+        312.0,
+        -170.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        309.0,
+        -175.0,
+        -1.0
+      ],
+      "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12930",
+      "was": [
+        311.0,
+        -170.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        310.0,
+        -174.0,
+        -1.0
+      ],
+      "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12931",
+      "was": [
+        312.0,
+        -169.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        311.0,
+        -175.0,
+        -1.0
+      ],
+      "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12932",
+      "was": [
+        313.0,
+        -170.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        310.0,
+        -176.0,
+        -1.0
+      ],
+      "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:12933",
+      "was": [
+        312.0,
+        -171.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        535.25,
+        -83.0,
+        0.0
+      ],
+      "evidence": "arrow census A045 (2026-10-10): 106029 squashed into the east half of 106078's cell [535, -83, 0] (as 7515/7516 share (398,-62)) [arrow:A045, squash; removes 2 arrows (106028 west->106029, 106029 east->106028); undo: take the lines tagged arrow:A045 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:106029",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        534.0,
+        -86.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        534.75,
+        -83.0,
+        0.0
+      ],
+      "evidence": "arrow census A045 (2026-10-10): 106029 squashed into the east half of 106078's cell [535, -83, 0] (as 7515/7516 share (398,-62)) [arrow:A045, squash; removes 2 arrows (106028 west->106029, 106029 east->106028); undo: take the lines tagged arrow:A045 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:106078",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        535.0,
+        -83.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        67.75,
+        -89.0,
+        0.0
+      ],
+      "evidence": "arrow census A047 (2026-10-10): 110531 squashed into the east half of 110493's cell [68, -89, 0] (as 7515/7516 share (398,-62)) [arrow:A047, squash; removes 2 arrows (110497 west->110531, 110531 east->110497); undo: take the lines tagged arrow:A047 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:110493",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        68.0,
+        -89.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        68.25,
+        -89.0,
+        0.0
+      ],
+      "evidence": "arrow census A047 (2026-10-10): 110531 squashed into the east half of 110493's cell [68, -89, 0] (as 7515/7516 share (398,-62)) [arrow:A047, squash; removes 2 arrows (110497 west->110531, 110531 east->110497); undo: take the lines tagged arrow:A047 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:110531",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        72.0,
+        -88.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        461.25,
+        -129.0,
+        0.0
+      ],
+      "evidence": "arrow census A048 (2026-10-10): 110942 squashed into the west half of 110933's cell [461, -129, 0] (as 7515/7516 share (398,-62)) [arrow:A048, squash; removes 2 arrows (110941 east->110942, 110942 west->110941); undo: take the lines tagged arrow:A048 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:110933",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        461.0,
+        -129.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        460.75,
+        -129.0,
+        0.0
+      ],
+      "evidence": "arrow census A048 (2026-10-10): 110942 squashed into the west half of 110933's cell [461, -129, 0] (as 7515/7516 share (398,-62)) [arrow:A048, squash; removes 2 arrows (110941 east->110942, 110942 west->110941); undo: take the lines tagged arrow:A048 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:110942",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        458.0,
+        -127.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        90.0,
+        -73.25,
+        0.0
+      ],
+      "evidence": "arrow census A049 (2026-10-10): 113761 squashed into the north half of 113018's cell [90, -73, 0] (as 7515/7516 share (398,-62)) [arrow:A049, squash; removes 2 arrows (113008 south->113761, 113761 north->113008); undo: take the lines tagged arrow:A049 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:113018",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        90.0,
+        -73.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        90.0,
+        -72.75,
+        0.0
+      ],
+      "evidence": "arrow census A049 (2026-10-10): 113761 squashed into the north half of 113018's cell [90, -73, 0] (as 7515/7516 share (398,-62)) [arrow:A049, squash; removes 2 arrows (113008 south->113761, 113761 north->113008); undo: take the lines tagged arrow:A049 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:113761",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        94.0,
+        -75.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        88.0,
+        -66.0,
+        -1.0
+      ],
+      "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance: \"BELOW the bridge should be a ravine, a crevice, opening which then joins the 113776, which can then actually also take more space (be below the bridge)\"): In a Ravine 113776 a whole cell a storey under the rope bridge, in 113156's cell (88,-66) at z -1, straight below Barren Hills 113142 to its north (its one exit); was arrow census A050 (2026-10-10), squashed into the north half of 113156's cell at z 0. [arrow:A050; undo: take the lines tagged arrow:A050 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:113776",
+      "size": [
+        1.0,
+        1.0
+      ],
+      "was": [
+        85.0,
+        -66.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        322.25,
+        -239.0,
+        0.0
+      ],
+      "evidence": "arrow census A051 (2026-10-10): 116170 squashed into the west half of 14337's cell [322, -239, 0] (as 7515/7516 share (398,-62)) [arrow:A051, squash; removes 2 arrows (116167 east->116170, 116170 west->116167); undo: take the lines tagged arrow:A051 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:14337",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        322.0,
+        -239.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        321.75,
+        -239.0,
+        0.0
+      ],
+      "evidence": "arrow census A051 (2026-10-10): 116170 squashed into the west half of 14337's cell [322, -239, 0] (as 7515/7516 share (398,-62)) [arrow:A051, squash; removes 2 arrows (116167 east->116170, 116170 west->116167); undo: take the lines tagged arrow:A051 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:116170",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        320.0,
+        -239.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        216.0,
+        -53.75,
+        0.0
+      ],
+      "evidence": "arrow census A053 (2026-10-10): 119653 squashed into the south half of 119647's cell [216, -54, 0] (as 7515/7516 share (398,-62)) [arrow:A053, squash; removes 2 arrows (116818 north->119653, 119653 south->116818); undo: take the lines tagged arrow:A053 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:119647",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        216.0,
+        -54.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        216.0,
+        -54.25,
+        0.0
+      ],
+      "evidence": "arrow census A053 (2026-10-10): 119653 squashed into the south half of 119647's cell [216, -54, 0] (as 7515/7516 share (398,-62)) [arrow:A053, squash; removes 2 arrows (116818 north->119653, 119653 south->116818); undo: take the lines tagged arrow:A053 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:119653",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        214.0,
+        -54.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        317.25,
+        -196.0,
+        0.0
+      ],
+      "evidence": "arrow census A054 (2026-10-10): 13903 squashed into the west half of 13800's cell [317, -196, 0] (as 7515/7516 share (398,-62)) [arrow:A054, squash; removes 2 arrows (13799 east->13903, 13903 west->13799); undo: take the lines tagged arrow:A054 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:13800",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        317.0,
+        -196.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        316.75,
+        -196.0,
+        0.0
+      ],
+      "evidence": "arrow census A054 (2026-10-10): 13903 squashed into the west half of 13800's cell [317, -196, 0] (as 7515/7516 share (398,-62)) [arrow:A054, squash; removes 2 arrows (13799 east->13903, 13903 west->13799); undo: take the lines tagged arrow:A054 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:13903",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        315.0,
+        -196.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        376.0,
+        -105.25,
+        0.0
+      ],
+      "evidence": "arrow census A055 (2026-10-10): 78758 squashed into the north half of 16000's cell [376, -105, 0] (as 7515/7516 share (398,-62)) [arrow:A055, squash; removes 2 arrows (15987 south->78758, 78758 north->15987); undo: take the lines tagged arrow:A055 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:16000",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        376.0,
+        -105.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        376.0,
+        -104.75,
+        0.0
+      ],
+      "evidence": "arrow census A055 (2026-10-10): 78758 squashed into the north half of 16000's cell [376, -105, 0] (as 7515/7516 share (398,-62)) [arrow:A055, squash; removes 2 arrows (15987 south->78758, 78758 north->15987); undo: take the lines tagged arrow:A055 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:78758",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        376.0,
+        -105.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        471.0,
+        -137.75,
+        0.0
+      ],
+      "evidence": "arrow census A057 (2026-10-10): 98914 squashed into the north half of 98918's cell [471, -138, 0] (as 7515/7516 share (398,-62)) [arrow:A057, squash; removes 2 arrows (98912 south->98914, 98914 north->98912); undo: take the lines tagged arrow:A057 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:98914",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        475.0,
+        -138.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        471.0,
+        -138.25,
+        0.0
+      ],
+      "evidence": "arrow census A057 (2026-10-10): 98914 squashed into the north half of 98918's cell [471, -138, 0] (as 7515/7516 share (398,-62)) [arrow:A057, squash; removes 2 arrows (98912 south->98914, 98914 north->98912); undo: take the lines tagged arrow:A057 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:98918",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        471.0,
+        -138.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        575.75,
+        -77.0,
+        0.0
+      ],
+      "evidence": "arrow census A058 (2026-10-10): 112269 squashed into the east half of 112270's cell [576, -77, 0] (as 7515/7516 share (398,-62)) [arrow:A058, squash; removes 2 arrows (111593 west->112269, 112269 east->111593); undo: take the lines tagged arrow:A058 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:112270",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        576.0,
+        -77.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        571.0,
+        -82.25,
+        0.0
+      ],
+      "evidence": "arrow census A059 (2026-10-10): 112361 squashed into the north half of 106239's cell [571, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A059, squash; removes 2 arrows (107314 south->112361, 112361 north->107314); undo: take the lines tagged arrow:A059 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:106239",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        571.0,
+        -82.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        571.0,
+        -81.75,
+        0.0
+      ],
+      "evidence": "arrow census A059 (2026-10-10): 112361 squashed into the north half of 106239's cell [571, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A059, squash; removes 2 arrows (107314 south->112361, 112361 north->107314); undo: take the lines tagged arrow:A059 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:112361",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        571.0,
+        -82.0,
+        1.0
+      ]
+    },
+    {
+      "at": [
+        573.25,
+        -82.0,
+        0.0
+      ],
+      "evidence": "arrow census A060 (2026-10-10): 112485 squashed into the west half of 111339's cell [573, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A060, squash; removes 2 arrows (106242 east->112485, 112485 west->106242); undo: take the lines tagged arrow:A060 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:111339",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        573.0,
+        -82.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        572.75,
+        -82.0,
+        0.0
+      ],
+      "evidence": "arrow census A060 (2026-10-10): 112485 squashed into the west half of 111339's cell [573, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A060, squash; removes 2 arrows (106242 east->112485, 112485 west->106242); undo: take the lines tagged arrow:A060 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:112485",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        571.0,
+        -88.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        374.75,
+        -112.0,
+        0.0
+      ],
+      "evidence": "arrow census A061 (2026-10-10): 16173 squashed into the east half of 16085's cell [375, -112, 0] (as 7515/7516 share (398,-62)) [arrow:A061, squash; removes 2 arrows (16172 west->16173, 16173 east->16172); undo: take the lines tagged arrow:A061 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:16085",
+      "size": [
+        0.5,
+        1.0
+      ],
+      "was": [
+        375.0,
+        -112.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        384.0,
+        -81.25,
+        0.0
+      ],
+      "evidence": "arrow census A063 (2026-10-10): 6964 squashed into the north half of 6961's cell [384, -81, 0] (as 7515/7516 share (398,-62)) [arrow:A063, squash; removes 2 arrows (6962 south->6964, 6964 north->6962); undo: take the lines tagged arrow:A063 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:6961",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        384.0,
+        -81.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        384.0,
+        -80.75,
+        0.0
+      ],
+      "evidence": "arrow census A063 (2026-10-10): 6964 squashed into the north half of 6961's cell [384, -81, 0] (as 7515/7516 share (398,-62)) [arrow:A063, squash; removes 2 arrows (6962 south->6964, 6964 north->6962); undo: take the lines tagged arrow:A063 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:6964",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        384.0,
+        -80.0,
+        -1.0
+      ]
+    },
+    {
+      "at": [
+        99.0,
+        -62.75,
+        0.0
+      ],
+      "evidence": "arrow census A066 (2026-10-10): 113746 squashed into the south half of 113743's cell [99, -63, 0] (as 7515/7516 share (398,-62)) [arrow:A066, squash; removes 2 arrows (113745 north->113746, 113746 south->113745); undo: take the lines tagged arrow:A066 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:113743",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        99.0,
+        -63.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        99.0,
+        -63.25,
+        0.0
+      ],
+      "evidence": "arrow census A066 (2026-10-10): 113746 squashed into the south half of 113743's cell [99, -63, 0] (as 7515/7516 share (398,-62)) [arrow:A066, squash; removes 2 arrows (113745 north->113746, 113746 south->113745); undo: take the lines tagged arrow:A066 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:113746",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        102.0,
+        -64.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        331.0,
+        -186.25,
+        0.0
+      ],
+      "evidence": "arrow census A067 (2026-10-10): 13452 squashed into the north half of 13448's cell [331, -186, 0] (as 7515/7516 share (398,-62)) [arrow:A067, squash; removes 2 arrows (13452 north->13453, 13453 south->13452); undo: take the lines tagged arrow:A067 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:13448",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        331.0,
+        -186.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        331.0,
+        -185.75,
+        0.0
+      ],
+      "evidence": "arrow census A067 (2026-10-10): 13452 squashed into the north half of 13448's cell [331, -186, 0] (as 7515/7516 share (398,-62)) [arrow:A067, squash; removes 2 arrows (13452 north->13453, 13453 south->13452); undo: take the lines tagged arrow:A067 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:13452",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        334.0,
+        -186.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        459.0,
+        -143.75,
+        0.0
+      ],
+      "evidence": "arrow census A068 (2026-10-10): 98701 squashed into the north half of 98703's cell [459, -144, 0] (as 7515/7516 share (398,-62)) [arrow:A068, squash; removes 2 arrows (98700 south->98701, 98701 north->98700); undo: take the lines tagged arrow:A068 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:98701",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        451.0,
+        -143.0,
+        0.0
+      ]
+    },
+    {
+      "at": [
+        459.0,
+        -144.25,
+        0.0
+      ],
+      "evidence": "arrow census A068 (2026-10-10): 98701 squashed into the north half of 98703's cell [459, -144, 0] (as 7515/7516 share (398,-62)) [arrow:A068, squash; removes 2 arrows (98700 south->98701, 98701 north->98700); undo: take the lines tagged arrow:A068 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "frame": "",
+      "room": "map:98703",
+      "size": [
+        1.0,
+        0.5
+      ],
+      "was": [
+        459.0,
+        -144.0,
+        0.0
+      ]
+    }
+  ],
+  "spaces": {
+    "space:map:107089": {
+      "display": "instance",
+      "evidence": "arrow census A001 (2026-10-10): 14 rooms drawn on their own, entered through 7 door(s); the arrows become crossings (cuts) [arrow:A001, instance; removes 7 arrows (107065 down->107089, 107121 down->107122, 107122 up->107121, 107212 up->108050, 108048 up->108052, 108050 down->107212, 108052 down->108048); undo: take the lines tagged arrow:A001 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:107089",
+        "map:107094",
+        "map:107107",
+        "map:107120",
+        "map:107121",
+        "map:108045",
+        "map:108046",
+        "map:108047",
+        "map:108048",
+        "map:108049",
+        "map:108050",
+        "map:108051",
+        "map:108064",
+        "map:108065"
+      ],
+      "front": "map:107065 down"
+    },
+    "space:map:18806": {
+      "display": "instance",
+      "evidence": "arrow census A006 (2026-10-10): 16 rooms drawn on their own, entered through 6 door(s); the arrows become crossings (cuts) [arrow:A006, instance; removes 6 arrows (18265 west->18816, 18274 east->18815, 18815 west->18274, 18816 east->18265, 18816 north->18273, 18816 south->18275); undo: take the lines tagged arrow:A006 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:18806",
+        "map:18807",
+        "map:18808",
+        "map:18809",
+        "map:18810",
+        "map:18811",
+        "map:18812",
+        "map:18813",
+        "map:18814",
+        "map:18815",
+        "map:18816",
+        "map:18817",
+        "map:18818",
+        "map:18819",
+        "map:18820",
+        "map:18829"
+      ],
+      "front": "map:18265 west"
+    },
+    "space:map:13787": {
+      "display": "miniature",
+      "evidence": "arrow census A015 (2026-10-10): 3 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A015, slot miniature; removes 4 arrows (13774 north->13788, 13784 south->13789, 13788 south->13774, 13789 north->13784); undo: take the lines tagged arrow:A015 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:13787",
+        "map:13788",
+        "map:13789"
+      ],
+      "front": "map:13774 north"
+    },
+    "space:a-space-in-dunland-2": {
+      "display": "miniature",
+      "evidence": "arrow census A017 (2026-10-10): 5 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A017, slot miniature; removes 4 arrows (14018 north->14142, 14076 south->14143, 14142 south->14018, 14143 north->14076); undo: take the lines tagged arrow:A017 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:14139",
+        "map:14140",
+        "map:14141",
+        "map:14142",
+        "map:14143"
+      ],
+      "front": "map:14018 north"
+    },
+    "space:map:13762": {
+      "display": "miniature",
+      "evidence": "arrow census A018 (2026-10-10): 8 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A018, slot miniature; removes 4 arrows (13696 west->13767, 13716 east->13769, 13767 east->13696, 13769 west->13716); undo: take the lines tagged arrow:A018 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:13762",
+        "map:13763",
+        "map:13764",
+        "map:13765",
+        "map:13767",
+        "map:13768",
+        "map:13769",
+        "map:112549"
+      ],
+      "front": "map:13696 west"
+    },
+    "space:a-space-in-the-wild-1": {
+      "display": "instance",
+      "evidence": "arrow census A023 (2026-10-10): 12 rooms drawn on their own, entered through 3 door(s); the arrows become crossings (cuts) [arrow:A023, instance; removes 3 arrows (108052 up->108066, 108066 down->108052, 108075 west->109194); undo: take the lines tagged arrow:A023 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:108066",
+        "map:108067",
+        "map:108068",
+        "map:108069",
+        "map:108073",
+        "map:108074",
+        "map:108075",
+        "map:108076",
+        "map:108077",
+        "map:108078",
+        "map:108079",
+        "map:108080"
+      ],
+      "front": "map:108052 up"
+    },
+    "space:map:107867": {
+      "display": "miniature",
+      "evidence": "arrow census A069 (2026-10-10): 2 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A069, slot miniature; removes 2 arrows (108827 east->108861, 108861 west->108827); undo: take the lines tagged arrow:A069 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:107867",
+        "map:108861"
+      ],
+      "front": "map:108827 east"
+    },
+    "space:map:8584": {
+      "display": "miniature",
+      "evidence": "arrow census A071 (2026-10-10): 7 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A071, slot miniature; removes 2 arrows (8659 east->8660, 8660 west->8659); undo: take the lines tagged arrow:A071 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:8584",
+        "map:8585",
+        "map:8593",
+        "map:8597",
+        "map:8598",
+        "map:8600",
+        "map:8660"
+      ],
+      "front": "map:8659 east"
+    },
+    "space:map:108016": {
+      "display": "miniature",
+      "evidence": "arrow census A075 (2026-10-10): 30 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A075, slot miniature; removes 2 arrows (107530 up->108016, 108016 down->107530); undo: take the lines tagged arrow:A075 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:108016",
+        "map:108017",
+        "map:108018",
+        "map:108019",
+        "map:108020",
+        "map:108021",
+        "map:108022",
+        "map:108023",
+        "map:108024",
+        "map:108025",
+        "map:108026",
+        "map:108027",
+        "map:108028",
+        "map:108029",
+        "map:108035",
+        "map:108036",
+        "map:108037",
+        "map:109181",
+        "map:109182",
+        "map:109183",
+        "map:109190",
+        "map:109191",
+        "map:109192",
+        "map:109263",
+        "map:109264",
+        "map:109265",
+        "map:109266",
+        "map:112324",
+        "map:112325",
+        "map:119825"
+      ],
+      "front": "map:107530 up"
+    },
+    "space:map:113427": {
+      "display": "instance",
+      "evidence": "arrow census A080 (2026-10-10): 20 rooms drawn on their own, entered through 2 door(s); the arrows become crossings (cuts) [arrow:A080, instance; removes 4 arrows (113427 south->113440, 113427 west->14455, 113433 north->14466, 113440 north->113427); undo: take the lines tagged arrow:A080 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:113427",
+        "map:113428",
+        "map:113429",
+        "map:113430",
+        "map:113431",
+        "map:113432",
+        "map:113433",
+        "map:113434",
+        "map:113435",
+        "map:113436",
+        "map:113437",
+        "map:113440",
+        "map:113441",
+        "map:113445",
+        "map:113446",
+        "map:113449",
+        "map:113450",
+        "map:113451",
+        "map:113452",
+        "map:113453"
+      ],
+      "front": "map:14455 east"
+    },
+    "space:map:119310": {
+      "display": "miniature",
+      "evidence": "arrow census A089 (2026-10-10): 13 rooms drawn as a miniature in 1 free cell(s) between their world neighbours [arrow:A089, slot miniature; removes 1 arrows (119323 down->119099); undo: take the lines tagged arrow:A089 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json]",
+      "rooms": [
+        "map:119310",
+        "map:119311",
+        "map:119312",
+        "map:119313",
+        "map:119314",
+        "map:119315",
+        "map:119316",
+        "map:119317",
+        "map:119318",
+        "map:119323",
+        "map:119324",
+        "map:119325",
+        "map:119326"
+      ],
+      "front": "map:119099 up"
+    }
+  },
+  "watch": []
+}

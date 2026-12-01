@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Pair of plain straight-legged work trousers laid flat, front view, plain background. Heavy woven wool cloth with narrow vertical stripes of grey-brown and dull cream, simple gathered waistband with a cord tie, tight close stitching along the seams, sturdy plain hems. Clean and new, matte cloth.",
+   "category": "clothing",
+   "colours": [
+    "grey-brown",
+    "dull cream stripes"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours and direction of the stripes are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "These trousers are designed for durability. They are mostly worn by farmers and their ilk to protect against stains from soil and mud. They are also moderately moisture repellent because of the tight stitching.",
+    "identify": "clothing",
+    "key": "pair of striped trousers",
+    "keywords": [
+     "trousers",
+     "striped"
+    ],
+    "names": [
+     "a pair of striped trousers"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "Plain straight-legged farmer's work trousers of heavy woven cloth with a simple gathered waistband. The cloth is woven with narrow vertical stripes, and the seams are sewn with tight, close stitching. They are new and clean.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df93f5d158c0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a pair of striped trousers",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "These are durable farmer's trousers, and the name gives the striped pattern; the colours are a guess kept earthy. No stock kit covers clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-striped-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of striped trousers"
+ }
+}

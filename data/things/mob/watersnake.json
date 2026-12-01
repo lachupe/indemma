@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "Slender grey water snake, about 1.5 metres long, body in a long S-curve, dull slate-grey scales with faint dark olive mottling, pale grey belly, narrow head, side view, plain background. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite",
+    "slither"
+   ],
+   "colours": [
+    "slate grey",
+    "pale grey belly",
+    "dark olive mottling"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "watersnake",
+    "names": [
+     "A watersnake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A grey snake slides along the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Moria",
+     "the Northern Anduin Vale",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A slender grey water-snake about a metre and a half long, with dull scales, a pale belly and a narrow head. It swims in long S-curves along the water's surface.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/moria.md",
+       "git_blob": "3bc5c424e7586a0442c855b0525e313b07ba7f83",
+       "sha": "923c473136e6"
+      },
+      "painting": {
+       "file": "areas/moria.jpg",
+       "words_sha": "12a23408a7c7"
+      },
+      "zone": "Moria"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "fc7d935e2fe6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0025",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey snake slides along the water.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives a grey snake sliding along the water, and today the client has only a placeholder silhouette, so it needs a new beast model made through Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:watersnake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "watersnake"
+ }
+}

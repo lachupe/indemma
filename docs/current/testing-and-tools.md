@@ -1,0 +1,324 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Testing and tools
+
+How Indemma is checked: the headless smoke tests and their base, the tiers, how a change's tests are picked, the
+quick gate a session runs before handing over, the background verifier, landing, the result cache, and the
+measuring tools: captures, probes, the map report and the audits. Code structure is in [architecture.md](architecture.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `tests/*_smoke.gd` | Headless Godot tests, one script each, all `extends "res://tests/test_support.gd"` |
+| `tests/test_support.gd` | The tests' base: verdict, watchdog, waits, timing checks, the live-overlay guard |
+| `tests/tiers.txt` | Each test's tier and run words (`serial`, `idle`, `own`, `timeout=`) |
+| `tests/leaks.txt` | Per-test allowance of objects alive at exit (default 50) |
+| `tests/map_source.gd` | The map and the overlay a map test uses: shipped layers or a `tests/fixtures/` overlay |
+| `tests/run_all.sh` | Runs tests through the slots and the result cache; writes logs and `results.txt` |
+| `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
+| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` lists those run only by name |
+| `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
+| `map.conf` | The default map: the store's current map, else `adra.xml` beside the main checkout; `MUME_MAP` overrides |
+| `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
+| `tools/quick_gate.sh` | What a session runs before handing a branch over |
+| `tools/pick_tests.py` | The tests a set of changed files needs |
+| `tools/pick_tests.py --covers=src/x.gd` / `--index` | The smokes that exercise a file (recorded opens, else static graph); `--index [--out=PATH]` prints the tests index (generated on demand, not committed; `--index --durations` prints tier and last seconds). `tools/test_cache.py --slowest=N` lists the slowest tests |
+| `tools/test_cache.py` | The shared pass cache |
+| `tools/verifier.sh` | The background loop that verifies each new head of main |
+| `tools/land.sh`, `tools/claim.sh` | Landing on main (the integrator's), and advisory file claims |
+| `tools/worktree_setup.sh` | Readies a worktree: import cache, town pack link, store files, native libraries |
+| `tools/project_audit.py` | Read-only inventory: line counts, duplicates, tiers, broken Markdown links |
+| `tools/task_index.py` | The task records' list, show, new, rebuild and check |
+| `tools/map_report.gd`, `src/runtime/map/map_measures.gd` | The map report |
+| `tools/capture_console.gd`, `tools/verify_capture.sh`, `tools/batch_captures.sh`, `tools/capture_diff.py` | Off-screen pictures and their comparison |
+| `tools/land_signatures.gd`, `tools/room_signatures.gd` | Before/after equivalence checks of a layout or a build |
+| `tools/*_probe.gd`, `tools/perf_probe.gd` | Headless measurements, one line per measure |
+| `tools/*_capture.gd`, `tools/*_report.gd`, `tools/height_audit.py` | Area-specific pictures, reports and audits |
+
+## Smoke tests and test_support
+
+A test is a `SceneTree` script run headless:
+`./run.sh --headless --script tests/NAME_smoke.gd [-- --map=PATH]`. A map test has no default map in its own
+arguments: `tests/run_all.sh` passes `map.conf`'s.
+
+`tests/test_support.gd` decides the verdict at `_finalize()`, so a later `quit(0)` cannot undo a failure. A test
+fails when any of these holds:
+1. `failed` is set (by `check()`) or `failures` is non-empty;
+2. a SCRIPT ERROR was logged while it ran (a failed `assert()`, a script that does not parse);
+3. no check ran (`checks_run` is 0); a test with nothing to check on purpose calls `skip(reason)`;
+4. an `await_until()` ran out, or the watchdog's deadline passed (a little under run.sh's `INDEMMA_TIMEOUT`);
+5. the explorer under the root holds an overlay read from the live `data/world_overlay.json` (`_live_overlay_held()`).
+
+A plain `push_error` does not fail a test. A test ends with `end_test(code)`, not `quit()`, so the shared runner can
+go on to the next. Other helpers: `await_frames_until()`, `timing_check()` (skips with "SKIPPED: machine busy"
+under load), `fast_rooms_off()`, `test_path()`. `tests/overlay_source_smoke.gd` (fast) fails any test that names the
+live overlay.
+
+## Tiers
+
+`tests/tiers.txt`: one line per test, `name tier [words]`. An unlisted test is `map`.
+
+| Tier | What | Run by |
+|---|---|---|
+| `fast` | No map, seconds each; most share Godots | the verifier at every head; `--tier=fast` |
+| `map` | Needs the map | the verifier (picked within a budget, or whole) |
+| `capture` | Draws off screen under xvfb | on demand, `--tier=capture` |
+| `live` | Needs a running MMapper (`session_live_smoke`) | only `--tier=live` |
+| `nightly` | Timing checks and long full runs | `--tier=nightly --no-cache`, once a day on an idle machine |
+| `parked` | Kept, run only by name | by name |
+
+Words after the tier: `serial` (alone, after the others), `idle` (alone, once the load is at most `INDEMMA_IDLE_LOAD`
+and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECONDS`. A line
+`name_smoke@variant TIER [serial] [xvfb] [engine args] [-- test args]` is another run of the same script.
+
+## run.sh and run_all.sh
+
+- `./run.sh --quiet ...` writes the whole engine log to `INDEMMA_QUIET_LOGS` (default under `${TMPDIR:-/tmp}`) and
+  shows only test_support's verdict, FAILED CHECK and SKIPPED lines and the log's path. On failure it also shows up
+  to 8 SCRIPT ERROR/ERROR lines. The exit code is the engine's.
+- Test runs get their own `user://`; the game's is never touched. A test run with a stale class cache re-imports
+  under an exclusive slot.
+- `tests/run_all.sh [--tier=T] [--jobs=N] [--out=DIR] [--no-cache] [--coarse] [--first=a,b] [--cold]
+  [--record-deps] [--no-shared] [name_smoke ...]`. Without names or a tier it runs everything but live, nightly
+  and parked, plus `python_unittests`. The longest tests start first, by the last run's times
+  (`<git common dir>/test-durations`). Each test is killed after `TEST_TIMEOUT` (600 s) unless its line gives a
+  `timeout=`.
+- Each test's line in `OUT/results.txt` is
+  `name code SECONDSs [TIMEOUT | LEAK n>limit | NOSLOT | UNPAIR n | CACHED] [errors=N] [late=N] [wait=SECONDSs]`.
+  A test that passed but left more objects than `tests/leaks.txt` allows fails with `LEAK`.
+- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments.
+- `--record-deps` runs each test with the engine under strace and keeps what it touched in
+  `<git common dir>/test-deps/NAME.txt`. The verifier records; sessions do not.
+
+## Godot slots and machine settings
+
+Every Godot run (test, tool, probe, import) goes through `tools/godot_slot.sh`, which `run_all.sh` uses per test.
+1. One limit for the machine: `GODOT_SLOTS` in `<git common dir>/machine.conf` (2 when unset). `GODOT_SLOTS` in the
+   environment may only lower it for one caller. `tools/godot_slot.sh --limit` prints the limit in force.
+2. First come, first served, by tickets under `godot-slots/queue/`. With `GODOT_SLOT_YIELD=1` (the verifier) a waiter
+   lets every ordinary waiter go first.
+3. Staggered starts: `STAGGER` (machine.conf, or the environment of one caller) holds the seconds between two starts.
+   Missing or 0 means no wait. The helpers the scripts share (`ready_or_stop`, `proc_start`, `godot_count`, `conf_get`,
+   `engine_path`) are in `tools/lib/machine.sh`, sourced; nothing starts Godot without a slot
+   (`tools/headless_gpu_run.sh` exits 75 unless `tools/godot_slot.sh` holds one).
+4. Gates: thermal zones (`GODOT_SLOT_HOT_C`, `GODOT_SLOT_SEN_C`), load (`GODOT_SLOT_LOAD`), free memory
+   (`GODOT_SLOT_MEM_GB`), and the `performance` power profile (limit 1).
+5. `--exclusive` holds every slot (imports). Headless commands run on the slower cores. Each command gets a timeout
+   (`GODOT_SLOT_TIMEOUT`, 900 s) and low priority. Exit 124 means timed out; 75 means no slot within
+   `GODOT_SLOT_WAIT`.
+6. Each command adds a line to `godot-slots/runs.log`.
+
+The verifier's settings for a machine are in `<git common dir>/verifier/config` (see below). These files live in the
+shared git directory, not in the repository.
+
+## Picking tests
+
+`tools/pick_tests.py [--base=REV] [--files=a,b] [--explain] [--format=names|land] [--map-budget=SECONDS]` maps
+changed files to tests:
+- text (docs, `.md`, pictures, `.import`, `.uid`): none;
+- the test machinery (`test_support`, the runners, `tiers.txt`, `run.sh`, `project.godot` ...): every fast test;
+- a changed test: that test;
+- code (`.gd`, shaders, scenes, `.tres`): the fast tests within a few steps in the code graph (preload, load,
+  `extends`, `class_name`, `#include`, `ext_resource`), and the nearest tests reaching it;
+- data: the tests that opened it (`test-deps`), else those whose code names it or its folder.
+
+The map-tier tests reached are printed after `# suggested (map tier): `. `--map-budget` keeps the nearest that fit, and
+the rest go after `# left to the nightly run: `. `--always` prints the fixed pair `architecture_smoke` and
+`overlay_source_smoke`. `--python-modules --files-from=FILE` prints the Python test modules a change needs: a changed
+`tests/test_<tool>.py`, the modules naming a changed tool, and those whose `# guards:` line matches.
+
+## The quick gate
+
+`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [name_smoke ...]` is all a session runs before handing
+over. It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
+1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
+   still not ready, it exits 75 with `NOT READY (not a test failure)`.
+2. Every changed `*.json` parses.
+3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
+4. No untracked `*.uid`.
+5. The Python modules `pick_tests.py --python-modules` names run beside the Godot.
+6. One `tests/run_all.sh --jobs=1` runs:
+   - `scripts_compile_smoke` when a `.gd` or `project.godot` changed;
+   - the changed `tests/*_smoke.gd`, except nightly ones unless named;
+   - the ALWAYS pair when a `.gd`, a data/tests JSON or `project.godot` changed;
+   - the tests named on the command line.
+
+   Results come through the cache.
+7. **Failure lines (T1).** For each test that failed, leaked, timed out or left unpaired geometry, up to 8 lines of
+   `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
+   `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
+
+The last line is `quick_gate: PASSED|NO SLOT|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
+or not ready (run again; not a failure), 5 usage. The broad tiers are the verifier's, not the gate's.
+`tests/test_quick_gate.py` and `tests/test_gate_syntax.py` check the gate without Godot.
+
+## The verifier
+
+`tools/verifier.sh` is one loop per machine (`--once`, `--status`, `--stop`). It watches `origin/main` and verifies
+each new head in its own worktree, `.claude/worktrees/verifier`.
+1. It runs the fast tier with `python_unittests`.
+2. It runs the map tier. With `map=budget`, that is the picked tests within `map_budget` seconds plus every test still
+   red. With `map=whole`, it is every non-serial map test.
+3. It runs the serial tests, with their tier (`serial=with`) or when idle (`serial=idle`).
+4. It records dependency lists for tests that really ran, within `record_budget`.
+5. It runs the nightly tier once a day from `nightly_hour`, on an idle machine.
+
+The verdict always says what ran: `GREEN`, `PARTIAL` (nothing red, some tests left out) or `RED`, with counts. A red
+test is rerun at the head (green again means flaky), then at the last verified head. If it is red there too it was red
+before; otherwise the verifier bisects the landings and writes `verifier/reports/<time>-<test>.md`. A red test keeps a
+file `verifier/red/<test>` until it is green. The verifier never lands, reverts or edits the repository.
+
+Settings live in `<git common dir>/verifier/config` as `key = value` lines: `jobs`, `map`, `map_budget`, `serial`,
+`serial_every`, `reserve`, `stagger`, `groups`, `record_budget`, `bisects`, `poll`, `nightly_hour`, `nightly_load`. A
+command-line option overrides the matching `VERIFIER_<KEY>` variable, which overrides the file.
+
+## Landing and claims
+
+`tools/land.sh --session="NAME" [--gate | --no-tests | --tests=... | --full | --all-fast] [--dry-run | --show-tests]`
+is the integrator's way onto main.
+- It waits for `.git/landing-queue.lock`, merges `origin/main` and runs the tests outside the push lock. It then takes
+  `.git/landing-lock`, checks main has not moved, and pushes fast-forward only. If main moved it repeats, at most
+  three rounds, unless only text or files the branch does not touch moved it.
+- `--gate` runs the quick gate on the merge result. `--no-tests` is for a branch, or a merged batch, whose gate already
+  passed on what is being landed.
+- A lock left by a dead land.sh is moved aside. A hand-made lock is never removed.
+- Each landing adds a line to `.git/landing.log`.
+- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage, 75 not ready.
+
+`tools/claim.sh --session=NAME <paths>`, `--release`, `--list`, `--check`. Claims live in `<git common dir>/claims/`.
+They inform and do not lock; land.sh names a clash.
+
+## The result cache
+
+`tools/test_cache.py` (`lookup`, `store`, `explain NAME`, `kinds`) is asked by run_all.sh before a test runs. Passes
+are stored afterwards in `<git common dir>/test-results/<key>`, shared by every worktree. Only passes are stored,
+and results older than 30 days are dropped.
+- **Fine key**, for a test with a trusted recorded list: its tiers and leaks lines, the map, the engine, the global
+  files, and the state now of every file, folder and path it touched. A list is trusted only while nothing it names
+  has changed since it was sealed.
+- **Coarse key**, for any other test: the blob hashes of every tracked file under `src/`, `scenes/`, `data/`,
+  `assets/`, `tools/`, `tests/`, plus `project.godot`, `run.sh`, `map.conf` and `export_presets.cfg`. A dirty tree is
+  hashed from disk.
+- Never cached: serial and idle tests, the capture, live and nightly tiers, variants, `--cold` runs.
+- `--no-cache` (or `TEST_CACHE=0`) runs everything and stores again. `--coarse` (or `TEST_CACHE_COARSE=1`) uses the
+  coarse key only.
+
+## Worktrees and store packs
+
+Before a worktree's first Godot run: `tools/worktree_setup.sh`. Run it again any time; it fills only what is missing.
+- It brings the main checkout's `.godot` import cache.
+- It links the gitignored town pack at `assets/emaceart`, only where nothing is there yet.
+- It runs `tools/store.sh pull --local` for the store files that `data/store.json` names: models and pictures as
+  hard links, the bake's `data/world` files as copies.
+- It runs `tools/native_libs.py` for `native/bin`.
+
+`--check` exits 0 when ready and 3 otherwise, with one line saying what is missing. A tool that rewrites a linked
+file in a worktree must write a new file and rename it over the old one. Store layout and packs:
+[setup.md](../setup.md), "The shared store" and "The packs". `tools/store_paths.py` resolves the store's paths.
+
+## Equivalence checks
+
+A landing that claims "no change of behaviour" cites a before/after check.
+- `tools/room_signatures.gd`, read by `segments_smoke --against=FILE`, signs what a sample of rooms builds on its
+  sides: walls, openings, doors. It loads without the land, so it cannot see a land-aware change.
+- `tools/land_signatures.gd` loads the map as the game does, keeps the surface, and refuses to run without land.
+  For each drawn room it records `eases()`, hashes of `land_edge()` and `land_spans()`, and for built rooms
+  (a seeded 400, or all with `--build`) the sides' steps, the boxes and the room signature. Run
+  `./run.sh --headless --script tools/land_signatures.gd -- --map=MAP --out=BEFORE [--build] [--level=all]`, then
+  the same with `--out=AFTER --against=BEFORE`. It exits 1 and names each room that differs.
+  `tests/land_signatures_smoke.gd` (map) keeps it from going vacuous.
+- `LayoutPipeline.fingerprint()` names a whole layout; `tests/layout_pipeline_smoke.gd` compares them.
+- None of these sees a picture: shader and mesh looks need captures.
+
+## The map report
+
+`./run.sh --headless --script tools/map_report.gd -- --map=PATH [--overlay=PATH ...] [--area=NAME ...] [--json]
+[--summary] [--out=PATH]` measures what the laid-out geometry still gets wrong, per area and in total, without
+drawing. It loads through `LayoutPipeline.load()` and `commit()`, land included. With no `--overlay` it uses the
+shipped layers alone; `--area` matches area tags ignoring case and a leading "the". It exits 0 whatever it counts, and
+1 only when it cannot read its input. `src/runtime/map/map_measures.gd` (`MapMeasures.measure(catalogue, layout, overlay,
+areas)`) changes nothing; `tools/geo.gd verify` runs the same measures.
+
+The counts (`MapReport.COUNTS`, in `totals` and `by_area`):
+- `jumps`: exits to a room in the same frame but not where a step could reach (one-way and special counted apart);
+- `unstackable_*`: storeys a space kept where MMapper drew them, with the layout's reason;
+- `far_rooms`: rooms joined to rooms of their frame, none of which stands beside them;
+- `split_places`: one place name shared by several spaces of an area;
+- `holes`, `vacated`: world cells left empty by a room, a footprint or a move;
+- `claimed_twice*`: cells claimed by two rooms, a room under a footprint, or two footprints;
+- `stale`, `base_moved`, `dead`: hand positions not applied or no longer matching the map;
+- `spaces`, `instance_candidates`: spaces by kind and rule, and miniatures big enough to be instances;
+- `unclaimed_strips`: CITY sides facing empty space inside a partly occupied cell.
+
+Layout warnings are listed word for word. `tests/map_report_smoke.gd` (map) checks the tool.
+
+## Captures, probes and audits
+
+Nothing opens on the user's screen without asking. An off-screen capture runs under a virtual display, must be
+requested, and is named as off-screen in the report.
+- `tools/capture_console.gd` (FEAT.355): one boot takes a script of `#` commands, so one run makes many pictures:
+  `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
+  tools/capture_console.gd -- --map=MAP --out=DIR --capture-script=FILE` (or `--capture-inbox=DIR`, a live queue).
+  A line `#view name:room:eyes|orbit|overview|side|outside|up|prop|look:...` is one picture; set-ups are `#hour`,
+  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`; diagnostics `#hide`, `#dial`, `#fine`,
+  `#accent`, `#stats` (draw calls, frame time, memory) and `#dump sides|near` (tools/lib/capture_looks.gd). Every
+  command is listed at the top of tools/lib/capture_console.gd. `tools/verify_capture.sh VIEWS OUT` runs a view list on
+  the GPU. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script` for the Compatibility
+  look. The HUD and the prop tooltip are hidden.
+- `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
+  `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
+- Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
+  changes it). Under it the console pins the clock at each `#shot`:
+  - no step smoothing;
+  - the camera snapped onto its target;
+  - the shot on a multiple of 240 frames, with shader `TIME` wrapping at that period;
+  - the light settled and applied.
+  Two runs of one view then differ in 0.1-0.6 % of pixels over 8 (water 0.12, land 0.16, town 0.6 on arch). Before,
+  they differed by 3.6 % on water, from moving water. A before/after check is
+  `tools/capture_diff.py BEFORE AFTER --tolerance=1`, with no second run of main for the noise. Each shot waits up to
+  8 s of game time for its frame. Any other picture run (`tools/*_capture.gd`) needs the same flag before `--script`;
+  the console warns when it is missing.
+- Area tools: `tools/*_capture.gd` (HUD, horizon, sky, relief, room card ...), `tools/*_report.gd` (faces, far ways,
+  path rules, models, upper storeys), `tools/*_probe.gd` (timings; `perf_probe.gd` prints one `PERF` line per
+  measure), `tools/height_audit.py`, `tools/cold_report.py` (after `run_all.sh --cold`).
+- `tools/capture_review.py` reads the game's live-capture records (Game > Capture) against the capture wishlist.
+
+### Visual checks
+
+The headless tests check facts. How the map should look is judged by eye, in the game or on captures. Turn a fault a
+test can see into a smoke-test check of its area. The standing checks, by area (full wording and views:
+`git show docs-archive-d6:docs/visual-checks.md`):
+- **A** villages and miniatures: one place, walk in through doors, openings wide enough, no grey blocks, nothing
+  flickers;
+- **B** bridges and water: the underpass at river level, water does not climb, rivers flow one way;
+- **C** caves, rock and hills: rock with a mouth facing the way in, hills are ground, rooms up a tree;
+- **D** buildings: hobbit holes in the Shire only, doors are what they are named, lids above walls, Bree walled;
+- **E** ground, light and sky: **E1** no grid lines or straight seams in the ground, muted palette, zooming out never
+  darkens, a sky above, hedgerows not trimmed lines;
+- **F** exits and marks: deathtraps not drawn, climbs marked, discovery hides the undiscovered, **F8** roads always
+  connect and wander;
+- **G** figures and camera: everyone in view, no name over the player, the Alt ghost;
+- **H** minimap and panel (in game only);
+- **I** rooms as rectangles: **I1** a miniature meets the world's rooms with one wall, every building side without a
+  way out closed, the anchor's side facing an empty footprint open; **I2** small rooms' edges and the land's corners;
+  **I3** an instance's surround; **I4** rooms that look out; **I5** in first person in a small room the ceiling is at
+  the room's height and no larger than the room; **I6** no new tooltips in play.
+
+Checks waiting for the user's eye are task records (`tools/task_index.py list --status=needs-verification`), not
+doc text.
+
+## Project audit and task index
+
+- `python3 tools/project_audit.py [--json] [--top=N]` is read-only. It reports tracked line counts, whole-file
+  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` is skipped).
+  `python3 -m unittest tests.test_project_audit` keeps the docs' links valid.
+- `python3 tools/task_index.py list|show ID|new --kind=K --title=T|rebuild|check`: task records live in
+  `docs/tasks/backlog/`. After editing one, run `rebuild` to regenerate `TODO.md` and the indexes.
+
+## History
+
+`git show docs-archive-d6:docs/visual-checks.md`, `git show docs-archive-d6:docs/map-report.md`,
+`git show docs-archive-d6:docs/revision.md`, `git show docs-archive-d6:docs/guide/development.md`.

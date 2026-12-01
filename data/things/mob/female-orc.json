@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A squat broad female creature with swart grey-green skin, coarse black hair tied back, glaring face, grimy brown leather jerkin, ragged dark wool skirt, crude iron arm-rings, short knife in hand, full body, neutral A-pose, plain background.",
+   "build": "stocky",
+   "carries": [
+    "short crude knife"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-green",
+    "grimy leather brown",
+    "soot black",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.45,
+   "input": {
+    "key": "female orc",
+    "names": [
+     "A female orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A female orc stands glaring at you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Ettenmoors",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A squat swart orc-woman, broad and crooked, with coarse black hair tied back and a hard, glaring face. She wears a grimy leather jerkin, a ragged wool skirt and crude iron arm-rings, and holds a short knife. Her bearing is hostile.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f1b936bfc18f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A female orc stands glaring at you.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The client has only male orc bodies, so a female orc needs a new rigged biped. The room shows her glaring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:female-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "female orc"
+ }
+}

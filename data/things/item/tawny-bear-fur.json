@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large bear skin worn as a cloak, shown upright from the side on a plain background. Thick shaggy fur, light brown at the roots shading to sandy and pale golden tips. Uneven edges with paw flaps, plain tan leather underside.",
+   "category": "cloak",
+   "colours": [
+    "light brown",
+    "sand",
+    "pale gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the head is kept on the skin, so it is left off."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "one stone and five pounds"
+    },
+    "description": "Warm but light, this fur appears to be a skin of a large, tawny bear. Its hairs are thick and light brown at the roots, sand-coloured in the middle and thin, light golden at the ends. The former owner of this fur must have been able to easily blend with the ground and trees in sunlit forests.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "tawny bear fur",
+    "keywords": [
+     "fur",
+     "tawny",
+     "golden-brown",
+     "bear"
+    ],
+    "names": [
+     "a tawny bear fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 836
+   },
+   "kit": "",
+   "look": "The whole skin of a large bear, worn over the shoulders as a cloak and hanging down the back. The fur is thick: light brown at the roots, sandy in the middle and pale gold at the tips. The edges are left uneven where the paws and neck were, and the inner hide is plain tanned leather.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f74f38b135f9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "light brown at the roots, sand-coloured in the middle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.8,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description gives the bear skin and its three-toned hair exactly. It is worn about the body, so it is shown draped like a cloak."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tawny-bear-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tawny bear fur"
+ }
+}

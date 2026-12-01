@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of close-fitting chain mail leggings made of fine small bright pale grey metal rings, from waist to ankle, with a plain dark brown leather waistband, laid flat, front view, plain background.",
+   "category": "armour",
+   "colours": [
+    "bright pale grey",
+    "silver grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not name the metal or its maker; the elven make is a guess drawn from the matching silver set."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Although very light, the leggings are made with a surprisingly strong metal. They don't restrict movement in any way while worn.",
+    "key": "shining pair of chain mail leggings",
+    "keywords": [
+     "leggings",
+     "pants",
+     "chain",
+     "shining"
+    ],
+    "names": [
+     "a shining pair of chain mail leggings"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of close-fitting leggings of fine riveted mail running from waist to ankle, with a plain leather waistband. The rings are small and evenly linked, and the metal is bright, pale and clean. The finish is light and well-made, with no plates.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9aeac7c0e481",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Although very light, the leggings are made with a surprisingly strong metal",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes very light leggings of a surprisingly strong metal, and the name says shining chain mail. It belongs to a set of light, shining pieces that points to fine, likely elven, work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shining-pair-of-chain-mail-leggings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shining pair of chain mail leggings"
+ }
+}

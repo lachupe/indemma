@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "anton-s-green-tower-4394113",
+ "space": "space:anton-s-green-tower",
+ "bundle_hash": "0e57dcde1370",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A round three-storey green stone tower standing just north of the Road to the Grey Havens near Michel Delving. A door from the road opens into a big round ground-floor room; a spiral staircase climbs to a comfortable sitting room with four windows and on to the top room with a bed, where a humble man keeps travellers' things.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:9972582",
+   "name": "Anton's Green Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a big round room with green walls"
+  },
+  {
+   "key": "mume:10134237",
+   "name": "Inside the Green Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the round tower with green stone walls"
+  },
+  {
+   "key": "mume:6796642",
+   "name": "Top of Anton's Green Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "walls and floor is made out of stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9972582",
+   "exit": "up",
+   "to": "mume:10134237",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "spiral staircase leads upwards in the tower"
+  },
+  {
+   "from": "mume:10134237",
+   "exit": "up",
+   "to": "mume:6796642",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A spiral staircase continues"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A spiral staircase continues",
+   "wind its way downward in the tower",
+   "You are at the highest point in the tower."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9972582",
+   "exit": "south",
+   "to": "Road to the Grey Havens",
+   "what": "the tower's door onto the road, just off it to the north"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws the three storeys one cell apart running north (132,-86 to 132,-84) at one level; the text's spiral staircase stacks them, so the drawing should put them over one another on the ground-floor cell.",
+  "The ground floor's walls are only called green; that they are stone like the floors above is inferred from the upper rooms and should be kept consistent in the drawing.",
+  "All three rooms are flagged DARK though their text has windows letting in light by day; check whether the light flag was taken at night before using it for the interior lighting.",
+  "No storey height is given beyond a high ceiling on the ground and top floors; the tower's height is left to the drawing."
+ ]
+}

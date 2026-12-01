@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plain glass bottle with a rounded body and a short narrow neck, a dark wooden stopper, half full of thick amber oil, faint pale green tint to the glass, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "pale green glass",
+    "amber",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text names neither the bottle's material nor its stopper; glass and wood are assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This small bottle contains a heavy-scented oil, used for anointing people or massaging.",
+    "flags": [
+     "96 water"
+    ],
+    "identify": "drink container",
+    "key": "tincture",
+    "keywords": [
+     "tincture",
+     "oil"
+    ],
+    "names": [
+     "a tincture"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small bottle with a rounded body and a short narrow neck, closed with a stopper. Through the glass a heavy amber oil can be seen. It is plain and somewhat handled.",
+   "material": [
+    "glass",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6d235d0b2cd0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small bottle contains a heavy-scented oil",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a small bottle of heavy-scented oil. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tincture",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tincture"
+ }
+}

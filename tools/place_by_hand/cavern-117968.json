@@ -1,0 +1,30 @@
+{
+ "name": "cavern-117968",
+ "who": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\"",
+ "rooms": [
+  {
+   "room": "map:117968",
+   "frame": "space:subterranean-torrent",
+   "at": [
+    203.0,
+    -54.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Vast Cavern grown to 3 x 3 cells: its words: a vast cavern",
+   "size": [
+    3,
+    3
+   ]
+  },
+  {
+   "room": "map:117985",
+   "frame": "space:subterranean-torrent",
+   "at": [
+    205.0,
+    -60.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 117968 Vast Cavern, its direction from every room kept"
+  }
+ ]
+}

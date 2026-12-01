@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "an-underground-beach-15595078",
+ "space": "space:an-underground-beach",
+ "bundle_hash": "ec7e8d562ef3",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A tight crack in the bank of the Sirannon's streambed opens south into a dark cave where still water laps a narrow rocky beach. At the beach's west end the cave widens into a deep cavern running into the mountainside, too large for a light to fill and full of flitting bat-like creatures.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11520537",
+   "name": "An Underground Beach",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The crack to the north is quite a squeeze"
+  },
+  {
+   "key": "mume:6317953",
+   "name": "A Deep Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave ventures deep into the mountainside."
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "in the west end it leads to a deep cavern"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11520537",
+   "exit": "north",
+   "to": "Streambed of the Sirannon",
+   "what": "a narrow crack, a squeeze, out to the river"
+  }
+ ],
+ "doubts": [
+  "The beach room says the crack leads out into the river Sirannon and that still water leads up to the beach, but the streambed outside is nearly dry; the drawing should put a still pool inside the cave and a dry or trickling bed outside, and a second look should check the water's level against the streambed.",
+  "The crack is a DOOR exit but the text describes only a squeeze through rock; draw it as a narrow natural crack, not a built door.",
+  "A Deep Cavern ventures deep into the mountainside, which may mean it falls away as well as running west; its depth is left open and it is drawn at the beach's level."
+ ]
+}

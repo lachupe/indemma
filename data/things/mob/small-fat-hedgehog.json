@@ -1,0 +1,129 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small round fat hedgehog, side view, body covered in long sharp brown spines with cream tips, bare soft grey-brown face, small pointed snout, black bead eyes, short legs, nose low to the ground, low-poly, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sniff",
+    "curl"
+   ],
+   "colours": [
+    "spine brown",
+    "cream tips",
+    "soft grey-brown face",
+    "bead black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "small fat hedgehog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A small creature, with a small pointed nose, snuffles among the leaves and undergrowth. His entire body, except for his\nface, is covered in long sharp spines, and his eyes are like small black beads.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "A small fat hedgehog",
+     "a small fat hedgehog"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A small animal, all covered in spines, snuffles amongst the undergrowth."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, round, fat hedgehog covered in long brown and cream spines everywhere but its face. It has a small pointed snout and eyes like black beads, and it snuffles with its nose low among the leaves.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/midgewaters.md",
+       "git_blob": "a3f5e754bd064fc4dead49f0ace426fb92e9cc2d",
+       "sha": "cdb69216f664"
+      },
+      "painting": {
+       "file": "areas/midgewaters.jpg",
+       "words_sha": "9b49a80290f2"
+      },
+      "zone": "the Midgewaters"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/misty-mountains.md",
+       "git_blob": "6eeaedbf312a329d260ae4d83e69abc34871f1d9",
+       "sha": "726b2a136f0b"
+      },
+      "painting": {
+       "file": "areas/misty-mountains.jpg",
+       "words_sha": "5962e469c01c"
+      },
+      "zone": "the Misty Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8e62e162ebd6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0044",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered in long sharp spines, and his eyes are like small black beads",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes spines, a pointed nose and bead eyes, and the rat model the client uses today has none of these."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-fat-hedgehog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small fat hedgehog"
+ }
+}

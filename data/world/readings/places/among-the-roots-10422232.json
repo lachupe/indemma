@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "among-the-roots-10422232",
+ "space": "space:among-the-roots",
+ "bundle_hash": "74756c0ee315",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A descent under the mellyrn of Lorien. From a vine-covered arbour one climbs down the smooth grey roots of two mellyrn, at first like a ladder, then through a chaotic tangle of ancient roots going deeper and to the east, into a dark hollow washed out by a long-dried underground stream and lit only by phosphorescent fungi, which seems to lie outside time.",
+ "kind": "root hollow",
+ "rooms": [
+  {
+   "key": "fp:b2f5d3d84aab",
+   "name": "Among the Roots",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Leading down into the depths of earth"
+  },
+  {
+   "key": "fp:f197ac164df1",
+   "name": "Dark Hollow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This hollow under the roots of the trees"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:f197ac164df1",
+   "exit": "up",
+   "to": "fp:b2f5d3d84aab",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Descending deeper and to the east"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "Descending deeper and to the east",
+   "This hollow under the roots of the trees"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:b2f5d3d84aab",
+   "exit": "up",
+   "to": "Vine-covered Arbour",
+   "what": "the roots of two mellyrn at the arbour, climbed down like a ladder"
+  }
+ ],
+ "doubts": [
+  "The way from the roots down to the hollow begins as a ladder and goes on 'deeper and to the east' through the roots: read along the ground with the hollow east of the roots, while MMapper's sheet draws the hollow one cell south.",
+  "The way in from the arbour is the ladder-like part of the descent, straight down; the place's own level 0 is already below the arbour.",
+  "The hollow 'seems to lie entirely outside of time': its size is not given, only that it is a cavern washed out by a stream."
+ ]
+}

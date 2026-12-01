@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "An old stooped male farmer standing in A-pose, full body, plain background. Grey hair, short grizzled beard, lined sad face, rough undyed wool tunic tied with cord, patched brown breeches, worn leather shoes, faded green hood on shoulders, plain wooden staff. Low-poly game model, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "plain wooden walking staff"
+   ],
+   "clips": [
+    "sit",
+    "work",
+    "sigh_idle"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "faded moss green",
+    "worn leather tan"
+   ],
+   "culture": "woodmen",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.72,
+   "input": {
+    "key": "sad farmer",
+    "names": [
+     "A sad farmer"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A sad looking old farmer is standing here."
+    ],
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "An old, stooped farmer of the vale's woodmen, grey-haired with a short grizzled beard and a lined, downcast face. He wears a rough undyed wool tunic belted with a cord, patched brown breeches, leather shoes and a worn hood. His shoulders sag and his hands hang empty or rest on a staff.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "04d4ab697394",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sad looking old farmer is standing here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line gives him as a sad, old farmer. Today he wears a Monk stand-in, which does not suit a farmer, so he needs a new plain rural figure in the woodmen's wool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sad-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sad farmer"
+ }
+}

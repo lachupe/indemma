@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "A squat orc warrior captain standing in A-pose, full body, plain background. Crooked back, long arms, sallow grey-green skin, flat face, lank black hair, black iron helmet with cheek guards, rusty iron ring-mail over dark leather, ragged soot-black wool cloak, broad curved sword at the hip, small round shield. Low-poly game model, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "broad curved scimitar",
+    "small round iron-rimmed shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "shout_command",
+    "block"
+   ],
+   "colours": [
+    "dull black iron",
+    "rust brown",
+    "sallow grey-green skin",
+    "soot black wool",
+    "dark hide brown"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "No race or description is given, so Murog could be a Man captain rather than an orc.",
+    "Which fortress is meant is unclear from the zone card."
+   ],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "murog",
+    "names": [
+     "Murog"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "Murog, the Captain of the Fortress, stands here."
+    ],
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A squat, swart orc captain, broader and harder than his troops. He has a crooked back, long arms, a flat face and lank black hair. He wears a black iron helm with cheek-guards, a coat of rusted iron rings over hide, and a dark wool cloak, and carries a broad curved blade. He stands as a commander who expects to be obeyed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "960ac8d2c8ab",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Murog, the Captain of the Fortress, stands here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The game gives no race, but the harsh name and the title 'Captain of the Fortress' point to the commander of an orc hold, like those that held the passes. The Monk model he has now, matched by name, is plainly wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:murog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "murog"
+ }
+}

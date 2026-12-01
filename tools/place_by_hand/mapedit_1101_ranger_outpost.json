@@ -1,0 +1,19 @@
+{
+	"name": "mapedit-1101-ranger-outpost",
+	"who": "the user, 2026-11-01 (mapedit batch 2026-11-01, King Hill house)",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:ranger-outpost": {
+			"name": "Ranger Outpost",
+			"rooms": ["map:2163"],
+			"display": "instance",
+			"family": "house",
+			"icon": "house",
+			"origin": "hand",
+			"front": "map:2164 north",
+			"evidence": "The building one cell east of The King Hill 2162 (Ranger Outpost 2163, an indoor room) drew as a broken house (an oversized roof over wall pieces that do not close); the user, 2026-11-01: make it an instance. Ranger Outpost an instance, house family, entered north from Ranger's Hill 2164 (the front); the world keeps the entrance with a normal-sized house. Its way down into the Temple Ruins instance (MAPEDIT.273) is unchanged. Undo: drop this line (spec mapedit-1101-ranger-outpost)"
+		}
+	},
+	"watch": [2162, 2163, 2164]
+}

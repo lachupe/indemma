@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round thick bronze medallion on a fine bronze chain, laid flat, front view, plain background. The front is carved with an abstract geometric design. The tarnished dull brown bronze has darker recesses.",
+   "category": "jewel",
+   "colours": [
+    "tarnished bronze",
+    "dark brown",
+    "dull greenish brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The carved design is called only 'strange'; an abstract pattern is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Suspended by a fine, yet strong, chain, it is reasonably heavy. The metal is tarnished, and dully reflects any light, adding to it a bronze hue. A strange design has been carved into the front of the medallion, and on the back you can decipher some writings.",
+    "key": "bronze medallion",
+    "keywords": [
+     "medallion",
+     "bronze"
+    ],
+    "names": [
+     "a bronze medallion"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A round, fairly thick bronze disc hung from a fine but strong chain. The front bears a carved design of unclear meaning, and the back has lines of small engraved writing. The bronze is tarnished and dull.",
+   "material": [
+    "bronze"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1a56b90c175d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal is tarnished, and dully reflects any light, adding to it a bronze hue. A strange design has been carved into the front",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.06,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a heavy, tarnished bronze medallion on a fine chain, with a carved design on the front and writing on the back. It is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bronze-medallion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bronze medallion"
+ }
+}

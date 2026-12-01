@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless vest laid flat on a plain background, front view. Fine silk in a checked pattern of deep green and muted gold squares, closed by a row of small dark brown buttons down the front. It has a soft faint sheen and slightly worn seams. Neat and well cut.",
+   "category": "clothing",
+   "colours": [
+    "deep green",
+    "muted gold",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours and the fastening are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "chequered vest",
+    "keywords": [
+     "vest",
+     "chequered"
+    ],
+    "names": [
+     "a chequered vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless vest of fine silk in a chequered pattern, buttoned down the front. It is the dress of a well-to-do wearer, seasoned and slightly worn at the seams.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d7f14751e8c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is fine, expensive silk; the name gives the chequered pattern. The buttons are a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered vest"
+ }
+}

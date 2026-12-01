@@ -1,0 +1,272 @@
+{
+	"name": "mapedit-1114-hollow-ridge",
+	"who": "the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				290,
+				-90,
+				304,
+				-76
+			]
+		},
+		{
+			"frame": "space:a-hollow-ridge",
+			"box": [
+				285,
+				-95,
+				305,
+				-75
+			]
+		},
+		{
+			"frame": "space:the-stoor-village",
+			"box": [
+				285,
+				-95,
+				305,
+				-75
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:5400",
+			"frame": "space:a-hollow-ridge",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): Cave in the Hillside 5400, the top of the stair, on the cave's own level (0), so the stair hangs from it and the solver raises nothing Undo: drop this line (spec mapedit-1114-hollow-ridge)",
+			"at": [
+				296,
+				-81,
+				0
+			]
+		},
+		{
+			"room": "map:5424",
+			"frame": "space:a-hollow-ridge",
+			"fields": {
+				"elevation": -3.0,
+				"climb": {
+					"rise": 3.0,
+					"kind": "stairs",
+					"origin": "hand",
+					"evidence": "MAPEDIT.697 (the user, 2026-11-13, at A Stone Staircase 5424: \"why is there open walls to the west and south? Add all this rooms to the instance up. THis and all rooms down\"); MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5424, the first flight down from Cave in the Hillside 5400 (its way down), beside 5400 one cell west and 3 units under it, so 5400 is up and east; its way up stairs along its flank (\"Carved crudely out of the stone, this staircase descends precipitously\") Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				}
+			},
+			"evidence": "MAPEDIT.697 (the user, 2026-11-13, at A Stone Staircase 5424: \"why is there open walls to the west and south? Add all this rooms to the instance up. THis and all rooms down\"); MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5424, the first flight down from Cave in the Hillside 5400 (its way down), beside 5400 one cell west and 3 units under it, so 5400 is up and east; its way up stairs along its flank (\"Carved crudely out of the stone, this staircase descends precipitously\") Undo: drop this line (spec mapedit-1114-hollow-ridge)",
+			"at": [
+				295,
+				-81,
+				0
+			]
+		},
+		{
+			"room": "map:5425",
+			"frame": "space:a-hollow-ridge",
+			"fields": {
+				"elevation": -6.0,
+				"climb": {
+					"rise": 3.0,
+					"kind": "stairs",
+					"origin": "hand",
+					"evidence": "MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5425, the next flight down, one cell west of 5424 and 3 units under it (5424 up and east) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				}
+			},
+			"evidence": "MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5425, the next flight down, one cell west of 5424 and 3 units under it (5424 up and east) Undo: drop this line (spec mapedit-1114-hollow-ridge)",
+			"at": [
+				294,
+				-81,
+				0
+			]
+		},
+		{
+			"room": "map:5426",
+			"frame": "space:a-hollow-ridge",
+			"fields": {
+				"elevation": -9.0,
+				"climb": {
+					"rise": 3.0,
+					"kind": "stairs",
+					"origin": "hand",
+					"evidence": "MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5426, the bottom of the cliff, one cell west of 5425 and 3 units under it (5425 up and east), 9 under the cave; its hidden west way (\"a massive slab of rock blocking travel to the west\") leads on west into the stoor village's instance (Gate to the Valley 5427) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				}
+			},
+			"evidence": "MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5426, the bottom of the cliff, one cell west of 5425 and 3 units under it (5425 up and east), 9 under the cave; its hidden west way (\"a massive slab of rock blocking travel to the west\") leads on west into the stoor village's instance (Gate to the Valley 5427) Undo: drop this line (spec mapedit-1114-hollow-ridge)",
+			"at": [
+				293,
+				-81,
+				0
+			]
+		},
+		{
+			"room": "map:5406",
+			"frame": "space:a-hollow-ridge",
+			"at": [
+				298,
+				-82,
+				1
+			],
+			"evidence": "MAPEDIT.694 (the user, 2026-11-13, at A Hidden Pool 5406: \"add poll to the instance as well\"): A Hidden Pool 5406, in the cave's instance, straight over A Hollowed-out Ridge 5405 (\"Dipping slightly below the pool\"; 5405's way up), one storey up Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5412",
+			"frame": "",
+			"at": [
+				299,
+				-82,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Rocky Slope 5412, directly west of Rolling Plains 5413 (its way east; 5413: \"To the west, the ground rises to what appears to be an overlook\"); the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5411",
+			"frame": "",
+			"at": [
+				298,
+				-82,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Stony Plateau 5411, west of Rocky Slope 5412; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5410",
+			"frame": "",
+			"at": [
+				297,
+				-82,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Stony Plateau 5410, west of 5411; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5408",
+			"frame": "",
+			"at": [
+				296,
+				-82,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): A Wide Plateau 5408, west of 5410; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5409",
+			"frame": "",
+			"at": [
+				295,
+				-82,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Ledge Overlooking a Settlement 5409, west of A Wide Plateau 5408 (its only way, east); the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		{
+			"room": "map:5407",
+			"frame": "",
+			"at": [
+				296,
+				-81,
+				0
+			],
+			"evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): A Small Levee 5407, the room on to the north of A Wide Plateau 5408 (its way north); its hidden way north into the pool 5406 of the cave's instance; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		}
+	],
+	"spaces": {
+		"space:a-hollow-ridge": {
+			"rooms": [
+				"map:5400",
+				"map:5401",
+				"map:5402",
+				"map:5403",
+				"map:5404",
+				"map:5405",
+				"map:5406",
+				"map:5424",
+				"map:5425",
+				"map:5426"
+			],
+			"display": "instance",
+			"front": "map:5399 south",
+			"portals": {
+				"map:5399 south": {
+					"at": [
+						296.0,
+						-80.375
+					],
+					"size": [
+						0.5,
+						0.25
+					],
+					"evidence": "MAPEDIT.693 (the user, 2026-11-13, at Cave in the Hillside 5400: \"this should be an instance already, including all rooms: E, E N, E E N, E E, E E S\"): the dark cave-mouth stands inside A Rocky Gully 5399 against its south side (\"To the south is a dark cave-mouth\"), not in the cell south of it, which A Small Levee 5407 takes (MAPEDIT.695). Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				},
+				"map:5407 north": {
+					"look": "none",
+					"evidence": "MAPEDIT.694 (the user, 2026-11-13, at A Hidden Pool 5406: \"add poll to the instance as well\"): the levee's way north into the pool is hidden (a hidden door), behind the rocks: no model. Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				}
+			},
+			"evidence": "MAPEDIT.693 (the user, 2026-11-13, at Cave in the Hillside 5400: \"this should be an instance already, including all rooms: E, E N, E E N, E E, E E S\"); MAPEDIT.694 (the user, 2026-11-13, at A Hidden Pool 5406: \"add poll to the instance as well\"); MAPEDIT.697 (the user, 2026-11-13, at A Stone Staircase 5424: \"why is there open walls to the west and south? Add all this rooms to the instance up. THis and all rooms down\"); MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): the cave is an instance of Cave in the Hillside 5400 and the rooms E (5401), E N (5402), E E N (5403), E E (5404), E E S (5405), the Hidden Pool 5406 and the three Stone Staircases 5424-5426 down to the bottom of the cliff; the stoor village below is an instance of its own (space:the-stoor-village, MAPEDIT.699). Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		"space:the-stoor-village": {
+			"name": "The Stoor Village",
+			"rooms": [
+				"map:5427",
+				"map:5428",
+				"map:5429",
+				"map:5430",
+				"map:110116",
+				"map:5432",
+				"map:5433",
+				"map:5434",
+				"map:5435",
+				"map:5436",
+				"map:5437",
+				"map:5438",
+				"map:5439",
+				"map:5440",
+				"map:5441",
+				"map:5442",
+				"map:5443",
+				"map:5444",
+				"map:5445"
+			],
+			"display": "instance",
+			"front": "map:5426 west",
+			"portals": {
+				"map:5426 west": {
+					"at": [
+						292.625,
+						-81.0
+					],
+					"size": [
+						0.25,
+						0.75
+					],
+					"evidence": "MAPEDIT.699 (the user, 2026-11-13, at Gate to the Valley 5427: \"place the lower level - the stoor village in its own instance and likely place it on the map as an icon. Preferably in the room 2n of this\"): the way into the village is the slab in the west side of the stair's bottom 5426, standing inside 5426 against that side, not a model out in the cave. Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+				}
+			},
+			"evidence": "MAPEDIT.699 (the user, 2026-11-13, at Gate to the Valley 5427: \"place the lower level - the stoor village in its own instance and likely place it on the map as an icon. Preferably in the room 2n of this\"); MAPEDIT.701 (the user, 2026-11-13, at An Important Looking House 5438: \"this two room may then be totally normal\"): the lower level, the stoor village in the valley, is an instance of its own, entered west from the bottom of the stair (A Stone Staircase 5426) by the Gate to the Valley 5427, its rooms at MMapper's places: the gate, the village paths, the Gate-watchers' Hut, the Mathom-House and its cellar, the homes, the park, the Stone Walk, the Important Looking House with the Chief's Office, the Boat House and the small river to its source. The icon on the map is not drawn (needs code: an instance shown in the world where it has no way in from the world). Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		},
+		"space:an-important-looking-house": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.701 (the user, 2026-11-13, at An Important Looking House 5438: \"this two room may then be totally normal\"): An Important Looking House 5438 and The Village Chief's Office 5439 are plain rooms of the stoor village's instance, no house of their own. Undo: drop this line (spec mapedit-1114-hollow-ridge)"
+		}
+	},
+	"watch": [
+		5399,
+		5400,
+		5405,
+		5406,
+		5407,
+		5408,
+		5409,
+		5412,
+		5413,
+		5424,
+		5425,
+		5426,
+		5427,
+		5437,
+		5438
+	]
+}

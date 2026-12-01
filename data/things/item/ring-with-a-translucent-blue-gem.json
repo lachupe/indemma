@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a small square silver setting on top holding a smooth domed translucent blue stone with a faint six-rayed star, dull silver band, no decoration, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "translucent blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small\nmarking can be found on the inside of the ring, a signature of the silversmith\nthat forged it. The top of the ring features a square, silver setting with room\nfor a gem.\nThe ring has been embedded with a star sapphire.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "ring with a translucent blue gem",
+    "keywords": [
+     "ring",
+     "translucentblue-ring",
+     "blue",
+     "translucent"
+    ],
+    "names": [
+     "a ring with a translucent blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a domed translucent blue star sapphire with a faint six-rayed star in it. A small maker's mark is on the inside.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e8d04d8c2c30",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a star sapphire",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.009
+   ],
+   "v": "iw-1",
+   "why": "This is the same silversmith's band, set with a star sapphire. Star sapphires are cut as domed cabochons, so the stone is shown that way."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-with-a-translucent-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring with a translucent blue gem"
+ }
+}

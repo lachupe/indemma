@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "Small flat-sided hammered dark iron flask with a short neck and a plain stopper, a simple metal belt clasp riveted to the back, dented and scratched surface with spots of rust, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dark iron grey",
+    "black",
+    "rust brown"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "The text says only 'metal'; iron is a guess drawn from its orcish use."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The flask contains a thick, black liquid. It smells strongly of mildew and alcohol. On the back of the flask there is a clasp, making it possible to hang it from a belt.",
+    "flags": [
+     "Zaugurz-draught",
+     "poison non-orcs"
+    ],
+    "identify": "potion",
+    "key": "small metal flask",
+    "keywords": [
+     "flask",
+     "small",
+     "metal",
+     "zaugurz-draught"
+    ],
+    "names": [
+     "a small metal flask"
+    ],
+    "now": {},
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small flat-sided metal flask with a short neck and a stopper, holding a thick black draught. A clasp on its back lets it hang from a belt. It is plain and crudely hammered, dull and scratched from use.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8f39fb221b71",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On the back of the flask there is a clasp, making it possible to hang it from a belt.",
+   "shown": "at belt",
+   "size_m": [
+    0.15,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The flask carries the orc draught, which poisons non-orcs, so it is orc kit and should be crude black iron. The clasp in the text puts it at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-metal-flask",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small metal flask"
+ }
+}

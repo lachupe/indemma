@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "implied",
+   "brief": "A white centipede, side view, full body on a plain background. Long flat body of many segments, a pair of thin legs on each segment, long feelers, small pincers at the head. Pale bone white shell with faint grey joints. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "climb"
+   ],
+   "colours": [
+    "bone white",
+    "pale grey",
+    "faint ivory"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The game does not say how large it is."
+   ],
+   "fit": "new",
+   "height_m": 0.03,
+   "input": {
+    "key": "white centipede",
+    "names": [
+     "A white centipede"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A white centipede is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "the Ettenmoors",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A centipede with a pale, near-white body of many segments and a pair of legs on each one. It has long feelers and small pincers at its head. It scuttles low over stone.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "511de494a055",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A white centipede is here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name gives only that it is white. Today it is a crawler silhouette, so it needs a new pale centipede."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:white-centipede",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "white centipede"
+ }
+}

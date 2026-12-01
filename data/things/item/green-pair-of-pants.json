@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain long trousers laid flat, front view, plain background. Sturdy moss green woven wool cloth, straight legs, darker green padded patches sewn over both knees, a row of small cloth belt loops round the waistband, no pockets, simple visible seams.",
+   "category": "clothing",
+   "colours": [
+    "moss green",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; wool is assumed for a garment meant to keep out the weather."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)",
+     "elderly herbalist (man)",
+     "elven farmer (elf)",
+     "elven innkeeper (elf)",
+     "master thief (man)",
+     "ranger (man)",
+     "young ranger (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "green pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "green"
+    ],
+    "names": [
+     "a green pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain long trousers of sturdy woven cloth, straight-legged, with no pockets. Extra padded patches are sewn over the knees, and a row of cloth belt loops runs round the waist. Simple seams, clean and unworn.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9652896be5d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.05,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text describes plain trousers with knee pads and belt loops, which are clothing with no kit. They are worn by men and elves alike, so the culture is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green pair of pants"
+ }
+}

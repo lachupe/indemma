@@ -1,0 +1,537 @@
+{
+	"_about": [
+		"Effects on the player's own character as a community timer tool knows them: the lines that start (or restart) an effect's timer, the lines that end it, and how long it lasts in real seconds (1 real second = 1 MUME minute). Copied as it is from the source below, by the user's decision of 2026-11-30 (ADR 0184): its tables are free to copy. Do not edit an entry by hand; a newer copy of the source replaces the file.",
+		"These are community-observed timings, one source family (Khazdul's tools share the table): a timing is a default, not the game's word, and an effect may end early (ends_early_when_hit: the source drops it on damage). seconds null: the source knows no timing.",
+		"starts: the source's initString lines, in its order; the first takes the effect up, a later one renews it or is another way up. ends: its dropString lines. %* means any text after it. Names are the source's own; data/ui/message_places.json joins them to the client's effect names (data/ui/affects.json).",
+		"timers: the source's other fixed timers, on things other than the player's own effects.",
+		"Read by tools/messages_census.py (FEAT.419); no client code reads it yet."
+	],
+	"source": {
+		"repo": "https://github.com/Khazdul/mumecockpit",
+		"commit": "0fffa08b50cbcf2c4f9c9e6b0fd910fec7691a59",
+		"file": "lua/core/affects_data.lua",
+		"copied": "2026-11-30",
+		"licence": "no licence file in the repository; the user, 2026-11-30: free to copy (ADR 0184)"
+	},
+	"effects": {
+		"sanctuary": {
+			"type": "spell",
+			"seconds": 270,
+			"starts": [
+				"You start glowing.",
+				"Your aura glows more intensely."
+			],
+			"ends": [
+				"The white aura around your body fades."
+			]
+		},
+		"breath of briskness": {
+			"type": "spell",
+			"seconds": 180,
+			"starts": [
+				"An energy begins to flow within your legs as your body becomes lighter.",
+				"The energy in your legs is refreshed."
+			],
+			"ends": [
+				"Your legs feel heavier."
+			]
+		},
+		"shield": {
+			"type": "spell",
+			"seconds": 1560,
+			"starts": [
+				"You feel protected.",
+				"Your protection is revitalised."
+			],
+			"ends": [
+				"Your magical shield wears off."
+			]
+		},
+		"armour": {
+			"type": "spell",
+			"seconds": 1100,
+			"ends_early_when_hit": true,
+			"starts": [
+				"A blue transparent wall slowly appears around you.",
+				"Your magic armour is revitalised."
+			],
+			"ends": [
+				"You feel less protected."
+			]
+		},
+		"strength": {
+			"type": "spell",
+			"seconds": 1560,
+			"starts": [
+				"You feel stronger.",
+				"The duration of the strength spell has been improved."
+			],
+			"ends": [
+				"You feel weaker."
+			]
+		},
+		"detect magic": {
+			"type": "spell",
+			"seconds": 2400,
+			"starts": [
+				"You become sensitive of magical auras.",
+				"Your awareness of magical auras is renewed."
+			],
+			"ends": [
+				"Your perception of magical auras wears off."
+			]
+		},
+		"bless": {
+			"type": "spell",
+			"seconds": 480,
+			"starts": [
+				"You begin to feel the light of Aman shine upon you.",
+				"You feel a renewed light shine upon you."
+			],
+			"ends": [
+				"The light of Aman fades away from you."
+			]
+		},
+		"detect evil": {
+			"type": "spell",
+			"seconds": 3600,
+			"starts": [
+				"You feel aware of all that is foul and evil.",
+				"Your awareness of evil is refreshed."
+			],
+			"ends": [
+				"You sense the red in your vision disappear."
+			]
+		},
+		"sense life": {
+			"type": "spell",
+			"seconds": 3200,
+			"starts": [
+				"You feel your awareness improve.",
+				"Your awareness is refreshed."
+			],
+			"ends": [
+				"You feel less aware of your surroundings."
+			]
+		},
+		"shroud": {
+			"type": "spell",
+			"seconds": 1600,
+			"ends_early_when_hit": true,
+			"starts": [
+				"You are surrounded by a misty shroud.",
+				"Your misty shroud is renewed."
+			],
+			"ends": [
+				"You feel more exposed."
+			]
+		},
+		"night vision": {
+			"type": "spell",
+			"seconds": 2650,
+			"starts": [
+				"Your eyes tingle.",
+				"Your night vision is refreshed."
+			],
+			"ends": [
+				"Your vision blurs."
+			]
+		},
+		"protection from evil": {
+			"type": "spell",
+			"seconds": 1650,
+			"starts": [
+				"You have a righteous feeling!",
+				"You feel a renewed righteousness."
+			],
+			"ends": [
+				"You feel less righteous."
+			]
+		},
+		"second wind": {
+			"type": "buff",
+			"seconds": 60,
+			"starts": [
+				"You feel a surge of energy as you gain a second wind."
+			],
+			"ends": [
+				"Your energy wanes as your second wind fades."
+			]
+		},
+		"winded": {
+			"type": "debuff",
+			"seconds": 1380,
+			"starts": [
+				"Your energy wanes as your second wind fades."
+			],
+			"ends": [
+				"You feel less winded."
+			]
+		},
+		"Orkish draught": {
+			"type": "buff",
+			"seconds": 120,
+			"starts": [
+				"The draught burns down your throat, and a fiery feeling fills your limbs."
+			],
+			"ends": [
+				"As the warmth of the draught recedes from your limbs, you feel less energetic."
+			]
+		},
+		"blindness": {
+			"type": "debuff",
+			"seconds": 90,
+			"starts": [
+				"You have been blinded!"
+			],
+			"ends": [
+				"You feel a cloak of blindness dissolve."
+			]
+		},
+		"battle glory": {
+			"type": "buff",
+			"seconds": 170,
+			"starts": [
+				"Hearing the horn blow, you feel your urge to battle increase!"
+			],
+			"ends": [
+				"You feel your newfound strength leaving you again."
+			]
+		},
+		"miruvor": {
+			"type": "buff",
+			"seconds": 180,
+			"starts": [
+				"You feel a pleasant warmth filling your limbs."
+			],
+			"ends": [
+				"The warmth of the cordial slowly leaves your body."
+			]
+		},
+		"lethargy": {
+			"type": "debuff",
+			"seconds": 330,
+			"starts": [
+				"You feel a sudden loss of energy as the power that once mingled with your own vanishes."
+			],
+			"ends": [
+				"You feel your magic energy coming back to you."
+			]
+		},
+		"tiredness": {
+			"type": "debuff",
+			"seconds": 330,
+			"starts": [
+				"You feel your muscles relax and your pulse slow as the strength that welled within you subsides."
+			],
+			"ends": [
+				"You feel your muscles regain some of their former energy."
+			]
+		},
+		"depression": {
+			"type": "debuff",
+			"seconds": null,
+			"starts": [
+				"Alas, you realise that yet again the mighty knowledge of drowned Númenor has been lost... Despair settles on you."
+			],
+			"ends": [
+				"Your heart feels lighter."
+			]
+		},
+		"haggardness": {
+			"type": "debuff",
+			"seconds": 330,
+			"starts": [
+				"You feel a sudden flash of dizziness causing you to pause before getting your directional bearings back."
+			],
+			"ends": [
+				"You feel steadier now."
+			]
+		},
+		"growth": {
+			"type": "buff",
+			"seconds": null,
+			"starts": [],
+			"ends": []
+		},
+		"hunger": {
+			"type": "debuff",
+			"seconds": null,
+			"starts": [
+				"You are hungry."
+			],
+			"ends": [
+				"You are full.",
+				"You do not feel hungry anymore."
+			]
+		},
+		"thirst": {
+			"type": "debuff",
+			"seconds": null,
+			"starts": [
+				"You are thirsty."
+			],
+			"ends": [
+				"You do not feel thirsty anymore.",
+				"You are not thirsty anymore.",
+				"You feel less thirsty."
+			]
+		},
+		"comfortable": {
+			"type": "buff",
+			"seconds": null,
+			"starts": [
+				"You feel comfortable.",
+				"You feel slightly less comfortable."
+			],
+			"ends": [
+				"You no longer feel comfortable.",
+				"You're starting to feel very comfortable."
+			]
+		},
+		"very comfortable": {
+			"type": "buff",
+			"seconds": null,
+			"starts": [
+				"You're starting to feel very comfortable."
+			],
+			"ends": [
+				"You no longer feel very comfortable.",
+				"You feel slightly less comfortable."
+			]
+		},
+		"anger": {
+			"type": "buff",
+			"seconds": 30,
+			"starts": [
+				"You are filled with anger!"
+			],
+			"ends": []
+		},
+		"shadow-link": {
+			"type": "buff",
+			"seconds": null,
+			"starts": [
+				"Your focus sharpens as you share an enslaved shadow",
+				"Your focus sharpens as you share a dreadful warg"
+			],
+			"ends": [
+				"Your link to the wraith-world disappears."
+			]
+		},
+		"chill touch": {
+			"type": "debuff",
+			"seconds": null,
+			"starts": [
+				"An icy gust of wind makes you shiver with cold."
+			],
+			"ends": [
+				"You feel warmer."
+			]
+		},
+		"antidote": {
+			"type": "buff",
+			"seconds": 540,
+			"starts": [
+				"A warm feeling runs through your body."
+			],
+			"ends": [
+				"You feel a strange taste in your mouth."
+			]
+		},
+		"heavy burden": {
+			"type": "debuff",
+			"seconds": null,
+			"starts": [
+				"Your burden is really heavy.",
+				"Your burden is sheer torture."
+			],
+			"ends": [
+				"Your load feels light.",
+				"Your burden is no longer all that heavy."
+			]
+		},
+		"spectral health": {
+			"type": "buff",
+			"seconds": null,
+			"starts": [
+				"A spectral energy courses through your veins.",
+				"You completely drain%*"
+			],
+			"ends": [
+				"The spectral energy sustaining your health wanes."
+			]
+		},
+		"torpor": {
+			"type": "debuff",
+			"seconds": 780,
+			"starts": [
+				"As you remove the amulet, a cloud descends over your mind."
+			],
+			"ends": [
+				"You feel much better now."
+			]
+		},
+		"Blood of Sauron": {
+			"type": "buff",
+			"seconds": 660,
+			"starts": [
+				"You feel a surge of power."
+			],
+			"ends": [
+				"The warm taste of blood in your mouth vanishes."
+			]
+		},
+		"a pitch-black robe (pale tones)": {
+			"type": "buff",
+			"seconds": 30,
+			"starts": [
+				"You feel energy building up as your robe glows a pale red."
+			],
+			"ends": [
+				"You feel a pale surge of energy flow back into you."
+			]
+		},
+		"a pure white robe (pale tones)": {
+			"type": "buff",
+			"seconds": 30,
+			"starts": [
+				"You feel energy building up as your robe glows a pale white."
+			],
+			"ends": [
+				"You feel a pale surge of energy flow back into you."
+			]
+		},
+		"heightened senses": {
+			"type": "buff",
+			"seconds": 270,
+			"starts": [
+				"You quaff the potion and a pounding fills your head, but it is soon replaced with calm, sharp focus."
+			],
+			"ends": [
+				"Your new-found clarity fades and is replaced by a slight headache."
+			]
+		},
+		"heightened senses (faded)": {
+			"type": "debuff",
+			"seconds": 1470,
+			"starts": [
+				"Your new-found clarity fades and is replaced by a slight headache."
+			],
+			"ends": [
+				"The prickly feeling behind your eyes dissipates."
+			]
+		},
+		"dark aura": {
+			"type": "buff",
+			"seconds": 390,
+			"starts": [
+				"You are surrounded by a murky aura."
+			],
+			"ends": [
+				"The dark aura surrounding you fades."
+			]
+		},
+		"dark aura (faded)": {
+			"type": "debuff",
+			"seconds": 1560,
+			"starts": [
+				"The dark aura surrounding you fades."
+			],
+			"ends": [
+				"The last vestiges of darkness surrounding you dissipates."
+			]
+		},
+		"smothered": {
+			"type": "buff",
+			"seconds": 600,
+			"starts": [
+				"Your lungs seem to burst as%*"
+			],
+			"ends": [
+				"The grip on your lungs recedes."
+			]
+		},
+		"shadow-veil": {
+			"type": "buff",
+			"seconds": 5700,
+			"starts": [
+				"You feel your Master's strength join your own.",
+				"You feel your Master's strength refreshed."
+			],
+			"ends": [
+				"Your Master's strength leaves you."
+			]
+		},
+		"dreaming": {
+			"type": "debuff",
+			"seconds": 1260,
+			"starts": [
+				"As you drink from the murky river, a wave of exhaustion sweeps over you and you are cast into a deep sleep."
+			],
+			"ends": [
+				"A deep fog recedes from your sleep, and you feel once again able to wake.",
+				"The visions end abruptly and your mind reels from the shock."
+			]
+		},
+		"blindfolded": {
+			"type": "debuff",
+			"seconds": 300,
+			"starts": [
+				"Tethel gently ties a blindfold over your eyes."
+			],
+			"ends": [
+				"Tethel removes your blindfold and helps you disembark."
+			]
+		},
+		"haste (active)": {
+			"type": "buff",
+			"seconds": 360,
+			"starts": [
+				"As you drink the tea, your muscles begin to quiver and twitch."
+			],
+			"ends": [
+				"You feel less hasty."
+			]
+		},
+		"haste (recovery)": {
+			"type": "debuff",
+			"seconds": 1080,
+			"starts": [
+				"You feel less hasty."
+			],
+			"ends": [
+				"Your muscles feel normal again."
+			]
+		}
+	},
+	"timers": {
+		"blinded target": {
+			"seconds": 90,
+			"starts": [
+				"%* seems to be blinded!"
+			],
+			"ends": [],
+			"from": "lua/core/blinds.lua (BLIND_DURATION)"
+		},
+		"stored spell": {
+			"seconds": 5400,
+			"starts": [
+				"You stored it."
+			],
+			"ends": [
+				"Your mind feels empty for a while."
+			],
+			"from": "lua/core/stored_spells.lua (_predicted_duration's default; the tool learns the mean of the last observed decays)"
+		},
+		"follower": {
+			"seconds": null,
+			"most_seconds": 5940,
+			"starts": [
+				"%* starts following you."
+			],
+			"ends": [],
+			"from": "lua/core/charm.lua (CHARM_CAP, a ceiling for a missed end, the timer counts up)"
+		}
+	}
+}

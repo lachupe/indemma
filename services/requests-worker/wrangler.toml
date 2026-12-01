@@ -1,0 +1,33 @@
+# FEAT.125 stage 2: the Worker that gathers players' map requests and finds (README.md has the user's setup steps).
+name = "mume3d-finds"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false          # no per-version addresses; the one address is the client's
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mume3d-finds"
+# From `wrangler d1 create mume3d-finds` (the id is no secret).
+database_id = "33f8e40a-56c4-44eb-998d-b3e2e7c6ba47"
+migrations_dir = "migrations"
+
+# FEAT.363: pictures of the player's view with map requests (one per request, deleted with it). The bucket is made
+# once by hand: `npx wrangler r2 bucket create mume3d-request-pictures` (docs/mapedit-requests.md, Deploy).
+[[r2_buckets]]
+binding = "PICTURES"
+bucket_name = "mume3d-request-pictures"
+
+[vars]
+MAX_PER_HOUR = "60"            # records accepted per install and hour
+MAX_PER_DAY = "300"            # and per day
+MAX_REGISTER_PER_DAY = "20"    # new installs per address and day
+MAX_INSTALLS_PER_DAY = "200"   # new installs per day, all addresses together
+MAX_RECORDS_PER_DAY = "5000"   # records accepted per day, all installs together
+MAX_PICTURE_BYTES = "8589934592"  # stored pictures, all together (8 GB); past it a picture is refused (507), its record is not
+MAX_PICTURES_PER_DAY = "1000"  # pictures accepted per day, all installs together; refused the same way
+
+# Secrets, set by hand with `wrangler secret put` (never in this file):
+#   TOKEN_SECRET  signs install tokens
+#   ADMIN_TOKEN   lets tools/finds.py pull export records
+# For `wrangler dev`, put both in .dev.vars (git-ignored).

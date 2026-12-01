@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A very large, heavy-built man standing in A-pose, full body, plain background. Close-cropped dark hair, short dark beard, thick neck. Black leather jerkin, black leather apron, black bracers, tall black boots, dull iron buckles, a coil of brown leather straps on his belt. Low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [
+    "coil of leather straps"
+   ],
+   "clips": [
+    "work",
+    "attack_punch"
+   ],
+   "colours": [
+    "black leather",
+    "dark brown",
+    "dull iron",
+    "weathered skin"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The line does not say what people he is, so a big Man is assumed."
+   ],
+   "fit": "variant",
+   "height_m": 2.0,
+   "input": {
+    "key": "line:a huge and awesome dealer in black leather is here",
+    "names": [],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "A huge and awesome dealer in black leather is here."
+    ]
+   },
+   "look": "A very big, broad-shouldered man, heavy-armed and thick-necked, with close-cropped dark hair and a short beard. He is dressed from neck to boot in black leather: jerkin, apron, bracers and tall boots. A coil of leather straps hangs from his belt. Use the blacksmith body scaled up, with all its cloth recoloured to black and dark brown leather.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fc2f9f00761c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge and awesome dealer in black leather",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives his size and his black leather. The blacksmith body already has the trade-apron look and only needs scaling up and recolouring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-huge-and-awesome-dealer-in-black-leather-is-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a huge and awesome dealer in black leather is here"
+ }
+}

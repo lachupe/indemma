@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--mage--female--01",
+  "race": "man",
+  "subrace": "",
+  "sex": "female",
+  "class": "mage",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/man/mage/female-01.png"
+}

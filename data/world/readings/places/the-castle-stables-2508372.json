@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "the-castle-stables-2508372",
+ "space": "space:the-castle-stables",
+ "bundle_hash": "49de647addd0",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An outbuilding of the castle, entered from the road before the castle gate through a door on its north side: a large, low-roofed stable with pens and stalls, mostly fouled but a few kept clean for the horses still in use, and through an arched entryway to the east the castle's old forge and armoury, cold, dusty and long ransacked, its far end.",
+ "kind": "stables",
+ "rooms": [
+  {
+   "key": "mume:104542",
+   "name": "The Castle Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this large but low-roofed building"
+  },
+  {
+   "key": "mume:6283647",
+   "name": "The Castle Forges and Armoury",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This chamber once served as the castle forges"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "To the east, an arched entryway leads"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:104542",
+   "exit": "north",
+   "to": "Gate to the Castle Keep",
+   "what": "the stable doors onto the road before the castle gate"
+  }
+ ],
+ "doubts": [
+  "The north door is flagged HIDDEN, yet the stable text speaks of the doors as in daily use; check whether the stable door should be drawn as a plain visible door.",
+  "The found layer draws this as a keep, but the text makes it a low-roofed stable building with the forge as another part of it, an outbuilding beside the castle rather than the keep itself; the drawing should give it a low stable roof, not a keep's walls.",
+  "The forge's own text says only that it is a chamber; that it lies in the same building comes from the stable's arched entryway, so a second look could check whether the forge belongs instead with the castle proper."
+ ]
+}

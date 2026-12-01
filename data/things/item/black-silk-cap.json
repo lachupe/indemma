@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting soft cap, side view, plain background. Sewn from wedge-shaped silk panels, mostly black with a few panels in muted wine red, dull green and faded gold, with a slight soft sheen. Two thin cords hanging from the sides to tie under the chin.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "deep wine red",
+    "dull green",
+    "muted gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says black but the text says many coloured; the balance between them is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "black silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "black"
+    ],
+    "names": [
+     "a black silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting soft cap stitched from panels of silk, mostly black with a few panels in muted colours. The silk has a slight sheen. Two thin strings hang from the sides to tie under the chin. It is light and in fine condition.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1848e1f5d8d3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of many coloured silk pieces, while the name says black, so the panels are mostly black with a few muted colours. Clothing has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black silk cap"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy round shield of thick dark iron with a broad riveted rim and an angular faceted central boss, geometric straight-line bands engraved on the face but gouged and scratched over with crude marks, blackened with soot, dents and rust patches, front view, upright, plain white background",
+   "category": "shield",
+   "colours": [
+    "blackened iron",
+    "dark grey",
+    "rust brown"
+   ],
+   "condition": "battered",
+   "culture": "dwarven",
+   "doubts": [
+    "Its shape and any device are unknown without a description.",
+    "The nature of the defilement is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Evil magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs light"
+    ],
+    "key": "defiled dwarven shield",
+    "keywords": [],
+    "names": [
+     "defiled dwarven shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1716
+   },
+   "kit": "shield",
+   "look": "A heavy round dwarven shield of thick iron plate with an angular faceted boss and a broad riveted rim. Its once-fine geometric dwarven bands are gouged and scratched over with crude marks, blackened and smeared with soot. It is dented and battered.",
+   "material": [
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "17d35e24f4e7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "defiled dwarven shield",
+   "shown": "on back",
+   "size_m": [
+    0.75,
+    0.75,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text; its name makes it dwarf work spoiled by the Enemy, and its 17 kg weight speaks for thick iron. The stock shield shows neither the dwarven make nor the defilement."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:defiled-dwarven-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "defiled dwarven shield"
+ }
+}

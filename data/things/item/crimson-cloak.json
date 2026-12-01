@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long wool cloak laid flat on a plain background, front view. It reaches from a gathered neck down to ankle length and has a simple dark brown cord tie at the throat. Deep dull red cloth with neat hems. Plain and new, no decoration.",
+   "category": "cloak",
+   "colours": [
+    "deep dull red",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "A hobbit carries it, so it may need scaling down from a man's size."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit innkeeper (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "crimson cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "crimson"
+    ],
+    "names": [
+     "a crimson cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, warm cloak of deep red cloth that hangs from the shoulders to just above the ankles. It ties at the throat and has neat hems. It is new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "73722d9d89fd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.35,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text matches the chequered cloak, and the name gives its colour as crimson, kept muted. It is carried by a hobbit innkeeper."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson cloak"
+ }
+}

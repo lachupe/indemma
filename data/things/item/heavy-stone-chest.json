@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large plain rectangular chest carved from dark grey stone with thick walls and a heavy flat slab lid, slightly worn chipped edges, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "dark grey",
+    "charcoal"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its size is guessed from its weight and from 'hold a lot of things'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "It is made entirely from dark stone, with a heavy lid. It looks like it can hold a lot of things.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "heavy stone chest",
+    "keywords": [
+     "chest",
+     "stone",
+     "heavy"
+    ],
+    "names": [
+     "a heavy stone chest"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 19404
+   },
+   "kit": "",
+   "look": "A large box-shaped chest carved from dark stone, with thick walls and a heavy flat slab lid. It is plain and undecorated, with slightly worn edges.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "785d7c923ce6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made entirely from dark stone, with a heavy lid",
+   "shown": "not shown",
+   "size_m": [
+    1.0,
+    0.6,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made entirely of dark stone with a heavy lid. It weighs about 194 kg, so it stays on the ground and is not carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:heavy-stone-chest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "heavy stone chest"
+ }
+}

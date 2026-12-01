@@ -1,0 +1,5 @@
+{
+  "_comment": "Hand file (coordinator writes, the user decides); wins over anything generated. One row per discovered kind (data/world/readings/discovered_kinds.json, tools/discover.py). Empty until the first discovery run is reviewed. Row: {\"<kind>\": {\"show\": \"prop:<existing client kind> | prop_new | meshy | land_feature | landmark | none\", \"note\": \"why, in game terms\", \"state\": \"draw_now | parked | never\", \"owner\": \"who builds or decides it\"}}. draw_now: props merge / land_compile / door look reads it; parked: the record shows it as Missing (parked: needs model); never: not drawn.",
+  "schema": 1,
+  "kinds": {}
+}

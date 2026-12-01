@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small thick worn book with a plain dull brown leather cover, yellowed wavy water-stained pages edged with ink smudges and dried food spots, one torn-out page stub, lying flat, closed, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "yellowed cream",
+    "faded ink black"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The leather cover is a guess; the text does not describe the binding."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This appears to be a compilation of recipes. The writing is very familiar, making it appear more of a personal collection than a professional book. Many of the recipes have become illegible due to various reasons, such as water stains, ink smudges and some being coated by dried bits of food. One page near the end has been ripped out.",
+    "flags": [
+     "'A Cooking Book'"
+    ],
+    "key": "cooking book",
+    "keywords": [
+     "book",
+     "cooking"
+    ],
+    "names": [
+     "a cooking book"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small, thick, hand-written recipe book in a plain, well-used cover. Its pages are wavy from water stains and blotched with ink smudges and dried food. One page near the back is torn out, leaving a ragged stub.",
+   "material": [
+    "paper",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2d2c5d085d89",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Many of the recipes have become illegible due to various reasons, such as water stains, ink smudges",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a personal, hand-written recipe collection with water stains, smudges, dried food and a ripped page. The cover material is not given."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cooking-book",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cooking book"
+ }
+}

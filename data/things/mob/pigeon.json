@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A plump grey pigeon, side view, standing, slate-grey body, pale ash wings with two dark bars, muted green-grey neck sheen, small head, short pink-grey legs, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck",
+    "fly",
+    "strut"
+   ],
+   "colours": [
+    "slate grey",
+    "pale ash",
+    "dull green-grey neck",
+    "dark wing bars"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "pigeon",
+    "names": [
+     "A pigeon"
+    ],
+    "now": {
+     "archetype": "crow",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A pigeon is strutting around here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Ancient Broken Road",
+     "the Ettenmoors"
+    ]
+   },
+   "look": "A common grey pigeon, plump, with a small head, a dusky iridescent neck kept muted, and dark bars across its wings. It struts on the ground with its head bobbing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "76ce4f917f94",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A pigeon is strutting around here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Its name and room line make it a plain strutting pigeon; the Eagle stand-in is far too big and proud for it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pigeon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pigeon"
+ }
+}

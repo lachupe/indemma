@@ -1,0 +1,186 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+# Free travel after leaving the game (FIX.34, the user's live test of 2026-10-03): once the character has rented,
+# quit or MUME's link is down, the explorer goes room to room on its own again, as before connecting, with MMapper
+# still attached. A movement key walks it and sends nothing to MUME (Alt only walks), so does the Exits menu's way,
+# and a step typed on the command line walks while MUME is not there to hear it; at MUME's account menu a typed line
+# is the menu's and goes to MUME. The figure the rent took away comes back with the first step, as a spirit. A
+# character entering the game again ends it: the key is MUME's once more, and MMapper's position puts the body back.
+#
+#   ./run.sh --headless --script tests/free_travel_smoke.gd -- --map=/path/to/adra.xml
+
+const MapSource = preload("res://tests/map_source.gd")
+
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func state(game: String, upstream: String = "connected") -> void:
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": game, "echo": true}]])
+
+## The moves among what was sent since `before`.
+func moves_sent(before: int) -> Array[String]:
+	return link.sent.slice(before).filter(func(text: String) -> bool:
+		return text in ["north", "south", "east", "west", "up", "down", "n", "s", "e", "w", "u", "d"])
+
+func run() -> void:
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		return
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle()
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	var deadline: int = Time.get_ticks_msec() + 60000
+	while app.catalogue == null and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await settle(5)
+	check(app.catalogue != null, "the map loads")
+	if app.catalogue == null:
+		end_test(1)
+		return
+
+	# -- In the game: the key is MUME's --
+	state("playing")
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	# G.9: an orc stepping into a room the sun reaches, by day, is told how long until night.
+	app.session_controller.step_cautions._ahead.clear()
+	app.catalogue.rooms["5"]["fields"]["sundeath"] = ["SUNDEATH"]
+	app.vitals.status["race"] = "Orc"
+	app.world_clock.on_time({"hour": 14, "minute": 0, "dawnHour": 5, "duskHour": 21, "precision": "hour"})
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(app.contexts.ui.notice().contains("lies in the sun; night in 7 ticks"), "an orc is warned of the sun ahead: %s" % app.contexts.ui.notice())
+	app.session_controller.step_cautions._ahead.clear()
+	app.vitals.status["race"] = "Man"
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(not app.contexts.ui.notice().contains("sun"), "a man is not: %s" % app.contexts.ui.notice())
+	app.session_controller.step_cautions._ahead.clear()
+	app.vitals.status.erase("race")
+	# G.14: after a death the room panel names the corpse's room and the way back, until the body stands there.
+	app.session_controller.on_you_died()
+	app.session_controller.on_remote_position(position_at(app.catalogue, "5"))
+	check(app.contexts.ui.notice().begins_with("Your corpse: ") and app.contexts.ui.notice().ends_with("1 step: w"), "the corpse's room and the way back: %s" % app.contexts.ui.notice())
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	check(app.contexts.ui.notice() == "Your corpse is here." and app.session_controller._corpse_room.is_empty(), "and at the corpse: %s" % app.contexts.ui.notice())
+	check(CorpseRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
+	app.session_controller.step_cautions._ahead.clear()
+		# G.12: riding into a room no mount enters is warned of.
+	var ridable_before: Array = app.catalogue.rooms["5"]["fields"].get("ridable", [""])
+	app.catalogue.rooms["5"]["fields"]["ridable"] = ["NOT_RIDABLE"]
+	app.vitals.vitals["ride"] = true
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(app.contexts.ui.notice().contains("cannot be ridden into"), "riding into a no-ride room is warned of: %s" % app.contexts.ui.notice())
+	app.session_controller.step_cautions._ahead.clear()
+	app.vitals.vitals.erase("ride")
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(not app.contexts.ui.notice().contains("ridden"), "on foot it is not: %s" % app.contexts.ui.notice())
+	app.session_controller.step_cautions._ahead.clear()
+	app.catalogue.rooms["5"]["fields"]["ridable"] = ridable_before
+	# G.10: a climb, deep water, and the moves where they run low, said with the step.
+	var east: Dictionary = app.catalogue.rooms["1"]["exits"]["east"]
+	var flags_before: Variant = east.get("flags", [])
+	east["flags"] = (flags_before as Array) + ["CLIMB"]
+	var terrain_before: Array = app.catalogue.rooms["5"]["fields"].get("terrain", ["CITY"])
+	app.catalogue.rooms["5"]["fields"]["terrain"] = ["WATER"]
+	app.vitals.vitals["mp"] = 5
+	app.vitals.vitals["maxmp"] = 100
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(app.contexts.ui.notice().contains("a climb") and app.contexts.ui.notice().contains("deep water (swim)") and app.contexts.ui.notice().contains("only 5 moves left"),
+		"a climb into deep water with few moves is warned of: %s" % app.contexts.ui.notice())
+	app.session_controller.step_cautions._ahead.clear()
+	east["flags"] = flags_before
+	app.catalogue.rooms["5"]["fields"]["terrain"] = terrain_before
+	app.catalogue.rooms["5"]["fields"].erase("sundeath")
+	app.vitals.vitals.erase("mp")
+	app.vitals.vitals.erase("maxmp")
+	check(app.body_view.body_room == "1" and app.body_view.body_confirmed and not app.navigator.free_travel(),
+		"playing, the body stands in room 1 and there is no free travel")
+	var before: int = link.sent.size()
+	app.navigator.move_key("east", false)
+	await settle()
+	check(moves_sent(before) == ["east"] and app.body_view.current == "1", "a movement key is sent to MUME: %s" % [link.sent.slice(before)])
+	# G.6: steps typed ahead are walked on the map; one that leads nowhere is warned of, and sent all the same.
+	app.contexts.ui.tell("")
+	app.session_controller.submit_typed("e")
+	check(not app.contexts.ui.notice().contains("no way"), "a step the map has is not warned of: %s" % app.contexts.ui.notice())
+	app.session_controller.submit_typed("u")
+	check(app.contexts.ui.notice().begins_with("Step 2, up: no way from") and link.sent.has("u"), "the second step up from room 5 is warned of, and sent: %s" % app.contexts.ui.notice())
+	app.session_controller.on_remote_position(position_at(app.catalogue, "5"))
+	app.session_controller.on_remote_position(position_at(app.catalogue, "5"))
+	check(app.session_controller.step_cautions._ahead.size() == 1, "a new room answers one step, its repeat none: %s" % [app.session_controller.step_cautions._ahead])
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+
+	# -- Rented: free travel --
+	state("rented")
+	await settle()
+	check(app.game_away == "rented" and app.navigator.free_travel(), "after a rent the explorer travels freely")
+	check(not app.actor.visible, "the figure is not drawn where the character rented (FIX.4)")
+	before = link.sent.size()
+	app.navigator.move_key("east", false)
+	await settle(5)
+	check(moves_sent(before).is_empty(), "a movement key sends nothing to MUME: %s" % [link.sent.slice(before)])
+	check(app.body_view.current == "5" and app.body_view.body_room == "5", "and walks the explorer east, to room 5: %s" % app.body_view.current)
+	check(app.actor.visible and app.actor.spirit, "drawn again with the step, as a spirit")
+	check(not app.hud.info.title.text.begins_with("Rented"), "the room panel shows the room walked into: '%s'" % app.hud.info.title.text)
+	app.navigator.move_key("west", true)
+	await settle(5)
+	check(app.body_view.current == "1" and not app.body_view.peeking and moves_sent(before).is_empty(), "Alt only walks, back to room 1: %s" % app.body_view.current)
+	var north: String = app.navigator.step_target("1", "north")
+	check(not north.is_empty(), "room 1 has a way north")
+	app.navigator.follow_exit("north", north)
+	await settle(5)
+	check(app.body_view.current == north and moves_sent(before).is_empty(), "the Exits menu's way is walked, not sent: %s" % app.body_view.current)
+	check(app.navigator.request_room("1", true) and app.body_view.current == "1" and moves_sent(before).is_empty(),
+		"and a room chosen is gone to: %s" % app.body_view.current)
+	await settle(5)
+
+	# -- A typed step: MUME's account menu hears it; with MUME gone it walks --
+	before = link.sent.size()
+	app.session_controller.submit_typed("e")
+	await settle(5)
+	check(link.sent.slice(before).has("e") and app.body_view.current == "1", "at the account menu a typed `e` is the menu's: %s" % [link.sent.slice(before)])
+	state("unknown", "disconnected")
+	await settle()
+	check(app.game_away == "gone" and app.navigator.free_travel(), "MUME gone: free travel")
+	app.session_controller.on_remote_position(position_at(app.catalogue, "3"))
+	await settle()
+	check(app.body_view.body_room == "1", "a position MMapper replays while MUME is not connected is not taken (FIX.42): %s" % app.body_view.body_room)
+	before = link.sent.size()
+	app.session_controller.submit_typed("e")
+	await settle(5)
+	check(moves_sent(before).is_empty() and app.body_view.current == "5", "and a typed `e` walks east: %s, %s" % [app.body_view.current, link.sent.slice(before)])
+	app.navigator.move_key("west", false)
+	await settle(5)
+	check(app.body_view.current == "1" and moves_sent(before).is_empty(), "as a key does: %s" % app.body_view.current)
+
+	# -- A character in the game again --
+	state("menu")
+	await settle()
+	check(app.navigator.free_travel(), "MUME back at its menu: still free travel")
+	state("playing")
+	link.feed([["Char.Name", {"name": "Idwar", "fullname": "Idwar"}]])
+	app.session_controller.on_remote_position(position_at(app.catalogue, "3"))
+	await settle(5)
+	check(not app.navigator.free_travel() and app.game_away.is_empty(), "a character in the game ends free travel")
+	check(app.body_view.body_confirmed and not app.actor.spirit, "and MMapper's position puts the body back, solid")
+	before = link.sent.size()
+	app.navigator.move_key("south", false)
+	await settle()
+	check(moves_sent(before) == ["south"], "the key is MUME's again: %s" % [link.sent.slice(before)])
+	end_test(0)

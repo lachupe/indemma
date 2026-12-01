@@ -1,0 +1,47 @@
+---
+id: "FIX.754"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.754 — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)
+## Goal and scope
+
+The user, 2026-11-26, at A Scorched Trail 17755 (MAPEDIT.1243): "the skulls and bones here do not seem to react on zooming in
+and out. Shouldn't they?" The room's words: "you see the charred bones and armour scattered on the ground" (amount `many`).
+
+The user's amount rule of 2026-11-17 (FEAT.306, "Amount is per installation, from the words"): scattered pieces rise
+clearly when zooming in, littered ones far more. That rule acts on the dial, but `bones` is a registry kind drawn by the
+`props` builder (data/props/registry.json), and "Props are not on the dial (no multimesh)" (FEAT.306): so scattered or
+littered bones, skulls and armour stand the same few pieces at every zoom. Related: MAPEDIT.1000 ("countless bones and
+skulls, moaaar!"), MAPEDIT.198 ("LITTERED with decaying corpses of animals and bones").
+
+Fix at the source: one rule for every kind whose installation's amount is `many` or `littered`, whichever builder draws
+it (props or cover): it stands on the dial and rises by its amount; a counted prop stays exactly n.
+
+## Acceptance
+
+- At 17755 the bones and armour pieces grow in number when zooming in and thin when zooming out, as the cover kinds do.
+- A counted prop ("a skull", "two lamps") never changes with zoom.
+- A check forbids a `many`/`littered` installation that no dial rank owns.
+
+## Validation
+
+The dial smoke (tests/filler_dial_smoke.gd) extended; quick_gate; pictures of 17755 near and far.
+
+## Decisions and evidence
+
+Found by the map-edit worker of 2026-12-01 (branch mapedit/land-200-100-1201) from MAPEDIT.1243.
+
+## Handoff / resume
+
+Updated: 2026-12-01
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: find where props of amount many/littered are placed (PropAmounts, PiecePlacer) and put them on the dial
+Blockers / unverified: whether bones at 17755 come from the props builder or a cover row (read from the code, not seen)

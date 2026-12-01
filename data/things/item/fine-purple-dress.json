@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length woman's dress of fine woven cotton dyed dull plum purple, fitted bodice, long sleeves, full skirt in soft folds, plain round neckline, no ornament, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dull plum purple",
+    "dark purple"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine purple dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "purple",
+     "fine"
+    ],
+    "names": [
+     "a fine purple dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, ankle-length lady's dress of fine woven cotton dyed a deep, dull purple, with a fitted bodice, long sleeves and a full skirt in soft folds. It has a plain neckline and no ornament. It is whole and clean, lightly used.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "091b5a8b891e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine purple dress",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a fine flawless cotton dress fit for nobility, and the name gives the purple colour. No kit fits a garment, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-purple-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine purple dress"
+ }
+}

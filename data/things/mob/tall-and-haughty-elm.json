@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall old elm tree with a faintly living, upright form, full figure, side view, plain background. Thick furrowed grey-brown trunk, wide high crown of dark green leaves, roots gripping the ground, patches of grey lichen. Muted earthy colours, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sway"
+   ],
+   "colours": [
+    "grey-brown bark",
+    "deep moss green",
+    "olive",
+    "lichen grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 6.0,
+   "input": {
+    "key": "tall and haughty elm",
+    "names": [
+     "A tall and haughty elm"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A tall and haughty elm stands here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A tall elm, possibly a Huorn: a thick grey-brown trunk with deeply furrowed bark, rising to a high, wide crown of dark leaves. It holds itself proudly and stands still and watchful. The current treant model serves.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ae9c32501de7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall and haughty elm stands here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name and room line show only a tall, proud elm standing in Fangorn. The treant model matched by name fits that well, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-and-haughty-elm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall and haughty elm"
+ }
+}

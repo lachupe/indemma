@@ -1,0 +1,542 @@
+place	space	rooms	kind	display	arrangement	batch	risk	sky_take	sky_kinds	sky_cellar	sky_refind	sky_no	stack_take	stack_no	run_take	run_no	rooms_off_level	way_in	entrance_level	single_disagrees	doubts
+alkarambar-12526473	enclosed:mume:12526473	2	temple	miniature	single	A1		1	underground->roofed 1	0	0	0	0	0	0	0	0	north	0	0	3
+an-old-grave-chamber-16385428	house:mume:16385428	2	barrow	portal	single	A1		1	roofed->underground 1	0	0	0	0	0	0	0	0	down	0	0	5
+below-the-cliff-wall-12440359	patch:mume:12440359	2	cave	miniature	single	A1		1	open->underground 1	0	0	0	0	0	0	0	0	east	0	0	3
+humid-cavern-5679961	cave:mume:5679961	2	cave	miniature	single	A1		1	roofed->underground 1	0	0	0	0	0	0	0	0	down	0	0	3
+rough-cavern-5892487	cave:mume:5892487	16	cave	portal	stacked	A1		1	roofed->underground 1	0	0	1	0	0	0	0	0	east	0	1	7
+a-hollow-ridge-7873421	compact:mume:7873421	28	cave	miniature	mixed	A1		2	open->underground 2	0	0	1	0	0	0	3	18	south	0	0	12
+antti-s-summer-cottage-near-warrens-874222	special:mume:874222	41	cave	hidden	mixed	A1		1	open->underground 1	0	0	14	0	2	0	3	0		0	5	16
+a-rotten-hut-14048581	house:mume:14048581	2	hut	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	south	0	0	3
+cellar-16045416	house:mume:16045416	2	house	miniature	single	A2		1	roofed->underground 1	1	1	1	0	0	0	0	0	down	0	0	3
+decayed-farm-house-14425029	house:mume:14425029	2	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	north	0	0	2
+dilapitated-outhouse-4845376	house:mume:4845376	2	house	miniature	stacked	A2		1	roofed->underground 1	0	1	0	0	0	0	0	1	west	0	0	3
+farm-house-11588525	house:mume:11588525	2	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	south	0	1	2
+flimsy-hut-7855767	house:mume:7855767	2	hut	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	north	0	1	3
+inside-the-cairn-3167628	house:mume:3167628	2	barrow	miniature	single	A2		2	roofed->underground 2	1	0	0	0	0	0	0	0	south	0	2	3
+inside-the-old-hobbit-mill-8611828	cave:mume:8611828	2	house	miniature	stacked	A2		1	roofed->underground 1	1	1	1	0	0	0	0	1	east	0	1	3
+ruined-inn-14244999	house:mume:14244999	2	inn	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	west	0	0	3
+trapper-s-lodge-10455488	house:mume:10455488	2	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	east	0	1	2
+winemaker-s-hut-11788172	house:mume:11788172	2	hut	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	north	0	0	3
+a-small-rotten-hut-15525023	house:mume:15525023	3	hut	miniature	stacked	A2		1	roofed->underground 1	1	1	1	0	0	0	0	2	west	0	0	3
+entering-a-damp-chamber-6482875	patch:mume:6482875	3	tower	miniature	stacked	A2		2	roofed->underground 1, underground->roofed 1	0	1	0	0	0	0	0	1	north	0	0	4
+ground-floor-of-a-ruined-tower-8486014	patch:mume:8486014	3	tower	portal	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	0	west	0	1	5
+in-the-rejuvenated-bruinen-15672090	patch:mume:15672090	3	stair	miniature	stacked	A2		1	open->underground 1	0	1	1	0	0	0	0	0	down	0	0	6
+inside-a-dim-hobbit-hole-8789654	house:mume:8789654	3	house	miniature	stacked	A2		1	roofed->underground 1	1	1	2	0	0	0	0	1	north	0	3	4
+inside-a-run-down-mill-3725128	house:mume:3725128	3	house	miniature	stacked	A2		1	roofed->underground 1	0	1	0	0	0	0	0	2	west	0	1	5
+root-cellar-11532294	house:mume:11532294	3	house	miniature	single	A2		2	roofed->underground 2	2	2	0	0	0	0	0	0	down	0	1	3
+ruined-tower-5846612	tower:mume:5846612	3	tower	portal	stacked	A2		1	roofed->underground 1	1	1	1	0	0	0	0	0	north	0	1	2
+ruins-of-a-building-703813	house:mume:703813	3	house	miniature	stacked	A2		1	roofed->underground 1	1	1	1	0	0	0	0	2	north	0	0	3
+sleeping-quarters-6751533	patch:mume:6751533	3	house	miniature	stacked	A2		1	roofed->underground 1	0	1	0	0	0	0	0	1	east	0	1	3
+an-old-decaying-farmhouse-6455447	house:mume:6455447	4	house	miniature	stacked	A2		1	roofed->underground 1	0	1	0	0	0	0	0	2	west	0	0	4
+cellar-of-a-citadel-13822303	house:mume:13822303	4	keep	miniature	single	A2		1	roofed->underground 1	1	1	0	0	0	0	0	0	down	0	0	4
+front-hall-13592503	house:mume:13592503	4	house	miniature	single	A2		2	roofed->underground 2	0	2	2	0	0	0	0	0	north	0	4	4
+rickety-residence-9976938	patch:mume:9976938	4	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	east	0	1	3
+ruined-mill-11307692	tower:mume:11307692	4	house	miniature	stacked	A2		1	roofed->underground 1	1	1	1	0	0	0	0	3	east	0	2	5
+stone-cottage-5810410	patch:mume:5810410	4	hut	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	3	north	0	2	4
+the-cellar-2754780	house:mume:2754780	4	house	miniature	single	A2		1	roofed->underground 1	1	1	3	0	0	0	0	0	down	0	4	4
+abandoned-mountain-cabin-7267136	house:mume:7267136	5	hut	portal	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	0	east	0	1	4
+entrance-hall-of-a-small-tower-10708311	tower:mume:10708311	5	dark tower	portal	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	0	north	0	1	5
+halls-of-awaiting-4489332	special:mume:4489332	5	cave	hidden	single	A2		1	underground->roofed 1	0	1	0	0	0	0	0	0		0	0	3
+musty-root-cellar-7428083	house:mume:7428083	5	cave	miniature	stacked	A2		1	roofed->underground 1	1	0	0	0	0	0	0	0	down	0	1	4
+a-musty-old-room-6986401	house:mume:6986401	6	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	1	south	0	1	4
+an-old-farmhouse-6918337	house:mume:6918337	6	house	miniature	stacked	A2		1	roofed->underground 1	1	1	0	0	0	0	0	5	north	0	0	2
+a-large-foyer-14337055	cave:mume:14337055	7	house	portal	stacked	A2		1	open->underground 1	0	1	0	0	0	0	0	0	east	0	0	6
+an-ancient-cellar-5595512	house:mume:5595512	7	cave	miniature	mixed	A2		2	roofed->underground 2	2	0	0	0	1	0	0	2	down	0	1	7
+stone-walled-corridor-11881971	patch:mume:11881971	7	cave	miniature	single	A2		2	roofed->underground 2	2	0	4	0	0	0	0	0	east	0	6	4
+end-of-a-corridor-10874740	house:mume:10874740	18	house	miniature	stacked	A2		1	roofed->underground 1	0	1	3	0	0	0	0	1	west	0	0	6
+hall-of-celebration-11017434	patch:mume:11017434	25	cave	portal	stacked	A2		1	roofed->underground 1	1	0	6	0	1	0	0	0	west	0	0	7
+a-lonely-mallorn-tree-7708257	perch:mume:7708257	2	house	miniature	stacked	B1		0		0	0	0	1	0	0	0	1	north	0	0	2
+hidden-glade-15163130	perch:mume:15163130	2	path	miniature	stacked	B1		0		0	0	0	1	0	0	0	1	east	0	0	4
+landing-in-the-forest-15728141	perch:mume:15728141	2	path	miniature	stacked	B1		0		0	0	0	1	0	0	0	1	east	0	0	3
+narrow-tunnel-13413420	cave:mume:13413420	5	cave	portal	stacked	B1		0		0	0	0	1	0	0	0	0	east	0	0	4
+a-solitary-large-tree-11993888	perch:mume:11993888	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	4
+a-very-tall-tree-9265234	perch:mume:9265234	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	4
+at-a-huge-dead-tree-10281973	perch:mume:10281973	2	tower	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	west	0	0	4
+at-a-large-mighty-oak-4954106	perch:mume:4954106	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	south	0	0	4
+base-of-an-enormous-yew-12098684	perch:mume:12098684	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	3
+beneath-a-big-oak-tree-12408581	house:mume:12408581	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	4
+beneath-a-tall-pine-tree-6800263	perch:mume:6800263	2	house	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	0	2
+bottom-of-an-ancient-oak-11142455	perch:mume:11142455	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	south	0	0	4
+golden-wood-7148707	perch:mume:7148707	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	4
+high-in-a-tree-2268712	perch:mume:2268712	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	0	3
+lightly-wooded-hills-16243374	perch:mume:16243374	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	0	3
+low-hillside-13468320	perch:mume:13468320	2	cave	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	3
+majestic-trees-11255100	perch:mume:11255100	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	south	0	0	3
+path-in-the-mallorn-forest-7282498	house:mume:7282498	2	tower	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	0	4
+rocky-plains-10902622	perch:mume:10902622	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	1	3
+towering-pines-11871093	perch:mume:11871093	2	tower	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	east	0	0	4
+wolf-glade-4421517	perch:mume:4421517	2	path	miniature	stacked	B2		0		0	0	0	1	0	0	0	1	north	0	0	4
+among-the-roots-10422232	cave:mume:10422232	2	cave	miniature	terraces	C		0		0	0	0	0	0	1	0	0	down	0	0	3
+dark-cave-4810749	cave:mume:4810749	2	cave	portal	terraces	C		0		0	0	0	0	0	1	0	0	east	0	0	3
+small-cavern-7523443	cave:mume:7523443	2	cave	miniature	terraces	C		0		0	0	0	0	0	1	0	0	down	0	0	4
+upon-a-mossy-rock-14172630	patch:mume:14172630	2	stair	miniature	terraces	C		0		0	0	0	0	0	1	0	0	up	0	0	4
+at-a-roasting-pit-1828645	tower:mume:1828645	3	tower	portal	mixed	C		0		0	0	0	0	0	1	0	0	north	0	0	5
+entrance-to-a-dreadful-cave-7042586	cave:mume:7042586	5	cave	portal	terraces	C		0		0	0	0	0	0	1	0	4	west	0	0	6
+hollow-in-the-ridge-12487014	cave:mume:12487014	5	cave	portal	terraces	C		0		0	0	0	0	0	1	0	0	north	0	0	5
+damp-cave-2323747	cave:mume:2323747	8	cave	miniature	terraces	C		0		0	0	0	0	0	1	0	0	down	0	0	7
+down-a-wet-tunnel-12547801	patch:mume:12547801	9	cave	portal	mixed	C		0		0	0	0	0	0	1	1	0	east	0	0	6
+hidden-valley-13668065	patch:mume:13668065	11	door	portal	mixed	C	maze	0		0	0	0	2	0	0	0	1	west	0	0	5
+dead-end-14091629	cave:mume:14091629	14	cave	portal	mixed	C		0		0	0	0	0	0	1	0	0	west	0	0	5
+rocky-ledge-7138759	patch:mume:7138759	14	shaft	miniature	terraces	C		0		0	0	0	0	0	1	0	0	up	0	0	7
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	16	cave	portal	mixed	C		0		0	0	0	0	0	1	0	0	east	0	0	4
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	18	mine	portal	stacked	C	maze	0		0	0	0	2	0	0	0	12	east	0	0	4
+black-forest-13190100	cave:mume:13190100	22	cave	portal	stacked	C		0		0	0	0	1	1	0	0	16	south	0	1	9
+narrow-passage-5182530	cave:mume:5182530	22	cave	portal	terraces	C		0		0	0	1	0	0	1	0	0	west	0	0	8
+underground-stream-13082250	patch:mume:13082250	22	cave	portal	stacked	C		1	roofed->underground 1	1	0	1	1	0	0	0	2	west	0	0	8
+emyn-nu-fuin-9188096	cave:mume:9188096	26	cave	portal	mixed	C		0		0	0	0	0	0	1	0	15	south	0	0	7
+dark-tunnel-2713166	cave:mume:2713166	27	cave	portal	mixed	C		0		0	0	0	0	0	1	1	1	north	0	2	8
+inside-a-dark-trunk-8429097	patch:mume:8429097	51	shaft	miniature	mixed	C		2	open->roofed 1, underground->roofed 1	0	2	40	0	0	2	0	0	up	0	38	11
+nether-route-12976958	cave:mume:12976958	52	cave	miniature	mixed	C		0		0	0	0	0	0	6	1	1	down	0	1	9
+underground-river-9133554	cave:mume:9133554	53	cave	miniature	mixed	C		0		0	0	0	0	1	2	0	0	down	0	0	8
+the-ancient-broken-road-11656483	patch:mume:11656483	62	cave	portal	stacked	C	maze	0		0	0	0	0	0	2	0	0	south	0	0	7
+emyn-nu-fuin-7602225	patch:mume:7602225	93	path	portal	mixed	C	maze	0		0	0	0	2	0	4	1	38	east	0	2	10
+weathertop-16715582	patch:mume:16715582	6	cave	portal	mixed	D	a hand instance; maze	0		0	0	1	0	0	0	0	1	down	0	1	6
+hidden-tunnel-10311124	compact:mume:10311124	7	cave	portal	single	D	a hand instance	0		0	0	1	0	0	0	0	0	west	0	1	4
+deserted-smial-11972712	compact:mume:11972712	8	house	portal	stacked	D	a hand instance	1	roofed->underground 1	0	1	6	0	0	0	0	0	south	0	1	5
+lost-in-a-blizzard-778446	patch:mume:778446	9	cave	portal	serpentine	D	a Pandora area; maze	0		0	0	0	0	0	0	2	6	north	0	1	5
+winding-narrow-tunnel-3245907	patch:mume:3245907	10	cave	portal	terraces	D	a hand instance	0		0	0	0	0	0	1	0	1	down	0	0	5
+descending-into-the-depths-4510794	cave:mume:4510794	11	cave	portal	mixed	D	a hand instance	0		0	0	0	0	0	1	0	0	down	0	0	6
+underwater-tunnel-288842	patch:mume:288842	11	cave	portal	stacked	D	a hand instance	0		0	0	4	0	0	0	0	0	down	0	0	6
+corridor-14532427	keep:mume:14532427	13	keep	miniature	stacked	D	a hand instance	0		0	0	2	0	0	0	0	2	south	0	2	6
+hall-of-heroes-5213486	tower:mume:5213486	14	tower	portal	stacked	D	a hand instance; 1 rooms a hand placed (spaces.json)	0		0	0	10	0	0	0	0	0	east	0	12	7
+karst-doline-6528738	cave:mume:6528738	14	cave	portal	terraces	D	a hand instance	0		0	0	1	0	0	2	0	0	down	0	1	8
+a-side-tunnel-2817864	cave:mume:2817864	16	cave	portal	terraces	D	a hand instance; 3 rooms a hand placed (spaces.json)	0		0	0	3	0	0	0	1	0	west	0	0	5
+mines-12866561	cave:mume:12866561	16	cave	portal	mixed	D	a hand instance	1	underground->roofed 1	0	1	0	0	0	0	0	0	down	0	0	6
+goblin-slopes	patch:mume:12274872	22	path	portal	serpentine	D	a Pandora area	0		0	0	0	0	0	1	1	3	west	0	0	6
+fields-of-combe-7517067	patch:mume:7517067	23	gate	miniature	single	D	a hand instance	0		0	0	1	0	0	0	0	0	east	0	1	6
+the-river-bottom-2890247	compact:mume:2890247	26	shaft	portal	mixed	D	a hand instance	0		0	0	8	1	0	0	0	0	down	0	5	9
+sloping-corridor-11747211	cave:mume:11747211	32	cave	portal	mixed	D	a Pandora area; a hand instance	0		0	0	0	0	0	1	0	0	east	-6	0	7
+angmar-12994237	special:mume:12994237	54	keep	hidden	mixed	D	inside the hand instance stack:mume:7358984	3	underground->roofed 3	0	0	1	0	0	1	0	1		0	2	8
+underground-crypt-9260672	cave:mume:9260672	69	cave	portal	mixed	D	a hand instance	0		0	0	0	4	1	0	1	24	west	1	6	9
+lorien-10036531	patch:mume:10036531	87	gate	portal	mixed	D	a hand instance; split place	0		0	0	1	4	0	0	3	27	north	0	1	8
+rivendell-10085070	patch:mume:10085070	88	gate	portal	terraces	D	a hand instance	0		0	0	11	0	0	7	1	5	north	0	3	8
+dunland-7103648	patch:mume:7103648	96	cave	portal	mixed	D	a Pandora area; 96 hand entries in the Pandora layer; maze	0		0	0	1	4	1	1	0	2	south	0	1	10
+ost-in-edhil-648794	patch:mume:648794	138	gate	portal	mixed	D	a hand instance; 2 rooms a hand placed (spaces.json)	3	roofed->underground 3	0	3	1	4	0	5	2	1	south	0	1	10
+bree-15286448	patch:mume:15286448	143	gate	portal	terraces	D	a hand instance; 38 rooms a hand placed (spaces.json)	1	underground->roofed 1	0	0	7	0	0	0	0	36	west	0	5	8
+the-troll-warrens-5398320	patch:mume:5398320	160	cave	portal	mixed	D	a Pandora area	2	roofed->underground 1, underground->roofed 1	0	1	0	1	1	5	6	2	east	0	0	8
+tharbad-12076435	patch:mume:12076435	170	gate	portal	mixed	D	a Pandora area; inside the hand instance group:mume:16383457; 1 rooms a hand placed (spaces.json)	0		0	0	2	0	0	0	0	18	south	0	4	9
+the-trollshaws-13878962	patch:mume:13878962	170	cave	portal	mixed	D	a Pandora area; split place	0		0	0	0	5	0	10	1	1	north	0	0	11
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	253	barrow	portal	mixed	D	a hand instance; maze	1	roofed->underground 1	1	0	6	0	0	3	0	63	east	0	0	8
+goblin-town-15758418	patch:mume:15758418	278	cave	portal	mixed	D	a Pandora area	0		0	0	1	1	0	7	0	102	west	0	1	7
+a-deep-rocky-hole-14678042	cave:mume:14678042	1	shaft	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+cave-11865049	cave:mume:11865049	1	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+cave-7478927	cave:mume:7478927	1	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+cavern-in-the-grey-mountains-9805706	cave:mume:9805706	1	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+dark-cave-8635837	cave:mume:8635837	1	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+decaying-grave-8366156	house:mume:8366156	1	barrow	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+miserable-cave-6437329	cave:mume:6437329	1	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	1
+old-tomb-3444974	cave:mume:3444974	1	barrow	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+troll-cave-14549253	cave:mume:14549253	1	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+under-the-mountain-7620099	cave:mume:7620099	1	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	1
+warm-cave-8899826	cave:mume:8899826	1	cave	portal	single	-	a hand instance	0		0	0	0	0	0	0	0	0	north	0	0	2
+a-cramped-earth-tunnel-12365082	cave:mume:12365082	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+a-damp-tunnel-14738615	cave:mume:14738615	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+a-dark-forest-chapel-329608	house:mume:329608	2	temple	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+a-dim-green-cavern-1803866	cave:mume:1803866	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+a-flet-in-the-great-beech-12331381	patch:mume:12331381	2	shaft	miniature	single	-		0		0	0	0	0	0	0	0	0	up	0	0	4
+a-hobbit-hole-6305497	enclosed:mume:6305497	2	house	portal	single	-		0		0	0	0	0	0	0	0	1	north	0	0	3
+a-lonely-hill-8034761	enclosed:mume:8034761	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+a-partly-roofless-room-11346675	house:mume:11346675	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+a-rough-hewn-tunnel-4132547	cave:mume:4132547	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+a-small-barn-1502503	enclosed:mume:1502503	2	house	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+a-small-encampment-4570974	patch:mume:4570974	2	hut	portal	single	-	a hand instance	0		0	0	0	0	0	0	0	0	north	0	0	4
+a-smoothly-walled-chute-14643916	cave:mume:14643916	2	shaft	miniature	terraces	-		0		0	0	0	0	0	0	1	0	down	0	0	3
+a-trail-through-a-great-tree-10478321	house:mume:10478321	2	house	miniature	stacked	-		0		0	0	1	0	0	0	0	1	west	0	1	3
+a-wooden-cabin-11673690	house:mume:11673690	2	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+abandoned-mine-shaft-5365035	cave:mume:5365035	2	mine	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+abandoned-mining-tunnel-15917820	cave:mume:15917820	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+among-the-beehives-8370987	house:mume:8370987	2	stair	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+an-abandoned-tavern-2868470	enclosed:mume:2868470	2	inn	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+an-ancient-tomb-11903239	house:mume:11903239	2	barrow	miniature	stacked	-		0		0	0	1	0	0	0	0	0	down	0	0	4
+an-animal-paddock-9893005	patch:mume:9893005	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+an-oaken-trunk-11646175	house:mume:11646175	2	house	miniature	single	-		0		0	0	2	0	0	0	0	0	east	0	2	3
+an-orkish-lair-2528462	cave:mume:2528462	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+an-underground-beach-15595078	cave:mume:15595078	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+an-underwater-tunnel-14546118	cave:mume:14546118	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+ancient-cellar-11762504	house:mume:11762504	2	house	miniature	single	-		0		0	0	2	0	0	0	0	0	down	0	0	4
+at-a-cliff-11502766	perch:mume:11502766	2	path	miniature	stacked	-		0		0	0	0	0	1	0	0	1	east	0	0	4
+basketmaker-s-house-6794714	house:mume:6794714	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+bee-farm-8926166	enclosed:mume:8926166	2	keep	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	2
+before-the-top-of-the-hill-14069779	perch:mume:14069779	2	path	miniature	terraces	-		0		0	0	0	0	0	0	0	1	west	0	0	3
+behind-the-planks-1211188	house:mume:1211188	2	house	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	1	3
+boulder-strewn-cave-8610366	cave:mume:8610366	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+bramble-tunnel-3208989	enclosed:mume:3208989	2	cave	miniature	single	-		0		0	0	1	0	0	0	0	0	south	0	0	3
+broad-cave-7414911	cave:mume:7414911	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+burnt-trees-4960280	perch:mume:4960280	2	path	miniature	stacked	-		0		0	0	0	0	1	0	0	1	north	0	0	3
+cave-1085197	cave:mume:1085197	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+cave-entrance-77096	cave:mume:77096	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+cavern-entrance-12932142	cave:mume:12932142	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+cellar-10223830	cave:mume:10223830	2	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	2	3
+chieftain-s-lodge-3565611	house:mume:3565611	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+cold-cellar-7369479	cave:mume:7369479	2	hut	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+covered-bridge-over-loseithel-13920729	house:mume:13920729	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+crumbling-hallway-5797211	cave:mume:5797211	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	2	4
+crystal-cave-4717605	cave:mume:4717605	2	cave	portal	terraces	-		0		0	0	0	0	0	0	1	0	east	0	0	4
+damp-cavern-5474685	patch:mume:5474685	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+damp-ledge-4045295	patch:mume:4045295	2	cave	portal	single	-		0		0	0	1	0	0	0	0	0	up	0	0	5
+damp-mine-13555752	patch:mume:13555752	2	mine	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+damp-sinkhole-630482	cave:mume:630482	2	shaft	miniature	stacked	-		0		0	0	2	0	0	0	0	0	down	0	2	3
+decaying-building-14403393	house:mume:14403393	2	tower	miniature	stacked	-		0		0	0	0	0	0	0	0	1	west	0	0	3
+decaying-waystation-near-the-gates-of-fornost-519189	house:mume:519189	2	gate	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+decrepit-stable-11699631	house:mume:11699631	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	2
+deep-beneath-the-earth-1736654	cave:mume:1736654	2	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	up	0	0	3
+dense-forest-near-a-tower-15615716	patch:mume:15615716	2	tower	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+dirty-cave-3771021	cave:mume:3771021	2	cave	portal	terraces	-		0		0	0	0	0	0	0	1	0	south	0	0	4
+dol-guldur-4280816	special:mume:4280816	2	path	hidden	single	-		0		0	0	1	0	0	0	0	0		0	1	3
+dried-up-stream-5733931	cave:mume:5733931	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+dry-cave-12777237	patch:mume:12777237	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+dry-chamber-606827	cave:mume:606827	2	cave	miniature	stacked	-		0		0	0	1	0	0	0	0	1	north	0	0	3
+dry-gulch-128173	perch:mume:128173	2	path	miniature	terraces	-		0		0	0	0	0	0	0	0	1	south	0	0	4
+durbuk-hai-refuge-13873352	cave:mume:13873352	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+dwarven-tunnel-1207430	cave:mume:1207430	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+earthen-barrow-11857105	house:mume:11857105	2	barrow	portal	single	-		0		0	0	1	0	0	0	0	0	west	0	1	3
+farmer-s-house-3416374	house:mume:3416374	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	east	0	0	2
+filthy-burrow-15963146	cave:mume:15963146	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+foot-of-the-hill-7126247	perch:mume:7126247	2	path	miniature	terraces	-		0		0	0	0	0	0	0	0	1	south	0	0	4
+gloomy-cave-5587760	cave:mume:5587760	2	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	1	west	0	0	6
+goblin-town-13034223	cave:mume:13034223	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+hidden-burrow-12548235	cave:mume:12548235	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+hidden-camp-6418369	patch:mume:6418369	2	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	1	south	0	0	4
+hidden-crevice-12833046	cave:mume:12833046	2	cave	miniature	terraces	-		0		0	0	1	0	0	0	0	1	down	0	1	2
+hidden-path-11578300	patch:mume:11578300	2	path	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+hollow-10215668	house:mume:10215668	2	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	1	south	0	1	4
+hollow-cave-603054	cave:mume:603054	2	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	1	east	0	0	3
+home-of-a-pony-breeder-9417893	enclosed:mume:9417893	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+in-a-cramped-tunnel-8060490	cave:mume:8060490	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+in-the-rushing-torrent-14119973	patch:mume:14119973	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+in-the-small-cottage-10706692	house:mume:10706692	2	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+in-the-treetops-243809	patch:mume:243809	2	shaft	miniature	single	-		0		0	0	0	0	0	0	0	0	up	0	0	3
+inside-a-decrepit-dwelling-2868095	cave:mume:2868095	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	south	0	1	3
+inside-a-farmhouse-9383626	house:mume:9383626	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	2
+inside-a-house-9225450	house:mume:9225450	2	house	miniature	stacked	-		0		0	0	1	0	0	0	0	1	west	0	0	4
+inside-a-small-hobbit-hole-15524351	house:mume:15524351	2	house	miniature	single	-		0		0	0	2	0	0	0	0	0	north	0	2	3
+inside-an-oak-14731371	house:mume:14731371	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	west	0	0	3
+inside-the-belly-of-an-old-tree-6841640	house:mume:6841640	2	house	miniature	stacked	-		0		0	0	1	0	0	0	0	1	south	0	0	5
+inside-the-tree-trunk-4823071	house:mume:4823071	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	west	0	0	4
+large-cave-in-a-hillside-16580498	cave:mume:16580498	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+mess-tent-11310302	house:mume:11310302	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+moist-tunnel-4750226	cave:mume:4750226	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+mossy-cavern-6480724	cave:mume:6480724	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+mound-above-the-forest-14488148	perch:mume:14488148	2	path	miniature	terraces	-		0		0	0	0	0	0	0	0	1	east	0	0	4
+muddy-cavern-14130837	cave:mume:14130837	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+muddy-entrance-14321418	cave:mume:14321418	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+muggy-tunnel-15651190	patch:mume:15651190	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+musty-tunnel-8621472	cave:mume:8621472	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+narrow-goat-trail-145556	perch:mume:145556	2	tower	miniature	terraces	-		0		0	0	0	0	0	0	0	1	north	0	0	4
+narrow-tunnel-12981627	cave:mume:12981627	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	2
+natural-cavern-4806058	cave:mume:4806058	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+natural-entryway-7000313	cave:mume:7000313	2	cave	miniature	terraces	-		0		0	0	0	0	0	0	1	1	east	0	0	3
+old-barracks-13358318	house:mume:2508372>mume:13358318	2	keep	miniature	stacked	-		0		0	0	1	0	0	0	0	1	north	0	1	3
+old-druid-s-house-2848279	house:mume:2848279	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	4
+old-guardpost-12314225	house:mume:12314225	2	tower	miniature	stacked	-		0		0	0	1	0	0	0	0	1	south	0	1	3
+overgrown-cave-11465540	cave:mume:11465540	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+overgrown-farmyard-14174205	patch:mume:14174205	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+pitch-black-squalor-5784432	cave:mume:5784432	2	cave	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	0	4
+ranger-outpost-4698379	house:mume:4698379	2	house	miniature	stacked	-		0		0	0	1	0	0	0	0	1	north	0	0	4
+rimy-cave-11270315	cave:mume:11270315	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+roadside-alehouse-6787953	house:mume:6787953	2	inn	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+rock-walled-tunnel-1383819	cave:mume:1383819	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+rotting-vegetation-6071226	perch:mume:6071226	2	path	miniature	stacked	-		0		0	0	0	0	1	0	0	1	south	0	0	3
+sandy-cave-9798646	cave:mume:9798646	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+shepherdess-home-8346773	house:mume:8346773	2	house	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+slate-tunnel-16754051	cave:mume:16754051	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+slimy-cave-14517899	cave:mume:14517899	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+small-cave-12417511	cave:mume:12417511	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+small-cavern-2533306	cave:mume:2533306	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+smugglers-hiding-place-13233324	cave:mume:13233324	2	cave	miniature	single	-		0		0	0	1	0	0	0	0	0	south	0	1	3
+the-castle-stables-2508372	house:mume:2508372	2	keep	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+the-cave-of-snakes-10140778	patch:mume:10140778	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+the-chief-s-tent-470455	house:mume:470455	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	3
+the-guard-house-3736581	house:mume:3736581	2	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	west	0	0	2
+the-huge-wooden-building-12999277	house:mume:12999277	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+the-remains-of-an-inn-16730930	house:mume:16730930	2	inn	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	1
+the-valley-edge-1599541	perch:mume:1599541	2	path	miniature	stacked	-		0		0	0	0	0	1	0	0	1	east	0	0	4
+threshold-to-a-shelter-6911608	house:mume:6911608	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+troll-lair-12000694	enclosed:mume:12000694	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	2
+tunnel-under-the-wall-7617192	cave:mume:7617192	2	cave	portal	terraces	-		0		0	0	0	0	0	0	0	1	south	0	1	3
+under-the-cliff-36510	patch:mume:36510	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+under-the-stump-13198795	cave:mume:13198795	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	1	3
+underground-cavern-14052005	cave:mume:14052005	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+upon-the-silver-boughs-8256715	patch:mume:8256715	2	shaft	miniature	stacked	-		0		0	0	0	0	0	0	0	0	up	0	0	3
+watery-brown-cave-4437683	cave:mume:4437683	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+watery-cave-10538576	patch:mume:10538576	2	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+watery-cave-9955192	enclosed:mume:9955192	2	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+well-kept-barn-915729	house:mume:915729	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+well-kept-kitchen-8279190	house:mume:8279190	2	house	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	2
+whitewashed-kitchen-6586257	enclosed:mume:6586257	2	hut	portal	single	-		0		0	0	0	0	0	0	0	1	east	0	0	2
+wolf-den-5286785	cave:mume:5286785	2	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+a-dank-grotto-406831	cave:mume:406831	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	2	west	0	0	3
+a-dim-hallway-4679535	patch:mume:4679535	3	cave	miniature	single	-		0		0	0	2	0	0	0	0	0	down	0	1	4
+a-dimly-lit-livingroom-2572513	house:mume:2572513	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+a-filthy-tunnel-9467343	cave:mume:9467343	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+a-path-starting-at-the-foot-of-the-carrock-5865010	perch:mume:5865010	3	cave	miniature	terraces	-		0		0	0	0	0	0	0	0	1	west	0	0	4
+a-small-earth-chamber-12409381	patch:mume:12409381	3	cave	portal	terraces	-		0		0	0	0	0	0	0	0	1	east	0	0	3
+a-small-stone-building-10678775	house:mume:10678775	3	house	miniature	stacked	-		0		0	0	1	0	0	0	0	2	north	0	0	4
+abandoned-farmhouse-11395556	house:mume:11395556	3	house	miniature	stacked	-	a hand instance	0		0	0	0	0	0	0	0	2	east	0	0	4
+an-abandoned-hut-15947050	house:mume:15947050	3	hut	miniature	stacked	-		0		0	0	2	0	0	0	0	2	east	0	2	4
+an-abandoned-mountain-cabin-15204703	house:mume:15204703	3	hut	miniature	stacked	-		0		0	0	0	0	0	0	0	1	east	0	1	3
+an-elegant-kitchen-11510237	house:mume:11510237	3	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	south	0	0	3
+an-old-mill-8325376	house:mume:8325376	3	house	miniature	stacked	-		0		0	0	0	0	0	0	0	2	west	0	1	4
+an-overgrown-courtyard-7428479	patch:mume:7428479	3	gate	miniature	terraces	-		0		0	0	0	0	0	0	0	1	north	0	0	4
+an-untidy-kitchen-625429	house:mume:625429	3	hut	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	2
+anton-s-green-tower-4394113	tower:mume:4394113	3	tower	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+ascetic-quarters-137332	cave:mume:137332	3	shaft	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+below-the-tunnel-entrance-15343689	patch:mume:15343689	3	cave	miniature	terraces	-		0		0	0	0	0	0	0	0	1	down	0	0	4
+carved-grotto-11826633	cave:mume:11826633	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+cavern-entrance-8619416	cave:mume:8619416	3	cave	miniature	stacked	-		0		0	0	2	0	0	0	0	1	north	0	2	3
+cavern-under-the-cairn-10802578	cave:mume:10802578	3	barrow	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+choked-underbrush-4349956	cave:mume:4349956	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+dark-cave-6262894	cave:mume:6262894	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	5
+dark-subterranean-cave-10871214	enclosed:mume:10871214	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+dry-cave-14647630	cave:mume:14647630	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	1
+earthy-passage-1950010	cave:mume:1950010	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	1
+entrance-of-a-tomb-14080922	cave:mume:14080922	3	barrow	portal	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+entrance-to-a-cave-2547805	cave:mume:2547805	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+entrance-to-the-old-tomb-10469226	cave:mume:10469226	3	barrow	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+fortress-13373470	tower:mume:13373470	3	keep	miniature	stacked	-		0		0	0	0	0	0	0	0	2	north	0	0	4
+foyer-3984532	cave:mume:3984532	3	cave	miniature	stacked	-		0		0	0	1	0	0	0	0	1	south	0	1	3
+ground-floor-of-a-tower-8928178	tower:mume:8928178	3	dark tower	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+guardpost-along-the-wall-2836638	house:mume:2836638	3	tower	miniature	stacked	-		0		0	0	0	0	0	0	0	1	south	0	0	3
+gware-s-retreat-6599110	house:mume:6599110	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	1	4
+hidden-path-11805302	patch:mume:11805302	3	hut	portal	single	-	a hand instance	0		0	0	0	0	0	0	0	0	west	0	0	5
+hidden-tunnel-4203477	cave:mume:4203477	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+inside-a-dark-and-damp-cave-4096059	cave:mume:4096059	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+inside-a-small-barn-9577427	enclosed:mume:9577427	3	house	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+inside-a-small-house-2097167	house:mume:2097167	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+inside-an-old-windmill-13228177	house:mume:13228177	3	house	miniature	stacked	-		0		0	0	0	0	0	0	0	2	north	0	0	3
+inside-brandy-hall-12942102	patch:mume:12942102	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+inside-the-burial-mound-7497834	house:mume:7497834	3	barrow	miniature	stacked	-		0		0	0	3	0	0	0	0	0	down	0	0	4
+inside-the-mountain-11468609	cave:mume:11468609	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	1
+large-cave-8768908	cave:mume:8768908	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+left-wing-of-a-dunadan-mansion-4280968	house:mume:4280968	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+log-jam-in-the-anduin-river-9460777	patch:mume:9460777	3	path	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+mirkwood-forest-7615219	patch:mume:7615219	3	path	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+moist-cave-2541844	cave:mume:2541844	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+mossy-cellar-11391820	cave:mume:11391820	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	down	0	0	5
+muddy-burrow-13502582	patch:mume:13502582	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+narrow-platform-16050295	patch:mume:16050295	3	shaft	miniature	stacked	-		0		0	0	1	0	0	0	0	0	up	0	0	5
+rotting-roots-11707926	patch:mume:11707926	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+savage-garden-1035227	patch:mume:1035227	3	gate	portal	single	-		0		0	0	0	0	0	0	0	1	north	0	1	4
+sloping-cave-4884049	enclosed:mume:4884049	3	cave	miniature	terraces	-		0		0	0	0	0	0	0	0	2	east	0	0	3
+small-cave-3340854	cave:mume:3340854	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+small-farmhouse-790489	enclosed:mume:790489	3	house	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+smelly-cave-15567552	cave:mume:15567552	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+smelly-cave-4206736	cave:mume:4206736	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	2
+smelly-chamber-710965	cave:mume:710965	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+storage-tent-756424	house:mume:756424	3	house	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	2
+tent-stable-2421305	house:mume:2421305	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+the-entrance-2810970	house:mume:2810970	3	house	miniature	stacked	-		0		0	0	1	0	0	0	0	1	west	0	1	3
+the-entrance-hall-6439163	house:mume:6439163	3	house	miniature	stacked	-		0		0	0	0	0	0	0	0	2	south	0	1	3
+the-pine-grove-4013152	enclosed:mume:4013152	3	path	miniature	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+the-treehouse-hallway-4679535	house:mume:4679535	3	stair	miniature	single	-		0		0	0	0	0	0	0	0	0	up	0	2	3
+the-zarboff-smial-6972820	house:mume:6972820	3	house	miniature	stacked	-		0		0	0	2	0	0	0	0	1	west	0	0	4
+underground-camp-site-15604118	cave:mume:15604118	3	cave	portal	mixed	-		0		0	0	0	0	0	0	1	0	east	0	0	5
+underground-chamber-12765701	cave:mume:12765701	3	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+underground-entrance-14492327	cave:mume:14492327	3	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+underneath-a-hatch-2994600	cave:mume:2994600	3	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	5
+way-station-of-tower-hills-15022359	house:mume:15022359	3	tower	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+weed-filled-courtyard-2868095	house:mume:2868095	3	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+wooden-foyer-14408668	house:mume:14408668	3	tower	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	1	3
+a-hillside-cave-14492411	cave:mume:14492411	4	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+a-secret-cave-4476609	cave:mume:4476609	4	cave	miniature	terraces	-		0		0	0	0	0	0	0	0	2	down	0	1	4
+a-small-house-4786276	enclosed:mume:4786276	4	house	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+among-the-stalactites-3385032	cave:mume:3385032	4	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+bottom-of-the-crack-5019414	cave:mume:5019414	4	cave	portal	single	-		0		0	0	3	0	0	0	0	0	down	0	1	3
+country-courtyard-10863898	patch:mume:10863898	4	gate	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+crumbling-passage-5097184	cave:mume:5097184	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+dark-narrow-tunnel-8039398	cave:mume:8039398	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	1	4
+dol-guldur-13527665	special:mume:13527665	4	cave	hidden	single	-		0		0	0	0	0	0	0	0	0		0	0	3
+earth-tunnel-14149713	cave:mume:14149713	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+filthy-cave-7926146	cave:mume:7926146	4	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+forgotten-cellar-10271549	house:mume:10271549	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+glacier-ice-cave-11288230	cave:mume:11288230	4	cave	portal	single	-		0		0	0	2	0	0	0	0	0	east	0	0	5
+in-a-low-roofed-cave-10551016	cave:mume:10551016	4	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+in-a-natural-cave-730848	cave:mume:730848	4	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+in-a-small-encampment-4573720	enclosed:mume:4573720	4	gate	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+inside-a-small-village-6773474	patch:mume:6773474	4	house	miniature	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+inside-the-hut-11187317	enclosed:mume:11187317	4	hut	portal	single	-		0		0	0	3	0	0	0	0	0	west	0	0	2
+inside-the-old-lodge-2725688	house:mume:2725688	4	house	miniature	stacked	-		0		0	0	3	0	0	0	0	3	north	0	3	4
+inside-the-watchtower-3893421	house:mume:3893421	4	tower	miniature	stacked	-		0		0	0	0	0	0	0	0	1	north	0	0	3
+maggot-s-farm-4335860	patch:mume:4335860	4	house	miniature	single	-		0		0	0	0	0	0	0	0	2	north	0	0	4
+narrow-crack-12163230	cave:mume:12163230	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+narrow-tunnel-7698561	cave:mume:7698561	4	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+outpost-under-the-hills-15186114	cave:mume:15186114	4	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+path-under-the-mountains-3382251	cave:mume:3382251	4	cave	miniature	single	-	a Pandora area	0		0	0	0	0	0	0	0	0	down	0	0	4
+rocky-cavern-16307855	patch:mume:16307855	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	5
+rough-troll-tunnel-4748970	cave:mume:4748970	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+rundown-entryway-16077342	patch:mume:16077342	4	hut	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+small-cave-5134608	cave:mume:5134608	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+south-end-of-stock-2645558	patch:mume:7063117>mume:2645558	4	house	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+the-lorien-surroundings-10812899	cave:mume:10812899	4	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+trolls-sleeping-cave-2524805	patch:mume:2524805	4	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+tunnel-under-the-cemetery-16550310	cave:mume:16550310	4	cave	miniature	terraces	-		0		0	0	0	0	0	0	1	0	down	0	0	5
+under-an-archway-9195018	cave:mume:9195018	4	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	3	north	0	1	5
+under-the-causeway-1286948	house:mume:10963649	4	house	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+wide-cave-entrance-3159136	patch:mume:3159136	4	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+a-dark-pit-15144294	cave:mume:15144294	5	shaft	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+a-waiting-room-15452486	cave:mume:15452486	5	stair	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	0	4
+an-enchanting-glade-16142877	enclosed:mume:16142877	5	path	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+cave-entrance-1579492	cave:mume:1579492	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+cobblestone-road-16672102	patch:mume:16672102	5	inn	portal	stacked	-	inside the hand instance stack:mume:12500847	0		0	0	0	0	0	0	0	0	east	0	1	5
+crack-in-the-mountain-wall-5358887	enclosed:mume:5358887	5	cave	portal	stacked	-		0		0	0	5	0	0	0	0	0	north	0	1	3
+decaying-tunnel-4982924	cave:fp:a5a8ff5c7479	5	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+deep-murky-mud-8584638	patch:mume:8584638	5	stair	miniature	stacked	-		0		0	0	1	0	0	0	0	0	down	0	2	6
+dense-forest-2527181	patch:mume:2527181	5	path	miniature	single	-	maze	0		0	0	0	0	0	0	0	0	east	0	0	4
+drier-cavern-1222514	patch:mume:1222514	5	cave	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	1	4
+escape-passage-12541023	patch:mume:12541023	5	shaft	miniature	single	-	a Pandora area	0		0	0	0	0	0	0	0	0	down	0	3	3
+filthy-cave-6804124	cave:mume:6804124	5	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+foxhole-2706913	cave:mume:2706913	5	cave	miniature	terraces	-		0		0	0	0	0	0	0	0	1	down	0	0	5
+gates-of-a-ruined-farm-8280592	patch:mume:8280592	5	gate	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+in-the-corridor-169408	enclosed:mume:169408	5	temple	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+inside-a-small-cave-13224615	cave:mume:13224615	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+inside-a-stone-watchtower-11075357	tower:mume:11075357	5	tower	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	2
+low-tunnel-6684369	cave:mume:6684369	5	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+narrow-cave-1081639	patch:mume:1081639	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+old-mine-tunnel-8251808	cave:mume:8251808	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	3
+on-top-of-the-barn-10047903	patch:mume:10047903	5	house	miniature	terraces	-		0		0	0	0	0	0	0	1	0	up	0	0	5
+smelly-cavern-3233700	cave:mume:3233700	5	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+spacious-tent-5384928	house:mume:5384928	5	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+the-road-to-grey-havens-1590562	patch:mume:1590562	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+tunnel-below-the-jagged-boulders-5861849	patch:mume:5861849	5	cave	portal	mixed	-		0		0	0	0	0	0	0	1	0	west	0	0	5
+tunnel-of-sticky-webs-1091054	cave:mume:1091054	5	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+tunnel-of-the-hill-trolls-16593297	cave:mume:16593297	5	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+webbed-tunnel-3927500	cave:mume:3927500	5	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+whispering-grotto-4096512	cave:mume:4096512	5	cave	miniature	stacked	-		0		0	0	0	0	1	0	0	1	down	0	0	4
+a-limestone-passage-4340622	patch:mume:4340622	6	cave	portal	mixed	-		0		0	0	0	0	0	0	0	5	north	0	0	7
+an-underground-cavern-1186187	cave:mume:1186187	6	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	5
+cave-7506037	cave:mume:7506037	6	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+cavernous-roots-11730284	patch:mume:11730284	6	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+deep-in-a-thicket-4244461	enclosed:mume:4244461	6	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+disturbed-stone-laden-hallway-12522652	cave:mume:12522652	6	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+entangled-bushes-12460836	patch:mume:12460836	6	path	miniature	single	-	maze	0		0	0	0	0	0	0	0	0	north	0	0	3
+entranceway-inside-a-farmhouse-8784039	patch:mume:8784039	6	house	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+farm-track-5591875	patch:mume:5591875	6	house	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+front-hall-10610642	house:mume:10610642	6	house	miniature	stacked	-		0		0	0	0	0	0	0	0	2	north	0	1	2
+gaping-mountain-chamber-9405505	cave:mume:9405505	6	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	2
+in-a-hidden-village-13841772	house:mume:13841772	6	house	miniature	mixed	-		0		0	0	0	0	0	0	0	0	south	0	1	6
+inside-a-dobac-hold-3142773	enclosed:mume:3142773	6	gate	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+inside-the-gate-1400291	enclosed:mume:1400291	6	gate	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+intertwined-paths-in-the-forest-14898877	patch:mume:14898877	6	hut	miniature	single	-	maze	0		0	0	0	0	0	0	0	0	north	0	0	4
+jasper-s-tavern-1264774	house:mume:1264774	6	inn	portal	stacked	-		0		0	0	1	0	0	0	0	0	east	0	0	4
+large-farmhouse-5844336	house:mume:5844336	6	house	miniature	stacked	-		0		0	0	0	0	0	0	0	2	south	0	0	5
+main-street-1491076	enclosed:mume:1491076	6	mine	portal	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	5
+rocky-cavern-7048574	patch:mume:7048574	6	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+ruins-of-a-house-5190253	patch:mume:5190253	6	house	miniature	single	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+sandstone-tunnel-12905657	patch:mume:12905657	6	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+south-fort-courtyard-3295923	tower:mume:3738194>mume:3295923	6	keep	miniature	terraces	-		0		0	0	0	0	0	0	2	2	south	0	0	5
+steep-gravel-passageway-16061021	enclosed:mume:16061021	6	cave	miniature	mixed	-		0		0	0	0	0	1	0	0	3	down	0	0	7
+a-hillside-cave-716753	cave:mume:716753	7	cave	portal	mixed	-		0		0	0	0	0	0	0	0	0	west	0	0	5
+a-rushing-underground-stream-12467357	patch:mume:12467357	7	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+among-the-hedgerow-9178129	enclosed:mume:9178129	7	keep	portal	terraces	-		0		0	0	0	0	0	0	0	5	south	0	0	6
+barnyard-8222468	patch:mume:8222468	7	house	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+barracks-10207823	tower:mume:10207823	7	dark tower	portal	stacked	-	inside the Pandora area patch:mume:12541023; a hand instance	0		0	0	0	0	0	0	0	0	up	1	1	6
+dilapidated-hut-14527810	cave:mume:14527810	7	hut	portal	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	5
+entrance-to-a-tunnel-10331412	cave:mume:10331412	7	cave	portal	mixed	-		0		0	0	0	0	2	0	0	0	west	0	0	6
+entry-cave-1109989	cave:mume:1109989	7	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	5
+ghastly-webbed-tunnel-12397136	cave:mume:12397136	7	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+inside-a-ruined-tower-3893664	tower:mume:3893664	7	tower	portal	stacked	-		0		0	0	2	0	0	0	0	0	north	0	1	4
+intersection-between-fields-7489600	enclosed:mume:7489600	7	gate	portal	mixed	-		0		0	0	0	0	0	0	0	1	east	0	1	6
+mountain-stream-15250635	patch:mume:15250635	7	stair	miniature	single	-	a Pandora area; maze	0		0	0	0	0	0	0	0	0	down	0	0	4
+muddy-tunnel-3642064	cave:mume:3642064	7	shaft	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+old-outpost-14844327	patch:mume:14844327	7	house	miniature	terraces	-		0		0	0	0	0	0	0	0	4	north	0	0	5
+private-tomb-12401207	cave:mume:12401207	7	barrow	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	3
+stone-hallway-1264144	house:mume:1264144	7	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+the-crown-talan-1690977	patch:mume:1690977	7	shaft	miniature	stacked	-		0		0	0	0	0	0	0	0	0	up	0	0	5
+troll-hole-7208037	cave:mume:7208037	7	shaft	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	1	4
+underground-stream-10909634	cave:mume:10909634	7	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+underground-tunnel-11796632	cave:mume:11796632	7	shaft	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	6
+watery-chamber-2611811	cave:mume:2611811	7	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+a-dirty-livingroom-11479617	tower:mume:11479617	8	dark tower	miniature	mixed	-		0		0	0	0	0	0	0	0	5	west	0	0	6
+beginning-of-a-dike-1934357	compact:mume:1934357	8	cave	miniature	single	-		0		0	0	7	0	0	0	0	0	down	0	0	4
+beneath-an-overhang-254416	cave:mume:254416	8	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+broken-hilltop-14165364	patch:mume:14165364	8	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+common-room-of-the-foaming-mug-8224145	house:mume:8224145	8	inn	miniature	stacked	-		0		0	0	0	0	0	0	0	6	west	0	0	2
+crevice-in-the-rock-14502542	tower:mume:14502542	8	tower	miniature	mixed	-		0		0	0	0	0	0	0	1	2	north	0	0	8
+dunlending-hut-12370036	patch:mume:12370036	8	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+in-a-small-village-8294815	enclosed:mume:8294815	8	gate	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	3
+mustering-grounds-3738194	tower:mume:3738194	8	tower	miniature	stacked	-		0		0	0	1	0	0	0	0	3	north	0	0	6
+overgrown-cart-path-9744613	patch:mume:9744613	8	house	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+small-tunnel-1388553	patch:mume:1388553	8	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	4
+vile-tunnel-5467596	compact:mume:5467596	8	cave	portal	single	-		0		0	0	0	0	0	0	0	0	west	0	0	3
+a-steep-staircase-5334296	cave:mume:5334296	9	stair	miniature	mixed	-		0		0	0	0	0	0	0	1	0	down	0	0	5
+angmar-mound	cave:mume:12206087	9	barrow	portal	stacked	-	a Pandora area	0		0	0	0	0	0	0	0	0	north	0	0	6
+burned-forest-4862538	patch:mume:4862538	9	stair	miniature	terraces	-		0		0	0	0	0	0	0	1	1	down	0	1	4
+in-front-of-a-small-lonely-house-13200751	enclosed:mume:13200751	9	house	portal	mixed	-		0		0	0	0	0	0	0	0	0	north	0	0	6
+mine-shaft-3823922	cave:mume:3823922	9	cave	miniature	single	-		0		0	0	1	0	0	0	0	0	down	0	0	4
+mushroom-field-10336210	enclosed:mume:10336210	9	keep	miniature	single	-	a hand instance	0		0	0	0	0	0	0	0	0	south	0	0	4
+natural-cavern-2486918	patch:mume:2486918	9	cave	portal	mixed	-	a Pandora area	0		0	0	0	0	0	0	0	1	south	0	0	3
+seedy-hideout-16469234	enclosed:mume:16469234	9	house	portal	mixed	-		0		0	0	0	0	0	0	0	0	south	0	0	6
+smugglers-burrow-8082597	patch:mume:8082597	9	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+the-shire-10399411	cave:mume:10399411	9	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	8	north	0	0	8
+trail-to-a-farm-625429	patch:mume:625429	9	hut	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+a-widening-ingress-2925739	patch:mume:2925739	10	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+behind-a-waterfall-8920055	cave:mume:8920055	10	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+dark-cave-15262894	cave:mume:15262894	10	cave	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+forest-of-cobwebs-9670635	enclosed:mume:9670635	10	cave	portal	stacked	-		0		0	0	1	0	0	0	0	0	east	0	0	4
+green-street-16717883	patch:mume:16717883	10	house	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	5
+mine-entrance-6255226	cave:mume:6255226	10	mine	portal	terraces	-	a Pandora area	0		0	0	0	0	0	0	0	7	east	0	0	6
+mineshaft-10273054	cave:mume:10273054	10	cave	portal	stacked	-	a hand instance	0		0	0	0	0	0	0	0	0	down	0	0	8
+orkish-outpost-6148728	patch:mume:6148728	10	gate	portal	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+the-dark-hall-10409313	cave:mume:10409313	10	temple	portal	stacked	-	a hand instance	0		0	0	0	0	0	0	0	0	south	0	0	6
+tunnel-entrance-2200333	cave:mume:2200333	10	cave	portal	terraces	-		0		0	0	0	0	0	0	0	3	south	0	0	4
+underground-lake-13365065	cave:mume:13365065	10	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	7
+a-prison-cell-12328766	compact:mume:12328766	11	keep	miniature	stacked	-		0		0	0	10	0	0	0	0	10	north	0	0	5
+corridor-through-dense-trees-by-a-wooden-gate-4548784	enclosed:mume:4548784	11	gate	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	10
+deep-in-the-thorns-3136415	enclosed:mume:3136415	11	path	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+inside-great-smials-2757047	patch:mume:2757047	11	door	miniature	stacked	-		0		0	0	10	0	0	0	0	0	down	0	6	7
+michel-delving-4394113	cave:mume:4394113	11	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	6
+rising-ridge-12544727	enclosed:mume:12544727	11	path	portal	mixed	-		0		0	0	0	0	0	0	0	3	east	0	0	5
+rushey-11114787	compact:mume:11114787	11	inn	miniature	stacked	-		0		0	0	0	0	0	0	0	0	west	0	2	6
+the-brockenbores-4013152	cave:mume:4013152	11	cave	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	4
+weathertop-6485291	special:mume:6485291	11	house	hidden	single	-		0		0	0	11	0	0	0	0	0		0	0	3
+a-dark-tunnel-5852447	cave:mume:5852447	12	cave	portal	mixed	-		0		0	0	0	0	0	0	0	2	west	0	0	6
+a-shabby-stone-well-16535410	compact:mume:16535410	12	gate	portal	stacked	-		0		0	0	0	0	0	0	0	0	west	0	0	4
+blackened-outpost-5829223	patch:mume:5829223	12	gate	portal	mixed	-	a hand instance	0		0	0	0	0	0	0	0	5	east	0	0	8
+inside-a-tidy-farmhouse-2430124	house:mume:2430124	12	house	miniature	mixed	-		0		0	0	0	0	0	0	0	0	west	0	0	7
+path-to-the-bandit-camp-10832498	patch:mume:10832498	12	path	portal	single	-		0		0	0	0	0	0	0	0	0	south	0	0	3
+secret-clearing-16527257	enclosed:mume:16527257	12	path	portal	single	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+temple-ruins-9105382	house:mume:9105382	12	temple	miniature	mixed	-		0		0	0	2	0	0	0	0	2	south	0	1	9
+the-entrance-hall-2508372	keep:mume:2508372	12	house	miniature	stacked	-		0		0	0	1	0	0	0	0	10	east	0	1	6
+the-lorien-surroundings-6281820	cave:mume:6281820	12	cave	portal	mixed	-		0		0	0	0	0	0	0	0	1	north	0	0	7
+a-flooded-escape-tunnel-7062201	enclosed:mume:7062201	13	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	9
+abandoned-dwarven-mine-8998838	cave:mume:8998838	13	mine	miniature	mixed	-		0		0	0	0	0	0	0	0	1	south	0	0	7
+brush-filled-valley-7099467	patch:mume:7099467	13	cave	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	7
+inside-the-farmstead-12408278	patch:mume:12408278	13	gate	miniature	single	-		0		0	0	1	0	0	0	0	0	east	0	0	4
+tunnel-end-12660008	cave:mume:12660008	13	cave	miniature	single	-		0		0	0	0	0	0	0	0	0	down	0	0	6
+underground-stream-15906385	patch:mume:15906385	13	cave	portal	mixed	-		0		0	0	0	0	0	0	0	3	west	0	0	8
+a-gutted-tunnel-2151421	patch:mume:2151421	14	cave	portal	mixed	-		0		0	0	0	0	0	0	0	9	south	0	0	6
+a-landing-13460402	compact:mume:13460402	14	inn	miniature	single	-		0		0	0	0	0	0	0	0	0	west	0	1	7
+abandoned-mine-workings-9762923	cave:mume:9762923	14	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	6
+dense-tangled-bushes-8269571	enclosed:mume:8269571	14	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	6
+dirt-road-15234926	patch:mume:15234926	14	path	miniature	single	-	a hand instance	0		0	0	0	0	0	0	0	0	east	0	0	6
+hidden-orkish-outpost-13716166	house:mume:13716166	14	door	miniature	stacked	-		0		0	0	1	0	0	0	0	0	north	0	1	6
+sleeping-chambers-10872425	patch:mume:10872425	14	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	east	0	0	4
+a-narrow-tunnel-3172699	patch:mume:3172699	15	cave	portal	single	-	a hand instance	0		0	0	0	0	0	0	0	0	down	0	0	4
+dark-entryway-7902471	house:mume:7902471	15	keep	portal	stacked	-		0		0	0	2	0	0	0	0	0	north	0	3	6
+field-of-pipe-weed-4961705	patch:mume:4961705	15	gate	miniature	single	-		0		0	0	0	0	0	0	0	0	south	0	0	4
+hidden-passage-1758033	house:mume:1758033	15	cave	miniature	stacked	-		0		0	0	1	0	0	0	0	0	down	0	1	7
+alley-13448803	patch:mume:13448803	16	path	miniature	mixed	-		0		0	0	0	0	0	0	2	5	east	0	1	6
+cluttered-tomb-4227667	cave:mume:4227667	16	barrow	miniature	mixed	-		0		0	0	0	0	0	0	0	0	down	0	1	7
+entrance-to-the-ruins-2620519	patch:mume:2620519	16	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	1	7
+homestead-road-4091363	patch:mume:4091363	18	gate	portal	single	-		0		0	0	0	0	0	0	0	0	east	0	0	5
+subterranean-torrent-7317271	patch:mume:7317271	18	cave	portal	single	-	a hand instance	0		0	0	0	0	0	0	0	0	down	0	0	5
+a-small-water-cave-6100644	patch:mume:6100644	19	cave	portal	stacked	-	a hand instance	0		0	0	0	0	0	0	0	0	up	0	0	5
+dark-cavern-11699631	patch:mume:11699631	21	cave	portal	mixed	-		0		0	0	0	0	0	0	0	0	east	0	1	7
+entangled-trees-11595215	enclosed:mume:11595215	21	cave	portal	stacked	-		0		0	0	0	0	2	0	0	0	east	0	1	8
+under-an-overhang-8473872	cave:mume:8473872	21	cave	portal	mixed	-		0		0	0	0	0	0	0	0	0	east	0	0	6
+elven-village-1415460	compact:mume:1415460	24	house	miniature	stacked	-		0		0	0	1	0	0	0	0	2	north	0	0	7
+a-dark-hall-5452661	cave:mume:5452661	25	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	north	0	0	5
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	26	cave	miniature	mixed	-		0		0	0	0	0	0	0	0	3	down	0	0	10
+demolished-gate-in-a-rockwall-3363643	cave:mume:3363643	26	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	0	0	6
+inside-the-catacombs-11682690	cave:mume:11682690	28	cave	portal	stacked	-		0		0	0	0	0	0	0	0	0	south	-1	0	8
+path-on-the-slope-of-the-misty-mountains-471018	enclosed:mume:471018	29	tower	portal	mixed	-	a Pandora area	0		0	0	0	0	0	0	0	2	south	0	1	6
+catacombs-valley	cave:mume:15558782	30	shaft	miniature	mixed	-	a Pandora area	0		0	0	0	0	0	0	0	13	down	0	0	8
+foothills-14342778	patch:mume:14342778	30	path	miniature	mixed	-		0		0	0	0	0	0	0	0	24	east	0	0	8
+trail-in-the-camp-15320792	patch:mume:15320792	37	gate	portal	mixed	-		0		0	0	5	0	0	0	0	2	north	0	5	6
+between-the-gates-4220235	compact:mume:4220235	38	gate	miniature	stacked	-	18 rooms a hand placed (spaces.json)	0		0	0	0	0	0	0	0	2	west	0	0	6
+rope-bridge-4745428	enclosed:mume:4745428	38	house	portal	mixed	-		0		0	0	0	0	0	0	0	0	west	0	2	10
+a-twisting-tunnel-16490480	cave:mume:16490480	51	cave	portal	mixed	-	a Pandora area	0		0	0	0	0	0	0	0	5	east	0	0	5
+stagnant-swamp-in-a-forest-14372299	enclosed:mume:14372299	69	cave	portal	mixed	-		0		0	0	0	0	0	0	0	5	east	0	1	6
+the-grey-havens-10231973	patch:mume:10231973	100	gate	portal	stacked	-	a hand instance; 4 rooms a hand placed (spaces.json)	0		0	0	0	0	0	0	0	0	west	0	1	6
+escape-route-6305685	cave:mume:6305685	132	mine	miniature	stacked	-		0		0	0	0	0	0	0	0	0	down	0	0	6
+barren-hillocks-15371851	enclosed:mume:15371851	267	gate	portal	mixed	-		0		0	0	0	0	0	0	0	0	south	0	1	12

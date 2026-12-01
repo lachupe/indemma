@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small pool of still near-black water in a rough hollow of dark grey mountain rock, mineral stains of rust brown on the stone lip, top-down angled view, plain background",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "near-black blue",
+    "rust-brown mineral stain"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The water is dark, not only from the stone in which it is set, but also from the minerals of the mountains that have seeped into it.",
+    "identify": "drink container",
+    "key": "dark pool",
+    "keywords": [
+     "pool",
+     "dark",
+     "water"
+    ],
+    "names": [
+     "a dark pool"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 48488
+   },
+   "kit": "",
+   "look": "A pool of still, dark water set in a hollow of grey mountain stone. The rough rock lip is stained by minerals. The water looks almost black.",
+   "material": [
+    "stone",
+    "water"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d024ac026e2e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark, not only from the stone in which it is set",
+   "shown": "not shown",
+   "size_m": [
+    2.0,
+    1.5,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "This is a fixed room feature, a pool set in stone and darkened by mountain minerals. It is never carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-pool",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark pool"
+ }
+}

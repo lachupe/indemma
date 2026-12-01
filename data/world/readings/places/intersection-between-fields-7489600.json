@@ -1,0 +1,125 @@
+{
+ "prompt": "pr-1",
+ "place": "intersection-between-fields-7489600",
+ "space": "space:intersection-between-fields",
+ "bundle_hash": "7d13bd40b272",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A walled farm entered through the gate from In Front of a Farm: a cart road crosses well-kept fields, an orchard and a reedy pond, then climbs east up a grassy knoll to a herb garden before the farmhouse door. The house is built into the hillside; its main room on the knoll has stairs down to a stone cellar, which also opens by a cellar door at the foot of the slope onto the grain field.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:2383951",
+   "name": "Intersection between Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this\nintersection in the dirt road"
+  },
+  {
+   "key": "mume:5028170",
+   "name": "Overflowing Field of Grain",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "verdant fields overflowing with cultivated crops"
+  },
+  {
+   "key": "mume:2959604",
+   "name": "Orchard behind Well-kept Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Fruit trees in tidy rows grow here"
+  },
+  {
+   "key": "mume:1927600",
+   "name": "Cool Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "made from stone blocks"
+  },
+  {
+   "key": "mume:6060667",
+   "name": "Verdant Herb Garden",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "near the top of a grassy knoll"
+  },
+  {
+   "key": "mume:10428415",
+   "name": "Verdant Pond",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "rushes and reeds along the edge"
+  },
+  {
+   "key": "mume:12125650",
+   "name": "Main Room of a Farm House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This farm house is framed by great wooden beams"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1927600",
+   "exit": "up",
+   "to": "mume:12125650",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "staircase leads up to a hatch"
+  },
+  {
+   "from": "mume:5028170",
+   "exit": "east",
+   "to": "mume:6060667",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "continues back\ndown the slope to the west"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "continues back\ndown the slope to the west",
+   "near the top of a grassy knoll",
+   "staircase leads up to a hatch",
+   "A house has been contructed\ninto the hillside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2383951",
+   "exit": "west",
+   "to": "In Front of a Farm",
+   "what": "the sturdy wooden farm gate in the long fence"
+  }
+ ],
+ "doubts": [
+  "The Cool Cellar is written under_rock and built (a stone-walled cellar dug into the hillside); the drawing should keep it under the farmhouse's main room, with its cellar door opening south onto the grain field at the knoll's foot.",
+  "The cellar's terrain is INDOORS, but its text and place make it a cellar in the hill, written under_rock; check that the drawing does not give it a roof of its own.",
+  "MMapper draws the farmhouse (226,-55) east of the cellar (225,-55) on one level, while the text stacks them by stairs; the house should be drawn over the cellar, spanning the knoll's north end above the field's north side.",
+  "How high the knoll stands is not given ('drops steeply to the flat fields below'); the climb from the grain field to the herb garden is written as a storey and could be less.",
+  "The found layer counts 5 rooms with open sky and none roofed or underground, but the place holds 7 rooms including the farmhouse room and the cellar, both NO_SUNDEATH; check that the found entry takes in the house and the cellar.",
+  "The grain field speaks of a path 'toward a distant pond', yet the Verdant Pond is the next room south; whether the pond lies a little lower than the fields is not said and is drawn level."
+ ]
+}

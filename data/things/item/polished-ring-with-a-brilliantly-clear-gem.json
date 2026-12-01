@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A polished round silver finger ring, upright three-quarter view, plain background. A smooth band with a small square setting on top holding a clear colourless faceted stone. Soft silver metal, simple design.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "clear"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a corberyl.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "polished ring with a brilliantly clear gem",
+    "keywords": [
+     "ring",
+     "polished",
+     "clear-ring",
+     "brilliantly-clear"
+    ],
+    "names": [
+     "a polished ring with a brilliantly clear gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A polished round silver band with a square setting on top holding a clear, colourless stone. A small maker's mark is cut inside the band. It is a simple, well-made piece.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "abeb7315d9cd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a corberyl.",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This is the plain silver ring with its square setting now holding a corberyl, which the name calls brilliantly clear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:polished-ring-with-a-brilliantly-clear-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "polished ring with a brilliantly clear gem"
+ }
+}

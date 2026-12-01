@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "Wolf with a thick shaggy off-white winter coat, pale grey along the back, dark nose, side view, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "off-white",
+    "pale grey",
+    "dark muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.85,
+   "input": {
+    "key": "white wolf",
+    "names": [
+     "A white wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A white wolf is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ettenmoors"
+    ]
+   },
+   "look": "A wolf with a thick white coat, greying at the back, the kind that comes down from the snowy heights. Use the pack wolf with a white coat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c47729937f41",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A white wolf is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name gives only its colour; the pack wolf only needs recolouring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:white-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "white wolf"
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "source": "https://mumedb.org",
+  "retrieved_at_utc": "2026-10-04T15:23:34.632338+00:00",
+  "description": "Local research archive of MumeDB item and mob findings. Parsed JSONL is convenient for conversion; raw HTML JSONL preserves the fetched pages.",
+  "counts": {
+    "catalogs": 25,
+    "items": 1642,
+    "mobs": 308
+  },
+  "files": [
+    "README.md",
+    "catalogs.json",
+    "memberships.json",
+    "items.jsonl.gz",
+    "mobs.jsonl.gz",
+    "images.json",
+    "raw_catalog_pages.jsonl.gz",
+    "raw_items_detail_pages.jsonl.gz",
+    "raw_mobs_detail_pages.jsonl.gz"
+  ]
+}

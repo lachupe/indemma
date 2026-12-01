@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A large thorn bush, side view, plain background: dense mound of twisted dark brown woody branches, long sharp pale grey spines along every branch, sparse small olive green leaves, several long branches raised and curling outward, low-poly, muted colours",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_whip"
+   ],
+   "colours": [
+    "dark bark brown",
+    "dull olive green",
+    "pale bone grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 2.4,
+   "input": {
+    "key": "giant spine-bush",
+    "names": [
+     "A giant spine-bush"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A large bush grows here, its great spiny branches waving in the wind."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A large, tangled thorn bush, taller than a man, with long woody branches studded with great spines. The branches sway and lash in the wind. It is rooted in place.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b7253ca1ded9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its great spiny branches waving in the wind",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only a bush silhouette exists today. The room asks for great spiny branches that move, so it needs a model with rigged branches."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-spine-bush",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant spine-bush"
+ }
+}

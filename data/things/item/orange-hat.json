@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat of rough stitched leather pieces in dull orange-brown, brim sloping down at the front and curving up at the back, rounded crown with a dark cloth band, visible seams, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dull orange-brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "orange hat",
+    "keywords": [
+     "hat",
+     "orange"
+    ],
+    "names": [
+     "an orange hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large wide-brimmed hat of rough leather pieces stitched together. The brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown, and the hat is new and sturdy.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "592623b3a0f4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.42,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brim's shape, the stitched rough leather and the cloth hat band. The colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange hat"
+ }
+}

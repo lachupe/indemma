@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "Young dwarf, short brown beard, wary eyes, threadbare stained undyed wool shirt, pale cotton sleeves, soft brown leather trousers, stiff leather boots, grey leather belt with small pouch, large tan sack held in left hand, chest puffed out, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "large sack"
+   ],
+   "clips": [
+    "attack_punch"
+   ],
+   "colours": [
+    "stained undyed wool",
+    "soft brown leather",
+    "grey leather",
+    "sacking tan"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "young dwarf",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "He wears clothes that are threadbare and stained from something that looks like food. He only has a short beard and is\nprobably not very old. His eyes dart around as if looking for something hidden in the shadows.",
+     "gear": [
+      "a large sack (held)",
+      "a soft woollen shirt (worn on body)",
+      "a pair of cotton sleeves (worn on arms)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a belt pouch (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "A young dwarf",
+     "a young dwarf"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A young dwarf is here, attempting to look tough."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A young dwarf with a short brown beard and wary, darting eyes, trying to stand tough. He wears a threadbare, food-stained woollen shirt with cotton sleeves, soft leather trousers, rigid boots and a grey leather belt with a pouch. A large sack is slung in his hand. Use the Dwarf_Warrior body without armour, with a younger face and a short beard.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e58b3ab7529d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He wears clothes that are threadbare and stained from something that looks like food. He only has a short beard",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and gear give plain, shabby clothes and a short beard, so the dwarf body is kept with the armour removed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-dwarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young dwarf"
+ }
+}

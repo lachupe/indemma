@@ -1,0 +1,833 @@
+{
+ "about": "gdlint findings allowed per script and rule (tools/gdlint_check.py); counts only fall: prune",
+ "taken": "2026-11-27, gdtoolkit 4.5.0",
+ "scripts": {
+  "bake/steps/found_tool.gd": {
+   "max-line-length": 4
+  },
+  "src/runtime/app/command_runner.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/app/discovery_controller.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/app/explorer_root.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/app/main_menu.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/app/map_explorer.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/app/navigator.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/app/room_menu.gd": {
+   "trailing-whitespace": 1
+  },
+  "src/runtime/bodies/retargeted_body.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/editor/editor_help.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/editor/editor_panel.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/editor/geometry_fields.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/editor/pointer_drop.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/features/console_panel.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/features/edit/geometry_ops.gd": {
+   "max-line-length": 11
+  },
+  "src/runtime/features/edit/ops_groups.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/features/edit/ops_membership.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/features/edit/ops_relax.gd": {
+   "max-line-length": 4
+  },
+  "src/runtime/features/edit/ops_rooms.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/features/edit/ops_space_fields.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/features/edit/ops_where.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/features/room_dossier.gd": {
+   "max-line-length": 4
+  },
+  "src/runtime/hud/inventory.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/hud/inventory_window.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/hud/item_slot.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/hud/keys_dialog.gd": {
+   "max-line-length": 9
+  },
+  "src/runtime/hud/subject_verbs.gd": {
+   "parse-error": 1
+  },
+  "src/runtime/hud/unit_frame.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/render/map_lighting.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/render/shader_warmup.gd": {
+   "max-line-length": 2,
+   "unused-argument": 2
+  },
+  "src/runtime/rooms/bank_mouth.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/bridge_model.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/cave_kit.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/cave_rubble.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/door_leaf_dispatch.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/rooms/face_dressing.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/frame_land_file.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/growth_barrier.gd": {
+   "parse-error": 1
+  },
+  "src/runtime/rooms/lava_pool.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/map_props.gd": {
+   "max-line-length": 4,
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/map_roof.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/map_room_view.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/map_terrain.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/portal_icon.gd": {
+   "max-line-length": 3,
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/prop_slots.gd": {
+   "max-line-length": 1,
+   "unused-argument": 2
+  },
+  "src/runtime/rooms/prop_wall_art.gd": {
+   "expression-not-assigned": 1,
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/room_arches.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/room_bands.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/room_borders.gd": {
+   "max-line-length": 6
+  },
+  "src/runtime/rooms/room_cliffs.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/rooms/room_doors.gd": {
+   "max-line-length": 1,
+   "unused-argument": 2
+  },
+  "src/runtime/rooms/room_exits.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/room_sides.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 6
+  },
+  "src/runtime/rooms/room_town.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/room_ways_builder.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/rooms/side_pieces.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/rooms/soil_skirt.gd": {
+   "unused-argument": 2
+  },
+  "src/runtime/rooms/town_model.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/rooms/way_openings.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/rooms/wood_crowns.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/session/exit_database.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/item_database.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/map_match.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/mob_database.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/session_readers.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/session/session_state.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/zone_models.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/session/zone_scout.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/bank_mesh.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/building_front.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/cave_formation_draw.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/combat_blows.gd": {
+   "unused-argument": 3
+  },
+  "src/runtime/world/combat_tethers.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/world/filler_ranks.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/instance_surround.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/kit_warmer.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/local_space_root.gd": {
+   "max-line-length": 6
+  },
+  "src/runtime/world/map_filler.gd": {
+   "parse-error": 1
+  },
+  "src/runtime/world/map_window.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/model_footing.gd": {
+   "max-line-length": 3
+  },
+  "src/runtime/world/place_cover.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/place_envelope.gd": {
+   "unused-argument": 5
+  },
+  "src/runtime/world/room_occupants_departure.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/world/side_draw.gd": {
+   "max-line-length": 2
+  },
+  "src/runtime/world/sight_clear.gd": {
+   "max-line-length": 1
+  },
+  "src/runtime/world/water_reaches.gd": {
+   "unused-argument": 3
+  },
+  "src/runtime/world/waterfalls.gd": {
+   "unused-argument": 1
+  },
+  "src/runtime/world/world_terrain.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/ground/ground_model.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/cover_codecs.gd": {
+   "max-line-length": 9
+  },
+  "src/shared/map/found_layer.gd": {
+   "unused-argument": 1
+  },
+  "src/shared/map/height/ground_height.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/height/ground_ways.gd": {
+   "unused-argument": 1
+  },
+  "src/shared/map/height/map_elevation.gd": {
+   "unused-argument": 2
+  },
+  "src/shared/map/height_story.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/layout_pipeline.gd": {
+   "max-line-length": 2
+  },
+  "src/shared/map/layout_placement.gd": {
+   "max-line-length": 3
+  },
+  "src/shared/map/map_overlay.gd": {
+   "max-line-length": 2
+  },
+  "src/shared/map/map_presentation.gd": {
+   "max-line-length": 5,
+   "unused-argument": 1
+  },
+  "src/shared/map/overlay_schema.gd": {
+   "max-line-length": 3
+  },
+  "src/shared/map/place_floor.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/room_facts.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/room_layout.gd": {
+   "unused-argument": 3
+  },
+  "src/shared/map/room_ways.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/rule_settings.gd": {
+   "max-line-length": 11
+  },
+  "src/shared/map/space_rules.gd": {
+   "max-line-length": 2
+  },
+  "src/shared/map/space_rules_finds.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/space_rules_load.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/map/wall_kit_rule.gd": {
+   "max-line-length": 2
+  },
+  "src/shared/rooms/door_look.gd": {
+   "max-line-length": 5,
+   "unused-argument": 3
+  },
+  "src/shared/rooms/edge_ways.gd": {
+   "max-line-length": 1
+  },
+  "src/shared/rooms/kit_face.gd": {
+   "max-line-length": 1
+  },
+  "tests/action_bar_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/action_cutover_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/active_area_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/animation_floor_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/architecture_smoke.gd": {
+   "max-line-length": 14
+  },
+  "tests/armed_actions_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/avatar_profiles_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/big_places_smoke.gd": {
+   "max-line-length": 4
+  },
+  "tests/body_scale_smoke.gd": {
+   "duplicated-load": 1
+  },
+  "tests/bottom_bars_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/buildings_smoke.gd": {
+   "unused-argument": 1
+  },
+  "tests/ceilings_smoke.gd": {
+   "max-line-length": 4,
+   "unused-argument": 1
+  },
+  "tests/character_sheet_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/cliff_face_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/collector_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/cover_plan_smoke.gd": {
+   "function-variable-name": 1
+  },
+  "tests/creatures_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/demo_studio_smoke.gd": {
+   "duplicated-load": 1
+  },
+  "tests/discovery_smoke.gd": {
+   "duplicated-load": 1
+  },
+  "tests/door_look_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/door_row_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/door_words_smoke.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "tests/edge_ways_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/editor_smoke.gd": {
+   "unused-argument": 1
+  },
+  "tests/effects_strip_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/entrance_models_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/exact_target_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/exit_lines_smoke.gd": {
+   "max-line-length": 3
+  },
+  "tests/explorer_root_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/fixture_verbs_smoke.gd": {
+   "max-line-length": 6
+  },
+  "tests/follower_frames_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/followers_state_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/found_doors_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/friend_sides_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/friends_fight_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/geo_tool_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/geometry_ops_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/graphics_settings_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/ground_height_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/ground_model_fixture_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/ground_model_smoke.gd": {
+   "max-line-length": 3
+  },
+  "tests/group_figures_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/height_commands_smoke.gd": {
+   "unused-argument": 1
+  },
+  "tests/height_invariants_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/horizon_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/hud_corners_smoke.gd": {
+   "constant-name": 4
+  },
+  "tests/hud_smoke.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "tests/input_routing_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/instance_cache_smoke.gd": {
+   "expression-not-assigned": 1
+  },
+  "tests/inventory_model_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/inventory_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/item_artwork_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/item_stats_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/key_hints_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/last_teller_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/live_capture_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/local_spaces_synthetic_smoke.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 1
+  },
+  "tests/log_settings_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/map_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/menu_smoke.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "tests/meshy_looks_smoke.gd": {
+   "expression-not-assigned": 2,
+   "max-line-length": 4,
+   "unused-argument": 1
+  },
+  "tests/minimap_smoke.gd": {
+   "function-variable-name": 3
+  },
+  "tests/noride_warning_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/occupant_bodies_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/offline_link_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/overlay_keys_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/overlay_source_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/path_climbs_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/place_actions_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/place_envelope_smoke.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "tests/place_fronts_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/place_labels_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/play_zone_smoke.gd": {
+   "duplicated-load": 1
+  },
+  "tests/portal_icons_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/presentation_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/profiles_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/props_placed_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/props_smoke.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 2
+  },
+  "tests/quick_strip_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/reach_preload_smoke.gd": {
+   "expression-not-assigned": 1,
+   "max-line-length": 3
+  },
+  "tests/redhorn_pass_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/region_rock_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/region_smoke.gd": {
+   "duplicated-load": 1
+  },
+  "tests/render_layers_smoke.gd": {
+   "comparison-with-itself": 5
+  },
+  "tests/renderer_choice_smoke.gd": {
+   "function-variable-name": 1
+  },
+  "tests/roads_smoke.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 2
+  },
+  "tests/room_card_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/room_facts_smoke.gd": {
+   "comparison-with-itself": 3
+  },
+  "tests/room_materials_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/room_mobs_smoke.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 4
+  },
+  "tests/room_moves_smoke.gd": {
+   "duplicated-load": 1,
+   "max-line-length": 2
+  },
+  "tests/room_sky_smoke.gd": {
+   "comparison-with-itself": 4
+  },
+  "tests/rules_build_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/saved_store_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/session_gate_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/session_lifecycle_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/session_readers_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/shader_compile_smoke.gd": {
+   "duplicated-load": 3
+  },
+  "tests/ship_moorings_smoke.gd": {
+   "constant-name": 1,
+   "max-line-length": 1
+  },
+  "tests/side_draw_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/skill_slots_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/smart_panel_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/space_shell_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/stairs_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/status_line_smoke.gd": {
+   "max-line-length": 3
+  },
+  "tests/tent_walls_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/terrain_facts_smoke.gd": {
+   "comparison-with-itself": 2,
+   "max-line-length": 1
+  },
+  "tests/terrain_smoke.gd": {
+   "parse-error": 1
+  },
+  "tests/test_support.gd": {
+   "max-line-length": 1
+  },
+  "tests/thing_card_smoke.gd": {
+   "max-line-length": 2
+  },
+  "tests/transcript_filter_smoke.gd": {
+   "unused-argument": 1
+  },
+  "tests/unclaimed_strips_smoke.gd": {
+   "unused-argument": 1
+  },
+  "tests/upper_storey_town_smoke.gd": {
+   "expression-not-assigned": 1
+  },
+  "tests/vertical_entrance_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/vocab_parity_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/wall_kits_smoke.gd": {
+   "expression-not-assigned": 3,
+   "trailing-whitespace": 1
+  },
+  "tests/watch_platform_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/way_looks_smoke.gd": {
+   "comparison-with-itself": 1
+  },
+  "tests/way_placement_smoke.gd": {
+   "max-line-length": 3
+  },
+  "tests/ways_ends_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/weapons_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/xp_floor_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tests/zones_smoke.gd": {
+   "max-line-length": 1
+  },
+  "tools/arrow_census.gd": {
+   "max-line-length": 1
+  },
+  "tools/batch_probe.gd": {
+   "max-line-length": 2
+  },
+  "tools/bridge_ends_probe.gd": {
+   "unused-argument": 1
+  },
+  "tools/building_fronts_census.gd": {
+   "max-line-length": 1
+  },
+  "tools/console_walk.gd": {
+   "max-line-length": 1
+  },
+  "tools/crossing_probe.gd": {
+   "max-line-length": 2
+  },
+  "tools/crowd_probe.gd": {
+   "duplicated-load": 1
+  },
+  "tools/edge_ways_census.gd": {
+   "max-line-length": 1
+  },
+  "tools/face_report.gd": {
+   "max-line-length": 10
+  },
+  "tools/far_ways_report.gd": {
+   "max-line-length": 1
+  },
+  "tools/frame_census.gd": {
+   "max-line-length": 1,
+   "unused-argument": 1
+  },
+  "tools/land_rooms_probe.gd": {
+   "max-line-length": 1
+  },
+  "tools/land_signatures.gd": {
+   "max-line-length": 1
+  },
+  "tools/lib/capture_looks.gd": {
+   "unused-argument": 1
+  },
+  "tools/live_play_driver.gd": {
+   "expression-not-assigned": 1,
+   "max-line-length": 1
+  },
+  "tools/long_frames_probe.gd": {
+   "max-line-length": 5
+  },
+  "tools/model_coverage.gd": {
+   "max-line-length": 10
+  },
+  "tools/pass_ground_probe.gd": {
+   "max-line-length": 1
+  },
+  "tools/perf_tour.gd": {
+   "max-line-length": 1
+  },
+  "tools/reach_probe.gd": {
+   "max-line-length": 2
+  },
+  "tools/redhorn_probe.gd": {
+   "unused-argument": 1
+  },
+  "tools/render_probe.gd": {
+   "max-line-length": 3
+  },
+  "tools/rim_rocks_census.gd": {
+   "max-line-length": 1
+  },
+  "tools/room_fingerprint.gd": {
+   "max-line-length": 1
+  },
+  "tools/room_mobs.gd": {
+   "max-line-length": 2
+  },
+  "tools/skirt_probe.gd": {
+   "max-line-length": 1
+  },
+  "tools/spaces.gd": {
+   "max-line-length": 1
+  },
+  "tools/surface_index_probe.gd": {
+   "max-line-length": 1
+  },
+  "tools/surface_owns_probe.gd": {
+   "max-line-length": 1
+  },
+  "tools/town_strips.gd": {
+   "function-variable-name": 1
+  },
+  "tools/zone_models.gd": {
+   "max-line-length": 1
+  }
+ }
+}

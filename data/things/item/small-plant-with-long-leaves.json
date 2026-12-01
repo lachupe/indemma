@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small uprooted green herb lying flat on a plain light background, side view. It has a single hairy stem with long arrow-shaped leaves along it, a few small pale off-white flowers near the top, and thin root threads at the base. Dark green and pale green leaves.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "pale green",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the colour of the flowers, so pale off-white is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "It is a small plant with long, arrow-shaped leaves. It has a hairy stem with a few flowers near its top.",
+    "identify": "plant",
+    "key": "small plant, with long leaves",
+    "keywords": [
+     "plant",
+     "small",
+     "athelas",
+     "kingsfoil"
+    ],
+    "names": [
+     "a small plant, with long leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A small uprooted herb with a single hairy stem and long, arrow-shaped leaves. A few small, pale flowers cluster near the top, and a few root threads hang from the base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0c1914198b22",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long, arrow-shaped leaves. It has a hairy stem with a few flowers near its top",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives arrow-shaped leaves, a hairy stem and a few flowers near the top; the keywords name it kingsfoil, the healing herb, which is a common-looking weed. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-plant-with-long-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small plant, with long leaves"
+ }
+}

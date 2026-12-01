@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thick braid of coarse brown hair, dirty and matted, cut raggedly at one end, stained with dried dark red-brown patches. Laid flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "dirty brown",
+    "dark red-brown",
+    "grey"
+   ],
+   "condition": "battered",
+   "culture": "dwarven",
+   "doubts": [
+    "The hair colour is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This braided length of hair seems to have been cut from the face of some unfortunate Dwarf. The beard is dirty and matted with old blood and bits of torn, rotting flesh.",
+    "key": "braided dwarven beard",
+    "keywords": [
+     "beard",
+     "braided",
+     "dwarven",
+     "hair"
+    ],
+    "names": [
+     "a braided dwarven beard"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long thick braid of coarse hair, cut off raggedly at one end. It is dirty and matted, clotted with dried dark blood, with scraps of torn flesh at the cut end.",
+   "material": [
+    "hair"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "66e5cb9dc359",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This braided length of hair seems to have been cut from the face of some unfortunate Dwarf.",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a braided length of hair cut from a Dwarf, matted with old blood. It is a trophy kept in the pack, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:braided-dwarven-beard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "braided dwarven beard"
+ }
+}

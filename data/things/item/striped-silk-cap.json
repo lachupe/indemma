@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft rounded cap made of many wedge-shaped silk panels in alternating deep red, muted gold, dark blue and moss green stripes meeting at the crown. Faint sheen on the fabric. Two thin cloth strings hang from the sides. Side view, plain background, simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "deep red",
+    "muted gold",
+    "dark blue",
+    "moss green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The exact colours of the silk pieces are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "striped silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "striped"
+    ],
+    "names": [
+     "a striped silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small soft rounded cap sewn from many wedge-shaped silk panels of different colours, so it looks striped from crown to rim. The silk has a faint sheen. Two thin strings hang from the sides to tie under the chin. It is well kept and shows no wear.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95ee2c2cdbdd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces.",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says the cap is made of many coloured silk pieces with two thin strings, which gives it a look of its own. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped silk cap"
+ }
+}

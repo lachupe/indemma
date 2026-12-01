@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A large male lion in side view, full body, plain background. Dusty tawny coat, a thick dark brown mane, a heavy chest, a tufted dark tail tip. Low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "run",
+    "roar"
+   ],
+   "colours": [
+    "dusty tawny",
+    "dark brown",
+    "pale sand"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Lions are rare in Middle-earth; it may be meant for the far south."
+   ],
+   "fit": "new",
+   "height_m": 1.1,
+   "input": {
+    "key": "lion",
+    "names": [
+     "A lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A large maned lion with a dusty tawny coat and a dark brown mane, a heavy chest and a tufted tail. The client has only a housecat, so a new big cat is needed.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc4fd1ad5b79",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lion",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says lion and the housecat model is far too small and wrong, so a new big cat must be made."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lion"
+ }
+}

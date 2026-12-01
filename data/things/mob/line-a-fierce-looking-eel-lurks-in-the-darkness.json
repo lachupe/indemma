@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "implied",
+   "brief": "Long thick river eel, slimy dark olive brown skin, dull yellowish belly, blunt head with wide jaw of small sharp teeth, continuous fin along back to tail, side view, full body, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "dark olive brown",
+    "murky grey",
+    "dull yellow belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "line:a fierce-looking eel lurks in the darkness",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A fierce-looking eel lurks in the darkness."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Tharbad",
+     "the Old East Road",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A long, thick river eel about 1.2 m long, slimy and dark, with a blunt head, a wide jaw lined with small sharp teeth, and a fin ribbon running along its back to its tail. It lurks low and strikes fast.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bce6336e9d14",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fierce-looking eel lurks in the darkness.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a fish silhouette, and an eel needs its own long body. 'fierce-looking' asks for a toothy jaw, and it lives in the dark waters under Tharbad."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-fierce-looking-eel-lurks-in-the-darkness",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a fierce-looking eel lurks in the darkness"
+ }
+}

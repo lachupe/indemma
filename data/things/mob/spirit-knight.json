@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A tall ghostly knight in thick tarnished grey steel plate armour and a closed great helm, pale ash grey tint, holding a heavy engraved iron warhammer, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "engraved warhammer"
+   ],
+   "clips": [
+    "attack_smash",
+    "float"
+   ],
+   "colours": [
+    "tarnished steel",
+    "pale ash grey",
+    "dull iron",
+    "faded bronze"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "It is unclear whether the spirit was a dwarf or a man; it lies behind 'open durin' doors but the notable is drawn 1.95 m tall."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "spirit knight",
+    "names": [
+     "Spirit Knight"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable spirit-knight",
+     "model": "standout7/army/Army_Knight_Blue.fbx",
+     "notable": {
+      "archetype": "wraith",
+      "height": 1.95,
+      "models": [
+       "res://assets/creatures/standout7/army/Army_Knight_Blue.fbx"
+      ],
+      "role": "notable",
+      "title": "Spirit Knight"
+     },
+     "smob": true
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "(sometimes); Engraved warhammer, thick metal plate, great helm. (usually); regular plate, full metal helmet; 3 large warhammers on slaves.",
+     "location": "From Morthan s 2w 4s e 2s w, and say “open durin” (in any language). Dwarves can open it anytime, other races between midnight and 3am.",
+     "strategy": "To get into knight's rooms, first find iron pick in the underwater room (3s 2e 2s 2e 2s d n from entrance), wield it and start “dig east” from the room under entrance. When you finish digging, the pick will break in your hands. Go east. In that room loads about 20 small and middle snakes - so mage with quake will rock here. First quake small snakes, let warrior go in, rescue mage and finish 4 green snakes. Then go east, fall down, quickly stand and nuke slaves (they are very low on hps and will die pretty fast - but they parrysplit and cast). After slaves die, start killing knight: keep him bashed - he hits hard (though not as hard as willow/kraken, and has much less OB). Exit back is up fro"
+    }
+   },
+   "look": "A tall, ghostly knight in thick plate and a closed great helm, guarding sealed dwarf-halls. Keep the hand-chosen knight body, but turn its blue to pale, tarnished grey steel and give it a heavy engraved warhammer in place of a sword.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b424fc0b3ee0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Spirit Knight",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "It is a hand-made notable, so the body stays. The wiki loads give plate, a great helm and a warhammer, and the bright blue does not suit the client's muted look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:spirit-knight",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "spirit knight"
+ }
+}

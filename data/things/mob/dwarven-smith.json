@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A burly broad dwarf blacksmith, grim scarred face, thick dark beard, heavy muscled forearms with scars, charcoal wool shirt with rolled sleeves, soft leather trousers, rigid boots, large iron hammer hanging at the belt, arms crossed, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "large forge hammer on belt"
+   ],
+   "clips": [
+    "work",
+    "attack_bash"
+   ],
+   "colours": [
+    "charcoal wool",
+    "dark brown leather",
+    "dull iron",
+    "soot black"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "dwarven smith",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A large, burly-looking dwarf stands here, arms crossed to show off his bulging muscles. On his belt hangs a large\nhammer, obviously used for pounding out sword and axe blades. There is a look about him that tells you he has used his\nhammer for other, bloodier purposes before. His grim manner and the scars on his face and body tell you this is one\ntough dwarf.",
+     "gear": [
+      "a soft woollen shirt (worn on body)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a Dwarven Smith"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A large, burly dwarf with bulging arms crossed over his chest, a grim scarred face and scars on his bare forearms. He wears a soft woollen shirt with rolled sleeves, soft leather trousers and rigid boots. A large smith's hammer hangs at his belt.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9759a896e9c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On his belt hangs a large hammer",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes a burly, scarred smith with a hammer at his belt and no armour. The warrior model does not fit him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-smith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven smith"
+ }
+}

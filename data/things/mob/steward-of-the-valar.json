@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A tall calm figure in a long plain pale cream linen robe with a soft grey-gold sash, serene face, smooth shoulder-length hair, hands folded in front, simple sandals, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "bow",
+    "gesture"
+   ],
+   "colours": [
+    "pale cream",
+    "soft grey",
+    "muted gold"
+   ],
+   "culture": "valinor",
+   "doubts": [
+    "His race is not given; he may be meant as an elf or a spirit rather than a man."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "steward of the valar",
+    "names": [
+     "A steward of the Valar"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable steward-of-the-valar",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "A steward of the Valar stands here, ready to assist you into a room."
+    ],
+    "zones": [
+     "Valinor"
+    ]
+   },
+   "look": "A tall, calm, ageless figure in a long plain robe of pale cream linen with a soft grey-gold sash. He has a serene face and smooth hair, and holds his hands folded before him. He stands upright and attentive like a servant waiting at a door.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cfd5af4beb8f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "ready to assist you into a room",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable using the Monk body, and it is kept. He is an out-of-character helper in Valinor, so a sober, robed attendant fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:steward-of-the-valar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "steward of the valar"
+ }
+}

@@ -1,0 +1,192 @@
+{
+	"name": "mapedit-1101-shire-west",
+	"who": "the user, 2026-10-31 (mapedit batch 2026-11-01, group C)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				94,
+				-93,
+				99,
+				-90
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				127,
+				-86,
+				131,
+				-82
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:103480",
+			"frame": "",
+			"at": [
+				96.0,
+				-92.0,
+				0
+			],
+			"was": [
+				95.0,
+				-92.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.263 (\"it seems this room should be 1 east. At least its north and south connection will work\"): Sandstone Hill 103480 one cell east, under Grassy Plain 10585684 at (96,-91), whose east and south ways both lead to it, so those ways meet; Grasslands 176228 (103479), which held that cell, moves one east with it (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		{
+			"room": "map:103479",
+			"frame": "",
+			"at": [
+				97.0,
+				-92.0,
+				0
+			],
+			"was": [
+				96.0,
+				-92.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.263: Grasslands 103479 (176228), east of Sandstone Hill 103480, one cell east to give 103480 its cell (its west way to 103480 stays a step); the cell (97,-92) was free (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		{
+			"room": "map:17874",
+			"frame": "",
+			"at": [
+				129.0,
+				-84.0,
+				-1
+			],
+			"was": [
+				129.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.279 (\"this room should be below the one to the up, it's a bottom of the well\"): Bottom of the Well 17874 a storey below Thinker's Hill 2123 (129,-84), whose way down leads to it; a real stacked place (a well), so a storey is right (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		}
+	],
+	"spaces": {
+		"space:elven-village-2": {
+			"display": "instance",
+			"name": "Elven Village",
+			"origin": "hand",
+			"rooms": [
+				"map:1582",
+				"map:1583",
+				"map:1584",
+				"map:1585",
+				"map:1586",
+				"map:1587",
+				"map:1588",
+				"map:1589",
+				"map:1590",
+				"map:1591",
+				"map:1592",
+				"map:1593",
+				"map:1594",
+				"map:1595",
+				"map:1596",
+				"map:1598",
+				"map:1599",
+				"map:1600",
+				"map:1601",
+				"map:1602",
+				"map:1603",
+				"map:1604",
+				"map:1605",
+				"map:1956",
+				"map:1957",
+				"map:1958",
+				"map:1959",
+				"map:1960",
+				"map:1962",
+				"map:116627"
+			],
+			"front": "map:1597 north",
+			"portals": {
+				"map:1597 north": {
+					"look": "none"
+				},
+				"map:1581 north": {
+					"look": "none"
+				},
+				"map:1845 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "MAPEDIT.268 (the user, 2026-10-31, at Elven Village 1594: \"this whole place should be an instance, it takes too much space on the map! Entrances are this room, room 1582 and room 1962\"): the Elven Hunting Camp (1582-1590, Smoking Chamber 1584 under Storage Tent 1590) and the Elven Village with its houses, the Guards' Room block, the Wooden House and the barn and hut to the east (1591-1605, 1956-1960, 1962, 116627), 30 rooms, ONE instance laid out by its own exits instead of taking the map's cells; three ways in: the front Hidden Path 1597 north to Elven Village 1594, and Portals Entrance to the Elven Hunting Camp 1581 north to Fireplace 1582 and Road to the Grey Havens 1845 north to Abandoned Hut 1962. This supersedes MAPEDIT.265-267 (squeeze the pairs into normal rooms) and covers MAPEDIT.264 (the Smoking Chamber a storey below Storage Tent 1590: by the up and down ways inside the instance). The rule houses of the Guards' Room, the Wooden House, the Council Room, the Laughing Elf and the Storage Tent are rejected below, their rooms being this instance's. Undo: drop this line (spec mapedit-1101-shire-west)",
+			"family": "compact"
+		},
+		"space:guards-room": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.268: the Guards' Room block (1598-1601) is a part of the Elven Village instance (space:elven-village-2) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:a-wooden-house": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.268: A Wooden House and The Refuge (1603, 1604) are part of the Elven Village instance (space:elven-village-2) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:council-room": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.268: the Council Room 1602 is part of the Elven Village instance (space:elven-village-2) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:the-laughing-elf": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.268: The Laughing Elf and A Small, Cosy Inn (1592, 1593) are part of the Elven Village instance (space:elven-village-2) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:temple-ruins": {
+			"display": "instance",
+			"name": "Temple Ruins",
+			"origin": "hand",
+			"rooms": [
+				"map:2147",
+				"map:2152",
+				"map:2157",
+				"map:2153",
+				"map:2154",
+				"map:2155",
+				"map:2156",
+				"map:2172",
+				"map:103342",
+				"map:116135",
+				"map:116136",
+				"map:116137",
+				"map:116138"
+			],
+			"front": "map:2148 south",
+			"portals": {
+				"map:2148 south": {
+					"look": "none"
+				},
+				"map:2163 down": {
+					"look": "none"
+				}
+			},
+			"evidence": "MAPEDIT.273/283/284 (the user, 2026-10-31: \"this room and rooms e e n n should also be part of the same instance then\"; Dark Pit: \"this should be part of the instance (one to the west)\"; Temple Crypt: \"also part of the instance\"): Temple Ruins 2147, the four rooms east, east, north, north of it (the Overgrown Valley 116135-116138), Temple Crypt 2152, the Burial Crypt (2153-2156, 2172, 103342) and Dark Pit 2157 (west of it Cave Hollow 2156) are ONE instance, the rule's Temple Ruins space (which had 2147 and 2152) widened; entered from Far Downs Pass 2148 by its south way (the front), and by the way down from Ranger Outpost 2163 into the Dark Pit. The rule's Burial Crypt and Overgrown Valley spaces are rejected below. Undo: drop this line (spec mapedit-1101-shire-west)",
+			"family": "enclosed"
+		},
+		"space:burial-crypt": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.284: the Burial Crypt rooms are part of the Temple Ruins instance (space:temple-ruins) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:overgrown-valley": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.273: the Overgrown Valley rooms are part of the Temple Ruins instance (space:temple-ruins) (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		},
+		"space:storage-tent": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.264/268: the Storage Tent 1590, Cooking Tent 1585 and Smoking Chamber 1584 are part of the Elven Village instance (space:elven-village-2), laid out there by their own exits, the Smoking Chamber a storey below the Storage Tent by the way down (the user, 2026-10-31). Undo: drop this line (spec mapedit-1101-shire-west)"
+		}
+	},
+	"watch": [
+		1597,
+		1581,
+		1845,
+		2148,
+		2163,
+		2123,
+		2161
+	]
+}

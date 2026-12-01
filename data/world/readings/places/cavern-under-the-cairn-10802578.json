@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "cavern-under-the-cairn-10802578",
+ "space": "space:cavern-under-the-cairn",
+ "bundle_hash": "c196f8042b3a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A barrow-like hollow under an old cairn on the moor by the Sirannon: a rough ladder carved in the wall leads down under a masons' slab into a large natural cavern. Behind a hidden wall to the east lies a crypt of glowing coffins, and under one coffin's hidden lid a small chamber carved in the rock holds the bones of warriors.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "mume:16008497",
+   "name": "Cavern under the Cairn",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This large natural cavern seems"
+  },
+  {
+   "key": "mume:10353205",
+   "name": "Hidden Crypt beneath the Moor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Hidden Crypt beneath the Moor"
+  },
+  {
+   "key": "mume:4447163",
+   "name": "Warrior's Final Resting Place",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "carved into the rocks underneath the"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4447163",
+   "exit": "up",
+   "to": "mume:10353205",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "carved into the rocks underneath the"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "carved into the rocks underneath the",
+   "Hidden Crypt beneath the Moor",
+   "the rough ladder carved into the wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16008497",
+   "exit": "up",
+   "to": "A Large Cairn",
+   "what": "a rough ladder carved in the wall up to a slab under the cairn"
+  }
+ ],
+ "doubts": [
+  "The cavern is called natural but enlarged by skilled masons to fit the entrance slab; drawn natural with a worked mouth, a second look may prefer hewn.",
+  "The crypt's walls are never described (coffins, a carved plaque, a hidden cryptwall), so hewn is a guess between hewn and built.",
+  "Nothing says whether the crypt behind the hidden east wall lies level with the cavern or lower; it is kept at the cavern's level."
+ ]
+}

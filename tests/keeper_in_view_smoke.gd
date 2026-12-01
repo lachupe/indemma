@@ -1,0 +1,99 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# A keeper in plain view (FIX.347, the Crown of Arnor Inn #3926: the innkeeper stood under the hotbar, the ground's heap
+# a metre from the player with its pictures over their head, and a click on the player's figure opened "On the
+# ground"). Synthetic: the world scene on a small catalogue made here with one room flagged RENT, a link that says it
+# is attached, and things lying in the room. Rules, whatever the room: the innkeeper stands where no panel covers him
+# (Hud.free_rect); nobody stands on the heap or before it on the camera's side (GroundItemsView.taken()); a click on
+# him picks him; a click on each of the heap's pictures picks it; the pictures are not over the player's own figure;
+# a click on the player's own figure picks nothing.
+#
+#   ./run.sh --headless --script tests/keeper_in_view_smoke.gd
+
+const INN: Array = [{"id": 51, "name": "an old innkeeper", "type": "npc", "desc": "An old innkeeper stands here, talking to some guests."},
+	{"id": 52, "name": "an insolent scholar", "type": "npc", "desc": "An insolent scholar is here, pondering."}]
+
+var app: Node3D
+var link: OfflineLink
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	root.size = Vector2i(1280, 800)
+	var map := MapCatalogue.new()
+	map.index_room({"room_id": "5", "server_id": "705", "name": "The Crown of Arnor Inn", "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["CITY"], "mobflag": ["RENT"], "description": ["A large rectangular room."]}, "exits": {}})
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	current_scene = app
+	await settle(3)
+	app.catalogue = map
+	app.overlay = MapOverlay.new()
+	app.window.configure(map, app.overlay, "5")
+	link.feed([ProtocolFrames.char_name("Tester")])
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1, "echo": true}]])
+	app.navigator.confirm_room("5", true)
+	link.feed([[Protocol.MMAPPER_MAP_POSITION, {"serverId": 705}]])
+	await settle(2)
+	link.feed([ProtocolFrames.room_chars_set(INN)])
+	link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, {"serverId": 705, "seen": true, "entered": true, "objects": [
+		thing(0, "A large bulletin board is mounted here.", "a bulletin board"),
+		thing(1, "A large stone fireplace with a roaring fire warms the room.", "a fireplace"),
+		thing(2, "A torch lies here.", "a torch")]}]])
+	await still()
+	checks()
+	print("keeper in view smoke %s" % ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+static func thing(index: int, line: String, name: String) -> Dictionary:
+	return {"index": index, "line": line, "name": name, "count": 1, "container": false, "keyword": null, "target": null,
+		"state": {"open": null, "locked": null, "pickproof": null, "empty": null, "known": 0}}
+
+## Until nobody's place on the screen, nor the player's, has moved for ten frames.
+func still() -> void:
+	var state: Dictionary = {"at": PackedVector2Array(), "still": 0}
+	await await_until(func() -> bool:
+		var camera: Camera3D = app.get_viewport().get_camera_3d()
+		var at: PackedVector2Array = [camera.unproject_position(app.actor.global_position)]
+		for id: Variant in app.occupants.views:
+			at.append(camera.unproject_position((app.occupants.views[id] as EntityView).global_position))
+		var same: bool = at == state["at"]
+		state["still"] = int(state["still"]) + 1 if same else 0
+		state["at"] = at
+		return int(state["still"]) >= 10, 10.0, "the people standing still")
+
+func checks() -> void:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var keeper: EntityView = app.occupants.view_of(51)
+	check(keeper != null and app.occupants.role_spots.has("innkeeper"), "the innkeeper is drawn on his spot")
+	if keeper == null:
+		return
+	var free: Rect2 = app.hud.free_rect
+	var foot: Vector2 = camera.unproject_position(keeper.global_position)
+	var head: Vector2 = camera.unproject_position(keeper.global_position + Vector3.UP * RoomOccupants.FIGURE_HEIGHT)
+	check(free.has_point(foot) and free.has_point(head), "the innkeeper stands where no panel covers him: %s..%s in %s" % [foot, head, free])
+	check(app.objects_view.pile.visible and not app.objects_view.icons().is_empty(), "the room's things lie in a heap, with pictures")
+	for id: Variant in app.occupants.views:
+		var at: Vector3 = (app.occupants.views[id] as EntityView).global_position
+		for circle: Vector3 in app.objects_view.taken():
+			check(Vector2(at.x - circle.x, at.z - circle.y).length() >= circle.z - 0.01, "figure %s at %s stands off the heap's floor %s" % [id, at, circle])
+	var context: Dictionary = {}
+	var chest: Vector2 = camera.unproject_position(keeper.global_position + Vector3(0.0, 1.0, 0.0))
+	check(app.commands.thing_at(chest, false, context) == "mob" and context.get("figure", -1) == 51,
+		"a click on the innkeeper's figure picks him, not the ground's heap: %s" % [context])
+	for icon: Node3D in app.objects_view.icons():
+		context = {}
+		var middle: Vector2 = app.objects_view.icon_rect(icon, camera).get_center()
+		check(app.commands.thing_at(middle, false, context) == "item" and context.has("loot"), "a click on a heap's picture at %s picks it: %s" % [middle, context])
+	var own: Vector2 = camera.unproject_position(app.actor.global_position + Vector3(0.0, 1.0, 0.0))
+	check(app.objects_view.loot_at(own, camera).is_empty(), "the heap's pictures are not over the player's own figure")
+	context = {}
+	check(app.commands.thing_at(own, false, context).is_empty() and context.is_empty(), "a click on the player's own figure picks nothing: %s" % [context])

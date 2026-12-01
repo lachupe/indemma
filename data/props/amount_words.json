@@ -1,0 +1,6 @@
+{
+  "_comment": "The props bake's amount words (FEAT.306 step 2b, the user 2026-11-17: \"littered or similar words ... loads and loads of pieces all over the place\"), read by tools/props_amounts.py amount_word(): a reading prop or row the amount reread calls `many` whose own words (its quote and what it is) say one of `littered` is written `littered` into the props layer, as is every `covers` (the floor covered, carpeted, buried); `scattered`, `strewn`, `dotted with` stay many. Whole words or phrases, case folded. The game reads the layer's word on its one amount scale (data/render/piece_kinds.json `amounts`, PiecePlacer.of_words()); no word list lives in the game. An input of the props layer (tools/props_bake.py inputs_digest()): a change here asks for tools/props_bake.sh.",
+  "littered": ["littered", "litter", "litters", "littering", "covered with", "covered in", "covered by", "covering", "carpet", "carpets",
+    "carpeted", "carpeting", "heaps", "heaped", "piles of", "piled", "everywhere", "countless", "hundreds", "thousands", "buried",
+    "choked with"]
+}

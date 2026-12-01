@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single thin leaf made of dull grey metal, fine faint veins etched along its surface, short stem, slender pointed shape, a few small dents, matte pewter finish. Object alone, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "pewter",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [
+    "Its maker is unstated; elven is a guess from the fine leaf work."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This leaf seems like the creation of a great craftsman, yet the metal is\ndented in some places. A closer inspection reveals many artistic details, such\nas barely discernible veins running along the surface.",
+    "flags": [
+     "Enchanted",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "object",
+    "key": "dented, dull leaf of metal",
+    "keywords": [
+     "leaf",
+     "dull",
+     "dented",
+     "metal",
+     "grey"
+    ],
+    "names": [
+     "a dented, dull leaf of metal"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A single leaf shaped from thin grey metal, with fine faint veins chased along its surface and a short stem. It is skilfully made but dull, with several small dents.",
+   "material": [
+    "metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "90d18f4f66e5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "barely discernible veins running along the surface",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.04,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dented, dull metal leaf of fine craftsmanship with barely visible veins, and the keywords say grey. The fine leaf work suggests elven make, which is a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dented-dull-leaf-of-metal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dented, dull leaf of metal"
+ }
+}

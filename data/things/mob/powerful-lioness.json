@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A lioness, side view, crouched low as if stalking, lean powerful body, tawny straw-coloured coat, pale buff underbelly, no mane, dark-tipped ears, long tail with dark tuft, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "stalk",
+    "run",
+    "attack_claw",
+    "attack_bite"
+   ],
+   "colours": [
+    "tawny straw",
+    "pale buff",
+    "dark ear tips"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "powerful lioness",
+    "names": [
+     "A powerful lioness",
+     "powerful lioness"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A powerful lioness is barely visible in the grass."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A lioness with no mane, lean and powerful, with a tawny coat that hides her in the tall grass. She crouches low and stalks. She could be the lion's mesh with the mane removed and a lighter frame.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "439de98a020b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A powerful lioness is barely visible in the grass.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says lioness and the room line has her hidden in grass, which suits Dunland's plains. The pack Cat is a small cat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:powerful-lioness",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "powerful lioness"
+ }
+}

@@ -1,0 +1,95 @@
+# key<TAB>line<TAB>place<TAB>room: sky lines that make the rules find the place without the room, or another place (tools/place_readings_apply.py push --drop)
+mume:14337055	sky	a-large-foyer-14337055	The Kitchen
+mume:5797933	sky	a-trail-through-a-great-tree-10478321	A Trail through a Great Tree
+fp:f0eabdcabe72	sky	below-the-cliff-wall-12440359	Half-flooded Cavern
+mume:13641841	sky	damp-sinkhole-630482	Bottom of a Sinkhole
+mume:16713956	sky	damp-sinkhole-630482	Damp Sinkhole
+mume:12774387	sky	end-of-a-corridor-10874740	Stairs of Stone
+mume:13532856	sky	end-of-a-corridor-10874740	End of a Corridor
+mume:4313820	sky	in-the-rejuvenated-bruinen-15672090	Flooded Storage Room
+mume:4218315	sky	inside-a-dark-trunk-8429097	Sticky Ledge
+mume:14669844	sky	inside-a-dark-trunk-8429097	Cluster of Cocoons
+mume:790384	sky	inside-a-dark-trunk-8429097	A Giant Cocoon
+mume:10068399	sky	inside-a-dark-trunk-8429097	Foul-Smelling Breeding Area
+mume:10218633	sky	inside-a-dark-trunk-8429097	Webbed Gangway
+mume:10569573	sky	inside-a-dark-trunk-8429097	A Gruesome Nest
+mume:10646888	sky	inside-a-dark-trunk-8429097	Webbed Intersection
+mume:10732412	sky	inside-a-dark-trunk-8429097	Spider's Pantry
+mume:11705202	sky	inside-a-dark-trunk-8429097	Low-Hanging Webs
+mume:11763662	sky	inside-a-dark-trunk-8429097	Confusion of Webs
+mume:12918596	sky	inside-a-dark-trunk-8429097	Messy Corner
+mume:1311118	sky	inside-a-dark-trunk-8429097	Pocket of Air within the Webs
+mume:15343055	sky	inside-a-dark-trunk-8429097	Narrow Crawlspace
+mume:15427258	sky	inside-a-dark-trunk-8429097	Dark Passage
+mume:15475218	sky	inside-a-dark-trunk-8429097	Abrupt Ending
+mume:15835664	sky	inside-a-dark-trunk-8429097	Dark Chute
+mume:16550818	sky	inside-a-dark-trunk-8429097	Web-infested Tunnel
+mume:1696525	sky	inside-a-dark-trunk-8429097	Dead End among the Treetops
+mume:249548	sky	inside-a-dark-trunk-8429097	Rancid Cocoons
+mume:2893028	sky	inside-a-dark-trunk-8429097	Webbed Passage
+mume:3241593	sky	inside-a-dark-trunk-8429097	Bend around a Massive Trunk
+mume:3267832	sky	inside-a-dark-trunk-8429097	Webbed Intersection
+mume:338902	sky	inside-a-dark-trunk-8429097	Festering Cocoons
+mume:3730414	sky	inside-a-dark-trunk-8429097	Webs and Vines
+mume:4336934	sky	inside-a-dark-trunk-8429097	Narrow Crawlspace
+mume:4378290	sky	inside-a-dark-trunk-8429097	Dark Passage
+mume:4600745	sky	inside-a-dark-trunk-8429097	Sticky Junction
+mume:4767991	sky	inside-a-dark-trunk-8429097	Tunnel around a Huge, Gnarled Trunk
+mume:49817	sky	inside-a-dark-trunk-8429097	Sticky Passage
+mume:5043871	sky	inside-a-dark-trunk-8429097	Slimy Platform
+mume:591058	sky	inside-a-dark-trunk-8429097	Crooked Passage
+mume:7097433	sky	inside-a-dark-trunk-8429097	Dead End
+mume:9278101	sky	inside-a-dark-trunk-8429097	A Sinister Junction
+mume:9974300	sky	inside-a-dark-trunk-8429097	Dead End
+mume:8394640	sky	stone-walled-corridor-11881971	Empty Larder
+mume:9594169	sky	stone-walled-corridor-11881971	Stone-walled Corridor
+mume:13450026	sky	stone-walled-corridor-11881971	Stone-walled Corridor
+mume:8760583	sky	stone-walled-corridor-11881971	Plundered Armoury
+mume:1483108	sky	stone-walled-corridor-11881971	Abandoned Forge
+mume:4020862	sky	stone-walled-corridor-11881971	Stone-walled Corridor
+mume:1392327	sky	a-hollow-ridge-7873421	(two houses inside it change their note: the refresh cannot explain them)
+mume:3921180	masonry	-	A Warg Pen (its sky is underground only by the pocket rule of the full layout; roofed where the layers alone are asked)
+mume:12072818	sky	angmar-12994237	Passage
+mume:5445886	sky	angmar-12994237	Passage
+mume:7012933	sky	angmar-12994237	Checkpoint
+mume:1317111	sky	bree-15286448	Cosy Hobbit Hole
+fp:88e955f89e76	sky	bree-15286448	Palatial Bedchamber
+mume:15065860	sky	bree-15286448	Secluded Hobbit Smial
+mume:14551021	sky	bree-15286448	Pier upon a Small Pond
+mume:9051789	sky	bree-15286448	A Hillside Burrow
+mume:7408054	sky	damp-ledge-4045295	Damp Ledge
+mume:8419838	sky	fields-of-combe-7517067	Log Collection Area
+mume:4267589	sky	hidden-orkish-outpost-13716166	Hidden Orkish Outpost
+fp:27013cc6a1a8	sky	inside-the-farmstead-12408278	A Veranda by the Gardens
+mume:14360365	sky	lorien-10036531	Flet of the Bards
+mume:16433962	sky	ranger-outpost-4698379	Dark Pit
+mume:8008506	sky	rivendell-10085070	Silglin's Laboratory
+mume:10942769	sky	rivendell-10085070	Entrance to the Last Homely Home
+mume:14364494	sky	rivendell-10085070	Pet Stand
+mume:1457434	sky	rivendell-10085070	The Courtyard
+mume:14627220	sky	rivendell-10085070	The Courtyard
+mume:15866573	sky	rivendell-10085070	The Courtyard
+mume:16630917	sky	rivendell-10085070	The Courtyard
+mume:1790881	sky	rivendell-10085070	The Courtyard
+mume:3861663	sky	rivendell-10085070	The Courtyard
+mume:4273492	sky	rivendell-10085070	The Courtyard
+mume:5897439	sky	rivendell-10085070	The Courtyard
+fp:ccc33e1c75a7	sky	the-barrow-downs-and-the-old-forest-15856662	In the Well
+mume:16591441	sky	the-troll-warrens-5398320	Small Nook
+mume:5004126	sky	the-troll-warrens-5398320	An Abandoned Cellar
+mume:15111286	sky	troll-hole-7208037	Troll Hole
+mume:2260676	sky	weathertop-16715582	A Secret Chamber
+mume:13795741	masonry	underwater-tunnel-288842	At a Rock Wall (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:1473266	masonry	underwater-tunnel-288842	Underwater Channel (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:2771518	masonry	underwater-tunnel-288842	Flooded Catacombs (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:6271798	masonry	underwater-tunnel-288842	Bend in the Catacomb (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:6752978	masonry	underwater-tunnel-288842	A Dark Catacomb (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:7801535	masonry	underwater-tunnel-288842	A Twisting Tunnel (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:4299876	sky	goblin-town-15758418	Forest Clearing (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:10437956	sky	inside-great-smials-2757047	Inside Great Smials (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+fp:136a7254e515	sky	the-river-bottom-2890247	Between Two Hulls (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+fp:2bccc22095d8	sky	the-river-bottom-2890247	In the Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+fp:2f3e647a4037	sky	the-river-bottom-2890247	A Sunken, Buried Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+fp:4a59d6ac3893	sky	the-river-bottom-2890247	The Captain's Cabin (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+fp:b50a7d30239d	sky	the-river-bottom-2890247	In the Hold of an Ancient Wreck (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)
+mume:1473266	sky	underwater-tunnel-288842	Underwater Channel (the ways worked out ahead for its place differ from those asked alone with this line: seat_vertical_smoke; or a test holds the area under rock)

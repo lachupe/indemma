@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain metal key with a round ring bow, straight shank and simple toothed bit, dull grey metal covered in patches of dried brown mud and dirt, laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dull grey",
+    "mud brown",
+    "dusty ochre"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; iron is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This key is made of some hard metal and is stained with patches of mud and dried dirt. Its careless treatment has made the colour indiscernible.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "dirty key",
+    "keywords": [
+     "key",
+     "dirty"
+    ],
+    "names": [
+     "a dirty key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A plain key of hard dark metal with a ring bow, a round shank and a simple toothed bit. It is crusted with patches of dried mud and dirt that hide its true colour.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dfb70627e69a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stained with patches of mud and dried dirt",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.03,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text describes a hard-metal key stained with mud and dried dirt. A key stays in the pack, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dirty-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dirty key"
+ }
+}

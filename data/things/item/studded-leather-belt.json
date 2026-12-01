@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick broad dark brown leather belt laid straight, with a single row of evenly spaced small round dull silver studs along its length and a plain iron buckle at one end. Top view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "dull silver",
+    "iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The buckle is not described; plain iron is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barliman (?)",
+     "gathrain (man)",
+     "vubur the innkeeper (dwarf)"
+    ],
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A thick leather belt, with silver studs evenly spaced.",
+    "identify": "belt",
+    "key": "studded leather belt",
+    "keywords": [
+     "belt",
+     "leather",
+     "studded"
+    ],
+    "names": [
+     "a studded leather belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A thick, broad leather belt set with a single row of evenly spaced round silver studs along its length. It closes with a plain iron buckle, and the leather is darkened from use.",
+   "material": [
+    "leather",
+    "silver",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c14ed9e9ed6a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A thick leather belt, with silver studs evenly spaced.",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.05,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thick leather belt with evenly spaced silver studs. Innkeepers of men and dwarves carry it, so its make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:studded-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "studded leather belt"
+ }
+}

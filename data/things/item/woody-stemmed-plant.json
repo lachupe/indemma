@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small woody herb plant with thin branching brown stems densely covered in short thin grey-green leaves, some branches drooping low toward the ground. Side view, plain background.",
+   "category": "other",
+   "colours": [
+    "grey-green",
+    "olive green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which herb it is."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Its branches bear short and thin leaves, of which there are plenty. Some branches hang low near the ground, and from all of the leaves an appetizing aroma comes.",
+    "identify": "plant",
+    "key": "woody, stemmed plant",
+    "keywords": [
+     "plant",
+     "woody",
+     "evergreen"
+    ],
+    "names": [
+     "a woody, stemmed plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small woody herb with thin branching stems crowded with short, thin leaves, much like thyme. Some branches hang low towards the ground. It is a modest green tuft on brown stems.",
+   "material": [
+    "wood",
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8b1f1d0c5f81",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its branches bear short and thin leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.3,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives branches bearing many short, thin leaves, some hanging low, with an appetizing aroma. It is a light herb, about half a pound."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:woody-stemmed-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "woody, stemmed plant"
+ }
+}

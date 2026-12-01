@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long full-length robe with wide sleeves, plain off-white cloth falling straight to the ankles, thin dull silver thread embroidered in angular rune-like lines along the front opening, cuffs and hem, a few tiny dark gemstones sewn into the inner lining, upright front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "dull silver",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool or linen is a guess.",
+    "The robe's maker and culture are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is pure white, and gives off a slight radiance. Delicate silver threads trace out arcane runes, and the lining is embellished with small jewels.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "+Spell defense",
+     "+Spell regen"
+    ],
+    "identify": "clothing",
+    "key": "pure white robe",
+    "keywords": [
+     "robe",
+     "white",
+     "pure"
+    ],
+    "names": [
+     "a pure white robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A long, full-length robe of pure white cloth with wide sleeves, falling straight from the shoulders to the feet. Fine silver thread embroiders lines of angular rune-like figures along the front edges, the cuffs and the hem. The lining is set with tiny dim gemstones. It is well kept but old.",
+   "material": [
+    "wool",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a8a79c80dfdd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Delicate silver threads trace out arcane runes, and the lining is embellished with small jewels.",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text states pure white cloth with silver threads tracing runes and small jewels on the lining. The radiance is a magic effect that the client adds itself, so it is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pure-white-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pure white robe"
+ }
+}

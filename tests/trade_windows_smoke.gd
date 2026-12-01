@@ -1,0 +1,625 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The shop, guild, inn and trophies windows (src/runtime/hud/trade_windows.gd and its windows) over TradeState
+# (src/runtime/session/trade_state.gd), fed the packages MMapper is to publish (docs/current/session-and-protocol.md, "The protocol"),
+# built from the log lines the design quotes, through a fake link that records what would be sent.
+#
+# First on a bare explorer (a Node with the few members the feature reads, handed over in typed
+# contexts as the explorer's add_feature() does): the money, nothing asked before MMapper says
+# `trade`, nor while observing, typing a password or fighting; the
+# requests each button makes; the shop's rows, dimming, local search, pieces, Show, Buy, Sell with
+# its confirmation, Offer, the closed line and an action refused as unsupported; the guild's rows,
+# done rows, practice updates in place and tabs; the inn's quote and confirmations; the trophies'
+# sorting and search; timeouts, cancel, one request at a time; closing on leaving the room or when
+# the keeper leaves; Escape. Then in the real explorer, without a map: `app.trade_windows`, the
+# Game > Trophies entry, the subscription, and the quiet requests held while a trade runs.
+#
+#   ./run.sh --headless --script tests/trade_windows_smoke.gd
+
+const TradeWindowsScript = preload("res://src/runtime/hud/trade_windows.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+
+## A collector that is in a fight when told, and never files or saves anything.
+class FakeCollector extends Collector:
+	var fight: bool = false
+
+	func _init() -> void:
+		super()
+		exits.persist = false
+		items.persist = false
+
+	func fighting() -> bool:
+		return fight
+
+## The members of the explorer the feature reads.
+class FakeApp extends Node:
+	var link: MumeLink = null
+	var hud: Hud = null
+	var char_sheet: CharSheet = null
+	var vitals: CharVitals = null
+	var collector: Collector = null
+	var remote_echo: bool = true
+	var room_chars: RoomChars = null
+	var catalogue: MapCatalogue = null
+	var body_room: String = ""
+	var last_remote_position: Dictionary = {}
+	var features: Array[Node] = []
+
+## Angdil's helms (powwow log-2005.10.26-01.18.32.txt:1044-1051), as MMapper is to read them.
+const LIST: Dictionary = {"keeper": "Angdil", "query": "", "paged": false, "complete": true, "rows": [
+	{"number": 470, "count": 41, "name": "blood-encrusted helms", "singular": "blood-encrusted helm",
+		"condition": "flawless", "age": "new", "priceCopper": 9700, "priceText": "4 gold 17 silver", "group": 0},
+	{"number": 513, "count": 14, "name": "great helms", "singular": "great helm",
+		"condition": "flawless", "age": "new", "priceCopper": 17500, "priceText": "8 gold 15 silver", "group": 0},
+	{"number": 636, "count": 32, "name": "reinforced leather helms", "singular": "reinforced leather helm",
+		"condition": "flawless", "age": "new", "priceCopper": 441, "priceText": "4 silver 41 copper", "group": 1},
+]}
+## Erestor's table (2020-11-03_..._Hoobert.txt:61-75).
+const TEACHER: Dictionary = {"teacher": "Erestor", "kind": "spells", "sessionsLeft": 11, "rows": [
+	{"name": "Block door", "used": 8, "most": 11, "knowledgePct": 91, "difficulty": "Normal", "advice": "Hard to improve"},
+	{"name": "Earthquake", "used": 16, "most": 16, "knowledgePct": 106, "difficulty": "Hard", "advice": "You know as much as I do"},
+	{"name": "Portal", "used": 0, "most": 22, "knowledgePct": 0, "difficulty": "Very hard", "advice": "Takes a long time to learn"},
+]}
+
+var failed: bool = false
+var app: FakeApp
+var link: OfflineLink
+var feature: TradeWindows
+var trade: TradeState
+var answers: Array[Array] = []
+var checks: int = 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks_run += 1
+	checks += 1
+	if not condition:
+		failed = true
+		push_error(message)
+
+func feed(package: String, payload: Variant) -> void:
+	link.feed([[package, payload]])
+
+## The requests sent since `from`, as payloads.
+func requests(from: int = 0) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for i: int in range(from, link.frames.size()):
+		if link.frames[i][0] == "MMapper.Trade.Request":
+			found.append(link.frames[i][1])
+	return found
+
+func last_request() -> Dictionary:
+	var found: Array[Dictionary] = requests()
+	return found[-1] if not found.is_empty() else {}
+
+## MMapper finishes the current request.
+func finish(status: String = "done", extra: Dictionary = {}) -> void:
+	var id: String = trade.current
+	if id.is_empty():
+		return
+	var op: Dictionary = {"id": id, "action": trade.operation(id)["action"], "status": status}
+	op.merge(extra, true)
+	feed("MMapper.Trade.Operation", op)
+
+## FIX.351 and FIX.352: what the keeper field asks for and what an Offer's reply says of the price.
+func check_words() -> void:
+	var ShopScript: Variant = load("res://src/runtime/hud/shop_window.gd")
+	check(ShopScript.search_words("list apple") == "apple", "a typed leading list is dropped (FIX.352)")
+	check(ShopScript.search_words("  List  ") == "", "a lone list asks for everything")
+	check(ShopScript.search_words("apple") == "apple" and ShopScript.search_words("") == "", "a word stays, empty stays empty")
+	check(ShopScript.search_words("listing") == "listing", "only the word list is dropped")
+	# The keeper's words are MMapper's reading, never the client's (FIX.363): no wording reader is left here.
+	var methods: Array = (TradeWindowsScript as Script).get_script_method_list().map(func(m: Dictionary) -> String: return str(m["name"]))
+	for gone: String in ["offer_answer", "keeper_words", "told"]:
+		check(not methods.has(gone), "TradeWindows reads no keeper wording: %s is gone" % gone)
+
+func run() -> void:
+	check_money()
+	check_words()
+	await bare_explorer()
+	await real_explorer()
+	print("trade_windows_smoke: %d checks, %s" % [checks, "FAILED" if failed else "all passed"])
+	end_test(1 if failed else 0)
+
+func check_money() -> void:
+	check(TradeState.money(0) == "0c", "no money is 0c")
+	check(TradeState.money(9703) == "4g 17s 3c", "copper as gold, silver and copper: %s" % TradeState.money(9703))
+	check(TradeState.money(9700) == "4g 17s", "zero parts are left out")
+	check(TradeState.money(441) == "4s 41c", "silver and copper")
+	check(TradeState.money(2000) == "1g", "a gold is 2,000 copper")
+	check(TradeState.money(-1) == "—", "unknown money is a dash")
+	check(TradeState.copper_of(1, 2, 3) == 2203, "gold, silver and copper as copper")
+	check(TradeState.copper_of(null, 5, null) == 500, "a part not known counts as none")
+
+## The guild window is one compact line per skill or spell, skills and spells grouped, the whole table on a 1366x768
+## screen with no scroll (FIX.32, the user, 2026-10-03). The ranger's table is the user's own of the live test
+## (MMapper.Guild.Teacher at 11:23:18 in archive: tasks/live-test-2026-10-03/ (git tag docs-archive-2026-10-21)), with a table of spells beside it.
+func compact_guild(window: Variant) -> void:
+	feed("MMapper.Char.Skills", {"sessionsLeft": 11, "rows": [{"name": "Bandage", "knowledge": "Bad"},
+		{"name": "Swim", "knowledge": "Average"}]})
+	var skills: Array = []
+	for row: Array in [["Awareness", 0, 22, 0, "Normal", "Learn it or not, your choice"],
+			["Bandage", 3, 10, 27, "Easy", "Learning more could help you"], ["Climb", 1, 3, 21, "Very easy", "Easy to improve"],
+			["Command", 0, 8, 0, "Normal", "Learn it or not, your choice"], ["Leadership", 0, 27, 0, "Normal", "Learn it or not, your choice"],
+			["Ride", 0, 13, 0, "Very easy", "Definitely learn this skill"], ["Swim", 3, 3, 48, "Very easy", "You know as much as I do"],
+			["Track", 0, 27, 0, "Normal", "Learn it or not, your choice"], ["Wilderness", 2, 27, 24, "Normal", "Easy to improve"]]:
+		skills.append({"name": row[0], "used": row[1], "most": row[2], "knowledgePct": row[3], "difficulty": row[4], "advice": row[5]})
+	var spells: Array = []
+	for i: int in range(21):
+		spells.append({"name": "Spell number %d" % i, "used": i % 4, "most": 11, "knowledgePct": i * 3, "difficulty": "Hard",
+			"advice": "Takes a long time to learn"})
+	feed("MMapper.Guild.Teacher", {"teacher": "A ranger", "kind": "skills", "sessionsLeft": 11, "rows": skills})
+	feed("MMapper.Guild.Teacher", {"teacher": "A ranger", "kind": "spells", "sessionsLeft": 11, "rows": spells})
+	window.teacher = "A ranger"
+	window.rebuild()
+	await settle(2)
+	window.fit_rows(768.0)
+	await settle(2)
+	check(window.title.text == "A ranger teaches skills and spells" and window.row_controls.size() == 30,
+		"a teacher's skills and spells are one table, the second not hiding the first: %s, %d rows" % [window.title.text, window.row_controls.size()])
+	var bandage: Dictionary = window.row_controls["bandage"]
+	check(bandage["pick"].get_parent() == bandage["advice"].get_parent() and bandage["advice"].get_parent() == bandage["button"].get_parent(),
+		"one line per skill: the name, the advice and Practise stand on the same line")
+	check(bandage["word"].text == "Bad" and bandage["knowledge"].text == "27%" and bandage["figures"].text == "3/10"
+		and bandage["difficulty"].text == "Easy" and bandage["advice"].text == "Learning more could help you",
+		"the line has MUME's knowledge word, the percentage, the sessions, the difficulty and the advice: %s %s" % [bandage["word"].text, bandage["knowledge"].text])
+	check(window.row_controls["swim"]["done"].visible and not window.row_controls["swim"]["button"].visible, "a skill learnt to the teacher's limit is done")
+	var order: Array = window.rows_box.get_children().map(func(child: Node) -> String: return str(child.name))
+	check(str(order[0]) == "GroupSkills" and order.find("GroupSpells") == 10, "skills first under their word, then spells under theirs: %s" % [order.slice(0, 2)])
+	var row_height: float = bandage["pick"].get_parent().get_combined_minimum_size().y
+	check(row_height <= 22.0, "a line is compact: %s px" % row_height)
+	var whole: Vector2 = window.get_combined_minimum_size()
+	check(window.scroll.custom_minimum_size.y >= window.rows_box.get_combined_minimum_size().y - 0.5,
+		"the rows are given all the height they need: no scroll (%s of %s)" % [window.scroll.custom_minimum_size.y, window.rows_box.get_combined_minimum_size().y])
+	check(whole.y <= 768.0 and whole.x <= 1366.0, "and the whole window fits a 1366x768 screen: %s" % whole)
+	# A table longer than any screen scrolls, inside a window that still fits.
+	for i: int in range(21, 60):
+		spells.append({"name": "Spell number %d" % i, "used": 0, "most": 11, "knowledgePct": 0, "difficulty": "Hard", "advice": ""})
+	feed("MMapper.Guild.Teacher", {"teacher": "A ranger", "kind": "spells", "sessionsLeft": 11, "rows": spells})
+	window.rebuild()
+	window.fit_rows(768.0)
+	await settle(2)
+	check(window.get_combined_minimum_size().y <= 768.0 and window.scroll.custom_minimum_size.y < window.rows_box.get_combined_minimum_size().y,
+		"a table of 71 lines scrolls, the window still on the screen: %s" % window.get_combined_minimum_size())
+
+func bare_explorer() -> void:
+
+	app = FakeApp.new()
+	link = OfflineLink.new()
+	app.link = link
+	app.add_child(link)
+	app.char_sheet = CharSheet.new()
+	app.char_sheet.listen(link)
+	app.add_child(app.char_sheet)
+	app.collector = FakeCollector.new()
+	app.add_child(app.collector)
+	app.room_chars = RoomChars.new()
+	app.add_child(app.room_chars)
+	var items: CharItemsScript = CharItemsScript.new()
+	items.listen(link)
+	app.add_child(items)
+	app.features.append(items)
+	feature = TradeWindowsScript.new()
+	feature.bind_contexts(contexts_of(app))
+	root.add_child(app)
+	app.add_child(feature)
+	trade = feature.state
+	trade.keeper_answered.connect(func(keeper: String, role: String, refused: bool, words: String) -> void:
+		answers.append([keeper, role, refused, words]))
+	await settle(2)
+	check(MumeLink.MODULES.has("MMapper.Shop 1") and MumeLink.MODULES.has("MMapper.Trade 1")
+		and MumeLink.MODULES.has("MMapper.Guild 1") and MumeLink.MODULES.has("MMapper.Inn 1")
+		and MumeLink.MODULES.has("MMapper.View 1"), "the client subscribes to the trade modules")
+
+	# -- Before MMapper says it trades: nothing asked, the buttons hidden --
+	feed("MMapper.Char.Score", {"reply": "info", "gold": 5, "silver": 3, "copper": 40})
+	feature.open_shop("Angdil")
+	check(feature.shop.visible, "the shop opens")
+	check(requests().is_empty(), "nothing is asked before MMapper says `trade`")
+	check(not feature.shop.buy_button.visible, "the Buy button is hidden while MMapper does not trade")
+	check(feature.shop.status.text.contains("does not trade"), "the status line says MMapper does not trade: %s" % feature.shop.status.text)
+	feature.close_all()
+	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "viewer": "external"})
+	check(trade.supported and trade.viewer == "external", "Session.State's trade and viewer are read")
+
+	# -- Nothing is asked while observing, typing a password or fighting --
+	link.driving = false
+	feature.open_shop("Angdil")
+	check(requests().is_empty(), "nothing is asked while observing")
+	check(feature.shop.status.text.begins_with("Observing"), "the status line says why: %s" % feature.shop.status.text)
+	link.driving = true
+	app.remote_echo = false
+	feature.shop.list_by("")
+	check(requests().is_empty() and trade.last_refusal.contains("password"), "nothing is asked while a password is typed")
+	app.remote_echo = true
+	(app.collector as FakeCollector).fight = true
+	feature.shop.list_by("")
+	check(requests().is_empty() and trade.last_refusal.contains("fight"), "nothing is asked in a fight")
+	(app.collector as FakeCollector).fight = false
+
+	# -- The shop: the list --
+	feature.open_shop("Angdil")
+	var asked: Dictionary = last_request()
+	check(asked.get("action") == "shop.list" and not asked.has("filter") and str(asked.get("id", "")).begins_with("m3d-"),
+		"opening the shop asks for the plain list: %s" % asked)
+	check(trade.busy(), "the request is on its way")
+	finish("running", {"step": 1, "steps": 1})
+	check(feature.shop.status.text.contains("running"), "the status line follows the operation: %s" % feature.shop.status.text)
+	check(feature.shop.cancel_button.visible, "Cancel shows while it runs")
+	feed("MMapper.Shop.List", LIST)
+	finish()
+	check(not trade.busy() and feature.shop.status.text.contains("done"), "the operation is done")
+	check(answers.size() == 1 and answers[0] == ["Angdil", "shopkeeper", false, ""], "the list names its keeper: %s" % str(answers))
+	var stock: Tree = feature.shop.stock
+	var top: Array = stock.get_root().get_children()
+	check(top.size() == 4, "three rows and a group rule: %d" % top.size())
+	var first: TreeItem = feature.shop.stock_item(470)
+	check(first != null and first.get_text(1) == "blood-encrusted helm" and first.get_text(2) == "41"
+		and first.get_text(3) == "flawless, new" and feature.shop.price_of(first) == "≤ 4g 17s" and first.get_text(4) == "≤",
+		"a row keeps number, name, count, condition and price; the ceiling's mark stands apart from the coins")
+	check((top[2] as TreeItem).get_text(1) == "· · ·", "the group rule stands between the groups")
+	check(feature.shop.stock_item(513).get_custom_color(5) == feature.shop.DIMMED and feature.shop.stock_item(513).get_custom_color(1) != feature.shop.DIMMED,
+		"a row the purse cannot cover has its price dimmed, not its name (FIX.456)")
+	check(first.get_custom_color(5) != feature.shop.DIMMED, "one it covers is not")
+	check(feature.shop.purse_words().begins_with("Purse 5g 3s 40c"), "the purse comes from the character sheet: %s" % feature.shop.purse_words())
+	feature.shop.narrow.text = "great"
+	feature.shop.rebuild_stock()
+	check(stock.get_root().get_child_count() == 1 and feature.shop.stock_item(513) != null, "the local search narrows the rows")
+	check(requests().size() == 1, "and asks nobody")
+	feature.shop.narrow.text = ""
+	feature.shop.rebuild_stock()
+
+	# -- The pieces --
+	first = feature.shop.stock_item(470)
+	check(first.collapsed and first.get_child_count() == 1, "a row of many pieces opens")
+	first.collapsed = false
+	asked = last_request()
+	check(asked.get("action") == "shop.pieces" and int(asked.get("number", 0)) == 470, "opening it asks for the pieces: %s" % asked)
+	feed("MMapper.Shop.List", {"keeper": "Angdil", "query": "470", "number": 470, "pieces": [
+		{"condition": "flawless", "age": "new", "priceCopper": 9700, "priceText": "4 gold 17 silver"},
+		{"condition": "worn", "age": "old", "priceCopper": 8000, "priceText": "4 gold"}]})
+	finish()
+	check(trade.rows_of("").size() == 3, "the pieces leave the listing as it was")
+	first = feature.shop.stock_item(470)
+	check(first.get_child_count() == 2 and not first.collapsed, "one sub-row per piece, still open")
+	check(feature.shop.stock_item(470, 1).get_text(3) == "worn, old" and feature.shop.price_of(feature.shop.stock_item(470, 1)) == "4g",
+		"a piece shows its own condition, age and price")
+	feature.shop.choose(470, 1)
+	feature.shop.buy_button.pressed.emit()
+	asked = last_request()
+	check(asked.get("action") == "shop.buy" and int(asked.get("number", 0)) == 470 and int(asked.get("piece", 0)) == 2,
+		"Buy on a piece names it: %s" % asked)
+	finish()
+
+	# -- Buy with a count, Show --
+	feature.shop.choose(636)
+	feature.shop.count.value = 3
+	feature.shop.buy_button.pressed.emit()
+	asked = last_request()
+	check(asked.get("action") == "shop.buy" and int(asked.get("number", 0)) == 636 and int(asked.get("count", 0)) == 3,
+		"Buy sends the number and the count: %s" % asked)
+	# FEAT.433: the request is pending beside Buy, and every asking button waits; the deal names a partial result there.
+	check(feature.shop.buy_receipt.is_pending() and feature.shop.buy_receipt.get_parent() == feature.shop.buy_button.get_parent(),
+		"Buy's request is pending in the receipt beside Buy: %s" % feature.shop.buy_receipt.text)
+	check(feature.shop.buy_button.disabled and feature.shop.show_button.disabled and feature.shop.sell_ticked.disabled,
+		"Buy, Show and Sell wait while it is pending")
+	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "amountCopper": 9700, "amountText": "4 gold 17 silver",
+		"items": ["a blood-encrusted helm"], "said": "May it serve you well! I'll take 4 gold 17 silver"})
+	finish()
+	check(feature.shop.buy_receipt.state == ActionReceipt.PARTIAL
+		and feature.shop.buy_receipt.text == "Bought 1 of 3: a blood-encrusted helm (4 gold 17 silver)",
+		"one of three bought: a partial result, named beside Buy: %s" % feature.shop.buy_receipt.text)
+	check(not feature.shop.buy_button.disabled, "and Buy is back")
+	feature.shop.count.value = 1
+	check(feature.shop.words.text == "Angdil: 'May it serve you well! I'll take 4 gold 17 silver'", "the keeper's words: %s" % feature.shop.words.text)
+	check(app.char_sheet.doubtful("gold") and feature.shop.purse_words().contains("stale"), "a deal puts the purse in doubt: %s" % feature.shop.purse_words())
+	feature.shop.choose(470)
+	feature.shop.show_button.pressed.emit()
+	check(last_request().get("action") == "shop.show", "Show asks for shop.show")
+	finish("done", {"text": ["A blood-encrusted helm.", "It is in flawless condition."]})
+	check(feature.shop.show_pane.visible and feature.shop.show_pane.text.contains("flawless condition"), "Show's reply goes in the side pane")
+	feature.shop.show_button.pressed.emit()
+	finish("refused", {"reason": "unsupported"})
+	check(trade.unsupported.has("shop.show") and not feature.shop.show_button.disabled, "an unsupported shop.show leaves Show on: it reads `show <number>` itself")
+	check(feature.shop.buy_receipt.text.contains("not yet"), "and the receipt beside Buy says not yet: %s" % feature.shop.buy_receipt.text)
+	check(not feature.shop.buy_button.disabled, "the others stay")
+	# A refusal: MUME's own words beside Buy, the selection kept.
+	feature.shop.buy_button.pressed.emit()
+	finish("refused", {"text": ["There is no such thing for sale."]})
+	check(feature.shop.buy_receipt.state == ActionReceipt.REFUSED and feature.shop.buy_receipt.text.contains("There is no such thing for sale."),
+		"a refused Buy says MUME's words beside Buy: %s" % feature.shop.buy_receipt.text)
+	check(int(feature.shop.chosen.get("number", -1)) == 470 and feature.shop.stock.get_selected() != null, "and the chosen row stays selected")
+
+	# -- The filters --
+	var before: int = link.frames.size()
+	(feature.shop._chip_buttons[4] as Button).pressed.emit() # Edible
+	check(requests(before).size() == 1 and requests(before)[0].get("filter") == "edible", "a chip is MUME's list filter")
+	finish()
+	var worn: MenuButton = feature.shop._chip_buttons[1]
+	worn.get_popup().id_pressed.emit(6)
+	check(last_request().get("filter") == "worn on head", "a place under Worn on: %s" % last_request())
+	finish()
+	feature.shop.search.text_submitted.emit("blood helm")
+	check(last_request().get("filter") == "blood helm", "the search box asks on Enter")
+	finish()
+	(feature.shop._chip_buttons[0] as Button).pressed.emit() # All
+	check(not last_request().has("filter"), "All is the plain list")
+	finish()
+
+	# -- Yours: sell with a confirmation, value --
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [
+		{"name": "a great helm", "count": 1, "condition": "flawless", "flags": []},
+		{"name": "a lembas wafer", "count": 2, "condition": null, "flags": []},
+		{"name": "a pot helm", "count": 1, "condition": "cracked", "flags": []}]})
+	feature.shop.show_tab("yours")
+	check(feature.shop.yours_controls.size() == 3 and feature.shop.yours_controls.has("2.helm"), "Yours lists what is carried: %s" % str(feature.shop.yours_controls.keys()))
+	before = link.frames.size()
+	(feature.shop.yours_controls["wafer"]["sell_button"] as Button).pressed.emit()
+	check(requests(before).is_empty() and feature.shop.confirm.visible, "selling a stack asks first")
+	feature.shop.confirm_yes.pressed.emit()
+	asked = last_request()
+	check(asked.get("action") == "shop.sell" and asked.get("items") == ["wafer", "wafer"], "a stack is sold piece by piece: %s" % asked)
+	finish()
+	(feature.shop.yours_controls["helm"]["tick"] as CheckBox).button_pressed = true
+	(feature.shop.yours_controls["2.helm"]["tick"] as CheckBox).button_pressed = true
+	feature.shop.sell_ticked.pressed.emit()
+	feature.shop.confirm_yes.pressed.emit()
+	asked = last_request()
+	check(asked.get("items") == ["2.helm", "helm"], "ticked rows are one sale, the last carried first: %s" % asked)
+	check(feature.shop.sell_receipt.is_pending() and feature.shop.sell_receipt.get_parent() == feature.shop.sell_ticked.get_parent(),
+		"the sale is pending beside Sell ticked")
+	finish()
+	# Offer (FEAT.32) is MMapper's shop.value; the reply is matched to the request by the item MMapper names (FIX.351).
+	(feature.shop.yours_controls["helm"]["value_button"] as Button).pressed.emit()
+	asked = last_request()
+	check(asked.get("action") == "shop.value" and asked.get("item") == "helm", "Offer asks for shop.value on the item: %s" % asked)
+	var offer_id: String = trade.current
+	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "An armourer", "amountCopper": 3818, "amountText": "one gold, eighteen silver and eighteen copper",
+		"said": "Well ... I wouldn't give more than one gold, eighteen silver and eighteen copper for that.", "item": "helm",
+		"request": offer_id, "mendCopper": 6, "mendSaid": "Mending will cost you six copper"})
+	finish("done")
+	check(trade.values.has("helm") and (feature.shop.yours_controls["helm"]["value"] as MoneyView).copper == 3818,
+		"the money MMapper read is drawn beside the row as coins")
+	check(feature.shop.sell_receipt.state == ActionReceipt.QUOTE, "an Offer is a quote, not a sale: %s" % feature.shop.sell_receipt.text)
+	check(feature.shop.words.text == "An armourer: 'Well ... I wouldn't give more than one gold, eighteen silver and eighteen copper for that.'",
+		"the keeper's words whole, the price and not the mending quote: %s" % feature.shop.words.text)
+
+	# -- Closed --
+	feed("MMapper.Shop.Deal", {"kind": "closed", "keeper": "A grocer", "said": "Sorry, we are closed. We will open in a couple of hours."})
+	check(trade.closed and feature.shop.buy_button.disabled and (feature.shop.yours_controls["helm"]["sell_button"] as Button).disabled,
+		"closed disables Buy and Sell")
+	check(feature.shop.words.text.contains("we are closed") and feature.shop.status.text.contains("closed"), "and says so")
+	check((feature.shop._chip_buttons[0] as Button).disabled == false, "listing stays")
+
+	# -- One request at a time, give up, cancel --
+	(feature.shop._chip_buttons[0] as Button).pressed.emit()
+	var id: String = trade.current
+	check(not id.is_empty() and trade.request("shop.list").is_empty() and trade.last_refusal.contains("Waiting"), "one request at a time")
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.FIRST_ANSWER_S - 1.0
+	trade.expire()
+	check(trade.operation(id)["status"] == "failed" and not trade.busy(), "a request MMapper never answers is given up")
+	(feature.shop._chip_buttons[0] as Button).pressed.emit()
+	id = trade.current
+	feature.shop.cancel_button.pressed.emit()
+	check(link.frames[-1][0] == "MMapper.Trade.Cancel" and link.frames[-1][1] == {"id": id}, "Cancel asks MMapper to stop")
+	check(trade.operation(id)["status"] == "cancelled" and not trade.busy(), "one never answered is cancelled at once")
+
+	# -- Leaving the room closes the shop --
+	feed("MMapper.Map.Position", {"serverId": 4242})
+	check(not feature.shop.visible, "leaving the room closes the shop")
+
+	# -- The guild --
+	answers.clear()
+	feature.open_guild("Erestor")
+	check(last_request().get("action") == "guild.list", "opening the guild asks for the table")
+	feed("MMapper.Guild.Teacher", TEACHER)
+	finish()
+	check(answers.size() == 1 and answers[0][0] == "Erestor" and answers[0][1] == "guildmaster", "the table names its teacher")
+	var guild: Variant = feature.guild
+	check(guild.title.text == "Erestor teaches spells" and guild.row_controls.size() == 3, "a row per spell: %s" % guild.title.text)
+	check(guild.sessions.text == "Sessions left: 11", "the sessions left")
+	check(guild.row_controls["earthquake"]["done"].visible and not guild.row_controls["earthquake"]["button"].visible,
+		"a row the teacher has no more to give is done, with no button")
+	check(guild.row_controls["portal"]["button"].visible and guild.row_controls["portal"]["advice"].text.contains("Takes a long time"),
+		"the advice is a muted second line")
+	check(guild.row_controls["block door"]["figures"].text == "8/11" and guild.row_controls["block door"]["knowledge"].text == "91%",
+		"used/most and knowledge")
+	check(guild.picked.text == "Pick a skill or spell to practise." and guild.many_button.disabled, "nothing chosen, nothing to practise")
+	guild.choose("Block door")
+	# FEAT.435: what is left first, then Practise once or Practise [N], N what is left of the row.
+	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise 3",
+		"the chosen row's sessions, and N is what is left of it: %s / %s" % [guild.picked.text, guild.many_button.text])
+	check(guild.many_button.get_index() > guild.once_button.get_index() and guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary"
+		and guild.sessions.get_parent().get_index() < guild.once_button.get_index(), "the sessions left, then Practise once, then Practise N, the primary")
+	guild.count_field.value = 2
+	check(guild.many_button.text == "Practise 2", "N follows the field")
+	guild.many_button.pressed.emit()
+	asked = last_request()
+	check(asked.get("action") == "guild.practise" and asked.get("name") == "Block door" and int(asked.get("times", 0)) == 2,
+		"Practise 2: %s" % asked)
+	feed("MMapper.Guild.Practised", {"name": "Block door", "used": 10, "most": 11, "knowledgePct": 64})
+	check(guild.row_controls["block door"]["figures"].text == "10/11" and guild.row_controls["block door"]["knowledge"].text == "64%",
+		"a practice updates its row in place")
+	check(guild.sessions.text == "Sessions left: 9" and guild.picked.text == "Block door: 10 of 11 sessions, 1 more now",
+		"and the sessions left: %s / %s" % [guild.sessions.text, guild.picked.text])
+	check(requests().filter(func(r: Dictionary) -> bool: return r.get("action") == "guild.list").size() == 1, "with no second prac")
+	feed("MMapper.Guild.Practised", {"refused": "You have to stand in order to practice anything."})
+	check(guild.words.text.contains("You have to stand"), "a refusal goes to the status line")
+	finish("stopped", {"reason": "refused"})
+	guild.once_button.pressed.emit()
+	check(last_request().get("times") == 1, "Practise once")
+	finish()
+	# Narrow (FEAT.435): the name and knowledge stay, difficulty and advice fold into the chosen row's details line.
+	guild.fit_room(Vector2(560, 700))
+	var door: Dictionary = guild.row_controls["block door"]
+	check(guild.narrowed and door["pick"].visible and door["knowledge"].visible and not door["advice"].visible and not door["difficulty"].visible,
+		"narrow: the name and knowledge show, difficulty and advice fold away")
+	check(guild.details.visible and guild.details.text.begins_with("Block door: "), "and the chosen row's stand on the details line: %s" % guild.details.text)
+	guild.fit_room(Vector2(1000, 700))
+	check(not guild.narrowed and door["advice"].visible and not guild.details.visible, "wide again: the columns are back")
+	feed("MMapper.Guild.Teacher", {"teacher": "Glorfindel", "kind": "skills", "sessionsLeft": 11, "rows": []})
+	check(guild.tabs.visible and guild.tabs.get_child_count() == 2, "two teachers are two tabs")
+	await compact_guild(guild)
+	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
+	check(not guild.visible, "the guild closes when its master leaves")
+
+	# -- The inn --
+	answers.clear()
+	before = link.frames.size()
+	feature.open_inn("the innkeeper")
+	check(requests(before).is_empty(), "the inn asks nothing on opening")
+	var inn: Variant = feature.inn
+	# FEAT.435: before the price, Offer is the foot's primary, rightmost; once it is here, Rent.
+	var foot_end: int = inn.action_foot.get_child_count() - 1
+	check(inn.action_foot.get_child(foot_end) == inn.offer_button and inn.offer_button.get_meta(HudStyle.ROLE, &"") == &"primary"
+		and inn.rent_button.get_meta(HudStyle.ROLE, &"") == &"", "before the price, Offer is the primary")
+	inn.offer_button.pressed.emit()
+	check(last_request().get("action") == "inn.offer", "Offer asks for the quote")
+	feed("MMapper.Inn.Offer", {"keeper": "the innkeeper", "perDayCopper": 24594,
+		"perDayText": "12 gold coins, 5 silver pennies, and 94 copper pennies",
+		"lastsText": "You have enough money for at least five years!"})
+	finish()
+	check(inn.inn_receipt.state == ActionReceipt.QUOTE and inn.inn_receipt.get_parent() == inn.action_foot and inn.inn_receipt.text.contains("nothing is rented"),
+		"the inn's offer is a quote, in its action foot, never a rent: %s" % inn.inn_receipt.text)
+	check(inn.action_foot.get_child(foot_end) == inn.rent_button and inn.rent_button.get_meta(HudStyle.ROLE, &"") == &"primary"
+		and inn.offer_button.get_meta(HudStyle.ROLE, &"") == &"", "the price here, Rent comes forward as the primary")
+	check(inn.rent_money.words() == "12g 5s 94c" and inn.rent_money.visible and inn.lasts.text.contains("five years"), "the quote (as coins) and how long it lasts: %s" % inn.rent_money.words())
+	# The user's innkeeper of 2026-10-02, as MMapper sends it: "Rent per day: —" was all the window said.
+	feed("MMapper.Inn.Offer", {"keeper": "The innkeeper", "perDayCopper": 26, "perDayText": "26 copper pennies",
+		"lastsText": "You have enough money for seven months.", "said": "It will cost you 26 copper pennies per day.",
+		"retireAsksRepeat": false, "text": "The innkeeper tells you 'It will cost you 26 copper pennies per day.'\nYou have enough money for seven months."})
+	check(inn.rent_money.words() == "26c" and inn.quote.text.contains("26 copper pennies") and inn.lasts.text == "You have enough money for seven months.",
+		"MMapper's own field names are read: the price a day and how long the money lasts: '%s', '%s'" % [inn.rent_money.words(), inn.lasts.text])
+	check(TradeState.named({"perDayCopper": 1, "rows": [{"knowledgePct": 2, "name": "x"}], "sessions_left": 3})
+		== {"per_day_copper": 1, "rows": [{"knowledge_pct": 2, "name": "x"}], "sessions_left": 3}, "a payload's names, at any depth, either way")
+	check(answers.size() == 2 and answers[0][1] == "innkeeper", "the offer names its keeper")
+	before = link.frames.size()
+	inn.rent_button.pressed.emit()
+	check(requests(before).is_empty() and inn.confirm.visible, "Rent asks first")
+	inn.confirm_yes.pressed.emit()
+	check(last_request().get("action") == "inn.rent", "then rents")
+	check(inn.inn_receipt.is_pending() and inn.offer_button.disabled and inn.rent_button.disabled, "Rent is pending and the inn's buttons wait")
+	finish()
+	before = link.frames.size()
+	inn.retire_button.pressed.emit()
+	check(inn.confirm_text.text.contains("thirty days") and inn.confirm_text.text.contains("Here that is %s, taken now." % TradeState.money(26 * 30))
+		and inn.confirm_yes.text == "Retire for %s" % TradeState.money(26 * 30),
+		"Retire explains itself and names its cost here: %s / %s" % [inn.confirm_text.text, inn.confirm_yes.text])
+	inn.confirm_no.pressed.emit()
+	check(requests(before).is_empty() and not inn.confirm.visible, "and Not now asks nothing")
+	inn.retire_button.pressed.emit()
+	inn.confirm_yes.pressed.emit()
+	check(last_request().get("action") == "inn.retire", "Retire, confirmed")
+	finish()
+
+	# -- The trophies --
+	feature.open_trophies()
+	check(last_request().get("action") == "char.trophies", "the trophies are asked for once")
+	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
+	check(not feature.trophies.list.visible and feature.trophies.empty_line.visible and feature.trophies.search.visible
+		and feature.trophies.empty_line.text.begins_with("No trophies listed yet"), "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+	feed("MMapper.Char.Trophies", {"paged": true, "complete": true, "rows": [
+		{"name": "a hungry wolf", "kills": 12, "knowledgePct": 45},
+		{"name": "the cave troll", "kills": 3, "knowledgePct": 80},
+		{"name": "Balin", "kills": 1, "knowledgePct": 5, "player": true}]})
+	finish()
+	var trophies: Variant = feature.trophies
+	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "the cave troll", "Balin  (player)"]), "by kills first: %s" % trophies.shown_names())
+	trophies.sort_by(1)
+	check(trophies.shown_names()[0] == "the cave troll", "by knowledge")
+	trophies.sort_by(2)
+	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "Balin  (player)", "the cave troll"]), "by name: %s" % trophies.shown_names())
+	trophies.sort_by(2)
+	check(trophies.shown_names()[0] == "the cave troll", "a second click turns the order round")
+	trophies.search.text = "wolf"
+	trophies.rebuild()
+	check(trophies.shown_names() == PackedStringArray(["a hungry wolf"]) and trophies.summary.text.contains("1 shown"), "the search narrows them")
+	trophies.search.text = "dragon"
+	trophies.rebuild()
+	check(not trophies.list.visible and trophies.empty_line.text == "No trophy matches \"dragon\"." and trophies.summary.text.contains("0 shown"),
+		"none found: the short line says so and the count stays: %s / %s" % [trophies.empty_line.text, trophies.summary.text])
+	trophies.search.text = "wolf"
+	trophies.rebuild()
+	check(trophies.list.visible and not trophies.empty_line.visible, "found again, the table is back")
+
+	# -- Escape closes the window last opened, and letters stay off the world --
+	feature.open_inn("the innkeeper")
+	await key(KEY_ESCAPE)
+	check(trophies.visible and not inn.visible, "Escape closes the top window first")
+	await key(KEY_ESCAPE)
+	check(not trophies.visible and not feature.any_open(), "and then the next")
+
+	# -- The stubs and the link going away --
+	var viewed: Array = []
+	trade.view_text.connect(func(t: String, text: String) -> void: viewed.append([t, text]))
+	feed("MMapper.View.Text", {"title": "Mail", "text": "Hello"})
+	feed("MMapper.Char.Skills", {"sessionsLeft": 3, "rows": [{"name": "Swim", "knowledge": "Good"}]})
+	check(viewed == [["Mail", "Hello"]] and trade.skills.get("sessions_left") == 3.0, "View.Text and Char.Skills reach their stubs")
+	feature.forget()
+	check(not trade.supported and trade.lists.is_empty() and trade.teachers.is_empty(), "the link going away forgets it all")
+	app.queue_free()
+	await settle(2)
+
+## The typed contexts the explorer's add_feature() would give, over the bare explorer's members;
+## what the tests change later (remote_echo, the position, the body's room) is read through it.
+func contexts_of(host: FakeApp) -> Contexts:
+	var contexts := Contexts.new()
+	contexts.session.link = host.link
+	for feature: Node in host.features:
+		if feature is CharItemsScript:
+			contexts.session.readers.use_char_items(feature)
+	contexts.session.char_sheet = host.char_sheet
+	contexts.session.vitals = host.vitals
+	contexts.session.collector = host.collector
+	contexts.session.room_chars = host.room_chars
+	contexts.session._remote_echo = func() -> bool: return host.remote_echo
+	contexts.session._last_position = func() -> Dictionary: return host.last_remote_position
+	contexts.body._room = func() -> String: return host.body_room
+	contexts.map._catalogue = func() -> MapCatalogue: return host.catalogue
+	contexts.ui.hud = host.hud
+	contexts.ui.features = host.features
+	return contexts
+
+func key(code: Key) -> void:
+	var down := InputEventKey.new()
+	down.keycode = code
+	down.physical_keycode = code
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)
+
+func real_explorer() -> void:
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	world.auto_load = false
+	world.persist_settings = false
+	var fake := OfflineLink.new()
+	world.link.free()
+	world.link = fake
+	root.add_child(world)
+	await settle(3)
+	var windows: Variant = world.get("trade_windows")
+	check(windows is TradeWindows and windows in world.features, "the explorer has app.trade_windows as a feature")
+	var game: PopupMenu = world.hud.menu.popup_of("Character")
+	var labels: PackedStringArray = []
+	for i: int in range(game.item_count):
+		labels.append(game.get_item_text(i))
+	check("Trophies" in labels, "Character > Trophies, with no key: %s" % labels)
+	fake.feed([["MMapper.Session.State", {"role": "driving", "trade": 1, "echo": true}]])
+	var inventory: Node = null
+	for node: Node in world.features:
+		if node.has_method("may_speak"):
+			inventory = node
+	check(inventory != null and inventory.may_speak(), "the inventory may speak while no trade runs")
+	(windows as TradeWindows).open_trophies()
+	check(world.trade_running() and not inventory.may_speak(), "its quiet requests wait while a trade runs")
+	fake.feed([["MMapper.Trade.Operation", {"id": (windows as TradeWindows).state.current, "action": "char.trophies", "status": "done"}]])
+	check(not world.trade_running() and inventory.may_speak(), "and go again once it ended")
+	world.queue_free()
+	await settle(2)

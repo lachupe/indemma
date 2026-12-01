@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A tall hooded figure in a heavy black ragged cloak reaching the ground, empty dark hood with no face, thin pale hand with a plain silver bracelet holding a black carved sceptre with unlit runes, no feet visible, slightly hovering, full body, neutral pose, plain grey background, low-poly, muted dark colours",
+   "build": "lean",
+   "carries": [
+    "black runed sceptre"
+   ],
+   "clips": [
+    "float",
+    "cast",
+    "attack_strike"
+   ],
+   "colours": [
+    "soot black",
+    "charcoal grey",
+    "dull silver",
+    "ashen white"
+   ],
+   "culture": "wraith",
+   "doubts": [
+    "The runes on the sceptre should be carved, not glowing; the client adds any effect."
+   ],
+   "fit": "new",
+   "height_m": 2.0,
+   "input": {
+    "key": "ebon wraith",
+    "names": [
+     "Ebon wraith"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable ebon-wraith",
+     "model": "standout7/horror/Ghost.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak",
+        "tint": "#141418"
+       }
+      ],
+      "archetype": "wraith",
+      "height": 2.0,
+      "models": [
+       "res://assets/creatures/standout7/horror/Ghost.fbx"
+      ],
+      "role": "notable",
+      "title": "Ebon wraith"
+     },
+     "smob": true
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "black runed sceptre, black hooded cloak and fine silver bracelet. Sceptre is pretty nice weapon with very good defence and bonus to mana regen - but wraith wants it back as well! ;) So he will hunt sceptre's new owner over the whole Arda, excluding good-aligned areas, cities and nolocate rooms - so wielder should permanently travel in group capable to rekill the wraith at every repop. Sceptre can't be given away to anyone but wraith; can be dropped though. Sometimes it casts certain offencive spell when wielder is fighting someone - not very damaging, but cool!",
+     "location": "random room at Mirkwood border.",
+     "strategy": "As well as for BBT - presanc your buffer and insta stand after you fall down. The place has just one exit out (up) - but it's closed by default. So, buffer rescues, and all nuke wraith. As he is sanced, use low damage fast spells; weapons work well too - he has not much defence, and anyone with 100+ OB hits him almost always. Also, he got pretty low hps, but it's insane sanc lets just max 10 hps to go through. Once you get it him to bad (like 500 hps down), his soul recalls away and his eq drops to the ground. Casters and shooters should not engage, as wraith switches to weakest (lowest hps) target - with delay, though. He is nobash, as he is spirit and doesn't use shields; and also eff vs m"
+    }
+   },
+   "look": "A tall shadowy figure in a black hooded cloak that hangs to the ground. Its face is only darkness under the hood, and the faint form of a pale wrist shows a thin silver bracelet. It grips a black sceptre carved with runes, unlit, and drifts rather than walks.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e1bb878634b2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Ebon wraith",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A spirit super mob whose loads are a black runed sceptre, a black hooded cloak and a silver bracelet; the Ghost stand-in with a dark cloak tint is close, but the sceptre and hood need a new tripo model for its signature fight."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ebon-wraith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ebon wraith"
+ }
+}

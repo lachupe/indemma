@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A swirling cloud of many small hornets flying close together, side view, each hornet with ochre yellow and dark brown stripes and smoky wings, loose spherical cluster, low-poly, muted colours, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "swarm_attack"
+   ],
+   "colours": [
+    "ochre yellow",
+    "dark brown",
+    "smoky translucent wings"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The client may need a particle or group rig rather than one mesh to make a swarm read well."
+   ],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "swarm of hornets",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A swarm of hornets is here, perhaps disturbed from its nest by you or some other event. A darting mixture of yellow and\nbrown stripes, the hornet swarm swirls around in the air. Any nearby movement or attempt to injure the swarm only\nserves to enrage them even more and their buzzing increases in volume.",
+     "kind": "team",
+     "level": "6",
+     "sex": "neuter"
+    },
+    "names": [
+     "A swarm of hornets",
+     "a swarm of hornets"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A swarm of hornets is coming out of its nest."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Central Anduin Vale",
+     "the Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A loose, swirling cloud of a dozen or more small hornets around a shared centre. Each one is the pack Wasp scaled down hard and recoloured in yellow and brown stripes. The cloud darts and churns and tightens when angered.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ce933289e7e3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A darting mixture of yellow and\nbrown stripes, the hornet swarm swirls around in the air.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives a swarm of yellow and brown stripes swirling in the air. The pack Wasp is a single large insect, so it has to be shrunk and repeated as a cloud."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swarm-of-hornets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swarm of hornets"
+ }
+}

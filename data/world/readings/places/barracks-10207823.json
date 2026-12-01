@@ -1,0 +1,131 @@
+{
+ "prompt": "pr-1",
+ "place": "barracks-10207823",
+ "space": "space:barracks",
+ "bundle_hash": "32c5b4f0b554",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An old tower of Rhudaur on a road through the Grey Mountains, held by orcs, and the rooms they hacked out of the rock under it. From the road a door leads into the tower's desecrated ground floor with slit windows and up to a look-out with four windows; a door in its floor leads down to a dungeon hewn out of the old foundations, with a barracks, a cramped smithy, a warg pen and a junk alcove round it, and under the barracks' straw mats a hidden way goes further down.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:16121059",
+   "name": "Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls are rough-hewn"
+  },
+  {
+   "key": "mume:16122570",
+   "name": "Dank Dungeon",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "it has been hacked and hewed"
+  },
+  {
+   "key": "mume:11249661",
+   "name": "Cramped Smithy",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "most of the room is rough-hewn"
+  },
+  {
+   "key": "mume:3589345",
+   "name": "Filthy Pen",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Dank Dungeon"
+  },
+  {
+   "key": "mume:4759333",
+   "name": "Littered Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an alcove chopped into the rock walls"
+  },
+  {
+   "key": "mume:1925227",
+   "name": "Dark Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "some narrow slit windows high above the floor"
+  },
+  {
+   "key": "mume:12427382",
+   "name": "Watchful Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "this high tower is certainly an excellent"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16122570",
+   "exit": "up",
+   "to": "mume:1925227",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:pandora"
+  },
+  {
+   "from": "mume:1925227",
+   "exit": "up",
+   "to": "mume:12427382",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "this high tower is certainly an excellent"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "this high tower is certainly an excellent",
+   "an alcove chopped into the rock walls",
+   "map:pandora"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16121059",
+   "exit": "down",
+   "to": "Hewn Chamber",
+   "what": "a hidden way under the straw mats, down into the Hewn Chamber of the rooms below"
+  },
+  {
+   "room": "mume:1925227",
+   "exit": "south",
+   "to": "A Road through the Grey Mountains",
+   "what": "the tower's door, onto the road before it"
+  }
+ ],
+ "doubts": [
+  "The place is entered from two sides: from the road through the tower's door (the ground floor, read as level 1) and from below through the barracks' floor (level 0, where the bundle starts). The road is the natural way in; the levels are an order only.",
+  "Nothing in the text says how the dungeon lies under the tower's ground floor but the exit itself and 'a carefully constructed section of the tower': read `over` with Pandora, which draws them in one place a storey apart.",
+  "The five lower rooms are excavated ('not part of the original tower', 'chopped into the rock'): under rock and hewn. The Filthy Pen has no sun flag and no word on its walls but claw marks; it lies behind 'a section of stone that was not butchered', so original masonry (`built`) is read.",
+  "The Smithy's 'three narrow vents ... around the chamber's roof' are 'cunningly-built': a made detail in a hewn room.",
+  "The Filthy Pen and the Littered Room each have a way down the map has not explored (UNMAPPED): there is more under this floor than the place holds.",
+  "The Escape Passage's rooms (a place of their own) are this tower's lowest floor."
+ ]
+}

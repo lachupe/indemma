@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A very old female troll in A-pose, full body, plain background. Cracked stony grey skin with lichen patches, stooped sagging body, long lank grey hair, ragged brown hide wrap, long clawed hands. Low-poly, muted grey tones.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sit"
+   ],
+   "colours": [
+    "stone grey",
+    "lichen green-grey",
+    "ragged hide brown",
+    "ash white"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.4,
+   "input": {
+    "key": "line:an ancient she-troll awaits her next meal",
+    "names": [],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "standout7/troll/Stone_Troll.fbx"
+    },
+    "race": "troll",
+    "room": [
+     "An ancient she-troll awaits her next meal."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "The stone troll body reworked as a very old female troll. Her grey hide is cracked and lichen-spotted, her body stooped and sagging, with long lank grey hair. She wears a ragged hide wrap. She hunches, waiting hungrily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "20f342f42a97",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An ancient she-troll awaits her next meal.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Stone_Troll body fits. She needs female, aged features to match 'ancient she-troll'."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-ancient-she-troll-awaits-her-next-meal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an ancient she-troll awaits her next meal"
+ }
+}

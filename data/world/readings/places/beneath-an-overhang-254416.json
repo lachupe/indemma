@@ -1,0 +1,119 @@
+{
+ "prompt": "pr-1",
+ "place": "beneath-an-overhang-254416",
+ "space": "space:beneath-an-overhang",
+ "bundle_hash": "252f3776c2bf",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc hold of the Tarkhnarb in the hills: a low natural cavern behind a door off a wide ledge leads south to a guarded juncture, which opens west under a rock overhang at the side of a ravine where wolves are stabled, and south through a door into dank, dripping tunnels with an armoury and, at the far end, a wide grotto where the orcs live. Everything is on one level, dark, under natural rock.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12666849",
+   "name": "In a Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "very low in this natural cavern"
+  },
+  {
+   "key": "mume:11250665",
+   "name": "Cavern Juncture",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Rough, low openings lead into dark caves"
+  },
+  {
+   "key": "mume:2818493",
+   "name": "In a Dank Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Small stalactites hang down from the roof"
+  },
+  {
+   "key": "mume:8202643",
+   "name": "Beneath an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A low overhang extends out across"
+  },
+  {
+   "key": "mume:13427509",
+   "name": "A Crude Armoury",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cavern is in great disorder"
+  },
+  {
+   "key": "mume:5888929",
+   "name": "End of a Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the wet, uneven cavern ceiling above"
+  },
+  {
+   "key": "mume:16474698",
+   "name": "Beneath an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A large overhang extends above"
+  },
+  {
+   "key": "mume:183486",
+   "name": "A Large Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A wide, high cavity has formed beneath"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The cavern extends",
+   "towards the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12666849",
+   "exit": "east",
+   "to": "On a Wide Ledge",
+   "what": "a door in the rock face at the back of the ledge"
+  },
+  {
+   "room": "mume:8202643",
+   "exit": "west",
+   "to": "At the Bottom of a Ravine",
+   "what": "the open side of the overhang onto the ravine floor"
+  },
+  {
+   "room": "mume:16474698",
+   "exit": "west",
+   "to": "In a Narrow Ravine",
+   "what": "the open side of the overhang onto the narrow ravine trail"
+  }
+ ],
+ "doubts": [
+  "The two Beneath an Overhang rooms are part of the ravine under a jutting roof of rock, open on their west side; they have no sun flag and are written under_rock, but the drawing should show them as a shelter under a lip of rock open to the ravine, not as closed cave.",
+  "The stable against the back wall of the southern overhang and the stools of the juncture are built furnishings in natural rock rooms; the rooms are written natural.",
+  "The roof of the first cavern rises into darkness towards the south, and the grotto is wide and high; no room's floor is said to climb, so all are one level, but the ceilings should differ in height.",
+  "The ledge outside is SUNDEATH and lies on a rock face; how far above the ravine floor the ledge door sits is not given, and the found layer scatters this cave's ends over several cells, so a second look should check that the ledge door and the two ravine openings can share one floor level."
+ ]
+}

@@ -1,0 +1,99 @@
+"""FIX.330: a miniature is one terrace. The client stands a miniature at one level (LayoutLand.settle_on_land()); the bake
+made one terrace per group of touching rooms, so the ruins of Fornost fell into two terraces (12.36 and 14.20) under the
+client's one level 12.95, and the catacomb in 3965 stood over its ground.
+
+- bake/surface_plates.miniature_terraces(): the realised rooms of one miniature are one terrace, touching or not; rooms
+  of two miniatures that do not touch stay two; a room with no miniature named keeps the touching rule.
+- ADR 0180 (a miniature on a slope steps): with the land's rooms round it spread over SLOPE_LEAST, each room stands at the land's
+  height under it, within the spread, two touching rooms at most STEP_MOST apart, a stated (held) room at its own floor; on level land
+  one level as before.
+
+    python3 -m unittest tests.test_miniature_terraces
+"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from bake.surface_plates import STEP_MOST, miniature_terraces  # noqa: E402
+
+
+def room(i, west, south, floor, miniature=None):
+    return {"id": i, "rect": (west, south, 0.4, 0.4), "f": floor, "cx": west + 0.2, "cy": south + 0.2, "miniature": miniature}
+
+
+def terraces(*made):
+    rooms = {r["id"]: r for r in made}
+    plates = {r["id"]: {"kind": "built", "f": r["f"], "tilt": (0.0, 0.0)} for r in made}
+    return {tuple(t["rooms"]): t["level"] for t in miniature_terraces(rooms, plates)}, plates
+
+
+def land(i, west, south, floor):
+    return {"id": i, "rect": (west, south, 1.0, 1.0), "f": floor, "cx": west + 0.5, "cy": south + 0.5}
+
+
+def on_a_slope(held=(), houses=4):
+    """A village of `houses` touching rooms in a row across one cell (0..1), the land west at 12 and east at 4: a slope down to the east."""
+    made = [room(str(k + 1), 0.05 + 0.22 * k, 0.3, 8.0, "space:v") for k in range(houses)]
+    rooms = {r["id"]: dict(r, rect=(r["rect"][0], r["rect"][1], 0.22, 0.4)) for r in made}
+    rooms.update({"90": land("90", -1.0, 0.0, 12.0), "91": land("91", 1.0, 0.0, 4.0)})
+    plates = {i: {"kind": "built", "f": r["f"], "tilt": (0.0, 0.0)} for i, r in rooms.items() if i not in ("90", "91")}
+    plates.update({"90": {"kind": "blob", "cls": "field", "f": 12.0}, "91": {"kind": "blob", "cls": "field", "f": 4.0}})
+    out = miniature_terraces(rooms, plates, held)
+    return out, {i: plates[i]["f"] for i in plates if i not in ("90", "91")}
+
+
+class MiniatureTerraces(unittest.TestCase):
+    def test_one_miniature_apart_is_one_terrace(self):
+        out, plates = terraces(room("1", 0.0, 0.0, 12.0, "space:a"), room("2", 0.0, 0.4, 12.0, "space:a"),
+                               room("3", 2.0, 0.0, 14.0, "space:a"))
+        self.assertEqual(list(out), [("1", "2", "3")])
+        self.assertEqual({p["f"] for p in plates.values()}, {12.0})
+
+    def test_two_miniatures_apart_stay_two(self):
+        out, _ = terraces(room("1", 0.0, 0.0, 12.0, "space:a"), room("2", 2.0, 0.0, 14.0, "space:b"))
+        self.assertEqual(out, {("1",): 12.0, ("2",): 14.0})
+
+    def test_no_miniature_named_keeps_the_touching_rule(self):
+        out, _ = terraces(room("1", 0.0, 0.0, 12.0), room("2", 0.0, 0.4, 13.0), room("3", 2.0, 0.0, 14.0))
+        self.assertEqual(sorted(out), [("1", "2"), ("3",)])
+
+    def test_a_village_on_a_slope_steps_down_with_the_land(self):
+        out, floors = on_a_slope()
+        levels = [floors[str(k + 1)] for k in range(4)]
+        self.assertEqual(levels, sorted(levels, reverse=True), "each house lower toward the low side: %s" % levels)
+        self.assertGreater(levels[0] - levels[-1], 1.5, "the village climbs: %s" % levels)
+        self.assertTrue(all(4.0 <= v <= 12.0 for v in levels), "within the land's spread")
+        self.assertTrue(all(abs(a - b) <= STEP_MOST + 1.0 / 64 for a, b in zip(levels, levels[1:])), "every step walkable: %s" % levels)
+        self.assertIn("steps", out[0])
+        self.assertAlmostEqual(sorted(levels)[1] + sorted(levels)[2], 16.0, delta=0.05, msg="the village stays at its own level: %s" % levels)
+
+    def test_one_room_or_a_dug_room_does_not_step(self):
+        _, floors = on_a_slope(houses=1)
+        self.assertEqual(floors["1"], 8.0, "a single room is no village")
+        made = [room(str(k + 1), 0.05 + 0.22 * k, 0.3, 8.0, "space:v") for k in range(3)]
+        rooms = {r["id"]: dict(r, rect=(r["rect"][0], r["rect"][1], 0.22, 0.4), terrain="FIELD") for r in made}
+        rooms["2"]["terrain"] = "CAVERN"
+        rooms.update({"90": land("90", -1.0, 0.0, 12.0), "91": land("91", 1.0, 0.0, 4.0)})
+        plates = {i: {"kind": "built", "f": 8.0, "tilt": (0.0, 0.0)} for i in ("1", "2", "3")}
+        plates.update({"90": {"kind": "blob", "cls": "field", "f": 12.0}, "91": {"kind": "blob", "cls": "field", "f": 4.0}})
+        miniature_terraces(rooms, plates)
+        self.assertEqual({plates[i]["f"] for i in ("1", "2", "3")}, {8.0}, "a place with a dug room keeps one level")
+
+    def test_a_stated_room_keeps_its_floor(self):
+        _, floors = on_a_slope(held={"2"})
+        self.assertEqual(floors["2"], 8.0)
+
+    def test_on_level_land_one_level(self):
+        rooms = {r["id"]: r for r in (room("1", 0.0, 0.3, 8.0, "space:v"), room("2", 0.4, 0.3, 8.0, "space:v"))}
+        rooms.update({"90": land("90", -1.0, 0.0, 8.5), "91": land("91", 1.0, 0.0, 7.5)})
+        plates = {"1": {"kind": "built", "f": 8.0, "tilt": (0.0, 0.0)}, "2": {"kind": "built", "f": 8.0, "tilt": (0.0, 0.0)},
+                  "90": {"kind": "blob", "cls": "field", "f": 8.5}, "91": {"kind": "blob", "cls": "field", "f": 7.5}}
+        out = miniature_terraces(rooms, plates)
+        self.assertEqual({plates["1"]["f"], plates["2"]["f"]}, {8.0})
+        self.assertNotIn("steps", out[0])
+        self.assertNotIn("step", plates["1"])
+
+
+if __name__ == "__main__":
+    unittest.main()

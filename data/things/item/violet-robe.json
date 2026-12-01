@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple long loose robe with wide sleeves, laid flat, front view, plain background. Rough plain cloth in faded violet, no pattern, a few loose threads and small worn patches from much washing.",
+   "category": "clothing",
+   "colours": [
+    "faded violet",
+    "grey-violet"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; wool is assumed.",
+    "The game calls it new and flawless, but the text describes washing wear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "violet robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "violet"
+    ],
+    "names": [
+     "a violet robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple, long, loose everyday robe of rough violet cloth with no pattern. Loose threads and small worn patches show it has been washed many times.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6bf3023dfdc5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fabric of the robes is a rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a plain, rough, patternless robe worn by washing, and the name gives violet. It is shown as used despite its new age, because the description shows wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet robe"
+ }
+}

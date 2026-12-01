@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small halfling shopkeeper, full body, neutral A-pose, plain background. Round content face, curly brown hair, bare large hairy feet. Off-white linen shirt, muted mustard yellow short cloak, madder red knee breeches, grey leather belt, plain ring. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "off-white linen",
+    "mustard yellow",
+    "madder red",
+    "slate grey"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit shopkeeper",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "The shopkeeper looks happy and content, and whistles a tune softly to himself. He looks as if he hates trouble in his\nshop, and would probably hide at the first sight of trouble.",
+     "gear": [
+      "a white shirt (worn on body)",
+      "a yellow cloak (worn about body)",
+      "a red pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "A Hobbit shopkeeper",
+     "A hobbit shopkeeper",
+     "a hobbit shopkeeper"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A Hobbit shopkeeper stands here, eager to sell you his wares.",
+     "A hobbit shopkeeper stands here, eager to sell you his wares."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree",
+     "the Shire"
+    ]
+   },
+   "look": "A happy, contented hobbit with a round face, curly brown hair and bare hairy feet, whistling softly. He wears a white shirt, a mustard-yellow cloak, red breeches and a grey belt. He has a timid, easily startled bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "15c8319d09aa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shopkeeper looks happy and content, and whistles a tune softly to himself.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is a hobbit, and his gear lists a white shirt, a yellow cloak and red trousers. The Adventurer body is man-sized and wrong for him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-shopkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit shopkeeper"
+ }
+}

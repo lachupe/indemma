@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wedge of cheese cut from a large round wheel, lying flat, side view, plain background. A curved orange rind runs along the outer edge. The cut faces are pale yellow with small round holes. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "orange",
+    "pale yellow"
+   ],
+   "condition": "new",
+   "consider": {
+    "weight_words": "half a pound"
+   },
+   "culture": "common",
+   "description": "This piece of cheese has been cut from a much larger, round chunk. It has an orange rind and a yellow texture. Small holes can be seen in the sides.",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "identify": "food",
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This piece of cheese has been cut from a much larger, round chunk. It has an orange rind and a yellow texture. Small holes can be seen in the sides.",
+    "identify": "food",
+    "key": "piece of cheese",
+    "keywords": [
+     "cheese"
+    ],
+    "names": [
+     "a piece of cheese"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "keywords": [
+    "cheese"
+   ],
+   "kit": "",
+   "look": "A wedge cut from a large round wheel of cheese, with a curved orange rind along the outer edge. The cut faces are pale yellow and show small round holes. The cut edges are slightly uneven.",
+   "material": [
+    "cheese"
+   ],
+   "names": [
+    "a piece of cheese"
+   ],
+   "now": {},
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "24ee53795394",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cut from a much larger, round chunk. It has an orange rind",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.06
+   ],
+   "type": "Food",
+   "v": "iw-1",
+   "weight": 25,
+   "why": "The text gives the wedge cut from a round chunk, the orange rind, the yellow body and the holes. It is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-cheese",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of cheese"
+ }
+}

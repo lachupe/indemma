@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose cloth hood of muted violet wool, shown upright from the side on a plain background. A roomy neck opening, neat stitching, and short tan cloth ties hanging from the lower back edge. No decoration.",
+   "category": "clothing",
+   "colours": [
+    "muted violet",
+    "dark plum",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "violet hood",
+    "keywords": [
+     "hood",
+     "violet"
+    ],
+    "names": [
+     "a violet hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose hood of good violet cloth, cut roomy at the neck so the head can turn freely. Short ties at the back fasten it to a shirt, jerkin or cloak. It is neatly stitched and has no ornament.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e769de1f79d7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is good cloth that ties to the back of a garment and does not restrict the neck. It is shown as a loose separate hood with ties."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet hood"
+ }
+}

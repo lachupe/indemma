@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "vapour",
+   "basis": "stated",
+   "brief": "A low flat bank of dark grey ground mist, side view on a plain background. Wide, soft, rounded billows hugging the ground, fading to thin wisps at the edges, no face or limbs. Cold slate grey and dull grey-teal. Low-poly, matte, translucent look.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "drift"
+   ],
+   "colours": [
+    "dark grey",
+    "cold slate grey",
+    "mist grey-teal"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether this is a creature with a body or a mist effect that the client should draw itself."
+   ],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "grey cloud of mist",
+    "names": [
+     "A grey cloud of mist"
+    ],
+    "now": {
+     "archetype": "vapour",
+     "how": "name",
+     "model": "silhouettes/cloud.tscn"
+    },
+    "room": [
+     "A cold shroud of dark grey mist covers the ground."
+    ],
+    "zones": [
+     "Dol Guldur",
+     "Southern Mirkwood",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A low, wide shroud of cold mist that clings to the ground rather than floating as a cloud. It is dark grey and fades to thin wisps at its edges. It drifts slowly and has no face or form.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9ecd591e8a69",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cold shroud of dark grey mist covers the ground.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room describes a cold dark grey shroud that covers the ground. The cloud silhouette can stay, but it should be flattened, spread low and coloured dark grey."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-cloud-of-mist",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey cloud of mist"
+ }
+}

@@ -1,0 +1,251 @@
+                                    WEAPONS
+
+  If weapon is neither Magic nor non-enchantable - list contains stats   of MAXENCHANTED weapon (+10 OB, +2 damage).
+  Enchanted arrows are non-breakable.
+  Minimum STR needed to wield: for 1H - weight/15, for 2H - weight/22.5
+  Eff vs adds 25% damage
+
+  * before are new ID's(2022), apparently item weights are changed.
+
+
+         Weapon        Weight  OB  PB Dmg  (%) Rel. Other
+
+  (%) - delay
+  Rel. - relative damage (damage per time = damage/delay*100%)
+
+  
+
+                          Two-Handed Weapons
+
+*The Great Black Scimitar 173  20   0 14.7 110 13.4 Magic, Anti-good, Eff vs elf/spell
+   (ElfHewer)
+*Axe of Durin             261  20   0 19.4 150 12.9 Magic, Eff vs spell, Nosell
+*Huge, flaming sword      545  25 -10 18.4 150 12.3 Magic, Evil, Anti-good, Anti-neutral, Eff vs cold/spell, Nosell
+*Great warsword           393  20   0 18.4 150 12.3 Magic, Eff vs spell
+*Steel claymore           261  20   0 13.3 110 12.1 Magic, Eff vs spell
+*Black runed sceptre      195  10  25 12.5 110 11.4 Magic, Eff vs plate mail/spell, Focus, Nosell, Mana regenetation +5, Saving Spell -20
+*War mattock              393  20 -10 17   150 11.3 Magic, Eff vs plate mail/spell
+*Massive dwarven waraxe   415  20 -10 18   160 11.3 Magic, Eff vs spell/troll
+   (Trollsbane)
+*Burnished hewing-spear   388  20   0 15   135 11.1 Magic, Eff vs spell/riding/spirit
+*Heavy warhammer          393  15 -10 15   135 11.1 Eff vs plate mail
+*Halberd                  349  15   5 14.5 130 11.1 Eff vs riding
+*Two-handed sword         349  20  -5 14.5 130 11.1
+*Large Zaugurz axe        380  15 -10 15.3 140 10.9
+*Steel-shafted mattock    261  20 -10 13   120 10.8 Magic, Eff vs plate mail/spell
+*Two-handed axe           393  15 -10 16.3 150 10.8
+*Bastard sword            248  20   0 13.2 125 10.5
+*Poleaxe                  393  15   0 15.3 150 10.2
+*Very large wooden club   482  15 -15 15   150 10.0 Eff vs plate mail/spirit
+*Very large knotted branch523  10 -10 14   150  9.3 Eff vs plate mail/spirit, Non-enchantable
+*Flail                    349  15   5 13   150  8.7 Eff vs plate mail
+*Istari wand             1235  20  20 10   150  6.6 Magic, Glow, Bless, Anti-evil, Anti-neutral, Nosell, Focus, Eff vs spell, Saving Spell -30
+						    Embedded: Bright carnelian; Chunk of honey-coloured amber; Small, green stone; Tiger's eye; Rubellite; 
+						              Star sapphire; Chunk of metal; Huge silvery bracer; Bar of iron	
+*Quarterstaff             261  10  10  6   100  6.0 Eff vs plate mail/spirit
+*Shovel                   217  15 -10  8   150  5.3 Eff vs plate mail
+*Charred reinforced staff 792  20  25  7   150	4.7 Magic, Evil, Eff vs spell/spirit, Anti-good, Anti-neutral, Nosell, Darkness
+*Metal-shod staff         660  10  15  7   150  4.7 Eff vs spirit	(not enchanted)
+*Metal-shod staff         660  10  20  8   150  5.3 Eff vs spirit, Anti-evil/good, Saving Spell -10	(enchanted)
+*Carved oak staff         484   5  10  7   150  4.7 Magic, Eff vs spirit, Nosell	(not enchanted)
+*Carved oak staff         484   5  15  8   150  5.3 Magic, Eff vs spirit, Saving Spell -10, Nosell	(enchanted)
+*Rough staff              484   5  15  8   150  5.3 Eff vs spirit, Anti-evil/good, Saving Spell -10	(enchanted)
+*Black metal staff        215  10  25  5   100  5.0 Magic, Eff vs spell
+*Rough staff              484   5  10  7   150  4.7 Eff vs spirit	(not enchanted)
+
+
+
+                          Slashing Weapons
+
+*The Black Sword          146  40   0 20.4 100 20.4 Magic, Eff vs spirit/light/spell, Humming
+*The Great Black Scimitar 173  20   0 14.7 120 12.3 Magic, Anti-good, Eff vs spell/elf
+   (ElfHewer)
+*The Broad Elven Blade    148  15  10 11.2 100 11.2 Magic, Glow, Bless, Anti-evil, Nosell, Eff vs orc/troll/spell
+   (Beater, Glamdring, Foe-hammer)
+*Ornamented sabre          94  20   5  8.9  80 11.1 Magic, Eff vs spell                                    
+*Dark curved sword        146  10  15  9.2  85 10.8 Magic, Anti-good, Eff vs spell
+   (Angmacil)
+*Fell blade               146  15   0 11.2 105 10.6 Magic, Anti-good, Eff vs spell
+*The Slender Elven Sword  116  20  10 10.2 100 10.2 Magic, Glow, Bless, Anti-evil, Nosell, Eff vs orc/troll/spell
+   (Biter Orcrist)                                         
+*The Gleaming Broadsword  146  15  15  9.2  90 10.2 Magic, Bless, Anti-evil, Nosell, Eff vs spell
+*Steel claymore           261  20   0 13.3 130 10.2 Magic, Eff vs spell
+*Broad scimitar           253  20  -5 11.2 110 10.2
+*Falchion                 234  15   0 11.2 110 10.2
+*Jagged-edged scimitar    220  15   0 10.2 100 10.2 Non-enchantable
+*Engraved broadsword      190  10  10  9.2  90 10.2 Magic, Eff vs spirit/spell
+*Broadsword               190  10   5  9.1  90 10.1
+*Serrated scimitar        217  15   0 11.7 116 10.1
+*Dunadan blade            217  15  10  9.7 100  9.7 Magic, Anti-evil, Anti-neutral, Eff vs spell
+*Wightblade               217  15  10  9.7 100  9.7 Magic, Anti-good, Anti-neutral, Eff vs spell
+*Bastard sword            248  15   0 13.2 135  9.7
+*Longsword                204  20   0 10.2 110  9.3
+*Beorning sword           146  20   0  9.2 100  9.2
+*The Silvery Broadsword   146  15  10  8.3  90  9.2 Magic, Glow, Bless, Anti-evil, Nosell, Eff vs orc/spirit/spell
+   (Mithvegil)                                              
+*Scimitar                 160  20   0  9.1 100  9.1
+*Backsword                132  15   0  9.1 100  9.1
+*Sabre                    102  20   0  8.1  90  9.0
+*Ashen blade              173  10   5  8.7 100	8.7 Magic, Anti-good, Eff vs spell, Attack Spell +5, Saving Spell -10
+*Dark broadsword          146  10  10  7.1  85  8.3 Magic, Anti-good, Eff vs spell
+*Sharp talon (claw)       102  10   0  8.1 100  8.1
+*Cutlass                  132  15   0  7.1  90  7.9
+*Broad-bladed knife        14  10  -5  5.1  70  7.3
+*Sickle                    88  15  -5  6.1 100  6.1
+
+
+
+                          Cleaving Weapons
+
+*Axe of Durin             261  20   0 17.7 140 12.6 Magic, Eff vs spell, Nosell
+*Mighty dwarven axe       261  15  -5 13.7 110 12.5 Magic, Eff vs spell
+*Wicked Durbuk-hai axe    234  15  -5 10.8  90 12.0
+*Darkened orkish axe      261  15  -5 14.1 120 11.8 Magic, Anti-good, Anti-neutral, Eff vs spell
+*Blackened dwarven axe    261  15  -5 12.6 110 11.5 Magic, Anti-evil, Anti-neutral, Eff vs spirit/spell
+*Double-headed axe        248  20  -5 11.4 110 10.4
+*Brutal cleaver           234  10   0 12.5 120 10.4 Non-enchantable
+*Battle axe               234  15   0 11.4 110 10.4
+*Black waraxe             146  15   0 10.3 100 10.3
+*Woodsman axe             173  10  -5 10.3 100 10.3
+*Handaxe                  146  15   0  8.2  90  9.1
+*Hatchet                  116  15  -5  7.2  90  8.0
+*Butcher's cleaver         58  -5  -5  5.2  80  6.5 Non-enchantable
+
+
+
+                          Crushing Weapons
+
+*Hammer of Belegost       261  20   0 13.8 120 11.5 Magic, Eff vs plate mail
+*Huge, black mace         261  20  -5 13.7 120 11.4 Magic, Anti-good, Anti-neutral, Eff vs dwarf/plate mail/spell
+*The Fine Silvery         261  20   0 12.5 110 11.4 Magic, Anti-evil, Anti-neutral, Eff vs troll/plate mail/spell
+   Morningstar
+*Black runed sceptre      195  20   0 11.9 110 10.8 Magic, Eff vs plate mail/spell, Focus, Nosell, Mana regenetation +5, Saving Spell -20
+*Ornate warhammer         261  20  -5 12.7 120 10.6 Magic, Eff vs plate mail/spell
+*Heavy morningstar        261  20 -10 11.5 110 10.5 Eff vs plate mail
+*Morningstar              204  15  -5 10.0 100 10.0 Eff vs plate mail
+*Engraved warhammer       248  20  -5 11.7 120  9.8 Magic, Eff vs plate mail/spell
+   (Bonecrusher)
+*Large warhammer          220  15  -5 10.7 110  9.7 Eff vs plate mail
+*Warhammer                132  15  -5  9.6 100  9.6 Eff vs plate mail
+*Spiked war club          190  15  -5  9.6 100  9.6 Eff vs plate mail
+*Gnarled wooden club      292  15  -5  9.6 100  9.6 Eff vs plate mail/spirit
+*Huge spiked club         341  15  -5 10.4 110  9.5 Eff vs plate mail/spirit, Non-enchantable
+*Stone club               349  10  -5 10.4 110  9.5 Eff vs plate mail, Non-enchantable
+*Steel-shafted mattock    261  20  -5 12.3 135  9.1 Magic, Eff vs plate mail/spell
+*Iron-shod mace           220  20  -5  9.6 105  9.1 Eff vs plate mail
+*Cruelly-spiked mace      193  15  -5  9   100  9.0 Eff vs plate mail, Non-enchantable
+*Mace                     190  15   0  8.7 100  8.7 Eff vs plate mail
+*Very heavy branch        336  20   0  9.5 120  7.9 Eff vs plate mail/spirit, Non-enchantable
+*Maul                     102  15   0  7.7 100  7.7 Eff vs plate mail/spirit
+*Wooden club              132  10   0  7.7 100  7.7 Eff vs plate mail/spirit
+*Cudgel                   102   5   0  5.8 100  5.8 Eff vs plate mail/spirit
+*Hammer                    28   5 -15  5.8 100  5.8 Eff vs plate mail
+*Pry-bar                  173   5 -10  4.9 100  4.9 Eff vs plate mail, Nosell, key for Amon Othar tombstone
+*Pick                      88   0  -5  4.8 100  4.8 Eff vs plate mail, Non-enchantable
+
+
+
+                          Piercing Weapons
+
+*The Morgul blade          88  20   5  8   100  8.0 Magic, Evil, Eff vs spell, Anti-good, Anti-neutral, Nosell, +5 HP/Mana/Moves, 5 Charges, Can call fell beast
+*The polished Elven	   88  15  10  8   100  8.0 Glow, Magic, Bless, Anti-evil, Nosell, Eff vs orc/troll/spell
+   shortsword (Sting)
+*Nimble blade              25  15  -5  7    70 10.0 Magic, Eff vs spell
+*Dirk                      72  15   0  6    70  8.6
+*Barbed thorny shiv        30  20   5  8   100  8.0 Magic, Eff vs spell/spirit
+ Engraved silvery knife    36  10  10  8   100  8.0 Magic, Eff vs spell, Saving Spell -10
+*Black runed dagger        44  15   5  8   100  8.0 Magic, Eff vs spell, Saving Spell -20
+*Elven dagger              66  10   0  8   100  8.0 Loads: pre-enchanted (10 OB, 1 damage), Anti-evil, Anti-neutral
+*Nasty orcish fang         72  10   0  8   100  8.0
+*Spider's fang             72  10   0  8   100  8.0 Lev22 venom, 6 charges
+*Slender dagger            44  20   0  7   100  7.0 Magic, Eff vs spell
+*Barbed fang               77  17   0  7   100  7.0 Magic, Evil, Eff vs spell
+*Double edged eket         30  15   5  7   100  7.0
+*Sharp thorn               58  15   5  7   100  7.0 Eff vs spirit
+*Shortsword                88  15   0  7   100  7.0
+*Brown thorn               44  15   0  7   100  7.0 Eff vs spirit
+*Severed spider's fang    102  10   0  7   100  7.0 Enchanted
+*Shiny dagger              30  15   0  7   100  7.0 Pre-enchanted (10 OB, 1 damage)
+*Sacrificial knife         30  15   0  7   100  7.0 Pre-enchanted (10 OB, 1 damage), Anti-good, Anti-neutral
+*Long, wicked knife        44  20   0  6   100  6.0 Evil
+*Rapier                    72  15   5  6   100  6.0
+*Ceremonial dagger         58  10  10  6   100  6.0 Magic, Anti-evil, Eff vs spirit/spell
+*Horn                     116  10  -5  6   100  6.0
+*Stiletto                  36  10   0  5   100  5.0
+*Dagger                    44  15   0  5   100  5.0
+*Gem-inlaid knife           6  15   0  5   100  5.0
+*Small spade               88  10   0  5   100  5.0
+*Ancient dagger            44   5   0  4   100  4.0 Nosell, Quest item
+*Butcher knife              6   5   0  3   100  3.0 Non-enchantable
+*Hunting knife              6   0  -5  3   100  3.0 Non-enchantable
+
+
+
+                          Stabbing Weapons
+
+*Barbed thorny spear      242  20  10 15.3 120 12.8 Eff vs riding, Magic, Eff vs spirit/spell, Nosell
+*Narrow runed awlpike     247  20   0 12.5 105 11.9 Eff vs riding, Magic, Eff vs spell
+*Blackened spear          261  20  -5 12.8 120 10.7 Eff vs riding, Magic, Eff vs spirit/spell
+*Steel-shafted spear      173  10   0 11.7 115 10.2 Eff vs riding
+*Steel-tipped spear       116  20  -5 11.3 115  9.8 Eff vs riding
+*Giant spear              261  15  -5 12.3 125  9.8 Eff vs riding, Non-enchantable
+*Elven hunting spear      146  15   0 10.6 110  9.6 Eff vs riding, Anti-evil
+*Pike                     190  20  -5 10.6 115  9.2 Eff vs riding
+*Broad spear              182  15  -5 10.6 115  9.2 Eff vs riding
+*Short spear              102  10   0  9.3 103  9.0 Eff vs riding
+*Twisted spear            102  10   0  9.3 103  9.0 Eff vs riding
+*Longspear                124  20  -5  9.3 115  8.1 Eff vs riding
+*Pitchfork                116  10 -10  8.1 110  7.3 Eff vs riding
+*Orkish battle-standard   118  15   5  7.1 100  7.1 Eff vs riding, Evil, Eff vs spirit, Anti-good, Nosell
+
+
+
+                          Charging Weapons
+
+*Steel-tipped lance       146  17  -3  7   100  7.0 Eff vs spirit
+*Lance                    217  10  -5  6   100  6.0 Eff vs spirit
+
+
+
+                          Other Melee Weapons
+
+*Black many-tailed whip   234  30 -10  5    75  6.7 Magic, Evil, Anti-good, Anti-neutral, Eff vs spell, Nosell
+*Scourge                   88  25 -10  5    80  6.3
+*Whip                      88  25 -10  4    75  5.3
+
+
+
+                          Missiles
+
+*Embellished longbow      165  30           75      dmg*2.0     Magic, Eff vs spell
+   (Alrehir)
+*Crossbow                 437  30          120      dmg*2.0 +2
+*Elven longbow            135  30           70      dmg*1.9     Magic, Eff vs spell
+*Yew longbow              146  30           75      dmg*1.7 +2
+*Black horn shortbow      146  10           60      dmg*1.6 +2
+*Longbow                  165  25           80      dmg*1.5 +2
+*Light crossbow           267  20           90      dmg*1.5 +2
+*Elven shortbow           146  10           62      dmg*1.4 +2
+*Orcish shortbow          146  10           65      dmg*1.4 +2
+*Shortbow                 146  10           60      dmg*1.1 +2
+*Sling                     19   5           40      dmg*1.0 +2
+
+*Metal-cased bolt          11  15     10            
+*Bolt                       8  15      9            Eff vs spirit
+*Fletched arrow            11  12      9            Eff vs spirit
+*War arrow                 11  10      9            Eff vs spirit
+*Ash arrow                  6  15      8            Eff vs spirit
+*Silver-tipped arrow        2  10      8            Magic, Eff vs spirit
+*Slender barbed arrow       2  10      8            Magic, Eff vs spirit /after Gergargg's ritual: Magic, Enchanted, Anti-good, Anti-neutral
+*Arrow                      6  10      8            Eff vs spirit
+*Blackened bolt             3  15      7            Eff vs spirit/dwarf/elf, Level 8 Psylonia for 4 hours
+*Leaf-shaped arrow          6  10      5            Magic, Eff vs spirit
+*Slingstone                 6  10      5
+*Round stone                3   5      4
+
+
+---------
+
+  1 ounce = x2,75
+  1 pound = x44
+  1 stone = 14 pound

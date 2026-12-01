@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A young cave troll, full body, front view, plain background. Hunched heavy body, long arms and big hands, grey stony skin with lichen-green patches, broad dull face with heavy brow ridges, small eyes. Ragged dark hide loincloth, bare feet. Low-poly, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_smash",
+    "attack_slash"
+   ],
+   "colours": [
+    "granite grey",
+    "lichen green-grey",
+    "dark hide brown",
+    "dirty bone"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 2.8,
+   "input": {
+    "key": "large cave troll",
+    "names": [
+     "A large cave troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Blue_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A large cave troll is here, staying close to his mother."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Old Forest Road",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "A young cave troll, already large but smaller than its mother, with a hunched, heavy body and long arms. Its skin is grey and stony, and its face is dull and broad with heavy brows. It wears only a ragged hide loincloth. Use today's troll recoloured from blue to stone grey and scaled down to a youngster.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4607770ea5f5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "staying close to his mother",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line has it keeping close to its mother, so it is a youngster of its kind. The troll body fits, but blue skin is wrong for Tolkien's stony trolls."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-cave-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large cave troll"
+ }
+}

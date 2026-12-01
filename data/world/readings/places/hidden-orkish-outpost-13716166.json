@@ -1,0 +1,208 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-orkish-outpost-13716166",
+ "space": "space:hidden-orkish-outpost",
+ "bundle_hash": "cf68143e9045",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "A small Morgundul orc camp hidden in the brush of Southern Mirkwood, closed in by a palisade of sharpened logs. You enter through a latched gate in the south palisade into a gatehouse, where a ladder climbs through a trapdoor to a hidden watchtower. West of it the open training yard runs north between wooden bunk huts to the mess hall, the kitchen, the commander's hut and its armoury. Beyond them lie a labour yard and a giant garbage heap, where a door in the north palisade leads out onto a falling ridge.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:4267589",
+   "name": "Hidden Orkish Outpost",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A rickety wooden ladder stands against the northern wall"
+  },
+  {
+   "key": "mume:8629110",
+   "name": "Training Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The smell of sweat pervades the training yard"
+  },
+  {
+   "key": "mume:9616171",
+   "name": "Rickety Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the boards that form this makeshift watchtower"
+  },
+  {
+   "key": "mume:7447575",
+   "name": "Training Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Short blades of grass that grow in the training yard"
+  },
+  {
+   "key": "mume:9001428",
+   "name": "Warg Pen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "near the gate of the pen to the east"
+  },
+  {
+   "key": "mume:14590882",
+   "name": "Mess Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Three rickety tables and matching benches fill the mess hall"
+  },
+  {
+   "key": "mume:12528624",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many beds have been stacked on top of each other"
+  },
+  {
+   "key": "mume:10166670",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "form a few dozen bunkbeds"
+  },
+  {
+   "key": "mume:1063970",
+   "name": "Crowded Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "on the corner\ncounter of the kitchen"
+  },
+  {
+   "key": "mume:14023191",
+   "name": "Commander's Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small hut bears more comfort"
+  },
+  {
+   "key": "mume:8202136",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "strategically placed in the hut"
+  },
+  {
+   "key": "mume:1129053",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of the hut are made of dark wood"
+  },
+  {
+   "key": "mume:10965007",
+   "name": "Labour Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "tended to in this yard"
+  },
+  {
+   "key": "mume:13716166",
+   "name": "Hidden Path",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small path leads from the western wall"
+  },
+  {
+   "key": "mume:3832069",
+   "name": "Musty Armoury",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many crates and pegs fill up this small room"
+  },
+  {
+   "key": "mume:647885",
+   "name": "Giant Pile of Garbage",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The garbage pile covers the entire\nfield"
+  },
+  {
+   "key": "mume:3006608",
+   "name": "Storage Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "placed strategically around the storehouse"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4267589",
+   "exit": "up",
+   "to": "mume:9616171",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leading\nupwards through a small trapdoor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leading\nupwards through a small trapdoor",
+   "a ladder protrudes through, the only\nlogical exit down",
+   "form a palisade to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4267589",
+   "exit": "south",
+   "to": "Brush Maze",
+   "what": "a latched wooden gate in the log palisade"
+  },
+  {
+   "room": "mume:647885",
+   "exit": "north",
+   "to": "Falling Ridge",
+   "what": "a door through the north palisade behind the garbage heap"
+  }
+ ],
+ "doubts": [
+  "The entrance room is described as a dirt yard against the palisade, and the single-room reader called it not indoors, but it is INDOORS and NO_SUNDEATH; I took it for a roofed gatehouse under the watchtower, and a second look should confirm what roofs it.",
+  "MMapper draws the watchtower one cell east of the entrance room on the same level, but the ladder and trapdoor put it straight overhead, so I drew it over.",
+  "The Hidden Path is a narrow strip between the huts and the eastern palisade under the sun; I called it outdoor_level, though it could be drawn as a tight walled alley.",
+  "The Giant Pile of Garbage has no light flag; Falling Ridge outside 'declines sharply to the east', and the height of the north door against the camp floor is not stated.",
+  "The kitchen's east exit to the Hidden Path is a hidden door (keyword 'wall'), and the path's own text names 'the western wall' as one of its ends; the hidden door should stay unseen in the drawing."
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain knee-length tunic of coarse faded brown-grey cloth with short sleeves, laid flat, front view. Frayed hem and cuffs with loose threads, small stains. Simple, no decoration. Plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull brown",
+    "faded grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "With no description, its colour and cut are guessed; the anti-good flag hints at an evil owner."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Confuses attackers"
+    ],
+    "key": "frayed tunic",
+    "keywords": [],
+    "names": [
+     "frayed tunic"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain knee-length tunic of coarse cloth with short sleeves. The hem and cuffs are frayed and loose-threaded. It is faded and stained from long wear.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "202ed58b8b9f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "frayed tunic",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.55,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look rests on the name alone. The client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:frayed-tunic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "frayed tunic"
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Plump male elf cook, neutral A-pose, full body, plain background. Round belly, friendly face, hair tied back, pointed ears. Faded ochre yellow shirt, grease-stained off-white apron, grey trousers, heavy brown shoes. Holds a wooden ladle. Low-poly style.",
+   "build": "stocky",
+   "carries": [
+    "wooden ladle"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "faded ochre yellow",
+    "greasy off-white",
+    "slate grey",
+    "dark brown leather"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "The room line says 'she' while the database says male; the brief follows the database description."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "elven cook",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This particular cook has been put in charge to prepare the meals for the inhabitants of the Elven camp. His round belly\nshows that he does not mind a fair share himself. He has mastered several recipes that would make many drool to the\nfloor. A once white apron, yet now covered in grease, adorns his waist.",
+     "gear": [
+      "a yellow shirt (worn on body)",
+      "a dirty apron (worn about body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "An elven cook",
+     "an elven cook",
+     "the elven cook"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven cook is standing here, singing softly as she prepares a meal.",
+     "An elven cook is standing here, busy cooking meals."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Grey Havens",
+     "the Road to Grey Havens",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A male elf cook with an unusual round belly, a cheerful face and his hair tied back. He wears a yellow shirt, grey trousers and heavy shoes, with a once-white apron stained with grease about his waist. He holds a wooden ladle.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5b8f7c936d6a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A once white apron, yet now covered in grease",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The description gives a round belly, a greasy apron and a yellow shirt. A plump elf is unlike any slim pack elf, so the figure is new."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-cook",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven cook"
+ }
+}

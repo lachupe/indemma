@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "beast",
+   "basis": "stated",
+   "brief": "A large wolverine, side view, full body, plain background. Heavy low body, broad head with small round ears, bushy tail. Dense dark brown fur with a pale tan stripe along the flanks, long pale claws, snarling mouth showing fangs. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "run",
+    "snarl"
+   ],
+   "colours": [
+    "dark brown fur",
+    "tan flank stripe",
+    "earth brown",
+    "bone claws"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A real wolverine is much smaller; the size here follows the game's text."
+   ],
+   "fit": "new",
+   "height_m": 0.95,
+   "input": {
+    "key": "wolverine",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "At the shoulder, it is as high as a man's waist. Its sleek pelt blends in with the plants and ground around it, and its\neyes warn you of its feral nature. Moving with an alarming grace, it bears claws and fangs capable of ripping many\nlarger animals apart.",
+     "kind": "multipede",
+     "level": "8",
+     "sex": "neuter"
+    },
+    "names": [
+     "A wolverine",
+     "a wolverine"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A fierce wolverine is here, snarling at you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Grey Havens",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A big, heavy-bodied wolverine, waist-high to a man at the shoulder, with a broad head, small ears and a bushy tail. Its sleek, dense fur is dark brown with a paler tan band along its flanks, the colour of the ground and plants. It has long pale claws and bared fangs, and it moves low and with menace.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f9d915b1e4a7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "At the shoulder, it is as high as a man's waist.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description makes it waist-high at the shoulder, with claws and fangs that rip larger animals apart. Today's rat stand-in is far too small and the wrong shape."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wolverine",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wolverine"
+ }
+}

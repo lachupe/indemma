@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "fortress-13373470",
+ "space": "space:fortress",
+ "bundle_hash": "2868d852aa9d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A squat, ruined stone fortress on Rock Hill: from the hill one walks north into its dark, haunted ground floor, the remains of an old military outpost. Stairs lead up to an open battlement with a view over the whole region and the old road north, and a way down leads to a damp, dark chamber of ancient carved stones beneath it.",
+ "kind": "keep",
+ "rooms": [
+  {
+   "key": "mume:1999421",
+   "name": "Fortress",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There is an old inscription on the wall"
+  },
+  {
+   "key": "mume:8870944",
+   "name": "On the Battlement",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Here the whole region is visible"
+  },
+  {
+   "key": "mume:12522787",
+   "name": "Beneath the Fortress",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You can hear the ancient stones groan"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1999421",
+   "exit": "up",
+   "to": "mume:8870944",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "stairs leads upward"
+  },
+  {
+   "from": "mume:12522787",
+   "exit": "up",
+   "to": "mume:1999421",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Beneath the Fortress"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "stairs leads upward",
+   "On the Battlement",
+   "Beneath the Fortress"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1999421",
+   "exit": "south",
+   "to": "Rock Hill",
+   "what": "the entrance of the squat stone fortress on the hilltop"
+  }
+ ],
+ "doubts": [
+  "The battlement is mapped as FOREST terrain, but its name and view make it the open walk on top of the fortress walls; draw it as built stone under the sky, not woods.",
+  "The fortress ground floor is called the remains of an outpost and the text never mentions a roof; it is drawn roofed only because of NO_SUNDEATH and INDOORS, so check whether it is a roofed hall or a roofless walled ruin.",
+  "Beneath the Fortress is a cellar of ancient stones with no word of rock or earth; the drawing should keep it under the fortress, and its depth (one storey or more) is not given.",
+  "Beneath the Fortress has CAVERN terrain while its text speaks of ancient stones and carved walls, which reads as built masonry rather than a natural cave."
+ ]
+}

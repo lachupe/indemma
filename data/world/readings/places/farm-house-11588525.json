@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "farm-house-11588525",
+ "space": "space:farm-house",
+ "bundle_hash": "a80f2fb27427",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small thatched farmhouse on the south side of a farmyard in the Anduin Vale, with thick wooden walls, small windows, a red-tiled floor, a stove and hams hanging from the roof. A cellar door in the floor opens on a hatch and ladder down to a stone-walled storage basement of labelled jars and a chest.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:11894622",
+   "name": "Farm House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang from the straw-thatched roof"
+  },
+  {
+   "key": "mume:3821180",
+   "name": "Musty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Built underneath one of the buildings"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3821180",
+   "exit": "up",
+   "to": "mume:11894622",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A hatch with a ladder leads to the house above."
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A hatch with a ladder leads to the house above.",
+   "except for the cellar door"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11894622",
+   "exit": "north",
+   "to": "Farmyard",
+   "what": "the house's door onto the farmyard"
+  }
+ ],
+ "doubts": [
+  "The cellar is under the house with stone walls: under_rock and built are written because the vocabulary has no cellar, while the found layer counts it roofed; the drawing should keep it under the house.",
+  "The house is NO_SUNDEATH though 'Small windows ... enable the sunlight to penetrate' inside: the flag stands for the room, the windows are the house's."
+ ]
+}

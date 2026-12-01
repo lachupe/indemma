@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A deep round iron cooking pan with straight sides and a single long flat iron handle, dull grey metal, base blackened with soot, plain and simple, empty, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "dull grey iron",
+    "soot black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no shape, so the casserole could equally be a lidded pot with two side handles."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "A casserole is empty.",
+    "flags": [
+     "99 water"
+    ],
+    "key": "casserole",
+    "keywords": [
+     "casserole",
+     "pot"
+    ],
+    "names": [
+     "a casserole"
+    ],
+    "now": {},
+    "type": "Cooking container",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A deep round metal cooking pan with straight sides and one long flat handle, in the old sense of the word casserole. The base is blackened with soot from the fire. It is plain and serviceable.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ccf13c0bd80f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a casserole",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.25,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The game gives only the word casserole, its metal material and its use as a cooking container. The shape follows the common old form of a deep handled pan."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:casserole",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "casserole"
+ }
+}

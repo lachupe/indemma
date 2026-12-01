@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "giant",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. Huge burly giant with a coarse heavy face, matted hair and beard, body covered in thick shaggy grey-brown fur with clumps of snow, crude hide wraps, bare feet, large rough wooden club. Low-poly, muted colours.",
+   "build": "huge",
+   "carries": [
+    "timber club"
+   ],
+   "clips": [
+    "attack_smash"
+   ],
+   "colours": [
+    "matted grey-brown fur",
+    "snow white",
+    "granite grey skin",
+    "dark hide"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The text does not say whether the fur is his own hide or worn pelts."
+   ],
+   "fit": "new",
+   "height_m": 5.0,
+   "input": {
+    "key": "burly giant",
+    "names": [
+     "A burly giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "giant",
+    "room": [
+     "A burly giant is here, covered with thick fur and snow."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "A huge, burly mountain giant with a coarse heavy face and matted hair, his body covered in thick shaggy fur that is caked with snow. He wears crude hide wrappings and carries a great club of rough timber. He moves slowly and heavily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7177425da6ab",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered with thick fur and snow",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room shows a fur-covered, snowy giant from the mountain passes. The bandit thug model is far too small and wrong, so it needs a new giant model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:burly-giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/burly-giant-model",
+   "sha256": "73ba46a49a2d72a150e8a7f62875045ce4f146fa59bff2c8014b477de3237e01",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "burly giant"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A thick plain woollen blanket laid flat, plain background. Oatmeal and faded brown wool with a single dull red stripe near each end. Simple stitched edges, frayed hems, slightly thin and worn in places.",
+   "category": "clothing",
+   "colours": [
+    "oatmeal",
+    "faded brown",
+    "dull red stripe"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its colour and weave are not described; wool and earthy tones are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "three pounds"
+    },
+    "description": "It looks like a nice item to throw over yourself and get a good night's sleep.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "warm blanket",
+    "keywords": [
+     "blanket"
+    ],
+    "names": [
+     "a warm blanket"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A thick, plain woollen blanket worn wrapped about the shoulders. It has simple blanket-stitched edges. It is old, a little thin in places and frayed at the hems.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8936941cd5bd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a nice item to throw over yourself",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    1.2,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it only a warm blanket to sleep under. Consider gives its age as aged and hard to mend, so it is shown worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:warm-blanket",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "warm blanket"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lumpy raw silver nugget lying flat, side view, plain background. An irregular rough rounded lump of dull silver with darker grey tarnished hollows and faint lustre on the raised bumps.",
+   "category": "other",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a small, lumpy piece of metal. Its lustre and colour denote it as silver.",
+    "key": "silver nugget",
+    "keywords": [
+     "nugget",
+     "silver"
+    ],
+    "names": [
+     "a silver nugget"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A small, rough, lumpy piece of raw silver. The surface is irregular, with dull grey patches and a faint metallic lustre where it catches light.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b76bc18eb5a9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, lumpy piece of metal",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small, lumpy piece of silver. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-nugget",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver nugget"
+ }
+}

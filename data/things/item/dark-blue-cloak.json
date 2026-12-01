@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large full-length cloak of dark blue wool cloth with a soft grey-blue lining showing at the edges, fastened at the neck by two long woven cloth braids hanging down the front, slightly faded worn hems, shown upright hanging from the shoulders, front view, plain grey background",
+   "category": "cloak",
+   "colours": [
+    "dark blue",
+    "grey-blue",
+    "faded navy"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "It is worn by both Círdan and Bree guards, so its make is uncertain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cirdan the shipwright (?)",
+     "elite bree guard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "worn",
+     "weight_words": "three pounds"
+    },
+    "description": "This large cloak is made of dark-blue cloth and is lined with soft fabric. When worn it is fastened below the neck with two long woven braids.",
+    "identify": "clothing",
+    "key": "dark-blue cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "blue",
+     "dark"
+    ],
+    "names": [
+     "a dark-blue cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A large, full-length cloak of dark-blue woollen cloth, lined with a soft grey-blue fabric. It is fastened below the neck by two long woven braids that hang down in front. The cloth is somewhat worn and faded at the edges.",
+   "material": [
+    "wool",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5fcbb432e38d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fastened below the neck with two long woven braids",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text names the dark-blue cloth, the soft lining and the two braid fastenings. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-blue-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark-blue cloak"
+ }
+}

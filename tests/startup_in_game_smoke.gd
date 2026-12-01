@@ -1,0 +1,195 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FEAT.219, synthetic: no map and no UI until a character is in ("until char loads, do not show any UI elements"). One
+# state, StartController.in_game, drives MapGate.set_in_game(): the veil over the 3D view and the one rule MapGate.refresh()
+# (status panel, action bar, room, avatar, minimap, compass, clock, log held back; settings, profile windows and the
+# loading status untouched); no network (a link that only records being opened, fed MMapper.Session.State by hand).
+#
+#   - the start window asked for: no map drawn, and the transcript not forced up;
+#   - offline: still not drawn at the list of profiles; drawn once a profile is played;
+#   - online: connecting and a login prompt (`game` "menu") keep it hidden (the log too, unless MapGate.LOGIN_TRANSCRIPT);
+#     `game` "playing" draws it; MUME gone brings the start window and the veil back;
+#   - FEAT.195: `game` "void" keeps the world and the HUD, the room panel and the pill say the void, tells keep floating;
+#     the next "playing" is back; a drop to the menu veils it and clears the stale tells;
+#   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
+#   - a run with no start window (a test, --profile=) is in from the start.
+#
+#   ./run.sh --headless --script tests/startup_in_game_smoke.gd
+
+const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func drawn(hud: Hud) -> bool:
+	return not hud.gate.veil.is_visible_in_tree() and hud.minimap.visible and hud.game_clock.visible
+
+## Every in-game panel the rule holds back, and the ones it must leave alone.
+func held_back(hud: Hud) -> Array[CanvasItem]:
+	return [hud.frame, hud.info, hud.stats, hud.system, hud.fight_row, hud.bars, hud.minimap, hud.compass, hud.game_clock, hud.console]
+
+func hidden(hud: Hud) -> bool:
+	for panel: CanvasItem in held_back(hud):
+		if panel.is_visible_in_tree():
+			return false
+	return hud.gate.veil.is_visible_in_tree()
+
+func session(game: String, upstream: String = "connected") -> Array:
+	return [[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "upstream": upstream, "game": game}]]
+
+func run() -> void:
+	# The rule, line to state (MMapper reads the line, FEAT.195): `game` "void" is in the game, not playing; gone wins.
+	var void_state: SessionState = SessionState.of({"upstream": "connected", "game": "void"})
+	check(void_state.in_game and void_state.in_void and not void_state.playing and not void_state.away(), "`game` void: in the game, in the void")
+	check(not SessionState.of({"upstream": "disconnected", "game": "void"}).in_game, "MUME gone: not in the game, void or not")
+	check(not SessionState.of({"upstream": "connected", "game": "menu"}).in_game, "`game` menu: not in the game")
+	root.size = Vector2i(1280, 800)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	link.attached = false
+	link.driving = false
+	link.open_state = ""
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var hud: Hud = app.hud
+	var start: StartController = app.start_controller
+	check(start.in_game and drawn(hud), "no start window asked for: the map is drawn")
+
+	app.profiles = ProfileStoreScript.new("user://startup_in_game_smoke_nowhere", false)
+	app.profiles.create({"name": "Idwar", "side": "free", "race": "man", "class": "warrior", "mode": "explorer"})
+
+	# -- Offline --
+	start.open_start()
+	await settle()
+	check(not start.in_game and hidden(hud), "the start window: no map drawn")
+	check(not hud.gate.transcript_for_login, "and the transcript is not forced up offline")
+	check(app.loading_panel.get_parent() == hud.popup_layer and start.screen.is_visible_in_tree() and hud.popup_layer.visible,
+		"the start window, and the layer of the profile windows and the loading status, are untouched")
+	check(hud.menu_layer.visible, "the settings layer is untouched")
+	start.screen.offline_button.pressed.emit()
+	await settle()
+	check(start.phase == "offline_list" and not start.in_game and hidden(hud), "the list of profiles: still no map")
+	start.offline_screen.play_button.pressed.emit()
+	await settle()
+	check(start.phase == "offline" and start.in_game and drawn(hud), "a profile played: the map is drawn")
+	check(link.opened == 0, "no link was opened")
+
+	# -- The rule: a panel's own toggle still holds once the character is in --
+	check(start.in_game and hud.frame.is_visible_in_tree() and hud.info.is_visible_in_tree() and hud.console.is_visible_in_tree(),
+		"in the game: the avatar, the room and the log show")
+	hud.gate.apply_minimap_option(false)
+	await settle()
+	check(not hud.minimap.visible, "the user's minimap option off: hidden in the game")
+	hud.gate.set_in_game(false)
+	hud.gate.set_in_game(true)
+	await settle()
+	check(not hud.minimap.visible, "and still hidden after the gate lets go")
+	hud.gate.apply_minimap_option(true)
+	await settle()
+	check(hud.minimap.visible, "the option back on: shown")
+
+	# -- Online --
+	start.open_start()
+	await settle()
+	check(hidden(hud), "the start window again: no map")
+	start.phase = "choose"
+	start.connect_now()
+	await settle()
+	check(start.phase == "connecting" and hidden(hud), "connecting: no map, no UI")
+	link.feed(session("menu"))
+	await settle()
+	check(start.phase == "in" and hidden(hud) and not hud.console.is_visible_in_tree(), "MUME's login or menu: no map, no UI, no log")
+	link.feed(session("playing"))
+	await settle()
+	check(start.in_game and drawn(hud), "`game` playing: the map is drawn")
+	# -- FEAT.195: the void is in the game: the world and the HUD stay, the room panel says so, tells keep floating --
+	hud.messages.add("Someone tells you 'hello'")
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 80, "maxhp": 100}]])
+	link.feed(session("void"))
+	await settle()
+	link.attached = true
+	check(not app.vitals.vitals.is_empty(), "in the void the vitals stay: %s" % app.vitals.vitals)
+	check(app.contexts.session.gate.playing(), "and the bottom bars with them")
+	link.attached = false
+	check(hud.info.exits.get_parsed_text() == AwayWords.of("void")[1], "the room panel's line says how to come back: %s" % hud.info.exits.get_parsed_text())
+	link.feed([[Protocol.ROOM_INFO, {"id": 1, "name": "The Void", "exits": {}}]])
+	await settle()
+	check(app.game_away == "void", "a Room.Info in the void does not bring the character back")
+	check(start.in_game and drawn(hud) and app.game_away == "void", "`game` void: still drawn, the character away in the void")
+	check(hud.info.title.text == AwayWords.of("void")[0] and hud.link.away == AwayWords.pill("void"),
+		"the room panel and the status pill say the void: %s, %s" % [hud.info.title.text, hud.link.away])
+	check(hud.messages.lines().size() == 1, "in the void a tell keeps floating")
+	link.feed(session("playing"))
+	await settle()
+	check(start.in_game and app.game_away.is_empty(), "the next command: back in the game")
+	link.feed(session("void"))
+	link.feed(session("menu"))
+	await settle()
+	check(not start.in_game and hidden(hud) and hud.messages.lines().is_empty(), "idled out to the menu: no map, and no stale tell")
+	link.feed(session("playing"))
+	await settle()
+	link.feed(session("playing", "disconnected"))
+	await settle()
+	check(not start.in_game and hidden(hud) and start.screen.visible, "MUME gone: the start window and no map")
+
+	# -- FEAT.237: a real run with no start window (the live driver's --no-profile) is gated as soon as MMapper speaks --
+	start.screen.close()
+	start.phase = "idle"
+	start.set_in_game(true)
+	link.attached = true
+	app.contexts.host_persist = func() -> bool: return true
+	link.feed(session("menu"))
+	await settle()
+	check(start.phase == "in" and not start.in_game and hidden(hud), "an online run with no start window: no map, no UI at MUME's login")
+	link.feed(session("playing"))
+	await settle()
+	check(start.in_game and drawn(hud), "and drawn once the character is in")
+	link.feed(session("playing", "disconnected"))
+	await settle()
+	check(hidden(hud) and start.screen.visible, "MUME gone: the start window, as in any online run")
+	app.contexts.host_persist = func() -> bool: return false
+	link.attached = false
+
+	# -- FEAT.220: the loading panel at the bottom above the action bar, the character screens above it, at the usual sizes --
+	for window: Vector2i in [Vector2i(1280, 800), Vector2i(1920, 1080)]:
+		root.size = window
+		await settle(4)
+		var panel: LoadingPanel = app.loading_panel
+		panel.visible = true
+		start.open_start()
+		start.screen.offline_button.pressed.emit()
+		await settle(4)
+		panel.place()
+		var list_rect: Rect2 = start.offline_screen.get_global_rect()
+		var screen_height: float = root.get_visible_rect().size.y
+		check(panel.position.y > screen_height * 0.5, "%s: the loading panel is in the lower half: %s" % [window, panel.get_global_rect()])
+		var bar: Control = app.hud.fight_row
+		check(not bar.is_visible_in_tree(), "%s: no action bar before the character is in" % window)
+		app.hud.gate.set_in_game(true)
+		await settle(4)
+		panel.place()
+		check(bar.is_visible_in_tree() and not panel.get_global_rect().intersects(bar.get_global_rect()),
+			"%s: in the game the loading panel stands above the action bar: %s against %s" % [window, panel.get_global_rect(), bar.get_global_rect()])
+		app.hud.gate.set_in_game(false)
+		await settle(4)
+		panel.place()
+		check(not panel.get_global_rect().intersects(list_rect) and list_rect.get_center().y < screen_height * 0.5, "%s: the profile list is above the middle and clear of it: %s" % [window, list_rect])
+		start.offline_screen.new_button.pressed.emit()
+		await settle(4)
+		panel.place()
+		var creation: Rect2 = app.profile_screen.get_global_rect()
+		check(not panel.get_global_rect().intersects(creation) and creation.position.y >= 0.0, "%s: character creation is clear of the loading panel and the top: %s" % [window, creation])
+		app.profile_screen.back_button.pressed.emit()
+		await settle(2)
+		panel.visible = false
+		start.phase = "offline"
+		start.offline_screen.close()
+	end_test(0)

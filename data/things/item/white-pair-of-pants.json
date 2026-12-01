@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain off-white cloth trousers, simple straight cut, thicker padded patches sewn over both knees, cloth belt loops around the waist, no pockets, light creases, laid flat front view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale cream",
+    "light grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; wool or linen are both possible."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cirdan the shipwright (?)",
+     "elven baker (elf)",
+     "elven beekeeper (elf)",
+     "elven guard (elf)",
+     "old fisherman (man)",
+     "stocky bounder (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "used",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "white pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "white"
+    ],
+    "names": [
+     "a white pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply cut white cloth trousers with extra padded patches sewn over the knees. There are no pockets, only belt loops around the waist. They are lightly used, with soft creases.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68c32aaf650b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.45,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes simple trousers with knee padding, belt loops and no pockets. They are carried by elves, men and hobbits alike, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white pair of pants"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "Large white swan swimming, white plumage, long gracefully curved neck, dull orange bill with black knob, wings folded, dark feet, side view, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "swim",
+    "fly",
+    "attack_peck"
+   ],
+   "colours": [
+    "off-white",
+    "dull orange",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.2,
+   "input": {
+    "key": "swan",
+    "names": [
+     "A swan"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A swan swims gracefully on the surface of the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Road to Tharbad",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A large mute swan with white plumage, a long gracefully curved neck, a dull orange bill with a black knob and dark legs. Its wings are folded as it swims.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c90bcb3c9c72",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0010",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A swan swims gracefully on the surface of the water.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a fowl silhouette today. The room shows it swimming gracefully, near the Swanfleet."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swan",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swan"
+ }
+}

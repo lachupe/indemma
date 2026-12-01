@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A lean hard-faced man, dark grey wool hood, patched brown leather jerkin, ragged faded russet cloak, dark trousers, worn boots, an iron short axe in his right hand. Low-poly, muted earth tones.",
+   "build": "lean",
+   "carries": [
+    "short axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dark grey wool",
+    "worn leather brown",
+    "faded russet",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "raider",
+    "names": [
+     "A raider"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A raider is here, looking for plunder."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A lean, hard man of the wilds in a dark wool hood, a patched leather jerkin and a ragged cloak. He carries a short axe and looks about for plunder.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8892b233d95b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Scavenger brigand model matches the name and the plunder line; there is nothing more to go on."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:raider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "raider"
+ }
+}

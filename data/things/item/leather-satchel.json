@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old leather satchel with a flap top, side view, plain background. Faded brown leather, creased and scuffed, the edges worn dark, with a single long leather shoulder strap attached at both sides.",
+   "category": "container",
+   "colours": [
+    "faded brown",
+    "dark brown",
+    "greyish tan"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The flap closure is assumed; the text does not mention one."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "goatherd (man)"
+    ],
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "This old and beaten satchel seems able to hold a good amount with ease. It is equipped with a leather strap which allows you to wear it over your shoulder.",
+    "identify": "container",
+    "key": "leather satchel",
+    "keywords": [
+     "satchel",
+     "leather",
+     "bag"
+    ],
+    "names": [
+     "a leather satchel"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 204
+   },
+   "kit": "",
+   "look": "A roomy leather satchel with a flap top, hung from a single long strap worn over the shoulder so the bag rests at the hip. The leather is old, creased, scuffed and darkened at the edges from long use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "79cb7df3d640",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This old and beaten satchel",
+   "shown": "at belt",
+   "size_m": [
+    0.4,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text states an old, beaten satchel with a strap worn over the shoulder, so it hangs at the hip. It is carried by a goatherd, which makes it common make, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-satchel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather satchel"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "name": "simple-1127-edits",
+ "who": "the user, 2026-11-27 (simple map-edit batch 1127, worker 2; tools/place_by_hand.py)",
+ "rooms": [
+  {
+   "room": "map:105930",
+   "frame": "",
+   "fields": {
+    "suppress": [
+     "archway"
+    ]
+   },
+   "evidence": "MAPEDIT.1047 (the user, 2026-11-25: \"the archway in this room may be removed, its about trees arching over the road\"): the opening the words \"an arching tunnel mouth looms between two massive, leaning tree trunks\" put at The Entrance to Mirkwood 105930 is the forest edge's own trees, no built archway, so no archway kind stands in the room (suppress). Undo: drop this line (spec simple-1127-edits)"
+  },
+  {
+   "room": "map:12864",
+   "frame": "",
+   "fields": {
+    "suppress": [
+     "hut"
+    ]
+   },
+   "evidence": "MAPEDIT.945 (the user: \"get rid of the huts\"): the two frontage huts (lean-to, east) the words \"primitive huts ... constructed of branches and dry mud\" put beside Near an Encampment 12864 are taken out (kind hut suppressed in the room); the fence round them and the corral stay. Undo: drop this line (spec simple-1127-edits)"
+  },
+  {
+   "room": "map:115499",
+   "frame": "space:trail-in-the-camp",
+   "fields": {
+    "suppress": [
+     "house"
+    ]
+   },
+   "evidence": "MAPEDIT.1154 (the user, 2026-11-23: \"remove the building added here, i mean the little cottages\"): the frontage houses the words \"some smaller buildings border the south side of the path\" put at Muddy Path in the Camp 115499 are taken out (kind house suppressed in the room). Undo: drop this line (spec simple-1127-edits)"
+  },
+  {
+   "room": "map:13916",
+   "frame": "",
+   "fields": {
+    "side_kinds": {
+     "east": {
+      "kind": "cliff",
+      "evidence": "MAPEDIT.969 (the user, 2026-11-17: \"why is there fence east, on the mountain\"): 13916 east is a floor drop of 12.2 units onto the mountain flank (side table: open/open, drop 12.2, kind wall = a fence), so the closed east side is the cliff the land drops in, no fence. Undo: drop this line (spec simple-1127-edits)"
+     }
+    }
+   },
+   "evidence": "MAPEDIT.969: Raised Plains 13916, east side a cliff, not a fence (side_kinds). Undo: drop this line (spec simple-1127-edits)"
+  },
+  {
+   "room": "map:172",
+   "frame": "",
+   "fields": {
+    "road_style": "dirt"
+   },
+   "evidence": "MAPEDIT.1166 (the user, 2026-11-23: \"why is this trail elven surface?\"): Worn Trail 172 is \"broad and wellmarked\", a trail on a hill in the Lhun Valley, not a paved elven road; its road is the dirt style (road_style). Undo: drop this line (spec simple-1127-edits)"
+  },
+  {
+   "room": "map:5598",
+   "frame": "space:the-last-bridge-fortress",
+   "fields": {
+    "door_leaves": {
+     "west": "kit"
+    }
+   },
+   "evidence": "MAPEDIT.1174 (the user, 2026-11-23: \"west is actually a door, normal door, not rockslab\"): the \"massive metal door\" in the western end of the Tunnel 5598 (to the Tower Basement 5599) hangs the kit's plain door, not a flush rock slab (door_leaves). Undo: drop this line (spec simple-1127-edits)"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  13133,
+  11511,
+  11566,
+  11558,
+  15279,
+  14720,
+  13228,
+  111298,
+  111837
+ ]
+}

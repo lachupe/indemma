@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A huge tall rectangular metal wall shield, slightly curved, front view, plain background. A plain dark iron face with a thick riveted rim and a low central boss. Thick brown leather straps are riveted on the inside with a stout iron handle. Massive and heavy, undecorated, new.",
+   "category": "shield",
+   "colours": [
+    "dark iron",
+    "grey steel",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Its outline is not stated; a tall curved rectangle is assumed for a wall shield."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "two stone and five pounds"
+    },
+    "description": "The sheer size of this huge shield affords you a wide range of protection, if you have the strength to wear it without overly fatiguing yourself. Thick leather straps are riveted to the inside allowing you to grip the handle enough to lift this monumental shield.",
+    "identify": "shield",
+    "key": "large metal wall shield",
+    "keywords": [
+     "shield",
+     "wall",
+     "metal",
+     "large"
+    ],
+    "names": [
+     "a large metal wall shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1452
+   },
+   "kit": "shield",
+   "look": "A huge, tall metal shield that covers a man from shoulder to shin, assumed to be a tall rectangle with a slight curve. The face is plain heavy plate with a thick rim. Thick leather straps are riveted to the inside next to a handle.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99c3f601cc13",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sheer size of this huge shield affords you a wide range of protection",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    1.5,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text calls it huge and monumental, far beyond the stock shield's size, so it needs its own tall model; only the straps and handle are described."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-metal-wall-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large metal wall shield"
+ }
+}

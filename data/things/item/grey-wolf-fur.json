@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A raw grey wolf pelt laid flat, top view, plain background. Thick grey fur shading to pale cream at the edges, ragged outline where the legs and head were cut away, a few dark rust-brown spots of dried blood.",
+   "category": "other",
+   "colours": [
+    "wolf grey",
+    "pale cream",
+    "dark rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It might be meant to be worn, but there is no slot or type to say so."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "description": "This was the coating of a grey wolf before it was butchered. Beneath the layer of thick warm fur are some spots of dried blood.",
+    "key": "grey wolf fur",
+    "keywords": [
+     "fur",
+     "grey",
+     "wolf-fur"
+    ],
+    "names": [
+     "a grey wolf fur"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A raw, untanned pelt of a grey wolf, laid out flat with ragged edges where the legs and head were cut away. The thick fur is grey shading to pale cream underneath. Dark spots of dried blood show on the hide side.",
+   "material": [
+    "fur",
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d489574dd36",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Beneath the layer of thick warm fur are some spots of dried blood",
+   "shown": "not shown",
+   "size_m": [
+    1.4,
+    0.6,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a butchered grey wolf's coat with thick fur and spots of dried blood. It is a trophy or trade item kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-wolf-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey wolf fur"
+ }
+}

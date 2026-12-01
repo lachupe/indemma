@@ -1,0 +1,63 @@
+{
+ "name": "mapedit-1116-castle-gate",
+ "who": "the user, 2026-11-16 (MAPEDIT.894 at At the Outer Castlegate)",
+ "rooms": [],
+ "spaces": {
+  "space:the-entrance-hall-3": {
+   "add": [
+    "mume:16283149",
+    "mume:11558731",
+    "mume:2508372",
+    "mume:104542",
+    "mume:6283647",
+    "mume:13358318",
+    "mume:2380186"
+   ],
+   "display": "instance",
+   "front": "mume:12314225 north",
+   "origin": "hand",
+   "kind": "keep",
+   "portals": {
+    "mume:12314225 north": {
+     "at": [
+      235.5,
+      -170.0
+     ],
+     "size": [
+      2,
+      1
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the castle instance (the keep, MAPEDIT.409/816) now begins at the outer gate: At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 south of it, Path to the Castle Keep 11447, Gate to the Castle Keep 11448, Old Barracks 11458 and Prison Cells 11459 north of the gate, the Castle Stables 11449 and the Forges 11452 south of it join the keep's 12 rooms; its way in is east from At the Old Well 99279 (the castle model now stands over the ward and the keep, 5 by 5 cells from 230.5 to 235.5, centre 233,-174). MAPEDIT.816 (coordinator, 2026-11-19): the whole-castle model Minhiriath_Castle_Whole (about 60 m, gatehouse on its front) stands over the ward and the keep, its gatehouse toward the way in. Undo: drop this line MAPEDIT.1297/1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms\"; answering the Cities Icons session: \"3 rooms are taken out, the others stay in the instance and build a 2 room icon for the castle ... place the castle next to the entrance and let me live-check\"): At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 leave the instance and are world rooms again, east of At the Old Well 99279; the castle's way in is now north from 11446 into Path to the Castle Keep 11447, and its outside is the two-cell icon gem.minhiriath-castle on the cells north of the road (231..232,-174), built from parts; the whole-castle model is no longer the icon (kept in the catalogue). MAPEDIT.1298 (the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): the island moves (+4,+4) beside the castle wall rooms (mapedit_1298_castle_island_east.json), so this space's portal at the gate is now at (235.5,-170) and the icon on (235..236,-170).",
+   "replace": true
+  },
+  "space:old-guardpost": {
+   "state": "accepted",
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance\"): the rule's tower space of Old Guardpost 11451 and Atop the Tower 11450 is taken again: the small watchtower south of the castle road, out of the castle instance. MAPEDIT.1298 (2026-11-30): the tower moves (+4,+4) with the island, its portal now at (235,-172). Before: MAPEDIT.894 (2026-11-16) turned it down. The s1128l pictures (11446 looking south) drew it as a miniature with a flat roof, not a tower: it is an instance (ADR 0023) drawn as the installed small Numenorean watch tower (grey ashlar, crenellated top on a corbelled parapet: 11450 \"top not enclosed, a turretted wall on all sides\"; 11451 \"This tower once served as an old watchpost\"), about 8 m, its door north to the road. Undo: set state rejected",
+   "display": "instance",
+   "front": "mume:12314225 south",
+   "model": "res://assets/props/meshy-ks2/Tower_Small_Numenorean.glb",
+   "portals": {
+    "mume:12314225 south": {
+     "at": [
+      235.0,
+      -172.0
+     ],
+     "size": [
+      0.55,
+      0.55
+     ]
+    }
+   }
+  },
+  "space:old-barracks": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the rule's keep space of Old Barracks 11458 and Prison Cells 11459 is turned down: both are rooms of the castle instance (space:the-entrance-hall-3). Undo: drop this line"
+  },
+  "space:the-castle-stables": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the rule's space of the Castle Stables 11449 and the Forges 11452 is turned down: both are rooms of the castle instance (space:the-entrance-hall-3). Undo: drop this line"
+  }
+ }
+}

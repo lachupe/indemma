@@ -1,0 +1,1188 @@
+{
+ "prompt": "pr-1",
+ "place": "rivendell-10085070",
+ "space": "space:rivendell-2",
+ "bundle_hash": "765677c7ae20",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Rivendell is a hidden green valley sunk into the High Moors, entered from the moor's rim by paths that zigzag down the valley walls through pine, oak and beech to the floor, where a railless stone bridge crosses the Bruinen to the Last Homely House. Round its courtyard, roofed by the upper floors but open at the fountain square, lie shops, stables, a field and a training yard, with fields and tiered vineyards to the east and a pine-bordered path of houses and treehouses one terrace up the northern slope. The river below runs from a waterfall pool past a pier and under the bridge into rapids, while upstream a stair cut in the cliff climbs into a narrow gorge and a spiral stair to an outcrop on the moors.",
+ "kind": "valley",
+ "rooms": [
+  {
+   "key": "mume:15593793",
+   "name": "Top of a Steeply Sloping Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Looking down you see verdant greenery"
+  },
+  {
+   "key": "mume:6555016",
+   "name": "Steeply Sloping Path",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the path has to traverse across the slope"
+  },
+  {
+   "key": "mume:11214676",
+   "name": "Bottom of a Steep Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "follows the Bruinen on its southern bank"
+  },
+  {
+   "key": "mume:12968588",
+   "name": "Meeting of the Paths",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Three paths meet here, just south of the bridge"
+  },
+  {
+   "key": "mume:3036400",
+   "name": "Gracefully Arched Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this bridge leaps twenty feet over the Bruinen"
+  },
+  {
+   "key": "mume:8056779",
+   "name": "A Sloping Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The path travels across the slope here"
+  },
+  {
+   "key": "mume:7546612",
+   "name": "Meeting of the Trails",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "in the centre of the northern river bank"
+  },
+  {
+   "key": "mume:8848993",
+   "name": "Path through Some Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The trail crosses the slope here"
+  },
+  {
+   "key": "mume:72436",
+   "name": "Trail through a Pine Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The path winds through the pine forest"
+  },
+  {
+   "key": "mume:10942769",
+   "name": "Entrance to the Last Homely Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "gives access to the House of Elrond"
+  },
+  {
+   "key": "mume:12236073",
+   "name": "Path Winding through a Pine Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Further up the trail becomes steeper"
+  },
+  {
+   "key": "mume:13323980",
+   "name": "At the Top of a Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "paths from the moors nears the cliff edge"
+  },
+  {
+   "key": "mume:4367437",
+   "name": "Path Bordered by Pine Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "bends to follow the slope high in the Bruinen valley"
+  },
+  {
+   "key": "mume:15122684",
+   "name": "A Temporary Shelter",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the area is roofed with withes cemented with clay"
+  },
+  {
+   "key": "mume:5714375",
+   "name": "Track on the Outskirts of a Pine Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "it leads across the slope towards the high moors"
+  },
+  {
+   "key": "mume:5709383",
+   "name": "A Large Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A vast lawn of green grass grows all around"
+  },
+  {
+   "key": "mume:4273492",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:3008063",
+   "name": "Ranger's Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "comfortable beds against the west and east walls"
+  },
+  {
+   "key": "mume:10590611",
+   "name": "Twisting Path above a Pine Forest",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "winding across the fairly steep slopes"
+  },
+  {
+   "key": "mume:459639",
+   "name": "Kazadoe's Praying Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A grey, indistinct carpet covers the stone floor"
+  },
+  {
+   "key": "mume:16397495",
+   "name": "Path Bordered by Pine Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "travels along the northern slope of the Bruinen valley"
+  },
+  {
+   "key": "mume:1799422",
+   "name": "Clearing among the Pine Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "covers this small opening under some tall pines"
+  },
+  {
+   "key": "mume:7268417",
+   "name": "Overgrown Track at a Valley Edge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on a path at the edge of the moors"
+  },
+  {
+   "key": "mume:1647928",
+   "name": "Warrior Training Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Warrior Training Yard"
+  },
+  {
+   "key": "mume:15727070",
+   "name": "The Rivendell Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "leave their horses and pets here"
+  },
+  {
+   "key": "mume:14364494",
+   "name": "Pet Stand",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "There is a sign posted on the wall"
+  },
+  {
+   "key": "mume:15866573",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:377071",
+   "name": "The Fountain Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "there is no roof above your head"
+  },
+  {
+   "key": "mume:3861663",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:3980255",
+   "name": "Steep and Twisting Path",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "near the top of the valley walls"
+  },
+  {
+   "key": "mume:14690794",
+   "name": "Mendez' Hall of Healing",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A grey carpet covers most of the wooden floor"
+  },
+  {
+   "key": "mume:13509280",
+   "name": "Path Bordered by Pine Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "guarding the northern slope of the Bruinen valley"
+  },
+  {
+   "key": "mume:8905389",
+   "name": "Tindomiel's Garden of Twilight",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Eight broad pillars of pale marble form"
+  },
+  {
+   "key": "mume:8008506",
+   "name": "Silglin's Laboratory",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "in a secluded part of the clearing"
+  },
+  {
+   "key": "mume:5670034",
+   "name": "Tanmh's Study of Solitude",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This secluded study is decorated with deep oaken accents"
+  },
+  {
+   "key": "mume:116319",
+   "name": "Fantasy's Xanadu",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Built in a blue-gray stone, the walls"
+  },
+  {
+   "key": "mume:16614864",
+   "name": "Rilmamir's House of Healing",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This room is quite crowded with furniture"
+  },
+  {
+   "key": "mume:10730787",
+   "name": "Carlton's Suite",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This modest suite has walls crafted of oak"
+  },
+  {
+   "key": "mume:5897439",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:7912360",
+   "name": "Herbalist",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a window allows sight of the outside"
+  },
+  {
+   "key": "mume:1457434",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:1790881",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:15745989",
+   "name": "The General Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "There is a sign posted behind the counter"
+  },
+  {
+   "key": "mume:11708535",
+   "name": "Jeweller",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Behind a finely carved desk stands a tall Elf"
+  },
+  {
+   "key": "mume:6188398",
+   "name": "Top of a Treacherous Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Here the moors are interrupted by a large valley"
+  },
+  {
+   "key": "mume:8428022",
+   "name": "A Pavilion",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is made with multi-coloured glass"
+  },
+  {
+   "key": "mume:10554640",
+   "name": "Small Park among the Vineyards",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "to enclose a small, round lawn"
+  },
+  {
+   "key": "mume:6274207",
+   "name": "Wabbly's Wizard Keep",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Several torches hang all along the walls"
+  },
+  {
+   "key": "mume:9546107",
+   "name": "The Rivendell Smithy",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This huge room is dug partially underground"
+  },
+  {
+   "key": "mume:16630917",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:14627220",
+   "name": "The Courtyard",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the upper floors are built on top of this plaza"
+  },
+  {
+   "key": "mume:10913207",
+   "name": "The Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "You see a sign on the display case"
+  },
+  {
+   "key": "mume:10471146",
+   "name": "Maverick's Sanctuary",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "planks of pinewood form a small home"
+  },
+  {
+   "key": "mume:15829273",
+   "name": "Path Bordered by Pine Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "It travels along the slope to the east and west"
+  },
+  {
+   "key": "mume:10319008",
+   "name": "Naron's Mansion",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Grey walls outline the hall"
+  },
+  {
+   "key": "mume:10640846",
+   "name": "The Rivendell Tailor Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The back of this spacious room"
+  },
+  {
+   "key": "mume:5793841",
+   "name": "Path to the Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This short path leads east to the agricultural fields"
+  },
+  {
+   "key": "mume:2189341",
+   "name": "Sjivi's Royal Bedchamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The stone walls have several paintings"
+  },
+  {
+   "key": "mume:3361657",
+   "name": "Path Bordered by Pine Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The path ascends towards the east"
+  },
+  {
+   "key": "mume:7372197",
+   "name": "Corvax' Foggy House",
+   "setting": "indoors",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "All walls and the roof here seem to be one single, thick bush"
+  },
+  {
+   "key": "mume:8156261",
+   "name": "Earile's Garden of Meditation",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a gentle breeze passes through"
+  },
+  {
+   "key": "mume:1621070",
+   "name": "Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "These fertile fields draw irrigation"
+  },
+  {
+   "key": "mume:7659105",
+   "name": "Jaagern's Foundry",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "travel to a high and vaulted ceiling"
+  },
+  {
+   "key": "mume:13705442",
+   "name": "Angie's Dwelling Place",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "fills this round pavilion with a serene atmosphere"
+  },
+  {
+   "key": "mume:11512999",
+   "name": "Steep Path through the Vineyards",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "winds up the northern slope of the Bruinen valley"
+  },
+  {
+   "key": "mume:15247597",
+   "name": "Gelmir's Meditation Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls are made of a light brown wood"
+  },
+  {
+   "key": "mume:14230242",
+   "name": "Gail's Hideout among the Swaying Branches",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "there is a lovely view of the sky"
+  },
+  {
+   "key": "mume:14818248",
+   "name": "Vineyards",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "On a steep slope near the valley ridge"
+  },
+  {
+   "key": "mume:12041106",
+   "name": "Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "These fertile fields draw irrigation"
+  },
+  {
+   "key": "mume:14542810",
+   "name": "The Vestibule",
+   "setting": "indoors",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This is a nature-like hallway"
+  },
+  {
+   "key": "mume:3781777",
+   "name": "A White Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A rather messy room smelling faintly of lavender"
+  },
+  {
+   "key": "mume:5072021",
+   "name": "A Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This small house was built from some white-grey stone"
+  },
+  {
+   "key": "mume:3096349",
+   "name": "Crazy Wizard's Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This little hut is made"
+  },
+  {
+   "key": "mume:437789",
+   "name": "Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "These fertile fields draw irrigation"
+  },
+  {
+   "key": "mume:6670910",
+   "name": "Path by the River Bruinen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "This narrow river track winds around outcrops"
+  },
+  {
+   "key": "mume:16513986",
+   "name": "Crystal Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:The Vestibule"
+  },
+  {
+   "key": "mume:8229673",
+   "name": "Bottom of a Waterfall in the Bruinen",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the water plunges in a twenty-foot sheer arc"
+  },
+  {
+   "key": "mume:16277215",
+   "name": "A Rocky Ledge by the River",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the path hugs the cliff walls"
+  },
+  {
+   "key": "fp:dccf022baca4",
+   "name": "Watery Path among the Trees",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "begins a flowing water path surrounded by trees"
+  },
+  {
+   "key": "mume:8979223",
+   "name": "Peaceful Stretch in the River Bruinen",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The river slows to a near halt as it widens"
+  },
+  {
+   "key": "mume:15145329",
+   "name": "Rocky Path through a Gorge",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the small space between river and cliff wall"
+  },
+  {
+   "key": "mume:11570877",
+   "name": "Pier on the Bruinen",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Formed of perfectly fitting stained oak planks"
+  },
+  {
+   "key": "mume:7883942",
+   "name": "Under the Graceful Bridge",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "A graceful and thin bridge spans the river here"
+  },
+  {
+   "key": "mume:3739665",
+   "name": "On a Huge Outcrop of Rock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A massive spur of rock thrusts out"
+  },
+  {
+   "key": "mume:2499087",
+   "name": "Small Rapids in the River Bruinen",
+   "setting": "water",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The river enters some rapids here"
+  },
+  {
+   "key": "mume:7086033",
+   "name": "Magica's Beautiful Gazebo",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The sky above is beautiful and clear"
+  },
+  {
+   "key": "mume:4978249",
+   "name": "Balcony Overlooking Rivendell",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "on a large balcony made of marble"
+  },
+  {
+   "key": "fp:1fb637a9056e",
+   "name": "A Terrace",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the western part is open"
+  },
+  {
+   "key": "fp:aadd661b464a",
+   "name": "Gray's Dwelling",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The eastern wall of this small, quiet home"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6555016",
+   "exit": "up",
+   "to": "mume:15593793",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the path has to traverse across the slope"
+  },
+  {
+   "from": "mume:11214676",
+   "exit": "up",
+   "to": "mume:6555016",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "begins climbing up the steep valley slopes"
+  },
+  {
+   "from": "mume:12968588",
+   "exit": "up",
+   "to": "mume:8056779",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climbs up the valley slopes and through some trees"
+  },
+  {
+   "from": "mume:8848993",
+   "exit": "up",
+   "to": "mume:13323980",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "descends several hundred feet across the slope"
+  },
+  {
+   "from": "mume:72436",
+   "exit": "up",
+   "to": "mume:5714375",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "you would need to scramble up the slope"
+  },
+  {
+   "from": "mume:72436",
+   "exit": "north",
+   "to": "mume:4367437",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "follow the slope high in the Bruinen valley"
+  },
+  {
+   "from": "mume:12236073",
+   "exit": "up",
+   "to": "mume:10590611",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Further up the trail becomes steeper"
+  },
+  {
+   "from": "mume:5714375",
+   "exit": "west",
+   "to": "mume:7268417",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads across the slope towards the high moors above"
+  },
+  {
+   "from": "mume:3980255",
+   "exit": "up",
+   "to": "mume:6188398",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The final section requires any traveller"
+  },
+  {
+   "from": "mume:13509280",
+   "exit": "north",
+   "to": "mume:8428022",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "build on the top of a majestic tree"
+  },
+  {
+   "from": "mume:3361657",
+   "exit": "up",
+   "to": "mume:14230242",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A hollow space in the tree-trunk leads upward"
+  },
+  {
+   "from": "mume:14818248",
+   "exit": "up",
+   "to": "mume:11512999",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "winds up the northern slope of the Bruinen valley"
+  },
+  {
+   "from": "mume:6670910",
+   "exit": "up",
+   "to": "mume:16277215",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "which ascends into the gorge to the east"
+  },
+  {
+   "from": "mume:8229673",
+   "exit": "north",
+   "to": "mume:6670910",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "passes over a small fall south of here"
+  },
+  {
+   "from": "mume:15145329",
+   "exit": "up",
+   "to": "mume:3739665",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a spiral staircase cut in the cliff"
+  },
+  {
+   "from": "fp:1fb637a9056e",
+   "exit": "west",
+   "to": "mume:1457434",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "no wall on the western side, not even a rail"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "",
+  "evidence": [
+   "Looking down you see verdant greenery",
+   "begins climbing up the steep valley slopes",
+   "follow the slope high in the Bruinen valley",
+   "steps winding up the steep riverbank to a house above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15593793",
+   "exit": "south",
+   "to": "High Moors",
+   "what": "the head of the built path where it leaves the moor"
+  },
+  {
+   "room": "mume:72436",
+   "exit": "east",
+   "to": "Entrance Hall",
+   "what": "the door of a low stone building beside the trail"
+  },
+  {
+   "room": "mume:10942769",
+   "exit": "up",
+   "to": "Stairway",
+   "what": "the stairs up into the upper floors of the house"
+  },
+  {
+   "room": "mume:13323980",
+   "exit": "east",
+   "to": "High Moors",
+   "what": "the moor at the cliff edge above a waterfall"
+  },
+  {
+   "room": "mume:13323980",
+   "exit": "south",
+   "to": "High Moors",
+   "what": "the open moor at the valley rim"
+  },
+  {
+   "room": "mume:1799422",
+   "exit": "up",
+   "to": "Jaak's Treehouse among the Living Vines",
+   "what": "a door up into a treehouse over the clearing"
+  },
+  {
+   "room": "mume:7268417",
+   "exit": "north",
+   "to": "High Moors",
+   "what": "moorland footpaths at the valley edge"
+  },
+  {
+   "room": "mume:7268417",
+   "exit": "west",
+   "to": "High Moors",
+   "what": "moorland footpaths at the valley edge"
+  },
+  {
+   "room": "mume:1647928",
+   "exit": "north",
+   "to": "A Small Wooden Building",
+   "what": "the door of a one-room wooden building"
+  },
+  {
+   "room": "mume:15866573",
+   "exit": "north",
+   "to": "A Modest Temple",
+   "what": "the temple off the courtyard"
+  },
+  {
+   "room": "mume:1457434",
+   "exit": "east",
+   "to": "Guards' Office",
+   "what": "the guards' office off the courtyard"
+  },
+  {
+   "room": "mume:6188398",
+   "exit": "north",
+   "to": "Dip in the Moors",
+   "what": "the moor beyond the valley rim"
+  },
+  {
+   "room": "mume:6188398",
+   "exit": "west",
+   "to": "High Moors",
+   "what": "the moor beyond the valley rim"
+  },
+  {
+   "room": "mume:16630917",
+   "exit": "east",
+   "to": "Hunter's Guild",
+   "what": "the hunters' guild off the courtyard"
+  },
+  {
+   "room": "mume:14627220",
+   "exit": "south",
+   "to": "The River House",
+   "what": "the river house between courtyard and pier"
+  },
+  {
+   "room": "mume:14818248",
+   "exit": "north",
+   "to": "Living Room",
+   "what": "a short walkway to a vine-hedged cottage"
+  },
+  {
+   "room": "mume:14818248",
+   "exit": "west",
+   "to": "The Entrance Hall",
+   "what": "the door of a house by the vineyard"
+  },
+  {
+   "room": "mume:12041106",
+   "exit": "south",
+   "to": "Hall of Swords",
+   "what": "a hidden door from the fields"
+  },
+  {
+   "room": "mume:437789",
+   "exit": "north",
+   "to": "Galawon's Living Room",
+   "what": "a hidden door into a small house"
+  },
+  {
+   "room": "mume:437789",
+   "exit": "east",
+   "to": "Risneth's Chamber",
+   "what": "a hidden door into a small house"
+  },
+  {
+   "room": "mume:16513986",
+   "exit": "down",
+   "to": "Chamber of Eternal Sleep",
+   "what": "a way down to a chamber below the garden"
+  },
+  {
+   "room": "mume:8229673",
+   "exit": "east",
+   "to": "Large Smooth Cavern",
+   "what": "a hidden cliffside door through the mist of the fall"
+  },
+  {
+   "room": "fp:dccf022baca4",
+   "exit": "south",
+   "to": "The Oak Hall",
+   "what": "the path leading inside a wood elf's home"
+  },
+  {
+   "room": "mume:11570877",
+   "exit": "north",
+   "to": "The River House",
+   "what": "steps ascending the riverbank to the house"
+  },
+  {
+   "room": "mume:3739665",
+   "exit": "north",
+   "to": "High Moors",
+   "what": "the moor above the gorge"
+  },
+  {
+   "room": "mume:2499087",
+   "exit": "west",
+   "to": "Rapids in the River Bruinen",
+   "what": "the river churning on into the gorge downstream"
+  },
+  {
+   "room": "mume:7086033",
+   "exit": "west",
+   "to": "Magica's Relaxation Room",
+   "what": "the way back into the house"
+  },
+  {
+   "room": "mume:4978249",
+   "exit": "east",
+   "to": "Magica's Relaxation Room",
+   "what": "the room the balcony opens from"
+  },
+  {
+   "room": "fp:1fb637a9056e",
+   "exit": "down",
+   "to": "Guards' Office",
+   "what": "a round hatch down into the office"
+  }
+ ],
+ "doubts": [
+  "The courtyard rooms are drawn indoors because the text says the upper floors are built on top of the plaza and the Fountain Square alone has no roof; the found layer counts them open, so check whether the courtyard ring should read as a roofed arcade.",
+  "The north-slope path (Path Bordered by Pine Trees and its houses) is put one storey above the valley floor, but no text says the north exit from Trail through a Pine Forest climbs; only that it is high in the valley and that the vineyard path winds up from the fields.",
+  "The bearings of several ways up the valley walls (Steeply Sloping Path, A Sloping Path, Path through Some Trees, Steep and Twisting Path) come only from MMapper's sheet, and the ways up from Trail through a Pine Forest and from Path Winding through a Pine Forest have no bearing at all, since the sheet draws them south against the north slope.",
+  "The river rooms are put a storey below the floor (the bridge leaps twenty feet over the Bruinen, the pier's steps climb the bank), but the rise between Meeting of the Trails and the house atop the steep bank is left level.",
+  "Player houses reached through doors are levelled with the path they open from; A Pavilion (on top of a majestic tree) and Gail's Hideout (in the branches) are raised a storey, and Magica's Beautiful Gazebo, Balcony Overlooking Rivendell and A Terrace are placed a storey up only because they hang off upper rooms outside the place.",
+  "Several INDOORS rooms read as open ground in their own words (Silglin's Laboratory is a part of the clearing, Earile's Garden of Meditation, Gail's Hideout with a view of the sky, Tindomiel's Garden of Twilight roofed only by vines) and the Crystal Garden says nothing of its sky; a second look should settle these.",
+  "Entrance to the Last Homely Home is drawn indoors as the archway at the foot of the house's stairs, though the text also looks out on the field and the courtyard; the Pet Stand is drawn as a roofed stall only because of the sign on its wall.",
+  "The two ways up the valley at the east end, the cut stairway from Path by the River Bruinen and the spiral staircase from Rocky Path through a Gorge, leave the depth of the gorge open; the spiral staircase is drawn over, the gorge floor a storey above the valley floor.",
+  "Crazy Wizard's Hut (mume:3096349) added by hand 2026-10-15 (FIX.208), not a new reading: FIX.89 roofed it and found.json's refresh (0e80c8e49) moved it from its own cave into this place. Its row comes from its stored single-room reading (rr-6, 2026-10-03: indoors stated, roofed, level with the path to its north), levelled with Steep Path through the Vineyards like the other player houses off that path; the path's opening south to the hut is now a door inside the place, so it is no longer an opening."
+ ]
+}

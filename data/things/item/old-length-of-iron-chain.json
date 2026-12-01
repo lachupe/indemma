@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A length of dark iron chain laid flat in a straight line, top view, plain background. Uniform smooth oval links, with a curved iron hook welded to one end. Dark grey-black metal, no rust, matte.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "black"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "Its maker is unknown, and its evil-aligned magic is not modelled."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "notes": [
+      "Missing."
+     ]
+    },
+    "description": "This is a piece of iron chain, old but not rusted, about a foot and a half in length. A hook is welded to one end so that it can be wrapped around something and secured by putting the hook into one of the links. The metal is dark and cold to the touch; the links are uniform and smooth.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs mental"
+    ],
+    "identify": "object of mental nature",
+    "key": "old length of iron chain",
+    "keywords": [
+     "chain",
+     "length",
+     "iron"
+    ],
+    "names": [
+     "an old length of iron chain"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A length of dark iron chain about a foot and a half long, with uniform smooth links. A hook is welded to one end so the chain can be wrapped around something and hooked into a link. It is old but has no rust.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db83a2748309",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hook is welded to one end",
+   "shown": "at belt",
+   "size_m": [
+    0.45,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the length (a foot and a half), the hook and the smooth, uniform, unrusted links."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:old-length-of-iron-chain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "old length of iron chain"
+ }
+}

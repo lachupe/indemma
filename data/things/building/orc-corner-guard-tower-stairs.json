@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-22-places-1.md #5; study mirkwood-camp-guard-towers.md (branch docs/gem-studies)",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:orc-corner-guard-tower-stairs",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-1",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture 005",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "stair-tower.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 1024 --height 9 (5.94 x 5.61 x 9.00 m; never cut)",
+    "path": "assets/props/meshy-icons/Orc_Guard_Tower_Stairs.glb",
+    "piece": "icons_orc_guard_tower_stairs",
+    "when": "2026-11-23"
+   },
+   "job": "keep/meshy/places-1",
+   "triangles": 11386,
+   "verdict": "installed",
+   "why": "kept whole; stands in the camp's two stair towers, its open foot on the way in"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/places-1/005-orc-corner-guard-tower-stairs.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the orc corner guard tower: charred timber on four posts, plank walls, a platform under a stitched hide canopy, a log ladder in its open foot (MAPEDIT.993; rooms 115505 and 115525)"
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long hooded cloak of coarse ash grey wool hung upright, calf length, fastened at the throat with a simple dark iron clasp. Dingy cloth blotched with dark brown stains, ragged frayed hem. Front view, plain background, simple low-poly.",
+   "category": "cloak",
+   "colours": [
+    "ash grey",
+    "dark grey",
+    "muddy brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "There is no examine text, so the cut, the clasp and the stains are guesses.",
+    "'Tainted' may mean an evil enchantment rather than visible stains."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Move-regen +5"
+    ],
+    "key": "tainted grey cloak",
+    "keywords": [],
+    "names": [
+     "tainted grey cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain long cloak of coarse grey wool, falling to the calves, with a hood and a simple iron clasp. The cloth is dingy and blotched with dark stains, and the hem is ragged.",
+   "material": [
+    "wool",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2b55edd54abc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tainted grey cloak",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "There is no description, so the look comes from the name: grey, and tainted, read as stained. The Anti-good flag suggests a sinister owner."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tainted-grey-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tainted grey cloak"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall man in chain mail under a dark grey surcoat, dark green cloak, long straight sword at the hip, leather boots, full body, neutral A-pose, plain background",
+   "build": "average",
+   "carries": [
+    "long sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "dark grey",
+    "worn steel",
+    "charcoal",
+    "brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.88,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "dúnadan soldier",
+    "names": [
+     "A Dúnadan soldier"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Dunadan_Meshy.glb"
+    },
+    "race": "man",
+    "room": [
+     "A Dúnadan soldier is here busily performing his duties."
+    ],
+    "side": "free"
+   },
+   "look": "A Dúnadan soldier of the northern garrison, dark-haired and weathered, bareheaded. He wears a knee-length mail shirt under a plain dark grey surcoat with no badge or emblem, a hooded dark grey travelling cloak, a brown leather belt and boots.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a5572911981",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "busily performing his duties",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Dunadan model was chosen by hand and suits a garrison soldier."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunadan-soldier",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dunadan-soldier-model",
+   "sha256": "e4afeda2a0506375b36df45f479cd41981fba12d9abde882cfc829c4927b0db9",
+   "when": "2026-10-28"
+  },
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dunadan-soldier-model-2",
+   "sha256": "1313c2862954a42500cc8935980626ee0e9811acda93264f897c078478a89537",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dúnadan soldier"
+ }
+}

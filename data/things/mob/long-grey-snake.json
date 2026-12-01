@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A long slender snake in side view, full body, plain background, its body in loose curves. Dull grey scales, a paler grey belly, a narrow head. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "slither",
+    "attack_bite"
+   ],
+   "colours": [
+    "dull grey",
+    "pale grey",
+    "slate"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "long grey snake",
+    "names": [
+     "A long grey snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A long, slender snake with dull grey scales, a slightly paler belly and a narrow head. It replaces the silhouette placeholder.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "459621e13a93",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long grey snake",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name gives its length and colour, and the client shows only a silhouette, so a new snake is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:long-grey-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "long grey snake"
+ }
+}

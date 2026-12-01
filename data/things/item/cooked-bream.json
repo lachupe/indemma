@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A whole fried bream fish, deep-bodied flat-sided shape with head and tail, crisp golden brown skin, darker brown fins and edges, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "dark brown",
+    "pale silver"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a fresh fish which has been skilfully fried and smells delicious! Best to eat it before it spoils.",
+    "identify": "food",
+    "key": "cooked bream",
+    "keywords": [
+     "fish",
+     "cooked",
+     "bream"
+    ],
+    "names": [
+     "a cooked bream"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A whole fried bream, deep-bodied and flat-sided, with its head and tail on. The skin is crisp and golden brown, darker at the fins and edges.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a2d4c1623ab2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a cooked bream",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.15,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The shared text says only that it is a skilfully fried fresh fish; the bream's deep, flat body comes from its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cooked-bream",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cooked bream"
+ }
+}

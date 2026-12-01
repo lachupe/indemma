@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-camp-6418369",
+ "space": "space:hidden-camp",
+ "bundle_hash": "fe3d80100af6",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden orc camp in a small cavern inside a crevice in the hillside south of the Narrow Trail, reached through a hidden rock door from the trail. At the back of the crevice carved hand and footholds climb some meters up to a small rocky ledge from which the watchers can see anyone approaching the camp below.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:14056024",
+   "name": "Hidden Camp",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Hidden in a crevice, this camp"
+  },
+  {
+   "key": "mume:302509",
+   "name": "Ledge",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14056024",
+   "exit": "up",
+   "to": "mume:302509",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to a small rocky ledge some meters above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "to a small rocky ledge some meters above",
+   "the hidden camp just below you"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14056024",
+   "exit": "north",
+   "to": "Narrow Trail",
+   "what": "a hidden rock door behind bushes and rocks in the hillside"
+  }
+ ],
+ "doubts": [
+  "The Ledge reads as an open perch with plants on it, but it is NO_SUNDEATH; it was written ravine (deep in the crevice, the sun kept out) and a second look should decide between that and a ledge under an overhang (under_rock).",
+  "The Hidden Camp is terrain INDOORS, but its text is a small natural cavern in a crevice with no built roof; it was drawn under_rock natural.",
+  "The Hidden Camp has an unmapped down exit (NO_MATCH, UNMAPPED) leading nowhere known; a room below the camp may be missing from the place.",
+  "MMapper draws the Ledge one cell east of the camp on the same level, while the text puts it straight above the back of the crevice; the drawing should stack it over the camp's back wall, the side of which (likely south, away from the trail) the text does not give."
+ ]
+}

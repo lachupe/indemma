@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a square silver setting on top holding a clear colourless faceted gemstone, dull silver, side view, plain dark background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "clear colourless",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a corberyl.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "shimmering ring with a brilliantly clear gem",
+    "keywords": [
+     "ring",
+     "shimmering",
+     "clear-ring",
+     "brilliantly-clear"
+    ],
+    "names": [
+     "a shimmering ring with a brilliantly clear gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round silver band. On top sits a square silver setting holding a clear, colourless faceted stone. There is a small maker's mark inside the band.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "32a1a3612c99",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The top of the ring features a square, silver setting with room for a gem",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round silver band with a square setting, and the name calls the gem brilliantly clear. Corberyl is an invented stone, so it is shown as a clear gem."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shimmering-ring-with-a-brilliantly-clear-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shimmering ring with a brilliantly clear gem"
+ }
+}

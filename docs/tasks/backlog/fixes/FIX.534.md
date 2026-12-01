@@ -1,0 +1,56 @@
+---
+id: "FIX.534"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.534 — Wall follow-ups after FIX.532
+## Goal and scope
+
+What FIX.532 (walls of towns and places) traced and left. The two-layer walls redesign (branch fix/two-layer-walls, Fable worker) may absorb
+parts of this: check it before starting any item.
+
+1. Arch flanks in a place's kit (FIX.532 root cause 3; Gabil Felak 68, Zaram Durinul 66: "even non dwarven one"): the flank of an arch is
+   `town_wall` plain stone (35 flanks), not the place's kit. `bake/side_compose.py entrance_rule()` (R2) names it; the edge bake gives a
+   street's way no kit facts (`KitFace.of()` closure `none` returns {}), so `side_kits.decide()` never asks the kit's gate. An edge-bake
+   change: a way with an arch in a built place gets the place's kit facts.
+2. 107 unmeasured city sides: the `city` bucket of tools/place_walls_census.py, sides with no exit the room's own builders draw (Tharbad's
+   stated town wall 82 of them); no census measures them. One drawer (the bake lays the stated town wall like every other side) would let
+   the census hold them.
+3. 51 low-course sides (`course_gap`, a course lower than 1.0 over 2 units or more): Bree's tower top 117647 (four sides, a tuft and
+   nothing else, floor 13.8, no parapet), Fornost 104228 east and 104206 west, the Bruinen path 111186 south; other places 39 (ruins
+   38006-38008, a space in Rohan 8).
+4. MAPEDIT.818 and MAPEDIT.822 (Tharbad 11511 west, 11566 north and south): the `city` list's stated wall; FIX.532 found walls standing
+   round 11566 from above, the holes not found: needs a look at eye level, likely part of item 2.
+
+## Acceptance
+
+- A way with an arch in a built place is flanked by the place's kit wall with its gate, not `town_wall`.
+- The `city` sides are measured by the census and held by its ratchet (tests/place_walls_ratchet.json); `course_gap` falls from 51.
+- MAPEDIT.818 and MAPEDIT.822 are checked at eye level and closed or given their own fix.
+
+## Validation
+
+tools/place_walls_census.py before and after; tests/test_place_walls.py; preview bake (edges for item 1, sides for the rest); captures off
+screen of 66 west, 68, 117647 and 11566.
+
+## Decisions and evidence
+
+Source: docs/tasks/backlog/fixes/FIX.532.md ("Left over"). No decision taken here.
+
+## Handoff / resume
+
+Updated: 2026-11-15 CET
+Commit: none
+Implemented: nothing; the ticket collects FIX.532's left-overs.
+Validation: none
+Next action: check fix/two-layer-walls for what it absorbs, then item 1 (edge bake).
+Blockers / unverified: none
+
+## Triage 2026-11-30
+
+Verdict d (still open, never worked): Never worked (Commit: none). FIX.535 measured part of item 2 (the city bucket 107 to 11); items 1 (arch flanks in a place's kit) and 3 (51 low-course sides) untouched; MAPEDIT.818/822 eye-level look still owed. Owner: cities/walls. Table: docs/tasks/triage-stale-1130.md.

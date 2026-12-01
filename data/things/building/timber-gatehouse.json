@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:timber-gatehouse",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 9237304,
+   "file": "Meshy_AI_Medieval_Gatehouse_1010100844_texture.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Timber_Gatehouse.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "32bf30ad7d13518481dbbc1174ff2ae0",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "A guardpost's look (EntranceModels \"guardpost\": a gate, house or hut whose words say guard, outpost, watch-house, garrison)."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

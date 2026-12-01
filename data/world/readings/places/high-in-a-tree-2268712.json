@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "high-in-a-tree-2268712",
+ "space": "space:high-in-a-tree",
+ "bundle_hash": "f77f3b220d65",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The crown of a tall tree in the brushwood west of Bree, reached by climbing up from the brushwood or across a sturdy rope bridge from another tree to the west. From the crown one climbs higher still to the thin, plentiful branches of the very top, with a view of the Old East Road to the north and Bree to the east.",
+ "kind": "tree crown",
+ "rooms": [
+  {
+   "key": "mume:15521683",
+   "name": "High in a Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Rising not only above the landscape"
+  },
+  {
+   "key": "mume:11507345",
+   "name": "Tree Top",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The tree top provides a vantage point"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15521683",
+   "exit": "up",
+   "to": "mume:11507345",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The tree top provides a vantage point"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Rising not only above the landscape but also above all of the other trees",
+   "The tree top provides a vantage point"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15521683",
+   "exit": "west",
+   "to": "High in a Tree",
+   "what": "a sturdy rope bridge to another tree to the west"
+  },
+  {
+   "room": "mume:15521683",
+   "exit": "down",
+   "to": "Twisted Trees in Some Brushwood",
+   "what": "a climb down the trunk to the brushwood of twisted trees"
+  }
+ ],
+ "doubts": [
+  "The place's level 0 is already a tree's crown high above the brushwood (it is entered by a climb up): the whole place hangs in the tree, and the client should draw it over the brushwood room, not on the ground.",
+  "The Tree Top has no sun flag while the crown below it is SUNDEATH; its own text is open sky with a far view, so it is read open.",
+  "How much higher the very top is than the crown is not said; a storey is written."
+ ]
+}

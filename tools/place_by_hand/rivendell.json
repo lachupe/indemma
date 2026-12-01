@@ -1,0 +1,468 @@
+{
+	"name": "rivendell",
+	"who": "the user, 2026-10-03",
+	"queries": [
+		{
+			"frame": "space:rivendell-2",
+			"box": [
+				380.0,
+				-35.0,
+				405.0,
+				0.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:109999",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				394.0,
+				-4.0,
+				0.0
+			],
+			"was": [
+				393.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "FIX.52 J: Zagabah's Parlour, west of the Northern Last Homely Home (105222, 395,-4), one cell east into the empty 394,-4, so the way west no longer jumps a cell"
+		},
+		{
+			"room": "map:105252",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				399.0,
+				-5.0,
+				0.0
+			],
+			"was": [
+				400.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "FIX.52 J: Finglorion's Hidden Workshop, east of the Path towards the Northern Part of Elrond's Home (105227, 398,-5), one cell west into the empty 399,-5, so the way east no longer jumps a cell"
+		},
+		{
+			"room": "map:105220",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				396.0,
+				-5.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				396.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: An Overgrown Archway keeps the south half of its cell; Enclosed in the Vinework north of it takes the north half (the cell north is In the Pavilion Gardens)"
+		},
+		{
+			"room": "map:110002",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				396.0,
+				-4.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				395.0,
+				-6.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Enclosed in the Vinework, the one room north of An Overgrown Archway (105220), squeezed into the archway's cell on its north side; MMapper drew it at 395,-6, south-west of it"
+		},
+		{
+			"room": "map:105227",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				398.25,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				398.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Path towards the Northern Part of Elrond's Home keeps the east half of its cell; the Small Temple for Elbereth west of it takes the west half (the cell west is The High Garden)"
+		},
+		{
+			"room": "map:110068",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.75,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				397.0,
+				-6.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Small Temple for Elbereth, the one room west of the Path towards the Northern Part of Elrond's Home (105227), squeezed into the path's cell on its west side; MMapper drew it at 397,-6"
+		},
+		{
+			"room": "map:105221",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.0,
+				-5.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				397.0,
+				-5.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: The High Garden keeps the south half of its cell; Elsurion's Chamber and its balcony north of it take the north half (the cell north is the Winding Building)"
+		},
+		{
+			"room": "map:110069",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				396.75,
+				-4.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				395.0,
+				-1.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Elsurion's Chamber, north of The High Garden (105221), squeezed into the garden's cell, its north-west quarter; MMapper drew it four cells away at 395,-1"
+		},
+		{
+			"room": "map:110070",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.25,
+				-4.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				396.0,
+				-1.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Ivy-draped Balcony, east of Elsurion's Chamber (110069), the north-east quarter of the same cell"
+		},
+		{
+			"room": "map:97487",
+			"frame": "space:cleric-guild",
+			"at": [
+				396.0,
+				-15.0,
+				0.0
+			],
+			"was": [
+				396.0,
+				-18.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Dome-shaped Passage, south of the Cleric Guild (8047, 396,-14), three cells north into the empty 396,-15, so the way south no longer jumps two cells"
+		},
+		{
+			"room": "map:97488",
+			"frame": "space:cleric-guild",
+			"at": [
+				396.0,
+				-16.0,
+				0.0
+			],
+			"was": [
+				396.0,
+				-19.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Bright Oakhall, south of the Dome-shaped Passage (97487), moved with it three cells north"
+		},
+		{
+			"room": "map:97489",
+			"frame": "space:cleric-guild",
+			"at": [
+				397.0,
+				-16.0,
+				0.0
+			],
+			"was": [
+				397.0,
+				-19.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Elestir's Prayroom, east of the Bright Oakhall (97488), moved with it three cells north"
+		},
+		{
+			"room": "map:8056",
+			"superseded": "superseded 2026-10-18 by tools/place_by_hand/rivendell_compact.json (MAPEDIT.72, applied after this file), which writes this room's position line: the Hall of Fire at the south half of the cell north of the Grand Hallway 8051 (396,-26.25, storey -1), its south way meeting 8051",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.25,
+				-12.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				396.0,
+				-10.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Hall of Fire, north of the Grand Hallway (8051, 396,-13), squeezed with its two rooms into the free cell 396,-12 straight north of the hallway, its south-east quarter; MMapper drew it at 396,-10, past the Private Stair"
+		},
+		{
+			"room": "map:97480",
+			"frame": "space:rivendell-2",
+			"at": [
+				395.75,
+				-12.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				395.0,
+				-10.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Aiddar's Bedchamber, west of the Hall of Fire (8056), the south-west quarter of the same cell"
+		},
+		{
+			"room": "map:97481",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.0,
+				-11.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				396.0,
+				-9.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Ankor's Bower, north of the Hall of Fire (8056), the north half of the same cell"
+		},
+		{
+			"room": "map:8048",
+			"frame": "space:mage-guild",
+			"at": [
+				397.0,
+				-13.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				397.0,
+				-14.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: the Mage Guild keeps the north half of its cell; A Simple Livingroom and Tindomerel's Bedchamber south of it take the south half (the cell south is A Small Bedroom, under the guild's upper rooms)"
+		},
+		{
+			"room": "map:97484",
+			"frame": "space:mage-guild",
+			"at": [
+				396.75,
+				-14.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				397.0,
+				-17.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: A Simple Livingroom, south of the Mage Guild (8048, 397,-14), squeezed into the guild's cell, its south-west quarter; MMapper drew it at 397,-17"
+		},
+		{
+			"room": "map:97486",
+			"frame": "space:mage-guild",
+			"at": [
+				397.25,
+				-14.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"was": [
+				398.0,
+				-17.0,
+				0.0
+			],
+			"evidence": "FIX.52 S: Tindomerel's Bedchamber, east of A Simple Livingroom (97484), the south-east quarter of the same cell"
+		}
+	],
+	"spaces": {
+		"space:cleric-guild": {
+			"name": "Cleric Guild",
+			"rooms": [
+				"map:8047",
+				"map:17943",
+				"map:17944",
+				"map:17945",
+				"map:97487",
+				"map:97488",
+				"map:97489"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Cleric Guild (8047, 396,-14) with the Narrow Corridor up from it (MMapper: 395,-17) and the two rooms beyond, straight over the guild at full size in its own cells, the upper rooms lifted a storey as the Fishnet Reception (1768) over its inn; the Dome-shaped Passage and its two rooms south of the guild (MMapper: 396,-18) moved three cells north, against it",
+			"front": "map:8051 south",
+			"portals": {
+				"map:8051 south": {
+					"own": true
+				}
+			}
+		},
+		"space:mage-guild": {
+			"name": "Mage Guild",
+			"rooms": [
+				"map:8048",
+				"map:98947",
+				"map:98948",
+				"map:98949",
+				"map:97484",
+				"map:97486"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V and S: the Mage Guild (8048, 397,-14) with its Entrance up from it (MMapper: 399,-17), the living room south of that and A Small Bedroom under it, at full size in its own cells, the upper rooms a storey over the guild as the Fishnet Reception (1768) over its inn; A Simple Livingroom and Tindomerel's Bedchamber south of the guild (MMapper: 397,-17) squeezed into its cell's south half",
+			"front": "map:8052 south",
+			"portals": {
+				"map:8052 south": {
+					"own": true
+				}
+			}
+		},
+		"space:private-stair": {
+			"name": "Private Stair",
+			"rooms": [
+				"map:8060",
+				"map:103174",
+				"map:103175",
+				"map:103176"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Private Stair (8060, 396,-11) with the Private Hallway up from it (MMapper: 394,-10) and Arwen's and Elrond's suites north and south of it, a storey over the stair at full size, lifted as the Fishnet Reception (1768) over its inn",
+			"front": "map:8061 west",
+			"portals": {
+				"map:8061 west": {
+					"own": true
+				}
+			}
+		},
+		"stack:map:111189": {
+			"name": "A Natural Garden",
+			"rooms": [
+				"map:111189",
+				"map:113411"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: Budach's Treehouse (MMapper: 392,-9) straight over A Natural Garden (111189, 391,-9) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn",
+			"front": "map:114374 east",
+			"portals": {
+				"map:114374 east": {
+					"own": true
+				}
+			}
+		},
+		"space:budach-s-treehouse": {
+			"state": "rejected",
+			"evidence": "FIX.52: Budach's Treehouse stood alone in a stairwell spot beside the garden; it is the storey over A Natural Garden (stack:map:111189): the rules' space rejected"
+		},
+		"stack:map:103418": {
+			"name": "Crystal Garden",
+			"rooms": [
+				"map:103418",
+				"map:103419"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V: the Chamber of Eternal Sleep (MMapper: 402,-29) straight under the Crystal Garden (103418, 403,-29) it is down from, a storey below as the Fishnet Reception (1768) is over its inn",
+			"front": "map:103417 south",
+			"portals": {
+				"map:103417 south": {
+					"own": true
+				}
+			}
+		},
+		"space:chamber-of-eternal-sleep": {
+			"state": "rejected",
+			"evidence": "FIX.52: the Chamber of Eternal Sleep stood alone in a stairwell spot beside the garden; it is the storey under the Crystal Garden (stack:map:103418): the rules' space rejected"
+		},
+		"space:rivendell": {
+			"state": "rejected",
+			"evidence": "FIX.52, TODO 1.18: the Last Homely House (Elrond's halls round the Grand Hallway, entered from Orodreth's Private Bedroom, 97483) stays rooms of Rivendell's instance at full size, as it was before found.json's refresh made this keep of 35 rooms; the Hall of Fire and its two rooms are placed by hand in Rivendell's frame"
+		},
+		"space:entrance-2": {
+			"state": "rejected",
+			"evidence": "TODO 1.18: Naril's Chambers (with the house's two other rooms) are rooms of Rivendell's instance at full size; the rules' stairwell house, made by found.json's refresh inside the Last Homely House, rejected"
+		},
+		"space:entrance-3": {
+			"state": "rejected",
+			"evidence": "TODO 1.18: Magnolia's Resting Place and its rooms are rooms of Rivendell's instance at full size; the rules' stairwell house, made by found.json's refresh inside the Last Homely House, rejected"
+		}
+	},
+	"watch": [
+		8051.0,
+		8052.0,
+		8061.0,
+		8057.0,
+		8059.0,
+		105222.0,
+		105219.0,
+		105223.0,
+		105224.0,
+		105225.0,
+		96845.0,
+		103417.0,
+		96846.0,
+		96837.0,
+		96849.0
+	],
+	"superseded": [
+		"house:mume:1647928 (A Small Wooden Building 96846, FIX.52 V): a legend home since 2026-10-18, owned by tools/place_by_hand/mapedit8_legend_homes.json (rejected there, legend:hand:96846 holds its rooms)"
+	]
+}

@@ -1,0 +1,61 @@
+---
+id: "FIX.529"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)
+## Goal and scope
+
+The user, 2026-11-15, from the game's console:
+
+```
+WARNING: Attempting to use a shader (res://src/runtime/world/shaders/palette_fade.gdshader) that requires tangents with a mesh
+that doesn't contain tangents. Ensure that meshes are imported with the 'ensure_tangents' option. If creating your own meshes,
+add an `ARRAY_TANGENT` array (when using ArrayMesh) or call `generate_tangents()` (when using SurfaceTool).
+     at: _geometry_instance_add_surface_with_material (servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp:4281)
+```
+
+repeated many times.
+
+Why: palette_fade.gdshader writes NORMAL_MAP (line 22-24, inside `if (use_normal_map)`). In Godot a shader that writes NORMAL_MAP
+anywhere needs tangents on every mesh it draws, whatever the uniform says at run time. Code-built meshes (SurfaceTool / ArrayMesh
+without ARRAY_TANGENT: kit wall pieces, WallPieces.build(), roofs, plates) have none. So each such surface warns. Where the normal
+map is on, its shading is wrong too (no tangent frame). Users of the shader: map_roof.gd, palette.gd, map_lighting.gd,
+shader_warmup.gd, palette.gdshader.
+
+Class fix (AGENTS.md principle 1), one of:
+- every mesh the game builds in code goes through one helper that calls generate_tangents() (needs UVs) or adds tangents. A test
+  forbids `SurfaceTool.commit()` outside that helper;
+- or the normal-map path is a separate shader variant (palette_fade_nm) used only for meshes that have tangents (imported with
+  ensure_tangents). palette_fade itself never writes NORMAL_MAP.
+
+Pick by cost: generate_tangents() on every built mesh costs build time and memory; the variant costs one more shader to warm up
+(shader_warmup.gd).
+
+## Acceptance
+
+- A run through a few areas (towns, caves, walls) prints no "requires tangents" warning (a smoke that counts them over a walk of
+  the test rooms, 0).
+- Normal-mapped surfaces still shade as before where the meshes have tangents.
+
+## Validation
+
+The smoke; quick_gate.
+
+## Decisions and evidence
+
+Cause read from the shader and Godot's rule; the meshes that trip it not listed yet.
+
+## Handoff / resume
+
+Updated: 2026-11-15
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: list which built meshes draw with palette_fade, and pick the fix
+Blockers / unverified: none

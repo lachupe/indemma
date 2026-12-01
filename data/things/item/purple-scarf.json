@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long plain woollen scarf laid flat, top view, plain background. Thick tightly woven wool in a muted purple colour with short fringed ends. Simple, no pattern, soft matte texture.",
+   "category": "clothing",
+   "colours": [
+    "muted purple",
+    "dark plum"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; wool is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "purple scarf",
+    "keywords": [
+     "scarf",
+     "purple"
+    ],
+    "names": [
+     "a purple scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long woollen scarf, about five feet in length. It is wrapped around the neck with its ends hanging over the chest. It is plain, thick and of good quality, with a tight weave and short fringed ends.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "12624e33e9c0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.22,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a five-foot scarf meant to protect the neck and chest from cold. Wool is assumed as the warm cloth. The client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple scarf"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "stated",
+   "brief": "A freshwater river fish, side view, about 40 cm long, slim body with one tall prominent dorsal fin, silver scales shading to pale straw yellow on the flanks, dark olive back, grey-white belly, small tail fin, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim"
+   ],
+   "colours": [
+    "dull silver",
+    "pale straw yellow",
+    "dark olive",
+    "grey-white belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.12,
+   "input": {
+    "key": "line:the prominent fin of a silver-yellow fish breaks the surface of the water",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "The prominent fin of a silver-yellow fish breaks the surface of the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A river fish about forty centimetres long with a tall, prominent back fin. Its scales are silver shading to dull yellow along the flanks, with a darker olive back. It is seen side-on in the water, back fin raised.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3532659e8c69",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The prominent fin of a silver-yellow fish",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line names a silver-yellow fish with a prominent fin. The client draws only a placeholder silhouette today, so a real fish model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-the-prominent-fin-of-a-silver-yellow-fish-breaks-the-surface-of-the-water",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:the prominent fin of a silver-yellow fish breaks the surface of the water"
+ }
+}

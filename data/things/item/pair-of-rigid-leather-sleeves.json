@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of stiff hardened leather armour sleeves laid flat, side view, plain background. Each sleeve is a tube in three broad sections from shoulder to wrist, joined with thick visible stitching, with laces at the shoulder. Dark brown leather, tan thread, light scuffs.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan stitching"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how they attach, so the shoulder laces are assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "faldor the weaponsmith (?)",
+     "gildor the blacksmith (?)",
+     "skilled fletcher (?)",
+     "tall, muscular blacksmith (?)",
+     "vubur the innkeeper (dwarf)",
+     "weaponsmith (?)"
+    ],
+    "description": "These sleeves are crafted from rigid leather, offering solid protection for the arms. The tough material ensures durability, although it limits flexibility somewhat. The stitching appears robust, promising to withstand significant wear and tear.",
+    "key": "pair of rigid leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "rigid"
+    ],
+    "names": [
+     "a pair of rigid leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of armour sleeves of stiff, hardened leather that cover the arm from shoulder to wrist, shaped in a few broad sections. Heavy, robust stitching joins the sections, and laces at the shoulder tie them to a jerkin. The plain dark leather is mildly scuffed.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2928df08d957",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The stitching appears robust",
+   "shown": "worn",
+   "size_m": [
+    0.62,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives arm protection of rigid leather with robust stitching. It is common worn armour carried by smiths and tradesfolk, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-rigid-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of rigid leather sleeves"
+ }
+}

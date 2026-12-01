@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of armour sleeves laid flat, side view, plain background. Small rough iron scales riveted together in uneven rows, unfinished sharp edges, bulky shape, leather tie straps at the shoulder end. Blackened hammered iron with rust, dark brown leather.",
+   "category": "armour",
+   "colours": [
+    "blackened iron",
+    "rust brown",
+    "dark leather brown"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These sleeves are composed of small pieces of metal shaped like small scales. The scales are riveted together but left unfinished which makes this armour crude and bulky. The sleeves have leather fasteners at the shoulders to attach to a jerkin of some sort. The scales are fitted somewhat poorly and may pinch the arms of the wearer at times. They are clearly the work of orkish smiths.",
+    "key": "pair of scale sleeves",
+    "keywords": [
+     "sleeves",
+     "scale"
+    ],
+    "names": [
+     "a pair of scale sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of sleeves of small iron scales riveted together and left unfinished, with rough edges and uneven rows that look crude and bulky. Leather fastener straps at the top tie them to a jerkin. The iron is dark and hammered, with rust.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a482cbafd5cd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The scales are riveted together but left unfinished",
+   "shown": "worn",
+   "size_m": [
+    0.62,
+    0.16,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives riveted, unfinished, poorly fitted scales with leather shoulder fasteners and calls it orc smith work. That means crude black iron armour, which has no kit and no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-scale-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of scale sleeves"
+ }
+}

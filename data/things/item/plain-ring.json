@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring, upright three-quarter view, plain background. A smooth band with a small raised square setting on top, the setting empty with no stone. Dull silver metal, simple and unadorned.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "plain ring",
+    "keywords": [
+     "ring",
+     "plain"
+    ],
+    "names": [
+     "a plain ring"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A smooth round silver band with a square setting on top that stands empty, waiting for a gem. A small maker's mark is cut inside the band. It is unadorned and newly made.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2de4add8d36f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "square, silver setting with room for a gem",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names a round silver ring with an empty square setting and a silversmith's mark inside, so it gets a simple ring model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain ring"
+ }
+}

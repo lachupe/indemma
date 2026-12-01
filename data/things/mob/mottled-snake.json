@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A large snake, side view, about 2 m long, thick body in a loose coil, scales a blotchy patchwork of ash grey, slate grey and pale sickly grey with dark charcoal edges, broad flat head, long fangs visible in an open mouth, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "coil"
+   ],
+   "colours": [
+    "ash grey",
+    "slate grey",
+    "pale sickly grey",
+    "dark charcoal"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "mottled snake",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This snake is very hard to see, blending in well with its surroundings. On closer inspection, its scales are a\npatchwork of varying shades of grey, making it look almost sick. The size of the snake and its fangs give you ample\nwarning of its threat.",
+     "kind": "snake",
+     "level": "12",
+     "sex": "neuter"
+    },
+    "names": [
+     "A mottled snake",
+     "a mottled snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A mottled snake is sneaking here, ready to sink its fangs into flesh."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lorien Surroundings",
+     "the Old East Road"
+    ]
+   },
+   "look": "A large snake, about two metres long, with scales in a sickly patchwork of greys that blends into the stones. Its head is broad, and long fangs show when it strikes. It moves low and coiled, ready to lunge.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9d7cfa33cf1c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a patchwork of varying shades of grey, making it look almost sick",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives patchwork grey scales and a large size with big fangs. The client has only a serpent silhouette today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mottled-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mottled snake"
+ }
+}

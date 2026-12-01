@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail gloves lying flat, small interlinked rings of matte off-white metal, thicker double-layered mail on the backs of the hands, thinner single-layer mail on palms and wrists, dull non-shiny surface, five fingers, plain background, top view",
+   "category": "armour",
+   "colours": [
+    "matte off-white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "unknown",
+   "doubts": [
+    "The maker and origin of the white alloy are unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These gloves are made of a strange, non-reflective white material. The links on the back of the gloves are woven in two layers to resist damage, whilst the palm and the wrist consist of only one layer to improve mobility. Permanent equilibrium of temperature makes them comfortable to the touch even if they are exposed to heat or cold.",
+    "key": "pair of white chain mail gloves",
+    "keywords": [
+     "gloves",
+     "chain",
+     "white",
+     "mail"
+    ],
+    "names": [
+     "a pair of white chain mail gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Mail gloves of small rings in a matte, almost white metal. The backs are a denser double layer of mail, while the palms and wrists are a single, more flexible layer. The surface is dull and does not reflect light.",
+   "material": [
+    "unknown white alloy"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "614585f51bec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "strange, non-reflective white material",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.11,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text names white, non-reflective mail with a double layer on the back and a single layer on the palm. Their make is not given. Today the client shows nothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-white-chain-mail-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of white chain mail gloves"
+ }
+}

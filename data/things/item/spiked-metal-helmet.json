@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude black iron helmet, side view, plain background. A rounded skullcap of rough hammered iron plates with heavy rivets and a thick brow band, a row of short sharp spikes jutting forward from the front and brow, lumpy hammer marks, dents and scrapes, a few rust patches. Dull black and dark grey metal.",
+   "category": "helm",
+   "colours": [
+    "black iron",
+    "dark grey",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "seven pounds"
+    },
+    "description": "This helmet has some mean looking spikes mounted on the front. It looks like it could provide the wearer with good protection against all kinds of violence.",
+    "identify": "metal plate mail armour",
+    "key": "spiked metal helmet",
+    "keywords": [
+     "helmet",
+     "spiked",
+     "metal",
+     "orkish"
+    ],
+    "names": [
+     "a spiked metal helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 319
+   },
+   "kit": "",
+   "look": "A crude, rounded iron cap hammered out of black iron plates, riveted together and fitted with a brow band. Several short, mean spikes jut forward from the front and brow. The surface is lumpy with hammer marks, and its dents and scrapes show use.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "71d51fc0af9e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This helmet has some mean looking spikes mounted on the front.",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.22,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text puts mean spikes on the front of a metal helmet, and its keywords say it is orkish. It is therefore modelled as crude, hammered black iron."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spiked-metal-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spiked metal helmet"
+ }
+}

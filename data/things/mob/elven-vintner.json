@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender man with long dark hair and pointed ears, full body, neutral A-pose, plain background. Plain linen shirt, long soft olive green wool tunic, leather apron with dark wine stains, soft boots. Holds a brown clay wine jug. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "clay wine jug"
+   ],
+   "clips": [
+    "talk",
+    "drink"
+   ],
+   "colours": [
+    "soft olive green",
+    "undyed linen",
+    "wine-stained leather brown",
+    "dark hair brown",
+    "grape purple-grey"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven vintner",
+    "names": [
+     "An elven vintner"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven vintner is standing here looking for someone to talk to about wine."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A tall, graceful elf with long dark hair, in a plain linen shirt and a long wool tunic of soft green, with a leather apron stained with wine. He holds a clay wine jug or a cup and stands at ease, ready to talk. Variant of the elf body: drop the fire colours and give him plain clothes, an apron and a jug.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e08b1313d84f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elven vintner is standing here looking for someone to talk to about wine.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the room line says he is a vintner, and the valley has a vineyard; the elf body fits with sober working clothes instead of the fire colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-vintner",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven vintner"
+ }
+}

@@ -1,0 +1,37 @@
+---
+id: "FIX.559"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.559 — Four fast-tier smokes red on main, uncached: wall_kits, door_words, outdoor_doors, unit_frame
+## Goal and scope
+
+Found 2026-11-19 by the uncached fast tier after package m1119f (8f3b2046f); the same four fail on c128fd162, before
+the package, so they are older reds the cached gates never re-ran (the verifier last saw 54467107c).
+
+- wall_kits_smoke: "Every model in a kit's folder is a piece a kit names": numenorean/corner, door-leaf, pillar-foot,
+  pillar-head, wall-weathered (unused kit pieces; see the models session's plan to wire the Numenorean pieces).
+- door_words_smoke: "A hidden door nothing names in a built wall is a flush leaf of the wall"; "A hidden door in a
+  timber wall is a flush leaf, no stone arch".
+- outdoor_doors_smoke: "The door of 130 is  from both rooms: fence, fence"; "The tree's door, oldbark, is a built door
+  in the hall's wall, not a clump of growth: kit, kit (stone, stone)".
+- unit_frame_smoke: "the frame comes after the opponent marker and right after the room panel".
+
+Per AGENTS.md: a test that asserts an outdated rule is deleted; a real regression is fixed at its source.
+Logs: storage/tmp/indemma-tests-504550.
+
+## Acceptance
+
+- `tests/run_all.sh --tier=fast --no-cache` green on main.
+
+## Handoff / resume
+
+Updated: 2026-11-19
+Commit: none
+Next action: decide per check (outdated -> delete, regression -> fix)
+Blockers / unverified: none

@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "earthy-passage-1950010",
+ "space": "space:earthy-passage",
+ "bundle_hash": "a5c472e12f5c",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "An old dig inside a hill, entered by a way down from a rocky slope: an earthen passage held by rotten beams leads east into a large excavated crypt, and over it lies a domed chamber with soot-blackened stone walls and a stone block in its middle, full of bats.",
+ "kind": "crypt",
+ "rooms": [
+  {
+   "key": "mume:8055183",
+   "name": "Earthy Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the weight of the earthen roof"
+  },
+  {
+   "key": "mume:222938",
+   "name": "Earthy Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a large chamber within the hill"
+  },
+  {
+   "key": "mume:11040921",
+   "name": "Domed Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The walls seem to have been made of stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:222938",
+   "exit": "up",
+   "to": "mume:11040921",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Dust and earth sprinkle from the darkness above",
+   "exit:up"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8055183",
+   "exit": "up",
+   "to": "Rocky Slope up to a Hill",
+   "what": "a door up onto the gravelly slope of the hill"
+  }
+ ],
+ "doubts": [
+  "Nothing in either room says how the Domed Chamber is reached from the crypt: `over` is a guess from the exit and from 'the darkness above'. MMapper draws it a cell north; a second look could as well call it a passage climbing inside the hill."
+ ]
+}

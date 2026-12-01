@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall broad-shouldered male figure with long dark hair and a stern face, soft brown leather jerkin and leather trousers, grey cloak, dark leather boots, long straight sword in a scabbard at the hip, upright commanding stance, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "average",
+   "carries": [
+    "long sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "command"
+   ],
+   "colours": [
+    "soft brown leather",
+    "storm grey",
+    "dark green",
+    "worn steel"
+   ],
+   "culture": "falathrim",
+   "doubts": [
+    "He has no weapon in the database; the sword is assumed for a commander."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the elves' guard",
+    "key": "elven garrison commander",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This tall powerful elf commands the garrison of Elostirion. His appearance demands respect and you can expect his\nfollowers to obey his every command. With Cirdan usually in Harlond, it is his job to keep the tower safe and the\nguards well trained.",
+     "gear": [
+      "a soft leather jerkin (worn on body)",
+      "a pair of soft leather trousers (worn on legs)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "The elven garrison commander",
+     "the elven garrison commander"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "The elven garrison commander is here making sure everything is safe."
+    ],
+    "side": "free"
+   },
+   "look": "Use the pack elf body in sober colours, not icy ones: a tall, powerful elf with a commanding face and long dark hair. He wears a soft leather jerkin and soft leather trousers under a grey cloak, with a sword at his hip. He stands upright and stern, overseeing the tower guards.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d16e75aa1224",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This tall powerful elf commands the garrison of Elostirion.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls him a tall, powerful elf who commands the garrison of Elostirion, and his gear is soft leather; the name-matched Ice_Elf body fits but its icy tint does not."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-garrison-commander",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven garrison commander"
+ }
+}

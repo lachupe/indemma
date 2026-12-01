@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large irregular slab of raw very dark red meat with thick streaks of pale cream fat, wet cut surface, plain butchered chunk without bone or hide, laid flat, side three-quarter view, plain grey background.",
+   "category": "other",
+   "colours": [
+    "very dark red",
+    "pale cream",
+    "brownish red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This piece of meat has been butchered from the corpse of some big animal. A bit of blood still drips from it. Once cooked it could be the main course of a big meal.",
+    "identify": "food",
+    "key": "large piece of raw grizzly meat",
+    "keywords": [
+     "meat",
+     "large",
+     "raw",
+     "piece",
+     "grizzly-meat"
+    ],
+    "names": [
+     "a large piece of raw grizzly meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 192
+   },
+   "kit": "",
+   "look": "A large irregular slab of raw butchered meat, very dark red with thick streaks of pale fat. One cut face is wet with a little blood. It has no bone or hide.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1b6366c134cc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This piece of meat has been butchered from the corpse of some big animal.",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is the shared raw-meat text, here from a grizzly, so it is shown as dark, fatty bear meat. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-raw-grizzly-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of raw grizzly meat"
+ }
+}

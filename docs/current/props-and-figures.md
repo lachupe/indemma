@@ -1,0 +1,250 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Props and figures
+
+What stands in a room besides its walls: props read from the map's own words, from readings and from a hand; the
+region's seeded accents; portal models; and the room's people. How each is chosen, where it stands and how high.
+The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `src/shared/map/room_props.gd` | `RoomProps`: the engine that turns a room's name, contents, flags and prose into props by the rules |
+| `data/props/rules.json` | The rules (`rules`), the kinds (`kinds`: pieces, `place`, `footprint`, `max`), `limits`, `loadflags_off` |
+| `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
+| `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |
+| `src/runtime/rooms/map_props.gd` | `MapProps.build()`: slots, footprints and building each prop in the room |
+| `src/runtime/bodies/object_view.gd` | `RoomObjectView`: the procedural shapes no pack supplies (well, hearth, bed, bridge decks, mine cart ...) |
+| `src/runtime/ground/placement.gd` | `Placement.place(node, spot, footing)`: the one placement for everything on the land |
+| `src/runtime/rooms/prop_arrangement.gd` | `PropArrangement`: how many of a thing the words say, and how they stand (columns) |
+| `src/runtime/rooms/prop_detail.gd` | `PropDetail`: which pieces cast no shadow and fade with distance |
+| `src/runtime/world/model_footing.gd` | `ModelFooting`: the footing of every portal model |
+| `src/runtime/world/room_occupants.gd` (+ `_floor`, `_crowd`, `_fight`, `_party`, `_bodies`, `_departure`, `_hints`) | `RoomOccupants`: the room's people around the player |
+| `src/runtime/features/container_view.gd` | Containers from MUME's live object list (`MMapper.Room.Contents`) |
+| `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse and its evidence |
+| `src/runtime/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
+| `data/overlays/readings.json`, `data/overlays/props.json.gz`, `data/overlays/regions.json` | Shipped layers: hand readings, the props layer (FEAT.126), region accents |
+| `tools/bake_props.gd` | The props bake's word dump (`--dump`): what the word rules say of every room, an input of `props_bake.py` |
+| `tools/props_bake.py` (`tools/props_bake.sh`), `tools/props_census.py` | The props bake: decides every room's props from its reading and writes `data/overlays/props.json.gz`, which the client draws (FEAT.126 stage 3); counts of props over a map |
+| `tools/figures_ground_probe.gd`, `tools/figures_ground_capture.gd` | Where the room's people stand against the drawn ground |
+
+**Variants (`any`).** A kind's piece may name several models (`any`), one standing per room, slot and piece by a stable hash.
+An entry is a name or `{"piece": NAME, "culture": [...], "state": [...]}`; the item's culture (its own, else its room's things'
+people) and baked `state` (whole, worn, ruined, broken; none is whole) keep the entries whose tags match (a tag left out matches
+anything), and where a tagged entry matches only the tagged ones that match are kept (`PropLooks.matching_models()`); then the
+hash picks. A list without tags draws as it always did.
+
+## Where props come from
+
+A room's props are items (`MapOverlay.room_items()`), in the order `MapProps` builds them. Each item has `id` (its
+source and ordinal: `OverlaySchema.ITEM_KINDS` baked, reading, list, hand, seed, exit, spot, slot), `prop`
+(`kind[:appearance][@side]`, or a piece for a seeded accent), `origin` (`OverlaySchema.ORIGINS`: words, reading, hand,
+seeded, flag; or listed), `evidence`, `authored`, `by_hand`, and `at`, `facing`, `scale` where known.
+
+The layers, lowest first:
+
+1. **The props layer** (`data/overlays/props.json.gz`, `baked_props` per room; ids `baked:<prop>#n`), unless the room's own entry
+   has `props`, which replace it. `tools/props_bake.py` decided every room's props once, from its reading and the readings'
+   features (the word rules place nothing in a read room; only the game's HERB flag still places herbs). The client draws
+   the layer and decides nothing: a room the layer does not hold has no props (FEAT.126 Q3), and the word rules are not run
+   at run time (`RoomProps.derive()` runs only in the bake's dump).
+2. **Readers' corrections**: the `add` of `readings.json` puts a kind beside the layer's, replacing one of its kind (a span
+   replaces any span). Doorways (an archway, a portcullis, builder `opening`) are read through `MapOverlay.opening_on(room,
+   side)` by `EdgeWays` and `BarrierOpening` alike.
+3. **Hand**: a room's `props`, `add`, `hand` (props a hand placed), `suppress` (kinds removed, accents too), `remove`
+   (one item by id), `place` (where an item stands), `curated` (the room's entry was edited by hand).
+4. **Seeded accents** (`RoomSeeding.seeded_items()`): at most two pieces of the region's accents, drawn in the
+   terrain's own order so nothing the terrain scatters after them moves; they come last, so every other item keeps its
+   ordinal.
+
+Rooms are keyed `mume:<server id>`, or the map-file id for a room with none. A hand's change that now names another
+item (a bake changed which chest is `baked:chest#0`) is not applied and is reported by `stale_edits()`, using the
+items' fingerprints. The switch "Props from the map's words" is gone with the run-time word rules.
+
+## The word rules
+
+`RoomProps` runs the rules of `data/props/rules.json` in order of trust: what the room is called, what was seen standing
+in it (one prop per line of saved contents), what the mapper flagged (load and mob flags), then what the prose mentions.
+Patterns match lower-cased text with whitespace collapsed. Rule keys:
+
+- `name`, `contents`, `description`, flags: what is matched; `props`: what a match earns;
+- `indoor`: `true` for built or underground terrain (INDOORS, TUNNEL, CAVERN, CITY), `false` for anything not INDOORS,
+  TUNNEL or CAVERN; a CITY room satisfies both;
+- `not`: words that veto the rule; `requires`: words that must also be there; `unless`: kinds that make it redundant;
+- `landmark`: a name rule skipped where the name puts the thing elsewhere ("Hills south of the Cairn");
+- `appearance`: one word of the evidence carried as `kind:appearance`.
+
+A contents line about what someone wields, holds, carries or wears is skipped. Flags listed in `loadflags_off`
+(TREASURE, ARMOUR, WEAPON, EQUIPMENT, FOOD) earn nothing; a rule with words still fires on them. A room earns at most
+`limits.max_props` (6) props and at most a kind's `max` (else `limits.max_same`, 2) of one kind; later rules lose first.
+
+**Sides.** A `sided` kind (an archway) takes each compass side its clause names where the room has an exit there:
+`archway:worked@south`, stood in that side's opening; the lower-numbered of the two rooms builds it. A doorway kind
+(`RoomProps.DOORWAY_KINDS`) whose words say it leads somewhere is the doorway of a way out (`doorway_side()`): on a side
+with no door it stands in the opening, where the exit has a door the door draws it, and where no side settles it, it is
+left out. Any other kind takes the side a placing phrase gives it (`PLACED_PATTERN`: "to the south", "the western
+wall"), as `kind@side`.
+
+**Forests** get a second reading (`derive_variant()`): the trees the words name choose the wood's look; equal evidence
+keeps the region's default.
+
+## Where a prop stands
+
+`MapProps.build()` places each item by its kind's `place`:
+
+| Place | Where |
+|---|---|
+| `wall` | Against a side the map closes (`WALL_SLOTS`, `WALL_INSET`/`ROUGH_INSET` in); its middle kept for altars, thrones, hearths, beds; `closed_only` kinds never on a side with a way out |
+| `quadrant` | One of the floor's four quarters (`QUADRANT` 4.7 from the middle) |
+| `corner` | Well into a corner (`CORNER` 6.3); with `between_trees`, the corner-most gap between trunks (`gap_slots()`) |
+| `approach` | Beside a way in (`APPROACH`, `APPROACH_ASIDE`) |
+| `edge` | Anywhere in the band along the edges (`EDGE_NEAR`..`EDGE_FAR`) |
+| `center` | Under whoever stands in the middle (a rug) |
+| `span` | The room as a deck: a bridge, `bridge_cross`, `drawbridge` |
+| `water` | On water (`water_slot()`, `moorings()`): a boat afloat |
+
+A kind with a `length` (a wagon, a mine cart, a clothesline) stands lengthwise along a side in a corner square. A hand's
+`at` and `facing` win (`pinned_slot()`). Nothing stands in the middle or the approaches, where the player and the mobs
+are staged; props keep out of the scatter already placed (`occupied()`), out of each other's footprints (`MARGIN`), the
+stairwells (`in_stairwell()`), a space's footprint and the room's roads. Placement is seeded from the room's stable
+identity, so it is the same on every machine and after a reimport. Props are added after a room is built, so with them
+off a room is as it was.
+
+`PropArrangement.read()` counts what the words say of columns and pillars (`plural`, `count`, `kind`: flank, corners,
+rows, walls, ring, centre) and `spots()` lays them out; a singular with no place keeps the kind's own slot.
+
+**A place the words state is evidence** (the user, 2026-10-03: the Orkish Camp's lumber "against the northern wall" stood
+elsewhere). A prop read from the words keeps their place: a compass side becomes its side (`kind@north`); a corner, the back,
+the centre or "beside X" becomes the nearest slot the system has. Where no slot can say it, count and report it, never place
+it elsewhere silently; a check compares the drawn spot with the quote. An opening the words say leads somewhere is that
+exit's doorway (ADR 0038).
+
+**Seeded furniture only where it belongs** (the user, 2026-10-03, Felak-Azan): wooden furniture that no room's words ask for
+(accents, load flags, scatter, defaults) is seeded only in shops and guilds, and at most a very sparse piece in a city room
+that would otherwise be bare; never across the walking line or an exit. Furniture read from the words keeps its place.
+
+A kind's pieces are `NatureKit` pieces, `RoomObjectView` shapes (`procedural`), or a `TownKit` piece (`town`) with the
+pack piece that stands in where the town pack is not installed. `RoomObjectView` models each shape with its front at
+local +Z. A span's deck is `RoomWays.DECK_WIDTH` (12) across; its words pick planks, stone or marble, rope, logs or iron.
+A bridge room builds no walls at its sides, and the land runs on under its deck ([ground-and-ways.md](ground-and-ways.md#bridges-and-rivers-under-them)).
+A boat afloat lies on the room's own water or across a side on the water there, never on dry land.
+
+## How high: Placement
+
+Everything placed on the land goes through `Placement.place(node, spot, footing)`; `spot()` gives the ground callable
+(`GroundHeight.at()` through the node's frame, `Placement.under_ground()`), the stand area and the level. Footings:
+
+| Footing | For | Height |
+|---|---|---|
+| `LEVEL` | Buildings, huts, towers | Level on the highest ground under the footprint, `LEVEL_SINK` into it; a foot down to the lowest |
+| `INTO_FACE` | A cave's mouth, a gate or door in a face | The floor of the room it is entered from, back in the face |
+| `SLOPE` | Rocks, scatter, props of the open | On the ground under it, leaning to the slope where asked |
+| `STAND` | Mobs, players, items | Inside the stand area (`RoomGround.clip_slot()`), on the ground |
+| `EDGE` | Stairwells, doors, signs | At the stand area's edge (`GroundHeight.edge_point()`), facing the target |
+| `HANG` | Ladders, ropes | At the height given (`GroundWays`) |
+| `WALL` | Murals, wall art | At the wall's own seat |
+| `SINK` | Earthen models (a barrow's mound) | At the footprint's level, sunk into the land, no foot |
+
+What stands on water stands at least `WATER_CLEAR` over its surface. `place()` leaves its result in the node's meta
+(`Placement.META`: footing, lift, low, high, level, foot). `MapProps` places a pinned or LEVEL frontage at the highest
+ground and every other prop `SLOPE` at its slot's height over the room's ground.
+
+**Portal models.** `ModelFooting.seat()` stands a free-standing model (house, hut, tower, village, town: `SET_INTO`
+unless a face stands behind) `LEVEL` on the highest ground under its real footprint (its bounds on a 5 x 5 grid), with a
+foot of rock (`FOOT_PIECE`) where it stands more than `FOOT_LEAST` over the lowest; a cave's mouth, a gate or a door with
+rock behind goes `INTO_FACE`. A model standing on water is moved off it, up to `MOVE_LIMIT`, if no wider than
+`OFF_WATER_LARGEST`.
+
+**Detail.** `PropDetail` makes a whole prop no taller than `KNEE` and no wider than `SMALL_ACROSS`, and any piece no
+bigger than `PIECE`, cast no shadow and draw only within the small-prop distance (`thin_end()`, Game > Graphics,
+small-prop detail), faded over `THIN_MARGIN`. `INDEMMA_PROP_DETAIL=off` turns it off.
+
+## Doors and climbs read from names and flags
+
+The map has no per-exit look text; an exit has its direction, target, `doorname` and flags. A door's name usually says
+what hides the way, not what it is built of: `MapPresentation.door_family()` reads it as growth, rock, wall, a piece of
+furniture or a hanging, and only a named material (a wooden door, an iron gate) gets a frame and leaf. Flags:
+
+- a way across a side MUME wants climbed (`MapPresentation.climb_side()`) is a scramble of rock, or of logs and stumps in
+  a wood (`RoomExits.build_scramble()`), never a gap in a wall;
+- NO_BLOCK, NO_BREAK and NO_PICK together (`MapPresentation.SEAMLESS_DOOR`) are a piece of the wall that turns flush,
+  with no frame; a secret from one side only has a leaf and frame on that side alone;
+- DELAYED doors swing slowly; RANDOM maze rooms get a thin mist along their sides (`src/runtime/world/maze_mist.gd`).
+
+## Keeping and curating props
+
+`tools/bake_props.gd --map=MAP --output=FILE [--report] [--room=REF ...] [--all]` writes what each room's words earn into
+an overlay file: a `props` list (each `{"prop", "origin": "words", "evidence"}`) and a forest's `variant`, keyed by
+`mume:<server id>`. It updates an existing file and touches only `props`, `note`, `variant` and `server_id`; `--all`
+skips rooms marked `curated`. Loaded as an overlay it reproduces the derived result exactly. In the explorer, **Overlay >
+Props in this room** lists what the room earned and why, **Keep room props** writes them into the overlay as the room's
+own entry, and the overlay editor moves, removes and adds props as `place`, `remove` and `hand`.
+
+Containers MUME lists in the current room are drawn by `container_view.gd`. Where the words already stand a chest
+whose evidence is that very contents line, that prop is the container, marked observed while MUME lists it; nothing is
+written to the overlay.
+
+## The room's people
+
+`RoomOccupants` draws everyone MUME reports in the player's room; `RoomChars` owns the facts. Everyone answering to one
+keyword stands together in a group, running left to right as the player sees it, so the second from the left is
+`2.<keyword>`. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
+lattice `SPOT_PITCH` apart inside `WALL_MARGIN`, within `EYES_LIMIT` in first person or the map's frame ahead in the
+orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of what stands on the floor
+(`obstacles`, `PROP_CLEARANCE`), the doors (`DOOR_CLEARANCE`), the keepers' spots (`ROLE_CLEARANCE`) and the wells of
+the ways and a space's footprint (`RoomExits.in_stairwell()`, `STAIRWELL_CLEARANCE`). Where the floor is full, the
+overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`); past `SLOT_COUNT` (36) no body is made.
+
+A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomLayout.keeper_spot()`): in front of his
+counter or at the far side, always where the view shows him (`RoomOccupantsFloor.keeper_seen()`: on the map ahead along
+the camera's look within `KEEPER_MAP_FAR` and `KEEPER_MAP_SIDE`, whichever way the player faces), off the ground's heap
+and herb patch, which keep off the player as the camera looks (`GroundItemsView.marker_places()`, FIX.347); a keeper
+at his counter stays there anywhere in the picture clear of the bottom bars. A click on the player's own figure
+(`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
+
+A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
+(`fight_places()`); the player's group stands to one side and the followers on the other, marked with a ring
+(`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
+drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
+through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.
+
+## Contracts
+
+1. Every prop keeps its reason: `origin` and `evidence` on its item and its node (`MapOverlay.room_items()`,
+   `MapProps.build()`), shown by `PropTooltip`.
+2. Derived props never win over an author: a room's own `props` replace them, `add`/`suppress`/`remove`/`place` edit
+   them (`MapOverlay.collect_items()`).
+3. Placement is deterministic, seeded from the room's stable identity (`MapProps.slot_seed()`; `tools/room_fingerprint.gd --against` proves a refactor keeps it).
+4. No placed thing's y is written outside `src/runtime/ground/placement.gd` (`tests/architecture_smoke.gd` rule
+   `placement_y`, allowances in `tests/architecture_allowlist.json`).
+5. What `Placement.place()` stood on the land is where its footing says, against `GroundHeight.at()` through the
+   node's real transforms (`tests/placement_contract_smoke.gd`).
+6. Props keep out of the middle, the approaches, the ways' wells and each other (`PropSlots.find_slot()`,
+   `tests/props_smoke.gd`).
+7. Mobs are never props; a contents line on a mob's gear earns nothing (`RoomProps`).
+
+## How to verify
+
+| Test | Checks | Tier |
+|---|---|---|
+| `tests/props_smoke.gd` | Rules on synthetic rooms, layering, placement in rendered fixtures; with `--map` the whole map; `--capture` pictures | map |
+| `tests/props_seeding_smoke.gd` | Every room's props asked under the shipped layers; seeded accents drawn and held by room_items(); `--dump` for tools/props_census.py | map |
+| `tests/placement_contract_smoke.gd` | The footing contract over the Misty block and random rooms | map, `timeout=2400` |
+| `tests/arrangement_size_smoke.gd` | Columns the words set out in a room larger than a cell | map |
+| `tests/containers_smoke.gd` | Live containers | map |
+| `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
+| `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd`, `tests/figures_ground_smoke.gd` | One figure to a keeper's spot, bodies, figures on the drawn ground | map |
+| `tests/test_props_bake.py` | The props bake: precedence, closed outcomes, doorways | Python, `python3 -m unittest` |
+
+Tiers are in `tests/tiers.txt` (an unlisted test is map). A worker runs the changed tests through `tools/quick_gate.sh`;
+the verifier runs the tiers.
+
+## History
+
+- `git show docs-archive-d6:docs/props.md`
+- `git show docs-archive-d6:docs/map-variety-plan.md`
+- `git show docs-archive-d6:docs/room-content-survey.md`
+- `git show docs-archive-d6:docs/figure-placement.md`

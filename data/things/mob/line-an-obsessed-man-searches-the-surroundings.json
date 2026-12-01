@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A gaunt, unkempt man standing in A-pose, full body, plain background. Wild uncombed dark hair, scraggly beard, hollow cheeks. A patched undyed wool tunic, a travel-stained faded brown hooded cloak, worn leather boots, a small pouch at his belt. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "search",
+    "attack_punch"
+   ],
+   "colours": [
+    "faded brown",
+    "undyed wool",
+    "dirty grey",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "What he searches for, and so his trade, is unknown."
+   ],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "line:an obsessed man searches the surroundings",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "An obsessed man searches the surroundings."
+    ]
+   },
+   "look": "A gaunt, unkempt man with wild, uncombed hair and a scraggly beard, bent forward and peering at the ground. He wears a travel-stained brown cloak over a patched tunic. Use the hunter body with its bow removed, recoloured to faded browns.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d0a03dadf26b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An obsessed man searches the surroundings",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The line gives only his obsession and his searching, so a ragged, haunted look is drawn. The hunter body suffices once it is restyled."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-obsessed-man-searches-the-surroundings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an obsessed man searches the surroundings"
+ }
+}

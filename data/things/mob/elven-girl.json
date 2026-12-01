@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender young girl with golden hair cut to shoulder length, narrow face, pale blue eyes, soft sage green long dress, darker green silk sash at the waist, simple leather sandals, light springing stance, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "skip",
+    "talk"
+   ],
+   "colours": [
+    "sage green",
+    "straw gold",
+    "undyed linen",
+    "light leather"
+   ],
+   "culture": "falathrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "elven girl",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This young elf has golden hair that has been cut to shoulder length. Her face has a slightly narrow curvature to it and\nher eyes are a pale blue. She walks with a spring in her step; she is enjoying her life in the Grey Havens.",
+     "gear": [
+      "a soft green dress (worn on body)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a green silken sash (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "an elven girl"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "Use the pack elf body scaled down and without the fiery tint: a young elf girl with golden hair cut to the shoulders, a narrow face and pale blue eyes. She wears a soft green dress with a green silk sash and sandals. She walks lightly, with a spring in her step.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "36726d4d633d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This young elf has golden hair that has been cut to shoulder length.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives her golden shoulder-length hair, narrow face and pale eyes, and her gear is a green dress, sash and sandals; the elf body fits, but the Fire_Elf tint is wrong for a girl of the Havens."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-girl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven girl"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall slender leather arrow quiver, dark brown with a narrow tapering body and a shoulder strap, the rim and seams laced and lined with a row of small stones and dark red gems, plain graceful shape, upright, side view, plain light background.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "muted green grey",
+    "deep red"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The quiver's own material is not stated; leather is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "three pounds"
+    },
+    "description": "A beautiful quiver of obvious elven craftsmanship, it is laced with a lining of gems and rubies that make your eyes sparkle.",
+    "flags": [
+     "Arrows quiver",
+     "Magic",
+     "Eff vs fire"
+    ],
+    "identify": "quiver",
+    "key": "laced quiver",
+    "keywords": [
+     "quiver",
+     "laced"
+    ],
+    "names": [
+     "a laced quiver"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A slender, tall quiver of fine dark leather with a narrow, leaf-tapered body and a carrying strap. Its mouth and seams are laced and lined with a row of small gems and dark rubies. The elven work is plain and graceful, little worn.",
+   "material": [
+    "leather",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b25cc50adb79",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A beautiful quiver of obvious elven craftsmanship, it is laced with a lining of gems and rubies",
+   "shown": "on back",
+   "size_m": [
+    0.7,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a quiver of elven craftsmanship laced with a lining of gems and rubies. Quivers ride on the back, and no weapon kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:laced-quiver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "laced quiver"
+ }
+}

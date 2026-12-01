@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft thin brown leather satchel bag with a drawstring mouth and belt loop, slightly bulging sides, creased supple leather, a small polished copper retort flask and small clear glass measuring cups standing beside it, side view, plain light background",
+   "category": "container",
+   "colours": [
+    "soft brown",
+    "dark tan",
+    "dull copper"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The bag's closure and strap are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "notes": [
+      "You look into the pockets and see:",
+      "An exquisite retort of polished copper.",
+      "A delicate set of translucent glass measuring cups."
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "This bag is made of thin, soft leather. Inside, the bag holds several simple tools wrapped in woolen cloth, and an assortment of small containers, bottles, vials, and bowls. Seven pockets line the inside of the bag. You look into the pockets and see: An exquisite retort of polished copper. A delicate set of translucent glass measuring cups.",
+    "flags": [
+     "For mixing herblores, upgraded"
+    ],
+    "identify": "container",
+    "key": "enhanced herbal kit",
+    "keywords": [
+     "kit",
+     "herbal",
+     "bag",
+     "herbal-kit",
+     "enhanced",
+     "enhanced-kit"
+    ],
+    "names": [
+     "an enhanced herbal kit"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A soft, thin leather bag with a drawstring mouth that hangs at the belt. Its sides bulge a little from bottles, bowls and cloth-wrapped tools inside, and seven stitched pockets line the inner walls. Inside sit a small polished copper retort and a few clear glass measuring cups, though only the bag shows when carried. The leather is supple, creased and a little darkened from handling.",
+   "material": [
+    "leather",
+    "wool",
+    "copper",
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e0fd5cb9aaff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bag is made of thin, soft leather.",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a bag of thin, soft leather holding tools, a copper retort and glass cups. It is light enough to hang at a belt, and no kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:enhanced-herbal-kit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "enhanced herbal kit"
+ }
+}

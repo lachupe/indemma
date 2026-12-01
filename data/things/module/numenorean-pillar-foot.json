@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no labels, no runes, no inscription, with empty space all round it. Seen from a slight three-quarter angle: the foot (base block) of a stacked pillar, exactly 1.3 m square and about 0.6 m tall, of pale grey close-fitted Numenorean ashlar of the Dunedain of Arnor, no mortar showing, with a little moss in the joints; a flat square plinth with a plain stepped moulding on top and a flat round or square seat on its top face about 0.8 m across for the shaft to stand on; flat bottom, flat square sides, nothing sticking out. No figures, no glow, no ivy, no trees, no landscape round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 2026-11-12); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-12",
+   "why": "new pieces of the culture kits (kits study 2, section E)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-pillar-foot",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-002-numenorean-pillar-foot",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cc24-28ff-75a1-b59e-234d3368ac41",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part1-sheet.png)",
+   "bytes": 2409832,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/wallkits/numenorean/pillar-foot.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-002-numenorean-pillar-foot",
+   "md5": "d4e3a0706e9c6d6f967157178f2ca10d",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "kits-study2",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/numenorean-pillar-foot",
+   "sha256": "8d320b74d3e82aa7f3cfd6df195ed70617b183541b237afb2a89f988219adb01",
+   "when": "2026-11-11"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

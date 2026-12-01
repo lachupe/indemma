@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender dagger lying flat, side view, plain background. Narrow steel blade of triangular cross-section with gently curved double edges tapering to a sharp point. Only a tiny stub of crossguard. Smooth brown wooden grip. The steel tang ends in a smooth rounded steel knob pommel. Plain, no decoration.",
+   "category": "weapon",
+   "colours": [
+    "bright steel grey",
+    "warm brown"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.0,
+    "description": "The steel blade of this dagger is of triangular section and about eight inches long. Both of its slightly curved edges have been sharpened, ending in a dangerous-looking point. The metal part continues through the nearly inexistent quillons and the wooden hilt, finally enlarging into a smooth piece that balances the weight of the weapon.",
+    "flags": [
+     "Anti-evil",
+     "Anti-neutral"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "elven dagger",
+    "keywords": [
+     "dagger",
+     "elven",
+     "pweapon"
+    ],
+    "names": [
+     "an elven dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 66
+   },
+   "kit": "dagger",
+   "look": "An eight-inch steel blade of triangular section with two slightly curved, sharpened edges that meet in a keen point, in a slender leaf-like shape. The quillons are almost absent; the tang runs through a wooden grip and swells into a smooth, rounded metal counterweight pommel. The make is plain, elegant and new.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "30326a98ccc4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The steel blade of this dagger is of triangular section and about eight inches long",
+   "shown": "at belt",
+   "size_m": [
+    0.33,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dagger a distinct build: a triangular-section blade, nearly no quillons, and a tang ending in a swelling pommel. That differs enough from a stock dagger to warrant a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven dagger"
+ }
+}

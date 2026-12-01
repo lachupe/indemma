@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth silk cloth in muted sage green with a soft sheen, tied in a simple knot with two loose ends hanging down, shown as a waist band ring, side view, plain background. No pattern, no fringe, no jewels.",
+   "category": "clothing",
+   "colours": [
+    "muted sage green",
+    "soft sheen grey-green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven fisher (elf)",
+     "elven girl (elf)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "green silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "green"
+    ],
+    "names": [
+     "a green silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk wound around the waist and knotted at one hip, with the two ends hanging loose. The cloth has a soft sheen and no ornament. It is clean and unworn.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb1481dda558",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.1,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is long, sleek, shiny silk, and it is worn in the belt slot. Elves carry it, which suggests a slender, plain make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green silken sash"
+ }
+}

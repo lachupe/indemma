@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A squat broad creature with swart grey-green skin covered in pale old scars, one torn ear, crude iron cap, battered brown leather jerkin, rough iron axe in hand, sullen face, full body, neutral A-pose, plain background.",
+   "build": "stocky",
+   "carries": [
+    "rough iron axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-green",
+    "pale scar grey",
+    "battered leather brown",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "heavily-scarred orc",
+    "names": [
+     "A heavily-scarred orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A heavily-scarred orc stands here, begrudging your presence."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A squat swart orc whose face and arms are crossed with old pale scars, one ear torn away. He wears a battered leather jerkin and a crude iron cap, and holds a rough axe. He has a sullen, grudging stance. Use the Ash_Walker body with a scarred skin texture.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "96c7efdc7bb5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A heavily-scarred orc stands here, begrudging your presence.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says heavily scarred and the room shows a begrudging stance. The pack orc body fits with scars added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:heavily-scarred-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "heavily-scarred orc"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft thin tan leather satchel bag with a flap and drawstring, creased and sagging, the necks of small bottles and grey wool-wrapped tool bundles peeking from its mouth. Simple stitching, scuffed surface. Upright, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "tan leather",
+    "dark brown",
+    "undyed grey wool"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This bag is made of thin, soft leather. Inside, the bag holds several simple tools wrapped in woolen cloth, and an assortment of small containers, bottles, vials, and bowls. Seven pockets line the inside of the bag.",
+    "flags": [
+     "For mixing herblores"
+    ],
+    "identify": "container",
+    "key": "herbal kit",
+    "keywords": [
+     "kit",
+     "herbal",
+     "bag",
+     "herbal-kit"
+    ],
+    "names": [
+     "a herbal kit"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A soft, thin leather bag with a flap closure and a drawstring, worn hanging at the belt. The leather sags and creases, and the necks of small bottles and vials and the ends of wool-wrapped tools show at the mouth. The stitching is simple and the surface is scuffed from use.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d989d2a741e9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bag is made of thin, soft leather.",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.22,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a bag of thin, soft leather holding tools wrapped in wool and small vessels. It is carried as a belt pouch."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:herbal-kit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "herbal kit"
+ }
+}

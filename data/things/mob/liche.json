@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "guess",
+   "brief": "A gaunt corpse-like man of dried grey skin over bone with dark empty eye sockets, wisps of white hair and long bony fingers, wearing a tattered rotting faded black robe and a corroded iron circlet. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_claw"
+   ],
+   "colours": [
+    "faded black",
+    "ash grey",
+    "bone",
+    "corroded iron"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "There is no description and no zone, so whether it is skeletal or robed is guessed."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "liche",
+    "names": [
+     "The Liche"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gaunt dead sorcerer, little more than dried grey skin over bone, with empty dark eye-sockets, wisps of white hair and long bony fingers. He wears a tattered, rotting robe of faded black and grey with a corroded iron circlet. He stands stiffly and spreads his hands to cast.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "30d780252de3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name gives only a liche, a corporeal dead sorcerer, which the translucent Ghost model shows poorly. With no text, it gets the plain look of its kind."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:liche",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "liche"
+ }
+}

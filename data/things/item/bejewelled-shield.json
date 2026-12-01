@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round metal shield with a raised rim and a low central boss, its front covered in an irregular collage of small set red and green gemstones and inlaid patches of dull gold and silver, grey steel base, front view, plain white background",
+   "category": "shield",
+   "colours": [
+    "dull steel grey",
+    "dim gold",
+    "deep red",
+    "dark green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is called very light, yet it weighs close to nine kilograms, so the thickness is uncertain."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "parrying": "excellent",
+     "weight_words": "one stone and six pounds"
+    },
+    "description": "This shield is not exceptionally large, but it is very maneuverable. It is very light for its size, and on its front is a brilliant collage of gems and precious metals.",
+    "flags": [
+     "Magic",
+     "+Spell defense"
+    ],
+    "identify": "shield",
+    "key": "bejewelled shield",
+    "keywords": [
+     "shield",
+     "round",
+     "bejewelled"
+    ],
+    "names": [
+     "a bejewelled shield"
+    ],
+    "now": {
+     "model": "res://assets/weapons/meshy/Bejewelled_Shield.glb"
+    },
+    "slot": "Shields",
+    "weight": 880
+   },
+   "kit": "shield",
+   "look": "A modest round shield with a thin steel face and a raised rim. Its whole front is covered by a collage of set gems and small inlaid plates of gold and silver, arranged in irregular patches around a low central boss. Old work, still whole, with the metals dimmed and the stones dull.",
+   "material": [
+    "steel",
+    "gold",
+    "silver",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f3f0ceb27dfe",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "on its front is a brilliant collage of gems and precious metals",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.6,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a not-too-large round shield with a collage of gems and precious metals on its face, which the stock shield kit does not show. A model made for it already exists (Bejewelled_Shield.glb) and can be kept if it matches."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bejewelled-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bejewelled shield"
+ }
+}

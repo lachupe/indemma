@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A gate frame for a hedge or field fence: two stout square oak posts 2.8 m tall standing 3.2 m apart, joined at the top by a heavy squared oak lintel beam with a short brace in each upper corner. Nothing between the posts: no gate leaf, no fence or hedge attached. Weathered grey-brown oak, a few iron nails and strap plates. Each post ends at the bottom in a rough squared foot that would sink into the ground. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "module",
+   "culture": "by place; muted Middle-earth house look",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "O2: the frame of a gate in a hedge or field fence (the enclosure runs up to it)",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:gate-frame-timber",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 15,
+   "job": "openings-gate-frame-timber",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac42-368b-76bb-83a2-a733c6e670a4",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-gate-frame-timber/still_*.png) and the finish's triangle count",
+   "bytes": 2572512,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Gate_Frame_Timber.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-gate-frame-timber",
+   "md5": "ecd935f4508f854a98fd1bf2b6bbc4ad",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/module/gate-frame-timber",
+   "sha256": "fd64c2735cc7da3e0e8e7d040f862902ffb95ff8358a2bc873f355f9f1438373",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

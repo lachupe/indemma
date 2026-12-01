@@ -1,0 +1,103 @@
+---
+id: "MAPEDIT.712"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "1f2682ff2a83d0ff81f008132ca25b7d"
+requested_at: "2026-11-14T10:16:27Z"
+stage: "shots"
+branch: "mapedit/batch-mreq-1114"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the"
+---
+
+# MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3777",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3777"
+  },
+  "created_at": "2026-11-14T10:16:27Z",
+  "description": "exit to the north is just plain, non numenorean archway, without wall.",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "1f2682ff2a83d0ff81f008132ca25b7d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          230,
+          -4
+        ],
+        "frame": "space:minas-brethil",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:minas-brethil",
+        "position": [
+          230,
+          -4,
+          0
+        ]
+      },
+      "key": "fp:acc1830461fd",
+      "map_id": "3777",
+      "mmapper_cell": [
+        230,
+        -4,
+        0
+      ],
+      "name": "The Hall of Ancient Tales"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T10:16:37.033Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-14 (%s): the way north out of The Hall of Ancient Tales 3777 into the Cave of History 3776 stood as a loose archway on an edge neither room closed (edge table: doorway_prop loose_arch, both closures none). The hall is stone ("ten times thirty meters in size and made of stone"), so its north side is now the stone wall with the opening, the arch set into it (spec tools/place_by_hand/mapedit_1114_mreq_minas_hall.json, boundaries north stone). The arch kit itself (not Numenorean) is the town's kit for this place; a culture change was not made, as the user's words only ask for the wall. Decided by worker, 2026-11-14. Undo: drop the spec's 3777 line. Visual acceptance: pending.
+
+## Verification 2026-11-15: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> 3777 north: walls now flank it, but the way is still a plain gap between tan panels, no Numenorean arch.
+
+Look at: 3777-side-north
+
+Pictures:
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.712/3777-play-north.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.712/3777-side-north.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.712/3777-overview.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.712/3777-close.png
+
+Capture rooms: 3777

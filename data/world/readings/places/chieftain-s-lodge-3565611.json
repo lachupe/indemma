@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "chieftain-s-lodge-3565611",
+ "space": "space:chieftain-s-lodge",
+ "bundle_hash": "c4a7fb7068e5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The Dunlending chieftain's lodge on the north side of the Village Square: one dark timber hall hung with game heads and faded painted maps, with a stone hearth, entered through a carved wooden door from the square. Behind a map on the east wall a hidden door opens on a small musty cache with an earthen floor, holding a chest.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:11331115",
+   "name": "Chieftain's Lodge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "through a carved wooden door"
+  },
+  {
+   "key": "mume:7704984",
+   "name": "Secret Cache",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Hollowed out behind the map"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The only apparent exit lies to the south",
+   "back west, through the map hung"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11331115",
+   "exit": "south",
+   "to": "Village Square",
+   "what": "a carved wooden door onto the village square"
+  }
+ ],
+ "doubts": [
+  "The Secret Cache is 'hollowed out' with an earthen floor: I wrote it hewn, but it may simply be a walled-off timber nook of the lodge (built); a second look should decide whether the drawing gives it earth walls or the lodge's own.",
+  "The south door to the Village Square is flagged HIDDEN although the lodge's text calls it 'the only apparent exit' and the square sees 'an impressive lodge' to the north; check whether the HIDDEN flag belongs on the east door to the cache instead."
+ ]
+}

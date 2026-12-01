@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A plump hobbit innkeeper, full body, neutral A-pose, plain background. Round rosy face, brown curls, cream linen shirt with rolled sleeves, plum-brown waistcoat stretched over a round belly, long cream apron, brown breeches, bare hairy feet, ring of iron keys on his belt. Low-poly, muted earth tones.",
+   "build": "heavy",
+   "carries": [
+    "ring of keys"
+   ],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "cream apron",
+    "plum brown waistcoat",
+    "undyed linen",
+    "brass"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "line:a well-fed hobbit has set up an inn here, renting out rooms",
+    "names": [],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A well-fed hobbit has set up an inn here, renting out rooms."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "A plump, well-fed hobbit innkeeper with rosy cheeks and brown curls. He wears a linen shirt with rolled sleeves, a buttoned waistcoat stretched over his belly, a long cream apron and breeches, and goes barefoot. He has a ring of keys at his belt. Keep the Blacksmith's apron and body, make it rounder, and recolour it in innkeeper tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dc2e228e9569",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A well-fed hobbit has set up an inn here, renting out rooms.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is well-fed and runs an inn, so he is drawn round, with an apron and keys. The Blacksmith body with its apron is a fair base for an innkeeper."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-well-fed-hobbit-has-set-up-an-inn-here-renting-out-rooms",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a well-fed hobbit has set up an inn here, renting out rooms"
+ }
+}

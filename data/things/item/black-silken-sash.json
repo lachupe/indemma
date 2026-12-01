@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow sash of smooth black silk laid flat in a loose curve, soft subtle sheen, plain with no fringe or pattern, top view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The length and width of the sash are guesses."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "black silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "black"
+    ],
+    "names": [
+     "a black silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow sash of smooth black silk with a soft sheen. It is plain, with no fringe, and is worn tied round the waist.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d360d6ab59ec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, sleek, shiny silk band, and it is worn in the belt slot."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black silken sash"
+ }
+}

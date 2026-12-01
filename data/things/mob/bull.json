@@ -1,0 +1,123 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "A large bulky bull in side view, dun brown hide, two curved cream horns, heavy shoulders, low-poly, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "graze"
+   ],
+   "colours": [
+    "dun brown",
+    "dark brown",
+    "horn cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "key": "bull",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Larger and bulkier than his female counterparts, the bull appears to be quite a strong beast. Two horns adorn his head,\ngreat tools to attack any rival bulls or others that might enter his domain.",
+     "kind": "multipede",
+     "level": "7",
+     "sex": "male"
+    },
+    "names": [
+     "A bull",
+     "a bull"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Bull.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A bull stands here, calmly looking around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Lhun Valley",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A big, bulky bull with two horns, calm and looking about. The pack bull serves as it is, best in a dull brown or dun hide.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "70771c976da3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Larger and bulkier than his female counterparts",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to the pack bull already shows a horned, bulky bull, as the text describes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bull",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/bull-model",
+   "sha256": "d3a8def55e082cae62685e75f6e1d287ec1101420d6b3ec2cb07c56df60deb4b",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bull"
+ }
+}

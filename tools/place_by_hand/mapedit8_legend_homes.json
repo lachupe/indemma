@@ -1,0 +1,1339 @@
+{
+	"name": "mapedit8-legend-homes",
+	"who": "the user, 2026-10-18 (Rivendell's legend homes)",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:a-short-hall": {
+			"display": "instance",
+			"name": "A Short Hall",
+			"rooms": [
+				"map:95771",
+				"map:95772",
+				"map:114402"
+			],
+			"evidence": "A Short Hall (95771) a legend home: 95772 Tryalno's Sanctuary, 114402 Magi's Temple, entered from The River House (7990) by its west way, drawn only as a door there; the user, 2026-10-18: \"All west south etc from 95771 -> instance, instance squashed into 7990. 7990 itself moved 1s of 8013\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:7990 west",
+			"portals": {
+				"map:7990 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:dwarven-council": {
+			"display": "instance",
+			"name": "Entrance Hall",
+			"rooms": [
+				"map:97059",
+				"map:97061",
+				"map:97060"
+			],
+			"evidence": "Entrance Hall (97059) a legend home with the two behind it: 97061 Dwarven Council (north), 97060 Nain's Chamber (south, a door), entered from Trail through a Pine Forest (8044) by its east way (the Entrance Hall's door west), drawn only as a door there; the user, 2026-11-16, at 97059 (MAPEDIT.858): \"this got to be a legendhome as well, part of north or south one\": the hall leads only to the two homes (\"The well crafted hallway leads to a council chamber north of here, and ends in a sturdy stone door south of here\"), so it joins them as one home (was: Dwarven Council and Nain's Chamber two homes on the hall's north and south ways, the user, 2026-10-18: \"97059 1n and 1s legendhome.\"); the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: put back space:dwarven-council (97061, front map:97059 north) and space:nain-s-chamber (97060, front map:97059 south)",
+			"front": "map:8044 east",
+			"portals": {
+				"map:8044 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:rilmamir-s-house-of-healing": {
+			"display": "instance",
+			"name": "Rilmamir's House of Healing",
+			"rooms": [
+				"map:96867"
+			],
+			"evidence": "Rilmamir's House of Healing (96867) a legend home: one room, entered from Warrior Training Yard (96845) by its east way, drawn only as a door there; the user, 2026-10-18: \"96867 instance, 96846 and d w also instance\"; \"95149 and 96867 legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:96845 east",
+			"portals": {
+				"map:96845 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-small-wooden-building-2": {
+			"display": "instance",
+			"name": "A Small Wooden Building",
+			"rooms": [
+				"map:96846",
+				"map:96837",
+				"map:96849"
+			],
+			"evidence": "A Small Wooden Building (96846) a legend home: 96837 A Dark Cellar, 96849 A Storage Room, entered from Warrior Training Yard (96845) by its north way, drawn only as a door there; the user, 2026-10-18: \"96867 instance, 96846 and d w also instance\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:96845 north",
+			"portals": {
+				"map:96845 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:grand-entryway": {
+			"display": "instance",
+			"name": "Grand Entryway",
+			"rooms": [
+				"map:115011",
+				"map:115012",
+				"map:115013"
+			],
+			"evidence": "Grand Entryway (115011) a legend home: 115012 Zaber's Training Area, 115013 Patio above the Courtyard, entered from Guards' Office (114395) by its east way, drawn only as a door there; the user, 2026-10-18: \"115011 - instance. Lets actually separate instances and make a special case for legendhome ...\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:114395 east",
+			"portals": {
+				"map:114395 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:telessar-s-lounge": {
+			"display": "instance",
+			"name": "Telessar's Lounge",
+			"rooms": [
+				"map:97460"
+			],
+			"evidence": "Telessar's Lounge (97460) a legend home: one room, entered from Guards' Office (114395) by its north way, drawn only as a door there; the user, 2026-10-18: \"97460 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:114395 north",
+			"portals": {
+				"map:114395 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:jaagern-s-foundry": {
+			"display": "instance",
+			"name": "Jaagern's Foundry",
+			"rooms": [
+				"map:115387"
+			],
+			"evidence": "Jaagern's Foundry (115387) a legend home: one room, entered from Path to the Fields (8045) by its south way, drawn only as a door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8045 south",
+			"portals": {
+				"map:8045 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:earile-s-garden-of-meditation": {
+			"display": "instance",
+			"name": "Earile's Garden of Meditation",
+			"rooms": [
+				"map:99000"
+			],
+			"evidence": "Earile's Garden of Meditation (99000) a legend home: one room, entered from Path to the Fields (8045) by its north way, drawn only as a door there; the user, 2026-10-18: \"115387 legenhome, 99000 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8045 north",
+			"portals": {
+				"map:8045 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:living-room-4": {
+			"display": "instance",
+			"name": "Living Room",
+			"rooms": [
+				"map:95144",
+				"map:95145"
+			],
+			"evidence": "Living Room (95144) a legend home: 95145 Snuggery, entered from Vineyards (8020) by its north way, drawn only as a door there; the user, 2026-10-18: \"95144 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8020 north",
+			"portals": {
+				"map:8020 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:galawon-s-living-room-2": {
+			"display": "instance",
+			"name": "Galawon's Living Room",
+			"rooms": [
+				"map:8022",
+				"map:17951",
+				"map:17952"
+			],
+			"evidence": "Galawon's Living Room (8022) a legend home: 17951 Galawon's Study, 17952 Galawon's Private Quarters, entered from Fields (8021) by its north way, drawn only as a door there; the user, 2026-10-18: \"8022 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8021 north",
+			"portals": {
+				"map:8021 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:risneth-s-chamber-2": {
+			"display": "instance",
+			"name": "Risneth's Chamber",
+			"rooms": [
+				"map:119836"
+			],
+			"evidence": "Risneth's Chamber (119836) a legend home: one room, entered from Fields (8021) by its east way, drawn only as a door there; the user, 2026-10-18: \"119836 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8021 east",
+			"portals": {
+				"map:8021 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-terrace": {
+			"display": "instance",
+			"name": "A Terrace",
+			"rooms": [
+				"map:119443",
+				"map:119444"
+			],
+			"evidence": "A Terrace (119443) a legend home: 119444 Gray's Dwelling, entered from Guards' Office (114395) by its up way, drawn only as a door there; the user, 2026-10-18: \"119443 legend home, This and eastern room\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"; its way out: 119443 west to 8014",
+			"front": "map:114395 up",
+			"portals": {
+				"map:114395 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:stairwell": {
+			"display": "instance",
+			"name": "Stairwell",
+			"rooms": [
+				"map:17892",
+				"map:17893",
+				"map:17894"
+			],
+			"evidence": "Stairwell (17892) a legend home: 17893 Alvedon's Treasury, 17894 Alvedon's Resting Room, entered from A Modest Temple (8015) by its down way, drawn only as a door there; the user, 2026-10-18: \"17892 and 2 west legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8015 down",
+			"portals": {
+				"map:8015 down": {
+					"look": "door"
+				}
+			}
+		},
+		"space:carlton-s-suite": {
+			"display": "instance",
+			"name": "Carlton's Suite",
+			"rooms": [
+				"map:95149"
+			],
+			"evidence": "Carlton's Suite (95149) a legend home: one room, entered from Warrior Training Yard (96845) by its west way, drawn only as a door there; the user, 2026-10-18: \"95149 and 96867 legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:96845 west",
+			"portals": {
+				"map:96845 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:large-smooth-cavern-2": {
+			"display": "instance",
+			"name": "Large Smooth Cavern",
+			"rooms": [
+				"map:103420",
+				"map:103421",
+				"map:103422"
+			],
+			"evidence": "Large Smooth Cavern (103420) a legend home: 103421 Descending Staircase, 103422 Jerle's Chamber, entered from Bottom of a Waterfall in the Bruinen (8030) by its east way, drawn only as a door there; the user, 2026-10-18: \"103420 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8030 east",
+			"portals": {
+				"map:8030 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:watery-path-among-the-trees": {
+			"display": "instance",
+			"name": "Watery Path among the Trees",
+			"rooms": [
+				"map:103423",
+				"map:103424",
+				"map:103425"
+			],
+			"evidence": "Watery Path among the Trees (103423) a legend home: 103424 The Oak Hall, 103425 Eolo's Tree House, entered from Bottom of a Waterfall in the Bruinen (8030) by its south way, drawn only as a door there; the user, 2026-10-18: \"103423 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8030 south",
+			"portals": {
+				"map:8030 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:gail-s-hideout-among-the-swaying-branches": {
+			"display": "instance",
+			"name": "Gail's Hideout among the Swaying Branches",
+			"rooms": [
+				"map:105144"
+			],
+			"evidence": "Gail's Hideout among the Swaying Branches (105144) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its up way, drawn only as a door there; the user, 2026-10-18: \"and this one too 105144\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101334 up",
+			"portals": {
+				"map:101334 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:the-vestibule": {
+			"display": "instance",
+			"name": "The Vestibule",
+			"rooms": [
+				"map:103417",
+				"map:103418",
+				"map:103419"
+			],
+			"evidence": "The Vestibule (103417) a legend home: 103418 Crystal Garden, 103419 Chamber of Eternal Sleep, entered from Fields (8034) by its south way, drawn only as a door there; the user, 2026-10-18: \"103417 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8034 south",
+			"portals": {
+				"map:8034 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:oropher-s-study-2": {
+			"display": "instance",
+			"name": "Oropher's Study",
+			"rooms": [
+				"map:109998"
+			],
+			"evidence": "Oropher's Study (109998) a legend home: one room, entered from Graceful Archway (105212) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:105212 north",
+			"portals": {
+				"map:105212 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sarion-s-study-2": {
+			"display": "instance",
+			"name": "Sarion's Study",
+			"rooms": [
+				"map:110065",
+				"map:110066"
+			],
+			"evidence": "Sarion's Study (110065) a legend home: 110066 Sarion's Relaxation Chamber, entered from Graceful Archway (105212) by its west way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:105212 west",
+			"portals": {
+				"map:105212 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:rova-s-legendarium-2": {
+			"display": "instance",
+			"name": "Rova's Legendarium",
+			"rooms": [
+				"map:115659"
+			],
+			"evidence": "Rova's Legendarium (115659) a legend home: one room, entered from Balcony of the Sunset (104123) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104123 north",
+			"portals": {
+				"map:104123 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:alderik-s-chamber": {
+			"display": "instance",
+			"name": "Alderik's Chamber",
+			"rooms": [
+				"map:95142"
+			],
+			"evidence": "Alderik's Chamber (95142) a legend home: one room, entered from Balcony of the Sunset (104123) by its east way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104123 east",
+			"portals": {
+				"map:104123 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:mithrel-s-patio": {
+			"display": "instance",
+			"name": "Mithrel's Patio",
+			"rooms": [
+				"map:18151"
+			],
+			"evidence": "Mithrel's Patio (18151) a legend home: one room, entered from Balcony over the River (18141) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:18141 north",
+			"portals": {
+				"map:18141 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:domy-s-living-quarters": {
+			"display": "instance",
+			"name": "Domy's Living Quarters",
+			"rooms": [
+				"map:18150"
+			],
+			"evidence": "Domy's Living Quarters (18150) a legend home: one room, entered from Balcony over the River (18142) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:18142 north",
+			"portals": {
+				"map:18142 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:tatanka-s-chamber": {
+			"display": "instance",
+			"name": "Tatanka's Chamber",
+			"rooms": [
+				"map:119852"
+			],
+			"evidence": "Tatanka's Chamber (119852) a legend home: one room, entered from Balcony over the River (18143) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:18143 north",
+			"portals": {
+				"map:18143 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:kaka-s-royal-bedchamber": {
+			"display": "instance",
+			"name": "Kaka's Royal Bedchamber",
+			"rooms": [
+				"map:119837"
+			],
+			"evidence": "Kaka's Royal Bedchamber (119837) a legend home: one room, entered from Balcony over the River (18144) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:18144 north",
+			"portals": {
+				"map:18144 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:hall-of-the-sunrise": {
+			"display": "instance",
+			"name": "Hall of the Sunrise",
+			"rooms": [
+				"map:97482"
+			],
+			"evidence": "Hall of the Sunrise (97482) a legend home: one room, entered from Balcony of the Sunrise (18146) by its west way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:18146 west",
+			"portals": {
+				"map:18146 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:galadon-s-sanctum": {
+			"display": "instance",
+			"name": "Galadon's Sanctum",
+			"rooms": [
+				"map:95139"
+			],
+			"evidence": "Galadon's Sanctum (95139) a legend home: one room, entered from The Great Library (8053) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8053 north",
+			"portals": {
+				"map:8053 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:orodreth-s-private-bedroom": {
+			"display": "instance",
+			"name": "Orodreth's Private Bedroom",
+			"rooms": [
+				"map:97483"
+			],
+			"evidence": "Orodreth's Private Bedroom (97483) a legend home: one room, entered from The Great Library (8053) by its south way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8053 south",
+			"portals": {
+				"map:8053 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:entrance": {
+			"display": "instance",
+			"name": "Entrance",
+			"rooms": [
+				"map:98947",
+				"map:98948",
+				"map:98949"
+			],
+			"evidence": "Entrance (98947) a legend home: 98948 A Quaint Living Room, 98949 A Small Bedroom, entered from Mage Guild (8048) by its up way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8048 up",
+			"portals": {
+				"map:8048 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-simple-livingroom": {
+			"display": "instance",
+			"name": "A Simple Livingroom",
+			"rooms": [
+				"map:97484",
+				"map:97485",
+				"map:97486"
+			],
+			"evidence": "A Simple Livingroom (97484) a legend home: 97485 Balcony Overlooking the Bruinen, 97486 Tindomerel's Bedchamber, entered from Mage Guild (8048) by its south way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8048 south",
+			"portals": {
+				"map:8048 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:narrow-corridor": {
+			"display": "instance",
+			"name": "Narrow Corridor",
+			"rooms": [
+				"map:17943",
+				"map:17944",
+				"map:17945"
+			],
+			"evidence": "Narrow Corridor (17943) a legend home: 17944 Prayer Room, 17945 Converted Library, entered from Cleric Guild (8047) by its up way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8047 up",
+			"portals": {
+				"map:8047 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:dome-shaped-passage": {
+			"display": "instance",
+			"name": "Dome-shaped Passage",
+			"rooms": [
+				"map:97487",
+				"map:97488",
+				"map:97489"
+			],
+			"evidence": "Dome-shaped Passage (97487) a legend home: 97488 Bright Oakhall, 97489 Elestir's Prayroom, entered from Cleric Guild (8047) by its south way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8047 south",
+			"portals": {
+				"map:8047 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:ankor-s-bower": {
+			"display": "instance",
+			"name": "Ankor's Bower",
+			"rooms": [
+				"map:97481"
+			],
+			"evidence": "Ankor's Bower (97481) a legend home: one room, entered from Hall of Fire (8056) by its north way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8056 north",
+			"portals": {
+				"map:8056 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:aiddar-s-bedchamber": {
+			"display": "instance",
+			"name": "Aiddar's Bedchamber",
+			"rooms": [
+				"map:97480"
+			],
+			"evidence": "Aiddar's Bedchamber (97480) a legend home: one room, entered from Hall of Fire (8056) by its west way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8056 west",
+			"portals": {
+				"map:8056 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-hallway": {
+			"display": "instance",
+			"name": "A Hallway",
+			"rooms": [
+				"map:8072",
+				"map:8071",
+				"map:8074"
+			],
+			"evidence": "A Hallway (8072) a legend home: 8071 White Hall, 8074 Olorion's Bedroom, entered from Private Cubicle (8073) by its east way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:8073 east",
+			"portals": {
+				"map:8073 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:asclepius-refuge-2": {
+			"display": "instance",
+			"name": "Asclepius' Refuge",
+			"rooms": [
+				"map:110125",
+				"map:110126"
+			],
+			"evidence": "Asclepius' Refuge (110125) a legend home: 110126 Sleeping Alcove above the Soothing River, entered from Place surrounded by White Statues (105081) by its up way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:105081 up",
+			"portals": {
+				"map:105081 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:mbahdukun-s-house": {
+			"display": "instance",
+			"name": "Mbahdukun's House",
+			"rooms": [
+				"map:105083"
+			],
+			"evidence": "Mbahdukun's House (105083) a legend home: one room, entered from Place surrounded by White Statues (105081) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:105081 north",
+			"portals": {
+				"map:105081 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:the-midnight-sanctum": {
+			"display": "instance",
+			"name": "The Midnight Sanctum",
+			"rooms": [
+				"map:105142"
+			],
+			"evidence": "The Midnight Sanctum (105142) a legend home: one room, entered from The Old Gardens (104154) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104154 north",
+			"portals": {
+				"map:104154 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:kaldae-s-room-of-prayer-2": {
+			"display": "instance",
+			"name": "Kaldae's Room of Prayer",
+			"rooms": [
+				"map:105143"
+			],
+			"evidence": "Kaldae's Room of Prayer (105143) a legend home: one room, entered from The Old Gardens (104154) by its east way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104154 east",
+			"portals": {
+				"map:104154 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:columbia-s-condo-2": {
+			"display": "instance",
+			"name": "Columbia's Condo",
+			"rooms": [
+				"map:119838",
+				"map:119839"
+			],
+			"evidence": "Columbia's Condo (119838) a legend home: 119839 Sanctuary, entered from The High Path (104155) by its west way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104155 west",
+			"portals": {
+				"map:104155 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:shambler-s-hideout-behind-the-vines": {
+			"display": "instance",
+			"name": "Shambler's Hideout behind the Vines",
+			"rooms": [
+				"map:110124"
+			],
+			"evidence": "Shambler's Hideout behind the Vines (110124) a legend home: one room, entered from At the Last Pavilion (104156) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104156 north",
+			"portals": {
+				"map:104156 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-blue-room": {
+			"display": "instance",
+			"name": "A Blue Room",
+			"rooms": [
+				"map:104157"
+			],
+			"evidence": "A Blue Room (104157) a legend home: one room, entered from At the Last Pavilion (104156) by its east way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:104156 east",
+			"portals": {
+				"map:104156 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:chezkla-s-conservatory-2": {
+			"display": "instance",
+			"name": "Chezkla's Conservatory",
+			"rooms": [
+				"map:116487"
+			],
+			"evidence": "Chezkla's Conservatory (116487) a legend home: one room, entered from Meandering Path along the Bruinen (113458) by its up way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113458 up",
+			"portals": {
+				"map:113458 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:thelomando-s-study": {
+			"display": "instance",
+			"name": "Thelomando's Study",
+			"rooms": [
+				"map:113474"
+			],
+			"evidence": "Thelomando's Study (113474) a legend home: one room, entered from At the Bottom of a Steep Staircase (111185) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111185 north",
+			"portals": {
+				"map:111185 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:muezza-s-sanctuary": {
+			"display": "instance",
+			"name": "Muezza's Sanctuary",
+			"rooms": [
+				"map:113475"
+			],
+			"evidence": "Muezza's Sanctuary (113475) a legend home: one room, entered from A Ledge above the Bruinen (111187) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111187 north",
+			"portals": {
+				"map:111187 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:taramikir-s-condo": {
+			"display": "instance",
+			"name": "Taramikir's Condo",
+			"rooms": [
+				"map:113477",
+				"map:119853"
+			],
+			"evidence": "Taramikir's Condo (113477) a legend home: 119853 Khamr's Praying Room, entered from A Narrow Ledge over the Bruinen (111188) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111188 north",
+			"portals": {
+				"map:111188 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:djoko-s-chamber": {
+			"display": "instance",
+			"name": "Djoko's Chamber",
+			"rooms": [
+				"map:113476"
+			],
+			"evidence": "Djoko's Chamber (113476) a legend home: one room, entered from A Narrow Ledge over the Bruinen (111188) by its east way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111188 east",
+			"portals": {
+				"map:111188 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:mangkubumi-s-garden": {
+			"display": "instance",
+			"name": "Mangkubumi's Garden",
+			"rooms": [
+				"map:114374",
+				"map:114375"
+			],
+			"evidence": "Mangkubumi's Garden (114374) a legend home: 114375 Thiwzan's Study Room, entered from A Natural Garden (111189) by its west way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111189 west",
+			"portals": {
+				"map:111189 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:budach-s-treehouse-2": {
+			"display": "instance",
+			"name": "Budach's Treehouse",
+			"rooms": [
+				"map:113411"
+			],
+			"evidence": "Budach's Treehouse (113411) a legend home: one room, entered from A Natural Garden (111189) by its up way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:111189 up",
+			"portals": {
+				"map:111189 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:missy-s-hideout": {
+			"display": "instance",
+			"name": "Missy's Hideout",
+			"rooms": [
+				"map:116577"
+			],
+			"evidence": "Missy's Hideout (116577) a legend home: one room, entered from High up in a Massive Beech Tree (113489) by its west way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113489 west",
+			"portals": {
+				"map:113489 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:small-study": {
+			"display": "instance",
+			"name": "Small Study",
+			"rooms": [
+				"map:116490"
+			],
+			"evidence": "Small Study (116490) a legend home: one room, entered from Massive Oak Tree (113479) by its north way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113479 north",
+			"portals": {
+				"map:113479 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:raudo-s-alcove": {
+			"display": "instance",
+			"name": "Raudo's Alcove",
+			"rooms": [
+				"map:119745"
+			],
+			"evidence": "Raudo's Alcove (119745) a legend home: one room, entered from Massive Oak Tree (113483) by its south way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113483 south",
+			"portals": {
+				"map:113483 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:eristor-s-humble-abode": {
+			"display": "instance",
+			"name": "Eristor's Humble Abode",
+			"rooms": [
+				"map:116489"
+			],
+			"evidence": "Eristor's Humble Abode (116489) a legend home: one room, entered from Massive Oak Tree (113483) by its west way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113483 west",
+			"portals": {
+				"map:113483 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:derek-s-alcove": {
+			"display": "instance",
+			"name": "Derek's Alcove",
+			"rooms": [
+				"map:116491"
+			],
+			"evidence": "Derek's Alcove (116491) a legend home: one room, entered from Massive Oak Tree (113481) by its north way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113481 north",
+			"portals": {
+				"map:113481 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sudo-s-homestead-among-roots-and-vines": {
+			"display": "instance",
+			"name": "Sudo's Homestead among Roots and Vines",
+			"rooms": [
+				"map:114377"
+			],
+			"evidence": "Sudo's Homestead among Roots and Vines (114377) a legend home: one room, entered from Massive Oak Tree (113481) by its east way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113481 east",
+			"portals": {
+				"map:113481 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:valacel-s-room-of-respite": {
+			"display": "instance",
+			"name": "Valacel's Room of Respite",
+			"rooms": [
+				"map:113525"
+			],
+			"evidence": "Valacel's Room of Respite (113525) a legend home: one room, entered from High up in a Massive Oak Tree (113497) by its north way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113497 north",
+			"portals": {
+				"map:113497 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:dimly-lit-lounge": {
+			"display": "instance",
+			"name": "Dimly-Lit Lounge",
+			"rooms": [
+				"map:116488"
+			],
+			"evidence": "Dimly-Lit Lounge (116488) a legend home: one room, entered from Massive Oak Tree (113482) by its east way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113482 east",
+			"portals": {
+				"map:113482 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sanson-s-tree-house-2": {
+			"display": "instance",
+			"name": "Sanson's Tree House",
+			"rooms": [
+				"map:119842",
+				"map:119843"
+			],
+			"evidence": "Sanson's Tree House (119842) a legend home: 119843 Memorial Shrine, entered from High up in a Massive Oak Tree (113501) by its south way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113501 south",
+			"portals": {
+				"map:113501 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:naysheela-s-parlour": {
+			"display": "instance",
+			"name": "Naysheela's Parlour",
+			"rooms": [
+				"map:115200"
+			],
+			"evidence": "Naysheela's Parlour (115200) a legend home: one room, entered from High up in a Massive Oak Tree (113499) by its north way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113499 north",
+			"portals": {
+				"map:113499 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:alariel-s-loft": {
+			"display": "instance",
+			"name": "Alariel's Loft",
+			"rooms": [
+				"map:116467"
+			],
+			"evidence": "Alariel's Loft (116467) a legend home: one room, entered from High up in a Massive Oak Tree (113499) by its east way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113499 east",
+			"portals": {
+				"map:113499 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:parmitu-s-skylight-lounge": {
+			"display": "instance",
+			"name": "Parmitu's Skylight Lounge",
+			"rooms": [
+				"map:119743"
+			],
+			"evidence": "Parmitu's Skylight Lounge (119743) a legend home: one room, entered from Top of a Massive Oak Tree (113498) by its north way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113498 north",
+			"portals": {
+				"map:113498 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:akasha-s-meditation-chamber-2": {
+			"display": "instance",
+			"name": "Akasha's Meditation Chamber",
+			"rooms": [
+				"map:120181",
+				"map:120208"
+			],
+			"evidence": "Akasha's Meditation Chamber (120181) a legend home: 120208 Prithvi's Meditation Chamber, entered from Top of a Massive Oak Tree (113498) by its south way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113498 south",
+			"portals": {
+				"map:113498 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:bezos-s-prime-home": {
+			"display": "instance",
+			"name": "Bezos's Prime Home",
+			"rooms": [
+				"map:116465"
+			],
+			"evidence": "Bezos's Prime Home (116465) a legend home: one room, entered from Top of a Massive Oak Tree (113498) by its east way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113498 east",
+			"portals": {
+				"map:113498 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:dimly-lit-chapel": {
+			"display": "instance",
+			"name": "Dimly-Lit Chapel",
+			"rooms": [
+				"map:120180"
+			],
+			"evidence": "Dimly-Lit Chapel (120180) a legend home: one room, entered from Top of a Massive Oak Tree (113498) by its west way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113498 west",
+			"portals": {
+				"map:113498 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:alligator-s-sunbath": {
+			"display": "instance",
+			"name": "Alligator's Sunbath",
+			"rooms": [
+				"map:119744"
+			],
+			"evidence": "Alligator's Sunbath (119744) a legend home: one room, entered from High up in a Massive Oak Tree (113500) by its south way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113500 south",
+			"portals": {
+				"map:113500 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:mirasantika-s-chamber": {
+			"display": "instance",
+			"name": "Mirasantika's Chamber",
+			"rooms": [
+				"map:119840",
+				"map:119841"
+			],
+			"evidence": "Mirasantika's Chamber (119840) a legend home: 119841 Maling's Chamber of Lightning, entered from High up in a Massive Oak Tree (113500) by its east way, drawn only as a door there; the user, 2026-10-18: \"All up from 113466 and all up 113456 are trail and all doors are legendhomes, can mark the whole branch as such\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:113500 east",
+			"portals": {
+				"map:113500 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:silglin-s-laboratory": {
+			"display": "instance",
+			"name": "Silglin's Laboratory",
+			"rooms": [
+				"map:103028"
+			],
+			"evidence": "Silglin's Laboratory (103028) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101336 north",
+			"portals": {
+				"map:101336 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:tanmh-s-study-of-solitude": {
+			"display": "instance",
+			"name": "Tanmh's Study of Solitude",
+			"rooms": [
+				"map:103307"
+			],
+			"evidence": "Tanmh's Study of Solitude (103307) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101336 south",
+			"portals": {
+				"map:101336 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:fantasy-s-xanadu": {
+			"display": "instance",
+			"name": "Fantasy's Xanadu",
+			"rooms": [
+				"map:103306"
+			],
+			"evidence": "Fantasy's Xanadu (103306) a legend home: one room, entered from Clearing among the Pine Trees (101336) by its west way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101336 west",
+			"portals": {
+				"map:101336 west": {
+					"look": "door"
+				}
+			}
+		},
+		"space:jaak-s-treehouse-among-the-living-vines-2": {
+			"display": "instance",
+			"name": "Jaak's Treehouse among the Living Vines",
+			"rooms": [
+				"map:119846",
+				"map:119850",
+				"map:119847",
+				"map:119848",
+				"map:119849"
+			],
+			"evidence": "Jaak's Treehouse among the Living Vines (119846) a legend home: 119850 Tie's Living Dungeon, 119847 Jaak's Smoking Lounge, 119848 Aurora's Brilliant Prism among the Clouds, 119849 Ayl's Hall of Elven Treasures and Trinkets, entered from Clearing among the Pine Trees (101336) by its up way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101336 up",
+			"portals": {
+				"map:101336 up": {
+					"look": "door"
+				}
+			}
+		},
+		"space:kazadoe-s-praying-room": {
+			"display": "instance",
+			"name": "Kazadoe's Praying Room",
+			"rooms": [
+				"map:103023"
+			],
+			"evidence": "Kazadoe's Praying Room (103023) a legend home: one room, entered from Path Bordered by Pine Trees (101329) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101329 north",
+			"portals": {
+				"map:101329 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:mendez-hall-of-healing": {
+			"display": "instance",
+			"name": "Mendez' Hall of Healing",
+			"rooms": [
+				"map:103024"
+			],
+			"evidence": "Mendez' Hall of Healing (103024) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101330 north",
+			"portals": {
+				"map:101330 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:tindomiel-s-garden-of-twilight": {
+			"display": "instance",
+			"name": "Tindomiel's Garden of Twilight",
+			"rooms": [
+				"map:115658"
+			],
+			"evidence": "Tindomiel's Garden of Twilight (115658) a legend home: one room, entered from Path Bordered by Pine Trees (101330) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101330 south",
+			"portals": {
+				"map:101330 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-pavilion": {
+			"display": "instance",
+			"name": "A Pavilion",
+			"rooms": [
+				"map:103025"
+			],
+			"evidence": "A Pavilion (103025) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101331 north",
+			"portals": {
+				"map:101331 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:wabbly-s-wizard-keep": {
+			"display": "instance",
+			"name": "Wabbly's Wizard Keep",
+			"rooms": [
+				"map:103761"
+			],
+			"evidence": "Wabbly's Wizard Keep (103761) a legend home: one room, entered from Path Bordered by Pine Trees (101331) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101331 south",
+			"portals": {
+				"map:101331 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:maverick-s-sanctuary": {
+			"display": "instance",
+			"name": "Maverick's Sanctuary",
+			"rooms": [
+				"map:103026"
+			],
+			"evidence": "Maverick's Sanctuary (103026) a legend home: one room, entered from Small Park among the Vineyards (101332) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101332 north",
+			"portals": {
+				"map:101332 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:naron-s-mansion": {
+			"display": "instance",
+			"name": "Naron's Mansion",
+			"rooms": [
+				"map:103760"
+			],
+			"evidence": "Naron's Mansion (103760) a legend home: one room, entered from Small Park among the Vineyards (101332) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101332 south",
+			"portals": {
+				"map:101332 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:sjivi-s-royal-bedchamber": {
+			"display": "instance",
+			"name": "Sjivi's Royal Bedchamber",
+			"rooms": [
+				"map:103759"
+			],
+			"evidence": "Sjivi's Royal Bedchamber (103759) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101333 north",
+			"portals": {
+				"map:101333 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:corvax-foggy-house": {
+			"display": "instance",
+			"name": "Corvax' Foggy House",
+			"rooms": [
+				"map:104098"
+			],
+			"evidence": "Corvax' Foggy House (104098) a legend home: one room, entered from Path Bordered by Pine Trees (101333) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101333 south",
+			"portals": {
+				"map:101333 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:angie-s-dwelling-place": {
+			"display": "instance",
+			"name": "Angie's Dwelling Place",
+			"rooms": [
+				"map:103162"
+			],
+			"evidence": "Angie's Dwelling Place (103162) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101334 north",
+			"portals": {
+				"map:101334 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:gelmir-s-meditation-chamber": {
+			"display": "instance",
+			"name": "Gelmir's Meditation Chamber",
+			"rooms": [
+				"map:104097"
+			],
+			"evidence": "Gelmir's Meditation Chamber (104097) a legend home: one room, entered from Path Bordered by Pine Trees (101334) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101334 south",
+			"portals": {
+				"map:101334 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-white-chamber": {
+			"display": "instance",
+			"name": "A White Chamber",
+			"rooms": [
+				"map:103027"
+			],
+			"evidence": "A White Chamber (103027) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its north way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101335 north",
+			"portals": {
+				"map:101335 north": {
+					"look": "door"
+				}
+			}
+		},
+		"space:crazy-wizard-s-hut": {
+			"display": "instance",
+			"name": "Crazy Wizard's Hut",
+			"rooms": [
+				"map:104099"
+			],
+			"evidence": "Crazy Wizard's Hut (104099) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101335 south",
+			"portals": {
+				"map:101335 south": {
+					"look": "door"
+				}
+			}
+		},
+		"space:a-small-house": {
+			"display": "instance",
+			"name": "A Small House",
+			"rooms": [
+				"map:104096"
+			],
+			"evidence": "A Small House (104096) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its east way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\"",
+			"front": "map:101335 east",
+			"portals": {
+				"map:101335 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:the-river-house": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:entrance-hall-2": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:a-small-wooden-building": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:guards-office": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:living-room-3": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:galawon-s-living-room": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:risneth-s-chamber": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:large-smooth-cavern": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:jaak-s-treehouse-among-the-living-vines": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:the-oak-hall": {
+			"state": "rejected",
+			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\")"
+		},
+		"space:the-path-over-the-bruinen": {
+			"remove": [
+				"map:114374",
+				"map:114375",
+				"map:113411"
+			],
+			"evidence": "the legend homes off the ledge east of 111186 (Mangkubumi's Garden 114374 with Thiwzan's Study 114375, Budach's Treehouse 113411) out of this place, homes of their own (the user, 2026-10-18: \"111186 all rooms to the east legendhomes\")"
+		}
+	},
+	"watch": [
+		7990.0,
+		8015.0,
+		8020.0,
+		8021.0,
+		8030.0,
+		8034.0,
+		8045.0,
+		8047.0,
+		8048.0,
+		8053.0,
+		8056.0,
+		8073.0,
+		18141.0,
+		18142.0,
+		18143.0,
+		18144.0,
+		18146.0,
+		96845.0,
+		97059.0,
+		101329.0,
+		101330.0,
+		101331.0,
+		101332.0,
+		101333.0,
+		101334.0,
+		101335.0,
+		101336.0,
+		104123.0,
+		104154.0,
+		104155.0,
+		104156.0,
+		105081.0,
+		105212.0,
+		111185.0,
+		111187.0,
+		111188.0,
+		111189.0,
+		113458.0,
+		113479.0,
+		113481.0,
+		113482.0,
+		113483.0,
+		113489.0,
+		113497.0,
+		113498.0,
+		113499.0,
+		113500.0,
+		113501.0,
+		114395.0
+	]
+}

@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple full-length robe of rough plain white cloth, loose straight body, wide sleeves, no pattern, faded from washing, a few loose threads and small worn patches at the cuffs and hem, upright front view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "faded white",
+    "grey-cream",
+    "pale grey"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cirdan the shipwright (?)",
+     "elven priest (elf)"
+    ],
+    "consider": {
+     "age": "aged",
+     "condition": "neglected",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "+Spell defense"
+    ],
+    "identify": "clothing",
+    "key": "white robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "white"
+    ],
+    "names": [
+     "a white robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple, loose, full-length robe of rough white cloth with wide sleeves and no pattern. The cloth is faded from many washings, with loose threads and small worn patches at the cuffs and hem. Its magic is not modelled.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1f844ea07ba7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the appearance of loose threads and small wear patterns to the cloth",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.7,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes plain, rough, much-washed robes with loose threads. They are carried by an elven priest, so the robe is a plain elven garment, and its magic flags are not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white robe"
+ }
+}

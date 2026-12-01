@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "a-cramped-earth-tunnel-12365082",
+ "space": "space:a-cramped-earth-tunnel",
+ "bundle_hash": "18049bdabcc6",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short, cramped earth tunnel running straight under the soft soil of Mirkwood, from the Entangled Forest in the south to the Dark Forest in the north. Its roof sheds clumps of earth; it was dug by someone or something, straight as an arrow.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:15793166",
+   "name": "A Cramped Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "fall from the tunnel's roof occasionally"
+  },
+  {
+   "key": "mume:1679753",
+   "name": "A Cramped Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "not a\nnatural thing"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "runs straight as an arrow",
+   "continues onwards\ntoward the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15793166",
+   "exit": "south",
+   "to": "Entangled Forest",
+   "what": "the tunnel's mouth in the forest floor"
+  },
+  {
+   "room": "mume:1679753",
+   "exit": "north",
+   "to": "Dark Forest",
+   "what": "the tunnel leading out into dark Mirkwood"
+  }
+ ],
+ "doubts": [
+  "Both ways out are level compass exits, yet the tunnel lies under soil; the drawing must sink the tunnel below the forest floor with ramps at both mouths, and how deep is not given.",
+  "The southern room's own text does not say the tunnel was dug; I took hewn from its twin to the north, which says it is not natural."
+ ]
+}

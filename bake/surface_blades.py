@@ -1,0 +1,349 @@
+"""The surface's whole-grid passes: blades and fins, the held points, notched ledges, crags, distance helpers.
+
+Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+
+from bake import ctx, native
+from bake.ctx import _pool
+from bake.grid import FINE
+from bake.mountain import value_noise
+from bake.noise import smoothstep
+from bake.surface_math import _shift2, blur, circle_extreme, east_units, north_units
+from bake.surface_paint import paint_classes_cells
+from bake.surface_recipe import BLADE_DROP, BLADE_WIDTH, UNIT
+from bake.surface_window import raster_corridors, raster_plates, window_B, window_of
+
+
+def _native_blades(h, drop, ways, width, m, least, keep):
+    """Whether surface_kernels.cpp can run unblade(): the shapes and reaches the kernel reads (else the loop below runs)."""
+    H, W = h.shape
+    if keep.shape != h.shape or (least is not None and least.shape != h.shape):
+        return False
+    if isinstance(drop, np.ndarray) and drop.shape != (H - 2 * m, W - 2 * m):
+        return False
+    return all((w[2] if len(w) > 2 else width) <= m for w in ways)
+
+
+def _unblade_native(lib, h, keep, drop, width, rounds, ways, least, threads):
+    """unblade()'s rounds in surface_kernels.cpp: the same doubles in the same order, threaded over rows (any count, the same bytes)."""
+    H, W = h.shape
+    m = width
+    ch, cw = H - 2 * m, W - 2 * m
+    keep_c = np.ascontiguousarray(keep != 0, np.uint8)
+    drop_c = np.ascontiguousarray(drop, np.float64) if isinstance(drop, np.ndarray) else np.array([float(drop)], np.float64)
+    least_c = None if least is None else np.ascontiguousarray(least, np.float64)
+    wa = np.array([[w[0], w[1], w[2] if len(w) > 2 else width] for w in ways], np.int64)
+    target = np.empty((ch, cw), np.float64)
+    move = np.empty((ch, cw), np.uint8)
+    n = threads or native.threads()
+    for _ in range(rounds):
+        lib.surface_unblade_round(H, W, m, native.ptr(h), native.ptr(keep_c), native.ptr(drop_c), drop_c.size,
+                                  native.ptr(least_c) if least_c is not None else None, len(wa), native.ptr(wa), native.ptr(target),
+                                  native.ptr(move), n)
+        if lib.surface_unblade_apply(H, W, m, native.ptr(h), native.ptr(target), native.ptr(move), n) == 0:
+            break
+    return h
+
+
+def unblade(h, keep, drop=BLADE_DROP, width=BLADE_WIDTH, rounds=4, ways=((0, 1), (1, 0)), least=None, threads=1):
+    """No land strip a few points wide between two cuts or drops (the user, 2026-10-18, the blades in the 8698 / 8087 gorge): a point that
+    stands more than `drop` over the land on both sides within `width` points along a row or a column (`ways`; the global pass after the
+    water, unblade_all(), both diagonals too) goes down to the higher of the two sides (the two faces merge into one). `keep` (plates,
+    corridors, summits, ridges) is never moved; `least` (an array, or None) is the lowest a point may go (a bank over its water). `threads`: the C++ kernel's (surface_kernels.cpp), 1 in
+    a tile (the pool is the parallelism there); the bytes never depend on it."""
+    H, W = h.shape
+    m = width
+    if H <= 2 * m or W <= 2 * m:
+        return h
+    h = h.astype(np.float64).copy()
+    if isinstance(drop, np.ndarray):
+        drop = drop[m:H - m, m:W - m]       # a drop a point (the mountains allow more: bake/mountain.py BLADE_EXTRA)
+    lib = native.surface() if _native_blades(h, drop, ways, width, m, least, keep) else None
+    if lib is not None:
+        return _unblade_native(lib, h, keep, drop, width, rounds, ways, least, threads)
+    for _ in range(rounds):
+        c = h[m:H - m, m:W - m]
+        target = np.full(c.shape, np.inf)
+        for way in ways:
+            dy, dx = way[0], way[1]
+            reach = way[2] if len(way) > 2 else width
+            left = np.full(c.shape, np.inf)
+            right = np.full(c.shape, np.inf)
+            for k in range(1, reach + 1):
+                left = np.minimum(left, h[m - k * dy:H - m - k * dy, m - k * dx:W - m - k * dx])
+                right = np.minimum(right, h[m + k * dy:H - m + k * dy, m + k * dx:W - m + k * dx])
+            blade = (c - left > drop) & (c - right > drop)
+            target = np.where(blade, np.minimum(target, np.maximum(left, right) + 0.25), target)
+        if least is not None:
+            target = np.maximum(target, least[m:H - m, m:W - m])
+        move = np.isfinite(target) & ~keep[m:H - m, m:W - m] & (target < c - 1e-6)
+        if not move.any():
+            break
+        c[move] = target[move]
+    return h
+
+
+GLOBAL_BLADE_DROP = 4.0         # the global pass (unblade_all()): the census's blade (tools/shape_checks.py blade_census(), width 2)
+GLOBAL_BLADE_WIDTH = 2
+# (dy, dx, points): the same reach in units every way -- two points along a row or a column, one along a diagonal (2.8 units): two
+# diagonal points (5.7 units) took the crest of a smooth ridge of 35 degrees for a blade, and let down round by round it wore away
+BLADE_WAYS = ((0, 1, 2), (1, 0, 2), (1, 1, 1), (1, -1, 1))
+FIN_WAYS = ((0, 1, 3), (1, 0, 3), (1, 1, 2), (1, -1, 2))   # the water fins' reach: the census's at width 3 (M1 round 2; was BLADE_WAYS, 2 and 1)
+BLADE_BANK = 0.12               # a point beside the water goes no lower than its water's level and this (water_bake's BANK_OVER)
+
+
+def _keep_job(job):
+    """The held points of one tile's core (unblade_all()): its plates' blobs and its walked corridors."""
+    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    ty, tx = job
+    y0, y1, x0, x1 = window_of(C, ty, tx)
+    idx = C.reg.get((ty, tx), {"plates": [], "corridors": []})
+    B, wet, _det = window_B(C, y0, y1, x0, x1)
+    owner = raster_plates(C, (y0, y1, x0, x1), idx["plates"], B, wet)[0]
+    ctarget = raster_corridors(C, (y0, y1, x0, x1), idx["corridors"], owner)[0]
+    # 1 a plate's blob, 2 a walked corridor's point
+    held = np.where(owner >= 0, 1, np.where(~np.isnan(ctarget), 2, 0)).astype(np.uint8)
+    cy0, cy1 = ty * ctx.CORE, min((ty + 1) * ctx.CORE, C.rows)
+    cx0, cx1 = tx * ctx.CORE, min((tx + 1) * ctx.CORE, C.columns)
+    return cy0, cy1, cx0, cx1, held[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
+
+
+def held_points(C, workers):
+    """The plates' blobs (1) and the walked corridors (2) over the whole grid (uint8 rows x columns, 0 elsewhere), from the tiles' rasters
+    (_keep_job()); a plate wins where both are."""
+    keep = np.zeros((C.rows, C.columns), np.uint8)
+    with _pool(workers) as pool:
+        for cy0, cy1, cx0, cx1, held in pool.imap(_keep_job, list(C.active), chunksize=4):
+            sub = keep[cy0:cy1, cx0:cx1]
+            keep[cy0:cy1, cx0:cx1] = np.where(sub == 1, 1, np.maximum(sub, held))
+    return keep
+
+
+BLADE_PLATE_SKIRT = 2           # points round a plate the blade pass leaves (8698 on its spur over the gorge stood as a pillar)
+BLADE_WALK_SKIRT = 1            # ... and round a walked corridor's point (the walk's grade)
+
+
+def blade_skirt(held):
+    """The held points and the land round them the blade pass leaves (BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT)."""
+    plates = circle_extreme((held == 1).astype(np.float32), BLADE_PLATE_SKIRT, True) > 0
+    walks = circle_extreme((held == 2).astype(np.float32), BLADE_WALK_SKIRT, True) > 0
+    return plates | walks
+
+
+def unblade_all(C, h, label, levels, workers, say, keep=None):
+    """The blades and fins left once the land is whole (look9, review 2026-10-18 point 23): the tiles' unblade() sees rows and columns
+    inside a tile before the borders, the rivers and the water carve the land, so thin strips stood on beside the water's banks and across
+    the diagonals (the census: 21102 blade points of width 2 on c72a7c9d, 758 water fins). Over the whole grid, along rows, columns and
+    both diagonals: a point more than GLOBAL_BLADE_DROP over the walked surface (the water's level over its points) on both sides within
+    GLOBAL_BLADE_WIDTH points goes down to the higher side, never under a water beside it (its level + BLADE_BANK), never a plate, a
+    walked corridor or the water itself. In place; returns the count moved."""
+    t = time.time()
+    rows, columns = h.shape
+    if keep is None:
+        keep = held_points(C, workers)
+    held_now = keep > 0
+    keep = blade_skirt(keep)
+    wet = np.zeros((rows, columns), bool) if label is None else (label > 0)
+    lev = np.full((rows, columns), -np.inf, np.float32)
+    if label is not None:
+        lev[wet] = levels[label[wet]] if levels is not None else h[wet]
+    # the walked surface: the water's level over its points
+    surf = np.where(wet, np.maximum(h, lev), h).astype(np.float32)
+    least = np.full((rows, columns), -np.inf, np.float32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            least = np.maximum(least, np.roll(np.roll(lev, dy, 0), dx, 1))
+    least = np.where(np.isfinite(least), least + BLADE_BANK, -np.inf)
+    moved = 0
+    band = 512
+    m = GLOBAL_BLADE_WIDTH
+    for j0 in range(0, rows, band):
+        a, b = max(j0 - m, 0), min(j0 + band + m, rows)
+        before = surf[a:b].copy()
+        drop = GLOBAL_BLADE_DROP
+        if getattr(C, "mountain", None) is not None:
+            from bake.mountain import BLADE_EXTRA
+            drop = GLOBAL_BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(a, b, 0, columns)
+        out = unblade(surf[a:b], keep[a:b] | wet[a:b], drop, m, rounds=2, ways=BLADE_WAYS, least=least[a:b],
+                      threads=workers).astype(np.float32)
+        lo, hi = j0 - a, min(j0 + band, rows) - a
+        changed = out[lo:hi] < before[lo:hi] - 1e-6
+        moved += int(changed.sum())
+        h[j0:j0 + (hi - lo)] = np.where(changed, out[lo:hi], h[j0:j0 + (hi - lo)])
+        surf[j0:j0 + (hi - lo)] = np.where(changed, out[lo:hi], surf[j0:j0 + (hi - lo)])
+    # The water fins: a dry strip (not held) with water on both sides of it within GLOBAL_BLADE_WIDTH points, along a row, a column or a
+    # diagonal, standing more than WATER_FIN_DROP over that water: down to the higher water's level + BLADE_BANK (a wall of land in the
+    # water, the fins of the 8698 gorge, is a low bank between the two).
+    fins = 0
+    if label is not None:
+        levw = np.where(wet, lev, np.nan).astype(np.float32)
+        for dy, dx, reach in FIN_WAYS:
+            for k in range(1, reach + 1):
+                # the highest water within k points on each side (nan where none)
+                left = np.full((rows, columns), np.nan, np.float32)
+                right = np.full((rows, columns), np.nan, np.float32)
+                for q in range(1, k + 1):
+                    left = np.fmax(left, _shift2(levw, q * dy, q * dx))
+                    right = np.fmax(right, _shift2(levw, -q * dy, -q * dx))
+                both = ~np.isnan(left) & ~np.isnan(right) & ~wet & ~held_now
+                top = np.fmax(left, right) + BLADE_BANK
+                fin = both & (h > np.fmax(left, right) + WATER_FIN_DROP)
+                fins += int(fin.sum())
+                h[fin] = top[fin]
+    say("  blades: %d points let down over the whole land (rows, columns, diagonals; width %d, drop %.1f), %d water fins, in %.1fs" % (
+        moved, m, GLOBAL_BLADE_DROP, fins, time.time() - t))
+    return moved + fins
+
+
+WATER_FIN_DROP = 1.5            # units: a dry strip this much over the water on both sides of it is a water fin (tools/shape_checks.py)
+
+# The ledge notch (look9; ways5 round 4, 5b61aa129: "the shelf stands on the slope as a rib; a real notch needs the bake to cut the land
+# under each ledge lane"): under each lane of a ledge's course (bake/steps/ledge_input.gd: GroundLedges.ledge_course() as the client plans it)
+# the land is cut down to the tread over NOTCH_FLAT units into the face and rises back to the face over NOTCH_BACK more, so the face
+# stands back above the tread and the shelf lies IN it. Only lowers; never a plate or the water.
+NOTCH_FLAT = 2.0                # units into the face (from the lane's line) the land lies at the tread
+NOTCH_BACK = 2.0                # ... then back up to the face over this, as a wall NOTCH_WALL a unit (the face standing back)
+NOTCH_WALL = 4.0
+NOTCH_UNDER = 0.1               # the land under the tread by this (GroundLedges.LEDGE_OVER 0.12 over it)
+NOTCH_SIDE = 0.6                # units past a lane's two ends the cut runs on, eased out
+NOTCH_OUT = 0.6                 # units off the face (from the lane's line outward) it takes too
+
+
+def notch_ledges(C, h, ledges, held, label, say):
+    """NOTCH_*: in place; returns the points lowered."""
+    if not ledges:
+        return 0
+    t = time.time()
+    box = C.box
+    rows, columns = h.shape
+    lowered = 0
+    for ledge in ledges:
+        course = np.asarray(ledge.get("course", []), np.float64)
+        if len(course) < 4:
+            continue
+        foot, top = course[0], course[-1]
+        out = np.array([foot[0] - top[0], foot[2] - top[2]])
+        n = float(np.hypot(*out))
+        out = out / n if n > 0.01 else np.array([0.0, 1.0])
+        lanes = course[1:-1]
+        for a, b in zip(lanes[:-1], lanes[1:]):
+            pa, pb = np.array([a[0], a[2]]), np.array([b[0], b[2]])
+            lo = np.minimum(pa, pb) - (NOTCH_FLAT + NOTCH_BACK + NOTCH_SIDE)
+            hi = np.maximum(pa, pb) + (NOTCH_FLAT + NOTCH_BACK + NOTCH_SIDE)
+            # world x east = units east; world z south = -north units
+            i0 = max(int(math.floor((lo[0] / 16.0 - (box["west"] - 0.5)) * FINE - 0.5)), 0)
+            i1 = min(int(math.ceil((hi[0] / 16.0 - (box["west"] - 0.5)) * FINE - 0.5)) + 1, columns)
+            j0 = max(int(math.floor(((box["north"] + 0.5) + lo[1] / 16.0) * FINE - 0.5)), 0)
+            j1 = min(int(math.ceil(((box["north"] + 0.5) + hi[1] / 16.0) * FINE - 0.5)) + 1, rows)
+            if i0 >= i1 or j0 >= j1:
+                continue
+            x = east_units(box, np.arange(i0, i1))[None, :]
+            z = -north_units(box, np.arange(j0, j1))[:, None]
+            seg = pb - pa
+            L2 = max(float(seg @ seg), 1e-9)
+            u = ((x - pa[0]) * seg[0] + (z - pa[1]) * seg[1]) / L2
+            uc = np.clip(u, 0.0, 1.0)
+            cx, cz = pa[0] + uc * seg[0], pa[1] + uc * seg[1]
+            vx, vz = x - cx, z - cz
+            into = -(vx * out[0] + vz * out[1])                       # units into the face from the lane's line
+            beyond = np.hypot(vx + into * out[0], vz + into * out[1])  # past the lane's ends
+            tread = a[1] + uc * (b[1] - a[1]) - NOTCH_UNDER
+            want = tread + np.where(into <= NOTCH_FLAT, 0.0, (into - NOTCH_FLAT) * NOTCH_WALL)
+            side = 1.0 - smoothstep(0.0, NOTCH_SIDE, beyond)
+            inside = (into >= -NOTCH_OUT) & (into <= NOTCH_FLAT + NOTCH_BACK) & (side > 0.0)
+            block = h[j0:j1, i0:i1]
+            target = block + (want - block) * side
+            free = inside & (target < block - 1e-3) & (held[j0:j1, i0:i1] != 1)
+            if label is not None:
+                free &= label[j0:j1, i0:i1] == 0
+            lowered += int(free.sum())
+            block[free] = target[free].astype(block.dtype)
+    say("  ledges: %d notched (%d points cut under their lanes) in %.1fs" % (len(ledges), lowered, time.time() - t))
+    return lowered
+
+
+# Crags (look9, review 2026-10-18 E26a, the user: "mountains right now look very round"): the solve's spline in tension and the broad
+# swell left the mountains as domes. Over the stony land between the rooms (the mountains' and the rocks' classes, paint_classes_cells())
+# a ridged noise of two scales breaks the steep slopes into ribs and crags with gullies between, most where the land is steep (the
+# flatter feet stay smooth: the scree aprons), nothing near a room's cells, a walk, the water or a cut, so no floor, walk or statement moves.
+CRAG_MOST = 4.0                 # units: the crags' amplitude on the steepest stony land round the rooms
+CRAG_HIGH_MOST = 14.0           # ... and on the high mountains away from them (the Misty Mountains' domes, CRAG_HIGH over the sea)
+CRAG_HIGH = (80.0, 150.0)
+CRAG_SCALES = ((63.0, 0.8), (21.0, 1.0), (9.0, 0.4))   # (wavelength in units, weight)
+CRAG_STEEP = (0.25, 0.9)        # the slope (rise a unit) over which the crags grow from a third to whole
+CRAG_CLEAR = (6.0, 16.0)        # units from a room's cells, a walk, the water or a cut over which they come in
+
+
+def _clear_distance(block, margin):
+    """Per point the distance (units) to the nearest blocked point by rings of the 4-neighbour dilation, `margin - 1` rings, CRAG_CLEAR[1]
+    where none reaches (float32): the loop below, or surface_kernels.cpp's exact distance transform with the loop's own steps."""
+    lib = native.surface()
+    if lib is not None:
+        block_c = np.ascontiguousarray(block, np.uint8)
+        out = np.empty(block.shape, np.float32)
+        lib.surface_l1_clear(block.shape[0], block.shape[1], native.ptr(block_c), native.ptr(out), margin, CRAG_CLEAR[1], UNIT)
+        return out
+    dist = np.full(block.shape, CRAG_CLEAR[1], np.float32)
+    grown = block.copy()
+    dist[grown] = 0.0
+    for k in range(1, margin):
+        grown = circle_extreme(grown.astype(np.float32), 1, True) > 0
+        dist = np.where(grown & (dist >= CRAG_CLEAR[1]), k * UNIT, dist)
+    return dist
+
+
+def crag_all(C, h, label, cutbits, held, say):
+    """The crags over the stony land between the rooms (CRAG_*). In place; returns the points changed."""
+    t = time.time()
+    rows, columns = h.shape
+    cells, _known = paint_classes_cells(C)
+    stony_cells = cells[..., 2].astype(np.float32)
+    # the cells a room stands in (its rect), at the fine points
+    roomy = np.zeros(stony_cells.shape, bool)
+    for r in C.rooms.values():
+        w, s_, ww, hh = r["rect"]
+        for x in range(int(math.floor(w + 0.5 + 1e-9)), int(math.ceil(w + ww - 0.5 - 1e-9)) + 1):
+            for y in range(int(math.floor(s_ + 0.5 + 1e-9)), int(math.ceil(s_ + hh - 0.5 - 1e-9)) + 1):
+                cx, cy = x - C.box["west"], C.box["north"] - y
+                if 0 <= cy < roomy.shape[0] and 0 <= cx < roomy.shape[1]:
+                    roomy[cy, cx] = True
+    wet = np.zeros((rows, columns), bool) if label is None else (label > 0)
+    cut = (cutbits & 3) > 0 if cutbits is not None else np.zeros((rows, columns), bool)
+    band, margin = 256, int(math.ceil(CRAG_CLEAR[1] / UNIT)) + 2
+    changed = 0
+    for j0 in range(0, rows, band):
+        j1 = min(j0 + band, rows)
+        a, b = max(j0 - margin, 0), min(j1 + margin, rows)
+        cy = np.clip((np.arange(a, b) // FINE), 0, stony_cells.shape[0] - 1)
+        cx = np.clip((np.arange(columns) // FINE), 0, stony_cells.shape[1] - 1)
+        stony = stony_cells[cy][:, cx]
+        high_band = smoothstep(CRAG_HIGH[0], CRAG_HIGH[1], h[a:b].astype(np.float64))
+        if not (stony > 0.05).any() and not (high_band > 0.01).any():
+            continue
+        # the stony weight eased over about a cell, so no crag field ends on a cell line
+        stony = blur(stony, 3, passes=2)
+        block = roomy[cy][:, cx] | (held[a:b] > 0) | wet[a:b] | cut[a:b]
+        # distance (units) to the nearest blocked point, by rings, up to CRAG_CLEAR[1]
+        dist = _clear_distance(block, margin)
+        fade = smoothstep(CRAG_CLEAR[0], CRAG_CLEAR[1], dist)
+        hb = h[a:b].astype(np.float64)
+        gy, gx = np.gradient(hb, UNIT)
+        steep = smoothstep(CRAG_STEEP[0], CRAG_STEEP[1], np.hypot(gx, gy))
+        x = east_units(C.box, np.arange(columns))[None, :]
+        z = -north_units(C.box, np.arange(a, b))[:, None]
+        crag = np.zeros(hb.shape)
+        for k, (wave, weight) in enumerate(CRAG_SCALES):
+            n = value_noise(x / wave + 17.3 + 5.1 * k, z / wave + 3.7 + 2.3 * k)
+            crag += weight * ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42)
+        amp = np.maximum(CRAG_MOST * stony, CRAG_HIGH_MOST * high_band) * (0.33 + 0.67 * steep) * fade
+        add = (amp * crag)[j0 - a:j1 - a]
+        live = np.abs(add) > 1e-3
+        changed += int(live.sum())
+        h[j0:j1] = np.where(live, h[j0:j1] + add, h[j0:j1]).astype(h.dtype)
+    say("  crags: %d points of the stony land between the rooms broken into crags and gullies (most %.1f) in %.1fs" % (changed, CRAG_MOST, time.time() - t))
+    return changed

@@ -1,0 +1,2771 @@
+{
+ "schema": 1,
+ "_comment": [
+  "Player bodies remade in Tripo Studio (FEAT.110). Written by tools/player_bodies.py plan; the steps are in docs/tasks/player-bodies/README.md. Codex reads 'reference' (the portrait, a repository path) and 'tpose.prompt', and files its picture with tools/images/img.py import as 'tpose.picture'. The user names the Tripo zip with the body's code, as 'tripo.zip_name'."
+ ],
+ "bodies": [
+  {
+   "code": "pb01",
+   "avatar": "man--thief--male--02",
+   "name": "man-thief-male-02",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "",
+   "sex": "male",
+   "class": "thief",
+   "style": "",
+   "reference": "assets/ui/avatars/man/thief/male-02.png",
+   "description": "Subject: adult male man, thief. Weathered human of the Free Peoples; natural proportions. Class cues: Discreet dark leather collar and hood pushed back, watchful expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb01-man-thief-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male man, thief. Weathered human of the Free Peoples; natural proportions. Class cues: Discreet dark leather collar and hood pushed back, watchful expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb01-man-thief-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb01/pb01.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5513519,
+     "installed": "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12263,
+     "arms": {
+      "span_before": 0.829,
+      "span_after": 0.943,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb01/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb02",
+   "avatar": "man--cleric--male--02",
+   "name": "man-cleric-male-02",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "",
+   "sex": "male",
+   "class": "cleric",
+   "style": "",
+   "reference": "assets/ui/avatars/man/cleric/male-02.png",
+   "description": "Subject: adult male man, cleric. Weathered human of the Free Peoples; natural proportions. Class cues: Sober robes, modest silver leaf or star pendant; no Christian cross. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb02-man-cleric-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male man, cleric. Weathered human of the Free Peoples; natural proportions. Class cues: Sober robes, modest silver leaf or star pendant; no Christian cross. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb02-man-cleric-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb02/pb02.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5880962,
+     "note": "no rig (0 bones): not installed, download it again with the rig"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb02/pb02-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6022754,
+     "installed": "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 12746,
+     "arms": {
+      "span_before": 0.777,
+      "span_after": 0.877,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb02/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb03",
+   "avatar": "man--warrior-mage--male--01",
+   "name": "man-warrior-mage-male-01",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "",
+   "sex": "male",
+   "class": "warrior-mage",
+   "style": "",
+   "reference": "assets/ui/avatars/man/warrior-mage/male-01.png",
+   "description": "Subject: adult male man, warrior-mage. Weathered human of the Free Peoples; natural proportions. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb03-man-warrior-mage-male-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male man, warrior-mage. Weathered human of the Free Peoples; natural proportions. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb03-man-warrior-mage-male-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb03/pb03.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5735182,
+     "installed": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11907,
+     "arms": {
+      "span_before": 0.817,
+      "span_after": 0.925,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb03/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb04",
+   "avatar": "man--mage--female--01",
+   "name": "man-mage-female-01",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "",
+   "sex": "female",
+   "class": "mage",
+   "style": "",
+   "reference": "assets/ui/avatars/man/mage/female-01.png",
+   "description": "Subject: adult female man, mage. Weathered human of the Free Peoples; natural proportions. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb04-man-mage-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female man, mage. Weathered human of the Free Peoples; natural proportions. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb04-man-mage-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb04/pb04.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6555665,
+     "installed": "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12841,
+     "arms": {
+      "span_before": 0.748,
+      "span_after": 0.85,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb04/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb05",
+   "avatar": "man--warrior-mage--female--02",
+   "name": "man-warrior-mage-female-02",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "",
+   "sex": "female",
+   "class": "warrior-mage",
+   "style": "",
+   "reference": "assets/ui/avatars/man/warrior-mage/female-02.png",
+   "description": "Subject: adult female man, warrior-mage. Weathered human of the Free Peoples; natural proportions. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb05-man-warrior-mage-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female man, warrior-mage. Weathered human of the Free Peoples; natural proportions. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb05-man-warrior-mage-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb05/pb05.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6494166,
+     "installed": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12605,
+     "arms": {
+      "span_before": 0.789,
+      "span_after": 0.889,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb05/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb06",
+   "avatar": "numenorean--mage--male--02",
+   "name": "numenorean-mage-male-02",
+   "kind": "humanoid",
+   "race": "numenorean",
+   "subrace": "",
+   "sex": "male",
+   "class": "mage",
+   "style": "",
+   "reference": "assets/ui/avatars/numenorean/mage/male-02.png",
+   "description": "Subject: adult male numenorean, mage. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb06-numenorean-mage-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male numenorean, mage. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.85 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb06-numenorean-mage-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb06/pb06.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5169360,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 10775,
+     "arms": {
+      "span_before": 0.811,
+      "span_after": 0.922,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb06/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb07",
+   "avatar": "numenorean--mage-scout--male--02",
+   "name": "numenorean-mage-scout-male-02",
+   "kind": "humanoid",
+   "race": "numenorean",
+   "subrace": "",
+   "sex": "male",
+   "class": "mage-scout",
+   "style": "",
+   "reference": "assets/ui/avatars/numenorean/mage-scout/male-02.png",
+   "description": "Subject: adult male numenorean, mage-scout. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Combine these grounded class cues: Plain worn robes, subtle old embroidery, learned focused expression.; Weathered hood pushed back, practical leather, alert eyes. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb07-numenorean-mage-scout-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male numenorean, mage-scout. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Combine these grounded class cues: Plain worn robes, subtle old embroidery, learned focused expression.; Weathered hood pushed back, practical leather, alert eyes. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.85 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb07-numenorean-mage-scout-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb07/pb07.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6282771,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11064,
+     "arms": {
+      "span_before": 0.772,
+      "span_after": 0.877,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb07/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb08",
+   "avatar": "numenorean--mage--female--02",
+   "name": "numenorean-mage-female-02",
+   "kind": "humanoid",
+   "race": "numenorean",
+   "subrace": "",
+   "sex": "female",
+   "class": "mage",
+   "style": "",
+   "reference": "assets/ui/avatars/numenorean/mage/female-02.png",
+   "description": "Subject: adult female numenorean, mage. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb08-numenorean-mage-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female numenorean, mage. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Plain worn robes, subtle old embroidery, learned focused expression. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.85 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb08-numenorean-mage-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb08/pb08.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5345546,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11343,
+     "arms": {
+      "span_before": 0.753,
+      "span_after": 0.85,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb08/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb09",
+   "avatar": "numenorean--scout--female--01",
+   "name": "numenorean-scout-female-01",
+   "kind": "humanoid",
+   "race": "numenorean",
+   "subrace": "",
+   "sex": "female",
+   "class": "scout",
+   "style": "",
+   "reference": "assets/ui/avatars/numenorean/scout/female-01.png",
+   "description": "Subject: adult female numenorean, scout. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Weathered hood pushed back, practical leather, alert eyes. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb09-numenorean-scout-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female numenorean, scout. Black Numenorean: human descendant of fallen sea-kings, austere proud face, dark hair and sombre black garments. Human ears and anatomy. Class cues: Weathered hood pushed back, practical leather, alert eyes. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.85 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb09-numenorean-scout-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb09/pb09.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5500797,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12504,
+     "arms": {
+      "span_before": 0.784,
+      "span_after": 0.893,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb09/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb10",
+   "avatar": "elf--defensive-warrior--male--02--hardened",
+   "name": "elf-defensive-warrior-male-02-hardened",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "",
+   "sex": "male",
+   "class": "defensive-warrior",
+   "style": "hardened",
+   "reference": "assets/ui/avatars/elf/defensive-warrior/hardened-male-02.png",
+   "description": "Subject: adult male elf, defensive-warrior. Tolkien elf: slender refined yet strong face, subtly pointed ears, ageless adult, long hair; noble and battle-worn, no cartoon oversized ears. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb10-elf-defensive-warrior-male-02-hardened",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male elf, defensive-warrior. Tolkien elf: slender refined yet strong face, subtly pointed ears, ageless adult, long hair; noble and battle-worn, no cartoon oversized ears. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb10-elf-defensive-warrior-male-02-hardened-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb10/pb10.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5441455,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12228,
+     "arms": {
+      "span_before": 0.849,
+      "span_after": 0.957,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb10/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb11",
+   "avatar": "elf--defensive-warrior--female--02--hardened",
+   "name": "elf-defensive-warrior-female-02-hardened",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "",
+   "sex": "female",
+   "class": "defensive-warrior",
+   "style": "hardened",
+   "reference": "assets/ui/avatars/elf/defensive-warrior/hardened-female-02.png",
+   "description": "Subject: adult female elf, defensive-warrior. Tolkien elf: slender refined yet strong face, subtly pointed ears, ageless adult, long hair; noble and battle-worn, no cartoon oversized ears. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb11-elf-defensive-warrior-female-02-hardened",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female elf, defensive-warrior. Tolkien elf: slender refined yet strong face, subtly pointed ears, ageless adult, long hair; noble and battle-worn, no cartoon oversized ears. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb11-elf-defensive-warrior-female-02-hardened-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb11/pb11.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6374574,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 13044,
+     "arms": {
+      "span_before": 0.798,
+      "span_after": 0.916,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb11/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb12",
+   "avatar": "elf--scout--male--02",
+   "name": "elf-scout-male-02",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "lorien",
+   "sex": "male",
+   "class": "scout",
+   "style": "lorien",
+   "reference": "assets/ui/avatars/elf/scout/elvish-male-02.png",
+   "description": "Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate graceful layered woodland robes with delicate silver leaf clasp. Soft ivory and pale green accents, serene luminous woodland grace. Detailed natural hair strands and realistic subtle skin texture. Plain muted green hood resting behind head, light supple leather collar, subtle quiver edge at shoulder. Distinct softer oval face, broader cheekbones, white hair in loose flowing waves, pale grey-blue eyes.",
+   "tpose": {
+    "picture": "players/tpose/pb12-elf-scout-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate graceful layered woodland robes with delicate silver leaf clasp. Soft ivory and pale green accents, serene luminous woodland grace. Detailed natural hair strands and realistic subtle skin texture. Plain muted green hood resting behind head, light supple leather collar, subtle quiver edge at shoulder. Distinct softer oval face, broader cheekbones, white hair in loose flowing waves, pale grey-blue eyes. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb12-elf-scout-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb12/pb12.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5325423,
+     "note": "no rig (0 bones): not installed, download it again with the rig"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb12/pb12-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 5417213,
+     "installed": "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 12457,
+     "arms": {
+      "span_before": 0.83,
+      "span_after": 0.947,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb12/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb13",
+   "avatar": "elf--defensive-warrior--female--02",
+   "name": "elf-defensive-warrior-female-02",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "lorien",
+   "sex": "female",
+   "class": "defensive-warrior",
+   "style": "lorien",
+   "reference": "assets/ui/avatars/elf/defensive-warrior/elvish-female-02.png",
+   "description": "Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate fine silver leaf-pattern mail and forest-green cloak. Soft ivory and pale green accents, serene luminous woodland grace. Detailed natural hair strands and realistic subtle skin texture.",
+   "tpose": {
+    "picture": "players/tpose/pb13-elf-defensive-warrior-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate fine silver leaf-pattern mail and forest-green cloak. Soft ivory and pale green accents, serene luminous woodland grace. Detailed natural hair strands and realistic subtle skin texture. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb13-elf-defensive-warrior-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb13/pb13.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5400747,
+     "note": "no rig (0 bones): not installed, download it again with the rig"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb13/pb13-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 5500972,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 12375,
+     "arms": {
+      "span_before": 0.807,
+      "span_after": 0.919,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb13/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb14",
+   "avatar": "elf--warrior-scout--female--01",
+   "name": "elf-warrior-scout-female-01",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "sindarin",
+   "sex": "female",
+   "class": "warrior-scout",
+   "style": "sindarin",
+   "reference": "assets/ui/avatars/elf/warrior-scout/elvish-female-01.png",
+   "description": "Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate fine silver leaf-pattern mail and forest-green cloak. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Light silver scale armour with worn green ranger cloak and leather shoulder straps. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes.",
+   "tpose": {
+    "picture": "players/tpose/pb14-elf-warrior-scout-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate fine silver leaf-pattern mail and forest-green cloak. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Light silver scale armour with worn green ranger cloak and leather shoulder straps. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb14-elf-warrior-scout-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb14/pb14.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5408917,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11988,
+     "arms": {
+      "span_before": 0.77,
+      "span_after": 0.878,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb14/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb15",
+   "avatar": "elf--cleric--male--01",
+   "name": "elf-cleric-male-01",
+   "kind": "humanoid",
+   "race": "elf",
+   "subrace": "sindarin",
+   "sex": "male",
+   "class": "cleric",
+   "style": "sindarin",
+   "reference": "assets/ui/avatars/elf/cleric/elvish-male-01.png",
+   "description": "Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate graceful layered woodland robes with delicate silver leaf clasp. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Ivory ceremonial robes, pale silver leaf pendant, quiet healer dignity. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes.",
+   "tpose": {
+    "picture": "players/tpose/pb15-elf-cleric-male-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate graceful layered woodland robes with delicate silver leaf clasp. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Ivory ceremonial robes, pale silver leaf pendant, quiet healer dignity. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes. About 1.8 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb15-elf-cleric-male-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb15/pb15.zip",
+     "at": "2026-10-24 22:14",
+     "size": 4721831,
+     "installed": "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11727,
+     "arms": {
+      "span_before": 0.803,
+      "span_after": 0.911,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb15/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb16",
+   "avatar": "dwarf--warrior--male--01",
+   "name": "dwarf-warrior-male-01",
+   "kind": "humanoid",
+   "race": "dwarf",
+   "subrace": "",
+   "sex": "male",
+   "class": "warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/dwarf/warrior/male-01.png",
+   "description": "Subject: adult male dwarf, warrior. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Worn mail or iron collar and leather shoulder edges. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb16-dwarf-warrior-male-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male dwarf, warrior. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Worn mail or iron collar and leather shoulder edges. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.25 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb16-dwarf-warrior-male-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb16/pb16.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6331538,
+     "installed": "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12595,
+     "arms": {
+      "span_before": 0.882,
+      "span_after": 0.985,
+      "factor": 1.233,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb16/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb17",
+   "avatar": "dwarf--warrior-mage--female--01",
+   "name": "dwarf-warrior-mage-female-01",
+   "kind": "humanoid",
+   "race": "dwarf",
+   "subrace": "",
+   "sex": "female",
+   "class": "warrior-mage",
+   "style": "",
+   "reference": "assets/ui/avatars/dwarf/warrior-mage/female-01.png",
+   "description": "Subject: adult female dwarf, warrior-mage. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb17-dwarf-warrior-mage-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female dwarf, warrior-mage. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Plain worn robes, subtle old embroidery, learned focused expression. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.25 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb17-dwarf-warrior-mage-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb17/pb17.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6785848,
+     "installed": "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 13052,
+     "arms": {
+      "span_before": 0.783,
+      "span_after": 0.882,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb17/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb18",
+   "avatar": "dwarf--scout--female--01",
+   "name": "dwarf-scout-female-01",
+   "kind": "humanoid",
+   "race": "dwarf",
+   "subrace": "",
+   "sex": "female",
+   "class": "scout",
+   "style": "",
+   "reference": "assets/ui/avatars/dwarf/scout/female-01.png",
+   "description": "Subject: adult female dwarf, scout. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Weathered hood pushed back, practical leather, alert eyes. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb18-dwarf-scout-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female dwarf, scout. Tolkien dwarf: broad robust face, heavy brows, deep-set eyes, thick braided beard, practical ironwork. Female dwarf also has a beard and sturdy features. Class cues: Weathered hood pushed back, practical leather, alert eyes. Variation 1: mature adult, dark hair or fur, a small old brow scar, tightly arranged hair, square firm expression. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.25 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb18-dwarf-scout-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb18/pb18.zip",
+     "at": "2026-10-24 22:14",
+     "size": 5826785,
+     "installed": "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12750,
+     "arms": {
+      "span_before": 0.807,
+      "span_after": 0.906,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb18/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb19",
+   "avatar": "hobbit--thief--female--02",
+   "name": "hobbit-thief-female-02",
+   "kind": "humanoid",
+   "race": "hobbit",
+   "subrace": "",
+   "sex": "female",
+   "class": "thief",
+   "style": "gentle",
+   "reference": "assets/ui/avatars/hobbit/thief/gentle-female-02.png",
+   "description": "An adult female hobbit thief. Friendly rounded face, softly rosy cheeks, clear well-kept skin, bright kind eyes, thick curly auburn hair, subtly pointed ears, relaxed approachable expression. Gentle natural texture, clean face without scars, dirt or harsh wrinkles. Cozy practical wool waistcoat and cloak, earthy green and warm brown; simple travelling clothes.",
+   "tpose": {
+    "picture": "players/tpose/pb19-hobbit-thief-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: An adult female hobbit thief. Friendly rounded face, softly rosy cheeks, clear well-kept skin, bright kind eyes, thick curly auburn hair, subtly pointed ears, relaxed approachable expression. Gentle natural texture, clean face without scars, dirt or harsh wrinkles. Cozy practical wool waistcoat and cloak, earthy green and warm brown; simple travelling clothes. About 1.1 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb19-hobbit-thief-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb19/pb19.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6078256,
+     "note": "no rig (0 bones): not installed, download it again with the rig"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb19/pb19-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6173182,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 12335,
+     "arms": {
+      "span_before": 0.882,
+      "span_after": 0.984,
+      "factor": 1.206,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb19/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb20",
+   "avatar": "hobbit--warrior--male--02",
+   "name": "hobbit-warrior-male-02",
+   "kind": "humanoid",
+   "race": "hobbit",
+   "subrace": "",
+   "sex": "male",
+   "class": "warrior",
+   "style": "gentle",
+   "reference": "assets/ui/avatars/hobbit/warrior/gentle-male-02.png",
+   "description": "An adult male hobbit warrior. Friendly rounded face, softly rosy cheeks, clear well-kept skin, bright kind eyes, thick curly auburn hair, subtly pointed ears, relaxed approachable expression. Gentle natural texture, clean face without scars, dirt or harsh wrinkles. Cozy practical wool waistcoat and cloak, earthy green and warm brown; modest light leather shoulder protection.",
+   "tpose": {
+    "picture": "players/tpose/pb20-hobbit-warrior-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: An adult male hobbit warrior. Friendly rounded face, softly rosy cheeks, clear well-kept skin, bright kind eyes, thick curly auburn hair, subtly pointed ears, relaxed approachable expression. Gentle natural texture, clean face without scars, dirt or harsh wrinkles. Cozy practical wool waistcoat and cloak, earthy green and warm brown; modest light leather shoulder protection. About 1.1 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb20-hobbit-warrior-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb20/pb20.zip",
+     "at": "2026-10-24 22:14",
+     "size": 6064957,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12571,
+     "arms": {
+      "span_before": 0.84,
+      "span_after": 0.947,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb20/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb21",
+   "avatar": "beorning-bear--bear--male--02",
+   "name": "beorning-bear-bear-male-02",
+   "kind": "beast",
+   "race": "beorning-bear",
+   "subrace": "beorning",
+   "sex": "male",
+   "class": "bear",
+   "style": "",
+   "reference": "assets/ui/avatars/beorning-bear/bear/male-02.png",
+   "description": "Subject: adult male beorning-bear, bear. Natural giant Beorning bear in transformed animal form: bear anatomy, powerful dark brown furred head, intelligent stern eyes, muzzle and rounded ears; no humanoid face, no clothes. Class cues: Distinct bear face and fur pattern. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb21-beorning-bear-bear-male-02",
+    "size": "1536x1024",
+    "prompt": "A single full-body great brown bear, a Beorning in bear form standing square on all four legs in a calm neutral stance, head level, seen from the front three-quarters so all four legs and the full length of the body show, on a plain light grey background, nothing else in the picture, no text. Natural animal anatomy, realistic proportions, muted earthy colours, matte, no glow, no saddle, no harness. The same animal as the reference portrait: the same fur, colour, face and build. Subject: adult male beorning-bear, bear. Natural giant Beorning bear in transformed animal form: bear anatomy, powerful dark brown furred head, intelligent stern eyes, muzzle and rounded ears; no humanoid face, no clothes. Class cues: Distinct bear face and fur pattern. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment."
+   },
+   "tripo": {
+    "zip_name": "pb21-beorning-bear-bear-male-02-tripo.zip",
+    "rig": "quadruped",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb21/pb21.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6481161,
+     "installed": "res://assets/creatures/tripo/players/Beorning_Bear_Tripo.glb",
+     "rig": "tripo quadruped, 17 bones; the Quaternius wolf's 12 clips"
+    }
+   ]
+  },
+  {
+   "code": "pb22",
+   "avatar": "beorning-bear--bear--female--02",
+   "name": "beorning-bear-bear-female-02",
+   "kind": "beast",
+   "race": "beorning-bear",
+   "subrace": "beorning",
+   "sex": "female",
+   "class": "bear",
+   "style": "",
+   "reference": "assets/ui/avatars/beorning-bear/bear/female-02.png",
+   "description": "Subject: adult female beorning-bear, bear. Natural giant Beorning bear in transformed animal form: bear anatomy, powerful dark brown furred head, intelligent stern eyes, muzzle and rounded ears; no humanoid face, no clothes. Class cues: Distinct bear face and fur pattern. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb22-beorning-bear-bear-female-02",
+    "size": "1536x1024",
+    "prompt": "A single full-body great brown bear, a Beorning in bear form standing square on all four legs in a calm neutral stance, head level, seen from the front three-quarters so all four legs and the full length of the body show, on a plain light grey background, nothing else in the picture, no text. Natural animal anatomy, realistic proportions, muted earthy colours, matte, no glow, no saddle, no harness. The same animal as the reference portrait: the same fur, colour, face and build. Subject: adult female beorning-bear, bear. Natural giant Beorning bear in transformed animal form: bear anatomy, powerful dark brown furred head, intelligent stern eyes, muzzle and rounded ears; no humanoid face, no clothes. Class cues: Distinct bear face and fur pattern. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment."
+   },
+   "tripo": {
+    "zip_name": "pb22-beorning-bear-bear-female-02-tripo.zip",
+    "rig": "quadruped",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "shared": "pb21",
+     "installed": "res://assets/creatures/tripo/players/Beorning_Bear_Tripo.glb",
+     "note": "the same bear as pb21 for both sexes, with its own portrait (the user, 2026-10-25)"
+    }
+   ]
+  },
+  {
+   "code": "pb23",
+   "avatar": "orc--thief--male--01",
+   "name": "orc-thief-male-01",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "",
+   "sex": "male",
+   "class": "thief",
+   "style": "",
+   "reference": "assets/ui/avatars/orc/thief/male-01.png",
+   "description": "Subject: adult male orc, thief. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Discreet dark leather collar and hood pushed back, watchful expression.",
+   "tpose": {
+    "picture": "players/tpose/pb23-orc-thief-male-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male orc, thief. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Discreet dark leather collar and hood pushed back, watchful expression. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb23-orc-thief-male-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb23/pb23.zip",
+     "at": "2026-10-24 21:49",
+     "size": 6252105,
+     "note": "no rig (0 bones): not installed, download it again with the rig"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb23/pb23-20261025-101515.zip",
+     "at": "2026-10-25 10:15",
+     "size": 6327499,
+     "installed": "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 13429,
+     "arms": {
+      "span_before": 0.822,
+      "span_after": 0.927,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb23/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb24",
+   "avatar": "orc--warrior--male--01--uruk-hai",
+   "name": "orc-warrior-male-01-uruk-hai",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "uruk-hai",
+   "sex": "male",
+   "class": "warrior",
+   "style": "uruk-hai",
+   "reference": "assets/ui/avatars/orc/warrior/uruk-hai-male-01.png",
+   "description": "Adult male Uruk-hai-style orc warrior, formidable muscular neck, enormous broad projecting jaw, coarse black-brown leathery skin, low receding forehead, wide flat broken nose, deep narrow amber-brown eyes and small ragged triangular ears. Clearly nonhuman ferocious anatomy. Heavy lower lip, crooked sharp teeth subtly visible; teeth emerge from mouth, no pig tusks. Bald scalp with short rough black stubble around back of head, clean chin, old diagonal scar. Restrained worn white clay handprint marking on one forehead side. Rough riveted black iron collar and practical mail shoulders. Controlled angry expression. Original individual, no named film character likeness.",
+   "tpose": {
+    "picture": "players/tpose/pb24-orc-warrior-male-01-uruk-hai",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Adult male Uruk-hai-style orc warrior, formidable muscular neck, enormous broad projecting jaw, coarse black-brown leathery skin, low receding forehead, wide flat broken nose, deep narrow amber-brown eyes and small ragged triangular ears. Clearly nonhuman ferocious anatomy. Heavy lower lip, crooked sharp teeth subtly visible; teeth emerge from mouth, no pig tusks. Bald scalp with short rough black stubble around back of head, clean chin, old diagonal scar. Restrained worn white clay handprint marking on one forehead side. Rough riveted black iron collar and practical mail shoulders. Controlled angry expression. Original individual, no named film character likeness. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb24-orc-warrior-male-01-uruk-hai-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb24/pb24.zip",
+     "at": "2026-10-24 21:49",
+     "size": 5902367,
+     "installed": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 13477,
+     "arms": {
+      "span_before": 0.896,
+      "span_after": 0.978,
+      "factor": 1.2,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb24/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb25",
+   "avatar": "orc--shaman--male--01--uruk-hai",
+   "name": "orc-shaman-male-01-uruk-hai",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "uruk-hai",
+   "sex": "male",
+   "class": "shaman",
+   "style": "uruk-hai",
+   "reference": "assets/ui/avatars/orc/shaman/uruk-hai-male-01.png",
+   "description": "Adult male Uruk-hai-style orc shaman, huge powerful neck, elongated asymmetric jaw, deep ash-black leathery skin, massive low brow and hooked flattened wide nose, deep-set yellow-brown eyes, uneven broken short teeth. Distinctly nonhuman savage anatomy. Short shaggy wiry charcoal hair, uneven shaved patch on right temple, no beard; two worn white clay vertical stripes crossing temple and cheek. Broad bone-and-iron pendant, frayed black wool collar with coarse leather shoulder edge. Cruel calculating tight-mouthed expression. Original individual, no named film character likeness. Facial shape and hair clearly different from the bald broad-faced warrior.",
+   "tpose": {
+    "picture": "players/tpose/pb25-orc-shaman-male-01-uruk-hai",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Adult male Uruk-hai-style orc shaman, huge powerful neck, elongated asymmetric jaw, deep ash-black leathery skin, massive low brow and hooked flattened wide nose, deep-set yellow-brown eyes, uneven broken short teeth. Distinctly nonhuman savage anatomy. Short shaggy wiry charcoal hair, uneven shaved patch on right temple, no beard; two worn white clay vertical stripes crossing temple and cheek. Broad bone-and-iron pendant, frayed black wool collar with coarse leather shoulder edge. Cruel calculating tight-mouthed expression. Original individual, no named film character likeness. Facial shape and hair clearly different from the bald broad-faced warrior. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb25-orc-shaman-male-01-uruk-hai-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb25/pb25.zip",
+     "at": "2026-10-24 21:49",
+     "size": 5929347,
+     "installed": "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 11748,
+     "arms": {
+      "span_before": 0.89,
+      "span_after": 0.982,
+      "factor": 1.215,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb25/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb26",
+   "avatar": "orc--shaman--female--01--uruk-hai",
+   "name": "orc-shaman-female-01-uruk-hai",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "uruk-hai",
+   "sex": "female",
+   "class": "shaman",
+   "style": "uruk-hai",
+   "reference": "assets/ui/avatars/orc/shaman/uruk-hai-female-01.png",
+   "description": "Adult female Uruk-hai-style orc shaman with long narrow asymmetric face, powerful sinewy neck, ash-black leathery skin, jutting pointed chin, broad hooked flattened nose, deep-set brown-yellow eyes beneath massive brow, ragged small triangular ears. Distinctly nonhuman savage anatomy with restrained feminine structure, no glamour. Bald crown with two short rough side braids, uneven broken teeth, white clay dots and short vertical stripe on one cheek. Bone-and-black-iron pendant, frayed charcoal wool collar and coarse leather shoulder edge. Calculating hostile expression. No beard, no pig tusks, no named character likeness.",
+   "tpose": {
+    "picture": "players/tpose/pb26-orc-shaman-female-01-uruk-hai",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Adult female Uruk-hai-style orc shaman with long narrow asymmetric face, powerful sinewy neck, ash-black leathery skin, jutting pointed chin, broad hooked flattened nose, deep-set brown-yellow eyes beneath massive brow, ragged small triangular ears. Distinctly nonhuman savage anatomy with restrained feminine structure, no glamour. Bald crown with two short rough side braids, uneven broken teeth, white clay dots and short vertical stripe on one cheek. Bone-and-black-iron pendant, frayed charcoal wool collar and coarse leather shoulder edge. Calculating hostile expression. No beard, no pig tusks, no named character likeness. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb26-orc-shaman-female-01-uruk-hai-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb26/pb26.zip",
+     "at": "2026-10-24 20:53",
+     "size": 6003696,
+     "rig": "tripo v3 (61 bones, fingers)",
+     "note": "pb30's model, not pb26's (render beside the T-pose pictures, 2026-10-25): retired; pb26 is still to be made"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb26/pb26-20261025-101515.zip",
+     "at": "2026-10-25 10:15",
+     "size": 5988594,
+     "installed": "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12118,
+     "arms": {
+      "span_before": 0.882,
+      "span_after": 0.979,
+      "factor": 1.198,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb26/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb27",
+   "avatar": "orc--defensive-warrior--male--02",
+   "name": "orc-defensive-warrior-male-02",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "",
+   "sex": "male",
+   "class": "defensive-warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/orc/defensive-warrior/male-02.png",
+   "description": "Subject: adult male orc, defensive-warrior. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb27-orc-defensive-warrior-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male orc, defensive-warrior. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Guarded composed face, protective fitted mail and padded high collar; elf is especially slender. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb27-orc-defensive-warrior-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb27/pb27.zip",
+     "at": "2026-10-24 20:53",
+     "size": 6041520,
+     "note": "pb28's model without a rig (2026-10-25)"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb27/pb27-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6225378,
+     "installed": "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12835,
+     "arms": {
+      "span_before": 0.847,
+      "span_after": 0.949,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb27/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb28",
+   "avatar": "orc--warrior-shaman--male--02",
+   "name": "orc-warrior-shaman-male-02",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "",
+   "sex": "male",
+   "class": "warrior-shaman",
+   "style": "",
+   "reference": "assets/ui/avatars/orc/warrior-shaman/male-02.png",
+   "description": "Subject: adult male orc, warrior-shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams.",
+   "tpose": {
+    "picture": "players/tpose/pb28-orc-warrior-shaman-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male orc, warrior-shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb28-orc-warrior-shaman-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb28/pb28.zip",
+     "at": "2026-10-24 20:53",
+     "size": 6225374,
+     "rig": "tripo v3 (61 bones, fingers)",
+     "note": "pb27's model, not pb28's (2026-10-25): replaced by the new pb28 download; pb27 is installed from its own"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb28/pb28-20261025-094609.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6134211,
+     "installed": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12549,
+     "arms": {
+      "span_before": 0.879,
+      "span_after": 0.978,
+      "factor": 1.227,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb28/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb29",
+   "avatar": "orc--shaman--female--02",
+   "name": "orc-shaman-female-02",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "",
+   "sex": "female",
+   "class": "shaman",
+   "style": "",
+   "reference": "assets/ui/avatars/orc/shaman/female-02.png",
+   "description": "Subject: adult female orc, shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams.",
+   "tpose": {
+    "picture": "players/tpose/pb29-orc-shaman-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female orc, shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb29-orc-shaman-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb29/pb29.zip",
+     "at": "2026-10-24 20:53",
+     "size": 5813204,
+     "installed": "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "arms": {
+      "span_before": 0.831,
+      "span_after": 0.936,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb29/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb30",
+   "avatar": "orc--warrior-shaman--female--01",
+   "name": "orc-warrior-shaman-female-01",
+   "kind": "humanoid",
+   "race": "orc",
+   "subrace": "",
+   "sex": "female",
+   "class": "warrior-shaman",
+   "style": "",
+   "reference": "assets/ui/avatars/orc/warrior-shaman/female-01.png",
+   "description": "Subject: adult female orc, warrior-shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams.",
+   "tpose": {
+    "picture": "players/tpose/pb30-orc-warrior-shaman-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female orc, warrior-shaman. Tolkien orc: distorted but believable face, olive grey skin, small lower tusks, rough hair and battle scars. Restrained ear piercings. Class cues: Combine these grounded class cues: Worn mail or iron collar and leather shoulder edges.; Worn hide collar, bone beads and restrained primitive pigment markings; no modern occult diagrams. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb30-orc-warrior-shaman-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb30/pb30.zip",
+     "at": "2026-10-25 09:46",
+     "size": 6003730,
+     "installed": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb",
+     "rig": "61 bones",
+     "triangles": 12001,
+     "arms": {
+      "span_before": 0.787,
+      "span_after": 0.891,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb30/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb31",
+   "avatar": "zaugurz--warrior--male--02",
+   "name": "zaugurz-warrior-male-02",
+   "kind": "humanoid",
+   "race": "zaugurz",
+   "subrace": "zaugurz",
+   "sex": "male",
+   "class": "warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/zaugurz/warrior/male-02.png",
+   "description": "Subject: adult male zaugurz, warrior. Zaugurz northern orc: harsh weather-worn orc face, pale ash grey skin, coarse hair, rough hide and iron details; clearly distinct from olive-grey common orcs. Class cues: Worn mail or iron collar and leather shoulder edges. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb31-zaugurz-warrior-male-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male zaugurz, warrior. Zaugurz northern orc: harsh weather-worn orc face, pale ash grey skin, coarse hair, rough hide and iron details; clearly distinct from olive-grey common orcs. Class cues: Worn mail or iron collar and leather shoulder edges. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb31-zaugurz-warrior-male-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb31/pb31.zip",
+     "at": "2026-10-24 17:31",
+     "size": 6107263,
+     "installed": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "arms": {
+      "span_before": 0.834,
+      "span_after": 0.934,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb31/before-stretch"
+     }
+    },
+    {
+     "glb": "tripo-studio/player-bodies/pb31/pb31.glb",
+     "at": "2026-10-24 17:32",
+     "size": 6658456,
+     "note": "the same model as Tripo Studio GLB: the same mesh, rig and 4K texture, but after meshy_finish the mesh sits 0.5 m forward and the bones are oriented differently from the FBX route; the FBX was installed"
+    }
+   ]
+  },
+  {
+   "code": "pb32",
+   "avatar": "zaugurz--warrior--female--01",
+   "name": "zaugurz-warrior-female-01",
+   "kind": "humanoid",
+   "race": "zaugurz",
+   "subrace": "zaugurz",
+   "sex": "female",
+   "class": "warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/zaugurz/warrior/female-01-circle-safe.png",
+   "description": "Subject: adult female zaugurz, warrior. Zaugurz northern orc: harsh weather-worn orc face, pale ash grey skin, coarse hair, rough hide and iron details; clearly distinct from olive-grey common orcs. Class cues: Worn mail or iron collar and leather shoulder edges.",
+   "tpose": {
+    "picture": "players/tpose/pb32-zaugurz-warrior-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female zaugurz, warrior. Zaugurz northern orc: harsh weather-worn orc face, pale ash grey skin, coarse hair, rough hide and iron details; clearly distinct from olive-grey common orcs. Class cues: Worn mail or iron collar and leather shoulder edges. About 1.55 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb32-zaugurz-warrior-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb32/pb32.zip",
+     "at": "2026-10-24 17:11",
+     "size": 5867268,
+     "installed": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "arms": {
+      "span_before": 0.82,
+      "span_after": 0.931,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb32/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb33",
+   "avatar": "troll--warrior--male--03--monstrous",
+   "name": "troll-warrior-male-03-monstrous",
+   "kind": "humanoid",
+   "race": "troll",
+   "subrace": "",
+   "sex": "male",
+   "class": "warrior",
+   "style": "monstrous",
+   "reference": "assets/ui/avatars/troll/warrior/monstrous-male-03.png",
+   "description": "A truly monstrous gigantic male troll, unmistakably nonhuman, not an orc and not a human wearing makeup. Warrior: bald enormous lumpy stone-grey skull, low thick overhanging brow, tiny deep-set dark eyes, extremely broad flattened nose with wide nostrils, gigantic sagging jaw, huge heavy jowls, thick blunt irregular teeth just visible between slack lips. Small rounded ragged ears, neck wider than head, pebbled cracked rhinoceros-like hide. Huge brutish primitive proportions, almost no forehead. Rough iron collar at shoulders. No pointed ears, no tusks, no flowing hair, no human beard.",
+   "tpose": {
+    "picture": "players/tpose/pb33-troll-warrior-male-03-monstrous",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: A truly monstrous gigantic male troll, unmistakably nonhuman, not an orc and not a human wearing makeup. Warrior: bald enormous lumpy stone-grey skull, low thick overhanging brow, tiny deep-set dark eyes, extremely broad flattened nose with wide nostrils, gigantic sagging jaw, huge heavy jowls, thick blunt irregular teeth just visible between slack lips. Small rounded ragged ears, neck wider than head, pebbled cracked rhinoceros-like hide. Huge brutish primitive proportions, almost no forehead. Rough iron collar at shoulders. No pointed ears, no tusks, no flowing hair, no human beard. About 2.3 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb33-troll-warrior-male-03-monstrous-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb33/pb33.zip",
+     "at": "2026-10-24 17:11",
+     "size": 6924058,
+     "installed": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "arms": {
+      "span_before": 0.836,
+      "span_after": 0.91,
+      "factor": 1.25,
+      "capped": true,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb33/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb34",
+   "avatar": "troll--weapon-warrior--female--02",
+   "name": "troll-weapon-warrior-female-02",
+   "kind": "humanoid",
+   "race": "troll",
+   "subrace": "",
+   "sex": "female",
+   "class": "weapon-warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/troll/weapon-warrior/female-02.png",
+   "description": "Subject: adult female troll, weapon-warrior. Tolkien troll: massive brutish head, heavy jaw, small deep-set eyes, stony leathery grey skin; not a green goblin or orc. Class cues: Troll with crude iron shoulder protection and a hint of wooden weapon haft at shoulder; face stays unobstructed. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.",
+   "tpose": {
+    "picture": "players/tpose/pb34-troll-weapon-warrior-female-02",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female troll, weapon-warrior. Tolkien troll: massive brutish head, heavy jaw, small deep-set eyes, stony leathery grey skin; not a green goblin or orc. Class cues: Troll with crude iron shoulder protection and a hint of wooden weapon haft at shoulder; face stays unobstructed. Variation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment. About 2.3 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb34-troll-weapon-warrior-female-02-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb34/pb34.zip",
+     "at": "2026-10-24 17:11",
+     "size": 6680586,
+     "installed": "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "arms": {
+      "span_before": 0.878,
+      "span_after": 0.981,
+      "factor": 1.236,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb34/before-stretch"
+     }
+    }
+   ]
+  },
+  {
+   "code": "pb35",
+   "avatar": "troll--defensive-warrior--male--03--cave",
+   "name": "troll-defensive-warrior-male-03-cave",
+   "kind": "humanoid",
+   "race": "troll",
+   "subrace": "cave",
+   "sex": "male",
+   "class": "defensive-warrior",
+   "style": "monstrous-cave",
+   "reference": "assets/ui/avatars/troll/defensive-warrior/monstrous-cave-male-03.png",
+   "description": "A cave troll defensive warrior, pale cold limestone-grey thick leathery skin, squat elongated bald skull, nearly absent forehead, tiny deep black-brown eyes buried beneath swollen brow, extremely broad flat muzzle and nostrils, enormous drooping cheeks, jutting heavy jaw, thick lips with uneven blunt teeth. Small rounded ears tucked against head, immense thick neck. Smooth worn skin between coarse folds and irregular knobbles, old scratches. Battered dull iron shoulder protection. Unmistakably monstrous nonhuman anatomy with a broad ape-like muzzle; no pointed ears, no hair or beard.",
+   "tpose": {
+    "picture": "players/tpose/pb35-troll-defensive-warrior-male-03-cave",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: A cave troll defensive warrior, pale cold limestone-grey thick leathery skin, squat elongated bald skull, nearly absent forehead, tiny deep black-brown eyes buried beneath swollen brow, extremely broad flat muzzle and nostrils, enormous drooping cheeks, jutting heavy jaw, thick lips with uneven blunt teeth. Small rounded ears tucked against head, immense thick neck. Smooth worn skin between coarse folds and irregular knobbles, old scratches. Battered dull iron shoulder protection. Unmistakably monstrous nonhuman anatomy with a broad ape-like muzzle; no pointed ears, no hair or beard. About 2.3 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb35-troll-defensive-warrior-male-03-cave-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb35/pb35-10k.zip",
+     "at": "2026-10-24 17:11",
+     "size": 6070867,
+     "installed": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "quads": "10k",
+     "note": "10k quads: the animation lab only, for comparing with the 6k body",
+     "arms": {
+      "span_before": 0.914,
+      "span_after": 0.984,
+      "factor": 1.158,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb35/before-stretch"
+     }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb35/pb35.zip",
+     "at": "2026-10-24 17:11",
+     "size": 5908781,
+     "note": "6k quads without a rig (0 bones): replaced by the rigged download of 2026-10-24 17:17"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb35/pb35-20261024-172014.zip",
+     "at": "2026-10-24 17:20",
+     "size": 6020752,
+     "installed": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb",
+     "rig": "tripo v3 (61 bones, fingers)",
+     "quads": "6k",
+     "arms": {
+      "span_before": 0.933,
+      "span_after": 0.984,
+      "factor": 1.113,
+      "capped": false,
+      "at": "2026-10-25",
+      "undo": "tripo-studio/player-bodies/pb35/before-stretch"
+     }
+    }
+   ]
+  }
+ ],
+ "others": [
+  {
+   "what": "orc warrior male 03, the same orc as Orc_Warrior_Male_Meshy (avatar orc--warrior--male--03), rig v3",
+   "zip": "tripo-studio/orc-warrior-male-03/orc2.zip",
+   "installed": "res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb"
+  },
+  {
+   "what": "an orc warlord matching no kept portrait: the orkish chieftain of the Dunland orc caves (the user: a prominent orc)",
+   "zip": "tripo-studio/dunland-chieftain/orc1.zip",
+   "installed": "res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb"
+  }
+ ],
+ "proportions": {
+  "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb": {
+   "code": "pb08",
+   "race": "numenorean",
+   "before": {
+    "height": 0.9995,
+    "span": 0.753,
+    "arm": 0.196,
+    "leg": 0.568,
+    "torso": 0.277
+   },
+   "after": {
+    "height": 0.8996,
+    "span": 0.989,
+    "arm": 0.294,
+    "leg": 0.52,
+    "torso": 0.308
+   },
+   "legs": 0.8,
+   "arms": 1.352,
+   "arms_held": false,
+   "arms_wanted": 1.352,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb08/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb": {
+   "code": "pb04",
+   "race": "man",
+   "before": {
+    "height": 0.9995,
+    "span": 0.748,
+    "arm": 0.204,
+    "leg": 0.514,
+    "torso": 0.316
+   },
+   "after": {
+    "height": 0.9722,
+    "span": 0.937,
+    "arm": 0.294,
+    "leg": 0.5,
+    "torso": 0.325
+   },
+   "legs": 0.939,
+   "arms": 1.4,
+   "arms_held": true,
+   "arms_wanted": 1.526,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb04/before-proportions"
+  },
+  "res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb": {
+   "code": "",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 1.08,
+    "arm": 0.287,
+    "leg": 0.51,
+    "torso": 0.32
+   },
+   "after": {
+    "height": 0.9795,
+    "span": 1.102,
+    "arm": 0.293,
+    "leg": 0.5,
+    "torso": 0.327
+   },
+   "legs": 0.953,
+   "arms": 1.0,
+   "arms_held": false,
+   "arms_wanted": 0.808,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/orc-warrior-male-03/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb": {
+   "code": "pb06",
+   "race": "numenorean",
+   "before": {
+    "height": 0.9995,
+    "span": 0.811,
+    "arm": 0.225,
+    "leg": 0.563,
+    "torso": 0.283
+   },
+   "after": {
+    "height": 0.9019,
+    "span": 0.989,
+    "arm": 0.295,
+    "leg": 0.515,
+    "torso": 0.314
+   },
+   "legs": 0.8,
+   "arms": 1.183,
+   "arms_held": false,
+   "arms_wanted": 1.183,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb06/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb": {
+   "code": "pb07",
+   "race": "numenorean",
+   "before": {
+    "height": 0.9995,
+    "span": 0.772,
+    "arm": 0.211,
+    "leg": 0.553,
+    "torso": 0.293
+   },
+   "after": {
+    "height": 0.9027,
+    "span": 0.989,
+    "arm": 0.301,
+    "leg": 0.505,
+    "torso": 0.324
+   },
+   "legs": 0.8,
+   "arms": 1.29,
+   "arms_held": false,
+   "arms_wanted": 1.29,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb07/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb": {
+   "code": "pb09",
+   "race": "numenorean",
+   "before": {
+    "height": 0.9995,
+    "span": 0.784,
+    "arm": 0.218,
+    "leg": 0.553,
+    "torso": 0.301
+   },
+   "after": {
+    "height": 0.9027,
+    "span": 0.99,
+    "arm": 0.302,
+    "leg": 0.505,
+    "torso": 0.333
+   },
+   "legs": 0.8,
+   "arms": 1.253,
+   "arms_held": false,
+   "arms_wanted": 1.253,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb09/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb": {
+   "code": "pb18",
+   "race": "dwarf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.807,
+    "arm": 0.199,
+    "leg": 0.525,
+    "torso": 0.289
+   },
+   "after": {
+    "height": 0.9301,
+    "span": 0.99,
+    "arm": 0.275,
+    "leg": 0.49,
+    "torso": 0.311
+   },
+   "legs": 0.84,
+   "arms": 1.288,
+   "arms_held": false,
+   "arms_wanted": 1.288,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.51",
+    "--leg-target",
+    "0.49"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb18/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb": {
+   "code": "pb17",
+   "race": "dwarf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.783,
+    "arm": 0.2,
+    "leg": 0.514,
+    "torso": 0.301
+   },
+   "after": {
+    "height": 0.9531,
+    "span": 0.988,
+    "arm": 0.293,
+    "leg": 0.49,
+    "torso": 0.315
+   },
+   "legs": 0.893,
+   "arms": 1.4,
+   "arms_held": true,
+   "arms_wanted": 1.404,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.51",
+    "--leg-target",
+    "0.49"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb17/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb": {
+   "code": "pb16",
+   "race": "dwarf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.882,
+    "arm": 0.222,
+    "leg": 0.529,
+    "torso": 0.289
+   },
+   "after": {
+    "height": 0.9225,
+    "span": 0.99,
+    "arm": 0.258,
+    "leg": 0.49,
+    "torso": 0.313
+   },
+   "legs": 0.824,
+   "arms": 1.072,
+   "arms_held": false,
+   "arms_wanted": 1.072,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.51",
+    "--leg-target",
+    "0.49"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb16/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb": {
+   "code": "pb15",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.803,
+    "arm": 0.219,
+    "leg": 0.557,
+    "torso": 0.289
+   },
+   "after": {
+    "height": 0.9042,
+    "span": 0.989,
+    "arm": 0.293,
+    "leg": 0.51,
+    "torso": 0.32
+   },
+   "legs": 0.8,
+   "arms": 1.211,
+   "arms_held": false,
+   "arms_wanted": 1.211,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb15/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb": {
+   "code": "pb12",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.83,
+    "arm": 0.239,
+    "leg": 0.537,
+    "torso": 0.324
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.988,
+    "arm": 0.305,
+    "leg": 0.5,
+    "torso": 0.35
+   },
+   "legs": 0.842,
+   "arms": 1.182,
+   "arms_held": false,
+   "arms_wanted": 1.182,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb12/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb": {
+   "code": "pb13",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.807,
+    "arm": 0.225,
+    "leg": 0.553,
+    "torso": 0.309
+   },
+   "after": {
+    "height": 0.9038,
+    "span": 0.989,
+    "arm": 0.298,
+    "leg": 0.505,
+    "torso": 0.341
+   },
+   "legs": 0.8,
+   "arms": 1.195,
+   "arms_held": false,
+   "arms_wanted": 1.195,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb13/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb": {
+   "code": "pb11",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.798,
+    "arm": 0.238,
+    "leg": 0.541,
+    "torso": 0.313
+   },
+   "after": {
+    "height": 0.9175,
+    "span": 0.989,
+    "arm": 0.319,
+    "leg": 0.5,
+    "torso": 0.34
+   },
+   "legs": 0.831,
+   "arms": 1.232,
+   "arms_held": false,
+   "arms_wanted": 1.232,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb11/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb": {
+   "code": "pb10",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.849,
+    "arm": 0.223,
+    "leg": 0.541,
+    "torso": 0.312
+   },
+   "after": {
+    "height": 0.9175,
+    "span": 0.988,
+    "arm": 0.276,
+    "leg": 0.5,
+    "torso": 0.34
+   },
+   "legs": 0.826,
+   "arms": 1.135,
+   "arms_held": false,
+   "arms_wanted": 1.135,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb10/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb": {
+   "code": "pb14",
+   "race": "elf",
+   "before": {
+    "height": 0.9995,
+    "span": 0.77,
+    "arm": 0.218,
+    "leg": 0.557,
+    "torso": 0.293
+   },
+   "after": {
+    "height": 0.9019,
+    "span": 0.988,
+    "arm": 0.31,
+    "leg": 0.509,
+    "torso": 0.325
+   },
+   "legs": 0.8,
+   "arms": 1.283,
+   "arms_held": false,
+   "arms_wanted": 1.283,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb14/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb": {
+   "code": "pb19",
+   "race": "hobbit",
+   "before": {
+    "height": 0.9995,
+    "span": 0.882,
+    "arm": 0.248,
+    "leg": 0.514,
+    "torso": 0.301
+   },
+   "after": {
+    "height": 0.9531,
+    "span": 0.99,
+    "arm": 0.293,
+    "leg": 0.49,
+    "torso": 0.315
+   },
+   "legs": 0.894,
+   "arms": 1.124,
+   "arms_held": false,
+   "arms_wanted": 1.124,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.51",
+    "--leg-target",
+    "0.49"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb19/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb": {
+   "code": "pb20",
+   "race": "hobbit",
+   "before": {
+    "height": 0.9995,
+    "span": 0.84,
+    "arm": 0.217,
+    "leg": 0.494,
+    "torso": 0.32
+   },
+   "after": {
+    "height": 0.9995,
+    "span": 0.988,
+    "arm": 0.293,
+    "leg": 0.494,
+    "torso": 0.32
+   },
+   "legs": 1.0,
+   "arms": 1.346,
+   "arms_held": false,
+   "arms_wanted": 1.346,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.51",
+    "--leg-target",
+    "0.49"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb20/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb": {
+   "code": "pb02",
+   "race": "man",
+   "before": {
+    "height": 0.9995,
+    "span": 0.777,
+    "arm": 0.206,
+    "leg": 0.564,
+    "torso": 0.273
+   },
+   "after": {
+    "height": 0.901,
+    "span": 0.988,
+    "arm": 0.292,
+    "leg": 0.517,
+    "torso": 0.303
+   },
+   "legs": 0.8,
+   "arms": 1.282,
+   "arms_held": false,
+   "arms_wanted": 1.282,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb02/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+   "code": "pb01",
+   "race": "man",
+   "before": {
+    "height": 0.9995,
+    "span": 0.829,
+    "arm": 0.232,
+    "leg": 0.564,
+    "torso": 0.27
+   },
+   "after": {
+    "height": 0.8996,
+    "span": 0.989,
+    "arm": 0.292,
+    "leg": 0.516,
+    "torso": 0.299
+   },
+   "legs": 0.8,
+   "arms": 1.133,
+   "arms_held": false,
+   "arms_wanted": 1.133,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb01/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb": {
+   "code": "pb05",
+   "race": "man",
+   "before": {
+    "height": 0.9995,
+    "span": 0.789,
+    "arm": 0.207,
+    "leg": 0.518,
+    "torso": 0.332
+   },
+   "after": {
+    "height": 0.9644,
+    "span": 0.983,
+    "arm": 0.301,
+    "leg": 0.5,
+    "torso": 0.344
+   },
+   "legs": 0.921,
+   "arms": 1.4,
+   "arms_held": false,
+   "arms_wanted": 1.4,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb05/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb": {
+   "code": "pb03",
+   "race": "man",
+   "before": {
+    "height": 0.9995,
+    "span": 0.817,
+    "arm": 0.222,
+    "leg": 0.537,
+    "torso": 0.297
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.987,
+    "arm": 0.293,
+    "leg": 0.5,
+    "torso": 0.321
+   },
+   "legs": 0.842,
+   "arms": 1.224,
+   "arms_held": false,
+   "arms_wanted": 1.224,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb03/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb": {
+   "code": "pb29",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.831,
+    "arm": 0.225,
+    "leg": 0.549,
+    "torso": 0.305
+   },
+   "after": {
+    "height": 0.9035,
+    "span": 0.985,
+    "arm": 0.284,
+    "leg": 0.501,
+    "torso": 0.337
+   },
+   "legs": 0.8,
+   "arms": 1.142,
+   "arms_held": false,
+   "arms_wanted": 1.142,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb29/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
+   "code": "pb23",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.822,
+    "arm": 0.216,
+    "leg": 0.533,
+    "torso": 0.309
+   },
+   "after": {
+    "height": 0.9329,
+    "span": 0.987,
+    "arm": 0.286,
+    "leg": 0.5,
+    "torso": 0.331
+   },
+   "legs": 0.852,
+   "arms": 1.237,
+   "arms_held": false,
+   "arms_wanted": 1.237,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb23/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb": {
+   "code": "pb30",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.787,
+    "arm": 0.213,
+    "leg": 0.506,
+    "torso": 0.336
+   },
+   "after": {
+    "height": 0.9878,
+    "span": 0.965,
+    "arm": 0.302,
+    "leg": 0.5,
+    "torso": 0.34
+   },
+   "legs": 0.973,
+   "arms": 1.4,
+   "arms_held": true,
+   "arms_wanted": 1.449,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb30/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb": {
+   "code": "pb28",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.879,
+    "arm": 0.233,
+    "leg": 0.553,
+    "torso": 0.301
+   },
+   "after": {
+    "height": 0.9033,
+    "span": 0.989,
+    "arm": 0.267,
+    "leg": 0.505,
+    "torso": 0.333
+   },
+   "legs": 0.8,
+   "arms": 1.034,
+   "arms_held": false,
+   "arms_wanted": 1.034,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb28/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+   "code": "pb27",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.847,
+    "arm": 0.216,
+    "leg": 0.537,
+    "torso": 0.297
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.985,
+    "arm": 0.271,
+    "leg": 0.5,
+    "torso": 0.321
+   },
+   "legs": 0.844,
+   "arms": 1.16,
+   "arms_held": false,
+   "arms_wanted": 1.16,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb27/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb": {
+   "code": "pb35",
+   "race": "troll",
+   "before": {
+    "height": 0.9995,
+    "span": 0.914,
+    "arm": 0.225,
+    "leg": 0.529,
+    "torso": 0.348
+   },
+   "after": {
+    "height": 0.9995,
+    "span": 0.989,
+    "arm": 0.263,
+    "leg": 0.529,
+    "torso": 0.348
+   },
+   "legs": 1.0,
+   "arms": 1.17,
+   "arms_held": false,
+   "arms_wanted": 1.17,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.0",
+    "--leg-target",
+    "0.0"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb35/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb": {
+   "code": "pb35",
+   "race": "troll",
+   "before": {
+    "height": 0.9995,
+    "span": 0.933,
+    "arm": 0.232,
+    "leg": 0.521,
+    "torso": 0.34
+   },
+   "after": {
+    "height": 0.9995,
+    "span": 0.989,
+    "arm": 0.261,
+    "leg": 0.521,
+    "torso": 0.34
+   },
+   "legs": 1.0,
+   "arms": 1.124,
+   "arms_held": false,
+   "arms_wanted": 1.124,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.0",
+    "--leg-target",
+    "0.0"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb35/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+   "code": "pb34",
+   "race": "troll",
+   "before": {
+    "height": 0.9995,
+    "span": 0.878,
+    "arm": 0.227,
+    "leg": 0.541,
+    "torso": 0.277
+   },
+   "after": {
+    "height": 0.9995,
+    "span": 0.986,
+    "arm": 0.283,
+    "leg": 0.541,
+    "torso": 0.277
+   },
+   "legs": 1.0,
+   "arms": 1.247,
+   "arms_held": false,
+   "arms_wanted": 1.247,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.0",
+    "--leg-target",
+    "0.0"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb34/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb": {
+   "code": "pb33",
+   "race": "troll",
+   "before": {
+    "height": 0.9995,
+    "span": 0.836,
+    "arm": 0.152,
+    "leg": 0.482,
+    "torso": 0.379
+   },
+   "after": {
+    "height": 0.9995,
+    "span": 0.954,
+    "arm": 0.212,
+    "leg": 0.482,
+    "torso": 0.379
+   },
+   "legs": 1.0,
+   "arms": 1.4,
+   "arms_held": true,
+   "arms_wanted": 1.509,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.0",
+    "--leg-target",
+    "0.0"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb33/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb": {
+   "code": "pb26",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.882,
+    "arm": 0.261,
+    "leg": 0.537,
+    "torso": 0.32
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.988,
+    "arm": 0.301,
+    "leg": 0.5,
+    "torso": 0.346
+   },
+   "legs": 0.844,
+   "arms": 1.067,
+   "arms_held": false,
+   "arms_wanted": 1.067,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb26/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb": {
+   "code": "pb25",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.89,
+    "arm": 0.221,
+    "leg": 0.537,
+    "torso": 0.316
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.989,
+    "arm": 0.254,
+    "leg": 0.5,
+    "torso": 0.342
+   },
+   "legs": 0.842,
+   "arms": 1.06,
+   "arms_held": false,
+   "arms_wanted": 1.06,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb25/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb": {
+   "code": "pb24",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.896,
+    "arm": 0.223,
+    "leg": 0.537,
+    "torso": 0.316
+   },
+   "after": {
+    "height": 0.9253,
+    "span": 0.988,
+    "arm": 0.252,
+    "leg": 0.5,
+    "torso": 0.342
+   },
+   "legs": 0.839,
+   "arms": 1.046,
+   "arms_held": false,
+   "arms_wanted": 1.046,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb24/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb": {
+   "code": "pb32",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.82,
+    "arm": 0.223,
+    "leg": 0.541,
+    "torso": 0.316
+   },
+   "after": {
+    "height": 0.9175,
+    "span": 0.99,
+    "arm": 0.292,
+    "leg": 0.5,
+    "torso": 0.345
+   },
+   "legs": 0.821,
+   "arms": 1.2,
+   "arms_held": false,
+   "arms_wanted": 1.2,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb32/before-proportions"
+  },
+  "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb": {
+   "code": "pb31",
+   "race": "orc",
+   "before": {
+    "height": 0.9995,
+    "span": 0.834,
+    "arm": 0.201,
+    "leg": 0.529,
+    "torso": 0.301
+   },
+   "after": {
+    "height": 0.9409,
+    "span": 0.989,
+    "arm": 0.266,
+    "leg": 0.5,
+    "torso": 0.32
+   },
+   "legs": 0.871,
+   "arms": 1.243,
+   "arms_held": false,
+   "arms_wanted": 1.243,
+   "rule": [
+    "--target",
+    "0.99",
+    "--cap",
+    "1.4",
+    "--leg-floor",
+    "0.8",
+    "--leg-line",
+    "0.505",
+    "--leg-target",
+    "0.5"
+   ],
+   "at": "2026-11-03",
+   "undo": "tripo-studio/player-bodies/pb31/before-proportions"
+  }
+ }
+}

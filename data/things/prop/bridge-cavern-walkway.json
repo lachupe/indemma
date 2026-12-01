@@ -1,0 +1,64 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Stone walkway in a cavern. Narrow stone walkways and footbridges criss-crossing great caverns: over Mahal's Wells' red-brown pools, between the pillar islands of a Column Hall, arching over lava in the Hall of Flame; most rooms are the platforms where several meet.",
+   "category": "prop",
+   "colours": [
+    "dark grey stone",
+    "iron-red water"
+   ],
+   "condition": "sound",
+   "culture": "dwarves",
+   "doubts": [],
+   "fit": "variant",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "112622": "Landing on the Western Wall of a Column Hall: \"These islands are connected by narrow footbridges.\"",
+     "113368": "Landing on the Eastern Wall of a Column Hall: \"All that remains of the floor are scattered stand-alone platforms supported by columns and joined by narrow footbridges.\"",
+     "37417": "The Mines of Khulakal: \"Networks of stone walkways criss-cross this vast cavern, which rears high above you, and reaches into the darkness below.\"",
+     "37565": "Mahal's Wells: \"Narrow stone causeways criss-cross this vast, echoing cavern, offering numerous pathways between the stagnant red-brown pools.\"",
+     "37568": "Mahal's Wells: \"At this end of Mahal's Wells, the sound of flowing water can clearly be heard, and the narrow stone causeways, which span the chamber are crumbling and broken in places.\"",
+     "96669": "Hall of Flame: \"Again your life is supported by a mere platform.\"",
+     "96671": "Hall of Flame: \"The platform you stand on is larger than the one to the south-east, yet you hardly feel safe.\"",
+     "96685": "Great Hall: \"In the centre of this vast hall a small, yet almost valiant platform stands, thrusting any who stand on it above the lethal fire at its base.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind cavern_walkway)",
+   "look": "Narrow stone walkways and footbridges criss-crossing great caverns: over Mahal's Wells' red-brown pools, between the pillar islands of a Column Hall, arching over lava in the Hall of Flame; most rooms are the platforms where several meet.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "Networks of stone walkways criss-cross this vast cavern, which rears high above you, and reaches into the darkness below.",
+   "shown": "9 rooms: The Mines of Khulakal 37417, Mahal's Wells 37565, Mahal's Wells 37568, Hall of Flame 96669, Hall of Flame 96671, Great Hall 96685, Landing on the Western Wall of a Column Hall 112622, Landing on the Eastern Wall of a Column Hall 113368, Wet Cavern 120132",
+   "size_m": [
+    16.0,
+    2.5,
+    1.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:stone; bridge_cross / bridge_cross:stone. Covers the words: partly. Drawn as the stone bridge or its crossing: no narrowness, no pillars under the platforms."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-cavern-walkway",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"stone_bare\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

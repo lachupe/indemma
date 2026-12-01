@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A hunched old orc figure, full body, neutral A-pose, swart grey-brown wrinkled skin, crooked face, thin wisps of grey hair, long arms with claw-like nails, ragged black hides, stained leather apron hung with bones and teeth, holding a crooked wooden staff, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "crooked wooden staff",
+    "string of bones"
+   ],
+   "clips": [
+    "cast",
+    "attack_staff"
+   ],
+   "colours": [
+    "swart grey-brown skin",
+    "soot black hide",
+    "stained leather brown",
+    "bone white"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.35,
+   "input": {
+    "key": "mrak the orkish shaman",
+    "names": [
+     "Mrak the orkish shaman"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A bent old shaman stands here, chanting and cursing."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A bent, old, swart orc with a hunched back, thin grey hair, a crooked face and long arms. He wears ragged dark hides and a stained leather apron hung with bones and teeth. He leans on a crooked wooden staff, mutters and gestures with clawed fingers. There is no glow or magic effect on him.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "36efa68426be",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A bent old shaman stands here, chanting and cursing.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line calls him a bent old shaman who chants and curses. The current orc warrior model is the wrong body and bearing for that."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mrak-the-orkish-shaman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mrak the orkish shaman"
+ }
+}

@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.247"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "184e571237f0e9223ef31134765a60e7"
+requested_at: "2026-10-31T22:56:06Z"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit39_farmhouse.json"
+---
+
+# MAPEDIT.247 — this house to the west, i mean the instance entrance, may also take much more space. there is at lea
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "108301",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "108301"
+  },
+  "created_at": "2026-10-31T22:56:06Z",
+  "description": "this house to the west, i mean the instance entrance, may also take much more space. there is at least 1 full room to the west for it",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "184e571237f0e9223ef31134765a60e7",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          63.0,
+          -80.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          63.0,
+          -80.0,
+          0.624575436115265
+        ]
+      },
+      "key": "mume:6785199",
+      "map_id": "108301",
+      "mmapper_cell": [
+        63,
+        -80,
+        0
+      ],
+      "name": "A Garden of Herbs and Flowers"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): the farmhouse is one real building two cells wide, not an icon: the free cell (63,-81) and the full room west of it (62,-81), the cottage model (Cozy_Cottage, 9 high, as MAPEDIT.203's farmhouse); An Overgrown Quarry 108325 (which stood in (62,-81)) is squeezed into the east half of Sandy Field 108297's cell, 108297 keeps the west half, both exits still meet. The garden's west door (108301 west into the kitchen) is now a plain way in on the same house (look none) instead of a second small model beside the garden. Specs: tools/place_by_hand/mapedit39_farmhouse.json (the house) and mapedit_1107_e2_harlond.json (the quarry and field). Undo: put the house's portal back at [63,-81] size [1,1] and drop the two room lines (evidence says so). Visual acceptance: pending.
+
+## Batch 2026-11-01
+
+Left out, needs a design call. The house (space:entranceway-inside-a-farmhouse, portal at 63,-81 size 1x1) already holds the one free cell west of An Open Courtyard 1358; the cells west of it (x=62, y -82..-79) all hold world rooms (Overgrown Quarry 108325, A Shack 108324, Apple-Tree 108323, Sand Pit 108299), so no whole free room exists to the west. Which room(s) may the house take over, or may it grow north/south? Nothing written.
+
+Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
+
+Capture rooms: 108301

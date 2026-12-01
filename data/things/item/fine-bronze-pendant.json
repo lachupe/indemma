@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round bronze pendant shaped like a tiny round shield with wood grain lines and a rim, a raised anvil in the centre under a small arc of seven stars, dull warm bronze, hanging on a plain dark brown leather thong, front view, plain light background",
+   "category": "jewel",
+   "colours": [
+    "dull bronze",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "The text does not say whether the full emblem (hammer, crown) appears or only the stars and anvil."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Attached to a leather thong, this small and delicate pendant is wrought out of a single piece of finest bronze. The pendant is shaped as a round shield of oak, with the symbol of the House of Durin in the centre, the stars and the anvil.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "fine bronze pendant",
+    "keywords": [
+     "pendant",
+     "fine",
+     "bronze"
+    ],
+    "names": [
+     "a fine bronze pendant"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, delicate round bronze pendant cast in the shape of a tiny round shield, with grain lines and a rim imitating an oak shield. At its centre is a raised anvil beneath a small arc of stars. It hangs on a plain leather thong, and the bronze is warm and slightly dulled.",
+   "material": [
+    "bronze",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "830146a3ac6b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pendant is shaped as a round shield of oak, with the symbol of the House of Durin in the centre, the stars and the anvil.",
+   "shown": "worn",
+   "size_m": [
+    0.04,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a single piece of bronze shaped as a round oak shield bearing the stars and anvil of the House of Durin, on a leather thong. That makes it dwarven, and it is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-bronze-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine bronze pendant"
+ }
+}

@@ -1,0 +1,78 @@
+class_name StandClear
+extends RefCounted
+## Where a body may stand in a built room: clear of everything drawn there that a body would stand in -- a way's stair model, a prop,
+## a bush or a fern of the dressing -- not only of the floor its ways take (RoomLayout.clear_of_ways()). The arrival probe
+## (tools/arrival_spots_probe.gd) found bodies put into 16350's marble stair, a fern in 2733 and a bush in 5407. What stands there is
+## read from what the room drew (its meshes' boxes, its dressing's placements), once a room, and a spot inside one is moved to the
+## nearest clear point round it.
+
+## How wide a body is round its feet, and the band over its feet a solid must reach into to be in its way (a lid or a flat stone
+## under LOW, a bough over HIGH, is not).
+const BODY: float = 0.3
+const LOW: float = 0.25
+const HIGH: float = 1.5
+## A box reaching this far under the feet is what the body stands ON, not in: a bridge model or a deck spanning down to its river, a
+## raised floor's body (MAPEDIT.1147: the Last Bridge 5549's model box held its deck, and the spot was moved off it into the river).
+const UNDER: float = 0.6
+## How far round a spot a clear one is looked for, in steps of STEP.
+const STEP: float = 0.5
+const RINGS: int = 14
+## How far from its middle a clear spot may stand, in the room's own units (a body's width inside its sides).
+const IN_ROOM: float = Grid.SIZE * 0.5 - 1.0
+## A box this wide both ways is no solid a body stands in (the room's shell, its ground): left out.
+const TOO_WIDE: float = 14.0
+const META: StringName = &"stand_solids"
+
+## `point` (the world) where it is clear, else the nearest clear point round it on the room's floor plane; as it is where the room is
+## not built (a room the body walks into before it streams in), and on a bridge, whose floor is its deck alone: a point moved off the
+## spot there stood beside the deck, over the river.
+static func clear(view: MapRoomView, point: Vector3) -> Vector3:
+	if view == null or not view.is_inside_tree() or view.bridge:
+		return point
+	var boxes: Array[AABB] = solids(view)
+	if boxes.is_empty() or is_free(boxes, point):
+		return point
+	for ring: int in range(1, RINGS + 1):
+		for k: int in range(16):
+			var at: Vector3 = point + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * STEP * ring
+			var local: Vector3 = view.to_local(at)
+			if is_free(boxes, at) and absf(local.x) <= IN_ROOM and absf(local.z) <= IN_ROOM:
+				return at
+	return point
+
+## Whether a body standing at `point` crosses none of `boxes`.
+static func is_free(boxes: Array[AABB], point: Vector3) -> bool:
+	for box: AABB in boxes:
+		if box.position.y > point.y + HIGH or box.end.y < point.y + LOW or box.position.y < point.y - UNDER:
+			continue
+		if point.x > box.position.x - BODY and point.x < box.end.x + BODY and point.z > box.position.z - BODY and point.z < box.end.z + BODY:
+			return false
+	return true
+
+## The world boxes of what the room drew that a body could stand in, kept on the room (with its id: a view is used again).
+static func solids(view: MapRoomView) -> Array[AABB]:
+	var kept: Array = view.get_meta(META, [])
+	if kept.size() == 2 and str(kept[0]) == view.id:
+		return kept[1]
+	var boxes: Array[AABB] = []
+	for found: Node in view.find_children("*", "GeometryInstance3D", true, false):
+		var shape := found as GeometryInstance3D
+		var name: String = str(shape.name)
+		if not shape.is_visible_in_tree() or shape is Label3D or shape is SpriteBase3D or name.begins_with("TerrainSurface"):
+			continue
+		if shape is MultiMeshInstance3D:
+			var batch := shape as MultiMeshInstance3D
+			if batch.multimesh == null or batch.multimesh.mesh == null or name.trim_prefix("Terrain_") in PropSlots.GROUND_COVER_KINDS:
+				continue
+			var size: AABB = batch.multimesh.mesh.get_aabb()
+			for pose: Variant in BatchPoses.of(batch):
+				if pose is Transform3D:
+					keep(boxes, batch.global_transform * (pose as Transform3D) * size)
+		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
+			keep(boxes, shape.global_transform * (shape as MeshInstance3D).get_aabb())
+	view.set_meta(META, [view.id, boxes])
+	return boxes
+
+static func keep(boxes: Array[AABB], box: AABB) -> void:
+	if box.size.x < TOO_WIDE or box.size.z < TOO_WIDE:
+		boxes.append(box)

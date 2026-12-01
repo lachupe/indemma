@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "ruined-inn-14244999",
+ "space": "space:ruined-inn",
+ "bundle_hash": "a54cabaa758e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A half-collapsed roadside inn west of the Greenway: a single ground-floor room with a fallen chimney, entered by a door from the road to the east or through a hidden rotten wall from the dry fields to the west. A hidden floortrap gives way into a dark, bone-strewn cellar below, haunted by spirits, from which a hidden trapdoor leads back up.",
+ "kind": "inn",
+ "rooms": [
+  {
+   "key": "mume:9622723",
+   "name": "Ruined Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This building is partly collapsed"
+  },
+  {
+   "key": "mume:9289724",
+   "name": "Ruined Inn",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "plunging you into this dark cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9289724",
+   "exit": "up",
+   "to": "mume:9622723",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a portion of the floor gave way"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a portion of the floor gave way",
+   "plunging you into this dark cellar"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9622723",
+   "exit": "east",
+   "to": "Greenway",
+   "what": "the inn's door out onto the road, a mouldy rug before it"
+  },
+  {
+   "room": "mume:9622723",
+   "exit": "west",
+   "to": "Dry Fields",
+   "what": "a hidden gap in the rotten back wall onto the fields"
+  }
+ ],
+ "doubts": [
+  "The cellar's walls are not described (dug earth or laid stone); it is written built, and the drawing should keep it directly under the inn's floor.",
+  "The ground floor is partly collapsed with no sun flag; a second look should check whether part of its roof is open to the sky or whether it stays fully roofed.",
+  "The cellar text says one falls in as the floor gives way, yet the exit is a hidden floortrap with a trapdoor back up, so it is drawn as a trapdoor of one storey rather than a one-way fall; the depth is not given."
+ ]
+}

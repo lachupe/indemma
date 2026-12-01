@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain loose long-sleeved linen blouse, muted green, with a thin band of simple stitched pattern along each sleeve. Laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "muted green",
+    "pale thread"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "green blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "green"
+    ],
+    "names": [
+     "a green blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain, loose linen blouse with long sleeves. A few simple stitched decorations run along the sleeves. The cloth is clean but well aged.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e0d8d311b22",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives an ordinary linen blouse with simple decorations on the sleeves; its colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green blouse"
+ }
+}

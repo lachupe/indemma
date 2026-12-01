@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "stated",
+   "brief": "A tiny ugly bat, side view with wings spread, crumpled snub nose, large pointed ears, small sharp teeth, mottled rock-grey and dusty brown fur, thin dark slate leathery wings, small clawed feet, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite",
+    "hang_sleep"
+   ],
+   "colours": [
+    "rock grey",
+    "dusty brown",
+    "dark slate wing membrane",
+    "dull pink ear"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "small bat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is one of the ugliest bats you have ever seen. Fortunately it is so small that is does not look very dangerous. It\nis difficult to see since it blends in well with the rocks.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A small bat",
+     "a small bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A small bat flies silently from shadow to shadow.",
+     "The small fierce-looking bat is hanging from the ceiling, obviously sleeping."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Gladden Fields",
+     "the Tower Hills",
+     "the Troll Warrens",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A very small, ugly bat with a crumpled, snub-nosed face, big ears and needle teeth. Its fur and leathery wings are a mottled rock grey-brown, so it blends with stone. It flits silently from shadow to shadow, or hangs head-down asleep with its wings wrapped round it.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "044c23fca84e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "one of the ugliest bats you have ever seen. Fortunately it is so small",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text calls it small, ugly and hard to see against rocks, so it is mottled stone-grey. The client draws only a silhouette today, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small bat"
+ }
+}

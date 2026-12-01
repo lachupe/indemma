@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A thin plain finger ring standing upright, side view, pale muted silver metal, the outer face engraved all round with a fine continuous band of small intricate angular letters cut into the metal, matte finish, plain light grey background.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "dull grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is a guess from its lightness and pale use."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "aldereon (elf)",
+     "althof the shopkeeper (?)",
+     "angdil (?)",
+     "armourer (?)",
+     "assassin (man)",
+     "bandit bodyguard (man)",
+     "barliman (?)",
+     "barman (man)"
+    ],
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "less than an ounce"
+    },
+    "description": "You notice intricate runes woven onto a strangely light-weight ring.",
+    "flags": [
+     "Magic",
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "ring",
+    "keywords": [
+     "ring",
+     "arda"
+    ],
+    "names": [
+     "a ring"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A thin, light finger ring, a plain band whose outer face is covered by a fine band of intricate engraved runes, cut in and not raised. The engraving is unlit; any magical effect is left to the client.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2099e6a209b2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "intricate runes woven onto a strangely light-weight ring",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text mentions only intricate runes woven onto a strangely light ring. Many kinds of mobs carry it, so its culture is common. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring"
+ }
+}

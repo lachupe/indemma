@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender man of medium height with pointed ears, pleasant smile, light shoulder-length hair, thin ankle-length pale grey linen robe, soft brown leather boots, a small plain bronze medallion on a cord around the neck, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "cast",
+    "bow",
+    "talk"
+   ],
+   "colours": [
+    "pale grey linen",
+    "off-white",
+    "soft brown leather",
+    "dull bronze"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "His hand-chosen notable model is Elf_Archer; replacing it overrides that choice on the strength of the description."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "filatior the elven acolyte",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "You see a slender elf of medium height before you. He has a pleasant smile and seems to be quite happy to see you. He\nwears a thin robe, some leather boots and a small medallion around his neck.",
+     "gear": [
+      "a plain shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Filatior the elven acolyte"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable filatior",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Filatior the elven acolyte is here performing sacred ceremonies."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A slender elf of medium height with a pleasant smile and light hair to the shoulders. He wears a thin, ankle-length grey-white linen robe over a plain shirt and trousers, soft leather boots, and a small bronze medallion on a cord at his neck. He moves with calm, ceremonial gestures.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1b65a9e67512",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He wears a thin robe, some leather boots and a small medallion around his neck.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text clearly gives a thin robe and medallion, which the archer model cannot show. A robed elf is a new biped for meshy."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:filatior-the-elven-acolyte",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "filatior the elven acolyte"
+ }
+}

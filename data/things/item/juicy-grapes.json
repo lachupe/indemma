@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A bunch of large plump purple grapes on a short brown woody stem, faint dusty bloom on the skins, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "deep purple",
+    "dusty violet",
+    "brown green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "These large purple grapes look quite tasty. Saving them for later would be a bad idea, since they are quite fresh now. You would not want them to lose any of their fantastic flavour. You should definitely sit down and have a snack.",
+    "identify": "food",
+    "key": "juicy grapes",
+    "keywords": [
+     "grapes",
+     "purple",
+     "fruit"
+    ],
+    "names": [
+     "some juicy grapes"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A loose bunch of large purple grapes on a short woody stem. The grapes are plump and fresh with a faint dusty bloom.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "141232a06b67",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These large purple grapes look quite tasty.",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes large, fresh purple grapes. They are food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:juicy-grapes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "juicy grapes"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large hat of rough stitched leather pieces, wide brim sloping down at the front and curving up at the back, a cloth band around the base of the crown, faded pink leather with brown seams, matte, side view, plain light background.",
+   "category": "clothing",
+   "colours": [
+    "faded pink",
+    "dull rose",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "pink hat",
+    "keywords": [
+     "hat",
+     "pink"
+    ],
+    "names": [
+     "a pink hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat made from rough pieces of leather stitched together. Its wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown, and the leather is seasoned and somewhat worn.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db9bf30a697a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.42,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brim shape, the stitched rough leather and the cloth band; the name gives pink. 'Well-seasoned' and hard to mend argue for wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink hat"
+ }
+}

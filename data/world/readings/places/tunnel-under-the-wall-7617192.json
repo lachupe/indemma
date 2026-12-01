@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "tunnel-under-the-wall-7617192",
+ "space": "space:tunnel-under-the-wall",
+ "bundle_hash": "88e8d097347e",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A sally-tunnel under the ruined wall of the Witch-king's siege fort: a door from the deep dike before the wall opens south into a large dusty passage, blocked by rubble to the east, which follows the wall westwards and rises steeply. At its top lies the fort's ransacked storage basement with small barred cells, whose rubble-choked stair and a hidden slab lead up into the ruins of the fort.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:7373146",
+   "name": "Tunnel under the Wall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A door leads out of the tunnel"
+  },
+  {
+   "key": "mume:7665646",
+   "name": "Ancient Storeroom",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This storage basement has somehow survived"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7373146",
+   "exit": "west",
+   "to": "mume:7665646",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "follows the wall westwards and rises steeply"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "follows the wall westwards and rises steeply",
+   "a large tunnel descends into darkness"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7373146",
+   "exit": "north",
+   "to": "Deep Dike in Front of the Wall",
+   "what": "a sally door out of the tunnel into the dike"
+  },
+  {
+   "room": "mume:7665646",
+   "exit": "up",
+   "to": "Ruins of a Fort",
+   "what": "a hidden slab over the buried stair into the fort ruins"
+  }
+ ],
+ "doubts": [
+  "How far the tunnel rises to the storeroom is not given beyond 'rises steeply'; I wrote a storey, and since the dike outside is a trench below the wall, the tunnel may lie only a little below ground while the basement sits under the fort.",
+  "The tunnel's walls are not described; I wrote hewn for a passage dug under the wall, but it may be masonry like the fort's basement.",
+  "The Ancient Storeroom is a basement under the fort with no word of its own here; I wrote under_rock and built, and the drawing should keep it under the Ruins of a Fort, against the mapper's terrain INDOORS."
+ ]
+}

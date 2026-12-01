@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender smoking pipe with a bowl of carved black wood inlaid with fine silver leaf and small tree patterns, a long smooth pale pearl stem, elegant and plain, lying flat, side view, plain light background",
+   "category": "tool",
+   "colours": [
+    "black",
+    "dull silver",
+    "pearl white"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This light pipe is perfect for carrying in the pocket. Carved from a rich black wood embellished with leaves and trees made of fine silver and fitted with a pearl stem, this pipe is surely worthy of even the great Elf lords of Rivendell.",
+    "flags": [
+     "Increases mana regen 1.5x for some hours",
+     "6 ticks cooldown"
+    ],
+    "identify": "container",
+    "key": "fine elven pipe",
+    "keywords": [
+     "pipe",
+     "fine",
+     "exquisite"
+    ],
+    "names": [
+     "a fine elven pipe"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A light, slender smoking pipe with a bowl carved from rich black wood, inlaid with fine silver leaves and little trees that wind around it. It has a long, smooth, pale pearl stem. The work is elegant and well kept.",
+   "material": [
+    "wood",
+    "silver",
+    "pearl"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6fef51b154bc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Carved from a rich black wood embellished with leaves and trees made of fine silver and fitted with a pearl stem",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives black wood with silver leaves and trees and a pearl stem, worthy of the elf lords of Rivendell, so it is elven. It is carried in the pocket, not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-elven-pipe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine elven pipe"
+ }
+}

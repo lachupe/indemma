@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin fine silver chain necklace with a single smooth polished oval blue stone pendant in a simple silver mount, slightly dull silver, laid flat in a loop, top view, plain dark background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Neither its maker nor the stone's cut is given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "The thin necklace is wrought from finest silver chain, with a glowing, blue stone hanging from it.",
+    "flags": [
+     "Magic"
+    ],
+    "identify": "silver object",
+    "key": "faintly glowing stone",
+    "keywords": [
+     "necklace",
+     "inlaid",
+     "glowing",
+     "blue",
+     "stone"
+    ],
+    "names": [
+     "a faintly glowing stone"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A thin, fine silver chain from which hangs one smooth blue stone, oval and polished, in a simple silver mount. It is plain and delicate, with the silver slightly dulled. The glow is left to the client and not modelled.",
+   "material": [
+    "silver",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c4b7ebce52f6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrought from finest silver chain, with a glowing, blue stone hanging from it",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.025,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a thin necklace of fine silver chain with a blue stone. It is magic, but the glow is the client's effect and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:faintly-glowing-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "faintly glowing stone"
+ }
+}

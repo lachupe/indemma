@@ -1,0 +1,59 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-cave-6262894",
+ "space": "space:dark-cave-3",
+ "bundle_hash": "99f5087f1e56",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "A short dark passage under the hills: from the windy Blustering Hills a door leads down into a bedrock cave widened with tools and fouled with bat-guano, where fungus and a horse are found. West it runs into a root-bound earthen cave with a soft, moist ceiling, from which a hidden door of loose rocks leads up into an enclosed garden.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10309731",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "formed deep within the bedrock"
+  },
+  {
+   "key": "mume:10467637",
+   "name": "Underground Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The encompassing soil is held together"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "formed deep within the bedrock",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10309731",
+   "exit": "up",
+   "to": "Blustering Hills",
+   "what": "a door up out of the cave onto the windy hillside"
+  },
+  {
+   "room": "mume:10467637",
+   "exit": "up",
+   "to": "An Untouched Garden",
+   "what": "a hidden door of loose rocks in the soft ceiling, opening up into a walled garden"
+  }
+ ],
+ "doubts": [
+  "The Dark Cave is called widened with stone-working tools, so it is marked hewn, but it may be a natural cave only enlarged by hands.",
+  "The Underground Cave is packed earth held by roots with no sign of tools; natural is a reading of its silence on how it was made.",
+  "Neither text says how far the two exits up climb (a ladder, a short slope or a scramble), so nothing in the text shows whether the openings lie directly overhead.",
+  "The east-west join between the two caves is taken as level, because the text says nothing of a slope and MMapper draws both rooms on one level."
+ ]
+}

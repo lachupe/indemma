@@ -1,0 +1,126 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky old bearded warrior of short stature, A-pose, very long matted tangled grey-brown beard, wild unkempt hair, bloodshot staring eyes, worn dull iron mail over a faded rust tunic, soft brown leather trousers, heavy boots, iron warhammer in one hand, unlit wooden torch in the other, low-poly game character, muted colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "warhammer",
+    "torch"
+   ],
+   "clips": [
+    "attack_smash",
+    "rage_idle"
+   ],
+   "colours": [
+    "soft brown leather",
+    "dull iron",
+    "dirty grey-brown beard",
+    "faded rust red"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "His 'red and fiery' eyes are taken as bloodshot, since the client never draws glowing eyes."
+   ],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "crazed dwarf",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "His beard has many years growth and is matted by constant drooling. His eyes, red and fiery, have seen much bloodshed\nand violence. Constant fighting for his homeland overrun by Sauron's armies has brought death to families and friends.\nThis has turned him insane.\nHe stares you maniacally in the eye.",
+     "gear": [
+      "a warhammer (wielded)",
+      "a torch (held)",
+      "a fine pair of soft leather trousers (worn on legs)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "19",
+     "sex": "male"
+    },
+    "names": [
+     "A crazed dwarf",
+     "a crazed dwarf"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A crazed dwarf is here, drooling down his beard."
+    ],
+    "side": "free",
+    "zones": [
+     "Eregion",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A stocky old dwarf warrior, wild-eyed, with a very long, matted, unkempt beard wet with drool and unruly hair. He wears fine soft leather trousers and worn, dirty war-gear. He grips a warhammer in one hand and a torch in the other. Unlike the Dwarf_Warrior model, he needs the bedraggled beard, the torch and a hammer in place of an axe, and his manic stare should come from bloodshot eyes, not glowing ones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "862dc169beb8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His beard has many years growth and is matted by constant drooling.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Dwarf_Warrior body is right. The text adds the matted drooling beard and a warhammer and torch, so this is a pack variant."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:crazed-dwarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "crazed dwarf"
+ }
+}

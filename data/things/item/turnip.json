@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round turnip, white skin with a reddish purple upper part, a short tapering root below and a small stub of green stalks on top, upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "creamy white",
+    "reddish purple",
+    "dull green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This nicely shaped round turnip is quite large. While mostly white-skinned, its upper part is of a reddish colour. It appears quite wholesome to eat.",
+    "identify": "food",
+    "key": "turnip",
+    "keywords": [
+     "turnip",
+     "vegetable"
+    ],
+    "names": [
+     "a turnip"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A large, round, well-shaped turnip with a short tapering root at the bottom. The skin is mostly white, flushing reddish-purple around the upper part, with a small stub of stalks at the crown.",
+   "material": [
+    "vegetable"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "34bea4255509",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "mostly white-skinned, its upper part is of a reddish colour",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large round turnip, white with a reddish top. It is food, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:turnip",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "turnip"
+ }
+}

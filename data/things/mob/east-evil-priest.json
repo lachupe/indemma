@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "A gaunt man in a long dark plum-black wool robe with a high collar, forearms wrapped in strips of black cloth, small leather pouch on a cord belt, rolled parchment scroll in his left hand, short curved dagger with a pale bone hilt in his right, short black beard, hollow cheeks, close-cropped dark hair, sandals, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "rolled scroll",
+    "curved dagger"
+   ],
+   "clips": [
+    "cast",
+    "attack_stab",
+    "point"
+   ],
+   "colours": [
+    "dull plum",
+    "soot black",
+    "dark umber",
+    "bone white",
+    "tarnished bronze"
+   ],
+   "culture": "easterling",
+   "doubts": [
+    "The game gives no description, so whether he is an Easterling or a Black Númenórean in look is unclear.",
+    "Fang may be a dagger or a short sword."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "east evil priest",
+    "names": [
+     "East evil priest"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "notable east-evil-priest",
+     "model": "standout7/fantasy-heroes/Necromancer.fbx",
+     "smob": true
+    },
+    "race": "man",
+    "room": [],
+    "wiki": {
+     "loads": "Fang, purple scroll (loads in priest's hand), black arm wrappings, antidote bottle in pouch. mume , smob , gear , pve , legend mobs/east_evil_priest.txt",
+     "location": "From the Last Bridge - 2e 2n e n 2e open irondoor 3e 2n.",
+     "strategy": "Priest is soloable by any class. Just try to avoid his spells, because he blinds. Priest is perma-sanced, so don't use powerful spells like fireball or harm. The main danger when doing priest is the possibility of being trapped by other side players (e priest zone is active PK area). So the easiest, fastest (and safest) way to kill priest is to break both doors, blind priest and shoot him dead. Sometimes he loads shadow which is hard to do with defence warrior (must be legend with ob set and with ob sword, and will end on wounded/bad which is dangerous in pk area). After last change priest calls orc guards from irondoor, so either kill them first (hard to stab though, but possible to shoot|h"
+    }
+   },
+   "look": "A gaunt man of the east past middle age, hollow-cheeked, dark hair cropped close and a short black beard. He wears a long robe of dark plum-black wool over a high-collared undertunic, his forearms bound in black cloth wrappings, a belt pouch at the hip. He holds a rolled scroll in one hand and a curved fang-like dagger in the other, and stands hunched and watchful.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f1f00666bbeb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "East evil priest",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A super mob that blinds and calls guards; the wiki's loads (scroll in hand, black arm wrappings, the dagger Fang, antidote pouch) give the dress. The Necromancer stand-in carries skull and undead trappings that do not fit a living priest, so the route is a new tripo model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:east-evil-priest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "east evil priest"
+ }
+}

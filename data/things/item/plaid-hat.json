@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed rough leather hat, side view, plain background. Brim slopes downward at the front and curls upward at the back, crown and brim made of stitched-together rough dark brown leather pieces with visible tan stitching, a cloth hat band in muted red plaid around the base of the crown.",
+   "category": "clothing",
+   "colours": [
+    "dark brown leather",
+    "muted red plaid",
+    "tan stitching"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The plaid may mark the band only; the colours are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "plaid hat",
+    "keywords": [
+     "hat",
+     "plaid"
+    ],
+    "names": [
+     "a plaid hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a wide brim that slopes down at the front and curls up at the back. It is stitched together from rough pieces of leather with visible seams. A cloth band in plaid circles the crown where it meets the brim.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d225bbd7216d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large wide-brimmed hat of rough stitched leather pieces with a cloth hat band. The plaid most likely belongs to that band."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid hat"
+ }
+}

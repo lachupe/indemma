@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very long plain wooden pole weapon, about three metres, straight pale ash shaft, a small simple pointed iron spearhead socketed at the top, an iron butt-cap shod at the bottom end, no decoration, dull grey iron, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "pale brown",
+    "dull grey iron",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [
+    "The game says it is wielded one-handed, though a pike this long would look natural held in two hands.",
+    "The weight of about 2 kg is light for a true pike, so the length of 3 m is an estimate."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bree gateguard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.6,
+    "description": "This extra long spear is shod in iron at its base, which is used to support the tip when engaged against a mounted opponent. The tip of the spear is rudimentary, but very effective when handled by a skilled warrior.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "pike",
+    "keywords": [
+     "pike",
+     "stweapon"
+    ],
+    "names": [
+     "a pike"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 190
+   },
+   "kit": "spear",
+   "look": "A very long, plain wooden shaft with a simple, rudimentary iron spearhead at the top. The base is shod with an iron butt-cap so it can be braced against the ground to meet a charging rider. There is no decoration, only a straight ash pole, a leaf-less pointed head and the iron shoe, all new and clean.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "69ac8d1290eb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This extra long spear is shod in iron at its base",
+   "shown": "in hand",
+   "size_m": [
+    3.0,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text calls it an extra long spear shod in iron at its base, with a rudimentary tip, so the stock spear kit only needs to be lengthened. It is carried by the Bree gate guards."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pike",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pike"
+ }
+}

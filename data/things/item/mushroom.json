@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single wild mushroom standing upright, side view, plain background. Rounded brown cap with a slightly paler rim and pale gills beneath. Thick cream-white stem with a few crumbs of dark soil stuck to its base. Matte, natural surface.",
+   "category": "other",
+   "colours": [
+    "earth brown",
+    "cream white",
+    "dark soil brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Brown and cream-white, it is slightly dirty from the forest floor.",
+    "identify": "food",
+    "key": "mushroom",
+    "keywords": [
+     "mushroom"
+    ],
+    "names": [
+     "a mushroom"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A single forest mushroom with a rounded brown cap and a thick cream-white stem. The gills under the cap are pale. Specks of soil cling to the base of the stem and to the cap.",
+   "material": [
+    "fungus"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "547ddfd3f300",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Brown and cream-white, it is slightly dirty from the forest floor.",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.07,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text gives its colours and dirt, and no kit fits food, so it needs a small new prop that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mushroom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mushroom"
+ }
+}

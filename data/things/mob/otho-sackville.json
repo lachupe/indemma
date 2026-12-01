@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small plump halfling man, sour pinched round face, curly brown hair, dull scarlet soft hat, black shirt, mustard yellow trousers, moss green leather belt with a small iron lantern hanging from it, simple leather sandals, plain ring on a finger, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "lantern on belt"
+   ],
+   "clips": [
+    "talk",
+    "attack_punch"
+   ],
+   "colours": [
+    "dull scarlet",
+    "black",
+    "mustard yellow",
+    "moss green leather"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "key": "otho sackville",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "He is not the kind of hobbit you are used to. While most of them are nice and good mannered, this one seems to be a\nreal pest! You hope you don't find more like him around.",
+     "gear": [
+      "a scarlet hat (worn on head)",
+      "a black shirt (worn on body)",
+      "a yellow pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a green leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Otho Sackville"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": []
+   },
+   "look": "A plump, small hobbit with a sour, pinched round face and curly brown hair under a scarlet hat. He wears a black shirt, yellow trousers, a green leather belt with a lantern hanging from it, and, unusually for a hobbit, sandals. A ring is on one finger, and he stands with a fussy, meddling air.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6ca41f5a6be4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this one seems to be a\nreal pest",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He is drawn today as the Hunter, a full-size man, which does not fit a hobbit. His gear list gives his clothes and colours exactly, and the description calls him a pest."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:otho-sackville",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "otho sackville"
+ }
+}

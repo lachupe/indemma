@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A huge tall rectangular wall shield of thick oak planks, slightly curved, front view, plain background. The surface is plain oak brown with visible grain, a dark iron rim and a few iron rivets. Leather straps and a handle show on the back. Massive and undecorated, new.",
+   "category": "shield",
+   "colours": [
+    "oak brown",
+    "dark brown",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not describe its outline or its fittings."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "one stone and thirteen pounds"
+    },
+    "description": "Crafted from the finest sturdy oak, this huge wall shield garners you a protection that ranges from head to toe. Lighter than its metal counterpart, it still affords a great deal of cover from melee and missile weapons alike.",
+    "identify": "shield",
+    "key": "large wooden wall shield",
+    "keywords": [
+     "shield",
+     "wooden",
+     "wall",
+     "large"
+    ],
+    "names": [
+     "a large wooden wall shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1188
+   },
+   "kit": "shield",
+   "look": "A huge oak wall shield tall enough to cover a man from head to toe, assumed to be a tall rectangle. It is made of thick oak planks, plain on the face, with a stout rim. Lighter than the metal version but still massive.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "944ee8ffa868",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "huge wall shield garners you a protection that ranges from head to toe",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    1.6,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says it gives cover from head to toe, which is far larger than the stock shield, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-wooden-wall-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large wooden wall shield"
+ }
+}

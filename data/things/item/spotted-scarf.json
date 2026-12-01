@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thick wool scarf laid flat and slightly folded, top view, on a plain background. Plain grey-brown wool with dark green ends. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "grey-brown",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Neither the colour nor the fibre is named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "spotted scarf",
+    "keywords": [
+     "scarf",
+     "spotted"
+    ],
+    "names": [
+     "a spotted scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long scarf, about five feet in length, made of thick warm cloth. It is worn wrapped around the neck to cover the neck and chest. It is of good, even make.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c6e27d4482a9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a five-foot scarf for protecting the neck and chest from cold, and it is worn at the neck slot."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted scarf"
+ }
+}

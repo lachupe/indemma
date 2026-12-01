@@ -1,0 +1,115 @@
+{
+ "prompt": "pr-1",
+ "place": "under-the-causeway-1286948",
+ "space": "space:under-the-causeway",
+ "bundle_hash": "4caa6bce77c0",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The dark, muddy ground under the ancient dwarven causeway that carries the Road of the Smiths over the Forglanduin: a row of four cells among great stone columns, open on both long sides to river, marsh, reeds and an oak grove. A walker wades through mud and standing water in the shadow of the deck, past a precarious pile of driftwood and fallen columns under the main span, where the river pours away beneath into a dark plunge.",
+ "kind": "under a bridge",
+ "rooms": [
+  {
+   "key": "mume:6634841",
+   "name": "Under the Causeway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in the permanent shadow of the ancient causeway"
+  },
+  {
+   "key": "mume:2181386",
+   "name": "Under the Causeway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "under the old Smiths' Road which\ncurves overhead"
+  },
+  {
+   "key": "mume:15195059",
+   "name": "Debris Pile",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "under the main span of the old dwarven"
+  },
+  {
+   "key": "mume:10428754",
+   "name": "Under the Causeway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in the black shadows under the ancient causeway"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a dark, moist corridor of columns",
+   "Great stone columns\nrise around you",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6634841",
+   "exit": "east",
+   "to": "Oak Grove",
+   "what": "the open side between the columns onto an oak grove"
+  },
+  {
+   "room": "mume:6634841",
+   "exit": "west",
+   "to": "Forglanduin River",
+   "what": "the open side onto the river's shallow pool"
+  },
+  {
+   "room": "mume:2181386",
+   "exit": "north",
+   "to": "Forglanduin River",
+   "what": "the open side onto deep pooled river water"
+  },
+  {
+   "room": "mume:2181386",
+   "exit": "east",
+   "to": "Reeds",
+   "what": "the open side onto flooded reeds"
+  },
+  {
+   "room": "mume:15195059",
+   "exit": "north",
+   "to": "A Dark Plunge",
+   "what": "a one-way slip off the debris pile into the draining water"
+  },
+  {
+   "room": "mume:15195059",
+   "exit": "south",
+   "to": "A Dark Plunge",
+   "what": "a one-way slip off the debris pile into the draining water"
+  },
+  {
+   "room": "mume:10428754",
+   "exit": "north",
+   "to": "Marshy Ground",
+   "what": "the open side onto marshy ground"
+  },
+  {
+   "room": "mume:10428754",
+   "exit": "south",
+   "to": "Forglanduin River",
+   "what": "the open side onto the shallow river"
+  }
+ ],
+ "doubts": [
+  "These are not rooms of a house but the ground under a bridge deck, roofed only by the causeway and open between its columns; the drawing should put them under the deck at the river's level, as the standing rule says, not as a building.",
+  "The 'built' here is the columns and the deck overhead; the floor is natural mud, standing water and driftwood, so the drawing should not lay a built floor.",
+  "The Debris Pile's two exits north and south both lead one way to A Dark Plunge with no way back; the text gives no height for the drop, so no fall row was written, and a second look should check whether it is a fall into the water.",
+  "The text gives the columns 'fifty feet or more' and the river side 'forty feet tall', so the deck lies high overhead; the drawing should leave the space under it tall and open, not a low ceiling.",
+  "The Debris Pile is a 'precarious heap' and may stand a step above the mud on either side; no rise is given, so it is drawn on the same level."
+ ]
+}

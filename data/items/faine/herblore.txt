@@ -1,0 +1,583 @@
+                                   HERBLORES
+
+### Important! You can not mix herblore if you have not obtained herblore or complete quest for herblore, even if you already know 
+### all components needed for lore. If you try it, you will always produce "unknown mishmash" instead of lore. But even if you have 
+### lore in your list (use "herblores" command while having herbal kit in equipment), you can fail attempt to make lore if you have 
+### low WIS. It is why for warrior/thief it's better to give lores/components to a friend caster to mix the lore.
+### Max known lores: White - 20, Torc - 17, BN - 16, Troll - 15, Zaug - 15
+
+
+
+				ANTIDOTE (Any)
+  Description:
+Poison is often deadly, and requires immediate action.Nature has provided us with certain herbs to defend ourselves from this vicious 
+danger, if we know how to use them. Unfortunately, any remedy we hope to make will be very complex. The simplest, and most effective, 
+is outlined below. First, a base is made with two handfuls of blackberries, because of their healthy juice. Water lily petals, to 
+purify the blood, and figwort, to purge the stomach, make that a thick paste. Finally the healing properties of the kingsfoil make it 
+really efficient.
+This mixture will not only cure most of the poisons that can be find in plants and water, but as well purge your body from the somewhat 
+annoying effects of any potions.
+
+  How to obtain:
+You must kill the Chief of the Hillmen Village to obtain thin parchment. Sometimes loads on assassin in tangle near Wight Captain.
+
+  Effects:
+Cures amibia, poison, venom, alathen, aganar, minuial, firndal, psylonia, and arachnia.
+
+  Ingredients:
+2 x blackberries, water-lily petals, figwort and athelas.
+
+  Product:
+Brown bottle - lasts 6 mume days (2 hours 24 minutes rl) if created by player, like 3 mume days (1 hour 12 minutes rl) otherwise - if 
+gotten from epriest, hillmen chief or from BM chest.
+
+
+
+				BAKER (White)
+  Description:
+To make bannocks light and brown, all that is needed is one pound of flour, three eggs, and the sweet golden treasure of a freshly 
+crushed honeycomb. Mix the flour and the eggs in a large dish. When this has been transformed into a homogenous mixture, crush the 
+honeycomb and add it to the paste.
+Mix carefully!
+If the paste gets too thick, you may have to add a small quantity of water or milk. Then form the dough into small round balls, and 
+use all your talents to cook it in a pan. This will give you enough bannocks for a week. Serve with a cup of tea, beautiful crimson 
+bread and rich free butter.
+
+  How to obtain:
+Solve lonely Giant's quest (see Quests).
+
+  Effects:
+Food.
+
+  Ingredients:
+sack of flour, 3 x egg, honeycomb (must be crushed).
+
+  Product:
+Delicious bannock.
+
+
+
+				CLEARTHOUGHT (Any)
+  Description:
+There exists a brew which can clear the mind of the more adept in spell casting. To create this wizard's brew, use first juniper berries 
+for promotion of higher thought. Mix these with the mystical mauve petals, to boost creativity. Thenadd sage to clear the mind. Finally, 
+some thyme is needed to aid the memory. This brew will give the mage more energy and replenish it at a faster rate. However, when the 
+beneficial effects expire, the one who drinks this brew will be mentally exhausted.
+
+  How to obtain:
+The Evil Bloodwight have sometimes a bound sheaf of papers on which this lore is written down. The papers are very rare.
+
+  Effects:
+Mana +15 and mana regeneration +15 for 2 hours.
+After that, mana +7 and mana regeneration +7 for 4 hours.
+After that, mana -5 and mana regeneration -3 for 6 hours.
+
+  Ingredients:
+juniper berries, mauve petals, sage leaves and thyme leaves.
+
+  Product:
+Pungent brew - lasts 12 ticks.
+
+
+
+				DARK-DRAUGHT (Dark)
+  Description:
+For any shaman of the Durbuk-hai, providing the tribe with draughts and potions is of great importance. Of all the miserable groups of 
+orcs and goblins, only we have mastered the creation of this concoction. Begin with a base of bat fur and a tail of the elusive albino 
+salamander, it is critical that the tail is still moist! Add to this a vial of preserved blood... Some shamans claim that blood from an
+elf gives a stronger draught, but that is probably nothing but talk. The last ingredient is a black flower, brought to bloom by the 
+mighty shroud of darkness that blackens our skies from time to time.
+This draught will shroud you in shadows and lessen the burning of the cursed yellow eye. Be careful though, it has a sting and comes 
+with a cost.
+
+  How to obtain:
+Cunning Durbuk-hai shamans in Emyn-nu-Fuin carry pale, leathery scroll in theyr belt pouches.
+
+  Effects:
+Dark aura. Removes sun malus and -25hp when drinking for 3,5 hours.
+After that, dark aura (faded) for 60 hours. During that you cant get dark aura again.
+
+  Ingredients:
+blackflower, salamander tail, bat fur, vial of preserved blood.
+
+  Product:
+Scorched leather flask.
+
+
+
+				HEALING (Any)
+  Description:
+The philtre made from this recipe will greatly aid the healing of one who is wounded, mending bones and staunching blood flow. With this,
+even one close to death can become functional over time.
+Begin the concoction by mixing two parts of sage. The sage helps against infection, and forms a base for the other herbs. Add crushed 
+foxtail petals to help close the wounds. Mix in fresh blackcurrant berries; these also protect against infection. Finally, leaves from 
+the kingsfoil plant must be added, so that their healing properties may staunch the blood flow and stimulate the healing.
+
+  How to obtain:
+Frychra, Kral quest (Zorc)
+
+  Effects:
+Hit point regeneration +15 and constitution +2 for 63 hours.
+After that, hit point regeneration +5 and movement points -2 for 63 hours.
+  
+  Ingredients:
+2 x sage, foxtail, blackcurrant and athelas
+
+  Product:
+Fragrant herbal philtre - lasts 5 ticks.
+
+
+
+				HEIGHTENED-SENSES (Any)
+  Description:
+Through arduous experimentation, I have refined a potion with an extraordinary capability to heighten one's senses. Under the effect of 
+this potion, no detail is too small and no sound too faint. Unfortunately, the effect is rather short lasting, and the mind needs to 
+recover before it can be exposed again.
+The potion needs a stable base, Tarragon works best. Chop it as fine as possible and stir with water. Make sure to use two leaves to 
+ensure a useful result. Add powdered Cardamom to the mix; it will act as a stimulant and increase the effect of the brew. And finally, 
+the main ingredient, a blighted inkcap. Mince it and add to the potion, heat it slowly just to the brink of boiling. Let it cool before 
+consumption.
+Once mixed, the potion will hold for a long time, but not forever. Make sure to stir or shake it before drinking if it has been still 
+for an extended period as the ingredients will tend to sink to the bottom of the flask.
+
+  How to obtain:
+Herblore can be learned from a wrinkled parchment carried by Magus in Dol Guldur.
+
+  Effects:
+Awareness +30% and track +50% for 4-5 hours
+After that, affects with heightened senses (faded) for 25 hours. During that cant drink potion again.
+
+  Ingredients:
+2x tarragon, cardamom powder, blighted mushroom
+
+  Product:
+Turbid potion
+
+
+
+				LEAF-CAKE (White, Bn)
+  Description:
+There are some situations when one needs all the courage and strength he can muster. In those critical situations, even the most common 
+flu can turn a fearsome warrior into a dull mass of flaccid muscles. As the most prompt to ill race, humans have soon learned how to use 
+herbs to cure the flu, among them thyme and sage were the most renowned. Later, one particular flower, formerly raised by the Entwives, 
+appeared to have even greater healing virtues. From this flower, often called coneflower, a very effective treatment can be made to heal 
+the average flu.
+First of all one has to use honey as a base, but also to relieve the inflamed throat. Thyme and sage leaves should then be added, as their 
+healing powers will greatly help the patient. The whole coneflower should then be mixed into the paste to help fight the infection and 
+strengthen the body. Finally, the large leaves of the coneflower can be used to wrap the mixture, producing a sort of leaf-cake.
+
+  How to obtain:
+Fangorn leaf-cake quest (see Quests)
+
+  Effects:
+Cures flu.
+
+  Ingredients:
+coneflower, thyme, sage, honeycomb
+
+  Product:
+Leaf-cake.
+
+
+
+				ORC-DRAUGHT (Torc)
+  Description:
+Orc-draught is a very important recipe for a brew which has been handed down through the orcs for many ages. A supply of draught is an 
+important accessory to any Uruk-Hai fighting against the armies of the West. The draught will help when in need of stamina to keep going, 
+even when the energy in the legs has been exhausted.
+Begin by getting some blood. Elf blood gives the mixture a better flavour, but if that is not available the blood of any creature will do. 
+Just make sure someone mixes in it some preserving herb, or the brew will quickly spoil. Dissolve the blood in the crushed remnants of a 
+salamander tail and some bat fur. Finally add some tarragon leaves.
+Shake the draught well and gulp it down when needed. It should add some stamina immediately. The draught is very powerful so it may hurt 
+as the stomach breaks down the mixture.
+
+  How to obtain:
+Bring some nice jewel to Gruksh the Butcher in NOC. Opal, ruby and emerald works.
+
+  Effects:
+Transfers 10 hps to 30 mps and increases move regen. When non-orc/non-troll quaffs it he can get poison too.
+
+  Ingredients:
+tarragon leaves, salamander tail, bat fur, vial of preserved blood.
+
+  Product:
+Flask of orkish draught.
+
+
+
+				ORC-BALM (Torc)
+  Description:
+There exists a paste which orcs can use to mend wounds so as to keep them in the fight against their enemies.
+To make this balm, you first have to crush a salamander tail and a bit of bat fur for consistency. Then mix in some cardamom powder, some 
+swamp-lily petals, and a little bit of sage. Mix these together, and the result should be a viscous brew.
+This brew makes the wounded orc heal quicker for a while, but it burns and so snagas may not be able to concentrate well enough to regain 
+much mental energy. After the effects wear off, the orc will still heal, but not as fast, and his muscles will be slightly tired, making 
+rest uneasy.
+
+  How to obtain:
+Bring glowsword to Thrakghash of the Mordor Flame.
+
+  Effects:
+Hit point regeneration +16 and mana regeneration -6 for 3 hours.
+After that, hit point regeneration +8 and mana regeneration -3 for 6 hours.
+After that, hit point regeneration +4 and mana regeneration -1 for 3 hours.
+
+  Ingredients:
+bat fur, salamander tail, sage leaves, water-lily petals, cardamom powder.
+
+  Product:
+Putrid dark balm - lasts 15 ticks.
+
+
+
+				SEEING (Any)
+  Description:
+In the wild, strange plants with peculiar properties can be FOUND. One of theseplants is the phosphorescent moss. The moss covers the walls 
+inside some of Arda's humid caves. It is believed that the light emitted from the moss comes from a fungus, which lives in symbiosis with 
+the moss. This moss can be used to prepare a draught which gives an enhanced ability to see in the night.
+The base of this concoction is the brown powder of a cinnamon stalk. To it, add a handful of rosemary leaves, these make the mind more 
+attentive. Add shreds of humidified phosphorescent moss to the dry concoction, and carefully mix them together, until you have a phosphorescent 
+liquid which emanates a pale light.
+When consuming it, you will be able to perceive your environment more effectively, especially in the darkness, thanks to the moss. A side 
+effect of its activity is to weaken you for a while, as it draws energy from your body. The effects can be felt for several days.
+
+  How to obtain:
+The seeing herblore can be learned from a book carried by the witch south-east from Fornost.
+
+  Effects:
+Night vision.
+Perception +3 and constitution -1 for 10 hours.
+After that, perception +2 and constitution -1 for 15 hours.
+After that, perception +1 for 40 hours.
+
+  Ingredients:
+bag of cinnamon, rosemary leaves and phosphorescent moss.
+
+  Product:
+Phosphorescent bottle - lasts like 1 rl day.
+
+
+
+				SHADOWS (Any)
+  Description:
+In parallel to our world is the world of the Shadows, where the undead and lostsouls walk. Potent magic can create gates to this world, 
+and the Necromancer has servants who live on the edge of the two worlds. Other undead creatures, such as the skeletons animated by foul 
+magic, live also on this edge and their bones can be used as a key to the world of Shadows.
+To concentrate the potency of these bones, one must make a base of powder from a cinnamon stalk. Then mix a few rosemary leaves which 
+make the mind more receptive. Then take the dried rib bone of a formerly undead corpse, break it into small pieces, and add it to the 
+mixture. Carefully crush the three ingredients together until a homogeneous powder is obtained.
+Once slipped into a bottle of water, you will have a potion which will give you access to the shadow world for four nights.
+
+  How to obtain:
+The secret of the Shadow lore is written in a book held by a spirit in "The Small Library" in the spirit castle on the Road to Fornost.
+
+  Effects:
+Shroud.
+Perception -3 and willpower -1 for 10 hours.
+After that, defensive bonus +2 and perception -2 for 60 hours.
+After that, defensive bonus +1 and perception -1 for 30 hours.
+
+  Ingredients:
+bag of cinnamon, rosemary leaves and rib-bone.
+
+  Product:
+Sombre bottle - lasts like 1 rl day.
+
+
+
+				SKILLFUL-OIL (White)
+  Description:
+The elves have made an oil which, when prepared and quaffed, will give a boon which will make one limber, energetic and more able in 
+combat than normal. The base for this recipe is a tincture of oil. Add paprika for stimulation of the muscles, and rose petals to warm 
+them. A vanilla bean will cause the blood to circulate more quickly, and two parts of rosemary will quicken the mind and speed up reactions.
+When the potion is quaffed, one should feel the effects to their muscles for several hours. After the oil has run its course, the muscles, 
+from complete exertion, will be stiff and tired.
+
+  How to obtain:
+Erestor will teach this lore to anyone who brings him a evil artifact weapon (HBM, ElfHewer, Morgul Blade, HFS, Black Many-tailed Whip, 
+charred staff)
+
+  Effects:
+Offensive bonus +5 and defensive bonus +5 for 8 hours.
+After that, offensive bonus -5 and defensive bonus -10 for 4 hours.
+
+  Ingredients:
+Tincture of oil, paprika, rose petals, vanilla bean, 2 x rosemary leaves.
+
+  Product:
+Vial of scented oil.
+
+
+
+				SOOTHING-DRAUGHT (White)
+  Description:
+Soothing-draught is a potion made by the dwarves which can help in fighting to give one more endurance. In the art of making a soothing 
+draught, one must first make a base of honey. Often honey comes in the form of honey-comb, which must first be broken up into a thick pulp. 
+Into that, mix sage for healing of the wounds, and thyme to prevent the infection and partially numb the pain. Next, add a handful of 
+blackcurrant so that the reagents can act together, and finally add the petals of a water lily, so that the blood may be purified and the 
+wound may close.When this draught is swallowed, for a while the recipient will experience a healing effect and his wounds will heal up. 
+The fight against the infection will induce a spiritual weakness for a short duration, after the boon has expired.
+
+  How to obtain:
+Complete the quest given by Nordri in BlueMountains. To get quest first ask Nordri about "herblore", then after he will say "blah blah price." 
+say "price?" and then nod Nordri when he will ask if you agree.
+
+  Effects:
+Hit point regeneration +15 and constitution +2 for 4 hours.
+After that, hit point regeneration +5 and dexterity -2 for 5 hours.
+
+  Ingredients:
+Honeycomb, sage leaves, thyme leaves, blackcurrant berries and water-lily petals.
+
+  Product:
+Herbal draught - lasts 2 MUME weeks (5 hours 36 minutes rl time).
+
+
+
+				STRENGTH (Any)
+  Description:
+A body can be strengthened temporarily not only through magical means, but also with the use of alchemy. While alchemy may produce a weaker 
+effect than magic, it is often longer lasting.
+To create this elixir a base of clover is required. Without this, the other reagents will be useless. To this base, paprika must be added. 
+The paprika will augment the muscles and ensure good blood flow. However, the last and most vital part of the elixir is a root of comfrey 
+to enhance and lengthen its effect.
+The effects of the elixir will not mix well with magically enhanced strength. 
+
+  How to obtain:
+Obtain key from Rostam. Book loads in chest nesdwuw from him.  
+
+  Effects:
+Strenght +2 for 120 hours.
+
+  Ingredients:
+Clover, paprika, comfrey root
+
+  Product:
+Small, maroon bottle.
+
+
+
+				THISTLE-TEA (Any)
+  Description:
+The secret to a good thistle tea is in the preparation. Gather at least three thistle plants, preferably fresh. Steep them in some 
+hot water, stirring constantly. As the water begins to turn a light brown, add some valerian to prepare the body, some athelas to 
+get the blood moving, and a pinch of coriander for flavour. Stir for another couple minutes, then strain everything out. The resulting 
+tea should, if prepared correctly, invigourate the muscles, lending speed to the arms. Don't drink too often though, or it will lose 
+its potency.
+
+  How to obtain:
+Find and kill bitter veteran in Greenway. Lore loads in his wallet.
+
+  Effects:
+Haste (active) for 6 hours
+After that, haste (recover) for 18 hours 
+
+  Ingredients:
+3 x thistle, valerian root, athelas, coriander
+
+  Product:
+Cup of thistle tea
+
+
+
+				TRAVELLING (White)
+  Description:
+There exists a powerful brew which can greatly enhance the ability to travel. It adds endurance to the muscles and speed to the legs.
+This simple concoction is made by using tarragon leaves, giving spring to the step, ginseng root, to give energy to the muscles, and 
+clover, to aid the blood in its travels.
+Once these three ingredients are mixed into a brew and quaffed, one will feel the effects for almost an entire week. The imbiber will
+be able to travel farther and gain more benefit from rest.
+
+  How to obtain:
+Solve Dunadan Ranger's quest (see Quests).
+
+  Effects:
+Movement point regeneration +10 and movement points +10 for 120 hours.
+After that, movement point regeneration +7 and movement points +7 for 24 hours.
+After that, movement point regeneration +3 and movement points +3 for 24 hours.
+
+  Ingredients:
+Tarragon leaves, ginseng root and clover.
+
+  Product:
+Mug of brew - lasts 12 ticks.
+
+
+
+				WALKING (White)
+  Description:
+One who chooses to walk between the towns of Eriador is greatly aided by this draught. It adds endurance to the muscles and speeds the 
+legs, for the small cost of some loss in concentration and adress. To prepare this brew mix a handfull of tonifiant juniper berries with 
+some clover as a base. Add a few crushed leaves of marjoram and freshly bought cloves, to clean the blood of its toxines and stop cramps.
+
+  How to obtain:
+Complete the quest given by Aldereon the ancient Noldo northwest of Greenholm.
+
+  Effects:
+Movement point regeneration +10 and willpower -3 for 24 hours.
+After that, movement point regeneration +5 and willpower -1 for 120 hours.
+After that, movement point regeneration +3 and willpower -1 for 24 hours.
+
+  Ingredients:
+clover, juniper berries, marjoram leaves and cloves.
+
+  Product:
+Bowl of brew - lasts 12 ticks.
+
+
+
+
+                                    POISONS
+
+  All poisons decay in like 1 hour rl, also the more time passed since you create it, the less powerful it is.
+
+
+
+				ARACHNIA (Any)
+  Description:
+Of all the beasts in our lands, spiders are among the most feared; this is mostly because their sting can inject a poison into their 
+victim and slow the victim's ability to move and think straight. Thanks to careful study of the grey spider's anatomy, we have been 
+able to use the venom sack from its corpse to produce a terribly dangerous poison.
+In a bowl, crush the tail of a young salamander into a shapeless pulp. Add the fur of a bat to stabilize the components, and, most 
+important, the poisonous fluid sack of a grey spider. The sack must have been butchered recently from the monster and kept in a wet 
+sack during its transport. Mix the three ingredients until a brownish liquid is obtained.
+Pour this liquid into a vial and it is ready for use. Simply smear the vile mixture on a blade and the next victim of the weapon will 
+succumb to the poison.
+
+  How to obtain:
+Crumpled scroll loads on the crazed dwarf at Top of Moria walls.
+
+  Effects:
+It contains oil, poisoned with level 22 arachnia that would last for 1 hour.
+
+  Ingredients:
+salamander tail, bat fur and grey fluid-sack (from a Grey spider).
+
+  Product:
+Dirty reddish vial.
+
+
+
+				BELLADONNA (Any)
+  Description:
+The plants of the wilderness have a large spectrum of applications. Those who know the use of three natural ingredients can produce a mild 
+poison.
+Carefully crush the tongue of a frog as a base for your concoction. Get a freshly picked Belladonna plant, known for its dangerous properties. 
+Use the berries or the leaves of the plant, for it is where its essence is mostly concentrated. Add a red mushroom, the sort which gives 
+headache and dizziness when eaten. Mix the ingredients and seal the liquid in a vial.
+This draught will weaken your victim, who will lose an important part of his skills. It can of course be used to poison arrows or blades.
+
+  How to obtain:
+Assassin near Mormaeg entrance almost always loads a dirty note, that carries the lore of a belladonna poison. Also one brigand have 
+sometimes such dirty note as well, who is located all east and then south (hills, altar, coffin, crack) from Greenholm junction.
+
+  Effects:
+It contains oil, poisoned with level 6 poison that would last for 4 hours. (Decreases some hp/mana/move regen.)
+
+  Ingredients:
+tongue of a frog, belladonna berries and a red mushroom.
+
+  Product:
+Dark violet vial.
+
+
+
+				DRAKE-SLUMBER (Any)
+  Description:
+This is the recipe of a brew which should be able to debilitate even a very powerful beast - one which would not succumb to ordinary magic
+or weaker potions and poisons.
+The sticky pulp of a fresh milkweed plant will make a ready base for the draught. All parts of thisplant cause weakness and staggering, 
+then prostration, laboured breathing and a profound sleep. This should serve to slow and weaken the creature, despite its strength and 
+size. To the base add some valerian root and the flowers of the mountain poppy - these herbs act to tranquilise and to alter the workings 
+of the mind. They also inhibit aggression, which will be most important in controlling the beast. Leaves, flowers and fruit of the hemlock 
+plant will weaken the animal, slowing its heart and suppressing its breathing. A single fly agaric mushroom is also needed - the flesh of 
+this bright red fungus is said to bring on dizziness and a lack of coordination, followed by a deep sleep. To complete the brew one white 
+fruit of the baneberry plant is needed. This strong poison will weaken the creature, and should further assist in bringing about dizziness 
+and poor flow of the blood.
+
+  How to obtain:
+Below the temple of the evil priest behind the magically blocked door in a large chamber stand two stone guardians. One of them has an 
+alchemical journal, that contains the secret of this mixture.
+
+  Effects:
+This poison is exception of all poisons: it is not supposed to be used vs player, but very important for doing scaly beast under LB 
+fortress/epriest. When thrown towards beast (wait 1min), it devours it and gets weakened -> will not use his attack that starts delayed-dt 
+mudlle in the room.
+
+  Ingredients:
+milkweed mass, valerian root, poppy, hemlock plant, red mushroom, baneberries.
+
+  Product:
+Glass flask - lasts not less than 20 mins.
+
+
+
+				HEMLOCK (Any)
+  Description:
+The plants of the wilderness have a large spectrum of applications. Those who know the use of the herbs can produce a whole set of curing 
+concoctions and deadly mixtures as well. This is the formula for one of the worst. Carefully crush a frog's tongue as the base of your 
+preparation. Take the leaves, the stem and the fruits of a hemlock plant and add them. Then add a handful of inkberries from the region 
+in the south known as Hollin. Mix all of these ingredients carefully and seal it in a vial.
+Simply smear the poison on a blade and the next victim of the weapon will succumb to its negative effects.
+
+  How to obtain:
+Loot dirty formula from Wuda the Dunlending Chief (formula is rare though).
+
+  Effects:
+Gives -1 str, -1 dex, -1 con, also eats some hps/mana/moves on tick.
+
+  Ingredients:
+tongue of a frog, hemlock plant and inkberries.
+
+  Product:
+Green stinking vial.
+
+
+
+				PSYLONIA (Any)
+  Description:
+Mushrooms can have a powerful effect on one's mental state. Headache, dizziness and hallucinations are some of the possible symptoms. When 
+the mental effects of the hallucinogenic mushroom are harnessed they can be a formidable tool for battle. Psylonia is an effective poison
+ which does not kill its victim, but can drain its victim's mental capacities and interrupt their concentration. The base is made with a 
+handful of inkberries from the southern region of Hollin. A red mushroom is then mixed with the berries. A thick paste should result. The 
+third ingredient is the most important: the rare, sickly green mushroom. Once this rare mushroom is added, the concoction can be mixed. Few
+have found this mushroom: it is rumoured to grow in humid caves or in the darkest forests of the land.
+Once this mixture is sealed into a vial it can be applied to any blade or arrow for use against enemies.
+
+  How to obtain:
+The lore of Psylonia written on a crumpled paper can be found at the goblin shaman in the Goblins Caves in the northern Misty Mountains. 
+These papers are very rare. In the secret in same caves loads mushroom that needed for this lore.
+
+  Effects:
+When smeared on your weapon or to your arrows with the envenom skill you have the potential to affect your victims with the dreaded Psylonia 
+poison. This poison does not kill the victims, but stops their manaregen and greately eats their mana.
+
+  Ingredients:
+inkberries, red mushroom and sickly green mushroom.
+
+  Product:
+Mildew covered vial.
+
+
+
+				VENOM (Any)
+  Description:
+Some poisons have effects on mental capacities, others will induce sleep. Venom will cause the victim's health and ability to move to 
+decrease as the poison runs its course.
+This extremely lethal poison can be prepared with natural ingredients found in the wilderness. The following recipe uses the venom sack 
+of the feared rattlesnake. Make a base with the tail of an adult salamander. Add a freshly butchered bat fur, to thicken the paste, then 
+add the small venom sack of a rattlesnake. The resulting liquid will kill a cow in a few minutes, and even the strongest fighter will 
+risk death in a few hours, if not treated.
+Once the liquid is deposited into a vial it is ready to be applied to any blade or arrow for use against the enemy.
+
+  How to obtain:
+Assassin before Mormaeg's lair loads small plaque made of clay. Also assassin in WNOC loads it often. Master Assassin loads it sometimes too.
+
+  Effects:
+It contains oil, poisoned with level 20 venom that would last for 3 hours.
+
+  Ingredients:
+salamander tail, bat fur and small fluid-sack (from a rattlesnake).
+
+  Product:
+Foetid green vial.

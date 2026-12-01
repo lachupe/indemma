@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A hanging mass of woody vines, side view, full body, plain background. Many twisted strands, thick and knotted in the middle, tapering to sharp pointed tips. Dark green-brown bark with a few sparse dull leaves. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "drop",
+    "writhe",
+    "attack_lash"
+   ],
+   "colours": [
+    "dark moss green",
+    "bark brown",
+    "dull olive",
+    "grey-green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "mass of vines",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "wood",
+      "physical"
+     ],
+     "description": "They are very thick in the middle, but taper to a sharp point at the tips.",
+     "kind": "plant",
+     "level": "11",
+     "sex": "neuter"
+    },
+    "names": [
+     "A mass of vines",
+     "a mass of vines"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A mass of wriggling vines drops on you from the trees."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Old Forest Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A hanging tangle of woody vines, many strands thick and knotted in the middle and tapering to sharp, pointed tips. The bark is dark green-brown, with a few sparse dull leaves. It drops from the trees and writhes, lashing with its pointed ends.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a10ef2d521a0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are very thick in the middle, but taper to a sharp point at the tips.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description says the vines are thick in the middle and taper to sharp points, and the room has them drop from the trees and wriggle. The bush silhouette it uses today cannot show this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mass-of-vines",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mass of vines"
+ }
+}

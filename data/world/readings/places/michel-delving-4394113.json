@@ -1,0 +1,172 @@
+{
+ "prompt": "pr-1",
+ "place": "michel-delving-4394113",
+ "space": "space:michel-delving",
+ "bundle_hash": "7d97cf7108e1",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The east end of the village street of Michel Delving, under the sky, with the Mayor's whitewashed stone house to the south (office, records room, cupboard) and the Mathom-house to the north, both behind hidden doors. A hidden way down from the street leads to a smugglers' storage tunnel, then old mouldy tunnels south to a small chamber carved in yellow rock, under whose flat stone a hidden stone door drops into a large stalactite cavern; its low cave mouth slopes up west into a gorge below the hills.",
+ "kind": "village and tunnels",
+ "rooms": [
+  {
+   "key": "mume:16682965",
+   "name": "Michel Delving",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "White Downs rise up to meet the horizon."
+  },
+  {
+   "key": "mume:10599586",
+   "name": "The Mathom-house",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the dim lighting of this large room"
+  },
+  {
+   "key": "mume:8490842",
+   "name": "The Mayor's Office",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "western wall of this building"
+  },
+  {
+   "key": "mume:12846741",
+   "name": "Storage Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This dark and musty tunnel"
+  },
+  {
+   "key": "mume:8956755",
+   "name": "Deeds, Writs and Records",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Upon the white walls of this small office"
+  },
+  {
+   "key": "mume:16533339",
+   "name": "A Cupboard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a small and dingy room."
+  },
+  {
+   "key": "mume:14099053",
+   "name": "The Tunnels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "debris from the crumbling"
+  },
+  {
+   "key": "mume:5435649",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The rock-walls are range from pale yellow"
+  },
+  {
+   "key": "mume:12812078",
+   "name": "A Small Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "deliberately carved out of the soft yellow rock."
+  },
+  {
+   "key": "mume:15645259",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this large underground chamber"
+  },
+  {
+   "key": "mume:15999200",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Carved by some long vanished, underground river,"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12846741",
+   "exit": "up",
+   "to": "mume:16682965",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "from": "mume:15645259",
+   "exit": "up",
+   "to": "mume:12812078",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a large flat stone resting in the middle"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "terrain:TUNNEL",
+   "a large flat stone resting in the middle",
+   "This dark and musty tunnel"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16682965",
+   "exit": "west",
+   "to": "Michel Delving",
+   "what": "the village street going on west"
+  },
+  {
+   "room": "mume:16682965",
+   "exit": "east",
+   "to": "The East Road",
+   "what": "the gravel road leaving the village east"
+  },
+  {
+   "room": "mume:15999200",
+   "exit": "west",
+   "to": "A Gorge",
+   "what": "a cave mouth behind a door, among large rocks, sloping up into the gorge floor"
+  }
+ ],
+ "doubts": [
+  "The found layer counts this place as a cave with no room under the sky, but the street room Michel Delving is SUNDEATH and the Mayor's house and the Mathom-house are town buildings: consider drawing these five rooms with the village and only the tunnels and caverns as the underground place.",
+  "The Storage Tunnel is a cellar reached by a hidden way down from the street; no text says how deep it is or whether the hatch is under the road or a house, and the drawing should keep it under the village although map:mm draws it seven cells south.",
+  "Neither The Tunnels (very old, crumbling ceiling) nor A Narrow Tunnel (rock-walls with mould) says whether it was dug or is natural; hewn and natural were chosen and a second look should check.",
+  "The hidden stone door down from A Small Cavern is read as lying under its large flat stone; the depth of the drop to A Cavern is not given, and the Cave below must still come out at the floor of the gorge, more than sixty feet below the hills.",
+  "Whether the Mathom-house is a stone house or a hole carved in the ground is not said (the street names both kinds); built was chosen.",
+  "The Mathom-house lies a few steps below the street (\"a few steps lead up to a door\"); this step is not written as a way."
+ ]
+}

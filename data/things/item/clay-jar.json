@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall heavy storage jar of burnt-red fired clay, wide round belly tapering to a narrow neck and a small base, plain clay lid, undecorated thick walls, upright side view, plain white background",
+   "category": "container",
+   "colours": [
+    "burnt red",
+    "brick brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The lid is assumed from the Closeable flag."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "twelve pounds"
+    },
+    "description": "This hefty jar stands about four feet in height, and has been sculpted from a resolute burnt-red clay. Its girth is fairly large, tapering in size to top and bottom.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "clay jar",
+    "keywords": [
+     "jar"
+    ],
+    "names": [
+     "a clay jar"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 534
+   },
+   "kit": "",
+   "look": "A large, four-foot storage jar of burnt-red clay. It has a wide belly that tapers to a narrow neck and a small foot, and it is closed with a plain clay lid. The clay is thick and plain, with no decoration.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a04d096c47b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about four feet in height, and has been sculpted from a resolute burnt-red clay",
+   "shown": "not shown",
+   "size_m": [
+    1.2,
+    0.6,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text describes a four-foot jar of burnt-red clay, widest in the middle and tapering to top and bottom. It is too large to be carried on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:clay-jar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "clay jar"
+ }
+}

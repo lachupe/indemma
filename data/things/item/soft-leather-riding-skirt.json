@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long wrap-around skirt of soft light tan leather, one broad panel overlapping at the front, a split and inner flaps for riding, held at the waist by a narrow brown leather belt with ties, smooth new leather with faint creases, standing upright, front view, plain grey background, low-poly game asset.",
+   "category": "armour",
+   "colours": [
+    "light tan",
+    "warm brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "small",
+     "age": "new",
+     "condition": "well-maintained",
+     "protection": "awful",
+     "weight_words": "six pounds"
+    },
+    "description": "Made of the softest leather, this skirt would surely be comfortable to wear. It is fashioned to wrap around the body, such that when riding it can be arranged to enfold each leg separately.",
+    "identify": "soft leather armour",
+    "key": "soft leather riding skirt",
+    "keywords": [
+     "skirt",
+     "soft",
+     "leather",
+     "riding"
+    ],
+    "names": [
+     "a soft leather riding skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "weight": 267
+   },
+   "kit": "",
+   "look": "A long wrap-around skirt of very soft, supple leather, falling to mid-calf, made from one broad panel that overlaps at the front and is held at the waist by a leather belt and ties. Inner flaps and a split let it be gathered around each leg for riding. It is new and smooth, with only faint creases.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "79e7d4d5a1cb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned to wrap around the body, such that when riding it can be arranged to enfold each leg separately",
+   "shown": "worn",
+   "size_m": [
+    0.85,
+    0.55,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of 'the softest leather' and is 'fashioned to wrap around the body' so it can 'enfold each leg separately', so it gets a wrap skirt with a riding split. No kit covers worn clothing, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-leather-riding-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft leather riding skirt"
+ }
+}

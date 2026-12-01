@@ -1,0 +1,490 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FrameBudget (src/runtime/core/frame_budget.gd, package 1.8) without a map: each mode's cap (6 ms at rest, 12 filling,
+# 3 in a step's frame) is shared by every owner of a frame, what one spends is gone for the next; work spent as
+# forced does not make a frame "over"; report() gives the frame's owners; the frame is rolled by Engine's frame, so
+# work charged before begin_frame() counts in its frame, and watched it starts at the tree's process_frame; a frame
+# whose work passed 25 ms, or whose whole time passed 25 ms (the paced frame plus 8 ms under a frame-rate cap), is
+# written to the long-frame log as one JSON line, and a short one -- a 33 ms frame paced to 30 fps with little work
+# -- is not; the log is renamed to its one predecessor once over its limit. The log goes to this test's own user://
+# (run.sh). And the attribution: a synthetic long frame names its owner (scopes with their own time, the budget
+# shared, the phases, the line's "noted", "top", "phases_ms", the nodes, the memory and the thread's clock).
+#
+# And the window's reload from disk built again over its frames (MapWindow.reload_visuals()' gradual, package 1.8b),
+# on a made-up 7 by 7 field with a house: no room goes missing in any frame, the body's room is built again at once
+# and the rest nearest first, every old room and lid is replaced in the end, a room drawn elsewhere now is not kept
+# where it was; the reload built down whole (the editors') still takes every room down at once.
+#
+#   ./run.sh --headless --script tests/frame_budget_smoke.gd
+
+var failed: bool = false
+var folder: String = "user://frame-budget-smoke-%d" % OS.get_process_id()
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	await check_caps()
+	await check_watched()
+	await check_forced()
+	await check_long_frames()
+	check_rotation()
+	check_paced_threshold()
+	await check_attribution()
+	await check_pieces()
+	await check_gradual_reload()
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+	print("frame_budget_smoke: ", "FAILED" if failed else "passed")
+	end_test(1 if failed else 0)
+
+func fresh() -> FrameBudget:
+	var budget := FrameBudget.new()
+	budget.log_path = folder.path_join("frames.jsonl")
+	return budget
+
+## Each mode's cap, shared in the order the owners ask; nothing left is 0, never less.
+func check_caps() -> void:
+	var budget: FrameBudget = fresh()
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	check(budget.take(&"fill", 1) == 6000, "at rest the first owner may spend the whole 6 ms")
+	budget.spent(&"fill", 4000)
+	check(budget.take(&"roofs", 2) == 2000, "the next owner gets what the first left (2 ms)")
+	budget.spent(&"roofs", 3000)
+	check(budget.take(&"distant", 3) == 0, "past the cap the next gets 0, not less")
+	var report: Dictionary = budget.report()
+	check(report.size() == 2 and int(report[&"fill"]) == 4000 and int(report[&"roofs"]) == 3000,
+		"report() gives the frame's owners and what each spent (%s)" % str(report))
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.FILLING)
+	check(budget.report().is_empty(), "a new frame starts with nothing spent")
+	check(budget.take(&"fill", 1) == 12000, "filling, the cap is 12 ms")
+	await process_frame
+	# The step's own work is charged before the window's _process sets the mode: it counts in its frame.
+	budget.spent(&"body_room", 2500, true)
+	budget.begin_frame(FrameBudget.Mode.STEP)
+	check(budget.take(&"distant", 3) == 500, "in a step's frame the cap is 3 ms, the body's room spent first")
+	check(int(budget.report()[&"body_room"]) == 2500, "work charged before begin_frame() counts in its frame")
+
+## Forced work counts against the cap but does not make a frame over it; budgeted work past the cap does.
+func check_forced() -> void:
+	var budget: FrameBudget = fresh()
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.STEP)
+	budget.spent(&"body_room", 10000, true)
+	check(budget.take(&"fill", 1) == 0, "forced work uses up the cap")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.STEP)
+	check(not bool(budget.last_frame["over"]), "a frame over its cap by forced work only is not over")
+	check(int(budget.last_frame["owners_usec"]) == 10000 and budget.last_frame["mode"] == "step",
+		"the frame closed keeps its owners' sum and its mode (%s)" % str(budget.last_frame))
+	budget.spent(&"fill", 4000)
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
+
+## A long frame is written as one line with its mode, its time and its owners; a short one is not.
+func check_long_frames() -> void:
+	var budget: FrameBudget = fresh()
+	budget.log_path = folder.path_join("long.jsonl")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.FILLING)
+	budget.spent(&"fill", 7000)
+	budget.spent(&"distant", 3000)
+	OS.delay_usec(30000)
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	check(int(budget.last_frame["frame_usec"]) >= 30000, "the frame's time is measured (%d usec)" % int(budget.last_frame["frame_usec"]))
+	budget.flush()
+	var lines: PackedStringArray = read_lines(budget.log_path)
+	check(lines.size() == 1, "one line for the long frame (%d)" % lines.size())
+	# A short frame, closed by hand so that the machine's load cannot make it long.
+	var short: FrameBudget = fresh()
+	short.log_path = folder.path_join("short.jsonl")
+	short.close_frame(10000)
+	short.close_frame(20000, 12000)
+	short.flush()
+	check(not FileAccess.file_exists(short.log_path), "a 10 ms frame is not written, nor a 20 ms one of 12 ms work")
+	# The periodic write goes on a thread of its own (the disk held the main thread for seconds, 2026-10-11): the
+	# lines leave the frame at once, and are in the file once the writer is done.
+	var threaded: FrameBudget = fresh()
+	threaded.log_path = folder.path_join("threaded.jsonl")
+	threaded.watch(self)
+	threaded.close_frame(60000, 50000)
+	# The first frame's line went at once (nothing written yet); the second waits for the next write.
+	threaded.close_frame(70000, 60000)
+	threaded.finish_writing()
+	threaded.flush_in_background()
+	check(threaded._lines.is_empty() and threaded._writer != null, "the periodic write leaves the main thread")
+	threaded.finish_writing()
+	check(read_lines(threaded.log_path).size() == 2, "and its lines reach the file (%d)" % read_lines(threaded.log_path).size())
+	threaded.unwatch()
+	if lines.size() != 1:
+		return
+	var line: Variant = JSON.parse_string(lines[0])
+	check(line is Dictionary, "the line is JSON")
+	if not line is Dictionary:
+		return
+	var record: Dictionary = line
+	check(record.get("mode") == "filling" and float(record.get("frame_ms", 0.0)) >= 30.0,
+		"the line gives the frame's mode and time (%s)" % lines[0])
+	var owners: Dictionary = record.get("owners", {})
+	check(int(owners.get("fill", 0)) == 7000 and int(owners.get("distant", 0)) == 3000,
+		"the line gives each owner's microseconds")
+	check(float(record.get("owners_ms", 0.0)) == 10.0 and float(record.get("cap_ms", 0.0)) == 12.0
+		and not bool(record.get("over", true)) and str(record.get("time", "")).length() >= 19,
+		"the line gives the owners' sum, the cap, whether it was over and the time")
+
+## Past its limit the log is renamed to its one predecessor, and a new one begun.
+func check_rotation() -> void:
+	var budget: FrameBudget = fresh()
+	budget.log_path = folder.path_join("rotate.jsonl")
+	budget.log_limit_bytes = 10
+	budget.close_frame(40000)
+	budget.flush()
+	check(FileAccess.file_exists(budget.log_path) and not FileAccess.file_exists(budget.older_path()),
+		"the first line starts the log")
+	budget.close_frame(40000)
+	budget.flush()
+	check(FileAccess.file_exists(budget.older_path()) and read_lines(budget.log_path).size() == 1
+		and read_lines(budget.older_path()).size() == 1, "past its limit the log becomes %s and a new one begins" % budget.older_path().get_file())
+
+## Under a frame-rate cap the threshold of a frame's whole time is the paced frame plus 8 ms where that is more than
+## 25 ms: a 33 ms frame paced to 30 fps is not long, one of 30 ms work is, and so is one of 45 ms whatever its work.
+func check_paced_threshold() -> void:
+	var budget: FrameBudget = fresh()
+	budget.log_path = folder.path_join("paced.jsonl")
+	var was: int = Engine.max_fps
+	Engine.max_fps = 30
+	check(budget.long_frame_usec() == 1000000 / 30 + 8000, "at 30 fps a frame is long past 41 ms")
+	budget.close_frame(33400, 9000)
+	budget.close_frame(33400)
+	budget.flush()
+	check(not FileAccess.file_exists(budget.log_path), "a paced 33 ms frame is not written, its work measured or not")
+	budget.close_frame(33400, 30000)
+	budget.close_frame(45000, 9000)
+	budget.flush()
+	var lines: PackedStringArray = read_lines(budget.log_path)
+	check(lines.size() == 2, "a 33 ms frame of 30 ms work is written, and a 45 ms one (%d lines)" % lines.size())
+	if lines.size() == 2:
+		var first: Variant = JSON.parse_string(lines[0])
+		check(first is Dictionary and float((first as Dictionary).get("work_ms", 0.0)) == 30.0,
+			"the line gives the frame's work (%s)" % lines[0])
+	Engine.max_fps = 60
+	check(budget.long_frame_usec() == 25000, "at 60 fps past 25 ms")
+	Engine.max_fps = was
+
+## The attribution (FrameBudget's header, "Attribution"): a long frame names its cause. Scopes keep their own time
+## (what a scope inside took is taken off), a spent scope's whole time counts against the cap, the static begin()
+## and end() reach the budget shared and do nothing off the main thread, the phases split the frame where the marks
+## fell, and the line carries "noted", "phases_ms", "top", the nodes and memory gained or lost and the thread's clock.
+func check_attribution() -> void:
+	print("Attribution")
+	var budget: FrameBudget = fresh()
+	budget.log_path = folder.path_join("named.jsonl")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.STEP)
+	# A step whose time went to a layout inside it, with a little of its own: the synthetic long frame.
+	budget.open(&"step")
+	OS.delay_usec(8000)
+	budget.open(&"layout.commit")
+	OS.delay_usec(40000)
+	budget.close(&"layout.commit")
+	budget.close(&"step")
+	var noted: Dictionary = budget.noted()
+	check(int(noted.get(&"layout.commit", 0)) >= 40000 and int(noted.get(&"layout.commit", 0)) < 60000,
+		"a scope's time is noted to its owner (%d usec)" % int(noted.get(&"layout.commit", 0)))
+	check(int(noted.get(&"step", 0)) >= 8000 and int(noted.get(&"step", 0)) < 25000,
+		"the scope round it keeps its own time only, not the inner one's (%d usec)" % int(noted.get(&"step", 0)))
+	check(budget.take(&"fill", 1) == 3000 and budget.report().is_empty(), "noted work does not count against the cap")
+	# A spent scope (the body's room): its own time is its owner's, its whole time counts against the cap.
+	# Measured against the test's own clock round the same calls, not against a fixed figure: on a loaded machine
+	# the 1 ms sleep overslept by 4 ms once (5387 usec against 4000, in a landing of 2026-10-02).
+	var spent_began: int = Time.get_ticks_usec()
+	budget.open(&"body_room")
+	OS.delay_usec(1000)
+	var inner_began: int = Time.get_ticks_usec()
+	budget.open(&"step.spaces")
+	OS.delay_usec(4000)
+	budget.close()
+	var inner: int = Time.get_ticks_usec() - inner_began
+	budget.close_spent(true)
+	var whole: int = Time.get_ticks_usec() - spent_began
+	var own: int = int(budget.report().get(&"body_room", 0))
+	check(own > 0 and own <= whole - inner + 500 and budget.take(&"fill", 1) == 0,
+		"a spent scope's own time is its owner's (%d usec of %d, the inner scope %d) and its whole time uses up the cap" % [own, whole, inner])
+	# A close that names another scope than the one open is counted, and closes it all the same.
+	budget.open(&"a")
+	budget.close(&"b")
+	# One left open is closed when the frame rolls.
+	budget.open(&"left_open")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	var last: Dictionary = budget.last_frame
+	check(not bool(last["over"]), "forced work in a spent scope does not make the frame over")
+	check(int(last.get("unclosed", 0)) == 1 and int(last.get("mismatched", 0)) == 1,
+		"a scope left open and a close of the wrong owner are counted (%s, %s)" % [last.get("unclosed"), last.get("mismatched")])
+	var top: Array = last.get("top", [])
+	check(not top.is_empty() and str(top[0][0]) == "layout.commit" and float(top[0][1]) >= 40.0,
+		"the long frame's top owner is the layout's commit, in milliseconds: %s" % [top])
+	check(FrameBudget.told(top).begins_with("layout.commit "), "and so it reads: %s" % FrameBudget.told(top))
+	check(last.has("nodes") and last.has("memory") and (last.get("phases", {}) as Dictionary).has("other"),
+		"the frame closed has the nodes and memory it gained or lost, and what no owner claimed (no marks: \"other\")")
+	budget.flush()
+	var lines: PackedStringArray = read_lines(budget.log_path)
+	check(lines.size() == 1, "one line for the long frame (%d)" % lines.size())
+	if lines.size() == 1:
+		var record: Dictionary = JSON.parse_string(lines[0])
+		check(int((record.get("noted", {}) as Dictionary).get("layout.commit", 0)) >= 40000 and record.has("phases_ms")
+			and record.has("nodes") and record.has("mem_mb") and (record.get("top", []) as Array).size() >= 2
+			and str(record["top"][0][0]) == "layout.commit",
+			"the line has noted, phases_ms, nodes, mem_mb and top, the cause first: %s" % lines[0])
+		if FileAccess.file_exists(FrameBudget.SCHEDSTAT):
+			check(record.has("ran_ms") and record.has("blocked_ms") and float(record["blocked_ms"]) >= 40.0,
+				"and the main thread's clock: it slept through the delay (ran %s ms, blocked %s ms)" % [record.get("ran_ms"), record.get("blocked_ms")])
+	# The phases, where the marks fall: before, the nodes, after.
+	var phased: FrameBudget = fresh()
+	phased.log_path = ""
+	await process_frame
+	phased.begin_frame(FrameBudget.Mode.REST)
+	OS.delay_usec(3000)
+	phased.mark_nodes_begin()
+	phased.open(&"window")
+	OS.delay_usec(5000)
+	phased.close()
+	OS.delay_usec(2000)
+	phased.mark_nodes_end()
+	OS.delay_usec(4000)
+	var phases: Dictionary = phased.phases(Time.get_ticks_usec() - phased._frame_started, -1)
+	check(int(phases.get("before", 0)) >= 3000 and int(phases.get("nodes", 0)) >= 7000 and int(phases.get("after", 0)) >= 4000,
+		"the marks split the frame into before, nodes and after: %s" % [phases])
+	check(int(phases.get("nodes.other", 0)) >= 2000 and int(phases.get("nodes.other", 0)) < int(phases.get("nodes", 0)) - 4000,
+		"what no scope claimed of the nodes' time is nodes.other (%d of %d usec)" % [int(phases.get("nodes.other", 0)), int(phases.get("nodes", 0))])
+	# The budget shared: whoever has none at hand notes its work there; nothing where none is shared, nor off the
+	# main thread.
+	FrameBudget.begin(&"nobody")
+	FrameBudget.end()
+	check(FrameBudget.shared() == null, "no budget is shared until one says so")
+	var shared: FrameBudget = fresh()
+	shared.log_path = ""
+	shared.share()
+	await process_frame
+	shared.begin_frame(FrameBudget.Mode.REST)
+	FrameBudget.begin(&"save")
+	OS.delay_usec(2000)
+	FrameBudget.end(&"save")
+	check(FrameBudget.shared() == shared and int(shared.noted().get(&"save", 0)) >= 2000, "begin() and end() note to the budget shared")
+	var worker := Thread.new()
+	worker.start(func() -> void:
+		FrameBudget.begin(&"worker")
+		FrameBudget.end())
+	worker.wait_to_finish()
+	check(not shared.noted().has(&"worker") and shared._scopes.is_empty(), "a worker's begin() and end() do nothing")
+	var other: FrameBudget = fresh()
+	other.share()
+	check(FrameBudget.shared() == shared, "a second budget does not take the first one's place")
+	other.unshare()
+	check(FrameBudget.shared() == shared, "nor does its unshare() take it away")
+	shared.unshare()
+	check(FrameBudget.shared() == null, "unshare() ends it")
+	# The marks' nodes: the first and the last to process in the tree.
+	var marked: FrameBudget = fresh()
+	marked.log_path = ""
+	marked.watch(self)
+	var marks: Array[FrameMarks] = FrameMarks.pair(marked)
+	for mark: FrameMarks in marks:
+		root.add_child(mark)
+	await process_frame
+	# A long frame, its time spent before the nodes' turn (here, in process_frame's own handlers).
+	OS.delay_usec(30000)
+	await process_frame
+	var marked_phases: Dictionary = marked.last_frame.get("phases", {})
+	check(marks[0].process_priority < marks[1].process_priority and int(marked_phases.get("before", 0)) >= 30000
+		and marked_phases.has("nodes") and marked_phases.has("after") and int(marked_phases.get("before.other", 0)) >= 30000,
+		"FrameMarks' pair marks where the nodes' frame begins and ends: %s" % [marked_phases])
+	check(str((marked.last_frame.get("top", [["", 0]]) as Array)[0][0]) == "before.other",
+		"and a frame nobody claimed says in which phase its time went: %s" % [marked.last_frame.get("top", [])])
+	# What the main thread was blocked on (MainThreadWaits, Linux): a frame asleep for 200 ms names the sleep.
+	if marked.main_waits.watching():
+		OS.delay_usec(200000)
+		await process_frame
+		var waits: Dictionary = marked.last_frame.get("waits", {})
+		var longest: Array = MainThreadWaits.longest(waits)
+		check(not longest.is_empty() and str(longest[0]).contains("sleep") and int(longest[1]) >= 80000,
+			"a long frame names what the main thread waited on: %s (%s)" % [waits, MainThreadWaits.words(str(longest[0])) if not longest.is_empty() else ""])
+	for mark: FrameMarks in marks:
+		mark.queue_free()
+	marked.unwatch()
+	check(not marked.main_waits.watching(), "unwatch() ends the waits' thread")
+
+## Watched, a frame starts at the tree's process_frame, before any _process: work charged in a frame is closed with
+## it at the next one even with no client asking there; unwatched, nothing more is connected.
+## The pieces and the loads' clocks (FrameBudget's header, 2026-10-23): with the frame's detail on, a long frame names
+## what of each owner took the most (a model's path, a room's id) and how many pieces it had; a CLOCKED owner's scopes
+## tell running from waiting (a sleep is a wait); the line and the printed words carry both, and the frame's disk reads
+## and pipelines. An owner with no named piece is left out; with the detail off, none of it is gathered.
+func check_pieces() -> void:
+	print("Pieces")
+	var plain: FrameBudget = fresh()
+	plain.log_path = ""
+	check(not plain.detail or OS.get_environment(FrameBudget.DETAIL_ENV) == "1", "the frame's detail is off unless asked")
+	plain.detail = false
+	await process_frame
+	plain.begin_frame(FrameBudget.Mode.REST)
+	plain.open(&"kit.load", "res://a.glb")
+	OS.delay_usec(30000)
+	plain.close(&"kit.load")
+	await process_frame
+	plain.begin_frame(FrameBudget.Mode.REST)
+	check(not plain.last_frame.has("pieces") and not plain.last_frame.has("clocked") and not plain.last_frame.has("disk"),
+		"off, a long frame keeps no pieces, clocks or disk: %s" % [plain.last_frame.keys()])
+	var budget: FrameBudget = fresh()
+	budget.detail = true
+	budget.log_path = folder.path_join("pieces.jsonl")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	budget.open(&"kit.load", "res://a.glb")
+	OS.delay_usec(30000)
+	budget.close(&"kit.load")
+	budget.open(&"kit.load", "res://b.glb")
+	OS.delay_usec(5000)
+	budget.close(&"kit.load")
+	budget.open(&"room.ground", "123")
+	OS.delay_usec(5000)
+	budget.close(&"room.ground")
+	budget.open(&"room.sides")
+	OS.delay_usec(3000)
+	budget.close(&"room.sides")
+	budget.open(&"room.sides")
+	OS.delay_usec(3000)
+	budget.close(&"room.sides")
+	await process_frame
+	budget.begin_frame(FrameBudget.Mode.REST)
+	var last: Dictionary = budget.last_frame
+	var kit: Dictionary = (last.get("pieces", {}) as Dictionary).get("kit.load", {})
+	check(int(kit.get("n", 0)) == 2 and str(kit.get("what", "")) == "res://a.glb" and int(kit.get("usec", 0)) >= 30000,
+		"the owner's pieces are counted and the one that took the most is named: %s" % [kit])
+	var ground: Dictionary = (last.get("pieces", {}) as Dictionary).get("room.ground", {})
+	check(int(ground.get("n", 0)) == 1 and str(ground.get("what", "")) == "123", "a room's scope names its room: %s" % [ground])
+	var clocked: PackedInt64Array = (last.get("clocked", {}) as Dictionary).get("kit.load", PackedInt64Array())
+	check(clocked.size() == 4 and clocked[0] >= 35000, "the loads' scopes are clocked, their whole time: %s" % [clocked])
+	if OS.get_name() == "Linux" and clocked.size() == 4:
+		check(clocked[1] < clocked[0] / 2, "a load that slept ran little of its time (ran %d of %d usec)" % [clocked[1], clocked[0]])
+		check(budget.disk_reads()[0] >= 0 and last.has("disk"), "the thread's disk reads are read: %s" % [last.get("disk")])
+	check(not (last.get("clocked", {}) as Dictionary).has("room.ground"), "an owner not CLOCKED is not")
+	check(not (last.get("pieces", {}) as Dictionary).has("room.sides"), "an owner with no named piece is left out")
+	check(not FrameBudget.told([["room.sides", 6.0]], {"room.sides": {"n": 2, "what": "", "ms": 6.0}}).contains("unnamed"),
+		"the words name no unnamed piece")
+	budget.flush()
+	var lines: PackedStringArray = read_lines(budget.log_path)
+	check(lines.size() == 1, "one line for the frame of pieces (%d)" % lines.size())
+	if lines.size() == 1:
+		var record: Dictionary = JSON.parse_string(lines[0])
+		var piece: Dictionary = (record.get("pieces", {}) as Dictionary).get("kit.load", {})
+		var load_clock: Dictionary = (record.get("clocked", {}) as Dictionary).get("kit.load", {})
+		check(str(piece.get("what", "")) == "res://a.glb" and int(piece.get("n", 0)) == 2,
+			"the line carries the top owners' pieces: %s" % [record.get("pieces")])
+		check(float(load_clock.get("ms", 0.0)) >= 35.0 and load_clock.has("ran_ms") and load_clock.has("blocked_ms")
+			and load_clock.has("disk_mb"), "and the loads' clocks: %s" % [load_clock])
+		var words: String = FrameBudget.told(record.get("top", []), record.get("pieces", {}))
+		check(words.contains("kit.load ") and words.contains("(2, most res://a.glb "), "the printed words name the piece: %s" % words)
+	var made: String = FrameBudget.detail_words({"pipelines": {"surface": 3}, "disk_mb": 1.5, "read_mb": 2.0,
+		"clocked": {"kit.load": {"ran_ms": 250.0, "blocked_ms": 20.0, "disk_mb": 3.2}}})
+	check(made.contains("kit.load ran 250 ms, blocked 20 ms, 3.2 MB from the disk") and made.contains("the disk 1.5 MB (2.0 MB read)")
+		and made.contains("pipelines compiled 3 (surface 3)"), "the words for the clocks, the disk and the pipelines: %s" % made)
+
+func check_watched() -> void:
+	var budget: FrameBudget = fresh()
+	budget.watch(self)
+	await process_frame
+	budget.spent(&"fill", 1500)
+	await process_frame
+	check(int(budget.last_frame.get("owners_usec", -1)) == 1500 and int(budget.last_frame.get("work_usec", 0)) == -1,
+		"the frame is closed at the next process_frame, its work not measured headless (%s)" % str(budget.last_frame))
+	budget.unwatch()
+	check(not process_frame.is_connected(budget._on_process_frame), "unwatch() disconnects")
+
+## A room of the made-up field: open on every side to its neighbours in the 7 by 7 square.
+func field_room(x: int, y: int, terrain: String = "FIELD") -> Dictionary:
+	var exits: Dictionary = {}
+	for step: Array in [["north", 0, 1], ["south", 0, -1], ["east", 1, 0], ["west", -1, 0]]:
+		var nx: int = x + int(step[1])
+		var ny: int = y + int(step[2])
+		if nx >= 0 and nx < 7 and ny >= 0 and ny < 7:
+			exits[step[0]] = {"outgoing": ["%d_%d" % [nx, ny]], "door_name": "", "flags": ["EXIT"], "door_flags": [],
+				"fields": {}, "attributes": {"dir": step[0]}}
+	return {"room_id": "%d_%d" % [x, y], "server_id": "", "name": "Room %d %d" % [x, y], "attributes": {},
+		"map_position_enu": [x, y, 0], "fields": {"terrain": [terrain], "description": ["Grass under the sky."],
+		"sundeath": ["NO_SUNDEATH" if terrain == "INDOORS" else "SUNDEATH"]}, "exits": exits}
+
+func check_gradual_reload() -> void:
+	var map := MapCatalogue.new()
+	for x: int in range(7):
+		for y: int in range(7):
+			map.index_room(field_room(x, y, "INDOORS" if y == 5 and (x == 4 or x == 5) else "FIELD"))
+	var window := MapWindow.new()
+	window.radius = 3
+	root.add_child(window)
+	window.configure(map, MapOverlay.new(), "3_3")
+	window.build_all_pending()
+	window.update_boundaries()
+	var count: int = window.views.size()
+	var old_ids: Dictionary[String, int] = {}
+	for id: String in window.views:
+		old_ids[id] = window.views[id].get_instance_id()
+	var lids: int = window.roofing.roofs.size()
+	var old_lids: Dictionary[int, bool] = {}
+	for roof: MapRoof in window.roofing.roofs.values():
+		old_lids[roof.get_instance_id()] = true
+	check(count == 49 and lids > 0, "the field's window holds its 49 rooms and a lid (%d, %d)" % [count, lids])
+	window.reload_visuals(false, true)
+	check(window.views.size() == count, "the reload keeps every room shown (%d)" % window.views.size())
+	check(window.views["3_3"].get_instance_id() != old_ids["3_3"], "the body's room is built again at once")
+	check(window.pending.size() == count - 1 and window.pending[0] != window.pending[-1],
+		"the rest wait to be built again (%d)" % window.pending.size())
+	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("3_3")
+	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("3_3")
+	check(maxi(absi(first.x), absi(first.y)) <= maxi(absi(last.x), absi(last.y)), "nearest the body first")
+	check(window.roofing.roofs.size() == lids, "the lids are kept meanwhile")
+	var fewest: int = count
+	var lids_fewest: int = lids
+	for _frame: int in range(600):
+		if window.pending.is_empty() and window.roofing.stale_roofs.is_empty():
+			break
+		await process_frame
+		var shown: int = 0
+		for view: MapRoomView in window.views.values():
+			if is_instance_valid(view) and view.visible:
+				shown += 1
+		fewest = mini(fewest, shown)
+		lids_fewest = mini(lids_fewest, window.roofing.roofs.size())
+	check(fewest == count, "no room went missing in any frame (fewest shown %d of %d)" % [fewest, count])
+	check(lids_fewest == lids, "no lid went missing in any frame (fewest %d of %d)" % [lids_fewest, lids])
+	var renewed: int = 0
+	for id: String in window.views:
+		if window.views[id].get_instance_id() != old_ids.get(id, 0):
+			renewed += 1
+	var lids_renewed: int = 0
+	for roof: MapRoof in window.roofing.roofs.values():
+		if not old_lids.has(roof.get_instance_id()):
+			lids_renewed += 1
+	check(window.pending.is_empty() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty() and renewed == count
+		and lids_renewed == window.roofing.roofs.size() and lids_renewed > 0,
+		"in the end every room and lid is built again (%d of %d rooms, %d lids)" % [renewed, count, lids_renewed])
+	# A room drawn elsewhere now goes at once rather than standing where it no longer is.
+	window.views["0_0"].position += Vector3(3.0, 0.0, 0.0)
+	window.reload_visuals(false, true)
+	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
+	# Built down whole, as the editors build it: the body's room alone at once, as before.
+	window.reload_visuals()
+	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
+	window.queue_free()
+	await process_frame
+
+func read_lines(path: String) -> PackedStringArray:
+	var text: String = FileAccess.get_file_as_string(path)
+	return text.strip_edges().split("\n", false)

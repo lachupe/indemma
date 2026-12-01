@@ -1,0 +1,100 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# CommandSink (ARCH.1, FEAT.147), the one way a line goes to MMapper: the guard and its notices, the echo, the taps in
+# their order, a secret login answer that reaches nothing but the link. No explorer, no map.
+
+var failed: bool = false
+var link := OfflineLink.new()
+var events: Array[String] = []
+var sink: CommandSink
+
+func _initialize() -> void: call_deferred("run")
+
+func fresh(remote_echo: bool = true) -> void:
+	link.attached = true
+	link.driving = true
+	link.sent.clear()
+	events.clear()
+	sink = CommandSink.over(link)
+	sink.echo = func(text: String) -> void: events.append("echo:" + text)
+	sink.notice = func(text: String, _color: String) -> void: events.append("notice:" + text)
+	sink.remote_echo = func() -> bool: return remote_echo
+	sink.taps = [
+		func(text: String) -> void: events.append("capture:" + text),
+		func(text: String) -> void: events.append("actions:" + text),
+		func(text: String) -> void: events.append("navigator:" + text)]
+	sink.on_unechoed = func(said: String) -> void: events.append("unechoed:" + said)
+
+func run() -> void:
+	fresh()
+	link.attached = false
+	check(not sink.send("x") and link.sent.is_empty(), "not open: nothing sent")
+	check(events == ["notice:" + CommandSink.NOT_CONNECTED], "not open: the notice, no tap: %s" % [events])
+	check(not sink.driving() and sink.refusal() == CommandSink.NOT_CONNECTED, "not open: not driving")
+
+	fresh()
+	link.driving = false
+	check(not sink.send("x") and link.sent.is_empty(), "observing: nothing sent")
+	check(events == ["notice:" + CommandSink.OBSERVING], "observing: the notice: %s" % [events])
+	check(not sink.driving() and sink.refusal() == CommandSink.OBSERVING, "observing: not driving")
+
+	fresh()
+	check(sink.driving() and sink.refusal().is_empty(), "driving")
+	check(sink.send("x"), "driving: sent")
+	check(events == ["echo:> x", "capture:x", "actions:x", "navigator:x"], "echo, then the taps in order: %s" % [events])
+	check(link.sent == ["x"], "one send_command: %s" % [link.sent])
+
+	fresh()
+	check(sink.send("quiet", false) and events == ["capture:quiet", "actions:quiet", "navigator:quiet"], "echo false: taps, no echo: %s" % [events])
+
+	fresh(false)
+	check(sink.send("secret") and events == ["unechoed:"] and link.sent == ["secret"], "remote echo off: no echo, no taps, unechoed(\"\"): %s" % [events])
+
+	fresh()
+	check(sink.send_login("hunter2", true) and events == ["unechoed:"] and link.sent == ["hunter2"],
+		"a secret login answer: no echo, no taps, unechoed(\"\"): %s" % [events])
+	fresh()
+	check(sink.send_login("Gandalf", false) and events == ["echo:> Gandalf", "unechoed:Gandalf"] and link.sent == ["Gandalf"],
+		"a login name: echoed, noted with its text: %s" % [events])
+	fresh()
+	link.driving = false
+	check(not sink.send_login("Gandalf", false) and events == ["notice:" + CommandSink.OBSERVING] and link.sent.is_empty(),
+		"a login answer is refused when observing")
+
+	check_auto_rule()
+
+	link.free()
+	if failed:
+		end_test(1)
+		return
+	print("PASS: the command sink: guard and notices, echo, taps in order, secret login answers")
+	end_test(0)
+
+## The auto rule (step 5): every source says itself once in the Log, with its tag; observing sends and says nothing; a
+## repeat within COALESCE_MS is counted, not written again.
+func check_auto_rule() -> void:
+	for source: String in AutoCommands.SOURCES:
+		fresh()
+		var autos := AutoCommands.new()
+		var lines: Array[Dictionary] = []
+		autos.write = func(text: String, _color: String, entry: Dictionary) -> void:
+			lines.append({"text": text, "entry": entry})
+		sink.auto_commands = autos
+		check(sink.send_auto("look", source) and link.sent == ["look"], "%s: sent once" % source)
+		check(lines.size() == 1, "%s: one Log line, got %d" % [source, lines.size()])
+		if lines.size() == 1:
+			var tags: Array = lines[0]["entry"]["tags"]
+			check("auto:" + source.replace(" ", "-") in tags and "auto" in tags, "%s: tagged: %s" % [source, tags])
+			check(str(lines[0]["text"]) == "· look (auto: %s)" % source, "%s: the words: %s" % [source, lines[0]["text"]])
+		check(sink.send_auto("look", source) and link.sent == ["look", "look"] and lines.size() == 1,
+			"%s: a repeat inside COALESCE_MS is sent but not written again" % source)
+		fresh()
+		link.driving = false
+		sink.auto_commands = autos
+		lines.clear()
+		check(not sink.send_auto("look", source, "a look") and link.sent.is_empty() and lines.is_empty(),
+			"%s: observing sends nothing and writes no line" % source)
+		autos.free()
+	fresh()
+	check(not sink.note_auto("x", "collector"), "no auto rule wired: no line, no error")

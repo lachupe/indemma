@@ -1,0 +1,244 @@
+"""tools/finds.py: the Worker is the one queue (FEAT.279). A record is deleted there once it is stored (a find) or filed
+or rejected (a request), never before its ticket exists; nothing on this machine remembers a cursor or verdicts.
+
+Runs against a fake Worker (its own rules are services/requests-worker/test/), never the live one.
+"""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import finds
+import mapedit_inbox
+import task_index
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_mapedit_inbox import request as mrequest
+
+
+def record(seq, kind="request", **payload_changes):
+    payload = mrequest(seq) if kind == "request" else {"key": "mob:orc", "command": "examine orc", "reply": "An orc."}
+    payload.update(payload_changes)
+    return {"seq": seq, "id": f"{seq:032x}", "install_id": "ab" * 16, "kind": kind, "created_at": "2026-11-06T10:00:00Z",
+            "received_at": "2026-11-06T10:00:05Z", "character": "Idwar", "client_version": "0.9.0",
+            "map_sha256": "a" * 64, "world_key": "w-1", "payload": payload}
+
+
+class FakeWorker:
+    """export pages by seq (two a page), done deletes; like services/requests-worker/src/index.js."""
+
+    def __init__(self, records):
+        self.records, self.calls = list(records), []
+
+    def __call__(self, url, token, body=None):
+        self.calls.append((url, body))
+        if body is not None:
+            found = [r["id"] for r in self.records if r["id"] in body["ids"]]
+            self.records = [r for r in self.records if r["id"] not in body["ids"]]
+            return {"deleted": found, "missing": [i for i in body["ids"] if i not in found]}
+        after = int(url.split("after=")[1].split("&")[0])
+        page = [r for r in self.records if r["seq"] > after][:2]
+        return {"records": page, "next_after": page[-1]["seq"] if page else after}
+
+    def ids(self):
+        return [r["seq"] for r in self.records]
+
+
+class Queue(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / "repo"
+        self.root.mkdir()
+        self.out = Path(self.tmp.name) / "keep"
+        self.fake = FakeWorker([record(1), record(2, "examine"), record(3), record(4, "look")])
+        self.worker = finds.Worker("http://w", "t", fetch=self.fake)
+
+    def logged(self):
+        return [json.loads(line) for f in sorted((self.out / "records").glob("*.jsonl")) for line in f.read_text().splitlines()]
+
+    def run_main(self, *args):
+        return finds.main(["--out", str(self.out), *args], worker=self.worker, root=self.root)
+
+    def test_pull_stores_finds_deletes_them_and_leaves_requests_waiting(self):
+        summary = finds.pull(self.worker, self.out, self.root)
+        self.assertEqual(summary["finds"], {"examine": 1, "look": 1})
+        self.assertEqual(summary["waiting"], 2)
+        self.assertEqual(self.fake.ids(), [1, 3])
+        self.assertEqual([(r["seq"], r["verdict"]) for r in self.logged()], [(2, "stored"), (4, "stored")])
+        self.assertFalse((self.out / "cursor.json").exists() or (self.out / "reviewed.json").exists())
+        again = finds.pull(self.worker, self.out, self.root)
+        self.assertEqual((again["finds"], again["waiting"]), ({}, 2))
+        self.assertEqual(len(self.logged()), 2)
+
+    def test_accept_write_files_then_deletes_and_no_other_machine_sees_it(self):
+        ident = f"{1:032x}"
+        self.assertEqual(self.run_main("accept", ident), 0)
+        self.assertEqual(self.fake.ids(), [1, 2, 3, 4])
+        self.assertEqual(task_index.load(self.root), [])
+        self.assertEqual(self.run_main("accept", ident, "--write"), 0)
+        self.assertEqual(self.fake.ids(), [2, 3, 4])
+        row = task_index.load(self.root)[0]
+        self.assertEqual(row["request_id"], ident)
+        ticket = (self.root / row["path"]).read_text()
+        self.assertNotIn("Idwar", ticket)
+        self.assertNotIn("ab" * 16, ticket)
+        self.assertIn('"install": "abababab"', ticket)
+        self.assertEqual([(r["seq"], r["verdict"], r["ticket"]) for r in self.logged()], [(1, "filed", row["id"])])
+        other = finds.Worker("http://w", "t", fetch=self.fake)
+        self.assertEqual([r["seq"] for r in finds.waiting(other, self.root)], [3])
+
+    def test_a_failed_ticket_write_deletes_nothing(self):
+        with mock.patch.object(mapedit_inbox, "atomic_write", side_effect=OSError("disk full")):
+            self.assertEqual(self.run_main("accept", f"{3:032x}", "--write"), 1)
+        self.assertEqual(self.fake.ids(), [1, 2, 3, 4])
+        self.assertFalse((self.out / "records").exists())
+
+    def test_a_request_filed_elsewhere_is_deleted_by_the_next_pull(self):
+        mapedit_inbox.import_requests(self.root, [finds.as_mrequest(record(3))], write=True)
+        summary = finds.pull(self.worker, self.out, self.root)
+        self.assertEqual((summary["already_filed"], summary["waiting"]), (1, 1))
+        self.assertEqual(self.fake.ids(), [1])
+
+    def test_reject_deletes_with_the_reason_kept_in_keep(self):
+        self.run_main("reject", f"{3:032x}", "--reason=spam")
+        self.assertEqual(self.fake.ids(), [1, 2, 4])
+        self.assertEqual([(r["seq"], r["verdict"], r["reason"]) for r in self.logged()], [(3, "rejected", "spam")])
+        with self.assertRaises(SystemExit):
+            self.run_main("accept", f"{3:032x}", "--write")
+
+    def test_an_invalid_request_is_refused_and_stays(self):
+        self.fake.records.append(record(5, rooms=[]))
+        with self.assertRaisesRegex(SystemExit, "cannot file"):
+            self.run_main("accept", f"{5:032x}", "--write")
+        self.assertIn(5, self.fake.ids())
+
+    def test_a_ticket_names_the_projects_paths(self):
+        changed = record(6, context={**mrequest(6)["context"], "overlay_path": "/srv/someone/indemma/data/overlays/fixture-overlay.json"})
+        self.assertEqual(finds.as_mrequest(changed)["context"]["overlay_path"], "data/overlays/fixture-overlay.json")
+
+
+WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"\x00" * 64
+
+
+class Pictures(unittest.TestCase):
+    """FEAT.363: a request's picture is fetched only where pictures are kept, read into the ticket at accept --write
+    (a stubbed model call here: no credit spent), deleted after 30 days, and needed by nothing afterwards."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / "repo"
+        self.root.mkdir()
+        self.out = Path(self.tmp.name) / "keep"
+        self.shots = Path(self.tmp.name) / "storage" / "request-shots"
+        with_picture = record(1, picture={"format": "webp", "width": 1920, "height": 1080, "bytes": len(WEBP),
+                                          "camera": {"heading_degrees": 90.0}})
+        with_picture["picture"] = len(WEBP)
+        self.fake = FakeWorker([with_picture, record(2, "examine"), record(3)])
+        self.served = {f"{1:032x}": WEBP}
+        self.asked = []
+
+        def fetch_bytes(url, token):
+            self.asked.append(url)
+            return self.served.get(url.rsplit("/", 1)[1])
+        self.worker = finds.Worker("http://w", "t", fetch=self.fake, fetch_bytes=fetch_bytes)
+        self.readings = []
+
+    def reader(self, request, path):
+        self.readings.append((request["request_id"], path.read_bytes()))
+        return {"text": "View: looking east over the room.\n# A heading of its own\nThe north wall is missing.",
+                "model": "stub-model", "usage": {}, "dollars": 0.0}
+
+    def test_pull_downloads_pictures_only_where_they_are_kept_and_sweeps_old_ones(self):
+        summary = finds.pull(self.worker, self.out, self.root, shots=self.shots, keep_pictures=False)
+        self.assertEqual((summary["pictures"], summary["pictures_fetched"]), (1, 0))
+        self.assertFalse(self.shots.exists())
+        old = self.shots / ("f" * 32 + ".webp")
+        self.shots.mkdir(parents=True)
+        old.write_bytes(WEBP)
+        long_ago = os.path.getmtime(old) - (finds.SHOT_DAYS + 1) * 86400
+        os.utime(old, (long_ago, long_ago))
+        summary = finds.pull(self.worker, self.out, self.root, shots=self.shots, keep_pictures=True)
+        self.assertEqual((summary["pictures_fetched"], summary["pictures_swept"]), (1, 1))
+        self.assertEqual(sorted(p.name for p in self.shots.iterdir()), [f"{1:032x}.webp"])
+        finds.pull(self.worker, self.out, self.root, shots=self.shots, keep_pictures=True)
+        self.assertEqual(len(self.asked), 1, "a picture already here is not fetched again")
+
+    def test_accept_write_reads_the_picture_into_the_ticket_then_the_worker_deletes_it(self):
+        ident = f"{1:032x}"
+        records = finds.chosen(self.worker, ident, self.root)
+        finds.accept(self.worker, records, self.out, False, self.root, shots=self.shots, keep_pictures=True, reader=self.reader)
+        self.assertEqual(self.readings, [], "a preview spends nothing on the picture")
+        finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=self.reader)
+        self.assertEqual(self.readings, [(ident, WEBP)])
+        row = task_index.load(self.root)[0]
+        ticket = (self.root / row["path"]).read_text()
+        self.assertIn("## What the picture shows\n\nView: looking east over the room.", ticket)
+        self.assertIn("**A heading of its own**", ticket)
+        self.assertNotIn("request-shots", ticket)
+        self.assertNotIn(".webp", ticket)
+        self.assertNotIn(1, self.fake.ids())
+
+    def test_nothing_is_filed_where_a_picture_cannot_be_read(self):
+        ident = f"{1:032x}"
+        records = finds.chosen(self.worker, ident, self.root)
+        with self.assertRaisesRegex(SystemExit, "machine that keeps the pictures"):
+            finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=False, reader=self.reader)
+
+        def broken(request, path):
+            raise ValueError("no API key")
+        with self.assertRaisesRegex(SystemExit, "could not be read"):
+            finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=broken)
+        self.served.clear()
+        (self.shots / f"{ident}.webp").unlink()
+        with self.assertRaisesRegex(SystemExit, "sent none"):
+            finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=self.reader)
+        self.assertEqual(task_index.load(self.root), [])
+        self.assertIn(1, self.fake.ids())
+
+    def test_a_request_without_a_picture_needs_no_reader(self):
+        records = finds.chosen(self.worker, f"{3:032x}", self.root)
+        finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=False, reader=self.reader)
+        self.assertEqual(self.readings, [])
+        self.assertNotIn("What the picture shows", (self.root / task_index.load(self.root)[0]["path"]).read_text())
+
+    def test_the_reader_sends_picture_words_and_context_through_the_projects_model_path(self):
+        import request_picture_reader as reader
+        sent = []
+
+        def call(method, path, body):
+            sent.append((method, path, body))
+            return {"content": [{"type": "text", "text": "The east wall is grey."}], "stop_reason": "end_turn",
+                    "model": reader.MODEL, "usage": {"input_tokens": 2000, "output_tokens": 300}}
+        picture = Path(self.tmp.name) / "shot.webp"
+        picture.write_bytes(WEBP)
+        request = finds.as_mrequest(self.fake.records[0])
+        reading = reader.read(request, picture, call=call)
+        method, path, body = sent[0]
+        self.assertEqual((method, path, body["model"]), ("POST", "/v1/messages", reader.MODEL))
+        content = body["messages"][0]["content"]
+        self.assertEqual((content[0]["type"], content[0]["source"]["media_type"]), ("image", "image/webp"))
+        self.assertIn(json.dumps(request["description"]), content[1]["text"])
+        self.assertIn('"heading_degrees": 90.0', content[1]["text"])
+        self.assertEqual(reading["text"], "The east wall is grey.")
+        with self.assertRaises(ValueError):
+            reader.read(request, picture, call=lambda *a: {"content": [], "stop_reason": "refusal"})
+
+
+class OneIntake(unittest.TestCase):
+    def test_no_local_mapedit_inbox_is_written_or_read(self):
+        """FEAT.280: mrequest only uploads; the old local inbox has no writer or reader left in the tree."""
+        old = "mapedit_requests/" + "inbox"
+        users = [str(path.relative_to(ROOT)) for folder in ("src", "tools", "bake") for path in (ROOT / folder).rglob("*")
+                 if path.suffix in (".gd", ".py", ".sh") and old in path.read_text(errors="ignore")]
+        self.assertEqual(users, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

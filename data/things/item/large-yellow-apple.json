@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large round apple, side view, plain background. Smooth glossy honey-yellow skin, slightly translucent like pale amber so the core and dark seeds faintly show inside, a short brown stalk on top.",
+   "category": "other",
+   "colours": [
+    "honey yellow",
+    "pale amber",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The apple is glossy, honey-coloured, and almost transparent. Looking through it at a light, you can see its core and seeds, and when it is shadowed from light, it seems to shine from the inside. Its smell is fresh, yet richer and sweeter than the smell of an ordinary apple.",
+    "identify": "food",
+    "key": "large yellow apple",
+    "keywords": [
+     "apple",
+     "large",
+     "yellow",
+     "fruit"
+    ],
+    "names": [
+     "a large yellow apple"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A large, round, glossy apple of honey colour with a short brown stalk. The flesh is so clear that the core and seeds show faintly through it. Any inner light belongs to the client's effects and is not modelled.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7f5cbdc30e08",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "glossy, honey-coloured, and almost transparent",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text states a glossy, honey-coloured, almost transparent apple whose core and seeds can be seen through it. The inner shine is left to the client, and there is no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-yellow-apple",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large yellow apple"
+ }
+}

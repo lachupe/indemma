@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "path-in-the-mallorn-forest-7282498",
+ "space": "space:path-in-the-mallorn-forest",
+ "bundle_hash": "fe97b51670cc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A faint forest path among the mellyrn ends abruptly in a small sunken basin where the trees cling together, guarded by an elven archer. From the basin one climbs a mallorn straight up to a flet high in the tree, so high the forest floor is out of sight, a lookout over the thinner forest to the south.",
+ "kind": "flet",
+ "rooms": [
+  {
+   "key": "mume:7282498",
+   "name": "Path in the Mallorn Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sinks, forming a small basin."
+  },
+  {
+   "key": "mume:1443634",
+   "name": "On a Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this flet could be used as an outpost"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7282498",
+   "exit": "up",
+   "to": "mume:1443634",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "The forest floor is not visible from here"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The forest floor is not visible from here",
+   "flag:CLIMB"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7282498",
+   "exit": "north",
+   "to": "Towering Forest",
+   "what": "the forest going on north among tall mellyrn"
+  },
+  {
+   "room": "mume:7282498",
+   "exit": "east",
+   "to": "Spacious Forest",
+   "what": "open mallorn forest to the east"
+  },
+  {
+   "room": "mume:7282498",
+   "exit": "south",
+   "to": "Mixed Forest",
+   "what": "the small path coming north through the undergrowth"
+  },
+  {
+   "room": "mume:7282498",
+   "exit": "west",
+   "to": "Path in the Mallorn Forest",
+   "what": "the east-west path through the forest"
+  }
+ ],
+ "doubts": [
+  "The flet has terrain INDOORS but no sun flag and its text speaks only of trees and light filtering through them, no roof: I drew it as an open platform under the canopy; a second look should check whether MUME's flets have a roof or talan walls.",
+  "The flet is shown at mm level 1 one cell west of the basin, but the climb is up a single tree, so it should be drawn directly over the basin room, not stepped aside.",
+  "How high the flet stands is left open: the text only says the forest floor seems miles away, so the climb is written deep without a measure.",
+  "The basin is a small sunken hollow: the drawing could lower its floor a step below the surrounding forest rooms, which the text implies but no flag or map gives."
+ ]
+}

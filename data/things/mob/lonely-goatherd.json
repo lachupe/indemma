@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "A weathered lean man, full body, neutral A-pose, plain background. Unkempt brown hair, short beard, rough undyed wool tunic, hooded earth brown wool cloak, leggings bound with leather thongs, worn boots, leather satchel at hip. Holds a long wooden shepherd's crook. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "shepherd's crook",
+    "leather satchel"
+   ],
+   "clips": [
+    "lean_on_staff"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "moss green",
+    "weathered leather",
+    "ash grey"
+   ],
+   "culture": "eriadorian",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "lonely goatherd",
+    "names": [
+     "A lonely goatherd"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A lonely goatherd stands here."
+    ],
+    "zones": [
+     "the Lhun Valley",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A weathered hill-man with unkempt hair and a short beard, in a rough undyed wool tunic and a hooded brown cloak, with leggings bound with thongs and worn boots. He leans on a long wooden crook and has a leather satchel at his hip. Variant of the monk body: swap the robe for herder's wool and the staff for a crook.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d10d006bd930",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lonely goatherd stands here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the name describes him; the monk's robed body is close, but a goatherd in empty hill country needs rough wool and a crook."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lonely-goatherd",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lonely goatherd"
+ }
+}

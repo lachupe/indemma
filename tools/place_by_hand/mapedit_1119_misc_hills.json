@@ -1,0 +1,45 @@
+{
+ "name": "mapedit-1119-misc-hills",
+ "who": "the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)",
+ "rooms": [
+  {
+   "room": "map:120214",
+   "frame": "space:bree",
+   "fields": {"no_exits": {"down": "MAPEDIT.956, the user 2026-11-17: \"override - there is no exit down. this most likely was also a troll hole, temporary\""}},
+   "evidence": "MAPEDIT.956 (the user, 2026-11-17, at Outside the East Gate of Bree 120214: \"override - there is no exit down. this most likely was also a troll hole, temporary\"): the map lists a way down to an UNMAPPED room (a troll's hole, gone again); the hand takes the way out (no_exits, as MAPEDIT.888 at East of the Bridge). Undo: drop this line"
+  },
+  {"room": "map:16157", "frame": "space:small-cavern-canyon", "at": [385.0, -102.0, 0], "evidence": "MAPEDIT.962 (the user, 2026-11-17, at Small Cavern 16157: \"N E N, all three rooms shoudld be part of this instance\"): Small Cavern in the canyon instance at its MMapper cell. Undo: drop this line"},
+  {"room": "map:16156", "frame": "space:small-cavern-canyon", "at": [386.0, -102.0, 0], "evidence": "MAPEDIT.962: Sleeping Chamber 16156 east of the Small Cavern (its MMapper cell). Undo: drop this line"},
+  {"room": "map:16158", "frame": "space:small-cavern-canyon", "at": [385.0, -101.0, 0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16158, north of the Small Cavern through the hidden door (\"the canyon cuts deep into the mountain base\"). Undo: drop this line"},
+  {"room": "map:16154", "frame": "space:small-cavern-canyon", "at": [386.0, -101.0, 0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16154, east of 16158. Undo: drop this line"},
+  {"room": "map:16155", "frame": "space:small-cavern-canyon", "at": [386.0, -100.0, 0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16155, north of 16154, the foot of the climb up to Near the Chasm 15963. Undo: drop this line"}
+ ],
+ "spaces": {
+  "space:inside-a-dim-hobbit-hole": {
+   "display": "instance",
+   "origin": "hand",
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+   "evidence": "MAPEDIT.960 (the user, 2026-11-17, at Inside a Dim Hobbit Hole 103074: \"make this 3 rooms an instance, this, n, d\"): the rules' three rooms (103074, A Simple Bedroom 103075 north, A Secret Shelter 103076 down from it) drawn as an instance, not a miniature; its way in from An Ant-hill 114594 north as before, and the Shire hobbit-hole model of TODO FIX.89 (the user, 2026-10-15: \"Hobbit hole is very special, I think. Make it a hobbit model.\") kept. Undo: drop this line"
+  },
+  "space:small-cavern-3": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.962 (the user, 2026-11-17): the rules' cave of the Small Cavern 16157 and its Sleeping Chamber 16156 is now part of space:small-cavern-canyon, with the three Canyon Floor rooms. Undo: drop this line"
+  },
+  "space:small-cavern-canyon": {
+   "name": "Small Cavern",
+   "rooms": ["map:16157", "map:16156", "map:16158", "map:16154", "map:16155"],
+   "display": "instance",
+   "family": "cave",
+   "origin": "hand",
+   "front": "map:15963 down",
+   "evidence": "MAPEDIT.962 (the user, 2026-11-17, at Small Cavern 16157: \"N E N, all three rooms shoudld be part of this instance\"): the canyon floor (Canyon Floor 16158 north of the cavern through its hidden door, 16154 east of it, 16155 north of that; \"the canyon cuts deep into the mountain base ... the steep walls of the canyon\") and the cave cut into its wall (16157, Sleeping Chamber 16156) one instance, laid out as MMapper drew them; its ways in: the climb down from Near the Chasm 15963 into 16155 (the front) and the hidden way down from The Cracked Plains 15943 into 16157. The rules had the canyon rooms a storey under the plains in the world. Undo: drop this line"
+  },
+  "space:inside-a-tent": {
+   "display": "instance",
+   "origin": "hand",
+   "model": "res://assets/props/meshy-ks2/Tent_Orc_Black.glb",
+   "evidence": "MAPEDIT.963 (the user, 2026-11-17, at Inside a Tent 101284: \"instance, tent from outside\"): the tent an instance, its way in from At a Crude Encampment 101283 (\"A black tent has been hastily erected on this windy plateau\"), drawn from outside as the black-hide tent model (prop:orc-tent-black, installed, no rule used it yet). Undo: drop this line"
+  }
+ },
+ "watch": [114594, 15943, 15963, 101283, 120219, 117068]
+}

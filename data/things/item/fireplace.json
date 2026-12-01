@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A fireplace of rough uneven grey fieldstones set in mortar, with an open firebox, a stone chimney rising straight up, and a broad flat stone hearth slab in front. Soot-blackened opening, no fire. Front three-quarter view, plain background.",
+   "category": "other",
+   "colours": [
+    "grey",
+    "brown-grey",
+    "soot black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "It is fashioned from stones of various sizes that have been stacked together and fastened with mortar. Its chimney is constructed likewise and leads the smoke out through the ceiling. Directly in front of the fireplace is a large hearth where you can sit if you would really like to warm up.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "light source",
+    "key": "fireplace",
+    "keywords": [
+     "fireplace"
+    ],
+    "names": [
+     "a fireplace"
+    ],
+    "now": {},
+    "type": "Light source"
+   },
+   "kit": "",
+   "look": "A fireplace built of rough stones of uneven sizes, stacked and set in grey mortar. It has an open firebox, a stone chimney rising to the ceiling, and a broad flat stone hearth in front. It is sooty around the opening.",
+   "material": [
+    "stone",
+    "mortar"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0631e6dce926",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned from stones of various sizes that have been stacked together and fastened with mortar",
+   "shown": "not shown",
+   "size_m": [
+    1.6,
+    0.9,
+    2.5
+   ],
+   "v": "iw-1",
+   "why": "The text describes stacked stones in mortar, a chimney and a large hearth. It is a fixture, never carried, and the fire is the client's effect."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fireplace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fireplace"
+ }
+}

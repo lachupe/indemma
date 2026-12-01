@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A gaunt grey half-transparent ghost of an old hill chieftain, tattered rough wool burial robe, corroded bronze neck ring, long drifting grey hair and beard, hollow eyes, arms raised commandingly, colours ash grey and faded wool, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "cast",
+    "float"
+   ],
+   "colours": [
+    "ash grey",
+    "faded undyed wool",
+    "corroded bronze",
+    "grave-earth brown"
+   ],
+   "culture": "dunlending",
+   "doubts": [
+    "The entry is a place holding several mobs, not one creature, so it may not need a model at all."
+   ],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "key": "dunland vellum place",
+    "names": [
+     "Dunland vellum place"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Vellum scroll, gem-inlaid knife, opal and some other stuff. Vellum scroll Gem-inlaid knife Opal mume , smob , gear , hero mobs/dunland_vellum_place.txt",
+     "location": "Dunland (see Maps)",
+     "strategy": "Not very tough mobs - just 2 stone guardians and some wraiths. Main problem are doors. First do all undeads under altarstone (or alike doorname). Then open bones, go n, kill first statue - it loads key for sarcophagus. Go s, open shelf, s, kill second beast. Unlock/open sarcophagus down, go and nuke / /flee rest mobs. They all are following spirit, so after you kill it, they get disbanded and start coming up, so you can whack them one by one. Then you need a star sapphire . Put sapphire hole - opens passage n. In this room in the chest loads all treasure. You can not get sapphire back - it works like one-off key."
+    }
+   },
+   "look": "This stands for the leading spirit of a sunken Dunland tomb, which commands wraiths and stone guardians. Draw a gaunt, grey, half-solid shade of an old hill-chieftain in tattered burial wool and a corroded bronze torc. Its long hair and beard drift, and it stands over its followers with a commanding stillness.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7cf3755f879a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They all are following spirit",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki describes a tomb whose wraiths follow a spirit, and that spirit is drawn here as the mob. The Hunter model matched only on a word of the name and is wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunland-vellum-place",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunland vellum place"
+ }
+}

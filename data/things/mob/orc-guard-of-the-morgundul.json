@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A squat crooked brutish guard with swart dark brown skin, long arms, bowed legs, snarling face with small tusks, crude black iron mail over dark leather, iron cap, holding a spear, notched curved sword at his belt. Muted earthy colours, low-poly, one material per part.",
+   "build": "stocky",
+   "carries": [
+    "spear",
+    "scimitar"
+   ],
+   "clips": [
+    "attack_thrust",
+    "attack_slash",
+    "patrol_walk"
+   ],
+   "colours": [
+    "black iron",
+    "swart brown",
+    "dark leather",
+    "rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "orc-guard of the morgundul",
+    "names": [
+     "An orc-guard of the Morgundul"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Pale_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orc-guard of the Morgundul is on patrol here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Southern Mirkwood",
+     "the Ancient Broken Road",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A squat, crooked orc with swart skin, long arms, bowed legs and a snarling tusked face. He wears crude black iron mail over leather and an iron cap, and carries a spear and a notched scimitar. Variant of today's pale orc: darken the skin to swart and recolour the armour black iron.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "681f2c47512d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The orc body fits, but Tolkien's orcs are swart, not pale. As a patrolling guard he carries a spear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc-guard-of-the-morgundul",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc-guard of the morgundul"
+ }
+}

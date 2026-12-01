@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- The room Details button (FEAT.26): a magnifying glass over two lines of text, drawn for Indemma. -->
+  <g fill="none" stroke="#e6d9b0" stroke-linecap="round" stroke-width="1.4">
+    <circle cx="6.5" cy="6.5" r="4.3"/>
+    <line x1="9.7" y1="9.7" x2="14.2" y2="14.2" stroke-width="2"/>
+    <line x1="4.4" y1="5.4" x2="8.6" y2="5.4" stroke-width="1"/>
+    <line x1="4.4" y1="7.6" x2="7.6" y2="7.6" stroke-width="1"/>
+  </g>
+</svg>

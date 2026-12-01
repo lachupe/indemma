@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small round man 1 metre tall with a stern face and messy black curly hair with bits of hay, wearing a dirty undyed wool shirt, brown cotton trousers, muted scarlet leather belt, plain shoes, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "undyed wool",
+    "dull brown",
+    "muted scarlet",
+    "black hair"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit trader",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "This hobbit is short, round and serious looking. His clothes are dirty from working in the stable, and a few straws of\nhay poke out from a riot of black hair. There is a fierce pride about him as he tends the ponies, and though he is a\ntrader it seems unlikely he'd be inclined to haggle about his prices.",
+     "gear": [
+      "a soft woollen shirt (worn on body)",
+      "a pair of cotton pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a scarlet leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit trader"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A short, round, serious hobbit with a riot of black hair and straws of hay sticking out of it. He wears a dirty wool shirt, cotton trousers, a scarlet leather belt and shoes. He carries himself with fierce pride. Reuse the Adventurer body scaled to hobbit height, with the colours dirtied.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cf475da68d6a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "short, round and serious looking. His clothes are dirty from working in the stable, and a few straws of hay poke out from a riot of black hair",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives his hair, his build and the dirt of the stable. The gear list gives his clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-trader",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit trader"
+ }
+}

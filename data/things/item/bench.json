@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A solid wooden bench of pale pine, a thick plank seat slightly curved in a gentle arc along its length, four sturdy square legs, plain joinery, the seat worn smooth, side view, plain background",
+   "category": "other",
+   "colours": [
+    "pale pine yellow",
+    "honey brown",
+    "grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its type is container but it is a piece of furniture, so it may be placed in rooms rather than shown on figures."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "It is a solid bench made of pine. It has a slightly curved shape so that several of these can easily be put together to form a circle. It looks fairly comfortable, so feel free to take a rest.",
+    "identify": "container",
+    "key": "bench",
+    "keywords": [
+     "bench"
+    ],
+    "names": [
+     "a bench"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 9680
+   },
+   "kit": "",
+   "look": "A solid pine bench whose seat is slightly curved along its length, so that several can be set together in a ring. It is a thick plank seat on sturdy square legs. It is plain, honest carpentry, worn smooth by sitting.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5dbd33882a5e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a solid bench made of pine. It has a slightly curved shape",
+   "shown": "not shown",
+   "size_m": [
+    1.8,
+    0.4,
+    0.45
+   ],
+   "v": "iw-1",
+   "why": "The text gives a solid pine bench with a slightly curved shape for setting in a circle. It is furniture of about 97 kg, so no figure carries it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bench",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bench"
+ }
+}

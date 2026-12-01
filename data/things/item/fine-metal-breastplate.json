@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy thick steel breastplate shaped to a man's chest, gentle central ridge, rolled neck edge, joined to a back plate by dark brown leather straps and iron buckles at shoulders and sides, plain dull grey steel, no decoration, upright, front view, plain background",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says only 'metal'; steel is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This heavy, thick metal breastplate was obviously crafted by a master armourer. It will protect its owner from all but the mightiest blows.",
+    "identify": "metal plate mail armour",
+    "key": "fine metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "fine"
+    ],
+    "names": [
+     "a fine metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A heavy, thick breastplate of steel shaped to the chest with a gentle central ridge, a rolled neck edge and flared lower edge. It is joined to a back plate by leather straps and buckles at the shoulders and sides. It is master-made and flawless, the steel dulled to a soft sheen.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29dbbc29b0ac",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy, thick metal breastplate",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is heavy, thick and made by a master armourer, and its weight of seven kilograms fits plate. Body armour has no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine metal breastplate"
+ }
+}

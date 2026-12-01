@@ -1,0 +1,797 @@
+"""The shell's meshes for one storey, from its field: the wall band along the outline, the rough ceiling, and from above the rim and the
+rock's cap. Plan x east, y north; a vertex is (x, height over the storey's level, -y), as the side pieces' (bake/side_pieces.py).
+
+The finish shapes the wall too: natural rock splays at the foot, bulges and curls in at the top; dug rock stands nearly upright."""
+from __future__ import annotations
+
+import numpy as np
+
+from bake.cave_shell import aprons, field as fields, outline, rooms
+from bake.noise import value_noise
+
+BAND_ROWS = 7
+SINK = 0.7          # the wall's foot below the floor
+RIM = 2.2           # the rim's width out from the wall's top: what the map camera sees from above
+GRID = 1.0          # the ceiling's and cap's grid
+HEIGHT = {"passage": 3.5, "chamber": 4.3, "high": 5.6}
+UNDER_ROOM = 4.3    # the highest a ceiling stands under a room of the storey above
+HIGH = ("high ", "great ", "vast ", "huge ")
+MASSIF_GROW = 1.0
+CAP_OVER = 0.25
+UNSEEN_HEIGHT = 18.0   # a ceiling lost in darkness: walls fade into the dark sheet there
+LOW_ROWS = 7           # wall rows up to the rock's top
+HIGH_STEP = 0.9        # units of wall a row above it
+FLOOR_OVER = 0.03      # over the room's own floor, which stays under it
+FOOT_WIDTH, FOOT_RISE = 2.4, 0.55   # the ground rising to meet a wall
+MOUND = 5.0            # how high the ground of a vast place heaps
+CELL_CLEAR = 8.0       # units a vast place's heart keeps off its rooms
+HEART_UP = 3.5
+FLOOR_EDGE = 0.3        # units past the wall's line the floor runs, under its foot
+BED_UNDER, BED_INTO = 0.06, 2.5   # the bed of the solid rock: how far under the floor, how far it runs in under the hollow
+FIELD_PAST = 2.0        # units a room's field runs past its sides
+DOOR_SCAN, DOOR_TOP, DOOR_DEPTH = 10.0, 7.0, 1.1   # a rock door: how far its opening is looked for, its highest top, half its depth
+SEED = 7.0              # the shell's noise: the floor and what stands on it read the same one
+VEIL_DEPTHS = (7.0, 20.0, 36.0)   # how far inside the wall the mist banks stand
+VEIL_STEP = 5.0
+VEIL_CLEAR = 5.0        # units they keep off the walkable rooms
+VEIL_LEAST = 5          # points; a shorter scrap is no bank
+HEART_PAST = 14.0
+DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
+VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
+OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
+END_NEAR = 1.0       # units off a way out's flat end, or off a side into a built room, over which its wall comes upright
+OPEN_LEVEL = 2.0     # units off a side into a built room over which the cave's ground comes level with the room's floor
+JAMB_STEP = 0.1      # units between the samples along a side into a built room that find where the rock meets it (jambs())
+JAMB_LAP = 0.3       # units a jamb runs on past the rock's edge on the side, behind the wall's cut end, so that no seam shows between them
+JAMB_ALONG = 0.5     # units between a jamb's columns
+JAMB_OFF = 0.02      # units a jamb stands off the side, in the shell's rock
+JAMB_OVER = 0.05     # units a jamb rises past the rock's cap
+WALL_REACH = 2.0     # units along a side past the rock's edge within which the wall's points by the side carry its jamb on (jamb_runs())
+BUILT_CEILING = 4.5  # units over a built room's floor a jamb rises to: past its kit wall's top and a vault's rise (RoomCeiling RISE), under
+                     # the storey above (LEVEL)
+LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
+WAY_AT = 0.2         # units off a gap's ends along the side a way's crossing may lie and still be that way's hollow (jamb_runs())
+EDGE_IN, EDGE_OUT = 2.5, 1.5   # units inside and outside the rock's edge over which its top rolls down
+SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
+FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
+WATER_DEPTH = 1.2      # how far under a room of water's face its bed lies
+BANK_IN, BANK_OUT = 1.2, 1.6   # units inside and outside a room of water over which the floor comes up out of it
+BANK_WANDER = 2.2      # how far its bank wanders in and out
+
+
+LEVEL = 4.6           # a storey's step (Grid.LEVEL_HEIGHT)
+
+
+def under_built(place, r):
+    """The highest a ceiling of room `r` may stand under a built room of a storey above it (its kit's floor and walls stay there): under it,
+    whatever was told or lost in darkness; None where none stands over it (the Last Bridge Fortress: a tunnel's ceiling two storeys down rose
+    through the Granite Chamber 5595, the user, 2026-11-25)."""
+    lows = [UNDER_ROOM if o.storey == r.storey + 1 else (o.storey - r.storey) * LEVEL - 0.3 for o in place.rooms.values()
+            if o.storey > r.storey and not o.shell and o not in place.voids
+            and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) and min(o.south + o.height, r.south + r.height) > max(o.south, r.south)]
+    return min(lows) if lows else None
+
+
+def room_height(place, r):
+    """Units from a room's floor to its ceiling (own_height()), never into a built room above (under_built())."""
+    cap = under_built(place, r)
+    own = own_height(place, r)
+    return own if cap is None else min(own, cap)
+
+
+def own_height(place, r):
+    """What a room was told, else by its kind. The shell's storey above is not drawn from below, so a told ceiling may rise past it."""
+    if r.unseen:
+        return UNSEEN_HEIGHT
+    if r.ceiling > 0:
+        return r.ceiling
+    tall = HEIGHT["high"] if r.name.lower().startswith(HIGH) else HEIGHT["chamber" if r.chamber else "passage"]
+    tall -= min(r.ceiling, 0.0)      # a reading's rise over the kind
+    for o in place.rooms.values():
+        if o.storey == r.storey + 1 and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
+                and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):
+            return min(tall, UNDER_ROOM)
+    return tall
+
+
+def heights(f, px, py):
+    """(floor, ceiling) at plan points: the rooms' own, blended so no step stands at a seam."""
+    total, fl, ce = np.zeros(px.shape), np.zeros(px.shape), np.zeros(px.shape)
+    for r in f.members:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
+        w = 1.0 / (out * out + 1.0) ** 2
+        total += w
+        fl += w * r.floor
+        ce += w * (r.floor + room_height(f.place, r))
+    fl, ce = fl / total, ce / total
+    for o in f.place.rooms.values():      # under a built room of a storey above, the blend of a tall neighbour's ceiling stops too
+        if o.storey > f.storey and not o.shell and o not in f.place.voids:
+            (cx, cy), (hx, hy) = o.centre, o.half
+            under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+            top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
+            ce = np.where(under, np.minimum(ce, fl + top), ce)
+    return fl, ce
+
+
+def massif(f, px, py):
+    """The rock the cave is cut in (negative inside): every room of the storey a little grown, its edge wandering with the land's."""
+    qx, qy = f.bent(px, py)
+    m = np.full(px.shape, 1e9)
+    for r in f.members:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        m = fields.smin(m, fields.rounded_rect(qx, qy, cx, cy, hx + MASSIF_GROW, hy + MASSIF_GROW, 3.0), 3.0)
+    for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):
+        # along a side into a built room (and behind a ruined kit's gaps) the rock stands whole to the side, its top unrolled: the room looks at
+        # it (jambs()), and where the massif's wandering edge rolled the cap down there the room saw under it into the void
+        far = EDGE_IN + EDGE_OUT
+        sx0, sx1 = sorted((x0, x1 + dx * far))
+        sy0, sy1 = sorted((y0, y1 + dy * far))
+        m = np.minimum(m, fields.outline_rect(px, py, sx0, sy0, sx1, sy1) - EDGE_IN)
+    return m
+
+
+def in_built(f, px, py):
+    """Whether plan points lie inside a built room of the storey (its builder's kit walls and floor stay there): the shell lays no rock over one,
+    no cap, rim or bed (5591 Storage Room in the Last Bridge Fortress: the cap and the rim of the tunnels beside it ran across its floor as
+    room-high slabs, the user, 2026-11-25)."""
+    inside = np.zeros(np.shape(px), bool)
+    for r in f.built:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        inside |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
+    return inside
+
+
+def off_built(f, part):
+    """(points, triangles) of a mesh part without its triangles whose middle lies inside a built room of the storey (in_built())."""
+    v, tri = part
+    if not len(tri) or not f.built:
+        return part
+    mid = v[tri].mean(axis=1)                    # a point is (x, height, -y)
+    return v, tri[~in_built(f, mid[:, 0], -mid[:, 2])]
+
+
+def grid_mesh(X, Y, H, keep, flip, only=None):
+    """A height grid's kept cells (of those in `only`, where given) as (points, triangles); `flip` winds them to face up, else down."""
+    index = -np.ones(X.shape, int)
+    cells = keep[:-1, :-1] & keep[1:, :-1] & keep[:-1, 1:] & keep[1:, 1:]
+    if only is not None:
+        cells = cells & only
+    used = np.zeros(X.shape, bool)
+    used[:-1, :-1] |= cells
+    used[1:, :-1] |= cells
+    used[:-1, 1:] |= cells
+    used[1:, 1:] |= cells
+    index[used] = np.arange(int(used.sum()))
+    v = np.stack([X[used], H[used], -Y[used]], axis=1)
+    j, i = np.nonzero(cells)
+    a, b, c, d = index[j, i], index[j, i + 1], index[j + 1, i], index[j + 1, i + 1]
+    tri = np.stack([a, c, b, b, c, d] if flip else [a, b, c, b, d, c], axis=1).reshape(-1, 3)
+    return v, tri
+
+
+def normals(v, tri):
+    n = np.zeros(v.shape)
+    face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    for k in range(3):
+        np.add.at(n, tri[:, k], -face)      # Godot's front faces wind clockwise
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+
+def floor_field(f, X, Y, CF, seed):
+    """The cave's ground. Flat on the walking lines and where figures stand, so nobody walks on a bump; away from them it rolls, rises to
+    meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
+    a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
+    base, _ = heights(f, X, Y)
+    free = f.clearance(X, Y)
+    cut = getattr(f, "cut_lines", [])
+    if cut:            # a hidden way's patch: its way walked flat, as the tiles' ways are (it is no walking line to the wander, fields.StoreyField)
+        t = np.clip((f.near_lines(X, Y, cut) - fields.CLEAR_FROM) / (fields.CLEAR_TO - fields.CLEAR_FROM), 0.0, 1.0)
+        free = np.minimum(free, t * t * (3 - 2 * t))
+    lines = getattr(f, "openings", []) + getattr(f, "way_ends", [])
+    if lines:          # level with the built room's floor at a side a way crosses into it: no step, and no void under the cave floor's edge;
+        # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
+        # row standing up out of the rock as shards)
+        free = free * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
+    soft = f.blended(X, Y, "soft")
+    roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
+            + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
+    foot = np.clip(1.0 - np.maximum(-CF, 0.0) / FOOT_WIDTH, 0.0, 1.0) ** 2 * (FOOT_RISE * soft + 0.08)
+    out = np.ones(X.shape, bool)
+    for r in f.members:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        out &= (np.abs(X - cx) > hx) | (np.abs(Y - cy) > hy)
+    mounds = np.maximum(value_noise(X / 17.0 + 2.1, Y / 17.0 + seed) - 0.42, 0.0) * MOUND * out
+    ground = base + FLOOR_OVER + free * (roll + foot + mounds + aprons.height(f, X, Y))
+    return water_bed(f, X, Y, ground)
+
+
+def water_bed(f, X, Y, ground):
+    """Under a room of water the floor goes down into a bed below the water's face, and its bank wanders (the user, 2026-11-24, at 117983: the water's flat
+    face cut the cave's floor in a long straight line where the floor ran on, flat, under it)."""
+    for r in f.members:
+        if not r.wet:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        out = np.maximum(np.abs(X - cx) - hx, np.abs(Y - cy) - hy) + (value_noise(X / 2.9 + 5.3, Y / 2.9 - seed_of(f)) - 0.5) * BANK_WANDER
+        share = np.clip((out + BANK_IN) / (BANK_IN + BANK_OUT), 0.0, 1.0)
+        share = share * share * (3.0 - 2.0 * share)
+        bed = r.floor - WATER_DEPTH + (value_noise(X / 4.1, Y / 4.1 + 1.7) - 0.5) * 0.5
+        ground = np.minimum(ground, bed + (ground - bed) * share)
+    return ground
+
+
+def seed_of(f):
+    return getattr(f, "seed", SEED)
+
+
+def roof_field(X, Y, F, base, soft, seed):
+    """The cave's rough ceiling over `base`: it rises away from the walls. What hangs from it reads this same height."""
+    return base + soft * (np.clip(-F, 0, 6) * 0.22 + (value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
+                          + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)
+
+
+def keeps_own_floor(f, X, Y):
+    """Where the room's own floor stays: nowhere now. A room of water keeps its own face, and the shell's floor lies under it as its bed (water_bed()); a
+    way down is cut out of the shell's floor by the game, which knows where it stands."""
+    return np.zeros(X.shape, bool)
+
+
+def room_field(f, r):
+    """(west, north, depths, floors) of room `r` in its own frame (x east, z south, from its middle), a unit apart, FIELD_PAST past its sides."""
+    (cx, cy), (hx, hy) = r.centre, r.half
+    lx = np.arange(-hx - FIELD_PAST, hx + FIELD_PAST + 0.5, 1.0)
+    lz = np.arange(-hy - FIELD_PAST, hy + FIELD_PAST + 0.5, 1.0)
+    LX, LZ = np.meshgrid(lx, lz)
+    X, Y = cx + LX, cy - LZ
+    F = f(X, Y)
+    return float(lx[0]), float(lz[0]), -F, floor_field(f, X, Y, F, SEED) - r.floor
+
+
+def door_clear(f, a, b):
+    """The opening between rooms `a` and `b` a rock door fills: [half its width, its top over the floor, half its depth]."""
+    x0, y0, x1, y1 = rooms.shared_side(a, b)
+    return opening_clear(f, (x0 + x1) / 2, (y0 + y1) / 2, (0.0, 1.0) if x0 == x1 else (1.0, 0.0))
+
+
+def side_clear(f, r, step):
+    """The same for a door on room `r`'s side `step` (dx, dy) with no room of the shell across it."""
+    (cx, cy), (hx, hy) = r.centre, r.half
+    return opening_clear(f, cx + step[0] * hx, cy + step[1] * hy, (abs(step[1]), abs(step[0])))
+
+
+def opening_clear(f, mx, my, along):
+    """[half the width of the hollow along a side at (mx, my), its top, half a door's depth]."""
+    t = np.arange(0.0, DOOR_SCAN, 0.1)
+    reach = []
+    for sign in (-1.0, 1.0):
+        solid = f(mx + sign * along[0] * t, my + sign * along[1] * t) >= 0
+        reach.append(float(t[int(np.argmax(solid))]) if solid.any() else DOOR_SCAN)
+    fl, ce = heights(f, np.array([mx]), np.array([my]))
+    return [round(min(reach), 2), round(min(float(ce[0] - fl[0]), DOOR_TOP), 2), DOOR_DEPTH]
+
+
+def hearts(f):
+    """{vast place: where its glow stands}: the deepest point of its hollow past its rooms, and a light's range that comes back to them."""
+    out = {}
+    halls = {r.hall for r in f.members if r.hall and r.reach}
+    if not halls:
+        return out
+    xs, ys = f.grid()
+    X, Y = np.meshgrid(xs[::2], ys[::2])
+    depth = -f(X, Y)
+    past = np.ones(X.shape, bool)
+    for r in f.members:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        past &= (np.abs(X - cx) > hx + CELL_CLEAR) | (np.abs(Y - cy) > hy + CELL_CLEAR)
+    if not past.any():
+        return out
+    at = np.unravel_index(np.argmax(np.where(past, depth, -1e9)), X.shape)
+    x, y = float(X[at]), float(Y[at])
+    for hall in halls:
+        far = max(float(np.hypot(r.centre[0] - x, r.centre[1] - y)) for r in f.members if r.hall == hall)
+        out[hall] = {"x": round(x, 2), "y": round(y, 2), "up": HEART_UP, "range": round(far + HEART_PAST, 1), "veils": veils(f, xs[::2], ys[::2])}
+    return out
+
+
+def veils(f, xs, ys):
+    """Lines inside a vast hollow, past its rooms, for its mist: contours of the depth, so that they follow the cave and never leave it."""
+    X, Y = np.meshgrid(xs, ys)
+    F = f(X, Y)
+    runs = []
+    for deep in VEIL_DEPTHS:
+        for loop in outline.outline(xs, ys, F + deep):
+            line = outline.smooth(outline.resample(np.asarray(loop), VEIL_STEP), 8)
+            keep = np.ones(len(line), bool)
+            for r in f.members:
+                (cx, cy), (hx, hy) = r.centre, r.half
+                keep &= (np.abs(line[:, 0] - cx) > hx + VEIL_CLEAR) | (np.abs(line[:, 1] - cy) > hy + VEIL_CLEAR)
+            if keep.all():
+                line, keep = np.vstack([line, line[:1]]), np.ones(len(line) + 1, bool)
+            elif keep.any():
+                turn = int(np.argmin(keep))
+                line, keep = np.roll(line, -turn, 0), np.roll(keep, -turn)
+            start = None
+            for i, kept in enumerate(list(keep) + [False]):
+                if kept and start is None:
+                    start = i
+                elif not kept and start is not None:
+                    if i - start >= VEIL_LEAST:
+                        px, py = line[start:i, 0], line[start:i, 1]
+                        lift = floor_field(f, px, py, f(px, py), SEED) - heights(f, px, py)[0]
+                        runs.append([[round(float(a), 2), round(float(b), 2), round(float(c), 2)] for a, b, c in zip(px, py, lift)])
+                    start = None
+    return runs
+
+
+def unseen_share(f, px, py):
+    total, part = np.zeros(px.shape), np.zeros(px.shape)
+    for r in f.members:
+        (cx, cy), (hx, hy) = r.centre, r.half
+        out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
+        w = 1.0 / (out * out + 1.0) ** 2
+        total += w
+        part += w * (1.0 if r.unseen else 0.0)
+    return part / total
+
+
+def quads(first, rows, n):
+    k = np.arange(n)
+    k2 = (k + 1) % n
+    out = []
+    for r in range(rows):
+        a, b = first + r * n + k, first + r * n + k2
+        c, d = a + n, b + n
+        out.append(np.stack([a, b, c, b, d, c], axis=1).reshape(-1, 3))
+    return np.concatenate(out) if out else np.zeros((0, 3), int)
+
+
+def on_outline(f, v):
+    """Grid points past the wall's foot drawn back onto one line along it, so that the floor's edge follows the wall and shows no steps of the grid."""
+    v = v.copy()
+    for _ in range(3):
+        px, py = v[:, 0], -v[:, 2]
+        d = f(px, py)
+        out = d > FLOOR_EDGE
+        if not out.any():
+            break
+        e = 0.05
+        x, y = px[out], py[out]
+        gx = (f(x + e, y) - f(x - e, y)) / (2 * e)
+        gy = (f(x, y + e) - f(x, y - e)) / (2 * e)
+        size = np.maximum(np.hypot(gx, gy), 1e-6)
+        v[out, 0] = x - gx / size * (d[out] - FLOOR_EDGE)
+        v[out, 2] = -(y - gy / size * (d[out] - FLOOR_EDGE))
+    return v
+
+
+def shelf(px, py, h):
+    """How far a natural wall's ledge stands out at a height, -1 to 1: beds of rock that wander, thin out and tilt along the wall."""
+    tilt = 1.6 * value_noise(px / 8.0 + 1.3, py / 8.0) + 0.5 * value_noise(px / 2.6, py / 2.6 + 7.7)
+    wave = np.sin((h + tilt) * 2.0 * np.pi / SHELF_HEIGHT)
+    return np.sign(wave) * np.abs(wave) ** 0.6 * (0.45 + 1.1 * value_noise(px / 6.1 - 2.0, py / 6.1 + 5.0))
+
+
+def by_void(f, px, py):
+    """1 at an open shaft's edge (rooms.Place.open_over(): the column under a void), falling to 0 at VOID_NEAR units from it."""
+    rects = f.place.open_over(f.storey)
+    if not rects:
+        return np.zeros(px.shape)
+    near = np.full(px.shape, 1e9)
+    for x0, y0, x1, y1 in rects:
+        near = np.minimum(near, np.abs(fields.outline_rect(px, py, x0, y0, x1, y1)))
+    return np.clip(1.0 - near / VOID_NEAR, 0.0, 1.0)
+
+
+def open_at(f, px, py):
+    """Which outline points lie on a side a way crosses into a built room (fields.openings()): the shell's wall is left out between two of
+    them, the built room's own door and kit walls standing there."""
+    lines = getattr(f, "openings", [])
+    return f.near_lines(px, py, lines) < OPEN_NEAR if lines else np.zeros(np.shape(px), bool)
+
+
+def upright_at(f, px, py):
+    """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning into the way."""
+    lines = getattr(f, "way_ends", [])
+    return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def upright_by_opening(f, px, py):
+    """1 on a side a way crosses into a built room (fields.openings()), falling to 0 at END_NEAR from it: the wall's cut end there stands
+    upright on the side, where the jamb (jambs()) goes on from it; leaning back into the cave it left the void showing between the two
+    (MAPEDIT.1218: black holes either side of the way into the Hewn Halls 109770)."""
+    lines = getattr(f, "openings", [])
+    return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def rim_off_built(f, px, py, nx, ny, width):
+    """`width` of the rim out from the wall's top, narrowed so that its outer edge stays out of a built room of the storey (in_built()):
+    whole triangles left out there (off_built()) left it jagged over the side, the void showing through its teeth."""
+    if not f.built:
+        return width
+    out = width.copy()
+    for share in (1.0, 0.75, 0.5, 0.25, 0.0):
+        inside = in_built(f, px + nx * out, py + ny * out)
+        if not inside.any():
+            break
+        out = np.where(inside, width * share, out)
+    return out
+
+
+def rim_unfolded(px, py, nx, ny, width):
+    """`width` of the rim narrowed where its outer edge would run back on itself: round a sharp corner of the rock the normals of two points
+    side by side cross within the rim's width, the quad between them folds over and a hole opens to the floor beside the wall's top."""
+    out = width.copy()
+    for share in (0.75, 0.5, 0.25, 0.0):
+        ox, oy = px + nx * out, py + ny * out
+        ahead = ((np.roll(ox, -1) - ox) * (np.roll(px, -1) - px) + (np.roll(oy, -1) - oy) * (np.roll(py, -1) - py)) <= 0.0
+        if not ahead.any():
+            break
+        both = ahead | np.roll(ahead, 1)
+        out = np.where(both, np.minimum(out, width * share), out)
+    return out
+
+
+def rim_in_rock(f, px, py, nx, ny, width):
+    """`width` of the rim out from the wall's top, narrowed so that its outer edge stays on the rock (rock_edge() under EDGE_OUT): past the
+    rock's edge it stood out into the void beside the cap's own edge."""
+    out = width.copy()
+    for share in (0.75, 0.5, 0.25, 0.0):
+        past = rock_edge(f, px + nx * out, py + ny * out) > EDGE_OUT
+        if not past.any():
+            break
+        out = np.where(past, width * share, out)
+    return out
+
+
+def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
+    """(the rock's cap height, the massif, the floor, the ceiling) at plan points: the cap's own surface, read the same by the cap (build())
+    and the jambs that rise to it."""
+    if floor is None:
+        floor, CE = heights(f, X, Y)
+    M = massif(f, X, Y)
+    M = np.minimum(M, CF + RIM + MASSIF_GROW) if any(r.reach for r in f.members) else M     # the rock runs on round a vast hollow
+    top = np.minimum(floor + f.place.top, CE) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
+    edge = np.clip((M + EDGE_IN) / (EDGE_IN + EDGE_OUT), 0.0, 1.0)      # the rock's outer edge rolls down to below the floor
+    return top + (floor - SINK - top) * edge * edge * (3 - 2 * edge), M, floor, CE
+
+
+def rock_edge(f, X, Y):
+    """The massif as rock_top() reads it (negative inside): the rock ends at EDGE_OUT, its cap rolled down to its foot there."""
+    M = massif(f, X, Y)
+    return np.minimum(M, f(X, Y) + RIM + MASSIF_GROW) if any(r.reach for r in f.members) else M
+
+
+CAP_IN = 0.4         # units out from the wall's line (the field) where the cap begins, over the rim
+
+
+def onto_line(read, level, px, py, out_is_above):
+    """Plan points on the wrong side of the line `read`(x, y) = `level` drawn back onto it along its gradient, so that an edge of the cap
+    follows the line, not the steps of its grid (FIX.655: cells kept whole or not at all left the outer rim saw-toothed against the void
+    and the inner edge stepped over the rim). `out_is_above`: the wrong side is where `read` is over `level`."""
+    px, py = px.copy(), py.copy()
+    sign = 1.0 if out_is_above else -1.0
+    for _ in range(4):
+        d = (read(px, py) - level) * sign
+        out = d > 1e-3
+        if not out.any():
+            break
+        e = 0.05
+        x, y = px[out], py[out]
+        gx = (read(x + e, y) - read(x - e, y)) / (2 * e) * sign
+        gy = (read(x, y + e) - read(x, y - e)) / (2 * e) * sign
+        size = np.maximum(np.hypot(gx, gy), 0.3)
+        step = np.minimum(d[out] / size, GRID * 1.5)
+        px[out] = x - gx / size * step
+        py[out] = y - gy / size * step
+    return px, py
+
+
+def cap_mesh(f, CX, CY, CF, seed, floor, CE):
+    """(points, triangles) of the rock's cap: its own surface (rock_top()) from CAP_IN out from the wall's line to the rock's edge
+    (rock_edge() = EDGE_OUT), not over a built room. Both edges follow their lines (onto_line()): a cell with a corner between them is
+    kept, its corners past either line drawn back onto it."""
+    _top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
+    top = _top
+    inside = (M < EDGE_OUT) & (CF > CAP_IN)
+    some = inside[:-1, :-1] | inside[1:, :-1] | inside[:-1, 1:] | inside[1:, 1:]
+    near = (M < EDGE_OUT + GRID * 1.5) & (CF > CAP_IN - GRID * 1.5) & ~in_built(f, CX, CY)
+    v, tri = grid_mesh(CX, CY, top, near, True, some)
+    if not len(tri):
+        return v, tri
+    px, py = v[:, 0].copy(), -v[:, 2]
+    moved = np.zeros(len(px), bool)
+    past = rock_edge(f, px, py) > EDGE_OUT
+    if past.any():
+        px[past], py[past] = onto_line(lambda x, y: rock_edge(f, x, y), EDGE_OUT, px[past], py[past], True)
+        moved |= past
+    short = f(px, py) < CAP_IN
+    if short.any():
+        px[short], py[short] = onto_line(f, CAP_IN, px[short], py[short], False)
+        moved |= short
+    if moved.any():
+        v = v.copy()
+        v[moved, 0], v[moved, 2] = px[moved], -py[moved]
+        v[moved, 1] = rock_top(f, px[moved], py[moved], f(px[moved], py[moved]), seed)[0]
+    return v, tri
+
+
+def jamb_runs(f, side, step, wall=None, ways=()):
+    """([(a, b)] the stretches (distances along `side` from its start) where the shell stands its jamb, [(a, b)] the way's hollows it leaves
+    open): the whole side but the hollows its ways cross (`ways`, fields.crossings(); none, the whole side: rock behind a ruined kit). The
+    hollow is where the field is open on the side; a hollow no way crosses is rock too (cut only by the way's opening). A run's end that meets
+    the way's hollow goes on as far as the wall's cut end reaches along the side (`wall`: plan points of the wall band, [(x, y)]; the outline's
+    corner there is smoothed and resampled, and its bumps stand out, so the wall's end is not where the field's rock ends), and JAMB_LAP past
+    that, so that no sight line from the room passes between the two to the wall's back. A side whose ways cross no hollow keeps its
+    hollows open as the field has them."""
+    x0, y0, x1, y1 = side
+    length = float(np.hypot(x1 - x0, y1 - y0))
+    if not ways:
+        return [(0.0, length)], []
+    ux, uy = (x1 - x0) / max(length, 1e-9), (y1 - y0) / max(length, 1e-9)
+    t = np.arange(0.0, length + 1e-9, JAMB_STEP)
+    rock = f(x0 + ux * t + step[0] * JAMB_OFF * 2, y0 + uy * t + step[1] * JAMB_OFF * 2) > 0.0
+    holes, start = [], None
+    for i, solid in enumerate(list(rock) + [True]):
+        if not solid and start is None:
+            start = i
+        elif solid and start is not None:
+            holes.append((start, i))
+            start = None
+    crossed = [(i, j) for i, j in holes if any(t[i] - WAY_AT <= w <= t[j - 1] + WAY_AT for w in ways)]
+    kept = crossed or holes
+    rock = np.ones(len(t), bool)
+    for i, j in kept:
+        rock[i:j] = False
+    along = deep = np.zeros(0)
+    if wall is not None and len(wall):
+        along = (wall[:, 0] - x0) * ux + (wall[:, 1] - y0) * uy
+        deep = (wall[:, 0] - x0) * step[0] + (wall[:, 1] - y0) * step[1]
+    near = (deep > -0.1) & (deep < END_NEAR + OPEN_NEAR)
+
+    def reach(edge, sign):        # how far the wall's points by the side go past `edge`, towards the hollow (sign +1 on, -1 back)
+        past = (along - edge) * sign
+        mine = near & (past > -OPEN_NEAR) & (past < WALL_REACH)
+        return max(0.0, float(past[mine].max())) if mine.any() else 0.0
+
+    runs, start = [], None
+    for i, solid in enumerate(list(rock) + [False]):
+        if solid and start is None:
+            start = i
+        elif not solid and start is not None:
+            a, b = float(t[start]), float(t[i - 1])
+            if start > 0:
+                a -= reach(a, -1.0) + JAMB_LAP
+            if i < len(rock):
+                b += reach(b, 1.0) + JAMB_LAP
+            runs.append((max(0.0, a), min(length, b)))
+            start = None
+    gaps, at = [], 0.0
+    for a, b in runs:
+        if a > at + 1e-3:
+            gaps.append((at, a))
+        at = max(at, b)
+    if at < length - 1e-3:
+        gaps.append((at, length))
+    return runs, gaps
+
+
+def jambs(f, seed=SEED, wall=None):
+    """((points, triangles) up to the rock's cap, (points, triangles) over it): the rock's flat face along each side a way crosses from the
+    shell into a built room whose kit does not wall it (fields.closing_rows(), hidden ways too) and behind a ruined kit's gaps
+    (rooms.closing_sides()), facing the built room. The built room draws no side there (the way's edge is the shell's gap in the cave's frame),
+    so without it the room looked into the void (MAPEDIT.1218, the Hewn Halls 109770; MAPEDIT.1294, the Shattered Forge 119144 over its
+    jambs). It stands over the whole side (jamb_runs()), from under the lower of the two floors up to the built room's ceiling
+    (BUILT_CEILING, never under the rock's cap), and over the way's hollow from the cave's roof up to the same: a lintel. What stands over
+    the rock's cap is seen only from inside, with the ceilings (walls_high): the map view keeps the low rock top, so no flap stands over it
+    from above."""
+    low, high = ([], [], 0), ([], [], 0)
+
+    def strip(part, px, py, bottom, top, step):
+        vs, ts, at = part
+        n = len(px)
+        rows = [np.stack([px, bottom + (top - bottom) * r / LOW_ROWS, -py], axis=1) for r in range(LOW_ROWS + 1)]
+        tri = open_quads(at, LOW_ROWS, n)
+        v = np.concatenate(rows)
+        front = -np.cross(v[tri[0, 1] - at] - v[tri[0, 0] - at], v[tri[0, 2] - at] - v[tri[0, 0] - at])
+        if front[0] * -step[0] + front[2] * step[1] < 0:      # its front to the built room: (-dx, -dy) in plan, z = -y
+            tri = tri[:, ::-1]
+        vs.append(v)
+        ts.append(tri)
+        return vs, ts, at + len(v)
+
+    def columns(side, a, b, step):
+        x0, y0, x1, y1 = side
+        length = float(np.hypot(x1 - x0, y1 - y0))
+        t = np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
+        return x0 + (x1 - x0) * t / length + step[0] * JAMB_OFF, y0 + (y1 - y0) * t / length + step[1] * JAMB_OFF
+
+    for step, side, built, ways in fields.closing_rows(f.place, f.storey):
+        runs, gaps = jamb_runs(f, side, step, wall, ways)
+        for a, b in runs:
+            if b - a < 1e-3:
+                continue
+            px, py = columns(side, a, b, step)
+            top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
+            fl = np.minimum(water_bed(f, px, py, fl), built.floor)
+            low = strip(low, px, py, fl - SINK, top + JAMB_OVER, step)
+            over = np.maximum(built.floor + BUILT_CEILING, top + JAMB_OVER)
+            if (over > top + JAMB_OVER + 1e-3).any():
+                high = strip(high, px, py, top, over, step)
+        for a, b in gaps:
+            if b - a < 1e-3:
+                continue
+            px, py = columns(side, a, b, step)
+            F = f(px, py)
+            _fl, ce = heights(f, px, py)
+            roof = roof_field(px, py, F, ce, f.blended(px, py, "soft"), seed) - LINTEL_LAP
+            over = built.floor + BUILT_CEILING
+            if (over > roof).any():
+                high = strip(high, px, py, np.minimum(roof, over), over, step)
+    empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
+    return tuple((np.concatenate(vs), np.concatenate(ts)) if vs else empty for vs, ts, _at in (low, high))
+
+
+def open_quads(first, rows, n):
+    """quads() of a strip that does not close on itself: no quad from its last column back to its first."""
+    tri = quads(first, rows, n)
+    k = (tri - first) % n
+    return tri[~((k == n - 1).any(axis=1) & (k == 0).any(axis=1))]
+
+
+def without_open(tri, first, n, gap):
+    """A loop's band triangles without those between two of its points on an opening (a triangle of a band touches points k and k + 1)."""
+    if not gap.any() or not len(tri):
+        return tri
+    return tri[~gap[(tri - first) % n].all(axis=1)]
+
+
+def off_built_push(f, px, py, nx, ny, push):
+    """`push` held so that no wall point stands inside a built room of the storey (its kit walls and floor stay there): a bump of the rock
+    pushed back to the outline, which keeps out of the room (fields: a built room is rock last)."""
+    if not f.built:
+        return push
+    inside = in_built(f, px - nx * push, py - ny * push)
+    push = np.where(inside, np.maximum(push, 0.0), push)
+    inside = in_built(f, px - nx * push, py - ny * push)
+    return np.where(inside, 0.0, push)
+
+
+def walls(f, loops, seed):
+    """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap). No wall stands
+    across a way leaving the shell: along a built room's side it crosses the band is left out (open_at()) and its cut ends stand upright
+    on the side (upright_by_opening(), the jamb going on from there), at a way out's flat end it stands upright (upright_at()); and no
+    wall point stands inside a built room (off_built_push()), nor its rim (rim_off_built())."""
+    low_v, low_i, high_v, high_i, rim_v, rim_i = [], [], [], [], [], []
+    low_n = high_n = rim_n = 0
+    for lp in loops:
+        px, py = lp[:, 0], lp[:, 1]
+        e = 0.05
+        gx = (f(px + e, py) - f(px - e, py)) / (2 * e)
+        gy = (f(px, py + e) - f(px, py - e)) / (2 * e)
+        size = np.maximum(np.hypot(gx, gy), 1e-6)
+        nx, ny = gx / size, gy / size
+        tx, ty = np.roll(px, -1) - np.roll(px, 1), np.roll(py, -1) - np.roll(py, 1)
+        if float(np.sum(tx * -ny + ty * nx)) < 0:      # the cave on the loop's left: one winding faces in
+            px, py, nx, ny = px[::-1], py[::-1], nx[::-1], ny[::-1]
+        fl, ce = heights(f, px, py)
+        # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
+        # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
+        top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
+        fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot
+        top = np.maximum(top, fl - SINK + 0.05)
+        natural = f.blended(px, py, "soft")
+        rough = f.blended(px, py, "fine") / fields.FINISHES["natural"].fine
+        n = len(px)
+        tall = ce - fl
+        kept = 1.0 - by_void(f, px, py)      # on the side of an open shaft the rock stops upright at the ledge's edge: no lean, no rim over it
+        kept = kept * (1.0 - upright_at(f, px, py))
+        rim_kept = kept.copy()               # at a side into a built room the cut wall stands upright, its rim still covering the rock's top
+        kept = kept * (1.0 - upright_by_opening(f, px, py))
+        gap = open_at(f, px, py)
+
+        def row(h):
+            t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
+            lean = natural * (0.7 * (1 - t) ** 3 + 1.9 * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
+            lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
+            bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
+                + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
+            push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t))) * kept
+            push = off_built_push(f, px, py, nx, ny, push)
+            return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
+
+        low = [row((fl - SINK) + (top - fl + SINK) * r / LOW_ROWS) for r in range(LOW_ROWS + 1)]
+        low_v.append(np.concatenate(low))
+        low_i.append(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap))
+        low_n += (LOW_ROWS + 1) * n
+        rows = int(np.ceil(float(np.max(ce - top)) / HIGH_STEP))
+        if rows > 0:
+            high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
+            high_v.append(np.concatenate(high))
+            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap))
+            high_n += (rows + 1) * n
+        wide = rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, RIM * rim_kept)))
+        ox, oy = px + nx * wide, py + ny * wide
+        out = np.stack([ox, np.minimum(top + 0.2, rock_top(f, ox, oy, f(ox, oy), seed)[0]), -oy], axis=1)
+        rim_v.append(np.concatenate([low[-1], out]))
+        rim_i.append(without_open(quads(rim_n, 1, n), rim_n, n, gap))
+        rim_n += 2 * n
+    empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
+    if not low_v:
+        return empty, empty, empty
+    return (np.concatenate(low_v), np.concatenate(low_i)), \
+        ((np.concatenate(high_v), np.concatenate(high_i)) if high_v else empty), (np.concatenate(rim_v), np.concatenate(rim_i))
+
+
+def open_voids(parts, rects):
+    """`parts` with every triangle whose middle lies in one of `rects` (plan units) left out: a shaft under a void stays open."""
+    if not rects:
+        return parts
+    out = {}
+    for name, (v, n, tri) in parts.items():
+        mid = v[tri].mean(axis=1)
+        px, py = mid[:, 0], -mid[:, 2]
+        inside = np.zeros(len(tri), bool)
+        for x0, y0, x1, y1 in rects:
+            inside |= (px > x0) & (px < x1) & (py > y0) & (py < y1)
+        if (~inside).any():
+            out[name] = (v, n, tri[~inside])
+    return out
+
+
+def build(f, seed=SEED):
+    """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark. Under the rock: bed."""
+    xs, ys = f.grid()
+    X, Y = np.meshgrid(xs, ys)
+    F = f(X, Y)
+    if getattr(f, "window", None) is not None:     # a window's grid (a hidden way's patch): its outline closes along the border, cropped off after
+        F[[0, -1], :] = np.maximum(F[[0, -1], :], 1.0)
+        F[:, [0, -1]] = np.maximum(F[:, [0, -1]], 1.0)
+    loops = [f.soften(outline.resample(l, 1.0)) for l in outline.outline(xs, ys, F)]
+    wall, high, rim = walls(f, loops, seed)
+    rim = off_built(f, rim)
+    used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
+    (jv, jt), (hv, ht) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
+    if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
+        wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
+    if len(ht):
+        high = (np.concatenate([high[0], hv]), np.concatenate([high[1], ht + len(high[0])]))
+    cx = np.arange(xs[0], xs[-1] + GRID, GRID)
+    cy = np.arange(ys[0], ys[-1] + GRID, GRID)
+    CX, CY = np.meshgrid(cx, cy)
+    CF = f(CX, CY)
+    floor, CE = heights(f, CX, CY)
+    soft = f.blended(CX, CY, "soft")
+    roof = roof_field(CX, CY, CF, CE, soft, seed)
+    ground = grid_mesh(CX, CY, floor_field(f, CX, CY, CF, seed), (CF < 0.9) & ~keeps_own_floor(f, CX, CY), True)
+    ground = (on_outline(f, ground[0]), ground[1])
+    share = unseen_share(f, CX, CY)      # by cell, so that every cell is either rock or darkness and no gap runs between the two
+    dark = (share[:-1, :-1] + share[1:, :-1] + share[:-1, 1:] + share[1:, 1:]) / 4 > 0.5
+    ceiling = grid_mesh(CX, CY, roof, CF < 0.8, False, ~dark)
+    sheet = grid_mesh(CX, CY, roof, CF < 0.8, False, dark)
+    _top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
+    built = in_built(f, CX, CY)
+    cap = cap_mesh(f, CX, CY, CF, seed, floor, CE)
+    # Under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat and dark.
+    # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
+    bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
+                    ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
+    parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
+    parts = {name: under_built_above(f, part) for name, part in parts.items()}
+    return {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
+
+
+def under_built_above(f, part):
+    """(points, triangles) of a mesh part without what reaches into a built room of a storey above: a tall wall curving in over it, a ceiling
+    blended past its side (the Last Bridge Fortress's Granite Chamber 5595 over the tunnels two storeys down, the user, 2026-11-25)."""
+    v, tri = part
+    above = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
+    if not len(tri) or not above:
+        return part
+    mid = v[tri].mean(axis=1)                    # a point is (x, height, -y)
+    px, h, py = mid[:, 0], mid[:, 1], -mid[:, 2]
+    into = np.zeros(len(tri), bool)
+    for o in above:
+        (cx, cy), (hx, hy) = o.centre, o.half
+        into |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy) & (h > (o.storey - f.storey) * LEVEL - 0.3)
+    return v, tri[~into]

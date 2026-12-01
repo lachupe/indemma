@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large rough leather hat, dull green, with a wide brim sloping down at the front and turned up at the back, sewn from patched pieces, with a dark brown cloth band around the base of the crown. Side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull green",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the green colour belongs to the leather or to the band."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "green hat",
+    "keywords": [
+     "hat",
+     "green"
+    ],
+    "names": [
+     "a green hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat sewn from rough pieces of leather. Its wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown, and the hat is sturdy and new.",
+   "material": [
+    "leather",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95ae0fd9ad62",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brim's shape, the rough leather pieces and the cloth hat band."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green hat"
+ }
+}

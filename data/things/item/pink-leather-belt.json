@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain strap of cured leather laid flat, dusty pink, a simple dull iron buckle at one end, slender and plain, top view, plain light background.",
+   "category": "clothing",
+   "colours": [
+    "dusty pink",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven woman (elf)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "pink leather belt",
+    "keywords": [
+     "belt",
+     "pink",
+     "leather"
+    ],
+    "names": [
+     "a pink leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fairly long, plain strap of cured leather. A simple iron buckle is fixed at one end. There is no other decoration.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d40edf18b9b0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long piece of cured leather with an iron buckle at one end. An elven woman carries it, so it is kept slender and plain."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink leather belt"
+ }
+}

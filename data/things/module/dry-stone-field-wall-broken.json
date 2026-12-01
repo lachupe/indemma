@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of ruined dry-stone field wall, 4 m long, 1.2 m tall and 0.6 m thick, the ends and bottom cut flat. Rough grey fieldstones of mixed sizes laid dry without mortar in uneven courses, the wall standing to its full height at the left end, tumbling down over the middle 1.5 m to a low scatter of loose stones 0.4 m high, the right end standing again at half height, a few stones fallen at the foot on both sides, grass and moss on the stones, a few small weeds on top. No gate, no timber. The wall is a module of a kit: both ends cut straight and square, the same thickness and the same profile at both ends so runs butt end to end, the back a flat plane; it stands on one flat base 0.6 m deep. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "field and farm boundaries where the words say fallen or ruined (the farm rooms of Dunland, the Shire edge and Old East Road: 824 farm-like outdoor rooms carry a ruin or abandon word): 12182, 14316, 117225",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 6000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the dry-stone field wall run (urgent-dry-stone-field-wall-run, module 4 m, 1.2 m high). Checked 2026-11-19: the ruined run (2.5 m, dressed blocks) is not a field wall; a breach with loose stone is new."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:dry-stone-field-wall-broken",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-006-dry-stone-field-wall-broken",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34b-076a-706e-99c8-f74d05d2fc5f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3292744,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Dry_Stone_Field_Wall_Broken.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-006-dry-stone-field-wall-broken",
+   "md5": "3918d6f15750da00afca4851321c127d",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: low dry-stone run with a breach and moss; 6,189 triangles; scaled to 4 m long (1.39 m high, the picture said 1.2)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/006-dry-stone-field-wall-broken",
+   "sha256": "fa88fc0eacd66364cdb40f0676091cbe5ea2eb5238fae5fc014ef8361f489ebf",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

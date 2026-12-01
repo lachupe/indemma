@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "the-zarboff-smial-6972820",
+ "space": "space:the-zarboff-smial",
+ "bundle_hash": "62d4ed4ad02b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The Zarboff Smial is a hobbit hole off a dusty road by the Brandywine: a door from the road opens into a large, neat, guarded foyer. North of it lies the big family living room with couches along the walls; a way down from the foyer leads to Master Zippo's untidy bedroom, a room dug below the hall.",
+ "kind": "smial",
+ "rooms": [
+  {
+   "key": "mume:7256890",
+   "name": "The Zarboff Smial",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The Zarboff Smial"
+  },
+  {
+   "key": "mume:5152600",
+   "name": "A Cozy Living Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Zarboff Smial"
+  },
+  {
+   "key": "mume:6501036",
+   "name": "Master Zippo's Bedroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:The Zarboff Smial"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6501036",
+   "exit": "up",
+   "to": "mume:7256890",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "terrain:INDOORS",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7256890",
+   "exit": "east",
+   "to": "Dusty Road",
+   "what": "the smial's front door onto the road"
+  }
+ ],
+ "doubts": [
+  "Only the name 'Smial' says this is a hole dug into the earth; the rooms speak of a foyer, couches and a bedroom and never of earth or a hill, and the road outside reads as flat river land, so check whether it should be drawn as a smial in a bank or as a built house (hewn vs built).",
+  "Nothing says how the way down from the foyer to Master Zippo's bedroom runs (stairs, ladder or a sloping passage) or how deep it goes; it is drawn as one storey straight under, and the drawing should keep the bedroom under the house.",
+  "MMapper's sheet draws the bedroom one cell south of the foyer on the same level, which is only the mapper's way of showing a down exit; no text gives it a side.",
+  "The living room's and the bedroom's settings rest only on their neighbour and the NO_SUNDEATH flag; neither room's own text says what is overhead."
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crushed lump of honeycomb lying flat, side view, plain background. Broken yellow wax cells mashed into a shapeless heap, smeared with sticky glossy amber honey.",
+   "category": "other",
+   "colours": [
+    "amber",
+    "dull yellow"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It seems this yellow comb of honey was violently crushed to a messy mixture of wax and honey.",
+    "identify": "food",
+    "key": "mashed honey-wax mixture",
+    "keywords": [
+     "honey",
+     "wax",
+     "mashed",
+     "honey-wax",
+     "mixture"
+    ],
+    "names": [
+     "a mashed honey-wax mixture"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A crushed, shapeless lump of honeycomb. Broken waxy cells are smeared through with sticky amber honey. It is a messy, glistening heap.",
+   "material": [
+    "wax",
+    "honey"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e6a8c6e4af65",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "violently crushed to a messy mixture of wax and honey",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a yellow honeycomb crushed into a mess of wax and honey. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mashed-honey-wax-mixture",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mashed honey-wax mixture"
+ }
+}

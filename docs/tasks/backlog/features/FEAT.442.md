@@ -1,0 +1,82 @@
+---
+id: "FEAT.442"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.442 — Newcomer guide: an illustrated wizard during the first shader compile, with a few settings, reachable later from the menu
+## Goal and scope
+
+The user, 2026-11-30: a wizard for new users that runs while the first start compiles its shaders (minutes on some
+GPUs, FEAT.422), or at any other time from the menu. A set of illustrated pages explaining what the game can do and how
+things work, some of them offering a setting to change. The project is Indemma (ADR 0192).
+
+The user's outline:
+1. What this software is.
+2. How it connects to the game, and the options: the built-in core (proxy), a separate MMapper (the special one), a
+   link to the repository. The built-in client. The optional link with a classic MUME client.
+3. Basics:
+   - the main view and its main controls; mouse, WASD and the numpad;
+   - left and right click on mobs: examine and options;
+   - the 3 camera modes, what is special about each and their controls (Escape, mouse);
+   - room info: detailed info, showing and hiding the description;
+   - the Log and the Transcript; entering commands; gagging;
+   - panels: auto-resize and resizing them; the minimap (big, small) and the tools around it;
+   - the slots and the quick panel; the avatar and the status bar beside it; the status panel;
+   - the dialogs: shop, guild and the others;
+   - inventory: drag and drop, the ground, the room; looting from the ground, corpses and chests;
+   - door handling;
+   - important shortcuts (group tell, reply, ...); setting a variable.
+4. Settings.
+
+Owned paths: a new src/runtime/hud/guide/ (the wizard), its illustrations (in the release store, ADR 0193), the start screen's warm-up (FEAT.422) and the menu.
+
+## Acceptance
+
+- **First start: a wizard.** It opens on its own while the game loads (shaders, drivers) and does not wait on them.
+  The player goes through every page in order. The LAST page is the Data collection consent (the capture question),
+  answered once; it moves here from the game start (FIX.730) and from the launcher's first-install questions (FEAT.424).
+  The warm-up ending never loses the player's page.
+- **Later starts: a slide show.** While the game and the drivers load, the pages rotate on their own. There is no
+  consent page and no setting to answer.
+- The pages also open from the menu at any time.
+- **Each page:** a headline; one illustration with arrows pointing at the feature; a footer note describing it; at most
+  one setting, where the page offers one. The settings are the
+  game's own (the same command and binding system: every key, click or button is a command).
+- The pages follow the project's look (muted, Tolkien-like; restrained screen text).
+
+## Validation
+
+A first start from a fresh user folder of a release build (the guide opens and the warm-up goes on behind it); each
+page's illustration still true to the game's current UI.
+
+## Decisions and evidence
+
+- 2026-11-30, the user: "Each of the slides should come with an illustration. Not exactly a screenshot, but an
+  illustration based on game design." So every page has a drawn illustration in the game's own design (its look,
+  panels and models), made for the page, not a raw capture.
+- Open, for the user: which settings appear in the guide; whether the guide replaces or joins the launcher's
+  first-install questions (FEAT.424: the renderer and preset, the Data collection question once per install); (answered below: the illustrations).
+- 2026-11-30, the user: "And arrows pointing at the feature and headline and footer note describing it. The whole
+  thing is a wizard. First time you have to come through all pages and at the end the consent for capture comes. After
+  that it's just a rotating slide show while the game is loading and drivers are loading." So the Data collection
+  question is answered at the end of the first-start wizard. That replaces the launcher as its place (FEAT.424 drops
+  it; FIX.730's rule stays: the start never waits on it).
+- 2026-11-30, the user: "I'd like the illustrations to be a bit goofy, drawn by you or chatgpt based on the
+  screenshots, but very very recognizable." So each illustration starts from a real screenshot of the feature. It is
+  redrawn in a light, slightly goofy drawn style (by Claude, or by ChatGPT in the user's bulk image batches), and must
+  stay very recognizable: the same panels, layout and controls, so a player finds the feature at once. This style is
+  for the guide's illustrations only; the game's own look stays muted and Tolkien-like.
+
+## Handoff / resume
+
+Updated: 2026-11-30 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: the user's answers to the open questions; then a page list with one picture each
+Blockers / unverified: FEAT.422 (the warm-up progress) for the timing

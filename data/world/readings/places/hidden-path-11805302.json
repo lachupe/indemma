@@ -1,0 +1,69 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-path-11805302",
+ "space": "space:hidden-path",
+ "bundle_hash": "024a0d4c2aab",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A secret way off the worn trail into a hidden mountain vale. Past a hidden levee one follows a narrow rock path west through the mountains into a small vale ringed by ridges, full of old ruined huts, with a well-built oak cabin for the vale's leaders on its west side and a stone auditorium in a niche to the south.",
+ "kind": "hidden vale",
+ "rooms": [
+  {
+   "key": "mume:16221789",
+   "name": "Hidden Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leads west through the\nmountains"
+  },
+  {
+   "key": "mume:9215830",
+   "name": "Mountain Vale",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "High ridges and peaks surround this small vale"
+  },
+  {
+   "key": "mume:51863",
+   "name": "Oak Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cabin seems to be the living quarters"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The\npath widens to the east and opens up",
+   "a small path leads off east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16221789",
+   "exit": "east",
+   "to": "Bend in the Worn Trail",
+   "what": "a hidden gap behind the levee by the trail"
+  },
+  {
+   "room": "mume:9215830",
+   "exit": "south",
+   "to": "Stone Auditorium",
+   "what": "the vale floor running into the auditorium's niche in the ridge"
+  }
+ ],
+ "doubts": [
+  "No room carries a sun flag, so the open sky over the path and the vale comes from their words only; a second look should confirm the Hidden Path is open above and not a cleft (ravine) between rock walls.",
+  "The found layer calls this place a hut, but it is a hidden mountain vale with one cabin in it; the drawing should treat the vale as open ground with the Oak Cabin as a building on its west side.",
+  "The path's text says it widens to the east into the vale while the exits put the vale west of the path; the drawing should follow the exits and check whether the text's east is a slip.",
+  "The path runs through the mountains from a floodplain trail but no text gives a climb; whether the vale lies higher than the trail is left open.",
+  "The Stone Auditorium beyond the south exit is a CAVERN under rock but described as a niche with a platform for crowds; a second look should check whether it belongs with this vale rather than in a separate place."
+ ]
+}

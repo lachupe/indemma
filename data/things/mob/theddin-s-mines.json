@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "guess",
+   "brief": "A mid-sized cave spider with a lean grey-black body, long jointed legs and pale spinnerets, side view, plain background, low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "cast"
+   ],
+   "colours": [
+    "ash grey",
+    "black",
+    "dusty white web"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "This entry is a zone rather than a mob, and may not need a model at all."
+   ],
+   "fit": "new",
+   "height_m": 0.6,
+   "input": {
+    "key": "theddin's mines",
+    "names": [
+     "Theddin's Mines"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Steel-shafted mattock, metal wall shield, amethyst, some gold.",
+     "location": "From BM secretary 2w max s, wait till Theddin comes and say him “explore” after long conversation; then go down. Though, dwarves will not allow evil-aligner to enter, but there is another entrance (heavydoor) from outside BM - decent str needed to open it though.",
+     "strategy": "Zone is mudlled; at each repop the exits from all 100 rooms randomly change. But it is not true random: you will never be blocked in some rooms after repop because between each two rooms in these mines after each repop always is one way, and one only (exception - spiders' lair with secret exit). Spiders pop in their lair, and a while later they start to move randomly in the maze. They are about level 16, so they don't hit too hard and have an average amount of hps. Main danger of these spiders is that they can trap you in their web! This does not happen instantly, though. First you will get a message that the spiders start producing the web (it is not dangerous). Then you will see the second"
+    }
+   },
+   "look": "The entry is the mines zone, not a creature. The creatures that roam it are mid-sized cave spiders that spin webs to trap intruders. Draw a grey-black cave spider with a lean body, long legs and spinnerets.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ac5ad102f1a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki entry is for the zone itself. Its only roaming creatures are the web-casting spiders, so these are drawn, and Tripo is used because the web attack is a signature move."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:theddin-s-mines",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "theddin's mines"
+ }
+}

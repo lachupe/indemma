@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rough untrimmed wolf hide cloak laid flat, fur side up, plain background. Coarse dark grey-brown fur, matted and tangled with clumps of soil and dark dried-blood stains. Ragged uneven edges and the shapes of the legs still visible. Stiff toughened hide.",
+   "category": "cloak",
+   "colours": [
+    "dark grey-brown",
+    "earth brown",
+    "dried-blood brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Consider calls it flawless and new, but the text describes a foul, matted hide."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "seven pounds"
+    },
+    "description": "This toughened hide still has some of the former creature's muscle attached to it, and it still reeks of death and decay. The fur is matted and tangled with soil and blood.",
+    "identify": "clothing",
+    "key": "warg fur",
+    "keywords": [
+     "fur",
+     "warg",
+     "wargfur"
+    ],
+    "names": [
+     "a warg fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 319
+   },
+   "kit": "",
+   "look": "A rough, untrimmed hide of a great wolf, thrown over the shoulders with the fur outward. The hide is stiff and toughened, with scraps of dried flesh still clinging inside. The coarse fur is matted and tangled with dirt and dark dried blood.",
+   "material": [
+    "fur",
+    "hide"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6f2fa1906f65",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fur is matted and tangled with soil and blood",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.0,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a stiff warg hide with flesh still attached, its fur matted with soil and blood. It is worn about the body like a cloak."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:warg-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "warg fur"
+ }
+}

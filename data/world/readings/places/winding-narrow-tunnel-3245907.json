@@ -1,0 +1,162 @@
+{
+ "prompt": "pr-1",
+ "place": "winding-narrow-tunnel-3245907",
+ "space": "space:winding-narrow-tunnel",
+ "bundle_hash": "63bb18c673d4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A muddy sinkhole under the Dense Woods north of Bree: from a door in the forest floor a tight, wet hole slides down northward, widens and pitches down again, and ends in a stony pit with a low ceiling. North of it opens a dripping natural cave of stalactites, with a filthy midden at its western back and a winding, narrow tunnel east and north to a spacious cavern where ruffians camp. High on the cavern's western wall a ledge behind roots, reached by climbing, leads to a narrow vertical crevice that also opens behind a hidden niche on the cavern floor.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:250664",
+   "name": "Narrow Sinkhole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A tight hole is slick with mud"
+  },
+  {
+   "key": "mume:9277374",
+   "name": "Widening Sinkhole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "giving the cavern a state of tumult"
+  },
+  {
+   "key": "mume:16519865",
+   "name": "Sinkhole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling cuts down low and muddy"
+  },
+  {
+   "key": "mume:5511307",
+   "name": "Rough, Natural Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Long stalactites hang down wet-orange"
+  },
+  {
+   "key": "mume:11682570",
+   "name": "Winding, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling is high as the tunnel"
+  },
+  {
+   "key": "mume:8720282",
+   "name": "Back of a Natural Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The back of this cave smells"
+  },
+  {
+   "key": "mume:12673401",
+   "name": "Winding, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "extend to a tall ceiling that has"
+  },
+  {
+   "key": "mume:8201947",
+   "name": "Spacious, Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this large, tall-ceilinged cavern"
+  },
+  {
+   "key": "mume:7387153",
+   "name": "Narrow, Vertical Crevice",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "to the top of a tall ceiling"
+  },
+  {
+   "key": "mume:16551215",
+   "name": "Ledge behind Some Roots",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "high upon the wall of a large cave"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9277374",
+   "exit": "south",
+   "to": "mume:250664",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The hole slides down and north"
+  },
+  {
+   "from": "mume:16519865",
+   "exit": "up",
+   "to": "mume:9277374",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slope up and south"
+  },
+  {
+   "from": "mume:8201947",
+   "exit": "up",
+   "to": "mume:16551215",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "high up, is a ledge"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "The hole slides down and north",
+   "pitches sharply down",
+   "slope up and south",
+   "high up, is a ledge"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:250664",
+   "exit": "up",
+   "to": "Dense Woods",
+   "what": "a door in a muddy hole in the forest floor, water dripping in"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws Widening Sinkhole west of Sinkhole, but the Sinkhole's text says its slope goes up and south; the drawing should follow the text (south), check in the game.",
+  "How far the two sinkhole descents drop is not given ('slides down', 'pitches sharply down'); each is set to a storey and the real depth should be checked.",
+  "The ledge's north exit into the Narrow, Vertical Crevice is a one-way climb with no way back; it probably reaches the hiding space 'some thirty feet up' in the crevice, while the crevice's south niche opens on the cavern floor, so the crevice spans the cavern's height and its level (set to the floor, -2) should be checked.",
+  "The winding tunnels are 'rough and pockmarked' and one has 'large blocks of stone' narrowing the path; read as natural from 'The ground is natural', but a second look could check whether any part was dug.",
+  "The Narrow Sinkhole has 'water coming in from a hole overhead' (the door up to the woods); NO_SUNDEATH keeps it under rock, and the drawing should show that hole as the only opening to the forest."
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single yellow flag iris plant uprooted and lying flat, side view, plain background. A thick knobbly brown root at one end, long narrow sword-shaped green leaves, and one slender stem with three large yellow iris flowers. Soft muted greens and yellow, a little dried mud on the root. Low-poly.",
+   "category": "other",
+   "colours": [
+    "muted green",
+    "golden yellow",
+    "earth brown"
+   ],
+   "condition": "new",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is a beautiful plant, with a long, slender stem, sword-shaped leaves and a small number of big, bright yellow flowers. It sprouts from a heavy rhizome.",
+    "identify": "plant",
+    "key": "swamp iris",
+    "keywords": [
+     "iris"
+    ],
+    "names": [
+     "a swamp iris"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A whole iris plant pulled up by the root. A heavy knobbly rhizome sits at the base, with long sword-shaped green leaves and one slender stem. The stem carries two or three large yellow flowers with drooping falls. The plant is fresh, with mud on the root.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "720e0092996a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long, slender stem, sword-shaped leaves and a small number of big, bright yellow flowers. It sprouts from a heavy rhizome",
+   "shown": "not shown",
+   "size_m": [
+    0.7,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The description gives the slender stem, sword-shaped leaves, big yellow flowers and heavy rhizome. As a herb it stays in the pack, but an inventory model is useful."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:swamp-iris",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "swamp iris"
+ }
+}

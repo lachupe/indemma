@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A small Mannish riverside hamlet of Eriador, five buildings as one compact group about 20 m wide and 14 m deep: four small rectangular farm buildings with grey fieldstone walls and low steep roofs of dark wooden shingles, each with one small plank door facing the same way, and a larger long byre-barn of stone and timber, a low drystone wall round a muddy yard between them, a hand-dug drainage channel on the river side, tall dry reeds along the edge, a woodpile and a small wooden landing at the water side. Old, plain and humble: moss on the shingles, weathered wood, no smoke, no people, no animals. No bright colours, no signs, no stone town houses, no mill. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Trail past a Small Farmhouse 11995 and the rooms east of it (MAPEDIT.392): a rectangular small farm building with stone walls and a wooden roof, a small wooden door; the outside look of the small village east of the trail",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits-b 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Small Mannish riverside hamlet of stone-walled, timber-roofed farm buildings (Greyflood)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:village-small-stone-riverside",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-b-village-small-stone-riverside",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b61f-7081-7621-9238-48bce3668cba",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2878300,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits-b/Village_Small_Stone_Riverside.glb",
+    "pack": "meshy-mapedits-b-batch-2026-11-07"
+   },
+   "job": "mapedits-b-village-small-stone-riverside",
+   "md5": "2da939aa79f8bc480a89864c8cdaee73",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; 22 m wide, water strip baked into the base; never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits-b",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/village-small-stone-riverside",
+   "sha256": "37897885657c9926022661cbe964056dd59f9a77711f8a8ab82c86763d70b23f",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

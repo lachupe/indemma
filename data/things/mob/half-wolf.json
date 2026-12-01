@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "implied",
+   "brief": "Wolf-dog half-breed, side view, plain background. Wolf-like body slightly stockier than a wild wolf, grizzled grey-brown fur, tan legs, plain dark leather collar, alert guarding stance. Natural muted colours, low-poly.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "follow"
+   ],
+   "colours": [
+    "grizzled grey-brown",
+    "tan",
+    "dark leather"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Who its master is, and how dog-like it looks, are unclear."
+   ],
+   "fit": "variant",
+   "height_m": 0.75,
+   "input": {
+    "key": "half wolf",
+    "names": [
+     "A half wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A half wolf is here, loyally protecting his master."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Old East Road",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A wolf-dog, half wolf and half hound, built shorter and broader than a wild wolf. It has a grizzled grey-brown coat and wears a plain leather collar, and it stands guard close at its master's side. Use the pack wolf, slightly stockier, with a collar.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0b358f9301f1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A half wolf is here, loyally protecting his master.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows it guarding a master, so it is half-tamed. The wolf body fits, with a collar added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:half-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "half wolf"
+ }
+}

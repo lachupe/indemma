@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy iron key lying flat in side view, large ring-shaped handle, thick straight shank, small sharp-cut wards on the bit, rough unpolished dark grey metal surface without rust, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The surface of the key is rough, with no sign of corrosion or any other type of damage. It is quite heavy, about five inches long with a large handle and small, sharp wards.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "rigid metal key",
+    "keywords": [
+     "key",
+     "metal",
+     "rigid"
+    ],
+    "names": [
+     "a rigid metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A heavy key about five inches long, with a large ring-shaped handle, a thick straight shank and small, sharp-cut wards at the bit. The iron surface is rough and unpolished but sound, with no rust.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cba6b5e8a9dd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about five inches long with a large handle and small, sharp wards",
+   "shown": "not shown",
+   "size_m": [
+    0.13,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a rough, heavy, uncorroded key about five inches long, with a large handle and small, sharp wards. Keys stay in the pack, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rigid-metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rigid metal key"
+ }
+}

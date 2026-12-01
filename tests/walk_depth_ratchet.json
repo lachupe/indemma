@@ -1,0 +1,4 @@
+{
+ "_what": "tests/test_walk_depth_ratchet.py: walked rooms (tools/walk_depth.py) whose middle or arrival spot stands over WADE_MOST under the shipped water. A ceiling that may only fall; python3 tests/test_walk_depth_ratchet.py --lower-ratchet. It rises only by the user's word.",
+ "rooms_over_wading_depth": 1
+}

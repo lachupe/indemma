@@ -1,0 +1,77 @@
+{
+	"name": "mapedit105-causeway",
+	"who": "the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				270.0,
+				-176.0,
+				286.0,
+				-164.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:95760",
+			"frame": "",
+			"at": [
+				279.0,
+				-170.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): Under the Causeway 95760 (\"a dark, moist corridor of columns under the old Smiths' Road which curves overhead\") stands in the cell of On the Great Causeway 12133 (279,-170), where the road curves from west to south, under its deck at the river's level: Reeds 12118 east, Forglanduin River 12130 north, the next stretch under the causeway 99350 south and the Debris Pile 95761 west each one step (MMapper drew it two cells west at storey -1). Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json)"
+		},
+		{
+			"room": "map:95761",
+			"frame": "",
+			"at": [
+				278.0,
+				-170.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): The Debris Pile 95761 (\"a precarious heap of debris under the main span of the old dwarven causeway\") stands in the cell of the Ruined Bridge on the Causeway 12138 (278,-170), whose words pile \"a great mound of heavy debris\" under the span, at the river's level (MMapper: two cells west, storey -1); the whole cell (a quarter of it beside the plunge's water was painted as water, not as its floor: the release bake's verify, 2026-10-27); its ways north and south to A Dark Plunge 119686, which keeps its rule place, stay lines. Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json)"
+		},
+		{
+			"room": "map:95762",
+			"frame": "",
+			"at": [
+				277.0,
+				-170.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): Under the Causeway 95762 (\"Great stone columns rise around you, fifty feet or more in height\") stands in the cell of The Great Causeway 12139 (277,-170) under its deck: Marshy Ground 12190 north and the Forglanduin River 99343 south each one step (MMapper: two cells west, storey -1). Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json)"
+		},
+		{
+			"room": "map:99350",
+			"frame": "",
+			"at": [
+				279.0,
+				-171.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): Under the Causeway 99350 (\"the permanent shadow of the ancient causeway\") stands in the cell of On the Great Causeway 12132 (279,-171) under its deck: 95760 north, the Oak Grove 99352 east and the Forglanduin River 12379 west each one step (MMapper: two cells west, storey -1). Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json)"
+		}
+	],
+	"spaces": {
+		"space:under-the-causeway": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): the rule's house for the four rooms under the Smiths' Road causeway (95760, 95761, 95762, 99350), drawn as a hut beside the causeway at Reeds 12118, turned down; the rooms stand under the causeway's spans by hand, at the river's level. Undo: drop this entry (tools/place_by_hand/mapedit105_causeway.json)"
+		}
+	},
+	"watch": [
+		12118,
+		12133,
+		12138,
+		12139,
+		12132,
+		12130,
+		12190,
+		99343,
+		12379,
+		99352,
+		119686
+	]
+}

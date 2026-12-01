@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A crude squat leather flask, upright, side view, plain background. Dark blackish brown leather body with rough uneven thick stitching, short neck plugged with a blackened wooden stopper, a thin cord tied around the neck. Grimy, scuffed surface.",
+   "category": "container",
+   "colours": [
+    "blackish brown",
+    "soot grey"
+   ],
+   "condition": "battered",
+   "culture": "orcish",
+   "doubts": [
+    "The material and shape of the flask are not described at all."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The flask contains a liquid strangely like whiskey. It burns your nose when you smell it, but it seems you must gulp it for it to have effect.",
+    "flags": [
+     "15 hps -> 30 moves"
+    ],
+    "identify": "potion",
+    "key": "flask of orkish draught",
+    "keywords": [
+     "flask",
+     "draught",
+     "orkish-draught"
+    ],
+    "names": [
+     "a flask of orkish draught"
+    ],
+    "now": {},
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A crude, squat flask of dark leather with rough, uneven stitching. The neck is plugged with a stopper of blackened wood. It is grimy and scuffed from rough use.",
+   "material": [
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "927faaad4278",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a flask of orkish draught",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "Only the name gives its orcish origin; the text describes the liquid, not the vessel, so the crude leather flask follows orc work in general."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flask-of-orkish-draught",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flask of orkish draught"
+ }
+}

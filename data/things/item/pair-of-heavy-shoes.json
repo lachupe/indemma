@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy leather shoes, side view, plain background. Large blunt rounded toes, thick flat soles, thick dark brown leather uppers to the ankle, a simple lace closure, scuffed worn surface.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "mud brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "angdil (?)",
+     "dwarven dye-maker (dwarf)",
+     "elven bartender (elf)",
+     "elven beekeeper (elf)",
+     "elven cook (elf)",
+     "elven fisher (elf)",
+     "elven priest (elf)",
+     "farmer's wife (man)"
+    ],
+    "description": "These shoes appear large and clumsy, but fit themselves firmly around the feet.",
+    "key": "pair of heavy shoes",
+    "keywords": [
+     "shoes",
+     "heavy"
+    ],
+    "names": [
+     "a pair of heavy shoes"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Large, blunt-toed shoes of thick leather with heavy soles. They sit snugly around the ankle and close with a simple strap or lace. They look clumsy and are scuffed from daily work.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "02f645bfec7e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These shoes appear large and clumsy",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text calls them large and clumsy but firm on the foot. They are worn by elven and dwarven townsfolk and by a farmer's wife, so they are common workwear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-heavy-shoes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of heavy shoes"
+ }
+}

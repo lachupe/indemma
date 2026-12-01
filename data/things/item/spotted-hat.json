@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat, side view, on a plain background. Made of rough brown leather pieces with visible stitched seams. The wide brim slopes downward at the front and curves upward at the back. A faded grey cloth band runs around the base of the crown. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "brown leather",
+    "dark brown",
+    "faded grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The word spotted in the name is not explained by the text."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "spotted hat",
+    "keywords": [
+     "hat",
+     "spotted"
+    ],
+    "names": [
+     "a spotted hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat stitched from rough pieces of leather, with a rounded crown. Its wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2c9c6e1b0bac",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives a leather hat with a wide brim sloping down at the front and up at the back, and a cloth hat band."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted hat"
+ }
+}

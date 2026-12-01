@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An upright narrow tube of stiff dark brown leather with one stitched seam down its side, side view, plain background. A hard round plug closes the bottom. A thin tan leather shoulder strap runs from top to bottom. A few short crossbow bolt ends with dark fletching show at the open top. It has scuffed edges.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "tan",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material of the bottom plug is not stated; wood is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This case is a tube of stiff leather, sewn together along one edge. A hard plug at the bottom helps maintain its shape, and a soft leather strap allows it to be worn over the shoulder.",
+    "flags": [
+     "Bolts quiver"
+    ],
+    "identify": "quiver",
+    "key": "bolt-case",
+    "keywords": [
+     "case",
+     "bolt-case"
+    ],
+    "names": [
+     "a bolt-case"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 135
+   },
+   "kit": "",
+   "look": "A narrow cylindrical tube of stiff, dark leather, sewn shut along one edge with a visible seam. A hard round plug of wood or boiled leather closes the bottom and keeps it in shape. A soft leather strap runs from top to bottom so it can be slung over the shoulder. It is plain, scuffed and well used, with a few crossbow bolt ends showing at the open top.",
+   "material": [
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b001aa9a83c4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a tube of stiff leather, sewn together along one edge",
+   "shown": "on back",
+   "size_m": [
+    0.45,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text spells out the stiff leather tube, sewn edge, hard plug and shoulder strap. It is a bolt quiver worn on the body, so it shows on the back."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bolt-case",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bolt-case"
+ }
+}

@@ -1,0 +1,229 @@
+{
+	"_comment": "The round-2 tree kit of FEAT.321 (docs/image-batches/2026-11-19-trees.md, ten trees; stylised hand-painted, not low-poly): Meshy image-to-3D (meshy-t2.5), smart topology asked at 12,000 triangles, NO remesh; finished at smoothing angle 35, never decimated. Class `tree` (12k cap) for the nine trees, `building` (8k cap) for the small holly. `tree` so NatureKit.is_kit_tree() and FarTree.wanted() take them; no `far_copy` (the far ring copy drew dark wedges on tall trees: retune first). Drawn only by the forest trial (data/props/tree_trial.json, Graphics > Trees / INDEMMA_TREE_TRIAL=1), not yet the default. Sources: keep/meshy/trees-1119/trees1119-NNN-<slug>/model.glb (made 2026-11-19 by the Models session).",
+	"kit": "trees-1119",
+	"culture": "general",
+	"dest": "assets/props/meshy-trees-1119",
+	"piece_prefix": "trees_1119_",
+	"texture": 1024,
+	"angle": 35,
+	"class": "tree",
+	"provenance": {
+		"id": "meshy-trees-2026-11-19",
+		"name": "Meshy AI: tree kit round 2, ten species (2026-11-19)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, 12,000 triangles asked, no remesh) from pictures the user made from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-19",
+		"notes": [
+			"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35."
+		]
+	},
+	"items": {
+		"1": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Ancient_Giant",
+			"piece": "ancient_giant",
+			"what": "ancient forest giant, 20 m: massive furrowed trunk, root flare, three crooked limbs, a broad crown of seven or eight heavy clumps",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-001-tree-ancient-forest-giant/model.glb",
+				"name": "model.glb",
+				"md5": "61a744b7c8f77fabac20934d2d8f1638",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3671268
+			},
+			"height": 20,
+			"metallic": 0
+		},
+		"2": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Broad_Oak",
+			"piece": "broad_oak",
+			"what": "the common broad oak, 12 m: sturdy trunk, four or five limbs, a wide rounded crown of five or six lobes",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-002-tree-broad-oak-common/model.glb",
+				"name": "model.glb",
+				"md5": "474729bf38b0edfb1a86af9e4366d709",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3171712
+			},
+			"height": 12,
+			"metallic": 0
+		},
+		"3": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Pine",
+			"piece": "pine",
+			"what": "tall old Scots pine, 16 m: reddish flaking trunk bare below, flat layered clumps of blue-green needles",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-003-tree-pine-scots/model.glb",
+				"name": "model.glb",
+				"md5": "6eb3b4b746db5eb30e0d33d7471a31ff",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3187476
+			},
+			"height": 16,
+			"metallic": 0
+		},
+		"4": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Fir",
+			"piece": "fir",
+			"what": "narrow mountain fir, 14 m: a slim cone of drooping dark tiers to a sharp tip",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-004-tree-fir-mountain/model.glb",
+				"name": "model.glb",
+				"md5": "735640436a52c7fd83ed04f49ed537e9",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 2799260
+			},
+			"height": 14,
+			"metallic": 0
+		},
+		"5": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Birch",
+			"piece": "birch",
+			"what": "slender silver birch, 10 m: white trunk with black marks, an airy oval crown of yellow-green clumps",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-005-tree-birch-silver/model.glb",
+				"name": "model.glb",
+				"md5": "a66ed5538fa9348501b878b7904fa515",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3839820
+			},
+			"height": 10,
+			"metallic": 0
+		},
+		"6": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Beech",
+			"piece": "beech",
+			"what": "tall beech, 15 m: smooth pale grey columnar trunk, a high domed crown of layered fresh green masses",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-006-tree-beech-tall/model.glb",
+				"name": "model.glb",
+				"md5": "412ac78074daa10abe96160b86cf2e4f",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3529348
+			},
+			"height": 15,
+			"metallic": 0
+		},
+		"7": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Willow",
+			"piece": "willow",
+			"what": "old grey river willow, 10 m: short gnarled leaning trunk, long drooping curtains of grey-green leaves",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-007-tree-willow-river/model.glb",
+				"name": "model.glb",
+				"md5": "a7bcbe91cfe53a43186f1aaa8b2f3a12",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3830056
+			},
+			"height": 10,
+			"metallic": 0
+		},
+		"8": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Mallorn",
+			"piece": "mallorn",
+			"what": "mallorn of Lothlorien, 30 m: huge smooth silver-grey column, a tall crown of pale gold-green masses",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-008-tree-mallorn/model.glb",
+				"name": "model.glb",
+				"md5": "25d83be16d67b160835f9cb66931546b",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3845168
+			},
+			"height": 30,
+			"metallic": 0
+		},
+		"9": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Elm",
+			"piece": "elm",
+			"what": "field elm, 16 m: rough dark trunk, limbs fanning like a vase, a tall billowing deep green crown",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-009-tree-elm-field/model.glb",
+				"name": "model.glb",
+				"md5": "cb2bda5c83e0332bb59aa7dd31239ec0",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3458044
+			},
+			"height": 16,
+			"metallic": 0
+		},
+		"10": {
+			"target": [
+				{
+					"none": "drawn by the forest trial (data/props/tree_trial.json: Graphics > Trees / INDEMMA_TREE_TRIAL=1), not a prop kind"
+				}
+			],
+			"name": "Tree_Holly",
+			"piece": "holly",
+			"what": "small holly tree, 6 m: short grey trunk, a dense rounded dark green crown with a few red berries",
+			"tree": true,
+			"source_file": {
+				"path": "trees-1119/trees1119-010-tree-holly-small/model.glb",
+				"name": "model.glb",
+				"md5": "e9199b56cd71f88c228d64f05202c9e5",
+				"time": "2026-11-19T21:00:00Z",
+				"bytes": 3376492
+			},
+			"height": 6,
+			"metallic": 0,
+			"class": "building"
+		}
+	}
+}

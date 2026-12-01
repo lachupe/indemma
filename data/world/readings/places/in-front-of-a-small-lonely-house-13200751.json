@@ -1,0 +1,143 @@
+{
+ "prompt": "pr-1",
+ "place": "in-front-of-a-small-lonely-house-13200751",
+ "space": "space:in-front-of-a-small-lonely-house",
+ "bundle_hash": "0f0aed930af9",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A neglected hobbit farm in the light forest off the Road: from the forest a path leads north to the yard before a ruined house, whose hidden door opens west into one dusty room, while a trampled path runs east to a water well beside a pig pen and a broken-down barn with a hayloft above it. Climbing down the well puts the walker chest deep in cold spring water at its stone-walled bottom, where a hidden stone opens east into a beamed secret room holding a prisoner.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:7551785",
+   "name": "In Front of a Small Lonely House",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "surrounded by a light forest"
+  },
+  {
+   "key": "mume:13681855",
+   "name": "A Well Trampled Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "bordered by a light forest"
+  },
+  {
+   "key": "mume:1041185",
+   "name": "A Small Lonely House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This lonely little house is as badly neglected"
+  },
+  {
+   "key": "mume:7283852",
+   "name": "A Water Well",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the water well that\nstands here"
+  },
+  {
+   "key": "mume:1272449",
+   "name": "A Slimy, Messy Pig Pen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the neglected pig pen"
+  },
+  {
+   "key": "mume:13622541",
+   "name": "Down in the Well",
+   "setting": "pit",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "On the bottom of the well"
+  },
+  {
+   "key": "mume:2128685",
+   "name": "Inside a Run-down Rejected Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this broken down old barn"
+  },
+  {
+   "key": "mume:2676561",
+   "name": "A Damp and Musty Secret Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a room inside of a well"
+  },
+  {
+   "key": "mume:410803",
+   "name": "The Hayloft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The floor of this loft creaks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13622541",
+   "exit": "up",
+   "to": "mume:7283852",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "On the bottom of the well"
+  },
+  {
+   "from": "mume:2128685",
+   "exit": "up",
+   "to": "mume:410803",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "make out the ladder obscured"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "make out the ladder obscured",
+   "On the bottom of the well",
+   "a room inside of a well",
+   "in one corner of the rafters"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7551785",
+   "exit": "south",
+   "to": "Light Forest Bordering the Road",
+   "what": "the path out of the farmyard into the light forest by the Road"
+  }
+ ],
+ "doubts": [
+  "Down in the Well has terrain FIELD and no sun flag while it is the stone-walled bottom of a well under chest-deep water; it is read as a pit at the foot of an open shaft, and a second look should check whether it should be drawn as water instead.",
+  "The depth of the well is not given anywhere (only a broken rope on the bottom), so the way up from Down in the Well is written as a storey and could be deeper.",
+  "The secret room is reached east through a hidden stone at the well's bottom and has a beamed ceiling against cave-in; it is written under_rock and built, and the drawing should keep it underground beside the well shaft, not as a building on the surface where its INDOORS terrain and map cell put it.",
+  "The south exit from In Front of a Small Lonely House to the forest carries a DOOR flag that no text names (perhaps a gate in a fence), and the house's own door is flagged HIDDEN though the text shows it hanging ajar; check both doors in the game.",
+  "The Water Well and the Pig Pen have no sun flag and are read as open ground from their text alone; the pen is written natural though a pen is usually fenced, so a fence could be drawn round it.",
+  "The found layer counts 6 rooms (5 open, 1 roofed) while the place holds 9; check that the well bottom, the secret room and the hayloft are drawn with it, with their own skies."
+ ]
+}

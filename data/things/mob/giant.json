@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "giant"
+ ],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A giant strange fungus, side view, swollen lumpy olive-green cap, thick fleshy pale stalk with folds, a wide gaping fold at its base like a mouth, mottled mud-brown patches, low-poly, plain background",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_engulf",
+    "pulse"
+   ],
+   "colours": [
+    "sickly olive green",
+    "pale moss green",
+    "mud brown",
+    "dull cream"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key 'giant' is a cut-off of the fungus's name.",
+    "It may share a model with 'giant fungus'."
+   ],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "giant",
+    "names": [
+     "A giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A giant, strange looking green fungus is here, ready to devour you in seconds."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Road to Tharbad",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A huge, strange green fungus, a swollen lumpy cap over a thick fleshy stalk ringed with gill-like folds. A gaping fold opens at its base like a mouth. It sways and lunges to engulf prey.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6364fada934e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A giant, strange looking green fungus is here, ready to devour you in seconds.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room text shows it is a giant green fungus, not a giant man. The thug model is a bad name match."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a giant, strange looking green fungus is here, ready to devour you in seconds"
+ }
+}

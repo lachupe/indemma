@@ -1,0 +1,97 @@
+{
+	"_comment": "The Fornost ruins batch of 2026-11-28 (picture batch generations/image-batches/2026-11-28-fornost-ruins in indemma-knowledge; MAPEDIT.1107, ADR 0147 and 0155): the Numenorean wall breach, the small pale roofless house, the Old Castle's gate wall and the citadel's tower, for the two outside icons west of the town (gems_hand.json gem.fornost-ruins and gem.fornost-old-castle). Installed as Meshy returned them: never decimated or remeshed, textures 2048, Meshy's normals kept; `height` is the final height in metres (a uniform scale), chosen from the model's own proportions and the size the batch asked for. The gate is the retextured cut (the base slab dropped with tools/blender/drop_plate.py, the bridge rails cut with tools/blender/cut_box.py, repainted to the numenorean-ashlar kit's grey with meshy.py retexture from the kit wall's picture).",
+	"kit": "fornost-ruins-1128",
+	"culture": "general",
+	"dest": "assets/props/meshy-fornost-ruins",
+	"piece_prefix": "fr1128_",
+	"texture": 2048,
+	"provenance": {
+		"id": "meshy-fornost-ruins-2026-11-28",
+		"name": "Meshy AI: the Fornost ruins models of 2026-11-28 (wall breach, roofless house, Old Castle gate, citadel tower)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, meshy-n1 texture) from pictures made for Indemma's prompts (picture batch 2026-11-28-fornost-ruins)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-28",
+		"notes": [
+			"Sources in keep/meshy/fornost-ruins-*; 70 credits spent when they were made (4 x 15 image-to-3D, 10 the gate's retexture), none by the install."
+		]
+	},
+	"items": {
+		"1": {
+			"class": "module",
+			"target": [
+				{
+					"hand": "the breach in the old city wall west of the ruins (3958 At the Breach in the Wall) in the ruins' outside icon: gems_hand.json gem.fornost-ruins part; later the ruined-wall rule of the ruins' inside",
+					"rooms": [
+						"3958"
+					]
+				}
+			],
+			"name": "Fornost_Wall_Breach",
+			"piece": "wall_breach",
+			"what": "a run of pale Numenorean ashlar wall with a wide ragged breach down to a low sill of tumbled blocks, moss in the joints, its ends cut flat to join a kit wall (5.6 m wide, 4.2 m high)",
+			"source_file": {"path": "fornost-ruins-022-wall-breach/model.glb", "name": "model.glb", "md5": "cb474214f81a88a4e5190c158784759e", "time": "2026-11-28T14:39:11Z", "bytes": 3529636},
+			"metallic": 0,
+			"height": 4.2
+		},
+		"2": {
+			"class": "building",
+			"target": [
+				{
+					"hand": "the roofless houses of the ruined town west of Fornost (3958: \"A few houses with their walls still standing\"; 3957 \"the back of a small house\") in the ruins' outside icon: gems_hand.json gem.fornost-ruins parts; later the ruins' house rooms",
+					"rooms": [
+						"3957",
+						"3958"
+					]
+				}
+			],
+			"name": "Fornost_House_Roofless",
+			"piece": "house_roofless",
+			"what": "a small pale Dunedain stone house without its roof: four ashlar walls broken to uneven tops, one gable end standing higher, ornamented door posts, moss along the foot (6.9 x 4.8 m, 4.4 m high)",
+			"source_file": {"path": "fornost-ruins-026-house-roofless/model.glb", "name": "model.glb", "md5": "caa2db1c4802290935b68b88c35874de", "time": "2026-11-28T14:39:11Z", "bytes": 4556984},
+			"metallic": 0,
+			"height": 4.4
+		},
+		"3": {
+			"class": "building",
+			"target": [
+				{
+					"hand": "the Old Castle's gate wall on its hill west of the town (3986 On the Castle's Drawbridge: \"the black gap where the gates of the castle once were\") in the castle's outside icon: gems_hand.json gem.fornost-old-castle part",
+					"rooms": [
+						"3986"
+					]
+				}
+			],
+			"name": "Old_Castle_Gate",
+			"piece": "old_castle_gate",
+			"what": "the Old Castle's gate: a long pale ashlar curtain wall with a merlon crown, one round-headed gateway without leaves a little off its middle and a small square crowned tower at one end (13.8 m long, 3.2 m deep, 5 m high; its drawbridge deck and ditch come from the bake)",
+			"source_file": {"path": "fornost-ruins-027b-castle-gate/retexture-meshy-n1.glb", "name": "retexture-meshy-n1.glb", "md5": "8e7d1f80306e5af7fac06714f79cafb1", "time": "2026-11-28T14:39:11Z", "bytes": 3546956},
+			"metallic": 0,
+			"height": 5.0
+		},
+		"4": {
+			"class": "building",
+			"target": [
+				{
+					"hand": "the citadel's tower of the Old Castle (4024 The Winding Staircase: \"the circular tower\"; 4026 On the Balcony; 3851: \"On its top lies the even taller tower of the citadel\") in the castle's outside icon: gems_hand.json gem.fornost-old-castle part",
+					"rooms": [
+						"4024",
+						"4026",
+						"3851"
+					]
+				}
+			],
+			"name": "Old_Castle_Citadel_Tower",
+			"piece": "citadel_tower",
+			"what": "the citadel's tall pale stone tower: a tapering shaft on a battered foot with a small arched door, slit windows, a corbelled balcony half way up, a machicolated crown and a low slate cap (11.7 m across, 24 m high at scale 1)",
+			"source_file": {"path": "fornost-ruins-028-citadel-tower/model.glb", "name": "model.glb", "md5": "59200a7f45b5939586bd11a04d5592fb", "time": "2026-11-28T14:39:11Z", "bytes": 4297604},
+			"metallic": 0,
+			"height": 24.0
+		}
+	}
+}

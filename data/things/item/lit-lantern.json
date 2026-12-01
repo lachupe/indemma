@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small square oil lantern with a dark iron frame, four smoky amber horn panes, a conical vented iron top and a wire loop handle, soot-darkened, standing upright, side view, plain background.",
+   "category": "light",
+   "colours": [
+    "dark iron grey",
+    "smoky amber",
+    "soot black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bandit bodyguard (man)",
+     "cirdan the shipwright (?)",
+     "dwarven prospector (dwarf)",
+     "elderly herbalist (man)",
+     "elite bree guard (man)",
+     "elven priest (elf)",
+     "elven ranger (elf)",
+     "guard (man)"
+    ],
+    "description": "There is enough oil for about a day.",
+    "key": "lit lantern",
+    "keywords": [
+     "lantern"
+    ],
+    "names": [
+     "a lit lantern"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A small oil lantern with a dull iron frame and a ring base. Its four panes are of thin horn or glass, and it has a conical vented top with a wire bail handle. It is darkened by soot and use; the flame is left to the client.",
+   "material": [
+    "iron",
+    "horn"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "621a43463aed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "There is enough oil for about a day.",
+   "shown": "in hand",
+   "size_m": [
+    0.25,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text speaks only of oil for a day, and it is carried by men, elves and dwarves alike, so it is a common hand-held oil lantern. No stock kit fits a light, and the client has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lit-lantern",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lit lantern"
+ }
+}

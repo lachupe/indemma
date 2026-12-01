@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain round wooden bowl heaped with roughly chopped soft boiled cabbage, limp pale green and yellow-green leaves, slightly wet, simple dark brown wooden bowl, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "pale green",
+    "yellow-green",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text names no vessel, so the wooden bowl is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "There is about a full pound of cabbage here, which has been roughly chopped and then boiled in a liquid. Although of a very soft and wobbly consistency, the cabbage looks rather nutritous and well-cooked. It surely will serve as a nice meal.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "portion of steamed cabbage",
+    "keywords": [
+     "food",
+     "portion",
+     "steamed",
+     "cabbage"
+    ],
+    "names": [
+     "a portion of steamed cabbage"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain wooden bowl heaped with roughly chopped, boiled cabbage. The cabbage is soft and limp, pale green, and glistens with a little cooking liquid. It is about a pound of food.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a3cc728a066e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "roughly chopped and then boiled in a liquid",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes roughly chopped, boiled cabbage of a soft and wobbly consistency. No vessel is named, so a bowl is assumed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:portion-of-steamed-cabbage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "portion of steamed cabbage"
+ }
+}

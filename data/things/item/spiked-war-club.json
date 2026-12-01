@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long heavy war club, side view, laid flat, plain background. A rough dark wooden haft with a crude leather-wrapped grip, swelling to a thick head capped by crude hammered black iron, one large barbed spike at the very end surrounded by a ring of smaller jagged spikes. Rust spots, dark brown wood, black iron.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dark brown",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The game gives its material as metal, so the haft may be iron rather than wood."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.6,
+    "description": "A long, heavy club with a wicked, barbed spike at the end surrounded by many smaller spikes. It looks of orkish make.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "spiked war club",
+    "keywords": [
+     "club",
+     "spiked",
+     "cweapon"
+    ],
+    "names": [
+     "a spiked war club"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 190
+   },
+   "kit": "club",
+   "look": "A long, heavy club whose thick head ends in one large, barbed iron spike surrounded by a ring of smaller spikes. The haft is rough, with a crude leather-wrapped grip. The head is crudely forged black iron, hammered and jagged.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b8fa92a0f6f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long, heavy club with a wicked, barbed spike at the end surrounded by many smaller spikes. It looks of orkish make.",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long, heavy club of orkish make with a barbed end spike ringed by smaller spikes. The club kit is closest, but it lacks that head."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spiked-war-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spiked war club"
+ }
+}

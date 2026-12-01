@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cut gemstone of deep dark blue with many even facets, oval shape, on a plain grey background, three-quarter view.",
+   "category": "jewel",
+   "colours": [
+    "deep blue",
+    "dark navy"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "No size is given; a small gem is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The crystal is a deep blue and has many facets. It looks to have been cut by an expert and looks flawless. Upon closer examination, it seems to have an inner light, pale and only very faintly glowing.",
+    "flags": [
+     "main component for foci items"
+    ],
+    "key": "blue crystal",
+    "keywords": [
+     "crystal",
+     "blue",
+     "aramel"
+    ],
+    "names": [
+     "a blue crystal"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small, expertly cut deep blue gem with many even facets and no flaws. Its faint inner light is left to the client.",
+   "material": [
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "65df8fd7bb5f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The crystal is a deep blue and has many facets",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.03,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a deep blue, many-faceted cut stone. It is a crafting component kept in the pack, and its glow is an effect."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-crystal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue crystal"
+ }
+}

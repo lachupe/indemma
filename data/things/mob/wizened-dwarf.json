@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "Old stooped dwarf, wrinkled face, long grey-white beard tucked into belt, deep slate blue wool hood, dark wool tunic with rolled sleeves, heavy dark brown leather work apron, thick boots, iron smith's hammer in right hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "hammer"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "grey-white beard",
+    "dark brown leather",
+    "slate blue wool",
+    "dull iron"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "What his work is is not said; smithing is assumed."
+   ],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "wizened dwarf",
+    "names": [
+     "A wizened dwarf"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A wizened dwarf is busy at work."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A wrinkled, stooped old dwarf with a long grey-white beard tucked into his belt and a deep hood. He wears a heavy leather work apron over a dark wool tunic, with rolled sleeves and thick boots. He holds a smith's hammer. Use the Dwarf_Warrior body without armour or helm, with an aged face and a slight stoop.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "91b95142bef1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wizened dwarf is busy at work.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Wizened\" and \"busy at work\" call for an old craftsman, not a warrior, so the body is kept with work gear in place of armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wizened-dwarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wizened dwarf"
+ }
+}

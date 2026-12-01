@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain double-edged dagger, straight narrow steel blade 25 cm long and 2.5 cm wide tapering to a point, small simple iron crossguard, full-size grip wrapped in dark brown leather, dull worn steel, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "assassin (man)",
+     "elf (elf)",
+     "lonely elf (elf)",
+     "robber (man)",
+     "thief (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "This blade is two sided, ten inches long and one inch wide. The hilt offers little protection and the handle is large enough for the hand of a man. It is otherwise a well balanced weapon, useful in close quartered combat.",
+    "identify": "metal piercing weapon",
+    "key": "dagger",
+    "keywords": [
+     "dagger",
+     "pweapon"
+    ],
+    "names": [
+     "a dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A double-edged blade about ten inches long and an inch wide, tapering evenly to a point. It has a small, plain crossguard that gives little protection and a full-sized grip wrapped in leather. It is simple, well-balanced iron and steel work.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a68d675ed87e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two sided, ten inches long and one inch wide",
+   "shown": "in hand",
+   "size_m": [
+    0.38,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ordinary straight, double-edged dagger, which is exactly the stock dagger kit. It is carried by men and elves alike."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dagger"
+ }
+}

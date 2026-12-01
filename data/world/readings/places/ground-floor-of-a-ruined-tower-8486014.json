@@ -1,0 +1,88 @@
+{
+ "prompt": "pr-1",
+ "place": "ground-floor-of-a-ruined-tower-8486014",
+ "space": "space:ground-floor-of-a-ruined-tower",
+ "bundle_hash": "b46d8cdd3c5d",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A half-destroyed round tower of grey stone on a rise above a burned field of bones, reached from the trail to the east. Its ground floor has lost its eastern and southern walls and lies open to sun and weather; stairs along the curved wall climb to a few yards of surviving upper floor with a view over the rivers, and a small stone staircase leads down to a round stone cellar with fire-damaged rafters where a cave troll stands.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:4679720",
+   "name": "Ground Floor of a Ruined Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "open to sunlight and weather"
+  },
+  {
+   "key": "mume:2781716",
+   "name": "Shattered Top of the Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A small section of floor remains here"
+  },
+  {
+   "key": "mume:13431295",
+   "name": "Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This large circular cellar is almost entirely made of stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13431295",
+   "exit": "up",
+   "to": "mume:4679720",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A small stone staircase leads upwards"
+  },
+  {
+   "from": "mume:4679720",
+   "exit": "up",
+   "to": "mume:2781716",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "overlooks this level from above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "overlooks this level from above",
+   "Some stairs also lead underneath this level.",
+   "the levels\nabove have been heavily damaged by fire",
+   "A small stone staircase leads upwards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4679720",
+   "exit": "east",
+   "to": "Small Trail in a Field of Bones",
+   "what": "the broken-away east side of the tower, onto the trail climbing west from the field"
+  }
+ ],
+ "doubts": [
+  "The ground floor is terrain INDOORS but SUNDEATH and its text says it is open to sunlight and weather, so it is drawn as a roofless ruin under the sky; the drawing should still keep the half circle of grey stone wall on its north and west.",
+  "The shattered top has no sun flag and terrain INDOORS, yet its text describes an open platform with low broken walls and a commanding view; it is read as under the sky, which a second look at the sun flag in game should confirm.",
+  "The cellar is written under_rock with built stone walls; the drawing should keep it directly under the tower's ground floor, not off to the side as MMapper's sheet draws it (one cell south).",
+  "The upper platform lies 'above and to the side' of the ground floor along the curved wall, but no text says on which side; MMapper draws it one cell north, which is only the mapper's step.",
+  "The field's text says the trail leads 'west upwards' to the tower, so the east opening may climb a little; how far the tower stands above the field is not given."
+ ]
+}

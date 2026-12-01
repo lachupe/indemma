@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "elf--defensive-warrior--female--02",
+  "race": "elf",
+  "subrace": "lorien",
+  "sex": "female",
+  "class": "defensive-warrior",
+  "variation": 2,
+  "style": "lorien",
+  "image": "assets/ui/avatars/elf/defensive-warrior/elvish-female-02.png"
+}

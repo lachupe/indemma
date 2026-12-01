@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "strong"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A tall strong orc guard, full body, neutral A-pose, swart grey skin, heavy brow, black iron helmet with cheek guards, black iron mail shirt over dark leather, rust red rag sash, holding a broad iron sword and plain black iron shield, low-poly, plain background",
+   "build": "heavy",
+   "carries": [
+    "broad iron sword",
+    "black iron shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "swart grey skin",
+    "black iron",
+    "dark leather",
+    "dull rust red"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The key 'strong' looks like a broken name; the real mob may be a tall orc guard of the cave garrison.",
+    "A scaled-up pack orc might serve instead of a new model."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "strong",
+    "names": [
+     "A strong"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A strong, tall orc-guard is looking for enemies here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A tall, strong orc-guard of the mountain caves, taller and straighter than common orcs but without any White Hand badge. He has swart skin and wears a heavy black iron helm, a mail shirt and leather. He holds a broad iron blade and a black shield, and stands watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f086ad68e1cd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A strong, tall orc-guard is looking for enemies here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line says strong and tall orc-guard. Today the client shows an unmatched adventurer model, which is clearly wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:strong",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a strong, tall orc-guard is looking for enemies here"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long smoked fish fillet with dry flaky flesh smoked dark tan with golden edges, silver-grey skin on the underside, no char marks, lying flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark tan",
+    "golden brown",
+    "silver-grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Whether it is a fillet or a whole small fish is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This cut of meat has been spared of the flame, but not from the hot billowing smoke rising forth from the fire. The surface has been rendered a dark tan colour, indicating it was smoked using a hardy wood.",
+    "identify": "food",
+    "key": "smoked piece of fish",
+    "keywords": [
+     "meat",
+     "smoked",
+     "fish-meat",
+     "fish"
+    ],
+    "names": [
+     "a smoked piece of fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A long smoked fish fillet with the skin left on one side. The flesh is dry and flaky, smoked to a dark tan with golden edges. There is no charring.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8668fe92a997",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0059",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface has been rendered a dark tan colour",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a smoked cut with a dark tan surface. A fillet is the likely shape for a piece of fish."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smoked-piece-of-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smoked piece of fish"
+ }
+}

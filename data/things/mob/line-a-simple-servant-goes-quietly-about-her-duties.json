@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Plain woman servant, long undyed linen dress, drab brown wool overdress, cream apron, grey kerchief over tied-back hair, simple shoes, modest bowed head, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed linen",
+    "drab brown wool",
+    "faded cream",
+    "grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "line:a simple servant goes quietly about her duties",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A simple servant goes quietly about her duties."
+    ],
+    "zones": [
+     "Tharbad",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A plain young or middle-aged woman servant in a long undyed linen dress with a brown wool overdress, an apron and a kerchief over tied-back hair. She keeps her head down and moves quietly. Draw her on the client's medieval woman body, not the male hunter.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "29d9e2a216dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A simple servant goes quietly about her duties.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hunter model is a man and a hunter, which is wrong. 'her duties' asks for a woman in plain servant's dress, and the client already has a woman body to recolour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-simple-servant-goes-quietly-about-her-duties",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a simple servant goes quietly about her duties"
+ }
+}

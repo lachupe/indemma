@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat animal pelt laid out on a plain background, top view. Roughly oval with irregular cut edges. Short dense soft fur, light brown, with darker brown streaks along the outer edges. A pale tan leather underside shows at the rim. Simple low-poly shape, matte fur texture.",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the animal, so the outline of the pelt is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is very soft to touch and the hair seems to shimmer in a light brown. The fur is relatively small and darker streaks run along its outer edges.",
+    "key": "soft pelt",
+    "keywords": [
+     "pelt"
+    ],
+    "names": [
+     "a soft pelt"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small, flat animal pelt, roughly oval, with short, dense, soft fur. The fur is light brown with darker brown streaks running along its outer edges. The skin edges are irregular where it was cut from the animal.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "98f09e9298f2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the hair seems to shimmer in a light brown. The fur is relatively small and darker streaks run along its outer edges",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.3,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small, soft, light brown fur with dark streaks at its edges. It is a trade good carried in the pack, so it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-pelt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft pelt"
+ }
+}

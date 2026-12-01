@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round bracelet with no clasp, several thin linked metal chains in dull silver joining six small settings that alternate teardrop and diamond shapes, each set with a clear colourless faceted stone. Laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "clear pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal of the chains is not stated, so silver is a guess.",
+    "Corberyl is not a known stone; it is taken as clear from the name."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bracelet is made of several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped, diamond and tear following each other. No clasp adorns the bracelet, thus it needs to be pulled over the hand to be worn. The bracelet has been embedded with corberyls.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "bracelet with brilliantly clear gems",
+    "keywords": [
+     "bracelet",
+     "clear-bracelet",
+     "brilliantly-clear"
+    ],
+    "names": [
+     "a bracelet with brilliantly clear gems"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A clasp-free loop of several fine chains joining six small settings. The settings alternate between teardrops and diamond shapes. Each setting holds a clear, colourless gem, slightly dim with age.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7c63ba1831aa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Three of the settings are teardrops and three are diamond-shaped",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the chains, the six alternating teardrop and diamond settings and no clasp. The gems are clear corberyls."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bracelet-with-brilliantly-clear-gems",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bracelet with brilliantly clear gems"
+ }
+}

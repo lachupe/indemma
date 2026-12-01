@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse in faded muted blue, simple round neckline, a thin off-white embroidered band along each sleeve, laid flat, front view, plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "faded blue",
+    "off-white"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "blue blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "blue"
+    ],
+    "names": [
+     "a blue blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved linen blouse in muted blue with a simple round neck. A few modest embroidered bands run along the sleeves. The cloth is soft and faded from long use.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7cac13de3a32",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The description calls it ordinary linen with simple sleeve decorations. It is \"well-seasoned\" and hard to mend, so it is shown as worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue blouse"
+ }
+}

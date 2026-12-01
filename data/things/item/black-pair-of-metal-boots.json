@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy armoured boots standing upright, side view, plain background. Thick blackened steel plates: rounded toe cap, overlapping plates over the instep, heel cup and a calf-high shin plate, all linked together by short iron chains. Dark brown leather sole. Dull matte black metal, sturdy and plain.",
+   "category": "armour",
+   "colours": [
+    "matte black",
+    "dark iron grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "six pounds"
+    },
+    "description": "Made from thick metal these boots offer great protection, yet are quite heavy. With the various metallic parts neatly linked together by chains, this pair makes out an extremely sturdy foot-wear for a warrior.",
+    "flags": [
+     "Move cost -3%"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "black pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "black",
+     "metal-boots"
+    ],
+    "names": [
+     "a black pair of metal boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "type": "Metal plate mail armour",
+    "weight": 253
+   },
+   "kit": "",
+   "look": "A pair of heavy armoured boots built from thick blackened metal plates: a pointed-round toe cap, overlapping instep lames, a heel cup and a shin plate reaching mid-calf. The plates are joined to one another by short lengths of chain. They are sturdy and plain, unmarked but dulled with age.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7302a7c1ed72",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "various metallic parts neatly linked together by chains",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text calls for thick metal parts linked by chains, which is footwear armour with no stock kit, so it needs a new model. It has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of metal boots"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from above and from its front-right corner, a true three-quarter view turned 45 degrees, so that the whole front side and the whole right-hand side are both seen equally, each as one long straight wall, the whole object visible with empty space all round it. A ruined castle of Men with one great tower, complete on all four sides, standing on a flat level base, 14 m by 14 m, one object. The FRONT of the picture is the tower side: in the middle of the front side, built into the wall line and standing half a step out of it, rises the one tower still whole, a tall round stone tower 6 m across and 18 m tall in four storeys above the ground with an open lookout roof on top, more than three times as high as the curtain walls and by far the tallest thing in the picture, the landmark of the place, its walls cracked, narrow slit windows, a flat roof with a broken battlement used as a lookout; exactly in the middle of the tower's front face, at base level, facing the viewer, is the tower's door, the most important way in: a round-arched doorway 1.6 m wide and 2.6 m high in a plain stone frame with flat square jambs, EMPTY, dark and open, with NO door leaf in it, two worn steps before it, a clear narrow gap in the thorn bushes leading straight to it, nothing hiding it. To both sides of the tower and round the whole square run thick old grey stone curtain walls 5 m high, their tops broken and uneven, hung with ivy and creeping vines, thorn bushes grown up against their feet. The right-hand wall is one long straight wall from corner to corner, and exactly at its middle, half way between the two corners and far from both, at base level, stands the castle's main gateway: a tall round-arched opening 3 m wide and 4 m high through the full thickness of the wall, EMPTY and open, with NO gates, NO door leaves, no portcullis and no bars in it, only the plain stone arch and its two square jambs with iron hinge pins, the courtyard seen dark through it, facing straight out to the right; the gate is NOT in a corner and NOT on the front side; the four corners of the castle are plain wall with no opening. The back wall has no opening: plain wall, with one very large squared stone block set in its middle, flush with the wall. The left-hand wall has no opening. Inside the walls, seen from above: a small courtyard choked with savage bushes and rubble, a round stone well with fallen blocks beside it, a low stable with a hole in its roof, and against the left-hand wall the roofless shell of a keep with a great hall and a small chapel, its inner walls fallen, and at the back left corner a second, broken tower, jagged, 8 m tall, its roof fallen in, standing up over the wall like a fang. Men built it long ago by the old road east of the mountains; long deserted, orcs lurk in it now, but nothing of theirs shows. Muted grey stone, dark ivy green, dry brown thorn, no banners, no fires, no lights, no figures, no bright colours, no landscape, no hill, no moat, no river, no trees, nothing outside the walls. The bottom is one flat level square slab, cut clean at the foot of the walls. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, the Ancient Broken Road",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the ruined castle north of Before the Gates 15759 (20 rooms, the cell 376,-96): gate south, the tower's door west toward A Hidden Trail 17932, plain wall east toward 15757",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2, 2026-11-17, the third picture); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (15,000 triangles asked). The brief kept here is the later one with EMPTY door openings, for a redraw once leaves can hang on models; the installed model was made from the third picture (painted shut gates, tower at the corner)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.562"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:castle-ruined-broken-road",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-castle-ruined-broken-road",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1eaa3-ec2f-743c-85ff-0978097d2194",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 3867756,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Castle_Ruined_Broken_Road.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-castle-ruined-broken-road",
+   "md5": "da191ecc54019752b72a85bd3b2277d0",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "matches its picture on all sides: gate mid-wall, tower door on the adjoining face, plain fourth side; at 14 m across the tower stands 9.5 m (the picture's proportions); 13,885 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/006-castle-ruined-broken-road",
+   "sha256": "c78bd83988fcd9f8db33b3efb22c765e6b468b445efdbd90ec0e74fc4cad62ea",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

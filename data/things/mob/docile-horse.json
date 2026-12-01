@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "guess",
+   "brief": "A calm riding horse, bay brown coat, dark mane and tail, standing, side view, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "gallop",
+    "graze"
+   ],
+   "colours": [
+    "bay brown",
+    "dark mane",
+    "pale horn"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.6,
+   "input": {
+    "key": "docile horse",
+    "names": [
+     "A docile horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse.gltf"
+    },
+    "race": "horse",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A plain, calm riding horse in brown or bay. The pack horse model fits as it is.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4f7e73c463ea",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The horse model matched by name is right, and there is no text beyond the name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:docile-horse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "docile horse"
+ }
+}

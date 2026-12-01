@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "smugglers-hiding-place-13233324",
+ "space": "space:smugglers-hiding-place",
+ "bundle_hash": "87c3443c0a69",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A smugglers' den in a cavern under the hills, entered by a door from the Sloping Hills to the north, with a hidden escape door up to the High Hills. Inside are a fire ring, a table and sleeping niches cut in the stone; behind a hidden stone slab to the east lies a small treasure chamber with paintings and a statue.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:827571",
+   "name": "Smugglers' Hiding Place",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A soft, dim light fills this cavern"
+  },
+  {
+   "key": "mume:2886449",
+   "name": "Treasure Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Smugglers' Hiding Place"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A soft, dim light fills this cavern",
+   "This is a small chamber, only a few paces"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:827571",
+   "exit": "north",
+   "to": "Sloping Hills",
+   "what": "a door in the hillside, the cave's front entrance"
+  },
+  {
+   "room": "mume:827571",
+   "exit": "up",
+   "to": "High Hills",
+   "what": "a hidden escape door up into a small hill valley"
+  }
+ ],
+ "doubts": [
+  "The cavern is called a cavern but its niches 'have been cut out of the hard stone'; I wrote it natural with hewn niches, a second look may prefer hewn.",
+  "The Treasure Room's text says nothing of rock or roof; its INDOORS terrain and the hidden stone slab from the cavern put it under rock, and whether its walls are hewn or built is a guess.",
+  "The hidden escape exit up to the High Hills gives no length of climb; the drawing should place the cave's roof below that hill valley, a shaft or chimney of unknown depth."
+ ]
+}

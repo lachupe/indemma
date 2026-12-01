@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A close-fitting hood of fine woven grey-green cloth with a short shoulder cape, standing upright as if worn, with an open face. No pattern, soft smooth folds, slightly worn edges. Muted grey and dull green. Side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "grey-green",
+    "silver-grey"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "worn",
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This hood is of exquisite quality, woven by some of the finest weavers known, the Elves of Lothlorien. No discernible pattern can be seen, yet the hood seems to shift and shimmer by itself, hinting of qualities beyond what can be seen by the mortal eye.",
+    "flags": [
+     "Magic",
+     "Anti-evil"
+    ],
+    "identify": "clothing",
+    "key": "finely woven hood",
+    "keywords": [
+     "hood",
+     "Galadhrim",
+     "fine",
+     "grey"
+    ],
+    "names": [
+     "a finely woven hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A close-fitting hood of very fine woven cloth with a short shoulder cape. It shows no visible pattern or seam. It is a soft grey-green that drapes around the face. It is slightly worn at the edges.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fec3911086bf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven by some of the finest weavers known, the Elves of Lothlorien",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.25,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text names the weavers of Lothlorien and the keywords say grey, so it is made to match the elven cloak. The client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:finely-woven-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "finely woven hood"
+ }
+}

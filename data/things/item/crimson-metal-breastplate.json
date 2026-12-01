@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy steel plate breastplate for a man's chest, front and back plates joined by brown leather side and shoulder straps, thick rounded chest plate with a rolled neck edge, surface painted dark crimson with dull grey steel showing at the edges, smooth and unmarked, upright front view, plain background",
+   "category": "armour",
+   "colours": [
+    "dark crimson",
+    "dull steel grey",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the crimson is paint, enamel or tinted metal.",
+    "The text names no maker or culture."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "fresh",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This heavy, thick metal breastplate was obviously crafted by a master armourer. It will protect its owner from all but the mightiest blows.",
+    "identify": "metal plate mail armour",
+    "key": "crimson metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "crimson"
+    ],
+    "names": [
+     "a crimson metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Metal plate mail armour",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A heavy, thick plate breastplate shaped to a man's chest, with a front plate and back plate joined at the sides and shoulders by straps. The surface is lacquered or enamelled a dark crimson, with clean, well-fitted edges that show a master armourer's work. It is unmarked and fresh, with no dents.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "44db1bb26826",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy, thick metal breastplate was obviously crafted by a master armourer",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.45,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a heavy, thick metal breastplate made by a master armourer, and its name makes it crimson. No stock kit covers body armour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson metal breastplate"
+ }
+}

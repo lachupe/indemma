@@ -1,0 +1,93 @@
+"""MAPEDIT.1089: a way into a space whose outside is a gem gets no doorway piece and no portal piece (bake/gem_fronts.py). Rules on a
+made-up edge table, no map:
+  - a portal way into a gem-fronted space from one of the gem's rooms: its doorway a bare gap (no piece, no file), its portal piece "";
+  - a portal way into a plain space, and one into a fronted space from a room not of the gem, keep both;
+  - a gem row resolve() refuses (a room off the map) fronts nothing: its ways keep both;
+  - after the surface: a gem the fit check failed (not laid and drawn in surface.json `sockets`) gets its old pieces back (FAILED_KEEPS_OLD);
+    one drawn keeps none;
+  - the rule is idempotent and restore() undoes it.
+
+    python3 -m unittest tests.test_gem_fronts
+"""
+import copy
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake import gem_fronts, socket_bed, socket_fit  # noqa: E402
+
+DOORWAY = {"family": "worked", "file": "dungeonkit/gate", "kit": "", "piece": "gate"}
+
+
+def way(a, b, space, piece, doorway=True):
+    e = {"a": a, "b": b, "dir_a": "east", "dir_b": "west", "key": "%s:east|%s:west" % (a, b), "kind": "drawn",
+         "portal": {"space": space, "piece": piece, "face": "a", "by": "rule"}}
+    if doorway:
+        e["doorway"] = dict(DOORWAY)
+    return e
+
+
+def gem_row(ident, space, rooms):
+    return {"id": ident, "socket": "land", "gem": "instance_front", "space": space, "rooms": rooms, "cells": [[590, -70]],
+            "size": [11.6, 11.6], "replaces": ["sides"]}
+
+
+def table():
+    return [way("1", "10", "space:camp", "town"), way("2", "11", "space:camp", "waymark", doorway=False),
+            way("3", "20", "space:plain", "hut"), way("4", "12", "space:camp", "waymark")]
+
+
+ID_OF = {"mume:1": "1", "mume:2": "2", "mume:3": "3", "mume:4": "4"}
+
+
+class Rule(unittest.TestCase):
+    def fronts(self, rows):
+        resolved, _ = socket_bed.resolve(rows, ID_OF, {})
+        return gem_fronts.fronts_of(resolved)
+
+    def test_fronted_way_has_no_pieces_plain_way_keeps_them(self):
+        edges = table()
+        marked = gem_fronts.apply(edges, self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away", "mume:2": "away"})]))
+        self.assertEqual(marked, {"gem.camp": 2})
+        one, two, plain, other = edges
+        self.assertEqual((one["portal"]["piece"], one["doorway"]["piece"], one["doorway"]["file"]), ("", "", ""))
+        self.assertEqual(one["portal"]["gem"], "gem.camp")
+        self.assertEqual(one["doorway"]["family"], "worked", "the way through keeps its family and kit, only no piece stands in it")
+        self.assertEqual(two["portal"]["piece"], "")
+        self.assertNotIn("doorway", two)
+        self.assertEqual((plain["portal"]["piece"], plain["doorway"]), ("hut", DOORWAY), "a plain space's way keeps its pieces")
+        self.assertEqual((other["portal"]["piece"], other["doorway"]), ("waymark", DOORWAY), "a room not of the gem keeps its way's pieces")
+
+    def test_refused_gem_keeps_old_pieces(self):
+        edges = table()
+        self.assertEqual(gem_fronts.apply(edges, self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away", "mume:99": "away"})])), {})
+        self.assertEqual(edges, table())
+
+    def test_failed_fit_keeps_old_pieces(self):
+        fronts = self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away"})])
+        failed, drawn = table(), table()
+        gem_fronts.apply(failed, fronts)
+        gem_fronts.apply(drawn, fronts)
+        gem_fronts.after_fit(failed, {"sockets": {"list": [{"id": "gem.camp", "space": "space:camp", "laid": False, "drawn": False}]}})
+        gem_fronts.after_fit(drawn, {"sockets": {"list": [{"id": "gem.camp", "space": "space:camp", "laid": True, "drawn": True}]}})
+        if socket_fit.FAILED_KEEPS_OLD:
+            self.assertEqual(failed, table(), "a gem the fit check failed keeps the old doorway and portal pieces")
+        self.assertEqual(drawn[0]["portal"]["piece"], "")
+        self.assertEqual(gem_fronts.after_fit(drawn, None), 0, "no surface yet: the hand's decision stands")
+
+    def test_idempotent_and_undone(self):
+        fronts = self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away"})])
+        edges = table()
+        gem_fronts.apply(edges, fronts)
+        once = copy.deepcopy(edges)
+        gem_fronts.apply(edges, fronts)
+        self.assertEqual(edges, once)
+        gem_fronts.apply(edges, {})
+        self.assertEqual(edges, table(), "a gem row taken out gives the way its pieces back")
+
+
+if __name__ == "__main__":
+    unittest.main()

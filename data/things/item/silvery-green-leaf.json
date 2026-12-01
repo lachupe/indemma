@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A single large oval leaf lying flat, top view, plain background. Silvery-green surface with a central rib and fine veins, edges slightly curled. Faint thin brown ink lines drawn across it like a simple map of paths and great trees.",
+   "category": "other",
+   "colours": [
+    "silvery green",
+    "pale silver grey",
+    "faded brown ink"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The game's description is missing ('Description too long'), so how the map is marked on the leaf is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Description too long.",
+    "flags": [
+     "Map of Caras Galadhon"
+    ],
+    "key": "silvery-green leaf",
+    "keywords": [
+     "leaf",
+     "map",
+     "Lorien",
+     "Lothlorien",
+     "Caras",
+     "Galadhon",
+     "lorien-map"
+    ],
+    "names": [
+     "a silvery-green leaf"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single large, long leaf, silvery-green on one side and paler on the other, with a central rib and fine veins. Faint drawn lines of a city map lie across its face. It is flat and slightly curled at the edges.",
+   "material": [
+    "leaf"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0022732ba9f2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a silvery-green leaf",
+   "shown": "not shown",
+   "size_m": [
+    0.22,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "Its keywords and flag make it a map of the city of the elves written on a leaf. Its own description is missing, so the look rests on its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-green-leaf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery-green leaf"
+ }
+}

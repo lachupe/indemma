@@ -1,0 +1,71 @@
+{
+	"name": "harlond",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:104402",
+			"frame": "space:a-watery-cave",
+			"at": [
+				58.0,
+				-76.0,
+				0.0
+			],
+			"was": [
+				61.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "FIX.70: Near a Dock (104402), the cave's landing, in the instance's own layout straight north of A Watery Cave (1124, 58,-77), whose way north leads to it; MMapper drew it three cells east, west of Harlond East Gate"
+		}
+	],
+	"spaces": {
+		"space:a-watery-cave": {
+			"name": "A Watery Cave",
+			"rooms": [
+				"map:104402",
+				"map:1124",
+				"map:1125",
+				"map:1126",
+				"map:1127",
+				"map:1128",
+				"map:1129",
+				"map:1130"
+			],
+			"display": "instance",
+			"icon": "cave",
+			"evidence": "FIX.70: Near a Dock (104402, \"a hollow in the rocks to the south might provide a safe landing\") is part of the watery cave's instance with A Watery Cave (1124), Tunnel's End (1125) and the tunnels behind it (the user: \"The room i am in should become part of the instance (rooms to the south). Instance should be hidden. Its entrance should be squeezed in the northern room\"): its rooms are drawn only inside it, its way in from The Gulf of Lhun (104383) drawn as a cave mouth in the south half of the gulf room's cell (61,-75); a portal, since a hidden space draws no entrance at all",
+			"front": "map:104383 south",
+			"portals": {
+				"map:104383 south": {
+					"at": [
+						61.0,
+						-75.375
+					],
+					"size": [
+						0.375,
+						0.25
+					],
+					"evidence": "MAPEDIT.125 (the user, 2026-10-26: \"Grey havens entrance has an instance right 1n of it. This instance got too big. It should be lower, and smaller, like squeezed in the room near grey havens. Right now it looks like the city icon itself.\"): the watery cave's mouth a small cave mouth inside The Gulf of Lhun (104383), against its south side over the Grey Havens' town icon (61,-76), 6 by 4 units, standing on the room's ground; was the whole south half of the room's cell (at 61,-75.25, size 1 x 0.5, FIX.70), a rock heap as wide as the town icon beside it, and the room was squeezed into the north half to make room for it, which it now has back. Undo: set at [61.0, -75.25], size [1.0, 0.5] and put back 104383's FIX.70 position/size lines (tools/place_by_hand.py, harlond)"
+				}
+			}
+		},
+		"space:tunnel-s-end": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.132 (the user, 2026-10-26: \"somehow there is an exit and a door north, but they are not shown. Are this two different instances? Then they should be merged together\"): the rules' cave behind A Watery Cave (Tunnel's End 1125 to In a Dark Hole 1130), drawn since FIX.70 as a miniature in place inside space:a-watery-cave, turned down: space:a-watery-cave already holds its six rooms in their own cells, so the place is one instance with no space nested in it. The door missing north of A Damp Passage 1129 was the hidden way back from A Slimy Tunnel 1128 (readings.json one_sided_doors). Undo: put back display miniature, front mume:14493598 south, portals {\"mume:14493598 south\": {\"own\": true}} and the FIX.70 evidence in place of `state` (tools/place_by_hand/harlond.json at the commit before)"
+		}
+	},
+	"watch": [
+		104383.0,
+		104402.0,
+		1124.0,
+		1125.0,
+		1129.0,
+		1130.0,
+		108299.0,
+		1122.0,
+		1367.0,
+		257.0
+	]
+}

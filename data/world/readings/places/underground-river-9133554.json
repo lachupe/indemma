@@ -1,0 +1,619 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-river-9133554",
+ "space": "space:underground-river",
+ "bundle_hash": "2cd87c7c1002",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A smugglers' den dug under a dry gully, reached down a hatch and a spiral earthen stair to storerooms, an office and propped-up tunnels, which a spiral dirt ramp in a vertical shaft joins to a natural, water-carved warren of muddy tunnels along a low-roofed underground river and its pools. From the river level two muddy slopes lead down to dripping passages and swirling pools, one of which sinks to a submerged passage that comes up into a leech-infested pool beside a chamber of polished bones; two other ways climb back out to the gully and the gulch above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8606371",
+   "name": "Steep Staircase of Packed Earth",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hatch set in the earthen ceiling"
+  },
+  {
+   "key": "mume:13590147",
+   "name": "Narrow, Winding Stairway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "winds its way around this dark excavation"
+  },
+  {
+   "key": "mume:3990115",
+   "name": "Base of an Earthen Stairway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "appears a mix of natural cavities"
+  },
+  {
+   "key": "mume:9844631",
+   "name": "Excavated Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cut through the earth and rock"
+  },
+  {
+   "key": "mume:12765698",
+   "name": "Dingy Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Water drips from the ceiling"
+  },
+  {
+   "key": "mume:7096858",
+   "name": "Junction in the Caverns",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The excavated tunnels form a junction here"
+  },
+  {
+   "key": "mume:4313113",
+   "name": "Cluttered Storage Area",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "shelves have been set into the dirt walls"
+  },
+  {
+   "key": "mume:10771168",
+   "name": "Hollowed Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "chamber of dirt and rock has been hollowed"
+  },
+  {
+   "key": "mume:6117856",
+   "name": "Mud-walled Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "A thick layer of packed mud coats"
+  },
+  {
+   "key": "mume:6731012",
+   "name": "Rough-cut Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "pits that show the excavators"
+  },
+  {
+   "key": "mume:3724254",
+   "name": "Makeshift Office",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This cavern has been made into an office"
+  },
+  {
+   "key": "mume:14698830",
+   "name": "Hewn Tunnel-bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "hacked through the clay and earth"
+  },
+  {
+   "key": "mume:8242394",
+   "name": "Base of a Muddy Ramp",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "curves up around the tunnel walls"
+  },
+  {
+   "key": "mume:1459732",
+   "name": "Dirt-carved Ramp",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the walls of this vertical tunnel"
+  },
+  {
+   "key": "mume:5514595",
+   "name": "Deep, Dank Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "boreholes marring the walls"
+  },
+  {
+   "key": "mume:1905342",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling hangs low over this underground river"
+  },
+  {
+   "key": "mume:13230273",
+   "name": "Dank Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "shoreline of an underground river"
+  },
+  {
+   "key": "mume:1263918",
+   "name": "Wet Tunnel Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling drops abruptly with the bend"
+  },
+  {
+   "key": "mume:14531217",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "ceiling, and are covered with a thick"
+  },
+  {
+   "key": "mume:7041216",
+   "name": "Abrupt End of the River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "reaches the tunnel shore to the north"
+  },
+  {
+   "key": "mume:9133554",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "An underground river flows through the dank tunnel"
+  },
+  {
+   "key": "mume:13384665",
+   "name": "End of a Wet Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stalactites hang from the ceiling"
+  },
+  {
+   "key": "mume:13372387",
+   "name": "Ledge along an Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ledge along an Underground River"
+  },
+  {
+   "key": "mume:5875710",
+   "name": "Shore of the Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the black depths of the underground river"
+  },
+  {
+   "key": "mume:8147965",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "slick brown walls guiding it"
+  },
+  {
+   "key": "mume:13384288",
+   "name": "Water-soaked Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:2397518",
+   "name": "Above a Steep Drop",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel continues to the east"
+  },
+  {
+   "key": "mume:10142875",
+   "name": "Bends of an Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stalactites hang from the ceiling"
+  },
+  {
+   "key": "mume:12119062",
+   "name": "Narrow Watery Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The underground river narrows here"
+  },
+  {
+   "key": "mume:8876453",
+   "name": "Underground Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "surrounded by rock on all sides"
+  },
+  {
+   "key": "mume:15896988",
+   "name": "Dark Hollow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This hollow in the side of the tunnel"
+  },
+  {
+   "key": "mume:2980289",
+   "name": "Slope in the Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel slopes steeply here"
+  },
+  {
+   "key": "mume:7330770",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaving little room for air"
+  },
+  {
+   "key": "mume:4978348",
+   "name": "Muddy Tunnel by an Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel continues its way through the"
+  },
+  {
+   "key": "mume:9609189",
+   "name": "Short Outcropping",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Underground River"
+  },
+  {
+   "key": "mume:8513960",
+   "name": "Dripping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Stalactites have been begun to form overhead"
+  },
+  {
+   "key": "mume:5161944",
+   "name": "Muddy Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A few roots poke through the ceiling"
+  },
+  {
+   "key": "mume:10173086",
+   "name": "Wet and Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The muddy walls close in here"
+  },
+  {
+   "key": "mume:4162968",
+   "name": "Damp and Dark Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The dark passage continues its muddy way"
+  },
+  {
+   "key": "mume:16396039",
+   "name": "Muddy Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "covers the walls, floor, and ceiling"
+  },
+  {
+   "key": "mume:4381890",
+   "name": "Mud-slick Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A round, muddy cave has hollowed out"
+  },
+  {
+   "key": "mume:12400869",
+   "name": "Bend in the Wet Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The muddy tunnel bends sharply here"
+  },
+  {
+   "key": "mume:6765166",
+   "name": "Wet Curving Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "carved from some great rush of water"
+  },
+  {
+   "key": "mume:14677100",
+   "name": "Sloping Passageway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "curves down into the depths"
+  },
+  {
+   "key": "mume:8773573",
+   "name": "Muddy Tunnel-bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel curves sharply"
+  },
+  {
+   "key": "mume:15493030",
+   "name": "Swirling Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "wet walls of dirt and clay surround"
+  },
+  {
+   "key": "mume:4731953",
+   "name": "Steep Muddy Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The muddy tunnel slopes upward here"
+  },
+  {
+   "key": "mume:3514170",
+   "name": "Winding Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "ceiling are pockmarked with deep indentations"
+  },
+  {
+   "key": "mume:3353509",
+   "name": "Submerged Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "come to a surface far above"
+  },
+  {
+   "key": "mume:768812",
+   "name": "Submerged Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the muck-covered walls closing in"
+  },
+  {
+   "key": "mume:7482496",
+   "name": "Pool of Swirling Water",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls and ceiling covered in"
+  },
+  {
+   "key": "mume:14393380",
+   "name": "Dank and Cavernous Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Water swirls around this cavern"
+  },
+  {
+   "key": "mume:16115890",
+   "name": "Massive Pile of Bones",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "polished bones covers the cavern floor"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13590147",
+   "exit": "up",
+   "to": "mume:8606371",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The earthen stairwell winds its way around"
+  },
+  {
+   "from": "mume:3990115",
+   "exit": "up",
+   "to": "mume:13590147",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "steps curve in a spiral up the wall"
+  },
+  {
+   "from": "mume:8242394",
+   "exit": "up",
+   "to": "mume:1459732",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "spirals around the walls of this vertical tunnel"
+  },
+  {
+   "from": "mume:1459732",
+   "exit": "up",
+   "to": "mume:5514595",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "ramp leads down into the darkness"
+  },
+  {
+   "from": "mume:2980289",
+   "exit": "up",
+   "to": "mume:2397518",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the ground drops abruptly into a slick"
+  },
+  {
+   "from": "mume:4731953",
+   "exit": "up",
+   "to": "mume:14677100",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "slopes upward here in a banked, twisting ramp"
+  },
+  {
+   "from": "mume:3353509",
+   "exit": "up",
+   "to": "mume:15493030",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "come to a surface far above"
+  },
+  {
+   "from": "mume:768812",
+   "exit": "up",
+   "to": "mume:7482496",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "pockets that seem to connect below the surface"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "steps curve in a spiral up the wall",
+   "spirals around the walls of this vertical tunnel",
+   "The tunnel slopes steeply here",
+   "come to a surface far above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8606371",
+   "exit": "up",
+   "to": "End of a Gully",
+   "what": "a wooden hatch in the earthen ceiling at the top of the stair"
+  },
+  {
+   "room": "mume:13230273",
+   "exit": "up",
+   "to": "Deep Gully",
+   "what": "a hidden door up out of the tunnel into the gully floor"
+  },
+  {
+   "room": "mume:5161944",
+   "exit": "up",
+   "to": "Deep Gulch",
+   "what": "a door up into the bed of the dry gulch"
+  }
+ ],
+ "doubts": [
+  "The Dirt-carved Ramp says the bottom of its vertical tunnel can be seen far below, so the two ways Base of a Muddy Ramp to Dirt-carved Ramp to Deep, Dank Tunnel may be one deep shaft rather than two storeys; check how tall to draw it.",
+  "Steep Muddy Tunnel up to Sloping Passageway is a twisting ramp whose side no text gives; MMapper draws it three cells away, so the bearing is left open.",
+  "Above a Steep Drop puts the muddy ramp at its western end, so I wrote Above a Steep Drop east of Slope in the Tunnel from the text, while MMapper draws Slope in the Tunnel to the south; a second look should choose.",
+  "Base of an Earthen Stairway is a mix of natural cavities and excavated earth, written hewn, and where the smugglers' dug works end and the water-carved tunnels begin (Deep, Dank Tunnel written natural) is a judgement.",
+  "The 13 smugglers' rooms (stairs, storerooms, office) are a dug den joined to the river caves only by the spiral ramp and could be drawn as their own nested space under End of a Gully.",
+  "Pool of Swirling Water's east exit to Dripping Tunnel has no way back; check in the game whether it is a one-way current.",
+  "The exit from Dank and Cavernous Pool west to Massive Pile of Bones is flagged NO_MATCH; check that it really leads there.",
+  "No room carries a sun or light flag and every text puts rock or a ceiling overhead, yet the found layer counts 2 rooms under the open sky; check which ones it drew open."
+ ]
+}

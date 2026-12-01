@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large irregular slab of raw red beef marbled with pale cream fat, a fat layer along one edge, wet cut surface, plain butchered chunk without bone, laid flat, side three-quarter view, plain grey background.",
+   "category": "other",
+   "colours": [
+    "red",
+    "pale cream",
+    "dark red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This piece of meat has been butchered from the corpse of some big animal. A bit of blood still drips from it. Once cooked it could be the main course of a big meal.",
+    "identify": "food",
+    "key": "large piece of raw beef",
+    "keywords": [
+     "meat",
+     "large",
+     "raw",
+     "piece",
+     "cow-meat",
+     "beef"
+    ],
+    "names": [
+     "a large piece of raw beef"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 192
+   },
+   "kit": "",
+   "look": "A large irregular slab of raw beef, bright red, marbled with pale fat and edged with a fat layer. One cut face is wet with a little blood. It has no bone.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "268aaf5d151a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This piece of meat has been butchered from the corpse of some big animal.",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is the shared raw-meat text, here from a cow, so it is shown as marbled red beef. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-raw-beef",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of raw beef"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single cut rose with a slender green stem, a few leaves and small thorns, the open bloom ivory white with petal edges tinted deep crimson, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "ivory white",
+    "muted crimson",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "You see a delicate looking rose here.",
+    "key": "ivory coloured rose with a tint of crimson",
+    "keywords": [
+     "rose",
+     "flower",
+     "ivory",
+     "crimson"
+    ],
+    "names": [
+     "an ivory coloured rose with a tint of crimson"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single cut rose on a slender green stem with a few leaves and thorns. Its full bloom is ivory white, the petal edges blushed with crimson. It is fresh and delicate.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b12b90385d9b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an ivory coloured rose with a tint of crimson",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The name gives the colours, ivory with a crimson tint. The description only says it is delicate. It is a keepsake carried in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ivory-coloured-rose-with-a-tint-of-crimson",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ivory coloured rose with a tint of crimson"
+ }
+}

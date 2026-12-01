@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "damp-mine-13555752",
+ "space": "space:damp-mine",
+ "bundle_hash": "0ec0e7360ae3",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small, damp mine dug under the rolling hills, entered from the grass by a way down. Its first gallery is braced by a lattice of giant wooden beams, its smooth-cut walls trickling with water, the ground sloping sharply up on the west towards the way out; east of it a second gallery ends at an uneven wall and rubble, where a miner works by a mine cart at the end of the rails.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:5785233",
+   "name": "Damp Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this damp underground dig"
+  },
+  {
+   "key": "mume:5190082",
+   "name": "Damp Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The black, rocky walls here are cut"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A wooden lattice extends from the west",
+   "To the east an uneven wall blocks"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5785233",
+   "exit": "up",
+   "to": "Gentle Rolling Hills",
+   "what": "a steep slope up on the west side to the hills, sheltered by two giant rocks"
+  }
+ ],
+ "doubts": [
+  "The way up to the hills is an up exit, but the text puts a sharp upward slope on the western wall with rocks against the wind, so the entrance may be drawn as a sloping adit rising westward rather than a shaft; a second look should decide.",
+  "How deep the mine lies under the Gentle Rolling Hills the text does not say, and it is left open.",
+  "The mine is hewn rock braced with timber; the drawing should show the wooden lattice of beams and the iron rails in both galleries, which the text alone gives."
+ ]
+}

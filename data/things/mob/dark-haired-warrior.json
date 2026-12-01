@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A grim man with long dark unkempt hair and a short dark beard, bare head, dull dark iron mail shirt over a brown leather jerkin, black wool cloak, dark trousers and boots, plain iron sword at hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "plain iron sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "dark iron",
+    "black wool",
+    "rust brown leather",
+    "dark brown hair"
+   ],
+   "culture": "mannish",
+   "doubts": [
+    "His people and his master are not named, so he could be a Dunlending or a servant of the Shadow."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "dark-haired warrior",
+    "names": [
+     "A dark-haired warrior"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Knight.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A dark-haired warrior is here, trying to fulfil his murky tasks."
+    ]
+   },
+   "look": "A grim man with long, dark, unkempt hair and a short dark beard. Keep the knight body but bare his head and swap bright plate for a dark mail shirt over a dull brown leather jerkin, a black wool cloak and a plain iron sword. He looks furtive and hard, a man on dark errands.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7a5b56f508b6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark-haired warrior is here, trying to fulfil his murky tasks.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name gives dark hair and the room line gives murky tasks, which suit a dull, dark-clad fighter more than a shining knight."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-haired-warrior",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark-haired warrior"
+ }
+}

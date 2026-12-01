@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A short stocky dwarf, full body, neutral A-pose, plain background. Bushy grey-brown beard tucked into a belt, brown wool hood pushed back, undyed wool tunic with rolled sleeves, rust brown apron, heavy boots. Holds a straw broom. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "straw broom"
+   ],
+   "clips": [
+    "work",
+    "run"
+   ],
+   "colours": [
+    "undyed wool",
+    "rust brown",
+    "dark leather brown",
+    "straw yellow-brown",
+    "grey-brown beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "line:a dwarven peasant runs like crazy to keep his house clean",
+    "names": [],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A dwarven peasant runs like crazy to keep his house clean."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A stocky, harried dwarf in plain homespun: a wool tunic, a rolled-up sleeve, an apron and a hood pushed back, with a bushy beard tucked into his belt. He holds a straw broom and bustles about. Variant of the dwarf warrior: remove the armour and weapon, add homespun clothes and a broom.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1427ece4d948",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dwarven peasant runs like crazy to keep his house clean.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows a peasant cleaning his house, so the dwarf body stays but the warrior gear becomes homespun clothes and a broom."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-dwarven-peasant-runs-like-crazy-to-keep-his-house-clean",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a dwarven peasant runs like crazy to keep his house clean"
+ }
+}

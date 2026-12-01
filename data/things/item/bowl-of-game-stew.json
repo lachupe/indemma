@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round wooden bowl, three-quarter view, plain background. It is filled with thick brown stew holding large chunks of meat and small diced orange and green vegetables.",
+   "category": "other",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "dull orange"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Inside the bowl there is a well-stirred stew composed of large pieces of meat and some vegetables, which have been chopped up into small pieces. The meat looks rather fibrous but seems to be tender, hinting at the stew having been cooked for quite a long time. This impression is supported by its pappy consistency. The ingredients look as if they have been carefully chosen to blend together for a nice taste and have been mixed in just the right ratio, so that the stew is neither thin and watery nor fat and oily. This will surely be a very pleasurable, sating meal; indeed the aroma alone is enough to whet one's appetite.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "bowl of game stew",
+    "keywords": [
+     "food",
+     "stew",
+     "meatstew",
+     "bowl",
+     "meat"
+    ],
+    "names": [
+     "a bowl of game stew"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A plain round bowl filled with thick stew. Large chunks of fibrous meat sit among small chopped vegetables.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d18f9e3512c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large pieces of meat and some vegetables, which have been chopped up into small pieces",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text gives large pieces of meat and chopped vegetables in a thick stew. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-game-stew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of game stew"
+ }
+}

@@ -1,0 +1,5676 @@
+{
+ "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
+ "kinds": {
+  "acorns": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "alcove": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "altar": {
+   "decision": "draw",
+   "kind": "altar",
+   "builder": "props",
+   "words_fill": false
+  },
+  "animal": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "anthill": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "antlers": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "ants": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "anvil": {
+   "decision": "draw",
+   "kind": "anvil",
+   "builder": "props",
+   "words_fill": false
+  },
+  "apothecary_shelf": {
+   "decision": "draw",
+   "kind": "apothecary_shelf",
+   "builder": "props",
+   "words_fill": false
+  },
+  "apple_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "apples": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "arch": {
+   "decision": "alias",
+   "to": "archway"
+  },
+  "arch_ring": {
+   "decision": "draw",
+   "kind": "arch_ring",
+   "builder": "props",
+   "words_fill": false
+  },
+  "archer": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "archway": {
+   "decision": "draw",
+   "kind": "archway",
+   "builder": "opening",
+   "words_fill": false
+  },
+  "archwaywide": {
+   "decision": "alias",
+   "to": "archway"
+  },
+  "armour": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "armour_stand": {
+   "decision": "alias",
+   "to": "weapon_rack"
+  },
+  "arrow": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "arrow_rack": {
+   "decision": "alias",
+   "to": "bow_rack"
+  },
+  "arrowhead": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "arrows": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "ash_pile": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "axe": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "backpack": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bag": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "banister": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "banner": {
+   "decision": "draw",
+   "kind": "banner",
+   "builder": "props",
+   "words_fill": false
+  },
+  "banner_small": {
+   "decision": "draw",
+   "kind": "banner_small",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bar": {
+   "decision": "alias",
+   "to": "counter"
+  },
+  "barn": {
+   "decision": "draw",
+   "kind": "barn",
+   "builder": "frontage",
+   "words_fill": false
+  },
+  "barns": {
+   "decision": "alias",
+   "to": "barn"
+  },
+  "barrel": {
+   "decision": "draw",
+   "kind": "barrel",
+   "builder": "props",
+   "words_fill": false
+  },
+  "barrels": {
+   "decision": "alias",
+   "to": "barrel"
+  },
+  "barricade": {
+   "decision": "draw",
+   "kind": "barricade",
+   "builder": "props",
+   "words_fill": false
+  },
+  "barrow": {
+   "decision": "alias",
+   "to": "graves"
+  },
+  "bars": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "basalt_pillars": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "basin": {
+   "decision": "alias",
+   "to": "trough"
+  },
+  "bat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bathtub": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "battering_ram": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "beam": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "beams": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "bear": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bear_fur": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bear_mosaic": {
+   "decision": "alias",
+   "to": "wall_relief"
+  },
+  "beaver": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "beaver_dam": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "beaver_hut": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "bed": {
+   "decision": "draw",
+   "kind": "bed",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bedding": {
+   "decision": "alias",
+   "to": "bedroll"
+  },
+  "bedroll": {
+   "decision": "draw",
+   "kind": "bedroll",
+   "builder": "props",
+   "words_fill": false
+  },
+  "beds": {
+   "decision": "alias",
+   "to": "bed"
+  },
+  "bee": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "beehive": {
+   "decision": "draw",
+   "kind": "beehive",
+   "builder": "props",
+   "words_fill": false
+  },
+  "beetle": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "beggar": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bell": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bellows": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "bells": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "belt": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bench": {
+   "decision": "draw",
+   "kind": "bench",
+   "builder": "props",
+   "words_fill": false
+  },
+  "benches": {
+   "decision": "alias",
+   "to": "bench"
+  },
+  "birch": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "bird": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bird_nest": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "birdhouse": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "blood": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "blood_smears": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "bloodstains": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "boar": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "boar_cub": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "boards": {
+   "decision": "alias",
+   "to": "lumber"
+  },
+  "boat": {
+   "decision": "draw",
+   "kind": "boat",
+   "builder": "props",
+   "words_fill": false
+  },
+  "boat_afloat": {
+   "decision": "draw",
+   "kind": "boat_afloat",
+   "builder": "props",
+   "words_fill": false
+  },
+  "boat_landing": {
+   "decision": "alias",
+   "to": "landing"
+  },
+  "bodies": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "body": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "bone_key": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bone_pile": {
+   "decision": "alias",
+   "to": "bones"
+  },
+  "bones": {
+   "decision": "draw",
+   "kind": "bones",
+   "builder": "props",
+   "words_fill": false
+  },
+  "book": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bookcase": {
+   "decision": "alias",
+   "to": "shelf"
+  },
+  "bookshelf": {
+   "decision": "alias",
+   "to": "shelf"
+  },
+  "boots": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "boreholes": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "bottle": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bottles": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "boulder": {
+   "decision": "draw",
+   "kind": "boulder",
+   "builder": "props",
+   "words_fill": false
+  },
+  "boulders": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "bounder": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bow": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bow_rack": {
+   "decision": "draw",
+   "kind": "bow_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bowl": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "box": {
+   "decision": "alias",
+   "to": "chest"
+  },
+  "boxes": {
+   "decision": "alias",
+   "to": "crate"
+  },
+  "bracelet": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bracken": {
+   "decision": "draw",
+   "kind": "bracken",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bracket_fungus": {
+   "decision": "alias",
+   "to": "mushrooms"
+  },
+  "bramble": {
+   "decision": "alias",
+   "to": "bush"
+  },
+  "branch": {
+   "decision": "alias",
+   "to": "log"
+  },
+  "brazier": {
+   "decision": "none",
+   "why": "a lit or hanging fixture; the client has lamp, torch and candle_stand only",
+   "sort": "light_fixture",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "bread": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bread_oven": {
+   "decision": "draw",
+   "kind": "bread_oven",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bread_shelf": {
+   "decision": "draw",
+   "kind": "bread_shelf",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bridge": {
+   "decision": "draw",
+   "kind": "bridge",
+   "builder": "props",
+   "why": "a span: the hand's bridge survey places it (data/overlays/readings.json), the reading's prop is not written",
+   "words_fill": false
+  },
+  "bridge_cross": {
+   "decision": "draw",
+   "kind": "bridge_cross",
+   "builder": "props",
+   "why": "a span: the hand's bridge survey places it (data/overlays/readings.json), the reading's prop is not written",
+   "words_fill": false
+  },
+  "broadsword": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "brook": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "brush_heap": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "bubble": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "bucket": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "bucket_fill": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "building": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "buildings": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "bull": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "bunk": {
+   "decision": "draw",
+   "kind": "bunk",
+   "builder": "props",
+   "words_fill": false
+  },
+  "burial_mound": {
+   "decision": "alias",
+   "to": "graves"
+  },
+  "burn_scar": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "burnt_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "burrow": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 14,
+   "rooms": 14
+  },
+  "burrows": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "bush": {
+   "decision": "draw",
+   "kind": "bush",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bushes": {
+   "decision": "alias",
+   "to": "bush"
+  },
+  "butcher_block": {
+   "decision": "draw",
+   "kind": "butcher_block",
+   "builder": "props",
+   "words_fill": false
+  },
+  "butterfly": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "byre": {
+   "decision": "alias",
+   "to": "barn"
+  },
+  "byres": {
+   "decision": "alias",
+   "to": "barn"
+  },
+  "cabin": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "cabinet": {
+   "decision": "alias",
+   "to": "shelf"
+  },
+  "cabins": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "cage": {
+   "decision": "draw",
+   "kind": "cage",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cairn": {
+   "decision": "draw",
+   "kind": "cairn",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp": {
+   "decision": "draw",
+   "kind": "camp",
+   "builder": "props",
+   "words_fill": false
+  },
+  "campfire": {
+   "decision": "draw",
+   "kind": "campfire",
+   "builder": "props",
+   "words_fill": false
+  },
+  "candle_stand": {
+   "decision": "draw",
+   "kind": "candle_stand",
+   "builder": "props",
+   "words_fill": false
+  },
+  "canopy": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "carcass": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "carcasses": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "carp": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "carpet": {
+   "decision": "alias",
+   "to": "rug"
+  },
+  "cart": {
+   "decision": "draw",
+   "kind": "cart",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cart_tracks": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "carving": {
+   "decision": "alias",
+   "to": "wall_relief"
+  },
+  "cat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "cauldron": {
+   "decision": "draw",
+   "kind": "cauldron",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cave_mouth": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "cavebear": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "ceiling": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "cell": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "chain": {
+   "decision": "alias",
+   "to": "shackles"
+  },
+  "chains": {
+   "decision": "alias",
+   "to": "shackles"
+  },
+  "chair": {
+   "decision": "draw",
+   "kind": "chair",
+   "builder": "props",
+   "words_fill": false
+  },
+  "chairs": {
+   "decision": "alias",
+   "to": "chair"
+  },
+  "chandelier": {
+   "decision": "none",
+   "why": "a lit or hanging fixture; the client has lamp, torch and candle_stand only",
+   "sort": "light_fixture",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "charm": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "cheese": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "chessboard": {
+   "decision": "draw",
+   "kind": "chessboard",
+   "builder": "props",
+   "words_fill": false
+  },
+  "chest": {
+   "decision": "draw",
+   "kind": "chest",
+   "builder": "props",
+   "words_fill": false
+  },
+  "chests": {
+   "decision": "alias",
+   "to": "chest"
+  },
+  "chimney": {
+   "decision": "alias",
+   "to": "chimney_tower"
+  },
+  "chimney_tower": {
+   "decision": "draw",
+   "kind": "chimney_tower",
+   "builder": "props",
+   "words_fill": false
+  },
+  "chute": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "circlet": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "cistern": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "claw_marks": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "clay_vein": {
+   "decision": "none",
+   "why": "ore or clay showing in rock: a wall or floor decal, not an object",
+   "sort": "vein",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "cliff": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "cliffs": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "cloak": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "clock": {
+   "decision": "draw",
+   "kind": "clock",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cloth": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "cloth_bolts": {
+   "decision": "draw",
+   "kind": "cloth_bolts",
+   "builder": "props",
+   "words_fill": false
+  },
+  "clothes": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "clothesline": {
+   "decision": "draw",
+   "kind": "clothesline",
+   "builder": "props",
+   "words_fill": false
+  },
+  "clothing": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "clover": {
+   "decision": "alias",
+   "to": "flowers"
+  },
+  "club": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "coal": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "coat_rack": {
+   "decision": "none",
+   "why": "a piece of furniture the client lacks",
+   "sort": "furniture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "cobweb": {
+   "decision": "draw",
+   "kind": "cobweb",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cobwebs": {
+   "decision": "alias",
+   "to": "cobweb"
+  },
+  "cocoon": {
+   "decision": "draw",
+   "kind": "cocoon",
+   "builder": "props",
+   "words_fill": false
+  },
+  "coffin": {
+   "decision": "alias",
+   "to": "sarcophagus"
+  },
+  "coil": {
+   "decision": "alias",
+   "to": "rope"
+  },
+  "coin": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "coins": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "column": {
+   "decision": "draw",
+   "kind": "column",
+   "builder": "props",
+   "words_fill": false
+  },
+  "columns": {
+   "decision": "alias",
+   "to": "column"
+  },
+  "compost": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 5,
+   "rooms": 5
+  },
+  "compost_heap": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "contraption": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "coop": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "corpse": {
+   "decision": "draw",
+   "kind": "corpse",
+   "builder": "props",
+   "words_fill": false
+  },
+  "corpses": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "cot": {
+   "decision": "alias",
+   "to": "bed"
+  },
+  "cottage": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "cottages": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "couch": {
+   "decision": "alias",
+   "to": "chair"
+  },
+  "counter": {
+   "decision": "draw",
+   "kind": "counter",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cow": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "crack": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 16,
+   "rooms": 16
+  },
+  "cradle": {
+   "decision": "none",
+   "why": "a piece of furniture the client lacks",
+   "sort": "furniture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "crane": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "crate": {
+   "decision": "draw",
+   "kind": "crate",
+   "builder": "props",
+   "words_fill": false
+  },
+  "crates": {
+   "decision": "alias",
+   "to": "crate"
+  },
+  "crayfish": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "crevice": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "crop": {
+   "decision": "alias",
+   "to": "crops"
+  },
+  "crops": {
+   "decision": "draw",
+   "kind": "crops",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cross": {
+   "decision": "none",
+   "why": "a plaque, a mirror or a cross fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "crow": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "crystals": {
+   "decision": "draw",
+   "kind": "crystals",
+   "builder": "props",
+   "words_fill": false
+  },
+  "curtain": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "curtains": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "cushion": {
+   "decision": "alias",
+   "to": "chair"
+  },
+  "dagger": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "dais": {
+   "decision": "none",
+   "why": "a raised stage or deck; no piece",
+   "sort": "platform",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "dam": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "dead_branches": {
+   "decision": "alias",
+   "to": "log"
+  },
+  "dead_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "debris": {
+   "decision": "reread",
+   "why": "catch-all kind: debris of what, the reread re-kinds it"
+  },
+  "deer": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "den": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "desk": {
+   "decision": "alias",
+   "to": "table"
+  },
+  "ditch": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 5,
+   "rooms": 5
+  },
+  "dock": {
+   "decision": "alias",
+   "to": "landing"
+  },
+  "dog": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "door": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "doors": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "dove": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "drawbridge": {
+   "decision": "draw",
+   "kind": "drawbridge",
+   "builder": "props",
+   "why": "a span: the hand's bridge survey places it (data/overlays/readings.json), the reading's prop is not written",
+   "words_fill": false
+  },
+  "dress_form": {
+   "decision": "draw",
+   "kind": "dress_form",
+   "builder": "props",
+   "words_fill": false
+  },
+  "drum": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "drunk": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "drying_herbs": {
+   "decision": "draw",
+   "kind": "drying_herbs",
+   "builder": "props",
+   "words_fill": false
+  },
+  "duck": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "dune": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "dung": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "dung_heap": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 2,
+   "rooms": 1
+  },
+  "dunghill": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "dust": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "dwelling": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "eagle": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "eaglet": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "earth_wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "eel": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "egg": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "egg_sac": {
+   "decision": "alias",
+   "to": "cocoon"
+  },
+  "egg_sacks": {
+   "decision": "alias",
+   "to": "cocoon"
+  },
+  "eggs": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "eggsac": {
+   "decision": "alias",
+   "to": "cocoon"
+  },
+  "elf": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "elk": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "exit:alley": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:archway": {
+   "decision": "draw",
+   "kind": "archway",
+   "builder": "opening"
+  },
+  "exit:bank": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:boat": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:branch": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:bridge": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:burrow": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:catwalk": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:cave": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:cave_mouth": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:chimney": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:chute": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:clear_path": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:cleft": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:climb": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:corridor": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:crack": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:crawl": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:crevice": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:curtain": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:dive": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:dock": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:door": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:doorway": {
+   "decision": "draw",
+   "kind": "archway",
+   "builder": "opening",
+   "why": "the side's named opening (WayOpenings picks the kit's arch by style)"
+  },
+  "exit:drop": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:ferry": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:ford": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:gallery": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:gangway": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:gap": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gap_in_hedge": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gap_in_hole": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gap_in_rock": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gap_in_rubble": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gap_in_wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:gate": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:gate_in_fence": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:grate": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:gully": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:hatch": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:hidden_door": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:hole": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:hole_in_fence": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:jump": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:ladder": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:landing": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:lane": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:ledge": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:open_ground": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:opening": {
+   "decision": "draw",
+   "kind": "archway",
+   "builder": "opening",
+   "why": "the side's named opening (WayOpenings picks the kit's arch by style)"
+  },
+  "exit:pass": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:passage": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:path": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:peninsula_path": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:pier": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:pit": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:platform": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:portal": {
+   "decision": "draw",
+   "kind": "archway",
+   "builder": "opening",
+   "why": "the side's named opening (WayOpenings picks the kit's arch by style)"
+  },
+  "exit:portcullis": {
+   "decision": "draw",
+   "kind": "portcullis",
+   "builder": "opening"
+  },
+  "exit:quay": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:ramp": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:rampart": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:road": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:root": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:rope": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:rope_ladder": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:ruins": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:scramble": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:secret_door": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:secret_stair": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:shaft": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:slab": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:slide": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:slope": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:squeeze": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:stairs": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:step": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:stepping_stones": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:steps": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:stream_bed": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:street": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:swim": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:tent_flap": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:track": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:trail": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:trapdoor": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:tree_climb": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:trench": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:tunnel": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:wade": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:wading": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:walkway": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way of moving (climb, swim, stairs): the ways system"
+  },
+  "exit:wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "exit:water": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a way you walk on, not an object"
+  },
+  "exit:wicket": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a door or gate on the side: the doors system"
+  },
+  "exit:window": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a gap in a barrier: the sides system"
+  },
+  "farm": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "farmhouse": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "farmhouses": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "fence": {
+   "decision": "alias",
+   "to": "fence_run"
+  },
+  "fence_run": {
+   "decision": "draw",
+   "kind": "fence_run",
+   "builder": "props",
+   "words_fill": false
+  },
+  "fences": {
+   "decision": "alias",
+   "to": "fence_run"
+  },
+  "fern": {
+   "decision": "alias",
+   "to": "bracken"
+  },
+  "ferns": {
+   "decision": "alias",
+   "to": "bracken"
+  },
+  "fetters": {
+   "decision": "alias",
+   "to": "shackles"
+  },
+  "field": {
+   "decision": "alias",
+   "to": "crops"
+  },
+  "field_mouse": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "figure": {
+   "decision": "reread",
+   "why": "catch-all: a statue, a carving or a person, the reread re-kinds it"
+  },
+  "fir_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "fire": {
+   "decision": "alias",
+   "to": "campfire"
+  },
+  "fire_pit": {
+   "decision": "alias",
+   "to": "campfire"
+  },
+  "fireplace": {
+   "decision": "alias",
+   "to": "hearth"
+  },
+  "fish": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "fish_rack": {
+   "decision": "draw",
+   "kind": "fish_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "fish_remains": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "fisherman": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "fishing_gear": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "fishing_net": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "fishing_rod": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "flag": {
+   "decision": "draw",
+   "kind": "flag",
+   "builder": "props",
+   "words_fill": false
+  },
+  "flask": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "flat_stone": {
+   "decision": "alias",
+   "to": "stone_blocks"
+  },
+  "flet": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "flets": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "flock": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "floor": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "flower": {
+   "decision": "alias",
+   "to": "flowers"
+  },
+  "flowers": {
+   "decision": "draw",
+   "kind": "flowers",
+   "builder": "props",
+   "words_fill": false
+  },
+  "food": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "footprints": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 5,
+   "rooms": 5
+  },
+  "ford": {
+   "decision": "draw",
+   "kind": "ford",
+   "builder": "props",
+   "words_fill": false
+  },
+  "forge": {
+   "decision": "alias",
+   "to": "smithy"
+  },
+  "fossils": {
+   "decision": "none",
+   "why": "ore or clay showing in rock: a wall or floor decal, not an object",
+   "sort": "vein",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "fountain": {
+   "decision": "draw",
+   "kind": "fountain",
+   "builder": "props",
+   "words_fill": false
+  },
+  "fox": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "frog": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "fruit": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "fruit_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "fruit_trees": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "fungi": {
+   "decision": "alias",
+   "to": "mushrooms"
+  },
+  "fungus": {
+   "decision": "alias",
+   "to": "mushrooms"
+  },
+  "fur": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "furrow": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 2,
+   "rooms": 2
+  },
+  "gallery": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "gallows": {
+   "decision": "draw",
+   "kind": "gallows",
+   "builder": "props",
+   "words_fill": false
+  },
+  "garbage_pile": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "garden": {
+   "decision": "alias",
+   "to": "flowers"
+  },
+  "garden_patch": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "gate": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "gate_wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "gazebo": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "giant": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "glass": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "glow": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "goat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "gold": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "gore": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "graffiti": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 2,
+   "rooms": 2
+  },
+  "grasshopper": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "grate": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "grave": {
+   "decision": "alias",
+   "to": "graves"
+  },
+  "gravel": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "graves": {
+   "decision": "draw",
+   "kind": "graves",
+   "builder": "props",
+   "words_fill": false
+  },
+  "grindstone": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "grouse": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "grove": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "guano": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "guard": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "guild_banner": {
+   "decision": "draw",
+   "kind": "guild_banner",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hammock": {
+   "decision": "alias",
+   "to": "bed"
+  },
+  "hanged": {
+   "decision": "draw",
+   "kind": "hanged",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hanging_corpse": {
+   "decision": "alias",
+   "to": "hanged"
+  },
+  "hanging_corpses": {
+   "decision": "alias",
+   "to": "hanged"
+  },
+  "hare": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "harp": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hat_stand": {
+   "decision": "none",
+   "why": "a piece of furniture the client lacks",
+   "sort": "furniture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "hatch": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "hawk": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "hay": {
+   "decision": "draw",
+   "kind": "hay",
+   "builder": "props",
+   "words_fill": false
+  },
+  "haystack": {
+   "decision": "alias",
+   "to": "hay"
+  },
+  "heap": {
+   "decision": "reread",
+   "why": "catch-all kind: a heap of what, the reread re-kinds it"
+  },
+  "hearth": {
+   "decision": "draw",
+   "kind": "hearth",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hedge": {
+   "decision": "draw",
+   "kind": "hedge",
+   "builder": "props",
+   "words_fill": false
+  },
+  "helm": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "helmet": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hen": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "herb": {
+   "decision": "alias",
+   "to": "herbs"
+  },
+  "herbs": {
+   "decision": "draw",
+   "kind": "herbs",
+   "builder": "props",
+   "words_fill": false
+  },
+  "heron": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "hide_frame": {
+   "decision": "draw",
+   "kind": "hide_frame",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hides": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hill": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "hinges": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "hitching_post": {
+   "decision": "none",
+   "why": "a post or pole standing on its own (hitching, tent, wall pole)",
+   "sort": "post",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "hobbit": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "hobbit_child": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "hobbit_hole": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "hole": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "hole_door": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "holes": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "hollow": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "hollow_tree": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "holly": {
+   "decision": "alias",
+   "to": "bush"
+  },
+  "hollyberries": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "honeycomb": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hook": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "hooks": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 7,
+   "rooms": 7
+  },
+  "horn": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hornet_nest": {
+   "decision": "alias",
+   "to": "nest"
+  },
+  "horse": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "horseshoe": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "house": {
+   "decision": "draw",
+   "kind": "house",
+   "builder": "frontage",
+   "why": "a reader's house, building or structure that the words call a hut is a hut (readings_props.HOUSE_KINDS)",
+   "words_fill": false
+  },
+  "house_door": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "houses": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "hovel": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "hovels": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "husk": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "husks": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "hut": {
+   "decision": "draw",
+   "kind": "hut",
+   "builder": "frontage",
+   "words_fill": false
+  },
+  "huts": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "ibex": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "ice": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "ice_blocks": {
+   "decision": "alias",
+   "to": "ice_mound"
+  },
+  "ice_formation": {
+   "decision": "alias",
+   "to": "ice_mound"
+  },
+  "ice_mound": {
+   "decision": "draw",
+   "kind": "ice_mound",
+   "builder": "props",
+   "words_fill": false
+  },
+  "icicles": {
+   "decision": "alias",
+   "to": "stalagmites"
+  },
+  "impaled_head": {
+   "decision": "none",
+   "why": "a grisly display of skulls and heads on poles and stakes",
+   "sort": "stake_display",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "inscription": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 6,
+   "rooms": 6
+  },
+  "insects": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "islet": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "item": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "jetty": {
+   "decision": "alias",
+   "to": "landing"
+  },
+  "jewel_case": {
+   "decision": "draw",
+   "kind": "jewel_case",
+   "builder": "props",
+   "words_fill": false
+  },
+  "journal": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "kennel": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "key": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "key_rack": {
+   "decision": "draw",
+   "kind": "key_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "knife": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "knives": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "ladder": {
+   "decision": "draw",
+   "kind": "ladder",
+   "builder": "props",
+   "words_fill": false
+  },
+  "lake": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "lamp": {
+   "decision": "draw",
+   "kind": "lamp",
+   "builder": "props",
+   "words_fill": false
+  },
+  "lamplighter": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "lamps": {
+   "decision": "alias",
+   "to": "lamp"
+  },
+  "lance": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "landing": {
+   "decision": "draw",
+   "kind": "landing",
+   "builder": "props",
+   "words_fill": false
+  },
+  "lantern": {
+   "decision": "alias",
+   "to": "lamp"
+  },
+  "latrine": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "leaf_pile": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 5,
+   "rooms": 5
+  },
+  "lean_to": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "leaves": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "lectern": {
+   "decision": "draw",
+   "kind": "lectern",
+   "builder": "props",
+   "words_fill": false
+  },
+  "leech": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "lever": {
+   "decision": "draw",
+   "kind": "lever",
+   "builder": "props",
+   "words_fill": false
+  },
+  "levers": {
+   "decision": "alias",
+   "to": "lever"
+  },
+  "light": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "lilies": {
+   "decision": "draw",
+   "kind": "lilies",
+   "builder": "props",
+   "words_fill": false
+  },
+  "lion": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "lion_cub": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "lioness": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "litter": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "lizard": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "lock": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "log": {
+   "decision": "draw",
+   "kind": "log",
+   "builder": "props",
+   "words_fill": false
+  },
+  "log_chute": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "logs": {
+   "decision": "alias",
+   "to": "log"
+  },
+  "lookout": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "loot": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "lumber": {
+   "decision": "draw",
+   "kind": "lumber",
+   "builder": "props",
+   "words_fill": false
+  },
+  "machinery": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "mailbox": {
+   "decision": "draw",
+   "kind": "mailbox",
+   "builder": "props",
+   "words_fill": false
+  },
+  "man": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "manacles": {
+   "decision": "alias",
+   "to": "shackles"
+  },
+  "map": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "map_case": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "marmot": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "mast": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "meat": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "meat_hook": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "mechanism": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "menhir": {
+   "decision": "alias",
+   "to": "standing_stone"
+  },
+  "millipede": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "millstone": {
+   "decision": "draw",
+   "kind": "millstone",
+   "builder": "props",
+   "words_fill": false
+  },
+  "mine_cart": {
+   "decision": "draw",
+   "kind": "mine_cart",
+   "builder": "props",
+   "words_fill": false
+  },
+  "mine_track": {
+   "decision": "none",
+   "why": "mine rails: a run of track, as mine_cart runs on",
+   "sort": "rails",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "mineworks": {
+   "decision": "draw",
+   "kind": "mineworks",
+   "builder": "props",
+   "words_fill": false
+  },
+  "mining_equipment": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "mining_tools": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "mirror": {
+   "decision": "none",
+   "why": "a plaque, a mirror or a cross fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "mole_hill": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "molehill": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "monster": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "monument": {
+   "decision": "alias",
+   "to": "statue"
+  },
+  "mosquitoes": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "moss": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 22,
+   "rooms": 22
+  },
+  "moss_roots": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "moth": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "mould": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 2,
+   "rooms": 2
+  },
+  "mound": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 20,
+   "rooms": 20
+  },
+  "mounds": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "mount": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "mountain_goat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "mug": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "mule": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "mural": {
+   "decision": "draw",
+   "kind": "mural",
+   "builder": "props",
+   "words_fill": false
+  },
+  "mushroom": {
+   "decision": "alias",
+   "to": "mushrooms"
+  },
+  "mushrooms": {
+   "decision": "draw",
+   "kind": "mushrooms",
+   "builder": "props",
+   "words_fill": false
+  },
+  "nest": {
+   "decision": "draw",
+   "kind": "nest",
+   "builder": "props",
+   "words_fill": false
+  },
+  "nests": {
+   "decision": "alias",
+   "to": "nest"
+  },
+  "net": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "niche": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "nightingale": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "noose": {
+   "decision": "alias",
+   "to": "rope"
+  },
+  "note": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "notice": {
+   "decision": "draw",
+   "kind": "notice",
+   "builder": "props",
+   "words_fill": false
+  },
+  "nugget": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "nuts": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "oak": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "opossum": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "orb": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "orc": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "orc_archer": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "orc_patrol": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "orc_sentry": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "ore": {
+   "decision": "none",
+   "why": "ore or clay showing in rock: a wall or floor decal, not an object",
+   "sort": "vein",
+   "queue": "textures",
+   "props": 5,
+   "rooms": 5
+  },
+  "ore_vein": {
+   "decision": "none",
+   "why": "ore or clay showing in rock: a wall or floor decal, not an object",
+   "sort": "vein",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "ore_veins": {
+   "decision": "none",
+   "why": "ore or clay showing in rock: a wall or floor decal, not an object",
+   "sort": "vein",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "orm": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "other": {
+   "decision": "reread",
+   "why": "catch-all kind: the reread (stage 4) re-kinds each one"
+  },
+  "otter": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "oven": {
+   "decision": "alias",
+   "to": "bread_oven"
+  },
+  "owl": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "ox": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "pack_horse": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "pail": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "painting": {
+   "decision": "alias",
+   "to": "wall_painting"
+  },
+  "palantir": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "palisade": {
+   "decision": "draw",
+   "kind": "palisade",
+   "builder": "props",
+   "words_fill": false
+  },
+  "pallet": {
+   "decision": "alias",
+   "to": "bed"
+  },
+  "pan": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "panels": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "paper": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "papers": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "passer_by": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "path": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "pavilion": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "paving": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "peat_pit": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "peat_stack": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "pebbles": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "pedestal": {
+   "decision": "none",
+   "why": "a raised stage or deck; no piece",
+   "sort": "platform",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "peg": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "pelts": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pendant": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pennant": {
+   "decision": "draw",
+   "kind": "pennant",
+   "builder": "props",
+   "words_fill": false
+  },
+  "person": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "pews": {
+   "decision": "draw",
+   "kind": "pews",
+   "builder": "props",
+   "words_fill": false
+  },
+  "pick": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pickaxe": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pier": {
+   "decision": "alias",
+   "to": "landing"
+  },
+  "pig": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "pike": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pile": {
+   "decision": "reread",
+   "why": "catch-all kind: what the pile is made of decides, so the reread re-kinds it"
+  },
+  "pile_of_coins": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pillar": {
+   "decision": "alias",
+   "to": "column"
+  },
+  "pillars": {
+   "decision": "alias",
+   "to": "column"
+  },
+  "pine": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "pine_nuts": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pinecones": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pipe": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "pit": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 11,
+   "rooms": 11
+  },
+  "pitchfork": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "plank": {
+   "decision": "alias",
+   "to": "lumber"
+  },
+  "plank_walk": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "planks": {
+   "decision": "alias",
+   "to": "lumber"
+  },
+  "plaque": {
+   "decision": "none",
+   "why": "a plaque, a mirror or a cross fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "platform": {
+   "decision": "alias",
+   "to": "timber_outlook"
+  },
+  "player": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "plough": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 5,
+   "rooms": 5
+  },
+  "pole": {
+   "decision": "none",
+   "why": "a post or pole standing on its own (hitching, tent, wall pole)",
+   "sort": "post",
+   "queue": "models",
+   "props": 6,
+   "rooms": 6
+  },
+  "poles": {
+   "decision": "none",
+   "why": "a post or pole standing on its own (hitching, tent, wall pole)",
+   "sort": "post",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "pond": {
+   "decision": "alias",
+   "to": "pool"
+  },
+  "ponds": {
+   "decision": "alias",
+   "to": "pool"
+  },
+  "pony": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "pool": {
+   "decision": "draw",
+   "kind": "pool",
+   "builder": "props",
+   "words_fill": false
+  },
+  "pools": {
+   "decision": "alias",
+   "to": "pool"
+  },
+  "portcullis": {
+   "decision": "draw",
+   "kind": "portcullis",
+   "builder": "opening",
+   "words_fill": false
+  },
+  "post": {
+   "decision": "none",
+   "why": "a post or pole standing on its own (hitching, tent, wall pole)",
+   "sort": "post",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "posts": {
+   "decision": "none",
+   "why": "a post or pole standing on its own (hitching, tent, wall pole)",
+   "sort": "post",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "pot": {
+   "decision": "draw",
+   "kind": "pot",
+   "builder": "props",
+   "words_fill": false
+  },
+  "pottery": {
+   "decision": "draw",
+   "kind": "pottery",
+   "builder": "props",
+   "words_fill": false
+  },
+  "pouch": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "produce": {
+   "decision": "draw",
+   "kind": "produce",
+   "builder": "props",
+   "words_fill": false
+  },
+  "puddle": {
+   "decision": "alias",
+   "to": "pool"
+  },
+  "puddles": {
+   "decision": "alias",
+   "to": "pool"
+  },
+  "puddles_of_metal": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "pulley": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "quarrel": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "quay": {
+   "decision": "alias",
+   "to": "landing"
+  },
+  "quiver": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "rabbit": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rabbit_burrow": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "rabbit_hole": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "raccoon": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rack": {
+   "decision": "draw",
+   "kinds": [
+    "weapon_rack",
+    "bow_rack",
+    "tool_rack"
+   ],
+   "builder": "props",
+   "why": "by what the rack holds (arms, bows, tools); any other rack (saddles, hides, bottles) stays unwritten"
+  },
+  "racks": {
+   "decision": "draw",
+   "kinds": [
+    "weapon_rack",
+    "bow_rack",
+    "tool_rack"
+   ],
+   "builder": "props",
+   "why": "by what the rack holds (arms, bows, tools); any other rack (saddles, hides, bottles) stays unwritten"
+  },
+  "rag": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "rag_heap": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "rags": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "raider": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rail": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "railing": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "rails": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "ram": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "ramp": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "ranger": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "raven": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "reeds": {
+   "decision": "draw",
+   "kind": "reeds",
+   "builder": "props",
+   "words_fill": false
+  },
+  "refuse": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "refuse_pile": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "relief": {
+   "decision": "alias",
+   "to": "wall_relief"
+  },
+  "remains": {
+   "decision": "alias",
+   "to": "bones"
+  },
+  "ring": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "river": {
+   "decision": "system",
+   "owner": "water",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "road": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "robber": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "robin": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rock": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "rock_face": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "rock_formations": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "rock_garden": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "rockpile": {
+   "decision": "alias",
+   "to": "rubble"
+  },
+  "rocks": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "rod": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "roof": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "root": {
+   "decision": "alias",
+   "to": "roots"
+  },
+  "root_mass": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "roots": {
+   "decision": "draw",
+   "kind": "roots",
+   "builder": "props",
+   "words_fill": false
+  },
+  "rope": {
+   "decision": "draw",
+   "kind": "rope",
+   "builder": "props",
+   "words_fill": false
+  },
+  "rope_coils": {
+   "decision": "alias",
+   "to": "rope"
+  },
+  "rope_ladder": {
+   "decision": "alias",
+   "to": "ladder"
+  },
+  "rope_net": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "ropes": {
+   "decision": "alias",
+   "to": "rope"
+  },
+  "rot": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "row:built.banks": {
+   "decision": "system",
+   "owner": "water",
+   "why": "a bank: the terrain draws it"
+  },
+  "row:built.bridge": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a span: the hand's bridge survey"
+  },
+  "row:built.ceiling": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the ceiling: the sides system"
+  },
+  "row:built.contradiction": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.debris": {
+   "decision": "reread",
+   "why": "debris of what: the reread re-kinds it"
+  },
+  "row:built.decay": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.decoration": {
+   "decision": "reread",
+   "why": "free text naming statues, banners, murals and more; the reread re-kinds each"
+  },
+  "row:built.doors": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "doors: the doors system"
+  },
+  "row:built.floor": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.floor_material": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.gate": {
+   "decision": "system",
+   "owner": "doors",
+   "why": "a gate: the doors system"
+  },
+  "row:built.hearth": {
+   "decision": "draw",
+   "kind": "hearth",
+   "builder": "props"
+  },
+  "row:built.height": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.hut": {
+   "decision": "draw",
+   "kind": "hut",
+   "builder": "frontage"
+  },
+  "row:built.layout": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.material": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.purpose": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.rocks": {
+   "decision": "draw",
+   "kind": "boulder",
+   "builder": "props"
+  },
+  "row:built.roof": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the roof: the sides system"
+  },
+  "row:built.stairs": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "stairs: the ways system"
+  },
+  "row:built.stalls": {
+   "decision": "draw",
+   "kind": "stall",
+   "builder": "props"
+  },
+  "row:built.state": {
+   "decision": "skip",
+   "why": "an attribute of the building (material, state, purpose), not a thing"
+  },
+  "row:built.steps": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "steps: the ways system"
+  },
+  "row:built.steps_cut": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "cut steps: the ways system"
+  },
+  "row:built.structures": {
+   "decision": "reread",
+   "why": "free text naming ruins, huts, towers, houses; the reread re-kinds each into a registry kind"
+  },
+  "row:built.tower": {
+   "decision": "none",
+   "why": "a tower seen or stood in; no piece (see kind tower)",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 0,
+   "rooms": 0
+  },
+  "row:built.walls_inside": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a wall surface: the sides system"
+  },
+  "row:built.windows": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "windows in a side: the sides system"
+  },
+  "row:forage.berries": {
+   "decision": "draw",
+   "kind": "bush",
+   "builder": "props"
+  },
+  "row:forage.crop": {
+   "decision": "draw",
+   "kind": "crops",
+   "builder": "props"
+  },
+  "row:forage.flowers": {
+   "decision": "draw",
+   "kind": "flowers",
+   "builder": "props"
+  },
+  "row:forage.food": {
+   "decision": "skip",
+   "why": "a thing to gather: loose"
+  },
+  "row:forage.fruit": {
+   "decision": "draw",
+   "kind": "tree",
+   "builder": "props"
+  },
+  "row:forage.herb": {
+   "decision": "draw",
+   "kind": "herbs",
+   "builder": "props"
+  },
+  "row:forage.honey": {
+   "decision": "skip",
+   "why": "a thing to gather: loose"
+  },
+  "row:forage.mushrooms": {
+   "decision": "draw",
+   "kind": "mushrooms",
+   "builder": "props"
+  },
+  "row:forage.nuts": {
+   "decision": "skip",
+   "why": "a thing to gather: loose, not a fixed prop"
+  },
+  "row:forage.ore": {
+   "decision": "skip",
+   "why": "ore in the rock: a vein decal (see ore_vein), not an object"
+  },
+  "row:forage.roots": {
+   "decision": "draw",
+   "kind": "roots",
+   "builder": "props"
+  },
+  "row:forage.salvage": {
+   "decision": "skip",
+   "why": "a thing to gather: loose"
+  },
+  "row:forage.sells": {
+   "decision": "system",
+   "owner": "services",
+   "why": "what a shop sells: the shop sets and services"
+  },
+  "row:forage.water": {
+   "decision": "skip",
+   "why": "water: the terrain draws it"
+  },
+  "row:life.signs_of_life": {
+   "decision": "reread",
+   "why": "free text (claw marks, droppings, a fire); the reread re-kinds each"
+  },
+  "row:relief.boulders": {
+   "decision": "draw",
+   "kind": "boulder",
+   "builder": "props"
+  },
+  "row:relief.rock": {
+   "decision": "draw",
+   "kind": "boulder",
+   "builder": "props"
+  },
+  "row:vegetation.age": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.bark": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.bushes": {
+   "decision": "draw",
+   "kind": "bush",
+   "builder": "props"
+  },
+  "row:vegetation.canopy": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.crops": {
+   "decision": "draw",
+   "kind": "crops",
+   "builder": "props"
+  },
+  "row:vegetation.dead_or_burnt": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.dense": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.density": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.density_north": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.flowers": {
+   "decision": "draw",
+   "kind": "flowers",
+   "builder": "props"
+  },
+  "row:vegetation.fungi": {
+   "decision": "draw",
+   "kind": "mushrooms",
+   "builder": "props"
+  },
+  "row:vegetation.grass": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "ground cover: the ground layer draws it"
+  },
+  "row:vegetation.hedges": {
+   "decision": "draw",
+   "kind": "hedge",
+   "builder": "props"
+  },
+  "row:vegetation.height": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.herbs": {
+   "decision": "draw",
+   "kind": "herbs",
+   "builder": "props"
+  },
+  "row:vegetation.lichen": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.marsh": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.mood": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.moss": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.mosses": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.mushrooms": {
+   "decision": "draw",
+   "kind": "mushrooms",
+   "builder": "props"
+  },
+  "row:vegetation.none": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.roots": {
+   "decision": "draw",
+   "kind": "roots",
+   "builder": "props"
+  },
+  "row:vegetation.shrub": {
+   "decision": "draw",
+   "kind": "bush",
+   "builder": "props"
+  },
+  "row:vegetation.shrubs": {
+   "decision": "draw",
+   "kind": "bush",
+   "builder": "props"
+  },
+  "row:vegetation.trees": {
+   "decision": "draw",
+   "kind": "tree",
+   "builder": "props"
+  },
+  "row:vegetation.trunks": {
+   "decision": "skip",
+   "why": "an attribute of the vegetation or of the room (density, age, mood, material), not a thing"
+  },
+  "row:vegetation.undergrowth": {
+   "decision": "draw",
+   "kinds": [
+    "bracken",
+    "bush",
+    "vine"
+   ],
+   "builder": "props",
+   "why": "kind by the value text"
+  },
+  "row:vegetation.vine": {
+   "decision": "draw",
+   "kind": "vine",
+   "builder": "props"
+  },
+  "row:vegetation.water plants": {
+   "decision": "draw",
+   "kind": "reeds",
+   "builder": "props"
+  },
+  "rubbish": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "rubble": {
+   "decision": "draw",
+   "kind": "rubble",
+   "builder": "props",
+   "words_fill": false
+  },
+  "ruffian": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "rug": {
+   "decision": "draw",
+   "kind": "rug",
+   "builder": "rug",
+   "words_fill": false
+  },
+  "ruins": {
+   "decision": "draw",
+   "kind": "ruins",
+   "builder": "props",
+   "words_fill": false
+  },
+  "rune_circle": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "runes": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "ruts": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "sack": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "saddle": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "saddlecloth": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "sail": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "salt": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "sarcophagus": {
+   "decision": "draw",
+   "kind": "sarcophagus",
+   "builder": "props",
+   "words_fill": false
+  },
+  "scarecrow": {
+   "decision": "draw",
+   "kind": "scarecrow",
+   "builder": "props",
+   "words_fill": false
+  },
+  "scimitar": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "scrap_pile": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "scraps": {
+   "decision": "none",
+   "why": "a mess on the floor (rubbish, dung, rags) that rooms name often and the client has no piece for",
+   "sort": "refuse_heap",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "scratches": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 2,
+   "rooms": 2
+  },
+  "scree": {
+   "decision": "alias",
+   "to": "rubble"
+  },
+  "scroll": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "scroll_rack": {
+   "decision": "draw",
+   "kind": "scroll_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "scrolls": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "shack": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "shackles": {
+   "decision": "draw",
+   "kind": "shackles",
+   "builder": "props",
+   "words_fill": false
+  },
+  "shacks": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "shadow": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "shaft": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "shanty": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "shed": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "sheds": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "sheep": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "shelf": {
+   "decision": "draw",
+   "kind": "shelf",
+   "builder": "props",
+   "words_fill": false
+  },
+  "shelter": {
+   "decision": "alias",
+   "to": "hut"
+  },
+  "shelves": {
+   "decision": "alias",
+   "to": "shelf"
+  },
+  "shield": {
+   "decision": "draw",
+   "kind": "shield",
+   "builder": "props",
+   "words_fill": false
+  },
+  "shirriff": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "shovel": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "shrine": {
+   "decision": "none",
+   "why": "a plaque, a mirror or a cross fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "shrub": {
+   "decision": "alias",
+   "to": "bush"
+  },
+  "shrubs": {
+   "decision": "alias",
+   "to": "bush"
+  },
+  "sign": {
+   "decision": "alias",
+   "to": "notice"
+  },
+  "sign_trade": {
+   "decision": "draw",
+   "kind": "sign_trade",
+   "builder": "props",
+   "words_fill": false
+  },
+  "signboard": {
+   "decision": "alias",
+   "to": "notice"
+  },
+  "signpost": {
+   "decision": "draw",
+   "kind": "signpost",
+   "builder": "props",
+   "words_fill": false
+  },
+  "sinkhole": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "skeleton": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "skeletons": {
+   "decision": "alias",
+   "to": "corpse"
+  },
+  "skewer": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "skull": {
+   "decision": "alias",
+   "to": "bones"
+  },
+  "skull_on_pole": {
+   "decision": "none",
+   "why": "a grisly display of skulls and heads on poles and stakes",
+   "sort": "stake_display",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "skull_pile": {
+   "decision": "alias",
+   "to": "bones"
+  },
+  "skull_pole": {
+   "decision": "none",
+   "why": "a grisly display of skulls and heads on poles and stakes",
+   "sort": "stake_display",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "skulls": {
+   "decision": "alias",
+   "to": "bones"
+  },
+  "slab": {
+   "decision": "alias",
+   "to": "stone_blocks"
+  },
+  "slide": {
+   "decision": "none",
+   "why": "a raised stage or deck; no piece",
+   "sort": "platform",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "slings": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "smial": {
+   "decision": "system",
+   "owner": "hobbit_holes",
+   "why": "a hobbit dwelling: data/props/hobbit_holes.json"
+  },
+  "smithy": {
+   "decision": "draw",
+   "kind": "smithy",
+   "builder": "props",
+   "words_fill": false
+  },
+  "smoke": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "smoked_meat": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "snail": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "snake": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "snow": {
+   "decision": "system",
+   "owner": "ambience",
+   "why": "air, light or ground cover: the ambience layer draws it"
+  },
+  "socket": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "spear": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "spears": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "spider": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "spike": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "spikes": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "spinning_wheel": {
+   "decision": "draw",
+   "kind": "spinning_wheel",
+   "builder": "props",
+   "words_fill": false
+  },
+  "spirit": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "spit": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "spool": {
+   "decision": "alias",
+   "to": "rope"
+  },
+  "spring": {
+   "decision": "draw",
+   "kind": "spring",
+   "builder": "props",
+   "words_fill": false
+  },
+  "squirrel": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "stable": {
+   "decision": "draw",
+   "kind": "stable",
+   "builder": "frontage",
+   "words_fill": false
+  },
+  "stables": {
+   "decision": "alias",
+   "to": "stable"
+  },
+  "stag": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "stair": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "staircase": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "stairs": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "stake": {
+   "decision": "none",
+   "why": "a grisly display of skulls and heads on poles and stakes",
+   "sort": "stake_display",
+   "queue": "models",
+   "props": 8,
+   "rooms": 4
+  },
+  "stakes": {
+   "decision": "none",
+   "why": "a grisly display of skulls and heads on poles and stakes",
+   "sort": "stake_display",
+   "queue": "models",
+   "props": 4,
+   "rooms": 4
+  },
+  "stalactite": {
+   "decision": "alias",
+   "to": "stalagmites"
+  },
+  "stalactites": {
+   "decision": "alias",
+   "to": "stalagmites"
+  },
+  "stalagmites": {
+   "decision": "draw",
+   "kind": "stalagmites",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stall": {
+   "decision": "draw",
+   "kind": "stall",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stall_counter": {
+   "decision": "alias",
+   "to": "counter"
+  },
+  "stalls": {
+   "decision": "alias",
+   "to": "stall"
+  },
+  "standing_stone": {
+   "decision": "draw",
+   "kind": "standing_stone",
+   "builder": "props",
+   "words_fill": false
+  },
+  "standing_trees": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "statue": {
+   "decision": "draw",
+   "kind": "statue",
+   "builder": "props",
+   "words_fill": false
+  },
+  "statues": {
+   "decision": "alias",
+   "to": "statue"
+  },
+  "stepping_stones": {
+   "decision": "system",
+   "owner": "water",
+   "why": "water or a water-bound landform: the room's terrain draws it"
+  },
+  "steps": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "sticks": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "stoat": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "stone": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "stone_block": {
+   "decision": "alias",
+   "to": "stone_blocks"
+  },
+  "stone_blocks": {
+   "decision": "draw",
+   "kind": "stone_blocks",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stone_circle": {
+   "decision": "draw",
+   "kind": "stone_circle",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stone_door": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "stone_edging": {
+   "decision": "none",
+   "why": "a small landform or ground feature",
+   "sort": "terrain_piece",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "stone_slab": {
+   "decision": "alias",
+   "to": "stone_blocks"
+  },
+  "stones": {
+   "decision": "alias",
+   "to": "boulder"
+  },
+  "stool": {
+   "decision": "alias",
+   "to": "chair"
+  },
+  "stove": {
+   "decision": "draw",
+   "kind": "stove",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stoves": {
+   "decision": "alias",
+   "to": "stove"
+  },
+  "straw": {
+   "decision": "alias",
+   "to": "hay"
+  },
+  "strawberries": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "stream": {
+   "decision": "system",
+   "owner": "water",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "structure": {
+   "decision": "alias",
+   "to": "house"
+  },
+  "stump": {
+   "decision": "alias",
+   "to": "stumps"
+  },
+  "stumps": {
+   "decision": "draw",
+   "kind": "stumps",
+   "builder": "props",
+   "words_fill": false
+  },
+  "supports": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "swan": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "swarm": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "sweets": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "swing": {
+   "decision": "none",
+   "why": "a raised stage or deck; no piece",
+   "sort": "platform",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "sword": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "swords": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "table": {
+   "decision": "draw",
+   "kind": "table",
+   "builder": "props",
+   "words_fill": false
+  },
+  "tables": {
+   "decision": "alias",
+   "to": "table"
+  },
+  "tapestry": {
+   "decision": "alias",
+   "to": "wall_painting"
+  },
+  "target": {
+   "decision": "draw",
+   "kind": "target",
+   "builder": "props",
+   "words_fill": false
+  },
+  "telescope": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "tent": {
+   "decision": "draw",
+   "kind": "tent",
+   "builder": "props",
+   "words_fill": false
+  },
+  "termite_hill": {
+   "decision": "none",
+   "why": "an earth mound (ant, termite, mole, dung); the client has only ice_mound and graves",
+   "sort": "mound",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "thorn": {
+   "decision": "skip",
+   "why": "a part of a larger thing or named once or twice (n=1-2): not worth a piece of its own"
+  },
+  "throne": {
+   "decision": "draw",
+   "kind": "throne",
+   "builder": "props",
+   "words_fill": false
+  },
+  "ticket": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "timber_outlook": {
+   "decision": "draw",
+   "kind": "timber_outlook",
+   "builder": "props",
+   "words_fill": false
+  },
+  "roofless_watchtower": {
+   "decision": "draw",
+   "kind": "roofless_watchtower",
+   "builder": "props",
+   "words_fill": false
+  },
+  "citadel_ruins": {
+   "decision": "draw",
+   "kind": "citadel_ruins",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cairn_chamber": {
+   "decision": "draw",
+   "kind": "cairn_chamber",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_ring_wall": {
+   "decision": "draw",
+   "kind": "amon_sul_ring_wall",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_tower_stump": {
+   "decision": "draw",
+   "kind": "amon_sul_tower_stump",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_cairn": {
+   "decision": "draw",
+   "kind": "amon_sul_cairn",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_fallen_blocks": {
+   "decision": "draw",
+   "kind": "amon_sul_fallen_blocks",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_flagstones": {
+   "decision": "draw",
+   "kind": "amon_sul_flagstones",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_rune_stone": {
+   "decision": "draw",
+   "kind": "amon_sul_rune_stone",
+   "builder": "props",
+   "words_fill": false
+  },
+  "amon_sul_arch_fragment": {
+   "decision": "draw",
+   "kind": "amon_sul_arch_fragment",
+   "builder": "props",
+   "words_fill": false
+  },
+  "timber_shoring": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "timber_support": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "toad": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "tomb": {
+   "decision": "alias",
+   "to": "sarcophagus"
+  },
+  "tool": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "tool_rack": {
+   "decision": "draw",
+   "kind": "tool_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "tools": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "torch": {
+   "decision": "draw",
+   "kind": "torch",
+   "builder": "props",
+   "words_fill": false
+  },
+  "torches": {
+   "decision": "alias",
+   "to": "torch"
+  },
+  "torture_machines": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "tower": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 20,
+   "rooms": 20
+  },
+  "toys": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "tracks": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 4,
+   "rooms": 4
+  },
+  "trail": {
+   "decision": "system",
+   "owner": "ground",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "training_dummy": {
+   "decision": "draw",
+   "kind": "training_dummy",
+   "builder": "props",
+   "words_fill": false
+  },
+  "trapdoor": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "tree": {
+   "decision": "draw",
+   "kind": "tree",
+   "builder": "props",
+   "words_fill": false
+  },
+  "tree_house": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "tree_snake": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "tree_walker": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "trees": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "trench": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "troll": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "trophies": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "trophy": {
+   "decision": "none",
+   "why": "pegs, hooks, trophies and keyholes fixed on a wall",
+   "sort": "wall_fixture",
+   "queue": "models",
+   "props": 2,
+   "rooms": 2
+  },
+  "trough": {
+   "decision": "draw",
+   "kind": "trough",
+   "builder": "props",
+   "words_fill": false
+  },
+  "trunk": {
+   "decision": "alias",
+   "to": "tree"
+  },
+  "trunk_wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "tunnel": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "urn": {
+   "decision": "draw",
+   "kind": "urn",
+   "builder": "props",
+   "words_fill": false
+  },
+  "vambraces": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "vat": {
+   "decision": "draw",
+   "kind": "vat",
+   "builder": "props",
+   "words_fill": false
+  },
+  "vent": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "vine": {
+   "decision": "draw",
+   "kind": "vine",
+   "builder": "props",
+   "words_fill": false
+  },
+  "vines": {
+   "decision": "alias",
+   "to": "vine"
+  },
+  "vole": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "vulture": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "wagon": {
+   "decision": "draw",
+   "kind": "wagon",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wall": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "wall_carving": {
+   "decision": "alias",
+   "to": "wall_relief"
+  },
+  "wall_holes": {
+   "decision": "none",
+   "why": "a hole in the ground a creature or the digging made; no piece",
+   "sort": "ground_hole",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "wall_painting": {
+   "decision": "draw",
+   "kind": "wall_painting",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wall_relief": {
+   "decision": "draw",
+   "kind": "wall_relief",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wall_run": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "wall_writing": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "walls": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "warg": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "watchtower": {
+   "decision": "none",
+   "why": "a small building seen beside the room; the frontage builder draws hut, barn, stable and house only",
+   "sort": "small_building",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "watermill": {
+   "decision": "draw",
+   "kind": "watermill",
+   "builder": "props",
+   "words_fill": false
+  },
+  "waterskin": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "weapon": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "weapon_rack": {
+   "decision": "draw",
+   "kind": "weapon_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "weapons": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "weapons_rack": {
+   "decision": "alias",
+   "to": "weapon_rack"
+  },
+  "web": {
+   "decision": "alias",
+   "to": "cobweb"
+  },
+  "webs": {
+   "decision": "alias",
+   "to": "cobweb"
+  },
+  "weed": {
+   "decision": "alias",
+   "to": "bracken"
+  },
+  "weeds": {
+   "decision": "alias",
+   "to": "bracken"
+  },
+  "well": {
+   "decision": "draw",
+   "kind": "well",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wheel": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 1,
+   "rooms": 1
+  },
+  "wheel_ruts": {
+   "decision": "none",
+   "why": "a mark on a surface (blood, inscription, tracks), not an object: wants a decal, not a model",
+   "sort": "decal",
+   "queue": "textures",
+   "props": 1,
+   "rooms": 1
+  },
+  "wheelbarrow": {
+   "decision": "alias",
+   "to": "cart"
+  },
+  "whetstone": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "whip": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "will_o_the_wisp": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "will_o_wisp": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "winch": {
+   "decision": "none",
+   "why": "a mechanism or a tool of a trade (winch, plough, mill gear) that rooms name and no piece draws",
+   "sort": "machine",
+   "queue": "models",
+   "props": 3,
+   "rooms": 3
+  },
+  "wind_screen": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "windmill": {
+   "decision": "draw",
+   "kind": "windmill",
+   "builder": "props",
+   "words_fill": false
+  },
+  "window": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "windows": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "wisp": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "wolf": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "wolf_cub": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "wolf_rider": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "woman": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "wood": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "wooden_pillars": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "woodpecker": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "woodpile": {
+   "decision": "alias",
+   "to": "lumber"
+  },
+  "workbench": {
+   "decision": "draw",
+   "kind": "workbench",
+   "builder": "props",
+   "words_fill": false
+  },
+  "worm": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "opening_rockface_doorway_dwarven": {
+   "decision": "draw",
+   "kind": "opening_rockface_doorway_dwarven",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_rockface_doorway_hewn": {
+   "decision": "draw",
+   "kind": "opening_rockface_doorway_hewn",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_rockface_cleft_mouth": {
+   "decision": "draw",
+   "kind": "opening_rockface_cleft_mouth",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_gate_frame_timber": {
+   "decision": "draw",
+   "kind": "opening_gate_frame_timber",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_palisade_gate_tower": {
+   "decision": "draw",
+   "kind": "opening_palisade_gate_tower",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_palisade_run_village": {
+   "decision": "draw",
+   "kind": "urgent_palisade_run_village",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_village_house_timber_mannish": {
+   "decision": "draw",
+   "kind": "urgent_village_house_timber_mannish",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_field_gate_leaf": {
+   "decision": "draw",
+   "kind": "opening_field_gate_leaf",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_grown_arch_living": {
+   "decision": "draw",
+   "kind": "opening_grown_arch_living",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_grown_arch_dead": {
+   "decision": "draw",
+   "kind": "opening_grown_arch_dead",
+   "builder": "props",
+   "words_fill": false
+  },
+  "opening_root_arch": {
+   "decision": "draw",
+   "kind": "opening_root_arch",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_hill_entrance_timber_stone": {
+   "decision": "draw",
+   "kind": "urgent_hill_entrance_timber_stone",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_round_house": {
+   "decision": "draw",
+   "kind": "next_dunland_round_house",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_longhouse": {
+   "decision": "draw",
+   "kind": "next_dunland_longhouse",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_granary_raised": {
+   "decision": "draw",
+   "kind": "next_dunland_granary_raised",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_cattle_byre": {
+   "decision": "draw",
+   "kind": "next_dunland_cattle_byre",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_chiefs_hall": {
+   "decision": "draw",
+   "kind": "next_dunland_chiefs_hall",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_dunland_palisade_gate": {
+   "decision": "draw",
+   "kind": "next_dunland_palisade_gate",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_palisade_ring_corner": {
+   "decision": "draw",
+   "kind": "next_palisade_ring_corner",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_hut_hearth_fire_pit": {
+   "decision": "draw",
+   "kind": "next_hut_hearth_fire_pit",
+   "builder": "props",
+   "words_fill": false
+  },
+  "next_hut_sleeping_bed_furs": {
+   "decision": "draw",
+   "kind": "next_hut_sleeping_bed_furs",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_town_wall_stone_module": {
+   "decision": "draw",
+   "kind": "urgent_town_wall_stone_module",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_town_wall_corner_tower": {
+   "decision": "draw",
+   "kind": "urgent_town_wall_corner_tower",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_village_house_thatched_long": {
+   "decision": "draw",
+   "kind": "urgent_village_house_thatched_long",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_town_house_bree_row": {
+   "decision": "draw",
+   "kind": "urgent_town_house_bree_row",
+   "builder": "props",
+   "words_fill": false
+  },
+  "urgent_wall_door_stone_mannish": {
+   "decision": "draw",
+   "kind": "urgent_wall_door_stone_mannish",
+   "builder": "props",
+   "words_fill": false
+  },
+  "cherries": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "cup": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "ewer": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "pennies": {
+   "decision": "loose",
+   "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
+  },
+  "donkey": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "falcon": {
+   "decision": "crowd",
+   "why": "creature or person: the live mobs draw it"
+  },
+  "grating": {
+   "decision": "system",
+   "owner": "sides",
+   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+  },
+  "cave": {
+   "decision": "system",
+   "owner": "ways",
+   "why": "a way through (stair, ramp, hatch, door): the ways system draws it"
+  },
+  "waterfall": {
+   "decision": "system",
+   "owner": "water",
+   "why": "a side's or the room's own fabric, not a prop (Y.2)"
+  },
+  "row:vegetation.debris": {
+   "decision": "reread",
+   "why": "debris of what: the reread re-kinds it"
+  },
+  "refuse_mound": {
+   "decision": "draw",
+   "kind": "refuse_mound",
+   "builder": "props",
+   "words_fill": false
+  },
+  "timber_supports": {
+   "decision": "draw",
+   "kind": "timber_supports",
+   "builder": "props",
+   "words_fill": false
+  },
+  "digging_tools": {
+   "decision": "draw",
+   "kind": "digging_tools",
+   "builder": "props",
+   "words_fill": false
+  },
+  "slab_stair": {
+   "decision": "draw",
+   "kind": "slab_stair",
+   "builder": "props",
+   "words_fill": false
+  },
+  "troll_hoard": {
+   "decision": "draw",
+   "kind": "troll_hoard",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hanging_roots": {
+   "decision": "draw",
+   "kind": "hanging_roots",
+   "builder": "props",
+   "words_fill": false
+  },
+  "skull_niche": {
+   "decision": "draw",
+   "kind": "skull_niche",
+   "builder": "props",
+   "words_fill": false
+  },
+  "loom": {
+   "decision": "draw",
+   "kind": "loom",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wool_bales": {
+   "decision": "draw",
+   "kind": "wool_bales",
+   "builder": "props",
+   "words_fill": false
+  },
+  "potters_wheel": {
+   "decision": "draw",
+   "kind": "potters_wheel",
+   "builder": "props",
+   "words_fill": false
+  },
+  "toy_shelf": {
+   "decision": "draw",
+   "kind": "toy_shelf",
+   "builder": "props",
+   "words_fill": false
+  },
+  "bloomery_furnace": {
+   "decision": "draw",
+   "kind": "bloomery_furnace",
+   "builder": "props",
+   "words_fill": false
+  },
+  "armour_display": {
+   "decision": "draw",
+   "kind": "armour_display",
+   "builder": "props",
+   "words_fill": false
+  },
+  "wall_lantern": {
+   "decision": "draw",
+   "kind": "wall_lantern",
+   "builder": "props",
+   "words_fill": false
+  },
+  "drafting_desk": {
+   "decision": "draw",
+   "kind": "drafting_desk",
+   "builder": "props",
+   "words_fill": false
+  },
+  "ore_bin": {
+   "decision": "draw",
+   "kind": "ore_bin",
+   "builder": "props",
+   "words_fill": false
+  },
+  "iron_stacks": {
+   "decision": "draw",
+   "kind": "iron_stacks",
+   "builder": "props",
+   "words_fill": false
+  },
+  "coal_bin": {
+   "decision": "draw",
+   "kind": "coal_bin",
+   "builder": "props",
+   "words_fill": false
+  },
+  "grinding_wheel": {
+   "decision": "draw",
+   "kind": "grinding_wheel",
+   "builder": "props",
+   "words_fill": false
+  },
+  "gem_chandelier": {
+   "decision": "draw",
+   "kind": "gem_chandelier",
+   "builder": "props",
+   "words_fill": false
+  },
+  "crimson_drapery": {
+   "decision": "draw",
+   "kind": "crimson_drapery",
+   "builder": "props",
+   "words_fill": false
+  },
+  "ale_barrels": {
+   "decision": "draw",
+   "kind": "ale_barrels",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stone_jewel_tree": {
+   "decision": "draw",
+   "kind": "stone_jewel_tree",
+   "builder": "props",
+   "words_fill": false
+  },
+  "stone_bowl_lamp": {
+   "decision": "draw",
+   "kind": "stone_bowl_lamp",
+   "builder": "props",
+   "words_fill": false
+  },
+  "mahal_stalagmite": {
+   "decision": "draw",
+   "kind": "mahal_stalagmite",
+   "builder": "props",
+   "words_fill": false
+  },
+  "gem_stalactite": {
+   "decision": "draw",
+   "kind": "gem_stalactite",
+   "builder": "props",
+   "words_fill": false
+  },
+  "travel_gear_wall": {
+   "decision": "draw",
+   "kind": "travel_gear_wall",
+   "builder": "props",
+   "words_fill": false
+  }
+ },
+ "flag_sets": {
+  "_comment": [
+   "The user, 2026-10-31: \"Yes use flags for shops, herbs and similar to add furniture and some other objects, if needed.\"",
+   "Key: mob:FLAG or load:FLAG, as MMapper carries it. indoor: the kinds under a roof or in a city's room; outdoor: the kinds elsewhere; kinds: both.",
+   "A slot that is a list is a choice, made by a hash of the room's key (stable variety). 2-4 items; drawn props kinds only (tools/props_registry.py set_problems).",
+   "The reading wins: a kind it placed is not added again; unless: kinds whose presence skips the whole set. A hand layer that owns the room wins.",
+   "Flags with no set: the item loads (TREASURE, ARMOUR, WEAPON, EQUIPMENT, FOOD: rules.json loadflags_off, FIX.23), WATER (a pool, spring or barrel is the reading's), BOAT/FERRY, KEY, the mob kinds (AGGRESSIVE_MOB ...)."
+  ],
+  "mob:SHOP": {
+   "indoor": [
+    "counter",
+    "shelf",
+    [
+     "crate",
+     "barrel",
+     "chest"
+    ]
+   ],
+   "outdoor": [
+    "stall",
+    "crate"
+   ],
+   "why": "a shopkeeper sells here: a counter, goods on a shelf and in a crate; outdoors a market stall"
+  },
+  "mob:WEAPON_SHOP": {
+   "indoor": [
+    "counter",
+    "weapon_rack",
+    "anvil"
+   ],
+   "outdoor": [
+    "stall",
+    "weapon_rack"
+   ],
+   "unless": [
+    "smithy"
+   ],
+   "why": "a weaponsmith: the counter, the rack of blades, the anvil they are made on"
+  },
+  "mob:ARMOUR_SHOP": {
+   "indoor": [
+    "counter",
+    "shield",
+    "anvil"
+   ],
+   "outdoor": [
+    "stall",
+    "shield"
+   ],
+   "unless": [
+    "smithy"
+   ],
+   "why": "an armourer: the counter, a shield on show, the anvil"
+  },
+  "mob:FOOD_SHOP": {
+   "indoor": [
+    "counter",
+    [
+     "bread_shelf",
+     "produce"
+    ],
+    "barrel"
+   ],
+   "outdoor": [
+    "stall",
+    "produce",
+    "barrel"
+   ],
+   "why": "food is sold here: the counter, bread or produce, a barrel"
+  },
+  "mob:PET_SHOP": {
+   "indoor": [
+    "counter",
+    "cage",
+    "hay"
+   ],
+   "outdoor": [
+    "cage",
+    "hay"
+   ],
+   "why": "animals are sold here: a cage and hay, a counter indoors"
+  },
+  "mob:RENT": {
+   "indoor": [
+    "table",
+    "chair",
+    "ale_barrels",
+    [
+     "hearth",
+     "counter"
+    ]
+   ],
+   "outdoor": [
+    "bench",
+    "barrel"
+   ],
+   "why": "an innkeeper rents rooms here: the common room of an inn"
+  },
+  "mob:WARRIOR_GUILD": {
+   "indoor": [
+    "guild_banner:warrior",
+    "weapon_rack",
+    "training_dummy"
+   ],
+   "outdoor": [
+    "guild_banner:warrior",
+    "weapon_rack",
+    "target"
+   ],
+   "why": "the warriors' guild master: the banner, the weapons, something to strike"
+  },
+  "mob:MAGE_GUILD": {
+   "indoor": [
+    "guild_banner:mage",
+    "shelf",
+    "lectern"
+   ],
+   "outdoor": [
+    "guild_banner:mage",
+    "lectern"
+   ],
+   "why": "the mages' guild master: the banner, books, a lectern"
+  },
+  "mob:CLERIC_GUILD": {
+   "indoor": [
+    "guild_banner:cleric",
+    "altar",
+    "candle_stand"
+   ],
+   "outdoor": [
+    "guild_banner:cleric",
+    "altar"
+   ],
+   "why": "the clerics' guild master: the banner, an altar, candles"
+  },
+  "mob:RANGER_GUILD": {
+   "indoor": [
+    "guild_banner:ranger",
+    "bow_rack",
+    "target"
+   ],
+   "outdoor": [
+    "guild_banner:ranger",
+    "target"
+   ],
+   "why": "the rangers' guild master: the banner, bows, a target"
+  },
+  "mob:SCOUT_GUILD": {
+   "indoor": [
+    "guild_banner:scout",
+    "chest",
+    "key_rack"
+   ],
+   "outdoor": [
+    "guild_banner:scout",
+    "chest"
+   ],
+   "why": "the scouts' guild master: the banner, a chest, keys"
+  },
+  "mob:GUILD": {
+   "kinds": [
+    "banner_small"
+   ],
+   "unless": [
+    "guild_banner"
+   ],
+   "why": "a guild master of no class the map names: a small banner, unless a class's banner is already here"
+  },
+  "load:STABLE": {
+   "kinds": [
+    "trough",
+    "hay"
+   ],
+   "why": "a stable: a trough and hay"
+  },
+  "load:HORSE": {
+   "kinds": [
+    "trough",
+    "hay"
+   ],
+   "why": "horses are sold or kept here: a trough and hay"
+  },
+  "load:PACK_HORSE": {
+   "kinds": [
+    "trough",
+    "hay"
+   ],
+   "why": "pack horses are kept here: a trough and hay"
+  },
+  "load:MULE": {
+   "kinds": [
+    "trough",
+    "hay"
+   ],
+   "why": "mules are kept here: a trough and hay"
+  },
+  "load:TRAINED_HORSE": {
+   "kinds": [
+    "trough",
+    "hay"
+   ],
+   "why": "trained horses are kept here: a trough and hay"
+  },
+  "load:MAIL": {
+   "kinds": [
+    "mailbox"
+   ],
+   "why": "a post office: a mailbox"
+  },
+  "load:CLOCK": {
+   "indoor": [
+    "clock"
+   ],
+   "why": "the map marks a clock here; indoors only (a wall clock)"
+  },
+  "load:HERB": {
+   "kinds": [
+    "herbs"
+   ],
+   "why": "the game's HERB flag: herbs grow here, also beside the flowers, mushrooms or bush a reading has (the user, 2026-10-31: no exception)"
+  }
+ }
+}

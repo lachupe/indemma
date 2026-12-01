@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "dirty-cave-3771021",
+ "space": "space:dirty-cave",
+ "bundle_hash": "670a238c1652",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden slit in the north wall of a narrow mountain pass opens into the Dirty Cave, a slimy chamber that looks carved on purpose. From it a tunnel-like descent leads down into the depths of the mountain to A Dark Cavern, a filthy den of refuse and corpses held by a pack of renegade uruks.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:14910938",
+   "name": "Dirty Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "condensation on the ceiling"
+  },
+  {
+   "key": "mume:4657439",
+   "name": "A Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the air is stale and thin"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4657439",
+   "exit": "up",
+   "to": "mume:14910938",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "A tunnel-like descent leads down to"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "A tunnel-like descent leads down to",
+   "the depths of the mountain",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14910938",
+   "exit": "north",
+   "to": "Narrow Pass",
+   "what": "a hidden slit door in the cliff wall of the pass"
+  }
+ ],
+ "doubts": [
+  "The way down from the Dirty Cave is a 'tunnel-like descent', read as a sloping tunnel (along) rather than a shaft; a second look should confirm it is not a straight drop.",
+  "Only MMapper's sheet puts A Dark Cavern south of the Dirty Cave (so the tunnel rises north); the text gives no side.",
+  "How deep A Dark Cavern lies is open: 'the depths of the mountain' was taken as deep, but it may be only a storey down.",
+  "The Dirty Cave 'appears as if it had been carved on purpose', taken as hewn, while A Dark Cavern's jagged walls and plain cave floor were taken as natural; check whether the lower cavern should share the carved look."
+ ]
+}

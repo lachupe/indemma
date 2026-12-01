@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A squat broad-chested goblin-like warrior with dark grey-brown skin, crooked back, flat wide nose raised to sniff, crude black iron plates over stained brown leather, heavy curved iron blade, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "curved blade"
+   ],
+   "clips": [
+    "attack_slash",
+    "sniff"
+   ],
+   "colours": [
+    "swart grey-brown",
+    "black iron",
+    "stained leather",
+    "rust brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.55,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "burly orc-guard",
+    "names": [
+     "A burly orc-guard"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A burly orc-guard is here, sniffing at the air."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A squat, broad-chested orc with swart skin, a crooked back and a flat nose lifted to sniff. He wears crude black iron plates over stained leather and holds a heavy curved blade. He is burlier than the common orc.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ee29b19f681d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A burly orc-guard is here, sniffing at the air.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says only burly and sniffing the air. The name-matched orc warrior model already fits a cave garrison guard."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:burly-orc-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "burly orc-guard"
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-ruined-tower-3893664",
+ "space": "space:inside-a-ruined-tower",
+ "bundle_hash": "4d186fce7961",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An ancient Numenorean watchtower on an overlook above the Road, entered by a hidden door from the south. Inside, crumbling stairs lead down through a stair room to a lightless cellar, and up through a stair room to the soldiers' upper gallery, another stair and a hatch onto a roof cloaked in magical darkness, all haunted by wights.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:1676006",
+   "name": "Inside a Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the main level of an ancient ruined tower"
+  },
+  {
+   "key": "mume:822975",
+   "name": "Stairs to the Gallery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "leading from the main level of the tower"
+  },
+  {
+   "key": "mume:11152791",
+   "name": "Stairs to the Cellar",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the stairs leading down to the cellar"
+  },
+  {
+   "key": "mume:11935949",
+   "name": "Ruined Upper Gallery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "standing in the upper gallery of the tower"
+  },
+  {
+   "key": "mume:4755320",
+   "name": "Ruined Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Not a single ray of light reaches"
+  },
+  {
+   "key": "mume:7595630",
+   "name": "Stairs to the Roof",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "a closed hatch in the ceiling"
+  },
+  {
+   "key": "mume:2176593",
+   "name": "Roof of a Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 4,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1676006",
+   "exit": "up",
+   "to": "mume:822975",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Ancient, crumbling stairs lead up and down"
+  },
+  {
+   "from": "mume:822975",
+   "exit": "up",
+   "to": "mume:11935949",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Stairs lead up and down from here."
+  },
+  {
+   "from": "mume:11935949",
+   "exit": "up",
+   "to": "mume:7595630",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "coming from up the stairs"
+  },
+  {
+   "from": "mume:7595630",
+   "exit": "up",
+   "to": "mume:2176593",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the hatch set in the floor"
+  },
+  {
+   "from": "mume:11152791",
+   "exit": "up",
+   "to": "mume:1676006",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the stairs leading down to the cellar"
+  },
+  {
+   "from": "mume:4755320",
+   "exit": "up",
+   "to": "mume:11152791",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "down in this tower's cellar"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Ancient, crumbling stairs lead up and down",
+   "the stairs leading down to the cellar",
+   "a closed hatch in the ceiling",
+   "the hatch set in the floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1676006",
+   "exit": "south",
+   "to": "Ruined Overlook",
+   "what": "a hidden door in the tower's foot onto the overlook"
+  }
+ ],
+ "doubts": [
+  "The roof is NO_SUNDEATH while its text puts the walker on the open roof seeing the surrounding lands under a magical darkness; it is written indoors only to obey the flag, and the drawing should probably show an open roof with a darkness effect.",
+  "The three stair rooms are numbered as full storeys though each is likely half a storey between floors; check whether the main level, gallery and roof should be spaced closer.",
+  "The cellar is written under_rock and built; the drawing should keep it inside the tower's footprint, under the main level.",
+  "MMapper's sheet draws all seven rooms in one east-west row at one level (east 287 to 293); the text stacks them, and the hatch is HIDDEN from below but not flagged hidden from the roof."
+ ]
+}

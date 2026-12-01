@@ -1,0 +1,116 @@
+{
+ "prompt": "pr-1",
+ "place": "mine-shaft-3823922",
+ "space": "space:mine-shaft",
+ "bundle_hash": "1966599a14eb",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small working dwarven mine entered by a hidden door down from a hilltop. Below, a dusty hall with mine tracks leads to a dead-end tunnel over a chasm, a dyemaker's workshop alcove, and mine shafts running east to a storeroom and across a plank over running water to a torch-lit working face.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:8743516",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "lit by some torches hanging on the wall"
+  },
+  {
+   "key": "mume:13146209",
+   "name": "Large Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls have become smoother"
+  },
+  {
+   "key": "mume:11674434",
+   "name": "Dead End Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel is very narrow"
+  },
+  {
+   "key": "mume:10863503",
+   "name": "Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "digging the hard rock with his pick"
+  },
+  {
+   "key": "mume:3198355",
+   "name": "Dyemaker's Alcove",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This large alcove does not appear"
+  },
+  {
+   "key": "mume:11969179",
+   "name": "Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "one of the dozens of"
+  },
+  {
+   "key": "mume:6540275",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the storage room for the caves."
+  },
+  {
+   "key": "mume:11912657",
+   "name": "Plank",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "water running through below the plank"
+  },
+  {
+   "key": "mume:11394265",
+   "name": "Deep inside the Caves",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered a dwarven mine."
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "You can go further into the cave",
+   "metal tracks run along the floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8743516",
+   "exit": "up",
+   "to": "Top of a Hill",
+   "what": "a hidden door up onto the hilltop"
+  }
+ ],
+ "doubts": [
+  "The Plank spans an open shaft over running water and a deserted cavern below that the place does not hold, so the drawing should show a drop under the plank; its depth is left open.",
+  "The Dead End Tunnel looks down into \"a huge black chasm\" with no exit down; its depth and side are left open.",
+  "The way up from the Small Cavern to the Top of a Hill is a hidden entrance with a door; the text does not say whether it is a shaft or a sloping passage, nor how deep the mine lies under the hilltop.",
+  "All rooms are terrain INDOORS though the text describes hewn mine caves; the Dyemaker's Alcove may be partly fitted out (shelves) but its walls are taken as hewn rock."
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of hardened leather arm sleeves laid flat, side view, plain background. Stiff dark brown leather tubes covering shoulder to wrist, with thicker leather bands at the elbow and forearm and a lighter tan lining showing at the openings. Plain stitched seams, slightly worn.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "elven navigator (elf)"
+    ],
+    "description": "These sleeves are constructed from high-quality rigid leather, reinforced for added durability. The inner lining is designed to offer some comfort, while the outer layer provides excellent protection against physical harm.",
+    "key": "sturdy pair of rigid leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "rigid",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of rigid leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Arm guards of hardened leather shaped into stiff tubes that cover the arm from shoulder to wrist, with a soft inner lining. Thicker reinforcing bands sit over the forearm and elbow. Plain, with used edges.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a104db5a317",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "rigid leather, reinforced for added durability",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.13,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives rigid, reinforced leather over a comfortable lining. Dwarven and elven carriers point to a generic make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-rigid-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of rigid leather sleeves"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small silver goblet standing upright, side view, plain background. Rounded cup on a slender stem with a round flat foot, smooth polished silver outside, the inside of the cup darker silver with a dull crimson tint. Plain, no decoration.",
+   "category": "container",
+   "colours": [
+    "polished silver",
+    "dark silver",
+    "dull crimson"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The outer surface of the silver goblet is polished to be perfectly smooth. It catches light, and disperses across its surface. The inside of the goblet is a slightly darker, yet still highly finished silver with a crimson hue.",
+    "flags": [
+     "69 water"
+    ],
+    "identify": "drink container",
+    "key": "silver goblet",
+    "keywords": [
+     "goblet",
+     "silver"
+    ],
+    "names": [
+     "a silver goblet"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small goblet with a rounded cup, a slender stem and a round foot. The outside is smooth, polished silver. The inside is a darker silver with a reddish-crimson tint.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "387a71c097a6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "slightly darker, yet still highly finished silver with a crimson hue",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.08,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes a smooth polished outside and a darker inside with a crimson hue. It is a drink container kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-goblet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver goblet"
+ }
+}

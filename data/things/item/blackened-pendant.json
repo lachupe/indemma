@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A palm-sized pendant of rough jagged black stone with a plain off-white hand print painted on its face, a small iron hook at the top, a thin brown leather string, laid flat, plain grey background, front view.",
+   "category": "jewel",
+   "colours": [
+    "sooty black",
+    "off-white",
+    "dull iron grey",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "isengard",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The pendant is made of blackened stone. Its edges are rough and jagged, and it fits easily into a grown man's hand. Upon a closer look it appears that an image of a single white hand has been burnt or printed into the stone. A soft leather string has been attached to it with a metal hook.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "blackened pendant",
+    "keywords": [
+     "pendant",
+     "black",
+     "blackened"
+    ],
+    "names": [
+     "a blackened pendant"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A palm-sized piece of blackened stone with rough jagged edges. A single white hand is burnt or printed into one face. A small iron hook at the top holds a soft leather string.",
+   "material": [
+    "stone",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "45656130e929",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an image of a single white hand",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.06,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The white hand is the sign of Isengard, and the text gives the stone, the hook and the string. It is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackened-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackened pendant"
+ }
+}

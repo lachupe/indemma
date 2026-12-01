@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple finger-length key with a round loop bow, a straight shank and a small toothed bit, yellowish red brass with scattered green tarnish spots, laid flat, top view, plain background",
+   "category": "tool",
+   "colours": [
+    "yellowish red brass",
+    "dull verdigris green"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This key is about the length of a finger, made from yellowish red brass with some green spots.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "tinted brass key",
+    "keywords": [
+     "key",
+     "brass",
+     "tinted"
+    ],
+    "names": [
+     "a tinted brass key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A simple key about the length of a finger, with a round bow, a straight shank and a small toothed bit. It is cast of yellowish red brass, with spots of green tarnish scattered over it.",
+   "material": [
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "946aa2017398",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from yellowish red brass with some green spots",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.025,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text gives the key's length, its reddish brass and its green spots. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tinted-brass-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tinted brass key"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large raw slab of lean dark red game meat, purplish tint, thin silvery membrane on one face, almost no fat, wet surface with dark blood in creases, rough butchered shape, lying flat, side view, plain neutral background, no plate",
+   "category": "other",
+   "colours": [
+    "deep red",
+    "dark purple-red",
+    "silvery white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This piece of meat has been butchered from the corpse of some big animal. A bit of blood still drips from it. Once cooked it could be the main course of a big meal.",
+    "identify": "food",
+    "key": "large piece of raw venison",
+    "keywords": [
+     "meat",
+     "large",
+     "raw",
+     "piece",
+     "deer-meat",
+     "venison"
+    ],
+    "names": [
+     "a large piece of raw venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 192
+   },
+   "kit": "",
+   "look": "A thick, irregular slab of lean raw venison, deep red to purplish, with very little fat and a thin silvery membrane on one face. The cut faces are rough and wet, with blood in the creases. It is freshly butchered.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4114a0514afb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "butchered from the corpse of some big animal",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The text says it is freshly butchered and bloody, and venison is lean dark game meat. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-raw-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of raw venison"
+ }
+}

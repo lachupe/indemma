@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long braided leather whip laid out straight, plain background. A sturdy dark wooden handle and a long tapering brown braided leather lash. The tip is frayed into several short leather strands. Plain and used.",
+   "category": "weapon",
+   "colours": [
+    "brown leather",
+    "dark wood"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "good",
+     "damage": "very little",
+     "defending": "awful",
+     "reach": "normal",
+     "speed": "fast",
+     "weapon_class": "whipping",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 2.0,
+    "description": "A whip of braided leather extends over six feet in length from a sturdy wooden hilt. The tip has been frayed into short fingers.",
+    "identify": "whipping weapon",
+    "key": "whip",
+    "keywords": [
+     "whip",
+     "wweapon"
+    ],
+    "names": [
+     "a whip"
+    ],
+    "now": {},
+    "type": "Other Melee Weapons",
+    "weight": 88
+   },
+   "kit": "whip",
+   "look": "A long lash of braided leather over six feet long, set into a sturdy wooden handle. The tip is frayed into a few short leather fingers. It is plain and used.",
+   "material": [
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4a58be686ab1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A whip of braided leather extends over six feet in length from a sturdy wooden hilt",
+   "shown": "at belt",
+   "size_m": [
+    2.1,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is a plain braided whip with a wooden handle, which the stock whip kit shows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:whip",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "whip"
+ }
+}

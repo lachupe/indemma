@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large round pumpkin, side view, plain background. Wide squat shape with deep vertical ribs, a short dark green-brown woody stem on top, a broad flat bottom with scraps of crushed rotten brown leaves stuck to it. Matte dull orange skin with faint scuffs.",
+   "category": "other",
+   "colours": [
+    "dull orange",
+    "brown",
+    "dark green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "This is a huge orange pumpkin, covered with vertical insets. The remains of crushed, rotten leaves stick onto its wide bottom and its staggering size is sure to draw attention to it.",
+    "identify": "food",
+    "key": "large pumpkin",
+    "keywords": [
+     "pumpkin",
+     "vegetable"
+    ],
+    "names": [
+     "a large pumpkin"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A huge round pumpkin, wider than it is tall, with deep vertical grooves running from a short woody stem down to a broad, flattened bottom. Bits of crushed, rotten brown leaf cling to the base. The skin is a dull field orange, a little scuffed.",
+   "material": [
+    "vegetable"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5ec44e6518d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a huge orange pumpkin, covered with vertical insets",
+   "shown": "not shown",
+   "size_m": [
+    0.32,
+    0.32,
+    0.26
+   ],
+   "v": "iw-1",
+   "why": "The text names a huge orange pumpkin with vertical insets and rotten leaves on its wide bottom. It is food and stays in the pack, and the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-pumpkin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large pumpkin"
+ }
+}

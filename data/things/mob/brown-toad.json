@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "stated",
+   "brief": "A common toad, side view, squat body, dry warty earth-brown skin with olive mottling, pale buff belly, short legs, golden-brown eyes, sitting hunched, low-poly, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "hop",
+    "attack_bite"
+   ],
+   "colours": [
+    "earth brown",
+    "olive brown",
+    "dull ochre",
+    "pale buff"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.06,
+   "input": {
+    "key": "brown toad",
+    "names": [
+     "A brown toad"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "frog",
+    "room": [
+     "A brown toad is here, hunting flies."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Swanfleet",
+     "the Tower Hills"
+    ]
+   },
+   "look": "Use the frog model recoloured as a squat common toad, with dry warty brown skin and a paler belly. It has golden-brown eyes and short legs, and sits hunched in the grass snapping at flies.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "24734cc08c7b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A brown toad is here, hunting flies.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The frog body serves. It only needs a brown, warty toad recolour as the name says."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-toad",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown toad"
+ }
+}

@@ -1,0 +1,1344 @@
+{
+ "prompt": "pr-1",
+ "place": "escape-route-6305685",
+ "space": "space:escape-route",
+ "bundle_hash": "3a7dd2ee7c8c",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "The dwarves' mine under the eastern Blue Mountains, with the secret escape route that names it: from the Foothills a metal ladder leads down into a small working mine, a hidden door opens on Thrain's Escape, and a half-natural tunnel and a fissure climbed on footholds lead down to a wooden platform over a cavern, through whose hole a stair descends into the mines. There the whole mine lies on one floor: working, old and propped mine tunnels and halls in the north and west, natural twisting passages, wet fissures and moist caverns in the south round a dark underground lake with flooded caverns beneath it, and a spiders' lair whose hidden cover drops into a watery chute. In the north-west a broad shaft with ladders rises to a ledge by Theddin's Smithy and the rock-grinder and goes on up to the dwarf city.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:12976852",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "one of the many small mines"
+  },
+  {
+   "key": "mume:2181686",
+   "name": "Thrain's Escape",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A smooth ceiling curving gently up"
+  },
+  {
+   "key": "mume:16035409",
+   "name": "Escape Route",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In the depths of the mountain"
+  },
+  {
+   "key": "mume:16061405",
+   "name": "Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cracked ceiling with its long"
+  },
+  {
+   "key": "mume:707464",
+   "name": "Escape Route",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Through a narrow fissure runs a route"
+  },
+  {
+   "key": "mume:5540404",
+   "name": "Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The narrow fissure twisting through the underground"
+  },
+  {
+   "key": "fp:6f2dd9ef9556",
+   "name": "Wooden Platform",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The roof of grey rock, chiselled"
+  },
+  {
+   "key": "fp:2a398c3430c9",
+   "name": "Circular Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Near the roof of the cavern"
+  },
+  {
+   "key": "fp:b2925680b7d4",
+   "name": "Narrow Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "rise high reaching to conjoin with the ceiling"
+  },
+  {
+   "key": "fp:a027fd2fa7b0",
+   "name": "Storage Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cut into the hard mountain rock"
+  },
+  {
+   "key": "fp:78d8dcc278b4",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the eastern part of the dwarven mines"
+  },
+  {
+   "key": "fp:5d7b2b80b022",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Scars and chips bulge out from the sides"
+  },
+  {
+   "key": "fp:10ccc79233c7",
+   "name": "Dark Side Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "A narrow passage winds its way through the mountain"
+  },
+  {
+   "key": "fp:fe935156e66f",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "dug through the mountain in search of ore"
+  },
+  {
+   "key": "fp:2e060221689c",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The tunnel passes through the heart"
+  },
+  {
+   "key": "fp:cee318771554",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Through cracks and scars in the walls"
+  },
+  {
+   "key": "fp:f99120c5bb02",
+   "name": "Twisting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "contract into a narrow crawlspace"
+  },
+  {
+   "key": "fp:f79ce676200f",
+   "name": "Old Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The solid rock in which these mines are excavated"
+  },
+  {
+   "key": "fp:f90b7cf7930f",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "this part of the tunnels has been long empty"
+  },
+  {
+   "key": "fp:b8d89ab8d7ff",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "deep inside the Blue Mountains"
+  },
+  {
+   "key": "fp:8f79b2c4947b",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Rock bound together for ages by the weight"
+  },
+  {
+   "key": "fp:78c8abaf462e",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The tunnel bears marks of heavy mining."
+  },
+  {
+   "key": "fp:16fcccf9096f",
+   "name": "Watery Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A dark cleft inside the mountain"
+  },
+  {
+   "key": "fp:38256251515a",
+   "name": "Twisting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a twisting passage leads through the dark underground"
+  },
+  {
+   "key": "fp:3bc864af88cd",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "trickle down from the ceiling"
+  },
+  {
+   "key": "fp:b5c71f3c5d88",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the Dwarven excavation of the Blue Mountains"
+  },
+  {
+   "key": "fp:b4293eb39828",
+   "name": "Dwarven Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the busy workmen who formed the tunnel"
+  },
+  {
+   "key": "fp:d5845c9ad07f",
+   "name": "Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Carved out of bluish rock, this tunnel"
+  },
+  {
+   "key": "fp:da7b82e421af",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "carved and mined this tunnel in the past"
+  },
+  {
+   "key": "fp:b061d0844f4d",
+   "name": "A Dark, Twisting Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:2d01d42efd9a",
+   "name": "Watery Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "As the ceiling dives low"
+  },
+  {
+   "key": "fp:de6b3f9b7686",
+   "name": "Twisting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Confined by cracked walls of hard rock"
+  },
+  {
+   "key": "fp:e6737b64fbe7",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the unadorned tunnel walls"
+  },
+  {
+   "key": "fp:c79058b12ab6",
+   "name": "Worn Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "lean inwards to a crumbling ceiling"
+  },
+  {
+   "key": "fp:9d5e16a2560a",
+   "name": "Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A low ceiling, cracked and torn"
+  },
+  {
+   "key": "fp:0113404c1aab",
+   "name": "Worn Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "keep the tunnel from caving in"
+  },
+  {
+   "key": "fp:e87179eca040",
+   "name": "Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the worn appearance of this tunnel"
+  },
+  {
+   "key": "fp:31a090a5d819",
+   "name": "On a Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "High above looms a vast ceiling"
+  },
+  {
+   "key": "fp:94ba08cacde7",
+   "name": "Dark and Watery Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Examining the roof closer"
+  },
+  {
+   "key": "fp:0d26cba54274",
+   "name": "Twisting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Fierce spikes of rock, rooted in the ceiling"
+  },
+  {
+   "key": "fp:dae6c9dd02e1",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:e3dbe83fb37b",
+   "name": "Collapsed Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the vast mines beneath the Blue Mountains"
+  },
+  {
+   "key": "fp:9c0d44972c58",
+   "name": "Worn Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "into a crumbling ceiling above"
+  },
+  {
+   "key": "fp:7657537916b3",
+   "name": "Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Beneath the Dwarven Homes lies the vast complex"
+  },
+  {
+   "key": "fp:e5a456b36e0d",
+   "name": "Worn Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The barren ceiling is supported"
+  },
+  {
+   "key": "fp:68ac27077366",
+   "name": "Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Scars and chips in the sides of the tunnel"
+  },
+  {
+   "key": "fp:81bf37cb7fa6",
+   "name": "On a Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Above the dark lake rises a vast stone ceiling"
+  },
+  {
+   "key": "fp:c8a8c8c9e0aa",
+   "name": "On a Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this hole in the mountain"
+  },
+  {
+   "key": "fp:156915299b44",
+   "name": "Underwater",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "near:On a Dark Underground Lake"
+  },
+  {
+   "key": "fp:e2940c3d9a8d",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Arching across the ceiling vast stone constructions"
+  },
+  {
+   "key": "fp:4964ac7f95d5",
+   "name": "Twisting Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a ledge under a low ceiling"
+  },
+  {
+   "key": "fp:8ddc4bfc601c",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "twists through the underground of black rock"
+  },
+  {
+   "key": "fp:f100a272ebd6",
+   "name": "Cavern in the Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "conjoin with the cavern ceiling"
+  },
+  {
+   "key": "fp:70c7080ce175",
+   "name": "Abandoned Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "one of the first excavations"
+  },
+  {
+   "key": "fp:6dcc0f414da6",
+   "name": "Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling in the tunnel is supported"
+  },
+  {
+   "key": "fp:3602ce717836",
+   "name": "Worn Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "strong oak beams that span across the ceiling"
+  },
+  {
+   "key": "fp:7918b7a04e4e",
+   "name": "Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling however looks quite strong."
+  },
+  {
+   "key": "fp:0eb05c121687",
+   "name": "On a Dark Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A vast stone ceiling looms above the lake."
+  },
+  {
+   "key": "fp:384a0c7f03b1",
+   "name": "Underwater",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "near:On a Dark Underground Lake"
+  },
+  {
+   "key": "fp:eb676d418c73",
+   "name": "Moist Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The misty air in the cavern"
+  },
+  {
+   "key": "fp:0eaf25f820e2",
+   "name": "Underwater",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "Beneath the lake is a floor"
+  },
+  {
+   "key": "fp:26412c546f1b",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "an incline that leads upwards heading for the ceiling"
+  },
+  {
+   "key": "fp:6c7263d27cbe",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Beneath a curving ceiling a narrow passage"
+  },
+  {
+   "key": "fp:0ea02f982e54",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ruined roof covers the tunnel"
+  },
+  {
+   "key": "fp:17d6e5df6cf3",
+   "name": "Abandoned Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The walls and ceiling are held in place"
+  },
+  {
+   "key": "fp:b5bd8293d813",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "to extract the ore from the mountain"
+  },
+  {
+   "key": "fp:d51427605566",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The old tunnel plunges through the underground"
+  },
+  {
+   "key": "fp:788af46c801d",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The well-crafted tunnel is used mainly"
+  },
+  {
+   "key": "fp:5ebc040ececd",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Beneath a broad ceiling the old tunnel"
+  },
+  {
+   "key": "fp:546e5ccfb88c",
+   "name": "Moist Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "trickle down from the ceiling"
+  },
+  {
+   "key": "fp:2838ad8f0d4e",
+   "name": "Underwater",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "Beneath the surface of the dark underground lake"
+  },
+  {
+   "key": "fp:21bc42fb5250",
+   "name": "Moist Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The dark cavern ceiling curves slightly above"
+  },
+  {
+   "key": "fp:aa8d1e5c4e0e",
+   "name": "Wet Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "extends its arching ceiling over"
+  },
+  {
+   "key": "fp:4c2bce919527",
+   "name": "Low Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Stooping low beneath a ceiling of fierce rocks"
+  },
+  {
+   "key": "fp:a4cf6d4c733c",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "passing under a low ceiling of dark rock"
+  },
+  {
+   "key": "fp:6aa026ecd712",
+   "name": "Abandoned Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "extracted the iron ore from the mountain"
+  },
+  {
+   "key": "fp:0d755f2be6d0",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "their first explorations into the depths of the mountain"
+  },
+  {
+   "key": "fp:702b4ee25645",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "supporting a broad ceiling that is full"
+  },
+  {
+   "key": "fp:f572afdf0246",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The old tunnel leads onward through the underground"
+  },
+  {
+   "key": "fp:1a596f394e01",
+   "name": "Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "strong beams of wood supporting the ceiling"
+  },
+  {
+   "key": "fp:000d49d78415",
+   "name": "Moist Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cringe up towards a dark ceiling"
+  },
+  {
+   "key": "fp:0ac2220b2bb6",
+   "name": "Water Filled Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "form a curving ceiling of hard rock"
+  },
+  {
+   "key": "fp:22269543aa96",
+   "name": "Broken Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a gaping hole in the ceiling"
+  },
+  {
+   "key": "fp:07ede9a9b3d8",
+   "name": "Moist Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:569fe5d51ea9",
+   "name": "Low Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "continues up and down through the underground"
+  },
+  {
+   "key": "fp:2bfbb20e54d4",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cobwebs hanging from the ceiling"
+  },
+  {
+   "key": "fp:e4c20b62599b",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This unfinished tunnel seems to have been abandoned"
+  },
+  {
+   "key": "fp:06ab0f5b0e66",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "across the ceiling of the tunnel"
+  },
+  {
+   "key": "fp:8f4fc88e2baf",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a stone arch which leaps across the ceiling"
+  },
+  {
+   "key": "mume:7424465",
+   "name": "Beneath a Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a broad shaft looming above the tunnel"
+  },
+  {
+   "key": "fp:37e625eb294e",
+   "name": "Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the broad ceiling that spans across the tunnel"
+  },
+  {
+   "key": "fp:8db6fb27a87f",
+   "name": "Moist Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Water drips from the ceiling all around you"
+  },
+  {
+   "key": "fp:d5dc5322be60",
+   "name": "Water Filled Depression",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "the dark depression in the underground"
+  },
+  {
+   "key": "fp:2a9b4e8e55c9",
+   "name": "Moist Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "irregularity in the stone ceiling"
+  },
+  {
+   "key": "fp:d58b4d2a8021",
+   "name": "Low Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Beneath a low ceiling of sharp rocks"
+  },
+  {
+   "key": "fp:6edc7b6dbdfa",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Cramped between the rough surfaces"
+  },
+  {
+   "key": "fp:2dcb79c9e56a",
+   "name": "Crumbling Incline",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ground rises steeply under a low ceiling."
+  },
+  {
+   "key": "fp:367f57203d8e",
+   "name": "Old Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "to mine the underground of the Blue Mountains"
+  },
+  {
+   "key": "fp:e84c31b8b83d",
+   "name": "Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "beneath the vast bulk of the Blue Mountains"
+  },
+  {
+   "key": "fp:0b22bd34fa45",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "through the depths of the mountain"
+  },
+  {
+   "key": "fp:7b08775094a8",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "oil lanterns hanging from the ceiling"
+  },
+  {
+   "key": "mume:4010361",
+   "name": "Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "its vertical journey through the underground"
+  },
+  {
+   "key": "fp:af9aa46d1e73",
+   "name": "Webbed Passageway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "behind cracks and fissures in the broken rock"
+  },
+  {
+   "key": "fp:932de53a1dc1",
+   "name": "Moist Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling rests heavily on the surrounding walls"
+  },
+  {
+   "key": "fp:2e902953f51f",
+   "name": "Damp Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:9dae4ada6b39",
+   "name": "Dark Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The passage seems natural, formed long ago"
+  },
+  {
+   "key": "fp:1b0c75b81f09",
+   "name": "Climbing Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "digging up through the mountain"
+  },
+  {
+   "key": "fp:9b2273503203",
+   "name": "Twisting Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a narrow fissure in the mountain"
+  },
+  {
+   "key": "fp:18bddadd8cfa",
+   "name": "Thrain's Anvil",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "forming a spherical ceiling around an anvil"
+  },
+  {
+   "key": "fp:7074a690db29",
+   "name": "Old Dwarven Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A curving stone ceiling looms above the tunnel."
+  },
+  {
+   "key": "mume:3185764",
+   "name": "Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "into the very heart of the Blue Mountains"
+  },
+  {
+   "key": "fp:2fa2c55ef700",
+   "name": "Cobweb Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "In the narrow tunnel black walls surround you"
+  },
+  {
+   "key": "fp:ec940310ad69",
+   "name": "Wet Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "rocks protruding from the ceiling"
+  },
+  {
+   "key": "fp:cf56350066b6",
+   "name": "Damp Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:3ecef79d91ee",
+   "name": "Dark Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A rough ceiling above can barely be seen"
+  },
+  {
+   "key": "fp:303efca235a9",
+   "name": "Dark Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "proceeds through the underground"
+  },
+  {
+   "key": "mume:7925200",
+   "name": "Side Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "farther and farther into the underground"
+  },
+  {
+   "key": "mume:9899629",
+   "name": "Theddin's Smithy",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "in the underground beneath the Blue Mountains"
+  },
+  {
+   "key": "fp:47df556ce604",
+   "name": "Entrance of a Dark Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:86ad42871057",
+   "name": "Low Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "many rocks protruding from the ceiling"
+  },
+  {
+   "key": "fp:a9e7b872fe06",
+   "name": "A Supply Room within the Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Hanging from the ceiling is a simple torch"
+  },
+  {
+   "key": "fp:9f1624b1c82c",
+   "name": "Broken Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "In the inner depths of the Blue Mountains"
+  },
+  {
+   "key": "fp:350a6e3816e1",
+   "name": "Lair of the Spiders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "deep in the underground beneath the Blue Mountains"
+  },
+  {
+   "key": "fp:fe07d9fa9fb4",
+   "name": "Low Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling descends, bearing closer and closer"
+  },
+  {
+   "key": "fp:bf81129c4ab0",
+   "name": "Broken Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "holds a rocky ceiling far above your head"
+  },
+  {
+   "key": "fp:5485428d706b",
+   "name": "Lair of the Spiders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "outcrop in the walls and ceiling"
+  },
+  {
+   "key": "fp:ac12809a3281",
+   "name": "Lair of the Spiders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "cobwebs strung from the ceiling to the floor"
+  },
+  {
+   "key": "fp:9d78fb876448",
+   "name": "Dark Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "reflections in the rock"
+  },
+  {
+   "key": "fp:18a59f824c83",
+   "name": "Lair of the Spiders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "fills every corner and crack in the cavern"
+  },
+  {
+   "key": "fp:840a659c6270",
+   "name": "Back of the Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The rocky cavern walls, covered by layers"
+  },
+  {
+   "key": "fp:afc5b79107cf",
+   "name": "Watery Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "an opening in the stone ceiling"
+  },
+  {
+   "key": "fp:91a6d60171b7",
+   "name": "Bottom of the Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "context",
+   "quote": "near:Watery Chute"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:707464",
+   "exit": "up",
+   "to": "mume:16061405",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The fissure takes a sudden plunge upwards"
+  },
+  {
+   "from": "fp:2a398c3430c9",
+   "exit": "up",
+   "to": "fp:6f2dd9ef9556",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a cavern some fifteen feet below"
+  },
+  {
+   "from": "fp:156915299b44",
+   "exit": "up",
+   "to": "fp:31a090a5d819",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:UNDERWATER"
+  },
+  {
+   "from": "fp:384a0c7f03b1",
+   "exit": "up",
+   "to": "fp:81bf37cb7fa6",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:UNDERWATER"
+  },
+  {
+   "from": "fp:0eaf25f820e2",
+   "exit": "up",
+   "to": "fp:c8a8c8c9e0aa",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:UNDERWATER"
+  },
+  {
+   "from": "fp:2838ad8f0d4e",
+   "exit": "up",
+   "to": "fp:0eb05c121687",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:UNDERWATER"
+  },
+  {
+   "from": "mume:7424465",
+   "exit": "up",
+   "to": "mume:4010361",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "ascend into the shaft above"
+  },
+  {
+   "from": "fp:d5dc5322be60",
+   "exit": "up",
+   "to": "fp:0ac2220b2bb6",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The depression opens into a dome-shaped cavern above"
+  },
+  {
+   "from": "fp:18a59f824c83",
+   "exit": "down",
+   "to": "fp:afc5b79107cf",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "an opening in the stone ceiling about fifteen feet"
+  },
+  {
+   "from": "fp:91a6d60171b7",
+   "exit": "north",
+   "to": "fp:afc5b79107cf",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "in this sloping chute"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The fissure takes a sudden plunge upwards",
+   "a cavern some fifteen feet below",
+   "a broad shaft looming above the tunnel",
+   "The depression opens into a dome-shaped cavern above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12976852",
+   "exit": "up",
+   "to": "Foothills",
+   "what": "a metal ladder up the main shaft of a small mine to the grassy foothills"
+  },
+  {
+   "room": "mume:4010361",
+   "exit": "up",
+   "to": "In a Mine Shaft",
+   "what": "the vertical ladder shaft going on up towards the dwarf city"
+  }
+ ],
+ "doubts": [
+  "The first six rooms (Dwarven Mine to the escape fissure) have no sun flag; they are read as under rock from their own words and the TUNNEL terrain, which a measured sun flag should confirm.",
+  "The whole mine below the Wooden Platform is drawn on one floor (level -2), though several rooms speak of slopes with no exit up or down: Twisting Passage (descends a perilous slope), Crumbling Incline (rises steeply), Climbing Passage (digs up, a narrow shaft leading up), the two Sloping Tunnels and Old Dwarven Tunnel (gentle); the text names no side, so a second look in the game should say which neighbour lies higher.",
+  "The lake bottoms (Underwater) are put a storey under the lake surface, but their text says the surface is only a few feet above; the storey is for drawing, not a measure.",
+  "The hidden cover in the spiders' lair drops one way into the Watery Chute (about fifteen feet), whose sloping bottom is put a storey lower again, beside the Water Filled Depression it flows into; the slope's height and side come only from the name and the exit's line.",
+  "Theddin's Smithy (terrain INDOORS) is read as a hewn cavern with a built wooden ceiling under rock, not as a building; the Storage Chamber likewise.",
+  "The Wooden Platform and the Circular Cavern lie far from the escape tunnel on MMapper's sheet; the reading joins them through the stone door as the exits do, and the escape route's length between them is not measured."
+ ]
+}

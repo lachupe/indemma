@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single oval hen egg with a pale brown shell and a few small hairline cracks, lying on its side, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "pale brown",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This is an ordinary egg, laid by a hen. It is oval-shaped, with small cracks in the shell.",
+    "identify": "food",
+    "key": "egg",
+    "keywords": [
+     "egg"
+    ],
+    "names": [
+     "an egg"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "An ordinary oval hen's egg with a pale brownish shell. A few small hairline cracks run across it.",
+   "material": [
+    "shell"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b4a996c66cff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is oval-shaped, with small cracks in the shell",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.045,
+    0.045
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ordinary oval hen's egg with small cracks in the shell. As food it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:egg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "egg"
+ }
+}

@@ -1,0 +1,62 @@
+{
+	"name": "mapedit49-bridge-ledge",
+	"who": "the user, 2026-10-17 (the walk of the height-field re-bake at 8207 Ledge)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				437,
+				-55,
+				442,
+				-50
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8194",
+			"frame": "",
+			"at": [
+				439,
+				-53,
+				0
+			],
+			"was": [
+				439,
+				-52,
+				0
+			],
+			"evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge): \"The ledge is located in a wrong place. If possible let it sit under the bridge, where the empty river cell flows. Like for a half room on the west side. The room 8194 should be south of the bridge and 8195 east of it.\" 8194 On a River goes from the bridge's cell (439,-52) to the cell south of it, (439,-53)"
+		},
+		{
+			"room": "map:8207",
+			"frame": "",
+			"at": [
+				438.75,
+				-52,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"was": [
+				438,
+				-52,
+				-1
+			],
+			"evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge): \"The ledge is located in a wrong place. If possible let it sit under the bridge, where the empty river cell flows. Like for a half room on the west side. The room 8194 should be south of the bridge and 8195 east of it.\" 8207 Ledge sits in the west half of the bridge's cell (438.5..439, -52.5..-51.5), on storey 0 under the deck at the river's level, its ways up to 8088 and down to 8194 short; the river flows from 8080 south under the deck to 8194, no room in the bridge's cell but the ledge"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		8088,
+		8080,
+		8087,
+		8199,
+		8196
+	],
+	"superseded": [
+		"map:8195: its line is the mapedit8 batch's (tools/place_by_hand/mapedit8_extras.json, 2026-10-18: 8195 and 8196 grown to meet), left out so that applying this spec again keeps it"
+	]
+}

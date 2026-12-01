@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A filthy gaunt man, full body, neutral A-pose, plain background. Matted dark hair, ragged beard, wary sullen stare, torn grimy layered brown wool, ragged soot grey hooded cloak, tattered olive leggings, rag-wrapped feet, short dull iron knife at his belt. Low-poly, muted earth tones.",
+   "build": "lean",
+   "carries": [
+    "short knife"
+   ],
+   "clips": [
+    "lurk",
+    "attack_stab"
+   ],
+   "colours": [
+    "grimy brown",
+    "soot grey",
+    "mud olive",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "No lore card for the Swanfleet was given, so his people (perhaps Dunlending) is not certain."
+   ],
+   "fit": "keep",
+   "height_m": 1.75,
+   "input": {
+    "key": "outcast",
+    "names": [
+     "The Outcast"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A filthy looking man stares back at you from the shadows."
+    ],
+    "zones": [
+     "the Swanfleet"
+    ]
+   },
+   "look": "A filthy, gaunt man with matted dark hair, a ragged beard and a sullen, wary stare. He wears torn, grimy layered wool and a ragged hooded cloak, with tattered leggings and wrapped feet. He keeps to the shadows with a short knife at his belt. The Scavenger model already shows a ragged man like this.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8c8a3db0166d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A filthy looking man stares back at you from the shadows.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line describes a filthy man staring from the shadows, which the Scavenger brigand model already matches."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:outcast",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "outcast"
+ }
+}

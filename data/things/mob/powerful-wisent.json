@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "guess",
+   "brief": "Massive wild bison, high humped shoulders, shaggy dark brown mane over head and forequarters, short curved black horns, leaner hindquarters, short beard, side view, plain background",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_charge",
+    "graze"
+   ],
+   "colours": [
+    "dark brown",
+    "rust brown",
+    "horn black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "powerful wisent",
+    "names": [
+     "powerful wisent"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Bull.gltf"
+    },
+    "race": "cattle",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A massive wild bison with a high humped shoulder, a shaggy dark-brown mane over its head and forequarters, and short curved black horns. Its hindquarters are leaner. The bull body is kept but recoloured dark brown, made shaggy at the front and given a hump.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6f6a99ecc847",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A wisent is a wild bison, so the bull body fits but needs the hump, the shaggy mane and darker colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:powerful-wisent",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "powerful wisent"
+ }
+}

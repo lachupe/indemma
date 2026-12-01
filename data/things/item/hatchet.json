@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small light hatchet with a short brown wooden handle and a small dark iron head: a single blade on one side and a flat hammer poll on the back. Nicked edge, worn wood, upright side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "brown wood"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "used",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "cleaving",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.2,
+    "description": "This light axe is primarily meant as a light wood-axe, being used to clear branches and debris. The blade is backed up by a hammer on the opposite side.",
+    "identify": "metal cleaving weapon",
+    "key": "hatchet",
+    "keywords": [
+     "hatchet",
+     "axe",
+     "clweapon"
+    ],
+    "names": [
+     "a hatchet"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 116
+   },
+   "kit": "axe",
+   "look": "A light wood-axe with a short wooden handle. The small iron head has a single blade on one side and a flat hammer poll on the back. It is used, with a nicked edge and a worn handle.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0518c6fc4270",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blade is backed up by a hammer on the opposite side.",
+   "shown": "in hand",
+   "size_m": [
+    0.45,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "It is a common light wood-axe with a hammer back, a shape the stock axe kit shows well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hatchet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hatchet"
+ }
+}

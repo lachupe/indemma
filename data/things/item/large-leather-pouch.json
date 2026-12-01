@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large soft brown leather pouch with a rounded bottom, gathered and drawn closed at the neck by a thin leather cord loop that also forms a carrying handle, plain stitching, smooth fine leather, upright, side view, plain grey background.",
+   "category": "container",
+   "colours": [
+    "brown leather",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This leather pouch is larger than most. It is crafted from fine leather and has a small loop of leather strung around its neck, serving both to close the pouch and as a handle.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "large leather pouch",
+    "keywords": [
+     "pouch",
+     "large"
+    ],
+    "names": [
+     "a large leather pouch"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A large soft pouch of fine leather, gathered at the neck. A thin leather loop is threaded around the neck to draw it closed and to serve as a handle. It is plainly stitched, with a smooth, slightly worn surface.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de1338d47915",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crafted from fine leather and has a small loop of leather strung around its neck",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.22,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names 'fine leather' and 'a small loop of leather strung around its neck'. A pouch like this hangs at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-leather-pouch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large leather pouch"
+ }
+}

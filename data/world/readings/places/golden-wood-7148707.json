@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "golden-wood-7148707",
+ "space": "space:golden-wood",
+ "bundle_hash": "05b24271ce4b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A clearing of bare mallorn trunks in the Golden Wood, open to the sky through the golden boughs, with a rose bush on the ground and four ways out into the wood. High overhead hangs a square flet wedged in the branches; it is climbed to with no obvious hold, and up there the talan lies open to sun and wind with a mesh ladder heaped in its corner and a view over the roof of the wood.",
+ "kind": "flet",
+ "rooms": [
+  {
+   "key": "mume:7223509",
+   "name": "Golden Wood",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "golden against the blue, grey or black"
+  },
+  {
+   "key": "mume:6496201",
+   "name": "An Exposed Talan",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "open to sun and wind"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7223509",
+   "exit": "up",
+   "to": "mume:6496201",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "flet hangs high up among the branches"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A pale square of a flet hangs high up",
+   "wedged\nprecariously among the bare silver branches"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7223509",
+   "exit": "north",
+   "to": "Golden Wood",
+   "what": "the wood floor going on among niphredil and mallorn roots"
+  },
+  {
+   "room": "mume:7223509",
+   "exit": "east",
+   "to": "The Light Wood",
+   "what": "the trees thinning into a flowery sunlit glade"
+  },
+  {
+   "room": "mume:7223509",
+   "exit": "south",
+   "to": "Golden Wood",
+   "what": "the wood floor going on over a grass blanket of niphredil"
+  },
+  {
+   "room": "mume:7223509",
+   "exit": "west",
+   "to": "Golden Wood",
+   "what": "the wood floor going on among the mallorns"
+  }
+ ],
+ "doubts": [
+  "How high the flet hangs is not given beyond 'high up among the branches'; the rise is written deep for a mallorn flet and a second look should set the height for play.",
+  "MMapper's sheet draws the talan two cells west of the grove, but the text hangs the flet among the grove's own branches; the drawing should keep it over the ground room.",
+  "The grove says there is no obvious foot or hand support up to the flet while the exit is flagged CLIMB and the mesh ladder lies heaped on the flet itself; check whether the climb is meant to be hard from below and the ladder only for the way down.",
+  "Neither room has a sun flag, so both skies come from the text alone (the boughs against the sky below, open to sun and wind above)."
+ ]
+}

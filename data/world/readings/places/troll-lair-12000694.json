@@ -1,0 +1,50 @@
+{
+ "prompt": "pr-1",
+ "place": "troll-lair-12000694",
+ "space": "space:troll-lair",
+ "bundle_hash": "ed8ee70abb65",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A troll lair behind a huge boulder in the west side of a gloomy valley: a dark earth-floored cave with a huge table and heaps of broken bones where trolls are bred, and behind it the dirty end of the cave with a shelf of corpses for a larder.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4127540",
+   "name": "Troll Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is roaming the cave"
+  },
+  {
+   "key": "mume:3425248",
+   "name": "Back Of Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the end of this dirty cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the end of this dirty cave"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4127540",
+   "exit": "east",
+   "to": "Gloomy Valley",
+   "what": "an entrance in the western side of the valley, covered by a huge boulder"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS for both rooms and no sun flag is set; the text says 'cave' (in the first room only in the line of who is there: 'roaming the cave'), so both are read under rock.",
+  "The first room is called 'the room' with an 'earthfloor' and a huge table: furnished, but nothing says its walls were made."
+ ]
+}

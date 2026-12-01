@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless fitted silk vest, dusty rose pink, front opening with small cloth buttons, soft slight sheen, simple cut, no decoration, upright, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dusty rose",
+    "pale pink"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how the vest closes; buttons are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "pink vest",
+    "keywords": [
+     "vest",
+     "pink"
+    ],
+    "names": [
+     "a pink vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, fitted vest of fine silk that closes down the front. It is cut simply with a soft, slight sheen and no named ornament. It is well seasoned and getting hard to mend.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc1952a261dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is made of fine and expensive silk, so the cut is that of a plain vest in the colour of its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink vest"
+ }
+}

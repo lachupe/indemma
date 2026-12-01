@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/gem-studies/ancient-black-altar.md section 5 (branch docs/gem-studies)",
+   "category": "prop",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "prop",
+ "id": "prop:ancient-black-altar",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-1",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture 004b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "black-altar.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 1024 --height 0.771 (2.20 x 0.98 x 0.77 m; never cut)",
+    "path": "assets/props/meshy-icons/Ancient_Black_Altar.glb",
+    "piece": "icons_ancient_black_altar",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-1",
+   "triangles": 7216,
+   "verdict": "installed",
+   "why": "kept whole; a closed block, no openings; stands on the floor of five rooms"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/places-1/004b-ancient-black-altar.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the ancient black altar: a long block of black stone on a low stepped plinth, a sooty slab on top, knotwork carved along its sides (MAPEDIT.964; five rooms)"
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A rugged weathered man in a neutral A-pose, full body, plain background. Unkempt dark hair, stubble, worn brown leather jerkin over undyed wool shirt, dark green stained cloak, heavy boots, iron hatchet at his belt. Low-poly, one material per part, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "hatchet"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "worn leather brown",
+    "dark green",
+    "undyed wool",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "rugged-looking man",
+    "names": [
+     "A rugged-looking man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A rugged-looking man is standing here."
+    ],
+    "zones": [
+     "Fangorn",
+     "Fornost",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A weathered, rough-handed man with unkempt dark hair and stubble. He wears a worn leather jerkin over wool, a stained travelling cloak and heavy boots, with a hatchet or long knife at his belt. Change the blacksmith model's apron for jerkin and cloak, and use earthier colours. He has the hardy stance of a woodsman.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "31567e0ec2f7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A rugged-looking man is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Rugged-looking\" is the only clue, which suggests an outdoorsman of the wild lands. The blacksmith body fits with traveller's gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rugged-looking-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rugged-looking man"
+ }
+}

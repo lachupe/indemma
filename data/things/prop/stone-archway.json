@@ -1,0 +1,48 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:stone-archway",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 39181372,
+   "file": "Meshy_AI_Stone_Archway_1009201826_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "78808e5d629d9bd81260d56bdd0ad1a5",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A ruin's way in (EntranceModels \"ruin\"), a fifth among the ruined arches. Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 879184,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-entrances/Stone_Archway.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-stone-archway",
+   "md5": "1c90b83948785bdf8d8aea156c0753d9",
+   "recoloured": {
+    "also": "assets/texture_variants/meshy/low/props/meshy-entrances/Stone_Archway.glb",
+    "by": "tools/meshy/recolour_glb_texture.py: base-colour texture only; stone, mesh and material untouched",
+    "original": "keep/meshy-community/stone-archway/before-recolour/",
+    "when": "2026-10-25",
+    "why": "The user, 2026-10-25, of the overgrown watchtower's moss near rooms 117818 and 117815 (Road to Fornost): \"This acid green on the tower has to go\". The same acid yellow-green moss is here (measured by texture); pulled to a dull dark olive."
+   },
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

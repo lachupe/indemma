@@ -1,0 +1,77 @@
+{
+ "prompt": "pr-1",
+ "place": "foot-of-the-hill-7126247",
+ "space": "space:foot-of-the-hill",
+ "bundle_hash": "43d3595598b5",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The foot of a large, steep hill on the eastern bank of a stream in Eregion, where the stream path from the north ends, a lake lies to the south and flat plains to the east. A steep path that needs climbing skill leads up to the bare top of the hill, from which one sees far in every direction, as far as the Misty Mountains.",
+ "kind": "hillside",
+ "rooms": [
+  {
+   "key": "mume:14661055",
+   "name": "Foot of the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A large hill looms above."
+  },
+  {
+   "key": "mume:6241816",
+   "name": "Top of the Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The view is amazing from up here"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14661055",
+   "exit": "up",
+   "to": "mume:6241816",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a small path leading upwards to the top"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "",
+  "evidence": [
+   "a small path leading upwards to the top",
+   "The path is very steep"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14661055",
+   "exit": "north",
+   "to": "Path along the Stream",
+   "what": "the stream-bank path ending at the hill's foot"
+  },
+  {
+   "room": "mume:14661055",
+   "exit": "east",
+   "to": "Flat Land",
+   "what": "open ground onto the flat plains"
+  },
+  {
+   "room": "mume:14661055",
+   "exit": "west",
+   "to": "Mouth of the Stream",
+   "what": "the bank down into the shallow stream"
+  }
+ ],
+ "doubts": [
+  "Top of the Hill has no sun flag; its view in every direction puts it under the open sky, but a second look in the game should confirm SUNDEATH.",
+  "Top of the Hill is mapped as MOUNTAINS while its text and the foot's name speak of a hill; draw it as a hilltop, not a mountain peak.",
+  "No text gives the side on which the summit lies: MMapper draws it two cells west, not beside the foot, and the top's text puts the stream path below to the south, so the bearing is left open.",
+  "The height of the hill is not given; 'deep' rests only on 'A large hill looms above' and a path too steep to walk without climbing."
+ ]
+}

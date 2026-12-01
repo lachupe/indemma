@@ -1,0 +1,45 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-22-places-1.md #1",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:gamma-house-way-station",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-1/way-station.glb",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "model.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 5.15 (12.51 x 10.30 x 5.15 m; never cut)",
+    "path": "assets/props/meshy-icons/Way_Station_Gamma.glb",
+    "piece": "icons_way_station_gamma",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-1/way-station.glb",
+   "triangles": 10642,
+   "verdict": "installed",
+   "why": "kept whole; installed but NOT placed: the L is 1.21:1, so on the 16 m bed its short axis fills 77% (85% needed) at any scale that fits; its stable doors are 2.06 m high and 3.8 m wide, so the fit needs scale 1.26 (R10) where 1.2 is the most the bed allows; both leaves are painted into the mesh"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the Gamma house way station of Tower Hills, 12.5 x 10.3 m: an L of plank wings, a chimney, double stable doors and a house door on the yard faces (gem.way-station-of-tower-hills, MAPEDIT.229)"
+}

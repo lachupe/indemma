@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A tall slender male elf, full body, neutral A-pose. Ageless calm face, grey eyes, long straight dark hair, pointed ears. Plain grey-green wool tunic to the knee, dark grey hooded cloak, brown leather belt with a long knife, soft brown leather boots. No jewellery. Low-poly, muted colours, plain background.",
+   "build": "lean",
+   "carries": [
+    "long knife at belt"
+   ],
+   "clips": [
+    "talk",
+    "attack_slash"
+   ],
+   "colours": [
+    "slate grey",
+    "dark moss green",
+    "undyed linen",
+    "brown leather"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "Nothing shows whether this elf is Noldo, Sinda or Silvan, or whether it is male or female."
+   ],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "key": "maranwë",
+    "names": [
+     "Maranwë"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, slender elf with a smooth ageless face, grey eyes and long dark hair worn loose. He wears a sober grey-green tunic and a long dark cloak with soft leather boots and belt, and has no jewels. Use the elf body in place of the Adventurer, with grey and green cloth.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bbf56fe1eafc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond a Quenya-sounding name and the elf race, so it gets the plain sober elf look. The name match to the Adventurer model is a placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:maranwe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "maranwë"
+ }
+}

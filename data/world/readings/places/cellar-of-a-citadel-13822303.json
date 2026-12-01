@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "cellar-of-a-citadel-13822303",
+ "space": "space:cellar-of-a-citadel",
+ "bundle_hash": "40f5ebedd0ee",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The sunken cellar of a ruined citadel, a stone-lined hole open to the sky, from which a hidden way in the wall leads into narrow crypts dug in the earth under the plains. A walker goes down old stairs from the ruins into the wrecked cellar, squeezes east along winding grave-lined tunnels to a mourning chamber, and through a slab door north into the stone-paved tomb of the citadel's rulers, where wights wait.",
+ "kind": "crypt",
+ "rooms": [
+  {
+   "key": "mume:11465838",
+   "name": "Cellar of a Citadel",
+   "setting": "pit",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Old stone stairs lead down to this wrecked cellar"
+  },
+  {
+   "key": "mume:13822303",
+   "name": "Crypts of a Citadel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dug into the soft earth"
+  },
+  {
+   "key": "mume:3948131",
+   "name": "Crypts of a Citadel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The room is simply dug out of the earth"
+  },
+  {
+   "key": "mume:1810333",
+   "name": "Deep inside the Crypts",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is large and paved with stone"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Old stone stairs lead down to this wrecked cellar",
+   "wind here below the citadel and down under the plains"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11465838",
+   "exit": "up",
+   "to": "Ruins of a Citadel",
+   "what": "old stone stairs up out of the open cellar hole"
+  }
+ ],
+ "doubts": [
+  "The cellar is SUNDEATH and the ruins above describe a hole ten yards deep and thirty wide, so it is drawn as an open stone-walled pit inside the ruins' ring of blocks, not under a roof as its INDOORS terrain and the found layer's keep suggest.",
+  "The crypts are said to wind down under the plains and grow colder eastwards, but no exit goes down; the drawing should keep them at the cellar floor's depth, about ten yards under the plain, or slope them gently east, which nobody measures.",
+  "The cellar's east exit leads to the first crypt room, whose way back is south, not west; the drawing should place that hidden wall door with the crypts lying east or north of the cellar as the map has them.",
+  "Deep inside the Crypts is paved with stone while the crypts before it are dug in soft earth; the drawing should give the tomb masonry walls and the tunnels earthen ones."
+ ]
+}

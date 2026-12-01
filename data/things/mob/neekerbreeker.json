@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A small cricket-like insect, side view, plain background. Brown and dull olive body, long jumping hind legs, long thin feelers, two pairs of thin veined grey wings half raised. Muted colours, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "marsh brown",
+    "dull olive green",
+    "translucent grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.04,
+   "input": {
+    "key": "neekerbreeker",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is an incredibly noisy insect. It continually produces a shrill, deafening sound: neek-breek, breek-neek. It\nreally makes you nervous.",
+     "kind": "flying insect",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "a neekerbreeker"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A small marsh cricket-like insect of the midge-fens, brown-green with long hind legs, long feelers and thin veined wings. It is no bigger than a thumb, and its wings are always set to sing. It hops and flits in short buzzing bursts.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e651345edff6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is an incredibly noisy insect.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The game calls it a noisy flying insect with a shrill neek-breek cry, as in the Midgewater marshes, so the Monk picked by its name is plainly wrong."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:neekerbreeker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "neekerbreeker"
+ }
+}

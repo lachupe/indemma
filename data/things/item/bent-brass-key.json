@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A brass key with a long slightly curved shaft, a circular ring head with a thin string threaded through it, a simple toothed bit, dull brass mottled with green patina, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "dull brass",
+    "verdigris green",
+    "pale string grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The key shifts in colour of brass and green. It has a long and slightly curved shaft, and a circular head through which a thin string has been threaded.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "bent brass key",
+    "keywords": [
+     "key",
+     "brass",
+     "bent",
+     "brasskey",
+     "brass-key",
+     "bent-key"
+    ],
+    "names": [
+     "a bent brass key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A brass key with a long, slightly curved shaft and a circular ring head. A thin string is threaded through the ring. The brass is mottled with green patina.",
+   "material": [
+    "brass",
+    "string"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "beb96697f34e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long and slightly curved shaft, and a circular head through which a thin string has been threaded",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brass and green colouring, the long curved shaft, and the round head threaded with string. It is a key kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bent-brass-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bent brass key"
+ }
+}

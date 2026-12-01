@@ -1,0 +1,1208 @@
+{
+ "prompt": "pr-1",
+ "place": "dunland-7103648",
+ "space": "space:dunland",
+ "bundle_hash": "60539f896d57",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 3, underground 84 -> underground 87): three rooms of the chasm of Unqalome (fp:a65c72b30db3, mume:8368279, mume:9049025) were stated underground by hand in data/overlays/pandora.json (branch mountains, 8c23d1c8) and taken through the found refresh. Nothing else of the bundle differs; the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A chiselled pass in the Misty Mountains leads to a crater with a black lake; under the lake flooded caverns lead to an underground lake, a granite door and the top of an immense chasm inside the mountain. A trail cut into the chasm's walls winds down round it, past side caverns, pits, a beasts' den and the rounded bed of a vanished river, by steps and slopes to the frozen floor, where an ice mound covers the way into a crypt. A step off the trail anywhere is a fall into the chasm.",
+ "kind": "chasm",
+ "rooms": [
+  {
+   "key": "mume:1184793",
+   "name": "Mouth of a Mountain Pass",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "passage between the steep inclines"
+  },
+  {
+   "key": "mume:9446370",
+   "name": "Mountain Pass",
+   "setting": "outdoor_level",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the pass continues both west and south"
+  },
+  {
+   "key": "mume:2408324",
+   "name": "",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:2467937",
+   "name": "Mountain Pass",
+   "setting": "outdoor_level",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is narrow and crooked"
+  },
+  {
+   "key": "mume:5733075",
+   "name": "Mountain Pass",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Cut deep into the granite rock"
+  },
+  {
+   "key": "mume:4742815",
+   "name": "Craggy Crater",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Some thirty feet deep, the crater"
+  },
+  {
+   "key": "mume:8612094",
+   "name": "",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:5115165",
+   "name": "A Dark Lake",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The lake is very dark"
+  },
+  {
+   "key": "mume:16444863",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a large underwater cavern"
+  },
+  {
+   "key": "mume:640165",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This is a very small cavern"
+  },
+  {
+   "key": "mume:11393350",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This chamber is narrower towards the east"
+  },
+  {
+   "key": "mume:12066613",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "forming a small underwater room"
+  },
+  {
+   "key": "mume:12112907",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "whips around this small cavern"
+  },
+  {
+   "key": "mume:2864603",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a very large submerged cavern"
+  },
+  {
+   "key": "mume:5640450",
+   "name": "Underwater Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "The corridor is very narrow and ragged"
+  },
+  {
+   "key": "mume:9805699",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the ceiling has caved in"
+  },
+  {
+   "key": "mume:12193364",
+   "name": "Underwater Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "a narrow underwater corridor"
+  },
+  {
+   "key": "mume:10535814",
+   "name": "Underwater Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "forming a small snug chamber"
+  },
+  {
+   "key": "mume:14302025",
+   "name": "Underground Lake",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "carve this chamber out of the solid"
+  },
+  {
+   "key": "mume:15287054",
+   "name": "An Air Pocket",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "a ragged ceiling some six inches above"
+  },
+  {
+   "key": "mume:2163611",
+   "name": "Underwater Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "where the mountain was ripped apart"
+  },
+  {
+   "key": "mume:9138563",
+   "name": "Short Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "is carved out of solid granite"
+  },
+  {
+   "key": "mume:1760975",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "the cavern is low and damp"
+  },
+  {
+   "key": "mume:12183101",
+   "name": "Underwater Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "the end of the underground corridor"
+  },
+  {
+   "key": "mume:15398628",
+   "name": "Top of the Chasm",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a vast underground cavern"
+  },
+  {
+   "key": "mume:14851374",
+   "name": "Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "a low corridor heading east through"
+  },
+  {
+   "key": "fp:1fa54027d324",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:3784832",
+   "name": "Pathway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "chiselled into the granite floor"
+  },
+  {
+   "key": "mume:14852205",
+   "name": "Pathway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "forming a ceiling above you"
+  },
+  {
+   "key": "mume:3809669",
+   "name": "Start of the Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "has been moulded into solid granite"
+  },
+  {
+   "key": "mume:1605287",
+   "name": "Entrance to a Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the rocky ceiling is very low"
+  },
+  {
+   "key": "mume:529713",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a barrier of solid granite blocks"
+  },
+  {
+   "key": "mume:3410657",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Water drips from the ceiling"
+  },
+  {
+   "key": "fp:a1e53707eb56",
+   "name": "Silhouettes on the Trail",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "context",
+   "quote": "near:Chasm Trail"
+  },
+  {
+   "key": "mume:9664924",
+   "name": "Under an Overhang",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dug into the western wall of the mountain"
+  },
+  {
+   "key": "mume:13078703",
+   "name": "Back Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the cavern opens up somewhat"
+  },
+  {
+   "key": "mume:9129782",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a passage deep inside the Misty Mountains"
+  },
+  {
+   "key": "fp:872ed4cebab5",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the caverns on the northern and eastern walls"
+  },
+  {
+   "key": "mume:11448917",
+   "name": "Cavern Opening",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern is damp and gloomy"
+  },
+  {
+   "key": "fp:a65c72b30db3",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The northern wall is silky smooth"
+  },
+  {
+   "key": "mume:990920",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This cavern is very damp"
+  },
+  {
+   "key": "mume:4016555",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the water trickles in from the north"
+  },
+  {
+   "key": "mume:10944733",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the roof and floor of the cavern"
+  },
+  {
+   "key": "fp:298657fa1c91",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "wall of the chasm, the trail slopes"
+  },
+  {
+   "key": "mume:5378584",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This section of the cavern is very narrow"
+  },
+  {
+   "key": "mume:1015797",
+   "name": "Icy Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This room is composed of solid ice"
+  },
+  {
+   "key": "mume:5335164",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Deep inside the cavern"
+  },
+  {
+   "key": "fp:038f4b5f83d5",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the southeast corner of the trail"
+  },
+  {
+   "key": "mume:9533089",
+   "name": "Tight Cavern Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "You find yourself in a tight pit"
+  },
+  {
+   "key": "mume:3074491",
+   "name": "Mossy Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Cavern"
+  },
+  {
+   "key": "mume:2010589",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling of a cavern below"
+  },
+  {
+   "key": "fp:bc728ad45815",
+   "name": "A Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The pit is shallow and narrow"
+  },
+  {
+   "key": "mume:4226750",
+   "name": "Rounded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "the natural slant of this tunnel"
+  },
+  {
+   "key": "mume:2862251",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the northeast corner of the chasm trail"
+  },
+  {
+   "key": "mume:6309342",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "through a hole in the ceiling"
+  },
+  {
+   "key": "mume:15404333",
+   "name": "Rounded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "a flat segment of a circular tunnel"
+  },
+  {
+   "key": "fp:4997ef6b2228",
+   "name": "A Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "the pit is some fifty feet deep"
+  },
+  {
+   "key": "mume:16551680",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "by the southern wall of the cavern"
+  },
+  {
+   "key": "fp:ebaf6dfb482c",
+   "name": "Bloody Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "litter the granite floor"
+  },
+  {
+   "key": "mume:16684235",
+   "name": "Dark Cavern Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a junction in the dark cavern"
+  },
+  {
+   "key": "fp:adf106d4a2a5",
+   "name": "Smelly Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "this portion of the cavern"
+  },
+  {
+   "key": "mume:14417797",
+   "name": "Opening in Rounded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "The smooth tunnel makes a bend here"
+  },
+  {
+   "key": "fp:19ef8986d82f",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:12638969",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "along the northern wall of the chasm"
+  },
+  {
+   "key": "fp:baf92a95c597",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "near the granite wall"
+  },
+  {
+   "key": "mume:11629300",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "dug into the granite rock"
+  },
+  {
+   "key": "fp:1ab3b8523373",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "littered with icy stalactites"
+  },
+  {
+   "key": "fp:eb9ec70c77f8",
+   "name": "Sewage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:151169",
+   "name": "Junction in the Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "At the foot of the granite wall"
+  },
+  {
+   "key": "mume:12288377",
+   "name": "Rounded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "confluence of two underground rivers"
+  },
+  {
+   "key": "fp:8d9c5ebabb76",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:16687122",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "dug into the solid granite floor"
+  },
+  {
+   "key": "fp:58e8e589d70e",
+   "name": "Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This part of the cavern is exceptionally clean"
+  },
+  {
+   "key": "mume:9432134",
+   "name": "Circular Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "a black hole in the ceiling high above"
+  },
+  {
+   "key": "mume:4996670",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "cut a few yards into the southern wall"
+  },
+  {
+   "key": "mume:10835512",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "Looping around in the darkness"
+  },
+  {
+   "key": "fp:7d87e84b123e",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:2491122",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "etched into the rough granite"
+  },
+  {
+   "key": "fp:3676c4fbdd49",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:6734335",
+   "name": "Circular Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "This rounded tunnel, its walls polished"
+  },
+  {
+   "key": "mume:6704734",
+   "name": "Dry Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "into the walls of the cave"
+  },
+  {
+   "key": "mume:1919961",
+   "name": "Small Circular Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "The tunnel slants downwards to the west"
+  },
+  {
+   "key": "mume:7122024",
+   "name": "Frozen Waterfall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -5,
+   "basis": "stated",
+   "quote": "stalactites of ice hanging on the wall"
+  },
+  {
+   "key": "mume:8783311",
+   "name": "In the Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "through the twisted crack"
+  },
+  {
+   "key": "mume:5174791",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "implied",
+   "quote": "leads into a crumbling cavern"
+  },
+  {
+   "key": "fp:c373e9b01fb4",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "key": "mume:8582754",
+   "name": "In the Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "where the granite was ripped apart"
+  },
+  {
+   "key": "mume:12182505",
+   "name": "Chasm Trail",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -5,
+   "basis": "stated",
+   "quote": "the floor of the cavern which is covered"
+  },
+  {
+   "key": "mume:9211781",
+   "name": "A Dislocated Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "The roof of what was once a large cavern"
+  },
+  {
+   "key": "mume:4930059",
+   "name": "A Dislocated Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "a large stone falls from the ceiling"
+  },
+  {
+   "key": "mume:8368279",
+   "name": "Silhouettes on the Trail",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "context",
+   "quote": "near:Chasm Trail"
+  },
+  {
+   "key": "mume:4076730",
+   "name": "A Dislocated Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "Before this cavern was ripped apart"
+  },
+  {
+   "key": "mume:10541577",
+   "name": "A Small Dislocated Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "This niche in the cavern"
+  },
+  {
+   "key": "mume:14819651",
+   "name": "A Huge Dislocated Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "a huge cavern with a flat ceiling"
+  },
+  {
+   "key": "mume:9049025",
+   "name": "Ice Mound",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -6,
+   "basis": "stated",
+   "quote": "than the ice in the room"
+  },
+  {
+   "key": "mume:1450601",
+   "name": "Crypt Entrance",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -7,
+   "basis": "stated",
+   "quote": "a narrow entrance to an ancient crypt"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4742815",
+   "exit": "down",
+   "to": "mume:5115165",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The bottom of the crater contains a large lake"
+  },
+  {
+   "from": "mume:5115165",
+   "exit": "down",
+   "to": "mume:16444863",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "You have entered a large underwater cavern"
+  },
+  {
+   "from": "mume:12112907",
+   "exit": "down",
+   "to": "mume:5640450",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the low underwater cavern just above"
+  },
+  {
+   "from": "mume:9805699",
+   "exit": "up",
+   "to": "mume:14302025",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "reach the surface above you"
+  },
+  {
+   "from": "mume:12193364",
+   "exit": "up",
+   "to": "mume:15287054",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Above you there is a small air pocket"
+  },
+  {
+   "from": "mume:2163611",
+   "exit": "up",
+   "to": "mume:12193364",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "possible to continue upwards towards the east"
+  },
+  {
+   "from": "mume:5378584",
+   "exit": "down",
+   "to": "mume:9533089",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "opened a passage to the lower chambers"
+  },
+  {
+   "from": "mume:9533089",
+   "exit": "down",
+   "to": "mume:4226750",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "breeze coming from a conduit above"
+  },
+  {
+   "from": "mume:2010589",
+   "exit": "down",
+   "to": "mume:6309342",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "through a hole in the ceiling"
+  },
+  {
+   "from": "mume:6309342",
+   "exit": "down",
+   "to": "mume:6309342",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "step",
+   "basis": "context",
+   "quote": "exit:down"
+  },
+  {
+   "from": "mume:11629300",
+   "exit": "down",
+   "to": "mume:15287054",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  },
+  {
+   "from": "fp:eb9ec70c77f8",
+   "exit": "down",
+   "to": "mume:9432134",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a black hole in the ceiling high above"
+  },
+  {
+   "from": "mume:151169",
+   "exit": "down",
+   "to": "fp:8d9c5ebabb76",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "context",
+   "quote": "flag:DEATHTRAP"
+  },
+  {
+   "from": "mume:10835512",
+   "exit": "down",
+   "to": "fp:8d9c5ebabb76",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "context",
+   "quote": "flag:DEATHTRAP"
+  },
+  {
+   "from": "mume:2491122",
+   "exit": "down",
+   "to": "fp:8d9c5ebabb76",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "context",
+   "quote": "flag:DEATHTRAP"
+  },
+  {
+   "from": "mume:2491122",
+   "exit": "up",
+   "to": "mume:16687122",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "a few steps lead upwards to the north"
+  },
+  {
+   "from": "mume:6704734",
+   "exit": "up",
+   "to": "mume:4996670",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "descends southward where the low rocky ceiling"
+  },
+  {
+   "from": "mume:7122024",
+   "exit": "down",
+   "to": "fp:c373e9b01fb4",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "flag:DEATHTRAP"
+  },
+  {
+   "from": "mume:8783311",
+   "exit": "down",
+   "to": "mume:8582754",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "some five to ten yards high"
+  },
+  {
+   "from": "mume:5174791",
+   "exit": "down",
+   "to": "mume:9211781",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "At your feet a wide crevice"
+  },
+  {
+   "from": "mume:8368279",
+   "exit": "up",
+   "to": "mume:12182505",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "where the chasm trail meets the cavern floor"
+  },
+  {
+   "from": "mume:9049025",
+   "exit": "down",
+   "to": "mume:1450601",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "meets the bitter coldness of the crypt"
+  },
+  {
+   "from": "fp:038f4b5f83d5",
+   "exit": "west",
+   "to": "fp:298657fa1c91",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the trail slopes sharply downwards towards the east"
+  },
+  {
+   "from": "fp:bc728ad45815",
+   "exit": "west",
+   "to": "fp:038f4b5f83d5",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "some eleven feet deep"
+  },
+  {
+   "from": "fp:4997ef6b2228",
+   "exit": "south",
+   "to": "mume:2862251",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "indentations in the southern wall"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a trail embedded in solid stone which seems to slowly wind down towards the bottom",
+   "the trail winding unto itself",
+   "four steps have been dug into the solid granite floor",
+   "The chasm is no less than two hundred yards deep"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1184793",
+   "exit": "north",
+   "to": "Rocky Trail",
+   "what": "an ancient slab, the door from the rocky trail into the mouth of the pass"
+  },
+  {
+   "room": "mume:1184793",
+   "exit": "up",
+   "to": "",
+   "what": "a climb off the pass that the map marks as death"
+  },
+  {
+   "room": "mume:14851374",
+   "exit": "up",
+   "to": "Rocky Overhang",
+   "what": "a wet climb up to a rocky overhang some fifteen feet above the stream"
+  },
+  {
+   "room": "mume:1919961",
+   "exit": "up",
+   "to": "",
+   "what": "an unclimbable vertical shaft just overhead, marked as death"
+  },
+  {
+   "room": "mume:1450601",
+   "exit": "east",
+   "to": "Archway",
+   "what": "the crypt, through to a marble archway"
+  }
+ ],
+ "doubts": [
+  "This is not one place but several the found layer keeps together: a pass under the sky, a crater lake, flooded caverns, and the chasm with its trail, caverns and river tunnels. The reading says which room is which; the levels are an order through all of them and rest on few words.",
+  "The Chasm Trail is by its text a serpentine: a trail 'embedded in solid stone' that winds 'unto itself' round a chasm two hundred yards deep. Most of its descent is by COMPASS exits (east, north, west round the walls), which a `ways` row is written for only where a sentence says the trail drops; only four of its ways are ways down in the map, and three of those run along the ground.",
+  "The steps between the two Chasm Trail rooms at the north-west corner are 'four steps', 'a few steps': a step, not a storey, though each is 'greater in height' than a man's stride.",
+  "From Silhouettes on the Trail up to the Chasm Trail above it ('where the chasm trail meets the cavern floor') the trail runs down the ground, but only MMapper's sheet says on which side: a weak bearing.",
+  "The way from the Chasm Trail down to the Dry Stream 'descends southward': the text's bearing, though MMapper draws the Dry Stream nine cells east of the room above it (a displaced part of the sheet).",
+  "Between the two Underwater Corridor rooms the water 'races down towards the west' and one swims 'upwards towards the east': along the ground by the text, under water.",
+  "The crater's lake is 'the bottom of the crater': written `over` (the lake under the crater room, as the client stacks them), where a crater's side walked down would be `along`; the text does not describe a path. A Dark Lake has no sun flag and is flagged DARK; it is written as water under the sky because the crater is open.",
+  "Eight rooms have no name and no text (deathtraps: falls off the pass and into the chasm); their settings are guesses and their level the chasm floor. Silhouettes on the Trail exists twice: the deathtrap in mid-chasm and the room at the foot of the trail, with one text.",
+  "The trail rooms and most of the chasm are mapped INDOORS; every one is under rock by the text ('a vast underground cavern'). `hewn` is written for the trail rooms (cut, dug, etched, moulded into granite), some of them by the rooms round them only.",
+  "No row is written for the falls east and south off the trail (compass exits flagged FALL into rooms without a text) nor for the Dark Cavern Junction's four RANDOM exits. The Dark Cavern has a way down that leads back into itself (flagged NO_MATCH)."
+ ]
+}

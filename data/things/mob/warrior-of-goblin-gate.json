@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A squat crooked goblin warrior, full body, neutral A-pose, swart grey-green skin, snarling face, crude black iron helm, short mail shirt over iron-studded dark leather, notched curved iron sword, round black iron-rimmed shield, low-poly, plain background.",
+   "build": "stocky",
+   "carries": [
+    "curved iron sword",
+    "round black shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "crude black iron",
+    "dark leather brown",
+    "swart grey-green",
+    "rust brown"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "Fit is a variant of the pack orc bodies rather than of the current knight model."
+   ],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "warrior of goblin gate",
+    "names": [
+     "A warrior of Goblin Gate"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_01.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A warrior of Goblin Gate stands menacingly before you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A squat, crooked goblin soldier of the gate guard. Swart skin, a snarling tusked face and a crude black iron helm. He wears iron-studded leather and a mail shirt.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cb7232a573d1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A warrior of Goblin Gate stands menacingly before you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text marks him as an orc warrior of the town, yet the client now draws a human knight. An armed pack orc in crude iron fits the lore."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:warrior-of-goblin-gate",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/warrior-of-goblin-gate-model",
+   "sha256": "7ad79f8cd142a90cccbb39afc32c4a861cca50c0aff86ce82c26c5a532bac693",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "warrior of goblin gate"
+ }
+}

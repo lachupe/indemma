@@ -1,0 +1,76 @@
+{
+ "prompt": "pr-1",
+ "place": "rough-troll-tunnel-4748970",
+ "space": "space:rough-troll-tunnel",
+ "bundle_hash": "79933fb359ee",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll burrow dug under the forest floor of Southern Mirkwood. One climbs down a crudely dug hole among rocks and brambles into a rough tunnel that runs west, widening into a root-hung burrow with the trolls' great earthen den to the south, and ends in a narrow gouged passage whose packed-dirt ledges climb up into a valley.",
+ "kind": "burrow",
+ "rooms": [
+  {
+   "key": "mume:14788160",
+   "name": "Rough Troll Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "descending rapidly from a\ncrudely-dug hole"
+  },
+  {
+   "key": "mume:1066854",
+   "name": "Widening Troll Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "brutishly carved out by giant hands"
+  },
+  {
+   "key": "mume:13479974",
+   "name": "Troll Home",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved out of hard, black soil"
+  },
+  {
+   "key": "mume:3603125",
+   "name": "Narrow, Gouged Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "extends\nunderground to the east"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A tunnel extends from west to east",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14788160",
+   "exit": "up",
+   "to": "Thorny Tangle of Rock and Bramble",
+   "what": "a crudely dug hole up to the forest floor among rocks and brambles"
+  },
+  {
+   "room": "mume:3603125",
+   "exit": "up",
+   "to": "Narrow Turn in a Valley",
+   "what": "a steep earthen slope with packed-dirt ledges up to a valley floor"
+  }
+ ],
+ "doubts": [
+  "The first tunnel is 'descending rapidly from a crudely-dug hole' to the west; it is unclear whether the burrow beyond lies lower than the entrance room or only below the hole, so all four rooms are drawn on one level.",
+  "The two ways out differ: the east one is a dug hole (nearly a shaft), the west one a sharply sloping passage with dirt ledges; the drawing should make the west way a slope rising west, not a shaft.",
+  "The far exit climbs to the floor of a valley under a dark canopy, while the near one climbs to forest ground; whether both surfaces outside stand at the same height is not said."
+ ]
+}

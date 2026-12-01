@@ -1,0 +1,63 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One enormous fallen oak trunk lying across a river as a bridge, about 18 m long and 2 m thick, its upturned root plate at one end with clods of earth and stones caught in the roots, a broken stump of the crown at the other; old and weathered: deep grey-brown bark furrowed and partly peeled, patches of soft rot and moss, a few shelf fungi, the top of the trunk worn smoother where feet have crossed. No rails, no carpentry. Muted earthy browns and dull greens, Middle-earth, late Third Age, natural and believable, no fantasy glow.",
+   "category": "prop",
+   "colours": [
+    "grey-brown bark",
+    "dull green moss",
+    "pale worn top"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "116166": "On the Mighty Tree Bridge: \"This enormous felled tree now spans the Nen Kalthar where the old rock crossing that linked the path from the forest to the Road to Tharbad used to be.\"",
+     "1196": "On a Small Bridge: \"This probably does not even qualify to be named a bridge.\"",
+     "21229": "A Fallen Tree Bridges the River: \"An ancient oak tree, well over two yards in girth lies here, spanning the two banks of the River Limlight, whilst the river itself flows furiously some three yards below.\"",
+     "902": "A Trunk Bridge over the Tributary: \"Your steps on the trunk are cautious, even though its firmly placed.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind fallen_trunk)",
+   "look": "One tree, felled or fallen, lying from bank to bank: the ancient oak over the Limlight (21229), the Mighty Tree Bridge over the Nen Kalthar (116166), a trunk from the pines (902), two rounded logs tied together (1196). Nobody built a deck; one walks the round of the trunk.",
+   "material": [
+    "logs",
+    "oak trunk",
+    "trunk"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "Your steps on the trunk are cautious, even though its firmly placed.",
+   "shown": "4 rooms: A Trunk Bridge over the Tributary 902, On a Small Bridge 1196, A Fallen Tree Bridges the River 21229, On the Mighty Tree Bridge 116166",
+   "size_m": [
+    18.0,
+    2.4,
+    2.4
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:log/fallen/trunk: the same sixteen-log raft as a log bridge. Covers the words: no. Drawn as a raft of sixteen logs as wide as the deck: the words say one great trunk, bark and rot, roots at one end, a broken crown at the other. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-fallen-trunk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"trunk\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

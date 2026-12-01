@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A woodcutter's axe, side view, laid flat on a plain background. Large heavy dark iron wedge head with a broad straight edge, on a long pale brown hickory handle. Brown leather strip wound around the lower grip. Plain working tool, no decoration.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "pale hickory brown",
+    "brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "ruhnor the lumberjack (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "cleaving",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.3,
+    "description": "This axe has a large, stout and heavy iron blade suitable for chopping wood. The long handle is made of hickory wood and wrapped in leather.",
+    "identify": "metal cleaving weapon",
+    "key": "woodsman's axe",
+    "keywords": [
+     "axe",
+     "woodsman",
+     "clweapon"
+    ],
+    "names": [
+     "a woodsman's axe"
+    ],
+    "now": {},
+    "type": "Metal cleaving weapon",
+    "weight": 173
+   },
+   "kit": "axe",
+   "look": "A chopping axe with a large, stout, heavy iron head and a broad straight edge. The head sits on a long hickory haft wrapped in leather at the grip. It is plain and well maintained.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2971db26be44",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large, stout and heavy iron blade suitable for chopping wood. The long handle is made of hickory wood and wrapped in leather",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.22,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "A plain iron-headed wood axe with a leather-wrapped hickory haft fits the stock axe."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:woodsman-s-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "woodsman's axe"
+ }
+}

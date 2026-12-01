@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large heavy iron key, ring-shaped bow, long round shank, broad toothed bit, rust brown crust on the bow and upper shank, dark grey iron below, bright fresh scratches on the bit, laid flat, plain background.",
+   "category": "other",
+   "colours": [
+    "rust brown",
+    "dark iron grey",
+    "scratched bright grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Age has formed a layer of rust around the handle of this huge key. Relatively fresh scratches indicate the key has recently been used.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "castle key",
+    "keywords": [
+     "key",
+     "iron",
+     "castle"
+    ],
+    "names": [
+     "a castle key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A huge iron key with a heavy ring-shaped bow, a long round shank and a broad toothed bit. Rust crusts the bow and the top of the shank. The bit shows bright fresh scratches from recent use.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29ab31fd813d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Age has formed a layer of rust around the handle of this huge key",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.07,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names a huge key with a rusted handle and fresh scratches, and its keywords say it is iron. It is a key kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:castle-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "castle key"
+ }
+}

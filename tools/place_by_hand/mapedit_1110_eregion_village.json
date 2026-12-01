@@ -1,0 +1,88 @@
+{
+	"name": "mapedit-1110-eregion-village",
+	"who": "the user, 2026-11-09 (mapedit requests 531, 532, 534, 535; batch B1 of 2026-11-10)",
+	"queries": [
+		{
+			"frame": "space:hidden-village",
+			"box": [
+				282,
+				-170,
+				287,
+				-164
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				300,
+				-177,
+				305,
+				-172
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:12339",
+			"frame": "space:hidden-village",
+			"at": [
+				284.0,
+				-168.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.531/532 (\"make this room an instance\"; \"as well as this and room 12338 should be part of souther instance\"; the user, 2026-11-09), laid out by the exits (the user's rule, 2026-11-10: \"place the layer one level below, visible and with diagonal connectors\"): the Flooded Underground Chamber 12339 a storey under the village, one cell south of the Fishing Platform 12335 it is up from (a diagonal way); MMapper drew it on the village's own storey. Undo: drop this line (spec mapedit-1110-eregion-village)"
+		},
+		{
+			"room": "map:12340",
+			"frame": "space:hidden-village",
+			"at": [
+				285.0,
+				-168.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.768 (the user, 2026-11-14, at Flooded Underground Chamber 12339: \"add 12340 to this instance\"): the Underground Sluice 12340 (\"A strong current pulls you quickly through an underwater passage\", its way west into the chamber) in the hidden village's instance, east of the Flooded Underground Chamber on its storey a storey under the village; its MMapper cell in the world (285,-168) is left empty (FIX.442 if the bake leaves a hollow there). Pack-1119. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:hidden-village": {
+			"name": "Hidden Village",
+			"rooms": [
+				"map:12334",
+				"map:12338",
+				"map:12335",
+				"map:12336",
+				"map:12337",
+				"map:12339",
+				"map:12340"
+			],
+			"display": "instance",
+			"family": "village",
+			"front": "map:12112 south",
+			"evidence": "MAPEDIT.531/532 (\"make this room an instance\" at the Underground Sluice 12340; \"as well as this and room 12338 should be part of souther instance\" at In a Hidden Village 12334; the user, 2026-11-09): the hidden village is one instance of seven rooms (In a Hidden Village 12334, its Dwellings 12338, the Fishing Platform 12335, Common Area 12336, Room of Guarding 12337, and under them the Flooded Underground Chamber 12339 and the Underground Sluice 12340), entered south from Entrance to a Hidden Village 12112; the sluice's way in from Muddy Tributary 12181 north and the chamber's way out south to 12113 are one-way and stay. Chosen reading: \"southern instance\" is the rules' cave of the Fishing Platform south of 12334, so 12334, 12338 and the sluice join it as one place. Undo: drop this entry and the two rejections below (spec mapedit-1110-eregion-village) MAPEDIT.768 (the user, 2026-11-14): the Underground Sluice 12340 joins it. Undo of that part: drop map:12340 from rooms"
+		},
+		"space:in-a-hidden-village": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.532 (the user, 2026-11-09): the rules' house of In a Hidden Village 12334 and its Dwellings 12338 is now part of space:hidden-village, one instance with the rooms south of it; this space turned down. Undo: drop this entry and space:hidden-village (spec mapedit-1110-eregion-village)"
+		},
+		"space:fishing-platform": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.532 (the user, 2026-11-09): the rules' cave of the Fishing Platform 12335 (with 12336, 12337, 12339) is now part of space:hidden-village, one instance with 12334, 12338 and the sluice 12340; this space turned down. Undo: drop this entry and space:hidden-village (spec mapedit-1110-eregion-village)"
+		},
+		"space:bend-in-the-underground-stream": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.534 (\"keep this are one instance. i mean this 3 rooms (E and E N) and the zone to the N\"; the user, 2026-11-09, at the Village Training Ground 12813): the rules' cave north of the training ground (the Wooden Hut 12814, the Underground Cavern 12815, the Secret Room 12816, the Underground Stream 116452 and the rest, 11 rooms) is turned down, so the whole Secluded Village with its training ground, village square 12812 and Wooden Temple 12811 stays the one hand instance space:secluded-village. Undo: drop this entry (spec mapedit-1110-eregion-village)"
+		}
+	},
+	"watch": [
+		12112,
+		12181,
+		12113,
+		12893,
+		12896,
+		12811,
+		12812,
+		12813,
+		12814,
+		12780
+	]
+}

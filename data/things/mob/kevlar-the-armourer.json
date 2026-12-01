@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender elf man with dark hair tied back and a smiling face streaked with soot, wearing a stiff dark tan leather breastplate over a grey linen shirt, soft brown leather trousers and boots, with a worn steel longsword at his belt. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "work",
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "dark tan leather",
+    "soot grey",
+    "warm brown",
+    "worn steel"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "kevlar the armourer",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Skilled in his craft of making armour, and always polite to his customers, this is a most respectable citizen of Grey\nHavens. He is sweaty and sooty, but his cheerful smile is warmer than any furnace.",
+     "gear": [
+      "a longsword (wielded)",
+      "a fine, rigid leather breastplate (worn on body)",
+      "a fine pair of soft leather trousers (worn on legs)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "Kevlar the Armourer"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable kevlar",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "room": []
+   },
+   "look": "A tall elf craftsman of the Havens with dark hair tied back and a cheerful face streaked with soot and sweat. He wears a fine stiff leather breastplate over his shirt, soft leather trousers and a plain ring. Use the elf body with the bow and quiver replaced by a longsword at the hip, the green recoloured to browns and soot-darkened grey.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c6864a135fdc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He is sweaty and sooty, but his cheerful smile is warmer than any furnace.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names an armourer of Grey Havens who is sooty and smiling, wearing leather and carrying a longsword. The hand-picked elf body fits and only needs smith's colours and a sword instead of a bow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:kevlar-the-armourer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "kevlar the armourer"
+ }
+}

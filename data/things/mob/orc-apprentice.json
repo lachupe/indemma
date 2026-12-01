@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Young lean orc labourer, full body, neutral A-pose, plain background. Small crooked body, long thin arms, sallow grey-green skin, big ears and jagged teeth. Soot-stained brown leather apron over a ragged grey tunic, bare dirty feet with rag wrappings. Small iron hammer in one hand, a bundle of iron bars under the arm. Muted soot and brown tones, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [
+    "small hammer",
+    "bundle of iron bars"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "soot black",
+    "worn leather brown",
+    "sallow grey-green skin",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "Whose apprentice he is is not said; the armourer is the likely master."
+   ],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "orc apprentice",
+    "names": [
+     "An orc apprentice"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ironbound_Marauder.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "An orc apprentice is here, going about his duties."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A smaller, younger orc than the armoured marauder body, without the heavy iron. He wears a soot-stained leather apron over a ragged tunic. He carries a sack or a bundle of iron bars and a small hammer, and has a hurried, cringing bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f3d41e484c12",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orc apprentice is here, going about his duties.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An apprentice going about his duties, likely in the armoury, should not wear the marauder's armour. The orc body stays, but smaller, with work gear instead."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc-apprentice",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc apprentice"
+ }
+}

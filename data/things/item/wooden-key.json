@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A simple carved wooden key with a round loop bow, a straight shank and a blocky notched bit, plain mid-brown wood. Laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "mid brown",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The wooden key is not special.",
+    "identify": "key",
+    "key": "wooden key",
+    "keywords": [
+     "key",
+     "wooden"
+    ],
+    "names": [
+     "a wooden key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A simple carved wooden key with a round bow, a straight shank and a blocky, notched bit. It is plain and undecorated, in mid-brown wood.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7334ff19dc8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wooden key",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is not special, so the look rests on its name: a plain wooden key kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden key"
+ }
+}

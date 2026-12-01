@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small pile of chopped firewood: short rectangular split wooden blocks stacked loosely, pale cut faces, grey-brown bark on the edges, a few thin sticks and sharp splinters poking out. Side view, plain background.",
+   "category": "other",
+   "colours": [
+    "pale tan",
+    "grey-brown bark",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "Small rectangular blocks of wood make up this pile. A few sticks and sharp splinters are protruding from the blocks. They were chopped by a skilled forester, no doubt, and are ready to fuel a fire.",
+    "key": "wood",
+    "keywords": [
+     "wood"
+    ],
+    "names": [
+     "some wood"
+    ],
+    "now": {},
+    "weight": 4840
+   },
+   "kit": "",
+   "look": "A loose pile of small rectangular blocks of split firewood, stacked roughly. A few thin sticks and sharp splinters jut out between the blocks. Fresh axe-cut faces show pale wood against darker bark edges.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ab68080e807c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Small rectangular blocks of wood make up this pile.",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.4,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a pile of chopped firewood blocks with sticks and splinters. It is far too heavy to carry openly, so it stays in a pack, and no weapon kit is close."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wood"
+ }
+}

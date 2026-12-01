@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "implied",
+   "brief": "A dense thorny shrub, side view, full body, a rounded tangled mass of dark grey-brown spiny branches with small oval dark green leaves and clusters of small blackish berries, rooted in a low patch of earth. Low-poly, muted greens and browns, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_lash",
+    "sway"
+   ],
+   "colours": [
+    "dark leaf green",
+    "grey-brown bark",
+    "blackish berry",
+    "dull olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "mass of buckthorn",
+    "names": [
+     "A mass of buckthorn"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A dense, tangled thicket of buckthorn shrub about head-high. It has dark grey-brown thorny stems, small oval dark green leaves and scattered clusters of small dark berries. It stands rooted, with its branches knotted together like a wall.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "411b0c320c5d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mass of buckthorn",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says a mass of buckthorn, and today it is drawn only as a bush silhouette. A plant needs its own Tripo model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mass-of-buckthorn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mass of buckthorn"
+ }
+}

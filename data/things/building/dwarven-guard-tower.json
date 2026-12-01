@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:dwarven-guard-tower",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded the Medieval Castle kit); cut and baked in Blender by a session",
+   "bytes": 3734176,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-dwarven/Dwarven_Guard_Tower.glb",
+    "pack": "meshy-community-castle-round-tower-2026-10-23"
+   },
+   "job": "keep/meshy/castle-round-tower",
+   "md5": "f5534b2ea311da09c0ecff594e30bbae",
+   "verdict": "accepted",
+   "when": "2026-10-23",
+   "why": "The Dwarven Guard Tower (End of the Worn Trail, 87): the kit's round tower in place of its ruined stump (Entrance_Castle_Tower), which looked lumpy and smeared in game; the user, 2026-10-23: \"place the round kit tower, though not too big\". Interim until FEAT.96 remodels the place."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

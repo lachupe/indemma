@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round puffed flaky pastry, golden brown baked top with visible layers, pale cream sides, plain with no topping, plain background, side view",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This light and fluffy pastry has been baked to a golden brown. It looks perfect to top with any number of jams or jellies or even eaten plain.",
+    "identify": "food",
+    "key": "pastry",
+    "keywords": [
+     "pastry"
+    ],
+    "names": [
+     "a pastry"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small, round, puffed pastry, baked golden brown with a flaky, layered top. It is plain, with no topping. It is fresh.",
+   "material": [
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8494a7845401",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "baked to a golden brown",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a light, fluffy pastry baked golden brown. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pastry",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pastry"
+ }
+}

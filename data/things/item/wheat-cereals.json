@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bundle of cut wheat stalks tied with a twist of straw near the middle, full ears of hard grain at the top, straight yellow stems, laid flat, side view, plain background, muted straw yellow and pale tan colours, low-poly",
+   "category": "other",
+   "colours": [
+    "straw yellow",
+    "pale gold",
+    "dull tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This bundle of wheat has large, hard grains while the yellow stems are strong and straight.",
+    "identify": "food",
+    "key": "wheat cereals",
+    "keywords": [
+     "cereals",
+     "wheat",
+     "cereal"
+    ],
+    "names": [
+     "some wheat cereals"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A small bundle of wheat stalks tied together near the middle, with full heads of large, hard grains at one end. The stems are strong, straight and yellow. Freshly cut and unworn.",
+   "material": [
+    "straw",
+    "grain"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a747e4451496",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bundle of wheat has large, hard grains while the yellow stems are strong and straight.",
+   "shown": "not shown",
+   "size_m": [
+    0.8,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a bundle of wheat with hard grains and strong yellow stems. No kit is close, and as food it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wheat-cereals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wheat cereals"
+ }
+}

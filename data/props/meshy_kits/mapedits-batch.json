@@ -1,0 +1,116 @@
+{
+	"_comment": "The mapedit models of 2026-11-07 (batch A Greenway, docs/image-batches/2026-11-07-mapedits.md): the outside looks of instances and a hand prop, requested by the mapedit batches; integrator the coordinator. Pack assets/props/meshy-mapedits, prefix mapedits_. Stood by hand only: no prop kinds, no placement here. Finished smooth at 1024, never decimated (tris is the cap).",
+	"kit": "mapedits-batch",
+	"culture": "general",
+	"dest": "assets/props/meshy-mapedits",
+	"piece_prefix": "mapedits_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-mapedits-batch-2026-11-07",
+		"name": "Meshy AI: mapedit batch A, six pieces (2026-11-07)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-07",
+		"notes": [
+			"90 credits (2026-11-07): 6 x meshy-t2.5 (15); jobs keep/meshy/mapedits-<slug>. Nest 3,000 triangles, buildings 6,000 (cap 8,000); never decimated."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Hornet_Nest_Massive",
+			"piece": "hornet_nest_massive",
+			"what": "a giant papery hornet nest on a tree trunk stub, 4 m tall, entrance hole at the bottom",
+			"source_file": {
+				"path": "mapedits-hornet-nest-massive/model.glb",
+				"name": "model.glb",
+				"md5": "8c953eb2cbb3808234f0439f3f12694b",
+				"time": "2026-11-07T09:01:47Z",
+				"bytes": 2779072
+			},
+			"tris": 4000,
+			"metallic": 0,
+			"height": 4.0
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Ancient_Stone",
+			"piece": "temple_ancient_stone",
+			"what": "an ancient stone temple the size of a small keep: low stone hall with a gaping doorless entrance, a square glassless tower to the left, rusted iron fence on the right, back sunk into a bank",
+			"source_file": {
+				"path": "mapedits-temple-ancient-stone/model.glb",
+				"name": "model.glb",
+				"md5": "5178816d9aa4efee8e31c3906238fa79",
+				"time": "2026-11-07T09:02:37Z",
+				"bytes": 2608964
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 12.0
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Farmstead_Mannish",
+			"piece": "farmstead_mannish",
+			"what": "a Mannish farmstead as one group about 18 m wide: timber-framed farmhouse, barn, low drystone yard wall, garden, well, hay cart",
+			"source_file": {
+				"path": "mapedits-farmstead-mannish/model.glb",
+				"name": "model.glb",
+				"md5": "56f3c3342542b3921ec3f73b4ac0b68d",
+				"time": "2026-11-07T09:03:27Z",
+				"bytes": 2800216
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 6.5
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Village_Small_Cluster_Mannish",
+			"piece": "village_small_cluster_mannish",
+			"what": "a small Mannish hamlet of six buildings about 22 m wide on a cart track: barn, cottages, a shed on a rise",
+			"source_file": {
+				"path": "mapedits-village-small-cluster-mannish/model.glb",
+				"name": "model.glb",
+				"md5": "3f8abc89806bb77e3b8b75b1aa95fd05",
+				"time": "2026-11-07T09:04:16Z",
+				"bytes": 2924080
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 4.1
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Ruined_Village_Mannish",
+			"piece": "ruined_village_mannish",
+			"what": "a ruined Mannish village about 24 m wide: smooth-trunk palisade with gaps, burned roofless houses, stable, tower stump, well",
+			"source_file": {
+				"path": "mapedits-ruined-village-mannish/model.glb",
+				"name": "model.glb",
+				"md5": "0be094f826d3e973c4cb63fb5ad1497e",
+				"time": "2026-11-07T09:05:06Z",
+				"bytes": 2928720
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 5.0
+		},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Windmill_Post_Mill_Broken",
+			"piece": "windmill_post_mill_broken",
+			"what": "a broken Mannish timber windmill about 12 m tall: octagonal plank body, two sails snapped off, a wide gap in one wall",
+			"source_file": {
+				"path": "mapedits-windmill-post-mill-broken/model.glb",
+				"name": "model.glb",
+				"md5": "9710f23dec569cf662579b8220be197b",
+				"time": "2026-11-07T09:05:57Z",
+				"bytes": 2893972
+			},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 12.0
+		}
+	}
+}

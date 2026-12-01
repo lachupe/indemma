@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no labels, no runes, no inscription, with empty space all round it. Seen straight from the front at a slight three-quarter angle: a flat rectangular wall panel exactly 4 m wide and 4.15 m tall and 0.5 m deep (proportion width to height about 1:1.04), flat back, flat bottom, straight vertical ends that butt against the next panel, nothing sticking out past its ends or back. A house wall of pale cream dressed stone with flowing Eregion-style mouldings (Noldor work of Ost-in-Edhil), broken, pillaged: one tall pointed window in the middle, about 1 m wide and 2 m tall, with a carved stone frame, the glass and any shutter gone and the opening empty and dark, going through the wall; the frame chipped and cracked by a heavy hammer, the wall face scuffed and scorched, the top edge slightly chipped but level; the footprint the full panel with its flat ends. Third Age ruin. No figures, no glow, no ivy, no trees, no landscape round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Elven",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 2026-11-12); Meshy image-to-3D (module (wall module 3k goal / 4k cap))",
+   "when": "2026-11-12",
+   "why": "new pieces of the culture kits (kits study 2, section E)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-house-wall-window-empty",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-024-elven-house-wall-window-empty",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cc2f-22d8-747d-bf5c-3c32c20cdff0",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part2-sheet.png)",
+   "bytes": 2839104,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/wallkits/elven_house_ruined/wall-window-empty.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-024-elven-house-wall-window-empty",
+   "md5": "22381f43e3472ac7b8a39236d7c326a1",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "kits-study2",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/elven-house-wall-window-empty",
+   "sha256": "e4dd64a46cf9616550ccad740412f4ac73e2ec48d755d82d40e6165c418ee0ef",
+   "when": "2026-11-11"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

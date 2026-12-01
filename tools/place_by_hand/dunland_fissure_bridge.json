@@ -1,0 +1,17 @@
+{
+	"name": "dunland-fissure-bridge",
+	"who": "the user, 2026-10-11",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:17898",
+			"frame": "",
+			"at": [319.0, -200.0, 0],
+			"over": true,
+			"was": [317.0, -200.0, -1],
+			"evidence": "MAPEDIT.26 (the user, 2026-10-11: \"Room 17898 must be above room 13812. Its a bridge above a \\\"tunnel\\\", just move it, place the bridge, even without the water\"): A Natural Bridge over a Fissure (17898) stood in the cell of Dark Depths of the Fissure (13812), over it (`over`: the room stays under the deck, as a river under its bridge, LayoutLand.rivers_under()), between Worn Trail (13823) north and Three Way Crossing (13783) south, which it now meets; MMapper drew it a storey down and two cells west (317,-200,-1), joined to both by arrows. Undo: drop this line (tools/place_by_hand/dunland_fissure_bridge.json)"
+		}
+	],
+	"spaces": {},
+	"watch": [13812, 13823, 13783, 13811, 13813]
+}

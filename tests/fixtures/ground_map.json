@@ -1,0 +1,20 @@
+{
+	"_comment": [
+		"The ground digests' fixture overlay (tests/ground_model_fixture_smoke.gd), the only layer laid over tests/fixtures/ground_map.xml: no shipped layer, so a data landing never moves the digests. Made up, never shipped.",
+		"The hamlet is a miniature in its own cells (a footprint at full size); the shop a portal whose footprint the layout fits; the rocky outcrop is raised by hand."
+	],
+	"schema": 3,
+	"world": "mume",
+	"terrain": {},
+	"regions": {},
+	"areas": {},
+	"rooms": {
+		"174": {"elevation": 2.5}
+	},
+	"spaces": {
+		"hamlet:fixture": {"rooms": ["141", "142", "143", "144"], "anchor": {"room": "104", "side": "south", "to": "141"},
+			"display": "miniature", "footprint": {"own": true}, "origin": "hand", "evidence": "the fixture's hamlet"},
+		"shop:fixture": {"rooms": ["191", "192"], "anchor": {"room": "107", "side": "south", "to": "191"},
+			"display": "portal", "origin": "hand", "evidence": "the fixture's shop"}
+	}
+}

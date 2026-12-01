@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple leather sling laid flat: a small oval tan leather pouch in the middle, two long thin dark brown leather cords running from each side, one cord ending in a small loop, plain supple leather with light wear. Top view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "tan",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "very little",
+     "speed": "very fast",
+     "weight_words": "half a pound"
+    },
+    "description": "The strip of leather is extremely light and can be used to hurl small stones. To get more ammunition, just hold the sling and reveal stone.",
+    "identify": "missile weapon",
+    "key": "sling",
+    "keywords": [
+     "sling",
+     "leather",
+     "fweapon"
+    ],
+    "names": [
+     "a sling"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 19
+   },
+   "kit": "missile",
+   "look": "A light strip of leather widening in the middle into a small oval pouch for a stone. Two long thin cords run from the ends, one finished with a finger loop. It is plain and supple.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4dfa98770df4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The strip of leather is extremely light",
+   "shown": "at belt",
+   "size_m": [
+    0.9,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a light strip of leather for hurling stones. No stock kit shows a sling, so the generic missile kit is only the nearest."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sling",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sling"
+ }
+}

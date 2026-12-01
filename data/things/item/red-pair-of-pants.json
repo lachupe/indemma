@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain red woollen trousers with straight legs. Thicker padded patches are sewn over both knees, and a ring of small cloth belt loops runs around the waistband. There are no pockets. The cloth is matte brick red with simple seams and slight wear. Shown upright, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "brick red",
+    "darker red knee patches",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [
+    "The size is given for a man, though hobbits are the ones known to carry them."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit (hobbit)",
+     "hobbit shopkeeper (hobbit)",
+     "nob (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "used",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "red pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "red"
+    ],
+    "names": [
+     "a red pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Simple red trousers with extra padded patches sewn over the knees. They have no pockets, and a row of cloth belt loops runs around the waist. The cut is plain and homely, lightly used.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72a9ee99f601",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names the knee padding, the belt loops and the lack of pockets. Hobbits and a hobbit shopkeeper carry these trousers, which suggests homely Shire make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red pair of pants"
+ }
+}

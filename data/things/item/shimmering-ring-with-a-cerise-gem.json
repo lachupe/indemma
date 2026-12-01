@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a square silver setting on top holding a square-cut deep pink-red gemstone, dull silver, side view, plain dark background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep cerise pink",
+    "dark rose"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a rubellite.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "shimmering ring with a cerise gem",
+    "keywords": [
+     "ring",
+     "shimmering",
+     "cerise-ring",
+     "pink",
+     "cerise"
+    ],
+    "names": [
+     "a shimmering ring with a cerise gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain round silver band. On top sits a square silver setting holding a deep pink-red rubellite. There is a small maker's mark inside the band.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c84d475617fa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a rubellite",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "It has the same silversmith's band and square setting as the other rings. The gem is a rubellite, cerise in colour as the name says."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shimmering-ring-with-a-cerise-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shimmering ring with a cerise gem"
+ }
+}

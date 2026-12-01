@@ -1,0 +1,36 @@
+{
+ "prompt": "pr-1",
+ "place": "bear-s-den-in-the-hills-1735764",
+ "space": "space:bear-s-den-in-the-hills",
+ "bundle_hash": "c89a89db706a",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A single small natural cave in the hills, a bear's den with bones and droppings on the floor. A grizzly and her cubs live here; the only way in is west through an ivy-veiled mouth onto the ridge.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15068311",
+   "name": "Bear's Den in the Hills",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Piles of bones lie scattered all over this small cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": []
+ },
+ "openings": [
+  {
+   "room": "mume:15068311",
+   "exit": "west",
+   "to": "Overgrown Ridge",
+   "what": "a cave mouth veiled by ivy and moss"
+  }
+ ],
+ "doubts": []
+}

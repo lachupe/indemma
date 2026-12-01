@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "wide-cave-entrance-3159136",
+ "space": "space:wide-cave-entrance",
+ "bundle_hash": "47aa4eb9021e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave off a bend of the Ancient Broken Road: a crude, lit mouth of jutting rocks strewn with a predator's bones opens west into a wide dark cave that narrows and smooths as it runs west. At the narrow end a way with a door leads down into the foul den below, where a cavebear sleeps among bones, fur and half-eaten corpses.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2030526",
+   "name": "Wide Cave Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Large jutting rocks line the floor, ceiling,"
+  },
+  {
+   "key": "mume:7881684",
+   "name": "Wide Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cave opens from the east"
+  },
+  {
+   "key": "mume:7039107",
+   "name": "Narrowing Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The eastern side of this cave tunnel"
+  },
+  {
+   "key": "mume:5152746",
+   "name": "Foul Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls are made of hard"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5152746",
+   "exit": "up",
+   "to": "mume:7039107",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Foul smells emanate from the cave below."
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Foul smells emanate from the cave below.",
+   "Narrowing Cave",
+   "Foul Cave"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2030526",
+   "exit": "east",
+   "to": "Bend in the Ancient Broken Road",
+   "what": "a crude cave mouth of jutting rocks opening onto the road, with a door"
+  }
+ ],
+ "doubts": [
+  "The way down from Narrowing Cave to Foul Cave is drawn as a drop straight under it from 'the cave below', but the text never says a hole or a slope and gives no depth; a second look should decide between a short shaft and a steep downward passage.",
+  "MMapper's sheet puts Foul Cave one cell south of Narrowing Cave; if the way down is a slope rather than a hole, that south side is the only bearing, and it comes from the map alone.",
+  "Foul Cave's walls are 'extremely rough as if something was digging around', which may mean the den was clawed out by the bear rather than natural; it is written natural.",
+  "Both the cave mouth (east) and the way down carry a DOOR flag although no text names a door, boulder or grate; check the door keywords in the game so the drawing can place something there."
+ ]
+}

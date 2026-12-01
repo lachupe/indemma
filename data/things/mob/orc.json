@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Common squat orc, full body, neutral A-pose, plain background. Crooked back, bowed legs, long arms, sallow grey-green skin, a flat nose and jagged teeth. Ragged filthy leather jerkin, scraps of crude black iron on the shoulders, cloth wrappings on the feet. Crude curved iron blade at the belt. Muted ash grey and brown, low-poly, one material per part.",
+   "build": "average",
+   "carries": [
+    "crude curved blade"
+   ],
+   "clips": [
+    "attack_slash",
+    "crouch",
+    "limp"
+   ],
+   "colours": [
+    "sallow grey-green skin",
+    "filthy leather brown",
+    "dull black iron",
+    "ash grey"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The crutch-hobbling variant may want a crutch prop and a limping walk."
+   ],
+   "fit": "keep",
+   "height_m": 1.45,
+   "input": {
+    "key": "orc",
+    "names": [
+     "An orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "An orc, of the Durghash tribe, crouches here.",
+     "An orc is hobbling around on rudimentary crutches."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "Moria"
+    ]
+   },
+   "look": "A common squat, swart orc of the Durghash tribe, in ragged leather and scraps of crude black iron, crouching low. Some are maimed and hobble on rough wooden crutches. Today's ash walker body suits this.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bd8453ec8e58",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orc, of the Durghash tribe, crouches here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a plain town orc and the name-matched orc body fits. The crouching and the crutches are poses and a prop, not a new body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc"
+ }
+}

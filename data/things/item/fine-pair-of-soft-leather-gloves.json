@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of supple soft brown leather gloves, neat seams, a thin trim of soft grey-brown rabbit fur showing at the cuffs, laid flat side by side, top view, plain background, brown and grey brown, low-poly game prop",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "grey brown",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the colour of the leather."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dealer (?)"
+    ],
+    "description": "These gloves have been constructed from a high quality leather, lined with fine rabbit fur to offer comfort as well as protection.",
+    "key": "fine pair of soft leather gloves",
+    "keywords": [
+     "gloves",
+     "leather",
+     "soft",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of soft leather gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Supple gloves of good brown leather with a small edge of soft rabbit fur showing at the cuffs. The seams are neat and the shape is simple.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d615c458023",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "lined with fine rabbit fur",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes high-quality leather lined with rabbit fur, so these are simple fur-lined gloves. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-soft-leather-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of soft leather gloves"
+ }
+}

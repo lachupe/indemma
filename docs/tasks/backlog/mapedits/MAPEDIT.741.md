@@ -1,0 +1,89 @@
+---
+id: "MAPEDIT.741"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c89ab0c8abe6907f32c5789de5ca752d"
+requested_at: "2026-11-14T16:17:20Z"
+---
+
+# MAPEDIT.741 — same stairs thing to the west down here. eastern stair is a secret and needs a doorleaf
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5424",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5424"
+  },
+  "created_at": "2026-11-14T16:17:20Z",
+  "description": "same stairs thing to the west down here. eastern stair is a secret and needs a doorleaf",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c89ab0c8abe6907f32c5789de5ca752d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          295,
+          -81
+        ],
+        "frame": "space:a-hollow-ridge",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:a-hollow-ridge",
+        "position": [
+          295,
+          -81,
+          -0.652173936367035
+        ]
+      },
+      "key": "mume:9553324",
+      "map_id": "5424",
+      "mmapper_cell": [
+        296,
+        -86,
+        0
+      ],
+      "name": "A Stone Staircase"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T16:17:25.647Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Epic: FEAT.272 (exits down and up), 2026-11-17
+
+
+## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
+
+Not a hand edit: as MAPEDIT.740, the opening west toward 5425 is block B10 / FEAT.272 S3; the hidden way up east to Cave in the Hillside 5400 wanting a door leaf is the hidden-way look (FEAT.272, "Hidden ways ... as D4"). Left for that track.

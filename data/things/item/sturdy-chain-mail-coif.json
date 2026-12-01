@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A chain mail hood of large heavy steel rings covering the head, neck and shoulders with an open face opening. Rounded crown, short flared shoulder skirt. Clean grey steel rings, plain edges. Side view, upright, plain background, simple low-poly.",
+   "category": "helm",
+   "colours": [
+    "steel grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "new",
+     "condition": "well-maintained",
+     "protection": "good",
+     "weight_words": "four pounds"
+    },
+    "description": "The steel links of chain are slightly larger and sturdier than other chain mail armours. Due to the larger links, this coif allows the head to turn swiftly. It is less hampering than a helmet while it still offers good protection.",
+    "identify": "chain mail armour",
+    "key": "sturdy chain mail coif",
+    "keywords": [
+     "coif",
+     "chain",
+     "mail",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy chain mail coif"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A hood of steel chain mail that covers the head, the neck and the top of the shoulders, leaving the face open. The links are noticeably larger and heavier than common mail. The edges are plain and the steel is clean and well kept.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "063fbd6f6f97",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The steel links of chain are slightly larger and sturdier than other chain mail armours.",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.22,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives steel links that are larger and sturdier than usual, worn as a coif. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-chain-mail-coif",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy chain mail coif"
+ }
+}

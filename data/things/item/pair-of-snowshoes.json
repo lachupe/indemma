@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of snowshoes laid flat, top view, plain background. Each is an oval bent wood frame like a racket, webbed with criss-crossed leather strips, with a fur-lined hide shoe tied to the middle with thongs. Weathered brown hide, pale fur, dark wood.",
+   "category": "clothing",
+   "colours": [
+    "weathered brown",
+    "pale fur",
+    "dark wood"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The frame material is not stated, so bent wood is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These snowshoes are made of animal hide, with soft fur in the inside. A racket-shaped frame with leathery interlaced strips has been secured to the soles which aid their owner when travelling through deep snow.",
+    "key": "pair of snowshoes",
+    "keywords": [
+     "snowshoes",
+     "shoes"
+    ],
+    "names": [
+     "a pair of snowshoes"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of fur-lined hide shoes, each bound to a racket-shaped oval frame laced with a criss-crossed web of leather strips. The frame is bent wood, and hide thongs tie the shoe to it. The hide is weathered and the lacing is stretched.",
+   "material": [
+    "leather",
+    "fur",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a9498f3209a1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A racket-shaped frame with leathery interlaced strips has been secured to the soles",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.28,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes hide shoes lined with fur on a racket-shaped frame with interlaced leather strips. That is an unusual worn object with no kit and no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-snowshoes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of snowshoes"
+ }
+}

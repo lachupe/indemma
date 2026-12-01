@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A tall hooded phantom of dark smoke-grey rags, the lower body trailing into tattered wisps above the ground, long thin grasping arms, no visible face under the hood, colours soot black and ash grey, full body, front view, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "float"
+   ],
+   "colours": [
+    "soot black",
+    "ash grey",
+    "cold slate",
+    "faded bone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 2.2,
+   "input": {
+    "key": "dugorwath",
+    "names": [
+     "The Dugorwath"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "hand",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "room": [
+     "A phantom terror looms here bathed in shadows of malice."
+    ]
+   },
+   "look": "A tall, shapeless phantom of shadow, its outline torn and drifting at the hem, with a hooded suggestion of a head and no clear face. It is dark grey to black, like smoke over stone, and it looms forward with clawing reach. No gear and no light of its own.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "120a7e531c1c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A phantom terror looms here bathed in shadows of malice.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names a phantom in shadow, which the hand-chosen Ghost model already shows. Keep it and tint it darker."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dugorwath",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dugorwath"
+ }
+}

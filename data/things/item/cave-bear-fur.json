@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large bear pelt laid flat, dark brown fur streaked with black, long coarse heavy hair, four outstretched legs ending in paws with curved yellowed claws still attached, tough leather edges, worn and aged, plain background, top view",
+   "category": "cloak",
+   "colours": [
+    "dark brown",
+    "black",
+    "yellowed bone"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Whether the head is kept is not stated, so it is left off."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "used",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "This is a large animal fur, dark brown in colour with streaks of black. The long hair on the fur is heavy and rough, and the skin is quite tough. The fur has been cut all the way down to the animal's paws and the claws of this fearsome beast are still attached.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "cave-bear fur",
+    "keywords": [
+     "fur",
+     "cave",
+     "bear",
+     "cavebear",
+     "cave-bear",
+     "bear-fur"
+    ],
+    "names": [
+     "a cave-bear fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "A whole cave-bear pelt worn over the shoulders, dark brown with black streaks and long, heavy, rough hair. The skin has been cut down to the paws, and the claws are still attached. It is aged and well used.",
+   "material": [
+    "fur",
+    "leather",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f02256bd49cb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the claws of this fearsome beast are still attached",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    1.2,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a heavy dark bear fur with the paws and claws left on, worn about the body."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cave-bear-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cave-bear fur"
+ }
+}

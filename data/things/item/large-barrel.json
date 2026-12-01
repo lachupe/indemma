@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden barrel of fitted staves with a bulging middle, bound by dark iron hoops, flat wooden ends, weathered brown wood with rust spots on the hoops, upright, side view, plain light background.",
+   "category": "container",
+   "colours": [
+    "weathered brown",
+    "dark iron grey",
+    "rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is called large, but it weighs eleven pounds and holds about 15 litres, so it may be only a small cask."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "eleven pounds"
+    },
+    "description": "This large barrel is constructed of carefully-fitted wood bound together with iron hoops.",
+    "flags": [
+     "1452 water"
+    ],
+    "identify": "drink container",
+    "key": "large barrel",
+    "keywords": [
+     "barrel",
+     "large"
+    ],
+    "names": [
+     "a large barrel"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 484
+   },
+   "kit": "",
+   "look": "A barrel of carefully fitted wooden staves with a bulging belly. It is bound with iron hoops and closed at both ends with flat wooden heads. The wood is weathered and the hoops are dark with rust spots.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e1d8c30846e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "constructed of carefully-fitted wood bound together with iron hoops",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes fitted wooden staves bound with iron hoops. It is a drink container too big to carry on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-barrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large barrel"
+ }
+}

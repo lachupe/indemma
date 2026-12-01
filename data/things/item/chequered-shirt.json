@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large loose shirt laid flat on a plain background, front view. Made of heavy cloth in a checked pattern of brown and cream squares with dull red lines. It has long sleeves, a plain round neck with a short laced opening, and a roomy cut. Simple and new.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "cream",
+    "dull red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours of the checks are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "althof the shopkeeper (?)",
+     "elven maid (elf)",
+     "simple farmer (man)",
+     "storyteller (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "It is an extra large, chequered shirt made from heavy cloth.",
+    "identify": "clothing",
+    "key": "chequered shirt",
+    "keywords": [
+     "shirt",
+     "chequered"
+    ],
+    "names": [
+     "a chequered shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A large, loose shirt of heavy chequered cloth with long sleeves and a plain collarless neck. It is plainly sewn and new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ffe33bc7041f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "extra large, chequered shirt made from heavy cloth",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.65,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives only an extra large shirt of heavy chequered cloth; it is worn by farmers and townsfolk."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered shirt"
+ }
+}

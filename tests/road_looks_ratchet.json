@@ -1,0 +1,7 @@
+{
+ "_what": "tests/test_road_looks_ratchet.py: ceilings that may only go down; python3 tests/test_road_looks_ratchet.py --lower-ratchet",
+ "counts": {
+  "road borders with two pavings": 0,
+  "crossings where one road changes": 13
+ }
+}

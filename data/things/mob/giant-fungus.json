@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A large ancient bracket fungus mass growing over a grey boulder, side view, overlapping fleshy shelf caps, damp ochre and olive-brown surface, pale cream undersides, pitted texture, low-poly, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "pulse",
+    "attack_slam"
+   ],
+   "colours": [
+    "damp ochre",
+    "olive brown",
+    "pale cream",
+    "grey stone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.9,
+   "input": {
+    "key": "giant fungus",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "wood",
+      "physical"
+     ],
+     "description": "An ancient fungus thrives on the moist face of the boulders. It seems to pulsate with life...",
+     "kind": "fungus",
+     "level": "7",
+     "sex": "neuter"
+    },
+    "names": [
+     "A giant fungus",
+     "a giant fungus"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "An ancient fungus smothers the boulders."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A broad, ancient mass of shelf and bracket fungus spread over a boulder face in overlapping fleshy plates. Its surface is damp and pitted and seems to pulse slowly. It has no limbs, only a heaving bulk.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5f26c3e44a80",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An ancient fungus thrives on the moist face of the boulders. It seems to pulsate with life...",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description is an ancient fungus thriving on boulders. A bush silhouette cannot show it, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-fungus",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant fungus"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless waist-length vest laid flat, front view, plain background. Fine pale grey silk with a soft sheen, open front with a row of small dark grey buttons, plain seams, no pattern.",
+   "category": "clothing",
+   "colours": [
+    "pale grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and fastenings are not described and are guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "grey vest",
+    "keywords": [
+     "vest",
+     "grey"
+    ],
+    "names": [
+     "a grey vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless waist-length vest of fine silk, open at the front, with a few small buttons. The silk has a soft sheen and plain seams. It is seasoned but flawless.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "209efab42d6e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "This is the same text as the green vest, in grey."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey vest"
+ }
+}

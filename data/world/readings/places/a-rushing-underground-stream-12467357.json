@@ -1,0 +1,105 @@
+{
+ "prompt": "pr-1",
+ "place": "a-rushing-underground-stream-12467357",
+ "space": "space:a-rushing-underground-stream",
+ "bundle_hash": "63105a5ac773",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "From the waterfall in the plains one comes behind the falling water into a round underground lake fed by a cascade from above. East, a small clear stream leads to a hidden door into an ancient Elven hideout, a high cave with clay-smoothed, painted walls; west, the stream runs through a low tunnel until rock meets water and it goes on underwater, narrowing and rushing south into a black hole that comes out at a bend of the Anduin.",
+ "kind": "stream cave",
+ "rooms": [
+  {
+   "key": "mume:10562996",
+   "name": "A Rushing Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "As the underground stream becomes narrow"
+  },
+  {
+   "key": "mume:1634211",
+   "name": "A Narrow and Deep Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A Narrow and Deep Underground Stream"
+  },
+  {
+   "key": "mume:2726910",
+   "name": "An Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The rock is smoothly polished by"
+  },
+  {
+   "key": "mume:2872958",
+   "name": "A Stream in a Low Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel is quite low while"
+  },
+  {
+   "key": "mume:9154341",
+   "name": "The Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This underground lake measures nearly twelve"
+  },
+  {
+   "key": "mume:11451368",
+   "name": "A Small Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The narrow tunnel becomes wider"
+  },
+  {
+   "key": "fp:c098355113e6",
+   "name": "An Ancient Elven Hideout",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In this small and very high cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the fast flowing stream continues underwater",
+   "The ground is smooth and mostly flat"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9154341",
+   "exit": "",
+   "to": "Waterfall in the Plains",
+   "what": "in behind the waterfall's curtain, no way back"
+  },
+  {
+   "room": "mume:10562996",
+   "exit": "south",
+   "to": "Bend in the Anduin",
+   "what": "the stream rushing out through a black hole into the river"
+  }
+ ],
+ "doubts": [
+  "The Underground Lake is entered from the Waterfall in the Plains with no way back, and a cascade falls into it from above; a second look should check whether one drops down the waterfall into it (a fall from the plains) and how far below the plains it lies.",
+  "The stream flows west and then south and out into the Anduin, so the underwater rooms should lie somewhat lower than the lake, but no room gives a depth; all are written level 0.",
+  "The Elven Hideout is a natural high cave whose cracks were filled with sand and walls straightened with clay and painted; it is written built, but the drawing may keep a natural cave shape with finished walls.",
+  "The Hideout's high cracks let in sun- and moonlight while it is flagged NO_SUNDEATH; draw it under rock with only slits of light above.",
+  "The four stream and lake rooms west of the Hideout carry no sun flag; under_rock comes from their own words, and MMapper's terrain WATER for the lake is a symbol, not a sky."
+ ]
+}

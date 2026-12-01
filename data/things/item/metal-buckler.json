@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round metal buckler, slightly domed face of plain grey steel, rolled rim, small central boss, thick dark leather forearm straps on the inside, no decoration, front view, plain background",
+   "category": "shield",
+   "colours": [
+    "worn steel grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "eight pounds"
+    },
+    "description": "This small round metal shield has been crafted to provide the wielder of a two-handed weapon a minimal element of defence. Small thick leather straps can be found on the inside of the buckler, allowing you to strap it onto one of your forearms.",
+    "identify": "buckler",
+    "key": "metal buckler",
+    "keywords": [
+     "buckler",
+     "metal",
+     "shield"
+    ],
+    "names": [
+     "a metal buckler"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 338
+   },
+   "kit": "shield",
+   "look": "A small, round metal shield, slightly domed, with a plain rim and a small boss. Thick leather straps on the inside fasten it to the forearm. It is new and unadorned.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "91bcd1a7da5a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small round metal shield",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.35,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "It is a small, plain round buckler strapped to the forearm, which a scaled-down stock shield shows well."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-buckler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal buckler"
+ }
+}

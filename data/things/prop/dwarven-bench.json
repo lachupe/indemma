@@ -1,0 +1,55 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "see docs/image-batches/2026-11-19-models-1.md and -models-2.md (prompt block of models1-007-dwarven-bench)",
+   "category": "prop",
+   "culture": "general",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row for prop:dwarven-bench",
+   "tool": "ChatGPT picture (the user, by hand); Meshy image-to-3D meshy-t2.5",
+   "when": "2026-11-19",
+   "why": "docs/model-requests.md"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dwarven-bench",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models1-007-dwarven-bench",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, 2026-11-19 (off-screen Blender stills)",
+   "bytes": 3054928,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-1119/Dwarven_Bench.glb",
+    "pack": "meshy-models-2026-11-19"
+   },
+   "job": "models1-007-dwarven-bench",
+   "md5": "410bdf3eb549ea4cb3c59a8e4922c349",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "looked at in stills: right shape, stands on its base; 3667 triangles as Meshy made it, never decimated, texture 2048"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

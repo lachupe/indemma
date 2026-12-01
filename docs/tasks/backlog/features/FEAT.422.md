@@ -1,0 +1,40 @@
+---
+id: "FEAT.422"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "release"
+renamed_from: []
+owner: "Release build"
+---
+
+# FEAT.422 — Release build: the first start compiles shaders for minutes behind a black screen; show progress
+## Goal and scope
+
+On the laptop (Intel ARL, Vulkan) the first start of the R4 release build compiled its 122 shaders for about 8 minutes
+behind a black view (0 at 2 min, 48 at 5 min), then ran at 30 fps with no errors. A tester sees a hung game. The start
+needs a visible progress (the start screen's shader warm-up line, docs/current/world-streaming.md, "Start-up,
+renderers and the shader warm-up") and, where Godot allows it, fewer compiles on later starts (its pipeline cache, which
+FIX.720 must make work first). A warmed cache cannot be shipped: it belongs to one GPU and driver.
+
+## Acceptance
+
+- During the first start a tester sees that shaders are being prepared and how far along it is.
+- A second start on the same machine compiles far fewer shaders (measured).
+
+## Validation
+
+The laptop's start of a release build, first and second time, with the counts and the minutes.
+
+## Decisions and evidence
+
+- 2026-11-30, the laptop's try of R4: arch storage/tmp/release-r4/laptop-try/shots-gpu2 (t120, t300, t480).
+
+## Handoff / resume
+
+Updated: 2026-11-30 CET
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: after FIX.720: measure the second start; then show the warm-up progress on the start screen
+Blockers / unverified: none

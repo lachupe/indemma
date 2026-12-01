@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "singing"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A cheerful drunk man, full body, neutral A-pose, plain background. Ruddy cheeks, tousled brown hair, stubble. Stained undyed linen shirt, half untucked, loose russet wool jerkin, worn brown trousers, scuffed leather boots. Holds a brown clay mug in one hand. Low-poly, muted earth tones.",
+   "build": "average",
+   "carries": [
+    "clay mug"
+   ],
+   "clips": [
+    "stagger",
+    "drink",
+    "sing"
+   ],
+   "colours": [
+    "stained undyed linen",
+    "russet brown wool",
+    "dark leather",
+    "ruddy skin"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The key is a cut-off name, so this may stand for other singing mobs too."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "singing",
+    "names": [
+     "A singing"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A singing, happy drunk is staggering about here."
+    ],
+    "zones": [
+     "Fornost",
+     "the Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A ruddy-faced man with tousled hair and a few days' stubble. He wears a stained, half-untucked linen shirt and a loose brown wool jerkin. He staggers with a clay mug or a leather wine-skin in one hand, swaying and singing with his head thrown back. He should be a plain villager body without smith's gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6afba878e3c5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A singing, happy drunk is staggering about here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names him a singing, happy drunk who staggers about. He is met in Fornost, the Havens and the Shire, so he is a common townsman. The Blacksmith match is wrong, so a plain villager body is used with a mug and a staggering walk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:singing",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a singing, happy drunk is staggering about here"
+ }
+}

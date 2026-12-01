@@ -1,0 +1,699 @@
+{
+	"schema": 1,
+	"_comment": [
+		"Demo only: the proposed looks of the 35 super mobs of docs/model-coverage.md section 3 (table, hand entries, special treatment), in the schema of data/mobs/notables.json, for the demo studio to show beside today's looks. Not read by the game; may later be copied into notables.json.",
+		"names are MUME's names reduced as MobDatabase.key_of() does; zone pages use their boss. models: the proposal first, then its alternative. girth is read by CreatureCatalogue.dress but not passed on by NotableMobs.look_of. note keeps the proposal's 'Unsure.' marks; stand_in says what is only a placeholder.",
+		"Adopted 2026-09-30: every row is now in data/mobs/notables.json (the user: 'I liked the proposed looks, make them current'), so the studio's toggle shows the same looks both ways until a new proposal is written here."
+	],
+	"notables": {
+		"broghha": {
+			"names": [
+				"broghha",
+				"broghha the dunlending chieftain"
+			],
+			"role": "notable",
+			"title": "Broghha",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"body_tint": "#6b5240",
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#b08d57"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#5a4a3a"
+				}
+			],
+			"girth": 1.4,
+			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, chest 1.15, height 1.9, fur-and-leather outfit, earth-red palette.",
+			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"chief-of-tharbad": {
+			"names": [
+				"chief of tharbad"
+			],
+			"role": "notable",
+			"title": "Chief of Tharbad",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"body_tint": "#4a4038",
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#2e2a26"
+				}
+			],
+			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"dead-knight": {
+			"names": [
+				"dead knight"
+			],
+			"role": "notable",
+			"title": "The Dead Knight",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#b9c0c8",
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#c0c4c8"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#2a2c30"
+				}
+			],
+			"note": "Unsure.",
+			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"orkish-chieftain": {
+			"names": [
+				"orkish chieftain"
+			],
+			"role": "notable",
+			"title": "Orkish chieftain",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"height": 1.8,
+			"body_tint": "#48533a",
+			"accessories": [
+				{
+					"kind": "crown",
+					"tint": "#4a4a4a"
+				}
+			],
+			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"dunland-vellum-spirit": {
+			"names": [
+				"spirit"
+			],
+			"role": "notable",
+			"title": "Spirit",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#9aa4b0",
+			"emission": "#2e3644",
+			"note": "Unsure. 'spirit' is a guessed, generic name.",
+			"evidence": "a zone page (dunland vellum place): a spirit, stone guardians (Golem Rock_Golem) and wraiths behind the sarcophagus; the spirit's MUME name is unknown. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"dwarven-statue": {
+			"names": [
+				"dwarven statue"
+			],
+			"role": "notable",
+			"title": "Dwarven statue",
+			"archetype": "construct",
+			"models": [
+				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#8c8a84",
+			"note": "Unsure.",
+			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"east-evil-priest": {
+			"names": [
+				"evil priest"
+			],
+			"role": "notable",
+			"title": "Evil priest",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"body_tint": "#3a3440",
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#1e1c1a"
+				}
+			],
+			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"eblees": {
+			"names": [
+				"eblees"
+			],
+			"role": "notable",
+			"title": "Eblees",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.0,
+			"body_tint": "#3a3a30",
+			"emission": "#5a2410",
+			"note": "Unsure.",
+			"stand_in": "Treant Tree02, darkened; wanted: a dark forest spirit.",
+			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"ebon-wraith": {
+			"names": [
+				"ebon wraith"
+			],
+			"role": "notable",
+			"title": "Ebon wraith",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#1e1e24",
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#141418"
+				}
+			],
+			"evidence": "resolves to wraith by name, so the Horror pack alone replaces the stand-in. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"fangorn-trees": {
+			"names": [
+				"black alder"
+			],
+			"role": "notable",
+			"title": "Black alder",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree01_FBX.fbx",
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.5,
+			"body_tint": "#2e3228",
+			"evidence": "a zone page (fangorn trees): a dozen named trees; all resolve to plant by name; size 3.0-4.0, per-tree tints (alder dark, birch pale). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"ghostly-captain": {
+			"names": [
+				"ghostly captain"
+			],
+			"role": "notable",
+			"title": "Ghostly captain",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#aab4c0",
+			"emission": "#2e3a4a",
+			"accessories": [
+				{
+					"kind": "cloak"
+				}
+			],
+			"evidence": "'ghostly' is not a wraith word, so the name finds the soldier's 'captain'. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"kraken": {
+			"names": [
+				"kraken"
+			],
+			"role": "notable",
+			"title": "Kraken",
+			"archetype": "beast",
+			"models": [
+				"res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+				"res://assets/creatures/meshy/Fornost_Cephalopod_Meshy.glb"
+			],
+			"height": 1.2,
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb, 2026-10-06), rigged, with a walk and a slam; the static Meshy model stays as the fallback.",
+			"evidence": "a mound silhouette today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. The model: Meshy image-to-3D of a generated picture, 2026-10-04.",
+			"clips": {
+				"attack_bash": "Slam",
+				"attack_heavy": "Slam"
+			}
+		},
+		"light-shields-malardil": {
+			"names": [
+				"malardil"
+			],
+			"role": "notable",
+			"title": "Malardil",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"body_tint": "#4a4a52",
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#c0c4c8"
+				}
+			],
+			"note": "Unsure.",
+			"evidence": "a zone page (light shields): Malardil's castle and Bill Ferny's house; Malardil is not in mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"master-assassin": {
+			"names": [
+				"assassin master",
+				"master assassin"
+			],
+			"role": "notable",
+			"title": "Assassin master",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+			],
+			"height": 1.75,
+			"body_tint": "#2e2a28",
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#1a1818"
+				}
+			],
+			"evidence": "resolves to brigand by 'assassin'; a hand entry only to fix the Scavenger. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"mirkwood-gnarled-tree": {
+			"names": [
+				"darkly gnarled tree"
+			],
+			"role": "notable",
+			"title": "Darkly gnarled tree",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.5,
+			"body_tint": "#34382c",
+			"evidence": "a zone page (mirkwood): gnarled trees, a dark oak, vines and roots, Eblees and the ebon wraith. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"mithnaur": {
+			"names": [
+				"mithnaur",
+				"mithnaur the dragon"
+			],
+			"role": "notable",
+			"title": "Mithnaur",
+			"archetype": "dragon",
+			"models": [
+				"res://assets/creatures/tripo/Mithnaur_Tripo.glb",
+				"res://assets/creatures/silhouettes/dragon.tscn"
+			],
+			"height": 5.0,
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
+			"evidence": "a notable (mithnaur) on the dragon silhouette. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"clips": {
+				"sleep": "Sleep",
+				"get_up": "GetUp",
+				"cast_start": "FireBreathStart",
+				"cast_release": "FireBreath",
+				"attack_bash": "TailSweep",
+				"attack_heavy": "WingBuffet"
+			}
+		},
+		"mormaeg": {
+			"names": [
+				"mormaeg"
+			],
+			"role": "notable",
+			"title": "Mormaeg",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+				"res://assets/creatures/quaternius/enemies/Spider.glb"
+			],
+			"height": 1.2,
+			"evidence": "'Moving silently and adeptly along his webs, Mormaeg senses you.'; the name alone matches nothing. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			},
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mormaeg_Tripo.glb, 2026-10-06), with its own clips (poison bite, rearing, web cast); the Quaternius spider stays as the fallback."
+		},
+		"morthan-blacksoul": {
+			"names": [
+				"morthan blacksoul"
+			],
+			"role": "notable",
+			"title": "Morthan Blacksoul",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"body_tint": "#2a2826",
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#161414"
+				}
+			],
+			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"nagash-the-dark": {
+			"names": [
+				"nagash the dark",
+				"nagash"
+			],
+			"role": "notable",
+			"title": "Nagash",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#242028",
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#1a1a1c"
+				}
+			],
+			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"nagrorh": {
+			"names": [
+				"nagrorh",
+				"nagrorh the abomination"
+			],
+			"role": "notable",
+			"title": "Nagrorh",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb"
+			],
+			"height": 1.9,
+			"note": "Unsure.",
+			"evidence": "'looking at you with flaming red eyes', 'prays to whatever dark forces control him'; robed, summons spectres; the wiki calls it humanoid. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"necromancer": {
+			"names": [
+				"necromancer"
+			],
+			"role": "notable",
+			"title": "The Necromancer",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/tripo/Nenisul_Sorcerer_Tripo.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "staff"
+				}
+			],
+			"evidence": "the Necromancer of Nen-i-Sul. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Nenisul_Sorcerer_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"noc-mountain-troll": {
+			"names": [
+				"mountain troll"
+			],
+			"role": "notable",
+			"title": "Mountain troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb"
+			],
+			"height": 2.6,
+			"evidence": "a zone page (noc area vellum place): a mountain troll and ologs guard a noble prisoner. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"old-man-willow": {
+			"names": [
+				"old man willow",
+				"old-man willow"
+			],
+			"lines": [
+				"huge old and hoary willow tree looms above you"
+			],
+			"role": "notable",
+			"title": "Old-Man Willow",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb"
+			],
+			"height": 10.0,
+			"verified": true,
+			"evidence": "Map contents: 'A huge, old and hoary willow tree looms above you.' in 3214 Small Dark River in the Forest (SUPER_MOB); wiki: old-man willow (plant, level 28). Look: a notable: change its models in notables.json rather than add a hand entry. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Body: Hoary_Withywindle_Willow_Tripo.glb (Tripo-rigged tree, 68 bones; no clips yet: stands still), the supermobs batch of 2026-11-19."
+		},
+		"overseer": {
+			"names": [
+				"dwarven overseer"
+			],
+			"role": "notable",
+			"title": "Dwarven overseer",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"height": 1.3,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#4a4a4a"
+				}
+			],
+			"evidence": "resolves to dwarf by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"scaly-beast": {
+			"names": [
+				"scaly beast"
+			],
+			"role": "notable",
+			"title": "The scaly beast",
+			"archetype": "beast",
+			"models": [
+				"res://assets/creatures/tripo/Scaly_Tripo.glb",
+				"res://assets/creatures/silhouettes/dragon.tscn",
+				"res://assets/creatures/silhouettes/mound.tscn"
+			],
+			"height": 2.5,
+			"note": "Unsure.",
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Scaly_Tripo.glb, 2026-10-06), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
+			"evidence": "'A scaly, lizard-like beast is here, raking the ground...', slept by 'drake-slumber' lore; 'beast' draws the mound today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"clips": {
+				"attack_bash": "TailSlap",
+				"attack_heavy": "ClawRake",
+				"attack_slash": "ClawRake",
+				"fidget": "Hiss"
+			}
+		},
+		"spirit-knight": {
+			"names": [
+				"spirit knight"
+			],
+			"role": "notable",
+			"title": "Spirit Knight",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"body_tint": "#b0c4d8",
+			"emission": "#3a4a66",
+			"evidence": "'An evil Spirit Knight is here, feeding on your fear.'. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"tall-orc": {
+			"names": [
+				"tall orc"
+			],
+			"role": "notable",
+			"title": "Tall orc",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"height": 1.9,
+			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"theddins-mines-spider": {
+			"names": [
+				"great, dark spider"
+			],
+			"role": "notable",
+			"title": "Great dark spider",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/quaternius/enemies/Spider.glb"
+			],
+			"height": 1.0,
+			"body_tint": "#201c1e",
+			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"unqalome": {
+			"names": [
+				"unqalome",
+				"unqalome the great dark"
+			],
+			"role": "notable",
+			"title": "Unqalome",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Shadow_Spirit_Shapeless_Meshy.glb"
+			],
+			"height": 2.8,
+			"body_tint": "#101014",
+			"note": "Unsure.",
+			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"visored-helmet-statue": {
+			"names": [
+				"dwarven statue"
+			],
+			"role": "notable",
+			"title": "Dwarven statue",
+			"archetype": "construct",
+			"models": [
+				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#8c8a84",
+			"note": "Unsure.",
+			"evidence": "a zone page (visored helmet zone) for the dwarven statue; its name is the dwarven-statue row's, which matches first. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wight-captain": {
+			"names": [
+				"wight captain"
+			],
+			"role": "notable",
+			"title": "Wight captain",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"body_tint": "#c8c4b4",
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#d4af37"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#2a2a2e"
+				}
+			],
+			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wight-lord": {
+			"names": [
+				"wight-lord",
+				"wight lord"
+			],
+			"role": "notable",
+			"title": "Wight-lord",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/tripo/Barrow_King_Tripo.glb"
+			],
+			"height": 2.1,
+			"evidence": "the barrow-wights' lord. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Barrow_King_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md).",
+			"accessories": [
+				{
+					"kind": "crown",
+					"tint": "#d4af37"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#1e1e22"
+				}
+			]
+		},
+		"willow-soul": {
+			"names": [
+				"willow's soul",
+				"willow soul"
+			],
+			"role": "notable",
+			"title": "The Willow's Soul",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#7a8468",
+			"emission": "#2a3a22",
+			"note": "Unsure.",
+			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wuda": {
+			"names": [
+				"wuda"
+			],
+			"role": "notable",
+			"title": "Wuda",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#b08d57"
+				}
+			],
+			"note": "Unsure. An axe is wanted; body_props has no axe.",
+			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, height 1.85, leather outfit, earth palette.",
+			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wyrdda": {
+			"names": [
+				"wyrdda"
+			],
+			"role": "notable",
+			"title": "Wyrdda",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#5a4a3a"
+				}
+			],
+			"stand_in": "Scavenger is a stopgap; wanted: a builder Universal male, height 1.85, fur outfit, earth palette.",
+			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"balrog": {
+			"names": [
+				"balrog",
+				"durins bane",
+				"valarauko",
+				"balrog of morgoth",
+				"flame of udun"
+			],
+			"role": "notable",
+			"title": "Balrog",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb"
+			],
+			"height": 3.5,
+			"accessories": [
+				{
+					"kind": "light",
+					"style": "torch",
+					"tint": "#ff6a1a"
+				}
+			],
+			"marks": [
+				"Balrog"
+			],
+			"verified": false,
+			"evidence": "Not seen in the saved contents; lair 97224 Hall of the Valarauko beside 97223 Black Hold (Moria), MOB infomark 'Balrog'; 37989 holds 'Muranog, the High Lieutenant of Durin's Bane'. Body: Flame_Of_Udun_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		}
+	}
+}

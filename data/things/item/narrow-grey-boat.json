@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow rowing skiff, side view, plain background. Smooth hull of thin pale grey wood with nearly invisible plank seams. Slender pointed bow and stern, low plain sides. Inside lie three short-handled paddles with broad leaf-shaped blades of the same grey wood. No ornament.",
+   "category": "other",
+   "colours": [
+    "silver grey",
+    "pale ash grey",
+    "soft grey-green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The game weight (about 11 kg) is far too light for a real 4.5 m boat, so the true size is uncertain."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "one stone and twelve pounds"
+    },
+    "description": "This narrow, grey skiff is constructed from a species of wood that is notably thin, strong, and buoyant. The individual planks have been put together so skilfully that it is nearly impossible to see the seams between them. It is said that the boats built by the elves of Lorien are unsinkable, albeit wayward if navigated by untrained hands. Several short-handled paddles with broad, leaf-shaped blades lie in the bottom of the craft.",
+    "identify": "vessel",
+    "key": "narrow grey boat",
+    "keywords": [
+     "boat",
+     "narrow",
+     "grey"
+    ],
+    "names": [
+     "a narrow grey boat"
+    ],
+    "now": {},
+    "type": "Boat",
+    "weight": 1144
+   },
+   "kit": "",
+   "look": "A long, narrow, light skiff made of thin grey planks joined so finely that the seams barely show. It has a slender pointed bow and stern and smooth, plain sides. Several short-handled paddles with broad leaf-shaped blades lie in its bottom.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2e442fdaf52d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This narrow, grey skiff",
+   "shown": "not shown",
+   "size_m": [
+    4.5,
+    0.9,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text names the grey colour, the seamless planks, the leaf-shaped paddles and their making by the elves of Lorien. It is a vessel, not a carried item, so no figure shows it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:narrow-grey-boat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "narrow grey boat"
+ }
+}

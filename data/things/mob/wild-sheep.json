@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "A large rugged ewe with a shaggy coarse grey fleece, a dark grey-brown face, sturdy legs and black hooves. Side view, plain background, low-poly.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_kick"
+   ],
+   "colours": [
+    "coarse grey wool",
+    "dark grey-brown face",
+    "black hooves"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "wild sheep",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Covered with coarse greyish wool, this may be the descendant of domesticated flocks which grazed here long ago. Larger\nand more rugged-looking than her tamer relatives, she seems prepared to defend herself with her sturdy hooves.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "a wild sheep"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "sheep",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A large, rugged ewe with a coarse greyish shaggy fleece, a dark face and sturdy legs with hard hooves. Retint the Quaternius sheep's fleece from white to grey, roughen it, and scale it up a little.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88c6134cad6e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Covered with coarse greyish wool",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Its description gives coarse greyish wool and a larger, more rugged body than a tame sheep. The name-matched sheep is the right body and needs only a recolour and a slight upscale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wild-sheep",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wild sheep"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "name": "feat92-hand-round",
+ "who": "the user, 2026-10-23",
+ "queries": [],
+ "spaces": {
+  "space:a-breezy-treehouse": {
+   "display": "portal",
+   "evidence": "FEAT.92, the user's decision on a borderline nested place: A Breezy Treehouse is an instance"
+  },
+  "space:a-flooded-tunnel": {
+   "display": "portal",
+   "evidence": "FEAT.92, the user's decision on a borderline nested place: A Flooded Tunnel is an instance"
+  },
+  "space:small-rocky-niche": {
+   "display": "portal",
+   "evidence": "FEAT.92, the user's decision on a borderline nested place: Small Rocky Niche is an instance"
+  },
+  "space:a-gory-cave": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.853 (the user, 2026-11-16, of small places entered from inside another place: \"If single rooms, just join them\", \"Or 1-3 rooms\"): A Gory Cave (96199 and one more) and A Precarious Ledge (96200, 3 rooms) are one drawn place: the Gory Cave's own instance is turned down and its rooms are rooms of the ledge's place (space:a-precarious-ledge, which holds them already), so no free-standing rock entrance stands at 96200 west. Before: FEAT.92, the user's decision on a borderline nested place, 2026-10-23: \"A Gory Cave is an instance\" (display portal). Undo: put back {\"display\": \"portal\"} with that evidence",
+   "origin": "hand"
+  },
+  "space:spacious-tent": {
+   "display": "miniature",
+   "evidence": "FEAT.92, the user's decision on a borderline nested place: the Spacious Tent stays a miniature"
+  },
+  "space:end-of-a-corridor-halls": {
+   "name": "End of a Corridor",
+   "rooms": [
+    "map:596",
+    "map:597",
+    "map:598",
+    "map:793",
+    "map:794",
+    "map:795",
+    "map:796",
+    "map:797",
+    "map:798",
+    "map:799",
+    "map:800",
+    "map:801",
+    "map:802",
+    "map:803",
+    "map:804",
+    "map:805",
+    "map:806",
+    "map:807"
+   ],
+   "display": "portal",
+   "front": "map:595 west",
+   "evidence": "FEAT.92 hand fix: the zone behind End of a Corridor (596) is ONE instance of 18 rooms, 596-598 and 793-807 (A Large Hall among them, no space of its own), entered from the Mystical Ring (595) west into 596; its other way out, 797 north to 17679, is a one-way out and stays. Its way in is a door cut into the cliff (MAPEDIT.90 E, the user: \"Where is the cliffside west? The entrance then would be just a dwarven door leading into the mountains, into the wall\"): 595's words have \"a valley secluded by vertical cliffsides in all directions but to the north\", so its west side is the cliff (data/overlays/readings.json) and the hidden stonedoor a rock face with a shut stone door (door_looks stone) in the cell beyond the cliff, west of 595 (two cells long buried the door: the land rises in front of the cell south), not a castle gate on a 5 x 4 cell patch",
+   "icon": "cave",
+   "kind": "cave",
+   "portals": {
+    "map:595 west": {
+     "at": [
+      31.0,
+      -61.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "space:end-of-a-corridor": {
+   "state": "rejected",
+   "evidence": "FEAT.92 hand fix: its rooms are space:end-of-a-corridor-halls, one instance"
+  },
+  "space:a-large-hall": {
+   "state": "rejected",
+   "evidence": "FEAT.92 hand fix: its rooms are space:end-of-a-corridor-halls, one instance"
+  },
+  "space:abandoned-dwarven-mine-deep": {
+   "name": "Abandoned Dwarven Mine",
+   "rooms": [
+    "map:545",
+    "map:546",
+    "map:746",
+    "map:747",
+    "map:748",
+    "map:749",
+    "map:750",
+    "map:751",
+    "map:752",
+    "map:753",
+    "map:754",
+    "map:755",
+    "map:756"
+   ],
+   "display": "portal",
+   "front": "map:543 south",
+   "evidence": "FEAT.92 hand fix: the Abandoned Dwarven Mine (545, 546) with the Forgotten Tunnel below it (746-756, 545 down to 746) is ONE instance of 13 rooms, entered from the Blue Mountains (543) south into 545"
+  },
+  "space:abandoned-dwarven-mine": {
+   "state": "rejected",
+   "evidence": "FEAT.92 hand fix: its rooms are space:abandoned-dwarven-mine-deep, one instance"
+  },
+  "space:forgotten-tunnel": {
+   "state": "rejected",
+   "evidence": "FEAT.92 hand fix: the Forgotten Tunnel is part of space:abandoned-dwarven-mine-deep, one instance"
+  }
+ },
+ "watch": [
+  595,
+  596,
+  797,
+  17679,
+  543,
+  545,
+  746,
+  752
+ ]
+}

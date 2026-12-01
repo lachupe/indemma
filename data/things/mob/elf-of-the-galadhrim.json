@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A tall slender elf, full body, neutral A-pose. Long pale hair, grey hooded cloak, green-grey tunic, soft leather boots, a wooden bow on the back. Low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "bow"
+   ],
+   "clips": [
+    "attack_bow",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey green",
+    "soft grey",
+    "leather brown",
+    "pale gold"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "elf of the galadhrim",
+    "names": [
+     "An elf of the Galadhrim"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elf of the Galadhrim is walking around here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A tall silvan elf of the golden wood in a grey hooded cloak over a green-grey tunic, with a bow on his back. He moves lightly and quietly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "88bc6696cf81",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond his name. The elf archer model matched by name suits a Galadhrim wood-elf, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elf-of-the-galadhrim",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elf-of-the-galadhrim-model",
+   "sha256": "429c2d7fecafb1eecb669613e6739ba5e3d8d51247355253dc3886515bad1fcb",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elf of the galadhrim"
+ }
+}

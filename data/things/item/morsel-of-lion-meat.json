@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular chunk of cooked red meat with thin off-white veins running through it, slightly browned dry edges, lying flat, side view, plain background, simple low-poly, muted colours",
+   "category": "other",
+   "colours": [
+    "dull red",
+    "off-white",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small bit of meat contains some veins which are coloured almost white, which contrasts with the red colour of the meat. The meat itself is a bit tough although it has been cooked.",
+    "identify": "food",
+    "key": "morsel of lion meat",
+    "keywords": [
+     "meat",
+     "morsel",
+     "lion-meat"
+    ],
+    "names": [
+     "a morsel of lion meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, irregular chunk of cooked red meat streaked with near-white veins. It is slightly dry and tough-looking at the edges.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "82d7f233c76c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "contains some veins which are coloured almost white, which contrasts with the red colour of the meat",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives red meat with almost white veins, cooked but tough. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:morsel-of-lion-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "morsel of lion meat"
+ }
+}

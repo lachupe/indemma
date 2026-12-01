@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "foyer-3984532",
+ "space": "space:foyer",
+ "bundle_hash": "f83cf907a77b",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dwarven home cut into one of the chalk hills on the road to the Grey Havens, behind a hidden door off a hill trail. A guarded marble foyer hung with tapestries of dwarven heroes leads south to a crystal room where daylight filters through a crystal formation onto a spring and its basin, and from there down to Glimli's private bedchamber.",
+ "kind": "dwarven home",
+ "rooms": [
+  {
+   "key": "mume:945647",
+   "name": "Foyer",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a typical dwarven home cut into one"
+  },
+  {
+   "key": "mume:241808",
+   "name": "Crystal Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "took advantage of a crystal formation in the hill"
+  },
+  {
+   "key": "fp:840e4e0ba537",
+   "name": "Glimli's Private Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Foyer"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:840e4e0ba537",
+   "exit": "up",
+   "to": "mume:241808",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "cut into one of the hills",
+   "a crystal formation in the hill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:945647",
+   "exit": "north",
+   "to": "Chalk Hills Trail",
+   "what": "a hidden door in the chalk hill, onto the trail"
+  }
+ ],
+ "doubts": [
+  "The Crystal Room says 'During the day sunlight filters down' through a crystal formation, while it is NO_SUNDEATH: the sun does not reach the player, but the drawing could give the room a lit crystal ceiling.",
+  "How the bedchamber lies under the crystal room (a stair, a shaft, a slope) is not said: over is a guess; MMapper draws it one cell south.",
+  "The found layer counts one room roofed and two under rock; all three are rooms of a home cut into the hill, so under_rock is written for all."
+ ]
+}

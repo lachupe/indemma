@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small plump round-faced halfling man, curly brown hair, barefoot with hairy feet, dusky violet shirt, violet and cream chequered sleeves, violet knee breeches, spotted tan leather belt, friendly smile, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "talk",
+    "wave"
+   ],
+   "colours": [
+    "dusky violet",
+    "cream",
+    "tan leather",
+    "chestnut brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "mr. mugwort",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "This hobbit's family have lived in Bree for many generations, and his name is well known both here and in the farthings\nof the Shire. He is always looking for relations of his, and will happily chat away about distant relatives who fought\nthe Wolves' attack on the Shire many years ago.",
+     "gear": [
+      "a violet shirt (worn on body)",
+      "a chequered pair of sleeves (worn on arms)",
+      "a violet pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a spotted leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "Mr. Mugwort"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "hand",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "Mr. Mugwort, a busy but friendly hobbit stands here."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "Keep the hand-chosen body at hobbit size: a plump, round-faced, curly brown-haired hobbit, barefoot with hairy feet. Recolour it to a dusky violet shirt and violet breeches, chequered sleeves in violet and cream, and a spotted leather belt. He is busy and friendly, with a ring on one finger and a ready chatty smile.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e790297aeeed",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a busy but friendly hobbit",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The body is a hand choice and is kept, but the gear list clearly names violet clothes, chequered sleeves and a spotted belt, so it is recoloured to match."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mr-mugwort",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mr. mugwort"
+ }
+}

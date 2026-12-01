@@ -1,0 +1,126 @@
+{
+ "prompt": "pr-1",
+ "place": "weathertop-6485291",
+ "space": "space:weathertop",
+ "bundle_hash": "0634f60e0be5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A sealed, dark treasury of the Arthedain kings buried in the chalk under Weathertop: a grid of panelled galleries, heraldic halls, a star-domed chamber, a white vault with a pool and a water-ruined hold, all guarded by brass hounds and marble pillars. No mapped exit joins it to the world; a walker goes round its halls on one level and finds a gated way south to Eibon's Chamber, whose three black exits are not mapped.",
+ "kind": "vaults",
+ "rooms": [
+  {
+   "key": "mume:6485291",
+   "name": "The Oak Gallery",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:10148362",
+   "name": "The Eastern Hall of Heraldry",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:9600064",
+   "name": "The Long Hallway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:575840",
+   "name": "The Hold",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "to the floor, exposing chalk behind"
+  },
+  {
+   "key": "mume:8242961",
+   "name": "The Dome of Constellations",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:2901992",
+   "name": "The Processional Path",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:11032159",
+   "name": "Eibon's Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:449644",
+   "name": "The Elm Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:4334288",
+   "name": "The North Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:6713267",
+   "name": "The Western Hall of Heraldry",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  },
+  {
+   "key": "mume:12772890",
+   "name": "The White Vault",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:The Hold"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Four cardinal exits lead to hallways",
+   "to the floor, exposing chalk behind"
+  ]
+ },
+ "openings": [],
+ "doubts": [
+  "No exit joins these eleven rooms to the world and Eibon's Chamber names three black exits east, west and south that the map lacks; a second look should find how the place is entered so it can be anchored under Weathertop.",
+  "Only the Hold says what lies behind the walls (chalk behind a fallen ceiling block); the other rooms are written under rock from that neighbour, and if the complex is in fact a building above ground they would be indoors.",
+  "The found layer draws this as a house with eleven roofed rooms; the chalk behind the Hold's ceiling says it is a buried, built complex and should be drawn underground."
+ ]
+}

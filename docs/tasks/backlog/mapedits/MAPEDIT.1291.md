@@ -1,0 +1,125 @@
+---
+id: "MAPEDIT.1291"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
+requested_at: "2026-11-28T01:08:17Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "13189",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "13189"
+  },
+  "created_at": "2026-11-28T01:08:17Z",
+  "description": "we need to learn to place exit down and the ruin over each other. There should be dark opening in the hole of the ruin. And the down arrow shoud be pointing towards it. Also there is a door \"foliage\" involved",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 104824,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 349.2,
+      "looking_down_degrees": 47.4,
+      "position": [
+        4882.67,
+        23.15,
+        2218.98
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "bb884d6f1d4b2f02ad310742750d6bc7",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          331,
+          -173
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          331,
+          -173,
+          1.59307062625885
+        ]
+      },
+      "key": "mume:11931014",
+      "map_id": "13189",
+      "mmapper_cell": [
+        331,
+        -173,
+        0
+      ],
+      "name": "End of Animal Track"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T01:08:24.831Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly north (heading 349°) from high above, tilted about 47° down, centred on the player's position in room 13189 "End of Animal Track". The player's cyan ring stands on the dirt track.
+
+**What is drawn:**
+- **Ground:** grey-green grass with scattered tufts, mostly in the foreground and left. A pale dirt track runs from the bottom centre up toward the ruin.
+- **Ruin:** a mossy, stone shell at left-centre, roughly waist to head height. It has a dark recess or opening on its left side, facing the camera, and a lower broken wall section in front. It sits on the grass with no visible arrow or marker inside it.
+- **Boulders:** clusters of brown rocks at the upper left and along the top edge of the ruin.
+- **Water:** a dark teal lake fills the top and right of the frame, with a pale sandy shoreline.
+- **Debris:** a dark wedge near the shoreline at the right, a broken plank-like piece and a crossed piece in the water at the right edge, and small dark shards in the grass at the lower left.
+- **Labels:** none visible. No door is labelled.
+
+**What looks wrong against the request:**
+- The request asks for a down arrow pointing into the ruin's hole. No down arrow is visible anywhere in the picture.
+- The request asks for a dark opening in the hole of the ruin. A dark opening exists on the ruin's left side, but it is not clearly the hole the down exit should lead into.
+- The request mentions a "foliage" door. No door is visible; the nearest candidates are the grass tufts and shrubs around the ruin, which is a guess.
+
+**Also seen:** the floating plank pieces in the water, the dark wedge at the shoreline, and the stray dark shards in the grass look like stray or unattached pieces.
+
+**Likely target:** room 13189 "End of Animal Track" (map id 13189), since it is the viewed and current room. The ruin and its down exit are the likely subject. Confidence is moderate, because only this one room was captured and the arrow itself is absent from the picture.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Track: FEAT.272 (ways up and down, 2026-11-29)

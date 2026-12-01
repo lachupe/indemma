@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy black wolf pelt worn as a shoulder cloak, long shaggy black outer hairs over a dense soft dark undercoat, thick hide with trimmed edges, full and fresh, laid flat, top view, plain light grey background",
+   "category": "cloak",
+   "colours": [
+    "black",
+    "charcoal grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "one stone"
+    },
+    "description": "A heavy fur with long black outer hairs and a softer, black undercoat. This wolf fur looks as if it could keep someone warm in the cold.",
+    "identify": "clothing",
+    "key": "black wolf fur",
+    "keywords": [
+     "fur",
+     "black",
+     "wolf-fur"
+    ],
+    "names": [
+     "a black wolf fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 616
+   },
+   "kit": "",
+   "look": "A heavy wolf pelt worn as a shoulder cloak, with long shaggy black guard hairs over a dense soft undercoat. The hide edges are trimmed, and the pelt is thick and full. It is fresh and unworn.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0293dea796b4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long black outer hairs and a softer, black undercoat",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    1.0,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a heavy fur with long black outer hairs and a soft undercoat, worn about the body. It needs a simple pelt model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-wolf-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black wolf fur"
+ }
+}

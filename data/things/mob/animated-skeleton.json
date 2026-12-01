@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "skeleton",
+   "basis": "stated",
+   "brief": "A complete human skeleton of yellowed bone with riveted dull iron plates bolted over the shoulder, elbow, hip and knee joints, slightly rusted, standing stiffly, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "lurch"
+   ],
+   "colours": [
+    "yellowed bone",
+    "dull iron",
+    "rust brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "animated skeleton",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "wraithlike",
+      "physical"
+     ],
+     "description": "This is the complete skeleton of a man, with joints reinforced with metal plates to hold it together. By some evil\npower it is actually walking and fighting!",
+     "kind": "humanoid",
+     "level": "7",
+     "sex": "neuter"
+    },
+    "names": [
+     "An animated skeleton",
+     "an animated skeleton"
+    ],
+    "now": {
+     "archetype": "skeleton",
+     "how": "name",
+     "model": "standout7/skeleton/Skeleton.fbx"
+    },
+    "race": "undead",
+    "room": [
+     "An intact skeleton of a man is walking around here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Midgewaters",
+     "the Old East Road"
+    ]
+   },
+   "look": "The Skeleton body as a complete, intact human skeleton of yellowed bone. Its joints at the shoulders, elbows, knees and hips are bound with riveted plates of dull iron. It walks stiffly and fights bare-handed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/valinor.md",
+       "git_blob": "d64e7c584a811e9efc18dd907eb95f04c57bfc84",
+       "sha": "73d5aced5ce1"
+      },
+      "painting": {
+       "file": "areas/valinor.jpg",
+       "words_sha": "828402fde10f"
+      },
+      "zone": "Valinor"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/weathertop.md",
+       "git_blob": "3dcb371046aca0206833fbd336e9b18aac92b7b7",
+       "sha": "ebb07b2e1049"
+      },
+      "painting": {
+       "file": "areas/weathertop.jpg",
+       "words_sha": "8ad3ec23b5e8"
+      },
+      "zone": "Weathertop"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "10973a89d856",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0031",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with joints reinforced with metal plates to hold it together",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says its joints are reinforced with metal plates. The name-matched Skeleton body fits and only needs the iron joint plates added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:animated-skeleton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "animated skeleton"
+ }
+}

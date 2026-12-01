@@ -1,0 +1,149 @@
+{
+ "prompt": "pr-1",
+ "place": "forest-of-cobwebs-9670635",
+ "space": "space:forest-of-cobwebs",
+ "bundle_hash": "6b912896ca0b",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spider-held corner of Mirkwood behind a hidden cobweb. Lightless forest under a closed canopy leads east by a sticky path into the Forest of Cobwebs, crawling with spiders, where a great web archway opens on a bright, dew-glittering stretch of newly hatched spiders and a den of hanging corpses. From the webbed forest two ways lead down into a hatchery cavern of egg sacs and a feeding cave of cocoons, which are joined to each other below.",
+ "kind": "spider forest",
+ "rooms": [
+  {
+   "key": "mume:14659778",
+   "name": "Deep in the Forest of Mirkwood",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "No ray of light can pierce the dense canopy"
+  },
+  {
+   "key": "mume:1578449",
+   "name": "Deep in the Forest of Mirkwood",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The dense foliage allows almost no light through."
+  },
+  {
+   "key": "mume:12502849",
+   "name": "Sticky Path in the Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a seemingly impenetrable canopy overhead"
+  },
+  {
+   "key": "mume:7708251",
+   "name": "Dense Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trees here are too dense"
+  },
+  {
+   "key": "mume:36809",
+   "name": "Forest of Cobwebs",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There are cobwebs woven all over the trees"
+  },
+  {
+   "key": "mume:9946051",
+   "name": "Forest of Cobwebs",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The black oaks that grow here"
+  },
+  {
+   "key": "mume:8209407",
+   "name": "Forest of Cobwebs",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "not because of any break in the canopy"
+  },
+  {
+   "key": "mume:7973067",
+   "name": "Spider Hatchery",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Silky webs cover most of the walls in this cavern"
+  },
+  {
+   "key": "mume:3767625",
+   "name": "Gruesome Spider Lair",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dark trunks tangled with thick undergrowth form"
+  },
+  {
+   "key": "mume:2372724",
+   "name": "Gruesome Feeding Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "hang suspended from the ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7973067",
+   "exit": "up",
+   "to": "mume:36809",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:2372724",
+   "exit": "up",
+   "to": "mume:8209407",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Silky webs cover most of the walls in this cavern",
+   "hang suspended from the ceiling",
+   "engulfing the exit down with their complex patterns"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14659778",
+   "exit": "west",
+   "to": "Whispering Mirkwood",
+   "what": "a hidden way through a cobweb into the whispering forest"
+  }
+ ],
+ "doubts": [
+  "Five forest rooms are NO_SUNDEATH under a closed canopy and are read as a ravine (sunless ground under the sky between walls of trees), as the burned forest was; three forest rooms beside them carry no sun flag and are read open ground: neighbouring rooms of one forest will be drawn differently, and a second look should say whether the flags or the text decide here.",
+  "The two ways down from the webbed forest to the hatchery and the feeding cave are read straight down by guess: no text says shaft, hole or slope, only webs 'engulfing the exit down'; MMapper draws each one cell south of the room above.",
+  "The Gruesome Feeding Cave has terrain FOREST but a ceiling and walls hung with cocoons: under_rock is written from its text.",
+  "The found layer counts 9 rooms open and 1 underground, while the reading puts two rooms under rock and five in sunless forest."
+ ]
+}

@@ -1,0 +1,57 @@
+---
+id: "FIX.639"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "Cave systems (FEAT.212 cave shell)"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): main commit dd5718f8d: FIX.639 hand-off: done, validation, what is open"
+---
+
+# FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
+## Goal and scope
+
+The Chasm Trail above Unqalome in Dunland (rooms 60190-60221, 60814-60844; Unqalome at the Ice Mound 60221) does not read as a trail spiralling down an open shaft. The user's hand layout of 2026-10-07/08 ("third design", space:dunland note "a counter clockwise downward spiral") is right and stays: the turns stand one over the other around a two-cell void on storeys -1, -5 and -9, each step 1.53 lower. Design: `git show d3b09aa8f^:docs/tasks/place-readings/unqalome/DESIGN.md`. This is drawing, owned by the cave shell (the space, rock surround, ShaftLiner, void light). Props (Ice Mound, frozen silhouettes, the web, FEAT.193) stay with special objects.
+
+1. Restore tests/chasm_smoke.gd. On main 95c658c1a it fails 2 of 23 checks, both sightlines down the shaft: from the rim (60816) the turn below (60842) is 40% seen (needs 60%); along the void at pitch 1.1 the floor (60220/60221) is 0% and 4% seen (needs 20%). Bisect from 2026-10-08 to find what now stands in the shaft (a roof, ceiling, cave shell or curtain) and fix that rule, not this place.
+2. Light the floor as the words say: 60196 "the bottom of the chasm ... seems to be the source of the light", 60842/60843 "the floor of the chasm is plainly visible", 60220 "A bright light ... glowing beneath the ice". Today each level down grows darker (VOID_FOG), so depth reads as black. A glow at the floor (60220, 60221, 60842) lets each level read against a lit bottom; keep the dark between levels.
+
+## Acceptance
+
+- Pictures from 60190 (rim, play and eyes views), 60819 and 60837 show the trail's lower turns and the lit floor down the open shaft.
+- tests/chasm_smoke.gd passes (23 of 23).
+- The void rooms (60814, 60835, 60836, 60831, 60840, 60845) stay undrawn.
+
+## Validation
+
+tests/chasm_smoke.gd; captures with tools/verify_capture.sh orbit on 60190, 60819, 60837; quick gate. The cave shell bake decides, so a package bake is needed.
+
+## Decisions and evidence
+
+Study by the Emyn-nu-Fuin session, 2026-11-24: 12 views and the smoke log in ~/mume/storage/tmp/chasm-study/ (sheet.png). The "4 storeys down" label is expected: the levels are four storeys apart by number, so ways between them are cuts (design section 2, fact 4). 60814 is likely a mapper's duplicate of 60220 (same description, no exits) where the FALL exits land (inferred). The coordinator's showcase captures (same day) showed flat icy slabs and an empty grey shaft from above.
+
+## Handoff / resume
+
+Updated: 2026-11-24 CET (Cave systems session)
+Commit: fix/chasm-shaft
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented:
+- The regression was the cave shell (Dunland joined it in wave 3): its floor and rock top lidded every level of the shaft. Leaving
+  Dunland out is worse (InstanceSurround rock and the trail rooms' TerrainSurface block 3 checks), so it stays in the shell.
+- A void (DEATHTRAP, drawn by nobody) opens its column down to the room it falls onto (rooms.Place.open_over(), field hollow,
+  mesh.open_voids()). Where a ledge meets the shaft the rock stops upright at the edge (mesh.by_void(): no lean, no rim); the wall
+  side keeps its overhang (the coordinator's design call, 2026-11-24).
+- chasm_smoke samples a shell room's own floor: the hollow's points, at its height (the shell's trail rooms are narrow passages).
+- The floor glows: lamp kind `glow` (RoomLamps, OverlaySchema.LAMP_KINDS), hand lamps on 60220, 60221, 60842 (place_by_hand spec
+  fix639-chasm-glow).
+Validation: chasm_smoke 23 of 23 on the trial bake; quick gate passed. Pictures: storage/tmp/cave-all/chasm/sheet2.png (60190, 60819,
+  60837, 60221; before, play, wide, eyes).
+Next action: the package bake; then pictures. Open: from the rim (60190) the shaft still reads dark in the play view (the void fog
+  darkens each level by design, VOID_FOG_*); the glow shows at the floor (60221) and from 60819. If the user wants the lower turns
+  readable from the rim, the void fog is the next knob, not the shell.
+Blockers / unverified: the void rule applies to every shell cave with a deathtrap (Dunland has 11 voids; other caves unchecked in pictures).
+
+Capture rooms: 60221, 60816, 60842

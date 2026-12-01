@@ -1,0 +1,20 @@
+; MumeCoreGodot: indemma-libs' mumecore (MMapper's core) inside the game (ADRs 0170 and 0188; native/README.md, "The
+; MMapper core"). Built by tools/build_native.sh --only=mumecore_godot; not in git (tools/native_libs.py). A checkout's
+; build finds Qt6Core beside itself first (rpath $ORIGIN), then the system's; a release's has Qt Core linked in.
+[configuration]
+
+entry_symbol = "mumecore_godot_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+
+linux.x86_64 = "res://native/bin/libmumecore_godot.so"
+windows.x86_64 = "res://native/bin/mumecore_godot.dll"
+; Windows: cross-compiled with MinGW-w64 by tools/release/native.sh --platform=windows (FEAT.418, ADRs 0182 and 0189),
+; with Qt 6 Core, libgcc, libstdc++ and winpthread linked in statically: nothing but Windows' own DLLs is needed, no
+; Qt6Core.dll beside it. A checkout has no Windows build; only a release does.
+; macOS: a universal (arm64;x86_64) build against Qt 6 Core's framework (the Qt online installer's macos kit or Homebrew
+; qtbase); install_name @rpath/QtCore.framework, the dylib's rpath @loader_path/../Frameworks (or @loader_path), QtCore.framework
+; bundled in the .app's Frameworks and signed with it.
+; macos = "res://native/bin/libmumecore_godot.dylib"

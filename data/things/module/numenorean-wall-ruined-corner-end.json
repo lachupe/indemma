@@ -1,0 +1,41 @@
+{
+ "active": {
+  "brief": 1
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. An outer corner of a ruined Numenorean town wall where two runs meet at a right angle: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, each arm 3 m long and 1.2 m thick, the corner itself standing 4 m tall and the arms broken down unevenly to about 2 m and 1.5 m, the two arm ends and the bottom cut flat so it joins the straight runs, the top ragged with missing courses, a few fallen blocks lying at the foot within the base, grass and moss on the broken top. Third Age ruin, abandoned and worn: no glow, no ivy or trees growing on it, no figures, no carving, no inscription, no statues. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-wall-ruined-corner-end (block 3a)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  },
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The ragged free end of a ruined Numenorean town wall: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a little moss in the joints, a run 3 m long and 1.2 m thick, one end and the bottom cut flat so it joins a straight run, the other end a free broken end where the wall steps down in uneven courses from 3.5 m to a knee-high stump with a short slope of tumbled blocks at its foot within the base, the top ragged, grass and moss on the broken top. Third Age ruin, abandoned and worn: no glow, no ivy or trees growing on it, no figures, no carving, no inscription, no statues. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-wall-ruined-corner-end (block 3b)",
+   "tool": "ChatGPT picture (the user, by hand, batch numenorean-ruins 2026-11-07); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "ruined and open pieces of the Numenorean kit missing next to the installed meshy-p1 pieces (census 2026-11-01)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-wall-ruined-corner-end",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

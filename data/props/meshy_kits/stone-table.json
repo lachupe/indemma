@@ -1,0 +1,37 @@
+{
+ "_comment": "One prop generated with Meshy for FIX.48 (the user, 2026-10-15: \"Add a stone table model to props. Use Meshy and possibly check if we generated an image for something like that.\"): a massive plain hewn stone feast table. No picture in data/images/library.json fitted (the stone pieces are altars, tomb slabs, door leaves and the trolls' granite slab on boulders with bones and a jug), so a new one: dwarven/props/stone-feast-table (nano-banana-2, 6 credits), image-to-3D (Meshy 7.1, `latest`, 30 credits: meshy.py's default, not the meshy-t2 asked for). Assigned by hand in data/props/rules.json as the `stone` and `marble` appearances of the table kind, chosen by the table rules' `appearance` pattern from the room's words.",
+ "kit": "stone-table",
+ "culture": "general: a table of stone wherever the words say one, whoever built the room",
+ "dest": "assets/props/meshy-stone",
+ "piece_prefix": "stone_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-stone-table-2026-10-15",
+  "name": "Meshy AI: a massive plain hewn stone feast table",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: the picture by Meshy text-to-image (nano-banana-2) from Indemma's prompt, the model by Meshy image-to-3D (meshy-7.1)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-10-15",
+  "notes": [
+   "36 credits: one picture at 6 (nano-banana-2, data/images/library.json dwarven/props/stone-feast-table, style prop:dwarven), one image-to-3D at 30 (meshy.py's default model `latest`, 7.1; meshy-t2 at 15 was meant, the flag was left off). One candidate each, both used. Job storage/meshy/props-stone-feast-table. Balance 273 -> 237.",
+   "The picture's object: \"a massive stone feast table of a dwarven hall, 3 m long, 1.4 m wide and 0.85 m high: one thick heavy rectangular slab top of plain hewn grey stone, about 0.25 m thick, its edges squared with a plain chamfer, resting on two broad solid stone pedestal blocks set in a little from each end, each block running across the whole width of the table, squared, with a plain stepped foot. Cut from plain grey granite with tool-worn, slightly weathered faces, muted earthy grey and grey-brown. Plain and severe: no carving, no runes, no gold, no inlay. Nothing on the table: no cloth, no dishes, no food, no candles. No chairs, no benches. One solid chunky object, nothing thin, standing on its flat bottom.\"",
+   "Finished by tools/meshy_kit/install.py from data/props/meshy_kits/stone-table.json (tools/blender/meshy_finish.py --smooth, texture 1024); sized where it stands by the table kind's `stone` appearance (height, widest), as every prop is, rather than by fit_box.py."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Stone_Feast_Table",
+   "piece": "feast_table",
+   "what": "a massive plain hewn grey stone feast table: a thick chamfered slab top on two broad stepped pedestal blocks (FIX.48)",
+   "source_file": {"path": "props-stone-feast-table/model.glb", "name": "model.glb", "md5": "b194d16b42f45073e512ce0d920e28b4", "time": "2026-10-15T11:04:18Z", "bytes": 2425688},
+   "tris": 2000,
+   "metallic": 0
+  }
+ },
+ "assign": {}
+}

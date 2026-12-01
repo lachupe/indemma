@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Armoured orc guard, full body, neutral A-pose, plain background. Squat crooked body, sallow grey-green skin, tusked jaw. Crude black iron breastplate over a dark leather jerkin, a rusted iron helm, leather bracers. Curved iron scimitar in one hand, round shield in the other. Muted iron and brown, low-poly, one material per part.",
+   "build": "stocky",
+   "carries": [
+    "curved scimitar",
+    "shield"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dull black iron",
+    "dark leather brown",
+    "sallow grey-green skin",
+    "rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "orc-guard",
+    "names": [
+     "An orc-guard"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orc-guard is on patrol here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "An armoured orc of the caves' garrison in crude black iron and leather, with a helm and a curved blade, walking patrol. Today's orc warrior model fits.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f673952f52ee",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orc-guard is on patrol here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "This is a plain patrolling garrison orc, already shown well by the orc warrior model matched by name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/orc-guard-model",
+   "sha256": "464a82e8b94790a4fa6023705b55c843234c64a829d13cc9de23c1f812a6fbee",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc-guard"
+ }
+}

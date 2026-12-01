@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A perfectly round smooth polished sphere of dark grey stone with silvery streaks, small engraved key-shaped symbol cut into the surface, plain background, side view",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "This stone is a perfect sphere, and has a smoothly polished surface covered\nwith silvery streaks. It is engraved with a small rune that has a shape\nresembling a key.",
+    "flags": [
+     "Enchanted",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "object",
+    "key": "dark, silvery stone",
+    "keywords": [
+     "stone",
+     "dark",
+     "silvery",
+     "silvery-veined"
+    ],
+    "names": [
+     "a dark, silvery stone"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A perfectly round, polished sphere of dark stone streaked with silvery veins. A single small rune shaped like a key is cut into its surface; it is engraved, not glowing.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "320e3ed0b830",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "perfect sphere, and has a smoothly polished surface covered\nwith silvery streaks",
+   "shown": "not shown",
+   "size_m": [
+    0.065,
+    0.065,
+    0.065
+   ],
+   "v": "iw-1",
+   "why": "The text gives a perfect sphere, polished, with silvery streaks and a key-shaped rune. Its size follows from its weight of about 380 g."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-silvery-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark, silvery stone"
+ }
+}

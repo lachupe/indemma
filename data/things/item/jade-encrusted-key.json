@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tiny key of pale silver metal laid flat, short thin shaft and small toothed bit, the round handle crusted with small green stones, side view, plain light background.",
+   "category": "tool",
+   "colours": [
+    "pale silver grey",
+    "soft jade green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The tiny key is made of a light silvery alloy. Its handle is encrusted with\njade that glows with a soft shade of green.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "jade-encrusted key",
+    "keywords": [
+     "key",
+     "jade",
+     "jade-encrusted"
+    ],
+    "names": [
+     "a jade-encrusted key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A tiny key of light silvery metal with a short shaft and a small bit. Its handle is crusted with green jade stones. The soft green glow is left to the client.",
+   "material": [
+    "silver",
+    "jade"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6e2c045a84e6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its handle is encrusted with\njade",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes a tiny silvery-alloy key with a jade-crusted handle. Keys stay in the pack, and the glow is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jade-encrusted-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jade-encrusted key"
+ }
+}

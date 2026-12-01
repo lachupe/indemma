@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.662"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "66fa3451de0657d8f4df44359c18b48f"
+requested_at: "2026-11-13T20:51:40Z"
+stage: "shots"
+stage_note: "done on main, evidence in the record (worker 2026-12-01)"
+---
+
+# MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "115023",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "115023"
+  },
+  "created_at": "2026-11-13T20:51:40Z",
+  "description": "Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "66fa3451de0657d8f4df44359c18b48f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          236.0,
+          -63.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          236.0,
+          -63.0,
+          2.50339674949646
+        ]
+      },
+      "key": "mume:10255052",
+      "map_id": "115023",
+      "mmapper_cell": [
+        236,
+        -63,
+        0
+      ],
+      "name": "An Overgrown Trail around the Hills"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Triage 2026-11-14 (arch)
+
+Put back (code). The trail of a trail room in the hills is not painted and its ground is bare (An Overgrown Trail around the Hills 115023, HILLS): way paint and ground cover are the bake's rules, not hand data. Filed as FIX.500 (trail rooms drawn with no trail; also the trail along 4920's long west way, MAPEDIT.666). The room's height is raised with the hill next to it (HS.661 keeps it under A Large Tree on Top of a Hill 4925).
+
+## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
+
+Done on main: FIX.500 (done; 08428ed0a, ae03c9a91, 2026-11-14) paints trail rooms of the hills as trails with ground cover, 115023 named in its ticket; the room is raised with its hill by HS.661. Staged shots: look at An Overgrown Trail around the Hills 115023 for a painted, overgrown trail.

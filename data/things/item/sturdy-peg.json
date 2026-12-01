@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single thick wooden peg lying flat, side view, plain background. Darkened brown wood with a rounded head and a tapering shank, polished smooth in places by handling, with small dents and scratches. Plain, old.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "worn light brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its weight of about 1 kg and its container type suggest a fixed coat or hanging peg, so its true size is uncertain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This sturdy peg is well-worn from years of use. The wood has been smoothened in many places, presumably from all the hands that have handled it. Some dents and scatches can be seen in the darkened brown material.",
+    "identify": "container",
+    "key": "sturdy peg",
+    "keywords": [
+     "peg"
+    ],
+    "names": [
+     "a sturdy peg"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A thick wooden peg, darkened brown and worn smooth by many hands, with a rounded head and a tapered shank. It carries dents and scratches over its surface.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f2c4fcf7d1af",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The wood has been smoothened in many places",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a well-handled dark wooden peg. The game types it as a container, likely a hanging peg, so it is not carried by figures."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-peg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy peg"
+ }
+}

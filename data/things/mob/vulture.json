@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "implied",
+   "brief": "A large vulture, side view, plain background. Bare wrinkled grey-pink head and neck, pale buff feather ruff, dusky brown-black ragged plumage, heavy hooked grey beak, broad wings half spread, hunched posture. Low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "fly",
+    "sit"
+   ],
+   "colours": [
+    "dusky brown-black",
+    "dull grey-pink skin",
+    "pale buff ruff",
+    "horn grey beak"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.8,
+   "input": {
+    "key": "vulture",
+    "names": [
+     "A vulture"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A big, nasty vulture is sitting here, protecting its nest."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Misty Mountains",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A big, ragged carrion bird. It has a bare wrinkled grey-pink head and neck, a ruff of pale feathers at the neck base, and dusky brown-black plumage. Its beak is heavy and hooked. It sits hunched over its nest and spreads its broad wings to threaten. The eagle body serves, recoloured and with a bald head.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4e489d68b0ba",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A big, nasty vulture is sitting here, protecting its nest.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The eagle model gives the right body. It needs vulture colouring and a bald head for a 'big, nasty' bird guarding its nest."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:vulture",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "vulture"
+ }
+}

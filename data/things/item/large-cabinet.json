@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall wooden storage cabinet of dark oak boards with precise interlocking corner joints, two plain front doors, flat dull iron bands bracing the corners and edges, simple iron hinges, wooden shelves inside, standing upright, front three-quarter view, plain grey background.",
+   "category": "container",
+   "colours": [
+    "dark oak brown",
+    "dull iron grey",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether it has doors or drawers; closeable doors are assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The woodwork of the cabinet is skilfully crafted of oaken boards cut precisely to fit into each other at the corners. Bands of iron have been placed at strategic points to add additional support as well. Hardened shelves line the interior, ready to store goods and supplies.",
+    "flags": [
+     "Closeable",
+     "Nosell"
+    ],
+    "identify": "container",
+    "key": "large cabinet",
+    "keywords": [
+     "cabinet"
+    ],
+    "names": [
+     "a large cabinet"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 9680
+   },
+   "kit": "",
+   "look": "A tall upright cabinet of fitted oak boards with tight interlocking corner joints and a pair of closing doors at the front. Flat iron bands run across the corners and the top and bottom edges as braces. Inside are sturdy shelves. The oak is darkened with use and the iron is dull.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fd9f764a125b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "skilfully crafted of oaken boards cut precisely to fit into each other at the corners. Bands of iron",
+   "shown": "not shown",
+   "size_m": [
+    1.8,
+    1.0,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text names 'oaken boards' fitted at the corners and 'bands of iron' for support. It weighs nearly 97 kg, so it is room furniture rather than a carried item. Size is given as height, width and depth."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-cabinet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large cabinet"
+ }
+}

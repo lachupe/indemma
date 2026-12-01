@@ -1,0 +1,24 @@
+{
+	"about": "The upgrades a set of lock picks can have, each by the sentence examining the set adds for it (FEAT.56). From Faine's MUME site, 'Lockpick improves', given by the user on 2026-10-16; not yet seen in a live examine. A plain set adds base_bonus to the pick skill, each upgrade per_upgrade more (all upgrades the same). Read by src/runtime/hud/item_examine.gd, a labelled stub until MMapper reads these lines (docs/collector.md, MMapper.Examine.Reply).",
+	"source": "Faine's MUME site, 'LOCKPICK IMPROVES', pasted by the user 2026-10-16",
+	"base_bonus": 25,
+	"per_upgrade": 3,
+	"upgrades": [
+		{"by": "Assassin Guildmaster", "who": "anyone", "price": "15 gold",
+			"line": "Two of the lockpicks have shallow notches on them."},
+		{"by": "Master Assassin", "who": "anyone", "price": "a reward for Malardil's silver key, sometimes",
+			"line": "A couple lockpicks have a small bump near the tip."},
+		{"by": "Angdil", "who": "anyone", "price": "an evil artifact weapon or Morgul Blade's sheath",
+			"line": "The edges of most picks have been carefully sharpened."},
+		{"by": "Dwarven Locksmith", "who": "dwarves", "price": "pure truesilver (mithril)",
+			"line": "The lockpicks are extremely well tempered."},
+		{"by": "Kraksh the Orcish Scout Guildmaster", "who": "orcs", "price": "a precious jewel",
+			"line": "There is a strange lockpick, with a sharp protrusion on one side, in the set."},
+		{"by": "Grey Cloaked Man", "who": "Black Númenóreans", "price": "an oak staff from a slain whitie",
+			"line": "The lockpicks feel oddly light in your hand."},
+		{"by": "Half-elven cut-throat", "who": "anyone", "price": "kill or steal from him to get them back",
+			"line": "Several of the picks have long, smooth grooves along their length."},
+		{"by": "Saruman", "who": "anyone", "price": "a power item, rewards random",
+			"line": "A finely shaped lockpick has been engraved with a white hand."}
+	]
+}

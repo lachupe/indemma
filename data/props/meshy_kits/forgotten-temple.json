@@ -1,0 +1,506 @@
+{
+	"_comment": "The Meshy community kit Forgotten Temple (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "forgotten-temple",
+	"culture": "A tabletop-style crypt and temple kit of 53 items: weathered columns and column stumps, candelabra and clay pots, wall niches (barred, shrine, skull), upright tomb slabs and coffins with carved relief figures, a stone altar, a wooden chair, a bookshelf and desk, torn banners, and hanging ivy and jungle plants. Looks dwarven or old-mannish crypt rather than demonic: grey mossy stone, warm candle li",
+	"source_file": {
+		"path": "kit-forgotten-temple/download.glb",
+		"name": "download.glb"
+	},
+	"split": {
+		"merge": [],
+		"drop": []
+	},
+	"dest": "assets/props/meshy-forgotten-temple",
+	"piece_prefix": "temple_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-forgotten-temple",
+		"name": "Meshy community kit: Forgotten Temple",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-forgotten-temple/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {
+			"name": "Temple_Column_1",
+			"piece": "column_1",
+			"what": "Weathered round stone column with a square plinth and mossy cap, cracked and plain; one of seven near-identical columns",
+			"culture": "general"
+		},
+		"2": {
+			"name": "Temple_Column_2",
+			"piece": "column_2",
+			"what": "Weathered round stone column with a square plinth and mossy cap, cracked and plain; one of seven near-identical columns",
+			"culture": "general"
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Column_Pair_Stone",
+			"piece": "column_pair_stone",
+			"what": "two mossy columns fused with a small pointed standing stone between them (guess: the stone is the 12-like crumb); split before use",
+			"culture": "general"
+		},
+		"4": {
+			"name": "Temple_Column_3",
+			"piece": "column_3",
+			"what": "Weathered round stone column with a square plinth and mossy cap, cracked and plain; one of seven near-identical columns",
+			"culture": "general"
+		},
+		"5": {
+			"name": "Temple_Column_4",
+			"piece": "column_4",
+			"what": "Weathered round stone column with a square plinth and mossy cap, cracked and plain; one of seven near-identical columns",
+			"culture": "general"
+		},
+		"6": {
+			"name": "Temple_Column_5",
+			"piece": "column_5",
+			"what": "Weathered round stone column with a square plinth and mossy cap, cracked and plain; one of seven near-identical columns",
+			"culture": "general"
+		},
+		"7": {
+			"name": "Temple_Column_Stump_Tall",
+			"piece": "column_stump_tall",
+			"what": "broken column stump on a plinth, split vertical grain, no capital",
+			"culture": "general"
+		},
+		"8": {
+			"name": "Temple_Column_Stump_Short",
+			"piece": "column_stump_short",
+			"what": "short broken column drum, mossy",
+			"culture": "general"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Candle_Single",
+			"piece": "candle_single",
+			"what": "single wax candle on a small round stand",
+			"culture": "general"
+		},
+		"10": {
+			"name": "Temple_Candelabra_Double",
+			"piece": "candelabra_double",
+			"what": "small stone-footed holder with two lit candles",
+			"culture": "general"
+		},
+		"11": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Candles_Base",
+			"piece": "candles_base",
+			"what": "one tall candle with a second shorter one on a round base",
+			"culture": "general"
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Candles_Base_Small",
+			"piece": "candles_base_small",
+			"what": "small candle holder with one lit candle on a round base",
+			"culture": "general"
+		},
+		"13": {
+			"name": "Temple_Headstone_Rubble",
+			"piece": "headstone_rubble",
+			"what": "arched stone stele or niche slab with worn carving, in a heap of fallen stones with a lump of roots at its foot",
+			"culture": "general"
+		},
+		"14": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Candelabra_Roots",
+			"piece": "candelabra_roots",
+			"what": "two lit candles on tall holders on a root and knot-like stone base",
+			"culture": "general"
+		},
+		"15": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Chalice_Rubble",
+			"piece": "chalice_rubble",
+			"what": "stone cup or goblet standing in a pile of rounded stones or bone lumps",
+			"culture": "general"
+		},
+		"16": {
+			"name": "Temple_Candelabra_Triple",
+			"piece": "candelabra_triple",
+			"what": "stone three-branch candelabrum with three lit candles",
+			"culture": "general"
+		},
+		"17": {
+			"name": "Temple_Clay_Pot_A",
+			"piece": "clay_pot_a",
+			"what": "squat round clay pot with a rim and a band of incised pattern, no lid",
+			"culture": "general"
+		},
+		"18": {
+			"name": "Temple_Clay_Pot_B",
+			"piece": "clay_pot_b",
+			"what": "squat round clay pot with a rim and a band of incised pattern, no lid",
+			"culture": "general"
+		},
+		"19": {
+			"name": "Temple_Clay_Pot_C",
+			"piece": "clay_pot_c",
+			"what": "squat round clay pot with a rim and a band of incised pattern, no lid",
+			"culture": "general"
+		},
+		"20": {
+			"name": "Temple_Wicker_Pot",
+			"piece": "wicker_pot",
+			"what": "round jar with a woven or net texture and a short neck",
+			"culture": "general"
+		},
+		"21": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Stone_Trough_Set",
+			"piece": "trough_set",
+			"what": "long mossy stone trough or tub with a wooden grate plank, a sack and a heap of roots fused to it (46k tris, 0.48 deep: guess at the fused parts); split before use",
+			"culture": "general"
+		},
+		"22": {
+			"name": "Temple_Stone_Urn",
+			"piece": "stone_urn",
+			"what": "wide dark stone urn or cauldron-like pot with a pattern band",
+			"culture": "general"
+		},
+		"24": {
+			"name": "Temple_Clay_Vase",
+			"piece": "clay_vase",
+			"what": "round-bellied clay vase with a narrow neck",
+			"culture": "general"
+		},
+		"26": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Stone_Box_Sack",
+			"piece": "stone_box_sack",
+			"what": "plain square stone chest or plinth with a woven sack fused to its front",
+			"culture": "general"
+		},
+		"28": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Urn_Toppled",
+			"piece": "urn_toppled",
+			"what": "stone urn lying on its side with round lumps spilled from it",
+			"culture": "general"
+		},
+		"29": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Wall_Niche_Grate",
+			"piece": "wall_niche_grate",
+			"what": "stone wall block with an arched niche closed by iron bars",
+			"culture": "general"
+		},
+		"30": {
+			"name": "Temple_Wall_Niche_Shrine",
+			"piece": "wall_niche_shrine",
+			"what": "stone wall block with an arched niche holding melted candles and offerings",
+			"culture": "general"
+		},
+		"31": {
+			"name": "Temple_Tomb_Slab_Dwarf_Relief_A",
+			"piece": "tomb_slab_dwarf_relief_a",
+			"what": "upright coffin-shaped stone slab with a bearded figure carved in relief; the taller one with a skull-faced bearded head",
+			"culture": "general"
+		},
+		"32": {
+			"name": "Temple_Tomb_Slab_Sword_A",
+			"piece": "tomb_slab_sword_a",
+			"what": "upright stone tomb slab with a carved sword/cross relief on a plinth",
+			"culture": "general"
+		},
+		"33": {
+			"name": "Temple_Tomb_Slab_Sword_B",
+			"piece": "tomb_slab_sword_b",
+			"what": "upright stone tomb slab with a carved sword/cross relief on a plinth",
+			"culture": "general"
+		},
+		"34": {
+			"name": "Temple_Tomb_Slab_Sword_C",
+			"piece": "tomb_slab_sword_c",
+			"what": "upright stone tomb slab with a carved sword/cross relief on a plinth",
+			"culture": "general"
+		},
+		"35": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Wall_Niche_Skull",
+			"piece": "wall_niche_skull",
+			"what": "stone wall block with an arched niche holding a skull",
+			"culture": "general"
+		},
+		"36": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Banner_Rail_Triple",
+			"piece": "banner_rail_triple",
+			"what": "stone rail with three tattered hanging banners (two grey-green, one dark red with emblem) fused as one 0.41 wide piece; split into banner pieces",
+			"culture": "general"
+		},
+		"37": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Pillar_Frame",
+			"piece": "pillar_frame",
+			"what": "small open stone frame with slim pillars and a lintel, like a gate or rack",
+			"culture": "general"
+		},
+		"38": {
+			"name": "Temple_Tomb_Slab_Dwarf_Relief_B",
+			"piece": "tomb_slab_dwarf_relief_b",
+			"what": "upright coffin-shaped stone slab with a bearded figure carved in relief",
+			"culture": "general"
+		},
+		"39": {
+			"name": "Temple_Tomb_Slab_Sword_D",
+			"piece": "tomb_slab_sword_d",
+			"what": "upright stone tomb slab with a carved sword/cross relief on a plinth",
+			"culture": "general"
+		},
+		"41": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Coffin_And_Lid",
+			"piece": "coffin_and_lid",
+			"what": "open stone coffin holding a carved skeleton lying beside its lid with a cross relief, one fused item",
+			"culture": "general"
+		},
+		"42": {
+			"name": "Temple_Stone_Altar",
+			"piece": "stone_altar",
+			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base",
+			"culture": "general"
+		},
+		"43": {
+			"name": "Temple_Wooden_Chair",
+			"piece": "wooden_chair",
+			"what": "small carved wooden armchair, high-backed and worn",
+			"culture": "mannish"
+		},
+		"44": {
+			"name": "Temple_Bookshelf_Cabinet",
+			"piece": "bookshelf_cabinet",
+			"what": "wooden shelf cabinet filled with books and bottles, carved top",
+			"culture": "mannish"
+		},
+		"45": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Desk_Candle_Jar",
+			"piece": "desk_candle_jar",
+			"what": "low wooden desk with melted wax and a candle on a paper sheet, with a wooden jar or barrel beside it, fused",
+			"culture": "mannish"
+		},
+		"46": {
+			"name": "Temple_Ivy_Hanging_A",
+			"piece": "ivy_hanging_a",
+			"what": "hanging ivy clump with long trailing strands",
+			"culture": "general",
+			"hangs": true
+		},
+		"47": {
+			"name": "Temple_Ivy_Hanging_B",
+			"piece": "ivy_hanging_b",
+			"what": "hanging ivy clump with long trailing strands",
+			"culture": "general",
+			"hangs": true
+		},
+		"48": {
+			"name": "Temple_Ivy_Hanging_C",
+			"piece": "ivy_hanging_c",
+			"what": "hanging ivy clump with long trailing strands",
+			"culture": "general",
+			"hangs": true
+		},
+		"49": {
+			"name": "Temple_Ivy_Hanging_D",
+			"piece": "ivy_hanging_d",
+			"what": "hanging ivy clump with long trailing strands",
+			"culture": "general",
+			"hangs": true
+		},
+		"50": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Jungle_Plant_A",
+			"piece": "jungle_plant_a",
+			"what": "broad-leafed fern or jungle plant, rosette",
+			"culture": "general"
+		},
+		"51": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Temple_Jungle_Plant_B",
+			"piece": "jungle_plant_b",
+			"what": "broad-leafed fern or jungle plant, rosette",
+			"culture": "general"
+		},
+		"52": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Temple_Jungle_Plant_C",
+			"piece": "jungle_plant_c",
+			"what": "broad-leafed fern or jungle plant, rosette",
+			"culture": "general"
+		},
+		"53": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 
+			"name": "Temple_Jungle_Plant_D",
+			"piece": "jungle_plant_d",
+			"what": "broad-leafed fern or jungle plant, with trailing ivy at the foot",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"altar": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						42,
+						30
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"apothecary_shelf": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						44
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"candle_stand": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						10,
+						16
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"chair": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						43
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"column": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						1,
+						2,
+						4,
+						5,
+						6
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"pot": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						17,
+						18,
+						19,
+						20,
+						24
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"sarcophagus": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						31,
+						32,
+						33,
+						34,
+						38,
+						39
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"scroll_rack": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						44
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"urn": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						22,
+						24
+					]
+				}
+			],
+			"why": "the Forgotten Temple kit"
+		},
+		"ruins": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						7
+					],
+					"widest": 1.2
+				},
+				{
+					"index": 2,
+					"items": [
+						8
+					],
+					"widest": 1.0
+				}
+			],
+			"why": "two broken column stumps"
+		},
+		"vine": {
+			"pieces": [
+				{
+					"items": [
+						46,
+						47,
+						48,
+						49
+					],
+					"height": 1.4,
+					"hang": 1.9,
+					"widest": 1.1
+				}
+			],
+			"why": "the Forgotten Temple kit's four clumps of hanging ivy in place of the built strands, hung against the wall (`hang`: the height of their tops, docs/meshy-kits.md \"Hung at a wall\")"
+		},
+		"graves": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						13
+					]
+				}
+			],
+			"why": "the arched stele in its heap of fallen stones as the middle stone of some graves (no cross on it)"
+		}
+	}
+}

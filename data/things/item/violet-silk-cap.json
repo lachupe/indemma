@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft round cloth cap, side view, plain background. Patchwork of small wedge-shaped silk panels in dull violet, muted rose, faded ochre and sage green, with violet the main colour. Low faint sheen on the silk. Two thin cords hang from the sides as chin ties. Lightly used.",
+   "category": "clothing",
+   "colours": [
+    "dull violet",
+    "muted rose",
+    "faded ochre",
+    "sage green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "violet silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "violet"
+    ],
+    "names": [
+     "a violet silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A soft, close-fitting round cap sewn from many small wedge-shaped silk pieces in several colours, with violet the main one. The silk has a faint sheen. Two thin strings hang from the sides to tie under the chin.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "235ab64c4b02",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says the cap is made of many coloured silk pieces and has two thin strings. The name makes violet the main colour, and the age is seasoned."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet silk cap"
+ }
+}

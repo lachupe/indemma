@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A silver forearm bracer standing upright, side view, plain background. An open cuff of sturdy dull silver, its surface moulded into flowing wavy ridges like water currents, smooth rounded edges. Muted grey silver, no gems.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its maker is not named; the flowing style could be elven."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "Even though it is made of silver, it seems constructed sturdily. The metal has been moulded into a flowing, almost wave-like shape, reminiscent of underwater currents or wind.",
+    "key": "silver bracer",
+    "keywords": [
+     "bracer",
+     "silver"
+    ],
+    "names": [
+     "a silver bracer"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A light forearm bracer of sturdy silver, open-backed so it can be slipped over the wrist. Its surface is moulded into flowing, wave-like ridges, like water currents or wind. The silver is dulled by age, with the ridges catching what light there is.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3c6275ca9ba6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "moulded into a flowing, almost wave-like shape, reminiscent of underwater currents or wind",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text gives silver moulded into flowing wave-like shapes. Its weight of a few ounces makes it an ornamental cuff rather than plate armour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-bracer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver bracer"
+ }
+}

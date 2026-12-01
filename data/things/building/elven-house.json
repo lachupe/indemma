@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A two-storey elven house of white stone and pale wood under steep grey slate with upswept gables and a dormer, ivy on its walls, a pointed double door under a carved porch.",
+   "category": "building",
+   "condition": "new",
+   "culture": "elven",
+   "fit": "new",
+   "look": "Cobblestone Street (110560, the Grey Havens): \"a small elven village\"; The Wavecrest Tavern (110566), \"This public house serves both villagers ... and travellers\".",
+   "placement": "An elven place's house drawn where it stands (tools/house_waves.py ELVEN_VARIANTS, house_models.py Elven_House): 110566 and 119764 by the room's hash.",
+   "tool": "Meshy image-to-3D meshy-t2.5 (30,000) + N1, 2026-11-30, 15 credits",
+   "when": "2026-11-30"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:elven-house",
+ "jobs": [
+  {
+   "at": "2026-11-30 17:12",
+   "credits": 15,
+   "job": "elven-house-t25-30k",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22d40-6222-73e2-a442-3ac706152ffa",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Cities Icons session, on Blender stills of all sides (storage cities-icons/elven/t25h) and the opened door; the user asked for it",
+   "bytes": 6436556,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-houses/Elven_House.glb",
+    "pack": "props",
+    "also": [
+     {
+      "asset": "assets/town/meshy-elven/Elven_House.glb",
+      "pack": "town",
+      "why": "the whole model, its door shut (tools/house_models.py's stood file, no leaf cut): an elven street's row house (bake/side_houses.py PICKS elven; 110560 Cobblestone Street S, the user's no-model room)"
+     }
+    ]
+   },
+   "job": "elven-house-t25-30k",
+   "md5": "86a3a557a288b3779c39378c509e4855",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "FIX.734: the user, 2026-11-30 (\"Yes, both\"): meshy-t2.5 at 30,000 (24,216 triangles), N1 texture, from the kept 580 px picture. Clean on every side; its unseen back and right side are plain stone walls. Stood 8.8 m long for a 1.37 m door."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

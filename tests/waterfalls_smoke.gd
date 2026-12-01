@@ -1,0 +1,307 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+# The waterfalls (src/runtime/world/waterfalls.gd, TODO Y.15): a falling sheet and a little spray where a room's overlay gives
+# it a `waterfall` (data/overlays/readings_water.json, tools/readings_water.py) and the drawn ground drops at least
+# MIN_DROP there; facing from the top to the foot, none elsewhere, culled and held small.
+#
+#   ./run.sh --headless --script tests/waterfalls_smoke.gd
+#   ./run.sh --headless --script tests/waterfalls_smoke.gd -- --map=$(tools/store_paths.py map) [--census]
+#
+# First a made-up map, its drops made by rooms a storey apart (Grid.LEVEL_HEIGHT): a river room over the next one east
+# (no side named: the drop picks it), a river running level (no drop: none), a field over a field (no water: none), a
+# top and its foot both read (one fall), a room read as the top whose ground is the lower (none), a fall down a down
+# exit at a named side, and an ordinary room. The falls stand where they should, face the foot, are as tall as the
+# drop, narrower than the side, with wandering edges; one shared material of the waterfall shader; spray small and cut
+# off with distance; nothing in the whole-map view; Discovery mode drops a fall to a room not entered. With a map: the
+# explorer stands at a few of the readings' waterfalls; every fall drawn is a listed room's, over a drop of MIN_DROP or
+# more. --census visits every listed room's window and prints how many falls were drawn and why the rest were not
+# (slow: a window for each place).
+
+const MapSource = preload("res://tests/map_source.gd")
+const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
+const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+
+## How far the made-up map's lower rooms stand under their neighbours, in units.
+const DROP: float = 4.0
+
+var failed: bool = false
+var app: Node3D
+
+func _initialize() -> void: call_deferred("run")
+
+func frames(count: int) -> void:
+	for frame: int in range(count):
+		await process_frame
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
+	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": built})
+
+func fall_entry(side: String = "", partner: String = "across", role: String = "") -> Dictionary:
+	return {"waterfall": {"side": side, "partner": partner, "role": role, "basis": "test", "origin": "reading", "evidence": "test"}}
+
+## 1 a river room DROP over 2 to the east; 3 and 4 a river running level; 5 a field DROP over 6, a field; 8 DROP over
+## 7 (both read: 8 the top, its east side, 7 the foot, its west side); 9 read as the top, DROP under 10; 11 over
+## 12 by its down exit, a storey under it, the fall at 11's south side; 13 an ordinary river room east of 4. The world
+## draws one storey at a time (MapWindow.window_rooms()), so 12 is not built and 11's fall hangs a storey down into it
+## (wire what's read, package 5; the user, 2026-10-04: "the sheet hangs into the storey that isn't drawn").
+func made_up() -> Array:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "WATER", {"east": "2"})
+	add_room(map, "2", Vector3i(1, 0, 0), "WATER", {"west": "1"})
+	add_room(map, "3", Vector3i(0, 2, 0), "WATER", {"east": "4"})
+	add_room(map, "4", Vector3i(1, 2, 0), "WATER", {"west": "3", "east": "13"})
+	add_room(map, "13", Vector3i(2, 2, 0), "WATER", {"west": "4"})
+	add_room(map, "5", Vector3i(0, 4, 0), "FIELD", {"east": "6"})
+	add_room(map, "6", Vector3i(1, 4, 0), "FIELD", {"west": "5"})
+	add_room(map, "8", Vector3i(3, 0, 0), "WATER", {"east": "7"})
+	add_room(map, "7", Vector3i(4, 0, 0), "SHALLOW", {"west": "8"})
+	add_room(map, "9", Vector3i(0, 6, 0), "WATER", {"east": "10"})
+	add_room(map, "10", Vector3i(1, 6, 0), "WATER", {"west": "9"})
+	add_room(map, "11", Vector3i(3, 4, 0), "WATER", {"down": "12"})
+	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
+	var overlay := MapOverlay.new()
+	# The drops: since step 2b nothing of the world is raised (no hand `elevation`, no solver), the land is the height; a
+	# made-up land stands 2 DROP higher at the cells of the upper rooms (1, 5, 8, 10), a base well above the sea elsewhere (the
+	# land is read bilinear between the cells' middles, so it ramps over the whole cell and the fall's line, a little either side
+	# of the side, sees about half the step: DROP).
+	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
+	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return 3.0 + (2.0 * DROP if Vector2i(x, y) in upper else 0.0))
+	overlay.set_room_entry("1", fall_entry())
+	overlay.set_room_entry("3", fall_entry())
+	overlay.set_room_entry("5", fall_entry())
+	overlay.set_room_entry("8", fall_entry("east", "across", "top"))
+	overlay.set_room_entry("7", fall_entry("west", "across", "foot"))
+	overlay.set_room_entry("9", fall_entry("east", "across", "top"))
+	overlay.set_room_entry("11", fall_entry("south", "down", "top"))
+	return [map, overlay]
+
+func run() -> void:
+	await synthetic()
+	var map_path: String = ""
+	var census: bool = false
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
+		if argument == "--census": census = true
+	if not map_path.is_empty():
+		await real_map(map_path, census)
+	print("Waterfalls smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func synthetic() -> void:
+	# The schema takes what the tool writes and refuses what it never would.
+	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
+		"The schema takes a waterfall on no side")
+	check(not OverlaySchema.valid_value("waterfall", {"side": "", "partner": "down"}), "but not a fall between storeys with no side")
+	check(not OverlaySchema.valid_value("waterfall", {"side": "up", "partner": "across"}), "nor a side that is no compass side")
+	check(WaterCrash.PUFFS_MOST <= 10 and Waterfalls.MOST_SPRAYS <= 8 and Waterfalls.MOST_FALLS <= 16, "The spray and the falls are held small")
+	var made: Array = made_up()
+	var map: MapCatalogue = made[0]
+	var overlay: MapOverlay = made[1]
+	check(Waterfalls.entries_of(map, overlay).size() == 7, "Seven rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var falls: Node = window.waterfalls
+	print("Desired: %s; falls %d; skipped %s" % [str(window.desired), falls.falls.size(), str(falls.skipped)])
+	for fall: Dictionary in falls.falls:
+		print("  fall %s -> %s side %d drop %.2f width %.2f rooms %s" % [fall["top"], fall["foot"], fall["side"], fall["drop"], fall["width"], str(fall["rooms"])])
+	check(window.desired.size() == 12, "The window holds the twelve rooms of the storey: %d" % window.desired.size())
+	check(falls.falls.size() == 3, "Three falls: 1 over 2, 8 over 7 once, 11 into the storey under it: %d" % falls.falls.size())
+	var first: Array[Dictionary] = falls.falls_of("1")
+	check(first.size() == 1, "Room 1 has its fall")
+	if first.size() == 1:
+		var fall: Dictionary = first[0]
+		check(fall["top"] == "1" and fall["foot"] == "2" and int(fall["side"]) == 2, "1 over 2, at 1's east side")
+		check((fall["out"] as Vector3).dot(Vector3.RIGHT) > 0.99, "facing east, from the top to the foot")
+		var heights: Array[String] = []
+		for point: Vector3 in fall["profile"]:
+			heights.append("%.2f" % point.y)
+		print("  its profile: %s" % ", ".join(heights))
+		# The made-up land ramps over the whole cell, so past RUN the foot's ground still falls steeply: the line follows it
+		# down to the cell's middle, where it levels (Waterfalls.foot_beyond(), the user 2026-10-25 at 16477).
+		check(float(fall["drop"]) > DROP and float(fall["drop"]) <= 2.0 * DROP + 0.3,
+			"as tall as the drawn ground drops along its line, most of the rooms' step: %.2f" % float(fall["drop"]))
+		check(float(fall["width"]) < Grid.SIZE * 0.85, "narrower than the side: %.2f" % float(fall["width"]))
+		var lip: Vector3 = fall["lip"]
+		var side_x: float = window.center("1").x + Grid.SIZE * 0.5
+		check(absf(lip.x - (side_x - Waterfalls.RUN)) < 0.01 and absf(lip.z - window.center("1").z) < 0.01,
+			"its line from RUN inside the top, across the middle of the side: %s" % lip)
+		var profile: PackedVector3Array = fall["profile"]
+		var foot_x: float = profile[profile.size() - 1].x
+		check(profile.size() > Waterfalls.ROWS + 1 and foot_x > side_x + Waterfalls.RUN + 0.01
+			and foot_x <= side_x + Grid.SIZE * 0.5 + 0.7 and profile[profile.size() - 1].y < profile[Waterfalls.ROWS].y - 1.0,
+			"past RUN inside the foot, along the drawn ground down to where it levels: %.2f past the side" % (foot_x - side_x))
+		var node: Node3D = fall["node"]
+		var sheet: MeshInstance3D = node.get_node_or_null("Sheet") as MeshInstance3D
+		var spray: MeshInstance3D = node.get_node_or_null("Spray") as MeshInstance3D
+		check(sheet != null and spray != null, "a sheet and a spray")
+		if sheet != null:
+			check(sheet.visibility_range_end > 0.0 and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "The sheet is cut off with distance and casts no shadow")
+			var material: ShaderMaterial = sheet.material_override as ShaderMaterial
+			check(material != null and material.shader == Waterfalls.SHADER and material == MaterialLibrary.shaded(Waterfalls.SHADER),
+				"drawn in the one shared material of the waterfall shader")
+			if material != null:
+				var code: String = material.shader.code
+				var hash_code: String = (load("res://src/runtime/world/shaders/hash_noise.gdshaderinc") as ShaderInclude).code
+				check(not hash_code.contains("sin(") and not code.contains("sin("), "hashed on whole numbers, not by a sine")
+			var arrays: Array = (sheet.mesh as ArrayMesh).surface_get_arrays(0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var highest: float = -INF
+			var lowest: float = INF
+			for point: Vector3 in points:
+				highest = maxf(highest, point.y)
+				lowest = minf(lowest, point.y)
+			check(absf(highest - lip.y - Waterfalls.LIFT) < 0.2 and absf(lowest - (lip.y - float(fall["drop"]) + Waterfalls.LIFT)) < 0.2,
+				"lying just over the ground from the lip to the foot: %.2f to %.2f" % [highest, lowest])
+			# The left edge, row by row: off the straight line from its first point to its last.
+			var columns: int = Waterfalls.COLUMNS + 1
+			var edge_first: Vector3 = points[0]
+			var edge_last: Vector3 = points[Waterfalls.ROWS * columns]
+			var off_line: float = 0.0
+			for row: int in range(1, Waterfalls.ROWS):
+				var point: Vector3 = points[row * columns]
+				var t: float = float(row) / Waterfalls.ROWS
+				off_line = maxf(off_line, point.distance_to(edge_first.lerp(edge_last, t)))
+			check(off_line > 0.05, "Its edge wanders, no straight line: %.2f" % off_line)
+		if spray != null:
+			# The crash (WaterCrash): one mesh of the crash shader, a few pieces, cut off with distance, at the foot out from the lip.
+			var bounds: AABB = spray.mesh.get_aabb() if spray.mesh != null else AABB()
+			check(spray.mesh != null and spray.visibility_range_end > 0.0 and (spray.material_override as ShaderMaterial).shader == Waterfalls.CRASH_SHADER,
+				"The crash is one mesh of the crash shader, cut off with distance")
+			check(bounds.get_center().x > (fall["lip"] as Vector3).x and bounds.get_center().y < (fall["lip"] as Vector3).y - 1.0,
+				"at the foot, out from the lip: %s" % bounds)
+	check(falls.falls_of("3").is_empty() and str(falls.skipped.get("3", "")).contains("MIN_DROP"), "A river running level has none: %s" % falls.skipped.get("3", ""))
+	check(falls.falls_of("5").is_empty() and str(falls.skipped.get("5", "")).contains("no stream's channel"),
+		"A field over a field with no stream's channel drawn has none: %s" % falls.skipped.get("5", ""))
+	check(falls.falls_of("9").is_empty() and falls.skipped.get("9", "") == "the ground rises where the words say it falls",
+		"A top whose ground is the lower has none: %s" % falls.skipped.get("9", ""))
+	var shared: Array[Dictionary] = falls.falls_of("8")
+	check(shared.size() == 1 and falls.falls_of("7") == shared and (shared[0]["rooms"] as Array).size() == 2
+		and shared[0]["top"] == "8" and shared[0]["foot"] == "7", "A top and its foot both read: one fall")
+	var hung: Array[Dictionary] = falls.falls_of("11")
+	check(hung.size() == 1, "A fall down to a storey not drawn hangs into it: %s" % falls.skipped.get("11", ""))
+	if hung.size() == 1:
+		var fall: Dictionary = hung[0]
+		check(fall["top"] == "11" and fall["foot"] == "12" and int(fall["side"]) == 3 and bool(fall["hanging"]) and bool(fall["foot_unseen"]),
+			"11 over 12, at 11's south side, its foot in the storey not drawn")
+		check(absf(float(fall["drop"]) - Grid.LEVEL_HEIGHT) < 0.3, "a storey down: %.2f" % float(fall["drop"]))
+		check((fall["node"] as Node3D).get_node_or_null("Spray") == null and (fall["node"] as Node3D).get_node_or_null("Sheet") != null,
+			"a sheet, and no spray where its foot is not drawn")
+	for id: String in ["4", "13", "2", "6", "10", "12"]:
+		check(falls.falls_of(id).is_empty() or id in ["2", "12"], "Room %s has no fall of its own" % id)
+	var children: int = 0
+	for child: Node in falls.get_children():
+		if not child.is_queued_for_deletion():
+			children += 1
+	check(children == falls.falls.size(), "A node for each fall, and no more: %d" % children)
+	# Built again with nothing changed, each fall keeps its node; a step that keeps the waterfall rooms is no change.
+	var nodes_before: Array = falls.falls.map(func(fall: Dictionary) -> Node: return fall["node"])
+	falls.rebuild()
+	var nodes_after: Array = falls.falls.map(func(fall: Dictionary) -> Node: return fall["node"])
+	check(nodes_after == nodes_before and nodes_after.all(func(node: Node) -> bool: return not node.is_queued_for_deletion()),
+		"A fall measured as it was keeps its node")
+	check(falls.measured_count == 0, "Built again with the same views, no room is measured afresh: %d" % falls.measured_count)
+	check(not falls.stale(window), "Nothing changed: not stale")
+	# Discovery mode: the fall to a room not entered goes.
+	var knowledge := ProfileKnowledge.new()
+	knowledge.persist = false
+	for id: String in ["1", "3", "5", "7", "8", "9", "10", "11", "12"]:
+		knowledge.record_visit(map, id, "live")
+	map.discovery.configure(map, knowledge.data, true)
+	await frames(3)
+	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
+	map.discovery.configure(map, knowledge.data, false)
+	await frames(3)
+	check(falls.falls.size() == 3, "The mode off draws it again")
+	window.details_shown = false
+	await frames(2)
+	check(not falls.visible, "Hidden in the whole-map view")
+	knowledge.free()
+	window.queue_free()
+	await frames(2)
+
+func real_map(map_path: String, census: bool) -> void:
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	current_scene = app
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+		return
+	var catalogue: MapCatalogue = app.catalogue
+	check(catalogue != null, "The explorer loaded the map")
+	if catalogue == null:
+		return
+	var entries: Dictionary[String, Dictionary] = Waterfalls.entries_of(catalogue, app.overlay)
+	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_WATER_LAYER))
+	var listed: int = 0
+	if layer is Dictionary:
+		for entry: Variant in (layer["rooms"] as Dictionary).values():
+			if entry is Dictionary and (entry as Dictionary).has("waterfall"):
+				listed += 1
+	print("Waterfall entries in the map: %d of the %d readings_water.json lists" % [entries.size(), listed])
+	check(listed > 100 and entries.size() >= listed * 0.9, "Nearly every listed waterfall is on the map")
+	var ids: Array = entries.keys()
+	ids.sort()
+	var visit: Array = ids
+	if not census:
+		# A few: the readings' tops and feet of named falls, and the first listed.
+		visit = []
+		for id: String in ids:
+			var name: String = str(catalogue.rooms[id].get("name", ""))
+			if name.contains("Falls") or name.contains("Waterfall"):
+				visit.append(id)
+			if visit.size() >= 4:
+				break
+	var drawn: Dictionary[String, Dictionary] = {}
+	var reasons: Dictionary[String, int] = {}
+	var seen: Dictionary[String, bool] = {}
+	var drops: Array[float] = []
+	var pairs: Dictionary[String, bool] = {}
+	for id: String in visit:
+		if seen.has(id):
+			continue
+		app.navigator.request_room(id, true)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == id, 60.0)
+		await frames(3)
+		var falls: Node = app.window.waterfalls
+		for fall: Dictionary in falls.falls:
+			pairs["%s|%s" % [fall["top"], fall["foot"]]] = true
+			check(float(fall["drop"]) >= Waterfalls.MIN_DROP, "Every fall is over a drop of MIN_DROP or more")
+			for room: String in fall["rooms"]:
+				check(entries.has(room), "Every fall drawn is a listed room's")
+				if not drawn.has(room):
+					drops.append(float(fall["drop"]))
+				drawn[room] = fall
+				seen[room] = true
+		for room: String in falls.skipped:
+			if not seen.has(room):
+				seen[room] = true
+				var why: String = str(falls.skipped[room])
+				if why.begins_with("a drop of"):
+					why = "a drop under MIN_DROP"
+				reasons[why] = int(reasons.get(why, 0)) + 1
+		for fall: Dictionary in falls.falls:
+			var profile: PackedVector3Array = fall["profile"]
+			var steepest: float = 0.0
+			for k: int in range(1, profile.size()):
+				var run: float = Vector2(profile[k].x - profile[k - 1].x, profile[k].z - profile[k - 1].z).length()
+				steepest = maxf(steepest, (profile[k - 1].y - profile[k].y) / maxf(run, 0.001))
+			print("  fall %s (%s) -> %s: drop %.2f, steepest %.2f, width %.2f%s" % [fall["top"], catalogue.rooms[str(fall["top"])].get("name", ""),
+				fall["foot"], fall["drop"], steepest, fall["width"], " hanging" if bool(fall.get("hanging", false)) else ""])
+		var here: Array = falls.falls_of(id)
+		print("At %s (%s): %d falls in the window%s" % [id, catalogue.rooms[id].get("name", ""), falls.falls.size(),
+			"" if not here.is_empty() else ", none of its own: " + str(falls.skipped.get(id, "not in the window"))])
+	print("Rooms with a fall drawn: %d of %d visited (%d falls); not drawn: %s" % [drawn.size(), seen.size(), pairs.size(), str(reasons)])
+	drops.sort()
+	if not drops.is_empty():
+		print("Drops: least %.2f, median %.2f, most %.2f" % [drops[0], drops[drops.size() / 2], drops[drops.size() - 1]])
+	check(not drawn.is_empty(), "At least one of the readings' waterfalls is drawn")

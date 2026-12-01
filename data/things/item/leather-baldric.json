@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long brown leather baldric strap, laid flat on a plain background. It has a dark iron adjusting buckle near the middle and one round dark iron ring at each end for holding a sword. Plain stitched leather, simple and functional.",
+   "category": "container",
+   "colours": [
+    "brown leather",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This special type of harness is made entirely of leather except for the metal buckle that is used to adjust for the height of the wearer, and two metal rungs at each end of the baldric. The baldric is meant solely as a holder of long bladed weapons, such as two-handed swords rather than a protecter like a normal sheath. The baldric is worn on the back and uses the rungs as holders for the sword.",
+    "flags": [
+     "for slashing/stabbing weapons"
+    ],
+    "identify": "sheath for stabbing and slashing weapons",
+    "key": "leather baldric",
+    "keywords": [
+     "baldric"
+    ],
+    "names": [
+     "a leather baldric"
+    ],
+    "now": {},
+    "type": "Sheath",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A leather harness strap worn diagonally across the back to carry a long sword such as a two-handed sword. A metal buckle adjusts it for the wearer's height. Two metal rings, one at each end, hold the blade.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1444dab0e1c4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made entirely of leather except for the metal buckle",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a back harness with a buckle and two rings, used to hold long blades, and no kit covers it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-baldric",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather baldric"
+ }
+}

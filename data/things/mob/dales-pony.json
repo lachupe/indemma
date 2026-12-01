@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "pony",
+   "basis": "stated",
+   "brief": "A small stocky muscular pony, dark bay brown coat, thick black mane and tail, feathered lower legs, broad large hooves, deep chest, short strong neck, bright alert eyes, no saddle, side view, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "gallop",
+    "attack_kick",
+    "rear"
+   ],
+   "colours": [
+    "dark bay brown",
+    "near-black mane",
+    "smoky black",
+    "pale horn hooves"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Coat colour is not given; dark bay follows the real breed."
+   ],
+   "fit": "new",
+   "height_m": 1.35,
+   "input": {
+    "key": "dales-pony",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "magic",
+      "physical"
+     ],
+     "description": "At first glance, this animal appears to be exceptionally strong, muscular and spirited. Further examination reveals\nthat its hoofs are broad and large and its eyes are bright and alert. This courageous, intelligent and kind animal runs\nclean, straight and true - an exceptional mount but for its diminutive size.",
+     "kind": "multipede",
+     "level": "7",
+     "sex": "male"
+    },
+    "names": [
+     "a dales-pony"
+    ],
+    "now": {
+     "archetype": "pony",
+     "how": "name",
+     "model": "quaternius/animals/Donkey.gltf"
+    },
+    "race": "horse",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A small, stocky, heavily muscled pony with a deep chest, a thick neck, a full mane and tail, feathered fetlocks and broad, large hooves. Its coat is dark bay to near black, and its eyes are bright and alert. It carries itself spirited and straight, a strong little mount.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c1378c938b4f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this animal appears to be exceptionally strong, muscular and spirited",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description stresses strength, broad hooves and small size. The donkey model the client uses has the wrong ears and proportions for a true pony."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dales-pony",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dales-pony"
+ }
+}

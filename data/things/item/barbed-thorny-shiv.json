@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A short stabbing knife made from one large hard thorn, laid flat, side view, plain background. Dark grey-brown woody spike tapering to a needle point, covered in small sharp barbs. The thick end is wrapped in dark leather as a grip. Natural rough surface.",
+   "category": "weapon",
+   "colours": [
+    "dark grey-brown",
+    "dull brown",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "other",
+   "doubts": [
+    "There is no description, so the whole shape is inferred from the name."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "damage": 8.0,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Eff vs spell/spirit"
+    ],
+    "key": "barbed thorny shiv",
+    "keywords": [],
+    "names": [
+     "barbed thorny shiv"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 30
+   },
+   "kit": "dagger",
+   "look": "A short stabbing shiv made from one hard, woody thorn, tapering to a needle point and covered in small barbs. The thick end is wrapped in leather for a grip. It is dark and natural, unworked except for the wrap.",
+   "material": [
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7067dd46d7e9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "barbed thorny shiv",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text; the name and its kinship with the barbed thorny spear suggest a short weapon made from a single thorn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:barbed-thorny-shiv",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "barbed thorny shiv"
+ }
+}

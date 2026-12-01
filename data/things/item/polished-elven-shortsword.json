@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short straight sword with a slender leaf-shaped double-edged blade of polished pale steel, a fine line of small engraved angular letters down the blade, a narrow plain crossguard, a dark brown leather grip and a small rounded dull silver pommel. Laid flat, side view, on a plain background.",
+   "category": "weapon",
+   "colours": [
+    "polished pale steel",
+    "dark brown leather",
+    "dull silver"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The text does not describe the hilt; it follows the client's elven style."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.0,
+    "description": "The runes on this well-polished shortsword are very ancient and definitely elven-made, but so arcane and old that you cannot decipher anything.",
+    "flags": [
+     "Glow",
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Nosell",
+     "Eff vs orc/troll/spell"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "polished elven shortsword",
+    "keywords": [
+     "shortsword",
+     "Sting",
+     "elven",
+     "polished",
+     "pweapon"
+    ],
+    "names": [
+     "the polished Elven shortsword"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 88
+   },
+   "kit": "stab",
+   "look": "A short straight sword with a slender, leaf-shaped double-edged blade, highly polished, and a fine line of engraved runes along the blade. It has a simple narrow crossguard, a leather-wrapped grip and a small rounded pommel. It is old but flawless; its glow is left to the client's effects.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "74402b912362",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "very ancient and definitely elven-made",
+   "shown": "at belt",
+   "size_m": [
+    0.55,
+    0.09,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The keyword Sting marks a famous ancient elven blade, so it gets its own slender elven model rather than the stab kit. The runes are engraved only, and the Glow flag is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:polished-elven-shortsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "polished elven shortsword"
+ }
+}

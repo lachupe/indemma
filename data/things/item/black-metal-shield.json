@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round metal shield, front view, upright, plain background. Slightly domed face of dull matte black metal, bound by a thick raised rim of deep dark red metal. In the centre, a large flat lidless eye in dull red enamel with a black slit pupil, slightly sinister. Leather arm straps at the back. Faint scratches, no glow.",
+   "category": "shield",
+   "colours": [
+    "matte black",
+    "deep dark red",
+    "dull blood red"
+   ],
+   "condition": "used",
+   "culture": "mordor",
+   "doubts": [
+    "The shield's outline is not given; round is assumed, and it could be a long or kite shape."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "parrying": "average",
+     "weight_words": "one stone and one pound"
+    },
+    "description": "A large shield made from an unfamiliar black metal alloy. It is reinforced by a metal rim of deepest red colour. In the centre of the shield a hideous red eye stares out at you.",
+    "flags": [
+     "Evil",
+     "Anti-good",
+     "Anti-neutral"
+    ],
+    "identify": "shield",
+    "key": "black metal shield",
+    "keywords": [
+     "shield",
+     "black",
+     "metal"
+    ],
+    "names": [
+     "a black metal shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 660
+   },
+   "kit": "shield",
+   "look": "A large round shield of a strange black alloy, its face slightly domed and bound by a thick rim of deep dark-red metal. A lidless eye is painted or enamelled in dull red on the centre of the face, staring outward. It is in flawless state but aged, its black face dull and its red rim darkened.",
+   "material": [
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee8497970450",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "In the centre of the shield a hideous red eye stares out at you",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.85,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names a red-rimmed black shield bearing a hideous red eye, the Eye of Sauron. Its Evil flag points to Mordor, so the stock shield needs this device. The eye stays flat paint and does not glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-metal-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black metal shield"
+ }
+}

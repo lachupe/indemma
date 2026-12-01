@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "pony",
+   "basis": "implied",
+   "brief": "A young mule-like foal, side view, full body, plain background. Small slight body, long ears, short dark mane, mouse-brown coat, pale grey muzzle, no harness. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "play_buck"
+   ],
+   "colours": [
+    "mouse brown",
+    "pale grey muzzle",
+    "dark mane"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "young hinny",
+    "names": [
+     "A young hinny"
+    ],
+    "now": {
+     "archetype": "pony",
+     "how": "name",
+     "model": "quaternius/animals/Donkey.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A young hinny is playing around."
+    ],
+    "side": "neutral"
+   },
+   "look": "A young hinny, a horse-donkey cross, smaller and slighter than an adult, with longish ears and a short mane. Scale the donkey down and give it a mouse-brown coat with a pale muzzle. It bounds about playfully.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "76a604eb9360",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young hinny is playing around.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The donkey body suits a hinny, scaled down for youth. The room line shows it playing, so it needs a playful clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-hinny",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young hinny"
+ }
+}

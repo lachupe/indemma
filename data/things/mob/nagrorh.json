@@ -1,0 +1,125 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "Gaunt withered undead figure, grey shrunken skin over bones, deep-set dark red eyes, long clawed fingers, tattered black and rust-brown rags, hunched menacing stance, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "cast"
+   ],
+   "colours": [
+    "corpse grey",
+    "black rag",
+    "rust brown",
+    "dark red"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "Nothing says what kind of creature it is; it may not be undead at all.",
+    "Its signature attacks are unknown, so a tripo remake is not yet justified."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "nagrorh",
+    "names": [
+     "Nagrorh"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "notable nagrorh",
+     "model": "standout7/horror/Vampire.fbx",
+     "notable": {
+      "archetype": "undead",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/horror/Vampire.fbx"
+      ],
+      "role": "notable",
+      "title": "Nagrorh"
+     },
+     "smob": true
+    },
+    "room": [
+     "Nagrorh the Abomination is looking at you with flaming red eyes."
+    ],
+    "zones": [
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A gaunt undead abomination with grey, withered skin drawn over the bones and deep-set dark red eyes (not glowing). It wears tattered black and rust-stained rags. Keep the hand-chosen undead body but strip its showy vampire cape and finery, making it more ragged and corpse-like.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "53ad882a0135",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Nagrorh the Abomination is looking at you with flaming red eyes.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Its room calls it an Abomination with red eyes. The hand-chosen undead notable stays, toned down to suit the client's look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nagrorh",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nagrorh"
+ }
+}

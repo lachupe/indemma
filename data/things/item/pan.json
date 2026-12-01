@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round shallow cast-iron frying pan with a straight solid iron handle, thick rim, flat base, sooty black surface, plain background, top and side view",
+   "category": "tool",
+   "colours": [
+    "black",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "metal"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "Made from cast-iron, it is quite obvious this pan will withstand high heat and provide quite a good cooking surface.",
+    "flags": [
+     "For cooking meat/bannocks/etc"
+    ],
+    "key": "pan",
+    "keywords": [
+     "pan"
+    ],
+    "names": [
+     "a pan"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, round, shallow frying pan of cast iron with a straight, solid handle cast in one piece. The rim is thick and the base flat. It is blackened from the fire.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b6c8d19ad5b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made from cast-iron",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.22,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of cast iron for cooking. It is camp gear that stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pan",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pan"
+ }
+}

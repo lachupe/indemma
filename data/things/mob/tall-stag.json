@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "stag",
+   "basis": "stated",
+   "brief": "A tall red deer stag, side view, full body, slender legs, large branching antlers, grey-brown coat with paler belly and rump, head slightly raised, low-poly, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "graze",
+    "run",
+    "attack_butt"
+   ],
+   "colours": [
+    "grey-brown",
+    "fawn",
+    "cream belly",
+    "bone antler"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.3,
+   "input": {
+    "key": "tall stag",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The stag is a graceful creature with slender legs and with large antlers on his head.",
+     "kind": "multipede",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "A tall stag",
+     "a tall stag"
+    ],
+    "now": {
+     "archetype": "stag",
+     "how": "name",
+     "model": "quaternius/animals/Stag.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A tall stag is here, grazing peacefully."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A tall, graceful red deer stag on slender legs, with a wide, many-tined spread of antlers. Coat is a warm grey-brown with a paler rump and belly. It grazes calmly with its head low and lifts it to watch.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5ffd4e9c7783",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0011",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a graceful creature with slender legs and with large antlers on his head",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text asks for a graceful stag with slender legs and large antlers, and the Quaternius Stag matched by name already shows exactly that."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-stag",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1642992,
+   "file": "Cervus_Red_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Cervus_Red_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/tall-stag",
+   "md5": "0dd608206dee7b11e03901c6853c403d",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on swift buck, large red deer"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/tall-stag-model",
+   "sha256": "653fa7ac9443d335551f6230dbe941cdc2298993debd8035a5a104ab5ae69d9e",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall stag"
+ }
+}

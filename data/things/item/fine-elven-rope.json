@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A neat coil of thin smooth grey rope, finely braided silky fibre with a faint soft sheen, wound in tight even loops and bound with a few wraps of the same rope at one side, lying flat, top view, plain light background, muted pale grey colours, low-poly game prop",
+   "category": "tool",
+   "colours": [
+    "silver grey",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Skilfully woven from a silky, grey fibre, this rope is slender yet strong, and amazingly light.",
+    "flags": [
+     "Helps with climbing",
+     "Anti-evil"
+    ],
+    "identify": "object",
+    "key": "fine elven rope",
+    "keywords": [
+     "rope"
+    ],
+    "names": [
+     "a fine elven rope"
+    ],
+    "now": {},
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A slender rope of silky grey fibre wound into a neat, tight coil and tied off with a few turns around itself. The strands are finely and evenly woven, thinner than a common hemp rope, with a soft sheen. It is plain, with no knots or fittings beyond the binding turns.",
+   "material": [
+    "fibre"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9581a5b91015",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Skilfully woven from a silky, grey fibre, this rope is slender",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.35,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a slender, silky grey woven rope, and its name marks it as elven work. No weapon kit applies, so it needs a simple coiled-rope prop hung at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-elven-rope",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine elven rope"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "prompt": "pr-1",
+ "place": "lhu-s-humble-home-16492168",
+ "space": "space:lhu-s-humble-home",
+ "bundle_hash": "0d9907017099",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A single tidy room of a small wooden house on a Bree street, home to an elven steward and hung with Elven tapestries. The door on the east side opens onto South Mason Road.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:11043845",
+   "name": "Lhu's Humble Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This single-room home is very small"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": []
+ },
+ "openings": [
+  {
+   "room": "mume:11043845",
+   "exit": "east",
+   "to": "South Mason Road",
+   "what": "the house door onto the street"
+  }
+ ],
+ "doubts": []
+}

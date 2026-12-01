@@ -1,0 +1,269 @@
+{
+	"_comment": "The Shire's hobbit-hole models (Meshy community, CC0 as marked on Meshy; data/asset-provenance.json meshy-community-hobbit-houses-2026-10-10), measured by tools/blender/hobbit_hole_measure.py for SmialModel: bounds in the file's units (+Y up, +Z its front) and its round door.",
+	"models": {
+		"hobbit_dome_hole": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Dome_Hole.glb",
+			"what": "a grassy dome over a green round door in a stone ring, a chimney, round bushes and a path",
+			"low": [
+				-1.0007,
+				0.0,
+				-0.8534
+			],
+			"high": [
+				1.0007,
+				1.2125,
+				0.8534
+			],
+			"door": {
+				"x": -0.02,
+				"middle": 0.355,
+				"width": 0.44,
+				"height": 0.43,
+				"front": 0.5621
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_stone_cottage": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb",
+			"what": "a low house of pale stone under a mossy turf roof, an orange round door between two round windows",
+			"low": [
+				-0.9827,
+				0.0,
+				-0.9983
+			],
+			"high": [
+				0.9827,
+				1.0601,
+				0.9983
+			],
+			"door": {
+				"x": 0.01,
+				"middle": 0.3,
+				"width": 0.46,
+				"height": 0.5,
+				"front": 0.7082
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_mossy_hole": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Mossy_Hole.glb",
+			"what": "a flowery turf hill with a green round door, a stone chimney and a low fence",
+			"low": [
+				-0.9977,
+				0.0,
+				-0.9982
+			],
+			"high": [
+				0.9977,
+				1.0245,
+				0.9982
+			],
+			"door": {
+				"x": -0.085,
+				"middle": 0.385,
+				"width": 0.35,
+				"height": 0.47,
+				"front": 0.2046
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_mossy_house": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Mossy_House.glb",
+			"what": "a round earthen house woven with roots under a mossy dome, an arched plank door",
+			"low": [
+				-0.9991,
+				0.0,
+				-0.9568
+			],
+			"high": [
+				0.9991,
+				1.471,
+				0.9568
+			],
+			"door": {
+				"x": 0.005,
+				"middle": 0.29,
+				"width": 0.31,
+				"height": 0.54,
+				"front": 0.7806
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_thatched_house": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Thatched_House.glb",
+			"what": "a round two-storey hobbit house under a dark thatch, a round plank door",
+			"low": [
+				-0.9993,
+				0.0,
+				-0.8807
+			],
+			"high": [
+				0.9993,
+				1.4989,
+				0.8807
+			],
+			"door": {
+				"x": -0.015,
+				"middle": 0.335,
+				"width": 0.35,
+				"height": 0.51,
+				"front": 0.5892
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_small_hole_a": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Small_Hole_A.glb",
+			"what": "a small round hobbit house under a grey thatch, a round door between round windows, a path",
+			"low": [
+				-0.9938,
+				0.0,
+				-0.9996
+			],
+			"high": [
+				0.9938,
+				0.9117,
+				0.9996
+			],
+			"door": {
+				"x": -0.045,
+				"middle": 0.265,
+				"width": 0.35,
+				"height": 0.37,
+				"front": 0.6875
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_small_hole_b": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Small_Hole_B.glb",
+			"what": "a round white-walled hobbit house under a mossy thatch, a round arch with a plank door",
+			"low": [
+				-0.9988,
+				0.0,
+				-0.9905
+			],
+			"high": [
+				0.9988,
+				1.2433,
+				0.9905
+			],
+			"door": {
+				"x": -0.085,
+				"middle": 0.28,
+				"width": 0.47,
+				"height": 0.5,
+				"front": 0.7521
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"hobbit_thatched_cottage": {
+			"path": "res://assets/town/meshy-shire/Hobbit_Thatched_Cottage.glb",
+			"what": "a small white hobbit cottage under a brown thatch with a chimney, a round door",
+			"low": [
+				-0.9985,
+				0.0,
+				-0.9837
+			],
+			"high": [
+				0.9985,
+				1.1229,
+				0.9837
+			],
+			"door": {
+				"x": 0.0,
+				"middle": 0.295,
+				"width": 0.24,
+				"height": 0.43,
+				"front": 0.7301
+			},
+			"retired": "2026-11-23: the new Hobbit_* houses stand in the pool; kept for a hand's `model`"
+		},
+		"new_hobbit_hole": {
+			"path": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"what": "a small turfed hobbit hole, a round olive door in a front of old stone and timber, one round window, a stubby chimney",
+			"low": [
+				-3.6,
+				0.0,
+				-2.77
+			],
+			"high": [
+				3.6,
+				3.43,
+				2.77
+			],
+			"door": {
+				"x": -0.08,
+				"middle": 1.03,
+				"width": 1.75,
+				"height": 1.9,
+				"front": 2.256
+			},
+			"pool_only": true
+		},
+		"new_hobbit_stone_cottage": {
+			"path": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"what": "a low hobbit house of pale stone under a mossy turf roof, a round orange door between two round windows",
+			"low": [
+				-4.725,
+				0.0,
+				-4.8
+			],
+			"high": [
+				4.725,
+				5.1,
+				4.8
+			],
+			"door": {
+				"x": 0.05,
+				"middle": 1.44,
+				"width": 2.21,
+				"height": 2.4,
+				"front": 3.3633
+			},
+			"pool_only": true
+		},
+		"new_hobbit_thatched_cottage": {
+			"path": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"what": "a small white hobbit cottage under a brown thatch with a chimney, a round door",
+			"low": [
+				-4.4,
+				0.0,
+				-4.335
+			],
+			"high": [
+				4.4,
+				4.95,
+				4.335
+			],
+			"door": {
+				"x": 0.0,
+				"middle": 1.295,
+				"width": 1.06,
+				"height": 1.89,
+				"front": 3.19
+			},
+			"pool_only": true
+		},
+		"new_hobbit_low_thatch": {
+			"path": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"what": "a small low round hobbit house under a grey thatch, a round door between round windows, a path",
+			"low": [
+				-4.375,
+				0.0,
+				-4.4
+			],
+			"high": [
+				4.375,
+				4.01,
+				4.4
+			],
+			"door": {
+				"x": -0.2,
+				"middle": 1.165,
+				"width": 1.54,
+				"height": 1.63,
+				"front": 3.0
+			},
+			"pool_only": true
+		}
+	}
+}

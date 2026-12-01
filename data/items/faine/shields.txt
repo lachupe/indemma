@@ -1,0 +1,52 @@
+                                    SHIELDS
+
+
+           Shield          Weight  PB  Other
+
+*Tower shield                1716  35  Magic
+*Ancient dwarven shield       880  31  Magic, Anti-evil, Saving Spell -10
+*Defiled dwarven shield       880  31  Magic, Anti-good, Anti-neutral, Saving Spell -10, Eff vs light
+*Smelly piece of worm hide    880  31  Magic, Saving Spell -10
+*Bejewelled shield            880  30  Magic, Saving Spell -10
+*Large metal wall shield     1452  30
+*Metal wall shield           1276  27
+*Sun-emblazoned shield       1276  27
+*Leaf-embossed shield         437  25  Magic
+*Gilded round shield          748  25
+*Large wooden wall shield    1190  25
+*Zaugurz shield              1276  25
+*Shield of Arthedain          704  24
+*Wooden wall shield          1100  23
+*Shield of Cardolan           704  22
+*Dark shield                  924  21  Magic, Anti-good
+*Large metal full shield      924  20
+*Reinforced oaken shield      564  20
+*Full metal shield            836  18
+*Blackened shield             704  16  Evil, Anti-good, Anti-neutral
+*Large wooden full shield     704  16
+*Isengard shield              602  15
+*Round shield of the Mark     605  15
+*Black metal shield           660  15  Evil, Anti-good, Anti-neutral
+*Full wooden shield           602  14
+*Large metal shield           547  13
+*Spiked shield                495  12
+*Metal shield                 437  11
+*Red-skull shield             457  11
+*Large wooden shield          388  10
+*Small metal shield           338  9
+*Wooden shield                292  8
+*Small wooden shield          242  6
+
+*The Black Buckler            242  15  Magic, Eff vs spell, Saving Spell -10, DB +5
+*Metal buckler                338  7
+*Wooden target shield         217  5
+*Small metal target shield    195  4
+*Spiked horsehide buckler     388  3   OB +3
+*Small wooden target shield   170  3
+
+
+---------
+
+  1 ounce = x2,75
+  1 pound = x44
+  1 stone = 14 pound

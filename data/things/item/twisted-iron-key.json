@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single iron key, laid flat, side view, plain background. Hand-forged from one piece of iron, with a ring bow and a straight shaft that has a half twist near the end, so the toothed bit is turned upside down. Small flat hammer dents and sharp filed corners, dark grey iron.",
+   "category": "other",
+   "colours": [
+    "dark iron grey",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "According to the small, flat dents and sharp corners in the blade, the key seems to be hammered and filed from a single piece of iron. The key has a strange twist at the end of the shaft, which leaves the blade upside down compared to the handle.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "twisted iron key",
+    "keywords": [
+     "key",
+     "twisted",
+     "iron"
+    ],
+    "names": [
+     "a twisted iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A key hammered and filed from a single piece of iron. The bit shows flat dents and sharp corners. Its shaft has a half twist near the end, so the bit faces upside down compared to the bow. The surface is a crude, dark forged finish.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e6c2e160386b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The key has a strange twist at the end of the shaft, which leaves the blade upside down compared to the handle",
+   "shown": "not shown",
+   "size_m": [
+    0.11,
+    0.035,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives the hammered-and-filed make and the twist in the shaft. A key stays in the pack, so it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:twisted-iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "twisted iron key"
+ }
+}

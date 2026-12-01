@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plate armour arm harness laid flat, side view, plain background. A rounded steel shoulder plate rivetted to a closed steel tube for the upper arm, an elbow of overlapping concentric steel rings, and a narrower steel forearm tube ending in small iron hooks. Dark green painted steel, worn through to grey steel at the edges, small dents, brown leather straps and lining, round rivets.",
+   "category": "armour",
+   "colours": [
+    "dark green",
+    "dull steel grey",
+    "brown leather"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text says steel and does not say why it is green: it could be paint, enamel or tarnish."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "twelve pounds"
+    },
+    "description": "These vambraces have been masterfully forged out of steel. The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm. The elbow section is made out of concentric telescoping bands that are fitted together to allow free movement without leaving a gap. The smaller metal tubes for the forearms have strong hooks to securely attach gauntlets.",
+    "identify": "metal plate mail armour",
+    "key": "green pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "green"
+    ],
+    "names": [
+     "a green pair of metal vambraces"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Metal plate mail armour",
+    "weight": 514
+   },
+   "kit": "",
+   "look": "Plate arm harness for one pair of arms: a rounded shoulder plate (pauldron) rivetted to a closed steel cylinder over the upper arm, an elbow of concentric telescoping bands, and a narrower steel tube for the forearm ending in stout hooks where a gauntlet hangs. The plates are dulled with a dark green finish over steel. Joins are rivetted and lined with leather. It is aged and scuffed, with the green rubbed through to grey steel at the edges and dents that are hard to mend.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f9b5248f84e3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.16,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text describes jointed steel plate from shoulder to wrist, which no weapon kit covers. The green is taken from the name and shown as a worn finish on steel."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green pair of metal vambraces"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small crooked dark metal key hanging from a thin frayed strip of dirty grey silk thread that looks like spider web, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "dirty grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The key's metal is not named; iron is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The small, crooked key hanging from a strip of silk seems light and easy to keep hidden when necessary. The silken thread is somewhat dirty and grey in colour, more reminiscent of a spider's webbing than a high quality cloth.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "small key in a strip of silk",
+    "keywords": [
+     "key",
+     "small",
+     "strip",
+     "silk"
+    ],
+    "names": [
+     "a small key in a strip of silk"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small crooked metal key hanging from a thin strip of dirty grey silk. The silk is frayed and web-like, more like spider silk than fine cloth.",
+   "material": [
+    "iron",
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "67aa4758950c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small, crooked key hanging from a strip of silk",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small crooked key on a dirty grey silk strip that looks like spider webbing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-key-in-a-strip-of-silk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small key in a strip of silk"
+ }
+}

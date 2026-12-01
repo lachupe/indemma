@@ -1,0 +1,106 @@
+{
+ "prompt": "pr-1",
+ "place": "tunnel-below-the-jagged-boulders-5861849",
+ "space": "space:tunnel-below-the-jagged-boulders",
+ "bundle_hash": "6d088ea5d2bc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden rock-shelter under leaning boulders in a bramble thicket off the Hill of Jagged Rocks, from which a murky tunnel runs west into a tall circular cavern inside the hill, littered with bones, and on south to a beast's stinking lair. From the lair a steep twisting passage climbs to a narrow ledge near the cavern's ceiling, which crosses the cavern north to a bat-haunted hidden cave; from there a crack in the floor gives an almost vertical climb back down to the cavern floor.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12941953",
+   "name": "Tunnel below the Jagged Boulders",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "formed between and under giant boulders"
+  },
+  {
+   "key": "mume:8508564",
+   "name": "High, Shady Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside the hill, the twisting tunnel"
+  },
+  {
+   "key": "mume:13767634",
+   "name": "Stinking Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ends in a small, stinking cave"
+  },
+  {
+   "key": "mume:6611129",
+   "name": "On a Rocky Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "near the cavern's ceiling"
+  },
+  {
+   "key": "mume:4529061",
+   "name": "Hidden Cave above the Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Surrounded by stalagmites, irregular rock formations"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13767634",
+   "exit": "up",
+   "to": "mume:6611129",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "transforms into a steep tunnel"
+  },
+  {
+   "from": "mume:4529061",
+   "exit": "down",
+   "to": "mume:8508564",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "the rocky cavern floor located below"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "twisting upwards through the darkness",
+   "near the cavern's ceiling",
+   "the rocky cavern floor located below",
+   "The way down from this cave is almost vertical"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12941953",
+   "exit": "east",
+   "to": "Hill of Jagged Rocks",
+   "what": "a small path between bushes out of a boulder shelter to the hill"
+  }
+ ],
+ "doubts": [
+  "The entrance says its murky tunnel 'leads deeper into the ground', so the High, Shady Cavern may lie somewhat lower than the boulder shelter; I kept both at level 0 because the east-west exit is not said to climb.",
+  "The ledge's bearing from the lair (north) is read from the text (the steep tunnel at the ledge's southern end, the ledge crossing the cavern that lies north of the lair), while MMapper's sheet draws the ledge east of the lair; a second look should check which the drawing follows.",
+  "The ledge and the hidden cave lie inside the High, Shady Cavern's own volume (the ledge crosses it near its ceiling, the cave looks down on its floor), so the drawing should put them up in that cavern rather than as separate chambers.",
+  "The one-way climb down from the Hidden Cave (CLIMB, no way back up) is written 'over' as an almost vertical climb; it could also be treated as a 'fall', since nobody climbs back that way.",
+  "The ledge is mapped as TUNNEL terrain although its text makes it an open ledge along a cavern wall over a sheer drop."
+ ]
+}

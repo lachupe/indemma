@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Sturdy middle-aged woman with a scowling, annoyed face, hair bound under a cream linen cap, full body, neutral A-pose, plain background. Long dun brown wool dress with rolled sleeves, a stained undyed linen apron, plain brown leather shoes. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "dun wool",
+    "undyed linen",
+    "faded brown",
+    "pale cream"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "Her people are not given; she is drawn as a plain mannish servant in all three zones."
+   ],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "housekeeper",
+    "names": [
+     "The Housekeeper"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The Housekeeper looks fed up with her job. She scowls at you unhappily."
+    ],
+    "zones": [
+     "Rivendell",
+     "the Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A sturdy woman of middle years with a scowling, fed-up face and her hair bound under a linen cap. She wears a long dun wool dress with rolled sleeves and a stained apron, with plain shoes. The Hunter model cannot show her.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "75c17e023f74",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room shows a woman sick of her job and scowling, and the current Hunter model is wrong for a female servant, so she needs a new plain model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:housekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "housekeeper"
+ }
+}

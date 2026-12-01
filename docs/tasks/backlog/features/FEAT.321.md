@@ -1,0 +1,77 @@
+---
+id: "FEAT.321"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.321 — Tree kit looks smoothed and blobby: improve or replace the forest tree models
+## Goal and scope
+
+The user, 2026-11-19, alongside FEAT.320 (forest rooms read badly): "the trees kit has a very smoothed look. We used
+polygon reshaper and the trees do look bad indeed. We probably need new tree model kit or improved models at least".
+
+The forest trees look over-smoothed: soft blobby crowns and trunks, no crisp silhouette, so a wood reads as a green
+mass and room edges and ways through (FEAT.320) are hard to see. Goal: forest trees with clear shapes: readable
+trunks, distinct crown masses, varied species (oak, beech, pine/fir, dark Mirkwood trees, dead trees), at play
+height and from the landscape view.
+
+Steps:
+1. Inventory: which tree models the forest uses today (ForestStand / DialRanks / TerrainDressing kinds, the Meshy
+   tree kits under assets/props, e.g. meshy-evolution-of-a-tree, meshy-singles), how each was finished (the
+   smoothing/reshaping step: tools/blender/meshy_finish.py and what the user calls the polygon reshaper), poly counts,
+   distant levels.
+2. Pictures: the current trees side by side at play height and wide; check first whether the smooth look comes from
+   the finishing step (re-finish from keep/meshy sources without it) before ordering new models. keep/meshy holds the
+   raw generations (reuse first, never cut, decimate or remesh).
+3. If new models are needed: a picture batch file (docs/image-batches/) for a tree kit (species x size x a dead/old
+   variant), rows in docs/model-requests.md, the user makes the images, then generate, look, install, place. Caps per
+   the model process (the user can raise them; distant levels make it cheaper).
+
+Related: FEAT.320 (forest rooms read), FEAT.306 (forest edge falloff), FIX.552 (trees vanish when zooming out).
+
+## Acceptance
+
+- The user's look at a dense wood (Mirkwood) and an open wood: trees have crisp, varied shapes, no blobby smoothing.
+- Frame time in a dense wood not worse than today (distant levels).
+
+## Validation
+
+Off-screen captures of the same rooms before and after; the GPU ms of a dense wood (laptop measurement).
+
+## Decisions and evidence
+
+- 2026-11-19: filed from the user's words; the inventory (step 1) not yet done.
+
+## Handoff / resume
+
+Updated: 2026-11-20
+Commit: branch feat/trees-321b (round-2 kit wired into the trial)
+Implemented: the ten round-2 Meshy trees installed (data/props/meshy_kits/trees-1119.json, pieces trees_1119_*, 6,894-11,745
+triangles, never decimated; new installer class `tree`, 12k cap; holly `building`, 8k), store props pack pushed (store f356c8ee,
+0 deletions). The tree trial (data/props/tree_trial.json, still off by default: Graphics > Trees / INDEMMA_TREE_TRIAL=1) draws them:
+looks 0/1/2/3 (2 now the kit's pine and fir; classic firs swap to it), per-region mixes from the readings' tree counts
+(`regions`), a room naming a tree leans on it first with the batch fallbacks (`species`, TreeSpecies), Mirkwood/Dol Guldur a
+dark blue-green tone, Lorien a little more saturated; dead trees still the old pack's; no `far_copy`.
+Validation: client captures storage/trees321/r2-game (115169, 117901, 16570, 524), r2-game-lorien2 (21514), r2-game-off
+(trial off); quick_gate green but for the uid, then committed.
+Next action: the user looks (trial on); the laptop measures a dense wood; then make it the default and retire the old
+pack's living trees; retune the far ring copy before `far_copy`.
+Blockers / unverified: room species read from the room's own words at runtime, not the readings (the client has none); the
+crowns read more faceted at eye level than on the contact sheet (lighting on angle-35 normals?); the bake reads
+imported_pieces.json, so landing needs the package bake.
+
+## Verification 2026-11-25: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> needs a room to check: no forest room was captured for this ticket, so the new trees' shapes cannot be judged
+
+Look at: a forest room at play height and from the landscape view with the tree trial on (e.g. 3162, a Mirkwood room, a Lorien room): readable trunks, distinct crowns, no blobby green mass
+
+Pictures:
+
+Pipeline 2026-12-01 (ticket cleanup): branch feat/trees-321b gone (2026-12-01); back to the open pool.

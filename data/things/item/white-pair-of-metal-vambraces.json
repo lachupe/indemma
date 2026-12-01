@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Full arm armour of pale silver-grey steel, a rounded reinforced shoulder plate, a smooth cylinder over the upper arm, overlapping concentric bands at the elbow, a narrower tube over the forearm with small hooks at the wrist end, brown leather inner straps, dull polish, side view, plain grey background",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "dull steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The input gives no slot; it is assumed to be worn on the arms."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "twelve pounds"
+    },
+    "description": "These vambraces have been masterfully forged out of steel. The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm. The elbow section is made out of concentric telescoping bands that are fitted together to allow free movement without leaving a gap. The smaller metal tubes for the forearms have strong hooks to securely attach gauntlets.",
+    "identify": "metal plate mail armour",
+    "key": "white pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "white"
+    ],
+    "names": [
+     "a white pair of metal vambraces"
+    ],
+    "now": {},
+    "type": "Metal plate mail armour",
+    "weight": 514
+   },
+   "kit": "",
+   "look": "Arm armour of pale steel made of a reinforced shoulder plate joined to a cylinder over the upper arm. The elbow is a set of concentric telescoping bands, and the forearm is a smaller tube that ends in hooks for the gauntlets. It is flawless and seasoned, with a soft polish.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c7ed00445fa6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elbow section is made out of concentric telescoping bands",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.16,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text lists a reinforced shoulder, an upper-arm cylinder, telescoping elbow bands and a forearm tube with hooks, so the model is built from exactly those parts."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white pair of metal vambraces"
+ }
+}

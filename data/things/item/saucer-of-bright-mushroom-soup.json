@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A shallow plain earthenware saucer, three-quarter view, plain background, filled to the brim with a murky yellow-green soup, a few pale fleshy mushroom slices floating in it.",
+   "category": "other",
+   "colours": [
+    "sickly yellow-green",
+    "pale beige",
+    "earthen brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The saucer's material is not named; earthenware is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The saucer is completely filled with a bright, slightly greenish liquid. A few fleshy pieces from an undiscernable mushroom can be seen in it, giving off a strange smell which cannot be clearly ascribed. The whole meal gives a somewhat suspicious impression, as some caution should always be in place when mushrooms are concerned. On the other hand, it surely would quench the hunger as it is quite a lot of soup.",
+    "flags": [
+     "Unsellable",
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "saucer of bright mushroom soup",
+    "keywords": [
+     "food",
+     "saucer",
+     "smelly",
+     "mushroom",
+     "soup"
+    ],
+    "names": [
+     "a saucer of bright mushroom soup"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A shallow saucer filled to the brim with a bright, slightly greenish soup. A few fleshy pale mushroom pieces float in it. The saucer itself is plain.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8034bfa12ff5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "completely filled with a bright, slightly greenish liquid",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a full saucer of bright, greenish liquid with mushroom pieces. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:saucer-of-bright-mushroom-soup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "saucer of bright mushroom soup"
+ }
+}

@@ -1,0 +1,43 @@
+{
+	"_comment": "The Meshy community kit the user downloaded as \"Create a realistic pr...\" (2026-10-07): twelve mossy grey-green stone pieces for old and ruined stonework. Nothing of it is wired into the wall kits or the doors (the ways between kit rooms are another package's): the doors, two of the arch frames and the floor slab are pieces waiting for a use. Item 12 came as two wall fragments standing one above the other; they were cut apart in Blender (storage/meshy/kit-mossy-stone-pieces/wall_fragment_low.glb and _high.glb) and are items 12 and 13 here. docs/meshy-kits.md.",
+	"kit": "mossy-stone-pieces",
+	"culture": "general: old, mossy or ruined dressed stonework of Men; not elven (the elven kit's stone is pale), not dwarven",
+	"source_file": {"path": "kit-mossy-stone-pieces/download.glb", "name": "download.glb"},
+	"split": {"metallic": 0},
+	"dest": "assets/props/meshy-mossy-stone",
+	"piece_prefix": "mossy_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-mossy-stone-pieces-2026-10-07",
+		"name": "Meshy community kit of mossy stone pieces: three pointed arch frames, two arched plank doors, three square pillars, ruined wall fragments, a floor slab",
+		"author": "A Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-07",
+		"notes": ["The download (63,189 triangles, 10.8 MB; manual_downloads/Meshy_AI_Create_a_realistic_pr_1006212909_texture.glb) is kept as storage/meshy/kit-mossy-stone-pieces/download.glb. No Meshy credits. The items keep their own triangle counts (2,900 to 6,400; the wall corner on its floor is thinned from 13,951 to 6,000); the metal map is cleared (stone and wood)."]
+	},
+	"items": {
+		"1": {"name": "Mossy_Wall_Fragment_Stepped", "piece": "wall_fragment_stepped", "what": "ruined wall of mossy stone blocks stepping down to one side", "tris": 4000},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Mossy_Door_Arched_A", "piece": "door_arched_a", "what": "shut arched plank door with iron straps and a ring, in a pointed stone frame", "tris": 4000},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Mossy_Arch_Frame_A", "piece": "arch_frame_a", "what": "open pointed arch frame of dressed mossy stone with a threshold stone; the opening 60 % of its width", "tris": 4000},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Mossy_Door_Arched_B", "piece": "door_arched_b", "what": "shut arched plank door with iron straps and a ring, in a pointed stone frame (a second one)", "tris": 4000},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Mossy_Arch_Frame_B", "piece": "arch_frame_b", "what": "open pointed arch frame of dressed mossy stone with a threshold stone; the narrowest opening, 55 % of its width", "tris": 4000},
+		"6": {"name": "Mossy_Pillar_Square_A", "piece": "pillar_square_a", "what": "square stone pillar with a cap and a stepped base, mossy", "tris": 4000},
+		"7": {"name": "Mossy_Wall_Corner_Paved", "piece": "wall_corner_paved", "what": "ruined wall corner standing on a square of paved floor", "tris": 6000},
+		"8": {"name": "Mossy_Arch_Frame_C", "piece": "arch_frame_c", "what": "open pointed arch frame of dressed mossy stone with a threshold stone; the widest opening, 63 % of its width", "tris": 4000},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Mossy_Floor_Slab", "piece": "floor_slab", "what": "square of nine mossy paving stones", "tris": 6500},
+		"10": {"name": "Mossy_Pillar_Square_B", "piece": "pillar_square_b", "what": "square stone pillar with a cap and a stepped base, mossy", "tris": 4000},
+		"11": {"name": "Mossy_Pillar_Square_C", "piece": "pillar_square_c", "what": "square stone pillar with a cap and a stepped base, mossy", "tris": 4000},
+		"12": {"name": "Mossy_Wall_Fragment_Low", "piece": "wall_fragment_low", "what": "ruined wall fragment of cracked stone blocks, broken edges", "tris": 6500,
+			"source_file": {"path": "kit-mossy-stone-pieces/wall_fragment_low.glb", "name": "wall_fragment_low.glb"}},
+		"13": {"name": "Mossy_Wall_Fragment_High", "piece": "wall_fragment_high", "what": "ruined wall fragment of cracked stone blocks, broken edges (the second)", "tris": 6500,
+			"source_file": {"path": "kit-mossy-stone-pieces/wall_fragment_high.glb", "name": "wall_fragment_high.glb"}}
+	},
+	"assign": {
+		"column": {"mode": "add", "pieces": [{"index": 0, "items": [6, 10, 11]}], "why": "three square mossy pillars"},
+		"ruins": {"mode": "add", "pieces": [{"index": 1, "items": [1, 7, 12, 13]}], "why": "ruined wall fragments, held to the piece's 1.4 width"},
+		"archway": {"mode": "add", "pieces": [{"index": 0, "items": [8]}], "why": "the widest of the pointed arch frames, as it is: at the kind's 3.4 height its opening is 1.5 wide and 2.8 high over a 0.19 threshold; the worked appearance stays the built round arch"}
+	}
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "guess",
+   "brief": "A large brown bear on all fours, side view, heavy shoulder hump, shaggy dark brown fur, grizzled tan muzzle, open jaws, dark claws, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "rear",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "grizzled tan",
+    "black claw"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "raging bear",
+    "names": [
+     "A raging bear",
+     "raging bear"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A big brown bear of the northern woods, heavy-shouldered, with a shaggy dark brown coat and a grizzled muzzle. Its jaws are open and its ears are flattened, and it is ready to rear and swipe. It replaces the wolf model it was given by name.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3545a7fe89ec",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A name match gave it the wolf model, which is wrong for a bear. With no text beyond its name it gets a plain angry brown bear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:raging-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "raging bear"
+ }
+}

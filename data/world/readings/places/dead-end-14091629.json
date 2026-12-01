@@ -1,0 +1,215 @@
+{
+ "prompt": "pr-1",
+ "place": "dead-end-14091629",
+ "space": "space:dead-end",
+ "bundle_hash": "3a67eecabdb9",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Troll caves inside a hill of the Old Forest Road. From the bottom of a ravine a boulder door with a bar opens into a round cavern where a troll mother keeps her young; a snaking underground ravine and a long slope of crude, man-high steps rise west to a door and a network of arched tunnels, round a junction of black gravel with a hole down to the trolls' filthy chamber and prison cell. A gentle slope north leads up past a glowing crystal boulder to a crystal cave and a deep, cool tunnel that comes out by a foul fissure into a wooded hollow of the hills; from that tunnel a steep tube drops back into the junction.",
+ "kind": "troll caves",
+ "rooms": [
+  {
+   "key": "mume:10317595",
+   "name": "Hidden Gate",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rocky cavern is located inside the stone"
+  },
+  {
+   "key": "mume:12303922",
+   "name": "Underground Ravine",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rocky ceiling is far above"
+  },
+  {
+   "key": "mume:12037554",
+   "name": "Long, Crude Steps",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ceiling of the tunnel looms somewhere above"
+  },
+  {
+   "key": "mume:9443774",
+   "name": "Tunnel inside the Earth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A wide tunnel runs through the stone"
+  },
+  {
+   "key": "mume:13071159",
+   "name": "Snaking Tunnels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the ceilings of these tunnels form natural arches"
+  },
+  {
+   "key": "mume:14291366",
+   "name": "Deep in the Caves",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "cover the floor of this dark tunnel"
+  },
+  {
+   "key": "mume:2786872",
+   "name": "Dead-end",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A narrow tunnel cuts through the cold soil."
+  },
+  {
+   "key": "mume:7088197",
+   "name": "Eerie Reflections of Light",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "giant stalactites are hanging from the ceiling"
+  },
+  {
+   "key": "mume:10128836",
+   "name": "A Filthy Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Deep in the Caves"
+  },
+  {
+   "key": "mume:2392613",
+   "name": "A Crystal Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Crystal stalactites and stalagmites jut from the ceiling"
+  },
+  {
+   "key": "mume:7265231",
+   "name": "Bone-littered Prison Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It has been dug into the dark rock"
+  },
+  {
+   "key": "mume:13592044",
+   "name": "In a Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the roof becomes higher"
+  },
+  {
+   "key": "mume:14557772",
+   "name": "Dead-end",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "floor and ceiling are dark, cold stone"
+  },
+  {
+   "key": "mume:8396010",
+   "name": "Dark, Oppressive Fissure",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The darkness spreads greedily towards the entrance"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12303922",
+   "exit": "up",
+   "to": "mume:12037554",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rises upward to the west"
+  },
+  {
+   "from": "mume:14291366",
+   "exit": "up",
+   "to": "mume:7088197",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slopes gently upwards and northwards"
+  },
+  {
+   "from": "mume:10128836",
+   "exit": "up",
+   "to": "mume:14291366",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a black hole in the tunnel floor"
+  },
+  {
+   "from": "mume:13592044",
+   "exit": "east",
+   "to": "mume:14291366",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "hole in the ceiling revealing a steep tube"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "west",
+  "evidence": [
+   "rises upward to the west",
+   "a long, twisting slope rising towards the west",
+   "slopes gently upwards and northwards",
+   "a black hole in the tunnel floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10317595",
+   "exit": "east",
+   "to": "At the Bottom of a Ravine",
+   "what": "a large boulder worked as a door with a crude bar, out into the bottom of the ravine"
+  },
+  {
+   "room": "mume:8396010",
+   "exit": "west",
+   "to": "Hollow in the Hills",
+   "what": "the mouth of the fissure, a door into the wooded hollow in the hills"
+  }
+ ],
+ "doubts": [
+  "The one-way exit east from In a Dark Tunnel into Deep in the Caves is read as the 'steep tube from above' that the junction sees through a hole in its ceiling to the west: a drop, not walked; the junction's text does not name the tunnel, and MMapper draws the two rooms side by side.",
+  "The junction's way up is read as the passage that 'slopes gently upwards and northwards' to a more open cavern, not the steep tube; if the tube is the way up, its run is over and the north slope is the exit north.",
+  "The caves are entered at a ravine's bottom in the east and a hollow in the hills in the west, and the text climbs west twice (the ravine and the crude steps): the west mouth should stand about two storeys above the east one; whether the outside ground agrees was not checked.",
+  "In a Dark Tunnel says 'the floor slopes very deeply down into the depths beyond' without a side; no way down leaves it but the drop east, so it is left as no row.",
+  "The crude stepping stones, each more than two feet tall, are read hewn; whether they are laid or cut is not said."
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A dragonfly, side view, long slender abdomen, four narrow clear veined wings spread, large rounded eyes, dark teal and deep bottle-green body with a soft metallic sheen, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hover"
+   ],
+   "colours": [
+    "dark teal",
+    "deep bottle green",
+    "smoky clear wing",
+    "dull bronze"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.04,
+   "input": {
+    "key": "dark iridescent dragonfly",
+    "names": [
+     "A dark iridescent dragonfly"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A dark iridescent dragonfly flies by."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A large dragonfly with a long slender abdomen and four clear, narrow, veined wings. It has big rounded eyes. The body has a dark metallic sheen of deep blue-green, muted rather than bright, and it darts and hovers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e101fb3bb9c4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark iridescent dragonfly flies by.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A dragonfly's long body and four narrow wings differ from the wasp model in use. The text asks for a dark iridescent colour, kept muted."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-iridescent-dragonfly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark iridescent dragonfly"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of gloves made entirely of tiny interlinked steel rings, close-fitting fingers of fine dense mail, thicker double-layered mail cuffs at the wrists, laid flat side by side, top view, plain background, dull steel grey and dark grey, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Countless very small rings of hard steel have been used to create this armour. Around the wrists the gloves consist of two layers of mail, while the fingers are formed by many complicated patterns, which nearly offer as much feeling and control as a piece of chainmail can.",
+    "key": "fine pair of chain mail gloves",
+    "keywords": [
+     "gloves",
+     "mail",
+     "chain",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of chain mail gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of close-fitting gloves made of very small, hard steel rings. The cuffs are doubled into two layers of mail, so they look thicker and heavier. The fingers are worked in finer, tighter patterns of rings that follow the joints, and the steel is clean and lightly worn.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ff7195367241",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Around the wrists the gloves consist of two layers of mail",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes very small steel rings, two layers of mail at the wrists and finer patterns on the fingers, so it needs its own mail-glove model. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-chain-mail-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of chain mail gloves"
+ }
+}

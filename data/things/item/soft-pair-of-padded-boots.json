@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of slender calf-high boots of soft supple leather standing upright, close-fitting plain shape, thin padded soles, light quilted padding at the ankle, a single fine seam up the back, no buckles, muted grey-green and pale brown, light creasing, plain background, side view.",
+   "category": "clothing",
+   "colours": [
+    "soft grey-green",
+    "pale brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The material and colours are not named; soft leather in muted greens and browns is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These boots are made from a supple and pliant material. Soft to the\ntouch, they have an elfin feel to them.",
+    "key": "soft pair of padded boots",
+    "keywords": [
+     "boots",
+     "soft",
+     "soft-boots"
+    ],
+    "names": [
+     "a soft pair of padded boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of slender, calf-high boots in soft, supple leather, with thin padded soles and gently quilted padding at the ankle. The lines are plain and close-fitting, with no buckles or ornament beyond a fine seam up the back, in keeping with elven make. The leather shows light creasing from wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "385fa4a687ab",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0060",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from a supple and pliant material",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.1,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text calls the material supple and pliant, soft to the touch, with an elfin feel, so the boots are slender and plain in elven style. As worn clothing they need their own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-pair-of-padded-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft pair of padded boots"
+ }
+}

@@ -1,0 +1,42 @@
+---
+id: "FIX.507"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.507 — A land room moved onto a water reach is covered by the reach's translucent sheet (117114 Edge of the Brush after MAPEDIT.621): the floor reads transparent
+## Goal and scope
+
+MAPEDIT.621's acceptance, the user 2026-11-14: "Moving the room resulted in transparent floor in this room." 117114 Edge of the Brush (BRUSH, a world room of storey 0) was moved half a cell west by batch 2 (middle 222.5,-39, spanning 222.0 to 223.0: the east half of cell 222 and the west half of its authored cell 223), next to the river pool under its bank and the Wolves' Den's mouth.
+
+Off-screen captures on main (2026-11-14, ~/mume/storage/instance-ground-2026-11-14/before/o-117114.png, o-117114-low.png, e-117114-n.png): from the side the room's ground is a see-through sheet at the character's feet, the bushes' stems showing through it, with the pool's flat dark water reaching up to the room's west edge.
+
+Not the instance-floor class (FIX.504: frame land over instance floors); this is the world's land and water. Diagnosis not finished; candidates to check first:
+- GroundHeight.land_holds() asks the room's authored cell (MapLayout.cell_of(), 223,-39), not its drawn rectangle: the room lays no plate (MapTerrain: `surfaced` returns before the plate) while half its rectangle lies over cell 222, whose land is the river's bank or bed;
+- the water reach of the pool (WaterReaches, the bake's mask) still covers cell 222 under the moved room, its translucent sheet at or over the room's floor.
+
+## Acceptance
+
+- 117114 shows an opaque floor of its own (or the land's) at its level, no water sheet over it.
+- Rule with a census over every world room whose drawn rectangle leaves its authored cell (hand-moved by part of a cell): its ground is drawn (plate or held land at its floor) and no water sheet stands over it.
+
+## Validation
+
+A map-tier census test of the rule, tools/quick_gate.sh; one off-screen capture of 117114 after the fix.
+
+## Decisions and evidence
+
+Found while diagnosing FIX.504 (branch fix/instance-ground); MAPEDIT.621 holds the user's words.
+
+## Handoff / resume
+
+Updated: 2026-11-14 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet (diagnosis only)
+Validation: captures above
+Next action: confirm which candidate (land_holds by authored cell vs the reach's sheet) with a probe of 117114's Ground node and WaterReaches, then fix at the source
+Blockers / unverified: the cause is a hypothesis

@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "damp-cavern-5474685",
+ "space": "space:damp-cavern",
+ "bundle_hash": "661da8ebe0f4",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small earthen cavern reached through a door down from the Damp Forest, its soil walls webbed with roots and dripping water. Eastward the walls show pick and shovel marks and the passage burrows deeper towards bedrock, ending in a short hand-dug tunnel where a pick, a note and a crate were left behind.",
+ "kind": "dig",
+ "rooms": [
+  {
+   "key": "mume:14001127",
+   "name": "Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of this natural cavern"
+  },
+  {
+   "key": "mume:10831499",
+   "name": "Dark, Rocky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made by unnatural means"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "As the tunnel burrows deeper",
+   "slopes sharply towards the west"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14001127",
+   "exit": "up",
+   "to": "Damp Forest",
+   "what": "a door up through the damp forest floor"
+  }
+ ],
+ "doubts": [
+  "The way east from the Damp Cavern burrows deeper and the tunnel's ceiling slopes sharply west, so the Dark, Rocky Tunnel may lie somewhat lower; no depth is given, so both are drawn on one level and a second look could add a gentle fall eastward.",
+  "The Damp Cavern is called natural, yet its east side is cut by shovels and picks: the drawing could blend natural soil walls in the west into hewn walls in the east.",
+  "What the door up into the Damp Forest looks like (a hatch, a hole among roots) is not said in either room; check the forest room's full text."
+ ]
+}

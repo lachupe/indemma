@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender male innkeeper with long dark hair and an ageless smooth face, dull plum linen shirt, grey trousers, grey leather belt, simple sandals, holding a wooden mug, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "average",
+   "carries": [
+    "wooden mug"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "dull plum",
+    "dove grey",
+    "grey leather",
+    "undyed linen"
+   ],
+   "culture": "falathrim",
+   "doubts": [
+    "His hair colour is not given."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "eldinor the bartender",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Eldinor is the proud owner of the Seagull Inn. He ensures that there is always a waiting bed for the weary traveller\nand good company for anyone. He has kept the Inn for as long as anyone remembers and that is much longer than mortals\nusually want to think about.",
+     "gear": [
+      "a purple shirt (worn on body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "Eldinor the bartender"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable eldinor",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "room": []
+   },
+   "look": "Use the pack elf body without the bow and quiver: an ageless elf innkeeper, dark-haired and smooth-faced, with an easy, hospitable bearing. He wears a dull plum shirt, grey trousers, a grey leather belt and sandals, and holds a cloth or a mug.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e064e9fb1538",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He has kept the Inn for as long as anyone remembers",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls him the long-lived owner of the Seagull Inn, and his gear is a purple shirt, grey pants, sandals and a grey belt; the hand-chosen elf body fits, but the archer's bow does not belong behind a bar."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:eldinor-the-bartender",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "eldinor the bartender"
+ }
+}

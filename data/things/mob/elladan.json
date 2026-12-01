@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "half-elf",
+   "basis": "implied",
+   "brief": "A tall lean man with long dark hair and grey eyes, grey hooded cloak over a fine steel mail shirt and dark green tunic, dark leather belt and boots, long straight sword at his hip, longbow on his back, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "long sword",
+    "bow"
+   ],
+   "clips": [
+    "attack_slash",
+    "shoot_bow"
+   ],
+   "colours": [
+    "storm grey",
+    "dark green",
+    "worn steel",
+    "dark leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "elladan",
+    "names": [
+     "Elladan"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable elladan",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "notable",
+      "title": "Elladan"
+     }
+    },
+    "race": "half-elf",
+    "room": [
+     "Elladan, son of Elrond is here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall dark-haired, grey-eyed warrior of noble elven face, weathered from long riding against orcs. He wears a grey cloak over a mail shirt and dark green tunic, with a long sword at his side and a bow on his back. His bearing is stern and alert.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa876084179a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Elladan, son of Elrond is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A hand-chosen notable on the elf archer body; the son of Elrond who rides with the Rangers suits a grey-cloaked archer warrior, so the choice stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elladan",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elladan"
+ }
+}

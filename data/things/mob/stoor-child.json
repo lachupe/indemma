@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A small child seventy centimetres tall, round rosy face, tousled curly brown hair, off-white linen shirt, small rust brown waistcoat, short brown breeches with braces, bare hairy feet, a small carved wooden toy boat in one hand. Low-poly, muted earth tones.",
+   "build": "slight",
+   "carries": [
+    "wooden toy boat"
+   ],
+   "clips": [
+    "play",
+    "run",
+    "sit"
+   ],
+   "colours": [
+    "undyed linen",
+    "brown wool",
+    "rust brown",
+    "pale wood"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "The toy is invented."
+   ],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "stoor child",
+    "names": [
+     "A Stoor child"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A Stoor child is playing peacefully here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A small hobbit child with a round rosy face and tousled brown curls. It wears a little linen shirt, short brown breeches with braces and a small rust-coloured waistcoat, and goes barefoot. It plays happily, perhaps with a wooden toy boat, as befits the river-loving Stoors.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "30a06cdd761e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Stoor child is playing peacefully here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The human Adventurer body cannot show a hobbit child. The room line shows it at play, and Stoors are the river-dwelling hobbits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stoor-child",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stoor child"
+ }
+}

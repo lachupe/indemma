@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orc--warrior--male--03",
+  "race": "orc",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 3,
+  "style": "",
+  "image": "assets/ui/avatars/orc/warrior/male-03.png"
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain finger ring of burnished silver, round smooth band, a small square silver box setting on top holding a cut dark indigo violet amethyst, soft dull polish, three-quarter side view, plain grey background.",
+   "category": "jewel",
+   "colours": [
+    "dull polished silver",
+    "dark indigo violet"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with an amethyst.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "burnished ring with an indigo gem",
+    "keywords": [
+     "ring",
+     "burnished",
+     "indigo-ring",
+     "indigo"
+    ],
+    "names": [
+     "a burnished ring with an indigo gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round finger band of burnished silver with a small square box setting on top. A cut amethyst of deep indigo-violet sits in the setting, and a tiny smith's mark is stamped inside the band. It has a soft, dim polish.",
+   "material": [
+    "silver",
+    "amethyst"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "266eefd53eb8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with an amethyst",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names a silver setting and an amethyst, and the item name calls the gem indigo. A ring needs a small new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:burnished-ring-with-an-indigo-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "burnished ring with an indigo gem"
+ }
+}

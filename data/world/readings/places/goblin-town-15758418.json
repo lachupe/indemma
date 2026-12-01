@@ -1,0 +1,2913 @@
+{
+ "prompt": "pr-1",
+ "place": "goblin-town-15758418",
+ "space": "space:goblin-town",
+ "bundle_hash": "651e55112d7a",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Goblin-town is the orcs' stronghold under the Misty Mountains, all of it under rock: from the metal-studded doors of the Wolf's Gate the great hewn Burrow snakes west, shadowed by the secret Goblins' Pass and branching to guard caves, troll lairs, the black Dark Lake, old riverbed and mine caves and a great natural cavern with the commissary and forge. A storey down lie the slave mines with a quarry, ladders to an ancient Hall of Murals and an elven well, while the ground climbs west from the Tunnel Fork and up handholds to the domed Great Hall of the Great Goblin with its kennels and chambers. West of the climb, past the Orc Guard Room at the second gate, tunnels plunge storey after storey to a pool and flooded cave, spider and troll lairs, a precipice, an underground river and lake, and below them the Hidden Cavern and the Hall of the Arcane.",
+ "kind": "orc stronghold",
+ "rooms": [
+  {
+   "key": "mume:7647268",
+   "name": "The Wolf's Gate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "into the darkness and subterranean gloom"
+  },
+  {
+   "key": "mume:16146187",
+   "name": "Guards Post",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Carved out of the rocky granite"
+  },
+  {
+   "key": "mume:9882008",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "like a giant worm under the mountain"
+  },
+  {
+   "key": "mume:13199819",
+   "name": "Goblins End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Scanning the cool grey granite around you"
+  },
+  {
+   "key": "mume:4314240",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cut from the same smooth granite"
+  },
+  {
+   "key": "mume:2930794",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "its smooth hewn walls, its arched ceiling"
+  },
+  {
+   "key": "mume:13210231",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel widens even more"
+  },
+  {
+   "key": "mume:4790467",
+   "name": "Warg Kennels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:7833847",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Built rather recently, this passage"
+  },
+  {
+   "key": "mume:12351618",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This stuffy cave serves as"
+  },
+  {
+   "key": "mume:306825",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the hands of mortals that carved this place"
+  },
+  {
+   "key": "mume:10502855",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:5515499",
+   "name": "Dungeon",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Surrounded by smooth granite walls"
+  },
+  {
+   "key": "mume:6247807",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:665283",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the cold smooth granite walls surrounding you"
+  },
+  {
+   "key": "mume:8552389",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hollow bowl of air submerged in earth"
+  },
+  {
+   "key": "mume:6626464",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "worn naturally by the erosion of underground streams"
+  },
+  {
+   "key": "mume:12999802",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Naturally built by the forces of underground streams"
+  },
+  {
+   "key": "mume:1902890",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "curves its way through this rocky"
+  },
+  {
+   "key": "mume:5778923",
+   "name": "A Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Cold wet drops seep from the earthen walls"
+  },
+  {
+   "key": "mume:2495828",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Carved quickly and without skill"
+  },
+  {
+   "key": "mume:5266335",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:594587",
+   "name": "A Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a crack within the solid wall of stone"
+  },
+  {
+   "key": "mume:9855583",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The curving walls arch above you oppressively"
+  },
+  {
+   "key": "mume:5797786",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Large craggy rocks hang from the ceiling"
+  },
+  {
+   "key": "mume:3994232",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these natural caverns bend west and south"
+  },
+  {
+   "key": "mume:9914998",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "nor clearly see the ceiling"
+  },
+  {
+   "key": "mume:2558650",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:2836685",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "whose origins lie deep in the mountain"
+  },
+  {
+   "key": "mume:11545374",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The granite walls around you"
+  },
+  {
+   "key": "mume:7217357",
+   "name": "A Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "large stalactites hang precariously from the eroded ceiling"
+  },
+  {
+   "key": "mume:11883433",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "far beneath the skies and sun"
+  },
+  {
+   "key": "mume:3075228",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "simply an underground stream"
+  },
+  {
+   "key": "mume:2976035",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "thin limestone spears jutting awkwardly from the floor"
+  },
+  {
+   "key": "mume:12636262",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tiny waves of this underground lake"
+  },
+  {
+   "key": "mume:7255242",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these fleshy grey walls bear you"
+  },
+  {
+   "key": "mume:58344",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "withstood the tunnelling of The Burrow"
+  },
+  {
+   "key": "mume:16456618",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:6123865",
+   "name": "Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water fall from the ceiling"
+  },
+  {
+   "key": "mume:13195996",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sheltered by meters of hard, thick granite"
+  },
+  {
+   "key": "mume:2824150",
+   "name": "A Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the miners battled with the very forces"
+  },
+  {
+   "key": "mume:12236379",
+   "name": "The Burrow Intersection",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the grey hewn and smooth like flesh"
+  },
+  {
+   "key": "mume:9155736",
+   "name": "Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water fall from the ceiling"
+  },
+  {
+   "key": "mume:5497418",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "obscured in this subterranean gloom"
+  },
+  {
+   "key": "mume:8570066",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Eru only knows why the miners felt"
+  },
+  {
+   "key": "mume:4887962",
+   "name": "A Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this tunnel is smoothly crafted"
+  },
+  {
+   "key": "mume:8616276",
+   "name": "A Tunnel Mouth",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "nothing from above could cave in"
+  },
+  {
+   "key": "mume:5131531",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a pocket of life beneath the mountain stone"
+  },
+  {
+   "key": "mume:1824706",
+   "name": "Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "water fall from the ceiling"
+  },
+  {
+   "key": "mume:3245652",
+   "name": "A Small Inlet",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Dark Lake"
+  },
+  {
+   "key": "mume:14959142",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cooled by the immense mountain surrounding them"
+  },
+  {
+   "key": "mume:13027092",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "bitten by the picks and axes"
+  },
+  {
+   "key": "mume:2040283",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Crafted by the most highly skilled goblins"
+  },
+  {
+   "key": "mume:10026491",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "stored deep from with the mountain"
+  },
+  {
+   "key": "mume:6566211",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Torches line the walls at even intervals"
+  },
+  {
+   "key": "mume:8465905",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved through the centre of the mountain"
+  },
+  {
+   "key": "mume:3666142",
+   "name": "A Rocky Cove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sheltered by the jagged rocks encircling it"
+  },
+  {
+   "key": "mume:1967850",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the inescapable grasp of these tunneled walls"
+  },
+  {
+   "key": "mume:14769583",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this area was mined for precious metals"
+  },
+  {
+   "key": "mume:13684372",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this poorly made tunnel"
+  },
+  {
+   "key": "mume:13927452",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "worn away by erosion in some distant age"
+  },
+  {
+   "key": "mume:15268006",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Crafted by the most skilled goblins available"
+  },
+  {
+   "key": "mume:3541970",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:16273103",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Flames lick at the walls from torches"
+  },
+  {
+   "key": "mume:13367291",
+   "name": "A Natural Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaving a natural opening in this wall"
+  },
+  {
+   "key": "mume:8969719",
+   "name": "The Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling of this underground road"
+  },
+  {
+   "key": "mume:5386629",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "built within these granite walls"
+  },
+  {
+   "key": "mume:12577904",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this area was mined for precious metals"
+  },
+  {
+   "key": "mume:15892601",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls and ceiling still bulge and twist"
+  },
+  {
+   "key": "mume:1144670",
+   "name": "Goblins' Pass",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Torches and lanterns are forbidden on the walls"
+  },
+  {
+   "key": "mume:16053865",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this tunnel was made by no miner's hands"
+  },
+  {
+   "key": "mume:3365738",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:2645367",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a crudely crafted extension of the natural fissure"
+  },
+  {
+   "key": "mume:5748472",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Made by the same crude labour"
+  },
+  {
+   "key": "mume:8467386",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the backwater channels for a mighty subterranean river"
+  },
+  {
+   "key": "mume:2872159",
+   "name": "A Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:15664266",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Built as a resting area for the Pass"
+  },
+  {
+   "key": "mume:4226723",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Streaks of oxidized metal, turned bright red"
+  },
+  {
+   "key": "mume:14177066",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The natural rock of this cave"
+  },
+  {
+   "key": "mume:13699748",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The worn tunnel is a relic"
+  },
+  {
+   "key": "mume:10089998",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cramped cave was obviously built recently"
+  },
+  {
+   "key": "mume:7430553",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in this cavernous underground"
+  },
+  {
+   "key": "mume:12660",
+   "name": "A Dark Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Hastily thrown dirt makes a minor covering"
+  },
+  {
+   "key": "mume:16095772",
+   "name": "Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the imprints of fossilized creatures"
+  },
+  {
+   "key": "mume:8640028",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Once perhaps a quiet pool of water"
+  },
+  {
+   "key": "mume:5715135",
+   "name": "A Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many iron shod feet have tramped this way"
+  },
+  {
+   "key": "mume:1669150",
+   "name": "Guard Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Stone walls have been carved here"
+  },
+  {
+   "key": "mume:1382025",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "these pocked walls drip with a tepid moisture"
+  },
+  {
+   "key": "mume:9539669",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:13690022",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an irregular and sunken hole"
+  },
+  {
+   "key": "mume:13027887",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this long dead river continues"
+  },
+  {
+   "key": "mume:13817929",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In this small dark cave"
+  },
+  {
+   "key": "mume:1561356",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the stone worked to a soft sheen"
+  },
+  {
+   "key": "mume:9008205",
+   "name": "Entrance to Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "From deeper in the mine you can hear"
+  },
+  {
+   "key": "mume:11447748",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dips lower into the bowels of the earth"
+  },
+  {
+   "key": "mume:16315870",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Perhaps slicing 10 meters into the rock"
+  },
+  {
+   "key": "mume:3414420",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Pounding through the soft limestone"
+  },
+  {
+   "key": "mume:4299876",
+   "name": "Forest Clearing",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a fitting accompaniment to the lack of trees"
+  },
+  {
+   "key": "mume:12473867",
+   "name": "A Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a frozen river suspended on the wall"
+  },
+  {
+   "key": "mume:14930181",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling is very low and sagging"
+  },
+  {
+   "key": "mume:3990097",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The crudely carved tunnel extends in either"
+  },
+  {
+   "key": "mume:7678805",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "widening the natural crevice into a smoother"
+  },
+  {
+   "key": "mume:464465",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls and ceiling begin to close"
+  },
+  {
+   "key": "mume:5263923",
+   "name": "A Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:15869779",
+   "name": "At a Checkpoint",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "smoking torches obscure your vision"
+  },
+  {
+   "key": "mume:7806573",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The tunnel has been roughly worked here"
+  },
+  {
+   "key": "mume:2991051",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the old river cut through the soluble sulphur"
+  },
+  {
+   "key": "mume:1009319",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:8122228",
+   "name": "A Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:7486475",
+   "name": "Ore Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:11419685",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:9786655",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "stalactites occasionally peak down from the roof"
+  },
+  {
+   "key": "mume:1181576",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "thus widening this cavern"
+  },
+  {
+   "key": "mume:7096420",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:11897804",
+   "name": "A Worn Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The roughly carved rock has been worn"
+  },
+  {
+   "key": "mume:16134710",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12069394",
+   "name": "Slave Pits",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "try to remember what the sky looks like"
+  },
+  {
+   "key": "mume:2060386",
+   "name": "Drafty Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "howling eerily up and down the mineshafts"
+  },
+  {
+   "key": "mume:13842130",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "stone and dust fall from the ceiling"
+  },
+  {
+   "key": "mume:7941816",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "rather narrow and rough-hewn tunnel"
+  },
+  {
+   "key": "mume:1739894",
+   "name": "Torture Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an opening leading to a cave below"
+  },
+  {
+   "key": "mume:5392651",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls are irregularly shaped and sweep drunkenly"
+  },
+  {
+   "key": "mume:182613",
+   "name": "Abandoned Foreman's Office",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:5201495",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:457300",
+   "name": "Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:14285161",
+   "name": "A Small Ledge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the two tunnels were meant to meet"
+  },
+  {
+   "key": "mume:15996821",
+   "name": "Golfimbul's Gruesome Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the northern wall of this smelly cave"
+  },
+  {
+   "key": "mume:5719290",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cavern is peppered with short stalactites"
+  },
+  {
+   "key": "mume:1334904",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof is still beyond vision"
+  },
+  {
+   "key": "mume:9320018",
+   "name": "Sharp Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:10125862",
+   "name": "Cobwebbed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:15553563",
+   "name": "Below the Ledge",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "worn away a corner of the tunnel"
+  },
+  {
+   "key": "mume:11387986",
+   "name": "A Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stalactites peppering the ceiling"
+  },
+  {
+   "key": "mume:14690376",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof vaults up to dizzying heights"
+  },
+  {
+   "key": "mume:10082296",
+   "name": "The Commissary",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a shaft directly over it removing the smoke"
+  },
+  {
+   "key": "mume:12826579",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "somewhere higher up in the caves"
+  },
+  {
+   "key": "mume:11392311",
+   "name": "A Tunnel Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Cracks in the vaulted roof let in"
+  },
+  {
+   "key": "mume:1904185",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Stalactites hang pendulously from the ceiling"
+  },
+  {
+   "key": "mume:13304833",
+   "name": "Slaughter House",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "been cut out of one wall"
+  },
+  {
+   "key": "mume:9984695",
+   "name": "Quarry Overlook",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "In the pits below are many slaves"
+  },
+  {
+   "key": "mume:11059680",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Thin rivulets of water flow from cracks"
+  },
+  {
+   "key": "mume:14651463",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:7050337",
+   "name": "A Blasted Furnace",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "chiselled with a dull spoon"
+  },
+  {
+   "key": "mume:9069590",
+   "name": "East Fork",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The remains of stalactites with glittery deposits"
+  },
+  {
+   "key": "mume:14441742",
+   "name": "Slave Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:16649802",
+   "name": "Midst of a Quarry",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "illuminating the high ceiling"
+  },
+  {
+   "key": "mume:1964889",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The rocky outcroppings make for excellent handholds"
+  },
+  {
+   "key": "mume:7323627",
+   "name": "Demolished Living Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The cave was once quite comfortable"
+  },
+  {
+   "key": "mume:7239943",
+   "name": "Caved-in Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "fresh marks from picks and mattocks"
+  },
+  {
+   "key": "mume:4228336",
+   "name": "Tunnel Fork",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:5731717",
+   "name": "Narrow Opening",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The mining has broken through a wall"
+  },
+  {
+   "key": "mume:5455248",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:11321702",
+   "name": "Roughly Carved Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the walls close in and the footing"
+  },
+  {
+   "key": "mume:12606457",
+   "name": "Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The rough-hewn tunnel makes a sharp bend"
+  },
+  {
+   "key": "mume:10086145",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the height of the ceiling is enough"
+  },
+  {
+   "key": "mume:4692262",
+   "name": "Hall of Murals",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the mining operations above have caused a cave-in"
+  },
+  {
+   "key": "mume:4231043",
+   "name": "A Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "walls of the tunnel seem to crush in"
+  },
+  {
+   "key": "mume:4726862",
+   "name": "Hidden Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Cunningly hidden by the Goblin stonemasons"
+  },
+  {
+   "key": "mume:7460201",
+   "name": "A Large Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The ceiling in this large natural cavern"
+  },
+  {
+   "key": "mume:7453939",
+   "name": "A Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "and low ceilings make travelling rather difficult"
+  },
+  {
+   "key": "mume:12124112",
+   "name": "Orc Living Area",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ceiling is tall even for the tallest"
+  },
+  {
+   "key": "mume:1387584",
+   "name": "Well of the Ancients",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "A high-domed ceiling curves up overhead"
+  },
+  {
+   "key": "mume:4903208",
+   "name": "A Tunnel Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The ceiling vaults to twice its normal height"
+  },
+  {
+   "key": "mume:6531051",
+   "name": "A Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The roughly carved tunnel delves downward"
+  },
+  {
+   "key": "mume:11401093",
+   "name": "Orc Living Area",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grey walls of granite here"
+  },
+  {
+   "key": "mume:535656",
+   "name": "Down a Well",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "context",
+   "quote": "near:Well of the Ancients"
+  },
+  {
+   "key": "mume:2495665",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The rocky outcroppings make for excellent handholds"
+  },
+  {
+   "key": "mume:9207088",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "vaults up to a cunningly crafted dome"
+  },
+  {
+   "key": "mume:6074273",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ceiling here is abruptly taller"
+  },
+  {
+   "key": "mume:15653542",
+   "name": "Orc Sleeping Warrens",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "tapered off to a rather tall tunnel"
+  },
+  {
+   "key": "mume:15781442",
+   "name": "Well Bottom",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -5,
+   "basis": "implied",
+   "quote": "Ancient stones line the bottom of the well"
+  },
+  {
+   "key": "mume:15419078",
+   "name": "A Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Though the ceiling is quite low"
+  },
+  {
+   "key": "mume:14227392",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "vaulting to a dome to the south"
+  },
+  {
+   "key": "mume:7159750",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "directly beneath the centre of the huge dome"
+  },
+  {
+   "key": "mume:1638415",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The sloppily done work was never corrected"
+  },
+  {
+   "key": "mume:16447611",
+   "name": "Humid Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "up through a hole in the ceiling"
+  },
+  {
+   "key": "mume:14570931",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The low ceiling makes for slow going"
+  },
+  {
+   "key": "mume:4234560",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The lowest part of the dome"
+  },
+  {
+   "key": "mume:5375695",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "as it does to the ceiling"
+  },
+  {
+   "key": "mume:13893453",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the small hole drawing any smoke"
+  },
+  {
+   "key": "mume:2836770",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "footholds have been carved into the rock"
+  },
+  {
+   "key": "mume:5827236",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the ceiling height rises slightly"
+  },
+  {
+   "key": "mume:10336324",
+   "name": "A Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:4151172",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the oculus high above"
+  },
+  {
+   "key": "mume:12302741",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "enormity of the construction of this hall"
+  },
+  {
+   "key": "mume:9940890",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The hall peaks at an oculus directly above"
+  },
+  {
+   "key": "mume:1066162",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "vaults up to a cunningly crafted dome"
+  },
+  {
+   "key": "mume:5341511",
+   "name": "Chamber of Combat",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "brutally carved from the rock"
+  },
+  {
+   "key": "mume:13028680",
+   "name": "A Steep Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "steps have been carved into the rock"
+  },
+  {
+   "key": "mume:6258571",
+   "name": "Barricade in a Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "burrows its way downward into utter darkness"
+  },
+  {
+   "key": "mume:12710188",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "drunkenly stagger inexorably to the oculus"
+  },
+  {
+   "key": "mume:15605219",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "enormity of the construction of this hall"
+  },
+  {
+   "key": "mume:8838217",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:16106771",
+   "name": "A Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The air is stale and heavy"
+  },
+  {
+   "key": "mume:15413487",
+   "name": "Inner Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "hewn from the surrounding stone"
+  },
+  {
+   "key": "mume:1534591",
+   "name": "Orc Guard Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A massive stone door lies to the south"
+  },
+  {
+   "key": "mume:6151342",
+   "name": "Treasure Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Water trickles down from somewhere above"
+  },
+  {
+   "key": "mume:7958089",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the hall vaults to massive heights"
+  },
+  {
+   "key": "mume:243963",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "a wooden door amidst a mass of stone"
+  },
+  {
+   "key": "mume:6957408",
+   "name": "The Kennels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The stone is blotchily stained dark red"
+  },
+  {
+   "key": "mume:12326380",
+   "name": "A Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:A Small Cave"
+  },
+  {
+   "key": "mume:8737743",
+   "name": "Chamber of Despair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:14545497",
+   "name": "Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This natural cave looks rather old"
+  },
+  {
+   "key": "mume:2200448",
+   "name": "The Great Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "crashing down from the lofty dome"
+  },
+  {
+   "key": "mume:13287446",
+   "name": "Guard Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:4123878",
+   "name": "Kennels of the Uruk-Morruhk",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "line the back of the cave"
+  },
+  {
+   "key": "mume:7521141",
+   "name": "An Animal Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "another alcove hewn out of the stone"
+  },
+  {
+   "key": "mume:12026642",
+   "name": "The Kennels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:INDOORS"
+  },
+  {
+   "key": "mume:10696189",
+   "name": "A Worn Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The jagged and protruding stone leaking"
+  },
+  {
+   "key": "mume:6510190",
+   "name": "Harkz's Horrible Sleeping Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:2106126",
+   "name": "The Gambling Den",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "low hanging torches on the stone walls"
+  },
+  {
+   "key": "mume:11673920",
+   "name": "An Animal Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Another stone cul-de-sac has been formed here"
+  },
+  {
+   "key": "mume:3062112",
+   "name": "The Kennels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "due to the lack of ventilation"
+  },
+  {
+   "key": "mume:11259005",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "presses down on the ceiling"
+  },
+  {
+   "key": "mume:669690",
+   "name": "An Animal Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "worked into a rough cul-de-sac"
+  },
+  {
+   "key": "mume:758267",
+   "name": "Underground Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "An underground cavern splits off into smaller branches"
+  },
+  {
+   "key": "mume:7294017",
+   "name": "Wet Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "you have descended a significant distance"
+  },
+  {
+   "key": "mume:2067508",
+   "name": "Stone Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The mark of chisel tools across the rock"
+  },
+  {
+   "key": "mume:15935909",
+   "name": "Limestone Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "reach both the floor and the ceiling"
+  },
+  {
+   "key": "mume:4602165",
+   "name": "A Long, Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "plunges steeply into the depths"
+  },
+  {
+   "key": "mume:16245037",
+   "name": "A Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Cracks and crevices along the edges of the cavern"
+  },
+  {
+   "key": "mume:13884798",
+   "name": "Stone Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A dark and dreary cave leads south"
+  },
+  {
+   "key": "mume:3140110",
+   "name": "Limestone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The weight of the caves themselves"
+  },
+  {
+   "key": "mume:16427575",
+   "name": "A Long, Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Despite the depths already travelled"
+  },
+  {
+   "key": "mume:15225958",
+   "name": "A Deeply Plunging Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "how far down it goes"
+  },
+  {
+   "key": "mume:14649199",
+   "name": "Hidden Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Throughout the cave one can smell"
+  },
+  {
+   "key": "mume:11895894",
+   "name": "Dark Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "announcing its natural shape"
+  },
+  {
+   "key": "mume:14869535",
+   "name": "Limestone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Twisting its way miles below the ground"
+  },
+  {
+   "key": "mume:16141010",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:12287965",
+   "name": "Passage into the Depths",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "with stalactites and stalagmites jutting from the stone"
+  },
+  {
+   "key": "mume:10739545",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "cobwebs hang across the ceiling"
+  },
+  {
+   "key": "mume:8145836",
+   "name": "Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:13286128",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:6943581",
+   "name": "Deep Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a gaping precipice, and from far below"
+  },
+  {
+   "key": "mume:4918238",
+   "name": "Silent Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "walls here are carved in a strange way"
+  },
+  {
+   "key": "mume:12893402",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the walls to the floor and ceiling"
+  },
+  {
+   "key": "mume:15114011",
+   "name": "Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "another sharp drop into the pitch black depths"
+  },
+  {
+   "key": "mume:16384041",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cracks in the ground zigzag across the floor"
+  },
+  {
+   "key": "mume:581673",
+   "name": "Rocky Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The floor and ceiling of this passage"
+  },
+  {
+   "key": "mume:5466659",
+   "name": "Side Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:3910098",
+   "name": "Bend in the Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Obscured alcoves strangely line the walls"
+  },
+  {
+   "key": "mume:11219979",
+   "name": "Lair of the Spider",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "webs covering the walls, floor, and ceiling"
+  },
+  {
+   "key": "mume:10706030",
+   "name": "Silvery Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "lighting up the cavern"
+  },
+  {
+   "key": "mume:2532245",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:1574679",
+   "name": "Broken Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:8198305",
+   "name": "Rocky Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7555591",
+   "name": "Rough Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:9160234",
+   "name": "Silent Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "fall through cracks on the ceiling"
+  },
+  {
+   "key": "mume:12281351",
+   "name": "An Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this natural cavern's height is immense"
+  },
+  {
+   "key": "mume:7235989",
+   "name": "Circular Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "roughly carved into a round room"
+  },
+  {
+   "key": "mume:6206301",
+   "name": "A Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:8797625",
+   "name": "A Crudely Carved Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a wide and tall tunnel"
+  },
+  {
+   "key": "mume:14905772",
+   "name": "Rocky Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "twists and turns its way across the chasm"
+  },
+  {
+   "key": "mume:1684117",
+   "name": "End of the Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "closing off into the rest of the stone"
+  },
+  {
+   "key": "mume:12875973",
+   "name": "Hidden Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7707045",
+   "name": "An Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Moss and lichen grow in abundance along glistening rocks"
+  },
+  {
+   "key": "mume:12361091",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling is cracked and jagged"
+  },
+  {
+   "key": "mume:1310515",
+   "name": "Rocky Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "lies a deep rocky hole"
+  },
+  {
+   "key": "mume:4850246",
+   "name": "A Crudely Carved Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this haphazardly hewn tunnel is indeed strange"
+  },
+  {
+   "key": "mume:486163",
+   "name": "Rocky Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Water drip-drops intermittently from the ceiling"
+  },
+  {
+   "key": "mume:8544951",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "hit your head on the protruding stalactites"
+  },
+  {
+   "key": "mume:8955797",
+   "name": "An Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "stay towards the sides of the tunnel"
+  },
+  {
+   "key": "mume:11322467",
+   "name": "Caved-in Bend in a Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "ends abruptly in a huge cave-in"
+  },
+  {
+   "key": "mume:1680083",
+   "name": "A Crudely Carved Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Massive gashes in the stone itself"
+  },
+  {
+   "key": "mume:5390474",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the tunnel here becomes suddenly much higher"
+  },
+  {
+   "key": "mume:896649",
+   "name": "A Dark Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "emptying into a large, underground lake"
+  },
+  {
+   "key": "mume:471580",
+   "name": "A Crudely Carved Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Deeper and deeper this goes"
+  },
+  {
+   "key": "mume:4929433",
+   "name": "A Large Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The tunnel ends leading into a murky cave"
+  },
+  {
+   "key": "mume:4911354",
+   "name": "A Natural Stairway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This hidden vertical tunnel rises almost straight up"
+  },
+  {
+   "key": "mume:9461049",
+   "name": "A Filthy Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the powerful beings that built this tunnel"
+  },
+  {
+   "key": "mume:5874698",
+   "name": "Hidden Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Stalactites still hang true"
+  },
+  {
+   "key": "mume:1993895",
+   "name": "A Filthy Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Taking another sharp plunge downwards into its inward spiral"
+  },
+  {
+   "key": "mume:13610250",
+   "name": "A Side Tunnel in the Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling is much taller and rougher"
+  },
+  {
+   "key": "mume:2894960",
+   "name": "Hall of the Arcane",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "stretch upwards into the rock above you"
+  },
+  {
+   "key": "mume:8967857",
+   "name": "Lair of the Trolls",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "carve caverns out of the rock itself"
+  },
+  {
+   "key": "mume:642871",
+   "name": "A Circular Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling is high"
+  },
+  {
+   "key": "mume:12688798",
+   "name": "Lair of the Trolls",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the cavern stretches yet higher above your head"
+  },
+  {
+   "key": "mume:7736264",
+   "name": "Cave of the Old Trolls",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "carving a large cul-de-sac out of the granite"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7647268",
+   "exit": "up",
+   "to": "mume:13199819",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "Directly south, under the protection of"
+  },
+  {
+   "from": "mume:5778923",
+   "exit": "up",
+   "to": "mume:5515499",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:12660",
+   "exit": "up",
+   "to": "mume:2645367",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "refuse and garbage has been carelessly thrown"
+  },
+  {
+   "from": "mume:9008205",
+   "exit": "north",
+   "to": "mume:1669150",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "as they lead down into the mines"
+  },
+  {
+   "from": "mume:11447748",
+   "exit": "west",
+   "to": "mume:3990097",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "dips lower into the bowels of the earth"
+  },
+  {
+   "from": "mume:15996821",
+   "exit": "up",
+   "to": "mume:1739894",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "an opening leading to a cave below"
+  },
+  {
+   "from": "mume:15553563",
+   "exit": "up",
+   "to": "mume:14285161",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A short climb up leads to a small ledge"
+  },
+  {
+   "from": "mume:11392311",
+   "exit": "north",
+   "to": "mume:11059680",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a shallow depression and slowly flows south"
+  },
+  {
+   "from": "mume:11059680",
+   "exit": "north",
+   "to": "mume:1964889",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The rocky outcroppings make for excellent handholds"
+  },
+  {
+   "from": "mume:16649802",
+   "exit": "west",
+   "to": "mume:9984695",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The ledge slopes downward into the quarry"
+  },
+  {
+   "from": "mume:4228336",
+   "exit": "north",
+   "to": "mume:12606457",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The ground sharply raises to the north"
+  },
+  {
+   "from": "mume:4692262",
+   "exit": "up",
+   "to": "mume:5731717",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the orcs have placed wooden ladders"
+  },
+  {
+   "from": "mume:535656",
+   "exit": "up",
+   "to": "mume:1387584",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "deep in the depths of the well"
+  },
+  {
+   "from": "mume:15781442",
+   "exit": "up",
+   "to": "mume:535656",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "as you dive deeper into the heart"
+  },
+  {
+   "from": "mume:16447611",
+   "exit": "up",
+   "to": "mume:15653542",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A ladder leads up through a hole"
+  },
+  {
+   "from": "mume:1638415",
+   "exit": "south",
+   "to": "mume:2836770",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel bends sharply upwards"
+  },
+  {
+   "from": "mume:16106771",
+   "exit": "up",
+   "to": "mume:9940890",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  },
+  {
+   "from": "mume:7294017",
+   "exit": "south",
+   "to": "mume:758267",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "you have descended a significant distance"
+  },
+  {
+   "from": "mume:16245037",
+   "exit": "south",
+   "to": "mume:7294017",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the tunnels floor drops dramatically"
+  },
+  {
+   "from": "mume:4602165",
+   "exit": "up",
+   "to": "mume:758267",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "plunges steeply into the depths"
+  },
+  {
+   "from": "mume:3140110",
+   "exit": "up",
+   "to": "mume:15935909",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the tunnel plunges sharply downwards"
+  },
+  {
+   "from": "mume:15225958",
+   "exit": "up",
+   "to": "mume:4602165",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "difficult to stop from sliding downwards"
+  },
+  {
+   "from": "mume:12287965",
+   "exit": "up",
+   "to": "mume:15225958",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The passage levels out more or less"
+  },
+  {
+   "from": "mume:8145836",
+   "exit": "up",
+   "to": "mume:14869535",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "another plunge into the inky blackness"
+  },
+  {
+   "from": "mume:10706030",
+   "exit": "up",
+   "to": "mume:15114011",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "another sharp drop into the pitch black depths"
+  },
+  {
+   "from": "mume:1574679",
+   "exit": "up",
+   "to": "mume:16384041",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to the western side of the tunnel"
+  },
+  {
+   "from": "mume:9160234",
+   "exit": "up",
+   "to": "mume:12875973",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "fall through cracks on the ceiling"
+  },
+  {
+   "from": "mume:1310515",
+   "exit": "up",
+   "to": "mume:6206301",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "lies a deep rocky hole"
+  },
+  {
+   "from": "mume:8544951",
+   "exit": "up",
+   "to": "mume:1684117",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climb down some stalagmites that are"
+  },
+  {
+   "from": "mume:4911354",
+   "exit": "up",
+   "to": "mume:896649",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rises almost straight up from the area below"
+  },
+  {
+   "from": "mume:1993895",
+   "exit": "west",
+   "to": "mume:9461049",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Taking another sharp plunge downwards"
+  },
+  {
+   "from": "mume:2894960",
+   "exit": "up",
+   "to": "mume:5874698",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:up"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The ground sharply raises to the north",
+   "The tunnel bends sharply upwards",
+   "the orcs have placed wooden ladders",
+   "rises almost straight up from the area below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7647268",
+   "exit": "east",
+   "to": "At the Wolf Gate",
+   "what": "the metal-studded double doors of the main gate, steps down into a narrow valley"
+  },
+  {
+   "room": "mume:2060386",
+   "exit": "up",
+   "to": "A Slag Pit",
+   "what": "a sloping mine tunnel up to a slag pit on the mountainside"
+  },
+  {
+   "room": "mume:1534591",
+   "exit": "up",
+   "to": "Behind the Crack",
+   "what": "a half-hidden crack up into a small natural cave near the surface"
+  },
+  {
+   "room": "mume:14649199",
+   "exit": "up",
+   "to": "Shady Place",
+   "what": "a door up out of the flooded cave into a dark wood"
+  }
+ ],
+ "doubts": [
+  "The Forest Clearing beyond the Damp Cave is a field room with no sun flag, reached through a dark cave of swampy trees; it is read as open sky, and a second look should check whether it lies outside the mountain.",
+  "Goblins End, a hidden vantage up from the Wolf's Gate, is kept at the gate's level with a step, because it joins the Goblins' Pass, which reaches the Burrow without any climb.",
+  "The Great Hall and its rooms are placed two storeys above the Burrow from the climbs west of the Tunnel Fork and the steep handhold tunnels back down to the ledge, while Pandora draws all of them at the Burrow's height; the storeys at the Steep Tunnels north of the Tunnel Junction and between the cripples' caves and the Narrow Tunnels are my placing of slopes the text gives only room by room.",
+  "The mines are put a storey below the Burrow from 'lead down into the mines', though they also open up a sloping tunnel to a slag pit on the mountainside, and both maps draw them on a separate sheet.",
+  "Throughout the deep western tunnels and the mines, gentle slopes (sloping, steep, twisting and listing tunnels) are kept on one level and only plunges, drops and handhold climbs got a storey, so the levels -1 to -5 are an order, not a measure.",
+  "The ways up and down inside the plunging tunnels (Underground Junction, Limestone Cave, Limestone Tunnel, Darkness, the Deeply Plunging Tunnel) and the short climb below the Small Ledge run along the ground, but no text says towards which side.",
+  "Many plain tunnels and caves say nothing of how they were made: hewn for orc tunnels and natural for water-worn caves is a guess from their names and neighbours, and their setting under rock rests on the terrain or the sun flag."
+ ]
+}

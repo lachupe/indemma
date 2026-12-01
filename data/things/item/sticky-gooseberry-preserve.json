@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small round brown earthenware jar with a wide mouth and the lid set aside, filled with thick greenish syrup and green translucent oval berries with tiny seeds visible. Side view, plain white background. Muted homely colours.",
+   "category": "other",
+   "colours": [
+    "pale green",
+    "olive green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "No container is named, so the jar is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The gooseberries are floating in a sticky greenish syrup. The oval berries are green and semi-transparent, with tiny seeds visible through the soft skin.",
+    "identify": "food",
+    "key": "sticky gooseberry preserve",
+    "keywords": [
+     "gooseberry",
+     "preserve"
+    ],
+    "names": [
+     "some sticky gooseberry preserve"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "Green, semi-transparent oval gooseberries floating in a thick greenish syrup. For display it is shown in a small stoppered earthenware crock.",
+   "material": [
+    "food",
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3e33c43629e7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The gooseberries are floating in a sticky greenish syrup",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes the berries and the syrup but no vessel. A preserve implies a jar, so a plain crock is assumed. Food stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sticky-gooseberry-preserve",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sticky gooseberry preserve"
+ }
+}

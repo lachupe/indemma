@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. One huge dead hollow oak trunk lying fallen on its side in a straight line, drawn along the diagonal of the picture so that both ends are seen, 36 m long, 6 m thick at the root end and 4.5 m thick at the other end, one object: both ends are open, each a rounded dark opening 3 m wide and 3.2 m high into the hollow inside, with a flat worn floor of rotten wood and mud just inside; at the thick end a torn plate of bare broken roots stands round the opening, at the thin end the trunk is snapped off clean where the crown broke away; the bark is deep-furrowed and grey-brown with moss along the upper side and a few short stubs of broken boughs; the trunk rests only on its two ends, each on a small patch of forest earth, and the long middle hangs clear with nothing under it, like a bridge. A giant oak of an ancient dark forest, long dead, wet, heavy and quiet. Muted greys and browns, dull moss green, low saturation, no carving, no door, no rock, no cave mouth, no leaves, no figures, no bright colours. The bottom cut flat under the two end patches only. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "none (the Old Forest Road, Mirkwood)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "By a Huge, Fallen Oak Trunk 108027 (\"A huge oak has fallen westwards. Its massive, hollow trunk forms a tunnel, which crosses the deep crevice to the west\"), A Narrow Trunk 109119 and An Oaken Trunk 109118 inside it (\"the hollow oaken trunk is rather tight here ... the round walls bear countless scratch marks\") and Sloping Ground before the Abyss 109115 at its west end (\"a huge stock reaches out across the chasm. The trunk is hollow, and it looks possible that one could walk inside it\"): one trunk lying east-west, an open end in each end room, three cells apart.",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2026-11-17); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (6000 triangles asked)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.842 (the user, 2026-11-16: \"this is a hollow trunk and we need a model of hollow trunk lying on the ground and its opened ends in two rooms this and 3w one to the east\"); icons session makes the model; placing it needs the hand layout that puts both ends on one row (map-edit coordinator)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:hollow-oak-trunk-fallen-span",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-hollow-oak-trunk-fallen-span",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ea8b-d342-7527-854b-4f4adc18b8d4",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 3052560,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-hollow-oak-trunk-fallen-span",
+   "md5": "44877893883b8ad8dca6da53132f2d9f",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "good against its picture: both ends open, root plate, moss; bowed in plan (the two ends are not on one straight line); 6280 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/005-hollow-oak-trunk-fallen-span",
+   "sha256": "69c32cf6b474a52487e339378484a4708bcbac2fa8a75d0ad9579f99c166b353",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A shabby swaying man with a slack fleshy face, watery eyes and a wide grin, torn and stained brown and undyed wool tunic and trousers, plain leather belt, worn shoes, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "stagger",
+    "fall",
+    "attack_punch"
+   ],
+   "colours": [
+    "stained undyed wool",
+    "dung brown",
+    "faded ochre",
+    "plain leather"
+   ],
+   "culture": "townsfolk",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "drunk",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This man staggers around, tripping over minor obstacles and banging into larger. His face consists mostly of loose\nflesh with two large watery eyes swimming in it. Although wearing tattered clothes and smelling like a whole heap of\ndung, there is a large joyous smile on his face for some reason.",
+     "gear": [
+      "a plain leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "a drunk"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A shabby man with a slack, fleshy face, large watery eyes and a broad happy grin. He wears tattered, stained brown and undyed clothes with a plain leather belt. Keep the villager body, take away the hunter's gear and retint it to filthy rags. He sways and staggers.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "011fd480c30c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wearing tattered clothes and smelling like a whole heap of dung",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives the tattered clothes, the loose face and the grin. The villager body fits once the hunter's gear is removed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:drunk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "drunk"
+ }
+}

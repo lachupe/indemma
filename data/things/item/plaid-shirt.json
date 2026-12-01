@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain shirt laid flat, front view, plain background. Long body meant to hang outside trousers, loose long sleeves, thick visible stitching along the seams, a V-neck closed with a criss-crossed cord through eyelets. Muted faded plaid of brown, dull green and cream, a little worn at the cuffs.",
+   "category": "clothing",
+   "colours": [
+    "muted brown",
+    "dull green",
+    "cream"
+   ],
+   "condition": "worn",
+   "culture": "hobbit",
+   "doubts": [
+    "The plaid colours are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "stocky bounder (hobbit)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "worn",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "plaid shirt",
+    "keywords": [
+     "shirt",
+     "plaid"
+    ],
+    "names": [
+     "a plaid shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain shirt cut long to hang outside the breeches, with heavy stitched seams and a V-neck closed by a criss-cross lace. The cloth is a muted plaid check. It is cut to hobbit size and somewhat worn and faded.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b20b349e129f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy stitches that will prevent it from getting torn easily and a laced V-neck",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "It has the same text as the common shirt, with heavy stitches and a laced V-neck; the name gives the plaid. It is worn by a hobbit bounder and its condition is worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid shirt"
+ }
+}

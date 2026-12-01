@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A tall, very muscular man blacksmith, broad shoulders, massive arms, deep-set eyes, short dark hair, full body, neutral A-pose, plain background. He wears a soot-stained grey work apron over a brown leather jerkin, stiff leather sleeves and gloves, stiff leather trousers and boots, and a black belt. He holds a long dull iron shovel. Muted earthy colours, low-poly.",
+   "build": "heavy",
+   "carries": [
+    "iron shovel"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "soot-stained leather brown",
+    "dirty grey apron",
+    "black leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "tall, muscular blacksmith",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "magic",
+      "physical"
+     ],
+     "description": "This man's powerful frame, half hidden under his dirty apron, makes him appear to be exceptionally strong, his broad\nshoulders and massive arms confirm it. Deep set eyes peer through the dim lighting to examine his work. This master\ncraftsman's eyes shimmer with a strong determination when working his craft.",
+     "gear": [
+      "a shovel (wielded two-handed)",
+      "a fine, soft leather jerkin (worn on body)",
+      "a dirty apron (worn about body)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "a tall, muscular blacksmith"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": []
+   },
+   "look": "A tall, broad-shouldered man with massive arms and deep-set eyes, his heavy frame half hidden under a dirty apron. He wears a soft leather jerkin, rigid leather sleeves, gloves, trousers and boots, with a black leather belt. Keep the pack blacksmith body, but swap its hammer for a long iron shovel held two-handed and make the apron grimy. He stands square and patient, a master craftsman at work.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "25e93320c7e6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This man's powerful frame, half hidden under his dirty apron",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack Blacksmith matched by name fits the text's powerful frame, apron and leather. Only the wielded shovel and the dirt need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-muscular-blacksmith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall, muscular blacksmith"
+ }
+}

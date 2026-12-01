@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "construct",
+   "basis": "stated",
+   "brief": "A larger-than-life grey granite statue of an armoured dwarf warrior, carved plate armour, helmet with open visor showing a grim stone face and braided stone beard, a two-handed double-headed axe raised, weathered surface with patches of lichen, full body, neutral A-pose, plain background",
+   "build": "huge",
+   "carries": [
+    "two-handed axe"
+   ],
+   "clips": [
+    "attack_slash",
+    "stomp_quake"
+   ],
+   "colours": [
+    "granite grey",
+    "weathered stone",
+    "dull iron",
+    "lichen green"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 2.0,
+   "input": {
+    "key": "dwarven statue",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "stone",
+      "physical"
+     ],
+     "description": "The dwarven statue is dressed in full metal armour, its mask is open showing a determined and grim face cut in stone.\nIt is brandishing its weapon as if it will actively protect the sarcophagus from unexpected guests.",
+     "gear": [
+      "a two-handed axe (wielded two-handed)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "neuter"
+    },
+    "names": [
+     "A dwarven statue",
+     "Dwarven statue",
+     "a dwarven statue"
+    ],
+    "now": {
+     "archetype": "construct",
+     "how": "notable dwarven-statue",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+     "notable": {
+      "archetype": "construct",
+      "height": 2.0,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+       "res://assets/creatures/standout7/golem/Rock_Golem.fbx"
+      ],
+      "role": "notable",
+      "title": "Dwarven statue"
+     },
+     "smob": true
+    },
+    "race": "statue",
+    "room": [
+     "A dwarven statue stands poised before the silverydoor."
+    ],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Double-headed axe (ONE 20 OB cleaver), black horn short bow on skeleton (with low probability). Black horn shortbow Can anyone confirm this axe load? It is an item I have never seen in game or heard mentioned, ever. - Belamir I can confirm the load, have looted it at least 3 times. - Staub",
+     "location": "Southern Dunland, jump down 2w s of lodgedboulder (costs like 100 hps though). A Half-Elf managed to drop to -13 hps from 177, so it probably depends on your weight/climb skill how much damage you will take. /Alf",
+     "strategy": "Statue is not aggressive, it even doesn't remember these who already attacked it. It is VERY hard to stab, and it's hits HURTS - it is why almost impossible to solo it. Though, usual strategy for any non-soloable mob (hey, I'm maxbuffer, with group of 7 casters we will clear Arda!) doesn't not work here as well as usual: statue is the one mob in MUME (except Sage) which quakes! So: cleric must sanc hitters and rest outside, they go leather/aggressive and just hit statue to death, rescuing each another. Cleric enters when statue is awful to get exp. For mages it takes MUCH more time. They must store 2 fballs or 3 sprays and wear spellsave eq. If buffer is cleric, he must sanc himself. Just en"
+    }
+   },
+   "look": "A larger-than-life statue of a dwarf in full metal armour, carved in grey stone. Its visor is open on a grim, determined stone face. It brandishes a two-handed axe as it stands guard before a silvery door. When roused it moves heavily and stamps the ground hard enough to shake it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a819928ad84b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its mask is open showing a determined and grim face cut in stone",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes a stone dwarf in full armour with an open mask and a raised weapon. It is a super mob whose signature attack is a quake, so it gets its own Tripo model in place of today's blend of two pack models."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-statue",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven statue"
+ }
+}

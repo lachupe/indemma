@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "An old dwarf merchant in a neutral A-pose, full body, plain background. He has a very long white-grey beard and calm eyes, and wears a plain undyed linen shirt, fawn brown trousers, soft tan leather boots and a plain leather belt with a belt pouch. He holds a long white clay pipe. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "clay pipe",
+    "shop key"
+   ],
+   "clips": [
+    "smoke",
+    "sit"
+   ],
+   "colours": [
+    "undyed linen",
+    "fawn brown",
+    "soft tan leather",
+    "white-grey beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.33,
+   "input": {
+    "key": "rekk the pipeweed trader",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "You see an old dwarf with a very long beard. He holds a clay pipe in one hand and large smoke rings hover around him.\nHis eyes are filled with wisdom and he ponders your presence.",
+     "gear": [
+      "a shop key (held)",
+      "a clay pipe (held)",
+      "a plain shirt (worn on body)",
+      "a pair of cotton sleeves (worn on arms)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a plain leather belt (worn as belt)",
+      "a belt pouch (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "Rekk the pipeweed trader"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable rekk",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+     "notable": {
+      "archetype": "dwarf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Rekk"
+     }
+    },
+    "room": [
+     "Rekk the pipeweed trader is here, blowing smoke rings."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "An old dwarf with a very long white-grey beard and wise, calm eyes, a clay pipe in one hand. He wears a plain shirt with cotton sleeves, plain trousers, soft leather boots and a plain leather belt with a pouch. Keep the hand-chosen dwarf body; remove the armour and give him plain clothes and the pipe.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b172b1e3c1d3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an old dwarf with a very long beard. He holds a clay pipe in one hand",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives an old dwarf with a very long beard and a clay pipe, and his gear is all plain clothes, so the notable's dwarf body stays without its armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rekk-the-pipeweed-trader",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rekk the pipeweed trader"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft round cap made of patched silk squares in a muted plaid of dull red, moss green, ochre and dark blue, with a faint sheen. Two thin cloth strings hang from the sides. Shown alone, upright, side view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull wine red",
+    "moss green",
+    "faded ochre",
+    "dark blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the colours of the plaid, so these are chosen to suit the client's muted look."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "plaid silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "plaid"
+    ],
+    "names": [
+     "a plaid silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small soft cap sewn from many patches of silk in a plaid of muted colours, fitting close over the crown. Two thin strings hang from the sides to tie under the chin. The silk has a faint sheen, and the cap is well kept but not new.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "33d46fe9eba8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.18,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says the cap is made of many coloured silk pieces with tie strings, and its name says plaid. No stock kit covers headwear, so it needs a model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid silk cap"
+ }
+}

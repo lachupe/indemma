@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.175"
+kind: "mapedit"
+status: "needs-verification"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e1ac64a184530442944cddb27880d6ad"
+requested_at: "2026-10-31T11:45:18Z"
+stage: "shots"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+---
+
+# MAPEDIT.175 — the same, mrequest stalagmites here are carved into statues. check all blue mountains rooms for prop
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "25",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "25"
+  },
+  "created_at": "2026-10-31T11:45:18Z",
+  "description": "the same, mrequest stalagmites here are carved into statues. check all blue mountains rooms for proper props reading!",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "e1ac64a184530442944cddb27880d6ad",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          32.0,
+          -40.0
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          32.0,
+          -40.0,
+          -2.0
+        ]
+      },
+      "key": "fp:78efe246a38f",
+      "map_id": "25",
+      "mmapper_cell": [
+        32,
+        -36,
+        0
+      ],
+      "name": "Felak Mahal"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Batch 2026-10-31
+
+Props: FEAT.61 (Blue Mountains props); the check of every Blue Mountains room's props is its scope.
+
+Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.61.
+
+## Outcome 2026-12-01
+
+Checked on main 2026-12-01 (Blue Mountains session): Felak Mahal 25 has the carved Mahal stalagmite statues (landed s1130k, FEAT.285 dressing pass; picture storage/bm-halls/cap-me1/me175-25-eyes.png); every Blue Mountains room's props were read again in that pass (118 room cards, storage/bm-halls/dress-1130/rooms.json). Done.

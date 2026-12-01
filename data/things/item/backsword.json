@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thin single-edged sword with a slight curve, laid flat, side view, plain background. Plain grey steel blade with one sharp edge and a thick straight back. Hilt with a short crossguard and a simple knuckle bar, brown leather grip, small round iron pommel. Plain and practical.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "The form of the hand guard is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "gathrain (man)",
+     "young ranger (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "satisfactory",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.1,
+    "description": "This sword is long and thin, having a slight curve to it. The blade is\nrestricted to one side, the back of the sword being somewhat thickened. The\nhilt offers moderate protection to the hand that wields it.",
+    "identify": "metal slashing weapon",
+    "key": "backsword",
+    "keywords": [
+     "backsword"
+    ],
+    "names": [
+     "a backsword"
+    ],
+    "now": {
+     "model": "res://assets/weapons/meshy/Backsword.glb"
+    },
+    "type": "Slashing Weapons",
+    "weight": 132
+   },
+   "kit": "curved",
+   "look": "A long, thin, single-edged sword with a slight curve and a thickened back. The hilt has a modest guard, a short crossguard with a side ring or knuckle bar. It is plain, austere steel with a leather grip, serviceable and kept in good order.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d0389515ec7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This sword is long and thin, having a slight curve to it.",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a slightly curved, single-edged blade with a thick back and a hilt that protects the hand, and rangers carry it. The existing Backsword model suits it better than the scimitar-like curved kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:backsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "backsword"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cat",
+   "basis": "stated",
+   "brief": "A lynx in side view, full body, plain background. A long-legged big cat with a short stubby black-tipped tail, a tawny-grey coat with faint dark spots, a cream belly, a cheek ruff, and black tufts on the ear tips. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "tawny grey",
+    "dark brown spots",
+    "black",
+    "cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "lynx",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This animal looks like a big cat with black tufts of fur at the tip of its ears. It likes woodlands and heaths.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "neuter"
+    },
+    "names": [
+     "A lynx",
+     "a lynx"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A swift lynx passes by."
+    ],
+    "side": "neutral"
+   },
+   "look": "A big, long-legged wild cat with a short stubby tail, a tawny-grey coat faintly spotted, a ruff of fur at the cheeks, and black tufts on the tips of its ears. Use the cat body scaled up about three times, with the tail shortened and the ear tufts added.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f1615e932e0a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a big cat with black tufts of fur at the tip of its ears",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives a big cat with black ear tufts, so the cat body works if it is enlarged and given tufts and a short tail."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lynx",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lynx"
+ }
+}

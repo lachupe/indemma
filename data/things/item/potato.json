@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single raw lumpy irregular potato with brown-red skin, dusty and smeared with patches of dry brown soil, small eyes on the surface, plain background, side view, soft light.",
+   "category": "other",
+   "colours": [
+    "brown-red",
+    "earth brown",
+    "dusty grey-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This humpy potato is still dusty and covered with soil. Its skin is brown-red and its pulp is yellow. It can accompany meat or fish for a complete meal.",
+    "identify": "food",
+    "key": "potato",
+    "keywords": [
+     "potato",
+     "vegetable"
+    ],
+    "names": [
+     "a potato"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A single lumpy, irregular raw potato with brown-red skin. It is dusty and smeared with dry soil, as if freshly dug.",
+   "material": [
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "84d89006b97c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This humpy potato is still dusty and covered with soil. Its skin is brown-red",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.06,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a humpy potato with brown-red skin, still dusty and covered with soil."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:potato",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "potato"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small chunk of pork lying flat, browned outer surface, pinkish red flesh, thick band of off-white fat on one edge, traces of blood, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "pinkish red",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of pork",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "boar-meat",
+     "pork"
+    ],
+    "names": [
+     "a small piece of pork"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small chunk of boar pork, browned outside with traces of blood. A thick band of fat runs along one edge. It will soon spoil.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3ef03995b739",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives browned meat with blood traces. The keyword boar-meat suggests darker, fatty pork. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-pork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of pork"
+ }
+}

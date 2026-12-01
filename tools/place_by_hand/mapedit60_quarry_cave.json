@@ -1,0 +1,17 @@
+{
+	"name": "mapedit60-quarry-cave",
+	"who": "the user, 2026-10-17",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:dark-cave-5": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.60 (the user, 2026-10-17, at 8567 Dried Out Lake, exit north 'quarry' to 8566): \"8566 This cave needs to be an instance. Otherwise it produces this strange cave entrance.\" The cave space of 8566, entered from 8567 by the north exit, drawn as an instance: a cave mouth in the rocky wall north of 8567 (\"To the north you see a rocky wall\") as its portal, the room out of the world frame, its inside not laid out"
+		}
+	},
+	"watch": [
+		8566.0,
+		8567.0
+	]
+}

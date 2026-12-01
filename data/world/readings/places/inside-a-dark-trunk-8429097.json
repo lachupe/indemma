@@ -1,0 +1,677 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-dark-trunk-8429097",
+ "space": "space:inside-a-dark-trunk",
+ "bundle_hash": "21893aadf39c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A spider city spun in the crowns of several giant Mirkwood oaks: web tunnels, cocoon chambers and bough platforms on about four tiers, climbed by rough steps cut in the trunks, holes and chutes, with secret web doors into a hollow, black-wooded trunk. A walker climbs up from the forest floor at one of five places, crawls through stinking larders, nests and dead ends, and may come out on the slender top of the highest tree under the open sky.",
+ "kind": "tree nest",
+ "rooms": [
+  {
+   "key": "mume:11133861",
+   "name": "Webbed Platform",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:15343055",
+   "name": "Narrow Crawlspace",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the walls of this dark and narrow pocket"
+  },
+  {
+   "key": "mume:10843050",
+   "name": "Webs among the Trees",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The webs that comprise the walls"
+  },
+  {
+   "key": "mume:3241593",
+   "name": "Bend around a Massive Trunk",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In this webbed, winding tunnel"
+  },
+  {
+   "key": "mume:16550818",
+   "name": "Web-infested Tunnel",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a cylindrical passage that closely hugs"
+  },
+  {
+   "key": "mume:1311118",
+   "name": "Pocket of Air within the Webs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the web-infested walls of this gently swaying abode"
+  },
+  {
+   "key": "mume:2367035",
+   "name": "Swaying Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "trellis that serves as a floor"
+  },
+  {
+   "key": "mume:10068399",
+   "name": "Foul-Smelling Breeding Area",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "stuck to the walls and ceilings"
+  },
+  {
+   "key": "mume:935505",
+   "name": "Webbed Gangway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "almost transparent cobwebs cover everything in here"
+  },
+  {
+   "key": "mume:8765881",
+   "name": "Precarious Passage",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "a gangway between two huge tree-trunks"
+  },
+  {
+   "key": "mume:5520279",
+   "name": "Nest of Twigs and Branches",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "creating a natural nest of"
+  },
+  {
+   "key": "mume:16425586",
+   "name": "Sticky, Smelly Lair",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "context",
+   "quote": "near:Precarious Passage"
+  },
+  {
+   "key": "mume:790384",
+   "name": "A Giant Cocoon",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "six walls and all it contains"
+  },
+  {
+   "key": "mume:2720231",
+   "name": "Platform among the Tree Tops",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "platform high up among the tree tops"
+  },
+  {
+   "key": "mume:3071579",
+   "name": "Dark, Webbed Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "appears to be closer to the outside"
+  },
+  {
+   "key": "mume:15966414",
+   "name": "On top of the Highest Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "by the breeze. Above is nothing but"
+  },
+  {
+   "key": "mume:4378290",
+   "name": "Dark Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "creating a midnight-black passage"
+  },
+  {
+   "key": "mume:11763662",
+   "name": "Confusion of Webs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "dark, confined space where twisting passages lead"
+  },
+  {
+   "key": "mume:49817",
+   "name": "Sticky Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This tunnel bends around a trunk"
+  },
+  {
+   "key": "mume:5043871",
+   "name": "Slimy Platform",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Movement in this narrow space is severely hampered"
+  },
+  {
+   "key": "mume:14520615",
+   "name": "Creaking Boughs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "hauntingly beautiful webbed tunnel"
+  },
+  {
+   "key": "mume:10732412",
+   "name": "Spider's Pantry",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the spiders that inhabit these dark, webbed tunnels"
+  },
+  {
+   "key": "mume:10218633",
+   "name": "Webbed Gangway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sky is completely"
+  },
+  {
+   "key": "mume:10569573",
+   "name": "A Gruesome Nest",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "carefully inlaid within the webbed structure"
+  },
+  {
+   "key": "mume:249548",
+   "name": "Rancid Cocoons",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "silver-white lines the ceiling"
+  },
+  {
+   "key": "mume:5061934",
+   "name": "Web-infested Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "platform sixteen feet up in the air"
+  },
+  {
+   "key": "mume:7097433",
+   "name": "Dead End",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a thick, sticky coccoon-like room here"
+  },
+  {
+   "key": "mume:11705202",
+   "name": "Low-Hanging Webs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "From the ceiling, low-hanging webs entangle"
+  },
+  {
+   "key": "mume:4600745",
+   "name": "Sticky Junction",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel is now quite cylindrical and solid"
+  },
+  {
+   "key": "mume:10646888",
+   "name": "Webbed Intersection",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling sags slightly"
+  },
+  {
+   "key": "mume:2893028",
+   "name": "Webbed Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "though the ceiling seems to sag"
+  },
+  {
+   "key": "mume:9974300",
+   "name": "Dead End",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "lining of the tunnel web"
+  },
+  {
+   "key": "mume:12918596",
+   "name": "Messy Corner",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "stick to the walls and hang from"
+  },
+  {
+   "key": "mume:4336934",
+   "name": "Narrow Crawlspace",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "upper section of tunnel, squashing it down"
+  },
+  {
+   "key": "mume:15427258",
+   "name": "Dark Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the tunnel bends from north to east"
+  },
+  {
+   "key": "mume:9615114",
+   "name": "Webbed Junction",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "bulges in the floor and ceiling"
+  },
+  {
+   "key": "mume:4767991",
+   "name": "Tunnel around a Huge, Gnarled Trunk",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "narrow endless cave"
+  },
+  {
+   "key": "mume:1696525",
+   "name": "Dead End among the Treetops",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Abruptly the tunnel ends at a"
+  },
+  {
+   "key": "mume:3730414",
+   "name": "Webs and Vines",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "structure of the tunnel lends this place"
+  },
+  {
+   "key": "mume:4134274",
+   "name": "Dark, Webbed Landing",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Debris from the network of tunnels above"
+  },
+  {
+   "key": "mume:3696157",
+   "name": "Inside a Dark Trunk",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The interior of this tree is partly hollow"
+  },
+  {
+   "key": "mume:15475218",
+   "name": "Abrupt Ending",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the base of the tunnel"
+  },
+  {
+   "key": "mume:15835664",
+   "name": "Dark Chute",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the highest tier of tunnels"
+  },
+  {
+   "key": "mume:4218315",
+   "name": "Sticky Ledge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "perhaps this is a rarely-used section of tunnels"
+  },
+  {
+   "key": "mume:9039728",
+   "name": "Inside a Dark Trunk",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "passageway leads through the interior of this huge"
+  },
+  {
+   "key": "mume:2085876",
+   "name": "Inside a Dark Trunk",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "hollow spots inside the trunk"
+  },
+  {
+   "key": "mume:3267832",
+   "name": "Webbed Intersection",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "what is now effectively a tunnel"
+  },
+  {
+   "key": "mume:591058",
+   "name": "Crooked Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This section of the passage is very uneven"
+  },
+  {
+   "key": "mume:9278101",
+   "name": "A Sinister Junction",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ceiling, traps of an unseen predator"
+  },
+  {
+   "key": "mume:14669844",
+   "name": "Cluster of Cocoons",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "no sunlight can possibly penetrate through"
+  },
+  {
+   "key": "mume:338902",
+   "name": "Festering Cocoons",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "neatly boxed-in on all sides except the north"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10843050",
+   "exit": "up",
+   "to": "mume:16550818",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "along what looks like rough steps"
+  },
+  {
+   "from": "mume:16550818",
+   "exit": "up",
+   "to": "mume:2367035",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rough steps that lead either upwards"
+  },
+  {
+   "from": "mume:3241593",
+   "exit": "up",
+   "to": "mume:1311118",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "move up or down along the tree-trunk"
+  },
+  {
+   "from": "mume:1311118",
+   "exit": "up",
+   "to": "mume:935505",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "oneself into a dark hole"
+  },
+  {
+   "from": "mume:2720231",
+   "exit": "up",
+   "to": "mume:15966414",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Upon the highest and slenderest branches"
+  },
+  {
+   "from": "mume:4378290",
+   "exit": "up",
+   "to": "mume:3071579",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the smelly, black hole leading down"
+  },
+  {
+   "from": "mume:10218633",
+   "exit": "up",
+   "to": "mume:5043871",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "lazily upwards upon a sticky platform"
+  },
+  {
+   "from": "mume:249548",
+   "exit": "up",
+   "to": "mume:14520615",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Along the upward slope"
+  },
+  {
+   "from": "mume:2893028",
+   "exit": "up",
+   "to": "mume:4336934",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A small hole above, running next"
+  },
+  {
+   "from": "mume:4767991",
+   "exit": "up",
+   "to": "mume:3730414",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the tunnel stretches up and descends below"
+  },
+  {
+   "from": "mume:4134274",
+   "exit": "up",
+   "to": "mume:4767991",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "The long passage from almost vertically above"
+  },
+  {
+   "from": "mume:3267832",
+   "exit": "up",
+   "to": "mume:15835664",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a tunnel stretching up to untold heights"
+  },
+  {
+   "from": "mume:9278101",
+   "exit": "up",
+   "to": "mume:3267832",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "upwards a darker, stickier tunnel continues"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "along what looks like rough steps",
+   "the tunnel stretches up and descends below",
+   "lazily upwards upon a sticky platform",
+   "Along the upward slope"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11133861",
+   "exit": "down",
+   "to": "Foot of a Great Tree",
+   "what": "a climb down the giant oak by rough steps cut in its trunk to the forest floor"
+  },
+  {
+   "room": "mume:935505",
+   "exit": "south",
+   "to": "Den of Spiders",
+   "what": "the opening into the spiders' den, a deathtrap"
+  },
+  {
+   "room": "mume:5061934",
+   "exit": "down",
+   "to": "Webbed Swamplands",
+   "what": "a climb down from a platform sixteen feet up to the swamp floor"
+  },
+  {
+   "room": "mume:4600745",
+   "exit": "east",
+   "to": "Mirkwood Forest",
+   "what": "a one-way way out of the web tunnel into the forest"
+  },
+  {
+   "room": "mume:10646888",
+   "exit": "down",
+   "to": "Mirkwood Forest",
+   "what": "a climb down from the web intersection to the webbed forest floor"
+  },
+  {
+   "room": "mume:9278101",
+   "exit": "down",
+   "to": "Trees at the Edge of the Road",
+   "what": "a climb down from the web junction to the trees by the road"
+  }
+ ],
+ "doubts": [
+  "The setting list has no word for a spider-spun tunnel high in a tree crown: such rooms are written indoors and built (webs, trellises and bundled boughs laid by spiders); the drawing should put them aloft in the canopy, not on the ground.",
+  "The three Inside a Dark Trunk rooms are written under_rock and natural, but what is overhead is the wood of a hollow oak, not rock; the drawing should keep them inside a trunk.",
+  "Nest of Twigs and Branches is written natural from its own words, yet its footing is 'too even for being a creation of nature'; check whether it should be built.",
+  "Swaying Platform, Precarious Passage, Platform among the Tree Tops, Web-infested Platform and Nest of Twigs and Branches carry no sun flag and are written outdoor_level as open platforms under the canopy; measure their sun flag in game.",
+  "Webbed Platform is NO_SUNDEATH yet reads as an open lookout over the forest floor; it is written indoors from the flag only, check it.",
+  "Many FOREST-terrain rooms (Webs among the Trees, Webbed Gangway north of the den, Creaking Boughs, Sticky, Smelly Lair, Dark, Webbed Passage, Webbed Junction, Dark, Webbed Landing, Sticky Ledge, A Sinister Junction, Festering Cocoons) are by their text enclosed web tunnels or chambers, and are written indoors against the terrain.",
+  "The height of the whole place above the forest floor is not given (only Web-infested Platform says sixteen feet); level 0 is the lowest canopy tier, not the ground, and the five climbs in are left at an open height.",
+  "The climb from Dark, Webbed Landing ('long passage from almost vertically above') and from Webbed Intersection ('untold heights') are written deep, yet the levels count them as one tier each; check the heights.",
+  "Rancid Cocoons climbs 'along the upward slope' to Creaking Boughs and the Webbed Gangway spirals upwards to Slimy Platform, but no side is given; MMapper draws Creaking Boughs seven cells west of Rancid Cocoons, which the text does not confirm.",
+  "The exit east from Sticky Junction to Mirkwood Forest leads out of a treetop tunnel one way with no climb told; check whether it is a drop to the forest floor.",
+  "The found layer calls this one shaft named Inside a Dark Trunk, but the text spreads it over several tree crowns joined by gangways ('between two tree crowns'), with the trunk rooms only a side pocket; it should be drawn as a web town across several trees."
+ ]
+}

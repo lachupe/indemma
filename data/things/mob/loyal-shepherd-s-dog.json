@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "implied",
+   "brief": "A shaggy sheepdog in side view, full body, plain background, standing alert. A dark brown coat with an off-white chest and muzzle, half-pricked ears, a long plumed tail. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run",
+    "bark"
+   ],
+   "colours": [
+    "dark brown",
+    "off-white",
+    "grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.55,
+   "input": {
+    "key": "loyal shepherd's dog",
+    "names": [
+     "A loyal shepherd's dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A loyal shepherd's dog is standing here."
+    ],
+    "side": "neutral"
+   },
+   "look": "A medium-sized, shaggy sheepdog with a dark brown and off-white coat, alert ears and a long plumed tail, standing watchfully. Use the husky body with a shaggier coat, recoloured to dark brown and white.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b1aede3a2d31",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A loyal shepherd's dog",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A shepherd's dog should look like a working herding dog. The husky body fits once it is recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:loyal-shepherd-s-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "loyal shepherd's dog"
+ }
+}

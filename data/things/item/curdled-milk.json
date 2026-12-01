@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A clump of soft uneven lumps of curdled milk cheese, pale yellow with sickly yellow-green tint, moist glossy surface, small pool of thin whey, side view, plain background",
+   "category": "other",
+   "colours": [
+    "pale yellow",
+    "sickly yellow-green",
+    "off-white"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "No vessel is named, though spoiled milk weighing nearly a kilo would usually sit in something."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "What once was fresh milk has now turned into something else. The liquid has started to solidify into coagulated lumps of a yellow-green cheese.",
+    "identify": "food",
+    "key": "curdled milk",
+    "keywords": [
+     "curds",
+     "curdled",
+     "cheese",
+     "milk"
+    ],
+    "names": [
+     "some curdled milk"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A clump of soft, uneven lumps of coagulated curd with a sickly yellow-green tint. The lumps are moist and glossy, with a little thin whey around them.",
+   "material": [
+    "cheese"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5bd4ab9c3227",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coagulated lumps of a yellow-green cheese",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes milk turned to coagulated lumps of yellow-green cheese. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:curdled-milk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "curdled milk"
+ }
+}

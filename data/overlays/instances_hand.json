@@ -1,0 +1,219 @@
+{
+ "schema": 1,
+ "what": "The hand's sites per space (FEAT.224 package 5): what a place is and how its ways in look, over the rule pass (bake/sites.py reads it through bake/hand_layers.py; the bake writes sites.json). A row names the space; `sites` splits it into several places (each with its own entrances, by room outside and side; `inner`: a way between two rooms of the space); without `sites` the row's fields go over the rule's one site. `rest`: what the ways no hand site names get, the rule's site (rule, the default) or none. Every row has a `why` in plain words and a `source`.",
+ "spaces": {
+  "space:the-dwarven-halls-of-the-blue-mountains": {
+   "why": "The gate of the dwarves' halls under Ered Luin at the head of the Worn Trail is carved into the mountain: the rock rises across Marble Staircase's west side and the gate is cut into that face, one face with the mountain behind it, never a gate standing on the grass before a ridge.",
+   "source": "the user, MAPEDIT.162 (2026-10-28) and MAPEDIT.330 (2026-11-04; 2026-11-12 from End of the Worn Trail 87: \"the mountains must come closer, so that the gate is part of the ridge to the west, carved into one continuous face with no dark slot\")",
+   "by": "fix/blue-mountains worker", "date": "2026-11-12", "rest": "rule",
+   "sites": [
+    {"name": "The Dwarven Halls of the Blue Mountains", "type": "underground_hall", "culture": "dwarven", "recipe": "rock_mouth",
+     "why": "The halls' front gate from Marble Staircase; their other ways keep the rule's site.",
+     "source": "the user, MAPEDIT.162/330",
+     "entrances": [
+      {"room": 86, "side": "w", "kind": "gate", "set_into": "cliff", "door": "leaf", "leaf": "iron", "frame": "stone", "size": "gate", "mouth": "rock_face",
+       "why": "a marble stair down into the mountain and two huge iron doors (the gri-3b reading, conf 0.7): the dwarven gate cut into a rock face the bake raises across 86's west side"}
+     ]}
+   ]
+  },
+  "space:the-last-bridge-fortress": {
+   "why": "Two separate places, not one: the ruined fort on the river island and the priest's temple with its bell-tower on the hill. The crypt and the scaly beast's round tunnels lie under both and are no place of their own.",
+   "source": "the user (R1b answer 2: front, back and underground ways); Fable E6; gri-3b reading",
+   "by": "entrances session", "date": "2026-11-12", "rest": "none",
+   "sites": [
+    {"name": "the Last Bridge fort", "type": "fort", "culture": "dunedain", "state": "ruined", "recipe": "walled",
+     "why": "The fort's front gate from Before the Gate, and the hidden slab out in Rocky Plains at the far end of its escape tunnel (tower basement, storage room, escape tunnel, Granite Chamber).",
+     "source": "the user R1b; Fable E6",
+     "entrances": [
+      {"room": 5567, "side": "e", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "gate", "closed_side": true,
+       "why": "the fort's front gate through the ruined gatehouse: the Ruined Gatehouse 5579 says \"to the west a very rusty portcullis still stands\", so the leaf in the west gate is an old iron portcullis, not a wooden gate (MAPEDIT.707, 2026-11-14: \"there got to be a GATE to the west\"; the reading's grate)"},
+      {"room": 5579, "side": "e", "inner": true, "kind": "archway", "set_into": "wall", "door": "none", "frame": "stone", "size": "gate", "closed_side": false,
+       "why": "the gatehouse's inner gate toward the Old Courtyard: \"of the enormous gates that once guarded the eastern entrance only the bronze hinges remain\", so a great stone gateway with no leaf (MAPEDIT.707, 2026-11-14; ruined Dunedain masonry)"},
+      {"room": 5640, "side": "d", "kind": "hatch", "set_into": "ground", "door": "hidden", "leaf": "stone", "frame": "stone", "size": "door", "closed_side": false,
+       "why": "the fort's escape tunnel comes up under a hidden slab in the plain across the river; to give it to the temple instead, move this entrance to the temple's site"}
+     ]},
+    {"name": "the priest's temple and tower", "type": "temple", "state": "ruined", "recipe": "building",
+     "why": "The temple on its pine hill: the iron front door in its wall (through the orcs' guardroom) and the hidden mossy back door in the hillside under it, onto the narrow winding stair.",
+     "source": "the user R1b; Fable E6; gri-3b reading",
+     "entrances": [
+      {"room": 103154, "side": "e", "kind": "house_door", "set_into": "building", "door": "leaf", "leaf": "iron", "frame": "stone", "size": "door", "closed_side": false,
+       "why": "the priest's front door, an iron door in the temple's old stone wall"},
+      {"room": 5706, "side": "w", "kind": "house_door", "set_into": "hillside", "door": "hidden", "leaf": "wood", "frame": "rock", "size": "door", "closed_side": true, "land": "hillside",
+       "why": "the mossy back door, a built door set into the hillside below the temple"}
+     ]}
+   ]
+  },
+  "space:tharbad": {
+   "why": "A walled city: two great wooden gates north and south, and two river gates of iron bars in the city wall where the river runs through. The city draws its own walls (its sides); the gates are set in them.",
+   "source": "the user (R1b answer 3); gri-3b reading",
+   "by": "entrances session", "date": "2026-11-12",
+   "type": "city", "culture": "dunedain", "state": "ruined", "recipe": "walled",
+   "entrances": [
+    {"room": 11214, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the north gate"},
+    {"room": 11603, "side": "n", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the south gate"},
+    {"room": 11262, "side": "e", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
+     "why": "the west river gate: iron bars in the city wall at the water"},
+    {"room": 11846, "side": "w", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
+     "why": "the east river gate: iron bars in the city wall at the water"}
+   ]
+  },
+  "space:the-dungeons-of-tharbad": {
+   "why": "The Tube, Tharbad's thieves' underground: entered by the inn's cellar stair, the hidden trapdoor in the sentry house by the north gate and a hidden way from the Illusionist's House. Inside, the Assembly Room's hidden trapdoor leads down a narrow tunnel past a landing with boats into the Catacombs. The Catacombs' one-way way out under the water into the Greyflood stays as it is (one-way ways keep today's look).",
+   "source": "the user (R1b answer 3, the trapdoor); R1b reading",
+   "by": "entrances session", "date": "2026-11-12",
+   "sites": [
+    {"name": "the Tube", "type": "underground_hall", "culture": "mannish", "recipe": "in_wall",
+     "entrances": [
+      {"room": 11493, "side": "e", "kind": "house_door", "set_into": "wall", "door": "hidden", "why": "the hidden way from the Illusionist's House"},
+      {"room": 11532, "side": "n", "kind": "stair_head", "set_into": "building", "door": "leaf", "why": "the inn's cellar stair"},
+      {"room": 93651, "side": "d", "kind": "hatch", "set_into": "building", "door": "hidden", "leaf": "trapdoor", "closed_side": false, "why": "the hidden trapdoor in the sentry house by the north gate"},
+      {"room": 11700, "side": "d", "inner": true, "kind": "hatch", "set_into": "building", "door": "hidden", "leaf": "trapdoor", "closed_side": false,
+       "why": "the hidden trapdoor in the floor of the thieves' Assembly Room (the map on the wall), down a narrow tunnel to the Catacombs"}
+     ]}
+   ]
+  },
+  "space:the-inner-yard": {
+   "why": "The Chief of Tharbad's small palace: behind the white arch north of Master Road a paved yard with a fountain, and on its east side ONE well-built house with a single door into the Waiting Room. The dining hall, the old cistern behind its wall, the office and the vault behind the picture are rooms of that one house, reached inside, with no doors of their own.",
+   "source": "the user (R1b answer 1: exit S, one room, kept as the size of what stands in the yard); Fable E1",
+   "by": "entrances session", "date": "2026-11-12",
+   "sites": [
+    {"name": "the Inner Yard", "type": "garden", "culture": "mannish", "recipe": "in_wall",
+     "entrances": [
+      {"room": 11509, "side": "n", "kind": "archway", "set_into": "wall", "door": "none", "frame": "stone", "size": "wide", "why": "the white arch in the street's north side"}
+     ]},
+    {"name": "the Chief of Tharbad's house", "type": "house", "culture": "mannish", "state": "worn", "recipe": "building",
+     "why": "One house, one door; the user may want the door south instead: change this entrance's side.",
+     "parts": [{"part": "hall", "rooms": [11568, 11569]}, {"part": "cellar", "rooms": [11570]}, {"part": "chamber", "rooms": [11571, 11572]}],
+     "entrances": [
+      {"room": 11567, "side": "e", "inner": true, "kind": "house_door", "set_into": "building", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "door", "closed_side": false,
+       "why": "the house's one door, from the yard's east side into the Waiting Room"}
+     ]}
+   ]
+  },
+  "space:cellar-of-a-citadel": {
+   "why": "The cellar and crypts under the Ruins of a Citadel 4574 (Cellar 4598, Crypts 4599-4601), one ruined Numenorean place: old stone stairs lead down from the great pit of fallen, moss-grown stoneblocks, to a wrecked stone cellar with pillars and partly razed walls. No door, a broad open stair.",
+   "source": "the user, MAPEDIT.671/672 (2026-11-13: \"make this and rooms E E N all one instance\"; \"this should be ruins of a citadel\"); the gri-3b reading of 4574 down (stair_head, stoneblocks, conf 0.7)",
+   "by": "mapedit batch 5 worker", "date": "2026-11-14",
+   "type": "cellar", "culture": "dunedain", "state": "ruined", "recipe": "stair",
+   "entrances": [
+    {"room": 4574, "side": "d", "kind": "stair_head", "set_into": "ground", "door": "none", "frame": "stone", "size": "wide", "closed_side": false,
+     "why": "old stone stairs lead down into the large hole of the ruined citadel (4574 down | 4598 up)"}
+   ]
+  },
+  "space:goatherd-s-hut": {
+   "why": "A small hut with a plain wooden door at the foot of a tall steep hillside rising south behind it; the map's hidden flag is no secret here, the words call it an ordinary door.",
+   "source": "Fable E7; gri-3 reading",
+   "by": "entrances session", "date": "2026-11-12",
+   "type": "hut", "culture": "mannish", "state": "intact", "recipe": "building", "land": "hillside",
+   "entrances": [
+    {"room": 1048, "side": "s", "kind": "house_door", "set_into": "building", "door": "leaf", "leaf": "wood", "frame": "timber", "size": "door", "closed_side": false,
+     "why": "the hut's front door, below the hillside"}
+   ]
+  },
+  "space:a-hollow-ridge": {
+   "why": "The Hollow Ridge is a cave entered from the head of A Rocky Gully, a dark cave-mouth in the gully's rock wall to the south, a hundred feet high; the stoor village below is an instance of its own (MAPEDIT.699), so the stored village reading of this space no longer describes it. Undo: drop this row.",
+   "source": "the user, MAPEDIT.693 (2026-11-13, at Cave in the Hillside 5400: \"this should be an instance already, including all rooms: E, E N, E E N, E E, E E S\"); 5399's words: \"The walls of the gulch are a hundred feet high ... To the south is a dark cave-mouth\"",
+   "by": "mapedit worker (MAPEDIT batch 6, caves and the stoor village)", "date": "2026-11-14",
+   "name": "A Hollow Ridge", "type": "cave", "culture": "natural", "state": "intact", "recipe": "rock_mouth", "icon": "cave", "land": "rock",
+   "entrances": [
+    {"room": 5399, "side": "s", "kind": "cave_mouth", "set_into": "cliff", "door": "none", "leaf": "", "frame": "rock", "size": "door", "closed_side": true,
+     "mouth": "rock_face", "why": "the dark cave-mouth in the south wall at the head of the gully, the way into Cave in the Hillside 5400"}
+   ]
+  },
+  "space:cold-cellar": {
+   "why": "The goatherd's cold cellar: a hidden square wooden door in the hillside east of the hut, not a trapdoor (a way on a side is never a hatch).",
+   "source": "Fable E7; gri-3b reading",
+   "by": "entrances session", "date": "2026-11-12",
+   "type": "cellar", "culture": "mannish", "recipe": "knoll_mouth", "land": "hillside",
+   "entrances": [
+    {"room": 1048, "side": "e", "kind": "house_door", "set_into": "hillside", "door": "hidden", "leaf": "wood", "frame": "timber", "size": "door", "closed_side": true,
+     "why": "a hidden wooden door set into the hillside"}
+   ]
+  },
+  "space:under-the-dike": {
+   "why": "A shelter cut into the baked earth of a dike: a grassy bank with a small hidden opening at its foot. No cottage and no box of walls.",
+   "source": "Fable E9; gri-3b reading",
+   "by": "entrances session", "date": "2026-11-12",
+   "type": "cave", "culture": "natural", "recipe": "knoll_mouth", "show": "instance", "land": "bank",
+   "entrances": [
+    {"room": 4957, "side": "e", "kind": "culvert", "set_into": "bank", "door": "hidden", "leaf": "", "frame": "earth", "size": "narrow", "closed_side": true,
+     "mouth": "hump", "lintel": false, "why": "the hidden culvert at the foot of the dike's bank, no lintel"}
+   ]
+  },
+  "space:weathertop-2": {
+   "why": "The cairn on Weathertop's western flank is a barrow-like mound, a dome of stones whose hidden slab is its door. Its own words say it is no tomb for burial, so the sample reading called it a hole; it still looks like a barrow. The other ways into Weathertop keep the rule's site.",
+   "source": "the coordinator's brief (package 5); Fable E8 (one dome, the slab its door); gri-3 sample",
+   "by": "entrances session", "date": "2026-11-12", "rest": "rule",
+   "sites": [
+    {"name": "the cairn on the western flank", "type": "barrow", "recipe": "barrow", "land": "mound",
+     "entrances": [
+      {"room": 4960, "side": "d", "kind": "hatch", "set_into": "knoll", "door": "hidden", "leaf": "stone", "frame": "stone", "size": "door", "closed_side": false,
+       "why": "the hidden slab in the cairn's top, down into Inside the Cairn (79970)"}
+     ]},
+    {"name": "Weathertop's Watery Chute", "type": "cave", "recipe": "rock_mouth", "land": "rock",
+     "why": "the stream's narrow watery tunnel out of the rock into a gully: a cave mouth, never a crawl-sized culvert (gri-3c pilot: the reading said culvert at conf 0.4)",
+     "entrances": [
+      {"room": 4979, "side": "w", "kind": "cave_mouth", "set_into": "hillside", "door": "none", "leaf": "", "frame": "rock", "size": "door", "closed_side": true,
+       "why": "where the stream comes out of the rock, the way into Weathertop's Watery Chute (4978 E)"}
+     ]}
+   ]
+  },
+  "space:tunnel-of-sticky-webs": {
+   "why": "The Tunnel of Sticky Webs is entered by a crack in the cliff at the south of Verdant Basin under Grey Cliffs: a tall narrow cleft under the overhang, never a mound or a knoll on the grass.",
+   "source": "the user, MAPEDIT.606 (2026-11-13, at Verdant Basin under Grey Cliffs 116709: \"proper entrnce is missing, to the south\"); the basin's words: \"High upon the southern rock face, an overhang forms a small ledge. Under it, a shadowy crack snakes its way to the ground\"",
+   "by": "mapedit worker (MAPEDIT batch 2, Road to Fornost)", "date": "2026-11-14", "rest": "rule",
+   "sites": [
+    {"name": "Tunnel of Sticky Webs", "type": "cave", "recipe": "rock_mouth", "land": "rock",
+     "why": "the spider tunnel behind the hidden fissures south of the basin",
+     "entrances": [
+      {"room": 116709, "side": "s", "kind": "cave_mouth", "set_into": "cliff", "door": "hidden", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
+       "mouth": "fissure", "why": "the shadowy crack in the southern rock face of the basin (the hidden fissures, south), the way into the Tunnel of Sticky Webs 116711. Undo: drop this row"}
+     ]}
+   ]
+  },
+  "space:dark-entryway": {
+   "why": "The ruined castle's flooded basement opens on the river below the castle by a crack in its crumbled eastern wall: a narrow cleft in the rock of the ravine, in the north-west corner of Fast Flowing River. The castle's gate and its other ways keep the rule's site.",
+   "source": "the user, MAPEDIT.620 (2026-11-13, at Fast Flowing River 116953: \"place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the water under the bridge, it is great\")",
+   "by": "mapedit worker (MAPEDIT batch 2, Road to Fornost)", "date": "2026-11-14", "rest": "rule",
+   "sites": [
+    {"name": "the crack into the Flooded Basement", "type": "cellar", "recipe": "rock_mouth", "land": "rock",
+     "why": "the river's way into the castle's Flooded Basement 116952",
+     "entrances": [
+      {"room": 116953, "side": "w", "kind": "cave_mouth", "set_into": "cliff", "door": "hidden", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
+       "mouth": "fissure", "why": "the hidden crack west of the river (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), in the river room's north-west corner. Undo: drop this row"}
+     ]}
+   ]
+  },
+  "space:dead-end-in-a-narrowing-tunnel": {
+   "why": "The hidden way down from Tangled Bushes 117275 to the Entrance to a Damp Tunnel 117169 is a trapdoor of roots and branches in the ground, into a dug earth tunnel (\"Strong roots binding the dirt walls and roof overhead assist half-rotten timber supports\"), never the arch of a cave mouth in rock. The rule gave this way the rock frame; the ladder way down at 117136 keeps what the reading gave it.",
+   "source": "the user, MAPEDIT.717 (2026-11-14, at Tangled Bushes 117275: \"the exit down here for some reason uses cave arch entrance\")",
+   "by": "mapedit worker (MAPEDIT batch mreq-1114)", "date": "2026-11-14", "rest": "rule",
+   "sites": [
+    {"name": "Damp, Narrowing Tunnel", "type": "thicket", "culture": "natural", "recipe": "track", "icon": "cave", "state": "overgrown",
+     "why": "the dug earth tunnel under the tangled bushes, one site with two hidden ways down (117136 and 117275)",
+     "entrances": [
+      {"room": 117136, "side": "d", "kind": "ladder", "set_into": "ground", "door": "hidden", "leaf": "branches", "frame": "earth", "size": "narrow", "closed_side": false,
+       "why": "the ladder up into a hole overgrown with vines and branches, as the reading of this way gave it (copied so the site keeps it). Undo: drop this row"},
+      {"room": 117275, "side": "d", "kind": "hole", "set_into": "ground", "door": "hidden", "leaf": "branches", "frame": "earth", "size": "narrow", "closed_side": false,
+       "why": "the hidden way down under the roots of the bushes into the dug tunnel: an earth frame with a branch-and-root hatch, no rock arch (the tunnel's words: dirt walls, timber supports). Decided by worker, 2026-11-14, from both rooms' words. Undo: drop this row"}
+     ]}
+   ]
+  },
+  "space:entrance-hall-of-a-small-tower": {
+   "why": "The small black tower in the thorn thicket east of Twisted Path: the way in from the plains is the hidden blackthorn door at 116672 east, and the way into the tower itself is the wide arch of chiselled stone north of At a Black Tower 116674 (\"the entrance, a wide arch of chiselled stone ... A dark doorway leads into the tower\"): a stone archway in the tower's wall, not a plain door.",
+   "source": "the user, MAPEDIT.716 (2026-11-14, at At a Black Tower 116674: \"the arch is likely the entrance to the building\"); MAPEDIT.617",
+   "by": "mapedit worker (MAPEDIT batch mreq-1114)", "date": "2026-11-14", "rest": "rule",
+   "sites": [
+    {"name": "Entrance Hall of a Small Tower", "type": "tower", "culture": "mannish", "recipe": "building", "icon": "dark_tower", "state": "worn", "land": "rock",
+     "why": "a small black tower carved into a granite cliff, entered through the thicket and by its stone arch",
+     "entrances": [
+      {"room": 116672, "side": "e", "kind": "house_door", "set_into": "building", "door": "hidden", "leaf": "branches", "frame": "timber", "size": "door", "closed_side": false,
+       "why": "the hidden blackthorn door into the thicket, as the rule gave it (copied so the site keeps it). Undo: drop this row"},
+      {"room": 116674, "side": "n", "inner": true, "kind": "archway", "set_into": "building", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "wide", "closed_side": false,
+       "why": "the wide arch of chiselled stone with crude fetishes hung from it, the entrance to the tower (\"A dark doorway leads into the tower\"); the map flags a door, so the leaf stays in the arch. Decided by worker, 2026-11-14. Undo: drop this row"}
+     ]}
+   ]
+  },
+  "space:the-old-castle-of-the-lone-lands": {"why": "The whole place is one ruined castle of Numenorean make: the shattered portcullis before the gate, the half-open rusty iron gate, the dusty yard, the walls up from it and the tower. Its way in is the castle gate from Before the Castle Gate.", "source": "the user, MAPEDIT.683 (2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"); the batch-5 outcome's row (2026-11-14)", "by": "pack-1119 helper B (laptop)", "date": "2026-11-19", "type": "fort", "culture": "dunedain", "state": "ruined", "recipe": "walled", "entrances": [{"room": 5049, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "gate", "why": "Before the Castle Gate 5049: \"the rusty old portcullis lies shattered on the ground in three pieces. The castle wall is full of holes\"; Old Castle Gate 5048 inside: \"A large iron gate hangs here halfway open\" (the reading's grate). Undo: drop this row"}]}
+ }
+}

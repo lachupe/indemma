@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "Thin young man, smudged dirty face, matted hair, draped in torn grey and faded brown rags tied with cord, rag-wrapped feet, small crude iron knife in right hand, hunched stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [
+    "crude knife"
+   ],
+   "clips": [
+    "attack_stab"
+   ],
+   "colours": [
+    "dirty grey rags",
+    "faded brown",
+    "grime",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.7,
+   "input": {
+    "key": "young ruffian",
+    "names": [
+     "A young ruffian"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A dirty ruffian draped in rags advances towards you."
+    ],
+    "zones": [
+     "the Old East Road",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A grubby, thin young man with a smudged face and matted hair. He is draped in torn grey and brown rags tied with cord, with bare or wrapped feet. He holds a crude knife or a stick.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "93078b28da8c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dirty ruffian draped in rags",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Scavenger model already reads as a ragged, dirty ruffian, which matches the room line, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-ruffian",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young ruffian"
+ }
+}

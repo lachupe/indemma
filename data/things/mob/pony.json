@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "pony",
+   "basis": "stated",
+   "brief": "A small stocky pony, side view, plain background. Shaggy bay-brown coat, thick dark brown mane and tail, short sturdy legs, short ears, rounded belly, plain worn leather halter. Low-poly, one material per part, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "trot",
+    "attack_kick"
+   ],
+   "colours": [
+    "bay brown",
+    "dark brown",
+    "worn leather",
+    "dun"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "pony",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Smaller and stockier than a horse, this animal would probably not be the best mount for a person of large stature, but\nwould be ideal for a hobbit or a dwarf.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "A pony",
+     "a pony"
+    ],
+    "now": {
+     "archetype": "pony",
+     "how": "name",
+     "model": "quaternius/animals/Donkey.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A domesticated pony, beast of burden to many, stands here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Road to Tharbad",
+     "the Shire"
+    ]
+   },
+   "look": "A small, stocky domestic pony with a shaggy bay coat, a thick dark mane and tail, short legs and short ears. It wears a plain leather halter. Shorten the donkey model's ears and give it a full mane and a pony's head. It stands patient as a beast of burden.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "81318205db76",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smaller and stockier than a horse",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says it is smaller and stockier than a horse and suited to a hobbit or a dwarf. The donkey model fits the body but needs a pony's ears and mane."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pony",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1280016,
+   "file": "Shaggy_Equus_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Shaggy_Equus_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/pony",
+   "md5": "2e56a022a0b60adf573235a3a6aa9940",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on dales-pony"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/pony-model",
+   "sha256": "e81b4778b743cbb58b6bb9e998156c185a4876a2f81502b426f2af8396d7416c",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pony"
+ }
+}

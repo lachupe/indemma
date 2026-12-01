@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-bloomery-furnace",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-bloomery-furnace",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2299f-c9f7-7772-80a7-2998b13c58df",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch",
+   "bytes": 3938684,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb",
+    "pack": "meshy-bm-crafts-2026-11-30"
+   },
+   "job": "bm-prop-bloomery-furnace",
+   "md5": "f6cef4167c9bcdc8bbaf33b83de1c1d9",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-bloomery-furnace",
+   "sha256": "2dcfc81b9e22ec5e1d52b49c4c97d1729d8428f16120f07559d062fc904e03f9",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md",
+   "on": "2026-11-29",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: dwarven bloomery furnace with bellows. About 3 m wide, 3.2 m high and 3 m deep. A squat cylindrical furnace of fitted grey granite blocks bound with three dark iron bands, about 3 m high and 2 m across, open at the top, a small arched iron-framed door at its foot with dull orange coals inside, two large leather bellows on square oak frames at two sides feeding clay pipes into the furnace wall, a heap of black coal and red-brown ore against one side. Heavy solid stone. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

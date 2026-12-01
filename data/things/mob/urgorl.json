@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "guess",
+   "brief": "A huge hunched troll with cracked stony grey hide, long heavy arms, a heavy brow and a wide mouth, wearing a crude hide wrap and holding a rough club with a stone head. Full body, neutral stance, plain background, low-poly.",
+   "build": "huge",
+   "carries": [
+    "stone-headed club"
+   ],
+   "clips": [
+    "attack_smash"
+   ],
+   "colours": [
+    "stone grey",
+    "earth brown",
+    "dark hide"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 3.4,
+   "input": {
+    "key": "urgorl",
+    "names": [
+     "Urgorl"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A huge, hunched troll with grey, stony, cracked hide, a heavy brow and small dull eyes. It wears a crude hide wrap and carries a rough stone-headed club.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f36d02a838db",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a troll, but the Blacksmith model was matched by chance. No text describes it, so it gets the plain troll look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:urgorl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "urgorl"
+ }
+}

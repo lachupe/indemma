@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.885"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "613ba241c7fd0d39b9121c8e4ef62d25"
+requested_at: "2026-11-16T21:14:23Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.885 — when looking west from this room, the lids open up in two place, all west and in the north western c
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "2782",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "2782"
+  },
+  "created_at": "2026-11-16T21:14:23Z",
+  "description": "when looking west from this room, the lids open up in two place, all west and in the north western corner",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "613ba241c7fd0d39b9121c8e4ef62d25",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          187,
+          -69
+        ],
+        "frame": "space:a-tunnel-in-the-hills",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "space:a-tunnel-in-the-hills",
+        "position": [
+          187,
+          -69,
+          1
+        ]
+      },
+      "key": "mume:391162",
+      "map_id": "2782",
+      "mmapper_cell": [
+        195,
+        -68,
+        0
+      ],
+      "name": "A Tunnel in the Hills"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-16T21:14:28.429Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Triage 2026-11-30
+
+Verdict d (still open, never worked): Never fixed; stage note: not a view fade, the instance surround lays open ground W and NW of the tunnel, needs a surround/sky design call. Owner: caves-adjacent: instance surround (A Tunnel in the Hills). Table: docs/tasks/triage-stale-1130.md.

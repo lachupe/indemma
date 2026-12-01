@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "A powerful ram, side view, full body, plain background. Strong sheep body with a thick neck, heavy curled horns, matted grey fleece with dark rust-brown stains, dark face and legs. Standing alert. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "ash grey wool",
+    "rust brown stains",
+    "horn brown",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.85,
+   "input": {
+    "key": "ram",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The ram with some nasty curled horns protects his sheep with vigour. His coat is grey and bloodstained, it looks like\nhe has been in a fight recently.",
+     "kind": "multipede",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "A ram",
+     "a ram"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "sheep",
+    "room": [
+     "A powerful ram stands here, poised and alert."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The pack sheep, made more powerful in the neck and shoulders. It gains heavy, nasty curled horns, and its fleece is recoloured grey, matted, with dark rust bloodstains. It stands poised and alert, head lowered a little.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f36b92b5499f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His coat is grey and bloodstained",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Sheep model it uses today is the right body. The description adds curled horns and a grey, bloodstained coat, so those change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ram",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ram"
+ }
+}

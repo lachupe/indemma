@@ -1,0 +1,88 @@
+{
+ "prompt": "pr-1",
+ "place": "a-path-starting-at-the-foot-of-the-carrock-5865010",
+ "space": "space:a-path-starting-at-the-foot-of-the-carrock",
+ "bundle_hash": "e5bbe4b5904f",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The east bank of the Anduin at the foot of the Carrock, where a ford of flat stones lands and a tree-lined path leaves eastward. A cave opens into the base of the rock on the west, and worn steps cut in the stone climb to a small flat top that looks out over the river and the vale.",
+ "kind": "rock",
+ "rooms": [
+  {
+   "key": "mume:6390640",
+   "name": "A Path Starting at the Foot of the Carrock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a path starts at the bank"
+  },
+  {
+   "key": "mume:2341534",
+   "name": "A Wholesome Cave inside the Carrock",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A Wholesome Cave inside the Carrock"
+  },
+  {
+   "key": "mume:13024052",
+   "name": "Atop the Carrock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "almost square flat area at the top"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6390640",
+   "exit": "up",
+   "to": "mume:13024052",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "some well worn steps, carved"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "some well worn steps, carved",
+   "lead to the top",
+   "It crops out of the ground to the west",
+   "almost square flat area at the top"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6390640",
+   "exit": "north",
+   "to": "Stony Bank",
+   "what": "the stony east bank of the river, open ground"
+  },
+  {
+   "room": "mume:6390640",
+   "exit": "east",
+   "to": "A Path Surrounded by Trees",
+   "what": "the path between planted oaks and elms leading east"
+  },
+  {
+   "room": "mume:6390640",
+   "exit": "south",
+   "to": "Small Stony River Beach",
+   "what": "a pebble beach along the river, open ground"
+  }
+ ],
+ "doubts": [
+  "The cave's text says it was carved 'by the hand of man or by the force of nature', so natural against hewn is undecided; natural was chosen after the books' little cave.",
+  "The cave has no sun or light flag and the walls are blackened by fires; under rock is read from its name and terrain CAVERN, while MMapper draws it on level 1 beside the summit, which should not raise the cave above the foot.",
+  "The height of the Carrock is not given ('almost a hill of stone'); the climb is written deep, and a second look should set how high the top stands over the bank.",
+  "The steps are taken to climb the rock's face on its west side, since the rock lies west; whether they wind round it or go straight up is not said."
+ ]
+}

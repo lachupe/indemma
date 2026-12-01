@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of low brown leather shoes side by side, side view, plain background. Sturdy leather uppers, hard stitched soles with a low heel, simple lacing, padded collar. Brown leather with darker soles, lightly creased.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fastening is not stated, so the laces are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cirdan the shipwright (?)",
+     "gramps (?)",
+     "hobbit baker (hobbit)",
+     "hobbit trader (hobbit)",
+     "mayor of bree (man)",
+     "secretary (man)",
+     "studious elf (elf)",
+     "surly housekeeper (man)"
+    ],
+    "description": "This pair of finely crafted brown shoes look durable: made from sturdy leather uppers and hard soles, offering good protection from bad weather conditions. Padded footbeds provide soft cushioning for the feet.",
+    "key": "pair of shoes",
+    "keywords": [
+     "shoes",
+     "shoe"
+    ],
+    "names": [
+     "a pair of shoes"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of well-made brown leather shoes with sturdy uppers, hard stitched soles and a low heel. They close with simple laces or a strap, and the inside is padded. The leather is polished but softly creased from wear.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "745de7b042ea",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pair of finely crafted brown shoes look durable",
+   "shown": "worn",
+   "size_m": [
+    0.27,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes finely crafted brown shoes with sturdy uppers and hard soles. They are carried by hobbits, men and elves, so they are a common make, and nothing is shown for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-shoes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of shoes"
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small mole, side view, plump cylindrical body with silky brown-grey fur, pointed dusky pink snout, very large broad spade-shaped front paws turned outward, no visible eyes, short stubby tail, low-poly, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "dig",
+    "attack_bite"
+   ],
+   "colours": [
+    "brown-grey fur",
+    "dusky pink",
+    "dark earth brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.05,
+   "input": {
+    "key": "mole",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The mole is about six inches long and has a silky brown to grey fur. It has large front feet, the palms as wide as\nlong. The mole's tail is short and stubby. Its eyes are quite small and covered by thin skin.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "male"
+    },
+    "names": [
+     "A mole",
+     "a mole"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A mole is looking out of a mole-hill here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Ettenmoors",
+     "the Shire"
+    ]
+   },
+   "look": "A tiny mole about fifteen centimetres long with silky brown-grey fur and a pointed pink-grey snout. Its spade-like front feet are as wide as they are long, its eyes are hidden under skin, and its tail is a short stub. It peers out of a heap of dark earth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b5fe98ba5282",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large front feet, the palms as wide as long",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives the mole's broad front feet, covered eyes and stubby tail, none of which the rat stand-in has."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mole",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mole"
+ }
+}

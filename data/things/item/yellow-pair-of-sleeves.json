@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of separate long yellow cloth sleeves, laid flat side by side on a plain background. Muted mustard yellow fabric tubes from shoulder to wrist, a darker padded patch sewn over each elbow, flat neat seams. No ornament.",
+   "category": "clothing",
+   "colours": [
+    "mustard yellow",
+    "ochre"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "about one pound"
+    },
+    "description": "These long sleeves are designed to cover the arms from the shoulder to the wrist. The elbows have an extra pad sewn into them for added protection. The stitching is such that it will not encumber the wearer.",
+    "identify": "clothing",
+    "key": "yellow pair of sleeves",
+    "keywords": [
+     "sleeves",
+     "yellow",
+     "yellow-sleeves"
+    ],
+    "names": [
+     "a yellow pair of sleeves"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Clothing",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A pair of separate long cloth sleeves running from shoulder to wrist, with an extra pad sewn over each elbow. The seams are flat so they do not hinder movement.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b8a194fd20e5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cover the arms from the shoulder to the wrist. The elbows have an extra pad",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives shoulder-to-wrist sleeves with padded elbows and unencumbering stitching."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-pair-of-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow pair of sleeves"
+ }
+}

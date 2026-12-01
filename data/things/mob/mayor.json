@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A portly elderly village mayor man, ruddy cheeks, double chin, thinning grey-brown hair, dark green wool coat, buff waistcoat, linen shirt, brown breeches, buckled shoes, plain bronze chain of office on chest, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "heavy",
+   "carries": [
+    "chain of office"
+   ],
+   "clips": [
+    "sit",
+    "sleep"
+   ],
+   "colours": [
+    "bottle green wool",
+    "buff",
+    "dull bronze",
+    "dark brown"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "He is also met in the Shire, whose Mayor is a hobbit, but his race is given as man.",
+    "The huge chair may need to be a separate prop."
+   ],
+   "fit": "new",
+   "height_m": 1.72,
+   "input": {
+    "key": "mayor",
+    "names": [
+     "The Mayor"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The Mayor is sitting in his huge chair, snoring loudly."
+    ],
+    "zones": [
+     "Bree",
+     "the Shire"
+    ]
+   },
+   "look": "A portly, well-fed elderly Bree-man with thinning brown-grey hair, ruddy cheeks and a double chin. He wears a good dark green wool coat over a buff waistcoat, a linen shirt, breeches and buckled shoes, with a plain bronze chain of office on his chest. He slumps asleep in a large carved wooden chair, mouth open.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1f1baaaf8fb8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sitting in his huge chair, snoring loudly",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He sits in a huge chair snoring, which suggests a comfortable, important townsman. The hunter model today does not fit, so a stout official in good wool is made new."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mayor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mayor"
+ }
+}

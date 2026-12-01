@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A gopher, side view, full body, plain background. It has a stout round body with brown fur and a pale tan belly. The head is blunt, with small ears, full cheeks and small dark eyes. Its legs are short with strong digging claws, and the tail is short and thin. Low-poly, matte, earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "dig",
+    "attack_bite"
+   ],
+   "colours": [
+    "earth brown",
+    "pale tan belly",
+    "dark claws"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.15,
+   "input": {
+    "key": "gopher",
+    "names": [
+     "A gopher"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A brown furry gopher is here, ready to dive back underground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "Reshape and recolour the rat body into a stout brown burrower. It has a rounder body, a blunt head with small ears, cheek pouches, short legs with digging claws and a short tail. Its fur is uniform brown.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "27b2dd5c88d9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A brown furry gopher is here, ready to dive back underground.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat model is close in size and pose. The room says brown and furry, ready to dive underground, so it needs a stouter, short-tailed burrower's shape."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gopher",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gopher"
+ }
+}

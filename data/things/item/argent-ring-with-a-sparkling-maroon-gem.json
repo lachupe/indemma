@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring, upright, side view, plain background, with a square silver setting on top holding a large faceted dark maroon red stone, dull silver finish, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dark maroon"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a large garnet.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "argent ring with a sparkling maroon gem",
+    "keywords": [
+     "ring",
+     "argent",
+     "maroon-ring",
+     "sparkling",
+     "maroon"
+    ],
+    "names": [
+     "an argent ring with a sparkling maroon gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a large faceted maroon garnet. A small smith's mark is stamped inside the band.",
+   "material": [
+    "silver",
+    "garnet"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1827e9efa5f5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a large garnet",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round silver band with a square setting holding a large garnet, and the name makes it maroon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:argent-ring-with-a-sparkling-maroon-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "argent ring with a sparkling maroon gem"
+ }
+}

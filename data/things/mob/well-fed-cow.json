@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "Side view, plain background. A heavy dairy cow, mostly off-white coat with black patches, pink udder, short grey horns, standing calmly chewing. Low-poly, muted natural colours, simple flat materials.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "chew",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "red-brown",
+    "off-white",
+    "dull pink",
+    "horn grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.4,
+   "input": {
+    "key": "well-fed cow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Weighing over a thousand pounds, this cow drinks about thirty gallons of water a day and spends most of her time\nchewing her cud. The cow is coloured mostly white with black patches, save for her pink-coloured udder which produces\nmilk for her young calves and the apprentice farmer.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "A well-fed cow",
+     "a well-fed cow"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Cow.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A well-fed cow stands here chewing her cud listlessly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A heavy, well-fed cow of an old country breed, red-brown with white patches on the face, belly and legs, a full udder and short curved horns. She stands placid, chewing her cud.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b609063c19c0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured mostly white with black patches, save for her pink-coloured udder",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Quaternius Cow already shows a black-and-white dairy cow, as the description gives."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:well-fed-cow",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/well-fed-cow-model",
+   "sha256": "98399bf495d23b8f3597a77aaed7d8a66cc548d9526e7acd0cf47bd0f8ecaef2",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "well-fed cow"
+ }
+}

@@ -1,0 +1,199 @@
+{
+	"name": "mapedit137-burned-forest",
+	"who": "the user, 2026-10-26",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				418.0,
+				-74.0,
+				430.0,
+				-55.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:7839",
+			"frame": "",
+			"at": [
+				423.0,
+				-61.0,
+				0.0
+			],
+			"was": [
+				422,
+				-71,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (423,-61). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7841",
+			"frame": "",
+			"at": [
+				424.0,
+				-61.0,
+				0.0
+			],
+			"was": [
+				424,
+				-72,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (424,-61). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7840",
+			"frame": "",
+			"at": [
+				425.0,
+				-61.0,
+				0.0
+			],
+			"was": [
+				424,
+				-71,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (425,-61). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7838",
+			"frame": "",
+			"at": [
+				423.0,
+				-60.0,
+				0.0
+			],
+			"was": [
+				422,
+				-70,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (423,-60). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7837",
+			"frame": "",
+			"at": [
+				424.0,
+				-60.0,
+				0.0
+			],
+			"was": [
+				423,
+				-70,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (424,-60). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7836",
+			"frame": "",
+			"at": [
+				425.0,
+				-60.0,
+				0.0
+			],
+			"was": [
+				424,
+				-70,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (425,-60). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7834",
+			"frame": "",
+			"at": [
+				423.0,
+				-59.0,
+				0.0
+			],
+			"was": [
+				422,
+				-69,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (423,-59). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7833",
+			"frame": "",
+			"at": [
+				424.0,
+				-59.0,
+				0.0
+			],
+			"was": [
+				423,
+				-69,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (424,-59). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7835",
+			"frame": "",
+			"at": [
+				425.0,
+				-59.0,
+				0.0
+			],
+			"was": [
+				424,
+				-69,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (425,-59). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7830",
+			"frame": "",
+			"at": [
+				423.0,
+				-58.0,
+				0.0
+			],
+			"was": [
+				424,
+				-59,
+				0
+			],
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): Dangerous Cliff 7830 (\"You have come down from the mountains as far as you can. If you continue on down, the mountain side turns into a cliff\") one cell north-west, to (423,-58), west of High in the Dark Mountains 7829 (424,-58) it is up from (it stood south of it); it has no way but up and down (down to the deathtrap Falling... 7831, not drawn), so no way changes direction; its cell (424,-59) goes to Back of the Burned Forest 7833. Undo: drop this line (tools/place_by_hand/mapedit137_burned_forest.json)"
+		},
+		{
+			"room": "map:7831",
+			"frame": "",
+			"at": [
+				423.0,
+				-58.0,
+				-1.0
+			],
+			"was": [
+				424,
+				-60,
+				0
+			],
+			"evidence": "MAPEDIT.137: the deathtrap Falling... 7831 (\"As you stupidly attempt to climb down the cliff wall, you lose your grip and fall\"; not drawn) a storey under Dangerous Cliff 7830's new cell (423,-58), its way up; it stood at its MMapper cell (424,-60), now Centre of the Burned Forest 7837's. Undo: drop this line (tools/place_by_hand/mapedit137_burned_forest.json)"
+		}
+	],
+	"spaces": {
+		"space:burned-forest": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest is no miniature: its nine rooms stand at full size in the world west of 7832 (the lines of this spec). Supersedes MAPEDIT.119's miniature in the one cell 425,-61 (front 7832 west, portal 425,-61 1x1). Undo: drop this entry and the lines of this spec, put back MAPEDIT.119's entry and 7841's local line (tools/place_by_hand/mapedit119_burned_forest.json at the commit before)"
+		}
+	},
+	"watch": [
+		7832,
+		7829,
+		7830,
+		7831,
+		7783,
+		7788,
+		7789,
+		7790
+	]
+}

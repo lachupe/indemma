@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "Large white gull, long narrow pale grey wings with dark slate tips, white body and head, stout dull yellow bill, pale legs, wings spread gliding, side view, full body, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide",
+    "attack_peck"
+   ],
+   "colours": [
+    "white",
+    "pale grey",
+    "dull yellow",
+    "slate tips"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.35,
+   "input": {
+    "key": "seagull",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This large beautiful white bird soars high above you. It glides along with the air currents with what looks like no\neffort at all.",
+     "kind": "bird",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "A seagull",
+     "a seagull"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A seagull is soaring above you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Tharbad",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A large white gull with long narrow wings of pale grey tipped darker, a stout yellowish bill and pale legs. It glides on stiff, outstretched wings with little effort.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4252d6a683fa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This large beautiful white bird soars high above you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a fowl silhouette, and a soaring gull needs its own body. The description calls it a large white bird gliding on the air currents."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:seagull",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "seagull"
+ }
+}

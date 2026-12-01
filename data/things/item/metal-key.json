@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain iron key lying flat, side view, plain background. Small round loop at the top, straight shank, flat bit at the base with a few cut ridges, dull grey metal.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Half a pound is heavy for a key, so it may be larger than modelled."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The key of metal has a small loop at its top, which makes it easier to wear on a keyring. Some ridges have been cut into its base.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "metal key",
+    "keywords": [
+     "key",
+     "metal",
+     "small"
+    ],
+    "names": [
+     "a metal key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A plain metal key with a small round loop at its top for a keyring. It has a straight shank and a bit at the base cut with a few ridges. It is dull and slightly worn.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c6e47ee1fdd3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The key of metal has a small loop at its top",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives the loop at the top and the ridged base. It is a key and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal key"
+ }
+}

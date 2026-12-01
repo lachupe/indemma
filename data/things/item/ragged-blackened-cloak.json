@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long blackened wool cloak with faint dark moss green and earth brown tints in the cloth, ragged torn edges and a few holes, two small dark leather strings at the neck as ties, upright back view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "soot black",
+    "dark moss green",
+    "earth brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its maker and culture are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Minuscule green and brown hues are barely visible on this blackened cloak. Although it is ragged in some places, it still provides some cover from the elements of nature. At the top of the cloak, two small leathery strings are attached, from which a faint rotting smell emanates.",
+    "flags": [
+     "Magic",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "ragged, blackened cloak",
+    "keywords": [
+     "cloak",
+     "ragged",
+     "dark",
+     "blackened"
+    ],
+    "names": [
+     "a ragged, blackened cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long cloak darkened almost to black, with faint traces of green and brown in the weave. The edges are torn and ragged in places. Two small leathery strings at the neck tie it closed.",
+   "material": [
+    "wool",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ea1c6559eeae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Minuscule green and brown hues are barely visible on this blackened cloak.",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.65,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text states a blackened cloak with faint green and brown hues, ragged in places, with two leathery strings at the top. The rotting smell and magic are not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ragged-blackened-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ragged, blackened cloak"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A farm scythe: a long straight weathered grey-brown wooden pole about 1.8 m, one short wooden peg handle sticking out sideways near the far end, a long curved dark iron blade about 70 cm fixed at a right angle at the other end, dull edge with rust spots, crude plain make. Side view, laid flat, plain light grey background.",
+   "category": "tool",
+   "colours": [
+    "weathered grey-brown",
+    "dark iron grey",
+    "dull rust"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The game calls it a sickle and wields it one-handed, but the description is plainly of a scythe."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "simple farmer (man)"
+    ],
+    "consider": {
+     "age": "old",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.1,
+    "description": "This crude weapon is more suited for harvesting the wheat, than killing. It is cumbersome, with a six foot long pole and a long curved blade attached at the end. A handle at the opposite end can be grasped for better support during harvest, to effectively swipe through the grass. This extra handle would be of no use to an attacker however, and the weapon is meant to be used one-handed.",
+    "identify": "metal slashing weapon",
+    "key": "sickle",
+    "keywords": [
+     "sickle",
+     "sweapon"
+    ],
+    "names": [
+     "a sickle"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "Despite its name this is a scythe: a six-foot wooden pole with a long curved iron blade set crosswise at one end. A short peg handle juts out from the pole near the other end. It is crude, old farm work, with a dark dull blade and a grey weathered snath.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "984c78f24480",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a six foot long pole and a long curved blade attached at the end",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.7,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a six-foot pole with a long curved blade and an extra handle, which is a scythe rather than a hand sickle, so no kit fits. It is carried by a simple farmer."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sickle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sickle"
+ }
+}

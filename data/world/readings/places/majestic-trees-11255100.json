@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "majestic-trees-11255100",
+ "space": "space:majestic-trees",
+ "bundle_hash": "6aa68bf28dfc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A stand of giant brethil-like trees in the Lindon forests of the Lhun Valley, entered from the forest to the north and east. From the forest floor a good climber goes straight up one of the trunks to a swaying perch on its highest branches, with a view over the lands of Lindon.",
+ "kind": "tree-top",
+ "rooms": [
+  {
+   "key": "mume:10921126",
+   "name": "Majestic Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:FOREST"
+  },
+  {
+   "key": "mume:3545066",
+   "name": "In a Tree-top",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "caused by your weight and the wind"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10921126",
+   "exit": "up",
+   "to": "mume:3545066",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "You had to climb quite high"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You had to climb quite high",
+   "from one of these tree-tops",
+   "one of the highest branches"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10921126",
+   "exit": "north",
+   "to": "Among Logs and Trunks",
+   "what": "the forest floor going on north to a field of felled trunks and stacked logs"
+  },
+  {
+   "room": "mume:10921126",
+   "exit": "east",
+   "to": "In the Forest",
+   "what": "dense undergrowth of the forest going on east"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag although the entry room Among Logs and Trunks is SUNDEATH; the forest floor under these cloud-climbing trees is read as open sky from the terrain only, and a second look should check whether the canopy shuts out the sun.",
+  "The tree-top is drawn straight over the forest floor (a climb up the trunk) though the text never says directly overhead, while MMapper's sheet sets it two cells west; check that the drawing keeps it above the trunk.",
+  "The height of the climb is only 'quite high' among 'cloud-climbing giants'; deep is a judgement and the actual height in the drawing is open."
+ ]
+}

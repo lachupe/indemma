@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large old iron key with a round ring bow, a long shank and a simple toothed bit, dark grey metal with rust along the edges and a pitted surface. Laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "rust brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The key looks very old with a touch of rust along the edges. Maybe it will still fit the lock for which it was made.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "iron key",
+    "keywords": [
+     "key",
+     "iron"
+    ],
+    "names": [
+     "an iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A large, old iron key with a ring bow, a long shank and a simple toothed bit. The edges are touched with rust and the surface is dark and pitted.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e58fe6d719b2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The key looks very old with a touch of rust along the edges.",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes an old iron key with rust along its edges, and it weighs about a pound, so it is a large key. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron key"
+ }
+}

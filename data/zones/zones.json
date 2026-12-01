@@ -1,0 +1,608 @@
+{
+ "about": "FEAT.6 (d): one description per Zone (MMapper's area), shown on the Zone card under Freyja's painting. Three short paragraphs: the land, the old tales up to MUME's Third Age, rumours and dangers; vague, in MUME's style, for any traveller from any side; no mob names with their rooms, levels or loot. Keyed by the painting's normalised name (A.11: lowercase, leading 'the ' dropped, spaces to '-'). Drafted 2026-10-16 for the user's review.",
+ "credit": "Painting: Freyja",
+ "zones": {
+  "ancient-broken-road": {
+   "name": "the Ancient Broken Road",
+   "painting": "ancient-broken-road.jpg",
+   "text": [
+    "Once paved with care, the road is now cracked flagstone and gaps where the stones have gone. It climbs dry grassy hills, drops into misty valleys beside a rushing river, and crosses rocky expanses where little but coarse grass takes root. Marsh lies in the flat places, low mountains in the distance. Here and there a toppled column or a broken arch shows what once stood beside it, and some of the hollows in the hills lead down into cold stone passages.",
+    "It was a road of the great realms of the west, running toward the mountains and the places beyond them, kept by men and elves in the high days. When Arnor and Cardolan were laid waste, and the plague passed over the land, the road was left to the weather. Its builders are long gone, and the years have taken the milestones, the posts and most of the paving.",
+    "The old way is not as empty as it looks. Tents and fires are sometimes seen in the lonelier folds, and drums are said to carry on still nights from places no map names. Most who walk it do so quickly, and look behind them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "angmar": {
+   "name": "Angmar",
+   "painting": "angmar.jpg",
+   "text": [
+    "Black walls and iron gates rise into a sky that seems always at twilight. Within, round halls without windows give onto balconies with railings of cast iron, and passages cross under heavy chandeliers set with spearheads. Stairs worn by the tread of armoured feet drop steeply, and arrow loops watch the way. Dilapidated huts of rotting wood huddle outside, their roofs hung with the roots of weeds.",
+    "Angmar was the northern realm of the Witch-king, raised in the Third Age while the kingdoms of Arnor broke apart. From here his armies came against Arthedain, Cardolan and Rhudaur for centuries. Men called to his service, and Orcs and Hill-men marched under his banner. He was thrown down at last in the battle at Fornost in 1975, and vanished into the dark.",
+    "The citadel is said to be quiet only for those who do not look closely. Barracks stand emptied, beds stacked as if in haste, yet the place is not abandoned. Those who have gone in speak little afterward, and the cold does not leave them soon."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "barrow-downs": {
+   "name": "the Barrow-downs",
+   "painting": "barrow-downs.jpg",
+   "text": [
+    "Ridge follows ridge in a pale mist, each hill much like the last, crowned with grey standing stones. The air is damp and sounds are strange and close. Seldom-used paths wind around the slopes and bring a traveller back to where the walk began. Barren turf covers the hilltops, and the hills seem like great grazing beasts asleep in the fog.",
+    "These hills were the burial ground of the Dunedain of Cardolan, whose small kingdom was broken in the wars with Angmar. Their dead were laid beneath the mounds with their arms and jewels, and the land was left to silence. Before them the hill-men of an older day had raised their own tombs on the same downs.",
+    "Few cross the downs by choice. The mist is said to thicken for those who linger, and old folk of Bree speak of cold that has no season. Some say the hills keep what is given to them, and that a sleeper may wake in the wrong place. Those who return are quiet for some days after."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "blue-mountains": {
+   "name": "the Blue Mountains",
+   "painting": "blue-mountains.jpg",
+   "text": [
+    "Beneath the Ered Luin, wide avenues are cut into the living rock, lit cheerfully enough that the high ceilings almost pass for open sky. Shops line the ways, painted with bright outdoor scenes, and the air is fresh. Great iron doors guard the entrance, standing open in quiet times. The stone is smoothed and measured, and Dwarves of many trades go about their business among the occasional Man or Elf.",
+    "Dwarves first delved here when the world was young, and the old mansions of Belegost and Nogrod were famed for their smiths. Their halls outlasted the drowning of Beleriand, and the Ered Luin remain the western bound of Middle-earth. Many Dwarves of these halls were driven out in later days, and colonies of them now wander far abroad.",
+    "Dwarves keep their counsel, and few outsiders hear much of the deeper tunnels. Travellers speak of horns that can close the doors in an hour, and of old workings sealed for reasons nobody will give. The deeper delvings are best left to those who know them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "bree": {
+   "name": "Bree",
+   "painting": "bree.jpg",
+   "text": [
+    "A village of timber and stone climbs the slope of a wooded hill, wrapped in a thick hedge. Dirt lanes are packed hard by carts and ponies. Smiths sort metal in a square, children learn riding and woodcraft in a roofed yard, and a tended cemetery lies beneath the hill. Larger homes with tall windows stand higher up, showing a little pride.",
+    "Bree is among the oldest settlements of Men west of the mountains, older than the northern kingdom itself, and Hobbits dwelt beside Men here before any went to the Shire. The East Road and the Greenway meet at its gate, and for ages it has been the last roof for travellers going either way.",
+    "Strangers pass through every season, and the folk have learned not to ask where they are bound. Whispers say that some who sit quietly in the corner of an inn are listening to more than they let on. Beyond the hedge, the roads are said to be less safe than they were in a grandfather's day."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "central-anduin-vale": {
+   "name": "the Central Anduin Vale",
+   "painting": "central-anduin-vale.jpg",
+   "text": [
+    "The river valley opens broad and green here, with meadows of thick grass and oaks standing alone, hills with wide views, and flowering woods where insects hum. A tributary comes down cold from the mountains to join the Anduin, and a low bridge of old stonework crosses it. Cattle fences and stockyards stand here and there, and burned columns mark where a house once was.",
+    "The vale lies in the heart of the old lands of the Northmen, who farmed and raised horses long before the folk of Rohan were counted a people. Wars with the Easterlings and the shadow from the south drove many away, and the cattle-lands of the vale were left to the wind and the wild. Little is recorded of those who held it last.",
+    "Rumour tells of dark holes in the hillsides, scratched and wet, from which travellers turn away. Herdsmen who remain speak quietly of beasts that take stock by night, and of burned farmsteads whose owners were never found. Few care to camp far from the river."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "dol-guldur": {
+   "name": "Dol Guldur",
+   "painting": "dol-guldur.jpg",
+   "text": [
+    "Beneath the hill lie tunnels and halls cut by skilled hands long ago, now dim and silent. Some passages run smooth and square, others are jagged and damp, and caverns open in the dark with fungus on their walls and old bedding piled on the rock. Webs span deep holes, and a stale smell of death hangs in the air.",
+    "Amon Lanc was once a bare hill in the heart of the Greenwood, and the Silvan elves of the old days held it as a place of peace. Dol Guldur, the Hill of Sorcery, came after, when a great power took the heights in the Third Age and the wood darkened around it. Wise folk of many lands have sought to learn who dwells there, and have not yet agreed on the answer.",
+    "Few return from the lower halls with a clear account of what they met. Rumour speaks of a presence that is felt before it is seen, of silence that listens, and of things in the dark that were here long before the shadow came. Those who enter go ill at ease, and those who leave do not speak much of it."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "dunland": {
+   "name": "Dunland",
+   "painting": "dunland.jpg",
+   "text": [
+    "Rolling grass and heather run up into the foothills of the Misty Mountains, broken by streams, quiet valleys, scattered boulders and stands of stunted conifer. Salmon leap in the fast water. Here and there a farmer has settled in a sheltered cleft, and an old road crosses the slopes. Beyond lie high plains cupped in the arms of the mountains, and snow on the farther peaks.",
+    "This is the land of the Dunlendings, a people of the western valleys who were old inhabitants of the lands before the Numenoreans came. Their folk once dwelt in the green vales that the Rohirrim now ride, and they hold that their country was taken from them. The memory of old wrongs runs long among them, and they are wary of all strangers.",
+    "Travellers report that the hill folk keep themselves to themselves, and that smoke on the heights does not always mean a welcoming hearth. There are wolves in the hills, and worse is whispered from the high places. Few outsiders speak well of the moors after a night in them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "emyn-nu-fuin": {
+   "name": "Emyn-nu-Fuin",
+   "painting": "emyn-nu-fuin.jpg",
+   "text": [
+    "The Hills of the Dusk are covered in squat, knotted oaks and dark fir, hung with moist lichen and thick with brambles. The ground rises and falls in ridges and gullies, with narrow passes between steep cliffs and boulder-strewn slopes. Stagnant pools lie in hollows, black lilies on their surface, and dead trees stand pale among the green.",
+    "These hills rise out of the southern forest, a rough spine of rock and tangled wood left to itself since the elves withdrew from the southern reaches of Mirkwood. The name speaks of the dusk that lies on them even at noon. Old tales hint at some fastness here, but no one agrees what was built or by whom.",
+    "It is said that the hills are never entirely empty and that the dark here has a will of its own. Travellers speak of crevices where it is unwise to rest, of carrion hung where no hunter would leave it, and of paths that climb steeply to places no one was meant to see. Most who come this way do not come twice."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "eregion": {
+   "name": "Eregion",
+   "painting": "eregion.jpg",
+   "text": [
+    "Hollin is a country of rolling grassland, holly thickets and small woods, cut by quick streams. The red-berried holly grows thick on the hills, so that whole slopes are dark green and scarlet. Old field walls and stone heaps show where grain once grew. A broken road of loose and missing stones follows the river, and a vast stack of rock stands to the north, so sheer that no one climbs it.",
+    "This was the realm of the Noldor who came east in the Second Age, drawn by the mithril of the mountains. Celebrimbor and his smiths prospered here, and in friendship with Moria's dwarves they made many things of skill. Among them were the Rings of Power, and in the end the land paid for that craft. The armies of the Dark Lord overran it and the gates of the elves were broken.",
+    "Little remains but stone and weeds. Travellers speak of voices in the holly at dusk, and of old works under the hills that are best left unvisited."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "ettenmoors": {
+   "name": "the Ettenmoors",
+   "painting": "ettenmoors.jpg",
+   "text": [
+    "High moors roll beneath the northern slopes of the mountains, rough and mostly flat, covered in wild vegetation in earthen colours with no paths to follow. Bushes and boulders hide small hollows, and mist lies in the valleys. Further up a trail climbs toward black cliffs and a gorge whose bottom never sees light, while loose rock from old falls lies at the base of the cliff.",
+    "The Ettenmoors lie between the Last Bridge and the mountains, and Trolls have always haunted them. The name is Common Speech for the Troll-fells. The kings of Rhudaur were once lords here before the Witch-king's hand overcame them, and after him the moors were left to the wild. Rangers of the North have patrolled the edges for generations.",
+    "A wise traveller on the moors does not stray far from the river or the road. Some speak of cavities behind boulders where nobody has been twice, and of snow-slides that fall with little warning. Whatever stirs on the heights keeps itself to the heights, for now."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "fangorn": {
+   "name": "Fangorn",
+   "painting": "fangorn.jpg",
+   "text": [
+    "Rohan's golden grass gives way to wild wheat, pleasant meadows and mountainside plateaus, then to a dense wood where the air turns unnaturally cold. Great trunks stand close, and wood sorrel, anemones and primroses grow in the clearings. The forest stands against the prairies like a dark wall, and the old trees seem to lean to listen.",
+    "Fangorn is among the oldest forests in Middle-earth, a remnant of the great woods that once covered all of Eriador. It takes its name from Treebeard, the eldest of the Ents, who is called Fangorn in the tongue of Men and who has watched over it since the Elder Days. Few Men have known the wood and returned to tell of it.",
+    "Those who go among the trees speak of feeling watched, and of paths that are not where they were. Some say the trees move when nobody looks. It is wise, travellers add, to bring no axe and no fire, and to leave the wood before the light fails."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "fornost": {
+   "name": "Fornost",
+   "painting": "fornost.jpg",
+   "text": [
+    "Fornost stands on its hill above green meadows, a walled town of towers and tiled roofs gone grey and sagging. Past the gate the courtyard opens to halls where old shields hang from the walls, and narrow alleys run between tall, gaunt houses whose fronts are stained by time. Outside the walls lie arches and broken houses, and a once great road crossing a decayed one, all heaped with rubble and cobweb.",
+    "Fornost Erain, the Norbury of the Kings, was the last seat of the Kings of Arnor after the realm broke into three. Its kings held out long against Angmar. In the year 1974 of the Third Age the Witch-king took the city, and the line of the northern kings ended there. The Dunedain who remained fell back into hiding, and grass has grown over the king's road ever since.",
+    "Those who pass through the ruins speak softly, and few stay long after dark. Locked doors and dust-choked halls are said to hold more than they show. Something of the old garrison, folk whisper, never fully left the place."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "gladden-fields": {
+   "name": "the Gladden Fields",
+   "painting": "gladden-fields.jpg",
+   "text": [
+    "Flat marsh and field lie along the Gladden, with reeds, sedge, tall weeds and winding channels of shallow water under a pale sky. Low hills and uneven ground break the plain here and there, and in some places a patch of grass has been scorched black while new growth already pushes through. The air is damp and the horizon hazy.",
+    "The Gladden Fields are the place where Isildur fell in the second year of the Third Age, when a treasure he bore slipped from his hand into the river and orcs came down from the mountains upon his company. Men have sought what was lost there since, and the Stoor folk who dwelt among the reeds knew the river's secrets better than any. Little of that story is told plainly now.",
+    "The marsh is said to hold more than it shows. Travellers speak of lights over the water, of ground that gives way beneath a careless step, and of watchers that move through the reeds without disturbing them. The river is treacherous, and many who went to look at it did not return."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "goblin-town": {
+   "name": "Goblin-town",
+   "painting": "goblin-town.jpg",
+   "text": [
+    "Beneath the mountain, tunnels bend and drop in the dark, and sound carries along the granite walls long before its source appears. A burrow twists as though bent by some will, a stream runs fast through a passage, and a great domed hall opens above fires whose smoke finds its way out through a hole in the roof. Crude planks, stairs and walkways cling to the stone. Bedding and refuse lie strewn on the floors.",
+    "These caverns lie under the high passes, and the people who dug them are older than the Third Age. After the fall of the Dark Lord's first servants, their kin crept into the roots of the Misty Mountains, and the deep places filled with them. They are skilled at digging and hate the light, and they have been a scourge to travellers for many centuries.",
+    "A pass over the mountains is said to cost something, and not always silver. Boots ring in the tunnels at night, and drums are heard. Folk who tell of the place do so quietly. Few have been taken there and returned, and those who did will not say how they found their way out."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "grey-havens": {
+   "name": "the Grey Havens",
+   "painting": "grey-havens.jpg",
+   "text": [
+    "Pale stone houses and slender towers gather about a bay where ships of many makes lie at the quay, the Elven vessels lighter than those built by Men. Cobbled streets end at the shore, and small cottages are bright with planted flowers. Inland, flat dark rock, a few spruces rooted in its cracks, and thin grassy meadows run down toward the water.",
+    "Mithlond was raised by Cirdan the Shipwright, who has kept it since the Elder Days, and from it the Elves of Middle-earth sail into the West. In the Second Age it was the haven of Gil-galad's realm of Lindon, and through the long Third Age its grey ships have borne the weary over the sea. Only a few Men have ever walked its streets.",
+    "Folk of the nearby lands say little of the Havens, and the shipwrights say less of where their vessels are bound. The quiet there is of a place that is waiting. Some say the sea-longing comes to visitors without warning, and that it is not always easy to leave."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "isengard": {
+   "name": "Isengard",
+   "painting": "isengard.jpg",
+   "text": [
+    "A stony, parched plain stretches under the mountain wall, cracked by dark chasms and littered with gravel. Serrated hills of black basalt close in, and thin water drips and pours down the cliffs and gathers into rivulets. Withered brush rattles in the dry wind. A wall of old stonework stands against the slope, with guardposts along it, and beyond it rises a dark tower.",
+    "Isengard is the Ring of Orthanc, a work of the Numenoreans of old, raised to guard the Gap of Rohan. Its great tower of black stone was said to be unbreakable. In the Third Age Gondor held it, and Steward Beren later gave the keys to Saruman the White, who dwelt there and was said to watch the lands of the west.",
+    "Little is told of the valley, and few of those who tell it seem pleased to. Travellers say the plain is not as lifeless as it appears, and that the wall is watched by someone who is never seen. Those who ride past in daylight are glad to leave it behind them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "lhun-valley": {
+   "name": "the Lhun Valley",
+   "painting": "lhun-valley.jpg",
+   "text": [
+    "The Lhun runs between steep slopes and fir-dark ridges, with meadows, windswept plains and stands of broadleaf trees turning amber. Trails drop among sharp rocks, and small vales lie hidden between hills. Here and there a worn stairway or an old farmhouse stands half forgotten, its beams grey with dust and cobweb, while the river glints slate-blue below.",
+    "The Lhun gave its name to the Gulf where the Grey Havens look to the sea, and the lands east of the Blue Mountains were Gil-galad's, and later Cirdan's to guard. Elves passed along this valley for ages on their way to the ships. Dwarves held the western hills and traded freely along the road, and the country remained quiet while the north ebbed in shadow.",
+    "Folk say the valley is gentler than the hills about it, yet not every stair and cellar is as empty as it looks. Old farmsteads are said to keep their own company. A traveller does well to watch the ridges at dusk, and not to wander off the trails."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "lorien": {
+   "name": "Lorien",
+   "painting": "lorien.jpg",
+   "text": [
+    "The Golden Wood rises out of the plain as grey trunks and pale gold leaf, the mellyrn thick as towers and their boughs knit into a roof that hushes the wind. Ivy and bright undergrowth cover the ground, clear water runs between the trees, and clearings of deep grass lie open to the sky.",
+    "Lothlorien was already old when the kingdoms of Men were young. The Silvan folk planted it with the mallorn seeds that Galadriel carried from over the sea, and with Celeborn she held it through the long years of the Third Age. Its borders are guarded, and the realm is said to be bound by a power that is felt more than seen. The Nimrodel and the Celebrant are sung of in every tongue.",
+    "Strangers who wander without leave are said to lose their way, or to wake later at the wood's edge with no clear memory of the road. Some tell of watchers high in the branches who are never seen. Others say the shadow to the south has begun to reach for the wood, and that not every sound under the leaves is a friendly one."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "lorien-surroundings": {
+   "name": "the Lorien Surroundings",
+   "painting": "lorien-surroundings.jpg",
+   "text": [
+    "Rolling country of fern, birch and young mellyrn lies about the Golden Wood, cut by streams and rivulets that catch the light. The Anduin runs broad and strong beside it, and grassy hills are dotted with old milestones and thorny shrubbery. Here and there stand the stone footings of farms and barns, grown over with tall grass, and worn trails that no longer lead anywhere certain.",
+    "These lands lay under the protection of Lorien in the later ages, and were once more peopled than they are now. Men of the vales and Beornings of the north kept steadings here, and boatmen of the great river passed on their way between the mountains and the south. Old crossroads were forgotten as the traffic of the Third Age dwindled and the wood drew its borders close.",
+    "Folk who live nearby keep to their fields at dusk. It is said that things walk the riverbanks at night, and that the ruined steadings were not all emptied by the passing of years. Travellers speak of strange noises among the ferns and muddy places where the ground is not as firm as it looks."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "midgewaters": {
+   "name": "the Midgewaters",
+   "painting": "midgewaters.jpg",
+   "text": [
+    "The ground turns to wet plains and thick mud, loud with insects and heavy with the smell of rot. Tall grass whistles in the wind, and slow rivers are crossed by rickety bridges. Marked trails wander among the fens, and it would be easy to leave them without noticing. Beneath a cloudy sky the land seems to have no firm edge.",
+    "The marshes lie where the Weather Hills drain into the Midgewater, a wide and lonely tract between Bree and the hills that no kingdom ever troubled to claim. The roads of old were laid to go around it, and the old Dunedain scouts of the North learned its hidden paths for their own purposes.",
+    "People say the fen is best crossed quickly and in daylight. Midges are the lesser worry, for travellers speak of sounds in the reeds that match no creature they know, and of campfires that drew company they did not want. Those who know the secret trails say little about them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "misty-mountains": {
+   "name": "the Misty Mountains",
+   "painting": "misty-mountains.jpg",
+   "text": [
+    "Peaks and slopes go on without end, grey and blue in the haze, and a traveller who leaves the trail soon loses hope of finding it again. Gravel crunches underfoot, narrow tracks give out against sheer rock, and dense bushes hold the sides of the gullies. Glaciers shine on the heights, small lakes lie far below, and blizzards close in so quickly that a hand held out is lost to sight. Bones lie beside some trails.",
+    "The Hithaeglir were raised in the first days against the armies of the Dark Lord, and the three great peaks above Khazad-dum are as old as the Dwarves' own tales. Men, elves and dwarves have crossed them by a few hard ways. Their roots run deep and are riddled with passages, and old songs say there is more mountain under the ground than above it.",
+    "The high country is cold, and cold is the least of its dangers. Stories tell of caves with sulphur steam and strange light, of stench carried on the wind from the west, and of things that move in the dark of storms. Guides are scarce and cautious. Folk who must cross choose their season carefully."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "moria": {
+   "name": "Moria",
+   "painting": "moria.jpg",
+   "text": [
+    "Great halls of square pillars and rounded arches recede into the dark, and a traveller's step echoes long after it has fallen. Stairs wind down into the deep, bridges span black chasms, and avenues once lined with shops and houses now end in rubble. Armouries and warehouses lie emptied and smashed. Water seeps across the floors, and every unlit corner seems to have a darker one beyond it.",
+    "Khazad-dum, the Dwarrowdelf, was the greatest of the Dwarf-mansions, founded by Durin the Deathless in the elder days and made rich by mithril. For ages it stood in glory, friendly to the elves of Eregion and their gates. In the later Third Age the Dwarves delved too greedily and too deep. They woke something that drove them out, and the halls were left to the dark.",
+    "Those who have come back speak little of the depths. There are noises in the dark, a slow drum among them, and what makes them is not named in the inns. Some say the mines were never truly emptied, and that the dead do not leave their halls. A lamp is a small thing here."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "northern-anduin-vale": {
+   "name": "the Northern Anduin Vale",
+   "painting": "northern-anduin-vale.jpg",
+   "text": [
+    "A wide plain of grass and oat falls gently towards the Anduin, with beds of lilies, thistles and wild flowers, bushes and lone trees. The forest stands dark to the east and the mountains lie far to the west. Small creatures stir in the tussocks, birds wheel over ponds, and in places a house stands with its roof fallen in.",
+    "This is the land between the mountains and the forest where the Northmen once kept their farms and herds, and where the Beornings and the Woodmen of the wood's edge made their homes. The river was their road and their boundary. In the days of old, wanderers crossed the vale on their way to the High Pass, and the grass grew over many a campfire.",
+    "Those who live here say the open plain is quieter than it should be of an evening. A burned wall or a broken door is not always the work of the weather, and tracks are seen in the soft earth that neither deer nor cattle would make. Travellers who linger at the forest edge are warned to move on before the light goes."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "old-east-road": {
+   "name": "the Old East Road",
+   "painting": "old-east-road.jpg",
+   "text": [
+    "Across the wide plains of Eriador the old road runs east, a cobbled way that wanders between green hills, thin fords and stands of elm and oak. Milestones lean at the verge. To the north lie the broken hills of the Lone-lands, to the south bleak moors and windswept flats, and ahead the mountains stand blue and cold. Fog gathers in the valleys, and a traveller on the downs soon loses count of hills.",
+    "The road is older than most memory. Dwarves and men laid it long before the kings of Arnor raised their towers along it, and it carried trade from the Havens to the east for ages. After the fall of the northern kingdom the watch-towers crumbled and the land emptied. Ruined stones still crown some of the heights, and the beacon hills keep their silence.",
+    "Fewer travel this way than once did. Folk at the inns speak of lights seen on the downs at night, of tracks that end without reason, and of strangers who ask the way and are not seen again. Those who journey by dark keep to the road and keep their talk low."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "old-forest": {
+   "name": "the Old Forest",
+   "painting": "old-forest.jpg",
+   "text": [
+    "The trees crowd close, and the paths twist so that a traveller soon loses the sun. Glades open without warning and close again, and deep folds in the ground catch the unwary. Roots and brambles seem to wound more than the pace deserves. Beyond the trees lie quiet fields, a flower garden and a modest gate.",
+    "The wood is held to be a remnant of the great forests that once covered most of Eriador, before Men and Elves felled them in the elder days. The Hobbits of Buckland raised a tall hedge against it long ago, and they say the trees have never forgiven the insult. Older powers than any king are said to walk here still.",
+    "The trees are said to watch every step, and some hold that they move when no one looks. Folk of the nearby villages will not enter after dusk, and tell of those who went in for firewood and were found far away, bewildered and without their tools. A kindly song is spoken of, but not by those who have heard it."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "old-forest-road": {
+   "name": "the Old Forest Road",
+   "painting": "old-forest-road.jpg",
+   "text": [
+    "A track runs east through Mirkwood where the trees grow black and close, their crowns twisted together above. The forest floor is deep in rotting leaf, yew and old thorny growth pressing in on either side. Mist drifts under the branches, cobwebs hang in the foliage, and here and there the road is broken into stones or lost under the moss.",
+    "The Old Forest Road was laid by the elves and Men of the Greenwood when the forest was young and bright, running from the Anduin crossing to the lands in the east. As the shadow deepened in the south of the forest the road fell into neglect, and it is now more a memory than a way. Wanderers still speak of it as the last good path through the wood.",
+    "Folk who know the forest say the road wanders and that the wood tries to turn a traveller aside from it. There are places where no creature moves, and others where one feels watched from above. Camps hidden off the road are not always as empty as they look."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "ost-in-edhil": {
+   "name": "Ost-in-Edhil",
+   "painting": "ost-in-edhil.jpg",
+   "text": [
+    "The city lies in ruin beneath moss and creeper. Granite tiles are cracked and sunk, and berry bushes grown for centuries rise taller than a house. Aqueducts still carry bright water through elven stonework, and stone pillars stand in a stream where a pier once reached. A rampart survives in places, soft with green. Broken bookcases lie on their sides, and the old carved words on their posts are still legible. A single tower stands slender above the rest.",
+    "Ost-in-Edhil was the chief city of Eregion, where the Gwaith-i-Mirdain gathered under Celebrimbor and learned their craft, taught by a visitor who called himself a friend. In their hands the forging of rings reached its height and its undoing. In the war that followed the city was taken and burned, and Celebrimbor perished. The survivors fled north to Imladris.",
+    "No folk dwell here now. Travellers describe halls beneath the streets where air is damp and lights burn blue, though few say how they came to see them. Silence in these ruins is said to be of the watching kind, and those who linger tend to leave sooner than they planned."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "redhorn-pass": {
+   "name": "the Redhorn Pass",
+   "painting": "redhorn-pass.jpg",
+   "text": [
+    "The wind here takes the warmth from a traveller at once. The path climbs narrow across red stone slopes, winds down and twists back, and rises again toward the great south face of Caradhras. Thorn bushes crowd the trail, cold streams trickle from cracks in the rock, and in places the hills so resemble one another that sun and stars are the only guide. Snow lies in the shadows long after it has left the valley.",
+    "The high pass beneath Caradhras, the Redhorn, was long the way over the mountains for those who shunned the dark roads below. The peak is said to hold a grudge, and old songs speak of sudden storms and of snow that fell as though sent. The Dwarves called the mountain Barazinbar and the Elves Caradhras, the Cruel. In the Third Age the pass was in use but seldom loved.",
+    "Few come this way willingly in winter. Rumour tells of caves in the red stone where torches burn day and night, and of smoke seen where none should live. Wanderers lost in the hills are rarely found, and the mountain gives back little."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "rivendell": {
+   "name": "Rivendell",
+   "painting": "rivendell.jpg",
+   "text": [
+    "Elvish halls with slate roofs and slender towers rise on terraces above the loud Bruinen, which falls over small cataracts beneath arched bridges. Balconies of white stone look down on the bridge and the water, and paths cut into the cliffs descend by stairs among autumn trees. The valley is deep, its upper edges narrow and worn by long footsteps, and its lowest gullies never see the sun.",
+    "Imladris was founded by Elrond Half-elven in the Second Age, when Sauron's host drove the Elves out of Eregion. It became a refuge for the wise and the wanderers, a keeper of lore and a healing house. The heirlooms of the kings of Arnor were kept there, and the chieftains of the Dunedain were fostered in its halls.",
+    "The valley is said to be hidden to those who are not welcome, and the river answers to its master. Even so, the cliffs above are lonely, and travellers find the paths treacherous where they are narrow. Rumour holds that not everything that comes down to the water is gentle."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "road-to-fornost": {
+   "name": "the Road to Fornost",
+   "painting": "road-to-fornost.jpg",
+   "text": [
+    "A wide road, packed hard by carts and horses, runs north between low walls and bushy fields, climbing toward a hill and the walls of a castle in the distance. Beyond it the land turns wild: dense oak and rowan forest, tangled thickets rooted over by boars, and old stumps where forest was cleared long ago. A path leaves the road toward distant buildings, and the road ends before an arched gate.",
+    "This was the North-way of the Dunedain of Arnor, built in the days when the kingdom was strong and carried traffic from Annuminas to Fornost and the Shire. Farms and villages lined it once, and its stones were laid to last. After the fall of the north kingdom the people dwindled, and the forest crept back over what had been ploughed ground.",
+    "Travellers on the road keep close to its middle. Some speak of tracks they would rather not follow, and of an old tunnel beneath the stones that nobody explains. The wilder forest to either side seems to watch, and not all that stirs in it is a beast."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "road-to-grey-havens": {
+   "name": "the Road to Grey Havens",
+   "painting": "road-to-grey-havens.jpg",
+   "text": [
+    "A track runs between meadow and the edge of a dark forest, where granite pillars and old pines line the way. In places the road is wide, paved and well kept, bending through valleys of sparse ground. Farther on, windswept downs and the cry of a falcon replace the trees. Now and then a kitchen window or courtyard marks a dwelling beside the way.",
+    "This road leads from the lands of the Shire to Mithlond, and its older stretches were laid by Elves and Dwarves of Eriador. It passed through Lindon, whose Elves long guarded the western shore, and Dwarves of the Blue Mountains used it in trade. Much of the land it crosses was once held by Numenorean kings.",
+    "The road is thought safe by those who keep to it, though people note it is quiet in the evenings. Wanderers speak of lights among the trees that do not belong to any house, and of footsteps in the leaves that stop when one stops. None of this prevents travellers from going on."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "road-to-tharbad": {
+   "name": "the Road to Tharbad",
+   "painting": "road-to-tharbad.jpg",
+   "text": [
+    "The old Greenway runs on across wide plains of wild grass, then sinks into marsh where a kerbed causeway of weathered stone keeps just above the water. Thorn bushes crowd the verges, willows lean over reed-choked pools, and gulches and low crags break the plain here and there. A broken wall or abandoned barn still stands beside the way, and the mist often hides what lies ahead.",
+    "The road is among the oldest works of Men in Eriador, laid in the days of Arnor and kept for centuries by Dunedain engineers, who linked the northern kingdom with the south. Wagons and armies have worn it hard. As the kingdom faded the upkeep ceased, and the marsh began slowly to take back what was built.",
+    "Few travellers walk it after dark by choice. Wanderers speak of lights seen far out over the fen, of old farms gone strangely quiet, and of things that follow a lone traveller and keep their distance. The causeway is safe, they say, only while you keep to it."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "rohan": {
+   "name": "Rohan",
+   "painting": "rohan.jpg",
+   "text": [
+    "Wide green plains run in every direction, thick with grass and cut with the tracks of many hoofed animals. Purple flowers grow where the herds have grazed the turf short. An old paved road crosses the grassland, in some places mended and in others cracked with age. The River Isen turns in a violent bend, and a ridge rises low through the plains toward the south.",
+    "This is the Mark of the Rohirrim, the Horse-lords, who came from the north in the days of Eorl the Young and were given the land by Gondor after the Battle of the Field of Celebrant. Their kings are buried in mounds, and their riders are known for their horses. The land was once Calenardhon, a province of the southern kingdom.",
+    "Travellers say the plains are safe to the honest rider, but the Marchmen watch strangers closely, and watch the road toward Isengard more closely still. There are tales of dark things in the river and of holes beneath the grassland where eyes shine in the dark."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "shire": {
+   "name": "the Shire",
+   "painting": "shire.jpg",
+   "text": [
+    "Gentle green hills roll away between slow rivers, patched with kitchen gardens, orchards and split fences. Small round doors look out from the hillsides, and the houses are built for folk far shorter than Men. Lanes wind between villages, and mushrooms grow among the vegetables. Here and there a gorge or a stretch of wild thistle shows where the land has been left alone.",
+    "The Shire was granted to the Periannath in the year 1601 of the Third Age by the last king at Fornost, and its folk reckon their years from that day. They have kept to their own affairs ever since, through plague, hard winters and the long fall of the northern kingdom, and they are little recorded in the histories of others.",
+    "The folk are slow to speak of what lies beyond their borders. Some say that the old hedge and the northern fields are watched more closely than they once were. Travellers are welcomed at a table, but those who ask too much about the roads are given tea and a change of subject."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "southern-mirkwood": {
+   "name": "Southern Mirkwood",
+   "painting": "southern-mirkwood.jpg",
+   "text": [
+    "The fields give way to a dark forest of firs and black-barked trees, thick with resin and the scent of damp earth. The trail follows its foot, then passes beneath the branches where the light thins and the ground is covered in roots and ferns. Old hearths and ruined walls sit in places among the trunks, grown over with moss.",
+    "This was once Greenwood the Great, bright with the Silvan elves and their halls. When a shadow settled upon its southern heights it was named Mirkwood, and few dared walk its paths. The Dwarves and Men of the vale have long avoided the southern road, and the hill where the shadow dwells has been called by many names, none of them kind.",
+    "Those who know the forest say the paths are not to be trusted and that the trees remember. Webs are spoken of, and sounds that cease when one stops to listen. A traveller who has no business in the dark wood is wise to keep to the road and to go no further than the road allows."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "swanfleet": {
+   "name": "the Swanfleet",
+   "painting": "swanfleet.jpg",
+   "text": [
+    "The land south of Tharbad is a wide fen of reeds, sedge and brown weed, cut by slow channels and dotted with small grassy hills. Stunted pines lean over the black water. Old stumps mark where fields were cleared and given up. A decaying road still runs sound beneath the growth, and here and there the damp ground drops toward a river bank.",
+    "Here the Greyflood spreads itself out in marsh before it reaches the sea. Its waters are the Nen Kalthar, and the Glanduin comes down from the mountains to meet it. Swans have long nested on the still pools, and the old kingdom's roads and landings crossed this country. The marsh grew as the years passed and the folk of the south went away.",
+    "The fen is quiet, and travellers say the quiet is not quite empty. Paths fade without warning, and the ground is not always what it seems. Fires seen at night in the reeds are not always a camp, and those who strayed far from the old road have not always found it again."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "tharbad": {
+   "name": "Tharbad",
+   "painting": "tharbad.jpg",
+   "text": [
+    "A great ruin of stone and rotting timber straddles the muddy Greyflood. Gates stand shut against the road, and within lie narrow alleys, tall dark houses and leaning towers. Rubbish is heaped against the walls, and gulls and rats are everywhere along the stinking riverside. Beneath the streets run damp tunnels and shafts, and what is left of the old bridge crosses the water.",
+    "Tharbad was the chief city of the south of Arnor, where the Great South Road crossed the Greyflood, a port and a ford both. After the kingdom was broken it kept some trade and a garrison for a time. Then came the long cold winter and the floods of the year 1636, and the plague with them. The city was abandoned, and the river was left to eat at the stones.",
+    "Folk in Tharbad speak little of what moves beneath the old streets. Some say the lower tunnels are older than the city, and some that a few doors there are better left unopened. Strangers are watched, and bargains in the dark alleys are rarely what they seem."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "tower-hills": {
+   "name": "the Tower Hills",
+   "painting": "tower-hills.jpg",
+   "text": [
+    "Green, rolling hills lift to cliffs on the south and west. Between the swells, brush and the occasional tree gather in shallow valleys, and a clean paved path runs through one narrow valley. A huge granite boulder stands on abandoned farmland, and a dry canyon of loose shale cuts the rock. Beneath the hills lie stores and cellars kept tidy by someone.",
+    "The Emyn Beraid were crowned by the white towers of the Elves, built for Elendil and later kept by Elven-lords of Lindon. In the tallest tower stood a seeing-stone that looked only west, across the sea. Their paths are older than the Shire, and the folk of the Shire have long been told not to go there.",
+    "The hills are quiet, but people who live near them say the quiet is watchful. Some speak of an old way up that is seldom found, and of a light seen at night where none should be. The far cliffs are known to be unforgiving, and more than one stranger has been lost to them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "troll-warrens": {
+   "name": "the Troll Warrens",
+   "painting": "troll-warrens.jpg",
+   "text": [
+    "Old stonework lies under moss, ruined arcades and tunnels where wall is smooth in one place and rough in the next, as if a task begun long ago was finished by lesser hands. The air stinks. Refuse rooms are heaped with broken weapons and armour, and a cellar holds shattered casks. Deep shafts bear deep grooves in their floors and sharp stones roll underfoot on the steep ramps.",
+    "These ruins were once something else, built by hands that cared for stone, and later taken over by Trolls who cared nothing for what they found. When the north-kingdoms fell, the places that the old peoples left were not long empty. Things were broken here suddenly, and nobody came back to say how.",
+    "Travellers who pass near the warrens notice little noise, then a great deal. Smoke is sometimes seen and bones are not hard to find. Those who go in are advised to know where they will come out, and the way out is not always the way they came."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "trollshaws": {
+   "name": "the Trollshaws",
+   "painting": "trollshaws.jpg",
+   "text": [
+    "The forest grows thick and old, with oak and pine rooted deep in damp soil, moss over every stone and ferns underfoot. In places the canopy is so dense that the light is dusk even at midday. Trails bend among strange rows of trees, and steep limestone escarpments close in around dank vales. Some stretches are dead, the bark rotted and the air faintly sweet, and odd squawks carry through the damp.",
+    "The Trollshaws lie west of Rivendell between the Hoarwell and the Loudwater, where the road comes down out of the high country. Trolls have long haunted these woods, and the road down from the high country is shunned after dusk. Once these woods were part of the realm of Arnor, but as the kingdom failed they grew wild again.",
+    "Folk who cross the shaws hurry, and prefer the open road to the shade. Burrows are said to run underground, too round to be nature's work and too straight to be an animal's. Few say who made them."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "valinor": {
+   "name": "Valinor",
+   "painting": "valinor.jpg",
+   "text": [
+    "White marble steps and crystal stairs climb green hills above a calm bay, and domed halls stand beside high towers lit with a soft gold light. The sea breaks gently on the strand, and a single slender tower rises above all the others. The air is sweet and the streets are quiet, with fountains and groves of trees beyond the walls.",
+    "Valinor is the Undying Land, the home of the Valar, beyond the Sundering Seas. Tuna, the hill of the Elves, and Alqualonde, the harbour of the Teleri, lie upon the shore of Eldamar. The Noldor passed this way before the Exile, and long ages after, the white ships still carry the weary from the Grey Havens, who sail West.",
+    "No mortal goes there by right. Those who speak of it do so softly, as of a rumour half remembered, and some say the road to the true west is a Straight Way that is open only to the last of the voyagers. Even those who see the shore cannot say how they came."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  },
+  "weathertop": {
+   "name": "Weathertop",
+   "painting": "weathertop.jpg",
+   "text": [
+    "A bare, steep hill carries the broken ring of an old tower, its stairs and roof long rotted away so that only ivy-grown walls and open floor remain. Short grass and thin soil cover the plains about it, and the Weather Hills march along the horizon. Below, narrow passages, columned halls and storerooms of a vanished age lie dark and dry.",
+    "Amon Sul was the chief watch-tower of Arnor, and in its top was kept the greatest of the seeing-stones. It was burned and cast down in the wars with Angmar, and the Dunedain of the North have since kept only a loose watch of the road. Little remains but stone, and the stone is not at ease.",
+    "Travellers camp on its slopes only when they must. The old hall is said to remember what was done there, and some who sleep near it wake with a cold they cannot account for. Beyond the hill the open country gives a watcher a long view, and the watched fewer places to hide."
+   ],
+   "sources": [
+    "adra.xml: the zone's own room names and descriptions (sampled)",
+    "tools/meshy/zones.json: art notes on Freyja's painting",
+    "Tolkien: The Lord of the Rings and its appendices, The Hobbit, Unfinished Tales"
+   ]
+  }
+ }
+}

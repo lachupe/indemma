@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy black wool cloak with a deep hood, shin length, a dark iron clasp at the throat, thick coarse cloth, slightly frayed hem, no decoration, hanging, side view, plain white background",
+   "category": "cloak",
+   "colours": [
+    "black",
+    "charcoal grey",
+    "dark iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "There is no examine text; its make and culture are unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "-Spell defense"
+    ],
+    "key": "black hooded cloak",
+    "keywords": [],
+    "names": [
+     "black hooded cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 308
+   },
+   "kit": "",
+   "look": "A heavy black wool cloak with a deep hood, falling to the shins and closed at the throat with a dark iron clasp. The cloth is thick and coarse, with no decoration. Somewhat worn at the hem.",
+   "material": [
+    "wool",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "628bdcafc517",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "black hooded cloak",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.7,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "With no text, the look rests on the name and its heavy weight. Its anti-good flag hints at a servant of the Shadow. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-hooded-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black hooded cloak"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rectangular bundle of ripe wheat stalks tied with two bands of brown twine, side view, plain background. Golden stalks with grain heads gathered at one end.",
+   "category": "other",
+   "colours": [
+    "golden straw",
+    "pale brown",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and five pounds"
+    },
+    "description": "A large bundle of ripe wheat, harvested and tied up into a practical bale.\nSpanning about two times two feet and about a foot high, the dried bale\ncontains a considerable mass of food, ready to be stored for harsher times.",
+    "key": "bale of wheat",
+    "keywords": [
+     "bale",
+     "wheat"
+    ],
+    "names": [
+     "a bale of wheat"
+    ],
+    "now": {},
+    "weight": 1452
+   },
+   "kit": "",
+   "look": "A rectangular bundle of ripe wheat stalks tied with twine bands. Grain heads face one end.",
+   "material": [
+    "wheat",
+    "twine"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4851e827bc60",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large bundle of ripe wheat, harvested and tied up into a practical bale.",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a tied bale of ripe wheat about two by two feet and a foot high. It is an inventory item only."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bale-of-wheat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bale of wheat"
+ }
+}

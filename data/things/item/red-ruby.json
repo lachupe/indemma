@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large faceted gemstone, symmetrical oval cut with even flat facets, translucent deep red with darker wine-coloured depths, no setting, resting upright on a plain light grey background, side view, soft even light.",
+   "category": "jewel",
+   "colours": [
+    "deep red",
+    "dark wine",
+    "dim crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The exact shape of the cut is not given; an oval brilliant is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This large ruby would fit nicely into your hand. It has been cut by some very skilled craftsman and its sides are perfectly symmetrical. The ruby glows in a mysterious red light; a closer look at the inside reveals a million small rays and sparks of red, which are reflected and broken more often than there are glowing sparks in a great fire.",
+    "flags": [
+     "Enchanted",
+     "Glow"
+    ],
+    "identify": "object",
+    "key": "red ruby",
+    "keywords": [
+     "ruby",
+     "jewel",
+     "gem",
+     "red",
+     "redruby"
+    ],
+    "names": [
+     "a red ruby"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A large faceted ruby the size of a palm's hollow, cut into a symmetrical many-sided oval with even facets. It is deep red and translucent, with darker depths. The inner light is left to the client's effects.",
+   "material": [
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db71338c05fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This large ruby would fit nicely into your hand",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.05,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large ruby, perfectly symmetrical and cut by a skilled craftsman. Its glow is a magic effect, so the client adds it and the model does not. The ruby is kept in the pack, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-ruby",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red ruby"
+ }
+}

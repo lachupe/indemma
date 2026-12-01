@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "A friendly woman with brown hair tied back, wearing an undyed wool dress, a moss green hooded cloak and brown leather boots and belt, holding a wooden walking staff, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "walking staff"
+   ],
+   "clips": [
+    "talk",
+    "point"
+   ],
+   "colours": [
+    "undyed wool",
+    "moss green",
+    "brown leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "Her culture is unknown; Bree-land dress is assumed."
+   ],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "janice the guide",
+    "names": [
+     "Janice the guide"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "Janice the guide is here, eager to guide visitors."
+    ]
+   },
+   "look": "A friendly woman of the road in a plain travelling dress and hooded cloak, with a walking staff. She stands eager to show visitors the way.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0272c2e7019c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Janice the guide is here, eager to guide visitors.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "She is a named woman and the Monk stand-in does not suit her. Her look is guessed from her role as a guide."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:janice-the-guide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "janice the guide"
+ }
+}

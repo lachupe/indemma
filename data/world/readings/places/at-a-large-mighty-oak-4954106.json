@@ -1,0 +1,78 @@
+{
+ "prompt": "pr-1",
+ "place": "at-a-large-mighty-oak-4954106",
+ "space": "space:at-a-large-mighty-oak",
+ "bundle_hash": "e5115ad80868",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A large, moss-grown oak stands alone in thick brushwood beside the Old East Road, on muddy ground where the brush seems to sink into the earth. A walker can climb the trunk to the tree top, where the branches give safe footing, a hawk's nest sits in the higher perches and the brushwood country can be seen between the leaves.",
+ "kind": "tree",
+ "rooms": [
+  {
+   "key": "mume:12348575",
+   "name": "At a Large, Mighty Oak",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "grows surrounded by thick brushwood"
+  },
+  {
+   "key": "mume:11422820",
+   "name": "Tree Top",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "branches of the old tree offer safe footing"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12348575",
+   "exit": "up",
+   "to": "mume:11422820",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "provide good handholds for climbers"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "provide good handholds for climbers",
+   "In one of the higher tree",
+   "An large mighty oak tree grows"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12348575",
+   "exit": "north",
+   "to": "Old East Road",
+   "what": "the brush opens onto the winding road"
+  },
+  {
+   "room": "mume:12348575",
+   "exit": "south",
+   "to": "Brushwood",
+   "what": "open brushland of low bushes"
+  },
+  {
+   "room": "mume:12348575",
+   "exit": "west",
+   "to": "Brushwood",
+   "what": "a thicket of dense young trees"
+  }
+ ],
+ "doubts": [
+  "The tree top has no setting of its own: it is written outdoor_slope as a perch under the sky, but it is aloft in the oak's branches above the oak's own room, and the drawing should put it in the crown of the tree, not on the ground beside it.",
+  "The climb up the oak is written over because one climbs the trunk straight up, though no text says directly overhead in words; MMapper draws Tree Top two cells west on level 1, which is only the sheet's step aside.",
+  "How high the tree top is goes unsaid: storey is a guess from a large, mighty oak with higher perches above the room, and a large oak may want deep.",
+  "The oak's ground is muddy with brushwood seemingly sinking into the depths of the earth; a second look should decide whether this is a slight hollow rather than level ground."
+ ]
+}

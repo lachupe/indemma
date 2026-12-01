@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "An old dwarf weaver in a neutral A-pose, full body, plain background. He has a very long grey-brown beard tucked into a dark leather belt and wears a plain oatmeal wool tunic with moss green trim and soft boots. He holds a wooden weaving shuttle, with spools of yarn hanging at his belt. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "weaving shuttle",
+    "spool of yarn"
+   ],
+   "clips": [
+    "work",
+    "sit"
+   ],
+   "colours": [
+    "oatmeal wool",
+    "moss green",
+    "grey-brown beard",
+    "dark leather"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "The database race is 'man'; he may be meant as a man, in which case use a plain human civilian."
+   ],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "long-bearded weaver",
+    "names": [
+     "A long-bearded weaver"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A long-bearded weaver is busily making cloth."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A dwarf with a very long grey-brown beard, tucked into his belt to keep it from the loom. He wears a plain wool tunic, with a shuttle in his hand and spools of yarn at his belt. Use the pack dwarf body without armour, in plain wool, instead of today's human adventurer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c8a854a73f90",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long-bearded weaver is busily making cloth.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Long-bearded points to Durin's folk, and he works in the dwarf city's weavers' room, so a dwarf body fits better than today's human adventurer."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:long-bearded-weaver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "long-bearded weaver"
+ }
+}

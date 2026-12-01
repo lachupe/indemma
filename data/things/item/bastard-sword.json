@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight double-edged sword laid flat, side view, plain background. Plain grey steel blade with a keen edge, a simple straight crossguard, a long grip wrapped in brown leather for one or two hands, and a round iron pommel.",
+   "category": "weapon",
+   "colours": [
+    "steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "slashing",
+     "weight_words": "six pounds",
+     "wield": "wielded either one- or two-handed"
+    },
+    "damage": 11.2,
+    "description": "A long, heavy sword, with an extended grip. It has a long straight blade and a keen edge.",
+    "identify": "metal slashing weapon",
+    "key": "bastard sword",
+    "keywords": [
+     "sword",
+     "bastard",
+     "sweapon",
+     "tweapon"
+    ],
+    "names": [
+     "a bastard sword"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 248
+   },
+   "kit": "greatsword",
+   "look": "A long, heavy, straight double-edged sword with a keen edge. It has a long grip for one or two hands, a plain crossguard and a round pommel. It is common, plain steel, new.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d12130b2d356",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long, heavy sword, with an extended grip",
+   "shown": "in hand",
+   "size_m": [
+    1.15,
+    0.22,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "A plain hand-and-a-half sword with a long grip and no other features, close enough to the stock greatsword."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bastard-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bastard sword"
+ }
+}

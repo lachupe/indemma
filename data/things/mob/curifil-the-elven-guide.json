@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender elf man in a grey cloak over a slate-blue tunic and cream trousers, soft boots, long dark hair, holding an old brown leather-bound book against his chest, neutral A-pose, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "an old book"
+   ],
+   "clips": [
+    "talk",
+    "read"
+   ],
+   "colours": [
+    "grey cloak",
+    "slate blue",
+    "pale cream",
+    "old leather brown"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "curifil the elven guide",
+    "names": [
+     "Curifil the elven guide"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Curifil the elven guide stands here carrying an old book."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Keep the plain elf body, dressed in a grey cloak over a slate-blue tunic. He has long dark hair and a calm, welcoming bearing. He holds an old leather-bound book against his chest.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8bec536a38e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stands here carrying an old book",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf body fits the guide; the room adds the old book he carries. The Havens elves get sober greys and blues."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:curifil-the-elven-guide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "curifil the elven guide"
+ }
+}

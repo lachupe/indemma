@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "guess",
+   "brief": "A small brook trout, side view, full body. Olive green back with pale wavy marks and cream spots, a few dull red dots on the flanks, muted orange belly, white-edged lower fins. Low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive green",
+    "cream",
+    "muted orange",
+    "dull red"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.08,
+   "input": {
+    "key": "brook trout",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The trout darts this way and that around your feet, but he looks like he would make a tasty little meal.",
+     "kind": "fish",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A brook trout",
+     "a brook trout"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A brook trout is here, swimming in the current."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Ancient Broken Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small stream trout with an olive-green back marked with pale wavy lines and cream spots, flanks dotted with dull red, a muted orange belly and white-edged lower fins. It darts quickly in the current.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "858f86416a3f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A brook trout is here, swimming in the current.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text says little beyond small and tasty. Today the client shows only a silhouette, so it needs a new fish of the common stream kind."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brook-trout",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brook trout"
+ }
+}

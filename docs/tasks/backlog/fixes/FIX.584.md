@@ -1,0 +1,47 @@
+---
+id: "FIX.584"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.584 — A dark smear along the Greenway just north of Bree 117098
+
+## Goal and scope
+
+Found by the coordinator's distance-dial check, 2026-11-20: a blurry dark streak along the road north of 117098, and a
+near-black pond to its west; smoke, a ground patch or a dark paint. Pictures on arch: the sibling storage/check294/woods/117098-z170.png,
+the sibling storage/check294/sides/117098-shoulder.png, storage/check294/woods/117098-low.png.
+
+## Goal and scope
+
+<Observable behavior; owned paths; relevant contract/design links.>
+
+## Acceptance
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

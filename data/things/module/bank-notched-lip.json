@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A section of a raised earth and rock bank edge with a notch cut through it for a path: 6 m wide, 3 m tall and 2.5 m deep, the back, sides and bottom cut flat where it joins the land. The top edge is a turf-covered lip of brown earth and grey rock outcrop; in the middle a V-shaped notch 2.5 m wide at the top and 1.5 m wide at the bottom cuts down the full height into a sloping path of packed earth and small stones. The sides of the notch show layered earth and rock. A few grass tufts at the top, no steps, no wall, no timber, no gate. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "natural; worn by travellers",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.8 land shapes: a way cut into a raised stand or bank needs a lip with a notch for the path; cuts at banks and rises",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "Frames the opening a way makes in a raised bank or rock stand so the cut reads as a made cut, not a hole."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:bank-notched-lip",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-bank-notched-lip",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0e8-4865-702a-8cd9-0603d1fb4cf1",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-bank-notched-lip/still_*.png on arch)",
+   "bytes": 2548628,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Bank_Notched_Lip.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-bank-notched-lip",
+   "md5": "e0e1c4e23ca20a9efe7b0f1ae1b85e92",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: two turf-topped stands with a notch cut through (plain back); turf green toned down; 3042 triangles, 6 m wide"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/bank-notched-lip",
+   "sha256": "43c624b0b670abccbf5a7f20c4be4d26f14fff287ee35d08ce96e53ba451b5dd",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

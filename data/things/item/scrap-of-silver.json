@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular offcut scrap of silver metal, rough torn edges, flat and slightly bent, soft dull silver shine, view from above, plain light grey background",
+   "category": "other",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says it 'shines like silver' and is very strong, so it may be a harder metal than true silver."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "A scrap made from some smithing process, there is not much of it left. It shines like silver, although it is very strong for its small size.",
+    "key": "scrap of silver",
+    "keywords": [
+     "scrap",
+     "silver"
+    ],
+    "names": [
+     "a scrap of silver"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small, irregular offcut of bright metal left over from smithing, with a rough edge and a dull shine. It is treasure kept in a pack.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "956e0d236435",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A scrap made from some smithing process",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.02,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names a small smithing scrap that shines like silver. It only needs an inventory model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scrap-of-silver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scrap of silver"
+ }
+}

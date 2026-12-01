@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An empty leather weapon holder laid flat, plain background. Crossed brown leather straps and bands riveted into a frame shaped to hold an axe head and haft. Thin leather ties at the top for fastening to a belt. Plain and used.",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This combination of leather straps and bands is shaped to hold a larger weapon, like an axe. Some strings can be used to fasten this harness to a belt.",
+    "flags": [
+     "for crushing/2H weapons"
+    ],
+    "identify": "sheath",
+    "key": "weapon harness",
+    "keywords": [
+     "harness"
+    ],
+    "names": [
+     "a weapon harness"
+    ],
+    "now": {},
+    "type": "Sheath",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A set of crossed leather straps and bands riveted into a frame that cradles the haft and head of an axe or other large weapon. Thin leather ties hang from the top to fasten it to a belt. Plain brown leather, used.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c9251094e463",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This combination of leather straps and bands is shaped to hold a larger weapon",
+   "shown": "at belt",
+   "size_m": [
+    0.4,
+    0.15,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes leather straps and bands shaped for an axe, fastened to a belt with strings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:weapon-harness",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "weapon harness"
+ }
+}

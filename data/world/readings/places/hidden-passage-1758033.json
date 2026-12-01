@@ -1,0 +1,185 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-passage-1758033",
+ "space": "space:hidden-passage",
+ "bundle_hash": "88da4560d46a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A guarded hidden passage under the Tower Hills: from the hills one goes down through a door into a carved cave-hall, then west along a dark passage that comes out north into a hidden elven valley under the sky. The valley holds a marble elven house (main hall, living quarters, kitchen and bedroom behind hidden doors), a creek, and small spring caves to the north, the last of which opens on a path between high hills that ends at a hidden iron door into an elven stronghold, whose castle walls above look over the whole valley.",
+ "kind": "hidden valley",
+ "rooms": [
+  {
+   "key": "mume:14420209",
+   "name": "Hidden Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved long ago into the rock"
+  },
+  {
+   "key": "mume:10085348",
+   "name": "Hidden Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leading east inside the Tower Hills"
+  },
+  {
+   "key": "mume:1758033",
+   "name": "Elven Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "surrounded by the sky-high Tower Hills"
+  },
+  {
+   "key": "mume:9276845",
+   "name": "Cave in the Tower Hills",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cave doesn't lead far"
+  },
+  {
+   "key": "mume:16158379",
+   "name": "At a Small Creek",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small creek flows here"
+  },
+  {
+   "key": "mume:2796879",
+   "name": "Main Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the main hall of this building"
+  },
+  {
+   "key": "mume:16344413",
+   "name": "Cave in the Tower Hills",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a very small cave in the Tower Hills"
+  },
+  {
+   "key": "mume:11914490",
+   "name": "Cave in the Tower Hills",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a very small cave in the Tower Hills"
+  },
+  {
+   "key": "mume:12675491",
+   "name": "Living Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the residents of this building"
+  },
+  {
+   "key": "mume:3280800",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the long kitchen tables and counters"
+  },
+  {
+   "key": "mume:13925614",
+   "name": "Large Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls are made of marble"
+  },
+  {
+   "key": "mume:1160645",
+   "name": "Path between the Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a quite broad path between high hills"
+  },
+  {
+   "key": "mume:7058006",
+   "name": "Path between the Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The rain and snow have rusted"
+  },
+  {
+   "key": "mume:16008147",
+   "name": "Elven Stronghold",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the entrance hall of an ancient elven stronghold"
+  },
+  {
+   "key": "mume:10776337",
+   "name": "Castle Walls",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a simple stone wall with embrasures"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16008147",
+   "exit": "up",
+   "to": "mume:10776337",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "You can leave up to the"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You can leave up to the",
+   "a simple stone wall with embrasures"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14420209",
+   "exit": "up",
+   "to": "Tower Hills",
+   "what": "a door at the head of a tunnel up to the surface of the hills"
+  }
+ ],
+ "doubts": [
+  "Castle Walls is NO_SUNDEATH, yet its text gives a superb view over the valley and embrasures for archers; it is written indoors as a covered wall gallery, and a second look should check whether the wall walk is roofed in the game.",
+  "The passage room mume:10085348 does not say whether it is carved like the guard hall east of it or natural; it is written natural, and hewn would match the carved guard post.",
+  "The two Path between the Hills rooms are a smooth, wide path that 'those building this path' made; they are written natural ground, and a laid road surface may be meant.",
+  "Cave mume:9276845 says the only way out of the caves is south and the valley says there is no way out except the passage south, yet cave mume:16344413 opens north on a path to the stronghold; check whether the path and stronghold are a hidden back way of this place or belong to a place of their own.",
+  "The guard hall's tunnel leads up to the surface while the passage and the valley are reached without climbing, so the valley floor lies about a storey below the hilltops; how deep the valley sits under the Tower Hills is left open.",
+  "From the end of the path one looks up westwards at huge castle walls, so the stronghold's entrance hall may stand higher than the path; it is kept on the path's level, and the rise of the iron door's way is open.",
+  "MMapper draws Castle Walls one cell north of the stronghold's hall; the text only says one leaves up to the walls, so whether the wall walk lies over the entrance hall or beside it to the north is open."
+ ]
+}

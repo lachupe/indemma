@@ -1,0 +1,1753 @@
+{
+  "_about": {
+    "what": "The one prompt family for every generated thing (tools/meshy/prompt.py reads it): a picture prompt first, a short model prompt beside it. Class blocks say the view and the house look, culture blocks who made it, age blocks how old it is.",
+    "house_styles": "The class picture blocks are based on tools/images/styles/*.txt (mume-object, mume-creature, figure-t-pose, elven-piece), the blocks the user tested in 2026-10-06's picture rounds; their wording is kept where it works. Those files are gone: tools/images/img.py --style reads this file (CLASS or CLASS:CULTURE, through prompt.py's Family and culture_picture), so this is the one source of the picture styles.",
+    "sources": "docs/meshy.md (three-quarter view, the hands, thin parts shatter, meshy-t2), docs/meshy_moria.md section 3 (DWARF, DWARF-RUINED, ORC, TROLL), storage/meshy/elven-kit/PROMPTS-2.md, storage/meshy/moria-kit/WALL-PACK.md, docs/model-fit-audit.md 3.0, docs/meshy-generation-list.md (props preamble).",
+    "views": "Everything is drawn in a front three-quarter view from slightly above: a straight front view gives the 3D step no thickness. Two exceptions: a shield faces the viewer turned only a little, because its face carries the look and its depth is small; an icon is a flat front view, because it is a picture only and never goes to 3D.",
+    "gear": "Weapons, items and characters (classes with gear true) take a culture's gear materials and model_gear words; props and architecture its building materials, and gear_motifs and gear_avoid where a culture has them, in place of its building motifs and avoid (round doors and gables mean nothing on a cloak).",
+    "glow": "Light is never modelled. Glow, shine and flame words are taken out of both prompts (pictures show the object unlit, so the model's texture stays clean) and come back as effects for the client's shaders."
+  },
+  "limits": {
+    "model_prompt": 600,
+    "picture_prompt": 1800
+  },
+  "models": {
+    "_about": "Meshy's 3D models (docs/meshy.md, Costs). meshy-t2 is the default for game models: half the price of 7.1 and clean low-poly meshes; it wants model_type smart-topology and no remesh. Credits are image-to-3D with texture.",
+    "default": "meshy-t2",
+    "choices": {
+      "latest": {
+        "credits": 30,
+        "note": "= meshy-7.1; keeps carving best (the elven house)"
+      },
+      "meshy-7.1": {
+        "credits": 30,
+        "note": ""
+      },
+      "meshy-6": {
+        "credits": 30,
+        "note": ""
+      },
+      "meshy-6-lite": {
+        "credits": 15,
+        "note": "fine for blocky pieces, loses windows and carving"
+      },
+      "meshy-t2": {
+        "credits": 15,
+        "note": "the game model, smart topology, single picture only",
+        "model_type": "smart-topology"
+      },
+      "meshy-t2.5": {
+        "credits": 15,
+        "note": "the newer game model, smart topology as meshy-t2, single picture only",
+        "model_type": "smart-topology"
+      }
+    },
+    "picture_model": "nano-banana-2",
+    "picture_credits": 6,
+    "edit_credits": 6
+  },
+  "shared": {
+    "looks": {
+      "object": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts.",
+      "architecture": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, painted surface detail (stone courses, grain, wear, moss), clear readable shapes, matte, no glow, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size.",
+      "creature": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted colours, painted fur, hide or scale detail, matte, no glow, no magic effects, not low-poly, not faceted, not photoreal, not cartoonish, not glossy. Solid forms.",
+      "figure": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, painted cloth, leather and metal detail, matte, not low-poly, not faceted, not photoreal, not cartoonish, not glossy, no glow.",
+      "icon": "Flat game icon, muted earthy colours, Middle-earth in Tolkien's own tone, bold simple silhouette that reads at 64 pixels, a few flat colour areas with a dark outline, matte, no glow, not cartoonish."
+    },
+    "negative": [
+      "cartoon",
+      "chibi",
+      "toy",
+      "glossy",
+      "glow",
+      "emissive",
+      "neon",
+      "light rays",
+      "fire",
+      "flames",
+      "text",
+      "letters",
+      "gems",
+      "crystals",
+      "base",
+      "plinth",
+      "ground plane",
+      "PBR",
+      "photoreal",
+      "gore",
+      "blood"
+    ],
+    "gem_negative": [
+      "gems",
+      "crystals"
+    ],
+    "unlit": "Shown unlit and plain: no flame, fire or light on it; the game adds that later.",
+    "gems": "Its gems are matte stones of flat muted colour, set flush and chunky.",
+    "zone_line": "Made in {name}: {palette}.",
+    "zone_notes": "Local building look: {notes}",
+    "zone_edit": "Keep the object of the first picture exactly: its shape, parts, view and the plain light grey background. Change only its colours toward the muted ground and stone colours of the second picture, a painting of {name}. Do not copy the painting's landscape, sky or light; no glow, no gold.",
+    "zone_palette_drop": [
+      "light",
+      "glow",
+      "gold",
+      "golden",
+      "haze",
+      "hazy",
+      "sky",
+      "dusk",
+      "dawn",
+      "sunset",
+      "sunrise",
+      "sun",
+      "sunlit",
+      "lamplit",
+      "candle",
+      "fire",
+      "mist",
+      "fog",
+      "cloud",
+      "twilight",
+      "shimmer",
+      "amber light"
+    ]
+  },
+  "classes": {
+    "prop": {
+      "label": "prop",
+      "picture_view": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text.",
+      "look": "object",
+      "picture_close": "Only this one object in the picture.",
+      "model_preamble": "Single stylised, detailed game prop, one object, no base, no plinth, no ground plane. Muted hand-painted colours with surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The object",
+      "size_word": "high",
+      "negative": [
+        "character",
+        "person",
+        "hand"
+      ],
+      "polycount": 800,
+      "symmetry": "auto",
+      "aspect": "1:1",
+      "zone_line": true,
+      "id_group": "props",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {model} --output assets/props/meshy-{kit}/{Name}.glb"
+    },
+    "weapon": {
+      "label": "weapon",
+      "picture_view": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text.",
+      "look": "object",
+      "picture_close": "Only this one weapon in the picture, no scabbard.",
+      "model_preamble": "Single stylised, detailed game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Muted hand-painted colours with surface detail, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The weapon",
+      "gear": true,
+      "size_word": "long",
+      "negative": [
+        "hand",
+        "stand",
+        "character",
+        "scabbard",
+        "thin needle blade"
+      ],
+      "polycount": 700,
+      "symmetry": "auto",
+      "aspect": "3:4",
+      "zone_line": false,
+      "id_group": "weapons",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/normalise_weapon.py -- --source meshy --kind {kind} --input {model} --output {job_dir}/normalised.glb && ~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {job_dir}/normalised.glb --output assets/weapons/meshy/{Name}.glb",
+      "kinds": {
+        "sword": {
+          "shape": "a straight double-edged sword with a cross guard"
+        },
+        "greatsword": {
+          "shape": "a long two-handed sword with a long grip and a wide cross guard"
+        },
+        "dagger": {
+          "shape": "a short dagger or long knife with a small guard"
+        },
+        "curved": {
+          "shape": "a curved single-edged sword like a scimitar or falchion"
+        },
+        "rapier": {
+          "shape": "a narrow thrusting sword with a simple guard, its blade still broad enough to read"
+        },
+        "axe": {
+          "shape": "a one-handed war axe with a single bearded blade"
+        },
+        "greataxe": {
+          "shape": "a two-handed battle axe on a long haft"
+        },
+        "hammer": {
+          "shape": "a war hammer with a heavy square head on a haft"
+        },
+        "mace": {
+          "shape": "a flanged mace with a heavy head of chunky flanges"
+        },
+        "flail": {
+          "shape": "a morning star: a spiked iron ball on a short haft, the spikes short and chunky"
+        },
+        "club": {
+          "shape": "a heavy wooden club"
+        },
+        "staff": {
+          "shape": "a plain wooden quarterstaff, thick enough to read"
+        },
+        "spear": {
+          "shape": "a spear with a leaf-shaped iron head on a long wooden shaft"
+        },
+        "polearm": {
+          "shape": "a halberd on a long shaft, a broad axe blade and a short spike"
+        },
+        "bow": {
+          "shape": "a wooden longbow, strung, its limbs thick enough to read"
+        },
+        "crossbow": {
+          "shape": "a wooden crossbow, seen from above at an angle"
+        },
+        "sling": {
+          "shape": "a leather sling with a broad pouch"
+        },
+        "whip": {
+          "shape": "a coiled leather whip with a wooden handle"
+        },
+        "shield": {
+          "shape": "a shield of wood or iron",
+          "view": "A single shield on a plain light grey background, facing the viewer and turned only a little so its rim's thickness shows (its face carries the look), the whole shield in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text.",
+          "polycount": 600,
+          "aspect": "1:1"
+        }
+      },
+      "kind_words": [
+        [
+          "greatsword",
+          "greatsword"
+        ],
+        [
+          "two-handed sword",
+          "greatsword"
+        ],
+        [
+          "claymore",
+          "greatsword"
+        ],
+        [
+          "zweihander",
+          "greatsword"
+        ],
+        [
+          "dagger",
+          "dagger"
+        ],
+        [
+          "knife",
+          "dagger"
+        ],
+        [
+          "dirk",
+          "dagger"
+        ],
+        [
+          "stiletto",
+          "dagger"
+        ],
+        [
+          "short sword",
+          "dagger"
+        ],
+        [
+          "shortsword",
+          "dagger"
+        ],
+        [
+          "scimitar",
+          "curved"
+        ],
+        [
+          "falchion",
+          "curved"
+        ],
+        [
+          "sabre",
+          "curved"
+        ],
+        [
+          "saber",
+          "curved"
+        ],
+        [
+          "cutlass",
+          "curved"
+        ],
+        [
+          "tulwar",
+          "curved"
+        ],
+        [
+          "rapier",
+          "rapier"
+        ],
+        [
+          "estoc",
+          "rapier"
+        ],
+        [
+          "battle-axe",
+          "greataxe"
+        ],
+        [
+          "battleaxe",
+          "greataxe"
+        ],
+        [
+          "greataxe",
+          "greataxe"
+        ],
+        [
+          "axe",
+          "axe"
+        ],
+        [
+          "hatchet",
+          "axe"
+        ],
+        [
+          "warhammer",
+          "hammer"
+        ],
+        [
+          "war hammer",
+          "hammer"
+        ],
+        [
+          "hammer",
+          "hammer"
+        ],
+        [
+          "maul",
+          "hammer"
+        ],
+        [
+          "mace",
+          "mace"
+        ],
+        [
+          "morning star",
+          "flail"
+        ],
+        [
+          "morningstar",
+          "flail"
+        ],
+        [
+          "flail",
+          "flail"
+        ],
+        [
+          "club",
+          "club"
+        ],
+        [
+          "cudgel",
+          "club"
+        ],
+        [
+          "staff",
+          "staff"
+        ],
+        [
+          "quarterstaff",
+          "staff"
+        ],
+        [
+          "spear",
+          "spear"
+        ],
+        [
+          "pike",
+          "polearm"
+        ],
+        [
+          "halberd",
+          "polearm"
+        ],
+        [
+          "glaive",
+          "polearm"
+        ],
+        [
+          "bill",
+          "polearm"
+        ],
+        [
+          "crossbow",
+          "crossbow"
+        ],
+        [
+          "longbow",
+          "bow"
+        ],
+        [
+          "bow",
+          "bow"
+        ],
+        [
+          "sling",
+          "sling"
+        ],
+        [
+          "whip",
+          "whip"
+        ],
+        [
+          "shield",
+          "shield"
+        ],
+        [
+          "buckler",
+          "shield"
+        ],
+        [
+          "sword",
+          "sword"
+        ],
+        [
+          "blade",
+          "sword"
+        ],
+        [
+          "broadsword",
+          "sword"
+        ],
+        [
+          "longsword",
+          "sword"
+        ],
+        [
+          "backsword",
+          "sword"
+        ]
+      ]
+    },
+    "item": {
+      "label": "item or armour",
+      "picture_view": "A single game item on a plain light grey background, three-quarter view from slightly above, the whole item in frame, nothing else in the picture, no ground, no shadow plate, no stand, no mannequin and no body inside armour or clothes, no text.",
+      "look": "object",
+      "picture_close": "Only this one item in the picture.",
+      "model_preamble": "Single stylised, detailed game item, one object, no stand, no mannequin, no body, no base. Muted hand-painted colours with surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The item",
+      "gear": true,
+      "size_word": "long",
+      "negative": [
+        "mannequin",
+        "person",
+        "hand",
+        "stand"
+      ],
+      "polycount": 600,
+      "symmetry": "auto",
+      "aspect": "1:1",
+      "zone_line": false,
+      "id_group": "items",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {model} --output assets/items/meshy/{Name}.glb"
+    },
+    "wall_module": {
+      "label": "wall kit piece",
+      "picture_view": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it.",
+      "look": "architecture",
+      "picture_close": "The back is flat and plain. Only this one object in the picture.",
+      "model_preamble": "Single stylised, detailed wall kit piece, one object, flat plain back, ends cut flat, no ground plane. Chunky solid parts, muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The object",
+      "size_word": "wide",
+      "negative": [
+        "pillar at the ends",
+        "thin posts",
+        "see-through tracery",
+        "plants",
+        "moss",
+        "ivy"
+      ],
+      "polycount": 1200,
+      "symmetry": "on",
+      "aspect": "1:1",
+      "zone_line": true,
+      "zone_notes": true,
+      "ruined_note": "All the damage is in the middle: both short ends stay whole, full height, flat and vertical.",
+      "id_group": "walls",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {model} --output assets/wallkits/{kit}/{slug}.glb --smooth --texture 1024",
+      "after_finish": "# fit it to its kit box: fit_box.py in the Meshy store (tools/store_paths.py meshy) (docs/meshy.md, How the pieces go into the game); a two-sided piece: bisect_mirror.py",
+      "kit_note": "A wall kit is ordered as a set: wall panel, open archway, door leaf fitted to the archway's opening, corner post (docs/meshy-generation-list.md).",
+      "kinds": {
+        "panel": {
+          "shape": "one straight section of wall: a low plinth, a plain face of fitted blocks, a plain coping; both short ends cut perfectly flat and vertical with no pillar or post, so sections stand end to end as one wall",
+          "short": "a straight wall section, both ends cut flat, no pillar",
+          "size_m": [
+            4.0,
+            4.15,
+            1.0
+          ],
+          "polycount": 800
+        },
+        "archway": {
+          "shape": "an open archway in the same wall, the opening empty, no door, the wall stopping flat at both sides with no pillars",
+          "short": "an open archway in a wall, the opening empty, flat sides, no pillars",
+          "size_m": [
+            4.4,
+            4.4,
+            1.4
+          ],
+          "polycount": 1500
+        },
+        "door": {
+          "shape": "a single door leaf to fit the archway's opening, shaped like its top, with a ring handle; no frame, no wall",
+          "short": "a single door leaf with a ring handle, no frame, no wall",
+          "polycount": 500,
+          "needs_size": true
+        },
+        "corner": {
+          "shape": "a square corner post of the same wall, a little taller than the wall, with a plain base and a heavy flat cap",
+          "short": "a square corner post with a plain base and a heavy flat cap",
+          "size_m": [
+            1.3,
+            4.6,
+            1.3
+          ],
+          "polycount": 500
+        }
+      }
+    },
+    "building": {
+      "label": "building",
+      "picture_view": "A single 3D game asset, one building only, isolated on a plain light grey background, no ground, no shadow on the background, no text, no labels, seen from the front three-quarter and slightly from above, the whole building visible from roof to foundation.",
+      "look": "architecture",
+      "picture_close": "No people, no plants growing on it. Only this one building in the picture.",
+      "picture_close_ruined": "No people. Only this one building in the picture.",
+      "model_preamble": "Single stylised, detailed game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The building",
+      "size_word": "high",
+      "negative": [
+        "people",
+        "thin posts",
+        "see-through tracery",
+        "ivy"
+      ],
+      "polycount": 6000,
+      "symmetry": "auto",
+      "aspect": "1:1",
+      "zone_line": true,
+      "zone_notes": true,
+      "id_group": "buildings",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {model} --output assets/props/meshy-{kit}/{Name}.glb --smooth --texture 1024"
+    },
+    "character": {
+      "label": "character",
+      "picture_view": "A single full-body character from head to feet in a T-pose, arms straight out to the sides, legs slightly apart, facing the viewer, realistic adult proportions (the head one eighth of the height), on a plain light grey background, nothing else in the picture, no text.",
+      "look": "figure",
+      "picture_close": "HANDS: both hands closed into loose fists, fingers curled round as if each hand held the grip of a sword, thumb over the fingers, a round hole through each fist where a grip would pass; not open, not flat, not spread. No weapon, no scabbard, nothing in the hands.",
+      "model_preamble": "Single stylised, detailed game character, full body, T-pose, arms straight out, legs slightly apart, hands in loose fists with a hole for a grip, nothing in the hands, no base. Muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No glow.",
+      "object_word": "The character",
+      "gear": true,
+      "size_word": "tall",
+      "negative": [
+        "weapon",
+        "scabbard",
+        "open hands",
+        "flat palms",
+        "spread fingers",
+        "bust",
+        "base"
+      ],
+      "polycount": 3000,
+      "symmetry": "on",
+      "aspect": "1:1",
+      "pose": "t-pose",
+      "pose_3d": "a-pose",
+      "height_m": 1.8,
+      "zone_line": true,
+      "id_group": "figures",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {job_dir}/rigged.glb --output assets/creatures/meshy/{Name}_Meshy.glb --smooth --texture 1024"
+    },
+    "creature": {
+      "label": "creature",
+      "picture_view": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole creature in frame, nothing else in the picture, no ground, no shadow plate, no text.",
+      "look": "creature",
+      "picture_close": "Only this one creature in the picture, no rider, no saddle.",
+      "model_preamble": "Single stylised, detailed game creature, whole body, standing, no rider, no base, no ground plane. Muted natural colours, painted fur or hide detail, matte, solid forms. Sober Middle-earth style, not cartoonish. No glow.",
+      "object_word": "The creature",
+      "size_word": "long",
+      "negative": [
+        "rider",
+        "saddle",
+        "person",
+        "base"
+      ],
+      "polycount": 3000,
+      "symmetry": "auto",
+      "aspect": "1:1",
+      "zone_line": false,
+      "default_culture": "wild",
+      "id_group": "creatures",
+      "finish": "~/opt/blender/blender -b --factory-startup -P tools/blender/meshy_finish.py -- --input {model} --output assets/creatures/meshy/{Name}_Meshy.glb --smooth --texture 1024",
+      "after_finish": "# Meshy rigs bipeds only; a beast stays static (docs/meshy.md, Animating what Meshy cannot rig)"
+    },
+    "icon": {
+      "label": "icon",
+      "picture_view": "A single icon of one subject on a transparent background, seen straight from the front, centred and filling the frame, no frame, no circle, no border, no shadow, no text, no letters.",
+      "look": "icon",
+      "picture_close": "Only this one subject in the picture.",
+      "model_preamble": "Single simple stylised object, one object, front view, no base, no ground plane. Bold simple shape, muted hand-painted colours, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "object_word": "The icon shows",
+      "size_word": "high",
+      "negative": [
+        "frame",
+        "circle",
+        "border",
+        "background",
+        "shadow",
+        "watermark"
+      ],
+      "polycount": 300,
+      "symmetry": "auto",
+      "aspect": "1:1",
+      "zone_line": false,
+      "picture_only": true,
+      "id_group": "icons",
+      "finish": "# a picture only: scale it to 256 x 256 px for the game's icons (tools/socials_art_manifest.py's SIZE)"
+    }
+  },
+  "class_aliases": {
+    "armour": "item",
+    "armor": "item",
+    "clothing": "item",
+    "wall": "wall_module",
+    "wall-module": "wall_module",
+    "kit": "wall_module",
+    "mob": "character",
+    "npc": "character",
+    "figure": "character",
+    "person": "character",
+    "animal": "creature",
+    "beast": "creature",
+    "monster": "creature",
+    "house": "building",
+    "social": "icon"
+  },
+  "no_culture": {
+    "label": "plain Middle-earth make",
+    "picture": "Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves.",
+    "model": "Plain practical Middle-earth make: wood, iron, stone, leather."
+  },
+  "cultures": {
+    "dunedain": {
+      "label": "Dunedain of the North",
+      "family": "men",
+      "about": "the old Numenorean kingdom of Arnor, long fallen; its stonework stands in Fornost and on the hills, and the Rangers keep its plain gear.",
+      "materials": "pale grey ashlar finely fitted, dark oak, dark iron, grey and green wool, worn leather",
+      "palette": "pale grey stone, slate grey, dark green, deep blue-grey, brown leather, dull silver",
+      "motifs": "a seven-pointed star kept small, plain stepped mouldings, round arches, tall plain shields",
+      "avoid": "No bright heraldry, no gold, no gothic tracery.",
+      "model": "Dunedain of Arnor: pale grey fitted stone, dark oak, dark iron, grey-green wool, plain and stern.",
+      "gear": "dark iron and plain steel, dark leather, grey and green wool, a little dull silver",
+      "model_gear": "Dunedain of Arnor: dark iron, plain steel, dark leather, grey-green wool, plain and stern.",
+      "gear_motifs": "plain sober cut, long cloaks with simple clasps, a small star brooch at most",
+      "gear_avoid": "No bright heraldry, no gold, no fantasy armour.",
+      "zones": [
+        "fornost",
+        "road-to-fornost",
+        "weathertop",
+        "tharbad",
+        "ancient-broken-road",
+        "old-east-road",
+        "barrow-downs"
+      ]
+    },
+    "bree": {
+      "label": "Men of Bree-land",
+      "family": "men",
+      "about": "a crossroads village of farmers and innkeepers, homely and solid.",
+      "materials": "dark oak timber framing, cream daub panels, rubble stone footings, thatch or dull red tile, wrought iron",
+      "palette": "dark oak brown, cream, moss green, weathered grey stone, dull brick red, faded ochre",
+      "motifs": "half-timbering, steep gables, round-topped plank doors with iron straps, blank hanging signs",
+      "avoid": "No carving, no gold, no bright paint, no round hobbit doors.",
+      "model": "Bree-land village make: dark oak framing, cream daub, rubble stone, iron straps, homely.",
+      "gear": "plain iron, oak, brown leather, homespun wool",
+      "model_gear": "Bree-land make: plain iron, oak, brown leather, homespun wool, homely and practical.",
+      "gear_motifs": "plain homespun cut, simple stitching, plain iron buckles",
+      "gear_avoid": "No embroidery, no gold, no bright colours.",
+      "zones": [
+        "bree",
+        "midgewaters"
+      ]
+    },
+    "hobbit": {
+      "label": "Hobbits of the Shire",
+      "family": "hobbit",
+      "about": "comfortable, rustic and tidy country folk; their style belongs to the Shire only.",
+      "materials": "turf and grass roofs, round painted wooden doors and windows, brick, oak, pottery, homespun wool and linen",
+      "palette": "mustard yellow, olive-brown, russet, faded green, cream, brick red",
+      "motifs": "round doors with a knob in the middle, round windows, low rounded shapes, garden fences",
+      "avoid": "No tall buildings, no gold, no glossy paint.",
+      "model": "Hobbit make of the Shire: round shapes, oak and brick, mustard, olive-brown and russet, homely.",
+      "gear": "oak, dull brass, homespun wool and linen, soft leather",
+      "model_gear": "Hobbit make of the Shire: oak, dull brass, homespun wool and linen, mustard, olive-brown, russet.",
+      "gear_motifs": "brass buttons, simple embroidery at the edges, rounded comfortable cut, waistcoats",
+      "gear_avoid": "No shoes, no gold, no glossy cloth.",
+      "zones": [
+        "shire"
+      ]
+    },
+    "rohirrim": {
+      "label": "Rohirrim of the Riddermark",
+      "family": "men",
+      "about": "the horse-lords of the plains of Rohan.",
+      "materials": "carved and painted timber with thatch, dark iron, horn, leather, green and russet wool",
+      "palette": "weathered timber brown, straw, dark green, russet, a little dull gold",
+      "motifs": "running horses, interlaced knots carved in wood, horse-head gable ends, round shields",
+      "avoid": "No bright gold, no dragon heads, no marble.",
+      "model": "Rohirric make: carved timber, dark iron, horn, leather, green and russet, horse and knot motifs.",
+      "gear": "dark iron and steel, horn, leather, green and russet wool, a little dull gold",
+      "model_gear": "Rohirric make: dark iron, steel, horn, leather, green and russet, horse and knot motifs.",
+      "zones": [
+        "rohan"
+      ]
+    },
+    "dunlending": {
+      "label": "Dunlendings",
+      "family": "men",
+      "about": "the hill-men of Dunland: poor, rough and clannish.",
+      "materials": "rough wool, furs, rawhide and leather, unworked timber, fieldstone, bronze and crude iron",
+      "palette": "smoke brown, peat grey, dull ochre, dark red-brown, undyed wool",
+      "motifs": "simple spirals scratched into wood or bone, bone toggles, lashed joints",
+      "avoid": "No plaid, no tartan, no kilt, no fine metalwork.",
+      "model": "Dunlending hill-folk make: rough wool, fur, rawhide, crude iron, unworked timber, smoke brown.",
+      "gear": "crude iron, bronze, rawhide, fur, rough wool, bone",
+      "model_gear": "Dunlending hill-folk make: crude iron, bronze, rawhide, fur, rough wool, smoke brown.",
+      "zones": [
+        "dunland"
+      ]
+    },
+    "woodmen": {
+      "label": "Woodmen and Beornings",
+      "family": "men",
+      "about": "the folk of the Anduin vales and the eaves of Mirkwood, who live by the forest.",
+      "materials": "log and plank timber, wattle, thatch, hide, carved wood, bone, horn",
+      "palette": "dark wood brown, moss green, bark grey, dull ochre, undyed wool",
+      "motifs": "carved bears and beasts on posts, notched logs, simple woven patterns",
+      "avoid": "No dressed stone, no fine metal, no paint.",
+      "model": "Woodmen make: logs and planks, hide, horn, carved wood, bark grey and moss green.",
+      "gear": "iron, horn, bone, hide, carved wood, undyed wool",
+      "model_gear": "Woodmen make: iron, horn, bone, hide, carved wood, bark grey and moss green.",
+      "gear_motifs": "simple woven bands at the hems, carved bone and horn toggles, rough fur",
+      "gear_avoid": "No fine metal, no paint, no embroidery.",
+      "zones": [
+        "central-anduin-vale",
+        "northern-anduin-vale",
+        "gladden-fields",
+        "old-forest-road"
+      ]
+    },
+    "dwarven": {
+      "label": "Dwarves of Durin's folk",
+      "kit": "dwarven",
+      "family": "dwarven",
+      "about": "Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock.",
+      "materials": "smooth grey granite with lighter bands, dark iron, a little dull bronze",
+      "palette": "mid-grey granite, dark iron, dull bronze",
+      "motifs": "thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters",
+      "avoid": "Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss.",
+      "model": "Dwarven make: massive square forms, deep straight cuts, bevelled edges, grey granite, dark iron, dull bronze.",
+      "gear": "dark iron and steel, dull bronze, leather, heavy rings and rivets",
+      "model_gear": "Dwarven make: dark iron, steel, dull bronze, heavy square forms, deep straight cuts, rivets.",
+      "gear_motifs": "heavy square forms, thick rings and rivets, angular knotwork in one band only, braided and clasped beards",
+      "gear_avoid": "Nothing slender, no bright gold, no horns, no gems.",
+      "zones": [
+        "blue-mountains"
+      ],
+      "kit_sizes": {
+        "_source": "docs/model-sizes.md (measured from the installed kit, 2026-10-06)",
+        "panel": {
+          "size_m": [
+            4.0,
+            4.15,
+            1.0
+          ]
+        },
+        "archway": {
+          "size_m": [
+            4.4,
+            4.4,
+            1.4
+          ],
+          "note": "The clear opening is 1.44 m wide and 2.75 m high, flat-topped under stepped corbels that rise to about 3.1 m."
+        },
+        "door": {
+          "size_m": [
+            1.38,
+            2.69,
+            0.25
+          ],
+          "note": "A flat-topped rectangular leaf that fills the archway's 1.44 x 2.75 m opening."
+        },
+        "corner": {
+          "size_m": [
+            1.3,
+            4.6,
+            1.3
+          ]
+        }
+      }
+    },
+    "dwarven-ruined": {
+      "label": "Dwarves of Khazad-dum, as found now",
+      "family": "dwarven",
+      "inherit": "dwarven",
+      "about": "massive, exact work cut from the living rock, long abandoned, dusty, in places defaced by orcs.",
+      "default_age": "ruined",
+      "model": "Dwarven make of Moria, long abandoned: massive square forms, deep straight cuts, grey granite, dull bronze.",
+      "model_gear": "Old dwarven make of Moria: dark iron, steel, dull bronze, heavy square forms, deep cuts.",
+      "zones": [
+        "moria"
+      ]
+    },
+    "elven-noldor": {
+      "label": "High Elves of Rivendell, Lindon and the Grey Havens",
+      "kit": "elven",
+      "family": "elven",
+      "about": "old, graceful and serene work, well kept through the long years.",
+      "materials": "pale grey and white smooth-cut stone, weathered silver-grey wood, silver-grey metal",
+      "palette": "pale grey, white, silver-grey, soft sea green, blue-grey",
+      "motifs": "graceful flowing curves on sturdy solid forms, shallow carved leaf and vine relief, pointed arches",
+      "avoid": "No see-through tracery, no thin posts or spikes, no gold, no ivy, moss or flowers on it.",
+      "model": "Elven make of Rivendell: pale smooth stone, silver-grey wood, sturdy flowing curves, shallow leaf relief.",
+      "gear": "pale steel, silver-grey metal, smooth pale wood, grey and green cloth, soft leather",
+      "model_gear": "Elven make of Rivendell: pale steel, silver-grey metal, smooth pale wood, sturdy flowing curves.",
+      "gear_motifs": "graceful flowing lines, shallow leaf and vine patterns at the hems, close-fitting fine mail",
+      "gear_avoid": "No spikes, no bulky plates, no gold, no flowers.",
+      "zones": [
+        "rivendell",
+        "grey-havens",
+        "lhun-valley",
+        "road-to-grey-havens",
+        "tower-hills"
+      ],
+      "kit_sizes": {
+        "_source": "docs/model-sizes.md (measured from the installed kit, 2026-10-06)",
+        "panel": {
+          "size_m": [
+            4.0,
+            4.15,
+            1.0
+          ]
+        },
+        "archway": {
+          "size_m": [
+            4.4,
+            4.4,
+            1.4
+          ],
+          "note": "The clear opening is 1.70 m wide at the floor, straight-sided to about 2.1 m, then pointed to an apex at 3.6 m."
+        },
+        "door": {
+          "size_m": [
+            0.82,
+            3.6,
+            0.12
+          ],
+          "note": "One of a pair of leaves meeting in the middle: 2.1 m high at the hinge edge, rising to 3.6 m at the meeting edge, to fill a pointed arch 1.70 m wide."
+        },
+        "corner": {
+          "size_m": [
+            1.3,
+            4.6,
+            1.3
+          ]
+        }
+      }
+    },
+    "elven-silvan": {
+      "label": "Silvan Elves of Lothlorien and Mirkwood",
+      "family": "elven",
+      "about": "woodland elves who build in and of the trees, light-footed and close to the forest.",
+      "materials": "smooth pale grey wood, bark, woven rope, grey-green cloth, little stone",
+      "palette": "silver-grey bark, pale grey, moss green, muted leaf green, faded leaf brown",
+      "motifs": "curved wooden platforms and rails, flowing leaf shapes, rounded doorways, sturdy rope bindings",
+      "avoid": "No masonry walls, no thin lattices, no bright colours, no gold.",
+      "model": "Silvan elf make: smooth pale grey wood, bark, rope, grey-green cloth, sturdy flowing leaf shapes.",
+      "gear": "pale steel, smooth grey wood, grey-green cloth, leather",
+      "model_gear": "Silvan elf make: pale steel, smooth grey wood, grey-green cloth, sturdy flowing leaf shapes.",
+      "gear_motifs": "flowing leaf shapes, soft layered cloth, simple leaf clasps",
+      "gear_avoid": "No bright colours, no gold, no bulky armour.",
+      "zones": [
+        "lorien",
+        "lorien-surroundings",
+        "southern-mirkwood",
+        "emyn-nu-fuin"
+      ]
+    },
+    "elven-ruin": {
+      "label": "Elves of Eregion, in ruin",
+      "family": "elven",
+      "inherit": "elven-noldor",
+      "about": "the work of the elven-smiths of Ost-in-Edhil, broken in the Second Age and long overgrown.",
+      "avoid": "No see-through tracery, no thin posts or spikes, no gold.",
+      "default_age": "ruined",
+      "model": "Elven ruin of Eregion: pale smooth stone, sturdy flowing curves, shallow leaf relief, broken and weathered.",
+      "model_gear": "Old elven make of Eregion: pale steel, silver-grey metal, sturdy flowing curves, leaf relief.",
+      "zones": [
+        "eregion",
+        "ost-in-edhil"
+      ]
+    },
+    "orc": {
+      "label": "Orcs",
+      "family": "orc",
+      "about": "the orcs of the Misty Mountains and Moria: built in haste from scavenged pieces, crooked, heavy, ugly and practical.",
+      "materials": "rough black iron plates and chunky spikes, unsquared timber lashed with rope and hide, broken stone reused, bone",
+      "palette": "soot black, rust brown, dirty bone, dark hide, dull red",
+      "motifs": "crude rivets, a red eye daubed in dull red paint, skulls and bones as ornament",
+      "avoid": "No gore, no blood, no fine work.",
+      "default_age": "worn",
+      "model": "Crude orc make: rough black iron, chunky spikes, lashed timber and hide, bone, soot black and rust.",
+      "gear": "rough black iron, rusty steel, hide, rope, bone",
+      "model_gear": "Crude orc make: rough black iron, rusty steel, chunky spikes, hide, rope, bone, soot black and rust.",
+      "gear_motifs": "crude rivets, rough straps and buckles, bones and teeth as trophies",
+      "gear_avoid": "No gore, no blood, no fine work, no symbols.",
+      "zones": [
+        "goblin-town",
+        "misty-mountains"
+      ]
+    },
+    "troll": {
+      "label": "Trolls",
+      "family": "troll",
+      "about": "made by and for trolls three metres tall: everything oversized and unworked, broken by hand rather than cut.",
+      "materials": "split slabs and boulders of dark grey stone, whole tree trunks, thick chain, great hides, bone",
+      "palette": "dark grey stone, old wood, dirty hide, dull bone",
+      "motifs": "nothing carved, nothing straight, huge crude shapes",
+      "avoid": "No gore, no fine work.",
+      "default_age": "worn",
+      "model": "Troll make: oversized and unworked, dark stone slabs, tree trunks, thick chain, hides, crude.",
+      "gear": "dark stone, whole wood, hide, thick chain",
+      "model_gear": "Troll make: oversized and unworked, dark stone, rough wood, hide, thick chain, crude.",
+      "gear_motifs": "nothing fitted, crude oversized clothes, rope and chain",
+      "gear_avoid": "No gore, no fine work.",
+      "zones": [
+        "trollshaws",
+        "troll-warrens",
+        "ettenmoors"
+      ]
+    },
+    "angmar": {
+      "label": "realm of Angmar",
+      "family": "evil",
+      "about": "the Witch-king's cold northern realm, long fallen, and the barrows of his servants.",
+      "materials": "black and dark grey basalt, cold dark iron, bone",
+      "palette": "black, cold grey, dark iron, frost white, dull dark red",
+      "motifs": "angular jagged shapes kept chunky, hooked iron, heavy menacing slabs",
+      "avoid": "No fire, no magic, no gore.",
+      "model": "Angmar make: black basalt, cold dark iron, jagged angular shapes kept chunky, grim.",
+      "gear": "black iron, cold steel, bone, dark leather",
+      "model_gear": "Angmar make: black iron, cold steel, bone, dark leather, jagged angular shapes kept chunky.",
+      "zones": [
+        "angmar"
+      ]
+    },
+    "black-numenorean": {
+      "label": "Black Numenoreans",
+      "family": "evil",
+      "about": "proud fallen Men of Numenor's line from Umbar, servants of Sauron, wanderers in Eriador.",
+      "materials": "fine black and dark grey cloth, dark red silk, black iron, dull dark gold",
+      "palette": "black, charcoal, deep dull red, dull dark gold, a little bone white",
+      "motifs": "tall severe forms, high collars, long straight folds, angular clasps and borders, no symbols",
+      "avoid": "No skulls, no spikes, no orcish crudeness, no bright gold, no Eye of Sauron, no glow.",
+      "model": "Black Numenorean make: severe tall forms, black cloth, dark red, black iron, dull dark gold.",
+      "gear": "black iron and dark steel, black and dark red cloth, dark leather, a little dull dark gold",
+      "model_gear": "Black Numenorean make: black iron, dark steel, black and dark red cloth, dull dark gold, severe angular forms.",
+      "zones": []
+    },
+    "numenorean": {
+      "label": "Numenoreans of Arnor and Gondor",
+      "family": "men",
+      "about": "the exiles' high stone-work in Arnor and Gondor (Amon Sul, Fornost, the Weather Hills forts), huge, plain and built to last.",
+      "materials": "huge close-fitted grey ashlar with no mortar showing, dark iron, dark oak",
+      "palette": "pale grey, weathered grey-white, slate grey, dull silver, a little dark green",
+      "motifs": "plain heavy mouldings, rounded arches; a White Tree or seven stars only small and rare",
+      "avoid": "No gothic tracery, no Greek columns, no gold, no busy carving.",
+      "model": "Numenorean make of Arnor: huge close-fitted grey-white ashlar, plain heavy mouldings, rounded arches, massive and plain.",
+      "gear": "dark iron and plain steel, grey and white cloth, dark leather, a little dull silver",
+      "model_gear": "Numenorean make of Arnor: plain steel, dark iron, grey and white cloth, dull silver, tall and plain.",
+      "zones": []
+    },
+    "numenorean-ruined": {
+      "label": "Numenoreans of Arnor, as found now",
+      "family": "men",
+      "inherit": "numenorean",
+      "about": "Arnor's works, left a thousand years since the wars with Angmar: grey stone weathered to the hills' colour, lichen in the joints.",
+      "default_age": "ruined",
+      "model": "Numenorean make of Arnor, long abandoned: huge weathered grey ashlar, lichen in the joints, chunky broken edges, massive and plain.",
+      "model_gear": "Old Numenorean make of Arnor: dark iron, plain steel, dull silver, tall plain forms, long neglected.",
+      "zones": []
+    },
+    "dol-guldur": {
+      "label": "Necromancer of Dol Guldur",
+      "family": "evil",
+      "about": "his hill-fortress in southern Mirkwood: heavy, dark and decaying.",
+      "materials": "dark grey-black stone, black iron, dead wood, grey cloth",
+      "palette": "grey-black stone, dark moss green, sickly grey-green, black iron, dull bone",
+      "motifs": "heavy dark walls, hooked iron, dead branches, heavy chains",
+      "avoid": "No green magic, no gore.",
+      "model": "Dol Guldur make: grey-black stone, black iron, dead wood, heavy and decaying.",
+      "gear": "black iron, dark leather, grey cloth, bone",
+      "model_gear": "Dol Guldur make: black iron, dark leather, grey cloth, bone, heavy and grim.",
+      "zones": [
+        "dol-guldur"
+      ]
+    },
+    "valinor": {
+      "label": "Blessed Realm of Valinor",
+      "family": "valinor",
+      "about": "the Undying Lands of Aman: serene and unworn.",
+      "materials": "white marble, pearl-white stone, white wood, a little dull pale gold",
+      "palette": "white, pale ivory, soft silver-grey, pale sea blue, dull pale gold",
+      "motifs": "serene sturdy forms, smooth curves, swans and stars carved shallow, pointed arches",
+      "avoid": "No bright gold, no thin spires.",
+      "default_age": "new",
+      "model": "Valinorean make: white marble, pearl-white stone, smooth sturdy curves, shallow swan and star carving.",
+      "gear": "pale steel, white wood, white and silver-grey cloth, a little dull pale gold",
+      "model_gear": "Valinorean make: pale steel, white wood, silver-grey cloth, smooth sturdy curves.",
+      "zones": [
+        "valinor"
+      ]
+    },
+    "wild": {
+      "label": "nature, no culture",
+      "family": "wild",
+      "about": "nothing made by hands: natural rock, wood, earth or a living animal.",
+      "materials": "natural rock, earth, wood and bark, moss, fur, hide, horn",
+      "palette": "grey-brown rock, moss green, bark brown, earth brown, lichen grey-green",
+      "motifs": "natural irregular outlines, weathered layers and cracks, no straight lines",
+      "avoid": "No masonry, no cut blocks, no carving, no tools.",
+      "no_age": true,
+      "model": "Natural, nothing made by hands: irregular rock, wood, earth, moss, fur, no straight lines.",
+      "zones": [
+        "old-forest",
+        "fangorn",
+        "redhorn-pass",
+        "swanfleet"
+      ]
+    }
+  },
+  "culture_picture": "Style of the {label}: {about} Materials: {materials}. Colours: {palette}, muted and matte. Ornament: {motifs}. {avoid}",
+  "wild_picture": "Natural: {about} Materials: {materials}. Colours: {palette}, muted and matte. {motifs}. {avoid}",
+  "culture_keywords": {
+    "_about": "Words in the object's name, then its description (accents folded to ASCII), that say who made it. The first match in the name wins, else the first in the description. A keyword's culture is refined by the zone when the zone has a culture of the same family (elven in Eregion is elven-ruin).",
+    "words": [
+      [
+        "silvan",
+        "elven-silvan"
+      ],
+      [
+        "wood-elf",
+        "elven-silvan"
+      ],
+      [
+        "wood-elves",
+        "elven-silvan"
+      ],
+      [
+        "wood-elven",
+        "elven-silvan"
+      ],
+      [
+        "galadhrim",
+        "elven-silvan"
+      ],
+      [
+        "lorien",
+        "elven-silvan"
+      ],
+      [
+        "lothlorien",
+        "elven-silvan"
+      ],
+      [
+        "eregion",
+        "elven-ruin"
+      ],
+      [
+        "ost-in-edhil",
+        "elven-ruin"
+      ],
+      [
+        "hollin",
+        "elven-ruin"
+      ],
+      [
+        "elven",
+        "elven-noldor"
+      ],
+      [
+        "elvish",
+        "elven-noldor"
+      ],
+      [
+        "elf",
+        "elven-noldor"
+      ],
+      [
+        "elves",
+        "elven-noldor"
+      ],
+      [
+        "eldar",
+        "elven-noldor"
+      ],
+      [
+        "noldor",
+        "elven-noldor"
+      ],
+      [
+        "noldorin",
+        "elven-noldor"
+      ],
+      [
+        "sindarin",
+        "elven-noldor"
+      ],
+      [
+        "gondolin",
+        "elven-noldor"
+      ],
+      [
+        "dwarven",
+        "dwarven"
+      ],
+      [
+        "dwarvish",
+        "dwarven"
+      ],
+      [
+        "dwarf",
+        "dwarven"
+      ],
+      [
+        "dwarves",
+        "dwarven"
+      ],
+      [
+        "khazad",
+        "dwarven"
+      ],
+      [
+        "khazad-dum",
+        "dwarven"
+      ],
+      [
+        "naugrim",
+        "dwarven"
+      ],
+      [
+        "durin",
+        "dwarven"
+      ],
+      [
+        "orc",
+        "orc"
+      ],
+      [
+        "orcs",
+        "orc"
+      ],
+      [
+        "orcish",
+        "orc"
+      ],
+      [
+        "orc-made",
+        "orc"
+      ],
+      [
+        "uruk",
+        "orc"
+      ],
+      [
+        "uruk-hai",
+        "orc"
+      ],
+      [
+        "goblin",
+        "orc"
+      ],
+      [
+        "goblins",
+        "orc"
+      ],
+      [
+        "snaga",
+        "orc"
+      ],
+      [
+        "troll",
+        "troll"
+      ],
+      [
+        "trolls",
+        "troll"
+      ],
+      [
+        "trollish",
+        "troll"
+      ],
+      [
+        "olog",
+        "troll"
+      ],
+      [
+        "olog-hai",
+        "troll"
+      ],
+      [
+        "angmar",
+        "angmar"
+      ],
+      [
+        "witch-king",
+        "angmar"
+      ],
+      [
+        "carn dum",
+        "angmar"
+      ],
+      [
+        "morgul",
+        "angmar"
+      ],
+      [
+        "barrow-wight",
+        "angmar"
+      ],
+      [
+        "dol guldur",
+        "dol-guldur"
+      ],
+      [
+        "necromancer",
+        "dol-guldur"
+      ],
+      [
+        "numenorean",
+        "dunedain"
+      ],
+      [
+        "numenor",
+        "dunedain"
+      ],
+      [
+        "westernesse",
+        "dunedain"
+      ],
+      [
+        "arnorian",
+        "dunedain"
+      ],
+      [
+        "arnor",
+        "dunedain"
+      ],
+      [
+        "dunadan",
+        "dunedain"
+      ],
+      [
+        "dunedain",
+        "dunedain"
+      ],
+      [
+        "ranger",
+        "dunedain"
+      ],
+      [
+        "rangers",
+        "dunedain"
+      ],
+      [
+        "gondorian",
+        "dunedain"
+      ],
+      [
+        "gondor",
+        "dunedain"
+      ],
+      [
+        "rohirric",
+        "rohirrim"
+      ],
+      [
+        "rohirrim",
+        "rohirrim"
+      ],
+      [
+        "eotheod",
+        "rohirrim"
+      ],
+      [
+        "rohan",
+        "rohirrim"
+      ],
+      [
+        "horse-lord",
+        "rohirrim"
+      ],
+      [
+        "horse-lords",
+        "rohirrim"
+      ],
+      [
+        "dunlending",
+        "dunlending"
+      ],
+      [
+        "dunlendings",
+        "dunlending"
+      ],
+      [
+        "dunlendish",
+        "dunlending"
+      ],
+      [
+        "dunland",
+        "dunlending"
+      ],
+      [
+        "hillman",
+        "dunlending"
+      ],
+      [
+        "hillmen",
+        "dunlending"
+      ],
+      [
+        "hobbit",
+        "hobbit"
+      ],
+      [
+        "hobbits",
+        "hobbit"
+      ],
+      [
+        "halfling",
+        "hobbit"
+      ],
+      [
+        "hobbit-hole",
+        "hobbit"
+      ],
+      [
+        "smial",
+        "hobbit"
+      ],
+      [
+        "bree",
+        "bree"
+      ],
+      [
+        "bree-land",
+        "bree"
+      ],
+      [
+        "breeland",
+        "bree"
+      ],
+      [
+        "prancing pony",
+        "bree"
+      ],
+      [
+        "woodmen",
+        "woodmen"
+      ],
+      [
+        "woodman",
+        "woodmen"
+      ],
+      [
+        "beorning",
+        "woodmen"
+      ],
+      [
+        "beornings",
+        "woodmen"
+      ],
+      [
+        "valinor",
+        "valinor"
+      ],
+      [
+        "valinorean",
+        "valinor"
+      ],
+      [
+        "aman",
+        "valinor"
+      ],
+      [
+        "valar",
+        "valinor"
+      ],
+      [
+        "cave",
+        "wild"
+      ],
+      [
+        "cavern",
+        "wild"
+      ],
+      [
+        "boulder",
+        "wild"
+      ],
+      [
+        "stalagmite",
+        "wild"
+      ],
+      [
+        "stalactite",
+        "wild"
+      ],
+      [
+        "outcrop",
+        "wild"
+      ],
+      [
+        "tree",
+        "wild"
+      ],
+      [
+        "stump",
+        "wild"
+      ],
+      [
+        "log",
+        "wild"
+      ],
+      [
+        "bush",
+        "wild"
+      ],
+      [
+        "thicket",
+        "wild"
+      ],
+      [
+        "rock",
+        "wild"
+      ]
+    ]
+  },
+  "zone_defaults": {
+    "_about": "Used only when zones.json has no entry for the zone: the zone's usual culture.",
+    "fornost": "dunedain",
+    "weathertop": "dunedain",
+    "tharbad": "dunedain",
+    "bree": "bree",
+    "shire": "hobbit",
+    "rohan": "rohirrim",
+    "dunland": "dunlending",
+    "moria": "dwarven-ruined",
+    "blue-mountains": "dwarven",
+    "rivendell": "elven-noldor",
+    "grey-havens": "elven-noldor",
+    "lorien": "elven-silvan",
+    "eregion": "elven-ruin",
+    "ost-in-edhil": "elven-ruin",
+    "goblin-town": "orc",
+    "trollshaws": "troll",
+    "angmar": "angmar",
+    "dol-guldur": "dol-guldur",
+    "valinor": "valinor"
+  },
+  "ages": {
+    "_about": "How old a thing is. Explicit 'age' wins, then the words below in its name or description, then the culture's default_age, then 'kept'. Natural things (culture wild) get no age unless asked.",
+    "default": "kept",
+    "new": {
+      "picture": "Newly made: crisp edges and clean surfaces, its colours fresh but still muted.",
+      "model": "Newly made, crisp edges.",
+      "words": [
+        "new",
+        "newly",
+        "freshly",
+        "brand-new",
+        "unused"
+      ]
+    },
+    "kept": {
+      "picture": "Old and well kept: softened edges, faded colours, cared for, nothing broken.",
+      "model": "Old and well kept, softened edges.",
+      "words": [
+        "well-kept",
+        "well kept",
+        "ancient",
+        "antique",
+        "heirloom",
+        "old"
+      ]
+    },
+    "worn": {
+      "picture": "Worn by long use: chipped edges, scuffs and stains, faded colours, still whole.",
+      "model": "Worn from long use, chipped edges.",
+      "words": [
+        "worn",
+        "battered",
+        "rusty",
+        "rusted",
+        "dented",
+        "chipped",
+        "notched",
+        "scratched",
+        "tattered",
+        "frayed",
+        "patched",
+        "weathered",
+        "scarred"
+      ]
+    },
+    "ruined": {
+      "picture": "Long abandoned and broken: cracks, corners knocked off, pieces missing, dust in the hollows; the breaks are sharp and chunky, not splintered.",
+      "model": "Ruined: cracked, chunky broken edges, pieces missing.",
+      "words": [
+        "ruined",
+        "ruin",
+        "broken",
+        "shattered",
+        "crumbling",
+        "collapsed",
+        "cracked",
+        "smashed",
+        "rotten",
+        "rotting",
+        "defaced",
+        "derelict"
+      ]
+    }
+  },
+  "effects": {
+    "_about": "Light is not modelled. Words that mean light are taken out of both prompts and become effects for the client's shaders. A shine word in front of a material becomes a plain material word (gleaming steel: polished steel). A sentence still about light after that is dropped from the prompts and read for its colour and its 'when'.",
+    "kinds": {
+      "glow": [
+        "glow",
+        "glows",
+        "glowed",
+        "glowing",
+        "aglow",
+        "radiant",
+        "radiance",
+        "luminous",
+        "luminescent",
+        "phosphorescent",
+        "incandescent",
+        "shimmer",
+        "shimmers",
+        "shimmering",
+        "beaming"
+      ],
+      "shine": [
+        "gleam",
+        "gleams",
+        "gleaming",
+        "shine",
+        "shines",
+        "shining",
+        "shiny",
+        "glitter",
+        "glitters",
+        "glittering",
+        "sparkle",
+        "sparkles",
+        "sparkling",
+        "twinkling",
+        "lustrous",
+        "glinting",
+        "glints"
+      ],
+      "flame": [
+        "burning",
+        "burns",
+        "flame",
+        "flames",
+        "flaming",
+        "flickering",
+        "flickers",
+        "ablaze",
+        "blazing",
+        "lit",
+        "alight",
+        "smouldering",
+        "smoldering",
+        "embers",
+        "fire"
+      ]
+    },
+    "light_phrase": "(?:gives off|giving off|sheds|shedding|emits|emitting|casts|casting)\\b[^.!?;]*?\\blight\\b",
+    "not_light": {
+      "fire": [
+        "pit",
+        "pits",
+        "place",
+        "ring",
+        "iron",
+        "irons",
+        "wood",
+        "side",
+        "dog",
+        "dogs",
+        "poker",
+        "steel",
+        "stone",
+        "drake",
+        "proof"
+      ]
+    },
+    "not_light_after": {
+      "fire": [
+        "forged in",
+        "tempered in",
+        "hardened in",
+        "made in",
+        "by",
+        "from",
+        "scorched",
+        "blackened"
+      ]
+    },
+    "materials": {
+      "steel": "polished steel",
+      "iron": "polished iron",
+      "metal": "polished metal",
+      "blade": "polished blade",
+      "mail": "polished mail",
+      "armour": "polished armour",
+      "armor": "polished armour",
+      "plate": "polished plate",
+      "silver": "dull silver",
+      "gold": "dull gold",
+      "golden": "dull gold",
+      "mithril": "pale grey mithril",
+      "bronze": "dull bronze",
+      "brass": "dull brass",
+      "copper": "dull copper",
+      "wood": "smooth wood",
+      "stone": "smooth stone",
+      "marble": "smooth marble",
+      "edge": "sharp edge",
+      "surface": "smooth surface"
+    },
+    "dull_metals": {
+      "gold": "dull gold",
+      "golden": "dull gold",
+      "gilded": "dull gilded",
+      "gilt": "dull gilt",
+      "silver": "dull silver",
+      "silvery": "silver-grey"
+    },
+    "colours": {
+      "pale blue": "pale blue",
+      "blue": "pale blue",
+      "bluish": "pale blue",
+      "white": "white",
+      "silver": "silver-white",
+      "green": "pale green",
+      "greenish": "pale green",
+      "red": "deep red",
+      "reddish": "deep red",
+      "orange": "warm orange",
+      "golden": "warm gold",
+      "gold": "warm gold",
+      "yellow": "warm yellow",
+      "violet": "pale violet",
+      "purple": "pale violet"
+    },
+    "flame_colour": "warm orange",
+    "named": {
+      "_about": "Things the name alone says glow (the entry or the description may say more).",
+      "sting": [
+        {
+          "kind": "glow",
+          "colour": "pale blue",
+          "when": "orcs near"
+        }
+      ],
+      "glamdring": [
+        {
+          "kind": "glow",
+          "colour": "pale blue",
+          "when": "orcs near"
+        }
+      ],
+      "orcrist": [
+        {
+          "kind": "glow",
+          "colour": "pale blue",
+          "when": "orcs near"
+        }
+      ],
+      "balrog": [
+        {
+          "kind": "flame",
+          "colour": "warm orange",
+          "when": null
+        }
+      ]
+    },
+    "name_words": {
+      "_about": "Light words fused into a name, and what the name becomes.",
+      "glowstick": [
+        "stick",
+        "glow"
+      ],
+      "glowstone": [
+        "stone",
+        "glow"
+      ],
+      "glow-stick": [
+        "stick",
+        "glow"
+      ]
+    }
+  },
+  "gems": {
+    "_about": "The negative bans gems unless the name or description asks for them.",
+    "words": [
+      "gem",
+      "gems",
+      "gemstone",
+      "gemstones",
+      "jewel",
+      "jewels",
+      "jewelled",
+      "jeweled",
+      "bejewelled",
+      "bejeweled",
+      "ruby",
+      "rubies",
+      "emerald",
+      "emeralds",
+      "sapphire",
+      "sapphires",
+      "diamond",
+      "diamonds",
+      "crystal",
+      "crystals",
+      "amethyst",
+      "garnet",
+      "garnets",
+      "pearl",
+      "pearls",
+      "opal",
+      "topaz",
+      "beryl",
+      "jade",
+      "onyx",
+      "agate",
+      "set with stones",
+      "studded with stones"
+    ]
+  }
+}

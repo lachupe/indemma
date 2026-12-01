@@ -1,0 +1,150 @@
+"""tools/asset_census.py (FEAT.440 step 1, ADR 0193): which store-pack files a code path of the game reaches, on a tiny
+scratch tree only (rules, never today's counts).
+
+    python3 -m unittest tests.test_asset_census
+"""
+import contextlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+
+import asset_census as ac  # noqa: E402
+
+PACKS = [("p", "assets/p", None), ("creatures", "assets/creatures", None)]
+CATALOGUE = {"community_models": [], "neutral": {"models": []},
+             "archetypes": {"orc": {"names": ["orc"], "models": ["orc"], "fallback": False}}}
+
+
+class ScratchTree(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.tracked = []
+
+    def put(self, rel, text="", tracked=False):
+        full = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w" if isinstance(text, str) else "wb") as handle:
+            handle.write(text)
+        if tracked:
+            self.tracked.append(rel)
+
+    def census(self):
+        rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked)
+        return {rel: row["status"] for rel, row in rows.items()}, rows
+
+    def test_the_statuses(self):
+        # a script names a model; its extracted picture and its .import follow it
+        self.put("src/a.gd", 'const MODEL: String = "res://assets/p/used.glb"\n# "res://assets/p/commented.glb"\n', True)
+        self.put("assets/p/used.glb", b"glTF")
+        self.put("assets/p/used.glb.import", "[deps]\nsource_file=\"res://assets/p/used.glb\"\n")
+        self.put("assets/p/used_Image_0.jpg", b"jpg")
+        self.put("assets/p/commented.glb", b"glTF")
+        self.put("assets/p/lonely.glb", b"glTF")
+        self.put("assets/p/lonely.glb.import", "[deps]\n")
+        self.put("assets/p/README.md", "credits")
+        # a scene chain: script -> pack scene -> its dependency
+        self.put("src/s.gd", 'var scene := preload("res://assets/p/holder.tscn")\n', True)
+        self.put("assets/p/holder.tscn", '[ext_resource type="PackedScene" path="res://assets/p/dep.glb" id="1"]\n')
+        self.put("assets/p/dep.glb", b"glTF")
+        statuses, rows = self.census()
+        self.assertEqual(statuses["assets/p/used.glb"], "used")
+        self.assertEqual(statuses["assets/p/used_Image_0.jpg"], "used")
+        self.assertEqual(statuses["assets/p/lonely.glb"], "unreferenced")
+        self.assertEqual(statuses["assets/p/commented.glb"], "unreferenced", "a comment is no use")
+        self.assertEqual(statuses["assets/p/used.glb.import"], "import-sidecar")
+        self.assertEqual(rows["assets/p/used.glb.import"]["follows"], "used")
+        self.assertEqual(rows["assets/p/lonely.glb.import"]["follows"], "unreferenced")
+        self.assertEqual(statuses["assets/p/README.md"], "licence/readme")
+        self.assertEqual(rows["assets/p/README.md"]["follows"], "used")
+        self.assertEqual(statuses["assets/p/dep.glb"], "used")
+        chain = rows["assets/p/dep.glb"]["chain"]
+        self.assertTrue(chain[0].startswith("assets/p/holder.tscn:"), chain)
+        self.assertTrue(chain[-1].startswith("src/s.gd:"), chain)
+
+    def test_data_counts_only_when_the_game_names_it(self):
+        self.put("src/a.gd", 'const TABLE: String = "res://data/read.json"\n', True)
+        self.put("data/read.json", json.dumps({"model": "assets/p/by_read.glb", "record": "assets/p/by_record.glb"}), True)
+        self.put("data/tool_input.json", json.dumps({"model": "assets/p/by_tool.glb"}), True)
+        for name in ("by_read", "by_record", "by_tool"):
+            self.put("assets/p/%s.glb" % name, b"glTF")
+        statuses, _rows = self.census()
+        self.assertEqual(statuses["assets/p/by_read.glb"], "used")
+        self.assertEqual(statuses["assets/p/by_record.glb"], "unreferenced", "a record key is not a use")
+        self.assertEqual(statuses["assets/p/by_tool.glb"], "unreferenced", "a data file no game file names is no root")
+
+    def test_bare_names(self):
+        # a distinctive stem names a model as a whole string; a common word does not; a sentence does not
+        self.put("src/a.gd", 'var a := ["Oak_Big", "tree", "a Fern_Low here"]\n', True)
+        for name in ("Oak_Big", "tree", "Fern_Low"):
+            self.put("assets/p/%s.glb" % name, b"glTF")
+        statuses, _rows = self.census()
+        self.assertEqual(statuses["assets/p/Oak_Big.glb"], "used")
+        self.assertEqual(statuses["assets/p/tree.glb"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Fern_Low.glb"], "unreferenced")
+
+    def test_format_string_and_folder(self):
+        self.put("src/a.gd", 'const ROOT := "res://assets/p/bush/Bush_%s.glb"\nconst KINDS := ["A"]\n'
+                             'const ICONS := "res://assets/p/icons/"\nconst NAMES := ["sword"]\n', True)
+        for name in ("Bush_A", "Bush_Q"):
+            self.put("assets/p/bush/%s.glb" % name, b"glTF")
+        for name in ("sword", "shield"):
+            self.put("assets/p/icons/%s.png" % name, b"png")
+        statuses, _rows = self.census()
+        self.assertEqual(statuses["assets/p/bush/Bush_A.glb"], "used")
+        self.assertEqual(statuses["assets/p/bush/Bush_Q.glb"], "unreferenced")
+        self.assertEqual(statuses["assets/p/icons/sword.png"], "used")
+        self.assertEqual(statuses["assets/p/icons/shield.png"], "unreferenced")
+
+    def test_folder_lister_with_its_resolver(self):
+        # the creature catalogue lists every model; its resolver keeps the ones an archetype's words pick
+        self.put("src/runtime/data/creature_catalogue.gd", 'const TABLE_PATH: String = "res://data/creature_catalogue.json"\n', True)
+        self.put("data/creature_catalogue.json", json.dumps(CATALOGUE), True)
+        self.put("assets/creatures/kit/Orc_Grunt.glb", b"glTF")
+        self.put("assets/creatures/kit/Orc_Grunt_Image_0.jpg", b"jpg")
+        self.put("assets/creatures/kit/Elf_Archer.glb", b"glTF")
+        self.put("assets/creatures/kit/Elf_Archer_Image_0.jpg", b"jpg")
+        statuses, rows = self.census()
+        self.assertEqual(statuses["assets/creatures/kit/Orc_Grunt.glb"], "used")
+        self.assertEqual(statuses["assets/creatures/kit/Elf_Archer.glb"], "listed-only")
+        self.assertEqual(statuses["assets/creatures/kit/Elf_Archer_Image_0.jpg"], "listed-only", "a listed model's picture follows it")
+        self.assertIn("creature_catalogue", rows["assets/creatures/kit/Elf_Archer.glb"]["reason"])
+
+    def test_texture_tier_follows_its_body(self):
+        self.put("src/a.gd", 'const BODY := "res://assets/p/Body_A.glb"\n', True)
+        self.put("data/meshy_texture_variants.json", json.dumps({
+            "res://assets/p/Body_A.glb": "res://assets/p/low/Body_A.glb",
+            "res://assets/p/Body_B.glb": "res://assets/p/low/Body_B.glb"}), True)
+        for rel in ("Body_A", "Body_B", "low/Body_A", "low/Body_B"):
+            self.put("assets/p/%s.glb" % rel, b"glTF")
+        statuses, _rows = self.census()
+        self.assertEqual(statuses["assets/p/low/Body_A.glb"], "used")
+        self.assertEqual(statuses["assets/p/low/Body_B.glb"], "unreferenced")
+
+    def test_why_and_unused(self):
+        self.put("src/a.gd", 'const MODEL: String = "res://assets/p/used.glb"\n', True)
+        self.put("assets/p/used.glb", b"glTF")
+        self.put("assets/p/lonely.glb", b"glTF")
+        rows, notes = ac.census_of(self.root, PACKS, tracked=self.tracked)
+        path = os.path.join(self.root, "census.json")
+        with open(path, "w") as handle:
+            json.dump({"schema": ac.SCHEMA, "notes": notes, "files": rows}, handle)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ac.main(["why", "res://assets/p/used.glb", "--census", path])
+            ac.main(["unused", "--pack=p", "--census", path])
+        text = out.getvalue()
+        self.assertIn("src/a.gd: names", text)
+        self.assertIn("assets/p/lonely.glb", text.split("used\n", 1)[-1])
+        self.assertIn("# Asset census", ac.markdown(rows, notes))
+
+
+if __name__ == "__main__":
+    unittest.main()

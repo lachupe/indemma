@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long polearm with a slender straight wooden pole, topped by a narrow steel head: a small curved axe blade on one side, a small square hammer face on the opposite side, a sharp straight spike at the top. Metal straps bind the head to the pole. Plain, scuffed grey steel, dark brown wood, upright side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown wood",
+    "pale grey"
+   ],
+   "condition": "worn",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "worn",
+     "damage": "considerable",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "eight pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 12.5,
+    "description": "The blade of this weapon is a small curved axe on one side, and a small hammer attached to its opposite. The tip of this weapon is a sharpened spike which makes it effective versus a mounted opponent. The pole the blade is attached to is well over seven feet in length.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal cleaving weapon of stabbing nature",
+    "key": "halberd",
+    "keywords": [
+     "halberd",
+     "tweapon"
+    ],
+    "names": [
+     "a halberd"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 349
+   },
+   "kit": "greataxe",
+   "look": "A long wooden pole topped by a narrow steel head. The head has a small curved axe blade on one side, a small hammer face on the other and a sharp spike rising from the tip. Being elven work, it is slender and plain, with long metal straps binding the head to the pole. It is worn, with scuffed steel and a darkened grip.",
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "530c9ea5790d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small curved axe on one side, and a small hammer attached to its opposite",
+   "shown": "in hand",
+   "size_m": [
+    2.4,
+    0.35,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives axe, hammer and spike on a pole over seven feet long, which no single kit shows; greataxe is closest. It is carried by elite elven guards, so the shape is made slender and plain."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:halberd",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "halberd"
+ }
+}

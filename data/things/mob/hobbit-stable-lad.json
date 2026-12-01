@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small old man 1 metre tall with a deeply wrinkled kindly face, wearing a wide straw hat, undyed wool shirt, stiff brown leather trousers and mud-caked leather boots, brown belt with pouch, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "straw yellow",
+    "undyed wool",
+    "brown leather",
+    "mud brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "The name says lad but the text says he is old and wrinkled; the text is followed."
+   ],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "hobbit stable-lad",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "You look upon the face of a very wrinkled hobbit. Dressed in plain hobbit garb, he tends the animals well. Dirt cakes\nhis boots, as evidence of his labours in the fields and barns. His bright eyes sparkle of wisdom however, as he has\nobviously seen and heard many a traveller pass through these parts.",
+     "gear": [
+      "a straw hat (worn on head)",
+      "a soft woollen shirt (worn on body)",
+      "a sturdy pair of rigid leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a belt pouch (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit stable-lad"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "Despite the name, a very wrinkled old hobbit with bright, wise eyes. He wears a straw hat, a soft wool shirt, rigid leather trousers and mud-caked leather boots, with a brown belt and pouch. Reuse the Hunter body scaled to hobbit height, aged, in the straw hat.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9578764cb36d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a very wrinkled hobbit. Dressed in plain hobbit garb, he tends the animals well. Dirt cakes his boots",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him old and wrinkled, and he is booted rather than barefoot. His gear list gives the clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-stable-lad",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit stable-lad"
+ }
+}

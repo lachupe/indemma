@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "A mature linden tree, side view, full body. Straight smooth grey-brown trunk, broad dense rounded crown of heart-shaped mid-green leaves, a few pale yellow-green blossom clusters. Low-poly, muted greens, plain background.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "sway"
+   ],
+   "colours": [
+    "soft mid green",
+    "grey-brown bark",
+    "pale yellow-green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 9.0,
+   "input": {
+    "key": "mature linden tree",
+    "names": [
+     "An mature linden tree"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall, broad-crowned linden with a straight grey-brown trunk and a dense rounded canopy of heart-shaped green leaves. The tree model shown today fits; tint the leaves a soft mid green if it can be done.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0724beff2a48",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to a tree model is right. There is no text beyond the name."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mature-linden-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mature linden tree"
+ }
+}

@@ -1,0 +1,210 @@
+"""The landform field's rules (FEAT.226, the user's rule 1: the land's shape follows passability), on made-up rooms compiled by
+tools/land_compile.py and read by bake/landform_field.py: a hill beside the plain with no exit stands a face over it; an exit
+between them stays walkable once the solve's clamps run; two rooms of one hilltop stand at one height; inside a hill no step is
+over STEP_MAX; two hills never chase each other up. Rules, not map state.
+
+    python3 -m unittest tests.test_landform_field
+"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import land_compile  # noqa: E402
+import land_sides  # noqa: E402
+from land_world import Room  # noqa: E402
+from bake import landform_field as lf  # noqa: E402
+from bake import solver  # noqa: E402
+
+OPP = {"n": "s", "s": "n", "e": "w", "w": "e"}
+
+
+def world(cells, ways):
+    """{id: Room} from cells {id: (name, x, y, terrain)} and two-way exits [(a, letter, b)]."""
+    exs = {i: {} for i in cells}
+    for a, letter, b in ways:
+        exs[a].setdefault(letter, []).append(b)
+        exs[b].setdefault(OPP[letter], []).append(a)
+    return {i: Room(i, "k%d" % i, name, "Downs", 0, {d: tuple(sorted(t)) for d, t in exs[i].items()}, None, None, None, terrain, x, y)
+            for i, (name, x, y, terrain) in cells.items()}
+
+
+def land_of(rooms):
+    doc = land_compile.compile_world(rooms)
+    return lf.from_docs(doc, {"rooms": land_sides.room_rows(rooms, doc)})
+
+
+def lifted(rooms, height):
+    land = land_of(rooms)
+    lifts = lf.hill_lifts(height, land)
+    return land, {i: height[i] + lifts.get(i, 0.0) for i in height}
+
+
+class HillRules(unittest.TestCase):
+    def test_a_hill_beside_the_plain_with_no_exit_stands_a_face_over_it(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [])
+        land, h = lifted(rooms, {"1": 0.0, "2": 0.0})
+        self.assertEqual(lf.edge(land, 1, "e")["edge"], "face")
+        self.assertGreaterEqual(h["1"] - h["2"], lf.FACE_LEAST - 1e-9)
+        self.assertGreater(lf.FACE_LEAST, lf.STEP_MAX)            # a face reads closed: more than a walked step
+        self.assertEqual(lf.faces_short(h, land), [])
+
+    def test_face_pairs_are_the_closed_sides_to_different_land_never_a_walk(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD"),
+                       3: ("A Grassy Plain", 0, 1, "FIELD")}, [(1, "n", 3)])
+        self.assertEqual(lf.face_pairs(land_of(rooms)), [("1", "2")])     # the plain room 1 walks to is no face
+
+    def test_a_face_stands_on_a_small_hill_whatever_the_heightmap(self):
+        rooms = world({1: ("A Low Hillock", 0, 0, "FIELD"), 2: ("A Grassy Plain", 0, 1, "FIELD")}, [])
+        _, h = lifted(rooms, {"1": 3.0, "2": 5.0})              # the heightmap had the plain higher
+        self.assertGreaterEqual(h["1"] - h["2"], lf.FACE_LEAST - 1e-9)
+
+    def test_an_exit_between_them_stays_walkable(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [(1, "e", 2)])
+        land, h = lifted(rooms, {"1": 0.0, "2": 0.0})
+        self.assertEqual(lf.edge(land, 1, "e")["edge"], "walk")
+        self.assertLessEqual(abs(h["1"] - h["2"]), lf.STEP_MAX)
+
+    def test_the_way_out_climbs_where_a_face_lifts_the_hill(self):
+        # The hill faces the plain west (no exit) and walks east: the clamp holds the hill, the room east climbs to it.
+        rooms = world({1: ("A Grassy Plain", -1, 0, "FIELD"), 2: ("Top of a Small Hill", 0, 0, "HILLS"),
+                       3: ("A Grassy Plain", 1, 0, "FIELD")}, [(2, "e", 3)])
+        land, h = lifted(rooms, {"1": 0.0, "2": 0.0, "3": 0.0})
+        solver.clamp_steps(h, [("2", "3", lf.STEP_MAX, True, False)])
+        self.assertLessEqual(abs(h["2"] - h["3"]), lf.STEP_MAX + 1e-9)
+        self.assertGreaterEqual(h["2"] - h["1"], lf.FACE_LEAST - 1e-9)
+
+    def test_a_hill_along_a_long_slope_keeps_its_slope(self):
+        # Five hillside rooms walk down a slope the solve made 10 a step, a face at the top: the slope stays a slope, no member rises
+        # more than the face asked, no step gets steeper (the 2026-11-11 preview: raising every member to a step under its
+        # neighbour levelled such bodies into 50 m plateaus).
+        cells = {i: ("A Steep Hillside", i, 0, "HILLS") for i in range(1, 6)}
+        cells[6] = ("A Grassy Plain", 0, 0, "FIELD")
+        rooms = world(cells, [(i, "e", i + 1) for i in range(1, 5)])
+        height = {str(i): 50.0 - 10.0 * i for i in range(1, 6)}
+        height["6"] = 40.0
+        land, h = lifted(rooms, height)
+        self.assertGreaterEqual(h["1"] - h["6"], lf.FACE_LEAST - 1e-9)
+        self.assertLessEqual(max(h[i] - height[i] for i in h), lf.FACE_LEAST + 1e-9)
+        self.assertGreater(h["4"] - h["5"], lf.STEP_MAX)
+        for i in range(1, 5):
+            self.assertLessEqual(h[str(i)] - h[str(i + 1)], max(lf.STEP_MAX, height[str(i)] - height[str(i + 1)]) + 1e-9)
+
+    def test_a_face_lifts_at_most_two_storeys(self):
+        # The terrain map put the plain far over the hill: the hill rises FACE_LIFT_MOST, the face is counted, no tower.
+        rooms = world({1: ("A Low Hillock", 0, 0, "HILLS"), 2: ("A Grassy Plain", 0, 1, "FIELD")}, [])
+        land, h = lifted(rooms, {"1": 0.0, "2": 40.0})
+        self.assertAlmostEqual(h["1"], lf.FACE_LIFT_MOST)
+        self.assertEqual(lf.faces_beyond({"1": 0.0, "2": 40.0}, land), [("1", "2", round(40.0 + lf.FACE_LEAST, 2))])
+
+    def test_two_rooms_of_one_hilltop_have_no_step(self):
+        rooms = world({1: ("A Windy Hilltop", 0, 0, "HILLS"), 2: ("A Windy Hilltop", 1, 0, "HILLS"),
+                       3: ("A Grassy Plain", 0, -1, "FIELD")}, [(1, "e", 2)])
+        land, h = lifted(rooms, {"1": 0.0, "2": 1.5, "3": 0.0})
+        self.assertEqual(len(land.hills), 1)
+        self.assertAlmostEqual(h["1"], h["2"])
+        self.assertGreaterEqual(h["1"] - h["3"], lf.FACE_LEAST - 1e-9)
+
+    def test_smooth_inside_one_hill(self):
+        # A ridge of three: the west end faces the plain, the others follow within a step, never a face inside the hill.
+        rooms = world({1: ("A Grassy Plain", -1, 0, "FIELD"), 2: ("Ridge Path", 0, 0, "HILLS"), 3: ("Ridge Path", 1, 0, "HILLS"),
+                       4: ("Ridge Path", 2, 0, "HILLS")}, [(2, "e", 3), (3, "e", 4)])
+        land, h = lifted(rooms, {i: 0.0 for i in ("1", "2", "3", "4")})
+        for a, b in (("2", "3"), ("3", "4")):
+            self.assertLessEqual(abs(h[a] - h[b]), lf.STEP_MAX + 1e-9)
+        self.assertGreaterEqual(h["2"] - h["1"], lf.FACE_LEAST - 1e-9)
+
+    def test_a_face_whose_foot_climbed_is_lifted_again_within_two_storeys_in_all(self):
+        # The clamps raised the plain across (it walks up to the hill elsewhere): lifted again over the land as it now stands, but
+        # never more than FACE_LIFT_MOST over the solve before any lift.
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [])
+        land = land_of(rooms)
+        solved = {"1": 0.0, "2": 0.0}
+        now = {"1": lf.FACE_LEAST, "2": 2.0}                   # after the first lift, the foot pulled up 2
+        more = lf.hill_lifts(now, land, solved=solved)
+        self.assertAlmostEqual(now["1"] + more["1"] - now["2"], lf.FACE_LEAST)
+        now = {"1": lf.FACE_LEAST, "2": 9.0}                   # pulled far up: the hill stops two storeys over the solve
+        more = lf.hill_lifts(now, land, solved=solved)
+        self.assertAlmostEqual(now["1"] + more["1"], solved["1"] + lf.FACE_LIFT_MOST)
+
+    def test_a_face_stands_after_the_clamps_pull_its_foot_up(self):
+        # 2 (plain) walks to 3, a member of the same hill: the clamps (lifted rooms held) pull 2 to within a step of 3; the hill is
+        # lifted again until 1 stands a face over 2, and the walk 2-3 stays within its step.
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 0, 1, "FIELD"),
+                       3: ("Top of a Small Hill", 1, 1, "HILLS")}, [(1, "e", 3), (2, "e", 3)])
+        land = land_of(rooms)
+        self.assertIn(("1", "2"), lf.face_pairs(land))
+        height, held = {"1": 0.0, "2": 0.0, "3": 0.0}, set()
+
+        def clamp(more):
+            held.update(more)
+            solver.clamp_steps(height, [(a, b, lf.STEP_MAX, a in held, b in held) for a, b in (("1", "3"), ("2", "3"))], passes=50)
+        lf.stand_faces(height, land, set(height), (), clamp)
+        self.assertEqual(lf.faces_short(height, land), [])
+        self.assertLessEqual(abs(height["3"] - height["2"]), lf.STEP_MAX + 1e-6)
+        self.assertEqual(lf.face_rows([("1", "2")], height), [("1", "2", lf.FACE_LEAST, lf.FACE_WEIGHT)])
+        self.assertEqual(lf.face_rows([("1", "2")], {"1": 0.0, "2": 0.0}), [])      # a short face is not pulled in the story
+
+    def test_lifts_only_raise_hill_rooms(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [])
+        land = land_of(rooms)
+        lifts = lf.hill_lifts({"1": 0.0, "2": 0.0}, land)
+        self.assertEqual(set(lifts), {"1"})
+        self.assertTrue(all(v > 0 for v in lifts.values()))
+        self.assertEqual(lf.hill_lifts({"1": 0.0, "2": 0.0}, land, skip={"1"}), {})
+
+    def test_two_hills_never_chase_each_other(self):
+        land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}, {"members": ["2"], "summits": ["2"], "ridge": []}],
+                       {"1": {"edges": {"e": {"edge": "face", "nb": 2}}}, "2": {"edges": {"w": {"edge": "face", "nb": 1}}}})
+        self.assertEqual(lf.hill_lifts({"1": 0.0, "2": 0.0}, land), {})
+
+    def test_side_forms_and_membership(self):
+        rooms = world({1: ("Top of the Hill", 0, 0, "HILLS"), 2: ("Hill Path", 1, 0, "HILLS")}, [(1, "e", 2)])
+        land = land_of(rooms)
+        self.assertEqual(lf.hill_rooms(land), {"1", "2"})
+        self.assertEqual(set(lf.side_forms(land).values()) <= {"crown", "flank"}, True)
+
+    def test_an_absent_compile_is_an_empty_field(self):
+        land = lf.load(os.path.join(ROOT, "no-such-folder"))
+        self.assertEqual((land.hills, land.rows), ([], {}))
+        self.assertEqual(lf.hill_lifts({"1": 0.0}, land), {})
+
+
+class ReadingDecides(unittest.TestCase):
+    def test_the_reading_cap_is_over_every_flag_lift(self):
+        # FEAT.226 item 3: the reading's own heights may move a room further than any terrain flag lifts it (the cap was 2.3 under +6)
+        import json
+        from bake.readings import readings_settings
+        with open(os.path.join(ROOT, "data", "world", "bake.json"), encoding="utf-8") as handle:
+            heights = json.load(handle)["heights"]
+        cap = float(readings_settings(heights)["cap"])
+        self.assertTrue(all(cap >= lift for lift in heights.get("terrain_lift", {}).values()))
+        self.assertGreaterEqual(cap, lf.FACE_LEAST)
+
+
+class WalksFirst(unittest.TestCase):
+    def test_a_walk_between_two_lifted_hills_stays_within_its_step(self):
+        """Two hills each held at a face's lift, three walks apart, asking more than three steps: the walks win, the face goes short."""
+        from bake.room_heights import room_heights
+        cells = {1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD"), 3: ("A Grassy Plain", 2, 0, "FIELD"),
+                 4: ("Top of a Low Hill", 3, 0, "HILLS"), 5: ("A Grassy Plain", 0, 1, "FIELD"), 6: ("A Grassy Plain", 3, 1, "FIELD")}
+        ways = [(1, "e", 2), (2, "e", 3), (3, "e", 4)]
+        named = {"n": "north", "e": "east", "s": "south", "w": "west"}
+        exits = {str(i): [] for i in cells}
+        for a, letter, b in ways:
+            exits[str(a)].append((named[letter], [str(b)], []))
+            exits[str(b)].append((named[OPP[letter]], [str(a)], []))
+        rooms = {str(i): {"name": n, "server": "", "terrain": t, "x": x, "y": y, "z": 0, "area": "", "exits": exits[str(i)], "desc": ""}
+                 for i, (n, x, y, t) in cells.items()}
+        ground = {(0, 1): 6.0, (3, 0): -8.0, (3, 1): -8.0}
+        settings = {"prior_weight": 0.12, "step_max": lf.STEP_MAX, "rough_step_max": 4.6, "climb_max": 6.9, "terrain_lift": {},
+                    "water_below": 0.6, "water_drop": 8.0}
+        h, _, report, _ = room_heights(rooms, settings, lambda x, y: ground.get((x, y), 0.0), set(rooms), land=land_of(world(cells, ways)))
+        self.assertEqual(report["steps"]["over_limit"], 0)
+        for a, _letter, b in ways:
+            self.assertLessEqual(abs(h[str(a)] - h[str(b)]), lf.STEP_MAX + 0.01)
+
+
+if __name__ == "__main__":
+    unittest.main()

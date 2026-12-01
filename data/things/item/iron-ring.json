@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain thick solid iron ring band with no decoration, dull dark grey metal with a slightly worn surface. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull iron grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "This ring, clearly designed to fit the fingers of a man, is quite heavy for its size and could be worn by creatures both larger and smaller than a man. Made of solid iron it lacks any decoration or other distinguishing features.",
+    "flags": [
+     "Magic",
+     "DB +5"
+    ],
+    "identify": "object",
+    "key": "iron ring",
+    "keywords": [
+     "ring",
+     "iron",
+     "ironring"
+    ],
+    "names": [
+     "an iron ring"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A plain, thick band of solid iron with no decoration at all. It is heavy for its size, with a dull, slightly worn surface.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c6967775211",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made of solid iron it lacks any decoration",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.007
+   ],
+   "v": "iw-1",
+   "why": "The text describes a solid iron ring sized for a man's finger and lacking any decoration."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron ring"
+ }
+}

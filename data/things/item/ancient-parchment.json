@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A loosely rolled sheet of old yellowed parchment tied with a thin grey cord, frayed edges, faint brown ink map lines visible at the edge, lying on a plain background, side view.",
+   "category": "other",
+   "colours": [
+    "yellowed cream",
+    "faded brown",
+    "pale grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The game's description was cut off, so any details it gives are unknown.",
+    "The map's maker is not stated; it is only taken as elven because it maps an elven city."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Description too long.",
+    "flags": [
+     "Map of Caras Galadhon"
+    ],
+    "key": "ancient parchment",
+    "keywords": [
+     "parchment",
+     "ancient",
+     "map",
+     "Lorien",
+     "Lothlorien",
+     "Caras",
+     "Galadhon",
+     "lorien-map"
+    ],
+    "names": [
+     "an ancient parchment"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A loosely rolled sheet of old parchment, yellowed and soft, with frayed edges. It is tied with a thin cord. Faint brown ink lines of a map show at the open edge.",
+   "material": [
+    "parchment",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "632617e7ee11",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an ancient parchment",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The names and flags make it an old map of the elven city in Lórien, so a rolled parchment fits. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-parchment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient parchment"
+ }
+}

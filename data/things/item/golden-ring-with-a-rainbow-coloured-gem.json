@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth gold finger ring with a square silver setting on top holding one clear faceted white diamond-like stone. Dull gold band, grey silver setting, no glow. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "grey silver",
+    "clear pale white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The rainbow colour may be a play of light rather than the colour of the stone itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a brilliant adamant.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "golden ring with a rainbow-coloured gem",
+    "keywords": [
+     "ring",
+     "golden",
+     "rainbow-ring",
+     "rainbow-coloured",
+     "rainbow"
+    ],
+    "names": [
+     "a golden ring with a rainbow-coloured gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A round, smooth gold band. On top sits a square silver setting holding a clear, faceted adamant, and a small maker's mark is cut on the inside of the band.",
+   "material": [
+    "gold",
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "537d5e64d461",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with a brilliant adamant",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.009
+   ],
+   "v": "iw-1",
+   "why": "The text gives the square silver setting and a brilliant adamant, read here as a clear diamond-like stone. The rainbow in its name is left to light, not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-ring-with-a-rainbow-coloured-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden ring with a rainbow-coloured gem"
+ }
+}

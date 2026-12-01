@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.961"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cecfa7cb391129063bc364b44245ac1e"
+requested_at: "2026-11-17T21:53:46Z"
+---
+
+# MAPEDIT.961 — why is there no forest around the cave? like 1n, 1n e and a efew rooms further
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "6057",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "6057"
+  },
+  "created_at": "2026-11-17T21:53:46Z",
+  "description": "why is there no forest around the cave? like 1n, 1n e and a efew rooms further",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "cecfa7cb391129063bc364b44245ac1e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          357,
+          -53
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          357,
+          -53,
+          1.59137225151062
+        ]
+      },
+      "key": "mume:13878962",
+      "map_id": "6057",
+      "mmapper_cell": [
+        357,
+        -53,
+        0
+      ],
+      "name": "Rocky Ravine"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-17T21:53:51.621Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the Ettenmoors rim): more forest round the cave of Rocky Ravine 6057: tree cover from the rooms' words is the vegetation rule, and the cave is the caves track's. Left open.

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lean irregular chunk of smoked salted game meat, dark brown dry shrunken crust, stringy fibres at the cut edge, faint white salt dusting, no skin, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "red-brown",
+    "salt-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured fox meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "fox-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured fox meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A small, lean, irregular piece of game meat with a dark brown smoked crust. The surface is dry and slightly shrunken, with stringy fibres at the cut edge. There is no fur or skin.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eb94d2a2d424",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.09,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark smoked, dry salted surface; fox is lean game meat, so it is shown as a small chunk. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-fox-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured fox meat"
+ }
+}

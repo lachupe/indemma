@@ -1,0 +1,494 @@
+---
+status: current
+checked: 2026-10-30
+---
+# HUD and input
+
+What is drawn over the 3D world and how keys, the mouse and typed lines reach the game: the HUD's regions,
+the menus and settings, the bindings (every input a command), the dialogs, the start and login windows,
+the room and thing cards, the inventory, Discovery mode and where all of it is saved.
+Colours, type, spacing, window frame and button order: [HUD and window style](ui-style.md).
+
+Terms are those of [CONTEXT.md](../../CONTEXT.md) (Command, Alias, Binding, Input context, Prompted binding,
+Client command, Core profile, Character profile, Close dialog, Locked fallback, Equipment doll). The layout's
+target design is [HUD v1](../specs/hud-v1.md); this page says what the code does and links the spec's sections
+rather than copying them. What a player sees and presses is in [the player guide](player-guide.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `src/runtime/hud/hud.gd` | `Hud`: owns every region, its canvas layers and `layout()`; the room/log sizes and drags |
+| `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `hud_palette_presets.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the palette service and its presets, fading grounds, the generated spell/skill/effect pictures |
+| `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
+| `src/runtime/hud/group_frames.gd` | The group's frames beside the player's frame |
+| `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
+| `src/runtime/hud/thing_card.gd`, `subject_verbs.gd`, `hover_card.gd`, `examine_popup.gd` | The thing card, the one list of a subject's verbs, the hover card, the details (examine) dialog |
+| `src/runtime/hud/minimap.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time, the Zone card and Zone found notice |
+| `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
+| `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `variables_line.gd`, `door_row.gd`, `order_bar.gd` | The action block bottom middle: fight line, twelve cells and commands row, selected variables, doors, followers' orders |
+| `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
+| `src/runtime/hud/effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `mode_letters.gd`, `alias_buttons.gd` | Lower right: effects, change notices, OB/DB/PB, mood/effort/alertness, alias buttons; the mode flags shown in the command row |
+| `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_combos.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, two-key combos |
+| `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
+| `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
+| `src/runtime/hud/start_screen.gd`, `offline_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd`, `discovery_section.gd`, `avatar_picker.gd`, `log_off_dialog.gd` | Start window, offline profile list, MUME login window, character select, profile create/edit, Log off |
+| `src/runtime/hud/inventory.gd`, `inventory_window.gd`, `inventory_model.gd`, `inventory_operations.gd`, `equipment_doll.gd`, `item_*.gd`, `ground_loot.gd`, `loot_dialog.gd` | The inventory feature, window, model, serialized operations, Equipment doll, item cells/cards/classifier, ground loot |
+| `src/runtime/hud/character_sheet*.gd`, `skills_list.gd`, `skills_window.gd`, `trade_windows.gd` and the shop/guild/inn/trophies windows | Character sheet, skills in any room, the keepers' windows |
+| `src/runtime/hud/link_status.gd`, `loading_panel.gd`, `floating_messages.gd`, `highlight_notice.gd`, `crosshair.gd`, `target_marker.gd` | Link mark, start-up progress, floating tells, Highlight notices, crosshair, opponent marker |
+| `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the full reader (Ctrl+T), the command row; Log & Transcript settings |
+| `src/runtime/app/input_controller.gd` | Where every key and click goes: the pad ahead of the GUI, contexts, Play escape, help text |
+| `src/runtime/app/command_runner.gd` | The Command language's sinks, the game's Client commands, key layers from the profiles, mouse Bindings |
+| `src/runtime/app/main_menu.gd` | Registers the game's own menu entries; lays the key layers for whoever is played |
+| `src/runtime/app/room_menu.gd` | The room menu (map, eyes, minimap) and the minimap's View/Map sections |
+| `src/runtime/app/start_controller.gd`, `log_off_controller.gd`, `profiles_controller.gd`, `discovery_controller.gd` | Start/login flow, Log off, who plays, Discovery evidence |
+| `src/shared/profile/discovery_policy.gd`, `src/runtime/profile/discovery_options.gd` | What may be drawn in Discovery mode; its per-profile options |
+| `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_group_frames.gd`, `profile_xp_floors.gd` | Profile folders, map progress, group-frame choices, experience floors |
+| `data/keys/classes/*.json`, `data/keys/characters/*.json` | Shipped class and character key layers (seeds) |
+| `data/ui/smart_panel.json`, `data/ui/skills.json` | Quick-action ranking; skill preference order |
+| `user://map-loader.json` | Client settings (below); `user://profiles/`, `user://aliases.txt`, `user://bindings.txt` etc. are the player's |
+
+## HUD regions
+
+`Hud` (`src/runtime/hud/hud.gd`) places independent regions, each anchored to its own corner or edge, with no continuous
+bottom panel ([HUD v1 §2](../specs/hud-v1.md#2-approved-screen-geography)). `layout()` owns the geometry; it runs again
+on every resize or shown/hidden panel and emits `laid_out`.
+
+| Where | Region |
+|---|---|
+| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, watched effects (`CharacterEffects`) |
+| under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
+| right of the frame | `GroupFrames`, up to the minimap's left |
+| top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
+| top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them; `QuickStrip` under the minimap when ticked |
+| bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
+| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
+| bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
+| free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
+| overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions |
+
+Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
+layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
+seam), the log's written lines (0.55, the Log background setting, saved as `log_ground`; the lines stand on the command
+row) and the command row with C·R·S·W (bottom left, 0.85), the lower-right block (0.85) and the clock strip (top right,
+0.85). Each is darkest in its screen corner, runs on to the screen's edges there and eases out toward the scene; the
+scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke.gd`).
+
+Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the
+reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
+cells, figures and system strip. The palette (`HudPalette`, presets "Charcoal, parchment and metal" and
+"Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
+MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
+(`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
+exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)).
+
+## Menus and the menu registry
+
+There is no menu bar. Every entry is registered in one `MenuRegistry` (`hud.menu.registry`) by the feature that owns
+it, with a path, an order, an action, and optionally a tick state (`add_check`, `add_radio`), a greying condition
+(`.when()`) and the command whose key it shows (the key bound exactly to that command; spec rule 5). The top-level path names where it is shown:
+
+| Path | Shown by |
+|---|---|
+| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
+| `Settings/<tab>` | `SettingsWindow` tabs: Graphics, Interface, Discovery, Keys and aliases, Log and Transcript, Comfort, Data and logs |
+| `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
+| `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
+| `HUD` | single controls: MMapper link (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar) |
+| `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
+
+Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
+`#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FILE]`, or `--map=FILE` at launch) and
+Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings › Data
+and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong and the Developer menu.
+
+`SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
+drop-down, a labelled separator a new column; a lone check of a submenu stands beside its drop-down, and a submenu
+named after its column's heading drops it: "Labels in third person: Place names" is "Place names" there) or from a page
+(`add_page()`: Graphics, Keys and aliases, Log & Transcript, each filling the tab's height). The columns flow: one that
+does not fit beside the others goes under them, never sideways (FEAT.367). It fills the free area right of the room card
+and every change applies at once. A check box's off mark is an outline (`HudPalette.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
+so tests can press any path (`popup_of()`); entries show their key in the label, never as a menu accelerator.
+`MenuRegistry.tree()` gives the whole tree; `tests/menu_smoke.gd` holds it to `PLAYER_TREE` and `DEVELOPER_TREE`.
+
+## Keys, bindings and input contexts
+
+### Every input is a binding to a command
+
+FEAT.365 (docs/tasks/client-language/spec.md; the user, 2026-11-27: "everything may be a binding and a command"). There
+is no key table and no `#do`: every key, click, menu entry, cell and `#button` runs a command line. A word without `#`
+goes to MUME; a `#command` is the client's and may drive the interface.
+
+`InputBindings` (`src/runtime/hud/input_bindings.gd`, `hud.bindings`) is the one resolver. It turns an input's name
+into a key code or a mouse button ("F5", "Ctrl+Keypad 8", "Comma", "Shift+W+E", "Double Left on mob"; keypad digits
+by position, so Num Lock does not matter; a chord matches only with exactly its modifiers), lays the layers and
+answers `command_for(context, event)`, `pad_command()` (the play keypad keys, read ahead of the GUI), `mouse_binding()`,
+`hint(command)` / `chords_of(command)` (the key bound exactly to a command, after trimming and whitespace normalising,
+before alias expansion: a key bound to an alias shows on no menu entry) and `entries()` (the keys window's list). It
+knows no command; it asks the registry which group a command's first word is in.
+
+Layers, lowest first, each `#bind [context:]INPUT=COMMAND` lines (InputProfile's format); since FEAT.394 (ADR 0159) the
+same stack answers aliases, variables, actions and buttons too (`CommandEngine.layers()`):
+
+    default (data/profiles/default/: the shipped core)  <  preset  <  Core's includes  <  Core  <  Character's includes  <  Character
+
+- Include files (`ConfigIncludes`): any rules file may hold `#include NAME`; the include file (the player's
+  `user://include/NAME.txt`, else the shipped one of that name in `data/profiles/include/`: `aza` the user's own, `gear` and `doors`
+  the packs) is one mixed file laid as `include:NAME` just under the layer that names it, its own includes under it. Laid
+  once where first named; a cycle, a missing file or a bad line is a notice (Info tab), never a stop. Read only: typed
+  rules go to Core or Character. `#include` alone lists the files laid, and `#help`'s Rules page ends with them; the keys
+  window's origin column names the file of each entry. A profile keeps its `#include` lines first in the file they stood
+  in when it is saved.
+- The shipped core is the default folder: `bindings.txt` and `aliases.txt` (door aliases by direction, `gt`, `x`); every
+  player has it. The user's own habits from powwow are the include file `aza`, not the core (the review: FEAT.394).
+
+- The default file ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
+  (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `escape`,
+  `Space=flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
+  `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F12 and 1–4 `#slot N` (a key follows what stands on
+  the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
+  `I=#window inventory`), the clicks (`Left on mob=#var target=$mob`), the Prompted bindings (`Alt+T=#prompt tell: tell $0`).
+- A preset is a bind file: "indemma" (nothing over the default), "f3-target", "classic" (the user's powwow F keys);
+  `user://map-loader.json`'s `key_preset` picks it.
+- Core is `user://bindings.txt`, Character `user://bindings-<name>.txt`. The keys window, `#bind` and a hand edit write
+  them; a later layer takes an input from whoever held it (`taken()`, said in the Info tab and under the keys window's
+  list); `#bind X=` unbinds.
+- Refused (at lay-out and by `#bind`): a Camera or Windows command on a function key, a key a text field keeps
+  (`TAKEN_WHILE_TYPING`), a printing key in the `text` or `global` context. Developer commands answer only while the
+  developer switch is on.
+
+Continuous and text-editing input stays native (`InputBindings.NATIVE`, listed read only in the keys window): camera
+drag, orbit, pan, wheel zoom, Space held with a click, Tab completing in the command line, Alt released ending a ghost
+step, the command line's own editing keys.
+
+The player's older files are rewritten once (`RulesMigration`, at `CommandRunner.load_rules()`): `#do ID` by the table
+in docs/tasks/client-language/feat-365-plan.md, `#close` to `#dismiss`, `#keys` to `#window keys`; a second pass with its own
+marker (FEAT.366) rewrites `#examine_dialog` to `#examine`; FEAT.394's pass adds `#include aza` to the Core's
+`aliases.txt` of a folder in use before (its old shipped defaults now live in `aza`). A `.bak` keeps the file before the first pass and a marker
+file says each pass ran. The JSON key files of before ARCH.20 are no longer read.
+
+Class starters (the user, 2026-10-30: "gather basic settings into class settings for deployment"): `data/profiles/classes/<class>/`
+(class ids of `data/races.json`: mage, healer, warrior, scout, ranger) holds `aliases.txt`, `bindings.txt` and `buttons.txt` in the
+files' own `#alias`/`#bind`/`#button` format, only the class's own mechanics since FEAT.394 (its spells, skills and buttons). When a profile is created, `InputProfile.seed_class()` copies the class's files into the
+new character's own `aliases-<name>.txt` and so on, once and only where that file does not exist. At play time only the shipped
+files, the Core and the profile are read: there is no class layer. The folders are exported (`export_presets.cfg`).
+
+`MainMenu.load_key_layers()` lays the bindings for who is played (`CommandRunner.lay_bindings()`); while MMapper names
+another character, the keys follow that character's profile.
+
+### Commands, Aliases and Bindings
+
+`CommandEngine` (`src/runtime/hud/command_engine.gd`) is the language, pure and tested alone: `;` separates Commands (`{…}`
+protects them), an Alias replaces a Command's first word with `$0` and `$1`… filled, `$name` reads click variables
+(`$mob`, `$player`, `$item`, `$door`, `$room`), the player's `#var`s (`$target`, set by `#target`, and `$door`, set by a click on a door or `#var`) and the game's (`$follower`
+whom the order bar addresses, `$me`), and `#` starts a Client command never sent to MUME.
+Read-only game data has two roots and no free names (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)):
+`$gmcp.<Package>.<field>` is what the game sends, as the client holds it (`GmcpValues`: `$gmcp.Char.Vitals.hp`,
+`$gmcp.Room.Info.name`, `$gmcp.MMapper.Map.Position.area`, a list by index `$gmcp.Group.Set.0.name`, a dashed field in
+braces `${gmcp.Char.StatusVars.next-level-xp}`; scalars only), and `$map.door.<dir>` is the local map's word for the
+door that way (`MapDoorWord` by the Discovery setting; "Place actions and doors" in session-and-protocol.md); bare
+`$map.door` is the word alone of the room's first secret door, else `exit` (FEAT.400,
+[ADR 0164](../adr/0164-doors-by-variable-no-door-command-never-refused.md)). A name in braces may hold variables, filled
+first: `${map.door.$1}`. `#var` cannot write either; an unknown one reads empty with a notice and does not stop the line. Its own: `#alias`, `#unalias`,
+`#var`, `#unvar`, `#bind`, `#unbind`, `#button`, `#unbutton`, `#action`, `#unaction`, `#gag`, `#ungag`, `#print`,
+`#help [GROUP]`. Expansion is bounded by `MAX_DEPTH`, `MAX_COMMANDS`, `MAX_TEXT`.
+
+**Actions** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#action [-char] [>label] PATTERN={COMMANDS}`
+in powwow's syntax (`ActionPattern`, `src/runtime/hud/action_pattern.gd`): `$1`..`$9` one word, `&1`..`&9` the shortest
+text that lets the rest match (at the very end, the rest of the line), `^` first for the line's start (else anywhere),
+`\x` the character itself; case counts. When a line of MUME's matches, COMMANDS run with `$0` the line and `$1`..`$9`
+what the pattern took: `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1`. `>label` is on, `>-label` off;
+`#action +label` / `-label` switch one, `#action` lists them, `#unaction LABEL|PATTERN` takes one away, and an
+unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Every action that is on and matches
+fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
+a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
+(`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
+`LineStart.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+runs (what that command produced: the loop bound); each run is bounded as an alias's; one firing more than
+`FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
+
+**Gags**: `#gag [-char] [>label] PATTERN` is an action that keeps a matching line out of the Log
+(`ImportantLog.gag` is `CommandEngine.gags_entry()`); the Transcript keeps every line, and the player's own echoed
+commands are never gagged. `#gag` lists them with this session's hits, `#ungag LABEL|PATTERN|N` takes one away. The
+Gag editor (the Log's menu, "Gag this line…") writes a `#gag` action: a word cycles literal, `$N`, `&N`, a drag makes
+`&N`, an optional label; it edits Gags only (other actions are typed or written). The Log & Transcript settings list the
+Gags and switch the labelled ones. The client-wide `gags.txt` of FEAT.34 was migrated once (`RulesMigration`, marker
+`rules-migrated-feat368`) into `#gag` lines of the Core's `actions.txt`, a `[group]` becoming the label and a group
+switched off a Gag written off; a rule powwow's syntax cannot say (`re:`, a colour condition) is kept there as a comment.
+
+**Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
+(the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
+hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
+band, `GroupCalls.show_banner()`), `status` (the menu bar's status line, `StatusNotice`). `bubble` (over the speaker)
+has no place yet. A zone only shows.
+
+`CommandRunner.add(name, about, handler, group, label)` is the one registry of the game's built-ins; help pages
+(`#help GROUP`) and the keys window are written from it:
+
+| Group | Commands |
+|---|---|
+| Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
+| Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
+| Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
+| Windows | `#window map\|transcript\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
+| Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
+| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N` |
+| Project | `#createticket TEXT` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |
+
+What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
+(`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a
+line whose first word is `flee`, `escape`, `kill`/`hit` or `bash` asks `ActionModel.press()` first, as its cell does.
+A line naming `$target` sends nothing without a target or while `TargetState.aim_held()`. A door line is never refused
+(ADR 0164): it goes to MUME, `exit` where no door is known. Typed lines are not guarded. Keys of the fight, the cells and plain
+game lines wait while a window shades the world, and a printing key waits while the command line holds text
+(`InputController.may_press()`); moving, the camera and the windows always answer.
+
+`InputProfile` keeps one layer as text files in `user://`, one Client command per line: `aliases.txt`,
+`bindings.txt`, `vars.txt`, `buttons.txt`, `actions.txt` (`#action` and `#gag` lines, in the order they are tried) for
+the Core profile, `aliases-<name>.txt` etc. for a Character profile, whose entries win (an action of the same label, or
+unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
+A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
+`$0`. `KeyCombos` reads `Shift+W+E` combos, run on release.
+
+### Selection and target
+
+Two states (`TargetState`): the selection (`shown`, set by `#select`: what the cards, dialogs and the marked row show)
+and the target (`selected`, set by `#target`, Tab, the frames and the opponent taken: whom fight commands hit, the
+marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double Left on mob=#target $mob`,
+`Right on mob=#examine $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
+`Tab=#target next`. `$target` and `$door` are the player's variables: `$target` follows the target (it is refilled
+whenever the target changed since it was set, a `#var target=...` of the player's own stands until then), `$door` is set
+by a click on a door (`CommandRunner.thing_at()` answers `door`, so `Left on door=#var door=$door` binds it), by the
+pick keys Ctrl+Alt+keypad DIR (`#var door=$map.door.west west`), by the doors pack's actions or by `#var`; until one is
+set it reads as bare `$map.door` (`CommandEngine.value_of()`). The door row's current door (`InputController.door_word()`)
+still feeds the door row and the order bar; the Door of the variables line shows the player's `$door` where set, else
+that door. There is no `#door` (ADR 0164): the shipped door keys are plain lines over the variables (Ctrl+keypad
+`open $map.door.north north`, keypad 5 `open $door`), the door aliases `oe ce le ue pe` `open ${map.door.$1} $1`, the
+doors pack's keys `open $door`, and the door row's buttons send `open <word> <dir>` themselves.
+
+### Input contexts and Escape
+
+Contexts stack, top-most first: dialog, text, play, global (`InputBindings.CONTEXTS`). `InputController._input()`
+runs dialog and text bindings, global bindings, the play keypad keys and Tab ahead of the GUI, and every mouse binding
+ahead of the view; the other play keys in `_unhandled_key_input()`. The keypad keys work while typing and with a menu
+open. Escape is three Commands: `#dismiss` (Close dialog), `#leave` (Leave field; the draft stays) and `#back` (Play
+escape: close the large map, free or retake the first-person pointer, then return the map camera and minimap to the
+character). The Locked fallback is Ctrl+Shift+Esc and Game › Keys and mouse… / Settings › Keys and aliases: both always
+open `KeysDialog`, which cannot rebind Ctrl+Shift+Esc and offers "Reset all keys to shipped". `KeysDialog` is the
+Settings window's Keys and aliases tab (FIX.458): Ctrl+Shift+Esc, `#window keys` and the menu open Settings on that tab.
+FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables, Actions, Gags and Buttons, each a table
+of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, preset NAME, include:NAME, Core,
+Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
+the table edit the picked row, and its actions are New, Save, Unbind (an empty binding over what is under it), Press…
+(the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the
+Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
+table, a fold (`KeysFoot`) holds the fixed inputs (`InputBindings.NATIVE`) read only and the help the old "Mouse and
+more" tab held, the ghost among it (FIX.469; no other help window). The footer: Reset all keys to shipped, and the rules
+files (open the folder, Import, Export, Reload; FEAT.386).
+With the Developer menu off no file name, id or internal word shows in the room details, cards, link status ("Connected",
+"Watching") or Graphics notes (FIX.454); the Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay.
+
+### Key hints
+
+No HUD control carries a key in its words and play has no tooltips beyond the stat cards and zone hover. Each
+control's owner sets a hint (`KeyHints.set_hint()`); `hud.hints` draws them as bubbles only while Alt alone is held for
+`hold_seconds` (Settings › Interface › Key hints: 1, 3, 5 s, always, never; saved as `hint_hold`).
+
+## Dialogs and the dialog stack
+
+`DialogStack` keeps the open dialogs in opening order; a dialog joins once with how it closes (`join(node, close,
+is_open)`), and `raise()` moves one shown again to the top. Close dialog closes only the top-most. Joined by
+`CommandRunner` (`join_known()` and its window openers): the Prompted field, the room Details window, the thing card,
+the details dialog, the Log rule and Gag editors, Settings, the login, account, profile and offline screens, the
+Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
+windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
+time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
+beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows the region right of the room card (`Hud.settings_region()`). No window
+covers the room card except the large map (M) (FIX.451; `tests/window_region_smoke.gd`) and a window at its large size
+(ADR 0194): a window that narrows itself (`fit_room()`, FIX.739: the account screen, the shop, Keys and aliases) is small,
+fitted beside the room card, or large, fitted to the screen and free to cover it; a drawn button left of its "×" switches
+them, small being the default in the game online, large offline and before login (`tests/window_fit_smoke.gd`). Every window's ground is
+`HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
+`HudPalette.write_theme()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
+target; the sheet's head is its tab row with the shown page's actions), its buttons `HudStyle.window_button()` and its
+foot `HudStyle.window_foot()` ([destructive] … [dismiss] [secondary] [Primary]; FEAT.234, FEAT.239,
+docs/current/ui-style.md; `tests/window_frame_smoke.gd`). Pressable controls in play are 24x24 targets at least, room
+rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
+
+## Start screen, login and characters
+
+`StartController` runs the start: phases `idle` (a test, `--profile=`, `--no-profile`), `choose`, `connecting`,
+`in`, `offline_list`, `offline`.
+
+1. `StartScreen` stands over the loading map with **Play online** and **Play offline**, each with its outcome
+   (FEAT.436; Enter and the primary are Play offline while MMapper is not there, else Play online), and inside Play
+   online whether MMapper's port answers (`MmapperProbe`); with none, a message and Try again. Only Play online connects to MMapper, which then connects
+   to MUME; while connecting it shows progress and Cancel.
+2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
+   answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
+   vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
+   transcript, history and capture; the field and its undo history are wiped. "Remember me" sends
+   `MMapper.Session.RememberLogin`; MMapper keeps the login, the client keeps nothing. Escape or "Use the terminal"
+   leaves it to the command line.
+3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
+   Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
+   profile for that character; one with none gets a profile made first.
+4. **Play offline** lists stored profiles (`OfflineScreen`); one is played in free travel, nothing sent anywhere.
+5. A disconnect after logging in brings the start window back with the reason. Until a character is in the game
+   (`game` "playing" or "void") the world is veiled and no HUD shows (`MapGate`), in every online run: a run with no
+   start window (`--no-profile`, `--profile=`) that hears MMapper's session counts as logged in. Leaving the game
+   clears the floating tells (they stay in the Log).
+6. Idle too long, MUME pulls the character into the void (`game` "void", FEAT.195): the world and the HUD stay, the
+   figure, the people and the things go, the room panel says "In the void" with "Idle too long. Any command brings
+   you back.", the status pill "in the void". It is no free travel: the next command (a step too) goes to MUME and
+   brings the character back where MMapper last placed it, until a Room.Info says otherwise; no look is sent. The
+   room panel's away card (title and one line) is the one notice for every in-game away state; a link that is down
+   has the start window's notice (`AwayWords`).
+7. Game › Log off… (also under the system buttons' "…"; `LogOffController`)
+   offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
+
+`ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
+(`data/races.json`), class, body with a turning preview, and the Discovery section; a new profile may copy groups
+from My profile or another profile. Deleting moves the folder to `.deleted/`.
+
+## Room card, thing card and examine dialog
+
+- **Room card** (`InfoBar`, [HUD v1 §4](../specs/hud-v1.md#4-room-information)): the name with symbols for the kind
+  of place, the map's room number with copy and Details icons; the description as the name's tooltip, and in the
+  flow when Settings › Interface › Room description is ticked; who is here and what lies here (`RoomList`, a row
+  each, the name in its side's colour: warm for hostile, gold for a keeper, green for the player's own); exits as
+  MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
+  verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
+  switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
+- **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines, MUME's sentence
+  and its verbs as buttons. A left click opens it out of a fight; in a fight a click only selects (a container's or a
+  corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
+  leaving, the room changing or a fight starting.
+- **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries
+  shown by the card, the details dialog and the room menu alike. A keeper's role verbs (Trade, Practise, Rent) come
+  first; Rent asks the inn's price, then becomes "Rent now" with a 0.4 s guard (`ThingCard.ARM_GUARD`). Role verbs are
+  off with the reason while trading is refused (`TradeState.refusal()`).
+  Verbs from MUME's help only (docs/references/mume-object-commands-audit.md): what changes the world for good
+  (Drag and Bury a corpse, Empty a movable container) is marked `late`, last and on a row of its own; the room menu lists
+  at most `SubjectVerbs.MENU_GETS` Gets of a looked-into container.
+- **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
+  a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
+- **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
+  name, line, condition, description, equipment (list or view-only Equipment doll), what is known from
+  `data/mobs/mobs.json`, and the figure's verbs including Consider and Give.
+- **Hover card** (`HoverCard`) and the item card (`ItemTooltip`) are the only hover texts in play.
+
+## Inventory and equipment doll
+
+`Inventory` (I, Character › Inventory, the Inventory system button) owns the window; `InventoryWindow` draws the
+Equipment doll left, the carried items and each container right, and the Room drawer (ground and people) beside
+them. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
+container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mode weapon onto both Hands is
+`wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
+whole. `InventoryOperations` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
+advance: MUME's Refusal is shown. The window sends only while this client drives, its own reads wait out a fight
+and password entry, and the letters do not walk while it is open (the keypad still does). `EquipmentDoll` is the
+player's own 3D body turned 25° with a slot per wear place and two Hands (R, L); the same module shows an examined
+figure's equipment, view only.
+
+## Smart panel and quick actions
+
+`SmartPanel` ranks the actions offered from `data/ui/smart_panel.json` (`ActionModel.ranked()`), sends at most one
+command per press through the very function the matching button calls, and fades while MUME answers. `QuickStrip`
+shows its main action and two alternatives as three cells under the minimap while Settings › Interface › Quick
+actions is ticked (off as shipped, `quick_strip` false). The panel form on the band is kept only for tests. A
+blocked press is said by `ActionNotice` above the action block.
+
+## Lower right: effects, modes and figures
+
+The effects are split by the place table ([ADR 0191](../adr/0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md)):
+the good ones (spells, boons, states of being) stand in the row under the portrait (`CharacterEffects`; a click casts
+a good spell again), the troubles in a column up the right edge over the figures (`EffectsStrip`): one a row, its
+icon at the edge and, for the important ones (the table's `word`, `MessagePlaces`), its word left of it; a new trouble
+comes in bright at the column's foot and the rows over it move up; past the room under the minimap the oldest fold
+into a "+N" at the top. The icons are the generated pictures, or a lettered mark where none exists yet; spells that
+last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
+spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
+troubles' column, and a critical moment goes to the alert beside the frame instead
+([HUD v1 §8](../specs/hud-v1.md#8-effects-and-notices)). `StatsBar` shows OB, DB, PB from the last `stat`, `info` or
+`score`, fading with age; a click sends `stat`. `ModeBadges` (bare words) sets mood, spellcasting effort and
+alertness. A click never flips a cell: it fades until MUME answers or five seconds pass. `AliasButtons` is the
+`#button` row over the figures.
+
+## Discovery mode
+
+With Discovery mode on, every map draws only what the profile's character has entered (`DiscoveryPolicy`):
+`mapped(id)` for rooms entered, `drawn(id)` adds the rooms seen ahead in first person (never saved), `exits()` hides
+secret exits not found, `space_drawn()` shows a local space once its way in is known. With it off every answer is
+the whole map; knowledge keeps growing either way.
+
+`DiscoveryController.note_visit()` keeps the evidence rules: a visit is `live` only when MMapper puts the body in the
+room a GMCP `Room.Info` named while connected; the explorer's own step by a known way is `offline`; relocations,
+searches and `_map goto` record nothing. A secret door is found when MUME shows it open in the body's room or the
+character walks through it. A door's word in a command (`$map.door.<dir>`, `$map.door`, the door row, the order row, Tab
+completion) follows the option "Door names in commands" (`door_names`): *Found doors (hints)* names a secret door once
+found, *Never: exit (no hints)* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
+
+The switch is the profile's `mode` ("explorer" for on), set in Settings › Discovery, the minimap's Map › Discovery
+mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
+`minimap` (`off`, `discovered`, `everything`), `secrets_early` (off), `signs_early` (off), `door_names` (`found`,
+`never`; found). While on, the overlay and
+geometry editors' commands stay closed. MMapper's own window and commands still show the whole map. The Zone found
+notice is shown in Discovery mode only.
+
+## Profiles and saved settings
+
+`ProfileStore` (`user://profiles/`): `index.json` (`schema`, `last`, `profiles`), per profile `profile.json` (name,
+sex, side, race, subrace, class, body, `mode`, the MUME character, what sessions reported, `prefs`, `slots`,
+`key_class`, read only by the key migration), `knowledge.json` (`ProfileKnowledge`: rooms visited with `live`/`offline`, secrets, exits used) and
+and until migrated an old `keys.json`. Files are written beside themselves and renamed; a script run never writes the real
+profiles (`touches_users_profiles()`).
+
+`user://map-loader.json` holds client settings, written by `IoQueue` on change
+(`MapExplorer.saved_settings()`, read in `restore_hud()` and `load_keys()`): `map`, `overlay`, `first_person`, the
+region sizes (`dock`, `room_width`, `log_width`, `room_height`), `palette`, `room_description`, `quick_strip`,
+`hud_panels`, `transcript_descriptions`, `log_auto`, `log_view`, `flashes`, `ground_mist`, `socials`, `collect`,
+`renderer`, `developer`, `hint_hold`, `key_preset`, `keys`, `key_actions`, `theory_mobs`. The command history is
+`user://command-history.json`, without lines typed while MUME had echo off.
+
+## Contracts
+
+1. No Camera or Windows command stands on a function key
+   (`InputBindings.NOT_ON_FUNCTION_KEYS`; `refusal()` refuses it at lay-out and `#bind`; `tests/client_bindings_smoke.gd`).
+2. No binding uses a chord a text field keeps (`InputBindings.TAKEN_WHILE_TYPING`).
+3. A key never acts twice: menus show keys in labels, not accelerators (`EdgeMenu`).
+4. Every menu entry is registered in `MenuRegistry` by its owner; the tree is `tests/menu_smoke.gd`'s `PLAYER_TREE`.
+5. The developer's keys are dead while the developer switch is off (`InputBindings.developer`, `MenuRegistry.set_developer()`).
+6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc cannot be rebound (`KeysDialog`).
+7. A pass phrase never reaches the transcript, history or capture (`LoginDialog`, `SessionController.send_login()`).
+8. A button and its key share one implementation: the key runs a command, and the command calls the control's own
+   function (`#slot N` presses the cell, `#assist` the Assist button).
+11. Every input is a binding to a command; no key table, `#do` or `add_action` (`tests/test_no_key_table.py`, ratchet 0).
+9. Discovery mode hides every trace of an unentered room (`DiscoveryPolicy`); a door's word in a command follows the
+   Discovery setting through `MapDoorWord` alone (`tests/map_doors_smoke.gd`).
+10. Nothing is sent without the player's press or the player's own `#action` (ADR 0156: an action of the player's rules
+    may send when a line matches; keeping within MUME's rules is the player's call; a shipped action only shows);
+    refusals come from MUME, not from client prediction (`Inventory`, `ActionModel` blocks only by its rules and says why).
+
+## How to verify
+
+Fast tier (`tests/tiers.txt`, run by `tools/verifier.sh` and gates): `client_bindings_smoke`,
+`key_hints_smoke`, `fight_keys_smoke`, `menu_smoke`, `settings_window_smoke`, `discovery_options_smoke`,
+`start_screen_smoke`, `login_dialog_smoke`, `remember_login_smoke`, `offline_start_smoke`, `account_profiles_smoke`,
+`account_screen_smoke`, `disconnect_start_smoke`, `log_off_smoke`, `profile_creation_smoke`, `room_card_smoke`,
+`thing_card_smoke`, `keeper_card_smoke`, `smart_panel_smoke`, `quick_strip_smoke`, `status_line_smoke`,
+`effects_strip_smoke`, `group_frames_smoke`, `unit_frame_smoke`, `hud_round3_smoke`, `hud_resize_smoke`,
+`inventory_model_smoke`, `inventory_operations_smoke`, `inventory_visual_smoke`, `inventory_actions_smoke`,
+`equipment_doll_smoke`, `client_actions_smoke`, `gag_editor_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_combos_smoke`,
+`alias_buttons_smoke`, `slot_bindings_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
+`inventory_smoke`. Run one with `tools/quick_gate.sh name_smoke`. Off-screen pictures: `tools/hud_capture.gd`,
+`tools/room_card_capture.gd`, `tools/thing_card_capture.gd`, `tools/status_line_capture.gd`,
+`tools/login_capture.gd`, `tools/quick_actions_capture.gd`.
+
+## History
+
+`git show docs-archive-d6:docs/<old>.md` for each absorbed doc: ux-design, menu-and-keys,
+controls-research, hud-layout-resize, hud-theme-proposal, room-card, start-screen-design, login-dialog,
+login-and-wizards, dialogs-handover, inventory, explorer-mode.

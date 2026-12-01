@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "A large shaggy mountain goat, side view, full body, plain background. Long rough grey-white hair, short dark backward-curving horns, chin beard, black hooves, sturdy legs. Low-poly, muted natural colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "jump",
+    "graze",
+    "attack_headbutt"
+   ],
+   "colours": [
+    "dirty off-white",
+    "ash grey",
+    "dark horn",
+    "black hoof"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.9,
+   "input": {
+    "key": "mountain goat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see a large mountain goat jumping around in the mountains, searching for something to eat. You notice that it is\ntrying to do so quietly, as if not to get noticed.",
+     "kind": "multipede",
+     "level": "4",
+     "sex": "neuter"
+    },
+    "names": [
+     "A mountain goat",
+     "a mountain goat"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "goat",
+    "room": [
+     "A mountain goat is here, jumping from cliff to cliff."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Ancient Broken Road",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "A large, shaggy mountain goat with short backward-curving horns, a beard and long rough grey-white hair. It has sure, sturdy hooves and leaps quietly from cliff to cliff, foraging.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "496bc7f6e9c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large mountain goat jumping around in the mountains",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a large goat jumping and foraging in the mountains. A farm sheep is the wrong animal."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mountain-goat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mountain goat"
+ }
+}

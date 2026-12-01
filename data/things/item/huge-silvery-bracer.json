@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very large wide cuff bracer of dull silvery metal covered in chiselled angular runes and geometric bands, with dark bronze spiral inlays. The cut lines are dark with grime. Upright, side view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dull silver",
+    "dark bronze",
+    "grey-black"
+   ],
+   "condition": "worn",
+   "culture": "unknown",
+   "doubts": [
+    "The bracer's maker and culture are not given; it may be giantish or ancient work."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "Large enough to fit a giant's wrist, this bracer's surface is heavily ornate, bearing chiselled runes, geometrical shapes and inlaid spirals of bronze. Judging from the weight and colour, the bracer could be made of silver; yet it seems far harder.",
+    "key": "huge silvery bracer",
+    "keywords": [
+     "bracer",
+     "silvery",
+     "huge",
+     "fulcam"
+    ],
+    "names": [
+     "a huge silvery bracer"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A wide, heavy cuff bracer of a hard silvery metal, sized for a giant's wrist. Its surface is covered in chiselled runes and geometric bands, with spirals of bronze inlaid among them. The silvery metal is dulled and the cut lines are dark with grime.",
+   "material": [
+    "silver",
+    "bronze"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bcd112d52aec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bearing chiselled runes, geometrical shapes and inlaid spirals of bronze",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ornate silvery bracer with chiselled runes, geometric shapes and inlaid bronze spirals, made for a giant's wrist."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-silvery-bracer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge silvery bracer"
+ }
+}

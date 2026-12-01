@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender straight one-handed sword lying flat, side view, plain background. Double-edged blade of deep matte black metal that reflects almost no light, fine engraved runes along the blade, slim black steel crossguard, black leather grip, small black pommel. Elegant simple lines, no glow.",
+   "category": "weapon",
+   "colours": [
+    "deep matte black",
+    "charcoal grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its make is not stated; the hilt shape is assumed plain."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "excellent",
+     "condition": "flawless",
+     "damage": "massive",
+     "defending": "average",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 20.4,
+    "description": "This strangely beautiful sword is completely black, greedily absorbing every\nray of light. The razor-sharp blade, covered with magical runes, is in constant\nvibration, emitting a faint humming noise.",
+    "flags": [
+     "Magic",
+     "Eff vs spirit/light/spell",
+     "Humming"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "black sword",
+    "keywords": [
+     "blacksword",
+     "sword",
+     "black",
+     "sweapon"
+    ],
+    "names": [
+     "the black sword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A one-handed straight sword, strangely beautiful, with a slender double-edged blade that is completely black. The blade is light-absorbing matte black, engraved along its length with fine runes that do not shine. The crossguard, grip and pommel are black as well, with sleek lines and little ornament. It is flawless.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9ccd1b771509",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This strangely beautiful sword is completely black",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a completely black blade covered in runes, so the stock sword needs an all-black, runed version. The humming and the light it absorbs are effects the client adds itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black sword"
+ }
+}

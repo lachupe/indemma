@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length woman's dress of fine cotton, fitted bodice, long sleeves, full skirt in soft folds, dusty blue cloth with small cream round spots all over, plain neckline, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dusty blue",
+    "faded cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the ground and the spots are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine spotted dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "spotted",
+     "fine"
+    ],
+    "names": [
+     "a fine spotted dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, ankle-length lady's dress of fine woven cotton with a fitted bodice, long sleeves and a full skirt in soft folds. The cloth is printed all over with small round spots on a muted ground. It is clean and whole, lightly used.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63c5c58bead9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine spotted dress",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a fine flawless cotton dress, and the name adds the spotted pattern. No kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-spotted-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine spotted dress"
+ }
+}

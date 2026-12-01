@@ -1,0 +1,63 @@
+{
+	"name": "mapedit-1114-thorny-cavern",
+	"who": "the user, 2026-11-13 (mapedit batch 6 of 2026-11-14)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				276,
+				-78,
+				283,
+				-68
+			]
+		},
+		{
+			"frame": "space:thorny-cavern",
+			"box": [
+				270,
+				-80,
+				290,
+				-65
+			]
+		}
+	],
+	"rooms": [],
+	"spaces": {
+		"space:thorny-cavern": {
+			"name": "Thorny Cavern",
+			"family": "cave",
+			"icon": "cave",
+			"rooms": [
+				"map:99390",
+				"map:99388"
+			],
+			"display": "instance",
+			"front": "map:5213 north",
+			"portals": {
+				"map:5213 north": {
+					"at": [
+						280.0,
+						-75.625
+					],
+					"size": [
+						0.5,
+						0.25
+					],
+					"evidence": "MAPEDIT.689 (the user, 2026-11-13, at A Dark and Muddy Culvert 99390: \"make this and room 1n instance\"): the culvert's mouth stands inside Thorny Brush 5213 against its north side (5213's way north), under the road rooms raised over it (HS.111-113). Undo: drop this line (spec mapedit-1114-thorny-cavern)"
+				},
+				"map:99384 down": {
+					"look": "none",
+					"evidence": "MAPEDIT.689 (the user, 2026-11-13, at A Dark and Muddy Culvert 99390: \"make this and room 1n instance\"): Thorny Brush 99384's hidden way down into the cavern is a side way with no model. Undo: drop this line (spec mapedit-1114-thorny-cavern)"
+				}
+			},
+			"evidence": "MAPEDIT.689 (the user, 2026-11-13, at A Dark and Muddy Culvert 99390: \"make this and room 1n instance\"): A Dark and Muddy Culvert 99390 and the room 1n of it, Thorny Cavern 99388 (the only rooms behind them), are one cave instance, entered north from Thorny Brush 5213; the stacking one storey under the road (spec mapedit-1107-d, MAPEDIT.503/504) is taken back. Undo: drop this line (spec mapedit-1114-thorny-cavern)"
+		}
+	},
+	"watch": [
+		5158,
+		5213,
+		99384,
+		99388,
+		99390
+	]
+}

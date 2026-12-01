@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A butcher's cleaver lying flat, broad flat rectangular dull iron blade, short plain brown wooden handle, heavy simple shape, no ornament, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "dull iron grey",
+    "brown wood"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "fast",
+     "weapon_class": "cleaving",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.2,
+    "description": "This heavy, broad-bladed hatchet would serve well for slaughtering animals.",
+    "flags": [
+     "Non-enchantable"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "butcher's cleaver",
+    "keywords": [
+     "cleaver",
+     "butcher",
+     "clweapon"
+    ],
+    "names": [
+     "a butcher's cleaver"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 58
+   },
+   "kit": "cleave",
+   "look": "A heavy, broad-bladed hatchet of the kind used for slaughtering animals, with a wide flat iron blade on a short wooden handle. It is plain and new.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "61dba1ce666d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heavy, broad-bladed hatchet would serve well for slaughtering animals.",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "It is a plain broad-bladed slaughtering hatchet, which the cleave kit shows well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:butcher-s-cleaver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "butcher's cleaver"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short broad single-edged sword lying flat, side view, plain background. The steel blade widens toward a curved, clipped tip, with a straight spine and a long cutting edge. A small plain iron crosspiece, a brown leather grip, and a simple round iron pommel. Plain and sturdy, no decoration.",
+   "category": "weapon",
+   "colours": [
+    "steel grey",
+    "dark iron grey",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elite bree guard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.2,
+    "description": "This single-edged blade is short and very broad, with a small crosspiece for protection. The tip of the blade is curved, so that a large portion of the blade's edge is exposed.",
+    "identify": "metal slashing weapon",
+    "key": "falchion",
+    "keywords": [
+     "falchion",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a falchion"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 234
+   },
+   "kit": "curved",
+   "look": "A short, very broad, single-edged blade that widens toward the tip, where the edge curves up to a point, leaving a long cutting edge like a cleaver. It has a small, plain iron crossguard, a leather-wrapped grip and a simple pommel. It is plain, sturdy and new.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d5a3b2f5a87b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This single-edged blade is short and very broad, with a small crosspiece for protection",
+   "shown": "at belt",
+   "size_m": [
+    0.75,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a short, very broad single-edged blade with a curved tip, unlike a slim curved sword kit. It is carried by Bree guards, so it is common Bree-land make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:falchion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "falchion"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain wooden crate of short rough pale planks, reinforced with extra wooden strips along all edges and corners, flat nailed-down plank lid with dark nail heads, no lock. Side view, plain background.",
+   "category": "container",
+   "colours": [
+    "pale tan",
+    "grey-brown",
+    "dark iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "one stone and eight pounds"
+    },
+    "description": "A simple functional unit, this crate is cheap but not flimsy. Made of a series of short wooden planks, it is made sturdy by extra wood at the edges to keep its shape when mishandled or badly treated. There is no lock on the crate, the goods simply being stored inside and the top nailed down for safekeeping.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "wooden crate",
+    "keywords": [
+     "crate",
+     "wooden"
+    ],
+    "names": [
+     "a wooden crate"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 968
+   },
+   "kit": "",
+   "look": "A plain box crate made of short wooden planks, with extra strips of wood nailed along every edge for strength. The top is a flat board panel held down with nails, and there is no lock. The wood is rough and pale, with dark nail heads.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "22e51988a769",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made sturdy by extra wood at the edges",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.4,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text describes a cheap but sturdy plank crate, reinforced at the edges, with its lid nailed shut and no lock."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-crate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden crate"
+ }
+}

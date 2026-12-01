@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of dried whole cloves, small dark brown wrinkled round buds on short stems, view from above, plain light grey background",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "reddish brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "Small, brown, wrinkled spheres, they give off a strong mint-like smell. These exotic spices could not have been grown from around here.",
+    "identify": "plant",
+    "key": "several cloves",
+    "keywords": [
+     "cloves"
+    ],
+    "names": [
+     "several cloves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A small handful of dried cloves: small, brown, wrinkled buds. They are a spice kept in a pack.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68e44f24a766",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Small, brown, wrinkled spheres",
+   "shown": "not shown",
+   "size_m": [
+    0.05,
+    0.04,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names small, brown, wrinkled spheres of exotic spice. It needs only an inventory model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:several-cloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "several cloves"
+ }
+}

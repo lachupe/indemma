@@ -1,0 +1,86 @@
+{
+ "_comment": "Props generated with Meshy for map edits the user asked for in the game (2026-10-15; Meshy approved for such models that day). 1: a hanged corpse for the gallows' noose, the gibbet's cage and the wall (MAPEDIT.18; the user at A Hangman's Gallows, 10965: \"great gallows, but can we get actual corpses?\"). Nothing in the catalogues or the packs was one: the Meshy ghoul and skeleton are rigged mobs standing, the dungeon's skeleton heap lies on the floor, the procedural `hanged` a capsule with a ball for a head. The wooden peg Meshy put on the rope's top was cut away (tools/blender/cut_above.py --above 0.88), so that the rope ends where the gallows' own rope takes it on. 2: a mound of ice (FIX.217; the user at Ice Mound, 60221: \"Whats up with the exit down?\"; its words: \"The trail comes to a sudden end at a mound of ice\"): no ice prop existed (the fishmonger's tub, the built frozen pool). Each: a picture (Meshy nano-banana, 3 credits; data/images/library.json things/props/<name>), image-to-3D meshy-t2 (15). Assigned by hand in data/props/rules.json (`hanged`, `gallows` `carries`, `ice_mound`). 3: a timber outlook for Outlook in the Plains (MAPEDIT.88, 2026-10-22; the user: \"there is a timber outpost in the 98338\"; its words: \"This crude outlook built of logs and long planks\"): a picture (Meshy nano-banana-2, 6 credits; things woodmen/buildings/crude-timber-lookout-stand) and image-to-3D meshy-t2.5 (15), 21 credits, the user's yes of 2026-10-22; data/things/building/timber-outlook.json. Assigned by hand (`timber_outlook`). 4-6 (FEAT.178, 2026-11-05, the Meshy N1 trial): the Dark Chapel's way in at The Broken Hills (4668), the portal icon `chapel` (look chapel); the roofless Dunedain watchtower of An Abandoned Watchtower (17759) and the domed cairn whose inside is Inside the Cairn (79970), stood by hand (`roofless_watchtower`, `cairn_chamber`).",
+ "kit": "mapedits-generated",
+ "culture": "general",
+ "dest": "assets/props/meshy-mapedits",
+ "piece_prefix": "mapedit_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-mapedits-generated-2026-10-15",
+  "name": "Meshy AI: props for the map edits of 2026-10-15 (a hanged corpse; a mound of ice)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: the pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-10-15",
+  "notes": [
+   "39 credits. The corpse, 18: one picture at 3 (a first prompt naming a hanged man and a noose round the neck was refused by the picture model's safety check, no credits taken; the second speaks of a limp ragged figure for a gallows prop with a rope round his collar), one image-to-3D at 15; job storage/meshy/props-night/hanged-corpse (model.glb as made, cut.glb the source installed). The mound of ice, 21: a picture with an opening and steps in its front (things/props/ice-mound-opening, 3; not used: it read as an igloo's door, and the way down keeps its own built hatch, which opens and shuts with the game's door), an edit of it with no opening, lower and lopsided (things/props/ice-mound, 3), one image-to-3D at 15; job storage/meshy/props-night/ice-mound.",
+   "21 credits (2026-10-22). The timber outlook: a picture on Meshy nano-banana-2 (6; woodmen/buildings/crude-timber-lookout-stand), image-to-3D meshy-t2.5 (15); job meshy/woodmen-buildings-crude-timber-lookout-stand (model.glb the source installed).",
+   "123 credits (2026-11-05, FEAT.178, the Meshy N1 trial; the user's request through the coordinator, budget 150). Three pictures on nano-banana-2 (6 each: things/buildings/small-dark-stone-chapel, numenorean-ruined/buildings/roofless-ruined-watchtower, numenorean-ruined/buildings/small-domed-stone-cairn); image-to-3D meshy-t2.5 for each (15 each), retextured with Meshy N1 (10 each, kept as retexture-meshy-n1.glb, not installed: softer, paler), and a meshy-7.1 control of the chapel (30). Installed: the chapel's meshy-7.1 model (job meshy/n1trial-small-dark-stone-chapel-m71), the watchtower's and the cairn's meshy-t2.5 models with Meshy 7 paint (jobs meshy/n1trial-roofless-ruined-watchtower, meshy/n1trial-small-domed-stone-cairn). The report: docs/tasks/backlog/features/FEAT.178.md, \"Meshy N1 trial\"."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Hanged_Corpse",
+   "piece": "hanged_corpse",
+   "what": "a long-dead hanged man: gaunt grey skin, ragged dark tunic and patched breeches, a hood, limp arms, head bowed, a noose round the neck and its rope rising above the head (cut flat at its top)",
+   "source_file": {"path": "props-night/hanged-corpse/cut.glb", "name": "cut.glb", "md5": "03aba2e8629b29b4418e03938650f868", "time": "2026-10-15T21:45:07Z", "bytes": 2786092},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Ice_Mound",
+   "piece": "ice_mound",
+   "what": "a long low mound of old grey-blue glacier ice, lumpy and cracked, its ridge broken into rounded peaks, dark rocks at its foot (about 1 : 0.52 : 0.34)",
+   "source_file": {"path": "props-night/ice-mound/model.glb", "name": "model.glb", "md5": "8979f02055098ff8e149a8f823b70d4c", "time": "2026-10-15T22:02:47Z", "bytes": 2838564},
+   "tris": 2500,
+   "metallic": 0
+  },
+  "3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Timber_Outlook",
+   "piece": "timber_outlook",
+   "what": "a crude open lookout stand of lashed logs: four posts with crossed braces, a gapped plank platform with a pole rail and small carved bear heads on the post tops, no roof, a log ladder up one side, bushes at its feet (about 0.84 : 0.96 : 0.73)",
+   "source_file": {"path": "woodmen-buildings-crude-timber-lookout-stand/model.glb", "name": "model.glb", "md5": "b16e1467c76ec73c505d77dd7eb913b2", "time": "2026-10-22T21:47:44Z", "bytes": 2947088},
+   "tris": 3000,
+   "metallic": 0
+  },
+  "4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Dark_Chapel",
+   "piece": "dark_chapel",
+   "what": "a small plain chapel of dark grey dressed stone: one nave under a steep dark slate roof, a squat bell-cote over the front gable, a tall iron-bound door, slit windows, heavy buttresses; severe and graceless (about 0.73 : 1 : 1)",
+   "source_file": {"path": "n1trial-small-dark-stone-chapel-m71/model.glb", "name": "model.glb", "md5": "efcb641bf1493a185019e8cd70771772", "time": "2026-11-05T10:15:27Z", "bytes": 2559300},
+   "tris": 3000,
+   "metallic": 0,
+   "weld": true,
+   "angle": 30,
+   "lift": 2.0,
+   "entrance": {
+    "looks": [
+     "chapel"
+    ],
+    "tallest": 7.0
+   }
+  },
+  "5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Roofless_Watchtower",
+   "piece": "roofless_watchtower",
+   "what": "a ruined square three-storey Dunedain watchtower of weathered grey ashlar: open to the sky, its crown broken and battlements mostly fallen, ivy climbing two walls and over the top, moss in the joints, fallen blocks at its foot, one round-arched doorless doorway, narrow empty windows; decayed, not stormed",
+   "source_file": {"path": "n1trial-ruined-tower/model.glb", "name": "model.glb", "md5": "befba9436f5745f0e74dfeee2734fef3", "time": "2026-11-05T13:04:50Z", "bytes": 3081664},
+   "tris": 4000,
+   "metallic": 0
+  },
+  "6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Cairn_Chamber",
+   "piece": "cairn_chamber",
+   "what": "a small domed chamber of pale limestone blocks laid in rings with grey-green lichen, a low doorway under a dark slab lintel, a few steps up to it; no markings (about 1.36 : 0.66 : 1.5)",
+   "source_file": {"path": "n1trial-small-domed-stone-cairn/model.glb", "name": "model.glb", "md5": "2a0c4b4864742bc67d7252ce32046136", "time": "2026-11-05T10:14:56Z", "bytes": 3011632},
+   "tris": 4000,
+   "metallic": 0
+  }
+ },
+ "assign": {}
+}

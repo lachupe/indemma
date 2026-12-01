@@ -1,0 +1,47 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rivendell-roof-span",
+ "jobs": [
+  {
+   "at": "2026-11-29",
+   "credits": 15,
+   "job": "rivendell-roofs-1129-roof-span",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a227ab-c74e-7140-b81b-93ec39441b20",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Rivendell house kit worker, on off-screen renders (storage rivendell-study/roof-models) and in-game captures (rivendell-study/pictures-roof4), 2026-11-29",
+   "bytes": 2983632,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span.glb",
+    "pack": "meshy-rivendell-roofs-2026-11-29"
+   },
+   "job": "rivendell-roofs-1129-roof-span",
+   "md5": "37bf9bf37d4008d209c4fdb5a742afd1",
+   "verdict": "accepted",
+   "when": "2026-11-29",
+   "why": "chosen by the user for Rivendell's roof kit (FEAT.407); 3052 triangles, never decimated; a piece of MapRoof.LID_KITS"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "2026-11-29-rivendell-roofs",
+   "by": "chatgpt (by hand)",
+   "id": "keep/images/elven/roof/rivendell-roof-span.png",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

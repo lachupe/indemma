@@ -1,0 +1,107 @@
+---
+id: "MAPEDIT.640"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ba0991f0501921086f750b9b29cada74"
+requested_at: "2026-11-13T20:12:58Z"
+---
+
+# MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "118148",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "118148"
+  },
+  "created_at": "2026-11-13T20:12:58Z",
+  "description": "the descritpion suggest walls of logs, i.e. quite village like house",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "ba0991f0501921086f750b9b29cada74",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          218.0,
+          -75.0
+        ],
+        "frame": "space:crude-shelter",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          219.0,
+          -75.0,
+          2.17393469810486
+        ]
+      },
+      "key": "mume:11738182",
+      "map_id": "118148",
+      "mmapper_cell": [
+        218,
+        -75,
+        -1
+      ],
+      "name": "Crude Shelter"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
+
+The Crude Shelter's way in is drawn as a house (the rules' cottage for a house icon outside the Elven lands and the Shire, timber) instead of a hut: "Recently felled logs line the inner walls". No log-shelter model exists; if the cottage does not read as a house of logs, a model is the next step (a row for docs/model-requests.md). Undo: drop the icon of space:crude-shelter from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+
+## Acceptance 2026-11-14: broken
+
+The user's words (tools/accept.py, 2026-11-14-1722.json):
+
+> From the outside it's a usual timber house.
+
+Model request: `building:shelter-leaning-logs-woodsman` (stand-in made_hut_lean_to, new model P1) in docs/model-requests.md (2026-11-15)
+## Outcome (redo) 2026-11-14 (branch mapedit/accept-redo-arch)
+
+Same change as MAPEDIT.639: the Crude Shelter 118148's way in is no timber house any more but the lean-to of trunks leaning together (variant lean_to, PortalIcon.build_lean_to()), as 118143's words say. Undo: as MAPEDIT.639. Visual acceptance: pending (the package bake).
+
+## Verification 2026-11-15: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Same as MAPEDIT.639: the outside look (lean-to vs timber house) is not in the pictures.
+
+Look at: capture the way in from 118143
+
+Pictures:
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.640/118148-play-north.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.640/118148-play-south.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.640/118148-overview.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.640/118148-close.png
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/accept-redo-arch gone (2026-12-01); back to the open pool.

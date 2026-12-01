@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A clump of thick dark writhing vines, side view, many rope-like tendrils rising and coiling from a knot of roots, rough black-brown bark skin, a few dark green leaves, tendrils raised to lash, low-poly, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_whip",
+    "writhe"
+   ],
+   "colours": [
+    "dark moss green",
+    "black-brown bark",
+    "dull olive"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key 'dark' looks like a cut-off of 'dark vines'."
+   ],
+   "fit": "new",
+   "height_m": 2.0,
+   "input": {
+    "key": "dark",
+    "names": [
+     "Some dark"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "Some dark, thick writhing vines whip all around you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A tangled mass of dark, thick, rope-like vines rising from a knot of roots. Several long tendrils lash and coil in the air, with bark-rough skin and a few dark leaves. It has no face, only whipping limbs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "53c7393db496",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Some dark, thick writhing vines whip all around you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes dark, thick writhing vines, not a person. The monk model came from a bad name match, so a new plant monster is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark"
+ }
+}

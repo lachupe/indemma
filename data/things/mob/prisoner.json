@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Captive human man, full body, neutral A-pose, plain background. Lean tired body, unkempt hair and stubble, dirty face. Torn undyed wool shirt and faded brown trousers, bare feet, iron manacles on both wrists joined by a short chain. Muted grey and brown tones, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sit",
+    "cower"
+   ],
+   "colours": [
+    "dirty undyed wool",
+    "faded brown",
+    "ash grey",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "prisoner",
+    "names": [
+     "A prisoner"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A prisoner is sitting here, looking at you with sad eyes."
+    ],
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains",
+     "the Old East Road"
+    ]
+   },
+   "look": "Today's adventurer body, stripped of its gear: a man in torn, dirty wool and linen, barefoot, with iron manacles on his wrists. He sits on the ground and looks up with sad, tired eyes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7e9756d0e4fc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A prisoner is sitting here, looking at you with sad eyes.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The man body is right for a captive man, but the adventurer's travel gear is not. He needs rags and manacles, and a sitting pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:prisoner",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "prisoner"
+ }
+}

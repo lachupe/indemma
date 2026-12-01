@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall slender elf man, long fair hair, calm smooth face, grey-green tunic, long grey hooded cloak with a small leaf brooch, soft brown leather boots, longbow in one hand, quiver on the back, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "longbow"
+   ],
+   "clips": [
+    "attack_bow",
+    "talk"
+   ],
+   "colours": [
+    "silver grey",
+    "leaf green",
+    "pale gold",
+    "soft brown leather"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "orophin",
+    "names": [
+     "Orophin"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "hand",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Orophin, Lord of the Galadhrim, stands before you."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, graceful Silvan elf lord of Lórien with long fair hair and a calm, ageless face. He wears a grey-green tunic and a grey elven cloak with a simple leaf brooch. He carries a long bow and has the sober, watchful bearing of a march-warden.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fe183283afda",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Orophin, Lord of the Galadhrim, stands before you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He was chosen by hand as the Elf model, and nothing in the text says otherwise. The room text calls him a lord of the Galadhrim."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orophin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orophin"
+ }
+}

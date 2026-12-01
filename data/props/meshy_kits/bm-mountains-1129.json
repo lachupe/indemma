@@ -1,0 +1,89 @@
+{
+	"_comment": "The three mountains of the Dwarven Halls of the Blue Mountains, carved in the great cavern Gabil Felak, each a guild's hall inside (FEAT.285; the user, 2026-11-29: \"Lets do the mountains\"; \"Go, all three as drawn\"). Pictures by the user in ChatGPT from indemma-knowledge generations/image-batches/2026-11-29-bm-mountains-chatgpt.md, image-to-3D with Meshy meshy-t2.5, textured with meshy-n1 at 12000 polys. Wired by hand: looks of the `statue` kind in data/props/rules.json and hand entries of the guild rooms in data/overlays/readings.json.",
+	"kit": "bm-mountains",
+	"culture": "dwarven",
+	"dest": "assets/props/meshy-bm-mountains",
+	"piece_prefix": "bm_mountain_",
+	"texture": 2048,
+	"class": "compound",
+	"provenance": {
+		"id": "meshy-bm-mountains-2026-11-29",
+		"name": "Meshy AI: the three carved mountains of Gabil Felak (Zirakzigil, Barazinbar, Bundushathur)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by the user in ChatGPT from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb"
+		],
+		"added": "2026-11-29",
+		"notes": [
+			"about 45 credits: three image-to-3D jobs (01a228ee-ef97, 01a228ee-efa9, 01a228ee-efbd); jobs keep/meshy/bm-mountain-<name>, pictures dwarven/landmarks/bm-mountain-<name> in the library. Reviewed off screen (front, quarter, back, top): all good; Meshy mirrored the front onto the back; Barazinbar's red is too saturated (retexture later)."
+		]
+	},
+	"assign": {},
+	"items": {
+		"1": {
+			"name": "Zirakzigil",
+			"piece": "zirakzigil",
+			"target": [
+				{
+					"hand": "the mountain Zirakzigil over its guild hall in Gabil Felak, front south",
+					"rooms": [
+						"119449",
+						"119450"
+					]
+				}
+			],
+			"what": "the mountain Zirakzigil carved in the cavern Gabil Felak, a guild's hall inside it (119449)",
+			"source_file": {
+				"path": "bm-mountain-zirakzigil/model.glb",
+				"name": "model.glb",
+				"md5": "826162c24d581e643a101c939d645804",
+				"time": "2026-11-29T20:12:00Z",
+				"bytes": 3595692
+			}
+		},
+		"2": {
+			"name": "Barazinbar",
+			"piece": "barazinbar",
+			"target": [
+				{
+					"hand": "the red mountain Barazinbar over its guild hall in Gabil Felak, front west",
+					"rooms": [
+						"72",
+						"17676"
+					]
+				}
+			],
+			"what": "the red mountain Barazinbar carved in the cavern Gabil Felak, a guild's hall inside it (72)",
+			"source_file": {
+				"path": "bm-mountain-barazinbar/model.glb",
+				"name": "model.glb",
+				"md5": "bf11b9149281c59218cebd6cddf3bf0f",
+				"time": "2026-11-29T20:12:00Z",
+				"bytes": 4301356
+			}
+		},
+		"3": {
+			"name": "Bundushathur",
+			"piece": "bundushathur",
+			"target": [
+				{
+					"hand": "the mountain Bundushathur over its guild hall in Gabil Felak, front south",
+					"rooms": [
+						"71"
+					]
+				}
+			],
+			"what": "the mountain Bundushathur carved in the cavern Gabil Felak, a guild's hall inside it (71)",
+			"source_file": {
+				"path": "bm-mountain-bundushathur/model.glb",
+				"name": "model.glb",
+				"md5": "99723b3a4f73b40ab761fab61d323c97",
+				"time": "2026-11-29T20:12:00Z",
+				"bytes": 3790940
+			}
+		}
+	}
+}

@@ -1,0 +1,196 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dirty-livingroom-11479617",
+ "space": "space:a-dirty-livingroom",
+ "bundle_hash": "cda7b444c8b8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An old stone tower on the edge of the forest, held by orcs and an olog-hai: a door in its east wall opens into a filthy living room, a kitchen lies west of it, and from the kitchen a rotten wooden stair, a round guardroom and a ladder through the ceiling lead up storey by storey to the open, low-walled top. From the top a climb west reaches the forest canopy beside the tower, and from there one climbs down to the dark forest floor against the tower's windowless west wall.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:4745612",
+   "name": "A Dirty Livingroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The door out is in the east"
+  },
+  {
+   "key": "mume:12627095",
+   "name": "In an Old Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Through a broken door in the east"
+  },
+  {
+   "key": "mume:3802559",
+   "name": "Stairway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The stonewalls are also covered with moss."
+  },
+  {
+   "key": "mume:8147337",
+   "name": "Guardroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The round room houses one small table"
+  },
+  {
+   "key": "mume:1143783",
+   "name": "Ladder",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "small hole in the ceiling of a round room"
+  },
+  {
+   "key": "mume:5672285",
+   "name": "Top of the Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "stated",
+   "quote": "the open sky looks to goes on"
+  },
+  {
+   "key": "mume:1203348",
+   "name": "Up in the Canopy",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 3,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:8168710",
+   "name": "Forest by a Dark Tower",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12627095",
+   "exit": "up",
+   "to": "mume:3802559",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a little staircase leaves up near the door"
+  },
+  {
+   "from": "mume:3802559",
+   "exit": "up",
+   "to": "mume:8147337",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steps make their way up to something"
+  },
+  {
+   "from": "mume:8147337",
+   "exit": "up",
+   "to": "mume:1143783",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "probably a place for a ladder"
+  },
+  {
+   "from": "mume:1143783",
+   "exit": "up",
+   "to": "mume:5672285",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to access the top of the tower"
+  },
+  {
+   "from": "mume:8168710",
+   "exit": "up",
+   "to": "mume:1203348",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "At the roof level the canopy"
+  },
+  {
+   "from": "mume:1203348",
+   "exit": "up",
+   "to": "mume:5672285",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "It rises just east of here"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a little staircase leaves up near the door",
+   "probably a place for a ladder",
+   "to access the top of the tower",
+   "It rises just east of here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4745612",
+   "exit": "east",
+   "to": "Outside an Old Tower",
+   "what": "a wooden door in the tower's east wall between two windows"
+  },
+  {
+   "room": "mume:8168710",
+   "exit": "north",
+   "to": "In a Forest",
+   "what": "the forest going on north along the tower"
+  },
+  {
+   "room": "mume:8168710",
+   "exit": "south",
+   "to": "A Forest Field",
+   "what": "the forest opening south into a field of old stones"
+  },
+  {
+   "room": "mume:8168710",
+   "exit": "west",
+   "to": "In a Dark Forest",
+   "what": "the dense forest going on west away from the wall"
+  }
+ ],
+ "doubts": [
+  "Forest by a Dark Tower is a forest floor flagged NO_SUNDEATH under a canopy and is written ravine only because of the flag; draw it as dense dark woods against the tower wall, not as a cleft.",
+  "Top of the Tower has terrain INDOORS but its text says no ceiling and the open sky, and it is SUNDEATH; it is drawn as an open roof with half-foot walls.",
+  "How high the canopy room lies is not given: the tower is about ten yards tall and the canopy sits near its roof level, so level 3 and a deep climb from the forest floor are estimates to check against the tower's drawn height.",
+  "The Stairway room is the stair itself between the kitchen and the guardroom; it may be better drawn as the stairwell of one storey rather than a storey of its own, which would make the tower four levels, not five.",
+  "Up in the Canopy and Forest by a Dark Tower are forest outside the tower, held in this place only by the climb from the canopy to the tower top; check that they should not belong to the surrounding forest instead.",
+  "MMapper's sheet draws the stairway, guardroom, ladder and top three cells west of the kitchen in a column, while the text stacks them inside the tower over the kitchen and living room; the drawing should keep the upper storeys over the ground floor."
+ ]
+}

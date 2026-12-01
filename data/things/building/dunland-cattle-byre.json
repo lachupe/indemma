@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A Dunlending cattle byre: a long low shelter about 9 m long, 4.5 m wide and 3.5 m tall to the ridge, walls of woven wattle hurdles and rough upright timber posts with wide gaps, one long side left half open under a deep overhanging roof held on a row of leaning timber posts, a heavy roof of dark thatch topped with strips of turf, one wide low gap for a door at the end, a rough plank trough along the open side. Weathered grey-brown, mud-splashed at the foot, no animals, no hay bales, no fence, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Dunlendings (hill-folk of Dunland: a poor, rough remnant people, kin of the Bree-men's ancestors; not Mannish-Bree, not hobbit)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); poor and rough, not Mannish-Bree",
+   "placement": "Dunland (#12998 palisaded village, rooms 13964-13969, the user 2026-11-06: \"houses are all different ... we need models for dunland too\"); FEAT.116, FEAT.200 slice 1",
+   "tool": "ChatGPT picture (the user, by hand, batch dunland 2026-11-06); Meshy image-to-3D (building 6000 goal, 8000 cap, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The words of the village mention herds and dung: a shelter for cattle makes the place read as cattle-folk."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:dunland-cattle-byre",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-dunland-cattle-byre",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f4-768e-76c4-88b9-d50421827995",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 3179320,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Dunland_Cattle_Byre.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-dunland-cattle-byre",
+   "md5": "a562174fc3ffbae2a9892598a4155097",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5966 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/dunland-cattle-byre",
+   "sha256": "29f173881637f5e36abd015ea9f33ba91987371234f214fdecd3f2b587d2da52",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

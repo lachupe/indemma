@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A section of an intact Numenorean wall with a doorway: huge close-fitted pale grey Numenorean ashlar blocks of the Dunedain of Arnor, no mortar showing, a plain stone plinth course at the foot, a slim moulded top course, sober and old, a little moss in the joints, no carving, no inscription, no statues. 4 m long, 4.5 m tall and 1.2 m thick, the ends and bottom cut flat, in the middle a plain square-headed doorway 1.6 m wide and 2.6 m tall with a heavy stone lintel and thick jambs, empty, no door leaf, a flat top with a low parapet. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Numenorean",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "docs/model-requests.md row module:numenorean-wall-door",
+   "tool": "Meshy text-to-image (nano-banana-2, 6 credits, the model maker, 2026-11-07: the user allowed it when no picture exists); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "top wanted piece of docs/model-requests.md (census 2026-11-01, importance by room counts)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:numenorean-wall-door",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 6,
+   "job": "things/module/numenorean-wall-door",
+   "model": "nano-banana-2",
+   "status": "SUCCEEDED",
+   "step": "text2image",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "p1-numenorean-wall-door",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b635-261a-77aa-b605-8f037fa9a283",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2443616,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-p1/Wall_Door.glb",
+    "pack": "meshy-p1-batch-2026-11-07"
+   },
+   "job": "p1-numenorean-wall-door",
+   "md5": "7fa3276a1e1a8441bef21f0a650425b3",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; no defects seen; never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "meshy-p1",
+   "by": "meshy text-to-image (nano-banana-2)",
+   "id": "things/module/numenorean-wall-door",
+   "sha256": "6a4b70ee7294d16a726240af45227627e16e40f0c9d69c72f873bc5dccd0972e",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

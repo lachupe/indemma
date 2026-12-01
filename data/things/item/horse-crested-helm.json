@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded steel helmet hammered from one piece, side view, plain background. It has a long ornate nose guard and shallow etched bands of interlaced knotwork over the whole bowl. A small cast silver horse rears on its hind legs on top of the crown. Grey steel, dull silver, dark etched lines, matte finish.",
+   "category": "helm",
+   "colours": [
+    "grey steel",
+    "dull silver",
+    "dark bronze-brown in the etching"
+   ],
+   "condition": "new",
+   "culture": "rohirrim",
+   "doubts": [
+    "The size of the horse crest is not given; it is kept small so the helm stays readable."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "eight pounds"
+    },
+    "description": "This expertly crafted helm was forged from a solid piece of metal, curled and hammered and into a formidable design. An ornate nose guard extends from the rim of the helmet. Etched across the entire helm are decorative accents symbolic of Rohan. From atop the helm a mighty silver Rohir steed rises up, as if rearing for battle.",
+    "identify": "metal plate mail armour",
+    "key": "horse-crested helm",
+    "keywords": [
+     "helm",
+     "horse-crested",
+     "metal",
+     "helmet"
+    ],
+    "names": [
+     "a horse-crested helm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 368
+   },
+   "kit": "",
+   "look": "A rounded steel helm raised from a single hammered piece, with an ornate nose guard hanging from the rim. Shallow etched bands of interlaced horse-and-knot ornament cover the whole bowl. On the crown stands a small silver horse rearing on its hind legs. It is new and sharp-edged, with no dents.",
+   "material": [
+    "steel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6de1179129b6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "From atop the helm a mighty silver Rohir steed rises up, as if rearing for battle.",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.24,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text names a one-piece helm with a nose guard, etched Rohan motifs and a rearing silver steed on top, which is a crest no stock kit has. There is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:horse-crested-helm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "horse-crested helm"
+ }
+}

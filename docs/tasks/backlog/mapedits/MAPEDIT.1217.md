@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1217"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9e5208500a4f88bad41954d0c7521b97"
+requested_at: "2026-11-25T23:29:55Z"
+---
+
+# MAPEDIT.1217 — one column here has no proper texture
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "109774",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "109774"
+  },
+  "created_at": "2026-11-25T23:29:55Z",
+  "description": "one column here has no proper texture",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "9e5208500a4f88bad41954d0c7521b97",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          354,
+          -13
+        ],
+        "frame": "space:the-trollshaws",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -4
+      },
+      "display": {
+        "frame": "space:the-trollshaws",
+        "position": [
+          354,
+          -13,
+          -4
+        ]
+      },
+      "key": "mume:109219",
+      "map_id": "109774",
+      "mmapper_cell": [
+        359,
+        -9,
+        0
+      ],
+      "name": "Hewn Halls"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T23:30:01.076Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

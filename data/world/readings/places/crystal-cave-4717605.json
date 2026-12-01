@@ -1,0 +1,67 @@
+{
+ "prompt": "pr-1",
+ "place": "crystal-cave-4717605",
+ "space": "space:crystal-cave",
+ "bundle_hash": "c90ecbe21a98",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden cave behind a crystalline boulder on the east flank of a secluded valley: a first chamber with crystal walls, bones and remains of wild creatures, which goes on deeper below ground. Down from it lies a small, hot and humid bear den littered with rocks, where brown bears sleep and a faint breeze comes from the crystal-walled cave above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2461214",
+   "name": "Crystal Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of this cave are crystalline"
+  },
+  {
+   "key": "mume:11905685",
+   "name": "Bear Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This small cave is littered with rocks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11905685",
+   "exit": "up",
+   "to": "mume:2461214",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The cave continues deeper below ground level."
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "The cave continues deeper below ground level.",
+   "below ground level, is high and the air",
+   "coming from above where the cave walls",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2461214",
+   "exit": "west",
+   "to": "Secluded Valley",
+   "what": "a hidden door behind a crystalline boulder among the large boulders on the valley's east flank"
+  }
+ ],
+ "doubts": [
+  "Whether the way down from the Crystal Cave is a sloping passage (drawn side by side) or a hole straight down (drawn stacked) is not said; 'continues deeper' and a breeze 'from above' fit either, and I wrote along.",
+  "The side on which the Bear Cave lies is given only by MMapper's sheet (one cell south of the Crystal Cave); no text names it.",
+  "The depth of the drop to the Bear Cave is not given; I wrote one storey.",
+  "Neither room says whether the cave is natural; the crystal walls, rocks and boulders suggest a natural cave, but a second look could check the area's other caves."
+ ]
+}

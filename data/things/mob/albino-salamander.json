@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "implied",
+   "brief": "A small pale cave salamander, side view, full body on a plain background. Long, low, smooth damp body, four short splayed legs with small toes, thick tapering tail, blunt rounded head with small dull pale eyes. Skin pinkish white with no markings or spots. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "crawl"
+   ],
+   "colours": [
+    "pale pinkish white",
+    "bone white",
+    "faint flesh pink"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.06,
+   "input": {
+    "key": "albino salamander",
+    "names": [
+     "An albino salamander"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "reptile",
+    "room": [
+     "An albino salamander is here, perched on some rocks."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "Goblin-town",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A small cave salamander with a long, low, soft-skinned body, four short splayed legs and a thick tapering tail. Its smooth, damp skin is pale pinkish-white with no markings, and its blunt head has small, dull, pale eyes. It clings flat to wet rock and moves slowly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "16d41e95b8f7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An albino salamander is here, perched on some rocks.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says albino salamander, and the room has it perched on rocks. Today's Frog model has the wrong body: a salamander is long, tailed and low, so a new beast is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:albino-salamander",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "albino salamander"
+ }
+}

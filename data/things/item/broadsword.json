@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight wide flat double-edged sword in plain grey steel, a long straight crossguard, a grip wrapped in dark brown leather, a small round ball pommel, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown leather"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "chief guard of bree (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.1,
+    "description": "This massive flat-bladed weapon has a long protective cross guard. The handle is wrapped with leather; a one-inch ball is set at the end to counterbalance the blade.",
+    "identify": "metal slashing weapon",
+    "key": "broadsword",
+    "keywords": [
+     "broadsword",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a broadsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 190
+   },
+   "kit": "sword",
+   "look": "A straight, flat, wide double-edged blade. It has a long straight crossguard and a leather-wrapped grip, ending in a small round ball pommel. The work is plain and sturdy, the arm of a town guard.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7ce7b3be251b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long protective cross guard",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.22,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "A plain broadsword carried by Bree's chief guard is well shown by the stock sword kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broadsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broadsword"
+ }
+}

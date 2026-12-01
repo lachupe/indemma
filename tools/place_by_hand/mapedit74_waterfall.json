@@ -1,0 +1,127 @@
+{
+	"name": "mapedit74-waterfall",
+	"who": "the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				450,
+				-56,
+				462,
+				-49
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8467",
+			"frame": "",
+			"at": [
+				457.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8466, 8467 and 8464 can take their place in the world. Right north of 8278\"): Bottom of the Waterfall in the world, west of Perilous Path 8466 as in MMapper, one north of 8278's row (8278 stands at 458,-54 since MAPEDIT.75); the cell was empty (the Waterfall Path instance's Portal footprint). Undo: drop this line"
+		},
+		{
+			"room": "map:8466",
+			"frame": "",
+			"at": [
+				458.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8466, 8467 and 8464 can take their place in the world. Right north of 8278\"): Perilous Path in the world directly north of the Crossing of the Paths 8278 (458,-54); the cell was empty (the Waterfall Path instance's Portal footprint). Undo: drop this line"
+		},
+		{
+			"room": "map:8464",
+			"frame": "",
+			"at": [
+				459.0,
+				-53.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8466, 8467 and 8464 can take their place in the world. Right north of 8278\"): On the Side of a Mountain in the world, east of Perilous Path 8466 as in MMapper; the Smelly Cave's instance (111100, \"should stay its own instance. its a cave\") keeps its Portal on its east side. Undo: drop this line"
+		},
+		{
+			"room": "map:8463",
+			"frame": "",
+			"at": [
+				458.0,
+				-52.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8463 probably too. May be squeezed in, may full size. May be keep it as an instance.\"): A Deep Valley in the world at full size, directly north of Perilous Path 8466 as in MMapper; the cell was empty (between 8466 and Shady Place at 458,-51), so no squeeze. Undo: drop this line"
+		},
+		{
+			"room": "map:8469",
+			"frame": "",
+			"at": [
+				457.0,
+				-52.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8469 and 8470 probably can also be added to the world, right in proper spots. Preferably with a waterfall below\"): Above a Waterfall in the world directly north of Bottom of the Waterfall 8467, its way up (8467 up 8469) across their side, the water falling south from it into 8467 (readings.json waterfall, RV.1 across the side); MMapper's 455,-53 is two cells from 8467, where the way could not meet. Undo: drop this line"
+		},
+		{
+			"room": "map:8470",
+			"frame": "",
+			"at": [
+				456.0,
+				-52.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8469 and 8470 probably can also be added to the world, right in proper spots\"; 2026-10-19: \"has to be exactly one west of 8469\"): A Sparkling Spring in the world exactly one west of Above a Waterfall 8469. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:the-waterfall-path": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"It's okay, but it seems there is more space to the north now\"): the Waterfall Path instance of MAPEDIT.52 C and MAPEDIT.55 L9 turned down: 8466, 8464, 8467, 8463, 8469 and 8470 stand in the world north of 8278, Tunnel through a Mountain 8471 and Under the Waterfall 8468 are instances of their own. Undo: drop this entry (the MAPEDIT.52 instance comes back)"
+		},
+		"space:under-the-waterfall": {
+			"name": "Under the Waterfall",
+			"rooms": [
+				"map:8468"
+			],
+			"display": "instance",
+			"kind": "cave",
+			"origin": "hand",
+			"front": "map:8469 down",
+			"portals": {
+				"map:8469 down": {
+					"look": "none",
+					"at": [
+						457.0,
+						-52.4
+					],
+					"size": [
+						0.3,
+						0.3
+					]
+				}
+			},
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry"
+		},
+		"space:tunnel-through-a-mountain": {
+			"name": "Tunnel through a Mountain",
+			"rooms": [
+				"map:8471"
+			],
+			"display": "instance",
+			"kind": "cave",
+			"origin": "hand",
+			"front": "map:8470 south",
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8471 may be an instance.\"): Tunnel through a Mountain 8471 an instance, its Portal on A Sparkling Spring 8470's south side; its way south leads out to Trail through the Mountains 8274. Undo: drop this entry"
+		}
+	},
+	"watch": [
+		8278,
+		8468,
+		8471,
+		8274,
+		111100,
+		8487
+	]
+}

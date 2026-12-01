@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose plain grey wool hood, roomy at the neck, with two cloth ties at the lower back edge for fastening it to a cloak, plainly stitched. Shown alone, side view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "grey",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The colour of the cloth is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven tailor (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "plain hood",
+    "keywords": [
+     "hood",
+     "plain"
+    ],
+    "names": [
+     "a plain hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose cloth hood with ties at the back edge for fastening it to a shirt, jerkin or cloak. It is cut roomy at the neck so the head can turn freely. The stitching is competent and the hood is in fair shape.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "def9a4ef3753",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it ties to a shirt, jerkin or cloak and does not restrict the neck. It is carried by an elven tailor."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain hood"
+ }
+}

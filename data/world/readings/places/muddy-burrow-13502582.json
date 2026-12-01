@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "muddy-burrow-13502582",
+ "space": "space:muddy-burrow-2",
+ "bundle_hash": "9008f0db25c7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The buried remains of an ancient stone tunnel under a wooded river peninsula, reached through a hidden mud door down from the soft ground of Riverside Woods. A beast has clawed a muddy burrow through the caved-in end; north of it the old masonry stands as a narrow, crumbling stone passage that bends west into a tall, toppled passageway, caved in beyond, where lizards lurk among bones and a sleeping burrow.",
+ "kind": "ruined tunnel",
+ "rooms": [
+  {
+   "key": "mume:14289897",
+   "name": "Muddy Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "have dug this muddy"
+  },
+  {
+   "key": "mume:5850658",
+   "name": "Narrow Stone Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this narrow passageway is roughly rectangular"
+  },
+  {
+   "key": "mume:2725676",
+   "name": "Toppled Passageway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "assembled from grey stone blocks which"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "gives way to an intact stone passageway",
+   "The tunnel bends away to the east",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14289897",
+   "exit": "up",
+   "to": "Riverside Woods",
+   "what": "a hidden mud door up through the soft turf of the wooded peninsula"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; all three were read as under earth from the walls of black earth, stone blocks and roots, and the Muddy Burrow's own word 'pit' should not make it open above.",
+  "How deep the hidden mud door climbs from the Muddy Burrow to Riverside Woods is not given; the woods' 'hollows beneath the grassy turf' suggest it lies shallow.",
+  "The Muddy Burrow is dug earth through a ruined stone tunnel while the other two rooms are laid stone; the drawing should show masonry in the north and west rooms and a raw earthen burrow at the way in.",
+  "The found layer joins this place to the world by an exit 14 cells long; check that the burrow is drawn under Riverside Woods and not where MMapper's sheet puts it."
+ ]
+}

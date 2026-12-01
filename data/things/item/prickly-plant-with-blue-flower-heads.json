@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A cut globe thistle plant standing upright, tall pale almost white stems, several perfectly round spiky steel-blue flower heads, jagged prickly grey-green leaves covered in fine cobweb-like hairs, plain background, side view, soft natural light.",
+   "category": "other",
+   "colours": [
+    "steel blue",
+    "whitish grey",
+    "grey-green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The weight of a few ounces suggests a cut sprig rather than the full three-foot plant."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The bright, steely blue of this three foot high plant's neat flower heads is particularly striking combined with the almost white stems. Each flower is an almost perfect globe-shape, and very prickly. The leaves are grey-green and covered in cobwebby hairs.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "prickly plant with blue flower heads",
+    "keywords": [
+     "plant",
+     "thistle",
+     "thistles"
+    ],
+    "names": [
+     "a prickly plant with blue flower heads"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A cut globe-thistle plant with tall, almost white stems topped by round, spiky, steel-blue flower heads. The leaves are grey-green, prickly and covered in fine cobwebby hairs. The plant is fresh and upright.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "774a1c63c158",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Each flower is an almost perfect globe-shape, and very prickly",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a three-foot plant with globe-shaped, prickly steel-blue heads, white stems and grey-green hairy leaves, which is a globe thistle."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:prickly-plant-with-blue-flower-heads",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "prickly plant with blue flower heads"
+ }
+}

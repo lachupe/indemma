@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A rough bed of a poor hill-folk hut: a low platform of split logs on four squat stump legs, 2 m long, 1 m wide and 0.4 m tall, covered with a straw pallet and two dull brown and grey animal hides, one rolled sheepskin as a pillow. Crude and worn. No carving, no blankets of bright colour, no canopy. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place (see brief)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "insides of Dunlending huts",
+   "tool": "ChatGPT picture (the user, by hand, batch next 2026-11-07); Meshy image-to-3D (prop 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "insides of Dunlending huts"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hut-sleeping-bed-furs",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-hut-sleeping-bed-furs",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ff-0351-7331-9ace-9333b6d8e0d3",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2293380,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Hut_Sleeping_Bed_Furs.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-hut-sleeping-bed-furs",
+   "md5": "ba9315a26d5b209e93ca4f3ebba4da56",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 3039 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/hut-sleeping-bed-furs",
+   "sha256": "adc5c1fdad8889e60d74daf875e5b396e5ec59f0001619e355f9cc5949d3dbad",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

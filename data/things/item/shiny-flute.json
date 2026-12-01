@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple straight flute lying flat, side view, plain background. Long plain dull silver metal tube, a small blowing hole near one end and a row of six round finger holes along its length. No keys, no decoration, slight tarnish.",
+   "category": "instrument",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A long silver tube with several holes cut along its length.",
+    "key": "shiny flute",
+    "keywords": [
+     "flute",
+     "instrument",
+     "shiny"
+    ],
+    "names": [
+     "a shiny flute"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, straight silver tube with a row of several finger holes cut along it. It has no keys or ornament. The silver is slightly tarnished.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f550c4377b1f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long silver tube with several holes cut along its length",
+   "shown": "at belt",
+   "size_m": [
+    0.6,
+    0.025,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long silver tube with holes cut along it, a plain flute. No kit covers an instrument."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shiny-flute",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shiny flute"
+ }
+}

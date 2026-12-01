@@ -1,0 +1,596 @@
+{
+	"name": "noc-mapedit35",
+	"who": "MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\"",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				436.0,
+				-80.0,
+				472.0,
+				-40.0
+			]
+		},
+		{
+			"frame": "space:inside-the-mountain",
+			"box": [
+				436.0,
+				-80.0,
+				472.0,
+				-40.0
+			]
+		},
+		{
+			"frame": "space:dark-cave-2",
+			"box": [
+				436.0,
+				-80.0,
+				472.0,
+				-40.0
+			]
+		}
+	],
+	"spaces": {
+		"space:inside-the-hut": {
+			"evidence": "MAPEDIT.35 C: the Hut (Inside the Hut 17788 and its rooms 17787, 17789, 17790) a miniature in the one cell directly west of End of the Path 8344 (the valley's In a Valley 8288 now stands west of the Animal Pen 8343), instead of the six cells its rooms took, which tore 8333 and 8334 from their southern rooms",
+			"front": "map:8344 west",
+			"portals": {
+				"map:8344 west": {
+					"at": [
+						461.0,
+						-57.0
+					],
+					"size": [
+						0.875,
+						0.875
+					]
+				}
+			}
+		},
+		"space:lost-in-a-blizzard": {
+			"display": "instance",
+			"evidence": "MAPEDIT.19 C: Lost in a Blizzard (entered north from Mountains 8640) a portal on the one cell north of 8640: with At the Top 116257 moved east of Dangerous Climb, the cells it left would make the rules draw it a two-cell miniature there (the bake worker's note of 2026-10-16)",
+			"front": "map:8640 north",
+			"portals": {
+				"map:8640 north": {
+					"at": [
+						444.0,
+						-48.0
+					],
+					"size": [
+						0.875,
+						0.875
+					]
+				}
+			}
+		}
+	},
+	"rooms": [
+		{
+			"room": "map:8264",
+			"frame": "",
+			"at": [
+				445.0,
+				-50.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dangerous Climb",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8287",
+			"frame": "",
+			"at": [
+				460.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8288",
+			"frame": "",
+			"at": [
+				461.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8289",
+			"frame": "",
+			"at": [
+				462.0,
+				-58.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Narrow Gap (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8290",
+			"frame": "",
+			"at": [
+				463.0,
+				-57.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steep Path (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")",
+			"size": [
+				1.0,
+				3.0
+			]
+		},
+		{
+			"room": "map:8307",
+			"frame": "",
+			"at": [
+				461.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8308",
+			"frame": "",
+			"at": [
+				461.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8309",
+			"frame": "",
+			"at": [
+				461.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8310",
+			"frame": "",
+			"at": [
+				460.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8311",
+			"frame": "",
+			"at": [
+				460.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8312",
+			"frame": "",
+			"at": [
+				460.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8313",
+			"frame": "",
+			"at": [
+				457.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8314",
+			"frame": "",
+			"at": [
+				456.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8315",
+			"frame": "",
+			"at": [
+				458.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8316",
+			"frame": "",
+			"at": [
+				457.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8317",
+			"frame": "",
+			"at": [
+				456.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8318",
+			"frame": "",
+			"at": [
+				455.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8319",
+			"frame": "",
+			"at": [
+				456.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8320",
+			"frame": "",
+			"at": [
+				457.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8321",
+			"frame": "",
+			"at": [
+				458.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8322",
+			"frame": "",
+			"at": [
+				459.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8323",
+			"frame": "",
+			"at": [
+				459.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): A Very High Peak (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8324",
+			"frame": "space:dark-cave-2",
+			"at": [
+				457.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Cave Entrance (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8325",
+			"frame": "space:dark-cave-2",
+			"at": [
+				457.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Back of the Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8326",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8327",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8328",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Smelly Corner (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8329",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8330",
+			"frame": "",
+			"at": [
+				455.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8331",
+			"frame": "",
+			"at": [
+				456.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8332",
+			"frame": "",
+			"at": [
+				457.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8339",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8340",
+			"frame": "space:dark-cave-2",
+			"at": [
+				456.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8341",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-64.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8342",
+			"frame": "space:dark-cave-2",
+			"at": [
+				455.0,
+				-65.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rocky Island (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")"
+		},
+		{
+			"room": "map:8343",
+			"frame": "",
+			"at": [
+				462.0,
+				-56.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Animal Pen",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:8559",
+			"frame": "",
+			"at": [
+				457.25,
+				-47.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): A Mountainside",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:8560",
+			"frame": "",
+			"at": [
+				456.75,
+				-47.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Snowy Peak of the Mountain",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:8764",
+			"frame": "",
+			"at": [
+				453.0,
+				-56.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully"
+		},
+		{
+			"room": "map:8765",
+			"frame": "",
+			"at": [
+				453.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully"
+		},
+		{
+			"room": "map:8766",
+			"frame": "",
+			"at": [
+				454.0,
+				-57.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully"
+		},
+		{
+			"room": "map:8771",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				453.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Inside the Mountain"
+		},
+		{
+			"room": "map:8772",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				453.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Behind the Boulder"
+		},
+		{
+			"room": "map:8773",
+			"frame": "space:inside-the-mountain",
+			"at": [
+				453.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Inside the Mountain"
+		},
+		{
+			"room": "map:8774",
+			"frame": "",
+			"at": [
+				454.0,
+				-59.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rockfall"
+		},
+		{
+			"room": "map:8775",
+			"frame": "",
+			"at": [
+				454.0,
+				-58.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully"
+		},
+		{
+			"room": "map:116255",
+			"frame": "",
+			"at": [
+				445.0,
+				-51.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dangerous Climb",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:116256",
+			"frame": "",
+			"at": [
+				446.0,
+				-51.25,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dangerous Climb",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:116257",
+			"frame": "",
+			"at": [
+				446.0,
+				-50.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): At the Top",
+			"size": [
+				1.0,
+				0.5
+			]
+		}
+	]
+}

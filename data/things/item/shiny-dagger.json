@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small slender dagger lying flat, side view, plain background. Narrow double-edged pale steel blade with a faint warm yellow tint. Short straight guard, smooth grip and round pommel all of dull gold-coloured metal. Simple, light, unmarked.",
+   "category": "weapon",
+   "colours": [
+    "pale steel",
+    "dull gold",
+    "faint yellow"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "half a pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "This light dagger has a blade that shines with a soft yellow light, its handle is made of beautiful golden coloured metal.",
+    "flags": [
+     "Pre-enchanted (10 OB, 1 damage)"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "shiny dagger",
+    "keywords": [
+     "dagger",
+     "blade",
+     "shiny",
+     "pweapon"
+    ],
+    "names": [
+     "a shiny dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 30
+   },
+   "kit": "dagger",
+   "look": "A light, slender dagger with a narrow double-edged blade. The handle, guard and pommel are of golden-coloured metal, plain and smooth. The blade is bright steel; its glow is left to the client.",
+   "material": [
+    "steel",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8cb86cf2289f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its handle is made of beautiful golden coloured metal",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.05,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives a light dagger with a golden-coloured metal handle, which sets it apart from the stock dagger. The soft yellow light is not modelled, as effects are the client's."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shiny-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shiny dagger"
+ }
+}

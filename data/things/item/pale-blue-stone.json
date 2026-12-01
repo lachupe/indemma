@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth rounded palm-sized pebble of pale blue translucent stone, slightly flattened oval shape, plain surface without carving, plain background, side view",
+   "category": "other",
+   "colours": [
+    "pale blue",
+    "soft grey-blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "A pale blue stone that fits nicely in the palm of your hand. Upon closer examination, it seems to have an inner light, pale and only very faintly glowing. While you hold it, you can feel a strange sensation, as if it draws upon the forces of nature somehow.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral",
+     "Nosell",
+     "Gives some HP/Mana/MP if used"
+    ],
+    "identify": "object",
+    "key": "pale blue stone",
+    "keywords": [
+     "stone",
+     "pale",
+     "blue",
+     "bluestone"
+    ],
+    "names": [
+     "a pale blue stone"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A smooth, rounded, palm-sized stone of pale blue, slightly translucent. It is plain, with no setting or carving. Its faint inner light is left to the client and not modelled.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "194ce631e059",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fits nicely in the palm of your hand",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.05,
+    0.035
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a pale blue stone that fits the palm. The glow is a magic effect, so it is left out of the model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pale-blue-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pale blue stone"
+ }
+}

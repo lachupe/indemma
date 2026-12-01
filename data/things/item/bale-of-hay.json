@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rectangular block of dried hay tied with two bands of brown twine, side view, plain background. Pale yellow and dull green-gold stalks, ragged loose strands at the edges.",
+   "category": "other",
+   "colours": [
+    "straw yellow",
+    "dull green-gold",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The weight of 1452 units (about 14 kg) suits a bale, but whether it should be carried visibly is unclear."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and five pounds"
+    },
+    "description": "A large bundle of ripe hay, harvested and tied up into a practical bale. Spanning about two times two feet and about a foot high, the dried bale is a considerable mass of food for livestock, ready to be stored for harsher times.",
+    "key": "bale of hay",
+    "keywords": [
+     "bale",
+     "hay"
+    ],
+    "names": [
+     "a bale of hay"
+    ],
+    "now": {},
+    "weight": 1452
+   },
+   "kit": "",
+   "look": "A rectangular bale of dried hay tied with two twine bands. Loose stalks stick out at the edges and ends.",
+   "material": [
+    "hay",
+    "twine"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ebe35777104",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Spanning about two times two feet and about a foot high",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives it as a tied bale about two by two feet and a foot high. It is too bulky to show on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bale-of-hay",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bale of hay"
+ }
+}

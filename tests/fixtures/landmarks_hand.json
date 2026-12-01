@@ -1,0 +1,11 @@
+{"schema": 1,
+ "landmarks": [
+  {"id": "LM.alpha", "name": "Alpha", "tier": 1, "kind": "hill", "status": "draft", "rooms": ["10", "11"],
+   "facts": [{"kind": "summit", "at": {"room": "10"}, "radius": 5, "by": 4.0}, {"kind": "label", "at": {"room": "10"}}],
+   "reason": "fixture", "author": "test", "made": "2026-10-29"},
+  {"id": "LM.beta", "name": "Beta", "tier": 2, "kind": "river", "status": "draft", "rooms": ["20"],
+   "facts": [{"kind": "future_kind"}, {"kind": "label", "at": {"cell": [5, -6]}}],
+   "reason": "fixture", "author": "test", "made": "2026-10-29"},
+  {"id": "LM.gamma", "name": "Gamma", "tier": 3, "kind": "ruin", "status": "draft", "rooms": [],
+   "facts": [{"kind": "above", "rooms": ["1", "2"], "by": 2.0}],
+   "reason": "fixture", "author": "test", "made": "2026-10-29"}]}

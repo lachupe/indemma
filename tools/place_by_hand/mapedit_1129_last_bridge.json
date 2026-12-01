@@ -1,0 +1,57 @@
+{
+ "name": "mapedit-1129-last-bridge",
+ "who": "laptop map-edit batch, 2026-11-29 (the user, 2026-11-25: MAPEDIT.1171 and 1183 at the Last Bridge Fortress)",
+ "rooms": [
+  {
+   "room": "map:5588",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.0,
+    -70.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25, at the Ruined Tower 5588: \"i think there is no need to make this room this huge. Make it normal sized\"): the Ruined Tower from two cells by two (MAPEDIT.16, 2026-10-15) to one cell, the south-east quarter it held (320,-70), so its way east still meets the Tower Stairwell (5587, \"To the east a stone staircase begins to spiral\") and its hidden bronze door north meets the Old Courtyard (5581), which reaches down to it (the next line). Undo: drop this line"
+  },
+  {
+   "room": "map:5581",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.0,
+    -68.5,
+    0
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25: \"Make it normal sized\", of the Ruined Tower 5588): the Old Courtyard 5581 (\"Before you stands the last remaining guard tower ... a bronze door\") two cells deep, down to the tower made one cell, as its neighbour Old Courtyard 5584 already reaches the Tower Stairwell (MAPEDIT.16); its ways north (5582) and east (5584) keep meeting. Undo: drop this line"
+  },
+  {
+   "room": "map:103155",
+   "frame": "space:the-last-bridge-fortress",
+   "fields": {
+    "no_exits": {
+     "down": "MAPEDIT.1183, the user 2026-11-25: \"there is no exit down, override\""
+    }
+   },
+   "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1183 (the user, 2026-11-25, at The Guardroom 103155: \"there is no exit down, override\"): the map lists a way down to an UNMAPPED room (NO_MATCH), drawn as a hole marked NOT MAPPED in the guardroom floor; the room's words name only the broken door east and the iron door west; the hand takes the way out (no_exits, as MAPEDIT.888 at East of the Bridge). Undo: drop this line"
+  }
+ ],
+ "watch": [
+  5588,
+  5587,
+  5581,
+  5580,
+  5584,
+  5599,
+  5630,
+  5631,
+  5632,
+  103155,
+  103161
+ ]
+}

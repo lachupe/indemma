@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "stated",
+   "brief": "A large hairy black spider, side view, full body, plain background. Round black abdomen, eight thick legs covered in dark brown bristles, small fangs. A grey-white silk-wrapped bundle held under the hind legs. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [
+    "silk-wrapped prey bundle"
+   ],
+   "clips": [
+    "attack_bite",
+    "work"
+   ],
+   "colours": [
+    "sooty black",
+    "dull brown bristles",
+    "silk white-grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Her size is not given, so she may be larger than a common spider."
+   ],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "line:a hairy black spider wraps up a silken package with her hind legs",
+    "names": [],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "spider",
+    "room": [
+     "A hairy black spider wraps up a silken package with her hind legs."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A hairy black spider with a round abdomen and eight thick, bristled legs. She has a silk-wrapped bundle under her hind legs. She is a plain forest spider, not one of the great spiders.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "94c0af85d6c9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hairy black spider wraps up a silken package with her hind legs.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes a hairy black spider wrapping silk. Today the client draws a deer, which is wrong, so a new crawler model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-hairy-black-spider-wraps-up-a-silken-package-with-her-hind-legs",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a hairy black spider wraps up a silken package with her hind legs"
+ }
+}

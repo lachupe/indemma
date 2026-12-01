@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender crown, a narrow band of pale silver metal about 20 cm across, a single line of small flowing letters engraved all around the band, plain smooth edges, no points, no gems. Three-quarter view, upright, plain light grey background.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "soft grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The silvery crown is crafted by a strong shining metal, strong enough\nto withstand terrible blows, yet flexible enough to fit any head.\nCircling the length of the silver band there are inscribed elven runes\nthat glow faintly, translating to 'the Guardian'.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Nosummon",
+     "+Spell defense"
+    ],
+    "identify": "silver armour",
+    "key": "silvery crown",
+    "keywords": [
+     "crown",
+     "silver"
+    ],
+    "names": [
+     "a silvery crown"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A slender band of shining silvery metal that circles the head. A line of fine engraved runes runs around its whole length, cut into the metal and not lit. It is plain, light and flawless.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d1dd6db577c1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Circling the length of the silver band there are inscribed elven runes",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a flexible silver band inscribed with elven runes. The glow of the runes is left to the client, so they are modelled as engraving only."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-crown",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery crown"
+ }
+}

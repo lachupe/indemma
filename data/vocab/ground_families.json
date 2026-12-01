@@ -1,0 +1,290 @@
+{
+	"about": "The words that sort the readers' own ground-cover and particle kinds (data/overlays/readings_ground.json) into the families src/runtime/world/place_cover.gd and src/runtime/world/place_particles.gd draw (ARCH.26: the tool maps to a closed vocabulary, the client reads kinds). tools/readings_ground.py reads this table and writes each entry's `family`; nothing reads it at run time. A family's words match at the start of a word of the kind (so \"mossy\" is moss, \"washed\" is not ash); the first word of a kind that names a family decides, and of two families at the same word the longer match, then the earlier family. A kind with a word of `not` is no family (a wall, a mark, the weather). After changing a list, run the tool again.",
+	"ground_cover": {
+		"words": {
+			"snow": [
+				"snow"
+			],
+			"frost": [
+				"frost",
+				"ice",
+				"rime",
+				"dew",
+				"salt",
+				"permafrost",
+				"crusty"
+			],
+			"puddle": [
+				"puddle",
+				"water",
+				"pool",
+				"ice-cold",
+				"liquid",
+				"fluid",
+				"wet"
+			],
+			"mud": [
+				"mud",
+				"muck",
+				"mire",
+				"silt",
+				"sediment",
+				"murk",
+				"humus",
+				"brownish",
+				"soft"
+			],
+			"slime": [
+				"slime",
+				"ooze",
+				"goo",
+				"sap",
+				"grease",
+				"wax",
+				"sticky",
+				"oozing"
+			],
+			"ash": [
+				"ash",
+				"soot",
+				"scorch",
+				"charred",
+				"burnt",
+				"burned",
+				"cinder"
+			],
+			"earth": [
+				"earth",
+				"soil",
+				"dirt",
+				"bare",
+				"crack",
+				"clay",
+				"topsoil",
+				"ground",
+				"parched",
+				"drought",
+				"baked",
+				"churned",
+				"turned",
+				"dug",
+				"fissure",
+				"mud-flat",
+				"grazed",
+				"eroded",
+				"withered",
+				"dry"
+			],
+			"dust": [
+				"dust",
+				"sand",
+				"chalk",
+				"flour",
+				"sawdust",
+				"grit",
+				"pollen"
+			],
+			"blood": [
+				"blood",
+				"gore",
+				"stain",
+				"flesh"
+			],
+			"moss": [
+				"moss",
+				"lichen",
+				"algae",
+				"fung",
+				"moss-covered",
+				"mossy"
+			],
+			"filth": [
+				"guano",
+				"dung",
+				"dropping",
+				"manure",
+				"filth",
+				"refuse",
+				"rubbish",
+				"trash",
+				"garbage",
+				"litter",
+				"faeces",
+				"waste",
+				"rot",
+				"rotting",
+				"rotted",
+				"compost"
+			],
+			"leaves": [
+				"leaves",
+				"leaf",
+				"needle",
+				"pine",
+				"pinecone",
+				"cone",
+				"blossom",
+				"bloom",
+				"flower",
+				"petal",
+				"berr",
+				"foliage",
+				"thorn",
+				"bark",
+				"yew",
+				"conifer",
+				"remnants"
+			],
+			"stones": [
+				"stone",
+				"pebble",
+				"rock",
+				"rubble",
+				"scree",
+				"gravel",
+				"boulder",
+				"debris",
+				"shard",
+				"fragment",
+				"chunk",
+				"tailing",
+				"shell",
+				"metal",
+				"rusted",
+				"weapon",
+				"tools",
+				"glass"
+			],
+			"bones": [
+				"bone",
+				"skull",
+				"carcass",
+				"corpse",
+				"bodies",
+				"hide",
+				"fur",
+				"remains"
+			],
+			"twigs": [
+				"twig",
+				"branch",
+				"stick",
+				"driftwood",
+				"timber",
+				"log",
+				"wood",
+				"splinter",
+				"shaving",
+				"brush",
+				"limb",
+				"straw",
+				"hay",
+				"reed",
+				"seaweed",
+				"kelp"
+			],
+			"grass": [
+				"grass",
+				"vegetation",
+				"vine",
+				"weed",
+				"plants"
+			]
+		},
+		"not": [
+			"wall",
+			"walls",
+			"cage",
+			"trunk",
+			"trunks",
+			"surrounding",
+			"rockfaces",
+			"footprint",
+			"footprints",
+			"track",
+			"tracks",
+			"rut",
+			"ruts",
+			"trail",
+			"termites",
+			"hole",
+			"holes",
+			"pit",
+			"pits",
+			"scratches",
+			"gouges",
+			"scrapes",
+			"scars",
+			"claw",
+			"furrow",
+			"furrows",
+			"cobweb",
+			"cobwebs",
+			"web",
+			"webbing",
+			"spiderwebs",
+			"silk",
+			"marks",
+			"streaks",
+			"patterns",
+			"books",
+			"mats",
+			"fluff",
+			"line"
+		]
+	},
+	"particles": {
+		"words": {
+			"drips": [
+				"drip",
+				"drop",
+				"trickl"
+			],
+			"spray": [
+				"spray",
+				"splash"
+			],
+			"leaves": [
+				"leaves",
+				"leaf",
+				"flower",
+				"blossom",
+				"petal",
+				"seed",
+				"feather"
+			],
+			"embers": [
+				"ember",
+				"spark",
+				"cinder"
+			],
+			"motes": [
+				"pollen",
+				"spore",
+				"dust",
+				"glitter",
+				"glint",
+				"firefl",
+				"flour",
+				"mote"
+			],
+			"snow": [
+				"snow",
+				"snowflake"
+			],
+			"ash": [
+				"ash"
+			]
+		},
+		"not": [
+			"rain",
+			"smoke",
+			"bubbles",
+			"beams",
+			"aura",
+			"rocks",
+			"stirred",
+			"dew"
+		]
+	}
+}

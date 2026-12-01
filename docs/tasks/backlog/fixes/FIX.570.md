@@ -1,0 +1,39 @@
+---
+id: "FIX.570"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.570 — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring
+## Goal and scope
+
+The user, 2026-11-20, at The Redhorn Pass 15257 (Misty Mountains), picture
+`keep/finds/user-pictures/2026-11-20-redhorn-pass-15257.webp`: "This is really broken. This walls on the wand,
+smaaaaaall rocks to the north and nothing else."
+
+The words: "The trail twists east and south hugging the mountain side ... at the top of the would-be treeline; a few
+haggard firs dot the view ... naught of vegetation but low shrubs and harsh grass." Exits [north] (a door named
+`looserocks`), east, south. Panel: "Drawn: snow deep ground · haggard firs · low shrubs and harsh grass · heap north:
+loose fallen rocks rock".
+
+Seen: (1) tall dark flat slabs stuck on the cliff face above the trail ("walls on the wand"): wall or door-frame pieces
+hung on rock, not rock; (2) the north exit's loose-rocks heap is a few small stones, while a `looserocks` door closing a
+mountain pass should be a big rockfall the trail is blocked by; (3) the pale low-poly boulder rings again (FIX.568);
+(4) no haggard firs to speak of: one green low-poly blob.
+
+## Acceptance
+
+- No wall or frame pieces on a rock face: a closed side over a cliff is the cliff.
+- A `looserocks`/rockfall door is a heap that fills the way (wide, knee-to-head high), in the rock's colour.
+- The pass reads as its words: trail, shrubs and harsh grass, a few haggard firs, snow.
+- Check the class: other rooms with dark slabs on cliffs, other rockfall doors.
+
+## Handoff / resume
+
+Updated: 2026-11-20 02:20 CET
+Commit: none
+Next action: a worker after FIX.569 (with or after FIX.568: the boulders share the cause)

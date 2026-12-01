@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin chain necklace of small round metal links laid flat, plain background. A small hook clasp at one end and a teardrop-shaped pendant at the other, with an empty gem setting in the pendant. Dull silver metal, plain and sturdy, no gem.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is assumed from the matching plain ring."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Over a hundred small rings have been linked together form a chained necklace with a small hook clasp on one side, and a pendant on the other end. On examining the chain further, it appears to be quite sturdy despite its rather diminuitive size. The pendant is shaped like a teardrop and has room for a gem to be mounted.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "plain pendant",
+    "keywords": [
+     "pendant",
+     "plain"
+    ],
+    "names": [
+     "a plain pendant"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A fine chain of more than a hundred small linked rings, with a small hook clasp at one end. A teardrop-shaped pendant hangs from it, with an empty setting where a gem could be mounted. It is small but sturdy, and its metal is plain.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b3c66ea20ebf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pendant is shaped like a teardrop and has room for a gem to be mounted.",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes a linked chain, a hook clasp and a teardrop pendant with an empty gem setting. It is a twin to the silversmith's plain ring."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain pendant"
+ }
+}

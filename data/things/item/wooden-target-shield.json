@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round shield, front view, upright on a plain background. Solid disc fully covered in dark brown leather, the leather folded over the rim. Seven large domed dull brass studs, one in the centre and six in a ring around it. Plain, no paint.",
+   "category": "shield",
+   "colours": [
+    "dark brown leather",
+    "dull brass",
+    "black-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The layout of the seven studs is not given; one central and six around is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "mean brigand (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "five pounds"
+    },
+    "description": "This is a small, round shield made of solid wood. It is fully covered with leather and decorated with seven large studs of brass which hold it together.",
+    "identify": "buckler",
+    "key": "wooden target shield",
+    "keywords": [
+     "shield",
+     "target",
+     "wooden",
+     "buckler"
+    ],
+    "names": [
+     "a wooden target shield"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 217
+   },
+   "kit": "shield",
+   "look": "A small round target of solid wood, fully covered in leather stretched over the face and turned over the rim. Seven large domed brass studs hold it together, one at the centre and six spaced around it. It is new and tight-skinned.",
+   "material": [
+    "wood",
+    "leather",
+    "brass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "adc3ec689265",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small, round shield made of solid wood. It is fully covered with leather and decorated with seven large studs of brass",
+   "shown": "in hand",
+   "size_m": [
+    0.42,
+    0.42,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "Its small size, leather facing and seven brass studs set it apart from the 0.7 m stock shield, so it needs a new model sized as a buckler."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-target-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden target shield"
+ }
+}

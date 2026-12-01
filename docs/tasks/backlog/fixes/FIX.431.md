@@ -1,0 +1,35 @@
+---
+id: "FIX.431"
+kind: "fix"
+status: "open"
+priority: "P3"
+area: "props/murals"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
+## Goal and scope
+
+At 5532 and 5533 there are too many murals; the words say only a few, barely visible. FEAT.221 ground (props decided from the room's words belong in the bake's records).
+
+## Acceptance
+
+- The count of murals follows the words' (a few, faint), as a rule of the bake's prop record.
+
+## Validation
+
+props bake rule test; a picture.
+
+## Decisions and evidence
+
+From the user's in-game look, 2026-11-09 late (storage-notes/coordinator/USER-LOOK-2026-11-09.md).
+
+## Handoff / resume
+
+Updated: 2026-11-09 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: with FEAT.221
+Blockers / unverified: none

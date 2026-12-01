@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "rather ragtag"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A thin shifty man, unshaven, lank brown hair, battered felt hat, patched cloak of mismatched faded brown and grey wool, stained leather jerkin, worn boots, pedlar's pack of oddments on his back, holding out a small trinket, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "pedlar's pack",
+    "trinket"
+   ],
+   "clips": [
+    "talk",
+    "gesture"
+   ],
+   "colours": [
+    "faded brown",
+    "dirty mustard",
+    "patched grey",
+    "stained leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "No zone is given, so his culture is assumed to be plain Bree-land folk."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "rather ragtag",
+    "names": [
+     "A rather ragtag"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "A rather ragtag, dubious-looking man is standing here, trying to sell his wares."
+    ]
+   },
+   "look": "A thin, shifty man of middle years with an unshaven face and lank brown hair under a battered hat. He wears a patched cloak of mismatched faded wool over a stained jerkin, and a pedlar's pack of oddments hangs on his back. He holds out a trinket to sell. Use the Hunter body with the bow removed and the colours faded and patched.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "13ba0375a68b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A rather ragtag, dubious-looking man is standing here, trying to sell his wares.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line makes him a dubious man hawking wares, so the Hunter townsman body works with a pedlar's pack and shabbier colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rather-ragtag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a rather ragtag, dubious-looking man is standing here, trying to sell his wares"
+ }
+}

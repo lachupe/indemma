@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender male figure with loose fair hair and a calm face, plain grey linen shirt, faded slate blue trousers, sage green silk sash, heavy brown leather shoes, holding a long wooden fishing rod with a line, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "fishing rod"
+   ],
+   "clips": [
+    "sit",
+    "fish"
+   ],
+   "colours": [
+    "dove grey",
+    "faded slate blue",
+    "sage green",
+    "dark leather"
+   ],
+   "culture": "falathrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven fisher",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elf looks fully content with his life. He is happy sitting here all day trying to catch some fish with his fishing\nrod. Whatever fish he has left after his own meals, he sells to the local fish market.",
+     "gear": [
+      "a fishing rod (held)",
+      "a fishing rod (held)",
+      "a grey shirt (worn on body)",
+      "a blue pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a green silken sash (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "an elven fisher"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "Use the pack elf body: a contented elf of the Havens with a calm face and loose fair hair. He wears a grey shirt, faded blue trousers, a green silk sash and heavy shoes, and holds a long fishing rod. He sits much of the day by the water.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "27a6829e03a7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sitting here all day trying to catch some fish",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched elf body fits; the text and gear give the grey shirt, blue pants, green sash and fishing rod, and say he sits all day fishing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-fisher",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven fisher"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A very tall well-built elf man with thick long golden hair, a sharp nose and grey eyes, wearing a muted blue shirt, grey trousers, soft brown leather boots and a long brown wool cloak, holding a carved oak staff in both hands. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "average",
+   "carries": [
+    "carved oak staff"
+   ],
+   "clips": [
+    "attack_staff",
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "muted blue",
+    "grey",
+    "earth brown",
+    "pale gold",
+    "oak brown"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "His 'Sent' alignment hints at one of the elves returned from the West, so his rank may call for finer cloth."
+   ],
+   "fit": "variant",
+   "height_m": 2.1,
+   "input": {
+    "key": "lairesur",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A well-built, seven foot tall elf stands before you. Thick, long, golden hair covers his head. His most distinguishing\nfeatures are a remarkably sharp nose and two piercing grey eyes. His actions convey serene nobility, yet his deft,\neffortless motions hint that he is well versed in the ways of war. His eyes seem to see through any attempt at pretense\n- centuries of experience have rendered him nearly immune to deception.",
+     "gear": [
+      "a carved oak staff (wielded two-handed)",
+      "a blue shirt (worn on body)",
+      "a brown cloak (worn about body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "Lairesur"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": []
+   },
+   "look": "A very tall, well-built elf with thick long golden hair, a remarkably sharp nose and piercing grey eyes. He wears a blue shirt, grey trousers, soft leather boots and a long brown cloak, and carries a carved oak staff in both hands. Use the elf body scaled up to about seven feet and recoloured, with the bow replaced by the staff. He moves with serene nobility and a warrior's ease.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "144693b80eb4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A well-built, seven foot tall elf stands before you. Thick, long, golden hair covers his head.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and gear give the figure plainly: a seven-foot golden-haired elf with an oak staff in a blue shirt and brown cloak. Today's Blacksmith is wrong, but the pack elf body fits once scaled and recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lairesur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lairesur"
+ }
+}

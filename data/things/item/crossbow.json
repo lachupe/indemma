@@ -1,0 +1,128 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large heavy crossbow, thick dark hardwood bow lashed to a heavy dark wooden stock with thick brown leather straps, iron winding crank at the rear end, iron release lever underneath, taut string, plain and sturdy, top view, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "brown leather",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "excellent",
+     "damage": "massive",
+     "speed": "slow",
+     "weight_words": "ten pounds"
+    },
+    "description": "This large bow is fashioned of ironwood, being very sturdy in its construction. The bow is bound, and supported by thick straps of leather to the large crosspiece of ironwood. A crank is fashioned to the end of the bow, enabling the user to pull the bow back to a loading position. Bolts are launched by the release lever on the underside of the bow. Such a weapon is designed to deliver its missile to a target with great amounts of force. It is currently not loaded.",
+    "identify": "missile weapon",
+    "key": "crossbow",
+    "keywords": [
+     "crossbow",
+     "bow",
+     "fweapon"
+    ],
+    "names": [
+     "a crossbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 437
+   },
+   "kit": "crossbow",
+   "look": "A large, sturdy crossbow with a thick ironwood bow bound to a heavy ironwood stock by thick leather straps. A winding crank sits at the end of the stock, and a release lever is under it. It is plain and solid with no ornament.",
+   "material": [
+    "wood",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "24de56f34d67",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bound, and supported by thick straps of leather to the large crosspiece of ironwood",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.75,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain large ironwood crossbow with leather bindings, a crank and a release lever, which the stock crossbow kit shows well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crossbow",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-crossbow",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6a62-74b3-a128-9963b7d27030",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2829556,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Crossbow.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-crossbow",
+   "md5": "52062a950f802620937df42ba475c292",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/crossbow",
+   "model": "nano-banana",
+   "sha256": "768dfaa54dce1a7fea79feea110f22413f2a98eb8b3dc94937c4a783066695b6",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: crossbow, a wooden crossbow, seen from above at an angle. About 0.85 m long. This large bow is fashioned of ironwood, being very sturdy in its construction. The bow is bound, and supported by thick straps of leather to the large crosspiece of ironwood.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: crossbow, a wooden crossbow, seen from above at an angle. About 0.85 m long. This large bow is fashioned of ironwood, being very sturdy in its construction. The bow is bound, and supported by thick straps of leather to the large crosspiece of ironwood. A crank is fashioned to the end of the bow, enabling the user to pull the bow back to a loading position. Bolts are launched by the release lever on the underside of the bow. Such a weapon is designed to deliver its missile to a target with great amounts of force. Only this one weapon in the picture, no scabbard.",
+   "quote": "This large bow is fashioned of ironwood, being very sturdy in its construction. The bow is bound, and supported by thick straps of leather to the large crosspiece of ironwood. A crank is fashioned to the end of the bow, enabling the user to pull the bow back to a loading position. Bolts are launched by the release lever on the underside of the bow. Such a weapon is designed to deliver its missile to a target with great amounts of force.",
+   "source": "MumeDB item 683, Examine (https://mumedb.org/item/a+crossbow/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crossbow"
+ }
+}

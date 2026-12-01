@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall strong man with pointed ears, friendly face, full body, neutral A-pose, plain background. Moss green hood and shirt, a long grey wool cloak, off-white trousers, black leather belt, soft brown leather boots. A plain worn steel longsword in the right hand. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "moss green",
+    "cloak grey",
+    "off-white wool",
+    "black leather",
+    "worn steel"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the elves' guard",
+    "key": "elven guard",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A tall, strong elf who looks like a competent fighter. He smiles and bids you good day.",
+     "gear": [
+      "a longsword (wielded)",
+      "a green hood (worn on head)",
+      "a green shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a white pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "14",
+     "sex": "male"
+    },
+    "names": [
+     "An elven guard",
+     "An elven Guard",
+     "an elven guard"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven guard is standing here at his post.",
+     "An elven guard is wandering here, keeping the peace."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A tall, strong elf with the easy bearing of a seasoned fighter and a friendly face. He wears a green hood, a green shirt under a grey cloak, white trousers, a black leather belt and soft leather boots. He carries a longsword. The Ice_Elf body fits, recoloured from icy tones to green and grey, with the sword added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "50d33d2d5ef3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall, strong elf who looks like a competent fighter.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him a competent fighter, and his gear gives the green hood, grey cloak and longsword. The Ice_Elf colours must give way to green and grey."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elven-guard-model",
+   "sha256": "f9ab7f96e050a83aaca4aee96c8e67dbd1cf9b6bd0f2b4104b2c22914c0c8879",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven guard"
+ }
+}

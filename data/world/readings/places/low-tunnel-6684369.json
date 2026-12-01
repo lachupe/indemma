@@ -1,0 +1,80 @@
+{
+ "prompt": "pr-1",
+ "place": "low-tunnel-6684369",
+ "space": "space:low-tunnel",
+ "bundle_hash": "5d2be539376c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small water-worn sandstone cave under a grassy ledge: a hidden wooden hatch beside a ruined wagon leads down into a low tunnel that bends west, tightens into a stale, dark winding passage, and turns south to a natural junction of three passages. From the junction a moist alcove dips gently south and a shallow alcove opens west, both dead ends littered with fungus.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4346274",
+   "name": "Low Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "shaped by a\nriver's patient hand"
+  },
+  {
+   "key": "mume:280998",
+   "name": "Winding Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "No natural light nor vegetation"
+  },
+  {
+   "key": "mume:16065796",
+   "name": "Tunnel Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "where three passages meet"
+  },
+  {
+   "key": "mume:6896260",
+   "name": "Moist Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Moisture clings to the sandstone walls"
+  },
+  {
+   "key": "mume:13124340",
+   "name": "Shallow Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A slight widening in the tunnel"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The winding path descends slightly",
+   "The tunnel twists into a gentle curve"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4346274",
+   "exit": "up",
+   "to": "Ruined Wagon below a Ledge",
+   "what": "a hidden wooden hatch up into the grassland by the wrecked wagon"
+  }
+ ],
+ "doubts": [
+  "The way up from the Low Tunnel is a hidden wooden door to the grassland with no height given; whether it is a short hatch or a longer shaft should be checked.",
+  "The Moist Alcove 'descends slightly' south of the junction; I kept it on the same level as a step, and the drawing may lower it a little.",
+  "No room has a sun or light flag; I put all five under rock from their own words and the TUNNEL terrain.",
+  "The door at the entrance is wood though the cave is natural; whether its mouth is framed by hands should be checked."
+ ]
+}

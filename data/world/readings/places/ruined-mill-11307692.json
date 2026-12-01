@@ -1,0 +1,103 @@
+{
+ "prompt": "pr-1",
+ "place": "ruined-mill-11307692",
+ "space": "space:ruined-mill",
+ "bundle_hash": "118cb334423c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned stone water mill by a dry stream. One walks in from the fields to the west into its dusty entrance floor, climbs stairs to the open top of the mill with a view over the valley, or goes down stairs to a damp basement where a campfire burns, which opens east onto the dry streambed; behind a hidden door north of the basement, branches against the mill's walls shelter a bears' den.",
+ "kind": "mill",
+ "rooms": [
+  {
+   "key": "mume:3446795",
+   "name": "Ruined Mill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The entrance to this old water mill"
+  },
+  {
+   "key": "mume:3391712",
+   "name": "Top of the Ruined Mill",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the surrounding land can be seen in all"
+  },
+  {
+   "key": "mume:9754090",
+   "name": "Mill Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The basement of the old water mill"
+  },
+  {
+   "key": "mume:12221276",
+   "name": "Inside the Den",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Mill Basement"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3446795",
+   "exit": "up",
+   "to": "mume:3391712",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A flight of stairs heads back down"
+  },
+  {
+   "from": "mume:9754090",
+   "exit": "up",
+   "to": "mume:3446795",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Stairs lead up and down."
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Stairs lead up and down.",
+   "From the top of the old water mill",
+   "The basement of the old water mill",
+   "A flight of stairs heads back down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3446795",
+   "exit": "west",
+   "to": "By an Old Mill",
+   "what": "the mill's entrance from the fields"
+  },
+  {
+   "room": "mume:9754090",
+   "exit": "east",
+   "to": "Dry Streambed",
+   "what": "an opening of the basement onto the dry streambed, where the water once came in"
+  }
+ ],
+ "doubts": [
+  "The basement is a cellar under the mill: the drawing should keep it under the house, yet it opens east at ground level onto the Dry Streambed, so the streambed should lie about a storey below the fields west of the mill; check that the ground falls that way.",
+  "The den's text gives no overhead; it is drawn as a roofed corner of the basement storey behind the hidden north door (NO_SUNDEATH, INDOORS), but its 'branches' might mean a lean-to against the outside wall; a second look should decide whether it is under the mill or beside it.",
+  "The entrance floor is NO_SUNDEATH and INDOORS, while the room outside says the roof has partly collapsed and a swallow flies high above the ground inside; draw it roofed, perhaps with a broken roof that lets no sun reach the floor.",
+  "The top of the mill is SUNDEATH with terrain ROAD; the text says only 'the top of the old water mill', so whether it is a flat roof, a broken upper floor or the top of the walls is open.",
+  "MMapper's sheet draws all four rooms on level 0 side by side; the stairs make them three storeys, which the layout must stack."
+ ]
+}

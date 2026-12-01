@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old rectangular wooden chest with a flat hinged lid, side view, weathered grey cracked plank boards with split ends and small gaps, solid old joinery at the corners, dark pitted iron hinges and a plain iron hasp, matte surfaces, plain light grey background.",
+   "category": "container",
+   "colours": [
+    "weathered grey",
+    "dark brown",
+    "rust black"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The iron hinges and hasp are not mentioned and are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three stone and thirteen pounds"
+    },
+    "description": "Once, long ago, it may have been a stout and sturdy chest. However, as the years have passed the wood has been bitten by frost and dried by wind, and it seems to be only barely holding on to itself. However, the ancient craftsmanship proves stronger than expected.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "rickety wooden chest",
+    "keywords": [
+     "chest",
+     "wooden"
+    ],
+    "names": [
+     "a rickety wooden chest"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 2420
+   },
+   "kit": "",
+   "look": "An old rectangular chest of plank wood with a flat hinged lid. The boards are grey and cracked from frost and wind, with split ends and gaps between the planks, yet the old joinery still holds firm. It has dark, pitted iron hinges and a simple hasp.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "551a48c6893a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the wood has been bitten by frost and dried by wind",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.5,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text gives a once-stout chest whose wood is bitten by frost and dried by wind, though its ancient craftsmanship still holds. It is too heavy to carry and is not shown on a figure. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rickety-wooden-chest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rickety wooden chest"
+ }
+}

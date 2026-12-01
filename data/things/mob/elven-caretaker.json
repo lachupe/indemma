@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "Male elf in neutral A-pose, full body, plain background. Long dark hair, calm face. Simple grey-green knee-length tunic, grey trousers, soft brown boots, light grey cloak. No weapons. Low-poly style.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "gesture"
+   ],
+   "colours": [
+    "silver grey",
+    "moss green",
+    "soft brown leather"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven caretaker",
+    "names": [
+     "An elven caretaker"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven caretaker is standing here, offering his guests a rest."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A courteous male elf of Lórien in a simple grey-green tunic and grey trousers, with a soft cloak and long dark hair. He stands welcoming and attentive. Recolour the Fire_Elf body in sober grey and green and remove any fiery tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9e2d638c135d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "offering his guests a rest",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His only text is that he offers guests a rest, so he gets the plain Galadhrim look on today's elf body, recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-caretaker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven caretaker"
+ }
+}

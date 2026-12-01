@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "hollow-10215668",
+ "space": "space:hollow-3",
+ "bundle_hash": "d5fab3331260",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A huge old tree standing in flat land, entered from the north through a hidden door in its trunk. Inside is one smooth, carved hollow where termites run about; a door in its floor leads down to the dark lair of a giant termite, dug deep underground under the tree and strewn with its victims' remains.",
+ "kind": "hollow tree",
+ "rooms": [
+  {
+   "key": "mume:8673328",
+   "name": "Hollow",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the tree is totally hollow from the inside"
+  },
+  {
+   "key": "mume:7378707",
+   "name": "Lair of the Termite",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Deep underground, this lair looks like"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7378707",
+   "exit": "up",
+   "to": "mume:8673328",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "some noise appears to be coming from below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "some noise appears to be coming from below",
+   "Deep underground, this lair looks like",
+   "The bottom of the tree"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8673328",
+   "exit": "north",
+   "to": "Flat Land",
+   "what": "a hidden door in the trunk of the great tree"
+  }
+ ],
+ "doubts": [
+  "The Hollow is the inside of a living tree, neither a hand-built roof nor rock: drawn as indoors with hewn wooden walls, but a second look should decide whether the client wants a tree-hollow treatment instead.",
+  "The lair says both 'Deep underground' and 'Inside this tree the walls are made of wood': under_rock was chosen for the earth round it, and the drawing should keep it directly under the tree, among its roots, like a cellar.",
+  "How deep the lair lies below the hollow is not given beyond 'Deep underground'; the way up was written as a storey, it may be deeper.",
+  "Neither room says where in the floor the door down is, nor whether it is a hole, a crack or a trapdoor; MMapper draws the lair to the south-east, which is only the sheet's choice."
+ ]
+}

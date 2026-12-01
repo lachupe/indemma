@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round open fruit tart, thin golden brown pastry shell with crimped edge, filled to the top with sliced apple pieces in amber glaze, side view at a slight angle, plain background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pale amber",
+    "light brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This delicate pastry shell is filled to the top with a mixture of cut apples and other juicy ingredients.",
+    "identify": "food",
+    "key": "apple tart",
+    "keywords": [
+     "tart",
+     "apple",
+     "pastry"
+    ],
+    "names": [
+     "an apple tart"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small round tart with a thin golden-brown pastry shell and a crimped rim. It is filled to the top with cut apple pieces glazed in their juice.",
+   "material": [
+    "pastry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7ae2391978cb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "delicate pastry shell is filled to the top with a mixture of cut apples",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a pastry shell filled to the top with cut apples. As food it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:apple-tart",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "apple tart"
+ }
+}

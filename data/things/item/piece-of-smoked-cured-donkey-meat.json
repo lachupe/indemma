@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular lean slab of smoked salted red meat, dark brown dry crust with fine cracks, very little fat, faint white salt dusting, cut face showing deep red-brown grain, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "deep red-brown",
+    "salt-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured donkey meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "donkey-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured donkey meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A lean, dense slab of red meat with a dark brown smoked crust. The surface is dry and slightly cracked from salting, with little fat. It is an irregular chunk cut from a larger joint.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0d039293600b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.17,
+    0.1,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark smoked, dry salted surface; donkey is lean dark meat, so it is shown as a dense slab. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-donkey-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured donkey meat"
+ }
+}

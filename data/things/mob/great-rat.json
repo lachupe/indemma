@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "A huge rat the size of a small dog, side view, full body, plain background. Mangy dark brown-grey fur, bright black eyes, long whiskered snout, sharp yellowed front teeth, long bare pinkish-grey tail, hunched back. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "dark brown-grey",
+    "dirty yellow",
+    "pinkish grey",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.45,
+   "input": {
+    "key": "great rat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Bright black eyes shine out from behind a whiskered snout, but this is no cute creature, judging by the sharp, yellowed\nteeth, and its breath, which smells distinctly of rotting flesh.",
+     "kind": "multipede",
+     "level": "5",
+     "sex": "neuter"
+    },
+    "names": [
+     "A great rat",
+     "a great rat"
+    ],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "A huge, hungry-looking rat is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The pack rat model scaled up to the size of a small dog. Its fur is dark brown-grey and mangy, with bright black eyes, a long whiskered snout and sharp yellowed front teeth. The tail is long, bare and pinkish-grey. It moves hunched and hungry.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "baf7e903e546",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "whiskered snout, but this is no cute creature",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Rat model fits the body. Only its size and the yellowed teeth the text names need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-rat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great rat"
+ }
+}

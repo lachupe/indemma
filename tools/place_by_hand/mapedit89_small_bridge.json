@@ -1,0 +1,42 @@
+{
+	"name": "mapedit89-small-bridge",
+	"who": "the user, 2026-10-23/24",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				50.0,
+				-80.0,
+				72.0,
+				-64.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:17694",
+			"frame": "",
+			"at": [
+				69.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.89 (the user, 2026-10-23: \"that strangely looking square which does not fit into the picture. Thats the room beneath a small bridge, yes\"; 2026-10-24: \"just move that specific room in that specific place, hand edit\"): Beneath a Small Bridge 17694 (\"Directly above you some logs have been tied together forming a crude bridge\") stands in the cell of On a Small Bridge 5919802 (69,-76), under its deck at the river's level, its way south (FLOW) to Joining of Two Streams 1198 (69,-77) one step (it jumped from MMapper's (57,-68)); its way north stays the Flooded Tunnel's Portal. Undo: drop this line and the rejection of space:beneath-a-small-bridge (tools/place_by_hand/mapedit89_small_bridge.json)"
+		}
+	],
+	"spaces": {
+		"space:beneath-a-small-bridge": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.89 (the user, 2026-10-24): the rule's one-room place for Beneath a Small Bridge 17694 (the raised square beside the bridge) turned down; the room stands under the bridge 5919802 by hand. Undo: drop this entry (tools/place_by_hand/mapedit89_small_bridge.json)"
+		}
+	},
+	"watch": [
+		17694,
+		17693,
+		1198,
+		1197,
+		1199,
+		1200
+	]
+}

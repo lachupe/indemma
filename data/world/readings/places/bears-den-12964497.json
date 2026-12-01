@@ -1,0 +1,36 @@
+{
+ "prompt": "pr-1",
+ "place": "bears-den-12964497",
+ "space": "space:bears-den",
+ "bundle_hash": "9a96111eece8",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A single narrow natural cavern running deep into the rock, a bears' den littered with carcasses. A black bear sleeps here; the only way in is a door-like gap north to a valley bend.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:16056418",
+   "name": "Bears' Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "goes straight and deep into the rock"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": []
+ },
+ "openings": [
+  {
+   "room": "mume:16056418",
+   "exit": "north",
+   "to": "Valley Bend between Steep Slopes",
+   "what": "a cave mouth in the foot of the valley wall, closed by moved rocks"
+  }
+ ],
+ "doubts": []
+}

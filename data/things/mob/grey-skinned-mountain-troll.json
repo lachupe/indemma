@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A huge troll in A-pose, full body, plain background. Stony grey skin, hunched shoulders, long heavy arms, thick legs, dull brutish face with heavy brow, crude brown hide loincloth. Low-poly, muted grey tones.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam"
+   ],
+   "colours": [
+    "stone grey",
+    "dark slate",
+    "dirty hide brown",
+    "moss grey"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 3.5,
+   "input": {
+    "key": "grey-skinned mountain troll",
+    "names": [
+     "A grey-skinned mountain troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "notable noc-mountain-troll",
+     "model": "standout7/troll/Stone_Troll.fbx"
+    },
+    "race": "troll",
+    "room": [
+     "A grey-skinned mountain troll stands here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Redhorn Pass",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "A huge mountain troll with a stony grey hide, a hunched back and long heavy arms. Its face is dull and brutish under a heavy brow. It wears only a crude hide loincloth. It stands slow and massive.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8a492adf2d68",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey-skinned mountain troll stands here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "It has a hand-made notable look on the Stone_Troll model, which already matches 'grey-skinned' and the mountain kind."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-skinned-mountain-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey-skinned mountain troll"
+ }
+}

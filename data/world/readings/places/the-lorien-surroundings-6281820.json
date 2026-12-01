@@ -1,0 +1,210 @@
+{
+ "prompt": "pr-1",
+ "place": "the-lorien-surroundings-6281820",
+ "space": "space:the-lorien-surroundings",
+ "bundle_hash": "f473a0106f95",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A gaping tunnel in a cliff ledge (or a narrow crack from a mountain path above) leads into dark natural tunnels under the mountain that open on a vast dark cavern. From the cavern a hole in the floor drops to damp, slimy dug tunnels running south and west to a crawlway and a gargantuan troll cavern strewn with bones, while a steep winding passage with crude stairs climbs east and then almost vertically up a shaft to a hole that comes out on a towering summit under the sky, with a shattered ridge just below it to the east.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2052927",
+   "name": "Inside the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a tunnel which runs underneath the mountain"
+  },
+  {
+   "key": "mume:8585493",
+   "name": "Inside the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a tunnel which runs underneath the mountain"
+  },
+  {
+   "key": "mume:14186878",
+   "name": "A Dark Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a massive chamber of such cavernous dimensions"
+  },
+  {
+   "key": "mume:252617",
+   "name": "A Steep and Winding Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "meanders up through the interior of the mountain"
+  },
+  {
+   "key": "mume:14059937",
+   "name": "A Tunnel in the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "tunnel has been dug under the mountain"
+  },
+  {
+   "key": "mume:6359354",
+   "name": "At the Top of a Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the tunnel descends into the stony depths"
+  },
+  {
+   "key": "mume:2943662",
+   "name": "A Tunnel in the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "tunnel has been dug under the mountain"
+  },
+  {
+   "key": "mume:810118",
+   "name": "A Towering Summit",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 3,
+   "basis": "stated",
+   "quote": "Soaring high into the sky"
+  },
+  {
+   "key": "mume:11896137",
+   "name": "A Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "No daylight penetrates into this tunnel system"
+  },
+  {
+   "key": "mume:11846528",
+   "name": "Above a Shattered Ridge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Climbing down from the mountain's lofty peak"
+  },
+  {
+   "key": "mume:9289300",
+   "name": "A Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The wide tunnel ends here"
+  },
+  {
+   "key": "mume:9303652",
+   "name": "A Great Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This is a gargantuan cavern"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14059937",
+   "exit": "up",
+   "to": "mume:14186878",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Set in the floor to the south"
+  },
+  {
+   "from": "mume:14186878",
+   "exit": "east",
+   "to": "mume:252617",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "Climbing steeply from the cavern to the west"
+  },
+  {
+   "from": "mume:252617",
+   "exit": "up",
+   "to": "mume:6359354",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The shaft is almost vertical here"
+  },
+  {
+   "from": "mume:6359354",
+   "exit": "up",
+   "to": "mume:810118",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the passageway ends at a wide hole"
+  },
+  {
+   "from": "mume:11846528",
+   "exit": "west",
+   "to": "mume:810118",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Climbing down from the mountain's lofty peak"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "Set in the floor to the south",
+   "Climbing steeply from the cavern to the west",
+   "The shaft is almost vertical here",
+   "which appears to exit only to the skies themselves"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2052927",
+   "exit": "south",
+   "to": "A Mountainside",
+   "what": "a gaping tunnel mouth in the mountainside above a cliff ledge"
+  },
+  {
+   "room": "mume:2052927",
+   "exit": "up",
+   "to": "Off the Path",
+   "what": "a huge narrow crack in the roof up to a mountain path"
+  }
+ ],
+ "doubts": [
+  "The crude stairs of A Steep and Winding Passage and At the Top of a Sloping Tunnel may be carved or natural (the text says it is hard to tell); I wrote natural, so a second look should decide whether to draw them hewn.",
+  "The Murky Tunnel rooms are written hewn only because they continue the dug tunnels; their own text does not say whether they are dug or natural.",
+  "At the Top of a Sloping Tunnel is LIT but NO_SUNDEATH: I kept it under rock with light from the hole above, and the drawing should not open its roof.",
+  "The way up from A Steep and Winding Passage is drawn as an almost vertical shaft (over), though that passage itself meanders and twists; check whether the top room should sit beside it rather than over it.",
+  "How far Above a Shattered Ridge lies below A Towering Summit is not given; I set it a storey down along the ridge to the east.",
+  "The hole in the cavern floor is said to lie to the south, while MMapper draws the lower tunnels far to the west; the lower tunnels' horizontal place under the cavern is open.",
+  "A Towering Summit and Above a Shattered Ridge are open mountain top inside a cave place; check whether they should belong to the surrounding mountains rather than to this cave."
+ ]
+}

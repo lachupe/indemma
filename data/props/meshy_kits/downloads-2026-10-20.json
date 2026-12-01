@@ -1,0 +1,47 @@
+{
+	"_comment": "Five single Meshy downloads the user left in manual_downloads/ on 2026-10-19 and 2026-10-20 and picked on 2026-10-23 from ten (the other five, a Gothic archway, a haunted tower, a pointed iron-bound double door, a hooded statue and an alchemist's bench, are in keep/meshy/rejected/). All five remeshed by Meshy first (tools/meshy/meshy.py remesh, 5 credits each, the user's yes 2026-10-23), never decimated in Blender; each `tris` is above its remesh's count. Judged on off-screen stills of the remeshes (storage/meshy-dl/remeshed.png beside the checkouts). docs/meshy-kits.md.",
+	"kit": "downloads-2026-10-20",
+	"culture": "general (Men and the wild): a timber stair, a sign board on two posts, a workbench; a mossy stone arch for ruins; a small roofed doorway for a house's way in",
+	"dest": "assets/props/meshy-singles-e",
+	"piece_prefix": "single_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-downloads-2026-10-20",
+		"name": "Meshy downloads of 2026-10-19 and 2026-10-20: a medieval stone arch, a rustic wooden signboard, a medieval gatehouse door, a rustic wooden workbench, a small medieval wooden stair",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (Meshy community downloads marked CC0, per the user, 2026-10-23)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-23",
+		"notes": [
+			"Downloads kept in the Meshy store as community-10NN-<name>/download.glb (moved from manual_downloads/, SOURCE.txt naming the downloaded file); the remeshes are model.glb with tasks.jsonl beside them. The prompts are not known: the titles are the downloads' names."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Stair_Wooden_Open", "piece": "stair_wooden_open", "what": "steep open wooden stair, eleven plank treads on two stringers, a patch of mossy ground at its foot (Meshy: \"small medieval wooden...\")",
+			"tris": 3500, "metallic": 0,
+			"source_file": {"path": "community-1020-wooden-stairs/model_noplate.glb", "name": "model_noplate.glb", "md5": "23ad5c936e504e08a4a8ee16ef1aaee6", "time": "2026-11-19T12:34:56Z", "bytes": 13892536},
+			"way": {"kind": "stairs", "materials": ["wood"]}},
+		"2": {"name": "Single_Signboard_Posts", "piece": "signboard_posts", "what": "blank board of three weathered planks hung from a mossy log between two rough posts (Meshy: \"A rustic wooden signb...\")",
+			"tris": 3500, "metallic": 0,
+			"source_file": {"path": "community-1019-signboard-posts/model.glb", "name": "model.glb", "md5": "88d93878cd098cc12bef3dbc884fa6f2", "time": "2026-10-23T16:30:33Z", "bytes": 6082640}},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Doorway_Roofed", "piece": "doorway_roofed", "what": "small stone doorway under a pitched shingle roof, a studded plank door in a round stone arch, a lantern either side (Meshy: \"Medieval Gatehouse Do...\"); the door is the front (+Z)",
+			"tris": 8500, "metallic": 0,
+			"source_file": {"path": "community-1020-gatehouse-door/model.glb", "name": "model.glb", "md5": "388849ab6deff7b90a1b39d121e07cfe", "time": "2026-10-23T16:32:22Z", "bytes": 18773276},
+			"entrance": {"looks": ["cottage"], "tallest": 4.0}},
+		"4": {"name": "Single_Workbench_Rustic", "piece": "workbench_rustic", "what": "dark wooden workbench with a back board, a shelf and a row of pigeonholes, open below (Meshy: \"Rustic Wooden Workben...\")",
+			"tris": 4000, "metallic": 0,
+			"source_file": {"path": "community-1020-workbench/model.glb", "name": "model.glb", "md5": "a2568122b0dd8ef788e040cb6b1a2482", "time": "2026-10-23T16:34:14Z", "bytes": 26523420}},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Arch_Stone_Mossy", "piece": "arch_stone_mossy", "what": "short vaulted passage of grey dressed stone, moss and creepers on it, a cobbled floor through it (Meshy: \"A medieval stone arch...\"); the opening is the front (+Z)",
+			"tris": 6500, "metallic": 0,
+			"source_file": {"path": "community-1019-stone-arch/model.glb", "name": "model.glb", "md5": "28d7d0c509c8bb0bbf0e2792524ee53c", "time": "2026-10-23T16:29:43Z", "bytes": 5920956},
+			"entrance": {"looks": ["ruin"], "tallest": 5.0}}
+	},
+	"assign": {
+		"notice": {"mode": "add", "pieces": [{"index": 0, "items": [2], "widest": 1.45, "widest_of": {"single_signboard_posts": 1.6, "single_signboard_rustic": 1.6}}],
+			"why": "the blank sign board on two posts beside the roofed notice board and the other signboard, held to 1.45 wide; both signboards let out to 1.6 so they stand the kind's 1.8 tall"},
+		"workbench": {"mode": "add", "pieces": [{"index": 0, "items": [4]}],
+			"why": "the rustic workbench with pigeonholes beside the plain one and the alchemist's long bench"}
+	}
+}

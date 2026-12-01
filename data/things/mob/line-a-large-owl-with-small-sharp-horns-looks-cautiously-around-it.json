@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A large horned owl perched upright, side view, full body, plain background. Two short pointed ear tufts above a broad flat facial disc, round eyes, hooked beak, feathered feet. Mottled tawny and grey-brown plumage with darker bars. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "fly",
+    "perch",
+    "head_turn",
+    "attack_claw"
+   ],
+   "colours": [
+    "mottled tawny brown",
+    "ash grey",
+    "dark umber bars",
+    "dull amber eye"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The 'horns' are most likely feather ear tufts, not real horns; they are drawn as tufts here."
+   ],
+   "fit": "new",
+   "height_m": 0.55,
+   "input": {
+    "key": "line:a large owl with small sharp horns looks cautiously around it",
+    "names": [],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A large owl with small sharp horns looks cautiously around it."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "Ost-in-Edhil",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A large eared owl with two short, pointed feather tufts like small horns above a broad, flat facial disc and big round eyes. Its plumage is mottled tawny and grey-brown with darker bars, and its feet are feathered. It perches upright and turns its head slowly, watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "973b7aa83b5f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large owl with small sharp horns",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room describes a large owl with small sharp horns, which reads as an eared owl's tufts. The Eagle model it uses today has the wrong head and posture for an owl."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-large-owl-with-small-sharp-horns-looks-cautiously-around-it",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-a-large-owl-with-small-sharp-horns-looks-cautiously-around-it-model",
+   "sha256": "c9c931c366d1905a66ce5e19e66011021b77574e226656cfabe4051e21b13b1f",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large owl with small sharp horns looks cautiously around it"
+ }
+}

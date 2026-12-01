@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless fitted waistcoat vest laid flat, front opening closed with a row of small dark wooden buttons, smooth silk with a soft low sheen, dull scarlet red, slightly frayed hems, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "dull scarlet",
+    "dark red",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fastening is not described; buttons are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "scarlet vest",
+    "keywords": [
+     "vest",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet vest"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, fitted vest of fine silk reaching to the waist, closed down the front with small buttons or ties. The fabric is smooth with a muted sheen. It is somewhat aged, with slight fraying at the edges.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "066d5e888cb5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names fine, expensive silk. Its consider says it is seasoned and hard to mend, so it is shown as somewhat aged."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet vest"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "Tall powerful black-skinned orc officer, full body, neutral A-pose, plain background. Straight strong limbs, broad chest, heavy brow, tusked mouth. Dull black iron mail shirt with riveted plates, an iron helm with cheek guards, a dark leather kilt, a faded rust-red cloth rank sash. Broad heavy sword in one hand, iron-rimmed round shield. Muted black and iron tones, low-poly, one material per part.",
+   "build": "heavy",
+   "carries": [
+    "broad-bladed sword",
+    "iron-rimmed shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "command"
+   ],
+   "colours": [
+    "swart black skin",
+    "dull black iron",
+    "dark leather brown",
+    "faded rust red"
+   ],
+   "culture": "uruk",
+   "doubts": [
+    "Uruk-tarkhnarb may be a tribe of ordinary orcs, not uruks; the officer is drawn as an uruk because of the name."
+   ],
+   "fit": "keep",
+   "height_m": 1.95,
+   "input": {
+    "key": "officer of the uruk-tarkhnarb",
+    "names": [
+     "An officer of the Uruk-tarkhnarb"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "name",
+     "model": "meshy/Uruk_Black_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An officer of the Uruk-tarkhnarb stands before you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A tall, straight-limbed, black-skinned uruk officer, bigger and stronger than the goblins about him. He wears dark iron mail and plate with a crude rank mark on the breast, an iron helm, and a heavy broad-bladed sword. He stands erect and commanding, as today's black uruk model does.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4f73923334c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An officer of the Uruk-tarkhnarb",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "\"Uruk\" in the tribe name points to the larger breed, and the black uruk model already matches by name. A White Hand would be wrong in Goblin-town, so the black Uruk is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:officer-of-the-uruk-tarkhnarb",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "officer of the uruk-tarkhnarb"
+ }
+}

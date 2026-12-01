@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A silver finger ring lying flat, side view, plain background. A plain round dull silver band with a square silver setting on top holding a faceted translucent golden yellow citrine. A tiny mark inside the band. Simple, muted.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "golden yellow"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a citrine.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "silver ring with an aurulent gem",
+    "keywords": [
+     "ring",
+     "silver",
+     "aurulent-ring",
+     "aurulent"
+    ],
+    "names": [
+     "a silver ring with an aurulent gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round silver finger ring with a square silver setting on top. The setting holds a golden-yellow citrine. A small smith's mark is cut on the inside of the band.",
+   "material": [
+    "silver",
+    "citrine"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68ee6bb79a54",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a citrine",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives a round band, a square silver setting and a citrine. 'Aurulent' means golden in colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-ring-with-an-aurulent-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver ring with an aurulent gem"
+ }
+}

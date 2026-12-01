@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender male elf, long dark hair tied back, calm smooth face, long robe of muted wine red and deep brown wool with a plain dark grey mantle, linen undershirt, soft leather shoes, no weapon, hands open, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk",
+    "gesture",
+    "sit"
+   ],
+   "colours": [
+    "muted wine red",
+    "deep brown",
+    "undyed linen",
+    "dark grey"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "quenairë",
+    "names": [
+     "Quenairë"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "hand",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Quenairë, the Elven master of tales stands here, waiting for an audience."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, slender elf of grave and gentle bearing, long dark hair bound back from a calm, ageless face. He wears a long robe of muted wine red and deep brown wool under a plain mantle. He holds no weapon and stands open-handed, like a teller who waits for listeners. Keep the hand-chosen model but dull any bright reds toward earth tones.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8d39def94af1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the Elven master of tales stands here, waiting for an audience",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The model was chosen by hand and an elven master of tales fits a robed elf. The room line only adds a waiting, storytelling bearing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:quenaire",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "quenairë"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thin flat metal file lying flat, side view, plain background. Dull grey iron bar covered with fine diagonal grooves along most of its length, plain smooth tang handle at one end, slightly tapered tip.",
+   "category": "tool",
+   "colours": [
+    "dull grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say whether the handle is bare metal or wrapped in wood."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven craftsman (elf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This long thin piece of metal is covered with small grooves, except for a handle at one end. It is useful for woodwork.",
+    "key": "metal file",
+    "keywords": [
+     "file"
+    ],
+    "names": [
+     "a metal file"
+    ],
+    "now": {},
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A long, thin, flat metal file with fine grooves cut across its working length. It ends in a plain smooth handle. It is simple, slender workshop tool.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fdfa3987d786",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This long thin piece of metal is covered with small grooves, except for a handle at one end.",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.025,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long thin grooved piece of metal with a handle, carried by an elven craftsman. It is a tool, not a weapon, so no kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-file",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal file"
+ }
+}

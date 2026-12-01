@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long straight double-edged sword lying flat, side view, plain background. Narrow clean steel blade with a shallow central groove, plain straight iron crossguard, grip wrapped in dark brown leather, round flat iron pommel. Simple and undecorated, old but well kept, bare unchipped edges, no gems, no carving.",
+   "category": "weapon",
+   "colours": [
+    "pale steel grey",
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "ancient",
+   "culture": "dunadan",
+   "doubts": [
+    "The text gives no detail of hilt or blade shape; the austere Dúnedain form is inferred from its origin."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.7,
+    "description": "Forged long ago by the Men of Westernesse, this blade still gleams as new. A relic of the wars against the men of Carn Dum and their Witch-king, it has waited long years for the chance to shed the blood of the Dark Lord's servants once again.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "dunadan blade",
+    "keywords": [
+     "blade",
+     "sword",
+     "Dunadan",
+     "sweapon"
+    ],
+    "names": [
+     "a Dunadan blade"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 217
+   },
+   "kit": "sword",
+   "look": "A long, straight, double-edged sword of plain bright steel with a shallow fuller, a simple straight crossguard, a leather-wrapped grip and a round or disc pommel. The make is austere and undecorated, as befits old Westernesse work. It is very old but kept flawless: the edges are unchipped and the steel is clean.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c2f66b25800",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Forged long ago by the Men of Westernesse, this blade still gleams as new",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text names it a blade of the Men of Westernesse that still gleams as new. A one-handed slashing sword fits the stock sword, but a long, austere Dúnedain shape suits it better. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dunadan-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dunadan blade"
+ }
+}

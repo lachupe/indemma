@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose metal spearhead without a shaft, pointed leaf-shaped blade with faintly serrated edges, small engraved symbols cut along the flat sides, hollow round socket at the base, dull silvery grey metal, lying flat, side view, plain light grey background",
+   "category": "other",
+   "colours": [
+    "silvery grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which people made it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "silver",
+      "metal"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "A sharp and heavy spearhead, created in a silvery metal. It is almost the size of a grown man's hand and vaguely serrated along the edges. Runes are embedded along the sides of the head and where normally a shaft would be fitted is a hole, about an inch wide.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "for making blackened spear"
+    ],
+    "identify": "silver and metal object",
+    "key": "glittering spearhead",
+    "keywords": [
+     "spearhead",
+     "head",
+     "sharp",
+     "glittering"
+    ],
+    "names": [
+     "a glittering spearhead"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 58
+   },
+   "kit": "spear",
+   "look": "A loose, heavy leaf-pointed spearhead about the length of a man's hand, with faintly serrated edges. Rows of runes are cut into the flats of the blade and do not glow. The base ends in a round socket about an inch wide, with no shaft fitted.",
+   "material": [
+    "silver",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3aa7ebb22f9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "vaguely serrated along the edges. Runes are embedded along the sides",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.06,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text describes a bare spearhead with serrated edges, runes and an empty socket, which is only a part of the spear kit. Its flag says it is used to make the blackened spear, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-spearhead",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering spearhead"
+ }
+}

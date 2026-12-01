@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose long-sleeved peasant shirt laid flat, hip-length, faded violet linen cloth, laced V-neck closed with a thin brown leather cord, thick visible stitched seams, slightly worn cuffs and hem, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "faded violet",
+    "dull brown"
+   ],
+   "condition": "worn",
+   "culture": "bree-land",
+   "doubts": [
+    "The fabric is not named; linen is assumed for a common shirt."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barman (man)",
+     "mr. mugwort (hobbit)"
+    ],
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "violet shirt",
+    "keywords": [
+     "shirt",
+     "violet"
+    ],
+    "names": [
+     "a violet shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A loose, plain common shirt cut long, so it hangs untucked over the hips. The V-neck is laced shut with a leather thong, and the seams are sewn with heavy, visible stitches. The cloth is softened and faded from long use, with a few worn spots at the cuffs and hem.",
+   "material": [
+    "linen",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b08dbc98b1cc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "designed to be worn outside the pants. It has heavy stitches",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names an untucked common shirt with heavy stitches and a laced V-neck. A barman and a hobbit carry it, which points to Bree-land or Shire daily wear, and 'well-seasoned' and 'difficult to mend' suggest wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet shirt"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small heap of round blueberries with a dusty pale bloom on dark blue skins, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dusty blue",
+    "dark blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "They look very tasty indeed.",
+    "identify": "food",
+    "key": "handful of blueberries",
+    "keywords": [
+     "berries",
+     "blueberries"
+    ],
+    "names": [
+     "a handful of blueberries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small handful of round blueberries with a dusty blue bloom.",
+   "material": [
+    "berries"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "462b529cfc03",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a handful of blueberries",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text says only that they look tasty, so the look rests on the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:handful-of-blueberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "handful of blueberries"
+ }
+}

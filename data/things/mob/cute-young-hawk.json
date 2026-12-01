@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "Side view, plain background. A small hawk chick sitting hunched, round body covered in fluffy off-white down, no real feathers, stubby wing nubs, large dark eyes, oversized hooked grey beak open, pale yellow feet. Muted natural colours, low-poly, one material per part.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "beg_chirp",
+    "attack_peck"
+   ],
+   "colours": [
+    "off-white down",
+    "pale grey",
+    "dark brown eye",
+    "dull yellow feet"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "cute young hawk",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see a young hawk here looking very hungry. He is waiting for his mother to come back and feed him. It seems that he\nis so young that he can't even fly. He has no real feathers but a soft down.",
+     "kind": "bird",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "A cute young hawk",
+     "a cute young hawk"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A cute young hawk is sitting here waiting for his mother to feed him."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Old East Road",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A hawk nestling too young to fly: a small round body covered in fluffy off-white down, with stubby wing nubs, big dark eyes and an oversized hooked grey beak. It sits hunched with its beak open, waiting to be fed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2ef044662ac7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "he is so young that he can't even fly. He has no real feathers but a soft down.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text says it cannot fly and has only soft down, so today's adult eagle model is wrong. It needs a small downy chick."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cute-young-hawk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cute young hawk"
+ }
+}

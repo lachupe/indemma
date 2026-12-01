@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A neck collar made of a thick black leather band about five centimetres wide, formed into a ring and closed with a small iron buckle. A row of polished iron studs is set at even close intervals, each stud a small sharp cone. Aged supple dark leather. Side view, plain background, simple low-poly.",
+   "category": "armour",
+   "colours": [
+    "black",
+    "polished dark iron grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "very small",
+     "age": "aged",
+     "condition": "satisfactory",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "awful",
+     "weight_words": "about one pound"
+    },
+    "description": "The collar is made from a strip of thick leather, which is a little more than two inches wide. Though still extremely supple, the leather is blackened with age, making a stark contrast to the highly polished heavy metal studs which are set into the collar at one inch intervals. The studs themselves appear to be made from iron, judging by the weight of the collar, and are shaped such that they present a sharply pointed outer edge.",
+    "identify": "metal soft leather armour",
+    "key": "studded leather collar",
+    "keywords": [
+     "collar",
+     "studded",
+     "leather"
+    ],
+    "names": [
+     "a studded leather collar"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A band of thick leather about five centimetres wide, closed in a ring around the neck. The leather is supple but blackened with age. Polished heavy iron studs are set into it every two and a half centimetres, each rising to a sharp point. A small buckle closes it at the back.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "28c2c3aaf5d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the leather is blackened with age, making a stark contrast to the highly polished heavy metal studs",
+   "shown": "worn",
+   "size_m": [
+    0.14,
+    0.14,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text is explicit: a two-inch strip of thick leather, blackened with age, with pointed iron studs at one-inch intervals. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:studded-leather-collar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "studded leather collar"
+ }
+}

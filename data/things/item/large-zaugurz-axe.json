@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large two-handed axe, side view, laid flat on a plain background. A broad, crudely hammered blade of near-black iron is covered in dents, deep scratches, dark brown dried stains and rust spots. Its uneven, jagged cutting edge is ground bright and sharp. A long rough dark wooden haft is wrapped with leather near the end.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "rust brown",
+    "dark red-brown",
+    "bright steel edge"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "The haft is not described; dark wood is assumed."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "worn",
+     "damage": "considerable",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 13.3,
+    "description": "This axe was forged from very dark iron. The blade produces a rough impression and is covered with slight dents, deep scratches, old blood, and the occasional spot of rust. The edge is somewhat jagged and the only part of the weapon that is well-tended - and thus quite shiny and very, very sharp.",
+    "identify": "metal cleaving weapon",
+    "key": "large zaugurz axe",
+    "keywords": [
+     "axe",
+     "twohanded",
+     "two",
+     "tweapon",
+     "zaugurz",
+     "large"
+    ],
+    "names": [
+     "a large Zaugurz axe"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 380
+   },
+   "kit": "greataxe",
+   "look": "A large two-handed orc axe with a broad, crude blade forged of very dark iron, hammered rough and covered in dents, deep scratches, dried old blood and spots of rust. The jagged edge is the only part kept up: ground bright and very sharp. It sits on a long, plain, crude haft.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c24ae4ed4cac",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "forged from very dark iron",
+   "shown": "on back",
+   "size_m": [
+    1.4,
+    0.35,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "Zaugurz is an orc tribe, and the text gives the axe its own crude dark-iron look with a bright jagged edge, beyond the plain greataxe kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-zaugurz-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large zaugurz axe"
+ }
+}

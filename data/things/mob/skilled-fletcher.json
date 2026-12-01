@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A tall lean woman with long blonde hair, wearing a fitted tan leather jerkin, stiff dark brown leather arm sleeves, soft leather trousers, tall brown boots, brown belt with a small iron lantern, quiver of arrows on her back, holding a wooden longbow, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "longbow",
+    "quiver of arrows",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_bow",
+    "work"
+   ],
+   "colours": [
+    "honey blonde",
+    "tan leather",
+    "dark brown leather",
+    "moss green",
+    "dull bronze"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The zone and culture are not given; the brief assumes ordinary Mannish dress of the west."
+   ],
+   "fit": "new",
+   "height_m": 1.72,
+   "input": {
+    "key": "skilled fletcher",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This experienced woman, with long blonde hair and emerald eyes, radiates beauty and passion. She exudes a strong sense\nof authority that suggests experience in battle. She has undoubtedly worked hard since she was little, yet even so, her\nhands are deft when making her arrows.",
+     "gear": [
+      "a longbow (held)",
+      "a fine, soft leather jerkin (worn on body)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a pair of high boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a ring of silver (worn on finger)",
+      "a quiver (worn across back)",
+      "a brown leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "17",
+     "sex": "female"
+    },
+    "names": [
+     "a skilled fletcher"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": []
+   },
+   "look": "A tall, fit woman with long blonde hair, green eyes and a confident bearing that shows she has fought. She wears a fine soft leather jerkin, stiff leather sleeves, soft leather trousers, high boots and a brown belt with a lantern hung from it. A quiver hangs across her back and she holds a longbow.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "64006ff17e93",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long blonde hair and emerald eyes",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes a blonde, experienced woman archer, and the gear gives leather clothes, a longbow and a quiver. Today's male Adventurer model does not show her, so she needs a new person model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:skilled-fletcher",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "skilled fletcher"
+ }
+}

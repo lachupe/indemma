@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-small-hobbit-hole-15524351",
+ "space": "space:inside-a-small-hobbit-hole",
+ "bundle_hash": "03275302e010",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small, cosy hobbit-hole entered by a door from a well-tended plain to the south, its flat southern wall set with small clean windows. A door on the west leads into a workshop with a wall of bookshelves, drying herbs and a table of vials.",
+ "kind": "hobbit-hole",
+ "rooms": [
+  {
+   "key": "mume:13529291",
+   "name": "Inside a Small Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "inside a small and cosy hobbit hole"
+  },
+  {
+   "key": "mume:16138096",
+   "name": "The Workshop",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside a Small Hobbit Hole"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the small windows in the flat southern wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13529291",
+   "exit": "south",
+   "to": "A Well-tended Plain",
+   "what": "the hole's door in its flat, windowed southern front"
+  }
+ ],
+ "doubts": [
+  "The hole opens off a well-tended plain with no hill or bank named; the drawing needs a grassy bank on the north side of the plain for it to be dug into, or else it is a low house with the hole's name.",
+  "The Workshop's own text says nothing of earth or walls dug: I took under_rock and hewn from its neighbour; it may be a built room.",
+  "The south door is flagged HIDDEN, though the plain says plainly 'North of here is a small hobbit hole'; check whether the drawing should hide it."
+ ]
+}

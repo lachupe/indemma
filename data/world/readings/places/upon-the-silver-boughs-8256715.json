@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "upon-the-silver-boughs-8256715",
+ "space": "space:upon-the-silver-boughs",
+ "bundle_hash": "fa9abc575d99",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden elven flet in a great mallorn of the woods round Lorien. From the forest floor one climbs a rope ladder through a hole into a small open platform of grey planks in the boughs, four yards up, where archers watch the forest; from there one climbs on up into the treetop, to a flet of several lashed platforms where a caretaker offers guests a rest.",
+ "kind": "tree flet",
+ "rooms": [
+  {
+   "key": "mume:12332126",
+   "name": "Upon the Silver Boughs",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The platform has no walls or ceiling"
+  },
+  {
+   "key": "mume:3127342",
+   "name": "Flet within the Golden Treetop",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Flet within the Golden Treetop"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12332126",
+   "exit": "up",
+   "to": "mume:3127342",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Flet within the Golden Treetop"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Flet within the Golden Treetop",
+   "rises over four\nyards above ground level",
+   "these lofty homes"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12332126",
+   "exit": "down",
+   "to": "Mallorn-spotted Woodland",
+   "what": "a hole in the platform floor with a rope ladder down to the forest floor"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag and both lie under the mallorn's leaves rather than a roof; outdoor_level stands on 'no walls or ceiling' for the lower platform and only on the treetop name for the flet, so a second look should check whether the sun reaches either.",
+  "The way up from the lower platform to the flet is written over because both lie in one tree and the flet is in its top, but no text says 'above' in words, and how high the flet sits over the boughs is not given.",
+  "The way down to the woodland is a rope ladder four yards long that leaves the place; the drawing should put the platform about four yards above the forest room, which the bundle draws on MMapper's sheet one cell apart from the flet only, not stacked."
+ ]
+}

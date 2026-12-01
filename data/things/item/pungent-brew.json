@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain simple wooden cup filled with a dark brownish herbal tea, small dusky blue juniper berries floating on the surface, cooked dark green leaves with rusty brown undersides visible at the bottom, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dusky blue",
+    "dark green",
+    "rust brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cup's material is not stated, so wood is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Little juniper berries float on the surface of this brew, which emits a strong,\npungent fragrance. Remains of cooked, dark green leaves with rusty brown\nbacks lie on the bottom of the cup.",
+    "flags": [
+     "Clearthought",
+     "Magic",
+     "Nosell"
+    ],
+    "identify": "potion",
+    "key": "pungent brew",
+    "keywords": [
+     "brew",
+     "pungent"
+    ],
+    "names": [
+     "a pungent brew"
+    ],
+    "now": {},
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain cup holding a dark herbal brew. Small dark blue juniper berries float on its surface, and cooked dark green leaves with rusty brown undersides lie at the bottom. It is a simple drinking vessel with no ornament.",
+   "material": [
+    "wood",
+    "liquid"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c0594aaee9e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Little juniper berries float on the surface of this brew",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.09,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names a cup with floating juniper berries and dark green, rusty-backed leaves. Its magic flags are left to the client, so no effect is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pungent-brew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pungent brew"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A towering shapeless figure of dark smoky tattered cloth with a vague hooded head and long thin arms, its lower body fading into strands, soot black with a frosty grey-blue edge. Full body, front view, plain background, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw",
+    "cast"
+   ],
+   "colours": [
+    "soot black",
+    "deep slate grey",
+    "frost blue-grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The wiki describes the route to it and its loot, not its appearance."
+   ],
+   "fit": "keep",
+   "height_m": 2.8,
+   "input": {
+    "key": "unqalome the great dark",
+    "names": [
+     "Unqalome the Great Dark"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable unqalome",
+     "model": "standout7/horror/Ghost.fbx",
+     "notable": {
+      "archetype": "wraith",
+      "height": 2.8,
+      "models": [
+       "res://assets/creatures/standout7/horror/Ghost.fbx"
+      ],
+      "role": "notable",
+      "title": "Unqalome"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Icy ring, banded (+10 ob /-10db, or any two of 3ob/3db/+10 attack/ -10ssave) ring, up to 3 twisted rocks, diamonds/emeralds, grey fluid-sack (if loads), up to 6 silvery bracelets. Bracelets can be used to pass statues in OiE forge, for non-noldor. Rumours about save vs shackles are groundless. Btw, do not wear them on both wrists (othervise they explode immediately). P.S. Credits to Duke for sending me most features of this place :)",
+     "location": "Max sw from Dunland troll forest, open ancientslab (30 str needed), s is it's area.",
+     "strategy": "Leave your mounts 2n 3w 4s 3e from entrance - you will arrive here on way back (don't leave inside ancientslab because someone in group can die, and thus leave you without possibility to open slab again). From behind ancientslab go e s 2e. From there you must go one-by-one: leader 2d s w open crack w open algae w get key pile e u w, others just 2d s 2w u w (solo - just because you can fail swim while following leader and be lost in the underwater). Kill shade, unlock/open granite and go w. There starts noflee area. Tons exits lead to the Deep Chasm, where you get mudlled 50 to 400 damage, and land (you or your corpse) w from Unqalome. The damage you get from fall depends on which room you fa"
+    }
+   },
+   "look": "A towering shapeless spirit of darkness dwelling in a sealed cavern under the hills of Dunland. It is a dim, smoky shroud with a vague hooded head and long trailing arms that dissolve into shadow. Its cold is hinted only by a frosty grey-blue tinge at the edges, with no glow.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f163a41da802",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Unqalome the Great Dark",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-made notable Ghost at 2.8 m matches 'the Great Dark'. Its icy ring loot hints at cold, which is shown only as a frosty tint."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:unqalome-the-great-dark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "unqalome the great dark"
+ }
+}

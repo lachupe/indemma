@@ -1,0 +1,187 @@
+{
+	"name": "mapedit8-extras",
+	"who": "the user, 2026-10-18 (the mapedit8 batch's added edits)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				437.0,
+				-55.0,
+				445.0,
+				-50.0
+			]
+		},
+		{
+			"frame": "space:rivendell-2",
+			"box": [
+				383.0,
+				-36.0,
+				412.0,
+				-20.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8195",
+			"frame": "",
+			"at": [
+				440.5,
+				-53.0,
+				0.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "On a River 8195 grown east to x 441.5, meeting River 8196 with no gap (the user, 2026-10-18, standing at 8195: \"this room (to the east, missing room actually) needs some fixing. Make current room 1.5 as long or so and eastern actual room also 1.5 long to the west. Make them meet and connect to cover this space\"): the cells (441,-53) and (442,-53) were empty and its east way a jump; its west side still on 8194"
+		},
+		{
+			"room": "map:8196",
+			"frame": "",
+			"at": [
+				442.5,
+				-53.0,
+				0.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "River 8196 grown west to x 441.5, meeting On a River 8195 (the user, 2026-10-18, standing at 8195: \"this room (to the east, missing room actually) needs some fixing. Make current room 1.5 as long or so and eastern actual room also 1.5 long to the west. Make them meet and connect to cover this space\"); its north on 8202 and east on 8197 kept"
+		},
+		{
+			"room": "map:7990",
+			"frame": "space:rivendell-2",
+			"at": [
+				397.0,
+				-30.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "The River House 7990 a whole cell of Rivendell's frame one south of The Courtyard 8013 and one north of the Pier on the Bruinen 7989, out of its house (the user, 2026-10-18 (the River House): \"All west south etc from 95771 -> instance, instance squashed into 7990. 7990 itself moved 1s of 8013\")"
+		},
+		{
+			"room": "map:114395",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-27.75,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "Guards' Office 114395 the north half of its own cell (the user, 2026-10-18: \"114395 and 114396 squeezed in one room, one to the 1n\"): its west side on The Courtyard 8014, its east and north the doors of the legend homes behind it"
+		},
+		{
+			"room": "map:114396",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-28.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "Deeds, Writs and Maps 114396 one north into the south half of 114395's cell (the user, 2026-10-18: \"114395 and 114396 squeezed in one room, one to the 1n\"); its own cell (398,-29) freed"
+		},
+		{
+			"room": "map:8045",
+			"superseded": "superseded 2026-10-18 by tools/place_by_hand/rivendell_compact.json (MAPEDIT.72, applied after this file), which writes this room's position line: 8045 two cells (397.5..399.5,-29), still meeting 8013 west and the Fields 8034 east, the fields' block come three cells west",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-29.0,
+				-2.0
+			],
+			"size": [
+				5.0,
+				1.0
+			],
+			"evidence": "Path to the Fields 8045 stretched west along the cells the legend homes left (Grand Entryway 115011 and its rooms, the Terrace 119443) to meet The Courtyard 8013 (the user, 2026-10-18: \"8045 and 8013 should stand right next to each other. Legendhomes may be completelly disregarded and are literally just doors in the wall with instasnce behind. No impact on geometry\"): its west side on 8013, its east on the Fields 8034 as before; the fields' block east of it stays (shifting it four cells west would put The Entrance Hall 99001 into Guards' Office 114395's cell)"
+		},
+		{
+			"room": "map:97059",
+			"superseded": "superseded 2026-10-18 by tools/place_by_hand/rivendell_compact.json (MAPEDIT.72, applied after this file), which writes this room's position line: 97059 at (390,-27,-2), moved two cells east with 8044 and the west trails' block, still east of 8044",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-27.0,
+				-2.0
+			],
+			"evidence": "Entrance Hall 97059 a room of Rivendell between its two legend homes (the user, 2026-10-18: \"97059 1n and 1s legendhome.\"), in the cell its house's miniature drew it in, east of Trail through a Pine Forest 8044 (its west [door])"
+		}
+	],
+	"spaces": {
+		"space:mine-entrance": {
+			"display": "instance",
+			"icon": "cave",
+			"evidence": "the Mine Entrance (109551) and its mine an instance (the user, 2026-10-18: \"109551 should be instance\"): entered from Rocky Hills 8100 by its east [door], a cave mouth in the rock; the second way in from Misty Mountains 8227 (west, hidden) kept",
+			"front": "map:8100 east",
+			"portals": {
+				"map:8100 east": {
+					"at": [
+						438.375,
+						-59.0
+					],
+					"size": [
+						0.25,
+						0.375
+					],
+					"evidence": "MAPEDIT.123 (the user, 2026-10-25, at the Circle of Stones 8099: \"Why is this instance (once down) so huge and takes like 2x2 rooms literal cave rendered to the north? It is ugly and take place where not needed\"): the Mine Entrance's mouth a small cave mouth inside Rocky Hills (8100), against its east side, 4 by 6 units, standing on the room's ground; was a mouth on 2 by 2 cells (at 439.5,-58.5, size 2 x 2, mapedit8-extras) north of 8099, taking cells no room needs. Undo: set at [439.5, -58.5], size [2.0, 2.0] (tools/place_by_hand.py, mapedit8-extras)"
+				}
+			}
+		},
+		"space:crumbling-passage": {
+			"display": "instance",
+			"icon": "shaft",
+			"evidence": "Beneath the Hill (8104) and its Crumbling Passages an instance (the user, 2026-10-18: \"8104 should be instance\"): entered from the Circle of Stones 8099 by its hidden way down, a hole under the stones (\"This entire hill seems to be hollow\"), drawn as the rim of a shaft"
+		}
+	},
+	"watch": [
+		8194.0,
+		8197.0,
+		8202.0,
+		8201.0,
+		8100.0,
+		8227.0,
+		109558.0,
+		8099.0,
+		8098.0,
+		8101.0,
+		8103.0,
+		8013.0,
+		7989.0,
+		8044.0,
+		96845.0,
+		96836.0,
+		95149.0,
+		97060.0,
+		97061.0,
+		96837.0,
+		96849.0,
+		115011.0,
+		115012.0,
+		115013.0,
+		97460.0,
+		8014.0,
+		8045.0,
+		115387.0,
+		99000.0,
+		8020.0,
+		8021.0,
+		95144.0,
+		8022.0,
+		119836.0,
+		119443.0,
+		119444.0,
+		8034.0
+	]
+}

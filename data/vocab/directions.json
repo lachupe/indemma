@@ -1,0 +1,27 @@
+{
+	"about": "The six ways, one owner for the GDScript client (Vocab.directions...) and the Python tools (bake/vocab.py). `order` is the one order the tools walk them in; the letter and opposite tables derive from it. A tool that wants only the compass takes the first four. Tests: tests/test_vocab_parity.py, tests/vocab_parity_smoke.gd (which also holds the client's own tables to this file).",
+	"order": [
+		"north",
+		"east",
+		"south",
+		"west",
+		"up",
+		"down"
+	],
+	"letter": {
+		"north": "n",
+		"east": "e",
+		"south": "s",
+		"west": "w",
+		"up": "u",
+		"down": "d"
+	},
+	"opposite": {
+		"north": "south",
+		"east": "west",
+		"south": "north",
+		"west": "east",
+		"up": "down",
+		"down": "up"
+	}
+}

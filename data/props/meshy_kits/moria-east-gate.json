@@ -1,0 +1,79 @@
+{
+	"_comment": "Moria's east gate, The Great Gates (17903), and the aged marble stair below it (16350): the user, 2026-10-09, \"The east gate of moria needs lots of improvement ... the gate itself needs a proper generated icon / model. Its one of the greatest things in the game\" and \"at the bottom of the down exit ... there is aged marble stairs. Probably needs an extra model too\". Researched first: docs/great-gates.md (the game's text, Tolkien's, the pictures looked at, the prompts). Wired by hand: the gate as the `model` of an `outsides` entry of Moria's space (data/overlays/spaces.json), the stair as the `way_models` of the Threshold's climb.",
+	"kit": "moria-east-gate",
+	"culture": "dwarven (Khazad-dum)",
+	"dest": "assets/props/meshy-moria-gate",
+	"piece_prefix": "moria_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-moria-east-gate-2026-10-09",
+		"name": "Meshy AI: the Great Gates of Moria and the marble stair before them; Durin's Tower and the tower of Durin's Chimney",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from Indemma's prompts, the models by Meshy image-to-3D (latest)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-09",
+		"notes": [
+			"72 credits for the gate and the stair, and 72 more on 2026-10-09 for Durin's Tower and the Chimney's tower (two pictures at 6, two models at 30; docs/durins-chimney-and-tower.md; jobs storage/meshy/durin): two pictures at 6, two models at 30 (latest). The gate's first model run failed on Meshy's side at 12,000 triangles (\"repair did not close the mesh\", not charged) and came at 8,000. Jobs storage/meshy/great-gates/{gate,stair}; pictures dwarven/buildings/moria-great-gates and moria-marble-stair.",
+			"great-gates: \"The object: the great east gate of an ancient dwarven kingdom, cut into a mountain: one tall rough block of jagged grey cliff rock, and emerging from its front face a mighty gateway of dressed grey stone. In the middle a great round arch between two huge square door-posts, and in the arch two tall doors of dark dull bronze, heavy and plain with broad bands and big studs, dented, scored and nicked from old battles; the left door stands slightly ajar, showing black darkness behind. In front of the arch a porch: four thick square stone pillars, two each side of the way, carrying a low round stone dome that projects from the cliff over the doors. Above the dome, in the rock, a row of five small dark square window shafts. Under everything a broad low platform of pale worn marble with three wide steps along its whole front. Plain angular dwarven masonry, one band of angular knotwork round the arch, no statues, no figures, no runes, no letters, no banners, no trees. Everything thick and solid, nothing thin. Seen from the front three-quarter and slightly above, the whole thing from the steps to the top of the rock.\"",
+			"marble-stair: \"The object: one wide straight flight of ancient dwarven stairs of pale grey-white marble, built as a single solid wedge-shaped block: about fourteen broad shallow steps rising from the ground at the front to a level landing at the top back, the flight three times as wide as a man is tall, solid stone underneath with plain vertical side faces, and along each side a low thick solid parapet wall stepping down with the stairs, ending at the bottom in a short square newel block. Very old and worn: the treads dished and rounded by ages of feet, long cracks across several steps, a few corners broken off, one chunk fallen from the right parapet, grey-green lichen and a little moss in the joints, small tufts of weed in the cracks. Plain angular dwarven masonry, no statues, no runes, no letters, no railings of thin bars. Everything thick and solid. Seen from the front three-quarter and from above, the whole flight from the lowest step to the landing.\" Then tools/blender/memorial_fit.py --wide 2.2: the flight 2.3 times as wide as it is long is a wide stair when laid 7 m long.",
+			"durins-tower: \"The object: a small ancient dwarven watch-turret carved out of one knob of grey mountain rock: the living rock still rough and jagged round its foot and running up, without a joint, into smooth dressed stone. A low, thick, round turret, a little taller than it is wide, under a shallow conical stone cap; one plain round-arched open doorway at the front, dark inside; one small deep square window beside it; one band of angular knotwork under the cap. Snow lies on the cap, on the window's sill and in drifts round the rocky foot. Simple, elegant, unbroken, very old. No battlements, no banner, no door leaf, no runes, no letters, no figures. Everything thick and solid, nothing thin. Seen from the front three-quarter and slightly above, the whole turret from the rock's foot to the cap's tip.\"",
+			"durins-chimney-tower: \"The object: a section of an immensely tall, slender, perfectly round pillar-tower of smooth grey granite, the same width from bottom to top, about seven times as tall as it is wide, cut perfectly flat at the bottom and at the top so that sections can stand on one another. A narrow stone stair of thick steps without a rail winds round its outside in an even spiral from bottom to top, three full turns; in two places the stair is broken away, leaving only stumps of steps. On two opposite sides, at different heights, the snapped-off stub of a stone bridge juts out a short way from a heavy angular corbel, its end jagged. Dwarven work: plain, angular bands at every turn of the stair, a few long cracks, very old. No runes, no letters, no torches, no windows, no figures, no base, no cap. Everything thick and solid. Seen from the front and slightly above, the whole section in frame, upright.\""
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Moria_Great_Gates",
+			"piece": "great_gates",
+			"what": "the east gate of Moria: a block of jagged cliff, a great round arch with two dented bronze doors, a porch of square pillars under a low dome, five shafts above, a marble platform with three steps; its front +Z",
+			"source_file": {"path": "great-gates/fitted/gate.glb", "name": "gate.glb", "md5": "881450b081c73f98823bfca20165086a", "time": "2026-10-08T22:35:05Z", "bytes": 3162980},
+			"tris": 8000
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Moria_Marble_Stair",
+			"piece": "marble_stair",
+			"what": "a wide straight flight of aged dwarven marble stairs as one solid wedge with low parapets: worn, cracked, lichen and weeds",
+			"source_file": {"path": "great-gates/fitted/stair.glb", "name": "stair.glb", "md5": "51ebe746c80555ce26f913b140254727", "time": "2026-10-08T22:35:06Z", "bytes": 3187104},
+			"tris": 5000,
+			"way": {
+				"kind": "stairs",
+				"materials": [
+					"stone"
+				],
+				"tags": [
+					"marble"
+				],
+				"hand_only": true
+			}
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Durins_Tower",
+			"piece": "durins_tower",
+			"what": "Durin's Tower on the peak of Zirakzigil: a low round turret growing out of a knob of rock, a round-arched doorway, one window, a band of knotwork, a shallow stone cap, snow; its front +Z",
+			"source_file": {"path": "durin/fitted/tower.glb", "name": "tower.glb", "md5": "0daf8b6cf671b290f2952c9ff40784e4", "time": "2026-10-09T00:56:18Z", "bytes": 2784172},
+			"tris": 5000
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Durins_Chimney_Tower",
+			"piece": "durins_chimney_tower",
+			"what": "a section of the slender round tower in the middle of Durin's Chimney: smooth granite, a stair winding round its outside, broken in places, two snapped bridge stubs on corbels; flat-cut at both ends so sections stand on one another",
+			"source_file": {"path": "durin/fitted/chimney-tower.glb", "name": "chimney-tower.glb", "md5": "9c273c7658cc62d4df3db5bb5263a607", "time": "2026-10-09T00:56:20Z", "bytes": 3029044},
+			"tris": 6000
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Graven_Throne",
+			"piece": "graven_throne",
+			"what": "The Graven Throne of the Dwarf-lords (96694): a mighty square throne of dull mithril on a low stepped stone dais, carved with runes and knotwork, set with diamonds, opals and emeralds, scorched black in places by an unholy flame",
+			"source_file": {"path": "graven-throne/model.glb", "name": "model.glb", "md5": "059f81a4b777001714c86ec44563a721", "time": "2026-10-09T13:40:00Z", "bytes": 4071832},
+			"tris": 3499,
+			"weld": true,
+			"angle": 40,
+			"height": 1.0
+		}
+	},
+	"assign": {}
+}

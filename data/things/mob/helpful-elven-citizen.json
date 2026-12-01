@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "An old tall thin man with pointed ears, long silver hair, kindly lined face, plain grey-brown wool tunic and trousers, soft shoes, a large full sackcloth sack over one shoulder and a straw broom in the other hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "large full sack",
+    "broom"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "grey-brown wool",
+    "silver grey",
+    "undyed sackcloth",
+    "pale wood"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "The broom is implied by his cleaning; only the sack is stated."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "helpful elven citizen",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "magic",
+      "physical"
+     ],
+     "description": "The old elf helps keep this city clean. He looks at you and asks you not to litter. He is carrying a big sack which\nlooks quite full.",
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "A helpful elven citizen",
+     "a helpful elven citizen"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A helpful elven citizen is cleaning up the area here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "An old elf, still tall and straight but with silver hair and a lined, kindly face. He wears a plain grey-brown wool tunic and trousers. He carries a big, full sack over his shoulder and a broom. Keep the elf body with an old face and silver hair, and replace the Fire_Elf palette with plain wool.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a31c34d3c23c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The old elf helps keep this city clean.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives an old elf cleaning the city with a big full sack. The elf body fits with a sober recolour and props."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:helpful-elven-citizen",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "helpful elven citizen"
+ }
+}

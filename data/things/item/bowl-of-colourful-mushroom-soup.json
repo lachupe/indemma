@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round wooden bowl, three-quarter view, plain background. It holds soup with an oily surface faintly tinted violet, green and amber. A few sliced pale brown mushrooms float in it.",
+   "category": "other",
+   "colours": [
+    "mid brown",
+    "pale brown",
+    "muted violet",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Inside the bowl is a liquid which reflects the light in all colours of the rainbow. The colours seem to shimmer and shift whenever the soup is viewed from different angles, and sometimes even when viewed from the same angle! In the soup are a few sliced, pale-brown mushrooms swimming around, glowing faintly and creating swirls of colours.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "bowl of colourful mushroom soup",
+    "keywords": [
+     "food",
+     "bowl",
+     "mushroom",
+     "soup",
+     "colourful"
+    ],
+    "names": [
+     "a bowl of colourful mushroom soup"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A plain round bowl of soup with an oily, rainbow-sheened surface. A few sliced pale-brown mushrooms float in it. The shimmer and faint glow are left to the client's effects; only the faint sheen and mushrooms are modelled.",
+   "material": [
+    "wood",
+    "liquid"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b245fd1a80e0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few sliced, pale-brown mushrooms",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.18,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a shimmering, many-coloured soup with sliced pale-brown mushrooms. The glow is a magic effect the client adds itself, so it is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-colourful-mushroom-soup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of colourful mushroom soup"
+ }
+}

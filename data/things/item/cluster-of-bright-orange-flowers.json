@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long thin green flower stem covered in short stiff hairs, topped by a cluster of six small orange flowers with flat ray petals and yellow centres, like hawkweed, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "bright orange",
+    "yellow",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Half a dozen bright orange flowers with yellow centres cling to the end of a single long green stem covered in short, stiff hairs.",
+    "identify": "plant",
+    "key": "cluster of bright orange flowers",
+    "keywords": [
+     "flowers",
+     "flower",
+     "plant",
+     "bright",
+     "orange",
+     "hawkweed"
+    ],
+    "names": [
+     "a cluster of bright orange flowers"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A single long, thin green stem covered in short, stiff hairs. At its tip sits a tight cluster of about six small flowers. Each flower has flat, ray-like orange petals around a yellow centre, like hawkweed. It is freshly picked.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b166c2727bf8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Half a dozen bright orange flowers with yellow centres cling to the end of a single long green stem",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description gives the flower count, the colours and the hairy single stem, and the keyword names hawkweed. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-bright-orange-flowers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of bright orange flowers"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tough sinewy chunk of smoked salted meat, dark brown dry outer crust, pale tan sinew strands running through greyish brown flesh, matte, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "greyish brown",
+    "pale tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured wolf meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "wolf-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured wolf meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A tough, sinewy chunk of smoked meat. Its outside is dry and dark from salt and smoke. Pale strands of sinew run through the dark flesh.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2a54076be948",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.19,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives smoked, salted, dark brown meat. Wolf meat would be lean and sinewy; it is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-wolf-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured wolf meat"
+ }
+}

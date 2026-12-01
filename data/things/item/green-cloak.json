@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain green wool cloak laid flat, seen from the back, reaching from the shoulders to just above the ankles. Neat hemmed edges, a simple small bronze clasp at the throat, soft folds. Muted forest green cloth with no pattern. Plain grey background.",
+   "category": "cloak",
+   "colours": [
+    "forest green",
+    "dark green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The clasp is not mentioned in the text."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven huntsman (elf)",
+     "elven ranger (elf)",
+     "master thief (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "green cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "green"
+    ],
+    "names": [
+     "a green cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long plain green wool cloak hanging from the shoulders to just above the ankles. It is cleanly sewn with a narrow hem and fastens at the throat with a simple clasp. It is new and serviceable.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9581ecf1884a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length and good sewing, and the name gives its colour; it is worn by elven huntsmen and rangers and also by thieves of Men, so it is common work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green cloak"
+ }
+}

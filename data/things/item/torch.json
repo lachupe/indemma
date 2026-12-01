@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wooden torch, shown upright from the side on a plain background, unlit. A tapered brown wooden handle thickening toward the top, with a head wrapped in dark pitch-soaked rags. Soot blackening just below the head.",
+   "category": "light",
+   "colours": [
+    "dark brown",
+    "sooty black",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "crazed dwarf (dwarf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Tapered on one side to better fit your grip, this large wooden torch is\nspecially designed to burn for hours on the fuel applied on the end of it.",
+    "identify": "light source",
+    "key": "torch",
+    "keywords": [
+     "torch"
+    ],
+    "names": [
+     "a torch"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 33
+   },
+   "kit": "club",
+   "look": "A stout wooden shaft that tapers toward the lower end to fit the grip and thickens toward the top. The head is wrapped in dark, pitch-soaked rags or tow. The wood is darkened with soot near the head.",
+   "material": [
+    "wood",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e0983ad64f27",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Tapered on one side to better fit your grip",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a tapered wooden grip with fuel applied at the end. No flame is modelled, since the client adds its own light."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:torch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "torch"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of soft low slipper shoes made of rabbit fur, fur side out, placed side by side, side view, plain background. Rounded shapeless forms with no hard sole and a gathered ankle opening. Grey-brown and pale fawn fur, slightly matted.",
+   "category": "clothing",
+   "colours": [
+    "grey-brown",
+    "pale fawn",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fur colour and whether there is any leather sole are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This pile of fur is nothing more than a pair of shoes.",
+    "key": "pair of rabbit fur shoes",
+    "keywords": [
+     "shoes",
+     "rabbit",
+     "fur"
+    ],
+    "names": [
+     "a pair of rabbit fur shoes"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of soft, shapeless low shoes sewn from rabbit pelts with the fur turned outward, so they look like little bundles of fur. They have no hard sole and no buckles, only a simple gathered opening at the ankle. The fur is somewhat flattened and matted.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e7fc78c7a8b6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pile of fur is nothing more than a pair of shoes.",
+   "shown": "worn",
+   "size_m": [
+    0.27,
+    0.11,
+    0.11
+   ],
+   "v": "iw-1",
+   "why": "The name says rabbit fur shoes and the text calls them a pile of fur, so they are soft fur slippers. They are worn footwear with no kit, and the client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-rabbit-fur-shoes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of rabbit fur shoes"
+ }
+}

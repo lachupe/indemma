@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "wet"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "stated",
+   "brief": "A slimy amphibious reptile creature, side view, low sinuous body about two metres long, flat broad head, frilled gills behind the jaws, wet mottled dark olive and slate grey skin, pale belly, webbed clawed feet, long finned tail, low-poly, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite",
+    "lurk"
+   ],
+   "colours": [
+    "dark olive",
+    "slate grey",
+    "pale grey-white",
+    "black mottling"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The size is not given; about two metres long is a guess for a cave-lake lurker."
+   ],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "wet",
+    "names": [
+     "A wet"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "animal",
+    "room": [
+     "A wet, gilled reptile-like creature lurks in the water here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A slimy amphibious reptile about two metres long, low and sinuous, with a flat broad head and feathery gills behind the jaws. Its skin is wet, mottled dark olive and grey, with a pale belly, webbed clawed feet and a long finned tail. It lurks half-submerged and lunges to bite.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b39c49710b10",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wet, gilled reptile-like creature lurks in the water here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room text describes a wet, gilled, reptile-like creature in the water, while the client now draws a human hunter by a false name match. It needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a wet, gilled reptile-like creature lurks in the water here"
+ }
+}

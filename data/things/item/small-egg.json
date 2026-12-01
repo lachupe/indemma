@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small nearly round egg with a rough shell, mottled from light brown to darker brown, side view, plain background",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "Even a casual glance reveals this is no hen's egg, since it is rounder and a bit smaller. The surface feels relatively rough and the colour varies from a light to a darker tone of brown.",
+    "identify": "food",
+    "key": "small egg",
+    "keywords": [
+     "egg",
+     "round",
+     "brown",
+     "small"
+    ],
+    "names": [
+     "a small egg"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small, nearly round egg, a little smaller than a hen's egg. Its shell is rough, and its colour varies from light to darker brown in mottled patches.",
+   "material": [
+    "eggshell"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cddba4a4cc8d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "rounder and a bit smaller",
+   "shown": "not shown",
+   "size_m": [
+    0.045,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is rounder and smaller than a hen's egg, rough, in light to dark brown. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-egg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small egg"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple thin circular headband of pale silver-grey metal, smooth and plain, with one small deep red gemstone set at the front in a low plain setting, standing upright, front three-quarter view, plain background, simple low-poly, soft muted metal sheen",
+   "category": "jewel",
+   "colours": [
+    "pale silver grey",
+    "deep dull red"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The maker is not named; elven make is guessed from the mithril and the plain, elegant style."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "mithril"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This circlet is simple, yet elegant. A small but flawless ruby is set into a plain band of shimmering mithril, crafted to fit comfortably around one's head.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "+Spell attack"
+    ],
+    "identify": "mithril object",
+    "key": "mithril circlet",
+    "keywords": [
+     "circlet",
+     "headband",
+     "mithril"
+    ],
+    "names": [
+     "a mithril circlet"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain, thin, flat band of pale silver-grey metal shaped to sit around the brow. A single small ruby is set at the front in a simple low setting. It has no other decoration, only a soft, slightly dimmed sheen.",
+   "material": [
+    "mithril"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3e44b65432c6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small but flawless ruby is set into a plain band of shimmering mithril",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.18,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text names a plain band of mithril with a small flawless ruby, and calls it simple yet elegant. It is worn on the head, so no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mithril-circlet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mithril circlet"
+ }
+}

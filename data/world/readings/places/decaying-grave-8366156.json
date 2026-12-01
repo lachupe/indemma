@@ -1,0 +1,44 @@
+{
+ "prompt": "pr-1",
+ "place": "decaying-grave-8366156",
+ "space": "space:decaying-grave",
+ "bundle_hash": "9c80e93abb67",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A grave under the burned hills, reached down through the soil: one room, a rotted coffin with the bones still in it and spirits about. The smell is far worse than on the ground above.",
+ "kind": "grave",
+ "rooms": [
+  {
+   "key": "mume:4271855",
+   "name": "Decaying Grave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a bad idea to come down here"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a bad idea to come down here",
+   "it was up above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4271855",
+   "exit": "up",
+   "to": "Burned Hills",
+   "what": "a hidden door of soil in the ground of the burned hills, over the grave"
+  }
+ ],
+ "doubts": [
+  "The client's rules found it as a building of one roofed room; the text says a grave in the ground entered down through the soil, and the sun does not reach it: earth is overhead, so it is read under_rock, not indoors.",
+  "The grave lies UNDER the hill room it is entered from, not beside it.",
+  "`hewn` stands for a dug grave; the text names no wall or lining."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A sturdy flat round flask of very dark brown leather, short neck with wooden stopper, stitched seams, scuffed surface, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "very dark brown",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material is not stated; it could equally be dark glass or clay."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "It is full of a black liquid.",
+    "flags": [
+     "116 water"
+    ],
+    "identify": "drink container",
+    "key": "dark coloured flask",
+    "keywords": [
+     "flask"
+    ],
+    "names": [
+     "a dark coloured flask"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 126
+   },
+   "kit": "",
+   "look": "A sturdy flask with a flat, rounded body and a short neck, stoppered with a plug. It is made of dark leather over a stiff form. It is full of a black liquid and shows scuffs from carrying.",
+   "material": [
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0ef557cf2b3f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "shown": "at belt",
+   "size_m": [
+    0.18,
+    0.08,
+    0.24
+   ],
+   "v": "iw-1",
+   "why": "The name says only that it is dark coloured, and its heavy weight suits a large travel flask. The material is a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-coloured-flask",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark coloured flask"
+ }
+}

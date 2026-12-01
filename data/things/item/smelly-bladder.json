@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude lumpy water pouch made from an animal bladder, wrinkled yellow-grey skin pieces stitched roughly together, thin black string lacing crossing messily over the folds, damp dark stained seams, neck tied shut with string, lying flat, side view, plain background",
+   "category": "container",
+   "colours": [
+    "yellow-grey",
+    "black",
+    "dull brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "No carrier is given, so whose make it is (orcish or simply rustic) is unclear."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This crude container has been fashioned poorly from the bladder of some unfortunate creature. It is tied together with a thin, black string, recklessly crossing back and forth over the folds of yellow-grey skin. The seams of the skin pieces are damp, a result of the shoddy worksmanship and recent leaking.",
+    "flags": [
+     "154 water"
+    ],
+    "identify": "drink container",
+    "key": "smelly bladder",
+    "keywords": [
+     "bladder",
+     "smelly"
+    ],
+    "names": [
+     "a smelly bladder"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 102
+   },
+   "kit": "",
+   "look": "A lumpy drinking pouch made from an animal bladder, sewn crudely from several pieces of yellow-grey skin. A thin black string crosses back and forth over the folds and seams. The seams are damp and stained where it leaks, and the neck is tied shut.",
+   "material": [
+    "leather",
+    "string"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b3578d8587c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0059",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned poorly from the bladder of some unfortunate creature",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a poorly made bladder bound with black string, with leaking seams. Like a waterskin, it would hang at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smelly-bladder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smelly bladder"
+ }
+}

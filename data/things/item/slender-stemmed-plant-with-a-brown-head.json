@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single bulrush plant upright, side view, plain background. A tall slender green stem topped by a long fat dark brown cylindrical seed head, with dense coarse long green leaves around the base.",
+   "category": "other",
+   "colours": [
+    "muted green",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "These slender, pithy-stemmed plants grow to over four feet in height, and\nare topped by long, fat, dark brown heads. Dense clusters of coarse, long\ngreen leaves surround each fruit-bearing stem.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "slender-stemmed plant, with a brown head",
+    "keywords": [
+     "plant",
+     "bulrushes",
+     "bulrush",
+     "rush",
+     "stem"
+    ],
+    "names": [
+     "a slender-stemmed plant, with a brown head"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A bulrush with a tall, pithy stem over four feet long, topped by a long, fat, dark brown sausage-shaped head. Dense coarse, long green leaves clasp the stem at its base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "da3e9e47f7d2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "topped by long, fat, dark brown heads",
+   "shown": "not shown",
+   "size_m": [
+    1.3,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "Its keywords and description describe a bulrush: a tall stem with a fat dark brown head. It is a plant kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-stemmed-plant-with-a-brown-head",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender-stemmed plant, with a brown head"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall man with pointed ears, long straight grey hair, wise calm face, full body, neutral A-pose, plain background. Long soft grey robe over a pale linen tunic, a slate blue belt, soft brown leather shoes. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "soft grey",
+    "pale linen",
+    "slate blue",
+    "brown leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "grey haired elf",
+    "names": [
+     "A grey haired elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A grey haired elf is standing here, ready to share his knowledge."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A tall elf of great age with long grey hair and a wise, calm face, ready to teach. He wears a long robe of soft grey over a pale tunic, with a plain belt. The Elf body fits, with grey hair and a long robe added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8a2a4766146e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey haired elf is standing here, ready to share his knowledge.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name gives his grey hair, and the room makes him a teacher, so the Elf body takes grey hair and a scholar's robe."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-haired-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey haired elf"
+ }
+}

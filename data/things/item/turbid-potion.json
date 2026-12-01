@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small thin glass flask with a round body and a narrow neck, sealed with a plain wooden stopper, filled with cloudy muddy brown liquid with small floating chunks, upright, side view, plain background",
+   "category": "container",
+   "colours": [
+    "muddy brown",
+    "clear glass",
+    "light brown wood"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This muddy brown potion is full of small floating chunks of some unidentifiable substance. The thin glass flask looks to hold about two mouthfuls, kept sealed with a wooden stopper.",
+    "flags": [
+     "Heightened-Senses",
+     "Nosell"
+    ],
+    "identify": "potion",
+    "key": "turbid potion",
+    "keywords": [
+     "potion",
+     "turbid",
+     "turbid-potion"
+    ],
+    "names": [
+     "a turbid potion"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, thin-walled glass flask, holding about two mouthfuls, sealed with a wooden stopper. It is filled with a muddy brown liquid with small chunks floating in it.",
+   "material": [
+    "glass",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72c3ce378121",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The thin glass flask looks to hold about two mouthfuls",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thin glass flask with a wooden stopper, holding a muddy brown potion. It is a pack item, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:turbid-potion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "turbid potion"
+ }
+}

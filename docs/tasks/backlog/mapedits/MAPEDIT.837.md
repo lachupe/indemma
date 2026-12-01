@@ -1,0 +1,77 @@
+---
+id: "MAPEDIT.837"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+---
+
+# MAPEDIT.837 — 16947 west: the mill, use the mill model on the border of its two entrance rooms
+
+## Request
+
+Request: the user, 2026-11-15: "16947, west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms."
+Rooms / stable keys: The mill west of 16947 (tools/entrance_report.py: door 16947:west) and its other entrance room.
+Expected result: The mill model stands on the border of its two entrance rooms.
+
+Small compatible requests share one batch owner/worktree and validation report;
+follow the batch workflow in `docs/agent-workflow.md`.
+These three lines are sufficient to file a request. Fill the remaining fields when
+processing it; expand into a separate design only when the change needs one.
+
+## Edit and acceptance
+
+Batch / shared handoff: <IDs or link; owner/worktree>
+Map identity: <when relevant>
+Authoring frame / displayed frame: <when relevant>
+Edit / owned layer entries: <before → after; reason/evidence>
+Undo: <script/diff/journal and this ticket's touched entries>
+Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
+Dependencies / unresolved choices: <IDs or none>
+
+Check direction first, then passages, overlaps, frame crossings and miniature
+entrances. Keep the source grid separate from float layout, compare arrows and
+exemptions before/after, and do not overwrite the game's live overlay. One named
+place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+
+## Result and handoff
+
+Geometry acceptance: <expected result met, outstanding issue or not checked>
+Focused checks / batch quick gate: <shared report link; relevant verdicts>
+Found refresh: <not needed, pending or completed; designated writer/shared evidence>
+Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
+Branch / SHA / dirty paths: <shared handoff link or record>
+Status / next action / blockers: <per-ticket result>
+
+Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
+ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Batch 834 (map-edit coordinator, 2026-11-16/17)
+
+Edit: tools/place_by_hand/mapedit_1116_ruined_mill.json: space:ruined-mill front 16946 east, the mill on the border of its two entrance rooms 16946 By an Old Mill and 16947 Dry Streambed, at (439.5,-173), model assets/nature/fantasytown/watermill.glb (the only watermill); 16947 west draws no piece. Doubtful: the kit's colours may be brighter than the muted look.
+Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.
+
+## Acceptance 2026-11-17: broken
+
+The user's words (tools/accept.py, 2026-11-17-1543.json):
+
+> Not a mill model is used. A great ruine entrance btw, but not a mill model And the ground is broken.
+
+Capture rooms: 16947
+
+## Verification 2026-11-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> a dark ruin-like block, no recognisable mill model; ground patchy
+
+Look at: 16947 west side view low and close
+
+Pictures:
+- <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.837/16947-play-west.png
+- <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.837/16947-overview.png
+- <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.837/16947-close.png
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01); back to the open pool.

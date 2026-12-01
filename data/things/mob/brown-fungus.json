@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A cluster of bracket fungus on a short section of tree trunk, side view, plain background. Three overlapping semicircular shelves with concentric striped bands of chestnut brown, tan and cream, pale wavy edges, rough dark brown bark behind. Low-poly, simple flat materials, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "chestnut brown",
+    "tan",
+    "cream",
+    "dark bark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "brown fungus",
+    "names": [
+     "A brown fungus"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "A brown striated fungus hangs here, clinging to a tree trunk."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A tiered bracket fungus clinging to bark. Its shelves are semicircular and striated in concentric bands of brown, tan and cream, and their edges are pale. It should be modelled with a small section of trunk behind it, or so that it can be placed on a tree.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "af8a283b8635",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A brown striated fungus hangs here, clinging to a tree trunk.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says the fungus is brown, striated and clinging to a tree trunk, which describes a bracket fungus. The bush silhouette cannot show this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-fungus",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown fungus"
+ }
+}

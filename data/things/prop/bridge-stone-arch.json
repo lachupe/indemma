@@ -1,0 +1,68 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single-arch stone road bridge about 16 m long and 5 m wide, a round arch of dressed grey stone voussoirs over a stream or ravine, the deck slightly humped, a low solid parapet wall of the same stone on both sides with a flat coping, rubble spandrels, plain abutments at both ends meant to sink into the banks; weathered, a little moss in the joints and at the waterline, lichen on the coping. Muted greys and dull greens, sober Númenórean-Arnorian masonry, Middle-earth late Third Age, no ornament.",
+   "category": "prop",
+   "colours": [
+    "weathered grey stone",
+    "lichen",
+    "moss at the waterline"
+   ],
+   "condition": "sound",
+   "culture": "Men of Arnor, dwarves",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "11530": "On the Bridge: \"You are walking on a large and strong stone bridge.\"",
+     "12151": "Bridge over the River Glanduin: \"The bridge looks very old and sturdy.\"",
+     "12156": "Bridge over a Small Stream: \"A sturdy stone bridge makes crossing the stream comfortable.\"",
+     "13847": "Small Stone Bridge over the Brook: \"A stone bridge that once linked the two parcels of land still stands even now, long after the farm has fallen into disuse.\"",
+     "14893": "A Stone Bridge: \"The bridge is made of stone, and is well crafted.\"",
+     "5012": "Bridge over the Nen-i-Sul: \"Since the river flows at the bottom of a sizeable ravine, an impressive bridge spans the sides in a single arch of twenty yards.\"",
+     "5110": "Bridge across the Fissure: \"Exaggerating this, the hewn passage within the fissure crosses from the northern side of the fissure to the south by means a slightly arched bridge.\"",
+     "7131": "Bridge over the Bruinen: \"This bridge is considerably high above the River Bruinen which lies below.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind stone_arch)",
+   "look": "A built bridge of dressed stone on a single arch, with a parapet, low walls or carved railings: the roads of Arnor, Eregion and the dwarves, Tharbad's bridge over the Greyflood, the great bridges over Durin's Chimney.",
+   "material": [
+    "blue-grey stone",
+    "light-grey stone",
+    "limestone",
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "Since the river flows at the bottom of a sizeable ravine, an impressive bridge spans the sides in a single arch of twenty yards.",
+   "shown": "19 rooms: Bridge over the Nen-i-Sul 5012, Bridge across the Fissure 5110, Bridge over the Bruinen 7131, On the Bridge 11530, Bridge over the River Glanduin 12151, Bridge over a Small Stream 12156, Small Stone Bridge over the Brook 13847, A Stone Bridge 14893, Bridge in the Pass 15265, An Old Stone Bridge 15549, Durin's Chimney 37452, Durin's Chimney 37453, Durin's Chimney 37770, Durin's Chimney 37771, Durin's Chimney 37894, Durin's Chimney 37896, Narrow Stone Bridge 110559, On a Small Stone Bridge 116180, Old Stone Bridge 116798",
+   "size_m": [
+    16.0,
+    5.0,
+    7.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:stone (flagstones, stubby parapet posts); BridgeArch (a hump where the banks cannot rise) (models: assets/nature/naturekit/bridge_stone.glb (in NatureKit's table, placed by no rule)). Covers the words: partly. The deck is a flat slab on posts: no arch under it, no spandrels or voussoirs, the parapet is posts not a wall; high bridges (5012's twenty-yard arch over a ravine, 7131 over the Bruinen) read as a slab at road height. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-stone-arch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"stone_arch\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

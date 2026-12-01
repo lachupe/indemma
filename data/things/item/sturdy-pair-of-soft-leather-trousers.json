@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of tight brown leather trousers laid flat, front view, plain background. Thicker dark brown leather pads sewn over the thighs and shins, joined by rounded leather knee guards, with stitched seams. Plain, lightly worn.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard's quartermaster (man)",
+     "dwarven smith (dwarf)",
+     "dwarven steward (dwarf)",
+     "elven lieutenant (elf)",
+     "elven trapper (elf)",
+     "fussy valet (?)",
+     "shirriff (hobbit)",
+     "vubur the innkeeper (dwarf)"
+    ],
+    "description": "The tightly fitting trousers-come-greaves have been constructed by using thigh and shin guards joined together by protective knee guards. The trousers appear to offer the user slight discomfort, whilst allowing some protection and flexibility.",
+    "key": "sturdy pair of soft leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "soft",
+     "leather",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of soft leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Tight-fitting leather trousers with sewn-on thigh and shin guards of thicker leather, joined at protective knee guards. Softer than the rigid kind but stiff at the guards. Plain and used.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa0e912bb24f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thigh and shin guards joined together by protective knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.38,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives tight trousers-come-greaves with thigh, shin and knee guards. Many carriers across peoples point to a common make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-soft-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of soft leather trousers"
+ }
+}

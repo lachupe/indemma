@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "Middle-aged man, thin shifty face, narrow eyes, stubble. Floppy brown felt hat, brown wool shirt, grey trousers, brown leather belt with a small iron lantern, stiff leather boots. Short sword in right hand, large iron key in left. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "shortsword",
+    "iron key",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "earth brown",
+    "grey wool",
+    "dark leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "harry the gatekeeper",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "Harry Goatleaf is trusted to man this gate, but from his shifty-looking face you would be foolish to do the same.\nPerhaps he has some personal agenda.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a Bree town key (held)",
+      "a brown hat (worn on head)",
+      "a brown shirt (worn on body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "Harry the Gatekeeper"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Red.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A Bree-land gatekeeper of middling build with a shifty, narrow-eyed face. He wears a brown hat, a brown shirt and grey trousers with a brown leather belt, and stiff leather boots. A lantern hangs from his belt. He holds the gate key in one hand and a shortsword in the other.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df29bded210c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "from his shifty-looking face you would be foolish to do the same",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text gives a shifty gatekeeper in plain brown and grey clothes, with a key, a lantern and a shortsword. The current red army captain is wrong for a Bree townsman."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:harry-the-gatekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "harry the gatekeeper"
+ }
+}

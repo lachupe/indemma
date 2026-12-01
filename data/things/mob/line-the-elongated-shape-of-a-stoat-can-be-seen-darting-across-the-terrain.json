@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A stoat, side view, full body, plain background. Long slender low body, short legs, small rounded ears, long tail with a black tip. Russet-brown back and creamy white belly. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite"
+   ],
+   "colours": [
+    "russet brown",
+    "cream belly",
+    "black tail tip"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.12,
+   "input": {
+    "key": "line:the elongated shape of a stoat can be seen darting across the terrain",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "The elongated shape of a stoat can be seen darting across the terrain."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Ancient Broken Road",
+     "the Old East Road"
+    ]
+   },
+   "look": "A small stoat with a long, slender, low body, short legs and a long tail with a black tip. Its coat is russet brown above and creamy below. It darts quickly across the ground.",
+   "model_subject": "stoat",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a3f331b6d340",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elongated shape of a stoat",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line stresses its elongated shape, which the rat stand-in does not give. It needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-the-elongated-shape-of-a-stoat-can-be-seen-darting-across-the-terrain",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-the-elongated-shape-of-a-stoat-can-be-seen-darting-across-the-terrain-model",
+   "sha256": "c21168328f8a5dcf3172cd4315c28f167cce348ea0fbd20c4e7271d274253009",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:the elongated shape of a stoat can be seen darting across the terrain"
+ }
+}

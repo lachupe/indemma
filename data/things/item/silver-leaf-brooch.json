@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A silver brooch shaped like an oak leaf lying flat, front view, plain background. A single oak leaf with rounded lobes, a short stem and fine raised veins, made of pale soft silver with a dim sheen, a pin on the back. Plain and delicate.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "soft grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This fine silver brooch, folded over at least a hundred times, is moulded in the shape of an oak leaf. The intense detail and purity of the metal is reminiscent of the work done by the long ago vanquished elven-smiths of Eregion.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Nosell"
+    ],
+    "identify": "silver object",
+    "key": "silver-leaf brooch",
+    "keywords": [
+     "brooch",
+     "silver",
+     "leaf"
+    ],
+    "names": [
+     "a silver-leaf brooch"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A brooch of fine, pure silver shaped as a single oak leaf, with rounded lobes and finely worked veins. It is made of silver folded over many times and is beautifully detailed. A pin on the back fastens it to a cloak, and its old silver has a soft, dim sheen.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "167827bd931c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "moulded in the shape of an oak leaf",
+   "shown": "worn",
+   "size_m": [
+    0.07,
+    0.05,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives an oak-leaf shape in pure, finely detailed silver. It is likened to the work of the elven-smiths of Eregion, so it is old elven work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-leaf-brooch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver-leaf brooch"
+ }
+}

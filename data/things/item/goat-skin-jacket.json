@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude hip-length jacket of goat hide with the hair left on, patched brown and white, laid flat from the front. It has long sleeves, thick coarse visible seams and an open front with no buttons. Plain and functional, slightly worn. Plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "off-white",
+    "dark tan"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "goatherd (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "worn",
+     "weight_words": "three pounds"
+    },
+    "description": "A brown and white goat gave her skin for this jacket. The seams and design of the jacket are crude and purely functional. This garment was made for cold nights out in the wilderness.",
+    "identify": "clothing",
+    "key": "goat skin jacket",
+    "keywords": [
+     "jacket",
+     "goatskin"
+    ],
+    "names": [
+     "a goat skin jacket"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A hip-length jacket of goat hide with the hair left on, patched in brown and white. It is crudely cut with thick, plainly visible seams and no ornament. It is meant for warmth on cold nights.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b64af701a3b3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A brown and white goat gave her skin for this jacket.",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names a brown and white goat skin and crude, purely functional seams; it is worn by a goatherd, so it is simple rural work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:goat-skin-jacket",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "goat skin jacket"
+ }
+}

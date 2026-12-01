@@ -1,0 +1,31 @@
+{
+	"name": "anduin-ferry",
+	"who": "mume-da/night-waters, 2026-10-15 (FIX.113: decided without asking, the user's word of 2026-10-15)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:111275",
+			"frame": "",
+			"at": [
+				454.0,
+				-173.0,
+				0
+			],
+			"was": [
+				454.0,
+				-176.0,
+				0
+			],
+			"evidence": "FIX.113: Ferry in the Anduin (111275) stood in the cell of Anduin River (98125), between its banks, Light Forest on the Riverbank (98121) west and Forest of Oaks (98049) east, the ways it has, and afloat (`afloat`): the river stays in its cell under the ferry as a river under a hand's bridge over its own cell (LayoutLand.rivers_under(), between Deep Bend in the River Anduin 98025 north and Anduin River Bend 98123 south), but at its own level, and the ferry's deck lies on its water (LayoutLand.afloat_by_hand(), MapLayout.AFLOAT_DECK), the banks at theirs: a vessel, not a bridge. MMapper drew it three cells south (454,-176), on land (a patch of reeds), and both its ways jumped. Undo: drop this line (tools/place_by_hand/anduin_ferry.json)",
+			"afloat": true
+		}
+	],
+	"spaces": {},
+	"watch": [
+		98125,
+		98121,
+		98049,
+		98025,
+		98123
+	]
+}

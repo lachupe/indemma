@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small dark piece of bird breast meat lying flat, lean and dense deep red flesh, browned dull outer surface, traces of blood, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "deep red",
+    "dull maroon"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of pigeon meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "pigeon-meat"
+    ],
+    "names": [
+     "a small piece of pigeon meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small, dark piece of pigeon breast, browned outside with traces of blood. It is lean and dense, with no fat. It looks short-lived.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95fbf1bf026a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives browned meat with blood traces, and pigeon breast is dark meat. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-pigeon-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of pigeon meat"
+ }
+}

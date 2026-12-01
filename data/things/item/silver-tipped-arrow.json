@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single arrow about 75 cm long, straight pale wooden shaft with a thin bright metal line inlaid along its length, narrow leaf-shaped silver arrowhead, three light grey feather fletchings at the end, clean fine make. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "pale wood brown",
+    "silver",
+    "light grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The text does not describe the shaft or fletching, so those are guessed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "good",
+     "aura": [
+      "magical"
+     ],
+     "damage": "average",
+     "material": [
+      "silver"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "damage": 8,
+    "description": "The arrow is laced with a mithril lining, but more noticeable is its bright shining silver tip that has a glowing hue about it.",
+    "flags": [
+     "Magic",
+     "Eff vs spirit"
+    ],
+    "identify": "silver missile",
+    "key": "silver-tipped arrow",
+    "keywords": [
+     "arrow",
+     "missile",
+     "silver",
+     "tipped",
+     "silver-tipped"
+    ],
+    "names": [
+     "a silver-tipped arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 2
+   },
+   "kit": "missile",
+   "look": "A straight, slim arrow with a pale shaft and a thin inlaid line of bright metal running along it. It has a narrow leaf-shaped head of silver and three grey fletchings at the nock. It is clean and finely made.",
+   "material": [
+    "wood",
+    "silver",
+    "mithril",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6bc56b96a25f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "laced with a mithril lining, but more noticeable is its bright shining silver tip",
+   "shown": "on back",
+   "size_m": [
+    0.75,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The silver tip and mithril lining set it apart from a common arrow. Its glowing hue is left to the client's effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-tipped-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver-tipped arrow"
+ }
+}

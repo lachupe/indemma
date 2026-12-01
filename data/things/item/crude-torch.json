@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A dry knobbly tree branch about 75 cm long, rough grey-brown bark partly peeled, slightly thicker and charred black at one end, no wrapping or binding, side view, plain background",
+   "category": "light",
+   "colours": [
+    "grey-brown wood",
+    "charred black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This makeshift torch is about two and a half feet in length. It is nothing more than a dry branch meant to be set aflame at one end, and held in the other. It has none of the wrappings of a proper torch, and looks like it will burn through very quickly.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "light source",
+    "key": "crude torch",
+    "keywords": [
+     "torch",
+     "crude"
+    ],
+    "names": [
+     "a crude torch"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A dry, knobbly branch about two and a half feet long with the bark partly on. It has no wrappings; one end is a little charred for lighting and the other is held as a grip. The client adds the flame.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b54e5e3a4fe",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "nothing more than a dry branch",
+   "shown": "in hand",
+   "size_m": [
+    0.76,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a bare dry branch about two and a half feet long with none of the wrappings of a proper torch. No stock kit is a torch, and no flame is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crude-torch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crude torch"
+ }
+}

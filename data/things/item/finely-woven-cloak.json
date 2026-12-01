@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long light hooded cloak of fine close-woven grey-green cloth, hanging upright as if on a figure, falling from shoulder to shin. No pattern, soft folds, small plain leaf-shaped clasp at the throat in dull silver. Muted grey and dull green tones, slightly worn hem. Front view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "grey-green",
+    "silver-grey",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The grey colour comes from the keywords, not from the description."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "aura": [
+      "magical"
+     ],
+     "condition": "used",
+     "mend": "quite difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "Almost unmatched in quality, this fine cloak shifts and shimmers, providing\nthe wearer with cover and warmth in any condition. The cloak seems to fade\ninto the background, giving the owner an almost unearthly essence and an\neerie ability to evade both blows and foes alike.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "finely woven cloak",
+    "keywords": [
+     "cloak",
+     "Galadhrim",
+     "fine",
+     "grey",
+     "woven-cloak"
+    ],
+    "names": [
+     "a finely woven cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, light hooded cloak that falls from the shoulders to the shins. It is cut from very fine, close-woven cloth with no seam or pattern showing, and it is fastened at the throat by a small plain clasp shaped like a leaf. The cloth is grey with a faint green cast and drapes softly. The hem shows only light wear from long use.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e67441feaad",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this fine cloak shifts and shimmers",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.9,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The keywords Galadhrim and grey and the text's fine shimmering cloth point to an elven cloak of Lórien. No weapon kit applies, and the client shows nothing today. The shimmer is magic and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:finely-woven-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "finely woven cloak"
+ }
+}

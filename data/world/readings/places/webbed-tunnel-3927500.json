@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "webbed-tunnel-3927500",
+ "space": "space:webbed-tunnel",
+ "bundle_hash": "20e1583d98f8",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spider-infested earthen tunnel under the plains, with a bear's den at its far end. From the High Plain a hidden web cover opens on a small tunnel that runs west and bends north, hung with webs and cocoons, into a drafty webbed cavern; a hidden thick web to the west hides the great spider's nest, and a hidden boulder to the north closes a leaf-lined bear den that opens east, behind dense vegetation, onto a dip in the plains.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8465945",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Webs cover this small tunnel"
+  },
+  {
+   "key": "mume:1938452",
+   "name": "Webbed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Sticky silk webs hang from the ceiling"
+  },
+  {
+   "key": "mume:4683524",
+   "name": "Drafty Webbed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang from the ceiling like"
+  },
+  {
+   "key": "mume:3160592",
+   "name": "Leaf-covered Bear Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of the den are made of"
+  },
+  {
+   "key": "mume:8520341",
+   "name": "Spider's Nest",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Hung in the corner of the cavern"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "where the tunnel\nrises slightly",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8465945",
+   "exit": "east",
+   "to": "High Plain",
+   "what": "a hidden web cover closing the tunnel's mouth on a windswept hill"
+  },
+  {
+   "room": "mume:3160592",
+   "exit": "east",
+   "to": "Deep Dip in the Plains",
+   "what": "the bear den's mouth, hidden by dense vegetation, onto a dip in the plains"
+  }
+ ],
+ "doubts": [
+  "The first tunnel's 'top seems to stop at a thick, webbed cover' while its exit to the High Plain is east: a second look should decide whether the hidden web cover is a lid overhead (a way up) or a curtain across the east mouth.",
+  "The bear den lets 'some sunlight' in through the vegetation at its mouth yet is NO_SUNDEATH; it is drawn under rock with a bright, screened mouth.",
+  "The High Plain is a hilltop and the Deep Dip a hollow, so the tunnel probably falls from east to north; only a slight rise between the two tunnel rooms is stated, and the whole place is drawn on one level.",
+  "The tunnels' walls are mud and webbing with no word of digging; they are written natural, though a spider or a bear may have dug them."
+ ]
+}

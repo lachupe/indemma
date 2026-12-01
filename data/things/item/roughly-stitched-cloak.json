@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long hooded cloak sewn from large irregular panels of fine deep green cloth and fine soft grey cloth. Thick, crude, uneven stitches join the panels together. The fabric is matte and smooth, and the seams are slightly frayed. Shown hanging upright from the shoulders, side view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "deep green",
+    "soft grey",
+    "dark thread"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fine fabrics may be elven cloth, but the text does not say so.",
+    "The text does not say whether the cloak has a hood."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "used",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The cloak is partly made from a finely-woven fabric of a deep green colour and partly made of a fine grey cloth. The two fabrics are of great workmanship and quality, while the tailor who stitched them together did a thorough if crude job. The result, while rough, makes detection of the wearer difficult.",
+    "flags": [
+     "Magic",
+     "Move regen +3"
+    ],
+    "identify": "clothing",
+    "key": "roughly stitched cloak",
+    "keywords": [
+     "cloak",
+     "stiched",
+     "roughly",
+     "green",
+     "grey"
+    ],
+    "names": [
+     "a roughly stitched cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A full cloak pieced from two fine fabrics: panels of finely woven deep green and of fine grey cloth. The panels are joined with thick, crude but sturdy seams. The fabric itself is of high quality, but the cloak is used and fraying slightly at the seams.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "14b46844cd5e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "partly made from a finely-woven fabric of a deep green colour and partly made of a fine grey cloth",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a patchwork of fine green and grey fabrics joined with crude stitching. It is meant to hide the wearer, so it is kept in muted woodland colours."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:roughly-stitched-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "roughly stitched cloak"
+ }
+}

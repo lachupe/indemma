@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long ankle-length robe of fine off-white wool with long wide sleeves, the cuffs and hem embroidered with bands of dull gold thread in flowing leaf and vine patterns, soft straight folds, plain and elegant, shown upright on an invisible form, front view, plain grey background",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "dull gold",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The text calls the stitching elaborate but does not name its pattern; leaf work is assumed from its elven make."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This Noldorin robe is woven from the finest white wool. The sleeves and hem are elaborately stitched with golden thread.",
+    "identify": "clothing",
+    "key": "daedeltiri robe",
+    "keywords": [
+     "robe",
+     "daedeltiri"
+    ],
+    "names": [
+     "a Daedeltiri robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, ankle-length robe of fine white wool with full sleeves, falling in soft, straight folds. Bands of golden thread are stitched in flowing leaf-and-vine patterns around the cuffs and the hem. It is clean and new, its gold thread soft and dim rather than bright.",
+   "material": [
+    "wool",
+    "gold thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d5ee843eae75",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven from the finest white wool",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text names white wool and gold-stitched sleeves and hem. As a Noldorin robe its embroidery is elegant and plain, and it is not covered by any weapon kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:daedeltiri-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "daedeltiri robe"
+ }
+}

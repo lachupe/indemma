@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "giant",
+   "basis": "implied",
+   "brief": "Full body, plain background. An enormous man-shaped giant with grey craggy skin like weathered granite and patches of lichen, heavy jaw, deep-set eyes, bald head, crude dark hide wrap around the waist, a rough stone club in one hand, glaring. Muted earthy colours, low-poly, one material per part.",
+   "build": "huge",
+   "carries": [
+    "stone club"
+   ],
+   "clips": [
+    "attack_smash",
+    "throw_rock",
+    "roar"
+   ],
+   "colours": [
+    "granite grey",
+    "lichen green",
+    "dark hide brown",
+    "slate"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 5.5,
+   "input": {
+    "key": "huge stone giant",
+    "names": [
+     "A huge stone giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "giant",
+    "room": [
+     "A huge stone giant is here, glaring at you."
+    ],
+    "zones": [
+     "Southern Mirkwood",
+     "the Ancient Broken Road",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "An enormous man-shaped giant whose skin is grey and craggy like weathered rock, with a heavy jaw, deep-set eyes and no hair. It wears a crude hide wrap and carries a rough boulder or a stone club, and glares down with a slow, massive bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6294c6d46de9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge stone giant is here, glaring at you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today's bandit thug cannot show a huge giant of stone. It needs a new model of a rock-skinned giant like those of the Misty Mountains."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:huge-stone-giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/huge-stone-giant-model",
+   "sha256": "f469fee55f0b1266ad5449ac3c1cfe82e1c0c332c50c6cd4c3a4fd419b888182",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "huge stone giant"
+ }
+}

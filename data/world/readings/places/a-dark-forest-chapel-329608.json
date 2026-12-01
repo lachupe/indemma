@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dark-forest-chapel-329608",
+ "space": "space:a-dark-forest-chapel",
+ "bundle_hash": "53055f630d63",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small chapel of roots and dirt under the dark forest, entered from the Glade of Darkness to the north: a root-beamed chapel with a root throne and a campfire, and east of it the Cloister, the forest priest Eblees' sleeping chamber of tendrils and humus.",
+ "kind": "chapel",
+ "rooms": [
+  {
+   "key": "mume:16696619",
+   "name": "A Dark Forest Chapel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The\nceiling is composed of roots"
+  },
+  {
+   "key": "mume:10944620",
+   "name": "The Cloister",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The roots and tendrils have\nshaped the room"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "composed of roots and dirt specifically shaped",
+   "near:Glade of Darkness"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16696619",
+   "exit": "north",
+   "to": "Glade of Darkness",
+   "what": "a way under the roots from a dark glade whose floor murmurs from beneath"
+  }
+ ],
+ "doubts": [
+  "The chapel is walled and roofed with living roots and dirt under the forest floor (the glade speaks of murmuring from under the forest floor), yet it is reached by a level exit north: check whether the drawing should sink it a little below the Glade of Darkness rather than set it beside it at ground level.",
+  "Neither room has a sun flag and both are INDOORS on the map; under_rock (earth and roots overhead) was chosen over indoors, and the walls were judged hewn (shaped earth and roots) rather than built: a second look should confirm the roots read as a hollow in the earth and not a timber hut."
+ ]
+}

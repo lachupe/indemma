@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy one-handed axe with a broad crude head of blackened hammered iron with an uneven notched edge, fixed to a thick dark wooden haft with riveted iron bands, rough leather wrapping at the grip, dents and hammer marks, about 80 cm long, lying flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "blackened iron",
+    "dark brown",
+    "soot grey"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "Without a description, the shape of the head and whether it is wielded with one hand or two are unknown."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "damage": 14.1,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs spell"
+    ],
+    "key": "darkened orkish axe",
+    "keywords": [],
+    "names": [
+     "darkened orkish axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 264
+   },
+   "kit": "axe",
+   "look": "A heavy cleaving axe with a broad, crude, jagged-edged head of blackened, hammered iron. The head is bound to a thick dark-wood haft with iron bands and wrapped with leather at the grip. It is rough, dented and scorched-looking.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f6eb6252641b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "darkened orkish axe",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.3,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, but its name makes it orc work, which calls for crude black iron rather than the clean stock axe. Its weight suggests a heavy single head."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:darkened-orkish-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "darkened orkish axe"
+ }
+}

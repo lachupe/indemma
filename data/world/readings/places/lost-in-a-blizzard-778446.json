@@ -1,0 +1,158 @@
+{
+ "prompt": "pr-1",
+ "place": "lost-in-a-blizzard-778446",
+ "space": "space:lost-in-a-blizzard",
+ "bundle_hash": "963e38952a72",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "The walker leaves the trail over the High Pass, is soon lost, and is driven on one way only through snow and a blizzard until frostbite forces him to dig a cave into a snowdrift. When the weather clears he comes out onto a snowfield high above, sees the path below and walks down to it. No step of the way can be walked back.",
+ "kind": "mountainside",
+ "rooms": [
+  {
+   "key": "mume:243676",
+   "name": "Soon Lost",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:MOUNTAINS"
+  },
+  {
+   "key": "mume:7505785",
+   "name": "The Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:MOUNTAINS"
+  },
+  {
+   "key": "mume:15904378",
+   "name": "Mountains",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Snow covers the ground, and there"
+  },
+  {
+   "key": "mume:3918419",
+   "name": "Lost in a Blizzard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Snow is drifting in the wind"
+  },
+  {
+   "key": "mume:7469741",
+   "name": "Lost in a Blizzard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground is still covered by snow"
+  },
+  {
+   "key": "mume:13639605",
+   "name": "A Very Cold Place",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The snow is dry and crispy"
+  },
+  {
+   "key": "mume:5719859",
+   "name": "Snow Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "protected by metres of packed snow"
+  },
+  {
+   "key": "mume:6979512",
+   "name": "Outside the Cave",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a snowfield high up in the Mountains"
+  },
+  {
+   "key": "mume:21599",
+   "name": "By the Trail",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the path just a bit below you"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7505785",
+   "exit": "up",
+   "to": "mume:15904378",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "step",
+   "basis": "context",
+   "quote": "map:pandora"
+  },
+  {
+   "from": "mume:5719859",
+   "exit": "up",
+   "to": "mume:6979512",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "dig a tunnel some metres into the"
+  },
+  {
+   "from": "mume:6979512",
+   "exit": "down",
+   "to": "mume:21599",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the path you left below you"
+  }
+ ],
+ "levels": {
+  "arrangement": "serpentine",
+  "direction": "",
+  "evidence": [
+   "a snowfield high up in the Mountains",
+   "the path you left below you",
+   "map:pandora"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:21599",
+   "exit": "down",
+   "to": "Trail",
+   "what": "the last steps down onto the trail of the High Pass, with no way back up"
+  },
+  {
+   "room": "mume:243676",
+   "exit": "",
+   "to": "Mountains",
+   "what": "leaving the trail northward into the snow, with no way back"
+  }
+ ],
+ "doubts": [
+  "Every way here is one-way and the text gives no bearing for any of them: all three bearings are MMapper's sheet alone. The walker does not know where he is, and the text means that.",
+  "The way up from The Hill says nothing of climbing ('Your only option is to walk on'); a step is read because Pandora draws the next rooms half a storey higher. It could be level ground.",
+  "The Snow Cave is dug by the walker into a snowdrift, a few metres in and level: it is under snow, not rock, and read `under_rock`, hewn, for want of a better word; cave rock would be the wrong drawing. Its way out is called 'up' and leads to a snowfield 'high up' from which the path is seen 'below': read as walking out and up along the ground (the cave is a tunnel into the drift's side), though Pandora draws the snowfield straight over the cave.",
+  "No room has a sun flag. The first two rooms say nothing of the ground they stand on but 'the hill east of here': slope by the terrain only.",
+  "By the Trail is 'just a bit' above the trail, and the snowfield above it gives 'a good overlook': a storey for the snowfield is a judgement."
+ ]
+}

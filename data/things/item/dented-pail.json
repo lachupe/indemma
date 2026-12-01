@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A cylindrical metal bucket of thin dull grey iron, rolled rim, curved wire bail handle on two side lugs, many dents in the sides, rust brown stains, scuffed surface. Object alone, upright, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "dull grey",
+    "rust brown",
+    "dark grey"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "six pounds"
+    },
+    "description": "This cylindrical container is mainly used to hold liquids. It can be carried about by its handle and is made of poor metal. Its many dents imply it has been handled carelessly in the past.",
+    "flags": [
+     "195 water"
+    ],
+    "identify": "drink container",
+    "key": "dented pail",
+    "keywords": [
+     "pail",
+     "dented"
+    ],
+    "names": [
+     "a dented pail"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "A cylindrical pail of thin, poor-quality metal with a rolled rim and a wire bail handle hooked through two side lugs. The sides are pocked with many dents and the surface is dull and stained.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88cc1ff99113",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It can be carried about by its handle and is made of poor metal. Its many dents",
+   "shown": "in hand",
+   "size_m": [
+    0.28,
+    0.28,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a cylindrical liquid container of poor metal with a handle and many dents. It is carried by its handle, so it is shown in hand, and no kit fits it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dented-pail",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dented pail"
+ }
+}

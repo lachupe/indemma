@@ -1,0 +1,90 @@
+---
+id: "MAPEDIT.719"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "bb463b0f55b5379c496c1e2cf3c9e74e"
+requested_at: "2026-11-14T15:30:31Z"
+stage: "shots"
+branch: "mapedit/batch-mreq-1114"
+stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# MAPEDIT.719 — we need a path or a valley leading to a proper icon of a village on the other side, replacing curren
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117818",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117818"
+  },
+  "created_at": "2026-11-14T15:30:31Z",
+  "description": "we need a path or a valley leading to a proper icon of a village on the other side, replacing current white gates one.",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "bb463b0f55b5379c496c1e2cf3c9e74e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          229,
+          -60
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          229,
+          -60,
+          0.48679518699646
+        ]
+      },
+      "key": "mume:4936962",
+      "map_id": "117818",
+      "mmapper_cell": [
+        235,
+        -50,
+        0
+      ],
+      "name": "Steep-walled Gully"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T15:30:39.574Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Model request: `building:village-entrance-icon` (requested, P2) in docs/model-requests.md (2026-11-15)
+## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
+
+Needs code, not hand data. Steep-walled Gully 117818's west way into the Camp in the Rolling Hills (space:camp-in-the-rolling-hills, hut icon) is a portal from open land, and a way into a place from open ground is always drawn as the muted waymark (SpaceEntries: "into anything else a waymark", PortalIcon.build_waymark(), edge table icon waymark by rule) whatever the site's entrance says (the reading names it kind path, set_into open, conf 0.4). The user wants the gully/valley leading to the camp's own village icon: that is a rule that lets a path-kind way in from open land carry the site's icon (hut/village) at the end of a cut valley or path (land step), instead of the waymark. Left open; no site row written, since it would not change the waymark.

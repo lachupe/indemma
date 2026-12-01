@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long flowing linen skirt reaching the ankles, front view, plain background. Soft folds, gathered waistband, vertical stripes of cream, dull blue and faded russet. Simple stitched pattern along the hem. Matte cloth, plain and homely.",
+   "category": "clothing",
+   "colours": [
+    "undyed linen cream",
+    "dull blue",
+    "faded russet"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "striped flowing skirt",
+    "keywords": [
+     "skirt",
+     "striped"
+    ],
+    "names": [
+     "a striped flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, loose skirt of good linen falling to the ankles in soft folds. It is patterned with stripes, and simple stitched decorations run along the hem. It is new and clean.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fef2dff3c4a4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives long, flowing linen with a decorated hem, and the name adds stripes. The stripe colours are a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped flowing skirt"
+ }
+}

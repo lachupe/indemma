@@ -1,0 +1,449 @@
+{
+	"name": "layout-batch",
+	"who": "the user, 2026-10-17 (the layout batch of the height-field walk)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				440.0,
+				-52.0,
+				448.0,
+				-47.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				449.0,
+				-49.0,
+				455.0,
+				-44.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				446.0,
+				-54.0,
+				453.0,
+				-49.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				466.0,
+				-63.0,
+				470.0,
+				-58.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				380.0,
+				-158.0,
+				387.0,
+				-153.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				64.0,
+				-86.0,
+				70.0,
+				-82.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8264",
+			"frame": "",
+			"at": [
+				444.75,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.53 L1 (the user, 2026-10-17, of the Dangerous Climb 8264-116257): \"starting from the bottom squeeze two rooms into one, leave the last room for the top only ... Make the steps less steep. Add the top in the last room.\": Dangerous Climb 8264 the west half of its cell (445,-51)"
+		},
+		{
+			"room": "map:116255",
+			"frame": "",
+			"at": [
+				445.25,
+				-51.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.53 L1 (the user, 2026-10-17, of the Dangerous Climb 8264-116257): \"starting from the bottom squeeze two rooms into one, leave the last room for the top only ... Make the steps less steep. Add the top in the last room.\": Dangerous Climb 116255 squeezed into 8264's cell, the east half"
+		},
+		{
+			"room": "map:8571",
+			"frame": "",
+			"at": [
+				451.0,
+				-47.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": North of a Huge Rock 8571 the south half of its cell (451,-47)"
+		},
+		{
+			"room": "map:8570",
+			"frame": "",
+			"at": [
+				451.0,
+				-46.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": In the Mountains 8570 squeezed into 8571's cell, the north half, on the same side of the valley"
+		},
+		{
+			"room": "map:8569",
+			"frame": "",
+			"at": [
+				451.75,
+				-47.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": In the Mountains 8569 the west half of the free cell east of 8571 (452,-47)"
+		},
+		{
+			"room": "map:8551",
+			"frame": "",
+			"at": [
+				452.25,
+				-47.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": Below a Ledge 8551 squeezed with 8569 into the free cell (452,-47), the east half; its way down leads to Dark Valley 8563 in the cell north of it"
+		},
+		{
+			"room": "map:8489",
+			"frame": "",
+			"at": [
+				450.0,
+				-51.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.57 L10 (the user, 2026-10-17, K10 the lake shore): \"8490 lake shore (storey -1, 31.5 down to 8489): to storey 0 next to the lakes, north of 8489 (8489 n -> 8490): its own cell north of 8489 if free, else squeezed into 8489's cell (north half).\" The cell north of 8489, (450,-50), is held by Trail 8459 and Trail through the Mountains 8462: A Mountain Lake 8489 the south half of its cell (450,-51)"
+		},
+		{
+			"room": "map:8490",
+			"frame": "",
+			"at": [
+				450.0,
+				-50.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.57 L10 (the user, 2026-10-17, K10 the lake shore): \"8490 lake shore (storey -1, 31.5 down to 8489): to storey 0 next to the lakes, north of 8489 (8489 n -> 8490): its own cell north of 8489 if free, else squeezed into 8489's cell (north half).\" The cell north of 8489, (450,-50), is held by Trail 8459 and Trail through the Mountains 8462: Beneath the Trail 8490 on storey 0 in the north half of 8489's cell, next to the lakes"
+		},
+		{
+			"room": "map:22735",
+			"frame": "",
+			"at": [
+				468.0,
+				-61.0,
+				1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.57 L11 (the user, 2026-10-17, K11): 22735 In a Tree: \"it must be above 8425\": stacked over 8425 (storey +1, really stacked: a tree), at 8425's cell: In a Tree 22735 a storey over Small Forest 8425 at (468,-61)"
+		},
+		{
+			"room": "map:16255",
+			"frame": "",
+			"at": [
+				383.0,
+				-154.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16255 the north half of its cell (383,-155)"
+		},
+		{
+			"room": "map:16346",
+			"frame": "",
+			"at": [
+				383.0,
+				-155.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16346 squeezed into the south half of 16255's cell; the cave 16256 is entered by its east side, in the hollow's east wall; its old cell (383,-156) is land"
+		},
+		{
+			"room": "map:110445",
+			"frame": "",
+			"at": [
+				66.75,
+				-84.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17): \"Farm Courtyard 110450 (Grey Havens, -1): a map mistake; to a squeeze, miniature or instance next to its western room\": Orchard 110445, the western room of the courtyard, the west half of its cell (67,-84)"
+		},
+		{
+			"room": "map:110450",
+			"frame": "",
+			"at": [
+				67.25,
+				-84.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17): \"Farm Courtyard 110450 (Grey Havens, -1): a map mistake; to a squeeze, miniature or instance next to its western room\": Farm Courtyard 110450 squeezed into the east half of Orchard 110445's cell (67,-84), the way its west exit says (the map has it a cell west of the orchard, on storey -1)"
+		}
+	],
+	"spaces": {
+		"space:the-tunnel-under-trail-end": {
+			"name": "The Tunnel under Trail End",
+			"rooms": [
+				"map:8627",
+				"map:8626",
+				"map:8625",
+				"map:8624",
+				"map:116218",
+				"map:116219"
+			],
+			"display": "instance",
+			"icon": "cave",
+			"origin": "hand",
+			"evidence": "MAPEDIT.55 L3 (the user, 2026-10-17, K03 the tunnel run under Trail End: instance): Steep Tunnel 8627, Tunnel 8626 and 8625, Cave Overlooking a Trail 116218 and Frost-rimmed Cavern 116219 are one instance, its portal on the north side of Trail End 123122; the insides not laid out; MAPEDIT.55 (the user, 2026-10-18: \"8625 and 8624 belong to the same instance, currently they are split for some reason\"): Sloping Tunnel 8624 joins the run (it was listed in the Zaugurz Outpost's rooms by MAPEDIT.58 L17 item 13, which split it from 8625); its south way into Branching Tunnels 8623 a way out into the Outpost",
+			"front": "map:123122 north"
+		},
+		"space:the-glacier": {
+			"display": "instance",
+			"icon": "path",
+			"origin": "hand",
+			"rooms": [
+				"map:8584",
+				"map:8585",
+				"map:8593",
+				"map:8597",
+				"map:8598",
+				"map:8600",
+				"map:8660"
+			],
+			"name": "The Glacier",
+			"evidence": "MAPEDIT.55 L6 (the user, 2026-10-17, K06 the glacier miniature of 7 rooms: instance): A Safe Trail 8660, On Some Snow 8585, On the Glacier 8597, At a Glacier 8598, Bend around the Mountain 8600, Close to the Top 8593 and Certain Death 8584 are one instance (a miniature of arrow census A071 before), entered east of 8659; the insides not laid out",
+			"front": "map:8659 east"
+		},
+		"space:a-dank-grotto": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.55 L7 (the user, 2026-10-17, K07 \"16244, 16245, 16246 (Dank Grotto, Cavern Pool, Blackened Cavern): instance (the user: best candidate)\"): A Dank Grotto 16244, Cavern Pool 16245 and A Blackened Cavern 16246, entered west of A Broad Shelf 16243, are an instance (a miniature before); 16243 stays in the world as the portal room"
+		},
+		"space:in-a-cramped-tunnel": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.55 L13 (the user, 2026-10-17, K13 \"16355 and 16354 ... instances\"): In a Cramped Tunnel 16355 and A Smelly Cavern 16354, entered north of the Head of the Valley 16356, are an instance (a miniature before)"
+		},
+		"space:the-waterfall-path": {
+			"name": "The Waterfall Path",
+			"rooms": [
+				"map:8466",
+				"map:8464",
+				"map:8467",
+				"map:8469",
+				"map:8470",
+				"map:8471",
+				"map:8463",
+				"map:8468"
+			],
+			"display": "instance",
+			"kind": "path",
+			"origin": "hand",
+			"evidence": "MAPEDIT.52 C (the user, 2026-10-17): \"starting from 8278, north of it has some icon of mountainous paths. 8466, 8464, 8467, 8469, 8470, 8471 -> all one instance\", and MAPEDIT.55 L9 (K09 the waterfall pit and the snow slide, the user, 2026-10-17): A Deep Valley 8463 and Under the Waterfall 8468 join it: the same place, the fall rooms of its slope",
+			"front": "map:8278 north"
+		},
+		"space:hidden-valley-2": {
+			"name": "Hidden Valley",
+			"rooms": [
+				"map:8348"
+			],
+			"display": "instance",
+			"icon": "door",
+			"origin": "hand",
+			"evidence": "MAPEDIT.58 L17 item 1 (MAPEDIT.45 round 5, the user, 2026-10-16: \"should be its own instance, with the door to the south\"): Hidden Valley 8348 an instance of its own, a door on the north side of Road through the Lower Pass 8301",
+			"front": "map:8301 north"
+		},
+		"space:inside-the-hut": {
+			"display": "instance",
+			"icon": "door",
+			"origin": "hand",
+			"evidence": "MAPEDIT.58 L17 item 2 (MAPEDIT.45 round 5, the user, 2026-10-16: \"West of End of the Path 8344 ... lack icon / building\"): the Hut, hidden in round 4, is an instance with its door in the rock west of End of the Path 8344 (a portal; it was display hidden, MAPEDIT.45 round 4)",
+			"front": "map:8344 west",
+			"portals": {
+				"map:8344 west": {
+					"at": [
+						461.0,
+						-57.0
+					],
+					"size": [
+						0.625,
+						0.625
+					]
+				}
+			}
+		},
+		"space:the-zaugurz-outpost": {
+			"display": "instance",
+			"icon": "cave",
+			"name": "The Zaugurz Outpost",
+			"origin": "hand",
+			"rooms": [
+				"mume:10470035",
+				"mume:3612830",
+				"mume:10366445",
+				"mume:138637",
+				"mume:13477573",
+				"mume:16443185",
+				"mume:2040946",
+				"mume:3856049",
+				"mume:12292860",
+				"mume:6491210",
+				"mume:6058349",
+				"mume:13054360",
+				"mume:5853879",
+				"mume:2800341",
+				"mume:9762108",
+				"mume:8855531",
+				"mume:7052402",
+				"mume:11485967",
+				"mume:13086033",
+				"mume:8936088",
+				"mume:9617562",
+				"mume:14098809",
+				"mume:2389319",
+				"mume:15160643",
+				"mume:9402445",
+				"mume:15069765",
+				"mume:15031867"
+			],
+			"evidence": "MAPEDIT.58 L17 item 13 (MAPEDIT.45 round 5, the user, 2026-10-16, standing at High Ledge 8604: \"There i am standing at the entrance to zaugurz orcs city. There has to be some icon. Cave, big cave etc\"): the Zaugurz Outpost's anchor is the east side of High Ledge 8604 (a big cave mouth, icon cave) into Collapsed Inner Cave 17927; the crack's way (8594 north) is a plain way in. It was the 28 rooms entered at the bottom of a crack, made a local space by hand 2026-09-25; the footprint the cell across the way in (the user, 2026-10-15: a portal cave's footprint should not level the land above it); MAPEDIT.55 (the user, 2026-10-18): Sloping Tunnel 8624 (mume:3538812) left to the Tunnel under Trail End with 8625",
+			"front": "map:8604 east",
+			"portals": {
+				"mume:4037107 north": {
+					"look": "none",
+					"evidence": "the crack's way (8594 On the Edge north into 8595 Bottom of a Crack) is a plain way in: a natural way, no model; the Outpost's portal is its anchor, the big cave mouth east of High Ledge 8604 (MAPEDIT.58 L17 item 13; docs/tasks/archive/height-field/entrances.md, the user, 2026-10-17: \"So we need to allow instances to have multiple exits? why is this a problem? Needs a solution for sure.\")"
+				},
+				"map:8604 east": {
+					"at": [
+						449.0,
+						-42.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		8264.0,
+		116255.0,
+		116256.0,
+		116257.0,
+		8265.0,
+		8571.0,
+		8570.0,
+		8569.0,
+		8551.0,
+		8563.0,
+		8573.0,
+		8572.0,
+		8625.0,
+		8626.0,
+		8627.0,
+		116218.0,
+		116219.0,
+		123122.0,
+		8584.0,
+		8660.0,
+		8659.0,
+		16243.0,
+		16244.0,
+		16245.0,
+		16246.0,
+		16354.0,
+		16355.0,
+		16356.0,
+		8463.0,
+		8468.0,
+		8490.0,
+		8489.0,
+		8488.0,
+		8491.0,
+		8492.0,
+		22735.0,
+		8425.0,
+		8428.0,
+		16255.0,
+		16346.0,
+		16256.0,
+		7730.0,
+		7623.0,
+		7731.0,
+		8348.0,
+		8301.0,
+		8604.0,
+		17927.0,
+		8344.0,
+		110445.0,
+		110450.0,
+		110451.0,
+		110446.0,
+		110423.0
+	],
+	"superseded": [
+		"map:116256 and map:116257: their lines are MAPEDIT.53 L1's second correction (2026-10-18, written by hand, not by this spec); left out so that applying this spec again keeps them (mapedit8, MAPEDIT.55)"
+	]
+}

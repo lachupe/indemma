@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single curved one-handed sword lying flat, side view, plain background. Curved grey steel blade whose whole cutting edge is a row of many small sharp saw teeth. Short plain iron crossguard, grip wrapped in dark brown leather, small round pommel. Matte metal, simple make.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The maker is not given; it may be orcish, but the text does not say."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.7,
+    "description": "The edge of the curved blade of this weapon consists of dozens of tiny sharp teeth, so that the scimitar will tend to rip flesh, as well as slashing it.",
+    "identify": "metal slashing weapon",
+    "key": "serrated scimitar",
+    "keywords": [
+     "scimitar",
+     "serrated",
+     "sweapon",
+     "sword"
+    ],
+    "names": [
+     "a serrated scimitar"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 217
+   },
+   "kit": "curved",
+   "look": "A curved, single-edged blade whose cutting edge is lined with dozens of small sharp teeth, like a saw. It has a short plain crossguard and a leather-wrapped grip. The steel is unworn and plain.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "477913506c7a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The edge of the curved blade of this weapon consists of dozens of tiny sharp teeth",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.07,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The tiny teeth along its edge are what makes this blade its own, so it needs a new curved model rather than the stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:serrated-scimitar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "serrated scimitar"
+ }
+}

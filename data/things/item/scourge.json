@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick braided leather whip laid flat in a loose curve, plain background. Short stout wooden handle wrapped in dark leather. The lash is thick and dark brown, studded along its length with small hooked black iron barbs, with more barbs bunched at the tip. Worn, stiff leather.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "black",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Who made or carries it is not known, so the culture is left common."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "good",
+     "damage": "very little",
+     "defending": "awful",
+     "reach": "normal",
+     "speed": "fast",
+     "weapon_class": "whipping",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "A thick and wickedly barbed whip, this has no use other than to inflict maximum pain on opponents.",
+    "identify": "whipping weapon",
+    "key": "scourge",
+    "keywords": [
+     "scourge",
+     "wweapon"
+    ],
+    "names": [
+     "a scourge"
+    ],
+    "now": {},
+    "type": "Other Melee Weapons",
+    "weight": 88
+   },
+   "kit": "whip",
+   "look": "A thick braided leather whip on a short, stout handle. Small iron barbs are set along the lash and cluster at the tip. The leather is dark and stiff from use.",
+   "material": [
+    "leather",
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4a67ccbd7d07",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A thick and wickedly barbed whip",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a thick, wickedly barbed whip. The barbs set it apart from a plain stock whip."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scourge",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scourge"
+ }
+}

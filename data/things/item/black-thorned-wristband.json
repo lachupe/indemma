@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A coil of dry black vine as thick as an arrow shaft, looped four times into a bracelet, covered in short sharp black thorns, long cracks showing pale frayed fibres, plain grey background, three-quarter view.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark grey",
+    "pale straw"
+   ],
+   "condition": "worn",
+   "culture": "wild",
+   "doubts": [
+    "Nothing indicates who made it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This wristband is made from a length of dry, thorn-covered vine. The vine is as thick as an arrow's shaft and as black as the sharp thorns that cover it. It is meant to be looped around a wrist several times and does not look either comfortable or particularly safe to wear. Long cracks cover the surface of the wristband, exposing unraveling bands of fiber.",
+    "flags": [
+     "Magic",
+     "+2ob",
+     "-1 HP regen (breaks apart after 5th wear)"
+    ],
+    "identify": "object",
+    "key": "black-thorned wristband",
+    "keywords": [
+     "wristband",
+     "black-thorned",
+     "black",
+     "thorned"
+    ],
+    "names": [
+     "a black-thorned wristband"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A dry black vine as thick as an arrow shaft, looped three or four times into a loose coil. It is covered in short sharp black thorns. Long cracks run along the vine and show pale frayed fibres beneath the bark.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa6db7541bbe",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a length of dry, thorn-covered vine",
+   "shown": "worn",
+   "size_m": [
+    0.09,
+    0.09,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text clearly describes a thorned vine looped around the wrist, cracked and unravelling. No kit fits jewellery of this kind."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-thorned-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black-thorned wristband"
+ }
+}

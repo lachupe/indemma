@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A stocky man with cropped dark hair, short beard, heavily scarred face, studded dark brown leather jerkin over charcoal wool, worn rust-brown cloak, belt and boots, plain iron sword in hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "iron sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "draw_weapon"
+   ],
+   "colours": [
+    "dark brown leather",
+    "charcoal wool",
+    "dull iron",
+    "rust brown"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "scarred",
+    "names": [
+     "Scarred"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The ruffian leader Scarred grins as he draws his sword."
+    ]
+   },
+   "look": "A hard ruffian chief with a broad, scarred face and a mean grin. His dark hair is cropped and he wears a short beard. He wears a studded leather jerkin over dark wool and a worn cloak. He draws a plain iron sword. Use the Hunter body with a sword and darker, rougher gear.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "10ead97eda49",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ruffian leader Scarred grins as he draws his sword.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line makes him a ruffian leader who draws a sword, and his name gives the scarred face. A brigand on the Hunter body works."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:scarred",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "scarred"
+ }
+}

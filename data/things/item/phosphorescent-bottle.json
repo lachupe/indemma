@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round-bellied glass bottle with a short neck and a dark cork stopper, standing upright, side view, plain background. The bottle is half filled with a pale murky green liquid. A small lump of grey-green moss floats in the middle of the liquid. The glass is slightly cloudy and scratched. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "pale green",
+    "clouded clear",
+    "grey-green",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say the bottle's shape or how it is stoppered, so the round belly and cork are a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The bottle is partially filled with a strange slightly luminous liquid. A tiny chunk of phosphorescent moss is suspended within the contents of the bottle.",
+    "flags": [
+     "Seeing"
+    ],
+    "identify": "potion",
+    "key": "phosphorescent bottle",
+    "keywords": [
+     "bottle",
+     "phosphorescent",
+     "seeing",
+     "potion"
+    ],
+    "names": [
+     "a phosphorescent bottle"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small stoppered glass bottle, round-bellied with a short neck, about half full of a pale greenish liquid. A small chunk of grey-green moss floats in the middle of the liquid. The glass is slightly clouded and the cork is darkened with handling.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6118037a4a55",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "partially filled with a strange slightly luminous liquid",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.07,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes a bottle partly filled with liquid and holding a chunk of moss. The luminous glow is left to the client's own effects, and a potion stays in the pack, so no kit applies and the item is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:phosphorescent-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "phosphorescent bottle"
+ }
+}

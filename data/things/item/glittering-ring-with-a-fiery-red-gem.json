@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round silver finger ring with a square silver setting on top holding a square-cut dark red gemstone in four prongs, dull silver band, muted deep red stone, ring standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a red ruby.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering ring with a fiery red gem",
+    "keywords": [
+     "ring",
+     "glittering",
+     "fieryred-ring",
+     "fiery",
+     "red"
+    ],
+    "names": [
+     "a glittering ring with a fiery red gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 16
+   },
+   "kit": "",
+   "look": "A round silver band with a small maker's mark on the inside. A square silver setting on top holds a square-cut red ruby in four prongs. The silver is softly worn and the stone is a dark, deep red.",
+   "material": [
+    "silver",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "486878962811",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with a red ruby",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This is the same silver ring with a ruby set in it, so it uses the shared ring model with a red stone. The word fiery describes colour only, so no glow is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-ring-with-a-fiery-red-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering ring with a fiery red gem"
+ }
+}

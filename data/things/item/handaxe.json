@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short one-handed axe with a stout dark brown wooden handle. The angular steel head has a broad sharp blade on one side, a sharpened curved hook on the back and a small sharp spike on top. Plain worn grey steel, upright side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown wood"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven cityguard (dwarf)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "satisfactory",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "cleaving",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.2,
+    "description": "The axe has a sharp broad blade on one side and a sharpened hook on the other which balances the weapon. The top of the weapon has a small, sharpened spike at the tip. The handle is shorter than most war axes and it is clear this weapon is meant for close personal combat.",
+    "identify": "metal cleaving weapon",
+    "key": "handaxe",
+    "keywords": [
+     "handaxe",
+     "axe",
+     "clweapon"
+    ],
+    "names": [
+     "a handaxe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 146
+   },
+   "kit": "axe",
+   "look": "A short-hafted dwarven axe with a broad, sharp steel blade on one side and a sharpened hook on the back. A small sharp spike rises from the top of the head. The head is heavy and angular on a stout handle shorter than a war axe. It is in good order, with lightly scratched steel.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39812000e099",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a sharp broad blade on one side and a sharpened hook on the other",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.25,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The broad blade, back hook and top spike give it a shape beyond the stock axe. It is carried by dwarven cityguards, so the make is heavy and angular."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:handaxe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "handaxe"
+ }
+}

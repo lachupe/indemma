@@ -1,0 +1,240 @@
+{
+ "prompt": "pr-1",
+ "place": "homestead-road-4091363",
+ "space": "space:homestead-road",
+ "bundle_hash": "f4c902eb258c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Ingrove, a Beorning village inside a living wall of brush: through the gate one walks east along the stone-paved Bear's Way to a bear-shaped fountain at the Watering Hole, and north and south along Homestead Road to the walls, past a shady park, a training yard and small timber homes, stables and the chieftain's house with its bear cage. Everything lies on one level; the streets are under the sky, the homes under roofs.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:4451917",
+   "name": "Inside the Settlement Walls",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:9019252",
+   "name": "Bear's Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a carefully constructed stone road paves"
+  },
+  {
+   "key": "mume:2126015",
+   "name": "Bear's Way",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A stone road leads to a huge"
+  },
+  {
+   "key": "mume:386569",
+   "name": "Chieftain's Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "large hooks bolted into the ceiling"
+  },
+  {
+   "key": "mume:3827442",
+   "name": "Watering Hole",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the central meeting place"
+  },
+  {
+   "key": "mume:7949030",
+   "name": "Bear Trap",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This square, metal cage sits adjacent"
+  },
+  {
+   "key": "mume:13718106",
+   "name": "Homestead Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This well-worn bit of road"
+  },
+  {
+   "key": "mume:12975040",
+   "name": "Homestead Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road narrows in the south"
+  },
+  {
+   "key": "mume:16695686",
+   "name": "Homestead Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The stone-paved road comes to an end"
+  },
+  {
+   "key": "mume:5627725",
+   "name": "Home of a Hardened Warrior",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the home of a warrior"
+  },
+  {
+   "key": "mume:15320102",
+   "name": "Shady Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "left undeveloped by the residents"
+  },
+  {
+   "key": "mume:11097505",
+   "name": "Homestead Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This town's north-south thoroughfare ends here."
+  },
+  {
+   "key": "mume:8079938",
+   "name": "Hag's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "spiders spin their webs overhead"
+  },
+  {
+   "key": "mume:6456255",
+   "name": "Cosy Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this cosy abode homes a happy couple"
+  },
+  {
+   "key": "mume:5239464",
+   "name": "Training Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The earth is dry here, worn barren"
+  },
+  {
+   "key": "mume:11889969",
+   "name": "Fine Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hanging from hooks in the rafters"
+  },
+  {
+   "key": "mume:4059881",
+   "name": "Simple Abode",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a tiny house."
+  },
+  {
+   "key": "mume:8643013",
+   "name": "Traveller's Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "haphazardly nailed to the wall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The fortified brush walls of this village",
+   "This town's north-south thoroughfare ends here."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4451917",
+   "exit": "north",
+   "to": "Guardroom",
+   "what": "the door of the guardroom by the gate"
+  },
+  {
+   "room": "mume:4451917",
+   "exit": "west",
+   "to": "At the Gates of Ingrove",
+   "what": "the gates in the wall of brush, closed at night"
+  },
+  {
+   "room": "mume:9019252",
+   "exit": "north",
+   "to": "Blacksmith's Home",
+   "what": "the front door of the blacksmith's home"
+  },
+  {
+   "room": "mume:9019252",
+   "exit": "south",
+   "to": "In the Home of a Rotund Couple",
+   "what": "the wooden front door of a merchant couple's home"
+  },
+  {
+   "room": "mume:3827442",
+   "exit": "east",
+   "to": "Bear's Way",
+   "what": "the road running on east to a large house"
+  },
+  {
+   "room": "mume:12975040",
+   "exit": "west",
+   "to": "Rotund Couple's Kitchen",
+   "what": "the kitchen door of a large home"
+  },
+  {
+   "room": "mume:15320102",
+   "exit": "north",
+   "to": "Bear's Way",
+   "what": "the park's edge onto the main street"
+  },
+  {
+   "room": "mume:15320102",
+   "exit": "south",
+   "to": "Faine's Lair",
+   "what": "the mouth of a Beorning's cave dwelling"
+  }
+ ],
+ "doubts": [
+  "Bear Trap is INDOORS terrain with no sun flag, but its text is an iron cage beside a house, read here as open to the sky through its bars; check whether the cage should be drawn roofed.",
+  "Training Yard has no sun flag although every street round it is SUNDEATH; it is read as an open yard from its worn earth and archery range, which a sun flag should confirm.",
+  "MMapper draws Bear Trap at (518,-62), two cells north-east of the Chieftain's Home, while the text puts the cage behind an opening in the Chieftain's east wall and the Watering Hole sees it to the northwest; the drawing should set the cage against the Chieftain's east wall.",
+  "The outside room Bear's Way (mume:7297459) is the east end of the same main street, SUNDEATH but INDOORS terrain, and the houses round the streets (Guardroom, Blacksmith's Home, the Rotund Couple's rooms, Faine's Lair) lie outside this place; Ingrove looks cut in two and the place should probably hold them.",
+  "Shady Park is read as natural ground under elms with benches; its edges to the street are unstated and the drawing may keep it a lawn inside the paving."
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "rodent",
+   "basis": "stated",
+   "brief": "A white cave rat, side view, full body on a plain background. Lean body with dirty white fur, no eyes (closed furred sockets), long yellowed protruding front teeth, pink nose, ears, feet and long bare tail. Low-poly, matte, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "dirty white",
+    "pale pink",
+    "yellowed ivory"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.12,
+   "input": {
+    "key": "line:an eyeless white rat with nasty teeth scurries about",
+    "names": [],
+    "now": {
+     "archetype": "rodent",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rat",
+    "room": [
+     "An eyeless white rat with nasty teeth scurries about."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "Moria"
+    ]
+   },
+   "look": "Uses the pack rat body with dirty white fur and pinkish ears, nose and tail. Its eye sockets are closed over with fur, so it has no eyes. Its long yellowed front teeth stick out, and it scurries low and fast.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "528ff811e449",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An eyeless white rat with nasty teeth scurries about.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat body matched by name fits this mob. The room line asks for white fur, no eyes and prominent teeth, so only its colours and face need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-eyeless-white-rat-with-nasty-teeth-scurries-about",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an eyeless white rat with nasty teeth scurries about"
+ }
+}

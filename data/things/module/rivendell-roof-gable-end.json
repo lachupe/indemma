@@ -1,0 +1,57 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rivendell-roof-gable-end",
+ "jobs": [
+  {
+   "at": "2026-11-29",
+   "credits": 15,
+   "job": "rivendell-roofs-1129-roof-gable-end",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a227ab-c803-726e-a54b-17124096a050",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-29",
+   "credits": 10,
+   "job": "rivendell-roofs-1129-roof-gable-end",
+   "model": "meshy-n1",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a227af-a909-74e1-8935-60844932f7b1",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Rivendell house kit worker, on off-screen renders (storage rivendell-study/roof-models) and in-game captures (rivendell-study/pictures-roof4), 2026-11-29",
+   "bytes": 3295180,
+   "file": "retexture-meshy-n1.glb",
+   "installed": {
+    "asset": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End.glb",
+    "pack": "meshy-rivendell-roofs-2026-11-29"
+   },
+   "job": "rivendell-roofs-1129-roof-gable-end",
+   "md5": "98c8a0ce541acbe738325718faea523e",
+   "verdict": "accepted",
+   "when": "2026-11-29",
+   "why": "chosen by the user for Rivendell's roof kit (FEAT.407); 2555 triangles, never decimated; a piece of MapRoof.LID_KITS"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "2026-11-29-rivendell-roofs",
+   "by": "chatgpt (by hand)",
+   "id": "keep/images/elven/roof/rivendell-roof-gable-end.png",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

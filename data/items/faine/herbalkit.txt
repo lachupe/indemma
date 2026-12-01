@@ -1,0 +1,37 @@
+                                   HERBAL KIT IMPROVES
+
+
+1) Grey Havens herbalist (White)
+Price: Power-ring or belt
+   Description: A delicate set of translucent glass measuring cups.
+
+
+2) Niuldor (White)
+Complete Niuldor's quest to get upgrade. See under Quests.
+   Description: An exquisite retort of polished copper.
+
+
+3) Blue Mountains weaponsmith (White)
+Price: shining mail
+   Description: A sharp-edged shining sickle.
+
+
+4) Scarred man in Sewers
+Find his herbal, that was stolen from him.
+Herbal loads on one of following mobs: Morthan, Big John, Cinard, Wuda, Wyrdda, Chief smuggler, Bandit leader, Liche, Outcast, Malardil, 
+Experienced trapper
+   Description: A handful of small, silvery bottles and vials. 
+
+
+5) Thrakghash (Torc, hero+)
+After he stops talking, ask Thrakghash research. First he will ask for herbs you must gather for him 
+(foxtail, gingseng and 2 random), after that bring him rare herblore. Venom and belladonna doesnt work; antidote, arachnia and better will.
+   Description: A fine slender paring knife and a stout chopping knife.
+
+6) Grobb (Zaugurz orcs)
+Price: magic scroll
+   Description: A mortar and pestle of smooth, white marble.
+
+7) Sabb (Any)
+Sabb wears herbal kit with his upgrade on his belt. Kill him to get it.
+   Description: A round metal sieve with a mesh of golden threads.

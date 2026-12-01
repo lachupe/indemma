@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-thatched-house",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 20521644,
+   "file": "Meshy_AI_a_intricate_midieval__1010102559_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "e37a875b3ded20fbd785f219a4124471",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A Shire hobbit house (SmialModel, data/props/hobbit_holes.json): the user, 2026-10-10: \"Existing house is too catrooney and bright. Take over those.\" Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1006304,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-shire/Hobbit_Thatched_House.glb",
+    "pack": "meshy-community-hobbit-houses-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-hobbit-thatched-house",
+   "md5": "02858a83987b1ac1f1e4b2461420c09b",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

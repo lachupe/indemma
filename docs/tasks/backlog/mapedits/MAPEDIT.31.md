@@ -1,0 +1,62 @@
+---
+id: "MAPEDIT.31"
+kind: "mapedit"
+status: "open"
+priority: "P3"
+area: "geometry/presentation"
+legacy_id: "MAPEDIT.31"
+owner: "unassigned"
+---
+
+# MAPEDIT.31 — Hall of Lore, Moria: black marble columns and the fountain with a statue in the middle
+
+## Request
+
+Request: the user, 2026-10-15: "Btw Hall of Lore in moria. Columns should be black marble or so. In description
+And there must be a fountain with a statue in in in the middle. Worth rendering based on the description some day"
+(P3: "some day").
+Rooms / stable keys: Hall of Lore, eight rooms: 37246 (mume:6766475), 37247 (mume:13710218), 37248 (mume:784501),
+37249 (mume:2407817), 37250 (mume:13812583), 37251 (mume:8791601), 37252 (mume:14736968), 37253 (mume:217249).
+The words: 37246/37250 "thick black columns of polished marble which hold up quadripartite vaults"; 37252 "Columns
+of shiny black marble ... There is a large fountain in the middle of the hall, just north of here"; 37248 "a large
+fountain is directly south"; 37251 "Huge black monoliths raising up and touching the ceiling. Blocks of quarts act
+like huge mirrors set in the ceiling"; 37247/37249/37253 pillars about fifteen feet round, a hundred feet high,
+carvings and tapestries about 75 feet up.
+Expected result: the hall's columns in polished black marble; a large fountain with a statue in the middle of the
+hall (between 37248 and 37252); later the vaults' height and reliefs per the words.
+
+Small compatible requests share one batch owner/worktree and validation report;
+follow the batch workflow in `docs/agent-workflow.md`.
+These three lines are sufficient to file a request. Fill the remaining fields when
+processing it; expand into a separate design only when the change needs one.
+
+## Edit and acceptance
+
+Batch / shared handoff: <IDs or link; owner/worktree>
+Map identity: <when relevant>
+Authoring frame / displayed frame: <when relevant>
+Edit / owned layer entries: <before → after; reason/evidence>
+Undo: <script/diff/journal and this ticket's touched entries>
+Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
+Dependencies / unresolved choices: <IDs or none>
+
+Check direction first, then passages, overlaps, frame crossings and miniature
+entrances. Keep the source grid separate from float layout, compare arrows and
+exemptions before/after, and do not overwrite the game's live overlay. One named
+place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+
+## Result and handoff
+
+Geometry acceptance: <expected result met, outstanding issue or not checked>
+Focused checks / batch quick gate: <shared report link; relevant verdicts>
+Found refresh: <not needed, pending or completed; designated writer/shared evidence>
+Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
+Branch / SHA / dirty paths: <shared handoff link or record>
+Status / next action / blockers: <per-ticket result>
+
+Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
+ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+**2026-10-24 audit:** notable-place model ticket (special model, generated door leaves later).
+
+Triage 2026-11-07 (map-edit coordinator): another track's: models FEAT.178.

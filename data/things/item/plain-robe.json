@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple full-length robe of rough faded brown wool with long loose sleeves and no pattern, showing small worn patches and loose threads at the hems. Shown alone, upright, front view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded brown",
+    "grey-beige"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The colour of the cloth is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "plain robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "plain"
+    ],
+    "names": [
+     "a plain robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple full-length robe of rough, unpatterned cloth with long loose sleeves. It is faded from many washings, with loose threads and small worn patches. It is worn but still sound.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "978bebff0f0e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the appearance of loose threads and small wear patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.7,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes rough cloth without patterns, washed many times, with loose threads. Garments have no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain robe"
+ }
+}

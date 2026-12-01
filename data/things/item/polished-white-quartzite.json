@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small smooth polished pebble of white quartzite stone, oval and slightly flattened, glossy surface, with thin dark grey veins in the centre branching into faint pale grey streaks that fade out toward the edges, resting alone on a plain light background, side view, natural soft light, no setting, no metal.",
+   "category": "jewel",
+   "colours": [
+    "off-white",
+    "dark grey",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This quartzite has a glossy finish to it, with most of the stone being a brilliant white. At a closer glance, there are slender bevels of dark grey within the centre of the stone that branch into finer traces of a lighter grey until the swirls of colour fade away.",
+    "key": "polished white quartzite",
+    "keywords": [
+     "quartzite",
+     "white",
+     "polished",
+     "gem",
+     "jewel"
+    ],
+    "names": [
+     "a polished white quartzite"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small, rounded, polished pebble of white quartzite with a smooth, glossy face. Slender dark grey veins run through its centre and branch into fainter light grey traces that fade toward the edge. It is uncut, simply polished, and unworn.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7de1f4c18ead",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "most of the stone being a brilliant white",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.02,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes a polished white stone with grey veining, and its weight is about an ounce. No weapon kit applies, and it would stay in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:polished-white-quartzite",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "polished white quartzite"
+ }
+}

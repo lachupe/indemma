@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft round cap made of patched silk pieces in dull blue, rust and pale green, with a faint sheen and two thin cloth strings hanging from the sides. Shown alone, side view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull blue",
+    "rust",
+    "pale green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The name says plain but the text says many-coloured; the patchwork from the text is followed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "plain silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "plain"
+    ],
+    "names": [
+     "a plain silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small soft cap sewn from many coloured silk patches, fitting close over the crown. Two thin strings tie it under the chin. The silk shimmers faintly and the cap is fresh.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "66b7358e6fc5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.18,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text matches the plaid cap, with many coloured silk pieces and tie strings; it is fresh in age. Headwear has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain silk cap"
+ }
+}

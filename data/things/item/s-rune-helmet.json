@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy dark iron helmet, rounded dome with brow band and short nose guard, a flat S-shaped rune of dull white metal riveted on the front, faint hammer marks, matte metal, side view, plain background.",
+   "category": "helm",
+   "colours": [
+    "dark iron grey",
+    "dull white"
+   ],
+   "condition": "new",
+   "culture": "isengard",
+   "doubts": [
+    "The white metal is unnamed; it could be silver or a pale alloy."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "large",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "good",
+     "weight_words": "five pounds"
+    },
+    "description": "On the front of the iron helm is set an S-rune, wrought of some white metal.",
+    "identify": "metal plate mail armour",
+    "key": "s-rune helmet",
+    "keywords": [
+     "helmet",
+     "metal",
+     "isengard",
+     "S-rune"
+    ],
+    "names": [
+     "an S-rune helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 228
+   },
+   "kit": "",
+   "look": "A heavy iron helm of plain conical-domed shape with a short nasal and a rounded brow band. A flat S-shaped rune of dull white metal is riveted onto the front above the brow. It is newly made, with hammer marks still faintly visible.",
+   "material": [
+    "iron",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ed2cfc6593c9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On the front of the iron helm is set an S-rune, wrought of some white metal.",
+   "shown": "worn",
+   "size_m": [
+    0.26,
+    0.22,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text names an iron helm with a white-metal S-rune on the front, the mark of Isengard. That device needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:s-rune-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "s-rune helmet"
+ }
+}

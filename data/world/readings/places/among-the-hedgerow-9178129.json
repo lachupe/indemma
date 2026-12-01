@@ -1,0 +1,130 @@
+{
+ "prompt": "pr-1",
+ "place": "among-the-hedgerow-9178129",
+ "space": "space:among-the-hedgerow",
+ "bundle_hash": "9d734231e712",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hidden stretch of hillside behind two secret doors: a neglected graveyard at the top, from which a steep scree slope left by a landslide can only be slid down southward to its rubble-strewn foot, where a lone ruined memorial arch stands before a wild hedgerow thicket. Inside the hedgerow a low gap at ground level leads into a muddy earth den under roots where a wolf pack lives, and a withered branch in the hedge opens west onto a farm yard.",
+ "kind": "hillside",
+ "rooms": [
+  {
+   "key": "mume:6403040",
+   "name": "An Ancient Graveyard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Weeds sprout up next to tombstones"
+  },
+  {
+   "key": "mume:4954058",
+   "name": "A Rocky Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This slope seems to be far too steep"
+  },
+  {
+   "key": "mume:7568484",
+   "name": "The Bottom of a Rocky Slope",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "here, at the bottom of the slope"
+  },
+  {
+   "key": "mume:7177208",
+   "name": "A Stone Archway",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "all, except the arch itself, stands in ruins"
+  },
+  {
+   "key": "mume:16771223",
+   "name": "Among the Hedgerow",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The shrubs here grow thick and tall"
+  },
+  {
+   "key": "mume:13258238",
+   "name": "In a Muddy Hole",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The roof seems to be supported by a network of roots"
+  },
+  {
+   "key": "mume:2596305",
+   "name": "Among the Hedgerow",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The foliage here grows wild and thick"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6403040",
+   "exit": "south",
+   "to": "mume:4954058",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "quite impossible to scramble back up it"
+  },
+  {
+   "from": "mume:4954058",
+   "exit": "south",
+   "to": "mume:7568484",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "impossible to follow the trail back to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "the scree-covered slope appears to be quite steep",
+   "quite impossible to scramble back up it, to the north",
+   "here, at the bottom of the slope"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6403040",
+   "exit": "north",
+   "to": "A Circle of Stones",
+   "what": "a hidden marble gate from the stone circle into the graveyard"
+  },
+  {
+   "room": "mume:2596305",
+   "exit": "west",
+   "to": "A Farm Yard",
+   "what": "a hidden gap behind a withered branch in the hedgerow"
+  }
+ ],
+ "doubts": [
+  "The found layer calls this a keep, but nothing here is roofed or walled: it is an open hillside with a graveyard, a scree slope, a ruined arch and a hedgerow, plus one earth den; draw it as open ground, not a keep.",
+  "The height of the scree slope is not given; levels -1 and -2 (a storey per slide) are a guess, and the slope could be one deep drop instead.",
+  "The Graveyard and the Rocky Slope carry no sun flag; they are drawn under the sky from their words, and a second look could confirm SUNDEATH there.",
+  "Whether In a Muddy Hole lies below the hedgerow (one crawls in at ground level) or level with it is not said; it is kept at the hedgerow's level.",
+  "In a Muddy Hole may be a den dug by the wolves (hewn) rather than a natural hollow; the text only names a roof held by roots.",
+  "A Stone Archway is written built for its ruined memorial arch, but the room is otherwise open ground strewn with rubble; the drawing should keep the arch as a lone structure, not walls round the room."
+ ]
+}

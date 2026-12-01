@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender man with pointed ears, eager broad smile, shoulder-length brown hair, slate blue-grey wool tunic, cream trousers, tan leather boots, a tan leather satchel at the hip, one hand held out offering, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "leather satchel of wares"
+   ],
+   "clips": [
+    "talk",
+    "gesture"
+   ],
+   "colours": [
+    "slate blue-grey",
+    "undyed wool",
+    "tan leather",
+    "pale cream"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "No gear is listed; his clothing is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "key": "elven merchant",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elf looks quite typical on the outside but his personality is a little abnormal for an elf. He is quite aggressive\nin trying to sell you his products. That is not something you are used to seeing since most elves are fairly relaxed\nand quiet. But despite that, he seems like a nice guy and his merchandise does look good.",
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "An elven merchant",
+     "an elven merchant"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven merchant is here doing his best to sell you something."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A typical tall, fair-faced elf with a broad salesman's smile and eager leaning bearing, brown hair to the shoulders. He wears a good wool tunic in muted blue-grey over trousers, with a leather satchel of wares. Keep the body but replace the Fire_Elf colouring with sober town wool. He gestures forward as if offering goods.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ab3f05f7d768",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This elf looks quite typical on the outside",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text says he looks typical, so the elf body stays. The Fire_Elf palette is too hot for the client's sober elves, so he is recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-merchant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven merchant"
+ }
+}

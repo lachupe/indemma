@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "A dark-haired bearded hill-man, full body, neutral A-pose, plain background. Weathered face, dull bronze circlet, coarse undyed wool tunic, dark fur-trimmed cloak, leather belt hung with small pouches and glass vials, holding a long iron knife. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "long knife",
+    "herb pouches",
+    "poison vials"
+   ],
+   "clips": [
+    "attack_slash",
+    "throw",
+    "shout"
+   ],
+   "colours": [
+    "rough undyed wool",
+    "dark fur brown",
+    "dull bronze",
+    "peat green"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "wuda",
+    "names": [
+     "Wuda"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "notable wuda",
+     "model": "standout7/bandits/Thug.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "circlet",
+        "tint": "#b08d57"
+       }
+      ],
+      "archetype": "dunlending",
+      "height": 1.85,
+      "models": [
+       "res://assets/creatures/standout7/bandits/Thug.fbx"
+      ],
+      "role": "notable",
+      "title": "Wuda"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Hemlock poison vial and (rarely) this poison lore, antidote bottle, herbal kit.",
+     "location": "s Hollin road, near demon wolf cave (1 zone w Wyrdda).",
+     "strategy": "Enter yard of his house and kill all warriors first (Wuda calls all alive warriors to assist him). Yard is outdoors (of course), so call lightning rocks here. Then rest full, lure Wuda from indoors, do 2 warriors which always follow him. Then rest full again and finish Wuda."
+    }
+   },
+   "look": "A dark-haired Dunlending headman with a weathered face and a heavy beard. He wears a coarse wool tunic under a fur-trimmed cloak and keeps the bronze circlet he has today. Leather pouches of herbs and small poison vials hang from his belt, and he holds a long knife. He has the shrewd, watchful bearing of a hill-folk poisoner and herb-master.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a8d2b2e5517a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Wuda",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-made notable is a Dunlending on the Thug body, which suits a chief south of the Hollin road. His loads of hemlock poison and a herbal kit suggest adding herb pouches and vials."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wuda",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wuda"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orc--thief--male--01",
+  "race": "orc",
+  "subrace": "",
+  "sex": "male",
+  "class": "thief",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/orc/thief/male-01.png"
+}

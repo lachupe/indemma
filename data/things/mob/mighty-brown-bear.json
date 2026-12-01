@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bear",
+   "basis": "implied",
+   "brief": "A very large brown bear on all fours, side view, full body, plain background. Massive shoulder hump, broad heavy head, short rounded ears, thick shaggy dark brown fur with lighter tawny tips, greyish muzzle, long dark claws. Head lowered as if growling. Low-poly game model, muted natural colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "rear_up",
+    "growl",
+    "run"
+   ],
+   "colours": [
+    "dark umber brown",
+    "tawny brown tips",
+    "grizzled grey muzzle",
+    "horn black claws"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The 'beorn-bear' tag may mean this is Beorn in bear shape, which would call for a unique, larger and more dignified look; the room text calls it only a bear among its kin."
+   ],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "mighty brown bear",
+    "names": [
+     "A mighty brown bear"
+    ],
+    "now": {
+     "archetype": "bear",
+     "how": "notable beorn-bear",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "bear",
+    "room": [
+     "A mighty brown bear, huge among his kin, growls threateningly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A huge brown bear, far bigger than common bears, with a heavy shoulder hump, broad head and small dark eyes. Its coat is thick and shaggy, dark brown going lighter at the tips, with a grizzled muzzle and long dull claws. It stands low and growling, head lowered, ready to rear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "487388935d2e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mighty brown bear, huge among his kin, growls threateningly.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line makes it a giant among bears, and the hand-made 'beorn-bear' tag ties it to Beorn's country. It is drawn today with a wolf file, which cannot show a bear, so a new beast model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mighty-brown-bear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mighty brown bear"
+ }
+}

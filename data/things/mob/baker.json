@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A middle-aged townsman baker standing in neutral A-pose, full body, plain background. Ruddy face, short brown hair, flour dust on face and forearms. Undyed linen shirt with rolled sleeves, chestnut brown wool waistcoat, long off-white apron dusted with flour, dark brown breeches, plain leather shoes. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "work",
+    "wipe_face"
+   ],
+   "colours": [
+    "undyed linen",
+    "flour white",
+    "chestnut brown wool",
+    "dark leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "baker",
+    "names": [
+     "The baker"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The baker looks at you calmly, wiping flour from his face with one hand."
+    ],
+    "zones": [
+     "Fornost",
+     "Tharbad",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A plain townsman of middle years with a ruddy face, short brown hair and floury forearms. He wears an undyed linen shirt with rolled sleeves, a brown wool waistcoat and a long flour-dusted apron, with breeches and leather shoes. Swap today's monk robe for this working dress; he stands calm and easy, one hand often at his face.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1f31b98c2c4a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wiping flour from his face with one hand",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room has him wiping flour from his face, so he wears a baker's apron. The client's civilian body fits, but the monk robe it was given by name match must give way to working clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:baker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "baker"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed sword lying flat, side view, plain background. A dull blackened iron blade with thin bright steel edges and crude carved runes on its flat, a simple short crossguard, and a handle wrapped in thick black cloth binding. A small bleached animal skull hangs from the hilt on a short cord. Runes are not glowing.",
+   "category": "weapon",
+   "colours": [
+    "sooty black",
+    "bright steel grey",
+    "bone white"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "Its maker is not stated; orc make is inferred from its evil alignment and look."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "damage": "average",
+     "defending": "average",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 11.2,
+    "description": "Though the surface of this weapon is dull and blackened, the sharpened edges\nglint with reflected light. The flat of the blade is carven with strange runes\nand a thick black binding is wrapped along the handle. The bleached skull of\nsome small creature is tied loosely to the hilt.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "fell blade",
+    "keywords": [
+     "blade",
+     "sword",
+     "fell",
+     "sweapon"
+    ],
+    "names": [
+     "a fell blade"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A one-handed sword with a dull, blackened blade whose sharpened edges show bright metal. The flat is carved with crude strange runes, cut in and not glowing. The handle is wrapped in thick black binding, and the bleached skull of a small creature hangs loosely from the hilt by a cord. It is fresh but roughly kept.",
+   "material": [
+    "iron",
+    "leather",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3fe38e1892f8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bleached skull of\nsome small creature is tied loosely to the hilt",
+   "shown": "at belt",
+   "size_m": [
+    0.85,
+    0.14,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a blackened blade with runes, a black-bound handle and a small skull tied to the hilt; its Anti-good flag points to a servant of the Enemy. That is a distinct look beyond the stock sword."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fell-blade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fell blade"
+ }
+}

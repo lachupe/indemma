@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless waist-length vest of fine silk in deep muted purple, front opening with small cloth ties, plain smooth panels with a soft sheen, slightly frayed edges, upright front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "deep muted purple",
+    "dark plum"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cut and the fastening are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "purple vest",
+    "keywords": [
+     "vest",
+     "purple"
+    ],
+    "names": [
+     "a purple vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, waist-length vest of fine silk that closes down the front. Its plain panels have a soft sheen and are neatly sewn. It is somewhat aged, with slight fraying at the edges.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c99940a38784",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The vest is made from fine and expensive silk.",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a vest of fine, expensive silk, so the cut is a plain vest. The colour comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple vest"
+ }
+}

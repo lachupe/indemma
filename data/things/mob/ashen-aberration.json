@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "beast",
+   "basis": "guess",
+   "brief": "A misshapen hunched four-legged creature in side view, full body, on a plain background. Cracked ash-grey hide, uneven bony spine, limbs of unequal length, dull bone claws. Muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw"
+   ],
+   "colours": [
+    "ash grey",
+    "soot black",
+    "dull bone"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its shape is wholly unknown, and it might not be four-legged."
+   ],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "ashen aberration",
+    "names": [
+     "Ashen aberration"
+    ],
+    "now": {
+     "archetype": "beast",
+     "how": "name",
+     "model": "silhouettes/mound.tscn"
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A misshapen, hunched four-legged creature with ash-grey, cracked hide, an uneven spine and limbs of unequal length.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7da5bf7ba1bf",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, and the client shows only a mound placeholder. 'Ashen' and 'aberration' suggest a grey, malformed beast."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ashen-aberration",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ashen aberration"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting skullcap, three-quarter view, plain background. Pieced from many small patches of silk in faded red, ochre, dull green and dark blue, with a soft faint sheen and visible seams between the patches. Two thin strings hang from the sides as chin ties. Plain, light and simple.",
+   "category": "clothing",
+   "colours": [
+    "faded red",
+    "ochre",
+    "dull green",
+    "dark blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the silk pieces are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "spotted silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "spotted"
+    ],
+    "names": [
+     "a spotted silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, light, close-fitting cap pieced together from many patches of differently coloured silk, which give it a spotted look. The silk has a faint sheen. Two thin strings hang from the sides to tie under the chin. It is light and in good order.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3320a9af8f66",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of many coloured silk pieces with a slight shimmer and two thin strings. That patchwork accounts for the 'spotted' name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted silk cap"
+ }
+}

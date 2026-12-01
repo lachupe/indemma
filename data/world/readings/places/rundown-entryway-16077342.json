@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "rundown-entryway-16077342",
+ "space": "space:rundown-entryway",
+ "bundle_hash": "8695ffca29c2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned riverside cottage by the Silverlode, entered by a door from the meadow on its north into a rotting entryway under a sagging roof. Beyond it lies the dusty main room with a cold fireplace, a storeroom to the east still holding a canoe and furs, and a bed alcove built onto the back that looks south over the river.",
+ "kind": "cottage",
+ "rooms": [
+  {
+   "key": "mume:1632275",
+   "name": "Rundown Entryway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Warped floorboards and mouldy discoloured walls"
+  },
+  {
+   "key": "mume:12345791",
+   "name": "Abandoned Cottage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A cold, dark fireplace sits unused"
+  },
+  {
+   "key": "mume:538175",
+   "name": "Disused Storeroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "near the low ceiling"
+  },
+  {
+   "key": "mume:9501251",
+   "name": "Small Alcove",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "protrudes from the back of the cottage"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a small entry into what",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1632275",
+   "exit": "north",
+   "to": "An Old Cottage by the River",
+   "what": "the cottage's front door onto the grassy riverbank"
+  }
+ ],
+ "doubts": [
+  "The alcove overlooks the river to the south while the outside room sets the cottage beside the Silverlode with mountains north and west; the drawing should put the river along the cottage's south side.",
+  "The entryway's west wall is rotten under a sagging roof; whether the drawing shows that roof damaged is open.",
+  "The outside room has no sun flag; it is taken as open meadow from its text."
+ ]
+}

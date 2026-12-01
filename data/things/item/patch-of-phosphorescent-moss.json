@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular clump of thick soft moss, pale yellow-green colour, resting on a thin mat of dark brown earth, plain background, side view",
+   "category": "other",
+   "colours": [
+    "yellow-green",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The patch of moss glows in the shadow with a yellow-green light.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "patch of phosphorescent moss",
+    "keywords": [
+     "moss",
+     "phosphorescent",
+     "patch"
+    ],
+    "names": [
+     "a patch of phosphorescent moss"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, irregular clump of thick moss on a thin mat of earth. Its colour is a pale yellow-green. The glow is left to the client and not modelled.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5bc6407d9e74",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "glows in the shadow with a yellow-green light",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a patch of moss with a yellow-green light. The light is an effect, so only the colour is used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:patch-of-phosphorescent-moss",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "patch of phosphorescent moss"
+ }
+}

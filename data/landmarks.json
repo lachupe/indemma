@@ -1,0 +1,158 @@
+{
+  "schema": "Indemma landmarks 1",
+  "_comment": "What stands on the horizon beyond the rooms around the character, and why. Each landmark keeps its provenance and the sentences from MUME's own room descriptions that place it; the sentences are evidence for the reader and the tests, and nothing reads them at runtime. Positions are MMapper map cells (x east, y north) on level 0 and may be fractional or lie past the level's edges. See docs/horizon.md.",
+  "world": {
+    "units_per_room": 16,
+    "level": 0,
+    "note": "Heights are world units chosen for the angle they make on screen, not converted from metres: across the ground one room is about 190 m, but vertically one unit is about 1 m."
+  },
+  "landmarks": [
+    {
+      "id": "ered_luin",
+      "name": "The Blue Mountains (Ered Luin)",
+      "kind": "range",
+      "provenance": "described",
+      "open": true,
+      "sight_factor": 1.25,
+      "parts": [
+        {
+          "id": "ridge",
+          "shape": "ridge",
+          "height": 160,
+          "width": 20,
+          "snow": 0.62,
+          "ridge": [[45, 25], [32, 0], [16, -22], [2, -42], [-12, -60], [-26, -80], [-40, -100], [-38, -125], [-22, -150], [5, -175]],
+          "inferred_points": [0, 6, 7, 8, 9],
+          "inferred_note": "Point 0 lies past the level's north edge (y 9) and points 6 to 8 past its west edge (x -28). Points 6 to 9 are the southern arm south of the Gulf of Lhun, which only the Harlond watchtower (1703) sees and the map has no cells for; they follow Tolkien's map.",
+          "fitted": "The line runs north-north-east to south-south-west behind the dwarf halls (14-31,-48..-31) and the mines beneath the mountains (-26..-14,-72..-58). It was placed so that every evidence room below sees it within 30 degrees of its stated direction and none stands nearer than 25 rooms, where the relief would still be sinking into the ground.",
+          "map_evidence": "Dwarf halls 14-31,-48..-31 (area the Blue Mountains); 'Blue Mountains' rooms 31-40,-52..-51; mines beneath the Blue Mountains -26..-14,-72..-58. The map holds only 5 MOUNTAINS cells in the west (47-50,-53..-51), which room 164 calls a small range, no match for Ered Luin far to the west."
+        }
+      ],
+      "visible_from": [
+        {
+          "from": "the fields south of the Lhun",
+          "box": [43, -75, 50, -73],
+          "direction": "north",
+          "parts": ["ridge"],
+          "evidence": [
+            {"room": 382, "at": [46, -75], "direction": "north", "text": "Far away to the north you can see Ered Luin."},
+            {"room": 383, "at": [47, -75], "direction": "north", "text": "Far to the north you can see the high peaks of Ered Luin."},
+            {"room": 145, "at": [50, -74], "direction": "north", "text": "Far to the north you can make out the southern peaks of Ered Luin."}
+          ]
+        },
+        {
+          "from": "the Lhun Valley",
+          "box": [31, -60, 64, -52],
+          "direction": "west/northwest",
+          "parts": ["ridge"],
+          "evidence": [
+            {"room": 238, "at": [64, -60], "direction": "west", "text": "This much iron can only have come from their mines in the Blue Mountains which loom in the western distance, high above the flat expanse of the River Lhun."},
+            {"room": 586, "at": [31, -58], "direction": "west", "text": "Farther west, the Blue Mountains points its snowy fingers to the heavens."},
+            {"room": 741, "at": [42, -54], "direction": "northwest", "text": "The foothills of the Blue Mountains rise above the horizon far to the northwest."}
+          ]
+        },
+        {
+          "from": "Forlond and the Harlond watchtower",
+          "box": [24, -90, 40, -84],
+          "direction": "north/south",
+          "parts": ["ridge"],
+          "evidence": [
+            {"room": 1781, "at": [24, -84], "direction": "", "text": "The city of Forlond stretches out before you and the background is dominated by the many peaks of Ered Luin."},
+            {"room": 1703, "at": [40, -90], "direction": "south", "text": "You have a commanding view of the mountains of Ered Luin to the south."}
+          ]
+        }
+      ],
+      "notes": "Snow from 586's 'snowy fingers'. Lower than the Misty Mountains, as room 164 has it. Seen from anywhere outdoors within its sight distance (open), because a range that vanished one room outside a box would look broken."
+    },
+    {
+      "id": "fornost",
+      "name": "The ruins of Fornost Erain",
+      "kind": "ruin",
+      "provenance": "described",
+      "open": false,
+      "parts": [
+        {
+          "id": "gate_walls",
+          "shape": "broken_walls",
+          "height": 12,
+          "line": [[213, -27.6], [223, -27.6]],
+          "gate": [217.4, 218.6],
+          "map_evidence": "Before the Gates of Fornost (218,-29), whose words put the gateway just north of it; Outside the Walls of Fornost (219,-28) and the Decaying Waystation near the Gates (217,-28) stand south of the line. The downs rooms at y -27..-23 see the walls to their south.",
+          "fitted": "The wall is drawn on the north edge of the row the gate's rooms stand in, from the cliffs at x 213 to the granite ridge at x 223. Its length is fitted to 116657, which sees it to the northeast, and 116698, which sees it to the northwest."
+        },
+        {
+          "id": "city",
+          "shape": "ruined_city",
+          "height": 9,
+          "cells": {"box": [218, -28, 218, -28]},
+          "inside": [199, -20, 234, 4],
+          "rebuilt_from_x": 217,
+          "map_evidence": "Area Fornost, 180 rooms at 199-234,-20..4: the Ruined King's Road (206-217,-10..-6), Overgrown Ruins (208-216,-12..-5), Ruins of Fornost (211,-5). Those are the instance's own MMapper cells, 24..32 cells north of where the town stands in the world (LANDMARKS-2.md 4.1 #8, FEAT.137 T8: 'move or drop the horizon keep'); since 2026-10-30 (FIX.308) the city stands on the east cell of Fornost's tile (218,-28), the town of space:fornost-erain's model."
+        },
+        {
+          "id": "keep",
+          "shape": "keep",
+          "height": 30,
+          "cells": {"box": [217, -28, 217, -28]},
+          "inside": [199, -16, 203, -8],
+          "map_evidence": "Since 2026-10-30 (FIX.308; FEAT.137 T8: 'move or drop the horizon keep') on the west cell of Fornost's tile (217,-28), where its model draws the Old Castle on its hill by the south gate; it stood on the castle rooms' MMapper cells 199..203,-16..-8, on land 5..6 inside the instance's box, not in the world. The castle's rooms: the Great Hall (201-202,-15..-14), Behind the Gate (203,-15), the Winding Staircase (201-202,-13..-12), the Large Hall in the Tower (199-200,-11..-10), the Tower Room (200,-9) and the Top of the Tower (201,-9).",
+          "evidence": [
+            {"room": 4033, "at": [201, -9], "direction": "", "text": "A breathtaking view lies below you, as you look over the walls that prevent you from falling down on the castle yard several hundred feet below."},
+            {"room": 3985, "at": [206, -13], "direction": "east", "disagrees": "The Sloping Path to the Old Castle is drawn east of the castle's rooms, so its 'to the east' points away from them. The map puts the castle west of the path and the keep is built where its rooms are.", "text": "It has, however, not been in use since the big war with Angmar, when the city below you was ruined, leaving nothing but crumbled walls and the surprisingly intact castle that looms above you to the east."}
+          ]
+        }
+      ],
+      "visible_from": [
+        {
+          "from": "the Road to Fornost",
+          "box": [215, -62, 218, -30],
+          "direction": "north",
+          "parts": ["gate_walls", "city", "keep"],
+          "evidence": [
+            {"room": 116640, "at": [218, -30], "direction": "north", "text": "The land surrounding it is trimmed and pruned, and the tall gates of Fornost dominate the land to the north."},
+            {"room": 116657, "at": [216, -30], "direction": "northeast", "text": "The Fornost walls can be seen to the distant northeast, and the plains continue far to the east and west."}
+          ]
+        },
+        {
+          "from": "the Northern Downs north of the gate",
+          "box": [214, -27, 222, -23],
+          "direction": "south/southeast",
+          "parts": ["gate_walls"],
+          "evidence": [
+            {"room": 116725, "at": [216, -26], "direction": "southeast", "text": "To the southeast, the ramparts of Fornost hover above the horizon."},
+            {"room": 116753, "at": [218, -27], "direction": "south", "text": "The root-covered land slopes downward to the south; and farther south still, the top of Fornost's stone walls hovers above the treetops."},
+            {"room": 116754, "at": [217, -27], "direction": "south", "text": "The vast, grey expanse of Fornost lies below to the south."}
+          ]
+        },
+        {
+          "from": "the peak west of the gate",
+          "box": [214, -26, 214, -26],
+          "direction": "east",
+          "parts": ["gate_walls"],
+          "evidence": [
+            {"room": 116706, "at": [214, -26], "direction": "east", "text": "The top of a sparse forest lies to the east, and the ramparts of Fornost rise above it."}
+          ]
+        },
+        {
+          "from": "the hill east of the road",
+          "box": [221, -30, 221, -30],
+          "direction": "northwest",
+          "parts": ["gate_walls"],
+          "evidence": [
+            {"room": 116698, "at": [221, -30], "direction": "northwest", "text": "The rippled walls of Fornost can be seen very far to the northwest."}
+          ]
+        },
+        {
+          "from": "the field west of the city",
+          "box": [203, -5, 203, -5],
+          "direction": "southeast",
+          "parts": ["city"],
+          "evidence": [
+            {"room": 116769, "at": [203, -5], "direction": "southeast", "text": "The grass is manicured and scythed short here, and the grey walls of Fornost loom large to the southeast."}
+          ]
+        }
+      ],
+      "notes": "MMapper draws the walls and gate at y -28..-30 and the city patch further north, beyond the downs whose rooms see the walls to their south, so the walls and the city are separate parts, each seen from where its words are. Broken walls and an intact keep, not towers; the eastern half is the rebuilt part (4033: 'the ruined western part and the rebuilt eastern part'), so its walls stand taller and less broken. Strict: seen only from the boxes whose words mention it."
+    }
+  ]
+}

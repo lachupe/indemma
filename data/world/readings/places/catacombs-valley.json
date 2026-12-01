@@ -1,0 +1,379 @@
+{
+ "prompt": "pr-1",
+ "place": "catacombs-valley",
+ "space": "space:valley-floor",
+ "bundle_hash": "6371f6cc4766",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, in this session, one pass a place",
+ "read_on": "2026-10-02",
+ "summary": "A hidden valley under the Narrow Ravine: a long chimney is climbed down to a corridor between cliffs, terraces step down eastward to the black floor of a deep, sunless valley, and a tunnel-like passage leads south to a gravel slope that falls east to a fissure in the mountainside. Through the fissure a tunnel burrows north under the mountain to an iron door and the built catacombs behind it, which end in wide stairs up to a throne on a dais; a ledge with a burial cave hangs over the passage.",
+ "kind": "ravine and catacombs",
+ "rooms": [
+  {
+   "key": "mume:9091237",
+   "name": "Natural Chimney",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "down a long, narrow chimney"
+  },
+  {
+   "key": "mume:13170287",
+   "name": "Along a Stone Wall",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to meet the shale-grey sky"
+  },
+  {
+   "key": "mume:5806366",
+   "name": "Square Niche",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "chiselled by skilled hands"
+  },
+  {
+   "key": "mume:2826037",
+   "name": "Flat Terrace",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a narrow sliver of sky"
+  },
+  {
+   "key": "mume:5353228",
+   "name": "Terrace",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The terrace is more like a ledge"
+  },
+  {
+   "key": "mume:11480022",
+   "name": "Valley Floor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the tops of the valley walls"
+  },
+  {
+   "key": "mume:16158107",
+   "name": "Valley Floor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "inhabits this fell valley"
+  },
+  {
+   "key": "mume:16150268",
+   "name": "Side Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A little canyon branches from"
+  },
+  {
+   "key": "mume:3423109",
+   "name": "Valley Floor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you cannot see very much sky"
+  },
+  {
+   "key": "mume:1270279",
+   "name": "Valley Floor",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you cannot see very much sky"
+  },
+  {
+   "key": "mume:14257255",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls arch slightly overhead, tunnel-like"
+  },
+  {
+   "key": "mume:11578751",
+   "name": "Narrow Passage",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Here the ceiling opens up"
+  },
+  {
+   "key": "mume:12411464",
+   "name": "Burial Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to enter this small chamber"
+  },
+  {
+   "key": "mume:121826",
+   "name": "Sunken Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "gravel tumbles down the slope"
+  },
+  {
+   "key": "mume:14864540",
+   "name": "High Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "high above the valley surface"
+  },
+  {
+   "key": "mume:5594869",
+   "name": "Sunken Slope",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "walls rise about on all sides"
+  },
+  {
+   "key": "mume:1916025",
+   "name": "Burial Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "emerge into a much larger cave"
+  },
+  {
+   "key": "mume:15558782",
+   "name": "Crevice",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The lower mountainside here has split open"
+  },
+  {
+   "key": "mume:11054692",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "burrows deep into the earth"
+  },
+  {
+   "key": "mume:998775",
+   "name": "Before the Iron Door",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a huge, grim iron portal"
+  },
+  {
+   "key": "mume:686528",
+   "name": "Entrance Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "vaulted ceilings fifty feet overhead"
+  },
+  {
+   "key": "mume:4025844",
+   "name": "Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a high, smooth stone arch"
+  },
+  {
+   "key": "mume:14251672",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "you see four passages ahead"
+  },
+  {
+   "key": "mume:13022849",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "you see four passages ahead"
+  },
+  {
+   "key": "mume:12505263",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "you see four passages ahead"
+  },
+  {
+   "key": "mume:5636792",
+   "name": "Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the bones grafted into the stone"
+  },
+  {
+   "key": "mume:15126950",
+   "name": "Ancient Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "walls of clean smooth stone"
+  },
+  {
+   "key": "mume:5928717",
+   "name": "Wide Stairs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "wide, shallow stairs leads up"
+  },
+  {
+   "key": "mume:507391",
+   "name": "Raised Dais",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "an immense throne of iron"
+  },
+  {
+   "key": "mume:11571584",
+   "name": "Hidden Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a small five foot square room"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5353228",
+   "exit": "up",
+   "to": "mume:2826037",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "hop down to another terrace to the east"
+  },
+  {
+   "from": "mume:11578751",
+   "exit": "up",
+   "to": "mume:14864540",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a rocky route starts directly overhead"
+  },
+  {
+   "from": "mume:121826",
+   "exit": "west",
+   "to": "mume:11578751",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the ground slopes downward quite rapidly"
+  },
+  {
+   "from": "mume:5594869",
+   "exit": "west",
+   "to": "mume:121826",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "at the beginning of the incline"
+  },
+  {
+   "from": "mume:15558782",
+   "exit": "up",
+   "to": "mume:5594869",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a slippery climb up is your only alternative"
+  },
+  {
+   "from": "mume:5928717",
+   "exit": "up",
+   "to": "mume:507391",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "shallow stairs leads up to an open room"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "west",
+  "evidence": [
+   "hop down to another terrace to the east",
+   "the ground slopes downward quite rapidly",
+   "a rocky route starts directly overhead",
+   "burrows deep into the earth"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9091237",
+   "exit": "up",
+   "to": "Narrow Ravine",
+   "what": "the top of a long, narrow natural chimney, climbed down from the ravine by bracing against its walls"
+  }
+ ],
+ "doubts": [
+  "The client found this place as a cave ('30 rooms under rock'), but 13 of its 30 rooms lie under the sky: it is a valley between cliffs reached down a chimney, with terraces and a slope in the open, and built catacombs under the mountain only at its far end.",
+  "Along a Stone Wall is mapped as a TUNNEL, but the sun reaches it and its wall rises 'to meet the shale-grey sky': it is a corridor between cliffs, open above.",
+  "The Narrow Passage whose walls 'arch slightly overhead, tunnel-like' is read as under rock, since the sun does not reach it; it may be a cleft still open above.",
+  "The four Valley Floors are read as a ravine, open above and sunless: two carry NO_SUNDEATH and two no sun flag, and the text sees the sky 'high, high above'.",
+  "The Side Canyon stands a storey over the valley floor in Pandora; the text says only that it 'branches from the main valley floor', so it is read level with it.",
+  "From the Flat Terrace the text says 'hop down', a step; Pandora draws the Terrace a whole storey under it.",
+  "Where the Crevice lies against the foot of the Sunken Slope the text does not say outright: east is the line the slope has been falling in.",
+  "The three Narrow Tunnels read as a small maze ('you're not sure from which way you came'), and one of their exits leads back to the room it came from; no exit is flagged RANDOM."
+ ]
+}

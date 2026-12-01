@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of timber village palisade, 4 m long, 3 m tall and 0.5 m thick, the ends and bottom cut flat. A close row of about fifteen split pointed oak logs set upright side by side with the tops sharpened, bound with two horizontal rails of rough timber with rope lashings, a few logs slightly different heights, weathered and cracked. No walkway, no gate, no ground. Weathered grey-brown wood, dark iron nails here and there, a little moss at the foot. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Mannish and Dunlending villages, camps",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.178 rows \"village palisade ring kit\" and \"palisade kit\" (stand-in `fence_palisade`); FEAT.200 slice 1 (walls first: villages)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The straight module for every village palisade ring; the gate tower is already made (Palisade_Gate_Tower)."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:palisade-run-village",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-palisade-run-village",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0ec-6da3-71e7-b3be-956eab787985",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-palisade-run-village/still_*.png on arch)",
+   "bytes": 2860344,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Palisade_Run_Village.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-palisade-run-village",
+   "md5": "cd9cd135bbf64587d67135224449e896",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: about fifteen pointed logs with two rope-lashed rails, same on both faces, flat ends; 3056 triangles, 4 m long"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/palisade-run-village",
+   "sha256": "43b5ef830fe3f0b00c542a7f1841ef2758cd5ed4ab29e45ef4a91b800d85f683",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

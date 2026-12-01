@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-narrow-tunnel-8039398",
+ "space": "space:dark-narrow-tunnel",
+ "bundle_hash": "2edad6fbd8cd",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spider lair north of the Enclosure of Black Trees: a low tunnel walled and roofed with webs between huge trunks leads north into a webbed chamber with a flat rock floor, and from there west into a stinking web-choked chamber whose ways wander at random, one of them into a further chamber of cocoons. All of it lies dark and shut in, under webs, branches and rock.",
+ "kind": "spider lair",
+ "rooms": [
+  {
+   "key": "mume:2905812",
+   "name": "Dark, Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The dark grey ceiling is just above"
+  },
+  {
+   "key": "mume:821180",
+   "name": "A Webbed Spider Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The extensive floor is of clean, flat rock."
+  },
+  {
+   "key": "mume:13228507",
+   "name": "A Horrifying Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This stinking chamber is filled"
+  },
+  {
+   "key": "mume:6660074",
+   "name": "Chamber Covered by Spider Webs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this underground chamber from the floor"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The northern part is",
+   "roughly a foot higher than the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2905812",
+   "exit": "south",
+   "to": "Enclosure of Black Trees",
+   "what": "the web tunnel's mouth between the black trees of the enclosure"
+  }
+ ],
+ "doubts": [
+  "The Dark, Narrow Tunnel is roofed by webs and low branches between huge trunks, not by rock, and has no sun flag; it is written under_rock for want of a better word, and the drawing should show it as a web tunnel through the forest rather than a cave.",
+  "Whether the three chambers lie under the earth or are web-roofed hollows in the forest is not certain: only the last says underground and the lair has a rock floor; a second look should decide whether they are drawn as a cave dug under the trees.",
+  "The north part of the lair is a foot higher, a plateau of one step that the drawing may show as a low ledge in the chamber.",
+  "Both exits of the Horrifying Chamber are RANDOM, so the way back from the cocoon chamber and on to the lair is a maze; no ways row is written for them."
+ ]
+}

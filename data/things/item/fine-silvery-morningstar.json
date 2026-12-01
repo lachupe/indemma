@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed spiked flail: a straight dark steel shaft, a short chain of heavy pale silver-grey links with small engraved angular marks, a large round metal head with short thick blunt silvery spikes, a dark brown leather strip wrapped on the lower shaft, dull soft sheen, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "pale silver-grey",
+    "dark steel grey",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The chain may join the head to the shaft as a flail, or it may only bind a fixed head to the shaft.",
+    "It is unclear whether the shaft itself is mithril or another metal."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "mithril",
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "crushing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.5,
+    "description": "Crafted by the Dwarves of Khazad-dum during the Second Age, this weapon of ancient times is surely a fine piece of workmanship. Silvery spikes are affixed on the large head. Fine mithril chain links from the head to the shaft have been skilfully engraved with runes and is rendered extremely hard and durable. This weapon could easily be one of the most precious items from the Dwarven Halls of Old. A small leather strip, preserved in manners long forgotten to common men, has been pinched on the lower side of the shaft.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "Eff vs troll/metal/spell"
+    ],
+    "identify": "mithril and metal crushing weapon",
+    "key": "fine silvery morningstar",
+    "keywords": [
+     "morningstar",
+     "silvery",
+     "fine",
+     "star",
+     "cweapon"
+    ],
+    "names": [
+     "the fine silvery morningstar"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 261
+   },
+   "kit": "flail",
+   "look": "A one-handed dwarven morningstar: a stout, straight shaft joined by a short run of fine, heavy chain links to a large round head set with short, thick silvery spikes. The chain links carry small engraved angular runes, cut shallow and unlit. A strip of dark, old leather is bound around the lower shaft as a grip. It is ancient, finely made and well kept, with its metal dulled to a soft pale sheen.",
+   "material": [
+    "mithril",
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "54401f38ddcd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Silvery spikes are affixed on the large head. Fine mithril chain links from the head to the shaft",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text names Khazad-dum dwarven work with silvery spikes on a large head and mithril chain links from the head to the shaft, which reads as a chained morningstar, so it is close to the flail kit but deserves its own model. The runes are only engraved, so no glow is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-silvery-morningstar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine silvery morningstar"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small dense patch of very dark green moss, nearly black in places, slight oily sheen on the surface, soft clumped texture, top view, plain background",
+   "category": "other",
+   "colours": [
+    "very dark green",
+    "near black",
+    "dull olive"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This moss is much darker than most varieties, appearing nearly black in some places. It has an odd, almost oily sheen that seems to both absorb and reflect light simultaneously.",
+    "identify": "plant",
+    "key": "dark-green moss",
+    "keywords": [
+     "plant",
+     "moss",
+     "dark",
+     "green",
+     "dark-green",
+     "patch"
+    ],
+    "names": [
+     "some dark-green moss"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, dense patch of very dark green moss, nearly black in places. Its surface has a faint, oily sheen.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9824e2abc6ff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "nearly black in some places",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a moss darker than most, nearly black, with an oily sheen. It is a plant kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-green-moss",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark-green moss"
+ }
+}

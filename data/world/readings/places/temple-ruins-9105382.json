@@ -1,0 +1,185 @@
+{
+ "prompt": "pr-1",
+ "place": "temple-ruins-9105382",
+ "space": "space:temple-ruins",
+ "bundle_hash": "b714cae28c3f",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined stone temple at the end of the Far Downs Pass, its roof fallen and its altar still glowing, opens east onto a chain of open valley floors between steep downs that winds north to a closed head. Under the altar a hidden way leads down into a vandalized crypt of clay coffins, whose hidden doors open onto a priest's plundered burial chamber and a bare alcove, and on into a water-hollowed cave with a pool. From the cave a short torchlit tunnel reaches the ransacked lair of the Ratheads, below whose garbage a trapdoor drops into their dug storeroom, while the cave also opens east to a dark pit.",
+ "kind": "temple, crypt",
+ "rooms": [
+  {
+   "key": "mume:15112153",
+   "name": "Temple Ruins",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:6342587",
+   "name": "Overgrown Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The ground is overgrown with patches"
+  },
+  {
+   "key": "mume:3768683",
+   "name": "Temple Crypt",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the walls up to the ceiling"
+  },
+  {
+   "key": "mume:16281014",
+   "name": "Winding Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "lay scattered along the valley floor"
+  },
+  {
+   "key": "mume:6209259",
+   "name": "Burial Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This small cave looks like it"
+  },
+  {
+   "key": "mume:2552106",
+   "name": "Alcove",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls are smooth, devoid of any design"
+  },
+  {
+   "key": "mume:3709881",
+   "name": "Valley between Steep Hillsides",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with a steep hillside that"
+  },
+  {
+   "key": "mume:3512899",
+   "name": "Cave Hollow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Hollowed out by water, this cave"
+  },
+  {
+   "key": "mume:1316597",
+   "name": "Narrow Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cover the narrow valley floor here,"
+  },
+  {
+   "key": "mume:8660824",
+   "name": "Short Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This is a very short tunnel"
+  },
+  {
+   "key": "mume:7908727",
+   "name": "Lair of the Ratheads",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "might once have been a bunk room"
+  },
+  {
+   "key": "mume:3527688",
+   "name": "Rathead Storeroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a large hole dug underneath an almost"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3768683",
+   "exit": "up",
+   "to": "mume:15112153",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Temple Ruins"
+  },
+  {
+   "from": "mume:3527688",
+   "exit": "up",
+   "to": "mume:7908727",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "garbage above the trap door"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The altar at the end of the temple",
+   "A slight decline can be noticed along the valley floor",
+   "garbage above the trap door",
+   "You drop down into a large hole"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15112153",
+   "exit": "north",
+   "to": "Far Downs Pass",
+   "what": "the temple's doorway onto the pass"
+  },
+  {
+   "room": "mume:3512899",
+   "exit": "east",
+   "to": "Dark Pit",
+   "what": "the cave opening into a bowl-shaped pit"
+  },
+  {
+   "room": "mume:1316597",
+   "exit": "",
+   "to": "Prairie",
+   "what": "a one-way way in from the prairie down into the valley's head"
+  }
+ ],
+ "doubts": [
+  "Temple Ruins says its stone roof lies shattered on the floor, yet it is NO_SUNDEATH; it is written indoors, and the drawing should decide whether the roofless ruin still shows a roof or broken walls only.",
+  "The crypt rooms lie under the temple by the text (a hidden way down beneath the altar), but MMapper draws Temple Crypt four cells south-east of Temple Ruins; the drawing should keep the crypt under the temple.",
+  "How deep the Temple Crypt lies under the temple is not given; storey is assumed.",
+  "Burial Crypt calls itself a small cave yet its walls were lavishly decorated; hewn is chosen, natural is possible.",
+  "Short Tunnel and Alcove do not say whether they are cut or natural; hewn is chosen from the smooth walls and the torches.",
+  "Lair of the Ratheads reads like a built bunk room but lies past a tunnel and a cave under the hills; it is written under_rock and built, and the mapper's INDOORS terrain may mean a building above ground.",
+  "Cave Hollow, Short Tunnel, the Lair and the Storeroom are a cave system reached only through hidden doors from the crypt and open to the Dark Pit; check whether they belong to this temple place or to the pit's cave.",
+  "Narrow Valley is entered from the Prairie to its west with no exit back, and its text says the hillside looms in every direction but south; check that one-way exit and whether the four valley rooms (no sun flag, between steep hillsides) should be a ravine rather than open level ground.",
+  "Burial Crypt's southern wall is said to be knocked down from the outside, yet its only exit is the hidden sarcophagus door south to Temple Crypt; a second look should check whether a breach should be drawn."
+ ]
+}

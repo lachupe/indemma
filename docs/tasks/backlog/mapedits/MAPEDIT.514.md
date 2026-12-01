@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.514"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9eda40b6451a2f3fe5a9a79ad15b5790"
+requested_at: "2026-11-07T17:47:21Z"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
+---
+
+# MAPEDIT.514 — this rooms are ALSO part of the instance. Why is it so hard to place all rooms into one and the same
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "101468",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "101468"
+  },
+  "created_at": "2026-11-07T17:47:21Z",
+  "description": "this rooms are ALSO part of the instance. Why is it so hard to place all rooms into one and the same instance",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "9eda40b6451a2f3fe5a9a79ad15b5790",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          183.0,
+          -137.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          183.0,
+          -137.0,
+          1.17484712600708
+        ]
+      },
+      "key": "mume:970602",
+      "map_id": "101468",
+      "mmapper_cell": [
+        183,
+        -137,
+        0
+      ],
+      "name": "The Entrance to the Cave"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to 17504) added to the instance on storey -3, its MMapper layout shifted so the Entrance stands right south of 17504. Undo: drop the `add` entries and the lines. Visual acceptance: pending.
+
+Capture rooms: 101468

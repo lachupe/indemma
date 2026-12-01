@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-path-11578300",
+ "space": "space:hidden-path-2",
+ "bundle_hash": "c923e92f3bab",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A secret path through the dense brush near Mirkwood: behind a camouflaged screen of withered bushes off the Copse of Dried Bushes a narrow hidden path runs north to a small grassy clearing with a spring in the heart of the thicket, whose other hidden entrance opens north into the Tangled Bushes.",
+ "kind": "hidden path",
+ "rooms": [
+  {
+   "key": "mume:16691569",
+   "name": "Hidden Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a hidden path runs inside the\nbushy vegetation"
+  },
+  {
+   "key": "mume:8701456",
+   "name": "Inside the Vegetation",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "forms a small clearing growing soft"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "runs a narrow but straight and\notherwise decent thoroughfare"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16691569",
+   "exit": "south",
+   "to": "Copse of Dried Bushes",
+   "what": "an exit camouflaged with withered loose bushes"
+  },
+  {
+   "room": "mume:8701456",
+   "exit": "north",
+   "to": "Tangled Bushes",
+   "what": "an entrance hidden among the bushes of the thicket"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag; 'Underneath the leaves, in the thickest shrubbery' may mean the path runs under a roof of brush, so check whether the drawing should arch the shrubbery over the path rather than leave it fully open.",
+  "The path is called 'narrow but straight', a made line through wild brush: decide whether to draw it straight as a cut trail or let it wander as the rule for nature wants.",
+  "The spring in Inside the Vegetation is in the room's contents only; check that the drawing places a small spring in the clearing."
+ ]
+}

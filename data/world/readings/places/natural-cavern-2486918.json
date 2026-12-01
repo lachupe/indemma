@@ -1,0 +1,146 @@
+{
+ "prompt": "pr-1",
+ "place": "natural-cavern-2486918",
+ "space": "space:natural-cavern-2",
+ "bundle_hash": "177acf4e54a7",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is that each room now names its Pandora cell, which it has since the place became a Pandora area to apply this reading's layout (ef8e17fc, 833b152e); the reading was made WITHOUT Pandora's cells and passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A troll cave in the foothills, hidden behind thorn bushes, with an orc cave over it. From the natural cavern a tunnel at the foot of a fissure winds up eastward, burrowed by the trolls, to a movable slab of rock in the floor of the orcs' storage cavern; the orcs' rough-cut quarters lie beyond, with a hatch up to a mountain plateau.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4954278",
+   "name": "Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The original cavern, naturally made"
+  },
+  {
+   "key": "mume:3349459",
+   "name": "Tunnel within a Fissure",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the base of a huge natural fissure"
+  },
+  {
+   "key": "mume:9370945",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "It is a round cavern"
+  },
+  {
+   "key": "mume:2637475",
+   "name": "Burrowed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "dug in a winding fashion"
+  },
+  {
+   "key": "mume:4767772",
+   "name": "Storage Area",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Roughly hewn walls to the south"
+  },
+  {
+   "key": "mume:12988406",
+   "name": "Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "A large cavern, excavated recently"
+  },
+  {
+   "key": "mume:2964105",
+   "name": "Badly-Cut Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "This roughly fashioned passageway has been cut"
+  },
+  {
+   "key": "mume:10123156",
+   "name": "Primitive Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "notches and scars in the walls"
+  },
+  {
+   "key": "mume:12864984",
+   "name": "A Filthy Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "stated",
+   "quote": "A small cave excavated roughly from the stone"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3349459",
+   "exit": "up",
+   "to": "mume:2637475",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the tunnel starts to wind upwards"
+  },
+  {
+   "from": "mume:2637475",
+   "exit": "up",
+   "to": "mume:4767772",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a heavy but movable slab of rock"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "East and above you the tunnel starts to wind upwards",
+   "dug in a winding fashion",
+   "Above you it ends in a heavy but movable slab of rock"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4954278",
+   "exit": "north",
+   "to": "Grassy Foothills",
+   "what": "the cave mouth, hidden by huge thorn bushes dragged over it"
+  },
+  {
+   "room": "mume:10123156",
+   "exit": "up",
+   "to": "Mountain Plateau",
+   "what": "a hatchway of bones and fur in the tunnel roof, up to a mountain plateau"
+  }
+ ],
+ "doubts": [
+  "The way up from the Tunnel within a Fissure is a tunnel that winds upwards 'East and above you': along the ground, to the east by the text. MMapper draws the Burrowed Tunnel a cell NORTH; the text is taken.",
+  "The Burrowed Tunnel ends above in a slab of rock under the Storage Area: that last way is `over`. How high the winding tunnel climbs is not said beyond 'burrowing upwards' to 'orkish caves above'.",
+  "Every room but the first is dug or cut by trolls or orcs: `hewn`, though worked stone is the wrong look for a burrow clawed out by hand."
+ ]
+}

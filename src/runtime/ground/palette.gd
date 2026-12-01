@@ -1,0 +1,385 @@
+class_name Palette
+extends RefCounted
+
+# One place that decides what colour the world is.
+#
+# Five asset packs, five colour maps, none of them agreeing: mint hedges, lavender rock,
+# teal water, orange trunks. Tinting an albedo cannot reconcile them, because multiplying a
+# colour can darken a hue but never take it out. Every kit mesh is therefore drawn through
+# one shader that pulls a texture towards its own brightness before tinting it, which is
+# what lets a region say what colour its part of the world is. The flat-coloured Nature Kit
+# is drawn in TONES instead: a colour per kind of material, bark, leaf, moss or stone.
+#
+# Ordinary country shares one palette, COUNTRY; only places genuinely unlike their
+# surroundings have their own.
+#
+# Materials are shared: rooms that ask for the same treatment get the same material, so a
+# whole neighbourhood of one region still batches.
+
+const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
+const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
+const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
+const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
+## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
+## from both faces, a texel under the source's cut-off left out (shade()).
+const CUTOUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cutout.gdshader")
+
+## How much lighter or darker, and warmer or cooler, a piece of a wall or a bank is drawn than the room's own colour
+## (MapRoomView.SHADES, the bake's kit walls' shade: SideKitDraw). Five steps, so that the materials stay few and shared.
+const WALL_SHADES: Array[Color] = [
+	Color(0.9, 0.9, 0.91), Color(0.955, 0.95, 0.93), Color.WHITE,
+	Color(1.04, 1.035, 1.01), Color(1.02, 1.035, 1.07),
+]
+
+## How much of a pack's own colour survives by default. Middle-earth is not a bright place,
+## and the packs are pitched at a much sunnier kind of game.
+const SATURATION: float = 0.2
+
+## The palette ordinary country is drawn in: the Shire, Bree-land, Eriador, Dunland, the plains
+## of Rohan and the rest share it, and differ from one another in what grows there rather than
+## in what colour the world is. Only a place genuinely unlike its surroundings -- Moria,
+## Mirkwood, Lorien -- has a palette of its own (data/overlays/regions.json).
+const COUNTRY := Color("b0ac98")
+
+## What colour natural things are, by the names the Nature Kit gives its flat materials.
+##
+## The kit colours its trees mint and its rocks orange, one flat colour per material, and
+## muting those only gave pale mint crowns and pinkish stone. A flat material whose name is
+## here is drawn in this colour instead: olive leaves, dark needles, brown bark, grey-brown
+## rock. Each is the colour the thing has under COUNTRY; a region with a palette of its own
+## leans it by as much as that palette differs, so a Mirkwood oak is darker and a Lorien one
+## more golden than the same oak in the Shire. Textured packs are not affected.
+const TONES: Dictionary = {
+	"leafsGreen": "4c5540",
+	"leafsDark": "3b463b",
+	"leafsFall": "6a684f",
+	"grass": "535c43",
+	"woodBark": "54473a",
+	"woodBarkDark": "463d35",
+	"woodBirch": "8e8b80",
+	"wood": "6c5a47",
+	"woodDark": "58493b",
+	"woodInner": "857661",
+	"dirt": "68675f",
+	"dirtDark": "57564f",
+	# A little cooler and lighter than the rock's dirt, so the kit's grey stone_ rocks read as another stone beside it
+	# rather than the same one or a white one (TODO 4.3); 77766f left them the palest thing in a field.
+	"stone": "6f6e6a",
+	"stoneDark": "62615b",
+	"_defaultMat": "807f78",
+	"water": "56666a",
+	"colorRed": "7a4b40",
+	"colorRedDark": "633d35",
+	"colorYellow": "978552",
+	"colorPurple": "6c6475",
+	"colorTan": "8a775d",
+	"colorWhite": "a6a499",
+	"corn": "978857",
+}
+
+## The grain the palette shader lays over a piece; see surface_detail() in palette.gdshaderinc.
+## NONE and ROCK are chosen from the source material, the coverings are asked for by MapRoof.
+## How deep a stone piece's picture is drawn by parallax (palette.gdshader `relief`), in units.
+const WALL_RELIEF: float = 0.18
+const DETAIL_NONE: int = 0
+const DETAIL_ROCK: int = 1
+const DETAIL_THATCH: int = 2
+const DETAIL_SHINGLES: int = 3
+const DETAIL_SLATE: int = 4
+## Flagstones on what faces up -- a stone bridge's deck -- in staggered courses, and the rock's grain on its sides.
+## The others lay their courses up a face's height, and a deck is level: "Why is this bridge full white, as if
+## lacking texture?"
+const DETAIL_PAVING: int = 5
+## The Nature Kit's flat materials that are stone, and the packs whose colour map is stone, which
+## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
+const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
+const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
+
+static var _materials: Dictionary[String, ShaderMaterial] = {}
+## A source material's own share of colour, times the room's saturation in shade(): a piece whose texture's hue is what makes
+## it (a bush's green leaves, NatureKit's `saturation`), muted to a fifth it read as burned.
+const SATURATION_META: StringName = &"palette_saturation"
+## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
+const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
+	"use_normal_map", "normal_texture", "normal_depth"]
+## The see-through twins (faded()), by the source material's instance id and the opacity.
+static var _faded: Dictionary[String, ShaderMaterial] = {}
+## How much of a faded wall shows: palette_fade.gdshader's own default.
+const FADE_OPACITY: float = 0.24
+static var _canopies: Dictionary[int, ShaderMaterial] = {}
+static var _both: Dictionary[int, ShaderMaterial] = {}
+
+## A material that draws `source`'s texture in `tint`, at `saturation`.
+##
+## `tint` is multiplied after desaturation, so a grey tint gives grey rock however green the
+## pack's own texture was. Passing white leaves the brightness alone.
+##
+## `detail` is the grain laid over it, one of the DETAIL_ kinds; left at -1 it follows from the
+## source, rock for anything made of stone and nothing otherwise.
+static func shade(source: StandardMaterial3D, tint: Color,
+		saturation: float = SATURATION, lift: float = 0.0, detail: int = -1) -> ShaderMaterial:
+	var texture: Texture2D = source.albedo_texture if source != null else null
+	if source != null and source.has_meta(SATURATION_META):
+		saturation = clampf(saturation * TypedRead.num_of(source.get_meta(SATURATION_META)), 0.0, 1.0)
+	if detail < 0:
+		detail = detail_of(source)
+	var base: Color = source.albedo_color if source != null else Color.WHITE
+	if texture == null and source != null and TONES.has(source.resource_name):
+		base = toned(Color(str(TONES[source.resource_name])), saturation, base.a)
+	elif texture == null and source != null:
+		# A flat-coloured piece gives the shader no texel to mute, so its colour is muted
+		# here the same way: pulled towards its own brightness, then tinted.
+		var brightness: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
+		base = Color(brightness, brightness, brightness, base.a).lerp(base, saturation)
+	var combined := Color(tint.r * base.r, tint.g * base.g, tint.b * base.b, tint.a * base.a)
+	# The tint as it is, not as eight bits a channel: to_html() takes everything over 1 for ff, and a tint that lifts a
+	# dark texture to another's brightness (as_colour()) is over 1.
+	# The source's normal map, where it has one and uses it (palette.gdshaderinc, normal_texture).
+	var normal: Texture2D = source.normal_texture if source != null and source.normal_enabled else null
+	var cut: bool = source != null and texture != null and source.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var key: String = "%s|%s|%.3f|%.3f|%d|%s|%.2f|%s" % [
+		texture.resource_path if texture != null else "flat", str(combined), saturation, lift, detail,
+		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
+		str(source.alpha_scissor_threshold) if cut else ""]
+	if _materials.has(key):
+		return _materials[key]
+	var material := ShaderMaterial.new()
+	material.shader = CUTOUT_SHADER if cut else SHADER
+	if cut:
+		material.set_shader_parameter("alpha_cut", source.alpha_scissor_threshold)
+	material.set_shader_parameter("use_texture", texture != null)
+	if texture != null:
+		material.set_shader_parameter("source_texture", texture)
+	material.set_shader_parameter("tint", combined)
+	material.set_shader_parameter("saturation", saturation)
+	material.set_shader_parameter("lift", lift)
+	material.set_shader_parameter("detail_kind", detail)
+	material.set_shader_parameter("use_normal_map", normal != null)
+	if normal != null:
+		material.set_shader_parameter("normal_texture", normal)
+		material.set_shader_parameter("normal_depth", source.normal_scale)
+	_materials[key] = material
+	return material
+
+## `material` with the parallax of a wall kit's own painted stone (palette.gdshader `relief`). Not on the cave and dungeon kits, whose picture is a strip of flat
+## colours with no relief to read.
+static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
+	var picture: Texture2D = material.get_shader_parameter("source_texture")
+	if material.shader != SHADER or picture == null:
+		return material
+	for pack: String in ROCK_PACKS:
+		if pack in picture.resource_path:
+			return material
+	material.set_shader_parameter("relief", WALL_RELIEF)
+	return material
+
+## What the palette's shader makes of a texel (palette_albedo()): pulled towards its own brightness, then tinted. In
+## sRGB, as every colour here. Linear in the texel, so the mean of a texture drawn is this of the texture's mean.
+static func drawn(texel: Color, tint: Color, saturation: float) -> Color:
+	var brightness: float = texel.r * 0.2126 + texel.g * 0.7152 + texel.b * 0.0722
+	var muted: Color = Color(brightness, brightness, brightness).lerp(texel, saturation)
+	return Color(muted.r * tint.r, muted.g * tint.g, muted.b * tint.b, 1.0)
+
+## The mean colour of a mesh's texture where the mesh shows it: every triangle of `surface` read at the middle of its
+## texture coordinates and weighed by its area; its flat colour where it has no texture. Remembered on the mesh.
+static func mean_colour(mesh: Mesh, surface: int = 0) -> Color:
+	if mesh == null or surface >= mesh.get_surface_count():
+		return Color.WHITE
+	var name: String = "mean_colour_%d" % surface
+	if mesh.has_meta(name):
+		return mesh.get_meta(name)
+	var source := mesh.surface_get_material(surface) as StandardMaterial3D
+	var found: Color = source.albedo_color if source != null else Color.WHITE
+	var image: Image = GpuReadback.image(source.albedo_texture) if source != null and source.albedo_texture != null else null
+	var arrays: Array = GpuReadback.arrays(mesh, surface)
+	if image != null and not image.is_empty() and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+		if image.is_compressed():
+			image.decompress()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(points.size()))
+		var sum := Vector3.ZERO
+		var total: float = 0.0
+		var size := Vector2i(image.get_width(), image.get_height())
+		for t: int in range(0, order.size() - 2, 3):
+			var a: Vector3 = points[order[t]]
+			var area: float = (points[order[t + 1]] - a).cross(points[order[t + 2]] - a).length()
+			var uv: Vector2 = (uvs[order[t]] + uvs[order[t + 1]] + uvs[order[t + 2]]) / 3.0
+			var texel: Color = image.get_pixel(clampi(int(fposmod(uv.x, 1.0) * size.x), 0, size.x - 1), clampi(int(fposmod(uv.y, 1.0) * size.y), 0, size.y - 1))
+			sum += Vector3(texel.r, texel.g, texel.b) * area
+			total += area
+		if total > 0.0:
+			found = Color(sum.x / total, sum.y / total, sum.z / total)
+	mesh.set_meta(name, found)
+	return found
+
+## A material that draws `surface` of `mesh` in `colour` on the mean: its texture's light and dark only, none of its
+## own hue, lifted or lowered so that its mean is `colour`. What makes a piece of another pack the same rock as the
+## wall it stands in (MapRoomView.wall_rock()): a tint of the room's rock over each pack's own colours leaves two
+## rocks, each pack's hue showing through at the room's saturation.
+static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1) -> ShaderMaterial:
+	var source := mesh.surface_get_material(surface) as StandardMaterial3D
+	var mean: Color = mean_colour(mesh, surface)
+	var base: Color = source.albedo_color if source != null else Color.WHITE
+	var textured: bool = source != null and source.albedo_texture != null
+	var brightness: float = maxf(mean.r * 0.2126 + mean.g * 0.7152 + mean.b * 0.0722, 0.02) if textured else 1.0
+	if not textured:
+		# shade() mutes a flat colour itself, to its own brightness at saturation 0, and multiplies it in.
+		brightness = maxf(base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722, 0.02)
+		return shade(source, Color(colour.r / brightness, colour.g / brightness, colour.b / brightness), 0.0, 0.0, detail)
+	return shade(source, Color(colour.r / (brightness * maxf(base.r, 0.02)), colour.g / (brightness * maxf(base.g, 0.02)),
+		colour.b / (brightness * maxf(base.b, 0.02))), 0.0, 0.0, detail)
+
+## Which grain a source material takes when nothing asks for one: rock for the Nature Kit's
+## stone and earth and for the cave and dungeon kits, whose colour map is all stone.
+static func detail_of(source: StandardMaterial3D) -> int:
+	if source == null:
+		return DETAIL_NONE
+	# A piece that knows what it is made of says so (NatureKit.as_rock()).
+	if source.has_meta("detail"):
+		return TypedRead.int_val(source.get_meta("detail"))
+	if source.albedo_texture != null:
+		var path: String = source.albedo_texture.resource_path
+		for pack: String in ROCK_PACKS:
+			if pack in path:
+				return DETAIL_ROCK
+		return DETAIL_NONE
+	return DETAIL_ROCK if source.resource_name in ROCK_MATERIALS else DETAIL_NONE
+
+## A tone as the base a tint then multiplies: divided by COUNTRY, so that ordinary country's
+## palette gives the tone itself, and pulled towards its own brightness as much further as the
+## region's saturation is below the default -- Mirkwood's leaves are greyer as well as darker.
+static func toned(tone: Color, saturation: float, alpha: float = 1.0) -> Color:
+	var brightness: float = tone.r * 0.2126 + tone.g * 0.7152 + tone.b * 0.0722
+	var kept: float = clampf(saturation / SATURATION, 0.0, 1.25)
+	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
+	return Color(muted.r / COUNTRY.r, muted.g / COUNTRY.g, muted.b / COUNTRY.b, alpha)
+
+## The tint and saturation a room's overlay asks for.
+##
+## A room no region reaches -- a good many have no area in the map -- is drawn as ordinary
+## country: COUNTRY at the default saturation. It used to get white, which drew its rock and
+## hedges half as bright again as the same rock one room over.
+static func for_room(patch: Dictionary) -> Array:
+	var tint := COUNTRY
+	if patch.has("palette"):
+		tint = Color(str(patch["palette"]))
+	var saturation: float = clampf(TypedRead.num(patch, "saturation", SATURATION), 0.0, 1.0)
+	return [tint, saturation]
+
+## The see-through twin of a palette material, for a wall between the camera and the room, at
+## `opacity`: a wall's FADE_OPACITY, or less for the deck of a bridge over the character
+## (WallFade.update_bridge()). One per material and opacity, shared.
+##
+## Its own shader rather than an alpha on this one: a spatial shader that writes ALPHA is
+## compiled into the transparent pass whether or not anything is actually transparent, and
+## every wall and tree in the world is drawn with this.
+static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
+	if _faded.has(key):
+		return _faded[key]
+	var copy := ShaderMaterial.new()
+	copy.shader = FADE_SHADER
+	for name: String in SHARED_PARAMETERS:
+		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	copy.set_shader_parameter("opacity", opacity)
+	_faded[key] = copy
+	return copy
+
+## The crowns' twin of a palette material, for the trees of a dark wood: the same colours, opened up
+## above head height when the camera looks down on them (palette_canopy.gdshader). One per material,
+## shared, so a wood's trees still batch. Not `from_above`: the leaves' twin (foliage()), kept under the negated id.
+static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
+	var key: int = material.get_instance_id() * (1 if from_above else -1)
+	if _canopies.has(key):
+		return _canopies[key]
+	var copy := ShaderMaterial.new()
+	copy.shader = CANOPY_SHADER
+	for name: String in SHARED_PARAMETERS:
+		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	copy.set_shader_parameter("from_above", from_above)
+	_canopies[key] = copy
+	return copy
+
+## The leaves' twin of a palette material, for every tree, crown and clump of leaves that is not a dark wood's roof (which
+## is canopy()'s): the same colours, left out where they stand between the camera and the room the figure is in, at every
+## tilt of the map camera (palette_canopy.gdshader's foliage rule, SightCone.RADIUS), and never opened from above.
+## Every way a tree or a crown is drawn takes it (SideDraw, TerrainDressing, MapFiller, RoomTrees): a crown drawn otherwise
+## stood over the room and hid it, and everyone in it, at the room view's tilt (MAPEDIT.877, 882-884). One per material,
+## shared, so the trees still batch. Only the plain palette has a leaves' twin: a cut-out card's (the flowering bush's,
+## CUTOUT_SHADER) is kept as it is, low under the head.
+static func foliage(material: ShaderMaterial) -> ShaderMaterial:
+	return canopy(material, false) if material.shader == SHADER else material
+
+## How far a crown's leaf normals lean out from its middle (palette.gdshaderinc crown_vertex(); FEAT.382 A): enough to light
+## the crown as one rounded mass, short of 1 so the leaves keep some grain.
+const CROWN_ROUNDNESS: float = 0.55
+## A source surface named so is wood, not leaves: it keeps its own normals and takes no light through it (the Nature Kit's
+## woodBark, woodBarkDark, woodBirch; a model's trunk or log).
+const NOT_LEAVES: Array[String] = ["wood", "bark", "trunk", "log", "stem", "branch", "_defaultmat"]
+
+## Whether surface `surface` of `mesh` holds leaves rather than wood (NOT_LEAVES, by its material's name; an unnamed one is
+## taken as leaves: a bush or a clump of leaves is one surface).
+static func is_leaves(mesh: Mesh, surface: int) -> bool:
+	var own: Material = mesh.surface_get_material(surface) if mesh != null and surface < mesh.get_surface_count() else null
+	var name: String = own.resource_name.to_lower() if own != null else ""
+	for word: String in NOT_LEAVES:
+		if word in name:
+			return false
+	return true
+
+## `material` as the leaves of surface `surface` of `mesh` (FEAT.382 A): a leaves' or crowns' twin (canopy(), foliage()) whose
+## normals lean out from the middle of that surface's bounds, so the crown lights as one rounded mass, and whose leaves let a
+## little sun through (palette_canopy.gdshader's backlight). Wood (is_leaves()) and any other material come back as they are.
+## One per material and crown middle, shared, so the trees of a kind still batch.
+static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
+	var twin := material as ShaderMaterial
+	if twin == null or twin.shader != CANOPY_SHADER or mesh == null or not is_leaves(mesh, surface):
+		return material
+	var box: AABB = surface_box(mesh, surface)
+	var middle: Vector3 = box.get_center()
+	# Kept on the twin it copies, by the crown's middle.
+	var key := StringName(("crowned_%d" % hash("%.3f|%.3f|%.3f" % [middle.x, middle.y, middle.z])).replace("-", "m"))
+	if twin.has_meta(key):
+		return twin.get_meta(key)
+	var copy := twin.duplicate() as ShaderMaterial
+	for kept: StringName in copy.get_meta_list():
+		if str(kept).begins_with("crowned_"):
+			copy.remove_meta(kept)
+	copy.set_shader_parameter("crown", Vector4(middle.x, middle.y, middle.z, CROWN_ROUNDNESS))
+	if mesh.get_surface_count() == 1:
+		# One surface for trunk and leaves (a kit tree; a bush loses only its foot's lean): whole from the middle up, none in the
+		# lowest quarter.
+		copy.set_shader_parameter("crown_floor", Vector2(middle.y, box.position.y + box.size.y * 0.25))
+	twin.set_meta(key, copy)
+	return copy
+
+## The bounds of one surface of `mesh`, in its own space (the renderer's own record; the whole mesh's where it has none).
+static func surface_box(mesh: Mesh, surface: int) -> AABB:
+	if mesh is PrimitiveMesh or not mesh.get_rid().is_valid():
+		return mesh.get_aabb()
+	var held: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+	var box: Variant = held.get("aabb", null)
+	if box is AABB:
+		var found: AABB = box
+		if found.size != Vector3.ZERO:
+			return found
+	return mesh.get_aabb()
+
+## The twin of a palette material drawn from both faces (palette_both.gdshader): for a surface seen from
+## either side, as a smial's front is from the lane and from inside. One per material, shared.
+static func both(material: ShaderMaterial) -> ShaderMaterial:
+	var key: int = material.get_instance_id()
+	if _both.has(key):
+		return _both[key]
+	var copy := ShaderMaterial.new()
+	copy.shader = BOTH_SHADER
+	for name: String in SHARED_PARAMETERS:
+		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	_both[key] = copy
+	return copy
+
+## Whether `shader` is one of the palette's, whose vertex() is palette.gdshaderinc's (the distance dial reads its pieces'
+## custom data there: DialRanks.palette_drawn()).
+static func is_palette(shader: Shader) -> bool:
+	return shader in [SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]

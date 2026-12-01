@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of tarnished metal arm bands wrapped neatly in strips of black silk cloth, faint etched symbols visible on the exposed dull grey metal between the wrappings, no glow, shown alone, side view, plain background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "tarnished silver grey",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The metal of the bands is not named; silver is a guess based on the word tarnished."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a few ounces"
+    },
+    "description": "Strips of black silk are wrapped delicately around these tarnished armbands. The bands themselves are slightly warm to the touch; runes and protective symbols are faintly etched onto their surface.",
+    "flags": [
+     "Magic",
+     "Eff vs poison",
+     "Magical aura"
+    ],
+    "identify": "clothing",
+    "key": "pair of black arm wrappings",
+    "keywords": [
+     "wrappings",
+     "armbands",
+     "silk",
+     "black"
+    ],
+    "names": [
+     "a pair of black arm wrappings"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Clothing",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "Two tarnished metal armbands, each wrapped neatly in strips of black silk. Faint runes and protective symbols are etched into the metal where it shows between the wrappings, unlit. The metal shows age, but the silk is neat.",
+   "material": [
+    "silver",
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "65036734d9b8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Strips of black silk are wrapped delicately around these tarnished armbands",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text describes tarnished armbands wrapped in black silk and faintly etched with runes, and no kit is close. The runes are modelled as etching only, with no glow. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-black-arm-wrappings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of black arm wrappings"
+ }
+}

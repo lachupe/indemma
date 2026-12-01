@@ -1,0 +1,117 @@
+{
+ "prompt": "pr-1",
+ "place": "front-hall-10610642",
+ "space": "space:front-hall",
+ "bundle_hash": "643f300f5428",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A large Dunlending farmhouse: a front hall, a dining room, a kitchen with a hidden door to the bedroom. A ladder in the bedroom leads up to the children's loft, and a ladder under the kitchen leads down to a food cellar dug in the earth.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:13107156",
+   "name": "Front Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the front entry hall of the farmhouse"
+  },
+  {
+   "key": "mume:13408172",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The kitchen looks tidy and well kept"
+  },
+  {
+   "key": "mume:5707488",
+   "name": "Family Dining Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floor is made of wood"
+  },
+  {
+   "key": "mume:786863",
+   "name": "Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a very homely room"
+  },
+  {
+   "key": "mume:8880047",
+   "name": "A Musty Food Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dug from the earth, with no stone walls"
+  },
+  {
+   "key": "mume:14666315",
+   "name": "The Bedroom Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the master bedroom below"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13408172",
+   "exit": "down",
+   "to": "mume:8880047",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a small sturdy ladder leaning against one wall"
+  },
+  {
+   "from": "mume:786863",
+   "exit": "up",
+   "to": "mume:14666315",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a narrow ladder can be seen leading upstairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a narrow ladder can be seen leading upstairs",
+   "the master bedroom below",
+   "which leads out of this cellar"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13107156",
+   "exit": "south",
+   "to": "Farm Yard",
+   "what": "the front door onto the farm yard"
+  },
+  {
+   "room": "mume:13408172",
+   "exit": "north",
+   "to": "A Field off Rotation",
+   "what": "the kitchen door onto the fields"
+  }
+ ],
+ "doubts": [
+  "The food cellar is under the kitchen, dug in earth 'with no stone walls': the vocabulary has no word for a cellar, so `under_rock` and `hewn` are written (the design's question 9); cave rock and worked stone would both be wrong for it.",
+  "The cellar has no sun flag."
+ ]
+}

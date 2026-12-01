@@ -1,0 +1,62 @@
+{
+	"_comment": "Four test models for the instance entrances (FEAT.224, 2026-11-12; docs/image-batches/2026-11-12-instances.md): a Dunland hide tent, a Rohan pavilion, a Mallorn talan, a hollow trunk with a wild bee-hive. Pack assets/props/meshy-instances, prefix instance_. Stood by hand only: no prop kinds, not placed. Finished smooth at 1024, never decimated.",
+	"kit": "instances",
+	"culture": "general",
+	"dest": "assets/props/meshy-instances",
+	"piece_prefix": "instance_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-instances-2026-11-12",
+		"name": "Meshy AI: four instance-entrance test models (2026-11-12)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API: pictures by Meshy text-to-image, models by image-to-3D (meshy-t2.5, 8,000 triangles asked) from Indemma's prompts",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-12",
+		"notes": [
+			"72 credits (2026-11-12): 4 x (picture 3 + meshy-t2.5 image-to-3D 15); jobs keep/meshy/dunland-hide-tent, rohan-pavilion, mallorn-talan, wild-bee-hollow-trunk; never decimated."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tent_Dunland_Hide",
+			"piece": "dunland_hide_tent",
+			"what": "Dunland hide tent: patched animal hides over crossed rough poles, smoke hole at the ridge, flap door on one side, pegs and stones round the foot; about 4.3 across, 2.2 tall",
+			"source_file": {"path": "dunland-hide-tent/model.glb", "name": "model.glb", "md5": "52224b45dd1afa210a018c672cfc2761", "time": "2026-11-11T01:26:17Z", "bytes": 2402516},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 2.2
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Pavilion_Rohan",
+			"piece": "rohan_pavilion",
+			"what": "Rohirrim pavilion: a long ridged cloth tent in cream-white and Rohan green stripes with a horse-motif band, carved horse-head ridge finials, a doorway at the gable, guy ropes, a pole with a green swallow-tailed pennant; about 6.2 long, 4.5 tall to the pole top",
+			"source_file": {"path": "rohan-pavilion/model.glb", "name": "model.glb", "md5": "72a45c2c36fd14ee6554dfb70e29d5fc", "time": "2026-11-11T01:26:17Z", "bytes": 2474360},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 4.5
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Talan_Mallorn",
+			"piece": "mallorn_talan",
+			"what": "Mallorn talan (an elven flet): a round plank deck about 6.5 across with a round opening at its centre for the trunk, a low rail with a gap, struts underneath and a rope ladder hanging from the gap; 4.0 tall counting the ladder (deck and rail about 1.7); sized for our big trees (5.6 to 14 tall, rules.json)",
+			"source_file": {"path": "mallorn-talan/model.glb", "name": "model.glb", "md5": "a78f20170b6f1075f0785aceb8f61129", "time": "2026-11-11T01:26:17Z", "bytes": 2607684},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 4.0
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Trunk_Bee_Hollow",
+			"piece": "bee_hollow_trunk",
+			"what": "Hollow broken old trunk with a wild bee colony: a cleft showing honeycomb, honey stains, a small bee entrance hole with bees, flared roots on a round earth base; about 4.2 across the roots, 4.0 tall",
+			"source_file": {"path": "wild-bee-hollow-trunk/model.glb", "name": "model.glb", "md5": "95a418518e9c38e64b8ddc9ebf261056", "time": "2026-11-11T01:26:17Z", "bytes": 2736092},
+			"tris": 8000,
+			"metallic": 0,
+			"height": 4.0
+		}
+	}
+}

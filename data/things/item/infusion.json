@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small thick glass flask with a cork stopper, filled with a cloudy yellow-green liquid with fragments of green herbs floating inside. Upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "yellow-green",
+    "pale olive",
+    "light brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The vessel is not described; it could be clay or glass."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The infusion has a yellow-greenish colour. Fragments of healing herbs float in it. Its smell reminds you of the medicine used by grandma to cure her flu.",
+    "identify": "potion",
+    "key": "infusion",
+    "keywords": [
+     "infusion",
+     "herbs",
+     "potion"
+    ],
+    "names": [
+     "an infusion"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small stoppered flask of thick glass holding a cloudy yellow-green liquid with bits of herbs floating in it. The stopper is a plain cork.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cf87c59a3431",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The infusion has a yellow-greenish colour. Fragments of healing herbs float in it.",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colour and the floating herb fragments but does not name a vessel, so a small corked flask is assumed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:infusion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "infusion"
+ }
+}

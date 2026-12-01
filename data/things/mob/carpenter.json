@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A sturdy working man with a rough chiselled face, dark walnut-brown hair and large calloused hands, wearing an undyed linen shirt with rolled sleeves, a tan leather work apron, brown wool trousers and sturdy leather boots, holding a broad-bladed iron knife, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "broad-bladed knife"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed linen",
+    "walnut brown",
+    "tan leather",
+    "dull iron"
+   ],
+   "culture": "mannish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "carpenter",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "His face is rough and chiselled; and his hair has the colour of dark walnut. His hands are calloused from decades of\nwork, and his eyes survey you critically. Around him is the scent of countless woods: cedar, oak, and other more exotic\ntypes.",
+     "gear": [
+      "a broad-bladed knife (wielded)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "the carpenter"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": []
+   },
+   "look": "A rough-faced working man with a chiselled jaw, dark walnut-brown hair and big calloused hands. Use the villager body but swap the hunter gear for a linen shirt, a leather work apron and sturdy boots. He carries a broad-bladed knife and looks over people critically.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "345d5fac029b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His face is rough and chiselled; and his hair has the colour of dark walnut.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The villager body suits a craftsman, but the hunter's kit does not. The text gives his face and hair, and the gear lists only a broad-bladed knife."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:carpenter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "carpenter"
+ }
+}

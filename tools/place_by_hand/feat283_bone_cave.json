@@ -1,0 +1,73 @@
+{
+ "name": "feat283-bone-cave",
+ "who": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283)",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:966",
+   "frame": "space:small-cave-3",
+   "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": the cave floor is strewn with animal remains. Undo: drop this prop (hand props)",
+   "fields": {
+    "hand": [
+     {
+      "prop": "corpse:carcass",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": old animal carcasses (the Meshy carcass; there is no animal skeleton model yet, docs/model-requests.md) lie about the floor. Undo: drop this prop",
+      "n": 3
+     },
+     {
+      "prop": "corpse:skeleton",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": one lying skeleton. Undo: drop this prop",
+      "n": 1
+     },
+     {
+      "prop": "corpse:body",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": one long-dead body. Undo: drop this prop",
+      "n": 1
+     },
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": small broken bones scattered over the floor. Undo: drop this prop",
+      "n": 6
+     },
+     {
+      "prop": "bones:pile",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": a pile of gnawed bones against the wall. Undo: drop this prop",
+      "n": 1
+     },
+     {
+      "prop": "rubble",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 966, in the Lhun Valley below Ered Luin, its words: \"On the ground you can see small broken bones and skeletons of some unlucky animals\": broken rock and earth fallen from the cave walls among the bones. Undo: drop this prop",
+      "n": 2
+     }
+    ]
+   }
+  },
+  {
+   "room": "map:967",
+   "frame": "space:small-cave-3",
+   "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 967, in the Lhun Valley below Ered Luin, its words: \"The floor is covered by white bones and small pieces of meat\": the floor is covered with bones. Undo: drop this prop (hand props)",
+   "fields": {
+    "hand": [
+     {
+      "prop": "bones",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 967, in the Lhun Valley below Ered Luin, its words: \"The floor is covered by white bones and small pieces of meat\": white bones over the floor. Undo: drop this prop",
+      "n": 5
+     },
+     {
+      "prop": "corpse:carcass",
+      "origin": "hand",
+      "evidence": "the user, 2026-11-15, via the coordinator: \"near the Blue Mountains an instance whose words describe a lot of bones, skeletons, especially of animals\" (FEAT.283): Small Cave 967, in the Lhun Valley below Ered Luin, its words: \"The floor is covered by white bones and small pieces of meat\": a gnawed carcass, the pieces of meat. Undo: drop this prop",
+      "n": 1
+     }
+    ]
+   }
+  }
+ ]
+}

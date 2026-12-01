@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large sturdy brass oil lantern with a top carrying handle and a metal hood over the flame chamber, smoky glass panes, dented and dulled brass surface, unlit. Upright side view, plain background.",
+   "category": "light",
+   "colours": [
+    "dull brass",
+    "dark bronze",
+    "smoky grey"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether it has glass panes."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven miner (dwarf)",
+     "elf (elf)",
+     "gathrain (man)",
+     "master thief (man)",
+     "thief (man)",
+     "young stable hand (man)"
+    ],
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "It is a large and robust but somewhat battered oil lantern made from brass, and it is equipped with a handle to make it handy and a hood to protect its flame. Some letters have been scratched on its bottom. There is enough oil for more than half a week.",
+    "identify": "light source",
+    "key": "hooded brass lantern",
+    "keywords": [
+     "lantern",
+     "hooded"
+    ],
+    "names": [
+     "a hooded brass lantern"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A large, robust brass oil lantern with a carrying handle on top and a hood over the flame chamber to shield it. It is somewhat battered, with dents and dulled brass. A few letters are scratched on its bottom.",
+   "material": [
+    "brass",
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fea67217caee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large and robust but somewhat battered oil lantern made from brass",
+   "shown": "in hand",
+   "size_m": [
+    0.35,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large, battered brass oil lantern with a handle and a hood. It is a light source, so no weapon kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hooded-brass-lantern",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hooded brass lantern"
+ }
+}

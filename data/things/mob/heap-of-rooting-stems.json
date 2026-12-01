@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "implied",
+   "brief": "Low mound of tangled creeping plant stems and runners, pale roots digging into soil, a few dull leaves, tendrils lifting from the edges. Side view, plain background, low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_whip"
+   ],
+   "colours": [
+    "olive green",
+    "dull brown",
+    "pale root-white",
+    "moss"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.8,
+   "input": {
+    "key": "heap of rooting stems",
+    "names": [
+     "A heap of rooting stems"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A low, tangled heap of creeping stems and runners. Pale roots reach down from it into the earth, and tendrils lift and grope at the edges. It is matted green-brown with a few dull leaves.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "01cd9a9e6bed",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A heap of rooting stems",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name describes a heap of rooting stems, and the bush silhouette is only a placeholder. A non-human creature like this needs Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:heap-of-rooting-stems",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "heap of rooting stems"
+ }
+}

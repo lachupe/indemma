@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple key carved from off-white bone with a round ring bow, a shaft bent at an angle partway along, and a small plain toothed bit, smooth slightly yellowed surface, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "off-white",
+    "pale yellowed ivory"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text says only that it is the colour of bone, so it may not be made of bone."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This key is the off-white colour of bone. The length of the key is bent.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "bent bone key",
+    "keywords": [
+     "key",
+     "bone",
+     "bent",
+     "bonekey"
+    ],
+    "names": [
+     "a bent bone key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A simple key carved from bone, with a ring bow, a shaft and a small toothed bit. The shaft is visibly bent partway along its length. It is off-white, smooth and slightly yellowed.",
+   "material": [
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "87ecc0a14db7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the off-white colour of bone. The length of the key is bent",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text states that the key is bone-coloured and that its length is bent. It is a key that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bent-bone-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bent bone key"
+ }
+}

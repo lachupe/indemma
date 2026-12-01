@@ -1,0 +1,27 @@
+{
+	"name": "town-icons",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:a-modest-temple": {
+			"icon": "house",
+			"evidence": "FIX.64 (the user, 2026-10-04): A Modest Temple off the Courtyard (114373, Rivendell), the elves' temple with its stairwell down to Alvedon's Treasury and Resting Room, two storeys of one building: drawn as a house, not a door; 2026-10-18: the Stairwell 17892 and the two rooms west of it out of the house, a legend home of their own entered by 8015's way down (the user: \"17892 and 2 west legendhome\"; tools/place_by_hand/mapedit8_legend_homes.json)",
+			"remove": [
+				"map:17892",
+				"map:17893",
+				"map:17894"
+			]
+		},
+		"space:columbia-s-condo": {
+			"state": "rejected",
+			"evidence": "FIX.64 (the user, 2026-10-04): Columbia's Condo off the High Path (104155, Rivendell), her bedchamber with the Sanctuary up from it, two storeys of one building: drawn as a house, not a door; 2026-10-18: Columbia's Condo 119838 and its Sanctuary 119839 a legend home (the user: \"105142, 105143, 119838 119839 legendhome\"), legend:hand:119838 in tools/place_by_hand/mapedit8_legend_homes.json; this house turned down"
+		}
+	},
+	"watch": [
+		114373.0,
+		104155.0,
+		8015.0,
+		119838.0
+	]
+}

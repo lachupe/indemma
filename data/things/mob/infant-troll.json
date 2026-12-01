@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "troll",
+   "basis": "stated",
+   "brief": "A young troll, full body, neutral A-pose, plain background. It has an oversized head, a pot belly and short thick limbs. Its skin is stony grey with lichen-green patches. The face is blunt, with small dull eyes and bared crooked teeth. It wears a ragged brown hide loincloth and has bare feet. Low-poly, matte, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "snarl"
+   ],
+   "colours": [
+    "stone grey",
+    "lichen green",
+    "dirty hide brown"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "Its height as an infant is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "infant troll",
+    "names": [
+     "An infant troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Gruff_Pale_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "An infant troll, baring its teeth, snarls here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Dunland",
+     "the Ancient Broken Road",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "Use the troll body at about half size, with a child's proportions: a large head, short limbs and a pot belly. Its skin is grey and stony and its face is blunt, with bared crooked teeth and small dull eyes. It is naked but for a rag of hide, and crouches snarling.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7c7c11f834e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An infant troll, baring its teeth, snarls here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The existing troll model fits the kind. Infant calls for a smaller size and a child's build, and the room adds its bared teeth and snarl."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:infant-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "infant troll"
+ }
+}

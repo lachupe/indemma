@@ -1,0 +1,112 @@
+{
+ "prompt": "pr-1",
+ "place": "the-crown-talan-1690977",
+ "space": "space:the-crown-talan",
+ "bundle_hash": "52faa872b084",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A rope ladder climbs from the Golden Wood to a small border flet in the lower branches of a mallorn; from there a walker crosses west over the archers' flet to a hidden observation perch a third of the way up the tallest mallorn, watching the Celebrant. A hidden branchtop door leads far up the same trunk to the Crown Talan, a narrow platform ringing the tree-top in four rooms, each with a wide view under the sky.",
+ "kind": "tree flets",
+ "rooms": [
+  {
+   "key": "mume:15465653",
+   "name": "Border Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "secured among the lower branches of a tall"
+  },
+  {
+   "key": "mume:7875875",
+   "name": "Elven Archers' Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "catch a glimpse of the shimmering waters"
+  },
+  {
+   "key": "mume:7359114",
+   "name": "Observation Perch",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "providing a vantage point to observe traffic along Celebrant."
+  },
+  {
+   "key": "mume:11888925",
+   "name": "Crown Talan Entrance",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A truly breath-taking view"
+  },
+  {
+   "key": "mume:3377264",
+   "name": "The Crown Talan",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The Misty Mountains raise"
+  },
+  {
+   "key": "mume:15760912",
+   "name": "The Crown Talan",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A spectacular view opens"
+  },
+  {
+   "key": "mume:10551075",
+   "name": "The Crown Talan",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this perch provides one a view even"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7359114",
+   "exit": "up",
+   "to": "mume:11888925",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "smaller flet can be distinguished far down"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "secured at about the third of the way",
+   "smaller flet can be distinguished far down",
+   "high up the trunk a wooden platform encircles"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15465653",
+   "exit": "down",
+   "to": "Golden Wood",
+   "what": "a ladder of luminous elven rope down the mallorn's trunk to the forest floor"
+  }
+ ],
+ "doubts": [
+  "The terrain FOREST stands for every room, but all seven are wooden platforms in the branches high above the ground; the drawing should raise them into the trees and not lay them on the forest floor.",
+  "No room has a sun flag, and the Archers' Flet looks out through a dense canopy while the crown rooms lie deep inside the crown; I wrote all seven under the open sky because each has a view, which a second look at the sun in game should confirm.",
+  "The height of the three lower flets above the Golden Wood is left open (only lower branches, a third of the way up), and the climb from the Observation Perch to the crown is only called far, so its true depth is open.",
+  "The four Crown Talan rooms are the sides of one ring round a single trunk, and the Observation Perch is on that same tree below them; the drawing should place the ring round the trunk directly above the perch, not as a 2 by 2 block beside it as MMapper's sheet does.",
+  "The Border Flet and the Elven Archers' Flet stand in adjacent trees, not in the tallest mallorn, so the drawing should keep the lower flets on separate trees at about one height."
+ ]
+}

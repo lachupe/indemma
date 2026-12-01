@@ -1,0 +1,15 @@
+{
+  "_placeholder": "PLACEHOLDER DATA (TODO 11.7 / 8.11). Not the character's: invented knowledge and costs, so that the skill and spell buttons beside the fight line have something to show until they are read from the character's `practice` list. Replace, do not extend.",
+  "skills": [
+    {"name": "bash", "short": "Bash", "knowledge": 85, "moves": 12, "target": true, "key": "F10"},
+    {"name": "kick", "short": "Kick", "knowledge": 70, "moves": 8, "target": true},
+    {"name": "rescue", "short": "Rescue", "knowledge": 64, "moves": 6, "target": true},
+    {"name": "disengage", "short": "Diseng", "knowledge": 55, "moves": 4, "target": false}
+  ],
+  "spells": [
+    {"name": "magic missile", "short": "Missile", "knowledge": 90, "mana": 10, "target": true},
+    {"name": "chill touch", "short": "Chill", "knowledge": 72, "mana": 15, "target": true},
+    {"name": "cure light", "short": "Cure", "knowledge": 80, "mana": 12, "target": false},
+    {"name": "armour", "short": "Armour", "knowledge": 95, "mana": 8, "target": false}
+  ]
+}

@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A burned dead tree, a big broken trunk 4.5 m tall, the bottom cut flat. The trunk 0.6 m thick at the foot, burned coal-black and cracked into deep scales, the top broken off in jagged splinters at 4 m, two thick short stubs of burned branches reaching out at the top, no twigs and no leaves, one hollow charred scar down one side, grey ash and a few charcoal chunks round the root foot. No flame, no smoke, no glow, no grass. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "burned and razed rooms with trees: orchards, hedges and woods the words burn (the burned mark, 457 rooms; blackened vegetation 18356; the burnt Old Forest edges)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 6000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Checked 2026-11-19: single-dead-tree-spreading and the leafless tree export cover grey dead trees, single-timeworn-stump the stump; a tree burned black and broken is not covered (a char tint on a dead tree would still show white branches)."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-burned-trunk",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-012-tree-burned-trunk",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f353-a6d5-7741-a79c-d285cfc9f3ef",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 2492456,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Tree_Burned_Trunk.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-012-tree-burned-trunk",
+   "md5": "78792fff219db9d374bb32ed279d49ab",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: broken black trunk, hollow top; 5,820 triangles; 4.5 m; ash disc removed (drop_plate.py, the user 2026-11-19)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/012-tree-burned-trunk",
+   "sha256": "71197f7080f8d304f2c7a930dda63b09585887f528e135347732e6b0a9210189",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

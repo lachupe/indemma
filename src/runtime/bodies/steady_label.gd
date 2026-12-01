@@ -1,0 +1,101 @@
+class_name SteadyLabel
+extends Label3D
+
+# A few words standing in the scene -- the mark on a way out, a door's name, the arrow over a way up or
+# down -- that keep their size on the screen however near the eye comes.
+#
+# A plain billboarded Label3D is drawn in world units, so it grows without limit as the camera closes
+# in: in the first-person view, a step from a climb, its label "CLIMB" filled a third of the screen.
+# Here the label is scaled with its distance from the camera, which cancels the perspective, as the
+# nameplates over people's heads are (Nameplate): TARGET_PIXELS on screen at any distance, in either
+# projection, within MIN_SCALE and MAX_SCALE of the size it was given. The label's own font size and
+# pixel size stay what the caller set; only the node's scale moves, and only while it is shown.
+
+## How tall a line of the label stands on the screen, in pixels.
+var target_pixels: float = 15.0
+## How far the label may shrink or grow, as a share of the size it was given in world units: a label
+## stood a step away in first person shrinks to a tenth, and one far off is not blown up past MAX.
+const MIN_SCALE: float = 0.05
+const MAX_SCALE: float = 3.0
+## The most it may grow here: MAX_SCALE unless a caller raises it (the far map's place names, seen from thousands of units).
+var max_scale: float = MAX_SCALE
+## What kind of words these are (LabelKinds): their on/off, size and show-distance in third person. The exits' words by default.
+var kind: StringName = LabelKinds.EXITS
+## Whether the kind's setting or reach hides the label now (scaled to nothing, so that it keeps running and comes back).
+var hidden_by_kind: bool = false
+const HIDDEN_SCALE: float = 0.0001
+## The scale the label is drawn at before the crowding (LabelKinds.declutter()): what word_box() measures.
+var _drawn: float = 0.0
+
+## A label reading `text` at `point`, in `colour`, `pixels` tall on the screen. `font` and `world` are
+## the font size and pixel size it is laid out at before the scale moves it.
+static func make(text: String, point: Vector3, colour: Color, pixels: float = 15.0, font: int = 48,
+		world: float = 0.014) -> SteadyLabel:
+	var label := SteadyLabel.new()
+	label.text = text
+	label.position = point
+	label.modulate = colour
+	label.font_size = font
+	label.pixel_size = world
+	label.outline_size = 6
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.target_pixels = pixels
+	return label
+
+func _ready() -> void:
+	add_to_group(LabelKinds.WORDS)
+	set_process(is_visible_in_tree())
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		set_process(is_visible_in_tree())
+		if is_visible_in_tree():
+			steady()
+
+func _process(_delta: float) -> void:
+	steady()
+
+## Scales the label for the camera as it stands now.
+func steady() -> void:
+	var viewport: Viewport = get_viewport()
+	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
+	if camera == null:
+		return
+	var wanted: float = correction(camera, camera.global_position.distance_to(global_position))
+	var share: float = LabelKinds.share(kind, global_position)
+	hidden_by_kind = share <= 0.0
+	_drawn = wanted * LabelKinds.size_factor(kind) * share
+	wanted = maxf(_drawn * LabelKinds.room(self), HIDDEN_SCALE)
+	# Under a room drawn smaller -- a miniature -- the label's parent is scaled already.
+	# In a miniature stretched to fill its footprint the parent is longer one way than the other, and the
+	# label is kept square: each axis by its own.
+	var parent := get_parent() as Node3D
+	var inherited: Vector3 = parent.global_transform.basis.get_scale() if parent != null else Vector3.ONE
+	var local := Vector3(wanted / maxf(inherited.x, 0.0001), wanted / maxf(inherited.y, 0.0001), wanted / maxf(inherited.z, 0.0001))
+	if not scale.is_equal_approx(local):
+		scale = local
+
+## The scale, in the world, at which one line of the label measures target_pixels on the screen.
+func correction(camera: Camera3D, distance: float) -> float:
+	var height: float = float(get_viewport().get_visible_rect().size.y)
+	var world_height: float = float(font_size) * pixel_size
+	if height < 1.0 or world_height <= 0.0:
+		return 1.0
+	var wanted: float
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		wanted = target_pixels * camera.size / (world_height * height)
+	else:
+		wanted = target_pixels * 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * distance / (world_height * height)
+	return clampf(wanted, MIN_SCALE, max_scale)
+
+## The label's box on `camera`'s screen as drawn without the crowding (LabelKinds.WORDS), empty while it is hidden.
+func word_box(camera: Camera3D) -> Rect2:
+	if hidden_by_kind or _drawn <= HIDDEN_SCALE or not is_visible_in_tree():
+		return Rect2()
+	var box: Rect2 = LabelKinds.screen_box(camera, self)
+	# Measured at the scale it is drawn at now: brought to the one without the crowding.
+	var now: float = maxf(global_transform.basis.get_scale().y, HIDDEN_SCALE)
+	var parent := get_parent() as Node3D
+	var inherited: float = parent.global_transform.basis.get_scale().y if parent != null else 1.0
+	var grow: float = _drawn / maxf(now / maxf(inherited, 0.0001), HIDDEN_SCALE)
+	return Rect2(box.get_center() - box.size * grow * 0.5, box.size * grow)

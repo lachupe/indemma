@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small slender key carved from smooth white stone with grey speckles, a leaf-shaped bow, fine flowing carved lines along the edges, precise narrow notches in the bit, laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "white",
+    "speckled grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The leaf-shaped bow is a guess drawn from elven style."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The key, skilfully crafted from a white-speckled stone, reflects the precision of elvish artistry. Its surface, smooth to the touch, bears intricate carvings that dance along its edges. The slender notches, painstakingly chiselled, align flawlessly. Despite its petite size, the key exudes an undeniable sense of elegance and grace.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "elegant white key",
+    "keywords": [
+     "key",
+     "elegant",
+     "white"
+    ],
+    "names": [
+     "an elegant white key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, slender key carved from white stone flecked with grey speckles. The surface is smooth, with fine flowing carved lines along its edges, a leaf-shaped bow and precise narrow notches in the bit.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ae58c931b59",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "skilfully crafted from a white-speckled stone",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.02,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a petite key of white-speckled stone with intricate carvings, in elvish style. A key stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elegant-white-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elegant white key"
+ }
+}

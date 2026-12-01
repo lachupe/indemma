@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small simple iron key with a round loop bow, short round shank and plain notched bit, dark grey iron worn bright at the edges, laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "worn steel grey"
+   ],
+   "condition": "worn",
+   "culture": "bree-land",
+   "doubts": [
+    "The shopkeepers who carry it are of unknown race, so the culture is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "althof the shopkeeper (?)",
+     "frar the baker (?)",
+     "rekk the pipeweed trader (?)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "You see a small, well-used metal key.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "shop key",
+    "keywords": [
+     "key",
+     "shop",
+     "shopkey"
+    ],
+    "names": [
+     "a shop key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, simple key with a round loop bow, a short round shank and a plain notched bit. It is made of dark iron, rubbed bright where it is held and turned.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "90b0b3e07034",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, well-used metal key",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.025,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text says only small, well-used metal key. It is kept in the pack by shopkeepers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shop-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shop key"
+ }
+}

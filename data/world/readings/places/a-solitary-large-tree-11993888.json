@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "a-solitary-large-tree-11993888",
+ "space": "space:a-solitary-large-tree",
+ "bundle_hash": "205d82b2149f",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A lone, ancient oak stands on the open grass plain just north of the Anduin, reached from the grasslands on three sides and from the river on the fourth. A hidden ladder in its hollow trunk climbs to a small elven flet of woven branches in the tree-top, open to the wind but for one moveable wall, with a few provisions stored there.",
+ "kind": "tree flet",
+ "rooms": [
+  {
+   "key": "mume:15114606",
+   "name": "A Solitary Large Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the middle of this big plain"
+  },
+  {
+   "key": "mume:1538600",
+   "name": "On a Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "only one moveable wall to shelter it"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15114606",
+   "exit": "up",
+   "to": "mume:1538600",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A small ladder hidden in the hollow trunk"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A small ladder hidden in the hollow trunk",
+   "This is a small platform of woven branches",
+   "its tree-top is thick with branches"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15114606",
+   "exit": "north",
+   "to": "A Grassland",
+   "what": "open grass onto the grassland"
+  },
+  {
+   "room": "mume:15114606",
+   "exit": "east",
+   "to": "A Wet Grassland",
+   "what": "open grass onto the wet grassland"
+  },
+  {
+   "room": "mume:15114606",
+   "exit": "south",
+   "to": "The Swift Anduin",
+   "what": "the grassy bank down into the Anduin"
+  },
+  {
+   "room": "mume:15114606",
+   "exit": "west",
+   "to": "A Grassy Plain",
+   "what": "open grass onto the grassy plain"
+  }
+ ],
+ "doubts": [
+  "On a Flet has no sun flag and terrain FOREST; it is read as open to the sky (one moveable wall against the wind), but the oak's thick tree-top may shade it, so a second look should check whether the sun reaches it.",
+  "How high the flet sits in the oak is not given; the climb is written as a storey, though a huge oak's tree-top may put it far higher (deep).",
+  "MMapper's sheet draws the flet two cells west of the tree, but the ladder runs up inside the trunk, so the flet should be drawn directly over the tree room, not beside it.",
+  "The space id perch:mume:11993888 carries the key of The Swift Anduin, a room outside the place; check that the space is keyed to the right room (the tree is mume:15114606)."
+ ]
+}

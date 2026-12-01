@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A drooping cluster of many small round dark purple elderberries on thin branching reddish brown stems, laid flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark purple",
+    "black-purple",
+    "reddish brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The berries are grouped in a dropping cluster of many fruits and are dark purple in colour.",
+    "identify": "plant",
+    "key": "elderberries",
+    "keywords": [
+     "elderberries",
+     "berries"
+    ],
+    "names": [
+     "some elderberries"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A drooping, umbrella-like cluster of many small round berries on thin branching stems. The berries are dark purple, almost black.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a023fc3f5b9e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "grouped in a dropping cluster of many fruits and are dark purple",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a drooping cluster of many dark purple fruits. As a plant it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elderberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elderberries"
+ }
+}

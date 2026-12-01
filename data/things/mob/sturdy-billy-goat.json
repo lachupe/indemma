@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "A sturdy billy goat, side view, standing proudly, shaggy grey-brown coat, long chin beard, long ridged backswept grey horns, dark hooves, muscular shoulders, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_ram",
+    "graze"
+   ],
+   "colours": [
+    "grey-brown",
+    "dun",
+    "horn grey",
+    "dark hooves"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.8,
+   "input": {
+    "key": "sturdy billy goat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The billy goat is a sturdy guardian of his flock. Standing upon a tall rock he guards the other goats from harm. His\nlong horns can create tremendous impact when he bashes into his opponent.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "A sturdy billy goat",
+     "a sturdy billy goat"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "goat",
+    "room": [
+     "A sturdy billy goat stands here, proudly protecting his goats."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lhun Valley",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A sturdy male mountain goat with a shaggy grey-brown coat, a long beard and long backswept ridged horns. He stands proudly on a rock and charges head-down to butt.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "74bddd4a7a5f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His\nlong horns can create tremendous impact when he bashes into his opponent.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives long horns, a sturdy guardian's build and charging attacks. The Sheep stand-in has no horns and the wrong coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sturdy-billy-goat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sturdy billy goat"
+ }
+}

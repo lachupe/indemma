@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of hard round black juniper berries, slightly irregular, faintly scaly skin with a dull blue-grey bloom, on a short brown woody twig, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dusky blue-grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the berries are loose or on a sprig."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "They are round, yet somewhat irregular. They are scaly, aromatic, and approximately an eighth of an inch in radius.",
+    "identify": "plant",
+    "key": "cluster of hard, round, black berries",
+    "keywords": [
+     "berries",
+     "juniper",
+     "hard"
+    ],
+    "names": [
+     "a cluster of hard, round, black berries"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small bunch of hard, roughly round juniper berries, each about 6 mm across. They are slightly irregular in shape, with a faintly scaly skin and a dull dusky bloom. They may sit on a short woody twig.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d4da9f0e273",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are scaly, aromatic, and approximately an eighth of an inch in radius.",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives round, irregular, scaly berries an eighth of an inch in radius, and the keyword says juniper. The twig is an added guess so the cluster holds together."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cluster-of-hard-round-black-berries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cluster of hard, round, black berries"
+ }
+}

@@ -1,0 +1,74 @@
+{
+	"name": "gulf-wreck",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:110719",
+			"frame": "space:shallow-gulf",
+			"at": [
+				52.0,
+				-85.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				52.0,
+				-85.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.6: the Sunken Wreck, down from the Shallow Gulf (110683), the whole of the gulf's cell a storey under it, under the water; since 2026-10-16 (the user: \"the south room should then be an instance ... The south room is IN the ship. So place the ship on the southern border, make it much bigger and let me enter it\") the room takes the whole cell and the sunken ship lies along its south side, the instance of the hold (ship:hand:sunken-wreck) entered through the hole in its side"
+		}
+	],
+	"spaces": {
+		"space:shallow-gulf": {
+			"name": "Shallow Gulf",
+			"rooms": [
+				"map:110683",
+				"map:110719"
+			],
+			"below": "seen",
+			"display": "miniature",
+			"evidence": "MAPEDIT.6: the Sunken Wreck (110719) under the sea (and in it the ship whose hold, Inside a Sunken Ship 110720, is an instance of its own since 2026-10-16), a storey straight below the Shallow Gulf (110683, 52,-85) the wreck is down from (the user: \"110719 and 110720 should be an underwater rooms UNDER the sea, below 110683\"); MMapper drew them two cells west, at 50,-85 and 50,-86, beside the gulf's water rooms on its level",
+			"front": "map:110698 east",
+			"portals": {
+				"map:110698 east": {
+					"own": true
+				}
+			}
+		},
+		"space:a-sunken-ship": {
+			"name": "A Sunken Ship",
+			"rooms": [
+				"map:110720"
+			],
+			"display": "instance",
+			"icon": "ship",
+			"kind": "wreck",
+			"evidence": "MAPEDIT.6, the user 2026-10-16 after seeing the ship from the Shallow Gulf: \"The ship is sort of there, but the south room should then be an instance, this one 110720. With some underwater and ship internal alike surrounding. The south room is IN the ship. So place the ship on the southern border, make it much bigger and let me enter it.\" Inside a Sunken Ship (110720), the ship's hold, an instance of its own entered from the Sunken Wreck (110719) south through \"a large hole\" in the ship's \"cracked and broken\" starboard side: drawn outside as a wreck (ShipModel's wreck: Ship_Large of Quaternius' Pirate Kit, masts broken off, no sails or rigging, sodden and weed-dark, listing, sunk into the sea bed) lying along the south side inside the wreck's room, its hole facing the room; inside, a sea bed round the hull under the water's surface (SeaLevel's underwater ship)",
+			"front": "map:110719 south",
+			"portals": {
+				"map:110719 south": {
+					"at": [
+						52.0,
+						-85.265625
+					],
+					"size": [
+						1.0,
+						0.46875
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		110698.0,
+		110684.0,
+		110689.0,
+		110594.0,
+		110699.0
+	]
+}

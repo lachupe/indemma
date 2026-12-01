@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small raw slab of dark red meat lying flat, marbled with thin white fat, one edge covered by a strip of clean white fat, moist surface with dark blood seeping through, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "creamy white",
+    "deep crimson"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This piece of fat-marbled, raw meat is dark-red in colour. One of the edges is\ncovered with a strip of bright, clean white fat. Dark blood seeps through the\ntissue, indicating that the animal was recently butchered.",
+    "key": "small piece of meat",
+    "keywords": [
+     "meat"
+    ],
+    "names": [
+     "a small piece of meat"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A small raw slab of dark-red meat, marbled with fat, with a strip of clean white fat along one edge. The surface is moist, and dark blood seeps through the tissue. It is freshly butchered and untouched.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "04699b7644ec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fat-marbled, raw meat is dark-red in colour",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The description gives a raw slab of marbled meat with a white fat rim. As food it stays in the pack, and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of meat"
+ }
+}

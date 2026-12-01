@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "A slender hornbeam tree with a smooth grey fluted trunk, narrow oval crown of small muted green toothed leaves, few low branches, full tree from roots to crown, side view, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "ash grey bark",
+    "muted leaf green",
+    "dark olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 7,
+   "input": {
+    "key": "slender hornbeam",
+    "names": [
+     "A slender hornbeam"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A slender young hornbeam with a smooth, grey, fluted trunk and a narrow crown of small toothed leaves. Use the tree model made thinner, with grey bark and a lighter, sparser crown.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "87c4c7f5e066",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, so it gets the plain look of a hornbeam. The client's generic tree fits once it is thinned and given grey bark."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:slender-hornbeam",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "slender hornbeam"
+ }
+}

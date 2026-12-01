@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small ankle-length woman's gown of fine cotton cloth, fitted bodice, round neckline, short puffed sleeves, full skirt, muted burnt orange, plain hem, slight wear, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "burnt orange",
+    "rust",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [
+    "The text describes a dress for a lady of standing, yet a hobbit carries it; the sizing follows the carrier."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit maiden (hobbit)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine orange dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "orange",
+     "fine"
+    ],
+    "names": [
+     "a fine orange dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small, homely gown of fine woven cotton with a fitted bodice, round neck and short puffed sleeves, the skirt falling to the ankle. It is dyed a warm, dim orange and has a plain hem. It shows light wear at the hem and cuffs.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "59ab025d3778",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven together from fine cotton",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text names a fine cotton dress, and the colour comes from its name. A hobbit maiden carries it, so it is cut small and homely."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-orange-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine orange dress"
+ }
+}

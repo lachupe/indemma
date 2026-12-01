@@ -1,0 +1,70 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "Full body, side view, plain background. A slender birch tree with white papery bark streaked with black and a light, sparse crown of small pale green leaves on drooping twigs. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slam"
+   ],
+   "colours": [
+    "birch white",
+    "charcoal streaks",
+    "pale leaf green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 6.0,
+   "input": {
+    "key": "birch tree",
+    "names": [
+     "A birch tree"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A slender tree with white, papery bark marked by black streaks and a light crown of small green leaves. Give Tree02 white bark and a lighter, sparser crown. When roused it lashes out with its thin branches.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5ba92010bbd1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "It is a plain birch tree with no text. Tree02 is the right body and only needs birch bark colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:birch-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "birch tree"
+ }
+}

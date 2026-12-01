@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat in a loose curve, about 1.8 metres long and a hand wide, smooth muted violet silk with a soft sheen, plain hemmed ends, no pattern, thin light cloth, top view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "muted violet",
+    "dark plum"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no age or condition, so it is shown as used."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "violet silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "violet"
+    ],
+    "names": [
+     "a violet silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk, tied around the waist with the knotted ends hanging at one hip. The cloth is plain, with a soft sheen and no embroidery. It is light and thin.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b2c5c728ffdb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.15,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names a long, sleek piece of silk worn in the belt slot. No kit fits cloth, so a plain sash is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet silken sash"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "the-entrance-2810970",
+ "space": "space:the-entrance-2",
+ "bundle_hash": "cabaa0f54fe6",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "Fastolph's house on the Path to Dwaling: a door from the road opens into a round, oak-planked entrance with round windows and a makeshift stable, kept by a doorwarden and guards. North lies a richly decorated lounge, and a small carved staircase in its western corner leads down to the master bedroom, a carpeted chamber with a round mirror in its ceiling.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:15687766",
+   "name": "The Entrance",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "in the ceiling of this circular room"
+  },
+  {
+   "key": "mume:7450887",
+   "name": "Fastolph's Lounge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This lounge is richly decorated."
+  },
+  {
+   "key": "mume:13984541",
+   "name": "Fastolph's Master Bedroom",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Fastolph's Lounge"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13984541",
+   "exit": "up",
+   "to": "mume:7450887",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a small staircase with wooden carved banisters"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a small staircase with wooden carved banisters",
+   "In the ceiling a large round mirror"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15687766",
+   "exit": "east",
+   "to": "Path to Dwaling",
+   "what": "a door from the road into the hole's round entrance"
+  }
+ ],
+ "doubts": [
+  "The bedroom lies down a staircase under the lounge, so it is written under_rock with built wooden walls as a cellar storey; the drawing should keep it under the house, not beside it.",
+  "MMapper draws the bedroom one cell east of the lounge on the same level, while the lounge's text puts the staircase in its western corner; a second look should check whether the stair runs west and down or straight down.",
+  "The entrance speaks of 'the hole' with round windows, which suggests a hobbit-hole dug into a bank by the hills of Scary, yet the walls read as oak planks; check whether the house should be drawn as a smial in a hillside or a free-standing house on the road."
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "guess",
+   "brief": "A small stout man of child height, full body, neutral A-pose, plain background: broad and heavy-set, round face with a short brown beard, curly greying hair, chestnut brown wool coat over a moss green waistcoat, undyed linen shirt, short breeches, dark leather boots, holding a plain wooden staff, low-poly, muted earthy colours",
+   "build": "stocky",
+   "carries": [
+    "walking staff"
+   ],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "chestnut brown",
+    "moss green",
+    "undyed wool",
+    "dark leather"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "Nothing says what the chief wears; the staff and coat are a guess at a village elder."
+   ],
+   "fit": "variant",
+   "height_m": 1.1,
+   "input": {
+    "key": "chief of the stoor village",
+    "names": [
+     "The Chief of the Stoor Village"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "The Chief of the Stoor Village is here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A stout, broad-built riverside halfling of middle years, wearing a good brown wool coat over a waistcoat, with a short beard on his chin. He wears the stout boots of the river-folk. Replace the blacksmith's apron and hammer with a plain staff and a dignified, settled bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "17ba65343154",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "No text is given, so this is the plain look of a Stoor elder: Stoors are the heavier river hobbits, some bearded and booted. The villager body fits but the smith's gear does not suit a chief."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:chief-of-the-stoor-village",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "chief of the stoor village"
+ }
+}

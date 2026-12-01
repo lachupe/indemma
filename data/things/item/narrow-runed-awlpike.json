@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very long pike made of a dark brown wooden haft engraved along its length with flowing thin letters, a small guard of overlapping metal leaves, and a long slender square steel spike narrowing from finger width to a needle point, pale steel grey, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "pale steel grey",
+    "dull silver-grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The game wields it one-handed, but at about 2.7 m it reads as a two-handed pike."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "stabbing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.5,
+    "description": "The haft of this awlpike is crafted from four feet of dark wood etched with Elven runes from top to bottom. A guard of metalworked leaves connects the haft to a steel-pointed shaft almost five feet long. Although only an inch wide at the crossguard, the shaft narrows considerably down to a needle-thin point at the tip.",
+    "flags": [
+     "Eff vs riding",
+     "Magic"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "narrow runed awlpike",
+    "keywords": [
+     "awlpike",
+     "narrow",
+     "runed",
+     "stweapon",
+     "steel-pointed",
+     "pike"
+    ],
+    "names": [
+     "a narrow runed awlpike"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 248
+   },
+   "kit": "spear",
+   "look": "A very long thrusting weapon with a four-foot haft of dark wood, etched from end to end with flowing runes that do not glow. A guard of worked metal leaves joins the haft to a steel shaft almost five feet long. The shaft is an inch wide at the guard and narrows to a needle-thin point. It is ancient but flawless, with the wood dark and smooth from use.",
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "67d5bb10bc72",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A guard of metalworked leaves connects the haft to a steel-pointed shaft almost five feet long",
+   "shown": "in hand",
+   "size_m": [
+    2.7,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a rune-etched dark haft, a leaf guard and a five-foot needle spike, which is far from the stock spear. The runes and leaves are elven work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:narrow-runed-awlpike",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "narrow runed awlpike"
+ }
+}

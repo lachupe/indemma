@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain work trousers laid flat, front view, plain background. Heavy tightly stitched earth-brown cloth, straight loose legs, simple belted waist, faint mud stains at the knees and hems, no decoration.",
+   "category": "clothing",
+   "colours": [
+    "earth brown",
+    "drab olive"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; heavy wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "armourer (?)",
+     "ruhnor the lumberjack (?)"
+    ],
+    "description": "These trousers are designed for durability. They are mostly worn by farmers and\ntheir ilk to protect against stains from soil and mud. They are also moderately\nmoisture repellent because of the tight stitching.",
+    "key": "pair of plain trousers",
+    "keywords": [
+     "trousers"
+    ],
+    "names": [
+     "a pair of plain trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Sturdy work trousers of heavy, close-stitched cloth, cut loose and straight. They have no decoration and are belted at the waist. Faint soil stains mark the knees and hems.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be10300880cd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are mostly worn by farmers and",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.42,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text calls them durable farmer's trousers with tight stitching that resist mud and moisture."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-plain-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of plain trousers"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "wooden-foyer-14408668",
+ "space": "space:wooden-foyer",
+ "bundle_hash": "009af8ac5cae",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A home hollowed out of a gigantic living tree on the windswept far downs of the road to the Grey Havens. A guarded foyer in the trunk's hollow centre has a natural spiral staircase climbing to Nerak's study of books on healing spells and poetry, and on up to a cozy loft with a great bed, where small holes in the trunk look out over the forest and valley below.",
+ "kind": "tree house",
+ "rooms": [
+  {
+   "key": "mume:2128766",
+   "name": "Wooden Foyer",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the centre was hollowed long ago"
+  },
+  {
+   "key": "mume:4977996",
+   "name": "Nerak's Study",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Wooden Foyer"
+  },
+  {
+   "key": "fp:a657e7935861",
+   "name": "A Cozy Loft",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "several small holes in the sturdy tree"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2128766",
+   "exit": "up",
+   "to": "mume:4977996",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "spiral staircase ascends to a dimly-lit second floor"
+  },
+  {
+   "from": "mume:4977996",
+   "exit": "up",
+   "to": "fp:a657e7935861",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The spiral staircase leads up and down."
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A natural, spiral staircase ascends to a dimly-lit second floor",
+   "The spiral staircase leads up and down."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2128766",
+   "exit": "north",
+   "to": "Far Downs",
+   "what": "a door in the trunk of the gigantic tree, onto the downs"
+  }
+ ],
+ "doubts": [
+  "The three rooms are storeys of one hollow trunk joined by one spiral staircase, while MMapper draws them in a row three cells long eastwards.",
+  "The loft looks out on 'the forest and valley below', while the tree stands on windswept, grassy downs: the view does not match the country outside.",
+  "The study's own text says nothing of the tree: it is read inside the trunk from the stair it shares with the foyer."
+ ]
+}

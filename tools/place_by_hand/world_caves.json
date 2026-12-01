@@ -1,0 +1,370 @@
+{
+ "name": "world-caves",
+ "who": "the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:7407",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 7407 Under an Overhang, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  {
+   "room": "map:7408",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 7408 Under an Overhang, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  {
+   "room": "map:7410",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 7410 Cave, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  {
+   "room": "map:7447",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 7447 Under an Overhang, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  {
+   "room": "map:7448",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 7448 Under an Overhang, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  {
+   "room": "map:116024",
+   "frame": "",
+   "fields": {
+    "sky": "open"
+   },
+   "evidence": "FEAT.212 step 2 (the Coordinator, 2026-11-25): 116024 A Damp Cave, the open mountain side under an overhang (its words: \"the hostile mountain to the north ... shelters you\"), is the open land: its sky open, its sides the land's, no cave kit (tools/world_caves_spec.py). Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:scarred-pit-1409": {
+   "name": "Scarred Pit",
+   "rooms": [
+    "map:1409"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:1408 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 1409 Scarred Pit laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 1408 (Small Dirt Path), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:lair-of-the-wolves-1966": {
+   "name": "Lair of the Wolves",
+   "rooms": [
+    "map:1966"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:1967 south",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 1966 Lair of the Wolves laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 1967 (A Dark Grove), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:tunnel-under-the-hedge-3129": {
+   "name": "Tunnel under the Hedge",
+   "rooms": [
+    "map:3129"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:3130 east",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 3129 Tunnel under the Hedge laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 3130 (Newbury) by its way east (its front was 17317 Lost in the Old Forest, whose way west leads nowhere: a way out read as a way in, fixed in tools/world_caves_spec.py front_of(), 2026-11-28), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:the-hermit-s-cave-3158": {
+   "name": "The Hermit's Cave",
+   "rooms": [
+    "map:3158",
+    "map:3159",
+    "map:3160"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:3162 down",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 3158 The Hermit's Cave, 3159 Dry Cave, 3160 Hole in the Ceiling laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 3162 (Woody End Forest), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:a-small-foxhole-7314": {
+   "name": "A Small Foxhole",
+   "rooms": [
+    "map:7314"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:7315 north",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 7314 A Small Foxhole laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 7315 (Damp Passage), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:in-a-bear-s-den-10348": {
+   "name": "In a Bear's Den",
+   "rooms": [
+    "map:10348"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:10139 south",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 10348 In a Bear's Den laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 10139 (Border of a Forest), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:crevice-in-the-rock-14720": {
+   "name": "Crevice in the Rock",
+   "rooms": [
+    "map:14720"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:14709 north",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 14720 Crevice in the Rock laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 14709 (A Rocky Riverbank), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:a-wide-cave-16173": {
+   "name": "A Wide Cave",
+   "rooms": [
+    "map:16173"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:16172 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 16173 A Wide Cave laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 16172 (A Steep-walled Valley), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:the-cave-by-the-spring-17395": {
+   "name": "The Cave by the Spring",
+   "rooms": [
+    "map:17395"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:17394 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 17395 The Cave by the Spring laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 17394 (The Spring), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:bottom-of-the-well-17874": {
+   "name": "Bottom of the Well",
+   "rooms": [
+    "map:17874"
+   ],
+   "display": "instance",
+   "icon": "shaft",
+   "kind": "shaft",
+   "origin": "hand",
+   "front": "map:2123 down",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 17874 Bottom of the Well laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 2123 (Thinker's Hill) by its way down (its front was 2122 Forgotten Trail east, which leads to 2123: a one-way way out read as a way in, fixed in tools/world_caves_spec.py front_of(), 2026-11-28), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:an-earthen-hollow-18381": {
+   "name": "An Earthen Hollow",
+   "rooms": [
+    "map:18381"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:18384 north",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 18381 An Earthen Hollow laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 18384 (Valley below the Mountains), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:narrow-tunnel-99972": {
+   "name": "Narrow Tunnel",
+   "rooms": [
+    "map:99972"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:99973 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 99972 Narrow Tunnel laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 99973 (A Lonely Hill), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:giant-webbed-cavern-107351": {
+   "name": "Giant, Webbed Cavern",
+   "rooms": [
+    "map:107351"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:108136 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 107351 Giant, Webbed Cavern laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 108136 (Enclosure of Black Trees), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:a-tunnel-under-the-forest-108895": {
+   "name": "A Tunnel under the Forest",
+   "rooms": [
+    "map:108895"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:106433 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 108895 A Tunnel under the Forest laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 106433 (Dreary Forest), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:rough-earthy-tunnel-111042": {
+   "name": "Rough, Earthy Tunnel",
+   "rooms": [
+    "map:111042",
+    "map:111043"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:107349 down",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 111042 Rough, Earthy Tunnel, 111043 Winding Earthy Tunnel laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 107349 (Woven Lair between the Trees), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:spider-hatchery-111353": {
+   "name": "Spider Hatchery",
+   "rooms": [
+    "map:111353"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:111354 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 111353 Spider Hatchery laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 111354 (Gruesome Feeding Cave), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:small-sodden-cavern-112269": {
+   "name": "Small Sodden Cavern",
+   "rooms": [
+    "map:112269"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:111593 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 112269 Small Sodden Cavern laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 111593 (Dark Forest Valley), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:hideously-decorated-lair-115162": {
+   "name": "Hideously Decorated Lair",
+   "rooms": [
+    "map:115162"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:115163 west",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 115162 Hideously Decorated Lair laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 115163 (Mouth of a Foul Cavern), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:stinking-pit-119050": {
+   "name": "Stinking Pit",
+   "rooms": [
+    "map:119050"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:119049 down",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 119050 Stinking Pit laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 119049 (Dilapitated Outhouse), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:hall-of-ice-119232": {
+   "name": "Hall of Ice",
+   "rooms": [
+    "map:119232",
+    "map:119233",
+    "map:119234",
+    "map:119235",
+    "map:119236",
+    "map:119237",
+    "map:119238",
+    "map:119239",
+    "map:119240",
+    "map:119241",
+    "map:119242",
+    "map:119243",
+    "map:119244",
+    "map:119245"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:119231 east",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 119232 Hall of Ice, 119233 Ice Shard Pit, 119234 Wall of Ice, 119235 Cracked Cave, 119236 Frozen Chamber, 119237 Black Rock, 119238 Icy Grotto, 119239 Circle of Pillars, 119240 Ice Stalactite Cavern, 119241 Mirror of Ice, 119242 Frozen Passage, 119243 Hall of the Giants, 119244 Cavern of Ice Pillars, 119245 Glacier Runoff laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 119231 (Frozen Ledge), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  },
+  "space:dark-cave-123188": {
+   "name": "Dark Cave",
+   "rooms": [
+    "map:123188"
+   ],
+   "display": "instance",
+   "icon": "cave",
+   "kind": "cave",
+   "origin": "hand",
+   "front": "map:2364 south",
+   "evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 123188 Dark Cave laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 2364 (On a Hill), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line"
+  }
+ },
+ "watch": [
+  1409,
+  1966,
+  3129,
+  3158,
+  3159,
+  3160,
+  7314,
+  7407,
+  7408,
+  7410,
+  7447,
+  7448,
+  10348,
+  14720,
+  16173,
+  17395,
+  17874,
+  18381,
+  99972,
+  107351,
+  108895,
+  111042,
+  111043,
+  111353,
+  112269,
+  115162,
+  116024,
+  119050,
+  119232,
+  119233,
+  119234,
+  119235,
+  119236,
+  119237,
+  119238,
+  119239,
+  119240,
+  119241,
+  119242,
+  119243,
+  119244,
+  119245,
+  123188
+ ]
+}

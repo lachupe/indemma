@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A wild hare, side view, plain background: lean body with grey-brown fur, pale grey belly, white tail, long upright ears with black tips, long hind legs, sitting up alert with head raised, low-poly, muted colours",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "run"
+   ],
+   "colours": [
+    "grey-brown",
+    "pale grey",
+    "white",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.35,
+   "input": {
+    "key": "grey hare",
+    "names": [
+     "A grey hare"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A grey hare stands alert, looking and listening for predators."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A lean wild hare with grey-brown fur, long black-tipped ears held upright, and long hind legs. It sits up alert, ready to bolt.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8d4b3a70432e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A grey hare stands alert",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name match gave it a rat, which is the wrong animal. A hare needs its own small model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grey-hare",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grey hare"
+ }
+}

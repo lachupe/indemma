@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail sleeves laid flat side by side, plain background. Each is a tube of small tightly linked iron rings from shoulder to wrist, stiff and slightly irregular weave, short leather ties at the shoulder end, dull grey iron.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree guard (man)",
+     "dwarven gateguard (dwarf)"
+    ],
+    "description": "The sleeves are made of small metal rings linked together to form a tight but pretty stiff chainmail. In general, each ring is connected to four others, yet quite some errors in the pattern can be spotted.",
+    "key": "pair of chain mail sleeves",
+    "keywords": [
+     "sleeves",
+     "mail",
+     "chain"
+    ],
+    "names": [
+     "a pair of chain mail sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Two tubes of close, stiff ring mail that run from the shoulder to the wrist. The weave is four-in-one, with visible flaws where rings are doubled or skipped. Leather ties at the shoulder fix them to a tunic or hauberk. The iron is grey and lightly worn.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a2607afd677f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small metal rings linked together to form a tight but pretty stiff chainmail",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.15,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names small linked rings, a stiff weave and errors in the pattern. They are carried by both Bree men and dwarves, so the make is plain and common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-chain-mail-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of chain mail sleeves"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain ankle-length black wool cloak with a simple iron clasp at the throat, neat seams, no decoration, heavy matte cloth, hanging, back view, plain white background",
+   "category": "cloak",
+   "colours": [
+    "black",
+    "charcoal grey",
+    "dull iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dealer (?)",
+     "dubious-looking man (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "black cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "black"
+    ],
+    "names": [
+     "a black cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A plain, large black wool cloak hanging from the shoulders to just above the ankle, closed at the throat with a simple clasp. The seams are neatly sewn and there is no decoration. It is new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "893c00205cbd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.45,
+    0.7,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives a well-sewn warm cloak from shoulders to ankle. It is sold by common dealers and worn by shady men. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black cloak"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain copper key with a round ring bow, short round shank and simple toothed bit, dull reddish-brown copper, lying flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dull reddish brown",
+    "copper orange"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This little key is made from copper.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "copper key",
+    "keywords": [
+     "key",
+     "copper"
+    ],
+    "names": [
+     "a copper key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A little plain key cast in copper. It has a round bow, a short round shank and a simple toothed bit. It is unadorned and a little dulled.",
+   "material": [
+    "copper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be6c6052781c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This little key is made from copper.",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a little key made of copper, so a plain small key in dull copper is shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:copper-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "copper key"
+ }
+}

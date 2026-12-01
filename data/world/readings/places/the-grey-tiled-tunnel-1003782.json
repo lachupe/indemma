@@ -1,0 +1,209 @@
+{
+ "prompt": "pr-1",
+ "place": "the-grey-tiled-tunnel-1003782",
+ "space": "space:the-grey-tiled-tunnel",
+ "bundle_hash": "3232c1b41823",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "The lower caves of the Urughash orcs, reached down a cracked slope from the caves above. Natural tunnels and a passage paved with grey tiles lead north past a hall of rituals and the shaman's chamber to a ledge over an underground river, which carries a swimmer out through the cliff; west lie the slave pen, new-dug tunnels and a mining shaft cut steeply down.",
+ "kind": "orc caves",
+ "rooms": [
+  {
+   "key": "mume:10293904",
+   "name": "An Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A swift underground stream"
+  },
+  {
+   "key": "mume:11388886",
+   "name": "Above the Water",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ledge ends here"
+  },
+  {
+   "key": "mume:2428891",
+   "name": "A Ledge above an Underground River",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The tunnel makes a sharp turn"
+  },
+  {
+   "key": "mume:10184038",
+   "name": "The Decorated Meeting of Tunnels",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "intricate carving on the eastern wall"
+  },
+  {
+   "key": "mume:11719120",
+   "name": "The Grey-tiled Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The neatly paved passage continues west"
+  },
+  {
+   "key": "mume:7740460",
+   "name": "Hall of Rituals",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the air of this cavern"
+  },
+  {
+   "key": "mume:13681466",
+   "name": "The Grey-tiled Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the grey tiling that paves the floor"
+  },
+  {
+   "key": "mume:8546000",
+   "name": "The Chamber of Mordrath",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "burnt into solid rock"
+  },
+  {
+   "key": "mume:7904744",
+   "name": "Intersection of the Lower Caves",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The tunnels meeting here are natural"
+  },
+  {
+   "key": "mume:16449462",
+   "name": "Spacious Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "only recently extended and carved"
+  },
+  {
+   "key": "mume:972793",
+   "name": "The Slave Pen",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "isolate this part of the cavern"
+  },
+  {
+   "key": "mume:1985686",
+   "name": "The Supported Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Although only recently dug, this passage"
+  },
+  {
+   "key": "mume:15819145",
+   "name": "At the Mining Face",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a completely new tunnel dug into the mountains"
+  },
+  {
+   "key": "mume:5329429",
+   "name": "Cave of the Inferior",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This cave was dug for the female orcs"
+  },
+  {
+   "key": "mume:4226165",
+   "name": "A Sunken Mining Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cut at an extremely steep angle"
+  },
+  {
+   "key": "mume:1870745",
+   "name": "Diseased Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "along the walls of this cavern"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10293904",
+   "exit": "up",
+   "to": "mume:11388886",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Below, the fast-flowing water"
+  },
+  {
+   "from": "mume:4226165",
+   "exit": "up",
+   "to": "mume:15819145",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "cut at an extremely steep angle"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "Above you can climb out of the stream",
+   "Below, the fast-flowing water",
+   "This shaft has been cut at an extremely steep angle"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10293904",
+   "exit": "west",
+   "to": "Ruins near the Emergence of an Underground Stream",
+   "what": "the stream squeezing out through the cliff and dropping in a fall; one way"
+  },
+  {
+   "room": "mume:7904744",
+   "exit": "up",
+   "to": "Dark and Steep Passage",
+   "what": "the cracked slope, with a rope hoist, up to the upper caves"
+  }
+ ],
+ "doubts": [
+  "The way up from the river to Above the Water is read `over` from the names and 'Below, the fast-flowing water'. A ledge along a tunnel wall beside the stream would be `along`; nothing gives a side but MMapper's sheet (south).",
+  "The Sunken Mining Shaft is 'cut at an extremely steep angle' with a rope for support: a steep ramp, so `along`, but only MMapper's sheet says to which side (the shaft west of the mining face). A weak bearing: no word of the text carries it.",
+  "The bundle starts at the Underground River (the found layer's first room): the walker in fact comes down the slope into the Intersection of the Lower Caves, so level 0 is the river and the caves are level 1.",
+  "An Underground River has no sun flag and is mapped WATER: under rock by its name and text."
+ ]
+}

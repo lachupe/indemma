@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A thin plain circlet, a slim ring of dull silver about 19 cm across, band slightly wider at the front, faint engraved line along both edges, soft grey tarnish, no gems. Three-quarter view, upright, plain light grey background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "There is no examine text, so its decoration and culture are unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Nosummon"
+    ],
+    "key": "silver circlet",
+    "keywords": [],
+    "names": [
+     "silver circlet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 66
+   },
+   "kit": "",
+   "look": "A plain thin band of silver worn around the brow, slightly widening at the front. It may carry a fine engraved line along its edges. It is old and softly tarnished.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "66165b0085df",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "silver circlet",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.19,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "There is no description, so the look rests on the name alone, and a plain silver band is the safest guess. The anti-evil flag hints at elven or Dúnedain make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-circlet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver circlet"
+ }
+}

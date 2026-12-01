@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "A gaunt pale man standing in neutral A-pose, full body, plain background. Hollow cheeks, black hair, cold face. Long black hooded robe with dark wine-red trim, a charcoal sash, a curved iron knife at the belt. Holding a tall plain staff of black metal. Muted dark colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "black metal staff",
+    "sacrificial knife"
+   ],
+   "clips": [
+    "cast",
+    "attack_slash",
+    "ritual"
+   ],
+   "colours": [
+    "black",
+    "dark wine red",
+    "charcoal grey",
+    "dull iron"
+   ],
+   "culture": "sorcerer",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "nagash the dark",
+    "names": [
+     "Nagash the Dark"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "notable nagash-the-dark",
+     "model": "standout7/fantasy-heroes/Necromancer.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "staff",
+        "tint": "#1a1a1c"
+       }
+      ],
+      "archetype": "wizard",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Necromancer.fbx",
+       "res://assets/creatures/standout7/wizard/Wizard.fbx"
+      ],
+      "role": "notable",
+      "title": "Nagash"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Black metal staff (not always), sacrificial knife (not always).",
+     "location": "Southwestern corner of the Anduin Vale.",
+     "strategy": "Nagash will switch between those engaged, so all warriors should go aggro and keep him bashed. 2 warriors will do him nicely. Darkies can just bring the silver goblet from Waulfa and Nagash will perform ritual after which he disappears. Equipment will stay on the floor including the goblet with “blood of Sauron”."
+    }
+   },
+   "look": "A gaunt dark sorcerer of men, pale and hollow-cheeked, with black hair and a cold stare. He wears long black and dark red robes and a hood. He holds a staff of black metal, and a curved sacrificial knife hangs at his belt. He bears himself with priestly menace.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f00f06373b44",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Nagash the Dark",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-picked Necromancer with a black staff fits a dark ritualist who loads a black metal staff and a sacrificial knife and performs a blood rite."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nagash-the-dark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nagash the dark"
+ }
+}

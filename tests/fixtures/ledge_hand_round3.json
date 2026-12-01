@@ -1,0 +1,39 @@
+{
+	"_comment": [
+		"R.3, the ledge, round 3 (docs/ledge-design.md, section 13): the climbs of tests/fixtures/ledge_hand.json said otherwise by hand, for the side-by-side pictures: the two small rises of the switchback as round 2's even slope (\"slope\", which the rule no longer gives: it gives a bank), and the cliff two storeys high, so that its path turns back on itself. A fixture, never shipped.",
+		"Round 4 lays such a path along the face (docs/ledge-design.md, section 14): the cliff's entry says \"lay\": \"flank\" here, so that this fixture stays round 3's switchback, for the side-by-side pictures."
+	],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:10335322": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:16765578, MMapper one cell north",
+				"kind": "slope",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:6046056": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:11638440, MMapper one cell north",
+				"kind": "slope",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:8283266": {
+			"climb": {
+				"evidence": "two storeys by hand, for the picture of a switchback; MMapper one cell east",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 9.2,
+				"lay": "flank"
+			}
+		}
+	},
+	"schema": 3,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

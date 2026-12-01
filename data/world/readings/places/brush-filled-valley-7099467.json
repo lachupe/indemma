@@ -1,0 +1,168 @@
+{
+ "prompt": "pr-1",
+ "place": "brush-filled-valley-7099467",
+ "space": "space:brush-filled-valley",
+ "bundle_hash": "fae51096d15a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden way down through the roots under the Heart of a Thistle Patch leads into a short root-lined earthen tunnel running west. At its western end the roots overhead part onto a sunken, brush-choked valley above, walled by steep earthen and rocky sides, that branches into several thorny dead-ends full of creeping vines, thistles and snakes.",
+ "kind": "tunnel and valley",
+ "rooms": [
+  {
+   "key": "mume:2125613",
+   "name": "Root-lined Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "An odd tunnel has been formed here underground"
+  },
+  {
+   "key": "mume:4167395",
+   "name": "Western End of a Root-lined Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A narrow, cramped tunnel has been formed underground"
+  },
+  {
+   "key": "mume:13134865",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Steep, rocky walls rise up in the west"
+  },
+  {
+   "key": "mume:5890447",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The valley walls bend southward and westward."
+  },
+  {
+   "key": "mume:12171880",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The valley walls are rocky and"
+  },
+  {
+   "key": "mume:1894019",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "with a tall, rocky, earthen"
+  },
+  {
+   "key": "mume:1408584",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The earthen valley walls are dry and"
+  },
+  {
+   "key": "mume:16062588",
+   "name": "Deep Brush",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Brushy Dead-end"
+  },
+  {
+   "key": "mume:2769137",
+   "name": "Brush-filled Dead-end",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the walls of the valley are earthen"
+  },
+  {
+   "key": "mume:2461468",
+   "name": "Brush-filled Dead-end",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "rock tumble down the valley walls"
+  },
+  {
+   "key": "mume:1540485",
+   "name": "Brush-filled Valley",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "clumps of dirt tumble down the valley walls"
+  },
+  {
+   "key": "mume:11345931",
+   "name": "Brushy Dead-end",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Vines and roots hang down from the"
+  },
+  {
+   "key": "mume:7848399",
+   "name": "Thick Brush",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "wall to the north, west, and south"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4167395",
+   "exit": "up",
+   "to": "mume:13134865",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "ground blocks a passageway below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "ground blocks a passageway below",
+   "An odd tunnel has been formed here underground",
+   "The roots above can be moved easily"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2125613",
+   "exit": "up",
+   "to": "Heart of a Thistle Patch",
+   "what": "a hidden door of roots in the tunnel ceiling, up into the thistle patch"
+  }
+ ],
+ "doubts": [
+  "The depth of the valley floor below the surrounding plain and the height of its steep walls are not given; the drawing should sink the valley so that the tunnel's roof (level 0) lies under both it and the Heart of a Thistle Patch, with a storey between.",
+  "The way up from the Western End of a Root-lined Tunnel to the first Brush-filled Valley is read as straight up (\"to a brush-filled valley above\", \"blocks a passageway below\"), while MMapper draws the valley one cell north; check the layout keeps it overhead.",
+  "The tunnels are only said to have \"been formed\" and are lined with roots; whether they are natural or dug (by the footpads or the thistles) is not said, and they are written natural.",
+  "Brush-filled Valley (mume:5890447) has \"Dense, thorny brush grows high overhead\" yet SUNDEATH; drawn as an open ravine with an overgrown brush canopy, not a roof.",
+  "The two dead-ends Brush-filled Dead-end (mume:2461468) and Brush-filled Valley (mume:1540485) have no sun flag; they are drawn as open ravine like their neighbours from their 'valley walls', which a second look in the game should confirm.",
+  "Deep Brush (mume:16062588) names no walls and might be a more open valley floor (outdoor_level) than a walled ravine; it is written ravine only from its neighbours.",
+  "The found layer calls this a cave, but 11 of its 13 rooms are an open sunken valley under the sky; only the two tunnel rooms are under earth."
+ ]
+}

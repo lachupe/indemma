@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A porcupine, side view, full body, plain background. Raccoon-sized, round back, short legs, body and thick tail covered in long sharp quills banded dark brown and cream, blunt face, pinkish-grey underbelly. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "waddle",
+    "attack_tail",
+    "bristle"
+   ],
+   "colours": [
+    "dark brown",
+    "cream",
+    "dusky pink",
+    "grey-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "porcupine",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The porcupine is about the size of a raccoon, and waddles around on short legs. Its body is covered by many sharp\nquills, with the exception of its pink underbelly. The quills on its tail look loose, as if they are ready to fly out\nat you. It would be wise not to molest this animal.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "neuter"
+    },
+    "names": [
+     "A porcupine",
+     "a porcupine"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A porcupine is waddling around here, its tail full of sharp quills."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Ancient Broken Road",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "A raccoon-sized, round-backed porcupine on short legs. Its body and tail are covered in long, sharp, banded quills of dark brown and cream, and the tail quills look loose. Its blunt face and underbelly are bare pinkish-grey. It waddles slowly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a4ed28afb07c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its body is covered by many sharp quills, with the exception of its pink underbelly.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a raccoon-sized body covered in quills, with a pink underbelly and loose quills on the tail. The Rat model it uses today cannot show the quills."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:porcupine",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/porcupine-model",
+   "sha256": "87190643dc0afa0dc7efa1878982069be841cf6cac132c96f9e68d221fed022d",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "porcupine"
+ }
+}

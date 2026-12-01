@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long full-length robe of matte pitch-black cloth, wide sleeves, faint charcoal thread woven through, slightly ragged frayed hem and cuffs, plain, no shine, upright on an invisible form, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "pitch black",
+    "charcoal"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The maker or people behind this evil-aligned robe are not stated.",
+    "The cloth is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "used",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The robe is as black as pitch, and woven throughout with a dark thread that seems to absorb any light that falls upon it. The robe's ends are slightly ragged, and although it is light in weight, the robe carries a noticeable heaviness with it, a corrupted weariness.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "+Spell defense",
+     "+Spell regen"
+    ],
+    "identify": "clothing",
+    "key": "pitch-black robe",
+    "keywords": [
+     "robe",
+     "pitch-black"
+    ],
+    "names": [
+     "a pitch-black robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A long, light robe of matte, pitch-black cloth, woven through with a dark thread. The ends at the hem and cuffs are slightly ragged. It is plain and full-length, deeply dark, with no shine and no modelled effect.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3fdcb60c2d6b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The robe is as black as pitch",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.6,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text gives a pitch-black robe woven with a light-absorbing dark thread and slightly ragged ends. Its darkness is shown only by a matte colour, since the client adds any magic itself."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pitch-black-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pitch-black robe"
+ }
+}

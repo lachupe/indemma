@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose clear colourless gemstone, round brilliant cut with many small facets, a pointed base and a flat top table, side view on a plain dark grey background, subtle refraction, no glow.",
+   "category": "jewel",
+   "colours": [
+    "clear",
+    "pale grey",
+    "faint violet tint"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The cut shape and size are not given; a round brilliant about 2.5 cm across is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This faceted gemstone seems to capture the faintest glimmers of light, and to transform them into marvellous rainbows. Truly this must be the legendary adamant, harder and brighter than diamond; a jewel not made by the forces of nature, but crafted by one of the great Noldorin smiths - Celebrimbor, or perhaps Feanor himself.",
+    "flags": [
+     "for making crystal phial"
+    ],
+    "key": "brilliant adamant",
+    "keywords": [
+     "adamant",
+     "gemstone",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a brilliant adamant"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single loose faceted gemstone, clear and colourless, cut in a round brilliant shape with many small facets. The faint rainbow sheen is left to the material; no glow is modelled. It is flawless.",
+   "material": [
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e128653bc6ed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This faceted gemstone seems to capture the faintest glimmers of light",
+   "shown": "not shown",
+   "size_m": [
+    0.025,
+    0.025,
+    0.018
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a faceted gemstone harder and brighter than diamond, made by Noldorin smiths. It is a crafting treasure carried in a pack, so it needs a small loose-gem model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brilliant-adamant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brilliant adamant"
+ }
+}

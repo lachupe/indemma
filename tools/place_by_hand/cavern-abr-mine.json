@@ -1,0 +1,50 @@
+{
+ "name": "abr-mine-workings",
+ "who": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\"",
+ "rooms": [
+  {
+   "room": "map:118326",
+   "frame": "space:abandoned-mine-workings",
+   "at": [
+    356.5,
+    -103.5,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Abandoned Mine Workings grown to 2 x 2 cells: its words make it a great cavern",
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "room": "map:118327",
+   "frame": "space:abandoned-mine-workings",
+   "at": [
+    357.0,
+    -102.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118326, its direction from every room kept"
+  },
+  {
+   "room": "map:118328",
+   "frame": "space:abandoned-mine-workings",
+   "at": [
+    358.0,
+    -102.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118326, its direction from every room kept"
+  },
+  {
+   "room": "map:118626",
+   "frame": "space:abandoned-mine-workings",
+   "at": [
+    359.0,
+    -102.0,
+    0.0
+   ],
+   "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118326, its direction from every room kept"
+  }
+ ]
+}

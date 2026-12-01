@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large lion pelt worn as a cloak, thick bristling golden-tawny fur with ochre and brown shading, forelegs hanging at the front as ties, ragged edges, draped mantle shape, seen from behind, plain background",
+   "category": "cloak",
+   "colours": [
+    "tawny gold",
+    "dull ochre",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the head of the beast is kept on the pelt."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "eight pounds"
+    },
+    "description": "This magnificent fur looks as if it came from a lion or some other large feline. The thick, bristling hair shimmers in different golden hues.",
+    "flags": [
+     "Move regen +3"
+    ],
+    "identify": "clothing",
+    "key": "majestic, golden fur",
+    "keywords": [
+     "fur",
+     "golden",
+     "majestic",
+     "golden-fur",
+     "majestic-fur"
+    ],
+    "names": [
+     "a majestic, golden fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 368
+   },
+   "kit": "",
+   "look": "The whole pelt of a lion or other great cat, worn over the shoulders and draped down the back like a mantle. The thick, bristling hair runs in golden and tawny hues. The forelegs hang loose at the front. The edges are a little ragged with age.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b54d034d586",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looks as if it came from a lion or some other large feline",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is a lion-like pelt worn about the body, and the client has no kit for it. The shimmer belongs to the client's own effects, so only the golden hues are modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:majestic-golden-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "majestic, golden fur"
+ }
+}

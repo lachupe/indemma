@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small low mound of fine grey-brown spice powder with tiny dark brown specks, side view, plain background. Soft matte powder, no container.",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The grey-brown cardamom powder emits a strong flavor. Only small amounts of it are needed to spice up dishes. A few darker dots, remains of the seeds, can be spotted in the fine powder.",
+    "identify": "plant",
+    "key": "grey-brown powder",
+    "keywords": [
+     "powder",
+     "grey-brown",
+     "cardamom",
+     "spice",
+     "herb"
+    ],
+    "names": [
+     "some grey-brown powder"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small heap of fine grey-brown cardamom powder with a few darker specks of seed husk in it. It has no container of its own and is best shown as a little mound or a pinch in a cloth.",
+   "material": [
+    "spice powder"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a0f38692859",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A few darker dots, remains of the seeds",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "This is a spice that stays in a pack, so it is not shown on a figure. The text gives its colour and the darker dots."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-brown-powder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey-brown powder"
+ }
+}

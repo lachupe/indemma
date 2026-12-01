@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "goblin",
+   "basis": "guess",
+   "brief": "A small grubby humanoid cave-dweller, full body, A-pose, plain background. Stooped, thin limbs, sallow dirt-smeared skin, pinched face, large dark eyes, matted dark hair, bare dirty feet. Filthy patched rags of undyed wool and worn leather, rope belt. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "crouch"
+   ],
+   "colours": [
+    "dirt brown",
+    "sallow grey skin",
+    "undyed wool",
+    "mud grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "What a hobwill is in MUME is unknown; it may be meant as degenerate hobbit-kin or as a goblin-like creature."
+   ],
+   "fit": "new",
+   "height_m": 1.1,
+   "input": {
+    "key": "hobwill",
+    "names": [
+     "A hobwill"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "A dirty hobwill is standing here."
+    ],
+    "zones": [
+     "the Barrow-downs"
+    ]
+   },
+   "look": "A small, grubby cave-dweller of the barrow-tunnels, about hobbit size. It has a stooped back, sallow, dirt-smeared skin, a pinched face, large dark eyes and matted hair. It wears filthy patched rags of undyed wool and old leather and goes barefoot. It shuffles warily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6a87f1969812",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dirty hobwill is standing here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text gives only 'dirty'. The Hobwill rooms (kitchen, chief's hall, garbage room, under the barrel) suggest a small tunnel-folk with its own households, so a grubby small humanoid is the safest look."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobwill",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobwill"
+ }
+}

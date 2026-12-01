@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A female orc warrior standing, full body, neutral A-pose, plain background. Very muscular, squat, swart grey-green skin, cold narrow eyes, coarse black hair tied back. Crude black iron shoulder plates over a dark leather jerkin, studded belt, rust-red rag at the shoulder, heavy curved blade. Low-poly, muted dark colours.",
+   "build": "heavy",
+   "carries": [
+    "heavy scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "command_gesture"
+   ],
+   "colours": [
+    "swart grey-green skin",
+    "black iron",
+    "dark leather",
+    "dull rust red"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "She has no description or gear, so her armour and weapon are a guess from her rank."
+   ],
+   "fit": "new",
+   "height_m": 1.55,
+   "input": {
+    "key": "lazrria the orkish commander",
+    "names": [
+     "Lazrria the Orkish Commander"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A very muscular orc with a cruel and dominant gaze in her cold eyes is here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A female orc, squat and swart but very muscular, with a hard, cold-eyed face and coarse black hair bound back. She wears black iron plates over a leather jerkin, with a crude command badge or a red rag at the shoulder. She carries a heavy curved blade and stands dominant and upright for an orc.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7f52c6670ea8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A very muscular orc with a cruel and dominant gaze in her cold eyes",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line describes a very muscular female orc with a commanding gaze. The generic male orc warrior does not show a female commander, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lazrria-the-orkish-commander",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lazrria the orkish commander"
+ }
+}

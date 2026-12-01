@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "implied",
+   "brief": "A loose round cloud of many tiny dark grey and smoky brown gnats, each a small speck with thin wings, clustered in a sphere about one metre across, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hover"
+   ],
+   "colours": [
+    "dark grey",
+    "smoky brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The client might draw this better as a particle effect than as a mesh."
+   ],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "swarm of midges",
+    "names": [
+     "A swarm of midges"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A swarm of midges is here, humming around you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Midgewaters",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A loose, hovering cloud of many tiny dark midges about a metre across, drawn as a cluster of specks rather than as one big insect.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "54422ce00d88",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A swarm of midges is here, humming around you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line names a humming swarm of midges. The single wasp model shown today misreads it as one large insect."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swarm-of-midges",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swarm of midges"
+ }
+}

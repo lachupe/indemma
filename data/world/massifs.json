@@ -1,0 +1,174 @@
+{
+ "tool": "tools/massifs.py",
+ "overlay": "data/overlays/massifs.json",
+ "massifs": [
+  {
+   "id": "MS.1",
+   "style": "sheer",
+   "rooms": [
+    "8216",
+    "8237",
+    "8238",
+    "8239",
+    "8206",
+    "8211",
+    "8236",
+    "8240",
+    "8253",
+    "8254",
+    "8255",
+    "8256",
+    "8257",
+    "8258",
+    "8259"
+   ],
+   "window_points": [
+    1856,
+    1904,
+    6448,
+    6520
+   ],
+   "cells": [
+    [
+     447,
+     -53
+    ],
+    [
+     447,
+     -52
+    ],
+    [
+     448,
+     -53
+    ],
+    [
+     449,
+     -55
+    ],
+    [
+     449,
+     -54
+    ],
+    [
+     449,
+     -53
+    ],
+    [
+     450,
+     -55
+    ],
+    [
+     450,
+     -54
+    ],
+    [
+     450,
+     -53
+    ],
+    [
+     451,
+     -54
+    ],
+    [
+     451,
+     -53
+    ],
+    [
+     452,
+     -54
+    ],
+    [
+     453,
+     -54
+    ]
+   ],
+   "cut_edges": 210
+  },
+  {
+   "id": "MS.2",
+   "style": "sheer",
+   "rooms": [
+    "38005"
+   ],
+   "window_points": [
+    2680,
+    2752,
+    5864,
+    5936
+   ],
+   "cells": [
+    [
+     377,
+     -158
+    ]
+   ],
+   "cut_edges": 26
+  }
+ ],
+ "rooms": {
+  "8216": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8237": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8238": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8239": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8206": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8211": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8236": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8240": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8253": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8254": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8255": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8256": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8257": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8258": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "8259": {
+   "massif": "MS.1",
+   "style": "sheer"
+  },
+  "38005": {
+   "massif": "MS.2",
+   "style": "sheer"
+  }
+ }
+}

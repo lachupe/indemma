@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A long black snake about 1.8 m long lying in loose coils, side view, plain background, with narrow dull brick-red stripes banding its body and a dark grey belly. Low-poly, one material per part, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "slither",
+    "attack_bite",
+    "coil"
+   ],
+   "colours": [
+    "black",
+    "dull brick red",
+    "charcoal grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "striped snake",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "physical"
+     ],
+     "description": "You see a black snake, about two yards long, with red, striped markings.",
+     "kind": "snake",
+     "level": "5",
+     "sex": "neuter"
+    },
+    "names": [
+     "A striped snake",
+     "a striped snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A black snake, with red markings, is lying here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Old East Road",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A black snake about two yards long with bands of dull red along its body. It lies coiled and still.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3a76e01970c5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a black snake, about two yards long, with red, striped markings",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives its colour, its markings and its length of two yards. Today it has only a serpent silhouette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:striped-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "striped snake"
+ }
+}

@@ -1,0 +1,17 @@
+{
+	"schema": 1,
+	"_comment": "FEAT.268: rooms whose people are drawn small (scale 0.3..1) and stand inside a zone of the room's floor. Keyed by room id; every place in the room's own frame (x east, z south of its middle, room units, 16 across), never the world's. Forms and checks: bake/play_zones.py. The bake writes play_zones.json; the game reads that (PlayZone). Follow-up rows (not yet here): Gabil Felak's towers repointed to their doors once the towers have models; gallery Dum Khazdul 97310/97311 along its open north edge; the grand halls Felak Barazinkheled 30-33 and Dum Khazdul 97325-97328 centred at 0.5-0.7.",
+	"play_zones": [
+		{
+			"id": "PZ.durins-bridge",
+			"place": "Durin's Bridge",
+			"scale": 0.4,
+			"rooms": {
+				"34275": {"zone": {"rect": {"at": [0.0, 0.0], "size": [6.0, 0.9]}}, "dressing": "none", "note": "a strip mid-span on the deck of opening_durins_bridge (16.3 long east-west; its deck 0.97 across between the abutments, measured from the model, x -5..5: z -0.48..0.49), the ways east and west along it; widened from 5 x 0.8 (the user, 2026-11-24: \"a bit less narrow\"). No dressing (the user, 2026-11-24: \"There will be no dressing, this is the room, this is the bridge\")"}
+			},
+			"reason": "FEAT.268 first proof (the user, 2026-11-13): \"a single great spring of fifty feet\", \"extremely slender\": the people small on the narrow deck over the abyss, the play strip mid-span",
+			"author": "Claude (FEAT.268 worker) for the user",
+			"made": "2026-11-24"
+		}
+	]
+}

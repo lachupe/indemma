@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A short sturdy merry man with a ruddy face and a long brown beard, full body, neutral A-pose, plain background. He wears a faded blue jacket, brown breeches, mustard yellow boots, and a battered tall brown hat with a long blue feather. Muted earthy colours, low-poly.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "dance",
+    "sing"
+   ],
+   "colours": [
+    "faded cornflower blue",
+    "mustard yellow",
+    "brown beard",
+    "weathered hat brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The game's own description of him is not given."
+   ],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "tom bombadil",
+    "names": [
+     "Tom Bombadil"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable tom-bombadil",
+     "model": "standout7/villager/Hunter.fbx",
+     "notable": {
+      "archetype": "man",
+      "height": 1.7,
+      "models": [
+       "res://assets/creatures/standout7/villager/Hunter.fbx"
+      ],
+      "role": "notable",
+      "title": "Tom Bombadil"
+     }
+    },
+    "room": []
+   },
+   "look": "A short, sturdy, merry man with a red face, bright eyes and a long brown beard. He wears a blue jacket, yellow boots and a battered tall hat with a long blue feather. He walks with a stamping, dancing gait and holds no weapon.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e20076206dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Tom Bombadil",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The notable entry uses the Hunter model, which does not show his well-known blue jacket, yellow boots and feathered hat from the books. A new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tom-bombadil",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tom bombadil"
+ }
+}

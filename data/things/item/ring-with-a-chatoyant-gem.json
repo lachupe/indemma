@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a small square silver setting on top holding a smooth domed golden-brown banded stone with a silky sheen, dull silver band, no decoration, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "golden brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small\nmarking can be found on the inside of the ring, a signature of the silversmith\nthat forged it. The top of the ring features a square, silver setting with room\nfor a gem.\nThe ring has been embedded with a tiger's eye.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "ring with a chatoyant gem",
+    "keywords": [
+     "ring",
+     "chatoyant-ring",
+     "chatoyant"
+    ],
+    "names": [
+     "a ring with a chatoyant gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a polished domed tiger's eye with golden-brown banding. A small maker's mark is on the inside; otherwise it is plain.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96c79d151720",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a tiger's eye",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.009
+   ],
+   "v": "iw-1",
+   "why": "This is the same silversmith's band as the other gem rings, set here with a tiger's eye. A chatoyant stone is best shown as a smooth domed cabochon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-with-a-chatoyant-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring with a chatoyant gem"
+ }
+}

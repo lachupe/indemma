@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A black metal sceptre lying flat, side view, plain background. Straight round shaft three fingers thick and about one metre long, widening at one end into a smooth flared rounded head. A thin strip of dull silver inlaid down each side of the shaft, engraved with small angular runes. Deep black metal, old, no glow.",
+   "category": "weapon",
+   "colours": [
+    "deep black",
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "numenorean",
+   "doubts": [
+    "The game lets it be wielded with one or two hands; one hand is assumed.",
+    "Its make is not named; Númenórean is only a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "excellent",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "four pounds",
+     "wield": "wielded either one- or two-handed"
+    },
+    "damage": 12.5,
+    "description": "This is a three-foot-long sceptre, with a cylindrical shaft that is two inches\nin diameter, except at the head, where it widens. It appears to be made of\nsome rare metal or alloy, robust and yet light, and deep black in colour. On\neither side, the shaft is finely inlaid with a band of shimmering silver. On\ntheir surfaces, strange, ancient-looking runes have been engraved, forming an\ninscription.",
+    "flags": [
+     "Magic",
+     "Eff vs metal/spell",
+     "Focus",
+     "Nosell",
+     "Mana regen +5",
+     "+Spell defense"
+    ],
+    "identify": "focus metal pounding weapon",
+    "key": "black runed sceptre",
+    "keywords": [
+     "sceptre",
+     "black",
+     "runed"
+    ],
+    "names": [
+     "a black runed sceptre"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 195
+   },
+   "kit": "mace",
+   "look": "A three-foot sceptre with a round shaft two inches thick that widens into a flared, rounded head. It is made of a deep black metal, and a band of silver is inlaid down each side of the shaft. Small angular runes engraved on the silver form an inscription. It is ancient but sound.",
+   "material": [
+    "iron",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "525d13530abf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the shaft is finely inlaid with a band of shimmering silver",
+   "shown": "in hand",
+   "size_m": [
+    0.91,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the length, the shaft, the widened head, the silver inlay and the runes, which is closest to a stock mace but needs its own shape. The culture is a guess from its ancient look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-runed-sceptre",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black runed sceptre"
+ }
+}

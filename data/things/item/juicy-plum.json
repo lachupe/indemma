@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single egg-shaped plum with a small brown stem stub, smooth purple skin with patches of blue, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "purple",
+    "muted blue",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The plum is mostly coloured purple, with some touches of blue here and there. It is egg-shaped and about two inches in diameter.",
+    "identify": "food",
+    "key": "juicy plum",
+    "keywords": [
+     "plum",
+     "juicy",
+     "purple",
+     "fruit"
+    ],
+    "names": [
+     "a juicy plum"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A single egg-shaped plum about two inches across, with a stub of stem. Its skin is mostly purple with touches of blue.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bb866631d1d2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is egg-shaped and about two inches in diameter.",
+   "shown": "not shown",
+   "size_m": [
+    0.055,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives an egg-shaped purple-and-blue plum about two inches across. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:juicy-plum",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "juicy plum"
+ }
+}

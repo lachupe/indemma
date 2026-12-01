@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single thick slab of smoked salted beef, roughly rectangular, dark brown matte crust slightly dry and wrinkled, faint white salt dusting, thin cream streaks of fat, one cut end showing reddish meat grain, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "reddish brown",
+    "pale fat-cream",
+    "salt-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured beef",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "cow-meat",
+     "beef"
+    ],
+    "names": [
+     "a piece of smoked, cured beef"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A thick, roughly squared slab of beef cut from a larger joint, its surface dark brown from smoking and slightly dry and matte from salting. A few lighter streaks of fat run across it, and one cut face shows a deeper reddish grain. Its edges are a little shrunken and wrinkled from curing.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f07088e2d498",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.11,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colour and the dry salted outside; 'beef' and the weight of about 0.74 kg suggest a solid cut slab. It is food kept in a pack, so no kit fits and the figure does not show it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-beef",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured beef"
+ }
+}

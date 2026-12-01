@@ -1,0 +1,65 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A stone town gatehouse of an old Mannish town: a square block of rough grey-brown limestone 7 m wide, 7 m tall and 4 m deep, with a plain rounded gate passage 3.4 m wide and 4 m tall going straight through it (the passage is empty, no gate leaves, no portcullis). A flat top with a low stone parapet with plain square merlons all round and a small low pitched slate-roofed hut on one corner. Short stubs of the town wall, flat cut, stand out 1.5 m on both sides. One small arrow slit on each side of the passage on the upper level. Old, plain, solid: weathered stone, dark stains, a few ivy tufts, no banners, no flags. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Mannish (Eriador, Arnor-descended)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.178 row \"town wall kit (stone)\" (gatehouse part); FEAT.200 slice 1 (walls and gates drawn by the city); Bree east gate stays, other Eriador walled towns",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, t2.5 (15) or 7.1 (30))",
+   "when": "2026-11-06",
+   "why": "The missing half of the town wall kit: a free-standing gatehouse with passage 3-4 x 4 that wall runs can meet. Timber_Gatehouse (10.5k tris) is too heavy and one look only."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:town-gatehouse-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-town-gatehouse-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0ed-b88a-70c9-a5b4-020e5da8ac91",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-town-gatehouse-mannish/still_*.png on arch)",
+   "bytes": 2844280,
+   "file": "model.glb",
+   "job": "urgent-town-gatehouse-mannish",
+   "md5": "d4c64fb55a3b2904e953bff590988eb5",
+   "verdict": "deleted",
+   "when": "2026-11-06",
+   "why": "looks right: crenellated stone gatehouse with a round passage through, wall stubs on both sides, slate lean-to; the roof floor is open from above; 2828 triangles, 7 m wide",
+   "deleted": "deleted 2026-11-16 by the user's word (\"And delete the 3k one\", FIX.540): the 12k Tharbad_Gate_Tower is the gate model",
+   "was_installed": {
+    "asset": "assets/props/meshy-urgent/Town_Gatehouse_Mannish.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/town-gatehouse-mannish",
+   "sha256": "9e2441e40fbfdab358f895c49c15e78c384b4d59f2d55ffd12bb8e0a1003e7e9",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {
+  "db": "hand"
+ }
+}

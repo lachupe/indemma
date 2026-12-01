@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "stated",
+   "brief": "Handsome stallion, side view, plain background, no saddle or bridle. Dark bay coat, long flowing black mane and tail, big dark eyes, black lower legs. Natural muted colours, low-poly.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "graze",
+    "run"
+   ],
+   "colours": [
+    "dark bay",
+    "black",
+    "dark hoof grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its coat colour is not stated; bay is a guess to go with the black mane."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "horse",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The horse, with big eyes and a beautiful black mane, looks like it has not been completely tamed yet.",
+     "kind": "multipede",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "A horse",
+     "a horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A beautiful and docile horse is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A handsome, half-wild stallion with a dark bay coat, a flowing black mane and tail, and big eyes. It has no saddle or tack. Use the pack horse with a bay coat and a black mane.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2f724b1feea9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "big eyes and a beautiful black mane",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Horse name match fits. The text adds the black mane and that it is untamed, so it carries no tack."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:horse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "horse"
+ }
+}

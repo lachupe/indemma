@@ -1,0 +1,79 @@
+{
+ "prompt": "pr-1",
+ "place": "guardpost-along-the-wall-2836638",
+ "space": "space:guardpost-along-the-wall",
+ "bundle_hash": "9b4d43e2f21e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small stone guardpost built against Isengard's ring wall, entered by a thick wooden front door from the plains to the south or by a door in the north wall from the mountainside. From the entrance room a passage leads west into neatly kept sleeping barracks, and a ladder climbs through an open hatch to a watchtower with windows on all sides, built on top of the guardhouse.",
+ "kind": "guardpost",
+ "rooms": [
+  {
+   "key": "mume:12463269",
+   "name": "Guardpost along the Wall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The house is built of stone"
+  },
+  {
+   "key": "mume:3198959",
+   "name": "Sleeping Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The bare stone walls appears clean"
+  },
+  {
+   "key": "mume:12963371",
+   "name": "Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "built on top of the guardhouse"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12463269",
+   "exit": "up",
+   "to": "mume:12963371",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "through an open hatch"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "built on top of the guardhouse",
+   "through an open hatch"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12463269",
+   "exit": "north",
+   "to": "Mountainside",
+   "what": "a thick wooden door in the north wall onto the rocky mountainside"
+  },
+  {
+   "room": "mume:12463269",
+   "exit": "south",
+   "to": "Bushy and Rocky Plains",
+   "what": "the thick wooden front door onto the plains"
+  }
+ ],
+ "doubts": [
+  "The entrance room's east exit is an unmapped door (NO_MATCH, UNMAPPED) in the wall the text calls the ring wall; a second look should check whether it leads through the wall into Isengard and what room lies beyond.",
+  "Both the north door and the south door are flagged HIDDEN although the text calls the south one the front door; check in the game whether these flags are right.",
+  "MMapper's sheet draws the Watchtower one cell north of the entrance on the same level, but the text puts it on top of the guardhouse up a ladder, so the drawing should stack it directly over the entrance room."
+ ]
+}

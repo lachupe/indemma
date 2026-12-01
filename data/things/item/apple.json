@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large round apple, deep red skin with a slight sheen, short firm brown stem, side view, plain background, no leaf.",
+   "category": "other",
+   "colours": [
+    "deep red",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This large apple has a deep red colour with a bit of a shine and a short firm\nbrown stem. It looks very tasty from the outside.",
+    "identify": "food",
+    "key": "apple",
+    "keywords": [
+     "apple"
+    ],
+    "names": [
+     "an apple"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A single large round apple, deep red with a slight sheen. A short firm brown stem stands at the top.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4621ae6863e9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "deep red colour with a bit of a shine",
+   "shown": "not shown",
+   "size_m": [
+    0.09,
+    0.09,
+    0.085
+   ],
+   "v": "iw-1",
+   "why": "The text gives its colour, sheen and stem. As food it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:apple",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "apple"
+ }
+}

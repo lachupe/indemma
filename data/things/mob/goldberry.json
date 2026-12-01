@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Graceful slender woman, long flowing golden hair with a small wreath of pale blue flowers, long gown of soft reed green with a faint silver sheen, narrow dull gold belt shaped like lily leaves, bare feet, calm gentle face, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk",
+    "sit"
+   ],
+   "colours": [
+    "reed green",
+    "pale gold",
+    "soft silver grey",
+    "pale blue"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "She is not an elf; the elf archetype is only the closest body class."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "goldberry",
+    "names": [
+     "Goldberry"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable goldberry",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "height": 1.75,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "notable",
+      "title": "Goldberry"
+     }
+    },
+    "room": []
+   },
+   "look": "A fair, graceful river-woman with long golden hair crowned with a few small pale flowers. She wears a long gown of soft reed green with a pale silver sheen and a narrow belt shaped like gold flag-lily leaves. She is barefoot and light in bearing, with a calm, joyful face.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa39fb1db6ad",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Goldberry",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The hand pick is an elf archer, but Goldberry is a river-spirit in a green gown with a lily belt, as Tolkien describes her, so a bow-armed archer cannot show her."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:goldberry",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "goldberry"
+ }
+}

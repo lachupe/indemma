@@ -1,0 +1,47 @@
+{
+ "name": "mapedit90",
+ "who": "the user, 2026-10-23",
+ "queries": [],
+ "spaces": {
+  "space:a-bear-s-cave-in-the-ridge": {
+   "display": "portal",
+   "icon": "cave",
+   "kind": "cave",
+   "front": "map:9020 west",
+   "evidence": "MAPEDIT.90 A (the user: \"98629 should be an instance with an entrance 'into the wall'\"): A Bear's Cave in the Ridge (98629), a dry cave of one room, entered from Blunt Plains (9020) by its west way, a hidden door the map calls longroots; an instance whose mouth is set in the ridge's face on 9020's west side, at 9020's floor, not the rule's miniature on the field. Round 2 (the user at 8988, 2026-10-25: \"mapedit 90. The up and instance here fail\"): no hand footprint; the old one, a cell at (484, -62), stood the cave's model on Treacherous Cliff 8988's own cell; the placer's face rule (LayoutPlacement.face_taken()) puts the mouth inside 9020 against its west side. Undo: drop this line"
+  },
+  "space:a-hobbit-hole": {
+   "display": "portal",
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+   "front": "map:2545 north",
+   "portals": {
+    "map:2545 north": {
+     "at": [
+      179.0,
+      -69.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.90 B (the user, of Scary's party field 2545: \"totally broken\"; \"why is there a wall?\"): A Hobbit Hole (2546), north of the Well-tended Field (2545), whose words have \"low hedges which surround some private gardens. Small lanes lead straight through these gardens to bright round doors set in the hillside\"; the hole itself \"extremely comfortable-looking\", its owner \"much wealthier than his neighbours in Scary\": an instance whose way in is the Shire's flowery turf hill with a round door (hobbit_mossy_hole), in its own cell, not a walled stone box"
+  },
+  "space:a-musty-old-room": {
+   "display": "miniature",
+   "evidence": "MAPEDIT.90 D (the user, of A Wide Clearing 5940: \"Its one place, not two separate houses that look completely different. There are two entrances, but its the same place in two adjoint rooms\"): A Musty Old Room (6164) and A Dusty Hallway (6165), entered by an archway from 5940 and a pinedoor from A Concealed Enclosure (6161), are one derelict building (5940: \"a number of dilapidated structures that appear to be uninhabited\"; 6164: \"less ruined than the exterior of the building would indicate\"): a miniature drawn as its own rooms, one building over both cells with a door in its north wall from each room, until a model of its own is made (the Meshy list)"
+  }
+ },
+ "watch": [
+  9020,
+  98629,
+  2545,
+  2546,
+  2625,
+  5940,
+  6161,
+  6164,
+  6165
+ ]
+}

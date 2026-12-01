@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. A small elven boathouse on a river landing, 8 m wide, 7 m deep and 4.5 m tall, one object: a floor of long white-painted planks standing on four short round white stone pylons, reaching a little out over the water at the front; the front and the left side are open, with two narrow slots of open water cut into the floor where two slender grey wooden boats with high curved prows lie moored to iron rings; the back wall and the right side wall are of smooth, closely fitted white-painted stone, and in the middle of the back wall is one simple door of three white planks; a low vaulted roof of curved grey wooden ribs and boards rests on the two walls and on two slim wooden posts at the open corners; on the inside of the walls hang two oars and a coil of rope; a tuft of tall reeds at one corner. Elves of Lothlorien: graceful, clean, plain, old but well kept. Muted white, pale grey wood, grey-green reeds, no gold, no carving beyond a plain curve, no banners, no figures, no bright colours. The bottom cut flat, a thin slab of calm grey-green water under the front half and a strip of grassy bank under the back half. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Elven, Lothlorien",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Hythe on the Celebrant 21921, east of Southward Bend in the River 21446 (\"Directly to the east, a white stone hythe has been constructed at the water's edge; moored to it are several narrow wooden boats, clearly of fine craftsmanship\") and west of Shining Lawn 21725; inside: \"The floor is constructed of long wooden planks, laid side by side and painted white, extending about a yard out over the surface of the water. Several niches of open water protrude into the boathouse ... On each corner of the hythe jutting into the river a stone pylon ... Walls of meticulously interlocked stones rise from the planks on the north and eastern sides ... painted a clean shade of white. A simple white door made from three planks ... in the eastern wall ... a vaulted wooden ceiling\".",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2026-11-17); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (6000 triangles asked)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.840 (the user: \"the entrance is missing, a small hut may be placed here\"); icons session"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:hythe-boathouse-elven",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-hythe-boathouse-elven",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ea8b-ce76-739a-b3e2-65201fd98b6a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 2820296,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Hythe_Boathouse_Elven.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-hythe-boathouse-elven",
+   "md5": "eed73bb05eb53d171a4644ef0f9dc945",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "good against its picture; the plank door shows only on the inside of the back wall, the outside back wall is plain; 5523 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/004-hythe-boathouse-elven",
+   "sha256": "91bcaba6f6df6e25cfbb52fd1c782514ebd356a468597cd852bfe0d91d9f0bc2",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

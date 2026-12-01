@@ -1,0 +1,2286 @@
+[
+ {
+  "item": "U006",
+  "from": "mume:16691199",
+  "exit": "up",
+  "to": "mume:14216898",
+  "fix": "Lower Well-trodden Passageway from Pandora (295,-71.5,-96) to z -100, a storey under The Mines of Khulakal (-98) and a storey over Partially Caved-in Tunnel (-102); for the sides, either the mine-tunnel group around Partially Caved-in Tunnel moves south of the mines, or the mirrored sides stay as Pandora draws them and only the heights change (item 71 is the same passageway).",
+  "moves": [
+   {
+    "room": "mume:14216898",
+    "name": "Well-trodden Passageway",
+    "pandora_from": [
+     295.0,
+     -71.5,
+     -96
+    ],
+    "pandora_to": [
+     295.0,
+     -71.5,
+     -100
+    ]
+   }
+  ],
+  "note": "Heights only: the fix offers two choices for the sides (the tunnel group moves south, or the mirrored sides stay); the smaller one, only the height, is taken."
+ },
+ {
+  "item": "U008",
+  "from": "mume:16144523",
+  "exit": "up",
+  "to": "mume:3350018",
+  "fix": "Stack A Narrow Mine Tunnel over the southwest corner of The Copper Caverns as Pandora has it (same cell, 296,-76, one storey up, z -102 over -104); the five tunnel rooms west of it (its unstackable block) come along, or its west way to A Narrow Mine Tunnel (3286781) stretches.",
+  "moves": [
+   {
+    "room": "mume:3350018",
+    "name": "A Narrow Mine Tunnel",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     99.0,
+     -193.5,
+     -4.0
+    ],
+    "client_to": [
+     93.0,
+     -204.0,
+     -4.0
+    ]
+   }
+  ],
+  "note": "Pandora already stacks the two rooms (296,-76, z -102 over -104); the fault is the client's. Moved in the client only: A Narrow Mine Tunnel over The Copper Caverns (client 93,-204), a storey up as it is; of the two choices the fix gives, the west way stretches rather than the five block rooms coming along.",
+  "check": "Kept; the simulation shows A Narrow Mine Tunnel's west way to 3286781 (client 98,-193.5) now pointing east: the fix's other choice, the block coming along, takes 10711593 (a room of U003's stair) 12 cells away too."
+ },
+ {
+  "item": "U014",
+  "from": "mume:2878789",
+  "exit": "up",
+  "to": "mume:3452634",
+  "fix": "Lower A Twisting, Narrow Passage (2878789) from z -104 to -106, a storey under A Dark Sloping Road (298,-75,-104), and put it under the road's cell or keep the one-cell offset as the ladder's foot; lower the bifurcation east of it (6694919, 299,-76) to about -107 too, so its west branch still rises \"slightly\" (see U018).",
+  "moves": [
+   {
+    "room": "mume:2878789",
+    "name": "A Twisting, Narrow Passage",
+    "pandora_from": [
+     298.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     298.0,
+     -75.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:6694919",
+    "name": "A Twisting, Narrow Passage",
+    "pandora_from": [
+     299.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     299.0,
+     -76.0,
+     -107
+    ]
+   }
+  ],
+  "note": "The offset of one cell is kept (the smaller of the two choices); the bifurcation east of it comes down to -107 as the fix says.",
+  "check": "With the one-cell offset kept, its own row stayed a contradiction (over, a cell aside). Now the fix's other choice: under the road's cell (298,-75); its east way to the bifurcation then runs a cell diagonally, still east.",
+  "moves_as_written": [
+   {
+    "room": "mume:2878789",
+    "name": "A Twisting, Narrow Passage",
+    "pandora_from": [
+     298.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     298.0,
+     -76.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:6694919",
+    "name": "A Twisting, Narrow Passage",
+    "pandora_from": [
+     299.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     299.0,
+     -76.0,
+     -107
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U018",
+  "from": "mume:9052527",
+  "exit": "up",
+  "to": "mume:6694919",
+  "fix": "Lower A Dark Passage (9052527) from Pandora (300,-76,-104) to a storey or more under the bifurcation, under its cell (299,-76); with U014's change that puts it near z -109, and its south way to The Copper Road (13125421) and east way to A Dark Passage (12101690) then come down with it or slope.",
+  "moves": [
+   {
+    "room": "mume:9052527",
+    "name": "A Dark Passage",
+    "pandora_from": [
+     300.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     299.0,
+     -76.0,
+     -111
+    ]
+   }
+  ],
+  "note": "Under the bifurcation's cell at -109, the number the fix gives after U014; its south and east ways stretch or slope (not moved).",
+  "check": "At -109 the shaft was 2 half-storeys, against the reader's deep (\"a nearly vertical shaft\"). Now -111, two storeys under the bifurcation (the fix: \"a storey or more\").",
+  "moves_as_written": [
+   {
+    "room": "mume:9052527",
+    "name": "A Dark Passage",
+    "pandora_from": [
+     300.0,
+     -76.0,
+     -104
+    ],
+    "pandora_to": [
+     299.0,
+     -76.0,
+     -109
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U021",
+  "from": "mume:9913058",
+  "exit": "up",
+  "to": "mume:6148968",
+  "fix": "Move Miners' Resting Place out of Sloping Passage's cell to the cell next to it on the side of Top of a Stairway (Pandora 314,-76 to about 313,-76), keeping it half a storey up at z -109; its north way to Top of a Stairway then has to land north of it (see U026, item 2).",
+  "moves": [
+   {
+    "room": "mume:6148968",
+    "name": "Miners' Resting Place",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -109
+    ],
+    "pandora_to": [
+     313.0,
+     -76.0,
+     -106
+    ]
+   }
+  ],
+  "note": "",
+  "check": "C028 raises the Sloping Passage under it to -107 and the room with it; U021 and C028 sent it to -109 and -106. Now -106 in both, a half-storey over -107 (the reader: a step), so the way up still climbs.",
+  "moves_as_written": [
+   {
+    "room": "mume:6148968",
+    "name": "Miners' Resting Place",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -109
+    ],
+    "pandora_to": [
+     313.0,
+     -76.0,
+     -109
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U026",
+  "from": "mume:11873875",
+  "exit": "up",
+  "to": "mume:8354193",
+  "fix": "Raise the middle Stairway (8354193) from z -110 to -109 (or -108 for a whole storey) at (313,-78), west of the bottom Stairway (316.5,-81.5,-110) as it is; its north passage to Exhausted Mines (5193649) then dips to the gallery, while the bottom Stairway's nearly horizontal north tunnel stays level.",
+  "moves": [
+   {
+    "room": "mume:8354193",
+    "name": "Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -110
+    ],
+    "pandora_to": [
+     313.0,
+     -78.0,
+     -106
+    ]
+   }
+  ],
+  "note": "Of -109 and -108 the half-storey (-109) is taken.",
+  "check": "C028 raised it by 3 to -106, U026 to -109. Now -106 in both: 4 half-storeys over the bottom Stairway, within the reader's storey.",
+  "moves_as_written": [
+   {
+    "room": "mume:8354193",
+    "name": "Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -110
+    ],
+    "pandora_to": [
+     313.0,
+     -78.0,
+     -109
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U026",
+  "from": "mume:8354193",
+  "exit": "up",
+  "to": "mume:2657111",
+  "fix": "Raise Top of a Stairway from Pandora z -115 to about -108, a storey over the middle Stairway (-110, or half a storey over it after item 12's change), and put it a cell west of that Stairway, out of its cell; place it so that Miners' Resting Place (moved in item 10) lies south of it, as its south exit says.",
+  "moves": [
+   {
+    "room": "mume:2657111",
+    "name": "Top of a Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -115
+    ],
+    "pandora_to": [
+     312.0,
+     -78.0,
+     -104
+    ]
+   }
+  ],
+  "note": "A cell west of the middle Stairway (313,-78) at -108, so Miners' Resting Place at (313,-76) after U021 lies south of it.",
+  "check": "C028 sent it to -105, U026 to -108; -105 is a half-storey over the middle Stairway at -106, against the reader's storey. Now -104 in both, a storey over it. Not reconcilable: the fix wants Miners' Resting Place (313,-76) south of it, but the top must lie west of the middle Stairway (313,-78), and no cell is both north of the one and west of the other; Pandora had it so already.",
+  "moves_as_written": [
+   {
+    "room": "mume:2657111",
+    "name": "Top of a Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -115
+    ],
+    "pandora_to": [
+     312.0,
+     -78.0,
+     -108
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U036",
+  "from": "mume:9222644",
+  "exit": "down",
+  "to": "mume:3676498",
+  "fix": "Lower both Battle Pit rooms (1e0a1282eb and 5048fdd1b5) one storey, from z -102 to -104, keeping them south of the two Large Cavern rooms (Pandora 312.5,-69.5 and 311.5,-69.5); this makes the caverns' down and south exits drop into the pit, and the pit's west crack climbs back to the western cavern (U038).",
+  "moves": [
+   {
+    "room": "mume:3676498",
+    "name": "Battle Pit",
+    "pandora_from": [
+     312.5,
+     -69.5,
+     -102
+    ],
+    "pandora_to": [
+     312.5,
+     -69.5,
+     -104
+    ]
+   },
+   {
+    "room": "mume:3458460",
+    "name": "Battle Pit",
+    "pandora_from": [
+     311.5,
+     -69.5,
+     -102
+    ],
+    "pandora_to": [
+     311.5,
+     -69.5,
+     -104
+    ]
+   }
+  ],
+  "note": "Both Battle Pit rooms, as the fix says."
+ },
+ {
+  "item": "U037",
+  "from": "mume:7584503",
+  "exit": "down",
+  "to": "mume:8145526",
+  "fix": "Raise Cave of Skulls one storey, from Pandora (312,-65.5,-102) to (315.5,-65.5,-100), over the centre of the barracks; its north arch to Durghash Shaman's Chambers and its west door to Temple of the Red Eye then step down half a storey or those two come up with it; the alternative, lowering the barracks, drags its three neighbours.",
+  "moves": [
+   {
+    "room": "mume:7584503",
+    "name": "Cave of Skulls",
+    "pandora_from": [
+     312.0,
+     -65.5,
+     -102
+    ],
+    "pandora_to": [
+     315.5,
+     -65.5,
+     -100
+    ]
+   }
+  ],
+  "note": "Only Cave of Skulls; its north and west neighbours stay (the fix's first choice, they step down).",
+  "check": "Kept; the simulation shows its north arch to Durghash Shaman's Chambers (312,-64.5) now leading south-west, which the fix accepts (\"step down half a storey or those two come up with it\")."
+ },
+ {
+  "item": "U038",
+  "from": "mume:6896286",
+  "exit": "down",
+  "to": "mume:3458460",
+  "fix": "Lower Battle Pit (5048fdd1b5) one storey, from z -102 to -104 at (311.5,-69.5), with the eastern Battle Pit (item 15); the cavern's west door then becomes the descending steps down to the pit's west crack.",
+  "moves": [
+   {
+    "room": "mume:3458460",
+    "name": "Battle Pit",
+    "pandora_from": [
+     311.5,
+     -69.5,
+     -102
+    ],
+    "pandora_to": [
+     311.5,
+     -69.5,
+     -104
+    ]
+   }
+  ],
+  "note": "The same pit as U036."
+ },
+ {
+  "item": "U039",
+  "from": "fp:984d0b49ba16",
+  "exit": "up",
+  "to": "fp:33be5cd23c28",
+  "fix": "Put The Deeps of Moria under A Natural Shaft (game 107,-207.125) instead of 7 cells east at (114,-208), and at least two storeys below it rather than one (z -12 to about -16 in the game's numbers); its two fp neighbours and Secluded Burrow (the unstackable block) come along.",
+  "moves": [
+   {
+    "room": "fp:984d0b49ba16",
+    "name": "The Deeps of Moria",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     114.0,
+     -208.0,
+     -14.0
+    ],
+    "client_to": [
+     107.0,
+     -207.125,
+     -16.0
+    ]
+   }
+  ],
+  "note": "Pandora does not place these rooms, so the move is in the client's numbers, as the fix gives them: The Deeps of Moria under A Natural Shaft two storeys down, its block (the other Deeps room and Secluded Burrow) moved by the same offset (-7, +0.875, -4 half-storeys).",
+  "check": "Moving the block with it took Secluded Burrow from under The Deep Shaft (U034: over, then 7.1 cells aside). Now only The Deeps of Moria moves; its east way to the other Deeps room stretches and climbs a storey.",
+  "moves_as_written": [
+   {
+    "room": "fp:984d0b49ba16",
+    "name": "The Deeps of Moria",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     114.0,
+     -208.0,
+     -14.0
+    ],
+    "client_to": [
+     107.0,
+     -207.125,
+     -16.0
+    ]
+   },
+   {
+    "room": "fp:d4dfa5fb5259",
+    "name": "The Deeps of Moria",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     115.0,
+     -208.0,
+     -14.0
+    ],
+    "client_to": [
+     108.0,
+     -207.125,
+     -16.0
+    ]
+   },
+   {
+    "room": "mume:6574671",
+    "name": "Secluded Burrow",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     115.0,
+     -207.0,
+     -14.0
+    ],
+    "client_to": [
+     108.0,
+     -206.125,
+     -16.0
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U041",
+  "from": "mume:6007376",
+  "exit": "up",
+  "to": "mume:16154360",
+  "fix": "Set The Endless Stair landing (6007376) in the stair's column, game x 119 to 118 like the steps over it, with its south door to Durin's Chimney coming along.",
+  "moves": [],
+  "note": "The client only (Pandora already stacks the landing over 11021896): the landing and Durin's Chimney south of it a cell west.",
+  "check": "Dropped. Moving the landing to x 118 only moved the offset a step down (11021896 up 6007376 came out a cell aside), and Durin's Chimney south of it landed on Durin's Chimney 1165593. The column below cannot follow: the foot's west neighbour, Durin's Chimney 12282870, holds (118,-206) at the foot's height. Not reconcilable in the client without moving Durin's Chimney.",
+  "moves_as_written": [
+   {
+    "room": "mume:6007376",
+    "name": "The Endless Stair",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     119.0,
+     -206.0,
+     -12.0
+    ],
+    "client_to": [
+     118.0,
+     -206.0,
+     -12.0
+    ]
+   },
+   {
+    "room": "mume:16373578",
+    "name": "Durin's Chimney",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     119.0,
+     -207.0,
+     -12.0
+    ],
+    "client_to": [
+     118.0,
+     -207.0,
+     -12.0
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U041",
+  "from": "mume:11912162",
+  "exit": "up",
+  "to": "mume:9763244",
+  "fix": "Put The Endless Stair (9763244) over the step under it (game y -205 to -206), and let Beneath the Tower take the one-cell offset instead, if it must.",
+  "moves": [],
+  "note": "The client only (Pandora does not place the upper stair); Beneath the Tower stays and takes the offset.",
+  "check": "Dropped. (118,-206) at the stair's height there is Azaghal's Way (11682883, z 29): the client set the step a cell aside for it, and the move put the two rooms in one cell half a storey apart, while Beneath the Tower came out a cell aside. Not reconcilable without moving Azaghal's Way out of the stair's column.",
+  "moves_as_written": [
+   {
+    "room": "mume:9763244",
+    "name": "The Endless Stair",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     118.0,
+     -205.0,
+     28.0
+    ],
+    "client_to": [
+     118.0,
+     -206.0,
+     28.0
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U043",
+  "from": "mume:10151646",
+  "exit": "up",
+  "to": "mume:13991451",
+  "fix": "Lower the Stairwell (10151646) with Dining Hall west of it from Pandora z -107 to about -112, and the Stairwell under it (10345447) from -109 to about -114, keeping their cells, so that the drop below the hall (7 half-storeys) matches the climb above it to Mustering Stairs; the hall's other ways stay as they are.",
+  "moves": [
+   {
+    "room": "mume:10151646",
+    "name": "Stairwell",
+    "pandora_from": [
+     329.0,
+     -90.0,
+     -107
+    ],
+    "pandora_to": [
+     329.0,
+     -90.0,
+     -112
+    ]
+   },
+   {
+    "room": "mume:2268241",
+    "name": "Dining Hall",
+    "pandora_from": [
+     328.0,
+     -90.0,
+     -107
+    ],
+    "pandora_to": [
+     328.0,
+     -90.0,
+     -112
+    ]
+   },
+   {
+    "room": "mume:10345447",
+    "name": "Stairwell",
+    "pandora_from": [
+     329.0,
+     -90.0,
+     -109
+    ],
+    "pandora_to": [
+     329.0,
+     -90.0,
+     -114
+    ]
+   }
+  ],
+  "note": "The Stairwell, Dining Hall west of it and the Stairwell under it, as the fix lists them."
+ },
+ {
+  "item": "U045",
+  "from": "mume:9253225",
+  "exit": "up",
+  "to": "mume:968610",
+  "fix": "Move Bottom of Ramp from Pandora (327,-79,-94) to about (327,-82,-94), three cells south of Lore Stairs and still 2 storeys under it, so the ramp runs south and gently; its west way to Accessway comes along.",
+  "moves": [
+   {
+    "room": "mume:9253225",
+    "name": "Bottom of Ramp",
+    "pandora_from": [
+     327.0,
+     -79.0,
+     -94
+    ],
+    "pandora_to": [
+     327.0,
+     -82.0,
+     -94
+    ]
+   },
+   {
+    "room": "mume:14526049",
+    "name": "Accessway",
+    "pandora_from": [
+     326.0,
+     -79.0,
+     -94
+    ],
+    "pandora_to": [
+     326.0,
+     -82.0,
+     -94
+    ]
+   }
+  ],
+  "note": "Bottom of Ramp and Accessway west of it, three cells south.",
+  "check": "Kept; the simulation shows Intersection (325,-79)'s east way to Accessway, which comes along to (326,-82), now pointing south."
+ },
+ {
+  "item": "U049",
+  "from": "mume:14052541",
+  "exit": "up",
+  "to": "mume:8638864",
+  "fix": "Put Narrow Access under Natural Chimney: Pandora (326,-84,-89) to (326,-82.5,-89); its west way to Odious Chamber stretches by 1.5 cells; the chimney stays under Steep Tunnel's east end.",
+  "moves": [
+   {
+    "room": "mume:14052541",
+    "name": "Narrow Access",
+    "pandora_from": [
+     326.0,
+     -84.0,
+     -89
+    ],
+    "pandora_to": [
+     326.5,
+     -82.5,
+     -89
+    ]
+   }
+  ],
+  "note": "",
+  "check": "At (326,-82.5) it shared cells with Odious Chamber (326,-82,-90, 0.5 by 3 cells), half a storey apart. Half a cell east it only touches it, and stands half a cell aside of the chimney, still \"over\" (summary_ways asks under a cell).",
+  "moves_as_written": [
+   {
+    "room": "mume:14052541",
+    "name": "Narrow Access",
+    "pandora_from": [
+     326.0,
+     -84.0,
+     -89
+    ],
+    "pandora_to": [
+     326.0,
+     -82.5,
+     -89
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U055",
+  "from": "mume:13081618",
+  "exit": "up",
+  "to": "mume:2305560",
+  "fix": "Leave Top of a Hidden Stair where the user put it and move Hidden Stair (13081618) from Pandora (333,-81,-101) to (332,-80,-101), a cell west of the top instead of a cell south; the step below it (11167215) then bends a cell, which its own text (bending at random) allows.",
+  "moves": [
+   {
+    "room": "mume:13081618",
+    "name": "Hidden Stair",
+    "pandora_from": [
+     333.0,
+     -81.0,
+     -101
+    ],
+    "pandora_to": [
+     332.0,
+     -80.0,
+     -101
+    ]
+   }
+  ],
+  "note": "Only the Hidden Stair; the step below it bends a cell (not moved)."
+ },
+ {
+  "item": "U060",
+  "from": "mume:8664165",
+  "exit": "up",
+  "to": "mume:3009214",
+  "fix": "Move Ore Stairs from Pandora (322,-82,-79) to about (326,-82,-75), a cell west of the Golden Road's end and one storey under it; the rest of the height then lies in Ore Stairs' way down to At the Base of a Staircase, which the room says links the two levels.",
+  "moves": [
+   {
+    "room": "mume:8664165",
+    "name": "Ore Stairs",
+    "pandora_from": [
+     322.0,
+     -82.0,
+     -79
+    ],
+    "pandora_to": [
+     322.0,
+     -82.0,
+     -77
+    ]
+   }
+  ],
+  "note": "",
+  "check": "Moved 4 cells east, Ore Stairs left At the Base of a Staircase (whose stair \"spirals down from above\") 4 cells aside and 6 half-storeys under. Both of its ways are \"over\", and the Golden Road is 5 cells east of the base: not reconcilable without moving the base with its three neighbours. Now the height only: -77, a storey and a storey between the base (-81) and the Golden Road (-73); the run to the Golden Road stays a contradiction.",
+  "moves_as_written": [
+   {
+    "room": "mume:8664165",
+    "name": "Ore Stairs",
+    "pandora_from": [
+     322.0,
+     -82.0,
+     -79
+    ],
+    "pandora_to": [
+     326.0,
+     -82.0,
+     -75
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U064",
+  "from": "mume:3109057",
+  "exit": "down",
+  "to": "mume:10072514",
+  "fix": "Lower Gore-filled Pit one storey, from Pandora (327.5,-78,-73) to (327.5,-78,-75), keeping it on the room's east side; its west door to Bloody Chamber then climbs a storey, or the pit's floor slopes up to it.",
+  "moves": [
+   {
+    "room": "mume:10072514",
+    "name": "Gore-filled Pit",
+    "pandora_from": [
+     327.5,
+     -78.0,
+     -73
+    ],
+    "pandora_to": [
+     327.5,
+     -78.0,
+     -75
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "U070",
+  "from": "mume:6274966",
+  "exit": "up",
+  "to": "mume:2770333",
+  "fix": "Lower Narrow Passageway from Pandora (321,-80.5,-79) to z -80, half a storey over At a Nexus (-81), keeping its place beside it; its west way up to Peak in the Passage climbs half a storey more.",
+  "moves": [
+   {
+    "room": "mume:2770333",
+    "name": "Narrow Passageway",
+    "pandora_from": [
+     321.0,
+     -80.5,
+     -79
+    ],
+    "pandora_to": [
+     321.0,
+     -80.5,
+     -80
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "U071",
+  "from": "mume:8421647",
+  "exit": "up",
+  "to": "mume:15762813",
+  "fix": "Put Upper Barracks a cell north of Watcher's Hall and a storey up: Pandora (325,-79,-81) for the hall gives (325,-78,-79) for the barracks (game 122,-206, height 19); the barracks has no other way, so nothing else moves.",
+  "moves": [
+   {
+    "room": "mume:15762813",
+    "name": "Upper Barracks",
+    "pandora_from": null,
+    "pandora_to": [
+     325.0,
+     -78.0,
+     -79
+    ]
+   }
+  ],
+  "note": "Pandora does not place Upper Barracks; the fix gives it a Pandora position, a cell north of Watcher's Hall and a storey up."
+ },
+ {
+  "item": "U074",
+  "from": "fp:d8c51b869bbd",
+  "exit": "up",
+  "to": "mume:3854666",
+  "fix": "Lower Narrow Crack from Pandora (319,-80.5,-79) to z -80, half a storey over Bend in the road (-81); its way to Peak in the Passage climbs half a storey more, like Narrow Passageway's.",
+  "moves": [
+   {
+    "room": "mume:3854666",
+    "name": "Narrow Crack",
+    "pandora_from": [
+     319.0,
+     -80.5,
+     -79
+    ],
+    "pandora_to": [
+     319.0,
+     -80.5,
+     -80
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C007",
+  "from": "mume:4400368",
+  "exit": "north",
+  "to": "mume:4185011",
+  "fix": "Move Dark Smooth Road from Pandora (295,-74,-106) to about (301,-79,-100), a cell north of Dark Road and a storey under it, so the road slopes down northwards; the Dark Road north of it (851105) then takes the rest of the descent, and Dimly Lit Room's chute (item 2) must still come down from above it.",
+  "moves": [
+   {
+    "room": "mume:4185011",
+    "name": "Dark Smooth Road",
+    "pandora_from": [
+     295.0,
+     -74.0,
+     -106
+    ],
+    "pandora_to": [
+     301.0,
+     -79.0,
+     -102
+    ]
+   }
+  ],
+  "note": "Only Dark Smooth Road; the Dark Road north of it (851105) stays and takes the rest of the descent.",
+  "check": "At -100 it came level with Dimly Lit Room (U007: the chute comes down from above, now level). Not reconcilable with the reader's step from Dark Road (-98): a step allows -99 at the lowest, and the chute wants the road under -100. -102 keeps the chute a storey and the slope at two storeys rather than four; the row stays a contradiction unless the Dimly Lit Rooms are raised.",
+  "moves_as_written": [
+   {
+    "room": "mume:4185011",
+    "name": "Dark Smooth Road",
+    "pandora_from": [
+     295.0,
+     -74.0,
+     -106
+    ],
+    "pandora_to": [
+     301.0,
+     -79.0,
+     -100
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C014",
+  "from": "mume:14709545",
+  "exit": "south",
+  "to": "mume:12134195",
+  "fix": "Move A Dark, Wide Road from Pandora (298,-79,-90) to about (301,-80,-71), a cell south of the cavern and a storey under it; its south way to A Huge Dripping Cavern then carries the rest of the drop, and one of the two levels (Azaghal's Way at -69 or the Dripping Cavern near -90) should be checked, since a gentle road cannot join them.",
+  "moves": [
+   {
+    "room": "mume:12134195",
+    "name": "A Dark, Wide Road",
+    "pandora_from": [
+     298.0,
+     -79.0,
+     -90
+    ],
+    "pandora_to": [
+     301.0,
+     -79.0,
+     -69
+    ]
+   }
+  ],
+  "note": "",
+  "check": "At (301,-80,-71) it fell on Dark Snaking Passage (11071363), and two half-storeys are not the reader's step. Now the cell south of the cavern, as the words say, at the cavern's height: -70 would share the cell with Dark Snaking Passage (9661276, -71). The way on south to A Huge Dripping Cavern carries the whole drop.",
+  "moves_as_written": [
+   {
+    "room": "mume:12134195",
+    "name": "A Dark, Wide Road",
+    "pandora_from": [
+     298.0,
+     -79.0,
+     -90
+    ],
+    "pandora_to": [
+     301.0,
+     -80.0,
+     -71
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C020",
+  "from": "mume:11328163",
+  "exit": "east",
+  "to": "mume:7575805",
+  "fix": "Put Underwater Tunnel under the Whirlpool: game (112.5,-200.5,-16) to about (102,-217,-8), a storey or two below the whirlpool's water (-4), with Under the Whirlpool (west of it) beside it; the ways on from the tunnel (Underwater Torrent south, An Air-filled Crevice east) then stretch instead.",
+  "moves": [
+   {
+    "room": "mume:7575805",
+    "name": "Underwater Tunnel",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     112.5,
+     -200.5,
+     -16.0
+    ],
+    "client_to": [
+     102.0,
+     -217.0,
+     -8.0
+    ]
+   },
+   {
+    "room": "mume:7453663",
+    "name": "Under the Whirlpool",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     111.5,
+     -200.5,
+     -16.0
+    ],
+    "client_to": [
+     101.0,
+     -217.0,
+     -8.0
+    ]
+   }
+  ],
+  "note": "Pandora does not place these rooms: client numbers. Underwater Tunnel under the Whirlpool at -8, Under the Whirlpool a cell west of it at the same height; the ways on stretch (not moved)."
+ },
+ {
+  "item": "C022",
+  "from": "mume:928112",
+  "exit": "south",
+  "to": "mume:3955528",
+  "fix": "Put A Traversing Passage (3955528) the cell south of A Traversing Passage (928112): game (108.5,-199.5,-4) to about (102,-209.5,-1), half a storey lower; its south way to the next Traversing Passage (8233635) then stretches, so the whole straight north-south run should be laid in one line.",
+  "moves": [],
+  "note": "Pandora does not place it: client numbers, as the fix gives them; the rest of the north-south run is not laid (the fix only says it should be).",
+  "check": "Dropped. Every cell south of 928112 at the reader's step (z -1 to 1) is held in the client by Narrow Accessway (9161111) or A Large Dirty Cavern (4052097), and the move shared cells with both. Not reconcilable until the Traversing Passage run is laid again in one line, as the fix itself says.",
+  "moves_as_written": [
+   {
+    "room": "mume:3955528",
+    "name": "A Traversing Passage",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     108.5,
+     -199.5,
+     -4.0
+    ],
+    "client_to": [
+     102.0,
+     -209.5,
+     -1.0
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C037",
+  "from": "mume:12415759",
+  "exit": "east",
+  "to": "mume:1474402",
+  "fix": "Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101).",
+  "moves": [
+   {
+    "room": "mume:12415759",
+    "name": "Bend in the Sloping Passage",
+    "pandora_from": [
+     315.5,
+     -61.5,
+     -102
+    ],
+    "pandora_to": [
+     312.0,
+     -75.0,
+     -99
+    ]
+   }
+  ],
+  "note": "The fix's first choice (the bend moves; Sloping Passage stays).",
+  "check": "At 313 its 2.25 cells overlapped Sloping Passage half a storey over it; at 312 they no longer do. Its south and west ways, to rooms 13 cells away, then point north and east: the fix accepts that they carry the distance.",
+  "moves_as_written": [
+   {
+    "room": "mume:12415759",
+    "name": "Bend in the Sloping Passage",
+    "pandora_from": [
+     315.5,
+     -61.5,
+     -102
+    ],
+    "pandora_to": [
+     313.0,
+     -75.0,
+     -99
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C044",
+  "from": "mume:1131207",
+  "exit": "north",
+  "to": "mume:664198",
+  "fix": "Raise The Long Stair (664198) from Pandora (301,-83,-71) to z -68, half a storey over 1131207 (-69), and the steps north of it (3329849 on) by the same 3 half-storeys, so the straight stair keeps climbing northward; 1131207's east way, which descends, stays as it is.",
+  "moves": [
+   {
+    "room": "mume:664198",
+    "name": "The Long Stair",
+    "pandora_from": [
+     301.0,
+     -83.0,
+     -71
+    ],
+    "pandora_to": [
+     301.0,
+     -83.0,
+     -68
+    ]
+   },
+   {
+    "room": "mume:3329849",
+    "name": "The Long Stair",
+    "pandora_from": [
+     301.0,
+     -82.0,
+     -71
+    ],
+    "pandora_to": [
+     301.0,
+     -82.0,
+     -67
+    ]
+   }
+  ],
+  "note": "The steps north of it: 3329849 is the last room of The Long Stair north of 664198 (Dark Snaking Passage follows), so only it comes up the same 3 half-storeys.",
+  "check": "At -68 the top step shared its cell with Shallow Lake (618268, -69); at -67 it stands a storey over the lake and still climbs north.",
+  "moves_as_written": [
+   {
+    "room": "mume:664198",
+    "name": "The Long Stair",
+    "pandora_from": [
+     301.0,
+     -83.0,
+     -71
+    ],
+    "pandora_to": [
+     301.0,
+     -83.0,
+     -68
+    ]
+   },
+   {
+    "room": "mume:3329849",
+    "name": "The Long Stair",
+    "pandora_from": [
+     301.0,
+     -82.0,
+     -71
+    ],
+    "pandora_to": [
+     301.0,
+     -82.0,
+     -68
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C046",
+  "from": "mume:382764",
+  "exit": "east",
+  "to": "mume:6533126",
+  "fix": "Move Hwain's Way (382764) a cell west, Pandora (325,-80,-110) to (324,-80,-112), so the eastern end (6533126, -114, by Hwain's Well Hall) lies a cell east and a storey lower; its west way to Hwain's Way (9058589) takes up the other storey of the slow descent.",
+  "moves": [
+   {
+    "room": "mume:382764",
+    "name": "Hwain's Way",
+    "pandora_from": [
+     325.0,
+     -80.0,
+     -110
+    ],
+    "pandora_to": [
+     324.0,
+     -80.0,
+     -113
+    ]
+   }
+  ],
+  "note": "",
+  "check": "A storey over the eastern end left its own row against the reader's step (\"its slow descent\"). Now -113, a half-storey over it; the way west to 9058589 (-110) takes the rest.",
+  "moves_as_written": [
+   {
+    "room": "mume:382764",
+    "name": "Hwain's Way",
+    "pandora_from": [
+     325.0,
+     -80.0,
+     -110
+    ],
+    "pandora_to": [
+     324.0,
+     -80.0,
+     -112
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C059",
+  "from": "mume:15642750",
+  "exit": "east",
+  "to": "mume:984897",
+  "fix": "Raise Precarious Ladder from Pandora (335,-93,-107) to about -103, three storeys over the fault where Hanging Step and East Side of the Shaft stand (-109), with Top of a Ventilation Shaft over it by as much; the ladder's way down to Hanging Step becomes the long climb, which the shaft (far above and below) allows.",
+  "moves": [
+   {
+    "room": "mume:15642750",
+    "name": "Precarious Ladder",
+    "pandora_from": [
+     335.0,
+     -93.0,
+     -107
+    ],
+    "pandora_to": [
+     335.0,
+     -93.0,
+     -105
+    ]
+   },
+   {
+    "room": "mume:11872877",
+    "name": "Top of a Ventilation Shaft",
+    "pandora_from": [
+     335.0,
+     -93.0,
+     -105
+    ],
+    "pandora_to": [
+     335.0,
+     -93.0,
+     -103
+    ]
+   }
+  ],
+  "note": "Precarious Ladder and Top of a Ventilation Shaft over it, both up 4 half-storeys.",
+  "check": "At -103 the ladder stood 6 half-storeys over Hanging Step, against the reader's storey (U058). At -105 the fall east to East Side of the Shaft is 4 (deep) and the climb from Hanging Step 4 (storey); the top of the shaft comes up 2 with it.",
+  "moves_as_written": [
+   {
+    "room": "mume:15642750",
+    "name": "Precarious Ladder",
+    "pandora_from": [
+     335.0,
+     -93.0,
+     -107
+    ],
+    "pandora_to": [
+     335.0,
+     -93.0,
+     -103
+    ]
+   },
+   {
+    "room": "mume:11872877",
+    "name": "Top of a Ventilation Shaft",
+    "pandora_from": [
+     335.0,
+     -93.0,
+     -105
+    ],
+    "pandora_to": [
+     335.0,
+     -93.0,
+     -101
+    ]
+   }
+  ]
+ },
+ {
+  "item": "C001",
+  "from": "mume:14605767",
+  "exit": "east",
+  "to": "mume:5742422",
+  "fix": "Raise On the Great Stairway from Pandora (289,-79,-98) to -96 and The Ruined Plaza (290,-79,-98) to -94, so the monumental stair climbs east two storeys from the gate; the Plaza's south way to A Bend in the Underground Road then slopes back down, or that road comes up with it; the gate stays at the Doors' level.",
+  "moves": [
+   {
+    "room": "mume:5742422",
+    "name": "On the Great Stairway",
+    "pandora_from": [
+     289.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     289.0,
+     -79.0,
+     -96
+    ]
+   },
+   {
+    "room": "mume:11110875",
+    "name": "The Ruined Plaza",
+    "pandora_from": [
+     290.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     290.0,
+     -79.0,
+     -94
+    ]
+   }
+  ],
+  "note": "The Plaza's south way slopes back down (A Bend in the Underground Road not moved)."
+ },
+ {
+  "item": "C002",
+  "from": "mume:5742422",
+  "exit": "east",
+  "to": "mume:11110875",
+  "fix": "Same change as item 60: The Ruined Plaza from Pandora (290,-79,-98) to -94, a storey over On the Great Stairway raised to -96.",
+  "moves": [
+   {
+    "room": "mume:5742422",
+    "name": "On the Great Stairway",
+    "pandora_from": [
+     289.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     289.0,
+     -79.0,
+     -96
+    ]
+   },
+   {
+    "room": "mume:11110875",
+    "name": "The Ruined Plaza",
+    "pandora_from": [
+     290.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     290.0,
+     -79.0,
+     -94
+    ]
+   }
+  ],
+  "note": "The same change as C001."
+ },
+ {
+  "item": "C018",
+  "from": "mume:8278678",
+  "exit": "south",
+  "to": "mume:12794585",
+  "fix": "Raise Dark Road (12794585) from Pandora (299,-73,-106) to -102, a storey over the Landing once that is raised to -104 (item 63); its west way to Mining Road then slopes up or Mining Road comes with it.",
+  "moves": [
+   {
+    "room": "mume:12794585",
+    "name": "Dark Road",
+    "pandora_from": [
+     299.0,
+     -73.0,
+     -106
+    ],
+    "pandora_to": [
+     299.0,
+     -73.0,
+     -102
+    ]
+   },
+   {
+    "room": "mume:8278678",
+    "name": "Landing",
+    "pandora_from": [
+     299.0,
+     -72.0,
+     -106
+    ],
+    "pandora_to": [
+     299.0,
+     -72.0,
+     -104
+    ]
+   }
+  ],
+  "note": "With the Landing at -104 as C021 has it; Mining Road stays (its way slopes)."
+ },
+ {
+  "item": "C021",
+  "from": "mume:782081",
+  "exit": "east",
+  "to": "mume:8278678",
+  "fix": "Raise the Landing from Pandora (299,-72,-106) to -104, a storey over A Steep Rampway, which stays at the bottom with its short corridor south to A Dark Sloping Road.",
+  "moves": [
+   {
+    "room": "mume:8278678",
+    "name": "Landing",
+    "pandora_from": [
+     299.0,
+     -72.0,
+     -106
+    ],
+    "pandora_to": [
+     299.0,
+     -72.0,
+     -104
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C011",
+  "from": "mume:12718401",
+  "exit": "north",
+  "to": "mume:9685164",
+  "fix": "Lower Underground Torrent (12718401) two storeys below Meeting of Two Waterways: game (99,-216,-4) to (99,-216,-8) (Pandora -102 for the meeting gives -106), with the torrent east of it (6988293) coming down too.",
+  "moves": [
+   {
+    "room": "mume:12718401",
+    "name": "Underground Torrent",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     99.0,
+     -216.0,
+     -4.0
+    ],
+    "client_to": [
+     99.0,
+     -216.0,
+     -8.0
+    ]
+   },
+   {
+    "room": "mume:6988293",
+    "name": "Underground Torrent",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     100.0,
+     -216.0,
+     -4.0
+    ],
+    "client_to": [
+     100.0,
+     -216.0,
+     -8.0
+    ]
+   }
+  ],
+  "note": "Pandora does not place the torrent: client numbers; the torrent east of it (6988293) comes down too, as the fix says."
+ },
+ {
+  "item": "C026",
+  "from": "mume:7575805",
+  "exit": "south",
+  "to": "mume:1447882",
+  "fix": "Lower Underwater Torrent (1447882) a storey under Underwater Tunnel: game (112.5,-201.5,-16) to -18, with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.",
+  "moves": [
+   {
+    "room": "mume:1447882",
+    "name": "Underwater Torrent",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     112.5,
+     -201.5,
+     -16.0
+    ],
+    "client_to": [
+     102.0,
+     -218.0,
+     -10.0
+    ]
+   }
+  ],
+  "note": "Pandora does not place these rooms: client numbers. The fix's main clause (a storey down where the torrent stands); its condition on C020 is not applied.",
+  "check": "With C020 the Underwater Tunnel stands under the Whirlpool, so the torrent left behind lay north of it; and lowering 10406210 put it level with A Submerged Fissure under it (U022). Now the fix's own condition: only 1447882, a cell south of the moved tunnel and a storey under it; its neighbours stay.",
+  "moves_as_written": [
+   {
+    "room": "mume:1447882",
+    "name": "Underwater Torrent",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     112.5,
+     -201.5,
+     -16.0
+    ],
+    "client_to": [
+     112.5,
+     -201.5,
+     -18.0
+    ]
+   },
+   {
+    "room": "mume:10406210",
+    "name": "Underwater Torrent",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     113.5,
+     -201.5,
+     -16.0
+    ],
+    "client_to": [
+     113.5,
+     -201.5,
+     -18.0
+    ]
+   },
+   {
+    "room": "mume:1668469",
+    "name": "Underwater Tunnel",
+    "pandora_from": null,
+    "pandora_to": null,
+    "client_from": [
+     111.5,
+     -201.5,
+     -16.0
+    ],
+    "client_to": [
+     111.5,
+     -201.5,
+     -18.0
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U002",
+  "from": "mume:8012109",
+  "exit": "up",
+  "to": "mume:16486403",
+  "fix": "Move Switchbacks (16486403) from Pandora (293,-78,-69) to about (298,-80,-96), a cell east of the Intersection of Roads and a storey up, and spread the remaining 13.5 storeys over the switchback rooms east of it (Switchbacks 10111594 on), each higher and further east.",
+  "moves": [
+   {
+    "room": "mume:16486403",
+    "name": "Switchbacks",
+    "pandora_from": [
+     293.0,
+     -78.0,
+     -69
+    ],
+    "pandora_to": [
+     298.0,
+     -80.0,
+     -96
+    ]
+   },
+   {
+    "room": "mume:10111594",
+    "name": "Switchbacks",
+    "pandora_from": [
+     294.0,
+     -78.0,
+     -69
+    ],
+    "pandora_to": [
+     299.0,
+     -80.0,
+     -87
+    ]
+   },
+   {
+    "room": "mume:15719660",
+    "name": "Switchbacks",
+    "pandora_from": [
+     295.0,
+     -78.0,
+     -69
+    ],
+    "pandora_to": [
+     300.0,
+     -80.0,
+     -78
+    ]
+   }
+  ],
+  "note": "The switchback rooms are the three named Switchbacks (16486403, 10111594, 15719660; Azaghal's Way follows at 296,-78,-69). The 27 half-storeys left from -96 to -69 are split evenly: 9 a room, each a cell further east, the last 9 in the way on to Azaghal's Way.",
+  "check": "Kept, but the simulation shows the last Switchbacks room (300,-80) now east of Azaghal's Way (296,-78), which its east exit reaches: \"each higher and further east\" from a room a cell east of the Intersection cannot end west of 296. The user decides whether the switchbacks turn back west."
+ },
+ {
+  "item": "C028",
+  "from": "mume:6254649",
+  "exit": "north",
+  "to": "mume:8307045",
+  "fix": "Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.",
+  "moves": [
+   {
+    "room": "mume:8307045",
+    "name": "Sloping Passage",
+    "pandora_from": [
+     314.0,
+     -78.5,
+     -110
+    ],
+    "pandora_to": [
+     314.0,
+     -78.5,
+     -108
+    ]
+   },
+   {
+    "room": "mume:9913058",
+    "name": "Sloping Passage",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -110
+    ],
+    "pandora_to": [
+     314.0,
+     -76.0,
+     -107
+    ]
+   },
+   {
+    "room": "mume:6148968",
+    "name": "Miners' Resting Place",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -109
+    ],
+    "pandora_to": [
+     313.0,
+     -76.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:8354193",
+    "name": "Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -110
+    ],
+    "pandora_to": [
+     313.0,
+     -78.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:2657111",
+    "name": "Top of a Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -115
+    ],
+    "pandora_to": [
+     312.0,
+     -78.0,
+     -104
+    ]
+   }
+  ],
+  "note": "Miners' Resting Place and the stair cluster (U021, U026) rise by as much as the Sloping Passage under them (+3 half-storeys), from where those fixes put them.",
+  "check": "Top of a Stairway at -104 rather than -105 (a storey over the middle Stairway, as U026's reader has it); the same numbers now in U021 and U026.",
+  "moves_as_written": [
+   {
+    "room": "mume:8307045",
+    "name": "Sloping Passage",
+    "pandora_from": [
+     314.0,
+     -78.5,
+     -110
+    ],
+    "pandora_to": [
+     314.0,
+     -78.5,
+     -108
+    ]
+   },
+   {
+    "room": "mume:9913058",
+    "name": "Sloping Passage",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -110
+    ],
+    "pandora_to": [
+     314.0,
+     -76.0,
+     -107
+    ]
+   },
+   {
+    "room": "mume:6148968",
+    "name": "Miners' Resting Place",
+    "pandora_from": [
+     314.0,
+     -76.0,
+     -109
+    ],
+    "pandora_to": [
+     313.0,
+     -76.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:8354193",
+    "name": "Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -110
+    ],
+    "pandora_to": [
+     313.0,
+     -78.0,
+     -106
+    ]
+   },
+   {
+    "room": "mume:2657111",
+    "name": "Top of a Stairway",
+    "pandora_from": [
+     313.0,
+     -78.0,
+     -115
+    ],
+    "pandora_to": [
+     312.0,
+     -78.0,
+     -105
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U004",
+  "from": "mume:3011816",
+  "exit": "up",
+  "to": "mume:2993687",
+  "fix": "Move The Mines of Khulakal (2993687) from Pandora (299,-76,-96) to about (300,-75,-94), a cell north-east of the working face and two storeys up; its south and west ways (to Mines rooms 7403562 and 5938334) come along or stretch.",
+  "moves": [
+   {
+    "room": "mume:2993687",
+    "name": "The Mines of Khulakal",
+    "pandora_from": [
+     299.0,
+     -76.0,
+     -96
+    ],
+    "pandora_to": [
+     300.0,
+     -75.0,
+     -94
+    ]
+   }
+  ],
+  "note": "Its south and west ways stretch (not moved)."
+ },
+ {
+  "item": "C006",
+  "from": "mume:3011816",
+  "exit": "south",
+  "to": "mume:14216898",
+  "fix": "Lower Well-trodden Passageway to z -100 as in item 1, a storey under the mines; for the side, move it south of the mines, to about (299,-77,-100), only if the tunnel group (item 1) moves south too; otherwise change only the height.",
+  "moves": [
+   {
+    "room": "mume:14216898",
+    "name": "Well-trodden Passageway",
+    "pandora_from": [
+     295.0,
+     -71.5,
+     -96
+    ],
+    "pandora_to": [
+     295.0,
+     -71.5,
+     -100
+    ]
+   }
+  ],
+  "note": "Heights only, as U006."
+ },
+ {
+  "item": "U013",
+  "from": "fp:7cc32e0fe505",
+  "exit": "up",
+  "to": "mume:10166862",
+  "fix": "Raise Tiny Cell from Pandora (296,-64.5,-106) to -105, half a storey under Blocked Stairwell (-104); it has no other way, so nothing else moves.",
+  "moves": [
+   {
+    "room": "fp:7cc32e0fe505",
+    "name": "Tiny Cell",
+    "pandora_from": [
+     296.0,
+     -64.5,
+     -106
+    ],
+    "pandora_to": [
+     296.0,
+     -64.5,
+     -105
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "U017",
+  "from": "mume:16122717",
+  "exit": "up",
+  "to": "mume:14377907",
+  "fix": "Put the top Hidden Stairwell (14377907) over the foot: Pandora (305,-78,-98) to (306,-77,-98); its north door to Durin's Way stretches by 1.4 cells.",
+  "moves": [
+   {
+    "room": "mume:14377907",
+    "name": "Hidden Stairwell",
+    "pandora_from": [
+     305.0,
+     -78.0,
+     -98
+    ],
+    "pandora_to": [
+     305.5,
+     -77.5,
+     -100
+    ]
+   }
+  ],
+  "note": "",
+  "check": "At (306,-77,-98) it fell on Durin's Way (15809773), and the climb stayed 6 half-storeys against the reader's storey. Now half a cell from the foot, 4 half-storeys over it, a storey under Durin's Way, and its north door still leads north to Durin's Way (133683).",
+  "moves_as_written": [
+   {
+    "room": "mume:14377907",
+    "name": "Hidden Stairwell",
+    "pandora_from": [
+     305.0,
+     -78.0,
+     -98
+    ],
+    "pandora_to": [
+     306.0,
+     -77.0,
+     -98
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U032",
+  "from": "mume:9847821",
+  "exit": "up",
+  "to": "mume:7202181",
+  "fix": "Move Waterfall from Pandora (308,-74,-104) to (308,-73,-104), a cell north of Roin's Scar in the chasm, keeping the 3 storeys; its west way to An Underground Stream (4299661) stretches by a cell.",
+  "moves": [
+   {
+    "room": "mume:9847821",
+    "name": "Waterfall",
+    "pandora_from": [
+     308.0,
+     -74.0,
+     -104
+    ],
+    "pandora_to": [
+     308.0,
+     -73.0,
+     -104
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C008",
+  "from": "mume:9302444",
+  "exit": "east",
+  "to": "mume:1782136",
+  "fix": "Lower At the Bottom of a Chute (1782136) from Pandora (303,-81,-98) to about -102, two storeys under the Bend in Durin's Way; its east way to Narrow Accessway (5151629) comes down with it or that room is checked.",
+  "moves": [
+   {
+    "room": "mume:1782136",
+    "name": "At the Bottom of a Chute",
+    "pandora_from": [
+     303.0,
+     -81.0,
+     -98
+    ],
+    "pandora_to": [
+     303.0,
+     -81.0,
+     -102
+    ]
+   },
+   {
+    "room": "mume:5151629",
+    "name": "Narrow Accessway",
+    "pandora_from": [
+     304.0,
+     -81.0,
+     -98
+    ],
+    "pandora_to": [
+     304.0,
+     -81.0,
+     -102
+    ]
+   }
+  ],
+  "note": "Of \"comes down with it or that room is checked\" the first: Narrow Accessway (5151629) comes down too."
+ },
+ {
+  "item": "C027",
+  "from": "mume:9179599",
+  "exit": "west",
+  "to": "mume:5606185",
+  "fix": "Lower At the Bottom of a Chute (5606185) from Pandora (308,-79,-98) to about -104, three storeys under Durin's Way; its west way to Narrow Accessway (2501777) comes down with it (like item 79, whose chute also ends at a Narrow Accessway).",
+  "moves": [
+   {
+    "room": "mume:5606185",
+    "name": "At the Bottom of a Chute",
+    "pandora_from": [
+     308.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     308.0,
+     -79.0,
+     -104
+    ]
+   },
+   {
+    "room": "mume:2501777",
+    "name": "Narrow Accessway",
+    "pandora_from": [
+     307.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     307.0,
+     -79.0,
+     -104
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C025",
+  "from": "mume:2432925",
+  "exit": "south",
+  "to": "mume:13319431",
+  "fix": "Lower Very Narrow Passage from Pandora (307,-62.5,-102) to -104, a storey under the Bend, with Narrow Crevice north of it coming down too.",
+  "moves": [
+   {
+    "room": "mume:2432925",
+    "name": "Very Narrow Passage",
+    "pandora_from": [
+     307.0,
+     -62.5,
+     -102
+    ],
+    "pandora_to": [
+     307.0,
+     -62.5,
+     -104
+    ]
+   },
+   {
+    "room": "mume:13130841",
+    "name": "Narrow Crevice",
+    "pandora_from": [
+     307.0,
+     -61.5,
+     -102
+    ],
+    "pandora_to": [
+     307.0,
+     -61.5,
+     -104
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C030",
+  "from": "mume:1906056",
+  "exit": "north",
+  "to": "mume:882771",
+  "fix": "Raise Hidden Tunnel (882771) from Pandora (308,-62.5,-103) to -100, a storey over End of the Hidden Tunnel (-102), and the Hidden Tunnel north of it (8768257) on up the grade.",
+  "moves": [
+   {
+    "room": "mume:882771",
+    "name": "Hidden Tunnel",
+    "pandora_from": [
+     308.0,
+     -62.5,
+     -103
+    ],
+    "pandora_to": [
+     308.0,
+     -62.5,
+     -100
+    ]
+   },
+   {
+    "room": "mume:8768257",
+    "name": "Hidden Tunnel",
+    "pandora_from": [
+     308.0,
+     -61.5,
+     -103
+    ],
+    "pandora_to": [
+     308.0,
+     -61.5,
+     -99
+    ]
+   }
+  ],
+  "note": "\"On up the grade\": the Hidden Tunnel north of it a half-storey more (-99); A Dead-end Passage beyond stays."
+ },
+ {
+  "item": "C038",
+  "from": "mume:1474402",
+  "exit": "east",
+  "to": "mume:1828878",
+  "fix": "Raise End of the Sloping Passage from Pandora (315,-75,-98) to -96, a storey over Sloping Passage; its jagged opening east into Bronze Hall then steps down to the hall or the hall comes with it; with item 54 the bend lies half a storey under Sloping Passage, so the whole passage climbs east.",
+  "moves": [
+   {
+    "room": "mume:1828878",
+    "name": "End of the Sloping Passage",
+    "pandora_from": [
+     315.0,
+     -75.0,
+     -98
+    ],
+    "pandora_to": [
+     315.0,
+     -75.0,
+     -96
+    ]
+   }
+  ],
+  "note": "Bronze Hall stays (the opening steps down to it)."
+ },
+ {
+  "item": "C031",
+  "from": "mume:6903274",
+  "exit": "west",
+  "to": "mume:14374469",
+  "fix": "Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down.",
+  "moves": [
+   {
+    "room": "mume:14374469",
+    "name": "A Sloping Tunnel",
+    "pandora_from": [
+     296.0,
+     -68.5,
+     -102
+    ],
+    "pandora_to": [
+     296.0,
+     -68.5,
+     -98
+    ]
+   },
+   {
+    "room": "mume:183186",
+    "name": "A Sloping Tunnel",
+    "pandora_from": [
+     295.0,
+     -68.5,
+     -102
+    ],
+    "pandora_to": [
+     295.0,
+     -68.5,
+     -97
+    ]
+   },
+   {
+    "room": "mume:6903274",
+    "name": "A Sloping Tunnel",
+    "pandora_from": [
+     297.0,
+     -68.5,
+     -102
+    ],
+    "pandora_to": [
+     297.0,
+     -68.5,
+     -100
+    ]
+   }
+  ],
+  "note": "The fix's first choice, with C036's raise of 6903274 to -100; \"a little more\" for 183186 is taken as a half-storey (-97)."
+ },
+ {
+  "item": "C036",
+  "from": "mume:13141187",
+  "exit": "west",
+  "to": "mume:6903274",
+  "fix": "Raise A Sloping Tunnel (6903274) from Pandora (297,-68.5,-102) to -100, a storey over End of the Sloping Tunnel, with item 85's change west of it.",
+  "moves": [
+   {
+    "room": "mume:6903274",
+    "name": "A Sloping Tunnel",
+    "pandora_from": [
+     297.0,
+     -68.5,
+     -102
+    ],
+    "pandora_to": [
+     297.0,
+     -68.5,
+     -100
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "U046",
+  "from": "mume:12701133",
+  "exit": "up",
+  "to": "mume:13316610",
+  "fix": "Raise By the Hole from Pandora (321,-74,-103) to -101, two storeys over The Large Room (-105), so the 30-foot ceiling fits under it, and set it over the room's south side; its north way to A Small, Dark Passage comes up with it.",
+  "moves": [
+   {
+    "room": "mume:13316610",
+    "name": "By the Hole",
+    "pandora_from": [
+     321.0,
+     -74.0,
+     -103
+    ],
+    "pandora_to": [
+     321.0,
+     -74.0,
+     -101
+    ]
+   },
+   {
+    "room": "mume:13185265",
+    "name": "A Small, Dark Passage",
+    "pandora_from": [
+     321.0,
+     -73.0,
+     -103
+    ],
+    "pandora_to": [
+     321.0,
+     -73.0,
+     -101
+    ]
+   }
+  ],
+  "note": "The Large Room is one cell, so \"over its south side\" stays the same cell at Pandora's resolution; A Small, Dark Passage north of it comes up the same storey."
+ },
+ {
+  "item": "C069",
+  "from": "mume:7291666",
+  "exit": "west",
+  "to": "mume:2400749",
+  "fix": "Lower Pool of Lava (7291666, and Pool of Lava 52190 west of the hall) from Pandora (329,-75,-116) to -118, a storey under the Great Hall's platform; nothing drawn moves, since the pool is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C070",
+  "from": "mume:52190",
+  "exit": "east",
+  "to": "mume:2400749",
+  "fix": "Lower Pool of Lava (52190) from Pandora (327,-75,-116) to -118, a storey under the platform, with item 89; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C071",
+  "from": "mume:15120786",
+  "exit": "north",
+  "to": "mume:3494122",
+  "fix": "Lower Pool of Lava (3494122) from Pandora (328,-73,-116) to -118, a storey under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C072",
+  "from": "mume:3494122",
+  "exit": "north",
+  "to": "mume:6049793",
+  "fix": "Same change as item 91: Pool of Lava (3494122) to z -118 under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C073",
+  "from": "mume:5383820",
+  "exit": "south",
+  "to": "mume:13184907",
+  "fix": "Lower Pool of Lava (5383820) from Pandora (330,-73,-116) to -118, a storey under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C074",
+  "from": "mume:14399449",
+  "exit": "south",
+  "to": "mume:5383820",
+  "fix": "Same change as item 93: Pool of Lava (5383820) to z -118; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C078",
+  "from": "mume:16629133",
+  "exit": "east",
+  "to": "mume:12704281",
+  "fix": "Lower Pool of Lava (16629133) from Pandora (333,-72,-116) to -118, a storey under the Hall of Flame's platforms; nothing drawn moves, since Pool of Lava is a deathtrap.",
+  "moves": [],
+  "note": "deathtrap, not drawn"
+ },
+ {
+  "item": "C065",
+  "from": "mume:16739419",
+  "exit": "west",
+  "to": "mume:2105821",
+  "fix": "Lower A Grid in the Shaft from Pandora (336,-93,-113) to -115, a storey under At an Access Door; its way up to Pile of Debris (-111) becomes the long slide and tumble its own text tells of, and the access door with its ways to Collapsed Hall and Intersection of a Duct stays.",
+  "moves": [
+   {
+    "room": "mume:16739419",
+    "name": "A Grid in the Shaft",
+    "pandora_from": [
+     336.0,
+     -93.0,
+     -113
+    ],
+    "pandora_to": [
+     336.0,
+     -93.0,
+     -115
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "C057",
+  "from": "mume:8209770",
+  "exit": "east",
+  "to": "mume:2991500",
+  "fix": "Raise First Hall of Moria from Pandora (338,-79,-98) to -96, a storey over Broad Stair, with the First Hall rooms east of it (15590473 on, toward the East Gate); if the gate's height is held by the land outside, lower Broad Stair half a storey (-99) and raise the First Hall half a storey (-97) instead; Broad Stair's west door to A Great Hall stays.",
+  "moves": [
+   {
+    "room": "mume:2991500",
+    "name": "First Hall of Moria",
+    "pandora_from": [
+     338.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     338.0,
+     -79.0,
+     -96
+    ]
+   },
+   {
+    "room": "mume:15590473",
+    "name": "First Hall of Moria",
+    "pandora_from": [
+     339.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     339.0,
+     -79.0,
+     -96
+    ]
+   },
+   {
+    "room": "mume:4264416",
+    "name": "First Hall of Moria",
+    "pandora_from": [
+     340.0,
+     -79.0,
+     -98
+    ],
+    "pandora_to": [
+     340.0,
+     -79.0,
+     -96
+    ]
+   }
+  ],
+  "note": "The First Hall rooms east: 2991500, 15590473, 4264416; Hall of the Eastern Gate after them is not a First Hall room and stays (the fix's first choice)."
+ },
+ {
+  "item": "C053",
+  "from": "mume:6742099",
+  "exit": "east",
+  "to": "mume:6167114",
+  "fix": "Raise the Watchroom from Pandora (324,-87,-90) to -88, a storey over Southern End; it has no other way, so nothing else moves.",
+  "moves": [
+   {
+    "room": "mume:6167114",
+    "name": "Watchroom",
+    "pandora_from": [
+     324.0,
+     -87.0,
+     -90
+    ],
+    "pandora_to": [
+     324.0,
+     -87.0,
+     -88
+    ]
+   }
+  ],
+  "note": ""
+ },
+ {
+  "item": "U051",
+  "from": "mume:13908993",
+  "exit": "up",
+  "to": "mume:8084637",
+  "fix": "Move Small Plaza a cell north, from Pandora (326,-79,-69) to (326,-78,-69), keeping its 2 storeys over A Dark Road, so the road lies south of it behind the tile; its north way to Azaghal's Way gets shorter, which \"just south of Azaghal's Way\" wants; the road and its ways stay.",
+  "moves": [],
+  "note": "",
+  "check": "Dropped. The cell north of Small Plaza is Azaghal's Way (2744544), the room its north exit leads to, and the cell south of A Dark Road is Dark Road (15054541); a half-cell shift still overlaps. Not reconcilable without moving the road with its neighbours or Azaghal's Way; the row stays a contradiction.",
+  "moves_as_written": [
+   {
+    "room": "mume:8084637",
+    "name": "Small Plaza",
+    "pandora_from": [
+     326.0,
+     -79.0,
+     -69
+    ],
+    "pandora_to": [
+     326.0,
+     -78.0,
+     -69
+    ]
+   }
+  ]
+ },
+ {
+  "item": "U061",
+  "from": "mume:2979603",
+  "exit": "up",
+  "to": "mume:15094774",
+  "fix": "Move Avenue of Balin from Pandora (330,-76,-69) to (329,-74,-69), a cell west of The Old Dome and still 2 storeys up; its east door to the Chamber of Mazarbul and south way to Hall of Lore stretch by about two cells, so check them against the Mazarbul rooms.",
+  "moves": [
+   {
+    "room": "mume:15094774",
+    "name": "Avenue of Balin",
+    "pandora_from": [
+     330.0,
+     -76.0,
+     -69
+    ],
+    "pandora_to": [
+     329.0,
+     -74.0,
+     -69
+    ]
+   }
+  ],
+  "note": ""
+ }
+]

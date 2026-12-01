@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The animation packs the animation lab (tools/animation_lab.gd, ./animlab.sh) offers; docs/current/animation-lab.md.",
+		"kind 'game': clips the game's own library already has (RetargetedBody: UAL1+UAL2, the baked KayKit clips, grips, poses); 'names_from' limits the list to one source's clip names, 'names' to a list.",
+		"kind 'fbx' and 'gltf': baked once by tools/bake_animation_packs.gd from 'source' (under --from, by default keep/animation-packs beside the checkout) onto the library's rig, to assets/animations/<id>/<id>.res; 'rig' names the bone map (kevin: RetargetedBody.KEVIN_BONES, source: SOURCE_BONES, mixamo: MIXAMO_BONES). Any humanoid body then plays them through the usual retarget.",
+		"kind 'own': an animal set on its own rig, kept as it is (the tracks address the skeleton by bone name); offered only with a body whose skeleton has the pack's bones. 'body' is the pack's own body, copied by the bake from 'body_source' beside its clips, which the lab lists among the models (Mesh2Motion's models/ are bare meshes; the skinned body is in the animation file).",
+		"Kevin Iglesias's packs: royalty-free in games, no redistribution of the files (data/asset-provenance.json); the baked libraries stay in the private store."
+	],
+	"packs": [
+		{"id": "game", "title": "Game library (all)", "kind": "game"},
+		{"id": "ual1", "title": "Quaternius UAL1 Pro", "kind": "game", "names_from": "res://assets/animations/quaternius/UAL1.glb"},
+		{"id": "ual2", "title": "Quaternius UAL2 Pro", "kind": "game", "names_from": "res://assets/animations/quaternius/UAL2.glb"},
+		{"id": "kaykit", "title": "KayKit (baked)", "kind": "game", "names_from": "res://assets/animations/kaykit/kaykit_weapon_clips.res"},
+		{"id": "kaykit_bow", "title": "KayKit bow (baked)", "kind": "game", "names_from": "res://assets/animations/kaykit/character-animations-1.1/kaykit_bow_clips.res"},
+		{"id": "grips", "title": "Grips and held poses", "kind": "game", "names_from": "res://assets/animations/grip/two_handed_grip_clips.res", "names": ["Pose_Sit", "Pose_Rest", "Pose_Lie", "Pose_Kneel", "Pose_Ride"]},
+		{"id": "m2m_human_base", "title": "Mesh2Motion human base", "kind": "gltf", "rig": "source", "source": "mesh2motion/app/static/animations/human-base-animations.glb"},
+		{"id": "m2m_human_addon", "title": "Mesh2Motion human addon", "kind": "gltf", "rig": "source", "source": "mesh2motion/app/static/animations/human-addon-animations.glb"},
+		{"id": "m2m_human_mocap", "title": "Mesh2Motion human mocap", "kind": "gltf", "rig": "source", "source": "mesh2motion/app/static/animations/human-mocap-animations.glb"},
+		{"id": "kaykit_animations", "title": "KayKit Character Animations 1.1 (all, CC0)", "kind": "gltf", "rig": "kaykit", "source": "res://assets/animations/kaykit/character-animations-1.1/Rig_Medium"},
+		{"id": "kevin_melee", "title": "Kevin Iglesias Melee (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/melee/Animations"},
+		{"id": "kevin_archer", "title": "Kevin Iglesias Archer (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/archer/Animations"},
+		{"id": "kevin_soldier", "title": "Kevin Iglesias Soldier (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/soldier/Animations"},
+		{"id": "kevin_throwing", "title": "Kevin Iglesias Throwing (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/throwing/Animations"},
+		{"id": "kevin_crafting", "title": "Kevin Iglesias Crafting (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/crafting-a/Animations"},
+		{"id": "kevin_spellcasting", "title": "Kevin Iglesias Spellcasting (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/spellcasting/Animations"},
+		{"id": "kevin_basic", "title": "Kevin Iglesias Basic Motions (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/basic-a/Animations"},
+		{"id": "kevin_dwarf_melee", "title": "Kevin Iglesias Dwarf Melee (free)", "kind": "fbx", "rig": "kevin", "source": "kevin-iglesias/dwarf-melee/Animations"},
+		{"id": "mixamo", "title": "Mixamo (fetched by hand)", "kind": "fbx", "rig": "mixamo", "source": "mixamo"},
+		{"id": "m2m_fox", "title": "Mesh2Motion fox", "kind": "own", "source": "mesh2motion/app/static/animations/fox-animations.glb", "body_source": "mesh2motion/app/static/animations/fox-animations.glb", "body": "res://assets/animations/m2m_fox/Fox_Mesh2Motion.glb"},
+		{"id": "m2m_horse", "title": "Mesh2Motion horse", "kind": "own", "source": "mesh2motion/app/static/animations/horse-animations.glb", "body_source": "mesh2motion/app/static/animations/horse-animations.glb", "body": "res://assets/animations/m2m_horse/Horse_Mesh2Motion.glb"},
+		{"id": "m2m_spider", "title": "Mesh2Motion spider", "kind": "own", "source": "mesh2motion/app/static/animations/spider-animations.glb", "body_source": "mesh2motion/app/static/animations/spider-animations.glb", "body": "res://assets/animations/m2m_spider/Spider_Mesh2Motion.glb"},
+		{"id": "m2m_snake", "title": "Mesh2Motion snake", "kind": "own", "source": "mesh2motion/app/static/animations/snake-animations.glb", "body_source": "mesh2motion/app/static/animations/snake-animations.glb", "body": "res://assets/animations/m2m_snake/Snake_Mesh2Motion.glb"},
+		{"id": "m2m_shark", "title": "Mesh2Motion shark", "kind": "own", "source": "mesh2motion/app/static/animations/shark-animations.glb", "body_source": "mesh2motion/app/static/animations/shark-animations.glb", "body": "res://assets/animations/m2m_shark/Shark_Mesh2Motion.glb"},
+		{"id": "m2m_dragon", "title": "Mesh2Motion dragon", "kind": "own", "source": "mesh2motion/app/static/animations/dragon-animations.glb", "body_source": "mesh2motion/app/static/animations/dragon-animations.glb", "body": "res://assets/animations/m2m_dragon/Dragon_Mesh2Motion.glb"},
+		{"id": "m2m_bird", "title": "Mesh2Motion bird", "kind": "own", "source": "mesh2motion/app/static/animations/bird-animations.glb", "body_source": "mesh2motion/app/static/animations/bird-animations.glb", "body": "res://assets/animations/m2m_bird/Bird_Mesh2Motion.glb"},
+		{"id": "m2m_kaiju", "title": "Mesh2Motion kaiju", "kind": "own", "source": "mesh2motion/app/static/animations/kaiju-animations.glb", "body_source": "mesh2motion/app/static/animations/kaiju-animations.glb", "body": "res://assets/animations/m2m_kaiju/Kaiju_Mesh2Motion.glb"}
+	]
+}

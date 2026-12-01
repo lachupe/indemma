@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large plain metal ring for holding keys, soft silver grey, with a small sturdy hook attached at the top, empty, side view, plain light background.",
+   "category": "container",
+   "colours": [
+    "soft silver grey",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "\"Silver metal\" may describe only the colour, not true silver."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This keyring is fashioned from a shiny silver metal. It consists primarily of a large circle from which to hang keys and has a small but sturdy looking hook attached to the top.",
+    "flags": [
+     "Keys"
+    ],
+    "identify": "container",
+    "key": "keyring",
+    "keywords": [
+     "keyring",
+     "keys"
+    ],
+    "names": [
+     "a keyring"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A large plain ring of silver metal for hanging keys. A small, sturdy hook is fixed at its top for hanging it from a belt. The finish is shiny but toned down.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "048fa4a94305",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large circle from which to hang keys and has a small but sturdy looking hook attached to the top",
+   "shown": "at belt",
+   "size_m": [
+    0.1,
+    0.12,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large silver circle with a small sturdy hook at the top, which suits hanging it at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:keyring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "keyring"
+ }
+}

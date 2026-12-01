@@ -1,0 +1,76 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-platform-16050295",
+ "space": "space:narrow-platform",
+ "bundle_hash": "545a079e1d41",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A tree-dwelling of the Galadhrim in a mallorn by the Golden Forest path. From the path one climbs to a small built platform in the crook of two boughs, watched by elven archers; a rope ladder goes on up into the crown to a large flet of lashed planks with two walls under a green tarp, and from it one climbs south out onto a broad branch, a lofty perch looking east over the Anduin and south along the trail.",
+ "kind": "tree flet",
+ "rooms": [
+  {
+   "key": "mume:247248",
+   "name": "Narrow Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "platform has been built into the crook"
+  },
+  {
+   "key": "mume:3859292",
+   "name": "House of Gold and Silver",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "above which is stretched a green,"
+  },
+  {
+   "key": "mume:2202527",
+   "name": "Overhanging Branch",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this lofty\nperch"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:247248",
+   "exit": "up",
+   "to": "mume:3859292",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a slender rope ladder extends\nup"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a slender rope ladder extends\nup",
+   "Built high above the ground",
+   "deep within an ancient mallorn treetop"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:247248",
+   "exit": "down",
+   "to": "Path through the Golden Forest",
+   "what": "a climb down the mallorn trunk to the forest path"
+  }
+ ],
+ "doubts": [
+  "The flet has a woven tarp over it but only two movable walls, open to the breeze: check whether it should be drawn indoors (roofed) or as an open platform under the tree-crown.",
+  "No room has a sun flag; all three lie in a mallorn crown under leaves, so whether the sky shows over the platform and the branch is taken from the open view, not a flag.",
+  "The height of the rope ladder from the platform to the flet is not given; it climbs into the crown and may be more than a storey.",
+  "The overhanging branch lies south of the flet only by the exit; the text says the tree's bulk is north and west of it, which agrees, but no height step between flet and branch is stated.",
+  "The climb down from the platform to the path is a CLIMB exit of unknown height; the trunk 'plunges deeply' to the forest floor, so the platform itself may stand high above the path."
+ ]
+}

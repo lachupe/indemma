@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed war axe, single crude bearded head of dull black hammered iron with a rough edge, straight dark wooden haft carved with angular scratched runes along its length, worn leather grip wrap, pitted dull surface, side view, laid flat, plain light grey background",
+   "category": "weapon",
+   "colours": [
+    "dull black",
+    "dark iron grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The shaft's material is not stated; the runes are carved into it, so wood is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "cleaving",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.3,
+    "description": "It is a mid-sized axe, made of a black metal alloy. Orkish runes, carved into the shaft, speak of the gory death that awaits the wielder's foes.",
+    "identify": "metal cleaving weapon",
+    "key": "black waraxe",
+    "keywords": [
+     "waraxe",
+     "axe",
+     "black",
+     "clweapon"
+    ],
+    "names": [
+     "a black waraxe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 146
+   },
+   "kit": "axe",
+   "look": "A mid-sized one-handed axe with a single crude bearded head of black metal, hammered and roughly edged. The haft is wrapped near the grip and carved along its length with angular scratched runes. It is hard-used, with a dull, pitted surface.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7807cdbbb23b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a black metal alloy. Orkish runes, carved into the shaft",
+   "shown": "in hand",
+   "size_m": [
+    0.75,
+    0.25,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "Orkish runes carved into the shaft and the black alloy give it a look of its own beyond the stock axe. Orc work in this client's style is crude black iron."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-waraxe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black waraxe"
+ }
+}

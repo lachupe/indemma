@@ -1,0 +1,91 @@
+{
+ "_comment": "Rivendell's roof kit of 2026-11-29 (FEAT.407 'improved roof kit', ADR 0169; picture batch generations/image-batches/2026-11-29-rivendell-roofs-chatgpt.md in indemma-knowledge): five Meshy models the elven lid of a place stating its roofs is built from, piece by piece (MapRoof.LID_KITS). Installed as Meshy returned them: never decimated or remeshed, textures 2048, Meshy's normals kept, no `height` (each is stretched to its cell by the lid).",
+ "kit": "rivendell-roofs-1129",
+ "culture": "elven",
+ "dest": "assets/props/meshy-rivendell-roofs",
+ "piece_prefix": "rv1129_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-rivendell-roofs-2026-11-29",
+  "name": "Meshy AI: Rivendell's roof kit of 2026-11-29 (white tile span, gable end and square; dark wood pavilion span and square)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, meshy-n1 texture; the gable end and the square retextured from their pictures) from pictures made for Indemma's prompts (picture batch 2026-11-29-rivendell-roofs)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-29",
+  "notes": [
+   "Sources in keep/meshy/rivendell-roofs-1129-*; 120 credits spent when they were made (6 x 15 image-to-3D, 3 x 10 retexture), none by the install. The 4k pavilion span (keep/meshy/rivendell-roofs-1129-pavilion-roof-span) and the first white square (roof-square) are kept, not installed: the 6k span and the 8k square replaced them."
+  ]
+ },
+ "items": {
+  "1": {
+   "class": "module",
+   "target": [
+    {
+     "kit": "Rivendell's roof kit (MapRoof.LID_KITS, FEAT.407): the white-tile lid's middle span (slot span)"
+    }
+   ],
+   "name": "Rivendell_Roof_Span",
+   "piece": "roof_span",
+   "what": "a middle span of Rivendell's roof: two white glazed-tile slopes sagging a little to a straight ridge, a carved pale-wood fascia along both eaves, ends cut open to join the next span (ridge along its own X, eaves along Z +-)",
+   "source_file": {"path": "rivendell-roofs-1129-roof-span/model.glb", "name": "model.glb", "md5": "37bf9bf37d4008d209c4fdb5a742afd1", "time": "2026-11-29T14:21:08Z", "bytes": 2983632},
+   "metallic": 0
+  },
+  "2": {
+   "class": "module",
+   "target": [
+    {
+     "kit": "Rivendell's roof kit (MapRoof.LID_KITS, FEAT.407): the white-tile lid's ridge end (slot end), its carved gable facing out"
+    }
+   ],
+   "name": "Rivendell_Roof_Gable_End",
+   "piece": "roof_gable_end",
+   "what": "the end of Rivendell's roof: a white-tile span closed at one end by a carved pale-wood gable (a tree of leaves in relief), barge boards curling up at the eaves and a slender spire at the peak (ridge along its own Z, the gable at +Z)",
+   "source_file": {"path": "rivendell-roofs-1129-roof-gable-end/retexture-meshy-n1.glb", "name": "retexture-meshy-n1.glb", "md5": "98c8a0ce541acbe738325718faea523e", "time": "2026-11-29T14:23:36Z", "bytes": 3295180},
+   "metallic": 0
+  },
+  "3": {
+   "class": "building",
+   "target": [
+    {
+     "kit": "Rivendell's roof kit (MapRoof.LID_KITS, FEAT.407): the white-tile lid over a single cell (slot single)"
+    }
+   ],
+   "name": "Rivendell_Roof_Square",
+   "piece": "roof_square",
+   "what": "Rivendell's roof over one square room: four white-tile slopes rising to a point, pale-wood hip ribs and a carved fascia, a turned spire at the top (the user's 8k redraw; class building for its 6.6k triangles)",
+   "source_file": {"path": "rivendell-roofs-1129-roof-square-8k/retexture-meshy-n1.glb", "name": "retexture-meshy-n1.glb", "md5": "cf6365032462575e947940c70a5126cf", "time": "2026-11-29T14:28:50Z", "bytes": 3684024},
+   "metallic": 0
+  },
+  "4": {
+   "class": "building",
+   "target": [
+    {
+     "kit": "Rivendell's roof kit (MapRoof.LID_KITS, FEAT.407): the dark-wood pavilion lid's span (slots span and end)"
+    }
+   ],
+   "name": "Rivendell_Pavilion_Roof_Span",
+   "piece": "pavilion_roof_span",
+   "what": "a span of a Rivendell pavilion's roof: dark wood shingles on two slopes, a carved pale band along the eaves with a few flowering vines (ridge along its own X; Meshy left it leaning about 7 degrees along the ridge, levelled where it is placed; the 6k redraw, class building)",
+   "source_file": {"path": "rivendell-roofs-1129-pavilion-roof-span-6k/model.glb", "name": "model.glb", "md5": "0c4d3cab7cf1df1e28276883268a2ee5", "time": "2026-11-29T14:25:01Z", "bytes": 3766928},
+   "metallic": 0
+  },
+  "5": {
+   "class": "module",
+   "target": [
+    {
+     "kit": "Rivendell's roof kit (MapRoof.LID_KITS, FEAT.407): the dark-wood pavilion lid over a single cell (slot single)"
+    }
+   ],
+   "name": "Rivendell_Pavilion_Roof_Square",
+   "piece": "pavilion_roof_square",
+   "what": "a Rivendell pavilion's roof over one square room: four dark wood shingle slopes to a point, a pale carved fascia and a pale spire",
+   "source_file": {"path": "rivendell-roofs-1129-pavilion-roof-square/model.glb", "name": "model.glb", "md5": "a7cf9e86f123515d7e72b7c2bb25f20e", "time": "2026-11-29T14:26:22Z", "bytes": 4487072},
+   "metallic": 0
+  }
+ }
+}

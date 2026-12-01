@@ -1,0 +1,140 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long two-handed war hammer: a long straight dark brown wooden shaft topped by a massive square iron hammer head. Two long iron straps run down the shaft from the head. Leather-wrapped grip, plain darkened iron, upright side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "dark brown wood",
+    "brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "damage": "considerable",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "pounding",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 13.0,
+    "description": "The long and heavy shaft of this hammer is topped by a massive head, which is secured and reinforced to the shaft by two strong pieces of metal.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "heavy warhammer",
+    "keywords": [
+     "warhammer",
+     "hammer",
+     "heavy",
+     "tweapon"
+    ],
+    "names": [
+     "a heavy warhammer"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 393
+   },
+   "kit": "hammer",
+   "look": "A long, heavy two-handed shaft topped by a massive block-shaped hammer head. Two strong metal straps (langets) run down from the head to secure and reinforce it on the shaft. It is plain and heavy, with darkened iron and a worn grip.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "28ba4aa099cf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "secured and reinforced to the shaft by two strong pieces of metal",
+   "shown": "in hand",
+   "size_m": [
+    1.5,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "It is a long two-handed hammer with a massive head and two reinforcing straps. The stock hammer kit is closest but too short, so it needs a long-shafted model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:heavy-warhammer",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-heavy-warhammer",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6a69-7348-ad37-11a67713712f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2385552,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Heavy_Warhammer.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-heavy-warhammer",
+   "md5": "63761a6fa5637b7f6faf4d731c134172",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/heavy-warhammer",
+   "model": "nano-banana",
+   "sha256": "978a05acc09307e0467614bedb4c569563e4d03d3563366084c2da5b02bc5786",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: heavy warhammer, a war hammer with a heavy square head on a haft, held in two hands. About 1.2 m long. The long and heavy shaft of this hammer is topped by a massive head, which is secured and reinforced to the shaft by two strong pieces of metal.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: heavy warhammer, a war hammer with a heavy square head on a haft, held in two hands. About 1.2 m long. The long and heavy shaft of this hammer is topped by a massive head, which is secured and reinforced to the shaft by two strong pieces of metal. Only this one weapon in the picture, no scabbard.",
+   "quote": "The long and heavy shaft of this hammer is topped by a massive head, which is secured and reinforced to the shaft by two strong pieces of metal.",
+   "source": "MumeDB item 565, Examine (https://mumedb.org/item/a+heavy+warhammer/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "heavy warhammer"
+ }
+}

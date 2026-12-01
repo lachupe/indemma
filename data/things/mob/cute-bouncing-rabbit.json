@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small wild rabbit, side view, plain background. Short legs, short dark ears, small white tail. Dark grey to brown fur with white underparts. Sitting alert. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "sit_up",
+    "flee"
+   ],
+   "colours": [
+    "dark grey",
+    "earth brown",
+    "white belly",
+    "dark ear tips"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "cute, bouncing rabbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This rabbit has short legs, a rather small tail and short, dark ears. The creature is coloured dark-grey to brown with\nits underparts white. It is about thirteen inches long and weighs about two pounds.",
+     "kind": "multipede",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A cute, bouncing rabbit",
+     "a cute, bouncing rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A rabbit is here eyeing your presence warily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Shire"
+    ]
+   },
+   "look": "A small wild rabbit, about thirteen inches long, with short legs, short dark ears and a small tail. Its coat is dark grey shading to brown, with white underparts. It moves in quick hops and sits up warily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a641ccb3d4e1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark-grey to brown with its underparts white",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws a rat for it today; the description gives the rabbit's size, coat and short dark ears."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cute-bouncing-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cute, bouncing rabbit"
+ }
+}

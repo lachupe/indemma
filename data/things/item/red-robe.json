@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain ankle-length robe laid flat, long loose sleeves, simple round neckline, rough coarse woven cloth in faded brick red, no pattern or trim, frayed loose threads at the hem and cuffs, slightly thinned worn patches, matte fabric, front view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "faded brick red",
+    "dull rust",
+    "greyish red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; wool is a guess from 'rough'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "red robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "red"
+    ],
+    "names": [
+     "a red robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A plain ankle-length robe with long loose sleeves and a simple round neck, cut from rough undyed-looking red cloth with no pattern or trim. The cloth is faded from many washings, with loose threads at the hems and cuffs and thin worn patches at the elbows.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "03da9a3a860e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fabric of the robes is a rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The description gives simple robes of rough, patternless cloth that has been washed often. I took that over the game's 'new' condition. No kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red robe"
+ }
+}

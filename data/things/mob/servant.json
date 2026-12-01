@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. An adult household servant with short brown hair. He wears a plain grey-brown wool tunic, an undyed linen apron, grey trousers and simple leather shoes. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "grey-brown wool",
+    "undyed linen",
+    "dark leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "servant",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Fornost",
+     "the Old East Road"
+    ]
+   },
+   "look": "The villager body, recoloured as a household servant. He wears a plain grey-brown wool tunic, a linen apron and simple shoes, and carries no tools.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f4935fe3ddce",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The game gives no text, so he gets a plain servant's look on the existing villager body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:servant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "servant"
+ }
+}

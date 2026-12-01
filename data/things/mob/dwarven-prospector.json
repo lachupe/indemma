@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky sun-tanned dwarf miner, weathered face, braided brown beard, rust brown hood and rough wool tunic, leather belt with a small lantern hanging from it, iron pick in one hand, iron lantern in the other, dusty boots, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "pick",
+    "lantern"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "sun-browned skin",
+    "rust brown wool",
+    "dark leather",
+    "dull iron",
+    "grey stone dust"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.35,
+   "input": {
+    "key": "dwarven prospector",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "The long years spent searching for ore in the mountains have given great endurance to this stocky, sun-tanned dwarf.",
+     "gear": [
+      "a pick (wielded)",
+      "a lit lantern (held)",
+      "a plain leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "a dwarven prospector"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A stocky, sun-tanned dwarf toughened by long years in the mountains. He wears rough travelling clothes and a hood, with a plain leather belt holding a spare lantern. He holds a pick in one hand and a lit lantern in the other.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d138e2ddc93a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0056",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this stocky, sun-tanned dwarf",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text and gear give a sun-tanned prospector with a pick and lantern and no armour. That is a different dwarf from the warrior model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-prospector",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven prospector"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A plain older townsman in a long undyed wool coat and a dark grey cap, holding a brass lantern in one hand and a long wooden pole in the other, full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "lantern",
+    "lamplighter's pole"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "dull brown",
+    "dark grey",
+    "dull brass"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "His age and the pole are guesses."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "tundur the lamplighter",
+    "names": [
+     "Tundur the lamplighter"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "Tundur the lamplighter is walking around here with a lantern in his hand."
+    ]
+   },
+   "look": "A plain townsman in a long wool coat and cap, carrying a lit lantern in one hand and a pole for lamps. Use a civilian body without the hunter's bow, giving him the lantern instead.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5ae4d49e2028",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "walking around here with a lantern in his hand",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says he walks with a lantern in his hand, which the Hunter model does not show. The variant adds the lantern and drops the hunting gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tundur-the-lamplighter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tundur the lamplighter"
+ }
+}

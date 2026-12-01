@@ -1,0 +1,289 @@
+{
+	"_comment": "The Blue Mountains crafts quarter's Tier 1 models (FEAT.285 curator pass; the user, 2026-11-30: \"Tier 1 now, ~150\"): the things the rooms' words name that nothing drew. Pictures by the user in ChatGPT from indemma-knowledge generations/image-batches/2026-11-29-bm-crafts-chatgpt.md and 2026-11-30-bm-halls-2-chatgpt.md (the loom and the spinning wheel redrawn with thick parts), image-to-3D with Meshy meshy-t2.5 and meshy-n1 at 3,000 triangles (the furnace 6,000). Wired by hand: kinds and looks in data/props/rules.json, hand lines in data/overlays/readings.json.",
+	"kit": "bm-crafts",
+	"culture": "dwarven",
+	"dest": "assets/props/meshy-bm-crafts",
+	"piece_prefix": "bmc_",
+	"texture": 1024,
+	"class": "prop",
+	"provenance": {
+		"id": "meshy-bm-crafts-2026-11-30",
+		"name": "Meshy AI: the Blue Mountains crafts quarter's props (loom, spinning wheel, wool bales, potter's wheel, toy shelf, bloomery furnace, smelting pot, tanning vat, hide frame, pottery kiln)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by the user in ChatGPT from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-30",
+		"notes": [
+			"150 credits: ten image-to-3D jobs at 15 (keep/meshy/bm-prop-<name>); reviewed off screen (quarter, front, back, top) against the pictures, all good; nothing rejected."
+		]
+	},
+	"assign": {},
+	"items": {
+		"1": {
+			"name": "Dwarven_Loom",
+			"piece": "loom",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a dwarven upright floor loom of dark oak with a band of striped cloth (4 Weavers)",
+			"source_file": {
+				"path": "bm-prop-loom-chunky/model.glb",
+				"name": "model.glb",
+				"md5": "c0559a981f2300137c58b6646dd3f2ed",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3934688
+			}
+		},
+		"2": {
+			"name": "Dwarven_Spinning_Wheel",
+			"piece": "spinning_wheel",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a dwarven spinning wheel with a solid wheel and a distaff of raw wool on a stone bench (3 Wool-Workers)",
+			"source_file": {
+				"path": "bm-prop-spinning-wheel-solid/model.glb",
+				"name": "model.glb",
+				"md5": "9ef38a9c38ed13a8b4b508655c09d5d6",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3379060
+			}
+		},
+		"3": {
+			"name": "Wool_Bales",
+			"piece": "wool_bales",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "three bales of raw wool bound in sacking (3 Wool-Workers)",
+			"source_file": {
+				"path": "bm-prop-wool-bales/model.glb",
+				"name": "model.glb",
+				"md5": "ebebdbdac9f17c5725c3b368e4483407",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3208900
+			}
+		},
+		"4": {
+			"name": "Dwarven_Potters_Wheel",
+			"piece": "potters_wheel",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a dwarven potter's kick wheel with a stone flywheel (2 Craftsmen's Shop)",
+			"source_file": {
+				"path": "bm-prop-potters-wheel/model.glb",
+				"name": "model.glb",
+				"md5": "77f25fd8800f9d12d72fa471f98c2e6a",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3776980
+			}
+		},
+		"5": {
+			"name": "Dwarven_Toy_Shelf",
+			"piece": "toy_shelf",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a shelf of dwarven children's toys: soldiers, wooden animals, dolls, a hobbyhorse (13 Toymakers' Workshop)",
+			"source_file": {
+				"path": "bm-prop-toy-shelf/model.glb",
+				"name": "model.glb",
+				"md5": "7c8a7c77179ae44e28c7a06ef327c545",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 4415432
+			}
+		},
+		"6": {
+			"name": "Dwarven_Bloomery_Furnace",
+			"piece": "bloomery_furnace",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a round stone bloomery furnace with two bellows, coal and ore (53 Ironworks)",
+			"source_file": {
+				"path": "bm-prop-bloomery-furnace/model.glb",
+				"name": "model.glb",
+				"md5": "f6cef4167c9bcdc8bbaf33b83de1c1d9",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3938684
+			},
+			"class": "building"
+		},
+		"7": {
+			"name": "Dwarven_Smelting_Pot",
+			"piece": "smelting_pot",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a great iron smelting pot over a coal hearth of granite (0 Vig's Shop)",
+			"source_file": {
+				"path": "bm-prop-smelting-pot/model.glb",
+				"name": "model.glb",
+				"md5": "9dd74d9b627e6cc51c5e1f973c76c034",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3759992
+			}
+		},
+		"8": {
+			"name": "Dwarven_Tanning_Vat",
+			"piece": "tanning_vat",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a granite tanning vat with hides soaking (6 Leatherworkers)",
+			"source_file": {
+				"path": "bm-prop-tanning-vat/model.glb",
+				"name": "model.glb",
+				"md5": "4a31a2a4c71a2a55146b157189f29d39",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3226100
+			}
+		},
+		"9": {
+			"name": "Dwarven_Hide_Frame",
+			"piece": "hide_frame",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a dwarven hide-stretching frame of dark oak (6 Leatherworkers)",
+			"source_file": {
+				"path": "bm-prop-hide-frame/model.glb",
+				"name": "model.glb",
+				"md5": "20211aa72e5117227c3c30d3b490fdb8",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 4103740
+			}
+		},
+		"10": {
+			"name": "Dwarven_Pottery_Kiln",
+			"piece": "pottery_kiln",
+			"target": [
+				{
+					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
+					"rooms": [
+						"0",
+						"2",
+						"3",
+						"4",
+						"6",
+						"13",
+						"53"
+					]
+				}
+			],
+			"what": "a domed dwarven pottery kiln of firebrick and granite (2 Craftsmen's Shop)",
+			"source_file": {
+				"path": "bm-prop-pottery-kiln/model.glb",
+				"name": "model.glb",
+				"md5": "71f0be303a0366039446b764e998b77f",
+				"time": "2026-11-30T00:30:00Z",
+				"bytes": 3669144
+			}
+		}
+	}
+}

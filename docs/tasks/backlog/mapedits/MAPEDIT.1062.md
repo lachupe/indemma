@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.1062"
+kind: "mapedit"
+status: "done"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "3a0ab8967cacdaa8fdcbaabb8504b5a8"
+requested_at: "2026-11-19T00:35:45Z"
+---
+
+# MAPEDIT.1062 — west is not covered anyhow. there is just this ancienttrees exit and the rest is open
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "106078",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "106078"
+  },
+  "created_at": "2026-11-19T00:35:45Z",
+  "description": "west is not covered anyhow. there is just this ancienttrees exit and the rest is open",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "3a0ab8967cacdaa8fdcbaabb8504b5a8",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          534.75,
+          -83
+        ],
+        "frame": "",
+        "size": [
+          0.5,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          535,
+          -83,
+          2.0142662525177
+        ]
+      },
+      "key": "mume:10407991",
+      "map_id": "106078",
+      "mmapper_cell": [
+        535,
+        -83,
+        0
+      ],
+      "name": "Primeval Forest"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-19T00:35:50.581Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Not done: Primeval Forest 106078's west side holds its hidden door to Dreary Woods 123119 (the ancient trees), so tools/side_kinds.py takes no hand line there (a line covers closed sides only).
+
+Left 2026-11-19: needs code: the rest of a side that has a door is drawn open; it should be closed with the side's kind beside the doorway. That is the open-sides track, FIX.375. Visual acceptance: pending.

@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "A thin starving cow, side view, gaunt body with hollow flanks and visible hip bones and ribs, head hanging low, dull dusty red-brown and off-white patched hide, thin legs, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "graze"
+   ],
+   "colours": [
+    "dull red-brown",
+    "dusty off-white",
+    "grey-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "starving cow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This cow looks malnourished and very weak. Unless she eats a substantial amount of grass or hay soon, she will die of\nstarvation.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "female"
+    },
+    "names": [
+     "A starving cow",
+     "a starving cow"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Cow.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "The starving cow stands here looking for a patch of grass."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "Use the pack cow, made thinner with hollow flanks and jutting hip bones, a lowered head and a dull, dusty hide. She stands weak, searching for grass.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b4a72ce0f4b8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This cow looks malnourished and very weak.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls her malnourished and very weak. The pack cow fits once it is slimmed down and dulled."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:starving-cow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "starving cow"
+ }
+}

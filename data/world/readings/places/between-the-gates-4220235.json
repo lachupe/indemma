@@ -1,0 +1,414 @@
+{
+ "prompt": "pr-1",
+ "place": "between-the-gates-4220235",
+ "space": "space:between-the-gates",
+ "bundle_hash": "6b27f59912b6",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "Wulfston, the Dunlending camp on a low flat hill: behind double gates in the earthworks lie muddy tracks between tents, an inn, shops, barracks, fighting pits and the chieftain's great open-air tent. A rope ladder climbs twenty feet from the earthworks to a watch platform, and a hidden trapdoor under the chieftain's tent leads by a ladder into a limestone cavern covered in chalk writing, with a laboratory and store rooms.",
+ "kind": "fort",
+ "rooms": [
+  {
+   "key": "mume:12233653",
+   "name": "Between the Gates",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the area between the two gates"
+  },
+  {
+   "key": "mume:8253911",
+   "name": "Trail before the Gates",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "these streets are bustling with merchants"
+  },
+  {
+   "key": "mume:7951491",
+   "name": "Winding Track through the Canvas-Roofed Buildings",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a sprawling expanse of wooden buildings"
+  },
+  {
+   "key": "mume:15924092",
+   "name": "Training Ground",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a large field of trampled earth"
+  },
+  {
+   "key": "mume:5949803",
+   "name": "Trail through an Ancient Monument",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is a trail, leading west"
+  },
+  {
+   "key": "mume:15335682",
+   "name": "Small Trail by the Fortress Walls",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the track bends westward here"
+  },
+  {
+   "key": "mume:15953850",
+   "name": "Below the Watchtower",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "You are underneath a watchtower"
+  },
+  {
+   "key": "mume:8248679",
+   "name": "The Toad and Whistle Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "roofed with thatch over low wooden beams"
+  },
+  {
+   "key": "mume:3704111",
+   "name": "Rough Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this long flat tent"
+  },
+  {
+   "key": "mume:11118874",
+   "name": "Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a hanging cow-hide roof"
+  },
+  {
+   "key": "mume:15935120",
+   "name": "Grocer's Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This large tent is one of"
+  },
+  {
+   "key": "mume:2575665",
+   "name": "Remnants of Paving",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the paving gives way to a large square"
+  },
+  {
+   "key": "mume:12302507",
+   "name": "Path along the Earthworks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the track here follows the side"
+  },
+  {
+   "key": "mume:16159990",
+   "name": "An Unstable Watchtower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "a flat wooden top, with waist-high handrails"
+  },
+  {
+   "key": "mume:14591588",
+   "name": "The Fighting Pits",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A circular depression creates a natural arena"
+  },
+  {
+   "key": "mume:3343384",
+   "name": "The Metalworks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "contained in a spacious room"
+  },
+  {
+   "key": "mume:6969112",
+   "name": "A Large Open-Air Tent",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:14592768",
+   "name": "Tailor's Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "one long tented room"
+  },
+  {
+   "key": "mume:13406763",
+   "name": "Back Alleys",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "More a muddy trail than anything else"
+  },
+  {
+   "key": "mume:681040",
+   "name": "Open Square",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Covered in small stones"
+  },
+  {
+   "key": "mume:13955771",
+   "name": "A Wooden Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This wooden platform slightly overhangs"
+  },
+  {
+   "key": "fp:ce69f00c6728",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a trapdoor in the ceiling"
+  },
+  {
+   "key": "mume:9934948",
+   "name": "Small Pub",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the interior of this pub"
+  },
+  {
+   "key": "mume:10036138",
+   "name": "Track through the Tents",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Tents lie to both sides of the track"
+  },
+  {
+   "key": "fp:07ddeb86b368",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "naturally formed with many stalagmites"
+  },
+  {
+   "key": "fp:c86b2b3ca061",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a tall vaulted ceiling"
+  },
+  {
+   "key": "fp:ea3298f7b746",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "numerous large formations of limestone"
+  },
+  {
+   "key": "fp:0a11e5bbb989",
+   "name": "Underground Laboratory",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "formed naturally with the rest of the cavern"
+  },
+  {
+   "key": "fp:827c546ec473",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This corner of the cavern"
+  },
+  {
+   "key": "fp:9b36a46ca184",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "small stalagmites and stalactites"
+  },
+  {
+   "key": "fp:23b4e9a65420",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a smaller part of the cavern"
+  },
+  {
+   "key": "fp:e9ea2400a872",
+   "name": "Sleeping Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this part of the cavern somewhat homely"
+  },
+  {
+   "key": "fp:fee49a939dcf",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This cavern is a little more than a tunnel"
+  },
+  {
+   "key": "fp:becb7b23aa46",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "broken pieces of limestone"
+  },
+  {
+   "key": "fp:2fdfd02a61be",
+   "name": "Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This area of the cavern splits"
+  },
+  {
+   "key": "fp:2c17ef714ccc",
+   "name": "Potion Storage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern walls lack any writing"
+  },
+  {
+   "key": "fp:05497b766467",
+   "name": "Botched Experiments",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Cavern"
+  },
+  {
+   "key": "fp:976efdb51882",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "secreted away by a convienent cave-in"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15953850",
+   "exit": "up",
+   "to": "mume:16159990",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a twenty foot rope ladder"
+  },
+  {
+   "from": "fp:ce69f00c6728",
+   "exit": "up",
+   "to": "mume:6969112",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leading to a trapdoor in the ceiling"
+  },
+  {
+   "from": "mume:7951491",
+   "exit": "east",
+   "to": "mume:15953850",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "East leads up the earthworks"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You are underneath a watchtower",
+   "a twenty foot rope ladder",
+   "A rickety ladder lies off in the northwest corner"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12233653",
+   "exit": "east",
+   "to": "Before the Gates",
+   "what": "the main outside gates of long wooden poles, in a gap in the earthworks"
+  }
+ ],
+ "doubts": [
+  "A Large Open-Air Tent is flagged SUNDEATH though a 'vast sagging tent overhead' covers the square: the flag binds, so it is written under the sky; a canopy over open ground is what the text describes.",
+  "An Unstable Watchtower has no sun flag: a flat wooden platform with handrails twenty feet up, read as open (outdoor_level). It stands OVER the room below it ('You are underneath a watchtower'), as the client draws it.",
+  "Below the Watchtower is on the earthworks ('East leads up the earthworks'), written one level over the tracks with a way along the ground east from the Winding Track; how high the earthworks are is not said ('of some height').",
+  "The Fighting Pits are a 'circular depression', a natural arena seen from its rim: written level, not a pit.",
+  "Rough Barracks has no sun flag; a long tent, so under a roof. The Toad and Whistle Inn is drawn five cells west of its door on MMapper's sheet.",
+  "The cavern under the tent is natural limestone by its own words; the Storage Room and Botched Experiments say nothing of their walls."
+ ]
+}

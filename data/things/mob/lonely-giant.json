@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "giant",
+   "basis": "implied",
+   "brief": "A huge old giant man standing in A-pose, full body, plain background. Massive limbs, a craggy weathered sad face, a long tangled grey-brown beard and hair. Crude stitched hide tunic, coarse undyed wool wrap, a rope belt, bare feet. Low-poly, muted colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sit",
+    "sing",
+    "attack_smash"
+   ],
+   "colours": [
+    "grey-brown",
+    "hide brown",
+    "undyed wool",
+    "stone grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "His height is a guess; nothing gives his size."
+   ],
+   "fit": "new",
+   "height_m": 5.0,
+   "input": {
+    "key": "lonely giant",
+    "names": [
+     "The lonely giant"
+    ],
+    "now": {
+     "archetype": "giant",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "giant",
+    "room": [
+     "The lonely giant sits on a stone and sings a mournful lay."
+    ]
+   },
+   "look": "A huge, rough-hewn hill giant with a long tangled grey-brown beard and a weathered, sorrowful face. He wears crude hides and coarse wool, and is barefoot. He sits hunched on a stone, singing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7225da3cc815",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The lonely giant sits on a stone and sings a mournful lay",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A giant singing a mournful lay calls for a huge, sorrowful figure, which the thug body cannot show. He needs a new model with a sitting clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lonely-giant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lonely giant"
+ }
+}

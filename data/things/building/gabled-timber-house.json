@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:gabled-timber-house",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 6133524,
+   "file": "Meshy_AI_Gabled_Timber_House_1011061439_texture.glb",
+   "job": "storage/meshy/community-1011-gabled-timber-house",
+   "md5": "22e49791e89d25e682d1b1389a02c950",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A tall narrow gabled timber house: meant for the house looks (EntranceModels \"cottage\"). 41,065 triangles: waits for a Meshy remesh (5 credits, the user's yes). Replaced by its Meshy remesh (2026-10-16)."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 8040268,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Gabled_Timber_House.glb",
+    "pack": "meshy-community-entrances-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-gabled-timber-house",
+   "md5": "54bc51879f15a96a49fe3cf304238f25",
+   "task": "01a1452f-c33f-76ed-b468-2c0be3c0a4bf",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The remesh in place of the download: one of the house looks (EntranceModels \"cottage\"), 16,191 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

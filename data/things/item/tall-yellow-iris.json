@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single cut yellow iris flower lying flat, side view, plain background. A green stem about 30 cm long, cut at the end, topped by one large symmetrical iris head of golden-yellow petals, three upright and three drooping. Soft muted colours. Low-poly.",
+   "category": "other",
+   "colours": [
+    "golden yellow",
+    "muted green"
+   ],
+   "condition": "new",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The remaining stem of this flower is about a foot long, much shorter than the orginal length indicated by the size of the sparkling yellow head. The flower is beautifully balanced, symmetrically displaying its golden petals.",
+    "identify": "plant",
+    "key": "tall yellow iris",
+    "keywords": [
+     "iris",
+     "tall",
+     "yellow",
+     "flower"
+    ],
+    "names": [
+     "a tall yellow iris"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A cut iris flower on a foot-long stem. A single large symmetrical head of golden-yellow petals has three upright and three drooping falls. The stem is cut cleanly at its base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "796010c5d5e3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The remaining stem of this flower is about a foot long",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a foot-long cut stem and a large, balanced golden flower head. It is a pack herb that needs only an inventory model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tall-yellow-iris",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tall yellow iris"
+ }
+}

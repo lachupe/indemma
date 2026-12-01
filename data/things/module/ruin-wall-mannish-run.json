@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of ruined old Mannish stone wall, 4 m long, 4.15 m tall and 1 m thick, the ends and bottom cut flat. Mannish old stonework: rough-dressed grey limestone blocks in even courses with pale mortar and a slight batter at the foot, as the town wall of Eriador and Arnor, the face weathered and stained, the whole wall still standing at full height at both ends, but the top edge broken and uneven in between, dropping in a ragged step to about 3 m in the middle, two or three blocks pushed out of the face, a few fallen blocks lying at the foot, ivy and creeping vines hanging from the broken edge, grass tufts in the joints. No roof, no door, no window, no parapet, no ornament. One plain wall, one face seen, the back flat. The wall is a module of a kit: both ends cut straight and square, the same thickness and the same profile at both ends so runs butt end to end, the back a flat plane; it stands on one flat base 1 m deep. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "ruined walls of Mannish and Dunlending stone places where the readings say ruined or razed (785 ruined and 25 razed rooms in the step 1 census; the words call 2,855 rooms ruined): 117222 Abandoned Farm, 13903 Ruined Farmhouse, 9016 Ruins of an Old Farm; the run that replaces the kit's whole `wall` in a ruined room",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 8000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the Mannish wall kit (assets/wallkits/mannish/wall.glb, fitted to the box x -2..2, y 0..4.15, z -1..0: 4 m long, 4.15 m high, 1 m deep). It is the plain run: standing wall, not a heap. Checked 2026-11-19: urgent-ruin-wall-run-mannish is only 2.5 m high and 1.2 m thick, a free-standing stub; nothing room-high is ruined."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-wall-mannish-run",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-001-ruin-wall-mannish-run",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f345-3cfb-7563-9474-068ebb34c33a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3721696,
+   "file": "fitted.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Ruin_Wall_Mannish_Run.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-001-ruin-wall-mannish-run",
+   "md5": "23d520ebf32f4aaea65e01d82ccd0b43",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: ragged dip, ivy, standing ends; 8,235 triangles (cap 8,000); fitted to the Mannish wall box 4 x 4.15 x 1 (stretch across/up 1.25)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/001-ruin-wall-mannish-run",
+   "sha256": "a962315c319a9a2817ccc5296af784bab9dcb951cf8a41bf3223649db523033c",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

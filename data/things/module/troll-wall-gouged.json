@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, no letters, no labels, no runes, no inscription, with empty space all round it. Seen straight from the front at a slight three-quarter angle: a flat rectangular wall panel exactly 4 m wide and 4.15 m tall and 0.5 m deep (proportion width to height about 1:1.04), flat back, flat bottom, straight vertical ends that butt against the next panel, nothing sticking out past its ends or back. Face of dark granite, huge rough-hewn grey stone, crude, cracked and scarred, covered with long white scrape marks and deep gouges from pick axes, in ragged diagonal runs, bare pale stone showing in each gouge; an overall flat front plane, no carving. Crude work of trolls. No figures, no glow, no ivy, no trees, no landscape round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Troll",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "ChatGPT picture (the user, by hand, batch kits-study2 2026-11-12); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-12",
+   "why": "new pieces of the culture kits (kits study 2, section E)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:troll-wall-gouged",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-011-troll-wall-gouged",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cc28-7b05-76f3-80a9-b747cf7c21d1",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part1-sheet.png)",
+   "bytes": 2422352,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/wallkits/troll/wall-gouged.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-011-troll-wall-gouged",
+   "md5": "1896c564c248f9d315a89f2385d09a23",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "kits-study2",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/troll-wall-gouged",
+   "sha256": "68d7fc8b6705560492592184b522994d01a9e2dcb20af16a98612ed315571ddb",
+   "when": "2026-11-11"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

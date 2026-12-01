@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small heap of shelled dry brown beans, side view, plain background. Smooth oval beans in brown and dark tan.",
+   "category": "other",
+   "colours": [
+    "brown",
+    "dark tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "No container is named, so the beans are shown as a loose heap."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "These brown beans have been removed from their hulls and seem to be ready for cooking. Boiled in a dish aside with some cheese and vegetables they could form a good meal.",
+    "identify": "food",
+    "key": "beans",
+    "keywords": [
+     "beans",
+     "vegetable"
+    ],
+    "names": [
+     "some beans"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A small heap of shelled brown beans.",
+   "material": [
+    "beans"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e11eab4b819",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These brown beans have been removed from their hulls",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes shelled brown beans ready for cooking. It is an inventory item only."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beans",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beans"
+ }
+}

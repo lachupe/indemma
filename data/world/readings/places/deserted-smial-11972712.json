@@ -1,0 +1,121 @@
+{
+ "prompt": "pr-1",
+ "place": "deserted-smial-11972712",
+ "space": "space:deserted-smial",
+ "bundle_hash": "f7365d23e1ed",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An ancient, deserted smial in the wooded hills, entered by a door from the forest to the north; its one room is strewn with broken furniture and soil, and footprints lead to a hidden hatch. Below it a rickety ladder goes down to a cold, damp cellar, from which a storage room of pipe-weed lies west and a secret door south opens on the smugglers' hideout, dining hall, kitchen, sleeping room and their boss's quarters, all on one level under the smial.",
+ "kind": "smial",
+ "rooms": [
+  {
+   "key": "mume:7055141",
+   "name": "Deserted Smial",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "standing in an ancient smial"
+  },
+  {
+   "key": "mume:11054264",
+   "name": "Cavern below the Deserted Smial",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This is a cold, damp cellar."
+  },
+  {
+   "key": "mume:16713626",
+   "name": "Pipeweed Smugglers' Hideout",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "compared with the deserted room above"
+  },
+  {
+   "key": "mume:7824307",
+   "name": "Pipeweed Storage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Cavern below the Deserted Smial"
+  },
+  {
+   "key": "mume:6180723",
+   "name": "Pipeweed Smugglers' Dining Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Pipeweed Smugglers' Hideout"
+  },
+  {
+   "key": "mume:8106543",
+   "name": "Kitchen and Supplies Store",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A small hole in the ceiling"
+  },
+  {
+   "key": "mume:9774273",
+   "name": "Room of the Smugglers' Boss",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Pipeweed Smugglers' Dining Hall"
+  },
+  {
+   "key": "mume:8708490",
+   "name": "Sleeping Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Pipeweed Smugglers' Dining Hall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11054264",
+   "exit": "up",
+   "to": "mume:7055141",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "An old, rickety ladder leads up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "An old, rickety ladder leads up",
+   "Cavern below the Deserted Smial",
+   "compared with the deserted room above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7055141",
+   "exit": "north",
+   "to": "Forest in the Hills",
+   "what": "the smial's door onto the wooded hillside"
+  }
+ ],
+ "doubts": [
+  "The Deserted Smial has no sun flag and terrain INDOORS; as a hobbit-hole dug into the hills I wrote it under_rock and hewn, but it could be drawn as indoors under a built roof if the client draws smials as houses.",
+  "The cellar and the smugglers' rooms are written hewn, dug into the earth under the smial; the text names no material (rug, beds, a grate and doors only), so built walls are equally possible, and the drawing should keep all seven lower rooms under the smial and the hill.",
+  "The cellar's name calls it a Cavern while its text says cellar; check whether it should look like a rough natural cave rather than a dug cellar.",
+  "The kitchen's smoke hole in the ceiling implies a flue up to the surface over the hideout; the drawing may want a small chimney or vent in the ground above it.",
+  "Pipeweed Storage, the dining hall, the boss's room and the sleeping room say nothing of what is overhead; their under_rock setting rests only on NO_SUNDEATH and on lying beside the cellar on the same level."
+ ]
+}

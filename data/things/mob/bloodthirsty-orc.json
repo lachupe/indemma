@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Squat crooked orc with swart grey skin, yellow fangs, crude black iron helm and plates over patched dark leather, notched curved sword. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-green skin",
+    "black iron",
+    "dark leather",
+    "rust brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "key": "bloodthirsty orc",
+    "names": [
+     "A bloodthirsty orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A bloodthirsty orc stands here, hell-bent on battle."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Dunland"
+    ]
+   },
+   "look": "A squat, swart, crooked orc in crude black iron and patched leather, with yellow fangs and a notched scimitar. He stands hunched forward and ready for battle.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0c987d86ea2c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hell-bent on battle",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a plain orc with nothing special in its text, and the existing orc warrior model, matched by name, fits it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bloodthirsty-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bloodthirsty orc"
+ }
+}

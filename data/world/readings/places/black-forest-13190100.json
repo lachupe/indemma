@@ -1,0 +1,314 @@
+{
+ "prompt": "pr-1",
+ "place": "black-forest-13190100",
+ "space": "space:black-forest",
+ "bundle_hash": "a2d9925d8f40",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A cursed Black Forest of dark groves, a forgotten path and an abandoned graveyard on level ground, with Nagrorh's lair beneath it: a hidden crypt under the graveyard leads to a domed arcane chamber, a temple, a study and a vaulted dead garden. One-way doors drive the walker on through a dripping moss cave to a hidden cascade, a leap into an underground river, a steep slide and a deep pit whose carved stair climbs to the Ancient Woods; a separate muddy cavern off the groves has a hole down to the same river and its waterfall.",
+ "kind": "forest crypt",
+ "rooms": [
+  {
+   "key": "mume:15830725",
+   "name": "A Humid Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cavern is all dark"
+  },
+  {
+   "key": "mume:16083613",
+   "name": "An Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "In the ceiling, you notice a narrow hole"
+  },
+  {
+   "key": "mume:8724437",
+   "name": "A Waterfall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "You are inside a cavern"
+  },
+  {
+   "key": "mume:2366913",
+   "name": "A Forgotten Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trees surrounding you are more"
+  },
+  {
+   "key": "mume:2076117",
+   "name": "The Abandoned Graveyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Grey tombs rise from the"
+  },
+  {
+   "key": "mume:11509440",
+   "name": "Black Forest",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cannot tell whether it is day or night"
+  },
+  {
+   "key": "mume:11229566",
+   "name": "In the Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The air down here has a heavy stench"
+  },
+  {
+   "key": "mume:11077419",
+   "name": "Black Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "echoed again and again by the trees"
+  },
+  {
+   "key": "mume:5419712",
+   "name": "Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:In the Crypt"
+  },
+  {
+   "key": "mume:12097997",
+   "name": "Black Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:FOREST"
+  },
+  {
+   "key": "mume:6056522",
+   "name": "The Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling is a huge dome"
+  },
+  {
+   "key": "mume:16478375",
+   "name": "Murky Waters",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walk near the edges of the small bodies"
+  },
+  {
+   "key": "mume:15709679",
+   "name": "The Underground Garden",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Big pillars hold up a huge"
+  },
+  {
+   "key": "fp:f1a8f4888977",
+   "name": "The Arcane Study",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:The Chamber"
+  },
+  {
+   "key": "mume:13266459",
+   "name": "A Dark Temple",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:3710105",
+   "name": "Ancient Woods",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dense growth of huge, tall and dark trees"
+  },
+  {
+   "key": "mume:2946139",
+   "name": "Dark Grove",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "you can see grassy plains that seem"
+  },
+  {
+   "key": "mume:14135392",
+   "name": "The Humid Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "From the ceiling, a constant flow of"
+  },
+  {
+   "key": "fp:5393661e8997",
+   "name": "The Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "There is a hole in the roof"
+  },
+  {
+   "key": "mume:11007289",
+   "name": "The Hidden Cascade",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "comes from a wide opening in the ceiling"
+  },
+  {
+   "key": "mume:10709274",
+   "name": "In the Underground River",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a dark pool where the waterfall ends"
+  },
+  {
+   "key": "mume:14297704",
+   "name": "Slippery Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "a slide so steep that is almost a"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16083613",
+   "exit": "up",
+   "to": "mume:15830725",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "In the ceiling, you notice a narrow hole"
+  },
+  {
+   "from": "mume:11229566",
+   "exit": "up",
+   "to": "mume:2076117",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "impressive grave in the middle of the yard"
+  },
+  {
+   "from": "mume:11007289",
+   "exit": "down",
+   "to": "mume:10709274",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "falling vertically into a"
+  },
+  {
+   "from": "mume:14297704",
+   "exit": "up",
+   "to": "mume:10709274",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "the hole over you disappears beyond a curve"
+  },
+  {
+   "from": "fp:5393661e8997",
+   "exit": "up",
+   "to": "mume:3710105",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "the bottom of a deep pit"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "impressive grave in the middle of the yard",
+   "In the ceiling, you notice a narrow hole",
+   "falling vertically into a",
+   "the bottom of a deep pit"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15830725",
+   "exit": "north",
+   "to": "A Dark Grove",
+   "what": "from a pitch-dark grove into a muddy cavern"
+  },
+  {
+   "room": "mume:15830725",
+   "exit": "west",
+   "to": "Dark Grove",
+   "what": "from a lightless grove into the cavern"
+  },
+  {
+   "room": "mume:2366913",
+   "exit": "north",
+   "to": "A Dark Grove",
+   "what": "a hidden way through fungi into a cursed grove"
+  },
+  {
+   "room": "mume:2946139",
+   "exit": "west",
+   "to": "Dense Vegetation",
+   "what": "a hidden way through branches into dense vegetation"
+  }
+ ],
+ "doubts": [
+  "Black Forest (mume:11509440) is NO_SUNDEATH and LIT while the other forest rooms carry no sun flag; it is written ravine as a sunless wood under a closed canopy and should be drawn with a dense canopy, not rock.",
+  "No text gives the depth of the Humid Cavern's hole to An Underground River; the river is put two levels down only because In the Underground River, below the Hidden Cascade's fall from the crypt level, flows east into it.",
+  "Slippery Passage reads as a one-way slide that is almost a free fall, yet the map has an exit up back to In the Underground River; check in the game whether up works, and if not make that way a fall from the top.",
+  "Dark Chamber and A Dark Temple say nothing of their walls; they are written hewn only from the crypt and chamber round them.",
+  "In the Crypt is a cellar under the graveyard's impressive grave; the drawing should keep it under the graveyard rather than off to its east as the mm sheet places it.",
+  "The Arcane Study has terrain INDOORS but opens only off the underground Chamber; it is drawn under_rock, carved walls.",
+  "Murky Waters is SHALLOW, but the walker walks at the edges of small pools; draw it as marshy ground with pools rather than open water.",
+  "Black Forest (mume:12097997) repeats In the Crypt's text almost word for word (heavy air, stench, the light you are holding) and says nothing of trees; check whether it was meant to be another crypt room.",
+  "A Waterfall's water coming down from darkness above may be the Hidden Cascade's fall; a second look should check whether the two should be drawn on one line."
+ ]
+}

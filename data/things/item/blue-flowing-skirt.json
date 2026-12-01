@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long flowing blue linen skirt reaching the ankles, loose soft folds, simple stitched decorative border along the hem, plain waistband, hanging upright, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "muted blue",
+    "pale blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "blue flowing skirt",
+    "keywords": [
+     "skirt",
+     "blue"
+    ],
+    "names": [
+     "a blue flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, flowing linen skirt in blue, falling to the ankles in loose folds. The hem is sewn with a simple decorative stitched border.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2bcd8f89de48",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long and flowing and was carefully made of good quality linen",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.5,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "It is described as long and flowing good linen with simple hem decorations."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue flowing skirt"
+ }
+}

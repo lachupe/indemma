@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender finger ring of dull grey steel, upright, side view, plain background, set across the top with a neat patterned row of several small deep red rubies in fine settings, softly worn metal, no glow.",
+   "category": "jewel",
+   "colours": [
+    "grey steel",
+    "deep red",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven, dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "The ring looks old and elven. It is made of fine Dwarven steel, with several rubies set in a splendid pattern. Crafted during the Second Age, this grey-steel ruby ring reflects a rare period of cooperation between Elves and Dwarves, combining their unmatched skills in metallurgy and gem-setting.",
+    "flags": [
+     "Magic",
+     "OB +5"
+    ],
+    "identify": "object",
+    "key": "ancient ruby ring",
+    "keywords": [
+     "ring",
+     "ancient",
+     "ruby",
+     "rubyring",
+     "ancient-ring",
+     "ancient-ruby",
+     "ancient-ruby-ring"
+    ],
+    "names": [
+     "an ancient ruby ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A slender band of grey steel, elegant in an elven way, with several small rubies set in a patterned row across the top. The setting is crisp, dwarven work. The steel is softly worn and the rubies are a deep, dim red.",
+   "material": [
+    "steel",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "108789d4ad8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fine Dwarven steel, with several rubies set in a splendid pattern",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives a grey steel ring set with rubies in a pattern, made jointly by Elves and Dwarves in the Second Age."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-ruby-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient ruby ring"
+ }
+}

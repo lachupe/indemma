@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-old-hobbit-mill-8611828",
+ "space": "space:inside-the-old-hobbit-mill",
+ "bundle_hash": "e35997d8cc68",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small, half-ruined round hobbit mill of rough stones on the eastern hillside, entered from the west through a hidden door. Inside, the millstones fill a grinding room whose ceiling has fallen to rubble; through two holes in its floor one climbs down into a narrow stone cellar where a wooden waterwheel turns over a waterway running down the slope.",
+ "kind": "mill",
+ "rooms": [
+  {
+   "key": "mume:9994115",
+   "name": "Inside the Old Hobbit Mill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the circular walls of this old building"
+  },
+  {
+   "key": "mume:16594391",
+   "name": "The Wheel Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "In this narrow cellar there is"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16594391",
+   "exit": "up",
+   "to": "mume:9994115",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Two holes open through the stone ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Two holes open through the stone ceiling",
+   "leading to the upper floor",
+   "right above the wheel"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9994115",
+   "exit": "west",
+   "to": "In Front of the Half-ruined Hobbit Mill",
+   "what": "a hidden door in the mill's round stone wall"
+  }
+ ],
+ "doubts": [
+  "Inside the Old Hobbit Mill says nothing but rubble remains of the ceiling, yet it is NO_SUNDEATH: drawn as indoors under a ruined, broken roof; a second look should check whether the sky shows through.",
+  "The Wheel Room is a cellar under the mill (walled in stone): the drawing should keep it directly under the mill, though MMapper draws it one cell east on the same level.",
+  "The waterway under the wheel is inclined along the hillside slope, but which way the slope falls is not said; the entrance text only puts the mill on the eastern hillside."
+ ]
+}

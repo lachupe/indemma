@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole raw cod fish lying on its side, tapering body with fins and tail, mottled olive grey back, pale cream belly, faint pale side line, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "olive grey",
+    "pale cream",
+    "mottled brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This medium-sized cod looks almost ready to eat. All you need is the fire to start cooking it over. I'd suggest you start building that fire.",
+    "identify": "food",
+    "key": "small cod",
+    "keywords": [
+     "codfish",
+     "cod",
+     "fish"
+    ],
+    "names": [
+     "a small cod"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A whole raw cod of medium size, with a tapering body, fins, a tail and a heavy head. The skin is mottled olive above and pale beneath, with a faint lateral line. It is uncooked.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d28c64312d03",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This medium-sized cod looks almost ready to eat",
+   "shown": "not shown",
+   "size_m": [
+    0.45,
+    0.12,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a medium-sized cod waiting to be cooked over a fire. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-cod",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small cod"
+ }
+}

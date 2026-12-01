@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved tunic shirt laid flat, front view, plain background. Coarse woven cloth in mid grey, long hem reaching mid-thigh. A V-neck laced with a thin brown leather cord through small eyelets. Thick heavy stitching along the shoulder and side seams. No decoration.",
+   "category": "clothing",
+   "colours": [
+    "mid grey",
+    "brown lace"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "curifil (?)",
+     "elven fisher (elf)",
+     "elven huntsman (elf)",
+     "elven innkeeper (elf)",
+     "elven librarian (elf)",
+     "grey-haired elf (elf)",
+     "sorcerer (man)",
+     "thief (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "grey shirt",
+    "keywords": [
+     "shirt",
+     "grey"
+    ],
+    "names": [
+     "a grey shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved tunic shirt, cut to hang loose over the trousers to about mid-thigh. It has a V-neck closed by a leather lace through a few eyelets, and its thick seams are worked in heavy visible stitching. It is clean and new, with no decoration.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "66a19694f47e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy stitches that will prevent it from getting torn easily and a laced V-neck",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "Its text is the same as the green shirt's: a common shirt with heavy stitches and a laced V-neck. It is carried by elves and men alike."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey shirt"
+ }
+}

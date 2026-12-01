@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "Ancient gnarled forest tree with a thick twisted trunk of dark brown bark, mossy spreading roots, heavy crooked boughs, dense dark green foliage, grey lichen patches, side view, plain background",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "sway"
+   ],
+   "colours": [
+    "dark bark brown",
+    "moss green",
+    "lichen grey",
+    "deep leaf green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 10,
+   "input": {
+    "key": "fangorn trees",
+    "names": [
+     "Fangorn Trees"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree02_FBX.fbx",
+     "smob": true
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "location": "Fangorn.",
+     "strategy": "The basic idea is that killing trees in Fangorn works much the same way as trying to kill citizens inside a city, with a few notable differences."
+    }
+   },
+   "look": "An old, gnarled tree of the deep forest, with thick dark bark, mossy roots and heavy twisted boughs. Its leaves are dark and dense. It stands still, and its branches move only when it strikes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "53f9bca259b7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Fangorn Trees",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "These are the hostile trees of Fangorn, not Ents, and the current tree model matches them."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fangorn-trees",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fangorn trees"
+ }
+}

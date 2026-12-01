@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-decrepit-dwelling-2868095",
+ "space": "space:inside-a-decrepit-dwelling",
+ "bundle_hash": "e004fe22a969",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small, abandoned timber-and-mud farmhouse on the forgotten hamlet's square, entered by a door from the hamlet to its north. A hidden slat in its board floor opens on a root cellar dug into the earth directly beneath it, with shelves cut into the dirt walls.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:9931435",
+   "name": "Inside a Decrepit Dwelling",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Coarse timbers form the frame"
+  },
+  {
+   "key": "mume:6255777",
+   "name": "Beneath the Ramshackle Dwelling",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "small, enclosed basement"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6255777",
+   "exit": "up",
+   "to": "mume:9931435",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a root cellar for the home above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a root cellar for the home above",
+   "Beneath the Ramshackle Dwelling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9931435",
+   "exit": "north",
+   "to": "Inside a Forgotten Hamlet",
+   "what": "the dwelling's door onto the abandoned village square"
+  }
+ ],
+ "doubts": [
+  "The cellar is a dug root cellar under the house: the drawing should keep it directly under the dwelling's footprint, not beside it as MMapper's sheet draws it one cell south.",
+  "The cellar's terrain is INDOORS but its text has earthen walls dug into the dirt, so it is drawn under_rock and hewn; check that the drawing gives it earth walls rather than a built room.",
+  "The text gives no depth for the cellar; a storey is assumed, and how the hidden slat is climbed (ladder or steps) is not said."
+ ]
+}

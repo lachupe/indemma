@@ -1,0 +1,154 @@
+{
+ "prompt": "pr-1",
+ "place": "tunnel-end-12660008",
+ "space": "space:tunnel-end",
+ "bundle_hash": "2255761c2e7f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A ruffians' hideout dug under a ruined building: a ladder from a trap door drops into a pick-marked tunnel that leads to a smoky living chamber and a storeroom with a hidden crack into a small dark tunnel, while a sloping tunnel runs north down into a chain of flooded, partly hewn tunnels. The water tunnels wind north to a natural water chamber, and from a junction a side room holds a black-altared temple whose musty corridor leads through a metal door into a damp cave with more tunnels beyond.",
+ "kind": "hideout tunnels",
+ "rooms": [
+  {
+   "key": "mume:2277665",
+   "name": "Tunnel End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling is supported by beams and"
+  },
+  {
+   "key": "mume:15826667",
+   "name": "Living Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This large, carved-out chamber"
+  },
+  {
+   "key": "mume:13340299",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is taller than the tunnel is wide"
+  },
+  {
+   "key": "mume:16379009",
+   "name": "Cluttered Storeroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls have the familiar cuts from human workmanship"
+  },
+  {
+   "key": "mume:12660008",
+   "name": "Watery Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel is completely filled with water"
+  },
+  {
+   "key": "mume:2961361",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof of the tunnel has a slight arch"
+  },
+  {
+   "key": "mume:12294817",
+   "name": "Waterlogged Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "less than a yard between the water and the rocks above"
+  },
+  {
+   "key": "mume:6813307",
+   "name": "Watery Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the bottom of the tunnel is covered"
+  },
+  {
+   "key": "mume:8958444",
+   "name": "Watery Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The water-filled tunnel continues to the north"
+  },
+  {
+   "key": "mume:15017645",
+   "name": "Watery Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is higher than in other parts"
+  },
+  {
+   "key": "mume:14254304",
+   "name": "Decrepit Temple",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:16637320",
+   "name": "Musty Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "obstacles hidden behind the earthen walls"
+  },
+  {
+   "key": "mume:8884730",
+   "name": "Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The large cavern is mostly empty"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A ladder leads up to a trap door in the ceiling",
+   "The tunnel slopes down towards the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2277665",
+   "exit": "up",
+   "to": "Ruined Building",
+   "what": "a ladder up to a trap door in the floor of a roofless ruin"
+  }
+ ],
+ "doubts": [
+  "The Sloping Tunnel runs down north into the flooded tunnels, but no depth is given; all rooms are kept on one level, and the water tunnels and the temple beyond them may want to sit somewhat lower than the living rooms.",
+  "Damp Cave has an unmapped exit west and other small tunnel openings; the place may go on beyond it, and a second look should map that exit.",
+  "Watery Junction's east wall is boarded up where a room once was; check whether a room lies behind it.",
+  "Waterlogged Tunnel Bend, Watery Passage, Watery Junction and Decrepit Temple say nothing of tool marks; they are written hewn from the pick-marked tunnels round them, and the bend's jagged ceiling might be natural.",
+  "Damp Cave is called a large cavern with small tunnel openings; it is written natural, but it may be dug like the rest.",
+  "Five rooms carry the mapper's WATER terrain while their text puts rock a yard above the water; they are drawn under rock, flooded, not as open water."
+ ]
+}

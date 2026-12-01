@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth perfectly round clear crystal ball, pale milky white inside, no setting or decoration, resting on a plain background, side view",
+   "category": "light",
+   "colours": [
+    "pale white",
+    "clear grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The size and any setting or holder are not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "description": "This is one of the crystal lamps, made by Noldor in days of past and rarely even seen in Middle-earth. Apart from their creators, only Aule is said to know their secret. This one gleams with a pale, white light and is brighter when the weather is worse.",
+    "flags": [
+     "Enchanted",
+     "Anti-evil"
+    ],
+    "identify": "light source",
+    "key": "crystal orb",
+    "keywords": [
+     "orb",
+     "crystal"
+    ],
+    "names": [
+     "a crystal orb"
+    ],
+    "now": {},
+    "type": "Light source"
+   },
+   "kit": "",
+   "look": "A smooth, perfectly round orb of pale clear crystal, one of the old Noldorin lamps. It is plain, with no setting described. No light is modelled; the client adds the glow.",
+   "material": [
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dea497a53b7c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "one of the crystal lamps, made by Noldor in days of past",
+   "shown": "in hand",
+   "size_m": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a crystal lamp made by the Noldor in days past, and the name gives it an orb shape. The glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crystal-orb",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crystal orb"
+ }
+}

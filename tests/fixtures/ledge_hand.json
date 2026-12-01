@@ -1,0 +1,45 @@
+{
+	"_comment": [
+		"R.3, the ledge (docs/ledge-design.md): hand entries for three real climbs of the Misty Mountains block, for the captures and the map-tier check of tests/ledge_smoke.gd. A fixture, never shipped: the block is a draft, and the generated layer (data/overlays/pandora.json) gets its `climb` lines from tools/pandora_place.py once the block ships.",
+		"mume:8283266 End of the Cliff (map 7636), up east to A Road up a Mountain (7637): Pandora dz +2, one storey. The land already stands 4.63 between them, so nothing is raised.",
+		"mume:10335322 Road through the Lower Pass (8300), up north to Sharp Bend (8298), and mume:6046056 Sharp Bend (8299), up north to Trail through the Mountains (8296): Pandora dz +1 each, the switchback of the road over the Lower Pass. ROAD and ROAD, which MapElevation left flat as built stairs: each showed a rock climb a storey high standing in the room.",
+		"mume:14964877 A Gorge (104298), up east to Ruined Temple (7502), in the Ettenmoors west of the cliff: a climb whose words say stairs (\"A few marred steps and piles of huge black boulders lie in this elevated place\"). No Pandora dz was read for it: one storey by hand.",
+		"No entry says a `kind`: each is derived (RoomWays.ledge_kind_for()). The cliff is a path by its words, the two of the switchback slopes by their rise, the temple's stairs by its words. tests/fixtures/ledge_hand_kinds.json says the other kind for each, for the pictures."
+	],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:10335322": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:16765578, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:14964877": {
+			"climb": {
+				"evidence": "one storey by hand; MMapper one cell east; the rooms say \"a few marred steps\"",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		},
+		"mume:6046056": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:11638440, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:8283266": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +2 up to mume:6136932, MMapper one cell east",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		}
+	},
+	"schema": 3,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

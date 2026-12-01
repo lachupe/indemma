@@ -1,0 +1,2079 @@
+{
+	"about": "The wordings and GMCP details the project still waits to see from MUME. While the user plays with Game > Capture on, the client matches each entry's trigger against the commands he types (sent) and the lines MUME prints (line), keeps the lines before and after, drops a window that holds a known outcome, and saves the rest under user://captures/live/. An entry with an empty trigger happens by itself and is read by hand. Statuses (wanted, captured, confirmed) are updated by tools/capture_review.py.",
+	"entries": [
+		{
+			"id": "own-miss-wording",
+			"need": "How MUME words the player's own blows and misses today, with the user's combat settings.",
+			"do": "Fight something weak and let a few of your own blows and misses scroll by.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit)\\b"
+			},
+			"known": [],
+			"before": 2,
+			"after": 25,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.3",
+				"docs/live-checklist.md 14",
+				"docs/combat-messages.md"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "nobody-fighting-you",
+			"need": "What `disengage` answers when nobody is hitting you: a refusal, or a disengage done (\"Nobody was fighting you.\").",
+			"do": "In a fight where only an ally is being hit, type `disengage`, and once more while something is hitting you.",
+			"trigger": {
+				"sent": "^dis(engage)?$",
+				"line": "^Nobody was fighting you\\."
+			},
+			"known": [
+				"^Disengage what\\? You must be fighting!$",
+				"^You are not fighting\\.$"
+			],
+			"before": 2,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.16 step 3",
+				"docs/live-checklist.md 17",
+				"docs/action-rules.md 1.2 (disengage)"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "vitals-in-fight",
+			"need": "Which of hp, maxhp and hp-string Char.Vitals really sends, whether position flips to fighting on engagement, and whether buffer names you as \"you\" or by name.",
+			"do": "Start a fight with `kill <monster>` and keep the window through the first rounds.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 20,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO 8.1",
+				"TODO 8.5",
+				"docs/live-checklist.md 13",
+				"docs/combat.md To check against a live session"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "group-set-fields",
+			"need": "Every field of Group.Set as sent: id, name, type, position, hp, maxhp, hp-string, mana, mv, mapid (does the \"you\" member carry it), leader, and what NPC followers send for their pools.",
+			"do": "Form or join a group with at least two others and type `group`.",
+			"trigger": {
+				"sent": "^(group|gr)( .+)?$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 15,
+			"kind": "gmcp",
+			"package": "Group.Set",
+			"waits": [
+				"TODO 8.1",
+				"TODO 12.2",
+				"TODO 12.6",
+				"docs/live-checklist.md 13",
+				"docs/group-fight.md Not seen live"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "group-tell",
+			"need": "How a group tell reaches the client: in the markup, in Comm.Channel.Text or both, and under which tag and channel.",
+			"do": "Send one group tell yourself and receive one from a group mate.",
+			"trigger": {
+				"sent": "^(gt|gtell|gtel)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "gmcp",
+			"package": "Comm.Channel.Text",
+			"waits": [
+				"TODO 12.3",
+				"docs/group-fight.md Not seen live",
+				"data/ui/group_calls.json"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "room-chars-naming",
+			"need": "Whether Room.Chars names another player \"Jones\" or \"Jones the Mountain Troll\" (every blow naming a player resolves on it).",
+			"do": "Type `look` in a room with another player in it.",
+			"trigger": {
+				"sent": "^(l|look)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Chars",
+			"waits": [
+				"TODO FIX.16 (open question)",
+				"docs/combat-messages.md 4 and 5a row 1",
+				"docs/live-checklist.md 42"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "shop-list-format",
+			"need": "Today's `list` format in a big shop (2005: \"You can buy:\", \"470. forty-one ... up to 4 gold 17 silver.\"), the pager line, and whether a GA follows the pager.",
+			"do": "In a big shop, type `list` yourself and page through to the end.",
+			"trigger": {
+				"sent": "^list( .*)?$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 60,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L2",
+				"docs/dialogs-handover.md P0 and P1",
+				"docs/shops-and-guilds.md"
+			],
+			"value": 1,
+			"status": "captured"
+		},
+		{
+			"id": "mmxp-reply",
+			"need": "The raw reply to `info MMXP %l %x %X %t %T` (MMapper hides it), what it prints at the highest level, and whether GMCP next-level-xp agrees with its needed XP.",
+			"do": "Type `info MMXP %l %x %X %t %T` yourself once, and again after a level-up.",
+			"trigger": {
+				"sent": "^info +MMXP\\b",
+				"line": "^(You gain a level!|You have reached the highest level\\.)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.14",
+				"docs/live-checklist.md 28 and 32",
+				"src/runtime/session/char_level_request.gd"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "vitals-modes",
+			"need": "Whether Char.Vitals sends sneak, swim, climb, ride, ridden, hidden, spell-effort and mood while the matching prompt field is off, which climb value normal gives, and the mount's moves.",
+			"do": "Type `change prompt` to hide the mode fields, then `sneak`, `swim` and `climb`, and ride a mount.",
+			"trigger": {
+				"sent": "^(sneak|hide|swim|climb|ride|dism|dismount|change +prompt)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO 11.7",
+				"docs/live-checklist.md 39 and 40",
+				"src/runtime/session/char_modes.gd"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "search-exit-found",
+			"need": "What MUME says when `search <direction>` finds a hidden exit (all 21 directional searches in the old logs failed).",
+			"do": "In a room with a hidden exit you know of, type `search <direction>` until it succeeds.",
+			"trigger": {
+				"sent": "^sea(rch)? +(n|e|s|w|u|d|north|east|south|west|up|down)$",
+				"line": "^You begin to search the "
+			},
+			"known": [
+				"^You can't see anything special in that direction\\.$"
+			],
+			"before": 3,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/menu-and-keys.md 6b",
+				"src/runtime/app/discovery_controller.gd learn_discovery_search()",
+				"TODO 11.1",
+				"TODO L (Rooms and the map)"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "hidden-exit-gmcp",
+			"need": "Whether a found hidden exit is announced by Room.UpdateExits or Room.Info, flagged hidden, and what a shut secret door carries (closed, door name, destination id).",
+			"do": "After a search has found a hidden exit, keep the window and then type `look`.",
+			"trigger": {
+				"sent": "^sea(rch)? +(n|e|s|w|u|d|north|east|south|west|up|down)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "gmcp",
+			"package": "Room.UpdateExits",
+			"waits": [
+				"TODO 11.1",
+				"TODO L (Rooms and the map)",
+				"docs/explorer-mode.md open question 1"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "vitals-bashed",
+			"need": "What Char.Vitals sends while you are bashed: position, bashed, waiting, and when they flip back.",
+			"do": "It happens by itself: get bashed in a fight and type nothing until your head stops stinging.",
+			"trigger": {
+				"line": "^.+ sends you sprawling with a powerful bash\\.$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 20,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO 8.7",
+				"TODO L (The character)",
+				"docs/combat.md To check against a live session",
+				"docs/action-rules.md 1.5"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "cast-interrupted",
+			"need": "How MUME words an own cast that is interrupted, broken by moving, refused or failed (\"Argh! You cannot concentrate any more...\", \"You lost your concentration.\", \"You mispronounced the magical words...\"), and whether the ring's done fires wrongly.",
+			"do": "Cast a spell with a long delay and move or take a blow before it ends, and keep casting until one fails by itself.",
+			"trigger": {
+				"sent": "^(c|ca|cas|cast)\\b",
+				"line": "^You start to concentrate\\.\\.\\.$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 8.3",
+				"docs/live-checklist.md 19",
+				"TODO L (Fights)",
+				"docs/combat-messages.md 6.4"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "charm-expiry",
+			"need": "What MUME says when a charm wears off or a follower turns on you (no wording was found).",
+			"do": "It happens by itself: just play with a charmed follower until it leaves, and keep the whole window.",
+			"trigger": {},
+			"known": [],
+			"before": 5,
+			"after": 20,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.0",
+				"docs/charmies.md What still waits"
+			],
+			"value": 1,
+			"status": "wanted"
+		},
+		{
+			"id": "mob-death-xp",
+			"need": "The experience a mob gives: Char.Vitals' xp before its death and after, with the death line that names it.",
+			"do": "Kill a mob alone and let the lines after its death scroll by.",
+			"trigger": {
+				"line": "^.{2,60} is dead! R\\.I\\.P\\.$"
+			},
+			"known": [],
+			"before": 6,
+			"after": 6,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO 12.7 (hover cards)",
+				"src/runtime/hud/hover_card.gd",
+				"data/mobs/mobs.json"
+			],
+			"value": 2,
+			"status": "wanted",
+			"limit": 100
+		},
+		{
+			"id": "mob-spells",
+			"need": "The spells a mob casts: who begins an incantation or utters which words, and what follows.",
+			"do": "It happens by itself: fight a mob that casts and let the fight run.",
+			"trigger": {
+				"line": "( begins some strange incantations\\.\\.\\.| utters the words ')"
+			},
+			"known": [],
+			"before": 2,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.7 (hover cards)",
+				"src/runtime/hud/hover_card.gd",
+				"data/mobs/mobs.json",
+				"docs/combat-messages.md"
+			],
+			"value": 2,
+			"status": "wanted",
+			"limit": 100
+		},
+		{
+			"id": "mob-hits",
+			"need": "How hard a mob hits and is hit: the damage words of a whole fight's first rounds, by mob.",
+			"do": "Start a fight with `kill <mob>` and let the first rounds scroll by.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit|bash|backstab|shoot) +\\S"
+			},
+			"known": [
+				"^They aren't here\\.$"
+			],
+			"before": 0,
+			"after": 40,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.7 (hover cards)",
+				"src/runtime/hud/hover_card.gd",
+				"data/mobs/mobs.json",
+				"docs/combat-messages.md"
+			],
+			"value": 2,
+			"status": "wanted",
+			"limit": 40
+		},
+		{
+			"id": "rules-text",
+			"need": "The text of MUME's own rules, in particular what it says about client actions on hidden doors, auto-assist and the instigator.",
+			"do": "Type `rules` and `help rules`, and page through all of it.",
+			"trigger": {
+				"sent": "^(rules|help +rules)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 120,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md section 5 and 1.6",
+				"TODO G.13",
+				"TODO 8.13"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "while-fighting-refusal",
+			"need": "Which commands answer \"You can't do that while fighting.\" today (score, scan, order and others).",
+			"do": "In a fight, type `score`, `scan` and an `order` and note which are refused.",
+			"trigger": {
+				"sent": "^(sc|score|scan|order)\\b",
+				"line": "^You can't do that while fighting\\.$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.16 step 3",
+				"docs/live-checklist.md 17",
+				"docs/action-rules.md 1.2"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "rescue-replies",
+			"need": "Today's replies to `rescue`: done, failed, nobody fighting, you are the one attacked, and `rescue` while not fighting yourself.",
+			"do": "Type `rescue <name>` for an ally in a fight, once more for someone nobody attacks, and once while you are not fighting.",
+			"trigger": {
+				"sent": "^res(cue)?\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 17",
+				"docs/action-rules.md 1.2 (rescue)",
+				"TODO FIX.16 step 3"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "assist-replies",
+			"need": "Today's replies to `assist`, in particular for an ally who is not fighting (\"But nobody is fighting him!\" is thin) and for \"You are too afraid.\".",
+			"do": "Type `assist <name>` for an ally in a fight, and once for an ally who is not fighting.",
+			"trigger": {
+				"sent": "^as(sist)?\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 17",
+				"docs/action-rules.md 1.2 (assist)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "others-cast-pairing",
+			"need": "Whether another player's \"begins some strange incantations...\" is always followed by a done or broken line (else their ring fades on an 8 s timeout).",
+			"do": "It happens by itself: stay in a room where a group mate or enemy casts.",
+			"trigger": {
+				"line": "^.+ begins some strange incantations\\.\\.\\.$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 12,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 8.3",
+				"docs/combat.md Delayed actions and interruption"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "vitals-casting-waiting",
+			"need": "Whether Char.Vitals sends waiting while a delayed action runs, and when it clears.",
+			"do": "Cast any spell that takes a few seconds.",
+			"trigger": {
+				"sent": "^(c|ca|cas|cast)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO 8.7",
+				"TODO L (The character)",
+				"docs/combat.md To check against a live session"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "recite-lines",
+			"need": "MUME's wording for a recite that starts, finishes, fails or is interrupted.",
+			"do": "Recite a scroll on yourself, and once on someone else.",
+			"trigger": {
+				"sent": "^recite\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 12,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.5",
+				"docs/action-rules.md"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "order-answers",
+			"need": "Today's replies to `order`: obeyed, \"You failed to control X.\", \"You have no loyal subjects here.\", \"No one responds to your commanding voice.\" (which order form), syntax and asleep.",
+			"do": "Give a follower a few orders: `order followers assist`, `order <label> rest`, and a bad `order`.",
+			"trigger": {
+				"sent": "^order\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/charmies.md (the answer to an order)",
+				"docs/action-rules.md 1.2 (order)",
+				"TODO 12.0"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "group-listing-text",
+			"need": "The wording of the `group` listing and of joining, leaving and a change of leader (\"You are now a member of X's group.\" is a guess).",
+			"do": "Type `group` with a group formed, and then join, leave and re-join once.",
+			"trigger": {
+				"sent": "^(group|gr)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/group-fight.md Proposed for MMapper (leader)",
+				"TODO 12.6",
+				"docs/live-checklist.md 9"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "follow-protect-lines",
+			"need": "MUME's lines for `follow` and `protect` starting, stopping and being refused (`follow self`, `protect self`).",
+			"do": "Type `follow <player>`, `follow self`, `protect <player>` and `protect self`.",
+			"trigger": {
+				"sent": "^(follow|protect)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.9",
+				"docs/action-rules.md"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "keyword-prefix",
+			"need": "Whether MUME accepts a word typed as the start of a name (`wolf` for a wolfhound, `look ur`) or whole words only, and how `2.orc` counts.",
+			"do": "Type `look wolf` where a wolfhound stands, and `look ur` where an uruk stands.",
+			"trigger": {
+				"sent": "^(l|look|k|kill|ex|examine) +\\S+"
+			},
+			"known": [],
+			"before": 1,
+			"after": 5,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/combat.md To check against a live session",
+				"src/runtime/session/room_chars.gd KEYWORD_PREFIXES",
+				"TODO L (Fights)"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "lead-riding-today",
+			"need": "Whether `lead` while riding still dismounts and leads today (\"You stop riding...\", \"X starts following you.\"), and the riding start and stop lines.",
+			"do": "On a mount, type `lead`, then `ride` again.",
+			"trigger": {
+				"sent": "^(lead|ride|dism|dismount)\\b"
+			},
+			"known": [
+				"^You stop riding .+\\.$"
+			],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md finding 2 and open question 1",
+				"TODO 6.1 (riding)",
+				"TODO G.12"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "room-info-shape",
+			"need": "The shape and order of Room.Info (id a number, before the room text and MMapper's position), whether Room.Chars.Set comes before the prompt, and whether `look` sends it again.",
+			"do": "Walk a few rooms, then type `look` twice.",
+			"trigger": {
+				"sent": "^(l|look)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 12,
+			"kind": "gmcp",
+			"package": "Room.Info",
+			"waits": [
+				"TODO L (Rooms and the map)",
+				"docs/explorer-mode.md open question 2"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "look-direction-replies",
+			"need": "The replies to `look <direction>`: a failed look, a missing exit, a shut door and its name (\"You don't see any thinbranches here.\"), a dark room.",
+			"do": "Type `look <direction>` towards an open exit, a shut door, a wall and a hidden door you know of.",
+			"trigger": {
+				"sent": "^(l|look) +(n|e|s|w|u|d|north|east|south|west|up|down)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 5,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/collector.md Unverified",
+				"TODO 6.7",
+				"TODO G.2",
+				"TODO L (Rooms and the map)"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "shop-list-number",
+			"need": "The itemized `list <number>` (the pieces), `show <number>` and the filtered `list` forms.",
+			"do": "In a shop, type `list <number>` for a row with several pieces, and `show <number>`.",
+			"trigger": {
+				"sent": "^(list|show) +\\S+"
+			},
+			"known": [],
+			"before": 0,
+			"after": 20,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L3",
+				"docs/dialogs-handover.md P1"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "shop-value",
+			"need": "The reply to `value <item>` on something you carry.",
+			"do": "In a shop, type `value <item>` for something you carry.",
+			"trigger": {
+				"sent": "^value\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L3"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "viewer-replies",
+			"need": "MUME's answer to `change viewer external` and `simple`, and whether `help -v rent` and `news` arrive as viewer text in the client.",
+			"do": "Type `change viewer simple`, then `help -v rent`, then set it back with `change viewer external`.",
+			"trigger": {
+				"sent": "^(change +viewer\\b|help +-v\\b|news\\b)"
+			},
+			"known": [],
+			"before": 1,
+			"after": 30,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.11",
+				"docs/live-checklist.md L1, L11 and L13"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "info-sheet",
+			"need": "The current `info` sheet (burden line, \"You are welcome in ...\", the alignment line); only logs up to 2017 have it. Also score and stat against the client's reading.",
+			"do": "Type `info`, `score` and `stat` once each.",
+			"trigger": {
+				"sent": "^(info|score|sc|stat)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 60,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.4",
+				"docs/live-checklist.md 5, 6 and 7",
+				"TODO 10.1 (welcomed_here)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "wimpy-alertness-mood",
+			"need": "The wording of `change wimpy N`, the whole list and order of alertness values, and the replies to `change mood` and `change alertness`.",
+			"do": "Type `change wimpy 50`, `change alertness` and `change mood` with each of their values.",
+			"trigger": {
+				"sent": "^cha(nge)? +(wimpy|alert\\w*|mood)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 8.5",
+				"docs/live-checklist.md 8",
+				"MMapper.Char.Wimpy (not sent yet)"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "login-gmcp-order",
+			"need": "The order and content of Char.Name, Char.StatusVars and Char.Vitals at login, the race and subrace words for races other than trolls, and what subclass holds.",
+			"do": "Log in with a character at the account menu and keep the first screens.",
+			"trigger": {
+				"sent": "^(pl|play)\\b +\\S+"
+			},
+			"known": [],
+			"before": 0,
+			"after": 40,
+			"kind": "gmcp",
+			"package": "Char.StatusVars",
+			"waits": [
+				"CHANGELOG 2026-09-30 (the XP floor is kept in the profile)",
+				"TODO L (The character)",
+				"TODO 9.3"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "search-bare",
+			"need": "What a bare `search` finds and says: hidden exits, objects or people, and the line when something is found (the logs know only \"You didn't find anyone.\").",
+			"do": "Type `search` with no direction in a room that hides an exit or an object, and repeat until it finds something.",
+			"trigger": {
+				"sent": "^sea(rch)?$",
+				"line": "^You begin to search\\.$"
+			},
+			"known": [
+				"^You didn't find anyone\\.$"
+			],
+			"before": 2,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO G.8",
+				"TODO 11.3 (searching and secret doors found)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "secret-door-open-gmcp",
+			"need": "Whether MUME lists an opened secret door without \"closed\" in Room.Info and Room.UpdateExits, and the shape of Room.UpdateExits (single-letter keys, whole exit restated, false for removed).",
+			"do": "Open a secret door you have found, then close it again.",
+			"trigger": {
+				"sent": "^(open|op|close|cl)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Room.UpdateExits",
+			"waits": [
+				"TODO 11.1",
+				"TODO L (Rooms and the map)",
+				"src/session/door_state.gd",
+				"docs/explorer-mode.md open question 1"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "kill-switch-target",
+			"need": "Whether `kill <other>` while already fighting switches the target or is refused with \"No way! You are fighting for your life!\".",
+			"do": "While fighting one monster, type `kill` with the name of a second monster in the room.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.2 (kill)",
+				"src/runtime/hud/target_bar.gd"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "flee-berserk-refusal",
+			"need": "MUME's refusal line when you flee in mood berserk (the help says \"You can't flee at all if your mood is berserk.\").",
+			"do": "In a safe fight, type `change mood berserk` and then `flee`.",
+			"trigger": {
+				"sent": "^flee$"
+			},
+			"known": [
+				"^You flee head over heels\\.$",
+				"^You try to flee, but cannot!$",
+				"^PANIC! You couldn't escape!$"
+			],
+			"before": 2,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.2 (flee)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "charm-cast-lines",
+			"need": "The wording of casting charm: success, failure, resisted, and the lines when a new follower appears.",
+			"do": "Cast charm on a monster, then `group` it and `label` it.",
+			"trigger": {
+				"sent": "^(c|ca|cas|cast)\\b.*charm"
+			},
+			"known": [],
+			"before": 1,
+			"after": 12,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.0",
+				"docs/charmies.md"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "group-creature",
+			"need": "Whether `group` said to a creature that is already grouped takes it out, and the replies for grouping a follower and a player.",
+			"do": "Type `group <creature>` for a follower, and again for the same follower.",
+			"trigger": {
+				"sent": "^group +\\S+"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/charmies.md Not known",
+				"CHANGELOG 2026-10-01 (charmies step 4)",
+				"src/runtime/session/followers_state.gd"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "group-update-fields",
+			"need": "When Group.Update is sent, with which fields, and whether a member's id survives a Set.",
+			"do": "Fight together with a group and keep the window through a few rounds.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 20,
+			"kind": "gmcp",
+			"package": "Group.Update",
+			"waits": [
+				"TODO 12.6",
+				"docs/group-fight.md Not seen live"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "mob-leave-delay",
+			"need": "The delay between a monster's leave or flee line and the Room.Chars Remove (the client waits 0.4 s and re-routes after 1.6 s).",
+			"do": "It happens by itself: watch monsters leave your room, and a fleeing one if you can.",
+			"trigger": {
+				"line": "^.+ (leaves (north|east|south|west|up|down)|panics, and attempts to flee)\\.$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "gmcp",
+			"package": "Room.Chars.Remove",
+			"waits": [
+				"TODO FIX.13",
+				"src/runtime/world/room_occupants.gd LATE_HINT_SECONDS / REROUTE_SECONDS"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "room-chars-flags",
+			"need": "The vocabulary of Room.Chars flags (bashed, sleeping, sanctuary, charmed, hidden) and how a bashed monster is reported.",
+			"do": "Look in rooms with a sleeping monster, a bashed one and a charmed follower.",
+			"trigger": {
+				"sent": "^(l|look)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Chars",
+			"waits": [
+				"TODO 8.8",
+				"TODO 12.0",
+				"TODO L (Fights)",
+				"docs/combat.md To check against a live session"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "room-chars-riding",
+			"need": "How Room.Chars links a rider and its mount (riding or driving, on which half, an id or a name) and whether your own mount names \"you\".",
+			"do": "Ride a mount and type `look`, then look at a room where another rider stands.",
+			"trigger": {
+				"sent": "^(ride|l|look)\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Chars",
+			"waits": [
+				"TODO L (Fights)",
+				"docs/combat.md To check against a live session",
+				"src/runtime/session/room_chars.gd mount_pairs"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "room-info-dark",
+			"need": "What Room.Info carries when you are blind, in magical darkness, in fog or in an unlit room at night (no id? a null name? exits with ids?).",
+			"do": "Walk into a dark room, or type `look` while blind.",
+			"trigger": {
+				"sent": "^(l|look)$",
+				"line": "^It is pitch black\\.\\.\\."
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Info",
+			"waits": [
+				"TODO L (Rooms and the map)",
+				"TODO 11.1 (dark rooms)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "shop-buy-refusals",
+			"need": "The keeper's lines when you buy, cannot afford, sell something the shop does not take, or get a receipt.",
+			"do": "Buy something cheap, try something you cannot afford, and sell food to an armourer.",
+			"trigger": {
+				"sent": "^(buy|sell)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L4",
+				"docs/dialogs-handover.md P1"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "guild-practise-limits",
+			"need": "The lines when practice sessions run out and when the teacher can teach no more, the skills teacher's table, and whether `prac` away from a guild still fills the skills.",
+			"do": "At your guildmaster, practise a skill to the limit, and type `prac` once away from a guild.",
+			"trigger": {
+				"sent": "^(prac|practi[sc]e)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.2",
+				"docs/live-checklist.md L7 and L8",
+				"docs/dialogs-handover.md P2"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "inn-offer-rent",
+			"need": "The wording of `offer` (with confiscated gear, and paying for it), the rent price lines, and `retire` (thirty days of rent or seven).",
+			"do": "At an innkeeper, type `offer`, and `help retire`; do not rent unless you mean to.",
+			"trigger": {
+				"sent": "^(offer|retire|help +retire)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.6",
+				"docs/live-checklist.md L9",
+				"CHANGELOG 2026-09-30 (shop windows)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "rent-quit-lines",
+			"need": "Today's rent, camp rent and quit lines, and whether the `Account> ` prompt reaches the client at once (a telnet GO-AHEAD) so the menu shows without another line.",
+			"do": "At the end of the session, log off with `rent` at an inn, and once with `quit`.",
+			"trigger": {
+				"sent": "^(rent|quit|camp)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.4",
+				"docs/live-checklist.md 22",
+				"TODO 11.8"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "account-menu",
+			"need": "The account menu's text and the shape of its `list` with the user's settings.",
+			"do": "Log out to the account menu, type `list` and `list <sort>`, and log in again.",
+			"trigger": {
+				"line": "^Account> "
+			},
+			"known": [],
+			"before": 3,
+			"after": 40,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 11.9",
+				"docs/login-and-wizards.md",
+				"docs/live-checklist.md L14"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "backstab-setup",
+			"need": "The backstab set-up and backstab lines today, and what the refusals say (fighting victim, wrong weapon).",
+			"do": "As a thief, type `backstab <target>` on a sleeping or unaware monster, and once on one that is fighting.",
+			"trigger": {
+				"sent": "^ba(ck(stab)?)?\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 18",
+				"TODO FIX.16 step 3"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "ranged-aim-nock-load",
+			"need": "The aim, nock and load lines, and the shot, of a bow or crossbow (the old logs have no aim line naming another target).",
+			"do": "With a bow or crossbow, type `nock`, `aim <target>`, `load` and `shoot <target>` in turn.",
+			"trigger": {
+				"sent": "^(aim|nock|load|shoot|fire)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 20",
+				"TODO FIX.16 step 3",
+				"docs/weapons.md"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "peaceful-room-refusal",
+			"need": "What MUME says when you fight or cast in a peaceful or no-magic room (no such line is in the logs).",
+			"do": "In a peaceful room, if you know one, try `kill <mob>` and a spell.",
+			"trigger": {
+				"sent": "^(k|ki|kil|kill|hit|c|ca|cas|cast)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.3 (any fight action)",
+				"TODO 8.13"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "stun-end",
+			"need": "How long a stun lasts and what MUME says when it ends (the client guesses 2.5 s).",
+			"do": "It happens by itself: when you are stunned in a fight, keep the window until you can act again.",
+			"trigger": {
+				"line": "^You are stunned and cannot realize what is going on!$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 25,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.5",
+				"src/runtime/world/combat_director.gd STUN_SECONDS"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "group-remove-order",
+			"need": "The order of a member's flee line, leave line and Group.Remove, and whether a Set comes between a flee and the member's new mapid.",
+			"do": "It happens by itself: watch a group member leave a room, ideally by fleeing.",
+			"trigger": {
+				"line": "^.+ leaves (north|east|south|west|up|down)\\.$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Group.Remove",
+			"waits": [
+				"docs/group-fight.md Not seen live",
+				"TODO 12.3",
+				"src/runtime/session/group_state.gd SETTLE_SECONDS"
+			],
+			"value": 2,
+			"status": "captured"
+		},
+		{
+			"id": "theft-wording",
+			"need": "MUME's wording when something is stolen from you (only the ten-second Inventory poll sees a theft today).",
+			"do": "It happens by itself: keep the window if a thief robs you.",
+			"trigger": {},
+			"known": [],
+			"before": 5,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 9.2 (theft wording)"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "levelup-order",
+			"need": "The order of Char.StatusVars and Char.Vitals at a level-up (does the new xp arrive first).",
+			"do": "It happens by itself: keep the window at a level-up (\"You gain a level!\").",
+			"trigger": {
+				"line": "^You gain a level!$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 15,
+			"kind": "gmcp",
+			"package": "Char.StatusVars",
+			"waits": [
+				"CHANGELOG 2026-09-30 (the XP floor is kept in the profile)",
+				"TODO FIX.14"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "glued-lines",
+			"need": "Whether the live stream glues a prompt or a command echo to a line (\"bashYou ...\") or wraps a line in two pieces.",
+			"do": "It happens by itself: play a fight and keep the window when a line looks glued or wrapped.",
+			"trigger": {
+				"line": "^[a-z]+You "
+			},
+			"known": [],
+			"before": 2,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO FIX.16 step 2",
+				"docs/live-checklist.md 21",
+				"docs/combat-messages.md 5a row 7"
+			],
+			"value": 2,
+			"status": "wanted"
+		},
+		{
+			"id": "closed-door-exit-gmcp",
+			"need": "Whether an exit behind a closed ordinary door carries its destination id, and whether MUME sends closed plus the door name for it.",
+			"do": "Stand in a room with a shut ordinary door and type `look`.",
+			"trigger": {
+				"sent": "^(l|look)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Info",
+			"waits": [
+				"TODO L (Rooms and the map)",
+				"src/session/door_state.gd"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "door-open-close-lines",
+			"need": "Today's wording for open, close, lock and unlock, for \"It's already closed!\" and for \"is opened from the other side\".",
+			"do": "Open, close, lock and unlock a door, and close one that is already shut.",
+			"trigger": {
+				"sent": "^(open|op|close|cl|lock|unlock)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 23",
+				"TODO 3.2",
+				"TODO G.3"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "label-replies",
+			"need": "The replies to `label`, and whether Room.Chars labels are the player's own words.",
+			"do": "Type `label <creature> one` for a follower in the room, then `look`.",
+			"trigger": {
+				"sent": "^label\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 12.0",
+				"CHANGELOG 2026-10-01 (charmies)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "room-chars-order",
+			"need": "Where a newcomer joins the room's order, whether objects are listed before people, and whether Room.Chars desc equals the room line; and the look lines \"X is here, fighting Y.\".",
+			"do": "Type `look` before and after someone arrives in the room.",
+			"trigger": {
+				"sent": "^(l|look)$",
+				"line": " is here, fighting "
+			},
+			"known": [],
+			"before": 0,
+			"after": 8,
+			"kind": "gmcp",
+			"package": "Room.Chars",
+			"waits": [
+				"docs/combat.md To check against a live session",
+				"TODO 12.8",
+				"src/runtime/session/room_chars.gd ARRIVALS_FIRST"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "prompt-format",
+			"need": "The exact prompt line with the user's settings: does it end in `>`, and what the letters C and W mean.",
+			"do": "Type `look` and keep one prompt line in the window.",
+			"trigger": {
+				"sent": "^(l|look)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 3,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/collector.md Unverified",
+				"TODO G.16"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "exits-decorations",
+			"need": "Which exit decorations (`*x*`, `^x^`, `()`) are MUME's and which come from the player's scripts.",
+			"do": "Type `exits` in a room with doors and one with a hidden exit.",
+			"trigger": {
+				"sent": "^(exits|ex)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO G.16"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "trophies-text",
+			"need": "The shape of `trop` output and whether it pages.",
+			"do": "Type `trop` and page through it.",
+			"trigger": {
+				"sent": "^trop(hies)?\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 40,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.10",
+				"docs/live-checklist.md L10"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "wear-slots",
+			"need": "How MUME words `wear <item> finger`, neck, wrist and belt, \"worn about waist\", and \"used as light\".",
+			"do": "Wear and remove a ring, a necklace, a bracelet and a belt.",
+			"trigger": {
+				"sent": "^(wear|wield|hold|remove)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO L (Items and containers)",
+				"TODO 6.3 (belt or waist)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "inventory-stacking",
+			"need": "Whether stacked objects read `[ 3] ...` or `... [3]`, and whether room lines come inside object markup.",
+			"do": "Type `inventory` and `equipment` with a stack of identical items.",
+			"trigger": {
+				"sent": "^(i|inv|inventory|eq|equipment)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 20,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO L (Items and containers)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "container-look-in",
+			"need": "Container numbering (are worn containers counted before carried ones), `look in 2.pouch`, and which one MUME acts on when a carried bag and a room container share a keyword.",
+			"do": "With two pouches, type `look in 2.pouch`, and `get all corpse` where a bag and a corpse share the room.",
+			"trigger": {
+				"sent": "^(look +in|get +all)\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO L (Items and containers)",
+				"TODO 3.5",
+				"TODO 6.1 (Char.Container)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "help-action-pages",
+			"need": "MUME's help pages for flee, escape, mood, assist, rescue, ride, lead, order and bash, to re-check the rows marked unverified.",
+			"do": "Type `help <topic>` for each of those topics and page through.",
+			"trigger": {
+				"sent": "^help +(flee|escape|mood|assist|rescue|ride|lead|order|bash|disengage|wimpy)\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 40,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md open question 12",
+				"TODO 8.13"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "social-markup",
+			"need": "The social markup text and the lines for socials seen from others and done by you.",
+			"do": "Do a few socials such as `smile`, `nod` and `bow` at someone.",
+			"trigger": {
+				"sent": "^(smile|nod|bow|wave|shrug|laugh|grin)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"CHANGELOG 2026-09-29 (socials)",
+				"docs/socials.md"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "speech-colour-tags",
+			"need": "Whether MUME puts its colour escapes inside the speech and blow tags or around them.",
+			"do": "With colours on, say a line aloud and receive a tell.",
+			"trigger": {
+				"sent": "^(say|'|tell)\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"CHANGELOG 2026-09-29 (FIX.7 and FIX.8)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "door-pick-bash",
+			"need": "Lines for picking and bashing a door: the lock readings (\"You manage to enable the lock.\", \"You seem to be unable to pick this lock.\"), a delayed door, a bash that gives way, and the refusal without lock picks.",
+			"do": "Pick a lock and bash a door, once without lock picks if you can.",
+			"trigger": {
+				"sent": "^(pick|bash|break)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/live-checklist.md 25",
+				"TODO L (Items and containers)",
+				"docs/action-rules.md 1.4 (pick)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "bash-bare-fighting",
+			"need": "What a bare `bash` answers while fighting (\"You're already fighting!\") and while riding.",
+			"do": "In a fight, type `bash` with no name, once on foot and once on a mount.",
+			"trigger": {
+				"sent": "^bash$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.2 (bash)",
+				"TODO 8.13"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "cast-busy-guard",
+			"need": "What \"You are too busy right now!\" guards (it came after rem, wear, whe and pick in a fight).",
+			"do": "In a fight, type `remove <item>`, `wear <item>` and `pick <door>` and note which answer \"too busy\".",
+			"trigger": {
+				"sent": "^(rem|remove|wear|pick|whe)\\b",
+				"line": "^You are too busy right now!$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.2 (cast, already busy)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "group-disband",
+			"need": "Whether MUME sends a Group.Set with the player alone, or an empty one, when the group disbands.",
+			"do": "Disband or leave a group with `group leave` or `group disband`.",
+			"trigger": {
+				"sent": "^(gr|group)\\s+(leave|disband|remove|kick)\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Group.Set",
+			"waits": [
+				"docs/group-fight.md Not seen live",
+				"TODO 12.6"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "dark-room-replies",
+			"need": "The replies to look and examine in a dark room.",
+			"do": "In a dark room, type `look` and `examine <thing>`.",
+			"trigger": {
+				"sent": "^(l|look|ex|examine)\\b",
+				"line": "^It is pitch black\\.\\.\\."
+			},
+			"known": [],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/collector.md Unverified",
+				"TODO 6.7"
+			],
+			"value": 3,
+			"status": "captured"
+		},
+		{
+			"id": "examine-search-order",
+			"need": "In which order MUME searches creatures, equipment, inventory and the room for `examine <word>`.",
+			"do": "Stand where a monster and a carried item share a keyword and type `examine <word>`.",
+			"trigger": {
+				"sent": "^(ex|exa|exam|examine)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/collector.md Unverified",
+				"TODO 6.7"
+			],
+			"value": 3,
+			"status": "captured"
+		},
+		{
+			"id": "scout-lines",
+			"need": "The wording of `scout <direction>` results.",
+			"do": "Type `scout <direction>` towards a room with people in it.",
+			"trigger": {
+				"sent": "^scout\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO G.7",
+				"TODO 6.1 (scout)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "room-known-gmcp",
+			"need": "Whether Room.Known persists across logins, rent and death, and whether `scout` or `look <direction>` add to it or send a Room.Info.",
+			"do": "Type `scout <direction>` and `look <direction>`, and note what is sent.",
+			"trigger": {
+				"sent": "^(scout|l|look) +(n|e|s|w|u|d|north|east|south|west|up|down)$"
+			},
+			"known": [],
+			"before": 0,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Room.Known",
+			"waits": [
+				"TODO L (Rooms and the map)"
+			],
+			"value": 3,
+			"status": "captured"
+		},
+		{
+			"id": "weather-gmcp",
+			"need": "Whether the weather field is a space outdoors and null indoors, whether `*` appears at night, and the snow and frost lines in terrain.",
+			"do": "Type `weather` outdoors and indoors, and once at night.",
+			"trigger": {
+				"sent": "^weather$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"TODO L (Weather)",
+				"docs/weather.md"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "shop-mend",
+			"need": "The price, the receipt and the handover line for `mend` and `resize`.",
+			"do": "With a damaged item, type `mend <item>` at the right shop.",
+			"trigger": {
+				"sent": "^(mend|resize)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L5",
+				"docs/dialogs-handover.md P1"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "guild-train-status",
+			"need": "The replies to `train status`, `train on` and `train off`.",
+			"do": "At your guildmaster, type `train status`.",
+			"trigger": {
+				"sent": "^train\\b"
+			},
+			"known": [],
+			"before": 0,
+			"after": 12,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.2",
+				"docs/live-checklist.md L7",
+				"docs/dialogs-handover.md P2"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "carry-refusals",
+			"need": "The refusals \"You can't carry that.\" and \"You are not holding that item.\", and \"(invisible)\" in lists.",
+			"do": "Try to pick up something too heavy, and to put away something you do not hold.",
+			"trigger": {
+				"sent": "^(get|take|drop|give|put)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO L (Items and containers)",
+				"TODO 9.2"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "ice-door-fireball",
+			"need": "Whether fireball melts the Unqalome ice door like burning hands, and in which words.",
+			"do": "At Unqalome's ice-covered door, cast fireball at the door.",
+			"trigger": {
+				"sent": "^(c|ca|cas|cast)\\b.*fireball",
+				"line": "^You aim your spell at the ice layer\\.$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.6 example 1",
+				"TODO 8.13"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "rock-on-door",
+			"need": "What \"That's impossible, I'm afraid.\" means for a door, whether the rock is used up, and what \"seems to blur\" and \"is filled with a bright light\" mean after the explosion.",
+			"do": "At a blocked door, type `use rock exit <direction>` with a twisted rock fragment in your pack.",
+			"trigger": {
+				"sent": "^use +rock\\b"
+			},
+			"known": [],
+			"before": 2,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.6 example 2",
+				"TODO 8.13"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "shoot-no-bow",
+			"need": "MUME's refusal when you shoot with no bow in hand.",
+			"do": "Without a bow or crossbow wielded, type `shoot <target>`.",
+			"trigger": {
+				"sent": "^(shoot|fire)\\b"
+			},
+			"known": [
+				"^But your crossbow is already loaded!$"
+			],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.4 (shoot)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "escape-replies",
+			"need": "The refusals of `escape`: nobody attacks you, skill not learned, not fighting.",
+			"do": "As a thief, type `escape` once while nobody attacks you.",
+			"trigger": {
+				"sent": "^escape\\b"
+			},
+			"known": [
+				"^You successfully escaped the fight!$",
+				"^You failed to escape the fight!$"
+			],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.2 (escape)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "escape-bad-direction",
+			"need": "Whether MUME takes `escape <direction>` towards a direction that is no exit.",
+			"do": "In a fight, type `escape` with a direction that has no exit.",
+			"trigger": {
+				"sent": "^escape +(n|e|s|w|u|d|north|east|south|west|up|down)$"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"CHANGELOG 2026-10-01 (menu bar rebuilt)",
+				"TODO 9.1"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "magic-sleep-end",
+			"need": "What MUME says while magical sleep lasts (\"You can't wake up!\") and when it ends, and what Char.Vitals sends for slept.",
+			"do": "It happens by itself: when a spell puts you to sleep, try `wake` once and keep the window until you are up.",
+			"trigger": {
+				"line": "^You can't wake up!$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 25,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"docs/action-rules.md 1.5",
+				"TODO 8.7"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "seems-to-avoid-fight",
+			"need": "Whether \"X seems to avoid the fight.\" is a disengage or an escape under way.",
+			"do": "It happens by itself: keep the window when you see this line in a fight.",
+			"trigger": {
+				"line": "^.+ seems to avoid the fight\\.$"
+			},
+			"known": [],
+			"before": 3,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"CHANGELOG 2026-09-30 (FIX.16 step 3)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "vitals-death",
+			"need": "What Char.Vitals sends at death (\"dying\", 0 or a negative figure) and how the relocation to the death hall reads.",
+			"do": "It happens by itself: keep the window when your character dies.",
+			"trigger": {
+				"line": "^You are dead! Sorry\\.\\.\\.$"
+			},
+			"known": [],
+			"before": 3,
+			"after": 20,
+			"kind": "gmcp",
+			"package": "Char.Vitals",
+			"waits": [
+				"CHANGELOG 2026-09-30 (TODO 8.1 phase 1)",
+				"TODO L (Fights)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "others-bash-recover",
+			"need": "The lines for others recovering from a bash, and for \"Bash someone already bashed?\" and \"ZBLAM! X sends Y flying!\" today.",
+			"do": "Bash a monster, then bash it again while it is still down.",
+			"trigger": {
+				"sent": "^bash\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 15,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 6.1 (fight lines)",
+				"docs/action-rules.md 1.2 (bash)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "darkness-and-weather-spells",
+			"need": "The darkness spell's room line, and what call lightning or control weather answer indoors.",
+			"do": "Cast darkness in a lit room, and try call lightning once indoors.",
+			"trigger": {
+				"sent": "^(c|ca|cas|cast)\\b.*(darkness|call lightning|control weather)"
+			},
+			"known": [],
+			"before": 1,
+			"after": 8,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO W (Not built)",
+				"docs/action-rules.md 1.3"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "ride-race-refusal",
+			"need": "What a race that cannot ride says to `ride`, and the line for a mount refusing to follow.",
+			"do": "Type `ride <mount>` with a character whose race cannot ride, if you have one.",
+			"trigger": {
+				"sent": "^ride\\b",
+				"line": "doesn't want to follow you"
+			},
+			"known": [],
+			"before": 1,
+			"after": 4,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.4 (ride)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "arrival-two-riders",
+			"need": "The wording when two riders arrive together (\"X and Y have arrived from the east riding Z.\" was not seen).",
+			"do": "It happens by itself: keep the window when two riders arrive at once.",
+			"trigger": {
+				"line": "^.+ have arrived from .+ riding "
+			},
+			"known": [],
+			"before": 1,
+			"after": 3,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/combat-messages.md 7 (arrival on a mount)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "pray-landing",
+			"need": "Which room a prayer lands in for each hometown (Grey Havens 17219 or 1607, Shire 2432 and so on).",
+			"do": "With a character who may pray, type `pray` and note the room.",
+			"trigger": {
+				"sent": "^pray\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "gmcp",
+			"package": "Room.Info",
+			"waits": [
+				"TODO L (The character)",
+				"TODO 11.1"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "deep-water-which",
+			"need": "Which water MUME calls deep (\"You can't go into deep water!\") against the map's terrain.",
+			"do": "Walk into water of each kind and note which refuse.",
+			"trigger": {
+				"line": "^You can't go into deep water!$"
+			},
+			"known": [],
+			"before": 2,
+			"after": 3,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"docs/action-rules.md 1.3 (deep water)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "fog-room",
+			"need": "How dense fog shows in Room.Info and Room.Chars (\"Someone\"?), and in XML mode.",
+			"do": "Walk through dense fog.",
+			"trigger": {
+				"line": "^You just see a dense fog around you"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "gmcp",
+			"package": "Room.Chars",
+			"waits": [
+				"TODO L (Weather)"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "shop-race-refusal",
+			"need": "The refusal when a shop or inn does not serve your race or side.",
+			"do": "With a character whose race is not served, type `list` or `buy` in a shop or at an inn.",
+			"trigger": {
+				"sent": "^(buy|list|rent|offer)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 6,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/live-checklist.md L6",
+				"docs/dialogs-handover.md P1 and P3"
+			],
+			"value": 3,
+			"status": "captured"
+		},
+		{
+			"id": "pet-shop-stable",
+			"need": "The wording of pet shops and stables: buy horse, rent a pet, trade ticket.",
+			"do": "At a stable or pet shop, type `list`, then `buy` or `rent` a cheap animal.",
+			"trigger": {
+				"sent": "^(buy|rent|trade)\\b"
+			},
+			"known": [],
+			"before": 1,
+			"after": 10,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.1",
+				"docs/dialogs-handover.md P1",
+				"docs/shops-and-guilds.md"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "mail-games-texts",
+			"need": "The replies at a mailbox (`look mail`), a chessboard (`look at chessboard`) and a blackjack dealer (`say Tell me how to play`).",
+			"do": "At a mailbox, a chessboard in a bar and a blackjack dealer, type the commands named.",
+			"trigger": {
+				"sent": "^(look +mail|look +(at +)?chessboard|say +Tell me how to play)"
+			},
+			"known": [],
+			"before": 0,
+			"after": 30,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.12",
+				"TODO 10.11",
+				"docs/live-checklist.md L12"
+			],
+			"value": 3,
+			"status": "wanted"
+		},
+		{
+			"id": "creation-questions",
+			"need": "The questions MUME asks when a character is created (they are in no log).",
+			"do": "Only when you create a new character: type `create <name>` and go through the questions in full.",
+			"trigger": {
+				"sent": "^create +\\S+"
+			},
+			"known": [],
+			"before": 0,
+			"after": 200,
+			"kind": "text",
+			"package": "",
+			"waits": [
+				"TODO 10.9",
+				"docs/login-and-wizards.md"
+			],
+			"value": 3,
+			"status": "wanted"
+		}
+	]
+}

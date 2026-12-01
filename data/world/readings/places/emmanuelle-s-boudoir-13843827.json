@@ -1,0 +1,38 @@
+{
+ "prompt": "pr-1",
+ "place": "emmanuelle-s-boudoir-13843827",
+ "space": "space:emmanuelle-s-boudoir",
+ "bundle_hash": "7e52b9738cbd",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A single upstairs bedroom in a small house, pink and soft, with a wide double bed and a mirrored ceiling. The only way in or out is down to the room below.",
+ "kind": "bedroom",
+ "rooms": [
+  {
+   "key": "mume:15409798",
+   "name": "Emmanuelle's Boudoir",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "wide wooden double bed"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": []
+ },
+ "openings": [
+  {
+   "room": "mume:15409798",
+   "exit": "down",
+   "to": "A Small House",
+   "what": "a stair or ladder down to the room below"
+  }
+ ],
+ "doubts": [
+  "The way down leads to A Small House, outside this place; its form (stair or ladder) is not described."
+ ]
+}

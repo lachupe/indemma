@@ -1,0 +1,114 @@
+{
+ "prompt": "pr-1",
+ "place": "broken-hilltop-14165364",
+ "space": "space:broken-hilltop",
+ "bundle_hash": "61f31f57ba5f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A flat, grassy hilltop with cliffs falling away on its sides, held by a band of brigands. From the north a faint path leads onto the hilltop and south into a trampled camp of crossing paths, with a tall oak and a large canvas tent to the east, a crude patched tent and a rotting log hut to the west, and at the southern end a field of jumbled rocks above a near-vertical cliff, where a hidden rock slab opens down into a storage cavern.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:182654",
+   "name": "Broken Hilltop",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This hilltop is almost entirely flat"
+  },
+  {
+   "key": "mume:837465",
+   "name": "Bandit Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This portion of the hilltop is largely flat"
+  },
+  {
+   "key": "mume:10999198",
+   "name": "Tall Oak",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this mostly flat area"
+  },
+  {
+   "key": "mume:14792432",
+   "name": "Jumbled Rocks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the southern end of the hilltop"
+  },
+  {
+   "key": "mume:11568642",
+   "name": "Trampled Grass",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the grass has\nbeen heavily trampled"
+  },
+  {
+   "key": "mume:12827154",
+   "name": "Inside a Large Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a thick canvas roof and\nsides"
+  },
+  {
+   "key": "mume:15467805",
+   "name": "Deteriorating Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This one-room hut"
+  },
+  {
+   "key": "mume:11075181",
+   "name": "Crude Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This tent is large but crudely fashioned"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This hilltop is almost entirely flat",
+   "This portion of the hilltop is largely flat",
+   "this mostly flat area"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:182654",
+   "exit": "north",
+   "to": "Top of a High Hill",
+   "what": "a faint path north to the higher hilltop"
+  },
+  {
+   "room": "mume:14792432",
+   "exit": "down",
+   "to": "Hidden Storage Cavern",
+   "what": "a hidden rock slab over a ladder down into a cave"
+  }
+ ],
+ "doubts": [
+  "The found layer draws this as a hut, but it is an open brigand camp on a flat hilltop with two tents and one hut among five open rooms; the drawing should make it a camp.",
+  "Broken Hilltop falls away in sharp cliffs to the west and east, Jumbled Rocks above an almost vertical cliff to the south, and Trampled Grass above a bare stone hillside to the west: the place's edges should be drawn as natural cliffs, not cut along cells.",
+  "Bandit Camp mentions a few tents and crude buildings standing about the hilltop beyond the three that are rooms; the drawing may scatter some as props.",
+  "Top of a High Hill to the north is said to rise higher than most, and Broken Hilltop's path vanishes north; the step up from this hilltop to it is not measured and a second look should set it."
+ ]
+}

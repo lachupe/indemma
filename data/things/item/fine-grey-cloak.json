@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A light hooded cloak of thin grey cloth, calf length, fastened at the throat, a plain faded red circle on the center of the back and a smaller red circle on the hood, faded creased cloth with a dusty hem, laid flat, back view, plain background",
+   "category": "cloak",
+   "colours": [
+    "light grey",
+    "faded red"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; light wool is a guess.",
+    "The red circle may be the badge of some group, but its meaning is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "neglected",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The cloak is a light, grey, hooded cloak with a red circle on the back and on the hood.",
+    "flags": [
+     "Magic",
+     "HP regen -1"
+    ],
+    "identify": "clothing",
+    "key": "fine grey cloak",
+    "keywords": [
+     "cloak",
+     "grey",
+     "fine",
+     "grey-cloak"
+    ],
+    "names": [
+     "a fine grey cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A light, hooded cloak of thin grey cloth falling to the calves and fastened at the throat. A plain red circle is sewn or dyed on the middle of the back and another on the hood. The cloth is neglected, faded and creased, with a dusty hem.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b36d7e384d9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "grey, hooded cloak with a red circle on the back and on the hood",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives a light, grey, hooded cloak with a red circle on the back and on the hood. Its condition is 'neglected', so it looks worn; the magic aura is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-grey-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine grey cloak"
+ }
+}

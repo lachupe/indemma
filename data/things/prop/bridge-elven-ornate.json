@@ -1,0 +1,62 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender elven footbridge of polished white stone about 16 m long and 3 m wide in one graceful high arch without pillars, its low railings carved with flowing leaf and star patterns and inlaid with thin strands of silver, a few small set stones, the deck smooth and pale; refined, light and airy, fitting into a forest garden. White, silver and soft grey with muted green surroundings, Middle-earth Elves of the Third Age, restrained, not gaudy.",
+   "category": "prop",
+   "colours": [
+    "white stone",
+    "thin silver",
+    "soft grey"
+   ],
+   "condition": "sound",
+   "culture": "Elves",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "105228": "A High, White Bridge: \"This high bridge is very narrow and seems fragile although neither your feet nor the winds seem to be able to shake it in the slightest way.\"",
+     "105229": "The Curving Bridge: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\"",
+     "21954": "Arched Bridge: \"This beautifully crafted bridge stretches across the deep, shadowed fosse in a graceful arch.\"",
+     "21966": "A Graceful Bridge: \"A narrow, gracefully arched bridge leads across the sparkling fountain stream connecting the garden of Galadriel with the valley that is home to the Mirror.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind elven_ornate)",
+   "look": "The Elves' bridges in Lothlorien and Imladris: white stone polished and inlaid with silver (21966), the arched bridge at Caras Galadhon's gates with carved railings inlaid with silver, gold and gems (21954), the High, White Bridge's carved banisters and flowerboxes (105228), the Curving Bridge's hedges for banisters (105229).",
+   "material": [
+    "stone",
+    "white stone"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "This beautifully crafted bridge stretches across the deep, shadowed fosse in a graceful arch.",
+   "shown": "4 rooms: Arched Bridge 21954, A Graceful Bridge 21966, A High, White Bridge 105228, The Curving Bridge 105229",
+   "size_m": [
+    16.0,
+    3.0,
+    4.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:marble (105228, 105229); bridge:stone. Covers the words: partly. Marble slab and posts: no arch, no carving or inlay, no flowerboxes, no hedge banisters; the Curving Bridge does not curve. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-elven-ornate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"elven\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

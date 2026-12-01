@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length peasant dress of undyed oatmeal cotton, round neck, long loose sleeves, gathered waist, several square patches of paler linen stitched on at the elbows and hem, no decoration, standing upright, front view, plain grey background, low-poly game asset.",
+   "category": "clothing",
+   "colours": [
+    "oatmeal",
+    "pale linen",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is worn by a hobbit as well as by a woman, so its size varies with the wearer."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit female (hobbit)",
+     "surly housekeeper (man)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is stitched from cotton and has been patched with several pieces of linen. It looks like the belongings of a commoner or peasant.",
+    "identify": "clothing",
+    "key": "soft plain dress",
+    "keywords": [
+     "dress",
+     "plain"
+    ],
+    "names": [
+     "a soft plain dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A simple ankle-length peasant dress of soft, undyed oatmeal cotton, with a round neck, long loose sleeves and a plain gathered waist. Several squares of slightly paler linen are stitched on as patches at the elbows and the hem. The cloth is plain and homely, with no decoration.",
+   "material": [
+    "cotton",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5ada15982a69",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stitched from cotton and has been patched with several pieces of linen",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says the dress is 'stitched from cotton' and 'patched with several pieces of linen', and calls it a commoner's belongings, so it is drawn as a plain patched peasant dress. 'Plain' in the name is read as undyed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-plain-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft plain dress"
+ }
+}

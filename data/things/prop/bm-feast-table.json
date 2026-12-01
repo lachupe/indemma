@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-feast-table",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-feast-table",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22ba9-4f29-71fd-9791-a27710083942",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch (storage/bm-halls/models-1130/review-*.jpg)",
+   "bytes": 4191504,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-halls/Dwarven_Feast_Table.glb",
+    "pack": "meshy-bm-halls-2026-11-30"
+   },
+   "job": "bm-prop-feast-table",
+   "md5": "17c01f8f1296411fbea322167790faa3",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-feast-table",
+   "sha256": "f0429c6352e5c8b27ccdf3287ec1bff6133e142efe5a5248c276c9fcaaed6e01",
+   "when": "2026-11-30"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "on": "2026-11-30",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: long dwarven feast table laid for a feast. About 3.6 m wide, 1 m high and 1.4 m deep. A long heavy table of dark oak on thick square trestle legs carved with angular knots, laid with pewter platters of roast meat, round loaves, cheese, apples, tall bronze jugs and pewter tankards; no chairs. Everything chunky, sitting firmly on the table top. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

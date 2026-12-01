@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft woven leather shoulder satchel lying flat, side view, plain background. Rounded rectangular bag of tightly woven leather strips, no seams, a closing flap, a long thin strap attached at both ends. Mottled dye in moss green, bark brown and grey-green like forest camouflage. Simple and plain.",
+   "category": "container",
+   "colours": [
+    "moss green",
+    "bark brown",
+    "grey-green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Soft leather has been woven seamlessly to form a sturdy, flexible container. A long strap attaches to both ends of the satchel, so that it can be slung over a wearer's shoulder. The leather has been dyed with mottled colours that would make for excellent camouflage in a forest.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "silvan satchel",
+    "keywords": [
+     "satchel",
+     "pack",
+     "silvan"
+    ],
+    "names": [
+     "a silvan satchel"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A soft, flexible satchel of woven leather strips with no visible seams, with a flap closing the top. A long strap is fixed to both ends so it can be slung over a shoulder and hang at the hip. The leather is dyed in mottled forest greens and browns like camouflage.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "075f3c716ee5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dyed with mottled colours that would make for excellent camouflage in a forest",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.25,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes woven seamless leather, a long shoulder strap and mottled forest dye. 'Silvan' points to wood-elf make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvan-satchel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvan satchel"
+ }
+}

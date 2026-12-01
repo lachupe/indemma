@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small low bushy shrub, upright, side view, plain background. Many thin brown stems rising from the base with no central trunk, small muted green leaves in opposite pairs set directly on the stems, rounded spreading shape about as wide as tall.",
+   "category": "other",
+   "colours": [
+    "muted green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This shrub is more bush-like, with no central stalk. The leaves on each stem are opposing, and stalkless. Overall, this shrub is under a foot in height, but spreads out to almost a foot in diameter.",
+    "identify": "plant",
+    "key": "many-branched shrub",
+    "keywords": [
+     "shrub",
+     "plant",
+     "branched"
+    ],
+    "names": [
+     "a many-branched shrub"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A low, bushy shrub with no central stalk; many thin stems rise from the base. Pairs of opposite, stalkless leaves grow along each stem. It is about as wide as it is tall.",
+   "material": [
+    "wood",
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "15ed8344c073",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this shrub is under a foot in height, but spreads out to almost a foot in diameter",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.3,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text gives the size and the opposite, stalkless leaves. It is a herb and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:many-branched-shrub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "many-branched shrub"
+ }
+}

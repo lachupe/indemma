@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wose",
+   "basis": "stated",
+   "brief": "A small wiry wild humanoid, full body, neutral A-pose, plain background. Child height, thin long limbs, slightly hunched, smooth sexless unclothed body with earth-brown skin smeared with grey mud, tangled black hair with twigs and dry thistle in it, heavy brow, glaring scowl. No clothes, no weapons. Low-poly, muted earth tones.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "crouch",
+    "attack_claw"
+   ],
+   "colours": [
+    "earth brown skin",
+    "dried mud grey",
+    "tangled black hair",
+    "thistle straw"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether it is a kind of Man or a lesser creature; the 'wose' archetype is only the nearest body class."
+   ],
+   "fit": "new",
+   "height_m": 1.2,
+   "input": {
+    "key": "brushman",
+    "names": [
+     "A brushman"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "A small, naked humanoid creature glares at you."
+    ],
+    "zones": [
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, wiry, unclothed humanoid of the scrubland, about the height of a child. It has dirt-smeared, earth-brown skin, long thin limbs and a narrow hunched frame, with tangled dark hair full of twigs and thistle burrs. Its face is hostile and glaring, with a heavy brow. It wears nothing and carries nothing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b09ce3050f69",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small, naked humanoid creature glares at you.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line calls it a small, naked humanoid creature, and the Road to Tharbad is all brush and thistle. The Hunter model, a clothed man, cannot show it, and the wose is the closest wild-folk body class."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brushman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brushman"
+ }
+}

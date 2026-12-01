@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A large beaver on all fours, side view, thick chestnut brown fur, broad flat dark scaly tail, webbed hind feet, small round ears, big orange front teeth, holding a stick, low-poly game animal, muted natural colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "a piece of wood"
+   ],
+   "clips": [
+    "gnaw",
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "chestnut brown",
+    "dark brown",
+    "dull grey-black tail",
+    "rust orange teeth"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.35,
+   "input": {
+    "key": "beaver",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is a large beaver, and it looks very busy building something. Its teeth are sharp enough to be a good tool for all\nsorts of wood-working, but fortunately it seems to be a peaceful creature.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A beaver",
+     "a beaver"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A large beaver is here, gnawing on a piece of wood."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Northern Anduin Vale",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A large, heavy-bodied beaver with thick brown fur, a broad flat scaly tail and webbed hind feet. It has prominent orange-brown front teeth and is often crouched gnawing a stick of wood.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f78eb64ed9c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large beaver is here, gnawing on a piece of wood.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room shows a large beaver gnawing wood, and the description says it is busy building. The Rat stand-in lacks the flat tail and bulk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:beaver",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/beaver-model",
+   "sha256": "1cacc7bcc08602ff24da65e3d27e8abc46978827e0ecb448b58c4dd567b33d9a",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "beaver"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A thin flat rectangular sleeping pad of packed dry straw, about one inch thick, wrapped in a coarse undyed cloth cover with simple stitched edges. Loose straw stalks stick out at the corners and seams. Slightly lumpy and flattened. Straw yellow and pale tan colours. Laid flat, seen from above at an angle, plain background.",
+   "category": "other",
+   "colours": [
+    "straw yellow",
+    "pale tan",
+    "dusty brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the straw has a cloth cover or is loose, bound straw."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "A straw pallet lies here, looking very warm and inviting. It is about an inch thick, and is malleable enough to mould to the contours of your body quite well, providing some insulation against the cold.",
+    "identify": "container",
+    "key": "straw pallet",
+    "keywords": [
+     "pallet",
+     "straw"
+    ],
+    "names": [
+     "a straw pallet"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A flat sleeping pad of packed straw about an inch thick, soft enough to give under a body. It is a loose, slightly lumpy rectangle with stray straws poking out at the edges, likely bound in a coarse cloth cover stitched along the sides. It is plain, humble bedding with light flattening from use.",
+   "material": [
+    "straw",
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9c772f7e0e8f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is about an inch thick, and is malleable enough to mould",
+   "shown": "not shown",
+   "size_m": [
+    1.8,
+    0.7,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text gives a thin, mouldable straw pad, so the model is a flat low-poly mat. As bedding it stays in rooms and packs, so the figure does not show it, and the client has nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:straw-pallet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "straw pallet"
+ }
+}

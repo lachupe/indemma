@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-mossy-burrow",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 54956960,
+   "file": "Meshy_AI_Mossy_Hobbit_Burrow_1010102413_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "095a1b5fb9cf0d31a11f9830b6dfc40d",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A Shire hobbit house (SmialModel, data/props/hobbit_holes.json): the user, 2026-10-10: \"Existing house is too catrooney and bright. Take over those.\" Rejected later the same day: \"the hobbit house north of it is too bright, we should remove this model\" (the user, of the one north of Bree's East Gate tower); removed from the pools, its finished file kept in storage/meshy-community/removed/Hobbit_Mossy_Burrow.glb."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "wanted",
+ "subject": {
+  "db": "hand"
+ }
+}

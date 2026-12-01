@@ -1,0 +1,39 @@
+---
+id: "FIX.485"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.485 — Ost-in-Edhil from 12742 drawn as a generic portal arch: draw the ruined city on the bluff; class: city, town and ruin instances shown as portal
+
+## Goal and scope
+
+Ost-in-Edhil seen from 12742 The Estelin shows a big pale stone arch with the city miniature inside it. The arch is the generic "portal" presentation (readings_instances space:ost-in-edhil geometry.shown = "portal"). The words say ruins of an ancient elven city on carved rocks / a granite bluff above the river, copper gates fallen, wall breached, parts collapsed into the river; 12742 also lists Missing: carved rocks, ruined city above.
+
+Fix: no portal arch for a city; draw the ruined city (broken wall, fallen gate, rubble) on the bluff. Class: count instances shown as "portal" whose type is city/town/ruin and pick their way-in from the words.
+
+## Acceptance
+
+- 12742 shows the ruined city on the bluff, no arch; the "Missing: carved rocks, ruined city above" lines disappear.
+- Count of city/town/ruin instances shown as portal: before -> 0 (or named exceptions with quotes).
+
+## Validation
+
+Count over readings_instances (type city/town/ruin with shown=portal), `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+Related: MAPEDIT.391, MAPEDIT.541 (Ost-in-Edhil), FIX.483, FEAT.274, FEAT.275, MAPEDIT.580 (filler houses). Queue: after the unlanded entrance branches, with the Blue Mountains gate size. Source: HANDOVER-2026-11-13.
+
+## Handoff / resume
+
+Updated: 2026-11-13 (Europe/Berlin)
+Commit: none (filed from the ThinkPad lead's queue, docs/tasks only)
+Implemented: nothing yet
+Validation: none yet
+Next action: count portal-shown cities; design the ruined-city presentation
+Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main

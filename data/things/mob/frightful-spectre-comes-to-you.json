@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "Translucent ghostly figure in tattered grey shrouds, gaunt pale face, overly long thin arms reaching forward, lower body trailing into rags, side view, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_grab"
+   ],
+   "colours": [
+    "ash grey",
+    "pale bone",
+    "faded black"
+   ],
+   "culture": "spirit",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "frightful spectre comes to you",
+    "names": [
+     "A frightful spectre comes to you"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A frightful spectre comes to you, extending his unnatural arms."
+    ],
+    "side": "neutral"
+   },
+   "look": "A pale, translucent spirit in tattered grey shrouds. It has long, unnaturally stretched arms reaching forward, and it drifts towards the viewer.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "23dd0d6ea6a1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "extending his unnatural arms",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Ghost model already shows a spectre, and the reaching unnatural arms can be done with a pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:frightful-spectre-comes-to-you",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "frightful spectre comes to you"
+ }
+}

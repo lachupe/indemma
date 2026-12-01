@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single arrow laid flat, side view, plain background. A smooth light grey wooden shaft, a small flat triangular iron head, three pale grey feathers near the end, and a notched nock at the tail.",
+   "category": "weapon",
+   "colours": [
+    "ash grey",
+    "dull iron grey",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "damage": 7,
+    "description": "Made of grey wood and less than two feet long, this arrow has a triangular head of metal and slots in the end for the bow's string. The wood is smooth and light, making it a good choice for archers.",
+    "flags": [
+     "Enchanted",
+     "Anti-evil",
+     "Magical aura"
+    ],
+    "identify": "wood missile",
+    "key": "grey arrow",
+    "keywords": [
+     "arrow",
+     "grey",
+     "missile"
+    ],
+    "names": [
+     "a grey arrow"
+    ],
+    "now": {},
+    "type": "Wood missile",
+    "weight": 3
+   },
+   "kit": "missile",
+   "look": "A short, light arrow with a smooth grey wooden shaft under two feet long. It has a small triangular metal head and a slotted nock at the end. Plain grey fletching, with nothing else added.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3e5ae359bc67",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made of grey wood and less than two feet long",
+   "shown": "on back",
+   "size_m": [
+    0.6,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "A plain arrow fits the stock missile kit. The text sets the grey wood, the triangular metal head and the length under two feet; the enchantment is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey arrow"
+ }
+}

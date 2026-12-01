@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.906"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e55f98bc2dc1fff0c8a8e083e435e488"
+requested_at: "2026-11-17T13:37:52Z"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1118_lorien_room.json"
+---
+
+# MAPEDIT.906 — a better, much better icon of the city is needed!
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "21821",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "21821"
+  },
+  "created_at": "2026-11-17T13:37:52Z",
+  "description": "a better, much better icon of the city is needed!",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "e55f98bc2dc1fff0c8a8e083e435e488",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          440,
+          -158
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          440,
+          -158,
+          1.86650812625885
+        ]
+      },
+      "key": "mume:10036531",
+      "map_id": "21821",
+      "mmapper_cell": [
+        440,
+        -158,
+        0
+      ],
+      "name": "End of a Forest Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-17T13:38:02.472Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Capture rooms: 21821

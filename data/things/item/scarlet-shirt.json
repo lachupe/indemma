@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved tunic shirt laid flat, loose cut hanging to the hips, laced V-neck with thin brown leather cord through eyelets, thick visible stitched seams, faded scarlet red woven linen, slightly worn and creased, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "faded scarlet",
+    "brick red",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named; linen or light wool is assumed.",
+    "A dwarf carries it, but the text calls it a common shirt, so it may not be dwarven make."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven dye-maker (dwarf)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "worn",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "scarlet shirt",
+    "keywords": [
+     "shirt",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A loose, long shirt cut to hang outside the trousers, with long sleeves and a V-neck closed by a leather or cord lacing. Heavy, visible seams run along the shoulders and sides. The cloth is worn and slightly faded from use.",
+   "material": [
+    "linen",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "108f4a47193a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "laced V-neck that can be adjusted for warmth and comfort",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text names the laced V-neck, the heavy stitching and that it is worn outside the pants. A dwarven dye-maker carries it, which suggests a dyed working garment rather than finery."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet shirt"
+ }
+}

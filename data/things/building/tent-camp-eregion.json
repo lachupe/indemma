@@ -1,0 +1,66 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "icon:tent-camp-eregion"
+ ],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. A small war camp of tents, complete on all four sides, standing on a flat level base, 14 m by 14 m, one object: a rickety fence of thin crooked poles and sagging rails all round the square edge of the base, which is bare trampled mud, with one gap exactly in the middle of the front side, at base level, just wide enough for a wagon, the only way in; everything stands inside the fence, nothing outside it; inside, eight tents close together along two muddy paths: six plain ridge tents of worn, patched, threadbare canvas and hide, one long low barracks tent, and at the back one very large fine pavilion with a peaked roof and a wide closed door flap of oiled skins, plainly the chief's; a heavy wooden T-shaped tethering post just inside the gap, a cold fire ring of stones, a rough smith's lean-to with an anvil block. Men's camp in the grass downs of Eregion, a few seasons old, martial and plain. Muted browns, greys and dirty cream canvas, no banners, no flags, no bright colours, no figures, no horses, no smoke, no landscape, no grass or hill round it, no trees. The bottom is one flat level square slab, cut clean at the fence line. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Men, a war camp in Eregion",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the tent camp in the downs of Eregion, 20 rooms (In an Encampment 113427: \"a simple rickety-looking fence ... to separate a tent camp on this side of the fence from the surrounding fields. A gap in the fence, barely wide enough to allow a wagon\"; Barracks Tent 113431, Mess Tent, Tent Stable, Simple Smithy, Grand Pavilion 113450: \"the one to the east stands out amongst the rest. It is very large and while some of the other tents look worn and threadbare, this one is very fine\"); the instance's way in is at The Watering Hole 14455 east, the cell south of South of a Tall Ridge 14466.",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2026-11-17); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (12000 triangles asked)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.904 (the user, 2026-11-17: \"place an icon 1s, of a village\"); icons session"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:tent-camp-eregion",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-tent-camp-eregion",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ea8b-be38-7223-8186-683d5c0e4c19",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 3631740,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Tent_Camp_Eregion.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-tent-camp-eregion",
+   "md5": "60ac5d392ba853e8a9d427740cb8a9df",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "good against its picture: fence with one gap, six ridge tents, barracks tent, pavilion, lean-to, post and fire ring; 12121 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/001-tent-camp-eregion",
+   "sha256": "76bcd96b68c9d177df96b9153a4e5056f1c18d6dd2ad9adfaf2434ab08653e67",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "prompt": "pr-1",
+ "place": "savage-garden-1035227",
+ "space": "space:savage-garden",
+ "bundle_hash": "f07339ba7009",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two rooms of a ruined castle's inner ground under the open sky: a courtyard garden gone savage behind the shut gates, with spiders and vines, and north of it the rubble-strewn courtyard round the old well, ringed by hidden doors into the stable, the keep and through the wall. The third room is not part of that ground at all: a dusky stretch of river running through a narrow cleft below a bridge, with a small cave to the south.",
+ "kind": "castle yard",
+ "rooms": [
+  {
+   "key": "mume:11683315",
+   "name": "Savage Garden",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a small garden in the courtyard"
+  },
+  {
+   "key": "mume:3771536",
+   "name": "An Overgrown Stone Well",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Once a proud courtyard"
+  },
+  {
+   "key": "mume:1984054",
+   "name": "Below the Bridge",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Below the bridge the water"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a small garden in the courtyard",
+   "Once a proud courtyard",
+   "The narrow\ncleft which the river runs through"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11683315",
+   "exit": "south",
+   "to": "Before the Gates",
+   "what": "the old castle gates, shut, a door"
+  },
+  {
+   "room": "mume:11683315",
+   "exit": "west",
+   "to": "A Ruined Stable",
+   "what": "a hidden door into the ruined stable"
+  },
+  {
+   "room": "mume:3771536",
+   "exit": "north",
+   "to": "Ruins of a Keep",
+   "what": "a hidden door into the keep, blocked by fallen stone blocks"
+  },
+  {
+   "room": "mume:3771536",
+   "exit": "east",
+   "to": "Plains by an Ancient Stone Wall",
+   "what": "a hidden stoneblock door through the castle wall"
+  },
+  {
+   "room": "mume:3771536",
+   "exit": "west",
+   "to": "Overgrown Castle Yard",
+   "what": "open ground into the yard inside the gates"
+  },
+  {
+   "room": "mume:1984054",
+   "exit": "east",
+   "to": "A Turn in the River",
+   "what": "the river running on upstream through the cleft"
+  },
+  {
+   "room": "mume:1984054",
+   "exit": "south",
+   "to": "A Hidden Landing",
+   "what": "a small cave mouth hollowed by the water"
+  },
+  {
+   "room": "mume:1984054",
+   "exit": "west",
+   "to": "A Rapid River",
+   "what": "the river running on downstream through the canyon"
+  }
+ ],
+ "doubts": [
+  "Below the Bridge is not joined to the two courtyard rooms by any exit and lies in a river cleft, not inside the castle: check whether it belongs to this place at all or to the river.",
+  "Below the Bridge has no sun flag and INDOORS terrain while its text puts it on the water in a cleft under a bridge: it should be drawn as river under the bridge deck, not as a room under a roof.",
+  "The level of Below the Bridge (-1) is a guess from the cleft and the bridge above it; no way joins it to the courtyard, so its height against the castle ground is open.",
+  "Savage Garden and the well courtyard are written built for the castle walls round them; their ground is overgrown garden and rubble, so the drawing may want natural ground inside built walls."
+ ]
+}

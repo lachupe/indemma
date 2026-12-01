@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small folded paper bag with a waxy sheen, top rolled shut, slightly creased, standing upright, side view, plain background. Pale tan paper with a little reddish-brown powder spilled at its base.",
+   "category": "other",
+   "colours": [
+    "pale tan",
+    "reddish brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "Looking into this waxed paper bag, you see a small amount of a reddish-brown powder. It has a fine texture and is pungent in odour.",
+    "identify": "plant",
+    "key": "bag of cinnamon",
+    "keywords": [
+     "cinnamon",
+     "herb",
+     "spice",
+     "bag"
+    ],
+    "names": [
+     "a bag of cinnamon"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small waxed-paper bag folded shut at the top. It is half filled with a fine reddish-brown powder. The paper is slightly creased.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ba7d975ef25c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this waxed paper bag, you see a small amount of a reddish-brown powder",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.07,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a waxed paper bag holding reddish-brown powder. It is an inventory item only."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bag-of-cinnamon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bag of cinnamon"
+ }
+}

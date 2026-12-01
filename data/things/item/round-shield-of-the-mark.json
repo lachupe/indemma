@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round shield about 0.95 m across. The face is painted matte grass green, and a white galloping horse in side profile is painted in the centre. A dull steel band reinforces the rim, and a small round steel boss sits in the middle. It is clean and unmarked. Shown upright, front view, plain background.",
+   "category": "shield",
+   "colours": [
+    "field green",
+    "off-white",
+    "dull steel grey"
+   ],
+   "condition": "new",
+   "culture": "rohirrim",
+   "doubts": [
+    "The keywords say metal, but the material of the face is not stated; wood under paint is assumed.",
+    "The boss is a guess; the text does not mention one."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "parrying": "average",
+     "weight_words": "one stone"
+    },
+    "description": "Measuring more than three feet in diameter, this rounded shield can defend against any number of frontal or flanking attacks. Its round rim is reinforced with steel and the face of the armour is field green in colour. The shield's crest bears a running horse, white upon green, the emblem of the House of Eorl.",
+    "identify": "shield",
+    "key": "round shield of the mark",
+    "keywords": [
+     "shield",
+     "round",
+     "metal",
+     "mark"
+    ],
+    "names": [
+     "a round shield of the Mark"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 605
+   },
+   "kit": "shield",
+   "look": "A round shield more than three feet across with a steel-reinforced rim. The face is painted field green and bears a white running horse at its centre. It is fresh and unmarked.",
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0965ac8b3061",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shield's crest bears a running horse, white upon green",
+   "shown": "on back",
+   "size_m": [
+    0.95,
+    0.95,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text names the green face, the steel rim and the white running horse of the House of Eorl. That device needs its own model, built on the shield kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:round-shield-of-the-mark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "round shield of the mark"
+ }
+}

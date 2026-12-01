@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A giant beetle, side view, full body, plain background. High domed glossy black carapace with closed wing-cases, six thick jointed black legs, broad low head with large curved horn-brown mandibles and visible jointed mouth parts. Body about two metres long. Low-poly, muted colours, realistic insect anatomy.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "fly"
+   ],
+   "colours": [
+    "lustrous black",
+    "horn brown",
+    "dark umber",
+    "dull grey-black"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its kind is 'flying insect', so wings under the wing-cases may need a fly clip, but no room shows it flying."
+   ],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "giant earth beetle",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This unbelievable insect is about the size of a small haystack. Its carapace is black and lustrous, and its mandibles\nare sharp and horny. As it is the size it is, you can see many of the interesting features of its mouth parts which\nwould be hard to make out on an insect of ordinary size. Not pretty.",
+     "kind": "flying insect",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "A giant earth beetle",
+     "a giant earth beetle"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [
+     "A giant earth beetle is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A beetle as big as a small haystack, a high domed carapace of lustrous black over six jointed legs. The head is broad and low, with heavy curved horn-brown mandibles and plainly visible jointed mouth parts beneath. Hard wing-cases sit closed along the back, with folded wings under them. It moves slowly and ponderously, then lunges with its jaws.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "55990db305e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its carapace is black and lustrous",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives a haystack-sized beetle with a lustrous black carapace and horny mandibles. Today it is only a crawler silhouette, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-earth-beetle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant earth beetle"
+ }
+}

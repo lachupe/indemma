@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small whole fresh raw catfish lying on its side, broad flat head, long whisker barbels, tapering body, slick dark grey brown skin with a pale belly, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark grey brown",
+    "mottled olive",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Catfish are scaleless while the shared text speaks of scales, so the model shows slick skin instead."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead catfish",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "catfish"
+    ],
+    "names": [
+     "a dead catfish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 28
+   },
+   "kit": "",
+   "look": "A small whole raw catfish lying on its side, with a broad flat head, long whisker barbels and a tapering body. Its skin is slick and fresh, and its eye is dull.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2c29aef79100",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you.",
+   "shown": "not shown",
+   "size_m": [
+    0.28,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in a pack, so it is not shown. The text describes a fresh fish, and its weight of half a pound makes it small."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-catfish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead catfish"
+ }
+}

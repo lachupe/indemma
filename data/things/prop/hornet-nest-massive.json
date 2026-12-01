@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A giant papery hornet nest hung on the trunk of a big old tree: a round egg-shaped nest about 4 m tall and 3 m across, built of layered grey-brown wood pulp and mud in overlapping scalloped sheets, a dark round entrance hole near the bottom, hanging from a thick limb and wrapped round the trunk piece it is fixed to, a short stub of the thick gnarled tree trunk and one limb above it, bark grey-brown. A few large hornets, as big as a hand, crawling near the hole. Dull earth colours only: no yellow and black stripes, no glow. Everything cut flat at the bottom of the trunk stub. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "natural",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Within a Massive Hornet Nest, room 121787 (MAPEDIT.356): hand prop outside the instance; the outside of the nest the player enters",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (prop 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "Massive hornet nest on a tree (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hornet-nest-massive",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-hornet-nest-massive",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b53d-586a-770b-96b4-b1ee5e1a67f7",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2779072,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Hornet_Nest_Massive.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-hornet-nest-massive",
+   "md5": "8c953eb2cbb3808234f0439f3f12694b",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/hornet-nest-massive",
+   "sha256": "2173c9faee5ee776386d300d741eed482272b01768f5666895a2e0481abb1031",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

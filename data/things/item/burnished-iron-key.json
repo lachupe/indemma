@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain iron key lying flat, side view, plain background. A round loop at the handle end, a straight shaft and a simple toothed bit. Burnished dark grey iron with a smooth, slightly polished surface.",
+   "category": "tool",
+   "colours": [
+    "polished dark grey",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This iron key has somehow been burnished, creating a surface that appears shinier than normal. It is average-sized, and has a loop on the handle that allows it to fit on a keyring.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "burnished iron key",
+    "keywords": [
+     "key",
+     "iron",
+     "burnished"
+    ],
+    "names": [
+     "a burnished iron key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "An average-sized iron key with a round loop at the handle end for a keyring, a plain shaft and a simple toothed bit. It is burnished to a smoother, shinier surface than plain iron, though it remains a dull metal.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f3cedacf8c29",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "has a loop on the handle that allows it to fit on a keyring",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.025,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives an average iron key that is burnished and has a loop for a keyring. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:burnished-iron-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "burnished iron key"
+ }
+}

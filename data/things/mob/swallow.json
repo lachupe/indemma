@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A small swallow bird, side view in flight, narrow sickle-shaped wings spread, long deeply forked tail, dark slate blue back, rust red throat, cream belly, small black beak, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide"
+   ],
+   "colours": [
+    "dark slate blue",
+    "rust red",
+    "cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.17,
+   "input": {
+    "key": "swallow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "High and low the swallow flies making dizzying turns. It is marvellous to watch it going after insects. Its wings are\nnarrow and sickle-shaped and its tail is forked.",
+     "kind": "bird",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A swallow",
+     "a swallow"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A swallow flies high above the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A small swallow with narrow, sickle-shaped wings and a deeply forked tail. Its back is dark slate blue, its throat rusty and its belly cream. It flies high, making sharp turns.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e2226f8edf82",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its wings are narrow and sickle-shaped and its tail is forked.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives narrow sickle wings and a forked tail. The current eagle model is far too large and the wrong shape."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swallow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swallow"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "prompt": "pr-1",
+ "place": "crack-in-the-mountain-wall-5358887",
+ "space": "space:crack-in-the-mountain-wall",
+ "bundle_hash": "cf3ae24d4d41",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A hidden crack in the rock face at the top of the mountains that leads into an ice cave. The walker squeezes sideways into the crack, goes on east to where ice forms on walls and ceiling, climbs down into a large freezing cave that runs south, and behind a hidden icicle finds the lair of an ice-demon.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5333045",
+   "name": "Crack in the Mountain Wall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the crack in the mountain face"
+  },
+  {
+   "key": "mume:928337",
+   "name": "Inside the Cold Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the walls and ceiling"
+  },
+  {
+   "key": "mume:6239600",
+   "name": "Freezing Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the beginning of a large cave"
+  },
+  {
+   "key": "mume:3933654",
+   "name": "Deep inside the Frozen Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Deep inside the Frozen Cave"
+  },
+  {
+   "key": "mume:13904722",
+   "name": "Ice-Demon's Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "As you step into this large cave"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6239600",
+   "exit": "up",
+   "to": "mume:928337",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "down further into the mountain"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "down further into the mountain",
+   "on the walls and ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5333045",
+   "exit": "south",
+   "to": "Top of the Misty Mountains",
+   "what": "a hidden crack in the mountain face at the summit, a tight squeeze taken sideways"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is MOUNTAINS for all five rooms and the client draws all five under the open sky; four of them say ceiling or cave in their own words and are under rock. No sun flag is set on any, so nothing measured confirms it: a stated sky here changes the drawing of the whole place and how the rules find it.",
+  "The first room is only 'the crack in the mountain face', a tight squeeze: it may be a cleft open above (`ravine`) rather than roofed; it is read under rock with the room east of it, which has a ceiling.",
+  "The way down from the Cold Crack to the Freezing Cave is 'down further into the mountain' and nothing more: it is read `over` (Pandora draws the cave under the crack), but the text would as well bear a passage sloping down to the south, where MMapper's sheet draws the cave."
+ ]
+}

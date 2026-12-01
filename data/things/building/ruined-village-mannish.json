@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The ruins of an abandoned Mannish village or small town, seen as one group about 24 m wide and 18 m deep, after a raid: a ring of smooth upright tree trunks as a palisade, about 2.5 m tall, with several wide gaps and splintered strike marks, and inside it five ruined buildings: two long timber houses with their thatch roofs burned away and roof beams hanging, a broken old stable with half its wall missing, a collapsed stone watchtower stump with fallen blocks at its foot, a stone well with a few rim stones missing in a small yard. Dark charred beams, grey ash, rubble, grass and weeds growing through the floors. No fire, no smoke, no bodies, no bright colours, nothing alive. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Entrance to the Ruins 120599 and the abandoned town south of it: stockade of smooth trunks with strike marks and gaps, shadowy buildings, an old stable, a destroyed watchtower, a stone well in a courtyard (120781); the outside look of the ruined-town instance (MAPEDIT.354)",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Ruined Mannish village or town: broken palisade, roofless houses, tower and well (Greenway)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:ruined-village-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-ruined-village-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b540-60c8-74ab-8b7f-80241cea6ec3",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills (quarter, quarter back, front) on arch, 2026-11-07 (storage-notes/models-2026-11-07/mapedits/sheet.png)",
+   "bytes": 2928720,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Ruined_Village_Mannish.glb",
+    "pack": "meshy-mapedits-batch-2026-11-07"
+   },
+   "job": "mapedits-ruined-village-mannish",
+   "md5": "0be094f826d3e973c4cb63fb5ad1497e",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/ruined-village-mannish",
+   "sha256": "ae6c8f90b37e843d8aac319a4649fb113f70c89e222c26cb02192b92e664e697",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "prompt": "pr-1",
+ "place": "old-outpost-14844327",
+ "space": "space:old-outpost",
+ "bundle_hash": "1667bb006fe2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The ruin of an old outpost on a ring of hilltops above the plains: a hidden way through thick bushes leads onto a juniper slope, which climbs north to a level hilltop inside a broken stone wall, its northern end windswept over a cliff, with a hewn entry going down into the rock. East of it lie a grassy summit with a blocked well and a hidden stone slab down into a cave, a long-used camp on the hill's southern slope, and two juniper hilltops above a sheer drop to a trail.",
+ "kind": "hilltop ruin",
+ "rooms": [
+  {
+   "key": "mume:13466673",
+   "name": "Grassy Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ground slopes down southward"
+  },
+  {
+   "key": "mume:11282197",
+   "name": "Old Outpost",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Ground is quite level"
+  },
+  {
+   "key": "mume:10699175",
+   "name": "Small Camp",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Upon this large hill"
+  },
+  {
+   "key": "mume:7646365",
+   "name": "Old Outpost",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The wind blows hard here high above the plains"
+  },
+  {
+   "key": "mume:6822537",
+   "name": "Upon a Tall Grassy Hill",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The grass grows thick upon this hill top."
+  },
+  {
+   "key": "mume:204704",
+   "name": "Tall Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The hill slopes steadily upwards to the north."
+  },
+  {
+   "key": "mume:12488060",
+   "name": "Tall Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The hill slopes southward."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13466673",
+   "exit": "north",
+   "to": "mume:11282197",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "slopes down southward from a high hill"
+  },
+  {
+   "from": "mume:10699175",
+   "exit": "north",
+   "to": "mume:6822537",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Southward the the hill slopes down"
+  },
+  {
+   "from": "mume:204704",
+   "exit": "north",
+   "to": "mume:12488060",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The hill slopes steadily upwards to the north."
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "The ground slopes down southward",
+   "The hill slopes steadily upwards to the north.",
+   "Southward the the hill slopes down",
+   "hilltops to the west and east seem to be about the same level"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13466673",
+   "exit": "south",
+   "to": "Brushwood",
+   "what": "a hidden way through thick berry bushes at the foot of the slope"
+  },
+  {
+   "room": "mume:7646365",
+   "exit": "down",
+   "to": "Secret Way",
+   "what": "an entry way hewn in the rock face, leading down into a tunnel"
+  },
+  {
+   "room": "mume:6822537",
+   "exit": "down",
+   "to": "Moist Cave",
+   "what": "a hidden stone slab on the hilltop over a domed cave"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; every room is drawn under the open sky from its text (wind, swallows, views over the plains), which a sun reading in the game could confirm.",
+  "How far the hilltops stand above the Grassy Slope, the Small Camp and the southern Tall Hill is not given; written as one storey of hillside, but it may be more.",
+  "The two Old Outpost rooms are written built for their ruined stone wall and buried foundations, though their ground is the natural hilltop; the drawing should put the broken wall along their west side above the cliff.",
+  "The Tall Hill rooms speak of a drop of at least four fathoms to a trail winding round the hill with no exit there; the drawing should keep that trail below and outside the place.",
+  "The Old Outpost's down exit leaves through a hewn entry that the text puts at the highest point to the north, while MMapper's sheet has no room there; check that the Secret Way's mouth is drawn on the outpost's north side."
+ ]
+}

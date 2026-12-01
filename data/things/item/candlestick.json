@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old pewter candelabrum standing upright, round weighted base, central stem with two curved side arms, three cups each holding a yellowish-white candle, dull grey worn metal with small dents, unlit, plain background, front view",
+   "category": "light",
+   "colours": [
+    "dull pewter grey",
+    "yellowish white"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "six pounds"
+    },
+    "description": "It is a rather old-looking three-armed candlestick made from pewter. Its candles are a yellowish white colour.",
+    "identify": "light source",
+    "key": "candlestick",
+    "keywords": [
+     "candlestick",
+     "stick"
+    ],
+    "names": [
+     "a candlestick"
+    ],
+    "now": {},
+    "type": "Light",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "An old three-armed pewter candlestick: a round base, a central stem, and two curved side arms, each arm and the stem ending in a cup. It holds three yellowish-white candles. The pewter is dull and worn with age.",
+   "material": [
+    "pewter",
+    "wax"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c79a8b12ca75",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a rather old-looking three-armed candlestick made from pewter",
+   "shown": "in hand",
+   "size_m": [
+    0.35,
+    0.45,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes an old three-armed pewter candlestick with yellowish candles, which no kit covers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:candlestick",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "candlestick"
+ }
+}

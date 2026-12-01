@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long flowing linen skirt in dull orange, gathered at the waist, falling to the ankles, with a simple stitched pattern along the hem in pale tan thread, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull orange",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The hem of this skirt was sewn into simple decorations, the skirt is long and flowing and was carefully made of good quality linen.",
+    "identify": "clothing",
+    "key": "orange flowing skirt",
+    "keywords": [
+     "skirt",
+     "orange"
+    ],
+    "names": [
+     "an orange flowing skirt"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A long, flowing linen skirt falling from the waist to the ankles. The hem is sewn with simple stitched decorations. It is carefully made and fresh.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "00c5bca1352f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hem of this skirt was sewn into simple decorations",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.5,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long, flowing linen skirt with a simply decorated hem."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-flowing-skirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange flowing skirt"
+ }
+}

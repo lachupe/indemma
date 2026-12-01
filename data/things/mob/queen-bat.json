@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "implied",
+   "brief": "A large cave bat, side view, wings half spread, wingspan about 1.8 metres, furred dusky brown body, dark grey-brown leathery wing membranes with thin finger bones, large pointed ears, small snub muzzle with pale teeth, low-poly, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite",
+    "hang"
+   ],
+   "colours": [
+    "dusky brown",
+    "dark grey-brown",
+    "dull pale tan",
+    "cave black"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The text gives no size; the 'queen' size is inferred from the name."
+   ],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "queen bat",
+    "names": [
+     "A queen bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "The queen bat is here, emitting piercing squeaks."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Goblin-town",
+     "Moria",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A cave bat larger than the common swarm, about the span of a man's outstretched arms, with leathery wings and a furred body. Dusky brown fur, darker grey-brown wing membranes, large ears and a small snub muzzle with bared pale teeth. It hangs or flutters restlessly and squeaks shrilly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6e9459258c5f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The queen bat is here, emitting piercing squeaks.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette placeholder. The name 'queen' suggests a bigger bat than the common kind, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:queen-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "queen bat"
+ }
+}

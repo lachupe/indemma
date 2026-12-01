@@ -1,0 +1,151 @@
+{
+ "prompt": "pr-1",
+ "place": "steep-gravel-passageway-16061021",
+ "space": "space:steep-gravel-passageway",
+ "bundle_hash": "6a40dd8b5fe4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A door in the top of the Steep Knoll opens onto a steep gravel slide running down beneath the mound to an old cobwebbed corridor and chamber, once furnished with tapestries and shields, which lead east to an ancient round pillared hall lit by magical coals and strewn with skeletons. A hidden granite plate in the hall's floor drops into a flooded chamber, whose west side runs into a collapsed, wet corridor; from the corridor, the hall's north shaft and the collapsed corridor, ways climb back to the gravel passage, and hidden doors let out to the Dried-up Channel and the Stunted Hummocks.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "fp:695e87a4a0ce",
+   "name": "Steep Gravel Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leading further beneath the mound"
+  },
+  {
+   "key": "fp:807c55edb9b9",
+   "name": "Cobwebbed Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "covers the stony ground of this old corridor"
+  },
+  {
+   "key": "fp:834fa5ea1f5d",
+   "name": "A Cobwebbed Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The floor is made of large flagstones"
+  },
+  {
+   "key": "fp:1733da095d1d",
+   "name": "A Round Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a narrow shaft winds upwards into the darkness"
+  },
+  {
+   "key": "fp:a69c5895534d",
+   "name": "Underwater Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Clear, cold water now fills the entire chamber."
+  },
+  {
+   "key": "fp:3628be153339",
+   "name": "Collapsed Underground Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the walls and the ceiling have collapsed"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:807c55edb9b9",
+   "exit": "up",
+   "to": "fp:695e87a4a0ce",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A dark hole is visible high above"
+  },
+  {
+   "from": "fp:1733da095d1d",
+   "exit": "north",
+   "to": "fp:695e87a4a0ce",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a narrow shaft winds upwards into the darkness"
+  },
+  {
+   "from": "fp:a69c5895534d",
+   "exit": "up",
+   "to": "fp:1733da095d1d",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:UNDERWATER"
+  },
+  {
+   "from": "fp:3628be153339",
+   "exit": "up",
+   "to": "fp:695e87a4a0ce",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "Far above on the western wall"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "It is extremely steep, leading further beneath the mound",
+   "a narrow shaft winds upwards into the darkness",
+   "Clear, cold water now fills the entire chamber.",
+   "Far above on the western wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:695e87a4a0ce",
+   "exit": "up",
+   "to": "Steep Knoll",
+   "what": "a door in the top of the grassy knoll by its toppled marker stones"
+  },
+  {
+   "room": "fp:807c55edb9b9",
+   "exit": "west",
+   "to": "Dried-up Channel",
+   "what": "a secret door behind a hanging shield"
+  },
+  {
+   "room": "fp:3628be153339",
+   "exit": "north",
+   "to": "Stunted Hummocks",
+   "what": "a hidden passage out through the rubble to the hummocks"
+  }
+ ],
+ "doubts": [
+  "The Round Hall's down exit to the Underwater Chamber is a hidden granite plate that neither text mentions, so 'over' (a trapdoor) comes only from the exits and the flooded terrain; check that the chamber is drawn under the hall.",
+  "The Round Hall's north exit is a 'narrow shaft' that 'winds upwards' to the gravel passage; it is written 'along' to the north, but it may be a near-vertical shaft to be drawn 'over'.",
+  "Three ways climb into the one Steep Gravel Passageway, from north of the Cobwebbed Corridor, north of the Round Hall and west of the Collapsed Underground Corridor, and the passage sees a tunnel mouth high on its eastern wall; the sides do not fit one slide, so a second look should decide where the passage lies against the rooms below.",
+  "The Collapsed Underground Corridor and the Underwater Chamber are set two levels below the entry; how deep they lie is not stated, and the collapsed corridor's hidden passage north still comes out on the open Stunted Hummocks, as the corridor's west door does on the Dried-up Channel.",
+  "The Round Hall's terrain is INDOORS, but it lies under the mound with a shaft rising from it, so it is drawn under_rock and built rather than as a roofed house.",
+  "Whether the Steep Gravel Passageway and the Collapsed Underground Corridor are hewn or natural is not said; the beams and the furnished rooms suggest a dug structure, so both are written hewn.",
+  "The found layer calls this a cave, but the tapestries, shields, flagstones, pillars and skeletons under a mound with old marker stones read as a ruined barrow or vault; check which kind the drawing should use."
+ ]
+}

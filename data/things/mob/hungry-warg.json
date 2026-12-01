@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "warg",
+   "basis": "stated",
+   "brief": "A great gaunt wolf-like beast seen from the side, dark grey and brown shaggy coat, ribs showing, long muzzle with bared teeth, head low sniffing the ground, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "dark grey",
+    "dirty brown",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.1,
+   "input": {
+    "key": "hungry warg",
+    "names": [
+     "A hungry warg"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "warg",
+    "room": [
+     "A hungry warg stands here, sniffing around for flesh."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A great gaunt wolf-like beast with a dark grey shaggy coat, ribs showing, a long muzzle and bared teeth, nose to the ground for flesh. Keep the existing Tripo warg.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d9e411105d28",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hungry warg stands here, sniffing around for flesh.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The warg model is matched by name and fits a warg kept in the goblins' kennels. The room adds only hunger, which suits a gaunt warg."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hungry-warg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hungry warg"
+ }
+}

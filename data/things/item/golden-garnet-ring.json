@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth gold finger ring with tiny gold vines and engraved leaves twining around a small setting on top holding a cut dark red gemstone, muted gold, standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "An exceptionally smooth, polished band of gold wraps around in an unending\ncircle to form this ring. Miniature gold vines with intricately engraved leaves\nweave around to form a small inset, in which rests a finely cut garnet.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Nosummon",
+     "Cure critical"
+    ],
+    "identify": "object",
+    "key": "golden garnet ring",
+    "keywords": [
+     "ring",
+     "jewelled",
+     "golden",
+     "golden-ring",
+     "garnet-ring",
+     "golden-garnet",
+     "golden-garnet-ring"
+    ],
+    "names": [
+     "a golden garnet ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A smooth, polished gold band. Tiny gold vines with engraved leaves twine around the top to form a small setting. A finely cut garnet rests in the setting.",
+   "material": [
+    "gold",
+    "garnet"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a78ed4c511ec",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "in which rests a finely cut garnet",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This uses the same gold-vine ring model as the emerald ring, set with a garnet instead."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-garnet-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden garnet ring"
+ }
+}

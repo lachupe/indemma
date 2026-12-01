@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "worm",
+   "basis": "stated",
+   "brief": "A large leech, side view, fat slimy segmented body, dark olive-black with faint muddy brown stripes, round sucker at each end, body stretched forward, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "inch_crawl",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive black",
+    "muddy brown",
+    "dull ochre stripes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.05,
+   "input": {
+    "key": "large leech",
+    "names": [
+     "A large leech"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "animal",
+    "room": [
+     "A large leech is moving close to you, searching for blood."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Road to Tharbad",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A fat, slimy, segmented leech about thirty centimetres long. It is dark olive-black above with faint brownish stripes, and has a sucker at each end. It inches and stretches towards warm blood.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e0e35d330d57",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large leech is moving close to you, searching for blood.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a crawler silhouette. A leech hunting for blood needs its own simple model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-leech",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/large-leech-model",
+   "sha256": "0ebda7133890977f1f5f86c155c21a03ff2c16c68b356f665377b79225cdd671",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large leech"
+ }
+}

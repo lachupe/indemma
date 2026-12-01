@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long tapering carrot, reddish orange-yellow, a few thin green leaf stalks at the top, smears of brown dirt, several small bite marks taken from one side, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "reddish orange-yellow",
+    "earth brown",
+    "green"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The carrot is long and reddish yellow with still a few strands of green leaves attached to the top. It is still quite dirty and upon closer examination it appears as if a small creature has taken a number of bites out of the juicy carrot.",
+    "identify": "food",
+    "key": "carrot",
+    "keywords": [
+     "carrot",
+     "vegetable"
+    ],
+    "names": [
+     "a carrot"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A long tapering carrot, reddish-yellow, with a few strands of green leaf at its top. It is still smeared with dirt, and small bite marks are taken out of its side.",
+   "material": [
+    "root"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d61ccad4ec0d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long and reddish yellow with still a few strands of green leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.035,
+    0.035
+   ],
+   "v": "iw-1",
+   "why": "The text describes its colour, the leaves, the dirt and the bites. It is food carried in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:carrot",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "carrot"
+ }
+}

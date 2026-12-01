@@ -1,0 +1,152 @@
+{
+ "prompt": "pr-1",
+ "place": "the-brockenbores-4013152",
+ "space": "space:the-brockenbores",
+ "bundle_hash": "7c1cff2e1970",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The Brockenbores: old, tiny tunnels with smooth mud walls in the hills of Scary, entered by a hole barely big enough for a hobbit in the hillside north of a small field. The tunnels twist east and west into dead ends; on the east side the ground slopes up to a dead end with a hidden way up into a pit at a spring, and in the north-west the walls part into a small cave holding dust-covered chests.",
+ "kind": "tunnels",
+ "rooms": [
+  {
+   "key": "mume:16293148",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the old Brockenbores"
+  },
+  {
+   "key": "mume:4412652",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smooth mud walls seem to edge"
+  },
+  {
+   "key": "mume:16025966",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smooth mud walls seem to edge"
+  },
+  {
+   "key": "mume:7144627",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel seems to be slightly wider"
+  },
+  {
+   "key": "mume:5696548",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You appear to have come to a dead end."
+  },
+  {
+   "key": "mume:814697",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smooth mud walls seem to edge"
+  },
+  {
+   "key": "mume:14980821",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cold stone walls seems to close in"
+  },
+  {
+   "key": "mume:8401868",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "unbroken mud walls seem to mock you"
+  },
+  {
+   "key": "mume:10692221",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smooth mud walls seem to edge"
+  },
+  {
+   "key": "mume:14788361",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the smooth mud walls seem to edge"
+  },
+  {
+   "key": "mume:16420495",
+   "name": "The Brockenbores",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "some kind of small cave with"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7144627",
+   "exit": "east",
+   "to": "mume:8401868",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "the ground slopes up to the east"
+  }
+ ],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "following the twists and turns of the tiny tunnel",
+   "the ground slopes up to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16293148",
+   "exit": "south",
+   "to": "Grassy Field",
+   "what": "a small hole in the northern hillside, a circle of light"
+  },
+  {
+   "room": "mume:8401868",
+   "exit": "up",
+   "to": "At a Spring",
+   "what": "a hidden way up out of the tunnel's end into the floor of a pit in the hills"
+  }
+ ],
+ "doubts": [
+  "Whether the tunnels were dug (hewn) or are natural is not said; the smooth mud walls and the Shire's old Brockenbores are read as dug, but a second look may make them natural burrows.",
+  "One dead end (the west-south one) speaks of cold stone walls while the others are mud; it is written natural, and the drawing may keep it in the same mud as the rest.",
+  "The east slope up to the dead end with the hidden way up is written as a step; how far the tunnel climbs, and how deep the dead end lies under At a Spring's pit floor, is left open.",
+  "The rooms have no sun flag and terrain TUNNEL and CAVERN; all are taken as under rock from their words."
+ ]
+}

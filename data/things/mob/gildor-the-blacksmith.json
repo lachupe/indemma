@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall strong broad-shouldered man with pointed ears, dark hair tied back, sleeveless undyed linen shirt, thick brown leather apron, stiff brown leather sleeves, gloves and trousers, brown belt, holding a large iron warhammer, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "large warhammer"
+   ],
+   "clips": [
+    "work",
+    "attack_bash"
+   ],
+   "colours": [
+    "dark brown leather",
+    "undyed linen",
+    "soot grey",
+    "dull iron"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "key": "gildor the blacksmith",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A strong looking elven blacksmith, busy forging weapons and armour. He is not disheartened by the fact that his shop\ndoes not have the same patronage as the larger one in Harlond.",
+     "gear": [
+      "a large warhammer (wielded)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "14",
+     "sex": "male"
+    },
+    "names": [
+     "Gildor the blacksmith"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable gildor-smith",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Gildor"
+     }
+    },
+    "room": [
+     "Gildor the blacksmith is here, busy forging a sword."
+    ],
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A strong, broad-shouldered elven smith, dark hair tied back, with a sober working face. He wears rigid brown leather sleeves, gloves and trousers with a brown belt and a sleeveless linen shirt under a leather apron. He swings a large warhammer at the forge. Keep the notable's elf body but drop the bow and archer gear for the hammer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bdfae1d05138",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A strong looking elven blacksmith, busy forging weapons and armour.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-chosen elf body stays, but the text says a strong blacksmith forging with a warhammer, not an archer. Only the gear changes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gildor-the-blacksmith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gildor the blacksmith"
+ }
+}

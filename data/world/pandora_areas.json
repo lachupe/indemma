@@ -1,0 +1,814 @@
+{
+ "schema": 1,
+ "about": "Areas for tools/pandora_match.py (docs/terrain-pandora-plan.md, 2 step 4). An area is defined on MMapper's graph, not by Pandora's region tags. Rooms are overlay keys (mume:<server id>, fp:<fingerprint>) or map:<MMapper id>. anchors and checks: {id, from, exit, room, pd, pd_from}: the room entered from `from` by `exit`, and the Pandora ids expected; a check (never an anchor) may add accept: medium with accept_why, the reason: it then passes with its room paired at medium, still through the exit and to the ids expected. The traversal starts at the anchors' rooms, follows every exit both ways and never enters: the `from` room of an anchor or an entry, a room listed in stop.rooms, a room whose MMapper area is not in stop.areas, a room of a terrain in stop.terrain, a room outside stop.box [west, east, south, north] in MMapper cells; it never crosses an exit of stop.exits [{room, exit}], and ends at stop.max_rooms rooms or stop.max_hops hops. rooms: a hand list added to the mask (the whole mask when there are no anchors). kind: local_space or surface. step: world units per Pandora z step (2.3). draft: reported, never failing. place (read by tools/pandora_place.py, every field optional): {space: the id of the space the client's rules find for these rooms, which the placer's entry is laid over (pandora:<name> of its own without it), anchor: the id of the anchor or check the space is entered by as the layout sees it, name, icon, pieces: beside (a part Pandora draws away behind a long exit stands at its door) or verbatim, o: [x, y], z_ref: z, floor: cave (the space's dry rooms under rock are laid with the cave's rock whatever their terrain) or rooms, region: the client's region for the rooms MMapper files under no area, storeys: a table {Pandora z: storey} in place of the rule, columns: [{from, exit, to}] the rooms from `from` by a way up or down as far as `to` a storey a room, in its column or in the one Pandora draws them in, also: rooms of the space outside the area's mask (another area's or none's), kept in it and derived from their neighbours, never placed by Pandora, moves: [{from, exit, to, by: [east, north, storeys], why}] the rooms behind that exit moved as a whole where MUME grew rooms since 2015 that Pandora's drawing has no room for; anchor may also be the way said outright, {room, exit, to}, heights: stated (every room says its elevation, 0 on its storey's floor, so the client's own elevation rule raises no room of the space), slopes: true (a room is written on the storey of the rooms it is joined to along the ground, its true height kept in its elevation; needs heights stated), lines: none (no exit inside may be drawn by the game as a line or an arrow, which since 2026-10-02 is an exit between two rooms of one storey that do not touch, a way to another storey being drawn as the room's stair or doorway with its words: the placer stretches passages along long level exits, moves the end of a passage over its drop, moves a piece without the rooms that do not fit and makes those a space inside, and refuses to write while a line is left), lines_kept: [{from, exit, why}] the lines the area keeps all the same, each with its reason, stretch: passages (a long level exit is closed by making the passage along it longer, the rule) or any (any room stretches, is widened, tucked under the room on another side, run past a room in the way), stretch_max: the longest a room is made, in cells (3)}. edges: the area's edges in words, for the reader; no tool reads it. confirmed_edge: which edge the user confirmed, and when. climbs (false when absent): true where an outdoor up or down exit is to be drawn as two offset rooms joined by a ledge (TODO R.3), not as a stack. room_scale (null when absent: none): the area's relief scale, 0.70 to 1.0, emitted later as the overlay's per-room relief_scale. Neither is read by the matcher; the later packages (the placer, the bake) read them.",
+ "areas": [
+  {
+   "name": "noc",
+   "title": "NOC: the orc city of Goblin-town, MMapper's displaced sheet at x 431..468, y -100..-78",
+   "kind": "local_space",
+   "step": 2.3,
+   "anchors": [
+    {"id": "E1", "from": "mume:12154033", "exit": "d", "room": "mume:1534591", "pd_from": 14284, "pd": 14285,
+     "note": "Behind the Crack, down to the Orc Guard Room"},
+    {"id": "E2", "from": "mume:619418", "exit": "d", "room": "mume:14649199", "pd_from": 12312, "pd": 14477,
+     "note": "Shady Place on the mountainside, down to the Hidden Cave"},
+    {"id": "E3", "from": "mume:15741525", "exit": "d", "room": "mume:2060386", "pd_from": 10727, "pd": 10728,
+     "note": "A Slag Pit, down to the Drafty Tunnel"}
+   ],
+   "checks": [
+    {"id": "E4", "from": "mume:15758418", "exit": "w", "room": "mume:7647268", "pd_from": 14384, "pd": 14383,
+     "note": "At the Wolf Gate, west to The Wolf's Gate: level, the check anchor (plan 2.3)"}
+   ],
+   "entries": [
+    {"room": "mume:12154033", "exit": "d"},
+    {"room": "mume:619418", "exit": "d"},
+    {"room": "mume:15741525", "exit": "d"},
+    {"room": "mume:15758418", "exit": "w"}
+   ],
+   "stop": {"areas": ["Goblin-town", ""]},
+   "rooms": [],
+   "place": {"space": "space:goblin-town", "also": ["mume:12154033", "mume:15521020"], "also_why": "MAPEDIT.75 round 3 (the user, 2026-10-20: \"I mean 8438 and the room after to the instance below it\"): Behind the Crack (8439) and Dark Dry Cave (8438), on MMapper's sheet north of the trail, are rooms of Goblin-town, placed from their ways (8439 down to the Orc Guard Room)", "anchor": "E4", "name": "Goblin-town", "icon": "cave", "pieces": "beside",
+             "floor": "cave", "region": "goblin_caves",
+             "moves": [{"from": "mume:758267", "exit": "w", "to": "mume:15935909", "by": [3, 0, 0], "rooms": ["mume:15935909"], "why": "MAPEDIT.45 item 7 (the user, 2026-10-16: \"Why are 9216 and 9217 separated like this?\"): Limestone Cave (9217) on Underground Junction (9216)'s west side, where MMapper has it; Pandora draws it four cells west; it alone moves, its way down to 9454 a stair as before"}]}
+  },
+  {
+   "name": "misty-block",
+   "title": "The outdoor block around NOC: from the Hill-men's village over the Bruinen's north bank and the Misty Mountains to the Anduin vale's edge",
+   "draft": false,
+   "confirmed_edge": "west: the user, 2026-10-01",
+   "note": "No draft since the ship candidate of 2026-10-02 (docs/tasks/misty-block-ship/SHIP.md): its seven rooms are placed (data/overlays/pandora_surface.json) and the bake stands its rooms by the relief reading (bake.json, facts.areas.misty-block). The edges are rules on MMapper's graph, no box: see `edges`. The user's answer on the west edge (2026-10-01): \"What about the area outside and to the west? Like all west, up to the Hillman village?\" Pandora's offset pd - 2*mm is (-104, 152) south of the Bruinen, (-108, 155) from the village to the ford, and drifts to (-122, 154) at the Anduin vale's edge: from the village to that edge MMapper is 80 cells wide and Pandora 73.",
+   "kind": "surface",
+   "step": 2.3,
+   "climbs": true,
+   "room_scale": null,
+   "place": {"surface": {"max_rooms": 8, "stretch": true, "stretch_max": 2, "why": "P6 (docs/terrain-pandora-plan.md, 2.7c): rooms of the world move only where the game draws a line and Pandora a step; a room is made at most two cells long"}},
+   "edges": {
+    "west": "The Hill-men's village (the user, 2026-10-01): Entrance to the Hillmen Village, Inside the Gate, Inside the Village, Town Hall, Hillmen House, Stables, Watchtower, at x 391..393, y -53..-50. It is a dead end and the block's westernmost land: no exit leaves there, so no rule is needed, and H1 and H2 hold that the traversal reaches it.",
+    "south": "The Bruinen and Eoghha. Five exits join the block to the Ettenmoors south of it, and their outer rooms are the anchors' `from` rooms, listed in stop.rooms too: The River Bruinen below the bend (W2a), Path to the Mountains south of the ford (W3a, where the trail from Rivendell comes in) and Eoghha's three hills (W1a-c). South of them Pandora and MMapper agree by one offset (-104, 152); north of them Pandora stands at (-108, 155) and then drifts. Eoghha itself, the Wild Forest and the moors down to the Old East Road are outside. East of Eoghha nothing leads south. The city of Goblin-town (noc) is shut out by the four rooms its ways enter.",
+    "north": "No exit leaves: the map ends. Path to Angmar stops at its last mapped room (N1).",
+    "east": "MMapper's area name: the block ends where 'the Misty Mountains' meets 'the Northern Anduin Vale', at x 472 | 473, y -63..-56. Eight exits cross, listed as entries; the road to the Old Ford leaves by the southernmost (E6)."
+   },
+   "anchors": [
+    {"id": "W1a", "from": "mume:7102540", "exit": "n", "room": "mume:7012964", "pd_from": 12122, "pd": 12123, "note": "Eoghha's hills: Large Hill to Large Hill"},
+    {"id": "W1b", "from": "mume:11023434", "exit": "n", "room": "mume:11584185", "pd_from": 12125, "pd": 12124, "note": "Eoghha's hills: Flat Hill to Swamp"},
+    {"id": "W1c", "from": "mume:2501653", "exit": "n", "room": "mume:9738036", "pd_from": 11730, "pd": 11731, "note": "Eoghha's hills: Flats to Flats"},
+    {"id": "W2a", "from": "mume:1794680", "exit": "e", "room": "mume:2352632", "pd_from": 5208, "pd": 5207, "note": "The River Bruinen, upstream: the first room off the Ettenmoors' offset"},
+    {"id": "W3a", "from": "mume:15658792", "exit": "n", "room": "mume:8364319", "pd_from": 5128, "pd": 5133, "note": "Path to the Mountains to Trail, the way to the ford from Rivendell's side"}
+   ],
+   "checks": [
+    {"id": "W2b", "from": "mume:11017398", "exit": "n", "room": "mume:6872338", "pd_from": 5205, "pd": 5204, "note": "The River Bruinen to Bend in the River Bruinen, beside the ford"},
+    {"id": "W3b", "from": "mume:2115862", "exit": "n", "room": "mume:13645315", "pd_from": 5134, "pd": 5135, "note": "Crossing in the Trail to Ford in the River Bruinen"},
+    {"id": "H1", "from": "mume:14276749", "exit": "w", "room": "mume:1400291", "pd_from": 5151, "pd": 5152, "note": "The west end: Barren Plain to Entrance to the Hillmen Village"},
+    {"id": "H2", "from": "mume:8875886", "exit": "n", "room": "mume:796343", "pd_from": 5153, "pd": 5154, "note": "Inside the Gate to Inside the Village"},
+    {"id": "N1", "from": "mume:6942829", "exit": "n", "room": "mume:16606360", "pd_from": 5186, "pd": 5187, "note": "The north end: Path to Angmar, where the map stops"},
+    {"id": "E5", "from": "mume:13057154", "exit": "u", "room": "mume:15170683", "pd_from": 11883, "pd": 11882, "note": "The east seam: Trail to the High Pass, up"},
+    {"id": "E1o", "from": "mume:15521020", "exit": "n", "room": "mume:12154033", "pd_from": 14283, "pd": 14284, "note": "Dark Dry Cave to Behind the Crack, the room over noc's E1"},
+    {"id": "E2o", "from": "mume:8978779", "exit": "s", "room": "mume:619418", "pd_from": 12311, "pd": 12312, "note": "On a Rocky Hill to Shady Place, over E2"},
+    {"id": "E3o", "from": "mume:13626600", "exit": "n", "room": "mume:15741525", "pd_from": 10726, "pd": 10727, "note": "Rocky Path to A Slag Pit, over E3"},
+    {"id": "E4o", "from": "mume:10865468", "exit": "w", "room": "mume:15758418", "pd_from": 12173, "pd": 14384, "note": "Bend in the Path to At the Wolf Gate, before E4"},
+    {"id": "E6", "from": "mume:7040300", "exit": "e", "room": "mume:2255528", "pd_from": 11922, "pd": 14013, "note": "The east end: Old Dwarven Road to Road to the Old Ford"}
+   ],
+   "entries": [
+    {"room": "mume:14865859", "exit": "w", "note": "Shadowy Plains"},
+    {"room": "mume:5387203", "exit": "w", "note": "Dark Forest"},
+    {"room": "mume:14123575", "exit": "w", "note": "Forest River"},
+    {"room": "mume:6025124", "exit": "w", "note": "Bend in the Forest River"},
+    {"room": "mume:5954866", "exit": "w", "note": "Dark Forest"},
+    {"room": "mume:11426316", "exit": "w", "note": "Dark Forest"},
+    {"room": "mume:8005545", "exit": "w", "note": "Wolf Glade"},
+    {"room": "mume:4421517", "exit": "w", "note": "Bleeding Forest, where the road to the Old Ford leaves"}
+   ],
+   "stop": {
+    "areas": ["the Misty Mountains", "the Ettenmoors", "Goblin-town", ""],
+    "rooms": ["mume:1534591", "mume:14649199", "mume:2060386", "mume:7647268",
+              "mume:1794680", "mume:15658792", "mume:7102540", "mume:11023434", "mume:2501653"]
+   },
+   "rooms": []
+  },
+  {
+   "name": "eoghha-hills",
+   "title": "DRAFT. Eoghha's hills: the Ettenmoors' land south of the block, from the Bruinen below the ford east to the mountains' foot and south to the South Fork of the Bruinen",
+   "draft": true,
+   "note": "A draft for the relief reading (docs/relief-reading.md, round 3): nothing is to be built on it, and the bake must not pick it up. It is the neighbour misty-block's seam at Eoghha's three hills opens on. Today's land there stands on the heightmap's misplaced crest (60 to 70 at the seam, where the reading stands the block's side at 27 to 41), so it is read and solved TOGETHER with misty-block (tools/relief_read.py --area=misty-block --with=eoghha-hills): the seam is a slope of the solve, and the ring is kept for this area's other edges. No Pandora region tag is used: the mask is MMapper's area name, walked from the three hills, and a box where MMapper draws no edge.",
+   "kind": "surface",
+   "step": 2.3,
+   "climbs": true,
+   "room_scale": null,
+   "edges": {
+    "north": "misty-block: the three ways its anchors W1a-c come in by, taken here the other way (G1-G3), and its two stop rooms on the trail and the river (Trail north of Path to the Mountains, The River Bruinen above the bend), which shut the block out.",
+    "west": "A box, x 393: the River Bruinen runs at x 390..392, and the moors west of it are not Eoghha's. MMapper's area name ('the Ettenmoors') runs on across the river, so no rule on the graph ends it there.",
+    "south": "A box, y -75: the South Fork of the Bruinen (y -73..-75) and its south bank's first row. MMapper draws the moors south of it side by side with the fork's rooms, with no water between at x 398..412.",
+    "east": "MMapper's area name: 'the Ettenmoors' (and the rooms it files under no area) ends where 'the Misty Mountains' begins, at x 417..422."
+   },
+   "anchors": [
+    {"id": "G1", "from": "mume:7012964", "exit": "s", "room": "mume:7102540", "pd_from": 12123, "pd": 12122, "note": "Eoghha's hills: Large Hill (the block) south to Large Hill; misty-block's W1a the other way"},
+    {"id": "G2", "from": "mume:11584185", "exit": "s", "room": "mume:11023434", "pd_from": 12124, "pd": 12125, "note": "Swamp (the block) south to Flat Hill; W1b the other way"},
+    {"id": "G3", "from": "mume:9738036", "exit": "s", "room": "mume:2501653", "pd_from": 11731, "pd": 11730, "note": "Flats (the block) south to Flats; W1c the other way"}
+   ],
+   "checks": [],
+   "entries": [],
+   "stop": {
+    "areas": ["the Ettenmoors", ""],
+    "rooms": ["mume:8364319", "mume:2352632"],
+    "box": [393, 425, -75, -61]
+   },
+   "rooms": []
+  },
+  {
+   "name": "warrens",
+   "title": "The Troll Warrens: MMapper's area of that name under the Trollshaws, with the nine rooms it files under no area",
+   "note": "Placed from Pandora (the user, 2026-10-01: \"Land beside\": the deep half under the Dark Shaft). The mask is MMapper's area name alone: 149 rooms of 'the Troll Warrens' and 9 underground rooms with no area (the Side Passage and Sleeping Chamber, Precarious Ledge, two of the Expansive, Bouldered Cavern, the basin). The troll caves north of it (167 rooms MMapper files under 'the Trollshaws', joined by the Troll Burrow and the Crumbling Passage) are outside; the client's rules put the Warrens' north half in one space with them (patch:mume:13878962, 234 rooms), the south half in patch:mume:5398320 (96). The placer's entry is laid over the smaller space and holds all 158 rooms; the troll caves keep their 170.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "MMapper's area name. Ten ways lead in, listed as entries: eight from the Trollshaws' forest and ruins over it (seven of them ways down, and the door south of Rocky End), and two underground from the troll caves north of it (Troll Burrow, The Crumbling Passage), which MMapper files under 'the Trollshaws'."
+   },
+   "anchors": [
+    {"id": "T1", "from": "mume:4892928", "exit": "s", "room": "mume:6572233", "pd_from": 14251, "pd": 4438, "note": "Rocky End, south through the door into the Stone Tunnel: the one level way in from the open"}
+   ],
+   "checks": [
+    {"id": "T2", "from": "mume:11927722", "exit": "d", "room": "mume:5004126", "pd_from": 3668, "pd": 3669, "note": "Old Ruins, down to An Abandoned Cellar"},
+    {"id": "T3", "from": "mume:12388784", "exit": "d", "room": "mume:11718537", "pd_from": 3681, "pd": 13240, "note": "Blighted Land, down to A Deep Hole"},
+    {"id": "T4", "from": "mume:5245504", "exit": "d", "room": "mume:13469545", "pd_from": 14247, "pd": 3678, "note": "Dark Dreary Forest, down to the Cave"},
+    {"id": "T5", "from": "mume:14093553", "exit": "d", "room": "mume:11565311", "pd_from": 14192, "pd": 4457, "note": "Dark Dreary Forest, down to An Escape Route"},
+    {"id": "T6", "from": "mume:4870883", "exit": "s", "room": "mume:5596205", "pd_from": 22825, "pd": 22824, "note": "The troll caves north of the area: Troll Burrow to Troll Burrow"},
+    {"id": "T7", "from": "mume:15906380", "exit": "s", "room": "mume:1764149", "pd_from": 22866, "pd": 22867, "note": "The troll caves north of the area: The Crumbling Passage to the Crumbling Passage"}
+   ],
+   "entries": [
+    {"room": "mume:6919091", "exit": "d", "note": "Dark Dreary Forest (the Trollshaws)"},
+    {"room": "mume:14093553", "exit": "d", "note": "Dark Dreary Forest (the Trollshaws)"},
+    {"room": "mume:5245504", "exit": "d", "note": "Dark Dreary Forest (the Trollshaws)"},
+    {"room": "mume:1570373", "exit": "d", "note": "Dark Warped Woods (the Trollshaws)"},
+    {"room": "mume:5329443", "exit": "d", "note": "Dark Dreary Forest (the Trollshaws)"},
+    {"room": "mume:4892928", "exit": "s", "note": "Rocky End (the Trollshaws)"},
+    {"room": "mume:11927722", "exit": "d", "note": "Old Ruins (the Trollshaws)"},
+    {"room": "mume:12388784", "exit": "d", "note": "Blighted Land (the Trollshaws)"},
+    {"room": "mume:15906380", "exit": "s", "note": "The Crumbling Passage (the Trollshaws)"},
+    {"room": "mume:4870883", "exit": "s", "note": "Troll Burrow (the Trollshaws)"}
+   ],
+   "stop": {"areas": ["the Troll Warrens", ""]},
+   "rooms": [],
+   "place": {"space": "space:the-troll-warrens", "anchor": {"room": "mume:5398320", "exit": "e", "to": "mume:4892928"},
+             "also": ["mume:4892928", "mume:16591441"], "name": "The Troll Warrens", "icon": "cave", "pieces": "beside",
+             "floor": "cave", "region": "goblin_caves", "lines": "none", "leaves": ["space:the-trollshaws"],
+             "moves": [{"from": "mume:3168508", "exit": "u", "to": "mume:15163090", "by": [1, 0, 0],
+                        "why": "A Stone Stair and A Deserted Cave a cell east, a stair that leans over At a Nexus: the cell over the Nexus is then free for the Cave, whose one-way drop lands in the Caved-in Tunnel a cell north of it (Pandora draws the Cave 4 cells from where its drop lands)"}]}
+  },
+  {
+   "name": "ooc",
+   "title": "OOC: the Old Orc Caves under the Redhorn Pass, entered from the Mountain Trail, with the stair and the watchtower over the Guardroom",
+   "note": "Placed from Pandora (the user on round 2's pictures, 2026-10-02: \"Yes, land both\"). 'OOC' is the players' name for the orc caves under the Redhorn Pass (the logs: \"OOC is old orc caves\", \"8 pukes were OOC Redhorn, outside\"; the log uthar.poly.ooc.mov walks Tunnel under the Mountain, Under the Mountain, A Kennel, the Guardroom, High Cavehall and the Torture Chamber). MMapper files it under 'the Redhorn Pass'; the Warg Pen has no area. The client's rules make it the space cave:mume:16490480 (50 rooms; the Underground Lake, terrain WATER, is the 51st here).",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The rooms under rock joined to A Cave Entrance: MMapper's area 'the Redhorn Pass' or no area, and not a terrain of the open. Two ways lead in: the door east of the Mountain Trail (O1) and the back way, up from A Small Cave north of the Torture Chamber (O2), which MMapper gives the terrain MOUNTAINS."
+   },
+   "anchors": [
+    {"id": "O1", "from": "mume:16490480", "exit": "e", "room": "mume:11259183", "pd_from": 3800, "pd": 3801, "note": "Mountain Trail, east through the door into A Cave Entrance: the front"}
+   ],
+   "checks": [
+    {"id": "O2", "from": "mume:9121913", "exit": "u", "room": "mume:7830564", "pd_from": 3842, "pd": 3811, "note": "The back way: A Small Cave, up into A Steeply Descending Passage",
+     "accept": "medium",
+     "accept_why": "The pair is right and can be no higher: the 2015 Pandora file holds A Small Cave's description under this room (pd 3811 and pd 3842 have the same text), so the description does not agree and the matcher's high is out of reach. The name is the only one of its kind in both maps, and both of the room's exits agree: south through the door to the Torture Chamber (pd 3810) and down to A Small Cave (pd 3842), both seeds at high; no other room competes."},
+    {"id": "O3", "from": "mume:11921428", "exit": "u", "room": "mume:9944", "pd_from": 3802, "pd": 8966, "note": "Inside: the Guardroom, up the Winding Stone Staircase (the stack under the watchtower)"},
+    {"id": "O4", "from": "mume:9944", "exit": "u", "room": "mume:13156908", "pd_from": 8966, "pd": 8967, "note": "Inside: the staircase, up to The Redhorn Pass Watchtower"}
+   ],
+   "entries": [
+    {"room": "mume:16490480", "exit": "e", "note": "Mountain Trail (the Redhorn Pass)"},
+    {"room": "mume:9121913", "exit": "u", "note": "A Small Cave (the Redhorn Pass)"}
+   ],
+   "stop": {"areas": ["the Redhorn Pass", ""], "terrain": ["FOREST", "FIELD", "HILLS", "MOUNTAINS", "ROAD", "BRUSH"]},
+   "rooms": [],
+   "place": {"space": "space:the-old-orc-caves", "anchor": "O1", "name": "The Old Orc Caves", "icon": "cave", "pieces": "beside",
+             "floor": "cave", "region": "misty_mountains", "lines": "none",
+             "moves": [{"from": "mume:2052238", "exit": "n", "to": "mume:5042776", "by": [0, 2, 0],
+                        "why": "room for the three rooms MUME grew north of the Dark Cell since 2015 (A Dark Cell, Chamber of Suffering, Torturer's Laboratory): Pandora draws A Burrow where they stand, and MMapper draws this exit 3 cells long for them"}]}
+  },
+  {
+   "name": "redhorn",
+   "title": "The Redhorn Pass: MMapper's area of that name from the Hollin hills over the pass to the Dimrill Dale, with the rooms it files under no area, without the Old Orc Caves",
+   "draft": false,
+   "note": "Applied by the bake since 2026-10-04 (TODO MAPEDIT.8 / B.5, the user: the pass \"used to be better\" and \"descriptions must mean a lot in this area\"; its order facts from the rooms' words in terrain_facts_hand.json). The mask is MMapper's area name: 'the Redhorn Pass' and the rooms with no area joined to it (Misty Mountains, the Naragul, Mirrormere's reach, the cliff's foot), less the Old Orc Caves (area ooc), which are shut out by the two rooms their ways enter. The Great Gates, which MMapper draws on Moria's sheet at (139, -207), is in it: it stands in the Dimrill Dale.",
+   "kind": "surface",
+   "step": 2.3,
+   "climbs": true,
+   "room_scale": null,
+   "edges": {
+    "west": "MMapper's area name at x 362 | 363: 'the Ancient Broken Road' begins. Eight exits cross, in Hollin's hills and plains.",
+    "north": "MMapper's area name: the Ancient Broken Road, rebuilt since 2015. Two ways cross: Mountain Pass north of the Bushy Plains and the Glacier Ice Cave under the Misty Mountains; neither is in Pandora.",
+    "south": "MMapper's area name at y -155 | -156: 'the Lorien Surroundings'. Six exits cross.",
+    "east": "The Dimrill Dale: the Dimrill Stair, Mirrormere, and The Great Gates, whose door west is Moria's (area moria).",
+    "inside": "The Old Orc Caves are shut out by stop.rooms: A Cave Entrance and A Steeply Descending Passage."
+   },
+   "anchors": [
+    {"id": "R1", "from": "mume:2963539", "exit": "e", "room": "mume:9553125", "pd_from": 10026, "pd": 10027, "note": "The west end: The Low Hills (the Ancient Broken Road) to Path in the Hills"}
+   ],
+   "checks": [
+    {"id": "R2", "from": "mume:16224941", "exit": "n", "room": "mume:16490480", "pd_from": 3799, "pd": 3800, "note": "The Redhorn Pass, north through the door up to the Mountain Trail before the orc caves"},
+    {"id": "R3", "from": "mume:11552335", "exit": "u", "room": "mume:15422782", "pd_from": 3851, "pd": 3852, "note": "Inside, the east end: Threshold of Moria, up to The Great Gates, which MMapper draws on Moria's sheet, 250 cells away"},
+    {"id": "R4", "from": "mume:5993490", "exit": "e", "room": "mume:8150529", "pd_from": 12906, "pd": 12905, "note": "The Dimrill Stair, east down the Dimrill Dale"},
+    {"id": "R5", "from": "mume:16211967", "exit": "n", "room": "mume:10429876", "pd_from": 11443, "pd": 11444, "note": "A Trail at the Slope, north under Caradhras: MMapper draws the step 7 cells long"}
+   ],
+   "entries": [
+    {"room": "mume:2963539", "exit": "e", "note": "The Low Hills (the Ancient Broken Road)"},
+    {"room": "mume:3837893", "exit": "e", "note": "Among the Mountains (the Ancient Broken Road)"},
+    {"room": "mume:7924152", "exit": "e", "note": "The Flooded Plain (the Ancient Broken Road)"},
+    {"room": "mume:7168649", "exit": "e", "note": "Edge of the Hills (the Ancient Broken Road)"},
+    {"room": "mume:9170742", "exit": "e", "note": "The Flooded Plain (the Ancient Broken Road)"},
+    {"room": "mume:14659107", "exit": "e", "note": "Corner of the Hills (the Ancient Broken Road)"},
+    {"room": "mume:11259183", "exit": "w", "note": "A Cave Entrance (the Redhorn Pass)"},
+    {"room": "mume:6807318", "exit": "n", "note": "Atop a Low Ridge (the Lorien Surroundings)"},
+    {"room": "mume:11578694", "exit": "n", "note": "The Trail out of the Valley (the Lorien Surroundings)"},
+    {"room": "mume:10551016", "exit": "n", "note": "Precipitous Gathering of Moraine (the Lorien Surroundings)"},
+    {"room": "mume:5173070", "exit": "n", "note": "A Rocky Scramble (the Lorien Surroundings)"},
+    {"room": "mume:3306766", "exit": "n", "note": "Climbing a Steep Ridge (the Lorien Surroundings)"},
+    {"room": "mume:6962274", "exit": "e", "note": "Hall of the Eastern Gate (Moria)"},
+    {"room": "mume:4711690", "exit": "n", "note": "On a Path beside a Spring (the Lorien Surroundings)"},
+    {"room": "mume:14411317", "exit": "e", "note": "A Secret Mountain Path (the Ancient Broken Road)"},
+    {"room": "mume:13200971", "exit": "e", "note": "A Secret Mountain Path (the Ancient Broken Road)"},
+    {"room": "mume:3640692", "exit": "s", "note": "Mountain Pass (the Ancient Broken Road)"},
+    {"room": "mume:3961580", "exit": "u", "note": "Glacier Ice Cave (the Ancient Broken Road)"},
+    {"room": "mume:7830564", "exit": "d", "note": "A Steeply Descending Passage (the Redhorn Pass)"}
+   ],
+   "stop": {"areas": ["the Redhorn Pass", ""], "rooms": ["mume:11259183", "mume:7830564"]},
+   "rooms": []
+  },
+  {
+   "name": "moria",
+   "title": "Moria: MMapper's displaced sheet at x 84..138, y -262..-152, entered at Durin's Gate in the west and the Great Gates in the east",
+   "note": "Placed from Pandora as variant A (the user on the review sheet, 2026-10-02: \"OK, I guess. Need to try it, but looks good.\"): 26 storeys, the Endless Stair a leaning column, docs/terrain-pandora-plan.md 2.7. The mask is MMapper's area name: 'Moria' (1,227 rooms) and the 143 rooms of the sheet with no area, plus the Secluded Burrow, which MMapper files under 'the Old Forest Road' (a hand room). The client's space patch:mume:1399634 (one instance by hand, TODO 1.18) holds these 1,371 rooms and The Great Gates.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "MMapper's area name. Two ways lead in, both doors: Under a Grey Stone Cliff east into Inside Durin's Gate (M1, the west gate, Eregion) and The Great Gates west into the Hall of the Eastern Gate (M2, the east gate, the Dimrill Dale). The Secluded Burrow under the Deep Shaft is added by hand."
+   },
+   "anchors": [
+    {"id": "M1", "from": "mume:1399634", "exit": "e", "room": "mume:14605767", "pd_from": 5049, "pd": 4082, "note": "The west gate: Under a Grey Stone Cliff, east through Durin's Gate"},
+    {"id": "M2", "from": "mume:15422782", "exit": "w", "room": "mume:6962274", "pd_from": 3852, "pd": 3853, "note": "The east gate: The Great Gates, west into the Hall of the Eastern Gate"}
+   ],
+   "checks": [
+    {"id": "M3", "from": "mume:8012109", "exit": "u", "room": "mume:16486403", "pd_from": 4072, "pd": 4176, "note": "Inside: Intersection of Roads, up to the Switchbacks: one way up from the gates' floor to the top level, which Pandora draws 29 steps over it"},
+    {"id": "M4", "from": "mume:13878664", "exit": "d", "room": "mume:12111350", "pd_from": 3882, "pd": 3884, "note": "Inside: The Cavern Crossroads, down A Long Stair towards the deeps"}
+   ],
+   "entries": [
+    {"room": "mume:1399634", "exit": "e", "note": "Under a Grey Stone Cliff (Eregion)"},
+    {"room": "mume:15422782", "exit": "w", "note": "The Great Gates (the Redhorn Pass)"}
+   ],
+   "stop": {"areas": ["Moria", ""]},
+   "rooms": ["mume:6574671"],
+   "place": {"space": "space:moria", "anchor": "M1", "name": "Moria", "icon": "cave", "pieces": "verbatim",
+             "release": [{"room": "mume:9991446", "why": "Durin's Tower (38004) stands in the world, on the Silvertine's summit in the baked land (377,-159), entered from Moria by the Endless Stair's top under it (the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\"); docs/durins-chimney-and-tower.md"},
+                         {"room": "mume:1829749", "why": "Upon the Peak of Zirakzigil (38005), the snow plain north of the tower, in the world at (377,-158) with it (the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\")"},
+                         {"room": "mume:15108006", "why": "Above the Clouds (38008), the fall north of the peak: with the peak, in the world (a deathtrap, not drawn)"},
+                         {"room": "fp:1936006956f5", "why": "Above the Clouds (38006), the fall east of the peak: with the peak"},
+                         {"room": "fp:498c66f939ab", "why": "Above the Clouds (38007), the fall west of the peak: with the peak"}],
+             "moves": [{"from": "mume:7824588", "exit": "n", "to": "mume:13213970", "by": [0, -1, -1],
+                        "why": "The Chasm of Moria under Durin's Bridge, not north of it: the bridge's north and south sides both drop into it (a room under a bridge is drawn under the deck); the user, 2026-10-02: kept"},
+                       {"from": "mume:13274441", "exit": "s", "to": "mume:13952844", "by": [0, 0, -1],
+                        "why": "On a High Ledge looks out west (the user, 2026-10-02: option D): the Wide Roadway and the three rooms behind it stand a storey under the top floor, entered by a passage down from Azaghal's Way, so the ledge is the west end of its floor again and nothing stands across the side it looks out of"},
+                       {"from": "mume:4124987", "exit": "s", "to": "mume:11760109", "by": [0, 0, 1], "height": "kept",
+                        "rooms": ["mume:11760109", "mume:2305560", "mume:13081618", "mume:11167215", "mume:5653266", "mume:12516727", "mume:12967042", "mume:5068046", "mume:16519003"],
+                        "why": "The Hidden Stair's first chamber beside Durin's Bridge (the user, 2026-10-02: \"Maybe try to solve the exit west/south of Durin's Bridge? Its first chamber could be there, the two rooms\"): the Small Alcove and the Top of a Hidden Stair stand on the bridge's floor, south of the Great Hall at the bridge's west end, half a storey under it as Pandora draws them (z -99 under -98), so the hall's exit south is a walked step down a slope and no passage to another storey. The stair under them is written a storey up with them, each room at the height it had, so that every step of it stays a stair over its foot"},
+                       {"from": "mume:11760109", "exit": "w", "to": "mume:2305560", "by": [0.5, 0, 0], "rooms": ["mume:2305560"],
+                        "why": "The Top of a Hidden Stair half a cell east: Pandora draws it under The Latrine, whose cell on the bridge's floor is taken; the two share that cell's width with the alcove, cut where they meet"}],
+             "heights": "stated", "slopes": true, "lines": "none", "stretch": "any", "stretch_max": 6,
+             "lines_kept": [
+                            {"from": "mume:10065292", "exit": "n", "why": "A Damp Side Passage north to A Damp Side Passage: 2.5 cells off, and A Long Corridor between: the two passages cross on one floor: a rectangle stretched to meet would cut A Long Corridor from its own neighbours"},
+                            {"from": "mume:3225432", "exit": "s", "why": "A Damp Side Passage south to A Damp Side Passage: 2.5 cells off, and A Long Corridor between: the two passages cross on one floor: a rectangle stretched to meet would cut A Long Corridor from its own neighbours"},
+                            {"from": "mume:8561661", "exit": "n", "why": "Hwain's Way north to Sloping Passage: 1.6 cells off, and A Natural Shaft between: the two passages cross on one floor: a rectangle stretched to meet would cut A Natural Shaft from its own neighbours"},
+                            {"from": "mume:146026", "exit": "w", "why": "Wide Twisting Tunnel west to Narrow Crevice: 2.0 cells off, and Hidden Tunnel between: the two passages cross on one floor: a rectangle stretched to meet would cut Hidden Tunnel from its own neighbours"},
+                            {"from": "mume:13130841", "exit": "e", "why": "Narrow Crevice east to Wide Twisting Tunnel: 2.0 cells off, and Hidden Tunnel between: the two passages cross on one floor: a rectangle stretched to meet would cut Hidden Tunnel from its own neighbours"},
+                            {"from": "mume:9983206", "exit": "n", "why": "A Dark Sloping Road north to A Steep Rampway: 2.0 cells off, and Mining Road between: the two passages cross on one floor: a rectangle stretched to meet would cut Mining Road from its own neighbours"},
+                            {"from": "mume:782081", "exit": "s", "why": "A Steep Rampway south to A Dark Sloping Road: 2.0 cells off, and Mining Road between: the two passages cross on one floor: a rectangle stretched to meet would cut Mining Road from its own neighbours"},
+                            {"from": "mume:7975853", "exit": "s", "why": "Dark Sloping Tunnel south to Dark Sloping Tunnel: 1.5 cells off, and Large Tunnel between: the two passages cross on one floor: a rectangle stretched to meet would cut Large Tunnel from its own neighbours"},
+                            {"from": "mume:8307045", "exit": "n", "why": "Sloping Passage north to Sloping Passage: 2.6 cells off, and Exhausted Mines between: the two passages cross on one floor: a rectangle stretched to meet would cut Exhausted Mines from its own neighbours"},
+                            {"from": "mume:7579495", "exit": "n", "why": "Dark Sloping Tunnel north to Dark Sloping Tunnel: 1.5 cells off, and Large Tunnel between: the two passages cross on one floor: a rectangle stretched to meet would cut Large Tunnel from its own neighbours"},
+                            {"from": "mume:9913058", "exit": "s", "why": "Sloping Passage south to Sloping Passage: 2.6 cells off, and Exhausted Mines between: the two passages cross on one floor: a rectangle stretched to meet would cut Exhausted Mines from its own neighbours"},
+                            {"from": "mume:8354193", "exit": "d", "why": "Stairway down to Stairway: the way down leads to a room Pandora draws on its own storey, 3.6 cells off"},
+                            {"from": "mume:13141187", "exit": "n", "why": "End of the Sloping Tunnel north to The Lurgs' Door: it stands east, not north; the way back is south: no place of the two rooms makes both a step"},
+                            {"from": "mume:11873875", "exit": "n", "why": "Stairway north to Exhausted Mines: 2.5 cells off, and Hwain's Way between: the two passages cross on one floor: a rectangle stretched to meet would cut Hwain's Way from its own neighbours"},
+                            {"from": "mume:11873875", "exit": "u", "why": "Stairway up to Stairway: the way up leads to a room Pandora draws on its own storey, 3.6 cells off"},
+                            {"from": "mume:5654118", "exit": "s", "why": "The Lurgs' Door south to End of the Sloping Tunnel: it stands west, not south; the way back is north: no place of the two rooms makes both a step"},
+                            {"from": "mume:16284421", "exit": "s", "why": "Exhausted Mines south to Stairway: 2.5 cells off, and Hwain's Way between: the two passages cross on one floor: a rectangle stretched to meet would cut Hwain's Way from its own neighbours"},
+                            {"from": "mume:6896286", "exit": "w", "why": "Large Cavern west to Battle Pit: it stands south, not west; the way back is west: no place of the two rooms makes both a step"},
+                            {"from": "mume:9713570", "exit": "w", "why": "Blackened Hall west to Muck-filled Passage: 3.1 cells off, it stands 2.2 cells off to the side as well; the rooms between leave no free cells for an L of the two, and the part behind either is more than 10 rooms"},
+                            {"from": "mume:3458460", "exit": "w", "why": "Battle Pit west to Large Cavern: it stands north, not west; the way back is down, south, west: no place of the two rooms makes both a step"},
+                            {"from": "mume:9230120", "exit": "e", "why": "Muck-filled Passage east to Blackened Hall: 3.1 cells off, it stands 2.2 cells off to the side as well; the rooms between leave no free cells for an L of the two, and the part behind either is more than 10 rooms"},
+                            {"from": "mume:721990", "exit": "n", "why": "Devastation north to Devastation: it stands east, not north; the way back is north, west: no place of the two rooms makes both a step"},
+                            {"from": "mume:11658912", "exit": "n", "why": "Devastation north to Devastation: it stands west, not north; the way back is east, north: no place of the two rooms makes both a step"},
+                            {"from": "mume:13527932", "exit": "s", "why": "Devastation south to Devastation: it stands north, not south; the way back is south: no place of the two rooms makes both a step"},
+                            {"from": "mume:6049793", "exit": "w", "why": "Great Hall west to Echoing Gloom: 2.8 cells off, and Hall of Crystal between: the two passages cross on one floor: a rectangle stretched to meet would cut Hall of Crystal from its own neighbours"},
+                            {"from": "mume:13321165", "exit": "e", "why": "Echoing Gloom east to Great Hall: 2.8 cells off, and Great Hall between: the two passages cross on one floor: a rectangle stretched to meet would cut Great Hall from its own neighbours"},
+                            {"from": "mume:14514527", "exit": "e", "why": "Hall of Flame east to Hall of Flame: the lava hall: 1.9 cells off, with Pool of Lava between; the pool is entered from every hall round it and Pandora draws the halls half a cell apart"},
+                            {"from": "mume:16629133", "exit": "n", "why": "Pool of Lava north to Hall of Flame: it stands west, not north; the way back is none: no place of the two rooms makes both a step"},
+                            {"from": "mume:16629133", "exit": "s", "why": "Pool of Lava south to Hall of Flame: it stands east, not south; the way back is west: no place of the two rooms makes both a step"},
+                            {"from": "mume:14280914", "exit": "e", "why": "Pool of Lava east to Great Hall: the lava hall: 0.9 cells off, with Burial Chamber between; the pool is entered from every hall round it and Pandora draws the halls half a cell apart"},
+                            {"from": "mume:14280914", "exit": "w", "why": "Pool of Lava west to Great Hall: the lava hall: 1.0 cells off, with Antechamber between; the pool is entered from every hall round it and Pandora draws the halls half a cell apart"},
+                            {"from": "mume:12704281", "exit": "w", "why": "Hall of Flame west to Hall of Flame: the lava hall: 1.9 cells off, with Pool of Lava between; the pool is entered from every hall round it and Pandora draws the halls half a cell apart"}],
+             "columns": [{"from": "mume:6007376", "exit": "u", "to": "mume:9763244", "way": "winding",
+                          "note": "The Endless Stair as the client stacks it: twenty rooms alike, a storey a room from the third stair room up, leaning a cell aside where another floor's room stands over it; Beneath the Tower, Durin's Tower and the peak are derived from its last room"}]}
+  },
+  {
+   "name": "creaking-stream",
+   "title": "The stream under the Creaking Bridge in the Misty Mountains: the river, three rooms of stream, the gap, the landing and the old hut",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.8 and 2.9), one of the client's spaces inside misty-block's mask. Seven rooms MMapper files under no area and draws 8 cells north of the bridge they are entered from; the client's rules make them the space patch:mume:15250635, a miniature. MMapper draws Gap in the Mountain two cells west of the Mountain Stream it opens onto, so the game draws that exit as a line, both ways. Pandora draws the two side by side and the hut half a cell wide between the landing and the stream. No room is cut under a cell (place.cells, the user's rule of 2026-10-02): the hut gets its cell, the landing and the gap stand a cell further west for it, and the gap and the stream south of the hut, a cell apart again as on MMapper's sheet, are each made half a cell longer to meet (place.stretch any). Stood so, every room is on the cell the client gives it today; what Pandora adds is the exit walked. Open air (WATER, a HILLS room, the hut): no cave floor is said. The rooms stay in their space: where Pandora draws the stream, two storeys under the bridge, the land's cells are taken by the rooms over it (Pebbled Path, On a Steep Slope, Bottom of a Cliff), so the surface rule cannot have them.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "One way in: A Creaking Bridge, down to the Mountain River (C1). The rooms are those MMapper files under no area that the river leads to; the bridge is the anchor's `from` room and is never entered."
+   },
+   "anchors": [
+    {"id": "C1", "from": "mume:15250635", "exit": "d", "room": "mume:7370051", "pd_from": 12352, "pd": 12355, "note": "A Creaking Bridge, down to the Mountain River"}
+   ],
+   "checks": [
+    {"id": "C2", "from": "mume:15748687", "exit": "e", "room": "mume:953", "pd_from": 12360, "pd": 12361, "note": "Inside, the far end: A Landing, east into An Old Mountain Hut"}
+   ],
+   "entries": [
+    {"room": "mume:15250635", "exit": "d", "note": "A Creaking Bridge (the Misty Mountains)"}
+   ],
+   "stop": {"areas": [""], "max_rooms": 12},
+   "rooms": [],
+   "place": {"space": "space:mountain-stream", "anchor": "C1", "name": "Mountain Stream", "pieces": "beside", "region": "misty_mountains", "lines": "none", "cells": "whole", "stretch": "any"}
+  },
+  {
+   "name": "angmar-mound",
+   "title": "The Angmar burial mound under the Strange-looking Hill, west of the Hill-men's village: the entrance, the grave floor and the crypt under it",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.8 and 2.9), one of the client's spaces inside misty-block's mask. Nine rooms, seven filed under 'the Ettenmoors' and two under no area; the client's rules make them the space cave:mume:12206087. The client lays the grave floor and the crypt on ONE level, side by side, because the Grave's one-way exit north into Deep beneath the Grave Vault joins them along the ground: the way down from In the Grave to Under the Sarcophagus is then laid flat. Pandora draws three storeys: the entrance, the grave floor under it, the crypt under that. MUME grew the Grave since 2015 (no Pandora room): it is derived from Before a Portal, and its drop north into the crypt, a compass exit to the storey under it, is the room's own doorway with its steps and its words, and no line (the game's rule since 2026-10-02, FarWays: a stair or a doorway, no line; the placer lists it under `stubs`).",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "One way in: the door north of the Strange-looking Hill (B1). The rooms are those under rock behind it; the hill is the anchor's `from` room and is never entered."
+   },
+   "anchors": [
+    {"id": "B1", "from": "mume:12206087", "exit": "n", "room": "mume:14167223", "pd_from": 5236, "pd": 14040, "note": "Strange-looking Hill, north through the door into the Entrance to an Angmar Burial Mound"}
+   ],
+   "checks": [
+    {"id": "B2", "from": "mume:14167223", "exit": "d", "room": "mume:6174688", "pd_from": 14040, "pd": 14041, "note": "Inside: the entrance, down through the door to Inside an Angmar Burial Mound"},
+    {"id": "B3", "from": "mume:13497957", "exit": "d", "room": "mume:5898530", "pd_from": 14044, "pd": 14045, "note": "Inside: In the Grave, down to Under the Sarcophagus: the way the client lays flat today"}
+   ],
+   "entries": [
+    {"room": "mume:12206087", "exit": "n", "note": "Strange-looking Hill (the Ettenmoors)"}
+   ],
+   "stop": {"areas": ["the Ettenmoors", ""], "terrain": ["FOREST", "FIELD", "HILLS", "MOUNTAINS", "ROAD", "BRUSH", "WATER", "SWAMP"], "max_rooms": 16},
+   "rooms": [],
+   "place": {"space": "space:entrance-to-an-angmar-burial-mound", "anchor": "B1", "name": "Entrance to an Angmar Burial Mound", "pieces": "beside", "z_ref": -2, "floor": "cave", "region": "angmar", "lines": "none"}
+  },
+  {
+   "name": "goblin-slopes",
+   "title": "The slopes over the goblin caves in the Misty Mountains: the ledge above the canyon, the mountain path, the steep slopes, the eyrie and the tops",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.9), one of the client's spaces inside misty-block's mask, taken whole: the user, 2026-10-02, \"pandora provides layout. even if there are no lines\". The client's rules find 39 rooms off the Narrow Canyon: 22 under the sky (this area) and, entered down from Back of Cleft, the 17 goblin caves under rock, a cave of their own inside this space (cave:mume:3585901), which stand exactly as Pandora draws them and are named here and not placed (place.held). MMapper draws the 22 on one sheet; the client stacks the Steep Slopes and the Eyrie east of the path, the lower slopes on a cave's storey. Pandora draws the mountain: the path at z -1, the three Steep Slopes the Wide Canyon leads up to north of the path half a storey over it, the Eyrie and the two upper slopes over the path a storey and a half up, the Hidden Perch and the two tops two and a half up. Pandora's own places are kept (pieces verbatim: the slopes are not moved to a door). The two tops stand three cells apart in Pandora: the southern one is made three cells long to meet the northern. The way down from the southern top to A Gentle Slope spans two storeys and a half: the room's own stair and its words, no line (the game's rule, FarWays), and no space inside is made for the slopes (place.inside none: open-air slopes are no cave in a cave).",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space patch:mume:12274872, whole: its rooms are named (the client's list of 2026-10-02, found bake-input), none is found by a traversal (stop.max_hops 0), so no room is left behind in the space and none leaves another. Three ways cross its edge: the Ledge above Canyon leads east down into the Narrow Canyon (one way: the room the client anchors the space at), the Wide Canyon leads up onto A Steep Slope (G1), and the caves' Backdoor opens south into the Deep Valley (the cave's own way, not this area's)."
+   },
+   "anchors": [
+    {"id": "G1", "from": "mume:3841791", "exit": "u", "room": "mume:11581285", "pd_from": 11781, "pd": 11782, "note": "Wide Canyon, up into A Steep Slope"}
+   ],
+   "checks": [
+    {"id": "G2", "from": "mume:3585901", "exit": "s", "room": "mume:4489276", "pd_from": 11825, "pd": 11826, "note": "Inside, the far end: Back of Cleft, south into Narrow Cleft"}
+   ],
+   "entries": [
+    {"room": "mume:3841791", "exit": "u", "note": "Wide Canyon (the Misty Mountains)"}
+   ],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:8210943", "mume:14754001", "mume:6062549", "mume:8327964", "mume:8102616", "mume:2100436", "mume:6179053", "mume:16104795",
+             "mume:12201772", "mume:7508978", "mume:4489276", "mume:3585901", "mume:14529609", "mume:9003926", "mume:11039262", "mume:2425971",
+             "mume:568722", "mume:2325168", "mume:509172", "mume:14907028", "mume:6146309"],
+   "place": {"space": "space:a-steep-slope", "anchor": {"room": "mume:12274872", "exit": "w", "to": "mume:2425971"}, "name": "A Steep Slope", "pieces": "verbatim", "region": "misty_mountains", "lines": "none", "stretch": "any", "inside": "none",
+             "held": ["mume:10619066", "mume:12031736", "mume:12066109", "mume:12566682", "mume:14491814", "mume:15336277", "mume:15912095", "mume:2067132",
+                      "mume:2085927", "mume:3707538", "mume:3868029", "mume:3873513", "mume:4921274", "mume:5135735", "mume:6185052", "mume:8419282",
+                      "mume:9729715"]}
+  },
+  {
+   "name": "blizzard",
+   "title": "Lost in a Blizzard: the snowfield off the Mountains in the Misty Mountains, the snow cave and the way out by the trail",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.9), one of the client's spaces inside misty-block's mask, taken whole: the user, 2026-10-02, \"pandora provides layout. even if there are no lines\". Nine rooms the Mountains lead north into, left again down By the Trail. MMapper draws them on one sheet; the client stacks three storeys. Pandora draws the same cells and the first two rooms (Soon Lost, The Hill) only half a storey under the snowfield: they stand on the storey under it, raised half a storey. By the Trail has no Pandora room (MUME grew it since 2015): it stands east of the Snow Cave, as MMapper draws it and the client has it today (place.moves), so that the space keeps its box and is drawn from outside as it is today. 2026-10-10 (TODO B.6 P3, the user's answer 8: place the ground-way layouts): the place reading lost-in-a-blizzard-778446 (pr-1) adds its three ways along the ground as place.runs (the placer's rule 14, `tools/place_reading.py derive`'s rows as they came): The Hill up to the Mountains north (a ledge of 2.3), the Snow Cave up to Outside the Cave east (a ledge of 4.6), Outside the Cave down to By the Trail south; the nine rooms then stand on one storey. All three bearings are MMapper's sheet alone (DESIGN.md question 1, decided by the user's \"place them\"). To undo: take place.runs away and run tools/pandora_place.py --area=blizzard.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space patch:mume:778446, whole: its rooms are named (the client's list of 2026-10-02, found bake-input), none is found by a traversal (stop.max_hops 0), so no room is left behind in the space and none leaves another. One way in, north from the Mountains (Z1); one way out, down from By the Trail to the Trail."
+   },
+   "anchors": [
+    {"id": "Z1", "from": "mume:778446", "exit": "n", "room": "mume:243676", "pd_from": 12288, "pd": 12289, "note": "Mountains, north into Soon Lost: the way the client's space is entered by"}
+   ],
+   "checks": [
+    {"id": "Z2", "from": "mume:5719859", "exit": "u", "room": "mume:6979512", "pd_from": 12295, "pd": 12296, "note": "Inside, the far end: Snow Cave, up into Outside the Cave"}
+   ],
+   "entries": [
+    {"room": "mume:778446", "exit": "n", "note": "Mountains (the Misty Mountains)"}
+   ],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:7505785", "mume:15904378", "mume:3918419", "mume:7469741", "mume:13639605", "mume:5719859", "mume:6979512", "mume:21599"],
+   "place": {"space": "space:lost-in-a-blizzard", "anchor": "Z1", "name": "Lost in a Blizzard", "pieces": "beside", "lines": "none", "moves": [{"from": "mume:6979512", "exit": "d", "to": "mume:21599", "by": [1, 1, 0], "why": "By the Trail east of the Snow Cave, where MMapper draws it and the client stands it today: MUME grew the room since 2015 and Pandora has none. Derived from Outside the Cave alone it stands south of the Snow Cave: the space is then a row deeper and, at a scale of 0.25 for 0.2, drawn from outside as a miniature of its nine rooms where it is a cave mouth today"}], "runs": [{"from": "mume:7505785", "exit": "u", "to": "mume:15904378", "why": "context: map:pandora"}, {"from": "mume:5719859", "exit": "u", "to": "mume:6979512", "why": "implied: dig a tunnel some metres into the"}, {"from": "mume:6979512", "exit": "d", "to": "mume:21599", "why": "stated: the path you left below you"}]}
+  },
+  {
+   "name": "glacier-caves",
+   "title": "The Zaugurz orcs' caves under the glacier in the northern Misty Mountains: the tunnel through the ice, the gate cave and the mustering hall, the halls and tunnels under them",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.9), one of the client's spaces inside misty-block's mask, taken whole: the user, 2026-10-02, \"pandora provides layout. even if there are no lines\". Twenty-eight rooms, a space the user made by hand (data/overlays/spaces.json: The Zaugurz Outpost), which the layer leaves as it is but for where its rooms stand. The client stacks three storeys from the two ways down between the Tunnel End and the Winding Tunnel. Pandora draws two: the tunnel through the glacier and the Mustering Hall's four caves on one floor, the halls and tunnels a storey under it, and the Icy Cave between the two, half a storey up, half over the Winding Tunnel and half under the Tunnel End. In whole cells (place.cells) the Icy Cave is stood half a cell south, under the Tunnel End its way up leads to, and its way down to the Winding Tunnel beside it is a ramp; no room is cut. Pandora's own places are kept (pieces verbatim) and every room may be made longer to meet its neighbour (stretch any): Pandora draws the west tunnels half a cell off the middle ones, and the Sloping Tunnel a cell from the Gathering Hall, which is the one exit the game draws as a line today.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space cave:mume:4037107, whole: its rooms are named (the client's list of 2026-10-02, found bake-input), none is found by a traversal (stop.max_hops 0), so no room is left behind in the space and none leaves another. Five ways in: north from On the Edge into the Bottom of a Crack (the client's anchor) and down into it from Close to the Top, east from At a Glacier, east from the High Ledge into the Collapsed Inner Cave, and east from the Tunnel into the Sloping Tunnel."
+   },
+   "anchors": [
+    {"id": "K1", "from": "mume:4037107", "exit": "n", "room": "mume:10470035", "pd_from": 17453, "pd": 17452, "note": "On the Edge, north into Bottom of a Crack: the way the client's space is entered by"}
+   ],
+   "checks": [
+    {"id": "K2", "from": "mume:1751117", "exit": "e", "room": "mume:10366445", "pd_from": 17449, "pd": 17450, "note": "At a Glacier, east into Inside the Glacier"},
+    {"id": "K3", "from": "mume:5087521", "exit": "e", "room": "mume:3538812", "pd_from": 17480, "pd": 17479, "note": "Tunnel, east into Sloping Tunnel"},
+    {"id": "K4", "from": "mume:6675255", "exit": "d", "room": "mume:10470035", "pd_from": 17454, "pd": 17452, "note": "Close to the Top, down into Bottom of a Crack"},
+    {"id": "K5", "from": "mume:7646661", "exit": "e", "room": "mume:9617562", "pd_from": 17443, "pd": 17444, "note": "High Ledge, east into Collapsed Inner Cave"},
+    {"id": "K6", "from": "mume:15031867", "exit": "s", "room": "mume:9402445", "pd_from": 17477, "pd": 17476, "note": "Inside, the far end: Partially Caved-in Mine Tunnel, south into Forge Cave"}
+   ],
+   "entries": [
+    {"room": "mume:4037107", "exit": "n", "note": "On the Edge (the Misty Mountains)"},
+    {"room": "mume:1751117", "exit": "e", "note": "At a Glacier (the Misty Mountains)"},
+    {"room": "mume:5087521", "exit": "e", "note": "Tunnel (the Misty Mountains)"},
+    {"room": "mume:6675255", "exit": "d", "note": "Close to the Top (the Misty Mountains)"},
+    {"room": "mume:7646661", "exit": "e", "note": "High Ledge (the Misty Mountains)"}
+   ],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:3612830", "mume:10366445", "mume:138637", "mume:13477573", "mume:16443185", "mume:8855531", "mume:8936088", "mume:3856049",
+             "mume:2040946", "mume:12292860", "mume:7052402", "mume:2800341", "mume:6491210", "mume:6058349", "mume:2389319", "mume:15069765",
+             "mume:9762108", "mume:13086033", "mume:11485967", "mume:14098809", "mume:9402445", "mume:15031867", "mume:13054360", "mume:5853879",
+             "mume:3538812", "mume:9617562", "mume:15160643"],
+   "place": {"space": "space:the-zaugurz-outpost", "anchor": "K1", "entered": "K5", "name": "The Zaugurz Outpost", "pieces": "verbatim", "lines": "none", "stretch": "any", "cells": "whole"}
+  },
+  {
+   "name": "catacombs-valley",
+   "title": "The hidden valley under the Narrow Ravine and the catacombs under it: the chimney and the terrace, the valley floor, the sunken slope, the crevice, the catacombs and the raised dais",
+   "draft": false,
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.9), one of the client's spaces inside misty-block's mask, taken whole: the user, 2026-10-02, \"pandora provides layout. even if there are no lines\". Thirty rooms: the client's rules joined the chimney, the valley and the catacombs into one space on 2026-10-02 (S-18; the study of that morning had the catacombs alone, 12 rooms). The client stacks three storeys; Pandora draws the same three and the same cells but for the valley's east end: the Valley Floor that MMapper draws south of its neighbour stands east of it in Pandora, in the row, with the Narrow Passage, the Burial Caves and the Sunken Slope a cell further north for it, and the Side Canyon a storey over the valley floor it opens onto: it is written on the valley's storey a storey up (place.slopes), so that the way into it is walked up a slope and is no doorway to another floor. The valley's top storey then takes other cells under the ravine than it did, and the miniature beside it under the road through the Grey Mountains, which the client fits to what is left, is said the scale it has today so that it stays where it stands (place.keeps). Three exit ends stay level ways whose rooms do not touch, each kept with its reason (place.lines_kept): they are twisted exits, which no place of two rooms makes a step. SINCE 2026-10-07 the place reading's ways along the ground are applied on top (TODO B.6, docs/tasks/place-readings/; the reading is data/world/readings/places/catacombs-valley.json, pr-1): the user walked the proposal in a trial game and approved it with one change. Three ways up run along the ground (place.runs, the placer's rule 14), `tools/place_reading.py derive`'s rows as they came: the Terrace up west to the Flat Terrace, the Crevice up west onto the Sunken Slope, the Wide Stairs up north to the Raised Dais; two storeys for three, 17 of the 30 rooms a cell from where they shipped on 2026-10-03. The user's change: the way from the Terrace to the Flat Terrace rises a full storey (4.6) where the reading's `step` gave 2.3, so everything on the Terrace's side stands 2.3 lower than in the trial and the chimney's side keeps its height. The space no longer says `heights: stated` (a way along the ground is drawn as a ledge only where heights are not stated; every room says its own elevation), and a second neighbour is kept at its scale (place.keeps: the Path under the Mountains). The reading's sky line (the Narrow Passage) and its masonry lines are NOT applied.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space cave:mume:15558782, whole: its rooms are named (the client's list of 2026-10-02, found bake-input), none is found by a traversal (stop.max_hops 0), so no room is left behind in the space and none leaves another. One way in: down from the Narrow Ravine into the Natural Chimney (V1)."
+   },
+   "anchors": [
+    {"id": "V1", "from": "mume:8459073", "exit": "d", "room": "mume:9091237", "pd_from": 13886, "pd": 13887, "note": "Narrow Ravine, down into Natural Chimney: the way the client's space is entered by"}
+   ],
+   "checks": [
+    {"id": "V2", "from": "mume:11571584", "exit": "e", "room": "mume:507391", "pd_from": 13913, "pd": 13912, "note": "Inside, the far end: Hidden Room, east into Raised Dais"}
+   ],
+   "entries": [
+    {"room": "mume:8459073", "exit": "d", "note": "Narrow Ravine (the Ettenmoors)"}
+   ],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:13170287", "mume:5806366", "mume:2826037", "mume:5353228", "mume:11480022", "mume:16158107", "mume:3423109", "mume:16150268",
+             "mume:1270279", "mume:14257255", "mume:12411464", "mume:14864540", "mume:1916025", "mume:11578751", "mume:121826", "mume:5594869",
+             "mume:15558782", "mume:11054692", "mume:998775", "mume:686528", "mume:4025844", "mume:14251672", "mume:13022849", "mume:12505263",
+             "mume:5636792", "mume:15126950", "mume:5928717", "mume:507391", "mume:11571584"],
+   "place": {"space": "space:valley-floor", "rooms": "found", "anchor": "V1", "name": "Valley Floor", "pieces": "verbatim", "slopes": true, "lines": "none", "stretch": "any", "keeps": [{"space": "space:escape-passage-2", "scale": 0.75, "why": "The five rooms under A Road through the Grey Mountains (Hewn Chamber, Carved Hall, Musty Room, Escape Passage, Quarters) are a miniature under their road, a few cells from this one under its ravine. The client's own layout of the valley stands its top storey two rows south of the chimney; Pandora's stands it one row south, and the row left free let the five rooms grow from 0.75 to full size and stand 2 to 10 units elsewhere"},
+             {"space": "space:path-under-the-mountains", "scale": 1.0, "why": "The Path under the Mountains (4 rooms, a miniature under its own way down, in the column of cells east of this space). With the terraces and the slope stood beside each other (place.runs) the catacombs stand two cells further east, in the column next to it; the client then fits that miniature to what is left and draws it at 0.3, though the two share no cell (a HAND's row, from the place reading's variant, data/world/readings/places/catacombs-valley.place.json: found by holding the client's layout with the variant against the layout before it)"}],
+             "runs": [
+              {"from": "mume:5353228", "exit": "u", "to": "mume:2826037", "bearing": "w", "rise": 4.6, "why": "stated: hop down to another terrace to the east. The reading's `step` gave 2.3; the user walked that in the trial game on 2026-10-07 and asked for a full storey here, steeper on the same one cell: 4.6 is the user's"},
+              {"from": "mume:15558782", "exit": "u", "to": "mume:5594869", "bearing": "w", "why": "implied: a slippery climb up is your only alternative"},
+              {"from": "mume:5928717", "exit": "u", "to": "mume:507391", "bearing": "n", "rise": 2.3, "why": "stated: shallow stairs leads up to an open room (the user saw it at 2.3 in the trial and approved it as it is)"}
+             ],
+             "lines_kept": [
+              {"from": "mume:3423109", "exit": "s", "why": "Valley Floor south to Valley Floor: a twisted pair. The room is reached both east and south from this one and leads back both west and north. Pandora draws it east, in the row, so the ways east and west are walked and the ways south and north are not; MMapper draws it south, and the game shows the east and west pair so today. No place of two rooms makes both pairs a step"},
+              {"from": "mume:1270279", "exit": "n", "why": "Valley Floor north to Valley Floor: the way back of the twisted pair: it stands west, not north; the ways east and west between the two are walked"},
+              {"from": "mume:14251672", "exit": "e", "why": "Narrow Tunnel east to Narrow Tunnel: a twisted exit: the way east out of the last Narrow Tunnel leads back to the room west of it, where its way west leads too; the game shows it so today as well. The three tunnels pair with Pandora at medium only and are derived from the Catacombs either side, in the row Pandora and MMapper both draw"}
+             ]}
+  },
+  {
+   "name": "mine-entrance-6255226",
+   "title": "The orc mine east of the Misty Mountains' road: the Mine Entrance, the Hollow in the Mountain, the Nexus and the collapsed workings",
+   "draft": false,
+   "note": "A place reading applied (TODO B.6, docs/tasks/place-readings/RESULTS.md and DESIGN.md; the reading is data/world/readings/places/mine-entrance-6255226.json, pr-1). The user walked the proposal in a trial game on 2026-10-07 and approved it as it was. One of the client's spaces inside misty-block's mask, taken whole (cave:mume:6255226, ten rooms under rock). The client stacked three storeys with a stair straight up at each of the three ways up, and Pandora draws the same. The rooms' texts put all three ways up to the north along the ground (a carved stair 'to a tunnel entrance in the north', 'a steep, inclining tunnel', rubble that 'create[s] an upwards slope to the north'), so each is a row of place.runs (the placer's rule 14), `tools/place_reading.py derive`'s rows as they came: the ten rooms stand on one storey, the upper room of each way a cell north of the lower and a storey (4.6) higher, drawn as a ledge. The entry is the one `tools/place_reading.py place` made up for the proposal: the space's rooms from the found layer, the way in the client anchors the space at, pieces beside, lines none. The reading's masonry lines (eight dug, timber-shored rooms) are NOT applied.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space cave:mume:6255226, whole: its rooms are named (the found layer's list of 2026-10-07), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), so no room is left behind in the space and none leaves another. One way in as the client anchors it: east from Rocky Hills (mume:6255226) into the Mine Entrance, said outright in place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:13877011", "mume:586765", "mume:9472653", "mume:13884203", "mume:13485264", "mume:14046510", "mume:15884516", "mume:5773370",
+             "mume:16127988", "mume:15577975"],
+   "place": {"space": "space:mine-entrance", "rooms": "found", "anchor": {"room": "mume:6255226", "exit": "e", "to": "mume:13877011"}, "name": "Mine Entrance", "pieces": "beside", "lines": "none",
+             "runs": [
+              {"from": "mume:586765", "exit": "u", "to": "mume:9472653", "bearing": "n", "why": "stated: to a tunnel entrance in the north"},
+              {"from": "mume:13485264", "exit": "u", "to": "mume:5773370", "bearing": "n", "why": "stated: leads into a steep, inclining tunnel"},
+              {"from": "mume:15577975", "exit": "u", "to": "mume:15884516", "bearing": "n", "why": "stated: create an upwards slope to the north"}
+             ]}
+  },
+  {
+   "name": "sloping-corridor-11747211",
+   "title": "The Dwarven hall and the dragon's lair under the Misty Mountains: the Crumbling Shaft and the mineshafts, the Sloping Corridors, the Large Corridors and the Handsome Caverns, the Vast Cavern and the Icy Blackness",
+   "draft": false,
+   "note": "A place reading applied (TODO B.6, docs/tasks/place-readings/RESULTS.md and DESIGN.md; the reading is data/world/readings/places/sloping-corridor-11747211.json, pr-1, and the hand's file beside it, sloping-corridor-11747211.place.json). The user walked the proposal in a trial game on 2026-10-07 and approved it as it was. One of the client's spaces inside misty-block's mask, taken whole (cave:mume:11747211, 32 rooms). The client stacked seven storeys with a stair at every way up or down. The rooms' texts say the corridors slope and the shaft is 'sharply-slanted', so three ways run along the ground (place.runs, the placer's rule 14): the hall's upper floor comes onto the storey of the corridor under it, five storeys for seven. THREE of `tools/place_reading.py derive`'s four rows, as they came. The fourth, the middle Sloping Corridor (mume:15581701) up to the upper one (mume:3437136), east by the passage's line ('Deeper and deeper the passage makes its way'), is LEFT OUT: the placer refuses it (the western Mineshaft would stand in the Back Cave), it wants a hand's `moves` or `rooms` which nobody has decided, and that way stays a stair as Pandora has it. The entry is otherwise the one `tools/place_reading.py place` made up for the proposal: the space's rooms from the found layer, the way in the client anchors the space at, pieces beside, lines none. The reading's masonry lines (the Dwarves' carved halls) are NOT applied.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space cave:mume:11747211, whole: its rooms are named (the found layer's list of 2026-10-07), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), so no room is left behind in the space and none leaves another. The way in as the client anchors it: east from Bottom of a Waterfall (mume:7920746) into the Icy Blackness (fp:fbd8a94148f3), said outright in place.anchor; the found layer notes two more openings to the open sky. That way is a way OUT only (8162 has its exit west, 8210 none east: \"no hope of returning to the east\"), so the space is ENTERED down from A Small Depression (mume:8433269, 8224) into A Crumbling Shaft (mume:13186082, 8132), the hand's anchor in spaces.json, said outright in place.entered: no cave mouth at the waterfall (the user, 2026-10-21: \"8210 Remove the instance entrance, its a one way out\"). The rooms keep the places they have from place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:13186082", "mume:3071024", "mume:14519104", "mume:201242", "mume:9084288", "mume:5374711", "mume:5905677", "mume:4293754",
+             "mume:7855578", "mume:3437136", "mume:15581701", "mume:7650017", "fp:b420b7c7afca", "fp:19928da367ca", "mume:13206174", "mume:16402488",
+             "mume:12554521", "mume:6341363", "mume:16705680", "mume:12240948", "mume:12110244", "mume:12343186", "mume:9763418", "fp:d9b506e3af58",
+             "fp:9b541d6d4a57", "mume:11511820", "mume:12630047", "mume:7131583", "fp:fbd8a94148f3", "fp:950fc5bb35b0", "mume:13100919", "mume:11747211"],
+   "place": {"space": "space:sloping-corridor", "rooms": "found", "anchor": {"room": "mume:7920746", "exit": "e", "to": "fp:fbd8a94148f3"}, "entered": {"room": "mume:8433269", "exit": "d", "to": "mume:13186082"}, "name": "Sloping Corridor", "pieces": "beside", "lines": "none",
+             "runs": [
+              {"from": "mume:13186082", "exit": "d", "to": "mume:3071024", "why": "stated: This is a sharply-slanted shaft whose floor"},
+              {"from": "mume:7650017", "exit": "u", "to": "mume:15581701", "bearing": "n", "why": "stated: slowly bending here to the south"},
+              {"from": "fp:950fc5bb35b0", "exit": "u", "to": "mume:12343186", "bearing": "e", "why": "stated: far above and to the east"}
+             ]}
+  },
+  {
+   "name": "natural-cavern-2486918",
+   "title": "The troll cave under the orc cave of the Redhorn Pass: the Natural Cavern, the Tunnel within a Fissure, the Burrowed Tunnel and the orcs' floor over it",
+   "draft": false,
+   "note": "A place reading applied (TODO B.6, docs/tasks/place-readings/RESULTS-2.md, block 2; the reading is data/world/readings/places/natural-cavern-2486918.json, pr-1). The user walked the proposal in a trial game and said on 2026-10-08: \"Looks good\". One of the client's spaces, taken whole (patch:mume:2486918, nine rooms under rock). The client stacked three storeys straight over each other. The fissure's text puts the way up to the east along the ground ('East and above you the tunnel starts to wind upwards'), so it is a row of place.runs (the placer's rule 14), `tools/place_reading.py derive`'s row as it came: the Burrowed Tunnel stands a cell east of the Tunnel within a Fissure, on its storey and a storey (4.6, the map's own) higher, drawn as a ledge, and the orcs' floor above goes a cell east with it; two storeys for three. The entry is the one `tools/place_reading.py place` made up for the proposal: the space's rooms from the found layer, the way in the client anchors the space at, pieces beside, lines none. Block 2 wrote that Pandora has no room of this place; that was the shipped match, which pairs only the rooms of areas: as an area the matcher pairs all nine at high (pd 8598..8606), Pandora draws them exactly as MMapper's sheet does, and the placer's own `o` (-130, 152) and `z_ref` (-4) give every room the cell, the storey and the elevation the proposal's layer had from the sheet, so neither is said. The reading's masonry lines (a burrow clawed by trolls) are NOT applied.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space patch:mume:2486918, whole: its rooms are named (the found layer's list of 2026-10-08), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), so no room is left behind in the space and none leaves another. One way in as the client anchors it: south from mume:2486918 into the Natural Cavern, said outright in place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:12864984", "mume:10123156", "mume:2964105", "mume:12988406", "mume:4767772", "mume:2637475", "mume:3349459", "mume:4954278", "mume:9370945"],
+   "place": {"space": "space:natural-cavern-2", "rooms": "found", "anchor": {"room": "mume:2486918", "exit": "s", "to": "mume:4954278"}, "name": "Natural Cavern", "pieces": "beside", "lines": "none",
+             "runs": [
+              {"from": "mume:3349459", "exit": "u", "to": "mume:2637475", "bearing": "e", "why": "stated: the tunnel starts to wind upwards"}
+             ]}
+  },
+  {
+   "name": "path-on-the-slope-of-the-misty-mountains-471018",
+   "title": "The mountain path over the orc caves of Dunland: the Path on the Slope of the Misty Mountains, High in the Mountains and In the Mountain Heights",
+   "draft": false,
+   "note": "A place reading applied, REDONE against its proposal (TODO B.6, docs/tasks/place-readings/RESULTS-2.md, block 2; the reading is data/world/readings/places/path-on-the-slope-of-the-misty-mountains-471018.json, pr-1). The user walked the proposal in a trial game and found broken walls: as proposed the three path rooms stood at an elevation of -4.6 and the two high rooms at 0, and a room sunk in its space's frame gets a 4.6 face on every side, its north door a stretched wall. Wanted, and written here: the path rooms on the floor (0.0) as the game drew them, High in the Mountains (mume:8650957) and In the Mountain Heights (mume:8566136) a full storey (4.6) over them, every room in the cell it stood in. NOBODY HAS SEEN THIS FORM DRAWN. The five rooms under the sky of the client's space enclosed:mume:471018. The one way up along the ground is `tools/place_reading.py derive`'s row as it came (place.runs, the placer's rule 14): the Path on the Slope up west to High in the Mountains (the side is the path's own level exit west to the same room, not a sentence; no ledge is drawn for it). WHICH SIDE OF THE RUN KEEPS ITS HEIGHT: a run writes the upper room on the lower room's storey with its height kept as an elevation; where the runs leave the whole space on one storey, the placer numbers that storey so that the largest elevation is the smallest (Placement.one_storey()), and of two numberings equally good it takes the storey nearest 0, which is the main floor's, the floor of `z_ref`. The proposal was made from MMapper's sheet alone (the shipped match paired no room of a place that was no area, and `o: [0, 0]`, `z_ref: 0` were said), so storey 0 was the storey of the first room placed, In the Mountain Heights, and the path came out a storey under it. As an area the matcher pairs all five at high: Pandora draws the three path rooms at z -2 and the two high rooms at z 0, High in the Mountains straight over the Path on the Slope. `z_ref: -2` says outright that the path is the main floor (it is also the placer's own choice, the most common z); `o` is the placer's own (-106, 154), which gives the five rooms the cells MMapper's sheet and the game give them. `pieces: verbatim`: the path's level exit west leads to the room Pandora draws over it, a long exit, and with pieces beside the placer first stood the two high rooms at that door on the path's storey and their height was gone (all five at 0.0) before the run was read. The reading's masonry and sky lines are NOT applied; the 24 cave rooms nested in the space (cave:mume:9354862) and the hole at mume:14150 are not touched.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the five rooms under the sky of the client's space enclosed:mume:471018 (the found layer's list of 2026-10-08; the 24 cave rooms nested in it, cave:mume:9354862, are a space of their own and stay as they are), named, none found by a traversal (stop.max_hops 0, no anchor of the matcher's). One way in as the client anchors it: south from mume:471018 onto the Path on the Slope, said outright in place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {"max_hops": 0},
+   "rooms": ["mume:8566136", "mume:4228182", "mume:9354862", "mume:8650957", "mume:2903819"],
+   "place": {"space": "space:path-on-the-slope-of-the-misty-mountains", "rooms": "found", "anchor": {"room": "mume:471018", "exit": "s", "to": "mume:2903819"}, "name": "Path on the Slope of the Misty Mountains", "pieces": "verbatim", "lines": "none", "z_ref": -2,
+             "runs": [
+              {"from": "mume:2903819", "exit": "u", "to": "mume:8650957", "bearing": "w", "why": "stated: strewn on the steep mountain side"}
+             ]}
+  },
+  {
+   "name": "tharbad",
+   "title": "The dungeons under Tharbad: the sewers and the Tube, the rooms daubed in red and the Guild of Assassins, the catacombs, the smugglers' warehouses, the thieves' tunnels and the Hall of the Assassins",
+   "note": "FIX.60 (the user, 2026-10-03: the 2015 Pandora map lays the dungeons under Tharbad out properly; his answers of 2026-10-04 to the dry run's questions). MMapper draws the dungeons on the town's own sheet at z 0, east of the streets (x 219..236, y -198..-182), and the client kept them so: rooms of the town's instance patch:mume:12076435 beside its streets. Pandora draws them 24 to 28 z under the town on five floors. The placer's entry is laid over the rules' keep of The Tube (keep:mume:6049569), which then holds every room of the area and is fitted by the client under The Cellar (\"fit under its anchor\", a stairwell): Entrance of the Sewer stands under The Cellar. The town is written \"layout\": \"named\" (place.leaves) so its streets, the town's skeleton, stand where they stand. The user's answers: (1) the three rule places the client finds inside the dungeon (the keep of the Hall of the Assassins, keep:mume:8041985; A Landing, house:mume:7606722; A Small Landing, house:mume:2856013) are turned down (place.rejects): Pandora's rooms win; (2) Pandora's caves under A Dark and Smelly Pool win over Map Editing's stack of them (stack:mume:8541907, withdrawn from tools/place_by_hand/tharbad.json): the pool and its three caves are rooms of the area; (3) the one-way ways stay long jumps (lines_kept) and the other ways in stay where they stand, crossings between the town and the dungeon: the dungeon is not cut into parts; (4) matched against the 2015 file the shipped match comes from (pandoramapper210_530/mume.xml, sha1 8ce36dc8).",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The rooms under the town joined to Entrance of the Sewer, MMapper's areas 'Tharbad', 'the Road to Tharbad' (the Assassins' halls under the small stone building outside the North Gate) and none, not a terrain of the open or a street, not the Greyflood the catacombs drain into, and not the Muddy Cellar, which the rules' house of the small stone building holds under it in the town. Three ways lead in: down from The Cellar under the Thirsty Ranger's Inn (T1), south from the Muddy Cellar under Inside a Small Stone Building east of the road before the North Gate (T2), and the one-way door east out of the Illusionist's House into The Corridor. Two lead out only: A Dark and Damp Cave west into Under the Tower, and the Catacombs south into the Greyflood."
+   },
+   "anchors": [
+    {
+     "id": "T1",
+     "from": "mume:14986711",
+     "exit": "d",
+     "room": "mume:12552802",
+     "pd_from": 13089,
+     "pd": 13088,
+     "note": "The Cellar (under the Thirsty Ranger's Inn), down into Entrance of the Sewer: the town's way in"
+    }
+   ],
+   "checks": [
+    {
+     "id": "T2",
+     "from": "mume:14306091",
+     "exit": "s",
+     "room": "mume:8041985",
+     "pd_from": 12995,
+     "pd": 12996,
+     "note": "The Muddy Cellar (under the small stone building east of the road before the North Gate), south into In a Long, Dark Corridor: the Assassins' way in"
+    },
+    {
+     "id": "T3",
+     "from": "mume:12201681",
+     "exit": "d",
+     "room": "mume:4205087",
+     "pd_from": 13102,
+     "pd": 13103,
+     "note": "Inside: A Watery Chute, down into A Dark and Damp Cave, whose door west leads out under the Old Tower"
+    },
+    {
+     "id": "T4",
+     "from": "mume:730180",
+     "exit": "u",
+     "room": "mume:11595836",
+     "pd_from": 13078,
+     "pd": 13079,
+     "note": "Inside: The Guild of Assassins, up to The Shadow Crypt"
+    }
+   ],
+   "entries": [
+    {
+     "room": "mume:14986711",
+     "exit": "d",
+     "note": "The Cellar (Tharbad)"
+    },
+    {
+     "room": "mume:14306091",
+     "exit": "s",
+     "note": "The Muddy Cellar (the Road to Tharbad), under Inside a Small Stone Building: the rules' house of the two (house:mume:1258012) holds it in the town, under its building"
+    },
+    {
+     "room": "mume:3370452",
+     "exit": "e",
+     "note": "The Illusionist's House (Tharbad), a one-way door"
+    }
+   ],
+   "stop": {
+    "areas": [
+     "Tharbad",
+     "",
+     "the Road to Tharbad"
+    ],
+    "terrain": [
+     "CITY",
+     "ROAD",
+     "FIELD",
+     "FOREST",
+     "BRUSH",
+     "HILLS",
+     "MOUNTAINS",
+     "SHALLOW",
+     "UNDERWATER"
+    ],
+    "rooms": [
+     "mume:14409953",
+     "mume:14306091"
+    ]
+   },
+   "rooms": [],
+   "place": {
+    "space": "space:the-dungeons-of-tharbad",
+    "anchor": "T1",
+    "name": "The dungeons of Tharbad",
+    "icon": "stair",
+    "pieces": "beside",
+    "region": "eriador",
+    "lines": "none",
+    "lines_kept": [
+     {
+      "from": "mume:10680866",
+      "exit": "s",
+      "why": "Pandora draws the Ascending Passage that The Hidden Pit leads south into 5 cells east of it and a cell north, at the top of the landing's column (A Slimy Platform, A Dark and Rank Landing and the tunnels to the bridge, which Pandora and MMapper draw alike); the Tube's rooms round the Pit and that column are each joined to the rest by other ways, so neither moves to meet the other without breaking those"
+     },
+     {
+      "from": "mume:16306969",
+      "exit": "n",
+      "why": "The way back of the Hidden Pit's south exit, kept with it"
+     },
+     {
+      "from": "mume:3691442",
+      "exit": "e",
+      "why": "A twisted exit: The Red Way leads east and south into the same room, The Intersection, which Pandora draws south of it; one side only can touch it"
+     },
+     {
+      "from": "mume:4321347",
+      "exit": "d",
+      "why": "A one-way drop off the bridge into A Dark and Damp Cave, which A Watery Chute also drops into: Pandora draws the cave under the chute, 6 cells west of the bridge and on the bridge's own storey; it cannot stand under both"
+     }
+    ],
+    "leaves": [
+     {
+      "space": "space:tharbad",
+      "inside": true,
+      "why": "The dungeons' space stands inside the town (fitted under The Cellar of the Thirsty Ranger's Inn), so the town counts the rooms it took and not those of the inn, the towers, the houses and the Inner Yard, which hold theirs with the dungeons' entry or without it; counting those too stood the town a cell east at 1/30 for 1/28 (FIX.60's dry run)"
+     }
+    ],
+    "rejects": [
+     {
+      "space": "space:hall-of-the-assassins",
+      "why": "the rules' keep of the Hall of the Assassins: 11 rooms of the area that the client fitted as a miniature over Pandora's rooms (the user, 2026-10-04: Pandora wins)"
+     },
+     {
+      "space": "space:a-landing-2",
+      "why": "the rules' house of A Landing: 3 rooms of the area, a barrow the client fitted over Pandora's rooms (the user, 2026-10-04: Pandora wins)"
+     },
+     {
+      "space": "space:a-small-landing",
+      "why": "the rules' house of A Small Landing: a room of the area, a barrow the client fitted over Pandora's rooms (the user, 2026-10-04: Pandora wins)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "burned-forest-4862538",
+   "title": "The burned forest in its hollow below the way through it, the hill north of it and the barren place under its floor",
+   "draft": false,
+   "note": "A place reading applied (TODO B.6 P3, the user's answer 8 of 2026-10-10: the ground-way layouts placed, the rest prepared for package 6's bake; docs/tasks/place-readings/APPLY-2026-10-10.md, 'Layouts'; the reading is data/world/readings/places/burned-forest-4862538.json, pr-1). One of the client's spaces, taken whole (patch:mume:4862538, nine rooms). The first room's way down to Under the Burned Forest runs along the ground ('descended even further from the forest floor'), so it is a row of place.runs (the placer's rule 14), tools/place_reading.py derive's row as it came, drawn as a ledge; its bearing is MMapper's sheet alone. The entry is the one tools/place_reading.py place made up: the space's rooms from the found layer, the way in the client anchors the space at, pieces beside, lines none. The reading's sky and masonry lines are NOT applied. Placed with no room sharing a place (9 rooms, 9 by Pandora, 1 run). Baked by package 6 (2026-10-10). To undo: take this area away and its section of data/overlays/pandora.json.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space patch:mume:4862538, whole: its rooms are named (the found layer's list of 2026-10-10), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), one way in as the client anchors it, said outright in place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {
+    "max_hops": 0
+   },
+   "rooms": [
+    "mume:15987196",
+    "mume:845018",
+    "mume:16023733",
+    "mume:3131070",
+    "mume:14564987",
+    "mume:15677876",
+    "mume:7373451",
+    "mume:2650541",
+    "mume:14718764"
+   ],
+   "place": {
+    "space": "space:burned-forest",
+    "rooms": "found",
+    "anchor": {
+     "room": "mume:4862538",
+     "exit": "d",
+     "to": "mume:2650541"
+    },
+    "name": "Burned Forest",
+    "pieces": "beside",
+    "lines": "none",
+    "runs": [
+     {
+      "from": "mume:14718764",
+      "exit": "u",
+      "to": "mume:2650541",
+      "why": "implied: descended even further from the forest floor"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the-grey-tiled-tunnel-1003782",
+   "title": "The lower caves of the Urughash orcs: the grey-tiled tunnel, the hall of rituals, the ledge over the underground river and the mining shaft",
+   "draft": false,
+   "note": "A place reading applied (TODO B.6 P3, the user's answer 8 of 2026-10-10: the ground-way layouts placed, the rest prepared for package 6's bake; docs/tasks/place-readings/APPLY-2026-10-10.md, 'Layouts'; the reading is data/world/readings/places/the-grey-tiled-tunnel-1003782.json, pr-1). One of the client's spaces, taken whole (patch:mume:1003782, 16 rooms). The mining shaft 'cut at an extremely steep angle' runs along the ground, so it is a row of place.runs (the placer's rule 14), tools/place_reading.py derive's row as it came, drawn as a ledge; its bearing is MMapper's sheet alone. The shipped match paired no room of the place, so the proposal placed every room from MMapper's sheet (storeys 0..1); as an area the matcher pairs 15 of 16 at high (tools/pandora_match.py --area=..., only additions), and the placer takes Pandora's origin and floor like natural-cavern-2486918's: 15 rooms by Pandora, 1 derived, storeys -1..0. The entry is the one tools/place_reading.py place made up: the space's rooms from the found layer, the way in the client anchors the space at, pieces beside, lines none. The reading's sky and masonry lines are NOT applied. Placed with no room sharing a place (16 rooms, 1 run). Baked by package 6 (2026-10-10). To undo: take this area away and its section of data/overlays/pandora.json.",
+   "kind": "local_space",
+   "step": 2.3,
+   "edges": {
+    "all": "The area is the client's own space patch:mume:1003782, whole: its rooms are named (the found layer's list of 2026-10-10), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), one way in as the client anchors it, said outright in place.anchor."
+   },
+   "anchors": [],
+   "checks": [],
+   "entries": [],
+   "stop": {
+    "max_hops": 0
+   },
+   "rooms": [
+    "mume:4226165",
+    "mume:15819145",
+    "mume:1985686",
+    "mume:5329429",
+    "mume:1870745",
+    "mume:7904744",
+    "mume:13681466",
+    "mume:11719120",
+    "mume:10184038",
+    "mume:2428891",
+    "mume:11388886",
+    "mume:7740460",
+    "mume:8546000",
+    "mume:10293904",
+    "mume:16449462",
+    "mume:972793"
+   ],
+   "place": {
+    "space": "space:the-grey-tiled-tunnel",
+    "rooms": "found",
+    "anchor": {
+     "room": "mume:1003782",
+     "exit": "e",
+     "to": "mume:10293904"
+    },
+    "name": "The Grey-tiled Tunnel",
+    "pieces": "beside",
+    "lines": "none",
+    "runs": [
+     {
+      "from": "mume:4226165",
+      "exit": "u",
+      "to": "mume:15819145",
+      "why": "stated: cut at an extremely steep angle"
+     }
+    ]
+   }
+  }
+ ]
+}

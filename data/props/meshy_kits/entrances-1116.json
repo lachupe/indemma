@@ -1,0 +1,46 @@
+{
+ "_comment": "The free-standing rock entrance of 2026-11-16 (the user: \"a proper rock entrance for instances, when there is no terrain\", \"Make it 6k at least, may be 8k\", \"integrate it anyways\"): a whole rock with a hollow, dark opening, the way into a cave from a room of an instance or a miniature, where no land stands to set a mouth into. Integrating session: entrances-all (branch fix/entrances-all). Pack assets/props/meshy-entrances, prefix entrance_. Drawn by CaveMouth.build_knob() through data/props/free_mouths.json: no prop kind, no placement here. Finished smooth at 2048, never decimated; `height` is the final height in metres (7.5 m across). Item 2 is item 1 with its hollow black (tools/meshy_kit/dark_hollow.py, Blender: the faces seen from inside the hollow moved onto a black patch of the model's own texture; the user, 2026-11-16: \"blacken the entrance in blender? Non destructively, as variant\"): the one the game draws.",
+ "kit": "entrances-1116",
+ "culture": "general",
+ "dest": "assets/props/meshy-entrances",
+ "piece_prefix": "entrance_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-entrances-2026-11-16",
+  "name": "Meshy AI: free-standing rock entrance (2026-11-16)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, image-to-3D (meshy-t2, smart topology, texture meshy-n1) from a picture the user made in the ChatGPT desktop app from Indemma's prompt",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-16",
+  "notes": [
+   "15 credits (2026-11-16): 1 x meshy-t2 at 8,000 triangles on the user's word (task 01a1e1bb-4067-7423-977c-95a426fa92b6); job keep/meshy/rock_entrance_free (source picture, preview, README); never decimated."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Rock_Entrance_Free",
+   "piece": "rock_free",
+   "what": "a free-standing mass of fused weathered boulders 7.5 m across and 5.2 m tall, whole from every side, moss on its top, with one hollow walk-in opening 2.7 m tall under a heavy lintel slab; the way into a cave where no land stands to set a mouth into",
+   "source_file": {"path": "rock_entrance_free/model.glb", "name": "model.glb", "md5": "f17a9f4266eda64101101015bf75d2ed", "time": "2026-11-16T00:22:52Z", "bytes": 4451152},
+   "tris": 9000,
+   "metallic": 0,
+   "height": 5.157,
+   "texture": 2048
+  },
+  "2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Rock_Entrance_Free_Dark",
+   "piece": "rock_free_dark",
+   "what": "the free-standing rock entrance (item 1) with its hollow black: the opening reads as a dark way in from every side",
+   "source_file": {"path": "rock_entrance_free/model_dark.glb", "name": "model_dark.glb", "md5": "d29818209814e6e876e51379f14a8e30", "time": "2026-11-16T00:35:16Z", "bytes": 4459060},
+   "tris": 9000,
+   "metallic": 0,
+   "height": 5.157,
+   "texture": 2048
+  }
+ }
+}

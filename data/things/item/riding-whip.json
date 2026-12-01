@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A riding whip lying flat in side view, a thick plaited dark brown leather handle leading into a long slender tapering leather cord laid in a gentle curve, matte worn leather, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game gives it no weapon type; it may only be a riding tool."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This whip comprises a long, slender leather cord attached to a thick, plaited leather handle.",
+    "key": "riding whip",
+    "keywords": [
+     "whip",
+     "riding"
+    ],
+    "names": [
+     "a riding whip"
+    ],
+    "now": {},
+    "weight": 30
+   },
+   "kit": "whip",
+   "look": "A riding whip with a thick handle of plaited brown leather, leading into a long, slender, tapering leather cord. The leather is supple and slightly worn from use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a159d1a37cc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long, slender leather cord attached to a thick, plaited leather handle",
+   "shown": "at belt",
+   "size_m": [
+    1.2,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, slender leather cord on a thick, plaited leather handle, and the stock whip kit shows that well. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:riding-whip",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "riding whip"
+ }
+}

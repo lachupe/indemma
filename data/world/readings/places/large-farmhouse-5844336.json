@@ -1,0 +1,139 @@
+{
+ "prompt": "pr-1",
+ "place": "large-farmhouse-5844336",
+ "space": "space:large-farmhouse",
+ "bundle_hash": "c6d0fc07df04",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "A large, prosperous farm in a rocky valley under an escarpment along the Road to Tharbad. From the Rocky Valley a walker comes south into open fields of wheat and oats, with a barn to the east and a large farmhouse to the south. Inside the house a carpeted main room with a fireplace leads to a messy kitchen, a spacious bedroom with a narrow stair up to an airy loft, and the farmhands' quarters, which have a ladder up to a small loft under the roof and a side door west onto the rocky slope.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:3744772",
+   "name": "Large Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floor is made from heavy wooden boards"
+  },
+  {
+   "key": "mume:5844336",
+   "name": "Large Farm",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "covering well over a hundred acres"
+  },
+  {
+   "key": "mume:3427432",
+   "name": "Messy Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Small windows in every wall"
+  },
+  {
+   "key": "mume:15029078",
+   "name": "Spacious Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "An angled wall of bricks fills"
+  },
+  {
+   "key": "mume:9663280",
+   "name": "Farmhands' Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A door in the west wall leads"
+  },
+  {
+   "key": "mume:15142619",
+   "name": "Spacious Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This barn is far larger than most"
+  },
+  {
+   "key": "mume:4307822",
+   "name": "Airy Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "its ceiling is low and sloped"
+  },
+  {
+   "key": "mume:4805701",
+   "name": "Small Loft",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "of the peaked roof overhead"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15029078",
+   "exit": "up",
+   "to": "mume:4307822",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a narrow staircase leads upward"
+  },
+  {
+   "from": "mume:9663280",
+   "exit": "up",
+   "to": "mume:4805701",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a narrow ladder extends through a hole"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a narrow ladder extends through a hole",
+   "A ladder leads down through a hole",
+   "a narrow staircase leads upward",
+   "of the peaked roof overhead"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5844336",
+   "exit": "north",
+   "to": "Rocky Valley",
+   "what": "the open edge of the fields, giving onto the rocky valley floor"
+  },
+  {
+   "room": "mume:9663280",
+   "exit": "west",
+   "to": "Rocky Slope",
+   "what": "the farmhands' side door out of the house"
+  }
+ ],
+ "doubts": [
+  "MMapper draws both lofts beside their rooms on the same level, but the text puts them over the rooms below: the Small Loft through a hole in the ceiling, and the Airy Loft up a staircase under the sloped roof.",
+  "The bedroom's narrow staircase could rise along a wall rather than straight up; I drew it as over because the Airy Loft is a roof space over the house.",
+  "The two lofts are not joined to each other, so they may lie under separate parts of the roof; a second look should check whether the house has one roof line or two.",
+  "The Rocky Slope descends from west to east towards the farm, so the farmhands' west door may open slightly uphill; no rise is written because the text gives no height.",
+  "The kitchen is flagged DARK although its text has windows letting in light; this does not change its setting."
+ ]
+}

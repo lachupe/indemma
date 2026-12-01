@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:bree-east-gate-tower",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (chose it)",
+   "bytes": 5381044,
+   "file": "Meshy_AI_Timberstone_Tower_Hou_1010082059_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "eb58938075746e3e64d54abd63b7412a",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "Bree's guard tower at the East Gate (120219): \"Linked with the wall, a tower rises to the north.\"; the user, 2026-10-10: \"One of them would be a great fit for the bree tower at the east gate.\" Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 898540,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Bree_East_Gate_Tower.glb",
+    "pack": "meshy-community-timberstone-tower-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-bree-east-gate-tower",
+   "md5": "bd611196dab02458af1f376efd34e432",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small sleek ferret, side view, long slender low body on short legs, pointed face, small round ears, bushy tail half the length of its body, silvery grey fur with a paler face, dark eyes, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "sniff",
+    "attack_bite"
+   ],
+   "colours": [
+    "silver grey",
+    "pale ash",
+    "dark grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.12,
+   "input": {
+    "key": "line:a sleek silver ferret darts from place to place",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A sleek silver ferret darts from place to place."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Ost-in-Edhil"
+    ]
+   },
+   "look": "A small, sleek, long-bodied ferret on short legs, with a pointed face, small round ears and a thick tail about half its body length. The rat model is stretched long and low and recoloured to a silvery-grey coat with a paler face and dark eyes. It darts quickly from spot to spot.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ost-in-edhil.md",
+       "git_blob": "79307537f960cb1c24b678530ad4ecf736ac673a",
+       "sha": "2e4f85681bd1"
+      },
+      "painting": {
+       "file": "areas/ost-in-edhil.jpg",
+       "words_sha": "69335dd4ce9e"
+      },
+      "zone": "Ost-in-Edhil"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d6a0cfe37112",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0026",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sleek silver ferret darts from place to place.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat body is close to a ferret's shape. Lengthening it and giving it a silver coat matches 'sleek silver'."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-sleek-silver-ferret-darts-from-place-to-place",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a sleek silver ferret darts from place to place"
+ }
+}

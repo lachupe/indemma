@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A huge hunched troll with dark slate-grey stony skin, rough rock-like hide, heavy brow, small dull eyes, long thick arms with big fists, crude brown hide loincloth, barefoot, full body, side view, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_smash",
+    "attack_slash"
+   ],
+   "colours": [
+    "dark slate grey",
+    "charcoal stone",
+    "dirty hide brown",
+    "lichen grey-green"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.3,
+   "input": {
+    "key": "dark troll",
+    "names": [
+     "A dark troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Blue_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A huge hunched troll with thick stony hide, a heavy brow, small dull eyes and long arms ending in knuckled fists. Keep today's troll body but retint the blue skin to a dark slate and charcoal grey like weathered rock, with at most a crude hide loincloth.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "49e8f3ec9183",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark troll",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The troll body matched by name fits, but its blue tint is too bright for the client's palette; the word dark in the name asks for slate grey."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark troll"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A dense rectangular chunk of smoked salted red meat, dark brown dry crust, cut face showing deep reddish brown lean flesh with thin pale streaks, matte surface, lying flat, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "deep reddish brown",
+    "dull tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured pony meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "pony-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured pony meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A dense, roughly rectangular chunk of smoked red meat. The outer crust is dry and darkened by salting and smoke. The cut faces show darker lean flesh with thin pale streaks.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9d4815d220be",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry due to salting",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.11,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dark brown, smoke-dried, salted piece of meat. It is food carried in the pack, not a weapon, so it gets a small new prop."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-pony-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured pony meat"
+ }
+}

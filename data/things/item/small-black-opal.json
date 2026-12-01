@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small smooth round polished black gemstone about the size of an acorn, resting on a plain light background, side view. Faint small specks of crimson, turquoise and amber colour are scattered across its dark surface. Matte, not glowing.",
+   "category": "jewel",
+   "colours": [
+    "black",
+    "dull crimson",
+    "turquoise",
+    "amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This smooth, round gemstone appears to be black at first glance, but as the light catches it, small specks of crimson, turqoise, and amber glimmer across the surface. The gem is small, about the size of an acorn, but with a solid feel to it.",
+    "key": "small, black opal",
+    "keywords": [
+     "opal",
+     "black",
+     "gem",
+     "jewel"
+    ],
+    "names": [
+     "a small, black opal"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A smooth, round, polished gemstone about the size of an acorn, black at first glance. Faint, small specks of crimson, turquoise and amber colour show across its surface.",
+   "material": [
+    "opal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5245c26fd2d1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small specks of crimson, turqoise, and amber glimmer across the surface",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.02,
+    0.018
+   ],
+   "v": "iw-1",
+   "why": "The text gives a smooth, round black stone the size of an acorn with specks of crimson, turquoise and amber; it is loose treasure kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-black-opal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small, black opal"
+ }
+}

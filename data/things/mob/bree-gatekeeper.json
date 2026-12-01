@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A big sturdy gate warden in a faded blue wool tunic and brown trousers, leather boots, a plain leather belt with a small iron lantern at the hip, holding a large dull iron key. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [
+    "large iron key",
+    "lantern"
+   ],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "faded blue wool",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "bree gatekeeper",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A big, strong, trustworthy guard.",
+     "gear": [
+      "a Bree town key (held)",
+      "a ring (worn on finger)",
+      "a plain leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "21",
+     "sex": "male"
+    },
+    "names": [
+     "the Bree gatekeeper"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Blue.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A big, strong, steady guard on the Army_Captain_Blue body. Tone the blue down to dull wool and leather, and add a plain leather belt with a lantern. He holds the large iron town key instead of a weapon.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6bcd1345f199",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A big, strong, trustworthy guard.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls him a big, strong guard, and his gear is a town key, a lantern and a belt. The captain body works with softer colours and these props."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bree-gatekeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bree gatekeeper"
+ }
+}

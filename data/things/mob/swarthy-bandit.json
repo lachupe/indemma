@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "Short wiry man, dark weathered skin, black stubble, lank black hair under a rough grey wool hood, stained linen shirt, patched dark brown leather jerkin, dark wool cloak, rope belt with pouch, worn boots, long iron knife in right hand, crouched shifty stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "long knife"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak"
+   ],
+   "colours": [
+    "dark brown leather",
+    "soot grey wool",
+    "dirty linen",
+    "dull iron"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.62,
+   "input": {
+    "key": "swarthy bandit",
+    "names": [
+     "A swarthy bandit"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A swarthy, little bandit advances forward."
+    ],
+    "zones": [
+     "the Old East Road",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A short, wiry man with dark weathered skin, black stubble and lank black hair under a rough hood. He wears a stained linen shirt, a patched leather jerkin and a dark wool cloak. A long knife is in his hand. The Poacher body fits; make him smaller, darken the skin and hair, and drop any bow or snare for a knife.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "41e35853b360",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A swarthy, little bandit advances forward.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "\"Swarthy\" and \"little\" call for a darker, smaller man than a generic poacher. The Poacher model the name match gives is the right body class, so only skin, size and weapon change."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:swarthy-bandit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "swarthy bandit"
+ }
+}

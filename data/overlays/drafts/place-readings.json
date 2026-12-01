@@ -1,0 +1,485 @@
+{
+	"_comment": ["GENERATED from the 44 place readings data/world/readings/places/*.json by tools/place_reading.py draft (--today: a dump of the client's layout and skies with the shipped layers, tools/place_reading_today.gd, map adra.xml), all places' lines in one file. A DRAFT: nothing loads it (docs/tasks/place-readings/DESIGN.md, RESULTS.md).", "Each room: `sky` where the reading puts another sky over it than the client draws today, `masonry` \"worked\" where it is under rock and the reading says hewn or built, and a `note` with the reading's basis and quote.", "The 23 `sky` lines are NOT to be applied as they are: the rules that find spaces read a stated sky (SpaceRules.GridSky.stated_sky()), and with it a place may be found in other pieces or not at all. Each wants the found layer's own run and review."],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:9469636": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: The cellar is in complete disarray)"
+		},
+		"mume:13844617": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: hewn out of the rock with)"
+		},
+		"fp:19928da367ca": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: corridors branching off from this shaft)"
+		},
+		"fp:950fc5bb35b0": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the walls and ceilings are scarred as if by picks)"
+		},
+		"fp:9b541d6d4a57": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the tunnel follows the grain of the rock)"
+		},
+		"fp:b420b7c7afca": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: This shaft runs vertically for many feet)"
+		},
+		"mume:11996910": {
+			"note": "place reading pr-1: pit, built (implied: The wind whistles over the top)",
+			"sky": "open"
+		},
+		"fp:d9b506e3af58": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: Uncountable tons of stone surround you)"
+		},
+		"mume:10207823": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: A doorway was cleaved from the rock)"
+		},
+		"mume:11054692": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: burrows deep into the earth)"
+		},
+		"mume:11249661": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: most of the room is rough-hewn)"
+		},
+		"mume:11309120": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: this particular grave vault remains unguarded)"
+		},
+		"mume:1134821": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: near:Tunnel Intersection)"
+		},
+		"mume:11446823": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: this deep inside the mountain)"
+		},
+		"mume:11511820": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the rough-hewn walls surround you like a tomb)"
+		},
+		"mume:11571584": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: a small five foot square room)"
+		},
+		"mume:1160025": {
+			"note": "place reading pr-1: indoors, built (implied: sleeping on the bare floorboards)",
+			"sky": "roofed"
+		},
+		"mume:11772629": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: near:Stone Hallway)",
+			"sky": "underground"
+		},
+		"mume:11947247": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: an alcove carved out of the)"
+		},
+		"mume:12110244": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: a ladder leading into the inky deepness)"
+		},
+		"mume:12240948": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: A mineshaft extends from the cavern like)"
+		},
+		"mume:12316234": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: This entire hill seems to be hollow)"
+		},
+		"mume:12343186": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The passageway here gets progressively smaller as)"
+		},
+		"mume:12411464": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: to enter this small chamber)"
+		},
+		"mume:12505263": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: you see four passages ahead)"
+		},
+		"mume:12554521": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: safe from daylight and stinging swords)"
+		},
+		"mume:13022849": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: you see four passages ahead)"
+		},
+		"mume:13100919": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The shaft is completely flooded with)"
+		},
+		"mume:13160966": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: this hall was carved from)"
+		},
+		"mume:13167446": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: The walls are lined with ancient masonry)"
+		},
+		"mume:13186082": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: This is a sharply-slanted shaft whose floor)"
+		},
+		"mume:13206174": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: carved deep into the living rock)"
+		},
+		"mume:13392838": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: an underground tunnel system probably made)"
+		},
+		"mume:13485264": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: Cracked timber shores the ceiling)"
+		},
+		"mume:13497957": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: A stone made sarcophagus)"
+		},
+		"mume:13884203": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: are supported by thick, dark logs)"
+		},
+		"mume:13904722": {
+			"note": "place reading pr-1: under_rock, natural (stated: As you step into this large cave)",
+			"sky": "underground"
+		},
+		"mume:14046510": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: Wooden beams steady the arched ceiling)"
+		},
+		"mume:14112993": {
+			"note": "place reading pr-1: indoors, built (stated: The tower has a wooden roof)",
+			"sky": "roofed"
+		},
+		"mume:14167223": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: into the centre of the hill)"
+		},
+		"mume:14251672": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: you see four passages ahead)"
+		},
+		"mume:14257255": {
+			"note": "place reading pr-1: under_rock, natural (stated: The walls arch slightly overhead, tunnel-like)",
+			"sky": "underground"
+		},
+		"mume:14268158": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: the floor of the hut above you)",
+			"sky": "underground"
+		},
+		"mume:14326347": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: near:Main Cave)"
+		},
+		"mume:14420684": {
+			"note": "place reading pr-1: indoors, built (stated: belonging to the occupants of this hut)",
+			"sky": "roofed"
+		},
+		"mume:14519104": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The passageway gets progressively larger as it)"
+		},
+		"mume:14629994": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: buried deep below the rocky pinnacle)"
+		},
+		"mume:1493918": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: this rougly constructed hallway feels too)"
+		},
+		"mume:15111286": {
+			"note": "place reading pr-1: pit, hewn (stated: that comes from the opening above)",
+			"sky": "open"
+		},
+		"mume:15126950": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: walls of clean smooth stone)"
+		},
+		"mume:15577975": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The cave was extensively mined in the past)"
+		},
+		"mume:15581701": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: descend to the very root of the great mountain)"
+		},
+		"mume:15683241": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: have been carved from the rock)"
+		},
+		"mume:15884516": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: An old mining tunnel comes to an end)"
+		},
+		"mume:16089649": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: a large tunnel going east-west)"
+		},
+		"mume:16099447": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: carved with more skill or care)",
+			"sky": "underground"
+		},
+		"mume:16121059": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The walls are rough-hewn)"
+		},
+		"mume:16122570": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: it has been hacked and hewed)"
+		},
+		"mume:16127988": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: heavy beams supports the ceiling)"
+		},
+		"mume:16254782": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: near:Stone Hallway)",
+			"sky": "underground"
+		},
+		"mume:16402488": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: No sunshine from above could ever reach)"
+		},
+		"mume:16700264": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: On the wet walls of this mine shaft)"
+		},
+		"mume:1875214": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: an old, long abandoned mining tunnel)"
+		},
+		"mume:201242": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The large tunnel here slopes up to the east)"
+		},
+		"mume:2398406": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: the exit from this underground chamber)"
+		},
+		"mume:2846845": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: The high arched vaulting still remains)"
+		},
+		"mume:3071024": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: it was hewn by picks from the hard grey stone)"
+		},
+		"mume:3437136": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the corridor delves its way into the mountain)"
+		},
+		"mume:350159": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: flag:NO_SUNDEATH)"
+		},
+		"mume:352269": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: a small cave room just inside the mountain)"
+		},
+		"mume:3589345": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (context: near:Dank Dungeon)",
+			"sky": "underground"
+		},
+		"mume:3671603": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the end of this tunnel)"
+		},
+		"mume:3933654": {
+			"note": "place reading pr-1: under_rock, natural (stated: Deep inside the Frozen Cave)",
+			"sky": "underground"
+		},
+		"mume:4022231": {
+			"note": "place reading pr-1: indoors, built (implied: with a chimney climbing the wall)",
+			"sky": "roofed"
+		},
+		"mume:4025844": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: a high, smooth stone arch)"
+		},
+		"mume:4107594": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: a rough archway leads to the west)"
+		},
+		"mume:4271855": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: a bad idea to come down here)",
+			"sky": "underground"
+		},
+		"mume:4293754": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the arched ceiling rises high above)"
+		},
+		"mume:4312881": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the stone has been carved and manipulated)"
+		},
+		"mume:4556667": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: carved out of the surrounding stone)"
+		},
+		"mume:4565844": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: near:Stone Hallway)",
+			"sky": "underground"
+		},
+		"mume:4685890": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The hole was dug out)"
+		},
+		"mume:4759333": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: an alcove chopped into the rock walls)"
+		},
+		"mume:507391": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: an immense throne of iron)"
+		},
+		"mume:5333045": {
+			"note": "place reading pr-1: under_rock, natural (implied: the crack in the mountain face)",
+			"sky": "underground"
+		},
+		"mume:5374711": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: has been carved and polished with such skill)"
+		},
+		"mume:5496393": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: The walls here are in better shape)"
+		},
+		"mume:5636792": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: the bones grafted into the stone)"
+		},
+		"mume:5719859": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: protected by metres of packed snow)"
+		},
+		"mume:5773370": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: appears to have been dug out carelessly)"
+		},
+		"mume:5793610": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: This mining tunnel was built by dwarves)"
+		},
+		"mume:5806366": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: chiselled by skilled hands)"
+		},
+		"mume:5905677": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: Ruined statues of Dwarven-lords line the walls)"
+		},
+		"mume:5928717": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: wide, shallow stairs leads up)"
+		},
+		"mume:614533": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: main part of this underground area)"
+		},
+		"mume:6174688": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: as the room above)"
+		},
+		"mume:6239600": {
+			"note": "place reading pr-1: under_rock, natural (stated: the beginning of a large cave)",
+			"sky": "underground"
+		},
+		"mume:6341363": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: encased here with you, deep below the earth)"
+		},
+		"mume:6500740": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: Water is dropping from the ceiling)"
+		},
+		"mume:6615565": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The tunnel is very dark and narrow)"
+		},
+		"mume:686528": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: vaulted ceilings fifty feet overhead)"
+		},
+		"mume:7373282": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (stated: The southern wall of the cellar)",
+			"sky": "underground"
+		},
+		"mume:7505017": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (context: near:Smelly Cellar)",
+			"sky": "underground"
+		},
+		"mume:7650017": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: the tunnel opens into an enormous cavern)"
+		},
+		"mume:7912493": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: when living things inhabited this lair)",
+			"sky": "underground"
+		},
+		"mume:8059717": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: the poor soul buried here)"
+		},
+		"mume:8231176": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (implied: The bare stone walls and trodden floor)"
+		},
+		"mume:8258318": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: only a small hole in the cliff)"
+		},
+		"mume:8624503": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, built (implied: A huge stone-portal can be seen)"
+		},
+		"mume:8875886": {
+			"note": "place reading pr-1: indoors, built (stated: You are under the watch-tower)",
+			"sky": "roofed"
+		},
+		"mume:8962210": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (context: flag:NO_SUNDEATH)"
+		},
+		"mume:9084288": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: A large domed chamber stretches off)"
+		},
+		"mume:928337": {
+			"note": "place reading pr-1: under_rock, natural (stated: on the walls and ceiling)",
+			"sky": "underground"
+		},
+		"mume:9472653": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: has been dug through the rock here)"
+		},
+		"mume:9763418": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: The large tunnel here slopes down to the west)"
+		},
+		"mume:998775": {
+			"masonry": "worked",
+			"note": "place reading pr-1: under_rock, hewn (stated: a huge, grim iron portal)"
+		}
+	},
+	"schema": 4,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

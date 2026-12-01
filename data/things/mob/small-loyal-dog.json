@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "guess",
+   "brief": "A small rough-coated farm dog, side view, brown and tan coat with off-white chest, alert ears, tail up, low-poly, muted earthy colours, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sit"
+   ],
+   "colours": [
+    "tan",
+    "nut brown",
+    "off-white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.35,
+   "input": {
+    "key": "small loyal dog",
+    "names": [
+     "A small loyal dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A small loyal dog is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Bree",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "Use the dog body scaled down to a small, rough-coated farm dog. Give it a brown and tan coat, alert ears, and a body that keeps close to heel.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2bf3b51024ba",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small loyal dog",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond 'small loyal dog'. The husky body is right as a dog but too large, so it is scaled down."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-loyal-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small loyal dog"
+ }
+}

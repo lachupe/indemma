@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "ruins-of-a-building-703813",
+ "space": "space:ruins-of-a-building",
+ "bundle_hash": "9d28ece90087",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A derelict building in a dip in the plains of the central Anduin Vale, its upper levels fallen long ago. Its littered ground floor has smoke drifting up through cracks in the floor and a door down into a damp stone cellar where orcs of the Morgundul keep shackles stained with blood, and beyond it to the south their damp sleeping quarters.",
+ "kind": "ruin",
+ "rooms": [
+  {
+   "key": "mume:14305125",
+   "name": "Ruins of a Building",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Inside the building, broken objects scatter the floor"
+  },
+  {
+   "key": "mume:2990930",
+   "name": "A Damp Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the moist stone walls of the cellar"
+  },
+  {
+   "key": "mume:3213249",
+   "name": "Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:A Damp Cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2990930",
+   "exit": "up",
+   "to": "mume:14305125",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Down here the air is cold and damp"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Down here the air is cold and damp",
+   "some smoke can be seen slowly drifting from the cracks in the floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14305125",
+   "exit": "south",
+   "to": "A Dip in a Plain",
+   "what": "the ruin's door onto the trodden path in the dip"
+  }
+ ],
+ "doubts": [
+  "The outside room says 'the upper levels look to have fallen long ago', while the ground floor is NO_SUNDEATH: it is read covered (indoors), but its roof may be broken and the ruin should look roofless above it.",
+  "The cellar and the sleeping quarters are under the ruin: under_rock and built are written because the vocabulary has no cellar; the sleeping quarters' own text says only that the room is damp.",
+  "The cellars reach south beyond the ruin's single ground-floor room (MMapper draws the quarters one cell south of the cellar): the cellar may be larger than the house over it."
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide brimmed hat stitched from rough pieces of black leather with visible seams, the brim sloping down at the front and curving up at the back, a plain dark grey cloth band around the base of the crown, side view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dubious-looking man (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "black hat",
+    "keywords": [
+     "hat",
+     "black"
+    ],
+    "names": [
+     "a black hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a wide brim that slopes down at the front and curves up at the back. The crown and brim are stitched from rough pieces of black leather with visible seams. A plain cloth band runs round the base of the crown, and the hat looks new and sturdy.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "098e5887cbe3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stitched together from rough pieces of leather, with a cloth hat band",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives the brim shape, the stitched rough leather and the cloth band. It is worn by a dubious-looking man."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black hat"
+ }
+}

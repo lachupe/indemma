@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A slim female elf ranger standing, full body, neutral A-pose, plain background. Long dark-gold hair, calm keen face, grey hooded cloak, moss-green tunic, brown leather belt and soft boots, longbow in hand, quiver on the back. Low-poly, sober muted colours.",
+   "build": "slight",
+   "carries": [
+    "longbow",
+    "quiver"
+   ],
+   "clips": [
+    "attack_bow",
+    "look_around"
+   ],
+   "colours": [
+    "silver grey",
+    "moss green",
+    "soft brown leather",
+    "pale gold"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "line:a slim elven ranger casts her gaze over the forest",
+    "names": [],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A slim elven ranger casts her gaze over the forest."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "The elf archer body, as a slim female wood-elf. She has long dark-gold hair and a calm, keen face. She wears a grey hooded cloak over a moss-green tunic and soft leather boots, with a longbow and a quiver. She stands watchful and light.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6e1b404703b5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A slim elven ranger casts her gaze over the forest.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf archer suits a ranger. It needs a slim female figure and the grey and green of the Lórien wardens."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-slim-elven-ranger-casts-her-gaze-over-the-forest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a slim elven ranger casts her gaze over the forest"
+ }
+}

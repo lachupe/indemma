@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "guess",
+   "brief": "A man in dark iron mail and an iron helm, black surcoat with a plain white hand emblem, a black round shield with a white hand, holding a spear, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "spear",
+    "shield"
+   ],
+   "clips": [
+    "attack_thrust",
+    "block"
+   ],
+   "colours": [
+    "black",
+    "dull iron",
+    "off-white",
+    "dark leather"
+   ],
+   "culture": "isengard",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "Isengard's guards",
+    "key": "isengard guard",
+    "names": [
+     "An Isengard Guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_02.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A grim man-at-arms of Isengard in black iron mail and helm, with a black surcoat bearing a white hand. He carries a spear and shield. Reuse the Knight_02 body, recoloured black with the White Hand.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "394bebda1e00",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His name ties him to Saruman's host. The Knight_02 match only needs Isengard's colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:isengard-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "isengard guard"
+ }
+}

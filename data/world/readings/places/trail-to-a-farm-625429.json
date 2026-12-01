@@ -1,0 +1,134 @@
+{
+ "prompt": "pr-1",
+ "place": "trail-to-a-farm-625429",
+ "space": "space:trail-to-a-farm",
+ "bundle_hash": "78d2fc513cc0",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Honburg, a small Beorning village of log cabins and huts in a shallow valley between two low hillocks. Its earthen streets cross at an open space with an old stone well, run north towards a farm, east up to Soakedfeet Hill, west to a ruined tavern on its hillock and south into the plains, with the chief's cabin, a thatched house, a storing hut and a bakery opening off them.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:11696372",
+   "name": "Trail to a Farm",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this small path of hard, compact"
+  },
+  {
+   "key": "mume:519133",
+   "name": "Honburg's Open Space",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small open area with earthy ground"
+  },
+  {
+   "key": "mume:11234736",
+   "name": "The Chief's Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the most spacious hovel"
+  },
+  {
+   "key": "mume:11481926",
+   "name": "A Short Alley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "turns into a tiny alley as it passes"
+  },
+  {
+   "key": "mume:6799720",
+   "name": "The Southern End",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The last few cabins of this small village"
+  },
+  {
+   "key": "mume:9131104",
+   "name": "The Old Path to the Tavern",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "At the foot of the small hillock"
+  },
+  {
+   "key": "mume:13421165",
+   "name": "A Thatched-roofed House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The angled ceiling is supported by several"
+  },
+  {
+   "key": "mume:7787277",
+   "name": "A Storing Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this small, windowless shack"
+  },
+  {
+   "key": "mume:14826583",
+   "name": "Freuf's Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the hovel has no doors, but two holes"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Two low hillocks rise to the east and",
+   "along the valley between them"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11696372",
+   "exit": "north",
+   "to": "Cultivated Fields in Front of a Farm",
+   "what": "the trail running north out of the village across the fields to the farm"
+  },
+  {
+   "room": "mume:11481926",
+   "exit": "east",
+   "to": "Soakedfeet Hill",
+   "what": "the old path climbing east out of the alley onto the hill"
+  },
+  {
+   "room": "mume:6799720",
+   "exit": "south",
+   "to": "South of a Small Village",
+   "what": "the street fading south into the green plains"
+  },
+  {
+   "room": "mume:9131104",
+   "exit": "west",
+   "to": "In Front of a Ruined Tavern",
+   "what": "the disused path up a soft slope to the tavern on its hillock"
+  }
+ ],
+ "doubts": [
+  "The ways out east (Soakedfeet Hill) and west (the ruined tavern on its hillock) climb out of the valley floor; the village is drawn level, so the drawing should keep the hillocks rising outside it, the rise of each left open.",
+  "The doors from A Short Alley into the Thatched-roofed House and from The Southern End into the Storing Hut are HIDDEN from the street side; a second look should check whether the Storing Hut's \"quite unusual\" lock is what hides it.",
+  "The Storing Hut's door is a plain DOOR from inside and HIDDEN from outside; the asymmetry is the mapper's record and is kept.",
+  "The found layer calls the place a hut; it is a whole village of streets and four buildings, five rooms under the sky and four roofed."
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "implied",
+   "brief": "A grey partridge crouching low, side view, full body, plain background. Plump round body, short tail, small head, short legs. Speckled grey-brown plumage, rusty orange face, chestnut flank bars, dark horseshoe mark on the belly. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "crouch",
+    "run",
+    "fly"
+   ],
+   "colours": [
+    "speckled grey-brown",
+    "rust orange",
+    "chestnut",
+    "dull ash grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "line:a partridge attempts to hide in the undergrowth",
+    "names": [],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A partridge attempts to hide in the undergrowth."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, plump, round-bodied ground bird with a short tail, a small head and short legs. It is grey-brown, finely speckled, with a rusty-orange face, chestnut bars on the flanks and a dark horseshoe mark on the belly. It crouches low as if hiding.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6ec72e2ac1e9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A partridge attempts to hide in the undergrowth.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client shows only a fowl silhouette today, so a real partridge model is needed. The room's line about hiding in the undergrowth gives it a low, crouched pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-partridge-attempts-to-hide-in-the-undergrowth",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1052204,
+   "file": "Grey_Partridge_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Grey_Partridge_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/line-a-partridge-attempts-to-hide-in-the-undergrowth",
+   "md5": "da9135cc6d5ea57321b78c9a8a13f8af",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on line:a partridge attempts to hide in the undergrowth"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-a-partridge-attempts-to-hide-in-the-undergrowth-model",
+   "sha256": "ed77eeb390d88afe870e27cff0db51a0e965a0870538ba97cdfbf7e373f92fee",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a partridge attempts to hide in the undergrowth"
+ }
+}

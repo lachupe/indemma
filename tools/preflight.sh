@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# The package preflight (FEAT.357; the user, 2026-11-25: "preflight ~30 s after the merge in land_package: cheap tests + every map-bound
+# file made from the landing's map"). tools/land_package.sh runs it after the merge, the specs and the found refresh, before tools/land.sh
+# and its bake: a red that needs no bake fails the package in about a minute (s1126a, 2026-11-26: two such reds cost two resumes and a
+# rebake). It runs on the tree as it stands; anyone may run it by hand.
+#
+#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [SPEC ...]
+#
+# Together, in about the slowest module's time:
+#   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
+#      through tools/py_tests.sh, the one Python runner;
+#   2. every map-bound file made from the map (tools/preflight.py map-bound; --map, else the store's map, as the found step uses);
+#   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (a Godot probe of the shipped layers):
+#      a STALE, LOST or CLASH line fails, the hand line did not take; exits that do not meet are counted, not failed (layout state).
+# --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
+# FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
+out="" map="" dry=0 specs=()
+for argument in "$@"; do
+  case "$argument" in
+    --out=*) out="${argument#--out=}" ;;
+    --map=*) map="${argument#--map=}" ;;
+    --dry-run) dry=1 ;;
+    -*) echo "preflight.sh: unknown argument $argument" >&2; exit 5 ;;
+    *) [[ -f "$argument" ]] || { echo "preflight.sh: no spec $argument" >&2; exit 5; }; specs+=("$argument") ;;
+  esac
+done
+began=$(date +%s)
+mapfile -t modules < <(python3 tools/preflight.py modules)
+(( ${#modules[@]} )) || { echo "preflight: FAILED: the preflight tier is empty (tools/preflight.py modules --why)"; exit 1; }
+if (( dry )); then
+  echo "preflight: dry run, nothing run:"
+  echo "preflight:   1. ${#modules[@]} Python modules of the preflight tier (tools/preflight.py modules) through tools/py_tests.sh"
+  echo "preflight:   2. tools/preflight.py map-bound --map=${map:-$(python3 tools/store_paths.py map 2>/dev/null)}"
+  if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
+  else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
+  exit 0
+fi
+out="${out:-$TMPDIR/indemma-preflight-$$}"
+mkdir -p "$out" || exit 5
+status=0
+tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
+python_pid=$!
+if python3 tools/preflight.py map-bound ${map:+"--map=$map"} > "$out/map-bound.log" 2>&1; then
+  echo "preflight: $(tail -n 1 "$out/map-bound.log")"
+else
+  status=1
+  echo "preflight: FAILED: map-bound files ($out/map-bound.log):"
+  sed 's/^/preflight:   /' "$out/map-bound.log" | tail -n 12
+fi
+for s in "${specs[@]+"${specs[@]}"}"; do
+  log="$out/check-$(basename "$s" .json).log"
+  python3 tools/place_by_hand.py check "$s" > "$log" 2>&1
+  if ! grep -qE '^stale, lost and clashing lines(,| and) exits that do not meet' "$log"; then
+    status=1; echo "preflight: FAILED: place_by_hand check $s did not finish ($log):"; tail -n 4 "$log" | sed 's/^/preflight:   /'; continue
+  fi
+  bad="$(grep -cE '^ +(STALE|LOST OR CLASH) ' "$log")"
+  meet="$(grep -c ': do not meet$' "$log")"
+  if (( bad )); then
+    status=1; echo "preflight: FAILED: $s: $bad stale, lost or clashing hand lines ($log):"
+    grep -E '^ +(STALE|LOST OR CLASH) ' "$log" | head -n 8 | sed 's/^ */preflight:   /'
+  else
+    echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
+  fi
+done
+if wait "$python_pid"; then
+  echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
+else
+  status=1
+  echo "preflight: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"
+  while read -r module; do
+    grep -E '^(FAIL|ERROR):|Error: |^AssertionError' "$out/python/$module.log" 2>/dev/null | head -n 6 | sed "s/^/preflight:   ${module%.py}: /"
+  done < "$out/python/failed.txt" 2>/dev/null
+  tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
+fi
+wall=$(( $(date +%s) - began ))
+if (( status == 0 )); then echo "preflight: PASSED in $wall s; logs in $out"; else echo "preflight: FAILED in $wall s; logs in $out"; fi
+exit "$status"

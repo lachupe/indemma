@@ -1,0 +1,47 @@
+---
+id: "FEAT.438"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.438 — Consent and developer dialogs: lead with state, name the outcome
+## Goal and scope
+
+The user, 2026-11-30 (via the coordinator, the laptop channel): a Codex review of the UI dialogs, to be turned into tickets, one per root cause, with an order. The review: `docs/reviews/mume3d-dialogs-ux-review.pdf` (8 pages, main aa61ddb92). Order of the set: FIX.739 and FEAT.431 together (tried first on the shop, Log off and Settings, as the review proposes), then FEAT.432, FEAT.433, FEAT.434, FEAT.435, FEAT.436, FEAT.437, FEAT.438.
+
+Review page 8. Data collection: lead with the current participation; What is sent, When it is sent and What stays
+private; Not now and Join; in the joined state Leave easy to find. Request screenshot: Send without picture and Attach
+picture for this request, the lasting choice a separate labelled control, Escape keeps the no-picture outcome, the
+captured view named. Developer panels (props editing, the mob panel): a stable selection heading, search and count,
+edit and save always visible, model, file and provenance grouped, the player windows' look. Developer dialogs: the
+standard file pickers kept; confirmations name the file or overlay and the pending action; Copy visible in the props
+report; recovery shows its timestamp with Restore changes and Later. Last, the review's check pass: captures at 1280 ×
+800 and 1920 × 1080, default and widened room panel, empty and full lists, the largest UI scale and long text; Escape,
+input focus, stale data, paging, errors and a fight while a dialog is open.
+
+Standing references: docs/current/ui-style.md, docs/current/hud-and-input.md, ADR 0016, ADR 0165. Colours from HudStyle, never literals; no new play-mode tooltips; the room panel is never covered (the large map excepted).
+
+## Acceptance
+
+- Consent and the developer surfaces as on page 8; the check pass done and its captures kept.
+
+## Validation
+
+consent, screenshot request, props editor and mob panel smokes; captures (--props-editor, --windows); quick_gate.
+
+## Decisions and evidence
+
+Review page 8.
+
+## Handoff / resume
+
+Updated: 2026-11-30 CET
+Commit: none yet (ticket from the dialogs review)
+Implemented: nothing
+Validation: none
+Next action: build it in the order above
+Blockers / unverified: none

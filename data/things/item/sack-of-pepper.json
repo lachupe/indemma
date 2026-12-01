@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A linen sack of black peppercorns, upright, side view, plain background. Natural beige linen cloth, neck folded open showing a heap of slightly crushed black peppercorns inside, light stains on the fabric.",
+   "category": "other",
+   "colours": [
+    "natural linen",
+    "black",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This sack smells heavily of spices. It is made of linen and contains a large amount of slightly crushed black peppercorns. Examining it this closely makes your nose itch.",
+    "identify": "plant",
+    "key": "sack of pepper",
+    "keywords": [
+     "pepper",
+     "herb",
+     "spice",
+     "sack"
+    ],
+    "names": [
+     "a sack of pepper"
+    ],
+    "now": {},
+    "type": "Spice",
+    "weight": 179
+   },
+   "kit": "",
+   "look": "A linen sack tied at the neck and filled with black peppercorns. The neck is folded open a little to show the crushed dark corns inside. The cloth is slightly stained.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c66ae800c75",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of linen and contains a large amount of slightly crushed black peppercorns",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.22,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text names linen and slightly crushed black peppercorns. It is a trade good kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sack-of-pepper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sack of pepper"
+ }
+}

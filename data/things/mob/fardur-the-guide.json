@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A lean weathered older man guide in neutral A-pose, full body, plain background. Grey-streaked beard, wind-burnt face. Hooded dark green wool travelling cloak, earth brown tunic, leather satchel on a strap, worn boots, holding a tall plain ash walking-stick. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "walking-stick",
+    "leather satchel"
+   ],
+   "clips": [
+    "lean_on_staff"
+   ],
+   "colours": [
+    "dark green wool",
+    "earth brown",
+    "ash wood",
+    "worn leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "His people are not given; he may be a Bree-lander rather than one of the Dúnedain."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "fardur the guide",
+    "names": [
+     "Fardur the guide"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "Fardur the guide is here, leaning on his walking-stick."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A lean, weathered older man with a grey-streaked beard and wind-burnt face. He wears a hooded dark green travelling cloak over a brown wool tunic, a leather satchel and well-worn boots. He leans on a long ash walking-stick. The blacksmith body stays, but the apron and hammer give way to a walker's cloak and stick.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "43f4b805db02",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "leaning on his walking-stick",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room has him 'leaning on his walking-stick' as a guide to the ruins, so he wears a traveller's gear rather than a smith's."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fardur-the-guide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fardur the guide"
+ }
+}

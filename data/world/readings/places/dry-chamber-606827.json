@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "dry-chamber-606827",
+ "space": "space:dry-chamber",
+ "bundle_hash": "2828cc801f38",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An herbalist's store in Lorien, cut into the foot of a nearly vertical hillside. Behind a door one knocks on lies a chamber hewn in the rock, its alcoves full of dried herbs, scales on a counter and barrels in a corner, under a ceiling of polished wooden beams; a hidden way up through the beams leads into a cramped domed chamber with a cedar chest and a white hand on the wall pointing upwards.",
+ "kind": "hewn store",
+ "rooms": [
+  {
+   "key": "mume:4296223",
+   "name": "Dry Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This chamber hewn in the rock"
+  },
+  {
+   "key": "fp:822e186d7420",
+   "name": "Narrow Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "toward a square spot at the very centre"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4296223",
+   "exit": "up",
+   "to": "fp:822e186d7420",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "smoothly polished wooden beams serves as the ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "smoothly polished wooden beams serves as the ceiling",
+   "The floor of this cramped chamber is lined with wooden beams"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4296223",
+   "exit": "south",
+   "to": "At the Bottom of the Hill",
+   "what": "a door one knocks on at the foot of the nearly vertical hillside"
+  }
+ ],
+ "doubts": [
+  "Both rooms are INDOORS on the map and the found layer counts one roofed and one underground, while the text puts the lower chamber 'hewn in the rock' of the hillside: under_rock is written for both; the upper chamber's domed walls may be rock or timber.",
+  "The Narrow Shaft narrows to 'a square spot at the very centre of the domed ceiling' and a white hand points upwards: a further way up (a hidden exit out onto the hill) may exist and is not in the map.",
+  "How high in the hillside the upper chamber stands is not said; one storey is read."
+ ]
+}

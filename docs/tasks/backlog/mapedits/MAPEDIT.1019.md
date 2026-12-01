@@ -1,0 +1,92 @@
+---
+id: "MAPEDIT.1019"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "acc070f17580a3870d5c908fc4c00aed"
+requested_at: "2026-11-18T23:46:05Z"
+---
+
+# MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9606",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9606"
+  },
+  "created_at": "2026-11-18T23:46:05Z",
+  "description": "mmm, landmarks, this needds to be much, much higher and special",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "acc070f17580a3870d5c908fc4c00aed",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          493,
+          -61
+        ],
+        "frame": "space:a-path-starting-at-the-foot-of-the-carrock",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          493,
+          -62,
+          2.21807074546814
+        ]
+      },
+      "key": "mume:13024052",
+      "map_id": "9606",
+      "mmapper_cell": [
+        496,
+        -58,
+        1
+      ],
+      "name": "Atop the Carrock"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-18T23:46:10.700Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
+
+Looked: Atop the Carrock 9606 is a storey-1 room squeezed over its foot (space:a-path-starting-at-the-foot-of-the-carrock) at 10.2, about one unit over the land; data/overlays/survey_curated.json already notes "the rock itself wants hand-built terrain". A landmark rock (a model or a hand-built rock with sheer sides, a cave in its base, carved steps), not a bump to remove; not fixed here.
+
+## The user's decision, 2026-11-27
+The Carrock, option 1 (one room, 9601 moved beside it) or option 2 (1.5 rooms, 9601's foot and 9606's top both on the model): "Depends on
+the model. I don't know. Try option 1 first."
+
+Waits on model: building:carrock-great-rock (docs/model-requests.md: made, not installed; it needs a bed of several cells and `gem_fit.py` stops on its atop room). Worker me-1201d, 2026-12-01: the user's option 1 is placing that model with 9601 beside it, a place-assets job once it is installed; no hand edit here.

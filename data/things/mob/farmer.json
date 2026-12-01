@@ -1,0 +1,118 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "Weathered middle-aged farmer, short brown beard, rough undyed wool tunic, brown breeches, leather gaiters and boots, straw hat, wooden pitchfork resting on his shoulder, full body, neutral A-pose, plain background",
+   "build": "average",
+   "carries": [
+    "pitchfork"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "straw",
+    "faded green"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "farmer",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A weathered Bree-land farmer of middle years with a short brown beard. He wears a rough wool tunic and breeches, leather gaiters and a straw hat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c06c02b3e3cd",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "There is no text beyond the name. He is given the plain look of a farmer of the hedged fields north of Bree, since the monk stand-in does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/farmer-model",
+   "sha256": "b0e9030bbbf2766308ca786d0eb2e9eeb478c2b152974d2720bb91d5efe2f7f5",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "farmer"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain leather belt, laid flat, top view, plain background. Long strap of cured leather dyed dull violet, simple dark iron buckle at one end, plain edges.",
+   "category": "clothing",
+   "colours": [
+    "dull violet",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "violet leather belt",
+    "keywords": [
+     "belt",
+     "violet",
+     "leather"
+    ],
+    "names": [
+     "a violet leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather, dyed violet. A simple iron buckle is attached at one end. It has no other decoration.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa5da9bac24a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long piece of cured leather with an iron buckle, and the name gives violet."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet leather belt"
+ }
+}

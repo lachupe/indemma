@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy irregular chunk of raw rock with rough faces, dark grey streaked with rusty red-brown. Lying on its side, plain background.",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "rust red-brown",
+    "black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This heavy chunk of ore is not very useful in its present state, but once it has been smelted a good craftsman could make good use of the metal within.",
+    "key": "iron ore fragment",
+    "keywords": [
+     "ore",
+     "iron",
+     "fragment",
+     "chunk"
+    ],
+    "names": [
+     "an iron ore fragment"
+    ],
+    "now": {},
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A heavy, irregular chunk of rock with rough faces, dark grey and streaked with rusty red-brown. It is unworked raw ore.",
+   "material": [
+    "stone",
+    "iron ore"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "722f24cdb550",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heavy chunk of ore",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.09,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text calls this a heavy chunk of unsmelted ore, a raw resource that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:iron-ore-fragment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "iron ore fragment"
+ }
+}

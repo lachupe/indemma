@@ -1,0 +1,211 @@
+{
+ "prompt": "pr-1",
+ "place": "hall-of-heroes-5213486",
+ "space": "space:hall-of-heroes-2",
+ "bundle_hash": "0cb977c9822e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A high dwarven guard tower at the end of the Worn Trail: a fire-lit, garrisoned ground floor whose long spiral staircase climbs to a flat lookout roof over the Nan Duin valley. A hidden door down from the tower leads to a carved Stone Hallway, and beyond a second hidden door lies the Hall of Heroes, a dwarven home of statue-lined halls on two storeys under the ground, with an assembly hall, barracks, quarters, a tavern and an armoury off them.",
+ "kind": "tower, delving",
+ "rooms": [
+  {
+   "key": "mume:10495698",
+   "name": "Dwarven Guard Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The thick stone walls of this tower"
+  },
+  {
+   "key": "mume:8947224",
+   "name": "Top of the Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "reached the flat roof of the high"
+  },
+  {
+   "key": "mume:9694423",
+   "name": "Stone Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Dwarven Guard Tower"
+  },
+  {
+   "key": "fp:eb809cd66840",
+   "name": "Hall of Heroes",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Stone Hallway"
+  },
+  {
+   "key": "fp:489006986fac",
+   "name": "Hall of Heroes",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Stone Hallway"
+  },
+  {
+   "key": "fp:3ad8e5039082",
+   "name": "Tror's Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  },
+  {
+   "key": "fp:d39bb8586e62",
+   "name": "Hall of Heroes",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the walls are solid granite"
+  },
+  {
+   "key": "fp:8047e2dde2b9",
+   "name": "Arched Assembly Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  },
+  {
+   "key": "fp:d7e0f8d6bcc6",
+   "name": "Hall of Heroes",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  },
+  {
+   "key": "fp:b962271decb5",
+   "name": "Slidar's Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "veins of precious ores can be seen"
+  },
+  {
+   "key": "fp:7c944c3e4999",
+   "name": "The Battalion Tavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  },
+  {
+   "key": "fp:65f598592e9b",
+   "name": "The Quarters of Mathias",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Carved from the dense limestone prevalent"
+  },
+  {
+   "key": "fp:8c6de1bd4fe9",
+   "name": "Shigalanka's Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Carved from dense igneous bedrock"
+  },
+  {
+   "key": "fp:3351fe3391ec",
+   "name": "Battalion Armoury",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10495698",
+   "exit": "up",
+   "to": "mume:8947224",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a spiral staircase leads up"
+  },
+  {
+   "from": "mume:9694423",
+   "exit": "up",
+   "to": "mume:10495698",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "fp:d39bb8586e62",
+   "exit": "up",
+   "to": "fp:eb809cd66840",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "This magnificent stone hall extends from above"
+  },
+  {
+   "from": "fp:d7e0f8d6bcc6",
+   "exit": "up",
+   "to": "fp:489006986fac",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Hall of Heroes"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a spiral staircase leads up",
+   "reached the flat roof of the high",
+   "This magnificent stone hall extends from above",
+   "the walls are solid granite"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10495698",
+   "exit": "west",
+   "to": "End of the Worn Trail",
+   "what": "an ornate archway at the foot of the tower"
+  }
+ ],
+ "doubts": [
+  "Top of the Tower is terrain INDOORS with no sun flag, but its text is a flat roof with a view all round; it is drawn under the open sky, and a second look should check whether it should carry SUNDEATH.",
+  "The Dwarven Guard Tower's north exit and the roof's south exit (a DOOR) duplicate the staircase up/down between the same two rooms; check in the game whether north is a door onto the stair, and draw only one way.",
+  "The tower's height is given only as high with a long spiral staircase; how many storeys lie between the ground floor and the roof is left open (written deep).",
+  "How far the Stone Hallway lies below the tower is not said: the hidden door down has no text, so a storey is a guess, and the drawing should keep the hallway and the halls under the tower and the hill rather than beside it.",
+  "Only the lower Hall of Heroes (the Thoiram statue room) says the hall extends from above and below; that its northern neighbour lies under the arched hall with the Doric columns is inferred from the matching exits, while MMapper's sheet draws both lower halls three cells east; check which.",
+  "Whether the halls are hewn in the living rock or built with masonry is mixed: the granite, limestone and bedrock rooms are carved, the columned hall with laid tiles reads as built, and the tavern, Tror's barracks, the assembly hall and the armoury give no material and are hewn only by their neighbours.",
+  "The found layer counts 11 roofed and 2 underground rooms and splits the place into a tower and a keep; the text puts the twelve rooms below the hidden door down under rock as one dwarven home, so the place is a tower over a delving rather than a tower of roofed storeys."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of smooth waxy white egg-shaped berries, each about one centimetre long, with small black dots at the tips, on thin green stalks, top view, plain background, muted white and black colours, low-poly",
+   "category": "other",
+   "colours": [
+    "waxy white",
+    "black",
+    "dull green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "These white, egg-shaped berries, are about half an inch long, with a smooth and slightly waxy skin. The seeds within are black and shiny, and the berries themselves have a slightly acrid odour.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "white, egg-shaped berries",
+    "keywords": [
+     "berries",
+     "baneberries",
+     "white"
+    ],
+    "names": [
+     "some white, egg-shaped berries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small cluster of smooth, waxy white berries, each egg-shaped and about half an inch long, with a black dot at the tip. Fresh.",
+   "material": [
+    "berry"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5f57aebb1a78",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "white, egg-shaped berries, are about half an inch long, with a smooth and slightly waxy skin",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives white, egg-shaped, waxy berries half an inch long, and the keyword names baneberries. It is a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-egg-shaped-berries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white, egg-shaped berries"
+ }
+}

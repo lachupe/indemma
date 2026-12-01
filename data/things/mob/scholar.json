@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A thin older man with greying hair and a short beard. He wears a long blue-grey wool robe and a brown leather satchel with rolled parchment scrolls, and holds a book under one arm. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "book",
+    "scroll satchel"
+   ],
+   "clips": [
+    "read"
+   ],
+   "colours": [
+    "blue-grey wool",
+    "parchment",
+    "brown leather",
+    "charcoal"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "scholar",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A thin man of learning with greying hair and a short beard. He wears a long dark blue-grey wool robe and carries a satchel of scrolls. He holds a book under one arm.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "13ca248d3735",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The game gives no text. He gets the plain look of a scholar of the keep's history halls, and the hunter model does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:scholar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "scholar"
+ }
+}

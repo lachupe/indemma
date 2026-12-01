@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small thick book bound in scuffed dark brown leather, corners and spine worn pale, ragged yellowed pages with torn edges and fragments sticking out of the binding, closed, lying flat, three-quarter view, plain background",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "yellowed cream",
+    "faded tan"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Only about seven inches by four, this thick little, leather-bound book appears to be some sort of a diary or journal. Almost all of its yellowed pages have been utterly destroyed. Of those that remain the majority are so badly damaged as to be completely illegible. But a few fragile leaves, some of them whole, and others with but a fragment or the paper clinging to the binding, still bear text in a small, neat script that remains readable despite the deterioration of the pages.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "small, worn book",
+    "keywords": [
+     "diary",
+     "journal",
+     "book",
+     "worn"
+    ],
+    "names": [
+     "a small, worn book"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A thick little book bound in worn leather, about seven by four inches. Its yellowed pages are torn and ragged, and many are missing, so loose fragments stick out from the binding. The leather is scuffed and darkened at the corners and spine.",
+   "material": [
+    "leather",
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b07b548b6e9d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0059",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about seven inches by four, this thick little, leather-bound book",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives the size, the leather binding and the destroyed yellowed pages. As a journal kept in a pack, it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-worn-book",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small, worn book"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "prompt": "pr-1",
+ "place": "dry-cave-12777237",
+ "space": "space:dry-cave-3",
+ "bundle_hash": "c708e17a7efd",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small dry grotto opening south onto a field of briars and old tree stumps, its mouth hung with a heavy animal skin; someone lives here, with a grass bed, a ring of stones and a water barrel. East it runs on into a small dark cave whose walls look half dug out, as if someone meant to enlarge it, with scuffling heard from above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7262202",
+   "name": "Dry Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The floor of this little grotto"
+  },
+  {
+   "key": "mume:7564943",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "half dug out along the"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "an extension from the cavern to the west",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7262202",
+   "exit": "south",
+   "to": "Ruined Remains of a Thick Forest",
+   "what": "the cave mouth closed by a hanging animal skin"
+  }
+ ],
+ "doubts": [
+  "The Dry Cave's walls are never called natural or worked; natural is taken from the word grotto, and a second look may decide otherwise.",
+  "The Dark Cave is 'half dug out' and 'meant to be larger', so it is partly hewn out of a natural cave; I wrote hewn, the drawing could mix both.",
+  "The scuffling heard from above the Dark Cave suggests something over it, but no exit leads up; nothing should be drawn there without a way.",
+  "Small fissures high in the Dry Cave's front wall let in daylight though it is NO_SUNDEATH: draw them as cracks, not an open roof.",
+  "Into what the cave is cut (a hillside or a rock outcrop in the ruined forest) is not said; the outside room gives no hill or cliff."
+ ]
+}

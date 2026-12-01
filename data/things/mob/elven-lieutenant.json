@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall strong man with pointed ears and a stern face, close-fitting brown leather helmet, brown leather jerkin, sleeves, gloves, trousers and boots, off-white leather belt, a long straight steel sword in one hand and a large round plain wooden shield on the other arm, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "longsword",
+    "large wooden shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "alert"
+   ],
+   "colours": [
+    "dark brown leather",
+    "off-white belt",
+    "weathered oak",
+    "worn steel",
+    "grey-green"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "aggro": "the elves' guard",
+    "key": "elven lieutenant",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elven guard appears very strong and dangerous. The look on his face shows that he takes his job very seriously.\nYou had better be on your best behaviour while he is around.",
+     "gear": [
+      "a longsword (wielded)",
+      "a large wooden shield (worn as shield)",
+      "a sturdy, soft leather helmet (worn on head)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a sturdy pair of soft leather sleeves (worn on arms)",
+      "a sturdy pair of soft leather gloves (worn on hands)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "19",
+     "sex": "male"
+    },
+    "names": [
+     "The elven lieutenant",
+     "an elven lieutenant"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "The elven lieutenant is here looking for any sign of trouble."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A tall, strong elven guard with a stern, watchful face and dark hair under a close soft-leather helm. He is clad head to foot in sturdy brown soft leather (jerkin, sleeves, gloves, trousers, boots), girt with a white leather belt. He bears a longsword and a large round wooden shield. Keep the Elf body; add the leather harness, sword and shield.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a0adc1daf8a8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This elven guard appears very strong and dangerous.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Elf body fits a town guard. The gear lists an all-leather harness with a longsword and wooden shield, and the text calls him strong and serious."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-lieutenant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven lieutenant"
+ }
+}

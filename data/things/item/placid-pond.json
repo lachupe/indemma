@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round still pond seen from a low angle, plain background. Clear calm grey-green water, smooth grey-brown rocks visible on the bottom, a few small dull silver fish, a rim of rounded stones and a little moss at the edge.",
+   "category": "other",
+   "colours": [
+    "clear grey-green water",
+    "grey-brown stones",
+    "dull silver fish"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "Its size is not given, and a room fixture may not need a model at all."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Through the clear water, you can see the rocks at the bottom. Fish swim in the pond, happy that they are safe here.",
+    "identify": "drink container",
+    "key": "placid pond",
+    "keywords": [
+     "pond",
+     "water",
+     "placid"
+    ],
+    "names": [
+     "a placid pond"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "A small still pond of clear water in a ring of rounded stones. Smooth rocks show on the bottom, and a few small fish hang in the water. It is a fixed feature of a room, not a carried object.",
+   "material": [
+    "water",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3a5844810c96",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Through the clear water, you can see the rocks at the bottom. Fish swim in the pond",
+   "shown": "not shown",
+   "size_m": [
+    3.0,
+    2.5,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "It is a drink-container fixture in a room: clear water with rocks at the bottom and fish. It cannot be carried, so it is never shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:placid-pond",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "placid pond"
+ }
+}

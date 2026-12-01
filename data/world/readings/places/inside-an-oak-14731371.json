@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-an-oak-14731371",
+ "space": "space:inside-an-oak",
+ "bundle_hash": "15bda8e36522",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An escape shelter hollowed out of an ancient oak at an abandoned wood-elf encampment in Mirkwood. Through an oak door one enters the dim room in the base of the trunk, from which an elegant spiral staircase climbs the inside of the trunk to a wooden vantage room fifteen feet up, with peepholes all round and a large hole in the west side from which one climbs down to the edge of the marsh.",
+ "kind": "hollow tree",
+ "rooms": [
+  {
+   "key": "mume:11261832",
+   "name": "Inside an Oak",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The base of this ancient oak has been hollowed"
+  },
+  {
+   "key": "mume:332649",
+   "name": "Tree-top Vantage",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "deep inside of an old oak tree"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11261832",
+   "exit": "up",
+   "to": "mume:332649",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "approximately fifteen feet above the ground"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "an intricate and elegant spiral staircase travels up",
+   "approximately fifteen feet above the ground deep inside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11261832",
+   "exit": "east",
+   "to": "Abandoned Elven Encampment",
+   "what": "the oak door in the trunk, onto the elven encampment"
+  },
+  {
+   "room": "mume:332649",
+   "exit": "west",
+   "to": "Edge of the Marsh",
+   "what": "a large hole made in the trunk fifteen feet up, climbed down one way to the edge of the marsh"
+  }
+ ],
+ "doubts": [
+  "The west exit from the vantage room leaves fifteen feet above the ground and has no way back: a climb down out of the tree, which the client should draw as a descent to the marsh, not a level step.",
+  "The two rooms are one above the other inside one trunk, while MMapper's sheet draws the vantage room five cells south of the base.",
+  "The rooms are inside a living tree, hollowed by hands: indoors and hewn are written; their terrain is FOREST and they carry no sun flag."
+ ]
+}

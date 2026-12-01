@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A flat round patty of minced dark brown mushroom, about four inches wide and one inch thick, laid flat, three-quarter view, plain background. Several roasted golden-brown mushroom strips lie across its top. Slightly crisp, uneven edges, matte surface.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "roasted brown",
+    "tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This dark brown steak-sized has been made of carefully minced mushrooms with some roasted mushroom strips placed on its surface. The steak is about one inch thick and some three to four inches wide. It looks perfectly good to be eaten as it is, on top of some bread or for example as an important part of a bigger meal with sauce, potatoes and vegetables.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "mushroom steak",
+    "keywords": [
+     "food",
+     "mushroom",
+     "steak",
+     "brown"
+    ],
+    "names": [
+     "a mushroom steak"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A flat round patty about an inch thick, made of dark brown minced mushroom. Roasted mushroom strips lie across its top surface. It has a slightly crisp, uneven edge.",
+   "material": [
+    "mushroom"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "73c09ffb4909",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about one inch thick and some three to four inches wide",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.09,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text gives the size (one inch thick, three to four inches wide) and the roasted strips on top. It is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mushroom-steak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mushroom steak"
+ }
+}

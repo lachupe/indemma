@@ -1,0 +1,110 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight polished oak staff about six feet long, shallow carved runes along the shaft, a small round white stone set in the middle, a small opal and a small gem inlaid near the top, a bronze claw at the top gripping a large pale blue crystal, dark brown wood, dull bronze, upright side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "dark oak brown",
+    "dull bronze",
+    "pale blue",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The crystal's faint glow is left to the client and is not modelled."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "poor",
+     "aura": [
+      "magical"
+     ],
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "parrying": "good",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "striking",
+     "weight_words": "eleven pounds",
+     "wield": "wielded two-handed, or it can be held for defense"
+    },
+    "damage": 10.0,
+    "description": "About six feet long, this staff was crafted from a perfect branch of oak by a master woodworker. Runes are carved on its sides, and its surface is smoothly polished. Truly this is a masterwork of carpentry. Looking closer, you are able to see some more details: namely, a polished white stone has been set in the staff, surrounded by arcane runes, a shining gemstone embedded near its top shimmers with many colours, and a lustrous fire opal has been inlaid in it. Atop the staff, a bronze claw holds a large blue crystal, which glows faintly. You realise that this staff is owned by you.",
+    "flags": [
+     "Magic",
+     "Glowing",
+     "Enchanted",
+     "Blessed",
+     "Anti-evil",
+     "Anti-neutral",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "focus wood striking weapon",
+    "key": "bejewelled oak staff",
+    "keywords": [
+     "staff",
+     "oak",
+     "bejewelled"
+    ],
+    "names": [
+     "a bejewelled oak staff"
+    ],
+    "now": {},
+    "type": "Focus wood striking weapon",
+    "weight": 503
+   },
+   "kit": "staff",
+   "look": "A straight six-foot oak staff, smoothly polished, with shallow runes carved along its sides. A polished white stone ringed by carved runes is set midway, with a small many-coloured gem and an inlaid fire opal near the top. The head is a bronze claw of three or four talons gripping a large blue crystal. It is a masterwork in fine condition.",
+   "material": [
+    "wood",
+    "bronze",
+    "stone",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c35c5ed32302",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Atop the staff, a bronze claw holds a large blue crystal",
+   "shown": "in hand",
+   "size_m": [
+    1.83,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text names the oak, the carved runes, the white stone, the gem, the fire opal and the bronze claw holding a blue crystal, so it needs its own model rather than the plain staff kit. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bejewelled-oak-staff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bejewelled oak staff"
+ }
+}

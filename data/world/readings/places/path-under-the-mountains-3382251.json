@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "path-under-the-mountains-3382251",
+ "space": "space:path-under-the-mountains",
+ "bundle_hash": "514adf063c45",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A huge tunnel under the mountains, wide enough for five abreast, running south from under an eagle's perch to the lair of a stone giant. The walker comes down into it, passes a wall of bones and hears gnawing ahead, and at the far end a hidden trapdoor leads up again into a circle of trees.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:9596136",
+   "name": "Path under the Mountains",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "As you walk underneath the mountain"
+  },
+  {
+   "key": "mume:9706214",
+   "name": "Path under the Mountains",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This tunnel is huge!"
+  },
+  {
+   "key": "mume:4633741",
+   "name": "Path under the Mountains",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "As you walk underneath the mountain"
+  },
+  {
+   "key": "mume:13508953",
+   "name": "Stone Giants Refuge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "some sort of secret cave lair"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "As you walk underneath the mountain",
+   "As you walk further down the path"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9596136",
+   "exit": "up",
+   "to": "Eagles Watch",
+   "what": "a door up into the old eagles' den on the perch"
+  },
+  {
+   "room": "mume:9596136",
+   "exit": "east",
+   "to": "Edge of the Plateau",
+   "what": "a hidden door (the skull in the wall of bones) out onto the edge of the plateau, with no way back"
+  },
+  {
+   "room": "mume:13508953",
+   "exit": "up",
+   "to": "Circle of Trees",
+   "what": "a hidden trapdoor up into the circle of trees, with no way back down"
+  }
+ ],
+ "doubts": [
+  "Whether the tunnel is natural or dug is not said anywhere; natural is written for all four, and its width ('four or five of you shoulder to shoulder') fits either.",
+  "Both ends lead UP to the surface, so the tunnel lies about a storey under the perch and under the circle of trees; yet its east door opens along the ground onto the plateau's edge. The text does not settle how the plateau, the perch and the tunnel lie in height.",
+  "'As you walk further down the path' is read as further along, not downhill: no level is made of it.",
+  "No light flag is set on any of the four rooms."
+ ]
+}

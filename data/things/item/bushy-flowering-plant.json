@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole uprooted leafy bush, rounded, about as wide as tall, dense green leaves, long drooping tail-like clusters of tiny dull purple-red flowers hanging among the leaves, small clump of brown root and soil at the base, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "mid green",
+    "dull purple-red",
+    "earth brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the flower colour, so dull purple-red is a guess suggested by tail-flowered bushes such as amaranth."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "About a yard high, it is almost as wide. Intermingled with the green leaves you see long clusters of flowers, looking vaguely like a tail of some kind.",
+    "identify": "plant",
+    "key": "bushy flowering plant",
+    "keywords": [
+     "plant",
+     "flowering",
+     "bushy"
+    ],
+    "names": [
+     "a bushy flowering plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 223
+   },
+   "kit": "",
+   "look": "A rounded leafy bush about a yard high and nearly as wide, with dense green leaves. Long drooping clusters of small flowers hang among the leaves like tails. It is shown as a whole uprooted plant with a small clump of root and earth.",
+   "material": [
+    "leaves",
+    "earth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a559a97b2c2b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long clusters of flowers, looking vaguely like a tail",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.8,
+    0.8
+   ],
+   "v": "iw-1",
+   "why": "The text gives its size and its tail-like flower clusters. It is a large gathered plant that would stay in a pack rather than be held."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bushy-flowering-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bushy flowering plant"
+ }
+}

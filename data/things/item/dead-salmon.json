@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh raw salmon fish lying on its side, long streamlined body, forked tail, silver grey scales with small dark spots on the blue grey back, pale belly, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "silver grey",
+    "blue grey",
+    "pale pink"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead salmon",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "salmon"
+    ],
+    "names": [
+     "a dead salmon"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A whole raw salmon lying on its side, with a long streamlined body, a forked tail and small dark spots on its back. It has fresh silvery scales and a dull eye.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4279e55f9225",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you. Its scales glisten",
+   "shown": "not shown",
+   "size_m": [
+    0.42,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown. The text gives a fresh glistening fish, sized to a couple of pounds."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-salmon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead salmon"
+ }
+}

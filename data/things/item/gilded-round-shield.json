@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A round metal shield seen from the front, slightly domed, 70 cm across, with a raised gilded rim and a small gilded central boss. The face is painted deep blue with a ring of seven small white stars around the boss. Smooth light steel, clean and unworn, muted gold edges. Plain grey background, flat even light.",
+   "category": "shield",
+   "colours": [
+    "dull gold",
+    "deep blue",
+    "off-white",
+    "grey steel"
+   ],
+   "condition": "new",
+   "culture": "dunadan",
+   "doubts": [
+    "The heraldry of Arthedain is never described in the lore; stars on blue is an inference from the emblems of Elendil's line."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "one stone and three pounds"
+    },
+    "description": "It is made from a light metal, yet seems hard and sturdy. On the front lies the heraldry of Arthedain.",
+    "identify": "shield",
+    "key": "gilded round shield",
+    "keywords": [
+     "shield",
+     "metal",
+     "round",
+     "gilded"
+    ],
+    "names": [
+     "a gilded round shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 748
+   },
+   "kit": "shield",
+   "look": "A round shield of light metal with a slightly domed face, a raised rim and a small central boss. The rim and boss are gilded and the face carries a painted heraldic device of a northern kingdom of Men, shown as a ring of small white stars on a deep blue field. It is new and flawless, the gilt bright but not brassy.",
+   "material": [
+    "steel",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "042508926540",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On the front lies the heraldry of Arthedain.",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.7,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names light, sturdy metal and the heraldry of Arthedain, and the name says gilded, so it needs its own device rather than the plain stock shield; the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gilded-round-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gilded round shield"
+ }
+}

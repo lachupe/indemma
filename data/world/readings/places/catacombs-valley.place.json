@@ -1,0 +1,18 @@
+{
+ "_about": "A VARIANT of the draft area catacombs-valley, from its place reading (catacombs-valley.json, pr-1): laid over the area's `place` with tools/pandora_place.py --area=catacombs-valley --draft --place=THIS --out=tests/fixtures/pandora_catacombs-valley.runs.json. The three `runs` are `tools/place_reading.py derive`'s rows as they came, nothing added by hand: every way up the reading says runs ALONG the ground, with the bearing the text or the passage's line gives. `heights` is taken away (null): a way along the ground is drawn as a ledge only in a space whose heights are not stated, and every room then says its own elevation. The way up from the Narrow Passage to the High Ledge is `over` in the reading ('a rocky route starts directly overhead') and stays a stair.",
+ "heights": null,
+ "keeps": [
+  {"space": "space:escape-passage-2", "scale": 0.75,
+   "why": "As the draft says it: the five rooms under A Road through the Grey Mountains are fitted to the cells this space leaves, and would grow from 0.75 to full size and move"},
+  {"space": "space:path-under-the-mountains", "scale": 1.0,
+   "why": "The Path under the Mountains (4 rooms, a miniature under its own way down, in the column of cells east of this space). With the terraces and the slope stood beside each other the catacombs stand two cells further east, in the column next to it; the client then fits that miniature to what is left and draws it at 0.3, though the two share no cell (a HAND's row: found by holding the client's layout with the variant against today's)"}
+ ],
+ "runs": [
+  {"from": "mume:5353228", "exit": "u", "to": "mume:2826037", "bearing": "w", "rise": 2.3,
+   "why": "stated: hop down to another terrace to the east"},
+  {"from": "mume:15558782", "exit": "u", "to": "mume:5594869", "bearing": "w",
+   "why": "implied: a slippery climb up is your only alternative"},
+  {"from": "mume:5928717", "exit": "u", "to": "mume:507391", "bearing": "n", "rise": 2.3,
+   "why": "stated: shallow stairs leads up to an open room"}
+ ]
+}

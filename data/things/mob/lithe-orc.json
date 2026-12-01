@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A wiry hunched orc standing in A-pose, full body, plain background. Swart grey-green skin, long arms, a pointed face with sharp teeth. A crude black iron cap, a short dark leather jerkin, ragged brown breeches, bare feet. A curved black iron knife in one hand. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [
+    "curved knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "run"
+   ],
+   "colours": [
+    "swart grey-green",
+    "black iron",
+    "dark leather",
+    "dirty brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "lithe orc",
+    "names": [
+     "A lithe orc",
+     "lithe orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ironbound_Marauder.fbx"
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A wiry, quick orc, slighter than its fellows, with swart grey-green skin, a hunched neck and long arms. It wears only a short leather jerkin and a crude black iron cap, and holds a curved knife. Use the marauder body slimmed down, with its heavy plates removed.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f92d84839e5f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lithe orc",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "'Lithe' asks for a lighter, quicker orc than the armoured marauder, so the same body is used with less armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lithe-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lithe orc"
+ }
+}

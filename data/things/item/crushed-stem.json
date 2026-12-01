@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small ball of crushed green plant stems pressed together, torn fibres and a broken stalk end poking out, wet with sap, dull green and pale yellow-green, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dull green",
+    "pale yellow-green",
+    "dark sap green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This stem has been broken and crushed. Sap oozes from point where it has been snapped and crushed. The soggy mish-mash is shaped into a small ball.",
+    "identify": "food",
+    "key": "crushed stem",
+    "keywords": [
+     "stem",
+     "crushed",
+     "goosegrass",
+     "herb"
+    ],
+    "names": [
+     "a crushed stem"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small soggy ball of crushed green plant stem, pressed together by hand. Torn fibres and a snapped stalk end stick out of it. It is wet and glistens with sap.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e5762ab2166c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The soggy mish-mash is shaped into a small ball.",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a crushed stem shaped into a small ball. It is a food or herb item kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crushed-stem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crushed stem"
+ }
+}

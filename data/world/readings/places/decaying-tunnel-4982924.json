@@ -1,0 +1,85 @@
+{
+ "prompt": "pr-1",
+ "place": "decaying-tunnel-4982924",
+ "space": "space:decaying-tunnel",
+ "bundle_hash": "9f0ed63fd7e5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spider's burrow under a great black oak in Fangorn: from the roots of the oak one goes down into a long, narrow earthen passage of diseased roots, which twists north, east and south through muddy, ever narrower tunnels reeking of death, and ends in a web-filled chamber burrowed out of the ground, full of cocoons and bones. All of it lies under earth on one level.",
+ "kind": "burrow",
+ "rooms": [
+  {
+   "key": "mume:6947396",
+   "name": "A Decaying Root-Filled Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "earth-filled tunnel stretches into the milky darkness"
+  },
+  {
+   "key": "mume:7681100",
+   "name": "Decaying Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "As the tunnel twists and bends"
+  },
+  {
+   "key": "mume:13975028",
+   "name": "A Dark, Rounded Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this dark, dank tunnel"
+  },
+  {
+   "key": "mume:1667506",
+   "name": "Decaying Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel narrows drastically"
+  },
+  {
+   "key": "mume:16564555",
+   "name": "A Damp Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has been burrowed out of the ground"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A long and narrow, earth-filled tunnel",
+   "The tunnel coils south and east."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6947396",
+   "exit": "up",
+   "to": "A Great Black Oak Tree",
+   "what": "a way up out of the earth among the roots of the black oak"
+  },
+  {
+   "room": "mume:6947396",
+   "exit": "",
+   "to": "A Great Black Oak Tree",
+   "what": "a one-way drop down among the roots of the other black oak room"
+  }
+ ],
+ "doubts": [
+  "Two outside rooms named A Great Black Oak Tree lead down into the passage, but only fp:a5a8ff5c7479 has the way back up; a second look should check whether mume:4982924 is a duplicate of the same oak.",
+  "The tunnels do not say whether they are natural or dug; they are taken as natural earth tunnels, while the end chamber is stated to be burrowed, so the whole may be one spider-dug burrow and want hewn throughout.",
+  "How deep the passage lies under the oak is not given; it is drawn one storey under the roots."
+ ]
+}

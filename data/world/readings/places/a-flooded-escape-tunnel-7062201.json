@@ -1,0 +1,187 @@
+{
+ "prompt": "pr-1",
+ "place": "a-flooded-escape-tunnel-7062201",
+ "space": "space:a-flooded-escape-tunnel",
+ "bundle_hash": "3dc1aee908ac",
+ "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
+ "read_on": "2026-11-22",
+ "summary": "A hastily built orc outpost on the plains of the Anduin vale, with a secret escape tunnel beneath it that has flooded. The front door on the west opens into a stone entrance hall. From there the barracks (with a beast pit below a floor grate and a domed watchtower above), the captain's storeroom and a hidden backdoor room open off it. Under a stone plate in the backdoor a drowned chamber and a low, water-filled tunnel run north, bend west and rise to a knee-deep muddy end, which comes up through a flat stone into a ruined cottage.",
+ "kind": "outpost",
+ "rooms": [
+  {
+   "key": "mume:6318089",
+   "name": "Animal Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "hastily carved out of the earth"
+  },
+  {
+   "key": "mume:15174286",
+   "name": "Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "these are the barracks for the soldiers"
+  },
+  {
+   "key": "mume:3895139",
+   "name": "Fortress in the Plains",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the entrance hall of a small outpost"
+  },
+  {
+   "key": "mume:4206830",
+   "name": "In a Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A domed roof protects the room"
+  },
+  {
+   "key": "mume:4903838",
+   "name": "Backdoor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of this tiny room"
+  },
+  {
+   "key": "mume:7963040",
+   "name": "Musty Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls are made of roughly cut stones"
+  },
+  {
+   "key": "mume:14063690",
+   "name": "A Flooded Escape Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "was once part of the secret escape"
+  },
+  {
+   "key": "mume:2972866",
+   "name": "A Flooded Escape Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This old tunnel was once dry"
+  },
+  {
+   "key": "mume:11207919",
+   "name": "A Flooded Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The small tunnel turns sharply southwards here"
+  },
+  {
+   "key": "mume:8674386",
+   "name": "Flooded Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the end of a small tunnel"
+  },
+  {
+   "key": "mume:16657813",
+   "name": "Flooded Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "carved out of the ground"
+  },
+  {
+   "key": "mume:13279264",
+   "name": "Entrance to a Flooded Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this passage was dug as"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6318089",
+   "exit": "up",
+   "to": "mume:15174286",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "giving access to whatever lies below."
+  },
+  {
+   "from": "mume:15174286",
+   "exit": "up",
+   "to": "mume:4206830",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The tower's importance is evidenced by its"
+  },
+  {
+   "from": "mume:14063690",
+   "exit": "up",
+   "to": "mume:4903838",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "led from the old fortress into safety"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "giving access to whatever lies below.",
+   "The tower's importance is evidenced by its",
+   "led from the old fortress into safety",
+   "stone above you, supporting the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3895139",
+   "exit": "west",
+   "to": "Smelly Plains",
+   "what": "the outpost's front door onto the stinking plains"
+  },
+  {
+   "room": "mume:13279264",
+   "exit": "up",
+   "to": "Ruined Cottage",
+   "what": "a hidden flat stone in the ceiling, coming up into a ruined cottage"
+  }
+ ],
+ "doubts": [
+  "The Musty Room has an unmapped way down that leads nowhere known; a second visit should map where it goes, perhaps into the cellar level.",
+  "The Barracks and the entrance hall list 'A swallow flies high above the ground' although both are roofed and NO_SUNDEATH; I took this for a roaming mob and not a sign of open sky.",
+  "The Entrance to a Flooded Tunnel is 'sloped upwards' from the drowned tunnel to its east. I wrote no way row for it, because the text gives no drop of a man's height, but the tunnel's west end does lie somewhat higher.",
+  "The tunnel end room speaks of 'a small hole leading upwards' that has no matching exit; it may be a hidden exit or only scenery.",
+  "The underwater tunnel rooms carry no sun flag, so their sky comes from the text alone (tunnel, walls, ceiling). The Bend is terrain WATER and not UNDERWATER, yet it is still a tunnel under the ground.",
+  "MMapper draws every room on one level, with the pit, the watchtower and the tunnel set to the side. The stacking given here rests on the up and down exits and on the text."
+ ]
+}

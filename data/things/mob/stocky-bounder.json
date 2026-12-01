@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small stocky barefoot halfling man with a round face and curly brown hair, wearing a faded green and brown plaid shirt, off-white breeches, brown leather belt with a small lantern, holding a short iron sword and a round wooden shield, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "shortsword",
+    "wooden shield",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "faded green plaid",
+    "off-white linen",
+    "brown leather",
+    "weathered wood",
+    "dull iron"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "aggro": "the Shire's watch",
+    "key": "stocky bounder",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "In troubled times the Shire folk form the ad hoc police force called the Bounders to protect and guard the borders of\nthe Shire. All young hobbits of serviceable age patrol the Shire to protect it from the evils that the \\\"big people\\\" do.",
+     "gear": [
+      "a shortsword (wielded)",
+      "a wooden shield (worn as shield)",
+      "a plaid shirt (worn on body)",
+      "a white pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "13",
+     "sex": "male"
+    },
+    "names": [
+     "a stocky Bounder"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A stocky young hobbit, round-faced, with curly brown hair and bare hairy feet. He wears a plaid shirt, white breeches and a brown belt with a lantern. He carries a shortsword and a round wooden shield as a Shire border-watchman.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a5c36bd849a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the ad hoc police force called the Bounders",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The Blacksmith man-model is far too tall for a hobbit. The gear and description give a young Shire watchman with a plaid shirt, sword and shield."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stocky-bounder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stocky bounder"
+ }
+}

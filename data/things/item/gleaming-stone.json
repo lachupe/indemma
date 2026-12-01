@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single small round cabochon gemstone, smooth polished dome on top with a flat base, no facets, milky pale white with a faint pale amber tint, side view, plain dark background",
+   "category": "jewel",
+   "colours": [
+    "milky pale white",
+    "soft pale amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour of the stone is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The stone is formed like a round cabochon, which hints that it might be a lost stone from a piece of jewellery. It has a soft glow which makes it easily noticeable and distinguishable from other stones of value.",
+    "flags": [
+     "for making lambent amulet"
+    ],
+    "key": "gleaming stone",
+    "keywords": [
+     "stone",
+     "jewel",
+     "gem",
+     "gleaming"
+    ],
+    "names": [
+     "a gleaming stone"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small round cabochon gem, smoothly domed on top and flat underneath, with no facets. It looks as if it was lost from a piece of jewellery; the soft glow is left to the client's effects.",
+   "material": [
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "99a31ab8c187",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The stone is formed like a round cabochon",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.02,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text says it is 'formed like a round cabochon', a loose jewellery stone. The glow is magic, so it is not modelled. It is treasure kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gleaming-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gleaming stone"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat rectangular hip flask of dull tarnished silver with rounded corners, upright, side view, plain background. Short spout on top with fine etched lines, a small round silver cap tied to the body by a thin twisted chain. Darker grey tarnish in the edges.",
+   "category": "container",
+   "colours": [
+    "dull silver",
+    "dark grey tarnish",
+    "pale grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This small rectangular container made of refined silver, has corners carefully rounded so it may be worn on a belt without snagging cloth or skin. A small silver cap made to cover the carefully etched spout is attached by a thin silver rope chain.",
+    "flags": [
+     "39 water"
+    ],
+    "identify": "drink container",
+    "key": "aged silver flask",
+    "keywords": [
+     "flask",
+     "silver"
+    ],
+    "names": [
+     "an aged silver flask"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A small flat rectangular flask with well-rounded corners, made to hang at a belt. A short etched spout rises from the top, covered by a small silver cap. A thin rope chain ties the cap to the body. The silver is dulled and lightly tarnished with age.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d210cda4b95",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small rectangular container made of refined silver",
+   "shown": "at belt",
+   "size_m": [
+    0.14,
+    0.09,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text gives its shape, its spout, its cap and its chain, and 'aged' suggests tarnish. It is made to be worn at a belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:aged-silver-flask",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "aged silver flask"
+ }
+}

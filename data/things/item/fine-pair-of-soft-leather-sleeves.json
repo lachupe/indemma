@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of arm-length sleeves of thick supple brown leather panels sewn together with visible brown twine stitching, soft cream fur lining showing at the cuffs, laid flat side by side, plain background, brown tan and cream, low-poly game prop",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "tan",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These excellent sleeves have been constructed from thick pieces of high quality leather sewn together using a strong brown twine. They are lined with a delicate soft fur providing the wearer with warmth and protection, whilst also allowing a great deal of flexibility.",
+    "key": "fine pair of soft leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "soft",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of soft leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Arm-length sleeves sewn from thick panels of supple leather, joined with visible brown twine stitching. A soft fur lining shows at the cuffs and openings. They are flexible and plain.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1b0a38e7655d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sewn together using a strong brown twine",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives thick leather pieces sewn with brown twine and lined with soft fur, so these are plain stitched sleeves. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-soft-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of soft leather sleeves"
+ }
+}

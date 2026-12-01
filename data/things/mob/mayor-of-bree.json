@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A stocky old man, full body, neutral A-pose. Nearly bald head with thin grey hair, wrinkled kindly smiling face. Linen shirt with brown stripes, grey wool cloak over the shoulders, brown wool trousers, plain brown shoes, checked leather belt with a large iron key and a small lantern hanging from it, a plain ring. Low-poly, muted colours, plain background.",
+   "build": "stocky",
+   "carries": [
+    "iron town key on belt",
+    "lit lantern on belt"
+   ],
+   "clips": [
+    "talk",
+    "wave"
+   ],
+   "colours": [
+    "undyed linen and brown stripe",
+    "mid grey wool",
+    "earth brown",
+    "dull brass"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "mayor of bree",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This stocky, yet strong man is well known in Bree. His old age is apparent from the thin, grey hair on the nearly bald\nhead and the wrinkles on his face. His smile gives comfort and warmth to the people of Bree in these dark times. He is\nwidely known for his wisdom and leadership.",
+     "gear": [
+      "a striped shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a plaid leather belt (worn as belt)",
+      "a Bree town key (worn on belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "16",
+     "sex": "male"
+    },
+    "names": [
+     "The Mayor of Bree",
+     "the Mayor of Bree"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The Mayor of Bree is standing here."
+    ],
+    "side": "free"
+   },
+   "look": "A stocky, strong old man, nearly bald, with thin grey hair, a wrinkled kindly face and a warm smile. He wears a striped shirt, a grey cloak, brown trousers and plain shoes, with a plaid leather belt carrying the town key and a lantern, and a ring on one finger. Recolour the Blacksmith body, remove its apron and tools, and add the cloak.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2dd57c619244",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This stocky, yet strong man is well known in Bree. His old age is apparent from the thin, grey hair on the nearly bald\nhead",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him old, stocky, near-bald and smiling, and his gear gives the clothes. The Blacksmith body fits, but its smith's gear does not."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mayor-of-bree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mayor of bree"
+ }
+}

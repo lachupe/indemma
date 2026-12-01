@@ -1,0 +1,328 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# A door leaf per wall kit (TODO A.13; the user, 2026-10-06: every model at the size it is drawn) and the sizes that go
+# with it. On made-up rooms (no map):
+#
+# - the registry: a kit's `own_leaf` entry (WallKitRule.leaf_from(), leaf_of()) is a file, a native W x H x D and single
+#   or pair; none is given yet, so every kit hangs as before (hangs_leaf() unchanged, CaveKit.kit_leaf() null);
+# - every leaf fills its doorway's opening as measured (RoomDoors.shut_clear(), CaveKit.opening(); FIX.261, the user,
+#   2026-10-23: "Door leafs leave open gaps, which are way too big"): the dwarven kit's own leaf and the shared dungeon
+#   leaf in the dungeon arch, jamb to jamb and up to the crown;
+# - a stand-in leaf (a BoxMesh of the true size) hung as a kit's own (RoomDoors.hang_own_leaf()): a single dwarven leaf
+#   1.38 x 2.69 x 0.25 stretched to fill the middle of the 1.44 x 2.75 opening; a pair of elven leaves 0.82 x 3.6 x 0.12,
+#   the left mirrored, meeting in the middle of a 1.70 opening, each filling its half; both swing into the room and away
+#   from it; a leaf too big for its opening fitted to it on each axis;
+# - NatureKit's native heights of the table and the anvil: placed at the rule's 0.85 and 0.8;
+# - the dwarven furniture: the same models at a dwarf's size (0.735 of a Man's) in a dwarven place, a Man's size
+#   elsewhere.
+#
+# Not checked here: the look on screen.
+#
+#   ./run.sh --headless --script tests/door_leaf_kits_smoke.gd
+
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const EAST: int = 2
+
+var failed: bool = false
+var warnings: WarningLog = WarningLog.new()
+
+## The warnings pushed while the test runs that speak of a door leaf.
+class WarningLog extends Logger:
+	var said: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING and (code + rationale).contains("door leaf"):
+			said.append(code + rationale)
+
+func _initialize() -> void:
+	OS.add_logger(warnings)
+	call_deferred("run")
+
+func run() -> void:
+	check_registry()
+	check_native_heights()
+	if not CaveRule.available("worked"):
+		print("Door leaf kits smoke: the dungeon kit is not installed; the leaves were not checked")
+	else:
+		check_leaves()
+	check_furniture()
+	OS.remove_logger(warnings)
+	print("Door leaf kits smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func check_registry() -> void:
+	var single: WallKitRule.Leaf = WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	check(single != null and single.path == "res://assets/wallkits/dwarven/door-leaf.glb" and single.size == Vector3(1.38, 2.69, 0.25)
+		and not single.pair, "An own_leaf entry is a file, a native size and single")
+	var pair: WallKitRule.Leaf = WallKitRule.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	check(pair != null and pair.pair, "or a pair")
+	for broken: Variant in [null, {}, {"file": "x"}, {"size": Vector3.ONE}, {"file": "x", "size": Vector3(1, 0, 1)}, {"file": "x", "size": "1x2"}]:
+		check(WallKitRule.leaf_from(broken) == null, "An entry that is not whole is no leaf: %s" % [broken])
+	# Made 2026-10-08: every kit has its own leaf, the dwarven kits a second one for doors of iron-bound oak by name.
+	for kit: String in WallKitRule.KITS:
+		var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit)
+		# A kit with no doorway of its own (cut rock: walls only) hangs its family's leaf in its family's doorway.
+		if not WallKitRule.has_piece(kit, "gate"):
+			check(own == null and WallKitRule.hangs_leaf(kit), "%s has no doorway and no leaf of its own" % kit)
+			continue
+		# The Numenorean wall (2026-11-11) hangs the base's slab in stone (`leaf: "stone"`), it has no leaf model of its own.
+		check(WallKitRule.hangs_leaf(kit) and ((own != null and CaveKit.kit_leaf(kit) != null) or WallKitRule.stone_leaf(kit)),
+			"%s has a leaf of its own, installed, or hangs the stone slab" % kit)
+		if own != null and CaveKit.kit_leaf(kit) != null:
+			check(near(CaveKit.kit_leaf(kit).get_aabb().size, own.size, 0.02), "modelled at the size its entry says: %s, %s" % [CaveKit.kit_leaf(kit).get_aabb().size, own.size])
+	for name: String in ["", "stonedoor", "granite slab", "marblegate", "runed stone door"]:
+		check(WallKitRule.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf.glb"), "A dwarven door called \"%s\" is the slab of granite" % name)
+	for name: String in ["door", "irongate", "Oaken Door", "gate", "heavy wooden door"]:
+		check(WallKitRule.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf-iron.glb") and CaveKit.kit_leaf("dwarven", name) != CaveKit.kit_leaf("dwarven"),
+			"A dwarven door called \"%s\" is the iron-bound oak leaf" % name)
+	check(WallKitRule.leaf_of("elven", "door") == null or WallKitRule.leaf_of("elven", "door").path == WallKitRule.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
+	check(WallKitRule.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
+	# Bree's two gates' leaves (2026-10-08): installed at the sizes their entries say, each one leaf of a pair that
+	# passes its opening; the mannish kit hangs the iron one for a door named for iron or bars, the plank door else.
+	for row: Array in [[WallKitRule.TIMBER_GATE_LEAF, 2.92, 3.52], [WallKitRule.IRON_GATE_LEAF, 2.70, 2.85]]:
+		var gate_leaf: WallKitRule.Leaf = WallKitRule.leaf_from(row[0])
+		check(gate_leaf != null and gate_leaf.pair and ResourceLoader.exists(gate_leaf.path), "%s is a pair's leaf, installed" % row[0]["file"])
+		if gate_leaf != null and ResourceLoader.exists(gate_leaf.path):
+			var gate_mesh: Mesh = CaveKit.loaded("test/leaf/" + gate_leaf.path.get_file(), gate_leaf.path)
+			check(near(gate_mesh.get_aabb().size, gate_leaf.size, 0.02), "modelled at its entry's size: %s" % gate_mesh.get_aabb().size)
+			check(gate_leaf.size.x * 2.0 <= float(row[1]) and gate_leaf.size.x * 2.0 > float(row[1]) - 0.1 and gate_leaf.size.y <= float(row[2]),
+				"two of them fill an opening %.2f wide and pass under %.2f" % [row[1], row[2]])
+	check(WallKitRule.leaf_of("mannish", "irongate").path.ends_with("mannish/gate-leaf-iron.glb") and WallKitRule.leaf_of("mannish", "irongate").pair
+		and WallKitRule.leaf_of("mannish", "door").path.ends_with("mannish/door-leaf.glb") and WallKitRule.leaf_of("mannish").path.ends_with("mannish/door-leaf.glb"),
+		"The mannish kit hangs the iron-barred pair for an irongate and the plank door otherwise")
+	check(WallKitRule.leaf_of("") == null and WallKitRule.leaf_of("no_such_kit") == null, "No kit has no leaf")
+
+## The rule's height is what is drawn: the native height is the merged mesh's.
+func check_native_heights() -> void:
+	if not NatureKit.available():
+		print("Door leaf kits smoke: the nature kit is not installed; the native heights were not checked")
+		return
+	for row: Array in [["table", 0.85], ["anvil", 0.8]]:
+		var mesh: Mesh = NatureKit.mesh(row[0])
+		check(mesh != null, "The %s's model is there" % row[0])
+		if mesh == null:
+			continue
+		var drawn: float = mesh.get_aabb().size.y * NatureKit.scale_for(row[0], row[1])
+		check(absf(drawn - float(row[1])) < 0.005, "The %s asked %.2f high is drawn %.3f" % [row[0], row[1], drawn])
+		check(absf(NatureKit.height_of(row[0]) - mesh.get_aabb().size.y) < 0.001, "its native height is its mesh's: %.4f, %.4f"
+			% [NatureKit.height_of(row[0]), mesh.get_aabb().size.y])
+
+## A dwarven delving and a town of Men, a door in each, and the furniture in a room of each.
+func build_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	LayoutOrder.add_room(map, "20", Vector3i(0, 8, 0), "CITY", {}, {"area": "Bree"})
+	LayoutOrder.add_room(map, "21", Vector3i(1, 8, 0), "INDOORS", {}, {"area": "Bree"})
+	LayoutOrder.add_room(map, "23", Vector3i(3, 8, 0), "INDOORS", {}, {"area": "Bree"})
+	LayoutOrder.add_room(map, "24", Vector3i(5, 8, 0), "INDOORS", {}, {"area": "Bree"})
+	door(map, "1", "east", "2")
+	door(map, "2", "west", "1")
+	door(map, "20", "east", "21")
+	door(map, "21", "west", "20")
+	return map
+
+func door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
+	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
+
+func build_overlay() -> MapOverlay:
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
+	# Not "bree": Bree-land is a region of Men (regions.json `culture`) and wears the stone walls of Men; this is the plain town.
+	overlay.data["regions"]["eriador"] = {}
+	overlay.data["areas"]["Delving"] = {"region": "delving"}
+	overlay.data["areas"]["Bree"] = {"region": "eriador"}
+	for id: String in ["3", "23"]:
+		overlay.set_room_entry(id, {"props": ["table", "chair", "chest"]})
+	for id: String in ["4", "24"]:
+		overlay.set_room_entry(id, {"props": ["bench", "bed"]})
+	return overlay
+
+func build_view(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	RoomMaterials.dress(view, map, overlay)
+	return view
+
+## A leaf's bounds shut, in its side's frame (Door.frame): +Z out of the room, the opening's middle at the origin.
+func shut_box(leaf: MeshInstance3D) -> AABB:
+	var door: Door = Door.of(leaf)
+	return door.shut_transform() * leaf.mesh.get_aabb()
+
+## The same as it stands now, open or shut.
+func now_box(leaf: MeshInstance3D) -> AABB:
+	return Door.of(leaf).frame.affine_inverse() * leaf.transform * leaf.mesh.get_aabb()
+
+func near(a: Vector3, b: Vector3, within: float = 0.01) -> bool:
+	return absf(a.x - b.x) <= within and absf(a.y - b.y) <= within and absf(a.z - b.z) <= within
+
+## The leaves hung in the side's wall group: DoorLeaf and the pair's left.
+func leaves_of(view: MapRoomView, side: int) -> Array[MeshInstance3D]:
+	return RoomDoors.door_leaves(view, Grid.SIDES[side])
+
+## Takes the leaves out of a side, so a stand-in can be hung in their place.
+func unhang(view: MapRoomView, side: int) -> void:
+	for leaf: MeshInstance3D in leaves_of(view, side):
+		leaf.get_parent().remove_child(leaf)
+		leaf.free()
+
+func check_leaves() -> void:
+	var map: MapCatalogue = build_map()
+	var overlay: MapOverlay = build_overlay()
+	map.layout.apply_spaces({}, null, {})
+	var hall: MapRoomView = build_view(map, overlay, "1")
+	var street: MapRoomView = build_view(map, overlay, "20")
+	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
+
+	# The dwarven doorway hangs the kit's own leaf, filling its opening (FIX.261; until 2026-10-08 the shared leaf, stretched).
+	var shared: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven"), CaveKit.kit_leaf("dwarven", "door")] and shared[0].name == "DoorLeaf",
+		"A dwarven doorway hangs one leaf, the kit's own: %d" % shared.size())
+	if shared.size() != 1:
+		return
+	# The arch round the leaf is the bake's (SideDraw, FEAT.67): this made-up map has no bake, so the opening is the kit's own
+	# measure (CaveKit.clear_of()), and how the hung leaf fills a drawn arch is not measured here (2026-11-11).
+	var clear: Vector3 = CaveKit.clear_of("gate", "dwarven")
+	check(near(clear, Vector3(0.72, 2.75, 0.7), 0.001), "The dwarven opening is 1.44 x 2.75: %s" % clear)
+	check(warnings.said.is_empty(), "and its leaf was hung without a warning: %s" % [warnings.said])
+
+	var turn: Transform3D = Door.of(shared[0]).frame
+	var surface: Node3D = shared[0].get_parent()
+
+	# A single leaf of the true dwarven size, a stand-in for the model to come.
+	unhang(hall, EAST)
+	var dwarven := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	var box := BoxMesh.new()
+	box.size = Vector3(1.38, 2.69, 0.25)
+	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
+	var single: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	check(single.size() == 1 and single[0].name == "DoorLeaf", "A single leaf is one DoorLeaf: %d" % single.size())
+	if single.size() == 1:
+		var shut: AABB = shut_box(single[0])
+		check(absf(shut.size.x - 2.0 * clear.x) < 0.01 and absf(shut.size.y - clear.y) < 0.01, "filling the opening %.2f x %.2f: %s" % [2.0 * clear.x, clear.y, shut.size])
+		check(absf(shut.get_center().x) < 0.01 and absf(shut.position.y) < 0.01 and absf(shut.position.z + clear.z) < 0.01,
+			"in the middle of the opening, on the floor, its room face at the opening's: %s" % shut)
+		check(shut.position.x >= -clear.x - 0.01 and shut.end.x <= clear.x + 0.01 and shut.end.y <= clear.y + 0.01, "within the opening")
+		check_swing(hall, single, "the dwarven leaf")
+	check(warnings.said.is_empty(), "A leaf that fits is hung without a warning: %s" % [warnings.said])
+
+	# A pair of elven leaves, in an opening of the elven archway's measure (1.70 wide, apex 3.6).
+	unhang(hall, EAST)
+	var elven := WallKitRule.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	var half := BoxMesh.new()
+	half.size = Vector3(0.82, 3.6, 0.12)
+	var archway := Vector3(0.85, 3.6, 0.7)
+	RoomDoors.hang_own_leaf(hall, surface, turn, false, archway, elven, half)
+	var two: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	check(two.size() == 2, "A pair is two leaves: %d" % two.size())
+	if two.size() == 2:
+		var right: MeshInstance3D = two[0] if two[0].name == "DoorLeaf" else two[1]
+		var left: MeshInstance3D = two[1] if right == two[0] else two[0]
+		check(left.name == RoomDoors.PAIR_LEAF, "the left one %s" % RoomDoors.PAIR_LEAF)
+		var r: AABB = shut_box(right)
+		var l: AABB = shut_box(left)
+		check(absf(r.size.x - 0.85) < 0.01 and absf(l.size.x - 0.85) < 0.01 and absf(r.size.y - 3.6) < 0.01 and absf(l.size.y - 3.6) < 0.01,
+			"each filling its half of the opening: %s, %s" % [r.size, l.size])
+		check(absf(r.position.x) < 0.01 and absf(r.end.x - 0.85) < 0.01 and absf(l.end.x) < 0.01 and absf(l.position.x + 0.85) < 0.01,
+			"meeting in the middle: right %.2f..%.2f, left %.2f..%.2f" % [r.position.x, r.end.x, l.position.x, l.end.x])
+		check(Door.of(left).shut_transform().basis.determinant() < 0.0 and Door.of(right).shut_transform().basis.determinant() > 0.0,
+			"the left one the model mirrored")
+		check(absf(Door.of(right).hinge.x - 0.85) < 0.01 and absf(Door.of(left).hinge.x + 0.85) < 0.01, "each hinged at its outer side")
+		check_swing(hall, two, "the pair")
+	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
+
+	# A leaf too big for its opening: fitted to it on each axis, as every leaf is.
+	unhang(hall, EAST)
+	var big := BoxMesh.new()
+	big.size = Vector3(3.0, 3.6, 0.8)
+	var too_big := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
+	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
+	var fitted: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	check(fitted.size() == 1, "The big leaf is hung")
+	if fitted.size() == 1:
+		var shut: AABB = shut_box(fitted[0])
+		check(absf(shut.size.x - 2.0 * clear.x) < 0.01 and absf(shut.size.y - clear.y) < 0.01, "fitted to the opening: %s in %.2f x %.2f" % [shut.size, 2.0 * clear.x, clear.y])
+		check(absf(shut.get_center().x) < 0.01, "in the middle of the opening: %s" % shut)
+	check(warnings.said.is_empty(), "without a warning: %s" % [warnings.said])
+	# A model that is not the size its entry says is warned of.
+	unhang(hall, EAST)
+	var wrong := BoxMesh.new()
+	wrong.size = Vector3(1.0, 2.0, 0.2)
+	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
+	check(warnings.said.size() == 1 and warnings.said[0].contains("entry says"), "A model not of its entry's size is warned of: %s" % [warnings.said])
+	for view: MapRoomView in [hall, street]:
+		view.queue_free()
+
+## Opens the leaves into the room and away from it, and shuts them.
+func check_swing(view: MapRoomView, leaves: Array[MeshInstance3D], what: String) -> void:
+	var shut: Array[float] = []
+	for leaf: MeshInstance3D in leaves:
+		shut.append(now_box(leaf).get_center().z)
+	check(RoomDoors.set_door_open(view, "east", true, false) and RoomDoors.door_open(view, "east"), "%s opens" % what)
+	for i: int in range(leaves.size()):
+		var open: AABB = now_box(leaves[i])
+		check(Door.of(leaves[i]).angle > 1.0 and open.get_center().z < shut[i] - 0.2, "%s swings into the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
+	RoomDoors.set_door_open(view, "east", false, false)
+	check(RoomDoors.set_door_open(view, "east", true, false, true), "%s opens away" % what)
+	for i: int in range(leaves.size()):
+		var open: AABB = now_box(leaves[i])
+		check(open.get_center().z > shut[i] + 0.2, "%s swings away from the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
+	RoomDoors.set_door_open(view, "east", false, false)
+	for i: int in range(leaves.size()):
+		check(absf(now_box(leaves[i]).get_center().z - shut[i]) < 0.01, "%s shuts again" % what)
+
+## The same furniture at a dwarf's size in the delving and at a Man's in the town.
+func check_furniture() -> void:
+	if not NatureKit.available():
+		print("Door leaf kits smoke: the nature kit is not installed; the furniture was not checked")
+		return
+	var map: MapCatalogue = build_map()
+	var overlay: MapOverlay = build_overlay()
+	map.layout.apply_spaces({}, null, {})
+	var heights: Dictionary = {"table": [0.85, 0.62], "chair": [0.95, 0.7], "chest": [0.75, 0.55], "bench": [0.9, 0.66]}
+	var beds: Array[float] = []
+	var placed: int = 0
+	for row: Array in [["23", 0, ""], ["24", 0, ""], ["3", 1, "dwarven"], ["4", 1, "dwarven"]]:
+		var view: MapRoomView = build_view(map, overlay, row[0])
+		MapProps.build(view, map, overlay)
+		for kind: String in ["table", "chair", "chest", "bench", "bed"]:
+			var holder: Node3D = null
+			for node: Node in view.find_children(kind, "Node3D", true, false):
+				if node.has_meta("appearance"):
+					holder = node as Node3D
+			if holder == null:
+				continue
+			placed += 1
+			check(str(holder.get_meta("appearance", "")) == row[2], "The %s in room %s is in the appearance \"%s\": \"%s\"" % [kind, row[0], row[2], holder.get_meta("appearance", "")])
+			if kind == "bed":
+				# By its length: the dwarven bed is its own model (models-1119), not the Man's bed scaled, so only the
+				# size the kind sets (0.735 of a Man's, along the bed) compares.
+				var extent := holder.get_meta("extent") as AABB
+				beds.append(maxf(extent.size.x, extent.size.z))
+				continue
+			var drawn: Array = holder.find_children("*", "MeshInstance3D", true, false)
+			check(drawn.size() == 1, "The %s is one model" % kind)
+			if drawn.size() == 1:
+				var piece := drawn[0] as MeshInstance3D
+				var tall: float = piece.mesh.get_aabb().size.y * piece.scale.y * holder.scale.y
+				var wanted: float = float(heights[kind][row[1]])
+				if kind == "bench":
+					# A bench is laid by its length since 2026-10-08 (the plank bench or the settle, of unlike heights):
+					# 1.6 long for Men (the settle held to 1.45 tall), 1.2 for dwarves.
+					var long: float = maxf(piece.mesh.get_aabb().size.x, piece.mesh.get_aabb().size.z) * piece.scale.y * holder.scale.y
+					var most: float = 1.2 if row[1] == 1 else 1.6
+					check(long <= most + 0.01 and long > most * 0.85 and tall <= 1.46, "The bench in room %s is at most %.1f long: %.3f (%.3f tall)" % [row[0], most, long, tall])
+					continue
+				check(absf(tall - wanted) < 0.01, "The %s in room %s is %.2f high: %.3f" % [kind, row[0], wanted, tall])
+		view.queue_free()
+	check(placed == 10, "Every piece of furniture stands, in both places: %d of 10" % placed)
+	check(beds.size() == 2 and absf(beds[1] / beds[0] - 0.735) < 0.01, "The dwarven bed is the bed at 0.735 of its length: %s" % [beds])
+	var found: int = 0
+	for kind: String in heights:
+		found += int((RoomProps.kinds()[kind] as Dictionary).get("appearances", {}).has("dwarven"))
+	check(found == 4 and (RoomProps.kinds()["bed"] as Dictionary).get("appearances", {}).has("dwarven"), "The five kinds have a dwarven appearance")

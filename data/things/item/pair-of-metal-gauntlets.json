@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel gauntlets laid flat, top view, plain background. One solid curved steel plate over the back of the hand, fingers made of stacked small ring-shaped steel segments, a metal clip at the wrist, plain grey steel with light scratches, leather glove inside.",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This pair of gauntlets is forged from several thin pieces of steel. While the hand itself is composed of one solid piece of steel, the fingers are constructed out of several small ring-like parts that maintain the flexibility of the fingers. A metal clip allows closure of the gauntlet around the hand.",
+    "key": "pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal"
+    ],
+    "names": [
+     "a pair of metal gauntlets"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Plain steel gauntlets with a single solid plate over the back of the hand. Each finger is made of small ring-like steel segments. A metal clip closes the gauntlet at the wrist. They are serviceable and lightly scratched.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "231dda25d34f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the fingers are constructed out of several small ring-like parts",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text gives a solid hand plate, ring-like finger parts and a closing clip."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of metal gauntlets"
+ }
+}

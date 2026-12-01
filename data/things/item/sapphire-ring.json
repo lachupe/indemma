@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A finger ring, upright, side view, plain background. Band of dull old silver, densely chiselled with small carved letters and patterns. Set on top is a domed polished deep blue stone with a faint pale six-rayed star across its centre.",
+   "category": "jewel",
+   "colours": [
+    "deep blue",
+    "old silver",
+    "pale white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The band metal is not named; silver is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "A translucent, deep blue sapphire, cut in cabochon shape, has been mounted on\nthis elaborately chiselled and enruned ring; a white six-rayed star shines\nin the centre of the jewel.\nYou realise that this ring was enchanted by Harley.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral",
+     "Nosell",
+     "Focus"
+    ],
+    "identify": "object",
+    "key": "sapphire ring",
+    "keywords": [
+     "ring",
+     "sapphire",
+     "sapphirering"
+    ],
+    "names": [
+     "a sapphire ring"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A finger ring with an elaborately chiselled band carved with runes. A domed, uncut deep blue stone sits on top, showing a pale six-rayed star in its centre. The star and runes are painted in, not glowing.",
+   "material": [
+    "silver",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e8487cf44693",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "deep blue sapphire, cut in cabochon shape, has been mounted on\nthis elaborately chiselled and enruned ring",
+   "shown": "worn",
+   "size_m": [
+    0.025,
+    0.025,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text names a cabochon deep blue sapphire with a six-rayed star on a chiselled band carved with runes. The shining is left to the client, so the star is shown as a pale asterism."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sapphire-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sapphire ring"
+ }
+}

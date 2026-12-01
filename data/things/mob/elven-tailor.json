@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Old slender man with pointed ears, long hair touched with silver, kindly shy face, slight stoop, full body, neutral A-pose, plain background. Plain undyed wool hood, plain pale linen shirt, soft grey trousers, soft brown leather boots, two plain rings. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "soft grey",
+    "pale linen",
+    "brown leather"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "Elves show age little, so his oldness is hinted only by silvered hair and bearing."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven tailor",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "An old, friendly elf, with a shy appearance greets you welcome to his workshop. Simple clothes for everyday use, or the\nmost gaudy dresses for special occasions - this skilled craftsman can make them all.",
+     "gear": [
+      "a plain hood (worn on head)",
+      "a plain shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "An elven tailor",
+     "an elven tailor"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven tailor is standing here, tidying his selection."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "An old, friendly elf with a shy, slightly stooped bearing and a kindly face. His long hair is touched with silver. He wears a plain hood, a plain shirt and trousers, and soft leather boots, with two rings. The Ice_Elf body fits, recoloured to plain undyed and grey tones.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "63a121b57efb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old, friendly elf, with a shy appearance",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description calls him old, friendly and shy, and his gear is all plain. The Ice_Elf body stays, recoloured plainly."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-tailor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven tailor"
+ }
+}

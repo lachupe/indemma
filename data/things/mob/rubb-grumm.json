@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A heavy-set adult man with a broad scowling face, a thick brown beard and squinting eyes. He wears a brown wool tunic under a dark leather apron, grey trousers and heavy boots. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "brown leather",
+    "earth brown wool",
+    "soot grey",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "His race and trade are not given, and the name could suit a dwarf or something else."
+   ],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "rubb grumm",
+    "names": [
+     "Rubb Grumm"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "Rubb Grumm is standing here, watching you carefully as you enter."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "The blacksmith body, as a heavy-set, wary shopkeeper. He has a broad scowling face, a thick brown beard and squinting eyes, and wears a leather apron over a brown tunic. He stands with his arms crossed, watching whoever enters.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4f9d66accca7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "watching you carefully as you enter",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The game gives only that he watches visitors carefully, so he is drawn as a wary tradesman on the existing blacksmith body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rubb-grumm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rubb grumm"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Thin weary beggar woman, full body, neutral A-pose, plain background. Lank dark hair, drawn sullen face, hunched shoulders. Patched frayed grey wool shawl over a stained brown wool dress, rag-wrapped feet. Holds a small wooden bowl. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [
+    "wooden begging bowl"
+   ],
+   "clips": [
+    "beg",
+    "sit"
+   ],
+   "colours": [
+    "dirty undyed wool",
+    "faded brown",
+    "ash grey",
+    "mud brown"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "beggar",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The beggar looks like she is fed up with life.",
+     "kind": "humanoid",
+     "level": "2",
+     "sex": "female"
+    },
+    "names": [
+     "A beggar",
+     "a beggar"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A beggar is here, asking for a few coins."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A gaunt, weary woman with lank dark hair and a drawn, sullen face, hunched in despair. She wears a patched, frayed shawl over a stained wool dress and rag-wrapped feet. One hand is held out for coins.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5d9417fa3c17",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The beggar looks like she is fed up with life.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "She is a female beggar who is fed up with life, so she needs a ragged, slumped woman. The Hunter body is a man in hunting gear and does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:beggar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "beggar"
+ }
+}

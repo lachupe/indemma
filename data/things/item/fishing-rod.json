@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long slender wooden fishing rod, side view, plain background. Straight pale wooden pole tapering to a thin tip, twine-wrapped grip at the thick end, a thin string hanging from the tip with a small dull iron hook. Plain, no reel.",
+   "category": "tool",
+   "colours": [
+    "pale wood brown",
+    "dark brown",
+    "dull grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is carried by an elven fisher, but nothing suggests it is of elven make."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven fisher (elf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a long rod, with a hooked string at one end. Used to catch fish in water, it will allow the holder to 'fish'.",
+    "key": "fishing rod",
+    "keywords": [
+     "rod",
+     "fishing",
+     "pole"
+    ],
+    "names": [
+     "a fishing rod"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "staff",
+   "look": "A long, slender wooden rod tapering from a thicker grip end to a fine tip. A string is tied to the tip and hangs down to a small iron hook. It is plain, with simple twine wrapping at the grip.",
+   "material": [
+    "wood",
+    "thread",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f21550f27b13",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long rod, with a hooked string at one end",
+   "shown": "in hand",
+   "size_m": [
+    2.4,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long rod with a hooked string. A staff kit is the nearest shape, but it is too thick and lacks the line, so a new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fishing-rod",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fishing rod"
+ }
+}

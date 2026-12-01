@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "Plain background. A large mass of dark gnarled tree roots rising out of the ground in looping coils and writhing tendrils, thick at the base, thinner tips reaching out like fingers, crusted with moss and soil. Muted earthy colours, low-poly, one material per part.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_lash",
+    "writhe"
+   ],
+   "colours": [
+    "dark bark brown",
+    "moss green",
+    "earth black",
+    "pale root grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "massive tangle of roots",
+    "names": [
+     "A massive tangle of roots"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "Massive roots shift uneasily all around you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Old Forest Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A great knot of dark, gnarled tree roots rising from the earth in writhing loops and tendrils, crusted with moss and dirt. The thick roots coil low and the thinner ones reach out like grasping fingers.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2b4d52f9470d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Massive roots shift uneasily all around you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A bush silhouette cannot show roots that shift and grasp. It needs a living root-mass of its own."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:massive-tangle-of-roots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "massive tangle of roots"
+ }
+}

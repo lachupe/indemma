@@ -1,0 +1,56 @@
+---
+id: "FIX.672"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+stage_note: "landed on main: 57f7b0ba5 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# FIX.672 — See-through lens: smaller, clears only what stands between camera and player
+## Goal and scope
+
+The user, 2026-11-27: "improve the see through lens, make it a bit smaller and make it NOT remove the things behind the
+player figure and on the sides. Only the ones in the way between the camera and the player".
+
+The lens is the cone of what is left out between the map camera and the figure: SightClear (sight_clear.gd) and its
+shader twin palette_canopy.gdshader (leaves, `foliage_amount()`), plus the cave rock's top cut (cave_shell_draw.gd
+CUT_RADIUS, cave_shell_top.gdshader). Old: leaves' cone 8 units wide at the figure and it ran on 0.5 of that (4 units)
+past the figure, over the room behind it. New: 6 wide, ends at the figure's middle. Cave rock top cut radius 5 -> 4 (it
+already ended at the figure). The palette sight cone (1.6) already ends short of the figure and is unchanged.
+
+## Acceptance
+
+- A leaf behind the figure, or beside the camera-to-figure line, is never left out; one on the line in front is.
+- Leaves' cone smaller (8 -> 6 at the figure); one function (SightClear.foliage_amount) twinned by the shader.
+
+## Validation
+
+tests/foliage_clear_rules_smoke.gd (behind, beside, in front); tests/landscape_view_rules_smoke.gd; tools/quick_gate.sh on arch. Look at it in play: not verified by picture.
+
+## Decisions and evidence
+
+Decided by the coordinator, 2026-11-27 (the user's "Only the ones in the way between the camera and the player"): lids
+follow the same rule. MapRoof.looms() (every lid within 26 units of the figure at close zoom, any side) deleted with
+CLOSE_ZOOM, CLOSE_REACH and MARGIN; MapRoof.blocks() now asks SightCone.covers_box() (the cone from eye to figure, the
+leaves' SightCone.cone_at()): a lid fades only between the camera and the figure within the cone's radius, never behind
+or beside. Walls (Chamber.fades(), plane separates camera and subject) were never a copy of the lid rule and are unchanged.
+Pre-existing, not this ticket: tests/buildings_smoke.gd lid_fit_checks fails on origin/main 2324107f4 with the map
+(MapRoom_11365 DoorFrame DoorLeaf, DoorLeafB, InlayRecess 1.25 and InlaySlab 3.65 reach into the lid of building 12035);
+same four lines on this branch. Run 2026-11-27 on the test machine, log indemma-quiet/buildings_smoke-180715-1650015.log
+(job main672-bsmoke2). Without --map the test skips lid_fit_checks and passes.
+Tests: tests/foliage_clear_rules_smoke.gd (covers_box: front, behind, beside), tests/buildings_smoke.gd (lid blocks()).
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

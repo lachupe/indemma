@@ -1,0 +1,141 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short thin straight thrusting sword, narrow steel blade tapering to a sharp point, plain iron crossguard with a simple curved bar guarding the hand, brown leather wrapped grip, small round iron pommel, plain undecorated, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark iron",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "bree guard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.0,
+    "description": "This sword is short and is very thin, with little to its cutting edge. A crossguard covers the wielder's hand. The weapon is light and meant for thrusting.",
+    "identify": "metal piercing weapon",
+    "key": "rapier",
+    "keywords": [
+     "rapier",
+     "sword",
+     "pweapon"
+    ],
+    "names": [
+     "a rapier"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 72
+   },
+   "kit": "rapier",
+   "look": "A short, very thin, straight steel blade made for thrusting, with little cutting edge and a sharp point. A crossguard covers the hand, and the grip is wrapped in leather with a small round pommel. The work is plain and the blade is new.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a545d1c3f24a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This sword is short and is very thin, with little to its cutting edge.",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.12,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a short, very thin thrusting sword with a crossguard covering the hand, which the stock rapier kit fits. It is carried by Bree guards, which gives its culture."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rapier",
+ "jobs": [
+  {
+   "at": "2026-10-10 08:27",
+   "credits": 15,
+   "job": "things-weapons-rapier",
+   "model": "meshy-t2",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1247e-6a70-70eb-a4b3-96bb3cfa508c",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models worker, on the review sheet (archive: captures/mumedb-weapons-2026-10-10.jpg (git tag docs-archive-2026-10-21))",
+   "bytes": 2301224,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/weapons/meshy/Rapier.glb",
+    "pack": "meshy-mumedb-weapons-2026-10-10"
+   },
+   "job": "things-weapons-rapier",
+   "md5": "a69609a40ccf9bc75ca9455e96e23a6f",
+   "verdict": "accepted",
+   "when": "2026-10-10"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 3,
+   "id": "things/weapons/rapier",
+   "model": "nano-banana",
+   "sha256": "2aed867f34e57741346d3814d8cd90523b103b7835a54ef25a278db662f5a8e0",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "from": "data/props/prompts/mumedb-weapons-prompts.json",
+   "model": "Single low-poly game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Flat muted colours, hard edges, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow. Plain practical Middle-earth make: wood, iron, stone, leather. Worn from long use, chipped edges. Object: rapier, a narrow thrusting sword with a simple guard, its blade still broad enough to read. About 0.9 m long. This sword is short and is very thin, with little to its cutting edge. A crossguard covers the wielder's hand.",
+   "on": "2026-10-10",
+   "picture": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Plain Middle-earth make of the Third Age, of no one people: simple practical forms of wood, iron, stone, leather and wool, colours of the materials themselves. Worn by long use: chipped edges, scuffs and stains, faded colours, still whole. The weapon: rapier, a narrow thrusting sword with a simple guard, its blade still broad enough to read. About 0.9 m long. This sword is short and is very thin, with little to its cutting edge. A crossguard covers the wielder's hand. The weapon is light and meant for thrusting. Only this one weapon in the picture, no scabbard.",
+   "quote": "This sword is short and is very thin, with little to its cutting edge. A crossguard covers the wielder's hand. The weapon is light and meant for thrusting.",
+   "source": "MumeDB item 205, Examine (https://mumedb.org/item/a+rapier/; data/imports/mumedb/items.jsonl.gz)",
+   "why": "the user, 2026-10-10: replace the Standout 7 weapons, \"Only the ones that have only standout 7 and known descriptions\"; yes to nine, about 162 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rapier"
+ }
+}

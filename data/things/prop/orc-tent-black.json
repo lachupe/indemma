@@ -1,0 +1,66 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Orc war-camp tent of black-dyed animal hides, crudely and heavily stitched with thick leather thongs, sooty and stained, patched, rough dark wooden poles, a few bone toggles; hand-painted low-poly game art, muted, matte, Middle-earth, grim",
+   "category": "prop",
+   "culture": "Orc",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "Meshy retexture (meshy-7, 10 credits) of an installed model, texture prompt in keep/meshy/ks2-rt-orc-tent-black/tasks.jsonl",
+   "when": "2026-11-12",
+   "why": "a new look for an existing shape, kits study 2 (the user said yes to the three retextures)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:orc-tent-black",
+ "jobs": [
+  {
+   "at": "2026-11-11",
+   "credits": 15,
+   "job": "ks2-rt-orc-tent-black",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1c832-fdc4-703b-aaba-6f47a5edbd32",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-11",
+   "credits": 10,
+   "job": "ks2-rt-orc-tent-black",
+   "model": "meshy-7",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a1cc36-8b97-7358-b1df-4c0fa83c43a4",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part2-sheet.png)",
+   "bytes": 2616944,
+   "file": "retexture-meshy-7.glb",
+   "installed": {
+    "asset": "assets/props/meshy-ks2/Tent_Orc_Black.glb",
+    "pack": "props"
+   },
+   "job": "ks2-rt-orc-tent-black",
+   "md5": "00a1dd99b1aa5549e0396d31bf1b5870",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "orc war-camp tent of black-dyed hides: the Dunland hide tent (dunland-hide-tent, meshy-t2.5) retextured with Meshy meshy-7, installed at the original tent's size (2.2 m tall, 4.3 across); no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

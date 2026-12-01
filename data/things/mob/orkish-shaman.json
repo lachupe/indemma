@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "Squat hunched orc, dark grey-green skin, long arms, crooked fangs, ragged hide and dark wool wrappings, necklace of bones and teeth, knotted wooden staff topped with an animal skull, barefoot, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "knotted staff with skull"
+   ],
+   "clips": [
+    "cast",
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-green",
+    "dirty hide brown",
+    "bone white",
+    "soot black"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.45,
+   "input": {
+    "key": "orkish shaman",
+    "names": [
+     "orkish shaman"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Basic_Goblin.glb"
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A squat, crooked orc with swart skin and long arms. He wears ragged hide and dark wool hung with bone charms, and carries a knotted staff topped with a skull. The goblin body fits; only the gear and colours change.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ac7fb53fd30e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text, so this mob gets the same look as the orcish shaman, its twin."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-shaman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish shaman"
+ }
+}

@@ -1,0 +1,255 @@
+{
+	"name": "mapedit854-rivendell-legend-homes",
+	"who": "the user, 2026-11-16 (MAPEDIT.861-874: Rivendell's legend homes)",
+	"rooms": [],
+	"spaces": {
+		"space:zagabah-s-parlour": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Zagabah's Parlour",
+			"rooms": [
+				"map:109999"
+			],
+			"front": "map:105222 west",
+			"portals": {
+				"map:105222 west": {
+					"look": "door"
+				}
+			},
+			"evidence": "Zagabah's Parlour (109999) a legend home: one room, entered from The Northern Last Homely Home (105222) by its west way, drawn only as a door there; the user, 2026-11-16, at 109999 (MAPEDIT.861): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:dhufa-s-hideout": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Dhufa's Hideout",
+			"rooms": [
+				"map:110000"
+			],
+			"front": "map:105222 north",
+			"portals": {
+				"map:105222 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Dhufa's Hideout (110000) a legend home: one room, entered from The Northern Last Homely Home (105222) by its north way, drawn only as a door there; the user, 2026-11-16, at 110000 (MAPEDIT.862): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:cottage-in-the-pavilion-gardens": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Cottage in the Pavilion Gardens",
+			"rooms": [
+				"map:110001"
+			],
+			"front": "map:105223 north",
+			"portals": {
+				"map:105223 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Cottage in the Pavilion Gardens (110001) a legend home: one room, entered from In the Pavilion Gardens (105223) by its north way, drawn only as a door there; the user, 2026-11-16, at 110001 (MAPEDIT.863): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:chamber-of-lightning": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Chamber of Lightning",
+			"rooms": [
+				"map:110118"
+			],
+			"front": "map:105224 north",
+			"portals": {
+				"map:105224 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Chamber of Lightning (110118) a legend home: one room, entered from Winding Building (105224) by its north way, drawn only as a door there; the user, 2026-11-16, at 110118 (MAPEDIT.864): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:akz-s-magical-quarter": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Akz's Magical Quarter",
+			"rooms": [
+				"map:119851"
+			],
+			"front": "map:105225 north",
+			"portals": {
+				"map:105225 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Akz's Magical Quarter (119851) a legend home: one room, entered from Northern Entrance of the Last Homely Home (105225) by its north way, drawn only as a door there; the user, 2026-11-16, at 119851 (MAPEDIT.865): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:cashel-s-entwined-cottage": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Cashel's Entwined Cottage",
+			"rooms": [
+				"map:110005"
+			],
+			"front": "map:105226 east",
+			"portals": {
+				"map:105226 east": {
+					"look": "door"
+				}
+			},
+			"evidence": "Cashel's Entwined Cottage (110005) a legend home: one room, entered from The Bees' Garden (105226) by its east way, drawn only as a door there; the user, 2026-11-16, at 110005 (MAPEDIT.866): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:eur-s-chamber": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Eur's Chamber",
+			"rooms": [
+				"map:110004"
+			],
+			"front": "map:105226 north",
+			"portals": {
+				"map:105226 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Eur's Chamber (110004) a legend home: one room, entered from The Bees' Garden (105226) by its north way, drawn only as a door there; the user, 2026-11-16, at 110004 (MAPEDIT.867): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:old-hive": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Old Hive",
+			"rooms": [
+				"map:115199"
+			],
+			"front": "map:105226 south",
+			"portals": {
+				"map:105226 south": {
+					"look": "door"
+				}
+			},
+			"evidence": "Old Hive (115199) a legend home: one room, entered from The Bees' Garden (105226) by its south way, drawn only as a door there; the user, 2026-11-16, at 115199 (MAPEDIT.868): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:small-temple-for-elbereth": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Small Temple for Elbereth",
+			"rooms": [
+				"map:110068"
+			],
+			"front": "map:105227 west",
+			"portals": {
+				"map:105227 west": {
+					"look": "door"
+				}
+			},
+			"evidence": "Small Temple for Elbereth (110068) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its west way, drawn only as a door there; the user, 2026-11-16, at 110068 (MAPEDIT.869): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:arcanum-s-branch": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Arcanum's Branch",
+			"rooms": [
+				"map:105253"
+			],
+			"front": "map:105227 up",
+			"portals": {
+				"map:105227 up": {
+					"look": "door"
+				}
+			},
+			"evidence": "Arcanum's Branch (105253) a legend home: one room, entered from Path towards the Northern Part of Elrond's Home (105227) by its up way, drawn only as a door there; the user, 2026-11-16, at 105253 (MAPEDIT.870): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:elianith-s-garden": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Elianith's Garden",
+			"rooms": [
+				"map:110067"
+			],
+			"front": "map:105220 south",
+			"portals": {
+				"map:105220 south": {
+					"look": "door"
+				}
+			},
+			"evidence": "Elianith's Garden (110067) a legend home: one room, entered from An Overgrown Archway (105220) by its south way, drawn only as a door there; the user, 2026-11-16, at 110067 (MAPEDIT.871): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:enclosed-in-the-vinework": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Enclosed in the Vinework",
+			"rooms": [
+				"map:110002"
+			],
+			"front": "map:105220 north",
+			"portals": {
+				"map:105220 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Enclosed in the Vinework (110002) a legend home: one room, entered from An Overgrown Archway (105220) by its north way, drawn only as a door there; the user, 2026-11-16, at 110002 (MAPEDIT.872): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:elsurion-s-chamber": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Elsurion's Chamber",
+			"rooms": [
+				"map:110069",
+				"map:110070"
+			],
+			"front": "map:105221 north",
+			"portals": {
+				"map:105221 north": {
+					"look": "door"
+				}
+			},
+			"evidence": "Elsurion's Chamber (110069) a legend home: 110070 Ivy-draped Balcony, entered from The High Garden (105221) by its north way, drawn only as a door there; the user, 2026-11-16, at 110069 (MAPEDIT.873): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:magnolia-s-house": {
+			"display": "instance",
+			"family": "legend",
+			"name": "Entrance",
+			"rooms": [
+				"map:8067",
+				"map:8068",
+				"map:8070",
+				"map:8069",
+				"map:8065",
+				"map:8066"
+			],
+			"front": "map:8062 up",
+			"portals": {
+				"map:8062 up": {
+					"look": "door"
+				}
+			},
+			"evidence": "Entrance (8067) a legend home: 8068 Hallway, 8070 Library, 8069 Bedchamber, 8065 Magnolia's Resting Place, 8066 Magnolia's Look-Out, entered from Patio (8062) by its up way, drawn only as a door there; the user, 2026-11-16, at 8067 (MAPEDIT.874): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry"
+		},
+		"space:dwarven-council": {
+			"display": "instance",
+			"name": "Entrance Hall",
+			"rooms": [
+				"map:97059",
+				"map:97061",
+				"map:97060"
+			],
+			"evidence": "Entrance Hall (97059) a legend home with the two behind it: 97061 Dwarven Council (north), 97060 Nain's Chamber (south, a door), entered from Trail through a Pine Forest (8044) by its east way (the Entrance Hall's door west), drawn only as a door there; the user, 2026-11-16, at 97059 (MAPEDIT.858): \"this got to be a legendhome as well, part of north or south one\": the hall leads only to the two homes (\"The well crafted hallway leads to a council chamber north of here, and ends in a sturdy stone door south of here\"), so it joins them as one home (was: Dwarven Council and Nain's Chamber two homes on the hall's north and south ways, the user, 2026-10-18: \"97059 1n and 1s legendhome.\"); the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: put back space:dwarven-council (97061, front map:97059 north) and space:nain-s-chamber (97060, front map:97059 south)",
+			"front": "map:8044 east",
+			"portals": {
+				"map:8044 east": {
+					"look": "door"
+				}
+			}
+		},
+		"space:nain-s-chamber": {
+			"state": "rejected",
+			"evidence": "Nain's Chamber (97060) is no home of its own any more: the user, 2026-11-16, at the Entrance Hall 97059 (MAPEDIT.858): \"this got to be a legendhome as well, part of north or south one\"; it is the south room of the Entrance Hall's legend home (space:dwarven-council). Undo: drop this entry and put back space:dwarven-council as mapedit8_legend_homes.json had it before MAPEDIT.858"
+		}
+	},
+	"watch": [
+		8044,
+		8062,
+		105220,
+		105221,
+		105222,
+		105223,
+		105224,
+		105225,
+		105226,
+		105227
+	]
+}

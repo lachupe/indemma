@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A prehistoric stone circle on a hilltop round a tomb entrance: nine tall rough standing stones of weathered grey granite, each 1.5 to 2.5 m tall and leaning slightly at different angles like dancing giants, placed in a ring 6 m across, and in the middle a low mound of loose angular stones and earth about 2 m across and 0.8 m high that fills a dark low doorway cut into the turf, the grass short and windblown, a few lichen patches on the stones. Ancient and silent: no carvings, no runes, no flames, no bones, no door, no steps. Cut flat at the bottom as a round disc of turf. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "natural",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "On the Top of a Hill 17445 (MAPEDIT.344): a circle of stones, 'looking like dancing giants', marking the entrance to an old tomb, the entrance now covered by a heap of stones; the way down (exit down to 18130) is replaced by this entrance",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits-b 2026-11-07); Meshy image-to-3D (prop 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "Stone circle round a barrow entrance covered by a heap of stones (Greyflood)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:stone-circle-tomb-entrance",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-b-stone-circle-tomb-entrance",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b622-ae6d-72de-9b4d-c5c1217c3730",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2560128,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits-b/Stone_Circle_Tomb_Entrance.glb",
+    "pack": "meshy-mapedits-b-batch-2026-11-07"
+   },
+   "job": "mapedits-b-stone-circle-tomb-entrance",
+   "md5": "6a43ef9070399e759e3c8d8389e09c51",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; 7.8 m across incl. the turf disc; never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits-b",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/stone-circle-tomb-entrance",
+   "sha256": "483b45c13680a547697ae9f24ccb2d0aeb1832c37fb7b0ab3af6c36138c8e39c",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round wooden bowl, three-quarter view, plain background. It is filled with soft pieces of stewed meat in dark brown amber-tinted gravy.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "mid brown",
+    "amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "The contents of the bowl have a very tender appearance although it does not look like meat of superior quality if you eye it critically. Instead the cook must have found some way to soften the meat up during the cooking process. Should one try to catch its smell the suspicion which arises from fine stains on the meat would quickly turn into certainty as the smell has an unmistakable touch: this ragout must have been cooked for quite a while in beer. Surely this would make a great gift when visiting a dwarf, but it also will impress most other people with its taste.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "bowl of meat ragout",
+    "keywords": [
+     "food",
+     "bowl",
+     "meat",
+     "ragout"
+    ],
+    "names": [
+     "a bowl of meat ragout"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 118
+   },
+   "kit": "",
+   "look": "A plain round bowl of soft, tender stewed meat in a dark beer gravy. The meat shows fine stains from the beer.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "22010fe42171",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this ragout must have been cooked for quite a while in beer",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text gives tender meat cooked in beer, with fine stains on it. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-meat-ragout",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of meat ragout"
+ }
+}

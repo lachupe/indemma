@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A morion helmet: rounded skull with a low crest running front to back, narrow brim curving up to points at front and back, pale silver-grey steel, fine silver wire filigree on each side showing two tall trees with spreading branches, slender elegant lines, no gems. Side view, upright, plain light grey background.",
+   "category": "helm",
+   "colours": [
+    "pale silver-grey",
+    "dull silver",
+    "soft grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "six pounds"
+    },
+    "description": "This helm shows exceptional craftmanship, the likes of which has not been seen\non Arda in many a year. Its surface gleams in even faint lighting, and has been\ndecorated with silver filagree, detailing an image of the two trees of ancient\nValinor. While not as sturdy perhaps as dwarven work, it nevertheless must have\nbeen made by experts, undoubtedly Noldorin.",
+    "flags": [
+     "Magic",
+     "Bless (max 4 in game)"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "silver morion",
+    "keywords": [
+     "helm",
+     "helmet",
+     "morion",
+     "silver",
+     "silver-morion",
+     "silver-helm",
+     "silver-helmet"
+    ],
+    "names": [
+     "a silver morion"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "An open helmet with a rounded skull, a low crest running from front to back, and a narrow brim that sweeps up into points at front and back. It is made of bright, finely worked metal with slender, flowing lines. Silver filigree on each side shows two trees with spreading branches. It is old in make but flawless.",
+   "material": [
+    "steel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0fc6a5993fe6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "decorated with silver filagree, detailing an image of the two trees",
+   "shown": "worn",
+   "size_m": [
+    0.34,
+    0.24,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The name morion sets the shape, and the text gives silver filigree of the Two Trees and Noldorin make. No stock kit covers helms."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-morion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver morion"
+ }
+}

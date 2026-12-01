@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "guess",
+   "brief": "Full body, side view, plain background. A gnarled old alder tree with dark, nearly black, fissured bark, twisted heavy branches and a dense crown of dark green leaves, moss at the roots. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_slam"
+   ],
+   "colours": [
+    "near-black bark",
+    "dark green",
+    "moss green"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 7.0,
+   "input": {
+    "key": "black alder",
+    "names": [
+     "A black alder"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable fangorn-trees",
+     "model": "treant/Tree01_FBX.fbx",
+     "smob": true
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A gnarled tree with dark, almost black, fissured bark and a dense crown of dark green leaves. The hand-chosen Tree01 for the Fangorn trees is kept. It sways and strikes with heavy branches.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95f3e1ef2b39",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable choice for the Fangorn trees, and there is no text that argues against it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-alder",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black alder"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless waist-length vest laid flat, fine muted violet silk with a soft sheen, front closed with a row of small cloth-covered buttons, neat plain seams, dark plum lining at the armholes, front view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "muted violet",
+    "dark plum"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no cut or fastenings, so buttons are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "violet vest",
+    "keywords": [
+     "vest",
+     "violet"
+    ],
+    "names": [
+     "a violet vest"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, waist-length vest of fine silk, closed down the front with small cloth-covered buttons. It is cut neatly with a plain lining. The silk is still smooth, with a faint sheen dulled by some use.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a187aaf6b08d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from fine and expensive silk",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is made of fine, expensive silk. The vest cut follows from the name, and 'seasoned' suggests some use."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet vest"
+ }
+}

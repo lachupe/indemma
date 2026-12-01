@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "man",
+   "basis": "guess",
+   "brief": "A young man in plain clothes, full body, neutral A-pose, plain background. Short brown hair, beardless. Dark green wool tunic, undyed linen shirt, brown leather belt and boots, a small knife at the belt. No armour. Low-poly, muted earth tones.",
+   "build": "lean",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "dark green wool",
+    "undyed linen",
+    "brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "young man",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Hero.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free",
+    "zones": [
+     "Fornost",
+     "the Lhun Valley",
+     "the Road to Fornost",
+     "the Road to Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A young man of the free folk in a simple green or brown wool tunic, linen shirt, leather belt and boots. He is unarmoured and carries perhaps a short knife. Tone down the hero model's armour and colours.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0d0f42b61d88",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, so he is a plain young townsman. The Hero model matched by name is too martial and needs its armour and colours toned down."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young man"
+ }
+}

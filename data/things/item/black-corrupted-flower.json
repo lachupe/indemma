@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single flower with a short dark stem, soft rounded matte black petals slightly curled, a dull dark red centre, one limp dark grey-green leaf, laid flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "matte black",
+    "dull dark red",
+    "dark green-grey"
+   ],
+   "condition": "used",
+   "culture": "wild",
+   "doubts": [
+    "The gloom around it is an effect, not part of the model."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "evil"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "This flower seems to suck in all of the light that passes near it. The deep gloom that surrounds it blurs its soft, black petals. Its red centre is a stark contrast to the dark petals, though its hue would appear quite muted if compared with that of any other flower. This foul bloom exudes an acrid scent of corruption.",
+    "flags": [
+     "Evil",
+     "Anti-good"
+    ],
+    "identify": "plant",
+    "key": "black, corrupted flower",
+    "keywords": [
+     "flower",
+     "plant",
+     "black",
+     "blackflower",
+     "black-flower",
+     "corrupted-flower"
+    ],
+    "names": [
+     "a black, corrupted flower"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single bloom on a short dark stem, with soft rounded petals of deep matte black around a dull red centre. The petals are slightly limp and curled at the edges, and a leaf or two hangs from the stem. Nothing about it shines.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42cf49403774",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its soft, black petals. Its red centre",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The description gives black petals with a muted red centre. The light-swallowing gloom is a magic effect, so it is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-corrupted-flower",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black, corrupted flower"
+ }
+}

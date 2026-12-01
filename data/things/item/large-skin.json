@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A leather water skin, side view, plain background. A plump bag made of two brown leather hides laced together around the edge with darker leather strips, a short leather nozzle at the top closed with a cork stopper, the cork tied to the side of the bag by a thin cord.",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "pale cork tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This large skin looks well constructed. It is made of two leather hides that have been thoroughly sewn together with strips of leather. The nozzle, which can be opened easily to quench one's thirst, is closed shut with a cork that is tethered to the side of the bag.",
+    "flags": [
+     "234 water"
+    ],
+    "identify": "drink container",
+    "key": "large skin",
+    "keywords": [
+     "skin",
+     "large"
+    ],
+    "names": [
+     "a large skin"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plump water skin made of two leather hides sewn together along the edge with leather thongs. A short nozzle at one end is stopped with a cork, which hangs from a cord tied to the side of the bag. The leather is sturdy and evenly sewn.",
+   "material": [
+    "leather",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "27f859aa88d1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two leather hides that have been thoroughly sewn together with strips of leather",
+   "shown": "at belt",
+   "size_m": [
+    0.4,
+    0.26,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text states two hides sewn with strips of leather and a nozzle closed by a tethered cork. A drink skin hangs at the belt, and the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-skin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large skin"
+ }
+}

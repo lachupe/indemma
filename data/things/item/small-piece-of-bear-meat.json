@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Small irregular chunk of dark red raw game meat, surface lightly browned, traces of blood, coarse grain, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of bear meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "bear-meat"
+    ],
+    "names": [
+     "a small piece of bear meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small irregular lump of red meat, browned on the surface with traces of blood. It is coarse-grained like dark game meat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b38eb694474a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "This is food and stays in the pack; it needs only a simple inventory model of a bloody chunk of meat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-bear-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of bear meat"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose large garnet gemstone, oval faceted cut, deep maroon dark red colour, darker at the centre, muted reflections on the facets, no setting, resting on a flat surface, side view, plain grey background.",
+   "category": "jewel",
+   "colours": [
+    "deep maroon",
+    "dark wine red",
+    "near black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cut of the stone is not given; a faceted oval is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Deep sparkling maroon, this garnet is unusually large and beautiful. It is also likely to be quite valuable.",
+    "key": "large garnet",
+    "keywords": [
+     "garnet",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a large garnet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single loose gemstone, unusually large, cut into a rounded faceted oval. It is a deep maroon, dark at its heart, with muted light on the facets. It has no setting or mount.",
+   "material": [
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "873efeed9cb4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Deep sparkling maroon, this garnet is unusually large",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text says 'deep sparkling maroon' and 'unusually large'. It is kept as a dim, loose treasure gem, in line with the client's muted look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-garnet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large garnet"
+ }
+}

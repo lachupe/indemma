@@ -1,0 +1,45 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-22-places-1.md #2",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:village-palisaded-woodmen",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-1/village.glb",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "model.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 4.63 (12.48 x 9.68 x 4.63 m; never cut)",
+    "path": "assets/props/meshy-icons/Village_Palisaded_Woodmen.glb",
+    "piece": "icons_village_palisaded_woodmen",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-1/village.glb",
+   "triangles": 19496,
+   "verdict": "installed",
+   "why": "kept whole; installed but NOT placed: its one way in (8896 north) is HIDDEN and the model has no opening, and the fit refuses a way with no door (R5); no hidden-way rule exists in the bake"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the small palisaded woodmen village north of A Ridge in the Fields, 12.5 x 9.7 m, closed palisade on all four sides (gem.small-village-ridge, MAPEDIT.1017)"
+}

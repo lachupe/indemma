@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "cavern-in-the-grey-mountains-9805706",
+ "space": "space:cavern-in-the-grey-mountains",
+ "bundle_hash": "c317806418f5",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A large cavern sunk deep into the face of the mountains behind a hidden stone door, the den of stone trolls. It is one cool, clammy, stinking room.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3589660",
+   "name": "Cavern in the Grey Mountains",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a large cavern sunk deep into"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a large cavern sunk deep into"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3589660",
+   "exit": "south",
+   "to": "Grey Mountains",
+   "what": "a hidden stone door in the mountain face, north of where strange tracks lead"
+  }
+ ],
+ "doubts": [
+  "No sun flag is set; under rock by the room's own words.",
+  "The stone door is made; the cavern behind it is not said to be worked, so natural is read."
+ ]
+}

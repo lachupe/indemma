@@ -1,0 +1,408 @@
+{
+ "areas": {
+  "ancient-broken-road": {
+   "prompts": {
+    "sd-2": 861
+   },
+   "readers": {
+    "claude-sonnet-5-5": 861
+   },
+   "rooms": 861
+  },
+  "angmar": {
+   "prompts": {
+    "sd-2": 13
+   },
+   "readers": {
+    "claude-sonnet-5-5": 13
+   },
+   "rooms": 13
+  },
+  "barrow-downs": {
+   "prompts": {
+    "sd-2": 7
+   },
+   "readers": {
+    "claude-sonnet-5-5": 7
+   },
+   "rooms": 7
+  },
+  "blue-mountains": {
+   "prompts": {
+    "sd-2": 24
+   },
+   "readers": {
+    "claude-sonnet-5-5": 24
+   },
+   "rooms": 24
+  },
+  "bree": {
+   "prompts": {
+    "sd-2": 6
+   },
+   "readers": {
+    "claude-sonnet-5-5": 6
+   },
+   "rooms": 6
+  },
+  "central-anduin-vale": {
+   "prompts": {
+    "sd-2": 236
+   },
+   "readers": {
+    "claude-sonnet-5-5": 236
+   },
+   "rooms": 236
+  },
+  "dol-guldur": {
+   "prompts": {
+    "sd-2": 102
+   },
+   "readers": {
+    "claude-sonnet-5-5": 102
+   },
+   "rooms": 102
+  },
+  "dunland": {
+   "prompts": {
+    "sd-2": 351
+   },
+   "readers": {
+    "claude-sonnet-5-5": 351
+   },
+   "rooms": 351
+  },
+  "emyn-nu-fuin": {
+   "prompts": {
+    "sd-2": 386
+   },
+   "readers": {
+    "claude-sonnet-5-5": 386
+   },
+   "rooms": 386
+  },
+  "eregion": {
+   "prompts": {
+    "sd-2": 611
+   },
+   "readers": {
+    "claude-sonnet-5-5": 611
+   },
+   "rooms": 611
+  },
+  "ettenmoors": {
+   "prompts": {
+    "sd-2": 448
+   },
+   "readers": {
+    "claude-sonnet-5-5": 448
+   },
+   "rooms": 448
+  },
+  "fangorn": {
+   "prompts": {
+    "sd-2": 336
+   },
+   "readers": {
+    "claude-sonnet-5-5": 336
+   },
+   "rooms": 336
+  },
+  "fornost": {
+   "prompts": {
+    "sd-2": 21
+   },
+   "readers": {
+    "claude-sonnet-5-5": 21
+   },
+   "rooms": 21
+  },
+  "gladden-fields": {
+   "prompts": {
+    "sd-2": 99
+   },
+   "readers": {
+    "claude-sonnet-5-5": 99
+   },
+   "rooms": 99
+  },
+  "goblin-town": {
+   "prompts": {
+    "sd-2": 14
+   },
+   "readers": {
+    "claude-sonnet-5-5": 14
+   },
+   "rooms": 14
+  },
+  "grey-havens": {
+   "prompts": {
+    "sd-2": 129
+   },
+   "readers": {
+    "claude-sonnet-5-5": 129
+   },
+   "rooms": 129
+  },
+  "isengard": {
+   "prompts": {
+    "sd-2": 93
+   },
+   "readers": {
+    "claude-sonnet-5-5": 93
+   },
+   "rooms": 93
+  },
+  "lhun-valley": {
+   "prompts": {
+    "sd-2": 360
+   },
+   "readers": {
+    "claude-sonnet-5-5": 360
+   },
+   "rooms": 360
+  },
+  "lorien": {
+   "prompts": {
+    "sd-2": 154
+   },
+   "readers": {
+    "claude-sonnet-5-5": 154
+   },
+   "rooms": 154
+  },
+  "lorien-surroundings": {
+   "prompts": {
+    "sd-2": 622
+   },
+   "readers": {
+    "claude-sonnet-5-5": 622
+   },
+   "rooms": 622
+  },
+  "midgewaters": {
+   "prompts": {
+    "sd-2": 69
+   },
+   "readers": {
+    "claude-sonnet-5-5": 69
+   },
+   "rooms": 69
+  },
+  "misty-mountains": {
+   "prompts": {
+    "sd-2": 466
+   },
+   "readers": {
+    "claude-sonnet-5-5": 466
+   },
+   "rooms": 466
+  },
+  "moria": {
+   "prompts": {
+    "sd-2": 273
+   },
+   "readers": {
+    "claude-sonnet-5-5": 273
+   },
+   "rooms": 273
+  },
+  "no-area": {
+   "prompts": {
+    "sd-2": 3
+   },
+   "readers": {
+    "claude-sonnet-5-5": 3
+   },
+   "rooms": 3
+  },
+  "northern-anduin-vale": {
+   "prompts": {
+    "sd-2": 421
+   },
+   "readers": {
+    "claude-sonnet-5-5": 421
+   },
+   "rooms": 421
+  },
+  "old-east-road": {
+   "prompts": {
+    "sd-2": 813
+   },
+   "readers": {
+    "claude-sonnet-5-5": 813
+   },
+   "rooms": 813
+  },
+  "old-forest": {
+   "prompts": {
+    "sd-2": 34
+   },
+   "readers": {
+    "claude-sonnet-5-5": 34
+   },
+   "rooms": 34
+  },
+  "old-forest-road": {
+   "prompts": {
+    "sd-2": 338
+   },
+   "readers": {
+    "claude-sonnet-5-5": 338
+   },
+   "rooms": 338
+  },
+  "ost-in-edhil": {
+   "prompts": {
+    "sd-2": 47
+   },
+   "readers": {
+    "claude-sonnet-5-5": 47
+   },
+   "rooms": 47
+  },
+  "redhorn-pass": {
+   "prompts": {
+    "sd-2": 183
+   },
+   "readers": {
+    "claude-sonnet-5-5": 183
+   },
+   "rooms": 183
+  },
+  "rivendell": {
+   "prompts": {
+    "sd-2": 36
+   },
+   "readers": {
+    "claude-sonnet-5-5": 36
+   },
+   "rooms": 36
+  },
+  "road-to-fornost": {
+   "prompts": {
+    "sd-2": 466
+   },
+   "readers": {
+    "claude-sonnet-5-5": 466
+   },
+   "rooms": 466
+  },
+  "road-to-grey-havens": {
+   "prompts": {
+    "sd-2": 205
+   },
+   "readers": {
+    "claude-sonnet-5-5": 205
+   },
+   "rooms": 205
+  },
+  "road-to-tharbad": {
+   "prompts": {
+    "sd-2": 749
+   },
+   "readers": {
+    "claude-sonnet-5-5": 749
+   },
+   "rooms": 749
+  },
+  "rohan": {
+   "prompts": {
+    "sd-2": 75
+   },
+   "readers": {
+    "claude-sonnet-5-5": 75
+   },
+   "rooms": 75
+  },
+  "shire": {
+   "prompts": {
+    "sd-2": 172
+   },
+   "readers": {
+    "claude-sonnet-5-5": 172
+   },
+   "rooms": 172
+  },
+  "southern-mirkwood": {
+   "prompts": {
+    "sd-2": 413
+   },
+   "readers": {
+    "claude-sonnet-5-5": 413
+   },
+   "rooms": 413
+  },
+  "swanfleet": {
+   "prompts": {
+    "sd-2": 20
+   },
+   "readers": {
+    "claude-sonnet-5-5": 20
+   },
+   "rooms": 20
+  },
+  "tharbad": {
+   "prompts": {
+    "sd-2": 8
+   },
+   "readers": {
+    "claude-sonnet-5-5": 8
+   },
+   "rooms": 8
+  },
+  "tower-hills": {
+   "prompts": {
+    "sd-2": 327
+   },
+   "readers": {
+    "claude-sonnet-5-5": 327
+   },
+   "rooms": 327
+  },
+  "troll-warrens": {
+   "prompts": {
+    "sd-2": 36
+   },
+   "readers": {
+    "claude-sonnet-5-5": 36
+   },
+   "rooms": 36
+  },
+  "trollshaws": {
+   "prompts": {
+    "sd-2": 305
+   },
+   "readers": {
+    "claude-sonnet-5-5": 305
+   },
+   "rooms": 305
+  },
+  "valinor": {
+   "prompts": {
+    "sd-2": 4
+   },
+   "readers": {
+    "claude-sonnet-5-5": 4
+   },
+   "rooms": 4
+  },
+  "weathertop": {
+   "prompts": {
+    "sd-2": 40
+   },
+   "readers": {
+    "claude-sonnet-5-5": 40
+   },
+   "rooms": 40
+  }
+ },
+ "map": {
+  "file": "nazgum-faine.xml",
+  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+ },
+ "prompt": "sd-2",
+ "rooms": 10376,
+ "schema": 2,
+ "stored": "2026-11-25"
+}

@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude scimitar laid flat, side view, plain background. It has a broad curved single-edged dark iron blade with a jagged toothed cutting edge. A simple bar guard and a dark leather-wrapped grip complete it. Rough hammered black iron with a grey edge.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "grey edge",
+    "dark brown leather"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No carrier is listed, so the orc culture is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "good",
+     "condition": "well-maintained",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 10.2,
+    "description": "It appears crude, but brutally effective. Its large blade has a jagged edge, giving a toothed appearance.",
+    "flags": [
+     "Non-enchantable"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "jagged-edged scimitar",
+    "keywords": [
+     "scimitar",
+     "jagged-edged",
+     "jagged",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a jagged-edged scimitar"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 220
+   },
+   "kit": "curved",
+   "look": "A broad, curved, single-edged blade of dark iron whose edge is notched into crude teeth along its length. It has a simple bar guard and a leather-wrapped grip. The surface is roughly hammered but kept sharp.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e9c3a5b96997",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its large blade has a jagged edge, giving a toothed appearance.",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a crude scimitar with a large toothed blade. The teeth set it apart from the curved kit, and the crudeness suggests orc work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jagged-edged-scimitar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jagged-edged scimitar"
+ }
+}

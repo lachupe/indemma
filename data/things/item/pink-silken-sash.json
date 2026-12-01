@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat in a loose S-curve, top view, plain background. Smooth fabric with a soft dull sheen, plain without pattern, slightly tapered ends, muted dusty pink colour.",
+   "category": "clothing",
+   "colours": [
+    "muted pink",
+    "pale rose sheen"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "pink silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "pink"
+    ],
+    "names": [
+     "a pink silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of silk tied around the waist, with the two ends left hanging at one hip. The cloth is smooth with a soft sheen and has no decoration. It is shown knotted at the belt line.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8283aeedd68c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny and smooth",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text says long, sleek, shiny silk, and the name gives the colour; it is worn in the belt slot. No weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink silken sash"
+ }
+}

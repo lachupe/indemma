@@ -1,0 +1,204 @@
+---
+status: current
+checked: 2026-12-01
+---
+# Store, machine and probes: commands and examples
+
+Setup of a clean machine: [setup.md](../setup.md). Policy: AGENTS.md "Verify".
+
+## Where a file goes
+
+The rule ([ADR 0096](../adr/0096-knowledge-repo-is-the-shareable-study-base.md); skill indemma-where-files-go): what the game, bake or
+tools read, tickets, ADRs and Indemma's own engineering docs (performance, bake, rendering) stay in Indemma; game and lore
+studies (question, method, prompts, results, finding pictures) and picture batch prompts go to sibling indemma-knowledge from
+the study's start (`tools/store_paths.py knowledge`), written so an outside reader can follow them; the store gets only
+release/runtime files. The test: a command can make it again → `storage/` (scratch: bakes, captures, logs, run dumps); it
+cost money or the user's time and cannot be remade → `keep/` (sources, picture inboxes, rejects, files over 95 MB; delete
+nothing there). Finished run output (a map-edit batch, a before/after census, manifests) is not kept: the finding goes into
+the study, the ticket or the overlay entry's origin.
+
+## store.sh
+
+**For**: the files kept out of Indemma's git (maps, bake outputs, model and texture packs) in the private repository
+`indemma-store`, cloned beside the checkout; `data/store.json` is the record in git. Subcommands live in
+`tools/store_check.py`'s header.
+
+```
+tools/store.sh check                 # records against this machine: missing, differing, extra (read-only)
+tools/store.sh pull                  # git pull the store and fetch its world branch, put every pack where it is read, then check
+tools/store.sh pull --local          # the same without fetching (a worktree's setup uses it)
+tools/store.sh push --only=world -m "Release bake 2026-10-24"   # the bake to the world branch (force-pushed), store.json's world entry
+tools/store.sh record                # only rewrite data/store.json from the store checkout's HEAD
+tools/store.sh restore [NAME]        # the sets a pull kept (storage/store-kept/), or put one back whole
+```
+
+**See** (check): a table `pack  want  have  missing  differing  extra  folder` per pack, last line `OK: every file the
+records name is here`; exit 0 only then. **Push**: `--only=PACK,..` one pack; `--take-mine` / `--keep-store` when another branch pushed a version of the pack; `--big` above 1 GB;
+`--add-map=FILE[:NAME]` keeps another map without making it current. Never forced, but the `world` branch, which holds
+one bake (each release replaces it, the replaced one kept on `world-prev` one round; a release another branch pushed
+since your record stops the push: merge main, or `--take-mine` when that release's branch was dropped). A push writes only
+the entries of the packs it sent. On a conflict it names the file and stops. After a push, commit `data/store.json` on
+your branch.
+
+**A new MMapper map** (an update of the same map with more server ids or areas; the integrator, at a landing, since it
+changes the map every bake and play reads): MMapper's `.mm2` save becomes its XML export without MMapper by
+`tools/mm2_xml.py MAP.mm2 nazgum.xml` (give the file the save's date: the store names it `<stem>-<file date>-<sha8>.xml`).
+Then, on fresh main, one commit with the bake:
+
+```
+MUME_MAP=PATH/nazgum.xml tools/store.sh push --add-map=PATH/MAP.mm2:<stem>-<date>-<sha8>.mm2   # in, current, recorded
+tools/map_rekey.py --old OLD_EXPORT --new NEW_EXPORT            # report: room keys that change, and where
+tools/map_rekey.py --old OLD_EXPORT --new NEW_EXPORT --write    # rewrite them in data/, src/, tests/, tools/
+```
+
+A room that gained a server id is keyed `mume:` now, and every `local:` key names its export's hash: without the rewrite
+those lines silently stop applying. `map_rekey.py` refuses two exports whose rooms differ (ids, names, descriptions); a
+map with moved, new or renumbered rooms needs a matching of its own. Expect the rooms that gained an area to take their
+region's look, and those that gained an id a new variety seed (both are keyed by them).
+
+After the rekey, and after any hand space laid for the new map's rooms (a new instance, a rejected rules' patch), check
+that every hand space entry still binds rooms (FIX.660: Farthing Lane's instance listed its rooms as `members`, the
+rules' word, and was ignored without a failure):
+
+```
+python3 -m unittest tests.test_hand_spaces_bound                 # offline: each names its `rooms` or a space found.json holds
+tools/place_by_hand.py check SPEC                                # with the map: any UNBOUND hand space fails it (exit 1)
+```
+
+A hand's own space lists its rooms as `rooms`; `members` belongs to a rejection only (a layer saying it elsewhere does
+not load). An UNBOUND entry names a space the rules no longer find (point it at the space that holds its rooms now, give
+it its `rooms`, or turn it down) or lists only rooms the map lacks (rekey them).
+
+**The keep/ rule** (the user, 2026-10-22, widened 2026-10-29): sources live in `keep/` beside the checkouts
+(`tools/store_paths.py keep`), never in the store, which holds only `packs/`, `maps/`, `arda/` and the world branch:
+Meshy and Tripo jobs, the picture library, the readings runs, the fine grids, rejects, shortlists, split models and
+any file over 95 MB. The tools read them from keep/ (`store_paths.store()`, `folder()`); `store.sh push` refuses
+`--all` and a source folder in `--only`; `check` notes a catalogue source missing from this machine's keep/ (it is
+per machine) and fails only on one that differs. The user syncs keep/ by hand; delete nothing there.
+
+**Traps**: a hard-linked pack file in a worktree must be replaced by writing a new file and renaming it over, never
+written through (it would change the main checkout's); `store.sh check` in the main checkout names such a file and
+`pull` mends it. A worktree whose Godot import rewrote `.import` files may push them (the packs track them for their
+uids): a push proves every digest it records from the bytes (FIX.346; the sums cache is only for `check` and `pull`) and
+stops naming the paths when a file's bytes are not the digest it computed.
+
+## The library and the release set (assets.py)
+
+**For**: which files a release holds ([ADR 0196](../adr/0196-play-and-test-checkouts-hold-only-the-release-set-a-list-in-git-a-used.md), [0197](../adr/0197-one-asset-lifecycle-command-over-the-existing-records-find-request-ins.md); where assets live:
+[asset stores](../current/asset-stores.md); the lifecycle: skill indemma-manage-assets).
+
+- Which kind of checkout: `python3 tools/release_set.py mode`. Play, tests and integrating sessions work in a release
+  checkout (the default: only the release set is on disk). A model maker or a census over everything: `tools/store.sh
+  pull --local --library` first, `--release` to turn back. Never switch the shared checkout; only your worktree.
+- Into the release: a Meshy kit through `tools/assets.py install CATALOGUE` (items with a `target` go in; `{"none": ...}`
+  stays library only); any other library file `tools/assets.py add PATH|FOLDER`. A new file must be pushed to the store
+  first (`tools/store.sh push --only=PACK`). Commit `data/release/` on the same branch as the change that uses it.
+- The gate's `tests/test_release_closure.py` (`tools/asset_census.py check`) names a used file the release set lacks:
+  `python3 tools/asset_census.py why PATH` says which code reaches it; if that use is meant, `check --add-missing`; if
+  not, fix the code. "Library files in this release checkout": `tools/store.sh pull --local`.
+- Keep for a use nothing draws yet: `tools/assets.py reserve PATH|FOLDER --for="PURPOSE (TICKET)"` (the line in
+  `data/release/` carries `# reserved:`); `unreserve`, `reserved` lists them. Standing: the troll kit for the warrens
+  reshaping, FEAT.242 (the user, 2026-11-30).
+- Retire: `tools/assets.py retire PATH|FOLDER` takes files out of the release only (they stay in the library and
+  `keep/`); it refuses a used or reserved file. Ask the user first, one list at a time; `tools/asset_census.py check`
+  notes the retire candidates (released, nothing reaches them), the user curates. Nothing is ever deleted from the
+  library by a tool.
+- What the release holds: `tools/assets.py release` (per pack against the library, MB by licence, and the closed files:
+  `redistribution_allowed: false` in `data/asset-provenance.json`, shipped only inside our packs: EmacEArt, Kevin
+  Iglesias, the Quaternius bestiary). A new pack gets its provenance row, with `redistribution_allowed`, before it is
+  pushed; a released file under no row is a gap to fix before the repository goes public.
+
+## machine.sh and machine.conf
+
+**For**: this machine's limits, in one untracked file `<git common dir>/machine.conf` (shell `KEY=value` lines). Never
+hard-code a number, `nice`, `--jobs` or `/tmp`.
+
+```
+tools/machine.sh --show              # each setting, its value and where it came from
+source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, GATE_JOBS, BAKE_WORKERS ...
+```
+
+| Key | Meaning (default) |
+|---|---|
+| `GODOT_SLOTS` | most Godots at once, for all sessions together (default 2); the environment may only lower it |
+| `GATE_JOBS` | tests a quick gate or `land --gate` runs at once (min(GODOT_SLOTS, 6)) |
+| `PYTHON_JOBS` | Python test modules at once, a process each, in `tools/py_tests.sh` (python_unittests and the gate's Python step; no slot) (6) |
+| `STAGGER` | seconds between two Godot starts, a heat guard (0; a laptop that runs hot uses 20) |
+| `NICE` | niceness of tests, probes, builds, bakes (0) |
+| `SCRATCH` | where temporary files go; `TMPDIR` is set to it (the storage folder beside the checkout, never `/tmp`) |
+| `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
+| `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
+| `GODOT_SLOT_GB` | GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this (4.5; 0 for no memory budget) |
+| `GODOT_BIN` | the Godot 4.7.2 executable (run.sh, `tools/headless_gpu_run.sh`) (under the home folder's `.local/share`) |
+| `BLENDER_BIN` | the Blender executable (the `tools/blender` scripts, skill indemma-blender) (`~/opt/blender/blender`) |
+| `SCREEN` | `ask`\|`ok`: may an agent open a window, browser or viewer on the user's screen (`ask`: ask first and wait) |
+| `CAPTURES` | `ask`\|`ok`: may an agent take off-screen pictures (xvfb, a GPU run) unasked (`ask`: only when requested) |
+| `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
+| `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here); `tools/channel.sh` reads it |
+
+**See** (`--show`): `GODOT_SLOTS   12   <path>/machine.conf`, one row per key, `default` where unset. An environment
+variable of the same name beats the file (except `GODOT_SLOTS`). **Traps**: the verifier's own settings are in
+`<git common dir>/verifier/config`.
+
+## godot_slot.sh and run.sh
+
+**For**: one limit for the machine's Godots, first come first served, with a temperature gate, load and memory checks.
+`run.sh` goes through it for scripts and imports; call it yourself only for other Godot launchers.
+
+```
+tools/godot_slot.sh --limit                                         # the limit that holds for this caller now
+tools/godot_slot.sh ./run.sh --headless --script tools/perf_probe.gd -- --load --fps=60
+tools/perf_quick.sh --room=117089             # a short fps/GPU measurement off screen (profiling.md)
+tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for every slot (a burst on all cores)
+```
+
+Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`.
+Never bypass it, and never take another session's lock.
+
+`run.sh` flags used most:
+
+| Run | Does |
+|---|---|
+| `./run.sh --headless --script tests/NAME.gd -- --map=PATH` | one test; engine args before `--`, the script's after; a `--script` run is given no map, name it (`--map=$(tools/store_paths.py map)`); the game gets `map.conf`'s |
+| `./run.sh --quiet --headless --script ...` | the engine log to a file; prints only the verdict lines and the log path (the exit is the script's) |
+| `./run.sh --headless --import` | import assets and refresh the class cache (after a merge that added assets or a `class_name`) |
+| `./run.sh` (no engine flag) | **the game, in a window on the user's screen**: ask first. Its link is the WebSocket to a separate MMapper (`-- --mmapper=ws://127.0.0.1:4243`, the default) |
+| `./run_core.sh` | the game with MMapper's core built in (`./run.sh -- --link=embedded`, other arguments passed on): connects to MUME itself, `mume.org` 4242 with TLS; `-- --mume-host=H --mume-port=P [--mume-insecure]` for another; stops with a message where `native/bin/libmumecore_godot.so` is missing ([two transports](../current/session-and-protocol.md#two-transports)) |
+| `./run.sh -- --link=embedded\|websocket` | the link's transport for this run; without it the setting `"link"` in `user://map-loader.json`, else the WebSocket |
+| `./run.sh --room-budget-gb=4` | cap the game's room buffer |
+| `./run.sh --display-driver x11 --rendering-method mobile --script ...` | with `xvfb-run -a`, an off-screen run on a chosen renderer |
+
+Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
+`INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
+
+## Probes
+
+Always headless or off screen (never the user's display), through `run.sh` so the slot helper applies. Output goes to
+`--out` or the console; keep results in `../storage/`.
+
+**frame_cost_probe**: where a frame goes at fixed rooms and the play camera; a table of wall, CPU and GPU time and
+draw calls, then the same with one class of thing off at a time. Needs a real GPU off screen:
+
+```
+tools/godot_slot.sh tools/headless_gpu_run.sh --out=$SCRATCH/fc --method=mobile --size=1920x1080 --expect=Intel \
+    --done='^FC done' -- --script res://tools/frame_cost_probe.gd -- --map=$(tools/store_paths.py map) \
+    --rooms=117089,118141 --settle=4 --measure=3 --only=base,sun_shadow_off
+```
+
+**See**: `FC project` (scale and mode) then one row per `--only` name, ending `FC done`. Options: `--census=N` heaviest
+groups, `--zoom`, `--fps`, `--render-scale=S`, `--alt-shader=...`. **Trap**: `--expect=Intel` makes it fail when the
+renderer is not the GPU you meant.
+
+**long_frames_probe**: the long frames when walking up to, round and out of the bigger places, each frame over
+`--frame-ms` named by its owners:
+
+```
+INDEMMA_ROOM_BUDGET_GB=0.5 ./run.sh --headless --script tools/long_frames_probe.gd -- \
+    --map=$(tools/store_paths.py map) --places=bree,fornost --frame-ms=50 --rounds=1
+```
+
+**See**: a table per place and phase, and the frames over the limit with their owners. `--route=a>b>c` walks given
+rooms; `--live`, `--discovery`, `--crowd=N` change the load; for the renderer's part wrap it in
+`xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
+Headless numbers say nothing about the GPU. **Trap**: a timing taken on a busy machine is not a measurement; see the
+idle rule in [tests-and-gates.md](tests-and-gates.md#timing-checks-warn).

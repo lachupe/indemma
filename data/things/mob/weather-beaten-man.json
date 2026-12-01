@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A tall lean man with a weathered lined face and short dark hair, wearing a hooded grey-green cloak over a dark green tunic and worn brown leather, leather boots, a sheathed sword at the hip. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "lean",
+   "carries": [
+    "sheathed sword"
+   ],
+   "clips": [
+    "sneak",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey-green",
+    "dark green",
+    "worn brown leather",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "Nothing states outright that he is a ranger."
+   ],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "key": "weather-beaten man",
+    "names": [
+     "A weather-beaten man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A weather-beaten man is moving around silently."
+    ]
+   },
+   "look": "A tall, lean man with a weathered, lined face, short dark hair and grey eyes. He wears a hooded cloak of grey-green over worn leather and a dark green tunic. He carries a sword at his hip and moves quietly like a woodsman.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "12c399fee056",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A weather-beaten man is moving around silently.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "A weather-beaten man who moves silently reads as a ranger of the North. The Blacksmith match is wrong for him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:weather-beaten-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "weather-beaten man"
+ }
+}

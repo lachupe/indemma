@@ -1,0 +1,209 @@
+{
+ "prompt": "pr-1",
+ "place": "the-entrance-hall-2508372",
+ "space": "space:the-entrance-hall-3",
+ "bundle_hash": "4b0dba135e4b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The keep of the castle of Minhiriath: one enters by iron doors at the top of marble steps into a marble entrance hall beside the kitchens, with a damp looted wine cellar below. An iron stair and an unseen way up lead to the Great Hall and the Hall of Heroes, joined by a hidden door; a spiral stone stair climbs to the lords' private chambers, and a hidden trapdoor leads into an attic in the rafters, which opens west to a glassless observatory and through a hidden oak panel east onto the battlements.",
+ "kind": "castle",
+ "rooms": [
+  {
+   "key": "mume:14707629",
+   "name": "The Entrance Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "main entrance to the castle of Minhiriath"
+  },
+  {
+   "key": "mume:8812838",
+   "name": "The Castle Kitchens",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This commodious room must once have been"
+  },
+  {
+   "key": "mume:14286168",
+   "name": "The Great Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "upon a great dais, stands a throne"
+  },
+  {
+   "key": "mume:6326687",
+   "name": "In the Hall of Heroes",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The long walls bear many attachments for"
+  },
+  {
+   "key": "mume:14957943",
+   "name": "Storage Room and Wine Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the unstable and rotten foundation upon"
+  },
+  {
+   "key": "mume:14898107",
+   "name": "At the Top of a Spiral Stair",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "this narrow corridor was built more for utility"
+  },
+  {
+   "key": "mume:1650603",
+   "name": "Bodyguard's Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "chamber was their place of rest"
+  },
+  {
+   "key": "mume:4839264",
+   "name": "Royal Bedrooms",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The room is small, and only one"
+  },
+  {
+   "key": "mume:2658156",
+   "name": "The Blue Vault",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "The ceiling is arched gracefully above you"
+  },
+  {
+   "key": "mume:15171373",
+   "name": "The Grey Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "room is covered with grey granite"
+  },
+  {
+   "key": "mume:4625539",
+   "name": "Secret Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "nestles in the rafters of the castle roof"
+  },
+  {
+   "key": "mume:2721265",
+   "name": "Observatory",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "This must be the uppermost level"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14707629",
+   "exit": "up",
+   "to": "mume:14286168",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:8812838",
+   "exit": "up",
+   "to": "mume:6326687",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "whilst a smaller iron stair can be seen"
+  },
+  {
+   "from": "mume:14957943",
+   "exit": "up",
+   "to": "mume:8812838",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the unstable and rotten foundation upon"
+  },
+  {
+   "from": "mume:6326687",
+   "exit": "up",
+   "to": "mume:14898107",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "massive stone stair spirals upward"
+  },
+  {
+   "from": "mume:1650603",
+   "exit": "up",
+   "to": "mume:4625539",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "return down to the corridor below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "massive stone stair spirals upward",
+   "whilst a smaller iron stair can be seen",
+   "nestles in the rafters of the castle roof",
+   "This must be the uppermost level"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14707629",
+   "exit": "west",
+   "to": "Gate to the Castle Keep",
+   "what": "two huge black iron doors at the top of marble steps"
+  },
+  {
+   "room": "mume:4625539",
+   "exit": "east",
+   "to": "On the Castle Battlements",
+   "what": "a hidden oak panel onto the battlements"
+  }
+ ],
+ "doubts": [
+  "The way up from The Entrance Hall to The Great Hall is described by neither room, so whether it is a stair straight overhead or a flight beside the hall, and on which side, is a guess; a second look in the game should check.",
+  "Storage Room and Wine Cellar is a cellar under the kitchens, written under_rock and built; the drawing should keep it under the castle, below The Castle Kitchens.",
+  "The Observatory has glassless windows and a cold wind blowing through yet is NO_SUNDEATH; it is kept indoors under the roof, and the drawing should show open window holes rather than open sky.",
+  "The Observatory sees a forest surrounding the castle while On the Castle Battlements sees only grassy rolling plains to the south; check which landscape the drawing should give the castle's surroundings.",
+  "Secret Chamber says it returns down to 'the corridor below', but the room below by its trapdoor is Bodyguard's Chamber, not the corridor At the Top of a Spiral Stair; check whether the trapdoor sits in the chamber or the corridor.",
+  "Secret Chamber (level 3, in the rafters) opens level onto battlements 'Thirty feet above the plains', while the entrance is only a flight of steps up; the storey heights of the keep against the battlements are left open and the drawing should make the attic meet the battlements."
+ ]
+}

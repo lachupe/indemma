@@ -1,0 +1,218 @@
+{
+ "prompt": "pr-1",
+ "place": "alley-13448803",
+ "space": "space:alley",
+ "bundle_hash": "e7230c9ad05e",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "The ruins of a small village under the pines and the old lime-kiln on the mountainside above it. The walker comes in past a fallen wall and a crumbled gate, follows a dark path and an alley between overgrown lots to a sunken stone hut, and from the sunken cobbles climbs a hidden trail north up the mountain, through a ledge so shut in it reads as a tall tunnel, to a squat stone kiln twenty feet high whose top, reached by a path round its side, looks down on the whole village.",
+ "kind": "ruined village",
+ "rooms": [
+  {
+   "key": "mume:2641061",
+   "name": "Overgrown Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A quiet little cleared space leads"
+  },
+  {
+   "key": "mume:2117991",
+   "name": "Crumbling Gate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "it has long since deteriorated into rubble"
+  },
+  {
+   "key": "mume:15746800",
+   "name": "Dark Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A narrow path runs along the forest floor"
+  },
+  {
+   "key": "mume:8025616",
+   "name": "Broken-down Guardshack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof is fairly solid"
+  },
+  {
+   "key": "mume:14421274",
+   "name": "Dark Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The path continues through the remains"
+  },
+  {
+   "key": "mume:8990445",
+   "name": "Sunken Cobbles",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A cobblestone road is set in"
+  },
+  {
+   "key": "mume:10465434",
+   "name": "The Foot of the Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You stand on a rocky, shallow hill"
+  },
+  {
+   "key": "mume:13074875",
+   "name": "Alley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This bumpy alley runs between two"
+  },
+  {
+   "key": "mume:2305873",
+   "name": "A Trail up the Mountainside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This trail leads up and around the mountain"
+  },
+  {
+   "key": "mume:10432309",
+   "name": "Alley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You stand in an open alley"
+  },
+  {
+   "key": "mume:1218443",
+   "name": "Old Ledge",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "You can just barely see the sky above"
+  },
+  {
+   "key": "mume:6412917",
+   "name": "Before the Sunken Stonehut",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "One stands in front of a smallish"
+  },
+  {
+   "key": "mume:13398043",
+   "name": "Base of the Lime-Kiln",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "leans against the mountainside"
+  },
+  {
+   "key": "mume:11996910",
+   "name": "In the Kiln",
+   "setting": "pit",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The wind whistles over the top"
+  },
+  {
+   "key": "mume:2302529",
+   "name": "Rocky Hillock",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Piles of earth and stone embrace the kiln"
+  },
+  {
+   "key": "mume:13125385",
+   "name": "Top of Kiln",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "You stand on top of the tower-like structure"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2305873",
+   "exit": "up",
+   "to": "mume:1218443",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "heading in a northerly direction"
+  },
+  {
+   "from": "mume:13398043",
+   "exit": "up",
+   "to": "mume:2302529",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A path leads up around the side"
+  },
+  {
+   "from": "mume:11996910",
+   "exit": "up",
+   "to": "mume:13125385",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Underfoot is the open top of"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "north",
+  "evidence": [
+   "heading in a northerly direction",
+   "A path leads up around the side",
+   "Underfoot is the open top of",
+   "Directly below you see the layout"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2641061",
+   "exit": "west",
+   "to": "Pine Forest",
+   "what": "the cleared space among the pines where the ruins begin"
+  }
+ ],
+ "doubts": [
+  "The inside of the kiln is flagged as a building and the client draws it roofed; the text says it is open above ('the open top of the kiln, some eight feet across, and ten deep', 'the wind whistles over the top'): read as a `pit`, built. A stated open sky would have the rules find the place anew: a look first.",
+  "The trail up to the Old Ledge has its side in the text ('heading in a northerly direction'); the path up round the kiln has none, and only MMapper's sheet puts the Rocky Hillock east of the kiln's base.",
+  "The kiln's inside lies UNDER its top (`over`, ten feet), and beside its base behind an iron door; the top is also reached level from the Rocky Hillock. So the hillock, the top and the base cannot all be drawn a whole storey apart: the hillock and the top are one level, about twenty feet above the base.",
+  "The Foot of the Hill sees the kiln 'high above'; one storey is read for the trail up to the ledge, it may be more. The Old Ledge is read as a `ravine` ('a long, tall tunnel', the sky barely seen); no sun flag is set on it.",
+  "Sunken Cobbles says 'off to the west a narrow, crumbly path ascends steeply up the mountain', but the room has no west exit: the trail is reached north and then west, from the Foot of the Hill.",
+  "The village part is level ground and the mountain part a climbing path: the place is of two kinds, and only three rooms have a sun flag."
+ ]
+}

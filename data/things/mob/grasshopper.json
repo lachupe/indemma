@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "Small grasshopper, grass green shell, long jointed hind legs, wings folded along the back, short antennae, side view, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "fly"
+   ],
+   "colours": [
+    "grass green",
+    "pale olive",
+    "straw yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.03,
+   "input": {
+    "key": "grasshopper",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see a small grasshopper with a bright green shell. The wings are folded back now, but you are sure it could spread\nthem and fly away.",
+     "kind": "flying insect",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "a grasshopper"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "insect",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A small grasshopper with a green shell, long hind legs for leaping and wings folded back along its body.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1d005b53566a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small grasshopper with a bright green shell",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette placeholder, and the description gives a green-shelled grasshopper with folded wings."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grasshopper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grasshopper"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "prompt": "pr-1",
+ "place": "a-wooden-cabin-11673690",
+ "space": "space:a-wooden-cabin",
+ "bundle_hash": "43c40c72d179",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A large wooden cabin half-hidden in the trees north of the forest path between Little Delving and Hobbiton, stocked with camping supplies. A door east leads into the lessons room where Valindur the Ranger teaches woodcraft among pots of herbs and shelves of books.",
+ "kind": "cabin",
+ "rooms": [
+  {
+   "key": "mume:16655318",
+   "name": "A Wooden Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "entered a large wooden cabin"
+  },
+  {
+   "key": "mume:1646662",
+   "name": "Lessons Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "several bookshelves hold tomes"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A door leads eastward into another room."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16655318",
+   "exit": "south",
+   "to": "Path Surrounded by Trees",
+   "what": "the cabin's way out south onto the forest path"
+  }
+ ],
+ "doubts": [
+  "The lessons room never names its walls; it is drawn as timber like the cabin it opens from, which a second look should keep consistent.",
+  "The cabin's south exit has no door flag although the path sees a building half-hidden in trees; the drawing should still give it a doorway on its south wall."
+ ]
+}

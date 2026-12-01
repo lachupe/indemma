@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall male elf captain standing, full body, neutral A-pose, plain background. Long fair hair, grave face, grey cloak over a fine steel mail shirt, dark green tunic, brown leather belt and boots, long straight sword at the hip, bow on the back. Low-poly, sober muted colours.",
+   "build": "lean",
+   "carries": [
+    "long sword",
+    "longbow"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_bow"
+   ],
+   "colours": [
+    "silver grey",
+    "dark green",
+    "worn steel",
+    "soft brown leather"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "He has no description, so his gear is guessed from his rank."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "maheel the elven captain",
+    "names": [
+     "Maheel the elven Captain"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Maheel the elven Captain is here, observing those he is responsible for."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "The elf body, as a tall Galadhrim captain with long fair hair and a grave face. He wears a grey cloak over a fine mail shirt and a green tunic, with a long sword at his belt and a bow on his back. His bearing is steady and watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "66df344fe950",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "observing those he is responsible for",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The plain elf body fits. A captain of the wood's wardens needs grey and green clothing, mail and weapons."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:maheel-the-elven-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "maheel the elven captain"
+ }
+}

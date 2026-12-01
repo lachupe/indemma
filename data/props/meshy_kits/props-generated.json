@@ -1,0 +1,377 @@
+{
+	"_comment": "Props generated with Meshy from our own pictures for the first props the lists ask for (docs/model-fit-audit.md 0.8 item 6 and 3.1: the park bench and the baler's hay bale \"from another world\", P4 table, P6 bed, P12 hay, P19 bench, P20 notice board, P22 statue, P31 cage; docs/meshy-generation-list.md entry 2, roots): the user, 2026-10-08, \"a list of the very first props needed ... generate and integrate\". Each: a picture (nano-banana, 3 credits; data/images/library.json things/props/<name>), image-to-3D meshy-t2 (15), no remesh; split whole and finished by install.py. Added the same day: a wall torch (P16) and two huts of docs/meshy-generation-list.md entry 3 (the round Dunlending hut and the orcish lean-to: the `hut` kind's `round` and `lean_to` looks, by hand in rules.json).",
+	"kit": "props-generated",
+	"culture": "general, of Men; the statue a king of Arnor",
+	"dest": "assets/props/meshy-generated",
+	"piece_prefix": "made_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-props-generated-2026-10-08",
+		"name": "Meshy AI: a plank bench, a settle, a haystack, sheaves, a wooden cage, a trestle table, a box bed, a notice board, a statue of a king, tangled roots, a wall torch, a round hide hut, a lean-to of hides; statues of a dwarf lord, an elf, a stone troll, a hooded figure and a bear, each also broken and fallen",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-08",
+		"notes": [
+			"324 credits: eighteen pictures at 3, eighteen image-to-3D at 15; jobs storage/meshy/props/<name>. Every picture was right the first time. The broken and fallen statues are cut from the whole models in Blender (tools/blender/statue_states.py), no credits.",
+			"plank-bench: \"The object: a plain rustic bench of Men: one thick long oak plank as the seat, 1.6 m long, on two broad solid slab ends of the same wood, each with a shallow notch cut in its foot, a stout stretcher bar between them under the seat. No back, no arm rests, no slats, no iron. Weathered grey-brown wood, worn smooth on top.\"",
+			"settle: \"The object: a high-backed wooden settle of an inn of Men: a bench seat 1.6 m long with a tall solid plank back 1.4 m high and solid plank sides that rise as arm rests, standing on a closed plank base down to the floor. Thick boards, dark weathered oak, plain, no cushions, no carving, no slats, nothing see-through.\"",
+			"haystack: \"The object: a rounded haystack of loose dull straw-gold hay, 1.8 m wide and 2 m high, shaped like a fat beehive with a rounded top, built round one thick wooden pole whose end sticks out of the top, a few short thick sticks laid against its side to hold the hay down. One solid chunky mass, no loose thin straws sticking out, no pitchfork, no cart.\"",
+			"sheaves: \"The object: three thick bound sheaves of grain leaning against each other into one small stook, 1 m high: each sheaf a fat solid bundle tied round its middle with a twisted straw band, splayed a little at the foot and at the heads. Dull straw-gold. Chunky solid forms, no thin single stalks sticking out.\"",
+			"wooden-cage: \"The object: a crude prisoner's cage, a cube 1.5 m wide, deep and high: a solid plank floor and a solid plank roof joined by thick square upright wooden bars as thick as a man's arm, five on each side, the corners heavier posts, the whole bound at top and bottom with flat bands of dull dark iron, a barred door in the front face with a heavy iron padlock. Empty inside. Dark weathered wood. The bars thick and few.\"",
+			"trestle-table: \"The object: a plain trestle table of Men: a top of three thick oak boards 1.6 m long and 0.8 m wide, worn, on two heavy A-shaped trestles of squared timber joined by one stretcher beam. Nothing on the table. Weathered brown oak, thick chunky parts, no cloth, no carving.\"",
+			"box-bed: \"The object: a simple bed of Men: a low wooden box frame 2 m long and 1 m wide of thick planks with a taller plain headboard and a low footboard, filled with a thick straw mattress covered by one rough grey wool blanket folded back at the head, and one plain undyed pillow. Chunky, solid, no posts, no canopy, no carving.\"",
+			"notice-board: \"The object: a village notice board: a broad board of weathered planks 1.2 m wide and 0.8 m high in a plain thick frame, with a small sloping plank roof over it, carried on two thick square posts so the whole stands 1.8 m high, three or four blank scraps of pale parchment nailed to the board. No writing, no letters, no symbols on anything. Weathered grey-brown wood.\"",
+			"statue-arnor: \"The object: an old weathered stone statue of a king of Men of ancient Arnor standing on a low square plinth, 2.6 m high in all: a tall robed and cloaked bearded figure in a simple winged helm, both hands resting on the pommel of a great sword set point down before his feet. Carved from one block of pale grey stone, simple and blocky, the face worn almost smooth, corners chipped, a little lichen. Arms close to the body, nothing thin, nothing sticking out. No inscription.\"",
+			"roots: \"The object: a cluster of thick gnarled tree roots breaking out of the ground and diving back in, 2 m across and 0.5 m high: four big knotted loops as thick as a man's leg and two shorter stubs, on one low flat pad of dark soil that joins them. Dark brown cracked bark. Thick and chunky, no thin rootlets, no tree, no trunk, no leaves.\"",
+			"torch-sconce: \"The object: a wall torch: a short thick wooden torch with a head of dark pitch-soaked rag, unlit, no flame, standing tilted outward in a heavy black iron wall bracket: a flat square back plate with two big rivets, one thick curved arm and a wide iron ring cup that holds the torch. 0.6 m tall in all. Thick chunky iron, nothing thin, no chain, no wall behind it.\"",
+			"hut-round: \"The object: a squat round windowless hut of the wild hill-men of Dunland, 3 m across and 2.6 m high: a low round wall of wattle daubed with mud-brown clay, under a low cone roof of dark stitched hides laid over thick poles whose ends poke out at the top round a small smoke hole, one low dark doorway with a thick timber lintel in front facing the viewer. Mud brown, dark hide brown, weathered grey wood. Crude, heavy, solid. No windows, no chimney, no fence, no ground.\"",
+			"hut-lean-to: \"The object: a crude lean-to shelter of orcs, 3 m wide, 2.2 m high and 2.4 m deep: a sloping roof of dark ragged hides and bundled branches laid over five thick rough poles that lean on a crossbeam carried by two forked posts in front, the back end resting low on a short row of thick sharpened stakes, the front open and dark under the roof, facing the viewer. Dark hide brown and grey weathered wood. Crude, heavy, solid. No skulls, no banners, no fire, no ground.\"",
+			"statue-dwarf: \"The object: a statue of a dwarf lord of Durin's folk, 2.4 m high in all: broad, stout and short-legged, a long braided beard down to his belt, a plain round helm, a mail coat to the knees, both hands resting on the head of a great axe set head down before his feet, on a square plinth cut with one band of angular knotwork. Smooth grey granite. An old weathered stone statue standing on a low square plinth, carved from one block, simple and blocky, the face worn, corners chipped, a little grey-green lichen. Arms and everything else close to the body: one solid chunky mass, nothing thin, nothing sticking out, no gaps between limbs. Seen from the front three-quarter and slightly from above, the whole statue from plinth to head. No inscription, no letters.\"",
+			"statue-elf: \"The object: a statue of a tall slender elf of old, 2.6 m high in all: long straight hair, a plain circlet, a long robe falling in a few broad folds to the feet, the hands folded together on the breast holding a single leaf, the head a little bowed, on a round plinth with a shallow leaf pattern. Pale white-grey marble. Serene. An old weathered stone statue standing on a low square plinth, carved from one block, simple and blocky, the face worn, corners chipped, a little grey-green lichen. Arms and everything else close to the body: one solid chunky mass, nothing thin, nothing sticking out, no gaps between limbs. Seen from the front three-quarter and slightly from above, the whole statue from plinth to head. No inscription, no letters.\"",
+			"statue-troll: \"The object: a troll turned to stone by the sun, 3 m high: a huge hulking brute with a small flat head sunk between massive shoulders, a heavy jaw, long thick arms hanging with the fists nearly at its knees, short bowed legs and big flat feet, crouched a little as if caught in a step, standing straight on the ground with no plinth, the whole body one mass of rough grey weathered rock with cracks, lichen and a little moss on the shoulders, like a boulder shaped as a troll. Thick everywhere, nothing thin. Seen from the front three-quarter and slightly from above, whole. No club, no clothes, no eyes glowing.\"",
+			"statue-figure: \"The object: a very old statue of a hooded robed figure whose features have worn away, 2.4 m high in all: a simple standing shape in a long cloak with a deep hood, the arms folded inside the sleeves, no face to be seen, no weapon, no crown, on a plain square plinth. Grey weathered stone, pitted and stained. Of no people in particular. An old weathered stone statue standing on a low square plinth, carved from one block, simple and blocky, the face worn, corners chipped, a little grey-green lichen. Arms and everything else close to the body: one solid chunky mass, nothing thin, nothing sticking out, no gaps between limbs. Seen from the front three-quarter and slightly from above, the whole statue from plinth to head. No inscription, no letters.\"",
+			"statue-bear: \"The object: a statue of a great bear standing upright on its hind legs, 2.4 m high in all: a heavy rounded body, short thick forelegs held close before the chest, a broad head with small round ears looking ahead, the fur only hinted with a few broad chisel cuts, on a low round plinth. Grey-brown weathered stone. An old weathered stone statue standing on a low square plinth, carved from one block, simple and blocky, the face worn, corners chipped, a little grey-green lichen. Arms and everything else close to the body: one solid chunky mass, nothing thin, nothing sticking out, no gaps between limbs. Seen from the front three-quarter and slightly from above, the whole statue from plinth to head. No inscription, no letters.\""
+		]
+	},
+	"items": {
+		"1": {
+			"name": "Bench_Plank",
+			"piece": "bench_plank",
+			"what": "plain bench: one thick oak plank on two slab ends with a stretcher, 1.6 long",
+			"source_file": {"path": "props/plank-bench/model.glb", "name": "model.glb", "md5": "03adecaf51ad66031a2d415b926b8bf8", "time": "2026-10-08T12:17:31Z", "bytes": 1337016},
+			"tris": 3000
+		},
+		"2": {
+			"name": "Settle_High_Backed",
+			"piece": "settle",
+			"what": "high-backed wooden settle with plank sides; its back is the file's +Z face",
+			"source_file": {"path": "props/settle/model.glb", "name": "model.glb", "md5": "ecc7a8bc1b750993b0b5c365f944d1c5", "time": "2026-10-08T12:18:51Z", "bytes": 1506288},
+			"tris": 3000
+		},
+		"3": {
+			"name": "Haystack_Pole",
+			"piece": "haystack",
+			"what": "rounded haystack built round a pole, three sticks laid against it",
+			"source_file": {"path": "props/haystack/model.glb", "name": "model.glb", "md5": "7ce64424107c48fea8a2ea26ba1979ac", "time": "2026-10-08T12:20:26Z", "bytes": 1391120},
+			"tris": 3000
+		},
+		"4": {
+			"name": "Sheaves_Stook",
+			"piece": "sheaves",
+			"what": "three bound sheaves leaning together into a stook",
+			"source_file": {"path": "props/sheaves/model.glb", "name": "model.glb", "md5": "729c4997e3ec7919d6fd1436dba3083f", "time": "2026-10-08T12:21:45Z", "bytes": 1942284},
+			"tris": 3000
+		},
+		"5": {
+			"name": "Cage_Wooden_Bars",
+			"piece": "cage_wooden",
+			"what": "cage of thick wooden bars between a plank floor and roof, bound with iron, a padlock",
+			"source_file": {"path": "props/wooden-cage/model.glb", "name": "model.glb", "md5": "bb61b3554fa1e1c9b1ebce58e64fd7a9", "time": "2026-10-08T12:23:05Z", "bytes": 1582384},
+			"tris": 3000
+		},
+		"6": {
+			"name": "Table_Trestle",
+			"piece": "table_trestle",
+			"what": "plain trestle table: three boards on two A-shaped trestles, long along Z",
+			"source_file": {"path": "props/trestle-table/model.glb", "name": "model.glb", "md5": "2639acd01f3b43dfccfddfa5b6e5c2de", "time": "2026-10-08T12:24:40Z", "bytes": 1103792},
+			"tris": 3000
+		},
+		"7": {
+			"name": "Bed_Box",
+			"piece": "bed_box",
+			"what": "wooden box bed with a straw mattress, a grey blanket and a pillow; long along Z, its headboard at +Z",
+			"source_file": {"path": "props/box-bed/model.glb", "name": "model.glb", "md5": "190ce481e6ae1ba0d075462b280c9343", "time": "2026-10-08T12:26:16Z", "bytes": 2075276},
+			"tris": 3000
+		},
+		"8": {
+			"name": "Notice_Board",
+			"piece": "notice_board",
+			"what": "notice board on two posts under a small plank roof, blank parchments nailed to it; its face is +Z",
+			"source_file": {"path": "props/notice-board/model.glb", "name": "model.glb", "md5": "5e3bbdcc3b89ec15d79f67b85d49264b", "time": "2026-10-08T12:27:51Z", "bytes": 2065056},
+			"tris": 3000
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_King_Arnor",
+			"piece": "statue_king",
+			"what": "weathered stone statue of a king of Arnor on a low plinth, hands on a great sword, lichen-stained",
+			"source_file": {"path": "props/statue-arnor/model.glb", "name": "model.glb", "md5": "560e46336fec0b499dbd3c7fbca73238", "time": "2026-10-08T12:29:10Z", "bytes": 2947568},
+			"tris": 3000
+		},
+		"10": {
+			"name": "Roots_Tangled",
+			"piece": "roots_tangled",
+			"what": "thick gnarled roots looping out of a pad of dark soil",
+			"source_file": {"path": "props/roots/model.glb", "name": "model.glb", "md5": "0480694a8c3027d957348348899fb579", "time": "2026-10-08T12:30:45Z", "bytes": 1683864},
+			"tris": 3000
+		},
+		"11": {
+			"name": "Torch_Sconce_Iron",
+			"piece": "torch_sconce",
+			"what": "wall torch: a short thick torch with a pitch-rag head in a heavy iron bracket on a riveted back plate (the plate at -Z); unlit, the game burns it",
+			"source_file": {"path": "props/torch-sconce/model.glb", "name": "model.glb", "md5": "80f3499eea628d6529a950fe58fd1e63", "time": "2026-10-08T12:44:24Z", "bytes": 1819864},
+			"tris": 3000,
+			"hangs": true,
+			"fire": {
+				"kind": "torch",
+				"width": 0.75,
+				"height": 1.3,
+				"at": 0.98
+			}
+		},
+		"12": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Hut_Round_Hide",
+			"piece": "hut_round",
+			"what": "squat round windowless hut of wattle and mud under a cone of hides on poles with a smoke hole; its low door at +Z (Dunlending)",
+			"source_file": {"path": "props/hut-round/model.glb", "name": "model.glb", "md5": "6f9c2e36a8728a8ba687f0ef64a1750d", "time": "2026-10-08T12:46:00Z", "bytes": 1962212},
+			"tris": 3000
+		},
+		"13": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Hut_Lean_To_Hides",
+			"piece": "hut_lean_to",
+			"what": "crude lean-to of rough poles under ragged hides, open at +Z, its back low on stakes (orcish)",
+			"source_file": {"path": "props/hut-lean-to/model.glb", "name": "model.glb", "md5": "03e335ce1109216e18acc2f59cc1282e", "time": "2026-10-08T12:48:06Z", "bytes": 1779828},
+			"tris": 3000
+		},
+		"14": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Dwarf_Lord",
+			"piece": "statue_dwarf",
+			"what": "statue of a dwarf lord: stout, braided beard, round helm, mail coat, hands on a great axe, a plinth with angular knotwork; grey granite",
+			"source_file": {"path": "props/statue-dwarf/model.glb", "name": "model.glb", "md5": "a0fcf714dcf0036866e82466beccfe1e", "time": "2026-10-08T13:57:40Z", "bytes": 2719576},
+			"tris": 4000
+		},
+		"15": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Elf_Robed",
+			"piece": "statue_elf",
+			"what": "statue of a tall slender elf in a long robe, hands folded on the breast, head bowed, pale marble",
+			"source_file": {"path": "props/statue-elf/model.glb", "name": "model.glb", "md5": "958d5684a6cae1157b93dca7bf786889", "time": "2026-10-08T13:58:28Z", "bytes": 2358600},
+			"tris": 4000
+		},
+		"16": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Stone_Troll",
+			"piece": "statue_troll",
+			"what": "a troll turned to stone: a hulking brute of rough grey rock with moss on its shoulders, no plinth",
+			"source_file": {"path": "props/statue-troll/model.glb", "name": "model.glb", "md5": "b780cb0e85115993f43ab9787448f9b6", "time": "2026-10-08T13:59:33Z", "bytes": 2264660},
+			"tris": 4000
+		},
+		"17": {
+			"name": "Statue_Hooded_Figure",
+			"piece": "statue_figure",
+			"what": "very old statue of a hooded robed figure, its features worn away, on a plain plinth: of no people in particular",
+			"source_file": {"path": "props/statue-figure/model.glb", "name": "model.glb", "md5": "d976ec2d92138fbc7652da48c2a39e04", "time": "2026-10-08T14:00:21Z", "bytes": 2102120},
+			"tris": 4000
+		},
+		"18": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Bear_Upright",
+			"piece": "statue_bear",
+			"what": "statue of a great bear standing upright on a low plinth",
+			"source_file": {"path": "props/statue-bear/model.glb", "name": "model.glb", "md5": "bc9af7589724b690a1d80d89ac3f859a", "time": "2026-10-08T14:01:25Z", "bytes": 1763192},
+			"tris": 4000
+		},
+		"19": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_King_Arnor_Broken",
+			"piece": "statue_king_broken",
+			"what": "the king of Arnor, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-king-states/broken.glb", "name": "broken.glb", "md5": "f4fd781bef11f700e247c7d483e05392", "time": "2026-10-08T14:01:38Z", "bytes": 2944376},
+			"tris": 5000
+		},
+		"20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_King_Arnor_Fallen",
+			"piece": "statue_king_fallen",
+			"what": "the king of Arnor, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-king-states/fallen.glb", "name": "fallen.glb", "md5": "d7d02edf91ead4880a14d95bd4dea297", "time": "2026-10-08T14:01:38Z", "bytes": 2939552},
+			"tris": 5000
+		},
+		"21": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Dwarf_Lord_Broken",
+			"piece": "statue_dwarf_broken",
+			"what": "statue of a dwarf lord, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-dwarf-states/broken.glb", "name": "broken.glb", "md5": "a4d9e9b1ddf68a8e21f947d1f2b71cb1", "time": "2026-10-08T14:01:42Z", "bytes": 2725072},
+			"tris": 5000
+		},
+		"22": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Dwarf_Lord_Fallen",
+			"piece": "statue_dwarf_fallen",
+			"what": "statue of a dwarf lord, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-dwarf-states/fallen.glb", "name": "fallen.glb", "md5": "817a956a9a28d4ea6ca9e7ccd27492b8", "time": "2026-10-08T14:01:42Z", "bytes": 2710448},
+			"tris": 5000
+		},
+		"23": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Elf_Robed_Broken",
+			"piece": "statue_elf_broken",
+			"what": "statue of a tall slender elf in a long robe, hands folded on the breast, head bowed, pale marble, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-elf-states/broken.glb", "name": "broken.glb", "md5": "169cb86a98baac97b4d8b3ffe1a8fb16", "time": "2026-10-08T14:01:46Z", "bytes": 2353944},
+			"tris": 5000
+		},
+		"24": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Elf_Robed_Fallen",
+			"piece": "statue_elf_fallen",
+			"what": "statue of a tall slender elf in a long robe, hands folded on the breast, head bowed, pale marble, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-elf-states/fallen.glb", "name": "fallen.glb", "md5": "ed33b676b578d737516c16948e1e01b8", "time": "2026-10-08T14:01:46Z", "bytes": 2348064},
+			"tris": 5000
+		},
+		"25": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Stone_Troll_Broken",
+			"piece": "statue_troll_broken",
+			"what": "a troll turned to stone, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-troll-states/broken.glb", "name": "broken.glb", "md5": "bfff29bcd3cd9215b89e2ee9ad010b3e", "time": "2026-10-08T14:01:50Z", "bytes": 2261296},
+			"tris": 5000
+		},
+		"26": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Stone_Troll_Fallen",
+			"piece": "statue_troll_fallen",
+			"what": "a troll turned to stone, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-troll-states/fallen.glb", "name": "fallen.glb", "md5": "5d5573ff71467993499fb7045d34e138", "time": "2026-10-08T14:01:50Z", "bytes": 2258052},
+			"tris": 5000
+		},
+		"27": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Hooded_Figure_Broken",
+			"piece": "statue_figure_broken",
+			"what": "very old statue of a hooded robed figure, its features worn away, on a plain plinth, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-figure-states/broken.glb", "name": "broken.glb", "md5": "63875d25bd07074309ed548ff30d96bc", "time": "2026-10-08T14:01:54Z", "bytes": 2094020},
+			"tris": 5000
+		},
+		"28": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Hooded_Figure_Fallen",
+			"piece": "statue_figure_fallen",
+			"what": "very old statue of a hooded robed figure, its features worn away, on a plain plinth, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-figure-states/fallen.glb", "name": "fallen.glb", "md5": "80b6ea530e7bcc0598a58ad4f2cb4637", "time": "2026-10-08T14:01:54Z", "bytes": 2092404},
+			"tris": 5000
+		},
+		"29": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Bear_Upright_Broken",
+			"piece": "statue_bear_broken",
+			"what": "statue of a great bear standing upright on a low plinth, BROKEN: cut level through the shoulders, what was above lying on the ground beside it (tools/blender/statue_states.py, from the whole model; no credits)",
+			"source_file": {"path": "props/statue-bear-states/broken.glb", "name": "broken.glb", "md5": "ca184b22132e529d63d3c10c9098d1ef", "time": "2026-10-08T14:01:58Z", "bytes": 1754412},
+			"tris": 5000
+		},
+		"30": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Statue_Bear_Upright_Fallen",
+			"piece": "statue_bear_fallen",
+			"what": "statue of a great bear standing upright on a low plinth, FALLEN: snapped below the middle, the stump standing, the upper part lying on the ground before it (tools/blender/statue_states.py; no credits)",
+			"source_file": {"path": "props/statue-bear-states/fallen.glb", "name": "fallen.glb", "md5": "090ad94ae4584e4850625361a2a32f75", "time": "2026-10-08T14:01:58Z", "bytes": 1759316},
+			"tris": 5000
+		}
+	},
+	"assign": {
+		"bench": {
+			"pieces": [
+				{
+					"items": [
+						1,
+						2
+					],
+					"width": 1.6,
+					"tallest": 1.45,
+					"yaw": 3.1416
+				}
+			],
+			"why": "the plank bench or the high-backed settle, 1.6 long against the wall, in place of the graveyard kit's slatted park bench (docs/model-fit-audit.md: \"does not fit at all\"); turned so the settle's back is to the wall"
+		},
+		"hay": {
+			"pieces": [
+				{
+					"items": [
+						3
+					],
+					"height": 1.9,
+					"tint": "f3d98f"
+				},
+				{
+					"items": [
+						4
+					],
+					"height": 0.95,
+					"dx": 1.05,
+					"dz": 0.25,
+					"tint": "f3d98f"
+				}
+			],
+			"why": "a haystack round its pole with a stook of sheaves beside it, in place of the baler's bale (docs/model-fit-audit.md 1.2 row 19: a baler's bale); dyed straw-gold (`tint`, multiplied in the room's palette, which alone drew the hay grey-beige: the palette takes most of a texture's colour away, a dye survives it, as a guild's banner's does)"
+		},
+		"cage": {
+			"pieces": [
+				{
+					"items": [
+						5
+					],
+					"height": 1.6
+				}
+			],
+			"why": "a cage of thick wooden bars in place of four lengths of the graveyard kit's park railings"
+		},
+		"table": {
+			"pieces": [
+				{
+					"items": [
+						6
+					],
+					"height": 0.85
+				}
+			],
+			"why": "a trestle table in place of the dungeon kit's toy table (the counter keeps that piece, stretched)"
+		},
+		"bed": {
+			"pieces": [
+				{
+					"items": [
+						7
+					],
+					"width": 2.0,
+					"yaw": 3.1416
+				}
+			],
+			"why": "a wooden box bed with a straw mattress in place of the built boxes, 2.0 long, its head to the wall as the built bed's was"
+		},
+		"notice": {
+			"pieces": [
+				{
+					"items": [
+						8
+					],
+					"height": 1.8
+				}
+			],
+			"why": "a notice board on two posts in place of the built sign"
+		},
+		"statue": {
+			"pieces": [
+				{
+					"items": [
+						17
+					],
+					"height": 2.4
+				}
+			],
+			"why": "the plain weathered hooded figure as the statue of no people in particular; who a statue shows and its state go by the kind's `facets` and `appearances` (by hand in rules.json: the user's rule of 2026-10-08)"
+		},
+		"roots": {
+			"pieces": [
+				{
+					"items": [
+						10
+					],
+					"width": 2.0
+				}
+			],
+			"why": "gnarled roots in place of the built half-rings (docs/meshy-generation-list.md entry 2)"
+		},
+		"torch": {
+			"pieces": [
+				{
+					"items": [
+						11
+					],
+					"hang": 2.6,
+					"height": 0.7
+				}
+			],
+			"why": "a torch in an iron wall bracket in place of the built stick and plate, its top 2.6 up the wall so that its foot is over head height (1.9), burning (its own `fire`); the brazier look is as it was"
+		}
+	}
+}

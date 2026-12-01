@@ -1,0 +1,95 @@
+---
+id: "MAPEDIT.996"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4b03ff8c22d8b7d6350562abf97f33c4"
+requested_at: "2026-11-18T22:16:36Z"
+stage: "shots"
+branch: "mapedit/pack-1119"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
+---
+
+# MAPEDIT.996 — add this instance to the southern instance. or the other way around - doesn't matter
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "116618",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "116618"
+  },
+  "created_at": "2026-11-18T22:16:36Z",
+  "description": "add this instance to the southern instance. or the other way around - doesn't matter",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "4b03ff8c22d8b7d6350562abf97f33c4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          513,
+          -144
+        ],
+        "frame": "space:narrow-passage",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:narrow-passage",
+        "position": [
+          513,
+          -144,
+          -1
+        ]
+      },
+      "key": "mume:5467372",
+      "map_id": "116618",
+      "mmapper_cell": [
+        513,
+        -145,
+        0
+      ],
+      "name": "Massive Pile of Rubble"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-18T22:16:41.393Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Read: one instance either way; the 22 rooms of the Narrow Passage mine (space:narrow-passage, entered west from Under a Stone Bridge 115326) are added to space:dol-guldur (the southern instance Massive Pile of Rubble 116618 reaches through the rubble at 116244) and narrow-passage is turned down; Dol Guldur's main way stays north from Naked Hillside 116022, the mine's way from 115326 is a second way in. The mine keeps its own MMapper offsets in Dol Guldur's frame, some 30 cells north of the grotto (no room there), so the rubble way still does not meet. Spec mapedit_1119_dol_guldur.json. Undo: drop the dol-guldur and narrow-passage lines. Visual acceptance: pending.
+
+## Acceptance 2026-11-20: broken
+
+The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
+
+> May be they are one instance, but connection S is still miles apart. Place rooms next to each other
+
+Capture rooms: 116618

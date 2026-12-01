@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small folded crisp biscuit, a thin round wafer folded in half and bent into a curled crescent, hollow inside, plain pale tan baked surface with slightly darker golden brown edges, single object, side view, plain light background",
+   "category": "other",
+   "colours": [
+    "pale tan",
+    "light golden brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "A fortune cookie does not belong to Middle-earth, so it is modelled as a plain folded biscuit with no paper slip showing."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Maybe you can eat that?",
+    "identify": "food",
+    "key": "fortune-cookie",
+    "keywords": [
+     "cookie",
+     "fortune",
+     "fortune-cookie"
+    ],
+    "names": [
+     "a fortune-cookie"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small crisp biscuit folded in half and bent into a curled crescent, hollow inside. Plain baked surface with no decoration, slightly uneven at the edges.",
+   "material": [
+    "baked dough"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "335b792fb849",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fortune-cookie",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The name 'a fortune-cookie' is all the text gives ('Maybe you can eat that?'). It is food kept in a pack, so it is not shown on the figure and no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fortune-cookie",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fortune-cookie"
+ }
+}

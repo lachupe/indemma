@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose bunch of oval grey-green sage leaves with short stems, laid flat, side view, plain background. Soft matte leaves with a faint fuzz.",
+   "category": "other",
+   "colours": [
+    "grey-green",
+    "pale green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "These oval, grey-green leaves emanate a fragrance that soothes your lungs.",
+    "identify": "plant",
+    "key": "grey-green leaves",
+    "keywords": [
+     "leaves",
+     "sage",
+     "grey-green"
+    ],
+    "names": [
+     "some grey-green leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A small bunch of oval sage leaves, soft and slightly fuzzy, grey-green in colour. They are loose or tied at the stems.",
+   "material": [
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "310625337cb3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These oval, grey-green leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "This is a herb kept in a pack, so it is not shown. The text gives oval grey-green leaves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-green-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey-green leaves"
+ }
+}

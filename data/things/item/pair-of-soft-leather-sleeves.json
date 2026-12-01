@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of soft leather arm sleeves laid flat, side view, plain background. Supple tubes from shoulder to wrist with ties at the top, uneven rough stitching along the seams, scratches across the surface. Mid brown leather faded to tan in places.",
+   "category": "armour",
+   "colours": [
+    "mid brown",
+    "faded tan"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These sleeves are made of soft leather, which will allow for a basic protection of the arms, as well as protect them partially against forces of nature. A few scratches mar the leather, and the stitching does not look like quality work.",
+    "key": "pair of soft leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "soft"
+    ],
+    "names": [
+     "a pair of soft leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of soft leather arm sleeves running from shoulder to wrist, loosely shaped and tied at the shoulder. Scratches mar the surface, and the stitching is uneven and rough. The leather is supple but shabby.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d138c9c5eaf1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A few scratches mar the leather, and the stitching does not look like quality work.",
+   "shown": "worn",
+   "size_m": [
+    0.62,
+    0.14,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text gives soft leather sleeves for basic arm protection, scratched and with poor stitching. That is light, worn armour with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-soft-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of soft leather sleeves"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "tent-stable-2421305",
+ "space": "space:tent-stable",
+ "bundle_hash": "87c450b78f4c",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Three makeshift shelters at the edge of a fenced tent camp in Eregion: a horse stable in a tent, a wooden armoury open at its doorways, and a smoky smithy in a tent. Each opens onto the trampled camp ground, and they join one another on the level, stable to armoury to smithy.",
+ "kind": "camp",
+ "rooms": [
+  {
+   "key": "mume:10646613",
+   "name": "Tent Stable",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This tent serves as a temporary shelter"
+  },
+  {
+   "key": "mume:8400374",
+   "name": "Makeshift Armoury",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The building has a roof and four walls"
+  },
+  {
+   "key": "mume:12363124",
+   "name": "Simple Smithy",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "looms in the back of\nthe tent"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This tent serves as a temporary shelter",
+   "The building has a roof and four walls"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10646613",
+   "exit": "west",
+   "to": "In an Encampment",
+   "what": "the tent's entrance flanked by saddle racks"
+  },
+  {
+   "room": "mume:8400374",
+   "exit": "east",
+   "to": "In a Tent-camp",
+   "what": "a wide doorless opening in the wooden wall"
+  },
+  {
+   "room": "mume:12363124",
+   "exit": "north",
+   "to": "In an Encampment",
+   "what": "the smithy tent's entrance onto the camp"
+  }
+ ],
+ "doubts": [
+  "The stable and the smithy are tents (cloth) while the armoury is a wooden building with wide doorless openings, so the drawing should not give the three one material; check whether the 'house' kind can draw cloth walls.",
+  "The armoury's text says its doorways leave it 'exposed to the elements', yet it is NO_SUNDEATH and roofed; draw it roofed with open doorways, not as open ground.",
+  "Two of the three rooms open onto the same outside room, In an Encampment (stable to its east, smithy to its south), so the three shelters wrap round that camp cell; a second look should check that the drawing places them so both doors meet it."
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A wild rabbit, side view, long upright ears, grey-brown fur with fawn flanks, white tail, strong hind legs, alert pose, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "sniff"
+   ],
+   "colours": [
+    "grey-brown",
+    "fawn",
+    "white tail"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "line:a restless rabbit bounces around",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A restless rabbit bounces around."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A wild brown rabbit with long ears, grey-brown fur, a white tail and strong hind legs. It is never still, hopping and twitching.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "803bee275061",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A restless rabbit bounces around.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A rabbit is shown today by the rat model. It needs its own model with long ears and hopping legs."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-restless-rabbit-bounces-around",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a restless rabbit bounces around"
+ }
+}

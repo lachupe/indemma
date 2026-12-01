@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "Weathered old man with a short grey beard and sun-lined face, full body, neutral A-pose, plain background. Long faded navy wool coat with dull brass buttons, undyed linen shirt, dark trousers, worn brown leather boots. No armour, no weapon. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "faded navy wool",
+    "undyed linen",
+    "dark brown leather",
+    "dull brass",
+    "grey beard"
+   ],
+   "culture": "mannish",
+   "doubts": [
+    "Whether he was a ship's captain or an army captain is unclear; selling boats suggests the sea."
+   ],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "retired captain",
+    "names": [
+     "A retired Captain"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Blue.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A retired Captain stands here, selling boats."
+    ],
+    "zones": [
+     "Rivendell",
+     "the Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A weathered old man, once a ship's captain, with a grey beard and a sun-lined face. He wears a long faded navy wool coat with brass buttons over a linen shirt, with dark trousers and boots, and no armour. The Army_Captain body fits, aged, with the armour and bright blue replaced by a sea-coat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "02178435d947",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A retired Captain stands here, selling boats.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room makes him a retired captain who sells boats, so the captain body stays but is aged and dressed as a seaman, not a soldier."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:retired-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "retired captain"
+ }
+}

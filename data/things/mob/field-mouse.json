@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "mouse",
+   "basis": "stated",
+   "brief": "A small field mouse, side view, plain background. Warm brown fur on the back and head, white belly and feet, large round ears, black eyes, long thin pink-grey tail. Low-poly, simple flat materials, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "warm brown",
+    "white",
+    "pink-grey",
+    "dark eye black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.05,
+   "input": {
+    "key": "field mouse",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This small mouse has a coat of brown and white fur, helping it to blend in with the roots of the grass where it is\nnormally found. It sniffs about anxiously, hoping for food and trying to avoid danger.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A field mouse",
+     "a field mouse"
+    ],
+    "now": {
+     "archetype": "mouse",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "mouse",
+    "room": [
+     "A field mouse noses about hungrily, searching for food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small mouse with brown fur on its back and white fur on its belly. It has large ears and a long thin tail, and it sniffs about anxiously. Keep the rat body, scale it much smaller and give it a rounder head, then recolour it brown over white.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c7239568ad22",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small mouse has a coat of brown and white fur",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives brown and white fur and a mouse that sniffs about anxiously. The rat model matched by name has the right body class but needs a smaller size and these colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:field-mouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "field mouse"
+ }
+}

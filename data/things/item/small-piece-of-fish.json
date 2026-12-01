@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "Small raw fish fillet, pale pink flaky flesh, edges lightly browned, a strip of silver grey skin, traces of blood, laid flat, side view, plain background",
+   "category": "other",
+   "colours": [
+    "pale pink",
+    "brown",
+    "silver grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of fish",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "fish-meat",
+     "fish"
+    ],
+    "names": [
+     "a small piece of fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small fillet of fish flesh, flaky and pale, browned at the edges with traces of blood.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "94a7f8790624",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small piece of fish",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack. The text shares the generic meat wording, but the name says fish, so it is modelled as a fillet."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of fish"
+ }
+}

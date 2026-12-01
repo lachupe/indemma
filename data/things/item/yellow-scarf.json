@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain woollen scarf laid flat and straight, top view, plain background. Thick closely woven muted mustard-yellow wool, about five times longer than wide, with short pale ochre fringes at both ends. No pattern.",
+   "category": "clothing",
+   "colours": [
+    "muted mustard yellow",
+    "pale ochre fringe"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; wool is a guess from its warmth."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "yellow scarf",
+    "keywords": [
+     "scarf",
+     "yellow"
+    ],
+    "names": [
+     "a yellow scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long plain scarf about five feet in length, wrapped about the neck with the ends hanging over the chest. It is closely woven of thick, warm cloth with simple fringed ends. It is in good condition.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "df290796f217",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length, five feet, and its purpose as a warm neck scarf; the cold protection flag fits a thick weave, and no kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow scarf"
+ }
+}

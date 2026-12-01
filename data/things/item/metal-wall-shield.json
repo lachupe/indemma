@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A tall rectangular iron shield with slightly rounded corners and a raised rim, plain smooth face of dull grey iron plates joined by rows of rivets, the back showing thick dark brown leather straps riveted across a sturdy handle, standing upright, front and back view, plain background.",
+   "category": "shield",
+   "colours": [
+    "dull iron grey",
+    "dark brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not give the outline, so rectangular is a reading of 'wall shield'."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "excellent",
+     "weight_words": "two stone and one pound"
+    },
+    "description": "Crafted with great skill this shield offers you good protection. Thick leather straps have been riveted on the inside to allow a sturdy grip to the handle of this huge shield.",
+    "identify": "shield",
+    "key": "metal wall shield",
+    "keywords": [
+     "shield",
+     "wall",
+     "metal"
+    ],
+    "names": [
+     "a metal wall shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 1276
+   },
+   "kit": "shield",
+   "look": "A huge, tall shield of thick riveted metal plates, near rectangular with slightly rounded corners, big enough to cover a man from shoulder to shin. The face is plain and smoothly finished with a raised rim. Inside, thick leather straps are riveted across the back to hold a sturdy grip. Freshly made and unmarked.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7d08062c40ff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "huge shield",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    1.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a huge shield and the name says wall shield, so it is a tall covering shield rather than the round stock shield. Nothing is shown for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-wall-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal wall shield"
+ }
+}

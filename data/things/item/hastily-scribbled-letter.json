@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single sheet of rough off-white paper folded once, slightly creased, covered in messy scrawled black ink lines, laid flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "black ink",
+    "pale brown"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The letter is addressed to the barman at the Dining Hall of the Crown of Arnor Inn in the city of Fornost. The handwriting is very messy, a sign that the text was written very hastily and carelessly.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "hastily scribbled letter",
+    "keywords": [
+     "hastily",
+     "scribbled",
+     "letter"
+    ],
+    "names": [
+     "a hastily scribbled letter"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single sheet of rough paper folded once, covered in messy, careless ink handwriting. It is a little creased.",
+   "material": [
+    "paper",
+    "ink"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9a84db38f98e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The handwriting is very messy",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.002
+   ],
+   "v": "iw-1",
+   "why": "This is a letter that stays in a pack, so it is not shown. The text says the handwriting is very messy, and it is addressed to an inn in Fornost."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hastily-scribbled-letter",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hastily scribbled letter"
+ }
+}

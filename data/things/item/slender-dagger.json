@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender dagger about 35 cm long, narrow double-edged steel blade tapering to a needle point, small silver crossguard, slim silver grip and small round silver pommel with soft grey tarnish, plain fine make. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "bright steel grey",
+    "dull silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its culture is unknown, since no carrier is listed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.0,
+    "description": "This is an extremely sharp and slender dagger with a hilt made of silver.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "slender dagger",
+    "keywords": [
+     "dagger",
+     "slender",
+     "pweapon"
+    ],
+    "names": [
+     "a slender dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A narrow, very sharp, double-edged blade tapering to a needle point. It has a small crossguard and a hilt of silver with a slim grip and a small round pommel. It is old and well kept, with the silver softly tarnished.",
+   "material": [
+    "steel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4538c71f731e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "extremely sharp and slender dagger with a hilt made of silver",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The stock dagger shape is close, but the text gives it a slender blade and a silver hilt of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender dagger"
+ }
+}

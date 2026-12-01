@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A short, stout middle-aged innkeeper with round red cheeks, thinning brown hair and a tired, kindly face. Off-white linen shirt with rolled sleeves, soft tan leather trousers, stiff dark brown leather boots, a dark leather belt with dull brass studs, a plain ring on one finger. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "off-white linen",
+    "tan leather",
+    "dark brown leather",
+    "dull brass studs",
+    "ruddy skin"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.68,
+   "input": {
+    "key": "barliman",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks suggest a rather happy if busy life.\nHaving lived all his life in Bree, he is rather suspicious of strangers, especially in these strange times.",
+     "gear": [
+      "a white shirt (worn on body)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a studded leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Barliman"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A fairly short, stout middle-aged man with round red cheeks, thinning brown hair and a tired but good-natured face. He wears a white linen shirt with rolled sleeves, soft leather trousers, rigid leather boots, a studded leather belt and a plain ring. He stands like a busy innkeeper, a little wary of strangers.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "45d7e4939d47",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text says he is a fairly short man with red cheeks, tired from work, and lists a white shirt, leather trousers, boots and a studded belt. A Monk model matched by name cannot show this, so a new Bree-land townsman is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:barliman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "barliman"
+ }
+}

@@ -1,0 +1,35 @@
+{
+	"_comment": "Single Meshy community models of the user's 2026-10-07 batch that are props, each remeshed by Meshy (tools/meshy/meshy.py remesh) where heavy; the hobbit holes (Shire smials), the ruins, the skull gate and the castle (instance entrances) are imported by their own packages. docs/meshy-kits.md.",
+	"kit": "singles-2026-10-07",
+	"culture": "general",
+	"dest": "assets/props/meshy-singles",
+	"piece_prefix": "single_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-singles-2026-10-07",
+		"name": "Meshy community single models: two stone pillars, a rural stone footbridge, a rune chest, a stepped stone wall",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-07",
+		"notes": ["Downloads and Meshy's remeshed models under storage/meshy/single-*/ (download.glb, model.glb, tasks.jsonl); the floral archway (12.8M triangles, 525 MB) was thinned in Blender to 400,000 (thinned.glb) before Meshy would take it, and came back thin and lacy (1,700 triangles): broken, removed on the user's word (2026-10-07, \"This model looks broken, do not use it\"); its download stays in storage."]
+	},
+	"items": {
+		"1": {"name": "Single_Pillar_Mossy_Column", "piece": "pillar_mossy_column", "what": "mossy round stone column on a dark square base", "tris": 2000,
+			"source_file": {"path": "single-ancient-stone-pillar/download.glb", "name": "download.glb"}},
+		"2": {"name": "Single_Pillar_Pale_Broken", "piece": "pillar_pale_broken", "what": "pale square stone pillar, broken off, a little moss", "tris": 5000,
+			"source_file": {"path": "single-moss-stone-pillar/model.glb", "name": "model.glb"}},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Footbridge_Stone", "piece": "footbridge_stone", "what": "small arched stone footbridge of pale blocks, rural", "tris": 9000,
+			"source_file": {"path": "single-stone-bridge/model.glb", "name": "model.glb"}},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Chest_Runes_Bronze", "piece": "chest_runes_bronze", "what": "ornate bronze and gilt chest with rune panels (a dwarven hoard's, perhaps)", "tris": 7000,
+			"source_file": {"path": "single-rune-chest/model.glb", "name": "model.glb"}},
+		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Single_Wall_Stepped_Blocks", "piece": "wall_stepped_blocks", "what": "stepped wall of pale squared stone blocks, ruinous", "tris": 7000,
+			"source_file": {"path": "single-low-poly-ancient/model.glb", "name": "model.glb"}}
+	},
+	"assign": {
+		"column": {"mode": "add", "pieces": [{"index": 0, "items": [1]}], "why": "a mossy stone column"},
+		"ruins": {"mode": "add", "pieces": [{"index": 0, "items": [2]}], "why": "a broken pale pillar beside the broken columns"}
+	}
+}

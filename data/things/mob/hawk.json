@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A hawk perched, side view, full body, plain background. Brown back and wings, pale buff breast with brown bars, hooked grey beak, yellow legs and sharp talons. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "glide",
+    "attack_talon"
+   ],
+   "colours": [
+    "umber brown",
+    "barred buff",
+    "dull yellow talons",
+    "slate grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.45,
+   "input": {
+    "key": "hawk",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This hawk glides on wings of strength. His eyesight is sharp so he is able to hunt his prey from high above. His talons\nare also sharp, enabling him to kill his meals upon grabbing them.",
+     "kind": "bird",
+     "level": "4",
+     "sex": "male"
+    },
+    "names": [
+     "A hawk",
+     "a hawk"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A sharp-eyed hawk is here stalking some prey."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Misty Mountains",
+     "the Old East Road"
+    ]
+   },
+   "look": "The eagle body, scaled down to a hawk about half a metre long. Its back is brown, its breast pale and barred, and its talons are yellow. It is sharp-eyed and glides on broad wings.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "70e6bb199fc6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sharp-eyed hawk is here stalking some prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The eagle mesh suits a raptor. It only needs to be made smaller and given a hawk's brown and barred plumage."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hawk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hawk"
+ }
+}

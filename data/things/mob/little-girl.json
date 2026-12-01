@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A plump little girl with curly chestnut-brown hair and large brown eyes. She wears a plain long undyed linen shirt-dress, a faded red leather belt and tan leather sandals. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "run",
+    "play"
+   ],
+   "colours": [
+    "undyed linen",
+    "faded scarlet",
+    "tan leather",
+    "chestnut brown"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.15,
+   "input": {
+    "key": "little girl",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "You see a plump, young girl with curly hair and large brown eyes.",
+     "gear": [
+      "a plain shirt (worn on body)",
+      "a pair of sandals (worn on feet)",
+      "a scarlet leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "2",
+     "sex": "female"
+    },
+    "names": [
+     "a little girl"
+    ],
+    "now": {
+     "archetype": "child",
+     "how": "name",
+     "model": "standout7/villager/Child.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "The existing child model, as a plump young girl with curly brown hair and large brown eyes. She wears a plain undyed shirt with a faded red leather belt and simple sandals. Her bearing is cheerful and childlike.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b7920bf7a77f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a plump, young girl with curly hair and large brown eyes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The child model fits, so this is a variant. The description and gear give the curly hair, the plump build, the plain shirt, the scarlet belt (muted to faded red) and the sandals."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:little-girl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "little girl"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "prompt": "pr-1",
+ "place": "the-treehouse-hallway-4679535",
+ "space": "space:the-treehouse-hallway",
+ "bundle_hash": "39a4ee769d12",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small player house up in the single old oak on a lonely hilltop beside the road: a door leads up from the hill into a large hallway inside the tree, whose bark runs from floor to ceiling. From it a training room with weapon racks lies north and a dwarven warrior's bedroom west, all on one floor.",
+ "kind": "treehouse",
+ "rooms": [
+  {
+   "key": "mume:12656293",
+   "name": "The Treehouse Hallway",
+   "setting": "indoors",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In this room, the tree's bark runs"
+  },
+  {
+   "key": "mume:7201019",
+   "name": "The Training Yard",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "personal protection are hung against the wall"
+  },
+  {
+   "key": "mume:4614520",
+   "name": "Gaulgon's Headquarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Cracked walls, shaded windows and an old"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "In this room, the tree's bark runs",
+   "near:A Small Lonely Hill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12656293",
+   "exit": "down",
+   "to": "A Small Lonely Hill",
+   "what": "a door down out of the oak to the hilltop"
+  }
+ ],
+ "doubts": [
+  "The house is entered by a way up from the hilltop with its single old oak, so all three rooms should be drawn aloft in that tree, not as a building standing on the ground; how high is not given.",
+  "The hallway is a natural hollow of the tree (its bark runs from bottom to top, branches through the ceiling), so I wrote it natural; the other two rooms say nothing of the tree and read as built rooms with walls, a door and windows, which a second look should reconcile with a house inside one oak.",
+  "The Training Yard has no sun flag and its name says yard, but its text speaks of a room with walls on its eastern and western sides; I wrote it indoors on the INDOORS terrain and the text."
+ ]
+}

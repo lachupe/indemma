@@ -1,0 +1,155 @@
+# tier: fast own
+extends "res://tests/test_support.gd"
+
+# One link, two transports (ADR 0170; src/runtime/session/link_transport.gd). No map, no MUME, no socket. A MumeLink on a
+# CoreTransport that opens no socket takes a recorded MUME session (tests/mume_session_bytes.gd); every package the core
+# gives it is also handed, as the WebSocket frame `name json`, to a second MumeLink on the WebSocketTransport
+# (MumeLink.receive(), the WebSocket's way in). What each link tells above it -- package_received, terminal_output,
+# position_changed, session_state_changed, protocol_error, channel_text, rooms_known, and the role -- must be the same, in
+# the same order. And the choice (LinkChoice): the default and the web export take the WebSocket; --link=embedded takes
+# the core and, where its library is missing, stays the core and says why (the start-log line, the link's last_error)
+# instead of falling back. Then the Log rules the client keeps (ImportantLog.rules_path): a fresh core's empty user layer is
+# given the kept rules again on Log in, and a rule the player adds is written back. The core's checks skip where the
+# library is not built.
+#
+#   ./run.sh --headless --script tests/link_transports_smoke.gd
+#
+# own: MumeCoreGodot is one per process and loads Qt Core into the process.
+
+const Bytes = preload("res://tests/mume_session_bytes.gd")
+
+var failed: bool = false
+
+func run() -> void:
+	choosing()
+	var before: String = OS.get_environment(CoreTransport.LIBRARY_ENV)
+	library_missing()
+	if before.is_empty():
+		OS.unset_environment(CoreTransport.LIBRARY_ENV)
+	else:
+		OS.set_environment(CoreTransport.LIBRARY_ENV, before)
+	var missing: String = CoreTransport.library_missing()
+	if not missing.is_empty():
+		print("link_transports_smoke: %d checks, passed; skipped the core's checks: %s" % [checks_run, missing])
+		end_test(1 if failed else 0)
+		return
+	await same_packages()
+	print("link_transports_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
+	end_test(1 if failed else 0)
+
+func choosing() -> void:
+	var plain := LinkChoice.of(PackedStringArray(), "", false)
+	check(plain.kind == "websocket" and plain.transport() is WebSocketTransport, "the default is the WebSocket")
+	var asked := LinkChoice.of(PackedStringArray(["--link=embedded", "--mume-host=127.0.0.1", "--mume-port=4300",
+		"--mume-insecure"]), "", false)
+	var core: LinkTransport = asked.transport()
+	check(asked.kind == "embedded" and core is CoreTransport, "--link=embedded takes the core")
+	check((core as CoreTransport).host == "127.0.0.1" and (core as CoreTransport).port == 4300
+		and not (core as CoreTransport).use_tls, "with MUME's address and TLS from the flags")
+	var defaults := LinkChoice.of(PackedStringArray(["--link=embedded"]), "", false).transport() as CoreTransport
+	check(defaults.host == "mume.org" and defaults.port == 4242 and defaults.use_tls, "MMapper's defaults: mume.org 4242, TLS")
+	check(LinkChoice.of(PackedStringArray(), "embedded", false).kind == "embedded", "the setting chooses where no flag does")
+	check(LinkChoice.of(PackedStringArray(["--link=websocket"]), "embedded", false).kind == "websocket", "and the flag wins")
+	check(LinkChoice.of(PackedStringArray(), "", false, "embedded").kind == "embedded",
+		"a release's default (indemma/link/default) chooses where neither does")
+	check(LinkChoice.of(PackedStringArray(), "websocket", false, "embedded").kind == "websocket", "and the setting wins over it")
+	var web := LinkChoice.of(PackedStringArray(["--link=embedded"]), "embedded", true)
+	check(web.kind == "websocket" and web.why.contains("web export"), "the web export always takes the WebSocket")
+	var link := MumeLink.new()
+	check(link.current_transport() is WebSocketTransport and link.current_transport().probes_port(),
+		"a link given none is the WebSocket's, which the start window probes")
+	link.free()
+
+func library_missing() -> void:
+	OS.set_environment(CoreTransport.LIBRARY_ENV, "res://native/not_built_here.gdextension")
+	var link := MumeLink.new()
+	var line: String = LinkChoice.of(PackedStringArray(["--link=embedded"]), "", false).apply(link)
+	check(link.transport is CoreTransport, "the library missing, --link=embedded still takes the core (no quiet fallback)")
+	check(line.begins_with("link: embedded") and line.contains("cannot connect") and line.contains("not_built_here"),
+		"and the start-log line says so: %s" % line)
+	link.open()
+	check(link.state == "disconnected" and link.last_error.contains("not_built_here"),
+		"Log in leaves it disconnected, saying why: %s" % link.last_error)
+	link.free()
+
+## Each signal of `link`, in order, as [name, args...].
+func record(link: MumeLink, into: Array[Array]) -> void:
+	link.package_received.connect(func(p: String, v: Variant) -> void: into.append(["package", p, v]))
+	link.terminal_output.connect(func(t: String, s: String, g: bool) -> void: into.append(["terminal", t, s, g]))
+	link.position_changed.connect(func(v: Dictionary) -> void: into.append(["position", v]))
+	link.session_state_changed.connect(func(v: Dictionary) -> void: into.append(["session", v]))
+	link.protocol_error.connect(func(c: String, m: String) -> void: into.append(["error", c, m]))
+	link.channel_text.connect(func(v: Dictionary) -> void: into.append(["channel", v]))
+	link.rooms_known.connect(func(p: String, v: Variant) -> void: into.append(["known", p, v]))
+
+func same_packages() -> void:
+	var core_link := MumeLink.new()
+	var transport := CoreTransport.new()
+	transport.connect_to_mume = false
+	transport.clock = SessionClock.frozen_at(50.0)
+	core_link.use_transport(transport)
+	var socket_link := MumeLink.new()
+	socket_link.use_transport(WebSocketTransport.new())
+	root.add_child(core_link)
+	root.add_child(socket_link)
+	core_link.set_process(false)
+	socket_link.set_process(false)
+	var by_core: Array[Array] = []
+	var by_socket: Array[Array] = []
+	record(core_link, by_core)
+	record(socket_link, by_socket)
+	transport.tap = func(package: String, body: String) -> void:
+		socket_link.receive(package if body.is_empty() else package + " " + body)
+	core_link.open()
+	transport.feed_from_mud(Bytes.will_gmcp())
+	transport.pump()
+	var session: PackedByteArray = Bytes.session(12345)
+	for i: int in range(0, session.size(), 37):
+		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
+	transport.clock.advance(0.4)
+	core_link.process_frame_work(0.0)
+	transport.mud_closed("MUME closed the connection")
+	var kinds: Dictionary = {}
+	for entry: Array in by_core:
+		kinds[entry[0]] = true
+	check(by_core.size() > 10 and kinds.has("terminal") and kinds.has("position") and kinds.has("session"),
+		"the core's link told packages, text, a position and the session: %d, %s" % [by_core.size(), kinds.keys()])
+	var position: Array = []
+	for entry: Array in by_core:
+		if entry[0] == "position":
+			position = entry
+	check(not position.is_empty() and MumeLink.server_id(position[1] as Dictionary) == 12345, "the position names MUME's id 12345")
+	check(by_core == by_socket, "the WebSocket's link told exactly the same, in the same order (%d and %d)" % [by_core.size(), by_socket.size()])
+	if by_core != by_socket:
+		for i: int in mini(by_core.size(), by_socket.size()):
+			if by_core[i] != by_socket[i]:
+				print("  first difference at %d: %s / %s" % [i, by_core[i], by_socket[i]])
+				break
+	check(core_link.role == socket_link.role and core_link.role == "driving", "and the same role: %s" % core_link.role)
+	socket_link.queue_free()
+	await kept_rules(core_link)
+	core_link.queue_free()
+	await process_frame
+
+## The Log rules kept on the client's side, against the core (which keeps none, ADR 0170).
+func kept_rules(link: MumeLink) -> void:
+	var path: String = test_path("link_transports_smoke-log-rules.json")
+	JsonFile.write(path, {"user": [{"text": "<N> pats you on the head.", "priority": 1}], "disabled": []})
+	var ranked := ImportantLog.new()
+	root.add_child(ranked)
+	ranked.rules_path = path
+	ranked.send_package = link.send_package
+	ranked.listen(link)
+	link.open()   # Log in again: the same core, subscribed afresh
+	(link.transport as CoreTransport).pump()
+	var user: Array = ranked.rules().get("user", [])
+	check(ranked.restored == 1 and user.size() == 1 and str((user[0] as Dictionary).get("text")) == "<N> pats you on the head.",
+		"the kept rule is given to the core again: restored %d, the core's user layer %s" % [ranked.restored, user])
+	ranked.set_rule({"text": "<N> waves happily.", "priority": 2})
+	(link.transport as CoreTransport).pump()
+	var kept: Variant = JsonFile.read(path)
+	var kept_user: Array = kept.get("user", []) if kept is Dictionary else []
+	check(kept_user.size() == 2 and not (kept_user[0] as Dictionary).has("id"),
+		"a rule the player adds is kept in the file, without MMapper's ids: %s" % [kept_user])
+	link.close()
+	ranked.queue_free()

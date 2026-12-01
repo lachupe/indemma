@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A stocky old dwarf king with a long dark beard streaked with grey, wearing a muted blue hood with a silver tassel, a worn steel mail shirt, a broad belt with dull gold fittings and a dark brown cloak, holding a round oak shield and an axe. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "stocky",
+   "carries": [
+    "oaken shield",
+    "axe"
+   ],
+   "clips": [
+    "sit",
+    "attack_slash",
+    "talk"
+   ],
+   "colours": [
+    "muted sky blue",
+    "dull silver",
+    "worn steel",
+    "dark brown",
+    "dull gold"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "king thorin ii",
+    "names": [
+     "King Thorin II"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable thorin",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "King Thorin II, Oakenshield, sits here on his throne."
+    ],
+    "side": "free"
+   },
+   "look": "A proud old dwarf king with a long dark beard going grey, seated on his throne. He wears a sky-blue hood with a silver tassel over fine mail, a broad belt with dull gold fittings and a dark cloak. He holds a thick oaken bough or shield beside him. Use the Dwarf_Warrior body recoloured to muted blue and grey, with a sitting pose.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "015a08184c05",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "King Thorin II, Oakenshield, sits here on his throne.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line seats Oakenshield on his throne, and the hand-picked dwarf warrior is right. Lore gives him a sky-blue hood with a silver tassel and the oaken shield, so he needs a sitting clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:king-thorin-ii",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "king thorin ii"
+ }
+}

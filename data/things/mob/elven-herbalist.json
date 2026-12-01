@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall thin man with pointed ears and a gentle, youthful face, full body, neutral A-pose, plain background. White linen shirt, slate grey trousers, a pale leather belt, stiff dark brown leather boots, two plain rings. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "undyed white linen",
+    "slate grey",
+    "dark brown leather",
+    "pale ivory leather"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven herbalist",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This is a tall, thin elf, whose immense knowledge of herbs, plants and spices never kept him from learning the tricks\nin the trade as well. Daily negotiations with shippers made the man a lot tougher than his innocent looks might reveal.",
+     "gear": [
+      "a white shirt (worn on body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "An elven herbalist",
+     "an elven herbalist"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven herbalist is watching his merchandise here."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A tall, thin elf with an innocent-looking face that hides a shrewd trader. He wears a white shirt, grey trousers, a white leather belt and stiff leather boots, with two rings. The Fire_Elf body fits, recoloured to white and grey.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f971042ae38c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a tall, thin elf",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him tall and thin with innocent looks, and his gear is white and grey. The fiery colours of the name-matched Fire_Elf must go."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-herbalist",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven herbalist"
+ }
+}

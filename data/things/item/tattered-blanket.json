@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A coarse woollen blanket draped like a crude cloak, shown upright from the side on a plain background. Faded brown and dull grey-green cloth covered in blotchy yellowish and dark stains. Large ragged holes and a long tear nearly splitting it in two, frayed edges.",
+   "category": "cloak",
+   "colours": [
+    "faded brown",
+    "dull grey-green",
+    "yellowish stain"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "three pounds"
+    },
+    "description": "An odd odour emanates from this ragged blanket, which is covered in various coloured stains. Large holes have formed in the fabric, where time and neglect have rended it almost in two.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "tattered blanket",
+    "keywords": [
+     "blanket",
+     "tattered",
+     "fabric"
+    ],
+    "names": [
+     "a tattered blanket"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A coarse woollen blanket worn wrapped about the shoulders and body like a crude cloak. The cloth is blotched with stains of several colours and pierced by large ragged holes. A long tear runs nearly across the middle, and the edges are frayed into loose threads.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "79331941b3a2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered in various coloured stains",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.6,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes it as ragged, stained and holed, nearly torn in two. That outweighs the consider entry of 'flawless', so it is shown worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tattered-blanket",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tattered blanket"
+ }
+}

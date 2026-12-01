@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy one-handed axe, great broad angular steel head with a polished sharp edge, flat of the head scorched with dark burn marks and soot, stout dark wooden haft bound with iron bands, angular iron end cap, side view, laid flat, plain light grey background",
+   "category": "weapon",
+   "colours": [
+    "polished steel grey",
+    "soot black",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The haft's material is not stated; wood bound with iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "good",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "cleaving",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.6,
+    "description": "This ancient weapon emanates an aura of powerful goodness. The great steel head, sharpened and polished, still bears the burn-marks of the balrog's flame.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "Eff vs spirit/spell"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "blackened dwarven axe",
+    "keywords": [
+     "axe",
+     "blackened",
+     "dwarven",
+     "clweapon"
+    ],
+    "names": [
+     "a blackened dwarven axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 261
+   },
+   "kit": "axe",
+   "look": "A heavy, angular one-handed axe with a great broad steel head, its edge sharpened and polished bright. The flat of the head is scorched with dark burn-marks and soot. The haft is stout and iron-banded, with a plain angular pommel cap.",
+   "material": [
+    "steel",
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b5000ae2beaa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The great steel head, sharpened and polished, still bears the burn-marks",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.3,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is dwarven, with a great polished steel head still bearing the burn-marks of a fiery foe of Moria. The aura is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blackened-dwarven-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blackened dwarven axe"
+ }
+}

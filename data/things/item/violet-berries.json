@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of round dark berries, side view, plain background. Each berry about one centimetre across, dark violet almost black like black cherries, on thin green stalks. Natural matte-glossy skin.",
+   "category": "other",
+   "colours": [
+    "dark violet",
+    "near black",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The spherical berries are half an inch large. Their dark violet aspect reminds you of a black cherry, but you doubt they would be that tasty.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "violet berries",
+    "keywords": [
+     "berries",
+     "belladonna",
+     "violet"
+    ],
+    "names": [
+     "some violet berries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small cluster of round, glossy berries about half an inch across. They are a dark violet-black like black cherries, with thin green stalks.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "25a809c81f4b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The spherical berries are half an inch large. Their dark violet aspect reminds you of a black cherry",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives spherical dark violet berries half an inch across, which are belladonna by keyword. Food stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-berries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet berries"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-dim-hobbit-hole-8789654",
+ "space": "space:inside-a-dim-hobbit-hole",
+ "bundle_hash": "5fb42afd9757",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small, messy hobbit-hole entered by a door north from an old ant-hill in a grassy field: a dim front room, a bedroom to the north, and under the bedroom a hidden metal-lined shelter reached by a ladder through a door in the floor.",
+ "kind": "hobbit-hole",
+ "rooms": [
+  {
+   "key": "fp:894e14082c68",
+   "name": "Inside a Dim Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Inside a Dim Hobbit Hole"
+  },
+  {
+   "key": "fp:0a918dfcb28f",
+   "name": "A Simple Bedroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside a Dim Hobbit Hole"
+  },
+  {
+   "key": "fp:16e6078f1e56",
+   "name": "A Secret Shelter",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "no doors or windows here beneath the hole"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:16e6078f1e56",
+   "exit": "up",
+   "to": "fp:0a918dfcb28f",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a solid metal ladder which"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a solid metal ladder which",
+   "Away from the clutter of the rooms above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:894e14082c68",
+   "exit": "south",
+   "to": "An Ant-hill",
+   "what": "a door into the hole from the field by the old ant-hill"
+  }
+ ],
+ "doubts": [
+  "The hole is entered from An Ant-hill, a FIELD room with a three-foot dome and no hillside, while the found layer draws it as a house of roofed rooms on a street; check whether it should be a hole dug under a low mound (as written here, under_rock) or a house on the ground.",
+  "The front room has an open window, which a hole under the earth only has in a bank or hillside face; whether its walls are hewn earth or built (indoors) is undecided, and the bedroom has no word on its walls or ceiling at all.",
+  "The Secret Shelter is a metal-lined cellar under the bedroom: the drawing should keep it directly under the bedroom (and under the hole), not on MMapper's sheet one cell east of it.",
+  "No room carries a sun or light flag, so the roofed reading rests on the text and the INDOORS terrain only."
+ ]
+}

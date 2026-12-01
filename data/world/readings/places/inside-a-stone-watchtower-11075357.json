@@ -1,0 +1,108 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-stone-watchtower-11075357",
+ "space": "space:inside-a-stone-watchtower",
+ "bundle_hash": "9aa320051e04",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A round stone watchtower of the Rohirrim on a rise before the mountains, partly ruined. A stair of stone blocks winds up its inside wall to the one upper floor left; a door leads west into a walled pen for mounts, and a hatch in the floor leads by a ladder down to a widened cave used as sleeping quarters, whose unused northern part has a hidden door into a secluded valley.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:11789475",
+   "name": "Inside a Stone Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made of large and rough stone blocks"
+  },
+  {
+   "key": "mume:2404841",
+   "name": "A Walled Animal Pen",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this open-air pen"
+  },
+  {
+   "key": "mume:12764234",
+   "name": "Ruined Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the highest accessible point in the tower"
+  },
+  {
+   "key": "mume:4485927",
+   "name": "The Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Under the tower a natural cave"
+  },
+  {
+   "key": "mume:10190994",
+   "name": "A Filthy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the northern part of a cavern"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11789475",
+   "exit": "up",
+   "to": "mume:12764234",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "winds a staircase of protruding stone blocks"
+  },
+  {
+   "from": "mume:11789475",
+   "exit": "down",
+   "to": "mume:4485927",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a hatch in the ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leading to the level above",
+   "Under the tower a natural cave",
+   "a hatch in the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11789475",
+   "exit": "south",
+   "to": "Before a Crumbled Tower",
+   "what": "the main door of thick oak, hidden in the map"
+  },
+  {
+   "room": "mume:10190994",
+   "exit": "west",
+   "to": "A Secluded Deep Valley",
+   "what": "a hidden door in the stone wall of the cave, into a secluded valley"
+  }
+ ],
+ "doubts": [
+  "The Filthy Cave opens west into a deep valley while the tower stands on a rise with a 'long drop down' north of its pen: the cave under the tower is level with the valley floor, which the reading cannot say (the valley is outside the place).",
+  "The Sleeping Quarters are a natural cave 'widened' with beds 'cut from the rock walls': `hewn`."
+ ]
+}

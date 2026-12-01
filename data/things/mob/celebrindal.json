@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "A tall slender elf woman, full body, neutral A-pose. Long pale gold hair, calm grey-eyed face, long silver-grey gown, soft green-gold mantle over the shoulders, no jewels. Low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_slash"
+   ],
+   "colours": [
+    "silver grey",
+    "pale gold",
+    "soft leaf green",
+    "ivory"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "The ice-elf model may be too cold and blue for the golden wood, and might want its colours warmed to grey and gold."
+   ],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "celebrindal",
+    "names": [
+     "Celebrindal"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "hand",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Celebrindal, Lady of the Galadhrim, is before you."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A tall elf-lady of the Galadhrim, slender and still, with long pale-gold hair and grey eyes. She wears a long gown of silver-grey with a soft gold-green mantle. Her bearing is grave and gracious, without jewels.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "acc9e928d38c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Celebrindal, Lady of the Galadhrim",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A person chose her model by hand, and her text says only that she is Lady of the Galadhrim. So the hand choice is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:celebrindal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "celebrindal"
+ }
+}

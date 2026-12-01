@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Elderly elf man, neutral A-pose, full body, plain background. Long silver-grey hair, lined watchful face. Plain grey shirt and grey trousers, soft brown leather boots. Holds a leather-bound book against his chest. Low-poly style.",
+   "build": "lean",
+   "carries": [
+    "bound book"
+   ],
+   "clips": [
+    "read"
+   ],
+   "colours": [
+    "ash grey",
+    "dove grey",
+    "soft brown leather",
+    "parchment cream"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven librarian",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elderly elf is charged with taking care of all the books here. It is his job to make sure that the books are kept\nin good condition by the people using them. He is also expected to make sure copies of all valuable texts are made and\nstored in a safe place. He eyes you carefully wondering if you can be trusted not to damage these elven texts.",
+     "gear": [
+      "a grey shirt (worn on body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "An elven librarian",
+     "an elven librarian"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven librarian is here taking care of all the books."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "An elderly elf, still upright but with a careworn, watchful face and long silver-grey hair. He wears a grey shirt, grey trousers, soft leather boots and a plain ring, and holds a bound book. Use the Elf_Archer body without the bow, recoloured grey, with grey hair.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "750adfbaf537",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This elderly elf is charged with taking care of all the books",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description names an elderly elf in a grey shirt and pants, so the existing elf body works with a grey recolour and a book."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-librarian",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven librarian"
+ }
+}

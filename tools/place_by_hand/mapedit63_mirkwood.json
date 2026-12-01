@@ -1,0 +1,609 @@
+{
+	"name": "mapedit63-mirkwood",
+	"who": "the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				514.0,
+				-90.0,
+				584.0,
+				-68.0
+			]
+		},
+		{
+			"frame": "space:secret-clearing",
+			"box": [
+				565.0,
+				-82.0,
+				578.0,
+				-70.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:109014",
+			"frame": "",
+			"at": [
+				519.0,
+				-79.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Eerie Forest a storey up over its MMapper cell, the ridge over the forest (108907's way up to it, \"up over a small rise\"); the ground cell freed"
+		},
+		{
+			"room": "map:106065",
+			"frame": "",
+			"at": [
+				519.0,
+				-80.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Eerie Forest a storey up with 109014, the ridge; the ground cell freed for the chunk's tunnel 108895"
+		},
+		{
+			"room": "map:109015",
+			"frame": "",
+			"at": [
+				520.0,
+				-79.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Ridge above the Road a storey up with the ridge, by its words (\"The forest rises into a ridge ... An old forest trail lies far below, to the north\"); the ground cell freed for 108901"
+		},
+		{
+			"room": "map:106290",
+			"frame": "",
+			"at": [
+				521.0,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Spidery Grove directly south of 106280 (its north exit), the chunk moved south into the cells the ridge freed"
+		},
+		{
+			"room": "map:108901",
+			"frame": "",
+			"at": [
+				520.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Ravaged Mirkwood north of 106433, in 109015's ground cell; its north way to the tunnel 109056 (an instance under the road)"
+		},
+		{
+			"room": "map:106433",
+			"frame": "",
+			"at": [
+				520.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Dreary Forest under 108901, west of 106432, east of 108895: the chunk's shape kept"
+		},
+		{
+			"room": "map:106432",
+			"frame": "",
+			"at": [
+				521.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): Dreary Forest directly north of 106431 (its south exit)"
+		},
+		{
+			"room": "map:108895",
+			"frame": "",
+			"at": [
+				519.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Tunnel under the Forest between 106628 and 106433, under the ridge's 106065"
+		},
+		{
+			"room": "map:106628",
+			"frame": "",
+			"at": [
+				518.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Ravaged Forest directly south of 108907 (its north exit)"
+		},
+		{
+			"room": "map:112511",
+			"frame": "",
+			"at": [
+				518.0,
+				-81.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Very Dangerous Slope (112511, a deathtrap, never drawn) a storey over In the Shade of Forested Hills 111059, whose climb up leads to it, out of the cell (518,-80) A Ravaged Forest 106628 now takes south of 108907",
+			"was": [
+				518.0,
+				-80.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:110087",
+			"frame": "space:avenue-of-black-wild-willows",
+			"at": [
+				538.5,
+				-88.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 3 (the user, 2026-10-18: \"110086 and 110087 should be an instance, though if possible turned a bit to the west, while the exit leads to 107960, as oneway\"): Avenue of Black, Wild Willows (110087) half a cell west of 110086 in the instance's own frame: the avenue turned a bit to the west, its sides still meeting",
+			"was": [
+				539.0,
+				-88.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:108657",
+			"frame": "space:secret-clearing",
+			"at": [
+				571.0,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): An Old Overgrown Path directly south of 107274 (its north [door])"
+		},
+		{
+			"room": "map:108658",
+			"frame": "space:secret-clearing",
+			"at": [
+				570.0,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Amidst Twisted Trees west of 108657 (its east [door]), as MMapper had them side by side"
+		},
+		{
+			"room": "map:111069",
+			"frame": "space:secret-clearing",
+			"at": [
+				571.0,
+				-77.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Narrow Tunnel a storey under 108657 (its south [door] behind \"a rock covered in moss\"; \"No light comes in through the exit from the north ... The ceiling is high above\"): the tunnel under the forest hill"
+		},
+		{
+			"room": "map:111070",
+			"frame": "space:secret-clearing",
+			"at": [
+				570.0,
+				-77.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Rocky Tunnel west of 111069 on its storey, under 108658"
+		},
+		{
+			"room": "map:107348",
+			"frame": "",
+			"at": [
+				564.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): Deep in a Thicket east of 107347 ([door]), on the map (no instance)"
+		},
+		{
+			"room": "map:107349",
+			"frame": "",
+			"at": [
+				565.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): Woven Lair between the Trees east of 107348"
+		},
+		{
+			"room": "map:107350",
+			"frame": "",
+			"at": [
+				566.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): A Webbed Hole east of 107349"
+		},
+		{
+			"room": "map:107351",
+			"frame": "",
+			"at": [
+				566.0,
+				-75.5,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): Giant, Webbed Cavern a storey under 107350 (its down, \"a large, web-covered hole\") and reaching under the cell west of 108136, whose west [door] leads down into it (\"Towards the south-east the floor slopes up\")",
+			"size": [
+				1.0,
+				2.0
+			]
+		},
+		{
+			"room": "map:111042",
+			"frame": "",
+			"at": [
+				565.0,
+				-76.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): Rough, Earthy Tunnel a storey under 107349 (its down [door])"
+		},
+		{
+			"room": "map:111043",
+			"frame": "",
+			"at": [
+				565.0,
+				-77.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): Winding Earthy Tunnel south of 111042 on its storey (111042's south, 111043's north); 111044's way down falls into it"
+		},
+		{
+			"room": "map:108128",
+			"frame": "",
+			"at": [
+				564.25,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 6 (the user, 2026-10-18: \"This room 111044 may go one storey below and then 108128 and 107344 may seemlessly connect above it. other option 111044 may be an instance and squeeze in the room 1s\"): Among the Twisted Trees widened east into the west half of 111044's freed cell, so its east side meets 107344",
+			"size": [
+				1.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:107344",
+			"frame": "",
+			"at": [
+				565.75,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 6 (the user, 2026-10-18: \"This room 111044 may go one storey below and then 108128 and 107344 may seemlessly connect above it. other option 111044 may be an instance and squeeze in the room 1s\"): A Humid Forest widened west into the east half of 111044's freed cell, so its west side meets 108128",
+			"size": [
+				1.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:107315",
+			"frame": "",
+			"at": [
+				569.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Dead Forest along the Road the whole cell 106715 freed: north side on 107259, east side on 107316, south on 106233",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:107316",
+			"frame": "",
+			"at": [
+				570.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Sinister Forest placed normally, the whole of its MMapper cell now the Bower is an instance (\"connecting to normal placed 107316\"): west on 107315, east on 107314",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:106715",
+			"frame": "",
+			"at": [
+				568.25,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Foggy Tree Line squeezed into the east half of 107235's cell (\"106715 must be squeezed into 107235 instead\"), its south on 106230",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:107235",
+			"frame": "",
+			"at": [
+				567.75,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Misty Woodland the west half of its cell, its west [door] on 107236, its east on 106715",
+			"size": [
+				0.5,
+				1.0
+			]
+		},
+		{
+			"room": "map:111353",
+			"frame": "",
+			"at": [
+				576.0,
+				-85.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 9 (the user, 2026-10-18: \"116267 and its 2 x 4 zone fits well into the map, no need to shift it away\"): Spider Hatchery (CAVERN) a storey under 111350, its up"
+		},
+		{
+			"room": "map:111354",
+			"frame": "",
+			"at": [
+				577.0,
+				-85.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.63 item 9 (the user, 2026-10-18: \"116267 and its 2 x 4 zone fits well into the map, no need to shift it away\"): Gruesome Feeding Cave a storey under 111351, its up, east of 111353 on its storey"
+		}
+	],
+	"spaces": {
+		"space:a-tunnel-under-the-forest": {
+			"name": "A Tunnel under the Forest",
+			"rooms": [
+				"map:109056"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Tunnel under the Forest (109056) a small instance (the user's offer) between Spidery Grove 106290 (its south) and Ravaged Mirkwood 108901 (its north), which the move set on either side of the Old Forest Road: the tunnel runs under the road",
+			"front": "map:106290 south",
+			"portals": {
+				"map:108901 north": {
+					"look": "none",
+					"evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): the tunnel's south [door] from Ravaged Mirkwood 108901"
+				}
+			}
+		},
+		"space:decomposed-cottage": {
+			"name": "Decomposed Cottage",
+			"rooms": [
+				"map:106126"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 2 (the user, 2026-10-18: \"106126 should be a small squeezed in instance\"; \"Needs some forest-instance type of entrance\"): Decomposed Cottage within Dense Vegetation (106126) a small instance entered from 106127 by its south [door] and from 106094 by its west [door], a forest entrance (a gap in the thicket); its cell (526,-86) freed",
+			"front": "map:106127 south",
+			"portals": {
+				"map:106094 west": {
+					"look": "none",
+					"evidence": "MAPEDIT.63 item 2 (the user, 2026-10-18: \"106126 should be a small squeezed in instance\"; \"Needs some forest-instance type of entrance\"): the cottage's east [door] from Deep in the Mirkwood Tangle 106094"
+				}
+			}
+		},
+		"space:avenue-of-black-wild-willows": {
+			"name": "Avenue of Black, Wild Willows",
+			"rooms": [
+				"map:110086",
+				"map:110087"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 3 (the user, 2026-10-18: \"110086 and 110087 should be an instance, though if possible turned a bit to the west, while the exit leads to 107960, as oneway\"): the Avenue of Black, Wild Willows (110086, 110087) one instance entered from Old Forest Road 105962 by its south [door] (an opening in the black willows); 110087's south leaves it one-way into 107960; their cells (539,-87..-88) freed",
+			"front": "map:105962 south"
+		},
+		"space:dark-narrow-tunnel": {
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): (a) the spider lair (Dark, Narrow Tunnel 108137, 109267-109269) an instance, entered from 108136's north (a web-hung opening between the trunks)"
+		},
+		"space:deep-in-a-thicket": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): (b) Deep in a Thicket (107348) and its rooms not an instance: laid on the map by their exits (hand lines of this spec)"
+		},
+		"space:rough-earthy-tunnel": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.63 item 5 (the user, 2026-10-18: \"108137 should be instance, then 107348 and its followup rooms may be placed where they fit on the map, just following the exits\"): (b) the Rough and Winding Earthy Tunnels (111042, 111043), the rule's miniature under 107349, laid on the map a storey under 107349 by hand lines of this spec"
+		},
+		"space:narrow-tunnel-4": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): the Narrow and Rocky Tunnels (111069, 111070), the rule's miniature at 108657, laid a storey under 108657 and 108658 by hand lines of this spec"
+		},
+		"space:secret-clearing": {
+			"add": [
+				"map:111069",
+				"map:111070"
+			],
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): the Narrow and Rocky Tunnels (111069, 111070) rooms of this place (they were its nested rule miniature cave:mume:11351350's), a storey under 108657 and 108658"
+		},
+		"space:secluded-animal-trail": {
+			"name": "Secluded Animal Trail",
+			"rooms": [
+				"map:111044"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 6 (the user, 2026-10-18: \"This room 111044 may go one storey below and then 108128 and 107344 may seemlessly connect above it. other option 111044 may be an instance and squeeze in the room 1s\"): the second option: Secluded Animal Trail (111044) a small instance entered by Deserted Orc Camp 107256's north [door]; the first (a storey under its cell) leaves its south [door] to 107256 between two storeys and takes the cell under it item 5's Winding Earthy Tunnel 111043 needs; 108128 and 107344 widened to meet over its freed cell",
+			"front": "map:107256 north"
+		},
+		"space:the-cave-like-bower": {
+			"name": "The Cave-like Bower",
+			"rooms": [
+				"map:107265"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): The Cave-like Bower (107265) an instance entered from Deep Forest Prominence 107260 by its south [door] (a dark bower of living wood); its place freed for 107315",
+			"front": "map:107260 south",
+			"portals": {
+				"map:107260 south": {
+					"at": [
+						570.0,
+						-80.28125
+					],
+					"size": [
+						0.4375,
+						0.4375
+					]
+				}
+			}
+		},
+		"space:inside-a-tree": {
+			"name": "Inside a Tree",
+			"rooms": [
+				"map:106275"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 8 (the user, 2026-10-18: \"106254 mmust be above it's parent room. 106275 instance or storey under its parent room 106266\"; \"107233 must be storey up the parent room\"): (b) Inside a Tree (106275) a small instance entered from On a Giant, Fallen Trunk 106266 by its down [door] (the user's second option: a storey under 106266 would leave its east way to 106267 and west way to 106274 between storeys), and from 106267 and 106274 at the trunk's ends; its cell (570,-86) freed",
+			"front": "map:106266 down",
+			"portals": {
+				"map:106267 west": {
+					"look": "none",
+					"evidence": "MAPEDIT.63 item 8 (the user, 2026-10-18: \"106254 mmust be above it's parent room. 106275 instance or storey under its parent room 106266\"; \"107233 must be storey up the parent room\"): the trunk's east end at the roots, from In Front of Giant Roots 106267"
+				},
+				"map:106274 east": {
+					"look": "none",
+					"evidence": "MAPEDIT.63 item 8 (the user, 2026-10-18: \"106254 mmust be above it's parent room. 106275 instance or storey under its parent room 106266\"; \"107233 must be storey up the parent room\"): the trunk's west end, from The Twisted Forest Floor 106274"
+				}
+			}
+		},
+		"space:forest-of-cobwebs": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.63 item 9 (the user, 2026-10-18: \"116267 and its 2 x 4 zone fits well into the map, no need to shift it away\"): the zone of 116267 (enclosed:mume:9670635, 10 rooms) not an instance: in the world at its MMapper cells, x 574-577, rows -85 and -84, 116267 meeting 111280 by its west [door]"
+		},
+		"space:spider-hatchery": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.63 item 9 (the user, 2026-10-18: \"116267 and its 2 x 4 zone fits well into the map, no need to shift it away\"): the Spider Hatchery and the Gruesome Feeding Cave (111353, 111354), the rule's miniature under 111350, laid a storey under 111350 and 111351 by hand lines of this spec"
+		},
+		"space:hidden-stream": {
+			"name": "Hidden Stream",
+			"rooms": [
+				"map:112029"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.63 item 10 (the user, 2026-10-18: \"112029 instance\"): Hidden Stream (112029) an instance entered from Menacing Forest 111327 by its west [door] and from Rotting Trees 111639 by its east [door] (a hidden tunnel mouth in the forest floor); its cell freed",
+			"front": "map:111327 west",
+			"portals": {
+				"map:111639 east": {
+					"look": "none",
+					"evidence": "MAPEDIT.63 item 10 (the user, 2026-10-18: \"112029 instance\"): its west [door] from Rotting Trees 111639"
+				}
+			}
+		}
+	},
+	"watch": [
+		106290.0,
+		109056.0,
+		108901.0,
+		106433.0,
+		106432.0,
+		108895.0,
+		106628.0,
+		108907.0,
+		109014.0,
+		109015.0,
+		106065.0,
+		106063.0,
+		106280.0,
+		106431.0,
+		105938.0,
+		105939.0,
+		106126.0,
+		106127.0,
+		106094.0,
+		110086.0,
+		110087.0,
+		105962.0,
+		107960.0,
+		107274.0,
+		108657.0,
+		108658.0,
+		111069.0,
+		111070.0,
+		107273.0,
+		107275.0,
+		107272.0,
+		108136.0,
+		108137.0,
+		109267.0,
+		109268.0,
+		109269.0,
+		107347.0,
+		107348.0,
+		107349.0,
+		107350.0,
+		107351.0,
+		111042.0,
+		111043.0,
+		111044.0,
+		107256.0,
+		108128.0,
+		107344.0,
+		107265.0,
+		107260.0,
+		107315.0,
+		107316.0,
+		107259.0,
+		107314.0,
+		106715.0,
+		107235.0,
+		106230.0,
+		107236.0,
+		106254.0,
+		106251.0,
+		106275.0,
+		106266.0,
+		106267.0,
+		106274.0,
+		107233.0,
+		107230.0,
+		116267.0,
+		111348.0,
+		111349.0,
+		111282.0,
+		111350.0,
+		111351.0,
+		111352.0,
+		111355.0,
+		111353.0,
+		111354.0,
+		111280.0,
+		112029.0,
+		111327.0,
+		111639.0,
+		105940.0,
+		106293.0,
+		106279.0,
+		112465.0,
+		106064.0,
+		107346.0,
+		107338.0,
+		107255.0,
+		107261.0,
+		107266.0,
+		107257.0,
+		106268.0,
+		106269.0,
+		106265.0,
+		106264.0,
+		111283.0,
+		111326.0,
+		111629.0,
+		111314.0,
+		107267.0,
+		107262.0,
+		107270.0,
+		107269.0,
+		107271.0,
+		106233.0,
+		106227.0,
+		107237.0,
+		107238.0,
+		106128.0,
+		106095.0,
+		106090.0,
+		107995.0,
+		105961.0,
+		105963.0,
+		106020.0,
+		106008.0,
+		107961.0
+	]
+}

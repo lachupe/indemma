@@ -1,0 +1,176 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dark-tunnel-5852447",
+ "space": "space:a-dark-tunnel-2",
+ "bundle_hash": "e6aaef1cbc59",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden door of roots in a rocky outcropping of the Trollshaws opens on troll-dug tunnels: a low-roofed passage, a three-way branching with a caved-in dead-end quarters, a nexus where earth trolls dig, and a narrow tunnel south to a small damp cavern with a slow underground stream, from which a hidden boulder leads up to a pond shore under a sheer rock face. From the stream a walker dives down into a cramped flooded cleft, swims north as floor and roof climb, and surfaces in a large lofty cavern of stagnant water whose dry eastern end is a smooth natural cave.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:16012562",
+   "name": "In a Low-roofed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cramped and dark, this tunnel would"
+  },
+  {
+   "key": "mume:3485958",
+   "name": "A Crumbling Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "tunnel cuts into the cold, hard rock"
+  },
+  {
+   "key": "mume:4020832",
+   "name": "At a Caved-in Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has been burrowed into the rock"
+  },
+  {
+   "key": "mume:2196982",
+   "name": "At a Nexus",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Three tunnels meet here, branching off"
+  },
+  {
+   "key": "mume:6884661",
+   "name": "A Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "as it squeezes through the bedrock"
+  },
+  {
+   "key": "mume:4317039",
+   "name": "A Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof of the tunnel is"
+  },
+  {
+   "key": "mume:8869281",
+   "name": "In a Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Though the cave is fairly small"
+  },
+  {
+   "key": "mume:5852447",
+   "name": "A Dark and Chilly Waterway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this deep underground stream flow"
+  },
+  {
+   "key": "fp:00f4a291a0e6",
+   "name": "In the Depths of the Underground Waterway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the cold, hard rock of the hills"
+  },
+  {
+   "key": "fp:3cc9fbd44808",
+   "name": "In the Depths of an Underground Waterway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "To the south the tunnel walls converge"
+  },
+  {
+   "key": "fp:d084d7600fe5",
+   "name": "On an Underground Waterway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cavern is large and lofty"
+  },
+  {
+   "key": "fp:74708c6a67af",
+   "name": "A Smooth-walled Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cavern appears to be a natural one"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:00f4a291a0e6",
+   "exit": "up",
+   "to": "mume:5852447",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "this deep underground stream flow"
+  },
+  {
+   "from": "fp:3cc9fbd44808",
+   "exit": "north",
+   "to": "fp:d084d7600fe5",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "both the floor and roof climb higher"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "this deep underground stream flow",
+   "both the floor and roof climb higher",
+   "It should be possible to",
+   "the floor slopes upward to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16012562",
+   "exit": "east",
+   "to": "At the Slopes of a Rocky Outcropping",
+   "what": "a hidden door of roots at the foot of a rocky outcropping, a breeze blowing in"
+  },
+  {
+   "room": "mume:8869281",
+   "exit": "up",
+   "to": "Along a Sheer Rock Face",
+   "what": "a hidden boulder up to a shelf of shore by a pond under a sheer rock face"
+  }
+ ],
+ "doubts": [
+  "The depth of the dive from the Dark and Chilly Waterway into the flooded cleft is not given; storey is a guess and it may be deep.",
+  "Whether the surfaced pool On an Underground Waterway lies at the same height as the first stream pool (both level 0 here) is not said; a second look should check the two stagnant waters as one water table.",
+  "In the Depths of an Underground Waterway (fp:3cc9fbd44808) has no sun flag; it is read under rock from its tunnel walls and its depth under water.",
+  "The dry tunnels are read as troll-dug (hewn) from the digging trolls, the burrowed quarters and the failed digging; the Low-roofed Tunnel's own text does not say whether it is dug or natural.",
+  "The flooded cleft 'has been cut through' the rock, by water or by hands is not said; it is read natural.",
+  "The Damp Cavern's way up through a hidden boulder reaches a sunlit pond shore under a sheer rock face to the north; the drawing should put the cavern under that shelf, and MMapper's flat sheet gives no hint how far below."
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small mound of brown earth with clear water trickling from it into a small dark round pond at its base. The pond is edged with a few grey stones and green moss. Side view, on a plain background. Simple low-poly shapes.",
+   "category": "other",
+   "colours": [
+    "earth brown",
+    "dark water",
+    "moss green"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "This is a room fixture, so it may need no model at all."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The water is clear and has no particular smell. It flows from a small mound of earth into a dark pond.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "drink container",
+    "key": "spring",
+    "keywords": [
+     "spring",
+     "water"
+    ],
+    "names": [
+     "a spring"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "A small mound of earth with clear water welling from it. The water runs down into a small, dark pond at its foot. Grass and stones edge the pond.",
+   "material": [
+    "earth",
+    "water",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d499537c2ff7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It flows from a small mound of earth into a dark pond",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    1.5,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives clear water flowing from a mound of earth into a dark pond. It is a fixed drink source in a room, not something carried."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spring"
+ }
+}

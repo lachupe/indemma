@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin gold chain necklace of many small round links with a small hook clasp at one end. A teardrop-shaped gold pendant hangs at the other end with one deep green emerald set in its face. Dull aged gold, dark green stone. Laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "deep green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Over a hundred small rings have been linked together form a chained necklace with a small hook clasp on one side, and a pendant on the other end. On examining the chain further, it appears to be quite sturdy despite its rather diminuitive size. The pendant is shaped like a teardrop and has room for a gem to be mounted. The pendant has been embedded with a lustrous green emerald.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "golden pendant with a deep green gem",
+    "keywords": [
+     "pendant",
+     "golden",
+     "deepgreen-pendant",
+     "green"
+    ],
+    "names": [
+     "a golden pendant with a deep green gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fine chain of over a hundred small linked rings closes with a little hook clasp at one end. A teardrop-shaped gold pendant hangs from the other end, with a green emerald set in its face. The chain is small but sturdy, and the gold is dim with age.",
+   "material": [
+    "gold",
+    "emerald"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b9fb65d94def",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pendant is shaped like a teardrop",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The description gives the chain of small rings, the hook clasp, the teardrop pendant and the emerald. It is a jewel with no stock kit, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-pendant-with-a-deep-green-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden pendant with a deep green gem"
+ }
+}

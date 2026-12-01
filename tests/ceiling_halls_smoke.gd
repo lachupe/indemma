@@ -1,0 +1,75 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# One ceiling over an open space (RoomCeiling.join_open_rooms(), FIX.691; the user in Gabil Felak, 2026-11-28: "Some rooms had higher, some
+# rooms had lower ceiling. In the same cavern"), no map. Two rooms of a read hall whose ceiling is out of sight, and round them:
+#   - a room open onto the hall, saying no height, of the same walls: one ceiling with it, under its dark;
+#   - a shop (the map's SHOP flag) open onto it, and a room behind a door: their own ceilings;
+#   - a room of other walls (masonry) open onto it, and one saying its own height: their own;
+#   - a room open onto the joined room only: not reached (one step);
+#   - a hall with a rise: a room open onto it takes the rise.
+#
+#   ./run.sh --headless --script tests/ceiling_halls_smoke.gd
+
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+
+var failed: bool = false
+
+func room(id: String, name: String, position: Array, exits: Dictionary, doors: Array = [], mobflags: Array = []) -> Dictionary:
+	var entry: Dictionary = {"room_id": id, "server_id": "", "name": name, "attributes": {}, "map_position_enu": position,
+		"fields": {"terrain": ["CITY"], "description": ["A place."], "sundeath": ["NO_SUNDEATH"], "mobflag": mobflags}, "exits": {}}
+	for direction: String in exits:
+		entry["exits"][direction] = {"outgoing": [str(exits[direction])], "door_name": "", "flags": ["EXIT", "DOOR"] if direction in doors else ["EXIT"],
+			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
+	return entry
+
+func run() -> void:
+	var map := MapCatalogue.new()
+	# 1 2 are the hall; 3 open east of 2; 4 a shop north of 1; 5 behind a door south of 1; 6 of other walls north of 2; 7 its own height
+	# south of 2; 8 open east of 3 only.
+	map.index_room(room("1", "Great Cavern", [0, 0, 0], {"east": "2", "north": "4", "south": "5"}, ["south"]))
+	map.index_room(room("2", "Great Cavern", [1, 0, 0], {"west": "1", "east": "3", "north": "6", "south": "7"}))
+	map.index_room(room("3", "The Pool", [2, 0, 0], {"west": "2", "east": "8"}))
+	map.index_room(room("4", "A Shop", [0, 1, 0], {"south": "1"}, [], ["SHOP"]))
+	map.index_room(room("5", "Store Room", [0, -1, 0], {"north": "1"}, ["north"]))
+	map.index_room(room("6", "Carved Hall", [1, 1, 0], {"south": "2"}))
+	map.index_room(room("7", "High Niche", [1, -1, 0], {"north": "2"}))
+	map.index_room(room("8", "Beyond the Pool", [3, 0, 0], {"west": "3"}))
+	var overlay := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		overlay.set_room_entry(id, {"ceiling_hall": "h1", "ceiling_unseen": true, "masonry": "natural"})
+	for id: String in ["3", "4", "5", "8"]:
+		overlay.set_room_entry(id, {"masonry": "natural"})
+	overlay.set_room_entry("6", {"masonry": "dressed_stone"})
+	overlay.set_room_entry("7", {"masonry": "natural", "ceiling_rise": 2.0})
+	check(RoomCeiling.hall_of(map, overlay, "1").get("id", "") == RoomCeiling.hall_of(map, overlay, "2").get("id", "x"), "rooms 1 and 2 are one read hall")
+	var hall: String = str(RoomCeiling.hall_of(map, overlay, "1").get("id", ""))
+	check(str(RoomCeiling.hall_of(map, overlay, "3").get("id", "")) == hall and bool(RoomCeiling.hall_of(map, overlay, "3").get("unseen", false)),
+		"the pool open onto the hall is one ceiling with it, under its dark: %s" % [RoomCeiling.hall_of(map, overlay, "3")])
+	check(bool(RoomCeiling.outline_of(map, overlay, "3").get("unseen", false)), "the pool's ceiling is out of sight, as the hall's")
+	for id: String in ["4", "5", "6", "7", "8"]:
+		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.rooms[id].get("name", "")])
+	# A hall with a rise: the room open onto it takes the rise.
+	var risen := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		risen.set_room_entry(id, {"ceiling_hall": "h2", "ceiling_rise": 6.0, "masonry": "natural"})
+	risen.set_room_entry("3", {"masonry": "natural"})
+	var plain := MapOverlay.new()
+	plain.set_room_entry("3", {"masonry": "natural"})
+	check(float(RoomCeiling.hall_of(map, risen, "3").get("rise", 0.0)) == 6.0, "the room open onto a risen hall is in it")
+	var joined_room: Dictionary = RoomCeiling.outline_of(map, risen, "3")
+	var alone: Dictionary = RoomCeiling.outline_of(map, plain, "3")
+	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),
+		"it rises with its hall: %.2f over %.2f alone" % [float(joined_room["lift"]) + float(joined_room["rise"]), float(alone["lift"]) + float(alone["rise"])])
+	# Out of sight with a rise said (FEAT.285): still the dark; on the world's land the walls go no higher than under the rock (no
+	# hill for them to come out through is checked here; an instance's dark stands as high as said).
+	var dark_high := MapOverlay.new()
+	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
+	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
+	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
+	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))
+	if failed:
+		end_test(1)
+		return
+	print("PASS: rooms open onto a hall share its ceiling; a shop, a door, other walls or their own height keep theirs")
+	end_test(0)

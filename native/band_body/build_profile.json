@@ -1,0 +1,8 @@
+{
+	"enabled_classes": [
+		"Mesh",
+		"OS",
+		"Engine",
+		"SceneTree"
+	]
+}

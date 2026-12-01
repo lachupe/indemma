@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "half-elf",
+   "basis": "stated",
+   "brief": "A tall slender woman with slightly pointed ears, a grave calm face and a pale scar across one cheek, dark hair tied back. She wears a long plain gown of muted blue wool, a grey-blue cloak and a brown leather belt. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "muted woad blue",
+    "slate grey",
+    "dark brown leather",
+    "pale skin"
+   ],
+   "culture": "half-elven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "uiniel half-elven",
+    "names": [
+     "Uiniel half-elven"
+    ],
+    "now": {
+     "archetype": "half-elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "half-elf",
+    "room": [
+     "A scarred half-elven lady dressed in blue is here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, slender half-elven woman with a calm, grave face. A pale old scar runs across one cheek, and her dark hair is bound back simply. She wears a long gown of muted blue wool under a grey-blue travelling cloak with a plain leather belt. Retint the Ice_Elf body from icy pastels to a sober dyed blue, drop any ornament and add the scar.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fe862925ca3d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A scarred half-elven lady dressed in blue",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line gives a scarred half-elven lady in blue. The name-matched Ice_Elf body fits a graceful half-elf, so only its colours and the scar need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:uiniel-half-elven",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "uiniel half-elven"
+ }
+}

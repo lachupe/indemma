@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "implied",
+   "brief": "A large wild mountain cat, side view, muscular lean body, tawny brown short fur, pale buff muzzle and belly, dark brown tip on a long thick tail, small rounded ears, crouched ready to leap, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "attack_bite",
+    "pounce",
+    "run"
+   ],
+   "colours": [
+    "tawny brown",
+    "pale buff",
+    "dark brown tail tip"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The Quaternius cat may read too much like a house cat even when scaled up."
+   ],
+   "fit": "variant",
+   "height_m": 0.75,
+   "input": {
+    "key": "mountain lion",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This wild cat eyes you closely and moves as silent as the night. Impressively, he leaps swiftly from rock to rock in\nthe terrain he's so accustomed to.",
+     "kind": "multipede",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "A mountain lion",
+     "mountain lion",
+     "a mountain lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A mountain lion eyes you closely and prepares to pounce for his next meal."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Grey Havens",
+     "the Lhun Valley"
+    ]
+   },
+   "look": "Use the pack cat body scaled up to a big mountain cat about 0.75 m at the shoulder and recoloured tawny. It is a muscular male with a long thick tail, a pale muzzle and a dark tail tip, crouched and ready to pounce among the rocks.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b35c24b9f0ba",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "leaps swiftly from rock to rock",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name and text describe a wild cat that leaps from rock to rock. The current cat body can serve once it is scaled and recoloured tawny."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mountain-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mountain lion"
+ }
+}

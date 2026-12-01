@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "log-jam-in-the-anduin-river-9460777",
+ "space": "space:log-jam-in-the-anduin-river",
+ "bundle_hash": "b3025ab3ce61",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "From a ruined log dock on the east bank a walker steps onto an enormous log jam that spans the Anduin, a rough, rocking path of wet logs zig-zagging over the river under the open sky. Three stretches of the jam lead west to a muddy riverside, with ways south into the driftwood of the river.",
+ "kind": "river crossing",
+ "rooms": [
+  {
+   "key": "mume:12977452",
+   "name": "Log Jam in the Anduin River",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Partly underwater, partly afloat, an enormous log jam"
+  },
+  {
+   "key": "mume:7420413",
+   "name": "Log Jam in the Anduin River",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cross\nthe mighty river with dry feet"
+  },
+  {
+   "key": "fp:bcc84d012ada",
+   "name": "Log Jam in the Anduin River",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a massive log jam which seems to span"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "sometimes rising, sometimes descending",
+   "flag:SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12977452",
+   "exit": "east",
+   "to": "Ruined Log Dock",
+   "what": "the jam meets the tilted log dock on the bank"
+  },
+  {
+   "room": "mume:12977452",
+   "exit": "south",
+   "to": "Driftwood in the Anduin",
+   "what": "off the jam into the river's driftwood"
+  },
+  {
+   "room": "fp:bcc84d012ada",
+   "exit": "south",
+   "to": "Driftwood in the Anduin",
+   "what": "off the jam into the river's driftwood"
+  },
+  {
+   "room": "fp:bcc84d012ada",
+   "exit": "west",
+   "to": "Muddy Riverside",
+   "what": "the jam reaches the muddy west bank"
+  },
+  {
+   "room": "mume:7420413",
+   "exit": "",
+   "to": "Log Jam in the Anduin River",
+   "what": "a one-way step onto the jam from another stretch of it"
+  }
+ ],
+ "doubts": [
+  "The outside room mume:13495820 'Log Jam in the Anduin River' has the same text as fp:bcc84d012ada and leads east into mume:7420413 with no way back; it is probably the same stretch of the jam mapped twice, and the mapper should check whether one of the two should be merged into the place.",
+  "Every room has unmapped exits north (and mume:7420413 south); where they lead is unknown, and a second look in the game should map them before the jam's outline is drawn.",
+  "The jam is made of drifted logs, which I wrote natural; the drawing should show a floor of logs on the water rather than open water or a built bridge.",
+  "The path rises and descends over the logs but no step is given a height, so I kept the whole jam on one level."
+ ]
+}

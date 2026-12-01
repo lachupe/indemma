@@ -1,0 +1,145 @@
+{
+ "prompt": "pr-1",
+ "place": "the-dark-hall-10409313",
+ "space": "space:the-dark-hall",
+ "bundle_hash": "5e09062cd586",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small, newly built dark chapel hidden in the Broken Hills: a hidden door in the hillside leads to its unlovely front, then a corridor of three snuffed-torch halls with a library, a hidden priests' room behind a shelf, and the Praying Room with its sacrificial altar. A second way in drops from the foot of a cliff by a small waterfall through hidden vegetation into a dirty snake cavern and a low ancient tunnel, which ends at a door leading up into the Praying Room.",
+ "kind": "chapel",
+ "rooms": [
+  {
+   "key": "mume:3083151",
+   "name": "Entrance to the Dark Chapel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:2388454",
+   "name": "The Dark Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3951306",
+   "name": "The Dark Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:11580775",
+   "name": "The Dark Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:1201701",
+   "name": "The Small Library",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7677064",
+   "name": "The Praying Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:10992644",
+   "name": "The Hidden Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:8024356",
+   "name": "A Dirty Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You are in a very small cavern"
+  },
+  {
+   "key": "mume:10176738",
+   "name": "A Small Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You are in small dark tunnel."
+  },
+  {
+   "key": "mume:15202848",
+   "name": "A Small Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You are in a small dark tunnel."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15202848",
+   "exit": "up",
+   "to": "mume:7677064",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The tunnel ends abruptly in the north.",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3083151",
+   "exit": "north",
+   "to": "The Broken Hills",
+   "what": "a hidden door (harrow) in the broken hills before the chapel front"
+  },
+  {
+   "room": "mume:8024356",
+   "exit": "up",
+   "to": "The Small Waterfall",
+   "what": "a hidden opening up through dense vegetation at the foot of a cliff by a brook"
+  }
+ ],
+ "doubts": [
+  "The entrance says 'You are in front of a dark chapel' as if standing outside a building, yet it is NO_SUNDEATH and TUNNEL; check whether the chapel front stands in a cave under the Broken Hills or should be drawn under a roof.",
+  "Neither text says how the door up from the Small Tunnel reaches the Praying Room (trapdoor, stair, ladder) or how high it is; the storey rise and the shaft are a guess.",
+  "The small tunnels are 'very ancient, but well kept' with rocks on the floor; whether they are hewn or a natural passage is not said.",
+  "The chapel halls are built rooms under rock with no word on what is overhead; decide whether they are a built chapel inside the hills (under_rock) or a roofed building (indoors).",
+  "The snake cavern and tunnels, entered from the Small Waterfall and joined to the chapel only by a one-way door up into the Praying Room, may be a separate cave rather than part of the chapel; check whether they belong in this place.",
+  "The Hidden Room is entered north from the library behind a shelf but its only exit is a one-way door east into the first Dark Hall; check that the layout keeps it between the library and that hall."
+ ]
+}

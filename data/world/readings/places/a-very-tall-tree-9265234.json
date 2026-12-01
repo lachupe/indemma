@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "a-very-tall-tree-9265234",
+ "space": "space:a-very-tall-tree",
+ "bundle_hash": "69feeb1cf804",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A single, extremely tall tree standing alone on the grass plains of Lorien, entered from the plains on all four sides. A walker climbs its knotty trunk to the crown, where strong branches bear him under the open sky with a view of a forest far to the north and hillocks round about.",
+ "kind": "tree",
+ "rooms": [
+  {
+   "key": "mume:8111915",
+   "name": "A Very Tall Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This area is covered by rich grasses"
+  },
+  {
+   "key": "mume:779030",
+   "name": "Top of the Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "provide a good view of the surrounding area"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8111915",
+   "exit": "up",
+   "to": "mume:779030",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "rises majestically above the plains"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "rises majestically above the plains",
+   "The branches appear to fully support your weight"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8111915",
+   "exit": "north",
+   "to": "Rolling Plains",
+   "what": "open grass plain, no barrier"
+  },
+  {
+   "room": "mume:8111915",
+   "exit": "east",
+   "to": "Muddy Plains",
+   "what": "open grass plain, no barrier"
+  },
+  {
+   "room": "mume:8111915",
+   "exit": "south",
+   "to": "Dry Grasslands",
+   "what": "open grass plain, no barrier"
+  },
+  {
+   "room": "mume:8111915",
+   "exit": "west",
+   "to": "Grasslands",
+   "what": "open grass plain, no barrier"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws Top of the Tree one step west of the tree's foot (420 vs 422), but a tree's crown lies over its foot: the drawing should stack it over the foot, not to the west.",
+  "Top of the Tree has terrain FOREST although it is the crown of one lone tree on a plain; draw it as a single tree's canopy, not a wood.",
+  "Neither room gives the tree's height beyond 'extremely tall'; the climb was written deep, and a second look should choose how high to raise the crown.",
+  "Top of the Tree speaks of dense, thick foliage yet is SUNDEATH: it was read as an open perch under the sky, with the leaves round it rather than over it."
+ ]
+}

@@ -1,0 +1,162 @@
+{
+	"name": "mapedit138-141-caradhras",
+	"who": "the user, 2026-10-26",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				372,
+				-150,
+				385,
+				-136
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:15238",
+			"frame": "",
+			"at": [
+				375.0,
+				-148.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.139 (the user, 2026-10-26, at 15238: \"this room and the room N of it should be placed next to the rooms below it. There is space 1 east of each room\"): Mountain Trail one east of Trail up to the Mountain 15244 (374,-148), its way down; was 3 cells north of it. The cell is free on the surface (15297, a hall of the Old Orc Caves, is drawn inside its instance). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:15237",
+			"frame": "",
+			"at": [
+				375.0,
+				-147.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.139 (the user, 2026-10-26, at 15238: \"this room and the room N of it should be placed next to the rooms below it. There is space 1 east of each room\"): Mountain Trail one east of the Foothills of Caradhras 15242 (374,-147), its way down, and directly north of 15238 (its south exit); was 3 cells north of 15242. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:15236",
+			"frame": "",
+			"at": [
+				376.0,
+				-147.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.139/140 (the user, 2026-10-26: the trail without long lines): Mountain Trail directly east of 15237 (its west exit), following it down the slope; \"Mighty Redhorn is rising high to the east of here\". The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:15235",
+			"frame": "",
+			"at": [
+				376.0,
+				-146.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.139/140 (the user, 2026-10-26): A Trail at the Slope directly north of 15236 (its south exit); \"The trail is winding up along the steep side of Caradhras ... West of you, the rock wall goes down\". The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119153",
+			"frame": "",
+			"at": [
+				376.0,
+				-145.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): A Trail at the Slope directly north of 15235 (its south exit); was at 382,-140, a line of 10 cells across the massif. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119154",
+			"frame": "",
+			"at": [
+				375.0,
+				-145.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): A Turn in the Trail west of 119153 (its east exit), as in MMapper beside it. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119155",
+			"frame": "",
+			"at": [
+				374.0,
+				-145.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Misty Mountains west of 119154 (its east exit); the Glacier Ice Cave down from it stays its instance. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119156",
+			"frame": "",
+			"at": [
+				375.0,
+				-144.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): A Mountain Ridge north of 119154 (its south exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119157",
+			"frame": "",
+			"at": [
+				376.0,
+				-144.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): A Ravine east of 119156 (its west exit); the Dry Cave (119158) its east way, an instance (MAPEDIT.138), \"a dark cave opening can be seen to the east\". The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119160",
+			"frame": "",
+			"at": [
+				375.0,
+				-143.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Rising Mountains west of 119159 (its east exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119161",
+			"frame": "",
+			"at": [
+				374.0,
+				-143.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Misty Mountains west of 119160 (its east exit), north of 119162 (its south exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119162",
+			"frame": "",
+			"at": [
+				374.0,
+				-144.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Misty Mountains north of 119155 (its south exit), south of 119161. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line"
+		},
+		{
+			"room": "map:119159",
+			"frame": "",
+			"at": [
+				376.0,
+				-143.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.140 with FIX.303 (the user, 2026-10-28: \"slopes are still not finished - finish it together with warp rooms\"): Slopes of Caradhras a plain room of the piece in its own cell (376,-143), north of the Ravine 119157 and east of Rising Mountains 119160; the one-room miniature that kept it out of the Arda warp is gone, the warp now fitted to MMapper's cells with Caradhras on the summit LH.3 (FIX.303)"
+		}
+	],
+	"spaces": {
+		"space:a-dry-cave-2": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.138 (the user, 2026-10-26, at 119158 A Dry Cave: \"this one should be an instance\"): the Dry Cave drawn as an instance, its mouth a Portal on the east side of the Ravine 119157 (the rule had it a miniature in 383,-139). Undo: drop this space"
+		}
+	},
+	"watch": [
+		15244,
+		15242,
+		15243,
+		15241,
+		119322,
+		119158
+	]
+}

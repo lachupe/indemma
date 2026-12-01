@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short knife, black metal blade with slight sheen and crude angular runes carved into the flat, hilt carved as a leering goblin head with bared teeth, yellowed bone hilt, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark grey",
+    "yellowed bone"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The hilt material is not stated; bone is a guess.",
+    "The game gives no condition or age data."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "notes": [
+      "Missing."
+     ]
+    },
+    "damage": 5.0,
+    "description": "The blade is made of some black metal. It glistens softly. The hilt has been carved in the shape of a leering goblin-head. Runes are carved on the blade; they speak, in the Black Tongue, of blood, darkness, and Melkor.",
+    "flags": [
+     "Anti-good",
+     "Anti-neutral"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "sacrificial knife",
+    "keywords": [
+     "knife",
+     "sacrificial",
+     "pweapon"
+    ],
+    "names": [
+     "a sacrificial knife"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 30
+   },
+   "kit": "dagger",
+   "look": "A short knife with a black metal blade carrying a soft sheen, with crude runes cut into its flat. The hilt is carved into a leering goblin head with bared teeth, and that head forms the pommel. It is crude and sinister, with no glow.",
+   "material": [
+    "iron",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5c9643738d0e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blade is made of some black metal. It glistens softly. The hilt has been carved in the shape of a leering goblin-head.",
+   "shown": "at belt",
+   "size_m": [
+    0.32,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The black blade and goblin-head hilt are distinct, so it needs its own model rather than the stock dagger. The carved runes are modelled as cuts, not glowing marks."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sacrificial-knife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sacrificial knife"
+ }
+}

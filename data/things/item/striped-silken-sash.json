@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat, smooth with a soft sheen, with lengthwise stripes in dull wine red, faded gold and deep brown, and plain cut ends. Top view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dull wine red",
+    "faded gold",
+    "deep brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "striped silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "striped"
+    ],
+    "names": [
+     "a striped silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long, narrow band of smooth silk with a soft sheen and lengthwise stripes, tied about the waist with the ends left hanging. It has no fittings.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e2caa02ecda",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny",
+   "shown": "worn",
+   "size_m": [
+    1.8,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, sleek, shiny silk band, and the name gives the stripes. It is worn at the belt slot."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped silken sash"
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "_what": "tests/test_room_record_ratchet.py: the room record's disagree census (tools/room_record.py census(): rows whose drawn contradicts the words, by category and word→drawn) as ceilings that may only fall; python3 tests/test_room_record_ratchet.py --lower-ratchet. A key absent here allows none. A ceiling rises only by the user's word, never to land a package.",
+ "census": {
+  "blocked": {
+   "built→C": 41,
+   "growth→C": 119,
+   "growth→L": 2
+  },
+  "door": {
+   "door→boulder": 8,
+   "door→rock": 72,
+   "door→slab": 65,
+   "door→stonedoor": 10,
+   "gate→boulder": 3,
+   "gate→rock": 26,
+   "gate→slab": 35,
+   "gate→stonedoor": 4
+  },
+  "height": {
+   "quoted→drawn over 2x": 4
+  },
+  "material": {
+   "earth→kit": 2,
+   "timber→kit": 2
+  },
+  "sides": {
+   "chasm→F": 10,
+   "chasm→L": 3,
+   "chasm→S": 28,
+   "chasm→T": 10,
+   "gentle_slope→C": 12,
+   "gentle_slope→F": 251,
+   "gentle_slope→L": 7,
+   "gorge→F": 66,
+   "gorge→L": 24,
+   "gorge→S": 110,
+   "gorge→T": 24,
+   "scree→C": 27,
+   "scree→F": 40,
+   "scree→L": 7,
+   "sheer_cliff→F": 74,
+   "sheer_cliff→L": 48,
+   "sheer_cliff→S": 187,
+   "sheer_cliff→T": 79,
+   "slope→C": 117,
+   "slope→F": 477,
+   "slope→L": 50,
+   "steep_slope→F": 148,
+   "steep_slope→L": 93,
+   "steep_slope→S": 163,
+   "waterfall→F": 6,
+   "waterfall→L": 4,
+   "waterfall→S": 3,
+   "waterfall→T": 5
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "boar",
+   "basis": "guess",
+   "brief": "Massive wild boar, high bristly ridge along the back, coarse dark brown-black grizzled coat, long snout, curved yellowed tusks, small eyes, heavy short-legged body, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "charge"
+   ],
+   "colours": [
+    "dark brown",
+    "sooty black",
+    "yellowed ivory",
+    "grizzled grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "great wild boar",
+    "names": [
+     "great wild boar"
+    ],
+    "now": {
+     "archetype": "boar",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "boar",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A massive wild boar with a high bristled ridge along its back, a long snout and curved yellowed tusks. It has a coarse dark brown-black coat, small eyes and a heavy, short-legged frame.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "60e3335b6203",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The pink farm pig matched by name cannot show a great wild boar with tusks and bristles, so it needs a new beast."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:great-wild-boar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "great wild boar"
+ }
+}

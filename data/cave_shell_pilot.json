@@ -1,0 +1,69 @@
+{
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness). top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "frames": [
+    "space:the-old-orc-caves",
+    "space:sloping-corridor"
+  ],
+  "finish": {
+    "natural": [
+      "15283",
+      "8147",
+      "8148",
+      "8149",
+      "8150"
+    ],
+    "rough": [
+      "15295",
+      "15293",
+      "15282",
+      "15315",
+      "15286",
+      "15289",
+      "15306",
+      "119641",
+      "15332",
+      "15321",
+      "15296",
+      "15294",
+      "15285",
+      "15333",
+      "119136"
+    ],
+    "finished": [
+      "15297",
+      "15298",
+      "15303",
+      "111213",
+      "111221",
+      "119135",
+      "119134"
+    ]
+  },
+  "finish_why": {
+    "119136": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (the user, 2026-11-28, at Stone Staircase 119136: \"this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, right?\"; verification 2026-11-30 failed: \"the cave floor that surrounded them is gone: the built rooms float over the dark with no rock around the west and south\"). Moved over Stone Staircase 119141, the three rooms (kit dwarven_ruined, so built) have no cave room beside them on their storey, and the shell's rock reaches only points nearer a shell room than any other room (bake/frame_land.py shell_rock()); round them only the dark instance surround stood. Their words are rock, not masonry: \"The rough, natural ceiling suggests the builders simply took advantage of a natural opening in the rock\", so the shell draws it, rough, with its rock round it. Undo: drop 119136 from finish.rough and this line.",
+    "119135": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Branching Tunnel's words are dwarves' cut rock: \"Regularly spaced steps lead upward, shallow enough to befit the strides of dwarves. The floor and walls are smooth and polished\", so the shell draws it finished (ADR 0095: the dwarves' cut rock runs clean and square), with its rock round it. Undo: drop 119135 from finish.finished and this line.",
+    "119134": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Befouled Chamber's words are cut rock: \"The rock of this chamber is oddly smooth, rising upward like a bowl ... the otherwise polished ceiling\", so the shell draws it finished, with its rock round it. Undo: drop 119134 from finish.finished and this line."
+  },
+  "shape": {
+    "111213": "circle"
+  },
+  "rock": {
+    "space:the-old-orc-caves": "6f4a3c",
+    "space:sloping-corridor": "4f4a47"
+  },
+  "ceiling": {
+    "15318": "unseen",
+    "15317": 9.0,
+    "15319": 9.0,
+    "15320": 6.5,
+    "15283": "unseen"
+  },
+  "top": 2.6,
+  "reach": {
+    "8149": {
+      "e": 112.0,
+      "s": 96.0
+    }
+  },
+  "tone": {"8147": "soot", "8148": "soot", "8149": "soot", "8150": "soot"}
+}

@@ -1,0 +1,196 @@
+{
+ "prompt": "pr-1",
+ "place": "karst-doline-6528738",
+ "space": "space:karst-doline",
+ "bundle_hash": "7f1850988705",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A karst cave under the hills north of Bree, entered through a break in the ceiling of a narrow root-hung doline or down a limestone sinkhole further north. From the doline a smooth chute drops to a gurgling spring and a great stalactite dome with a grotto, a cesspool sump, a dry dead cave and a twin-column end round it; north through a rubble-choked passage and a gypsum-flowered tunnel a natural limestone stair climbs to a sloping tube, a bone-heaped dead end and a bear den that opens north into the sinkhole and up to the hilltop.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:14578138",
+   "name": "Karst Doline",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a break in the ceiling provides an exit up."
+  },
+  {
+   "key": "mume:11928652",
+   "name": "Cavern Spring",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A long stalactite hangs from the ceiling"
+  },
+  {
+   "key": "mume:12729619",
+   "name": "Central Dome",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The central space of this large cavern"
+  },
+  {
+   "key": "mume:9815897",
+   "name": "Dank Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This portion of the cave is of moderate"
+  },
+  {
+   "key": "mume:3858642",
+   "name": "At Twin Columns",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "large amounts of ceiling straws and drapery loom"
+  },
+  {
+   "key": "mume:2497801",
+   "name": "At a Cesspool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "formed here in a cavern sump"
+  },
+  {
+   "key": "mume:9561561",
+   "name": "Rubble-filled Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The cavern passage continues to slope down"
+  },
+  {
+   "key": "mume:306017",
+   "name": "Dead Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the deepest recess of the"
+  },
+  {
+   "key": "mume:4273937",
+   "name": "Cavern Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "has formed along the walls of the cave"
+  },
+  {
+   "key": "mume:15655187",
+   "name": "Odd Formation",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "sits in the centre of this cavern room"
+  },
+  {
+   "key": "mume:15983271",
+   "name": "Sloping Tube",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "No trace of daylight ever reaches"
+  },
+  {
+   "key": "mume:5658154",
+   "name": "Bear Den",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "nestled next to the eastern cave wall."
+  },
+  {
+   "key": "mume:12782168",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:4261737",
+   "name": "Sinkhole",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the cave mouth above, precariously growing"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11928652",
+   "exit": "up",
+   "to": "mume:14578138",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A sizeable chute slopes steeply upwards"
+  },
+  {
+   "from": "mume:4273937",
+   "exit": "up",
+   "to": "mume:15983271",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A natural stair of limestone"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "",
+  "evidence": [
+   "A sizeable chute slopes steeply upwards",
+   "A natural stair of limestone",
+   "Sloping downwards from",
+   "The cavern passage continues to slope down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14578138",
+   "exit": "up",
+   "to": "Narrow Peak above a Forest",
+   "what": "a break in the doline's ceiling up to the hilltop"
+  },
+  {
+   "room": "mume:4261737",
+   "exit": "up",
+   "to": "Lush Hill in Verdant Plains",
+   "what": "the sinkhole's open mouth edged with vines and trees"
+  }
+ ],
+ "doubts": [
+  "Sinkhole is flagged NO_SUNDEATH but LIT and its text puts a cave mouth edged by vines and crooked trees above it; it is written pit (open above, no sun reaching the floor): check whether the drawing should show sky over it.",
+  "The chute between Cavern Spring and Karst Doline has no side in the text; east is only MMapper's sheet (the doline one cell east of the spring).",
+  "The limestone stair between Cavern Tunnel and Sloping Tube has no side in the text; east is only MMapper's sheet.",
+  "Rubble-filled Passage says the passage slopes down from the east (Cavern Tunnel) and on down south (Dank Grotto), but no height is given; all three are kept on one level: check whether the tunnel end should be raised a step or more.",
+  "Sloping Tube slopes down from the Bear Den to the north and the den looks out to the cave entrance; den, tube and sinkhole are kept on one level with no height given: check whether the den and sinkhole should step up northward.",
+  "At a Cesspool is the sump and drainage focal point and Dead Cave the deepest recess of the caverns; both are kept on the dome's level, but they may lie lower than Central Dome.",
+  "Dead End's text says nothing of what is overhead; under rock only from its terrain and its neighbours.",
+  "The two openings (the doline's break in the ceiling and the sinkhole's mouth) are both left at level 0 though nothing says the two hilltops stand at the same height."
+ ]
+}

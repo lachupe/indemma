@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy man with black hair and short beard, hooded olive wool tunic, brown leather leggings and boots, rope belt with knife, wood axe in hand. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "wood axe"
+   ],
+   "clips": [
+    "attack_chop",
+    "work"
+   ],
+   "colours": [
+    "dull olive",
+    "peat brown",
+    "undyed wool",
+    "dark leather"
+   ],
+   "culture": "dunlending",
+   "doubts": [
+    "The axe is a guess from his trade."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "dunlending forester",
+    "names": [
+     "A Dunlending forester"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending forester is here gazing up at the tree tops."
+    ],
+    "zones": [
+     "Dunland"
+    ]
+   },
+   "look": "A dark-haired hill-man in a hooded wool tunic of dull green and brown, with leather leggings, standing with his face turned up to the tree tops. He carries a wood axe. Recolour the thug body into woodland colours and give it the axe.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "789b7fc89b01",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "gazing up at the tree tops",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a Dunlending woodsman looking up at the trees. The thug body is fine with a forest recolour and an axe."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-forester",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending forester"
+ }
+}

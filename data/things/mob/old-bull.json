@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "Side view, plain background. A massive old bull with thick rough grey hide, a heavy roll of fat and muscle on the neck, small eyes, large curving horns, head lowered, one front hoof raised to stamp. Muted natural colours, low-poly, one material per part.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "stamp",
+    "charge"
+   ],
+   "colours": [
+    "slate grey",
+    "dark horn",
+    "dusty brown",
+    "black hoof"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "'Scaly hided' may only mean rough, cracked hide."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "old bull",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You can see the mighty horns, the little eyes, the roll of fat and muscle on his grey, scaly hided neck. Also obvious\nis the heavy power and the rage in him and you feel the warm breath of him in your face.",
+     "kind": "multipede",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "An old bull",
+     "an old bull"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Bull.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A furious, old bull is stamping with his hoof."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A massive old bull with a great roll of fat and muscle on its neck, thick grey hide, little eyes and mighty curving horns. It stamps one hoof, head lowered, full of rage. Variant of today's bull: recolour it grey and enlarge the horns and the neck hump.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "174afd893ee8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the mighty horns, the little eyes, the roll of fat and muscle on his grey, scaly hided neck",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched bull model is right. The text asks for a grey hide, mighty horns and a fat, muscled neck."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-bull",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old bull"
+ }
+}

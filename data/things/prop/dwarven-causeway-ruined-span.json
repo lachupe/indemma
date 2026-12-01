@@ -1,0 +1,68 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A damaged span of the same ancient dwarven viaduct over a river channel, about 16 m long and 8 m wide, 18 m up: the columns on one long side largely collapsed into broken drums lying in the water, the great paving slabs still up but tilted at crazy angles, gaps in the parapet; a great mound of willow trunks, roots, brush and mud piled against and under the span on the collapsed side; the other side's dark grey-black marble columns still standing, battered. Muted dark greys, brown mud and dead wood, dull green moss. Second Age dwarven, about five thousand years old, ruined.",
+   "category": "prop",
+   "colours": [
+    "dark grey-black marble",
+    "weathered grey paving",
+    "dull green moss low on the columns",
+    "brown mud at the feet"
+   ],
+   "condition": "ruined",
+   "culture": "dwarven",
+   "doubts": [
+    "The deck's height in the game is the bake's (heights serve play): sixty feet is the words', the drawn height may be lower so the camera keeps the road in view."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "12132": "On the Great Causeway: \"The great elevated structure marches north and south, following the River Glanduin curve for curve\"",
+     "12133": "On the Great Causeway: \"a monumental structure of stone, a great causeway elevated upon columns of black marble ... Built by the dwarves five thousand years ago and more ... battered but strong ... The road curves from the west toward the south here\"",
+     "12138": "Ruined Bridge on the Causeway: \"Here, where great piers carry the ancient Road of the Smiths over the main channel of the Forglanduin, the structure shows unusual signs of wear and damage. The stone columns have largely collapsed on the north side of the pavement; although the great slabs upholding the pavement have not collapsed, they are tilted dangerously at crazy angles. A great mound of heavy debris - willow trunks, great roots, and mud - has been piled against and under the span\"",
+     "12139": "The Great Causeway: \"Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone ... On the north side of the causeway debris lies thick\"",
+     "95761": "Debris Pile: \"two of the supporting columns have fallen down here also and lie in sections, and some chunks of stone have collapsed from the roadway above\"",
+     "95762": "Under the Causeway: \"Great stone columns rise around you, fifty feet or more in height\"",
+     "99350": "Under the Causeway: \"On the outside of the columns, nearest the light of the rising and setting sun, the stone is covered with a thin blanket of moss\""
+    }
+   },
+   "kit": "dwarven-causeway (ruined span)",
+   "look": "One piece of a three-piece kit (span, corner, ruined span) for the Road of the Smiths' Great Causeway in Eregion (12132, 12133, 12138, 12139), one piece per cell.",
+   "material": [
+    "marble",
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.120",
+    "who": "the user, 2026-10-27: \"Is causeway bridge actually made of stone? If we need more bridge models - add ticket for the meshy generation list\"",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "The stone columns have largely collapsed on the north side of the pavement",
+   "shown": "Ruined Bridge on the Causeway 12138, the collapsed side north (its words); the Debris Pile 95761 and A Dark Plunge 119686 are under it.",
+   "size_m": [
+    16.0,
+    8.0,
+    19.0
+   ],
+   "v": "hand-1",
+   "why": "Drawn now as the generic stone deck every stone bridge gets (ObjectBridges.build_stone_deck(): flagstones, a low parapet, stubby posts) at the land's height; the words want a viaduct high over the marsh on tall columns. A kit (Tripo preferred for a non-humanoid kit, else Meshy); the user's yes on list and price first."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:dwarven-causeway-ruined-span",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"viaduct_ruined\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

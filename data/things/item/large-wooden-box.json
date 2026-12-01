@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rectangular wooden chest with a hinged lid, side view, plain background. Dark brown wood with tight neat joints and small dull iron hinges. The sides are carved in low relief with a feast scene of figures at a long table with cups and platters. The front has a geometric inlay of pale wood.",
+   "category": "container",
+   "colours": [
+    "dark walnut brown",
+    "pale wood",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The design and material of the front inlay are not named; pale wood is assumed.",
+    "The maker's people is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "ten pounds"
+    },
+    "description": "The box has been expertly assembled, and the top hinges perfectly with the rest. The sides have been carven into a relief of a great feast, and the front has a decoration inlaid with great skill.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "large wooden box",
+    "keywords": [
+     "box",
+     "wooden",
+     "large"
+    ],
+    "names": [
+     "a large wooden box"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 437
+   },
+   "kit": "",
+   "look": "A finely joined rectangular wooden box whose lid is set on hinges along the back. The sides are carved in low relief with a feast scene: a long table, figures sitting at it, cups and platters. The front carries an inlaid panel of lighter wood.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "854452494801",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sides have been carven into a relief of a great feast",
+   "shown": "not shown",
+   "size_m": [
+    0.5,
+    0.35,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text states expert joinery, a hinged top, side reliefs of a great feast and an inlaid front. It stays in a room or pack, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-wooden-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large wooden box"
+ }
+}

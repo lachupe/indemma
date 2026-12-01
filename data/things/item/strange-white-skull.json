@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large white animal-like skull, side view, plain white background. Off-white bone with deep empty eye sockets and nasal opening, dark brown and yellowish stains and stringy remnants visible deep inside the cavities. No jaw ornaments, no decoration. Muted, grim colours.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "dark brown",
+    "sickly yellow"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its weight of about 6 kg suggests a beast or a large creature, but the creature is not named."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "one stone"
+    },
+    "description": "The skull is smelling to high heavens, and some remains of flesh and other slimy substances are still visible deep within it.",
+    "flags": [
+     "Cursed",
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "strange white skull",
+    "keywords": [
+     "skull",
+     "white"
+    ],
+    "names": [
+     "a strange white skull"
+    ],
+    "now": {},
+    "weight": 616
+   },
+   "kit": "",
+   "look": "A large white skull with empty eye sockets and jaw. Dark, slimy remnants of flesh still cling deep inside the cavities. It is unsettling but unadorned.",
+   "material": [
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "728b59783898",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some remains of flesh and other slimy substances are still visible deep within it",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.25,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives only a white skull with flesh remains inside. Its weight of about one stone suggests a skull larger than a man's."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:strange-white-skull",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "strange white skull"
+ }
+}

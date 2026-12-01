@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A diamond-shaped pendant of dull opaque grey stone, seven small black stones set in a circle around an empty round socket in the centre, hanging from a thin tarnished silver chain, lying flat, front view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull grey",
+    "ebony black",
+    "tarnished silver"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The colour and material of the opaque body are not given; dull grey stone is a guess.",
+    "Its weight of about 0.8 kg is heavy for an amulet of this size."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The amulet is opaque and lozenged. Seven small, ebony-coloured stones have been embedded into the amulet, forming a circle around an empty socket at its centre. An aged silver chain has been attached to the amulet, allowing it to be worn around the neck.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Level 5 'detect magic' if used",
+     "163 charges"
+    ],
+    "identify": "object",
+    "key": "opaque amulet",
+    "keywords": [
+     "amulet",
+     "small",
+     "opaque"
+    ],
+    "names": [
+     "an opaque amulet"
+    ],
+    "now": {},
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A lozenge-shaped (diamond-shaped) pendant of dull opaque material. Seven small dark stones are set in a ring around an empty socket at its centre. It hangs from an aged, dulled silver chain.",
+   "material": [
+    "stone",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3dd7c849bd88",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "opaque and lozenged. Seven small, ebony-coloured stones",
+   "shown": "worn",
+   "size_m": [
+    0.07,
+    0.05,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text gives the lozenge shape, the circle of seven ebony stones around an empty socket and the aged silver chain. It is worn at the neck. No magic effect is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:opaque-amulet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "opaque amulet"
+ }
+}

@@ -1,0 +1,2754 @@
+{
+	"schema": 1,
+	"_comment": [
+		"MUME's named NPCs, and the keepers of its shops, guilds and inns, curated by hand. Read by src/world/notable_mobs.gd; see docs/notables.md.",
+		"Only NPCs are ever matched (Room.Chars type npc, or a name without player asterisks): a player called Gandalf stays a player.",
+		"names: phrases matched as whole words in the Room.Chars name, with articles, case, accents, hyphens and apostrophes ignored. The earliest match in the name wins, then the longest, so 'Muranog, the High Lieutenant of Durin's Bane' is Muranog and not the Balrog.",
+		"lines: phrases matched the same way in the character's room line (Room.Chars desc), for NPCs MUME names only generically; a line is the NPC's own sentence and counts anywhere. local_names count only in the entry's rooms (mume:<server id>, or the map-file id for a room without one).",
+		"like: another entry whose look this one starts from; match fields, title and evidence are never inherited.",
+		"The look: archetype (a CreatureCatalogue archetype, the base), models (the first installed one is used), height (units; 1.7 is a man; the height of the whole model as exported, so the spread-winged Eagle is given a third of what its body would suggest, on the catalogue's scale), body_tint, mesh_tints (by mesh name), hide_meshes, emission (an ember or rim glow, never a light), accessories and clips (contracts section 2), title (short nameplate text) and role (notable, guildmaster, shopkeeper or innkeeper).",
+		"Accessories (EntityView.attach_accessory, src/world/body_props.gd): staff {tint, length}, hat {tint, tall}, light {style: lantern|torch, tint} drawn emissive and never a lamp, crown {style: circlet|crown, tint}, cloak {tint, hem}.",
+		"girth widens the body (CreatureCatalogue.dress), for a stand-in that should read heavier than the model it borrows. note keeps a proposal's doubts ('Unsure.').",
+		"evidence says why each entry is here; verified is false where the name was not seen in the map's saved contents or mobs.json; stand_in says why a body is only a placeholder.",
+		"The 35 super mobs' looks of docs/model-coverage.md §3 came from the demo studio's data/demo/smob_proposals.json, adopted by the user on 2026-09-30 ('I liked the proposed looks, make them current')."
+	],
+	"notables": {
+		"gandalf": {
+			"names": [
+				"gandalf",
+				"gandalf the grey",
+				"mithrandir",
+				"grey pilgrim"
+			],
+			"role": "notable",
+			"title": "Gandalf",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#5e4a36"
+				}
+			],
+			"verified": false,
+			"evidence": "Not in the map's saved contents or mobs.json; MUME's lore names him as the one who found the key of Erebor. Name from the user's list. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"body_tint": "#8f8e89"
+		},
+		"saruman": {
+			"names": [
+				"saruman",
+				"saruman the white",
+				"curunir"
+			],
+			"role": "notable",
+			"title": "Saruman",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#2e2c2a"
+				}
+			],
+			"verified": false,
+			"evidence": "The MUME wiki lists him as 'old man (saruman)', level 33, in Isengard; that short name is too common to match, so only his own names count. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"body_tint": "#e4e2da"
+		},
+		"radagast": {
+			"names": [
+				"radagast",
+				"radagast the brown",
+				"aiwendil"
+			],
+			"role": "notable",
+			"title": "Radagast",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#4f3d2a"
+				}
+			],
+			"verified": false,
+			"evidence": "Not in the map's saved contents or mobs.json. Name from the user's list. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"body_tint": "#6e5638"
+		},
+		"elrond": {
+			"names": [
+				"elrond",
+				"elrond half elven"
+			],
+			"role": "notable",
+			"title": "Elrond",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "circlet",
+					"tint": "#cfd2d6"
+				}
+			],
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Elrond the Master of Rivendell is standing here (glowing).' in 8039 Herbalist, 8051 Grand Hallway and 8056 Hall of Fire, Rivendell; mobs.yml: elrond. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"elladan": {
+			"names": [
+				"elladan"
+			],
+			"role": "notable",
+			"title": "Elladan",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"verified": true,
+			"evidence": "Map contents: 'Elladan, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"elrohir": {
+			"like": "elladan",
+			"names": [
+				"elrohir"
+			],
+			"title": "Elrohir",
+			"verified": true,
+			"evidence": "Map contents: 'Elrohir, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell."
+		},
+		"arwen": {
+			"names": [
+				"arwen",
+				"arwen undomiel",
+				"evenstar"
+			],
+			"role": "notable",
+			"title": "Arwen",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Female_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "circlet",
+					"tint": "#cfd2d6"
+				}
+			],
+			"stand_in": "Women's bodies are installed now (Medieval_Woman, Traveller_Female, Witch), but this entry still uses Elf_Archer; no elf woman is among them.",
+			"verified": true,
+			"evidence": "Map contents: 'Arwen Undomiel stands here in radiant beauty (glowing).' in 8013 and 114373 The Courtyard, Rivendell. Its body Elf_Noble_Female_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"glorfindel": {
+			"names": [
+				"glorfindel"
+			],
+			"role": "notable",
+			"title": "Glorfindel",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "circlet",
+					"tint": "#d4b24c"
+				}
+			],
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Glorfindel the chief of the Guardians of Rivendell is standing here' in 114395 Guards' Office, Rivendell. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"galadriel": {
+			"names": [
+				"galadriel",
+				"lady of lorien",
+				"lady of the golden wood"
+			],
+			"role": "notable",
+			"title": "Galadriel",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Female_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "circlet",
+					"tint": "#dfe6ee"
+				}
+			],
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"stand_in": "Women's bodies are installed now (Medieval_Woman, Traveller_Female, Witch), but this entry still uses Elf_Archer; no elf woman is among them.",
+			"verified": true,
+			"evidence": "Map contents: 'Galadriel the Lady of Lorien is standing here (glowing).' in 22008 A Small Stream through the Lawn, Lorien; mobs.yml: galadriel (sanc). Its body Elf_Noble_Female_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"celeborn": {
+			"names": [
+				"celeborn",
+				"lord of lorien"
+			],
+			"role": "notable",
+			"title": "Celeborn",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "circlet",
+					"tint": "#cfd2d6"
+				}
+			],
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"marks": [
+				"Celeborn"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Celeborn the Lord of Lorien is standing here (glowing).' in 22021 Hall of Celeborn, Lorien; MOB infomark 'Celeborn'. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"cirdan": {
+			"names": [
+				"cirdan",
+				"cirdan the shipwright"
+			],
+			"role": "notable",
+			"title": "Círdan",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb"
+			],
+			"height": 2.05,
+			"verified": true,
+			"evidence": "Map contents: 'Cirdan the Shipwright is standing here (glowing).' in 1643 Valinor Street, 1667 Shipyard and 1695 Vineyard, Grey Havens. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Body: Cirdan_Shipwright_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"haldir": {
+			"names": [
+				"haldir"
+			],
+			"role": "guildmaster",
+			"title": "Haldir",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Ranger_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#5f6b55"
+				}
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Haldir the Elf is here (glowing).' in 21957 Peleryn of the Guards (WARRIOR_GUILD), Lorien; mobs.yml: haldir. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"rumil": {
+			"names": [
+				"rumil"
+			],
+			"role": "notable",
+			"title": "Rúmil",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Ranger_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Rumil the Master Bard of Lothlorien is here smiling gently (glowing).' in 21975 A Vibrant Clearing. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"tom-bombadil": {
+			"names": [
+				"tom bombadil",
+				"bombadil",
+				"iarwain ben adar"
+			],
+			"role": "notable",
+			"title": "Tom Bombadil",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/tripo/Iarwain_Bombadil_Tripo.glb"
+			],
+			"height": 1.7,
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Tom Bombadil is sitting here (glowing).' in 17338 The Main Room and '... singing a happy song' in 17367 Old Forest. Body: Iarwain_Bombadil_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"goldberry": {
+			"names": [
+				"goldberry",
+				"river daughter"
+			],
+			"lines": [
+				"fine young woman is sitting on a big armchair"
+			],
+			"rooms": [
+				"mume:8908382"
+			],
+			"local_names": [
+				"fine young woman"
+			],
+			"role": "notable",
+			"title": "Goldberry",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb"
+			],
+			"height": 1.75,
+			"verified": false,
+			"evidence": "Inferred: 'A fine young woman is sitting on a big armchair (glowing).' beside Tom in 17338 The Main Room (mume:8908382); the wiki lists Goldberry at level 17. Its body Elf_Noble_Female_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Body: Goldberry_Riverdaughter_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"old-man-willow": {
+			"names": [
+				"old man willow",
+				"old-man willow"
+			],
+			"lines": [
+				"huge old and hoary willow tree looms above you"
+			],
+			"role": "notable",
+			"title": "Old-Man Willow",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb"
+			],
+			"height": 10.0,
+			"verified": true,
+			"evidence": "Map contents: 'A huge, old and hoary willow tree looms above you.' in 3214 Small Dark River in the Forest (SUPER_MOB); wiki: old-man willow (plant, level 28). Look: a notable: change its models in notables.json rather than add a hand entry. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Body: Hoary_Withywindle_Willow_Tripo.glb (Tripo-rigged tree, 68 bones; no clips yet: stands still), the supermobs batch of 2026-11-19."
+		},
+		"beorn": {
+			"names": [
+				"beorn"
+			],
+			"lines": [
+				"noble look of the first edain"
+			],
+			"local_names": [
+				"bearded man"
+			],
+			"rooms": [
+				"mume:16659059",
+				"9699",
+				"9702",
+				"9705",
+				"9706",
+				"9708",
+				"mume:2706771",
+				"mume:8548524",
+				"mume:14424895",
+				"9703"
+			],
+			"role": "notable",
+			"title": "Beorn",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/tripo/Beorn_Skinchanger_Tripo.glb"
+			],
+			"height": 2.25,
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": false,
+			"evidence": "Inferred: 'A bearded man towers above you, the noble look of the First Edain in his face (glowing).' in 9699 The Giant Beehives, by 9702 Beorn's Stables and 9706 Beorn's Hall; LOCALITY infomark 'Home of Beorn'. Its body Man_Farmer_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Body: Beorn_Skinchanger_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"beorn-bear": {
+			"lines": [
+				"huge among his kin"
+			],
+			"local_names": [
+				"mighty brown bear",
+				"brown bear"
+			],
+			"rooms": [
+				"mume:16659059",
+				"9699",
+				"9702",
+				"9705",
+				"9706",
+				"9708",
+				"mume:2706771",
+				"mume:8548524",
+				"mume:14424895",
+				"9703"
+			],
+			"role": "notable",
+			"title": "Beorn",
+			"archetype": "bear",
+			"models": [
+				"res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb"
+			],
+			"height": 1.5,
+			"clips": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+			"verified": false,
+			"evidence": "Inferred: 'A mighty brown bear, huge among his kin, growls threateningly.' in 9708 The Garden Path and 9651 A Field of Stumps, beside Beorn's homestead. Body: Spelaean_Ursus_Tripo.glb, the mobs-b cave bear (docs/image-batches/2026-11-19-mobs-b.md), 'huge among his kin'; a pin on the mob had drawn it without its title (2026-11-21)."
+		},
+		"beorn-dog": {
+			"lines": [
+				"long bodied grey dog"
+			],
+			"local_names": [
+				"grey dog",
+				"dog"
+			],
+			"rooms": [
+				"mume:16659059",
+				"9699",
+				"9702",
+				"9705",
+				"9706",
+				"9708",
+				"mume:2706771",
+				"mume:8548524",
+				"mume:14424895",
+				"9703"
+			],
+			"archetype": "dog",
+			"models": [
+				"res://assets/creatures/quaternius/animals/Husky.gltf"
+			],
+			"height": 1.0,
+			"body_tint": "#8a8a86",
+			"verified": true,
+			"evidence": "Map contents: 'A large, long-bodied grey dog moves around swiftly.' in 9702 Beorn's Stables."
+		},
+		"beorn-pony": {
+			"lines": [
+				"beautiful white pony with a long mane"
+			],
+			"local_names": [
+				"white pony",
+				"pony"
+			],
+			"rooms": [
+				"mume:16659059",
+				"9699",
+				"9702",
+				"9705",
+				"9706",
+				"9708",
+				"mume:2706771",
+				"mume:8548524",
+				"mume:14424895",
+				"9703"
+			],
+			"archetype": "horse",
+			"models": [
+				"res://assets/creatures/quaternius/animals/Horse_White.gltf"
+			],
+			"height": 1.3,
+			"verified": true,
+			"evidence": "Map contents: 'A beautiful white pony with a long mane fixes you with a knowing gaze.' in 9702 and 9705, Beorn's homestead."
+		},
+		"beorn-horse": {
+			"lines": [
+				"well groomed horse examines you"
+			],
+			"local_names": [
+				"horse",
+				"well groomed horse"
+			],
+			"rooms": [
+				"mume:16659059",
+				"9699",
+				"9702",
+				"9705",
+				"9706",
+				"9708",
+				"mume:2706771",
+				"mume:8548524",
+				"mume:14424895",
+				"9703"
+			],
+			"archetype": "horse",
+			"models": [
+				"res://assets/creatures/quaternius/animals/Horse.gltf"
+			],
+			"height": 1.6,
+			"verified": true,
+			"evidence": "Map contents: 'A well-groomed horse examines you with intelligent-looking eyes.' in 9698, 9699 and 9705, Beorn's homestead."
+		},
+		"balrog": {
+			"names": [
+				"balrog",
+				"durins bane",
+				"valarauko",
+				"balrog of morgoth",
+				"flame of udun"
+			],
+			"role": "notable",
+			"title": "Balrog",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb"
+			],
+			"height": 3.5,
+			"accessories": [
+				{
+					"kind": "light",
+					"style": "torch",
+					"tint": "#ff6a1a"
+				}
+			],
+			"marks": [
+				"Balrog"
+			],
+			"verified": false,
+			"evidence": "Not seen in the saved contents; lair 97224 Hall of the Valarauko beside 97223 Black Hold (Moria), MOB infomark 'Balrog'; 37989 holds 'Muranog, the High Lieutenant of Durin's Bane'. Body: Flame_Of_Udun_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"witch-king": {
+			"names": [
+				"witch king",
+				"witch king of angmar",
+				"lord of the nazgul"
+			],
+			"role": "notable",
+			"title": "Witch-king",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
+			],
+			"height": 2.1,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "crown",
+					"tint": "#45474c"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#0e0e10"
+				}
+			],
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"marks": [
+				"Witch-King"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'The Witch-King of Angmar stands here, shrouded in a veil of shadows (glowing).' in 103022 The Black Throne, Angmar; MOB infomark 'Witch-King'. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"nazgul": {
+			"names": [
+				"nazgul",
+				"black rider",
+				"ringwraith",
+				"dark rider",
+				"ulair"
+			],
+			"role": "notable",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#0e0e10"
+				}
+			],
+			"verified": false,
+			"evidence": "Not in the saved contents: only the Witch-king and the Angmarian wraiths are. Names from the user's list. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"angmar-wraith": {
+			"names": [
+				"wraith guard",
+				"angmarian wraith",
+				"wraith form"
+			],
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#1c1e24"
+				}
+			],
+			"verified": true,
+			"evidence": "Map contents: 'An Angmarian wraith-guard is on patrol here, ever vigilant.' and 'The wraith form of an Angmarian patrol-leader...' in 102786 A Twisted Forest, Angmar. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"lieutenant-of-angmar": {
+			"names": [
+				"lieutenant of angmar"
+			],
+			"role": "notable",
+			"title": "Lieutenant",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
+			],
+			"height": 2.05,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#16171b"
+				}
+			],
+			"verified": true,
+			"evidence": "The Lieutenant of Angmar in 102844 Master's Hall, Angmar (survey). Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"mouth-of-sauron": {
+			"names": [
+				"mouth of sauron"
+			],
+			"role": "notable",
+			"title": "Mouth of Sauron",
+			"archetype": "numenorean",
+			"models": [
+				"res://assets/creatures/meshy/Black_Numenorean_Sorcerer_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "crown",
+					"tint": "#2a2a2e"
+				}
+			],
+			"verified": false,
+			"evidence": "Not in the map; the mapped world (about 2850 TA) is probably too early for him. Name from the user's list. Its body Black_Numenorean_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Its body Black_Numenorean_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"muranog": {
+			"names": [
+				"muranog"
+			],
+			"role": "notable",
+			"title": "Muranog",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"height": 2.1,
+			"marks": [
+				"Muranog"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Muranog, the High Lieutenant of Durin's Bane, stands here.' in 37989 The Great Throne (SUPER_MOB); MOB infomark 'Muranog'. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"great-goblin": {
+			"names": [
+				"great goblin"
+			],
+			"role": "notable",
+			"title": "Great Goblin",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Goblin_Leader_Meshy.glb"
+			],
+			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "crown",
+					"style": "crown",
+					"tint": "#4a4a44"
+				}
+			],
+			"verified": true,
+			"evidence": "Map contents: 'The Great Goblin is here, looking at you in disapproval.' in 9321 The Great Hall, Goblin-town (QUEST_MOB). Its body Goblin_Leader_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"treebeard": {
+			"names": [
+				"treebeard",
+				"fangorn the ent"
+			],
+			"role": "notable",
+			"title": "Treebeard",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
+			],
+			"height": 4.3,
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"marks": [
+				"Treebeard"
+			],
+			"verified": false,
+			"evidence": "MOB infomark 'Treebeard' near 20479 Grove in the Fangorn Forest; not in the saved contents. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 4.3 tall; the Standout 7 monk, untinted now, only where it is not installed."
+		},
+		"ent": {
+			"names": [
+				"ent",
+				"ents",
+				"hornbeam ent",
+				"onodrim"
+			],
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
+			],
+			"height": 3.8,
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"marks": [
+				"Ent"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'A tall, slender hornbeam Ent walks around here, keeping watch over his trees.' in 20310 A Circle of Oaks and six more Fangorn rooms; MOB infomark 'Ent'. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 3.8 tall; the Standout 7 monk, untinted now, only where it is not installed."
+		},
+		"quickbeam": {
+			"like": "ent",
+			"names": [
+				"quickbeam",
+				"bregalad"
+			],
+			"role": "notable",
+			"title": "Quickbeam",
+			"verified": true,
+			"evidence": "mobs.yml and the wiki (level 26): quickbeam. Body: Quickbeam_Rowan_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md).",
+			"models": [
+				"res://assets/creatures/tripo/Quickbeam_Rowan_Tripo.glb"
+			],
+			"height": 4.5
+		},
+		"beechbone": {
+			"like": "ent",
+			"names": [
+				"beechbone"
+			],
+			"role": "notable",
+			"title": "Beechbone",
+			"marks": [
+				"Beechbone"
+			],
+			"verified": true,
+			"evidence": "The wiki (level 28): beechbone; MOB infomark 'Beechbone'. Body: Beechbone_Elder_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md).",
+			"models": [
+				"res://assets/creatures/tripo/Beechbone_Elder_Tripo.glb"
+			],
+			"height": 4.5
+		},
+		"leaflock": {
+			"like": "ent",
+			"names": [
+				"leaflock",
+				"finglas"
+			],
+			"role": "notable",
+			"title": "Leaflock",
+			"marks": [
+				"Leaflock"
+			],
+			"verified": false,
+			"evidence": "MOB infomark 'Leaflock'."
+		},
+		"huorn": {
+			"names": [
+				"huorn",
+				"huorns"
+			],
+			"archetype": "plant",
+			"models": [
+				"res://assets/props/meshy-singles/Single_Tree_Poplar_Face.glb",
+				"res://assets/props/meshy-singles/Single_Tree_Dead_Spreading.glb",
+				"res://assets/nature/survival/tree-autumn-tall.glb"
+			],
+			"height": 5.0,
+			"stand_in": "A static dead tree with a face in its bark (a Meshy community model, 2026-10-07), not a creature: it does not move. The first installed model is the body, so the bare spreading tree (the second) and the nature-kit tree wait behind it; the table has no choice among several by a hash.",
+			"verified": false,
+			"evidence": "Name from the user's list; not in the saved contents."
+		},
+		"linden-spirit": {
+			"names": [],
+			"lines": [
+				"embodied shape of a linden tree stands shiftlessly here"
+			],
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/meshy/Forest_Lord_Meshy.glb"
+			],
+			"height": 4.0,
+			"clips": {
+				"walk": "Walk_Formal"
+			},
+			"stand_in": "A TRIAL (2026-10-07, the user: \"try one tree-monster with rooted feet\"): the Meshy community Forest Lord, a leafy figure on a skirt of roots, remeshed and rigged by Meshy as a biped although its outline shows no gap between legs; the library animates it (docs/meshy.md, \"A body on roots\"). Not seen in the game. Drop this entry to take it out.",
+			"verified": false,
+			"evidence": "Map contents by mobs.json: 'The embodied shape of a linden tree stands shiftlessly here.' (a plant, level unknown); chosen for the trial because it is a tree's embodied shape, not because anything describes it so."
+		},
+		"bert": {
+			"names": [
+				"bert the stone troll"
+			],
+			"role": "notable",
+			"title": "Bert",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Bert_Stoneskin_Tripo.glb"
+			],
+			"height": 2.8,
+			"marks": [
+				"Bill, Bert, Tom"
+			],
+			"verified": true,
+			"evidence": "Map contents: the corpse and shadow of 'Bert the stone-troll' in 116313 Dreadful Cave (SUPER_MOB); MOB infomark 'Bill, Bert, Tom' near 6921 Trolls' Treasure Chamber. Body Troll_Gruff_Brown (Meshy) since 2026-10-09, TODO FIX.123. Its own body Troll_Bert since 2026-10-09 (the common bodies). Body: Bert_Stoneskin_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"tom-troll": {
+			"like": "bert",
+			"names": [
+				"tom the stone troll"
+			],
+			"title": "Tom",
+			"verified": true,
+			"evidence": "Map contents: the corpse and shadow of 'Tom the stone-troll' in 116313 Dreadful Cave. Body Troll_Gruff_Pale (Meshy) since 2026-10-09, TODO FIX.123. Its own body Troll_Tom since 2026-10-09 (the common bodies).",
+			"models": [
+				"res://assets/creatures/tripo/Tom_Stoneskin_Tripo.glb"
+			],
+			"archetype": "troll",
+			"height": 2.8
+		},
+		"bill-troll": {
+			"like": "bert",
+			"names": [
+				"bill the stone troll",
+				"william the stone troll",
+				"william huggins"
+			],
+			"title": "Bill",
+			"verified": true,
+			"evidence": "Map contents: the corpse of 'Bill the stone-troll' in 116313 Dreadful Cave; MUME's name for William. Body Troll_Blue (Meshy) since 2026-10-09, TODO FIX.123. Its own body Troll_Bill since 2026-10-09 (the common bodies).",
+			"models": [
+				"res://assets/creatures/tripo/Bill_Huggins_Tripo.glb"
+			],
+			"archetype": "troll",
+			"height": 2.8
+		},
+		"shelob": {
+			"names": [
+				"shelob"
+			],
+			"role": "notable",
+			"title": "Shelob",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+			],
+			"height": 2.2,
+			"body_tint": "#1d1b19",
+			"verified": false,
+			"evidence": "Not in the map; the mapped world does not reach Cirith Ungol. Name from the user's list."
+		},
+		"great-spider": {
+			"names": [
+				"great spider",
+				"giant spider",
+				"mirkwood spider",
+				"spider of mirkwood"
+			],
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+				"res://assets/creatures/tripo/Brood_Mother_Tripo.glb",
+				"res://assets/creatures/tripo/Frychra_Tripo.glb"
+			],
+			"height": 1.3,
+			"verified": false,
+			"evidence": "Mirkwood's great spiders, from the user's list; ordinary spiders keep the catalogue's body."
+		},
+		"mother-eagle": {
+			"names": [
+				"mother eagle"
+			],
+			"archetype": "bird",
+			"models": [
+				"res://assets/creatures/quaternius/animals-vol2/Eagle.fbx"
+			],
+			"height": 0.36,
+			"marks": [
+				"Mother Eagle"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'A mother eagle flies high above, looking for prey.' in 5521 Along the Ridge, and two sleeping in 3212; MOB infomark 'Mother Eagle'."
+		},
+		"great-eagle": {
+			"names": [
+				"great eagle",
+				"eagle of the misty mountains",
+				"lord of the eagles"
+			],
+			"archetype": "bird",
+			"models": [
+				"res://assets/creatures/quaternius/animals-vol2/Eagle.fbx"
+			],
+			"height": 0.5,
+			"verified": false,
+			"evidence": "The great eagles of the Misty Mountains, from the user's list; 8173 An Eagle's Eyrie holds an eaglet."
+		},
+		"gwaihir": {
+			"like": "great-eagle",
+			"names": [
+				"gwaihir",
+				"gwaihir the windlord"
+			],
+			"role": "notable",
+			"title": "Gwaihir",
+			"height": 0.55,
+			"verified": false,
+			"evidence": "Name from the user's list."
+		},
+		"landroval": {
+			"like": "great-eagle",
+			"names": [
+				"landroval"
+			],
+			"role": "notable",
+			"title": "Landroval",
+			"verified": false,
+			"evidence": "Name from the user's list."
+		},
+		"barliman-butterbur": {
+			"names": [
+				"barliman butterbur",
+				"butterbur"
+			],
+			"role": "innkeeper",
+			"title": "Butterbur",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb"
+			],
+			"height": 1.65,
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Barliman Butterbur, the innkeeper, offers you a room in his inn.' in 117080 Lodging Foyer, Bree (RENT); mobs.yml: rent. Its body Townsfolk_Innkeeper_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Body: Barliman_Butterbur_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"farmer-maggot": {
+			"names": [
+				"farmer maggot"
+			],
+			"role": "notable",
+			"title": "Farmer Maggot",
+			"archetype": "hobbit",
+			"models": [
+				"res://assets/creatures/meshy/Hobbit_Old_Male_Meshy.glb"
+			],
+			"height": 1.12,
+			"accessories": [
+				{
+					"kind": "hat",
+					"style": "brimmed",
+					"tint": "#5a4630"
+				}
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Farmer Maggot is sitting here on a bale of hay.' in 3142 Stable, the Shire. Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"bill-ferny": {
+			"names": [
+				"bill ferny"
+			],
+			"role": "notable",
+			"title": "Bill Ferny",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/tripo/Bill_Ferny_Tripo.glb"
+			],
+			"height": 1.7,
+			"marks": [
+				"Bill Ferny"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Bill Ferny is watching you with suspicious eyes.' in 4337 Inside the Shanty; MOB infomark 'Bill Ferny'. Its body Dunlending_Farmer_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Body: Bill_Ferny_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"thorin": {
+			"names": [
+				"thorin",
+				"oakenshield",
+				"king thorin"
+			],
+			"role": "notable",
+			"title": "Thorin",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb"
+			],
+			"height": 1.35,
+			"verified": true,
+			"evidence": "Map contents: 'King Thorin II, Oakenshield, sits here on his throne (glowing).' in 24 Felak Uzbad Khuzdul (QUEST_MOB). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Its body Dwarf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Thorin_Oakenshield_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"mithnaur": {
+			"names": [
+				"mithnaur",
+				"mithnaur the dragon"
+			],
+			"role": "notable",
+			"title": "Mithnaur",
+			"marks": [
+				"Mithnaur the Dragon"
+			],
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
+			"verified": true,
+			"evidence": "Map contents: 'Mithnaur the Dragon is sleeping here.' in 8149 Vast Cavern, Misty Mountains (SUPER_MOB); MOB infomark. Look: a notable (mithnaur) on the dragon silhouette. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"archetype": "dragon",
+			"models": [
+				"res://assets/creatures/tripo/Mithnaur_Tripo.glb",
+				"res://assets/creatures/silhouettes/dragon.tscn"
+			],
+			"height": 5.0,
+			"clips": {
+				"sleep": "Sleep",
+				"get_up": "GetUp",
+				"cast_start": "FireBreathStart",
+				"cast_release": "FireBreath",
+				"attack_bash": "TailSweep",
+				"attack_heavy": "WingBuffet"
+			}
+		},
+		"vig": {
+			"names": [
+				"vig",
+				"vig the dwarven smelter"
+			],
+			"role": "shopkeeper",
+			"title": "Vig",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Vig the Dwarven smelter stands here, overseeing his store.' in 0 Vig's Shop (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"nordri": {
+			"names": [
+				"nordri"
+			],
+			"role": "shopkeeper",
+			"title": "Nordri",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Nordri the shopkeeper stands here overseeing his store.' in 43 Nordri's Treasure Chest (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"rekk": {
+			"names": [
+				"rekk",
+				"rekk the pipeweed trader"
+			],
+			"role": "shopkeeper",
+			"title": "Rekk",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Rekk the pipeweed trader is here, blowing smoke rings.' in 76 Felak-Narbulum (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"althof": {
+			"names": [
+				"althof"
+			],
+			"role": "shopkeeper",
+			"title": "Althof",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Townsfolk_Blacksmith_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Althof the shopkeeper is here, examining his inventory.' in 808 Althof's Trade Supply Shop (SHOP). His race is not stated. Its body Townsfolk_Blacksmith_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"ginnar": {
+			"names": [
+				"ginnar",
+				"ginnar the weaponsmith"
+			],
+			"role": "shopkeeper",
+			"title": "Ginnar",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Ginnar the weaponsmith stands here pounding out a sword.' in 19 Felak Khazad-Baruk (WEAPON_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"dori": {
+			"names": [
+				"dori the armourer"
+			],
+			"role": "shopkeeper",
+			"title": "Dori",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Dori the armourer is here pounding on iron.' in 17 Felak Ang-Gabil (ARMOUR_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"faldor": {
+			"names": [
+				"faldor",
+				"faldor the weaponsmith"
+			],
+			"role": "shopkeeper",
+			"title": "Faldor",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Faldor the weaponsmith is here demonstrating his latest work.' in 1676 Faldor's Fine Weapons (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"gildor-smith": {
+			"names": [
+				"gildor the blacksmith"
+			],
+			"role": "shopkeeper",
+			"title": "Gildor",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Gildor the blacksmith is here, busy forging a sword.' in 1741 Gildor's Weapons and Armour (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Only his full name counts, so that Gildor Inglorion is not taken for him. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"kevlar": {
+			"names": [
+				"kevlar",
+				"kevlar the elven armourer"
+			],
+			"role": "shopkeeper",
+			"title": "Kevlar",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Kevlar the elven armourer is here polishing items he has on display.' in 1634 Kevlar's Fine Armour (ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"angdil": {
+			"names": [
+				"angdil",
+				"angdil the elven smith"
+			],
+			"role": "shopkeeper",
+			"title": "Angdil",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Angdil the elven smith is here, fashioning exquisite armour and weaponry.' in 8012 The Rivendell Smithy (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"ecthelion-smith": {
+			"names": [
+				"ecthelion the elven smith"
+			],
+			"role": "shopkeeper",
+			"title": "Ecthelion",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Ecthelion the Elven-smith is here.' in 21985 A Small Forge, Lorien (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"curundil": {
+			"names": [
+				"curundil",
+				"curundil the master fletcher"
+			],
+			"role": "shopkeeper",
+			"title": "Curundil",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Curundil the master fletcher is standing here.' in 21932 Thatched Workshop, Lorien (SHOP). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"frar": {
+			"names": [
+				"frar",
+				"frar the baker"
+			],
+			"role": "shopkeeper",
+			"title": "Frar",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Frar the baker is here, tending to his ovens.' in 82 Frar's Bread Forge (FOOD_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"aghuk": {
+			"names": [
+				"aghuk",
+				"aghuk the smith"
+			],
+			"role": "shopkeeper",
+			"title": "Aghuk",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Aghuk the smith, wielding a hammer, is standing here by his forge.' in 115530 Scorching Forge (ARMOUR_SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"gruksh": {
+			"names": [
+				"gruksh"
+			],
+			"role": "shopkeeper",
+			"title": "Gruksh",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Gruksh, an orkish butcher is standing here.' in 9239 The Commissary, Goblin-town (SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.6
+		},
+		"kormock": {
+			"names": [
+				"kormock",
+				"kormock the orkish armourer"
+			],
+			"role": "shopkeeper",
+			"title": "Kormock",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "mobs.yml: 'Kormock the orkish armourer' (shop). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.65
+		},
+		"eldinor": {
+			"names": [
+				"eldinor"
+			],
+			"role": "shopkeeper",
+			"title": "Eldinor",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Eldinor the owner and bartender of the Seagull Inn is serving drinks here.' in 1672 Seagull Inn, Grey Havens (FOOD_SHOP). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"ham": {
+			"names": [
+				"ham the hobbit"
+			],
+			"role": "shopkeeper",
+			"title": "Ham",
+			"archetype": "hobbit",
+			"models": [
+				"res://assets/creatures/meshy/Hobbit_Old_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Ham the hobbit is standing here, serving drinks and watching for trouble.' in 118157 Blue Trout Inn (FOOD_SHOP). Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.1
+		},
+		"erienal": {
+			"names": [
+				"erienal"
+			],
+			"role": "innkeeper",
+			"title": "Erienal",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Erienal, the host to guests of Imladris is standing here.' in 8046 Imladris Private Guest Rooms, Rivendell (RENT). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"takhr": {
+			"names": [
+				"takhr",
+				"takhr the orkish warden"
+			],
+			"role": "innkeeper",
+			"title": "Takhr",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Takhr the orkish warden is standing here, looking greedily at your stuff.' in 9328 Orc Sleeping Warrens, Goblin-town (RENT); mobs.yml: rent. Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.65
+		},
+		"vubur": {
+			"names": [
+				"vubur",
+				"vubur the innkeeper"
+			],
+			"role": "innkeeper",
+			"title": "Vubur",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Townsfolk_Blacksmith_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_Talking"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Vubur the innkeeper is here, offering a room at his inn.' in 17261 Vubur's Inn (RENT). His race is not stated. Its body Townsfolk_Blacksmith_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"steward-of-the-valar": {
+			"names": [
+				"steward of the valar"
+			],
+			"role": "innkeeper",
+			"title": "Steward",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'A steward of the Valar stands here, ready to assist you into a room.' in 18052 Halls of Awaiting (RENT). Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"malindon": {
+			"names": [
+				"malindon",
+				"malindon the elven mage"
+			],
+			"role": "guildmaster",
+			"title": "Malindon",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Sage_Male_Meshy.glb"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Malindon the elven mage is here reading over some old texts.' in 1621 Home of the Old Elven Mage, Grey Havens (MAGE_GUILD); mobs.yml: guild. Its body Elf_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"erestor": {
+			"names": [
+				"erestor",
+				"erestor the high mage of rivendell"
+			],
+			"role": "guildmaster",
+			"title": "Erestor",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Sage_Male_Meshy.glb"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Erestor the High Mage of Rivendell is studying here (glowing).' in 8053 The Great Library, Rivendell (MAGE_GUILD); mobs.yml: guild. Its body Elf_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"thrakghash": {
+			"names": [
+				"thrakghash",
+				"thrakghash of the mordor flame"
+			],
+			"role": "guildmaster",
+			"title": "Thrakghash",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Thrakghash of the Mordor Flame waits here, ready to teach his malevolent magic.' in 9443 Hall of the Arcane, Goblin-town (MAGE_GUILD); mobs.yml: guild. Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"frag": {
+			"names": [
+				"frag",
+				"frag the dwarven warrior master"
+			],
+			"role": "guildmaster",
+			"title": "Frag",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Frag the dwarven warrior-master stands here drilling recruits.' in 72 Barazinbar (WARRIOR_GUILD). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"huor": {
+			"names": [
+				"huor",
+				"huor of dor lomin"
+			],
+			"role": "guildmaster",
+			"title": "Huor",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Huor of Dor-lomin is standing here, ready to teach his arts.' in 3898 The Guild of Warriors, Fornost (WARRIOR_GUILD); mobs.yml: guild. Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"crusher": {
+			"names": [
+				"crusher a huge cave troll"
+			],
+			"role": "guildmaster",
+			"title": "Crusher",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Crusher, a huge cave-troll and expert in combat, is here wielding a great club.' in 6868 Troll Crusher Cave (WARRIOR_GUILD). Body Troll_Blue (Meshy) since 2026-10-09, TODO FIX.123.",
+			"height": 2.8,
+			"local_names": [
+				"crusher"
+			],
+			"rooms": [
+				"mume:3044593"
+			]
+		},
+		"gorkolung": {
+			"names": [
+				"gorkolung"
+			],
+			"role": "guildmaster",
+			"title": "Gorkolung",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Gorkolung the Zaugurz master warrior is standing here.' in 8614 Battle Training Cave, Misty Mountains (WARRIOR_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"gathrain": {
+			"names": [
+				"gathrain"
+			],
+			"role": "guildmaster",
+			"title": "Gathrain",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Soldier_Guard_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Gathrain, a retired Bree guard, lives here, looking for pupils to train.' in 117698 Practice Yard, Bree (WARRIOR_GUILD). Its body Man_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"kraksh": {
+			"names": [
+				"kraksh",
+				"kraksh the scoutmaster"
+			],
+			"role": "guildmaster",
+			"title": "Kraksh",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Archer_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'You catch sight of the lithe form of Kraksh, the Scoutmaster.' in 9295 Hidden Cave, Goblin-town (SCOUT_GUILD); mobs.yml: guild. Its body Orc_Archer_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.5
+		},
+		"narag": {
+			"names": [
+				"narag"
+			],
+			"role": "guildmaster",
+			"title": "Narag",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Narag the Zaugurz master scout is standing here.' in 8613 Dark Moist Cave (SCOUT_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.6
+		},
+		"grobb": {
+			"names": [
+				"grobb"
+			],
+			"role": "guildmaster",
+			"title": "Grobb",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Grobb the Zaugurz ranger is here on the lookout for enemies.' in 116218 Cave Overlooking a Trail (RANGER_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.6
+		},
+		"filatior": {
+			"names": [
+				"filatior"
+			],
+			"role": "guildmaster",
+			"title": "Filatior",
+			"archetype": "elf",
+			"models": [
+				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+			],
+			"verified": true,
+			"evidence": "Map contents: 'Filatior the elven acolyte is here performing sacred ceremonies.' in 110117 Small Temple, Grey Havens (CLERIC_GUILD). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"adragor": {
+			"names": [
+				"adragor",
+				"adragor the numenorean"
+			],
+			"role": "guildmaster",
+			"title": "Adragor",
+			"archetype": "numenorean",
+			"models": [
+				"res://assets/creatures/meshy/Black_Numenorean_Soldier_Male_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Adragor the Numenorean, commander of the camp, is standing here.' in 115533 Elaborate Study (GUILD); MOB infomark 'Adragor'. Its body Black_Numenorean_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Its body Black_Numenorean_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18).",
+			"marks": [
+				"Adragor"
+			]
+		},
+		"gumak": {
+			"names": [
+				"gumak",
+				"gumak the uruk hai"
+			],
+			"role": "guildmaster",
+			"title": "Gumak",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"clips": {
+				"idle": "Idle_FoldArms"
+			},
+			"verified": true,
+			"evidence": "Map contents: 'Gumak the Uruk-hai stands here, glaring at the gate.' in 15280 A Cave Entrance (GUILD). Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"height": 1.95
+		},
+		"broghha": {
+			"names": [
+				"broghha",
+				"broghha the dunlending chieftain"
+			],
+			"role": "notable",
+			"title": "Broghha",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#b08d57"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#5a4a3a"
+				}
+			],
+			"girth": 1.4,
+			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, chest 1.15, height 1.9, fur-and-leather outfit, earth-red palette.",
+			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"chief-of-tharbad": {
+			"names": [
+				"chief of tharbad"
+			],
+			"role": "notable",
+			"title": "Chief of Tharbad",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#2e2a26"
+				}
+			],
+			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Chief_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"dead-knight": {
+			"names": [
+				"dead knight"
+			],
+			"role": "notable",
+			"title": "The Dead Knight",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
+			],
+			"height": 2.0,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#c0c4c8"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#2a2c30"
+				}
+			],
+			"note": "Unsure.",
+			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"orkish-chieftain": {
+			"names": [
+				"orkish chieftain"
+			],
+			"role": "notable",
+			"title": "Orkish chieftain",
+			"archetype": "orc",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"height": 1.8,
+			"accessories": [
+				{
+					"kind": "crown",
+					"tint": "#4a4a4a"
+				}
+			],
+			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"dunland-vellum-spirit": {
+			"names": [
+				"spirit"
+			],
+			"role": "notable",
+			"title": "Spirit",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#9aa4b0",
+			"emission": "#2e3644",
+			"note": "Unsure. 'spirit' is a guessed, generic name.",
+			"evidence": "a zone page (dunland vellum place): a spirit, stone guardians (Golem Rock_Golem) and wraiths behind the sarcophagus; the spirit's MUME name is unknown. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"dwarven-statue": {
+			"names": [
+				"dwarven statue"
+			],
+			"role": "notable",
+			"title": "Dwarven statue",
+			"archetype": "construct",
+			"models": [
+				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#8c8a84",
+			"note": "Unsure.",
+			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"east-evil-priest": {
+			"names": [
+				"evil priest"
+			],
+			"role": "notable",
+			"title": "Evil priest",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#1e1c1a"
+				}
+			],
+			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"eblees": {
+			"names": [
+				"eblees"
+			],
+			"role": "notable",
+			"title": "Eblees",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.0,
+			"body_tint": "#3a3a30",
+			"emission": "#5a2410",
+			"note": "Unsure.",
+			"stand_in": "Treant Tree02, darkened; wanted: a dark forest spirit.",
+			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"ebon-wraith": {
+			"names": [
+				"ebon wraith"
+			],
+			"role": "notable",
+			"title": "Ebon wraith",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#1e1e24",
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#141418"
+				}
+			],
+			"evidence": "resolves to wraith by name, so the Horror pack alone replaces the stand-in. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"fangorn-trees": {
+			"names": [
+				"black alder"
+			],
+			"role": "notable",
+			"title": "Black alder",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree01_FBX.fbx",
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.5,
+			"body_tint": "#2e3228",
+			"evidence": "a zone page (fangorn trees): a dozen named trees; all resolve to plant by name; size 3.0-4.0, per-tree tints (alder dark, birch pale). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"ghostly-captain": {
+			"names": [
+				"ghostly captain"
+			],
+			"role": "notable",
+			"title": "Ghostly captain",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#aab4c0",
+			"emission": "#2e3a4a",
+			"accessories": [
+				{
+					"kind": "cloak"
+				}
+			],
+			"evidence": "'ghostly' is not a wraith word, so the name finds the soldier's 'captain'. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"kraken": {
+			"names": [
+				"kraken"
+			],
+			"role": "notable",
+			"title": "Kraken",
+			"archetype": "beast",
+			"models": [
+				"res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+				"res://assets/creatures/meshy/Fornost_Cephalopod_Meshy.glb"
+			],
+			"height": 1.2,
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb, 2026-10-06), rigged, with a walk and a slam; the static Meshy model stays as the fallback.",
+			"evidence": "a mound silhouette today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"clips": {
+				"attack_bash": "Slam",
+				"attack_heavy": "Slam"
+			}
+		},
+		"light-shields-malardil": {
+			"names": [
+				"malardil"
+			],
+			"role": "notable",
+			"title": "Malardil",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#c0c4c8"
+				}
+			],
+			"note": "Unsure.",
+			"evidence": "a zone page (light shields): Malardil's castle and Bill Ferny's house; Malardil is not in mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"master-assassin": {
+			"names": [
+				"assassin master",
+				"master assassin"
+			],
+			"role": "notable",
+			"title": "Assassin master",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+			],
+			"height": 1.75,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#1a1818"
+				}
+			],
+			"evidence": "resolves to brigand by 'assassin'; a hand entry only to fix the Scavenger. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"mirkwood-gnarled-tree": {
+			"names": [
+				"darkly gnarled tree"
+			],
+			"role": "notable",
+			"title": "Gnarled tree",
+			"archetype": "plant",
+			"models": [
+				"res://assets/creatures/treant/Tree02_FBX.fbx"
+			],
+			"height": 3.5,
+			"body_tint": "#34382c",
+			"evidence": "a zone page (mirkwood): gnarled trees, a dark oak, vines and roots, Eblees and the ebon wraith. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"mormaeg": {
+			"names": [
+				"mormaeg"
+			],
+			"role": "notable",
+			"title": "Mormaeg",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+			],
+			"height": 2.0,
+			"evidence": "'Moving silently and adeptly along his webs, Mormaeg senses you.'; the name alone matches nothing. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Height 2.0 since 2026-10-09 (the user: \"Mormaeg is too small, smaller then his huge poisonous spider buddy ... scale him up, its a big one\"): over the great spiders (1.3), Frychra (1.5) and the brood mother (1.4).",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			},
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mormaeg_Tripo.glb, 2026-10-06), with its own clips (poison bite, rearing, web cast); the Quaternius spider is no longer drawn (2026-11-19)."
+		},
+		"morthan-blacksoul": {
+			"names": [
+				"morthan blacksoul"
+			],
+			"role": "notable",
+			"title": "Morthan",
+			"archetype": "brigand",
+			"models": [
+				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#161414"
+				}
+			],
+			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"nagash-the-dark": {
+			"names": [
+				"nagash the dark",
+				"nagash"
+			],
+			"role": "notable",
+			"title": "Nagash",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
+			],
+			"height": 1.9,
+			"accessories": [
+				{
+					"kind": "staff",
+					"tint": "#1a1a1c"
+				}
+			],
+			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"nagrorh": {
+			"names": [
+				"nagrorh",
+				"nagrorh the abomination"
+			],
+			"role": "notable",
+			"title": "Nagrorh",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb"
+			],
+			"height": 1.9,
+			"note": "Unsure.",
+			"evidence": "'looking at you with flaming red eyes', 'prays to whatever dark forces control him'; robed, summons spectres; the wiki calls it humanoid. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Body: Nagrorh_Abomination_Tripo.glb, the mobs-e batch of 2026-11-19 (docs/image-batches/2026-11-19-mobs-e.md)."
+		},
+		"necromancer": {
+			"names": [
+				"necromancer"
+			],
+			"role": "notable",
+			"title": "The Necromancer",
+			"archetype": "wizard",
+			"models": [
+				"res://assets/creatures/tripo/Nenisul_Sorcerer_Tripo.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "staff"
+				}
+			],
+			"evidence": "the Necromancer of Nen-i-Sul. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Nenisul_Sorcerer_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"noc-mountain-troll": {
+			"names": [
+				"mountain troll"
+			],
+			"role": "notable",
+			"title": "Mountain troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb"
+			],
+			"height": 2.6,
+			"evidence": "a zone page (noc area vellum place): a mountain troll and ologs guard a noble prisoner. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Body Troll_Gruff_Pale (Meshy) since 2026-10-09, TODO FIX.123. Its own body Troll_Stone_Male since 2026-10-09 (the common bodies)."
+		},
+		"overseer": {
+			"names": [
+				"dwarven overseer"
+			],
+			"role": "notable",
+			"title": "Dwarven overseer",
+			"archetype": "dwarf",
+			"models": [
+				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+			],
+			"height": 1.3,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#4a4a4a"
+				}
+			],
+			"evidence": "resolves to dwarf by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"scaly-beast": {
+			"names": [
+				"scaly beast"
+			],
+			"role": "notable",
+			"title": "The scaly beast",
+			"archetype": "beast",
+			"models": [
+				"res://assets/creatures/tripo/Scaly_Tripo.glb",
+				"res://assets/creatures/silhouettes/dragon.tscn",
+				"res://assets/creatures/silhouettes/mound.tscn"
+			],
+			"height": 2.5,
+			"note": "Unsure.",
+			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Scaly_Tripo.glb, 2026-10-06), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
+			"evidence": "'A scaly, lizard-like beast is here, raking the ground...', slept by 'drake-slumber' lore; 'beast' draws the mound today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"clips": {
+				"attack_bash": "TailSlap",
+				"attack_heavy": "ClawRake",
+				"attack_slash": "ClawRake",
+				"fidget": "Hiss"
+			}
+		},
+		"spirit-knight": {
+			"names": [
+				"spirit knight"
+			],
+			"role": "notable",
+			"title": "Spirit Knight",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
+			],
+			"height": 1.95,
+			"body_tint": "#b0c4d8",
+			"emission": "#3a4a66",
+			"evidence": "'An evil Spirit Knight is here, feeding on your fear.'. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"tall-orc": {
+			"names": [
+				"tall orc"
+			],
+			"role": "notable",
+			"title": "Tall orc",
+			"archetype": "uruk",
+			"models": [
+				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+			],
+			"height": 1.9,
+			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"theddins-mines-spider": {
+			"names": [
+				"great, dark spider"
+			],
+			"role": "notable",
+			"title": "Great spider",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/quaternius/enemies/Spider.glb"
+			],
+			"height": 1.0,
+			"body_tint": "#201c1e",
+			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"unqalome": {
+			"names": [
+				"unqalome",
+				"unqalome the great dark"
+			],
+			"role": "notable",
+			"title": "Unqalome",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Shadow_Spirit_Shapeless_Meshy.glb"
+			],
+			"height": 2.8,
+			"body_tint": "#101014",
+			"note": "Unsure.",
+			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"visored-helmet-statue": {
+			"names": [
+				"dwarven statue"
+			],
+			"role": "notable",
+			"title": "Dwarven statue",
+			"archetype": "construct",
+			"models": [
+				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
+			],
+			"height": 2.0,
+			"body_tint": "#8c8a84",
+			"note": "Unsure.",
+			"evidence": "a zone page (visored helmet zone) for the dwarven statue; its name is the dwarven-statue row's, which matches first. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wight-captain": {
+			"names": [
+				"wight captain"
+			],
+			"role": "notable",
+			"title": "Wight captain",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#d4af37"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#2a2a2e"
+				}
+			],
+			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+		},
+		"wight-lord": {
+			"names": [
+				"wight-lord",
+				"wight lord"
+			],
+			"role": "notable",
+			"title": "Wight-lord",
+			"archetype": "undead",
+			"models": [
+				"res://assets/creatures/tripo/Barrow_King_Tripo.glb"
+			],
+			"height": 2.1,
+			"evidence": "the barrow-wights' lord. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Barrow_King_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md).",
+			"accessories": [
+				{
+					"kind": "crown",
+					"tint": "#d4af37"
+				},
+				{
+					"kind": "cloak",
+					"tint": "#1e1e22"
+				}
+			]
+		},
+		"willow-soul": {
+			"names": [
+				"willow's soul",
+				"willow soul"
+			],
+			"role": "notable",
+			"title": "Willow's Soul",
+			"archetype": "wraith",
+			"models": [
+				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+			],
+			"height": 1.9,
+			"body_tint": "#7a8468",
+			"emission": "#2a3a22",
+			"note": "Unsure.",
+			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+		},
+		"wuda": {
+			"names": [
+				"wuda"
+			],
+			"role": "notable",
+			"title": "Wuda",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "circlet",
+					"tint": "#b08d57"
+				}
+			],
+			"note": "Unsure. An axe is wanted; body_props has no axe.",
+			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, height 1.85, leather outfit, earth palette.",
+			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"wyrdda": {
+			"names": [
+				"wyrdda"
+			],
+			"role": "notable",
+			"title": "Wyrdda",
+			"archetype": "dunlending",
+			"models": [
+				"res://assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
+			],
+			"height": 1.85,
+			"accessories": [
+				{
+					"kind": "cloak",
+					"tint": "#5a4a3a"
+				}
+			],
+			"stand_in": "Scavenger is a stopgap; wanted: a builder Universal male, height 1.85, fur outfit, earth palette.",
+			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+		},
+		"frychra": {
+			"names": [
+				"frychra"
+			],
+			"role": "notable",
+			"title": "Frychra",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Frychra_Tripo.glb",
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+			],
+			"height": 1.5,
+			"evidence": "SUPER_MOB at Foul Nest (Old Forest Road, the new Mirkwood); \"much larger than its brethren\", bone-white (docs/tripo-generation-list.md entry 5).",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			},
+			"stand_in": "Its body is Tripo's (Frychra_Tripo.glb, 2026-10-09, from a picture of MUME's words), with Mormaeg's clips by tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
+		},
+		"great brood mother": {
+			"names": [
+				"great brood mother",
+				"brood mother"
+			],
+			"role": "notable",
+			"title": "brood mother",
+			"archetype": "spider",
+			"models": [
+				"res://assets/creatures/tripo/Brood_Mother_Tripo.glb",
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+			],
+			"height": 1.4,
+			"evidence": "SUPER_MOB at A Horrifying Chamber (Old Forest Road, the new Mirkwood); the bloated nest mother (docs/tripo-generation-list.md entry 5).",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			},
+			"stand_in": "Its body is Tripo's (Brood_Mother_Tripo.glb, 2026-10-09), with the spider clips of tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
+		},
+		"fell beast": {
+			"names": [
+				"fell beast"
+			],
+			"role": "notable",
+			"title": "a fell beast",
+			"archetype": "beast",
+			"models": [
+				"res://assets/creatures/tripo/Fell_Beast_Tripo.glb"
+			],
+			"height": 3.0,
+			"evidence": "SUPER_MOB in the Fell Lair (112626): \"A monstrous beast wreathed in shadows\"; MUME's help names fell beasts and the called mount (docs/tripo-generation-list.md entry 6).",
+			"stand_in": "Its body is Tripo's (Fell_Beast_Tripo.glb, 2026-10-09), Idle, Walk and Death keyed by tools/blender/tripo_body_clips.py (its rig has no clean wing pair, so no flight); the mound silhouette stood in before."
+		},
+		"fell drake": {
+			"names": [
+				"fell drake"
+			],
+			"role": "notable",
+			"title": "the Fell Drake",
+			"archetype": "dragon",
+			"models": [
+				"res://assets/creatures/tripo/Fell_Drake_Tripo.glb"
+			],
+			"height": 1.8,
+			"evidence": "Boss of Southern Mirkwood (SUPER_MOB Murky Cave): \"A fell drake roams the caves, bristling at the slightest sound\" (docs/tripo-generation-list.md entry 7).",
+			"stand_in": "Its body is Tripo's (Fell_Drake_Tripo.glb, 2026-10-09), the Quaternius wolf's twelve clips; the dragon silhouette stood in before.",
+			"clips": {
+				"idle": "Idle",
+				"walk": "Walk",
+				"run": "Gallop",
+				"die": "Death",
+				"sit": "Idle_2_HeadLow",
+				"attack": "Attack",
+				"attack_unarmed": "Attack",
+				"hit_head": "Idle_HitReact1",
+				"hit_body": "Idle_HitReact2",
+				"knockdown": "Idle_HitReact1",
+				"dodge": "Jump_ToIdle",
+				"fidget": "Eating"
+			}
+		},
+		"great bat": {
+			"names": [
+				"huge bat",
+				"queen bat",
+				"malevolent bat"
+			],
+			"role": "notable",
+			"title": "a great bat",
+			"archetype": "bat",
+			"models": [
+				"res://assets/creatures/tripo/Bat_Great_Tripo.glb"
+			],
+			"height": 0.6,
+			"evidence": "docs/tripo-generation-list.md entry 17: the huge cave bats (huge bat, queen bat, malevolent bat), 2,392 log hits.",
+			"stand_in": "Its body is Tripo's (Bat_Great_Tripo.glb, 2026-10-09), Idle, Walk and Death keyed (no clean wing pair for a flap); an ordinary bat keeps the small Meshy bat."
+		},
+		"great eagle": {
+			"names": [
+				"mother eagle",
+				"great eagle"
+			],
+			"role": "notable",
+			"title": "a great eagle",
+			"archetype": "bird",
+			"models": [
+				"res://assets/creatures/tripo/Eagle_Great_Tripo.glb"
+			],
+			"height": 1.0,
+			"evidence": "docs/tripo-generation-list.md entry 11: the mother eagle of the Misty Mountains (the mage's charmie), and the great eagles.",
+			"clips": {
+				"idle": "Idle",
+				"walk": "Walk",
+				"die": "Death",
+				"fly": "Fly"
+			},
+			"stand_in": "Its body is Tripo's (Eagle_Great_Tripo.glb, 2026-10-09), Idle, Walk, Fly and Death keyed by tools/blender/tripo_body_clips.py; other birds keep Quaternius's eagle."
+		},
+		"great warg": {
+			"names": [
+				"great warg",
+				"huge warg",
+				"ancient warg",
+				"ferocious warg"
+			],
+			"role": "notable",
+			"title": "a great warg",
+			"archetype": "warg",
+			"models": [
+				"res://assets/creatures/tripo/Great_Warg_Tripo.glb",
+				"res://assets/creatures/tripo/Warg_Tripo.glb"
+			],
+			"height": 1.6,
+			"evidence": "docs/tripo-generation-list.md entry 9: the second warg body for the great, huge, ancient and ferocious wargs (32,023 log hits for wargs).",
+			"clips": {
+				"idle": "Idle",
+				"walk": "Walk",
+				"run": "Gallop",
+				"die": "Death",
+				"sit": "Idle_2_HeadLow",
+				"attack": "Attack",
+				"attack_unarmed": "Attack",
+				"hit_head": "Idle_HitReact1",
+				"hit_body": "Idle_HitReact2",
+				"knockdown": "Idle_HitReact1",
+				"dodge": "Jump_ToIdle",
+				"fidget": "Eating"
+			},
+			"stand_in": "Its body is Tripo's (Great_Warg_Tripo.glb, 2026-10-09), the Quaternius wolf's twelve clips; the warg's body stays as the fallback."
+		},
+		"brutish-forest-troll": {
+			"names": [
+				"brutish forest troll"
+			],
+			"role": "notable",
+			"title": "forest troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/brutish-forest-troll.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"bulky-cave-troll": {
+			"names": [
+				"bulky cave troll"
+			],
+			"role": "notable",
+			"title": "bulky cave troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+			],
+			"height": 2.5,
+			"evidence": "data/things/mob/bulky-cave-troll.json names its body (Troll_Blue); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"dark-troll": {
+			"names": [
+				"dark troll"
+			],
+			"role": "notable",
+			"title": "dark troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/dark-troll.json names its body (Troll_Blue); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"enslaved-troll": {
+			"names": [
+				"enslaved troll"
+			],
+			"role": "notable",
+			"title": "enslaved troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/enslaved-troll.json names its body (Troll_Blue); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"grey-skinned-mountain-troll": {
+			"names": [
+				"grey-skinned mountain troll"
+			],
+			"role": "notable",
+			"title": "mountain troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/grey-skinned-mountain-troll.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_Stone_Male since 2026-10-09 (the common bodies)."
+		},
+		"huge-olog-hai-troll": {
+			"names": [
+				"huge olog-hai troll"
+			],
+			"role": "notable",
+			"title": "olog-hai troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb",
+				"res://assets/creatures/meshy/Olog_Hai_Warrior_Meshy.glb"
+			],
+			"height": 2.9,
+			"evidence": "data/things/mob/huge-olog-hai-troll.json names its body (Troll_Gruff_Brown); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Olog_Hai_Warrior since 2026-10-09 (the common bodies)."
+		},
+		"huge-stone-troll-looms-overhead": {
+			"names": [
+				"huge stone troll"
+			],
+			"role": "notable",
+			"title": "huge stone troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+			],
+			"height": 2.9,
+			"evidence": "data/things/mob/huge-stone-troll-looms-overhead.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_Stone_Male since 2026-10-09 (the common bodies)."
+		},
+		"huge-troll": {
+			"names": [
+				"huge troll"
+			],
+			"role": "notable",
+			"title": "huge troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+			],
+			"height": 2.9,
+			"evidence": "data/things/mob/huge-troll.json names its body (Troll_Gruff_Brown); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"infant-troll": {
+			"names": [
+				"infant troll"
+			],
+			"role": "notable",
+			"title": "infant troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Young_Stonehide_Tripo.glb"
+			],
+			"height": 1.2,
+			"evidence": "data/things/mob/infant-troll.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"large-cave-troll": {
+			"names": [
+				"large cave troll"
+			],
+			"role": "notable",
+			"title": "large cave troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+			],
+			"height": 2.6,
+			"evidence": "data/things/mob/large-cave-troll.json names its body (Troll_Blue); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"large-earth-troll": {
+			"names": [
+				"large earth troll"
+			],
+			"role": "notable",
+			"title": "earth troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+			],
+			"height": 2.6,
+			"evidence": "data/things/mob/large-earth-troll.json names its body (Troll_Gruff_Brown); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"large-mean-looking-troll": {
+			"names": [
+				"large mean-looking troll"
+			],
+			"role": "notable",
+			"title": "troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+			],
+			"height": 2.6,
+			"evidence": "data/things/mob/large-mean-looking-troll.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"line-an-ancient-she-troll-awaits-her-next-meal": {
+			"names": [
+				"ancient she-troll"
+			],
+			"role": "notable",
+			"title": "she-troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/line-an-ancient-she-troll-awaits-her-next-meal.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+		},
+		"nasty-troll-female-crouches-here": {
+			"names": [
+				"nasty troll female"
+			],
+			"role": "notable",
+			"title": "troll female",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
+			],
+			"height": 2.2,
+			"evidence": "data/things/mob/nasty-troll-female-crouches-here.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+		},
+		"stone-grey-troll-advances-toward-you": {
+			"names": [
+				"stone-grey troll"
+			],
+			"role": "notable",
+			"title": "stone-grey troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/stone-grey-troll-advances-toward-you.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_Stone_Male since 2026-10-09 (the common bodies)."
+		},
+		"ugly-forest-troll": {
+			"names": [
+				"ugly forest troll"
+			],
+			"role": "notable",
+			"title": "forest troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/ugly-forest-troll.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"ugly-troll-mother": {
+			"names": [
+				"ugly troll mother"
+			],
+			"role": "notable",
+			"title": "troll mother",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
+			],
+			"height": 2.3,
+			"evidence": "data/things/mob/ugly-troll-mother.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+		},
+		"young-troll": {
+			"names": [
+				"young troll"
+			],
+			"role": "notable",
+			"title": "young troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Young_Stonehide_Tripo.glb"
+			],
+			"height": 1.9,
+			"evidence": "data/things/mob/young-troll.json names its body (Troll_Blue); wired 2026-10-09 (the user: wire the records now, TODO FIX.123)."
+		},
+		"line-a-young-and-vicious-olog-hai-eagerly-awaits-intruders": {
+			"names": [
+				"young and vicious olog-hai"
+			],
+			"role": "notable",
+			"title": "vicious olog-hai",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/meshy/Olog_Hai_Warrior_Meshy.glb",
+				"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb"
+			],
+			"height": 2.2,
+			"evidence": "data/things/mob/line-a-young-and-vicious-olog-hai-eagerly-awaits-intruders.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Olog_Hai_Warrior since 2026-10-09 (the common bodies)."
+		},
+		"grinder-clan-troll": {
+			"names": [
+				"clan troll of the grinder"
+			],
+			"role": "notable",
+			"title": "clan troll",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+			],
+			"height": 2.4,
+			"evidence": "'A loyal clan troll of the Grinder stands here faithfully.' (the mobs layer); one body for the Grinder's clan, 2026-10-09, TODO FIX.123."
+		},
+		"weaponsmith": {
+			"names": [
+				"weaponsmith"
+			],
+			"role": "shopkeeper",
+			"title": "Weaponsmith",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Blacksmith_Armored_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"evidence": "Map contents: 'A weaponsmith stands here.' in the weapon shops of Bree, Fornost and Tharbad. Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+		},
+		"armourer": {
+			"names": [
+				"armourer",
+				"armorer"
+			],
+			"role": "shopkeeper",
+			"title": "Armourer",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Blacksmith_Medieval_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"evidence": "Map contents: 'An armourer stands here.' in the armour shops of Bree, Fornost and Tharbad. Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+		},
+		"burly-blacksmith": {
+			"names": [
+				"burly blacksmith"
+			],
+			"role": "shopkeeper",
+			"title": "Burly blacksmith",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Blacksmith_At_Rest_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"evidence": "Map contents: 'A burly blacksmith is here, working at his anvil.' in Rohan. Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+		},
+		"tall-muscular-blacksmith": {
+			"names": [
+				"tall, muscular blacksmith"
+			],
+			"role": "shopkeeper",
+			"title": "Blacksmith",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/meshy/Blacksmith_At_Rest_Male_Meshy.glb"
+			],
+			"height": 1.8,
+			"evidence": "MumeDB: 'This man's powerful frame, half hidden under his dirty apron' (a tall, muscular blacksmith). Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+		},
+		"grinder": {
+			"lines": [
+				"grinder, the expert on all things dark"
+			],
+			"names": [
+				"grinder"
+			],
+			"role": "notable",
+			"title": "Grinder",
+			"archetype": "troll",
+			"models": [
+				"res://assets/creatures/tripo/Grinder_Matriarch_Tripo.glb"
+			],
+			"height": 2.8,
+			"verified": true,
+			"evidence": "Map contents: 'Grinder, the expert on all things dark is standing here.' in A Deserted Cave, Troll Warrens (beneath the Trollshaws), beside two loyal clan trolls of the Grinder; mume.org news 2454 calls her the clan's matriarch. Body: Grinder_Matriarch_Tripo.glb, the supermobs batch of 2026-11-19."
+		},
+		"forsaken-innkeeper": {
+			"local_names": [
+				"suspicious innkeeper"
+			],
+			"rooms": [
+				"mume:11188162"
+			],
+			"role": "innkeeper",
+			"archetype": "man",
+			"models": [
+				"res://assets/creatures/tripo/Forsaken_Host_Tripo.glb"
+			],
+			"height": 1.78,
+			"verified": true,
+			"evidence": "Map contents: 'A suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room.' in 117057 Forsaken Inn (mume:11188162), the Old East Road east of Bree. The same line stands in 2017 Inn of the Seven Stars (a hobbit inn), which is not this keeper, so the body is bound to the room, not pinned on the name. Body: Forsaken_Host_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		}
+	}
+}

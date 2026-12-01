@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A hearth for a poor hill-folk round hut: a ring of rough fieldstones 1.2 m across and 0.3 m high around a bed of grey ash and a few charred half-burnt logs, over it a tripod of three crooked wooden poles 1.6 m tall tied at the top with rope with a dark iron cooking pot hanging from a chain. No fire, no flames, no smoke, no glow. Soot-stained stones, dull grey and brown. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "by place (see brief)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "insides of Dunlending huts (13229, 13231, 13233-13235, 13227)",
+   "tool": "ChatGPT picture (the user, by hand, batch next 2026-11-07); Meshy image-to-3D (prop 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "insides of Dunlending huts (13229, 13231, 13233-13235, 13227)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hut-hearth-fire-pit",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-hut-hearth-fire-pit",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4fe-7ed4-756f-a60f-2a885b97a4d0",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2797664,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Hut_Hearth_Fire_Pit.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-hut-hearth-fire-pit",
+   "md5": "27b9af7390ddd3ee53bfc032961b8d84",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 3103 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/hut-hearth-fire-pit",
+   "sha256": "b6365d999242946e87da43a1cce916214669c99b683463fda9d2b14f35b78cba",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

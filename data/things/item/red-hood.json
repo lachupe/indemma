@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose hood of faded red woollen cloth with a rounded crown and a wide open neck, no cape. Two short cloth ties hang from its lower back edge for fastening to a garment. The cloth is matte, softened and slightly faded, with neat seams. Shown upright, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded red",
+    "dull brown ties"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is only called good cloth; wool is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "red hood",
+    "keywords": [
+     "hood",
+     "red"
+    ],
+    "names": [
+     "a red hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose cloth hood that covers the head and is cut wide at the neck so the head can turn freely. Ties at its lower edge fasten it to the back of a shirt, jerkin or cloak. It is competently stitched but aged, with a softened, slightly faded nap.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e571d584e815",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a separate hood that ties to other garments and leaves the neck free. Its age and the hint that it is hard to mend suggest mild wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red hood"
+ }
+}

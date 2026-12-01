@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/image-batches/2026-11-24-old-castle-gatehouse/CHATGPT-BATCH.md; docs/current/model-process.md, Big places: build from parts",
+   "category": "building",
+   "when": "2026-11-24"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:old-castle-gatehouse",
+ "jobs": [
+  {
+   "at": "2026-11-24",
+   "job": "keep/meshy/castle-parts",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from picture 012",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "gatehouse.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 10.37 (14.01 x 14.11 x 10.37 m; never cut)",
+    "path": "assets/props/meshy-icons/Old_Castle_Gatehouse.glb",
+    "piece": "icons_old_castle_gatehouse",
+    "when": "2026-11-24"
+   },
+   "job": "keep/meshy/castle-parts",
+   "triangles": 14118,
+   "verdict": "installed",
+   "why": "the first part of the Old Castle built from parts; far sharper than the whole model's gate"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user (ChatGPT)",
+   "file": "keep/meshy/castle-parts/012-old-castle-gatehouse.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the Old Castle of the Lone-lands' gatehouse: square towers, open passage, a rusty portcullis stuck halfway, wall stubs"
+}

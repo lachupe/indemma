@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude rough hand-formed clay pot, grimy grey-brown and stained, filled with a dark red-brown lumpy meat mash with small splinters of pale bone mixed in, cold and congealed, plain background, side view slightly from above, dim soft light.",
+   "category": "other",
+   "colours": [
+    "dark red-brown",
+    "dull bone white",
+    "grimy grey-brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "The orcish culture is inferred from the contents; no carrier is listed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "Cracked bones, pulverized flesh and sinew as well as blood are mixed in this clay pot. The mixture is cold and smells very badly.",
+    "identify": "food",
+    "key": "pot of mashed elf",
+    "keywords": [
+     "pot",
+     "mashed",
+     "elf"
+    ],
+    "names": [
+     "a pot of mashed elf"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A crude, cracked clay pot holding a cold, dark mash of red-brown meat with splinters of pale bone mixed through it. The pot is rough, stained and hand-formed. It is grim orc fare.",
+   "material": [
+    "clay",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3376ed380bf9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "mixed in this clay pot",
+   "shown": "not shown",
+   "size_m": [
+    0.14,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names a clay pot holding cracked bones, pulverized flesh and blood. Such food points to orcish makers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pot-of-mashed-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pot of mashed elf"
+ }
+}

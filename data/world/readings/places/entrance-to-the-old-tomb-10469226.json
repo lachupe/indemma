@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-to-the-old-tomb-10469226",
+ "space": "space:entrance-to-the-old-tomb",
+ "bundle_hash": "6feaa57d10cf",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An old Dwarven tomb under the hills: from the end of a small path a door and white-stone stairs lead down into a sealed tunnel lined with fine stonework, which runs south into a large rune-covered chamber of five stone coffins. Behind a hidden door of runes in its south wall lies a small tomb gilded with golden lettering and a sarcophagus.",
+ "kind": "tomb",
+ "rooms": [
+  {
+   "key": "mume:11622118",
+   "name": "Entrance to the Old Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a room long sealed from the outside"
+  },
+  {
+   "key": "mume:8497530",
+   "name": "Tomb of the Dwarven Warriors",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:1670764",
+   "name": "Golden Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the stairs that lead down from above",
+   "Southwards the tunnel vanishes in the darkness."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11622118",
+   "exit": "up",
+   "to": "End of the Small Path",
+   "what": "a door at the head of white-stone stairs down from the path's end"
+  }
+ ],
+ "doubts": [
+  "The stairs up to End of the Small Path climb a storey or more, but how deep the tomb lies under the hillside is not said; the drawing should sink all three rooms by at least a storey below the path.",
+  "Tomb of the Dwarven Warriors is CAVERN terrain with rune-covered walls; whether it is a hewn chamber or a natural cave is not said, and it is read as hewn by Dwarves.",
+  "Golden Tomb speaks of stonework under golden runes and is read as built, though its terrain is CAVERN; a second look should decide whether its walls are laid stone or dressed rock.",
+  "The opening stairs come down from the north end of a path whose hillsides close it on all sides but north; which side of the path the door lies on is not given, and the tomb runs south from it on MMapper's sheet."
+ ]
+}

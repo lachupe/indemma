@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "beast",
+   "basis": "guess",
+   "brief": "A large shaggy four-legged wild beast with coarse dark brown fur, a heavy head, short bone-coloured tusks, a thick neck and sturdy legs. Side view, plain background, low-poly.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "dusty grey",
+    "bone"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its race is only 'animal'; it could be a warg, a bear or a boar."
+   ],
+   "fit": "new",
+   "height_m": 1.3,
+   "input": {
+    "key": "ushurg",
+    "names": [
+     "Ushurg"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A large, shaggy wild beast with coarse dark brown fur, a heavy head, short tusks and a thick neck. It stands on four sturdy legs.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a1ab7f5c62cf",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is listed as an animal but drawn with the Monk model by a name match. Nothing says what kind of animal it is, so this is a generic heavy beast."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ushurg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ushurg"
+ }
+}

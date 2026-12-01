@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crow",
+   "basis": "stated",
+   "brief": "A heavy-set black crow, side view, standing on the ground, full body. Thick black bill, flat crown, dull sooty black feathers with a faint blue-black sheen, black legs and feet. Low-poly, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_peck",
+    "hop",
+    "eat"
+   ],
+   "colours": [
+    "sooty black",
+    "charcoal grey",
+    "dull blue-black sheen"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "black crow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Nearly twenty inches long, this heavy-set black bird has a reputation as a thief. It usually perches like a sentinel on\nthe top of isolated trees, observing the surroundings and spotting nest-building birds and those that bring food to\ntheir young, later wrecking and robbing their nests. The crow's diet also consists of wild and cultivated fruits, grain\nand nuts, carrion, insects and other invertebrates.",
+     "kind": "bird",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A black crow",
+     "a black crow"
+    ],
+    "now": {
+     "archetype": "crow",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A black crow flies low to the ground here, looking for carrion to eat."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Isengard",
+     "the Ancient Broken Road",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A heavy-set black bird about half a metre long, with a thick black bill, a flat-crowned head and dull black plumage with a faint dark sheen. It flies low or perches upright like a sentinel on a branch, then hops and pecks at carrion on the ground. The eagle model it has today is the wrong bird: a crow is stouter, shorter-winged and black from bill to foot.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dc7b410b8510",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Nearly twenty inches long, this heavy-set black bird",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text gives a heavy-set black bird nearly twenty inches long that hunts carrion. The client draws it today with an eagle by name match, which does not show a crow, so it needs a new low-poly bird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-crow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black crow"
+ }
+}

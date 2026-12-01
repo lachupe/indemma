@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A perfectly round sphere of milky white crystal, matte non-reflective surface, faint cloudy swirls of pale grey inside, no stand, plain background, side view",
+   "category": "other",
+   "colours": [
+    "milky white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "unknown",
+   "doubts": [
+    "The size is inferred from its weight."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This perfectly round orb is made of some milky white crystal. Its stormy surface is never quiet and entirely non-reflective. Shapes of familiar objects seem to fade into existence, and vanish just as quickly, but if one concentrates for a while, a shape of white hand appears, rotating, in the midst of the stormy eminence. Its forefinger is touching its thumb, as if beckoning one to look through this makeshift gateway and beyond the material of which the orb is made.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Nosell",
+     "Part of 'watch room' kit"
+    ],
+    "identify": "object",
+    "key": "pale orb",
+    "keywords": [
+     "orb",
+     "pale",
+     "paleorb",
+     "crystal",
+     "crystalorb",
+     "stone",
+     "palestone"
+    ],
+    "names": [
+     "a pale orb"
+    ],
+    "now": {},
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A perfectly round orb of milky white crystal, about a hand across. Its surface is matte and non-reflective, with a cloudy swirl in the body. The shifting shapes and the white hand seen inside are not modelled.",
+   "material": [
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b0dcf1302671",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of some milky white crystal",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a perfectly round orb of milky white crystal with a non-reflective, stormy surface. Size is inferred from a weight of about a kilogram."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pale-orb",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pale orb"
+ }
+}

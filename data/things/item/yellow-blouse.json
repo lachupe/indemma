@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse laid flat, front view, plain background. Loose body, simple round neck, gathered cuffs, a thin band of simple embroidered stitching along each sleeve. Faded straw-yellow linen with off-white thread, softened and slightly creased from long wear. No buttons, no patterns elsewhere.",
+   "category": "clothing",
+   "colours": [
+    "faded straw yellow",
+    "pale ochre",
+    "off-white thread"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven cook (elf)"
+    ],
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "yellow blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "yellow"
+    ],
+    "names": [
+     "a yellow blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved linen blouse, loose in the body, with a simple round neck and gathered cuffs. A narrow band of simple stitched decoration runs along each sleeve. The cloth is soft from long use and faded, but whole.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a6d29fc2989d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it ordinary linen with a few simple decorations along the sleeves; it is worn by an elven cook, so plain and modest, and no kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow blouse"
+ }
+}

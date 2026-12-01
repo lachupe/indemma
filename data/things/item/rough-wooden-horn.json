@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick curved horn shaped like a ram's horn, carved from rough knotted beech wood, unfinished bumpy surface, no mouthpiece, a thin twisted vine tied to both ends as a carrying cord, side view, plain background",
+   "category": "instrument",
+   "colours": [
+    "pale grey-brown",
+    "dark brown",
+    "dull green-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Who made it is unknown; the vine and the note about roots letting loose may point to an Ent or a tree-spirit."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "The thick and knotted branch from which this horn was carved appears to have once been a beech tree's mighty bough. Its rough surface, both within and without, shows that it was either left unfinished or was made with little appreciation for the wood's quality. It has the shape of a ram's horn but having no distinct mouthpiece it is a marvel that any sound resonates through it. A good blow, though, produces a deep, reverberating call. A thin, twisted vine is secured at either end so that the horn can be easily slung.",
+    "flags": [
+     "Ineff vs fire",
+     "Nosell",
+     "Roots will let loose if used"
+    ],
+    "identify": "burnable and unsellable object",
+    "key": "rough wooden horn",
+    "keywords": [
+     "horn",
+     "wood",
+     "woodenhorn"
+    ],
+    "names": [
+     "a rough wooden horn"
+    ],
+    "now": {},
+    "weight": 234
+   },
+   "kit": "",
+   "look": "A thick, curved horn shaped like a ram's horn, carved from a knotted beech bough. The surface is rough and left unfinished inside and out, with no distinct mouthpiece. A thin twisted vine is tied at either end as a sling.",
+   "material": [
+    "wood",
+    "vine"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "67b7f9d6b5d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has the shape of a ram's horn",
+   "shown": "at belt",
+   "size_m": [
+    0.45,
+    0.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a ram's-horn shape carved from rough beech with a vine sling, so it needs a new model. Slung by the vine, it hangs at the hip."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rough-wooden-horn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rough wooden horn"
+ }
+}

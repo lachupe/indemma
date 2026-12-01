@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy fur cloak hanging upright as if on a figure, made of thick black fur with streaks of silver-grey. Fastened at the front with a few small dull iron clasps and leather tie strings. Front view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "black",
+    "silver-grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "seven pounds"
+    },
+    "description": "A black fur, lined with streaks of silver, has been fashioned into a furred cloak. A few clasps can be spotted on the fur, as well as a few strings so it can be well-attached to its owner.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "fur-cloak with a silvery streak",
+    "keywords": [
+     "cloak",
+     "fur"
+    ],
+    "names": [
+     "a fur-cloak with a silvery streak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A heavy cloak of black fur, streaked with lines of silver-grey hair. It is fastened at the front with a few small metal clasps and leather ties. It is thick and warm, and new.",
+   "material": [
+    "fur",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "949034f2763e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black fur, lined with streaks of silver",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.9,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the black fur with silver streaks, the clasps and the strings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fur-cloak-with-a-silvery-streak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fur-cloak with a silvery streak"
+ }
+}

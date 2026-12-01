@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "hobbit--thief--female--02",
+  "race": "hobbit",
+  "subrace": "",
+  "sex": "female",
+  "class": "thief",
+  "variation": 2,
+  "style": "gentle",
+  "image": "assets/ui/avatars/hobbit/thief/gentle-female-02.png"
+}

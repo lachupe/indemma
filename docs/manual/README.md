@@ -1,0 +1,35 @@
+---
+status: current
+checked: 2026-12-01
+---
+# Commands manual
+
+Every command here exists and behaves as the page says (checked against each script's own usage text, 2026-10-24).
+No wrapper tool stands behind it: the user chose a manual with worked examples over new kit tools (K1/K2 of
+`docs/tasks/optimize/PLAN.md`). When a script's header and a page disagree, the script wins; fix the page.
+
+Each section: what for, the command, an example with real arguments, what you see, common traps. Run everything from
+the worktree root. Machine limits come from `tools/machine.sh --show`, never from numbers typed here.
+
+| I want to ... | Page |
+|---|---|
+| move, size or house rooms by hand; write a spec; batch several edits | [map-edits.md](map-edits.md) |
+| know what a map-edit script command does | [map-edits.md](map-edits.md#map-edit-script-commands) |
+| undo a map edit, see who made it, take a look at a place | [map-edits.md](map-edits.md#undo-and-provenance) |
+| file a player's `#createticket` as a MAPEDIT ticket | [map-edits.md](map-edits.md#findspy) |
+| gate my branch before handing over; know what exit 75 means | [tests-and-gates.md](tests-and-gates.md) |
+| pick the tests for a file; run a tier; gate on the test machine from the edit machine (remote gate) | [tests-and-gates.md](tests-and-gates.md) |
+| prove a change moved nothing (space dump, room fingerprint) | [tests-and-gates.md](tests-and-gates.md#the-proofs) |
+| make a worktree ready; land; write the hand-over line | [landing.md](landing.md) |
+| create or rebuild a task record; roll the CHANGELOG | [landing.md](landing.md#task-records) |
+| refresh found.json; trial or real release bake; compare two bakes | [found-and-bake.md](found-and-bake.md) |
+| take in a new map: every map-bound file and the command that remakes it | [new-map-intake.md](new-map-intake.md) |
+| pull, check or push the store; what belongs in `keep/` | [store-and-machine.md](store-and-machine.md) |
+| a library or release checkout; put a model into the release, reserve or retire it (`assets.py`) | [store-and-machine.md](store-and-machine.md#the-library-and-the-release-set-assetspy) |
+| machine settings, Godot slots, `run.sh` flags, frame probes | [store-and-machine.md](store-and-machine.md) |
+| a short fps/GPU measurement (`perf_quick.sh`), a Tracy capture, gdlint in the gate | [profiling.md](profiling.md) |
+| test online with the user's character; take live UI pictures | [live-play.md](live-play.md) |
+| curate a zone's rooms: hand props, looks, kinds, murals, floors (recipes and lessons) | [curate-rooms.md](curate-rooms.md) |
+
+Policy is AGENTS.md; procedures (the batch routine, hand-over) are the skills; who runs what on which model is
+[../agent-workflow.md](../agent-workflow.md). The manual only shows the commands.

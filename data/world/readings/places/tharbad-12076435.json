@@ -1,0 +1,2072 @@
+{
+ "prompt": "pr-1",
+ "place": "tharbad-12076435",
+ "space": "space:tharbad",
+ "bundle_hash": "e7c0ad47961a",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Tharbad, the walled City of Thieves, entered by a road between high walls at its north gate: a flat sheet of rubbish-strewn streets and alleys with its shops, stable and guilds, rooftops climbed by a vine, and the polluted Greyflood running through it a storey below the streets past docks, a stone bridge and two arched water gates in the wall. Under the streets lie the old sewers with the Chief's hidden rooms, and below them hurried tunnels, foul pools with a rope bridge over a chasm, the flooded pillared Catacombs and a smugglers' cavern warehouse. Deeper still a brick shaft, long low tunnels to a haunted chamber, diggers' storage caves, an old treasure cave and a skeleton-strewn cave where those who fall through the chute or off the bridge land.",
+ "kind": "town",
+ "rooms": [
+  {
+   "key": "mume:1258012",
+   "name": "Approaching the North Gate of Tharbad",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "tall smooth walls climb high"
+  },
+  {
+   "key": "mume:3676553",
+   "name": "Outside the North Gate of Tharbad",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:3443327",
+   "name": "Inside the North Gate of Tharbad",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:4217921",
+   "name": "Before the North Gate of Tharbad",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:1220725",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:4718400",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing on a wide, paved road"
+  },
+  {
+   "key": "mume:9274505",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:2728974",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:13998700",
+   "name": "The Grocery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are standing in a small room"
+  },
+  {
+   "key": "mume:4856668",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing on a wide, paved road"
+  },
+  {
+   "key": "mume:11424899",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:6205280",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:7308041",
+   "name": "Chapman's Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The narrow lane makes its way"
+  },
+  {
+   "key": "mume:1530585",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:16199796",
+   "name": "Snake Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:9306524",
+   "name": "Northwest Corner of the Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are standing on a small street"
+  },
+  {
+   "key": "mume:9636846",
+   "name": "Chapman's Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "twists and turns between the high stone walls"
+  },
+  {
+   "key": "mume:3638762",
+   "name": "On the Rooftop",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a very good view over the street below"
+  },
+  {
+   "key": "mume:1529262",
+   "name": "On the Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "walking on a large and strong stone bridge"
+  },
+  {
+   "key": "mume:7769306",
+   "name": "Thieves Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You enter a small shop"
+  },
+  {
+   "key": "mume:16258831",
+   "name": "Snake Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:12464393",
+   "name": "West Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:525943",
+   "name": "A Landing",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Several small wooden docks provide spots"
+  },
+  {
+   "key": "mume:8262753",
+   "name": "High above the City",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "Here, high above the city, birds are circling"
+  },
+  {
+   "key": "mume:7045573",
+   "name": "Upon the Rooftops",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The roof is made of wooden planks"
+  },
+  {
+   "key": "mume:1187936",
+   "name": "Under the Bridge",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The wide stone bridge overhead provides little shelter"
+  },
+  {
+   "key": "mume:14294317",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:11146727",
+   "name": "Snake Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:12865757",
+   "name": "West Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:6048774",
+   "name": "Chapman's Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Chapman's Lane runs parallel to it"
+  },
+  {
+   "key": "mume:3212914",
+   "name": "The Greyflood",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The water from the river mixes"
+  },
+  {
+   "key": "mume:11379534",
+   "name": "The Old Tower Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:7099477",
+   "name": "The Greyflood",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Dirty water flows westwards"
+  },
+  {
+   "key": "mume:14409953",
+   "name": "The Greyflood",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A pungent odour rises from the river"
+  },
+  {
+   "key": "mume:12531698",
+   "name": "Below the Water Surface",
+   "setting": "water",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "collects on the loamy riverbed"
+  },
+  {
+   "key": "mume:7993036",
+   "name": "The Black Moon Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:6636701",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:14546673",
+   "name": "The Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing inside a small bakery"
+  },
+  {
+   "key": "mume:8523492",
+   "name": "Snake Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:7672139",
+   "name": "A Small Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "standing in the centre of a small square"
+  },
+  {
+   "key": "mume:5527363",
+   "name": "West Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:14895762",
+   "name": "Bottom of Some Stairs",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:16410503",
+   "name": "Under a Small Bridge",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "beneath a small wooden bridge"
+  },
+  {
+   "key": "mume:1395213",
+   "name": "A Small Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small bridge of rotten planks"
+  },
+  {
+   "key": "mume:14200787",
+   "name": "The Greyflood",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the polluted waterway as it flows"
+  },
+  {
+   "key": "mume:1549380",
+   "name": "The Black Moon Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:11514935",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:7515738",
+   "name": "The Mail Office",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You enter a small office"
+  },
+  {
+   "key": "mume:14459666",
+   "name": "The River Bank",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The river bank is dirty"
+  },
+  {
+   "key": "mume:7119690",
+   "name": "Back Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:12054246",
+   "name": "Tharbad's East Gate",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "under the city's wide stone wall"
+  },
+  {
+   "key": "mume:3705633",
+   "name": "The Black Moon Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The street ends here in a small yard"
+  },
+  {
+   "key": "mume:13375",
+   "name": "On the Docks",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Wooden docks provide landing facilities for ships"
+  },
+  {
+   "key": "mume:430298",
+   "name": "Tharbad's West Gate",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "under the city's wide stone wall"
+  },
+  {
+   "key": "mume:6157068",
+   "name": "The Stable",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing in a big stable"
+  },
+  {
+   "key": "mume:2384914",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:5430824",
+   "name": "Shadows' Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:7646250",
+   "name": "Outside the East Gate of Tharbad",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the high stone wall that looms high overhead"
+  },
+  {
+   "key": "mume:2476211",
+   "name": "The Armoury",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You stand in the armoury"
+  },
+  {
+   "key": "mume:9279811",
+   "name": "A Small Dark Path",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:5147125",
+   "name": "Outside the West Gate of Tharbad",
+   "setting": "water",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Discoloured water and debris slowly pour out"
+  },
+  {
+   "key": "mume:10772416",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "noise on this paved road"
+  },
+  {
+   "key": "mume:13191146",
+   "name": "A Small Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing in a small yard"
+  },
+  {
+   "key": "mume:3439159",
+   "name": "Shadows' Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:12634163",
+   "name": "The Black Blood Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:11178311",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You stand on the large paved road"
+  },
+  {
+   "key": "mume:9405587",
+   "name": "Master Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:6493003",
+   "name": "The Weapon Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are inside a small weapon shop"
+  },
+  {
+   "key": "mume:512382",
+   "name": "Thieves Guild",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this building is housed away from"
+  },
+  {
+   "key": "mume:4431368",
+   "name": "Shadows' Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:1992556",
+   "name": "The Games Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You enter a medium sized room"
+  },
+  {
+   "key": "mume:2264877",
+   "name": "The Sharp Knife Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The high city wall to your east"
+  },
+  {
+   "key": "mume:16542074",
+   "name": "The Black Blood Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Large, dark buildings loom above you"
+  },
+  {
+   "key": "mume:7826068",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:3153083",
+   "name": "Master Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:15847432",
+   "name": "Shadows' Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:5455048",
+   "name": "The Sharp Knife Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:5813571",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "white building rises above your head"
+  },
+  {
+   "key": "mume:16383457",
+   "name": "The Inner Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You step into a large paved square"
+  },
+  {
+   "key": "mume:16524310",
+   "name": "Shadows' Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "mume:3061762",
+   "name": "The Sharp Knife Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You walk in the shadow of the high wall"
+  },
+  {
+   "key": "mume:13894212",
+   "name": "The Cross",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You arrive at a crossroad"
+  },
+  {
+   "key": "mume:12905908",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You walk along a large paved street"
+  },
+  {
+   "key": "mume:12427992",
+   "name": "Inside the South Gate of Tharbad",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CITY"
+  },
+  {
+   "key": "fp:e3267e56c879",
+   "name": "Off the Tower-roof",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "You are falling down..."
+  },
+  {
+   "key": "fp:d612ea89e2cc",
+   "name": "Off the Tower-roof",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "You are falling down..."
+  },
+  {
+   "key": "fp:c459f296061e",
+   "name": "Off the Tower-roof",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "You are falling down..."
+  },
+  {
+   "key": "mume:8093963",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "they have been carved out of the rock"
+  },
+  {
+   "key": "mume:12248505",
+   "name": "Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:8723421",
+   "name": "Bend in the Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:501046",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the tunnel continues north and south"
+  },
+  {
+   "key": "mume:14212909",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "You arrive a T-junction in the tunnel"
+  },
+  {
+   "key": "mume:4481796",
+   "name": "A Deserted Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This tunnel is very narrow and very quiet"
+  },
+  {
+   "key": "mume:3571158",
+   "name": "A Deserted Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the ceiling arches down to meet the wall"
+  },
+  {
+   "key": "mume:2456056",
+   "name": "Base of Some Stairs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "You enter a small room"
+  },
+  {
+   "key": "mume:11541253",
+   "name": "Bottom of a Deep Shaft",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The walls are made of old bricks"
+  },
+  {
+   "key": "mume:2508382",
+   "name": "The Pit",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "leading down into the darkness"
+  },
+  {
+   "key": "mume:12557975",
+   "name": "A Turning Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "its rough-hewn walls making close approach"
+  },
+  {
+   "key": "mume:14617411",
+   "name": "Dead-end Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the brickwork seems to bulge"
+  },
+  {
+   "key": "mume:10235771",
+   "name": "Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You are in a tunnel"
+  },
+  {
+   "key": "mume:304001",
+   "name": "Down the Pit",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "down the main pit of the old sewers"
+  },
+  {
+   "key": "mume:6014877",
+   "name": "Bottom of a Filthy Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "perhaps this hole was made"
+  },
+  {
+   "key": "mume:3814097",
+   "name": "In a Rough-Hewn Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "whatever tool was used to carve this niche"
+  },
+  {
+   "key": "mume:13357194",
+   "name": "A Long, Low-Roofed Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "Its smooth, curved walls are almost covered"
+  },
+  {
+   "key": "mume:6567424",
+   "name": "The Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel continues north and south"
+  },
+  {
+   "key": "mume:270675",
+   "name": "A Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "not the only one down here"
+  },
+  {
+   "key": "mume:12946876",
+   "name": "A Long, Low-Roofed Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "such a low ceiling"
+  },
+  {
+   "key": "mume:2302186",
+   "name": "The Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Along with cracks lining the walls"
+  },
+  {
+   "key": "mume:13571734",
+   "name": "A Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The passage seems to be very ancient"
+  },
+  {
+   "key": "mume:154961",
+   "name": "The West Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Big blocks of rock are blocking"
+  },
+  {
+   "key": "mume:6049569",
+   "name": "The Intersection",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Set deeply in the brick walls"
+  },
+  {
+   "key": "mume:4072801",
+   "name": "A Long, Low-Roofed Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "set at the very centre of the ceiling"
+  },
+  {
+   "key": "mume:2312600",
+   "name": "The Guarding Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You are in an old secret sector"
+  },
+  {
+   "key": "mume:7611302",
+   "name": "The Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the state of the tunnel get steadily worse"
+  },
+  {
+   "key": "mume:12552802",
+   "name": "Entrance of the Sewer",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You descend down a flight of old"
+  },
+  {
+   "key": "mume:5154637",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "this tunnel was built in a great hurry"
+  },
+  {
+   "key": "mume:13081657",
+   "name": "A Dark and Rank Landing",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "surrounded by dark, dirty water"
+  },
+  {
+   "key": "mume:6919678",
+   "name": "End of a Long, Low-Roofed Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "blocked to the north by a rough brick wall"
+  },
+  {
+   "key": "mume:11268999",
+   "name": "The Kitchen",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the dust on the stone floor"
+  },
+  {
+   "key": "mume:13253060",
+   "name": "The Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "You are in a small, dank cave"
+  },
+  {
+   "key": "mume:16379441",
+   "name": "End of the Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This corridor has collapsed"
+  },
+  {
+   "key": "mume:11604088",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "an old beam across the ceiling"
+  },
+  {
+   "key": "mume:8541907",
+   "name": "A Dark and Smelly Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cavern walls here are dark"
+  },
+  {
+   "key": "mume:16528630",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The tunnel ceiling is quite low here"
+  },
+  {
+   "key": "mume:9380602",
+   "name": "A Dark and Smelly Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Water fills a narrow passage"
+  },
+  {
+   "key": "mume:1471465",
+   "name": "Dank Chamber at the Tunnel's End",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "made up of smooth blocks of stone"
+  },
+  {
+   "key": "mume:9087494",
+   "name": "Sleeping Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You are in a sleeping room"
+  },
+  {
+   "key": "mume:12334847",
+   "name": "A Crumbling Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "it was built very quickly"
+  },
+  {
+   "key": "mume:5132041",
+   "name": "A Dark and Murky Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "This small cave contains a pool of water"
+  },
+  {
+   "key": "mume:7960195",
+   "name": "A Deserted Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the many workers digging these tunnels"
+  },
+  {
+   "key": "mume:16372448",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling of the tunnel is so low"
+  },
+  {
+   "key": "mume:6304900",
+   "name": "The Treasure Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You enter a small room"
+  },
+  {
+   "key": "mume:2105027",
+   "name": "A Crumbling Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the water dripping from the ceiling"
+  },
+  {
+   "key": "mume:8732902",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "Water drips from the ceiling soaking you"
+  },
+  {
+   "key": "mume:8113207",
+   "name": "A Storage Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "the people who built these tunnels"
+  },
+  {
+   "key": "mume:4321347",
+   "name": "An Old and Decrepit Bridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "either side of the dark chasm"
+  },
+  {
+   "key": "mume:12201681",
+   "name": "A Watery Chute",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Sailing down a chute of water"
+  },
+  {
+   "key": "mume:9322897",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "brown and foul-smelling water filling it"
+  },
+  {
+   "key": "mume:14740796",
+   "name": "An Old Treasure Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "This is a small cave"
+  },
+  {
+   "key": "mume:895637",
+   "name": "A Damp and Murky Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The water is shallow here"
+  },
+  {
+   "key": "mume:4205087",
+   "name": "A Dark and Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "you must have fallen into this cave"
+  },
+  {
+   "key": "mume:8412231",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:14947063",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:2856013",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:13842349",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:10019201",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:12637483",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:9384214",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:5942546",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:5315302",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:7606722",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:10030546",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:10549680",
+   "name": "The Catacombs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Tall pillars rise up out of the water"
+  },
+  {
+   "key": "mume:8616455",
+   "name": "Slave Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12204574",
+   "name": "Smuggler Living Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This room has been well furnished"
+  },
+  {
+   "key": "mume:1002271",
+   "name": "Slave Sleeping Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The room is very bare and spartan"
+  },
+  {
+   "key": "mume:1999541",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A large cavern opens up before you"
+  },
+  {
+   "key": "mume:5238397",
+   "name": "Smuggler Bunk Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This room is quite lavishly furnished"
+  },
+  {
+   "key": "mume:7386115",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the cavern continues east, south, and west"
+  },
+  {
+   "key": "mume:451511",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cavern sides rise up to your south"
+  },
+  {
+   "key": "mume:6326369",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The walls of the cavern loom up"
+  },
+  {
+   "key": "mume:12571888",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cavern widens out a bit here"
+  },
+  {
+   "key": "mume:115051",
+   "name": "A Large Warehouse",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the far corner of the cavern"
+  },
+  {
+   "key": "mume:8085904",
+   "name": "Smuggler Operations Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This is a small room"
+  },
+  {
+   "key": "mume:4018282",
+   "name": "The Tube",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "destroyed by an earthquake or a cave-in"
+  },
+  {
+   "key": "mume:11595836",
+   "name": "The Shadow Crypt",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "After having gone through a small tunnel"
+  },
+  {
+   "key": "mume:10297605",
+   "name": "Top of a Secret Staircase",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "twists its way down into the utter darkness"
+  },
+  {
+   "key": "mume:8041985",
+   "name": "In a Long, Dark Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ceiling is beaded with a few drops"
+  },
+  {
+   "key": "mume:803656",
+   "name": "A Large Echoing Storeroom",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This vast room is cold, damp and musty"
+  },
+  {
+   "key": "mume:5768547",
+   "name": "Austere Lodgings",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This large, low-roofed chamber"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7308041",
+   "exit": "up",
+   "to": "mume:3638762",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "possible to climb it to get up"
+  },
+  {
+   "from": "mume:3638762",
+   "exit": "north",
+   "to": "mume:8262753",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Here, high above the city"
+  },
+  {
+   "from": "mume:8262753",
+   "exit": "north",
+   "to": "mume:1220725",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "The sheer walls fall steeply to the street"
+  },
+  {
+   "from": "mume:8262753",
+   "exit": "west",
+   "to": "mume:4718400",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "fall steeply to the street"
+  },
+  {
+   "from": "mume:7045573",
+   "exit": "east",
+   "to": "mume:11379534",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:FALL"
+  },
+  {
+   "from": "mume:525943",
+   "exit": "west",
+   "to": "mume:9636846",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Looking up the slope the Old Tower Street"
+  },
+  {
+   "from": "mume:1529262",
+   "exit": "east",
+   "to": "mume:1187936",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Under it, you can see the Greyflood"
+  },
+  {
+   "from": "mume:12531698",
+   "exit": "up",
+   "to": "mume:1187936",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Half-disintegrated garbage litters the bottom"
+  },
+  {
+   "from": "mume:14895762",
+   "exit": "up",
+   "to": "mume:7119690",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Built into the city wall, some stairs"
+  },
+  {
+   "from": "mume:14200787",
+   "exit": "north",
+   "to": "mume:13375",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "nearly reaching the water surface"
+  },
+  {
+   "from": "fp:e3267e56c879",
+   "exit": "down",
+   "to": "mume:6205280",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "You are falling down..."
+  },
+  {
+   "from": "mume:2456056",
+   "exit": "up",
+   "to": "mume:2508382",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a set of stairs spiralling up"
+  },
+  {
+   "from": "mume:11541253",
+   "exit": "up",
+   "to": "mume:3571158",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "A tall shaft opens up above your head"
+  },
+  {
+   "from": "mume:304001",
+   "exit": "up",
+   "to": "mume:2508382",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "You are standing over a large, gaping hole"
+  },
+  {
+   "from": "mume:13253060",
+   "exit": "up",
+   "to": "mume:2312600",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "There are stairs leading up"
+  },
+  {
+   "from": "mume:11604088",
+   "exit": "down",
+   "to": "mume:5132041",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rope dangling from it providing a way down"
+  },
+  {
+   "from": "mume:7960195",
+   "exit": "up",
+   "to": "mume:8541907",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "from the cold stone below"
+  },
+  {
+   "from": "mume:2105027",
+   "exit": "west",
+   "to": "mume:12201681",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The floor cracks and groans, suddenly giving way"
+  },
+  {
+   "from": "mume:8732902",
+   "exit": "east",
+   "to": "mume:9322897",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "To the east, the tunnel seems to climb upwards"
+  },
+  {
+   "from": "mume:4321347",
+   "exit": "down",
+   "to": "mume:4205087",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "either side of the dark chasm"
+  },
+  {
+   "from": "mume:12201681",
+   "exit": "down",
+   "to": "mume:4205087",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "you must have fallen into this cave"
+  },
+  {
+   "from": "mume:14740796",
+   "exit": "up",
+   "to": "mume:8113207",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The only exit is up through"
+  },
+  {
+   "from": "mume:10549680",
+   "exit": "south",
+   "to": "mume:14409953",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:A Dark Tunnel"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "lead down as the steep slope descends",
+   "You descend down a flight of old",
+   "A tall shaft opens up above your head",
+   "Looking up the slope the Old Tower Street"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1258012",
+   "exit": "north",
+   "to": "On the Road to Tharbad",
+   "what": "the walled road north out of the gate approach, onto the causeway"
+  },
+  {
+   "room": "mume:1258012",
+   "exit": "east",
+   "to": "Inside a Small Stone Building",
+   "what": "a heavy oak door in the eastern wall to a guard hut"
+  },
+  {
+   "room": "mume:6205280",
+   "exit": "east",
+   "to": "The Old Tower",
+   "what": "the way into the old watching tower"
+  },
+  {
+   "room": "mume:6205280",
+   "exit": "south",
+   "to": "The Old Tower Street",
+   "what": "the street running on south along the tower"
+  },
+  {
+   "room": "mume:7308041",
+   "exit": "east",
+   "to": "The Thirsty Ranger's Inn",
+   "what": "the inn's back door off the lane"
+  },
+  {
+   "room": "mume:8262753",
+   "exit": "east",
+   "to": "Atop the Roof",
+   "what": "a climb across to a neighbouring roof"
+  },
+  {
+   "room": "mume:7045573",
+   "exit": "north",
+   "to": "Atop the Roof",
+   "what": "a climb across to a neighbouring roof"
+  },
+  {
+   "room": "mume:7045573",
+   "exit": "down",
+   "to": "Humble Workshop",
+   "what": "a hatch in the plank roof with a ladder down"
+  },
+  {
+   "room": "mume:1187936",
+   "exit": "north",
+   "to": "A Dark Tunnel",
+   "what": "a hidden crack in the bank rocks into a dark tunnel"
+  },
+  {
+   "room": "mume:11379534",
+   "exit": "north",
+   "to": "The Old Tower Street",
+   "what": "the street leading back north out of the cul-de-sac"
+  },
+  {
+   "room": "mume:11379534",
+   "exit": "west",
+   "to": "Entrance of the Thirsty Ranger's Inn",
+   "what": "a door under a hanging sign into the inn"
+  },
+  {
+   "room": "mume:7099477",
+   "exit": "south",
+   "to": "Warehouse",
+   "what": "a hidden door from the river into a warehouse on the south bank"
+  },
+  {
+   "room": "mume:7672139",
+   "exit": "south",
+   "to": "The Entrance",
+   "what": "a door into the Golden Knife Bar"
+  },
+  {
+   "room": "mume:7646250",
+   "exit": "east",
+   "to": "On a River Drawing Close to Tharbad",
+   "what": "the river upstream, outside the walls"
+  },
+  {
+   "room": "mume:5147125",
+   "exit": "west",
+   "to": "The Greyflood",
+   "what": "the river downstream, outside the walls"
+  },
+  {
+   "room": "mume:16383457",
+   "exit": "east",
+   "to": "The Waiting Room",
+   "what": "the entrance of the Chief's mansion"
+  },
+  {
+   "room": "mume:12427992",
+   "exit": "south",
+   "to": "Outside the South Gate of Tharbad",
+   "what": "the huge wooden south gate"
+  },
+  {
+   "room": "fp:e3267e56c879",
+   "exit": "east",
+   "to": "On the Tower-Roof",
+   "what": "back up to the tower roof the faller dropped from"
+  },
+  {
+   "room": "fp:d612ea89e2cc",
+   "exit": "west",
+   "to": "On the Tower-Roof",
+   "what": "back up to the tower roof the faller dropped from"
+  },
+  {
+   "room": "fp:d612ea89e2cc",
+   "exit": "down",
+   "to": "On a River Drawing Close to Tharbad",
+   "what": "the fall ends in the river below the tower"
+  },
+  {
+   "room": "fp:c459f296061e",
+   "exit": "south",
+   "to": "On the Tower-Roof",
+   "what": "back up to the tower roof the faller dropped from"
+  },
+  {
+   "room": "fp:c459f296061e",
+   "exit": "down",
+   "to": "On a Path by the Marshes",
+   "what": "the fall ends on the marsh path below the tower"
+  },
+  {
+   "room": "mume:8093963",
+   "exit": "up",
+   "to": "Assembly Room",
+   "what": "a hidden trapdoor up into the thieves assembly room"
+  },
+  {
+   "room": "mume:14212909",
+   "exit": "south",
+   "to": "A Small Landing",
+   "what": "the tunnel opens onto a torchlit boat landing"
+  },
+  {
+   "room": "mume:6049569",
+   "exit": "north",
+   "to": "The Red Way",
+   "what": "the red door in the brick wall"
+  },
+  {
+   "room": "mume:4072801",
+   "exit": "up",
+   "to": "Hall of the Assassins",
+   "what": "a hidden slab door up into the assassins' hall"
+  },
+  {
+   "room": "mume:12552802",
+   "exit": "up",
+   "to": "The Cellar",
+   "what": "rickety stairs and a door up into the inn's cellar"
+  },
+  {
+   "room": "mume:13081657",
+   "exit": "north",
+   "to": "A Slimy Platform",
+   "what": "across the pool to a slimy platform"
+  },
+  {
+   "room": "mume:4205087",
+   "exit": "west",
+   "to": "Under the Tower",
+   "what": "a hidden skull door into the mud under the tower"
+  },
+  {
+   "room": "mume:2856013",
+   "exit": "north",
+   "to": "A Small Landing",
+   "what": "out of the water onto a small boat landing"
+  },
+  {
+   "room": "mume:7606722",
+   "exit": "south",
+   "to": "A Landing",
+   "what": "out of the water onto a large landing with piers"
+  },
+  {
+   "room": "mume:1999541",
+   "exit": "north",
+   "to": "A Lit Passage",
+   "what": "a lit passage where slaves carry crates"
+  },
+  {
+   "room": "mume:4018282",
+   "exit": "east",
+   "to": "The Tube",
+   "what": "the tube runs on east, under a room above"
+  },
+  {
+   "room": "mume:11595836",
+   "exit": "down",
+   "to": "The Guild of Assassins",
+   "what": "a door down into the Guild of Assassins"
+  },
+  {
+   "room": "mume:10297605",
+   "exit": "west",
+   "to": "Before the Double Doors",
+   "what": "a door to the corridor before the double doors"
+  },
+  {
+   "room": "mume:10297605",
+   "exit": "down",
+   "to": "On an Unstable Stair",
+   "what": "the rusted spiral stair down into darkness"
+  },
+  {
+   "room": "mume:8041985",
+   "exit": "north",
+   "to": "Muddy Cellar",
+   "what": "a hidden door into a muddy cellar"
+  },
+  {
+   "room": "mume:8041985",
+   "exit": "south",
+   "to": "Before the Double Doors",
+   "what": "the corridor runs on to the double doors"
+  },
+  {
+   "room": "mume:6014877",
+   "exit": "",
+   "to": "A Dark Niche",
+   "what": "a rough hole in a niche floor, the refuse pit far below"
+  },
+  {
+   "room": "mume:6049569",
+   "exit": "",
+   "to": "The Hidden Pit",
+   "what": "a way up from a hidden pit room into the intersection"
+  },
+  {
+   "room": "mume:7099477",
+   "exit": "",
+   "to": "A Cluttered Loft",
+   "what": "a one-way way from a loft into the river"
+  },
+  {
+   "room": "mume:7611302",
+   "exit": "",
+   "to": "The Illusionist's House",
+   "what": "a one-way way from the illusionist's house into the old corridor"
+  }
+ ],
+ "doubts": [
+  "The streets, alleys, rooftops and river are one MMapper sheet at level 0; the rooftops (1, one at 2) and the tower-roof deathtraps (3) are set by the climbs and the falls alone, and their heights against the old tower are guesses.",
+  "The river is put a storey below the streets: the east riverside of Chapman's Lane (A Landing, Bottom of Some Stairs) is a storey down by its slope and the wall stairs, at water level, while the West Alley's river bank and docks stay at street level with a storey down to the water; a second look should say whether the east landing's docks also stand above the water.",
+  "The two water gates under the wall are drawn under_rock and built (an arch through the masonry) though they are water rooms, and Tharbad's East Gate has no sun flag.",
+  "Several underground parts are joined to the rest only through rooms outside this place (the Assembly Room, the Small Landing, A Landing, A Lit Passage, The Tube, the Hall and Guild of the Assassins), so the levels of the thieves' tunnels, the Catacombs, the smugglers' cavern and the Tube (-2) and of the Shadow Crypt (-1) come from Pandora's order and the neighbours, not from the text.",
+  "The Shadow Crypt is reached by going up from the Guild of Assassins, so it may lie at street level or above rather than in the sewer tier where it is put.",
+  "The dark corridor block (Top of a Secret Staircase, In a Long, Dark Corridor, the storeroom and the lodgings, area the Road to Tharbad) is put at -1 beside the muddy cellar it opens from; it may be a separate place outside the walls.",
+  "The Catacombs' one-way exit south to the Greyflood is written as a storey up only from the Dark Tunnel's words about the catacombs below; nothing in the Catacombs' own text says how they meet the river.",
+  "The deep tier (-3: the brick shaft, the long low-roofed tunnels, the rope-down pool, the storage caves) and the lowest caves (-4) follow the text's shaft, rope, chute and chasm, while Pandora puts the deep shaft only one storey below the thieves' tunnels.",
+  "Many tunnels whose walls the text does not describe (the narrow and deserted tunnels, the damp and murky tunnels, the sewer corridors) are given hewn by guess, and street rooms without a sun flag (Chapman's Lane, Shadows' Street, the Sharp Knife Alley and others) are drawn open on their terrain alone."
+ ]
+}

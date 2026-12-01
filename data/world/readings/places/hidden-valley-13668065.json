@@ -1,0 +1,171 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-valley-13668065",
+ "space": "space:hidden-valley",
+ "bundle_hash": "19daeaf638a2",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A narrow, bush-hidden ravine from the plains opens into a pine-grown valley ringed by fifteen-yard rock walls, where a half-rotten wooden mansion stands under the north valleyside. Inside are a ground-floor hall with dining room, kitchen, library and living room, a stair up to a bare upper hall, and behind the living room an older wooden dome with an earth floor, a stone platform on a pillar and a basket that rides a rope from a creaking balcony high on the dome's south wall.",
+ "kind": "valley, house",
+ "rooms": [
+  {
+   "key": "mume:3676806",
+   "name": "Hidden Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this valley is well hidden"
+  },
+  {
+   "key": "mume:6472865",
+   "name": "A Noble's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is white"
+  },
+  {
+   "key": "mume:2267485",
+   "name": "Livingroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dark wood has been used for floor, walls"
+  },
+  {
+   "key": "mume:10227397",
+   "name": "A Red Library",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "just below the ceiling"
+  },
+  {
+   "key": "mume:5451379",
+   "name": "Dining Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Parquet floor covers this room"
+  },
+  {
+   "key": "mume:10661997",
+   "name": "Upper Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Above the stairs leading down south"
+  },
+  {
+   "key": "mume:6343306",
+   "name": "In a Wooden Dome",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "wooden walls that lean inwards"
+  },
+  {
+   "key": "mume:6123819",
+   "name": "Luxurious Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The wooden floor has a patch of stone"
+  },
+  {
+   "key": "mume:8253891",
+   "name": "Creaking Balcony",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "A large wooden dome lies northwards and beneath you"
+  },
+  {
+   "key": "mume:10401678",
+   "name": "On a Stone Platform",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A dark dome with wooden walls surrounds"
+  },
+  {
+   "key": "mume:15539048",
+   "name": "In a Sturdy Basket",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "southern\nand northern walls of this large dome"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6472865",
+   "exit": "up",
+   "to": "mume:10661997",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Above the stairs leading down south"
+  },
+  {
+   "from": "mume:6343306",
+   "exit": "up",
+   "to": "mume:10401678",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "hovers in the air several yards up"
+  },
+  {
+   "from": "mume:10401678",
+   "exit": "up",
+   "to": "mume:15539048",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a small basket hanging from a rope"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a large stairway leads up to the second floor",
+   "Above the stairs leading down south",
+   "hovers in the air several yards up",
+   "A small balcony hangs out from the southern wall about ten yards up"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3676806",
+   "exit": "east",
+   "to": "Plains",
+   "what": "a two-yard ravine through bushes at the foot of the cliff"
+  }
+ ],
+ "doubts": [
+  "The Upper Hall is set at level 2 so that it can stand level with the Creaking Balcony, which the dome's text puts about ten yards up, although the hall text calls it only the second floor; a second look should decide whether the dome floor lies lower than the house's ground floor instead.",
+  "Nothing gives the height of the basket against the balcony: the balcony's north exit into the basket is one-way, and the basket is set level with the balcony (2) and a storey over the platform (1), which should be checked.",
+  "The Hidden Valley is written outdoor_level because it is a hundred yards wide under pines, but it is ringed by fifteen-yard sheer rock walls and could be drawn as a sunken basin or ravine floor; the drawing should keep the walls round it.",
+  "The found layer draws the place as a door and a house model, but its first room is an open pine valley under the sun with a ravine entrance, which a house model would lose.",
+  "The Wooden Dome lies north of the Livingroom, against the north valleyside, with an earth floor and an older style; whether it stands free behind the house or is partly set into the valleyside is not said."
+ ]
+}

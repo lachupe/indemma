@@ -1,0 +1,67 @@
+"""One rule says who draws the leaves round a room up a tree (FIX.411): RoomFacts.canopy_of() (src/shared/map/room_facts.gd).
+The found export (bake/steps/bake_answer.gd, found.json `bake.aloft`) and the client (SidePieces.drawer_of()) both read it.
+
+The bug it removes: the export listed the tree rooms whose *space* was the world (`space_of()`), the client drew by the
+*frame* (`frame_of()`), so the realised tree rooms (held by a space, drawn on the land: In a Tree-top 762) were up a tree
+for the client and not for the bake, and their sides stayed client-drawn. These checks forbid a second decider:
+
+- no GDScript line outside room_facts.gd asks whether a room is up a tree (stands_aloft()/up_a_tree()) and where it is
+  drawn (space_of()/frame_of()/place_of()/MapLayout.WORLD) together;
+- the bake's Godot steps never ask stands_aloft() themselves: what the bake lays is canopy_of()'s CANOPY_BAKE;
+- no Python file of the bake decides a tree room from the readings: bake/side_canopy.py reads found.json `bake.aloft`.
+
+    python3 -m unittest tests.test_one_canopy_rule
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OWNER = ROOT / "src" / "shared" / "map" / "room_facts.gd"
+TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
+PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
+
+
+def code_lines(path):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        code = line.split("#", 1)[0]
+        if code.strip():
+            yield number, code
+
+
+def gd_files(*folders):
+    for folder in folders:
+        yield from sorted((ROOT / folder).rglob("*.gd"))
+
+
+class OneCanopyRule(unittest.TestCase):
+    def test_no_second_place_test_for_a_tree_room(self):
+        found = []
+        for path in gd_files("src", "bake", "tools"):
+            if path == OWNER:
+                continue
+            for number, code in code_lines(path):
+                if TREE.search(code) and PLACE.search(code):
+                    found.append("%s:%d" % (path.relative_to(ROOT), number))
+        self.assertEqual(found, [], "a tree room's place is decided outside RoomFacts.canopy_of()")
+
+    def test_the_bake_asks_canopy_of(self):
+        found = []
+        for path in gd_files("bake"):
+            for number, code in code_lines(path):
+                if re.search(r"\bstands_aloft\(", code):
+                    found.append("%s:%d" % (path.relative_to(ROOT), number))
+        self.assertEqual(found, [], "the bake's steps ask RoomFacts.canopy_of(), not stands_aloft()")
+
+    def test_the_bake_python_reads_the_export(self):
+        found = []
+        for path in sorted((ROOT / "bake").rglob("*.py")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                code = line.split("#", 1)[0]
+                if re.search(r"""['"](?:up_a_tree|aloft_tree)['"]""", code) and path.name != "room_reading.py":
+                    found.append("%s:%d" % (path.relative_to(ROOT), number))
+        self.assertEqual(found, [], "a bake Python file decides a tree room itself; read found.json bake.aloft")
+
+
+if __name__ == "__main__":
+    unittest.main()

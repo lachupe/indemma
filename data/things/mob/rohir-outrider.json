@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall man standing in A-pose, full body, long blond hair, short beard, open iron helm, leather jerkin over a short mail shirt, moss-green wool cloak, tan leather riding boots, a spear in one hand, a round wooden shield on his arm, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "spear",
+    "round wooden shield"
+   ],
+   "clips": [
+    "attack_thrust",
+    "run"
+   ],
+   "colours": [
+    "moss green",
+    "tan leather",
+    "dull iron",
+    "straw blond"
+   ],
+   "culture": "rohirrim",
+   "doubts": [
+    "An outrider might be mounted, but the room line does not say so."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "rohir outrider",
+    "names": [
+     "A Rohir outrider"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Rohir outrider roams about, seeking out invaders."
+    ],
+    "side": "free",
+    "zones": [
+     "Dunland"
+    ]
+   },
+   "look": "A tall man of Rohan with long blond hair and a short beard. He wears a leather jerkin over a mail shirt, a green wool cloak, an open iron helm and riding boots. He carries a spear and a round wooden shield, and is lightly equipped for scouting.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5a775d2b881b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Rohir outrider roams about, seeking out invaders.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "His name makes him a light scout of Rohan's garrison on the Dunland border; the Blacksmith stand-in is wrong. He is drawn on foot because the room line has him roaming."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rohir-outrider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rohir outrider"
+ }
+}

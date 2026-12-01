@@ -1,0 +1,7462 @@
+{
+	"_comment": "TODO FEAT.17 (2026-10-17): painted and inlaid ceilings the words name, by room key: the picture (assets/murals, tools/murals/install.py) laid over the room's ceiling from below (RoomCeiling.ceiling_art()). Wall art is the `mural` kind of data/props/rules.json.",
+	"ceilings": {
+		"mume:6709027": {
+			"picture": "res://assets/murals/sky-dome.jpg",
+			"room": "13371 Stately Concourse (Ost-in-Edhil)",
+			"evidence": "a round domed ceiling painted as a pale blue sky with soft white clouds"
+		},
+		"mume:12176384": {
+			"picture": "res://assets/murals/vault-of-glory-dome.jpg",
+			"room": "37451 Vault of Glory (Moria)",
+			"evidence": "a hemispherical dome in bright tiles showing a Dwarven rout of orcs"
+		},
+		"mume:6056522": {
+			"picture": "res://assets/murals/nagrorh-dome.jpg",
+			"room": "2085 The Chamber (Nagrorh, the Road to Grey Havens)",
+			"evidence": "a huge dome of golden and silver stones in imagery"
+		},
+		"mume:8421647": {
+			"picture": "res://assets/murals/durin-stars-dome.jpg",
+			"room": "37765 Watcher's Hall (Moria)",
+			"evidence": "a black dome with the seven silver stars of the Crown of Durin"
+		},
+		"mume:16615730": {
+			"picture": "res://assets/murals/aule-fathers-ceiling.jpg",
+			"room": "37460 Vault of the Maker (Moria)",
+			"evidence": "the exquisite relief carvings on the ceiling depict Aule lovingly fashioning the seven fathers of the dwarves from blocks of stone"
+		},
+		"mume:8855258": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "39 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:8820323": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "40 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:9884469": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "41 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:10998261": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "42 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:3424429": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "75 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:10958360": {
+			"picture": "res://assets/murals/bm-ceiling-painted-sky.jpg",
+			"room": "81 Trader's Way (Blue Mountains)",
+			"evidence": "a bright blue sky dotted with puffy white clouds (FEAT.420, ADR 0186)"
+		},
+		"mume:9982930": {
+			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
+			"room": "1 Kizdin Crafts (Blue Mountains)",
+			"evidence": "the ceiling ... is covered with an intricate pattern of stonework (FEAT.420, ADR 0186)"
+		}
+	},
+	"walls": {
+		"mume:11340929": {
+			"room": "5 Kizdin Crafts (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "between_columns",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "between each two a simple scene is carved into the wall"
+				}
+			]
+		},
+		"mume:13312517": {
+			"room": "48 Top of a Spiral Staircase (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"west"
+					],
+					"quote": "A single painting covers the outside wall, a broad overview of some distant battle"
+				}
+			]
+		},
+		"mume:2596294": {
+			"room": "805 A Dark Corridor (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"wish": "Beautiful painted scenes over the whole stone west wall of a dry corridor (Lhun valley, perhaps elven landscape)",
+					"quote": "Beautiful paintings covers the stonewall to the west"
+				}
+			]
+		},
+		"fp:59e86e070d91": {
+			"room": "1691 Cirdan's Home (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "richly decorated with paintings and colourful tapestries"
+				}
+			]
+		},
+		"mume:8490842": {
+			"room": "2217 The Mayor's Office (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Several portraits of well-fed hobbits, possibly past Shire Mayors, hang on the walls"
+				}
+			]
+		},
+		"mume:10760459": {
+			"room": "2732 A Side Tunnel (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Weathered carved figures and ornament in an unknown foreign style, spaced along the tunnel walls",
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "writings in a foreign script"
+				}
+			]
+		},
+		"fp:acc1830461fd": {
+			"room": "3777 The Hall of Ancient Tales (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"wish": "Pictures reconstructing battles, painted/framed on the west wall of a stone hall",
+					"quote": "Some pictures reconstructing the battles can also be seen on the western wall"
+				},
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Around on the walls several signs tells stories from battles"
+				}
+			]
+		},
+		"mume:14515731": {
+			"room": "5087 Corridor (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "A glorious battle of the castle's defenders, hung mural in a ruined castle corridor",
+					"quote": "A mural hangs from the other wall towards the inside of the castle, depicting a battle of glory for the castle"
+				}
+			]
+		},
+		"mume:10860755": {
+			"room": "5280 A Burial Crypt (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "celepharn-hall",
+					"sides": [
+						"all"
+					],
+					"quote": "All about this dark chamber are carvings in the walls and on the raised dais"
+				}
+			]
+		},
+		"mume:1155611": {
+			"room": "7411 Tunnel (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "early-men-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings of men with long spears on the walls reveal that this tunnel once was made by Hillmen"
+				}
+			]
+		},
+		"mume:686528": {
+			"room": "7919 Entrance Hall (the Ettenmoors)",
+			"none": true,
+			"props_off": [
+				"words:banner#0"
+			]
+		},
+		"mume:5496393": {
+			"room": "8102 Crumbling Passage (the Misty Mountains)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "upper",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"west"
+					],
+					"quote": "some faint carvings in an unknown language can be made out high on the western wall"
+				}
+			]
+		},
+		"mume:6326687": {
+			"room": "11456 In the Hall of Heroes (the Road to Tharbad)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "the entire passageway is lined with the slashed portraits of the original inhabitants of the castle"
+				}
+			]
+		},
+		"mume:5315302": {
+			"room": "11644 The Catacombs (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "they have been carved with letters that have been worn away and you are unable to read them"
+				}
+			]
+		},
+		"mume:5942546": {
+			"room": "11652 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "they have been carved with letters that have been worn away and you are unable to read them"
+				}
+			]
+		},
+		"mume:1878233": {
+			"room": "12086 In the Corridor (the Swanfleet)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "All the pillars have been decorated by old elven runes and strange carvings"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "leaf-arch-frieze",
+					"sides": [
+						"any"
+					],
+					"quote": "All the pillars have been decorated by old elven runes and strange carvings"
+				}
+			]
+		},
+		"fp:c89cf01876ff": {
+			"room": "13167 A Dark Hall (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are covered with cracked murals of events long ago"
+				}
+			]
+		},
+		"mume:13057693": {
+			"room": "13353 An Ornate Archway (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "Large murals cover the north and south walls"
+				}
+			],
+			"props_to": {
+				"words:bench#0": "east"
+			}
+		},
+		"mume:5362508": {
+			"room": "13396 Painted Cave (Eregion)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dunlending",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "Crude paintings cover the walls of the cave"
+				},
+				{
+					"medium": "scrawls",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dunlending",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "Red hand prints in ochre on a rock protuberance above scattered bones",
+					"quote": "the mark of red hands can be seen just above some scattered human bones"
+				}
+			]
+		},
+		"mume:1601024": {
+			"room": "13976 Altar Room (Dunland)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "evil",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "They are arranged in neat columns running from floor to ceiling covering each of the four walls"
+				}
+			],
+			"props_off": [
+				"words:column#0"
+			]
+		},
+		"mume:2179291": {
+			"room": "17181 A Dimly-lit Chamber (the Lorien Surroundings)",
+			"none": true
+		},
+		"mume:10599586": {
+			"room": "17700 The Mathom-house (the Shire)",
+			"none": true
+		},
+		"fp:166fb5b9983e": {
+			"room": "17843 The Noble Room (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Light colourful nature scenery fresco, mostly overpainted with vertical black stripes",
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black"
+				}
+			]
+		},
+		"fp:fbd9311d2ea2": {
+			"room": "18150 Domy's Living Quarters (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "An enchanted painting of Domy adorns the wall above the bed"
+				}
+			],
+			"props_to": {
+				"words:bed#0": "north"
+			}
+		},
+		"mume:9179599": {
+			"room": "34326 Durin's Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"south"
+					],
+					"quote": "Large, defaced columns line the walls and most seem to have been carved with Dwarven warriors caparisoned for war"
+				}
+			]
+		},
+		"mume:8116162": {
+			"room": "34464 Foot of Stair (Moria)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "sage-plaque",
+					"sides": [
+						"any"
+					],
+					"quote": "A small bronze plaque, upon which runes are visible, is prominently displayed on the wall next to the stairs"
+				}
+			]
+		},
+		"mume:15096698": {
+			"room": "37420 A Small Chamber (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"south"
+					],
+					"quote": "Dwarven runes, carved into the south wall, above a small, arched exit"
+				}
+			]
+		},
+		"mume:7911330": {
+			"room": "37509 The Tomb of Khurakzegil (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "All over the walls carvings depicting scenes from his life, both grand victories and defeats, can be seen"
+				}
+			]
+		},
+		"mume:10066931": {
+			"room": "37760 Northern Guardroom (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The carvings on the wall seem to indicate that this room was at one time used by the dwarves for ceremonial purposes"
+				}
+			]
+		},
+		"mume:10799820": {
+			"room": "37843 Abandoned Hall (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven_defaced",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls were originally ornamented with murals of Dwarven historical scenes, but the details have been scraped away or buried under vile smearings"
+				},
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"south"
+					],
+					"quote": "A line of runes can be dimly seen near the top of the south wall"
+				}
+			],
+			"props_to": {
+				"words:workbench#0": "north"
+			}
+		},
+		"mume:6628812": {
+			"room": "37979 The Royal Antechamber (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "mural_king-relief",
+					"sides": [
+						"north"
+					],
+					"quote": "on the northern wall a relief depicts a Dwarf king in a victorious pose",
+					"hand": "FEAT.17 hand look king_relief"
+				}
+			],
+			"props_to": {
+				"words:bench#0": "west"
+			}
+		},
+		"mume:10604466": {
+			"room": "38040 Dark Road (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "intricate pictures have been chiselled out of the solid rock, depicting now long forgotten Dwarven heroes, proudly brandishing their magnificent weapons"
+				}
+			]
+		},
+		"mume:8835815": {
+			"room": "38146 Well-used Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "the tunnel walls and roof are covered with scrawlings and scratches of all kinds"
+				}
+			]
+		},
+		"mume:2823044": {
+			"room": "38186 The Trolls' Door (Moria)",
+			"none": true
+		},
+		"mume:6689052": {
+			"room": "42148 Foul Road (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "Black runes have been inscribed with a piece of coal on the grey-green, cracked walls"
+				}
+			]
+		},
+		"mume:9196156": {
+			"room": "80001 The Great Hall of Celepharn (Weathertop)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "mural_celepharn-hall",
+					"sides": [
+						"any"
+					],
+					"quote": "The stone carvings on dark granite depict scenes from the lives of the Dunedain nobility",
+					"hand": "FEAT.17 hand look celepharn"
+				}
+			]
+		},
+		"mume:14914275": {
+			"room": "96477 Lowly-Lit Hall (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Dwarven carved figures on walls and floor seen in red lava glare",
+					"quote": "It illuminates the carvings on the walls and floor grotesquely, making caricatures of the figures depicted therein"
+				}
+			]
+		},
+		"mume:4393520": {
+			"room": "97460 Telessar's Lounge (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "To the right there are intricate paintings of fair Beleriand that now lies under the sea"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "To the left are paintings of the realm of Hithlum"
+				}
+			]
+		},
+		"mume:2569576": {
+			"room": "100838 Entrance to a Dreadful Cave (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "mural_troll-soot-rock",
+					"sides": [
+						"all"
+					],
+					"quote": "Marks of charcoal and dried blood can be seen on the walls and floor",
+					"hand": "FEAT.17 hand look troll_soot"
+				}
+			]
+		},
+		"mume:11086905": {
+			"room": "102621 A Dwarven Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Mosaics of semi-precious stones forming Dwarven lords and heroes, eyes of shining rubies, looking down",
+					"quote": "The walls are covered in mosaics of semi-precious stones, forming images of Dwarven lords and heroes"
+				}
+			]
+		},
+		"mume:4051639": {
+			"room": "103015 Passage (Angmar)",
+			"none": true,
+			"props_to": {
+				"words:banner#0": "south"
+			}
+		},
+		"mume:5072021": {
+			"room": "104096 A Small House (no area)",
+			"none": true
+		},
+		"mume:5780464": {
+			"room": "107222 Inner Quarters (no area)",
+			"none": true
+		},
+		"mume:5236182": {
+			"room": "110693 A Damp Tunnel (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "barely visible runes are inscribed on them"
+				}
+			]
+		},
+		"mume:12667749": {
+			"room": "113241 Sauna (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "There is a lovely oil painting hanging above the stove"
+				}
+			]
+		},
+		"mume:14810448": {
+			"room": "113376 Eastern End of a Tomb (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "A great dwarven battle carved in rock behind sarcophagi along the wall",
+					"quote": "a scene depicting a big battle is carved into the rock behind them"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"east"
+					],
+					"quote": "There are some runes on the eastern wall"
+				}
+			]
+		},
+		"mume:1444530": {
+			"room": "113510 Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "the wall on the eastern side features a large mural"
+				}
+			],
+			"props_off": [
+				"words:banner#0"
+			]
+		},
+		"mume:3822667": {
+			"room": "114535 Inside Elostirion (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "The white granite walls are covered by all kinds of paintings, displaying old and great days throughout the elven history"
+				}
+			]
+		},
+		"mume:14167223": {
+			"room": "116217 Entrance to an Angmar Burial Mound (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Angular Angmarian runes carved round the walls of a circular burial chamber",
+					"quote": "on the walls there are Angmarian runes"
+				}
+			]
+		},
+		"mume:4215549": {
+			"room": "117472 Large Bedroom (no area)",
+			"none": true
+		},
+		"mume:10771043": {
+			"room": "118063 Forgotten Cellar (the Old East Road)",
+			"none": true
+		},
+		"fp:17036b09f1d8": {
+			"room": "119385 Cebol's Shelter (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "The wooden walls have been decorated with numerous paintings of coins, jewellery, weapons and artefacts"
+				}
+			]
+		},
+		"fp:74d2b14c3265": {
+			"room": "119723 Mantra's Tiny Chamber (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Several large paintings depicting great battles, long since forgotten adorn the walls"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "above which hangs an extremely well-crafted painting of Galador the Lord of Dol Amroth fighting fearsome beasts"
+				}
+			]
+		},
+		"mume:6436129": {
+			"room": "119800 Underground Supply Cache (the Lorien Surroundings)",
+			"none": true
+		},
+		"fp:1e61606fca22": {
+			"room": "120181 Akasha's Meditation Chamber (no area)",
+			"none": true
+		},
+		"mume:6083965": {
+			"room": "27 Felak Uzbadul (no area)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "bm-uzbadul-gem-lord",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are covered in tapestries of semi-precious stones, forming rock paintings of Dwarven lords and heros"
+				}
+			],
+			"props_off": [
+				"words:banner#0"
+			]
+		},
+		"mume:9349375": {
+			"room": "86 Marble Staircase (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are covered with Dwarven runes"
+				},
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carved panels of important events from the history of Durin's folk",
+					"quote": "carvings of important events of the history of the people of Durin"
+				}
+			]
+		},
+		"mume:12774387": {
+			"room": "806 Stairs of Stone (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "delicate painted stories from the past on stone walls, faded, cold stair setting",
+					"quote": "very delicately painted with stories from the past"
+				}
+			]
+		},
+		"mume:2738595": {
+			"room": "1702 Inner Room (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "richly decorated by paintings and many old artefacts from the sea"
+				}
+			]
+		},
+		"mume:4645777": {
+			"room": "2448 Bag End (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls you can see beautiful paintings"
+				}
+			]
+		},
+		"mume:391162": {
+			"room": "2782 A Tunnel in the Hills (the Shire)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "small carvings in rock at intervals along a tunnel",
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "writings in a foreign script"
+				}
+			]
+		},
+		"mume:13687411": {
+			"room": "3864 The Soldiers Quarters (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "a couple of paintings of famous battles. On one of them you see the hordes of Angmar storming a city"
+				}
+			]
+		},
+		"mume:1578808": {
+			"room": "5093 Banqueting Hall (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Along the walls are pictures of past rulers of the castle, their faces long lost from the many slashes"
+				}
+			]
+		},
+		"mume:6105117": {
+			"room": "5438 An Important Looking House (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls are paintings of men and women attired in fancy halfling clothes"
+				}
+			]
+		},
+		"mume:8781187": {
+			"room": "7414 Deep inside a Dark Chamber (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "trollish",
+					"picture": "troll-crude-murals",
+					"sides": [
+						"west"
+					],
+					"quote": "A very interesting painting is on the western wall"
+				}
+			]
+		},
+		"mume:7266861": {
+			"room": "8051 Grand Hallway (Rivendell)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "More portraits, this time of the Dunedain Kings, are in view on the walls; Elendil, and his remarkable son, Isildur"
+				}
+			]
+		},
+		"mume:12566682": {
+			"room": "8118 Inner Caves (the Misty Mountains)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "faint goblin carvings: goblins worshipping leaders, leaders heading inward followed by slaves carrying large chests",
+					"quote": "There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders"
+				}
+			],
+			"props_off": [
+				"words:chest#0"
+			]
+		},
+		"mume:15171373": {
+			"room": "11460 The Grey Room (the Road to Tharbad)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"wish": "carved overview map of the island of Numenor in the smooth west wall",
+					"quote": "on the western wall you can see a map carved in depicting a complete overview map of Numenor"
+				}
+			]
+		},
+		"mume:10030546": {
+			"room": "11645 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "worn-away carved letters on tall pillars",
+					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:8085904": {
+			"room": "11662 Smuggler Operations Room (Tharbad)",
+			"none": true
+		},
+		"mume:6022153": {
+			"room": "12087 In the Corridor (the Swanfleet)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "The supporting pillars lining the corridor shows signs of decaying but the runes and carvings are still visible"
+				}
+			]
+		},
+		"fp:27cdc8374cb6": {
+			"room": "13168 A Dark Hall (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are covered with cracked murals of events long ago"
+				}
+			],
+			"props_to": {
+				"words:torch@east#0": "east",
+				"words:torch@east#1": "east"
+			}
+		},
+		"mume:9068073": {
+			"room": "13354 Inside a Circular Antechamber (Ost-in-Edhil)",
+			"none": true,
+			"ceiling": "sky-dome"
+		},
+		"mume:6863385": {
+			"room": "13400 Hall of Celebration (Eregion)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "bas-reliefs on white pillars, mostly hammered away; remaining carvings show four large ships each with a white tree on every sail",
+					"quote": "Bas-reliefs were sculpted on them, but most have been scrupulously destroyed by heavy hammer blows"
+				}
+			]
+		},
+		"mume:16182162": {
+			"room": "14144 Inside the Chief's Hut (no area)",
+			"none": true
+		},
+		"mume:1649761": {
+			"room": "17182 A Dimly-lit Hall (the Lorien Surroundings)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "The walls are decorated with paintings, a few portraits and one landscape"
+				}
+			]
+		},
+		"mume:10659385": {
+			"room": "17772 Inside an Ancient Rhudaurian Crypt (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carved battle scenes on crypt walls: Dunedain and hillmen fighting",
+					"quote": "The carvings of battle on the walls stare at you malevolently"
+				}
+			]
+		},
+		"mume:5892218": {
+			"room": "17892 Stairwell (Rivendell)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "leaf-arch-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "Both beautiful and fine carvings were added to the wooden walls that line the stairwell"
+				}
+			]
+		},
+		"mume:11373058": {
+			"room": "18796 Chieftain's Hut (Dunland)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dunlending",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "Some hand painted friezes of a clan history decorate the walls"
+				}
+			]
+		},
+		"mume:744997": {
+			"room": "34340 Curving Underground Avenue (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"north",
+						"west"
+					],
+					"quote": "Behind the columns there was once a monumental bas-relief... systematically chiselled away"
+				}
+			],
+			"props_to": {
+				"reading:column#0": "west"
+			}
+		},
+		"mume:16670455": {
+			"room": "37083 Shaman's Chamber (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "crimson flame-coloured runes on black-painted walls",
+					"quote": "walls painted black and inscribed with strange runes of flaming crimson"
+				}
+			],
+			"props_off": [
+				"words:bedroll#0",
+				"words:bedroll#1"
+			]
+		},
+		"mume:13121828": {
+			"room": "37434 Khoin's Traverse (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "worn dwarven bas-relief, lines filled with dust and cobwebs",
+					"quote": "Bas-reliefs have worn away, the lines of an artist's chisel filled in by the dust of centuries"
+				}
+			]
+		},
+		"mume:16513628": {
+			"room": "37516 The Tomb of Duraz II (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "Paintings depicting scenes from his life, both grand victories and defeats, can be seen on the walls"
+				}
+			]
+		},
+		"mume:3537325": {
+			"room": "37761 Southern Guardroom (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "aule_fathers_relief",
+					"sides": [
+						"any"
+					],
+					"quote": "The artwork adorning this room -- depicting Aule taking a Dwarven king close to his bosom"
+				}
+			],
+			"props_to": {
+				"words:bunk#0": "south"
+			}
+		},
+		"mume:13462163": {
+			"room": "37854 Deep Corridor (Moria)",
+			"none": true
+		},
+		"mume:10821325": {
+			"room": "37980 Vaulted Corridor (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "the inner wall has Dwarven runes carven into it"
+				}
+			]
+		},
+		"mume:10893680": {
+			"room": "38073 Mine Office (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "the junction between the walls and the ceiling is adorned by an ornamental frieze"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "Some paintings adorn the east wall"
+				}
+			]
+		},
+		"mume:1594003": {
+			"room": "38150 Large Cavern (no area)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "The dark walls are festooned with paintings of blood-red eyes and crude scenes of orc-dominated slaughter"
+				}
+			]
+		},
+		"mume:6966125": {
+			"room": "38205 Sleeping Chamber (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "a multitude of intricately carved runes on the walls, though for the most part they are unreadable now"
+				}
+			]
+		},
+		"mume:14933153": {
+			"room": "42184 Shaghosh's Chambers (Moria)",
+			"none": true
+		},
+		"mume:10148362": {
+			"room": "80007 The Eastern Hall of Heraldry (Weathertop)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "mural_arnor-kings",
+					"sides": [
+						"any"
+					],
+					"quote": "This hallway depicts the standards and crests of a miscellany of institutions and lesser houses of the Arthadan",
+					"hand": "FEAT.17 hand look men_kings"
+				}
+			]
+		},
+		"mume:12704281": {
+			"room": "96670 Hall of Flame (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "mural_hall-of-flame-wyrm",
+					"sides": [
+						"east"
+					],
+					"quote": "the mural of a wyrm being felled by valourous dwarves",
+					"hand": "FEAT.17 hand look hall_of_flame"
+				}
+			]
+		},
+		"mume:10934753": {
+			"room": "97481 Ankor's Bower (Rivendell)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "mirdain-court",
+					"sides": [
+						"all"
+					],
+					"quote": "the intricate carvings upon the marble walls... the history of the Noldor. Tales of the Kinslaying, the Helcaraxe, and the story of the Silmarils"
+				}
+			]
+		},
+		"mume:2886449": {
+			"room": "101108 Treasure Room (the Road to Tharbad)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Some paintings hang upon the walls"
+				}
+			]
+		},
+		"mume:3033416": {
+			"room": "102626 Cosy Livingroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "Centered below the branch hangs an oil-painting of Bagger. Below the painting a fireplace is situated"
+				},
+				{
+					"medium": "plaque",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "Across the western wall hangs a large beautifully carved pine branch"
+				}
+			],
+			"props_to": {
+				"words:table#0": "north",
+				"words:chair#0": "west"
+			}
+		},
+		"mume:12584767": {
+			"room": "103017 Passage (Angmar)",
+			"none": true
+		},
+		"mume:5325692": {
+			"room": "104208 A Domed Chamber (no area)",
+			"none": true,
+			"ceiling": "vault-of-glory-dome"
+		},
+		"mume:15072875": {
+			"room": "108505 Obbah's Corner (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "some paintings have been hung between them [the windows]"
+				}
+			]
+		},
+		"mume:9819077": {
+			"room": "111033 Wide Road (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "between_columns",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"wish": "dwarven heroes in battle wielding huge axes and war-hammers, carved between the pillars",
+					"quote": "Along the walls between the pillars are carvings of dwarven heroes, shown in battle wielding huge axes and war-hammers"
+				}
+			],
+			"props_off": [
+				"words:tool_rack#0"
+			]
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113304": {
+			"room": "113304 Vestige of Numenor (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "between_columns",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "painted sorrow of Numenor between the pillars of a white marble tower room",
+					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls"
+				}
+			]
+		},
+		"mume:6036273": {
+			"room": "113379 Central Area of a Tomb (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "detailed dwarven carving on the wall behind two sarcophagi",
+					"quote": "There is a beautiful and detailed carving on the wall behind them"
+				}
+			],
+			"props_to": {
+				"words:sarcophagus#0": "north",
+				"words:graves#0": "north"
+			}
+		},
+		"mume:1071835": {
+			"room": "113511 Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "some of the stones have been etched with seemingly random symbols"
+				}
+			]
+		},
+		"fp:28b4735502d8": {
+			"room": "114940 Josie's Smial (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "Above the fireplace and along the walls are a cluster of colourful paintings"
+				}
+			]
+		},
+		"mume:2846845": {
+			"room": "116322 Home of the Giants (the Misty Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "subtle murals in dark blues and greens, filthied by giants",
+					"quote": "Subtle murals in dark blues and greens have been filthied by the giants"
+				}
+			]
+		},
+		"fp:752b690a8d99": {
+			"room": "117473 Closet (no area)",
+			"none": true
+		},
+		"mume:12656400": {
+			"room": "118156 Farmer's House (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "A painting of cattle is hung on the wall above the fireplace"
+				}
+			]
+		},
+		"fp:07a5ef23bc09": {
+			"room": "119386 Arched Tunnel (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "paintings of ancient realms along a great white tunnel",
+					"quote": "Its walls are covered in tapestries and paintings of ancient realms"
+				}
+			]
+		},
+		"fp:f348d5557f21": {
+			"room": "119726 Brogan's Quarters (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "There is a large painting of Brogan adorning the northern wall"
+				}
+			]
+		},
+		"mume:1429577": {
+			"room": "119838 Columbia's Condo (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "two enormous portraits adjacent to the door"
+				}
+			]
+		},
+		"mume:15576431": {
+			"room": "121513 Demolished House (the Road to Tharbad)",
+			"none": true
+		},
+		"mume:2926103": {
+			"room": "28 Felak Uzbadul (no area)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "bm-uzbadul-gem-lord",
+					"sides": [
+						"all"
+					],
+					"wish": "stone-inlay portraits of Dwarven lords and heroes, ruby eyes, covering the walls",
+					"quote": "The walls are covered in tapestries of semi-precious stones, forming rock paintings of Dwarven lords and heros, their eyes shining rubies"
+				}
+			]
+		},
+		"mume:15364511": {
+			"room": "242 Bend in the Trail (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "weathered carved panel in a stone wall, worth a closer look",
+					"quote": "you see some carvings in a stone wall"
+				}
+			]
+		},
+		"mume:15217783": {
+			"room": "1307 Smugglers' Hideout (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "On the western wall you can see a crude oil painting of a high tower"
+				}
+			]
+		},
+		"mume:598433": {
+			"room": "1773 Osse's Temple (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "mural_osse-temple",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up",
+					"hand": "FEAT.17 hand look osse_temple"
+				}
+			],
+			"props_to": {
+				"words:guild_banner:cleric#0": "west",
+				"words:candle_stand#0": "west"
+			}
+		},
+		"mume:14913899": {
+			"room": "2725 A Tunnel in the Hills (the Shire)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				}
+			]
+		},
+		"mume:13868506": {
+			"room": "2814 Bedroom (the Shire)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "hobbit",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "some pictures show the members of the family"
+				}
+			],
+			"props_to": {
+				"words:bed#0": "west"
+			}
+		},
+		"mume:12256866": {
+			"room": "3865 Sleeping Room (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "paintings of more or less dressed women are attached to them"
+				}
+			]
+		},
+		"mume:7671155": {
+			"room": "5099 End of Corridor (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "arnor-battle",
+					"sides": [
+						"west"
+					],
+					"quote": "A large mural hangs behind him depicting some long past battle and great victory"
+				}
+			]
+		},
+		"mume:15024231": {
+			"room": "5532 Shallow Cave (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "there are some old and now almost completely faded paintings on them"
+				}
+			]
+		},
+		"mume:12071263": {
+			"room": "7460 The Corridor (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "upper",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "ungrammatical Black Speech inscription above the corridor entrance",
+					"quote": "There is an inscription above the entrance to this corridor. Probably because of the domination of the Witch-king, the author had tried to write it in the Black Speech"
+				}
+			]
+		},
+		"mume:9384560": {
+			"room": "8052 Grand Hallway (Rivendell)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "On the red velvet-covered walls you notice some portraits of great elves"
+				}
+			]
+		},
+		"mume:4921274": {
+			"room": "8119 Deep Chamber (the Misty Mountains)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "crude goblin carvings: chieftains enthroned and many figures serving them, some of them orcs",
+					"quote": "On the walls there are carvings showing previous goblin chieftains and innumerable others serving them"
+				}
+			]
+		},
+		"mume:14898107": {
+			"room": "11462 At the Top of a Spiral Stair (the Road to Tharbad)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "celepharn-hall",
+					"sides": [
+						"all"
+					],
+					"quote": "decorated with elaborate carvings, on which traces of gilding remain"
+				}
+			]
+		},
+		"mume:10549680": {
+			"room": "11646 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "worn letters carved into water-standing pillars, unreadable",
+					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:5238397": {
+			"room": "11665 Smuggler Bunk Room (Tharbad)",
+			"none": true
+		},
+		"fp:0908ad03bbde": {
+			"room": "13169 A Dark Hall (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "you can still make out vague paintings on the walls as you near the sides of the room. The paintings have been done by an elven hand"
+				}
+			],
+			"props_to": {
+				"words:torch@east#0": "east",
+				"words:torch@east#1": "east"
+			}
+		},
+		"mume:11696219": {
+			"room": "13355 Court of the Mirdain (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "mural_mirdain-court",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are adorned with many finely engraved murals and designs depicting the history of the Noldor",
+					"hand": "FEAT.17 hand look mirdain_court"
+				}
+			],
+			"props_off": [
+				"words:column#0",
+				"words:torch#0",
+				"words:torch#1"
+			],
+			"props_to": {
+				"words:throne#0": "north",
+				"words:chair@north#0": "north"
+			}
+		},
+		"mume:12888745": {
+			"room": "13403 Throne Room (Eregion)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"west",
+						"north",
+						"south"
+					],
+					"quote": "You stand in what is still a beautifully painted hall"
+				}
+			],
+			"props_to": {
+				"words:bench#0": "east"
+			}
+		},
+		"mume:10184038": {
+			"room": "14187 The Decorated Meeting of Tunnels (Dunland)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "intricate morbid orcish carving of skulls and bones",
+					"quote": "There is an eye-catchingly intricate carving on the eastern wall"
+				}
+			]
+		},
+		"mume:5995090": {
+			"room": "17279 Inside the Burial Mound (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "mural_burial-mound-battle",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls and floor are frescoed with images of battle: elven warriors and Rhudaurian knights bravely battling the dark forces of Angmar",
+					"hand": "FEAT.17 hand look burial_mound"
+				}
+			]
+		},
+		"mume:2607971": {
+			"room": "17773 Inside an Ancient Rhudaurian Crypt (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carved battle scenes of Rhudaurian heroes, menacing",
+					"quote": "The carvings of battle on the walls stare at you malevolently"
+				}
+			]
+		},
+		"mume:1274127": {
+			"room": "17928 Chamber of the Trolls (the Troll Warrens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "trollish",
+					"picture": "mural_troll-crude-murals",
+					"sides": [
+						"any"
+					],
+					"quote": "on the wall is a mural of an imposing dark clothed person standing above a collection of hideous monsters",
+					"hand": "FEAT.17 hand look troll_making"
+				}
+			],
+			"props_to": {
+				"words:bedroll#0": "north"
+			}
+		},
+		"fp:411a316c79d2": {
+			"room": "18849 The Foyer (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Among the walls are many tapestries filled with beautiful art and paintings showing the renovation of the new city of Fornost"
+				}
+			]
+		},
+		"mume:10818130": {
+			"room": "34343 Bend in an Underground Road (Moria)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"west",
+						"south"
+					],
+					"wish": "battered dwarven mosaics of smithing and axe victories",
+					"quote": "some mosaics showing the industry of the dwarves and the victories they had won with their axes still remain visible on the tunnel's walls"
+				}
+			]
+		},
+		"mume:4159214": {
+			"room": "37199 Hidden Stairs (Moria)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "sage-plaque",
+					"sides": [
+						"north"
+					],
+					"quote": "There is a small plaque set in the northern wall opposite the doorway, and runes are visible upon it"
+				}
+			]
+		},
+		"mume:716422": {
+			"room": "37459 Mahal's Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "here giving way to bas-relief carvings. Frozen in the wall are detailed scenes from the lives of dwarves"
+				}
+			],
+			"props_off": [
+				"words:column@west#0"
+			]
+		},
+		"mume:11413864": {
+			"room": "37519 Hall of Mourning (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"wish": "detailed dwarven carvings on black stone walls",
+					"quote": "the carvings present are still as detailed as when first made"
+				}
+			]
+		},
+		"mume:8421647": {
+			"room": "37765 Watcher's Hall (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"wish": "axe-wielding dwarf carved in relief, eyes inset coal-black gems",
+					"quote": "On the southern wall is a detailed carving of a dwarf wielding an axe, his eyes two coal-black gems"
+				}
+			],
+			"props_off": [
+				"reading:statue@south#0"
+			],
+			"ceiling": "durin-stars-dome"
+		},
+		"mume:11627181": {
+			"room": "37856 Dwarven Home (no area)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "There is ornamental carving in a band along the walls about eye level (for a Dwarf)"
+				}
+			]
+		},
+		"mume:12889363": {
+			"room": "37981 Vaulted Corridor (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"east"
+					],
+					"quote": "carven into the wall, beside the door, are some runes"
+				},
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"west"
+					],
+					"quote": "On the western wall the runic writing continues its tale"
+				}
+			]
+		},
+		"mume:12322403": {
+			"room": "38086 Narrow Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "All walls are covered with bloody splotches, long scratches and depictions of the lidless Red Eye"
+				}
+			]
+		},
+		"mume:12800779": {
+			"room": "38159 The Round Chamber (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Some runes in the Angerthas Moria style have been carved into the smooth stone just below the roof of the chamber"
+				}
+			]
+		},
+		"mume:14987359": {
+			"room": "38239 Hidden Chamber (Moria)",
+			"none": true,
+			"props_to": {
+				"words:statue#0": "north"
+			}
+		},
+		"mume:7881001": {
+			"room": "60232 Corridor Room (Dunland)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "On the far wall there is a small picture showing Ungoliant approaching the tree of Laurelin"
+				}
+			]
+		},
+		"mume:5997179": {
+			"room": "95065 Underground Intersection (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"east",
+						"west"
+					],
+					"quote": "Its walls are faced with marble, and lined with carvings and ornaments which someone has done their best to destroy"
+				}
+			]
+		},
+		"mume:10043263": {
+			"room": "96694 The Graven Throne (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "band",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "mural_graven-throne-arch",
+					"sides": [
+						"any"
+					],
+					"quote": "the engravings on them depict Durin's ancestors toiling contentedly, forging gems and metals of the greatest value",
+					"hand": "FEAT.17 hand look graven_throne"
+				}
+			]
+		},
+		"mume:4637877": {
+			"room": "97488 Bright Oakhall (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "centred below the strip is an oilpainting of Elestir. Under the painting is a cosy fireplace"
+				}
+			],
+			"props_to": {
+				"words:hearth#0": "east",
+				"words:table@south#0": "south"
+			}
+		},
+		"mume:10134237": {
+			"room": "101423 Inside the Green Tower (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Around the walls there are several pictures on display"
+				}
+			]
+		},
+		"fp:362a409dd228": {
+			"room": "102661 Prayer Room (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "On the western wall hangs a portrait of Durin the Deathless himself"
+				}
+			]
+		},
+		"mume:3781777": {
+			"room": "103027 A White Chamber (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "the fourteen portraits covering the remaining wall space"
+				}
+			],
+			"props_to": {
+				"words:bed#0": "east",
+				"words:bench#0": "east",
+				"words:vine#0": "south"
+			}
+		},
+		"mume:14834486": {
+			"room": "104211 The Great Hall (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Along the walls you see several paintings"
+				}
+			]
+		},
+		"mume:11606234": {
+			"room": "108507 Sari's House (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "An eloquent picture has been hung on the wall, portraying a young Dunadan woman"
+				}
+			]
+		},
+		"mume:9976175": {
+			"room": "111247 Grand Hallway (Rivendell)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "On the red velvet-covered walls you notice some portraits of ancient elves"
+				}
+			]
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113305": {
+			"room": "113305 The Halls of Doom (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "paintings on the pillars and vault: Eru and Manwe, Yavanna with Telperion and Laurelin",
+					"quote": "Large pillars rise towards the bejewelled ceiling, covered with ancient paintings depicting Arda during its early days"
+				}
+			]
+		},
+		"mume:7450887": {
+			"room": "113417 Fastolph's Lounge (the Shire)",
+			"none": true
+		},
+		"mume:8064419": {
+			"room": "113514 Top of the Tower (no area)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "A marble slate engraved with a plaque hangs on the wall"
+				}
+			]
+		},
+		"mume:14255554": {
+			"room": "114952 Rael's Alcove (the Shire)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "hobbit",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "the first one represents a cunning looking hobbit"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "hobbit",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "another, bigger one, illustrates a well-known hobbit tale from the old ages"
+				}
+			]
+		},
+		"mume:9110878": {
+			"room": "116454 Ruins of a Keep (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Once a beautiful hall, decorated with large paintings and shining swords"
+				}
+			]
+		},
+		"mume:4423844": {
+			"room": "117610 The Prancing Pony Lounge (Bree)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "Behind the bar hangs a large painting of Bree city"
+				}
+			]
+		},
+		"mume:2709001": {
+			"room": "118672 Dilapitated Tunnel (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "barely visible faded decorative carving",
+					"quote": "Traces of decorative carvings are barely visible among the walls, almost entirely faded"
+				}
+			]
+		},
+		"fp:f15c01bdc390": {
+			"room": "119393 Landing (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east",
+						"west"
+					],
+					"quote": "Across the eastern and western walls are commissioned paintings given by Ryalnos of adventures from those that live within these walls"
+				}
+			]
+		},
+		"fp:af0f901e3452": {
+			"room": "119728 Temple of Seven Fathers (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "aule_fathers_relief",
+					"sides": [
+						"all"
+					],
+					"quote": "murals cover the walls depecting the creation of the Dwarves by Aule"
+				}
+			]
+		},
+		"fp:8bd96b44e114": {
+			"room": "119960 Rock-covered Corridor (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "joyful scenes of close friends",
+					"quote": "On the north wall are murals depicting various joyful scenes and many close friends"
+				}
+			]
+		},
+		"mume:15406372": {
+			"room": "30 Felak Barazinkheled (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings cover the walls, bas-reliefs of ages long since past, heros long dead"
+				}
+			]
+		},
+		"mume:10825558": {
+			"room": "737 A Hidden Tomb (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "tapestries on the wall ... These tapestries and pictures however, seem to be centreed on a particular individual"
+				}
+			]
+		},
+		"mume:16008147": {
+			"room": "1496 Elven Stronghold (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "elven painted battle scenes, Elves in bright mail against orcs, on stone",
+					"quote": "paintings with battle scenes on the wall"
+				}
+			]
+		},
+		"mume:10306875": {
+			"room": "1777 Armazac's Home Sweet Home (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "On the wall stands some paintings of fierce battles that Master Armazac did"
+				}
+			]
+		},
+		"mume:60648": {
+			"room": "2726 A Side Tunnel (the Shire)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				}
+			]
+		},
+		"mume:11987493": {
+			"room": "3079 Old Captain's Home (the Shire)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Hanging on the walls of this small home, there are many magnificent paintings of a mighty ship being tossed about by raging waves"
+				}
+			]
+		},
+		"mume:9818829": {
+			"room": "3974 Inside the Old House (Fornost)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "mural_fornost-citadel-frieze",
+					"sides": [
+						"south"
+					],
+					"quote": "a splendid mosaic on the south wall, now covered with dust, shows a picture of what must have been the city of Fornost at the peak of its beauty",
+					"hand": "FEAT.17 hand look fornost_citadel"
+				}
+			]
+		},
+		"mume:14733381": {
+			"room": "5106 End of Orchabal's Fissure (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Here there is merely a brass plaque next to another crack leading south"
+				}
+			]
+		},
+		"mume:3018430": {
+			"room": "5616 The Hidden Passage (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "mural_weathertop-entombment",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are covered with pictures of burial ceremonies and of other less peaceful rituals, carved in stone with merciless precision",
+					"hand": "FEAT.17 hand look weathertop_tomb"
+				}
+			]
+		},
+		"mume:4685416": {
+			"room": "7466 Staircase (the Ettenmoors)",
+			"none": true
+		},
+		"fp:388999eb4cc7": {
+			"room": "8054 Naril's Chambers (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "Two paintings of Mirkwood hang on the western wall"
+				}
+			]
+		},
+		"mume:5905677": {
+			"room": "8138 Large Corridor (the Misty Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "the walls here were once decorated, and dim remnants of frescoes are still visible"
+				}
+			]
+		},
+		"mume:3370452": {
+			"room": "11493 The Illusionist's House (Tharbad)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "upper",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "a huge fireplace with paintings hanging above it"
+				}
+			]
+		},
+		"mume:7606722": {
+			"room": "11647 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:3691442": {
+			"room": "11701 The Red Way (Tharbad)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "red painted warrior fighting an unrecognisable monster, blood-red pigment on stone",
+					"quote": "There are red paintings on the walls describing a bloody fight. This is a warrior fighting an awful monster"
+				}
+			]
+		},
+		"mume:6439346": {
+			"room": "12879 In a Small Hut (no area)",
+			"none": true
+		},
+		"fp:06472aa18493": {
+			"room": "13171 A Dark Hall (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "All over the walls are paintings depicting battles from some time in the past"
+				}
+			]
+		},
+		"mume:14270787": {
+			"room": "13362 Coruscate Hall (no area)",
+			"none": true
+		},
+		"mume:6946344": {
+			"room": "13417 Eerie Intersection (Eregion)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "very ancient huge mural of many scenes, parts flaked away",
+					"quote": "This crossing is largely dominated by the huge mural that is on the north wall"
+				}
+			]
+		},
+		"mume:2894117": {
+			"room": "14482 Ridge in the Plains (Eregion)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"any"
+					],
+					"quote": "One of the flatter sections of stone has crude paintings drawn on it, faded with age"
+				}
+			]
+		},
+		"mume:9791138": {
+			"room": "17480 The Sacrifice Passage (the Barrow-downs)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "winged warriors and dragons painted on black stone",
+					"quote": "The walls and ceiling consists of large square pieces of black stone. Upon them images of winged warriors and dragons has been painted"
+				}
+			]
+		},
+		"fp:d7e0f8d6bcc6": {
+			"room": "17811 Hall of Heroes (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "The complex carvings picture mostly battle and hunting scenes"
+				}
+			]
+		},
+		"fp:706d0fd56edc": {
+			"room": "17952 Galawon's Private Quarters (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "fine oil paintings of various landscapes of Arda"
+				}
+			]
+		},
+		"fp:e0ebb4a0a85f": {
+			"room": "18852 Ticar's Home (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "On the south wall, a large portrait is proudly displayed between two fine tapestries"
+				}
+			],
+			"props_to": {
+				"words:banner#0": "south"
+			}
+		},
+		"mume:11110875": {
+			"room": "34355 The Ruined Plaza (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"north",
+						"east"
+					],
+					"quote": "Above them you see some carvings on the walls which rise out of sight in great vaulting curves"
+				}
+			]
+		},
+		"mume:6766475": {
+			"room": "37246 Hall of Lore (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "between_columns",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "bas-reliefs of Dwarven history, one per quadripartite vault, lit by air holes",
+					"quote": "Each vault contains a bas-relief in dwarven history"
+				}
+			],
+			"ceiling": "vault-of-glory-dome"
+		},
+		"mume:16615730": {
+			"room": "37460 Vault of the Maker (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "mural_aule-weeping",
+					"sides": [
+						"all"
+					],
+					"quote": "the murals adorning the walls depict him weeping as he prepares to destroy them",
+					"hand": "FEAT.17 hand look aule_weeping"
+				}
+			],
+			"ceiling": "aule-fathers-ceiling"
+		},
+		"mume:9886197": {
+			"room": "37523 Obsidian Stairs (Moria)",
+			"none": true
+		},
+		"mume:10710484": {
+			"room": "37797 Decayed Avenue (Moria)",
+			"none": true
+		},
+		"mume:11679076": {
+			"room": "37874 Hwain's Way (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "simple pilasters carved in relief along the walls at intervals",
+					"quote": "The walls are marked by simple columns carved in relief, which no one has thought worth while to destroy"
+				}
+			]
+		},
+		"mume:2563510": {
+			"room": "37984 Vaulted Corridor (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The runes on the wall also end here, their message apparently complete"
+				}
+			]
+		},
+		"mume:13319431": {
+			"room": "38087 Bend in the Narrow Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "Most of the passage walls and floor are covered by filth, scratches and orc scrawlings, but the east wall has managed to avoid this fate"
+				}
+			]
+		},
+		"mume:4495212": {
+			"room": "38160 Some Stone Steps (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls here are covered with some defaced murals which depict laughing dwarves sitting in piles of gems"
+				}
+			]
+		},
+		"mume:3219145": {
+			"room": "38243 Great Hall of the Durghash (Moria)",
+			"none": true
+		},
+		"mume:4147778": {
+			"room": "77058 A Ruined Chapel (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "faded crumbling chapel paintings in a ruined keep",
+					"quote": "The paintings on the wall have faded and crumbled"
+				}
+			],
+			"props_off": [
+				"words:altar#0"
+			]
+		},
+		"mume:9771429": {
+			"room": "95142 Alderik's Chamber (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Some paintings of local wildlife, including one of a group of rabbits, adorn the inner walls"
+				}
+			]
+		},
+		"mume:5112829": {
+			"room": "96874 Magica's Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Pale marble walls display a few paintings, one of which is a prominent oil print of a graceful dove in mid-flight"
+				}
+			]
+		},
+		"fp:c098355113e6": {
+			"room": "98631 An Ancient Elven Hideout (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven_wood",
+					"picture": "mirkwood-forest",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls, which are painted with lively colours to resemble a prospering forest"
+				}
+			],
+			"props_to": {
+				"words:chest#0": "north"
+			}
+		},
+		"mume:12969459": {
+			"room": "101426 The Stone Foyer (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls you see pictures of great fights"
+				}
+			]
+		},
+		"mume:2598186": {
+			"room": "102829 Passage (Angmar)",
+			"none": true
+		},
+		"mume:116319": {
+			"room": "103306 Fantasy's Xanadu (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Easels stand around the room displaying paintings, one of which is clearly unfinished"
+				}
+			]
+		},
+		"mume:14224467": {
+			"room": "104817 Herder's Lodge (the Northern Anduin Vale)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "a few paintings of farm animals attached to the walls"
+				}
+			]
+		},
+		"mume:8275471": {
+			"room": "109988 Hideout inside a Tree (Tharbad)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "Small carvings can be seen on the walls"
+				}
+			]
+		},
+		"mume:11937344": {
+			"room": "112176 Austere Chamber (Emyn-nu-Fuin)",
+			"none": true
+		},
+		"fp:eb1df35dc27b": {
+			"room": "113321 Noisy Grotto Pub and Grill (no area)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "trollish",
+					"picture": "troll-gouged-figures",
+					"sides": [
+						"all"
+					],
+					"quote": "Upon the walls crude drawings have been etched into the walls by way of broken bone and immense pressure"
+				}
+			]
+		},
+		"mume:7542847": {
+			"room": "113424 Iror's Private Halls (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "Glowing runes woven with silver and gold adorn the pillars, narrating Iror's many adventures"
+				}
+			]
+		},
+		"fp:a6af08cf972b": {
+			"room": "113521 Inside the White Tower (no area)",
+			"none": true
+		},
+		"mume:15915726": {
+			"room": "115012 Zaber's Training Area (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "A rectangular oil painting has been placed above the bed"
+				}
+			]
+		},
+		"fp:b6a1c9f919fd": {
+			"room": "116488 Dimly-Lit Lounge (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "bards of Elves and Men with harps and flutes, painted",
+					"quote": "adorned with paintings and carvings of the celebrated bards of both Elves and Men"
+				},
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carved panels of bards of Elves and Men",
+					"quote": "paintings and carvings of the celebrated bards"
+				}
+			]
+		},
+		"mume:557048": {
+			"room": "117649 Bill Ferny's House (Bree)",
+			"none": true
+		},
+		"mume:14192675": {
+			"room": "118719 Troll Hall (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "trollish",
+					"picture": "mural_troll-crude-murals",
+					"sides": [
+						"all"
+					],
+					"quote": "Crude, dark murals span the walls, depicting scenes of violence and debauchery. They appear to be painted with a strangely red, viscous liquid",
+					"hand": "FEAT.17 hand look troll_making"
+				}
+			],
+			"props_to": {
+				"words:chest#0": "south"
+			}
+		},
+		"mume:10202739": {
+			"room": "119445 Felak-Azan (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "the walls bedecked with paintings and some tapestries"
+				}
+			]
+		},
+		"fp:f93e18c3f309": {
+			"room": "119730 House of Ill fame (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Pictures of beautiful females, rather scantly dressed, can be seen on the walls"
+				}
+			]
+		},
+		"mume:8470193": {
+			"room": "119969 A Guard Station (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "the walls have been covered with foul inscriptions"
+				},
+				{
+					"medium": "scrawls",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "many large blood-red circles"
+				}
+			],
+			"props_to": {
+				"words:archway:worked@south#0": "south"
+			}
+		},
+		"mume:737193": {
+			"room": "31 Felak Barazinkheled (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"north"
+					],
+					"quote": "Carvings cover the walls, bas-reliefs of ages long since past, heroes long dead"
+				}
+			]
+		},
+		"mume:1940443": {
+			"room": "795 A Small Chamber (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "hall-of-flame-wyrm",
+					"sides": [
+						"north"
+					],
+					"quote": "The northern wall pictures dwarves fighting dragons"
+				}
+			],
+			"props_off": [
+				"words:statue#1"
+			]
+		},
+		"mume:11914490": {
+			"room": "1501 Cave in the Tower Hills (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"north",
+						"east",
+						"south"
+					],
+					"quote": "The walls of the cave are covered with elven pictures"
+				}
+			]
+		},
+		"mume:9475989": {
+			"room": "2028 Living Room in the Greenhands (no area)",
+			"none": true
+		},
+		"mume:12773357": {
+			"room": "2727 A Side Tunnel (the Shire)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west",
+						"north"
+					],
+					"wish": "scattered worn carvings of figures and signs on natural tunnel rock, at intervals",
+					"quote": "Carvings and writings in an archaic script decorate the walls at invervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"west",
+						"north"
+					],
+					"quote": "Carvings and writings in an archaic script decorate the walls at invervals"
+				}
+			]
+		},
+		"fp:45ffc75cf49c": {
+			"room": "3131 Mayor of Newbury's Office (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "There is a colourful oil painting of the mayor hung upon the western wall"
+				}
+			]
+		},
+		"mume:5451379": {
+			"room": "4812 Dining Room (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"wish": "huge landscape or scene painting filling the dining room's south wall, Man-made, warm tones",
+					"quote": "Almost the whole southern wall is covered by a huge painting"
+				}
+			],
+			"props_to": {
+				"words:hearth#0": "north",
+				"words:lamp#0": "west"
+			}
+		},
+		"mume:6494719": {
+			"room": "5120 An Ancient Tunnel (Weathertop)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "mural_early-men-frieze",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "There are carvings along the wall and scenes of early man hunting and making camp, fire-making and celebrating. The frieze",
+					"hand": "FEAT.17 hand look early_men_frieze"
+				}
+			],
+			"props_off": [
+				"words:torch#0"
+			]
+		},
+		"fp:e44b115d2bbf": {
+			"room": "6168 A Cozy Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Hung on the wall are mementoes and a couple of oil paintings"
+				}
+			]
+		},
+		"mume:13709452": {
+			"room": "7536 Trail under the Cliffs (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "upper",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "crude painted dragon in a shallow cliff cave, faded ochre and black, in an upper cave opening",
+					"quote": "You can see strange paintings in small caves in the cliff. One of the upper caves contains a painting of a dragon"
+				}
+			]
+		},
+		"fp:d0c70c270ace": {
+			"room": "8065 Magnolia's Resting Place (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Most of the art is hand made paintings of flowers"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "one off the paintings looks different, it's something written all over the painting"
+				}
+			],
+			"props_off": [
+				"words:flowers#0"
+			]
+		},
+		"mume:2894960": {
+			"room": "9443 Hall of the Arcane (Goblin-town)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "arcane runes etched into dark rock walls glowing eerie blue",
+					"quote": "Arcane runes are etched into the walls, illuminating the room in an eerie blue light"
+				}
+			]
+		},
+		"mume:7051622": {
+			"room": "11571 The Chief of Thieves' Office (Tharbad)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "A picture of the Chief of Tharbad is hanging slightly crooked on the wall behind the armchair"
+				}
+			]
+		},
+		"mume:9384214": {
+			"room": "11648 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "worn-away carved letters on the water-side pillars, eroded and unreadable",
+					"quote": "they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:4390595": {
+			"room": "11702 A Room Daubed in Red (Tharbad)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "many painted figures of men in black clothes in varied poses on walls painted entirely red",
+					"quote": "Across the walls there are many paintings of men clad in black and in various poses"
+				}
+			]
+		},
+		"mume:2415119": {
+			"room": "12916 The Rests of Argonbar (Eregion)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "crude carved wall reliefs and sculptures of an old temple, rough and ugly",
+					"quote": "This small room has some carved walls with ugly paintings and sculptures on them"
+				},
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "crude ugly paintings on carved temple walls",
+					"quote": "ugly paintings and sculptures"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "remnant writing on the stumps of eight old columns, figures destroyed",
+					"quote": "only some writing can still be seen on them"
+				}
+			]
+		},
+		"fp:1ead4b9eca28": {
+			"room": "13172 Descending Stairs (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "The murals continue depicting battles and other occasions from the distant past"
+				}
+			]
+		},
+		"fp:1664874babef": {
+			"room": "13365 Coruscate Hall (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "deeply carved elven runes framing a doorway cut through granite",
+					"quote": "Cut right through the east wall is a doorway surrounded by deeply carved elven runes"
+				}
+			]
+		},
+		"mume:11795756": {
+			"room": "13750 Black Cavern (Dunland)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "judging by the paintings hanging here"
+				}
+			]
+		},
+		"fp:4a6e95fd9bb1": {
+			"room": "15001 A Concealed Passage (no area)",
+			"none": true
+		},
+		"mume:9844994": {
+			"room": "17504 The Catacombs by the Broken Door (the Barrow-downs)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "elaborate carved runes of a forgotten tongue covering catacomb walls",
+					"quote": "The walls are covered with elaborate runes of a long forgotten language"
+				}
+			]
+		},
+		"mume:10343525": {
+			"room": "17818 The Cabinet (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "on the walls you can see paintings"
+				}
+			]
+		},
+		"mume:4693922": {
+			"room": "17988 The Great Weavehall (no area)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "upper",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"east",
+						"west"
+					],
+					"quote": "The eastern hall ends at an arched portal above which a plaque stands. A similar plaque marks the western door of iron."
+				}
+			]
+		},
+		"fp:640c00c157f3": {
+			"room": "18860 Master Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Above the bed, a portrait hangs on the wall"
+				}
+			]
+		},
+		"mume:7081128": {
+			"room": "34429 Yavanna's Avenue (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"west",
+						"east"
+					],
+					"wish": "many large sculpted faces and masks in relief, each with a different expression, along both road walls",
+					"quote": "Many large faces or masks holding a range of expressions have been sculpted in relief into the walls bordering the road"
+				}
+			]
+		},
+		"mume:13710218": {
+			"room": "37247 Hall of Lore (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "between_columns",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "surviving dwarven lore carvings high up, one in each bay between the great pillars",
+					"quote": "Several carvings still survive suspended about 75 feet up and filling the spaces between the pillars"
+				}
+			]
+		},
+		"mume:15987990": {
+			"room": "37470 Odious Chamber (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"any"
+					],
+					"quote": "painted on the wall in child-like scrawls are repulsive scenes of orkish debauchery"
+				}
+			]
+		},
+		"fp:59b184964a3f": {
+			"room": "37525 Silver Lace Alley (no area)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"east",
+						"west"
+					],
+					"wish": "intricate silver inlay patterns in the dwarven stone, denser toward the south door",
+					"quote": "The intricate silver patterns in the wall are more prominent near the door than in areas to the north"
+				},
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "a central carving on the east wall where the silver patterns converge",
+					"quote": "they seem to centre around a carving on the eastern wall"
+				}
+			]
+		},
+		"mume:9123438": {
+			"room": "37822 Hallway (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"west",
+						"east"
+					],
+					"quote": "The walls on either side are carved in bas-reliefs inlaid in many-coloured stones. Dwarven lords bearing the riches of Khazad-dum marched northward"
+				}
+			]
+		},
+		"mume:2847601": {
+			"room": "37947 The Royal Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"west"
+					],
+					"quote": "One of the few beautiful things still remaining in this place is a large carving on the western wall: it was simply too large to destroy"
+				}
+			]
+		},
+		"mume:11612783": {
+			"room": "37987 Vaulted Corridor (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"west"
+					],
+					"quote": "the runes still cover the inner wall"
+				}
+			]
+		},
+		"mume:14374469": {
+			"room": "38132 A Sloping Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "Both tunnel walls are webbed with large cracks and covered with strange scrawlings and pigments which have added here very recently"
+				}
+			]
+		},
+		"mume:2881133": {
+			"room": "38167 Stone Bridge Spanning the Red Eye (Moria)",
+			"none": true
+		},
+		"mume:13605142": {
+			"room": "38244 Great Hall of the Durghash (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "red-eye-daub",
+					"sides": [
+						"west"
+					],
+					"quote": "a large Red Eye carved into the west wall"
+				}
+			]
+		},
+		"mume:1387584": {
+			"room": "77971 Well of the Ancients (Goblin-town)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "Murals unseen by anyone for ages line the walls"
+				}
+			]
+		},
+		"mume:7188440": {
+			"room": "95858 Sloping Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "Some runes have been inscribed in the north and south walls of the tunnel"
+				}
+			]
+		},
+		"mume:12146216": {
+			"room": "96879 In an Underground Tomb (Dunland)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dunlending",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls of this tomb are covered in strange runes and paintings"
+				},
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "barely legible strange runes among the paintings, worn by ages",
+					"quote": "The walls of this tomb are covered in strange runes and paintings"
+				}
+			]
+		},
+		"mume:14193883": {
+			"room": "98731 An Ancient Tomb (the Lorien Surroundings)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "leaf-arch-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "Bands of interwoven lines sculptured in the slates frame fine reliefs"
+				},
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "fine travertine reliefs framed by interwoven bands, Orome and the hunt",
+					"quote": "frame fine reliefs"
+				}
+			]
+		},
+		"mume:13505003": {
+			"room": "101448 A Domed Chamber (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "strange runes covering circular smooth walls up to eye level",
+					"quote": "Strange runes cover their surface from floor to eye level"
+				},
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "upper",
+					"culture": "evil",
+					"picture": "red-eye-daub",
+					"sides": [
+						"east"
+					],
+					"quote": "high upon the wall, immediately facing the entrance, is painted the image of a huge, lidless, red eye"
+				}
+			]
+		},
+		"mume:16337923": {
+			"room": "102842 Passage (Angmar)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "band",
+					"height": "upper",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "delicate carved ghasts, spirits and phantasms with glittering semi-precious gem eyes, high under the ceiling",
+					"quote": "Unusually delicate carvings adorn the cavernous walls of the corridor here ... glare at the passersby from their lofty perches under the ceiling"
+				}
+			]
+		},
+		"mume:8497530": {
+			"room": "103344 Tomb of the Dwarven Warriors (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"west",
+						"east",
+						"south"
+					],
+					"quote": "Ancient Dwarven runes cover the walls of this large chamber"
+				}
+			]
+		},
+		"mume:4692262": {
+			"room": "104893 Hall of Murals (Goblin-town)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "",
+					"sides": [
+						"west",
+						"north",
+						"east"
+					],
+					"wish": "blurred old painted images lining the corridor walls, many scratched and defaced by orcs",
+					"quote": "Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs"
+				}
+			]
+		},
+		"mume:16663570": {
+			"room": "110000 Dhufa's Hideout (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "There are pictures and paintings on the walls"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "one of them illustrating a large red dove stands out from the rest"
+				}
+			]
+		},
+		"mume:4397749": {
+			"room": "112623 Unstable Staircase (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "Remains of dwarven runes and ornaments are still visible on the walls"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "dwarven runes and ornaments"
+				}
+			]
+		},
+		"fp:efec54a48598": {
+			"room": "113336 Irikan's Cleric Study (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "in the center wall, there is a window, with a picture resting against it"
+				}
+			]
+		},
+		"mume:12843699": {
+			"room": "113477 Taramikir's Condo (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "two enormous portraits adjacent to the door"
+				}
+			]
+		},
+		"fp:4d77dbf08787": {
+			"room": "113536 Dwarven Training Home (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "an office in the northern corner, whereupon a picture of Khurmin and his dwarven family is placed"
+				}
+			]
+		},
+		"mume:8905389": {
+			"room": "115658 Tindomiel's Garden of Twilight (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "a disappearing shadow uncovers a painting of a black, grandeur ship that sails under the flag of Numenor"
+				}
+			]
+		},
+		"fp:016f48465179": {
+			"room": "116491 Derek's Alcove (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "sea-fresco",
+					"sides": [
+						"west"
+					],
+					"quote": "The western wall is dominated by a large painting of Earendil sailing to Valinor"
+				}
+			]
+		},
+		"mume:4631774": {
+			"room": "117680 Training Yard (Bree)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"quote": "A large painting of the Mayor hangs on the western wall"
+				}
+			]
+		},
+		"mume:14547165": {
+			"room": "118873 Tunnel Junction (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"any"
+					],
+					"quote": "On the walls, near the entrance of each tunnel, symbols have been scrawled in black charcoal"
+				}
+			]
+		},
+		"mume:13984541": {
+			"room": "119454 Fastolph's Master Bedroom (the Shire)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "The wooden walls have several paintings hanging on them, each depicting the same person"
+				}
+			]
+		},
+		"fp:a710d5ccc542": {
+			"room": "119732 Black Marble Cavern (no area)",
+			"none": true
+		},
+		"fp:8f4fc88e2baf": {
+			"room": "120076 Old Dwarven Tunnel (no area)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "intricate dwarven carvings on the pillars of a stone arch",
+					"quote": "sturdy stone pillars with many intricate carvings"
+				}
+			]
+		},
+		"mume:16076004": {
+			"room": "38 Gabil Tumundum (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Runes and strange sigils decorate the flawless walls"
+				}
+			]
+		},
+		"mume:9994800": {
+			"room": "799 A Vaulted Corridor (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east",
+						"west"
+					],
+					"wish": "a square golden crucifix on each of the east and west walls",
+					"quote": "On each wall, east and west, a square crucifix made of gold has been put"
+				}
+			]
+		},
+		"mume:9207999": {
+			"room": "1596 Temple to the Valar (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "in the walls ancient paintings revive for the observer forgotten ages"
+				}
+			]
+		},
+		"fp:f1a8f4888977": {
+			"room": "2087 The Arcane Study (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "the runes and designs carved on the walls"
+				}
+			]
+		},
+		"mume:12165185": {
+			"room": "2728 A Side Tunnel (the Shire)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				}
+			]
+		},
+		"mume:6819468": {
+			"room": "3140 A Large Hall (the Old Forest)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "The wall is full of pictures of important looking members of the Brandybucks"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "you notice a drawing of a family tree"
+				}
+			]
+		},
+		"mume:10227397": {
+			"room": "4817 A Red Library (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "on the southern wall is a painting resembling an old man sternly watching"
+				},
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "upper",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "An inscription runs all along the top of the walls, just below the ceiling"
+				}
+			],
+			"props_to": {
+				"words:lamp#0": "west"
+			}
+		},
+		"mume:2945736": {
+			"room": "5122 The Sacked Chamber (Weathertop)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "mural_weathertop-entombment",
+					"sides": [
+						"all"
+					],
+					"quote": "the paintings on the wall seem unmarked. A lord is shown in the various stages of entombment",
+					"hand": "FEAT.17 hand look weathertop_tomb"
+				}
+			],
+			"props_off": [
+				"words:graves#0"
+			]
+		},
+		"mume:12522787": {
+			"room": "6562 Beneath the Fortress (the Trollshaws)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "faint worn-away ancient carvings, barely visible",
+					"quote": "On the walls you can make out some ancient carvings, but their substance has all but faded to nothing"
+				}
+			]
+		},
+		"mume:6174688": {
+			"room": "7587 Inside an Angmar Burial Mound (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "burial-mound-battle",
+					"sides": [
+						"all"
+					],
+					"quote": "It has the same paintings and runes on the wall as the room above"
+				},
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "the same paintings and runes on the wall"
+				}
+			]
+		},
+		"fp:d3920483e349": {
+			"room": "8068 Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "on the walls there are some picture of old people"
+				}
+			]
+		},
+		"mume:8902796": {
+			"room": "9561 Living Room of a Large Home (the Northern Anduin Vale)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Many family portraits hang from the walls"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "Above the fireplace, a life size portrait of a regal woman dominates the room"
+				}
+			]
+		},
+		"mume:8412231": {
+			"room": "11641 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "worn-away carved letters on water-standing pillars",
+					"quote": "the pillars ... have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:13842349": {
+			"room": "11649 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "worn-away carved letters on water-standing pillars",
+					"quote": "the pillars ... have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:16218803": {
+			"room": "11703 Another Room Daubed in Red (Tharbad)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "crude blood-red wall paintings of massacre scenes, walls red all over",
+					"quote": "The walls of this room are covered in paintings ... scenes of horrific mass murder"
+				}
+			]
+		},
+		"mume:15503280": {
+			"room": "12918 Entrance of a Tomb (Eregion)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are carved, but no painting can be seen on it"
+				}
+			]
+		},
+		"fp:4682f1665567": {
+			"room": "13183 A Mine Tunnel (no area)",
+			"none": true,
+			"props_off": [
+				"words:torch@south#0",
+				"words:torch@south#1"
+			]
+		},
+		"mume:6709027": {
+			"room": "13371 Stately Concourse (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "mellyrn_relief",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings in the walls resemble large mellyrn with pure gold leaf forming their delicate leaves",
+					"hand": "FEAT.17 hand look mellyrn"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "a low carved moulding of small flowers with silver-leaf petals at the foot of the walls",
+					"quote": "The moulding where the walls meet the floor has been shaped into small flowers"
+				}
+			],
+			"ceiling": "sky-dome"
+		},
+		"mume:11331115": {
+			"room": "13763 Chieftain's Lodge (Dunland)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dunlending",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "Crude maps painted with dye made from local flowers are hung on the east wall"
+				}
+			]
+		},
+		"mume:4334180": {
+			"room": "15294 Tunnel into the Mountain (the Redhorn Pass)",
+			"none": true
+		},
+		"mume:4165258": {
+			"room": "17532 A Cozy Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Murals are painted on two of the walls, and there are windows on the others"
+				}
+			],
+			"props_off": [
+				"words:bed#1"
+			]
+		},
+		"fp:a34275cbdcc5": {
+			"room": "17840 The Noble Room (the Barrow-downs)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "colourful nature scenery overpainted with vertical black stripes",
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black concealing most of the initial painting"
+				}
+			]
+		},
+		"fp:9cde8b6e2b50": {
+			"room": "18069 The Underhill's Atrium (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Hanging outside of the gazebo are pictures of ... family members, and close friends of the Underhills"
+				}
+			]
+		},
+		"mume:14378775": {
+			"room": "19452 A Deserted Smial (no area)",
+			"none": true
+		},
+		"mume:5886501": {
+			"room": "34431 Bronze Hall (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"north"
+					],
+					"quote": "bathed gemstone-studded murals and walls with soft, warm light"
+				}
+			],
+			"props_off": [
+				"reading:lamp#0"
+			]
+		},
+		"mume:13812583": {
+			"room": "37250 Hall of Lore (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "carved scenes of dwarven history in each ceiling vault",
+					"quote": "Each vault contains cleverly carved scenes of dwarven history"
+				}
+			],
+			"ceiling": "vault-of-glory-dome"
+		},
+		"mume:15397066": {
+			"room": "37476 The Western Hall (Moria)",
+			"none": true,
+			"props_off": [
+				"reading:column#0"
+			]
+		},
+		"fp:d16ff54ea449": {
+			"room": "37527 Silver Lace Alley (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "aule_fathers_relief",
+					"sides": [
+						"any"
+					],
+					"quote": "a carving of Aule crafting the first dwarves in his smithy",
+					"hand": "FEAT.17 hand look aule_relief"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "inlaid silver patterns swirling over the black walls",
+					"quote": "The intricate patterns of inlaid silver ... dance and swirl around"
+				}
+			]
+		},
+		"mume:2879783": {
+			"room": "37825 Vandalised Salon (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings, designs, and runes have been smashed or defaced"
+				}
+			]
+		},
+		"mume:620843": {
+			"room": "37976 The Royal Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"wish": "hasty relief of tragic scenes, crude and shallow compared with Dwarven work",
+					"quote": "On the southern wall ... a relief has survived. It seems to have been carved quite hastily"
+				},
+				{
+					"medium": "scrawls",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"south"
+					],
+					"quote": "among the foul scratches and coal marks"
+				}
+			]
+		},
+		"mume:5654118": {
+			"room": "38135 The Lurgs' Door (Moria)",
+			"none": true
+		},
+		"mume:9675363": {
+			"room": "38169 Temple of the Red Eye (Moria)",
+			"none": true
+		},
+		"mume:9961405": {
+			"room": "38247 The Commander's Door (Moria)",
+			"none": true
+		},
+		"mume:14199693": {
+			"room": "79979 The Hallway (Weathertop)",
+			"none": true
+		},
+		"fp:2fdfd02a61be": {
+			"room": "96184 Cavern (no area)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "The cavern walls are covered in scrawlings and weird writings"
+				}
+			]
+		},
+		"mume:11845588": {
+			"room": "97210 Hall of the Valarauko (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls are strange carvings, perverted from their original intent"
+				}
+			]
+		},
+		"mume:10555728": {
+			"room": "98816 Descending Tunnel (the Lorien Surroundings)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "strange cave-wall carvings",
+					"quote": "Strange carvings decorate the northern cavern wall here"
+				}
+			],
+			"props_off": [
+				"words:chest#1"
+			]
+		},
+		"mume:12492811": {
+			"room": "102532 Night's Bedchamber (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "decorated with artefacts, paintings and art work from times long past"
+				}
+			],
+			"props_off": [
+				"words:bed#1"
+			]
+		},
+		"fp:677eb5f23360": {
+			"room": "103005 Guard Chamber (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "a large hanging of a lord on a fell beast leading a host",
+					"quote": "a hanging on the northern wall. It depicts a grand man riding a fell beast commanding a large force in battle"
+				}
+			],
+			"props_off": [
+				"words:bones:skull#0"
+			],
+			"props_to": {
+				"words:bed#0": "east"
+			}
+		},
+		"mume:1670764": {
+			"room": "103345 Golden Tomb (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The now familiar Dwarven runes, written in gold, cover most of the stonework in the room"
+				},
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "golden pictures on the walls",
+					"quote": "Golden lettering and pictures that sparkle in the light cover the walls"
+				}
+			]
+		},
+		"mume:4170222": {
+			"room": "105082 Hall of Mirrors (Rivendell)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "noldor-frieze",
+					"sides": [
+						"any"
+					],
+					"quote": "the large paintings recalling victories"
+				}
+			],
+			"props_off": [
+				"words:torch#0",
+				"words:torch#1"
+			]
+		},
+		"mume:7366955": {
+			"room": "110125 Asclepius' Refuge (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Undecipherable runes have been carved and painted on all possible surfaces - on walls"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "There is a painting on each wall, each one illustrating the same character"
+				}
+			]
+		},
+		"mume:5006643": {
+			"room": "112802 Home of a Pony Breeder (the Tower Hills)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"wish": "a large wooden mahogany mural of a pony",
+					"quote": "Upon the southern wall, there is a large mahogany mural of a pony"
+				}
+			],
+			"props_to": {
+				"words:bed#0": "north"
+			}
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113338": {
+			"room": "113338 Vestige of Numenor (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "between_columns",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "paintings of the sorrow of Numenor between the pillars",
+					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls"
+				}
+			]
+		},
+		"mume:9490157": {
+			"room": "113486 At the Shrine for Yavanna (no area)",
+			"none": true
+		},
+		"mume:14023191": {
+			"room": "114114 Commander's Quarters (Southern Mirkwood)",
+			"none": true
+		},
+		"mume:10860421": {
+			"room": "115911 Black Cavern (Dol Guldur)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "Crudely drawn pictographs depicting what appear to be scenes of war are scrawled onto the stone walls with some sort of indelible white paint"
+				}
+			]
+		},
+		"mume:2518334": {
+			"room": "117249 Ground Floor of a Tower (the Road to Fornost)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Several paintings and tapestries depict cruel battle scenes"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "one painting shows a red-robed man with a mocking smile"
+				}
+			],
+			"props_to": {
+				"words:shelf#1": "east"
+			}
+		},
+		"mume:11996876": {
+			"room": "117684 Clint's Small House (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "A painting of three dwarves hangs on the wall"
+				}
+			]
+		},
+		"mume:2456347": {
+			"room": "118902 Lofty Cavern (the Ancient Broken Road)",
+			"none": true
+		},
+		"mume:4315726": {
+			"room": "119473 An Ancient Chamber (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "faint worn carvings",
+					"quote": "Faint carvings can be seen on each wall, although what they represent is impossible to determine"
+				}
+			]
+		},
+		"mume:6512428": {
+			"room": "119736 Flowery Terrace (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "mountain range with shimmering stars above",
+					"quote": "A beautiful mural of a large and daunting mountain range was painted on the wall behind the swaying hammock"
+				}
+			]
+		},
+		"fp:0b22bd34fa45": {
+			"room": "120077 Old Dwarven Tunnel (no area)",
+			"none": true
+		},
+		"mume:8820323": {
+			"room": "40 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "lorien-forest",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			],
+			"ceiling": "sky-dome"
+		},
+		"mume:2719216": {
+			"room": "803 A Large Hall (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "mosaic",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"wish": "dwarf figure laid in black stones",
+					"quote": "delicately put together to form the picture of a dwarf on the south wall"
+				}
+			]
+		},
+		"mume:14387887": {
+			"room": "1603 A Wooden House (the Road to Grey Havens)",
+			"none": true
+		},
+		"mume:3768683": {
+			"room": "2152 Temple Crypt (the Road to Grey Havens)",
+			"none": true
+		},
+		"mume:3030358": {
+			"room": "2729 A Side Tunnel (the Shire)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "carved figures/panels in an unknown ancient style",
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"any"
+					],
+					"quote": "Carvings and writings in a foreign script"
+				}
+			]
+		},
+		"mume:9010334": {
+			"room": "3177 A Wise Old Hobbit's Home (the Shire)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "beautiful paintings and sculptures decorating this home"
+				}
+			]
+		},
+		"mume:10661997": {
+			"room": "4819 Upper Hall (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"south"
+					],
+					"quote": "Above the stairs leading down south hangs a dramatic painting on the wall, depicting a battlefield"
+				}
+			]
+		},
+		"mume:452675": {
+			"room": "5128 Before Athoin's Vault (Weathertop)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"west",
+						"south"
+					],
+					"wish": "wall blocks each shaped like a twin-bladed axe head set diagonally",
+					"quote": "the blocks of the walls depict an axe head motif"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "upper",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "great inscribed archway"
+				}
+			]
+		},
+		"mume:5120948": {
+			"room": "6919 Sinister-looking Cave (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "trollish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls of this cave are blackened by soot from many fires and covered by crude carvings and dried blood"
+				}
+			]
+		},
+		"mume:1925227": {
+			"room": "7874 Dark Tower (the Ettenmoors)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "arnor-battle",
+					"sides": [
+						"all"
+					],
+					"quote": "the murals of glorious battles and the walls they are on have been desecrated"
+				}
+			]
+		},
+		"fp:61ff775f50d6": {
+			"room": "8071 White Hall (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "broken only by occasional paintings. The paintings seem old and fragile, depicting ancient events of Elven lore"
+				}
+			]
+		},
+		"mume:5819312": {
+			"room": "9634 A Chamber Hollowed out of the Earth (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "upper",
+					"culture": "mannish",
+					"picture": "mural_arnor-battle",
+					"sides": [
+						"north"
+					],
+					"quote": "a great niche draws your attention to the rear wall, surrounded by a coarsely-depicted but vivid battle picture",
+					"hand": "FEAT.17 hand look men_battle"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "Below it, an inscription has been engraved"
+				}
+			]
+		},
+		"mume:2856013": {
+			"room": "11642 The Catacombs (Tharbad)",
+			"none": true
+		},
+		"mume:14947063": {
+			"room": "11650 The Catacombs (no area)",
+			"none": true
+		},
+		"mume:10478732": {
+			"room": "11704 A Corridor Daubed in Red (Tharbad)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "foul beasts slain by black-clad men with daggers",
+					"quote": "on them hang many paintings of foul beasts being slain by men clad in black from head to toe wielding some magical looking daggers"
+				}
+			]
+		},
+		"mume:9931683": {
+			"room": "13164 A Small Cave (Eregion)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "small etched runes on cave wall",
+					"quote": "some etchings are on the wall, appearing to be runes of some sort"
+				}
+			]
+		},
+		"mume:6521529": {
+			"room": "13341 A Carved Corner (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"north",
+						"east"
+					],
+					"quote": "About eye level up the column is a floral etching that when examined closely appears to in fact be some elven runes"
+				}
+			],
+			"props_off": [
+				"words:fountain#0"
+			],
+			"props_to": {
+				"words:column#0": "north"
+			}
+		},
+		"mume:1673666": {
+			"room": "13372 Along a Resplendent Corridor (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "Runes carved deep into the walls seem to have been burned into the stone"
+				}
+			],
+			"props_to": {
+				"words:column#0": "north"
+			}
+		},
+		"mume:4302159": {
+			"room": "13974 Private Tomb (Dunland)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dunlending",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "only paintings depicting the life and conquests of its owner"
+				}
+			],
+			"props_off": [
+				"words:shelf#0"
+			]
+		},
+		"mume:2037496": {
+			"room": "15298 A Dimly Lit Cavern (the Redhorn Pass)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "upper",
+					"culture": "orcish",
+					"picture": "mural_sage-plaque",
+					"sides": [
+						"east"
+					],
+					"quote": "a golden plaque with ancient runes has been attached to the wall right above it",
+					"hand": "FEAT.17 hand look sage_plaque"
+				}
+			]
+		},
+		"fp:88fe33f9d5dd": {
+			"room": "17653 A Stone Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"east"
+					],
+					"quote": "Hung on the sides of this hallway are large colourful murals, interspaced between torches"
+				}
+			]
+		},
+		"fp:e1093a36545b": {
+			"room": "17841 The Noble Room (the Barrow-downs)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, has now been painted with vertical stripes of black"
+				}
+			]
+		},
+		"fp:1fbce660c853": {
+			"room": "18073 A Cozy Bedroom (no area)",
+			"none": true
+		},
+		"mume:15090526": {
+			"room": "19816 The Entertainment Gallery (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"wish": "epic battle scenes",
+					"quote": "Paintings line the north and south walls"
+				},
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"wish": "a great mural of an epic battle",
+					"quote": "a great mural along the west side of the room"
+				}
+			],
+			"props_to": {
+				"words:shelf#0": "east"
+			}
+		},
+		"mume:5346012": {
+			"room": "34438 Bronze Hall (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"west"
+					],
+					"quote": "There is also a rough opening chopped through a mural in the west wall"
+				}
+			]
+		},
+		"mume:15483452": {
+			"room": "37302 Road of Narvi (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"west"
+					],
+					"quote": "A set of runes carved in Khuzdul on the west wall proclaim this the Road of Narvi"
+				}
+			]
+		},
+		"mume:8608089": {
+			"room": "37477 Mustering Stairs (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "the martial motif of the carvings decorating walls of this shaft"
+				}
+			]
+		},
+		"mume:16554309": {
+			"room": "37601 Bend in the Empty Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "Magnificent carvings cover the walls here"
+				}
+			]
+		},
+		"mume:11456765": {
+			"room": "37828 Abandoned Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"north"
+					],
+					"wish": "lines of carefully carved runes on a polished panel",
+					"quote": "the north wall has been polished flat, and some lines of runes carved carefully in the rock"
+				}
+			]
+		},
+		"mume:11364407": {
+			"room": "37977 The Royal Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "upper",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"north"
+					],
+					"quote": "A large carving on the northern wall seems to have attracted the \"attentions\" of the Uruks"
+				},
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "the crude scratches which utterly ruined the former beauty of this place"
+				}
+			]
+		},
+		"mume:12761631": {
+			"room": "37993 Vaulted Corridor (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"east"
+					],
+					"quote": "Along the eastern wall, runes trace out an intricate history"
+				}
+			]
+		},
+		"mume:14730167": {
+			"room": "38138 Well-used Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "All passage surfaces are covered with orc scrawlings and tribal symbols"
+				},
+				{
+					"medium": "scrawls",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "the sign for the Red Eye being especially prominent"
+				}
+			]
+		},
+		"mume:231491": {
+			"room": "38172 Wide Twisting Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "the walls are covered with crudely scratched pictures and other orkish obscenities"
+				}
+			],
+			"props_off": [
+				"words:smithy@east#0"
+			]
+		},
+		"fp:22ddc9afae43": {
+			"room": "38546 A Chilly Crypt (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are beautifully adorned with intricate carvings, depicting epic battles and heroic feats of long past"
+				}
+			]
+		},
+		"mume:11409804": {
+			"room": "79980 Before the Sundered Doors (Weathertop)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "Picture frames of stone in a variety of sizes line the north wall of the hallway, though several directly opposite the doorway have been smashed"
+				}
+			]
+		},
+		"mume:13184907": {
+			"room": "96473 Great Hall (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"east"
+					],
+					"quote": "A doorway breaks the murals of the eastern wall"
+				}
+			]
+		},
+		"mume:8267093": {
+			"room": "97217 Black Hold (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"north",
+						"east"
+					],
+					"quote": "The black walls that stretch away to the north and east bear dark runes"
+				}
+			]
+		},
+		"fp:04c66fd8ff70": {
+			"room": "98947 Entrance (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Pictures hang on the wall here, painted recently"
+				}
+			]
+		},
+		"mume:5518301": {
+			"room": "102592 Avid's Residence (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Many paintings depict scenes of epic battles"
+				}
+			]
+		},
+		"mume:1355847": {
+			"room": "103006 Passage (Angmar)",
+			"none": true,
+			"props_off": [
+				"words:throne#0"
+			]
+		},
+		"mume:10319008": {
+			"room": "103760 Naron's Mansion (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"wish": "small landscape paintings",
+					"quote": "small paintings of various landscapes on the opposite side"
+				}
+			]
+		},
+		"mume:15843159": {
+			"room": "105915 Fountain Square inside the Stone (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "early-men-frieze",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls are decorated with carvings, some of them are still visible under the dirt"
+				}
+			]
+		},
+		"mume:7986050": {
+			"room": "110127 Arvegil's Stone Hall (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Between the torches hang various paintings which alude to the Numenorean ancestry"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "The largest of the Numenorean paintings hangs over the banquet table"
+				}
+			]
+		},
+		"mume:12943356": {
+			"room": "113047 Corridor to the Guestrooms (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Relief carvings have been crudely cut into each of the columns"
+				}
+			]
+		},
+		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113339": {
+			"room": "113339 The Halls of Doom (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "Eru, Manwe, Yavanna and the Two Trees of the early days",
+					"quote": "ancient paintings depicting Arda during its early days. Eru and Manwe can easily be recognized, as well as Yavanna and the golden trees"
+				}
+			],
+			"ceiling": "vault-of-glory-dome"
+		},
+		"mume:854723": {
+			"room": "113507 Hallway (no area)",
+			"none": true
+		},
+		"mume:6648634": {
+			"room": "114187 Crumbling Hall (Southern Mirkwood)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "eye_level",
+					"culture": "elven_wood",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "defaced elven rune band on walls and pillars",
+					"quote": "Faint remains of elven runes line the pillars and walls with intricate detail, but have been viciously scrawled out"
+				}
+			]
+		},
+		"mume:323452": {
+			"room": "116189 Narrow Passage (Southern Mirkwood)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "hall-of-flame-wyrm",
+					"sides": [
+						"all"
+					],
+					"quote": "The ancient walls are wreathed in painted flames, strewn by an enormous wyrm"
+				}
+			]
+		},
+		"mume:15867432": {
+			"room": "117321 Dining Room (no area)",
+			"none": true
+		},
+		"mume:686516": {
+			"room": "117689 Gambling Basement (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "several of the stone blocks making up the walls in this cellar, being carved with intricate scenes from battles"
+				}
+			]
+		},
+		"mume:706440": {
+			"room": "119143 Ornate Hall (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "intricate bas reliefs of dwarf feasts and battles along the walls"
+				}
+			]
+		},
+		"fp:79b648a649e3": {
+			"room": "119479 Scylhiun's Shelter (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "The wooden walls have been decorated with numerous paintings of coins, jewellery, weapons and artefacts"
+				}
+			]
+		},
+		"fp:5893cd136719": {
+			"room": "119745 Raudo's Alcove (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "elf in a thunderstorm",
+					"quote": "In front of the bed, hung on the wall, there is painting of an elf in the middle of a thunderstorm"
+				}
+			]
+		},
+		"fp:e84c31b8b83d": {
+			"room": "120079 Corridor (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "a proud display of dwarven history told by many murals on the stone walls. Between the murals are arrayed various types of axes"
+				}
+			]
+		},
+		"mume:9884469": {
+			"room": "41 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-traders-way-meadow",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			],
+			"ceiling": "sky-dome"
+		},
+		"mume:2936437": {
+			"room": "804 A Treasure Chamber (the Lhun Valley)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"east"
+					],
+					"quote": "the eastern wall pictures dwarves celebrating the victory after a long war"
+				}
+			],
+			"props_to": {
+				"words:weapon_rack#0": "south",
+				"words:weapon_rack#1": "south"
+			}
+		},
+		"mume:10837836": {
+			"room": "1604 The Refuge (the Road to Grey Havens)",
+			"none": true
+		},
+		"mume:14408358": {
+			"room": "2206 In a Hobbit Hole (no area)",
+			"none": true
+		},
+		"mume:13551419": {
+			"room": "2731 A Side Tunnel (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carvings at intervals along the tunnel walls, unknown foreign style",
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+				}
+			]
+		},
+		"mume:9000210": {
+			"room": "3773 The Grand Hall of Red (Fornost)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "celepharn-hall",
+					"sides": [
+						"all"
+					],
+					"quote": "Its walls, alcoves, pilasters, and arching vault are carved in mannish forms whose faces resembles the old rulers of Rhudaur"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "assorted carved signs on the walls",
+					"quote": "Around on the walls different signs can be seen"
+				}
+			],
+			"props_off": [
+				"reading:notice#0"
+			]
+		},
+		"mume:2544433": {
+			"room": "4975 The Entrance Hall (no area)",
+			"none": true
+		},
+		"mume:2260676": {
+			"room": "5139 A Secret Chamber (the Old East Road)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "the walls are adorned with fine pictures"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "arnor-battle",
+					"sides": [
+						"any"
+					],
+					"quote": "one full length picture standing there depicting a battle between the forces of Cardolan and a group of Hill-men from the east"
+				}
+			]
+		},
+		"mume:14848100": {
+			"room": "6989 West Spur of North Bruinen (the Ettenmoors)",
+			"none": true
+		},
+		"mume:16099447": {
+			"room": "7881 Quarters (the Ettenmoors)",
+			"none": true
+		},
+		"fp:cd012d789e49": {
+			"room": "8072 A Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "several pictures showing groups of people standing beneath a cloud-filled sky"
+				}
+			],
+			"props_to": {
+				"reading:signpost#0": "south"
+			}
+		},
+		"mume:9030204": {
+			"room": "11326 House in the Trees (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "paintings that hang along the wall depicting the building of the village"
+				}
+			]
+		},
+		"mume:12637483": {
+			"room": "11643 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:10019201": {
+			"room": "11651 The Catacombs (Tharbad)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Looking at the pillars you see that they have been carved with letters that have been worn away"
+				}
+			]
+		},
+		"mume:11014008": {
+			"room": "11705 End of the Corridor Daubed in Red (Tharbad)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "a beautiful landscape painting of an unknown land, oppressive in tone, over every wall of a red-painted sewer",
+					"quote": "a painting describing a beautiful landscape coves all the available wall space"
+				}
+			]
+		},
+		"fp:578881b4363e": {
+			"room": "13165 A Dark Entryway (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "Looking at the walls one can see that they have been painted and sculpted"
+				},
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "painted and sculpted, but plaster is crumbling and the paint peeling"
+				}
+			]
+		},
+		"mume:4013899": {
+			"room": "13348 Hall of the Mirdain (Ost-in-Edhil)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "upper",
+					"culture": "elven",
+					"picture": "leaf-arch-frieze",
+					"sides": [
+						"any"
+					],
+					"quote": "Where the arched ceiling meets the smooth granite columns are elaborate etchings, some with carefully applied gold leaf"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "leaf-arch-frieze",
+					"sides": [
+						"any"
+					],
+					"quote": "Each column is adorned with a decorative vine pattern in a serpentine arrangement from top to base"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "large etched patterns of mural size on the hall walls, Noldorin",
+					"quote": "its own large mural size etched patterns"
+				}
+			]
+		},
+		"mume:8050512": {
+			"room": "13395 Painted Corridor (Eregion)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "in several places painted motives have been drawn in red pigments"
+				}
+			]
+		},
+		"mume:1826100": {
+			"room": "13975 Private Tomb (Dunland)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dunlending",
+					"picture": "dunland-cave-painting",
+					"sides": [
+						"all"
+					],
+					"quote": "only paintings depicting the owner's life and conquests ... colour has been incorporated into the wall paintings"
+				}
+			],
+			"props_to": {
+				"words:shelf#0": "north"
+			}
+		},
+		"mume:13557070": {
+			"room": "15932 A Dark Altar (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "On the walls there are several inscriptions and carvings that surround replicas of a red eye"
+				},
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "several inscriptions"
+				}
+			]
+		},
+		"mume:945647": {
+			"room": "17699 Foyer (the Road to Grey Havens)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls have paintings and tapestries depicting dwarven heroes"
+				}
+			]
+		},
+		"fp:3f98d1fd59a3": {
+			"room": "17842 The Noble Room (no area)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "evil",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "light colourful nature scenery over the walls, mostly covered by vertical black stripes",
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black"
+				}
+			]
+		},
+		"fp:4d6a3c099a97": {
+			"room": "18074 Torque's Resting Chamber (no area)",
+			"none": true
+		},
+		"mume:7119716": {
+			"room": "34296 A Marble Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "orcish",
+					"picture": "soot-scrawls",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls have been blackened by soot ... and smeared in the black ash are crude runes of burning red"
+				}
+			]
+		},
+		"mume:12917016": {
+			"room": "34463 Dead-end Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "sage-plaque",
+					"sides": [
+						"north"
+					],
+					"quote": "A small inscribed plaque on the northern wall still bears some runes"
+				}
+			]
+		},
+		"mume:10111594": {
+			"room": "37398 Switchbacks (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls and ceiling are faced with white marble, once inlaid with runes of some more precious stone. The filling is gone and the runes chipped and defaced"
+				}
+			]
+		},
+		"mume:152796": {
+			"room": "37502 Hall of Mourning (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "carved battlefield: victorious dwarves gathered grieving around two slain leaders",
+					"quote": "The walls are intricately carved with scenes from an ancient battlefield, with the victorious dwarves gathered about the bodies of two slain leaders"
+				}
+			]
+		},
+		"fp:4f41c3183080": {
+			"room": "37758 Plundered Treasury (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "forge-relief",
+					"sides": [
+						"south"
+					],
+					"quote": "the wall to the south is covered in bas-relief carvings decorated with inlaid silver"
+				}
+			]
+		},
+		"mume:11009550": {
+			"room": "37834 East-West Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The dark stone of the walls has been carved with a pattern of rectangles within rectangles"
+				}
+			]
+		},
+		"mume:867172": {
+			"room": "37978 The Royal Way (Moria)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "king-relief",
+					"sides": [
+						"south"
+					],
+					"quote": "this allows any who pass to see the magnificent relief on the southern wall"
+				}
+			]
+		},
+		"mume:7157070": {
+			"room": "37996 Entrance to the Royal Chambers (Moria)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "dwarven-host",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "On both the north and south walls, great frescos have been discoloured with age, yet are still readable"
+				}
+			]
+		},
+		"mume:5293565": {
+			"room": "38145 Well-used Tunnel (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"all"
+					],
+					"quote": "The Durghash have painted the Red Eye and other clan symbols on every available surface"
+				}
+			]
+		},
+		"mume:2408665": {
+			"room": "38181 Sloping Passage (Moria)",
+			"pieces": [
+				{
+					"medium": "scrawls",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "orcish",
+					"picture": "red-eye-daub",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "There are many crude scrawlings and drawings on the sidewalls, most depicting huge things smashing other smaller creatures with large boulders, along with large hordes of dark beasts circling a large red eye"
+				}
+			],
+			"props_off": [
+				"words:boulder#0"
+			]
+		},
+		"mume:2184109": {
+			"room": "42133 Dreadful Avenue (Moria)",
+			"pieces": [
+				{
+					"medium": "carved_band",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "rune-band",
+					"sides": [
+						"north",
+						"south"
+					],
+					"quote": "East of here the geometric carvings on the walls seem to have been \"adorned\" in some way by the Uruks"
+				}
+			]
+		},
+		"mume:823249": {
+			"room": "79993 The Vaulted Hallway (Weathertop)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "band",
+					"height": "upper",
+					"culture": "mannish",
+					"picture": "mural_fornost-citadel-frieze",
+					"sides": [
+						"west",
+						"east"
+					],
+					"quote": "Over the architrave, a wonderfully carved frieze shows numerous buildings in relief. Principal amongst them is the Citadel of Fornost",
+					"hand": "FEAT.17 hand look fornost_citadel"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "upper",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"west",
+						"east"
+					],
+					"wish": "stone scrolling cornice",
+					"quote": "Higher than this scene is the cornice, consisting of intricate stone scrolling"
+				}
+			]
+		},
+		"mume:2946798": {
+			"room": "96476 Lowly-Lit Hall (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "dwarven_defaced",
+					"picture": "defaced-dwarven-relief",
+					"sides": [
+						"all"
+					],
+					"quote": "Beneath your feet and lining the walls are strange murals, but time and trolls have chipped and scarred them dearly"
+				}
+			]
+		},
+		"mume:11930882": {
+			"room": "97223 Black Hold (Moria)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"east",
+						"south"
+					],
+					"quote": "only some barely detectable runes interrupt its stone surface"
+				}
+			]
+		},
+		"mume:6293493": {
+			"room": "99009 The White Room (the Barrow-downs)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "painted all in white, with grey runes on all the walls"
+				}
+			]
+		},
+		"mume:6495007": {
+			"room": "102598 Utgbald's Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "whole_wall",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"quote": "The walls in here are covered with all different kind of pictures"
+				}
+			],
+			"props_off": [
+				"words:bed#1"
+			]
+		},
+		"mume:3302781": {
+			"room": "103014 Passage (Angmar)",
+			"none": true,
+			"props_to": {
+				"words:banner@north#0": "south"
+			}
+		},
+		"mume:10152819": {
+			"room": "104031 Felak Khazad (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "The name of every Dwarf living and dead is here ... marks impressed upon the stone: names"
+				}
+			],
+			"props_off": [
+				"words:flowers#0"
+			]
+		},
+		"fp:7bfdc4a773a3": {
+			"room": "105919 The Bear Gate (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"wish": "a few large carved scenes of Beornings",
+					"quote": "The walls contain small shelves and a few large carvings in the stone"
+				}
+			],
+			"props_to": {
+				"words:statue#0": "east",
+				"words:statue#1": "east"
+			}
+		},
+		"mume:15916303": {
+			"room": "110148 Sylvari's House of Meditation (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "There is a painting of a great wizard on one of the walls - Sylvari himself performing some strange incantations"
+				}
+			]
+		},
+		"mume:16222597": {
+			"room": "113048 Master Bedroom (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "completely unadorned save for a single faded painting and a set of hooks"
+				}
+			],
+			"props_off": [
+				"words:bed#1"
+			]
+		},
+		"mume:11491636": {
+			"room": "113373 Western End of a Tomb (the Grey Havens)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "large battle scene carved into the tomb hall walls behind the sarcophagi",
+					"quote": "the scene of a large battle is carved into the rock behind them"
+				}
+			],
+			"props_to": {
+				"words:statue#0": "south"
+			}
+		},
+		"mume:5216557": {
+			"room": "113508 Hallway (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "A few small paintings have been hung on the walls"
+				}
+			]
+		},
+		"mume:11948975": {
+			"room": "114190 Demolished Armoury (Southern Mirkwood)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "elven_wood",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"wish": "huge devastated murals, only a few frames left showing the forging of a crystal phial piercing the dark",
+					"quote": "Several huge murals tell the tale of this broken armoury ... Only a couple of frames remain; these show the forging of a crystal vial that pierces the darkness"
+				}
+			],
+			"props_to": {
+				"reading:chest#0": "north"
+			}
+		},
+		"mume:13180900": {
+			"room": "116190 Narrow Passage (Southern Mirkwood)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "elven",
+					"picture": "",
+					"sides": [
+						"north",
+						"south"
+					],
+					"wish": "elven mural: victory over a wyrm, ancient",
+					"quote": "An ancient Elven mural decorates the walls, depicting a victory over the wyrm"
+				}
+			]
+		},
+		"mume:12102146": {
+			"room": "117469 Living Room (the Road to Fornost)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "small",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"any"
+					],
+					"quote": "Three framed paintings adorn a dark-stained wood wall"
+				}
+			],
+			"props_to": {
+				"words:hearth#0": "north"
+			}
+		},
+		"mume:1317111": {
+			"room": "117697 Cosy Hobbit Hole (no area)",
+			"pieces": [
+				{
+					"medium": "framed_painting",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "other",
+					"picture": "",
+					"sides": [
+						"east"
+					],
+					"quote": "A large painting is hanging over a deeply inset fireplace"
+				}
+			],
+			"props_off": [
+				"words:table#1"
+			]
+		},
+		"mume:936834": {
+			"room": "119212 Circular Hollow (the Ancient Broken Road)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "trollish",
+					"picture": "troll-crude-murals",
+					"sides": [
+						"any"
+					],
+					"quote": "Each stone has some sort of painting drawn on it"
+				}
+			]
+		},
+		"mume:13708690": {
+			"room": "119654 Arvedui's Memoir Chamber (Fornost)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"west"
+					],
+					"wish": "shipwreck upon the frozen seas",
+					"quote": "An expansive mural was painted on each of the stone walls leading to the pillars; one of a shipwreck upon the frozen seas"
+				},
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "floor_to_ceiling",
+					"culture": "mannish",
+					"picture": "arnor-battle",
+					"sides": [
+						"east"
+					],
+					"quote": "the other appears to be an immense battle with the Witch-king from an age long passed"
+				},
+				{
+					"medium": "framed_painting",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "mannish",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"quote": "Between the pillars is a silver-framed painting of a royal figure"
+				},
+				{
+					"medium": "plaque",
+					"cover": "small",
+					"height": "upper",
+					"culture": "mannish",
+					"picture": "sage-plaque",
+					"sides": [
+						"north"
+					],
+					"quote": "a silver plaque of inscription fastened above it"
+				}
+			],
+			"props_to": {
+				"words:column#0": "north"
+			}
+		},
+		"fp:c104146ddb95": {
+			"room": "119753 Dark Council Chamber of Dwarves (no area)",
+			"pieces": [
+				{
+					"medium": "runes",
+					"cover": "whole_wall",
+					"height": "floor_to_ceiling",
+					"culture": "dwarven",
+					"picture": "rune-band",
+					"sides": [
+						"all"
+					],
+					"quote": "Dwarven runes, written in gold, cover most of the stonework in the room"
+				},
+				{
+					"medium": "fresco",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"all"
+					],
+					"wish": "golden pictures on dark stone",
+					"quote": "Golden lettering and pictures that sparkle in the light cover the dark walls"
+				}
+			]
+		},
+		"fp:7074a690db29": {
+			"room": "120080 Old Dwarven Tunnel (no area)",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "",
+					"sides": [
+						"north"
+					],
+					"wish": "fine-line carved scene on the north wall",
+					"quote": "on the northern wall fine lines carved into the stone depict some sort of mural"
+				}
+			]
+		},
+		"fp:cf32749d290d": {
+			"room": "119451 Shrine of Aule",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-aule-seven-fathers",
+					"sides": [
+						"any"
+					],
+					"quote": "A large mural was beautifully painted near the forge of seven well-formed dwarves that are sleeping peacefully, while a craftsmen guards them protectively"
+				}
+			]
+		},
+		"fp:b1753a934845": {
+			"room": "3 Wool-Workers",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-weaving-spinning",
+					"sides": [
+						"any"
+					],
+					"quote": "loaded onto the distaff, and spun into long strands of yarn (ours: the craft carved on a wall, as Kizdin Crafts carves its scenes)"
+				}
+			]
+		},
+		"fp:a42ef1396951": {
+			"room": "4 Weavers",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-weaving-spinning",
+					"sides": [
+						"any"
+					],
+					"quote": "A long-bearded weaver is busily making cloth (ours: the craft carved on a wall, as Kizdin Crafts carves its scenes)"
+				}
+			]
+		},
+		"fp:e4cca61016a7": {
+			"room": "6 Leatherworkers",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-tanning-cobbling",
+					"sides": [
+						"any"
+					],
+					"quote": "the leather is cut and shaped, sewn and decorated (ours: the craft carved on a wall, as Kizdin Crafts carves its scenes)"
+				}
+			]
+		},
+		"fp:8225d95c5f41": {
+			"room": "12 Cobblers Market",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-tanning-cobbling",
+					"sides": [
+						"any"
+					],
+					"quote": "a master cobbler and several journeymen produce most of the footwear for the city (ours: the craft carved on a wall)"
+				}
+			]
+		},
+		"mume:3540722": {
+			"room": "52 Ironworks",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-smithing-mining",
+					"sides": [
+						"any"
+					],
+					"quote": "Carts are wheeled up to the entrance, where they deposit their ore in large bins (ours: the craft carved on a wall)"
+				}
+			]
+		},
+		"mume:6720696": {
+			"room": "53 Ironworks",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-smithing-mining",
+					"sides": [
+						"any"
+					],
+					"quote": "a cylindrical stone-built furnace (ours: the craft carved on a wall)"
+				}
+			]
+		},
+		"fp:a7bb7236ab6f": {
+			"room": "97415 Smithy",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-smithing-mining",
+					"sides": [
+						"any"
+					],
+					"quote": "filled with the ringing of hammer and anvil (ours: the craft carved on a wall)"
+				}
+			]
+		},
+		"mume:6331292": {
+			"room": "9 Miner's Supply Room",
+			"pieces": [
+				{
+					"medium": "relief",
+					"cover": "panel",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-relief-smithing-mining",
+					"sides": [
+						"any"
+					],
+					"quote": "the miners' supplies (ours: miners carved on a wall)"
+				}
+			]
+		},
+		"mume:8855258": {
+			"room": "39 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-traders-way-meadow",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			]
+		},
+		"mume:10958360": {
+			"room": "81 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "lorien-forest",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			]
+		},
+		"mume:10998261": {
+			"room": "42 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "lorien-forest",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			]
+		},
+		"mume:3424429": {
+			"room": "75 Trader's Way (the Blue Mountains)",
+			"pieces": [
+				{
+					"medium": "fresco",
+					"cover": "large",
+					"height": "eye_level",
+					"culture": "dwarven",
+					"picture": "bm-traders-way-meadow",
+					"sides": [
+						"all"
+					],
+					"quote": "Between the shops bright outdoor scenes are painted",
+					"note": "by hand, FEAT.285, Trader's Way, the user 2026-11-30 (\"Should Trader's Way's painted scenes cover all six rooms, with a bench in room 81?\" -> \"Go for it\"; ADR 0190: what holds for a whole street is applied to every room): the meadow and the forest alternate along the street"
+				}
+			]
+		}
+	},
+	"walls_comment": "TODO FEAT.17 review by the words (the user, 2026-10-17: \"go over all rooms, where murals / pictures etc are assigned and check according to the room description: placement, size, type, culture\"): each room's wall art as its words have it, read room by room (storage/feat17-murals-by-words/), drawn by MapProps.read_wall_art()/place_wall_art(). pieces: medium, sides (named; all; any), cover (whole_wall, large, panel, small, band, between_columns), height, culture, picture (assets/murals; '' = the culture's look, a wish for a picture to make), the words; props_off: items the words did not mean or the art replaces; props_to: items moved to the side the words give or off the art's wall; none: no art on the walls; ceiling: a dome picture."
+}

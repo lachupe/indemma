@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-pedestal-lamp",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-pedestal-lamp",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22ba8-48e6-75ba-88e3-cd8c46e4f03f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch (storage/bm-halls/models-1130/review-*.jpg)",
+   "bytes": 3408076,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-halls/Dwarven_Pedestal_Lamp.glb",
+    "pack": "meshy-bm-halls-2026-11-30"
+   },
+   "job": "bm-prop-pedestal-lamp",
+   "md5": "ac54dbce14a7e823dea5a45e8d25426e",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-pedestal-lamp",
+   "sha256": "78ebd5db1329b714d5dd72c6b6314d95b596beeb3178cec8b005f24a85306c6c",
+   "when": "2026-11-30"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "on": "2026-11-30",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: dwarven lamp on a stone pedestal. About 0.6 m wide, 1.6 m high and 0.6 m deep. A square lantern of dark iron and dull bronze with thick corner posts and a stepped cap, standing on a waist-high square pedestal of grey granite with a carved knotwork band. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:ruined-catacomb-entrance",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (chose it)",
+   "bytes": 36943036,
+   "file": "Meshy_AI_Ruined_Catacomb_Entra_1010010609_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "1d1c657719ebe69aeb39dc21adc9bbd3",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "the way down into an underground ruin (docs/catacomb-entrances.md; the user: \"The 27 clear ones\") Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 841252,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb",
+    "pack": "meshy-community-ruined-catacomb-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-ruined-catacomb-entrance",
+   "md5": "36eead47e46e271918153c8c1d0de62a",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

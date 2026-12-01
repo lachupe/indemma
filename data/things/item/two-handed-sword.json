@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A two-handed sword, side view, laid flat on a plain background. A long straight heavy double-edged steel blade, a long straight grip wrapped in dark brown leather, and a simple iron crossguard with quillons angled slightly toward the blade tip. Plain round pommel, worn grey steel.",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "used",
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "slashing",
+     "weight_words": "eight pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 12.5,
+    "description": "The great sword has a long, heavy blade nearly measuring five feet in length. Its grip seems straight and allows the use of both hands when swinging it. The quillions slant slightly towards the tip of the blade, providing little or no protection for you.",
+    "identify": "metal slashing weapon",
+    "key": "two-handed sword",
+    "keywords": [
+     "sword",
+     "twohanded",
+     "two-handed",
+     "two",
+     "tweapon"
+    ],
+    "names": [
+     "a two-handed sword"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 349
+   },
+   "kit": "greatsword",
+   "look": "A plain greatsword with a long, straight, heavy double-edged blade of almost five feet. It has a long straight grip for two hands and a simple crossguard whose quillons slant slightly toward the tip. The steel is used but sound.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a69cf36c22f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The quillions slant slightly towards the tip of the blade",
+   "shown": "in hand",
+   "size_m": [
+    1.85,
+    0.3,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "It is a plain great sword with no special marks beyond the slanted quillons. The stock greatsword kit shows it well."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:two-handed-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "two-handed sword"
+ }
+}

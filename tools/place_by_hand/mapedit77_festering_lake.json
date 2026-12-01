@@ -1,0 +1,173 @@
+{
+	"name": "mapedit77-festering-lake",
+	"who": "the user, 2026-10-20",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				356.0,
+				-166.0,
+				372.0,
+				-155.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:14974",
+			"frame": "",
+			"fields": {
+				"boundaries": {
+					"north": "rock"
+				}
+			},
+			"evidence": "MAPEDIT.77 (a) (the user, 2026-10-20: \"14974: 1n is a wall, its sealed.\"): The Festering Lake 14974 has no way north (its exits south, east, west); its north side onto Base of Stairfalls 14975 is drawn closed, rock. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14967",
+			"frame": "",
+			"fields": {
+				"door_looks": {
+					"east": "inlay"
+				},
+				"boundaries": {
+					"east": "rock"
+				}
+			},
+			"evidence": "MAPEDIT.77 (c) (the user, 2026-10-24: \"the gate is more complex. It's a hidden, just rock type of exit. And it shines and becomes \"visible\" only when someone says friend in sindarin or also only when moon shines on it. Lets just add a grayed out sort of \"picture\" on the wall for now\"): Under a Grey Stone Cliff 14967's east side, its hidden door into Moria (\"The cliffside to the east is smooth and unbroken by any seam or crack\"), is a smooth rock face with the Doors' picture in faint inlaid lines (InlayDoor; our own simple line design, not Tolkien's drawing); no cave model at the main way (space:moria's Portal look none). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14968",
+			"frame": "",
+			"at": [
+				363.0,
+				-159.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14968 two west, from (365,-159) to (363,-159), straight east of the dry strip 14966: its west side is the cliff its words name (\"To the west there is an abrupt drop of several hundred feet. At the foot of the cliff is a narrow strip of dry land\"), its floor the flat shelf on top (HS.39, data/overlays/heights_hand.json). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14963",
+			"frame": "",
+			"at": [
+				363.0,
+				-160.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14963 two west, from (365,-160) to (363,-160), straight east of the gate 14967, on the cell the Moria portal piece stood on (its look none since MAPEDIT.77 c): the cliff over Durin's Gate (\"The wide area atop the cliffs over Durin's Gate\"), the Doors' inlay on its face toward 14967. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14966",
+			"frame": "",
+			"fields": {
+				"boundaries": {
+					"east": "rock"
+				}
+			},
+			"evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): A Narrow Stretch of Dry Land 14966's east side, onto 14968 now straight east of it, is the gate cliff (\"hemmed between tall grey cliffs to the east\"), rock as 14967's east side is. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14740",
+			"frame": "",
+			"at": [
+				360.0,
+				-162.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Mountainous Terrain 14740 four west, from (364,-162) to (360,-162), so its way west meets 14979 Mountainous Terrain (359,-162) one step (was five). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14737",
+			"frame": "",
+			"at": [
+				360.0,
+				-161.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): A Rocky Ledge 14737 four west, (364,-161) to (360,-161), north of 14740 as its way south says (\"To the west the ledge quickly peters out\"). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14738",
+			"frame": "",
+			"at": [
+				361.0,
+				-161.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): The Goats Trail 14738 four west, (365,-161) to (361,-161), east of 14737; its CLIMB north to 14963 is the gap the user foresaw (\"Above moria gate this might require a gap with artificial pathway, likely between 14963 and 14738\"). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14739",
+			"frame": "",
+			"at": [
+				361.0,
+				-162.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): The Goats Trail 14739 four west, (365,-162) to (361,-162), south of 14738, east of 14740. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14958",
+			"frame": "",
+			"at": [
+				362.0,
+				-162.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): The Snow Line 14958 four west with the climb east to the Rimy Cave (\"consequently all rooms to the east\"), (366,-162) to (362,-162). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14959",
+			"frame": "",
+			"at": [
+				363.0,
+				-162.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Icy Trail 14959 four west with the climb, (367,-162) to (363,-162). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		},
+		{
+			"room": "map:14960",
+			"frame": "",
+			"at": [
+				364.0,
+				-162.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Icy Ledge 14960 four west with the climb, (368,-162) to (364,-162); the Rimy Cave (14961, 14962, space:rimy-cave) is entered from its east side as before. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		}
+	],
+	"spaces": {
+		"space:underwater-in-the-festering-lake": {
+			"name": "Underwater in the Festering Lake",
+			"rooms": [
+				"map:103969",
+				"map:103988",
+				"map:103989"
+			],
+			"display": "instance",
+			"origin": "hand",
+			"front": "map:14741 down",
+			"evidence": "MAPEDIT.77 (b) (the user, 2026-10-20: \"All downs should lead to one instance - the underwater rooms instance.\"): Underwater in the Festering Lake 103969, Dark Tranquility 103988 and Turbulent Sludge 103989 are one instance; every way down of the lake (14741, 14742, 14743, 14973 down to 103969) is one of its Portals, the main way 14741's (103969's way up returns there). The two unnamed underwater rooms 103996 and 104064 are joined to nothing mapped and stay out. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json)"
+		}
+	},
+	"watch": [
+		14736,
+		14737,
+		14738,
+		14741,
+		14742,
+		14743,
+		14961,
+		14962,
+		14963,
+		14966,
+		14967,
+		14968,
+		14969,
+		14973,
+		14974,
+		14975,
+		14979
+	]
+}

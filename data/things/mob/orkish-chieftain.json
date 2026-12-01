@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "Large brutal orc chieftain, full body, neutral A-pose, plain background. Broad heavy crooked body, long arms, sallow grey-green skin, big head, tusked jaw. Riveted black iron cuirass and pauldrons over dark leather, a crude dark iron circlet on the head, a faded rust-red cloth hanging from the belt. Heavy curved iron blade in one hand. Muted iron and brown, low-poly, one material per part.",
+   "build": "heavy",
+   "carries": [
+    "heavy curved blade"
+   ],
+   "clips": [
+    "attack_slash",
+    "command"
+   ],
+   "colours": [
+    "dull black iron",
+    "dark leather brown",
+    "sallow grey-green skin",
+    "faded rust red"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "He is a super mob; if he has signature attacks, a dedicated Tripo model may be wanted."
+   ],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "orkish chieftain",
+    "names": [
+     "An orkish chieftain",
+     "orkish chieftain"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable orkish-chieftain",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "crown",
+        "tint": "#4a4a4a"
+       }
+      ],
+      "archetype": "orc",
+      "height": 1.8,
+      "models": [
+       "res://assets/creatures/standout7/orc/Ironbound_Marauder.fbx"
+      ],
+      "role": "notable",
+      "title": "Orkish chieftain"
+     },
+     "smob": true
+    },
+    "race": "orc",
+    "room": [
+     "An orkish chieftain is here, controlling his guards."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A big, brutal orc chief, taller than his guards, in the best crude black iron the town makes: a riveted cuirass, pauldrons, and the dark iron circlet already given him. He carries a heavy curved blade, and stands commanding and arrogant.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "036e92ab4a9f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orkish chieftain is here, controlling his guards.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable with an orc body, a larger height and an iron crown, which suits a chief controlling his guards. No signature attacks are given, so no new model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orkish-chieftain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orkish chieftain"
+ }
+}

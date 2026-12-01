@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-cave-4810749",
+ "space": "space:dark-cave-4",
+ "bundle_hash": "d701b69aa50b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A troll burrow clawed into the mountainside: from the rocky slopes a filthy, perilous crack leads east into the Dark Cave, whose claw-scored walls and ceiling slope downward. The burrow goes on down to the Smelly Cavern, a dug-out den floored with bones and filth where the trolls keep a straw pallet for bedding.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8814980",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "claw marks across the walls and ceiling"
+  },
+  {
+   "key": "mume:13545980",
+   "name": "Smelly Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "excavated\nout of the mountain"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13545980",
+   "exit": "up",
+   "to": "mume:8814980",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The rocky burrow continues further down"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "of this cave as\nit descends",
+   "The rocky burrow continues further down",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8814980",
+   "exit": "west",
+   "to": "Among the Mountains",
+   "what": "a filthy, perilous crack in the rocky slope"
+  }
+ ],
+ "doubts": [
+  "How far the burrow descends from the Dark Cave to the Smelly Cavern is not given; a storey is assumed and a second look could make it deeper.",
+  "The side towards which the burrow runs down comes only from MMapper's sheet (Smelly Cavern drawn south of the Dark Cave); no text names it.",
+  "The way out west is a narrow crack, not a wide cave mouth; the drawing of the opening on the mountainside should keep it a cleft."
+ ]
+}

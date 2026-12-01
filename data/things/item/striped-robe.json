@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length robe with wide sleeves, rough woven wool cloth with faint faded grey-brown and oatmeal stripes, loose threads at the hem and cuffs, and thin worn patches. Laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded grey-brown",
+    "dull oatmeal",
+    "muted dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says the cloth lacks any patterns, which conflicts with 'striped' in the name.",
+    "The fibre is not named; wool is a guess from 'rough'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "striped robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "striped"
+    ],
+    "names": [
+     "a striped robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple ankle-length robe with wide sleeves and a loose body, made of rough woven cloth in faint stripes. Loose threads and thin, worn patches show it has been washed many times. It is plain everyday wear.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96b5b5005faa",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the appearance of loose threads and small wear patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives rough plain fabric that has been washed many times, so it is shown as used even though consider says new. The stripes come from its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped robe"
+ }
+}

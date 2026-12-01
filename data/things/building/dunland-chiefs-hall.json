@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The great hall of a Dunlending chieftain: a big long timber hall about 14 m long, 7 m wide and 7 m tall to the ridge, thick rough unbarked oak posts and planks with grey daub between, on a footing of large uneven stones, a steep heavy thatched roof of dark straw capped with a thick turf ridge, the gable ends tall with two crossed carved roof beams ending in plain horned tips, a wide double plank door in the gable end with a low porch of two posts, two smoke holes on the ridge, a row of narrow slits along the side. Imposing but poor and rough: dark wet wood, patched thatch, moss, a few iron straps on the door. No banners, no skulls, no flags, no chimney, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Dunlendings (hill-folk of Dunland: a poor, rough remnant people, kin of the Bree-men's ancestors; not Mannish-Bree, not hobbit)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); poor and rough, not Mannish-Bree",
+   "placement": "Dunland (#12998 palisaded village, rooms 13964-13969, the user 2026-11-06: \"houses are all different ... we need models for dunland too\"); FEAT.116, FEAT.200 slice 1",
+   "tool": "ChatGPT picture (the user, by hand, batch dunland 2026-11-06); Meshy image-to-3D (building 6000 goal, 8000 cap, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The one big building of a Dunlending village: larger than the longhouses but as rough, so the chief's place reads without looking Mannish."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:dunland-chiefs-hall",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-dunland-chiefs-hall",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f5-37c5-719b-b5a5-77d1a4c03cd5",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 3252360,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Dunland_Chiefs_Hall.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-dunland-chiefs-hall",
+   "md5": "c30b651a06b389080628f1925a8664fd",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5578 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/dunland-chiefs-hall",
+   "sha256": "a9d8a45606a73d63839df080784697d75b39ea6456430dc803ebb7d2484cdc14",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

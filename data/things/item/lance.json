@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long wooden cavalry lance made from one straight timber shaft, side view, laid flat on a plain light background. The front end tapers to a sharp wooden point with no metal head. Near the back end the wood flares into a conical hand guard, behind it a short carved grip. Smooth pale brown wood with darker grain, unpainted, plain and simple.",
+   "category": "weapon",
+   "colours": [
+    "pale brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The length is not given; 3 m is assumed for a cavalry lance, though its five-pound weight suggests a fairly slender shaft."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "satisfactory",
+     "damage": "very little",
+     "defending": "poor",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "charging",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 4.0,
+    "description": "The lance is made of a long straight length of timber, with one end flared to guard a grip that has been carved into it. The other end tapers to a keen point.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "wood charging weapon",
+    "key": "lance",
+    "keywords": [
+     "lance",
+     "chweapon"
+    ],
+    "names": [
+     "a lance"
+    ],
+    "now": {},
+    "type": "Charging Weapons",
+    "weight": 217
+   },
+   "kit": "spear",
+   "look": "A single long straight shaft of timber with no metal head, tapering at the far end to a sharpened wooden point. Near the rear end the wood flares out into a cone that guards a grip carved into the shaft itself. Plain, smooth and unpainted, fresh from the workshop.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "09daa6bab510",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long straight length of timber, with one end flared to guard a grip",
+   "shown": "in hand",
+   "size_m": [
+    3.0,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text describes an all-wood lance with a flared guard and carved grip, which the spear kit's metal head and even shaft do not show. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lance",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lance"
+ }
+}

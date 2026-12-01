@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A hard-faced man in a black hood, soft brown leather jerkin, black sleeves, long black cloak, fine leather gloves, soft leather trousers and boots, black leather belt, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_punch",
+    "talk"
+   ],
+   "colours": [
+    "black wool",
+    "dark brown leather",
+    "soft tan leather",
+    "charcoal"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The zone is not given; Bree-land is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "dealer",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The dealer could and would break your neck for a dime, but he's more interested in earning it honestly...(?)",
+     "gear": [
+      "a black hood (worn on head)",
+      "a soft leather jerkin (worn on body)",
+      "a black cloak (worn about body)",
+      "a black pair of sleeves (worn on arms)",
+      "a fine pair of soft leather gloves (worn on hands)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a black leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "18",
+     "sex": "male"
+    },
+    "names": [
+     "a dealer"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": []
+   },
+   "look": "A hard-faced man under a black hood, in a soft leather jerkin with black sleeves, a black cloak, fine soft leather gloves, leather trousers and boots, and a black belt. Keep the adventurer body, retinted to black and dark brown leather with no visible weapon. He stands easy but menacing, a trader in shady goods.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5a6366f8392e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The dealer could and would break your neck for a dime",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His gear is listed in full and is all black hood, cloak and soft leather, so a retint of the adventurer body shows him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dealer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dealer"
+ }
+}

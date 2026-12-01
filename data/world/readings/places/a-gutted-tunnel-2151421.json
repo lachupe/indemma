@@ -1,0 +1,205 @@
+{
+ "prompt": "pr-1",
+ "place": "a-gutted-tunnel-2151421",
+ "space": "space:a-gutted-tunnel",
+ "bundle_hash": "13ca5e216dd8",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll warren under a dark forest: a bear cave behind bushes drops by a steep, stinking tunnel to a crude passage and ledges over a deep crevice, where trolls have been digging. From a smelly tunnel a rough stairway goes down to a cavern of hanging carcasses, while narrow walkways climb along a rock wall above a bottomless chasm to the troll-dug Gutted Tunnels, which rise through a hidden root door into a twisted copse.",
+ "kind": "troll warren",
+ "rooms": [
+  {
+   "key": "mume:15962754",
+   "name": "A Small Bear Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Its walls and ceiling look quite natural"
+  },
+  {
+   "key": "mume:15789206",
+   "name": "A Long, Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this cramped, and sloping tunnel"
+  },
+  {
+   "key": "mume:16623680",
+   "name": "A Crude Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the walls, floor and ceiling are all quite uneven"
+  },
+  {
+   "key": "mume:1949811",
+   "name": "A Narrow Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:7705415",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "chilly water seeps through the roof"
+  },
+  {
+   "key": "mume:5558393",
+   "name": "A Dilapidated Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "large sections of the western wall brutally ripped away"
+  },
+  {
+   "key": "mume:7080834",
+   "name": "A Smelly Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "fill the entire tunnel"
+  },
+  {
+   "key": "mume:7548357",
+   "name": "A Little, Rocky Stairway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:4551738",
+   "name": "A Small Walkway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "perches high on a rock wall"
+  },
+  {
+   "key": "mume:6003529",
+   "name": "A Very Smelly Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:16065325",
+   "name": "A Gutted Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a gaping maw carved in the very ground"
+  },
+  {
+   "key": "mume:9498860",
+   "name": "A Small Walkway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a broad fissure in the wall of the cavern"
+  },
+  {
+   "key": "mume:16125923",
+   "name": "A Gutted Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "filter down from the ceiling"
+  },
+  {
+   "key": "mume:5797446",
+   "name": "A Gutted Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "burrow indiscriminately through the thick dirt itself"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15789206",
+   "exit": "north",
+   "to": "mume:15962754",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the passageway makes a precipitous descent"
+  },
+  {
+   "from": "mume:7548357",
+   "exit": "west",
+   "to": "mume:7080834",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a little stairway which curves downward"
+  },
+  {
+   "from": "mume:4551738",
+   "exit": "west",
+   "to": "mume:9498860",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "climbing steadily as it does so"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "the passageway makes a precipitous descent",
+   "a little stairway which curves downward",
+   "climbing steadily as it does so",
+   "it curves gently upward"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15962754",
+   "exit": "north",
+   "to": "In a Dark and Gloomy Forest",
+   "what": "a cave mouth hidden behind a few small bushes"
+  },
+  {
+   "room": "mume:16065325",
+   "exit": "up",
+   "to": "In a Dark and Twisted Copse",
+   "what": "a hidden door of roots up into the copse"
+  }
+ ],
+ "doubts": [
+  "The depth of the Long, Dark Tunnel's 'precipitous descent' and of the rough stairway down to the Very Smelly Cavern is not given; both are written as a storey.",
+  "The Small Walkway (4551738) 'descends through a small fissure' north to the Smelly Tunnel without saying how far; I kept them on one level, so check whether the walkway should stand higher.",
+  "The Small Walkway (4551738) has a one-way south exit (NO_MATCH, no way back) into A Gutted Tunnel that neither text mentions, joining level -1 to level 0; a second look should check whether this exit is real and how it climbs.",
+  "Whether A Long, Dark Tunnel and A Smelly Tunnel are natural or dug by the trolls is not said; I wrote natural.",
+  "The Narrow Ledge, Dead End and Dilapidated Ledge are mapped TUNNEL but read as ledges inside a cavern above a crevice; draw them as ledges with open depth to the west, not as closed tunnels.",
+  "The crevice beside the Narrow Ledge and the 'seemingly bottomless chasm' below the walkways have no room of their own; the drawing should leave a void beside these rooms."
+ ]
+}

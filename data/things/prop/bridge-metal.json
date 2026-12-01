@@ -1,0 +1,62 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Metal bridge. Iron and silver: the dwarves' little Iron Bridge over the Lhun (238), the Gleaming Bridge's slender silvery arc with balconies and benches (1817), and the Gilded Suspension Bridge of silver-clad iron slats hung from silver chains (13361, 13367).",
+   "category": "prop",
+   "colours": [
+    "dark iron",
+    "pale silver"
+   ],
+   "condition": "sound",
+   "culture": "dwarves, Elves",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "13361": "Gilded Suspension Bridge: \"This delicate looking bridge is a work of art as well as function.\"",
+     "13367": "Gilded Suspension Bridge: \"Beautiful silver chains shine above the mist as they support the swaying bridge of metal slats across the fast flowing water.\"",
+     "13368": "Candescence Hall: \"Water flows through a channel just east of this wide platform.\"",
+     "1817": "On the Gleaming Bridge: \"The slender bridge of silvery metal arcs low over the rippling river below.\"",
+     "238": "Iron Bridge: \"This sturdy little bridge is cleverly built: obvious Dwarf-work.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind metal)",
+   "look": "Iron and silver: the dwarves' little Iron Bridge over the Lhun (238), the Gleaming Bridge's slender silvery arc with balconies and benches (1817), and the Gilded Suspension Bridge of silver-clad iron slats hung from silver chains (13361, 13367).",
+   "material": [
+    "iron",
+    "silver",
+    "silver-clad iron"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "This sturdy little bridge is cleverly built: obvious Dwarf-work.",
+   "shown": "5 rooms: Iron Bridge 238, On the Gleaming Bridge 1817, Gilded Suspension Bridge 13361, Gilded Suspension Bridge 13367, Candescence Hall 13368",
+   "size_m": [
+    16.0,
+    4.0,
+    1.2
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:iron; bridge:silver / gilded. Covers the words: partly. The decks are drawn; the Gleaming Bridge's balconies, benches and garlands and the suspension bridge's chains are not, and the platform room at the gilded bridge's end (13368) is read as rope."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-metal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

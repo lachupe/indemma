@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A sturdy dwarf guard sergeant in a neutral A-pose, full body, plain background. He has a braided brown beard and wears a dull iron helm, a mail shirt over a slate blue wool tunic, dark leather belt and boots. He holds an iron axe and a round wooden shield with an iron rim. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "axe",
+    "round shield"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dull iron",
+    "slate blue wool",
+    "dark leather",
+    "brown beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.37,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "sergeant of the dwarven guard",
+    "names": [
+     "A sergeant of the dwarven guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Footman_Blue.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A sergeant of the dwarven guard looks around alertly."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A sturdy dwarf guard sergeant in mail and an iron helm, with a braided beard. He holds an axe and a shield and keeps an alert stance. Use the pack Dwarf_Warrior with slate blue trims instead of today's human footman.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6526914f14e9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sergeant of the dwarven guard looks around alertly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a dwarf, but the human footman is drawn today; the pack dwarf warrior fits a guard sergeant."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sergeant-of-the-dwarven-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sergeant of the dwarven guard"
+ }
+}

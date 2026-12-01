@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat flask, upright, side view, plain background. Smooth teardrop-shaped body tapering into a slender neck, closed with a small silver-grey stopper. Plain pale grey-green glass, no decoration, elegant simple curves.",
+   "category": "container",
+   "colours": [
+    "pale grey-green",
+    "soft silver"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The material of the flask itself is not given; glass is a guess.",
+    "Whether a carried flask should show at the belt or stay in a pack is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Simple yet elegant in its shape, this flask is obviously of Noldorin make. Its contents cannot amount to more than a few mouthfuls: the draught beneath the silvery cork must be rare and precious, to be sipped on special occasions. The flask is almost full of miruvor.",
+    "flags": [
+     "2x mana, hp and mp regen for xx time"
+    ],
+    "identify": "potion",
+    "key": "flask of miruvor",
+    "keywords": [
+     "miruvor",
+     "flask"
+    ],
+    "names": [
+     "a flask of miruvor"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, flattened flask with a slender, graceful neck and smooth, unornamented curves. It is stoppered with a silvery cork. The flask is plain and well kept.",
+   "material": [
+    "glass",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "86c579163161",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Simple yet elegant in its shape, this flask is obviously of Noldorin make",
+   "shown": "at belt",
+   "size_m": [
+    0.15,
+    0.07,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text calls it simple yet elegant, of Noldorin make, with a silvery cork, which suits slender, plain elven work. It is small enough to hang at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flask-of-miruvor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flask of miruvor"
+ }
+}

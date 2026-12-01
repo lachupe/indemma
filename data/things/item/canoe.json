@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small open wooden canoe, six feet long, built of teak planks, pointed bow and stern, thin gunwales, one plain wooden crossbar in the middle, warm golden brown oiled wood, plain and sturdy, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "warm golden brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "A figure might show it carried overhead or on its back, but here it is left as not shown."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "two stone and seven pounds"
+    },
+    "description": "The canoe is light and sturdy, made of teakwood. It is six feet in length, and can easily be carried by a single person if need arises.",
+    "identify": "vessel",
+    "key": "canoe",
+    "keywords": [
+     "canoe"
+    ],
+    "names": [
+     "a canoe"
+    ],
+    "now": {},
+    "type": "Boat",
+    "weight": 1540
+   },
+   "kit": "",
+   "look": "A small, light open canoe six feet long, built of teak planks with a pointed bow and stern. It has thin gunwales and one plain crossbar thwart in the middle for carrying. It is plain and sturdy, with an oiled wood finish.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "23cfd2a7c3f4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of teakwood. It is six feet in length",
+   "shown": "not shown",
+   "size_m": [
+    1.83,
+    0.6,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length and teakwood build, and says one person can carry it. It is a vessel rather than a carried prop."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:canoe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "canoe"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "stated",
+   "brief": "Large powerful horse, side view, plain background. Dark slate-grey coat, charcoal mane and tail, simple brown leather bridle. Low-poly style.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "stamp",
+    "run"
+   ],
+   "colours": [
+    "dark slate grey",
+    "charcoal",
+    "brown leather"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.65,
+   "input": {
+    "key": "horse of the rohirrim",
+    "names": [
+     "A horse of the Rohirrim"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A great dark-grey horse stamps restively."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Ettenmoors",
+     "the Old Forest"
+    ]
+   },
+   "look": "A great dark-grey horse, tall and strong, with a dark mane and tail, restless and stamping. Use the Quaternius horse recoloured dark grey and scaled up slightly, with plain leather tack if any.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "471a3a941a18",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great dark-grey horse stamps restively.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says a great dark-grey horse, and the pack horse fits once it is recoloured and enlarged."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:horse-of-the-rohirrim",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1429040,
+   "file": "Rohirrim_Steed_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Rohirrim_Steed_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/horse-of-the-rohirrim",
+   "md5": "fa0aba1c5f77047880397cbb41dc639c",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/horse-of-the-rohirrim-model",
+   "sha256": "2f495d8d2a4411c7f4a7bd137a14e7ddde97fa0fc15d81bf5541ead01d089014",
+   "when": "2026-10-27"
+  },
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/horse-of-the-rohirrim-model-2",
+   "sha256": "133408e4c356af8478ed2f675f2c3b424e9673e2a5bf480c4c6a4f2dcbdb0d38",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "horse of the rohirrim"
+ }
+}

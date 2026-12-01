@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "drier-cavern-1222514",
+ "space": "space:drier-cavern",
+ "bundle_hash": "5206ef4e5254",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short run of dark river-side caverns under the forest of Lorien, entered down from a cluster of rocks into a dry, root-hung cavern. Eastward the floor turns to cold mud, a hidden slick wall leads to a rotting leaf-filled hollow under a fallen branch with its own hidden way up, and northward the cavern slopes down into deepening water and ends in a flooded pool under the river.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11912782",
+   "name": "Drier Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang down from the earth ceiling above"
+  },
+  {
+   "key": "mume:11380637",
+   "name": "Muddy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this underground area lies directly alongside"
+  },
+  {
+   "key": "mume:8055257",
+   "name": "Watery Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "covering the floor in this part of the cavern"
+  },
+  {
+   "key": "mume:1494067",
+   "name": "In a Foetid Pile",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Under a fallen branch is a deep depression"
+  },
+  {
+   "key": "fp:704396655cc2",
+   "name": "Underwater Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The river must be right over"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "To the north the cavern continues, sloping downwards.",
+   "continues its descent to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11912782",
+   "exit": "up",
+   "to": "Cluster of Rocks",
+   "what": "a door up among jagged rocks in the forest floor"
+  },
+  {
+   "room": "mume:1494067",
+   "exit": "up",
+   "to": "Downed Branch in the Forest",
+   "what": "a hidden way up through rotten leaves under a fallen branch"
+  }
+ ],
+ "doubts": [
+  "In a Foetid Pile is NO_SUNDEATH and LIT yet described as a deep depression under a fallen branch in the forest: check whether it is drawn as a pit covered by the branch and leaves or as a closed hollow under earth.",
+  "The text has the cavern slope downwards from Muddy Cavern through Watery Cavern to the Underwater Pool, but gives no depth: all are kept on one level; a second look should decide whether the pool lies a storey lower.",
+  "The small alcove west of Muddy Cavern whose floor is elevated slightly is presumably Drier Cavern, a step up; the text does not say so outright.",
+  "The Underwater Pool has no sun or light flag; it is read as under rock from its text (river right over your head, dripping ceiling), not from a flag."
+ ]
+}

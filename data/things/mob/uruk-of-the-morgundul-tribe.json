@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "Tall muscular orc warrior with dark grey-brown hide, heavy jaw, small dark eyes, black iron helm, coat of crude black iron plates over dark brown leather, broad belt, heavy boots, holding a broad curved sword, upright stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "heavy",
+   "carries": [
+    "broad curved sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "command_gesture"
+   ],
+   "colours": [
+    "swart grey-brown",
+    "black iron",
+    "dark leather brown",
+    "dull rust red"
+   ],
+   "culture": "uruk",
+   "doubts": [
+    "The Morgundul serve Dol Guldur, not Isengard, so a White Hand badge on the model, if it has one, should be painted out."
+   ],
+   "fit": "keep",
+   "height_m": 1.95,
+   "input": {
+    "key": "uruk of the morgundul tribe",
+    "names": [
+     "An uruk of the Morgundul tribe"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "name",
+     "model": "meshy/Uruk_Massive_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An uruk of the Morgundul tribe is here commanding his soldiers."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Southern Mirkwood",
+     "the Central Anduin Vale",
+     "the Redhorn Pass"
+    ]
+   },
+   "look": "A tall, straight-limbed uruk with swart, thick hide, a heavy jaw and small dark eyes under a black iron helm. He wears a coat of crude black iron plates over dark leather, with a broad belt and heavy boots, and holds a broad curved blade. He stands upright and forward-leaning, like a leader barking orders at lesser orcs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "12e6b94aa612",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "commanding his soldiers",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name match to the massive uruk model fits a commander of a tribe of great orcs met around Dol Guldur. 'commanding his soldiers' asks for a big, upright leader, and that model already gives one."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:uruk-of-the-morgundul-tribe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "uruk of the morgundul tribe"
+ }
+}

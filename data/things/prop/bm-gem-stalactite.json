@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bm-gem-stalactite",
+ "jobs": [
+  {
+   "at": "2026-11-30",
+   "credits": 15,
+   "job": "bm-prop-gem-stalactite",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a22baa-aa68-73ce-8c20-323ff5aad961",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Blue Mountains session, on off-screen Blender stills on arch (storage/bm-halls/models-1130/review-*.jpg)",
+   "bytes": 3426388,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bm-halls/Dwarven_Gem_Stalactite.glb",
+    "pack": "meshy-bm-halls-2026-11-30"
+   },
+   "job": "bm-prop-gem-stalactite",
+   "md5": "9960232c042dc544250c415570fbb04e",
+   "verdict": "accepted",
+   "when": "2026-11-30",
+   "why": "looks right against its picture; no defect that shows at game size"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "by": "the user in ChatGPT",
+   "id": "dwarven/props/bm-gem-stalactite",
+   "sha256": "c3a7e38a7b86337a0b4a3bb64039d7e91952e53d919df283ec90f8d258390218",
+   "when": "2026-11-30"
+  }
+ ],
+ "prompts": [
+  {
+   "by": "the Blue Mountains session (picture batch, FEAT.285)",
+   "from": "indemma-knowledge generations/image-batches/2026-11-30-bm-halls-2-chatgpt.md",
+   "on": "2026-11-30",
+   "picture": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. Style of the Dwarves of Durin's folk: Khazad-dum as built and the Blue Mountains: massive, heavy and exact, cut from the living rock. Materials: smooth grey granite with lighter bands, dark iron, a little dull bronze. Colours: mid-grey granite, dark iron, dull bronze, muted and matte. Ornament: thick square and octagonal forms, deep straight cuts, bevelled edges, stepped mouldings, angular knots in one band only, runes as short angular notches, not letters. Nothing slender, nothing curved but round arches; no bright gold, no plants, no moss. Old and well kept: softened edges, faded colours, cared for, nothing broken. The object: stalactite tipped with a large gem. About 1 m wide, 2.4 m high and 1 m deep. Its gems are matte stones of flat muted colour, set flush and chunky. A thick grey rock stalactite, about 2.4 m long, hanging point down from a flat rough top that meets the ceiling, its tip set with a large cut pale blue gem; drawn upside down as it hangs, thick and solid, no thin drips. Only this one object in the picture.",
+   "why": "the user, 2026-11-30: keep each asset's prompt and description with it, to search later"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

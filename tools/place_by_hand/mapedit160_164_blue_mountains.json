@@ -1,0 +1,59 @@
+{
+ "name": "mapedit160-164-blue-mountains",
+ "who": "the user, 2026-10-28 (MAPEDIT.160, 163, 164, one batch, \"my read\": the worker read every room's words)",
+ "queries": [],
+ "rooms": [],
+ "spaces": {
+  "space:ippo-s-home": {
+   "display": "instance",
+   "family": "legend",
+   "name": "Ippo's Barrack",
+   "rooms": [
+    "map:97413"
+   ],
+   "front": "map:84 north",
+   "portals": {
+    "map:84 north": {
+     "look": "door"
+    }
+   },
+   "evidence": "MAPEDIT.163 (the user, 2026-10-28, at Ippo's Barrack 97413: \"i bet this is a legendhome\"): the one room, entered from A Big Pond (84) by its north door and with no other way, drawn only as a door at the pond, taking no cell; why a legend home: a named man's place (Ippo's, already in special_places legend_homes through the possessive name), a dead-end cave entrance behind a door at the pond's stream, kept by \"a humble man ... ready to help you with your things\" (the keeper line of a player's house), with a rack of \"a great many various type of weapons and armour\" that is a private armoury, not a shop (no shop flag). The words support it. Its arrow census A037 shift (the room moved one cell north with the pond) is taken out of arrows.json with MAPEDIT.164 (no cell is drawn any more). Undo: drop this entry from tools/place_by_hand/mapedit160_164_blue_mountains.json and from the layer"
+  },
+  "space:a-space-in-the-wild-2": {
+   "display": "instance",
+   "family": "space",
+   "number": 1281,
+   "parent": "space:the-dwarven-halls-of-the-blue-mountains",
+   "frame": {
+    "base": [
+     29,
+     -49,
+     0
+    ]
+   },
+   "front": "map:84 south",
+   "rooms": [
+    "map:17653",
+    "map:17654",
+    "map:17656",
+    "map:97414",
+    "map:97415",
+    "map:97416",
+    "map:119414",
+    "map:119415",
+    "map:119416"
+   ],
+   "evidence": "MAPEDIT.164 (the user, 2026-10-28, at A Big Pond 84: \"this should be part of the city instance\"): the nine rooms behind the pond (A Stone Hallway 17653, A Stone Altar, Crude Hallway, Small Bedchamber, Smithy, Small Cramped Library, Combat Training Room, Cramped Bedroom, The Cloister: a dwarven temple-home carved into the mountain, \"carved right into the side of the mountain\") stay one instance, now nested in the Dwarven Halls (the city's one nested space), its door on the pond's south side, since the pond joined the halls (tools/place_by_hand/mapedit161_halls_passage.json); this restates the arrow census A079 instance (arrow:A079 removed from arrows.json: its two arrows 84 south->17653 and back are now a door of the nested instance, not a cut between world pieces; the pond no longer stands in the world, so A037's shift is gone too). Undo: drop this entry's parent (or drop it and put arrow:A079 and A037 back into tools/place_by_hand/arrows.json from git, taking the pond out of the halls' rooms)"
+  }
+ },
+ "watch": [
+  84,
+  97413,
+  17652,
+  17653,
+  102655,
+  102658,
+  102654,
+  86
+ ]
+}

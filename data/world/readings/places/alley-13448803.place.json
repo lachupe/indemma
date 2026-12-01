@@ -1,0 +1,24 @@
+{
+ "_about": "A VARIANT layout of the place alley-13448803 (the ruined village and its lime-kiln; it has no Pandora area: tools/place_reading.py place makes one up from the found layer), from its place reading (pr-1): laid over that `place` with tools/place_reading.py place --place=alley-13448803 --hand=THIS. The two `runs` are `derive`'s rows. A HAND (the session Place readings, 2026-10-07) added one thing, without which the placer refuses the second row: its `rooms`, the Rocky Hillock and the Top of Kiln, because the kiln is a loop (base, hillock, top, inside, base) and no way cuts it in two. The two are the rooms the reading puts on one level (2) above the base; the inside of the kiln stays under its top. And two of the placer's own settings, as the shipped area creaking-stream has them: `cells` whole with `stretch` any, because Pandora draws six of the village's rooms nearer than a cell and the placer would cut them under a cell (13 rooms off the whole cells); with them no room is cut and none is made longer.",
+ "cells": "whole",
+ "stretch": "any",
+ "runs": [
+  {
+   "from": "mume:2305873",
+   "exit": "u",
+   "to": "mume:1218443",
+   "bearing": "n",
+   "why": "stated: heading in a northerly direction"
+  },
+  {
+   "from": "mume:13398043",
+   "exit": "u",
+   "to": "mume:2302529",
+   "why": "stated: A path leads up around the side",
+   "rooms": [
+    "mume:2302529",
+    "mume:13125385"
+   ]
+  }
+ ]
+}

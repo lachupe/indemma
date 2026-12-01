@@ -1,0 +1,68 @@
+{
+	"_comment": "The prominent statues' own models (the user, 2026-10-08: \"Do all memorials! This is worth it!\"; \"do all special statues, but please, research for every of them\"). Each was researched first: docs/statues/prominent-statues.md has the game's text, Tolkien's with its sources, what is a choice, and the prompt. A picture (Meshy nano-banana-2, 6 credits), image-to-3D with Meshy's latest (30), stood and fitted with tools/blender/memorial_fit.py, installed by install.py. Wired by hand: looks of the `statue` and `fountain` kinds in data/props/rules.json and hand entries in data/overlays/readings.json.",
+	"kit": "memorials",
+	"culture": "each its own: see docs/statues/prominent-statues.md",
+	"dest": "assets/props/meshy-memorials",
+	"piece_prefix": "memorial_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-memorials-2026-10-08",
+		"name": "Meshy AI: the prominent statues (the tomb's colossus and its pair of wardens, Durin the Deathless, Ulmo in copper, Moria's black bearer)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from Indemma's prompts, the models by Meshy image-to-3D (latest)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-08",
+		"notes": [
+			"222 credits (186, and 36 for Ulmo remade: a picture at 6, a model at 30): five pictures at 6, one edit at 6 (Ulmo's crown: the first came battlemented like a chess rook), five image-to-3D at 30 (latest); jobs storage/meshy/memorials/<name>, pictures things/statues/<name> in the library. Nothing rejected.",
+			"tomb-colossus: \"The object: A colossal statue of a dwarf warden carved from one mass of polished black stone, standing with its legs planted very wide apart like a gateway: between the two legs a tall, wide, completely open passage, empty, that a man could walk through, the legs like two massive square pillars. Stout and broad, short-armed, in full plate armour, a round helm whose open mask shows a grim bearded face, a long squared beard over the breastplate. Both hands hold a great square-headed hammer upright against the breast, its head up under the chin, its haft down to the belt, nothing below the belt between the legs. Each foot on its own low block. Smooth black stone with a dull polish, a few grey chips, no gold, no inscription. One solid chunky mass above the legs.\" Then memorial_fit.py --wide 1.15 --open 0.0846,0.134,0.236: broader, and the legs leant outwards so the way between them is 2.9 m at 11 m high.",
+			"tomb-hammer-warden: \"The object: A tall statue of a dwarf warden carved from polished black stone, on a square block: stout and broad, in full plate armour, a round helm whose open mask shows a grim bearded face, a long squared beard. He stands upright facing the viewer and holds a great long-hafted square-headed hammer in both hands, raised diagonally up and out to HIS LEFT side, the thick haft slanting at 45 degrees, the hammer's head high above and beside his head, as one half of a pair of crossed hammers over a doorway. The haft as thick as his arm, nothing thin. Smooth black stone with a dull polish, a few grey chips, no gold, no inscription.\" Then memorial_fit.py --pair --way 0.35: the model beside its mirror image, the hammers crossing over the way.",
+			"durin-deathless: \"The object: A statue of Durin the Deathless, first king of the dwarves, 2 m high in all, carved from one block of grey granite: an old, stout, broad dwarf king standing upright and still, a very long beard in three thick braids down to his knees, on his bare head a heavy plain crown, a ring set with seven stars, each star a small raised eight-pointed boss, a long plain robe over mail with a broad belt. Both hands rest one over the other on the end of the thick haft of a smith's hammer that stands head down on a small anvil before his feet. A low square plinth with a row of seven small stars cut in its front. Simple and blocky, the face stern and worn, corners chipped. Arms close to the body, one solid chunky mass, nothing thin. No inscription, no letters.\"",
+			"ulmo-copper: \"The object: A statue of Ulmo, lord of the waters, made of weathered copper, red-brown with green verdigris in every hollow: a tall, mighty, long-bearded lord rising from the knees out of one great curling wave that is the statue's foot. On his head a tall plain crown; long hair and beard falling in thick wavy locks like foam; a close-fitting coat of large overlapping fish scales to the hips, a pleated kirtle below it running into the wave. His right hand holds a great spiral sea-shell horn against his breast, his left hand is held out low, palm down, over the water. At the front foot of the wave one large clear pale crystal, faceted, the size of his head. No trident, no spear, no fish tail. Everything of the same copper but the crystal. Arms close to the body, one solid chunky mass, the wave thick, nothing thin. No inscription.\" Edited (ulmo-copper-crown): the battlemented crown to a tall plain one, more verdigris.",
+			"moria-bearer: \"The object: A huge statue of a giant dwarf carved from one mass of black obsidian-like stone with a dull sheen, standing firmly with its thick legs a little apart, both mighty arms raised straight up beside its head, the flat palms pressed under a thick square slab of the same black stone that it carries on hands and bowed head like a piece of ceiling. Enormously stout and broad, short-legged, a plain belted tunic, heavy boots. THE FACE IS DESTROYED: where the face was there is only a rough pale-grey crater of hacked and chipped stone, no eyes, no nose, no mouth; below it the long squared beard is still whole. Crude pale scratches on the shins. Around the feet a low heap of broken black stone chips. One solid chunky mass, the arms as thick as the legs, nothing thin. No plinth, no inscription.\" Then memorial_fit.py --open 0.035,0.09,0.2: the legs set apart, 1.6 m between them at 9.1 m high, since the hall's north way runs under it.",
+			"ulmo-standing (the remake; the user: \"Remake Ulmo, pull a few images from online?\"; the first, ulmo-copper, read as a seated brown elder): \"The object: a statue of a sea-king, cast in old copper that has turned almost wholly to pale blue-green verdigris, bright turquoise-green on every raised surface, dark brown copper only deep in the hollows and creases. A towering, broad-shouldered, STANDING lord, upright and straight, rising from the knees out of a low ring of curling waves that is the statue's foot, water sheeting down off him in thick smooth folds. On his head a very tall pointed crown of plain tapering plates like a closed lily of shells. Very long hair and a huge beard falling to his belt in thick heavy ropes like foam and sea-weed. A close coat of big overlapping fish scales from the shoulders to the knees, a broad belt, a pleated kirtle showing under it at the knees. His right arm is raised and holds a great spiral conch-shell horn to his lips, the horn pale shell-white; his left hand rests on his belt. No trident, no spear, no fish tail, no wings, no seat, not sitting. Everything but the horn the same green copper. Limbs thick and close to the body, one solid chunky mass, nothing thin. Seen from the front three-quarter, the whole statue from the waves to the crown's tip. No inscription.\""
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tomb_Colossus",
+			"piece": "tomb_colossus",
+			"what": "colossal statue of a dwarf warden of black stone, in full armour and an open-masked helm, a hammer upright at the breast, its legs wide apart as a gateway (119186)",
+			"source_file": {"path": "memorials/fitted/tomb-colossus.glb", "name": "tomb-colossus.glb", "md5": "b70d7c97840567135925bdc00bc7ba38", "time": "2026-10-08T14:41:39Z", "bytes": 2059596},
+			"tris": 6000
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Tomb_Wardens_Pair",
+			"piece": "tomb_wardens_pair",
+			"what": "two tall statues of dwarf wardens of black stone on blocks, their long hammers crossed over the way between them (119192): one model and its mirror image",
+			"source_file": {"path": "memorials/fitted/tomb-wardens-pair.glb", "name": "tomb-wardens-pair.glb", "md5": "fa30759993f82de03d58a6fc5a765954", "time": "2026-10-08T14:45:25Z", "bytes": 2543460},
+			"tris": 9000
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Durin_Deathless",
+			"piece": "durin",
+			"what": "statue of Durin the Deathless in grey granite: a crown of seven stars, a beard in three braids to the knees, hands on a smith's hammer set on an anvil, seven stars on the plinth (102656)",
+			"source_file": {"path": "memorials/fitted/durin-deathless.glb", "name": "durin-deathless.glb", "md5": "fd4c37d3bb7e6530ba3322b9211cb996", "time": "2026-10-08T14:45:16Z", "bytes": 2792632},
+			"tris": 4000
+		},
+		"4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Ulmo_Copper",
+			"piece": "ulmo",
+			"what": "copper statue of Ulmo gone to verdigris, standing in a ring of waves: a tall pointed crown, hair and beard in heavy ropes like foam and weed, a coat of fish scales to the knee over a kirtle, a pale shell horn raised to his lips (8006, in the fountain); the remake of 2026-10-08",
+			"source_file": {"path": "memorials/fitted/ulmo-standing.glb", "name": "ulmo-standing.glb", "md5": "245888ca24e230fcdb144e5b09f7ac93", "time": "2026-10-08T18:18:20Z", "bytes": 3991380},
+			"tris": 5000
+		},
+		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Moria_Bearer",
+			"piece": "moria_bearer",
+			"what": "huge statue of a giant dwarf of black stone holding a slab of the ceiling on raised arms, its face hacked away, rubble at its feet (42138)",
+			"source_file": {"path": "memorials/fitted/moria-bearer.glb", "name": "moria-bearer.glb", "md5": "43a0445adabce9d082b4e5ffd46a86e1", "time": "2026-10-08T14:46:34Z", "bytes": 1837724},
+			"tris": 6000
+		}
+	},
+	"assign": {}
+}

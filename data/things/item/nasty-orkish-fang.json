@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude one-handed sword with a thin single-edged blade curved like a large animal fang, rough hammered black iron with a dull grey sharpened edge, a plain crude handle wrapped in dark leather with a small white skull engraved on it, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dull grey edge",
+    "bone white"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.0,
+    "description": "It is a three foot long, thin, single edged, sharp blade, with the shape of a huge fang. A small white skull is engraved on its handle. It is a crude weapon with no aesthetics, as all orkish weapons are, but it looks quite effective.",
+    "identify": "metal piercing weapon",
+    "key": "nasty orkish fang",
+    "keywords": [
+     "fang",
+     "nasty",
+     "pweapon"
+    ],
+    "names": [
+     "a nasty orkish fang"
+    ],
+    "now": {},
+    "type": "Metal piercing weapon",
+    "weight": 72
+   },
+   "kit": "curved",
+   "look": "A three-foot, thin, single-edged blade curved like a huge fang, wide near the hilt and sweeping to a sharp point. It is hammered roughly from black iron. The crude handle has a small white skull engraved on it. It is ugly and unadorned but sharp.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "827f83c9ca31",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with the shape of a huge fang. A small white skull is engraved on its handle",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.09,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives a fang-shaped single-edged blade and a skull mark on the handle, which is orc work with its own shape. A curved kit would be too plain."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:nasty-orkish-fang",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "nasty orkish fang"
+ }
+}

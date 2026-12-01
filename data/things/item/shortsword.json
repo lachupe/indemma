@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short broad straight sword about 60 cm long, wide double-edged grey iron blade tapering to a sharp point, short straight iron crossguard, grip wrapped in dark brown leather, dull brass pommel shaped like a crescent moon with horns pointing outward. Plain, clean, no ornament. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "dull steel grey",
+    "dull brass",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven huntsman (elf)",
+     "harry the gatekeeper (man)",
+     "mean brigand (man)",
+     "stocky bounder (hobbit)",
+     "trim bounder (hobbit)",
+     "weaponsmith (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "This is a short broad-bladed weapon of average quality with a crescent-shaped pommel, which was made of brass. It is good for a quick fighting-style and fast thrusts.",
+    "identify": "metal piercing weapon",
+    "key": "shortsword",
+    "keywords": [
+     "shortsword",
+     "sword",
+     "pweapon"
+    ],
+    "names": [
+     "a shortsword"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 88
+   },
+   "kit": "sword",
+   "look": "A short, broad, double-edged blade with a sharp point for thrusting, set on a plain straight crossguard and a leather-wrapped grip. A brass pommel shaped like a crescent, horns turned outward, closes the hilt. It is common work of average quality and is clean and new.",
+   "material": [
+    "iron",
+    "brass",
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f3070eab5626",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "short broad-bladed weapon of average quality with a crescent-shaped pommel, which was made of brass",
+   "shown": "at belt",
+   "size_m": [
+    0.6,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "It is a common sidearm, but the text gives it a short broad blade and a brass crescent pommel that set it apart from the full-length stock sword."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shortsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shortsword"
+ }
+}

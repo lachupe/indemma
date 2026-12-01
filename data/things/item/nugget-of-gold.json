@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lumpy raw gold nugget, three-quarter view, plain background. Irregular pitted shape, dull yellow gold streaked and flecked with brownish-grey rock impurities. Matte, unrefined surface.",
+   "category": "other",
+   "colours": [
+    "dull gold",
+    "brownish grey",
+    "dark ochre"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Although heavy, and gold, this nugget contains many impurities. With some care and skill, however, it could be refined to pure gold.",
+    "key": "nugget of gold",
+    "keywords": [
+     "nugget",
+     "gold"
+    ],
+    "names": [
+     "a nugget of gold"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, heavy, lumpy nugget of raw gold. Its surface is pitted and streaked with dark impurities. It is dull rather than bright.",
+   "material": [
+    "gold",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "28f23aab2e94",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this nugget contains many impurities",
+   "shown": "not shown",
+   "size_m": [
+    0.03,
+    0.025,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text says it is raw gold with many impurities. Its weight of about 140 g makes it a lump a few centimetres across."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:nugget-of-gold",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "nugget of gold"
+ }
+}

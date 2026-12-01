@@ -1,0 +1,82 @@
+{
+ "prompt": "pr-1",
+ "place": "landing-in-the-forest-15728141",
+ "space": "space:landing-in-the-forest",
+ "bundle_hash": "024534339f38",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small wooden landing on the sloping north bank of the Celebrant in Lorien, where a swan-shaped ferry hangs on a rope across the river. A wooden ladder runs up the trunk of a tall tree by the water to a small flet in its branches, where the Galadhrim who keep the stables and the rope bridges live.",
+ "kind": "landing and flet",
+ "rooms": [
+  {
+   "key": "mume:16511885",
+   "name": "Landing in the Forest",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rests firmly on the sloping bank here"
+  },
+  {
+   "key": "mume:8826807",
+   "name": "Small Flet",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the elves have built a small wooden platform"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16511885",
+   "exit": "up",
+   "to": "mume:8826807",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a wooden ladder running up the trunk"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a tall tree stands, almost as a sentinel, with a wooden ladder",
+   "Within the branches of this great tree"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16511885",
+   "exit": "north",
+   "to": "In the Heart of Lorien",
+   "what": "into the forest of mellyrn up the bank"
+  },
+  {
+   "room": "mume:16511885",
+   "exit": "east",
+   "to": "Bank of Celebrant",
+   "what": "along the steep bank of the Celebrant"
+  },
+  {
+   "room": "mume:16511885",
+   "exit": "south",
+   "to": "Celebrant",
+   "what": "the landing's edge into the river, where the ferry crosses"
+  },
+  {
+   "room": "mume:16511885",
+   "exit": "west",
+   "to": "Forest Road",
+   "what": "onto the paved forest road at the top of the bank"
+  }
+ ],
+ "doubts": [
+  "How high the flet stands in 'this great tree' is not said; a storey is written, and a mallorn's flet may be far higher.",
+  "The flet is a perch in a tree under the sky (no sun flag on either room): outdoor_slope is the prompt's word for it; MMapper draws it two cells west of the landing, while the text puts it in a tree beside the water.",
+  "The landing is a wooden construction on a sloping bank reaching into the current: the room is built where it stands on the water and natural bank round it."
+ ]
+}

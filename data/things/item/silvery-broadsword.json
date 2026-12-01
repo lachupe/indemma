@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A broad straight sword about 95 cm long, wide double-edged pale silver-grey steel blade with a central groove, plain straight steel crossguard, dark brown leather grip, round steel pommel, clean fine make, no ornament. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "pale silver-grey",
+    "dark brown",
+    "steel grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "There is no examine text, so its culture (elven, given its bane of orcs) is a guess."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "damage": 8.3,
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Bless",
+     "Anti-evil",
+     "Nosell",
+     "Eff vs orc/spirit/spell"
+    ],
+    "key": "silvery broadsword",
+    "keywords": [],
+    "names": [
+     "the silvery broadsword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 129
+   },
+   "kit": "sword",
+   "look": "A broad, straight, double-edged sword with a pale silvery steel blade and a fuller down the middle. It has a plain straight crossguard, a leather grip and a round pommel. It is well kept and of fine make.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fab52e71757e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the silvery broadsword",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.18,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "There is no description, so the name gives only a silvery broad blade, and the stock sword kit in pale steel shows that well enough. Its glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silvery-broadsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silvery broadsword"
+ }
+}

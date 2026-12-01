@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "natural-entryway-7000313",
+ "space": "space:natural-entryway",
+ "bundle_hash": "fa60bc7fead4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A bear's den under the hills of Hollin: a dark cave mouth, closed by a door, opens east off the Small Hills and slopes down beneath the hill into a large foul cavern strewn with bones and dung, where a cavebear and bats live.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11317116",
+   "name": "Natural Entryway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Darkness prevails in this cave"
+  },
+  {
+   "key": "mume:14033774",
+   "name": "Subterranean Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this large cave, beneath the peaceful"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14033774",
+   "exit": "up",
+   "to": "mume:11317116",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The downward sloping passage opens"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "The cave slopes downward, going further",
+   "The downward sloping passage opens",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11317116",
+   "exit": "west",
+   "to": "Small Hills",
+   "what": "a cave mouth in the hillside, with a door"
+  }
+ ],
+ "doubts": [
+  "Neither room says on which side the lower cavern lies; west for the entryway (the cavern further east, under the hill) comes only from MMapper's sheet, so check it against the walk in from the west.",
+  "How far the passage drops is not given ('slopes downward'); storey is a guess and the drawing may want it deeper.",
+  "The way out west carries a DOOR flag but neither text mentions a door or anything made at the cave mouth; check what the door is (a boulder, brush) so the mouth is not drawn as built."
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender tall elf shepherd, standing in a neutral A-pose, full body. Smooth ageless face, pointed ears, long dark hair tied back. Plain undyed wool tunic belted with leather, moss-green hooded cloak, grey breeches, soft brown leather boots. A long wooden shepherd's crook in one hand. Low-poly game model, plain background.",
+   "build": "lean",
+   "carries": [
+    "shepherd's crook"
+   ],
+   "clips": [
+    "lean_on_staff",
+    "attack_staff"
+   ],
+   "colours": [
+    "undyed wool",
+    "moss green",
+    "soft leather brown",
+    "pale grey"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "line:an elven shepherd of indeterminate age assesses you with an inquisitive look",
+    "names": [],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven shepherd of indeterminate age assesses you with an inquisitive look."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Keep the Ice Elf body but drop its icy pale-blue colours. He is a slender herdsman of the Havens with a smooth face whose age cannot be told, long hair tied back and keen curious eyes. He wears a plain undyed wool tunic, a moss-green hooded cloak and soft leather boots, and leans on a wooden shepherd's crook.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b7cc1ff9f09b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elven shepherd of indeterminate age",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is an elf shepherd whose age cannot be told. The elf body is right, but the Ice Elf colours do not suit a herdsman in the pastures by the Havens, so he needs plain wool and a crook."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-elven-shepherd-of-indeterminate-age-assesses-you-with-an-inquisitive-look",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an elven shepherd of indeterminate age assesses you with an inquisitive look"
+ }
+}

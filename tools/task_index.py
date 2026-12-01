@@ -1,0 +1,557 @@
+#!/usr/bin/env python3
+"""List canonical Markdown tasks or rebuild their generated indexes.
+
+    python3 tools/task_index.py list                       # compact: P0 and open P1, counts of the rest
+    python3 tools/task_index.py list --kind=mapedit --priority=P1   # filtered: every match, tab separated
+    python3 tools/task_index.py list --title=word          # records whose title holds the word (any case); combines with the rest
+    python3 tools/task_index.py find TEXT                  # id, former ids, title and body: id, status, path
+    python3 tools/task_index.py show MAPEDIT.28
+    python3 tools/task_index.py new --kind=mapedit --title="Place and requested change"   # reserves the ID through origin
+    python3 tools/task_index.py new --kind=fix --title="..." --provisional                 # offline: FIX.p-<slug>
+    python3 tools/task_index.py assign FIX.p-slug          # a provisional ID becomes the next reserved number
+    python3 tools/task_index.py set FIX.12 needs-verification   # status; clears the owner of a finished record
+    python3 tools/task_index.py stage FIX.12 gate --branch=fix/x@abc1234 --note="waits for a slot"   # pipeline stage
+    python3 tools/task_index.py stage FIX.1 FIX.2 shots    # several IDs at once; `stage ID none` clears it
+    python3 tools/task_index.py rebuild
+    python3 tools/task_index.py check [--strict] [--landing]
+
+The records are the only committed source. TODO.md is the one committed derivative: `rebuild` writes it, and
+`land.sh` rebuilds it after a merge. The category READMEs are written too but git-ignored. The next number of a
+kind is reserved by pushing the tag-like ref refs/tickets/<ID> to origin (atomic: it fails when the ref exists).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import os
+import re
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BACKLOG = ROOT / "docs/tasks/backlog"
+FINAL = {"done", "superseded"}
+TODO_LINES = 80  # the generated TODO.md's length at most (tests/test_task_index.py)
+# The ticket pipeline, in order (independent of status; a done or superseded record shows none). Optional record fields:
+# `stage`, `branch` (name@sha) and `stage_note` (one line: why or what it waits on). docs/tasks/pipeline.md is the view.
+STAGES = {
+    "fixing": "a worker is on it",
+    "gate": "branch pushed, waiting for or in the quick gate",
+    "package": "gated, waiting for the next landing package",
+    "baking": "in a running package",
+    "shots": "landed, waiting for off-screen screenshot verification",
+    "live": "waiting for verification in the live game",
+    "user": "waiting for the user's own check",
+}
+STAGE_FIELDS = ("stage", "branch", "stage_note")
+STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blocked", "parked", *FINAL}
+
+
+def load(root: Path = ROOT) -> list[dict]:
+    records = []
+    seen = set()
+    for path in sorted((root / "docs/tasks/backlog").glob("*/*.md")):
+        text = path.read_text()
+        if not text.startswith("---\n"):
+            continue
+        front = text.split("---", 2)[1]
+        row = {k: json.loads(v) for k, v in (line.split(":", 1) for line in front.strip().splitlines())}
+        row.setdefault("legacy_id", row["id"])  # new records name former IDs in `renamed_from` instead
+        row["path"] = path.relative_to(root).as_posix()
+        row["title"] = re.search(r"^# (.+)$", text, re.M)[1]
+        if row["id"] in seen:
+            raise ValueError(f"duplicate task ID: {row['id']}")
+        if row["kind"] not in PREFIXES or row["status"] not in STATUSES:
+            raise ValueError(f"invalid task metadata: {path}")
+        if row["priority"] not in {"P0", "P1", "P2", "P3"}:
+            raise ValueError(f"invalid priority: {path}")
+        seen.add(row["id"])
+        records.append(row)
+    def natural(value):
+        return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", value)]
+    return sorted(records, key=lambda r: (r["priority"], natural(r["id"])))
+
+
+PREFIXES = {"mapedit": ("MAPEDIT", "mapedits"), "fix": ("FIX", "fixes"), "feature": ("FEAT", "features"),
+            "perf": ("PERF", "perf")}  # PERF: performance work, judged by the load test tour (PERF.1)
+
+
+def remote_numbers(prefix: str, root: Path = ROOT, ref: str = "origin/main", fetch: bool = False) -> list[int]:
+    """The numbers of `prefix.N` records on `ref` (as last fetched, or after a best-effort `git fetch`); [] without git."""
+    try:
+        if fetch:
+            subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=root, capture_output=True, timeout=30)
+        out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "docs/tasks/backlog"], cwd=root,
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if out.returncode != 0:
+        return []
+    return [int(m[1]) for name in out.stdout.splitlines()
+            if (m := re.fullmatch(rf"{prefix}\.(\d+)\.md", name.rsplit("/", 1)[-1]))]
+
+
+def next_number(prefix: str, rows: list[dict], root: Path = ROOT, remote: bool = True, fetch: bool = False,
+                reserved: list[int] = ()) -> int:
+    """The next free number: above every local record, `reserved` ones and, with `remote`, every record on origin/main."""
+    numbers = [int(m[1]) for r in rows if (m := re.fullmatch(rf"{prefix}\.(\d+)", r["id"]))] + list(reserved)
+    if remote:
+        numbers += remote_numbers(prefix, root, fetch=fetch)
+    return max(numbers, default=0) + 1
+
+
+# --- Reserving IDs through origin -------------------------------------------------------------------------------
+
+TICKET_REFS = "refs/tickets"
+
+
+class Offline(Exception):
+    """origin cannot be reached (or there is none): no number can be reserved."""
+
+
+def git_out(root: Path, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60,
+                          env={**os.environ, **(env or {})})
+
+
+def reserved_numbers(prefix: str, root: Path = ROOT, remote: str = "origin") -> list[int]:
+    """The numbers of `prefix.N` already reserved as refs/tickets/<prefix>.<N> on `remote`; Offline if it is unreachable."""
+    try:
+        out = git_out(root, "ls-remote", remote, f"{TICKET_REFS}/{prefix}.*")
+    except (OSError, subprocess.SubprocessError) as error:
+        raise Offline(str(error)) from error
+    if out.returncode != 0:
+        raise Offline(out.stderr.strip() or "git ls-remote failed")
+    return [int(m[1]) for line in out.stdout.splitlines()
+            if (m := re.fullmatch(rf"\S+\s+{TICKET_REFS}/{prefix}\.(\d+)", line.strip()))]
+
+
+def reserve(prefix: str, rows: list[dict], root: Path = ROOT, remote: str = "origin", candidate=None) -> int:
+    """Reserve the next number of `prefix` on `remote` and return it. One push of a fresh commit to the new ref
+    refs/tickets/<prefix>.<N>: git refuses it when that ref exists (the commit is never an ancestor of another
+    reservation's), so two clones never get the same N; the loser tries N+1. The commit is a child of origin/main
+    with its tree, so the push sends one commit object. Raises Offline when `remote` cannot be reached."""
+    try:
+        subprocess.run(["git", "fetch", "-q", remote, "main"], cwd=root, capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for attempt in range(50):
+        reserved = reserved_numbers(prefix, root, remote)
+        # `candidate(reserved)`: the caller's next free number (tools/adr_index.py reserve: ADR files and refs/tickets/ADR.N)
+        number = candidate(reserved) if candidate else next_number(prefix, rows, root, fetch=False, reserved=reserved)
+        ident = f"{prefix}.{number}"
+        parent = git_out(root, "rev-parse", "--verify", "-q", f"{remote}/main^{{commit}}")
+        parent = parent.stdout.strip() if parent.returncode == 0 else git_out(root, "rev-parse", "HEAD").stdout.strip()
+        if not parent:
+            raise Offline("no commit to hang the reservation on")
+        who = {"GIT_AUTHOR_NAME": "task_index", "GIT_AUTHOR_EMAIL": "task-index@localhost",
+               "GIT_COMMITTER_NAME": "task_index", "GIT_COMMITTER_EMAIL": "task-index@localhost"}
+        commit = git_out(root, "commit-tree", f"{parent}^{{tree}}", "-p", parent, "-m",
+                         f"reserve {ident} ({os.uname().nodename} pid {os.getpid()} {time.time_ns()})", env=who)
+        if commit.returncode != 0:
+            raise Offline(commit.stderr.strip())
+        ref = f"{TICKET_REFS}/{ident}"
+        # The empty lease: the ref must not exist (a push that merely fast-forwards an existing ref is refused too).
+        pushed = git_out(root, "push", "-q", f"--force-with-lease={ref}:", remote, f"{commit.stdout.strip()}:{ref}")
+        if pushed.returncode == 0:
+            return number
+        # Refused because the ref exists (someone was first), or origin went away: tell them apart.
+        if number in reserved_numbers(prefix, root, remote):
+            continue
+        raise Offline(pushed.stderr.strip() or "git push failed")
+    raise Offline(f"no free {prefix} number after 50 attempts")
+
+
+def provisional_id(prefix: str, title: str, rows: list[dict]) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40].strip("-") or "task"
+    ident, n = f"{prefix}.p-{slug}", 1
+    taken = {r["id"] for r in rows}
+    while ident in taken:
+        n += 1
+        ident = f"{prefix}.p-{slug}-{n}"
+    return ident
+
+
+def is_provisional(ident: str) -> bool:
+    return re.fullmatch(r"[A-Z]+\.p-.+", ident) is not None
+
+
+def matches(row: dict, args) -> bool:
+    """Whether a record passes the `list` filters (kind, status, priority, case-insensitive title substring)."""
+    if any(getattr(args, k) is not None and row[k] != getattr(args, k) for k in ("kind", "status", "priority")):
+        return False
+    return args.title is None or args.title.lower() in row["title"].lower()
+
+
+def link(row: dict, relative: str = "") -> str:
+    title = row["title"].replace("|", "/").replace("[", "(").replace("]", ")")
+    if title.startswith(row["legacy_id"]):
+        title = title[len(row["legacy_id"]):].strip(" .:")
+    return f"[{row['id']} — {title}]({relative}{row['path']})"
+
+
+def short_title(row: dict, limit: int = 100) -> str:
+    """The title without a repeated ID or leading dashes, cut to `limit` characters."""
+    title = row["title"].replace("|", "/").replace("[", "(").replace("]", ")")
+    for ident in (row["id"], row["legacy_id"]):
+        while title.startswith(ident):
+            title = title[len(ident):].strip(" .:—-")
+    title = title.strip(" —-")
+    return title if len(title) <= limit else title[:limit - 1].rstrip() + "…"
+
+
+def table(rows: list[dict], relative: str) -> str:
+    result = "| Task | Status | Priority |\n|---|---|---|\n"
+    for row in rows:
+        result += f"| {link(row, relative)} | {row['status']} | {row['priority']} |\n"
+    return result
+
+
+def todo_lines(rows: list[dict], relative: str = "") -> str:
+    """One bullet per task for the generated TODO.md: ID, cut title, status and priority."""
+    return "".join(f"- [{r['id']}]({relative}{r['path']}) {short_title(r)} ({r['status']}, {r['priority']})\n"
+                   for r in rows)
+
+
+def compact_list(rows: list[dict], limit: int = 30) -> str:
+    """Unfiltered `list`: active P0, then open P1 (up to `limit` lines), then counts of the rest."""
+    active = [r for r in rows if r["status"] not in FINAL]
+    shown = [r for r in active if r["priority"] == "P0"] + \
+            [r for r in active if r["priority"] == "P1" and r["status"] == "open"]
+    lines = [f"{r['id']}\t{r['priority']}\t{r['status']}\t{short_title(r, 70)}" for r in shown[:limit]]
+    if len(shown) > limit:
+        lines.append(f"... {len(shown) - limit} more P0/open P1; use --priority=P1 --status=open")
+    counts = collections.Counter((r["priority"], r["status"]) for r in active if r not in shown)
+    lines.append(f"{len(shown)} P0/open-P1 of {len(rows)} records; {len(active) - len(shown)} other active, "
+                 f"{len(rows) - len(active)} done/superseded.")
+    lines.append("Other active: " + ", ".join(f"{p} {s} {n}" for (p, s), n in sorted(counts.items())))
+    lines.append("Filter: --kind --priority --status --title; read one task with `show ID`.")
+    return "\n".join(lines)
+
+
+def pipeline_view(rows: list[dict]) -> str:
+    """docs/tasks/pipeline.md: counts, then one section per stage in pipeline order, one line per ticket."""
+    staged = [r for r in rows if r["status"] not in FINAL and r.get("stage") in STAGES]
+    text = "# Ticket pipeline\n\n<!-- Generated by tools/task_index.py from the records' `stage` fields; run `task_index.py stage`, then rebuild. -->\n\n"
+    text += "Counts: " + ", ".join(f"{name} {sum(1 for r in staged if r['stage'] == name)}" for name in STAGES) + \
+            f" ({len(staged)} in flight).\n\n"
+    for name, meaning in STAGES.items():
+        members = [r for r in staged if r["stage"] == name]
+        text += f"## {name} ({len(members)}) — {meaning}\n\n"
+        for r in members:
+            note = " ".join(str(r.get("stage_note", "")).split())
+            text += f"- [{r['id']}](../../{r['path']}) {short_title(r, 70)} ({r['status']}, {r['priority']}) — " \
+                    f"{r.get('branch') or 'no branch'} — {note or 'no note'}\n"
+        text += "\n" if members else "none\n\n"
+    return text.rstrip() + "\n"
+
+
+def indexes(rows: list[dict]) -> dict[str, str]:
+    active = [r for r in rows if r["status"] not in FINAL]
+    counts = collections.Counter(r["status"] for r in rows)
+    category = {kind: directory for kind, (_prefix, directory) in PREFIXES.items()}
+    root = "# TODO — geometry editing and presentation readiness\n\n"
+    root += "<!-- Generated by tools/task_index.py from task metadata; edit the task and rebuild. -->\n\n"
+    root += "Priority (user, 2026-10-12): geometry editing, correcting named places, map presentation. Keep each request at a stable ID/path.\n\n"
+    root += "Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/tasks/backlog/fixes/README.md) · [features](docs/tasks/backlog/features/README.md) · [performance](docs/tasks/backlog/perf/README.md) · [decisions](docs/decisions/current-project-decisions.md) · [contracts](docs/contracts/README.md) · [workflow](docs/agent-workflow.md) · [pipeline](docs/tasks/pipeline.md) · [accounting](docs/tasks/backlog/README.md)\n\n"
+    root += "P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; P3 parked or later. Status: `open` remaining work; `needs-review` uncertain legacy request; `needs-verification` done or recheck pending; `needs-decision`; `blocked`; `parked`. Titles are cut here; `tools/task_index.py show ID` has the task.\n\n"
+    root += "## Verification and editor work first\n\n"
+    focus = [r for r in active if r["priority"] == "P0" or
+             (r["id"].startswith("1.") and r["priority"] == "P1")]
+    root += todo_lines(focus)
+    root += "\n## Map edits and presentation checks\n\n"
+    map_rows = [r for r in active if r["kind"] == "mapedit" and r["priority"] == "P1"]
+    # The file stays within TODO_LINES (tests/test_task_index.py): the map edits fill what the rest leaves.
+    room = TODO_LINES - root.count("\n") - 4  # the four lines after the list
+    if len(map_rows) > room:
+        root += todo_lines(map_rows[:room - 1])
+        root += f"- … {len(map_rows) - room + 1} more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)\n"
+    else:
+        root += todo_lines(map_rows)
+    root += "\nMore: `python3 tools/task_index.py list --priority=P1`.\n\n"
+    root += f"Accounting: {len(rows)} records; " + "; ".join(f"{k}={v}" for k, v in sorted(counts.items())) + ".\n"
+    return {"TODO.md": root.rstrip() + "\n", "docs/tasks/pipeline.md": pipeline_view(rows)}
+
+
+def local_indexes(rows: list[dict]) -> dict[str, str]:
+    """The category READMEs: git-ignored views, written by `rebuild` (TODO.md and the docs link to them)."""
+    result = {}
+    category = {kind: directory for kind, (_prefix, directory) in PREFIXES.items()}
+    for kind, directory in category.items():
+        selected = [r for r in rows if r["kind"] == kind]
+        text = f"# {directory.title()}\n\n<!-- Generated; edit task records, then run tools/task_index.py rebuild. -->\n\n"
+        text += "[Current priorities](../../../../TODO.md) · [decisions](../../../decisions/current-project-decisions.md) · [contracts](../../../contracts/README.md)\n\n"
+        for status_group, values in (("Active and awaiting acceptance", [r for r in selected if r["status"] not in FINAL]),
+                                     ("Done or superseded — retained evidence", [r for r in selected if r["status"] in FINAL])):
+            text += f"## {status_group}\n\n" + table(values, "../../../../") + "\n"
+        result[f"docs/tasks/backlog/{directory}/README.md"] = text
+    return {path: text.rstrip() + "\n" for path, text in result.items()}
+
+
+def write_indexes(rows: list[dict], root: Path = ROOT, todo: bool = True) -> None:
+    """Write the generated views: TODO.md (unless `todo` is off) and the ignored category READMEs."""
+    for path, text in {**(indexes(rows) if todo else {}), **local_indexes(rows)}.items():
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+
+def on_main(root: Path = ROOT) -> bool:
+    return git_out(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() == "main"
+
+
+# --- check -------------------------------------------------------------------------------------------------------
+
+DONE_LIKE = {"done", "superseded", "needs-verification"}
+
+
+def changed_records(root: Path, base: str = "origin/main") -> set[str] | None:
+    """Record paths this checkout changed against `base` (committed, modified or new); None without such a base."""
+    if git_out(root, "rev-parse", "--verify", "-q", base).returncode != 0:
+        return None
+    paths = set(git_out(root, "diff", "--name-only", base, "--", "docs/tasks/backlog").stdout.split())
+    paths |= set(git_out(root, "ls-files", "--others", "--exclude-standard", "--", "docs/tasks/backlog").stdout.split())
+    return {p for p in paths if not only_moved_paths(root, base, p)}
+
+
+def only_moved_paths(root: Path, base: str, path: str) -> bool:
+    """True when `path` differs from `base` only by tools/moved_paths.json's rewrites (a folder move, not an edit)."""
+    mapping_file, now = root / "tools" / "moved_paths.json", root / path
+    if not mapping_file.is_file() or not now.is_file():
+        return False
+    before = git_out(root, "show", f"{base}:{path}")
+    if before.returncode != 0:
+        return False
+    import move_paths  # noqa: PLC0415 (a sibling tool, only needed once a move map exists)
+    return move_paths.rewrite_text(before.stdout, json.loads(mapping_file.read_text()))[0] == now.read_text()
+
+
+def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
+    """(path, what) for every record that breaks a rule of AGT.1: a former ID that is another record's live ID,
+    a body `Status:` line (the frontmatter is the one status), an owner on a finished record."""
+    live = {r["id"] for r in rows}
+    found = []
+    for r in rows:
+        former = list(r.get("renamed_from", [])) + ([r["legacy_id"]] if r["legacy_id"] != r["id"] else [])
+        for old in former:
+            if old in live and old != r["id"]:
+                found.append((r["path"], f"{r['id']} names the former ID {old}, which is a live record"))
+        body = (root / r["path"]).read_text().split("---", 2)[2]
+        if re.search(r"^Status:", body, re.M):
+            found.append((r["path"], f"{r['id']} has a body `Status:` line; the frontmatter status is the only one"))
+        if r["status"] in DONE_LIKE and r.get("owner", "unassigned") != "unassigned":
+            found.append((r["path"], f"{r['id']} is {r['status']} but still names an owner ({r['owner']})"))
+        found += [(r["path"], f"{r['id']}: {what}") for what in mmapper_problems(body)]
+        if "stage" in r and r["stage"] not in STAGES:
+            found.append((r["path"], f"{r['id']} has the unknown stage {r['stage']!r}; one of {', '.join(STAGES)}"))
+        for field in ("branch", "stage_note"):
+            if field in r and not isinstance(r[field], str):
+                found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
+    return found
+
+
+# AGT.12: the second repository's commit is named in one field, `MMapper: <url> <branch> <sha>` (a URL, never a machine-local
+# remote alias, so land.sh can find the remote on any machine); no other line of a record names an MMapper SHA.
+MMAPPER_FIELD = re.compile(r"^MMapper: [a-z][a-z0-9+.-]*://\S+ \S+ [0-9a-f]{7,40}$")
+MMAPPER_SHA = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{8,40}\b")
+
+
+def mmapper_problems(body: str) -> list[str]:
+    found = []
+    for line in body.splitlines():
+        if line.startswith("MMapper:"):
+            if not MMAPPER_FIELD.match(line.rstrip()):
+                found.append(f"`{line.strip()}` is not `MMapper: <URL> <branch> <SHA>` (all three; a URL, not a remote alias)")
+        elif "mmapper" in line.lower() and MMAPPER_SHA.search(line):
+            found.append(f"`{line.strip()[:90]}` names an MMapper SHA outside the `MMapper:` field")
+    return found
+
+
+def find(rows: list[dict], text: str, root: Path = ROOT) -> list[dict]:
+    """Records whose id, former ids, title or body hold `text` (any case)."""
+    needle = text.lower()
+    result = []
+    for r in rows:
+        head = " ".join([r["id"], r["legacy_id"], *r.get("renamed_from", []), r["title"]])
+        if needle in head.lower() or needle in (root / r["path"]).read_text().lower():
+            result.append(r)
+    return result
+
+
+def set_status(root: Path, row: dict, status: str) -> None:
+    """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner."""
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = front.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("status:"):
+            lines[i] = f"status: {json.dumps(status)}"
+        if status in DONE_LIKE and line.startswith("owner:"):
+            lines[i] = 'owner: "unassigned"'
+    path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+
+
+def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None) -> None:
+    """Write the pipeline fields. `none` clears all three. Otherwise `branch` is kept unless given; the note belongs to
+    the stage it explains, so it is replaced (and dropped when none is given)."""
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in STAGE_FIELDS]
+    if stage != "none":
+        branch = branch if branch is not None else row.get("branch")
+        fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}
+        lines += [f"{k}: {json.dumps(v)}" for k, v in fields.items() if v]
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+
+
+def assign(root: Path, row: dict, number: int) -> str:
+    """Give the provisional record its reserved number: rename the file, set its id and heading, and replace the
+    old ID in the text files this branch changed (against origin/main) or has not committed yet."""
+    old = row["id"]
+    prefix = old.split(".", 1)[0]
+    new = f"{prefix}.{number}"
+    src = root / row["path"]
+    dst = src.with_name(f"{new}.md")
+    tracked = git_out(root, "ls-files", "--error-unmatch", row["path"]).returncode == 0
+    if tracked:
+        git_out(root, "mv", row["path"], dst.relative_to(root).as_posix())
+    else:
+        src.rename(dst)
+    base = git_out(root, "merge-base", "origin/main", "HEAD").stdout.strip()
+    files = set(git_out(root, "diff", "--name-only", base).stdout.split()) if base else set()
+    files |= set(git_out(root, "ls-files", "--others", "--exclude-standard").stdout.split())
+    files.add(dst.relative_to(root).as_posix())
+    pattern = re.compile(rf"(?<![\w.]){re.escape(old)}(?![\w-])")
+    for name in sorted(files):
+        file = root / name
+        if not file.is_file() or file.stat().st_size > 2_000_000 or name == "CHANGELOG.md":
+            continue
+        try:
+            text = file.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if pattern.search(text):
+            file.write_text(pattern.sub(new, text))
+    return new
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("list", "show", "find", "new", "assign", "set", "stage", "rebuild", "check"))
+    parser.add_argument("id", nargs="?", help="a task ID (show, assign, set) or the text to find")
+    parser.add_argument("value", nargs="?", help="set: the new status")
+    parser.add_argument("more", nargs="*", help="stage: further IDs, then the stage as the last word")
+    parser.add_argument("--branch", help="stage: name@sha of the branch carrying the work")
+    parser.add_argument("--note", help="stage: one line, why or what it waits on")
+    parser.add_argument("--kind", choices=tuple(PREFIXES))
+    parser.add_argument("--status", choices=sorted(STATUSES))
+    parser.add_argument("--priority", choices=("P0", "P1", "P2", "P3"))
+    parser.add_argument("--title")
+    parser.add_argument("--provisional", action="store_true",
+                        help="new, offline: file PREFIX.p-<slug>; `assign` gives it a number before landing")
+    parser.add_argument("--rebuild", action="store_true", help="new, assign, stage: also rebuild TODO.md and pipeline.md (default only on main)")
+    parser.add_argument("--strict", action="store_true", help="check: every record, not only those changed against origin/main")
+    parser.add_argument("--landing", action="store_true", help="check: also refuse provisional IDs (land.sh)")
+    args = parser.parse_args()
+    rows = load()
+    if args.command == "new":
+        if not args.kind or not args.title or not args.title.strip() or "\n" in args.title:
+            parser.error("new requires --kind and a single-line --title")
+        prefix, directory = PREFIXES[args.kind]
+        if args.provisional:
+            ident = provisional_id(prefix, args.title, rows)
+        else:
+            try:
+                ident = f"{prefix}.{reserve(prefix, rows, ROOT)}"
+            except Offline as error:
+                parser.exit(1, f"Cannot reserve a {prefix} number through origin ({error}); "
+                               "retry online, or file it with --provisional and run `assign` before landing.\n")
+        metadata = {"id": ident, "kind": args.kind, "status": "open",
+                    "priority": args.priority or ("P1" if args.kind == "mapedit" else "P2"),
+                    "area": "geometry/presentation" if args.kind == "mapedit" else args.kind,
+                    "renamed_from": [], "owner": "unassigned"}
+        front = "---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in metadata.items()) + "---\n\n"
+        template = ROOT / "docs/tasks" / ("MAPEDIT-TEMPLATE.md" if args.kind == "mapedit" else "TEMPLATE.md")
+        body = template.read_text().split("\n", 1)[1]
+        if args.kind != "mapedit":
+            body = "## Goal and scope" + body.split("## Goal and scope", 1)[1]
+        path = BACKLOG / directory / f"{ident}.md"
+        with path.open("x") as file:
+            file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
+        # A branch leaves TODO.md alone (it is rebuilt after the merge, so two branches never conflict there).
+        write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        print(path.relative_to(ROOT))
+    elif args.command == "assign":
+        matched = [r for r in rows if r["id"] == args.id]
+        if len(matched) != 1 or not is_provisional(args.id):
+            parser.error("name one provisional ID (PREFIX.p-slug)")
+        prefix = args.id.split(".", 1)[0]
+        try:
+            number = reserve(prefix, [r for r in rows if not is_provisional(r["id"])], ROOT)
+        except Offline as error:
+            parser.exit(1, f"Cannot reserve a {prefix} number through origin ({error}); retry online.\n")
+        new = assign(ROOT, matched[0], number)
+        write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        print(f"{args.id} -> {new}")
+    elif args.command == "set":
+        matched = [r for r in rows if r["id"] == args.id]
+        if len(matched) != 1 or args.value not in STATUSES:
+            parser.error("set ID STATUS: one existing ID and one of " + ", ".join(sorted(STATUSES)))
+        set_status(ROOT, matched[0], args.value)
+        print(f"{args.id}: {args.value}")
+    elif args.command == "stage":
+        words = [w for w in (args.id, args.value, *args.more) if w]
+        ids, stage = words[:-1], (words[-1] if words else "")
+        by_id = {r["id"]: r for r in rows}
+        if not ids or (stage != "none" and stage not in STAGES) or any(i not in by_id for i in ids):
+            parser.error("stage ID [ID...] VALUE: existing IDs, then one of " + ", ".join(STAGES) + " or none")
+        for ident in ids:
+            set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
+            print(f"{ident}: stage {stage}")
+        write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+    elif args.command == "find":
+        if not args.id:
+            parser.error("find requires the text to look for")
+        for row in find(rows, args.id):
+            print(f"{row['id']}\t{row['status']}\t{row['path']}")
+    elif args.command == "show":
+        matched = [r for r in rows if r["id"] == args.id]
+        if len(matched) != 1:
+            parser.error("name one existing canonical ID; reused legacy IDs have explicit suffixes")
+        print((ROOT / matched[0]["path"]).read_text())
+    elif args.command == "rebuild":
+        write_indexes(rows, ROOT)
+        print(f"Task indexes rebuilt: {len(rows)} records")
+    elif args.command == "check":
+        stale = [path for path, text in indexes(rows).items()
+                 if not (ROOT / path).exists() or (ROOT / path).read_text() != text]
+        changed = None if args.strict else changed_records(ROOT)
+        found = problems(rows, ROOT)
+        broken = [(p, w) for p, w in found if changed is None or p in changed]
+        old = len(found) - len(broken)
+        if args.landing:
+            broken += [(r["path"], f"{r['id']} is provisional: run `task_index.py assign {r['id']}` before landing")
+                       for r in rows if is_provisional(r["id"])]
+        message, note = "", ""
+        if stale and (args.strict or args.landing or on_main()):
+            message += "Stale generated indexes: " + ", ".join(stale) + "; run task_index.py rebuild\n"
+        elif stale:  # a branch leaves TODO.md to the landing, which rebuilds it
+            note = "; TODO.md is stale (rebuilt at landing, or run `rebuild`)"
+        message += "".join(f"{path}: {what}\n" for path, what in broken)
+        if message:
+            parser.exit(1, message)
+        print(f"Task indexes current: {len(rows)} records" +
+              (f"; {old} older rule violations in records this branch did not change (check --strict lists them)" if old else "") + note)
+    else:
+        if args.kind is None and args.status is None and args.priority is None and args.title is None:
+            print(compact_list(rows))
+            return
+        for row in rows:
+            if matches(row, args):
+                print(f"{row['id']}\t{row['status']}\t{row['priority']}\t{row['path']}")
+
+
+if __name__ == "__main__":
+    main()

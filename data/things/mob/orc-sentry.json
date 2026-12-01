@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Squat armoured orc sentry, full body, neutral A-pose, plain background. Crooked broad body, long arms, sallow grey-green skin, tusked jaw. Crude riveted black iron plates over a dark leather jerkin, a rusted iron helm, leather leggings. Iron-tipped spear in one hand, round iron-banded wooden shield in the other. Dull iron and brown tones, low-poly, one material per part.",
+   "build": "stocky",
+   "carries": [
+    "spear",
+    "round shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_thrust"
+   ],
+   "colours": [
+    "dull black iron",
+    "dark leather brown",
+    "sallow grey-green skin",
+    "rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.5,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "orc sentry",
+    "names": [
+     "An orc sentry"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ironbound_Marauder.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "An orc sentry is here on patrol."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Ettenmoors",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A squat orc garrison soldier in crude riveted black iron over leather, with an iron helm, a spear or curved blade, and a round shield. He walks a slow, watchful patrol, which suits today's ironbound marauder.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "12112105607d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An orc sentry is here on patrol.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a plain patrolling garrison orc, and the armoured marauder body matched by name fits it well."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc-sentry",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/orc-sentry-model",
+   "sha256": "64a349ab229506efebbfa33dc819fe4506c791527a8829e9ee9fb2b6f8d3a4b7",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc sentry"
+ }
+}

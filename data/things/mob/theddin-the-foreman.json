@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky dwarf with a big round belly, long bare muscular arms, brown eyes, bushy eyebrows and a long brown beard partly braided, full body, neutral A-pose, plain background. He wears a thick brown leather apron over a sleeveless undyed wool shirt, and leather boots. Muted earthy colours, low-poly.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "brown beard",
+    "dark leather brown",
+    "undyed wool",
+    "rust brown"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.35,
+   "input": {
+    "key": "theddin the foreman",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "The dwarf's brown eyes shine from below bushy eyebrows. A long brown beard, partly braided to keep it out of harm's\nway, hangs from his chin hiding most of his facial features. He wears a thick leather apron which partly hides his huge\nstomach. His bare arms are strong and quite long for a dwarf, probably hardened by many years of hard labour in his\nworkshop.",
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "Theddin the Foreman"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A stocky dwarf with a huge stomach and bare, strong arms that are long for a dwarf. He has brown eyes under bushy eyebrows and a long brown beard, partly braided, that hides most of his face. He wears a thick leather apron over a plain wool shirt with no sleeves. His bearing is that of a seasoned workshop foreman.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "202929f8bb31",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long brown beard, partly braided to keep it out of harm's way",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text describes a dwarf with a braided beard and a leather apron, but the client shows a Monk model, which is wrong. A new dwarf model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:theddin-the-foreman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "theddin the foreman"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "implied",
+   "brief": "A large male lion, dusty sand-gold hide, heavy dark brown almost black mane, long tail with black tuft, powerful legs and paws, standing, side view, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "pounce",
+    "run"
+   ],
+   "colours": [
+    "dusty sand gold",
+    "dark umber mane",
+    "black tail tuft",
+    "pale belly cream"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Lions are rare in Middle-earth; it is presumably a beast of the far south."
+   ],
+   "fit": "new",
+   "height_m": 1.15,
+   "input": {
+    "key": "dark maned lion",
+    "names": [
+     "A dark maned lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A large tawny lion with a heavy dark brown to black mane, a long tufted tail and powerful forelegs. Its hide is dusty sand-gold and it moves low and heavy, like a hunter of hot southern plains.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5dcd60398a8c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A dark maned lion",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name itself says lion, so a big cat is warranted. The house-cat model it uses today cannot show it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-maned-lion-2",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark maned lion"
+ }
+}

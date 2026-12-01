@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy one-handed mace, round dark iron ball head with twelve short sharp iron spikes, stout dark wooden haft, black leather wrapped grip, plain hammered iron, slightly worn, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark iron",
+    "dark brown wood",
+    "black leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "No carrier is known, so the culture is unclear; it may be orc work."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "good",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.0,
+    "description": "It is large and heavy, and its head bears a dozen sharp, iron spikes. It appears as though it was made for the purpose of shredding metal and bone alike.",
+    "flags": [
+     "Eff vs metal",
+     "Non-enchantable"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "cruelly-spiked mace",
+    "keywords": [
+     "mace",
+     "spiked",
+     "cweapon"
+    ],
+    "names": [
+     "a cruelly-spiked mace"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 192
+   },
+   "kit": "mace",
+   "look": "A large, heavy one-handed mace with a round iron head studded with a dozen sharp iron spikes. The head sits on a stout haft with a wrapped grip. It is dark hammered iron with plain, brutal work.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c87f3059f36a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its head bears a dozen sharp, iron spikes",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text describes a large, heavy head bearing a dozen sharp iron spikes. That differs from a plain stock mace, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cruelly-spiked-mace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cruelly-spiked mace"
+ }
+}

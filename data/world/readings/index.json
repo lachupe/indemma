@@ -1,0 +1,417 @@
+{
+ "areas": {
+  "ancient-broken-road": {
+   "prompts": {
+    "rr-6": 1667
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1667
+   },
+   "rooms": 1667
+  },
+  "angmar": {
+   "prompts": {
+    "rr-6": 99
+   },
+   "readers": {
+    "claude-sonnet-5-5": 99
+   },
+   "rooms": 99
+  },
+  "barrow-downs": {
+   "prompts": {
+    "rr-6": 171
+   },
+   "readers": {
+    "claude-sonnet-5-5": 171
+   },
+   "rooms": 171
+  },
+  "blue-mountains": {
+   "prompts": {
+    "rr-6": 225
+   },
+   "readers": {
+    "claude-sonnet-5-5": 225
+   },
+   "rooms": 225
+  },
+  "bree": {
+   "prompts": {
+    "rr-6": 195
+   },
+   "readers": {
+    "claude-sonnet-5-5": 195
+   },
+   "rooms": 195
+  },
+  "central-anduin-vale": {
+   "prompts": {
+    "rr-6": 563
+   },
+   "readers": {
+    "claude-sonnet-5-5": 563
+   },
+   "rooms": 563
+  },
+  "dol-guldur": {
+   "prompts": {
+    "rr-6": 262
+   },
+   "readers": {
+    "claude-sonnet-5-5": 262
+   },
+   "rooms": 262
+  },
+  "dunland": {
+   "prompts": {
+    "rr-6": 1277
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1277
+   },
+   "rooms": 1277
+  },
+  "emyn-nu-fuin": {
+   "prompts": {
+    "rr-6": 599
+   },
+   "readers": {
+    "claude-sonnet-5-5": 599
+   },
+   "rooms": 599
+  },
+  "eregion": {
+   "prompts": {
+    "rr-6": 1649
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1649
+   },
+   "rooms": 1649
+  },
+  "ettenmoors": {
+   "prompts": {
+    "rr-6": 965
+   },
+   "readers": {
+    "claude-sonnet-5-5": 965
+   },
+   "rooms": 965
+  },
+  "fangorn": {
+   "prompts": {
+    "rr-6": 1148
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1148
+   },
+   "rooms": 1148
+  },
+  "fornost": {
+   "prompts": {
+    "rr-6": 326
+   },
+   "readers": {
+    "claude-sonnet-5-5": 326
+   },
+   "rooms": 326
+  },
+  "gladden-fields": {
+   "prompts": {
+    "rr-6": 424
+   },
+   "readers": {
+    "claude-sonnet-5-5": 424
+   },
+   "rooms": 424
+  },
+  "goblin-town": {
+   "prompts": {
+    "rr-6": 280
+   },
+   "readers": {
+    "claude-sonnet-5-5": 280
+   },
+   "rooms": 280
+  },
+  "grey-havens": {
+   "prompts": {
+    "rr-6": 484
+   },
+   "readers": {
+    "claude-sonnet-5-5": 484
+   },
+   "rooms": 484
+  },
+  "isengard": {
+   "prompts": {
+    "rr-6": 111
+   },
+   "readers": {
+    "claude-sonnet-5-5": 111
+   },
+   "rooms": 111
+  },
+  "lhun-valley": {
+   "prompts": {
+    "rr-6": 1096
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1096
+   },
+   "rooms": 1096
+  },
+  "lorien": {
+   "prompts": {
+    "rr-6": 543
+   },
+   "readers": {
+    "claude-sonnet-5-5": 543
+   },
+   "rooms": 543
+  },
+  "lorien-surroundings": {
+   "prompts": {
+    "rr-6": 1801
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1801
+   },
+   "rooms": 1801
+  },
+  "midgewaters": {
+   "prompts": {
+    "rr-6": 197
+   },
+   "readers": {
+    "claude-sonnet-5-5": 197
+   },
+   "rooms": 197
+  },
+  "misty-mountains": {
+   "prompts": {
+    "rr-6": 866
+   },
+   "readers": {
+    "claude-sonnet-5-5": 866
+   },
+   "rooms": 866
+  },
+  "moria": {
+   "prompts": {
+    "rr-6": 1366
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1366
+   },
+   "rooms": 1366
+  },
+  "no-area": {
+   "prompts": {
+    "rr-6": 97
+   },
+   "readers": {
+    "claude-sonnet-5-5": 97
+   },
+   "rooms": 97
+  },
+  "northern-anduin-vale": {
+   "prompts": {
+    "rr-6": 1710
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1710
+   },
+   "rooms": 1710
+  },
+  "old-east-road": {
+   "prompts": {
+    "rr-6": 2077
+   },
+   "readers": {
+    "claude-sonnet-5-5": 2077
+   },
+   "rooms": 2077
+  },
+  "old-forest": {
+   "prompts": {
+    "rr-6": 174
+   },
+   "readers": {
+    "claude-sonnet-5-5": 174
+   },
+   "rooms": 174
+  },
+  "old-forest-road": {
+   "prompts": {
+    "rr-6": 1010
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1010
+   },
+   "rooms": 1010
+  },
+  "ost-in-edhil": {
+   "prompts": {
+    "rr-6": 145
+   },
+   "readers": {
+    "claude-sonnet-5-5": 145
+   },
+   "rooms": 145
+  },
+  "redhorn-pass": {
+   "prompts": {
+    "rr-6": 301
+   },
+   "readers": {
+    "claude-sonnet-5-5": 301
+   },
+   "rooms": 301
+  },
+  "rivendell": {
+   "prompts": {
+    "rr-6": 330
+   },
+   "readers": {
+    "claude-sonnet-5-5": 330
+   },
+   "rooms": 330
+  },
+  "road-to-fornost": {
+   "prompts": {
+    "rr-6": 835
+   },
+   "readers": {
+    "claude-sonnet-5-5": 835
+   },
+   "rooms": 835
+  },
+  "road-to-grey-havens": {
+   "prompts": {
+    "rr-6": 738
+   },
+   "readers": {
+    "claude-sonnet-5-5": 738
+   },
+   "rooms": 738
+  },
+  "road-to-tharbad": {
+   "prompts": {
+    "rr-6": 1763
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1763
+   },
+   "rooms": 1763
+  },
+  "rohan": {
+   "prompts": {
+    "rr-6": 246
+   },
+   "readers": {
+    "claude-sonnet-5-5": 246
+   },
+   "rooms": 246
+  },
+  "shire": {
+   "prompts": {
+    "rr-6": 1156
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1156
+   },
+   "rooms": 1156
+  },
+  "somewhere-else": {
+   "prompts": {
+    "rr-6": 1
+   },
+   "readers": {
+    "claude-sonnet-5-5": 1
+   },
+   "rooms": 1
+  },
+  "southern-mirkwood": {
+   "prompts": {
+    "rr-6": 895
+   },
+   "readers": {
+    "claude-sonnet-5-5": 895
+   },
+   "rooms": 895
+  },
+  "swanfleet": {
+   "prompts": {
+    "rr-6": 243
+   },
+   "readers": {
+    "claude-sonnet-5-5": 243
+   },
+   "rooms": 243
+  },
+  "tharbad": {
+   "prompts": {
+    "rr-6": 239
+   },
+   "readers": {
+    "claude-sonnet-5-5": 239
+   },
+   "rooms": 239
+  },
+  "tower-hills": {
+   "prompts": {
+    "rr-6": 602
+   },
+   "readers": {
+    "claude-sonnet-5-5": 602
+   },
+   "rooms": 602
+  },
+  "troll-warrens": {
+   "prompts": {
+    "rr-6": 158
+   },
+   "readers": {
+    "claude-sonnet-5-5": 158
+   },
+   "rooms": 158
+  },
+  "trollshaws": {
+   "prompts": {
+    "rr-6": 669
+   },
+   "readers": {
+    "claude-sonnet-5-5": 669
+   },
+   "rooms": 669
+  },
+  "valinor": {
+   "prompts": {
+    "rr-6": 132
+   },
+   "readers": {
+    "claude-sonnet-5-5": 132
+   },
+   "rooms": 132
+  },
+  "weathertop": {
+   "prompts": {
+    "rr-6": 176
+   },
+   "readers": {
+    "claude-sonnet-5-5": 176
+   },
+   "rooms": 176
+  }
+ },
+ "map": {
+  "file": "nazgum-faine.xml",
+  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+ },
+ "prompt": "rr-6",
+ "rooms": 30011,
+ "schema": 2,
+ "stored": "2026-11-25"
+}

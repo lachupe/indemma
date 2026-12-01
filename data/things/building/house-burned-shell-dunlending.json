@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A burned-out house of the Dunlendings, a long low hall 6 m by 4 m on the ground, one object, the bottom cut flat. The roof is gone completely; the thick wattle-and-timber walls and the heavy wooden posts stand charred black to about 2 m high, broken lower at one corner, the gable ends' two blackened crucks still rising to 3.5 m like bare ribs, scorched dry-stone footing, a door gap in one long wall with a charred lintel and no door, heaps of black ash, burnt thatch and fallen charred beams inside, ash grey on the stones, no flame, no smoke, no fire. Crude, heavy hill-folk work, old and broken, muted blacks, charcoal greys and a little dirty ochre. No people, no animals. Complete on all four sides. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "burned and razed Dunlending houses and farmsteads (Dunland: 13222-like burned huts and 13903 area; the burned mark on 457 rooms in the step 1 census); the Mannish burned house is `pack-covered` (p1-mannish-house-ruined with a char tint)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 12000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Dunlending, not Bree: the Dunlending look is the one of next-dunland-longhouse and next-dunland-round-house (low, round or long, heavy timber, turf and thatch, hide). A burned shell reads as a black outline, not a building."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:house-burned-shell-dunlending",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-009-house-burned-shell-dunlending",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34e-a742-744d-88fa-6edf705d9e9c",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 4023268,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/House_Burned_Shell_Dunlending.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-009-house-burned-shell-dunlending",
+   "md5": "a703c9fef2d36b2255f13f588a2a077e",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: charred frame and wattle on a stone footing, debris floor; 12,071 triangles (cap 12,000); 6 x 4 m; the footing stays (part of the building)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/009-house-burned-shell-dunlending",
+   "sha256": "fa4e1024feb190efd14c1aea9631ac00a2db590c940d0d036efe5b7e1d3390d4",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A belt made of a chain of smooth round linked metal rings in dim warm gold, a round buckle shaped as a wingless serpent dragon curled in a circle biting its own tail, laid flat in a line, top view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dim warm gold",
+    "old brass"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is only said to be 'golden in colour' and 'marvellously light', so it may not be true gold.",
+    "The text gives no hint of who made it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "The belt is a chain of smooth rings linked together and fastened by a buckle crafted in the shape of a wingless dragon biting his tail. The metal the belt is made of is marvellously light and golden in colour like the rays of sun in the hour before the sunset. A faint warm radiance surrounds the rings, making your eyes linger on their smooth metal as if trying to capture the elusive glow.",
+    "flags": [
+     "Magic",
+     "Move regen +3"
+    ],
+    "identify": "belt",
+    "key": "gleaming belt",
+    "keywords": [
+     "belt",
+     "gleaming",
+     "gleaming-belt"
+    ],
+    "names": [
+     "a gleaming belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A belt made of a chain of smooth, rounded metal rings linked flat together. It closes with a buckle shaped as a wingless dragon curled in a ring and biting its own tail. The metal is a soft golden colour, smooth and only lightly worn; the radiance is left to the client's effects.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7fc7ff70c040",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a chain of smooth rings linked together and fastened by a buckle crafted in the shape of a wingless dragon biting his tail",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names the chain of smooth rings, the buckle of a dragon biting its tail and the golden colour. The glow is magic, so it is not modelled, and the gold is kept dim. The size given is the belt laid out flat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:gleaming-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "gleaming belt"
+ }
+}

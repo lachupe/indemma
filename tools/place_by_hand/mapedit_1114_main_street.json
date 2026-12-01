@@ -1,0 +1,31 @@
+{
+	"name": "mapedit-1114-main-street",
+	"who": "the user, 2026-11-13 (mapedit batch 6 of 2026-11-14)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				301,
+				-84,
+				308,
+				-78
+			]
+		}
+	],
+	"rooms": [],
+	"spaces": {
+		"space:main-street": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.702 (the user, 2026-11-13, at Village Entrance 5494: \"there is no need to make this an instance, it might be placed in the world, all rooms to the west\"): the ruined mining village is no instance: Village Entrance 5494 and the rooms west of it (Main Street 105091 and 5496, the Sagging Shack 5514 north, the Sagging Shack 5497 west with its hideout) stand in the world on their MMapper cells, beside Country Path 5499 (the hidden way east). Undo: drop this line (spec mapedit-1114-main-street)"
+		}
+	},
+	"watch": [
+		5494,
+		5499,
+		105091,
+		5496,
+		5514,
+		5497,
+		5493
+	]
+}

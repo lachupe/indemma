@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall strong town guard, full body, neutral A-pose, plain background. Weathered face, grey eyes, short dark hair. Plain round steel helm, mail shirt, dark grey wool surcoat, brown leather belt and boots. Holds a long spear and a dark green round wooden shield. Low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [
+    "spear",
+    "round shield"
+   ],
+   "clips": [
+    "attack_stab",
+    "guard_stand"
+   ],
+   "colours": [
+    "dark grey wool",
+    "worn steel",
+    "dark green",
+    "brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "He is also met in Rivendell and the Shire, where a guard's dress might differ."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "tall and strong guard",
+    "names": [
+     "A tall and strong guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_02.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A tall and strong guard is here."
+    ],
+    "zones": [
+     "Fornost",
+     "Rivendell",
+     "the Shire"
+    ]
+   },
+   "look": "A tall, broad-shouldered man with grey eyes and a weathered face, his dark hair cut short. He wears a mail shirt under a dark grey surcoat, a plain round steel helm, a leather belt and boots. He holds a spear and a dark green round shield. Recolour the knight body in sober grey and green and replace its plate with mail.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ae9a5560d9a0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall and strong guard is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says only that he is tall and strong. In Fornost a guard is one of the Dúnedain watch. The knight match is close, but it needs sober mail and grey instead of bright plate."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-and-strong-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall and strong guard"
+ }
+}

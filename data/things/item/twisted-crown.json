@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A metal crown, upright, front three-quarter view, plain background. Band made of twisting intertwined snakes, two hooded cobras meeting face to face at the front, holding one small red ruby between their fangs. Metal blackened and scorched by fire, sooty dark grey, matte.",
+   "category": "jewel",
+   "colours": [
+    "sooty black",
+    "dark grey",
+    "deep red"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named, so iron is assumed under the fire-blackening.",
+    "Its maker is unknown; the cobras might suggest a southern or dark origin, but nothing in the text confirms it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "It is made from a metal, now blackened by some fire. The design is that of twisting snakes, and two cobras meet face first in the front of the crown, in their fangs they hold a single, small but perfect ruby.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "+Spell attack"
+    ],
+    "identify": "object of dark nature",
+    "key": "twisted crown",
+    "keywords": [
+     "crown",
+     "twisted",
+     "twisted-crown"
+    ],
+    "names": [
+     "a twisted crown"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A circlet crown formed of twisting, intertwined metal snakes. At the front, two cobras with hoods spread meet face to face. Together they hold one small red ruby in their fangs. The whole metal is blackened and scorched as if by fire.",
+   "material": [
+    "iron",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8805b43530f7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The design is that of twisting snakes, and two cobras meet face first in the front of the crown",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The description gives the snake design, the cobras and the ruby, and says the metal is blackened by fire. A crown has no kit, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:twisted-crown",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "twisted crown"
+ }
+}

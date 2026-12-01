@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "guess",
+   "brief": "A squat crooked orc with swart grey-brown skin, flat face, small yellow tusks, bowed legs, crude black iron plates over filthy brown leather, dull red rag at the belt, notched curved black blade in hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "run"
+   ],
+   "colours": [
+    "swart grey-brown skin",
+    "black iron",
+    "filthy brown leather",
+    "dull red rag"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "The client may have a pack orc body this could use as a variant."
+   ],
+   "fit": "new",
+   "height_m": 1.5,
+   "input": {
+    "key": "shaghosh",
+    "names": [
+     "Shaghosh"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A squat, swart orc with crooked limbs, a flat face and yellow tusks. He wears crude black iron plates over filthy leather. He holds a notched black scimitar. The human Adventurer model it got by name match is wrong.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d46447c6096",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "A named orc of the Shadow with no text; it gets the plain Tolkien orc look instead of the human Adventurer."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:shaghosh",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "shaghosh"
+ }
+}

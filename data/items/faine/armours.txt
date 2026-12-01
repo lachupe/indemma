@@ -1,0 +1,279 @@
+                                    ARMOURS
+
+
+  Fine metal = crimson, black and white metal
+
+
+            Object            Weight  OB  DB  Abs.  to  Other
+
+
+                                 Head
+
+*Dragonhelm                      388          100% 100  Magic, Bless, Eff vs fire/spell
+*Silver morion			 242          92%  15	Magic, Bless (max 4 in game)
+*Ancient, jewelled helmet        242          92%  14   Magic, Bless, Anti-evil, Anti-neutral, Nosell, Focus
+*Winged metal helmet             292  -1      90%  13
+*Large visored helmet            338          95%  12   Magic, Eff vs fire, Dwarves can use to bless/+2 str dwarves in gr
+*Horse-crested helm              369  -2      95%  12
+*Crown of bones                   14          90%  12   Magic, Anti-good, Anti-neutral, Dark nature (free rent for orcs), +25% leadership
+*Great helm                      292  -1      90%  12
+*Spiked metal helmet             319      -1  85%  12
+*Full metal helmet               292  -2      85%  12
+*White chain mail coif           253          65%  12
+*Ancient metal helmet            195          85%  11   Magic
+*Horse-tail helm                 292  -1      85%  11
+*Metal helmet                    292  -2  -1  80%  11
+*Fine chain mail coif            154          65%  10
+*Blood-encrusted helm            338          75%  10
+*Strange black helmet            223          100%  9   Magic, Ineff vs fire, True sight
+*Sturdy chain mail coif          154          60%   9
+*S-rune helmet                   228          78%   9
+*Chain mail coif                 154          55%   8
+*Basinet                         217  -1      75%   8
+*Horned helmet                   215   1  -1  60%   8
+*Pot helm                        195          55%   7
+*Fine rigid leather helmet       127          80%   6
+*Silver circlet                   11          45%   6  Magic, Anti-evil, Nosummon
+*Silvery crown                    11          100%  5  Magic, Anti-evil, Nosummon
+*Sturdy, rigid leather helmet    127          75%   5
+*Rigid leather helmet            127          70%   4
+*Fine, soft leather helmet        96          50%   4
+*Sturdy, soft leather helmet      96          45%   3
+*Soft leather helmet              96          40%   2
+*Finely woven hood                 6       2           Magic, Anti-evil
+*Tainted grey hood                 6       2           Magic, Anti-good
+*Soft cloth cap                   14       1
+*Plain hood                       19       1
+*Feathered hat                    19       1	
+*Plain hat                        25       1
+*Plain silk cap                   25       1
+*Beautiful hat			  50       1
+*Straw hat                        50       1
+*Pointy hat                       30       1
+*Raccoon fur hat                  88       1
+*Grey wool hat                    22
+*Jester's cap                     50
+
+
+
+                                 Neck
+
+*Leather collar                   30                  Magic, Nosummon
+*Plain scarf                      33                  Eff vs cold
+*Studded leather collar           50
+*Spiked collar                   113
+
+
+
+                                 Body
+
+*Shining breastplate             325  -1      95%  17  Magic, Bless
+*Shining chain mail shirt        173          55%  14
+*Fine metal breastplate          704  -2      90%  13
+*Sturdy metal breastplate        704  -2  -1  85%  12
+*White chain mail jerkin         484      -1  65%  12
+*Blood-encrusted breastplate     660  -1  -1  90%  11
+*Metal breastplate               704  -3  -1  80%  11
+*Fine chain mail hauberk         349  -1      65%  10
+*Scale shirt                     437          73%   9
+*Sturdy chain mail hauberk       349  -1      60%   9
+*Chain mail hauberk              349  -1  -1  55%   8
+*Fine rigid leather breastplate  291          80%   6
+*Hardened leather breastplate    363          90%   5
+*Sturdy rigid leather breastplate291          75%   5
+*Rigid leather breastplate       291  -1      70%   4
+*Fine soft leather jerkin        215          50%   4
+*Sturdy soft leather jerkin      215          45%   3
+*Soft leather jerkin             215          40%   2
+*Grey tunic                       49       3           Magic, Anti-evil, Confuses attackers
+*Frayed tunic                     49       3           Magic, Anti-good, Confuses attackers
+*Ebony tunic                      50       2           Magic, Confuses attackers
+*Coarse dusky robe                77       2           Magic, +20 Attack Spell for Fear/Blindness 
+*Fine plain dress                 50       2
+*Soft plain dress                 50       2
+*Embroidered blouse               58       2
+*Fine tunic                       58       2
+*Pure white robe                  77       2           Magic, Anti-evil, Anti-neutral, Saving Spell -10,
+                                                       Return 50% mana from certain spells (enchant, identify, colour spray, dispel evil, pfe, bless)
+*Pitch-black robe                 77       2           Magic, Anti-good, Anti-neutral, Saving Spell -10
+                                                       Return mana from some spells (xx)
+*Black and red robe               72       2
+*Plain blouse                     72       2
+*Plain shirt                      72       2
+*Stained dark shirt               72       2
+*Chequered shirt                  72       2
+*Guardsman's shirt                72       2
+*Soft woollen shirt               72       2
+*Plain robe                       77       2
+*Plain vest                       96       2
+*Immaculate white tunic          146       2	       
+*Wool tunic			 184	   2	       Eff vs cold
+*Wolf fur vest                   195       1
+*Old plain dress 	          50
+*Enruned robe                     96                   Magic, Saving Spell -10
+*Daedeltiri robes                 96
+*Goat skin jacket                146
+*Thick wool vest                 165
+
+
+
+
+                                 About body
+
+*Fine grey cloak                  96      10           Magic, HP regen -1
+*Black hooded cloak              146      10           Magic, Anti-good, Saving Spell +10
+*Roughly stitched cloak           96       7           Magic, Move regen +3 
+*Embroidered surcoat             242       7
+*Mottled cloak                   146       7           Magic, Anti-good, Nosell
+*Finely woven cloak               50       6           Magic, Anti-evil, Move regen +5
+*Tainted grey cloak               50       6           Magic, Anti-good, Move regen +5
+*Forest green cloak               96       5           Magic, Move regen +5
+*Ragged, blackened cloak          96       5           Magic, Move regen +5
+*Russet cloak                     96       5           Magic, Move regen +5
+*Black and silver surcoat        242       5           Magic, Anti-evil, Saving Spell -10
+*Black cape                      121       5           Magic, Saving Spell -10
+*Buttoned cassock                209       5           Eff vs cold/water
+*Sacred cloak                     50       3           Magic, Anti-evil, Saving Spell -10, Eff vs spirit
+*Guild-guard uniform              96       3
+*Plain cloak                     146       3
+*Fine sable cloak                146       3
+*Woollen traveller's cloak       173       3           Magic, Move regen +2
+*Guardsman's cloak               173       3           Eff vs cold, Nosell
+*Fine lion pelt                  292       3           Eff vs cold
+*Huge black bear fur             564   5   5           Eff vs fire/cold, Move regen +5, Nosell
+*Fur-cloak with a silvery streak 292   5               Eff vs cold
+*Soot-black bear hide		 311   5
+*Black warg fur                  338   5
+*Cave-bear fur                   564   5               Eff vs cold
+*Soft, thick, white fur          968   4
+*Imposing, golden mantle         195   3               Magic, Move regen +5
+*Scorched, grisly fur            292   3               Magic, Move regen +5
+*Tawny bear fur                  836   3               Eff vs cold
+*Majestic, golden fur            369   2               Move regen +3
+*Brown bear fur                  924   2               Eff vs cold
+*Warg fur                        319   1
+*White/grey wolf fur             534   1
+*Brown fur                        96
+*Dirty apron                     116
+*Tattered blanket                146                   Eff vs cold
+*Warm blanket                    146                   Eff vs cold
+*Heavy wool coat                 217                   Eff vs cold
+
+
+
+                                 Arms
+
+*Shining vambraces               234  -1      95%  17  Magic, Bless
+*Shining chain mail sleeves      127          55%  14
+*Fine metal vambraces            514  -2      90%  13
+*Sturdy metal vambraces          514  -3      85%  12
+*White chain mail sleeves        272  -1      65%  12
+*Plate vambraces                 437      -1  90%  11
+*Metal vambraces                 514  -4      80%  11
+*Fine chain mail sleeves         234  -1      65%  10
+*Scale sleeves                   316  -1      73%   9
+*Sturdy chain mail sleeves       234  -1      60%   9
+*Chainmail sleeves               234  -2      55%   8
+*Fine rigid leather sleeves      204          80%   6
+*Sturdy rigid leather sleeves    204  -2      75%   5
+*Rigid leather sleeves           204  -1      70%   4
+*Fine soft leather sleeves       165          50%   4
+*Sturdy soft leather sleeves     165          45%   3
+*Soft leather sleeves            165          40%   2
+*Cotton sleeves                   44   1
+*Plain sleeves                    58   1
+*Black arm wrapping               11                   Magic
+
+
+                                 Hands
+
+*Lobstered steel gauntlets       292          90%  15
+*Fine metal gauntlets            215  -1      90%  13
+*Sturdy metal gauntlets          215  -2      85%  12
+*White chain mail gloves         135  -1      65%  12
+*Metal gauntlets                 215  -3      80%  11
+*Fine chain mail gloves          116          65%  10
+*Sturdy chain mail gloves        116  -1      60%   9
+*Chainmail gloves                116  -2      55%   8
+*Fine rigid leather gloves        88   1      80%   6
+*Sturdy rigid leather gloves      88          75%   5
+*Supple pair of leather gloves    30   2      60%   5  PB +2
+*Rigid leather gloves             88          70%   4
+*Fine soft leather gloves         58   3      50%   4
+*Sturdy soft leather gloves       58   2      45%   3
+*Soft leather gloves              58   1      40%   2
+*Warm wool gloves                 33                   
+
+
+
+                                 Legs
+
+*Shining greaves                 267      -1  95%  17  Magic, Bless
+*Shining chain mail leggings     140          55%  14
+*Fine metal greaves              564      -2  90%  13
+*Sturdy greaves                  564      -3  85%  12
+*White chain mail leggings       374      -1  65%  12
+*Plate greaves                   470      -1  90%  11
+*Metal greaves                   564      -4  80%  11
+*Fine chain mail leggings        261          65%  10
+*Scale leggings                  363      -1  73%   9
+*Sturdy chain mail leggings      261      -1  60%   9
+*Chain mail leggings             261      -1  55%   8
+*Fine rigid leather trousers     223          80%   6
+*Sturdy rigid leather trousers   223          75%   5
+*Rigid leather trousers          223      -1  70%   4
+*Fine soft leather trousers      173          50%   4
+*Sturdy soft leather trousers    173          45%   3
+*Soft leather riding skirt       267          50%   3
+*Soft leather trousers           173          40%   2
+*Plain flowing skirt              96       2
+*Plain pants                      96       2
+*Cotton pants                     96       2
+*Plain trousers                  146       2
+*Guardsman's pants                96
+
+
+                                 Feet
+
+*Fine metal boots                253      -1  90%  13  Move cost  -3%
+*Sturdy metal boots              253      -2  85%  12
+*Metal boots                     253      -3  80%  11
+*Pair of knee-high hunting boots  83          60%   7  Move cost -16%, Magic
+*Fine rigid leather boots        154          80%   6  Move cost -12% 
+*Sturdy rigid leather boots      154          75%   5  Move cost  -9%
+*Rigid leather boots             154          70%   4  Move cost  -6%
+*Fine soft leather boots         107          50%   4  Move cost -16%
+*Black padded boots               25          50%   3  Move cost -16%
+*Brown pair of riding boots      107          50%   3  Move cost -12%
+*Sturdy soft leather boots       107          45%   3  Move cost -12%
+*High boots                      135          30%   3  Move cost -11%
+*Heavy shoes                     242          20%   3  Move cost  -6%
+*Soft leather boots              107          40%   2  Move cost  -9%
+*Soft padded boots                50                   Move cost -20%, Magic, Notrack
+*Smooth black boots               30                   Move cost -16%, Sheath
+*Shoes                            72                   Move cost -14%
+*Rabbit fur shoes                 72                   Move cost -12%
+*Sandals                          88                   Move cost  -6%
+*Snowshoes                        96      -5           Move cost  +4%, Eff vs cold
+*Soft, sequinned slippers         50
+
+
+                                 Belts
+
+*Gleaming belt                    19       2           Magic, Move regen +3
+*Broad silver belt                25       3           Magic
+*Golden belt                      11                   Magic, Move regen +3, Saving Spell -10
+*Belt of fell hide                39                   Magic, Move and HP regen +3
+*Belt of pearls and crystals       6
+*Plain silken sash                11
+*Plain leather belt               25
+*Snakeskin belt                   25
+*Studded leather belt             77
+*Broad girdle                     88
+
+
+---------------------
+
+  1 ounce = x2,75
+  1 pound = x44
+  1 stone = 14 pound

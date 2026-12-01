@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A lean wiry man, full body, neutral A-pose. Hard narrow face shadowed by a deep hood, near-black wool hooded cloak, dark charcoal leather jerkin and trousers, brown belt with small pouches, soft dark boots, a slender steel dagger in one hand. Low-poly, muted dark colours, plain background.",
+   "build": "lean",
+   "carries": [
+    "slender dagger",
+    "small pouch of flash powder",
+    "lockpicks"
+   ],
+   "clips": [
+    "attack_stab",
+    "throw",
+    "sneak",
+    "flee"
+   ],
+   "colours": [
+    "near black",
+    "dark charcoal",
+    "worn brown leather",
+    "dull steel"
+   ],
+   "culture": "tharbad",
+   "doubts": [
+    "The wiki gives no physical description, so his face and dress are inferred from his trade."
+   ],
+   "fit": "keep",
+   "height_m": 1.75,
+   "input": {
+    "key": "master assassin",
+    "names": [
+     "Master Assassin"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "notable master-assassin",
+     "model": "standout7/bandits/Scavenger.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak",
+        "tint": "#1a1818"
+       }
+      ],
+      "archetype": "brigand",
+      "height": 1.75,
+      "models": [
+       "res://assets/creatures/standout7/bandits/Scavenger.fbx"
+      ],
+      "role": "notable",
+      "title": "Assassin master"
+     },
+     "smob": true
+    },
+    "race": "man",
+    "room": [],
+    "wiki": {
+     "loads": "Slender dagger or eket , upgraded picks, sometimes venom vial, key to joist, small pouch (flash powder) - on Master; small pouch (flash powder), opal, venom lore and 5 gold - in his treasure chamber above joist, in chest.",
+     "location": "From Tharbad n gates - n open oakendoor e open pegs d open moldywall 3s open metaldoor s.",
+     "strategy": "MA is not a very strong mob himself, but he calls tons (usually 4-6, but well-known old bug can cause even 10) hero level guards to help him. So don't even try to kill MA in his room: lure him outside! Good place to catch him is room with rats e from Long, Dark Corridor - Large Echoing Storeroom. Door to this room is not locked by default, but it is pickable, so one in group must have like 70-80% pick (including picks) for fast picking MA inside. Lurer must go to MA , hit him, flee to this room and spam search. Not _flush_: don't hit MA before picking woodendoor because if he will see group attacking him, he will use his flash powder and leave while you stand blind! After he comes (and insta"
+    }
+   },
+   "look": "A lean, wiry man of the Tharbad underworld with a hard, watchful face in the shadow of a hood. He wears a near-black hooded cloak over dark worn leathers, a belt with small pouches, and soft boots. He holds a slender dagger, and the hand-made Scavenger look with its black cloak already shows him.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "83e53c15c6ec",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0064",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Master Assassin",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable with a hand-made Scavenger look and dark cloak. Nothing in the wiki contradicts it, and his loads add only the dagger and the powder pouch."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:master-assassin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "master assassin"
+ }
+}

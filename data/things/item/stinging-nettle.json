@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of nettle plants upright, side view, plain white background. Several thin straight green stems about knee height with pairs of pointed, deeply toothed leaves, all covered in fine hairs and bristles. Natural green colours, no flowers.",
+   "category": "other",
+   "colours": [
+    "bright green",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The bright green inviting colour of this nettle bush belies its true nature. Its pointed deeply toothed leaves and narrow three-span tall stems are covered with long stinging hairs, as well as short bristly ones. Nettles feel most at home in wet, wooded areas, but they are mostly known for the sting of their hairs and bristles, their rumoured medicinal uses - their only redeeming quality.",
+    "identify": "plant",
+    "key": "stinging nettle",
+    "keywords": [
+     "nettle",
+     "nettles",
+     "stinging",
+     "plant",
+     "bush"
+    ],
+    "names": [
+     "a stinging nettle"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A small cut nettle bush: several narrow upright stems, about three spans tall, carrying pointed, deeply toothed opposite leaves. Stems and leaves are covered with fine stinging hairs and short bristles.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "098599234507",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its pointed deeply toothed leaves and narrow three-span tall stems",
+   "shown": "not shown",
+   "size_m": [
+    0.7,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives the leaf shape, the hairs and three-span stems, roughly 0.7 m. It is a plant kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stinging-nettle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stinging nettle"
+ }
+}

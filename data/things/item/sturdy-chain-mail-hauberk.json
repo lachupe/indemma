@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long slender chain mail shirt of small tightly woven dark iron rings. Short sleeves, mid-thigh length, split hem at the front, round neck opening. Dense even ring mesh, clean dull grey iron. Front view, upright, plain background, simple low-poly armour.",
+   "category": "armour",
+   "colours": [
+    "dark iron grey",
+    "dull silver grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The elven cut rests only on the carrier, not on the text."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)"
+    ],
+    "consider": {
+     "absorbs": "average",
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "protection": "good",
+     "weight_words": "eight pounds"
+    },
+    "description": "This hauberk is composed of small, interlinked iron rings. Roughly half of the rings are soldered solid at their ends while the other half was riveted. They are interwoven tightly in a sturdy four-to-one pattern which leaves only little space between the rings.",
+    "identify": "chain mail armour",
+    "key": "sturdy chain mail hauberk",
+    "keywords": [
+     "hauberk",
+     "shirt",
+     "chain",
+     "mail",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy chain mail hauberk"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 349
+   },
+   "kit": "",
+   "look": "A long mail shirt reaching to mid-thigh, with short sleeves, made of small iron rings woven tightly four-to-one. Solid and riveted rings alternate, giving a dense, even mesh. The cut is slender and fitted, with a split skirt for riding or running. It is old but kept in flawless order.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b261deddb11f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This hauberk is composed of small, interlinked iron rings.",
+   "shown": "worn",
+   "size_m": [
+    0.85,
+    0.55,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes small interlinked iron rings in a tight four-to-one weave. The elite elven guard who carries it suggests a slender elven cut. There is no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-chain-mail-hauberk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy chain mail hauberk"
+ }
+}

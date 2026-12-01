@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A bracelet in a closed loop with no clasp, several fine simple metal chains joining six settings, alternating teardrop and diamond shapes, each set with a large deep maroon red cut gem, dull silver metal, laid flat, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep maroon"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bracelet is made of several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped, diamond and tear following each other. No clasp adorns the bracelet, thus it needs to be pulled over the hand to be worn. The bracelet has been embedded with large garnets.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering bracelet with sparkling maroon gems",
+    "keywords": [
+     "bracelet",
+     "glittering",
+     "maroon-bracelet",
+     "sparkling",
+     "maroon"
+    ],
+    "names": [
+     "a glittering bracelet with sparkling maroon gems"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A bracelet of several fine, simple chains joining six small metal settings that alternate between teardrop and diamond shapes. Each setting holds a large, deep maroon garnet. It has no clasp and forms a closed loop pulled over the hand.",
+   "material": [
+    "silver",
+    "garnet"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0188e955bc5c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The bracelet has been embedded with large garnets",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.018
+   ],
+   "v": "iw-1",
+   "why": "This is the same bracelet as the plain one, but the text says it 'has been embedded with large garnets'."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-bracelet-with-sparkling-maroon-gems",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering bracelet with sparkling maroon gems"
+ }
+}

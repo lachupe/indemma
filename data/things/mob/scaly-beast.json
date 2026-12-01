@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "dragon",
+   "basis": "implied",
+   "brief": "A large wingless drake on four legs, side view, long low heavy body, dull grey-green and tarnished bronze scales, broad horned head with long jaws, thick digging forelimbs with heavy bone claws, long tail, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "attack_tail",
+    "dig",
+    "sleep"
+   ],
+   "colours": [
+    "dull grey-green scale",
+    "tarnished bronze",
+    "dark slate",
+    "bone claw"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The game gives no description, so whether it has wings is unknown; it is drawn wingless because it lairs in tunnels."
+   ],
+   "fit": "keep",
+   "height_m": 2.5,
+   "input": {
+    "key": "scaly beast",
+    "names": [
+     "The scaly beast",
+     "Scaly beast"
+    ],
+    "now": {
+     "archetype": "beast",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Scaly_Tripo.glb",
+     "notable": {
+      "archetype": "beast",
+      "height": 2.5,
+      "models": [
+       "res://assets/creatures/tripo/Scaly_Tripo.glb",
+       "res://assets/creatures/silhouettes/dragon.tscn",
+       "res://assets/creatures/silhouettes/mound.tscn"
+      ],
+      "role": "notable",
+      "title": "The scaly beast"
+     },
+     "smob": true
+    },
+    "race": "dragon",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Always gleaming belt, random metal/random jewel (can be even corberyl).",
+     "location": "One entrance is from e priest bottom level (from room with exit e cast dispel magic on door, 2w kill guardians), second is from Last Bridge Fortress (bottom level too, n 3e d e open rubble - 30 str needed [added with 2 ppl ]).",
+     "strategy": "If you enter via Fortress and it's darkie popped - do mobs first (3 guards at door, snaga orc s of door, 3 orcs behind bronzedoor, then e n w w u n n, kill 2 lowbie orc mobs). Beast area changes after each repop (so remap it each time you do beast), beast even can dig new exits while you fight him. But these exits are neither random and nor mudlled - which means u n d s from some room always brings you back in same room. Now it divides into with or without Drake-slumber lore. 1) With lore: mix the lore, one person enters and finds the beast. Hold flask, 'throw flask beast' and go get the rest. Then just nuke him while he is helpless. Though beware: the beast is not instantly affected by pois"
+    }
+   },
+   "look": "A wingless cave-drake, long and low, with a heavy body covered in dull grey-green and bronze scales. It has a broad horned head, strong digging forelimbs with thick claws, and a long tail. It burrows through rubble and lairs on a hoard of metal. Keep the hand-chosen Tripo model.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "506b906833e0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The scaly beast",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "It is a dragon-race super mob that digs new exits as it fights. The hand-chosen Tripo model and its 2.5 m height stay as they are."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:scaly-beast",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "scaly beast"
+ }
+}

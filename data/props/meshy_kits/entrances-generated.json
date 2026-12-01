@@ -1,0 +1,29 @@
+{
+	"_comment": "Entrance models generated with Meshy from our own pictures (not community downloads; those are entrances.json). The dark keep draws a dark tower whose footprint is 3 x 3 cells (EntranceModels.dark_keep(); the user, 2026-10-08): TODO MAPEDIT.16 item 2, docs/meshy-generation-list.md entry 14. Picture angmar/buildings/dark-fortress-tower-one-gate (data/images/library.json), image-to-3D meshy-t2 at 8,000 asked (7,544 came), no remesh; split whole and finished at 1024 px by install.py.",
+	"kit": "entrances-generated",
+	"culture": "evil places only: a dark tower's instance (Angmar, the Grey Mountains)",
+	"dest": "assets/props/meshy-entrances",
+	"piece_prefix": "entrance_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-entrances-generated-2026-10-08",
+		"name": "Meshy AI: the dark keep, a fortress-tower of black basalt on a walled square base (the bigger dark tower)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image and image-to-image (nano-banana) from Indemma's prompts, the model by Meshy image-to-3D (meshy-t2)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-08",
+		"notes": [
+			"Entrance_Dark_Keep: job storage/meshy/angmar-dark-fortress-tower (model.glb, tasks.jsonl). 21 credits: the picture angmar/buildings/dark-fortress-tower (text-to-image task 01a11a70-9cc0-73cc-adb4-93ac8ab77e7a, 3), which had a gate in two walls; its edit angmar/buildings/dark-fortress-tower-one-gate (image-to-image task 01a11a72-189e-7474-8eba-1d98eae114b6, 3: one gate kept); image-to-3D meshy-t2, 8,000 triangles asked, 7,544 made (15).",
+			"Picture prompt, after the style block building:angmar of tools/meshy/family.json: \"The building: a dark fortress-tower of Angmar, a grim northern watch-keep. Squat, massive, low and wide. A thick low curtain wall on a square plan with four blunt square corner bastions; one heavy iron-bound gate in the middle of the front wall, flush with the wall's front face, with three broad stone steps let into the wall before it; one broad square keep rising from the middle of the walled yard to about twice the wall's height, with a plain crenellated top under a low pointed dark slate roof. Soot-black weathered basalt, matte. The whole is wider than it is tall. The gate faces the viewer. Nothing stands outside the square base: no skulls, no banners, no flags, no bridge, no moat, no lit windows, no trees.\" The 3D step sent the picture and no text.",
+			"Meshy gave the back wall a second gate of its own; the front (+Z) is the one with the steps and the framed gate, as the picture drew it."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], "name": "Entrance_Dark_Keep", "piece": "dark_keep", "what": "black fortress-tower: a square curtain wall with four corner bastions, a gate with steps in the front (+Z), a square keep with battlements and a low pointed roof in the middle",
+			"source_file": {"path": "angmar-dark-fortress-tower/model.glb", "name": "model.glb", "md5": "753dbf5a4095224d8f3de4e7517fa91e", "time": "2026-10-08T07:38:53Z", "bytes": 2389916}, "tris": 8000,
+			"entrance": {"looks": ["dark_keep"], "tallest": 15.0}}
+	},
+	"assign": {}
+}

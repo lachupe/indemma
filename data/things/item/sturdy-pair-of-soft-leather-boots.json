@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of calf-high soft brown leather boots standing upright, side view, plain background. Supple leather with creases at the ankle, a pale grey-brown fur lining folding over at the top edge, simple flat soles, stitched seams. Plain, lightly worn.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "pale grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)",
+     "bree guard's quartermaster (man)",
+     "cerbus (?)",
+     "elven cook (elf)",
+     "elven lieutenant (elf)",
+     "elven ranger (elf)",
+     "gathrain (man)",
+     "simple farmer (man)"
+    ],
+    "description": "These boots are of calf-high length and have been crafted from brown leather, lined with a soft gentle fur. The boots look as though they might offer some protection from the elements.",
+    "key": "sturdy pair of soft leather boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "soft",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of soft leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Calf-high boots of supple brown leather lined with soft fur that shows at the tops. Simple sole and stitched seams. Lightly creased from wear.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dde954f048b2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "calf-high length and have been crafted from brown leather, lined with a soft gentle fur",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.11,
+    0.36
+   ],
+   "v": "iw-1",
+   "why": "The text gives calf-high brown leather boots lined with soft fur. Many different carriers point to a common make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-soft-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of soft leather boots"
+ }
+}

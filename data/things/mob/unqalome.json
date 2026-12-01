@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A towering shapeless figure of dark smoke-like cloth with a vague hooded head and long thin trailing arms, its lower body fading into tattered strands, colours soot black and cold slate grey. Full body, front view, plain background, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw",
+    "cast"
+   ],
+   "colours": [
+    "soot black",
+    "deep slate grey",
+    "cold blue-grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "No description is given, so what kind of being it is remains unknown."
+   ],
+   "fit": "keep",
+   "height_m": 2.8,
+   "input": {
+    "key": "unqalome",
+    "names": [
+     "Unqalome"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable unqalome",
+     "model": "standout7/horror/Ghost.fbx",
+     "notable": {
+      "archetype": "wraith",
+      "height": 2.8,
+      "models": [
+       "res://assets/creatures/standout7/horror/Ghost.fbx"
+      ],
+      "role": "notable",
+      "title": "Unqalome"
+     },
+     "smob": true
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A towering, shapeless spirit of darkness, taller than a man. It is a dim, smoky shroud with a vague hooded head and long trailing arms that thin into shadow at the hem. It carries no weapon and drifts rather than walks.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b35935ea2c69",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Unqalome",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-made notable on the Ghost body at 2.8 m. Nothing in the input contradicts it, and the name 'Great Dark' suits a shade."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:unqalome",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "unqalome"
+ }
+}

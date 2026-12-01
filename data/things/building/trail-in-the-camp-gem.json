@@ -1,0 +1,51 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/gem-studies/trail-in-the-camp.md section 5",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:trail-in-the-camp-gem",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-2/orc-camp-trail",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture image.png",
+   "task": "01a203a9-0045-7340-986b-3a8d924ce21b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "model.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 4.94 (12.97 x 14.92 x 4.94 m; never cut)",
+    "path": "assets/props/meshy-icons/Trail_In_The_Camp.glb",
+    "piece": "icons_trail_in_the_camp",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-2/orc-camp-trail",
+   "triangles": 18972,
+   "verdict": "installed",
+   "why": "kept whole; installed but NOT placed: no gem row, because its gate is 2.25 m high, so at the bed's scale (1.01) it stays under the 2.6 m troll height the fit needs (scale 1.16, more than the cell holds), and the model fills only 81% of the bed on its short axis"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/places-2/orc-camp-trail/image.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the Morgundul orc camp on the Road to Dol Guldur, 13 x 15 m: fire-blackened palisade, four corner towers, a stone guard house with a tower, a shut dragon gate between stone pillars in the front wall, other walls closed (gem.trail-in-the-camp, MAPEDIT.993)"
+}

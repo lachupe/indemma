@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender pale white bone flute laid flat, carved from one long bone with five finger holes along its length and a short line of small crude scratched marks on the back. A thin pale leather cord is tied through one end. Side view, plain background.",
+   "category": "instrument",
+   "colours": [
+    "bone white",
+    "pale tan",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This long, white flute was made from the lower arm bone of an Elf. While the carving has been carried out with a lot of patience and skill, a line of orkish runes on the backside makes clear of what origin the craftsman was. The flute has five holes for the fingers, and it is attached to a string of pale leather, so that it can be worn around the neck or on a belt.",
+    "flags": [
+     "Evil"
+    ],
+    "identify": "object",
+    "key": "flute of bone",
+    "keywords": [
+     "flute",
+     "pale",
+     "instrument",
+     "bone"
+    ],
+    "names": [
+     "a flute of bone"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, slender, pale white flute carved from a single arm bone, with five finger holes along the front. A line of small, crude scratched runes runs along the back. A cord of pale leather is tied through one end.",
+   "material": [
+    "bone",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d75515ac7aee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from the lower arm bone of an Elf",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives the bone, the five holes, the orkish runes and the leather string. The runes are carved, not shining."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flute-of-bone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flute of bone"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "prompt": "pr-1",
+ "place": "rimy-cave-11270315",
+ "space": "space:rimy-cave",
+ "bundle_hash": "d9a3394c2063",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small cave high on the flank of Celebdil, entered from an icy, wind-buffeted ledge to the west. The first chamber holds a crazed dwarf's small fire in a ring of stones; behind it to the east a natural, ice-crusted cavern serves as cold storage for food.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:2107593",
+   "name": "Rimy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cave, high on the flank"
+  },
+  {
+   "key": "mume:744952",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "essentially a natural cavern"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "essentially a natural cavern"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2107593",
+   "exit": "west",
+   "to": "Icy Ledge",
+   "what": "a small cavern mouth off an icy mountain ledge"
+  }
+ ],
+ "doubts": [
+  "The Rimy Cave is called natural only because nothing in its text says it was worked; a second look could decide whether the dweller shaped it, though the Storage Room beyond is plainly natural.",
+  "The Icy Ledge outside has no sun flag while both cave rooms are NO_SUNDEATH; the ledge should be drawn under the sky on the mountain face with the cave mouth in the rock to its east."
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular smooth polished stone, bulbous at one end, mottled red and orange, with concentric rings of dark red and white bands around the rounded end. Plain background, side view.",
+   "category": "jewel",
+   "colours": [
+    "red-orange",
+    "dark red",
+    "off-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "This irregularly shaped gemstone is very smooth. Its surface is covered with every hue of red and orange. A few lines of dark red and and white cover one bulbous end in circles, almost like a bullseye.",
+    "key": "bright carnelian",
+    "keywords": [
+     "carnelian",
+     "bright",
+     "gem",
+     "jewel"
+    ],
+    "names": [
+     "a bright carnelian"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "An irregular, smooth, polished pebble-like stone, bulbous at one end. Its surface mixes red and orange tones. Concentric dark red and white bands ring the bulbous end like a target.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b3e280f3123",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A few lines of dark red and and white cover one bulbous end in circles",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.025,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the smooth irregular shape, the red and orange hues and the bullseye bands. A loose gem stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bright-carnelian",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bright carnelian"
+ }
+}

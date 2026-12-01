@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "stated",
+   "brief": "Stout sturdy bay horse, thick neck, heavy legs, shaggy dark mane, leather pack saddle loaded with canvas sacks, bundles and rolled blankets tied with rope, side view, plain background",
+   "build": "heavy",
+   "carries": [
+    "pack saddle with bundles"
+   ],
+   "clips": [
+    "trot"
+   ],
+   "colours": [
+    "bay brown",
+    "dark mane",
+    "worn leather",
+    "undyed canvas"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "pack horse",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This horse follows his master, and carries whatever he is given. Stout, yet strong, this pack horse is used on long\nhauls often carrying the weight of his master and his master's belongings.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "A pack horse",
+     "a pack horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A pack horse is standing here."
+    ],
+    "side": "neutral"
+   },
+   "look": "A stout, sturdy bay horse with a thick neck, heavy legs and a shaggy dark mane. It wears a leather pack saddle loaded with bundles, sacks and rolled blankets. It plods steadily with its head low.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "13a5c8e9fc47",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Stout, yet strong, this pack horse is used on long\nhauls",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The horse body fits, but the white horse should be a stout bay with packs, as the description says he is stout and carries his master's belongings."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pack-horse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pack horse"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-cavern-14052005",
+ "space": "space:underground-cavern",
+ "bundle_hash": "f54845993832",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc hole under the golden rolling hills: a door in the hillside leads down into a hastily dug earthen cavern held by Morgundul orcs and a warg, and a dark opening in its north wall leads into a small, carelessly dug storage cavern strewn with bones and broken armour. Both rooms are dug earth under the ground; the way out is back up through the door.",
+ "kind": "orc den",
+ "rooms": [
+  {
+   "key": "mume:3498158",
+   "name": "Underground Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "little more than a hole in the ground"
+  },
+  {
+   "key": "mume:9027366",
+   "name": "Storage Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small cavern has been dug so carelessly"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "In the northern wall of the cavern there is a dark opening"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3498158",
+   "exit": "up",
+   "to": "Rolling Hills",
+   "what": "a door in the hillside over a freshly dug hole"
+  }
+ ],
+ "doubts": [
+  "Storage Pit carries the mapper's INDOORS terrain, but its text is a small dug cavern in the earth; it is drawn under rock, hewn, not as a roofed room.",
+  "How deep the cavern lies under the Rolling Hills is not said; the text only calls it a hole in the ground, so a shallow drop of about a storey is assumed for the way up.",
+  "The name Storage Pit might suggest a hole open above, but the text calls it a cavern that might collapse; a second look could confirm it has no sun flag set because it is roofed."
+ ]
+}

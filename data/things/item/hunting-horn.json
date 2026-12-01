@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A curved hollow animal horn used as a hunting horn, side view, plain background. Dark iron bands fit around the wide mouth and the narrow tip. A brown leather strap is tied to both ends. Cream and brown horn with darker streaks, plain and used.",
+   "category": "instrument",
+   "colours": [
+    "cream-brown horn",
+    "dark iron",
+    "brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A medium sized horn has been hollowed out and fashioned to emit sound when blown at its tip. The horn has been shod in metal to prevent it from breaking and a strap has been attached at both ends.",
+    "key": "hunting horn",
+    "keywords": [
+     "horn",
+     "hunting"
+    ],
+    "names": [
+     "a hunting horn"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A curved, hollowed animal horn of middling size with a small mouthpiece at the tip. Bands of metal cap the bell and the tip. A leather carrying strap is tied to both ends. It is plain and used.",
+   "material": [
+    "horn",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "58c3829ea8f3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The horn has been shod in metal to prevent it from breaking and a strap has been attached at both ends.",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text gives a hollowed horn shod in metal with a strap at both ends. No stock kit covers an instrument, so it hangs at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hunting-horn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hunting horn"
+ }
+}

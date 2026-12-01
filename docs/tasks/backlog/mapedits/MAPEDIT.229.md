@@ -1,0 +1,106 @@
+---
+id: "MAPEDIT.229"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "d79937eab822a5dce88711f7051e3cb0"
+requested_at: "2026-10-31T14:31:58Z"
+---
+
+# MAPEDIT.229 — actually if possible place like L shaped house in the norther west corner of the room? wide one west
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "113720",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "113720"
+  },
+  "created_at": "2026-10-31T14:31:58Z",
+  "description": "actually if possible place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "d79937eab822a5dce88711f7051e3cb0",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          79.0,
+          -67.0
+        ],
+        "frame": "space:way-station-of-tower-hills",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          83.0,
+          -66.0,
+          2.11277174949646
+        ]
+      },
+      "key": "fp:6fb02c17e29a",
+      "map_id": "113720",
+      "mmapper_cell": [
+        79,
+        -67,
+        -1
+      ],
+      "name": "Way Station's Stable"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Batch 2026-10-31
+
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_tower_hills.json. The way station's house on the Wagon Trail 113719's cell; the L-shaped model is FEAT.172. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+
+Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.
+
+## Acceptance 2026-11-15: broken
+
+The user's words (tools/accept.py, acc0208b.json):
+
+> This is an instance, but there is no L letter house, there is one house IN THE FUCKING MIDDLE of the room. Generate a model, place it properly
+
+Model request: `building:gamma-house-way-station` (new, P1; see FEAT.172) in docs/model-requests.md (2026-11-15)
+
+## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
+
+Not fixed: needs the new model building:gamma-house-way-station (docs/model-requests.md, 2026-11-15, Meshy). Nothing installed is an L, and joining two wings needs code. The spec already puts the instance's way in at the north-west of the Wagon Trail cell 113719 (83,-66) as one 1 x 1 box; when the model exists set `model` on space:way-station-of-tower-hills and size the portal to the L. Picture before: one small box house in the middle of the cell.
+
+Capture rooms: 113720
+
+## Acceptance 2026-11-28: broken
+
+The user's words (tools/accept.py, 2026-11-28-1321.json):
+
+> Still, the L-wagon model, which was generated like a few timesd already, is still not in use. The room rocks a single default hut-building, for some reason. Please, contact fable to find out why this is such a problem, why manual assigning of models to a room with proper position is so complicated?
+
+## Triage 2026-11-30
+
+Verdict c (failed verification, still open): No commit; acceptance 2026-11-28 broken: the L-shaped way-station model is still not in use, a single default hut stands (model request building:gamma-house-way-station, FEAT.172/393). Same place as FIX.527. Owner: other: building models/instances. Table: docs/tasks/triage-stale-1130.md.

@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C * log *)",
+      "Bash(git -C * status *)",
+      "Bash(git -C * status)",
+      "Bash(git -C * diff *)",
+      "Bash(git -C * show *)",
+      "Bash(git -C * rev-parse *)",
+      "Bash(git -C * merge-base *)",
+      "Bash(git -C * worktree list *)",
+      "Bash(git -C * branch --show-current)",
+      "Bash(git merge-base *)",
+      "Bash(claude agents *)",
+      "Bash(claude logs *)",
+      "Bash(tools/claim.sh --list)",
+      "Bash(tests/run_all.sh *)",
+      "Bash(nice -n 19 tests/run_all.sh *)",
+      "Bash(nvidia-smi *)",
+      "Bash(nvidia-smi)",
+      "EnterWorktree",
+      "ExitWorktree"
+    ]
+  }
+}

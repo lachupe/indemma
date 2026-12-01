@@ -1,0 +1,50 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/gem-studies/the-old-castle-of-the-lone-lands.md; picture batch docs/image-batches/2026-11-23-old-castle-011b",
+   "category": "building",
+   "when": "2026-11-23"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:old-castle-lone-lands-gem",
+ "jobs": [
+  {
+   "at": "2026-11-23",
+   "job": "keep/meshy/places-2/old-castle",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture 011b",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "old-castle.raw.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 27.9 (59.88 x 94.78 x 27.90 m; never cut); then tools/blender/cut_box.py removed the melted gate under the gatehouse part (1,108 faces; uncut file in keep); then its walls, tower and keep where the curtain kit and the new keep stand (10,310 faces left; boxes in keep)",
+    "path": "assets/props/meshy-icons/Old_Castle_Lone_Lands.glb",
+    "piece": "icons_old_castle_lone_lands",
+    "when": "2026-11-23"
+   },
+   "job": "keep/meshy/places-2/old-castle",
+   "triangles": 10310,
+   "verdict": "installed",
+   "why": "the user: build as it is; the outline is slightly uneven"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/places-2/old-castle/011b-old-castle-lone-lands.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the Old Castle of the Lone-lands: curtain walls, gatehouse with a half-raised portcullis, yard with fountain and stone building, great slate-roofed keep, orchard and one round tower"
+}

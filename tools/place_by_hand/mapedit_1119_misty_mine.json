@@ -1,0 +1,221 @@
+{
+ "name": "mapedit-1119-misty-mine",
+ "who": "the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)",
+ "rooms": [
+  {
+   "room": "map:13752",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -202.0,
+    0
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): the mine laid out on three levels by its ways; the top level is the entrance's. A Dusty Mine Entrance 13752 (from Base of the Misty Mountains 13688, west) at its south end. Undo: drop this line"
+  },
+  {
+   "room": "map:13761",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -201.0,
+    0
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dusty Mine Tunnel 13761 north of the entrance, top level. Undo: drop this line"
+  },
+  {
+   "room": "map:13753",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -200.0,
+    0
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dusty Intersection 13753 north of 13761, top level. Undo: drop this line"
+  },
+  {
+   "room": "map:13754",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    338.0,
+    -200.0,
+    0
+   ],
+   "evidence": "MAPEDIT.965 (the user, 2026-11-17, at Before a Dark Tunnel 13754: \"i think this room may be leveled to the same level as 1e\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Before a Dark Tunnel 13754 west of Dusty Intersection 13753 (its 1e) on the same, top level, over the fissure. Undo: drop this line"
+  },
+  {
+   "room": "map:13755",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    340.0,
+    -200.0,
+    0
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dirty Tunnel 13755 east of Dusty Intersection, top level. Undo: drop this line"
+  },
+  {
+   "room": "map:13756",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    340.0,
+    -199.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Inside a Wooden Lift 13756 north of Dirty Tunnel 13755 and a level under it, the lift between the top level (south) and the bottom level (west, Deep Corridor 13745); Dusty Corner 13759 meets it from the west on its own level. Undo: drop this line"
+  },
+  {
+   "room": "map:13751",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    338.0,
+    -200.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.967 (the user, 2026-11-17, at Half-way Up a Natural Fissure 13751: \"this room shall be below room 1u\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Half-way Up a Natural Fissure 13751 straight under Before a Dark Tunnel 13754 (its way up), the middle level. Undo: drop this line"
+  },
+  {
+   "room": "map:13743",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    338.0,
+    -200.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.966 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"this room shall be below room 1u\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): At the Bottom of a Long Shaft 13743 straight under Half-way Up a Natural Fissure 13751 (its way up), the bottom level. Undo: drop this line"
+  },
+  {
+   "room": "map:13744",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -200.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Mine Junction 13744 east of the shaft's bottom 13743, bottom level. Undo: drop this line"
+  },
+  {
+   "room": "map:13749",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    340.0,
+    -200.5,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Smooth Black Tunnel 13749 east of the junction (a door), bottom level, two cells deep so the way east from the Dust-filled Chamber 13757 (a level up) comes down into it too. Undo: drop this line",
+   "size": [
+    1.0,
+    2.0
+   ]
+  },
+  {
+   "room": "map:13750",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    341.0,
+    -200.5,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Black Cavern 13750 east of Smooth Black Tunnel, bottom level. Undo: drop this line",
+   "size": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "room": "map:20556",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -199.25,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Deep Corridor within the Mine 20556 north of the junction, half a cell deep (two corridor rooms share the cell, so the second meets the lift). Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:13745",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -198.75,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Deep Corridor within the Mine 13745 north of 20556, half a cell deep, west of the Wooden Lift 13756 (its way east). Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:13748",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    338.75,
+    -201.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Muddy Dead-end 13748 south of the junction, half a cell wide beside the flooded tunnel (both lead north into it). Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:102318",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.25,
+    -201.0,
+    -2
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): A Flooded Mining Tunnel 102318 south of the junction beside the dead-end, its way up to Babbling Brook 102320 outside. Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:13759",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -199.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dusty Corner 13759 west of the Wooden Lift on the middle level (its way east). Undo: drop this line"
+  },
+  {
+   "room": "map:13758",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -200.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Cracked Dome 13758 south of Dusty Corner, middle level. Undo: drop this line"
+  },
+  {
+   "room": "map:13757",
+   "frame": "space:deep-corridor-within-the-mine",
+   "at": [
+    339.0,
+    -201.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dust-filled Chamber 13757 south of Cracked Dome, middle level; its way east comes down to Smooth Black Tunnel 13749. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:deep-corridor-within-the-mine": {
+   "display": "instance",
+   "origin": "hand",
+   "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): the mine of the Deep Corridor (18 rooms, entered from Base of the Misty Mountains 13688 east and from Babbling Brook 102320 down) drawn as an instance, not a portal, so its three levels are walked. Undo: drop this line"
+  }
+ },
+ "watch": [
+  13688,
+  102320
+ ]
+}

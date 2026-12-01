@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small squat unglazed clay bottle with a short neck, stoppered and sealed with dark wax. Torn remains of a faded paper label on its side. Reddish-brown earthenware, slightly chipped. Upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "reddish-brown clay",
+    "faded beige",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The weight of four pounds seems heavy for a small bottle, but the size here follows the text."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "A fragrant armoma comes from the seal of the small clay bottle. The remains of an indiscernable etiket, whether from the current or from the previous content, can be spotted on the side of the bottle.",
+    "flags": [
+     "Soothing-draught"
+    ],
+    "identify": "potion",
+    "key": "herbal draught",
+    "keywords": [
+     "draught",
+     "herbal"
+    ],
+    "names": [
+     "a herbal draught"
+    ],
+    "now": {},
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A small, squat clay bottle with a short neck closed by a plug and seal. On one side are the scraps of an old, faded paper label that can no longer be read. The surface is plain unglazed earthenware, a little chipped.",
+   "material": [
+    "clay",
+    "paper",
+    "wax"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68bdf8b2fa96",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the seal of the small clay bottle",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text names a small clay bottle with a seal and the remains of a label. It is a potion that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:herbal-draught",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "herbal draught"
+ }
+}

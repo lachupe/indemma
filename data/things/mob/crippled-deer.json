@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "stated",
+   "brief": "A thin female deer without antlers, side view, plain background. Gaunt body with ribs showing, dull fawn brown coat with pale cream belly, several pale scars on the flanks, one hind leg held stiffly. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "limp_walk",
+    "graze",
+    "flee"
+   ],
+   "colours": [
+    "dull fawn brown",
+    "pale cream belly",
+    "scar pink-grey",
+    "dark hoof grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is unclear whether the pack deer has antlers that would need removing for a female."
+   ],
+   "fit": "variant",
+   "height_m": 0.9,
+   "input": {
+    "key": "crippled deer",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Bearing numerous scars and a pronounced limp, this malnourished animal is an unfortunate victim of the cruelties of\nthis land. Seeking only to spend its days finding fresh grasses and clear water, it is often harassed by predators.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "female"
+    },
+    "names": [
+     "A crippled deer",
+     "a crippled deer"
+    ],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A thin, crippled deer looks around timidly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Road to Fornost",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A thin doe without antlers, its ribs and hips showing through a dull brown coat. Its flanks bear several scars and it walks with a pronounced limp. It holds its head high and nervous.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "62e7afcf1c24",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Bearing numerous scars and a pronounced limp, this malnourished animal",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The deer model fits the body, but this one is a malnourished, scarred female with a limp, so the variant needs a thinner body, scar marks, no antlers and a limping walk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:crippled-deer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "crippled deer"
+ }
+}

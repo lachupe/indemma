@@ -1,0 +1,333 @@
+class_name SpiralStairSteps
+extends RefCounted
+
+# What a room of a spiral stair is drawn as (SpiralStair, MAPEDIT.17, round 3 after the user's sketch): its quarter turn
+# in its own cell. A few wide wedge steps of the living rock fan round a small newel in one corner, from one wall round to
+# the other, their outer edge an arc from the newel's two neighbouring corners; the corner beyond the arc is rock to the
+# steps' height and over; the cell's four sides are the shaft's rough rock, seen from inside alone (their faces turn
+# inward) so that the camera outside looks in. No dead space: the steps and the rock fill the square.
+# Under the steps, solid rock down to BASE; past it the dark of the shaft.
+
+const ROCK := Color(0.36, 0.33, 0.30)
+## How far under the foot the steps' stone, the newel and the walls go, how far over the head the corner's rock, the newel
+## and the walls rise, how many pieces an arc has a step, and how far the walls wander in and out (units).
+const BASE: float = 3.0
+const CORNER_OVER: float = 2.2
+const NEWEL_OVER: float = 3.0
+const WALL_OVER: float = 5.0
+const ARC_PIECES: int = 6
+const ROUGH: float = 0.35
+## The stone's tints in the palette's shader: the treads' dressed grey, the newel's, the shaft's darker rock.
+const TREAD_TINT := Color(0.66, 0.63, 0.58)
+const NEWEL_TINT := Color(0.60, 0.57, 0.53)
+const ROCK_TINT := Color(0.50, 0.46, 0.42)
+## A step's block: how deep its stone is under its tread, the joint between two blocks (radians round the newel) and in from
+## the newel and the arc (units), how much a block's height and turn jitter, how much its tint, and the stone's texture and how
+## many units one repeat of it covers.
+const BLOCK_DEEP: float = 1.1
+const JOINT_TURN: float = 0.014
+const JOINT_IN: float = 0.06
+const BLOCK_RISE_JITTER: float = 0.035
+const BLOCK_TURN_JITTER: float = 0.006
+const BLOCK_TINT_JITTER: float = 0.07
+## The blocks' and the drums' tint over the rock's texture, which is dark: lifted to a dressed grey that reads in the dark.
+const BLOCK_TINT := Color(1.45, 1.40, 1.30)
+const DRUM_TINT := Color(1.30, 1.25, 1.17)
+## The mountain pack's rock, loaded where it is used: a release loads that pack after the code (FEAT.418), so a preload
+## would not resolve when this script loads.
+const STONE_TEXTURE: String = "res://assets/mountain/rock_albedo_height.png"
+const TEXTURE_SPAN: float = 3.2
+## The newel's drums: how many, the joint between them (units).
+const DRUMS: int = 4
+const DRUM_JOINT: float = 0.05
+## The rounded front of a tread: how far back from its edge the round begins (radians round the newel) and how far it
+## falls (units).
+const NOSE_TURN: float = 0.025
+const NOSE_DROP: float = 0.12
+
+## Builds the room's quarter under `parent` (the room's ground); returns the node holding it.
+static func build(parent: Node3D, share: Dictionary) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "SpiralStair"
+	parent.add_child(holder)
+	# Textured stone, as the game's other stone and rock is drawn (Palette's detail shader, the way flights and cave walls
+	# are: RoomWaysBuilder, RoomCeiling): the treads dressed flagstones with the grain on their risers, the newel dressed
+	# stone, the walls and the corner the living rock with its grain (the user, 2026-10-25: "with textures i mean the
+	# stairs, the walls etc"). Rough and unlit by any glint.
+	# The solid pieces from both faces (a wedge seen past its open ends: Palette.both()); the wall from inside alone.
+	# Each step its own block of dressed stone, textured on its own (the user, 2026-10-25: "Each stair step should be it's own one
+	# stone block and get textured on its own"): build_steps(); the newel stacked drums (build_newel()); the bed of rock under them.
+	holder.add_child(build_steps(share))
+	holder.add_child(textured("Bed", bed_mesh(share), ROCK_TINT, Palette.DETAIL_ROCK, true))
+	holder.add_child(textured("Corner", corner_mesh(share), ROCK_TINT, Palette.DETAIL_ROCK, true))
+	holder.add_child(build_newel(share))
+	holder.add_child(textured("Wall", wall_mesh(share), ROCK_TINT, Palette.DETAIL_ROCK, false))
+	holder.set_meta("steps", int(share["steps"]))
+	holder.set_meta("quarter", int(share["quarter"]))
+	return holder
+
+## A piece in the palette's stone (Palette.shade(): `tint`, its detail kind), from both faces where `both`.
+static func textured(title: String, mesh: Mesh, tint: Color, detail: int, both: bool) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = title
+	node.mesh = mesh
+	var material: ShaderMaterial = Palette.shade(null, tint, Palette.SATURATION, 0.0, detail)
+	node.material_override = Palette.both(material) if both else material
+	return node
+
+## A point of the room's frame `radius` from the newel at `angle` (radians from east, counterclockwise from above), `height` up.
+static func round_pivot(share: Dictionary, angle: float, radius: float, height: float) -> Vector3:
+	var pivot: Vector2 = share["pivot"]
+	return flat(pivot + Vector2(cos(angle), sin(angle)) * radius, height)
+
+## A point of the room's frame from east, north and height.
+static func flat(at: Vector2, height: float) -> Vector3:
+	return Vector3(at.x, height, -at.y)
+
+static func shade_of(colour: Color, shade: float) -> Color:
+	return Color(colour.r * shade, colour.g * shade, colour.b * shade)
+
+## The steps, each its own block of stone (its own mesh and material, its UVs laid on its own faces): a wedge from the newel to
+## the arc between its joints, the n-th tread at the foot plus n+1 risers, its front worn round, BLOCK_DEEP of stone under its
+## tread; its height, turn, texture offset and turn and tint varied a little by its own seed (the room's quarter and its
+## number), so the blocks read as separate dressed stones.
+static func build_steps(share: Dictionary) -> Node3D:
+	var steps := Node3D.new()
+	steps.name = "Steps"
+	var count: int = int(share["steps"])
+	for n: int in range(count):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%d:%d" % [int(share["quarter"]), n])
+		var block := MeshInstance3D.new()
+		block.name = "Step%d" % n
+		block.mesh = block_mesh(share, n, rng)
+		block.material_override = stone_material(BLOCK_TINT, rng)
+		steps.add_child(block)
+	return steps
+
+## One step's block (build_steps()).
+static func block_mesh(share: Dictionary, n: int, rng: RandomNumberGenerator) -> Mesh:
+	var count: int = int(share["steps"])
+	var turn_jitter: float = rng.randf_range(-BLOCK_TURN_JITTER, BLOCK_TURN_JITTER)
+	var a: float = lerpf(float(share["begin"]), float(share["end"]), float(n) / count) + JOINT_TURN * 0.5 + turn_jitter
+	var b: float = lerpf(float(share["begin"]), float(share["end"]), float(n + 1) / count) - JOINT_TURN * 0.5 + turn_jitter
+	var tread: float = lerpf(float(share["low"]), float(share["high"]), float(n + 1) / count) + rng.randf_range(-BLOCK_RISE_JITTER, BLOCK_RISE_JITTER)
+	var bottom: float = tread - BLOCK_DEEP
+	var inner: float = float(share["newel"]) + JOINT_IN
+	var reach: float = float(share["reach"]) - JOINT_IN
+	# The texture's place on this block: an offset and a quarter turn of its own.
+	var offset := Vector2(rng.randf(), rng.randf())
+	var spin: float = float(rng.randi_range(0, 3)) * PI * 0.5
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var front: float = a + NOSE_TURN
+	var rim: Array[Vector3] = []
+	for k: int in range(ARC_PIECES + 1):
+		rim.append(round_pivot(share, lerpf(front, b, float(k) / ARC_PIECES), reach, tread))
+	var hub_a: Vector3 = round_pivot(share, front, inner, tread)
+	var hub_b: Vector3 = round_pivot(share, b, inner, tread)
+	var mid: float = (a + b) * 0.5
+	# The tread, its texture laid flat across the block in the block's own turn (along its radius and across it).
+	var flat_uv: Callable = func(p: Vector3) -> Vector2:
+		var pivot: Vector2 = share["pivot"]
+		var local := Vector2(p.x, -p.z) - pivot
+		var along := Vector2(cos(mid), sin(mid))
+		var uv := Vector2(local.dot(along), local.dot(Vector2(-along.y, along.x))) / TEXTURE_SPAN
+		return uv.rotated(spin) + offset
+	for k: int in range(ARC_PIECES):
+		tri_uv(tool, [hub_a, rim[k + 1], rim[k]], flat_uv)
+	tri_uv(tool, [hub_a, hub_b, rim[ARC_PIECES]], flat_uv)
+	# The worn, rounded front: the tread's texture carried down it.
+	var nose_hub: Vector3 = round_pivot(share, a, inner, tread - NOSE_DROP)
+	var nose_rim: Vector3 = round_pivot(share, a, reach, tread - NOSE_DROP)
+	quad_uv(tool, [nose_hub, hub_a, rim[0], nose_rim], flat_uv)
+	# The faces round the block: the riser at its front, the back under the next step, the newel's end and the arc's,
+	# each laid along its length and up its height.
+	var side_uv: Callable = func(p: Vector3, along: float) -> Vector2:
+		return Vector2(along, p.y - bottom) / TEXTURE_SPAN + offset
+	var down := Vector3(0.0, tread - NOSE_DROP - bottom, 0.0)
+	wall_uv(tool, nose_rim - down, nose_hub - down, nose_hub, nose_rim, side_uv)
+	var under := Vector3(0.0, tread - bottom, 0.0)
+	wall_uv(tool, hub_b - under, rim[ARC_PIECES] - under, rim[ARC_PIECES], hub_b, side_uv)
+	wall_uv(tool, hub_a - under, hub_b - under, hub_b, hub_a, side_uv)
+	for k: int in range(ARC_PIECES):
+		wall_uv(tool, rim[k + 1] - under, rim[k] - under, rim[k], rim[k + 1], side_uv)
+	# Its underside.
+	var bottom_points: Array[Vector3] = [hub_a - under, hub_b - under]
+	for k: int in range(ARC_PIECES + 1):
+		bottom_points.append(rim[ARC_PIECES - k] - under)
+	for k: int in range(1, bottom_points.size() - 1):
+		tri_uv(tool, [bottom_points[0], bottom_points[k], bottom_points[k + 1]], flat_uv)
+	tool.generate_normals()
+	tool.generate_tangents()
+	return tool.commit()
+
+## A block's own stone: the rock's texture through the palette's shader drawn from both faces (Palette.BOTH_SHADER, its uniforms as
+## Palette.shade() sets them for a textured piece), one shared material per tint (MaterialLibrary.shaded_with()); the tint varied by
+## the block's seed in TINT_STEPS steps, rough as every palette piece. (Its place on the texture is the block's own UVs.)
+const TINT_STEPS: int = 5
+
+static func stone_material(tint: Color, rng: RandomNumberGenerator) -> ShaderMaterial:
+	var step: int = rng.randi_range(0, TINT_STEPS - 1)
+	var shade: float = 1.0 + lerpf(-BLOCK_TINT_JITTER, BLOCK_TINT_JITTER, float(step) / float(TINT_STEPS - 1))
+	var warm: float = 0.02 * float(step % 2 * 2 - 1)
+	var colour := Color(tint.r * shade + warm, tint.g * shade, tint.b * shade - warm)
+	return MaterialLibrary.shaded_with(Palette.BOTH_SHADER, {"use_texture": true, "source_texture": load(STONE_TEXTURE) as Texture2D, "tint": colour,
+		"saturation": Palette.SATURATION, "lift": 0.0, "detail_kind": Palette.DETAIL_NONE, "use_normal_map": false})
+
+## A face of a block from its lower edge (p0 to p1) to its upper (p2 over p1, p3 over p0), its texture along its length and up.
+static func wall_uv(tool: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, uv_of: Callable) -> void:
+	var length: float = Vector2(p1.x - p0.x, p1.z - p0.z).length()
+	var points: Array[Vector3] = [p0, p1, p2, p3]
+	var uvs: Array[Vector2] = [uv_of.call(p0, 0.0), uv_of.call(p1, length), uv_of.call(p2, length), uv_of.call(p3, 0.0)]
+	for t: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_uv(uvs[t])
+		tool.add_vertex(points[t])
+
+static func tri_uv(tool: SurfaceTool, points: Array, uv_of: Callable) -> void:
+	for p: Vector3 in points:
+		tool.set_uv(uv_of.call(p))
+		tool.add_vertex(p)
+
+static func quad_uv(tool: SurfaceTool, points: Array, uv_of: Callable) -> void:
+	for t: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_uv(uv_of.call(points[t]))
+		tool.add_vertex(points[t])
+
+## The bed of rock the blocks rest on: the quarter's fan from the newel to the arc, from under the blocks down to BASE under the
+## foot, a little in from their edges so that the joints between the blocks show dark over it.
+static func bed_mesh(share: Dictionary) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count: int = int(share["steps"])
+	var bottom: float = float(share["low"]) - BASE
+	var inner: float = float(share["newel"]) + JOINT_IN * 3.0
+	var reach: float = float(share["reach"]) - JOINT_IN * 3.0
+	var colour: Color = shade_of(ROCK, 0.55)
+	for n: int in range(count):
+		var a: float = lerpf(float(share["begin"]), float(share["end"]), float(n) / count)
+		var b: float = lerpf(float(share["begin"]), float(share["end"]), float(n + 1) / count)
+		var top: float = lerpf(float(share["low"]), float(share["high"]), float(n + 1) / count) - BLOCK_DEEP + 0.05
+		var rim: Array[Vector3] = []
+		for k: int in range(ARC_PIECES + 1):
+			rim.append(round_pivot(share, lerpf(a, b, float(k) / ARC_PIECES), reach, top))
+		var hub_a: Vector3 = round_pivot(share, a, inner, top)
+		var hub_b: Vector3 = round_pivot(share, b, inner, top)
+		for k: int in range(ARC_PIECES):
+			tri(tool, hub_a, rim[k + 1], rim[k], colour)
+		tri(tool, hub_a, hub_b, rim[ARC_PIECES], colour)
+		var down := Vector3(0.0, top - bottom, 0.0)
+		quad(tool, [hub_a - down, hub_a, rim[0], rim[0] - down], colour)
+		quad(tool, [hub_b, hub_b - down, rim[ARC_PIECES] - down, rim[ARC_PIECES]], colour)
+		for k: int in range(ARC_PIECES):
+			quad(tool, [rim[k] - down, rim[k], rim[k + 1], rim[k + 1] - down], colour)
+	tool.generate_normals()
+	return tool.commit()
+
+## The corner beyond the arc: rock from the arc to the cell's far corner, CORNER_OVER over the head, down to BASE.
+static func corner_mesh(share: Dictionary) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pivot: Vector2 = share["pivot"]
+	var top: float = float(share["high"]) + CORNER_OVER
+	var bottom: float = float(share["low"]) - BASE
+	var far: Vector3 = flat(-pivot, top)
+	var pieces: int = ARC_PIECES * int(share["steps"])
+	var arc: Array[Vector3] = []
+	for k: int in range(pieces + 1):
+		arc.append(round_pivot(share, lerpf(float(share["begin"]), float(share["end"]), float(k) / pieces), float(share["reach"]), top))
+	var lit: Color = shade_of(ROCK, 0.9)
+	for k: int in range(pieces):
+		tri(tool, far, arc[k], arc[k + 1], lit)
+		# Its face down onto the steps, along the arc.
+		quad(tool, [arc[k], arc[k] - Vector3(0.0, top - bottom, 0.0), arc[k + 1] - Vector3(0.0, top - bottom, 0.0), arc[k + 1]],
+			shade_of(ROCK, 0.7))
+	tool.generate_normals()
+	return tool.commit()
+
+## The newel: DRUMS stacked drums at the corner from BASE under the foot to NEWEL_OVER over the head, a joint between each, each
+## its own stone (its own mesh, material and texture place, as the steps' blocks).
+static func build_newel(share: Dictionary) -> Node3D:
+	var newel := Node3D.new()
+	newel.name = "Newel"
+	var radius: float = float(share["newel"])
+	var bottom: float = float(share["low"]) - BASE
+	var top: float = float(share["high"]) + NEWEL_OVER
+	var round_pieces: int = 12
+	for d: int in range(DRUMS):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%d:newel:%d" % [int(share["quarter"]), d])
+		var from: float = lerpf(bottom, top, float(d) / DRUMS) + (DRUM_JOINT * 0.5 if d > 0 else 0.0)
+		var to: float = lerpf(bottom, top, float(d + 1) / DRUMS) - (DRUM_JOINT * 0.5 if d < DRUMS - 1 else 0.0)
+		var offset := Vector2(rng.randf(), rng.randf())
+		var turn: float = rng.randf_range(0.0, TAU)
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var lip: float = radius * rng.randf_range(0.97, 1.03)
+		for k: int in range(round_pieces):
+			var a: float = turn + TAU * float(k) / round_pieces
+			var b: float = turn + TAU * float(k + 1) / round_pieces
+			var u0: float = float(k) / round_pieces * TAU * lip / TEXTURE_SPAN
+			var u1: float = float(k + 1) / round_pieces * TAU * lip / TEXTURE_SPAN
+			var points: Array[Vector3] = [round_pivot(share, a, lip, from), round_pivot(share, a, lip, to), round_pivot(share, b, lip, to),
+				round_pivot(share, b, lip, from)]
+			var uvs: Array[Vector2] = [Vector2(u0, 0.0), Vector2(u0, to - from), Vector2(u1, to - from), Vector2(u1, 0.0)]
+			for t: int in [0, 1, 2, 0, 2, 3]:
+				tool.set_uv(uvs[t] / Vector2(1.0, TEXTURE_SPAN) + offset)
+				tool.add_vertex(points[t])
+			for cap: float in [from, to]:
+				for p: Vector3 in [round_pivot(share, 0.0, 0.0, cap), round_pivot(share, b, lip, cap), round_pivot(share, a, lip, cap)]:
+					var local: Vector3 = p - round_pivot(share, 0.0, 0.0, cap)
+					tool.set_uv(Vector2(local.x, local.z) / TEXTURE_SPAN + offset)
+					tool.add_vertex(p)
+		tool.generate_normals()
+		var drum := MeshInstance3D.new()
+		drum.name = "Drum%d" % d
+		drum.mesh = tool.commit()
+		drum.material_override = stone_material(DRUM_TINT, rng)
+		newel.add_child(drum)
+	return newel
+
+## The shaft's rock round the cell: its four sides, from BASE under the foot to WALL_OVER over the head, wandering a little
+## by a noise fixed in the frame, faces turned inward.
+static func wall_mesh(share: Dictionary) -> Mesh:
+	var noise := FastNoiseLite.new()
+	noise.seed = 3893
+	noise.frequency = 0.3
+	var half: float = float(share["half"])
+	var bottom: float = float(share["low"]) - BASE
+	var top: float = float(share["high"]) + WALL_OVER
+	var corners: Array[Vector2] = [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var along: int = 8
+	var rings: int = 4
+	for side: int in range(4):
+		var from: Vector2 = corners[side]
+		var to: Vector2 = corners[(side + 1) % 4]
+		var inward: Vector2 = -(from + to).normalized()
+		for k: int in range(along):
+			for r: int in range(rings):
+				var points: Array[Vector3] = []
+				for pair: Vector2i in [Vector2i(k, r), Vector2i(k + 1, r), Vector2i(k + 1, r + 1), Vector2i(k, r + 1)]:
+					var at: Vector2 = from.lerp(to, float(pair.x) / along)
+					var y: float = lerpf(bottom, top, float(pair.y) / rings)
+					# The corners stay put, so that the sides meet.
+					var free: float = sin(PI * float(pair.x) / along)
+					at += inward * (noise.get_noise_3d(at.x, y, at.y) * 0.5 + 0.5) * ROUGH * 2.0 * free
+					points.append(flat(at, y))
+				# A rough shade, never a pattern (a checker of alternating pieces showed on the first try).
+				var mid: Vector3 = (points[0] + points[2]) * 0.5
+				quad(tool, points, shade_of(ROCK, 0.86 + 0.14 * noise.get_noise_3d(mid.x * 2.0, mid.y * 2.0, mid.z * 2.0)))
+	tool.generate_normals()
+	return tool.commit()
+
+static func tri(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, colour: Color) -> void:
+	for p: Vector3 in [a, b, c]:
+		tool.set_color(colour)
+		tool.add_vertex(p)
+
+static func quad(tool: SurfaceTool, points: Array, colour: Color) -> void:
+	for t: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_color(colour)
+		tool.add_vertex(points[t])

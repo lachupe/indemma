@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A two-handed axe, side view, laid flat on a plain background. A heavy angular steel head with a deeply curved polished cutting edge and a sharp spike on the back. A long glossy black wooden haft with the grip wrapped in dark brown leather strips and thin silver wire in an angular interlaced pattern.",
+   "category": "weapon",
+   "colours": [
+    "polished steel grey",
+    "glossy black",
+    "dark brown",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "dwarven captain (dwarf)",
+     "dwarven statue (statue)"
+    ],
+    "consider": {
+     "age": "seasoned",
+     "attacking": "poor",
+     "condition": "satisfactory",
+     "damage": "massive",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 14.3,
+    "description": "The head of this axe is forged from fine steel. The blade has a deadly curve to it and is polished to a shine. The back of the head forms a sharp spike. The long, wooden haft has been polished to a rich, glossy black. Strips of leather and silvery wire form intricate patterns where the haft is wrapped to provide a sure and firm grip.",
+    "identify": "metal cleaving weapon",
+    "key": "two-handed axe",
+    "keywords": [
+     "axe",
+     "twohanded",
+     "two",
+     "tweapon"
+    ],
+    "names": [
+     "a two-handed axe"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 393
+   },
+   "kit": "greataxe",
+   "look": "A heavy dwarven axe with a single steel head: a deeply curved, polished cutting edge in front and a sharp back spike behind. The long haft is wood polished to a glossy black. Its grip is wrapped in leather strips with silvery wire laid in an angular interlaced pattern. The steel is clean but shows faint wear.",
+   "material": [
+    "steel",
+    "wood",
+    "leather",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78851874fdb5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The back of the head forms a sharp spike",
+   "shown": "in hand",
+   "size_m": [
+    1.3,
+    0.38,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "Dwarves carry it, and the text gives a back spike, a black-polished haft and wire-patterned wraps. That is more than the plain greataxe kit shows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:two-handed-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "two-handed axe"
+ }
+}

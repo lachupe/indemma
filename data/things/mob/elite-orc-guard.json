@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A squat broad creature with swart grey-green skin, black iron helm with cheek-guards, riveted iron mail, dark leather kilt and greaves, curved broad sword and round iron-rimmed wooden shield, full body, neutral A-pose, plain background.",
+   "build": "stocky",
+   "carries": [
+    "scimitar",
+    "round iron-rimmed shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "dull black iron",
+    "swart grey-green",
+    "dark leather brown",
+    "rust red"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.55,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "elite orc-guard",
+    "names": [
+     "An elite orc-guard"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ash_Walker.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "An elite orc-guard is on sentry here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town",
+     "the Misty Mountains"
+    ]
+   },
+   "look": "A squat swart orc in the best gear of the garrison: a black iron helm with cheek-guards, riveted iron mail, a leather kilt and greaves. He carries a broad scimitar and a round iron-rimmed shield, and stands alert at his post. Use the Ash_Walker body with heavier armour.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "c474f0163207",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elite orc-guard is on sentry here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "An elite sentry of the orc caves; the name implies better arms than the common orc. The pack orc body fits with fuller crude-iron armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elite-orc-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elite orc-guard"
+ }
+}

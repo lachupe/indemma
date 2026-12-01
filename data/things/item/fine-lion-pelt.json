@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole tawny mountain lion pelt with soft short fur, legs and paws spread at the edges, no head, sandy brown fur with a paler belly, supple hide, laid flat, top view, plain background",
+   "category": "cloak",
+   "colours": [
+    "tawny brown",
+    "sandy buff",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the head is kept; it is left off here."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "seven pounds"
+    },
+    "description": "You run your fingers through the soft hair of the magnificent fur coat of the deceased mountain lion. Maybe this would make a warm and beautiful cloak, but it won't keep you dry.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "fine lion pelt",
+    "keywords": [
+     "pelt",
+     "fur",
+     "lion"
+    ],
+    "names": [
+     "a fine lion pelt"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A whole tawny mountain lion pelt worn as a cloak over the shoulders, the soft short fur on the outside and the paws hanging at the edges. The hide is supple, its underside left bare. It is new and well kept.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "56f7a54197e5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the magnificent fur coat of the deceased mountain lion",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    1.0,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text names the soft fur coat of a dead mountain lion that could serve as a warm cloak, and it is worn about the body. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-lion-pelt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine lion pelt"
+ }
+}

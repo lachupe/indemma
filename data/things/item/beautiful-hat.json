@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A single soft felt hat with a rounded crown and a broad slightly drooping brim, a narrow dark brown cloth band around the crown and one long cream feather tucked into the band, faded russet felt, plain matte surface, side view, plain white background",
+   "category": "clothing",
+   "colours": [
+    "faded russet",
+    "dark brown",
+    "dull cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no shape, colour or material, so the whole look is invented.",
+    "It is flawless but hoary, so it could be shown either as new or as faded with age."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "hoary",
+     "condition": "flawless",
+     "mend": "quite difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "Well you think it's nice, but beauty is in the eye of the beholder.",
+    "identify": "clothing",
+    "key": "beautiful hat",
+    "keywords": [
+     "hat"
+    ],
+    "names": [
+     "a beautiful hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A soft felt hat with a rounded crown and a broad, gently drooping brim, ringed by a narrow cloth band with one long feather tucked into it. The shape is a little showy but plain in finish, with no metal or gems. The felt is old but clean and whole, slightly faded at the crown.",
+   "material": [
+    "wool",
+    "cloth",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "751569006d68",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "beauty is in the eye of the beholder",
+   "shown": "worn",
+   "size_m": [
+    0.36,
+    0.36,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The text only jokes that its beauty is a matter of taste, so the look is a guess: a modestly showy felt hat with a feather. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beautiful-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beautiful hat"
+ }
+}

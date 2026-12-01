@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A hand crank: a turned wooden handle on a bent dark iron arm, the iron head ending in a short shaft with a star-shaped six-pointed fitting at its tip. Laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "mid brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which metal; iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "material": [
+      "wood"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "The head of the crank is crafted from metal, with the handle made of wood. From the head protrudes a star-shape, obviously meant to fit into some sort of mechanism.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "wood object",
+    "key": "wooden crank",
+    "keywords": [
+     "crank",
+     "wooden"
+    ],
+    "names": [
+     "a wooden crank"
+    ],
+    "now": {},
+    "type": "Wood object",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "An L-shaped hand crank with a turned wooden handle set on a bent metal arm. At the metal head a short square shaft ends in a star-shaped fitting meant to engage a mechanism. The iron is dark and the wood is worn smooth.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b86fca74351d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "From the head protrudes a star-shape",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.15,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives a metal head with a protruding star-shape and a wooden handle. It is a mechanism part that stays in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-crank",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden crank"
+ }
+}

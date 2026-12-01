@@ -1,0 +1,58 @@
+{
+ "active": {},
+ "aliases": [
+  "rope bridge (mossy)"
+ ],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:weathered-wooden-box",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 9095172,
+   "file": "Meshy_AI_An_old_weathered_woo_1011061823_texture.glb",
+   "job": "storage/meshy/community-1011-weathered-wooden-box",
+   "md5": "ba4f5897bbf38097daf47b83598397d2",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A mossy rope bridge, 2.0 long (taken for a slatted box until the off-screen stills of 2026-10-16). Replaced by its Meshy remesh."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 6945288,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Rope_Bridge_Mossy.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-weathered-wooden-box",
+   "md5": "d2a4bbc82178a36161ce974e96236228",
+   "task": "01a14693-3566-73d9-9c2a-0f43e5286fdd",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "Kept at its own size as a prop in no kind (the user: \"keep original size as prop, may be we will find usage, even cosmetic\"); 8,012 triangles."
+  },
+  {
+   "by": "Blender cut and tile (rope_cut.py in the job folder)",
+   "bytes": 7222388,
+   "file": "cut_tiled16.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Rope_Bridge_Long.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-weathered-wooden-box",
+   "md5": "1eda77c46d2c306f25005c550ed89f7d",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The user's \"try your proposed trick with blender\": the remesh's two post ends and five flat stretches of its deck, 16 long and 3.6 wide, one rope rail along each side; a piece in no kind until the rope-bridge rooms' deck is decided."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

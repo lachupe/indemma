@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight longsword with a thin narrow steel blade, a simple straight crossguard, and a grip made of two dark wooden slabs riveted on a thin steel tang, small plain pommel, worn grey steel, dark brown wood, laid flat, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "beorning",
+   "doubts": [
+    "If the kit's hilt is all metal, the wooden grip will be lost, though it is small at a figure's scale."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "used",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.2,
+    "description": "Although it has the length of a regular longsword, from its weight and thin blade it is evident that this sword is lighter. Moreover, its hilt is not pure metal, but rather has two large, dark, wooden pieces assembled upon a thin steel sheet. Even so, it looks finely tempered and thoroughly balanced. Metals are scarce in the Anduin Vales, and thus weapon smiths there prefer to forge lighter, handier weapons.",
+    "identify": "metal slashing weapon",
+    "key": "beorning sword",
+    "keywords": [
+     "sword",
+     "longsword",
+     "beorning",
+     "sweapon"
+    ],
+    "names": [
+     "a Beorning sword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 146
+   },
+   "kit": "sword",
+   "look": "A longsword with a thin, straight, finely tempered steel blade, lighter than usual. The hilt is a thin steel tang with two large dark wooden grip slabs riveted on either side, under a simple straight crossguard. It is used but well kept.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f285dc8374e8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two large, dark, wooden pieces assembled upon a thin steel sheet",
+   "shown": "in hand",
+   "size_m": [
+    1.0,
+    0.16,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "In shape it is a regular longsword, so the stock sword kit fits; only the wooden grip slabs and the thinner blade set it apart. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beorning-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beorning sword"
+ }
+}

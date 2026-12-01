@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A gold necklace chain of fine interlocking links with small cut red, green, dark blue and clear gemstones set at intervals, muted dim gold, laid flat in a loop, top view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "dark red",
+    "deep green",
+    "dark blue"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [
+    "It is typed as Treasure with no slot, so it is unclear whether it can be worn."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "cirdan the shipwright (?)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This finely wrought necklace seems dwarven in origin. The delicate links have been forged to intertwine with small gems: rubies, emeralds, sapphires, and diamonds, which add to the lustre of this valuable piece of art and jewellery.",
+    "key": "golden necklace",
+    "keywords": [
+     "necklace",
+     "gold",
+     "golden"
+    ],
+    "names": [
+     "a golden necklace"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A necklace of delicate gold links forged so that they intertwine. Small cut rubies, emeralds, sapphires and diamonds are set among the links. The work is fine dwarven craft and the gold is softly dimmed.",
+   "material": [
+    "gold",
+    "ruby",
+    "emerald",
+    "sapphire",
+    "diamond"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a953ab06eef2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "seems dwarven in origin",
+   "shown": "not shown",
+   "size_m": [
+    0.45,
+    0.02,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text calls it dwarven in origin, with intertwined links set with four kinds of gem. It is typed as treasure, so it likely stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-necklace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden necklace"
+ }
+}

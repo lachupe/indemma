@@ -1,0 +1,100 @@
+---
+id: "FIX.548"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.548 — Laid cave mouths that look wrong: boxy mound alone on flat land, liner standing proud, boulder in the opening, see-through shell (118575, 118877, 13045, 880, 5300)
+## Goal and scope
+
+Laid cave mouths (bake/mouth_land.py seats, bake/mouth_frames.py frames) that read wrong in the screenshot check of m1115bb
+(the coordinator, 2026-11-17; pictures arch ~/mume/storage/ticket-shots/1117-m1115bb/extra/, play, playE, wide per room):
+
+- 118575 S: play camera inside the mountain; playE: a dark liner plugged by boulders under a flat slab with a pale box end; no readable opening.
+- 118877 E: a lone orange rock mound on flat grass with a square grey liner standing proud of it: a portal box.
+- 13045 S: a boxy straight-sided earth mound alone on a plain; the hole sits high in a square notch with the mound's body in front.
+- 880 S: a square pale recess with a flat grey slab face and only a thin dark crack.
+- 5300 S: in hillside rock, but a big grey boulder sits in the opening; from the south the rock mass is a hollow, partly see-through shell.
+
+Owned: bake/mouth_land.py (the raise and the pocket), bake/mouth_frames.py (the frame), src/runtime/rooms/cave_mouth.gd.
+
+## Acceptance
+
+- No laid mouth's raise stands as a lone boxy mound on flat land: on open flat land the ground rises as a natural hill round the
+  mouth, or the mouth is the small closed rock (the user's entrance ladder).
+- No frame or liner stands proud of the land it is set into (tools/entrance_report.py --census: stands proud 0, raised alone 0).
+
+## Validation
+
+tools/entrance_report.py --census on a preview bake; off-screen captures of the five rooms (play, playE, frontS); entrances_smoke.
+
+## Decisions and evidence
+
+- Census (tools/entrance_report.py --census, fix/mouth-backing): "raised alone" = the footprint rises 2.5 or more while the land past
+  the side round it (20 units, outside the footprint) has a median under 1.5 and a 75th percentile under 3.0. Release world
+  (43121626b, before the graded seat choice 7805b80ef): raised alone 50 of 214 laid; preview of fix/mouth-backing (with 7805b80ef):
+  49. Of the 14 seats the graded choice moved, raised alone before: 118877 E, 119109 N, 120333 W, 13045 S, 585 W, 880 S; after: the
+  same less 119109 N. The graded choice moved 10 of the 14 seats 1 to 3 units toward the room (118877 E 3.7 -> 1.7, 13045 S 0 -> -1
+  and 4 along, 880 S -1.6 -> -2.0); it made no new lone mound; whether the nearer seat shows more of the mound's boxy front is unverified.
+- The frame half (proud liners, 118877's tall cleft over a 4.6 face) is fixed on fix/mouth-backing (frames under the land round the
+  pocket: stands proud 92 -> 7 map-wide); the lone mound, the boulder in 5300's opening and its hollow shell are the raise's.
+
+- Census on the shipped world (main 7205e5f87, 2026-11-28, fix/mouth-pipeline): of the named rooms 13045 S and 880 S are now
+  `unlaid` "raised alone on flat land" (the small closed rock: the ladder's last rung, no mound); 118877 E and 5300 S are sunk bare
+  openings, backed (land behind 1.8 / 1.9 over a 1.2 top), not raised alone; 118575 S is backed (land behind 9.7) but caught by no class:
+  its reading says "a tunnel whose iron gate ... is demolished", the edge's door look is iron (iron_gate, bars), and the frame was shut by
+  the rock slab (mouth_frames.leaf_piece() read only the reading's leaf, empty there): the "liner plugged by boulders".
+  5300 S's "boulder in the opening" is its HIDDEN door's leaf (the edge's door: "a boulder in the cave's own arch"), the door rule, not
+  the mouth pipeline; its see-through shell is bake/cave_shell (another ticket). 5706 W is FIX.555's (listed apart).
+- Raised alone 12 on the shipped world: 3 are crawl openings (11011 S, 12361 N, 13137 N), which alone_on_flat() spared outright though
+  11011 S's body rose 7.2 (mouth_land.json raised_most); 1 is a bank (11152 S, never asked). The others the bake kept for relief
+  behind the side on the land before the lay; the census could not tell, because a mouth's `laid` footprint holds only its pocket and
+  face (11011 S: 42 footprint points, 124 raised), so its own body read as relief (hence behind=False).
+- Rules (fix/mouth-pipeline): (1) a crawl opening is spared only while its raise stays under ALONE_RAISE (2.5 over the floor, now one
+  home in mouth_relief.py); (2) the land stage records each mouth's whole raise (mouth_seats.json `raised`), and the census asks the
+  bake's own flat_round() (round and relief behind) outside footprint and raise; (3) the leaf piece follows the reading's leaf, else the
+  way's own door look (iron door look: the iron door, mouth_frames.iron_door()); census class "shut by a rock slab, its door iron".
+
+## Handoff / resume
+
+Updated: 2026-11-28 CET
+Commit: fix/mouth-pipeline (see the branch tip)
+Implemented: the three rules above; census classes "raised alone" (bake's rule on `raised`) and "shut by a rock slab, its door iron"
+Validation: unit tests (test_mouth_relief, test_mouth_frames, mouth/entrance suites) green on arch; census on the shipped world:
+  raised alone 12, stands proud 7, shut by a rock slab with an iron door 1 (118575 S). No dry run of the lay: the mouths are laid inside
+  the join on the land before them, which the shipped world no longer holds (no bakes or previews); the leaf rule moves 118575 S's slab to
+  the iron door by construction (1 -> 0); the crawl rule unlays at most the 3 crawl mounds where their round is flat.
+Next action: land with a bake (mouth stage and frames change); census on the landed world (raised alone then judged on `raised`); the
+  five pictures (play, playE, frontS). Left: stands proud 7 (one flank open beside a natural arch at a corner, 14033 E's dwarven portal
+  proud 3.7: the frame choice), 11152 S's bank mound, FIX.555 (option 1 or 2 not decided).
+Blockers / unverified: pictures; whether the kept raises read as set into relief (now measurable by the census after the bake)
+
+## Verification 2026-11-28: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Mixed. 13045 S: the boxy earth mound is gone, and a small rock with a low hole now sits among trees (13045-play-south). 118575 S: a readable mouth with an iron grate in the mountain face (118575-play-south), though its frame is still built from flat-topped angular blocks (118575-play-north). 118877 E is still a portal box: a square liner with straight plank-like sides and a flat sill stands proud on flat ground, with no mound or rock to set it into (118877-play-south, 118877-close, MAPEDIT.1258/118877-side-east). 880 and 5300 have no pictures.
+
+Look at: 118877 east mouth: the square liner standing proud on flat land (MAPEDIT.1258/118877-side-east); 118575's blocky frame from the north
+
+Pictures:
+- <storage>/tmp/shots-s1128c/FIX.548/118575-play-north.png
+- <storage>/tmp/shots-s1128c/FIX.548/118575-play-south.png
+- <storage>/tmp/shots-s1128c/FIX.548/118575-overview.png
+- <storage>/tmp/shots-s1128c/FIX.548/118575-close.png
+- <storage>/tmp/shots-s1128c/FIX.548/118877-play-north.png
+- <storage>/tmp/shots-s1128c/FIX.548/118877-play-south.png
+- <storage>/tmp/shots-s1128c/FIX.548/118877-overview.png
+- <storage>/tmp/shots-s1128c/FIX.548/118877-close.png
+- <storage>/tmp/shots-s1128c/FIX.548/13045-play-north.png
+- <storage>/tmp/shots-s1128c/FIX.548/13045-play-south.png
+- <storage>/tmp/shots-s1128c/FIX.548/13045-overview.png
+- <storage>/tmp/shots-s1128c/FIX.548/13045-close.png
+
+## Triage 2026-11-30
+
+Verdict c (failed verification, still open): Mouth pipeline landed (1e0eca0a0, 8e8854fe3, a3cc54b43, c4a07aadf); verification 2026-11-28 (e15a03106) mixed/failed: 118877 E still a square liner proud on flat ground, 118575's frame still blocky. Owner: caves (cave mouths). Table: docs/tasks/triage-stale-1130.md.

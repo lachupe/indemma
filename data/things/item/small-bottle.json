@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round-bodied glass bottle standing upright, side view, plain background. Clear glass with a faint green tint, a short neck, and a snug light brown cork stopper. Lightly scratched.",
+   "category": "container",
+   "colours": [
+    "pale greenish clear",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The green tint of the glass is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The small round bottle is made of glass. The cork fits well and makes the bottle suitable for storing liquids.",
+    "flags": [
+     "58 water"
+    ],
+    "identify": "drink container",
+    "key": "small bottle",
+    "keywords": [
+     "bottle",
+     "small"
+    ],
+    "names": [
+     "a small bottle"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small round-bodied glass bottle with a short neck closed by a snug cork. The glass is clear with a faint green tint and lightly scratched.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cc82336f04d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The small round bottle is made of glass",
+   "shown": "at belt",
+   "size_m": [
+    0.12,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a small round glass bottle with a well-fitting cork. Small drink containers can hang at the belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small bottle"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of separate long cloth arm sleeves laid flat side by side on a plain background, top view. Each is a tapered fabric tube from shoulder to wrist with lengthwise stripes of dull brown and faded ochre. A thicker oval padded patch is sewn over each elbow. Neat flat stitching, clean new woollen cloth, simple low-poly shapes.",
+   "category": "clothing",
+   "colours": [
+    "dull brown",
+    "faded ochre",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the cloth or the stripe colours, so wool and earthy stripes are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "about one pound"
+    },
+    "description": "These long sleeves are designed to cover the arms from the shoulder to the wrist. The elbows have an extra pad sewn into them for added protection. The stitching is such that it will not encumber the wearer.",
+    "identify": "clothing",
+    "key": "striped pair of sleeves",
+    "keywords": [
+     "sleeves",
+     "striped",
+     "striped-sleeves"
+    ],
+    "names": [
+     "a striped pair of sleeves"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Clothing",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A pair of separate long cloth sleeves, each a tapered tube reaching from shoulder to wrist. Lengthwise stripes run down the cloth in two muted alternating colours. A thicker oval pad is sewn over each elbow with neat, flat stitching. The cloth is new and clean, with no wear.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "591fe11c2d3a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elbows have an extra pad sewn into them for added protection.",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.14,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes long sleeves from shoulder to wrist with padded elbows, and the name gives the stripes. No weapon kit applies and the client has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-pair-of-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped pair of sleeves"
+ }
+}

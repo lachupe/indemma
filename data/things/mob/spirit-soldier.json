@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A gaunt pale soldier from an old kingdom, full body, neutral A-pose, plain background. Hollow-cheeked ashen face, long colourless hair. Tall crested steel helm, long mail hauberk, faded grey surcoat, straight sword, tall plain kite shield. All colours ashen and washed out. No glow. Low-poly.",
+   "build": "lean",
+   "carries": [
+    "straight sword",
+    "tall shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "challenge"
+   ],
+   "colours": [
+    "ash grey",
+    "faded pale blue-grey",
+    "tarnished steel",
+    "bone white"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "It is not known whether the same spirit in the Ettenmoors and on the Tharbad road should wear other arms."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "spirit-soldier",
+    "names": [
+     "A spirit-soldier"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable dunland-vellum-spirit",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "An ancient spirit, dressed in the arms of a soldier, challenges you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fornost",
+     "the Ettenmoors",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The shade of an ancient soldier of the old kingdom, gaunt and pale, with hollow cheeks and long colourless hair. He wears an old-style high-crested helm, a long mail hauberk and a faded grey surcoat. He holds a straight sword and a tall shield and stands in a challenging guard. The figure is modelled solid in ashen tones, and the client adds the ghostliness.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b4caa26849a6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An ancient spirit, dressed in the arms of a soldier, challenges you.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line describes an ancient spirit in the arms of a soldier. In Fornost that is a fallen soldier of the old kingdom. The current ghost was made for a Dunland notable and shows no arms, so a new armoured figure is made."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:spirit-soldier",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "spirit-soldier"
+ }
+}

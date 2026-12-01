@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "An old metal key laid flat, top view, plain background. Blue-grey metal with a faint blue tint, solid angular bow, sturdy square shank, blocky toothed bit. A few grey cobweb strands cling to it. Matte, dusty surface.",
+   "category": "tool",
+   "colours": [
+    "blue-grey steel",
+    "dusty grey"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The exact metal is not named."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Covered in cobwebs, this key seems to be very old indeed. The metal of the key has a blue hue to it, possibly made from the same stone of the Blue Mountains.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "old metallic key",
+    "keywords": [
+     "key",
+     "old",
+     "metal",
+     "metallic"
+    ],
+    "names": [
+     "an old metallic key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "An old metal key with a faint blue hue, likely of Blue Mountains ore. It has a solid angular bow and a sturdy squared bit, with wisps of cobweb clinging to it.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0526617f8b1b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "possibly made from the same stone of the Blue Mountains",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The blue hue and the Blue Mountains point to dwarven make, which suits a heavy, angular shape."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:old-metallic-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "old metallic key"
+ }
+}

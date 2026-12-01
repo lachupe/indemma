@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single white rose in open bloom with a pale yellow centre on a long green stem with a few leaves and small sharp thorns, laid flat, side view, plain background, muted white and green colours, low-poly",
+   "category": "other",
+   "colours": [
+    "white",
+    "pale yellow",
+    "leaf green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It could reasonably be shown held in the hand, but nothing in the item marks it as holdable."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "Sweetly scented white petals unfold around a pale yellow-fringed centre. The\nbloom rests upon a leafy green stem studded with sharp thorns.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "white rose with leaves and thorny stem",
+    "keywords": [
+     "rose",
+     "flower",
+     "stem",
+     "white"
+    ],
+    "names": [
+     "a white rose with leaves and thorny stem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single white rose in open bloom, its petals unfolding around a pale yellow-fringed centre. It sits on a green stem with a few leaves and sharp thorns along it. Fresh.",
+   "material": [
+    "petal",
+    "stem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a1051e7ed87e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Sweetly scented white petals unfold around a pale yellow-fringed centre.",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The description gives white petals, a yellow-fringed centre and a leafy, thorny stem. It is an object with no slot, so it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-rose-with-leaves-and-thorny-stem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white rose with leaves and thorny stem"
+ }
+}

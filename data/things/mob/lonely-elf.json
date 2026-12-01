@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A thin, gaunt elf man standing in A-pose, full body, plain background, his shoulders slumped. Pale skin, lank dark hair, sad hollow eyes. A soft brown leather jerkin over a faded green shirt, dark breeches, soft boots, a plain ring on one finger. A dagger held loosely in one hand. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [
+    "dagger"
+   ],
+   "clips": [
+    "attack_stab",
+    "sit"
+   ],
+   "colours": [
+    "soft brown leather",
+    "faded green",
+    "pale skin",
+    "dull steel"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "lonely elf",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The elf is skinny and doesn't look very healthy. His eyes are full of remorse and he doesn't seem interested by your\npresence.",
+     "gear": [
+      "a dagger (wielded)",
+      "a soft leather jerkin (worn on body)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "a lonely elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A thin, pale, unhealthy-looking elf with lank hair and hollow eyes full of remorse, his shoulders sunk. He wears a soft leather jerkin and a ring, and holds a dagger loosely. Use the elf archer body made gaunter, with the bow and quiver removed and a dagger in his hand.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0f67d0981c13",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elf is skinny and doesn't look very healthy",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description makes him skinny and remorseful, and his gear is a dagger and a leather jerkin. The archer body fits without its bow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lonely-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lonely elf"
+ }
+}

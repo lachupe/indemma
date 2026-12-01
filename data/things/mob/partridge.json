@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "Small plump partridge, round body, short tail, short legs, feathers patterned brown and white with grey-buff breast, side view, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "peck",
+    "fly"
+   ],
+   "colours": [
+    "earth brown",
+    "dull white",
+    "grey-buff"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "partridge",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "Its feathers patterned in brown and white, this small game bird hides from predators among the low plants and brush.",
+     "kind": "bird",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "a partridge"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A small, plump, round game bird with a short tail and short legs. Its feathers are patterned in brown and white. It crouches low among the brush.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5773d6a4c06d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its feathers patterned in brown and white, this small game bird",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette. The description gives a small brown-and-white game bird, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:partridge",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "partridge"
+ }
+}

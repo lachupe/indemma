@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. An old ruined stone watermill, complete on all four sides, standing on a flat level base, 10 m long, 7 m deep and 8 m tall above a base 14 m by 10 m, one object: the base is a plain stone-walled block in two levels, the high bank 3 m above the dry channel floor, nothing beyond it; the upper doorway's sill is at the high bank's level, the basement opening's sill at the channel floor 3 m lower; two storeys of thick rough grey fieldstone walls, still standing whole; a steep roof of old dark timbers and broken slates, half of it fallen in so the bare rafters show; on the left end face, at the level of the higher ground, one plain stone doorway with a heavy stone lintel and no door, dark inside, the way to the upper floor; on the right side the ground drops 3 m into a dry stone-lined channel, and there against the wall hangs a large broken wooden waterwheel, grey and rotten, several paddles missing, beside it a low dark arched opening into the basement at the bottom of the channel; a short stone-walled mill race, dry, with tufts of grass in it, leads to the wheel. Built by Men long ago in the fields south of the Golden Wood, dry for ages, abandoned, weathered but not crumbled. Muted grey stone, bleached grey wood, dry yellow-green grass, no water, no ivy curtain, no figures, no bright colours, no landscape, no trees, nothing outside the base. The bottom cut flat and level, the low channel side and the high bank side both part of the base. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted earth, wood, stone and hide colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, the fields south of Lorien",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "By an Old Mill 16946 (\"the stony walls of an old watermill still stand here ... though the roof has partly collapsed the walls and the channel which once led water to the wheel have not crumbled yet. A stony doorway leads in to the upper floor of the mill\") and Dry Streambed 16947 east of it, whose way west leads into the Mill Basement 17177 (\"the equipment and inner workings of the mill are rusted and corroded\"); the model stands on the border of the two rooms, the doorway to the upper floor on its west face, the basement opening on its east face down in the dry channel.",
+   "tool": "ChatGPT picture (the user, by hand, batch icons 2026-11-17); Meshy image-to-3D meshy-t2.5 smart topology, texture meshy-n1 (8000 triangles asked)",
+   "when": "2026-11-17",
+   "why": "MAPEDIT.837 (the user: \"the mill, use the mill model on the border of its two entrance rooms\"; of the town-kit watermill placed on 2026-11-16: \"A great ruine entrance btw, but not a mill model\"); icons session"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:watermill-ruined-stone",
+ "jobs": [
+  {
+   "at": "2026-11-17",
+   "credits": 15,
+   "job": "icons-1117-watermill-ruined-stone",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ea8b-c90e-76de-b728-9527f4e9a097",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the icons session, on off-screen Blender stills on arch, 2026-11-17 (storage-notes/models-2026-11-17-icons/)",
+   "bytes": 3431416,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-icons/Watermill_Ruined_Stone.glb",
+    "pack": "meshy-icons-2026-11-17"
+   },
+   "job": "icons-1117-watermill-ruined-stone",
+   "md5": "b8bb442c0f1505ac662f0586b4f6edac",
+   "verdict": "accepted",
+   "when": "2026-11-17",
+   "why": "good against its picture: both levels, door on the end face, wheel and basement arch on the long low side; a mossy sagging surface fills the roof's hole under the rafters; 6967 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "icons-1117",
+   "by": "chatgpt (by hand)",
+   "id": "icons-1117/003-watermill-ruined-stone",
+   "sha256": "6b7341f6ee4ae20df06b5e1d87311a88df7fe919b2ea874bf8cea37b0b169945",
+   "when": "2026-11-17"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

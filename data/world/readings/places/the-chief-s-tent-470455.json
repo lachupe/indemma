@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "the-chief-s-tent-470455",
+ "space": "space:the-chief-s-tent",
+ "bundle_hash": "0565965b511e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The chief's tent is the biggest tent of the Thieves' Camp, entered from the camp to its south through a hidden door. It is a roofed tent full of costly furniture, and under its fine carpet a hidden trapdoor opens onto a ladder down into an earth-walled cache dug beneath it.",
+ "kind": "tent",
+ "rooms": [
+  {
+   "key": "mume:10259622",
+   "name": "The Chief's Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This tent is filled with lots"
+  },
+  {
+   "key": "mume:8178697",
+   "name": "The Chief's Cache",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls are only plain earth"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8178697",
+   "exit": "up",
+   "to": "mume:10259622",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a ladder leads up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a ladder leads up",
+   "A fine carpet lies on the ground"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10259622",
+   "exit": "south",
+   "to": "Thieves' Camp",
+   "what": "a hidden door (tent flap) into the camp, the big tent just north of the fireplace"
+  }
+ ],
+ "doubts": [
+  "The cache is a dug cellar with plain earth walls: the drawing should keep it directly under the tent's carpet, not as a rock cave beside it.",
+  "The cache's terrain is TUNNEL, but its text gives a small dug room under the tent with a ladder, not a tunnel; draw it as an earthen cellar.",
+  "The tent is flagged NO_SUNDEATH and drawn as a built house; it is a cloth tent, so a second look should check that the drawing gives it a tent's soft roof and walls, not masonry."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round turned wooden bowl, dark brown wood, filled with thick brown stew: chunks of meat, orange carrot pieces, pale turnip and potato cubes, soft onion, in brown gravy. Side view at a slight angle, plain light background, simple low-poly shapes.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "gravy brown",
+    "carrot orange",
+    "pale cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text never mentions the bowl itself, so plain wood is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This hearty stew consists of big chunks of the local game and vegetables, cooked in a brownish gravy and pleasantly spiced. You recognise pork, beef, carrots, turnips, taters, onions, and whatever else is in season.",
+    "identify": "food",
+    "key": "bowl of stew",
+    "keywords": [
+     "stew",
+     "bowl",
+     "meal"
+    ],
+    "names": [
+     "a bowl of stew"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A plain round wooden bowl filled to just below the rim with thick brown stew. Big chunks of meat, orange carrot, pale turnip and potato and soft onion show above a brownish gravy. The bowl is turned from dark wood, smooth and a little stained from use.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "73a60c5671a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "big chunks of the local game and vegetables, cooked in a brownish gravy",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a hearty stew of meat and root vegetables in brown gravy. As food it stays in the pack, and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-stew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of stew"
+ }
+}

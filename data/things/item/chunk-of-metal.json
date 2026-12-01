@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An amorphous smooth lump of dark grey iron, the surface evenly smoothed and marked with a faint grid of thin straight crossing lines in slightly lighter grey, like an etched meteorite, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "steel grey",
+    "faint bronze"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The colour of the lines is only 'faintly coloured' and is guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "At first sight, this amorphous chunk of metal looks like the botched result of an apprentice smelter's first attempt at making an iron ingot. A closer look at the evenly smoothed surface, however, reveals the presence of a grid of thin straight lines, faintly coloured, crossing each other at regular angles.",
+    "key": "chunk of metal",
+    "keywords": [
+     "chunk",
+     "metal",
+     "meteoric",
+     "iron"
+    ],
+    "names": [
+     "a chunk of metal"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A shapeless lump of iron with an evenly smoothed surface. A faint grid of thin, crossing straight lines, in the manner of meteoric iron, runs across it.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9c43fc5bdb35",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a grid of thin straight lines, faintly coloured, crossing each other at regular angles",
+   "shown": "not shown",
+   "size_m": [
+    0.13,
+    0.1,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes an amorphous smoothed chunk crossed by a grid of thin lines, and its keywords name it meteoric iron. It is treasure kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chunk-of-metal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chunk of metal"
+ }
+}

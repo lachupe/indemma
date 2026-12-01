@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose cloth hood in muted red, dark green and brown plaid check wool, open face, short shoulder flap, two cloth ties at the back, roomy cut, slightly faded, three-quarter view, plain background",
+   "category": "clothing",
+   "colours": [
+    "muted red",
+    "dark green",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The colours of the plaid and the cloth are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "plaid hood",
+    "keywords": [
+     "hood",
+     "plaid"
+    ],
+    "names": [
+     "a plaid hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose plaid cloth hood that is open at the face and has a short neck flap. Ties at the back fasten it to a shirt, jerkin or cloak. It is cut roomy for turning the head, and it is aged but well kept.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e33e4b80fc2b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.25,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a separate hood that ties to the back of other garments; the plaid comes from its name, and it is aged."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid hood"
+ }
+}

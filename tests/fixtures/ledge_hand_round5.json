@@ -1,0 +1,43 @@
+{
+	"_comment": [
+		"R.3, the ledge, round 5 (docs/ledge-design.md, section 15): the climbs of tests/fixtures/ledge_hand_round4.json with the cliff's seed said by hand (`seed`), which its ledge then makes its choices by in place of the one its two rooms give: seed 3 is a serpentine of two lanes. A fixture, never shipped. The pictures' sheets of one cliff with eight seeds are this file with the cliff's `seed` changed, and with its `rise` 4.6 for the one-storey path."
+	],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"mume:10335322": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:16765578, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:14964877": {
+			"climb": {
+				"evidence": "one storey by hand; MMapper one cell east; the rooms say \"a few marred steps\"",
+				"origin": "hand",
+				"rise": 4.6
+			}
+		},
+		"mume:6046056": {
+			"climb": {
+				"evidence": "pandora:mume2015: dz +1 up to mume:11638440, MMapper one cell north",
+				"origin": "hand",
+				"rise": 2.3
+			}
+		},
+		"mume:8283266": {
+			"climb": {
+				"evidence": "two storeys by hand, its seed by hand; MMapper one cell east",
+				"kind": "path",
+				"origin": "hand",
+				"rise": 9.2,
+				"seed": 3
+			}
+		}
+	},
+	"schema": 3,
+	"spaces": {},
+	"terrain": {},
+	"world": "mume"
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single wild mushroom standing upright, side view, plain background. Rounded pale brown cap with loose flaky white patches on top, short stout off-white stem.",
+   "category": "other",
+   "colours": [
+    "pale brown",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "A mushroom lies here, pale brown in colour. On its cap there are white patches of skin that are loosely attached. It looks safe to eat, and seems to glow faintly.",
+    "flags": [
+     "Magic",
+     "Decays in time"
+    ],
+    "identify": "food",
+    "key": "magic mushroom",
+    "keywords": [
+     "mushroom",
+     "food"
+    ],
+    "names": [
+     "a magic mushroom"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A single mushroom with a stout stem and a rounded, pale brown cap. The cap carries loose white patches of skin. The faint glow is left to the client.",
+   "material": [
+    "mushroom"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9f10c0a3e2d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "pale brown in colour. On its cap there are white patches of skin",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a pale brown cap with loose white patches. The glow is a magic effect the client adds itself, and the mushroom is food, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:magic-mushroom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "magic mushroom"
+ }
+}

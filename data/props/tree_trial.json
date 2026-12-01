@@ -1,0 +1,675 @@
+{
+	"_comment": [
+		"The kit-trees trial (TODO A.15; the user, 2026-10-07: \"Try in one wood, show me\"). OFF as shipped.",
+		"While on, the rooms listed here -- ONE wood, Chetwood by Bree: the 62 FOREST rooms joined by their ways to Southern Chetwood (117901), in the areas the Old East Road and the Road to Fornost -- draw the trees of the Meshy kit Evolution of a Tree (pieces grove_*) in place of the wood's own Nature Kit trees, through the rooms' palette like every kit piece (NatureKit.trial_trees(), TerrainDressing.dress_forest()), and the `tree` prop (6 of the rooms: 117056, 117738, 117739, 117757, 118088, 118141) is one of `prop` (NatureKit.trial_spec(), MapProps.build()). Nothing else on the map changes, and nothing at all while it is off.",
+		"Since 2026-10-07 (the user: \"How would the mirkwood and fangorn look like? We have the dense ceiling out of trees there\") two more woods, in `woods`, on with the same switch: 60 joined rooms of Mirkwood on the Old Forest Road round Deep in the Forest of Mirkwood (116267), a dark wood under a closed canopy (the region's `canopy`: TerrainDressing.dress_deep_forest()), and 60 joined FOREST rooms of Fangorn round A Steady Leaf-fall (21189), which has no `canopy` and is an ordinary old dense wood (dress_forest()). A wood states what differs from the lines below (trial_value()): its colour, its `trees` per look, and for a dark wood `deep` (the models that stand where its tall trees stood, as tall: the region's `tree_height`), `deep_dead` (where its dead trees stood) and `deep_share` (how many of its close-set places take a tree: the kit's crowns are several times as wide). The kit's trees there open from above like the wood's own crowns (Palette.canopy()); the trees past the wood's last rooms (dress_skirt()) and the leaf clumps over the ways (close_canopy()) stay the wood's own.",
+		"A wood's `rooms` there is room -> what the room's description says of its trees: \"dead\" (dead, dying, withered, leafless, rotting trees), \"gnarled\" (gnarled, twisted, knotted, crooked), \"ancient\" (ancient, old, huge, massive, towering trees) or \"\"; matched once on the map's text by /home/db/mume/storage/perf/kit-trees/pictures-2/pick_rooms.py and kept here, so a room's pick is the same every time (the readings hold no such fact: only a free-text `vegetation.trees` feature per reading). `moods` names the models such a room leans on (`lean` times over before the wood's mix, NatureKit.trial_leant()), `mood_heights` how much taller they stand, `mood_dead` the share of bare trees in a dark wood's room that names dead ones.",
+		"`height` (a wood's) scales its kit trees whole; `crown_share` is how much of a kit tree's crown the clearance rule holds it to in an ordinary wood (1 where not said: Chetwood). The kit's oaks are nearly as wide as tall, so at Fangorn's heights (the region's `tree_scale` 1.6) the rule that keeps crowns off the walkable cross and under TerrainDressing.MAX_FOOTPRINT turned nearly every one away and the rooms stood bare (pictures-2/index.md); 0.45 lets them stand, their crowns reaching over the ways.",
+		"Since 2026-10-16 (the user: why only three woods?) every other forest room draws them too, by the `default` wood (NatureKit.trial_wood()): a room no wood's `rooms` lists, in a FOREST or a dark wood's land (a region with a `canopy`). It states what differs from the lines below as a hand wood does: no `prop` (a `tree` prop keeps its own tree outside the hand woods), dark-wood `deep`, `deep_dead` and `deep_share` as Mirkwood's, and `crown_shares` in place of one `crown_share`: region `tree_scale` -> share, straight between them (Chetwood's 0.9 at 1, Fangorn's 1.6 at 0.45; an old dense wood's look counts a quarter taller, as its trees stand; NatureKit.trial_crown()), and `crown_least`: where no kit tree of a room stood at that share, they are planted again at this one, so no room of it stands bare (NatureKit.trial_crown_least()). Its trees per look are the lines below (Chetwood's); heights follow the region's `tree_scale` and `tree_height` as everywhere. A room's mood is read from its name and description as the room is dressed, with the words of pick_rooms.py (NatureKit.read_mood()), so it is the same every time; the hand woods keep their lists and their tuning and win over the default.",
+		"`ranges` (since 2026-10-21, the user: three tree settings by model detail and a Tree shadows row of their own): how far from the camera, in units (a room is 16), a room's scattered kit trees are still drawn, 0 no end, by Game > Graphics… > Small-prop detail (NatureKit.trial_range()): near and normal 120 as Kit (light) drew them under the Balanced preset, far without an end as Kit (full) under Full. Game > Graphics… > Trees picks the set (Kit 2k, Kit high: NatureKit.trial_set()) and Tree shadows every tree's shadow, kit or classic (NatureKit.cast_tree_shadow()); the `kits` rows and `shadows` of before are gone. While the trial is on, the trees outside the woods' dressing are the kit's too (NatureKit.trial_looks(): a room's border trees, a band's and its hedges' trees, the forest band past the woods, a portal's thicket), by this file's `trees` per look and `default` `deep_dead`; the conifers stay (the kit has none).",
+		"Turn it on: set `on` to true here; or for one run leave the file and start with the environment variable INDEMMA_TREE_TRIAL=1 (INDEMMA_TREE_TRIAL=0 forces it off).",
+		"`trees`: the models per forest look (the room's variant: 0 broadleaf, 1 birchwood, 2 conifer, 3 old dense wood); a look not named keeps the wood's own trees (the kit has no conifers). `heights`: how tall a model stands beside the height the wood gives its trees. `tint`, `saturation` and `lift` (added to the colour, -0.4 to 0.4) are laid over the room's palette for the scattered trees (white, 1 and 0: the palette alone; the `tree` prop is always drawn through the palette alone).",
+		"`set`: which models draw the trees named here, in every wood, mood and `tree` prop alike, where Game > Graphics… > Trees chooses none (it wins: Kit 2k the light set, Kit high the first): \"2k\" (as shipped, and where the line is missing) the light set, each tree Meshy's remesh at about 2,000 triangles (pieces grove_*_2k, data/props/meshy_kits/evolution-of-a-tree-2k.json), \"6k\" the first set at about 6,000 (grove_*). The lists below name the models without the set (NatureKit.trial_piece()). The user on the Intel GPU with the first set, 2026-10-07: \"It is very slow. Sluggish.\" (about 7 frames a second in Fangorn and Mirkwood; the Nature Kit's trees are 62 to 456 triangles, up to 16 a room).",
+		"Pictures, before and after: /home/db/mume/storage/perf/kit-trees/pictures/index.md (Chetwood), /home/db/mume/storage/perf/kit-trees/pictures-2/index.md (Mirkwood and Fangorn).",
+		"Since 2026-11-19 (FEAT.321 round 2; the user: \"replace all trees currently used, aside from dead; use some fallbacks, but lets try out style\"): the living trees are the ten of data/props/meshy_kits/trees-1119.json (pieces trees_1119_*: ancient giant, broad oak, pine, fir, birch, beech, willow, mallorn, elm, holly; stylised hand-painted, about 11,000 triangles each, never decimated); the old pack's dead trees (grove_dead_branching, grove_gnarled_tall_bare, grove_old_leaning_heavy) stay. Round 1's pair (trees_test_*) is installed still but no longer named here. `trees` \"2\" is now the conifer look (pine and fir; NatureKit.classic_look() swaps the classic firs for it). A list repeats a model to weigh it.",
+		"`species` (round 2): [pattern, model] rows; a room whose name or description names a tree (whole words, the earliest named wins: NatureKit.room_species()) leans on that model first, `lean` times over, before its mood's. The rows hold the batch notes' fallbacks: spruce, evergreen, cedar, larch, yew -> fir; ash, maple, chestnut, poplar -> beech; alder -> willow; apple, fruit, hawthorn -> holly; oak -> the broad oak (ancient, huge... -> the giant through the `ancient` mood). Read from the room's own words at runtime (the readings' vegetation.trees are a bake input the client has not), so the same room always picks the same.",
+		"`regions` (round 2): for the `default` wood, a region's mix per look (\"0\" broadleaf, \"1\" birchwood, \"2\" conifer, \"3\" old dense, `deep` a dark wood's), weighed from its rooms' readings (vegetation.trees counted per region, 2026-11-19: e.g. Lorien mallorn 227, Mirkwood oak 387 / beech 142 / fir 129, Eriador pine 266 / oak 130 / holly 118); a look a region does not state is the trial's line. A region may also state `tint`, `saturation` and `lift` (NatureKit.trial_tone(): a wood's own word wins): Mirkwood and Dol Guldur dark blue-green like the classic Mirkwood trees, not round 1's near-black. Mallorns stand only in Lorien's mix and where a room names them.",
+		"Since 2026-11-21 (PERF.35, the model set of 2026-11-21: data/props/meshy_kits/models-1121.json): the dead trees are the set's own (m1121_dead_spreading, _tall, _leaning, _snag) in place of the Evolution kit's grove_dead_branching, grove_gnarled_tall_bare and grove_old_leaning_heavy; `species` gains poplar and aspen (m1121_poplar, no longer beech), ash (m1121_ash) and yew (m1121_yew, no longer fir); Mirkwood's and Dol Guldur's dark wood (`deep`, look 3) is led by the dark oak m1121_mirkwood_oak; `young` and `young_fir` are the young trees a classic young broadleaf and small fir stand for (NatureKit.classic_look(), trial_looks()).",
+		"Since PERF.35 step 2 (2026-11-21, PERF.34 \"Two levels\"): the trial is always on (the classic Nature Kit trees retired; INDEMMA_TREE_TRIAL=0 still turns it off for a developer's look) and `set` is gone with the Evolution kit's 2k set: Game > Graphics… > Trees picks the level, full (these models) or light (each family's light model under the same names, ModelSet.LIGHT_OF). The lines above about `on` OFF, `set`, Kit 2k and Kit high are history."
+	],
+	"on": true,
+	"ranges": {
+		"near": 120,
+		"normal": 120,
+		"far": 0
+	},
+	"wood": "Chetwood, by Bree",
+	"rooms": [
+		"117901",
+		"117056",
+		"117899",
+		"117903",
+		"118102",
+		"118103",
+		"118104",
+		"118105",
+		"118106",
+		"118107",
+		"118108",
+		"117861",
+		"117860",
+		"118109",
+		"118118",
+		"118117",
+		"118116",
+		"118119",
+		"118115",
+		"117762",
+		"118121",
+		"117744",
+		"117743",
+		"118172",
+		"118140",
+		"118144",
+		"118141",
+		"118142",
+		"118143",
+		"118087",
+		"118086",
+		"117742",
+		"117741",
+		"117862",
+		"118077",
+		"117864",
+		"118088",
+		"117740",
+		"117739",
+		"117738",
+		"117737",
+		"117736",
+		"117735",
+		"117734",
+		"117733",
+		"117732",
+		"117749",
+		"117750",
+		"117751",
+		"117760",
+		"117731",
+		"117757",
+		"117758",
+		"118127",
+		"118128",
+		"117761",
+		"117763",
+		"117764",
+		"117767",
+		"117765",
+		"118110",
+		"117902"
+	],
+	"trees": {
+		"0": [
+			"trees_1119_broad_oak",
+			"trees_1119_broad_oak",
+			"trees_1119_broad_oak",
+			"trees_1119_beech",
+			"trees_1119_beech",
+			"trees_1119_elm",
+			"trees_1119_birch"
+		],
+		"1": [
+			"trees_1119_birch",
+			"trees_1119_birch",
+			"trees_1119_birch",
+			"trees_1119_beech"
+		],
+		"2": [
+			"trees_1119_pine",
+			"trees_1119_pine",
+			"trees_1119_fir",
+			"trees_1119_fir"
+		],
+		"3": [
+			"trees_1119_ancient_giant",
+			"trees_1119_ancient_giant",
+			"trees_1119_broad_oak",
+			"trees_1119_broad_oak",
+			"trees_1119_beech",
+			"m1121_dead_spreading"
+		]
+	},
+	"prop": [
+		"trees_1119_broad_oak",
+		"trees_1119_elm",
+		"trees_1119_beech"
+	],
+	"prop_widest": 5.0,
+	"heights": {
+		"trees_1119_ancient_giant": 1.3,
+		"trees_1119_broad_oak": 1.0,
+		"trees_1119_pine": 1.15,
+		"trees_1119_fir": 1.05,
+		"trees_1119_birch": 0.85,
+		"trees_1119_beech": 1.1,
+		"trees_1119_willow": 0.8,
+		"trees_1119_mallorn": 1.6,
+		"trees_1119_elm": 1.15,
+		"trees_1119_holly": 0.55,
+		"m1121_poplar": 1.2,
+		"m1121_yew": 0.65,
+		"m1121_ash": 1.1,
+		"m1121_mirkwood_oak": 1.3,
+		"m1121_dead_spreading": 0.95,
+		"m1121_dead_tall": 1.15,
+		"m1121_dead_leaning": 0.8,
+		"m1121_dead_snag": 0.45,
+		"m1121_young_broadleaf": 0.4,
+		"m1121_young_fir": 0.35
+	},
+	"tint": "ffffff",
+	"saturation": 1.0,
+	"lift": 0.0,
+	"moods": {
+		"dead": [
+			"m1121_dead_tall",
+			"m1121_dead_leaning",
+			"m1121_dead_snag",
+			"m1121_dead_spreading"
+		],
+		"gnarled": [
+			"trees_1119_willow",
+			"trees_1119_broad_oak"
+		],
+		"ancient": [
+			"trees_1119_ancient_giant"
+		]
+	},
+	"lean": 3,
+	"mood_heights": {
+		"ancient": 1.2
+	},
+	"mood_dead": 0.5,
+	"woods": {
+		"mirkwood": {
+			"wood": "Mirkwood, on the Old Forest Road",
+			"deep": [
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"trees_1119_ancient_giant",
+				"trees_1119_broad_oak"
+			],
+			"deep_dead": [
+				"m1121_dead_tall",
+				"m1121_dead_tall",
+				"m1121_dead_leaning",
+				"m1121_dead_snag"
+			],
+			"deep_share": 0.45,
+			"height": 1.0,
+			"rooms": {
+				"106248": "ancient",
+				"106245": "",
+				"106251": "dead",
+				"106264": "",
+				"106242": "",
+				"111284": "ancient",
+				"106698": "",
+				"111280": "",
+				"106267": "ancient",
+				"106265": "dead",
+				"107319": "dead",
+				"112485": "",
+				"106239": "dead",
+				"111339": "ancient",
+				"111283": "ancient",
+				"111286": "",
+				"106266": "",
+				"107314": "dead",
+				"106236": "",
+				"111287": "",
+				"107266": "gnarled",
+				"107997": "gnarled",
+				"106233": "dead",
+				"111288": "ancient",
+				"107267": "",
+				"107260": "ancient",
+				"107998": "dead",
+				"106230": "dead",
+				"111289": "",
+				"107261": "",
+				"107265": "gnarled",
+				"107259": "dead",
+				"107999": "ancient",
+				"106715": "",
+				"106227": "",
+				"111290": "",
+				"107262": "ancient",
+				"107257": "ancient",
+				"107235": "gnarled",
+				"106699": "",
+				"106224": "",
+				"112499": "",
+				"111291": "",
+				"107253": "",
+				"106272": "",
+				"106700": "",
+				"107238": "",
+				"106221": "",
+				"111787": "",
+				"111338": "",
+				"111292": "",
+				"107258": "dead",
+				"107252": "",
+				"106270": "",
+				"106688": "",
+				"106273": "",
+				"106701": "",
+				"107280": "ancient",
+				"107282": "",
+				"106218": "dead"
+			}
+		},
+		"fangorn": {
+			"wood": "Fangorn",
+			"trees": {
+				"0": [
+					"trees_1119_broad_oak",
+					"trees_1119_broad_oak",
+					"trees_1119_beech",
+					"trees_1119_beech",
+					"trees_1119_birch",
+					"trees_1119_fir"
+				],
+				"1": [
+					"trees_1119_birch",
+					"trees_1119_birch",
+					"trees_1119_beech"
+				],
+				"3": [
+					"trees_1119_ancient_giant",
+					"trees_1119_ancient_giant",
+					"trees_1119_broad_oak",
+					"trees_1119_beech",
+					"trees_1119_beech"
+				]
+			},
+			"deep": [
+				"trees_1119_ancient_giant"
+			],
+			"deep_dead": [
+				"m1121_dead_tall",
+				"m1121_dead_tall",
+				"m1121_dead_leaning",
+				"m1121_dead_snag"
+			],
+			"deep_share": 0.45,
+			"crown_share": 0.45,
+			"rooms": {
+				"21189": "ancient",
+				"21202": "",
+				"21178": "",
+				"21190": "gnarled",
+				"21188": "ancient",
+				"21203": "",
+				"21201": "",
+				"21212": "",
+				"21173": "",
+				"21177": "gnarled",
+				"21180": "",
+				"21191": "dead",
+				"21187": "",
+				"21200": "",
+				"21213": "",
+				"21192": "ancient",
+				"21211": "gnarled",
+				"21141": "gnarled",
+				"21174": "dead",
+				"21172": "",
+				"21176": "dead",
+				"21179": "",
+				"20865": "gnarled",
+				"21186": "ancient",
+				"21193": "",
+				"21210": "",
+				"20866": "dead",
+				"21221": "",
+				"21128": "",
+				"21142": "",
+				"21140": "ancient",
+				"21171": "gnarled",
+				"20864": "gnarled",
+				"21181": "ancient",
+				"20867": "gnarled",
+				"21209": "gnarled",
+				"21220": "gnarled",
+				"21222": "gnarled",
+				"20859": "",
+				"21127": "",
+				"21129": "",
+				"21143": "",
+				"21138": "gnarled",
+				"20863": "dead",
+				"21170": "gnarled",
+				"21182": "dead",
+				"20868": "ancient",
+				"21219": "",
+				"21225": "gnarled",
+				"21223": "",
+				"21020": "",
+				"20858": "",
+				"20860": "",
+				"21126": "",
+				"21130": "gnarled",
+				"20862": "dead",
+				"21139": "gnarled",
+				"21175": "dead",
+				"21169": "",
+				"21183": ""
+			}
+		}
+	},
+	"default": {
+		"wood": "Every other wood",
+		"prop": [],
+		"crown_shares": {
+			"0.9": 1.0,
+			"1.6": 0.45
+		},
+		"crown_least": 0.45,
+		"deep": [
+			"trees_1119_ancient_giant",
+			"trees_1119_ancient_giant",
+			"trees_1119_broad_oak",
+			"trees_1119_broad_oak",
+			"trees_1119_beech"
+		],
+		"deep_dead": [
+			"m1121_dead_tall",
+			"m1121_dead_tall",
+			"m1121_dead_leaning",
+			"m1121_dead_snag"
+		],
+		"deep_share": 0.45,
+		"saturation": 1.0,
+		"lift": 0.0
+	},
+	"species": [
+		[
+			"mallorns?|mellyrn",
+			"trees_1119_mallorn"
+		],
+		[
+			"pines?",
+			"trees_1119_pine"
+		],
+		[
+			"firs?|spruces?|evergreens?|cedars?|larch(?:es)?",
+			"trees_1119_fir"
+		],
+		[
+			"birch(?:es)?",
+			"trees_1119_birch"
+		],
+		[
+			"poplars?|aspens?",
+			"m1121_poplar"
+		],
+		[
+			"ash trees?|ashwood",
+			"m1121_ash"
+		],
+		[
+			"yews?",
+			"m1121_yew"
+		],
+		[
+			"beech(?:es)?|maples?|chestnuts?|chestnut trees?",
+			"trees_1119_beech"
+		],
+		[
+			"willows?|alders?",
+			"trees_1119_willow"
+		],
+		[
+			"elms?",
+			"trees_1119_elm"
+		],
+		[
+			"holly|hollies|apple trees?|fruit trees?|hawthorns?",
+			"trees_1119_holly"
+		],
+		[
+			"oaks?",
+			"trees_1119_broad_oak"
+		]
+	],
+	"regions": {
+		"anduin": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_birch",
+				"trees_1119_beech",
+				"trees_1119_willow",
+				"trees_1119_elm"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		},
+		"angmar": {
+			"0": [
+				"trees_1119_birch",
+				"trees_1119_birch",
+				"trees_1119_broad_oak"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		},
+		"bree": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_willow",
+				"trees_1119_beech",
+				"trees_1119_elm"
+			]
+		},
+		"dunland": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_birch",
+				"trees_1119_willow"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		},
+		"eriador": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_holly",
+				"trees_1119_holly",
+				"trees_1119_birch",
+				"trees_1119_beech",
+				"trees_1119_willow"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		},
+		"fangorn": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_beech",
+				"trees_1119_birch"
+			],
+			"2": [
+				"trees_1119_fir",
+				"trees_1119_pine"
+			],
+			"3": [
+				"trees_1119_ancient_giant",
+				"trees_1119_ancient_giant",
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_beech"
+			]
+		},
+		"grey_havens": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_birch",
+				"trees_1119_holly",
+				"trees_1119_elm"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir",
+				"trees_1119_fir"
+			]
+		},
+		"lorien": {
+			"0": [
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_elm",
+				"trees_1119_birch"
+			],
+			"1": [
+				"trees_1119_birch",
+				"trees_1119_birch",
+				"trees_1119_mallorn"
+			],
+			"3": [
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_elm"
+			],
+			"deep": [
+				"trees_1119_mallorn",
+				"trees_1119_mallorn",
+				"trees_1119_mallorn"
+			],
+			"saturation": 2.2,
+			"lift": 0.03
+		},
+		"mirkwood": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_beech",
+				"trees_1119_birch"
+			],
+			"2": [
+				"trees_1119_fir",
+				"trees_1119_fir",
+				"trees_1119_pine"
+			],
+			"3": [
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"trees_1119_ancient_giant",
+				"trees_1119_ancient_giant",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech"
+			],
+			"deep": [
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"trees_1119_ancient_giant",
+				"trees_1119_broad_oak"
+			],
+			"tint": "b4d2cc",
+			"saturation": 1.0,
+			"lift": 0.06
+		},
+		"dol_guldur": {
+			"deep": [
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"m1121_mirkwood_oak",
+				"trees_1119_ancient_giant",
+				"trees_1119_broad_oak"
+			],
+			"tint": "b4d2cc",
+			"saturation": 1.0,
+			"lift": 0.06
+		},
+		"misty_mountains": {
+			"0": [
+				"trees_1119_birch",
+				"trees_1119_broad_oak"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir",
+				"trees_1119_fir"
+			]
+		},
+		"old_forest": {
+			"0": [
+				"trees_1119_willow",
+				"trees_1119_willow",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech"
+			],
+			"3": [
+				"trees_1119_ancient_giant",
+				"trees_1119_ancient_giant",
+				"trees_1119_willow",
+				"trees_1119_broad_oak"
+			]
+		},
+		"rivendell": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_beech"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		},
+		"shire": {
+			"0": [
+				"trees_1119_elm",
+				"trees_1119_elm",
+				"trees_1119_broad_oak",
+				"trees_1119_broad_oak",
+				"trees_1119_beech",
+				"trees_1119_beech",
+				"trees_1119_holly"
+			]
+		},
+		"trollshaws": {
+			"0": [
+				"trees_1119_broad_oak",
+				"trees_1119_birch"
+			],
+			"2": [
+				"trees_1119_pine",
+				"trees_1119_pine",
+				"trees_1119_fir"
+			]
+		}
+	},
+	"young": [
+		"m1121_young_broadleaf"
+	],
+	"young_fir": [
+		"m1121_young_fir"
+	]
+}

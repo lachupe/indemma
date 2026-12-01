@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "uruk",
+   "basis": "implied",
+   "brief": "A tall muscular orc warrior with swart grey skin in full dull iron plate armour and thick iron boots, holding a broad curved scimitar, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "broad scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "bash"
+   ],
+   "colours": [
+    "dull iron",
+    "black iron",
+    "swart grey",
+    "dark leather"
+   ],
+   "culture": "uruk",
+   "doubts": [
+    "The wiki only guesses he is an uruk; he may be a large common orc."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "tall orc",
+    "names": [
+     "Tall Orc"
+    ],
+    "now": {
+     "archetype": "uruk",
+     "how": "notable tall-orc",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "notable": {
+      "archetype": "uruk",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/orc/Ironbound_Marauder.fbx"
+      ],
+      "role": "notable",
+      "title": "Tall orc"
+     },
+     "smob": true
+    },
+    "race": "orc",
+    "room": [],
+    "side": "shadow",
+    "wiki": {
+     "loads": "Full regular metal set + thick metal boots + broad scimitar.",
+     "location": "From Wyrdda ford follow road: 3n 3e n 3e n e n 2e n open brush 2w n e open floor d open runes d.",
+     "strategy": "Tall Orc is an uruk in my opinion, and 5 lowbie orcs follow him - so solo warrior can't handle them all. For solo, good strategy is nuke /flee. But watch out: members of opposite race can easily trap you inside - just block floor. In such occasion quickly go: w open obsidian u s pick/open statue 6s w s open boulder w s w open foliage u. Though, statue is hard to pick (over 50% pick plus upgraded picks needed), but it is bashable. Only portable rooms are 1w and 2w from brush."
+    }
+   },
+   "look": "A tall, straight-limbed orc chieftain in a full set of plain metal armour with thick iron boots, wielding a broad scimitar. Five lesser orcs follow him. Keep the hand-chosen heavy orc model.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63c4d54b86e4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Tall Orc",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "It is a hand-chosen notable. The wiki loads give full metal armour and a broad scimitar, which fit the Ironbound Marauder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall orc"
+ }
+}

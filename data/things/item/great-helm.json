@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A closed flat-topped metal great helm, front three-quarter view. A riveted cross of darker iron covers the face and sides. It has two square eye slots and small round breathing holes in the lower face, with simple engraved line patterns around the openings. Worn grey steel with small dents. Plain grey background.",
+   "category": "helm",
+   "colours": [
+    "grey steel",
+    "dark iron",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The maker's culture is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "well-seasoned",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "seven pounds"
+    },
+    "description": "This helm is reinforced with an additional layer of darker metal in the form of a cross which covers a large part of the sides and face. Two square slots for the eyes and some holes for breathing are surrounded by some simple, decorative runes.",
+    "identify": "metal plate mail armour",
+    "key": "great helm",
+    "keywords": [
+     "helm",
+     "great",
+     "metal",
+     "helmet"
+    ],
+    "names": [
+     "a great helm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A closed, flat-topped great helm covering the whole head. A cross-shaped layer of darker metal is riveted over the face and sides. Two square eye slots sit in the cross arms and small breathing holes pierce the lower face, framed by simple engraved runes that do not glow. It is used and seasoned, with dents and dulled steel.",
+   "material": [
+    "steel",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "98873b8d8c0d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Two square slots for the eyes and some holes for breathing",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.23,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a reinforcing cross of darker metal, square eye slots, breathing holes and decorative runes, which gives it a distinct look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:great-helm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "great helm"
+ }
+}

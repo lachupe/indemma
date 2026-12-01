@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular glass bottle, upright, side view, on a plain background. Dark smoky grey-brown glass with uneven lopsided sides, no two alike, and a flat even bottom. A short neck plugged with a plain tan cork. Simple low-poly shapes.",
+   "category": "other",
+   "colours": [
+    "smoky grey",
+    "dark brown",
+    "cork tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bottle is made of dark, stained glass which upon closer inspection yields an almost smokey complexion. A simple cork stopper plugs the mouth of the bottle. The shape is quite unnatural; no sides are the same, and it is even only on its bottom.",
+    "flags": [
+     "Shadows"
+    ],
+    "identify": "potion",
+    "key": "sombre bottle",
+    "keywords": [
+     "bottle",
+     "sombre",
+     "potion"
+    ],
+    "names": [
+     "a sombre bottle"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small bottle of dark, smoky stained glass, misshapen so that no two sides match. Only its flat bottom is even. A plain cork stopper plugs the narrow mouth.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc1b4e20c106",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dark, stained glass which upon closer inspection yields an almost smokey complexion",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.08,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text gives dark smoky glass, a cork stopper, and an unnatural shape that is even only on its bottom. It is a potion kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sombre-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sombre bottle"
+ }
+}

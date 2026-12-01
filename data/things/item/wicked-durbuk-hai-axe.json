@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short one-handed axe, crude roughly hammered black iron head with an asymmetric heavy blade and a sharp honed bright edge, the head bound to a short twisted dark wooden shaft by thick wrapped white leather straps mottled with black and dull red-brown stains, side view laid flat, plain grey background",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dark brown",
+    "dirty white",
+    "dull red-brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "cleaving",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.8,
+    "description": "This axe has an iron head crafted for raw brutality. The attention of whoever wrought it was clearly focused on the cruelly-honed edge of the blade rather than on the aesthetic form of the head. The axe-head is bound by thick leather straps to a dark shaft of twisted wood roughly one and a half feet long. Mottled black and red stains discolour the otherwise white colour of the leather.",
+    "identify": "metal cleaving weapon",
+    "key": "wicked durbuk-hai axe",
+    "keywords": [
+     "axe",
+     "durbuk-hai",
+     "durbuk",
+     "clweapon",
+     "wicked"
+    ],
+    "names": [
+     "a wicked Durbuk-hai axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 234
+   },
+   "kit": "axe",
+   "look": "A short orc hand-axe with a crude, roughly hammered black iron head and a cruelly honed, bright-edged blade. The head is lashed to a dark, twisted wooden shaft about 0.45 m long with thick white leather straps. The leather is mottled with black and dull red stains.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ff0f0d4f6369",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bound by thick leather straps to a dark shaft of twisted wood roughly one and a half feet long",
+   "shown": "at belt",
+   "size_m": [
+    0.5,
+    0.2,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a crude iron head bound by stained white leather to a twisted shaft of about one and a half feet. That look of its own needs a new model rather than the stock axe kit, and the Durbuk-hai are orcs."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wicked-durbuk-hai-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wicked durbuk-hai axe"
+ }
+}

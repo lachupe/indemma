@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round stone fountain of speckled grey granite, wide basin with thick low rim, a carved stone stalk shaped like a plant stem rising from the centre with a small spout on top, still flat water surface in the basin, weathered plain stone, side view, plain grey background.",
+   "category": "other",
+   "colours": [
+    "granite grey",
+    "dark grey",
+    "pale speckled grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "What the carven stalk depicts is not said; a plain plant stem is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The fountain is attractive, yet was built to be sturdy. The grey stone appears to be granite, and in the centre of the fountain a carven stalk spurts water to fill the fountain.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "drink container",
+    "key": "large grey fountain",
+    "keywords": [
+     "fountain",
+     "grey",
+     "water"
+    ],
+    "names": [
+     "a large grey fountain"
+    ],
+    "now": {},
+    "type": "Drink container"
+   },
+   "kit": "",
+   "look": "A broad, sturdy round basin of grey granite with a thick, low rim. A carved stone stalk, like a plant stem, rises from the centre with a spout at its top. The stone is weathered and plain, built for strength more than ornament.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1ba8c0c77b7a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The grey stone appears to be granite, and in the centre of the fountain a carven stalk spurts water",
+   "shown": "not shown",
+   "size_m": [
+    2.5,
+    2.5,
+    1.5
+   ],
+   "v": "iw-1",
+   "why": "The text names 'grey stone' that 'appears to be granite' and 'a carven stalk' at the centre. It is a fixed room fixture, so it is not carried; the running water is left to the client's effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-grey-fountain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large grey fountain"
+ }
+}

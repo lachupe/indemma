@@ -1,0 +1,56 @@
+{
+	"name": "mapedit91-animal-pen",
+	"who": "the user, 2026-10-25",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				460.0,
+				-62.0,
+				464.0,
+				-55.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8344",
+			"frame": "",
+			"at": [
+				462.0,
+				-56.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.91 (the user, 2026-10-25: \"mapedit 91 - errors are gone. The animal pen right now looks like just a door though. It may be very well worth making a small special icon for it, or may be retrying placing it in the world. Actually. lets give a try to squeezing this room into the room north.\"): End of the Path (8344) the north half of its cell (462,-57), the Animal Pen (8343) the south half; the gate in the fence crosses their shared line. Its words: \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides.\" Undo: drop this line and the other of this spec, and the `state` of space:animal-pen to put the instance back (the commit before)."
+		},
+		{
+			"room": "map:8343",
+			"frame": "",
+			"at": [
+				462.0,
+				-57.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.91 (the user, 2026-10-25: \"mapedit 91 - errors are gone. The animal pen right now looks like just a door though. It may be very well worth making a small special icon for it, or may be retrying placing it in the world. Actually. lets give a try to squeezing this room into the room north.\"): the Animal Pen (8343) the south half of End of the Path's cell (462,-57), an open yard fenced only on its north edge, granite on the other sides (readings.json sides); the instance of the first pass rejected. Its words: \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides.\" Undo: drop this line and the other of this spec, and the `state` of space:animal-pen to put the instance back (the commit before).",
+			"was": [
+				462,
+				-60,
+				0
+			]
+		}
+	],
+	"spaces": {
+		"space:animal-pen": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.91 (the user, 2026-10-25: \"mapedit 91 - errors are gone. The animal pen right now looks like just a door though. It may be very well worth making a small special icon for it, or may be retrying placing it in the world. Actually. lets give a try to squeezing this room into the room north.\"): the instance of 2026-10-24 rejected, the pen squeezed into 8344's cell in the world frame instead (a hand rejection also overrides the found.json entry until its next refresh). Undo: drop the `state`, restore the rooms/display/front/portals of the commit before."
+		}
+	}
+}

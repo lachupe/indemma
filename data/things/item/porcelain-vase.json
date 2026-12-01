@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small delicate porcelain vase standing upright, rounded belly, narrow neck, slightly flared lip, thin smooth walls of grey faintly translucent ceramic with tiny dull silvery specks scattered through it, no painted pattern, plain background, side view, soft even light.",
+   "category": "container",
+   "colours": [
+    "smoky grey",
+    "pale silver-grey"
+   ],
+   "condition": "new",
+   "culture": "dwarven",
+   "doubts": [
+    "The vase's shape and height are not described, so the rounded-belly form is a guess.",
+    "'smell glittery specks' is likely a typo for 'small'."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a beautiful and delicate vase. It is made of a grey, translucent material, with smell glittery specks shining within it. The Dwarves jealously guard the secret of its making.",
+    "identify": "container",
+    "key": "porcelain vase",
+    "keywords": [
+     "vase"
+    ],
+    "names": [
+     "a porcelain vase"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small, delicate vase with a rounded belly, a narrow neck and a slightly flared lip, thin-walled and smoothly finished. The body is a grey, faintly translucent ceramic flecked with tiny glittering specks. It is undecorated apart from its fine dwarven-made material, and it is unchipped.",
+   "material": [
+    "porcelain"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "920fd397e83f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of a grey, translucent material",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.12,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names a grey, translucent porcelain with glittery specks, made by Dwarves. It weighs about a pound, so it is small and would be carried rather than displayed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:porcelain-vase",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "porcelain vase"
+ }
+}

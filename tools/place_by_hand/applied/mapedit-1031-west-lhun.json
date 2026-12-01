@@ -1,0 +1,18 @@
+[
+"rooms map:543 boundaries",
+"rooms map:543 door_looks",
+"rooms map:543 door_sizes",
+"rooms map:543 position",
+"rooms map:744 position",
+"rooms map:744 size",
+"rooms map:745 position",
+"rooms map:745 size",
+"rooms map:943 boundaries",
+"rooms map:943 door_looks",
+"rooms map:943 door_sizes",
+"rooms map:943 position",
+"spaces space:a-small-farmhouse",
+"spaces space:abandoned-dwarven-mine-deep",
+"spaces space:inside-a-tree-of-rowans",
+"spaces space:roadside-alehouse"
+]

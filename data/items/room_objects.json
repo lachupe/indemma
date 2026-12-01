@@ -1,0 +1,3598 @@
+{
+"about": "The lines of MMapper's map (the <contents> of its rooms) that name something in a room which nobody can pick up: a fixture (furniture, a well, a board, a statue, a tree ...) or a feature (snow, a glow, plants growing). A room object whose line is here is not loot: it is no heap and no Get; it is a prop to build. Made by tools/room_objects.py (the lines sorted by a model through the batch tool, 2026-11-03, checked against a first rule-based sorting; 284 of 4380 lines differed, the reading won). Each entry: [class, noun, prop kind]. Correct by hand in play; the user tells of mistakes. 'also_props': lines of things that CAN be taken and are also worth drawing (a skeleton lies in the dust): the loot heap keeps them, the props bake (tools/props_bake.py fill_contents) draws them too. Each: [noun, registry kind]. Creatures are never listed (the user, 2026-11-03: any mob may be dead, so it is no prop): every line either sorting called a mob, or marking an aura, was dropped (36 lines: writhing vines, shifting roots, scarecrows ...); a creature that is not in Room.Chars is still no prop. Bushes, shrubs and holly were dropped as well (the user: a growing bush may be a creature, 2026-11-03): 42 lines. Lines that read as a trap or a moving plant (ensnare, writhe, whip, shift uneasily, reach out) were dropped too: 5. The remains of a dead creature (a heap of rotting compost) are features: they are never drawn. Also dropped (the user): the corpses of dead creatures (the remains ... in a heap of rotting compost: they are looted, not hidden) and the silky web (an item that can be taken, one place only): 20 lines. Cut lines (fragments) and plants you can pick (flowers, berries, mushrooms, herbs, leaves) are never listed either (the user, 2026-11-03: they are herbs or creatures, sometimes missing): 64 lines. 'live_lines': signs and the like (a sign, a signpost, a plaque): they appear and are taken down, so they are NOT in the static list the props bake reads; the client treats them as fixed (no loot, a Read verb) from the live room contents only (the user, 2026-11-03). 'stationary_mobs': creatures that look like things and do not move (a supermob that is a tree): neither baked as props nor treated as fixed; drawn from afar only once the client can swap the prop for the live figure when the room is observed and drop it when the creature is dead (the user, 2026-11-03; FEAT on stationary mobs). Bulletin boards are the developers' own part of the game, not the world (the user, 2026-11-03): their lines are live lines too -- no static prop; one dynamic board prop is drawn when the live room contents show one (57 lines). The user's marks on the sorted review (2026-11-03): every sign and note and 29 named trees were unticked; the signs are live lines, the trees stationary mobs (FEAT.191). Boats of every sort (canoes, rafts, ferries) are live lines: the same canoe is one line or 'four canoes', and they move (the user, 2026-11-03); 15 more lines. An anvil can be taken (the user, 2026-11-03): its line is not here, it is loot: 1 line(s). Weather lines (water, snow on the ground) are conditions, not props: live lines of kind weather, to be shown dynamically (the user, 2026-11-03; FEAT.192): 3 lines. The Mirkwood webs that engulf an exit are an exit blocker until burned: live lines of kind exit_block (the user, 2026-11-03; FEAT.193): 6 lines. Cobwebs that ensnare the player (the user, 2026-11-03: may be dynamic) are a live line of kind web_hazard (FEAT.193): 1 line. The Unqalome chasm line is drawn only while the player's silky web is attached there (the user, 2026-11-03): a live line of kind attached_web (FEAT.193): 1 line. Ropes tied by players (descending below / hanging from above) are rope mechanics, not props (the user, 2026-11-03): live lines of kind rope (FEAT.194): 3 lines (tied below, tied to the east, hanging from above); rope bridges stay static props. Lines found ONLY in the area Valinor (the Ainur and staff land: boards, Alqualonde, Tirion, Avallone; mortals cannot enter) are moved to excluded_valinor and are in no list or prop until one is seen in the actual game (the user, 2026-11-03): 19 lines. The six 'In the rack are ...' lines are one rack with different things in it (the user, 2026-11-03): each is the rack prop of its room (a container, opened live for what is inside); the weapons named are its contents, never props or loot of the room: 6 lines. The user's final marks on the sorted review (2026-11-03): 12 fixture lines left unticked are no longer drawn as props (their class is now feature; they stay hidden from the loot heap). The rack lines stay (one rack, varying contents); unticked skeleton lines stay in also_props (loot that may be predrawn, actionable on entry); Valinor-only lines stay excluded.",
+"also_props": {
+"A dwarven skeleton lies on the ground, entangled in vines.": [
+"skeleton",
+"bones"
+],
+"A pile of gnawed bones is heaped here.": [
+"bones",
+"bones"
+],
+"A skeleton is lying here half-buried in the mud.": [
+"skeleton",
+"bones"
+],
+"A skeleton lies on the bottom of the underwater cave, half-buried in mud.": [
+"skeleton",
+"bones"
+],
+"A skeleton of some humanoid lies in the dust.": [
+"skeleton",
+"bones"
+],
+"A strange white skull lies on the floor looking at you.": [
+"skull",
+"bones"
+],
+"A tiny skeleton lies here, partially embedded in the dusty ground.": [
+"skeleton",
+"bones"
+],
+"An ancient dwarven skeleton lies upon the floor.": [
+"skeleton",
+"bones"
+],
+"An ancient, crumbling skeleton lies under a broken pillar.": [
+"skeleton",
+"bones"
+],
+"The burnt and blackened skeletal remains of a human are here.": [
+"remains",
+"bones"
+],
+"The rib-bone of a no-longer animated skeleton lies here.": [
+"rib-bone",
+"bones"
+],
+"The rib-bone of an animated skeleton lies here.": [
+"rib-bone",
+"bones"
+]
+},
+"excluded_valinor": {
+"A circular pool, adorned by silver lamps, blazes with a golden light.": [
+"fixture",
+"pool",
+"fountain",
+[
+"1834 The Great Square"
+]
+],
+"A crystal pool, inscribed with the night sky, sits at the centre of the court.": [
+"fixture",
+"pool",
+"fountain",
+[
+"1796 The Court of Stars"
+]
+],
+"A graceful sign can be seen at the beginning of the quay.": [
+"fixture",
+"sign",
+"sign",
+[
+"95764 Upon the Lamplit Quay"
+]
+],
+"A graceful sign can be seen at the western end of the wharf.": [
+"fixture",
+"sign",
+"sign",
+[
+"1802 Lamplit Quays of Avallone"
+]
+],
+"A large bulletin board, entitled &quot;Ainur&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"112516 Garden of the Ainur"
+]
+],
+"A large bulletin board, entitled &quot;AnduinZones&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113234 Vale of Anduin/Road to Tharbad"
+]
+],
+"A large bulletin board, entitled &quot;Bug&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113228 Bug Board"
+]
+],
+"A large bulletin board, entitled &quot;Builder's&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113229 The Entrance to the Ainur's Garden"
+]
+],
+"A large bulletin board, entitled &quot;Dolguldur&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113236 Southern Mirkwood Construction Co."
+]
+],
+"A large bulletin board, entitled &quot;Idea&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113227 Idea Board"
+]
+],
+"A large bulletin board, entitled &quot;Lorien&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113235 Lothlorien"
+]
+],
+"A large bulletin board, entitled &quot;Mirkwood&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113237 Mirkwood"
+]
+],
+"A large bulletin board, entitled &quot;MiscZones&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113231 Building Archive"
+]
+],
+"A large bulletin board, entitled &quot;Shapers&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113223 The Shapers' Board"
+]
+],
+"A large bulletin board, entitled &quot;Tolkien&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board",
+[
+"113224 Tolkien Forum"
+]
+],
+"A large sign is posted upon the wall for you to read.": [
+"fixture",
+"sign",
+"sign",
+[
+"18052 Halls of Awaiting"
+]
+],
+"A sign about RULES and COMMON SENSE stands here.": [
+"fixture",
+"sign",
+"sign",
+[
+"112516 Garden of the Ainur"
+]
+],
+"A silver pool sits underneath the centre terrace of the Tower of Avallone.": [
+"fixture",
+"pool",
+"fountain",
+[
+"1807 Under the Great Tower"
+]
+],
+"A white-painted counter sits near an open window overlooking the sea.": [
+"fixture",
+"counter",
+"table",
+[
+"115632 Tol Eressea Wharf Reception"
+]
+]
+},
+"lines": {
+"A Dwarven battering ram stands here.": [
+"feature",
+"battering ram",
+"other"
+],
+"A beautiful bookshelf with intricate carvings stands in the corner of the room.": [
+"fixture",
+"bookshelf",
+"rack"
+],
+"A bed of crimson coals provides heat to the pot above it.": [
+"feature",
+"coals",
+""
+],
+"A beer barrel has been left here.": [
+"fixture",
+"barrel",
+"barrel"
+],
+"A bent pine tree extends its scant branches in a modest attempt at survival.": [
+"fixture",
+"tree",
+"tree"
+],
+"A big open crate takes up a quarter of the room.": [
+"fixture",
+"crate",
+"chest"
+],
+"A black candle burns in a silver stand, giving off little light.": [
+"feature",
+"candle",
+"other"
+],
+"A black pond is here, filled with putrid water.": [
+"feature",
+"pond",
+""
+],
+"A black pond of water is here.": [
+"feature",
+"pond",
+""
+],
+"A blasted forge, built into the rear wall, warms the area.": [
+"fixture",
+"forge",
+"forge"
+],
+"A blood-stained target hangs on a wall.": [
+"fixture",
+"target",
+"other"
+],
+"A bloody meat hook hangs from the ceiling.": [
+"fixture",
+"meat hook",
+"other"
+],
+"A blooming water-lily floats on the surface of the water.": [
+"feature",
+"water-lily",
+""
+],
+"A boiling pot of water bubbles and pops here on a bed of coals.": [
+"fixture",
+"pot",
+"other"
+],
+"A boulder is here, lying on the edge of the ledge.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A boulder lies here on the trail.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A brick-lined forge is here, emitting heat and light.": [
+"fixture",
+"forge",
+"forge"
+],
+"A broken cabinet rests against a partial wall.": [
+"fixture",
+"cabinet",
+"other"
+],
+"A broken slab of rock rests in the centre of the chamber.": [
+"fixture",
+"slab",
+"boulder"
+],
+"A broken stalagmite, ground flat, serves as a makeshift table here.": [
+"fixture",
+"stalagmite",
+"table"
+],
+"A broken water trough lies surrounded by grass.": [
+"fixture",
+"trough",
+"other"
+],
+"A broken wheelbarrow sits near a pile of rubble.": [
+"fixture",
+"wheelbarrow",
+"cart"
+],
+"A bronze lever sits on a raised dais of polished stone.": [
+"fixture",
+"lever",
+"lever"
+],
+"A brook babbles here cascading off the rocks.": [
+"feature",
+"brook",
+""
+],
+"A brown pond between old branches and roots is here.": [
+"feature",
+"pond",
+""
+],
+"A brown pond between reeds connects to a waterway to the north.": [
+"feature",
+"pond",
+""
+],
+"A brown pond between reeds connects to a waterway to the south.": [
+"feature",
+"pond",
+""
+],
+"A bubbling brook winds through the valley.": [
+"feature",
+"brook",
+""
+],
+"A bubbling pool of hot water is here, steam rising from its surface.": [
+"feature",
+"pool",
+""
+],
+"A bulging sack, dripping blood, hangs from the ceiling.": [
+"fixture",
+"sack",
+"other"
+],
+"A bulky cocoon hangs from the ceiling.": [
+"fixture",
+"cocoon",
+"other"
+],
+"A carrot is growing here.": [
+"feature",
+"carrot",
+""
+],
+"A circle of stones is obscured behind tall, majestic trees.": [
+"fixture",
+"circle",
+"other"
+],
+"A circular stone well has been built here.": [
+"fixture",
+"well",
+"well"
+],
+"A clear pool forms on the edge of a stream among large, round stones.": [
+"feature",
+"pool",
+""
+],
+"A clear pool of water has formed amongst some nearby tree roots.": [
+"feature",
+"pool",
+""
+],
+"A clear spring babbles as cool water trickles out of the grassy earth.": [
+"feature",
+"spring",
+""
+],
+"A clear spring babbles as cool water trickles out of the ground.": [
+"feature",
+"spring",
+""
+],
+"A clear spring generally used for relaxation is here.": [
+"feature",
+"spring",
+""
+],
+"A clear spring gurgles and feeds small streams of water into a nearby pond.": [
+"feature",
+"spring",
+""
+],
+"A clear-watered, turquoise pond is here in between of small hills.": [
+"feature",
+"pond",
+""
+],
+"A cluster of dark green, feathery fronds flourishes in the shade.": [
+"feature",
+"fronds",
+""
+],
+"A cluster of white star-shaped forget-me-nots flourish here in reminiscence.": [
+"feature",
+"forget-me-nots",
+""
+],
+"A cold shroud of dark grey mist covers the ground.": [
+"feature",
+"mist",
+""
+],
+"A colossal tree dominates the landscape, its vast canopy towering above.": [
+"fixture",
+"tree",
+"tree"
+],
+"A colossal tree, its trunk as wide as a small cottage, stands here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A colourful tapestry strikes a sharp contrast with its surroundings.": [
+"fixture",
+"tapestry",
+"other"
+],
+"A comfortable-looking mossy stone lies here.": [
+"fixture",
+"stone",
+"boulder"
+],
+"A couple of burning logs sit in a pile.": [
+"fixture",
+"logs",
+"fireplace"
+],
+"A crude barricade is being hastily assembled to the south.": [
+"fixture",
+"barricade",
+"other"
+],
+"A crude blood-stained wooden table covered in entrails is here.": [
+"fixture",
+"table",
+"table"
+],
+"A crude shelf has been made from a wooden plank bolted to the stone wall.": [
+"fixture",
+"shelf",
+"rack"
+],
+"A crude shelter is here, built of woven vines and thatched with thistle stalks.": [
+"fixture",
+"shelter",
+"other"
+],
+"A crude wooden table made of black wood stands here.": [
+"fixture",
+"table",
+"table"
+],
+"A crude, charred altar with a thick altarstone stands here.": [
+"fixture",
+"altar",
+"altar"
+],
+"A crumbling fountain is in the middle of the place.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A crumbling stone bench leans into the earth here.": [
+"fixture",
+"bench",
+"bench"
+],
+"A crumbling well filled with dusty water sprouts feebly from the ground.": [
+"fixture",
+"well",
+"well"
+],
+"A crystal-clear lake is here at the base of the valley.": [
+"feature",
+"lake",
+""
+],
+"A dark chest covered in mildew and cobwebs lies here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A dark oaken chest, embellished with silver, stands by the wall.": [
+"fixture",
+"chest",
+"chest"
+],
+"A dark stone chest sits on the ground.": [
+"fixture",
+"chest",
+"chest"
+],
+"A dead tree is here, its skeletal branches reaching upward like giant thorns.": [
+"fixture",
+"tree",
+"tree"
+],
+"A decaying mining cart rests on one wheel here.": [
+"fixture",
+"cart",
+"cart"
+],
+"A decaying shelf bows and creaks with age.": [
+"fixture",
+"shelf",
+"rack"
+],
+"A deep alcove covered in ash cuts into the eastern wall.": [
+"fixture",
+"alcove",
+"other"
+],
+"A deep gloom surrounds you, inky globes and tendrils circling you.": [
+"feature",
+"gloom",
+""
+],
+"A deep, impenetrable darkness lingers here.": [
+"feature",
+"darkness",
+""
+],
+"A deep, jagged crack runs vertically down the east wall.": [
+"feature",
+"crack",
+""
+],
+"A deeply black, oddly shaped cloud of mist has gathered here.": [
+"feature",
+"mist",
+""
+],
+"A defensive wooden structure is here, protecting the eastern edge of the chasm.": [
+"fixture",
+"structure",
+"other"
+],
+"A dense patch of dark ferns grows in the shade.": [
+"feature",
+"ferns",
+""
+],
+"A desecrated mound rises from the ground, its contents scattered.": [
+"fixture",
+"mound",
+"other"
+],
+"A desiccated corpse hangs in a tangled web, its lifeblood completely drained.": [
+"fixture",
+"corpse",
+"other"
+],
+"A faded gaming table sits in the dirt.": [
+"fixture",
+"table",
+"table"
+],
+"A fallen tree lies on the ground, its clump of roots pointing upwards.": [
+"fixture",
+"tree",
+"tree"
+],
+"A finely crafted crystal lamp is hanging from a tree branch.": [
+"fixture",
+"lamp",
+"other"
+],
+"A foul chest stands in the corner, stinking of rotten meat.": [
+"fixture",
+"chest",
+"chest"
+],
+"A funeral chest carved in bas-relief finally draws one's attention.": [
+"fixture",
+"chest",
+"chest"
+],
+"A funeral chest, carved in bas-relief, finally draws one's attention.": [
+"fixture",
+"chest",
+"chest"
+],
+"A giant boulder is here, slightly recessed into the northern wall.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A giant boulder sits here among the swaying grasses.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A giant brick forge sits in the center of the room.": [
+"fixture",
+"forge",
+"forge"
+],
+"A gigantic thistle lies rotting on the ground.": [
+"feature",
+"thistle",
+""
+],
+"A goblin corpse hangs from a treelimb.": [
+"fixture",
+"corpse",
+"other"
+],
+"A golden lever sits on a raised dais of polished stone.": [
+"fixture",
+"lever",
+"lever"
+],
+"A golden nugget is half-embedded in the ground.": [
+"feature",
+"nugget",
+"other"
+],
+"A graceful and slender tree grows here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A granite chest is here, its sides inlaid with wood.": [
+"fixture",
+"chest",
+"chest"
+],
+"A granite well is situated on top of a stone dais.": [
+"fixture",
+"well",
+"well"
+],
+"A grass-choked creek lies between a bend in the hills.": [
+"feature",
+"creek",
+""
+],
+"A grass-clogged creek lies at the base of two hills.": [
+"feature",
+"creek",
+""
+],
+"A great pine tree is here, ancient beyond reckoning.": [
+"fixture",
+"tree",
+"tree"
+],
+"A great portcullis made from dark wood is here, damaged heavily by a recent cave-in.": [
+"fixture",
+"portcullis",
+"other"
+],
+"A great stone table has been set here.": [
+"fixture",
+"table",
+"table"
+],
+"A great throne, a grim blend of jagged iron and stone, looms over the cavern.": [
+"fixture",
+"throne",
+"other"
+],
+"A grotesque oblong eggsac dangles ominiously from the ceiling.": [
+"fixture",
+"eggsac",
+"other"
+],
+"A half-decayed corpse of a horned bat-like creature is hanging here.": [
+"fixture",
+"corpse",
+"other"
+],
+"A half-rotten corpse is hanging here.": [
+"fixture",
+"corpse",
+"other"
+],
+"A heavy chest of oak, banded with iron, stands here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A heavy desk, made of solid oak, stands here.": [
+"fixture",
+"desk",
+"table"
+],
+"A heavy white stone sits in the corner.": [
+"fixture",
+"stone",
+"boulder"
+],
+"A heavy, reinforced chest sits in the corner of the room.": [
+"fixture",
+"chest",
+"chest"
+],
+"A high and strong tree, scarred by axes, stands here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A hollow tree is growing upright here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A huge boulder rests here on top of the ridge.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A huge cage is here, sitting by the side of a small house.": [
+"fixture",
+"cage",
+"other"
+],
+"A huge clock is standing here.": [
+"fixture",
+"clock",
+"other"
+],
+"A huge lever is embedded in the north wall.": [
+"fixture",
+"lever",
+"lever"
+],
+"A huge stone slab lies here, its surface etched with markings.": [
+"fixture",
+"slab",
+"other"
+],
+"A huge stone stands upright atop the hill, jutting into the sky.": [
+"fixture",
+"stone",
+"boulder"
+],
+"A huge, bronze throne covered in dented armor and bloody skulls rests here.": [
+"fixture",
+"throne",
+"other"
+],
+"A huge, smoking campfire is burning here.": [
+"fixture",
+"campfire",
+"fireplace"
+],
+"A humanoid skull is hanging on the wall.": [
+"fixture",
+"skull",
+"other"
+],
+"A humongous pile of polished bones covers the cavern floor.": [
+"feature",
+"bones",
+""
+],
+"A large and finely decorated harp of white marble has been built here.": [
+"fixture",
+"harp",
+"other"
+],
+"A large and sturdy cabinet stands against the wall.": [
+"fixture",
+"cabinet",
+"other"
+],
+"A large bonfire is burning here.": [
+"fixture",
+"bonfire",
+"fireplace"
+],
+"A large bookshelf sits against the wall.": [
+"fixture",
+"bookshelf",
+"rack"
+],
+"A large boulder is here, it must be heavy.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A large boulder sits in the middle of the path.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A large boulder sits precariously at the edge of the cliff.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A large cabinet capable of storing goods is here.": [
+"fixture",
+"cabinet",
+"other"
+],
+"A large chest bearing the faded emblem of a white tree sits here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A large chest of stone sits solidly here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A large copper cauldron stands here on three short, stout legs.": [
+"fixture",
+"cauldron",
+"other"
+],
+"A large crack lies in the floor, dividing the area down the middle.": [
+"feature",
+"crack",
+""
+],
+"A large crystal lamp, standing upon a copper column, faces out to sea.": [
+"fixture",
+"lamp",
+"other"
+],
+"A large crystal stands out between the rocks.": [
+"fixture",
+"crystal",
+"other"
+],
+"A large elm tree spreads its branches over the surrounding land.": [
+"fixture",
+"elm tree",
+"tree"
+],
+"A large encrusted cedar chest is standing here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A large extending poplar tree with dark branches grows here.": [
+"feature",
+"tree",
+"tree"
+],
+"A large flat rock lies here, its surface etched with markings.": [
+"fixture",
+"rock",
+"boulder"
+],
+"A large flat stone lies on the ground outside a tent.": [
+"fixture",
+"stone",
+"boulder"
+],
+"A large fountain, made from grey stone, pours water from its centre.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A large painting of the Mayor hangs on the western wall.": [
+"fixture",
+"painting",
+"other"
+],
+"A large patch of multi-coloured lichen growths is here in the centre of the grove.": [
+"feature",
+"lichen",
+""
+],
+"A large pile of boulders is sitting here, probably debris from a rockslide.": [
+"fixture",
+"boulders",
+"boulder"
+],
+"A large pile of guano has formed in the centre of the tunnel.": [
+"feature",
+"guano",
+""
+],
+"A large pile of guano sits in the centre of the cavern.": [
+"feature",
+"guano",
+""
+],
+"A large pool of dark water is here covered by a thick layer of scum.": [
+"feature",
+"pool",
+""
+],
+"A large pool of mud is spreading here.": [
+"feature",
+"mud",
+""
+],
+"A large potato is growing here.": [
+"feature",
+"potato",
+""
+],
+"A large slab of rock hangs precariously off the shelf.": [
+"fixture",
+"slab",
+"boulder"
+],
+"A large stately oak tree grows here.": [
+"fixture",
+"oak tree",
+"tree"
+],
+"A large stone chest is here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A large stone chest with ebony bands stands here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A large stone fireplace with a roaring fire warms the room.": [
+"fixture",
+"fireplace",
+"fireplace"
+],
+"A large toadstool grows nearby.": [
+"feature",
+"toadstool",
+""
+],
+"A large torch glows brightly and is firmly attached to the wall.": [
+"fixture",
+"torch",
+"other"
+],
+"A large, dusty alcove sits in a wall, smelling of soot.": [
+"fixture",
+"alcove",
+"other"
+],
+"A large, engraved sarcophagus lies on the floor.": [
+"fixture",
+"sarcophagus",
+"sarcophagus"
+],
+"A large, engraved sarcophagus sits on a raised dais.": [
+"fixture",
+"sarcophagus",
+"altar"
+],
+"A large, flat stone is visible beneath a layer of lichens and fallen leaves.": [
+"fixture",
+"stone",
+"boulder"
+],
+"A large, flat-topped boulder is here.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A large, marble sarcophagus sits on a raised dais in the centre of the cave.": [
+"fixture",
+"sarcophagus",
+"other"
+],
+"A large, round boulder is here, worn smooth by the weather.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A large, sturdy table made from oak is sitting here.": [
+"fixture",
+"table",
+"table"
+],
+"A lever of dull metal sticks out of the wall to the west.": [
+"fixture",
+"lever",
+"lever"
+],
+"A lever sticks out of the wall beside the iron gate.": [
+"fixture",
+"lever",
+"lever"
+],
+"A light carpet covers the floor.": [
+"feature",
+"carpet",
+""
+],
+"A lone, dead tree stands solitary among the vegetation.": [
+"fixture",
+"tree",
+"tree"
+],
+"A lonely fir tree stands here in lone majesty.": [
+"fixture",
+"tree",
+"tree"
+],
+"A long slide has been built into a steep part of the eastern hillside.": [
+"fixture",
+"slide",
+"other"
+],
+"A long stalactite hangs from the ceiling here.": [
+"feature",
+"stalactite",
+""
+],
+"A long stone fireplace with a dim red glow warms the room.": [
+"fixture",
+"fireplace",
+"fireplace"
+],
+"A long table occupies the middle of the room.": [
+"fixture",
+"table",
+"table"
+],
+"A long trunk lies on the ground, rotting away.": [
+"fixture",
+"trunk",
+"chest"
+],
+"A long water trough made of wood stands here.": [
+"fixture",
+"trough",
+"other"
+],
+"A long, flat boulder lies on its side, providing a place to rest.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A long, heavy wooden bench stands centrally in the barn.": [
+"fixture",
+"bench",
+"bench"
+],
+"A low and wide-spread tree grows here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A mailbox stands here stuffed full of messages.": [
+"fixture",
+"mailbox",
+"other"
+],
+"A makeshift table stands here constructed out of several crates.": [
+"fixture",
+"table",
+"table"
+],
+"A mass of choking bindweed grows here.": [
+"feature",
+"bindweed",
+""
+],
+"A mass of vines entangles all who cross its path.": [
+"feature",
+"vines",
+""
+],
+"A mass of vines reaches out from the surrounding brush.": [
+"feature",
+"vines",
+""
+],
+"A massive barrow rises ominously out of the earth.": [
+"fixture",
+"barrow",
+"other"
+],
+"A massive bear-shaped fountain stands here.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A massive boulder sits at the edge of the overhang.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A massive boulder with faded letters rests in the corner of the crossing.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A massive forlorn tree grows here, dominating the forest.": [
+"fixture",
+"tree",
+"tree"
+],
+"A massive obstruction of uprooted trees blocks the road to the south.": [
+"fixture",
+"obstruction",
+"boulder"
+],
+"A massive pile of rubble covers the ground.": [
+"feature",
+"rubble",
+""
+],
+"A massive red and brown granite boulder towers here.": [
+"fixture",
+"boulder",
+"boulder"
+],
+"A massive tangle of roots grows down from above, covering the walls and floor.": [
+"feature",
+"roots",
+""
+],
+"A massive tree grows here stretching through the foliage.": [
+"fixture",
+"tree",
+"tree"
+],
+"A massive tree rots where it stands.": [
+"fixture",
+"tree",
+"tree"
+],
+"A messy bed with a stained blanket stands in the corner.": [
+"fixture",
+"bed",
+"bed"
+],
+"A metal forge with a raging fire warms the cavern.": [
+"fixture",
+"forge",
+"forge"
+],
+"A meticulously carved fountain, made from the finest of marble stands here.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A monstrous grey, putrid fungus is here entirely enveloping a large boulder.": [
+"feature",
+"fungus",
+"other"
+],
+"A mossy pool of water has formed in a depression on the cavern's floor.": [
+"feature",
+"pool",
+""
+],
+"A mound of stone has been raised here, forming an ancient grave.": [
+"fixture",
+"grave",
+"other"
+],
+"A muddy brown pond connects to a waterway toward the north.": [
+"feature",
+"pond",
+""
+],
+"A mushroom-covered basin is here, filled with clear water.": [
+"fixture",
+"basin",
+"other"
+],
+"A musty old chest is here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A natural throne sits atop a dais of black rock.": [
+"fixture",
+"throne",
+"other"
+],
+"A neat straw pallet is lying here.": [
+"fixture",
+"pallet",
+"bed"
+],
+"A noticeable crack runs down one of the walls.": [
+"feature",
+"crack",
+""
+],
+"A painting of three dwarves hangs on the wall.": [
+"fixture",
+"painting",
+"other"
+],
+"A pair of huge stalactites hang in the darkness over the lake.": [
+"fixture",
+"stalactites",
+"other"
+],
+"A pallet covered in a variety of thick, soft furs sits against one wall.": [
+"fixture",
+"pallet",
+"bed"
+],
+"A partly mummified cadaver is dangling in a web.": [
+"fixture",
+"cadaver",
+"other"
+],
+"A patch of moss grows here on a wet, flat stone.": [
+"feature",
+"moss",
+""
+],
+"A patch of star-shaped moss covers the ground.": [
+"feature",
+"moss",
+""
+],
+"A petite web glistens along the bottom corner of cavern rock.": [
+"feature",
+"web",
+""
+],
+"A pile of boulders lies here, covered in ivy.": [
+"fixture",
+"boulders",
+"boulder"
+],
+"A pile of broken shelves lie at the foot of the eastern wall.": [
+"fixture",
+"shelves",
+"other"
+],
+"A pile of broken timber and scrap iron lies here, the remains of a destroyed wagon.": [
+"fixture",
+"wagon",
+"cart"
+],
+"A pile of plain-sawed lumber boards is stacked against a wall.": [
+"fixture",
+"lumber",
+"other"
+],
+"A pile of unidentifiable garbage is everywhere.": [
+"feature",
+"garbage",
+""
+],
+"A placid pond is here, inviting you to take a refreshing drink.": [
+"feature",
+"pond",
+""
+],
+"A pool has formed in a hollow in the rock, its water dark and clouded.": [
+"feature",
+"pool",
+""
+],
+"A pool of bubbling mud is here.": [
+"feature",
+"mud",
+""
+],
+"A pool of darkish water has formed in a depression of the stone.": [
+"feature",
+"pool",
+""
+],
+"A pool of foul, black water fills the bottom of this hole.": [
+"feature",
+"pool",
+""
+],
+"A pool of thick, red liquid covers a section of the ground.": [
+"feature",
+"pool",
+""
+],
+"A pool of water has formed here, slowly flowing into the cracks.": [
+"feature",
+"pool",
+""
+],
+"A pool with many big pieces of ice floating in it is here.": [
+"feature",
+"pool",
+""
+],
+"A protrusion of rock juts out from the wall.": [
+"fixture",
+"protrusion",
+"other"
+],
+"A purple dresser sits against the wall, ancient and creaky.": [
+"fixture",
+"dresser",
+"other"
+],
+"A roaring waterfall splashes noisily onto the surface of the water.": [
+"feature",
+"waterfall",
+""
+],
+"A roofless stone gazebo stands in the centre of the cobblestone circle.": [
+"fixture",
+"gazebo",
+"other"
+],
+"A rope ladder hangs down from the trees above.": [
+"fixture",
+"ladder",
+"other"
+],
+"A rosewood chest with runic markings stands in a corner.": [
+"fixture",
+"chest",
+"chest"
+],
+"A rotten corpse is hanging here.": [
+"fixture",
+"corpse",
+"other"
+],
+"A rotting corpse is hanging here, covered in thousands of eggs.": [
+"fixture",
+"corpse",
+"other"
+],
+"A rotting tree lies here, covered in sticky web.": [
+"fixture",
+"tree",
+"tree"
+],
+"A rough wooden bunkbed is pushed against the back wall.": [
+"fixture",
+"bunkbed",
+"bed"
+],
+"A roughly woven hammock hangs from the ceiling.": [
+"fixture",
+"hammock",
+"bed"
+],
+"A rudimentary fireplace is built into the east wall.": [
+"fixture",
+"fireplace",
+"fireplace"
+],
+"A rusty mechanical contraption hangs from the ceiling.": [
+"fixture",
+"contraption",
+"other"
+],
+"A scorching forge with a smoking fire warms the area.": [
+"fixture",
+"forge",
+"forge"
+],
+"A scrawny, injured willow tree grows here between the rocks.": [
+"fixture",
+"willow tree",
+"tree"
+],
+"A shallow creek runs meekly at the base of the hill.": [
+"feature",
+"creek",
+""
+],
+"A shallow pond is here, tinted green with algae.": [
+"feature",
+"pond",
+""
+],
+"A shimmering glow is here, emitting pale, green, light.": [
+"feature",
+"glow",
+""
+],
+"A shipwreck lies on its side on the rocky beach.": [
+"fixture",
+"shipwreck",
+"boat"
+],
+"A short, squat stalagmite grows from the cavern floor here.": [
+"fixture",
+"stalagmite",
+"other"
+],
+"A sickly beech tree with drooping branches leans into the slope.": [
+"fixture",
+"tree",
+"tree"
+],
+"A silver lever sits on a raised dais of polished stone.": [
+"fixture",
+"lever",
+"lever"
+],
+"A simple wooden chair sits here.": [
+"fixture",
+"chair",
+"other"
+],
+"A simple wooden chest is here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A simple wooden wagon, missing its rear wheels, sits here.": [
+"fixture",
+"wagon",
+"cart"
+],
+"A simple, worn cot sits close to the ground here.": [
+"fixture",
+"cot",
+"bed"
+],
+"A single oak tree stands dead and broken, a long crack running down its centre.": [
+"fixture",
+"tree",
+"tree"
+],
+"A skull is here, spiked to the end of a pole.": [
+"fixture",
+"skull",
+"other"
+],
+"A slimy, rotting elven corpse, partially cocooned, hangs here.": [
+"fixture",
+"corpse",
+"other"
+],
+"A small and tough weed grows here.": [
+"feature",
+"weed",
+""
+],
+"A small and well-kept fire lights and warms the room.": [
+"feature",
+"fire",
+""
+],
+"A small barrel made of aged oak and strong iron hoops stands here.": [
+"feature",
+"barrel",
+"barrel"
+],
+"A small barrel stands on the ground.": [
+"feature",
+"barrel",
+"barrel"
+],
+"A small barrow, covered in grass, rises slightly above the ground.": [
+"fixture",
+"barrow",
+"other"
+],
+"A small box is attached to the post of a vegetable stand.": [
+"fixture",
+"box",
+"chest"
+],
+"A small brown pond connects to a waterway leading north.": [
+"feature",
+"pond",
+""
+],
+"A small campfire burns here, its embers barely giving off any light.": [
+"feature",
+"campfire",
+"other"
+],
+"A small campfire burns here, its low flames giving off only a little light.": [
+"fixture",
+"campfire",
+"fireplace"
+],
+"A small campfire is here, ready to be lit.": [
+"feature",
+"campfire",
+"other"
+],
+"A small cluster of clover grows here.": [
+"feature",
+"clover",
+""
+],
+"A small fountain made of polished rock is here.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A small fungi-covered basin is here, filled with clear water.": [
+"fixture",
+"basin",
+"other"
+],
+"A small green mound rises from the ground.": [
+"feature",
+"mound",
+""
+],
+"A small ironbound barrel made of fine oak rests here.": [
+"fixture",
+"barrel",
+"barrel"
+],
+"A small lever of metal is attached to the eastern wall.": [
+"fixture",
+"lever",
+"lever"
+],
+"A small mound rises from the disturbed ground.": [
+"feature",
+"mound",
+""
+],
+"A small oaken table has been set here.": [
+"fixture",
+"table",
+"table"
+],
+"A small patch of dark-green moss grows in the deepest shade.": [
+"feature",
+"moss",
+""
+],
+"A small pool of red-stained water lies here.": [
+"feature",
+"pool",
+""
+],
+"A small pool of stale water has formed.": [
+"feature",
+"pool",
+""
+],
+"A small pool of water has collected on the ground.": [
+"feature",
+"pool",
+""
+],
+"A small waterway coming from the west forks toward the north and south.": [
+"feature",
+"waterway",
+""
+],
+"A small white fountain is here.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A small, bubbling creek flows peacefully here.": [
+"feature",
+"creek",
+""
+],
+"A small, clear pool is here, fed by steadily dripping water.": [
+"feature",
+"pool",
+""
+],
+"A small, dense tangle of roots covers the ground.": [
+"feature",
+"roots",
+""
+],
+"A small, underground pool sits here crowned by stalactites.": [
+"feature",
+"pool",
+""
+],
+"A smoking pot is here emitting a foul stench.": [
+"fixture",
+"pot",
+"other"
+],
+"A solemn group of statues stands in eternal contemplation.": [
+"fixture",
+"statues",
+"statue"
+],
+"A solid ironbound chest is here.": [
+"fixture",
+"chest",
+"chest"
+],
+"A solid, but stunted, rowan tree has established itself here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A solitary fir tree stands here surrounded by corrupted trees.": [
+"fixture",
+"fir tree",
+"tree"
+],
+"A soot-filled creek runs between the hills here.": [
+"feature",
+"creek",
+""
+],
+"A stained wooden bench sits here in the mud.": [
+"fixture",
+"bench",
+"bench"
+],
+"A statue of Aucher the Troll is here.": [
+"fixture",
+"statue",
+"statue"
+],
+"A statue of a robed figure is here, its arms outstretched to the east and west.": [
+"fixture",
+"statue",
+"statue"
+],
+"A statue of a troll is posed in a moment of flight yet forever frozen in stone.": [
+"fixture",
+"statue",
+"statue"
+],
+"A statue of a troll mother is here, clutching her infant in a stony embrace.": [
+"fixture",
+"statue",
+"statue"
+],
+"A statue of a troll stands here, its fists grasping a thick chain.": [
+"fixture",
+"statue",
+"statue"
+],
+"A stone bed lies here next to a slab with carvings.": [
+"fixture",
+"bed",
+"bed"
+],
+"A stone sarcophagus lies on the floor.": [
+"fixture",
+"sarcophagus",
+"other"
+],
+"A stone statue with Elven features stands watch here, spear in hand.": [
+"fixture",
+"statue",
+"statue"
+],
+"A stove stands against one wall here.": [
+"fixture",
+"stove",
+"other"
+],
+"A stunted tree struggles to grow on the steep slope.": [
+"fixture",
+"tree",
+"tree"
+],
+"A sturdy bed made from solid oak lies here, covered in warm blankets.": [
+"fixture",
+"bed",
+"bed"
+],
+"A sturdy crate made of nailed wooden planks sits on the floor.": [
+"fixture",
+"crate",
+"chest"
+],
+"A sturdy peg for hanging armour from is on the wall.": [
+"fixture",
+"peg",
+"other"
+],
+"A sturdy peg for hanging armour is on the wall.": [
+"fixture",
+"peg",
+"other"
+],
+"A sturdy pier stands in the river.": [
+"fixture",
+"pier",
+"other"
+],
+"A sturdy rope bridge stretches eastward to another tree.": [
+"fixture",
+"bridge",
+"other"
+],
+"A sturdy rope bridge stretches to another tree to the west.": [
+"fixture",
+"bridge",
+"other"
+],
+"A sturdy swing is hanging here from a lonely mallorn.": [
+"fixture",
+"swing",
+"other"
+],
+"A sturdy target for arrows, made out of thatch, stands here.": [
+"fixture",
+"target",
+"other"
+],
+"A sturdy, wooden chest sits here amidst the dust.": [
+"fixture",
+"chest",
+"chest"
+],
+"A swamp iris grows here.": [
+"feature",
+"iris",
+""
+],
+"A tall and majestic oak tree grows here, surveying the lands about it.": [
+"fixture",
+"oak tree",
+"tree"
+],
+"A tall pine tree grows here.": [
+"fixture",
+"pine tree",
+"tree"
+],
+"A tall rock, shaped like a tooth, stretches toward the sky.": [
+"fixture",
+"rock",
+"boulder"
+],
+"A tall stack of lumber sits in the centre of a clearing.": [
+"fixture",
+"stack of lumber",
+"other"
+],
+"A tall statue of a dwarf, dressed in metal armour stands here.": [
+"fixture",
+"statue",
+"statue"
+],
+"A tall statue of a dwarf, dressed in metal armour, stands here.": [
+"fixture",
+"statue",
+"statue"
+],
+"A tall statue of a dwarven warrior stands in a niche in the wall.": [
+"fixture",
+"statue",
+"statue"
+],
+"A tall stone jar with a heavy lid is positioned here.": [
+"fixture",
+"jar",
+"other"
+],
+"A tall, stately, dome-topped tree grows here.": [
+"fixture",
+"tree",
+"tree"
+],
+"A target sits in the corner of the room.": [
+"fixture",
+"target",
+"other"
+],
+"A tattered cocoon dangles from a tree.": [
+"fixture",
+"cocoon",
+"other"
+],
+"A thick stump is all that remains of what must have been a majestic tree.": [
+"fixture",
+"stump",
+"other"
+],
+"A thick, broken stalagmite rises up from the floor.": [
+"fixture",
+"stalagmite",
+"other"
+],
+"A thin, silky spider web spans the tunnel in a criss-cross pattern.": [
+"feature",
+"web",
+""
+],
+"A tile protrudes from the northern wall.": [
+"fixture",
+"tile",
+"other"
+],
+"A tile protrudes from the southern wall.": [
+"fixture",
+"tile",
+"other"
+],
+"A tiny pool of black water lies in a ditch here.": [
+"feature",
+"pool",
+""
+],
+"A tool rack with several hooks is nailed to the wall.": [
+"fixture",
+"rack",
+"rack"
+],
+"A toppled monolith lies on the ground.": [
+"fixture",
+"monolith",
+"boulder"
+],
+"A tree trunk that has fallen to the ground is covered in moss.": [
+"fixture",
+"tree trunk",
+"other"
+],
+"A trickle of water flows into a dark pool.": [
+"feature",
+"water",
+""
+],
+"A twisted and charred gate of iron lies in ruin.": [
+"fixture",
+"gate",
+"other"
+],
+"A verdant pond is here, teeming with life.": [
+"feature",
+"pond",
+""
+],
+"A vernal pool is here, partially hidden among the rushes.": [
+"feature",
+"pool",
+""
+],
+"A very old stump is securely rooted into the ground here.": [
+"fixture",
+"stump",
+"other"
+],
+"A wain lies wrecked and in pieces on the side of the road.": [
+"fixture",
+"wain",
+"cart"
+],
+"A warm blanket covers the ground.": [
+"feature",
+"blanket",
+""
+],
+"A warped tree draped with lichen reigns over a quiet clearing.": [
+"fixture",
+"tree",
+"tree"
+],
+"A warped, dead tree trunk stands tall and contorted in the sour muck.": [
+"fixture",
+"trunk",
+"tree"
+],
+"A water basin made of fine oak is here.": [
+"fixture",
+"basin",
+"other"
+],
+"A waterway is winding its way through reeds.": [
+"feature",
+"waterway",
+""
+],
+"A weapons rack stands against the wall.": [
+"fixture",
+"rack",
+"rack"
+],
+"A weather-worn statue lies near the road here, having toppled over decades ago.": [
+"fixture",
+"statue",
+"statue"
+],
+"A weathered wooden trough rests against the shed wall.": [
+"fixture",
+"trough",
+"other"
+],
+"A web has been spun across the corner of the room.": [
+"feature",
+"web",
+""
+],
+"A well used clothes line is strung between two walls.": [
+"fixture",
+"clothes line",
+"other"
+],
+"A well-crafted white fountain is here, water pouring forth from it.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"A well-used clothes line is strung between two walls.": [
+"fixture",
+"clothes line",
+"other"
+],
+"A white marble statue stands silently guarding the threshold to the forge.": [
+"fixture",
+"statue",
+"statue"
+],
+"A white, oddly shaped cloud of mist lies here.": [
+"feature",
+"mist",
+""
+],
+"A white-painted bench is here.": [
+"fixture",
+"bench",
+"bench"
+],
+"A wide and shallow basin of silver rests here on a pedestal.": [
+"fixture",
+"basin",
+"other"
+],
+"A wide stone well sinks deep into the ground here.": [
+"fixture",
+"well",
+"well"
+],
+"A wide variety of moss covers the ground.": [
+"feature",
+"moss",
+""
+],
+"A withered husk hangs here, drained of all life.": [
+"fixture",
+"husk",
+"other"
+],
+"A wooden bench stands on one side of the table.": [
+"fixture",
+"bench",
+"bench"
+],
+"A wooden chest stands in the corner.": [
+"fixture",
+"chest",
+"chest"
+],
+"A wooden cupboard stands here.": [
+"fixture",
+"cupboard",
+"other"
+],
+"A wooden dartboard hangs on the wall.": [
+"fixture",
+"dartboard",
+"other"
+],
+"A wooden peg is attached to the western wall.": [
+"fixture",
+"peg",
+"other"
+],
+"A wooden saddle rack is built into the wall.": [
+"fixture",
+"saddle rack",
+"rack"
+],
+"A wooden shelf has been mounted to the wall.": [
+"fixture",
+"shelf",
+"rack"
+],
+"A wooden stool sits in the corner.": [
+"fixture",
+"stool",
+"other"
+],
+"A wooden vegetable stand is set near the juncture of the farm road and the lane.": [
+"fixture",
+"stand",
+"table"
+],
+"A wooden, two-wheeled cart stands here.": [
+"fixture",
+"cart",
+"cart"
+],
+"An Ancient Black Altar stands in the centre of the room.": [
+"fixture",
+"altar",
+"altar"
+],
+"An abandoned hunter's platform rests high up in an old hornbeam tree.": [
+"fixture",
+"platform",
+"other"
+],
+"An abandoned swing creaks her melody in the wind.": [
+"fixture",
+"swing",
+"other"
+],
+"An altar is here, glowing with a bright light.": [
+"fixture",
+"altar",
+"altar"
+],
+"An ancient Elven mural decorates the walls, depicting a victory over the wyrm.": [
+"feature",
+"mural",
+""
+],
+"An ancient altar carved of dark, grey stone rests in the centre of the room.": [
+"fixture",
+"altar",
+"altar"
+],
+"An ancient barrow, covered in thorns and thistles, swells from the earth.": [
+"fixture",
+"barrow",
+"other"
+],
+"An ancient black altar is here, standing before a pool of dark water.": [
+"fixture",
+"altar",
+"altar"
+],
+"An ancient black altar stands in the centre of the room.": [
+"fixture",
+"altar",
+"altar"
+],
+"An ancient dwarven rune stone stands at the top of the staircase.": [
+"fixture",
+"rune stone",
+"other"
+],
+"An apple tree with bright green leaves grows here.": [
+"fixture",
+"tree",
+"tree"
+],
+"An arrow rack is hanging on the tunnel's wall.": [
+"fixture",
+"rack",
+"rack"
+],
+"An arrow rack stands upright in the corner.": [
+"fixture",
+"rack",
+"rack"
+],
+"An elegant marble chest sits against the wall.": [
+"fixture",
+"chest",
+"chest"
+],
+"An empty pair of rusty shackles are here, fastened to the wall.": [
+"fixture",
+"shackles",
+"other"
+],
+"An enormous dragon skull blocks passage to the north.": [
+"fixture",
+"skull",
+"other"
+],
+"An enormous, stinking pile of dung sits in the corner of the room.": [
+"feature",
+"dung",
+""
+],
+"An iron cage, rusted yet sturdy, rests here.": [
+"fixture",
+"cage",
+"other"
+],
+"An iron railing runs through the cave.": [
+"fixture",
+"railing",
+"other"
+],
+"An oaken wine rack stands here.": [
+"fixture",
+"wine rack",
+"rack"
+],
+"An old and rickety wooden chest stands in a forgotten corner.": [
+"fixture",
+"chest",
+"chest"
+],
+"An old bell hangs from a decaying rope here.": [
+"fixture",
+"bell",
+"other"
+],
+"An old iron stove stands against the north wall.": [
+"fixture",
+"stove",
+"fireplace"
+],
+"An old rundown shack with no door stands on the river's bank to the north.": [
+"fixture",
+"shack",
+"other"
+],
+"An old stone statue stands here, its timeworn features difficult to make out.": [
+"fixture",
+"statue",
+"statue"
+],
+"An old wagon, ravaged by time and the elements, lies here abandoned.": [
+"fixture",
+"wagon",
+"cart"
+],
+"An old weathered scarecrow is planted firmly in the ground here.": [
+"fixture",
+"scarecrow",
+"other"
+],
+"An old wooden table has been set here.": [
+"fixture",
+"table",
+"table"
+],
+"An old, broken crafting table has been abandoned here.": [
+"fixture",
+"crafting table",
+"table"
+],
+"An old, rotten stump is here, surrounded by grass.": [
+"fixture",
+"stump",
+"tree"
+],
+"An old, sturdy mine cart stands here on the end of a pair of iron": [
+"fixture",
+"mine cart",
+"cart"
+],
+"An old, sturdy mine cart stands here on the end of a pair of iron rails.": [
+"fixture",
+"mine cart",
+"cart"
+],
+"An orchid of light violet petals blossoms nearby.": [
+"feature",
+"orchid",
+""
+],
+"An ornate fountain made of polished granite stands here.": [
+"fixture",
+"fountain",
+"fountain"
+],
+"An unfinished iron railing extends to the middle of the cave.": [
+"fixture",
+"railing",
+"other"
+],
+"Ashen remains of a campfire rest in a sheltered hollow.": [
+"feature",
+"remains",
+""
+],
+"Bodies lie piled on a funeral pyre, the flames consuming the flesh.": [
+"fixture",
+"pyre",
+"other"
+],
+"Clear water bubbles up from a cool underground water reservoir.": [
+"feature",
+"water",
+""
+],
+"Covering a section of ground is a pool of a thick red liquid.": [
+"feature",
+"pool",
+""
+],
+"Dripping water has settled into a pool of crystal clear water.": [
+"feature",
+"pool",
+""
+],
+"Glowing phosphorescent moss covers the cavern walls.": [
+"feature",
+"moss",
+""
+],
+"In the rack are a battle axe and a war mattock.": [
+"fixture",
+"rack",
+"rack"
+],
+"In the rack are a black metal shield and a scimitar.": [
+"fixture",
+"rack",
+"rack"
+],
+"In the rack are a longsword and a longspear.": [
+"fixture",
+"rack",
+"rack"
+],
+"In the rack are two broad spears, a twisted spear, and a scimitar.": [
+"fixture",
+"rack",
+"rack"
+],
+"In the rack are two longswords and two longspears.": [
+"fixture",
+"rack",
+"rack"
+],
+"In the rack are two shortswords and a longspear.": [
+"fixture",
+"rack",
+"rack"
+],
+"Large roots twist upon the soil before descending deep into the ground.": [
+"feature",
+"roots",
+""
+],
+"Many smooth round stones are scattered about.": [
+"feature",
+"stones",
+""
+],
+"On the cluster, there are two tall yellow irises.": [
+"feature",
+"irises",
+""
+],
+"On the ground, there are two oak barrels.": [
+"feature",
+"barrels",
+"barrel"
+],
+"On the ground, there are two stout barrels.": [
+"feature",
+"barrels",
+"barrel"
+],
+"On the tree's branches are four apples.": [
+"feature",
+"apples",
+""
+],
+"On the tree's branches are six large yellow apples.": [
+"feature",
+"apples",
+""
+],
+"On the tree's branches are three large yellow apples.": [
+"feature",
+"apples",
+""
+],
+"On the tree's branches is a beehive.": [
+"feature",
+"beehive",
+"other"
+],
+"Part of the cavern's floor is covered by a large smear of dried blood.": [
+"feature",
+"smear",
+""
+],
+"Piles of bones and skulls lie on the floor, pushed against the walls.": [
+"feature",
+"bones",
+""
+],
+"Pitch-black water with a strange smell has collected here.": [
+"feature",
+"water",
+""
+],
+"Several small pools of water have collected upon the ground.": [
+"feature",
+"pools",
+""
+],
+"Several smaller ponds connected through waterways are here.": [
+"feature",
+"ponds",
+""
+],
+"Some ancient stone tombs, weather-stained and eroded, cover the landscape.": [
+"fixture",
+"tombs",
+"other"
+],
+"Some delicate brass lamps are attached to the walls here.": [
+"fixture",
+"lamps",
+"other"
+],
+"Some delicious wild strawberries grow on the ground.": [
+"feature",
+"strawberries",
+""
+],
+"Some dirty oak barrels are piled up againt the wall.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"Some orange-red blossoms grow amid grey-green foliage.": [
+"feature",
+"blossoms",
+""
+],
+"Some reddish petals have been strewn about.": [
+"feature",
+"petals",
+""
+],
+"Some small boulders have been stacked into a mound here.": [
+"fixture",
+"boulders",
+"boulder"
+],
+"Some small rocks have been piled into a mound here.": [
+"fixture",
+"mound",
+"other"
+],
+"Some tough lichen grows on the rocks.": [
+"feature",
+"lichen",
+""
+],
+"Something shiny is embedded in the stone above.": [
+"feature",
+"",
+""
+],
+"The ancient walls are wreathed in painted flames, strewn by an enormous wyrm.": [
+"feature",
+"flames",
+""
+],
+"The bottom of the chamber is covered with mud and silt.": [
+"feature",
+"mud",
+""
+],
+"The broken remains of a wagon lie here.": [
+"fixture",
+"wagon",
+"cart"
+],
+"The coach to Bree and Tharbad is here.": [
+"fixture",
+"coach",
+"cart"
+],
+"The crystal orb shines here providing a bright beacon for approaching ships.": [
+"fixture",
+"orb",
+"other"
+],
+"The illustrated walls recount the sealing of the great wyrm and its foul lair.": [
+"feature",
+"walls",
+""
+],
+"The immense half-eaten corpse of a huge stone troll is hanging here on a hook.": [
+"fixture",
+"corpse",
+"other"
+],
+"The large Well of Osse is here, full of sparkling clear water.": [
+"fixture",
+"well",
+"well"
+],
+"The memorial statue of Ugurz rises in the chilly cavern, covered in ice.": [
+"fixture",
+"statue",
+"statue"
+],
+"The overgrown ruins of an old stone structure dot the landscape.": [
+"fixture",
+"ruins",
+"other"
+],
+"The partly-chopped corpse of a pig is hanging here.": [
+"fixture",
+"corpse",
+"other"
+],
+"The patch of weeds here shifts strangely in the breeze.": [
+"feature",
+"weeds",
+""
+],
+"The petrified statue of the Great Olog Trix stands here forevermore.": [
+"fixture",
+"statue",
+"statue"
+],
+"The remainders of a disgusting elf-stew cover the ground.": [
+"feature",
+"elf-stew",
+""
+],
+"The remains of a smashed well lie here in pieces.": [
+"feature",
+"well",
+""
+],
+"The remains of a wooden barricade, long since rotted, lie here.": [
+"fixture",
+"barricade",
+"other"
+],
+"The remains of an old campfire lie here.": [
+"feature",
+"campfire",
+""
+],
+"The ruined remains of a wooden house lie here.": [
+"fixture",
+"remains",
+"other"
+],
+"The skeleton of an enormous dragon lies here, blocking the tunnel to the south.": [
+"fixture",
+"skeleton",
+"other"
+],
+"The valiant statue of an Elf wielding a bow stands here.": [
+"fixture",
+"statue",
+"statue"
+],
+"The water of a small stream flows softly over the rocks here.": [
+"feature",
+"stream",
+""
+],
+"The water of a tiny stream flows softly over the rocks here.": [
+"feature",
+"stream",
+""
+],
+"The water of the stream rushes swiftly over the rocks.": [
+"feature",
+"stream",
+""
+],
+"The wicked undergrowth rustles malevolently, shifting and widening.": [
+"feature",
+"undergrowth",
+""
+],
+"The wreck of a wagon lies here on the road in the mountain pass.": [
+"fixture",
+"wagon",
+"cart"
+],
+"The wreck of a wagon lies here on the side of the road.": [
+"fixture",
+"wagon",
+"cart"
+],
+"There are five wooden crates here.": [
+"fixture",
+"crates",
+"chest"
+],
+"There are four filthy straw pallets here.": [
+"fixture",
+"pallets",
+"bed"
+],
+"There are four roughly cut tree trunk stools here.": [
+"fixture",
+"stools",
+"bench"
+],
+"There are six filthy straw pallets here.": [
+"fixture",
+"pallets",
+"bed"
+],
+"There are three large barrels here.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"There are three stout barrels here.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"There are three violet orchids here.": [
+"feature",
+"orchids",
+""
+],
+"There are three water lilies here.": [
+"feature",
+"water lilies",
+""
+],
+"There are two large barrels here.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"There are two large boulders here.": [
+"fixture",
+"boulders",
+"boulder"
+],
+"There are two long, dusty benches made of wood here.": [
+"fixture",
+"benches",
+"bench"
+],
+"There are two oak barrels here.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"There are two solid oak desks here.": [
+"fixture",
+"desks",
+"table"
+],
+"There are two statues of trolls posed in a moment of flight here.": [
+"fixture",
+"statues",
+"statue"
+],
+"There are two stinging nettles here.": [
+"feature",
+"nettles",
+""
+],
+"There are two stout barrels here.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"There are two sturdy pegs here.": [
+"fixture",
+"pegs",
+"other"
+],
+"There are two swamp irises here.": [
+"feature",
+"irises",
+""
+],
+"There are two water lilies here.": [
+"feature",
+"water lilies",
+""
+],
+"There are two weapons racks here.": [
+"fixture",
+"weapons racks",
+"rack"
+],
+"There are two wooden crates here.": [
+"fixture",
+"crates",
+"chest"
+],
+"There is a huge, pyramidal beehive here.": [
+"fixture",
+"beehive",
+"other"
+],
+"There is a lever next to the southern door.": [
+"fixture",
+"lever",
+"lever"
+],
+"There is a lit street-lamp on the border of the street, illuminating the area.": [
+"fixture",
+"street-lamp",
+"other"
+],
+"There is a lot of snow on the ice.": [
+"feature",
+"snow",
+""
+],
+"There is an old street-lamp on the border of the street.": [
+"fixture",
+"street-lamp",
+"other"
+],
+"There is some snow on the ice.": [
+"feature",
+"snow",
+""
+],
+"Three framed paintings adorn a dark-stained wood wall.": [
+"fixture",
+"paintings",
+"other"
+],
+"Toxic water bubbles from cracks in the ground.": [
+"feature",
+"water",
+""
+],
+"Two large boulders stand side by side to the north.": [
+"fixture",
+"boulders",
+"boulder"
+],
+"Two towering stone spires, ancient and weathered, stand here.": [
+"fixture",
+"spires",
+"statue"
+],
+"Water drips slowly into a grey, still pool.": [
+"feature",
+"pool",
+""
+],
+"You hear the water of the lake lapping all around you.": [
+"feature",
+"water",
+""
+],
+"You see three green slime moulds on the ground.": [
+"feature",
+"slime moulds",
+""
+],
+"You see three large barrels on the ground.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"You see three oak barrels on the ground.": [
+"fixture",
+"barrels",
+"barrel"
+],
+"You see two filthy straw pallets on the ground.": [
+"fixture",
+"pallets",
+"bed"
+],
+"You see two green slime moulds on the ground.": [
+"feature",
+"slime moulds",
+""
+]
+},
+"live_lines": {
+"A BIG SIGN saying: This board is not for requests, that's b27.": [
+"fixture",
+"sign",
+"sign"
+],
+"A BIG SIGN saying: _/at 6 read 375_ or your post will be removed": [
+"fixture",
+"sign",
+"sign"
+],
+"A Large Sign is standing here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A black banner, painted with a red dragon, hangs from a massive wooden pole.": [
+"fixture",
+"banner",
+"sign"
+],
+"A brightly-painted signboard hangs from the street-lamp.": [
+"fixture",
+"signboard",
+"sign"
+],
+"A bulletin board with a poster titled &quot;Citizenship Information&quot; is hanging": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A canoe has been left here.": [
+"fixture",
+"canoe",
+"boat"
+],
+"A direction sign, faded with age, leans at an angle here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A faded map hangs on the wall.": [
+"fixture",
+"map",
+"sign"
+],
+"A ferry in the shape of a great white swan is here.": [
+"fixture",
+"ferry",
+"boat"
+],
+"A large WARNING SIGN has been posted by the Great Goblin here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A large WARNING SIGN is here.": [
+"fixture",
+"warning sign",
+"sign"
+],
+"A large bulletin board, entitled &quot;Aratar's&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Assassins'&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;BlueMountains&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Board of the Free Peoples&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Central Anduin&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Changes&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Clerics' Guild Board&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Clerics' Guild&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Code&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Eregion&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Fangorn&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Faq&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Flame&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Free Peoples' Chronicles&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Isengard&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Istari Chronicles&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Jail&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Legendhomes&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Library&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Mages' Guild Board&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Mages' Guild&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Mmirkwood&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Mudlle&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;MudlleIdeas&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Mudllediscussions&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;News from the Goblin Gate&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;News of Arda&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Numenorean Chronicles&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Quest Projects&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Quest&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Rohan&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Rules&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Simple&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Tales&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Test Zones&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;The Board of the Tarkhnarb&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;The Zaugurz Outpost&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Thieves' Guild Board&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Thieves' Guild&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Tpyo&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Trawl Bored&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;TrollShaws&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Warriors' Guild Board&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;Warriors' Guild&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large bulletin board, entitled &quot;WesternZones&quot;, is mounted here.": [
+"fixture",
+"bulletin board",
+"bulletin_board"
+],
+"A large sign has been nailed above the entrance to the stables.": [
+"fixture",
+"sign",
+"sign"
+],
+"A large sign on a short pole is here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A large sign stands in front of the doubledoors.": [
+"fixture",
+"sign",
+"sign"
+],
+"A large stone sign sits here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A large wooden sign is posted in the ground next to the pond.": [
+"fixture",
+"sign",
+"sign"
+],
+"A light boat made of reeds has been left here.": [
+"fixture",
+"boat",
+"boat"
+],
+"A little note is nailed to the wall.": [
+"fixture",
+"note",
+"sign"
+],
+"A marble slate engraved with a plaque hangs on the wall.": [
+"fixture",
+"slate",
+"sign"
+],
+"A metal plaque with a note is placed on a wooden desk.": [
+"fixture",
+"plaque",
+"sign"
+],
+"A metal sign hangs by the door.": [
+"fixture",
+"sign",
+"sign"
+],
+"A narrow, grey boat has been left here.": [
+"fixture",
+"boat",
+"boat"
+],
+"A note has been posted on a pole here.": [
+"fixture",
+"note",
+"sign"
+],
+"A note here is attached to a post.": [
+"fixture",
+"note",
+"sign"
+],
+"A note is attached to the wall here.": [
+"fixture",
+"note",
+"sign"
+],
+"A note is attached to the wall.": [
+"fixture",
+"note",
+"sign"
+],
+"A note is stuck to the wall.": [
+"fixture",
+"note",
+"sign"
+],
+"A notice has been hung on the wall.": [
+"fixture",
+"notice",
+"sign"
+],
+"A painted timetable stands above the door to the shed.": [
+"fixture",
+"timetable",
+"sign"
+],
+"A paper note with bold lettering is pinned to the north wall.": [
+"fixture",
+"note",
+"sign"
+],
+"A prominent wooden sign stands beside the fountain.": [
+"fixture",
+"sign",
+"sign"
+],
+"A raft has been left here.": [
+"fixture",
+"raft",
+"boat"
+],
+"A rather large, a bit rusty sign can be seen on the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A scruffy-looking sign is mounted on the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign hangs above the doorway.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign hangs on one wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign has been nailed to a post here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign is attached to a post here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign is here attached to the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign is nailed to a pole here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign is nailed to a pole.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign made of polished brass is on the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign of advice is sitting here on the bar.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign on top of a tall pole stands to the west.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign reading, Building Permit Information, is here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign rests on a wooden counter in front of you.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign rests on the counter here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign rests on the counter in front of you.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign stands here, next to a vegetable stand.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign with some instructions has been placed here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sign, reading Building Permit Information, is here": [
+"fixture",
+"sign",
+"sign"
+],
+"A signpost decorated with flowers and plants stands here, pointing to the east.": [
+"fixture",
+"signpost",
+"sign"
+],
+"A small sign has been placed on the southern door.": [
+"fixture",
+"sign",
+"sign"
+],
+"A small sign is attached to the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"A small sign leans slightly at the end of one of the rows.": [
+"fixture",
+"sign",
+"sign"
+],
+"A small sign rests on the counter.": [
+"fixture",
+"sign",
+"sign"
+],
+"A small sign with fine handwriting was put here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A small, wooden warning sign has been firmly placed here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A stone sign stands next to the bridge.": [
+"fixture",
+"sign",
+"sign"
+],
+"A sturdy rope has been tied here and descends below.": [
+"fixture",
+"rope",
+"rope"
+],
+"A sturdy rope has been tied here and descends to the east.": [
+"fixture",
+"rope",
+"rope"
+],
+"A sturdy rope is hanging from above.": [
+"fixture",
+"rope",
+"rope"
+],
+"A tall stone sign stands here at a slight angle.": [
+"fixture",
+"sign",
+"sign"
+],
+"A tall wooden sign stands on the eastern side of the path.": [
+"fixture",
+"sign",
+"sign"
+],
+"A timetable for a coach service hangs on the wall.": [
+"fixture",
+"timetable",
+"sign"
+],
+"A timetable for the coach to Fornost and Tharbad has been nailed to a wall.": [
+"fixture",
+"timetable",
+"sign"
+],
+"A timetable for the coach to Fornost and Tharbad has been posted here.": [
+"fixture",
+"timetable",
+"sign"
+],
+"A timetable for the coach to Tharbad has been nailed on to a wall.": [
+"fixture",
+"timetable",
+"sign"
+],
+"A tiny warning sign is here.": [
+"fixture",
+"warning sign",
+"sign"
+],
+"A traffic sign is here, giving directions.": [
+"fixture",
+"sign",
+"sign"
+],
+"A warning sign stands to the west.": [
+"fixture",
+"sign",
+"sign"
+],
+"A wooden direction sign is here.": [
+"fixture",
+"direction sign",
+"sign"
+],
+"A wooden painted map of Bree is here, nailed to a post.": [
+"fixture",
+"map",
+"sign"
+],
+"A wooden sign hangs above the door of a building.": [
+"fixture",
+"sign",
+"sign"
+],
+"A wooden sign stands beside the road, with a large painted arrow pointing east.": [
+"fixture",
+"sign",
+"sign"
+],
+"A wooden sign stands next to the path here.": [
+"fixture",
+"sign",
+"sign"
+],
+"A wooden sign, attached to a strong pole, is standing here.": [
+"fixture",
+"sign",
+"sign"
+],
+"An old signpost stands next to a crossroads in the trail.": [
+"fixture",
+"signpost",
+"sign"
+],
+"An old signpost stands next to a junction in the road.": [
+"fixture",
+"signpost",
+"sign"
+],
+"Clinging to some rocks, a web spans the chasm.": [
+"feature",
+"web",
+"attached_web"
+],
+"Foul webs span across Mirkwood, engulfing the exit down with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Foul webs span across Mirkwood, engulfing the exit east with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Foul webs span across Mirkwood, engulfing the exit north with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Foul webs span across Mirkwood, engulfing the exit south with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Foul webs span across Mirkwood, engulfing the exit up with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Foul webs span across Mirkwood, engulfing the exit west with their complex patterns.": [
+"feature",
+"webs",
+"exit_block"
+],
+"Hanging above the entrance is a sign.": [
+"fixture",
+"sign",
+"sign"
+],
+"On the centre of the back wall, you can see a big sign.": [
+"fixture",
+"sign",
+"sign"
+],
+"On the ground, there are two canoes.": [
+"fixture",
+"canoes",
+"boat"
+],
+"On the ground, there are two rafts.": [
+"fixture",
+"rafts",
+"boat"
+],
+"Resting on the counter is a small wooden sign.": [
+"fixture",
+"sign",
+"sign"
+],
+"The ferry is docked here, ready to be boarded.": [
+"fixture",
+"ferry",
+"boat"
+],
+"The ferry is here, tied to a pier.": [
+"fixture",
+"ferry",
+"boat"
+],
+"There are four canoes here.": [
+"fixture",
+"canoes",
+"boat"
+],
+"There are three canoes here.": [
+"fixture",
+"canoes",
+"boat"
+],
+"There are two canoes here.": [
+"fixture",
+"canoes",
+"boat"
+],
+"There are two light boats of reeds here.": [
+"fixture",
+"boats",
+"boat"
+],
+"There are two rafts here.": [
+"fixture",
+"rafts",
+"boat"
+],
+"There is a decorative sign on the wall here.": [
+"fixture",
+"sign",
+"sign"
+],
+"There is a large sign attached to the wall near the entrance.": [
+"fixture",
+"sign",
+"sign"
+],
+"There is a large sign on the wall.": [
+"fixture",
+"sign",
+"sign"
+],
+"There is a lot of snow on the ground.": [
+"feature",
+"snow",
+"weather"
+],
+"There is a lot of water on the ground.": [
+"feature",
+"water",
+"weather"
+],
+"There is a sign hanging from a pole.": [
+"fixture",
+"sign",
+"sign"
+],
+"There is a small sign on the bar.": [
+"fixture",
+"sign",
+"sign"
+],
+"There is some snow on the ground.": [
+"feature",
+"snow",
+"weather"
+],
+"Thick cobwebs cover the tunnel, ensnaring you in their sticky strands.": [
+"feature",
+"cobwebs",
+"web_hazard"
+]
+},
+"stationary_mobs": {
+"A black alder looms threateningly over its surroundings.": [
+"mob",
+"alder",
+"tree"
+],
+"A giant and ancient yew stands here quite eerily.": [
+"mob",
+"yew",
+"tree"
+],
+"A huge gnarled oak tree is here, looming ominously overhead.": [
+"mob",
+"oak tree",
+"tree"
+],
+"A huge wych elm stands grey-green here.": [
+"mob",
+"elm",
+"tree"
+],
+"A huge, old and hoary willow tree looms above you.": [
+"mob",
+"willow tree",
+"tree"
+],
+"A humongous oak tree stands proudly in the middle of the intersection.": [
+"mob",
+"tree",
+"tree"
+],
+"A lichen-draped tree, hoary and warped, grows among the thickets.": [
+"mob",
+"tree",
+"tree"
+],
+"A majestic scots pine grows tall and straight here.": [
+"mob",
+"pine",
+"tree"
+],
+"A massive black tree, covered in rotting, blistered bark, stands alone here.": [
+"mob",
+"tree",
+"tree"
+],
+"A massive hoary fir tree is here, towering over the forest floor.": [
+"mob",
+"fir tree",
+"tree"
+],
+"A sprawling, twisted tree grows here.": [
+"mob",
+"tree",
+"tree"
+],
+"A tall and haughty elm stands here.": [
+"mob",
+"elm",
+"tree"
+],
+"A tall and sturdy oak tree towers over you.": [
+"mob",
+"oak tree",
+"tree"
+],
+"A tall birch is here, watching over the landscape.": [
+"mob",
+"birch",
+"tree"
+],
+"A tall oak with wide branches is here.": [
+"mob",
+"oak",
+"tree"
+],
+"A tall willow tree with gnarled branches stands here.": [
+"mob",
+"willow tree",
+"tree"
+],
+"A thick tree stands here, its trunk split by lightning.": [
+"mob",
+"tree",
+"tree"
+],
+"A tree with bright green leaves grows here.": [
+"mob",
+"tree",
+"tree"
+],
+"A tremendous black oak looms here.": [
+"mob",
+"oak",
+"tree"
+],
+"An ancient oak is here towering above you.": [
+"mob",
+"oak",
+"tree"
+],
+"An ash tree stands tall among the felled trees.": [
+"mob",
+"ash tree",
+"tree"
+],
+"An ash tree with mottled bark stands here apparently guarding its surroundings.": [
+"mob",
+"tree",
+"tree"
+],
+"An enormous oak tree lies fallen upon the ground.": [
+"mob",
+"tree",
+"tree"
+],
+"An enormous tree, overgrown with moss, is here.": [
+"mob",
+"tree",
+"tree"
+],
+"An enormous, gnarled tree lies here across the landscape.": [
+"mob",
+"tree",
+"tree"
+],
+"An imposing beech tree sways gently in the wind.": [
+"mob",
+"tree",
+"tree"
+],
+"An old, bent alder tree twists its gnarly frame against savage dogwood.": [
+"mob",
+"tree",
+"tree"
+],
+"An old, grey, many-trunked hornbeam tree stands here, huge and gnarly.": [
+"mob",
+"hornbeam tree",
+"tree"
+],
+"An old, withered tree looms above the path.": [
+"mob",
+"tree",
+"tree"
+]
+}
+}

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A weathered bearded man with a wind-burnt face, knitted grey cap, undyed wool tunic with rolled sleeves, oiled brown leather jerkin, slate blue trousers, holding a long wooden fishing rod, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "fishing rod",
+    "small rowing boat (prop)"
+   ],
+   "clips": [
+    "sit",
+    "fish",
+    "row"
+   ],
+   "colours": [
+    "undyed wool",
+    "oiled brown leather",
+    "slate blue",
+    "weathered grey"
+   ],
+   "culture": "lindon men",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "fisherman",
+    "names": [
+     "A fisherman"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A fisherman is sitting here in a boat in the middle of the water."
+    ],
+    "zones": [
+     "the Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A weathered man of the coast with a short beard and wind-burnt face. He wears an undyed wool tunic, oiled leather jerkin and a knitted cap, with his sleeves rolled. He holds a rod or hand-line and sits in a small timber rowing boat. Recolour the civilian body in sea-worn wool; the boat is a separate prop.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bcb7398e40f1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A fisherman is sitting here in a boat in the middle of the water.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the room line describes him, as a man sitting in a boat. The civilian body works with fisher clothing and a boat prop."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fisherman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fisherman"
+ }
+}

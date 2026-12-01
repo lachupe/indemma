@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender woven belt made of gold and green threads braided into a pattern of a branch with small leaves, buckle shaped like a single broad leaf in gold with fine veins, muted gold and soft green, lying flat, top view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "dull gold",
+    "muted green"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "Golden and green strands, woven into the likeness of a branch of golden leaves, make up this fine belt. The buckle is in the shape of an exquisitely detailed golden mallorn leaf.",
+    "flags": [
+     "Magic",
+     "Move regen +3",
+     "+Spell defense"
+    ],
+    "identify": "belt",
+    "key": "golden belt",
+    "keywords": [
+     "belt",
+     "golden",
+     "golden-belt"
+    ],
+    "names": [
+     "a golden belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A slender belt woven from gold and green strands into the pattern of a branch of small golden leaves. The buckle is a single finely shaped golden leaf with veins in low relief. The work is fine and the belt shows little wear.",
+   "material": [
+    "gold thread",
+    "green thread",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6ffe0a004591",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven into the likeness of a branch of golden leaves",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.035,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "A mallorn-leaf buckle points to Lothlórien elven work, and the woven leaf-branch strap is distinctive enough to need its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden belt"
+ }
+}

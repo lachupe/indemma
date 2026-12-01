@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge rough tree branch used as a club, side view, laid flat on a plain background. Thick grey-brown bark with stubs of broken twigs, one end torn and splintered showing pale raw wood, the other end thicker and heavier.",
+   "category": "weapon",
+   "colours": [
+    "grey-brown bark",
+    "pale splintered wood",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "wild",
+   "doubts": [
+    "The text gives no exact length, so its size is a guess for a giant's or troll's club."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "crushing",
+     "weight_words": "eight pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.5,
+    "description": "This branch has been ripped from a large tree. It is very large and heavy and it looks like it would make a suitable club for some gigantic creature.",
+    "flags": [
+     "Eff vs metal/spirit",
+     "Non-enchantable"
+    ],
+    "identify": "wood crushing weapon",
+    "key": "very heavy branch",
+    "keywords": [
+     "branch",
+     "cweapon"
+    ],
+    "names": [
+     "a very heavy branch"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 336
+   },
+   "kit": "club",
+   "look": "A huge rough tree branch torn from a trunk, used as a club. It is thick and heavy, with bark still on and stubs of broken twigs. The torn end is splintered.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "70323c117650",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This branch has been ripped from a large tree",
+   "shown": "in hand",
+   "size_m": [
+    1.4,
+    0.22,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes a raw branch ripped from a tree and fit for a gigantic creature. That is rougher than a shaped stock club."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:very-heavy-branch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "very heavy branch"
+ }
+}

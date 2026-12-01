@@ -1,0 +1,176 @@
+{
+ "prompt": "pr-1",
+ "place": "field-of-pipe-weed-4961705",
+ "space": "space:field-of-pipe-weed",
+ "bundle_hash": "9cb1c8cb2d51",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "The pipe-weed farm of Staddle: a rutted village trail comes south out of the woods between low wooden buildings, past a tool shed and a hobbit's cabin, to a great drying barn. Around and south of the barn lie hedged, fenced fields of pipe-weed in straight rows, reached through the barn's doors or a sagging gate, and the trail curves away west to the fields north of Bree-hill.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:6686990",
+   "name": "End of a Village Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the village trail continues north and south"
+  },
+  {
+   "key": "mume:5866226",
+   "name": "Tool Shed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Inside the shed, it is surprisingly roomy"
+  },
+  {
+   "key": "mume:11767751",
+   "name": "Bend in the Staddle Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Deep ruts create a ridged pattern"
+  },
+  {
+   "key": "mume:4999471",
+   "name": "Pipeweed Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hang from the rafters of the ceiling"
+  },
+  {
+   "key": "mume:6754512",
+   "name": "Village Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The trail follows along a wooden fence"
+  },
+  {
+   "key": "mume:11752067",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "They seem more recently planted"
+  },
+  {
+   "key": "mume:9488677",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The pipe-weed field extends from the west"
+  },
+  {
+   "key": "mume:1138852",
+   "name": "Cosy Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Entering the cabin, a large, brick-lined hearth"
+  },
+  {
+   "key": "mume:9470833",
+   "name": "Bend in a Village Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A subtle herbal aroma lingers on the wind"
+  },
+  {
+   "key": "mume:15186828",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "extend far into the southern distance"
+  },
+  {
+   "key": "mume:3005800",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The rows of densely planted pipe-weed"
+  },
+  {
+   "key": "mume:5164231",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The pipe-weed bushes grow especially tall"
+  },
+  {
+   "key": "mume:6314164",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Piles of dung lay steaming and stinking"
+  },
+  {
+   "key": "mume:1798139",
+   "name": "Village Trail",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "short grasses extend into the distance"
+  },
+  {
+   "key": "mume:354609",
+   "name": "Field of Pipe-weed",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a wide, tamped-down pathway"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Perfectly straight rows of tall, shaggy",
+   "the village trail continues north and south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6686990",
+   "exit": "north",
+   "to": "Woodland Trail North of Staddle",
+   "what": "the village trail running north into the woods"
+  },
+  {
+   "room": "mume:1798139",
+   "exit": "west",
+   "to": "Field North of Bree-hill",
+   "what": "the trail curving west onto open grassland"
+  }
+ ],
+ "doubts": [
+  "The field mume:15186828 sees 'a dingy wooden shed' to its north with no exit to it; it is probably the Tool Shed reached from the trail, so the drawing should set the shed between the trail and that field.",
+  "Five of the pipe-weed fields (9488677, 8ccf41a43cc7, 97441349aeda, 5164231, 10cba8ebb5c3) carry no sun flag on the map; their open sky comes from their text and their neighbours only.",
+  "The country just west, Field North of Bree-hill, slopes upward toward Bree-hill, and the books put pipe-weed on Bree-hill's south slopes, but no room here says its ground slopes; all are kept level, which a second look could check.",
+  "End of a Village Trail is 'Bordered on either side by low, wooden buildings' of Staddle, but only the shed and the cabin are rooms here; the drawing should decide whether to place the other houses as scenery."
+ ]
+}

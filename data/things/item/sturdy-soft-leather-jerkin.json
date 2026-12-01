@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A sleeveless soft leather jerkin laid flat, front view, plain background. Pieces of supple brown and tan leather sewn together with visible brown twine stitching, with a soft pale fur lining showing at the collar and armholes, and laced front. Plain, lightly worn.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "tan",
+    "pale grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The front fastening is not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bandit bodyguard (man)",
+     "bree guard's quartermaster (man)",
+     "elven lieutenant (elf)",
+     "elven navigator (elf)",
+     "faldor the weaponsmith (?)",
+     "shirriff (hobbit)",
+     "trim bounder (hobbit)",
+     "young ranger (man)"
+    ],
+    "description": "This jerkin has been constructed using softened leather pieces sewn together using a form of brown twine. It is lined with a delicate soft fur providing the wearer with warmth and protection, whilst also allowing a great deal of flexibility.",
+    "key": "sturdy, soft leather jerkin",
+    "keywords": [
+     "jerkin",
+     "leather",
+     "soft",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy, soft leather jerkin"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A sleeveless jerkin of softened leather pieces sewn together with brown twine, with the seams visible. A delicate fur lining shows at the collar and armholes. Flexible and plain.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fd0c51ddb5de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "softened leather pieces sewn together using a form of brown twine",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes softened leather pieces sewn with brown twine and lined with soft fur. Many carriers from hobbits to rangers point to a common make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-soft-leather-jerkin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy, soft leather jerkin"
+ }
+}

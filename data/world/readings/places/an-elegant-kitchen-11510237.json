@@ -1,0 +1,72 @@
+{
+ "prompt": "pr-1",
+ "place": "an-elegant-kitchen-11510237",
+ "space": "space:an-elegant-kitchen",
+ "bundle_hash": "f936879c075a",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Part of a hobbit house in the Shire, entered from a farm building to the north. A tidy kitchen with a cast-iron oven, a green table and shelves of recipe books opens east on a small bedroom with a window to the morning sun, and a worn staircase in the middle of a food store below leads up into the kitchen; the store's oak shelves hold fruit, jams and dusty bottles of whisky.",
+ "kind": "hobbit house",
+ "rooms": [
+  {
+   "key": "fp:a9f5d4447455",
+   "name": "An Elegant Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this tidy kitchen"
+  },
+  {
+   "key": "fp:a21d1a312f7e",
+   "name": "A Cosy Bedroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this pretty small bedroom"
+  },
+  {
+   "key": "fp:cd4ab32b42f9",
+   "name": "A Stuffed Food Storage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "leading up into the kitchen above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:cd4ab32b42f9",
+   "exit": "up",
+   "to": "fp:a9f5d4447455",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leading up into the kitchen above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A worn staircase in the centre of the room is leading up into the kitchen above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:a9f5d4447455",
+   "exit": "north",
+   "to": "In a Farm",
+   "what": "a door from the farm building into the kitchen"
+  }
+ ],
+ "doubts": [
+  "The food store is a cellar under the kitchen: under_rock and built are written because the vocabulary has no cellar, while the found layer counts it among the house's rooms; the drawing should keep it under the house.",
+  "The way in is from 'In a Farm', an INDOORS room called 'a small farm' with a garden to its west: the kitchen and bedroom may be part of that farm building rather than a house of their own.",
+  "The bedroom has a window in its east wall for the morning light, while it is NO_SUNDEATH: the window should be drawn, the room stays sunless."
+ ]
+}

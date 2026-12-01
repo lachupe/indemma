@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a small square silver setting on top holding a smooth domed milky blue stone, dull silver band, no decoration, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "milky blue",
+    "pale grey-blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Opals vary in colour; blue is taken from the item's name."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a lustrous opal.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "ring with a lustrous blue gem",
+    "keywords": [
+     "ring",
+     "lustrousblue-ring",
+     "lustrous",
+     "blue"
+    ],
+    "names": [
+     "a ring with a lustrous blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a smooth domed opal in milky blue tones. A small maker's mark is on the inside.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0e33c7e4fdd2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a lustrous opal",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.009
+   ],
+   "v": "iw-1",
+   "why": "The name calls the gem blue and the text says it is an opal, so it is shown as a blue-toned domed opal on the same plain silver band as the other gem rings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-with-a-lustrous-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring with a lustrous blue gem"
+ }
+}

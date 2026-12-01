@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A lean elf farmer slightly hunched, straw hat, plain brown shirt, faded green trousers with many patches, rust-orange leather belt, worn mud-caked boots, tired but proud face, holding a wooden pitchfork, neutral A-pose, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "pitchfork"
+   ],
+   "clips": [
+    "work",
+    "attack_thrust"
+   ],
+   "colours": [
+    "brown shirt",
+    "faded green patched trousers",
+    "straw",
+    "mud brown",
+    "rust orange belt"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven farmer",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The farmer is wearing dirty pants that have been patched numerous times. His boots are worn and covered in mud. The\nusually timeless elven face is beginning to show the effects of hard times. Despite what hardships he may be enduring,\nthere is a look of pride in his eyes.",
+     "gear": [
+      "a pitchfork (wielded)",
+      "a straw hat (worn on head)",
+      "a brown shirt (worn on body)",
+      "a green pair of pants (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "an orange leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "5",
+     "sex": "male"
+    },
+    "names": [
+     "An elven farmer",
+     "an elven farmer"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven farmer stands here partially hunched over.",
+     "An elven farmer is here surveying the land."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "Keep the elf body, recoloured to a brown shirt and green trousers patched many times, an orange-brown belt, and worn boots caked in mud, with a straw hat on his head. His face is careworn but proud, and he stands partly hunched. He holds a pitchfork.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0eada731679d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wearing dirty pants that have been patched numerous times. His boots are worn and covered in mud",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text and gear describe patched work clothes, a straw hat and a pitchfork on a hard-worn elf, which the elf body can show with new colours and props."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-farmer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven farmer"
+ }
+}

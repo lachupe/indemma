@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large slightly curved animal fang lying flat, side view, plain background. Smooth thick base, tapering, then splitting halfway into two sharp forked tips. Semi-transparent pale grey-amber material like horn or glass, with thin black stripes running down its sides. Scratched, aged surface, no handle.",
+   "category": "weapon",
+   "colours": [
+    "pale translucent grey",
+    "faint amber",
+    "black"
+   ],
+   "condition": "worn",
+   "culture": "beast",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "condition": "worn",
+     "damage": "average",
+     "defending": "average",
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 7.0,
+    "description": "The slightly curved spider's fang fits perfectly in your hand. The fang is nearly a foot long and half way down it divides into two sharp tips, each measuring four inches. Thin black stripes run down the sides of the otherwise almost transparent blade.",
+    "flags": [
+     "Enchanted"
+    ],
+    "identify": "piercing weapon",
+    "key": "severed spider's fang",
+    "keywords": [
+     "fang",
+     "severed",
+     "pweapon"
+    ],
+    "names": [
+     "a severed spider's fang"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 102
+   },
+   "kit": "pierce",
+   "look": "A slightly curved fang nearly a foot long with a smooth, bare base that serves as the grip. Halfway along it forks into two sharp tips about four inches long each. It is almost transparent, with thin black stripes running down its sides, and is scuffed with age.",
+   "material": [
+    "chitin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0967c554d253",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "half way down it divides into two sharp tips",
+   "shown": "in hand",
+   "size_m": [
+    0.3,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a curved fang with a forked tip and black stripes on a nearly transparent blade, which no stock kit shows. Its enchantment is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:severed-spider-s-fang",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "severed spider's fang"
+ }
+}

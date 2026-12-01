@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "mossy-cavern-6480724",
+ "space": "space:mossy-cavern",
+ "bundle_hash": "70ccbebcd6cc",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll den in the dry hills: from the hills one walks west into a cave mouth where some sunlight still falls on red and green moss and heavy footprints cross the dirt floor, then deeper west into a dark grotto floored with bulbous boulders, tree roots poking through its earthen walls and a mound of dug dirt at its western wall. The grotto is a dead end.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10523050",
+   "name": "Mossy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "reaches partway into this cave"
+  },
+  {
+   "key": "mume:9318221",
+   "name": "Bumpy Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "No natural light reaches"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:CAVERN"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10523050",
+   "exit": "east",
+   "to": "Dry Hills",
+   "what": "a cave mouth in the hills, open to the grassy plains"
+  }
+ ],
+ "doubts": [
+  "The Mossy Cavern lets a scattering of sunlight in yet is NO_SUNDEATH: it is the mouth of the cave under an overhang, and the drawing should keep its east side open to the light.",
+  "The mound of dirt and rocks at the grotto's western wall hints at digging; the walls are written natural, and a second look should check whether the grotto is partly dug by the trolls.",
+  "The grotto's walls are of dirt with tree roots through them, so the cave lies shallow under the hill's earth rather than under deep rock."
+ ]
+}

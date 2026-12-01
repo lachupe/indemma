@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-small-cave-13224615",
+ "space": "space:inside-a-small-cave",
+ "bundle_hash": "4bb0b6d6ff00",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small water-worn cave behind the vegetation of a grassland that leads into old hand-shaped chambers of forgotten dwellers. From the hidden mouth one walks north into a fungus-reeking domed cave, which has a broken doorway east to an old store room, a hidden mouldy door west into a dug tunnel leading on north to a round domed weapon store, and a hidden rock hatch up to the top of a tall grassy hill.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:13740687",
+   "name": "Inside a Small Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved by rushing water long ago"
+  },
+  {
+   "key": "mume:385264",
+   "name": "Moist Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "not created just by the forces of nature"
+  },
+  {
+   "key": "mume:15046574",
+   "name": "Old Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Some airducts are worked into\nthe ceiling"
+  },
+  {
+   "key": "mume:11743441",
+   "name": "Connecting Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel is dug through the stone"
+  },
+  {
+   "key": "mume:1056599",
+   "name": "Old Weapon Storage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This room is perfectly round and its roof domed"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "It is now\nlarge enough to allow an easy passage",
+   "There are doorways to the\nnorth and east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13740687",
+   "exit": "south",
+   "to": "Bushy Grassland",
+   "what": "a low cave mouth hidden behind vegetation"
+  },
+  {
+   "room": "mume:385264",
+   "exit": "up",
+   "to": "Upon a Tall Grassy Hill",
+   "what": "a hidden rock hatch up to the hilltop"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; all five are read as under rock from their roofs, domes and ceilings, and the Inside a Small Cave's crack in the low roof should stay a crack, not an opening.",
+  "The way up from the Moist Cave to the hilltop is a hidden rock door but no text says how far it climbs; the hill is tall, so the drawing should set the domed cave well under the hilltop and a second look should check whether the blocked old well on the hill is that shaft.",
+  "The Moist Cave and the store rooms are shaped by hands (domes, arches, air ducts, a stone grate) while the first cave is water-carved; the drawing should show natural rock at the mouth and hewn chambers beyond, and whether the stone shelves and weapon rack mean built masonry was left open as hewn.",
+  "The Connecting Tunnel is collapsed to the south and its name suggests it once led on; a second look should check whether rooms beyond the collapse belong to this place."
+ ]
+}

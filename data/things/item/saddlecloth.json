@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude cloth saddle pad laid flat, top view, plain background. Thick rough grey-brown woven cloth with stitched edges, crossed by dark brown leather straps with a simple girth strap hanging down.",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The kind of cloth is not named; wool felt is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "seven pounds"
+    },
+    "description": "This object makes a crude saddle, made from some thick cloth and leather straps.",
+    "flags": [
+     "Magic",
+     "Nosummon"
+    ],
+    "identify": "container",
+    "key": "saddlecloth",
+    "keywords": [
+     "saddlecloth"
+    ],
+    "names": [
+     "a saddlecloth"
+    ],
+    "now": {},
+    "type": "Container for mounts",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A crude saddle made from a thick folded cloth pad. Leather straps run across it to a girth. There is no tree or horn, only rough padding with stitched edges.",
+   "material": [
+    "wool",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "614592246e35",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a crude saddle, made from some thick cloth and leather straps",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.7,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says 'thick cloth and leather straps' forming a crude saddle. It is mount gear, so a figure does not carry it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:saddlecloth",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "saddlecloth"
+ }
+}

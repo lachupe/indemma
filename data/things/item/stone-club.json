@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude club made of a single piece of rough grey stone, 1.2 metres long, laid flat, side view, plain background. Narrow rounded handle at one end, widening gradually into a thick heavy lumpy head. Coarse chipped surface, dark dried brown stains on the head.",
+   "category": "weapon",
+   "colours": [
+    "grey stone",
+    "dark rust brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who wields it. A troll or wild man is likely but not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "average",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "stone"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "crushing",
+     "weight_words": "eight pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 10.4,
+    "description": "This hefty stone club is roughly four feet in height. Its tip is much thicker than its base, which can be used as a handle. It is stained with blood at the top, hinting it has already been used as weapon.",
+    "flags": [
+     "Eff vs metal",
+     "Non-enchantable"
+    ],
+    "identify": "stone crushing weapon",
+    "key": "stone club",
+    "keywords": [
+     "club",
+     "stone",
+     "cweapon"
+    ],
+    "names": [
+     "a stone club"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 349
+   },
+   "kit": "club",
+   "look": "A heavy club of rough-hewn stone about four feet long. A narrow base serves as the handle, and the club thickens into a fat, bulbous striking end. Old dark bloodstains darken the top.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "26579629b177",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its tip is much thicker than its base",
+   "shown": "in hand",
+   "size_m": [
+    1.2,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "Its shape is the stock club's, but it is all stone with a thickened head and bloodstains, which needs a new material and texture."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stone-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stone club"
+ }
+}

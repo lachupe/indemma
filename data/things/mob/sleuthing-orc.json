@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "A small crooked humanoid creature in neutral A-pose, full body, swart dark grey-brown skin, wide flat nose, long arms, bandy legs, patched black leather jerkin, crude dull iron skull cap, short curved iron blade at belt, dirty ochre rags, low-poly, muted colours, plain background.",
+   "build": "lean",
+   "carries": [
+    "short curved iron blade"
+   ],
+   "clips": [
+    "sniff_track",
+    "attack_slash",
+    "run"
+   ],
+   "colours": [
+    "swart grey-brown",
+    "black leather",
+    "dull iron",
+    "dirty ochre rags"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.4,
+   "input": {
+    "key": "sleuthing orc",
+    "names": [
+     "A sleuthing orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Pale_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A sleuthing orc is tracking here, sniffing along the ground."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A small, squat, crooked orc of the tracker kind, with swart dark-grey skin, a wide flat nose and long arms. It wears light, patched black leather and a crude iron cap, with a short curved blade at its belt. It goes bent low with its nose to the ground, sniffing. The current pale orc needs darker skin and lighter gear.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "79b8fb0a8c56",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sleuthing orc is tracking here, sniffing along the ground.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line has the orc tracking and sniffing along the ground, like the small tracker orcs of the books. The Orc_Pale body works, but Tolkien's orcs are swart, so it needs darker skin, light gear and a sniffing clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sleuthing-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sleuthing orc"
+ }
+}

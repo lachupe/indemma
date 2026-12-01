@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small brown felt cap, side view, plain background. A rounded soft crown with the lower edge folded up into a short cuff band all around. A long russet and tawny striped pheasant feather is pinned along one side. Simple and homely, clean felt.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "russet",
+    "tawny gold"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "shirriff (hobbit)"
+    ],
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "The simple lines of this brown felt hat are accentuated by a colourful pheasant feather pinned to the side. The bottom edge of the cap is folded back up, forming a short cuff which encircles the hat.",
+    "identify": "clothing",
+    "key": "feathered hat",
+    "keywords": [
+     "hat",
+     "feathered"
+    ],
+    "names": [
+     "a feathered hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, simple brown felt cap with a rounded crown and its bottom edge folded up into a short cuff all round. A single long pheasant feather is pinned to one side. It is fresh and clean, with homely hobbit make.",
+   "material": [
+    "felt",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cb940797d9bd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "brown felt hat are accentuated by a colourful pheasant feather pinned to the side",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.18,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text describes a brown felt hat with a turned-up cuff and a pheasant feather. It is worn by hobbit shirriffs, so it is sized and styled for hobbits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:feathered-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "feathered hat"
+ }
+}

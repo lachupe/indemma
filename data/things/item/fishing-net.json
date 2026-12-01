@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A folded fishing net, top view, plain background. Bundle of fine knotted mesh made of strong pale flax-coloured thread, with a thicker cord along the edge and a loose corner of mesh spread out. Grey-brown and pale flax tones, slightly weathered.",
+   "category": "tool",
+   "colours": [
+    "grey-brown",
+    "pale flax"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour of the thread is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is woven of a strong thread, in a fine mesh that will ensnare the smallest fish unfortunate enough to be caught in it.",
+    "flags": [
+     "For fishing"
+    ],
+    "key": "fishing net",
+    "keywords": [
+     "net",
+     "fishing"
+    ],
+    "names": [
+     "a fishing net"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A fine-meshed net of strong thread, folded and bundled. Some of the knotted mesh hangs loose at one edge, and a cord runs along the rim. The thread is undyed and a little weathered.",
+   "material": [
+    "thread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "48110c3f0199",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "woven of a strong thread, in a fine mesh",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.3,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a woven fine mesh of strong thread. It is a tool kept in a pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fishing-net",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fishing net"
+ }
+}

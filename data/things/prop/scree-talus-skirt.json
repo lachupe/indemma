@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A fan-shaped heap of scree at the foot of a cliff, 8 m wide, 3 m deep and 1.8 m tall at the back, with the back edge cut flat and vertical where it meets the cliff and the front thinning out to single stones. Many angular grey and rust-brown stones of mixed sizes from fist to 0.8 m, piled loosely, a few larger blocks resting on top. No plants except a few tufts of dry grass at the front. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "natural",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "sides-look-r3: a skirt for a cliff foot; FEAT.178 row \"scree fan and cliff spalls\"",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The fallen-stone fan where a cliff meets the land so the foot of a rock face reads as natural."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:scree-talus-skirt",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-scree-talus-skirt",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0e9-0c71-7309-b589-fe868e156279",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-scree-talus-skirt/still_*.png on arch)",
+   "bytes": 2575844,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Scree_Talus_Skirt.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-scree-talus-skirt",
+   "md5": "0fbcdeddc5ed886188b8dd53f7a813bd",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "WEAK: a round heap of grey and rust stones, about 1:1 in plan, not a fan or skirt, and it does not tile; usable as a rubble heap or half-buried at a cliff foot; rust toned down; 3161 triangles"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/scree-talus-skirt",
+   "sha256": "5f14980ea60a77cfc4ef9480321904126c368631f64d14d8caa42aa10f45c51c",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

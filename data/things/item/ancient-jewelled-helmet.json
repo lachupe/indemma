@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded close helmet with a nose-guard, front three-quarter view, plain background. Dull almost black iron with a sharp raised ridge of faded gold over the top. The brim band is pale grey metal set with small dark blue stones at the sides, amber stones inward and a ring of milky white stones around one large clear faceted crystal at the centre of the brow. Old dim metal.",
+   "category": "helm",
+   "colours": [
+    "blackened grey",
+    "faded gold",
+    "dim blue",
+    "pale crystal white"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "six pounds"
+    },
+    "description": "Made from a dull, almost blackened metal, and forged by dwarven hands in an era\nnow long gone by, this helmet is a true masterpiece. A sharp, faded-golden\nridge rises from the nose-guard up onto the helmet's crest. The brim, crafted\nfrom some unknown metal, shines with an array of otherwordly jewelry. At the\nedges, a smattering of sapphires give way to a set of topazes. At the center of\na circle of opals is a great crystal, glowing as if it was meant to endow the\nwearer with a third, unwavering eye.\nYou realise that this helmet was enchanted by Khuzdum.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral",
+     "Nosell",
+     "Focus"
+    ],
+    "identify": "focus piece of metal plate mail armour",
+    "key": "ancient, jewelled helmet",
+    "keywords": [
+     "helmet",
+     "helm",
+     "metal",
+     "jewelled-helmet",
+     "jewelled-helm",
+     "ancient"
+    ],
+    "names": [
+     "an ancient, jewelled helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 242
+   },
+   "kit": "",
+   "look": "The same blackened dwarven helmet with a nose-guard and a sharp faded-gold ridge from the nose-guard over the crest. The brim of pale unknown metal is set with sapphires at the edges, then topazes, then a circle of opals around a great clear crystal at the brow, like a third eye. The crystal is modelled as a plain clear stone with no glow. It is old, but whole and well kept.",
+   "material": [
+    "iron",
+    "gold",
+    "gems",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fd27d1d42b6e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a circle of opals is a great crystal",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.22,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "This is the restored form of the ancient metal helmet, with its great crystal set again in the circle of opals. The glow belongs to the client's effects, so the crystal is modelled clear and unlit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ancient-jewelled-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ancient, jewelled helmet"
+ }
+}

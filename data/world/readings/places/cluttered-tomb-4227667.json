@@ -1,0 +1,224 @@
+{
+ "prompt": "pr-1",
+ "place": "cluttered-tomb-4227667",
+ "space": "space:cluttered-tomb",
+ "bundle_hash": "3e70c7299868",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A barrow-wight's collapsed tomb, sunk six feet into a burial ground, breaks through into dusty rock-cut passages and brick-arched crypts below an ancient temple; a priest keeps a cell off them. The temple itself stands on the ground, built into the hillside, with a hall, a common room with an altar dais, a mortuary and a stone bell tower; a hidden grate in the mortuary floor drops into the passages, and the chute cannot be climbed back.",
+ "kind": "crypt",
+ "rooms": [
+  {
+   "key": "mume:11597318",
+   "name": "Cluttered Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This tomb is recessed six feet into the ground."
+  },
+  {
+   "key": "mume:14744322",
+   "name": "Intersection in an Underground Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Intersection in an Underground Passage"
+  },
+  {
+   "key": "mume:11658688",
+   "name": "Dank, Branching Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "roughly cut from the surrounding"
+  },
+  {
+   "key": "mume:9320081",
+   "name": "End of a Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This\npassage was cut roughly from the surrounding stone"
+  },
+  {
+   "key": "mume:2518933",
+   "name": "Fusty Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Some sort of\nchute can be made out in the ceiling"
+  },
+  {
+   "key": "mume:2496454",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Underground Crypt"
+  },
+  {
+   "key": "mume:2073976",
+   "name": "Blackened Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls and ceiling of this room are made of stone"
+  },
+  {
+   "key": "mume:6791868",
+   "name": "End of a Fusty Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cut roughly from the surrounding stone"
+  },
+  {
+   "key": "mume:1934006",
+   "name": "Undercroft",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Brickwork arches support the walls and ceiling"
+  },
+  {
+   "key": "mume:9306055",
+   "name": "Entrance of an Ancient Temple",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This ancient temple was built into the hillside"
+  },
+  {
+   "key": "mume:3160005",
+   "name": "Dusty Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This long, dusty hall built of rough-cut stone"
+  },
+  {
+   "key": "mume:1674854",
+   "name": "Ruined Common Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "supporting a twenty foot\nhigh ceiling"
+  },
+  {
+   "key": "mume:4617951",
+   "name": "Base of a Spiral Staircase",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This room is the base of a tower"
+  },
+  {
+   "key": "mume:6343335",
+   "name": "Cracked Stone Altar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Tattered\ntapestries hang on the walls"
+  },
+  {
+   "key": "mume:12116158",
+   "name": "Ancient Mortuary",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Shelves on the walls still hold"
+  },
+  {
+   "key": "mume:4273761",
+   "name": "Atop a Bell Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 4,
+   "basis": "stated",
+   "quote": "The walls and ceiling\nare stone."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1674854",
+   "exit": "south",
+   "to": "mume:6343335",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "stated",
+   "quote": "A short staircase leads up to a dais"
+  },
+  {
+   "from": "mume:4617951",
+   "exit": "up",
+   "to": "mume:4273761",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "about eight feet square and thirty feet high"
+  },
+  {
+   "from": "mume:12116158",
+   "exit": "down",
+   "to": "mume:2518933",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "chute can be made out in the ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "This tomb is recessed six feet into the ground.",
+   "This ancient temple was built into the hillside",
+   "about eight feet square and thirty feet high",
+   "but there is no way to\naccess it."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11597318",
+   "exit": "up",
+   "to": "Corner of Some Burial Grounds",
+   "what": "the collapsed roof of a sunken tomb, a dark hole down from the burial ground"
+  },
+  {
+   "room": "mume:9306055",
+   "exit": "east",
+   "to": "In Front of an Ancient Temple",
+   "what": "a doorless gaping hole in the temple's front"
+  }
+ ],
+ "doubts": [
+  "Cluttered Tomb's ceiling has collapsed into gaping holes and it has no sun flag: check whether it should be drawn open above (a pit) rather than under rock.",
+  "Blackened Chamber is terrain INDOORS and the found layer split it off as a house, but it opens only off the rock-cut passages; it is read here as a built cell under rock, and the drawing should keep it underground with the passages.",
+  "The temple is built into the hillside: its inner rooms (common room, mortuary, altar) may lie under the hill rather than under a free-standing roof; the text does not say which.",
+  "The depth of the passages under the temple is not given; the tomb is six feet down, so the drop down the mortuary's hidden grate is taken as about a storey and should be checked.",
+  "The tower's height is given only as thirty feet for its base; the bell room's level (4) is an order, and which side of the common room the tower stands on beyond the east exit is all the text gives.",
+  "Atop a Bell Tower has large open windows to east and west but no sun flag; it is read as a roofed room, and a sun-flag measurement would settle it.",
+  "MMapper draws every room at level 0, the bell tower top beside its base and the Fusty Passage beside the mortuary; the stacking of the tower and the passages under the temple come from the text only."
+ ]
+}

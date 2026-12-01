@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "guess",
+   "brief": "A stocky short woman of a mountain folk, A-pose, neat braided brown beard and braided hair, hooded deep blue-grey wool coat over a russet tunic, broad leather belt with a bronze buckle, sturdy leather boots, no armour, low-poly game character, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "deep blue-grey wool",
+    "brown leather",
+    "russet",
+    "dull bronze"
+   ],
+   "culture": "dwarven",
+   "doubts": [
+    "Whether players should be able to tell her apart from the men (no beard, softer face) is a choice for the client."
+   ],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "dwarven female",
+    "names": [
+     "A dwarven female"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A dwarven female is here walking around."
+    ],
+    "side": "free",
+    "zones": [
+     "Eregion",
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A stocky dwarf woman who, as Tolkien tells it, looks much like a dwarf man and wears a braided beard. She is in practical travelling dress: a hooded wool coat over a tunic, a leather belt and boots, and no armour. The Dwarf_Warrior model needs its armour and weapon swapped for plain clothes and a hood.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cca277f45745",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Dwarf_Warrior body is right in build, but an unarmed walker needs plain dress. Tolkien's dwarf-women are bearded and hard to tell from the men."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-female",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dwarven-female-model",
+   "sha256": "66c174e01633b17d4cb632d9af542bb5429a52f691e4cb28fd444c15df39003a",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven female"
+ }
+}

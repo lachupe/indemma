@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.669"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cc5ac1e5d753c3822148441eb1441fce"
+requested_at: "2026-11-13T21:02:38Z"
+---
+
+# MAPEDIT.669 — entrances, openings etc job is done, but there is no archway. Missing states ther eshould be one, bu
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3425",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3425"
+  },
+  "created_at": "2026-11-13T21:02:38Z",
+  "description": "entrances, openings etc job is done, but there is no archway. Missing states ther eshould be one, but",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "cc5ac1e5d753c3822148441eb1441fce",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          238.0,
+          -78.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          238.0,
+          -78.0,
+          1.13153874874115
+        ]
+      },
+      "key": "mume:9702057",
+      "map_id": "3425",
+      "mmapper_cell": [
+        238,
+        -78,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
+
+Open, needs code plus a model. The reading of 3425 says an archway south through the hedge (door_reads.json holds `archway` with no look or material), but no stage draws an archway in a hedge on an open road side, and the room card lists it under Missing. Triage: an edge rule for an `archway` or `gap_in_hedge` exit of an outdoor side (DoorLook / edge_ways) and a timber arch piece; the piece is the row `module:timber-archway-burnt` in docs/model-requests.md. No hand line can say it (the hand layers have no per-side opening for a world side). Visual acceptance: pending.
+
+## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
+
+Left open: needs code plus a model, unchanged since 2026-11-14. Old East Road 3425 has ways N, S, E, W; the archway through the south hedge is the row `module:timber-archway-burnt` in docs/model-requests.md (status requested, no model yet) and an edge rule that draws an archway on an outdoor side.
+
+Waits on model: module:timber-archway-burnt

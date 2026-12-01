@@ -1,0 +1,141 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small stout man about 1.2 metres tall, beardless round face with apple cheeks, curly brown hair, bare feet with hairy toes, soft dusky violet hat, dull red shirt, dull red breeches, off-white leather belt, peaceful look, empty hands, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_punch"
+   ],
+   "colours": [
+    "dusky violet",
+    "madder red",
+    "off-white leather",
+    "brown curls"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.2,
+   "input": {
+    "key": "hobbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "He is about four feet tall, beardless, and apple-cheeked; his feet are bare and his toes are hairy. He looks like the\nmost peaceful and inoffensive of beings.",
+     "gear": [
+      "a violet hat (worn on head)",
+      "a red shirt (worn on body)",
+      "a red pair of pants (worn on legs)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "A hobbit",
+     "a hobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A hobbit is here walking around."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old Forest",
+     "the Road to Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A beardless, apple-cheeked hobbit about four feet tall, with bare feet and hairy toes, and a peaceful, inoffensive bearing. He wears a dusky violet hat, a red shirt, red breeches and a white leather belt. Keep the hunter body, scaled to hobbit height and recoloured in these muted tones, with no weapon.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f6494b1df487",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about four feet tall, beardless, and apple-cheeked; his feet are bare",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The game's text gives his clothes and his look. The pack body works once it is scaled down and recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/hobbit-model",
+   "sha256": "a2611d2480404d414df973204ebb56b8b00b09dc0a1e239793d5970b84425ce6",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit"
+ }
+}

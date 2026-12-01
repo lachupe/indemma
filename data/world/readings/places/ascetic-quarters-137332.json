@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "ascetic-quarters-137332",
+ "space": "space:ascetic-quarters",
+ "bundle_hash": "9b75cfa3b0fb",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A bandits' and smugglers' den under the stony apex in the rolling hills: a door leads down from the apex into a spartan living quarters of bunks, a long table and benches, with a cramped warehouse of shelves behind a door to the south and, behind a hidden door in its cracked wooden east wall, a vast natural cavern full of plunder under a great dripping stalactite.",
+ "kind": "den",
+ "rooms": [
+  {
+   "key": "mume:8504838",
+   "name": "Ascetic Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:6384190",
+   "name": "Abandoned Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Water drips incessantly from the ceiling"
+  },
+  {
+   "key": "mume:14546363",
+   "name": "Cramped Warehouse",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the scent of damp soil"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "To the west, a small exit leads",
+   "To the north, a hinged door leads"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8504838",
+   "exit": "up",
+   "to": "Apex in the Rolling Hills",
+   "what": "a door up out of the den onto the stony apex, the top of a shaft"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; the quarters' own text says nothing of rock or earth overhead, so its being underground rests on the TUNNEL terrain and on its way up to the apex.",
+  "The quarters have bunks, cabinets and a wooden east wall but no word on the rest of the walls; I wrote it built, and a second look should decide whether it is a timbered room in a hewn hollow or a cave.",
+  "The depth of the way down from the apex into the quarters is not given; nothing says whether it is a ladder, a short stair or a long shaft, so the drawing should check the found layer's shaft against it.",
+  "The warehouse's rough walls and damp soil could be natural earth or dug; I wrote it hewn."
+ ]
+}

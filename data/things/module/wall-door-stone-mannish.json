@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A short section of old Mannish wall with a doorway: grey rough-dressed stone wall 4 m long, 3.5 m tall and 0.6 m thick, flat cut at both ends and at the bottom, with a flat top course. In the middle a plain rectangular door opening 1.2 m wide and 2.2 m tall, framed by a squared stone jamb and a heavy stone lintel, one worn stone step at the sill. The opening is empty: no door leaf. A single small slit window high on the left. Weathered grey stone, dark damp stains below the top, a little moss at the foot. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Mannish",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 plan O1 (about 1,150 doors in built walls); FEAT.178 \"portal front\"; found doors in walls, house and hall fronts",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A short run of built wall with a door opening and a stone frame, so a door in a wall is a piece, not only a hole."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:wall-door-stone-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-wall-door-stone-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4e8-972c-74e1-be59-333d9b3e67b5",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 3200504,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Wall_Door_Stone_Mannish.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-wall-door-stone-mannish",
+   "md5": "c969ae7dcede517de8a31b64f87446db",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 3168 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/wall-door-stone-mannish",
+   "sha256": "b6544c49e422ed77145396cf3da4344b97e636d6ece6052ecfb942d7963ff0f3",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

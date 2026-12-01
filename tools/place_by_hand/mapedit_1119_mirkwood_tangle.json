@@ -1,0 +1,33 @@
+{
+ "name": "mapedit-1119-mirkwood-tangle",
+ "who": "the user, 2026-11-18 (map-edit pack 1119, helper A)",
+ "rooms": [],
+ "spaces": {
+  "space:tangled-forest": {
+   "name": "Tangled Forest",
+   "display": "instance",
+   "rooms": [
+    "map:106800",
+    "map:106801",
+    "map:106802",
+    "map:106805",
+    "map:106803",
+    "map:106804"
+   ],
+   "front": "map:106793 east",
+   "evidence": "MAPEDIT.1060 (the user, 2026-11-18, at Tangled Forest 106800: \"this is an instance all rooms E, E S etc\"): the six rooms behind the hidden door east of Abundant Undergrowth 106793 (Tangled Forest 106800, 106801 E, Unstable Ground-level Boughs 106802 E E, Tangled Forest 106805 S and 106803 E S, Bottom of a Tree-covered Slope 106804 down from it) one instance, entered by that door. Undo: drop this line"
+  },
+  "space:deep-in-the-tangle": {
+   "name": "Deep in the Tangle",
+   "display": "instance",
+   "rooms": [
+    "map:106813"
+   ],
+   "front": "map:106793 north",
+   "evidence": "MAPEDIT.1061 (the user, 2026-11-18, at Deep in the Tangle 106813: \"also an instance\"): Deep in the Tangle 106813, entered only by the hidden door north of Abundant Undergrowth 106793, a one-room instance. Undo: drop this line"
+  }
+ },
+ "watch": [
+  106793
+ ]
+}

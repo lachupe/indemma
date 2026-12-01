@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "guess",
+   "brief": "Hard-faced man with short dark beard, long dark charcoal wool coat over brown leather jerkin, broad belt with pouches, tall worn boots, sword at hip, calm upright stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dark charcoal wool",
+    "oxblood brown leather",
+    "slate grey",
+    "dull iron"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "His race is not given; he is drawn as a man like his smugglers."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "chief of smugglers",
+    "names": [
+     "A chief of smugglers"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Scavenger.fbx"
+    },
+    "room": [
+     "The chief of smugglers is here, planning his next move."
+    ],
+    "zones": [
+     "Tharbad",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A hard-faced man in his prime with a short dark beard, better dressed than his men. He wears a long dark wool coat over a leather jerkin, a broad belt with pouches, and good riverman's boots, with a sword at his hip. He carries himself with a steady, calculating calm; recolour and re-dress the scavenger body.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7d781a5782aa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "planning his next move",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He shares the scavenger body with his smugglers, but as their chief he should look more prosperous and composed. Nothing beyond the room line is given."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:chief-of-smugglers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "chief of smugglers"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:sailboat",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 7723868,
+   "file": "Meshy_AI_Sailboat_Model_1010100834_texture.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-c/Sailboat.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "9fc4af1d75faf09622cdee743488aa19",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "A boat at the water's edge or afloat (props kinds \"boat\", \"boat_afloat\", beside the canoe); the user, 2026-10-10: \"boat\"."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "prompt": "pr-1",
+ "place": "pitch-black-squalor-5784432",
+ "space": "space:pitch-black-squalor",
+ "bundle_hash": "b962cccbd08b",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A beast's den under a scarred corner of the forest: one climbs down into a dark, filth-choked hollow of bone and fungus with ridges along its cave wall, and through a door east reaches a cold stone chamber where an albino beast keeps a chest. The chamber's floor slopes down towards a low gap back into the squalor.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5540032",
+   "name": "Pitch Black Squalor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Small ridges along the cave wall"
+  },
+  {
+   "key": "mume:10236988",
+   "name": "Stone Cold Cell",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cold stone walls of this solid chamber"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "in this vile pit of darkness",
+   "The floor slopes severely there"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5540032",
+   "exit": "up",
+   "to": "Corner of the Forest",
+   "what": "a hole up to the forest floor among clawed trees"
+  }
+ ],
+ "doubts": [
+  "The Pitch Black Squalor calls itself a vile pit of darkness and has no sun flag: written under_rock for its cave wall and dark, but a second look should check whether it is open above to the forest (then pit).",
+  "The Stone Cold Cell's floor slopes severely down to the west, towards the squalor; how much lower the squalor lies is not said, so both are kept on one level.",
+  "Whether the Stone Cold Cell is a natural chamber or cut out (its name says cell, its text only stone walls and a smooth rock face) is open; written natural.",
+  "Both rooms are INDOORS on MMapper's sheet though the text is a cave; drawn under rock, not as a building."
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "fowl",
+   "basis": "implied",
+   "brief": "A small fluffy bird chick sitting in a nest of dry grass and reeds, side view, round downy body, large head, beak open wide, buff and mottled brown down, tiny wing stubs, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "beg_squawk"
+   ],
+   "colours": [
+    "buff down",
+    "mottled brown",
+    "pale yellow gape",
+    "straw nest"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The species is not named; it may be the chick of the whimbrel or duck met in the same zones."
+   ],
+   "fit": "new",
+   "height_m": 0.08,
+   "input": {
+    "key": "small chick",
+    "names": [
+     "A small chick"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A small chick is in the nest squawking at his mother for food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Gladden Fields",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A downy nestling with a stubby body, oversized head and a wide-gaping beak, crying for food. Its fluffy down is buff and mottled brown like a marsh or meadow bird's. It sits in a small nest of dry grass and reed.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0085b0169936",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small chick is in the nest squawking at his mother for food.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room shows a nestling squawking for food in its nest. Only a silhouette exists today, so it needs a new small bird model, nest included."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-chick",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small chick"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A wayside stable hamlet of Eriador seen as one group about 18 m wide and 14 m deep: a tall two-storey wooden stables building of weathered grey-brown planks with wide plank doors on the ground floor, a hay loft door above and a steep roof of dark wooden shingles, a small timber-framed keeper's house with a stone chimney beside it, a low post-and-rail paddock fence round a trodden earth yard, a water trough, a hitching rail, a stack of hay and a hay cart with two wheels, three separate plain gaps in the fence as ways in. Worn, working, quiet: patched roofs, moss, no people, no animals. No bright colours, no signs, no inn sign. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Trail by the Stables 11964 and the rooms west and west-north (MAPEDIT.412): the tall wooden two-storey stables flanked by grassy grazing fields beside the big roadway; an instance of a house or small village with three entrances",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits-b 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Two-storey wooden stables with a yard and a small house: a hamlet with three ways in (Greyflood)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:stables-wooden-hamlet",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-b-stables-wooden-hamlet",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b620-b0c3-703f-a066-522dce46307f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2851752,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb",
+    "pack": "meshy-mapedits-b-batch-2026-11-07"
+   },
+   "job": "mapedits-b-stables-wooden-hamlet",
+   "md5": "34dceaf527b161fa8be2fe5e143d1ac2",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; scaled to 6.5 m tall (17.9 m wide); never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits-b",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/stables-wooden-hamlet",
+   "sha256": "ad2733b64e4154a6d8f7baf03e182df57c1f1f95db0f0fb6312581b91fb6aa99",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

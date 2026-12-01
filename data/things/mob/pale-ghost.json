@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "Floating ghostly figure of a robed acolyte, pale expressionless face under a plain hood, long simple pale grey robes, the body fading into transparency toward the feet, hovering above the ground, full body, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_slash"
+   ],
+   "colours": [
+    "pale grey",
+    "faded bone white",
+    "dusty dun"
+   ],
+   "culture": "undead",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "pale ghost",
+    "mumedb": {
+     "alignment": "Evil",
+     "attacks": [
+      "wraithlike",
+      "physical"
+     ],
+     "description": "The ghost is dressed like some sort of ancient acolyte, its face pale and expressionless. From the head down its\nsubstance slowly fades away to become totally transparent near the feet, making the ghost float softly above the\nground.",
+     "kind": "spirit",
+     "level": "15",
+     "sex": "neuter"
+    },
+    "names": [
+     "a pale ghost"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A ghost dressed in the robes of an ancient acolyte, with a pale, expressionless face under a plain hood. Its body grows fainter downwards and fades away completely near the feet, so it floats softly above the ground. The ghost body is kept and given long acolyte robes and fading transparency.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ff5943954d87",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dressed like some sort of ancient acolyte, its face pale and expressionless",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The ghost model fits, but the description dresses it as an ancient acolyte whose body fades away near the feet, so it needs acolyte robes and a fading lower body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:pale-ghost",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "pale ghost"
+ }
+}

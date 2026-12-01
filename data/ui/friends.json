@@ -1,0 +1,42 @@
+{
+	"schema": 1,
+	"about": "Who is a friend and whom not to anger (TODO 8.13 step 2b; src/runtime/session/friend_rules.gd). Tab lands on both like on anybody (since 2026-10-03), and an attack on either is stopped until a deliberate second press (data/ui/action_rules.json, rows friend and anger). The first that holds decides: the one already fighting the player is neither; the character's own hand list (the profile's `friends`: friend, anger, foe); the group, the followers and the player's own mount; a player by MUME's own word for them (Room.Chars `type`); a keeper by the mob database's flags; then the `npcs` rows below, in order. Somebody nothing speaks of is nobody's friend.",
+	"knowable": "Sides today: the player's own race is Char.StatusVars `race` (data/races.json gives its side, free or shadow). Of another PLAYER MUME says ally, enemy or neutral in Room.Chars `type` (its own reading of the races' war), and nothing else. Of an NPC it says only `npc`. Since 2026-10-01 data/mobs/mobs.json says more of 888 mobs (tools/mob_sides.py, from data/mobs/sides_hand.json, the wiki and the mobs.yml flags): `side` (free, shadow, neutral; 675 mobs), `race` (811), `aggro_group` (52, in 9 groups such as the orc caves' garrison and Bree's guards) and `do_not_anger` (94). The friend rules go by those first: the other side's mob is a target whatever its name, a mob whose anger brings a crowd or is costly is not to be angered with its group's label as the reason, an own-side mob is a friend, a neutral one nobody's. The words of a name, below, are the fallback for a mob the database says nothing of, and a guess the hand list corrects.",
+	"players": {
+		"ally": {"verdict": "friend", "reason": "your side"},
+		"neutral": {"verdict": "anger", "reason": "neutral player"},
+		"enemy": {"verdict": "", "reason": "enemy"}
+	},
+	"players_why": "ally: MUME's word for a player of an allied race. neutral: every other player who is no enemy; attacking one is a decision, never a Tab away (the coordinator may make it '' for none). enemy: a target like any other.",
+	"flags": {
+		"shop": {"verdict": "anger", "reason": "shopkeeper"},
+		"guild": {"verdict": "anger", "reason": "guildmaster"},
+		"rent": {"verdict": "anger", "reason": "innkeeper"}
+	},
+	"side_words": {
+		"free": ["elf", "elven", "elvish", "dwarf", "dwarven", "hobbit", "dunadan", "dúnadan", "rohan", "rohirrim", "bree", "ranger", "noldo", "sinda", "beorning", "gondor", "gondorian"],
+		"shadow": ["orc", "orkish", "orcish", "uruk", "uruk-hai", "troll", "olog-hai", "zaugurz", "tarkhnarb", "morgundul", "ohurk-uai", "numenorean", "númenórean", "mordor", "isengard", "warg"]
+	},
+	"side_words_why": "A word of an NPC's name that says whose it is. `own` in a row below means the name has a word of the player's side and none of the other; `other` the reverse; `unsided` neither or both.",
+	"npcs": [
+		{
+			"id": "guards.own",
+			"words": ["guard", "guards", "cityguard", "gateguard", "guardsman", "watchman", "sentry", "sentinel", "soldier", "militiaman", "warden", "gatekeeper", "shopkeeper", "innkeeper"],
+			"not": ["spirit", "wight", "ghost", "skeleton", "bandit", "brigand", "robber"],
+			"sided": ["own", "unsided"],
+			"verdict": "anger",
+			"reason": "guard"
+		},
+		{
+			"id": "side.own",
+			"words": [],
+			"sided": ["own"],
+			"verdict": "friend",
+			"reason": "your side"
+		}
+	],
+	"npcs_why": "guards.own: a guard, a soldier or a keeper who is of the player's side, or of no side that the name tells (a fortress guard, a prison guard), is not to be angered: its anger brings the place down on the player. A guard of the other side (an elven guard, to an orc) is a target. side.own: any other NPC whose name says the player's own side is a friend. `not`: a name with one of these words is left to the next row. `words` empty means every name; a word matches a whole word of the name or a piece of a hyphenated one (orc-guard is orc and guard).",
+	"typed": {"kill": 1, "hit": 2, "bash": 2, "kick": 3, "backstab": 5, "bs": 2, "shoot": 2},
+	"typed_why": "The verbs of a typed attack, each with the fewest letters taken as that verb (k, ki, kil, kill). A line of his own that is one of these and a target word (man, 2.man, a label) is warned of when the word means a friend or one not to be angered, and is sent all the same. A cast is not read: a spell may be a help.",
+	"hand": "The profile's `friends`: {\"<name without article, lower case>\": \"friend\" | \"anger\" | \"foe\"}. `foe` says never a friend, whatever the rules above say. Written from the room menu on a figure: Mark as friend, Do not anger, Clear mark (or Not a friend, where a rule and no mark makes it one)."
+}

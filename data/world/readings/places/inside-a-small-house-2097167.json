@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-small-house-2097167",
+ "space": "space:inside-a-small-house",
+ "bundle_hash": "c63e53b4fcaa",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small stone farmhouse with a thatched roof standing against the western rockface of a mountain-framed farm in the Isengard valley. From the rocky plain the walker enters its dim main room, with a kitchen beyond to the west and, through a small north door, a barn built against the mountain whose large doors open east onto the wheat field.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:3914986",
+   "name": "Inside a Small House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "its thatched roof blocks out any light"
+  },
+  {
+   "key": "mume:4097591",
+   "name": "A Small Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Three of the walls are built out of stone"
+  },
+  {
+   "key": "mume:11190163",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stone walls and a thatched roof"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A small barn stands erected at the foot of the mountainside."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3914986",
+   "exit": "east",
+   "to": "Rocky Plain in Front of a Small House",
+   "what": "the house's front door onto the rocky plain"
+  },
+  {
+   "room": "mume:4097591",
+   "exit": "east",
+   "to": "Field of Wheat",
+   "what": "two large wooden barn doors onto the wheat field"
+  }
+ ],
+ "doubts": [
+  "The barn's west wall is the mountain itself, so the drawing should set the house against the rockface; the Kitchen lies west of the main room on MMapper's sheet, which puts it where the mountain should be: check how far west the rockface stands.",
+  "The barn's two large wooden barn doors to the Field of Wheat are flagged HIDDEN, as is the small door between house and barn, though both texts name them openly: check the door flags.",
+  "None of the three rooms has a sun flag; their roofs come from their text (thatch) and the INDOORS terrain, which agree."
+ ]
+}

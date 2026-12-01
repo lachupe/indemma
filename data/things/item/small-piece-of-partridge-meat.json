@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small piece of game bird breast meat lying flat, lean and pale tan inside, browned outer surface, a strip of skin on one side, small traces of dark red blood, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "pale pinkish tan",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of partridge meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "partridge-meat"
+    ],
+    "names": [
+     "a small piece of partridge meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small piece of pale game-bird meat, browned on the outside with traces of blood. It is lean, with a bit of skin on one side. It looks as if it will not keep long.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6ad16ebfd813",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.07,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives browned meat with blood traces, and partridge is a lean bird meat. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-partridge-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of partridge meat"
+ }
+}

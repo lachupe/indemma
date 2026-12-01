@@ -1,0 +1,680 @@
+{
+ "name": "mapedit854-rivendell-shift",
+ "who": "the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)",
+ "rooms": [
+  {
+   "room": "map:96845",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -26.0,
+    -2
+   ],
+   "evidence": "96845 Warrior Training Yard 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8037",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -28.0,
+    -2
+   ],
+   "evidence": "8037 Entrance to the Last Homely Home 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8040",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -29.0,
+    -2
+   ],
+   "evidence": "8040 Ranger's Quarters 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:105212",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -26.0,
+    -1
+   ],
+   "evidence": "105212 Graceful Archway 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8050",
+   "frame": "space:rivendell-2",
+   "at": [
+    390,
+    -27.5,
+    -1
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "8050 Stairway 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:104122",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -29.0,
+    -1
+   ],
+   "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:104123",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -29.0,
+    -1
+   ],
+   "evidence": "104123 Balcony of the Sunset 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8039",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.75,
+    -27.0,
+    -2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "8039 Herbalist 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:114373",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.25,
+    -27.0,
+    -2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "114373 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:114372",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -27.0,
+    -2
+   ],
+   "evidence": "114372 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8010",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -27.0,
+    -2
+   ],
+   "evidence": "8010 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:115621",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -27.0,
+    -2
+   ],
+   "evidence": "115621 Hunter's Guild 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8007",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -28.0,
+    -2
+   ],
+   "evidence": "8007 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8006",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -28.0,
+    -2
+   ],
+   "evidence": "8006 The Fountain Square 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8014",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -28.0,
+    -2
+   ],
+   "evidence": "8014 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:114395",
+   "frame": "space:rivendell-2",
+   "at": [
+    394,
+    -27.75,
+    -2
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "114395 Guards' Office 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:114396",
+   "frame": "space:rivendell-2",
+   "at": [
+    394,
+    -28.25,
+    -2
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "114396 Deeds, Writs and Maps 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8004",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.25,
+    -29.0,
+    -2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "8004 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8038",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.75,
+    -29.0,
+    -2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "8038 Jeweller 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8005",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -29.0,
+    -2
+   ],
+   "evidence": "8005 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8013",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -29.0,
+    -2
+   ],
+   "evidence": "8013 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7992",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -30.0,
+    -2
+   ],
+   "evidence": "7992 The General Store 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7991",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -30.0,
+    -2
+   ],
+   "evidence": "7991 The Bakery 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7990",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -30.0,
+    -2
+   ],
+   "evidence": "7990 The River House 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7989",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -31.0,
+    -2
+   ],
+   "evidence": "7989 Pier on the Bruinen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:20660",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "20660 Small Rapids in the River Bruinen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7988",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "7988 Under the Graceful Bridge 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:7987",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "7987 Peaceful Stretch in the River Bruinen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8030",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -32.0,
+    -2
+   ],
+   "evidence": "8030 Bottom of a Waterfall in the Bruinen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8012",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -26.0,
+    -2
+   ],
+   "evidence": "8012 The Rivendell Smithy 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8011",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -26.0,
+    -2
+   ],
+   "evidence": "8011 The Rivendell Tailor Shop 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8059",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -25.0,
+    -1
+   ],
+   "evidence": "8059 Kitchen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8061",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -25.0,
+    -1
+   ],
+   "evidence": "8061 The Council Chamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8062",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -25.0,
+    -1
+   ],
+   "evidence": "8062 Patio 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8057",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -26.0,
+    -1
+   ],
+   "evidence": "8057 Dining Hall 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8056",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -26.0,
+    -1
+   ],
+   "evidence": "8056 Hall of Fire 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8055",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -26.0,
+    -1
+   ],
+   "evidence": "8055 Council Antechamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:111247",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -27.0,
+    -1
+   ],
+   "evidence": "111247 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8051",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -27.0,
+    -1
+   ],
+   "evidence": "8051 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8052",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -27.0,
+    -1
+   ],
+   "evidence": "8052 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8053",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -27.0,
+    -1
+   ],
+   "evidence": "8053 The Great Library 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8046",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.0,
+    -28.0,
+    -1
+   ],
+   "evidence": "8046 Imladris Private Guest Rooms 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8073",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -24.0,
+    -1
+   ],
+   "evidence": "8073 Private Cubicle 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18142",
+   "frame": "space:rivendell-2",
+   "at": [
+    392.0,
+    -30.0,
+    -1
+   ],
+   "evidence": "18142 Balcony over the River 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18143",
+   "frame": "space:rivendell-2",
+   "at": [
+    393.0,
+    -30.0,
+    -1
+   ],
+   "evidence": "18143 Balcony over the River 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18144",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.5,
+    -30,
+    -1
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "18144 Balcony over the River 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18147",
+   "frame": "space:rivendell-2",
+   "at": [
+    395.5,
+    -27,
+    -1
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "18147 Balcony of the Sunrise 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:103727",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -27.0,
+    0
+   ],
+   "evidence": "103727 Istari Council Room 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:115014",
+   "frame": "space:rivendell-2",
+   "at": [
+    394.0,
+    -27.0,
+    -3
+   ],
+   "evidence": "115014 Paisa's Lodge 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8043",
+   "frame": "space:rivendell-2",
+   "at": [
+    389.625,
+    -27,
+    -2
+   ],
+   "size": [
+    0.25,
+    1
+   ],
+   "evidence": "8043 Pet Stand: the Pet Stand the west quarter of the Large Field's cell (its way east), the cell west of it the Trail 8044; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:96836",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.0,
+    -27,
+    -2
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "96836 A Large Field: the Large Field the middle half of its cell over the Entrance 8037 (south), the Yard 96845 north, Pet Stand west, Stables east; the cell was the Entrance Hall 97059's, now a legend home (MAPEDIT.858); the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8042",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.375,
+    -27,
+    -2
+   ],
+   "size": [
+    0.25,
+    1
+   ],
+   "evidence": "8042 The Rivendell Stables: the Stables the east quarter of the Large Field's cell (its way west); the cell east is the Courtyard 114373's with the Herbalist; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:104131",
+   "frame": "space:rivendell-2",
+   "at": [
+    390.75,
+    -30,
+    -1
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "104131 Bridge Overlook: the Bridge Overlook the west half of its cell under the Balcony of the Sunset 104123 (north), the Balcony over the River 18141 east of it in the other half; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18141",
+   "frame": "space:rivendell-2",
+   "at": [
+    391.25,
+    -30,
+    -1
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "18141 Balcony over the River: the Balcony over the River 18141 the east half of the Bridge Overlook's cell (was two cells), its way east on 18142; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18145",
+   "frame": "space:rivendell-2",
+   "at": [
+    396,
+    -30,
+    -1
+   ],
+   "evidence": "18145 Balcony over the River: the last Balcony over the River four west; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:18146",
+   "frame": "space:rivendell-2",
+   "at": [
+    396,
+    -28.5,
+    -1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "18146 Balcony of the Sunrise: the Balcony of the Sunrise four west, two cells deep: south on 18145, north on 18147; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8045",
+   "frame": "space:rivendell-2",
+   "at": [
+    396.5,
+    -29,
+    -2
+   ],
+   "size": [
+    6,
+    1
+   ],
+   "evidence": "8045 Path to the Fields: the Path to the Fields stretched from the Courtyard 8013 (west) to the Fields 8034 (east), which stay: the eastern side takes the gap; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8054",
+   "frame": "space:rivendell-2",
+   "at": [
+    392,
+    -24,
+    -2
+   ],
+   "evidence": "8054 Naril's Chambers: Naril's Chambers: the street (101330-101335) holds its old row, so Naril's three rooms go one row north, 8064 beside the Patio 8062 it climbs to; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8063",
+   "frame": "space:rivendell-2",
+   "at": [
+    393,
+    -24,
+    -2
+   ],
+   "evidence": "8063 Naril's Library: Naril's Library one row north with its chambers; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  },
+  {
+   "room": "map:8064",
+   "frame": "space:rivendell-2",
+   "at": [
+    394,
+    -24,
+    -2
+   ],
+   "evidence": "8064 Entrance: Naril's Entrance one row north, its way up one cell north of the Patio 8062; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  8036,
+  8044,
+  101330,
+  101335,
+  8020,
+  8034,
+  8029
+ ]
+}

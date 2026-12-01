@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "implied",
+   "brief": "A single large cave bat, side view with wings half spread, lean furred body, dark brown fur, thin leathery charcoal-grey wing membranes, pinched snout with small bared teeth, pointed ears, clawed feet, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hang",
+    "attack_bite"
+   ],
+   "colours": [
+    "soot brown",
+    "dark leather grey",
+    "dull charcoal"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "malevolent bat",
+    "names": [
+     "A malevolent bat",
+     "malevolent bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A malevolent bat hangs from the ceiling."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Ost-in-Edhil"
+    ]
+   },
+   "look": "A cave bat larger than common, with leathery dark brown wings, a lean furred body and a pinched snout with small bared teeth. It hangs head-down from cave ceilings and drops to flutter at intruders. No glowing eyes; dull dark fur and wing membranes.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bc49849c59b9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A malevolent bat hangs from the ceiling.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line has it hanging from a cave ceiling in Dunland's caverns and Ost-in-Edhil's ruins. Today it is a silhouette placeholder, so it needs a real beast model from tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:malevolent-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "malevolent bat"
+ }
+}

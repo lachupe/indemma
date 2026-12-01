@@ -1,0 +1,47 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rivendell-pavilion-roof-square",
+ "jobs": [
+  {
+   "at": "2026-11-29",
+   "credits": 15,
+   "job": "rivendell-roofs-1129-pavilion-roof-square",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a227b2-31f6-750a-9d78-c7e879284db6",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Rivendell house kit worker, on off-screen renders (storage rivendell-study/roof-models) and in-game captures (rivendell-study/pictures-roof4), 2026-11-29",
+   "bytes": 4487072,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square.glb",
+    "pack": "meshy-rivendell-roofs-2026-11-29"
+   },
+   "job": "rivendell-roofs-1129-pavilion-roof-square",
+   "md5": "a7cf9e86f123515d7e72b7c2bb25f20e",
+   "verdict": "accepted",
+   "when": "2026-11-29",
+   "why": "chosen by the user for Rivendell's roof kit (FEAT.407); 4794 triangles, never decimated; a piece of MapRoof.LID_KITS"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "2026-11-29-rivendell-roofs",
+   "by": "chatgpt (by hand)",
+   "id": "keep/images/elven/roof/rivendell-pavilion-roof-square-b.png",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

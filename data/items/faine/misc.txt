@@ -1,0 +1,470 @@
+                               MISCELLANEOUS STUFF
+
+
+          Object         Weight  Other
+
+*Sapphire ring                8  Magic, Bless, Anti-evil, Anti-neutral, Nosell; Focus
+                                        Can be affected by any following:
+                                        OB +10 / DB +10 / OB +5, DB +5 / Attack Spell +10, Saving Spell -10
+*Golden topaz ring            2  Magic, Nosell, Nosummon, Strength
+*Golden ruby ring             2  Magic, Nosell, Nosummon, +4 mana regeneration
+*Golden garnet ring           2  Magic, Nosell, Nosummon, Cure critical 
+*Golden emerald ring          2  Magic, Nosell, Nosummon, Remove poison
+*Golden opal ring             2  Magic, Nosell, Nosummon, Scout ring
+*Ancient ruby ring            2  Magic, OB +5
+*Iron ring                    2  Magic, DB +5
+*Copper ring                  2  Magic, Attack Spell +10, Saving Spell -10
+ Banded ring                 20  Magic, Cursed, can be affected by any of following:
+                                        OB +5, DB +5 / Attack Spell +10, Saving Spell -10 / OB +3, DB +3
+ Nenya, the Ring of Adamant  45  Magic, Invisible, Bless, Anti-evil, Nosummon, Nosell, Mana regen +5, Saving Spell -30 
+ White ring                   6  Magic, Mana regeneration +3, Saving Spell -10
+*Diamond ring                 2  Nosummon
+*Icy ring                     2  Magic, Nosummon, Eff vs fire, 100 charges
+*Golden quartzite ring        3  Magic, Enchanted, Anti-evil, Nosell, Level 19 Bless if used, 40 charges
+*Strange golden ring          2  Magic, Nosell, Avoids your burning in Balrog's room
+*Wooden ring                  1  Magic, Cursed, Randomly teleports you
+*Jade signet ring             1  Magic, Enchanted, Anti-evil, Nosummon
+*Ornate ring                 72  Magic, Enchanted, Nosell
+*Silver wedding ring          1  Treasure, Nosummon
+*Engagement ring              1  Treasure, Magic
+*Gold ring                    3  Treasure
+*Silver ring                  1  Treasure
+*Small tin ring               1  
+*Ring                         1  Magic, Nosummon
+*Plain ring                   1  Nosummon
+ Unfinished band of gold      1  Treasure, for forgeing rings
+*Azure ring                   2  Quest item
+ Beryl ring (elfstone)        3  Anti-evil, Nosummon, Nosell
+*Root ring                    2  Magic, Nosummon, Eff vs earthquake, Can nourish tree and encourage it to grow, 400 charges
+
+*Bright red amulet           63  Magic, Anti-evil, Eff vs fire, Saving Spell +10
+*Black amulet                96  Magic, Enchanted, Evil, Anti-good, Anti-neutral, Eff vs light, Saving Spell +10, Nosell
+*Mithril circlet             11  Magic, Anti-evil, Anti-neutral, Attack Spell +10
+*Twisted crown               14  Magic, Anti-good, Anti-neutral, Attack Spell +10
+*Necklace                     1  Magic, Bless, Anti-evil, Eff vs mental
+*Old length of iron chain    50  Magic, Anti-good, Anti-neutral, Eff vs mental
+*Star charm                  63  Magic, Evil, Enchanted, Anti-good, Anti-neutral, Eff vs lightning, Saving Spell +10, Nosell
+*Small crystal phial         11  Magic, Glow, Bless, Anti-evil, Anti-neutral, Spellsave -20, Nosell, Protection from Evil,
+                                        Three kinds: Bless (star pool)
+*Pale blue stone             50  Magic, Enchanted, Bless, Anti-evil, Anti-neutral, Nosell, Gives x amount HP/Mana/MP if used
+*Deep blue stone	     52  Magic, Enchanted, Bless, Anti-evil, Anti-neutral, Nosell; Gives x amount HP/Mana/MP if used; Focus
+ Shard of black ice          20  Magic, Evil, Mana regen -12 and HP regen -8, Nosell
+*Opaque amulet               83  Magic, Enchanted, Level 5 'detect magic' if used, 163 charges
+*Lambent amulet              88  Magic, Enchanted, Level X 'detect magic' if used, x charges
+*Smoky obsidian amulet       11  Magic, Enchanted, Anti-good, Decreases the cast time and mana cost of the darkness spell.
+*Huge iron collar           135  Magic, Cursed, Nosummon, small damage in every tick
+*Lightning-shaped pendant    14  Decreases the mana cost of control weather, 100 charges
+
+*Azure scroll		     25  Magic, Level 10 heal, Nosell	
+*Black scroll                19  Magic, Level 20 heal, strength and smother
+*Blue scroll                 25  Magic, Level 20 heal, Nosell
+*Purple scroll               10  Magic, Level 20 cure blindness, sanctuary, and poison, Nosell
+*Obsidian eye                45  Magic, Level 24 blindness, 3 charges, Nosell, Norent
+*Vellum scroll               50  Bless, Level 25 protection from evil, bless, and breath of briskness
+*Scroll which reads "ysafg"  33  Level 25 fear
+
+#### Ivory+ebony scrolls have 1 main spell according to letter, and 2 random spells ####
+#### All scrolls have same stats                                                    ####
+
+*Ivory/Clear ivory/Ebony/    25  Magic, Level 20 #spell#, #spell#, #spell#, Nosell
+Deep ebony
+
+Rune "E"                     Heal
+Rune "I"                     Magic blast
+Rune "M"                     Blindness
+Rune "N"                     Call lightning
+Rune "O"                     Breath of briskness
+Rune "Q"                     Silence
+Rune "Y"                     Sanctuary
+
+*Twisted rock fragment       96  Magic, Level x break door, Nosell
+*Black candle                39  Magic, Evil, Level 14 sleep, 1 charge, Move regen -3, Saving Spell +1
+*Small pouch                 50  All in room expect yourself paralyze for 3-4 secs
+*Fragile parchment           11  Magic, Turns back damage from both lightnings
+*Deep black orb             660  Magic, Evil, Enchanted, Anti-good, Eff v light
+ Palantir of Amon Sul      4840  Magic, Bless, Nosell
+
+*Softly glowing green cup    19  Magic, Nosell
+                                 It increases mana by 10 and mana regeneration by 10 for 2 hours.
+                                 After that, it increases mana by 5 and mana regeneration by 5 for 4 hours.
+                                 After that, it decreases mana by 5 and mana regeneration by 3 for 6 hours.
+
+*Pale orb                    96  Magic, Enchanted, Nosell, Part of 'watch room' kit
+ Small marcasite pendant     45  Magic, Nosell, Part of 'watch room' kit
+
+*Archaic copper wristband    58  Magic, Anti-evil, Anti-neutral, -5 moves, +10 mana (+5 mana with shining mail, +0 mana shining plate)
+*Tarnished copper wristband  58  Magic, Anti-good, Anti-neutral, -5 moves, +10 mana (+5 mana with shining mail, +0 mana shining plate)
+*Wide silvery wristband      11  Magic, +2 move regen, -1 mana regen, -10 spell save
+*Slim silvery wristband      11  Magic, +1 mana regen, -1 move regen, -10 spell save
+*Archer's wrist guard        11  Magic, +5 missile_ob, -1pb
+*Bowman's arm guard          11  +2 missile_ob, -1pb
+*Black-thorned wristband     11  Magic, +2ob, -1 HP regen (breaks apart after 5th wear)
+*Black metal wristband       25  Magic, Bless, +2ob/-3db if aggressive, -2ob/+2db if wimpy
+*Silvery wristband	     10  Magic, Saving spell -10, Move regen -1, Eff vs spell
+*Wolfskin wristband           6
+
+*Candle                       6  Light
+*Red ruby                    14  Enchanted, Glow
+*Crude torch                 19  Light, Nosell
+*Torch                       33  Light
+*Lantern                     96  Light
+*Hooded brass lantern       146  Light
+*Candlestick                242  Light
+
+*Sable pouch                 25  Container; Magic, Eff vs fire/cold, Closeable
+*Leather wallet              30  Container; Closeable
+*Large leather pouch         39  Container; Closeable
+*Belt pouch		     39  Container; Closeable
+*Large sack                  50  Container; Closeable
+*Web                         77  Container; Nosell
+*Silvan satchel              88  Container; Closeable
+*Saddlebag                  146  Container; Closeable
+*Leather backpack           176  Container; Closeable
+*Leather satchel            204  Container
+*Clay jar                   534  Container; Closeable
+
+*Small elven bag             33  Container; Closeable; Magic, Enchanted, Nosell, Provides unlimited food and water
+*Small jewel-box             44  Container; Closeable
+*Inscribed wooden box        47  Container; Closeable
+*Porcelain vase              50  Container
+*Small box                   96  Container; Closeable
+*Wooden box                 223  Container; Closeable
+*Filthy straw pallet        292  Container
+*Large wooden box           437  Container; Closeable
+*Wooden crate               968  Container; Closeable
+*Rickety wooden chest      2420  Container; Closeable
+*Simple chest              3168  Container; Closeable
+*Weapons rack              5192  Container
+*Big crate                 9900  Container; Closeable, Nosell
+*Large cabinet            10164  Container; Closeable, Nosell
+*Small wooden table       10956  Container
+*Bookshelf                12144  Container; Nosell
+
+*Leather saddle             292  Container for mounts; Magic, Nosummon
+*Saddlecloth                292  Container for mounts; Magic, Nosummon
+
+*Moneybag                    19  Container; Money
+*Keyring                     19  Container; Keys
+*Leather pouch               47  Container; Slingstones quiver
+*Laced quiver               121  Container; Arrows quiver, Magic, Eff vs fire
+*Bolt-case                  135  Container; Bolts quiver
+*Quiver                     195  Container; Arrows quiver
+*Rough, large quiver        388  Container; Arrows quiver		
+
+*Exquisite wine glass        11  Drink container; 28   water
+*Wine glass                  11  Drink container; 28   water
+*Ceramic cup                 11  Drink container; 39   water
+*Cup                         11  Drink container; 39   water
+*Aged silver flask           77  Drink container; 39   water
+*Golden cup                   6  Drink container; 41   water
+*Small bottle                14  Drink container; 58   water
+*Silver goblet                6  Drink container; 69   water
+*Jewel-encrusted goblet       6  Drink container; 74   water
+*Firebreather                19  Drink container; 77   water
+*Bottle                      39  Drink container; 77   water
+*Beer bottle                 39  Drink container; 77   water
+*Dark bottle                 39  Drink container; 77   water
+*Tincture                    11  Drink container; 96   water
+*Beer mug                    39  Drink container; 96   water
+*Big bottle                  50  Drink container; 96   water
+*Dark coloured flask         11  Drink container; 116  water
+*Flagon                      11  Drink container; 116  water
+*Fine bottle                 25  Drink container; 116  water
+*Pint                        30  Drink container; 116  water
+*Smelly bladder             102  Drink container; 154  water
+*Water skin                  52  Drink container; 157  water
+*Worn clay bowl              58  Drink container; 176  water
+*Dented pail                242  Drink container; 195  water
+*Large skin                  72  Drink container; 234  water
+*Large glass jug            146  Drink container; 388  water
+*Oak barrel                 388  Drink container; 976  water
+*Small barrel               338  Drink container; 1156 water
+*Large barrel               484  Drink container; 1452 water
+*Stout barrel               484  Drink container; 1452 water
+
+*Casserole                   14  Cooking container; 99 water
+
+*Ornamented sheath           50  Sheath, automending, for slashing weapons
+*Black sheath                50  Sheath, for Morgul blade only, Nosell
+*Weapon sheath               50  Sheath, for slashing weapons
+*Weapon harness              50  Sheath, for crushing/2H weapons
+*Sturdy weapon harness       72  Sheath, for crushing/2H weapons
+*Ornate scabbard            132  Sheath, for slashing weapons, Closeable
+*Leather baldric            146  Sheath, for slashing/stabbing weapons
+
+*Narrow grey boat          1144  Boat
+*Brightly painted skiff    1276  Boat
+*Canoe                     1540  Boat
+*Light boat of reeds       1540  Boat
+*Raft                      3652  Boat
+
+*Fortune-cookie               2  Food
+*Egg                          6  Food
+*Savoury baked dumpling      19  Food
+*Delicious bannock           25  Food
+*Piece of cheese             25  Food
+*Pastry                      30  Food
+*Lembas wafer                33  Food; Magic, Bless, Anti-evil, Anti-neutral
+*Loaf of bread               33  Food
+*Pastry                      33  Food
+*Magic mushroom              33  Food; Magic, Decays in time
+*White bread                 33  Food
+*Large biscuit               39  Food
+*Sack of flour               96  Food
+*Seed cake                   96  Food
+*Mince-pie                   96  Food
+*Chunk of salt               96  Spice
+*Sack of pepper             179  Spice
+
+
+*Blue crystal (aramel)        6  Treasure;~35g; main component for foci items
+*Corberyl                     6  Treasure;105g; [major] for embedding (+10 attack spell) - a shining gemstone embedded near its top shimmers with many colours.
+*Lustrous opal                6  Treasure; ~7g; [major] for embedding (+10 attack spell) - a lustrous fire opal has been inlaid in it.
+*Tiger's eye	              6  Treasure; ~7g; [major] for embedding (hit/mana regen. E,HE: +2/+1; M,D: +1/+2; H +0/+3) - a small gem, twinkling in shades of gold, red, and brown is embedded near the staff's tip.
+*Chunk of honey-coloured amber6  Treasure; ~4g; [major] for embedding (negates single target spell damage) - a piece of honey-coloured amber has been embedded into the staff something indistinguishable barely visible deep inside it.
+*Rubellite (tourmaline)      11  Treasure;~37g; [major] for embedding (+11 max mana) - a small oval-shaped gem glittering in shades of pink is inlaid in it.
+*Polished agate               3  Treasure; ~2g; [major] for embedding (+3 OB, +4 DB) - a polished stone of black and white, looking oddly like an evil eye, stares back at you.
+*Chunk of metal (meteoric)  195  Treasure; ~8g; [minor] for embedding (+5 parry) - an orb of black metal surrounds its tip.
+*Huge silvery bracer(fulcam)195  Treasure; ~2g; [minor] for embedding (+5 parry) - silvery bands encircle it from top to bottom.
+*Bar of iron                292  Treasure; ~8s; [minor] for embedding (+5 parry) - its foot is shod with iron.
+*Star sapphire                6  Treasure;~40g; [minor] for embedding (-10 spell save) - a six-rayed star shines from the middle of a blue stone set in the staff.
+*Small, green stone (beryl)  30  Treasure; ~2g; [minor] for embedding (create food) - a small beryl has been embedded into the staff.
+*Polished white quartzite     3  Treasure; ~1g; [minor] for embedding (group bless) - a polished white stone has been set in the staff, surrounded by arcane runes.
+*Onyx                         6  Treasure; ~3g; [minor] for embedding (mana drain) - a black, glossy gemstone with streaks of grey and white has been embedded in it.
+*Citrine                      5  Treasure; ~2g; [minor] for embedding (lowers mana-cost for locating-spells) - a yellow many-faceted gem has been inlaid in it.
+*Pitch black spinel           2  Treasure; ~2g; [minor] for embedding (group-shroud) - a pitch-black gemstone with a mirror finish has been affixed to the oak.
+*Bright carnelian             2  Treasure;~13g; [minor] for embedding (returns healing) - an oblong, reddish-orange gemstone has been set in the staff's base.
+*Small, black opal            2  Treasure;~10g; [minor] for embedding (disengage from combat) - a dark gemstone shimmering with shadowy specks of colour is set into the staff.
+*Topaz                        6  Treasure; ~9g; for making pale blue stone
+*Brilliant adamant           11  Treasure;~50g;for making crystal phial
+*Piece of silvery metal      33  Treasure; lockpicks upgrade in BM
+*Large garnet                11  Treasure; ~6g
+*Pitch-black spinel           2  Treasure; ~2g
+*Amethyst                     6  Treasure; ~2g
+*Lustrous green emerald      11  Treasure;~37g
+*Faintly glowing stone       11  Treasure; Magic; ~25g; turns to dark stone, when moon is set.
+*Beautiful diamond            3  Treasure; ~20g
+ Gleaming stone               5  Treasure; for making lambent amulet
+*Jade amulet                 20  Treasure; ~4g
+*Emerald pendant             14  Treasure;~17g
+*Plain bracelet              19  Treasure; ~3g; Nosummon
+*Fine silver bracelet        25  Treasure;~50g
+*Golden elven bracelet       25  Treasure;~176g
+ Silvery elven bracelet      25  Treasure; Magic, Eff vs mental, Nosell
+*Small bracelet              25  Treasure;~30g
+*Jade bracelet               19  Treasure;~15g
+*Silver bracer               11  Treasure; ~3g
+*Silver cloakpin             30  Treasure; ~4g
+*Sun-emblazoned cloakpin     14  Treasure; ~3s
+*Enamelled cloakpin           8  Treasure; ~4g
+*Plain pendant               14  Treasure; Nosummon
+ Small silver pendant        14  Treasure; Nosell
+*Golden necklace             14  Treasure;~50g
+*Grotesque necklace          25  Treasure
+*Necklace of bones           39  Treasure; ~6s
+*Bar of gold                113  Treasure; ~7g
+*Nugget of gold              14  Treasure; ~1g
+*Silver nugget               33  Treasure; ~7s
+*Scrap of silver              1  Treasure; ~1g
+*Bronze medallion            25  Treasure;~12s
+*Chunk of ore               171  ~2s
+*Chunk of copper ore         72  ~6s
+*Iron ore fragment          146  ~3
+*Green brooch                14  Treasure; ~5g; Enchanted, Bless, Anti-evil 
+*Mallorn-leaf brooch          6  Treasure;~10g; Anti-evil
+*Sword-shaped brooch         11  Treasure; ~5g
+ Iron brooch                 15  Treasure
+*Silver-leaf brooch          14  Treasure; Magic, Bless, Anti-evil, Nosell
+*Long and scaly snakeskin    39  Treasure; tanner makes snakeskin belt from it
+ Small daisy-chain           30  Treasure
+*Glittering spearhead        58  Treasure; Magic, Enchanted, for making blackened spear
+ Silver crown                22  Treasure
+*Large, shimmering pearl      5	 Treasure; Magic, Glow, Enchanted, Nosell, Bless on dwarves, Mass thirst/blind when used
+  (Nimphelos),
+*Perfect oak branch         748  For making staff
+*String of dwarven bones     52  Nosell, Quest item for HoB and BM citizenship
+*Circlet of golden flowers   30  Nosell
+*The Huge Shovel            484  Nosell, Trolls can dig tunnels with it to ground
+*Chuck of putrid flesh       xx  Trolss can eat. Gives 1 tick frenzy (+4 str) after that 3 tick fatigue (-5 str) 
+*Stone                       25  Nosell; whetstone
+*Set of lockpicks            44  (same stats for strange set)
+*Tharbad gate key           242  Rentable key
+*Small key of elven make      8  Rentable key
+*Herbal kit                  45  For mixing herblores
+*Enhanced herbal kit         45  For mixing herblores, upgraded
+*Crude-looking bag          195  For mixing herblores
+*Pan                         19  For cooking meat/bannocks/etc
+*Fine elven rope            146  Helps with climbing, Anti-evil
+*Sturdy rope                292  Helps with climbing
+*Long rope with a hook tied 292  Helps with climbing
+*Crude orkish horn           96  Orcs get +10-15ob when used
+*Rough wooden horn          234  Ineff vs fire, Nosell, Roots will let loose if used
+
+*Set of reed pipes            6  Instrument
+*Hunting horn                33  Instrument
+ War horn                    35  Instrument
+ Flute of bone               45  Instrument; Evil
+*Shiny flute                 50  Instrument
+*Golden harp                 96  Instrument
+*Lute                        96  Instrument
+*Pair of orkish war-drums   195  Instrument
+*Harp made of marble       9680  Instrument; Nosell
+
+*Infusion                    19  It purges all other potion effects and cures flu and amibia.
+                                 Mana +12 and mana regeneration +6 for 1 hour.
+                                 After that, mana +6 and mana regeneration +3 for 1 hour.
+*Small green bottle          19  It purges all other potion effects and cures flu, plague, amibia, and poison.
+                                 Willpower -2 and mana regeneration -10 for 2 hours.
+                                 After that, willpower -1 and mana regeneration -5 for 4 hours.
+*Wooden pipe                  6  Increases mana regen 1.5x for some hours; 6 ticks cooldown
+*Clay pipe                    6  Increases mana regen 1.5x for some hours; 6 ticks cooldown
+*Fine elven pipe              6  Increases mana regen 1.5x for some hours; 6 ticks cooldown
+*Some pipe-weed               1
+*Flask of miruvor            11  2x mana, hp and mp regen for xx time
+*Flask of orkish draught     30  15 hps -> 30 moves, Increases move-regen, poison non-orcs (-10hp, +10mv bn)
+*Small metal flask           30  Zaugurz-draught, poison non-orcs
+
+*Cup of thistle tea           6  Thistle-tea
+*Bowl of brew                11  Walking
+*Mug of brew                 11  Travelling
+*Leaf-cake                   19  Leaf-Cake
+*Brown bottle                19  Antidote
+*Phosphorescent bottle       19  Seeing
+*Sombre bottle               19  Shadows
+*Turbid potion               19  Heightened-Senses, Nosell
+*Scorched leather flask      30  Durbuk-draught, -20hp and vomits non-darkie
+*Small, maroon bottle        50  Strength
+*Fragrant herbal philtre     96  Healing; Magic, Nosell
+*Pungent brew                96  Clearthought; Magic, Nosell              
+*Putrid dark balm            96  Orc-balm
+*Glass flask                116  Drake-slumber, Nosell
+*Vial of scented oil        116  Skillful-oil
+*Dark violet vial           154  Belladonna
+*Green stinking vial        154  Hemlock
+*Herbal draught             171  Soothing-draught
+*Dirty reddish vial         204  Arachnia
+*Foetid green vial          204  Venom   
+*Mildew covered vial        204  Psylonia
+
+
+
+*Walking stick               50
+ Stout oaken stick           45  Move cost -4%
+*Ornate parchment             1
+*Riding whip                 30
+*Dwarven beard-comb          25
+*Cross-pein hammer           25  Magic, Nosell, Can mend equipment (needs fire and use hammer xxx)
+ Bloody pair of elf ears     11
+ Spoon                       14
+*Quill pen                   11  To write notes
+*Piece of paper               1  To write notes
+*Die                          6
+*Wooden top                   6
+*Crude bone fetish           30  Nosell, Can be ripped
+*Vile fetish                 33  Nosell, Anti-good, Anti-neutral, Can be ripped
+*Tarnished arrowhead          3  
+*Dark, brittle phial         11  Nosell, Quest item
+
+*Ancient book                30  Book, Nosell, 'The Stones of Arnor: The Loss of the Palantiri'
+*Cooking book                30  Book, 'A Cooking Book'
+*Copy of The Mortal's Guide  30  Book, Nosell, 'The Mortal's Guide to Building'
+ to Building
+*Guestbook                   30  Book, ('write book' to make entry)
+*Small, worn book            30  Book, Nosell, 'Personal History of the Supreme Sorcerer of Rhun'
+*Well-thumbed book           30  Book, Nosell, 'History of the Second Age'
+*Cracked leather journal     33  Book, Nosell, 'A Chronicle of My Work'
+*Herbal                      45  Book, Nosell,  Quest item
+*Small book                  50  Book, 'In the service of the Tower of Amon Sul'
+*Grey leather-bound book     52  Book, Nosell, 'Extracts from The Lay of Leithian'
+*Small book, bound in maroon 52  Book, Nosell, 'The Chronicle of Castle Minhiriath'
+ leather
+*Old book                   140  Book, 'Chronicles of Balin's Folk'
+*Book of Kormanole          195  Book, Nosell, Nopick, Quest item
+*Black journal              242  Book, Nosell, 'Memoirs of Numenor'
+*Libram                     583  Book, Nosell, 'The Libram of Curaen'
+
+*Folded scrap of paper        1  Herblore - Thistle-tea
+*Thin parchment              11  Herblore - Antidote
+*Wrinkled parchment          19  Herblore - Heightened-Senses
+*Well-worn book              88  Herblore - Healing
+*Dirty note                  96  Herblore - Belladonna
+*Crumpled paper             195  Herblore - Psylonia
+*Small plaque made of clay  195  Herblore - Venom
+               
+
+*Wrinkly map                  8  
+*Ancient parchment           11  Map of Caras Galadhon
+*Grey Havens map             11
+*Map of Fornost              11
+*Silvery-green leaf          11  Map of Caras Galadhon
+*Map of the Tower Hills      25
+*Map of Bree                 50
+*Map of Ingrove              50
+*Map of the freehold of      50 
+the Shire
+*Map of Rivendell            50
+*Map of Tharbad              50
+*Old treasure map            50
+*Slate map                  127  Map of Blue-Mountains
+*Brown leather scroll       173  Map of South Ingrove area
+
+*Rune-covered stone tablet   44  Quest item, Nosell
+*Heavy axe blade            132  Quest item, Nosell
+*Head of Osbert the chief   195  Quest item, Nosell
+ smuggler
+*Elven medallion             39  Enchanted; Nosell, Nopick; Quest item
+*Silver filigree              2  Quest item
+*Chelicera                   19  Quest item
+*Elven heirloom              11  Nosell
+*Bloody piece of chitin    1320  Nosell
+*Silver rod, marked with    116  Nosell, key for Mystical entrance
+ glyphs
+*Strange white skull        616  Cursed, Nosell
+*Some smaller parts of a     96
+ broken weapon
+*Some greater parts of a    195  
+ broken weapon
+*Splintered piece of        437  Magic
+a broken shield
+*Pair of tongs               88
+*Alchemical supplies       1936
+ Metal file                  39
+*Shepherd's crook            96
+*Fishing net                 19  For fishing
+ Scalp                        3
+*Vial of preserved blood     11  Ingridient
+*Bale of hay               1452
+*Enormous drake bone       4665  Nosell, key to Dragon's Hoard
+*Huge clock               43648  Nosell
+*Piece of bark with a      1320  Nosell
+ protruding arrow
+*Bright green shrub         968
+*Evergreen shrub            484
+-------------------------------------------------------------------------------
+  Weight - in units: each unit = 10g, 44 units are 1 pound. For weapons is also
+shows minimum STR needed to wield it: for 1H - weight/15, for 2H - weight/22.5
+  Glow - for ruby: permanent light; for artifact weapons: starts glowing when
+evil creatures are near.
+  Magic, Evil magic - can not be enchanted.
+  Anti-evil/neutral/good - evil/neutral/good-aligned person can not use this item.
+  Nosell - you can not sell this item in any shop.
+  Wizlight - gives to you ability to see in the dark as orcs/trolls do.
+  Eff vs race/material - for weapon: inflicts more damage for opponents of that
+race/opponent in that type of armour (25% more damage).
+  Eff vs spell - can not be dispelled with 'dispel magic' spell.
+  Eff vs fire - less damage from fire spells: fireball, burning hands and dragonfire.
+  Eff vs light - less damage from light spell: colour spray.
+  Eff vs acid - protected from slugs' acid.
+  Eff vs water - takes less moves while swimming.
+  Eff vs cold - for shoes: takes less moves in winter; for other - protects vs flu.
+  Eff vs poison - saves against poisoning.
+  Eff vs mental - saves against mental spells: blindness, sleep, hold, fear, silence, charm.
+  Ineff vs [xxx] - makes less damage to [xxx]/is less protected against [xxx].
+  Negative spallsave - GOOD, decreases damage from all attack spells.
+  Positive spallsave - BAD, increases damage from all attack spells.
+  Attack spell - increases power of your attack spells.
+
+
+  1 ounce = x2,75
+  1 pound = x44
+  1 stone = 14 pound

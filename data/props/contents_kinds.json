@@ -1,0 +1,33 @@
+{
+ "about": "Which registry kind draws what a room's contents line names (FEAT.126, FIX.349): the noun of a fixture line (data/items/room_objects.json, from tools/room_objects.py) to the registry key, for the nouns whose own name is not a registry row. A noun that is a drawn registry row needs no entry. tools/props_bake.py fill_contents() adds one prop of the kind to a read room that lacks it; a kind the registry does not draw is left out. A kind is decided in data/props/registry.json, not here.",
+ "kinds": {
+  "street-lamp": "lamp",
+  "street lamp": "lamp",
+  "lamp-post": "lamp",
+  "lamp post": "lamp",
+  "lantern": "lamp",
+  "rose bush": "bush",
+  "holly bush": "bush",
+  "shrub": "bush",
+  "thorn bush": "bush",
+  "bonfire": "campfire",
+  "canoe": "boat",
+  "raft": "boat",
+  "skiff": "boat",
+  "clothes line": "clothesline",
+  "bookshelf": "shelf",
+  "bookcase": "shelf",
+  "cabinet": "shelf",
+  "cupboard": "shelf",
+  "wine rack": "rack",
+  "web": "cobweb",
+  "skull": "bones",
+  "skeleton": "bones",
+  "mailbox": "mailbox",
+  "notice board": "notice",
+  "bulletin board": "notice",
+  "board": "notice",
+  "signboard": "signboard",
+  "sign": "notice"
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "old-druid-s-house-2848279",
+ "space": "space:old-druid-s-house",
+ "bundle_hash": "27cf42634e39",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A druid's house off a thorn-choked path: through a door from the Strange Path one steps into a single cluttered workroom whose walls are partly living trees set between wooden planks, full of shelves of potions, herbs and powders. A way up leads to a small library with bookshelves, an armchair by the only window and a dying fire, where the old druid stands.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:14063031",
+   "name": "Old Druid's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This house is just one large square room."
+  },
+  {
+   "key": "mume:9309650",
+   "name": "Library",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "beside the only window in this"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14063031",
+   "exit": "up",
+   "to": "mume:9309650",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Parts of the walls of this house",
+   "Stout but simple wooden bookshelves",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14063031",
+   "exit": "south",
+   "to": "Strange Path",
+   "what": "a door from the overgrown path into the house"
+  }
+ ],
+ "doubts": [
+  "Neither room says how the way up is made (no stair, ladder or trapdoor is named), so drawing the Library directly over the workroom as a storey is a guess; a second look in the game should check.",
+  "The ground room calls the house 'just one large square room', yet an exit up leads to a Library; check whether the Library is an upper floor or loft of this house or a room set beside it.",
+  "MMapper's sheet draws the Library one cell north of the workroom on the same level, which is the usual sheet step for a way up; if the Library is not over the house, its side would come only from the map.",
+  "The living trees in the workroom's walls make it unclear how much of the house is timber and how much is growing wood; the drawing should keep it a built hut woven into trees."
+ ]
+}

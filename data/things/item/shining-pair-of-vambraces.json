@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of forearm guards of smooth burnished silver plates with small overlapping articulated lames at the wrist end, dark brown leather straps on the inner side, plain polished surface, side view, laid flat, plain background.",
+   "category": "armour",
+   "colours": [
+    "burnished silver",
+    "soft grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text says only that they are like silver, not that they are silver."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "They shine brightly, reflecting even the smallest light as does burnished\nsilver. But they are surprisingly light for silver, and the joints are\nso well articulated that they barely hinder movement at all.",
+    "key": "shining pair of vambraces",
+    "keywords": [
+     "vambraces",
+     "shining"
+    ],
+    "names": [
+     "a shining pair of vambraces"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of forearm guards of burnished silver plates with small overlapping articulated joints near the wrist. They close with leather straps on the inner arm. The surface is smooth, polished and plain.",
+   "material": [
+    "silver",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2c740dbfafe5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "as does burnished\nsilver. But they are surprisingly light for silver, and the joints are\nso well articulated",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.1,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes burnished silver that is surprisingly light, with finely articulated joints. The shine is kept as polish, not glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shining-pair-of-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shining pair of vambraces"
+ }
+}

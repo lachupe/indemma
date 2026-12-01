@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "rock-walled-tunnel-1383819",
+ "space": "space:rock-walled-tunnel",
+ "bundle_hash": "39df91a54cb1",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A short, crudely made orc tunnel under the forest joining two hidden ways down: a ladder from the Orc Supply Depot clearing and carved steps up to a slab under a half-built guardhouse. Its walls are lined with irregular stones and its earthen ceiling, propped on rough beams, is crumbling towards collapse.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:15901175",
+   "name": "Rock-walled Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling is supported by thick beams"
+  },
+  {
+   "key": "mume:14021393",
+   "name": "Rock-walled Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "up to the surface\nthrough a small opening"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "at the eastern end of this tunnel",
+   "musty rock-walled tunnel"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14021393",
+   "exit": "up",
+   "to": "Orc Supply Depot",
+   "what": "a short wooden ladder up through a small opening"
+  },
+  {
+   "room": "mume:15901175",
+   "exit": "up",
+   "to": "Under a Half-built Guardhouse",
+   "what": "carved steps up to a slab that blocks the exit"
+  }
+ ],
+ "doubts": [
+  "The tunnel's two ends come up under places several cells apart on the forest sheet (3x7 cells), yet it is only two rooms long; the drawing must choose an anchor and stretch the tunnel between the depot and the guardhouse.",
+  "The depth is not given: a short ladder at the west end and a set of steps at the east end suggest about one storey below the forest floor.",
+  "The walls are stone-reinforced and the ceiling beamed over loose earth while the name says rock-walled; I wrote built, a second look may call the cut itself hewn."
+ ]
+}

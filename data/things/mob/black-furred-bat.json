@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "stated",
+   "brief": "A large bat with black fur, side view with wings spread, full body on a plain background. Stout furry black body, broad leathery wings of dark grey-black membrane on thin bony fingers, short snout, large pointed ears, small white teeth, dark eyes. Low-poly, matte, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite",
+    "hang"
+   ],
+   "colours": [
+    "sooty black",
+    "charcoal grey",
+    "dark leather brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "black-furred bat",
+    "names": [
+     "A black-furred bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A large black bat flitters near you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "Emyn-nu-Fuin",
+     "Southern Mirkwood"
+    ]
+   },
+   "look": "A large bat with dense black fur on a stout body. It has broad leathery wings of dark grey-black membrane, a short snout, large pointed ears and small teeth. It flits jerkily about in the dark.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "643e3108b6e0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large black bat flitters near you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Both the name and the room say a large black-furred bat. Today it is only a silhouette placeholder, so a new beast model is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-furred-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black-furred bat"
+ }
+}

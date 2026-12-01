@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "Tall lean woman, dark hair in a single braid, weathered face, grey eyes, close-fitting brown leather riding jerkin laced at the front, grey wool shirt, brown leather breeches, tall riding boots, dark green wool travelling cloak, leather belt with plain sheathed sword, leather gloves, upright stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "sheathed sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "ride"
+   ],
+   "colours": [
+    "saddle brown leather",
+    "dark green wool",
+    "grey linen",
+    "worn steel"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "Her people are not stated; she could be a Dúnadan or a Bree-lander."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "tall woman in riding leathers",
+    "names": [
+     "A tall woman in riding leathers"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "quaternius/people/Medieval_Woman.gltf"
+    },
+    "race": "man",
+    "room": [
+     "A tall woman in riding leathers is here."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall, lean woman with dark hair braided back and a weathered, grey-eyed face. She wears close-fitting brown riding leathers: a laced jerkin over a wool shirt, leather breeches and tall riding boots, with a dark green travelling cloak. A sheathed sword hangs at her hip. Her bearing is upright and watchful, like a rider used to long roads.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b41ab1218849",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall woman in riding leathers",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "\"Riding leathers\" and \"tall\" rule out the Medieval_Woman dress model the name match gives, so she needs a new model. Grey and green suit a tall traveller on the Road."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-woman-in-riding-leathers",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/tall-woman-in-riding-leathers-model",
+   "sha256": "fee2fb04da845baba0d8261f71c275d7bb72c735f286bce1fe8c3172421b0178",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall woman in riding leathers"
+ }
+}

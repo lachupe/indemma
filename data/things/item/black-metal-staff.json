@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain straight staff lying flat, side view, plain background. A solid round black metal rod about one and a half metres long and as thick as a thumb, with slightly rounded ends. Dull black surface with a faint grey metallic sheen, like dark wood at a glance. No head, no ornament, no glow.",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark gunmetal grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "damage": "very little",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "striking",
+     "weight_words": "five pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 5.0,
+    "description": "This staff appears at first to be made out of a solid dark wood, but at a closer inspection the weight and reflections in the material tell a sure tale. The entire staff, five feet long, is made out of a black metal, almost one inch thick. It is cold to the touch, heavy and unyielding.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal striking weapon",
+    "key": "black metal staff",
+    "keywords": [
+     "staff",
+     "black",
+     "metal",
+     "black-staff",
+     "metal-staff",
+     "tweapon"
+    ],
+    "names": [
+     "a black metal staff"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 214
+   },
+   "kit": "staff",
+   "look": "A plain straight staff, five feet long and about an inch thick, made entirely of black metal. At a glance it looks like dark wood, and only a faint dull sheen shows it is metal. The ends are rounded, with no head and no ornament.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96a5789b4b98",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The entire staff, five feet long, is made out of a black metal",
+   "shown": "in hand",
+   "size_m": [
+    1.52,
+    0.026,
+    0.026
+   ],
+   "v": "iw-1",
+   "why": "The text describes a bare five-foot rod that looks like dark wood, so the stock staff tinted black shows it well. It has no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-metal-staff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black metal staff"
+ }
+}

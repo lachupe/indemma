@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A solid round silver rod lying flat, side view, plain background. A plain straight cylinder of dull slightly tarnished silver with rounded ends, small engraved angular marks cut into the metal near one end, the grooves darker grey. No glow.",
+   "category": "tool",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its length is not given and is estimated from the weight."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This is undoubtedly a valuable object, but the small runes engraved into the\nsilver at one end do not reveal its secrets.",
+    "flags": [
+     "Nosell",
+     "key for Mystical entrance"
+    ],
+    "identify": "object",
+    "key": "silver rod, marked with glyphs",
+    "keywords": [
+     "rod",
+     "silver"
+    ],
+    "names": [
+     "a silver rod, marked with glyphs"
+    ],
+    "now": {},
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A plain, solid silver rod about a forearm long, round in section. Small runes are engraved near one end; they are cut into the metal and do not glow. The silver is slightly tarnished from handling.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63fe2138afd3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the small runes engraved into the\nsilver at one end",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a silver rod with small runes engraved at one end. It is a key for a mystical entrance, so it stays in the pack; its weight of three pounds suits a solid rod of this size."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-rod-marked-with-glyphs",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver rod, marked with glyphs"
+ }
+}

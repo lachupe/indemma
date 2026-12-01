@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "stated",
+   "brief": "A large herding dog, side view, plain background. Shaggy black coat with a white chest, white blaze, white paws and white tail tip, half-floppy ears. Low-poly, muted natural colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "sit",
+    "run"
+   ],
+   "colours": [
+    "coal black",
+    "off-white",
+    "grey muzzle",
+    "brown eyes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.65,
+   "input": {
+    "key": "goatherd's dog",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A great black and white dog looks at you curiously. Loyal to his master, the goatherd, he looks after the herd of goats\ngrazing near by.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "male"
+    },
+    "names": [
+     "A goatherd's dog",
+     "a goatherd's dog"
+    ],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A goatherd's dog is here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A great black and white herding dog with a shaggy coat, a white chest and blaze, and a curious, friendly bearing. Variant of the husky: recolour it black and white, give it a shaggier coat and floppier ears, and make it slightly larger.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "a09f7e85bb73",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great black and white dog looks at you curiously.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The husky body fits a great dog; the text gives a black and white coat and a herding role."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:goatherd-s-dog",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "goatherd's dog"
+ }
+}

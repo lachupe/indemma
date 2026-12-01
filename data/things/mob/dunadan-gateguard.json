@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A tall weathered man gate guard in neutral A-pose, full body, plain background. Grey eyes, dark hair, short beard. Worn steel mail shirt under a dark green surcoat, slate grey wool cloak, open dull iron helm, brown leather belt and boots, spear in hand and sword at hip. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "spear",
+    "sword"
+   ],
+   "clips": [
+    "attack_thrust",
+    "attack_slash"
+   ],
+   "colours": [
+    "dark green",
+    "slate grey wool",
+    "worn steel",
+    "brown leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "aggro": "the Dunedain's garrison",
+    "key": "dunadan gateguard",
+    "names": [
+     "A Dunadan gateguard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Dunadan_Meshy.glb"
+    },
+    "race": "man",
+    "room": [
+     "A Dunadan gateguard is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A tall, grey-eyed, weathered Man of the Dúnedain in a mail shirt under a dark green surcoat and a grey wool cloak, with an open iron helm. He holds a spear with a sword at his hip and stands straight and watchful at the gate. The hand-chosen Dúnadan model already shows this.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8eb50f3cdddb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A Dunadan gateguard",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A person chose this Dúnadan model by hand, and the name agrees with Fornost's garrison of the Dúnedain, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunadan-gateguard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunadan gateguard"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "lizard",
+   "basis": "implied",
+   "brief": "Side view, plain background. A long flat-bodied lizard about one metre long, mottled grey and brown skin like cave rock, low-slung body, splayed clawed legs, long tapering tail, small pale eyes, pressed flat to the ground. Muted natural colours, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "crawl"
+   ],
+   "colours": [
+    "rock grey",
+    "mottled brown",
+    "pale cream eye",
+    "dusky olive"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its size is not stated."
+   ],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "subterranean lizard",
+    "names": [
+     "A subterranean lizard"
+    ],
+    "now": {
+     "archetype": "lizard",
+     "how": "name",
+     "model": "quaternius/enemies/Frog.fbx"
+    },
+    "race": "reptile",
+    "room": [
+     "A subterranean lizard is here trying to blend with the surroundings."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Central Anduin Vale",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A long, flat-bodied cave lizard about a metre long, with mottled grey and brown skin like rock. It has a low-slung body, splayed clawed legs, a long tail and small pale eyes, and it lies pressed against the ground to blend in.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "18e873dd6f09",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "trying to blend with the surroundings",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is drawn with a frog model, which is wrong. The room says it hides by blending in, so its skin is the colour of cave stone."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:subterranean-lizard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "subterranean lizard"
+ }
+}

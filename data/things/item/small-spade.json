@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small hand garden spade with a short straight light brown wooden handle and a flat slightly pointed dark iron blade attached by a socket with two nails, plain and sturdy, lying flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "pale brown wood",
+    "dark iron grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The exact blade shape, pointed or square, is not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "awful",
+     "condition": "flawless",
+     "damage": "very little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.0,
+    "description": "This small spade has a short wooden handle attached to an iron head. It could be used for gardening or similar tasks.",
+    "identify": "metal piercing weapon",
+    "key": "small spade",
+    "keywords": [
+     "spade",
+     "small",
+     "pweapon"
+    ],
+    "names": [
+     "a small spade"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 88
+   },
+   "kit": "pierce",
+   "look": "A small garden spade with a short, straight wooden handle ending in a plain grip. A flat, slightly pointed iron blade is fixed to it by a socket and two nails. The wood is pale and smooth, and the iron is dark and plain.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a93eeededc52",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a short wooden handle attached to an iron head",
+   "shown": "in hand",
+   "size_m": [
+    0.55,
+    0.14,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes 'a short wooden handle attached to an iron head' used for gardening. It is a tool rather than a weapon, so no weapon kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-spade",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small spade"
+ }
+}

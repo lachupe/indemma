@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "decaying-waystation-near-the-gates-of-fornost-519189",
+ "space": "space:decaying-waystation-near-the-gates-of-fornost",
+ "bundle_hash": "387c3c475787",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two timber buildings side by side on the plains below Fornost's walls: from the grassy plains one steps through the open eastern entrance into a decaying oak waystation with a patchy gable roof and a crumbling bench, then through a door west into a richly furnished farmhouse with a brick fireplace and chimney, where a farmer and his wife work, whose west door opens onto a barley field.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:4672135",
+   "name": "Decaying Waystation near the Gates of Fornost",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the simple gable roof is patchy"
+  },
+  {
+   "key": "mume:5900991",
+   "name": "Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rises high to the ceiling"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "this decaying wooden structure",
+   "this richly adorned farmhouse"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4672135",
+   "exit": "east",
+   "to": "Grassy Plains",
+   "what": "the waystation's open eastern entrance facing Fornost's ramparts"
+  },
+  {
+   "room": "mume:5900991",
+   "exit": "west",
+   "to": "Barley Field",
+   "what": "the farmhouse's west door onto the barley field"
+  }
+ ],
+ "doubts": [
+  "The waystation and the farmhouse read as two separate buildings joined by a door (a ruinous oak shelter and a well-kept brick-and-oak home); whether the drawing makes them one building or two touching ones is not said.",
+  "Found draws the place as a gate, but neither room's text describes a gate: the waystation only sees Fornost's ramparts from its entrance, so it should probably be drawn as a house beside the road, not a gate.",
+  "The waystation's roof is patchy and grass and weeds grow inside; it is read indoors under a broken roof, and the drawing may show holes in it."
+ ]
+}

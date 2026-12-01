@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain steel key with a round bow, a straight shank and crisp sharply cut teeth, lying flat on a plain light background, side view. Clean grey steel with no rust. Steel grey and dark grey.",
+   "category": "tool",
+   "colours": [
+    "steel grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The steel key is in good shape. The metal teeth are as crisp as when the key was first made.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "small steel key",
+    "keywords": [
+     "key",
+     "steel"
+    ],
+    "names": [
+     "a small steel key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, plain key with a round bow, a straight shank and crisp, sharply cut teeth. The steel is clean and in good shape, with no rust.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bce8b1ef04bc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal teeth are as crisp as when the key was first made",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text says the steel key is in good shape with teeth as crisp as when it was made; it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-steel-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small steel key"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "prompt": "pr-1",
+ "place": "smelly-chamber-710965",
+ "space": "space:smelly-chamber",
+ "bundle_hash": "18570384eb38",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An orc den in a natural cavern under the pebbly highland fields, entered through a door at the foot of a steep slope in a rocky depression where a stream runs in. The dark, rubbish-strewn first chamber leads east through a hidden wooden door to a shelved storage alcove and south to a smoky living chamber with carpet, furniture and a fireplace, above which the ceiling vanishes into a climb up to a boulder-covered crevice in a small cliff.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1789730",
+   "name": "Smelly Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This dark cavern opens as wide as high"
+  },
+  {
+   "key": "mume:13213027",
+   "name": "Storage Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "more like a small alcove than any"
+  },
+  {
+   "key": "mume:4133582",
+   "name": "Smelly Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the cavern ceiling seems to disappear"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This part of the cavern is filled",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1789730",
+   "exit": "north",
+   "to": "Rocky Depression",
+   "what": "a door under the steep slope at the bottom of a rocky depression"
+  },
+  {
+   "room": "mume:4133582",
+   "exit": "up",
+   "to": "Highland Boulders",
+   "what": "a climb up the chimney over the fireplace to a boulder-covered crevice in a small cliff"
+  }
+ ],
+ "doubts": [
+  "The climb up from the southern Smelly Chamber to Highland Boulders has no stated height; 'the cavern ceiling seems to disappear out of sight' suggests a long chimney, so the drawing should put the cave well below the cliff top.",
+  "No room says whether the cavern is natural or dug; natural was chosen from 'cavern' and 'basement rock', and a second look could check the Storage Chamber, a shelved alcove behind a hidden wooden door that may be hewn.",
+  "The first chamber's small stream 'disappear[s] into a small hole' as the outside trickle disappears below a boulder; the drawing could show water running in from the depression across the cave floor."
+ ]
+}

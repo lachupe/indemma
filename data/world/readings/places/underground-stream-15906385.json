@@ -1,0 +1,209 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-stream-15906385",
+ "space": "space:underground-stream-2",
+ "bundle_hash": "d71204ef6ff2",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A walled fault under a canopy of branches ends at a cliff, where a hidden rubble door opens north into a dusty cave and on into muddy wet tunnels. A crack drops to a cold underground stream that runs east and north through a narrow water-filled tunnel into an underground pool; from the stream a hidden way climbs to a noisy cramped cavern and on to the cave under a limestone ledge and a root-covered ledge, while the pool's far edge leads up to an uneven natural tunnel ending at a stale, murky pool.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:9529279",
+   "name": "Fault beneath a Canopy",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The steep walls are impossible to climb"
+  },
+  {
+   "key": "mume:6838723",
+   "name": "Rubble-strewn Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The dusty cave is covered with brown dirt"
+  },
+  {
+   "key": "mume:16140664",
+   "name": "Wet Tunnels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "These cramped tunnels twist and turn"
+  },
+  {
+   "key": "mume:4385030",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The blackened cavern walls have been worn smooth"
+  },
+  {
+   "key": "mume:7816356",
+   "name": "Underground Stream",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The dark cave is smooth"
+  },
+  {
+   "key": "mume:4874663",
+   "name": "Water-filled Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the walls of the tunnel have been smoothed"
+  },
+  {
+   "key": "fp:0e4c3bdf019b",
+   "name": "Noisy, Cramped Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A tiny, cramped chamber sits here"
+  },
+  {
+   "key": "mume:8654437",
+   "name": "Underground Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "there are underground routes"
+  },
+  {
+   "key": "mume:2641778",
+   "name": "Under the Cavern Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Stalagmites and stalagtites surround the cave"
+  },
+  {
+   "key": "mume:6087130",
+   "name": "Far Edge of an Underground Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "walls of the cavern are slick and black"
+  },
+  {
+   "key": "mume:6142743",
+   "name": "Root-covered Ledge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "roots have cracked the limestone ceiling"
+  },
+  {
+   "key": "mume:13287431",
+   "name": "Uneven Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "looks of entirely natural origin"
+  },
+  {
+   "key": "mume:2620612",
+   "name": "Stale, Murky Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Rough cavern walls of natural bedrock"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4385030",
+   "exit": "up",
+   "to": "mume:16140664",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "heard running below the muddy crack"
+  },
+  {
+   "from": "mume:7816356",
+   "exit": "up",
+   "to": "fp:0e4c3bdf019b",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "tries to climb up or down them"
+  },
+  {
+   "from": "mume:8654437",
+   "exit": "east",
+   "to": "mume:2641778",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a little higher on the wall"
+  },
+  {
+   "from": "mume:13287431",
+   "exit": "down",
+   "to": "mume:6087130",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "heard running below the muddy crack",
+   "a little higher on the wall",
+   "tries to climb up or down them",
+   "A large crack, leading down a muddy passage"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9529279",
+   "exit": "east",
+   "to": "Jagged Fault",
+   "what": "the open fault running on east between earth walls"
+  },
+  {
+   "room": "mume:9529279",
+   "exit": "west",
+   "to": "Plain Nearing a Fault",
+   "what": "a steep, rough slide up to the moorland"
+  }
+ ],
+ "doubts": [
+  "The crack from Wet Tunnels down to the stream is drawn as a drop straight under (over, a storey), but 'leading down a muddy passage' could be a sloping passage beside it; its depth is not given.",
+  "The way up from the eastern Underground Stream to Noisy, Cramped Cavern gives no side; only MMapper's sheet puts the cavern to the north-east, so the bearing is left open.",
+  "The exit up from the stream to Noisy, Cramped Cavern is a hidden door with no exit back down, and the cavern's text speaks of two muddy tunnels; check in game whether a way back to the stream (or a second tunnel) is missing from the map.",
+  "The ledge east of Underground Pool is only 'a little higher on the wall' but needs a climb (CLIMB flag); it is written as a storey and may be only a step.",
+  "Nothing in the text describes the way between Uneven Tunnel and Far Edge of an Underground Pool (its up side is RANDOM); it is guessed as a storey straight over.",
+  "Under the Cavern Ledge has a ledge overhead and Root-covered Ledge lies north of it with no way up; check whether the root-covered ledge should be drawn raised as that ledge.",
+  "Fault beneath a Canopy is FIELD on the map but its text makes it a deep fault between unclimbable walls with branches far above, drawn as a ravine.",
+  "Fault beneath a Canopy says a cliff wall closes it to the west and the only route is east, yet a west exit (NO_MATCH) climbs the slide to Plain Nearing a Fault; the opening's look should be checked."
+ ]
+}

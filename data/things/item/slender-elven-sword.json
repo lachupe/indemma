@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long slender straight sword about 1 m long, narrow pale steel blade with fine edges, a line of small flowing engraved letters near the hilt, crossguard of dull silver curving gently toward the blade, small dark blue stones set in the guard and the round pommel, grip wrapped in dark brown leather. Side view, laid flat, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "pale steel grey",
+    "dull silver",
+    "dark blue",
+    "dark brown"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The colour of the gems is not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 10.2,
+    "description": "The sword is fashioned in a most exquisite manner: long, slender, and razor-sharp. Its hilt is bejewelled, and on the gleaming blade some ancient runes can be seen.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Bless",
+     "Anti-evil",
+     "Nosell",
+     "Eff vs orc/troll/spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "slender elven sword",
+    "keywords": [
+     "blade",
+     "sword",
+     "slender",
+     "Biter",
+     "Orcrist",
+     "sweapon"
+    ],
+    "names": [
+     "the slender Elven sword"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 116
+   },
+   "kit": "sword",
+   "look": "A long, slender, straight sword with a narrow, razor-edged blade of bright steel engraved with a line of ancient runes near the hilt. The crossguard sweeps slightly toward the blade, and the hilt is set with small dim gems on the guard and pommel. It is of ancient elven make and very well kept.",
+   "material": [
+    "steel",
+    "silver",
+    "leather",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e0e1432947cd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "long, slender, and razor-sharp. Its hilt is bejewelled, and on the gleaming blade some ancient runes",
+   "shown": "at belt",
+   "size_m": [
+    1.0,
+    0.15,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a long, slender, bejewelled, rune-graven blade, which is Gondolin work like the swords of the Hobbit. Its glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-elven-sword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender elven sword"
+ }
+}

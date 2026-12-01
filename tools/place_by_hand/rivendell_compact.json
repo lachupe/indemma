@@ -1,0 +1,588 @@
+{
+	"name": "rivendell-compact",
+	"who": "the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\"",
+	"note": "MAPEDIT.72. Apply LAST of Rivendell's specs (after rivendell.json, rivendell_mapedit33.json, mapedit8_extras.json, mapedit8_legend_homes.json): it rewrites the position lines of 97059, 8045 (mapedit8_extras.json) and 8056 (rivendell.json). Undo: drop the rooms and apply this file again (it takes out every line it wrote), then apply mapedit8_extras.json and rivendell.json again for their three lines.",
+	"queries": [
+		{
+			"frame": "space:rivendell-2",
+			"box": [
+				380.0,
+				-40.0,
+				410.0,
+				0.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:18155",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-27.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8044",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-27.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:97059",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-27.0,
+				-2.0
+			],
+			"was": [
+				389.0,
+				-26.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8002",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-28.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8036",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-28.0,
+				-2.0
+			],
+			"size": [
+				3.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.72 W: the Meeting of the Trails 8036 moved two cells east with its block and three cells wide (388.5..391.5), so its east way meets the Entrance to the Last Homely Home 8037 (391.5..394.5, the user's stretch kept) with no gap; north 8044, west 8002 and south 8035 still meet"
+		},
+		{
+			"room": "map:8035",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-29.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7997",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-30.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7998",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-30.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:17785",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-27.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8003",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-27.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8000",
+			"frame": "space:rivendell-2",
+			"at": [
+				387.0,
+				-28.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7999",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-28.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7995",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-30.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7994",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-30.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7993",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-30.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8001",
+			"frame": "space:rivendell-2",
+			"at": [
+				387.0,
+				-28.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:7996",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-30.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:17786",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-30.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043"
+		},
+		{
+			"room": "map:8020",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-28.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8021",
+			"frame": "space:rivendell-2",
+			"at": [
+				401.0,
+				-28.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8034",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-29.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8033",
+			"frame": "space:rivendell-2",
+			"at": [
+				401.0,
+				-29.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8029",
+			"frame": "space:rivendell-2",
+			"at": [
+				402.0,
+				-29.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8028",
+			"frame": "space:rivendell-2",
+			"at": [
+				402.0,
+				-29.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8027",
+			"frame": "space:rivendell-2",
+			"at": [
+				403.0,
+				-29.0,
+				-1.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8026",
+			"frame": "space:rivendell-2",
+			"at": [
+				403.0,
+				-29.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395"
+		},
+		{
+			"room": "map:8045",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.5,
+				-29.0,
+				-2.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"was": [
+				402.0,
+				-29.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 E: Path to the Fields 8045 shrunk from five cells to two (397.5..399.5) now that the fields came three cells west: west still meets The Courtyard 8013 (the user's \"8045 and 8013 should stand right next to each other\"), east the Fields 8034"
+		},
+		{
+			"room": "map:101336",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101329",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-25.5,
+				-2.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.72 street: Path Bordered by Pine Trees 101329 moved with the street and two cells deep (rows -26..-25), so its south way meets Trail through a Pine Forest 8044 (it was five rows away); west 101336 and east 101330 still meet"
+		},
+		{
+			"room": "map:101330",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101331",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101332",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101333",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101334",
+			"frame": "space:rivendell-2",
+			"at": [
+				394.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:101335",
+			"frame": "space:rivendell-2",
+			"at": [
+				395.0,
+				-25.0,
+				-2.0
+			],
+			"evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before"
+		},
+		{
+			"room": "map:105226",
+			"frame": "space:rivendell-2",
+			"at": [
+				399.0,
+				-19.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 north: the Bees' Garden 105226, the anchor of the northern Last Homely Home's keep (keep:105226), with Eur's Chamber 110004 north and Cashel's Entwined Cottage 110005 east of it, fifteen rows south; the keep (the Northern Last Homely Home, the pavilion 105219, the gardens, the two bridges) follows its anchor at its own levels, so rows -1..-15 of storey 0 are empty; with the anchor 16 or 17 rows south the keep's fit still stopped at 15 (Magica's Balcony 96873 and Gazebo 96872 in row -23)"
+		},
+		{
+			"room": "map:110004",
+			"frame": "space:rivendell-2",
+			"at": [
+				399.0,
+				-18.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 north: the Bees' Garden 105226, the anchor of the northern Last Homely Home's keep (keep:105226), with Eur's Chamber 110004 north and Cashel's Entwined Cottage 110005 east of it, fifteen rows south; the keep (the Northern Last Homely Home, the pavilion 105219, the gardens, the two bridges) follows its anchor at its own levels, so rows -1..-15 of storey 0 are empty; with the anchor 16 or 17 rows south the keep's fit still stopped at 15 (Magica's Balcony 96873 and Gazebo 96872 in row -23)"
+		},
+		{
+			"room": "map:110005",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-19.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 north: the Bees' Garden 105226, the anchor of the northern Last Homely Home's keep (keep:105226), with Eur's Chamber 110004 north and Cashel's Entwined Cottage 110005 east of it, fifteen rows south; the keep (the Northern Last Homely Home, the pavilion 105219, the gardens, the two bridges) follows its anchor at its own levels, so rows -1..-15 of storey 0 are empty; with the anchor 16 or 17 rows south the keep's fit still stopped at 15 (Magica's Balcony 96873 and Gazebo 96872 in row -23)"
+		},
+		{
+			"room": "map:8056",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.0,
+				-26.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				396.0,
+				-10.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.72 z: the Hall of Fire 8056 back to its neighbours' level: from the cell FIX.52's line left it in (396,-12, storey 0, where it stood with its homes before the house moved to storey -1) to the south half of the cell north of the Grand Hallway 8051 (396,-26.25, storey -1), its south way meeting 8051; north and west are its legend homes' doors (Ankor's Bower, Aiddar's Bedchamber); Elrond's Suite 103176 of the Private Stair stands upstairs over that cell"
+		}
+	],
+	"watch": [
+		7987.0,
+		7988.0,
+		7989.0,
+		7990.0,
+		7991.0,
+		7992.0,
+		7993.0,
+		7994.0,
+		7995.0,
+		7996.0,
+		7997.0,
+		7998.0,
+		7999.0,
+		8000.0,
+		8001.0,
+		8002.0,
+		8003.0,
+		8004.0,
+		8005.0,
+		8006.0,
+		8007.0,
+		8010.0,
+		8011.0,
+		8012.0,
+		8013.0,
+		8014.0,
+		8015.0,
+		8020.0,
+		8021.0,
+		8026.0,
+		8027.0,
+		8028.0,
+		8029.0,
+		8030.0,
+		8031.0,
+		8032.0,
+		8033.0,
+		8034.0,
+		8035.0,
+		8036.0,
+		8037.0,
+		8038.0,
+		8039.0,
+		8040.0,
+		8042.0,
+		8043.0,
+		8044.0,
+		8045.0,
+		8046.0,
+		8047.0,
+		8048.0,
+		8050.0,
+		8051.0,
+		8052.0,
+		8053.0,
+		8054.0,
+		8055.0,
+		8056.0,
+		8057.0,
+		8059.0,
+		8060.0,
+		8061.0,
+		8062.0,
+		8063.0,
+		8064.0,
+		8065.0,
+		8066.0,
+		8067.0,
+		8068.0,
+		8069.0,
+		8070.0,
+		8073.0,
+		17785.0,
+		17786.0,
+		17950.0,
+		18141.0,
+		18142.0,
+		18143.0,
+		18144.0,
+		18145.0,
+		18146.0,
+		18147.0,
+		18155.0,
+		20660.0,
+		96836.0,
+		96845.0,
+		96871.0,
+		96872.0,
+		96873.0,
+		96874.0,
+		97059.0,
+		99001.0,
+		99002.0,
+		101329.0,
+		101330.0,
+		101331.0,
+		101332.0,
+		101333.0,
+		101334.0,
+		101335.0,
+		101336.0,
+		103174.0,
+		103175.0,
+		103176.0,
+		103727.0,
+		103763.0,
+		104122.0,
+		104123.0,
+		104131.0,
+		105212.0,
+		105219.0,
+		105220.0,
+		105221.0,
+		105222.0,
+		105223.0,
+		105224.0,
+		105225.0,
+		105226.0,
+		105227.0,
+		105228.0,
+		105229.0,
+		105252.0,
+		105253.0,
+		109999.0,
+		110000.0,
+		110001.0,
+		110002.0,
+		110004.0,
+		110005.0,
+		110067.0,
+		110068.0,
+		110069.0,
+		110070.0,
+		110118.0,
+		110119.0,
+		110120.0,
+		110148.0,
+		110154.0,
+		111247.0,
+		114372.0,
+		114373.0,
+		114395.0,
+		114396.0,
+		115014.0,
+		115199.0,
+		115621.0,
+		119851.0
+	]
+}

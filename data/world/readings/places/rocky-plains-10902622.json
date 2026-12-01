@@ -1,0 +1,82 @@
+{
+ "prompt": "pr-1",
+ "place": "rocky-plains-10902622",
+ "space": "space:rocky-plains",
+ "bundle_hash": "e643dbf8b289",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A rock-strewn slope with a few firs between a stream below to the north and a mountain ridge above to the south, and in it a small pit between the rocks where snakes shelter. The walker steps down into the pit and climbs back out the same way.",
+ "kind": "mountainside",
+ "rooms": [
+  {
+   "key": "mume:5867463",
+   "name": "Rocky Plains",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the slope rises all the way"
+  },
+  {
+   "key": "mume:11975354",
+   "name": "A Pit",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a small pit between the rocks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11975354",
+   "exit": "up",
+   "to": "mume:5867463",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a small pit between the rocks"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a small pit between the rocks",
+   "The walls of the pit are rocky"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5867463",
+   "exit": "north",
+   "to": "Cascades",
+   "what": "a steep drop to the stream and its cascades"
+  },
+  {
+   "room": "mume:5867463",
+   "exit": "east",
+   "to": "Slope above a Stream",
+   "what": "the ground sloping up a little towards fir trees"
+  },
+  {
+   "room": "mume:5867463",
+   "exit": "south",
+   "to": "Mountain Slope",
+   "what": "the slope rising to the crest of the mountain ridge"
+  },
+  {
+   "room": "mume:5867463",
+   "exit": "west",
+   "to": "Rough Path",
+   "what": "the rough path"
+  }
+ ],
+ "doubts": [
+  "How deep the pit is the text does not say ('a small pit'); the sun does not reach it (NO_SUNDEATH), so it is deeper than a hop and a storey is read, but that is a judgement.",
+  "The pit is a hole in the ground of the plains, so it is read as UNDER them (`over`), open above; MMapper's sheet draws it a cell north and Pandora in the same place two half-storeys down.",
+  "The single-room reader called the pit under_rock from the flag; its text says a pit with rocky walls and wet soil on the bottom and names no roof."
+ ]
+}

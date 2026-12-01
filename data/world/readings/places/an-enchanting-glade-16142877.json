@@ -1,0 +1,95 @@
+{
+ "prompt": "pr-1",
+ "place": "an-enchanting-glade-16142877",
+ "space": "space:an-enchanting-glade",
+ "bundle_hash": "2490ef2f57e9",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden glade behind a screen of greenery north of the Rolling Forestland: an open, mellyrn-ringed glade with a polished stump table, then a path north past the foot of a great old mallorn and under silver boughs to a closed, circular forest glen. From the foot of the venerable mallorn one climbs high up into the tree to a cosy roofed flet, Ithildir's dwelling, with a view of the rivers and mountains.",
+ "kind": "glade",
+ "rooms": [
+  {
+   "key": "mume:3182828",
+   "name": "An Enchanting Glade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "but\nopen to the vaulted sky"
+  },
+  {
+   "key": "mume:11973395",
+   "name": "At a Venerable Mallorn",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:FOREST"
+  },
+  {
+   "key": "mume:3366439",
+   "name": "Under Silver Boughs",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Sparkling boughs interweave their limbs above"
+  },
+  {
+   "key": "mume:3108464",
+   "name": "A Cosy Flet",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "this flet undoubtedly stays warm and dry"
+  },
+  {
+   "key": "fp:df36f98e087d",
+   "name": "Forest Glen",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an almost perfect\ncircle-shaped enclosure"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11973395",
+   "exit": "up",
+   "to": "mume:3108464",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "It stands high indeed"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "It stands high indeed",
+   "perched as far towards the sky",
+   "the\nancient tree that holds it",
+   "a tremendously large and aged mallorn"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3182828",
+   "exit": "south",
+   "to": "Rolling Forestland",
+   "what": "a hidden door through the greenery into the forest"
+  }
+ ],
+ "doubts": [
+  "The flet climbs straight up the mallorn from its foot, but MMapper's sheet draws it one cell east of the tree; the drawing should stack it over At a Venerable Mallorn.",
+  "How high the flet stands is left open: the text says only that it stands high indeed, as far up as the ancient tree affords, so a tall height was chosen as deep without a measure.",
+  "At a Venerable Mallorn says nothing of what is overhead and has no sun flag; it is read as open forest floor from the terrain and its open neighbour, which a second look at its sun flag should confirm.",
+  "Under Silver Boughs and Forest Glen lie under interwoven boughs with no sun flag; if a sun flag later says NO_SUNDEATH they are closed-canopy forest, not open ground, and need another setting.",
+  "The found layer counts four open rooms and no roofed one, but A Cosy Flet is a roofed, built dwelling (INDOORS, NO_SUNDEATH) high in the tree and should be drawn as such."
+ ]
+}

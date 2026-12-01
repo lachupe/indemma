@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-crack-12163230",
+ "space": "space:narrow-crack",
+ "bundle_hash": "76962c6dadd8",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A hidden way under the dark hills: from a winding cleft-valley one goes down through a narrow crack concealed by twisted tree trunks into a small natural cave that becomes a rough-hewn tunnel. It runs south through a collapsed, eroded stretch with black pools to a large cavern filled by a black underground pool, along whose shore a narrow path leads to a rusty gate and a long-forgotten prison cell walled with boulders.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:13811018",
+   "name": "Narrow Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "quickly to a natural cave and then"
+  },
+  {
+   "key": "mume:3559022",
+   "name": "Collapsed, Eroded Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ceiling and from the walls, making travel"
+  },
+  {
+   "key": "mume:9315195",
+   "name": "Underground Shore",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A huge underground pool of water fills"
+  },
+  {
+   "key": "fp:a67f0be534a6",
+   "name": "Long-forgotten Dungeon",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of this grim room is low"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "transforms into a rough-hewn tunnel that",
+   "continues to the south"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13811018",
+   "exit": "up",
+   "to": "Winding Valley between Dark Hills",
+   "what": "a narrow crack in the valley floor hidden under twisted tree trunks"
+  }
+ ],
+ "doubts": [
+  "The Narrow Crack is a natural cave that turns into a rough-hewn tunnel within the one room; I wrote it natural, and the drawing may want its southern end hewn where it meets the tunnel.",
+  "The Collapsed, Eroded Tunnel is the continuation of that rough-hewn tunnel, so I wrote it hewn, but its own text gives only cold, wet stone and eroded rocks; a second look should decide between hewn and natural.",
+  "Nothing says whether the tunnel falls from the crack to the shore of the underground pool; the pools and streams suggest it runs downhill southward, but all four rooms are kept on one level.",
+  "How deep the crack goes down from the valley floor is not given: the way in is a door down from the valley and the text names no climb."
+ ]
+}

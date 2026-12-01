@@ -1,0 +1,48 @@
+---
+id: "FIX.499"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.499 — A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagree)
+## Goal and scope
+
+Filed from the user's mapedit requests of 2026-11-13 (imported 2026-11-14) as one class instead of one fix per room.
+
+Evidence: MAPEDIT.652 (3481: 'room desc literally states CLIFF NORTH. Drawn fact claims DRAWN CLIFF NORTH. Where is it?'), 653/655 (3480/3479 scarp north), 704 (5555 sheer cliff northern bank), 705 (5557 steep cliff west), 661 (4925 'where is the HILL the room name states'), 674 (104195 hills surround), 646 (4318 area misread). Also 117803 Foothills (east/south cliff drawn as flat, DISAGREE).
+
+## Acceptance
+
+A cliff/scarp/hill the words name is drawn (a face or a rise of the stated kind on that side), and the panel's Drawn line only claims what is drawn. Count of sides whose words name a cliff/scarp while the drawn side is flat, before -> 0 (the room-record census has the disagree keys); test for any map.
+
+## Validation
+
+quick_gate; the count on a preview world.
+
+## Handoff / resume
+
+Updated: 2026-11-14 (Europe/Berlin)
+Commit: none (filed by the ThinkPad lead from the mapedit intake)
+Next action: count on main's world, find the cause, fix as a class; the listed MAPEDITs close with it
+
+## Verification 2026-11-15: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> 117803 Foothills: east and south are flat ground with boulders, no cliff; the record has no fix (Commit: none).
+
+Look at: 117803-close
+
+Pictures:
+- <storage>/ticket-shots/2026-11-15-0955/FIX.499/117803-play-north.png
+- <storage>/ticket-shots/2026-11-15-0955/FIX.499/117803-play-south.png
+- <storage>/ticket-shots/2026-11-15-0955/FIX.499/117803-overview.png
+- <storage>/ticket-shots/2026-11-15-0955/FIX.499/117803-close.png
+
+## Triage 2026-11-30
+
+Verdict c (failed verification, still open): Panel fix landed (ae3ecfe30: Drawn line claims only what is drawn) but the class acceptance (a named cliff/scarp/hill is drawn) is not met: verification 2026-11-15, 117803 east and south still flat ground with boulders. Owner: other: sides/heights (cliff drawn from words). Table: docs/tasks/triage-stale-1130.md.

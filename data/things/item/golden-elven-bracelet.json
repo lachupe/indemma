@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slim closed gold bangle bracelet, outer surface carved with flowing patterns of twining stems and leaves, old worn dim gold with darker recesses, standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "dim gold",
+    "dark gold"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "It is typed as Treasure with no slot, so it is unclear whether it can be worn."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "aldereon (elf)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The bracelet is made with pure gold. Carved on the surface, beautiful samples of Elven art ornament the metal. A truly remarkable piece! Closely examined, it is easy to guess the age of this kind of work. It has survived the sinking of forgotten lands, a mute witness of a tragedy. This is a bracelet of ancient Doriath, priceless to any of the Elven race!",
+    "key": "golden elven bracelet",
+    "keywords": [
+     "bracelet",
+     "golden",
+     "elven"
+    ],
+    "names": [
+     "a golden elven bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A slim, closed bangle of pure gold. Its outer face is carved with flowing elven patterns of twining stems and leaves. The gold is ancient, softly worn and dim.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6fce1f630b55",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a bracelet of ancient Doriath",
+   "shown": "not shown",
+   "size_m": [
+    0.075,
+    0.075,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names this as ancient Doriath elven work in carved gold, and it is carried by an elf. It is typed as treasure, so it likely stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-elven-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden elven bracelet"
+ }
+}

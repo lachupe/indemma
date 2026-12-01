@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "flooded-basement-1316054",
+ "space": "space:flooded-basement",
+ "bundle_hash": "ccc7053f5294",
+ "reader": "claude-sonnet-5-5",
+ "read_on": "2026-11-25",
+ "summary": "A set of ancient stone cellars and a rubble-strewn corridor under a ruined castle, entered by a hatch in the ceiling of the first hallway. The corridor runs east to a collapsed dead end, from which a hidden wall door leads to a half-ruined flooded basement whose eastern side opens onto a river.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:321824",
+   "name": "Flooded Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Water covers the floor of this concealed basement"
+  },
+  {
+   "key": "mume:16474715",
+   "name": "Rocky Dead-end",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof of the tunnel has given way"
+  },
+  {
+   "key": "mume:10427186",
+   "name": "Empty Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Dry, stale air hangs in this quiet stone hallway"
+  },
+  {
+   "key": "mume:2635586",
+   "name": "Beneath the Ruins",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "leading up towards a heavy hatch in the ceiling"
+  },
+  {
+   "key": "mume:14598429",
+   "name": "Cold Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This ancient storage room"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "leading up towards a heavy hatch in the ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2635586",
+   "exit": "up",
+   "to": "Mouldering Ruins",
+   "what": "a heavy hatch in the ceiling up into the ruined castle"
+  },
+  {
+   "room": "mume:321824",
+   "exit": "east",
+   "to": "Fast Flowing River",
+   "what": "a door in the eastern wall onto the river, which is too fast to follow"
+  }
+ ],
+ "doubts": [
+  "The way up from Beneath the Ruins leads to a room outside this place, so no way row is written.",
+  "The terrain is TUNNEL throughout but the rooms are laid stone cellars; read as built, under rock."
+ ]
+}

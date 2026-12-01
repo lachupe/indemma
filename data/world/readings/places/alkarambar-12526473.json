@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "alkarambar-12526473",
+ "space": "space:alkarambar",
+ "bundle_hash": "24dc95bb1997",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Alkarambar is an ancient white marble temple on a granite precipice over a cliff, entered through huge marble doors from the plain to the south. Its long, cracked, columned hall runs north to a stone pedestal, and a small door on the west opens into the High Daedeltir's spartan cell, cut into the temple's western wall with a window over the drop.",
+ "kind": "temple",
+ "rooms": [
+  {
+   "key": "mume:16271220",
+   "name": "Alkarambar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "beneath the towering white marble columns"
+  },
+  {
+   "key": "mume:2304897",
+   "name": "Sanctuary of the High Daedeltir",
+   "setting": "indoors",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved out of the western wall of the temple"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A small door opens into a private alcove to the west."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16271220",
+   "exit": "south",
+   "to": "Entrance to an Ancient Temple",
+   "what": "huge marble doors onto a columned porch on the precipice"
+  }
+ ],
+ "doubts": [
+  "The Sanctuary is 'carved out of the western wall of the temple', so it is a cell cut into thick masonry (written hewn), not a cave; the found layer counts one room underground, and the drawing should keep it as a roofed room inside the temple's walls.",
+  "The hall's text says its doors open 'upon the Eregion plains' while the entrance room is a granite precipice over a cliff face; the drawing should check on which side of the temple the cliff drop lies (the Sanctuary's window looks west over it).",
+  "No room gives the hall's height or whether its roof is whole; the shattered floor and cracked walls might suggest a partly broken roof, which the text does not say."
+ ]
+}

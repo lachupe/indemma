@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "upon-a-mossy-rock-14172630",
+ "space": "space:upon-a-mossy-rock",
+ "bundle_hash": "99cd0246f486",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A great blue boulder juts out of the grassland of the Anduin Vale; a walker climbs its steep mossy face from the field below onto its broad top, with a fir tree in a crack to the west and a spring in a granite bowl to the east. Where the rock juts up at the eastern end a further climb leads to a small stone pinnacle above the treetops, roomy enough to rest on, with a clear view all round.",
+ "kind": "boulder",
+ "rooms": [
+  {
+   "key": "mume:4327360",
+   "name": "Upon a Mossy Rock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "offers views for miles in all directions"
+  },
+  {
+   "key": "mume:13659252",
+   "name": "Stone Pinnacle",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Perched atop this rocky peak"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4327360",
+   "exit": "up",
+   "to": "mume:13659252",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "On the eastern end, the rock juts up"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "east",
+  "evidence": [
+   "On the eastern end, the rock juts up",
+   "Perched atop this rocky peak",
+   "here above the\ntreetops"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4327360",
+   "exit": "down",
+   "to": "Mossy Rock",
+   "what": "a climb down the boulder's steep, weathered, mossy face to the grass at its foot"
+  }
+ ],
+ "doubts": [
+  "The pinnacle is placed at the boulder's eastern end only because that is where the text says the rock juts up; MMapper's sheet draws it one cell north, so a second look should choose between east and north.",
+  "Neither room says how high the pinnacle stands above the boulder's top or the boulder above the field; the rise is written as a storey and the drawing should keep the pinnacle above the treetops.",
+  "Stone Pinnacle is written as level ground for its small resting top, but it may be drawn better as a perch on a jutting rock (outdoor_slope); check how the client draws a one-room peak.",
+  "The mapper's HILLS terrain on both rooms stands for a lone boulder in FIELD country, not for hill country; draw it as one rock in the grassland."
+ ]
+}

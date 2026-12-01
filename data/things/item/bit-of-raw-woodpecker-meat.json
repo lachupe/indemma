@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small lump of lean raw red meat clinging to a short thin pale bird bone, almost no fat, a dried drip of dark red blood on the bone end, roughly torn edges, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "bright red",
+    "dark red",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This small bit of bright red raw meat clinging to the bone has almost no visible fat. A drip of dark red blood has already dried on a bone.",
+    "identify": "food",
+    "key": "bit of raw woodpecker meat",
+    "keywords": [
+     "meat",
+     "bit",
+     "raw",
+     "woodpecker-meat"
+    ],
+    "names": [
+     "a bit of raw woodpecker meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A small lump of lean raw meat clinging to a short thin bird bone, with almost no fat. A drip of dried dark blood sits on the exposed end of the bone. It is fresh and roughly torn.",
+   "material": [
+    "meat",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b66c726db59",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small bit of bright red raw meat clinging to the bone",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes bright red lean meat on a bone with dried blood. Food has no kit and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bit-of-raw-woodpecker-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bit of raw woodpecker meat"
+ }
+}

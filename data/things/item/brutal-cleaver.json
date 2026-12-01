@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy one-handed cleaver, large roughly square dark iron blade with a slightly curved cutting edge, hammered surface with rough marks, short thick wooden haft wrapped in dark leather at the grip, crude sturdy shape, no ornament, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "dull black",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [
+    "No maker is named; the orcish culture is inferred only from its cruel purpose."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "well-maintained",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "cleaving",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.5,
+    "description": "The blade is large and roughly square, although it curves slightly. The haft is not very long, but it is sturdy. The weapon looks to be designed to shed the most blood possible, and cause the most pain, in each hit.",
+    "flags": [
+     "Non-enchantable"
+    ],
+    "identify": "metal cleaving weapon",
+    "key": "brutal cleaver",
+    "keywords": [
+     "cleaver",
+     "brutal",
+     "clweapon"
+    ],
+    "names": [
+     "a brutal cleaver"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 234
+   },
+   "kit": "cleave",
+   "look": "A large, roughly square iron blade with a slight curve along its cutting edge, set on a short, thick haft. The blade is broad and heavy, hammered rather than finely ground. The haft is sturdy wood bound with leather at the grip.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f6c27672241c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blade is large and roughly square, although it curves slightly. The haft is not very long, but it is sturdy.",
+   "shown": "at belt",
+   "size_m": [
+    0.6,
+    0.22,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The square, slightly curved blade on a short sturdy haft is more distinctive than the stock cleave kit, so it needs a new model; the blood-and-pain wording suggests crude orc work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brutal-cleaver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brutal cleaver"
+ }
+}

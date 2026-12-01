@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "forgotten-cellar-10271549",
+ "space": "space:forgotten-cellar",
+ "bundle_hash": "fe4799a293b1",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A forgotten cellar under a ruined chapel on the plains, its hole in the east wall hidden by a torn tapestry. A walker climbs down from the ruins into the damp cellar, goes east through the tapestry into a cramped, worn tunnel, and finds a bandits' cavern full of maps to the north and a dead-end tunnel with a cracked ceiling to the south.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:10771043",
+   "name": "Forgotten Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "discarded in the cellar, piled in corners"
+  },
+  {
+   "key": "mume:10271549",
+   "name": "Cramped Underground Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "winds\nits way underground"
+  },
+  {
+   "key": "mume:6009196",
+   "name": "Bandit Hideout",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a large underground area"
+  },
+  {
+   "key": "mume:2396461",
+   "name": "Dead-end Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls, ceiling,\nand floor are all"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "obviously covering a large hole in the wall",
+   "winds\nits way underground"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10771043",
+   "exit": "up",
+   "to": "Old Ruins",
+   "what": "a door up into the ruined chapel's floor"
+  }
+ ],
+ "doubts": [
+  "The cellar lies under the ruined chapel, and the drawing should keep it under the ruins' footprint; its depth below them, about a storey, is not given.",
+  "The cellar's walls are read as built because it belongs to a chapel, but the text speaks only of uneven, slippery ground and a hole in the wall; a second look should check whether it is hewn instead.",
+  "The tunnel's walls are worn smooth by travel and could be a natural passage rather than hewn; nothing says who cut it.",
+  "The Dead-end Tunnel has a large crack in the ceiling letting in fresh air, but the sun never reaches it, so it is drawn under rock with at most a narrow fissure, not open above."
+ ]
+}

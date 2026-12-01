@@ -1,0 +1,53 @@
+{
+	"_comment": "Corpse models (Y.13, 2026-11-13): a lying human body, a lying skeleton and an animal carcass. Pack assets/props/meshy-corpses, no prefix. Not placed by any rule yet. Finished smooth, never decimated (tris far above what Meshy made), scaled uniformly by one factor so the body's long axis is 1.8 m (carcass 1.6 m); `height` is that factor times the model's own height, as meshy_finish scales by height.",
+	"kit": "corpses-2026-11-13",
+	"culture": "general",
+	"dest": "assets/props/meshy-corpses",
+	"piece_prefix": "",
+	"texture": 2048,
+	"provenance": {
+		"id": "meshy-corpses-2026-11-13",
+		"name": "Meshy AI: corpse models (lying human body, lying skeleton, animal carcass)",
+		"author": "generated with Meshy AI (meshy.ai, meshy-t2.5 image-to-3D from pictures the user made in ChatGPT) on the user's paid subscription; each model scaled uniformly by one factor (never per axis, cut or decimated)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-13",
+		"notes": [
+			"15 credits each (jobs keep/meshy/corpses-001..003); human body and skeleton scaled to 1.8 m long, carcass to 1.6 m."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Corpse_Lying_Human",
+			"piece": "corpse_lying_human",
+			"what": "a dead man lying face down full length on the ground (dark brown and grey travelling clothes, torn hooded cloak hiding the head, worn boots, one arm out, one leg bent), long dead and weathered, not gory; 1.8 m long (head to foot, along Z), 1.57 m wide with the arm out; a dwarf uses it at scale 0.75 and a hobbit at 0.6; origin at the centre of the footprint on the ground",
+			"source_file": {"path": "corpses-001-corpse-lying-human/model.glb", "name": "model.glb", "md5": "a530b45c2850514d470be0efd1369dd8", "time": "2026-11-12T23:15:47Z", "bytes": 2409364},
+			"tris": 20000,
+			"metallic": 0,
+			"height": 0.35718
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Skeleton_Lying_Humanoid",
+			"piece": "skeleton_lying_humanoid",
+			"what": "a whole old human skeleton lying on its back full length on the ground, bones in order, scraps of rotten cloth and a cracked belt on it; 1.8 m long (along X), 0.68 m deep; origin at the centre of the footprint on the ground",
+			"source_file": {"path": "corpses-002-skeleton-lying-humanoid/model.glb", "name": "model.glb", "md5": "9e81b5e6d292ccffa760886b38e8290c", "time": "2026-11-12T23:15:47Z", "bytes": 3025560},
+			"tris": 20000,
+			"metallic": 0,
+			"height": 0.23975
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Carcass_Animal",
+			"piece": "carcass_animal",
+			"what": "the old carcass of a large hoofed animal (deer or boar) lying on its side: dry torn brown hide, bare pale ribcage, stiff legs, long skull; 1.6 m long (along Z), 0.48 m wide, antlers or head up to 0.7 m; origin at the centre of the footprint on the ground",
+			"source_file": {"path": "corpses-003-carcass-animal/model.glb", "name": "model.glb", "md5": "b76b123fd2084dd03aec96208a059112", "time": "2026-11-12T23:15:47Z", "bytes": 3049016},
+			"tris": 20000,
+			"metallic": 0,
+			"height": 0.71674
+		}
+	}
+}

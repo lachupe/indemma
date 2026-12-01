@@ -1,0 +1,80 @@
+{
+	"name": "mapedit128-136",
+	"who": "the user, 2026-10-26",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				56.0,
+				-83.0,
+				84.0,
+				-73.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:1384",
+			"frame": "",
+			"at": [
+				63.0,
+				-76.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.128 (the user, 2026-10-26: \"This room should be under the bridge, which is located like one east and above. The rom to the north may be an instance. It is obviously and indoors with one way out to the see\"): Beneath a Large Bridge 1384 (\"The bridge above blocks out any view of the sky ... The river flows through here at high speed and plummets towards the north into darkness\") stands in the cell of Bridge before the Grey Havens 257 (63,-76), under its deck at the river's level, its way east (FLOW) from A Fast Flowing River 1375 (64,-76) one step (\"Directly west a large bridge is visible ... underneath the bridge in the west\"); it stood on Harlond East Gate's cell (62,-76), MMapper's storey -1 dropped. Its way north is the rocky passage's Portal. Undo: drop this line and space:within-a-rocky-passage (tools/place_by_hand/mapedit128_136.json)",
+			"was": [
+				62,
+				-76,
+				-1
+			]
+		}
+	],
+	"spaces": {
+		"space:within-a-rocky-passage": {
+			"name": "Within a Rocky Passage",
+			"rooms": [
+				"map:100528"
+			],
+			"display": "instance",
+			"family": "cave",
+			"icon": "cave",
+			"origin": "hand",
+			"front": "map:1384 north",
+			"evidence": "MAPEDIT.128 (the user, 2026-10-26: \"The rom to the north may be an instance. It is obviously and indoors with one way out to the see\"): Within a Rocky Passage 100528 (\"This tunnel must have one time been completely filled with water ... The entire passage consists of smooth rock, undoubtedly molded by water. Rushing water leads west towards what seems to be the outside, however there appears to be a steep drop in that direction\") an instance entered north from Beneath a Large Bridge 1384, where the river \"plummets towards the north into darkness\": a rock mouth in the cliff under the bridge; its one way out, west (CLIMB) to Amidst Rough Waters 104381 (\"A continuous stream of water gushes out of a hole halfway up the eastern rockwall\"), has no way back. It stood in the world on Amidst Rough Waters 104382's cell (62,-75), MMapper's storey -1 dropped. Undo: drop this entry (tools/place_by_hand/mapedit128_136.json)",
+			"portals": {
+				"map:1384 north": {
+					"look": "none",
+					"evidence": "MAPEDIT.128: no entrance model: the way in is Beneath a Large Bridge 1384's own north side, where \"the river ... plummets towards the north into darkness\" under the bridge's deck; a rock mouth placed by the layout in the bridge's cell stood over the deck, and one in Path above the Cliffs 256's cell (63,-75) sank that cell. Undo: drop this portal (tools/place_by_hand/mapedit128_136.json)"
+				}
+			}
+		},
+		"space:low-hillside": {
+			"state": "rejected",
+			"origin": "hand",
+			"evidence": "MAPEDIT.136 (the user, 2026-10-26, of Low Hillside 113614: \"and this room could be a normal room\"): the rule's perch (S-9) that squeezed Narrow Den 116236 into Low Hillside's cell (82,-81) under it, turned down; Low Hillside is a room of the world in its own cell and the den its own instance (space:narrow-den). Undo: drop this entry and space:narrow-den (tools/place_by_hand/mapedit128_136.json)"
+		},
+		"space:narrow-den": {
+			"name": "Narrow Den",
+			"rooms": [
+				"map:116236"
+			],
+			"display": "instance",
+			"origin": "hand",
+			"front": "map:113614 down",
+			"evidence": "MAPEDIT.135 (the user, 2026-10-26, of Narrow Den 116236: \"this could be an instance\"): the den (\"A broad fissure cuts several feet into the rock, its upper edge filled with a dense tangle of weeds and brambles. Below the surface, the fissure gradually narrows until it vanishes entirely\") an instance entered down from Low Hillside 113614 by its hidden door; it was drawn under the hillside in its cell by the rule's perch (space:low-hillside, turned down for MAPEDIT.136). Undo: drop this entry and the rejection of space:low-hillside (tools/place_by_hand/mapedit128_136.json)"
+		}
+	},
+	"watch": [
+		1384,
+		100528,
+		257,
+		1375,
+		1122,
+		104381,
+		104382,
+		1129,
+		1128,
+		113614,
+		116236
+	]
+}

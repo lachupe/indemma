@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall proud elf man, stern noble face, pointed ears, long silver-fair hair, long grey-green robe over dark grey tunic, silver-grey cloak with plain clasp, sheathed sword at hip, upright stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "sheathed sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "silver-grey",
+    "grey-green",
+    "dark grey",
+    "worn steel"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "He is also met in Southern Mirkwood, where a darker green would suit."
+   ],
+   "fit": "variant",
+   "height_m": 1.95,
+   "input": {
+    "key": "tall and proud elf",
+    "names": [
+     "A tall and proud elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A tall and proud elf is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "Southern Mirkwood",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A tall, straight-backed elf with a stern, noble face and long silver-fair hair. He wears a long grey-green robe over a fine dark grey tunic, with a silver-grey cloak clasped at the shoulder and a sword at his hip. He holds himself upright and aloof. Recolour the Ice_Elf body to grey-green and silver-grey and make it taller.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d2ab69965b91",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0023",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall and proud elf is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name stresses height and pride, which suits a Galadhrim noble. The Ice_Elf body works with a woodland recolour and a larger scale."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-and-proud-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall and proud elf"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall lean elf man, calm ageless face, pointed ears, long dark hair bound back, grey hooded cloak over dark green tunic, grey leggings, soft brown leather boots, belt with long knife, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "long knife at belt"
+   ],
+   "clips": [
+    "talk",
+    "point"
+   ],
+   "colours": [
+    "elven grey",
+    "dark green",
+    "soft brown leather",
+    "silver-grey"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "randir the elven guide",
+    "names": [
+     "Randir the elven guide"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Randir the elven guide is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien"
+    ]
+   },
+   "look": "A tall, lean elf with a calm, ageless face and long dark hair bound back, dressed for the woods. He wears a grey hooded cloak over a dark green tunic and grey leggings, with soft leather boots and a belt with a long knife. He stands with an easy, watchful patience. Recolour the Ice_Elf body: grey and green in place of its icy blues and whites.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3c2337db925f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0023",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Randir the elven guide is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "As a guide in the Golden Wood he is one of the Galadhrim wardens in grey and green. The Ice_Elf body fits, but its cold colours should be turned to the woodland palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:randir-the-elven-guide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "randir the elven guide"
+ }
+}

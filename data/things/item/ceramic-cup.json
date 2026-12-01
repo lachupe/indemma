@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small simple fired clay cup, plain round body, no handle, smooth earthy brown glaze, a bare buff clay foot ring, plain and utilitarian, side view, plain background.",
+   "category": "container",
+   "colours": [
+    "earthy brown glaze",
+    "buff clay"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The glaze colour is not given, and whether the cup has a handle is not said."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This cup is small and of simple construction. It is made from clay, glazed and fired to produce a fine but utilitarian container.",
+    "flags": [
+     "39 water"
+    ],
+    "identify": "drink container",
+    "key": "ceramic cup",
+    "keywords": [
+     "cup",
+     "ceramic"
+    ],
+    "names": [
+     "a ceramic cup"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small, simple cup of fired clay with a plain round body and no handle. It is covered in a smooth, plain glaze. It is utilitarian and unadorned.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ecb924b62fad",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from clay, glazed and fired",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.08,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small, simple, glazed and fired clay cup. It is a drink container kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ceramic-cup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ceramic cup"
+ }
+}

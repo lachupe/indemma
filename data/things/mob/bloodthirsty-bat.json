@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bat",
+   "basis": "stated",
+   "brief": "Side view, plain background. Ugly bat with wings spread, dark brown fur, grey leathery wing membranes, wrinkled snout, long white fangs bared, sharp hooked claws on wing thumbs and feet. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "soot brown fur",
+    "dark leather grey",
+    "bone white fangs"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "bloodthirsty bat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "You see an ugly creature with sharp claws and long fangs, which are aiming for your throat.",
+     "kind": "bird",
+     "level": "3",
+     "sex": "neuter"
+    },
+    "names": [
+     "A bloodthirsty bat",
+     "a bloodthirsty bat"
+    ],
+    "now": {
+     "archetype": "bat",
+     "how": "name",
+     "model": "silhouettes/bat.tscn"
+    },
+    "race": "bat",
+    "room": [
+     "A fierce bat is here, lusting for your blood."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Moria",
+     "Southern Mirkwood"
+    ]
+   },
+   "look": "An ugly dark-furred bat with leathery wings, a wrinkled snout, long bared fangs and hooked claws on its wing-thumbs and feet. It flies in at a lunge, as if aiming for the throat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "09ab815a9bf3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an ugly creature with sharp claws and long fangs",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives sharp claws and long fangs on an ugly creature. Today it is only a silhouette, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bloodthirsty-bat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bloodthirsty bat"
+ }
+}

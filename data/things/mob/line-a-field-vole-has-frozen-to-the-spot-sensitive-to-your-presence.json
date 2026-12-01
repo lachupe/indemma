@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "mouse",
+   "basis": "implied",
+   "brief": "A field vole crouching, side view, full body, plain background. Small round body, blunt snout, tiny ears in grey-brown fur, pale belly, short tail. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "freeze",
+    "scurry"
+   ],
+   "colours": [
+    "grey-brown fur",
+    "pale grey belly",
+    "dark eyes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.05,
+   "input": {
+    "key": "line:a field vole has frozen to the spot, sensitive to your presence",
+    "names": [],
+    "now": {
+     "archetype": "mouse",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "mouse",
+    "room": [
+     "A field vole has frozen to the spot, sensitive to your presence."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "The rat body, made tiny and rounder as a field vole. It has a blunt snout, small ears hidden in its fur, grey-brown fur and a short tail. It crouches still.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "50a066d2de07",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A field vole has frozen to the spot",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A vole is close to the rat mesh. It needs a smaller size, a rounder body and a shorter tail."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-field-vole-has-frozen-to-the-spot-sensitive-to-your-presence",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a field vole has frozen to the spot, sensitive to your presence"
+ }
+}

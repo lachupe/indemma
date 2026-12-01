@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A low wide-spreading plum tree standing upright, side view, plain background. Short trunk with deep crimson-brown bark, straight thornless branches spreading broadly, simple oval leaves with lightly toothed edges in muted green. Broad flat crown wider than it is tall.",
+   "category": "other",
+   "colours": [
+    "crimson-brown",
+    "muted green",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The size is a guess: the text says only that the tree is low and wide."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The plum tree is low and wide-spreading. Its bark is crimson coloured, and the tree carries straight and thornless branches. It has simple leaves, arranged singly on the nodes of their stems and are more or less toothed along their edges.",
+    "identify": "container",
+    "key": "low and wide-spread tree",
+    "keywords": [
+     "tree",
+     "low",
+     "wide-spread"
+    ],
+    "names": [
+     "a low and wide-spread tree"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 19668
+   },
+   "kit": "",
+   "look": "A low plum tree with a short trunk and a broad, wide-spreading crown of straight, thornless branches. The bark is a deep crimson-brown. Simple leaves with lightly toothed edges grow singly along the stems.",
+   "material": [
+    "wood",
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fbb08d951bc3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its bark is crimson coloured, and the tree carries straight and thornless branches.",
+   "shown": "not shown",
+   "size_m": [
+    4.0,
+    4.0,
+    3.0
+   ],
+   "v": "iw-1",
+   "why": "This is a fixed container in a room, not a carried item, so it is not shown on a figure. Its look comes from the crimson bark and the straight, thornless branches in the text."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:low-and-wide-spread-tree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "low and wide-spread tree"
+ }
+}

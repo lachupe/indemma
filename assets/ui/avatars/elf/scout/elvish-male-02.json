@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "elf--scout--male--02",
+  "race": "elf",
+  "subrace": "lorien",
+  "sex": "male",
+  "class": "scout",
+  "variation": 2,
+  "style": "lorien",
+  "image": "assets/ui/avatars/elf/scout/elvish-male-02.png"
+}

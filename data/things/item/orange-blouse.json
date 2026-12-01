@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain loose long-sleeved blouse of faded orange linen, simple cream embroidered bands along the sleeves, round neck, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "faded orange",
+    "pale cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "orange blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "orange"
+    ],
+    "names": [
+     "an orange blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain loose linen blouse with long sleeves. It has a few simple embroidered decorations along the sleeves. It is well kept but long used, with slightly faded cloth.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b76f727c9fc9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text names linen cloth and simple decorations along the sleeves, and the name gives the colour. Its age is well-seasoned."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange blouse"
+ }
+}

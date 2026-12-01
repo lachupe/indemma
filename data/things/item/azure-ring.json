@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain finger ring standing upright, side view, plain background. Thick smooth band with slightly flattened, angular shoulders. The outer surface is a dull blue-tinted metal and the inner lining is a pure white metal, both unscratched. A faint engraved line runs on the inside. No gems, no glow.",
+   "category": "jewel",
+   "colours": [
+    "muted azure",
+    "snow white",
+    "dim steel blue"
+   ],
+   "condition": "ancient",
+   "culture": "dwarven",
+   "doubts": [
+    "The white inner metal may be meant as mithril, but the text does not name it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "Forged by the renowned dwarven smiths, this ring looks as good as new but dates ages back. The surface reflects a subdued nuance of azure and not a scratch is seen upon it. By examining it closer, the name Wilda appears, beautifully inscribed on its inside which is made of another metal - a metal pure white like the never melting snow lying on the tops of the highest mountains.",
+    "flags": [
+     "Quest item"
+    ],
+    "key": "azure ring",
+    "keywords": [
+     "ring",
+     "azure",
+     "azurering"
+    ],
+    "names": [
+     "an azure ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A plain, heavy finger ring of dwarven make, slightly squared at the shoulders. Its outer surface is a subdued azure-tinted metal with no scratch. The inside is lined with a second metal, pure white, with a small name engraved on the inner face that is too small to model. It is old but looks as good as new.",
+   "material": [
+    "metal",
+    "white metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "235b36060146",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Forged by the renowned dwarven smiths",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text names a dwarven-forged ring with an azure surface and a snow-white inner metal, so it needs its own model. The client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:azure-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "azure ring"
+ }
+}

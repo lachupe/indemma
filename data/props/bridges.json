@@ -1,0 +1,3146 @@
+{
+ "_comment": [
+  "FEAT.124 step 1, 2026-10-27: every bridge room of the map read from its words into a kind (the hand reading, claude-opus-5-5). `rooms`: the rooms on a deck, keyed as the overlays key a room (mume:<server id>, else fp:<fingerprint>; MapOverlay), with the map id and name for people: every room of the 158 named for a bridge that is on its deck, and every room a reading puts a bridge in (data/overlays/readings.json).",
+  "`role`: span (the deck crosses the room), junction (bridges meet, bridge_cross), platform (a platform or branch a bridge leaves from), spur (a deck ending in the air), stub (a broken span's end). `material`, `rails`, `arch`, `condition`, `width`: what the words say, 'unstated' where they say nothing. `today`: the reading's token, else the rules. `said`: the room's own sentence. `not_decks`: the rooms named for a bridge that stand under, beside or near one, or are named for the land.",
+  "`kinds`: what each kind is drawn with today (builds in src/placement/object_bridges.gd, models), whether that covers the words, and its data/things/prop entries (lore, rooms, why, a generation brief where no model fits: Meshy/Tripo only with the user's yes on list and price).",
+  "`placeholder` on a kind: the procedural stand-in it is drawn with until a model replaces it (ObjectBridges.PLACEHOLDERS, PropLooks.catalogue_look(); the user, 2026-10-27); its things have the decision 'placeholder' (tools/things.py placeholders)."
+ ],
+ "kinds": {
+  "plank": {
+   "title": "Plank bridge",
+   "rooms": 32,
+   "builds": [
+    "bridge (default: planks on two beams, posts and a rail)",
+    "build_ruined_planks() and build_pilings() (piers only today)"
+   ],
+   "models": [
+    "assets/nature/naturekit/bridge_wood.glb (in NatureKit's table, placed by no rule)"
+   ],
+   "covered": "partly",
+   "gap": "A sound plank bridge is drawn well. Not drawn: rotten or makeshift decks (gaps, sunk boards: build_ruined_planks() is wired for piers only), decks without a rail (every plank deck gets one), decks on a high trestle of beams (102783) or on columns (96263), a single board (17209).",
+   "things": [
+    "prop:bridge-plank"
+   ],
+   "placeholder": "plank_ruined where rotten, makeshift or ruined"
+  },
+  "log_deck": {
+   "title": "Log bridge",
+   "rooms": 2,
+   "builds": [
+    "bridge:log (sixteen logs side by side, two cross ties)"
+   ],
+   "models": [],
+   "covered": "yes",
+   "gap": "Drawn as its words say; a rough haphazard deck (7619) is as tidy as a built one.",
+   "things": [
+    "prop:bridge-log-deck"
+   ]
+  },
+  "fallen_trunk": {
+   "title": "Fallen trunk across the water",
+   "rooms": 4,
+   "builds": [
+    "bridge:log/fallen/trunk: the same sixteen-log raft as a log bridge"
+   ],
+   "models": [],
+   "covered": "no",
+   "gap": "Drawn as a raft of sixteen logs as wide as the deck: the words say one great trunk, bark and rot, roots at one end, a broken crown at the other.",
+   "things": [
+    "prop:bridge-fallen-trunk"
+   ],
+   "placeholder": "trunk"
+  },
+  "rope_suspension": {
+   "title": "Rope suspension bridge",
+   "rooms": 9,
+   "builds": [
+    "bridge:rope (planks, rope rails, posts)"
+   ],
+   "models": [
+    "assets/props/meshy-singles-d/Single_Rope_Bridge_Long.glb (stands in for the built rope deck where no way down opens beside it)",
+    "assets/props/meshy-singles-d/Single_Rope_Bridge_Mossy.glb"
+   ],
+   "covered": "yes",
+   "gap": "Covered by the Meshy long rope bridge. Not drawn: the sag (the deck is level), icy ropes (119246), a bridge of ropes alone without planks (104816).",
+   "things": [
+    "prop:bridge-rope-suspension"
+   ]
+  },
+  "tree_rope": {
+   "title": "Rope bridge among the trees",
+   "rooms": 12,
+   "builds": [
+    "bridge:rope",
+    "bridge_cross:rope"
+   ],
+   "models": [
+    "the rope bridge models above"
+   ],
+   "covered": "partly",
+   "gap": "The deck is the rope bridge's; its ends do not tie to trunks, and the platforms they leave from are the bridge's own deck. Lothlorien's two grey ropes have planks today.",
+   "things": [
+    "prop:bridge-tree-rope"
+   ]
+  },
+  "web": {
+   "title": "Spider-web bridge",
+   "rooms": 4,
+   "builds": [
+    "bridge:rope (the readings call them rope bridges)"
+   ],
+   "models": [],
+   "covered": "no",
+   "gap": "Drawn as a tidy rope-and-plank bridge: the words say grey sticky web, sagging, threads to the boughs above.",
+   "things": [
+    "prop:bridge-web"
+   ],
+   "placeholder": "web"
+  },
+  "stone_arch": {
+   "title": "Stone arch bridge",
+   "rooms": 19,
+   "builds": [
+    "bridge:stone (flagstones, stubby parapet posts)",
+    "BridgeArch (a hump where the banks cannot rise)"
+   ],
+   "models": [
+    "assets/nature/naturekit/bridge_stone.glb (in NatureKit's table, placed by no rule)"
+   ],
+   "covered": "partly",
+   "gap": "The deck is a flat slab on posts: no arch under it, no spandrels or voussoirs, the parapet is posts not a wall; high bridges (5012's twenty-yard arch over a ravine, 7131 over the Bruinen) read as a slab at road height.",
+   "things": [
+    "prop:bridge-stone-arch"
+   ],
+   "placeholder": "stone_arch"
+  },
+  "stone_multi_arch": {
+   "title": "Great stone bridge of several arches",
+   "rooms": 2,
+   "builds": [
+    "bridge:stone"
+   ],
+   "models": [],
+   "covered": "no",
+   "gap": "A flat slab on posts; the words say a long arched bridge on piers. They cross great rivers, so they are longer than one room: FEAT.124's longer decks are its other half.",
+   "things": [
+    "prop:bridge-stone-multi-arch"
+   ],
+   "placeholder": "stone_piers"
+  },
+  "stone_bare": {
+   "title": "Bare stone span",
+   "rooms": 13,
+   "builds": [
+    "bridge:stone (with parapet posts)",
+    "bridge:natural where the words say natural"
+   ],
+   "models": [
+    "assets/props/meshy-singles/Single_Footbridge_Stone.glb (imported, placed by no rule)"
+   ],
+   "covered": "partly",
+   "gap": "Drawn with the stone bridge's parapet posts, which the words deny ('no guardrails', 'without rail or kerb'); the narrow ones (two to three feet) are as wide as any deck. The Meshy footbridge fits the small mossy ones (21792, 120627) and is not placed.",
+   "things": [
+    "prop:bridge-stone-bare"
+   ],
+   "placeholder": "stone_bare"
+  },
+  "elven_ornate": {
+   "title": "Elven bridge of white stone",
+   "rooms": 4,
+   "builds": [
+    "bridge:marble (105228, 105229)",
+    "bridge:stone"
+   ],
+   "models": [],
+   "covered": "partly",
+   "gap": "Marble slab and posts: no arch, no carving or inlay, no flowerboxes, no hedge banisters; the Curving Bridge does not curve.",
+   "things": [
+    "prop:bridge-elven-ornate"
+   ],
+   "placeholder": "elven"
+  },
+  "covered": {
+   "title": "Covered bridge",
+   "rooms": 4,
+   "builds": [
+    "bridge:covered (timber roof)",
+    "bridge:covered_log / covered_hide (hide canopy)",
+    "bridge:covered_marble (white tile vault)"
+   ],
+   "models": [],
+   "covered": "yes",
+   "gap": "Each drawn as its words say (build_bridge_cover()).",
+   "things": [
+    "prop:bridge-covered"
+   ]
+  },
+  "metal": {
+   "title": "Metal bridge",
+   "rooms": 5,
+   "builds": [
+    "bridge:iron",
+    "bridge:silver / gilded"
+   ],
+   "models": [],
+   "covered": "partly",
+   "gap": "The decks are drawn; the Gleaming Bridge's balconies, benches and garlands and the suspension bridge's chains are not, and the platform room at the gilded bridge's end (13368) is read as rope.",
+   "things": [
+    "prop:bridge-metal"
+   ]
+  },
+  "natural_rock": {
+   "title": "Natural rock bridge",
+   "rooms": 5,
+   "builds": [
+    "bridge:natural / natural_turf (BridgeAbutment's natural legs)"
+   ],
+   "models": [],
+   "covered": "yes",
+   "gap": "Drawn as one rough mass of rock; the spur that ends in the air (119249) is drawn as a crossing.",
+   "things": [
+    "prop:bridge-natural-rock"
+   ]
+  },
+  "drawbridge": {
+   "title": "Drawbridge",
+   "rooms": 2,
+   "builds": [
+    "drawbridge",
+    "drawbridge:rotten"
+   ],
+   "models": [],
+   "covered": "yes",
+   "gap": "Drawn as its own build, sound or rotten.",
+   "things": [
+    "prop:bridge-drawbridge"
+   ]
+  },
+  "ruined_stone": {
+   "title": "Ruined stone bridge",
+   "rooms": 6,
+   "builds": [
+    "bridge:stone (whole)"
+   ],
+   "models": [],
+   "covered": "no",
+   "gap": "Drawn whole. The words say broken: a gap or a jagged end, holes, a tilt, fallen blocks below.",
+   "things": [
+    "prop:bridge-ruined-stone"
+   ],
+   "placeholder": "stone_ruined"
+  },
+  "viaduct": {
+   "title": "Viaduct on columns",
+   "rooms": 9,
+   "builds": [
+    "bridge:stone",
+    "bridge_cross:stone"
+   ],
+   "models": [
+    "ks2_dwarven_causeway_span"
+   ],
+   "covered": "partly",
+   "gap": "The Great Causeway's straight rooms (12132, 12139) are drawn by the dwarven span model on its columns (FEAT.120); its turn 12133 is the built stone L (the corner model does not fit the grid); the ruined span 12138 is the ruined viaduct stand-in (FIX.600) until prop:dwarven-causeway-ruined-span is made. Moria's pillar roads would use the same kit, darker and underground.",
+   "things": [
+    "prop:dwarven-causeway-span",
+    "prop:dwarven-causeway-corner",
+    "prop:dwarven-causeway-ruined-span"
+   ],
+   "placeholder": "viaduct (viaduct_ruined where ruined)"
+  },
+  "cavern_walkway": {
+   "title": "Stone walkway in a cavern",
+   "rooms": 9,
+   "builds": [
+    "bridge:stone",
+    "bridge_cross / bridge_cross:stone"
+   ],
+   "models": [],
+   "covered": "partly",
+   "gap": "Drawn as the stone bridge or its crossing: no narrowness, no pillars under the platforms.",
+   "things": [
+    "prop:bridge-cavern-walkway"
+   ],
+   "placeholder": "stone_bare"
+  },
+  "embankment": {
+   "title": "Raised road on an embankment (not a bridge)",
+   "rooms": 3,
+   "builds": [
+    "none: the road on its ground (the readings' bridge:stone dropped)"
+   ],
+   "models": [],
+   "covered": "partly",
+   "gap": "Not a bridge: the words say a raised road on a bank above mud or wetland, edges eroding. The user, 2026-10-27: \"They should become embankments then\": drawn as ground built up under the road, not as a deck (FEAT.124). Done: the decks dropped. Not done: the ground raised under the road (the land's bake), and the small drain culverts the rooms beside name.",
+   "things": [],
+   "decision": "the user, 2026-10-27: embankments, not bridge decks"
+  }
+ },
+ "rooms": {
+  "mume:10737947": {
+   "map_id": 184,
+   "name": "Old Sturdy Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "stone banks"
+   ],
+   "said": "Although very old, you can feel the strength of this bridge as you walk upon it.",
+   "today": "bridge@north",
+   "note": "sturdy wooden beams; the room under it: built on solid stone banks"
+  },
+  "mume:12891796": {
+   "map_id": 220,
+   "name": "A Wooden Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [],
+   "said": "This bridge was built with strong wooden planks.",
+   "today": "bridge@east",
+   "note": "strong wooden planks"
+  },
+  "mume:10991805": {
+   "map_id": 238,
+   "name": "Iron Bridge",
+   "kind": "metal",
+   "role": "span",
+   "material": "iron",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "little",
+   "features": [
+    "dwarf-work"
+   ],
+   "said": "This sturdy little bridge is cleverly built: obvious Dwarf-work.",
+   "today": "bridge:iron@north",
+   "note": "Iron Bridge: dwarf-work of iron from the Blue Mountains"
+  },
+  "mume:14772747": {
+   "map_id": 257,
+   "name": "Bridge before the Grey Havens",
+   "kind": "log_deck",
+   "role": "span",
+   "material": "logs",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "for heavy loads",
+   "features": [],
+   "said": "The bridge has been constructed to easily support a heavy load.",
+   "today": "bridge:log",
+   "note": "logs tied tightly together and cut flat"
+  },
+  "mume:8058646": {
+   "map_id": 667,
+   "name": "On a Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "loose boards"
+   ],
+   "said": "From your vantage point on top of the bridge, you can see in every direction.",
+   "today": "bridge@north",
+   "note": "own words name no material; the room under it: boards, some loose, moss underneath"
+  },
+  "mume:2365571": {
+   "map_id": 875,
+   "name": "A Bridge over the Tributary",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "old",
+   "width": "",
+   "features": [],
+   "said": "The bridge you are standing on looks strong enough that you can walk over it with no problems.",
+   "today": "bridge@north",
+   "note": "old timbers, intact"
+  },
+  "mume:5623261": {
+   "map_id": 902,
+   "name": "A Trunk Bridge over the Tributary",
+   "kind": "fallen_trunk",
+   "role": "span",
+   "material": "trunk",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "one trunk",
+   "features": [],
+   "said": "Your steps on the trunk are cautious, even though its firmly placed.",
+   "today": "bridge:log@north",
+   "note": "a single trunk from the forest north"
+  },
+  "mume:5919802": {
+   "map_id": 1196,
+   "name": "On a Small Bridge",
+   "kind": "fallen_trunk",
+   "role": "span",
+   "material": "logs",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "two logs",
+   "features": [
+    "rounded",
+    "slippery"
+   ],
+   "said": "This probably does not even qualify to be named a bridge.",
+   "today": "bridge:log@east",
+   "note": "two medium logs tied together, still rounded"
+  },
+  "fp:38190124d9ab": {
+   "map_id": 1764,
+   "name": "A Small Bridged Stream",
+   "kind": "plank",
+   "role": "span",
+   "material": "redwood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "small",
+   "features": [
+    "indoors",
+    "benches",
+    "table",
+    "waterfall view"
+   ],
+   "said": "A small wooden bridge spans a stream that runs between the two sections of the building.",
+   "today": "bridge@north",
+   "note": "a small redwood bridge inside a residence, two benches and a table on it"
+  },
+  "mume:3119502": {
+   "map_id": 1817,
+   "name": "On the Gleaming Bridge",
+   "kind": "metal",
+   "role": "span",
+   "material": "silver",
+   "rails": "rail",
+   "arch": "low",
+   "condition": "sound",
+   "width": "slender",
+   "features": [
+    "balconies at the summit",
+    "beech benches",
+    "garlands of white flowers"
+   ],
+   "said": "The slender bridge of silvery metal arcs low over the rippling river below.",
+   "today": "bridge:silver@north",
+   "note": "On the Gleaming Bridge: silvery metal arcing low"
+  },
+  "mume:6190488": {
+   "map_id": 2434,
+   "name": "Bridge over the Water",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "hump",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "Hobbiton"
+   ],
+   "said": "A bridge made of solid wood allows travellers to pass over the water without fear of getting wet.",
+   "today": "bridge@north",
+   "note": "solid wood; arches today (BridgeArch) where its banks cannot rise"
+  },
+  "mume:5149653": {
+   "map_id": 2791,
+   "name": "A Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "worn",
+   "width": "small",
+   "features": [
+    "the river flows over it at times"
+   ],
+   "said": "This small wooden bridge crosses the small river known as the Water.",
+   "today": "bridge@north",
+   "note": "small wooden bridge over the Water"
+  },
+  "mume:16517753": {
+   "map_id": 3080,
+   "name": "Bridge across Stockbrook",
+   "kind": "plank",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "unstated",
+   "condition": "unstated",
+   "width": "small",
+   "features": [
+    "Shire"
+   ],
+   "said": "You are standing on a bridge across a stream called Stockbrook.",
+   "today": "bridge@north",
+   "note": "no material in its words or its banks'; planks by default"
+  },
+  "mume:1489760": {
+   "map_id": 3184,
+   "name": "Brandywine Bridge",
+   "kind": "stone_multi_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "parapet",
+   "arch": "low",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "kings of Arnor",
+    "an important sign"
+   ],
+   "said": "The River Brandywine and the Brandywine Bridge define the eastern border of the Shire, home of the Hobbits.",
+   "today": "bridge:stone@east",
+   "note": "the Brandywine Bridge: arched stone, well kept (the Bridge of Stonebows)"
+  },
+  "mume:7505170": {
+   "map_id": 3473,
+   "name": "Rickety Old Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "creaks and rocks in the wind"
+   ],
+   "said": "Over to the east is the end of the bridge, and safety.",
+   "today": "bridge:rope@east",
+   "note": "the far end of the Rickety Old Bridge"
+  },
+  "mume:12627409": {
+   "map_id": 3474,
+   "name": "A Rickety Rope Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "old",
+   "width": "one at a time",
+   "features": [
+    "planks only in parts"
+   ],
+   "said": "Moving on this bridge is difficult and one at a time is a good idea.",
+   "today": "bridge:rope@east",
+   "note": "large planks only in some parts; sways"
+  },
+  "mume:12476201": {
+   "map_id": 3986,
+   "name": "On the Castle's Drawbridge",
+   "kind": "drawbridge",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "old",
+   "width": "small",
+   "features": [
+    "dike below",
+    "ruined castle gate"
+   ],
+   "said": "You are on a small drawbridge that can take you into the black gap where the gates of the castle once were.",
+   "today": "drawbridge@east",
+   "note": "the Old Castle's drawbridge"
+  },
+  "mume:3003133": {
+   "map_id": 5012,
+   "name": "Bridge over the Nen-i-Sul",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "limestone",
+   "rails": "low_walls",
+   "arch": "high",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "single arch of twenty yards",
+    "ravine",
+    "eroded walls"
+   ],
+   "said": "Since the river flows at the bottom of a sizeable ravine, an impressive bridge spans the sides in a single arch of twenty yards.",
+   "today": "bridge:stone@east",
+   "note": "the East Road's bridge over the Nen-i-Sul"
+  },
+  "mume:14269026": {
+   "map_id": 5110,
+   "name": "Bridge across the Fissure",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "underground fissure",
+    "mineral crust",
+    "stalactite above, stalagmite beside"
+   ],
+   "said": "Exaggerating this, the hewn passage within the fissure crosses from the northern side of the fissure to the south by means a slightly arched bridge.",
+   "today": "bridge:stone@north",
+   "note": "a hewn passage crossing a fissure by a slightly arched bridge"
+  },
+  "mume:15642136": {
+   "map_id": 5549,
+   "name": "The Last Bridge",
+   "kind": "stone_multi_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "worn",
+   "width": "big",
+   "features": [
+    "three great arches",
+    "blocks missing or crumbled",
+    "men of Rhudaur"
+   ],
+   "said": "A big and sturdy structure, this is the last bridge, before Tharbad, crossing the river Mitheithel which flows from its sources in the Ettenmoors.",
+   "today": "bridge:stone@east",
+   "model": "opening_last_bridge",
+   "model_scale": 0.85,
+   "model_yaw": 5.0,
+   "model_fit": "MAPEDIT.1147 (the user, 2026-11-22: \"The bridge model is really cool! it should be possible to place it\"; then \"Scale it slightly, to be not so long, twist a bit and raise the land to meet the bridge\", \"No, only one bank, the east one is lower\", \"the bridge should not end right at the land border, it can still go a bit deeper into the landing rooms\"; this overrides, for this bridge, the Fable decision of FIX.600 that a model failing the room below is swapped, never the room moved): the model back, at 0.85 of its installed 27.3 m (23.2 m: its ends 3.6 m into 5548 and 5550 past the 16 m cell) and turned 5 degrees off the crossing; the east bank 5550 level with the deck (HS.696) and Under the Last Bridge 5774 set down to 4.4 under the walk (HS.697), so the middle arch's underside is 2.64 over its water at the room's middle (bridge_deck_crowd_smoke CLEARANCE 2.5, measured offline on the model's triangles). Undo: drop model_scale and model_yaw (and HS.696, HS.697, then bake)",
+   "model_origin": "the room's words (FEAT.67 openings render, 2026-11-05, stood by a hand line; drawn as the deck's look since FIX.491, decided by Fable, 2026-11-14)",
+   "note": "the Last Bridge over the Mitheithel"
+  },
+  "mume:404523": {
+   "map_id": 7014,
+   "name": "A Natural Bridge",
+   "kind": "natural_rock",
+   "role": "span",
+   "material": "rock",
+   "rails": "none",
+   "arch": "high",
+   "condition": "sound",
+   "width": "wide enough for safe travel",
+   "features": [
+    "carved by the river"
+   ],
+   "said": "The river has carved a great stone arch.",
+   "today": "bridge:stone@east",
+   "note": "one huge piece of rock carved by the Bruinen"
+  },
+  "mume:16418629": {
+   "map_id": 7131,
+   "name": "Bridge over the Bruinen",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "the width of the river",
+   "features": [
+    "dwarven plaque at the middle"
+   ],
+   "said": "This bridge is considerably high above the River Bruinen which lies below.",
+   "today": "bridge:stone@north",
+   "note": "high stone arch over the Bruinen"
+  },
+  "mume:8528160": {
+   "map_id": 7176,
+   "name": "Bridge over the River",
+   "kind": "plank",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "unstated",
+   "condition": "old",
+   "width": "not very large",
+   "features": [],
+   "said": "The river gently flows under the bridge from the mountains in the east and just to the west of here you see another branch of the river coming from from the north.",
+   "today": "bridge@north",
+   "note": "no material in its words or its banks'"
+  },
+  "mume:16658576": {
+   "map_id": 7619,
+   "name": "Hastily Built Bridge over a River",
+   "kind": "log_deck",
+   "role": "span",
+   "material": "logs",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "",
+   "features": [
+    "recent work",
+    "rapids north"
+   ],
+   "said": "However, roughly carved logs have been haphazardly thrown together to allow passage.",
+   "today": "bridge:log@east",
+   "note": "roughly carved logs haphazardly thrown together"
+  },
+  "mume:3036400": {
+   "map_id": 8035,
+   "name": "Gracefully Arched Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "off-white stone",
+   "rails": "none",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "elven",
+    "single curving span",
+    "twenty feet over the Bruinen"
+   ],
+   "said": "In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb.",
+   "today": "bridge:marble@north",
+   "note": "Gracefully Arched Bridge: no rail or kerb, minimal profile"
+  },
+  "mume:11731763": {
+   "map_id": 8088,
+   "name": "A Sloping Bridge",
+   "kind": "natural_rock",
+   "role": "span",
+   "material": "rock",
+   "rails": "none",
+   "arch": "climb",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a fallen slab",
+    "ledge below"
+   ],
+   "said": "This massive rock slab has fortuitously formed a bridge across the river's gorge, a fact taken advantage of by the trail.",
+   "today": "bridge:stone@east",
+   "note": "A Sloping Bridge: a massive rock slab across the gorge"
+  },
+  "mume:15250635": {
+   "map_id": 8537,
+   "name": "A Creaking Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "unstated",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "mountain river below"
+   ],
+   "said": "At last, you are standing on this old bridge.",
+   "today": "bridge@north",
+   "note": "built long ago; no material named"
+  },
+  "mume:3026623": {
+   "map_id": 9124,
+   "name": "Old Rope Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "creaking",
+    "swift river"
+   ],
+   "said": "Crossing the swift waters of the river below an old and creaking rope-bridge passes the wild river here.",
+   "today": "bridge:rope@north",
+   "note": "Old Rope Bridge"
+  },
+  "mume:1588398": {
+   "map_id": 11216,
+   "name": "A Small Bridge over the Nen Kalthar",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "",
+   "features": [
+    "built low, almost on the water"
+   ],
+   "said": "A rickety wooden bridge crosses the river here.",
+   "today": "bridge@north",
+   "note": "rickety, no rail, much rot"
+  },
+  "mume:14169340": {
+   "map_id": 11312,
+   "name": "Rope Bridge",
+   "kind": "tree_rope",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "rather narrow",
+   "features": [
+    "tree village",
+    "one creaking board"
+   ],
+   "said": "The bridge is well tied, with many thick and well made ropes wrapped around the different trees of the village.",
+   "today": "bridge:rope@north",
+   "note": "tied round the village's trees"
+  },
+  "mume:14937029": {
+   "map_id": 11313,
+   "name": "Entrance to a Tree Village",
+   "kind": "tree_rope",
+   "role": "junction",
+   "material": "planks",
+   "rails": "rail",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "platform",
+    "three rope bridges begin"
+   ],
+   "said": "There are a lot of wooden planks transformed into a platform in these huge crowded trees.",
+   "today": "bridge_cross:rope",
+   "note": "Entrance to a Tree Village"
+  },
+  "mume:286123": {
+   "map_id": 11316,
+   "name": "Rope Bridge",
+   "kind": "tree_rope",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "boards painted green and brown",
+    "rope rail round two trunks"
+   ],
+   "said": "The bridge has many boards tied together tightly, creating a very sturdy, and well made bridge.",
+   "today": "bridge:rope@east"
+  },
+  "mume:1678952": {
+   "map_id": 11319,
+   "name": "Large Tree",
+   "kind": "tree_rope",
+   "role": "junction",
+   "material": "planks",
+   "rails": "rail",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "platform"
+   ],
+   "said": "A small building is supported among the massive branches to the north, whilst to the south and east, rope bridges reach out toward the nearby trees.",
+   "today": "bridge_cross",
+   "note": "Large Tree"
+  },
+  "mume:2555288": {
+   "map_id": 11320,
+   "name": "Rope Bridge",
+   "kind": "tree_rope",
+   "role": "junction",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "an intersection among the trees"
+   ],
+   "said": "An intersection stands within the trees, made with tightly bound ropes and sturdy wood for the bridge.",
+   "today": "bridge_cross:rope",
+   "note": "an intersection of rope bridges"
+  },
+  "mume:12961218": {
+   "map_id": 11324,
+   "name": "Rope Bridge",
+   "kind": "tree_rope",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "curve",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "turns in mid air"
+   ],
+   "said": "The rope bridge makes a turn in mid air, creating an artwork of tied rope to keep it sturdy.",
+   "today": "bridge:rope@east",
+   "note": "the rope bridge makes a turn in mid air: an L for the later step"
+  },
+  "mume:410219": {
+   "map_id": 11325,
+   "name": "Rope Bridge",
+   "kind": "tree_rope",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "boards painted green and brown",
+    "rope rail round two trunks"
+   ],
+   "said": "The bridge has many boards tied together tightly, creating a very sturdy, and well made bridge.",
+   "today": "bridge:rope@east",
+   "note": "same words as 11316"
+  },
+  "mume:1395213": {
+   "map_id": 11526,
+   "name": "A Small Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "small",
+   "features": [
+    "over mud, not water",
+    "planks half sunk"
+   ],
+   "said": "You find yourself on a small bridge of rotten planks crossing a muddy street section.",
+   "today": "bridge@north",
+   "note": "rotten planks across a muddy street"
+  },
+  "mume:1529262": {
+   "map_id": 11530,
+   "name": "On the Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "sound",
+   "width": "large",
+   "features": [
+    "city",
+    "polluted river"
+   ],
+   "said": "You are walking on a large and strong stone bridge.",
+   "today": "bridge:stone@north",
+   "note": "Tharbad's stone bridge over the Greyflood"
+  },
+  "mume:15428556": {
+   "map_id": 11603,
+   "name": "The North-South Road",
+   "kind": "embankment",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "a road on a causeway above mud"
+   ],
+   "said": "This is an ancient stone road built atop a causeway which rises high above the low and muddy landscape on either side.",
+   "today": "none: the reading's bridge:stone dropped (FEAT.124, the user, 2026-10-27), drawn as the road on its ground",
+   "note": "a raised road, not a bridge: an embankment (the user, 2026-10-27); the ground built up under it is not drawn yet"
+  },
+  "mume:4321347": {
+   "map_id": 11691,
+   "name": "An Old and Decrepit Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "unstated",
+   "arch": "sag",
+   "condition": "rotten",
+   "width": "",
+   "features": [
+    "dark chasm",
+    "frayed ropes"
+   ],
+   "said": "This old bridge looks as if it had seen better days and doesn't look as if it could now support much weight.",
+   "today": "bridge:rope@east",
+   "note": "old frayed ropes across a chasm underground"
+  },
+  "mume:12417593": {
+   "map_id": 11924,
+   "name": "Bridge across the Mitheithel",
+   "kind": "plank",
+   "role": "span",
+   "material": "timber",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "giant timbers lashed with rope, planked over"
+   ],
+   "said": "A model of functionality, this simple bridge is constructed of several giant weathered timbers lashed together with thick rope and covered with sturdy planks.",
+   "today": "bridge@east"
+  },
+  "mume:190577": {
+   "map_id": 12132,
+   "name": "On the Great Causeway",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "parapet",
+   "arch": "flat",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "columns of black marble"
+   ],
+   "said": "The great elevated structure marches north and south, following the River Glanduin curve for curve.",
+   "today": "bridge:stone@north",
+   "model": "ks2_dwarven_causeway_span",
+   "model_origin": "the room's words (FEAT.120, 2026-11-15): the dwarven causeway's straight span on its black-marble columns, drawn as the deck's look (one owner per bridge, FIX.491)",
+   "note": "On the Great Causeway (FEAT.120)"
+  },
+  "mume:9889646": {
+   "map_id": 12133,
+   "name": "On the Great Causeway",
+   "kind": "viaduct",
+   "role": "junction",
+   "material": "stone",
+   "rails": "parapet",
+   "arch": "curve",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "curves from west to south"
+   ],
+   "said": "You are on a monumental structure of stone, a great causeway elevated upon columns of black marble and carrying an ancient highway over the floodplains of the Glanduin and Forglanduin.",
+   "today": "model:ks2_dwarven_causeway_corner (the fitted L)",
+   "model": "ks2_dwarven_causeway_corner",
+   "model_origin": "the room's words (FEAT.120, the user, 2026-11-15: the L looked unlike the straight pieces): the dwarven causeway's corner fitted to the cell, its arms along the cell's middle like the span's (tools/blender/fit_corner.py), drawn as the deck's look",
+   "note": "On the Great Causeway: its corner, the fitted ks2_dwarven_causeway_corner (FEAT.120)"
+  },
+  "mume:5192758": {
+   "map_id": 12138,
+   "name": "Ruined Bridge on the Causeway",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "broken",
+   "arch": "tilted",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "columns collapsed on the north side",
+    "slabs tilted",
+    "debris mound"
+   ],
+   "said": "The stone columns have largely collapsed on the north side of the pavement; although the great slabs upholding the pavement have not collapsed, they are tilted dangerously at crazy angles.",
+   "today": "bridge:viaduct_ruined (the stand-in)",
+   "model_swapped_out": "ks2_dwarven_causeway_span",
+   "swapped_out_why": "FIX.600 (verifier 2026-11-22: \"an intact flat slab\"): the whole span model said nothing of the words' ruin; drawn by the ruined viaduct stand-in (ObjectBridges.build_viaduct_ruined(): tilted slabs, the north columns broken to stumps, the flood's debris at the ends) until prop:dwarven-causeway-ruined-span is made",
+   "model_origin": "the room's words (FEAT.120, 2026-11-15): the dwarven causeway's straight span on its black-marble columns, drawn as the deck's look (one owner per bridge, FIX.491); drawn whole until prop:dwarven-causeway-ruined-span is made (docs/model-requests.md)",
+   "note": "Ruined Bridge on the Causeway: FEAT.120's dwarven-causeway-ruined-span"
+  },
+  "mume:6405039": {
+   "map_id": 12139,
+   "name": "The Great Causeway",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "parapet",
+   "arch": "flat",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "sixty feet above the mud flats",
+    "debris on the north side"
+   ],
+   "said": "Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone, defying time and the river's waters alike.",
+   "today": "bridge:stone@east",
+   "model": "ks2_dwarven_causeway_span",
+   "model_origin": "the room's words (FEAT.120, 2026-11-15): the dwarven causeway's straight span on its black-marble columns, drawn as the deck's look (one owner per bridge, FIX.491)",
+   "note": "The Great Causeway (FEAT.120)"
+  },
+  "mume:7698161": {
+   "map_id": 12151,
+   "name": "Bridge over the River Glanduin",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "old",
+   "width": "",
+   "features": [
+    "trapdoor in the middle"
+   ],
+   "said": "The bridge looks very old and sturdy.",
+   "today": "bridge@north",
+   "note": "Road of the Smiths: no material named; stone as its sibling 12156"
+  },
+  "mume:5651772": {
+   "map_id": 12156,
+   "name": "Bridge over a Small Stream",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "trapdoor in the middle"
+   ],
+   "said": "A sturdy stone bridge makes crossing the stream comfortable.",
+   "today": "bridge:stone@east",
+   "note": "Road of the Smiths"
+  },
+  "mume:6180989": {
+   "map_id": 12637,
+   "name": "The Crumbled Bridge",
+   "kind": "ruined_stone",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "unstated",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "near half solid, far half failing"
+   ],
+   "said": "This bridge is extremely old, and has been partially destroyed both by the rigours of time, and by the deleterious ways of the armies of Sauron.",
+   "today": "bridge:stone@east",
+   "note": "The Crumbled Bridge before Ost-in-Edhil"
+  },
+  "mume:13652084": {
+   "map_id": 12833,
+   "name": "On a Plank Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "none",
+   "arch": "low",
+   "condition": "worn",
+   "width": "narrow",
+   "features": [
+    "a few feet over a quick river",
+    "the old stone bridge's mass overhead"
+   ],
+   "said": "This bridge is neither solid, neither broad.",
+   "today": "bridge@east",
+   "note": "neither solid nor broad"
+  },
+  "mume:13168428": {
+   "map_id": 13239,
+   "name": "Narrow Remains of a Rampart",
+   "kind": "ruined_stone",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "narrow",
+   "features": [
+    "holes in the floor",
+    "vines through it"
+   ],
+   "said": "With the wall below destroyed, this narrow rampart is more of a badly decayed bridge than a sturdy passageway of this ancient city.",
+   "today": "bridge:stone@east",
+   "note": "Narrow Remains of a Rampart: a wall top become a decayed bridge"
+  },
+  "mume:1317406": {
+   "map_id": 13293,
+   "name": "A Skewed Stone Causeway",
+   "kind": "ruined_stone",
+   "role": "span",
+   "material": "granite",
+   "rails": "none",
+   "arch": "tilted",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "leans sideways",
+    "beams jutting out"
+   ],
+   "said": "Perhaps this was once a beautiful, low-arched granite causeway which spanned the northern edge of the harbour down below.",
+   "today": "bridge:stone@east",
+   "note": "A Skewed Stone Causeway, once low-arched"
+  },
+  "mume:3275877": {
+   "map_id": 13361,
+   "name": "Gilded Suspension Bridge",
+   "kind": "metal",
+   "role": "span",
+   "material": "silver-clad iron",
+   "rails": "unstated",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "hangs from woven chains",
+    "six silver chains round an iron rod"
+   ],
+   "said": "This delicate looking bridge is a work of art as well as function.",
+   "today": "bridge:silver@east",
+   "note": "Gilded Suspension Bridge"
+  },
+  "mume:2374939": {
+   "map_id": 13367,
+   "name": "Gilded Suspension Bridge",
+   "kind": "metal",
+   "role": "span",
+   "material": "silver-clad iron",
+   "rails": "unstated",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "flat wide slats",
+   "features": [
+    "chains clink like bells",
+    "mist"
+   ],
+   "said": "Beautiful silver chains shine above the mist as they support the swaying bridge of metal slats across the fast flowing water.",
+   "today": "bridge:silver@east",
+   "note": "Gilded Suspension Bridge"
+  },
+  "mume:16388816": {
+   "map_id": 13368,
+   "name": "Candescence Hall",
+   "kind": "metal",
+   "role": "platform",
+   "material": "silver-clad iron",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "the platform at the Gilded Suspension Bridge's west end"
+   ],
+   "said": "Water flows through a channel just east of this wide platform.",
+   "today": "bridge:rope@east",
+   "note": "Candescence Hall: the reading says rope; the bridge it leads to is the gilded one"
+  },
+  "mume:13634933": {
+   "map_id": 13669,
+   "name": "Mountain Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "ice",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "nearly three feet",
+   "features": [
+    "icy",
+    "thirty feet above sand and rocks"
+   ],
+   "said": "You are upon a narrow icy bridge, near the mountain's boundary with the plains, which extends across an enormous chasm.",
+   "today": "bridge@north",
+   "note": "narrow icy bridge over an enormous chasm; material not named"
+  },
+  "mume:7277950": {
+   "map_id": 13767,
+   "name": "Wooden Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "beams knitted with rope",
+    "hoof marks"
+   ],
+   "said": "A ramshackle wooden construction bridges the stream, allowing access to the village's eastern half.",
+   "today": "bridge@east",
+   "note": "a village's ramshackle wooden bridge"
+  },
+  "mume:7445160": {
+   "map_id": 13847,
+   "name": "Small Stone Bridge over the Brook",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "old",
+   "width": "small",
+   "features": [
+    "ruined farm round it"
+   ],
+   "said": "A stone bridge that once linked the two parcels of land still stands even now, long after the farm has fallen into disuse.",
+   "today": "bridge:stone@east"
+  },
+  "mume:12912629": {
+   "map_id": 14323,
+   "name": "Fragmented Road near Some Brush",
+   "kind": "embankment",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "part of the road fallen away"
+   ],
+   "said": "The road continues along on a built-up causeway, well above the wetlands to the south.",
+   "today": "none: the reading's bridge:stone dropped (FEAT.124, the user, 2026-10-27), drawn as the road on its ground",
+   "note": "a raised road, not a bridge: an embankment (the user, 2026-10-27); the ground built up under it is not drawn yet"
+  },
+  "mume:8358211": {
+   "map_id": 14330,
+   "name": "Crumbling Remains of a Road",
+   "kind": "embankment",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "eroding edges",
+    "upended flagstones"
+   ],
+   "said": "The platform that this road sits on is rapidly eroding along its edges, leaving it slippery and dangerous.",
+   "today": "none: the reading's bridge:stone dropped (FEAT.124, the user, 2026-10-27), drawn as the road on its ground",
+   "note": "a raised road, not a bridge: an embankment (the user, 2026-10-27); the ground built up under it is not drawn yet"
+  },
+  "mume:13784898": {
+   "map_id": 14893,
+   "name": "A Stone Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "low",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "dwarven",
+    "moss"
+   ],
+   "said": "The bridge is made of stone, and is well crafted.",
+   "today": "bridge:stone@east"
+  },
+  "mume:13219284": {
+   "map_id": 15265,
+   "name": "Bridge in the Pass",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "iced in winter",
+    "canyon neck"
+   ],
+   "said": "Wise travelers would only cross this bridge in the few months of summer, when it is not iced over and covered with snow.",
+   "today": "bridge@east",
+   "note": "Bridge in the Pass: its banks say a sturdy stone bridge, a heavy bridge"
+  },
+  "mume:15102334": {
+   "map_id": 15549,
+   "name": "An Old Stone Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "carved",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "carvings on the railings",
+    "yawning crevice"
+   ],
+   "said": "This old stone bridge stretches across a yawning crevice, from which the rumbling sound of fast flowing water can be heard.",
+   "today": "bridge:stone@north",
+   "note": "An Old Stone Bridge, smooth and finely chiselled"
+  },
+  "mume:8327296": {
+   "map_id": 17209,
+   "name": "Platform in a Tree",
+   "kind": "plank",
+   "role": "platform",
+   "material": "one board",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "one board",
+   "features": [
+    "tree platform without railing",
+    "leads down to a roof"
+   ],
+   "said": "A small wooden platform without any railing sits in the branches of an enormous tree, one branch successfully supporting the entire weight of the platform.",
+   "today": "bridge@east",
+   "note": "Platform in a Tree"
+  },
+  "mume:15351741": {
+   "map_id": 17898,
+   "name": "A Natural Bridge over a Fissure",
+   "kind": "natural_rock",
+   "role": "span",
+   "material": "rock",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "twenty feet",
+   "features": [
+    "grass and flowers on top"
+   ],
+   "said": "The bumpy worn trail continues onto a bizarre natural bridge over the fissure, a slice of rock twenty foot wide.",
+   "today": "bridge:natural@north",
+   "note": "A Natural Bridge over a Fissure"
+  },
+  "mume:16664385": {
+   "map_id": 20238,
+   "name": "A Dilapidated Stream Crossing",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "footbridge",
+   "features": [
+    "a shallow stream"
+   ],
+   "said": "A dilapidated wooden foot bridge spans a shallow place along the stream's course.",
+   "today": "bridge",
+   "note": "A Dilapidated Stream Crossing"
+  },
+  "mume:283324": {
+   "map_id": 21229,
+   "name": "A Fallen Tree Bridges the River",
+   "kind": "fallen_trunk",
+   "role": "span",
+   "material": "oak trunk",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "old",
+   "width": "two yards in girth",
+   "features": [
+    "rotting",
+    "three yards over the Limlight"
+   ],
+   "said": "An ancient oak tree, well over two yards in girth lies here, spanning the two banks of the River Limlight, whilst the river itself flows furiously some three yards below.",
+   "today": "bridge:log@north",
+   "note": "A Fallen Tree Bridges the River"
+  },
+  "mume:1592969": {
+   "map_id": 21517,
+   "name": "Bridge over a Stream",
+   "kind": "plank",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "unstated",
+   "condition": "sound",
+   "width": "small",
+   "features": [
+    "Lothlorien"
+   ],
+   "said": "This small bridge offers a vantage point over the area.",
+   "today": "bridge@east",
+   "note": "no material in its words; the Golden Wood about it"
+  },
+  "mume:8963237": {
+   "map_id": 21792,
+   "name": "On a Small Stone Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "low",
+   "condition": "old",
+   "width": "barely two feet",
+   "features": [
+    "moss and lichen",
+    "one curve of fitted stone"
+   ],
+   "said": "This bridge is but a narrow arc of weather-beaten stones spanning a lively brook, which splashes and gurgles over speckled grey stones.",
+   "today": "bridge:stone@north",
+   "note": "On a Small Stone Bridge"
+  },
+  "mume:14957705": {
+   "map_id": 21924,
+   "name": "On a Rope Bridge",
+   "kind": "tree_rope",
+   "role": "span",
+   "material": "rope",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "two ropes side by side",
+   "features": [
+    "grey cloth bands",
+    "flet to flet"
+   ],
+   "said": "Two grey ropes form this slender bridge that leads through the tree branches, from one flet to another.",
+   "today": "bridge:rope@north",
+   "note": "On a Rope Bridge, Lothlorien"
+  },
+  "mume:9580728": {
+   "map_id": 21954,
+   "name": "Arched Bridge",
+   "kind": "elven_ornate",
+   "role": "span",
+   "material": "stone",
+   "rails": "carved",
+   "arch": "high",
+   "condition": "sound",
+   "width": "broad enough for several elves",
+   "features": [
+    "silver and gold inlay",
+    "gems",
+    "no pillars",
+    "over the fosse"
+   ],
+   "said": "This beautifully crafted bridge stretches across the deep, shadowed fosse in a graceful arch.",
+   "today": "bridge",
+   "note": "Arched Bridge at the gates of Caras Galadhon"
+  },
+  "mume:5066816": {
+   "map_id": 21966,
+   "name": "A Graceful Bridge",
+   "kind": "elven_ornate",
+   "role": "span",
+   "material": "white stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "silver strands inlaid",
+    "reflects starlight"
+   ],
+   "said": "A narrow, gracefully arched bridge leads across the sparkling fountain stream connecting the garden of Galadriel with the valley that is home to the Mirror.",
+   "today": "bridge:marble@east",
+   "note": "A Graceful Bridge"
+  },
+  "mume:854190": {
+   "map_id": 22031,
+   "name": "A Flet",
+   "kind": "tree_rope",
+   "role": "junction",
+   "material": "planks",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a large flet",
+    "rope bridges in all directions but north"
+   ],
+   "said": "Besides this furniture, one can see a small wooden chest standing near the edge of the platform and a bookshelf that stands close to the trunk of the tree.",
+   "today": "bridge_cross:rope",
+   "note": "A Flet, Lothlorien"
+  },
+  "mume:7824588": {
+   "map_id": 34275,
+   "name": "Durin's Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "high",
+   "condition": "sound",
+   "width": "extremely slender",
+   "features": [
+    "single spring of fifty feet",
+    "abyss"
+   ],
+   "said": "This extremely slender bridge was constructed by the dwarves as a last defence should the Eastern Gate and First Hall of Moria be taken.",
+   "today": "bridge:stone@east",
+   "model": "opening_durins_bridge",
+   "model_origin": "the room's words (FEAT.67 openings render, 2026-11-05, stood by a hand line; drawn as the deck's look since FIX.491, decided by Fable, 2026-11-14)",
+   "note": "Durin's Bridge"
+  },
+  "mume:7983605": {
+   "map_id": 34314,
+   "name": "Durin's Chimney",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "",
+   "features": [
+    "orc span",
+    "the old stone bridge's remains at the east edge"
+   ],
+   "said": "One of the largest bridges in Moria crossed Durin's Chimney here, but it fell into ruin long ago and now only a small portion of it can be seen on the eastern edge of the chimney.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:11013865": {
+   "map_id": 34315,
+   "name": "Durin's Chimney",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "narrow",
+   "features": [
+    "spindly, not of dwarven make"
+   ],
+   "said": "This spindly bridge - obviously not of Dwarven make - spans the wide shaft of Durin's Chimney.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:8955762": {
+   "map_id": 34325,
+   "name": "Durin's Way",
+   "kind": "viaduct",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "wide avenue",
+   "features": [
+    "a series of massive stone bridges"
+   ],
+   "said": "Huge, echoing chasms and towering walls of rock extend north and south while a wide avenue swings out across the chasms on a series of massive stone bridges.",
+   "today": "bridge:stone@north",
+   "note": "Durin's Way meets Roin's Scar"
+  },
+  "mume:15078090": {
+   "map_id": 34389,
+   "name": "Roin's Scar",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "wide",
+   "features": [
+    "a series of arches, pillar to pillar",
+    "stalagmites under the arches"
+   ],
+   "said": "A wide roadway traverses the caverns north-south, running along on a series of arches, hopping from pillar to pillar.",
+   "today": "bridge:stone@north",
+   "note": "Roin's Scar"
+  },
+  "mume:12293280": {
+   "map_id": 37217,
+   "name": "Durin's Chimney",
+   "kind": "ruined_stone",
+   "role": "stub",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "slender",
+   "features": [
+    "shattered ruins of the spans to the central column"
+   ],
+   "said": "Where once slender bridges of stone reached out across the abyss to a mighty granite coloumn, at the centre of the chasm, now only shattered ruins remain.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:7403562": {
+   "map_id": 37417,
+   "name": "The Mines of Khulakal",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "walkways criss-cross a vast cavern"
+   ],
+   "said": "Networks of stone walkways criss-cross this vast cavern, which rears high above you, and reaches into the darkness below.",
+   "today": "bridge_cross:stone",
+   "note": "The Mines of Khulakal"
+  },
+  "mume:8698296": {
+   "map_id": 37440,
+   "name": "Khoin's Traverse",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "broad",
+   "features": [
+    "deep darkness"
+   ],
+   "said": "Above, and to either side, a deep darkness seems to smother all it touches, and even the stone traverse appears to be enveloped in the gloom, making it difficult to tread with any confidence.",
+   "today": "bridge:stone@east",
+   "note": "Khoin's Traverse"
+  },
+  "mume:12206319": {
+   "map_id": 37441,
+   "name": "Khoin's Traverse",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "broad",
+   "features": [
+    "bottomless chasm"
+   ],
+   "said": "A seemingly bottomless chasm looms to the north and south of this broad stone bridge.",
+   "today": "bridge:stone@east",
+   "note": "Khoin's Traverse"
+  },
+  "mume:11182597": {
+   "map_id": 37442,
+   "name": "Khoin's Traverse",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "broad",
+   "features": [],
+   "said": "A broad stone bridge crosses a vast, seemingly bottomless chasm.",
+   "today": "bridge:stone@east",
+   "note": "Khoin's Traverse"
+  },
+  "mume:2863991": {
+   "map_id": 37446,
+   "name": "Mahal's Wells",
+   "kind": "ruined_stone",
+   "role": "stub",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "broad",
+   "features": [
+    "the path ends to the west",
+    "catwalks onward"
+   ],
+   "said": "A series of massive, arched, stone bridges once supported wide roadways, which spanned this lofty cavern.",
+   "today": "bridge:stone@east",
+   "note": "Mahal's Wells"
+  },
+  "mume:5670298": {
+   "map_id": 37452,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "the central tower"
+   ],
+   "said": "A great winding stairway once encircled the tower, and a multitude of catwalks and bridges would allow one access to any of the various levels of Khazad-dum.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney: 'the bridge here still stands'; dwarven, so stone"
+  },
+  "mume:4251580": {
+   "map_id": 37453,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "great",
+   "features": [
+    "Mahal's Way"
+   ],
+   "said": "Mahal's Way leaves the Dwarven city to the east and arches in a great stone bridge across Durin's Chimney on its way to the mines and the western area of Moria.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:9886591": {
+   "map_id": 37520,
+   "name": "Durin's Chimney",
+   "kind": "plank",
+   "role": "span",
+   "material": "old planks",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "",
+   "features": [
+    "the stone bridge's remains beside"
+   ],
+   "said": "The slender column in the centre of Durin's Chimney is connected to the east side of the chasm by a makeshift bridge of old wooden planks.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:6868746": {
+   "map_id": 37521,
+   "name": "Durin's Chimney",
+   "kind": "plank",
+   "role": "span",
+   "material": "planks",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "makeshift",
+   "width": "scarcely two men abreast",
+   "features": [
+    "the stone bridge's stub",
+    "to the central pillar"
+   ],
+   "said": "The truncated remains of a mighty stone bridge precariously cling to the western edge of this chasm.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:152277": {
+   "map_id": 37565,
+   "name": "Mahal's Wells",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "causeways between red-brown pools",
+    "icy mist"
+   ],
+   "said": "Narrow stone causeways criss-cross this vast, echoing cavern, offering numerous pathways between the stagnant red-brown pools.",
+   "today": "bridge_cross:stone",
+   "note": "Mahal's Wells"
+  },
+  "mume:7305067": {
+   "map_id": 37568,
+   "name": "Mahal's Wells",
+   "kind": "cavern_walkway",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "narrow",
+   "features": [
+    "crumbling and broken in places"
+   ],
+   "said": "At this end of Mahal's Wells, the sound of flowing water can clearly be heard, and the narrow stone causeways, which span the chamber are crumbling and broken in places.",
+   "today": "bridge:stone@north",
+   "note": "Mahal's Wells"
+  },
+  "mume:8649321": {
+   "map_id": 37770,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "wide",
+   "features": [
+    "the central column at its midpoint",
+    "a piece of the stair"
+   ],
+   "said": "The wide road leaps in a majestic arch over the chasm of Durin's Chimney.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:4419893": {
+   "map_id": 37771,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "wide",
+   "features": [
+    "split by the central column"
+   ],
+   "said": "A wide stone bridge crosses this chasm in a majestic arch.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:8281575": {
+   "map_id": 37835,
+   "name": "Durin's Chimney",
+   "kind": "ruined_stone",
+   "role": "stub",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "",
+   "features": [
+    "leads only to oblivion"
+   ],
+   "said": "You are on the stub of a broken bridge that once carried the east-west road across a great abyss which stretches endlessly above and below you.",
+   "today": "bridge@east",
+   "note": "Durin's Chimney: the stub of a broken bridge"
+  },
+  "mume:7810462": {
+   "map_id": 37894,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "the collapsed lattice round it"
+   ],
+   "said": "One of the most amazing architectural feats in Khazad-dum (and therefore in Arda) suddenly reveals itself to all travelers who, having walked for a long time on Hwain's Way, finally reach the Chimney of Durin.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney on Hwain's Way"
+  },
+  "mume:4206837": {
+   "map_id": 37896,
+   "name": "Durin's Chimney",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "the only working bridge near"
+   ],
+   "said": "With an enormous effort, the Dwarven artisans once shaped the granite walls of this place, building bridges to connect the tunnel endings on the two sides.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney on Hwain's Way"
+  },
+  "mume:14295948": {
+   "map_id": 37960,
+   "name": "Durin's Chimney",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "parapet",
+   "arch": "climb",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "parapet only round the outcrop at its end",
+    "climbs east"
+   ],
+   "said": "You have reached the western and lower end of a narrow stone bridge crossing the Chimney.",
+   "today": "bridge:stone@east",
+   "note": "Durin's Chimney"
+  },
+  "mume:2881133": {
+   "map_id": 38167,
+   "name": "Stone Bridge Spanning the Red Eye",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone slab",
+   "rails": "sideguards",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "mud sideguards",
+    "covered grille at the centre",
+    "molten rock below"
+   ],
+   "said": "This narrow stone bridge is the greatest successful architectural feat ever attempted by the orcs of Moria.",
+   "today": "bridge:stone@east",
+   "note": "Stone Bridge Spanning the Red Eye, orc work"
+  },
+  "mume:423907": {
+   "map_id": 96230,
+   "name": "A Slender Bridge over the Stream",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "grey stone",
+   "rails": "none",
+   "arch": "high",
+   "condition": "sound",
+   "width": "two carts may meet",
+   "features": [
+    "mossy foundations"
+   ],
+   "said": "This massive bridge made of grey stone blocks gracefully arches over the swift river in order to provide a safe crossing for travellers in these lands.",
+   "today": "bridge:stone@east",
+   "note": "A Slender Bridge over the Stream: massive, no parapets"
+  },
+  "mume:9975616": {
+   "map_id": 96263,
+   "name": "A Slender Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "rail",
+   "arch": "high",
+   "condition": "sound",
+   "width": "slender",
+   "features": [
+    "on supporting columns"
+   ],
+   "said": "This slender bridge was obviously built by skilled craftsmen, since it has withstood the forces of water and weather for many years.",
+   "today": "bridge@east",
+   "note": "A Slender Bridge: planks on columns; the trail beside calls it a slender stone bridge"
+  },
+  "mume:11733306": {
+   "map_id": 96669,
+   "name": "Hall of Flame",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "arching bridges over magma",
+    "platforms"
+   ],
+   "said": "Again your life is supported by a mere platform.",
+   "today": "bridge_cross",
+   "note": "Hall of Flame"
+  },
+  "mume:14514527": {
+   "map_id": 96671,
+   "name": "Hall of Flame",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "arching bridges over magma"
+   ],
+   "said": "The platform you stand on is larger than the one to the south-east, yet you hardly feel safe.",
+   "today": "bridge_cross",
+   "note": "Hall of Flame"
+  },
+  "mume:10664016": {
+   "map_id": 96685,
+   "name": "Great Hall",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "curve",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "strange bridges arch and curve"
+   ],
+   "said": "In the centre of this vast hall a small, yet almost valiant platform stands, thrusting any who stand on it above the lethal fire at its base.",
+   "today": "bridge_cross",
+   "note": "Great Hall over lava"
+  },
+  "mume:5931738": {
+   "map_id": 102783,
+   "name": "Black Stream Crossing",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "rotten",
+   "width": "",
+   "features": [
+    "tall black beams",
+    "scaffolding bends",
+    "foul water"
+   ],
+   "said": "Half-rotten rickety planks hammered haphazardly together are standing on the tall black beams, rising high over the foetid water.",
+   "today": "bridge@east",
+   "note": "Black Stream Crossing: rotten planks on a high trestle"
+  },
+  "mume:9703976": {
+   "map_id": 104258,
+   "name": "Roin's Scar",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "broken",
+   "arch": "curve",
+   "condition": "sound",
+   "width": "broad",
+   "features": [
+    "a railing that breaks"
+   ],
+   "said": "In this part of the system of ledges and bridges there is railing to hold on to, making you feel a lot safer than when navigating the walkways without any kind of safety at all.",
+   "today": "bridge:stone",
+   "note": "Roin's Scar: turns west to south"
+  },
+  "mume:6607205": {
+   "map_id": 104261,
+   "name": "Roin's Scar",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "pillars like teeth"
+   ],
+   "said": "Looking back the way you came you see the many bridges and walkways you have traversed behind you.",
+   "today": "bridge:stone@north",
+   "note": "Roin's Scar"
+  },
+  "mume:4644657": {
+   "map_id": 104262,
+   "name": "Roin's Scar",
+   "kind": "viaduct",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "curve",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "angles sharply from south to west"
+   ],
+   "said": "Standing on the seemingly solid walkway you are acutely aware of the monstrous depths below you.",
+   "today": "bridge",
+   "note": "Roin's Scar: an L for the later step"
+  },
+  "mume:836885": {
+   "map_id": 104816,
+   "name": "Rope Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "three ropes",
+   "features": [
+    "no planks",
+    "the thickest rope lowest"
+   ],
+   "said": "The bridge, which is constructed out of three ropes, spans the crevice from west to east allowing a somewhat safe route from one side of the crevice to the other side.",
+   "today": "bridge:rope@east",
+   "note": "Rope Bridge over a crevice"
+  },
+  "mume:1211593": {
+   "map_id": 105228,
+   "name": "A High, White Bridge",
+   "kind": "elven_ornate",
+   "role": "span",
+   "material": "white stone",
+   "rails": "carved",
+   "arch": "high",
+   "condition": "sound",
+   "width": "very narrow",
+   "features": [
+    "carved banisters",
+    "flowerboxes of herbs"
+   ],
+   "said": "This high bridge is very narrow and seems fragile although neither your feet nor the winds seem to be able to shake it in the slightest way.",
+   "today": "bridge:marble@east",
+   "note": "A High, White Bridge"
+  },
+  "mume:243347": {
+   "map_id": 105229,
+   "name": "The Curving Bridge",
+   "kind": "elven_ornate",
+   "role": "span",
+   "material": "white stone",
+   "rails": "hedges",
+   "arch": "curve",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "hedges for banisters",
+    "curves left and right",
+    "descends north"
+   ],
+   "said": "The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.",
+   "today": "bridge:marble@east",
+   "note": "The Curving Bridge"
+  },
+  "mume:8765881": {
+   "map_id": 106515,
+   "name": "Precarious Passage",
+   "kind": "web",
+   "role": "span",
+   "material": "oak boughs",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "bundled boughs held by cobwebs",
+    "between two trunks"
+   ],
+   "said": "This platform is a gangway between two huge tree-trunks, and the air here seems fresh compared to the stinking holes east and south of here.",
+   "today": "bridge@east",
+   "note": "Precarious Passage"
+  },
+  "mume:4239968": {
+   "map_id": 107120,
+   "name": "Platform above a Wide Chasm",
+   "kind": "web",
+   "role": "platform",
+   "material": "spider web",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a canopy platform"
+   ],
+   "said": "High above the ground and an unknown distance below the tree tops, this small platform is located in the ever-dark canopy of Mirkwood.",
+   "today": "bridge:rope@north",
+   "note": "the platform at the web bridge's north end"
+  },
+  "mume:8271073": {
+   "map_id": 108045,
+   "name": "An Arching Web Bridge",
+   "kind": "web",
+   "role": "span",
+   "material": "spider web",
+   "rails": "none",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "two yards",
+   "features": [
+    "between two oaks",
+    "swinging"
+   ],
+   "said": "Threads of sticky, thick spider web have been spun from the upper canopy of the forest to form a swinging bridge two yards wide which spans across the open air, stretching between the branches of two huge oaks.",
+   "today": "bridge:rope@north",
+   "note": "An Arching Web Bridge, Mirkwood"
+  },
+  "mume:4822718": {
+   "map_id": 108046,
+   "name": "Platform above a Wide Chasm",
+   "kind": "web",
+   "role": "platform",
+   "material": "spider web",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a canopy platform"
+   ],
+   "said": "A small platform opens up upon the branches, centred around a web-covered, black tree trunk.",
+   "today": "bridge:rope@north",
+   "note": "the platform at the web bridge's south end"
+  },
+  "mume:11935458": {
+   "map_id": 110559,
+   "name": "Narrow Stone Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "light-grey stone",
+   "rails": "low_walls",
+   "arch": "low",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "white low walls",
+    "cliff to cliff"
+   ],
+   "said": "This bridge is wrought from finely-cut stone, its parts fitted with remarkable exactness.",
+   "today": "bridge:stone@east",
+   "note": "Narrow Stone Bridge"
+  },
+  "mume:15871453": {
+   "map_id": 111186,
+   "name": "On a Graceful Bridge",
+   "kind": "covered",
+   "role": "span",
+   "material": "marble",
+   "rails": "carved",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "arched roof of white tile",
+    "white marble railings",
+    "wild plants"
+   ],
+   "said": "This bridge links two parts of a collapsed cliff on the north side of the river Bruinen.",
+   "today": "bridge:covered_marble@east",
+   "note": "On a Graceful Bridge, Rivendell"
+  },
+  "mume:9188096": {
+   "map_id": 112509,
+   "name": "Rope Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "planks",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "about ten yards long",
+   "features": [
+    "ropes on rods in the ledges"
+   ],
+   "said": "A bridge of strong planks supported by sturdy ropes spans a deep ravine.",
+   "today": "bridge:rope@north",
+   "note": "Rope Bridge"
+  },
+  "mume:3415762": {
+   "map_id": 112622,
+   "name": "Landing on the Western Wall of a Column Hall",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "footbridges between pillar islands",
+    "a five-yard landing"
+   ],
+   "said": "These islands are connected by narrow footbridges.",
+   "today": "bridge_cross:stone",
+   "note": "Column Hall, west landing"
+  },
+  "mume:8690826": {
+   "map_id": 113368,
+   "name": "Landing on the Eastern Wall of a Column Hall",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "narrow",
+   "features": [
+    "footbridges between pillar islands"
+   ],
+   "said": "All that remains of the floor are scattered stand-alone platforms supported by columns and joined by narrow footbridges.",
+   "today": "bridge_cross",
+   "note": "Column Hall, east landing"
+  },
+  "mume:4105877": {
+   "map_id": 113413,
+   "name": "Decaying Bridge over a Gully",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "undersized",
+   "features": [
+    "over a gully"
+   ],
+   "said": "The road narrows considerably as it passes over an undersized bridge.",
+   "today": "bridge@east",
+   "note": "Decaying Bridge over a Gully"
+  },
+  "mume:7830436": {
+   "map_id": 113480,
+   "name": "Thick Branch with a Rope Bridge",
+   "kind": "tree_rope",
+   "role": "platform",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "an oak branch, the bridge's anchor"
+   ],
+   "said": "The branch extends far out from the tree, and at one point it is connected to a rope bridge that leads to the south.",
+   "today": "bridge:rope@north",
+   "note": "the branch room at the bridge's other end; the reading put the rope deck here"
+  },
+  "mume:16255568": {
+   "map_id": 113484,
+   "name": "A Thick Branch with a Rope Bridge",
+   "kind": "tree_rope",
+   "role": "platform",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a beech branch, the bridge's anchor"
+   ],
+   "said": "The branch ends by going upwards, its tips being used as an anchor for a rope bridge that leads to another tree to the north.",
+   "today": "bridge:rope@north",
+   "note": "the branch room at the bridge's end; the reading put the rope deck here"
+  },
+  "mume:12200755": {
+   "map_id": 113774,
+   "name": "Narrow, Wooden Rope-bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "planks",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "rotten",
+   "width": "narrow, one at a time",
+   "features": [
+    "poorly made"
+   ],
+   "said": "A narrow, weather-beaten rope bridge has been constructed over a shallow but steep chasm.",
+   "today": "bridge:rope@east",
+   "note": "Narrow, Wooden Rope-bridge"
+  },
+  "mume:8047140": {
+   "map_id": 115356,
+   "name": "Natural Bridge",
+   "kind": "natural_rock",
+   "role": "span",
+   "material": "rock",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "wide",
+   "features": [
+    "rough, jagged outcrops",
+    "stench from the canyon"
+   ],
+   "said": "A wide span of stone serves as a bridge across a canyon from which a fearsome stench rises like a invisible, malicious cloud intent on the ruination of any nose it encounters.",
+   "today": "bridge:stone@east",
+   "note": "Natural Bridge"
+  },
+  "mume:5892487": {
+   "map_id": 115363,
+   "name": "Stone Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "ancient rock",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "small",
+   "features": [
+    "a door at its east end",
+    "moat-like canyon"
+   ],
+   "said": "This small bridge is built of the same ancient rock as the outer gate fixtures.",
+   "today": "bridge:stone@east",
+   "note": "Stone Bridge"
+  },
+  "mume:14697314": {
+   "map_id": 116112,
+   "name": "Flimsy Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "pine boards",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "small",
+   "features": [
+    "wobbles"
+   ],
+   "said": "At first glance, this small bridge appears quite sturdy, but its pine boards creak and wobble as soon as anyone sets foot upon them, threatening to tip the unwary into the small stream, which flows lazily from east to we",
+   "today": "bridge@north",
+   "note": "Flimsy Bridge"
+  },
+  "mume:15153584": {
+   "map_id": 116166,
+   "name": "On the Mighty Tree Bridge",
+   "kind": "fallen_trunk",
+   "role": "span",
+   "material": "trunk",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "enormous",
+   "features": [
+    "slippery",
+    "the washed-out rock crossing below"
+   ],
+   "said": "This enormous felled tree now spans the Nen Kalthar where the old rock crossing that linked the path from the forest to the Road to Tharbad used to be.",
+   "today": "bridge:log@east",
+   "note": "On the Mighty Tree Bridge"
+  },
+  "mume:1118513": {
+   "map_id": 116180,
+   "name": "On a Small Stone Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "blue-grey stone",
+   "rails": "parapet",
+   "arch": "high",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "wide low parapet to sit on"
+   ],
+   "said": "This bridge is located at a spot were the Nen Kalthar is rather narrow.",
+   "today": "bridge:stone@north",
+   "note": "On a Small Stone Bridge"
+  },
+  "mume:12233210": {
+   "map_id": 116798,
+   "name": "Old Stone Bridge",
+   "kind": "stone_arch",
+   "role": "span",
+   "material": "stone",
+   "rails": "unstated",
+   "arch": "high",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "visible reinforcement"
+   ],
+   "said": "This old and worn stone bridge spans a narrow yet deep ravine.",
+   "today": "bridge:stone@north",
+   "note": "Old Stone Bridge"
+  },
+  "mume:5470287": {
+   "map_id": 116820,
+   "name": "On a Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "wide enough for wagons",
+   "features": [
+    "stone foundations either side"
+   ],
+   "said": "A wooden bridge spans the dip, and is wide enough to cross with wagons.",
+   "today": "bridge@north",
+   "note": "On a Bridge"
+  },
+  "mume:376036": {
+   "map_id": 116915,
+   "name": "Wooden Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "small",
+   "features": [],
+   "said": "The stony path gives way to a wooden bridge here.",
+   "today": "bridge",
+   "note": "Wooden Bridge before Minas Brethil"
+  },
+  "mume:2435294": {
+   "map_id": 116924,
+   "name": "On a Creaking Bridge",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "sag",
+   "condition": "rotten",
+   "width": "small",
+   "features": [
+    "swings over a ravine"
+   ],
+   "said": "This small, wooden bridge seems very old.",
+   "today": "bridge@east",
+   "note": "On a Creaking Bridge"
+  },
+  "mume:14628007": {
+   "map_id": 116934,
+   "name": "Decaying Drawbridge",
+   "kind": "drawbridge",
+   "role": "span",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "mighty",
+   "features": [
+    "rotten, broken beams",
+    "ravine"
+   ],
+   "said": "These are the remains of what must have once been a mighty drawbridge, spanning the ravine below where the fast river flows.",
+   "today": "drawbridge:rotten@north",
+   "note": "Decaying Drawbridge"
+  },
+  "mume:1020370": {
+   "map_id": 117014,
+   "name": "Covered Bridge over a Confluence",
+   "kind": "covered",
+   "role": "span",
+   "material": "wood",
+   "rails": "rail",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a cover added as an afterthought"
+   ],
+   "said": "A sturdy wooden bridge has been erected here, spanning the waters that rush swiftly by beneath.",
+   "today": "bridge:covered@north",
+   "note": "Covered Bridge over a Confluence"
+  },
+  "mume:442926": {
+   "map_id": 117068,
+   "name": "Small Bridge over a Dike",
+   "kind": "plank",
+   "role": "span",
+   "material": "unstated",
+   "rails": "unstated",
+   "arch": "hump",
+   "condition": "sound",
+   "width": "small",
+   "features": [
+    "a humpback over the dike",
+    "hedge cut for the road"
+   ],
+   "said": "The road's gentle eastward and southward curves become a humpback bridge that spans the dike.",
+   "today": "bridge@north",
+   "note": "Small Bridge over a Dike: no material named"
+  },
+  "mume:15521683": {
+   "map_id": 118069,
+   "name": "High in a Tree",
+   "kind": "tree_rope",
+   "role": "platform",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a tree crown"
+   ],
+   "said": "A sturdy rope bridge stretches across to another tree in the distance to the west.",
+   "today": "bridge:rope@east",
+   "note": "High in a Tree: the anchor of a rope bridge west"
+  },
+  "mume:14414370": {
+   "map_id": 118677,
+   "name": "Bridge over a Pool of Darkness",
+   "kind": "plank",
+   "role": "span",
+   "material": "wood",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "rotten",
+   "width": "",
+   "features": [
+    "floorboards missing",
+    "turns from east to south"
+   ],
+   "said": "A wooden platform spans from the east to the south, offering footing over a gaping chasm that opens down below.",
+   "today": "bridge",
+   "note": "Bridge over a Pool of Darkness: an L for the later step"
+  },
+  "mume:2102037": {
+   "map_id": 118715,
+   "name": "Gaping Chasm",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "unstated",
+   "arch": "sag",
+   "condition": "makeshift",
+   "width": "",
+   "features": [
+    "a pit in a cave floor"
+   ],
+   "said": "Stretching several yards in length, it would be impossible to cross if it wasn't for the crude, rope bridge stretched across it.",
+   "today": "bridge:rope",
+   "note": "Gaping Chasm: a crude rope bridge"
+  },
+  "mume:1275396": {
+   "map_id": 118738,
+   "name": "Weathered Narrow Bridge",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "ruined",
+   "width": "narrow",
+   "features": [
+    "wind-sanded"
+   ],
+   "said": "The bridge spans a deep, rocky ravine.",
+   "today": "bridge:stone@north",
+   "note": "Weathered Narrow Bridge"
+  },
+  "mume:1445277": {
+   "map_id": 118835,
+   "name": "Covered Bridge over Loseithel",
+   "kind": "covered",
+   "role": "span",
+   "material": "logs",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "hides strung on poles",
+    "clay in the cracks"
+   ],
+   "said": "The bridge underfoot is composed of logs and bundles of branches lashed together.",
+   "today": "bridge:covered_log@north",
+   "note": "Covered Bridge over Loseithel"
+  },
+  "mume:5225498": {
+   "map_id": 118836,
+   "name": "Covered Bridge over Loseithel",
+   "kind": "covered",
+   "role": "span",
+   "material": "planks",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "pelt canopy on stakes"
+   ],
+   "said": "Planks of wood and all manner of other types of foliage have been tightly bound together to create this bridge.",
+   "today": "bridge:covered_hide@north",
+   "note": "Covered Bridge over Loseithel"
+  },
+  "mume:6959880": {
+   "map_id": 119246,
+   "name": "Rope Bridge",
+   "kind": "rope_suspension",
+   "role": "span",
+   "material": "rope",
+   "rails": "rope",
+   "arch": "sag",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "icy ropes",
+    "a vast fall"
+   ],
+   "said": "A rope bridge spans the distance across a gap between two mountain ridges.",
+   "today": "bridge:rope@east",
+   "note": "Rope Bridge between two ridges"
+  },
+  "mume:502968": {
+   "map_id": 119249,
+   "name": "Natural Bridge to Nowhere",
+   "kind": "natural_rock",
+   "role": "spur",
+   "material": "rock",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "juts into nothing",
+    "one way out"
+   ],
+   "said": "A huge rock juts out of the side of the mountain extending into nothingness. The ground is a dizzying distance below and the view offered by this proud perch is unmatched. The wind howls and moans around the rock almost ",
+   "today": "bridge:stone@north",
+   "note": "Natural Bridge to Nowhere: a rock spur, not a crossing"
+  },
+  "fp:aa8d1e5c4e0e": {
+   "map_id": 120132,
+   "name": "Wet Cavern",
+   "kind": "cavern_walkway",
+   "role": "junction",
+   "material": "unstated",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "slippery gangways between pools"
+   ],
+   "said": "A large dome-shaped cavern wrapped in shadows extends its arching ceiling over a series of undisturbed pools in the floor.",
+   "today": "bridge_cross",
+   "note": "Wet Cavern"
+  },
+  "mume:10629435": {
+   "map_id": 120627,
+   "name": "Old Thickets",
+   "kind": "stone_bare",
+   "role": "span",
+   "material": "rough-hewn stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "old",
+   "width": "narrow",
+   "features": [
+    "thicket all round",
+    "a gushing stream"
+   ],
+   "said": "Even the bravest of souls might find themselves lost within the maze of brush, their progress slowed to a crawl by the tangled web before them.",
+   "today": "bridge:stone@east",
+   "note": "Old Thickets"
+  },
+  "mume:8127113": {
+   "map_id": 122083,
+   "name": "Dark Tunnel",
+   "kind": "plank",
+   "role": "junction",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "sound",
+   "width": "",
+   "features": [
+    "a walkway between tunnels"
+   ],
+   "said": "A wooden walkway connects the northern and southern tunnels, with another side passage branching off to the east.",
+   "today": "bridge@north",
+   "note": "Dark Tunnel"
+  }
+ },
+ "not_decks": {
+  "mume:625012": {
+   "map_id": 764,
+   "name": "Under a Bridge",
+   "why": "under"
+  },
+  "mume:9742521": {
+   "map_id": 765,
+   "name": "Beneath the Wooden Bridge",
+   "why": "under"
+  },
+  "mume:12130399": {
+   "map_id": 1384,
+   "name": "Beneath a Large Bridge",
+   "why": "under"
+  },
+  "mume:1309797": {
+   "map_id": 2466,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:15697393": {
+   "map_id": 2687,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:7932217": {
+   "map_id": 2688,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:12036856": {
+   "map_id": 2691,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:351420": {
+   "map_id": 2692,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:3358003": {
+   "map_id": 2738,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:1484322": {
+   "map_id": 2739,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:630121": {
+   "map_id": 2762,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:7952691": {
+   "map_id": 2763,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:12225131": {
+   "map_id": 2764,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:6781078": {
+   "map_id": 2765,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:4884646": {
+   "map_id": 2766,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:11544044": {
+   "map_id": 2767,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:210578": {
+   "map_id": 2768,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:10773215": {
+   "map_id": 2769,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:8310944": {
+   "map_id": 2770,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:13444033": {
+   "map_id": 2773,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:15192847": {
+   "map_id": 2775,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:15815523": {
+   "map_id": 2776,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:1961025": {
+   "map_id": 2865,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:3735838": {
+   "map_id": 3183,
+   "name": "Under the Brandywine Bridge",
+   "why": "under"
+  },
+  "mume:15745703": {
+   "map_id": 3472,
+   "name": "Near a Rickety Old Bridge",
+   "why": "beside"
+  },
+  "mume:2584324": {
+   "map_id": 3475,
+   "name": "A Path to an Old Rope Bridge",
+   "why": "beside"
+  },
+  "mume:8273143": {
+   "map_id": 3988,
+   "name": "Below the Drawbridge",
+   "why": "under"
+  },
+  "mume:3695849": {
+   "map_id": 5375,
+   "name": "Under the Nen-i-Sul Bridge",
+   "why": "under"
+  },
+  "mume:4209506": {
+   "map_id": 5771,
+   "name": "The Inn at the Last Bridge",
+   "why": "beside"
+  },
+  "mume:8781563": {
+   "map_id": 5774,
+   "name": "Under the Last Bridge",
+   "why": "under"
+  },
+  "mume:7957393": {
+   "map_id": 7126,
+   "name": "North of the Bridge",
+   "why": "beside"
+  },
+  "mume:12273731": {
+   "map_id": 7132,
+   "name": "South of the Bridge",
+   "why": "beside"
+  },
+  "mume:6482965": {
+   "map_id": 7349,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:7883942": {
+   "map_id": 7988,
+   "name": "Under the Graceful Bridge",
+   "why": "under"
+  },
+  "mume:12160617": {
+   "map_id": 11347,
+   "name": "Beneath a Stone Bridge",
+   "why": "under"
+  },
+  "mume:6583881": {
+   "map_id": 11370,
+   "name": "Path by the Tree Bridge",
+   "why": "beside"
+  },
+  "mume:16410503": {
+   "map_id": 11592,
+   "name": "Under a Small Bridge",
+   "why": "under"
+  },
+  "mume:1187936": {
+   "map_id": 11595,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:6671087": {
+   "map_id": 11897,
+   "name": "Before a Wooden Bridge",
+   "why": "beside"
+  },
+  "mume:13552664": {
+   "map_id": 11923,
+   "name": "Trail by the Bridge",
+   "why": "beside"
+  },
+  "mume:10105238": {
+   "map_id": 12533,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:11280424": {
+   "map_id": 12534,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:14763375": {
+   "map_id": 12826,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:10321342": {
+   "map_id": 12832,
+   "name": "West of the Small Bridge",
+   "why": "beside"
+  },
+  "mume:4900362": {
+   "map_id": 12834,
+   "name": "East of a Small Bridge",
+   "why": "beside"
+  },
+  "mume:14326734": {
+   "map_id": 17312,
+   "name": "Beneath a Rope Bridge",
+   "why": "under"
+  },
+  "mume:14159479": {
+   "map_id": 17694,
+   "name": "Beneath a Small Bridge",
+   "why": "under"
+  },
+  "mume:8294162": {
+   "map_id": 18662,
+   "name": "Gully under a Rotten Bridge",
+   "why": "under"
+  },
+  "mume:14236101": {
+   "map_id": 22531,
+   "name": "In the Shadow of a Bridge",
+   "why": "under"
+  },
+  "mume:1984054": {
+   "map_id": 66719,
+   "name": "Below the Bridge",
+   "why": "under"
+  },
+  "mume:5756525": {
+   "map_id": 96205,
+   "name": "Trail between a Bridge and a Forest",
+   "why": "beside"
+  },
+  "mume:7788029": {
+   "map_id": 96262,
+   "name": "Trail Crossing at a Bridge",
+   "why": "beside"
+  },
+  "mume:10346313": {
+   "map_id": 96398,
+   "name": "Under a Bridge",
+   "why": "under"
+  },
+  "mume:13472944": {
+   "map_id": 96425,
+   "name": "Stream under the Bridge",
+   "why": "under"
+  },
+  "mume:14135707": {
+   "map_id": 97501,
+   "name": "East of the Bridge",
+   "why": "beside"
+  },
+  "mume:11139465": {
+   "map_id": 99328,
+   "name": "Under the Bridge across the Hoarwell",
+   "why": "under"
+  },
+  "mume:3636471": {
+   "map_id": 100581,
+   "name": "Underneath a Bridge",
+   "why": "under"
+  },
+  "mume:14120098": {
+   "map_id": 104131,
+   "name": "Bridge Overlook",
+   "why": "beside"
+  },
+  "mume:12846076": {
+   "map_id": 104654,
+   "name": "Crevice beneath a Rope Bridge",
+   "why": "under"
+  },
+  "mume:6394874": {
+   "map_id": 108356,
+   "name": "Bridgefields",
+   "why": "named for the land"
+  },
+  "mume:614097": {
+   "map_id": 110702,
+   "name": "Beneath a Stone Bridge",
+   "why": "under"
+  },
+  "mume:16632992": {
+   "map_id": 111252,
+   "name": "Cave under the Bridge",
+   "why": "under"
+  },
+  "mume:5182530": {
+   "map_id": 115326,
+   "name": "Under a Stone Bridge",
+   "why": "under"
+  },
+  "mume:12342768": {
+   "map_id": 115361,
+   "name": "Hills West of a Stone Bridge",
+   "why": "beside"
+  },
+  "mume:14533154": {
+   "map_id": 117203,
+   "name": "Under a Stone Bridge",
+   "why": "under"
+  },
+  "mume:11813238": {
+   "map_id": 118348,
+   "name": "Under the Bridge",
+   "why": "under"
+  },
+  "mume:11893815": {
+   "map_id": 118832,
+   "name": "Under a Covered Bridge",
+   "why": "under"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:tudor-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 2917652,
+   "file": "Meshy_AI_Tudor_Cottage_1011061608_texture.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Tudor_Cottage.glb",
+    "pack": "meshy-community-entrances-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-tudor-cottage",
+   "md5": "25b7931c6537082f86b920f3e5ad80f3",
+   "verdict": "accepted",
+   "when": "2026-10-11",
+   "why": "A half-timbered cottage, Bree-like: one of the house looks (EntranceModels \"cottage\"). Its ochre roof is the brightest colour of the batch; the user to judge. 16,854 triangles. Door side not checked."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

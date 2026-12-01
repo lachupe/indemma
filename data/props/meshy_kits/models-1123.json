@@ -1,0 +1,176 @@
+{
+ "_comment": "The six finished models of 2026-11-23 (pictures by the user in ChatGPT, prompts keep/meshy/models-1123/prompts.md, Meshy image-to-3D, approved by the user), never decimated or remeshed. Each is scaled uniformly by its `height`; a model's proportions are as made. The tower mill is a gem (class gem, target compound); the shed and the wall pieces take the building class because the user raised their caps on 2026-11-19 and the module cap in install.py predates that. Sources: keep/meshy/models-1123/.",
+ "kit": "models-1123",
+ "culture": "general",
+ "dest": "assets/props/meshy-models-1123",
+ "piece_prefix": "m1123_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-models-2026-11-23",
+  "name": "Meshy AI: the model set of 2026-11-23 (tower mill, small shed, battlement pieces, timber breastwork)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D from pictures the user made in the ChatGPT desktop app from Indemma's prompts (keep/meshy/models-1123/prompts.md)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-23",
+  "notes": [
+   "Jobs and sources in keep/meshy/models-1123; no credits spent by the install."
+  ]
+ },
+ "items": {
+  "1": {
+   "class": "gem",
+   "study_target": "compound",
+   "target": [
+    {
+     "none": "the outside of the run-down mill (space:inside-a-run-down-mill, MAPEDIT.635): its gem row in data/overlays/gems_hand.json"
+    }
+   ],
+   "name": "Tower_Mill_Rundown",
+   "piece": "tower_mill_rundown",
+   "what": "a working country tower mill, a tapering round fieldstone tower about 7 m across at the foot and 10.3 m high (made for 8 by 13, drawn this size so it fits the half cell it stands in), a wooden shingled cap, four whole lattice sails on its front, ivy past the upper windows, one framed plank door at its foot",
+   "source_file": {
+    "path": "models-1123/tower-mill.glb",
+    "name": "tower-mill.glb",
+    "md5": "427327e41d5c91b7879333e15111ad62",
+    "time": "2026-11-23T11:41:15Z",
+    "bytes": 770564
+   },
+   "height": 10.28,
+   "metallic": 0,
+   "gem": {
+    "size": [
+     7.74,
+     7.0
+    ],
+    "floor": 0.0,
+    "sink": 0.0,
+    "doors": [
+     {
+      "bearing": 90,
+      "at": 0.0,
+      "width": 1.31,
+      "height": 2.1,
+      "sill": 0.17,
+      "size": "small",
+      "leaf": "single",
+      "name": "the plank door at the tower's foot",
+      "cut": {
+       "leaf": "from_wall",
+       "thickness": 0.08,
+       "recess": 0.03,
+       "back": true,
+       "reveal": 0.7,
+       "slide": 0
+      }
+     }
+    ],
+    "measured": "2026-11-23, the front elevation (door leaf 1.31 wide, 0.17 to 2.27 over the foot at 10.28 m high)"
+   }
+  },
+  "2": {
+   "class": "building",
+   "target": [
+    {
+     "none": "FEAT.271 houses rollout (small sheds and stables, about 23 buildings); no placement yet. Its door walls are the file's +X and -X: stand it with tools/house_models.py `turn`"
+    }
+   ],
+   "name": "Shed_Small_Mannish",
+   "piece": "shed_small_mannish",
+   "what": "a small plain farm shed of weathered vertical planks on a low fieldstone footing under old wooden shingles, 4 m along its door wall; a framed plank door on each long wall (file +X and -X), a shuttered window in each gable",
+   "source_file": {
+    "path": "models-1123/small-shed.glb",
+    "name": "small-shed.glb",
+    "md5": "0ee8f16879d1c88e975ee91fe6f3bb52",
+    "time": "2026-11-23T11:41:14Z",
+    "bytes": 463040
+   },
+   "height": 3.36,
+   "metallic": 0
+  },
+  "3": {
+   "class": "building",
+   "target": [
+    {
+     "none": "FEAT.322 tower-top crown; its slot (bake/battlements.py, side_kits.parapet() module row) is not built"
+    }
+   ],
+   "name": "Battlement_Crown_Numenorean",
+   "piece": "battlement_crown_numenorean",
+   "what": "a straight 4 m section of the crenellated crown of a Dunedain watch tower, pale grey ashlar, half a merlon at each end and a whole one in the middle",
+   "source_file": {
+    "path": "models-1123/battlement-crown.glb",
+    "name": "battlement-crown.glb",
+    "md5": "75d49e04269b08d3efb71e2bc036f7ac",
+    "time": "2026-11-23T11:41:16Z",
+    "bytes": 499540
+   },
+   "height": 2.03,
+   "metallic": 0
+  },
+  "4": {
+   "class": "building",
+   "target": [
+    {
+     "none": "FEAT.322 corner of a kept stone tower top or wall walk; its slot (bake/battlements.py, side_kits.parapet()) is not built"
+    }
+   ],
+   "name": "Battlement_Corner_Numenorean",
+   "piece": "battlement_corner_numenorean",
+   "what": "the square corner pier of a Dunedain tower crown, 1.2 m square and 2.5 m tall, grey ashlar with quoins and one whole merlon on top",
+   "source_file": {
+    "path": "models-1123/battlement-corner.glb",
+    "name": "battlement-corner.glb",
+    "md5": "d2fa0894aef7cad64a5a3056a00b8bc9",
+    "time": "2026-11-23T11:41:17Z",
+    "bytes": 410056
+   },
+   "height": 2.5,
+   "metallic": 0
+  },
+  "5": {
+   "class": "building",
+   "target": [
+    {
+     "none": "FEAT.322 ruined Mannish and Dunlending walks and tops; its slot (bake/battlements.py, side_kits.parapet()) is not built"
+    }
+   ],
+   "name": "Battlement_Mannish_Ruined",
+   "piece": "battlement_mannish_ruined",
+   "what": "a straight 4 m section of a ruined Mannish parapet of rough limestone and fieldstone, merlons mostly fallen, a ragged stump in the middle",
+   "source_file": {
+    "path": "models-1123/battlement-ruined.glb",
+    "name": "battlement-ruined.glb",
+    "md5": "9a0ef3cd479d32c9b7fd9745a660902f",
+    "time": "2026-11-23T11:41:19Z",
+    "bytes": 448212
+   },
+   "height": 1.383,
+   "metallic": 0
+  },
+  "6": {
+   "class": "building",
+   "target": [
+    {
+     "none": "FEAT.322 timber walks and lookouts; its slot (bake/battlements.py, side_kits.parapet()) is not built"
+    }
+   ],
+   "name": "Breastwork_Timber_Stakes",
+   "piece": "breastwork_timber_stakes",
+   "what": "a straight 4 m section of timber breastwork: squared oak posts, thick split planks and a row of sharpened stakes lashed to a top rail with gaps to shoot through",
+   "source_file": {
+    "path": "models-1123/breastwork.glb",
+    "name": "breastwork.glb",
+    "md5": "f0203942e12117ecb954f28ce000a53c",
+    "time": "2026-11-23T11:41:20Z",
+    "bytes": 526452
+   },
+   "height": 1.796,
+   "metallic": 0
+  }
+ }
+}

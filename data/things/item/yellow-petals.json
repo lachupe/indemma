@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of tiny dried flower petals, top view, plain background. Greenish-yellow petals from small tightly bunched flowers, slightly crumpled, a few pale olive bits mixed in.",
+   "category": "other",
+   "colours": [
+    "greenish yellow",
+    "pale olive"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "They are yellow, with a greenish tint. They must have come from very small, tightly bunched flowers.",
+    "identify": "plant",
+    "key": "yellow petals",
+    "keywords": [
+     "petals",
+     "yellow",
+     "foxtail",
+     "herb"
+    ],
+    "names": [
+     "some yellow petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose pinch of tiny yellow petals with a greenish tint, from small, tightly bunched flowers. Slightly dried and crumpled.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "615a824a511e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "yellow, with a greenish tint",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "A herb kept in a pack, so it is not shown on a figure; the inventory icon follows the stated yellow-green tint and tiny bunched flowers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow petals"
+ }
+}

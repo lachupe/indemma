@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round silver finger ring with a square silver setting on top holding a square-cut dusky violet gemstone in four prongs, dull silver band, ring standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "dusky violet"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with an amethyst.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering ring with an indigo gem",
+    "keywords": [
+     "ring",
+     "glittering",
+     "indigo-ring",
+     "indigo"
+    ],
+    "names": [
+     "a glittering ring with an indigo gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A round silver band with a small maker's mark on the inside. A square silver setting on top holds a square-cut amethyst in four prongs. The silver is softly worn and the stone is a dusky violet.",
+   "material": [
+    "silver",
+    "amethyst"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cc1455669f6e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with an amethyst",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This is the same silver ring with an amethyst set in it, so it uses the shared ring model with a violet stone."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-ring-with-an-indigo-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering ring with an indigo gem"
+ }
+}

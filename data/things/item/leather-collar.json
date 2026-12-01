@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick brown leather collar band, about five centimetres wide, shown as a closed ring on a plain background. A row of large animal paw prints is tooled along its surface. At the front is a carved bear's head with an open, growling mouth. The leather is supple, dark brown with tan highlights.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "beorning",
+   "doubts": [
+    "The culture is inferred only from the bear motif and the keyword."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "The collar is made from a strip of thick leather, which is a little more than two inches wide. The leather is extremely supple, and seems well maintained. Along the collar there are carved some sort of animal tracks in the form of huge paw prints. At the front of the collar, the artisan has carved the head of a bear with such skill that it almost seems to be looking back at you, a growling challenge coming from its jaws.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "rigid leather object",
+    "key": "leather collar",
+    "keywords": [
+     "collar",
+     "leather",
+     "bear-collar"
+    ],
+    "names": [
+     "a leather collar"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "weight": 30
+   },
+   "kit": "",
+   "look": "A thick, supple leather collar a little over two inches wide, well kept. A row of large paw prints is carved along its length. At the front is a carved, growling bear's head.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "83ff0bde2d26",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the artisan has carved the head of a bear",
+   "shown": "worn",
+   "size_m": [
+    0.14,
+    0.14,
+    0.055
+   ],
+   "v": "iw-1",
+   "why": "The text describes a carved leather collar with paw prints and a bear's head. The keyword 'bear-collar' suggests the bear-folk."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-collar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather collar"
+ }
+}

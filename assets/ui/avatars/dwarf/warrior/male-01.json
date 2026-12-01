@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "dwarf--warrior--male--01",
+  "race": "dwarf",
+  "subrace": "",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/dwarf/warrior/male-01.png"
+}

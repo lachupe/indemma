@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A mongoose, side view, slender long body on short legs, narrow pointed muzzle, small rounded ears, long tapering tail, grizzled grey-brown speckled fur, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "rear_watch",
+    "run",
+    "attack_bite"
+   ],
+   "colours": [
+    "grizzled grey-brown",
+    "tawny",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A mongoose is not a beast of Middle-earth, but the text names it, so it is drawn as one."
+   ],
+   "fit": "variant",
+   "height_m": 0.18,
+   "input": {
+    "key": "line:a sly mongoose keeps an eye out for danger",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A sly mongoose keeps an eye out for danger."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Ost-in-Edhil",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A slender, long-bodied mongoose with a narrow pointed muzzle, small rounded ears and a long tapering tail. The rat model is lengthened and recoloured to a grizzled grey-brown coat. Its idle should rear up on its hind legs to watch for danger.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ost-in-edhil.md",
+       "git_blob": "79307537f960cb1c24b678530ad4ecf736ac673a",
+       "sha": "2e4f85681bd1"
+      },
+      "painting": {
+       "file": "areas/ost-in-edhil.jpg",
+       "words_sha": "69335dd4ce9e"
+      },
+      "zone": "Ost-in-Edhil"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f6248f27260d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0026",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sly mongoose keeps an eye out for danger.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names a mongoose, which the rat body can show with a longer build and a grizzled coat. 'Keeps an eye out' suggests an upright watching pose."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-sly-mongoose-keeps-an-eye-out-for-danger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a sly mongoose keeps an eye out for danger"
+ }
+}

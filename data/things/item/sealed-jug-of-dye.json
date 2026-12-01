@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A stout thick-walled ceramic jug with a small loop handle and a cork-stoppered narrow neck, glossy reddish-brown glaze, small pale paper label tied to the front with string, upright side view, plain light grey background",
+   "category": "container",
+   "colours": [
+    "reddish brown",
+    "dark brown",
+    "pale buff"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The handle and stopper are not described; they are assumed for a sealed jug."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "eight pounds"
+    },
+    "description": "This jug is made of thick ceramic and looks like it is quite durable. The outer surface is a reddish-brown and has been glazed and fired to create a glassy, shimmering effect. A small label has been attached to the front of the jug.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "sealed jug of dye",
+    "keywords": [
+     "jug",
+     "dye",
+     "sealed"
+    ],
+    "names": [
+     "a sealed jug of dye"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "A stout, thick-walled ceramic jug with a small handle and a stoppered neck. It has a glossy reddish-brown glaze and a small paper or cloth label tied to the front.",
+   "material": [
+    "clay",
+    "cork",
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "707d46a666fd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "outer surface is a reddish-brown and has been glazed and fired",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text names thick ceramic, a glazed reddish-brown surface and a small label. The 'shimmering' glaze is modelled as a gloss, not a glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sealed-jug-of-dye",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sealed jug of dye"
+ }
+}

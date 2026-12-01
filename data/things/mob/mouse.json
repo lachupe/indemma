@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "mouse",
+   "basis": "guess",
+   "brief": "Side view, plain background. A small field mouse, grey-brown fur, pale buff belly, large round ears, small dark eyes, long thin tail, nose low to the ground. Low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "run"
+   ],
+   "colours": [
+    "grey-brown",
+    "pale buff",
+    "pink-grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.05,
+   "input": {
+    "key": "mouse",
+    "names": [
+     "A mouse"
+    ],
+    "now": {
+     "archetype": "mouse",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "mouse",
+    "room": [
+     "A mouse is here nosing around, looking for a safe place to hide."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Road to Tharbad",
+     "the Shire"
+    ]
+   },
+   "look": "A small field mouse with grey-brown fur, a pale belly, large round ears and a long thin tail, nosing about the ground. Use the Rat model scaled down to mouse size, with larger ears and softer brown colouring.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bf787c2072ce",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat body fits a mouse once it is shrunk and its ears and colours are softened."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mouse"
+ }
+}

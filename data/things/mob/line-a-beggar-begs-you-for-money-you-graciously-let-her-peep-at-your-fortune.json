@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A thin stooped poor woman with a grimy face and tangled hair under a ragged ash grey headscarf, wearing a patched frayed faded brown wool dress and a torn muddy green shawl, feet wrapped in rags, one hand holding a small wooden bowl out. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "slight",
+   "carries": [
+    "small wooden begging bowl"
+   ],
+   "clips": [
+    "beg",
+    "talk"
+   ],
+   "colours": [
+    "faded brown",
+    "dirty undyed wool",
+    "ash grey",
+    "muddy green"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "No zone is given, so the town she belongs to is guessed."
+   ],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "line:a beggar begs you for money. you graciously let her peep at your fortune",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A beggar begs you for money. You graciously let her peep at your fortune."
+    ]
+   },
+   "look": "A poor beggar woman, thin and stooped, with a grimy face and tangled hair under a ragged headscarf. She wears a patched, frayed wool dress and a torn shawl, and goes barefoot or in wrapped rags. She holds out one cupped hand.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b094e97420a7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A beggar begs you for money. You graciously let her peep at your fortune.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line has a beggar ('her') begging for money, and the male Blacksmith is wrong for her. A ragged townswoman is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-beggar-begs-you-for-money-you-graciously-let-her-peep-at-your-fortune",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a beggar begs you for money. you graciously let her peep at your fortune"
+ }
+}

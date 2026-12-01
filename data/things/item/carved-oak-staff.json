@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall straight oak staff lying flat, single smooth polished branch, warm brown grain, slightly thicker at the top, columns of small angular letters carved into its sides, no metal fittings, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "warm oak brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The carver's people is not stated."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "lairesur (?)"
+    ],
+    "consider": {
+     "attacking": "poor",
+     "aura": [
+      "magical"
+     ],
+     "damage": "little",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "parrying": "poor",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "striking",
+     "weight_words": "eleven pounds",
+     "wield": "wielded two-handed, or it can be held for defense"
+    },
+    "damage": 7.0,
+    "description": "About six feet long, this staff was crafted from a perfect branch of oak by a master woodworker. Runes are carved on its sides, and its surface is smoothly polished. Truly this is a masterwork of carpentry.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Eff vs spirit"
+    ],
+    "identify": "wood striking weapon",
+    "key": "carved oak staff",
+    "keywords": [
+     "staff",
+     "oak",
+     "carved"
+    ],
+    "names": [
+     "a carved oak staff"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 484
+   },
+   "kit": "staff",
+   "look": "A six-foot staff made from a single straight oak branch, smoothly polished. Bands of runes are carved into its sides. It is master woodwork: even and well finished.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "32fba2f2cec6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Runes are carved on its sides, and its surface is smoothly polished.",
+   "shown": "in hand",
+   "size_m": [
+    1.8,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is a six-foot polished oak staff close to the stock staff kit, but its carved runes give it a look of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:carved-oak-staff",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "carved oak staff"
+ }
+}

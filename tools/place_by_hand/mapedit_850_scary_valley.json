@@ -1,0 +1,97 @@
+{
+	"name": "mapedit-850-scary-valley",
+	"who": "the user, 2026-11-16 (MAPEDIT.850, P0)",
+	"rooms": [
+		{
+			"room": "map:2783",
+			"frame": "",
+			"at": [
+				189,
+				-68,
+				0
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): A Beautiful Valley 2783 moves from MMapper's (196,-68), east of the river and far from the ridge, to the cell right east of 2616, so its way west (into A Tunnel in the Hills 2782, the cave instance) opens as a cave mouth in the ridge's east face. Undo: drop this line (spec mapedit-850-scary-valley)"
+		},
+		{
+			"room": "map:2733",
+			"frame": "",
+			"at": [
+				188.75,
+				-69,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): A Beautiful Valley 2733, south of 2783, squeezed into the west half of the cell south of it (188.5..189 x), so 2736 fits east of it in the same cell; the huge tree with the rope ladders stands here (2734, 2735 above). Undo: drop this line (spec mapedit-850-scary-valley)"
+		},
+		{
+			"room": "map:2736",
+			"frame": "",
+			"at": [
+				189.5,
+				-69,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"; the user, 2026-11-16, of the fix: \"squeeze 2715 half a room with the spur room, the spur room then gets a full room size. height - raise it a bit. let the valley slowly gain height. first room 1 (relative unit, valley level), second room with the tree 2, spur room 3. And then do the cliff at the river sides, proper cliff\"): Edge of the Valley 2736 (\"juts out from the surrounding hills ... appears to overhang a section of the River Brandywine\") a full room east of 2733 (189..190 x), taking the west half of the Grassy Field 2715's cell; the valley's highest step (HS.677), its south side a cliff over the river bend (HS.678) and its east side a cliff to the field (readings.json hand entry). Undo: drop this line (spec mapedit-850-scary-valley)"
+		},
+		{
+			"room": "map:2734",
+			"frame": "",
+			"at": [
+				188.75,
+				-69,
+				1
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): On a Huge Tree 2734, up (climb) from 2733: one storey over it, in the huge tree's crown. Undo: drop this line (spec mapedit-850-scary-valley)"
+		},
+		{
+			"room": "map:2735",
+			"frame": "",
+			"at": [
+				188.75,
+				-69,
+				2
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): On a Huge Tree 2735, the elven flet up the rope ladder from 2734: two storeys over 2733. Undo: drop this line (spec mapedit-850-scary-valley)"
+		},
+		{
+			"room": "map:2715",
+			"frame": "",
+			"at": [
+				190.25,
+				-69,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "MAPEDIT.850 (the user, 2026-11-16, of the fix: \"squeeze 2715 half a room with the spur room, the spur room then gets a full room size. height - raise it a bit. let the valley slowly gain height. first room 1 (relative unit, valley level), second room with the tree 2, spur room 3. And then do the cliff at the river sides, proper cliff\"): Grassy Field 2715 (a dead end, its one way north to 2716) squeezed into the east half of its cell (190..190.5 x), still meeting 2716 north, so Edge of the Valley 2736 gets a full room beside it. Undo: drop this line (spec mapedit-850-scary-valley)"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		2616,
+		2617,
+		2615,
+		2715,
+		2716,
+		2602,
+		2600,
+		2782
+	]
+}

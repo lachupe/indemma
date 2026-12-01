@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "mouse",
+   "basis": "stated",
+   "brief": "A tiny brown mouse with black eyes, pale buff belly and thin tail, side view, plain background, low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "mouse brown",
+    "pale buff belly",
+    "black eyes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.04,
+   "input": {
+    "key": "tiny barn mouse",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A tiny brown mouse with black eyes is scurrying about looking for a safe place to hide.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "male"
+    },
+    "names": [
+     "a tiny barn mouse"
+    ],
+    "now": {
+     "archetype": "mouse",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "mouse",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tiny brown mouse with black eyes, scurrying low. Use the pack rat scaled down to mouse size, recoloured plain brown, with a thinner tail.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c625e03fb3fe",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tiny brown mouse with black eyes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text says a tiny brown mouse. The rat model only needs shrinking and recolouring."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tiny-barn-mouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tiny barn mouse"
+ }
+}

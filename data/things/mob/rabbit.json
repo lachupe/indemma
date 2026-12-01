@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "guess",
+   "brief": "Side view, plain background. A wild rabbit crouching, with grey-brown fur, long upright ears, a fawn belly and a short white tail. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "graze"
+   ],
+   "colours": [
+    "grey-brown",
+    "fawn",
+    "white tail",
+    "dark brown eyes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "rabbit",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "Fornost",
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A wild brown rabbit with long ears, a short white tail and grey-brown fur. It crouches on the ground and hops.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "628dfb9d3ce1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client uses a rat as a stand-in. A rabbit needs its own small beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rabbit"
+ }
+}

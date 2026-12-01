@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A fine necklace chain of small round metal links in dull silver, small hook clasp at one end, teardrop-shaped metal pendant with a set light blue faceted gem, laid flat, plain background, top view",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "light blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal of the chain and pendant is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "Over a hundred small rings have been linked together form a chained necklace with a small hook clasp on one side, and a pendant on the other end. On examining the chain further, it appears to be quite sturdy despite its rather diminuitive size. The pendant is shaped like a teardrop and has room for a gem to be mounted. The pendant has been embedded with a topaz.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "pendant with a light blue gem",
+    "keywords": [
+     "pendant",
+     "lightblue-pendant",
+     "light",
+     "blue"
+    ],
+    "names": [
+     "a pendant with a light blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A fine chain of over a hundred small rings, with a small hook clasp at one end and a teardrop-shaped pendant at the other. A light blue topaz is set in the teardrop. The work is plain and sturdy.",
+   "material": [
+    "silver",
+    "topaz"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3c835704cf9a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The pendant is shaped like a teardrop",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a chain of small rings with a teardrop pendant set with a topaz, and the name makes the gem light blue."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pendant-with-a-light-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pendant with a light blue gem"
+ }
+}

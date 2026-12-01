@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rough rectangular bar of forged iron lying flat, side view, plain background. Dark grey metal coated in flaky black scale with faint rust-brown patches and hammered edges.",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "black",
+    "rust brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "seven pounds"
+    },
+    "description": "The bar is heavy, and made from pure iron. Some product of the forging process coats it.",
+    "key": "bar of iron",
+    "keywords": [
+     "bar",
+     "iron"
+    ],
+    "names": [
+     "a bar of iron"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A rough rectangular bar of forged iron. It is coated in flaky dark scale left from forging.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "063ec65d611e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Some product of the forging process coats it",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text says pure iron coated by a product of forging, read here as forge scale. At about 2.9 kg it is about this size."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bar-of-iron",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bar of iron"
+ }
+}

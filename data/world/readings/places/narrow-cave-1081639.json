@@ -1,0 +1,79 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-cave-1081639",
+ "space": "space:narrow-cave",
+ "bundle_hash": "9a82e3ed0bee",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave in the rocky hillside behind tangled bushes in the Tower Hills: one pushes west through brambles into a narrow passage that widens into a T-shaped junction strewn with fallen slabs. South lies a dripping egg-shaped cavern slick with water and fungus; north a sharp-walled winding passage bends east to a dead end blocked by a rockfall. All of it is under rock on one level.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5060002",
+   "name": "Narrow Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "although the ceiling is nearly flat"
+  },
+  {
+   "key": "mume:15321872",
+   "name": "Broad Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Layers of rock have fallen from"
+  },
+  {
+   "key": "mume:4997870",
+   "name": "Winding Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ceiling overhead is curved"
+  },
+  {
+   "key": "mume:1278436",
+   "name": "Damp Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "cracks in the ceiling, coating every surface"
+  },
+  {
+   "key": "mume:699681",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the tunnel once extended further east"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "this cave runs roughly east and",
+   "The floor is roughly even"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5060002",
+   "exit": "east",
+   "to": "Tangled Bushes",
+   "what": "a cave mouth plugged with thick brambles among fallen rocks at the foot of the hills"
+  }
+ ],
+ "doubts": [
+  "MMapper draws the cave far (about 18 cells) from its mouth at Tangled Bushes; the text puts the narrow cave directly behind the brambles, so the drawing should keep the cave against the hillside north or west of Tangled Bushes.",
+  "The Winding Cave's floor slopes a little to the west; this is kept on one level and needs no raise.",
+  "The Dead End's blocked eastern tunnel may once have been dug (it speaks of a mining effort to clear it); the cave is drawn natural throughout."
+ ]
+}

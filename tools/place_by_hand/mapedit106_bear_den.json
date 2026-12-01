@@ -1,0 +1,25 @@
+{
+	"name": "mapedit106-bear-den",
+	"who": "the user, 2026-10-25",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:bear-den-redhorn": {
+			"name": "Bear Den",
+			"rooms": ["map:119627"],
+			"display": "instance",
+			"icon": "cave",
+			"kind": "cave",
+			"origin": "hand",
+			"front": "map:15158 north",
+			"portals": {"map:15158 north": {"at": [368.0, -150.72], "size": [0.44, 0.44]}},
+			"evidence": "MAPEDIT.106 (the user, 2026-10-25: \"119627 - make it an instance\"): Bear Den (119627, CAVERN, DARK), whose one way is south to The Redhorn Pass (15158), an instance of its own: off the outdoor grid, its cell (368, -150) left to the mountain's rock; its way in a small cave opening set into the rock face on 15158's north side (15158: \"to the north and south rough grey faces of rock enclose you. In the northern face, a small opening to perhaps a cave can be seen\"; 119627: \"The little opening to the south allows only a slight draft of the cold mountain air into the cozy cave\"), the inset mouth of MAPEDIT.90 round 3 (ModelFooting.inset(): no cave model in front, the cave hidden in the rock behind). Its footprint stated inside 15158 against its north side (0.44 across at (368, -150.72)), so the fit placer does not stand the mouth on the freed cell. Undo: drop this line"
+		}
+	},
+	"watch": [
+		119627,
+		15158,
+		119610,
+		15161
+	]
+}

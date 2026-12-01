@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A sturdy village toll-keeper guard man, brown hair, clean-shaven, padded russet brown gambeson over oatmeal wool shirt, brown leather cap, dark breeches and boots, leather money pouch on belt, wooden cudgel in right hand, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "cudgel",
+    "money pouch"
+   ],
+   "clips": [
+    "attack_blunt",
+    "give"
+   ],
+   "colours": [
+    "russet brown",
+    "dark leather",
+    "dull iron",
+    "oatmeal wool"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "No race is given; he is assumed to be a Man of Bree.",
+    "He may be a gatekeeper or a bank or stable guard; the room line does not say which."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "jack",
+    "names": [
+     "Jack"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "Jack stands on guard here, collecting money."
+    ],
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A sturdy Bree-man gatekeeper or toll-man, brown-haired, clean-shaven and watchful. He wears a padded brown gambeson over a wool shirt, a leather cap, breeches and boots. A money pouch and a small strongbox key hang at his belt, and he leans on a cudgel or short spear. He stands squarely, holding out a hand for coin.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b35ff1dadfba",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stands on guard here, collecting money",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He 'stands on guard, collecting money', so he is a toll or gate guard. The adventurer model is a loose name match, so a plain Bree guard in work dress is drawn."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:jack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "jack"
+ }
+}

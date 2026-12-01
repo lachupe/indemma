@@ -1,0 +1,114 @@
+{
+	"name": "prancing-pony",
+	"who": "TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:117079",
+			"frame": "space:the-prancing-pony",
+			"at": [
+				243.1,
+				-109.0,
+				0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"was": [
+				244.0,
+				-109.0,
+				0
+			],
+			"evidence": "FIX.117 (a): the Prancing Pony's door room (117079), in the inn's own frame from the east column to the middle, a cell wide, so that it stands under the porch and round door of the inn's model (Prancing_Pony_Inn.glb, its door 1.1 east of the model's middle) and the body walks north from the Sign of the Prancing Pony Inn (117078) into the porch; the model stays where it was, clear of the Towering Stable (117613). Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json"
+		},
+		{
+			"room": "map:117610",
+			"frame": "space:the-prancing-pony",
+			"at": [
+				242.35,
+				-109.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				243.0,
+				-109.0,
+				0
+			],
+			"evidence": "FIX.117 (a): The Prancing Pony Lounge (117610), still west of the door room, narrowed to half a cell between it and the Game Room, the door room having taken the middle; its contents at the inn's size (`scale` 1.0 in the inn's frame, times its two thirds), not shrunk with its narrower width, so the body keeps one size through the inn. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json",
+			"fields": {
+				"scale": 1.0
+			}
+		},
+		{
+			"room": "map:117612",
+			"frame": "space:the-prancing-pony",
+			"at": [
+				241.8,
+				-109.0,
+				0
+			],
+			"size": [
+				0.6,
+				1.0
+			],
+			"was": [
+				242.0,
+				-109.0,
+				0
+			],
+			"evidence": "FIX.117 (a): the Game Room (117612), still west of the Lounge through its door, in the west end of the inn; its contents at the inn's size (`scale` 1.0 in the inn's frame, times its two thirds), not shrunk with its narrower width, so the body keeps one size through the inn. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json",
+			"fields": {
+				"scale": 1.0
+			}
+		},
+		{
+			"room": "map:117611",
+			"frame": "space:the-prancing-pony",
+			"at": [
+				242.05,
+				-108.0,
+				0
+			],
+			"size": [
+				1.1,
+				1.0
+			],
+			"was": [
+				243.0,
+				-108.0,
+				0
+			],
+			"evidence": "FIX.117 (a): The Common Room (117611), still north of the Lounge, over the Lounge and the Game Room in the inn's back row. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json"
+		},
+		{
+			"room": "map:117080",
+			"frame": "space:the-prancing-pony",
+			"at": [
+				243.55,
+				-108.0,
+				0
+			],
+			"size": [
+				1.9,
+				1.0
+			],
+			"was": [
+				244.0,
+				-108.0,
+				0
+			],
+			"evidence": "FIX.117 (a): the Lodging Foyer (117080), still north of the door room, over it and the inn's east end in the back row, so that the inn keeps its width and the model its place. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		117078,
+		117613,
+		117081
+	]
+}

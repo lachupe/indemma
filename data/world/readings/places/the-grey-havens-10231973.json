@@ -1,0 +1,1051 @@
+{
+ "prompt": "pr-1",
+ "place": "the-grey-havens-10231973",
+ "space": "space:the-grey-havens",
+ "bundle_hash": "9582069c0015",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "Harlond, the southern half of the Grey Havens: a walled Elven harbour town on one ground level, entered by the great east gate. A walker goes from the gate along Main Road and Rampart Road past shops, parks, gardens and a small village of homes, through Central Street and Starlight Square, then down the gently sloping Valinor Street to the quays, markets, the lighthouse jetty and the pier where the white ship waits; three perches (the wall-walk, the south watchtower and an oak balcony) stand a storey above the street.",
+ "kind": "harbour town",
+ "rooms": [
+  {
+   "key": "mume:10673363",
+   "name": "Inside the Grey Havens",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "just inside the city walls of Harlond"
+  },
+  {
+   "key": "mume:14083787",
+   "name": "Rampart Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The gravel road leads north and south."
+  },
+  {
+   "key": "mume:551801",
+   "name": "Rampart Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "blue sky above it"
+  },
+  {
+   "key": "mume:14262308",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the busiest road in the city."
+  },
+  {
+   "key": "mume:8426288",
+   "name": "Rampart Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Rampart Road continues north and south here"
+  },
+  {
+   "key": "mume:7367213",
+   "name": "Havens Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a large park which seems"
+  },
+  {
+   "key": "mume:9758867",
+   "name": "Bakery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "probably the biggest bakery in the town"
+  },
+  {
+   "key": "mume:5722952",
+   "name": "Grocery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are now in a decent sized building"
+  },
+  {
+   "key": "mume:12681340",
+   "name": "Fountain Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a small fountain built directly in the"
+  },
+  {
+   "key": "mume:3948422",
+   "name": "Rampart Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road leads north-south, following the city wall"
+  },
+  {
+   "key": "mume:14496210",
+   "name": "Orchard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "planted with many fruit trees"
+  },
+  {
+   "key": "mume:11537900",
+   "name": "Havens Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A seagull is soaring above you."
+  },
+  {
+   "key": "mume:7010025",
+   "name": "Ranger's Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered a small house"
+  },
+  {
+   "key": "mume:3818166",
+   "name": "Small Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are on a small street leading"
+  },
+  {
+   "key": "mume:6339026",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road runs north and south here."
+  },
+  {
+   "key": "mume:16467537",
+   "name": "Rampart Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road stops here against the great"
+  },
+  {
+   "key": "mume:295825",
+   "name": "Small Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "elven children play happily in"
+  },
+  {
+   "key": "mume:6199015",
+   "name": "Havens Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "tranquil area of the park surrounded"
+  },
+  {
+   "key": "mume:10531044",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the busiest road in town, leading north"
+  },
+  {
+   "key": "mume:14640314",
+   "name": "Small Library",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You now stand in the small Harlond library."
+  },
+  {
+   "key": "mume:10765941",
+   "name": "Path along the City Wall",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small trail runs between large rocks"
+  },
+  {
+   "key": "mume:10465783",
+   "name": "Atop the City Wall",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "now on top of the city wall"
+  },
+  {
+   "key": "mume:14792783",
+   "name": "Small Cobblestone Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street ends here with the shore"
+  },
+  {
+   "key": "mume:938608",
+   "name": "Home of the Old Elven Mage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the house of an old elven"
+  },
+  {
+   "key": "mume:3239319",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You stand on the Main Road, which leads"
+  },
+  {
+   "key": "mume:9938543",
+   "name": "Rocky Shoreline",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sandy area is covered with many large rocks"
+  },
+  {
+   "key": "mume:1617018",
+   "name": "Small Temple",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small but beautiful temple is often"
+  },
+  {
+   "key": "mume:8358962",
+   "name": "Elven Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Everyone in the streets"
+  },
+  {
+   "key": "fp:59e86e070d91",
+   "name": "Cirdan's Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This beautiful house is richly decorated"
+  },
+  {
+   "key": "mume:202356",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You can walk in virtually every direction here."
+  },
+  {
+   "key": "mume:14514991",
+   "name": "Fishing Pier",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This short wooden pier stretches about 200 feet"
+  },
+  {
+   "key": "mume:968672",
+   "name": "Sandy Lane",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Violent waves crash against the shore"
+  },
+  {
+   "key": "fp:5cb53098208b",
+   "name": "Run-down Dwelling",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small dwelling leans up against the"
+  },
+  {
+   "key": "fp:295d985943de",
+   "name": "An Old Statue",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are now in a small square where"
+  },
+  {
+   "key": "mume:9923152",
+   "name": "Vegetable Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "grow a large vegetable garden"
+  },
+  {
+   "key": "fp:753efece87a6",
+   "name": "Cirdan's Private Spring",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Throughout the area are numerous trees"
+  },
+  {
+   "key": "mume:4523459",
+   "name": "Main Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The Road continues on to the south"
+  },
+  {
+   "key": "mume:10086676",
+   "name": "Rocky Crag",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The sandy shore ends here at the beginning"
+  },
+  {
+   "key": "mume:1062669",
+   "name": "Shipyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the main construction place for ships"
+  },
+  {
+   "key": "fp:ec2f2c05957a",
+   "name": "Small but Elegant Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This white marble house's small and simple"
+  },
+  {
+   "key": "fp:1923c55db902",
+   "name": "Faiozf's Enclave",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This simple circular room has been built"
+  },
+  {
+   "key": "fp:2660ea1c10d3",
+   "name": "Overgrown Herb Garden",
+   "setting": "indoors",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "fp:bc94434ee766",
+   "name": "Kang's Cottage and Archery Range",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a small cottage made of pine"
+  },
+  {
+   "key": "mume:12526040",
+   "name": "Shaodan's Garden Cottage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This modestly furnished cottage is filled"
+  },
+  {
+   "key": "mume:6947318",
+   "name": "Central Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the beginning of Central Street."
+  },
+  {
+   "key": "mume:10514579",
+   "name": "A Dense Grove",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You stand in a dense grove of trees."
+  },
+  {
+   "key": "mume:3640729",
+   "name": "Valinor Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "continues to the west, sloping slightly downwards"
+  },
+  {
+   "key": "mume:11420320",
+   "name": "Shady Street",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "only trees with thick, brushy"
+  },
+  {
+   "key": "mume:8640173",
+   "name": "Spider Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "glistening with morning dew"
+  },
+  {
+   "key": "fp:6ca780115675",
+   "name": "Cugel's Workshop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "scattered around this workshop"
+  },
+  {
+   "key": "mume:10287829",
+   "name": "Central Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is Central Street, which leads north"
+  },
+  {
+   "key": "mume:2636163",
+   "name": "Grassy Park",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grass is well kept"
+  },
+  {
+   "key": "fp:b7fb6e1610e7",
+   "name": "Vineyard",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You have entered a large fenced in area."
+  },
+  {
+   "key": "mume:5985958",
+   "name": "Valinor Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "There is a small slope here"
+  },
+  {
+   "key": "mume:4540133",
+   "name": "Shady Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Many trees shade this road"
+  },
+  {
+   "key": "mume:4072440",
+   "name": "Spider Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the Gulf of Lhun is directly north"
+  },
+  {
+   "key": "mume:853470",
+   "name": "Central Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street continues north and south, running"
+  },
+  {
+   "key": "mume:11387321",
+   "name": "Kevlar's Fine Armour",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You have entered Kevlar's armour shop"
+  },
+  {
+   "key": "mume:14544153",
+   "name": "Tailor's Shop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This shop is very finely furnished."
+  },
+  {
+   "key": "fp:be9b2fe81f3d",
+   "name": "Doyok's Sanctuary",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This large hall is the sanctuary of"
+  },
+  {
+   "key": "fp:801064d88ebb",
+   "name": "Sihir's Winery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Most of this structure's space is taken"
+  },
+  {
+   "key": "mume:9185173",
+   "name": "Valinor Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street is sloping east-west here."
+  },
+  {
+   "key": "mume:707209",
+   "name": "Starlight Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an ornately decorated square in the middle"
+  },
+  {
+   "key": "mume:3128013",
+   "name": "Hunter's Guild",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "wooden columns support the roof"
+  },
+  {
+   "key": "mume:1008892",
+   "name": "Fish Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Fishing-boats arrive with the gifts of the sea"
+  },
+  {
+   "key": "mume:16159699",
+   "name": "Warriors' Guild",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You have entered the yard dedicated to"
+  },
+  {
+   "key": "mume:6267904",
+   "name": "Crab Alley",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A narrow, sneaky alley this is"
+  },
+  {
+   "key": "fp:cd8ea9ea59c6",
+   "name": "Musical Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This beautiful garden is filled with colourful flowers"
+  },
+  {
+   "key": "mume:16388859",
+   "name": "Well Passage",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "you can touch the house walls on both"
+  },
+  {
+   "key": "mume:10189406",
+   "name": "Valinor Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This long and proud street is named"
+  },
+  {
+   "key": "mume:4489293",
+   "name": "Watchtower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "This tower rises about ten feet above"
+  },
+  {
+   "key": "mume:12302039",
+   "name": "Starlight Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a large pretty garden"
+  },
+  {
+   "key": "mume:12628308",
+   "name": "Fish Market",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the famous market in Grey Havens"
+  },
+  {
+   "key": "mume:6643234",
+   "name": "Crab Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street turns south-east here"
+  },
+  {
+   "key": "fp:b72c9d906ecd",
+   "name": "Limp's Serene Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a quiet, serene garden."
+  },
+  {
+   "key": "fp:23c19acbd381",
+   "name": "Tree Balcony",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "balcony stands above a beautiful garden"
+  },
+  {
+   "key": "mume:12235545",
+   "name": "Osse's Well",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "standing in a narrow square surrounded by"
+  },
+  {
+   "key": "mume:501291",
+   "name": "End of Valinor Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The Valinor Street ends here, not far"
+  },
+  {
+   "key": "mume:7482987",
+   "name": "Old Ropemaker's Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "so narrow that a cat could easily"
+  },
+  {
+   "key": "mume:8383801",
+   "name": "Fish Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The quay is littered"
+  },
+  {
+   "key": "mume:15041126",
+   "name": "Back Yard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a small yard that happened"
+  },
+  {
+   "key": "mume:13745925",
+   "name": "Crab Lane",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Although the lane is narrow, there is"
+  },
+  {
+   "key": "mume:3661236",
+   "name": "Old Ropemaker's Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The street is crowded"
+  },
+  {
+   "key": "mume:8517471",
+   "name": "Light Court",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "paved with white, recently cleaned stones"
+  },
+  {
+   "key": "mume:12322771",
+   "name": "Faldor's Fine Weapons",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The only exit from the small shop"
+  },
+  {
+   "key": "mume:9025396",
+   "name": "Old Ropemaker's Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The narrow street continues north-south between"
+  },
+  {
+   "key": "mume:13554064",
+   "name": "Herbalist",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the air of this tiny but"
+  },
+  {
+   "key": "mume:8490939",
+   "name": "Ferry Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is where the ferry docks."
+  },
+  {
+   "key": "mume:14664883",
+   "name": "Ropeworks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A vast variety of ropes are made here"
+  },
+  {
+   "key": "mume:12674304",
+   "name": "Pelargir Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the main quay for ships"
+  },
+  {
+   "key": "mume:11274839",
+   "name": "Light Jetty",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are standing on a narrow jetty"
+  },
+  {
+   "key": "mume:11253290",
+   "name": "Herb Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the great ships arrive here"
+  },
+  {
+   "key": "mume:2289376",
+   "name": "Grand Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The Gulf of Lhun stretches out"
+  },
+  {
+   "key": "mume:7638052",
+   "name": "Light Jetty",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A cold, salt wind blows across the jetty"
+  },
+  {
+   "key": "mume:14821853",
+   "name": "Grand Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "huge white sails are fluttering"
+  },
+  {
+   "key": "mume:2836688",
+   "name": "Grand Quay",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several large ships, both the slender, elven"
+  },
+  {
+   "key": "mume:14084621",
+   "name": "Sailmaker's Workshop",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The finest sails on this side"
+  },
+  {
+   "key": "mume:4398192",
+   "name": "Grand Market",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the large market-place where goods"
+  },
+  {
+   "key": "mume:5862240",
+   "name": "The Pier of the Grey Havens",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The great elven ships departing for Valinor"
+  },
+  {
+   "key": "mume:79840",
+   "name": "At the End of the Pier",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the pier stands clear of the land"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16467537",
+   "exit": "up",
+   "to": "mume:10465783",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "staircase rises up to a tower on top"
+  },
+  {
+   "from": "mume:9185173",
+   "exit": "up",
+   "to": "mume:4489293",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a spiral staircase leading up"
+  },
+  {
+   "from": "fp:cd8ea9ea59c6",
+   "exit": "up",
+   "to": "fp:23c19acbd381",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "balcony stands above a beautiful garden"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "staircase rises up to a tower on top",
+   "a spiral staircase leading up",
+   "balcony stands above a beautiful garden",
+   "There is a small slope here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10673363",
+   "exit": "east",
+   "to": "Harlond East Gate",
+   "what": "the town's great east gate in the white wall"
+  },
+  {
+   "room": "mume:14083787",
+   "exit": "west",
+   "to": "Guard Post",
+   "what": "the door of a small barracks by the wall"
+  },
+  {
+   "room": "mume:14083787",
+   "exit": "up",
+   "to": "Observation Post",
+   "what": "stone steps cut in the wall up to a guard room"
+  },
+  {
+   "room": "mume:3818166",
+   "exit": "east",
+   "to": "Dusty Hall",
+   "what": "a rusty door into a small house"
+  },
+  {
+   "room": "mume:202356",
+   "exit": "south",
+   "to": "Guard's Mess Hall",
+   "what": "the entrance of the guards' dining hall"
+  },
+  {
+   "room": "fp:295d985943de",
+   "exit": "up",
+   "to": "Hvezdicka's Hideout",
+   "what": "up a tall tree to a hideout of living branches"
+  },
+  {
+   "room": "mume:6947318",
+   "exit": "east",
+   "to": "The Courier Service",
+   "what": "the door of a large white building, the courier post"
+  },
+  {
+   "room": "mume:10189406",
+   "exit": "north",
+   "to": "Pet Shop",
+   "what": "the door of a pet shop"
+  },
+  {
+   "room": "mume:12302039",
+   "exit": "east",
+   "to": "An Ivy Covered Portico",
+   "what": "a door to the portico of an Elven home"
+  },
+  {
+   "room": "mume:12628308",
+   "exit": "east",
+   "to": "The Spicy Swordfish House",
+   "what": "the door of the fishermen's inn"
+  },
+  {
+   "room": "mume:12235545",
+   "exit": "west",
+   "to": "Seagull Inn",
+   "what": "the door of the Seagull Inn on the well square"
+  },
+  {
+   "room": "mume:8517471",
+   "exit": "south",
+   "to": "A Large Foyer",
+   "what": "a hidden door into a small tower"
+  },
+  {
+   "room": "mume:7638052",
+   "exit": "north",
+   "to": "Inside the Lighthouse",
+   "what": "the lighthouse's wooden door"
+  },
+  {
+   "room": "mume:79840",
+   "exit": "west",
+   "to": "Upon the White Ship",
+   "what": "aboard the white ship moored at the pier's end"
+  }
+ ],
+ "doubts": [
+  "The player homes of the Elven Village (Run-down Dwelling, Small but Elegant Home, Faiozf's Enclave, the cottages of Kang and Shaodan, Cugel's Workshop) and the Overgrown Herb Garden are NO_SUNDEATH: all are drawn roofed, but the herb garden's text describes an open weedy garden with a gate, so a second look should decide whether it is a walled court that the flag merely misses.",
+  "The Tree Balcony has INDOORS terrain and no sun flag, yet its text is a balcony on an old oak above the Musical Garden; it is written as open and built, a storey up.",
+  "The three perches (Atop the City Wall, the Watchtower, the Tree Balcony) are each set one level up, but the text gives a wall some twenty feet high and a tower ten feet above it, so the watchtower may want two or three storeys of height.",
+  "Valinor Street slopes slightly downwards to the west towards the quays; it is kept on one level, so the quays and Light Court may lie a step lower than the eastern town, which no way records.",
+  "Several roofed shops (Ropeworks, Sailmaker's Workshop, Bakery, Herbalist) and the gardens without light flags (Vineyard, Musical Garden, Limp's Serene Garden) are set by implication from shop or garden words only, with no sun flag to confirm them.",
+  "The found layer calls this place a gate; the rooms describe a whole walled harbour town, and only Inside the Grey Havens stands at the gate."
+ ]
+}

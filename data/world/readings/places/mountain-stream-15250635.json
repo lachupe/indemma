@@ -1,0 +1,98 @@
+{
+ "prompt": "pr-1",
+ "place": "mountain-stream-15250635",
+ "space": "space:mountain-stream",
+ "bundle_hash": "ffa17bf9d7ae",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A mountain stream under an old bridge, shut in by rock walls that cannot be climbed. A boat goes down from the bridge onto the water, drifts west and round a sharp bend south to where the river goes underground, and there a landing among cliffs leads by a very small path to a rotten mountaineers' hut.",
+ "kind": "ravine",
+ "rooms": [
+  {
+   "key": "mume:7370051",
+   "name": "Mountain River",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "floating in the middle of a mountain stream"
+  },
+  {
+   "key": "mume:8173840",
+   "name": "Mountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "floating in the middle of a mountain stream"
+  },
+  {
+   "key": "mume:631825",
+   "name": "Mountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "floating in the middle of a mountain stream"
+  },
+  {
+   "key": "mume:2509517",
+   "name": "Mountain Stream",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "floating in the middle of the mountain stream"
+  },
+  {
+   "key": "mume:644151",
+   "name": "Gap in the Mountain",
+   "setting": "water",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You notice a landing to the north"
+  },
+  {
+   "key": "mume:15748687",
+   "name": "A Landing",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "surrounded by rocky walls and cliffs"
+  },
+  {
+   "key": "mume:953",
+   "name": "An Old Mountain Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You enter an old hut"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "there are big rocky walls which make it impossible",
+   "surrounded by rocky walls and cliffs"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7370051",
+   "exit": "up",
+   "to": "A Creaking Bridge",
+   "what": "the water under the old bridge: the only way out is back up to the bridge"
+  }
+ ],
+ "doubts": [
+  "The first room is the river UNDER the bridge it is entered from ('You can leave up back to the bridge'): the water lies under the deck, not beside it.",
+  "'Here the river goes underground' is said in the Gap in the Mountain, where the walker still floats in the open and sees the landing: read as water under the sky at the mouth of the gap, not as a room under rock.",
+  "The Landing is read as a `ravine` (walls and cliffs on all sides) rather than level open ground; no sun flag is set on it or on the water, so nothing measured says how much sky there is.",
+  "The stream runs level from the bridge to the gap; the landing and the hut are a step above the water, no more is said."
+ ]
+}

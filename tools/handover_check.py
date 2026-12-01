@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Refuses a bad hand-over (docs/tasks/agent-efficiency/PLAN.md, B). Run it in the worktree before reporting a branch:
+
+    tools/handover_check.sh [--what=TEXT] [--left=TEXT] [--max-behind=N] [--no-fetch]
+
+Fails (exit 1, every failed check named) unless:
+  1. no tracked file is modified (the gate record is for a commit, not a dirty tree);
+  2. the branch lands on origin/main as it is: at most N commits behind it (N = --max-behind, default 5) or, further behind
+     (up to --max-behind-clean, default 60), a trial merge (git merge-tree, nothing written) is clean. A conflict with main
+     is refused at any distance, the files named, but for those the landing resolves by script (generated task views,
+     props.json.gz, the hand layers). So a busy night's main no longer sends every worker back to merge and gate again
+     (2026-11-15), and a branch the package would drop is caught here;
+  3. `tools/store.sh check` passes;
+  4. the Godot import is newer than the merge of main, when that merge changed importable files
+     (`./run.sh --headless --import` after the merge);
+  5. a gate record exists for HEAD (tools/quick_gate.sh leaves one), from a clean tree, passed, with no red beyond
+     main's (new reds fail; reds main has too are named; reds with no stored main result fail: run
+     `tools/quick_gate.sh --auto` for a bake change, or ask the coordinator to record main: tools/remote_gate.sh --record-main);
+     a NEEDS BAKE branch's red in a test main does not have yet (its file is on the branch, not on origin/main) is the
+     branch's own expected red, named in the line, never "beyond main's" (FIX.728);
+  6. every script this branch adds or renames (*.gd, *.gdshader) has its .uid committed (tools/uid_check.py);
+  7. this branch holds no file claim (tools/claim.sh --release).
+Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
+that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
+On success prints the paste-ready line for docs/tasks/thinkpad-queue/TASK.md, under "Done": branch, SHA, gate line, reds
+shared with main, what is left.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import uid_check  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+IMPORTABLE = ("assets/", "project.godot")
+IMPORTABLE_SUFFIXES = (".import", ".glb", ".gltf", ".png", ".jpg", ".ogg", ".wav", ".ttf", ".fbx", ".obj")
+
+
+def run(*command: str, root: Path = ROOT) -> subprocess.CompletedProcess:
+    return subprocess.run(command, cwd=root, capture_output=True, text=True)
+
+
+def git(*args: str, root: Path = ROOT) -> str:
+    done = run("git", *args, root=root)
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def check_clean(root: Path) -> str | None:
+    dirty = git("status", "--porcelain", "--untracked-files=no", root=root)
+    return f"tracked files are modified (commit them; the gate record is for a commit): {dirty.splitlines()[0]}" if dirty else None
+
+
+def scripted(path: str) -> bool:
+    """A conflict tools/land_package.sh resolves by itself."""
+    return (path in ("TODO.md", "docs/tasks/pipeline.md", "data/overlays/props.json.gz")
+            or (path.startswith("docs/tasks/backlog/") and path.endswith("/README.md"))
+            or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
+
+
+def check_main_merged(root: Path, max_behind: int, fetch: bool, max_clean: int = 60) -> tuple[str | None, str]:
+    """(the fault, a note for the done line)."""
+    if fetch:
+        run("git", "fetch", "-q", "origin", "main", root=root)
+    behind = git("rev-list", "--count", "HEAD..origin/main", root=root)
+    if not behind:
+        return "no origin/main to compare with", ""
+    trial = run("git", "merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", "origin/main", root=root)
+    conflicts = [p for p in trial.stdout.splitlines()[1:] if p and not scripted(p)] if trial.returncode == 1 else []
+    if trial.returncode not in (0, 1):
+        conflicts = ["(git merge-tree failed: " + (trial.stderr.strip().splitlines() or ["?"])[-1] + ")"]
+    if conflicts:
+        return (f"the branch conflicts with origin/main in {', '.join(conflicts[:8])}: a package would drop it. Merge origin/main, "
+                "resolve, `tools/store.sh pull`, `./run.sh --headless --import` and gate again"), ""
+    if int(behind) > max_clean:
+        return f"origin/main is {behind} commits ahead (limit {max_clean} even for a clean merge): merge it, then `tools/store.sh pull`, `./run.sh --headless --import` and gate again", ""
+    if int(behind) > max_behind:
+        return None, f"{behind} behind main, merges cleanly"
+    return None, ""
+
+
+def contained(root: Path) -> list[str]:
+    """Other branches of origin, not yet on main, that this branch holds whole: it cannot land without them."""
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
+    listed = git("branch", "-r", "--merged", "HEAD", "--no-merged", "origin/main", "--format=%(refname:short)", root=root)
+    return sorted(name[len("origin/"):] for name in listed.splitlines()
+                  if name.startswith("origin/") and name not in (f"origin/{branch}", "origin/HEAD", "origin/main")
+                  and not name.startswith("origin/land/"))
+
+
+def check_store(root: Path) -> str | None:
+    script = root / "tools/store.sh"
+    if not script.exists():
+        return None
+    done = run(str(script), "check", root=root)
+    if done.returncode != 0:
+        tail = (done.stdout + done.stderr).strip().splitlines()[-1:] or ["no output"]
+        return f"tools/store.sh check fails (tools/store.sh pull): {tail[0]}"
+    return None
+
+
+def newest_merge_of_main(root: Path) -> tuple[str, int] | None:
+    """The newest commit on HEAD, not on origin/main, with two parents: (sha, commit time)."""
+    line = git("log", "--merges", "-1", "--format=%H %ct", "HEAD", "^origin/main", root=root)
+    return (line.split()[0], int(line.split()[1])) if line else None
+
+
+def check_import(root: Path) -> str | None:
+    merge = newest_merge_of_main(root)
+    if not merge:
+        return None
+    sha, when = merge
+    changed = git("diff", "--name-only", f"{sha}^1", sha, root=root).splitlines()
+    if not any(p.startswith(IMPORTABLE) or p.endswith(IMPORTABLE_SUFFIXES) for p in changed):
+        return None
+    stamps = [root / ".godot" / name for name in ("imported", "global_script_class_cache.cfg")]
+    newest = max((p.stat().st_mtime for p in stamps if p.exists()), default=0)
+    if newest < when:
+        return f"the Godot import is older than the merge {sha[:9]} (it changed importable files): ./run.sh --headless --import"
+    return None
+
+
+def tests_new_to_main(root: Path, names: list[str]) -> list[str]:
+    """FIX.728: the reds whose test file (tests/NAME.gd or tests/NAME.py; `tests.` and `@method` dropped) this branch has and
+    origin/main has not: a test the branch adds, which main has no result for and cannot share."""
+    def exists(ref: str, path: str) -> bool:
+        return run("git", "cat-file", "-e", f"{ref}:{path}", root=root).returncode == 0
+    if run("git", "rev-parse", "-q", "--verify", "origin/main", root=root).returncode != 0:
+        return []
+    new = []
+    for name in names:
+        base = name.split("@")[0].removeprefix("tests.").removesuffix(".py")
+        paths = [f"tests/{base}.gd", f"tests/{base}.py"]
+        if any(exists("HEAD", p) for p in paths) and not any(exists("origin/main", p) for p in paths):
+            new.append(name)
+    return new
+
+
+def check_gate(root: Path) -> tuple[str | None, dict]:
+    head = git("rev-parse", "HEAD", root=root)
+    done = run(sys.executable, str(ROOT / "tools/gate_results.py"), "show", "--head=" + head, root=root)
+    if done.returncode != 0:
+        return f"no gate record for HEAD {head[:9]}: run tools/quick_gate.sh (--auto) on this commit", {}
+    record = json.loads(done.stdout)
+    if record.get("dirty"):
+        return "the gate for HEAD ran on a dirty tree: commit, then gate again", record
+    if record.get("status") != 0:
+        return f"the gate for HEAD did not pass (status {record.get('status')}): {record.get('line')}", record
+    own = tests_new_to_main(root, record.get("reds", [])) if record.get("needs_bake") else []
+    record["own_reds"] = own
+    new_reds = [n for n in record.get("new_reds", []) if n not in own]
+    uncompared = [n for n in record.get("reds", []) if n not in own]
+    if new_reds or (uncompared and not record.get("main_known")):
+        why = ("not on main: " + ", ".join(new_reds)) if record.get("main_known") else \
+            "main's result is not stored, so they cannot be compared: " + ", ".join(uncompared)
+        return f"reds beyond main's: {why}", record
+    return None, record
+
+
+def check_uids(root: Path) -> str | None:
+    missing = uid_check.untracked_uids(root, uid_check.merge_base(root), committed=True)
+    if not missing:
+        return None
+    return ("new or renamed scripts without their .uid committed (run tools/quick_gate.sh, then): "
+            + "; ".join(f"git add {u}" for u in missing[:10]))
+
+
+def check_claims(root: Path) -> str | None:
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
+    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root))
+    claim = common / "claims" / branch.replace("/", "__")
+    return f"{branch} still holds file claims: tools/claim.sh --release" if claim.is_file() else None
+
+
+def done_line(root: Path, record: dict, what: str, left: str, notes: list[str] | None = None) -> str:
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
+    sha = git("rev-parse", "HEAD", root=root)
+    shared = ", ".join(record.get("shared_reds", [])) or "none"
+    return (f"- {branch}{f' ({what})' if what else ''}: SHA {sha}; gate {record.get('line') or 'passed'}; "
+            f"reds shared with main: {shared}.{''.join(f' {note}.' for note in notes or [])} Left: {left or 'nothing'}.")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--what", default="")
+    parser.add_argument("--left", default="")
+    parser.add_argument("--max-behind", type=int, default=5)
+    parser.add_argument("--max-behind-clean", type=int, default=60)
+    parser.add_argument("--no-fetch", action="store_true")
+    parser.add_argument("--root", default=str(ROOT))
+    args = parser.parse_args()
+    root = Path(args.root)
+    gate_fault, record = check_gate(root)
+    main_fault, main_note = check_main_merged(root, args.max_behind, not args.no_fetch, args.max_behind_clean)
+    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root)) if f]
+    notes = [main_note] if main_note else []
+    if record.get("bake_reds") or record.get("needs_bake"):
+        waiting = ", ".join(record.get("bake_reds") or []) or "none red"
+        notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'the props layer'}); waiting for the package's bake: {waiting}")
+    if record.get("own_reds"):
+        notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
+    inside = contained(root)
+    if inside:
+        notes.append(f"CONTAINS {', '.join(inside)}: they land in the same package, or this branch not at all")
+        print(f"handover_check: NOTE: this branch contains {', '.join(inside)} (unlanded): say so in the hand-over; merging one "
+              "branch into another ties their landings together")
+    if faults:
+        for fault in faults:
+            print(f"handover_check: FAIL: {fault}")
+        print(f"handover_check: REFUSED: {len(faults)} problem(s); fix them and run it again")
+        return 1
+    print("handover_check: ok. Paste under \"Done\" in docs/tasks/thinkpad-queue/TASK.md:")
+    print(done_line(root, record, args.what, args.left, notes))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

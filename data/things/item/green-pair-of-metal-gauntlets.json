@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate gauntlets laid flat, back of the hand view. They have flared cuffs, brown leather wrist straps with buckles, and thick small hinged plates over each knuckle and finger joint. Dull muted green finish on steel, lightly scuffed. Plain grey background.",
+   "category": "armour",
+   "colours": [
+    "dull green",
+    "grey steel",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the green is paint, enamel or the colour of the metal itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "well-seasoned",
+     "condition": "used",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "five pounds"
+    },
+    "description": "These gauntlets have been masterfully forged out of steel. The metal of the wrists flare out to overlap the armour of the forearm. There are straps to attach the gauntlets securely. The back of each knuckle on every finger is protected by thick metal, and is hinged to allow free movement of the fingers.",
+    "identify": "metal plate mail armour",
+    "key": "green pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "green"
+    ],
+    "names": [
+     "a green pair of metal gauntlets"
+    ],
+    "now": {},
+    "slot": "Hands",
+    "type": "Metal plate mail armour",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "Steel gauntlets with flared cuffs that overlap the forearm armour and leather straps at the wrist. Thick hinged plates cover each knuckle and finger joint. They have a dull green finish, used and well-seasoned, with scuffs.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "434e65cd6143",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal of the wrists flare out to overlap the armour of the forearm.",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes forged steel with flared wrists, straps and thick hinged knuckle plates, and the name gives the green finish."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green pair of metal gauntlets"
+ }
+}

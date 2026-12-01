@@ -1,0 +1,53 @@
+{
+ "prompt": "pr-1",
+ "place": "broad-cave-7414911",
+ "space": "space:broad-cave",
+ "bundle_hash": "f93cb109f4fb",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An ancient built hall sunk under ruins on the grassland: from the crumbling walls one goes east through a door into a broad, stone-floored cave, once well built, its roof of brown earthy stone, and behind it into a hidden chamber with broken masonry, faint carvings and a stone chair on a dais. It is a dead end, kept by bats.",
+ "kind": "ruin",
+ "rooms": [
+  {
+   "key": "mume:293247",
+   "name": "Broad Cave",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "clearly well-built at one time"
+  },
+  {
+   "key": "mume:4315726",
+   "name": "An Ancient Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Shards of broken masonry litter dusty corners"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Hidden behind the cave to the west",
+   "flag:NO_SUNDEATH",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:293247",
+   "exit": "west",
+   "to": "Ancient Ruins",
+   "what": "a door from the crumbling ancient walls into the buried cave"
+  }
+ ],
+ "doubts": [
+  "MMapper draws both rooms a level below Ancient Ruins (z -1) though the way in is a plain west-east exit: the text gives no descent, so how far the cave lies under the ruins' soil, and whether the entrance should be drawn as a slope or steps down, is left open.",
+  "Broad Cave is called a cave with rocky walls yet 'clearly well-built at one time' with a roof of different stone; written built, a second look may draw rough natural walls under a built roof.",
+  "The dais under the stone chair in An Ancient Chamber is a step, not a level."
+ ]
+}

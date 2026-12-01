@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "guess",
+   "brief": "River salmon fish, long streamlined body about 80 cm, silver-grey flanks, dark blue-grey back with small black spots, pale belly, slightly hooked jaw, forked tail, side view, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim"
+   ],
+   "colours": [
+    "silver grey",
+    "slate blue-grey",
+    "pale cream",
+    "black spots"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "salmon",
+    "names": [
+     "A salmon"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A salmon swims here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lorien Surroundings",
+     "the Shire"
+    ]
+   },
+   "look": "A long river salmon with a silver-grey flank, a darker blue-grey back with small black spots and a pale belly. It has a hooked jaw and a forked tail.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1ab5ac41177b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0010",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a fish silhouette today. A plain salmon is the right look for Eregion's rivers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:salmon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "salmon"
+ }
+}

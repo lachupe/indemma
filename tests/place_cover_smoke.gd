@@ -1,0 +1,194 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The readings' ground cover and particles drawn per room (TODO Y.12; src/runtime/world/place_cover.gd and
+# src/runtime/world/place_particles.gd), and the place mist's thinning near the camera (TODO Y.11, src/runtime/world/maze_mist.gd).
+#
+#   ./run.sh --headless --script tests/place_cover_smoke.gd
+#
+# No map. First the families: the tool writes each entry's drawn `family` (ARCH.26, data/vocab/ground_families.json;
+# the words' sorting is tests/test_readings_ground.py's), the table names only families drawn here, and the shipped
+# data/overlays/readings_ground.json has a family for nearly every entry. Then a made-up map: a 5 x 5 forest, every room with fallen leaves or mud and some
+# with drips or rain, and a water room with puddles. The covered rooms get pieces in one MultiMesh per family, round
+# their middles, standing on their floors; the water room and the rain none; the caps hold at each detail (rooms,
+# pieces, emitters, dots); Discovery mode draws nothing for a room not entered; the whole-map view hides both.
+
+const PlaceCover = preload("res://src/runtime/world/place_cover.gd")
+const PlaceParticles = preload("res://src/runtime/world/place_particles.gd")
+const MazeMist = preload("res://src/runtime/world/maze_mist.gd")
+
+var failed: bool = false
+
+func _initialize() -> void: call_deferred("run")
+
+func frames(count: int) -> void:
+	for frame: int in range(count):
+		await process_frame
+
+func run() -> void:
+	families()
+	shipped()
+	await window_rooms()
+	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func families() -> void:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/vocab/ground_families.json"))
+	check(table is Dictionary, "ground_families.json parses")
+	if not table is Dictionary:
+		return
+	for family: String in table["ground_cover"]["words"]:
+		check(PlaceCover.FAMILIES.has(family), "The cover family %s of the table is drawn" % family)
+	for family: String in table["particles"]["words"]:
+		check(PlaceParticles.FAMILIES.has(family), "The particles family %s of the table is drawn" % family)
+	# The scripts read the baked family and no words: an entry's kind alone draws nothing.
+	var map := MapCatalogue.new()
+	map.rooms = {"1": {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}, "exits": {}},
+		"2": {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}, "exits": {}}}
+	var overlay := MapOverlay.new()
+	overlay.data["rooms"] = {"1": {"ground_cover": {"kind": "snow", "family": "snow"}, "particles": {"kind": "snow", "family": "snow"}},
+		"2": {"ground_cover": {"kind": "snow"}, "particles": {"kind": "snow"}}}
+	var cover: Dictionary = PlaceCover.entries_of(map, overlay)
+	var air: Dictionary = PlaceParticles.entries_of(map, overlay)
+	check(cover.keys() == ["1"] and str(cover["1"]["family"]) == "snow" and air.keys() == ["1"],
+		"The baked family is drawn; a kind with no family is not: %s %s" % [cover, air])
+
+## The shipped layer: how many of its entries find a family, and of which.
+func shipped() -> void:
+	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_GROUND_LAYER))
+	check(layer is Dictionary, "readings_ground.json parses")
+	if not layer is Dictionary:
+		return
+	var cover: Dictionary[String, int] = {}
+	var air: Dictionary[String, int] = {}
+	var cover_all: int = 0
+	var air_all: int = 0
+	for id: Variant in layer["rooms"]:
+		var entry: Dictionary = layer["rooms"][id]
+		if entry.get("ground_cover") is Dictionary:
+			cover_all += 1
+			var family: String = str(entry["ground_cover"].get("family", ""))
+			cover[family] = cover.get(family, 0) + 1
+		if entry.get("particles") is Dictionary:
+			air_all += 1
+			var family: String = str(entry["particles"].get("family", ""))
+			air[family] = air.get(family, 0) + 1
+	print("Cover: %d entries, %d drawn: %s" % [cover_all, cover_all - cover.get("", 0), str(cover)])
+	print("Particles: %d entries, %d drawn: %s" % [air_all, air_all - air.get("", 0), str(air)])
+	check(cover_all > 1500 and cover.get("", 0) < cover_all * 0.1, "Nine in ten cover entries find a family")
+	check(air_all > 400 and air.get("", 0) < air_all * 0.05, "Nearly every particles entry finds a family")
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
+	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": built})
+
+func room_id(x: int, y: int) -> String:
+	return "%d" % (1 + x + y * 5)
+
+func window_rooms() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for y: int in range(5):
+		for x: int in range(5):
+			var exits: Dictionary = {}
+			if x > 0: exits["west"] = room_id(x - 1, y)
+			if x < 4: exits["east"] = room_id(x + 1, y)
+			if y > 0: exits["south"] = room_id(x, y - 1)
+			if y < 4: exits["north"] = room_id(x, y + 1)
+			if x == 4 and y == 0: exits["east"] = "26"
+			add_room(map, room_id(x, y), Vector3i(x, y, 0), "FOREST", exits)
+			var leaves: bool = (x + y) % 2 == 0
+			var entry: Dictionary = {"ground_cover": {"kind": "fallen_leaves" if leaves else "mud", "family": "leaves" if leaves else "mud", "amount": "deep"}}
+			if x < 3 and y < 4:
+				entry["particles"] = {"kind": "drips", "family": "drips"} if x != 1 else {"kind": "rain"}
+			overlay.set_room_entry(room_id(x, y), entry)
+	add_room(map, "26", Vector3i(5, 0, 0), "WATER", {"west": room_id(4, 0)})
+	overlay.set_room_entry("26", {"ground_cover": {"kind": "puddles", "family": "puddle"}, "particles": {"kind": "spray", "family": "spray"}})
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var cover: Node = window.place_cover
+	var air: Node = window.place_particles
+	cover.detail = "normal"
+	air.detail = "normal"
+	await frames(2)
+	check(cover.get_parent() == window and air.get_parent() == window, "The window holds both")
+	check(window.desired.size() == 26, "The window holds all 26 rooms: %d" % window.desired.size())
+	print("Covered %d rooms (%d pieces), particles in %d rooms (%d dots); skipped %s" % [cover.covered.size(),
+		cover.piece_count(), air.emitters.size(), air.dot_count(), str(cover.skipped)])
+	check(not "26" in cover.covered and cover.pieces_for("26").is_empty(), "No cover on water")
+	check(cover.covered.size() > 10 and cover.covered.size() <= PlaceCover.DETAIL["normal"]["rooms"], "Rooms covered, capped")
+	check(cover.layers.has("leaves") and cover.layers.has("mud") and cover.layers["leaves"].visible, "A layer per family")
+	check(not cover.layers.has("puddle") or cover.layers["puddle"].multimesh.instance_count == 0, "No puddles drawn")
+	for layer: MultiMeshInstance3D in cover.layers.values():
+		check(layer.multimesh.instance_count <= PlaceCover.MOST_PER_FAMILY, "A family is capped")
+		check(layer.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "No shadows")
+	# Each piece round its room's middle, on its floor, and not in rows: no two at the same distance and angle.
+	var round_ok: bool = true
+	var floor_ok: bool = true
+	for id: String in cover.covered:
+		var middle: Vector3 = window.center(id)
+		var pieces: Array = cover.pieces_for(id)
+		check(pieces.size() >= 5, "Room %s has pieces: %d" % [id, pieces.size()])
+		for piece: Array in pieces:
+			var at: Vector3 = (piece[1] as Transform3D).origin
+			if Vector2(at.x - middle.x, at.z - middle.z).length() > Grid.SIZE * 0.5 * PlaceCover.SPREAD + 0.01:
+				round_ok = false
+			if absf(at.y - middle.y) > PlaceCover.FLOOR_REACH + 0.5:
+				floor_ok = false
+	check(round_ok, "Every piece lies in its room's round area")
+	check(floor_ok, "Every piece lies near its room's floor")
+	# Particles: drips in rooms with them, none for rain, none on the water room's spray once out of the nearest.
+	for id: String in air.emitters:
+		var kind: String = str(overlay.data["rooms"][id]["particles"]["kind"])
+		check(kind != "rain", "No particles for rain (room %s)" % id)
+		check(air.emitters[id].amount <= PlaceParticles.AMOUNT_MOST, "A room's dots are capped")
+	check(air.emitters.size() > 0 and air.emitters.size() <= PlaceParticles.DETAIL["normal"]["rooms"], "Emitters, capped: %d" % air.emitters.size())
+	# The Laptop detail: fewer rooms, fewer pieces.
+	var normal_pieces: int = cover.piece_count()
+	cover.detail = "near"
+	air.detail = "near"
+	await frames(2)
+	check(cover.covered.size() <= PlaceCover.DETAIL["near"]["rooms"] and cover.piece_count() < normal_pieces,
+		"Near detail covers fewer rooms with fewer pieces: %d, %d" % [cover.covered.size(), cover.piece_count()])
+	check(air.emitters.size() <= PlaceParticles.DETAIL["near"]["rooms"], "Near detail: at most %d emitters" % PlaceParticles.DETAIL["near"]["rooms"])
+	cover.detail = "normal"
+	air.detail = "normal"
+	await frames(2)
+	# Discovery mode: only the rooms entered.
+	var knowledge := ProfileKnowledge.new()
+	knowledge.persist = false
+	for id: String in ["1", "2", "6"]:
+		knowledge.record_visit(map, id, "live")
+	map.discovery.configure(map, knowledge.data, true)
+	await frames(3)
+	var only: bool = true
+	for id: String in cover.covered:
+		if not id in ["1", "2", "6"]:
+			only = false
+	for id: String in air.emitters:
+		if not id in ["1", "2", "6"]:
+			only = false
+	check(only and cover.covered.size() > 0 and cover.skipped.get("3", "") == "not entered", "Discovery: only rooms entered: %s" % str(cover.covered))
+	map.discovery.configure(map, knowledge.data, false)
+	await frames(3)
+	check(cover.covered.size() > 10, "The mode off covers them all again")
+	window.details_shown = false
+	await frames(2)
+	check(not cover.visible and not air.visible, "Hidden in the whole-map view")
+	# The place mist thins near the camera; the maze's does not.
+	var mist: Node = window.maze_mist
+	var place: ShaderMaterial = mist.place_instance.material_override
+	var maze: ShaderMaterial = mist.mesh_instance.material_override
+	check(is_equal_approx(float(place.get_shader_parameter("near_to")), MazeMist.NEAR_TO)
+		and float(place.get_shader_parameter("near_least")) < 0.5, "The place mist thins near the camera")
+	var maze_near: Variant = maze.get_shader_parameter("near_to")
+	check(maze_near == null or float(maze_near) == 0.0, "The maze's mist does not")
+	knowledge.free()
+	window.queue_free()
+	await frames(2)

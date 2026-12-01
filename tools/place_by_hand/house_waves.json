@@ -1,0 +1,8356 @@
+{
+"about": "FEAT.271, written by tools/house_waves.py: each building's place, model type and seat, or why not",
+"rows": [
+{
+"rooms": [
+"126"
+],
+"name": "Inside a Hunter's Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.13,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-126",
+"front": "125 west",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.18,
+"cut": 0.11,
+"at": [
+41.3237,
+-64.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"438"
+],
+"name": "Inside a Small Shack",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.04,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-438",
+"front": "437 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.09,
+"cut": 0.0,
+"at": [
+48.7069,
+-65.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"581",
+"582"
+],
+"name": "Shepherdess' Home",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:shepherdess-home",
+"front": "580 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 0.875,
+"fill": 0.53,
+"cut": 1.18,
+"at": [
+34.0,
+-56.7379
+],
+"how": "smaller"
+},
+"size": [
+0.569,
+0.476
+]
+},
+{
+"rooms": [
+"649",
+"650"
+],
+"name": "A Small Farmhouse",
+"kind": "farm",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"707"
+],
+"name": "A Hunting Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.45,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "it stands by a town: its place in the town's layout stays",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"744"
+],
+"name": "Above a Mine Entrance",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 3.12,
+"drawn": "model",
+"town": false,
+"land": "hills/mountains; land in the room 23.6 to 29.3",
+"status": "in place",
+"why": "a hand placed its room 744 (a map edit's position or size): a space would drop that line; the land under it is not level (3.12 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"760"
+],
+"name": "The Stables",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.08,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 760 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"776"
+],
+"name": "Oak Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.25,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 776 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"778",
+"779"
+],
+"name": "Roadside Alehouse",
+"kind": "inn or shop",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:roadside-alehouse): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"825",
+"826",
+"827",
+"828"
+],
+"name": "Inside the Old Lodge",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:inside-the-old-lodge",
+"front": "815 north",
+"type": "House_Ruined",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.99,
+"cut": 0.76,
+"at": [
+65.0,
+-43.2241
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.552
+]
+},
+{
+"rooms": [
+"856"
+],
+"name": "Inside the Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.33,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-856",
+"front": "857 north",
+"type": "Barn",
+"others": [
+"855 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.17,
+"cut": 0.0,
+"at": [
+68.0,
+-47.15
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"878"
+],
+"name": "A Dwarven Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.3,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-878",
+"front": "877 west",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.43,
+"cut": 0.0,
+"at": [
+61.2281,
+-55.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"973"
+],
+"name": "A Small Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-973",
+"front": "972 west",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.05,
+"cut": 0.02,
+"at": [
+67.3238,
+-56.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"1020"
+],
+"name": "Old Ruins",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "abandoned",
+"pad_move": 0.04,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 1020 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"1152"
+],
+"name": "Shelter",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.24,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1152",
+"front": "1151 east",
+"type": "Timbered_House",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.27,
+"cut": 0.0,
+"at": [
+65.8247,
+-68.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"1389"
+],
+"name": "Hay Storage",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.06,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1389",
+"front": "1358 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.3,
+"at": [
+64.0,
+-81.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"1390"
+],
+"name": "A Small Stable",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1390",
+"front": "1359 south",
+"type": "Small_Shed",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.06,
+"at": [
+65.0,
+-81.7078
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+]
+},
+{
+"rooms": [
+"1396"
+],
+"name": "An Outhouse",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "hobbit",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1396",
+"front": "1393 east",
+"type": "Small_Shed",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.02,
+"at": [
+66.7078,
+-81.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+]
+},
+{
+"rooms": [
+"1483"
+],
+"name": "Elven Farm House",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1483",
+"front": "1482 south",
+"type": "Farmhouse",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.03,
+"cut": 0.0,
+"at": [
+91.0,
+-85.6791
+],
+"how": "as it stands"
+},
+"size": [
+0.7,
+0.358
+]
+},
+{
+"rooms": [
+"1983"
+],
+"name": "In a Tree House",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 2.07,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-1983",
+"front": "17882 west",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 2.15,
+"cut": 0.0,
+"at": [
+111.2403,
+-83.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.519
+]
+},
+{
+"rooms": [
+"2044"
+],
+"name": "A Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.11,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-2044",
+"front": "1998 south",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.06,
+"at": [
+115.0,
+-86.6762
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"2069"
+],
+"name": "A Crumbling House",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-2069",
+"front": "2070 west",
+"type": "Ruined_Cabin",
+"others": [
+"2067 south",
+"2072 north"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.4,
+"at": [
+104.2931,
+-91.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"2163"
+],
+"name": "Ranger Outpost",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "dunedain",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:ranger-outpost): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"2205",
+"2206",
+"2207",
+"2208"
+],
+"name": "In a Hobbit Hole",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:in-a-hobbit-hole",
+"front": "1896 north",
+"type": "Hobbit_Two_Wing",
+"others": [
+"2212 south"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.0,
+"at": [
+148.0,
+-84.3397
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.321
+]
+},
+{
+"rooms": [
+"2261",
+"2262"
+],
+"name": "Inside a Small Hobbit Hole",
+"kind": "inn or shop",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:inside-a-small-hobbit-hole): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"2664"
+],
+"name": "The Floating Log",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 1.94,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "it stands by a town: its place in the town's layout stays; the land under it is not level (1.94 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
+},
+{
+"rooms": [
+"2777"
+],
+"name": "Abandoned Hobbit Hole",
+"kind": "house",
+"where": "instance",
+"wave": null,
+"culture": "hobbit",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"2905",
+"2906",
+"2907",
+"2908",
+"2909",
+"2910",
+"2911",
+"2912"
+],
+"name": "Deserted Smial",
+"kind": "inn or shop",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:deserted-smial): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"3138",
+"3139",
+"3140"
+],
+"name": "Kitchen",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.07,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "it stands by a town: its place in the town's layout stays",
+"model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
+},
+{
+"rooms": [
+"3141",
+"3142",
+"3143",
+"3144",
+"3145",
+"3146"
+],
+"name": "Maggot's Farm",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "its rooms are part of a larger place: space:maggot-s-farm"
+},
+{
+"rooms": [
+"3304"
+],
+"name": "The Pony Stall",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.22,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-3304",
+"front": "3275 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.05,
+"cut": 0.2,
+"at": [
+177.0,
+-120.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"3956"
+],
+"name": "In an Overgrown House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-space-in-fornost-1",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"3974"
+],
+"name": "Inside the Old House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.16,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-space-in-fornost-1",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"4336",
+"4337",
+"4338",
+"4339"
+],
+"name": "Hidden Islet",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "no dry compass way in from outside (its ways: down, east, up, west)"
+},
+{
+"rooms": [
+"4644"
+],
+"name": "Blackened Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.06,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-4644",
+"front": "4646 south",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.11,
+"cut": 0.0,
+"at": [
+242.0,
+-73.7069
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"4655"
+],
+"name": "Old Watchtower",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"4750"
+],
+"name": "Farmer's Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.06,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-4750",
+"front": "115031 north",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.08,
+"at": [
+238.0,
+-70.3238
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"4765",
+"18046",
+"18047"
+],
+"name": "Left Wing of a Dunadan Mansion",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "dunedain",
+"state": "worn",
+"pad_move": 3.4,
+"drawn": "model",
+"town": false,
+"land": "field; land in the room 3.4 to 4.8",
+"status": "in place",
+"why": "a hand line already holds this place (space:left-wing-of-a-dunadan-mansion): a hand's work is not overwritten; the land under it is not level (3.40 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"4975",
+"17988",
+"119718"
+],
+"name": "The Entrance Hall",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "dunedain",
+"state": "ruined",
+"pad_move": 0.08,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-4975",
+"front": "4976 south",
+"type": "House_Ruined",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.24,
+"at": [
+257.0,
+-82.7759
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.552
+]
+},
+{
+"rooms": [
+"5049"
+],
+"name": "Before the Castle Gate",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "dunedain",
+"state": "ruined",
+"pad_move": 0.29,
+"drawn": "gem",
+"town": false,
+"status": "as it is",
+"why": "a room of space:before-the-castle-gate, a place the hand rejected: it stays as it is until the hand redoes that place"
+},
+{
+"rooms": [
+"5280"
+],
+"name": "A Burial Crypt",
+"kind": "crypt",
+"where": "in its room",
+"wave": 2,
+"culture": "dunedain",
+"state": "",
+"pad_move": 0.45,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 5280 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Dark_Chapel.glb"
+},
+{
+"rooms": [
+"5497",
+"5498"
+],
+"name": "Sagging Shack",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-5497",
+"front": "5496 west",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.0,
+"at": [
+303.2931,
+-81.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"5514"
+],
+"name": "Sagging Shack",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-5514",
+"front": "5496 north",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.0,
+"at": [
+304.0,
+-80.2931
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"5704"
+],
+"name": "The Entrance Hall of the Temple",
+"kind": "temple",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "ruined",
+"pad_move": 0.84,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "a hand line already holds this place (space:the-entrance-hall-of-the-temple): a hand's work is not overwritten; the land under it is not level (0.84 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
+},
+{
+"rooms": [
+"5770",
+"5771",
+"5772",
+"5773"
+],
+"name": "Path to the Inn",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:the-inn-at-the-last-bridge): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"5994",
+"5995",
+"17767",
+"17768",
+"17769",
+"17770"
+],
+"name": "In an Old Kitchen",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.64,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-dirty-livingroom; the land under it is not level (0.64 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb"
+},
+{
+"rooms": [
+"6164",
+"6165",
+"6166",
+"6167",
+"6168",
+"6169"
+],
+"name": "A Musty Old Room",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.32,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand line already holds this place (space:a-musty-old-room): a hand's work is not overwritten",
+"model": "res://assets/props/meshy-houses/Tudor_Cottage.glb"
+},
+{
+"rooms": [
+"6561",
+"6562",
+"6563"
+],
+"name": "Fortress",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 1.2,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 6561 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (1.20 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb"
+},
+{
+"rooms": [
+"7298"
+],
+"name": "The Hunter's Lodge",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 7.62,
+"drawn": "model",
+"town": false,
+"land": "field; land in the room 20.7 to 28.7",
+"status": "in place",
+"why": "the layout draws its room 7298 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (7.62 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"7360"
+],
+"name": "Troll's Hideout",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 3.04,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-7360",
+"front": "7366 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": -1.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.65,
+"cut": 2.96,
+"at": [
+401.9375,
+-71.7719
+],
+"how": "slid along the side"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"7574"
+],
+"name": "Inside the Gate",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.76,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 7574 (a map edit's position or size): a space would drop that line; the land under it is not level (0.76 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"7576"
+],
+"name": "Town Hall",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.19,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 7576 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"7578"
+],
+"name": "Hillmen House",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.19,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 7578 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"7730"
+],
+"name": "Small Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 4.29,
+"drawn": "model",
+"town": false,
+"land": "hills/mountains; land in the room 28.4 to 31.5",
+"status": "in place",
+"why": "a hand placed its room 7730 (a map edit's position or size): a space would drop that line; the land under it is not level (4.29 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"7801"
+],
+"name": "Broken-down Guardshack",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:alley",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"7810"
+],
+"name": "In the Kiln",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:alley",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"7817",
+"7819",
+"7820"
+],
+"name": "An Abandoned Hut",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:an-abandoned-hut",
+"front": "7816 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.33,
+"cut": 2.89,
+"at": [
+426.7069,
+-56.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"7870",
+"7871",
+"7872",
+"7873",
+"7874",
+"7875",
+"7876"
+],
+"name": "Barracks",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "orc",
+"state": "defiled",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"8343"
+],
+"name": "Animal Pen",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 26.92,
+"drawn": "other or none",
+"town": false,
+"land": "mountains; land in the room 33.0 to 63.1",
+"status": "refused",
+"why": "a hand placed its room 8343 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"8558"
+],
+"name": "An Old Mountain Hut",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:an-old-mountain-hut): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"9174",
+"9175"
+],
+"name": "Flimsy Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.3,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 9174 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"9176",
+"9177",
+"9178",
+"9179",
+"9180",
+"9181",
+"9182",
+"9183",
+"9184",
+"9185",
+"9186",
+"9187"
+],
+"name": "A Flooded Escape Tunnel",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "orc",
+"state": "defiled",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:a-flooded-escape-tunnel): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"9188"
+],
+"name": "Ruined Cottage",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "orc",
+"state": "defiled",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 9188 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"9211",
+"9212"
+],
+"name": "Inside the Belly of an Old Tree",
+"kind": "tree home",
+"where": "in its room",
+"wave": 2,
+"culture": "natural",
+"state": "ruined",
+"pad_move": 0.99,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 9211 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.99 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
+},
+{
+"rooms": [
+"9547"
+],
+"name": "Humble Home",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "beorning",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:humble-home): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"9576"
+],
+"name": "Bee-keeper's Abode",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 9576 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"9577",
+"9579"
+],
+"name": "Trapper's Lodge",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "icon house",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:trapper-s-lodge): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"9757",
+"9758",
+"9759"
+],
+"name": "An Untidy Kitchen",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "beorning",
+"state": "worn",
+"pad_move": 0.35,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 9757 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"10344",
+"109439"
+],
+"name": "Inside a House",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:inside-a-house): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"10357"
+],
+"name": "Home of a Woodman",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.18,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 10357 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"10960"
+],
+"name": "A Small Cottage",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-10960",
+"front": "10959 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.03,
+"cut": 0.01,
+"at": [
+216.7069,
+-143.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"10966",
+"11018",
+"11019",
+"11020",
+"11021",
+"11022",
+"11023",
+"11024",
+"11025",
+"11026",
+"111269"
+],
+"name": "A Prison Cell",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:a-prison-cell",
+"front": "10969 north",
+"type": "tower",
+"others": [],
+"icon": "tower",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.57,
+"at": [
+220.0,
+-144.25
+],
+"how": "as it stands"
+},
+"size": [
+0.5,
+0.5
+]
+},
+{
+"rooms": [
+"10991"
+],
+"name": "A Dirty Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-10991",
+"front": "10995 west",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.16,
+"at": [
+216.3237,
+-150.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"11009",
+"17922",
+"17923",
+"17924",
+"17925",
+"17926"
+],
+"name": "An Old Farmhouse",
+"kind": "farm",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"11030"
+],
+"name": "Inside a Large Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11030",
+"front": "11029 south",
+"type": "Large_Barn",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.04,
+"cut": 0.42,
+"at": [
+221.0,
+-152.9
+],
+"how": "as it stands"
+},
+"size": [
+0.455,
+0.8
+]
+},
+{
+"rooms": [
+"11099",
+"11146"
+],
+"name": "Ruined Inn",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.22,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11099",
+"front": "10525 west",
+"type": "House_Ruined",
+"others": [
+"11100 east"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.03,
+"at": [
+208.2241,
+-146.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.552
+]
+},
+{
+"rooms": [
+"11106"
+],
+"name": "Collapsed Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11106",
+"front": "11111 south",
+"type": "Barn",
+"others": [
+"11107 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.01,
+"cut": 0.02,
+"at": [
+206.0,
+-144.85
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"11110",
+"11145"
+],
+"name": "Decayed Farm House",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11110",
+"front": "11111 north",
+"type": "Farmhouse",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.01,
+"cut": 0.03,
+"at": [
+206.0,
+-143.3209
+],
+"how": "as it stands"
+},
+"size": [
+0.7,
+0.358
+]
+},
+{
+"rooms": [
+"11230"
+],
+"name": "The Boat House",
+"kind": "house",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11288",
+"11350"
+],
+"name": "Farmer's House",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11288",
+"front": "11285 east",
+"type": "Village_Timber",
+"others": [
+"11290 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.11,
+"at": [
+219.7719,
+-158.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"11289"
+],
+"name": "Large Red Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11289",
+"front": "11293 east",
+"type": "Large_Barn",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.1,
+"at": [
+219.9,
+-159.0
+],
+"how": "as it stands"
+},
+"size": [
+0.455,
+0.8
+]
+},
+{
+"rooms": [
+"11308"
+],
+"name": "Inside a Decaying Tree",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 1.71,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11308",
+"front": "11307 south",
+"type": "Single_Tree_Hollow_Old",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.71,
+"at": [
+214.0,
+-161.661
+],
+"how": "as it stands"
+},
+"size": [
+0.324,
+0.322
+]
+},
+{
+"rooms": [
+"11311"
+],
+"name": "General Store",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11311",
+"front": "11312 north",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "in place",
+"why": "its doorstep 11312 stands in a place drawn apart: it has no floor on the land"
+},
+{
+"rooms": [
+"11315"
+],
+"name": "Large Lovely Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11315",
+"front": "11312 east",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "in place",
+"why": "its doorstep 11312 stands in a place drawn apart: it has no floor on the land"
+},
+{
+"rooms": [
+"11317"
+],
+"name": "Home within the Trees",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11317",
+"front": "11316 north",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "in place",
+"why": "its doorstep 11316 stands in a place drawn apart: it has no floor on the land"
+},
+{
+"rooms": [
+"11318"
+],
+"name": "Baker's Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11318",
+"front": "11319 north",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "in place",
+"why": "its doorstep 11319 stands in a place drawn apart: it has no floor on the land"
+},
+{
+"rooms": [
+"11323"
+],
+"name": "Village Clothery",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 1.41,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11323",
+"front": "11322 south",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 1.64,
+"cut": 0.0,
+"at": [
+214.0,
+-167.7597
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.519
+]
+},
+{
+"rooms": [
+"11326"
+],
+"name": "House in the Trees",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11326",
+"front": "11325 east",
+"type": "Treehouse",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Treehouse.glb",
+"status": "in place",
+"why": "its doorstep 11325 stands in a place drawn apart: it has no floor on the land"
+},
+{
+"rooms": [
+"11331"
+],
+"name": "Inside a Cosy Hut",
+"kind": "hut",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11344",
+"11351",
+"119712"
+],
+"name": "An Old Mill",
+"kind": "mill",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11360"
+],
+"name": "Inside a Small Cabin",
+"kind": "hut",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11394"
+],
+"name": "Inside a Small Farmhouse",
+"kind": "farm",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11404"
+],
+"name": "Inside the Barn",
+"kind": "farm",
+"where": "instance",
+"wave": 0,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "pilot"
+},
+{
+"rooms": [
+"11446",
+"11447",
+"11448",
+"11449",
+"11450",
+"11451",
+"11452",
+"11453",
+"11454",
+"11455",
+"11456",
+"11457",
+"11458",
+"11459",
+"11460",
+"11461",
+"11462",
+"11463",
+"11464",
+"11465",
+"11466",
+"17939"
+],
+"name": "The Entrance Hall",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "dunedain",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"11792",
+"11793"
+],
+"name": "A Fine Lawn",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:mume:2256101): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"11814"
+],
+"name": "Inside the Ruined Building",
+"kind": "temple",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.11,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-11814",
+"front": "11809 north",
+"type": "Temple_Ancient_Stone",
+"others": [],
+"icon": "chapel",
+"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 1.97,
+"cut": 0.0,
+"at": [
+257.0,
+-178.1251
+],
+"how": "as it stands"
+},
+"size": [
+0.8,
+0.75
+]
+},
+{
+"rooms": [
+"11905"
+],
+"name": "Small Wooden Shack",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "no dry compass way in from outside (its ways: east, north, south, west)",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"11935"
+],
+"name": "In a Dusty Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.62,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-11935",
+"front": "99313 north",
+"type": "Barn",
+"others": [
+"11928 south"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.37,
+"at": [
+250.0,
+-166.15
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"12035"
+],
+"name": "Inside the Shed",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.5,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12035",
+"front": "11365 west",
+"type": "Small_Shed",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.64,
+"at": [
+233.2922,
+-164.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+]
+},
+{
+"rooms": [
+"12079",
+"12080"
+],
+"name": "In the Small Cottage",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.22,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand line already holds this place (space:in-the-small-cottage): a hand's work is not overwritten",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"12198"
+],
+"name": "Inside an Abandoned House",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.26,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12198",
+"front": "12197 north",
+"type": "Ruined_Stone_Cottage",
+"others": [
+"12330 east"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.14,
+"at": [
+271.0,
+-167.2603
+],
+"how": "as it stands"
+},
+"size": [
+0.55,
+0.479
+]
+},
+{
+"rooms": [
+"12334",
+"12335",
+"12336",
+"12337",
+"12338",
+"12339",
+"12340"
+],
+"name": "In a Hidden Village",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 12339 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"12344",
+"12345"
+],
+"name": "Alkarambar",
+"kind": "temple",
+"where": "whole cell",
+"wave": 1,
+"culture": "elven",
+"state": "",
+"pad_move": 3.31,
+"drawn": "kit walls",
+"town": false,
+"land": "field; land in the room -0.1 to 7.4",
+"display": "instance",
+"space": "space:house-12344",
+"front": "12343 north",
+"type": "Temple_Ancient_Stone",
+"others": [],
+"icon": "chapel",
+"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
+"status": "proposed",
+"seat": {
+"along": -2.0,
+"inside": false,
+"scale": 0.875,
+"fill": 2.05,
+"cut": 1.38,
+"at": [
+285.875,
+-172.1719
+],
+"how": "smaller"
+},
+"size": [
+0.7,
+0.656
+]
+},
+{
+"rooms": [
+"12558"
+],
+"name": "A Downcast Shelter",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.73,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12558",
+"front": "12557 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.86,
+"cut": 0.0,
+"at": [
+260.7069,
+-182.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"12590",
+"12591"
+],
+"name": "Decaying Building",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "ruined",
+"pad_move": 0.97,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 12590 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.97 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"12686"
+],
+"name": "Hut in the Grasslands",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.26,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12686",
+"front": "12682 east",
+"type": "Small_Cabin",
+"others": [
+"12684 south",
+"12687 north",
+"12884 west"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.59,
+"at": [
+298.6762,
+-174.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"12879"
+],
+"name": "In a Small Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.19,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 12879 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"12893",
+"12892"
+],
+"name": "The Chief's Tent",
+"kind": "tent",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.09,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12893",
+"front": "12896 north",
+"type": "Large_Tent",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.14,
+"at": [
+303.0,
+-175.15
+],
+"how": "as it stands"
+},
+"size": [
+0.339,
+0.7
+]
+},
+{
+"rooms": [
+"12969",
+"12970"
+],
+"name": "A Ruined Watchtower",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "abandoned",
+"pad_move": 0.18,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-12969",
+"front": "13143 west",
+"type": "tower",
+"others": [],
+"icon": "tower",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.22,
+"at": [
+327.25,
+-169.0
+],
+"how": "as it stands"
+},
+"size": [
+0.5,
+0.5
+]
+},
+{
+"rooms": [
+"13125"
+],
+"name": "A Hunter's Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.31,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-13125",
+"front": "13124 east",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.18,
+"cut": 0.31,
+"at": [
+332.6762,
+-166.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"13150"
+],
+"name": "An Abandoned Tavern",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 1.08,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-13150",
+"front": "13149 north",
+"type": "Ruined_Cabin",
+"others": [
+"119633 south"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.61,
+"at": [
+331.0,
+-165.2931
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"13226"
+],
+"name": "A Decaying Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.11,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 13226 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"13227",
+"13228",
+"13229",
+"13230",
+"13231",
+"13232",
+"13233",
+"13234",
+"13235",
+"13236",
+"13393"
+],
+"name": "Dunlending Hut",
+"kind": "hut",
+"where": "instance",
+"wave": null,
+"culture": "dunland",
+"state": "intact",
+"pad_move": null,
+"drawn": "gem",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"13787"
+],
+"name": "A Large Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.1,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-space-in-dunland-3",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"13880"
+],
+"name": "Inside an Old Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-13880",
+"front": "13879 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.07,
+"cut": 0.12,
+"at": [
+314.7069,
+-205.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"13982"
+],
+"name": "Inside a Farm House",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "dunland",
+"state": "intact",
+"pad_move": 0.38,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 13982 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Dunland_Round.glb"
+},
+{
+"rooms": [
+"14034",
+"14035",
+"14036"
+],
+"name": "Ruined Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:ruined-tower-2",
+"front": "14019 north",
+"type": "tower",
+"others": [],
+"icon": "tower",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.2,
+"at": [
+314.0,
+-214.25
+],
+"how": "as it stands"
+},
+"size": [
+0.5,
+0.5
+]
+},
+{
+"rooms": [
+"14140"
+],
+"name": "Storage Lodge",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.2,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-space-in-dunland-2",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"14141"
+],
+"name": "Dunlender Home",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.3,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:a-space-in-dunland-2",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"14358"
+],
+"name": "A Poorly Built Hideaway",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.53,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-14358",
+"front": "14356 west",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.59,
+"at": [
+312.2281,
+-242.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"14409",
+"14410"
+],
+"name": "The Remains of an Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.33,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 14409 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"14419"
+],
+"name": "The Metalworks",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"14420"
+],
+"name": "Stables",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"14422"
+],
+"name": "Rough Barracks",
+"kind": "tent",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"14426"
+],
+"name": "Tailor's Shop",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"14431"
+],
+"name": "The Toad and Whistle Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "dunland",
+"state": "worn",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Dunland_Round.glb"
+},
+{
+"rooms": [
+"14432"
+],
+"name": "Grocer's Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"14433"
+],
+"name": "Small Pub",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:between-the-gates",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"15120",
+"15121"
+],
+"name": "The Huge Wooden Building",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "orc",
+"state": "abandoned",
+"pad_move": 0.85,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-15120",
+"front": "15104 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 1.37,
+"cut": 0.0,
+"at": [
+363.0,
+-146.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"15690",
+"96013"
+],
+"name": "Hidden Camp",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "natural",
+"state": "",
+"pad_move": 0.55,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 15690 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"15697",
+"15698",
+"15699"
+],
+"name": "Ground Floor of a Ruined Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:ground-floor-of-a-ruined-tower",
+"front": "15687 west",
+"type": "tower",
+"others": [],
+"icon": "tower",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": true,
+"scale": 1.0,
+"fill": 1.3,
+"cut": 2.11,
+"at": [
+370.7656,
+-87.0
+],
+"how": "inside the doorstep room"
+},
+"size": [
+0.5,
+0.5
+]
+},
+{
+"rooms": [
+"15920"
+],
+"name": "Abandoned Farm",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.15,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-15920",
+"front": "15923 south",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.2,
+"cut": 0.0,
+"at": [
+364.0,
+-101.7069
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"15929"
+],
+"name": "An Old Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 15929 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"16852"
+],
+"name": "Inside the Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.72,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-16852",
+"front": "16853 west",
+"type": "Barn",
+"others": [
+"16862 north"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.54,
+"at": [
+394.15,
+-169.0
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"17171"
+],
+"name": "On a Flet",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "other or none",
+"town": false,
+"status": "refused",
+"why": "its rooms are part of a larger place: space:path-in-the-mallorn-forest"
+},
+{
+"rooms": [
+"17176",
+"17177",
+"17178",
+"17179"
+],
+"name": "Ruined Mill",
+"kind": "mill",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"17199"
+],
+"name": "Inside a Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 1.64,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 17199 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (1.64 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"17202"
+],
+"name": "Hunter's Cot",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 17202 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"17271"
+],
+"name": "Small Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.68,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 17271 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.68 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"17283"
+],
+"name": "Freuf's Bakery",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.09,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:trail-to-a-farm",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"17285"
+],
+"name": "The Chief's Cabin",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.1,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:trail-to-a-farm",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"17287"
+],
+"name": "A Thatched-roofed House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.1,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:trail-to-a-farm",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"17289"
+],
+"name": "A Storing Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:trail-to-a-farm",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"17292"
+],
+"name": "Inside the Anduin Lighthouse Tavern",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 17292 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"17330"
+],
+"name": "Inside of an Ancient Tree",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 7.39,
+"drawn": "model",
+"town": false,
+"land": "forest; land in the room 3.4 to 14.2",
+"display": "instance",
+"space": "space:house-17330",
+"front": "17329 east",
+"type": "Tree_Trunk_Giant_Chamber",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 0.875,
+"fill": 0.65,
+"cut": 2.42,
+"at": [
+200.7806,
+-80.0
+],
+"how": "smaller"
+},
+"size": [
+0.564,
+0.561
+]
+},
+{
+"rooms": [
+"17336"
+],
+"name": "The Entrance to the Flower Garden",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.06,
+"drawn": "other or none",
+"town": false,
+"display": "instance",
+"space": "space:house-17336",
+"front": "3273 south",
+"type": "Timbered_House",
+"others": [
+"3275 north"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.07,
+"at": [
+177.0,
+-118.8247
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"17483"
+],
+"name": "",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "other or none",
+"town": false,
+"status": "refused",
+"why": "no dry compass way in from outside (its ways: none)"
+},
+{
+"rooms": [
+"17531",
+"17532",
+"17533"
+],
+"name": "Gware's Retreat",
+"kind": "inn or shop",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:gware-s-retreat-home",
+"front": "2101 north",
+"model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+"at": [
+121.0,
+-82.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"17692",
+"929",
+"982"
+],
+"name": "Abandoned Farmhouse",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 982 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"17695"
+],
+"name": "Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.06,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 17695 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"17699",
+"17873",
+"19823"
+],
+"name": "Foyer",
+"kind": "inn or shop",
+"where": "instance",
+"wave": 3,
+"culture": "dwarven",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:foyer",
+"front": "2160 south",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"at": [
+129.0,
+-91.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"17708"
+],
+"name": "The Golden Perch",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": 0.02,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "it stands by a town: its place in the town's layout stays",
+"model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb"
+},
+{
+"rooms": [
+"17758",
+"17759"
+],
+"name": "Old Fortress Ruins",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"17787",
+"17788",
+"17789",
+"17790"
+],
+"name": "Inside the Hut",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:inside-the-hut",
+"front": "8344 west",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"at": [
+461.188,
+-56.84
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"17794",
+"17795",
+"17796",
+"17797",
+"17798",
+"17799"
+],
+"name": "Jasper's Tavern",
+"kind": "farm",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"17806",
+"17807",
+"17808",
+"17809",
+"17810",
+"17815",
+"758",
+"759"
+],
+"name": "Hall of Heroes",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "dwarven",
+"state": "intact",
+"pad_move": null,
+"drawn": "gem",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"17933",
+"17934",
+"17935"
+],
+"name": "A Small Rotten Hut",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:a-small-rotten-hut",
+"front": "9944 west",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.51,
+"cut": 0.0,
+"at": [
+507.2931,
+-54.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"18071",
+"18072",
+"18073"
+],
+"name": "A Small Garden",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": true,
+"status": "refused",
+"why": "an exception (house_exceptions.json): a legend home on a town's street: stays as it is"
+},
+{
+"rooms": [
+"18534",
+"18547",
+"18548"
+],
+"name": "Guardpost along the Wall",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.2,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 18534 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"18541",
+"18542",
+"18543"
+],
+"name": "A Small Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.28,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-18541",
+"front": "18545 west",
+"type": "Barn",
+"others": [
+"18540 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.06,
+"at": [
+334.15,
+-227.0
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"18573",
+"18766",
+"18822"
+],
+"name": "Weed-filled Courtyard",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "rohan",
+"state": "abandoned",
+"pad_move": 0.4,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-18573",
+"front": "18821 west",
+"type": "Barn",
+"others": [
+"18572 east"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.37,
+"at": [
+346.15,
+-247.0
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"18761",
+"18762"
+],
+"name": "Decaying Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.23,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:overgrown-farmyard",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"18765",
+"96195"
+],
+"name": "Inside a Decrepit Dwelling",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-18765",
+"front": "18572 south",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.16,
+"at": [
+345.0,
+-247.7069
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"18767"
+],
+"name": "A Large Dwelling",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-18767",
+"front": "18768 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.18,
+"cut": 0.33,
+"at": [
+343.0,
+-254.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"18769"
+],
+"name": "In a Small Farm House",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-18769",
+"front": "18768 north",
+"type": "Farmhouse",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.3,
+"cut": 0.32,
+"at": [
+343.0,
+-253.3209
+],
+"how": "as it stands"
+},
+"size": [
+0.7,
+0.358
+]
+},
+{
+"rooms": [
+"18794"
+],
+"name": "Large Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "rohan",
+"state": "intact",
+"pad_move": 0.43,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 18794 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"18795"
+],
+"name": "Large Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "rohan",
+"state": "intact",
+"pad_move": 0.26,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 18795 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"18806",
+"18807",
+"18808",
+"18809",
+"18810",
+"18811",
+"18812",
+"18813",
+"18814",
+"18815",
+"18816",
+"18817",
+"18818",
+"18819",
+"18820",
+"18829"
+],
+"name": "North Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "rohan",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:a-space-in-rohan-1): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"18863"
+],
+"name": "A Small Stall",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 18863 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"21365"
+],
+"name": "An Abandoned Ent-home",
+"kind": "tree home",
+"where": "in its room",
+"wave": 2,
+"culture": "ent",
+"state": "abandoned",
+"pad_move": 0.23,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 21365 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+},
+{
+"rooms": [
+"21418",
+"21419",
+"21421",
+"21422",
+"21423",
+"21424",
+"21425",
+"21426",
+"21427",
+"21428",
+"21429",
+"21430"
+],
+"name": "A Shabby Stone Well",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:a-shabby-stone-well",
+"front": "21270 west",
+"type": "Small_Shed",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": -4.0,
+"inside": false,
+"scale": 0.75,
+"fill": 0.0,
+"cut": 3.04,
+"at": [
+386.3441,
+-181.25
+],
+"how": "smaller"
+},
+"size": [
+0.338,
+0.312
+]
+},
+{
+"rooms": [
+"21921"
+],
+"name": "Hythe on the Celebrant",
+"kind": "house",
+"where": "instance",
+"wave": null,
+"culture": "elven",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"21932"
+],
+"name": "Thatched Workshop",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "elven",
+"state": "intact",
+"pad_move": 0.78,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 21932 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.78 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Elven_Cottage.glb"
+},
+{
+"rooms": [
+"38004"
+],
+"name": "Durin's Tower",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "dwarven",
+"state": "",
+"pad_move": 20.97,
+"drawn": "model",
+"town": false,
+"land": "mountains/tunnel; land in the room 160.2 to 190.0",
+"status": "as it is",
+"why": "a room of space:the-endless-stair, a place the hand rejected: it stays as it is until the hand redoes that place"
+},
+{
+"rooms": [
+"75954",
+"75955",
+"75956",
+"75957",
+"75958",
+"75959",
+"75960"
+],
+"name": "Inside a Ruined Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "dunedain",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:inside-a-ruined-tower",
+"front": "5284 north",
+"type": "tower",
+"others": [],
+"icon": "tower",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": true,
+"scale": 1.0,
+"fill": 2.53,
+"cut": 0.2,
+"at": [
+289.0,
+-76.7656
+],
+"how": "inside the doorstep room"
+},
+"size": [
+0.5,
+0.5
+]
+},
+{
+"rooms": [
+"78443",
+"78444",
+"78445",
+"78448",
+"78449",
+"79965"
+],
+"name": "Kitchen",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.27,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 78443 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"78446",
+"78447"
+],
+"name": "A Small Barn",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:a-small-barn",
+"front": "14379 north",
+"type": "Barn",
+"others": [
+"116167 south"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.28,
+"at": [
+321.0,
+-239.15
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"93651"
+],
+"name": "Inside a Small Stone Building",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "",
+"pad_move": 0.25,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 93651 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"95209",
+"95287"
+],
+"name": "The Long Slope",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "kit walls",
+"town": false,
+"status": "joins",
+"space": "space:the-catacombs",
+"why": "every way out of it leads into space:the-catacombs: its rooms are that place (FEAT.212 step 2, by hand in layout_hand.json)"
+},
+{
+"rooms": [
+"95760",
+"95761",
+"95762",
+"99350"
+],
+"name": "Under the Causeway",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "dunedain",
+"state": "",
+"pad_move": 5.09,
+"drawn": "other or none",
+"town": false,
+"land": "forest/shallow/water; land in the room -3.0 to -0.2",
+"status": "refused",
+"why": "a hand placed its room 95760 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"96165",
+"96166",
+"96167"
+],
+"name": "Colourful Study",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:colourful-study-home",
+"front": "3168 west",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"at": [
+178.0,
+-92.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"96168",
+"96169",
+"96170",
+"96171"
+],
+"name": "Inside the Watchtower",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.26,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 96168 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"97154"
+],
+"name": "Inside a Fallen Tree",
+"kind": "tree home",
+"where": "in its room",
+"wave": 2,
+"culture": "natural",
+"state": "abandoned",
+"pad_move": 0.25,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 97154 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-lcplants/Fallen_Trunk_C.glb"
+},
+{
+"rooms": [
+"97493"
+],
+"name": "Outpost",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.33,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 97493 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"97574"
+],
+"name": "Inside a Cabin",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.35,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 97574 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"98196",
+"98197",
+"98198",
+"98199"
+],
+"name": "Threshold to a Shelter",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:threshold-to-a-shelter): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"98356"
+],
+"name": "Up in the Outlook Post",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "other or none",
+"town": false,
+"status": "refused",
+"why": "no dry compass way in from outside (its ways: down)"
+},
+{
+"rooms": [
+"98464"
+],
+"name": "Inside the Musty Lodge",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.41,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 98464 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"98745"
+],
+"name": "A Small Hut in the Plains",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 98745 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"98810"
+],
+"name": "Rich Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "defiled",
+"pad_move": 1.24,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 98810 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (1.24 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"98916",
+"98917",
+"98920",
+"98921"
+],
+"name": "A Small House",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:a-small-house-2",
+"front": "98914 south",
+"type": "House_Ruined",
+"others": [
+"98918 north"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.66,
+"at": [
+471.0,
+-138.2759
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.552
+]
+},
+{
+"rooms": [
+"98919"
+],
+"name": "Abandoned Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.1,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 98919 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"101284"
+],
+"name": "Inside a Tent",
+"kind": "tent",
+"where": "instance",
+"wave": null,
+"culture": "orc",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"101422",
+"101423",
+"101424"
+],
+"name": "Anton's Green Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:anton-s-green-tower",
+"front": "1878 north",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+"at": [
+132.0,
+-86.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"101434",
+"101435",
+"17697"
+],
+"name": "Nerak's Study",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "natural",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:wooden-foyer-home",
+"front": "2016 south",
+"model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+"at": [
+113.0,
+-93.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"101638",
+"101639"
+],
+"name": "A Ruined Building",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 101638 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"101674",
+"101675",
+"101676"
+],
+"name": "Entering a Damp Chamber",
+"kind": "tower",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.85,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 101674 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.85 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"101802",
+"101803"
+],
+"name": "An Animal Paddock",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:an-animal-paddock): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"103074",
+"103075",
+"103076"
+],
+"name": "Inside a Dim Hobbit Hole",
+"kind": "house",
+"where": "instance",
+"wave": null,
+"culture": "hobbit",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"103125"
+],
+"name": "Dugout Room in the Brambles",
+"kind": "dugout",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "kit walls",
+"town": false,
+"status": "in place",
+"why": "its rooms and its doorstep 103124 are one place the rules found (space:bramble-tunnel): a space would take the doorstep off the land",
+"model": "res://assets/props/meshy-houses/Hobbit_Overgrown.glb"
+},
+{
+"rooms": [
+"103342",
+"116135",
+"116136",
+"116137",
+"116138",
+"2147",
+"2152",
+"2153",
+"2154",
+"2155",
+"2156",
+"2157",
+"2172"
+],
+"name": "Temple Ruins",
+"kind": "temple",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "door only (none)",
+"town": false,
+"status": "apart",
+"space": "space:temple-ruins",
+"front": "2148 south",
+"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
+"at": [
+121.5,
+-92.625
+],
+"size": [
+0.8,
+0.75
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"103448",
+"5045",
+"5046",
+"5047",
+"5048",
+"5086",
+"5087",
+"5088",
+"5089",
+"5091",
+"5092",
+"5093",
+"5094",
+"5095",
+"5096",
+"5097",
+"5098",
+"5099",
+"5100"
+],
+"name": "Entrance to the Castle Keep",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "dunedain",
+"state": "ruined",
+"pad_move": null,
+"drawn": "gem",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"103449"
+],
+"name": "A Shelter Cluttered with Goods",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.09,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-103449",
+"front": "114524 south",
+"type": "Timbered_House",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.12,
+"at": [
+66.0,
+-78.8247
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"103778",
+"103779"
+],
+"name": "A Dark Forest Chapel",
+"kind": "temple",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "defiled",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:a-dark-forest-chapel): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"104067",
+"104068",
+"17718"
+],
+"name": "The Zarboff Smial",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "worn",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:the-zarboff-smial",
+"front": "3087 west",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"at": [
+188.6915,
+-80.0
+],
+"size": [
+0.65,
+0.321
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"104072"
+],
+"name": "Ruined Barracks",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:ruins-of-a-house",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"104543"
+],
+"name": "Inside a Cottage",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.44,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 104543 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"104579",
+"104580",
+"104625",
+"104626",
+"104627",
+"104628",
+"104629"
+],
+"name": "Farmyard",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 104579 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"104736"
+],
+"name": "Lumberjack's Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.03,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 104736 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"104742",
+"104743"
+],
+"name": "Well-kept Barn",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:well-kept-barn): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"104817"
+],
+"name": "Herder's Lodge",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.41,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 104817 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"105039",
+"13463"
+],
+"name": "Old Pantry",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "door only (inset)",
+"town": false,
+"status": "refused",
+"why": "an exception (house_exceptions.json): a legend home entered from the water: no ground for a house"
+},
+{
+"rooms": [
+"105509"
+],
+"name": "Remnants of a Pen",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:an-overgrown-courtyard",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"105510",
+"105511"
+],
+"name": "Blackened Walls",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:an-overgrown-courtyard",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"105513"
+],
+"name": "An Abandoned Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.16,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 105513 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"105523",
+"105524",
+"105525"
+],
+"name": "Ruins of a Building",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:ruins-of-a-building",
+"front": "105522 north",
+"type": "House_Ruined",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 2.44,
+"at": [
+479.0,
+-123.2241
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.552
+]
+},
+{
+"rooms": [
+"106417"
+],
+"name": "A Deteriorating Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.2,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 106417 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"107232"
+],
+"name": "Inside the Hive",
+"kind": "hive",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 1.29,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-107232",
+"front": "107231 south",
+"type": "Trunk_Bee_Hollow",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.93,
+"cut": 0.0,
+"at": [
+565.0,
+-85.6307
+],
+"how": "as it stands"
+},
+"size": [
+0.262,
+0.261
+]
+},
+{
+"rooms": [
+"107236"
+],
+"name": "Huge, Rotten Trunk",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "kit walls",
+"town": false,
+"display": "instance",
+"space": "space:house-107236",
+"front": "107237 south",
+"type": "Single_Tree_Hollow_Old",
+"others": [
+"107235 west",
+"107238 east"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.4,
+"at": [
+567.0,
+-80.661
+],
+"how": "as it stands"
+},
+"size": [
+0.324,
+0.322
+]
+},
+{
+"rooms": [
+"107263",
+"107264"
+],
+"name": "Inside an Oak",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.34,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 107264 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+},
+{
+"rooms": [
+"107545",
+"107546",
+"107566"
+],
+"name": "Sleeping Quarters",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 107545 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"108320",
+"1361",
+"1385",
+"1386",
+"1387",
+"1388"
+],
+"name": "Entranceway inside a Farmhouse",
+"kind": "farm",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"108347",
+"108348"
+],
+"name": "Winemaker's Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.02,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-108347",
+"front": "417 north",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.0,
+"at": [
+49.0,
+-69.3238
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"108367",
+"18074",
+"19847"
+],
+"name": "A Perfectly Clean Hobbit Hole",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:a-perfectly-clean-hobbit-hole-home",
+"front": "108356 east",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"at": [
+186.3085,
+-72.0
+],
+"size": [
+0.65,
+0.321
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"108549"
+],
+"name": "Blacktoe's Beautiful Retreat",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:blacktoe-s-beautiful-retreat",
+"front": "108548 east",
+"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+"at": [
+133.296,
+-88.0
+],
+"size": [
+0.45,
+0.346
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"109137"
+],
+"name": "The Outer Threads of the Spider Web",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 4.7,
+"drawn": "other or none",
+"town": false,
+"land": "forest; land in the room 6.6 to 6.8",
+"status": "refused",
+"why": "a hand placed its room 109137 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"109138"
+],
+"name": "The Outer Threads of the Spider Web",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 4.78,
+"drawn": "other or none",
+"town": false,
+"land": "forest; land in the room 6.5 to 6.9",
+"status": "refused",
+"why": "a hand placed its room 109138 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"109193"
+],
+"name": "The Outer Threads of the Spider Web",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 4.61,
+"drawn": "other or none",
+"town": false,
+"land": "forest; land in the room 6.7 to 6.8",
+"status": "refused",
+"why": "a hand placed its room 109193 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"109566",
+"109567",
+"109568"
+],
+"name": "An Abandoned Mountain Cabin",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 109566 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"109988"
+],
+"name": "Hideout inside a Tree",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 2.84,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-109988",
+"front": "109989 north",
+"type": "Tree_Trunk_Giant_Chamber",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 2.85,
+"cut": 0.0,
+"at": [
+250.0,
+-183.1793
+],
+"how": "as it stands"
+},
+"size": [
+0.645,
+0.641
+]
+},
+{
+"rooms": [
+"110034"
+],
+"name": "Within an Old Oak",
+"kind": "tree home",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 10.74,
+"drawn": "model",
+"town": false,
+"land": "forest; land in the room -1.5 to 3.5",
+"status": "in place",
+"why": "the layout stands its room 110034 on storey 1 at 66,-76, not at its map cell: as a space's room it would come down onto the land; the land under it is not level (10.74 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+},
+{
+"rooms": [
+"110305"
+],
+"name": "Small Cottage",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 2.77,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110305 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (2.77 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
+},
+{
+"rooms": [
+"110453"
+],
+"name": "Airy House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.33,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110453 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"110456"
+],
+"name": "Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 1.12,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110456 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (1.12 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+},
+{
+"rooms": [
+"110488"
+],
+"name": "Wooden Shelter",
+"kind": "tree home",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.36,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110488 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+},
+{
+"rooms": [
+"110503"
+],
+"name": "Inside a Hunter's Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.48,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110503 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"110528"
+],
+"name": "Shepherd's Home",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.6,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110528 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"110531"
+],
+"name": "Sheepfold",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 1.11,
+"drawn": "other or none",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 110531 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"110540"
+],
+"name": "Whitewashed Kitchen",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 2.34,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:whitewashed-kitchen; the land under it is not level (2.34 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"110566"
+],
+"name": "The Wavecrest Tavern",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "elven",
+"state": "",
+"pad_move": 0.05,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:cobblestone-street",
+"model": "res://assets/props/meshy-houses/Elven_House.glb"
+},
+{
+"rooms": [
+"110583"
+],
+"name": "Isolated House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.08,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110583 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"110627",
+"110628"
+],
+"name": "Inside a Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.39,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110627 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb"
+},
+{
+"rooms": [
+"110630"
+],
+"name": "Well-kept House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "elven",
+"state": "",
+"pad_move": 0.07,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:cobblestone-street",
+"model": "res://assets/props/meshy-houses/Elven_Cottage.glb"
+},
+{
+"rooms": [
+"110638"
+],
+"name": "Fish Shop",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "elven",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:cobblestone-street",
+"model": "res://assets/props/meshy-houses/Elven_Cottage.glb"
+},
+{
+"rooms": [
+"110721"
+],
+"name": "Small Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:small-farmhouse",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb"
+},
+{
+"rooms": [
+"110723"
+],
+"name": "Large Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:small-farmhouse",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+},
+{
+"rooms": [
+"110814",
+"110815",
+"110816",
+"110817"
+],
+"name": "Rundown Entryway",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:rundown-entryway",
+"front": "110813 south",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"apart": true,
+"status": "refused",
+"why": "no seat within the fill limit: least move 5.19 (fill 5.19, cut 1.00)"
+},
+{
+"rooms": [
+"110974",
+"110975",
+"110976",
+"110999"
+],
+"name": "An Old Decaying Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.15,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 110974 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"112549",
+"13762",
+"13763",
+"13764",
+"13765",
+"13767",
+"13768",
+"13769"
+],
+"name": "Dunlending Cottage",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "dunland",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:a-space-in-dunland-1): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"112678"
+],
+"name": "Hunter's Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.19,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-112678",
+"front": "112668 south",
+"type": "Small_Cabin",
+"others": [
+"112653 east"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.17,
+"cut": 0.0,
+"at": [
+97.0,
+-56.6763
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"112802"
+],
+"name": "Home of a Pony Breeder",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.35,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms and its doorstep 112803 are one place the rules found (space:home-of-a-pony-breeder): a space would take the doorstep off the land",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"113019",
+"113020",
+"113021",
+"113022",
+"113030",
+"113031",
+"113760"
+],
+"name": "Stone-walled Corridor",
+"kind": "tower",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"113042",
+"113043",
+"113044",
+"113046",
+"113047",
+"113048",
+"113049",
+"113050"
+],
+"name": "Common Room of The Foaming Mug",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.08,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113042",
+"front": "114553 north",
+"type": "Timbered_House",
+"others": [
+"113041 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"under": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.09,
+"cut": 0.0,
+"at": [
+94.0,
+-52.1753
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"113059"
+],
+"name": "Blacksmith's Workshop",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.02,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113059",
+"front": "116566 south",
+"type": "Village_Timber",
+"others": [
+"119767 east"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.02,
+"cut": 0.03,
+"at": [
+92.0,
+-52.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"113070"
+],
+"name": "In a Pigsty",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113070",
+"front": "113066 south",
+"type": "Small_Shed",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.11,
+"at": [
+88.0,
+-48.7078
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+]
+},
+{
+"rooms": [
+"113072"
+],
+"name": "Low Stone Cabin",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.14,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113072",
+"front": "113060 south",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.23,
+"cut": 0.11,
+"at": [
+91.0,
+-47.6763
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"113080"
+],
+"name": "Pungent Herbal Store",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113080",
+"front": "113054 east",
+"type": "Timbered_House",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.12,
+"at": [
+92.8247,
+-49.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"113199"
+],
+"name": "Deteriorating Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:broken-hilltop",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"113200"
+],
+"name": "Crude Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:broken-hilltop",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"113201"
+],
+"name": "Inside a Large Tent",
+"kind": "tent",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:broken-hilltop",
+"model": "res://assets/props/meshy-houses/Large_Tent.glb"
+},
+{
+"rooms": [
+"113416",
+"113417",
+"119454"
+],
+"name": "The Entrance",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:the-entrance-dwaling-home",
+"front": "108546 west",
+"model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+"at": [
+171.0,
+-65.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"113542",
+"113791",
+"114531",
+"114532",
+"114533",
+"114534",
+"114535",
+"114536",
+"114537",
+"1494"
+],
+"name": "Guard's Quarters",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "elven",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:elostirion): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"113683"
+],
+"name": "Black Hill Stables",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.07,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113683",
+"front": "114553 east",
+"type": "Small_Shed",
+"others": [
+"113041 south",
+"113684 west"
+],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.11,
+"cut": 0.0,
+"at": [
+94.7078,
+-53.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.416
+]
+},
+{
+"rooms": [
+"113693"
+],
+"name": "Simple Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.14,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113693",
+"front": "113052 west",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.19,
+"at": [
+91.2281,
+-51.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"113698"
+],
+"name": "Wooden Farm House",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113698",
+"front": "113696 north",
+"type": "Farmhouse",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.2,
+"at": [
+90.0,
+-45.3209
+],
+"how": "as it stands"
+},
+"size": [
+0.7,
+0.358
+]
+},
+{
+"rooms": [
+"113702"
+],
+"name": "One-room Farmhouse",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.28,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113702",
+"front": "113701 north",
+"type": "Farmhouse",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Farmhouse.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.76,
+"cut": 0.38,
+"at": [
+92.0,
+-45.3209
+],
+"how": "as it stands"
+},
+"size": [
+0.7,
+0.358
+]
+},
+{
+"rooms": [
+"113703",
+"113704",
+"113705"
+],
+"name": "Inside an Old Windmill",
+"kind": "mill",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.18,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113703",
+"front": "113076 north",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.24,
+"cut": 0.13,
+"at": [
+94.0,
+-45.2281
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"113706",
+"113707"
+],
+"name": "Lofty Timbered Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113706",
+"front": "113063 west",
+"type": "Large_Barn",
+"others": [
+"113066 west"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.04,
+"at": [
+87.1,
+-47.0
+],
+"how": "as it stands"
+},
+"size": [
+0.455,
+0.8
+]
+},
+{
+"rooms": [
+"113720",
+"113721",
+"113722"
+],
+"name": "Way Station of Tower Hills",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:way-station-of-tower-hills): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"113742"
+],
+"name": "Ruined Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.69,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-113742",
+"front": "113741 east",
+"type": "Ruined_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.9,
+"cut": 0.0,
+"at": [
+100.7069,
+-63.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.414
+]
+},
+{
+"rooms": [
+"113746"
+],
+"name": "Ruined Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 3.53,
+"drawn": "model",
+"town": false,
+"land": "field/indoors; land in the room 4.9 to 10.1",
+"status": "in place",
+"why": "a hand placed its room 113746 (a map edit's position or size): a space would drop that line; the land under it is not level (3.53 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"113778",
+"113779",
+"113780",
+"113781"
+],
+"name": "Stone Cottage",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:stone-cottage",
+"front": "113777 north",
+"type": "Cosy_Hut",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 2.89,
+"cut": 0.0,
+"at": [
+84.0,
+-69.2941
+],
+"how": "as it stands"
+},
+"size": [
+0.55,
+0.412
+]
+},
+{
+"rooms": [
+"114101",
+"114102",
+"114103",
+"114104",
+"114105",
+"114106",
+"114107",
+"114108",
+"114109",
+"114110",
+"114111",
+"114112",
+"114113",
+"114114",
+"114115",
+"114116",
+"115606"
+],
+"name": "Hidden Orkish Outpost",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "orc",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:hidden-orkish-outpost): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"114932",
+"114934",
+"114936"
+],
+"name": "A Dimly Lit Livingroom",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:a-dimly-lit-livingroom",
+"front": "114930 east",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"at": [
+185.3085,
+-63.0
+],
+"size": [
+0.65,
+0.321
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"114933"
+],
+"name": "Pintsize's Modest Hobbit Home",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:pintsize-s-modest-hobbit-home-home",
+"front": "114930 west",
+"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+"at": [
+184.0,
+-63.0
+],
+"size": [
+1.0,
+1.0
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"114940"
+],
+"name": "Josie's Smial",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": true,
+"status": "refused",
+"why": "an exception (house_exceptions.json): a legend home on a town's street: stays as it is"
+},
+{
+"rooms": [
+"115999"
+],
+"name": "Watchtower",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "no dry compass way in from outside (its ways: down)",
+"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+},
+{
+"rooms": [
+"116009"
+],
+"name": "Stables",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.19,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 116009 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"116125"
+],
+"name": "Goatherd's Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.3,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 116125 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"116452",
+"12811",
+"12812",
+"12813",
+"12814",
+"12815",
+"12816",
+"12817",
+"12818",
+"12819",
+"12821",
+"12822",
+"12823",
+"12824"
+],
+"name": "Underground Stream",
+"kind": "temple",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:secluded-village): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"116579",
+"17816",
+"17817",
+"17818",
+"17819",
+"17820",
+"17821",
+"17875",
+"2017",
+"2018",
+"2019",
+"2020",
+"2021",
+"2022",
+"2023",
+"2024",
+"2025",
+"2027",
+"2028"
+],
+"name": "Green Street",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"display": "instance",
+"space": "space:green-street",
+"front": "1855 south",
+"type": "Hobbit_Great",
+"others": [
+"1856 north"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Hobbit_Great.glb",
+"apart": true,
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 1.07,
+"cut": 0.7,
+"at": [
+113.0,
+-90.6903
+],
+"how": "as it stands"
+},
+"size": [
+0.8,
+0.381
+]
+},
+{
+"rooms": [
+"116627",
+"1582",
+"1583",
+"1584",
+"1585",
+"1586",
+"1587",
+"1588",
+"1589",
+"1590",
+"1591",
+"1592",
+"1593",
+"1594",
+"1595",
+"1596",
+"1598",
+"1599",
+"1600",
+"1601",
+"1602",
+"1603",
+"1604",
+"1605",
+"1956",
+"1957",
+"1958",
+"1959",
+"1960",
+"1962"
+],
+"name": "Elven Village",
+"kind": "temple",
+"where": "instance",
+"wave": 3,
+"culture": "elven",
+"state": "",
+"pad_move": null,
+"drawn": "door only (none)",
+"town": false,
+"status": "refused",
+"why": "an exception (house_exceptions.json): Elven Village, a legend home of 30 rooms: no owned model (building:temple-elven requested, docs/model-requests.md)"
+},
+{
+"rooms": [
+"116651"
+],
+"name": "Farm Stables",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.13,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 116651 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"116655",
+"116656"
+],
+"name": "Farmhouse",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.12,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 116655 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+},
+{
+"rooms": [
+"116673",
+"116674",
+"117448",
+"117449",
+"117450",
+"117451",
+"117452"
+],
+"name": "Entrance Hall of a Small Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:entrance-hall-of-a-small-tower): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"116897"
+],
+"name": "Small Enclosed Shed",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.24,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 116897 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"116935",
+"116938",
+"116939",
+"116940",
+"116941",
+"116942",
+"116943",
+"116944",
+"116945",
+"116946",
+"116947",
+"116948",
+"116949",
+"116950",
+"116951",
+"116952"
+],
+"name": "Dark Entryway",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "dunedain",
+"state": "",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:dark-entryway): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"117057"
+],
+"name": "Forsaken Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.2,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117057 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"117162"
+],
+"name": "Abandoned Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.26,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117162 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"117248"
+],
+"name": "Forest Shelter",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.31,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117248 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"117249",
+"117250",
+"117251"
+],
+"name": "Ground Floor of a Tower",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:ground-floor-of-a-tower): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"117262"
+],
+"name": "Wooden Hut",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 1.18,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-117262",
+"front": "117263 east",
+"type": "Small_Cabin",
+"others": [],
+"icon": "hut",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 1.18,
+"at": [
+217.6763,
+-49.0
+],
+"how": "as it stands"
+},
+"size": [
+0.45,
+0.352
+]
+},
+{
+"rooms": [
+"117319"
+],
+"name": "Dusty Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.06,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117319 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"117320",
+"117321"
+],
+"name": "Well-kept Kitchen",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.86,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117320 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.86 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"117345",
+"117346",
+"117347"
+],
+"name": "Inside a Run-down Mill",
+"kind": "mill",
+"where": "instance",
+"wave": null,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "gem",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"117467",
+"117468",
+"117469",
+"117470",
+"117471",
+"117472",
+"117473",
+"117486",
+"117487",
+"117488",
+"117489",
+"117490",
+"117491",
+"117492",
+"117493",
+"117494"
+],
+"name": "Barnyard",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand placed its room 117472 (a map edit's position or size): a space would drop that line"
+},
+{
+"rooms": [
+"117524",
+"117525"
+],
+"name": "Old Druid's House",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:old-druid-s-house): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"117589",
+"117590",
+"117591",
+"117592"
+],
+"name": "Rickety Residence",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.01,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 117589 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+},
+{
+"rooms": [
+"117867"
+],
+"name": "Pipeweed Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:field-of-pipe-weed",
+"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+},
+{
+"rooms": [
+"118007"
+],
+"name": "Lumberjack's Hut",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.44,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 118007 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"118028"
+],
+"name": "Bandit's Hideout",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "",
+"pad_move": 0.49,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 118028 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"118091",
+"118092",
+"118093",
+"118094"
+],
+"name": "Crop Storage",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "worn",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"118095",
+"118096"
+],
+"name": "Log Preparation Site",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"118112"
+],
+"name": "Overgrown Green Barn",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:dirt-road",
+"model": "res://assets/props/meshy-houses/Barn.glb"
+},
+{
+"rooms": [
+"118122",
+"118123"
+],
+"name": "Thatched-roof Cottage",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "intact",
+"pad_move": 0.08,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:dirt-road",
+"model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
+},
+{
+"rooms": [
+"118124",
+"118125"
+],
+"name": "Cosy Smial",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "icon house",
+"town": false,
+"status": "refused",
+"why": "its rooms are part of a larger place: space:dirt-road"
+},
+{
+"rooms": [
+"118126"
+],
+"name": "The Crooked Crocus",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.13,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:dirt-road",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"118139"
+],
+"name": "Stables of Combe",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"118154"
+],
+"name": "Cow Shed",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"118155"
+],
+"name": "Tool Shed",
+"kind": "farm",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.73,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:field-of-pipe-weed; the land under it is not level (0.73 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+},
+{
+"rooms": [
+"118156"
+],
+"name": "Farmer's House",
+"kind": "house",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.05,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"118157"
+],
+"name": "Blue Trout Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:fields-of-combe",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+},
+{
+"rooms": [
+"118164"
+],
+"name": "Cosy Cabin",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.17,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "its rooms are part of a larger place: space:field-of-pipe-weed",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"118314"
+],
+"name": "Smuggler's Hovel",
+"kind": "hut",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "no dry compass way in from outside (its ways: south)",
+"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+},
+{
+"rooms": [
+"118419"
+],
+"name": "Ruined Farmhouse",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 1.37,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-118419",
+"front": "118420 south",
+"type": "Ruined_Stone_Cottage",
+"others": [
+"118414 north",
+"118418 east"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.45,
+"cut": 1.77,
+"at": [
+354.0,
+-119.7397
+],
+"how": "as it stands"
+},
+"size": [
+0.55,
+0.479
+]
+},
+{
+"rooms": [
+"118614",
+"118615"
+],
+"name": "Decrepit Stable",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:decrepit-stable): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"118627"
+],
+"name": "Dusty Old Cabin",
+"kind": "hut",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": 0.65,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 118627 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it; the land under it is not level (0.65 off its door's floor, walk limit 0.6): it waits for a pad where it stands",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"119049",
+"119050"
+],
+"name": "Dilapitated Outhouse",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "ruined",
+"pad_move": null,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "no dry compass way in from outside (its ways: down, east, up)",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"119163"
+],
+"name": "Guardroom",
+"kind": "other",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:the-guardroom-by-the-covered-bridge): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"119480",
+"2546"
+],
+"name": "A Hobbit Hole",
+"kind": "house",
+"where": "instance",
+"wave": null,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "already a model"
+},
+{
+"rooms": [
+"119647"
+],
+"name": "The Nasty Mewlip's Inn",
+"kind": "inn or shop",
+"where": "in its room",
+"wave": 2,
+"culture": "",
+"state": "",
+"pad_move": 0.04,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "a hand placed its room 119647 (a map edit's position or size): a space would drop that line",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+},
+{
+"rooms": [
+"119747",
+"119748",
+"119749"
+],
+"name": "Earthen Cottage",
+"kind": "hut",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": true,
+"status": "refused",
+"why": "an exception (house_exceptions.json): a legend home on a town's street: stays as it is"
+},
+{
+"rooms": [
+"119764"
+],
+"name": "The Chamber of Secrets",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "elven",
+"state": "intact",
+"pad_move": null,
+"drawn": "kit walls",
+"town": true,
+"status": "in place",
+"why": "it stands by a town: its place in the town's layout stays",
+"model": "res://assets/props/meshy-houses/Elven_House.glb"
+},
+{
+"rooms": [
+"119766"
+],
+"name": "Retired Warrior's Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.02,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-119766",
+"front": "116566 west",
+"type": "Timbered_House",
+"others": [
+"119767 north"
+],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Timbered_House.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.05,
+"cut": 0.0,
+"at": [
+91.1753,
+-52.0
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.649
+]
+},
+{
+"rooms": [
+"119768"
+],
+"name": "Cluttered Traveller's Shop",
+"kind": "inn or shop",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-119768",
+"front": "114553 south",
+"type": "Village_Timber",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Village_Timber.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.0,
+"cut": 0.2,
+"at": [
+94.0,
+-53.7719
+],
+"how": "as it stands"
+},
+"size": [
+0.65,
+0.544
+]
+},
+{
+"rooms": [
+"119775",
+"119778",
+"119779",
+"119780",
+"119781",
+"119787",
+"119788"
+],
+"name": "Black Stone Corridor",
+"kind": "tower",
+"where": "instance",
+"wave": 3,
+"culture": "",
+"state": "worn",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "its rooms are part of a larger place: space:dense-forest-near-a-tower"
+},
+{
+"rooms": [
+"119959",
+"119960",
+"119961",
+"119962"
+],
+"name": "Entranceway",
+"kind": "house",
+"where": "instance",
+"wave": 3,
+"culture": "hobbit",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (door)",
+"town": false,
+"status": "apart",
+"space": "space:entranceway-home",
+"front": "2005 west",
+"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+"at": [
+114.6915,
+-92.0
+],
+"size": [
+0.65,
+0.321
+],
+"why": "a legend home on open land: the door is its model's"
+},
+{
+"rooms": [
+"120206"
+],
+"name": "Old Barn",
+"kind": "farm",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.57,
+"drawn": "model",
+"town": false,
+"display": "instance",
+"space": "space:house-120206",
+"front": "7333 east",
+"type": "Barn",
+"others": [],
+"icon": "house",
+"model": "res://assets/props/meshy-houses/Barn.glb",
+"status": "proposed",
+"seat": {
+"along": 0.0,
+"inside": false,
+"scale": 1.0,
+"fill": 0.57,
+"cut": 0.0,
+"at": [
+394.85,
+-80.0
+],
+"how": "as it stands"
+},
+"size": [
+0.402,
+0.7
+]
+},
+{
+"rooms": [
+"120220"
+],
+"name": "",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "other or none",
+"town": false,
+"status": "refused",
+"why": "no dry compass way in from outside (its ways: down, south, unknown)"
+},
+{
+"rooms": [
+"120629",
+"120630",
+"120631",
+"120632",
+"120633",
+"120634",
+"120635",
+"120636"
+],
+"name": "Trail to a Farm",
+"kind": "farm",
+"where": "instance",
+"wave": 3,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "stood model",
+"town": false,
+"status": "refused",
+"why": "a hand line already holds this place (space:trail-to-a-farm-2): a hand's work is not overwritten"
+},
+{
+"rooms": [
+"121320"
+],
+"name": "Inside a Decaying Building",
+"kind": "other",
+"where": "in its room",
+"wave": 2,
+"culture": "mannish",
+"state": "abandoned",
+"pad_move": 0.17,
+"drawn": "model",
+"town": false,
+"status": "in place",
+"why": "the layout draws its room 121320 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
+"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+},
+{
+"rooms": [
+"123189"
+],
+"name": "Small Closet",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "kit walls",
+"town": true,
+"status": "joins",
+"space": "space:large-farmhouse",
+"why": "every way out of it leads into space:large-farmhouse: its rooms are that place's"
+},
+{
+"rooms": [
+"123190"
+],
+"name": "Food Cellar",
+"kind": "other",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": null,
+"drawn": "kit walls",
+"town": true,
+"status": "joins",
+"space": "space:large-farmhouse",
+"why": "every way out of it leads into space:large-farmhouse: its rooms are that place's"
+},
+{
+"rooms": [
+"123205"
+],
+"name": "Demure Hobbit Home",
+"kind": "house",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "",
+"pad_move": 0.0,
+"drawn": "kit walls",
+"town": true,
+"status": "as it is",
+"why": "a room of space:north-farthing-lane, a place the hand rejected: it stays as it is until the hand redoes that place"
+},
+{
+"rooms": [
+"123206",
+"123207",
+"123208"
+],
+"name": "The Entrance",
+"kind": "tower",
+"where": "whole cell",
+"wave": 1,
+"culture": "",
+"state": "ruined",
+"pad_move": null,
+"drawn": "kit walls",
+"town": false,
+"status": "joins",
+"space": "space:michel-delving-tunnels",
+"why": "every way out of it leads into space:michel-delving-tunnels: its rooms are that place's"
+},
+{
+"rooms": [
+"19814",
+"19815",
+"19816"
+],
+"name": "A Dim Hallway",
+"kind": "other",
+"where": "legend home",
+"wave": 3,
+"culture": "mannish",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (legend)",
+"town": false,
+"why": "an exception (house_exceptions.json): legend home in rock under a hill: its words name no house",
+"status": "refused"
+},
+{
+"rooms": [
+"101425",
+"101426",
+"101427"
+],
+"name": "Cavern Entrance",
+"kind": "other",
+"where": "legend home",
+"wave": 3,
+"culture": "natural",
+"state": "",
+"pad_move": null,
+"drawn": "door only (legend)",
+"town": false,
+"why": "an exception (house_exceptions.json): legend home, a cavern: its words name no house",
+"status": "refused"
+},
+{
+"rooms": [
+"17720",
+"18069",
+"18070"
+],
+"name": "The Pine Grove",
+"kind": "other",
+"where": "legend home",
+"wave": 3,
+"culture": "natural",
+"state": "",
+"pad_move": null,
+"drawn": "door only (legend)",
+"town": false,
+"why": "an exception (house_exceptions.json): legend home, a pine grove: its words name no house",
+"status": "refused"
+},
+{
+"rooms": [
+"19817",
+"19818",
+"19819"
+],
+"name": "The Treehouse Hallway",
+"kind": "other",
+"where": "legend home",
+"wave": 3,
+"culture": "elven",
+"state": "intact",
+"pad_move": null,
+"drawn": "door only (legend)",
+"town": false,
+"why": "an exception (house_exceptions.json): legend home inside a great tree: its words name no house",
+"status": "refused"
+},
+{
+"rooms": [
+"19820",
+"19821",
+"19822"
+],
+"name": "Underneath a Hatch",
+"kind": "house",
+"where": "legend home",
+"wave": 3,
+"culture": "",
+"state": "abandoned",
+"pad_move": null,
+"drawn": "door only (legend)",
+"town": false,
+"why": "an exception (house_exceptions.json): legend home under a hill's hatch: its words name no house",
+"status": "refused"
+}
+]
+}

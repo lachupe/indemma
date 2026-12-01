@@ -1,0 +1,3584 @@
+{
+ "schema": 1,
+ "_comment": [
+  "MUME's social commands and the lines a watcher in the same room sees when someone uses one. Read by src/runtime/session/social_matcher.gd; the icons are raised by src/world/social_billboard.gd; tools/socials_art_manifest.py makes the image prompts from it. See docs/socials.md.",
+  "FETCHED: the list of 148 socials is mume.org/help/socials (the same page as help/actions), generated there on 2026-08-30 and fetched 2026-09-29, with the notes of help/flip, help/raise, help/shake, help/thumbs, help/tip, help/emote and help/xml. MUME's help gives no output lines.",
+  "INFERRED: every line. Each line's 'evidence' says which: 'observed' lines match, with the names blanked, lines in the powwow logs under /home/db/mume/powwow (3,800 files of 2000s-2010s MUME play, outside git), 'seen' being how many lines (a mob's ambience of the same shape counts too, so a count proves the wording exists, not that it was a social); 'inferred' lines follow the observed ones' style and DikuMUD's classic socials, and are guesses until a live session shows them. MUME's wording has changed over the years and the logs mix eras, so an observed line may be old too.",
+  "Forms: 'alone' is the social with no target, 'other' at someone who is not the watcher, 'you' at the watcher, 'self' at the actor themself. Tokens: {actor} and {target} stand for the names as MUME writes them ('Bob', 'the cityguard', '*an Elf*'); {his}, {him}, {he} and {self} stand for his/her/its, him/her/it, he/she/it and himself/herself/itself of whichever of them the pronoun is about.",
+  "Ambiguities kept: 'blinks his eyes innocently' is filed under innocent, not blink, since the player's own echo seen in the logs is 'You blink your eyes innocently.'; curtsey and curtsy are two commands whose output may be the same line, and the first in this file wins. raise, shake, thumbs and tip take extra words (raise eyebrow, shake hands, thumbs down, tip sword) whose lines are not listed.",
+  "'visual' is what the icon should show, a phrase that finishes 'a <race> ...'; 'category' picks the placeholder disc's colour from 'categories'."
+ ],
+ "fetched": {
+  "url": "https://mume.org/help/socials",
+  "date": "2026-09-29",
+  "count": 148
+ },
+ "categories": {
+  "greeting": "#7a8f5a",
+  "respect": "#8f7c4c",
+  "affection": "#a0645c",
+  "joy": "#b89a4a",
+  "sorrow": "#5f6f86",
+  "anger": "#9a4a3a",
+  "mockery": "#7d5a86",
+  "agreement": "#5a7f78",
+  "thought": "#6f6a5a",
+  "gesture": "#8b7560",
+  "rude": "#6b7a3a",
+  "playful": "#b07a45",
+  "mood": "#76705f",
+  "body": "#7f7f72"
+ },
+ "socials": [
+  {
+   "name": "accuse",
+   "category": "mockery",
+   "visual": "pointing an accusing finger",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} accuses everyone.",
+     "evidence": "observed",
+     "seen": 18
+    },
+    {
+     "form": "other",
+     "text": "{actor} looks accusingly at {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} looks accusingly at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "admonish",
+   "category": "mockery",
+   "visual": "wagging a stern finger",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} admonishes {target} for {his} bad behaviour.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} admonishes you for your bad behaviour.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "adore",
+   "category": "affection",
+   "visual": "gazing adoringly, hands on heart",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} looks at {target} with adoring eyes.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} looks at you with adoring eyes.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "agree",
+   "category": "agreement",
+   "visual": "nodding with a raised hand",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} agrees.",
+     "evidence": "observed",
+     "seen": 411
+    },
+    {
+     "form": "other",
+     "text": "{actor} agrees with {target}.",
+     "evidence": "observed",
+     "seen": 42
+    },
+    {
+     "form": "you",
+     "text": "{actor} agrees with you.",
+     "evidence": "observed",
+     "seen": 17
+    },
+    {
+     "form": "self",
+     "text": "{actor} agrees with {self} wholeheartedly.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "apologise",
+   "category": "respect",
+   "visual": "bowing the head apologetically, open palms",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} apologizes to everyone. What a weakling!",
+     "evidence": "observed",
+     "seen": 44
+    },
+    {
+     "form": "other",
+     "text": "{actor} apologizes to {target} for {his} mistake.",
+     "evidence": "observed",
+     "seen": 3
+    },
+    {
+     "form": "you",
+     "text": "{actor} apologizes to you for {his} mistake.",
+     "evidence": "observed",
+     "seen": 11
+    },
+    {
+     "form": "self",
+     "text": "{actor} apologizes to Arda for {his} very existence!",
+     "evidence": "observed",
+     "seen": 26
+    }
+   ]
+  },
+  {
+   "name": "applaud",
+   "category": "joy",
+   "visual": "clapping hands high",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} shows {his} approval by clapping {his} hands together.",
+     "evidence": "observed",
+     "seen": 303
+    },
+    {
+     "form": "other",
+     "text": "{actor} applauds loudly and viciously for {target}'s achievement.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} applauds you, loud and viciously.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "self",
+     "text": "{actor} applauds {self} in a rather selfish manner.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "appreciate",
+   "category": "respect",
+   "visual": "nodding with an appreciative hand on chest",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} lets {target} know {he} appreciates {him}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} lets you know {he} appreciates you.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "self",
+     "text": "{actor} lets {self} know {he} appreciates {self} -- how conceited!",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "babble",
+   "category": "mockery",
+   "visual": "babbling with flapping hands",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} babbles incoherently.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} babbles incoherently at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} babbles incoherently at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "badger",
+   "category": "mockery",
+   "visual": "pestering, leaning in close",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} badgers {target} relentlessly.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} badgers you relentlessly.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "beckon",
+   "category": "greeting",
+   "visual": "beckoning with a curled finger",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} beckons for everyone to follow {him}.",
+     "evidence": "observed",
+     "seen": 33
+    },
+    {
+     "form": "other",
+     "text": "{actor} beckons for {target} to follow {him}.",
+     "evidence": "observed",
+     "seen": 13
+    },
+    {
+     "form": "you",
+     "text": "{actor} beckons for you to follow {him}.",
+     "evidence": "observed",
+     "seen": 5
+    }
+   ]
+  },
+  {
+   "name": "beg",
+   "category": "sorrow",
+   "visual": "kneeling with cupped hands held out",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} begs everyone for a coin or two - or twenty!",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} begs {target} for a coin or two - or twenty!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} begs you for a coin or two - or twenty!",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "bite",
+   "category": "rude",
+   "visual": "baring teeth to bite",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} bites {target}!",
+     "evidence": "observed",
+     "seen": 564
+    },
+    {
+     "form": "you",
+     "text": "{actor} bites you!",
+     "evidence": "observed",
+     "seen": 285
+    }
+   ]
+  },
+  {
+   "name": "blame",
+   "category": "mockery",
+   "visual": "pointing away with a shrug",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} blames it on everyone but {self}!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} blames it all on {target}!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} blames it all on you!",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "bleed",
+   "category": "sorrow",
+   "visual": "clutching a bleeding wound",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} bleeds profusely.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "blink",
+   "category": "thought",
+   "visual": "blinking wide eyes",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} blinks in disbelief.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} blinks at {target} in disbelief.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} blinks at you in disbelief.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "blush",
+   "category": "affection",
+   "visual": "blushing, hands on cheeks",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} blushes.",
+     "evidence": "observed",
+     "seen": 54
+    },
+    {
+     "form": "other",
+     "text": "{actor} blushes at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} blushes at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "boggle",
+   "category": "thought",
+   "visual": "staring boggle-eyed, hands on head",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} boggles at the concept.",
+     "evidence": "observed",
+     "seen": 1
+    },
+    {
+     "form": "other",
+     "text": "{actor} is boggled by {target}.",
+     "evidence": "observed",
+     "seen": 81
+    },
+    {
+     "form": "you",
+     "text": "{actor} is boggled by you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "bonk",
+   "category": "playful",
+   "visual": "bonking a head with a fist",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} bonks everyone on the head for being fools!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} bonks {target} on the head for being a fool!",
+     "evidence": "observed",
+     "seen": 17
+    },
+    {
+     "form": "you",
+     "text": "{actor} bonks you on the head - BONK!",
+     "evidence": "observed",
+     "seen": 9
+    },
+    {
+     "form": "self",
+     "text": "{actor} bonks {self} on the head for being a fool!",
+     "evidence": "observed",
+     "seen": 12
+    }
+   ]
+  },
+  {
+   "name": "bored",
+   "category": "mood",
+   "visual": "slumped with chin on hand",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} is bored.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} is bored by {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} is bored by you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "bounce",
+   "category": "playful",
+   "visual": "bouncing on the toes",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} bounces around.",
+     "evidence": "observed",
+     "seen": 6575
+    },
+    {
+     "form": "other",
+     "text": "{actor} bounces around the room with {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} bounces around the room with you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "bow",
+   "category": "respect",
+   "visual": "bowing deeply",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} bows deeply.",
+     "evidence": "observed",
+     "seen": 229
+    },
+    {
+     "form": "other",
+     "text": "{actor} bows before {target}.",
+     "evidence": "observed",
+     "seen": 100
+    },
+    {
+     "form": "you",
+     "text": "{actor} bows before you.",
+     "evidence": "observed",
+     "seen": 132
+    }
+   ]
+  },
+  {
+   "name": "brag",
+   "category": "mockery",
+   "visual": "puffing out the chest, thumb to self",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} brags about {his} great deeds.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} brags about {his} great deeds to {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} brags about {his} great deeds to you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "burp",
+   "category": "rude",
+   "visual": "burping with a hand on belly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} burps loudly.",
+     "evidence": "observed",
+     "seen": 51
+    },
+    {
+     "form": "other",
+     "text": "{actor} burps loudly at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} burps loudly at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "cackle",
+   "category": "mockery",
+   "visual": "head thrown back, cackling",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} throws back {his} head and cackles with insane glee!",
+     "evidence": "observed",
+     "seen": 506
+    },
+    {
+     "form": "other",
+     "text": "{actor} cackles in {target}'s face.",
+     "evidence": "observed",
+     "seen": 22
+    },
+    {
+     "form": "you",
+     "text": "{actor} cackles right in your face, making you jump.",
+     "evidence": "observed",
+     "seen": 4
+    }
+   ]
+  },
+  {
+   "name": "cheer",
+   "category": "joy",
+   "visual": "raising both fists in a cheer",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} cheers loudly!",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} cheers for {target}'s success!",
+     "evidence": "observed",
+     "seen": 23
+    },
+    {
+     "form": "you",
+     "text": "{actor} cheers for your success!",
+     "evidence": "observed",
+     "seen": 25
+    },
+    {
+     "form": "self",
+     "text": "{actor} cheers {self} on!",
+     "evidence": "observed",
+     "seen": 7
+    }
+   ]
+  },
+  {
+   "name": "choke",
+   "category": "sorrow",
+   "visual": "clutching the throat, choking",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} chokes loudly on something.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} grabs {target} by the neck and chokes {him}!",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} grabs you by the neck and chokes you!",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "chuckle",
+   "category": "joy",
+   "visual": "chuckling behind a hand",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} chuckles politely.",
+     "evidence": "observed",
+     "seen": 850
+    },
+    {
+     "form": "other",
+     "text": "{actor} chuckles at {target}.",
+     "evidence": "observed",
+     "seen": 23
+    },
+    {
+     "form": "you",
+     "text": "{actor} chuckles at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "clap",
+   "category": "joy",
+   "visual": "clapping hands",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} claps {his} hands together in applause.",
+     "evidence": "observed",
+     "seen": 4
+    },
+    {
+     "form": "other",
+     "text": "{actor} claps for {target}.",
+     "evidence": "observed",
+     "seen": 76
+    },
+    {
+     "form": "you",
+     "text": "{actor} claps for you.",
+     "evidence": "observed",
+     "seen": 53
+    },
+    {
+     "form": "self",
+     "text": "{actor} claps for {his} own achievements.",
+     "evidence": "observed",
+     "seen": 39
+    }
+   ]
+  },
+  {
+   "name": "comb",
+   "category": "gesture",
+   "visual": "combing the hair",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} combs {his} hair, what a dashing specimen!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} combs {target}'s hair.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} combs your hair.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "comfort",
+   "category": "affection",
+   "visual": "a comforting hand on a shoulder",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} comforts {target}.",
+     "evidence": "observed",
+     "seen": 167
+    },
+    {
+     "form": "you",
+     "text": "{actor} comforts you.",
+     "evidence": "observed",
+     "seen": 110
+    }
+   ]
+  },
+  {
+   "name": "cough",
+   "category": "body",
+   "visual": "coughing into a fist",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} coughs loudly.",
+     "evidence": "observed",
+     "seen": 61
+    },
+    {
+     "form": "other",
+     "text": "{actor} coughs loudly at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} coughs loudly at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "cringe",
+   "category": "sorrow",
+   "visual": "cringing away, arms raised",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} cringes in terror!",
+     "evidence": "observed",
+     "seen": 55
+    },
+    {
+     "form": "other",
+     "text": "{actor} cringes away from {target} in mortal terror.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "you",
+     "text": "{actor} cringes away from you in mortal terror.",
+     "evidence": "observed",
+     "seen": 1
+    }
+   ]
+  },
+  {
+   "name": "cry",
+   "category": "sorrow",
+   "visual": "weeping into the hands",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} bursts into tears.",
+     "evidence": "observed",
+     "seen": 2693
+    },
+    {
+     "form": "other",
+     "text": "{actor} cries on {target}'s shoulder.",
+     "evidence": "observed",
+     "seen": 10
+    },
+    {
+     "form": "you",
+     "text": "{actor} cries on your shoulder.",
+     "evidence": "observed",
+     "seen": 8
+    }
+   ]
+  },
+  {
+   "name": "cuddle",
+   "category": "affection",
+   "visual": "cuddling close",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} cuddles {target}.",
+     "evidence": "observed",
+     "seen": 10
+    },
+    {
+     "form": "you",
+     "text": "{actor} cuddles you.",
+     "evidence": "observed",
+     "seen": 14
+    }
+   ]
+  },
+  {
+   "name": "curse",
+   "category": "anger",
+   "visual": "shaking a fist and cursing",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} curses and swears loudly with great hostility.",
+     "evidence": "observed",
+     "seen": 20
+    },
+    {
+     "form": "other",
+     "text": "{actor} curses {target}.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "you",
+     "text": "{actor} curses your gift of life.",
+     "evidence": "observed",
+     "seen": 13
+    }
+   ]
+  },
+  {
+   "name": "curtsey",
+   "category": "respect",
+   "visual": "curtseying gracefully",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} curtseys gracefully.",
+     "evidence": "observed",
+     "seen": 6
+    },
+    {
+     "form": "other",
+     "text": "{actor} curtseys to {target}.",
+     "evidence": "observed",
+     "seen": 4
+    },
+    {
+     "form": "you",
+     "text": "{actor} curtseys to you.",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "curtsy",
+   "category": "respect",
+   "visual": "curtseying gracefully",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} curtsies gracefully.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} curtsies to {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} curtsies to you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "dance",
+   "category": "joy",
+   "visual": "dancing a jig",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} dances for the sheer joy of it.",
+     "evidence": "observed",
+     "seen": 49
+    },
+    {
+     "form": "other",
+     "text": "{actor} dances around with {target}.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "you",
+     "text": "{actor} dances around with you.",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "dare",
+   "category": "mockery",
+   "visual": "beckoning with a daring grin",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} dares {target} to do it.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} dares you to do it.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "daydream",
+   "category": "thought",
+   "visual": "gazing dreamily into the distance",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} daydreams.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} daydreams about {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} daydreams about you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "demand",
+   "category": "anger",
+   "visual": "arms folded, demanding",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} demands that everyone obeys {his} orders.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "other",
+     "text": "{actor} demands that {target} obeys {his} orders.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} demands that you obey {his} orders.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "disagree",
+   "category": "agreement",
+   "visual": "shaking the head, hand raised",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} disagrees!",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} disagrees with {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} disagrees with you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "drool",
+   "category": "rude",
+   "visual": "drooling",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} drools all over {self}.",
+     "evidence": "observed",
+     "seen": 65
+    },
+    {
+     "form": "other",
+     "text": "{actor} drools all over {target} - {he} must like {him}!",
+     "evidence": "observed",
+     "seen": 10
+    },
+    {
+     "form": "you",
+     "text": "{actor} drools all over you - {he} must like you!",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "duck",
+   "category": "playful",
+   "visual": "ducking low",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} ducks quickly for no reason...strange.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "other",
+     "text": "{actor} ducks behind {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} ducks behind you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "embrace",
+   "category": "affection",
+   "visual": "embracing warmly",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} embraces {target} warmly.",
+     "evidence": "observed",
+     "seen": 4
+    },
+    {
+     "form": "you",
+     "text": "{actor} embraces you warmly.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "faint",
+   "category": "sorrow",
+   "visual": "fainting backwards",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} faints.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} faints into {target}'s arms.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} faints into your arms.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "fart",
+   "category": "rude",
+   "visual": "fanning away a smell",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} farts loudly. How rude!",
+     "evidence": "observed",
+     "seen": 6
+    },
+    {
+     "form": "other",
+     "text": "{actor} farts in {target}'s direction.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} farts in your direction.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "flame",
+   "category": "anger",
+   "visual": "breathing out a small flame of rage",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} flames everyone.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} flames {target}.",
+     "evidence": "observed",
+     "seen": 42
+    },
+    {
+     "form": "you",
+     "text": "{actor} flames you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "flex",
+   "category": "playful",
+   "visual": "flexing the arms",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} flexes {his} enormous muscles.",
+     "evidence": "observed",
+     "seen": 73
+    },
+    {
+     "form": "other",
+     "text": "{actor} flexes {his} muscles at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} flexes {his} muscles at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "flip",
+   "category": "playful",
+   "visual": "flipping head over heels",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} flips head over heels.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "other",
+     "text": "{actor} flips {target} head over heels, making {him} dizzy.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} flips you head over heels, making you dizzy.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "forgive",
+   "category": "respect",
+   "visual": "open arms of forgiveness",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} forgives {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} forgives you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "french",
+   "category": "affection",
+   "visual": "a deep kiss",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} gives {target} a long and passionate kiss.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} gives you a long and passionate kiss; it seems to take forever...",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "frolic",
+   "category": "playful",
+   "visual": "skipping merrily",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} frolics about merrily.",
+     "evidence": "observed",
+     "seen": 11
+    },
+    {
+     "form": "other",
+     "text": "{actor} frolics about with {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} frolics about with you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "frown",
+   "category": "mood",
+   "visual": "frowning, arms folded",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} frowns.",
+     "evidence": "observed",
+     "seen": 95
+    },
+    {
+     "form": "other",
+     "text": "{actor} frowns at {target} in disapproval.",
+     "evidence": "observed",
+     "seen": 17
+    },
+    {
+     "form": "you",
+     "text": "{actor} frowns at you in disapproval.",
+     "evidence": "observed",
+     "seen": 4
+    }
+   ]
+  },
+  {
+   "name": "fume",
+   "category": "anger",
+   "visual": "fuming, steam from the ears",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} grits {his} teeth and fumes with rage.",
+     "evidence": "observed",
+     "seen": 22
+    },
+    {
+     "form": "other",
+     "text": "{actor} fumes at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} fumes at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "gasp",
+   "category": "mood",
+   "visual": "gasping, hand to mouth",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} gasps in astonishment.",
+     "evidence": "observed",
+     "seen": 54
+    },
+    {
+     "form": "other",
+     "text": "{actor} gasps at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} gasps at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "gesture",
+   "category": "gesture",
+   "visual": "making a sweeping gesture",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} gestures wildly.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} gestures at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} gestures at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "giggle",
+   "category": "joy",
+   "visual": "giggling",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} giggles.",
+     "evidence": "observed",
+     "seen": 6589
+    },
+    {
+     "form": "other",
+     "text": "{actor} giggles at {target}'s silly antics.",
+     "evidence": "observed",
+     "seen": 149
+    },
+    {
+     "form": "you",
+     "text": "{actor} giggles at your silly antics.",
+     "evidence": "observed",
+     "seen": 74
+    },
+    {
+     "form": "self",
+     "text": "{actor} giggles at {his} own silliness.",
+     "evidence": "observed",
+     "seen": 24
+    }
+   ]
+  },
+  {
+   "name": "glare",
+   "category": "anger",
+   "visual": "glaring from under the brows",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} glares around.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} glares icily at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} glares icily at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "grin",
+   "category": "joy",
+   "visual": "grinning broadly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} grins evilly.",
+     "evidence": "observed",
+     "seen": 463
+    },
+    {
+     "form": "other",
+     "text": "{actor} grins evilly at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} grins evilly at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "groan",
+   "category": "sorrow",
+   "visual": "groaning with a hand on the brow",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} groans loudly.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} groans at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} groans at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "grovel",
+   "category": "respect",
+   "visual": "grovelling face-down",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} grovels in the dirt.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} grovels in the dirt before {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} grovels in the dirt before you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "growl",
+   "category": "anger",
+   "visual": "growling, teeth bared",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} growls.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} growls at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} growls at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "grumble",
+   "category": "mood",
+   "visual": "grumbling to oneself",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} grumbles to {self}.",
+     "evidence": "observed",
+     "seen": 14
+    },
+    {
+     "form": "other",
+     "text": "{actor} grumbles at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} grumbles at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "hiccup",
+   "category": "body",
+   "visual": "hiccuping",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} hiccups.",
+     "evidence": "observed",
+     "seen": 1
+    }
+   ]
+  },
+  {
+   "name": "hkiss",
+   "category": "respect",
+   "visual": "kissing an offered hand",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} kisses {target}'s hand gently.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} kisses your hand gently.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "hop",
+   "category": "playful",
+   "visual": "hopping on one foot",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} hops around looking rather silly.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "other",
+     "text": "{actor} hops around with {target}, making {him} feel dizzy.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} hops around with you, making you feel dizzy.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "howl",
+   "category": "anger",
+   "visual": "howling at the sky",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} howls triumphantly.",
+     "evidence": "observed",
+     "seen": 49
+    },
+    {
+     "form": "other",
+     "text": "{actor} howls at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} howls at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "hug",
+   "category": "affection",
+   "visual": "hugging",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} hugs {target}.",
+     "evidence": "observed",
+     "seen": 70
+    },
+    {
+     "form": "you",
+     "text": "{actor} hugs you.",
+     "evidence": "observed",
+     "seen": 37
+    },
+    {
+     "form": "self",
+     "text": "{actor} hugs {self}.",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "hum",
+   "category": "mood",
+   "visual": "humming a tune",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} hums a tune, looking innocent as ever.",
+     "evidence": "observed",
+     "seen": 16
+    },
+    {
+     "form": "other",
+     "text": "{actor} hums a tune to {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} hums a tune to you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "innocent",
+   "category": "playful",
+   "visual": "looking innocent, hands behind back",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} blinks {his} eyes innocently.",
+     "evidence": "observed",
+     "seen": 174
+    },
+    {
+     "form": "other",
+     "text": "{actor} blinks {his} eyes innocently at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} blinks {his} eyes innocently at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "insult",
+   "category": "mockery",
+   "visual": "sneering an insult",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} insults {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} insults you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "kiss",
+   "category": "affection",
+   "visual": "a kiss",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} kisses {target}.",
+     "evidence": "observed",
+     "seen": 26
+    },
+    {
+     "form": "you",
+     "text": "{actor} kisses you.",
+     "evidence": "observed",
+     "seen": 9
+    }
+   ]
+  },
+  {
+   "name": "laugh",
+   "category": "joy",
+   "visual": "laughing, doubled over",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} falls down laughing.",
+     "evidence": "observed",
+     "seen": 460
+    },
+    {
+     "form": "other",
+     "text": "{actor} points {his} finger at {target} and laughs obnoxiously.",
+     "evidence": "observed",
+     "seen": 9
+    },
+    {
+     "form": "you",
+     "text": "{actor} points {his} finger at you and laughs. What have you done now?",
+     "evidence": "observed",
+     "seen": 6
+    }
+   ]
+  },
+  {
+   "name": "lick",
+   "category": "rude",
+   "visual": "sticking out the tongue",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} licks {his} lips.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} licks {target}.",
+     "evidence": "observed",
+     "seen": 390
+    },
+    {
+     "form": "you",
+     "text": "{actor} licks you.",
+     "evidence": "observed",
+     "seen": 88
+    },
+    {
+     "form": "self",
+     "text": "{actor} licks {self} - YUCK.",
+     "evidence": "observed",
+     "seen": 18
+    }
+   ]
+  },
+  {
+   "name": "love",
+   "category": "affection",
+   "visual": "a hand on the heart",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} loves everybody in the world.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} loves {target}!",
+     "evidence": "observed",
+     "seen": 3
+    },
+    {
+     "form": "you",
+     "text": "{actor} loves you!",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "massage",
+   "category": "affection",
+   "visual": "kneading shoulders",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} massages {target}'s shoulders.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "you",
+     "text": "{actor} massages your shoulders.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "moan",
+   "category": "sorrow",
+   "visual": "moaning, head in hands",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} moans.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} moans at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} moans at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "mutter",
+   "category": "mood",
+   "visual": "muttering under the breath",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} mutters something under {his} breath.",
+     "evidence": "observed",
+     "seen": 28
+    },
+    {
+     "form": "other",
+     "text": "{actor} mutters something about {target}.",
+     "evidence": "observed",
+     "seen": 3
+    },
+    {
+     "form": "you",
+     "text": "{actor} mutters something about you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "nibble",
+   "category": "affection",
+   "visual": "nibbling an ear",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} nibbles on {target}'s ear.",
+     "evidence": "observed",
+     "seen": 6
+    },
+    {
+     "form": "you",
+     "text": "{actor} nibbles on your ear.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "nod",
+   "category": "agreement",
+   "visual": "nodding",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} nods solemnly.",
+     "evidence": "observed",
+     "seen": 6891
+    },
+    {
+     "form": "other",
+     "text": "{actor} nods in agreement with {target}.",
+     "evidence": "observed",
+     "seen": 362
+    },
+    {
+     "form": "you",
+     "text": "{actor} nods in agreement with you.",
+     "evidence": "observed",
+     "seen": 194
+    },
+    {
+     "form": "self",
+     "text": "{actor} nods to {self}. You need some reassurance...",
+     "evidence": "observed",
+     "seen": 287
+    }
+   ]
+  },
+  {
+   "name": "nuzzle",
+   "category": "affection",
+   "visual": "nuzzling",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} nuzzles {target} affectionately.",
+     "evidence": "observed",
+     "seen": 1
+    },
+    {
+     "form": "you",
+     "text": "{actor} nuzzles you affectionately.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "pace",
+   "category": "mood",
+   "visual": "pacing with hands behind the back",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} paces around angrily.",
+     "evidence": "observed",
+     "seen": 304
+    },
+    {
+     "form": "other",
+     "text": "{actor} paces around {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} paces around you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "pat",
+   "category": "affection",
+   "visual": "patting a head",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} pats {target} on {his} head.",
+     "evidence": "observed",
+     "seen": 124
+    },
+    {
+     "form": "you",
+     "text": "{actor} pats you on your head.",
+     "evidence": "observed",
+     "seen": 67
+    },
+    {
+     "form": "self",
+     "text": "{actor} pats {self} on the head.",
+     "evidence": "observed",
+     "seen": 94
+    }
+   ]
+  },
+  {
+   "name": "peer",
+   "category": "thought",
+   "visual": "peering closely, eyes narrowed",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} peers around {self} intently.",
+     "evidence": "observed",
+     "seen": 13
+    },
+    {
+     "form": "other",
+     "text": "{actor} peers closely at {target}, trying to figure {him} out.",
+     "evidence": "observed",
+     "seen": 92
+    },
+    {
+     "form": "you",
+     "text": "{actor} peers closely at you. Guard your secrets carefully.",
+     "evidence": "observed",
+     "seen": 30
+    },
+    {
+     "form": "self",
+     "text": "{actor} peers at {self}, trying to understand what {he}'s up to.",
+     "evidence": "observed",
+     "seen": 54
+    }
+   ]
+  },
+  {
+   "name": "pity",
+   "category": "sorrow",
+   "visual": "looking on with pity",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} looks down upon {target} with pity.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} looks down upon you with pity.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "point",
+   "category": "gesture",
+   "visual": "pointing a finger",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} points at {self}.",
+     "evidence": "observed",
+     "seen": 39
+    },
+    {
+     "form": "other",
+     "text": "{actor} points {his} finger at {target}.",
+     "evidence": "observed",
+     "seen": 77
+    },
+    {
+     "form": "you",
+     "text": "{actor} points {his} finger at you.",
+     "evidence": "observed",
+     "seen": 19
+    }
+   ]
+  },
+  {
+   "name": "poke",
+   "category": "playful",
+   "visual": "poking ribs",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} pokes {target} in the ribs.",
+     "evidence": "observed",
+     "seen": 106
+    },
+    {
+     "form": "you",
+     "text": "{actor} pokes you in the ribs.",
+     "evidence": "observed",
+     "seen": 69
+    }
+   ]
+  },
+  {
+   "name": "ponder",
+   "category": "thought",
+   "visual": "chin on hand, pondering",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} ponders life, the universe, and everything.",
+     "evidence": "observed",
+     "seen": 551
+    },
+    {
+     "form": "other",
+     "text": "{actor} ponders {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} ponders you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "pout",
+   "category": "mood",
+   "visual": "pouting",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} pouts.",
+     "evidence": "observed",
+     "seen": 86
+    },
+    {
+     "form": "other",
+     "text": "{actor} pouts at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} pouts at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "puke",
+   "category": "rude",
+   "visual": "being sick",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} pukes.",
+     "evidence": "observed",
+     "seen": 19
+    },
+    {
+     "form": "other",
+     "text": "{actor} pukes on {target}.",
+     "evidence": "observed",
+     "seen": 13
+    },
+    {
+     "form": "you",
+     "text": "{actor} pukes on you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "punch",
+   "category": "playful",
+   "visual": "a playful punch on the arm",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} punches {target} on {his} arm.",
+     "evidence": "observed",
+     "seen": 19
+    },
+    {
+     "form": "you",
+     "text": "{actor} punches you on your arm. OUCH that hurt!",
+     "evidence": "observed",
+     "seen": 25
+    }
+   ]
+  },
+  {
+   "name": "purr",
+   "category": "affection",
+   "visual": "purring contentedly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} purrs contentedly.",
+     "evidence": "observed",
+     "seen": 7
+    },
+    {
+     "form": "other",
+     "text": "{actor} rubs up against {target} and purrs softly.",
+     "evidence": "observed",
+     "seen": 11
+    },
+    {
+     "form": "you",
+     "text": "{actor} rubs up against you and purrs softly.",
+     "evidence": "observed",
+     "seen": 4
+    }
+   ]
+  },
+  {
+   "name": "puzzled",
+   "category": "thought",
+   "visual": "scratching the head, puzzled",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} gets a puzzled look on {his} face.",
+     "evidence": "observed",
+     "seen": 10
+    },
+    {
+     "form": "other",
+     "text": "{actor} looks at {target} with a puzzled expression.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} gives you a puzzled look.",
+     "evidence": "observed",
+     "seen": 1
+    }
+   ]
+  },
+  {
+   "name": "raise",
+   "category": "gesture",
+   "visual": "raising a hand",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} raises {his} hand.",
+     "evidence": "observed",
+     "seen": 2213
+    },
+    {
+     "form": "other",
+     "text": "{actor} raises {his} hand at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} raises {his} hand at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "relieve",
+   "category": "rude",
+   "visual": "walking away, then back relieved",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} excuses {self}, walks away, and returns later, looking much relieved.",
+     "evidence": "observed",
+     "seen": 4
+    }
+   ]
+  },
+  {
+   "name": "roar",
+   "category": "anger",
+   "visual": "roaring",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} roars loudly.",
+     "evidence": "observed",
+     "seen": 111
+    },
+    {
+     "form": "other",
+     "text": "{actor} roars loudly at {target}, who looks unimpressed.",
+     "evidence": "observed",
+     "seen": 8
+    },
+    {
+     "form": "you",
+     "text": "{actor} roars loudly at you!",
+     "evidence": "observed",
+     "seen": 8
+    }
+   ]
+  },
+  {
+   "name": "roll",
+   "category": "mockery",
+   "visual": "rolling the eyes",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} dramatically rolls {his} eyes.",
+     "evidence": "observed",
+     "seen": 37
+    },
+    {
+     "form": "other",
+     "text": "{actor} rolls {his} eyes at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} rolls {his} eyes at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "ruffle",
+   "category": "affection",
+   "visual": "ruffling hair",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} ruffles {target}'s hair playfully.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "you",
+     "text": "{actor} ruffles your hair playfully.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "self",
+     "text": "{actor} ruffles {his} hair - weirdo!",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "salute",
+   "category": "respect",
+   "visual": "a crisp salute",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} salutes smartly.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} salutes {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} salutes you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "scream",
+   "category": "anger",
+   "visual": "screaming, hands at mouth",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} screams loudly!",
+     "evidence": "observed",
+     "seen": 35
+    },
+    {
+     "form": "other",
+     "text": "{actor} screams at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} screams at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "shake",
+   "category": "gesture",
+   "visual": "shaking the head",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} shakes {his} head.",
+     "evidence": "observed",
+     "seen": 440
+    },
+    {
+     "form": "other",
+     "text": "{actor} shakes {his} head at {target}.",
+     "evidence": "observed",
+     "seen": 9
+    },
+    {
+     "form": "you",
+     "text": "{actor} shakes {his} head at you.",
+     "evidence": "observed",
+     "seen": 8
+    }
+   ]
+  },
+  {
+   "name": "shiver",
+   "category": "body",
+   "visual": "shivering, arms wrapped",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} shivers uncomfortably.",
+     "evidence": "observed",
+     "seen": 161
+    },
+    {
+     "form": "other",
+     "text": "{actor} shivers at the sight of {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} shivers at the sight of you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "shrug",
+   "category": "gesture",
+   "visual": "shrugging",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} shrugs indifferently.",
+     "evidence": "observed",
+     "seen": 697
+    },
+    {
+     "form": "other",
+     "text": "{actor} shrugs indifferently at {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} shrugs indifferently at you.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "self",
+     "text": "{actor} shrugs indifferently at {self}.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "sigh",
+   "category": "mood",
+   "visual": "sighing, shoulders dropped",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} sighs loudly.",
+     "evidence": "observed",
+     "seen": 517
+    },
+    {
+     "form": "other",
+     "text": "{actor} sighs at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} sighs at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "sing",
+   "category": "joy",
+   "visual": "singing with an open mouth",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} raises {his} clear voice towards the sky.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} sings to {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} sings to you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "slap",
+   "category": "rude",
+   "visual": "a slap across the face",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} slaps {target} across the face!",
+     "evidence": "observed",
+     "seen": 51
+    },
+    {
+     "form": "you",
+     "text": "{actor} slaps you across the face repeatedly. Snap out of it!",
+     "evidence": "observed",
+     "seen": 9
+    },
+    {
+     "form": "self",
+     "text": "{actor} slaps {self}, really strange...",
+     "evidence": "observed",
+     "seen": 29
+    }
+   ]
+  },
+  {
+   "name": "smile",
+   "category": "joy",
+   "visual": "smiling warmly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} smiles happily.",
+     "evidence": "observed",
+     "seen": 1105
+    },
+    {
+     "form": "other",
+     "text": "{actor} smiles at {target}.",
+     "evidence": "observed",
+     "seen": 15
+    },
+    {
+     "form": "you",
+     "text": "{actor} smiles at you.",
+     "evidence": "observed",
+     "seen": 63
+    }
+   ]
+  },
+  {
+   "name": "smirk",
+   "category": "mockery",
+   "visual": "smirking",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} smirks.",
+     "evidence": "observed",
+     "seen": 304
+    },
+    {
+     "form": "other",
+     "text": "{actor} smirks at {target}.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "you",
+     "text": "{actor} smirks at you.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "snap",
+   "category": "gesture",
+   "visual": "snapping the fingers",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} snaps {his} fingers - {he} means business!",
+     "evidence": "observed",
+     "seen": 4
+    },
+    {
+     "form": "other",
+     "text": "{actor} snaps {his} fingers angrily in {target}'s face.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} snaps {his} fingers angrily in your face.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "snarl",
+   "category": "anger",
+   "visual": "snarling",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} snarls.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} snarls at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} snarls at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "sneeze",
+   "category": "body",
+   "visual": "sneezing",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} sneezes.",
+     "evidence": "observed",
+     "seen": 84
+    }
+   ]
+  },
+  {
+   "name": "snicker",
+   "category": "mockery",
+   "visual": "snickering behind a hand",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} snickers softly.",
+     "evidence": "observed",
+     "seen": 969
+    },
+    {
+     "form": "other",
+     "text": "{actor} snickers at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} snickers at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "sniff",
+   "category": "sorrow",
+   "visual": "sniffing sadly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} sniffs sadly.",
+     "evidence": "observed",
+     "seen": 810
+    },
+    {
+     "form": "other",
+     "text": "{actor} sniffs {target}.",
+     "evidence": "observed",
+     "seen": 33
+    },
+    {
+     "form": "you",
+     "text": "{actor} sniffs you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "snigger",
+   "category": "mockery",
+   "visual": "sniggering",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} sniggers softly.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} sniggers at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} sniggers at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "snore",
+   "category": "body",
+   "visual": "snoring, eyes shut",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} snores loudly.",
+     "evidence": "observed",
+     "seen": 192
+    },
+    {
+     "form": "other",
+     "text": "{actor} snores at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} snores at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "snowball",
+   "category": "playful",
+   "visual": "throwing a snowball",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} conjures a snowball out of thin air and throws it at {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} conjures a snowball out of thin air and throws it at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "snuggle",
+   "category": "affection",
+   "visual": "snuggling up",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} snuggles up to {target}.",
+     "evidence": "observed",
+     "seen": 5
+    },
+    {
+     "form": "you",
+     "text": "{actor} snuggles up to you.",
+     "evidence": "observed",
+     "seen": 1
+    }
+   ]
+  },
+  {
+   "name": "sob",
+   "category": "sorrow",
+   "visual": "sobbing",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} breaks down into uncontrollable sobs.",
+     "evidence": "observed",
+     "seen": 43
+    },
+    {
+     "form": "other",
+     "text": "{actor} sobs on {target}'s shoulder.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} sobs on your shoulder.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "self",
+     "text": "{actor} sobs quietly to {self}.",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "spank",
+   "category": "rude",
+   "visual": "a spank",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} spanks {target} on {his} rear end.",
+     "evidence": "observed",
+     "seen": 25
+    },
+    {
+     "form": "you",
+     "text": "{actor} spanks you on your butt. Is it your birthday?",
+     "evidence": "observed",
+     "seen": 15
+    }
+   ]
+  },
+  {
+   "name": "spit",
+   "category": "rude",
+   "visual": "spitting",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} spits over {his} left shoulder.",
+     "evidence": "observed",
+     "seen": 153
+    },
+    {
+     "form": "other",
+     "text": "{actor} spits {target} in the face.",
+     "evidence": "observed",
+     "seen": 39
+    },
+    {
+     "form": "you",
+     "text": "{actor} spits you in the face.",
+     "evidence": "observed",
+     "seen": 9
+    }
+   ]
+  },
+  {
+   "name": "squeeze",
+   "category": "affection",
+   "visual": "squeezing fondly",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} squeezes {target} fondly.",
+     "evidence": "observed",
+     "seen": 14
+    },
+    {
+     "form": "you",
+     "text": "{actor} squeezes you fondly.",
+     "evidence": "observed",
+     "seen": 6
+    }
+   ]
+  },
+  {
+   "name": "stagger",
+   "category": "body",
+   "visual": "staggering, head in hands",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} holds {his} head with both hands and staggers.",
+     "evidence": "observed",
+     "seen": 213
+    }
+   ]
+  },
+  {
+   "name": "stare",
+   "category": "thought",
+   "visual": "staring",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} stares at the sky.",
+     "evidence": "observed",
+     "seen": 438
+    },
+    {
+     "form": "other",
+     "text": "{actor} stares at {target}.",
+     "evidence": "observed",
+     "seen": 178
+    },
+    {
+     "form": "you",
+     "text": "{actor} stares at you.",
+     "evidence": "observed",
+     "seen": 4444
+    }
+   ]
+  },
+  {
+   "name": "stomp",
+   "category": "anger",
+   "visual": "stomping a foot",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} stomps about viciously, making a scene.",
+     "evidence": "observed",
+     "seen": 3
+    },
+    {
+     "form": "other",
+     "text": "{actor} stomps maliciously on {target}'s foot.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} stomps maliciously on your foot.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "strut",
+   "category": "playful",
+   "visual": "strutting proudly",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} struts proudly.",
+     "evidence": "observed",
+     "seen": 12
+    },
+    {
+     "form": "other",
+     "text": "{actor} struts proudly past {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} struts proudly past you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "sulk",
+   "category": "mood",
+   "visual": "sulking in a corner",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} sulks in the corner.",
+     "evidence": "observed",
+     "seen": 32
+    },
+    {
+     "form": "other",
+     "text": "{actor} sulks at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} sulks at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "sympathize",
+   "category": "affection",
+   "visual": "a hand held out in sympathy",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} wishes someone would have some sympathy for {him}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} expresses {his} sympathy to {target} and {his} misfortunes.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} expresses {his} sympathy to you and your misfortunes.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "tackle",
+   "category": "playful",
+   "visual": "a flying tackle",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} tackles {target} playfully.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} tackles you playfully.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "tap",
+   "category": "gesture",
+   "visual": "tapping a foot",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} taps {his} foot impatiently.",
+     "evidence": "observed",
+     "seen": 55
+    },
+    {
+     "form": "other",
+     "text": "{actor} taps {target} on {his} shoulder.",
+     "evidence": "observed",
+     "seen": 4
+    },
+    {
+     "form": "you",
+     "text": "{actor} taps you on your shoulder.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "taunt",
+   "category": "mockery",
+   "visual": "taunting, thumb to nose",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} taunts everyone.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} taunts {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} taunts you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "tease",
+   "category": "mockery",
+   "visual": "teasing, tongue out",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} teases {target} mercilessly.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} teases you mercilessly, hurting your feelings.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "thank",
+   "category": "respect",
+   "visual": "hand on heart, thanking",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} thanks everyone for their hard work!",
+     "evidence": "observed",
+     "seen": 97
+    },
+    {
+     "form": "other",
+     "text": "{actor} thanks {target} heartily.",
+     "evidence": "observed",
+     "seen": 292
+    },
+    {
+     "form": "you",
+     "text": "{actor} thanks you heartily.",
+     "evidence": "observed",
+     "seen": 127
+    }
+   ]
+  },
+  {
+   "name": "think",
+   "category": "thought",
+   "visual": "thinking, finger to temple",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} thinks till it hurts.",
+     "evidence": "observed",
+     "seen": 288
+    },
+    {
+     "form": "other",
+     "text": "{actor} thinks about {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} thinks about you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "threaten",
+   "category": "anger",
+   "visual": "a threatening fist",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} threatens everyone.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} threatens {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} threatens you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "thumbs",
+   "category": "gesture",
+   "visual": "a big thumbs up",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} gives everyone a big thumbs up.",
+     "evidence": "observed",
+     "seen": 37
+    },
+    {
+     "form": "other",
+     "text": "{actor} gives {target} a big thumbs up.",
+     "evidence": "observed",
+     "seen": 18
+    },
+    {
+     "form": "you",
+     "text": "{actor} gives you a big thumbs up.",
+     "evidence": "observed",
+     "seen": 3
+    }
+   ]
+  },
+  {
+   "name": "tickle",
+   "category": "playful",
+   "visual": "tickling",
+   "lines": [
+    {
+     "form": "other",
+     "text": "{actor} tickles {target}.",
+     "evidence": "observed",
+     "seen": 2245
+    },
+    {
+     "form": "you",
+     "text": "{actor} tickles you - hee hee hee.",
+     "evidence": "observed",
+     "seen": 25
+    },
+    {
+     "form": "self",
+     "text": "{actor} tickles {self}.",
+     "evidence": "observed",
+     "seen": 2
+    }
+   ]
+  },
+  {
+   "name": "tilt",
+   "category": "thought",
+   "visual": "tilting the head",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} tilts {his} head.",
+     "evidence": "observed",
+     "seen": 48
+    },
+    {
+     "form": "other",
+     "text": "{actor} tilts {his} head at {target}.",
+     "evidence": "observed",
+     "seen": 3
+    },
+    {
+     "form": "you",
+     "text": "{actor} tilts {his} head at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "tip",
+   "category": "greeting",
+   "visual": "tipping a hat",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} tips {his} hat.",
+     "evidence": "observed",
+     "seen": 701
+    },
+    {
+     "form": "other",
+     "text": "{actor} politely tips {his} hat at {target}.",
+     "evidence": "observed",
+     "seen": 71
+    },
+    {
+     "form": "you",
+     "text": "{actor} politely tips {his} hat at you.",
+     "evidence": "observed",
+     "seen": 78
+    }
+   ]
+  },
+  {
+   "name": "twiddle",
+   "category": "mood",
+   "visual": "twiddling the thumbs",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} patiently twiddles {his} thumbs.",
+     "evidence": "observed",
+     "seen": 98
+    }
+   ]
+  },
+  {
+   "name": "wave",
+   "category": "greeting",
+   "visual": "waving",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} waves.",
+     "evidence": "observed",
+     "seen": 447
+    },
+    {
+     "form": "other",
+     "text": "{actor} waves good-bye to {target}.",
+     "evidence": "observed",
+     "seen": 62
+    },
+    {
+     "form": "you",
+     "text": "{actor} waves good-bye to you.",
+     "evidence": "observed",
+     "seen": 30
+    }
+   ]
+  },
+  {
+   "name": "whine",
+   "category": "sorrow",
+   "visual": "whining",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} whines about life.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} whines at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} whines at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "whistle",
+   "category": "joy",
+   "visual": "whistling",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} whistles appreciatively.",
+     "evidence": "observed",
+     "seen": 76
+    },
+    {
+     "form": "other",
+     "text": "{actor} whistles admiringly at {target}.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "you",
+     "text": "{actor} whistles admiringly at you.",
+     "evidence": "observed",
+     "seen": 4
+    }
+   ]
+  },
+  {
+   "name": "wiggle",
+   "category": "playful",
+   "visual": "wiggling the bottom",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} wiggles {his} bottom.",
+     "evidence": "observed",
+     "seen": 7
+    },
+    {
+     "form": "other",
+     "text": "{actor} wiggles {his} bottom at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} wiggles {his} bottom at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "wink",
+   "category": "playful",
+   "visual": "winking",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} winks suggestively.",
+     "evidence": "observed",
+     "seen": 64
+    },
+    {
+     "form": "other",
+     "text": "{actor} winks at {target}.",
+     "evidence": "observed",
+     "seen": 30
+    },
+    {
+     "form": "you",
+     "text": "{actor} winks suggestively at you.",
+     "evidence": "observed",
+     "seen": 16
+    }
+   ]
+  },
+  {
+   "name": "worship",
+   "category": "respect",
+   "visual": "kneeling in worship",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} kneels down and worships the Dark Lord.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "other",
+     "text": "{actor} falls to {his} knees before {target} and worships {him}.",
+     "evidence": "observed",
+     "seen": 7
+    },
+    {
+     "form": "you",
+     "text": "{actor} falls to {his} knees and worships you.",
+     "evidence": "observed",
+     "seen": 7
+    }
+   ]
+  },
+  {
+   "name": "yawn",
+   "category": "body",
+   "visual": "yawning",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} yawns.",
+     "evidence": "observed",
+     "seen": 239
+    },
+    {
+     "form": "other",
+     "text": "{actor} yawns at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} yawns at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "yodel",
+   "category": "joy",
+   "visual": "yodelling, hands cupped",
+   "lines": [
+    {
+     "form": "alone",
+     "text": "{actor} empties {his} lungs out in a tremendous yodel.",
+     "evidence": "observed",
+     "seen": 2
+    },
+    {
+     "form": "other",
+     "text": "{actor} yodels at {target}.",
+     "evidence": "inferred",
+     "seen": 0
+    },
+    {
+     "form": "you",
+     "text": "{actor} yodels at you.",
+     "evidence": "inferred",
+     "seen": 0
+    }
+   ]
+  }
+ ]
+}

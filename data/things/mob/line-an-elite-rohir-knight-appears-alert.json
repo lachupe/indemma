@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "tall man with long braided blond hair, iron helm with pale horse-hair crest and cheek guards, knee-length mail shirt, dark green surcoat, green cloak, brown leather bracers and boots, longsword in hand, round shield painted green with cream horse, full body, A-pose, low-poly, plain background",
+   "build": "average",
+   "carries": [
+    "longsword",
+    "round painted shield"
+   ],
+   "clips": [
+    "attack_slash",
+    "block",
+    "alert"
+   ],
+   "colours": [
+    "burnished steel",
+    "gold trim",
+    "pale cream",
+    "flaxen gold",
+    "brown leather"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.88,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "line:an elite rohir knight appears alert",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Hero.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An elite Rohir knight appears alert."
+    ],
+    "side": "free",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A tall, fair-haired knight of the Riders, his long braids under a bright steel helm with gold-chased cheek guards and a long white horse-tail crest. He wears a knee-length coat of burnished steel scales with gold trim and leather bracers, and a long pale cream cloak; no surcoat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e2db0c2431ec",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elite Rohir knight appears alert.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "An elite Rohir knight should wear the Riders' mail, crested helm and horse shield, which the generic hero model does not show."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-elite-rohir-knight-appears-alert",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-an-elite-rohir-knight-appears-alert-model",
+   "sha256": "4c4689a64071c57263cc826dba2210ada3b0785a8d4cf438e673a5259189cb46",
+   "when": "2026-10-28"
+  },
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/line-an-elite-rohir-knight-appears-alert-model-2",
+   "sha256": "5ab1e1e2e3f945aee712d86d5c60e5b78ad04fd9d61af27c5bc25ba4ade71f84",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an elite rohir knight appears alert"
+ }
+}

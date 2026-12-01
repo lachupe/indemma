@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain finger ring of burnished silver, round smooth band, a small square silver box setting on top holding a cut deep red ruby, soft dull polish, no engraving outside, three-quarter side view, plain grey background.",
+   "category": "jewel",
+   "colours": [
+    "dull polished silver",
+    "deep dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It weighs 16 against 6 for its sister rings, though nothing in the text explains the difference."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a red ruby.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "burnished ring with a fiery red gem",
+    "keywords": [
+     "ring",
+     "burnished",
+     "fieryred-ring",
+     "fiery",
+     "red"
+    ],
+    "names": [
+     "a burnished ring with a fiery red gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 16
+   },
+   "kit": "",
+   "look": "A plain round finger band of burnished silver with a small square box setting on top. A cut red ruby sits flush in the setting, and a tiny smith's mark is stamped inside the band. The ring is smooth and well kept, with a soft, dim polish.",
+   "material": [
+    "silver",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d1993641015",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "embedded with a red ruby",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text says it was made by a silversmith, has a square silver setting and holds a ruby. No kit fits a ring, so it needs a small new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:burnished-ring-with-a-fiery-red-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "burnished ring with a fiery red gem"
+ }
+}

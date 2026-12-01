@@ -1,0 +1,572 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+## A non-player Meshy model with its texture tiers: the skull pole the death post was until 2026-10-29.
+const SKULL_POLE: String = "res://assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb"
+
+# The Settings window's Graphics tab (FEAT.59; Game > Graphics… until then: TODO P.17; src/runtime/hud/graphics_dialog.gd, src/runtime/render/graphics_settings.gd).
+#
+#   ./run.sh --headless --script tests/graphics_settings_smoke.gd
+#
+# Synthetic, then the explorer with no map: every row's stored value written and read back in one override file, none
+# losing another (the renderer, the window and its size, the frame cap, the render scale, the warm-up, the shadows,
+# the prop and tree detail, the tree shadows; the trees' words of before 2026-10-21 read as 2k, and a missing tree
+# shadows as the rows then stood); each preset sets its eight rows and is named, and a row changed after it reads Custom;
+# the command line wins over the stored warm-up and render scale; the stored prop detail, trees and tree shadows reach
+# PropDetail and NatureKit (the level, the kit trees' draw distance, the swap of classic trees, a tree's shadow and its
+# near twin); the window sizes offered fit the screen. On the explorer: Settings › Graphics is there and the Renderer,
+# Frame rate cap and Render scale submenus are not; the entry opens the dialog with its thirteen rows, a preset picked in it
+# selects its rows, and a row changed after shows Custom. All in a file of its own under user://, never
+# user://renderer.cfg; the frame cap, the root viewport's scale and the running settings are put back at the end.
+
+var PATH: String = test_path("graphics-settings-smoke.cfg")
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var fps_own: int = Engine.max_fps
+	var scale_own: float = root.scaling_3d_scale
+	var mode_own: Viewport.Scaling3DMode = root.scaling_3d_mode
+	check_round_trips()
+	check_presets()
+	check_command_line()
+	check_readers()
+	check_sizes()
+	await check_menu()
+	Engine.max_fps = fps_own
+	root.scaling_3d_scale = scale_own
+	root.scaling_3d_mode = mode_own
+	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY]:
+		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	print("graphics_settings_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
+	end_test(1 if failed else 0)
+
+func check_round_trips() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	check(GraphicsSettings.warm_up_in(PATH) == "auto" and GraphicsSettings.shadows_in(PATH)
+		and GraphicsSettings.prop_detail_in(PATH) == "normal" and GraphicsSettings.tree_kit_in(PATH) == ""
+		and GraphicsSettings.window_mode_in(PATH) == "windowed" and GraphicsSettings.window_size_in(PATH) == Vector2i.ZERO,
+		"with nothing stored: warm-up auto, shadows on, props normal, trees the trial's own, windowed, no size")
+	var legacy := ConfigFile.new()
+	legacy.set_value("indemma", "character_textures", "low")
+	legacy.save(PATH)
+	check(GraphicsSettings.model_textures_in(PATH) == "low", "previous character texture preference is retained")
+	check(GraphicsSettings.write_model_textures("high", PATH) and GraphicsSettings.model_textures_in(PATH) == "high",
+		"the new model texture preference overrides the legacy one")
+	check(RendererChoice.write("mobile", PATH), "the renderer is written")
+	check(RendererChoice.write_fps(60, PATH), "the frame cap is written")
+	check(RendererChoice.write_scale(0.67, PATH), "the render scale is written")
+	for word: String in GraphicsSettings.WARM_CHOICES:
+		check(GraphicsSettings.write_warm_up(word, PATH) and GraphicsSettings.warm_up_in(PATH) == word, "warm-up %s round-trips" % word)
+	check(not GraphicsSettings.write_warm_up("maybe", PATH), "a warm-up word not offered is refused")
+	check(GraphicsSettings.model_textures_in(PATH) == "high", "model textures default to 1024 px")
+	for word: String in GraphicsSettings.TEXTURE_CHOICES:
+		check(GraphicsSettings.write_model_textures(word, PATH) and GraphicsSettings.model_textures_in(PATH) == word,
+			"model textures %s round-trip" % word)
+	check(not GraphicsSettings.write_model_textures("ultra", PATH), "unknown model texture quality is refused")
+	check(GraphicsSettings.character_textures_in(PATH) == "medium", "character textures default to Medium (FEAT.102)")
+	for word: String in GraphicsSettings.CHARACTER_TEXTURE_CHOICES:
+		check(GraphicsSettings.write_character_textures(word, PATH) and GraphicsSettings.character_textures_in(PATH) == word,
+			"character textures %s round-trip" % word)
+	check(not GraphicsSettings.write_character_textures("ultra", PATH), "an unknown character texture tier is refused")
+	check(not GraphicsSettings.full_textures_in(PATH), "full-quality textures default to off (FEAT.148)")
+	check(GraphicsSettings.write_full_textures(true, PATH) and GraphicsSettings.full_textures_in(PATH), "and read back on")
+	check(GraphicsSettings.write_full_textures(false, PATH) and not GraphicsSettings.full_textures_in(PATH), "and off again")
+	for on: bool in [false, true]:
+		check(GraphicsSettings.write_shadows(on, PATH) and GraphicsSettings.shadows_in(PATH) == on, "shadows %s round-trip" % on)
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		check(GraphicsSettings.write_prop_detail(word, PATH) and GraphicsSettings.prop_detail_in(PATH) == word, "props %s round-trip" % word)
+	for word: String in GraphicsSettings.TREE_CHOICES:
+		check(GraphicsSettings.write_tree_kit(word, PATH) and GraphicsSettings.tree_kit_in(PATH) == word, "trees %s round-trip" % word)
+	check(not GraphicsSettings.write_tree_kit("classic", PATH) and not GraphicsSettings.write_tree_kit("2k", PATH),
+		"the words of before PERF.35 are no longer written")
+	for word: String in GraphicsSettings.TREE_SHADOW_CHOICES:
+		check(GraphicsSettings.write_tree_shadows(word, PATH) and GraphicsSettings.tree_shadows_in(PATH) == word,
+			"tree shadows %s round-trip" % word)
+	check(not GraphicsSettings.write_tree_shadows("some", PATH), "a tree shadows word not offered is refused")
+	check_tree_words_before()
+	for word: String in GraphicsSettings.WINDOW_CHOICES:
+		check(GraphicsSettings.write_window(word, Vector2i.ZERO, PATH) and GraphicsSettings.window_mode_in(PATH) == word,
+			"window %s round-trips" % word)
+	check(GraphicsSettings.write_window("windowed", Vector2i(1600, 900), PATH)
+		and GraphicsSettings.window_size_in(PATH) == Vector2i(1600, 900), "the window size round-trips")
+	var file := ConfigFile.new()
+	file.load(PATH)
+	check(int(file.get_value("display", "window/size/mode", -1)) == Window.MODE_WINDOWED
+		and int(file.get_value("display", "window/size/window_width_override", 0)) == 1600,
+		"the window is kept as the engine's own settings, read before the window opens")
+	check(GraphicsSettings.write_window("borderless", Vector2i.ZERO, PATH)
+		and GraphicsSettings.window_size_in(PATH) == Vector2i(1600, 900),
+		"borderless kept, the windowed size beside it")
+	file.load(PATH)
+	check(int(file.get_value("display", "window/size/mode", -1)) == Window.MODE_FULLSCREEN, "borderless is the engine's MODE_FULLSCREEN")
+	# Nothing written since lost what was written before.
+	check(RendererChoice.configured_in(PATH) == "mobile" and RendererChoice.fps_in(PATH) == 60
+		and is_equal_approx(RendererChoice.scale_in(PATH), 0.67) and GraphicsSettings.warm_up_in(PATH) == "off"
+		and GraphicsSettings.shadows_in(PATH) and GraphicsSettings.prop_detail_in(PATH) == "far"
+		and GraphicsSettings.tree_kit_in(PATH) == "full" and GraphicsSettings.tree_shadows_in(PATH) == "all",
+		"every row kept beside the others in the one file")
+	check(not GraphicsSettings.write_window("maximised", Vector2i.ZERO, PATH), "a window word not offered is refused")
+
+## A file of before PERF.35 (2026-11-21): classic reads as the light level, 2k and high as full; with no tree_shadows stored, the
+## Shadows row off reads as Off, on as All: a stored preset still reads as itself.
+func check_tree_words_before() -> void:
+	var old: String = test_path("graphics-settings-before.cfg")
+	for row: Array in [["2k", true, "full", "all", "full"], ["high", true, "full", "all", "full"],
+			["classic", false, "light", "off", "laptop"]]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(old))
+		var file := ConfigFile.new()
+		var preset: Dictionary = GraphicsSettings.PRESETS[str(row[4])]
+		file.set_value(GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY, row[0])
+		file.set_value(GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY, row[1])
+		file.set_value(GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY, preset["props"])
+		file.save(old)
+		RendererChoice.write_fps(int(preset["fps"]), old)
+		RendererChoice.write_scale(float(preset["scale"]), old)
+		check(GraphicsSettings.tree_kit_in(old) == row[2] and GraphicsSettings.tree_shadows_in(old) == row[3],
+			"a stored %s reads as trees %s, tree shadows %s" % [row[0], GraphicsSettings.tree_kit_in(old), GraphicsSettings.tree_shadows_in(old)])
+		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(old)) == row[4], "and its preset still reads %s" % row[4])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(old))
+	check(GraphicsSettings.tree_word("2k") == "full" and GraphicsSettings.tree_word("high") == "full" and GraphicsSettings.tree_word("classic") == "light"
+		and GraphicsSettings.tree_word("odd") == "", "2k and high read as full, classic as light, an unknown word as none")
+
+func check_presets() -> void:
+	check(GraphicsSettings.PRESETS.keys() == ["laptop", "balanced", "full"], "three presets: Laptop, Balanced, Full")
+	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
+		"every preset's render scale is a row of the picker (FIX.591)")
+	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
+		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat"},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water")
+	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat"},
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low")
+	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric"},
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds")
+	for name: String in GraphicsSettings.PRESETS:
+		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
+		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
+		var preset: Dictionary = GraphicsSettings.PRESETS[name]
+		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
+			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
+			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
+			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"],
+			"%s sets its rows: %s" % [name, str(rows)])
+		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
+	GraphicsSettings.write_prop_detail("near", PATH)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a row changed after Full reads Custom")
+	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"]]:
+		GraphicsSettings.store_preset("balanced", PATH)
+		if row[0] == "trees":
+			GraphicsSettings.write_tree_kit(str(row[1]), PATH)
+		elif row[0] == "fine":
+			GraphicsSettings.write_ground_fine(bool(row[1]), PATH)
+		elif row[0] == "water":
+			GraphicsSettings.write_water(str(row[1]), PATH)
+		elif row[0] == "clouds":
+			GraphicsSettings.write_sky_clouds(str(row[1]), PATH)
+		else:
+			GraphicsSettings.write_tree_shadows(str(row[1]), PATH)
+		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "%s changed after Balanced reads Custom" % row[0])
+	check(RendererChoice.configured_in(PATH) == "mobile" and GraphicsSettings.warm_up_in(PATH) == "off",
+		"a preset leaves the renderer and the warm-up alone")
+
+func check_command_line() -> void:
+	check(ShaderWarmup.decided("off", "on", true) == false and ShaderWarmup.decided("on", "off", false) == true,
+		"--warm-up= on the command line wins over the stored setting")
+	check(ShaderWarmup.decided("", "on", false) and not ShaderWarmup.decided("", "off", true),
+		"the stored on or off wins over the default")
+	check(ShaderWarmup.decided("", "auto", true) and not ShaderWarmup.decided("", "auto", false), "auto is the default")
+	RendererChoice.write_scale(0.75, PATH)
+	check(is_equal_approx(RendererChoice.scale_for_run(PackedStringArray(["--render-scale=0.5"]), PATH), 0.5),
+		"--render-scale= on the command line wins over the stored scale")
+	check(is_equal_approx(RendererChoice.scale_for_run(PackedStringArray(), PATH), 0.75), "the stored scale otherwise")
+
+func check_readers() -> void:
+	var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
+	var trees: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
+	check(is_equal_approx(PropDetail.DISTANCES["normal"], PropDetail.THIN_END) and PropDetail.DISTANCES["near"] < PropDetail.THIN_END
+		and PropDetail.DISTANCES["far"] > PropDetail.THIN_END, "props: near 45, normal the 70 m of P.1 L2, far 110")
+	ProjectSettings.set_setting(props, null)
+	check(is_equal_approx(PropDetail.thin_end(), PropDetail.THIN_END), "nothing stored: small props end at 70 m")
+	ProjectSettings.set_setting(props, "near")
+	check(is_equal_approx(PropDetail.thin_end(), 45.0), "props near: they end at 45 m")
+	ProjectSettings.set_setting(props, null)
+	var env: String = OS.get_environment(NatureKit.TREE_TRIAL_ENV)
+	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "")
+	var json: JSON = load(NatureKit.TREE_TRIAL_PATH) as JSON
+	check(json != null and bool((json.data as Dictionary).get("on", false)), "the tree trial ships on (PERF.35: the classic trees retired)")
+	var own: Array = NatureKit.TREES["tree_broadleaf"]
+	for word: String in ["", "full", "light"]:
+		ProjectSettings.set_setting(trees, null if word.is_empty() else word)
+		var wood: Dictionary = NatureKit.trial_wood("1")
+		check(not NatureKit.tree_trial().is_empty() and NatureKit.is_default_wood(wood) and NatureKit.trial_trees("1", 0, own) != own
+			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
+			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
+	# The two levels (PERF.34, PERF.35): the light level draws each family's light model under the full piece's name.
+	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
+		if not NatureKit.has(str(ModelSet.LIGHT_OF[full])):
+			continue
+		ProjectSettings.set_setting(trees, "full")
+		var full_path: String = NatureKit.path_of(full)
+		ProjectSettings.set_setting(trees, "light")
+		check(NatureKit.path_of(full) == NatureKit.path_of(str(ModelSet.LIGHT_OF[full])) and NatureKit.path_of(full) != full_path,
+			"trees light: %s is drawn as %s" % [full, ModelSet.LIGHT_OF[full]])
+		check(NatureKit.mesh(full) != null and NatureKit.mesh(full).resource_path != full_path, "and its mesh is the light one's once the level moved")
+	ProjectSettings.set_setting(trees, "light")
+	check(NatureKit.path_of("m1121_tussock") == NatureKit.path_of("m1121_tussock") and not ModelSet.LIGHT_OF.has("m1121_tussock"),
+		"the tussock keeps its full model on both levels")
+	ProjectSettings.set_setting(trees, null)
+	# The kit trees' draw distance follows the small-prop detail: 120 under near and normal (Kit (light), Balanced), none
+	# under far (Kit (full), Full).
+	for row: Array in [["near", 120.0], ["normal", 120.0], ["far", 0.0]]:
+		ProjectSettings.set_setting(props, row[0])
+		check(is_equal_approx(NatureKit.trial_range(), float(row[1])), "props %s: kit trees drawn to %s" % [row[0], str(NatureKit.trial_range())])
+	ProjectSettings.set_setting(props, null)
+	# Every tree swapped while the trial is on: the classic broadleaves, conifers and firs for the kit's broadleaf; the classic setting keeps them low poly.
+	ProjectSettings.set_setting(trees, "full")
+	var looks: Dictionary = NatureKit.trial_looks()
+	check(looks.has("0") and looks.has("1") and looks.has("3") and looks.has("dead"), "the kit's trees by look: %s" % str(looks.keys()))
+	var swapped: String = NatureKit.trial_swap(looks, "tree_broadleaf_c", 3)
+	check(NatureKit.is_kit_tree(swapped) and swapped == NatureKit.trial_swap(looks, "tree_broadleaf_c", 3),
+		"a classic broadleaf is a kit tree, the same for the same pick: %s" % swapped)
+	check(NatureKit.is_kit_tree(NatureKit.trial_swap(looks, "tree_conifer_b", 3)) and NatureKit.is_kit_tree(NatureKit.trial_swap(looks, "fir_small", 1))
+		and NatureKit.trial_swap(looks, "rock", 1) == "rock", "conifers and firs are kit trees with the kit on (its conifers, FEAT.321), anything else stays")
+	check(NatureKit.trial_swap({}, "tree_conifer_b", 3) == "tree_conifer_b" and NatureKit.trial_swap({}, "fir_small", 1) == "fir_small",
+		"on the low-poly setting (no looks) conifers and firs stay low poly")
+	check(NatureKit.is_kit_tree(NatureKit.trial_swap(looks, "tree_dead", 0)) and NatureKit.is_kit_tree(NatureKit.trial_swap(looks, "tree_mirk_b", 0)),
+		"the bare tree and the dark wood's trees too")
+	var pool: Array[String] = NatureKit.trial_swap_pool(looks, NatureKit.HEDGE_TREES)
+	check(not pool.is_empty() and pool.all(func(piece: String) -> bool: return NatureKit.is_kit_tree(piece)),
+		"the hedgerow trees are the kit's: %s" % str(pool))
+	var kept: Array[String] = ["fir_small", "tree_broadleaf"]
+	var mixed: Array[String] = NatureKit.trial_swap_pool(looks, kept)
+	check(mixed.size() > 2 and mixed.all(func(piece: String) -> bool: return NatureKit.is_kit_tree(piece)), "a mixed pool's firs are kit trees too: %s" % str(mixed))
+	check(NatureKit.trial_swap_pool({}, kept) == kept, "the trial off: a pool as it is")
+	check_tree_shadows()
+	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "0")
+	check(NatureKit.tree_trial().is_empty() and NatureKit.trial_looks().is_empty()
+		and NatureKit.trial_swap(NatureKit.trial_looks(), "tree_broadleaf", 0) == "tree_broadleaf", "INDEMMA_TREE_TRIAL=0: every tree as it was")
+	OS.set_environment(NatureKit.TREE_TRIAL_ENV, env)
+	ProjectSettings.set_setting(trees, null)
+	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
+		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
+
+## Tree shadows on a tree's node (NatureKit.cast_tree_shadow()): off none, all its own, near none of its own but from a
+## twin that shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR off (or sooner, where the
+## tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
+func check_tree_shadows() -> void:
+	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREE_SHADOWS_KEY]
+	var shadows: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
+	var shadows_own: Variant = ProjectSettings.get_setting(shadows, null)
+	ProjectSettings.set_setting(key, null)
+	ProjectSettings.set_setting(shadows, true)
+	check(GraphicsSettings.live_tree_shadows() == "all", "nothing stored: every tree's shadow")
+	ProjectSettings.set_setting(shadows, false)
+	check(GraphicsSettings.live_tree_shadows() == "off", "nothing stored, Shadows off: none")
+	ProjectSettings.set_setting(shadows, shadows_own)
+	var material := StandardMaterial3D.new()
+	for word: String in GraphicsSettings.TREE_SHADOW_CHOICES:
+		ProjectSettings.set_setting(key, word)
+		var batch := MultiMeshInstance3D.new()
+		batch.multimesh = MultiMesh.new()
+		batch.material_override = material
+		NatureKit.cast_tree_shadow(batch)
+		var twin := batch.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MultiMeshInstance3D
+		match word:
+			"off":
+				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin == null, "tree shadows off: none")
+			"all":
+				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and twin == null, "tree shadows all: its own")
+			"near":
+				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin != null
+					and twin.multimesh == batch.multimesh and twin.material_override == material
+					and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+					and is_equal_approx(twin.visibility_range_end, NatureKit.TREE_SHADOW_NEAR),
+					"tree shadows near: a shadow-only twin to %d m" % roundi(NatureKit.TREE_SHADOW_NEAR))
+		batch.free()
+	ProjectSettings.set_setting(key, "near")
+	var lone := MeshInstance3D.new()
+	lone.mesh = BoxMesh.new()
+	lone.visibility_range_end = 20.0
+	NatureKit.cast_tree_shadow(lone)
+	var lone_twin := lone.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MeshInstance3D
+	check(lone_twin != null and lone_twin.mesh == lone.mesh and is_equal_approx(lone_twin.visibility_range_end, 20.0),
+		"a lone tree's twin, ending where the tree does when that is nearer")
+	lone.free()
+	check(NatureKit.is_tree("tree_broadleaf") and NatureKit.is_tree("fir_small") and NatureKit.is_tree("trees_1119_broad_oak")
+		and not NatureKit.is_tree("rock") and not NatureKit.is_tree("bush"), "which pieces are trees")
+	ProjectSettings.set_setting(key, null)
+
+func check_sizes() -> void:
+	var sizes: Array[Vector2i] = GraphicsSettings.window_sizes(Vector2i(1920, 1080))
+	check(sizes[0] == Vector2i(1920, 1080), "the screen's own size first")
+	var fit: bool = true
+	for size: Vector2i in sizes:
+		fit = fit and size.x <= 1920 and size.y <= 1080
+	check(fit and sizes.size() > 3 and not Vector2i(2560, 1440) in sizes, "only sizes that fit the screen: %s" % str(sizes))
+	var unknown: Array[Vector2i] = GraphicsSettings.window_sizes(Vector2i.ZERO)
+	check(unknown.size() == 1 and unknown[0] == GraphicsSettings.PROJECT_SIZE, "the project's own on an unknown screen")
+
+func check_menu() -> void:
+	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	await settle(4)
+	var registry: MenuRegistry = app.hud.menu.registry
+	var tree: PackedStringArray = registry.tree()
+	check("Settings › Graphics" in tree and registry.id_at("Settings › Graphics") == &"game.graphics", "Settings › Graphics opens the tab (FEAT.59)")
+	for gone: String in ["Game › Renderer", "Game › Frame rate cap", "Game › Render scale", "Settings › Graphics › Renderer"]:
+		var found: bool = false
+		for line: String in tree:
+			found = found or line.begins_with(gone)
+		check(not found, "%s is gone" % gone)
+	registry.find(&"game.graphics").action.call()
+	await settle(2)
+	var dialog: GraphicsDialog = app.main_menu.graphics
+	var settings: SettingsWindow = app.main_menu.settings
+	check(dialog != null and settings.visible and settings.current() == SettingsWindow.GRAPHICS and dialog.is_visible_in_tree(),
+		"the entry opens the Settings window on its Graphics tab, which is the dialog")
+	check(dialog != null and not dialog.title.visible and not dialog.close_button.is_visible_in_tree(), "without a title or Close of its own")
+	if dialog == null:
+		app.queue_free()
+		return
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "scale", "textures", "characters", "full_textures", "warm", "shadows", "props", "trees",
+		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
+		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
+		"its rows: %s" % str(dialog.pickers.keys()))
+	dialog.path = PATH
+	# The test's own settings file: what "the game runs with" is read afresh from it (FEAT.432).
+	dialog.running.clear()
+	dialog.refresh()
+	# A change that waits for a restart says so on its row and over the rows (FEAT.432, the dialogs review page 6).
+	check(not dialog.restart_line.visible, "nothing changed: no restart line")
+	var full: OptionButton = dialog.pickers["full_textures"]
+	var was: int = full.selected
+	var other: int = 1 - was if full.item_count == 2 else was
+	full.select(other)
+	dialog.picked("full_textures", other)
+	dialog.mark_restart()
+	check(dialog.restart_line.visible and dialog.restart_line.text == "1 change waiting for a restart: Full-quality textures."
+		and dialog.notes["full_textures"].text.begins_with(GraphicsDialog.CHANGED),
+		"a restart row changed: marked on its row and summed over the rows: '%s' / '%s'" % [dialog.restart_line.text,
+		dialog.notes["full_textures"].text])
+	full.select(was)
+	dialog.picked("full_textures", was)
+	dialog.mark_restart()
+	check(not dialog.restart_line.visible and not dialog.notes["full_textures"].text.begins_with(GraphicsDialog.CHANGED),
+		"set back: the marks go")
+	# Lighting (FEAT.373): every row off or at its default as shipped, a value not offered refused, Forward+ only; a row
+	# written reads back without touching the others, and the environment gets what the rows say.
+	var shipped: Dictionary = GraphicsSettings.lighting_in(PATH + ".none")
+	check(shipped == GraphicsSettings.LIGHTING_DEFAULTS and not shipped["ssao"] and not shipped["ssil"] and not shipped["sdfgi"],
+		"lighting rows as shipped: SSAO, SSIL and SDFGI off, the rest at their defaults")
+	check(not GraphicsSettings.write_lighting("sdfgi_energy", 3.0, PATH) and not GraphicsSettings.write_lighting("ssao", 1.0, PATH)
+		and not GraphicsSettings.write_lighting("glow", true, PATH), "a lighting value or row not offered is refused")
+	check(GraphicsSettings.write_lighting("sdfgi", true, PATH) and GraphicsSettings.write_lighting("ambient_fill", 0.7, PATH)
+		and GraphicsSettings.lighting_in(PATH)["sdfgi"] == true and is_equal_approx(GraphicsSettings.lighting_in(PATH)["ambient_fill"], 0.7)
+		and GraphicsSettings.lighting_in(PATH)["ssao"] == false, "lighting rows round-trip, each on its own")
+	var env := Environment.new()
+	var rows: Dictionary = {"ssao": true, "ssil": false, "sdfgi": true, "sdfgi_occlusion": false, "sdfgi_sky": false,
+		"sdfgi_energy": 1.0, "ambient_fill": 0.7}
+	var fill: float = GraphicsSettings.apply_lighting(env, rows, "forward_plus")
+	check(env.ssao_enabled and not env.ssil_enabled and env.sdfgi_enabled and not env.sdfgi_use_occlusion and not env.sdfgi_read_sky_light
+		and is_equal_approx(env.sdfgi_energy, 1.0) and is_equal_approx(fill, 0.7), "the environment draws what the rows say, the fill's share returned")
+	fill = GraphicsSettings.apply_lighting(env, rows, "mobile")
+	check(not env.ssao_enabled and not env.ssil_enabled and not env.sdfgi_enabled and is_equal_approx(fill, 1.0),
+		"on Mobile none of them is drawn and the flat fill stays whole")
+	rows["sdfgi"] = false
+	check(is_equal_approx(GraphicsSettings.apply_lighting(env, rows, "forward_plus"), 1.0), "the fill is whole while World light is off")
+	var asked: Array[bool] = []
+	dialog.lighting_chosen.connect(func() -> void: asked.append(true))
+	dialog.refresh()
+	dialog.picked("ssil", (dialog.values["ssil"] as Array).find(true))
+	check(GraphicsSettings.lighting_in(PATH)["ssil"] == true and asked.size() == 1, "the Screen bounce light row is stored and handed on")
+	dialog.picked("sdfgi", (dialog.values["sdfgi"] as Array).find(false))
+	check(GraphicsSettings.lighting_in(PATH)["sdfgi"] == false and (RenderPath.method() != "forward_plus" or dialog.pickers["sdfgi_energy"].disabled),
+		"World light off greys its own rows")
+	# Barrier detail (GrowthBarrier): auto as shipped, full on Forward+ and light elsewhere; the row writes what it shows.
+	check(GraphicsSettings.barrier_detail_in(PATH + ".none") == "auto", "barrier detail is auto where nothing was chosen")
+	check(GraphicsSettings.barrier_detail_for("auto", "forward_plus") == "full" and GraphicsSettings.barrier_detail_for("auto", "mobile") == "light"
+		and GraphicsSettings.barrier_detail_for("auto", "gl_compatibility") == "light" and GraphicsSettings.barrier_detail_for("full", "mobile") == "full",
+		"barrier detail auto: full on Forward+, light on Mobile and Compatibility; a choice holds")
+	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("light"))
+	check(GraphicsSettings.barrier_detail_in(PATH) == "light", "barrier detail Light is stored")
+	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("auto"))
+	# Sky clouds (FEAT.378): flat where nothing was chosen, the row writes what it shows, Compatibility always flat.
+	check(GraphicsSettings.sky_clouds_in(PATH + ".none") == "flat", "sky clouds are flat where nothing was chosen")
+	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("volumetric"))
+	check(GraphicsSettings.sky_clouds_in(PATH) == "volumetric", "sky clouds Volumetric is stored")
+	check(GraphicsSettings.sky_clouds_for("volumetric", "gl_compatibility") == "flat"
+		and GraphicsSettings.sky_clouds_for("volumetric", "forward_plus") == "volumetric"
+		and GraphicsSettings.sky_clouds_for("flat", "mobile") == "flat", "volumetric clouds draw flat on Compatibility; a choice holds elsewhere")
+	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("flat"))
+	# Land light (FEAT.382 C): Map where nothing was chosen, the row writes what it shows, Compatibility always Map, an unoffered
+	# word refused; the environment's ambient source follows it (MapLighting.apply_land_light()).
+	check(GraphicsSettings.land_light_in(PATH + ".none") == "map", "land light is Map where nothing was chosen")
+	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("natural"))
+	check(GraphicsSettings.land_light_in(PATH) == "natural", "land light Natural is stored")
+	check(GraphicsSettings.land_light_for("natural", "gl_compatibility") == "map"
+		and GraphicsSettings.land_light_for("natural", "forward_plus") == "natural"
+		and GraphicsSettings.land_light_for("natural", "mobile") == "natural", "Natural land light draws Map on Compatibility; a choice holds elsewhere")
+	check(not GraphicsSettings.write_land_light("shiny", PATH), "an unoffered land light is refused")
+	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("map"))
+	check(GraphicsSettings.land_light_in(PATH) == "map", "land light Map is stored")
+	var lighting := MapLighting.new()
+	var sky := Environment.new()
+	lighting.environment = sky
+	lighting.land_natural = true
+	lighting.apply_land_light()
+	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_BG and sky.ambient_light_sky_contribution > 0.0,
+		"Natural takes the sky's share of the ambient under the open sky")
+	lighting.land_natural = false
+	lighting.apply_land_light()
+	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR, "Map keeps the hour's colour as the only ambient")
+	lighting.free()
+	# Water (FEAT.376 detail, FEAT.377 reflections): low where nothing was chosen; the row writes what it shows; Plain draws neither,
+	# High reflects with more steps than Low, Compatibility reflects nothing but keeps the detail.
+	check(GraphicsSettings.water_in(PATH + ".none") == "low", "water is low where nothing was chosen")
+	dialog.picked("water", (dialog.values["water"] as Array).find("plain"))
+	check(GraphicsSettings.water_in(PATH) == "plain", "water Plain is stored")
+	check(GraphicsSettings.water_ssr_steps("plain", "forward_plus") == 0 and not GraphicsSettings.water_detail("plain")
+		and GraphicsSettings.water_ssr_steps("low", "forward_plus") > 0 and GraphicsSettings.water_detail("low")
+		and GraphicsSettings.water_ssr_steps("high", "mobile") > GraphicsSettings.water_ssr_steps("low", "mobile")
+		and GraphicsSettings.water_ssr_steps("high", "gl_compatibility") == 0 and GraphicsSettings.water_detail("high"),
+		"water: Plain neither, Low and High detail and reflections (more steps on High), no reflections on Compatibility")
+	check(GraphicsSettings.barrier_detail_in(PATH) == "auto", "barrier detail Auto is stored")
+	# Land features (FeatureDressing): on as shipped, and the row writes what it shows.
+	check(GraphicsSettings.LAND_FEATURES_DEFAULT and GraphicsSettings.land_features_in(PATH + ".none"), "land features are on where nothing was chosen")
+	check(dialog.selected("features") == GraphicsSettings.land_features_in(PATH), "the land features row shows what is stored")
+	dialog.picked("features", (dialog.values["features"] as Array).find(true))
+	check(GraphicsSettings.land_features_in(PATH), "land features On is stored")
+	dialog.picked("features", (dialog.values["features"] as Array).find(false))
+	check(not GraphicsSettings.land_features_in(PATH), "land features Off is stored")
+	# Land detail (LandBake): Medium where nothing was chosen; the row writes what it shows.
+	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
+		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
+	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")
+	dialog.picked("land", (dialog.values["land"] as Array).find("off"))
+	check(GraphicsSettings.land_detail_in(PATH) == "off", "land detail Off is stored")
+	dialog.picked("land", (dialog.values["land"] as Array).find("high"))
+	check(GraphicsSettings.land_detail_in(PATH) == "high", "land detail High is stored")
+	# Land mesh (ring 0's cut, a trial row): 4x4 where nothing was chosen; the row writes what it shows.
+	check(GraphicsSettings.land_mesh_in(PATH + ".none") == "adaptive" and GraphicsSettings.LAND_MESH_DEFAULT == "adaptive",
+		"land mesh is Adaptive where nothing was chosen")
+	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("2"))
+	check(GraphicsSettings.land_mesh_in(PATH) == "2", "land mesh 2x2 is stored")
+	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("adaptive"))
+	check(GraphicsSettings.land_mesh_in(PATH) == "adaptive", "land mesh Adaptive is stored")
+	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("4"))
+	check(GraphicsSettings.land_mesh_in(PATH) == "4", "land mesh 4x4 is stored")
+	var woods: String = ", ".join(NatureKit.trial_wood_names())
+	if OS.get_environment(NatureKit.TREE_TRIAL_ENV).is_empty():
+		dialog.picked("trees", (dialog.values["trees"] as Array).find("light"))
+		check(dialog.selected("trees") == "light" and dialog.notes["trees"].text == GraphicsDialog.NOTE_TREES_LIGHT,
+			"the tree row: Light, its note in plain words")
+		dialog.picked("trees", (dialog.values["trees"] as Array).find("full"))
+		check(GraphicsSettings.tree_kit_in(PATH) == "full" and dialog.notes["trees"].text == GraphicsDialog.NOTE_TREES
+			and dialog.pickers["trees"].get_item_text(dialog.pickers["trees"].selected) == "Full", "Full stored, note in plain words")
+		# FIX.454/458: the notes say what the player sees; the technical tails (the tuned woods, FSR, the model source)
+		# only with the Developer menu on.
+		var developer_words: PackedStringArray = ["FSR", "tuned", "INDEMMA_", "--", "Meshy", "Ring 0", "triangles", "Forward+", "px"]
+		for key: String in dialog.notes:
+			for word: String in developer_words:
+				check(not dialog.notes[key].text.contains(word), "Developer off: the %s note has no '%s': %s" % [key, word, dialog.notes[key].text])
+		dialog.set_developer(true)
+		dialog.refresh()
+		check(dialog.notes["trees"].text.contains(woods) and dialog.notes["textures"].text.contains("Meshy"),
+			"Developer on: the tails are back: %s / %s" % [dialog.notes["trees"].text, dialog.notes["textures"].text])
+		dialog.set_developer(false)
+		dialog.refresh()
+		dialog.picked("trees", (dialog.values["trees"] as Array).find("light"))
+		check(GraphicsSettings.tree_kit_in(PATH) == "light" and dialog.pickers["trees"].get_item_text(dialog.pickers["trees"].selected) == "Light (low poly)",
+			"Light stored")
+	dialog.picked("textures", (dialog.values["textures"] as Array).find("low"))
+	check(dialog.selected("textures") == "low" and GraphicsSettings.model_textures_in(PATH) == "low",
+		"the model texture row stores Low")
+	var original_quality: Variant = ProjectSettings.get_setting("indemma/model_textures", null)
+	ProjectSettings.set_setting("indemma/model_textures", "low")
+	var player: String = "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+	var original_tier: Variant = ProjectSettings.get_setting("indemma/character_texture_tier", null)
+	ProjectSettings.set_setting("indemma/character_texture_tier", "low")
+	check(BodyModel.texture_variant(player) == player, "a player-race body keeps its 1024 px under Model textures Low (FEAT.102)")
+	var best: String = str(((ModelTextures.TIERS.data as Dictionary).get("bodies", {}) as Dictionary).get(player, {}).get("medium", player))
+	check(BodyModel.texture_variant(player, true) == best, "the profile preview resolves the best tier installed: %s"
+		% BodyModel.texture_variant(player, true))
+	ProjectSettings.set_setting("indemma/character_texture_tier", original_tier)
+	check(BodyModel.texture_variant("res://assets/creatures/meshy/players/missing.glb") \
+		== "res://assets/creatures/meshy/players/missing.glb", "a missing low variant falls back to its canonical body")
+	check(BodyModel.texture_variant("res://assets/creatures/quaternius/animals/Husky.glb") \
+		== "res://assets/creatures/quaternius/animals/Husky.glb", "non-Meshy creature paths stay unchanged")
+	for model: String in ["res://assets/creatures/meshy/Bat_Meshy.glb", SKULL_POLE]:
+		check(ModelTextures.resolve(model).begins_with("res://assets/texture_variants/meshy/low/"),
+			"Low resolves non-player Meshy model: %s" % model)
+		check(ModelTextures.resolve(model, true) == model, "preview keeps High: %s" % model)
+	var low_post := ModelTextures.resolve(SKULL_POLE)
+	var held_scene := ModelTextures.load_scene(SKULL_POLE)
+	check(held_scene != null and held_scene.resource_path == low_post, "world scene loader reads Low")
+	var pool := RigPool.new()
+	pool.holder = app
+	pool.spread = true
+	pool.warm([SKULL_POLE])
+	for frame in 30:
+		pool.step(true)
+		await process_frame
+	var warmed_body := pool.take(low_post)
+	check(warmed_body != null, "zone rig warm-up builds the same Low resource the body loader takes")
+	if warmed_body != null:
+		warmed_body.free()
+	pool.clear()
+	ProjectSettings.set_setting("indemma/model_textures", original_quality)
+	character_tiers(dialog)
+	dialog.picked("preset", (dialog.values["preset"] as Array).find("laptop"))
+	check(dialog.selected("preset") == "laptop" and is_equal_approx(float(dialog.selected("scale")), 0.7)
+		and dialog.selected("fps") == 30 and dialog.selected("shadows") == false and dialog.selected("props") == "near"
+		and dialog.selected("trees") == "light" and dialog.selected("tree_shadows") == "off", "Laptop picked: its rows selected")
+	check(Engine.max_fps == 30 and is_equal_approx(root.scaling_3d_scale, 0.7) and not app.lighting.sun.shadow_enabled,
+		"and applied at once: the cap, the scale, the sun's shadow")
+	dialog.picked("shadows", (dialog.values["shadows"] as Array).find(true))
+	check(dialog.selected("preset") == "custom" and dialog.pickers["preset"].get_item_text(dialog.pickers["preset"].selected) == "Custom",
+		"a row changed after the preset: Custom")
+	check(app.lighting.sun.shadow_enabled and GraphicsSettings.shadows_in(PATH), "shadows on again, stored and on the sun")
+	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
+	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
+	check(GraphicsSettings.tree_shadows_in(PATH) == "all" and dialog.selected("preset") == "custom"
+		and dialog.notes["tree_shadows"].text == GraphicsDialog.NOTE_TREE_SHADOWS, "Tree shadows All stored after Balanced: Custom")
+	dialog.close()
+	check(not settings.visible, "Close (Escape) closes the window")
+	app.queue_free()
+	await settle(2)
+
+## Character textures (FEAT.102): the row stores the tier; the loader takes the tier's copy, capped by the body's class,
+## falling to the next lower copy installed and to the canonical body for Low. The index gets a made-up body whose
+## "copies" are two installed low variants, so the choice is checked without the 4K files.
+func character_tiers(dialog: GraphicsDialog) -> void:
+	dialog.picked("characters", (dialog.values["characters"] as Array).find("high"))
+	check(dialog.selected("characters") == "high" and GraphicsSettings.character_textures_in(PATH) == "high",
+		"the character texture row stores High")
+	var bodies: Dictionary = (ModelTextures.TIERS.data as Dictionary).get("bodies", {})
+	var body: String = "res://assets/creatures/meshy/players/Tier_Test_Body.glb"
+	var medium: String = "res://assets/texture_variants/meshy/low/creatures/meshy/Bat_Meshy.glb"
+	var high: String = str((ModelTextures.INDEX.data as Dictionary).get(SKULL_POLE, ""))
+	bodies[body] = {"class": "player", "medium": medium, "high": high}
+	bodies[body + ".big"] = {"class": "big", "medium": medium, "high": high}
+	bodies[body + ".gap"] = {"class": "player", "medium": medium}
+	var original: Variant = ProjectSettings.get_setting("indemma/character_texture_tier", null)
+	var expect: Dictionary = {"low": body, "medium": medium, "high": high}
+	for tier: String in GraphicsSettings.CHARACTER_TEXTURE_CHOICES:
+		ProjectSettings.set_setting("indemma/character_texture_tier", tier)
+		check(ModelTextures.resolve(body) == expect[tier], "a player body at %s: %s" % [tier, ModelTextures.resolve(body)])
+		check(ModelTextures.resolve(body + ".big") == (body + ".big" if tier == "low" else medium),
+			"a big mob at %s stays at Medium at most" % tier)
+	check(ModelTextures.resolve(body + ".gap") == medium, "High with no 4K copy installed falls to Medium")
+	ProjectSettings.set_setting("indemma/character_texture_tier", "low")
+	check(ModelTextures.resolve(body, true) == high, "a preview draws High")
+	ProjectSettings.set_setting("indemma/character_texture_tier", original)
+	for key: String in [body, body + ".big", body + ".gap"]:
+		bodies.erase(key)

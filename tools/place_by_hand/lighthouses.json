@@ -1,0 +1,74 @@
+{
+	"name": "lighthouses",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:1781",
+			"frame": "space:lighthouse-2",
+			"at": [
+				23.0,
+				-84.0,
+				1.0
+			],
+			"was": [
+				24.0,
+				-84.0,
+				0.0
+			],
+			"evidence": "FIX.57: Forlond's Top of Lighthouse (1781) a storey straight over the Lighthouse (1733, 23,-84) inside the tower; MMapper drew it beside it at 24,-84"
+		}
+	],
+	"spaces": {
+		"space:inside-the-lighthouse": {
+			"display": "instance",
+			"icon": "tower",
+			"evidence": "FIX.57, the lighthouses as towers: Harlond's lighthouse, Inside the Lighthouse (1648, 35,-88) with its Top of Lighthouse straight over it and the Lighthouse Pub straight under it, the rules' tower drawn with the tower model in its own cell north of the Light Jetty (1647), its rooms the tower's storeys inside; a full-size stack in place drew rooms, not a tower",
+			"front": "map:1647 north",
+			"portals": {
+				"map:1647 north": {
+					"at": [
+						35.0,
+						-88.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		},
+		"space:lighthouse-2": {
+			"name": "Lighthouse",
+			"rooms": [
+				"map:1733",
+				"map:1781"
+			],
+			"display": "instance",
+			"icon": "tower",
+			"evidence": "FIX.57, the lighthouses as towers: Forlond's Lighthouse (1733, 23,-84) with its Top of Lighthouse (1781) over it, the same lighthouse tower as Harlond's (tower:mume:7638052): the tower model in its own cell south of the Windblown Jetty (1732), its two rooms the tower's storeys inside; replaces the stack in place (stack:map:1733), which drew rooms, not a tower",
+			"front": "map:1732 south",
+			"portals": {
+				"map:1732 south": {
+					"at": [
+						23.0,
+						-84.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		1647.0,
+		1648.0,
+		1705.0,
+		1706.0,
+		1732.0,
+		1733.0,
+		1781.0
+	]
+}

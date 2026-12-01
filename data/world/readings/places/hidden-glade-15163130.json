@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-glade-15163130",
+ "space": "space:hidden-glade",
+ "bundle_hash": "9476582968d8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A secret glade in Lorien behind a hidden door in the hemlocks west of a misty glen: soft grass, moths and twilight inside a ring of dark elms. A grey rope ladder climbs the bole of a tall elm to a carved wooden flet high in its crown, the only other room.",
+ "kind": "glade",
+ "rooms": [
+  {
+   "key": "mume:15319496",
+   "name": "Hidden Glade",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Silvery moths flutter above the soft grass"
+  },
+  {
+   "key": "mume:11618921",
+   "name": "On a Grey Flet",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "High in the crown of a tall elm"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15319496",
+   "exit": "up",
+   "to": "mume:11618921",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "A grey rope ladder leads up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A grey rope ladder leads up",
+   "High in the crown of a tall elm",
+   "a grey ladder leads down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15319496",
+   "exit": "west",
+   "to": "In a Hazy Glen",
+   "what": "a hidden door through the hemlock ring"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag; the glade is read as open sky from its grass and moths and the flet as open from its railing and branches, but the flet's 'branches above it' and glimmering 'transparent dome' mean the drawing should give it a leafy canopy overhead rather than bare sky.",
+  "The flet's height is given only as 'high in the crown of a tall elm', written deep; how many storeys the ladder climbs is left open and should be set for play.",
+  "MMapper draws the flet two cells west of the glade; the text puts it straight up the elm's bole, so it should be drawn over the glade (beside the trunk at its edge), not off to the west.",
+  "The single-room reading has the west exit rising, but neither text says the glen is higher; the glen is called the 'bottom of the glen', so check whether the glade sits sunken or level with it."
+ ]
+}

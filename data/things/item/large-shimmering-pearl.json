@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large oval pearl the size of a small egg, side view, plain background. Perfectly smooth unmarked surface, blue-grey with a soft pale silvery-white sheen.",
+   "category": "jewel",
+   "colours": [
+    "blue-grey",
+    "pale silver-white"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This pearl is as large as a dove's egg. Its surface is flawless, lacking any mark or scratch. Brilliant motes of light shine through the blue-grey surface, giving the pearl the sheen of starlight in the foam of the sea.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Enchanted",
+     "Nosell",
+     "Bless on dwarves",
+     "Mass thirst/blind when used"
+    ],
+    "identify": "object",
+    "key": "large, shimmering pearl",
+    "keywords": [
+     "pearl",
+     "nimphelos",
+     "orb"
+    ],
+    "names": [
+     "a large, shimmering pearl"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A flawless oval pearl the size of a dove's egg, smooth and unmarked. Its surface is blue-grey with a soft pale lustre, like sea foam under stars. The motes of light are left to the client and are not modelled.",
+   "material": [
+    "pearl"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6df493c16470",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pearl is as large as a dove's egg",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text states a flawless blue-grey pearl as large as a dove's egg; its keyword is the name of the great pearl of elven lore, prized by dwarves, which matches its bless on dwarves. The glow is a client effect, and there is no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-shimmering-pearl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large, shimmering pearl"
+ }
+}

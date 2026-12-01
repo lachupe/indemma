@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dog",
+   "basis": "implied",
+   "brief": "A thin scruffy mongrel dog in side view, full body, plain background, head low with its nose to the ground. Short, uneven muddy brown and tan coat, drooping ears, ribs faintly visible, ragged tail. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "muddy brown",
+    "dull tan",
+    "dirty grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.5,
+   "input": {
+    "key": "line:a stray dog snuffles around as he searches for something of interest",
+    "names": [],
+    "now": {
+     "archetype": "dog",
+     "how": "name",
+     "model": "quaternius/animals/Husky.gltf"
+    },
+    "race": "dog",
+    "room": [
+     "A stray dog snuffles around as he searches for something of interest."
+    ],
+    "side": "neutral"
+   },
+   "look": "A thin, scruffy mongrel of middling size with a muddy brown coat and drooping ears, its nose to the ground. Use the husky body made leaner, with ribs showing, recoloured to dirty brown and tan, and with the husky's mask markings removed.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1cf72c2a3c16",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A stray dog snuffles around",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "A stray dog searching about should look like an unkempt mongrel, not a sled husky. The husky body serves once it is recoloured and slimmed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-stray-dog-snuffles-around-as-he-searches-for-something-of-interest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a stray dog snuffles around as he searches for something of interest"
+ }
+}

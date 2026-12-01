@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "Gaunt man in long hooded black robes with dark red trim, sallow face shadowed by the hood, iron amulet on a chain, plain leather belt, arms slightly raised, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "pray",
+    "attack_slash"
+   ],
+   "colours": [
+    "soot black",
+    "dried blood red",
+    "dull iron",
+    "ash grey"
+   ],
+   "culture": "easterling",
+   "doubts": [
+    "The notable tag 'east-evil-priest' suggests the East, but the zone card is not given."
+   ],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "evil priest",
+    "names": [
+     "An evil priest"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "notable east-evil-priest",
+     "model": "standout7/fantasy-heroes/Necromancer.fbx",
+     "smob": true
+    },
+    "race": "man",
+    "room": [
+     "An evil priest is here chanting and praying to some foul entity."
+    ],
+    "side": "shadow"
+   },
+   "look": "A gaunt man in long dark hooded robes, with a sallow face under the cowl. He chants with his arms raised to some foul power. He wears dull dark red and black cloth and an iron amulet.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "75b59007969d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "chanting and praying to some foul entity",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-made notable Necromancer model already shows a robed servant of a dark power chanting and praying, so it is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:evil-priest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "evil priest"
+ }
+}

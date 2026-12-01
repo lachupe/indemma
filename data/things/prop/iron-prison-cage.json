@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:iron-prison-cage",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 48568872,
+   "file": "Meshy_AI_Iron_Prison_Cage_1010014633_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "45e71548dbc62a3e75606160f318ca8a",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A cage where a room's words or contents say one (props kind \"cage\", beside the wooden cage); the user, 2026-10-10: \"prison cage\". Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 985936,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-c/Iron_Prison_Cage.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-iron-prison-cage",
+   "md5": "05763b42a1aef3bac44efdab30758572",
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

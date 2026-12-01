@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall lean male sailor with dark blond shoulder-length hair, bushy eyebrows, blue eyes, soft brown leather jerkin, stiff dark leather arm guards, leather trousers, sturdy leather boots, grey belt with a small iron lantern, curved cutlass in hand, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [
+    "cutlass",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "look_out"
+   ],
+   "colours": [
+    "soft brown leather",
+    "dark brown leather",
+    "dove grey",
+    "dark blond",
+    "dull iron"
+   ],
+   "culture": "falathrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven navigator",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elf is lean and tall. Dark blond hair covers his head and falls on his shoulders. The affectionate eyes, below\nbushy eyebrows, shimmer in bright blue and would notice even the slightest motion.",
+     "gear": [
+      "a cutlass (wielded)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a sturdy pair of rigid leather sleeves (worn on arms)",
+      "a fine pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "An elven navigator",
+     "an elven navigator"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven navigator is on look-out here."
+    ],
+    "side": "free"
+   },
+   "look": "Use the pack elf body as a sailor: a lean, tall elf with dark blond hair to his shoulders, bushy eyebrows and keen blue eyes. He wears a soft leather jerkin, rigid leather sleeves, soft leather trousers, rigid boots and a grey belt with a lantern hung on it. He holds a cutlass and stands on look-out.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4da97821bddc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This elf is lean and tall. Dark blond hair covers his head and falls on his shoulders.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives him as lean and tall with dark blond hair and bushy brows, and the gear lists the cutlass, leathers and a belt lantern; the elf body fits, but the gear needs changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-navigator",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven navigator"
+ }
+}

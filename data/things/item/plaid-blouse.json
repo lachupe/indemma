@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain linen blouse laid flat, front view, plain background. Loose body, simple round neck, long sleeves with a few thin plain stitched bands near the cuffs. Muted plaid check of brown, dull green and cream, slightly soft from age.",
+   "category": "clothing",
+   "colours": [
+    "muted brown",
+    "dull green",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The plaid colours are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "plaid blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "plaid"
+    ],
+    "names": [
+     "a plaid blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "An ordinary loose linen blouse with a simple round neck and long sleeves. The cloth is woven in a muted plaid check. A few plain embroidered bands run along the sleeves. It is well-kept but clearly long in use.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "137213b54c3a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.5,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives an ordinary linen blouse with simple decorations along the sleeves, and the name gives the plaid. Its age is well-seasoned, so it is shown used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid blouse"
+ }
+}

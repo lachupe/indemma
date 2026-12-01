@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "Stout fat dwarf man with a full braided brown beard and a slightly stressed face, plain undyed linen shirt with rolled sleeves, flour-dusted apron, plain brown trousers, leather sandals, brass ring, holding an iron key, no armour, full body, neutral A-pose, plain background",
+   "build": "heavy",
+   "carries": [
+    "shop key"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "undyed linen",
+    "flour white",
+    "earth brown",
+    "dull brass"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "frar the baker",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "You see a sturdy, somewhat fat baker in his best age. He seems to be a bit stressed, but you can always count on him\nwhen you want good bread.",
+     "gear": [
+      "a shop key (held)",
+      "a plain shirt (worn on body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of sandals (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "Frar the baker"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable frar",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+     "notable": {
+      "archetype": "dwarf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Frar"
+     }
+    },
+    "room": []
+   },
+   "look": "A sturdy, rather fat dwarf baker in his prime, with a full brown beard and a harried look. He wears a plain shirt with rolled sleeves, plain trousers and sandals, with a ring on one finger and a floury apron. He holds a shop key. Variant: keep the dwarf body but remove the warrior's armour and weapons.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "17521a7617e5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sturdy, somewhat fat baker in his best age",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and gear show a stout baker in plain clothes and sandals, so the hand-picked Dwarf_Warrior body stays but its armour must go."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:frar-the-baker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "frar the baker"
+ }
+}

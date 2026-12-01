@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Tired middle-aged barman, full body, neutral A-pose, plain background. Brown tousled hair, weary face, slightly slumped shoulders. Faded muted violet wool shirt, grey trousers, pale buff leather belt, soft brown leather boots, plain ring. Holds a cloth rag and a clay mug. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "rag",
+    "clay mug"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "faded heather violet",
+    "ash grey",
+    "pale buff leather",
+    "brown leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The gear's violet shirt has to be dulled to a faded heather so it stays within the palette."
+   ],
+   "fit": "variant",
+   "height_m": 1.72,
+   "input": {
+    "key": "barman",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A tired looking Bartender who hates trouble in his bar.",
+     "gear": [
+      "a violet shirt (worn on body)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "13",
+     "sex": "male"
+    },
+    "names": [
+     "a barman"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A tired-looking bartender of middle years with tousled brown hair, shadowed eyes and slumped shoulders. He wears a faded violet shirt, grey trousers, a pale leather belt and soft leather boots. Replace the Monk body with a plain villager body recoloured to match. He holds a rag and a mug.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6754c33a3f9e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tired looking Bartender who hates trouble in his bar.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text and gear describe a weary bartender in a violet shirt and grey trousers. The Monk robe is wrong, but a pack villager body recoloured covers him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:barman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "barman"
+ }
+}

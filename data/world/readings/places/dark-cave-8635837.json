@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-cave-8635837",
+ "space": "space:dark-cave-5",
+ "bundle_hash": "f125b4210de2",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "The lair of a troll and a giant north of a dried-out lake at the bottom of a slope: one stinking room with broken bones in its corners and a seat of piled rocks against its northern wall.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4592643",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:CAVERN"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4592643",
+   "exit": "south",
+   "to": "Dried Out Lake",
+   "what": "a door from the bed of the dried-out lake into the lair"
+  }
+ ],
+ "doubts": [
+  "The description calls it 'this room' and never a cave; only the name (Dark Cave), the terrain and the DARK flag say it is under rock, and no sun flag is set.",
+  "The rocks 'placed on each other to serve as a chair' are furniture, not walls: natural is read."
+ ]
+}

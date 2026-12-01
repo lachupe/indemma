@@ -1,0 +1,119 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A short slender man with pointed ears and a calm face, brown leather jerkin, stiff leather sleeves, gloves, trousers and boots, brown belt, holding a small carved wooden bow, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "shortbow"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "brown leather",
+    "dark tan",
+    "pale wood",
+    "dull bronze"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.75,
+   "input": {
+    "key": "faldor the weaponsmith",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A short, peaceful elven weaponsmith, more interested in crafting good blades than in their deadly usage. Like all elven\ncraftsmen, he believes that a good item is a beautiful one, and he is just as skilled in decorating his works as making\nthem sharp.",
+     "gear": [
+      "a shortbow (held)",
+      "a sturdy, soft leather jerkin (worn on body)",
+      "a pair of rigid leather sleeves (worn on arms)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a pair of rigid leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "14",
+     "sex": "male"
+    },
+    "names": [
+     "Faldor the weaponsmith"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable faldor",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Faldor"
+     }
+    },
+    "room": [
+     "Faldor the weaponsmith is here demonstrating his latest work."
+    ],
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "A short, peaceful elven craftsman, smaller than his kin, with a calm, thoughtful face. He wears soft and rigid brown leather (jerkin, sleeves, gloves, trousers, boots) with a brown belt and a ring. He holds a finely made shortbow as one of his own wares. The hand-chosen Elf_Archer suits him.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d3202b1bdae4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A short, peaceful elven weaponsmith",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a hand-chosen notable on Elf_Archer. His leather gear and shortbow match that model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:faldor-the-weaponsmith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "faldor the weaponsmith"
+ }
+}

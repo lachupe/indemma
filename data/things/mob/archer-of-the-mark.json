@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Tall lean man with long blond braided hair and short beard, green wool tunic under brown leather jerkin, plain steel cap, leather bracer on forearm, green cloak with bronze brooch, brown trousers and leather boots, longbow in hand, quiver of grey-fletched arrows on back. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "yew longbow",
+    "quiver of arrows"
+   ],
+   "clips": [
+    "attack_bow"
+   ],
+   "colours": [
+    "moss green",
+    "saddle brown leather",
+    "dull steel",
+    "straw blond",
+    "undyed wool"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "archer of the mark",
+    "names": [
+     "An archer of the Mark"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Footman_Red.fbx"
+    },
+    "race": "man",
+    "room": [
+     "An archer of the Mark is here."
+    ],
+    "side": "free",
+    "zones": [
+     "Dunland",
+     "Rohan"
+    ]
+   },
+   "look": "A tall fair-haired man of Rohan with a long blond braid and a short beard, in a green wool tunic over a leather jerkin, with a dull steel cap and a leather bracer. He carries a yew longbow and a quiver of grey-fletched arrows, and wears a green cloak pinned with a plain bronze horse brooch. Recolour the red footman into the Mark's green and brown and swap his gear for the bow and quiver.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aacccc16ee2f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An archer of the Mark",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name makes him a bowman of the Rohirrim garrison. The red footman's body fits but its colours and gear are wrong for the Mark, so this is a pack recolour with a bow."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:archer-of-the-mark",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "archer of the mark"
+ }
+}

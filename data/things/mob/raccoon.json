@@ -1,0 +1,112 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A raccoon, side view, standing on four legs with nose to the ground, long thick grey-brown coat, white face with black mask from cheeks to eyes, slender muzzle, large pointed ears, bushy tail with dark rings, plain background, low-poly",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "attack_bite"
+   ],
+   "colours": [
+    "grey-brown",
+    "black mask",
+    "off-white",
+    "dark tail rings"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "raccoon",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This timid-looking animal has a long and thick coat, a bushy tail, slender muzzle and large pointed ears. Its face is\nwhite with a black mask running from cheeks to eyes. The animal measures about two feet from head to body, with a tail\nof seven inches. Its diet consists of acorns, fish, insects and even a few small mammals.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "neuter"
+    },
+    "names": [
+     "A raccoon",
+     "a raccoon"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A furry, striped raccoon is here, nosing around for some berries or roots."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Lorien Surroundings",
+     "the Shire"
+    ]
+   },
+   "look": "A raccoon about two feet long, with a long thick grey-brown coat, a white face with a black mask from cheeks to eyes, a slender muzzle and large pointed ears. It has a bushy ringed tail and noses timidly at the ground for food.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "feccec5570a5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its face is\nwhite with a black mask running from cheeks to eyes.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives its coat, mask, muzzle, ears and size; the Rat stand-in does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:raccoon",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "beasts-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/raccoon-model",
+   "sha256": "b122ffbe435af555ca865841f00d436607025b86300d2136d2d9db95ce07de91",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "raccoon"
+ }
+}

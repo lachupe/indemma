@@ -1,0 +1,40 @@
+# The layers of src/ (docs/current/architecture.md, "Layers"), read by tests/architecture_smoke.gd. One line per path or
+# glob: `<path relative to the project> <layer>`; # starts a comment. A file may name, by class_name or by preload,
+# only files of its own layer or a lower one:
+#   core → launcher → data → map → profile → session → ground → render → bodies → rooms → world → features → app → demo
+# The lint counts each file's names of a higher layer (upward_edge) against tests/architecture_allowlist.json, and
+# that count only goes down. A src/ file no line maps fails the lint; tools/ and tests/ have no layer.
+#
+# Directory = layer (ARCH.18): the directories below map whole, and a file's directory must be its layer's directory
+# (the `misfiled` kind of the lint). A file's own line (an exact path) would win over a glob, but a file whose line
+# names another layer than its directory is counted as misfiled and listed in the allowlist with its reason; there
+# are none today. Among globs the first that matches wins (* matches across /).
+
+# ARCH.22b: src/ is split by who runs the code, then by layer: src/shared/<layer>/ (what the bake's Godot steps and the game
+# both run) and src/runtime/<layer>/ (the game alone); the layer is the second path step. A layer may have a folder in both
+# tops (core, map, profile, ground, rooms). bake/ (the bake's code) and tools/ have no layer; tests/test_folder_split.py
+# holds which top may name which.
+
+# --- The layer directories (a layer may have several: features is src/runtime/features, src/runtime/hud and src/runtime/editor).
+src/shared/core/* core
+src/shared/map/* map
+src/shared/profile/* profile
+src/shared/ground/* ground
+src/shared/rooms/* rooms
+src/runtime/core/* core
+# The launcher (FEAT.424) names only core, so that it can become its own launcher.pck.
+src/runtime/launcher/* launcher
+src/runtime/data/* data
+src/runtime/map/* map
+src/runtime/profile/* profile
+src/runtime/session/* session
+src/runtime/ground/* ground
+src/runtime/render/* render
+src/runtime/bodies/* bodies
+src/runtime/rooms/* rooms
+src/runtime/world/* world
+src/runtime/features/* features
+src/runtime/hud/* features
+src/runtime/editor/* features
+src/runtime/app/* app
+src/runtime/demo/* demo

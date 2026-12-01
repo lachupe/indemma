@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A tall skeleton warrior in a fine dull steel breastplate and steel gauntlets, tattered dark charcoal cloak, thin pale iron circlet on the skull, holding a long two-handed sword, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "bastard sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_heavy",
+    "rise"
+   ],
+   "colours": [
+    "dull worn steel",
+    "bone ivory",
+    "charcoal cloak",
+    "pale iron circlet"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "No signature attacks are recorded, so the existing pack notable is kept rather than routed to a new model."
+   ],
+   "fit": "keep",
+   "height_m": 2.0,
+   "input": {
+    "key": "dead knight",
+    "names": [
+     "Dead Knight"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "circlet",
+        "tint": "#c0c4c8"
+       },
+       {
+        "kind": "cloak",
+        "tint": "#2a2c30"
+       }
+      ],
+      "archetype": "wraith",
+      "height": 2.0,
+      "models": [
+       "res://assets/creatures/standout7/skeleton/Skeleton.fbx"
+      ],
+      "role": "notable",
+      "title": "The Dead Knight"
+     },
+     "smob": true
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "MW and bastard sword, fine metal gauntlets/breastplate on DK , fine chain leggings on skeletals; The Palantir. Metal wall shield Bastard sword (2H) Fine metal gauntlets Fine metal breastplate Fine chain mail leggings",
+     "location": "From Nen-i-Sul bridge 5w, 2n, open slab, 2d, insert rod runedoor, open runedoor, e is his area.",
+     "strategy": "If you have mounts, better to leave them behind culvert (s w n from slab). To open slab you need to wait for moonrise (got to be full moon or almost full moon [3/4 waxing]). Its possible to enter during 2 moonrises (1 is 3/4waxing, 1 is full moon). To open runedoor you need to kill Necro first and loot his silvery rod. From runedoor 7e s e pick/open fireplace e loads a metal wall shield and a bastard sword in a locked chest. From runedoor 5e 7s is Knight's 3×3 area. There lives DK himself, 10 or so skeletal warriors, and shadowy priest which summons shadows and 1 sanced spirit. Kill them all. If you are too few/have not too much time - just lure DK and 3 his skeletals n from his 3×3 hall. Bu"
+    }
+   },
+   "look": "A tall skeletal knight in a fine dull-steel breastplate and gauntlets over dark rags, wearing a pale iron circlet on his bare skull and a tattered dark cloak. He bears a bastard sword in two hands. Keep the hand-made notable as it is, with the cloak muted charcoal and no glow in the eyes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f17e3bc5467d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dead Knight",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The wiki's loads give the breastplate, the gauntlets and the bastard sword, which match the hand-chosen skeletal notable with circlet and cloak."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dead-knight",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dead knight"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "Side view, plain background. Very large male lion with tawny coat, thick dark brown mane, pale belly, long tail with dark tuft, standing calmly. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "lie"
+   ],
+   "colours": [
+    "tawny",
+    "dark umber mane",
+    "pale buff belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.2,
+   "input": {
+    "key": "dark-maned lion",
+    "names": [
+     "A dark-maned lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A very large lion with a dark mane watches you lazily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "A very large tawny lion with a heavy dark mane. He lies watching lazily or pads slowly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "8025378b12e7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A very large lion with a dark mane",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text calls it a lion, so it is allowed here. The house cat model cannot show a large maned beast, so it needs a new big cat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-maned-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark-maned lion"
+ }
+}

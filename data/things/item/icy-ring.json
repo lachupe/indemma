@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender ancient silver ring finely engraved with a tiny scene of a kneeling warrior before a king. Patches of the band are covered in a thin frosty white ice crust; the bare metal elsewhere is dull and covered in fine cracks. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "pale frost white",
+    "grey"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "The ancient ring, covered in parts by a quite thin layer of ice, is made of a silvery metal and elegantly engraved. Where a patina of ice still covers and protects the metal, the engraving can still be seen clearly: a picture of an elven warrior bowing before his king, perfect to the last detail. In deep contrast, the exposed patches of metal are covered with faint cracks, and look quite brittle.",
+    "flags": [
+     "Magic",
+     "Nosummon",
+     "Eff vs fire",
+     "100 charges"
+    ],
+    "identify": "object",
+    "key": "icy ring",
+    "keywords": [
+     "ring",
+     "icy",
+     "icyring"
+    ],
+    "names": [
+     "an icy ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A slender, ancient ring of silvery metal engraved around the band with a tiny scene of a warrior bowing before a king. Parts of the band are coated in a thin layer of real ice that keeps the engraving crisp; the exposed metal elsewhere is dull and finely cracked. The ice is matte and frosty, not glowing.",
+   "material": [
+    "silver",
+    "ice"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "811b160e341e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered in parts by a quite thin layer of ice, is made of a silvery metal and elegantly engraved",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes ancient engraved silvery metal partly crusted with ice and showing an elven scene. The ice is a physical layer, so it is modelled as matte frost without any glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:icy-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "icy ring"
+ }
+}

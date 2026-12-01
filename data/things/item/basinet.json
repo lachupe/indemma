@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A light steel helmet, side view, plain background. A smooth plain skull rising to a pointed top, open at the face, with a slightly flared lower rim. Worn grey steel with faint scratches.",
+   "category": "helm",
+   "colours": [
+    "worn steel grey",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "gathrain (man)"
+    ],
+    "consider": {
+     "absorbs": "large",
+     "age": "aged",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "good",
+     "weight_words": "five pounds"
+    },
+    "description": "This is a light steel helmet, pointed at the top.",
+    "identify": "metal plate mail armour",
+    "key": "basinet",
+    "keywords": [
+     "helmet",
+     "basinet",
+     "metal"
+    ],
+    "names": [
+     "a basinet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 217
+   },
+   "kit": "",
+   "look": "A light, close-fitting steel helmet rising to a point at the top, open at the face. It is plain and smooth, with a slightly flared lower edge. It is kept in good repair, though old.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6fce844d79fb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a light steel helmet, pointed at the top",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a light steel helmet pointed at the top, and the client has no helm kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:basinet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "basinet"
+ }
+}

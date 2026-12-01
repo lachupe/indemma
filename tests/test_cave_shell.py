@@ -1,0 +1,611 @@
+"""The cave shell's rules on made-up maps (FEAT.212): what any correct shell holds, whatever the map.
+
+    python3 -m unittest tests/test_cave_shell.py
+"""
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import play_zones  # noqa: E402
+from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
+from bake.cave_shell.field import STUB_PAST, StoreyField  # noqa: E402
+from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
+
+
+def room(k, x, y, name="Cavern", owner="natural", chamber=True, **more):
+    return R.Room(str(k), name, "CAVERN", x - 0.5, y - 0.5, 1.0, 1.0, 0, 0.0, "", owner, chamber, **more)
+
+
+def place(rooms, ways=()):
+    p = R.Place("test", {r.id: r for r in rooms})
+    joined = set()
+    for a, b in ways:
+        p.links.append((a, b, "open", R.walking_path(p.rooms[a], p.rooms[b])))
+        joined.add(frozenset((a, b)))
+    shell = list(p.rooms.values())
+    for i, a in enumerate(shell):
+        for b in shell[i + 1:]:
+            side = R.shared_side(a, b)
+            if side and frozenset((a.id, b.id)) not in joined:
+                p.ribs.append((a.id, b.id, side))
+    return p
+
+
+def broken(f):
+    xs, ys = f.grid()
+    X, Y = np.meshgrid(xs, ys)
+    loops = [f.soften(outline.resample(l, 1.0)) for l in outline.outline(xs, ys, f(X, Y))]
+    bad, _ = checks.check(f, loops)
+    return {k: v for k, v in bad.items() if v}
+
+
+class Rules(unittest.TestCase):
+    def test_every_finish_keeps_walks_in_the_hollow_and_ribs_in_rock(self):
+        for owner in ("natural", "rough", "finished"):
+            p = place([room(1, 10, 10, owner=owner), room(2, 11, 10, owner=owner), room(3, 11, 11, owner=owner), room(4, 10, 11, owner=owner)],
+                      [("1", "2"), ("2", "3"), ("3", "4")])
+            self.assertEqual(broken(StoreyField(p, 0)), {}, owner)
+
+    def test_a_wall_faces_the_room_and_an_exit_has_none(self):
+        q = CaveQuery(StoreyField(place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")]), 0))
+        spot = q.wall_spot("1", "w")
+        self.assertIsNotNone(spot)
+        self.assertLess(spot["x"], q.rooms["1"].centre[0])
+        self.assertGreater(spot["facing"][0], 0.5)
+        self.assertIsNone(q.wall_spot("1", "e"))
+
+    def test_a_door_sits_on_a_way_and_nowhere_else(self):
+        q = CaveQuery(StoreyField(place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")]), 0))
+        seat = q.door_seat("1", "e")
+        self.assertAlmostEqual(seat["x"], q.rooms["1"].centre[0] + 8.0, places=3)
+        self.assertGreater(seat["width"], 2.0)
+        self.assertIsNone(q.door_seat("1", "n"))
+
+    def test_a_free_spot_is_clear_of_rock_and_the_walk(self):
+        q = CaveQuery(StoreyField(place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")]), 0))
+        spots = q.free_spots("1", 0.6)
+        self.assertTrue(spots)
+        for x, y in spots[:20]:
+            self.assertGreaterEqual(q.depth(x, y), 0.6 - 1e-6)
+            self.assertFalse(q.walking(x, y))
+
+    def test_a_vast_place_is_seen_past_its_rooms_but_not_walked_and_spares_other_rooms(self):
+        p = place([room(1, 10, 10, hall="h", reach={"e": 40.0, "s": 40.0}), room(2, 13, 10)])
+        q = CaveQuery(StoreyField(p, 0))
+        far = (q.rooms["1"].centre[0] + 22.0, q.rooms["1"].centre[1] - 22.0)
+        self.assertTrue(q.inside(*far))
+        self.assertFalse(q.walking(*far))
+        other = q.rooms["2"]
+        self.assertLess(q.depth(other.centre[0] - other.half[0] - 1.0, other.centre[1]), 0.0)
+
+    def test_the_rock_top_stays_low_under_a_huge_ceiling(self):
+        p = place([room(1, 10, 10, unseen=True), room(2, 11, 10, unseen=True)], [("1", "2")])
+        parts = mesh.build(StoreyField(p, 0))
+        self.assertLessEqual(parts["walls"][0][:, 1].max(), p.top + 1e-6)
+        self.assertLessEqual(parts["cap"][0][:, 1].max(), p.top + mesh.CAP_OVER + 0.5 + 1e-6)
+        self.assertGreater(parts["walls_high"][0][:, 1].max(), 10.0)
+
+    def test_the_ground_is_flat_where_figures_walk_and_rises_away_from_it(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")])
+        f = StoreyField(p, 0)
+        xs, ys = f.grid()
+        X, Y = np.meshgrid(xs, ys)
+        F = f(X, Y)
+        H = mesh.floor_field(f, X, Y, F, 7.0)
+        on_line = (np.abs(Y - p.rooms["1"].centre[1]) < 0.5) & (X >= p.rooms["1"].centre[0]) & (X <= p.rooms["2"].centre[0])
+        self.assertLess(float(np.abs(H[on_line] - mesh.FLOOR_OVER).max()), 1e-6)
+        self.assertGreaterEqual(float(H[F < 0].min()), mesh.FLOOR_OVER - 1e-6)
+        self.assertGreater(float(H[F < 0].max()), 0.2)
+
+    def test_a_vast_place_has_its_heart_in_the_hollow_past_its_rooms(self):
+        p = place([room(1, 10, 10, hall="h", reach={"e": 80.0, "s": 80.0})])
+        f = StoreyField(p, 0)
+        heart = mesh.hearts(f)["h"]
+        q = CaveQuery(f)
+        self.assertTrue(q.inside(heart["x"], heart["y"], 1.0))
+        self.assertFalse(q.walking(heart["x"], heart["y"]))
+        for run in heart["veils"]:
+            for x, y, _ in run:
+                self.assertTrue(q.inside(x, y, 1.0))
+        self.assertTrue(heart["veils"])
+        self.assertGreater(heart["range"], float(np.hypot(heart["x"] - p.rooms["1"].centre[0], heart["y"] - p.rooms["1"].centre[1])))
+
+    def test_a_packed_tile_comes_back_and_tiles_meet_on_the_same_points(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        parts = mesh.build(StoreyField(p, 0))
+        tiles = packing.tiles_of(parts)
+        self.assertEqual(sum(len(t) for b in tiles.values() for _, _, t in b.values()), sum(len(t) for _, _, t in parts.values()))
+        for batches in tiles.values():
+            back = packing.unpack_tile(packing.pack_tile(batches))
+            self.assertEqual(sorted(back), sorted(batches))
+            for batch, (v, n, tri) in batches.items():
+                self.assertLessEqual(np.abs(back[batch][0] - v).max(), 0.5 / packing.QUANTUM + 1e-6)
+                self.assertGreater(np.einsum("ij,ij->i", back[batch][1], n / np.linalg.norm(n, axis=1, keepdims=True)).min(), 0.99)
+                self.assertTrue((back[batch][2] == tri).all())
+
+    def test_a_ceiling_half_lost_in_darkness_has_no_gap(self):
+        p = place([room(1, 10, 10, unseen=True), room(2, 11, 10), room(3, 12, 10, unseen=True)])
+        parts = mesh.build(StoreyField(p, 0))
+        whole = StoreyField(p, 0)
+        xs, ys = whole.grid()
+        cx, cy = np.meshgrid(np.arange(xs[0], xs[-1] + mesh.GRID, mesh.GRID), np.arange(ys[0], ys[-1] + mesh.GRID, mesh.GRID))
+        keep = whole(cx, cy) < 0.8
+        cells = int((keep[:-1, :-1] & keep[1:, :-1] & keep[:-1, 1:] & keep[1:, 1:]).sum())
+        self.assertEqual((len(parts["ceiling"][2]) + len(parts["dark"][2])) // 2, cells)
+
+    def test_a_room_tone_needs_its_rock_named(self):
+        self.assertEqual(tone.of_text("A fire burns. The walls are blackened with soot."), "soot")
+        self.assertEqual(tone.of_text("The air is damp and cold. A lamp hangs here."), "")
+        self.assertEqual(tone.of_text("Water runs down the wet walls."), "damp")
+
+    def test_a_rooms_walls_are_ice_only_where_its_words_make_them_ice(self):
+        """B9: ice as a thing by the walls or hollow, or icy/frozen walls; never an icy pool, an icy breeze or a likeness."""
+        for text in ("A narrow crevasse cuts through icy walls that extend beyond limit.", "A wide cleft in glacial ice broadens southward.",
+                     "The walls are cold stone that is encrusted in many places by a thin layer of ice."):
+            self.assertEqual(tone.stone_of_text(text), "ice", text)
+        for text in ("A light trickling of water reveals an icy pool of water in the back of the cave.", "An icy breeze whirls in the cave.",
+                     "The walls of the cavern are smooth yellow rock, resembling a frozen waterfall.", "Ice-cold water trickles through the rock.",
+                     "The ground is slick with refrozen meltwater.", ""):
+            self.assertEqual(tone.stone_of_text(text), "", text)
+
+    def test_a_frames_stone_is_its_rooms_ice_else_their_hand_cut_finish(self):
+        """B9: one stone a frame (its mesh takes one material): ice where half its shell rooms are, else hewn where half were cut by hand."""
+        self.assertEqual(tone.stone_of([room(1, 0, 0, stone="ice"), room(2, 1, 0, owner="rough")]), "ice")
+        self.assertEqual(tone.stone_of([room(1, 0, 0, stone="ice"), room(2, 1, 0), room(3, 2, 0)]), "")
+        self.assertEqual(tone.stone_of([room(1, 0, 0, owner="rough"), room(2, 1, 0, owner="finished"), room(3, 2, 0)]), "hewn")
+        self.assertEqual(tone.stone_of([room(1, 0, 0, owner="built", stone="ice"), room(2, 1, 0)]), "")
+        self.assertEqual(tone.stone_of([]), "")
+
+    def test_tones_blend_between_rooms_and_stay_white_without_any(self):
+        f = StoreyField(place([room(1, 10, 10), room(2, 11, 10)]), 0)
+        self.assertTrue((np.abs(tone.at(f, np.array([165.0]), np.array([165.0])) - 1.0) < 1e-9).all())
+        g = StoreyField(place([room(1, 10, 10, tone="soot"), room(2, 11, 10, tone="pale")]), 0)
+        (ax, ay), (bx, by) = g.members[0].centre, g.members[1].centre
+        a, m, b = [float(tone.at(g, np.array([x]), np.array([ay]))[0, 0]) for x in (ax, (ax + bx) / 2, bx)]
+        self.assertLess(a, m)
+        self.assertLess(m, b)
+
+    def test_water_lies_over_a_bed_whose_bank_wanders(self):
+        wet = room(1, 10, 10)
+        wet.terrain = "WATER"
+        p = place([wet, room(2, 11, 10)])
+        f = StoreyField(p, 0)
+        (ax, ay), (hx, hy) = p.rooms["1"].centre, p.rooms["1"].half
+        floor = mesh.floor_field(f, np.array([ax]), np.array([ay]), f(np.array([ax]), np.array([ay])), mesh.SEED)
+        self.assertLess(float(floor[0]), p.rooms["1"].floor - 0.5)       # the bed is under the water's face
+        # where the floor comes up through the face along the room's side: not a straight line
+        ys = np.linspace(ay - hy * 0.8, ay + hy * 0.8, 40)
+        shore = []
+        for y in ys:
+            xs = np.linspace(ax, ax + hx + 4.0, 200)
+            h = mesh.floor_field(f, xs, np.full(xs.shape, y), f(xs, np.full(xs.shape, y)), mesh.SEED)
+            up = np.flatnonzero(h >= p.rooms["1"].floor)
+            if len(up):
+                shore.append(xs[up[0]])
+        self.assertGreater(len(shore), 20)
+        self.assertGreater(float(np.std(shore)), 0.2)
+
+    def test_a_way_between_adjacent_rooms_runs_straight_through_the_middle_of_their_shared_side(self):
+        # FIX.729: no L with a leg along a room's middle line; rooms laid offset get one straight line each side of the shared side's middle
+        big = R.Room("1", "Cavern", "CAVERN", 9.0, 9.0, 2.0, 2.0, 0, 0.0, "", "natural", True)
+        small = R.Room("2", "Cavern", "CAVERN", 10.0, 11.0, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        side = R.shared_side(big, small)
+        mid = ((side[0] + side[2]) / 2, (side[1] + side[3]) / 2)
+        path = R.walking_path(big, small)
+        self.assertEqual(path, [big.centre, mid, small.centre])
+        self.assertEqual(R.walking_path(small, big), [small.centre, mid, big.centre])
+        far = R.Room("3", "Cavern", "CAVERN", 14.0, 9.0, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        self.assertEqual(R.walking_path(big, far), [big.centre, far.centre])      # no shared side: the straight line, as before
+
+    def test_a_rib_never_closes_a_walking_line(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)], ways=[("1", "2")])
+        (ax, ay), (bx, by) = p.rooms["1"].centre, p.rooms["2"].centre
+        p.ribs.append(("1", "2", ((ax + bx) / 2, ay - 8.0, (ax + bx) / 2, ay + 8.0)))
+        f = StoreyField(p, 0)
+        x, y = checks.along(ax, ay, bx, by)
+        self.assertLess(float(f(x, y).max()), -checks.LINE_CLEAR)
+
+    def test_the_shell_stays_out_of_built_rooms(self):
+        # The Last Bridge Fortress (the user, 2026-11-25): a way into a built room carved the cave through it, the rock's cap and rim ran over
+        # its floor, and a tall cave's ceiling and walls two storeys down rose into the built room over it.
+        cave, hall = room(1, 10, 10), room(2, 11, 10, name="Storage Room", owner="built")
+        deep = R.Room("3", "Underground Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, -2, 0.0, "", "natural", True)
+        deep.unseen = True
+        over = R.Room("4", "Granite Chamber", "INDOORS", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([cave, hall, deep, over])
+        p.stubs.append(("1", R.STEP["east"], "open", "2"))      # the way east into the built room, as load() lays it
+        for storey, built in ((0, hall), (-2, over)):
+            parts = mesh.build(StoreyField(p, storey))
+            (cx, cy), (hx, hy) = built.centre, built.half
+            base = (built.storey - storey) * mesh.LEVEL
+            for name, (v, _n, tri) in parts.items():
+                mid = v[tri].mean(axis=1)
+                # (a wall's foot splays 0.1 into the rock, under the built room's own kit wall)
+                inside = (np.abs(mid[:, 0] - cx) < hx - 0.3) & (np.abs(-mid[:, 2] - cy) < hy - 0.3) & (mid[:, 1] > base - 0.05) & (mid[:, 1] < base + 3.0)
+                self.assertFalse(inside.any(), "storey %d's %s stands in built room %s" % (storey, name, built.id))
+
+    def test_no_wall_stands_across_a_way_leaving_the_shell(self):
+        # MAPEDIT.1218 (the Hewn Halls 109770): the shell's wall stood along a built room's side across the way into it, its foot leaning
+        # into the cave; a way out's flat end leaned over the way's last stretch. Any finish, anywhere on the noise.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough", "finished"):
+            for x, y in ((10, 10), (23, 7), (41, 30)):
+                cave, hall = room(1, x, y, owner=owner), room(2, x + 1, y, name="Hewn Halls", owner="built")
+                p = place([cave, hall])
+                p.stubs.append(("1", R.STEP["east"], "open", "2"))       # into the built room beside it
+                p.stubs.append(("1", R.STEP["south"], "open", "99"))     # out, to a room of another frame
+                parts = mesh.build(StoreyField(p, 0))
+                self.assertIn("walls", parts)
+                (cx, cy), (hx, hy) = cave.centre, cave.half
+                for (ex, ey), what in (((cx + hx - 0.1, cy), "into the built room"), ((cx, cy - hy - STUB_PAST + 0.4), "out")):
+                    for eye in (0.4, 1.2, 2.4):
+                        for name in ("walls", "walls_high"):
+                            if name in parts:
+                                v, _n, tri = parts[name]
+                                hit = C.segment_hits((cx, eye, -cy), (ex, eye, -ey), v, tri)
+                                self.assertFalse(hit.any(), "%s at %s: a wall across the way %s at %.1f up" % (owner, (x, y), what, eye))
+                (bx, by), (bhx, bhy) = hall.centre, hall.half
+                for name, (v, _n, tri) in parts.items():
+                    mid = v[tri].mean(axis=1)
+                    inside = (np.abs(mid[:, 0] - bx) < bhx - 0.3) & (np.abs(-mid[:, 2] - by) < bhy - 0.3) & (mid[:, 1] > -0.05) & (mid[:, 1] < 3.0)
+                    self.assertFalse(inside.any(), "%s at %s: the shell's %s stands in the built room" % (owner, (x, y), name))
+
+    def test_no_void_shows_from_a_built_room_beside_the_ways_opening(self):
+        # MAPEDIT.1218 (the Hewn Halls 109770): the built room draws no side where a way from the shell crosses into it, and the shell's
+        # rock beside the way's hollow had no face there: from the room, low or from above, black holes into the void either side of the
+        # way, where the cut wall's ends met the side. A hidden way's side is all rock until its patch is shown. Any finish, anywhere.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough", "finished"):
+            for x, y in ((10, 10), (23, 7), (41, 30)):
+                for word in ("open", "secret"):
+                    cave, hall = room(1, x, y, owner=owner), room(2, x, y + 1, name="Hewn Halls", owner="built")
+                    p = place([cave, hall])
+                    if word == "open":
+                        p.stubs.append(("1", R.STEP["north"], "open", "2"))
+                    else:
+                        p.secrets.append(("1", R.STEP["north"], "north", "2"))
+                    view = C.from_parts(mesh.build(StoreyField(p, 0)))
+                    self.assertEqual(C.cut_end_gaps(p, 0, view), {}, "%s at %s, %s way: the void shows beside it" % (owner, (x, y), word))
+
+    def test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_unless_its_kit_walls_it(self):
+        # Block B1 (MAPEDIT.1294, 119145 -> 119144 Shattered Forge): the jambs stood only where the rock met the side and up to the rock's cap;
+        # the built room's vault reached higher, and over and beside them the room looked into the void. Now the rock faces the room over the
+        # whole side, from under the lower floor up to the built room's ceiling, cut only by the way's hollow (a lintel over it), the part over
+        # the cap seen only from inside; a side the room's kit walls gets no face of the shell's. Any finish, floors level or stepped.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough"):
+            for x, y, lift in ((10, 10, 0.0), (23, 7, 2.0)):
+                cave = room(1, x, y, owner=owner)
+                hall = R.Room("2", "Shattered Forge", "INDOORS", x - 0.5, y + 0.5, 1.0, 1.0, 0, lift, "dwarven_ruined", "built", False, sides="----")
+                p = place([cave, hall])
+                p.stubs.append(("1", R.STEP["north"], "open", "2"))
+                parts = mesh.build(StoreyField(p, 0))
+                view = C.from_parts(parts)
+                (cx, cy), (hx, hy) = hall.centre, hall.half
+                side = cy - hy
+                for along in (-6.0, -4.5, 4.5, 6.0):
+                    for eye in (0.6, 2.4, 3.4, mesh.BUILT_CEILING - 0.3):
+                        h = lift + eye
+                        seen = C.sight((cx + along, h, -(side + 1.0)), (cx + along, h, -(side - 4.0)), view, C.SEEN)
+                        self.assertTrue(seen, "%s at %s: the void shows beside the way at %.1f, %.1f up" % (owner, (x, y), along, eye))
+                way_roof = float(mesh.heights(StoreyField(p, 0), np.array([cx]), np.array([side]))[1][0])
+                over = C.sight((cx, lift + mesh.BUILT_CEILING - 0.2, -(side + 1.0)), (cx, lift + mesh.BUILT_CEILING - 0.2, -(side - 4.0)), view, C.SEEN)
+                if lift + mesh.BUILT_CEILING - 0.2 > way_roof + 0.5:
+                    self.assertTrue(over, "%s at %s: the void shows over the way, under the built room's ceiling" % (owner, (x, y)))
+                v, _n, tri = parts["walls"]
+                mid = v[tri].mean(axis=1)
+                on = np.abs(-mid[:, 2] - side) < 0.1
+                self.assertLess(float(mid[on, 1].max()), lift + mesh.BUILT_CEILING - 0.5, "what stands over the cap is seen only from inside")
+                hall.kit, hall.sides = "dwarven", "---k"        # its kit walls its south side: its own wall stands there
+                self.assertEqual([len(t) for _v, t in mesh.jambs(StoreyField(p, 0))], [0, 0],
+                                 "%s at %s: a second face of the shell's stands on the kit's wall" % (owner, (x, y)))
+
+    def test_a_far_exit_cuts_no_tunnel_through_the_rooms_between(self):
+        a, mid, b = room(1, 10, 10), room(2, 12, 10), room(3, 14, 10)
+        self.assertTrue(R.runs_through(a, b, [a, mid, b]))
+        self.assertFalse(R.runs_through(a, room(4, 11, 10), [a, mid]))
+
+    def test_a_room_field_knows_its_rock_and_its_floor(self):
+        p = place([room(1, 10, 10)])
+        f = StoreyField(p, 0)
+        r = p.rooms["1"]
+        west, north, depth, floor = mesh.room_field(f, r)
+        self.assertEqual(depth.shape, floor.shape)
+        middle = depth[depth.shape[0] // 2, depth.shape[1] // 2]
+        self.assertGreater(middle, 1.0)
+        self.assertLess(depth[0, 0], 0.0)
+        raw = packing.pack_fields([("1", west, north, depth, floor)])
+        self.assertEqual(len(raw), 4 + 16 + depth.size * 3 + 2)
+
+    def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
+        p = place([room(1, 10, 10)])
+        f = StoreyField(p, 0)
+        r = p.rooms["1"]
+        got = formations.plan_room(f, r)
+        self.assertEqual(got, formations.plan_room(f, r))
+        kinds = {k.name: k for k in formations.KINDS + [formations.STONE]}
+        cx, cy = r.centre
+        for one in got:
+            k = kinds[one["kind"]]
+            x, y = cx + one["x"], cy - one["z"]
+            self.assertGreater(-float(f(np.array([x]), np.array([y]))[0]), 0.0)
+            if k.place != "ceiling":
+                self.assertGreaterEqual(np.hypot(x - cx, y - cy), STAND + k.radius * one["scale"] - 1e-6)
+
+    def test_a_hidden_way_is_rock_until_its_patch_is_shown(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        p.secrets = [("1", (1, 0), "east", "2"), ("2", (-1, 0), "west", "1")]
+        f = StoreyField(p, 0)
+        x, y = 10.5 * R.CELL, 10.0 * R.CELL
+        self.assertGreater(float(f(np.array([x]), np.array([y]))[0]), 0.0)
+        got = dict((k, row) for k, row, _ in secrets.patches(p, 0))
+        self.assertEqual(set(got), {"1:east", "2:west"})
+        self.assertEqual(got["1:east"]["back"], "west")
+        box, far = secrets.bounds(p.rooms["1"], (1, 0), 0.0)
+        opened = StoreyField(p, 0, cut=([("1", (1, 0), "2")], box, far))
+        self.assertLess(float(opened(np.array([x - 0.5]), np.array([y]))[0]), 0.0)
+
+    def test_a_hidden_ways_patch_meets_the_rock_round_it(self):
+        # FIX.655 (the vine veil at 110035): the patch was baked from a field of its own, worked out from the rooms near it, so its walls
+        # stood off the tiles' round its cut (seams the void showed through) and its cap ran flat at full height to its far end, past where
+        # the tiles' rock rolls down (saw-toothed flaps, a gap onto the ground outside). The patch is the tiles' field with the way cut: its
+        # walls meet theirs, and at its far end its rock stands no higher than theirs. Any finish, anywhere, a way out or into a shell room.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough", "finished"):
+            for x, y in ((10, 10), (23, 7), (41, 30)):
+                for other in ("9", "4"):
+                    rooms = [room(1, x, y, owner=owner), room(2, x, y + 1, owner=owner), room(3, x - 1, y, owner=owner), room(5, x + 1, y, owner=owner)]
+                    if other == "4":
+                        rooms.append(room(4, x, y - 1, owner=owner))
+                    p = place(rooms, [("1", "2"), ("1", "3"), ("1", "5")])
+                    p.secrets = [("1", R.STEP["south"], "south", other)]
+                    if other == "4":
+                        p.secrets.append(("4", R.STEP["north"], "north", "1"))
+                    built = mesh.build(StoreyField(p, 0))
+                    tiles = C.from_parts(built)
+                    patches = []
+                    for key, row, raw in secrets.patches(p, 0):
+                        got = {b: (v, np.asarray(t, np.int64).reshape(-1, 3)) for b, (v, _n, t, _s) in packing.unpack_tile(raw).items()}
+                        patches.append((key, tuple(row["rect"]), got))
+                    where = "%s at %s, the way to %s" % (owner, (x, y), other)
+                    rest = C.keep(tiles, C.in_rects([rect for _, rect, _ in patches]))
+                    for i, (key, rect, patch) in enumerate(patches):
+                        round_it = dict(rest)
+                        for j, (_, _, them) in enumerate(patches):
+                            for b, (v, t) in them.items():
+                                if j != i:
+                                    ov, ot = round_it.get(b, (np.zeros((0, 3)), np.zeros((0, 3), np.int64)))
+                                    round_it[b] = (np.vstack([ov, v]), np.vstack([ot, t + len(ov)]))
+                        self.assertEqual(C.seam_gaps(rect, patch, round_it), [], "%s: %s's walls stand off the rock round it" % (where, key))
+                    if other != "9":
+                        continue
+                    f, box, far, _meets = secrets.field_of(p, "1", R.STEP["south"], other)     # the rock's top: the cap, not the rim of the way's walls
+                    v = secrets.crop(mesh.build(f), box, far)["cap"][0]
+                    end = box[far]
+                    mine = v[np.abs(-v[:, 2] - end) < 1.0]
+                    w = built["cap"][0]
+                    theirs = w[(np.abs(-w[:, 2] - end) < 1.5) & (w[:, 0] > box[0]) & (w[:, 0] < box[2])]
+                    self.assertTrue(len(mine) and len(theirs), where)
+                    self.assertLessEqual(float(mine[:, 1].max()), float(theirs[:, 1].max()) + 0.3, "%s: the patch's rock stands over the tiles' at its end" % where)
+
+    def test_the_rocks_top_rolls_down_to_its_foot_at_its_edge(self):
+        # FIX.655 (110035, the second round): the cap was kept cell by cell, so its outer edge stepped in saw-teeth a unit high against the
+        # void, and the walls and their rim stood at full height wherever the rock's top had rolled down (by a way out, at a hidden way's far
+        # end), flying over it as flaps. The top is one surface: the census sees no step in it (tools/cave_shell_census.py rim_step), on the
+        # tiles nor on a hidden way's patch laid in as the game lays it, whatever the finish, a way out or a hidden way out.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough", "finished"):
+            for x, y in ((10, 10), (23, 7)):
+                rooms = [room(1, x, y, owner=owner), room(2, x, y + 1, owner=owner), room(3, x - 1, y, owner=owner)]
+                p = place(rooms, [("1", "2"), ("1", "3")])
+                p.stubs.append(("3", R.STEP["west"], "open", "99"))
+                p.secrets = [("1", R.STEP["south"], "south", "9")]
+                tiles = C.from_parts(mesh.build(StoreyField(p, 0)))
+                patches = []
+                for key, row, raw in secrets.patches(p, 0):
+                    got = {b: (v, np.asarray(t, np.int64).reshape(-1, 3)) for b, (v, _n, t, _s) in packing.unpack_tile(raw).items()}
+                    patches.append((key, tuple(row["rect"]), got))
+                cuts = [rect for _, rect, _ in patches]
+                game = C.clip_out(tiles, cuts)
+                for _, _, patch in patches:
+                    for b, (v, t) in patch.items():
+                        ov, ot = game.get(b, (np.zeros((0, 3)), np.zeros((0, 3), np.int64)))
+                        game[b] = (np.vstack([ov, v]), np.vstack([ot, t + len(ov)]))
+                C._boxes.clear()
+                steps = C.rim_steps(p, 0, game, cuts)
+                self.assertEqual(steps[:3], [], "%s at %s: the rock's top ends in a step (x, z, height, over what lies past)" % (owner, (x, y)))
+
+    def test_nothing_grows_in_a_hidden_way(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        p.secrets = [("1", (1, 0), "east", "2")]
+        f = StoreyField(p, 0)
+        r = p.rooms["1"]
+        cx, cy = r.centre
+        kinds = {k.name: k for k in formations.KINDS + [formations.STONE]}
+        for one in formations.plan_room(f, r):
+            if kinds[one["kind"]].place != "ceiling":
+                x, y = cx + one["x"], cy - one["z"]
+                self.assertFalse(x > cx and abs(y - cy) < 1.0 + kinds[one["kind"]].radius * one["scale"] - 1e-6, one)
+
+    def test_a_dug_room_grows_nothing(self):
+        p = place([room(1, 10, 10)])
+        p.rooms["1"].owner = "rough"
+        self.assertEqual(formations.plan_room(StoreyField(p, 0), p.rooms["1"]), [])
+
+    def test_rooms_that_touch_have_a_side_for_a_rock_door(self):
+        a, b, far = room(1, 10, 10), room(2, 11, 10), room(3, 14, 10)
+        self.assertTrue(R.shared_side(a, b))
+        self.assertFalse(R.shared_side(a, far))
+
+    def test_people_stand_on_the_hollow_not_in_the_rock(self):
+        f = StoreyField(place([room(1, 10, 10)]), 0)
+        rows = zones.rows_of(f)
+        rec = play_zones.record(rows["1"]["scale"], rows["1"]["zone"], rows["1"]["stand"], "cave")
+        self.assertEqual(play_zones.fault(rec), "")
+        (cx, cy) = f.place.rooms["1"].centre
+        x, z = rec["stand"]
+        self.assertLess(float(f(np.array(cx + x), np.array(cy - z))), -zones.CLEAR + 1e-6)
+        mask = rows["1"]["zone"]["mask"]["rows"]
+        self.assertLess(sum(r.count("1") for r in mask), 16 * 16)      # the rock round the hollow is not floor
+
+    def test_a_kitless_indoor_room_is_rock_only_where_its_name_says_cave(self):
+        self.assertEqual(R.owner_of("", "INDOORS", "Prancing Pony Inn"), "built")
+        self.assertEqual(R.owner_of("", "INDOORS", "A Damp and Murky Tunnel"), "natural")
+        self.assertEqual(R.owner_of("", "CAVERN", "Kitchen"), "natural")      # MUME's own word for the place wins
+        self.assertEqual(R.owner_of("", "TUNNEL", "A Crudely Carved Passage"), "rough")
+        self.assertEqual(R.owner_of("", "TUNNEL", "Durin's Way"), "finished")
+
+    def test_carved_and_orc_kits_are_the_caves(self):
+        from bake.cave_shell import rooms as R
+        orc = R.carved_finish("orcish_hewn", {"hewn": False, "family": "worked"})
+        self.assertEqual(R.owner_of("orcish_hewn", "TUNNEL", "Low Roofed Tunnel", "underground", orc), "rough")   # an orc kit is a cave
+        cut = R.carved_finish("dwarven_cut", {"hewn": True, "family": "natural"})
+        self.assertEqual(R.owner_of("dwarven_cut", "CAVERN", "Hall", "underground", cut), "finished")
+        hall = R.carved_finish("dwarven", {"hewn": False, "family": "worked"})
+        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Stone Hall", "underground", hall), "built")              # masonry keeps its kit
+
+    def test_orcs_in_a_peoples_halls_keep_the_halls(self):
+        def room(k, west, kit, owner):
+            return R.Room(k, k, "TUNNEL", west, 0, 1, 1, 0, 0.0, kit, owner, False, "rect")
+        hall = {"1": room("1", 0, "dwarven", "built"), "2": room("2", 1, "orcish", "rough"), "3": room("3", 2, "dwarven", "built")}
+        R.hold_with_the_hall(hall, {"2"})
+        self.assertEqual(hall["2"].owner, "built")       # Moria's Dingy Passage between dwarven rooms: no lone patch of rock
+        lair = {"1": room("1", 0, "", "natural"), "2": room("2", 1, "orcish", "rough"), "3": room("3", 2, "dwarven", "built")}
+        R.hold_with_the_hall(lair, {"2"})
+        self.assertEqual(lair["2"].owner, "rough")        # an orc cave joined to natural caves stays rock
+
+    def test_a_cave_by_its_name_is_rock_whatever_its_kit(self):
+        # "Name wins: rock" (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls)
+        self.assertEqual(R.owner_of("mannish", "CAVERN", "A Secret Cave"), "natural")
+        self.assertEqual(R.owner_of("dwarven", "TUNNEL", "Cave Entrance"), "natural")
+        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Hall of Pillars"), "built")      # a hall by its name keeps its builders' walls
+        self.assertEqual(R.owner_of("mannish", "INDOORS", "A Cave"), "built")             # only a cave-type room: MUME's INDOORS goes by its kit
+
+    def test_in_a_cave_place_cave_words_beat_a_kit_unless_a_builder_is_named(self):
+        # Block B2 rule 1 (decided by Fable, 2026-11-28): 110040 Smugglers' Burrow in Men's walls is rock; 120321 Stone-lined Passage keeps its kit
+        self.assertEqual(R.owner_of("mannish", "CAVERN", "Smugglers' Burrow", "underground", "", "", True), "natural")
+        self.assertEqual(R.owner_of("dwarven_ruined", "TUNNEL", "Low Roofed Tunnel", "underground", "", "An old mine.", True), "rough")
+        self.assertEqual(R.owner_of("mannish", "TUNNEL", "Stone-lined Passage", "underground", "", "", True), "built")
+        self.assertEqual(R.owner_of("dwarven_ruined", "TUNNEL", "A Marble Tunnel", "underground", "", "", True), "built")
+        self.assertEqual(R.owner_of("mannish", "CAVERN", "Smugglers' Burrow", "underground", "", "", False), "built")   # a halls place keeps it
+        self.assertEqual(R.owner_of("mannish", "CITY", "Stone Passage", "open", "", "", True), "built")                  # under the sky: no cave
+
+    def test_the_cave_words_rule_needs_half_the_place_rock(self):
+        def rows_of(names):
+            return {str(i): [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "kkkk", "underground", "TUNNEL", "", ""] for i in range(len(names))}
+
+        def kit_edges(kits):
+            return {"edges": [{"a": str(i), "kit_a": {"kit": k}} for i, k in enumerate(kits) if k]}
+        names = ["A Dark Tunnel", "Cave", "Cave"]
+        cave = R.frame_rooms(kit_edges(["dwarven", "", ""]), rows_of(names), {str(i): {"name": n} for i, n in enumerate(names)}, {})
+        self.assertEqual(cave["0"].owner, "natural")            # two of three rooms rock: a cave place
+        names = ["A Dark Tunnel", "Cave", "Hall", "Hall"]
+        halls = R.frame_rooms(kit_edges(["dwarven", "", "dwarven", "dwarven"]), rows_of(names), {str(i): {"name": n} for i, n in enumerate(names)}, {})
+        self.assertEqual(halls["0"].owner, "built")             # a people's halls (Moria): its plain tunnels keep their kit
+
+    def test_the_shell_closes_behind_a_ruined_kit_and_nowhere_else(self):
+        # Block B2 rule 2 (MAPEDIT.1264, 118914 Low Roofed Tunnel): behind a ruined kit's gaps the shell's rock faces the built room, so no sight
+        # line out of the room looks into the void; a whole kit, a side with a way or a built room across gets no face.
+        from tools import cave_shell_census as C
+        for owner in ("natural", "rough"):
+            for x, y in ((10, 10), (23, 7)):
+                cave = room(1, x, y, owner=owner)
+                ruin = R.Room("2", "Tunnel", "TUNNEL", x + 0.5, y - 0.5, 1.0, 1.0, 0, 0.0, "dwarven_ruined", "built", False)
+                rows = {k: [r.west, r.south, 1.0, 1.0, 0, 0.0, 1.0, "kkkk", "underground", r.terrain, "", ""] for k, r in (("1", cave), ("2", ruin))}
+                rooms = {"1": cave, "2": ruin}
+                got = R.closing_sides(rooms, rows, [])
+                self.assertIn("west", {side for k, side, _s, _d in got if k == "2"})
+                way = [{"a": "2", "dir_a": "west", "b": "1", "dir_b": "east", "kind": "opening", "exit_a": True}]
+                self.assertNotIn("west", {side for _k, side, _s, _d in R.closing_sides(rooms, rows, way)})
+                whole = R.Room("2", "Hall", "TUNNEL", x + 0.5, y - 0.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False)
+                self.assertEqual(R.closing_sides({"1": cave, "2": whole}, rows, []), [])
+                p = place([cave, ruin])
+                p.closings = got
+                view = C.from_parts(mesh.build(StoreyField(p, 0)))
+                (cx, cy) = ruin.centre
+                for along in (-4.0, 0.0, 4.0):
+                    for eye in (0.6, 1.6, 2.6):
+                        seen = C.sight((cx - 7.0, eye, -(cy + along)), (cx - 14.0, eye, -(cy + along)), view, C.SEEN)
+                        self.assertTrue(seen, "%s at %s: the void shows through the ruin's west gaps at %.1f, %.1f up" % (owner, (x, y), along, eye))
+
+    def test_water_under_the_rock_is_the_caves_of_any_kind(self):
+        for terrain in R.WET_TERRAINS:      # a lake, a stream, rapids, a flooded passage laid underground: a bed in the hollow
+            self.assertEqual(R.owner_of("", terrain, "Underground Lake", "underground"), "natural")
+        self.assertEqual(R.owner_of("", "SHALLOW", "A Watery Cave", "open"), "natural")     # its name says cave where its sky does not
+        self.assertEqual(R.owner_of("", "SHALLOW", "Misty Swamp", "open"), "built")          # water under the sky keeps its look
+        self.assertEqual(R.owner_of("", "WATER", "Empty Harbour", "open"), "built")
+
+    def test_a_cavern_holding_the_caves_own_lake_is_rock(self):
+        # FIX.655 (the user, 2026-11-26, at 110036 Landing: open to the sky, no lake): its words hold an underground lake under the rock
+        lake = "From the south, a thin stream flows in to create a small underground lake. A landing of dark wood with hand-worked walls."
+        self.assertEqual(R.owner_of("mannish", "CAVERN", "Landing", "underground", "", lake), "rough")
+        self.assertEqual(R.owner_of("mannish", "CAVERN", "Landing", "underground", "", "A small underground lake."), "natural")
+        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Hall", "underground", "", "An underground stream runs by the hall."), "built")   # running water through a hall: its builders' walls
+        self.assertEqual(R.owner_of("mannish", "INDOORS", "Cellar", "underground", "", "A small underground lake."), "built")              # only a cave-type room
+
+    def test_a_door_takes_the_leaf_of_its_own_face(self):
+        edge = {"a": "1", "b": "2", "door": {"leaf": "plank"}}
+        table = {"doors": {"2:north": {"leaf": "kit"}}}
+        self.assertIn(R.side_leaf(table, edge, "2", "north"), R.ROCK_DOORS)
+        self.assertNotIn(R.side_leaf(table, edge, "1", "south"), R.ROCK_DOORS)
+
+    def test_hand_ceiling_wins_and_an_unseen_reading_counts(self):
+        a, b = room(1, 10, 10), room(2, 12, 10)
+        p = R.Place("test", {"1": a, "2": b})
+        names = {"1": {"server": "5"}, "2": {"server": "6"}}
+        space.fill(p, names, {"ceiling": {"1": 9.0}}, {"mume:5": {"ceiling_unseen": True}, "mume:6": {"ceiling_unseen": True}}, {})
+        self.assertEqual((a.ceiling, a.unseen), (9.0, False))
+        self.assertTrue(b.unseen)
+
+
+class ShellFile(unittest.TestCase):
+    """FIX.657: the shell file reads whole as the game reads it."""
+
+    @staticmethod
+    def shell_file(path, tile, fields):
+        import json
+        import struct
+        from compression import zstd
+        a, b = zstd.compress(tile), zstd.compress(fields)
+        header = {"tile": 128.0, "formations": [], "frames": {"space:t": {"rock": "6a6058", "rooms": ["1"], "storeys": {"0": {"0,0": [0, len(a), len(tile)]}},
+                                                                          "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
+        text = json.dumps(header).encode()
+        with open(path, "wb") as handle:
+            handle.write(b"CSH5" + struct.pack("<I", len(text)) + text + a + b)
+
+    def test_a_sound_file_reads_whole_and_a_broken_one_says_why(self):
+        import tempfile
+        p = place([room(1, 10, 10)])
+        f = StoreyField(p, 0)
+        batches = next(iter(packing.tiles_of(mesh.build(f)).values()))
+        tile = packing.pack_tile(batches)
+        fields = packing.pack_fields([("1", *mesh.room_field(f, p.rooms["1"]))])
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "cave_shell.bin")
+            self.shell_file(path, tile, fields)
+            self.assertEqual(checks.file_faults(path), [])
+            for cut_tile, cut_fields, why in ((tile[:40], fields, "past its tile's end"), (tile, fields[:30], "past its block's end"),
+                                              (tile, fields + b"x", "bytes past its last room")):
+                self.shell_file(path, cut_tile, cut_fields)
+                faults = checks.file_faults(path)
+                self.assertTrue(faults and why in faults[0], (why, faults))
+            with open(path, "r+b") as handle:      # the header names more than the file holds (a file cut short)
+                handle.truncate(os.path.getsize(path) - 5)
+            self.assertTrue(any("past the file's end" in line for line in checks.file_faults(path)))
+        import struct
+        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(33) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
+        self.assertIn("name points it does not have", checks.tile_fault(wild))
+        self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
+
+    def test_the_shipped_shell_file_reads_whole(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world", "cave_shell.bin")
+        if not os.path.exists(path):
+            self.skipTest("no shipped cave shell")
+        self.assertEqual(checks.file_faults(path)[:10], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A square marble chessboard with alternating cream and dark grey stone squares and a raised border, a small drawer in one side half open showing ivory and black ebony chess pieces, a small plain bronze plate on the side, three-quarter view, plain white background",
+   "category": "other",
+   "colours": [
+    "cream white",
+    "dark grey",
+    "black",
+    "dull bronze"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the marble squares are not given.",
+    "The writing on the bronze plate is not described, so the plate is left plain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "An exquisite work of art, this marble chessboard probably required a master artisan many weeks of work. Within a drawer in the side of the board you can find a full set of finely crafted ivory and ebony pieces, safely stored for transportation. There is a small bronze plate on the side, with some writing on it.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "chessboard",
+    "keywords": [
+     "chessboard",
+     "chess"
+    ],
+    "names": [
+     "a chessboard"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 484
+   },
+   "kit": "",
+   "look": "A heavy square marble board inlaid with light and dark squares, with a raised border. A shallow drawer in one side holds ivory and ebony chessmen, and a small bronze plate engraved with writing is set on the side. The work is fine and well kept.",
+   "material": [
+    "stone",
+    "ivory",
+    "wood",
+    "bronze"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0ff719c1630a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this marble chessboard",
+   "shown": "not shown",
+   "size_m": [
+    0.45,
+    0.45,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a marble board with a side drawer holding ivory and ebony pieces and a bronze plate. It is a heavy object kept in the pack, not carried on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chessboard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chessboard"
+ }
+}

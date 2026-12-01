@@ -1,0 +1,103 @@
+{
+ "prompt": "pr-1",
+ "place": "main-street-1491076",
+ "space": "space:main-street",
+ "bundle_hash": "f51d0aea06d8",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small deserted mining village reached by a hidden track through the brush off a country path: open weedy ground at its entrance, then a broken gravel-and-concrete main street in a sombre mist, lined with two tiny sagging miners' shacks. Under a loose board in the western shack a hidden way leads down into a smugglers' hideout beneath the town.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:9980567",
+   "name": "Village Entrance",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are standing in an open area"
+  },
+  {
+   "key": "mume:13180934",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Standing on broken bits of gravel and concrete"
+  },
+  {
+   "key": "mume:6119135",
+   "name": "Main Street",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the battered remains of some houses"
+  },
+  {
+   "key": "mume:4058990",
+   "name": "Sagging Shack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered a simple building"
+  },
+  {
+   "key": "mume:14850669",
+   "name": "Sagging Shack",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have entered a simple building"
+  },
+  {
+   "key": "mume:6467612",
+   "name": "Smuggler's Hideout",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "underneath the cover of the ramshackled town"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6467612",
+   "exit": "up",
+   "to": "mume:14850669",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "underneath the cover of the ramshackled town"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "underneath the cover of the ramshackled town",
+   "through the wooden floorboards",
+   "flag:HIDDEN door board"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9980567",
+   "exit": "east",
+   "to": "Country Path",
+   "what": "a hidden track where footsteps vanish into the brush"
+  }
+ ],
+ "doubts": [
+  "The Smuggler's Hideout is a cellar reached through a hidden board in the floor of the western Sagging Shack; MMapper draws it one cell south of the shack, but the drawing should keep it directly under that shack.",
+  "The hideout's walls are never described (dug earth or laid walls); it is read as built under the town, and a second look should decide built or hewn.",
+  "How far below the shack the hideout lies is not said; a storey is assumed for the hidden board.",
+  "The found layer calls this place a mine from its most common room name, but the text makes it the deserted village that housed the miners of Turngurth; the mine itself is not among these rooms and should not be drawn here.",
+  "The way in from Country Path is a hidden door flag on open ground; the text gives only footsteps disappearing into the brush, so it should be drawn as a concealed track, not a door."
+ ]
+}

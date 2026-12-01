@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "behind-the-planks-1211188",
+ "space": "space:behind-the-planks",
+ "bundle_hash": "8960958b0bf5",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A bandits' den dug under the plains beside the Old East Road: a walker pushes aside planks and climbs down from the road into a cool, spartan dwelling with a table and chairs, and goes north into a hollowed-out slope where bandits and a smuggler keep weapons and stolen goods.",
+ "kind": "hideout",
+ "rooms": [
+  {
+   "key": "mume:2180716",
+   "name": "Behind the Planks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Hideout in the Plains"
+  },
+  {
+   "key": "mume:14797931",
+   "name": "A Hideout in the Plains",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this hollowed out slope is a perfect"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "As you push the planks aside",
+   "this hollowed out slope is a perfect"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2180716",
+   "exit": "up",
+   "to": "Old East Road",
+   "what": "planks covering a way down from the road side"
+  }
+ ],
+ "doubts": [
+  "Behind the Planks says only that it is some sort of dwelling; it is read as dug into the earth like the hideout beyond it because it lies down from the road and the sun never reaches it, and whether it has a timber roof instead should be checked.",
+  "How far below the road the two rooms lie is not said; the way up through the planks is a door, and the drawing should sink them about a storey into the slope beside the road.",
+  "The found layer draws this as a house on a street with one roofed room; the text makes both rooms a hidden dugout in a slope, which should be drawn as a hole by the road, not a house."
+ ]
+}

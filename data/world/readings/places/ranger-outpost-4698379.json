@@ -1,0 +1,72 @@
+{
+ "prompt": "pr-1",
+ "place": "ranger-outpost-4698379",
+ "space": "space:ranger-outpost",
+ "bundle_hash": "4703522d35da",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small stone ranger outpost stands like a watchtower on the summit of Ranger's Hill, entered from the hill to the south: one clean, deserted room with windows on all sides, a bed and a table. Under the bed a hidden door lets a walker down into the Dark Pit, a dripping, bowl-shaped stone hollow with no way back up, whose only way on is west into the water-hollowed Cave Hollow.",
+ "kind": "outpost",
+ "rooms": [
+  {
+   "key": "mume:8472957",
+   "name": "Ranger Outpost",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "standing in a small building of stone"
+  },
+  {
+   "key": "mume:16433962",
+   "name": "Dark Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the bowl-shaped stone walls of"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8472957",
+   "exit": "down",
+   "to": "mume:16433962",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "context",
+   "quote": "exit:down DOOR HIDDEN bed, no way up"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "exit:down DOOR HIDDEN bed",
+   "Was this where you were destined",
+   "sits, like a watchtower\nupon this hill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8472957",
+   "exit": "south",
+   "to": "Ranger's Hill",
+   "what": "the outpost's door onto the grassy hilltop"
+  },
+  {
+   "room": "mume:16433962",
+   "exit": "west",
+   "to": "Cave Hollow",
+   "what": "a way out of the pit into a water-hollowed cave"
+  }
+ ],
+ "doubts": [
+  "The Dark Pit is mapped INDOORS but its text gives a dripping, musty stone hollow under rock; it should be drawn as a cave under the hill, not as a roofed room or cellar of the house.",
+  "The Dark Pit's own text cannot say whether it was carved by men or hollowed by nature; natural was chosen because it opens into the water-hollowed Cave Hollow, and a second look should decide.",
+  "The drop through the hidden door under the bed has no way back up and no text for its length; it is written as a deep fall from a hilltop into a cave, but its depth is open.",
+  "The pit lies south-west of the outpost on MMapper's sheet (126,-96 against 130,-88) and nobody gives the side it lies under; the drawing should choose whether to put it under the hill below the outpost or beside Cave Hollow."
+ ]
+}

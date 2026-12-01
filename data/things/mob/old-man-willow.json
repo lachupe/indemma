@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "A huge ancient willow tree, side view, plain background. Thick gnarled grey trunk split with deep cracks and hollows, massive twisting roots spreading across the ground, long drooping branches with narrow grey-green leaves hanging to the ground. Muted colours, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slash",
+    "grab",
+    "sway"
+   ],
+   "colours": [
+    "bark grey",
+    "willow green",
+    "dull moss",
+    "dark earth brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 10.0,
+   "input": {
+    "key": "old man willow",
+    "names": [
+     "Old Man Willow"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable old-man-willow",
+     "model": "treant/Tree02_FBX.fbx",
+     "notable": {
+      "archetype": "plant",
+      "height": 6.0,
+      "models": [
+       "res://assets/creatures/treant/Tree02_FBX.fbx"
+      ],
+      "role": "notable",
+      "title": "Old-Man Willow"
+     },
+     "smob": true
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Blue crystal (Aramel).",
+     "location": "From hunting place near Bombadil's house: w n 2w s 2w n w n 2e (exits mudlled)",
+     "strategy": "He is the mob that loads the blue crystal - a component that is needed for all foci items. He hits very hard - about 50 damage. He is not aggressive, but if you attacked him at once, fled and came back - he hits INSTANTLY. He is a legend mob, and solo player will get 100k xp for killing it."
+    }
+   },
+   "look": "An enormous ancient grey willow by the river, with a hollow, cracked trunk and wide fissures like mouths. Long drooping boughs sweep to the ground. Thick roots snake out to grip whatever comes near. It never walks but sways and lashes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5489e04c665e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Old Man Willow",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A generic treant tree does not show the great grey willow of the Old Forest; he is a super mob that hits instantly and hard, so he needs a new tripo model with roots and boughs that strike."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-man-willow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old man willow"
+ }
+}

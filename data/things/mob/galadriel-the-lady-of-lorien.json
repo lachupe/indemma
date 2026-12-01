@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Very tall slender woman with pointed ears, calm fair face, long straight pale gold hair to the waist, plain long flowing white linen gown to the ground, soft silver-grey cloth girdle, bare hands, no jewellery, no crown, standing straight, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "pale linen white",
+    "pale gold",
+    "silver grey",
+    "soft dove grey"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.95,
+   "input": {
+    "key": "galadriel the lady of lórien",
+    "names": [
+     "Galadriel the Lady of Lórien"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable galadriel",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "Galadriel the Lady of Lórien is standing here."
+    ],
+    "side": "free"
+   },
+   "look": "A very tall, slender elf-woman of great age and calm bearing, with a fair unlined face and long hair of pale gold falling loose to her waist. She wears a plain flowing gown of white linen with a soft silver-grey girdle and no jewels. She carries nothing and stands straight and still, hands folded before her.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c555c6ed3a2f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Galadriel the Lady of Lórien",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The current Elf_Archer is a hand-picked placeholder, but a bow-carrying ranger cannot show the Lady of Lórien. Tolkien shows her as tall, golden-haired and clad in white, so she needs a new gowned elf-woman."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:galadriel-the-lady-of-lorien",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "galadriel the lady of lórien"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting silk cap, side view, upright on a plain background. Rounded crown sewn from many small wedge panels of silk, mostly yellow with some faded red, dull green and muted blue patches, soft satin sheen. Two thin strings hanging from the sides.",
+   "category": "clothing",
+   "colours": [
+    "yellow",
+    "faded red",
+    "dull green",
+    "muted blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The other colours of the silk pieces are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "yellow silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "yellow"
+    ],
+    "names": [
+     "a yellow silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A light, close-fitting cap pieced from many small panels of differently coloured silk, mostly yellow. The silk has a soft sheen. Two thin strings hang from the sides to tie it under the chin.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2d463d9926f3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a patchwork of many-coloured silk with a slight sheen and two tie strings. The name makes yellow the main colour, and the sheen is shown as a soft fabric finish rather than a glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow silk cap"
+ }
+}

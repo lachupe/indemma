@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "implied",
+   "brief": "A small viper snake, side view, about 60 cm long, thick short body, flat triangular head, sandy buff scales with darker dust brown zigzag blotches along the back, slithering low, low-poly, plain background",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "sandy buff",
+    "dust brown",
+    "dark umber"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.08,
+   "input": {
+    "key": "sand viper",
+    "names": [
+     "A sand viper"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A sand viper is slithering here on the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Lorien Surroundings",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A small viper about sixty centimetres long with a thick body and a flat triangular head. Its scales are sandy buff with darker brown zigzag blotches, and it slithers low over the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "da065627bd53",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A sand viper",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only the name hints at its look: a viper in sandy colours. The client has only a serpent silhouette today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sand-viper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sand viper"
+ }
+}

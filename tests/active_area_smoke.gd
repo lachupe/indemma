@@ -1,0 +1,163 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The active area (FEAT.303, ActiveArea, RoomArea), as rules on made-up rooms:
+# - its size: outdoors the same disc (ActiveArea.RADIUS) in every room, whatever the room; indoors the floor drawn in to
+#   ActiveArea.INDOOR_SHARE; a way to each exit;
+# - its place: in a room with a road the stand point lies on the road; else the middle;
+# - who stands there: theory mobs (RoomMobs.plan(): six of a fight fit the disc, a crowd too big for it spills onto the
+#   ways, never elsewhere) and the loot heap's markers (GroundItemsView.marker_places() round the stand point);
+# - what keeps off it: no piece of a room's own dressing taller than ActiveArea.LOW stands on the area or a way, the low
+#   ones on it thinned against the ground beside it;
+# - forest density: a forest room carries at least four fifths of what its kind asks (ForestStand), whatever its sides;
+#   a forest's kind follows its zone and its name (ForestStand.kind_of()).
+#
+#   ./run.sh --headless --script tests/active_area_smoke.gd
+
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+
+var failed: bool = false
+var map: MapCatalogue = null
+
+## Forests with one to four ways out, a road through, a field and a built interior.
+func made_up_map() -> MapCatalogue:
+	var made := MapCatalogue.new()
+	# A row of forests east-west (two ways each, the ends one), a forest under it with ways on all four sides and one closed
+	# but for its way north; a road row; a field; an indoor room on its own.
+	for i: int in range(5):
+		var exits: Dictionary = {}
+		if i > 0: exits["west"] = str(100 + i - 1)
+		if i < 4: exits["east"] = str(100 + i + 1)
+		if i == 2: exits["south"] = "110"
+		LayoutOrder.add_room(made, str(100 + i), Vector3i(i, 0, 0), "FOREST", exits)
+	LayoutOrder.add_room(made, "110", Vector3i(2, -1, 0), "FOREST", {"north": "102", "south": "111", "west": "112", "east": "113"})
+	LayoutOrder.add_room(made, "111", Vector3i(2, -2, 0), "FOREST", {"north": "110"})
+	LayoutOrder.add_room(made, "112", Vector3i(1, -1, 0), "FOREST", {"east": "110"})
+	LayoutOrder.add_room(made, "113", Vector3i(3, -1, 0), "FOREST", {"west": "110"})
+	for i: int in range(3):
+		var exits: Dictionary = {}
+		if i > 0: exits["west"] = str(120 + i - 1)
+		if i < 2: exits["east"] = str(120 + i + 1)
+		LayoutOrder.add_room(made, str(120 + i), Vector3i(i, 3, 0), "ROAD", exits)
+	LayoutOrder.add_room(made, "130", Vector3i(6, 3, 0), "FIELD", {})
+	LayoutOrder.add_room(made, "140", Vector3i(9, 9, 0), "INDOORS", {})
+	made.layout.apply_spaces({}, null, {})
+	LayoutLand.set_land(made.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
+	return made
+
+func build(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	return view
+
+func run() -> void:
+	map = made_up_map()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var views: Dictionary[String, MapRoomView] = {}
+	for id: String in map.rooms:
+		views[id] = build(map, overlay, id)
+	check_shape(views)
+	check_road(views)
+	check_standing(views)
+	check_dressing(views)
+	check_forests(views)
+	for view: MapRoomView in views.values():
+		view.free()
+	print("Active area smoke: %s" % ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func check_shape(views: Dictionary[String, MapRoomView]) -> void:
+	for id: String in views:
+		var view: MapRoomView = views[id]
+		var area: ActiveArea = RoomArea.of(view)
+		check(area == RoomArea.of(view), "%s: one area for the room, kept" % id)
+		var exits: int = 0
+		for direction: String in Grid.SIDES:
+			if MapPresentation.visible_exit(map.exits_of(id).get(direction, {})):
+				exits += 1
+		check(area.ways.size() == exits or area.indoor, "%s: a way to each of its %d exits (%d)" % [id, exits, area.ways.size()])
+		if view.terrain == "INDOORS":
+			check(area.indoor and area.area_rect.size.is_equal_approx(Vector2.ONE * Grid.SIZE * ActiveArea.INDOOR_SHARE),
+				"%s: indoors the area is the floor drawn in to %.1f: %s" % [id, ActiveArea.INDOOR_SHARE, area.area_rect])
+			continue
+		check(not area.indoor and area.reach == ActiveArea.RADIUS and area.holds(area.stand + Vector3(ActiveArea.RADIUS - 0.01, 0, 0))
+			and not area.holds(area.stand + Vector3(ActiveArea.RADIUS + 0.01, 0, 0)), "%s: outdoors the disc of %.1f round the stand point" % [id, ActiveArea.RADIUS])
+
+func check_road(views: Dictionary[String, MapRoomView]) -> void:
+	var tried: int = 0
+	for id: String in ["120", "121", "122"]:
+		var record: Dictionary = views[id].ground_facts.road_lines
+		if record.is_empty():
+			continue
+		tried += 1
+		var stand: Vector3 = RoomArea.of(views[id]).stand
+		check(not MapTerrain.clear_of_roads(record, stand, 0.0), "%s: the stand point lies on the road: %s" % [id, stand])
+	check(tried > 0, "a road room to try the stand point on")
+	check(RoomArea.of(views["130"]).stand == Vector3.ZERO, "a room without a road stands at its middle")
+
+func check_standing(views: Dictionary[String, MapRoomView]) -> void:
+	var view: MapRoomView = views["110"]
+	var area: ActiveArea = RoomArea.of(view)
+	var fight: Array = [{"name": "an orc", "n": 6, "kind": "orc", "role": "person"}]
+	var placed: Array[Dictionary] = RoomMobs.plan(view, fight, RoomMobs.taken_in(view), [])
+	check(placed.size() == 6, "six of a fight find a place: %d" % placed.size())
+	for spot: Dictionary in placed:
+		check(area.holds(spot["position"], float(spot["radius"])), "each of the six stands inside the disc: %s" % spot["position"])
+	var crowd: Array = [{"name": "a guard", "n": 40, "kind": "human", "role": "person"}]
+	var many: Array[Dictionary] = RoomMobs.plan(view, crowd, RoomMobs.taken_in(view), [])
+	var spilled: int = 0
+	for spot: Dictionary in many:
+		var at: Vector3 = spot["position"]
+		if area.on_way_wholly(at, float(spot["radius"])) and not area.holds(at, float(spot["radius"])):
+			spilled += 1
+	check(many.size() > placed.size() and spilled > 0, "a crowd too big for the disc spills along the ways: %d of %d on them" % [spilled, many.size()])
+	for marker: Vector3 in GroundItemsView.marker_places(area.stand, 1.0, area.stand + Vector3(0, 0, 3.0)):
+		check(area.holds(marker), "the loot heap and herbs lie on the area: %s" % marker)
+
+## No piece of a room's own dressing taller than LOW stands on its area or a way; the low ones there are fewer than beside.
+func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
+	var low_on: int = 0
+	var low_beside: int = 0
+	for id: String in views:
+		var view: MapRoomView = views[id]
+		var area: ActiveArea = RoomArea.of(view)
+		for child: Node in view.get_children():
+			var batch := child as MultiMeshInstance3D
+			if batch == null or not str(batch.name).begins_with("Terrain_") or not batch.has_meta(DialRanks.BASE):
+				continue
+			var kind: String = str(batch.name).trim_prefix("Terrain_")
+			var poses: Array = BatchPoses.of(batch)
+			for i: int in range(mini(int(batch.get_meta(DialRanks.BASE)), poses.size())):
+				var pose: Transform3D = poses[i]
+				var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y if NatureKit.has(kind) else INF
+				var on: bool = not area.keeps_clear(pose.origin, 0.0)
+				if tall <= ActiveArea.LOW + 0.001:
+					if on: low_on += 1
+					else: low_beside += 1
+					continue
+				check(not on,
+					"%s: a %s %.2f tall stands on the active area or a way at %s" % [id, kind, tall, pose.origin])
+	check(low_on <= low_beside, "low pieces on the area and ways are thinned: %d there, %d beside" % [low_on, low_beside])
+
+func check_forests(views: Dictionary[String, MapRoomView]) -> void:
+	var data: Dictionary = ForestStand.numbers()
+	for kind: String in ["light", "ordinary", "deep"]:
+		var span: Array = data["kinds"][kind]["trees"]
+		check(int(span[0]) > 0 and int(span[1]) >= int(span[0]), "the %s forest asks for a number of trees: %s" % [kind, span])
+	check(int(data["kinds"]["light"]["trees"][1]) < int(data["kinds"]["ordinary"]["trees"][0])
+		and int(data["kinds"]["ordinary"]["trees"][0]) < int(data["kinds"]["deep"]["trees"][0])
+		and int(data["kinds"]["ordinary"]["trees"][1]) <= int(data["kinds"]["deep"]["trees"][1])
+		and float(data["kinds"]["deep"]["spacing"]) < float(data["kinds"]["ordinary"]["spacing"]), "a light wood asks fewer than a forest; a deep one at least as many, and stands closer")
+	check(ForestStand.kind_of(data, "mirkwood", "Forest", 1.0) == "deep" and ForestStand.kind_of(data, "", "Inside Mirkwood", 1.0) == "deep" and ForestStand.kind_of(data, "bree", "Forest", 1.0) == "ordinary"
+		and ForestStand.kind_of(data, "bree", "A Light Wood", 1.0) == "light" and ForestStand.kind_of(data, "bree", "Forest", 0.1) == "light"
+		and ForestStand.kind_of(data, "", "Dense Woods", 1.0) == "deep" and ForestStand.kind_of(data, "", "Dense Woods", 0.1) == "light",
+		"the kind follows the zone, the name and the wood's edge")
+	for id: String in views:
+		var view: MapRoomView = views[id]
+		if view.terrain != "FOREST":
+			continue
+		var asked: int = int(view.get_meta(ForestStand.ASKED, -1))
+		var stood: int = int(view.get_meta(ForestStand.STOOD, -1))
+		print("forest %s: asked %d, stood %d, ways %d" % [id, asked, stood, RoomArea.of(view).ways.size()])
+		check(asked > 0 and stood * 5 >= asked * 4, "forest %s carries four fifths of what it asks: %d of %d" % [id, stood, asked])

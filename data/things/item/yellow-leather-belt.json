@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain leather belt laid flat, top view, plain background. A single strap of dull yellow-brown cured leather with slightly darkened edges, a simple square dark iron buckle at one end and a row of punched holes at the other. No decoration.",
+   "category": "clothing",
+   "colours": [
+    "dull yellow-brown",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven cook (elf)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "yellow leather belt",
+    "keywords": [
+     "belt",
+     "yellow",
+     "leather"
+    ],
+    "names": [
+     "a yellow leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather, dyed a dull yellow, with a simple square iron buckle at one end. A row of punched holes is at the other end. The edges are a little darkened with handling.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "97a8f8deaf4b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    1.1,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names only cured leather and an iron buckle; it is carried by an elven cook but shows nothing elven, so it is a plain common belt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow leather belt"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain brown wool trousers, simple straight cut, extra padded patches over the knees, belt loops at the waist, no pockets, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "earth brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool is guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "bree cityguard (man)",
+     "chief guard of bree (man)",
+     "dubious-looking man (man)",
+     "elven hunter (elf)",
+     "elven huntsman (elf)",
+     "gramps (?)",
+     "grocer (man)",
+     "little boy (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "brown pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "brown"
+    ],
+    "names": [
+     "a brown pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply cut trousers with extra padding sewn over the knees. They have no pockets, only loops at the waist for a belt. The cloth is sturdy and practical.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "733997f05513",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives plain trousers with knee padding and belt loops, worn by many common folk. They are clothing with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown pair of pants"
+ }
+}

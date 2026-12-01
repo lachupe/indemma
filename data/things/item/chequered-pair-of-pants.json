@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of plain cloth trousers laid flat on a plain background, front view. Checked pattern of brown and cream squares. They have thick padded patches over the knees, a row of cloth belt loops at the waist and no pockets. The fabric is faded and worn, especially at the knees.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "cream",
+    "faded green"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The colours of the checks are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "worn",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "chequered pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "chequered"
+    ],
+    "names": [
+     "a chequered pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain chequered trousers without pockets. They have sewn padding patches at the knees and cloth belt loops at the waist. They are simply made and already worn, with faded knees.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2d0999a33000",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives knee padding, belt loops and no pockets; the name gives the chequered pattern."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered pair of pants"
+ }
+}

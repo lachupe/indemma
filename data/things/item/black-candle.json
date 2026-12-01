@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain black wax pillar candle standing upright, short charred wick, unlit, wax drips running down the sides from the top, matte surface, side view, plain light grey background.",
+   "category": "light",
+   "colours": [
+    "black",
+    "charcoal grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It is identified as a staff (a sleep charge), but it is held like a candle; its size is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "evil",
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "Your eyes are immediately drawn to the dancing, dark flame. Its flickering soft light makes you feel suddenly weary, maybe you should rest a while.",
+    "flags": [
+     "Magic",
+     "Evil",
+     "Level 14 sleep",
+     "1 charge",
+     "Move regen -3",
+     "Saving Spell +1"
+    ],
+    "identify": "staff",
+    "key": "black candle",
+    "keywords": [
+     "candle",
+     "black"
+    ],
+    "names": [
+     "a black candle"
+    ],
+    "now": {},
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A plain pillar candle of black wax with a short charred wick. Drips of wax run down its sides from the top. The flame is left to the client's effects.",
+   "material": [
+    "wax"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d42eb4206b70",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a black candle",
+   "shown": "in hand",
+   "size_m": [
+    0.2,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The names and text show a black candle with a dark flame. The game classes it as a staff, but it is a light, and the flame is left to client effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-candle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black candle"
+ }
+}

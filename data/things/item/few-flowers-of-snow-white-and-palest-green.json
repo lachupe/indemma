@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose bunch of slender pale green flower stalks with small ivory white star-shaped blooms at their tips, delicate fresh petals, laid flat, top view, plain dark background",
+   "category": "other",
+   "colours": [
+    "ivory white",
+    "pale green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Small ivory-toned blooms crown slender, pale-green stalks. The flowers seem to glow with an ethereal light, glimmering even in the faintest starlight.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "few flowers of snow-white and palest green",
+    "keywords": [
+     "flowers",
+     "niphredil",
+     "white",
+     "plant",
+     "blooms"
+    ],
+    "names": [
+     "a few flowers of snow-white and palest green"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small loose bunch of slender, pale-green stalks, each crowned with small ivory-white blooms like little bells or stars. They are delicate and freshly picked. The shimmer in the text is not modelled.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a8e459e78adf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Small ivory-toned blooms crown slender, pale-green stalks.",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives small ivory blooms on slender pale-green stalks. These are niphredil from the keywords, an elven-wood flower, kept in the pack, with the glow left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:few-flowers-of-snow-white-and-palest-green",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "few flowers of snow-white and palest green"
+ }
+}

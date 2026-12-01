@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of flat leather sandals side by side, top three-quarter view, plain background. Thin soft leather soles, slim straps crossing the foot and an ankle strap, neat fine stitching. Light tan and warm brown leather, plain and simple.",
+   "category": "clothing",
+   "colours": [
+    "light tan",
+    "warm brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "eldinor the bartender (?)",
+     "elven baker (elf)",
+     "elven boy (elf)",
+     "elven girl (elf)",
+     "elven grocer (elf)",
+     "elven maid (elf)",
+     "frar the baker (?)",
+     "grey-haired elf (elf)"
+    ],
+    "description": "These are comfortable sandals, well stitched. The base and straps are all made of a soft leather.",
+    "key": "pair of sandals",
+    "keywords": [
+     "sandals",
+     "sandal",
+     "shoes"
+    ],
+    "names": [
+     "a pair of sandals"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of light sandals: flat soft-leather soles with a few slim leather straps across the foot and around the ankle. The stitching is neat and fine, and there is no ornament. The leather is supple and slightly darkened from use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eff3e998d248",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The base and straps are all made of a soft leather.",
+   "shown": "worn",
+   "size_m": [
+    0.26,
+    0.1,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes well-stitched sandals of soft leather. Most of the mobs that carry them are elves, which suits a slender, plain make. They are worn footwear with no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-sandals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of sandals"
+ }
+}

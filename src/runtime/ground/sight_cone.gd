@@ -1,0 +1,62 @@
+class_name SightCone
+extends RefCounted
+
+# What stands between the map camera and the figure: the one test of it (FIX.672). The leaves (palette_canopy.gdshader's
+# foliage_amount() is this rule written out; change one, change the other) and the lids (MapRoof.blocks()) both ask it, and
+# SightClear sends the shaders its eye and radius. Pure geometry, in a layer both may use.
+#
+# A cone from the eye to the figure's middle, RADIUS wide at the figure, AT_EYE of that at the eye. It ends at the figure:
+# nothing behind the figure and nothing off to the sides of the line is cleared (the user, 2026-11-27: "make it NOT remove
+# the things behind the player figure and on the sides. Only the ones in the way between the camera and the player"). It was
+# 8 wide at the figure and ran on 0.5 of that past it; now 6 and no further. Looked down on, the bake's side crowns, a tree
+# room's leaves and a wood's trees stood over the room and hid it (MAPEDIT.877, 882-884).
+
+## The cone's radius at the figure, in a room drawn at full size.
+const RADIUS: float = 6.0
+## The cone's radius at the eye, as a share of RADIUS.
+const AT_EYE: float = 0.15
+## The share of the reach inside which a leaf is wholly left out; from there to the reach, less and less.
+const CORE: float = 0.6
+
+## The cone's radius the shaders are told (`foliage_line.w`) in a room drawn at `scale`; 0 in first person, where the crowns
+## are the roof over the eyes.
+static func radius(scale: float, first_person: bool) -> float:
+	return 0.0 if first_person else RADIUS * scale
+
+## The cone at `point` for an eye at `eye` looking at the figure's middle `figure`, with the cone `radius` wide at the figure
+## (radius()): Vector2(distance of the point from the eye-to-figure line, the cone's reach there), or reach 0 when the point
+## is outside it lengthwise: behind the eye, past the figure, or with the rule off.
+static func cone_at(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> Vector2:
+	var line: Vector3 = figure - eye
+	var length: float = line.length()
+	if radius <= 0.0 or length < 0.001:
+		return Vector2(INF, 0.0)
+	var along: float = (point - eye).dot(line) / length
+	if along <= 0.0 or along >= length:
+		return Vector2(INF, 0.0)
+	var reach: float = radius * (AT_EYE + along / length)
+	return Vector2((point - (eye + line * (along / length))).length(), reach)
+
+## How much of a leaf at `point` is left out (0 to 1): 1 in the cone's core from the eye to the figure, 0 outside it, behind
+## the eye, past the figure, or in first person.
+static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> float:
+	var cone: Vector2 = cone_at(eye, figure, radius, point)
+	if cone.y <= 0.0:
+		return 0.0
+	return 1.0 - smoothstep(CORE * cone.y, cone.y, cone.x)
+
+## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
+## (never up or down), tested along the line every couple of units, from the eye itself (a lid the camera is under or inside
+## always counts) to the figure. A lid behind the figure or beside the cone is not in it (MapRoof.blocks()).
+static func covers_box(eye: Vector3, figure: Vector3, radius: float, box: AABB) -> bool:
+	var length: float = eye.distance_to(figure)
+	if radius <= 0.0 or length < 0.001:
+		return false
+	var steps: int = clampi(ceili(length / 2.0), 2, 64)
+	for step: int in range(steps + 1):
+		var share: float = float(step) / steps
+		var reach: float = radius * (AT_EYE + share)
+		var widened := AABB(box.position - Vector3(reach, 0.0, reach), box.size + Vector3(reach, 0.0, reach) * 2.0)
+		if widened.has_point(eye.lerp(figure, share)):
+			return true
+	return false

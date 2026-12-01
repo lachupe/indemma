@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round buckler of black metal with a narrow rim, a ring of large dark red cabochon stones around the centre, fine flowing engraved script between the stones, a short sharp flat vertical blade projecting straight out of the centre, three-quarter side view, plain white background",
+   "category": "shield",
+   "colours": [
+    "jet black",
+    "dark crimson",
+    "dull steel grey"
+   ],
+   "condition": "new",
+   "culture": "dunlending",
+   "doubts": [
+    "The glyphs should be engraved only, with no shine, since its magic is left to the client."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "parrying": "average",
+     "weight_words": "six pounds"
+    },
+    "description": "Made of an unfamiliar metal, jet black in colour, this buckler is adorned with large crimson rubies. It has a sharp five-inch vertical blade which projects out from the centre. The nature of the ornamentation and the cursive style of the glyphs suggest a remarkably advanced item of Dunlending origin.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Eff vs spell",
+     "+Spell defense",
+     "DB +5"
+    ],
+    "identify": "metal buckler",
+    "key": "black buckler",
+    "keywords": [
+     "buckler",
+     "black",
+     "metal"
+    ],
+    "names": [
+     "the black buckler"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 242
+   },
+   "kit": "shield",
+   "look": "A small round buckler of jet-black metal with a narrow rim. Large crimson rubies are set in a ring around the centre, and fine cursive glyphs are engraved between them. A sharp vertical blade about five inches long juts straight out from the centre. It is fresh and flawless.",
+   "material": [
+    "metal",
+    "rubies"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "33281df13ad0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has a sharp five-inch vertical blade which projects out from the centre",
+   "shown": "in hand",
+   "size_m": [
+    0.38,
+    0.38,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The black metal, the rubies and the central blade give it a look of its own beyond the stock shield kit. The text calls it Dunlending, though finer than their usual wood-and-leather work. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-buckler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black buckler"
+ }
+}

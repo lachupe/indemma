@@ -1,0 +1,60 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Natural rock bridge. Rock no one built: the arch the Bruinen carved (7014), a fallen slab over a gorge (8088), the turfed slice of rock over a fissure (17898), a rough jagged span over a stinking canyon (115356), and the Natural Bridge to Nowhere, a spur of rock into the air (119249).",
+   "category": "prop",
+   "colours": [
+    "grey rock",
+    "turf"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "115356": "Natural Bridge: \"A wide span of stone serves as a bridge across a canyon from which a fearsome stench rises like a invisible, malicious cloud intent on the ruination of any nose it encounters.\"",
+     "119249": "Natural Bridge to Nowhere: \"A huge rock juts out of the side of the mountain extending into nothingness. The ground is a dizzying distance below and the view offered by this proud perch is unmatched. The wind howls and moans around the rock almost \"",
+     "17898": "A Natural Bridge over a Fissure: \"The bumpy worn trail continues onto a bizarre natural bridge over the fissure, a slice of rock twenty foot wide.\"",
+     "7014": "A Natural Bridge: \"The river has carved a great stone arch.\"",
+     "8088": "A Sloping Bridge: \"This massive rock slab has fortuitously formed a bridge across the river's gorge, a fact taken advantage of by the trail.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind natural_rock)",
+   "look": "Rock no one built: the arch the Bruinen carved (7014), a fallen slab over a gorge (8088), the turfed slice of rock over a fissure (17898), a rough jagged span over a stinking canyon (115356), and the Natural Bridge to Nowhere, a spur of rock into the air (119249).",
+   "material": [
+    "rock"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "The river has carved a great stone arch.",
+   "shown": "5 rooms: A Natural Bridge 7014, A Sloping Bridge 8088, A Natural Bridge over a Fissure 17898, Natural Bridge 115356, Natural Bridge to Nowhere 119249",
+   "size_m": [
+    16.0,
+    6.0,
+    4.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:natural / natural_turf (BridgeAbutment's natural legs). Covers the words: yes. Drawn as one rough mass of rock; the spur that ends in the air (119249) is drawn as a crossing."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-natural-rock",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

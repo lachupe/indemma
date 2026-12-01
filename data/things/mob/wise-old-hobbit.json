@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "An old hobbit, full body, neutral A-pose, plain background. White-grey curly hair, bushy grey eyebrows, wrinkled calm face, faded green waistcoat over a cream shirt, oatmeal wool shawl, patched walnut breeches, bare hairy feet, simple wooden pipe in hand. Low-poly, muted earth tones.",
+   "build": "average",
+   "carries": [
+    "simple wooden pipe"
+   ],
+   "clips": [
+    "smoke_pipe",
+    "sit"
+   ],
+   "colours": [
+    "faded green",
+    "oatmeal wool",
+    "silver grey",
+    "walnut brown"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "wise old hobbit",
+    "names": [
+     "A wise old hobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A wise old hobbit is here smoking a simple pipe."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "An old hobbit with white-grey curls, bushy eyebrows and a calm, knowing face. He wears a faded green waistcoat over a linen shirt, with a wool shawl and patched breeches, and goes barefoot with grey-haired feet. He holds a simple wooden pipe. Age the body and slow its idle.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "64ac4d2aa7e0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A wise old hobbit is here smoking a simple pipe.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is old and wise, smoking a simple pipe, so the hobbit body is aged and given a pipe. The Adventurer gear goes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wise-old-hobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wise old hobbit"
+ }
+}

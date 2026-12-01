@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large oval clay platter seen from above at an angle, plain background. A whole slender baked trout sprinkled with green herbs, steamed vegetables and a piece of crusty bread. Earthen brown glaze, silver-brown fish, green vegetables.",
+   "category": "other",
+   "colours": [
+    "earthen brown",
+    "silver-brown fish",
+    "green",
+    "golden crust"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "A slender river trout, delicately seasoned with fresh herbs, has been baked in a clay casserole and served on a large oval platter together with an assortment of steamed vegetables and some crusty bread.",
+    "identify": "food",
+    "key": "plate of baked trout",
+    "keywords": [
+     "trout",
+     "fish",
+     "baked",
+     "plate",
+     "food"
+    ],
+    "names": [
+     "a plate of baked trout"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A large oval platter holding a slender baked trout sprinkled with herbs, steamed vegetables and a hunk of crusty bread. A small clay casserole dish sits alongside. The meal is fresh.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c0fd2e36012d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "served on a large oval platter",
+   "shown": "not shown",
+   "size_m": [
+    0.4,
+    0.28,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives the trout, the vegetables, the bread and the oval platter."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-baked-trout",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of baked trout"
+ }
+}

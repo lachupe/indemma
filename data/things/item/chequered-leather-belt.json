@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain belt of cured mid brown leather, a simple dark iron buckle at one end, a row of punched holes at the other end, undecorated, laid flat in a loose curve, plain background.",
+   "category": "clothing",
+   "colours": [
+    "mid brown leather",
+    "dark iron grey"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit baker (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "chequered leather belt",
+    "keywords": [
+     "belt",
+     "chequered",
+     "leather"
+    ],
+    "names": [
+     "a chequered leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long plain strap of cured leather with a simple iron buckle at one end and a row of punched holes at the other. It is undecorated and homely.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4036cbe87ab5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.035,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes cured leather with an iron buckle, and a hobbit baker carries it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered leather belt"
+ }
+}

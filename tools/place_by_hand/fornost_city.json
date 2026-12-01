@@ -1,0 +1,37 @@
+{
+	"name": "fornost-city",
+	"who": "the user, 2026-10-04",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				205.0,
+				-16.0,
+				226.0,
+				8.0
+			]
+		}
+	],
+	"rooms": [],
+	"spaces": {
+		"space:a-low-damp-tunnel": {
+			"state": "rejected",
+			"evidence": "FIX.78 (towns): A Low, Damp Tunnel (4020, 4019) and In a Small Pool (4018), up from the Small Pond under the Cliff (3852), are placed by hand in the town's frame a storey over the pond and west of it; the rules' cave of them, seated by a stairwell beside the pond, took them out of the town's place: rejected"
+		}
+	},
+	"watch": [
+		3851.0,
+		3852.0,
+		3861.0,
+		4018.0,
+		4019.0,
+		4020.0,
+		102569.0,
+		102570.0,
+		102571.0,
+		102592.0,
+		102593.0,
+		119733.0,
+		119734.0
+	]
+}

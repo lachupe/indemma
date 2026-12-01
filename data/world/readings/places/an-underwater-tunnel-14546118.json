@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "an-underwater-tunnel-14546118",
+ "space": "space:an-underwater-tunnel",
+ "bundle_hash": "2142d49e1778",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A flooded cave under the river cliffs: a rocky tunnel leads down from a trail on the cliffs to the water level and widens into a small cavern several feet under the surface, with a gap to the Anduin on the west. Swimming on east through a wide tunnel and a quiet pool, one comes up into a circular muddy cavern with a crack in its wall.",
+ "kind": "flooded cave",
+ "rooms": [
+  {
+   "key": "mume:14546118",
+   "name": "An Underwater Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small cavern several feet under the"
+  },
+  {
+   "key": "mume:10020596",
+   "name": "A Muddy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "droplets of water falling from the ceiling"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a quiet pool turns into a tunnel",
+   "a wide tunnel leads away from the river"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14546118",
+   "exit": "up",
+   "to": "Trail with a View over the River",
+   "what": "a rocky tunnel climbing up to a trail on the cliff top"
+  },
+  {
+   "room": "mume:14546118",
+   "exit": "west",
+   "to": "The Great River Anduin",
+   "what": "an underwater gap in the rock wall into the river"
+  }
+ ],
+ "doubts": [
+  "The Underwater Tunnel has no sun flag; it is read as under rock because it lies several feet under the surface inside the cliff, which a second look could confirm against the game.",
+  "The way up to the cliff-top trail is a tunnel 'leading down from the cliffs above'; how high the trail stands over the water is not given, and the drawing should leave the climb long.",
+  "The Muddy Cavern is taken to lie at water level beside the flooded cavern, just above the pool's surface; whether its floor is raised over the river is not said."
+ ]
+}

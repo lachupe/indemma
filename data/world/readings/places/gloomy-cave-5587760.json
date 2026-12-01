@@ -1,0 +1,67 @@
+{
+ "prompt": "pr-1",
+ "place": "gloomy-cave-5587760",
+ "space": "space:gloomy-cave",
+ "bundle_hash": "e4f222d0fd1a",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave entered through a door from the Rising Plains to the east, lit by glowing moss, with stalagmite pillars and a dark pool where albino fish swim. Under a hidden slab in its floor a way leads down to a dwarf's home cleanly carved into the rock, with a bed, a fireplace venting through a crevice and a carved desk.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:9606417",
+   "name": "Gloomy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Huge stalagmites rise from the cavern floor"
+  },
+  {
+   "key": "mume:11334599",
+   "name": "Inside the Dwarven Home",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "cleanly carved into the stone of the mountain"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11334599",
+   "exit": "up",
+   "to": "mume:9606417",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "exit:down",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9606417",
+   "exit": "east",
+   "to": "Rising Plains",
+   "what": "a door from the open field into the cave"
+  }
+ ],
+ "doubts": [
+  "Neither room's text describes the way down; it is read as a hidden slab in the cave floor over the dwarf's home (over, a storey), and a second look should check whether it is a trapdoor or a sloping passage.",
+  "The depth of the dwarven home below the cave is not given; a storey is assumed.",
+  "MMapper's sheet draws the dwarven home three cells east and two north of the cave on the same level, the mapper's usual side step for a way down, not a bearing.",
+  "The dwarven home has terrain INDOORS but its text is a cave carved into the stone, drawn under rock and hewn; the furniture should not turn it into a built house.",
+  "The home is 'carved into the stone of the mountain' while the cave opens onto rising plains below dark blue hills; check that the drawing does not need a mountain over it.",
+  "The fireplace smoke rises 'through a crevice above', which the drawing may show as a small vent in the cave floor above, not an opening to the sky."
+ ]
+}

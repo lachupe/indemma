@@ -1,0 +1,171 @@
+{
+ "prompt": "pr-1",
+ "place": "deep-in-the-thorns-3136415",
+ "space": "space:deep-in-the-thorns",
+ "bundle_hash": "e3f5ee663c07",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden knot of gorse thickets in the brush beside the Road to Tharbad, reached only through concealed gaps in the bushes from the open brush round it. Deep in the thorns a withered shrub hides the mouth of a widened badger burrow that leads down and south to a crude dug dwelling with a bed, a table and a fireplace, someone's lair; a wolf pack has its young in a dead-end thicket to the southwest.",
+ "kind": "thicket",
+ "rooms": [
+  {
+   "key": "mume:6590339",
+   "name": "Dense Brush",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "provide a little protection from the wind"
+  },
+  {
+   "key": "mume:5688014",
+   "name": "Deep in the Thorns",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "shelter is provided by the tall gorse bushes"
+  },
+  {
+   "key": "mume:15053169",
+   "name": "Dense Gorse",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dense gorse that consumes the landscape"
+  },
+  {
+   "key": "mume:6602294",
+   "name": "Deep in the Thorns",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3524574",
+   "name": "Deep in the Thorns",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:11086229",
+   "name": "Hidden Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "most likely the old home of a badger"
+  },
+  {
+   "key": "mume:3598141",
+   "name": "Deep in the Thorns",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Like an impassable wall of thorns"
+  },
+  {
+   "key": "mume:14858854",
+   "name": "Thick Gorse",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:3685291",
+   "name": "Dense Brush",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "live in this bitter landscape"
+  },
+  {
+   "key": "fp:0be448dcdc0f",
+   "name": "A Crude Dwelling",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A small room has been excavated"
+  },
+  {
+   "key": "mume:12035202",
+   "name": "Deep in the Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "huge bushes and shrubs totally dominate"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11086229",
+   "exit": "up",
+   "to": "mume:15053169",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "entrance is concealed by the remains"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "entrance is concealed by the remains",
+   "A small room has been excavated",
+   "dense gorse that consumes the landscape"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6590339",
+   "exit": "south",
+   "to": "Dense Brush",
+   "what": "a way cleared through the gorse to open grass"
+  },
+  {
+   "room": "mume:6590339",
+   "exit": "west",
+   "to": "Dense Brush",
+   "what": "a path between the bushes to the west"
+  },
+  {
+   "room": "mume:3685291",
+   "exit": "south",
+   "to": "Dense Brush",
+   "what": "a gap in the gorse into the brush"
+  },
+  {
+   "room": "mume:3685291",
+   "exit": "west",
+   "to": "Reaching Bushes",
+   "what": "a gap where the grass from the west comes in"
+  },
+  {
+   "room": "mume:12035202",
+   "exit": "west",
+   "to": "Withered Ground",
+   "what": "a gap in the wall of thorns"
+  }
+ ],
+ "doubts": [
+  "Deep in the Thorns (6602294), Deep in the Thorns (3524574) and Thick Gorse (14858854) are NO_SUNDEATH while their text describes open brush like their sunlit neighbours; they are written ravine (shut in by bushes taller than a man), and a second look should check whether the flag means a closed canopy of thorns overhead.",
+  "A Crude Dwelling has terrain INDOORS but its text is a room excavated at the end of the burrow with earthen sides; it is written under_rock and hewn, and the drawing should keep it under the gorse next to the burrow, not as a hut on the surface.",
+  "How far the Hidden Burrow lies below Dense Gorse is not said; storey is assumed, and MMapper's sheet draws the burrow two cells east of Dense Gorse rather than under it.",
+  "The Crude Dwelling's door has a massive wooden frame set in the earth, so it is partly built; hewn is chosen for the room as a whole."
+ ]
+}

@@ -1,0 +1,49 @@
+---
+id: "FEAT.437"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.437 — In-play surfaces keep orientation: room details, cards, examine, large map, transcript, picker, menus
+## Goal and scope
+
+The user, 2026-11-30 (via the coordinator, the laptop channel): a Codex review of the UI dialogs, to be turned into tickets, one per root cause, with an order. The review: `docs/reviews/mume3d-dialogs-ux-review.pdf` (8 pages, main aa61ddb92). Order of the set: FIX.739 and FEAT.431 together (tried first on the shop, Log off and Settings, as the review proposes), then FEAT.432, FEAT.433, FEAT.434, FEAT.435, FEAT.436, FEAT.437, FEAT.438.
+
+Review page 7: the surfaces used while the player stays in the room. Room details lead with the name, a readable
+description and the exits, people and services below, Pin easy to find, Copy formats grouped, Drawn/Missing and the
+developer data kept within reach (they are wanted). The zone card leads with the zone's name, the painting over the prose
+when narrow, the credit with the image. Thing and hover cards: identity, condition and one verb first, hover text short,
+anchored to the selection, flipping before they hide a room row. Examine: name, condition and facts, then prose and
+equipment, common verbs by the subject. Large map: a restrained frame with location, Find, recenter and a clear exit;
+legend and view settings in one corner; Discovery filtering kept, Find too. Find room and prompts: a visible cancel;
+exact hits first; places told apart from rooms; whether Go moves the character or the view. Full transcript: a header,
+history state and a return to live; the command input anchored. Skill picker: titled for its slot, sections
+Skills/Spells, Aliases, Command; Clear slot apart from the commit; the footer always visible. Menus: aligned labels,
+shortcuts and checks, grouped, flipping at the screen's edge.
+
+Standing references: docs/current/ui-style.md, docs/current/hud-and-input.md, ADR 0016, ADR 0165. Colours from HudStyle, never literals; no new play-mode tooltips; the room panel is never covered (the large map excepted).
+
+## Acceptance
+
+- Each surface as on page 7, without new play-mode tooltips; the room panel stays visible (the large map excepted).
+
+## Validation
+
+room details, thing card, examine, minimap/large map, console and menu smokes; captures (--menus, --console); quick_gate.
+
+## Decisions and evidence
+
+Review page 7. Drawn/Missing and the Log's automatic lines are wanted words: keep them.
+
+## Handoff / resume
+
+Updated: 2026-11-30 CET
+Commit: none yet (ticket from the dialogs review)
+Implemented: nothing
+Validation: none
+Next action: build it in the order above
+Blockers / unverified: none

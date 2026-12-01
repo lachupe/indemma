@@ -1,0 +1,99 @@
+---
+id: "MAPEDIT.1186"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "22325971e99c2d7cee2cc281eb15369b"
+requested_at: "2026-11-25T22:34:16Z"
+---
+
+# MAPEDIT.1186 — i guess the hills may be a bit lower. like twice lower.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5703",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5703"
+  },
+  "created_at": "2026-11-25T22:34:16Z",
+  "description": "i guess the hills may be a bit lower. like twice lower.",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "22325971e99c2d7cee2cc281eb15369b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          325,
+          -73
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          325,
+          -73,
+          1.10861074924469
+        ]
+      },
+      "key": "mume:1864853",
+      "map_id": "5703",
+      "mmapper_cell": [
+        325,
+        -73,
+        0
+      ],
+      "name": "Withered Forest"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:34:22.074Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): which hills are meant is not clear from the room or a look. Around Withered Forest 5703 the land lies at about 4-8 (the baked floors: 5703 5.1, 5719 5.5, 5720 7.3); the taller shapes in view are the High Ridge 5716 (12.5) and Under the High Ridge 5721 (8.1) to the south-east and the temple's roofs south of it (5703: "To the south an almost vertical side of a hill rises before you", the hill the temple stands in). Halving the High Ridge would go against its own words, and the temple's side is a model, not land. A question for the user: which hills (the ridge east of the temple, the temple's hill, or the ones north over the tunnels)? Off-screen look: orbit of 5703, 2026-11-30. Left open.
+
+## Cases to check
+
+The user's request ("the hills may be a bit lower, like twice lower", at Withered Forest 5703) does not say which hills;
+the user asked (2026-11-30) to see the place again on the acceptance page. Say in each row's comment whether those hills
+are the ones meant and how low ("half", "level with the forest", "leave").
+
+| room | name | question |
+|---|---|---|
+| 5703 | Withered Forest | Stand here and look round: which hills did you mean? (floor about 5) |
+| 5716 | The High Ridge | The ridge south-east (about 12.5 high): lower it? Its own words call it high |
+| 5721 | Under the High Ridge | The slope under the ridge (about 8): lower it? |
+| 5719 | (beside 5703) | The land north, over the tunnels: lower these? |
+
+Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open as before, waiting on the user's answer on the acceptance page: which hills (the High Ridge 5716, the slope 5721, or the land north over the tunnels 5719) and how low.

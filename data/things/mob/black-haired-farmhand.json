@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy man with shaggy black hair and rough black beard, coarse undyed wool smock belted with rope, brown wool breeches, cloth-wrapped legs, worn leather shoes, holding a wooden pitchfork. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "wooden pitchfork"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "undyed wool",
+    "peat brown",
+    "dull olive",
+    "soot black hair"
+   ],
+   "culture": "dunlending",
+   "doubts": [
+    "Nothing says what tool he holds; the pitchfork is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "black-haired farmhand",
+    "names": [
+     "A black-haired farmhand"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A black-haired farmhand is here."
+    ],
+    "zones": [
+     "Dunland"
+    ]
+   },
+   "look": "A swarthy, black-haired hill-man of Dunland at farm work, with a rough beard, a coarse undyed wool smock belted with rope over brown breeches, and wrapped leggings. He carries a wooden pitchfork and stands with the stooped, heavy bearing of field labour. Recolour the hunter body into rough wool and replace its bow with the fork.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "93e334c2a2ea",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black-haired farmhand",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Black hair and a farm job in Dunland mark him as Dunlending herd-folk. The villager hunter body fits once it gets rough wool and a farm tool."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:black-haired-farmhand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "black-haired farmhand"
+ }
+}

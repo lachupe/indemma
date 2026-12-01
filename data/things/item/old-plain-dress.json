@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long simple dress of faded grey-brown cloth, ragged frayed hem and cuffs, torn holes and thin worn patches, laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded grey-brown",
+    "dun"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "The consider says well-maintained, which clashes with the tattered text; the description is followed.",
+    "The colour is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "Looking very old and ragged, this dress was once a nice piece of clothing. Now it is just a tattered piece of decaying cloth.",
+    "identify": "clothing",
+    "key": "old plain dress",
+    "keywords": [
+     "dress",
+     "plain",
+     "old"
+    ],
+    "names": [
+     "an old plain dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain, long dress of simple cut, once decent but now old, ragged and tattered. The hem and sleeves are frayed, with holes and decaying patches throughout the cloth.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "03fa89089260",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a tattered piece of decaying cloth",
+   "shown": "worn",
+   "size_m": [
+    1.3,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is very old, ragged and tattered decaying cloth."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:old-plain-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "old plain dress"
+ }
+}

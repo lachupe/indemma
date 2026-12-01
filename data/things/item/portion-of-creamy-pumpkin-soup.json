@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain round wooden bowl filled with smooth creamy golden-yellow pumpkin soup, a few tiny soft pumpkin pieces floating on the surface, simple dark brown turned wood bowl, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "golden yellow",
+    "warm brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text names no vessel, so the wooden bowl is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The soup is made from a smashed pumpkin which seems to have been carefully cleared of all pips. Here and there are a few tiny pieces of pumpkin swimming around in the soup, but most of it is homogenously creamy. It has a golden-yellow colour, indicating that the pumpkin used for it was very ripe, and the smell arising from it confirms this impression. Although this meal is not among the most difficult to create, it looks and smells flavoursome.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "portion of creamy pumpkin soup",
+    "keywords": [
+     "food",
+     "portion",
+     "soup",
+     "pumpkin",
+     "creamy"
+    ],
+    "names": [
+     "a portion of creamy pumpkin soup"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A simple wooden bowl filled with smooth, creamy golden-yellow pumpkin soup. A few tiny pieces of pumpkin float in it. The bowl is plain and homely.",
+   "material": [
+    "wood",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b4d2254039e1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has a golden-yellow colour",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.16,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes a homogenous, creamy golden-yellow soup. No vessel is named, so a bowl is assumed for display."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:portion-of-creamy-pumpkin-soup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "portion of creamy pumpkin soup"
+ }
+}

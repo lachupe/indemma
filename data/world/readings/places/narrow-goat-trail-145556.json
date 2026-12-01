@@ -1,0 +1,71 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-goat-trail-145556",
+ "space": "space:narrow-goat-trail",
+ "bundle_hash": "926a01609ec4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A narrow, uneven goat trail high in the Tower Hills, with a goatherd and his flock, an escarpment falling north into a wide canyon and the path descending south. From it one climbs up the rocky hillside to a dead-end perch where a bird of prey has built its nest between a boulder and the rock wall; the only way on is back down.",
+ "kind": "mountainside",
+ "rooms": [
+  {
+   "key": "mume:3282496",
+   "name": "Narrow Goat Trail",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the path descends at uneven intervals"
+  },
+  {
+   "key": "mume:8679587",
+   "name": "Steep Hillside in Great Heights",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "on a steep hillside, is a nest"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3282496",
+   "exit": "up",
+   "to": "mume:8679587",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "following the shape of the rocky hillside"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "",
+  "evidence": [
+   "in the great heights of the Tower Hills",
+   "following the shape of the rocky hillside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3282496",
+   "exit": "east",
+   "to": "Twisting Goat Trail",
+   "what": "the goat trail running on east to an artesian spring"
+  },
+  {
+   "room": "mume:3282496",
+   "exit": "south",
+   "to": "Narrow Goat Trail",
+   "what": "the path descending south around large rocks"
+  }
+ ],
+ "doubts": [
+  "Neither room's text gives the side of the trail on which the nest lies, and MMapper's sheet draws it two cells west, not beside the trail, so the bearing is left open; a second look should decide it, perhaps uphill away from the northern escarpment.",
+  "The climb to the nest is flagged CLIMB and the nest is 'in the great heights', but no height is given; storey is a guess and it may be a longer climb up a rock face.",
+  "The trail's text names 'a small hole in the side of a small mound' with tracks leading to it, but no exit goes there; check whether a hidden or unmapped burrow belongs to this place.",
+  "Neither room has a sun flag; both are read as under the open sky from the text (the nest is sheltered 'against the wind and sun', the raven 'flies in the sky'), not from a measurement."
+ ]
+}

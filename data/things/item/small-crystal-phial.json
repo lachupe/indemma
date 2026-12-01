@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small clear crystal phial bottle with a smooth rounded body, short narrow neck and small clear stopper, flawless polished surface, pale silver-white tint, upright, side view, plain background",
+   "category": "light",
+   "colours": [
+    "clear",
+    "pale silver-white"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "The shape of the body (round or tapered) is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "The phial glows with a warm white light, capable of piercing even the thickest darkness. It is warm and smooth to the touch, and at the same time so hard that it could withstand almost anything, save perhaps the fires of the earth, without even being marred. The silver light of the phial is bright. You realise that this phial is owned by Lumpin.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral",
+     "Spellsave -20",
+     "Nosell",
+     "Protection from Evil"
+    ],
+    "identify": "object of mental nature",
+    "key": "small crystal phial",
+    "keywords": [
+     "phial"
+    ],
+    "names": [
+     "a small crystal phial"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, smooth crystal phial with a rounded body that narrows to a short neck and a small stopper. It is clear and flawless and unmarred. The light it gives is left to the client and is not modelled.",
+   "material": [
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b5c38822e949",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "warm and smooth to the touch",
+   "shown": "in hand",
+   "size_m": [
+    0.1,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text describes a hard, smooth crystal phial that gives light, so it is held up like a lamp. The glow is a client effect, and its make suggests elven work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-crystal-phial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small crystal phial"
+ }
+}

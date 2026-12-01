@@ -1,0 +1,291 @@
+{
+	"name": "dunland-tents",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:14411",
+			"frame": "space:between-the-gates",
+			"at": [
+				315.0,
+				-246.0,
+				1
+			],
+			"was": [
+				315.0,
+				-245.0,
+				1
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: An Unstable Watchtower, the storey over Below the Watchtower (14424), moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14412",
+			"frame": "space:between-the-gates",
+			"at": [
+				314.0,
+				-245.0,
+				0
+			],
+			"was": [
+				314.0,
+				-244.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Small Trail by the Fortress Walls, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14413",
+			"frame": "space:between-the-gates",
+			"at": [
+				313.0,
+				-245.0,
+				0
+			],
+			"was": [
+				313.0,
+				-244.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Path along the Earthworks, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14414",
+			"frame": "space:between-the-gates",
+			"at": [
+				312.0,
+				-245.0,
+				0
+			],
+			"was": [
+				312.0,
+				-244.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Back Alleys, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14415",
+			"frame": "space:between-the-gates",
+			"at": [
+				311.0,
+				-245.0,
+				0
+			],
+			"was": [
+				311.0,
+				-244.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Track through the Tents, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14416",
+			"frame": "space:between-the-gates",
+			"at": [
+				311.0,
+				-247.0,
+				0
+			],
+			"was": [
+				311.0,
+				-246.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Open Square, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14417",
+			"frame": "space:between-the-gates",
+			"at": [
+				311.0,
+				-248.0,
+				0
+			],
+			"was": [
+				311.0,
+				-247.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): A Large Open-Air Tent, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14418",
+			"frame": "space:between-the-gates",
+			"at": [
+				311.0,
+				-249.0,
+				0
+			],
+			"was": [
+				311.0,
+				-248.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): A Wooden Platform, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14419",
+			"frame": "space:between-the-gates",
+			"at": [
+				312.0,
+				-249.0,
+				0
+			],
+			"was": [
+				312.0,
+				-248.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): The Metalworks, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14424",
+			"frame": "space:between-the-gates",
+			"at": [
+				315.0,
+				-246.0,
+				0
+			],
+			"was": [
+				315.0,
+				-245.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Below the Watchtower, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14425",
+			"frame": "space:between-the-gates",
+			"at": [
+				314.0,
+				-246.0,
+				0
+			],
+			"was": [
+				314.0,
+				-245.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Winding Track through the Canvas-Roofed Buildings, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14426",
+			"frame": "space:between-the-gates",
+			"at": [
+				313.0,
+				-246.0,
+				0
+			],
+			"was": [
+				313.0,
+				-245.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Tailor's Shop, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14427",
+			"frame": "space:between-the-gates",
+			"at": [
+				312.0,
+				-248.0,
+				0
+			],
+			"was": [
+				312.0,
+				-247.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Remnants of Paving, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14433",
+			"frame": "space:between-the-gates",
+			"at": [
+				312.0,
+				-246.0,
+				0
+			],
+			"was": [
+				312.0,
+				-245.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Small Pub, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14434",
+			"frame": "space:between-the-gates",
+			"at": [
+				312.0,
+				-247.0,
+				0
+			],
+			"was": [
+				312.0,
+				-246.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): The Fighting Pits, moved with the quarter (+0, -1)"
+		},
+		{
+			"room": "map:14428",
+			"frame": "space:between-the-gates",
+			"at": [
+				313.0,
+				-247.5,
+				0
+			],
+			"was": [
+				313.0,
+				-247.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Trail through an Ancient Monument re-seated half a cell south (full size), between the moved quarter and 14429: its east side meets Trail before the Gates, its west Remnants of Paving (14427), north the Grocer's Tent (14432), south the Stables (14420)"
+		},
+		{
+			"room": "map:14432",
+			"frame": "space:between-the-gates",
+			"at": [
+				313.0,
+				-246.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				313.0,
+				-246.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Grocer's Tent, moved with the quarter and squeezed into the north half of its cell (a dead end, its only way south to 14428), so Trail through an Ancient Monument can stand beside Trail before the Gates"
+		},
+		{
+			"room": "map:14420",
+			"frame": "space:between-the-gates",
+			"at": [
+				313.0,
+				-248.5,
+				0
+			],
+			"was": [
+				313.0,
+				-248.0,
+				0
+			],
+			"evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Stables re-seated half a cell south (full size): north to Trail through an Ancient Monument (14428), east to Training Ground (14421), which stays in its cell under Trail before the Gates"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		14421,
+		14422,
+		14423,
+		14429,
+		14430,
+		14431,
+		96179
+	]
+}

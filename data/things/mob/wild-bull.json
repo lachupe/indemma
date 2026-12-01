@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cattle",
+   "basis": "stated",
+   "brief": "A huge wild aurochs bull seen from the side, deep chest, muscular shoulder hump, long forward-curving horns pale at the base and dark at the tips. Shaggy coal-black coat with a thin pale buff stripe along the spine, short tail with a tuft. Head lowered, ready to charge. Low-poly game model, plain background.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "charge",
+    "stamp"
+   ],
+   "colours": [
+    "coal black",
+    "pale buff stripe",
+    "horn cream",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "wild bull",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This wild bull stamps with rage, banging his hooves on the ground. He seems very displeased to encounter you in his\ndomain. Bigger than any domesticated bull, this black auroch is the wild ancestor of the common cows. This wild beast\nis used to facing packs of starving wolves and is certainly not frightened to confront you if you stay in his\nterritory. The horns atop his head look quite dangerous.",
+     "kind": "multipede",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "A wild bull",
+     "a wild bull"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Bull.gltf"
+    },
+    "race": "cattle",
+    "room": [
+     "A wild bull seems ready to charge you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Road to Tharbad",
+     "the Swanfleet"
+    ]
+   },
+   "look": "Keep the bull body but make him a black wild aurochs, bigger than any farm bull. He has a deep chest, a muscular hump at the shoulders and long, forward-curving, pale-tipped horns. His coat is black with a pale stripe along the spine, and he stamps and lowers his head to charge.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1e48b3f2ab8a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Bigger than any domesticated bull, this black auroch is the wild ancestor of the common cows.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text names him a black aurochs, bigger than a domestic bull, with dangerous horns. The Quaternius Bull is the right body; it only needs to be black, larger and given long horns."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wild-bull",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wild bull"
+ }
+}

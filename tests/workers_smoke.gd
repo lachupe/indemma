@@ -1,0 +1,113 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Workers (src/shared/core/workers.gd, docs/current/architecture.md, "Core services"), without a map: the first start of a key
+# runs alone (a second start of the same key is held, answers -1, until the first has finished), a start of another key
+# or with no key runs beside it, key_of() names a work by its script and method, and thread() runs and returns a thread.
+#
+#   ./run.sh --headless --script tests/workers_smoke.gd
+
+var failed: bool = false
+
+## Work that waits at a gate the test opens.
+class Held:
+	var semaphore := Semaphore.new()
+	var lock := Mutex.new()
+	## Written by the workers under `lock`.
+	var started: Array[int] = []
+
+	func work(value: int) -> int:
+		lock.lock()
+		started.append(value)
+		lock.unlock()
+		semaphore.wait()
+		return value
+
+	func has(value: int) -> bool:
+		lock.lock()
+		var found: bool = started.has(value)
+		lock.unlock()
+		return found
+
+## Waits until the work of `value` has started, up to two seconds.
+func started(held: Held, value: int) -> bool:
+	var until: int = Time.get_ticks_msec() + 2000
+	while not held.has(value) and Time.get_ticks_msec() < until:
+		OS.delay_msec(2)
+	return held.has(value)
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	check_first_run_alone()
+	check_no_key_not_held()
+	check_key_of()
+	check_thread()
+	print("Workers smoke: %s" % ("FAIL" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func check_first_run_alone() -> void:
+	var held := Held.new()
+	var first: int = Workers.start(held.work.bind(1), "workers_smoke:alone")
+	check(first >= 0, "the first start of a key goes to the pool")
+	check(started(held, 1), "and runs")
+	var second: int = Workers.start(held.work.bind(2), "workers_smoke:alone")
+	check(second == -1, "a second start of the same key, while the first runs, is held: %d" % second)
+	OS.delay_msec(50)
+	check(not held.has(2), "and has not run")
+	check(not Workers.is_warm("workers_smoke:alone"), "the key is not warm while its first run goes")
+	# A different key runs beside the first.
+	var other: int = Workers.start(held.work.bind(3), "workers_smoke:beside")
+	check(other >= 0 and started(held, 3), "a start of another key runs beside it")
+	held.semaphore.post(2)
+	Workers.wait(first, "workers_smoke:alone")
+	Workers.wait(other, "workers_smoke:beside")
+	check(Workers.is_warm("workers_smoke:alone"), "the key is warm once its first run was waited for")
+	var later: int = Workers.start(held.work.bind(4), "workers_smoke:alone")
+	check(later >= 0 and started(held, 4), "and a later start of it runs at once")
+	held.semaphore.post()
+	WorkerThreadPool.wait_for_task_completion(later)
+	# A first run finished but not waited for: settled by the pool's own answer.
+	var done := Held.new()
+	done.semaphore.post()
+	var task: int = Workers.start(done.work.bind(5), "workers_smoke:finished")
+	while not WorkerThreadPool.is_task_completed(task):
+		OS.delay_msec(2)
+	var after: int = Workers.start(done.work.bind(6), "workers_smoke:finished")
+	check(after >= 0, "a first run that has finished lets the key's next start through")
+	done.semaphore.post()
+	WorkerThreadPool.wait_for_task_completion(task)
+	WorkerThreadPool.wait_for_task_completion(after)
+
+func check_no_key_not_held() -> void:
+	var held := Held.new()
+	var a: int = Workers.start(held.work.bind(10))
+	var b: int = Workers.start(held.work.bind(11), null, true, "workers_smoke")
+	check(a >= 0 and b >= 0 and started(held, 10) and started(held, 11), "starts with no key are never held and run together")
+	held.semaphore.post(2)
+	WorkerThreadPool.wait_for_task_completion(a)
+	WorkerThreadPool.wait_for_task_completion(b)
+
+func check_key_of() -> void:
+	var held := Held.new()
+	var key: String = Workers.key_of(held.work.bind(1))
+	check(not key.is_empty() and key == Workers.key_of(held.work.bind(2)), "key_of() names a work by its script and method: %s" % key)
+	check(key != Workers.key_of(held.has.bind(1)), "another method of it has another key")
+	check(Workers.key_of(Callable()).is_empty() and Workers.key_of(OS.get_name.bind()).is_empty(), "no script, no key")
+
+func check_thread() -> void:
+	var holder: Dictionary = {}
+	var made: Thread = Workers.thread(func() -> int:
+		holder["thread"] = OS.get_thread_caller_id()
+		return 7)
+	check(made.is_started(), "thread() starts a thread")
+	check(made.wait_to_finish() == 7 and holder["thread"] != OS.get_thread_caller_id(), "and it runs off the main thread, returning its value")
+	# Threads (ARCH.27): the one place the thread's id is asked.
+	var seen: Dictionary = {}
+	Workers.thread(func() -> void:
+		seen["main"] = Threads.main()
+		seen["id"] = Threads.current()).wait_to_finish()
+	check(Threads.main() and not seen["main"], "Threads.main() is true on the main thread and false on a thread of Workers'")
+	check(Threads.current() == OS.get_thread_caller_id() and seen["id"] != 0 and seen["id"] != Threads.current(),
+		"Threads.current() is the caller's own id")

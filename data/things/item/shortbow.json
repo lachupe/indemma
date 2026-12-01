@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short wooden bow, one gently curved stave of pale brown wood about 90 cm long, slightly thicker plain grip in the middle, small notches at each tip holding a taut string of twisted cream-tan sinew, smooth surface with light scuffs, no decoration. Side view, upright, plain light grey background.",
+   "category": "weapon",
+   "colours": [
+    "pale brown",
+    "dark tan",
+    "dull cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "carried_by": [
+     "faldor the weaponsmith (?)"
+    ],
+    "consider": {
+     "accuracy": "poor",
+     "damage": "little",
+     "speed": "very fast",
+     "weight_words": "three pounds"
+    },
+    "description": "This bow is made of flexible wood and a strong tendon has been attached to both\nends. The bow roughly measures three feet from one end to the other and is\nsuitable for mobile or small archers.",
+    "identify": "missile weapon",
+    "key": "shortbow",
+    "keywords": [
+     "shortbow"
+    ],
+    "names": [
+     "a shortbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 146
+   },
+   "kit": "bow",
+   "look": "A short, simple self bow of one bent stave of pale flexible wood, about three feet from tip to tip, with a plain gripped middle. A cord of twisted sinew is tied at both nocked ends. Plain, unadorned and lightly used.",
+   "material": [
+    "wood",
+    "sinew"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "005eac8d8ed2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of flexible wood and a strong tendon has been attached to both\nends",
+   "shown": "on back",
+   "size_m": [
+    0.9,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ordinary short wooden bow with a sinew string, which the stock bow kit shows well enough. The client shows nothing of its own today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shortbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shortbow"
+ }
+}

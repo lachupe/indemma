@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender elf man with long dark hair and a sad calm face, wearing a plain black shirt, brown trousers and simple leather shoes, holding a large leather-bound book, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "large tome"
+   ],
+   "clips": [
+    "sit",
+    "read"
+   ],
+   "colours": [
+    "black",
+    "earth brown",
+    "aged parchment",
+    "dark leather"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "His elven kindred is not stated."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "studious elf",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "A somewhat sombre looking Elf sits here with his head in a large tome. His face shows a deep sadness, yet the familiar\nlines of grace and joy still show through. The tales he reads remind him of a long past age and the ever decreasing\nnumber of Elves remaining in Middle-earth. He doesn't appear to notice people as they go past, so deeply involved is he\nwith his thoughts.",
+     "gear": [
+      "a black shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a studious elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A sombre, graceful elf seated with his head bent over a large tome, his face sad but still showing the lines of grace and joy. He wears a plain black shirt, brown trousers and simple shoes. On the elf body: dress him in black and brown and add a heavy book and a sitting, reading pose.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a61f9fae2e01",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0068",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sits here with his head in a large tome",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf body fits. The text gives his sitting with a tome and his sad bearing, and the gear gives the black shirt and brown trousers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:studious-elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "studious elf"
+ }
+}

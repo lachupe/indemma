@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A knee-length cloak of mottled fur pelt in patches of brown, dull green and dark grey, rough stained edges, a crude dark iron clasp at the throat with a small dried pale pointed ear stitched on each side of it, hanging flat, front view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "mottled brown",
+    "dull green",
+    "dark grey",
+    "pale tan"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "The length and the clasp form are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "neglected",
+     "weight_words": "three pounds"
+    },
+    "description": "The predominant colours of the cloak seem to be well suited for concealing the wearer in the woods or in the wild. The cloak seems to be quite light but warm. However it stinks of rotten flesh and on each side of the clasp are sewn distinctly Elven ears.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Nosell"
+    ],
+    "identify": "clothing",
+    "key": "mottled cloak",
+    "keywords": [
+     "cloak",
+     "mottled",
+     "pelt"
+    ],
+    "names": [
+     "a mottled cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A light but warm cloak of mottled hide and pelt, blotched in the browns and greens of woods and wild ground, hanging from the shoulders to the knees. It closes at the throat with a crude clasp. On each side of the clasp a small withered pointed ear is sewn on. The cloak is neglected, stained and rank.",
+   "material": [
+    "fur",
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "05f31b492fd2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "on each side of the clasp are sewn distinctly Elven ears",
+   "shown": "worn",
+   "size_m": [
+    1.2,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives its camouflage colours and the grim trophy ears at the clasp. The anti-good flag and the pelt keyword point to orc or wild make, and nothing is shown today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mottled-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mottled cloak"
+ }
+}

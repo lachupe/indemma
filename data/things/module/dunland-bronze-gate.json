@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A great bronze gate in the rough log stockade of a Dunlending hold: a crude heavy double gate 3 m wide and 2.8 m tall, two thick timber leaves covered with hammered dull brown-green bronze plates riveted on with big round rivets, dented and streaked with verdigris, a few punched crude sun marks, hung on iron pins in a rough log frame with a heavy lintel beam and two thick posts sharpened at the top, on each side a short straight run of crooked unbarked log stakes 3 m high and 1.4 m long, leaning slightly, tied with rope, sharpened tops of different heights, a little packed earth and stones at the foot, closed. The whole piece about 5.9 m wide, 3.2 m tall and 1.4 m deep, the ends and bottom cut flat. Hill-tribe work of the wild Men of Dunland, Third Age before T.A. 2941: not Gondorian, not dwarven, no fine ornament, no carved faces, matte muted tones, not shiny, no glow. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "Dunlending",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the Dobac hold gate (18170 Before the Palisade)",
+   "tool": "Meshy text-to-image (nano-banana-2); Meshy image-to-3D (wall_module 3k / 4k)",
+   "when": "2026-11-07",
+   "why": "the Dobac hold's words: a great bronze gate"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:dunland-bronze-gate",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 6,
+   "job": "things/module/dunland-bronze-gate",
+   "model": "nano-banana-2",
+   "status": "SUCCEEDED",
+   "step": "text2image",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "p1-dunland-bronze-gate",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b705-6a02-71c9-b1b9-c64f641ea2c5",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on an off-screen Blender still on arch, 2026-11-07",
+   "bytes": 2443756,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-p1/Dunland_Bronze_Gate.glb",
+    "pack": "meshy-p1-batch-2026-11-07"
+   },
+   "job": "p1-dunland-bronze-gate",
+   "md5": "ee2eb2e519b8dc0920a0204c610a5a43",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture: bronze plates with verdigris on timber leaves, log frame, stake runs both sides; 5.5 x 3.2 m, 3,091 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "villages",
+   "by": "meshy text-to-image (nano-banana-2)",
+   "id": "things/module/dunland-bronze-gate",
+   "sha256": "dc2929b901e3aac6fd5187dc376774b236d2ba8abcec7b5f3f4400632d99d627",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,638 @@
+{
+ "prompt": "pr-1",
+ "place": "nether-route-12976958",
+ "space": "space:nether-route",
+ "bundle_hash": "81ca40fdde46",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A warg-haunted chain of natural caverns, entered by a round hole under the Brushwood Hills, sinks north to a grotto whose bush-hidden mouth opens on a hidden forested valley at the foot of cliffs. A secret log door in the cliff at Lumbering Oaks leads down a fungal slope into the Durbuk-hai stronghold: the hewn Nether Route, malodorous dung corridors with warg pens, bat cages, guardpost, barracks and storeroom, a hidden stalactite crawl up to bat-filled fissured caverns, and a long stair, crossway and great wooden gate climbing to a steep tunnel that comes out at the Trampled Cordon.",
+ "kind": "cave, orc hold",
+ "rooms": [
+  {
+   "key": "mume:10280893",
+   "name": "Wide Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls, roof, and floor are of rough"
+  },
+  {
+   "key": "mume:7230941",
+   "name": "Large Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "thin, dark roots protrude from the ceiling"
+  },
+  {
+   "key": "mume:9530509",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls end upwards into an inky darkness"
+  },
+  {
+   "key": "mume:15566611",
+   "name": "Immense Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Smooth, grey rock walls line the cave"
+  },
+  {
+   "key": "mume:3962997",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The glacous stalactites grow longer and denser"
+  },
+  {
+   "key": "mume:11222365",
+   "name": "Junction of Caverns",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The cavern's moist air"
+  },
+  {
+   "key": "mume:6403360",
+   "name": "Den under the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Thin roots poke through the roof"
+  },
+  {
+   "key": "mume:14569836",
+   "name": "Den under the Hills",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "has been excavated beneath a hill"
+  },
+  {
+   "key": "mume:1752729",
+   "name": "Dark, Winding Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Grey walls of rough rock form"
+  },
+  {
+   "key": "mume:14906045",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The roof is surprisingly high"
+  },
+  {
+   "key": "mume:14034967",
+   "name": "Shadowy Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Rough grey rock form the walls, floor, and ceiling"
+  },
+  {
+   "key": "mume:10059812",
+   "name": "Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "smaller rocks have covered the holes and gaps to form a roof"
+  },
+  {
+   "key": "mume:10187696",
+   "name": "Forested Valley Floor",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "covers the wide floor of a valley"
+  },
+  {
+   "key": "mume:4666119",
+   "name": "Tangled Woodlands",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Large and sprawling oaks cover the landscape"
+  },
+  {
+   "key": "mume:8307972",
+   "name": "Dark Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Black and gnarled trees stand close together"
+  },
+  {
+   "key": "mume:7594879",
+   "name": "Twisted Canopy",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "encircle a sloping vale filled with"
+  },
+  {
+   "key": "mume:10519772",
+   "name": "Overgrown Slope",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The terrain becomes increasingly steep to the west"
+  },
+  {
+   "key": "mume:12976958",
+   "name": "Lumbering Oaks",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "at the feet of steep cliffs"
+  },
+  {
+   "key": "mume:9799279",
+   "name": "Brushwood Valley",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "corner of a valley nestled among"
+  },
+  {
+   "key": "mume:15614459",
+   "name": "Fungal Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "covers the walls from floor to ceiling"
+  },
+  {
+   "key": "mume:10652059",
+   "name": "Cavernous Slope",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Numerous stalactites hang down from the ceiling"
+  },
+  {
+   "key": "mume:8973754",
+   "name": "Nether Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "too smooth to have resulted from natural processes"
+  },
+  {
+   "key": "mume:7114840",
+   "name": "Nether Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "The floor of this hallway is level"
+  },
+  {
+   "key": "mume:3581082",
+   "name": "Nether Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "the walls to the north and the south squeeze inward"
+  },
+  {
+   "key": "mume:6126197",
+   "name": "Nether Route",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -4,
+   "basis": "stated",
+   "quote": "The ceiling is not very high"
+  },
+  {
+   "key": "mume:9594557",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "restricted by clusters of stalactites"
+  },
+  {
+   "key": "mume:4498235",
+   "name": "Nether Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "stated",
+   "quote": "Less care was taken when crafting the roof"
+  },
+  {
+   "key": "mume:6883291",
+   "name": "Irregular, Malodorous Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:9519060",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "a round hole in the ceiling"
+  },
+  {
+   "key": "mume:11937344",
+   "name": "Austere Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -4,
+   "basis": "implied",
+   "quote": "carved with brute force from the solid rock"
+  },
+  {
+   "key": "mume:1287056",
+   "name": "Atop a Narrow Set of Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "descends deep into the rock"
+  },
+  {
+   "key": "mume:13508717",
+   "name": "Hidden Guardpost",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling has large wooden beams"
+  },
+  {
+   "key": "mume:8502270",
+   "name": "Irregular, Malodorous Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "barely support the ceiling"
+  },
+  {
+   "key": "mume:15222828",
+   "name": "Warg Training Ground",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "partition this massive cave"
+  },
+  {
+   "key": "mume:16256300",
+   "name": "Irregular, Malodorous Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "simple steps carved from the bedrock"
+  },
+  {
+   "key": "mume:4891185",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "ceiling is no more than a few feet"
+  },
+  {
+   "key": "mume:15637154",
+   "name": "Underground Crossway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "solid walls and a dry ceiling"
+  },
+  {
+   "key": "mume:7166775",
+   "name": "Irregular, Malodorous Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling is unsupported"
+  },
+  {
+   "key": "mume:7286485",
+   "name": "Wolf Cage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This is a spacious cave"
+  },
+  {
+   "key": "mume:2285456",
+   "name": "Bat Trainer's Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This small cave is used to train"
+  },
+  {
+   "key": "mume:510185",
+   "name": "Fissured Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Great fissures scar the ceiling"
+  },
+  {
+   "key": "mume:15742839",
+   "name": "Orkish Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Underground Crossway"
+  },
+  {
+   "key": "mume:10487866",
+   "name": "Crate-filled Storeroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "context",
+   "quote": "near:Underground Crossway"
+  },
+  {
+   "key": "mume:14393501",
+   "name": "Massive Wooden Gate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "another downwards inside the mountain"
+  },
+  {
+   "key": "mume:11028834",
+   "name": "Wolf Cage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -3,
+   "basis": "implied",
+   "quote": "A shadowed ledge has been made into a cage"
+  },
+  {
+   "key": "mume:725624",
+   "name": "Spacious Cage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "just below the ceiling"
+  },
+  {
+   "key": "mume:12317325",
+   "name": "Fissured Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "great fissures scar the ceiling between"
+  },
+  {
+   "key": "mume:15416543",
+   "name": "Fissured Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Several large cracks scar the ceiling"
+  },
+  {
+   "key": "mume:13982005",
+   "name": "Fissured Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The ceiling is quite low"
+  },
+  {
+   "key": "mume:3819258",
+   "name": "Dark Tunnel at a Gate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "bolted securely into the rock walls"
+  },
+  {
+   "key": "mume:5197029",
+   "name": "Guard Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Wooden planks cover the floor"
+  },
+  {
+   "key": "mume:15267594",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has been delved into the mountain"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9530509",
+   "exit": "up",
+   "to": "mume:7230941",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "map:mm"
+  },
+  {
+   "from": "mume:14034967",
+   "exit": "up",
+   "to": "mume:1752729",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "winding this way and that in a zig-zag"
+  },
+  {
+   "from": "mume:10652059",
+   "exit": "up",
+   "to": "mume:15614459",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The floor slopes steeply downward to the south"
+  },
+  {
+   "from": "mume:8973754",
+   "exit": "up",
+   "to": "mume:10652059",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "widens into a rugged, ascending slope"
+  },
+  {
+   "from": "mume:3581082",
+   "exit": "up",
+   "to": "mume:9594557",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:9519060",
+   "exit": "up",
+   "to": "mume:4891185",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "sharply climbs upward into a round hole"
+  },
+  {
+   "from": "mume:6126197",
+   "exit": "up",
+   "to": "mume:6883291",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads to a steep cave-like passageway"
+  },
+  {
+   "from": "mume:16256300",
+   "exit": "up",
+   "to": "mume:2285456",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "simple steps carved from the bedrock ascend"
+  },
+  {
+   "from": "mume:4498235",
+   "exit": "up",
+   "to": "mume:1287056",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "a steep set of stairs ascends"
+  },
+  {
+   "from": "mume:15637154",
+   "exit": "up",
+   "to": "mume:14393501",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the west, and above meet at this"
+  },
+  {
+   "from": "mume:3819258",
+   "exit": "up",
+   "to": "mume:15267594",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "falling steeply as it descends to the south"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "winding this way and that in a zig-zag",
+   "widens into a rugged, ascending slope",
+   "sharply climbs upward into a round hole",
+   "the west, and above meet at this"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10280893",
+   "exit": "up",
+   "to": "Brushwood Hills",
+   "what": "a round hole at the top of a slope, up into the hillside brush"
+  },
+  {
+   "room": "mume:15267594",
+   "exit": "up",
+   "to": "Trampled Cordon",
+   "what": "the mouth of a steep shored-up orc tunnel among the overgrown bluffs"
+  }
+ ],
+ "doubts": [
+  "The seven forest rooms (Forested Valley Floor to Brushwood Valley) are an open valley under the sky inside this cave place; check whether the drawing should give them their own outdoor ground rather than a cave's.",
+  "Tangled Woodlands, Dark Forest, Twisted Canopy, Overgrown Slope and Lumbering Oaks are DARK with no sun flag under a dense canopy; written outdoor, but a sun check in the game should confirm the sky reaches them.",
+  "Wolf Cage (mume:11028834) is a shadowed ledge with a barred south wall open to mountain breezes and no sun flag; written under_rock as an overhung pen, but it may be an open ledge under the sky.",
+  "Nether Route (mume:6126197) puts the steep passage to the Irregular, Malodorous Corridor in its south wall, while MMapper draws the corridor to the north; the corridor's own text also says the smooth corridor lies through an opening heading uphill, against the exit down.",
+  "The bearing of the way from Vast Cavern up to Large Cavern comes only from MMapper's sheet; the text does not say on which side it climbs.",
+  "The steps from the Irregular, Malodorous Corridor (mume:16256300) up to the Bat Trainer's Cave have no bearing in the text, and MMapper draws the cave two cells north rather than beside it; the bearing is left open.",
+  "How the hidden stalactite way up from the dead-end Nether Route (mume:3581082) into the Narrow Crawlspace climbs is not in the text; written as a short shaft (over, storey) by guess.",
+  "The heights of the orc hold against the valley are open: the stair from Nether Route is taken as deep (\"descends deep into the rock\"), so the crossway, gate and Dark Tunnel are placed two to four orders above the Nether Route, and the whole Nether Route level below the valley only by the two descents from Fungal Cavern.",
+  "Made is uncertain for the Warg Training Ground, Wolf Cage (mume:7286485), Bat Trainer's Cave and Spacious Cage (written natural caves fitted by orcs) and for the slab-floored Nether Route (mume:6126197) and slat-floored Underground Crossway (written built); a second look may make them hewn."
+ ]
+}

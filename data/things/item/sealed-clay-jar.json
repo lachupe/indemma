@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall unglazed terracotta storage jar, wide rounded belly tapering to a narrow foot and a narrow neck, mouth sealed with a dark clay stopper, burnt-red matte clay, slight scuffs, upright side view, plain light grey background",
+   "category": "container",
+   "colours": [
+    "burnt red",
+    "terracotta",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "twelve pounds"
+    },
+    "description": "This hefty jar stands about four feet in height, and has been sculpted from a resolute burnt-red clay. Its girth is fairly large, tapering in size to top and bottom.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "sealed clay jar",
+    "keywords": [
+     "jar"
+    ],
+    "names": [
+     "a sealed clay jar"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 534
+   },
+   "kit": "",
+   "look": "A large, four-foot storage jar of burnt-red clay with a wide belly that tapers to a narrow base and a narrow sealed mouth. The neck is stoppered with a clay or wax seal. It is plain and unglazed, with slight scuffs.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa5f08dbf573",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stands about four feet in height, and has been sculpted from a resolute burnt-red clay",
+   "shown": "not shown",
+   "size_m": [
+    1.2,
+    0.6,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text gives its four-foot height, burnt-red clay and a girth that tapers top and bottom. It is too big to carry and stays a placed object."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sealed-clay-jar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sealed clay jar"
+ }
+}

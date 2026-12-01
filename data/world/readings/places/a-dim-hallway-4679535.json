@@ -1,0 +1,62 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dim-hallway-4679535",
+ "space": "space:a-dim-hallway",
+ "bundle_hash": "a24657b397d2",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small dwelling dug under the lonely oak-crowned hill: a door in the hilltop leads down into a torchlit hallway carpeted over a floor of hardened rock, where a bubbling sounds from below. West a polished marble passage reaches a bright gallery of battle paintings round a fireplace, east lie the warrior Ganon's sleeping quarters, all on one floor.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:16279962",
+   "name": "A Dim Hallway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a floor of thick, hardened rock"
+  },
+  {
+   "key": "mume:1982542",
+   "name": "The Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Dim Hallway"
+  },
+  {
+   "key": "mume:15090526",
+   "name": "The Entertainment Gallery",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:A Dim Hallway"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "a floor of thick, hardened rock",
+   "To the west lies a passage of polished"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16279962",
+   "exit": "up",
+   "to": "A Small Lonely Hill",
+   "what": "a door up through the top of the hill to the oak"
+  }
+ ],
+ "doubts": [
+  "The three rooms are dug under the hilltop and walled and floored by hands, a cellar with no word of its own: I wrote under_rock and built, and the drawing should keep them inside the hill under A Small Lonely Hill.",
+  "The Sleeping Quarters has a large glass skylight that lets the sun in by day, yet it is NO_SUNDEATH and lies down from the hilltop; I kept it under rock by the flag, and a second look should decide whether its roof breaks the hill's surface.",
+  "The hallway hears a strange bubbling sound from below, but no exit goes down; nothing lower is missing from the exits, though the drawing may hint at water beneath.",
+  "How deep under the hilltop the hallway lies is not given; only the door up joins it to the hill."
+ ]
+}

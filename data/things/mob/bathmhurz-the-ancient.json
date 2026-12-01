@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "troll",
+   "basis": "guess",
+   "brief": "Full body, side view, plain background. A huge ancient troll, stooped, long-armed, with cracked grey stony skin flecked with pale green lichen, a heavy brow, small dull eyes and thick knuckled hands. Ragged dark hide loincloth. Low-poly, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "attack_punch"
+   ],
+   "colours": [
+    "stone grey",
+    "lichen green",
+    "dark hide brown",
+    "dull ochre"
+   ],
+   "culture": "trollish",
+   "doubts": [
+    "The text gives no detail, so the troll's kind (hill, stone or cave) is unknown."
+   ],
+   "fit": "new",
+   "height_m": 3.6,
+   "input": {
+    "key": "bathmhurz the ancient",
+    "names": [
+     "Bathmhurz the Ancient"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "troll",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "A huge, very old troll with grey, stone-like skin that is cracked and lichen-spotted, a heavy stooped back and long arms. It wears only a ragged hide loincloth and has dull, heavy features. It holds no weapon and moves slowly and heavily.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8349d91ec0f6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name and race say an ancient troll, and there is no text beyond that. The Hunter model matched by name shows a man and does not fit, so it gets the plain look of an old Tolkien troll."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bathmhurz-the-ancient",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bathmhurz the ancient"
+ }
+}

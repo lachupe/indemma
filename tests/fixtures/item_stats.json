@@ -1,0 +1,36 @@
+{
+ "about": "A small file in data/items/item_stats.json's format, for tests/item_stats_smoke.gd and the off-screen pictures of the item card. The values are made up for the tests; they are nobody's record of MUME.",
+ "sources": [
+  {"name": "Faine's files (fixture)", "items": 8},
+  {"name": "MUME wiki (fixture)", "items": 6}
+ ],
+ "items": {
+  "engraved broadsword": {"name": "Engraved broadsword", "type": "Slashing Weapons", "weight": 265, "ob": 15, "pb": 0,
+   "damage": 12.2, "delay_pct": 125, "rel_damage": 9.8, "flags": ["Magic", "Eff vs spell"], "aliases": ["Biter, Orc-cleaver"],
+   "source": "faine", "other": {"wiki": {"ob": 14}}},
+  "black runed dagger": {"name": "Black runed dagger", "type": "Piercing Weapons", "weight": 40, "ob": 5, "pb": -10,
+   "damage": 7.0, "delay_pct": 60, "flags": ["Evil magic"], "aliases": ["BRD"], "source": "wiki"},
+  "fine chain mail shirt": {"name": "Fine chain mail shirt", "slot": "Body", "weight": 705, "ob": -3, "db": -1,
+   "abs": 80, "max_abs": 11, "source": "faine"},
+  "ancient, jewelled helmet": {"name": "Ancient, jewelled helmet", "slot": "Head", "weight": 265, "abs": 92, "max_abs": 14,
+   "flags": ["Magic", "Bless", "Anti-evil"], "source": "wiki"},
+  "elven cloak": {"name": "Elven cloak", "slot": "About body", "weight": 30, "db": 5, "flags": ["Magic"], "source": "faine"},
+  "grey elven cloak": {"name": "Grey elven cloak", "slot": "About body", "weight": 35, "db": 8, "source": "wiki"},
+  "gold ring": {"name": "Gold ring", "slot": "Finger", "weight": 2, "aliases": ["Band"], "source": "wiki"},
+  "ruby ring": {"name": "Ruby ring", "slot": "Finger", "weight": 2, "flags": ["Magic"], "aliases": ["Band"], "source": "faine"},
+  "water skin": {"name": "Water skin", "weight": 15, "source": "wiki"},
+  "bastard sword": {"name": "Bastard sword", "type": "Slashing Weapons", "weight": 265, "ob": 15, "pb": 0, "damage": 12.2,
+   "delay_pct": 125, "source": "wiki",
+   "variants": [{"name": "Bastard sword", "type": "Two Handed Weapons", "weight": 265, "ob": 12, "pb": 5, "damage": 14.0}]},
+  "soft leather boots": {"name": "Soft leather boots", "slot": "Feet", "weight": 20, "db": 2, "source": "scribbles"},
+  "heavy warhammer": {"name": "Heavy warhammer", "type": "Two-Handed Weapons", "weight": 390, "ob": 15, "pb": -10,
+   "damage": 15, "delay_pct": 135, "rel_damage": 11.1, "flags": ["Eff vs plate mail"], "reidentified": 2022,
+   "basis": "max_enchanted", "source": "faine", "also_in": ["wiki"],
+   "other": {"wiki": {"weight": 395, "pb": -5, "damage": 14.5, "flags": ["Eff vs metal"]}}},
+  "yew longbow": {"name": "Yew longbow", "type": "Missile Weapons", "weight": 145, "ob": 30, "delay_pct": 75,
+   "missile_damage": "dmg*1.7 +2", "reidentified": 2022, "basis": "max_enchanted", "source": "faine"},
+  "tiger's eye": {"name": "Tiger's eye", "weight": 6, "type": "Treasure", "value": "~7g",
+   "notes": ["[major] for embedding - a small gem, twinkling in shades of gold, red, and brown.", "one", "two", "three",
+    "four", "five"], "reidentified": 2022, "source": "faine"}
+ }
+}

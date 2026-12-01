@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single giant plant thorn lying flat, a smooth slightly curved cone tapering from a wide rough torn base to a needle-sharp point, glossy oily dark brown surface, paler tan at the broken base, no handle, no metal, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "dark brown",
+    "reddish brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 5.0,
+    "description": "This is a thorn, but much larger than anything to be found on an ordinary plant. It is the size of a dagger, in fact, and as sharp. Brown, oily, and slick-surfaced, it must have been shed by a large stem indeed.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood piercing weapon",
+    "key": "brown thorn",
+    "keywords": [
+     "thorn",
+     "sharp",
+     "brown",
+     "pweapon"
+    ],
+    "names": [
+     "a brown thorn"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 44
+   },
+   "kit": "dagger",
+   "look": "A single huge plant thorn the length of a dagger, a smooth cone curving slightly from a broad, roughly torn base to a needle point. It has no hilt; the wide base serves as a grip. The surface is brown, oily and glossy-slick.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6696988fe133",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Brown, oily, and slick-surfaced, it must have been shed by a large stem indeed.",
+   "shown": "in hand",
+   "size_m": [
+    0.35,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is a dagger-sized natural thorn with no hilt, so the dagger kit is close in size but wrong in shape and it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-thorn",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown thorn"
+ }
+}

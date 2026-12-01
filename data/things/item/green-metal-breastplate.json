@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A heavy steel breastplate, front view, shaped to a man's chest, with a low central ridge and rolled edges at the neck and armholes. Thick plates with brown leather side straps and iron buckles. Dull muted green painted finish over steel, slightly aged. Plain grey background.",
+   "category": "armour",
+   "colours": [
+    "dull green",
+    "dark grey steel",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the green is paint, enamel or the colour of the metal itself."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "aged",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "This heavy, thick metal breastplate was obviously crafted by a master armourer. It will protect its owner from all but the mightiest blows.",
+    "identify": "metal plate mail armour",
+    "key": "green metal breastplate",
+    "keywords": [
+     "breastplate",
+     "plate",
+     "metal",
+     "green"
+    ],
+    "names": [
+     "a green metal breastplate"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Metal plate mail armour",
+    "weight": 704
+   },
+   "kit": "",
+   "look": "A heavy, thick breastplate of a front and back plate shaped to the torso, with a central ridge and rolled edges at the neck and arms. It is joined by leather straps and buckles at the sides and shoulders. The metal has a dull green finish, aged but flawless.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "38ab2cbb6bb5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This heavy, thick metal breastplate",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.4,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes heavy, thick plate by a master armourer, and its green colour comes from the name; it belongs to the same green set as the boots, gauntlets and greaves."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-metal-breastplate",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green metal breastplate"
+ }
+}

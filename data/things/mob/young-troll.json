@@ -1,0 +1,126 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "troll",
+   "basis": "implied",
+   "brief": "A young troll, full body, plain background. Massive hunched body, thick rough stony grey hide with lichen-green patches, heavy brow, small dull eyes, wide slack jaw, huge hands. Rough brown hide loincloth. Holds a crude knotted wooden club. Low-poly, muted colours.",
+   "build": "huge",
+   "carries": [
+    "crude wooden club"
+   ],
+   "clips": [
+    "attack_smash",
+    "attack_punch"
+   ],
+   "colours": [
+    "stony grey",
+    "lichen grey-green",
+    "dull brown hide",
+    "dark wood"
+   ],
+   "culture": "trollish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 3.0,
+   "input": {
+    "key": "young troll",
+    "names": [
+     "A young troll"
+    ],
+    "now": {
+     "archetype": "troll",
+     "how": "name",
+     "model": "meshy/Troll_Blue_Meshy.glb"
+    },
+    "race": "troll",
+    "room": [
+     "A powerful young troll stares at you."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Ettenmoors",
+     "the Troll Warrens"
+    ]
+   },
+   "look": "A troll not yet grown to full size, but still massive. It has thick grey stony hide, a heavy brow, small dull eyes and a great slack jaw. It wears only a rough hide loincloth and grips a crude club of wood. It should be scaled to the low end of troll height and coloured a stony grey-brown rather than blue.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d9311c10d59c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A powerful young troll stares at you.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The existing troll body fits a 'powerful young troll'. Tolkien's trolls are stony and dull, so it should be smaller and greyer than a blue-skinned model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-troll",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/young-troll-model",
+   "sha256": "2b4e326b75949505854bb04f02b2f366324463f863da88b98591629514414cd6",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young troll"
+ }
+}

@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.502"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e58848d262e6dcb314b998df7999ddb6"
+requested_at: "2026-11-07T17:38:26Z"
+---
+
+# MAPEDIT.502 — the hill here, to the north. They look real strange with this stone pieces, which look like they wer
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5370",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5370"
+  },
+  "created_at": "2026-11-07T17:38:26Z",
+  "description": "the hill here, to the north. They look real strange with this stone pieces, which look like they were molded. And worst thing is - the hills fit the map, they twist following the norther endge, but they stand about one or two rooms too far to the north. Why?",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "e58848d262e6dcb314b998df7999ddb6",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          272.0,
+          -74.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          272.0,
+          -74.0,
+          0.863408625125885
+        ]
+      },
+      "key": "mume:28081",
+      "map_id": "5370",
+      "mmapper_cell": [
+        272,
+        -74,
+        0
+      ],
+      "name": "Abandoned Farm"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
+
+Looked (main 6ff034652; picture t502-5370.png, fine grid): the hills north of Abandoned Farm 5370 are the land beyond the map's last rooms (no rooms in the two rows north; land 15-18 there against the farm's 3.9), i.e. the relief prior's border land, and the "molded" stones are flat-topped rock blocks standing proud on that hill's crest. Not the height stage's bump: the border land's place comes from the prior, the blocks from the rock dressing. Not fixed here (dressing / border land; same look as MAPEDIT.505's hill).
+
+## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
+
+Left open: block B7 (land heights; the prior relief's border land, cf. FIX.607), for the Caves session. The hills north of Abandoned Farm 5370 stand beyond the map's last rooms (no room in the two rows north), so no hand height statement can pull them south; the "molded" blocks are the rock dressing on that crest.

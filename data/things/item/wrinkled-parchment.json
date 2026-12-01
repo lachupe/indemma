@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single wrinkled sheet of yellowed parchment with one ragged torn edge, deep crisscross fold creases, covered in small neat lines of dark brown handwriting. Laid flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "yellowed cream",
+    "tan",
+    "dark brown ink"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The parchment is torn along one edge, as if ripped from a book. It is wrinkled, and worn, with deep creases showing where it has been folded and unfolded countless times. The writing itself is a stark contrast to the page's deteriorated state. It is meticulous with small, distinct letters. It seems to be a recipe for crafting a potion.",
+    "flags": [
+     "Herblore - Heightened-Senses"
+    ],
+    "key": "wrinkled parchment",
+    "keywords": [
+     "parchment",
+     "wrinkled"
+    ],
+    "names": [
+     "a wrinkled parchment"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A single sheet of parchment, torn ragged along one edge where it was ripped from a book. It is wrinkled, with deep fold creases in a grid. It is covered in small, neat dark lines of script.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4ecc37f374f2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The parchment is torn along one edge, as if ripped from a book.",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.18,
+    0.001
+   ],
+   "v": "iw-1",
+   "why": "The text gives a page torn along one edge from a book, wrinkled and deeply creased, with meticulous small writing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wrinkled-parchment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wrinkled parchment"
+ }
+}

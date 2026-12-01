@@ -1,0 +1,254 @@
+{
+ "_comment": "The models batch of 2026-11-19 (docs/image-batches/2026-11-19-models-1.md and -models-2.md): ten pieces. The dwarven furniture is the `dwarven` appearance of the bed, chair, chest, bench and table kinds, standing in place of the human models at a dwarf's size: `of` swaps the kind's own piece and the appearance's `height`/`width`/`tallest` (0.735 of a Man's, rules.json) size it; an `of` never repeats them (FIX.589: the human sizes written there stood the dwarven bench 1.99 long, the table 0.75 high). The castle and the rockspire are stood by hand by the coordinator (MAPEDIT.816, MAPEDIT.999), the Numenorean stair, slab and arch wait for their kinds (FEAT.178). The rockspire is class compound as its model-requests row says (12k goal / 15k cap): 15,572 triangles. Nothing decimated; textures 2048, Meshy's normals kept; `height` is the final height in metres (a uniform scale) where the model is stood by hand or kept, the furniture is sized by its kind's appearance.",
+ "kit": "models-1119",
+ "culture": "general",
+ "dest": "assets/props/meshy-models-1119",
+ "piece_prefix": "m1119_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-models-2026-11-19",
+  "name": "Meshy AI: models batch of 2026-11-19, ten pieces",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through the Meshy MCP, image-to-3D (meshy-t2.5, smart topology) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-19",
+  "notes": [
+   "165 credits (2026-11-19): 11 jobs at 15 (models1 batch 8 x 15 + models2 3 x 15), meshy-t2.5 smart topology; jobs keep/meshy/models1-* and models2-*.",
+   "Rejected, not installed: models2-002-gamma-house-way-station (the way-station), by the user's review; its credits are part of the 165.",
+   "Installed: models2-001 (castle), models2-003 (table), models1-001, 004, 005, 006, 007, 009, 010, 011. Not installed: models1-008 and models2-002 (both the Gamma way-station)."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "hand": "MAPEDIT.816 (coordinator): the castle's outside look over space:the-entrance-hall-3 (5 x 5 cells, centre 233,-174, way in east from At the Old Well 99279); NOT placed in layout_hand.json by the installer",
+     "rooms": [
+      11446
+     ]
+    }
+   ],
+   "name": "Minhiriath_Castle_Whole",
+   "piece": "minhiriath_castle_whole",
+   "what": "the castle by the Greyflood on the Road to Tharbad as one outside model, about 60 m a side: dressed grey curtain wall with a wall-walk, outer gatehouse with two squat towers, a tall round corner tower, the keep (MAPEDIT.816)",
+   "class": "compound",
+   "source_file": {"path": "models2-001-minhiriath-castle-whole/model.glb", "name": "model.glb", "md5": "d91708a859a45d51f6518b2829c63280", "time": "2026-11-19T16:36:36Z", "bytes": 3318952},
+   "metallic": 0,
+   "height": 26.8,
+   "tris": 13622
+  },
+  "2": {
+   "target": [
+    {
+     "kind": "bed",
+     "appearance": "dwarven"
+    }
+   ],
+   "name": "Dwarven_Bed",
+   "piece": "dwarven_bed",
+   "what": "a dwarven box bed 2 m long: dark oak frame with iron corner brackets, tall grey stone headboard with straight-lined knotwork, wool mattress, blanket and bolster",
+   "class": "prop",
+   "source_file": {"path": "models1-004-dwarven-bed/model.glb", "name": "model.glb", "md5": "79de48150788fefe09d6df2795b8e532", "time": "2026-11-19T16:36:36Z", "bytes": 2724996},
+   "metallic": 0,
+   "tris": 3801
+  },
+  "3": {
+   "target": [
+    {
+     "kind": "chair",
+     "appearance": "dwarven"
+    }
+   ],
+   "name": "Dwarven_Chair",
+   "piece": "dwarven_chair",
+   "what": "a short broad dwarven chair, seat 0.4 m, high straight square back with a straight-lined pattern, iron-bound joints",
+   "class": "prop",
+   "source_file": {"path": "models1-005-dwarven-chair/model.glb", "name": "model.glb", "md5": "1052664c002e7264ac3c748b5c0b6da7", "time": "2026-11-19T16:36:36Z", "bytes": 2442632},
+   "metallic": 0,
+   "tris": 3967
+  },
+  "4": {
+   "target": [
+    {
+     "kind": "chest",
+     "appearance": "dwarven"
+    }
+   ],
+   "name": "Dwarven_Chest",
+   "piece": "dwarven_chest",
+   "what": "a heavy closed dwarven chest 1.1 x 0.6 x 0.6 m, dark oak banded with iron straps, corner caps and a square lock plate",
+   "class": "prop",
+   "source_file": {"path": "models1-006-dwarven-chest/model.glb", "name": "model.glb", "md5": "2ed627d8201b73f32db828423a57cfaf", "time": "2026-11-19T16:36:36Z", "bytes": 2515024},
+   "metallic": 0,
+   "tris": 4042
+  },
+  "5": {
+   "target": [
+    {
+     "kind": "bench",
+     "appearance": "dwarven"
+    }
+   ],
+   "name": "Dwarven_Bench",
+   "piece": "dwarven_bench",
+   "what": "a long low dwarven bench 2 m x 0.4 m x 0.45 m: oak plank seat on two blocky granite legs with a knotwork band, no back",
+   "class": "prop",
+   "source_file": {"path": "models1-007-dwarven-bench/model.glb", "name": "model.glb", "md5": "410bdf3eb549ea4cb3c59a8e4922c349", "time": "2026-11-19T16:36:36Z", "bytes": 3054928},
+   "metallic": 0,
+   "tris": 3667
+  },
+  "6": {
+   "target": [
+    {
+     "kind": "table",
+     "appearance": "dwarven"
+    }
+   ],
+   "name": "Dwarven_Table",
+   "piece": "dwarven_table",
+   "what": "a long heavy dwarven dining table 2.4 m long: thick dark oak plank top with iron straps on two massive granite trestle legs with a knotwork band",
+   "class": "prop",
+   "source_file": {"path": "models2-003-dwarven-table/model.glb", "name": "model.glb", "md5": "7150355af5284c7e4676c4af28e0e923", "time": "2026-11-19T16:36:36Z", "bytes": 2830328},
+   "metallic": 0,
+   "tris": 3537
+  },
+  "7": {
+   "target": [
+    {
+     "none": "Numenorean set, waiting for its kinds (FEAT.178)"
+    }
+   ],
+   "name": "Numenorean_Stair_Flight",
+   "piece": "numenorean_stair_flight",
+   "what": "a straight flight of broad Numenorean ashlar steps, 3 m wide, 4 m run",
+   "class": "module",
+   "source_file": {"path": "models1-009-numenorean-stair-flight/model.glb", "name": "model.glb", "md5": "acb89b9eae586c19df25aee3ac9773c6", "time": "2026-11-19T16:36:36Z", "bytes": 2435292},
+   "metallic": 0,
+   "height": 1.33,
+   "tris": 4032
+  },
+  "8": {
+   "target": [
+    {
+     "none": "Numenorean set, waiting for its kinds (FEAT.178)"
+    }
+   ],
+   "name": "Numenorean_Paving_Slab",
+   "piece": "numenorean_paving_slab",
+   "what": "a 3 m square flagged paving patch of nine pale grey Numenorean ashlar slabs, tiles to any count",
+   "class": "prop",
+   "source_file": {"path": "models1-010-numenorean-paving-slab/model.glb", "name": "model.glb", "md5": "b89a8397c8a328345a559c62a789abdf", "time": "2026-11-19T16:36:36Z", "bytes": 2617480},
+   "metallic": 0,
+   "height": 0.27,
+   "tris": 4194
+  },
+  "9": {
+   "target": [
+    {
+     "none": "Numenorean set, waiting for its kinds (FEAT.178)"
+    }
+   ],
+   "name": "Numenorean_Arch_Open",
+   "piece": "numenorean_arch_open",
+   "what": "a free-standing Numenorean arch for an open side or passage, 5 m wide, 5.5 m tall, 1.2 m thick, opening 2.2 m wide, no wall at the sides",
+   "class": "module",
+   "source_file": {"path": "models1-011-numenorean-arch-open/model.glb", "name": "model.glb", "md5": "fb9c77d250d4fb3b7761543528e82181", "time": "2026-11-19T16:36:36Z", "bytes": 3291720},
+   "metallic": 0,
+   "height": 5.5,
+   "tris": 4208
+  },
+  "10": {
+   "target": [
+    {
+     "hand": "MAPEDIT.999 (coordinator): the Rough Cavern's outside look (space:rough-cavern), gate at the east end of the Stone Bridge 115363, platform 115618 on top; NOT placed in layout_hand.json by the installer",
+     "rooms": [
+      115363,
+      115618
+     ]
+    }
+   ],
+   "name": "Dol_Guldur_Rockspire",
+   "piece": "dol_guldur_rockspire",
+   "what": "a lone black rock needle about 30 m high and 9 m across at its foot, with a small rough-hewn gate (2.5 x 3.5 m) in a ledge at the foot of the front face (MAPEDIT.999)",
+   "class": "compound",
+   "source_file": {"path": "models1-001-dol-guldur-rockspire/model.glb", "name": "model.glb", "md5": "e73df69d7da21cdfdc7cd06718955b5d", "time": "2026-11-19T16:36:36Z", "bytes": 3075084},
+   "metallic": 0,
+   "height": 30,
+   "tris": 15572
+  }
+ },
+ "assign": {
+  "bed": {
+   "mode": "appearance",
+   "appearance": "dwarven",
+   "of": {
+    "made_bed_box": {
+     "item": 2,
+     "any": [
+      "m1119_dwarven_bed"
+     ]
+    }
+   },
+   "why": "the dwarven bed, in place of the human bed at 0.735"
+  },
+  "chair": {
+   "mode": "appearance",
+   "appearance": "dwarven",
+   "of": {
+    "img_chair_plain_oak": {
+     "item": 3,
+     "any": [
+      "m1119_dwarven_chair"
+     ]
+    }
+   },
+   "why": "the dwarven chair, in place of the human chair at 0.735"
+  },
+  "chest": {
+   "mode": "appearance",
+   "appearance": "dwarven",
+   "of": {
+    "chest": {
+     "item": 4,
+     "any": [
+      "m1119_dwarven_chest"
+     ],
+     "widest": 1.1
+    }
+   },
+   "why": "the dwarven chest, in place of the human chest at 0.735"
+  },
+  "bench": {
+   "mode": "appearance",
+   "appearance": "dwarven",
+   "of": {
+    "made_bench_plank": {
+     "item": 5,
+     "any": [
+      "m1119_dwarven_bench"
+     ]
+    }
+   },
+   "why": "the dwarven bench, in place of the human bench at 0.735"
+  },
+  "table": {
+   "mode": "appearance",
+   "appearance": "dwarven",
+   "of": {
+    "made_table_trestle": {
+     "item": 6,
+     "any": [
+      "m1119_dwarven_table"
+     ],
+     "widest": 2.4
+    }
+   },
+   "why": "the dwarven table, in place of the human table at 0.735"
+  }
+ }
+}

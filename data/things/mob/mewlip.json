@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A hunched gaunt humanoid creature, full body, damp grey-green skin over bony limbs, very long thin fingers, lank wet dark hair, hollow dark eye sockets, tattered grey sackcloth rags, holding a small dull bronze bell, stooped creeping pose, low-poly, muted colours, plain background.",
+   "build": "slight",
+   "carries": [
+    "small dull bronze bell"
+   ],
+   "clips": [
+    "attack_claw",
+    "wail",
+    "creep"
+   ],
+   "colours": [
+    "damp grey-green",
+    "bog brown",
+    "rotten sackcloth grey",
+    "dull bronze bell"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Tolkien never describes a mewlip's body, so the shape is an invention."
+   ],
+   "fit": "new",
+   "height_m": 1.4,
+   "input": {
+    "key": "mewlip",
+    "names": [
+     "A mewlip"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "standout7/undead/Zombie.glb"
+    },
+    "room": [
+     "A mewlip is here, faintly wailing at you."
+    ],
+    "zones": [
+     "the Central Anduin Vale",
+     "the Midgewaters",
+     "the Old East Road"
+    ]
+   },
+   "look": "A hunched, gaunt cellar-thing with damp grey-green skin drawn tight over its bones, a long-fingered stooping body, a lank wet scrap of dark hair and hollow dark eyes. It wears rotten ragged sackcloth and carries a small bell. It creeps and leans forward, wailing faintly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/central-anduin-vale.md",
+       "git_blob": "152e485db17a416d4342787e761fac0f0cb43d77",
+       "sha": "d79d646abc32"
+      },
+      "painting": {
+       "file": "areas/central-anduin-vale.jpg",
+       "words_sha": "f2d5f6d08e8b"
+      },
+      "zone": "the Central Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3e861112ea3f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0036",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mewlip is here, faintly wailing at you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The game gives only the faint wailing. Tolkien's poem has mewlips as dank cellar-dwellers by a marsh who ring a bell, so the brief takes that over the stock Zombie, which reads too much as a plain corpse."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mewlip",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mewlip"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large white animal fur pelt hung as a heavy mantle, laid flat, top view, plain background. Long thick white guard hairs over a dense soft undercoat, irregular natural pelt outline with ragged edges, pale tan leather visible at the cut edges. Off-white and cream fur, faintly yellowed with age, some flattened patches. No head or claws attached, no clasp.",
+   "category": "cloak",
+   "colours": [
+    "off-white",
+    "cream",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text says the skin could carpet most of a room, which is far larger than a wearable mantle, so the worn size is scaled down."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "one stone and eight pounds"
+    },
+    "description": "Lush, long white strands are held aloft by the generous padding of its downy undercoat of fuzzy white fur. The size of the skin seems large enough to carpet the major portion of an average sized room.",
+    "identify": "clothing",
+    "key": "soft, thick, white fur",
+    "keywords": [
+     "fur",
+     "thick",
+     "white"
+    ],
+    "names": [
+     "a soft, thick, white fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 968
+   },
+   "kit": "",
+   "look": "A whole, very large pelt of long white fur worn draped about the shoulders and body as a heavy mantle, its edges left in the natural ragged outline of the skin. The long guard hairs stand up over a dense, downy undercoat, so the pelt looks thick and soft. The hide is well kept but old, the fur faintly yellowed and flattened in places.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e4aa46622414",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Lush, long white strands",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    1.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes only a huge, lush white fur worn about the body, so it is a fur mantle. No weapon kit applies. The 'well-seasoned' age and the hard-to-mend note justify light ageing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:soft-thick-white-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "soft, thick, white fur"
+ }
+}

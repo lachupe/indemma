@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "dilapitated-outhouse-4845376",
+ "space": "space:dilapitated-outhouse",
+ "bundle_hash": "e19ff9b645d1",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A broken-down, reeking outhouse standing alone in a marshy field, entered by a creaky door on its east side. A stinking pit opens down from the middle of its floor into a crudely dug earthen hole, half a yard deep in filth, where a troll lurks; the way back up is a slimy climb.",
+ "kind": "outhouse",
+ "rooms": [
+  {
+   "key": "mume:7071113",
+   "name": "Dilapitated Outhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the only shelter from the sun"
+  },
+  {
+   "key": "mume:16595870",
+   "name": "Stinking Pit",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "crudely dug earthen walls"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16595870",
+   "exit": "up",
+   "to": "mume:7071113",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A stinking pit opens down from"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A stinking pit opens down from",
+   "the only way back up seems"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7071113",
+   "exit": "east",
+   "to": "Marshy Field",
+   "what": "a well-worn, creaky latchable door"
+  }
+ ],
+ "doubts": [
+  "The Stinking Pit is a dug hole under the outhouse floor (a cellar-like pit), written under_rock and hewn; the drawing should keep it directly under the outhouse, while MMapper's sheet draws it one cell to the south.",
+  "The pit's depth is not given: half a yard of filth and a slimy climb back up suggest about a storey, but it may be shallower.",
+  "The text never says what the outhouse is built of (timber is likely for an outhouse, but unstated)."
+ ]
+}

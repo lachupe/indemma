@@ -1,0 +1,180 @@
+{
+ "prompt": "pr-1",
+ "place": "crevice-in-the-rock-14502542",
+ "space": "space:crevice-in-the-rock",
+ "bundle_hash": "f2353e9645e7",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A table-top rock mound by the Sirannon: from the riverbank one steps north into a sunlit crevice under an overhang, with an easy climb up to the flat rock top and a hidden rock door down into dark natural tunnels. The tunnels lead west to a crudely widened junction, from which a door leads up into a fort hidden inside the rock: a circular cavern, barracks of renegade uruks above it and a small crown chamber with slits, whose hole opens south onto a narrow ledge from which one climbs or falls back down into the crevice.",
+ "kind": "cave fort",
+ "rooms": [
+  {
+   "key": "mume:15679114",
+   "name": "Crevice in the Rock",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "enclosed by a small overhang"
+  },
+  {
+   "key": "mume:10871269",
+   "name": "The Rock Top",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "atop a flat plateau of"
+  },
+  {
+   "key": "mume:14440186",
+   "name": "Deformed Rock Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Natural rock forms a dark tunnel"
+  },
+  {
+   "key": "mume:12479244",
+   "name": "Deformed Tunnel Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this roughly-hewn tunnel suggest"
+  },
+  {
+   "key": "mume:10966605",
+   "name": "Concealed Fort in the Rock",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "formed by massive walls of natural"
+  },
+  {
+   "key": "mume:9610978",
+   "name": "Barracks",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "carved from the same stone"
+  },
+  {
+   "key": "mume:15894452",
+   "name": "Crown of a Fort",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 2,
+   "basis": "implied",
+   "quote": "hidden beneath an overhang on the outside"
+  },
+  {
+   "key": "mume:8233558",
+   "name": "Small Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "clings to a near-vertical rock face"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15679114",
+   "exit": "up",
+   "to": "mume:10871269",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the easy climb up from the niche"
+  },
+  {
+   "from": "mume:14440186",
+   "exit": "up",
+   "to": "mume:15679114",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "flag:DOOR"
+  },
+  {
+   "from": "mume:12479244",
+   "exit": "up",
+   "to": "mume:10966605",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "near:Concealed Fort in the Rock"
+  },
+  {
+   "from": "mume:10966605",
+   "exit": "up",
+   "to": "mume:9610978",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "lead up to an opening in the ceiling"
+  },
+  {
+   "from": "mume:9610978",
+   "exit": "up",
+   "to": "mume:15894452",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "allow passage up or down"
+  },
+  {
+   "from": "mume:8233558",
+   "exit": "down",
+   "to": "mume:15679114",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "A rocky crevice is visible beneath the ledge."
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "the easy climb up from the niche",
+   "lead up to an opening in the ceiling",
+   "allow passage up or down",
+   "A rocky crevice is visible beneath the ledge."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15679114",
+   "exit": "south",
+   "to": "A Rocky Riverbank",
+   "what": "the open mouth of a crack in the rock mound, onto a grassy riverbank"
+  }
+ ],
+ "doubts": [
+  "Crevice in the Rock is mapped TUNNEL but is SUNDEATH and its text is a three-foot niche under a small overhang: drawn as a ravine open above; check that the overhang should not roof it.",
+  "The three fort rooms are mapped INDOORS but their walls are natural rock inside the mound: drawn under_rock; check whether the drawing should still show them as rooms of a fort.",
+  "Concealed Fort in the Rock has walls of natural rock but stairs carved from it, and the Barracks a smoothed floor: natural versus hewn is a judgement a second look should confirm.",
+  "Only MMapper's sheet puts The Rock Top west of the crevice; the text gives no side for the easy climb.",
+  "The ledge lies above the crevice, two storeys above the fort's floor, while The Rock Top is one storey above the crevice yet 'not very high': the height of the fall from the ledge and how the fort's crown sits against the rock top are left open.",
+  "Crown of a Fort sees a crevice to the east while the ledge south of it lies right over the crevice, and MMapper's sheet draws the fort five cells east of the crevice: where the fort sits inside the mound against the crevice needs a hand anchor.",
+  "Small Ledge has no sun or light flag; it is taken as open sky from its text alone.",
+  "The found layer calls this place a tower; it is a hidden fort in a rock mound reached through tunnels, not a built tower."
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "horse",
+   "basis": "implied",
+   "brief": "A young colt, side view, full body, long slender legs, short body, short brush mane and short tail, bay brown coat with dark legs, playful stance, low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "gallop",
+    "buck",
+    "graze"
+   ],
+   "colours": [
+    "bay brown",
+    "dark brown legs",
+    "black mane",
+    "dun muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The coat colour is not given."
+   ],
+   "fit": "variant",
+   "height_m": 1.2,
+   "input": {
+    "key": "young colt",
+    "names": [
+     "A young colt"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A young colt is frolicking playfully."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "Rohan",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "Use the pack Horse body, scaled down to a young colt with long legs, a short brush mane and a short tail. Retexture it from white to a plain bay brown with dark legs. It is lively and frolics and kicks up its heels.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5731163bee06",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0011",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young colt is frolicking playfully.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The horse body fits, but it must be smaller and foal-like to show a frolicking colt. The white coat is replaced with an ordinary wild colour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-colt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young colt"
+ }
+}

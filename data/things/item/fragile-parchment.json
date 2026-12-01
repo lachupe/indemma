@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single sheet of old yellowed parchment laid flat, fold creases across it, ragged crumbling torn edges with small holes, covered all over in dense scribbled handwritten letters in faded dark brown ink, top view, plain background",
+   "category": "other",
+   "colours": [
+    "yellowed cream",
+    "faded brown",
+    "dark ink grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "When you carefully unfold the fragile, almost crumbling page, your eyes are treated with a storm of dancing ancient runes, scribbled all over. The letters continuously morph between different languages, and a slight blue glow can be noticed along the edges of the parchment.",
+    "flags": [
+     "Magic",
+     "Turns back damage from both lightnings"
+    ],
+    "identify": "object",
+    "key": "fragile parchment",
+    "keywords": [
+     "parchment",
+     "fragile"
+    ],
+    "names": [
+     "a fragile parchment"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single old page of parchment, unfolded, with crease lines and crumbling, ragged edges. It is covered all over in close scribbled script in faded dark ink. The blue glow and the shifting letters are left to the client's effects.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "54272bba80a0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the fragile, almost crumbling page, your eyes are treated with a storm of dancing ancient runes, scribbled all over",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.32,
+    0.002
+   ],
+   "v": "iw-1",
+   "why": "The text describes an 'almost crumbling page' with 'ancient runes, scribbled all over'. The glow and the changing letters are magic effects the client adds itself, so only an old inked page is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fragile-parchment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fragile parchment"
+ }
+}

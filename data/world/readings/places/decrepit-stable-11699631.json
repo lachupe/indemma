@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "decrepit-stable-11699631",
+ "space": "space:decrepit-stable",
+ "bundle_hash": "815cc0e3b948",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small stone stable beside the Ancient Broken Road at the foot of an escarpment, decaying and held by bandit bodyguards with a horse; a door west leads into a derelict shed whose own door opens west onto a rotten garden. Both rooms are roofed, on one level.",
+ "kind": "stable",
+ "rooms": [
+  {
+   "key": "mume:9368822",
+   "name": "Decrepit Stable",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "including the roof\nabove"
+  },
+  {
+   "key": "mume:2198235",
+   "name": "Derelict Shed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "with the roof caved in slightly"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "flag:NO_SUNDEATH",
+   "terrain:INDOORS"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9368822",
+   "exit": "east",
+   "to": "Ancient Broken Road",
+   "what": "the stable door onto the roadway"
+  },
+  {
+   "room": "mume:2198235",
+   "exit": "west",
+   "to": "Rotten Garden",
+   "what": "the shed's door into the garden"
+  }
+ ],
+ "doubts": [
+  "The stable's description puts its stable door and the eastern wall against the road, but the text's track running 'along the western wall to the eastern wall' and vanishing beneath the planks may hint at something hidden under the floor; a second look in game should check for a hidden exit down.",
+  "The shed's roof has caved in in places and rain and snow have come in, yet it is NO_SUNDEATH: draw it roofed with holes, not open."
+ ]
+}

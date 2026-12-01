@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A spear with a very broad flat head of dark heavy iron, two small short prongs jutting sideways from the base of the head, an iron socket on a long plain straight wooden shaft in brown wood, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "dark grey iron",
+    "brown wood"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The game lists it as wielded one-handed although the shaft is over six feet long."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.6,
+    "description": "This spear has a very broad head made of a dark heavy metal. To complement the head there are two small prongs on either side of the head. The shaft of this weapon is over six feet in length.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "broad spear",
+    "keywords": [
+     "spear",
+     "broad",
+     "stweapon"
+    ],
+    "names": [
+     "a broad spear"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 182
+   },
+   "kit": "spear",
+   "look": "A spear with a very broad, leaf-wide head of dark, heavy metal. Two small prongs jut out at the base of the head, one on each side, like lugs. The head sits on a plain wooden shaft a little over two metres long, bound at the socket.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7571c205cfb8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two small prongs on either side of the head",
+   "shown": "in hand",
+   "size_m": [
+    2.2,
+    0.18,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The broad head and its two side prongs set it apart from the common spear kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broad-spear",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broad spear"
+ }
+}

@@ -1,0 +1,39 @@
+---
+id: "FIX.724"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.724 — An instance's way-out ground plate is laid on every storey (instance_surround way_out ignores the entrance's storey)
+## Goal and scope
+
+Found by the MAPEDIT.1287 rework (2026-11-30): a loose flat pale-green plate stands west of the Obsidian Room 13414 (Hall of
+Celebration) over the void. It is the instance's way-out ground (`instance_surround.gd` `way_out()`), drawn outside the
+entrance A Crude Stone Shelter 13419, south toward the front 13420. `way_out()` never checks the entrance's storey, so
+the plate is also laid on storey -1 at storey 0's height, where nothing stands under it. Owned path:
+src/runtime/rooms/instance_surround.gd (way_out) and its test.
+
+## Acceptance
+
+- The way-out ground is laid only on the entrance room's own storey.
+- A test: an instance whose entrance is on storey 0 with rooms on storey -1 gets no way-out plate on storey -1.
+- MAPEDIT.1287's after picture (orbit over 13414) shows no loose plate.
+
+## Validation
+
+Unit/smoke test for way_out; quick_gate; an off-screen orbit of 13414 after the landing bake.
+
+## Decisions and evidence
+
+Picture: <storage>/tmp/shots-s1129q/cmp/me-13414.png (after, right half). Blocks MAPEDIT.1287.
+
+## Handoff / resume
+
+Updated: 2026-11-30 CET
+Implemented: nothing yet
+Next action: limit way_out() to the entrance's storey, with a test
+Blockers / unverified: none

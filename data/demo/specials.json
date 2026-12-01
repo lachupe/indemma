@@ -1,0 +1,21 @@
+{
+	"_comment": [
+		"Demo only (TODO A.18, the user, 2026-10-09: \"make demo.sh always load all models used in the game, plus an additional list of \\\"specials\\\", like the one with the fixed hand\"): bodies the game does not draw, listed in the studio's \"Specials\" group beside \"Every body in the game\" (DemoStudio.specials(), game_bodies()). Each: title, model, height in metres, archetype (optional: whose clips and dress it takes), note."
+	],
+	"specials": [
+		{
+			"title": "Trial: man warrior, open hands (as made)",
+			"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+			"height": 1.8,
+			"archetype": "man",
+			"note": "The man warrior player body as Meshy made it, to compare with the fists below; wield a weapon."
+		},
+		{
+			"title": "Trial: man warrior, closed fists (close_fists.py)",
+			"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb",
+			"height": 1.8,
+			"archetype": "man",
+			"note": "The same body with its fingers bent into fists and knuckle marker bones for the grip (tools/blender/close_fists.py, TODO A.18 open hands)."
+		}
+	]
+}

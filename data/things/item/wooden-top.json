@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wooden spinning top: oval body, thin at the top, bulging in the middle, tapering quickly to a small metal point, painted dull green with an ochre yellow stripe spiralling around it. Upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dull green",
+    "ochre yellow",
+    "dark iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This top is oval in shape, starting thin before bulging out, then rapidly diminishing to a metal point. It is painted green, with a yellow stripe running up and around it.",
+    "key": "wooden top",
+    "keywords": [
+     "top",
+     "toy",
+     "wooden"
+    ],
+    "names": [
+     "a wooden top"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "An oval spinning top that starts thin at the crown, bulges out in the middle and tapers quickly to a small metal point. It is painted green, with a yellow stripe spiralling up and around the body. The paint is slightly rubbed.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "baccba38816d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is painted green, with a yellow stripe running up and around it.",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.06,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives the oval profile, the metal point, and green paint with a yellow stripe running up and around it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-top",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden top"
+ }
+}

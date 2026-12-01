@@ -1,0 +1,126 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fox",
+   "basis": "stated",
+   "brief": "A red-brown fox, side view, full body, plain background. Pointed muzzle, tall ears, cream throat, dark legs, long bushy tail with a white tip. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "run"
+   ],
+   "colours": [
+    "reddish brown",
+    "cream white",
+    "dark brown legs"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.4,
+   "input": {
+    "key": "brown fox",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This reddish-brown fox is about thirty inches long from head to body, with a fifteen-inch long white-tipped tail. The\nanimal has a reputation for cunning and intelligence, as it has well developed senses of sight, smell and hearing. It\nis an omnivorous creature, feeding on birds, squirrels, insects, hares and vegetation; voles appear to be its preferred\nnourishment.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "A brown fox",
+     "a brown fox"
+    ],
+    "now": {
+     "archetype": "fox",
+     "how": "name",
+     "model": "quaternius/animals/Fox.gltf"
+    },
+    "race": "fox",
+    "room": [
+     "A brown fox is here, looking for some rabbits to chew up."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Road to Tharbad",
+     "the Shire"
+    ]
+   },
+   "look": "A small reddish-brown fox, about thirty inches long, with a long bushy tail tipped with white. It has a pointed muzzle and large ears. It is alert and light on its feet.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "819ae9b47405",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This reddish-brown fox is about thirty inches long",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack fox already matches the reddish-brown fox with a white-tipped tail described in the text."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-fox",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1312164,
+   "file": "Vulpes_Brown_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Vulpes_Brown_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/brown-fox",
+   "md5": "cf8ca50f60a971e46085bbfc86c1280f",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on "
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/brown-fox-model",
+   "sha256": "5de940d3f8d5428dfbc2c0a41fddbf43355ce079077a43c822eda0e45214d241",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown fox"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "prompt": "pr-1",
+ "place": "root-cellar-11532294",
+ "space": "space:root-cellar",
+ "bundle_hash": "ab6321ea7b63",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small root cellar under a fire-ravaged farmhouse, reached through a gaping hole in the floor where a hatch has rotted away. The soot-coated cellar, lined with wooden shelves, gives west onto a narrow cobwebbed niche with a weapons rack, and behind a hidden shelf-door to the south lies a carefully stone-lined storage room of chests and crates.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:12182651",
+   "name": "Root Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cellar is small and cramped."
+  },
+  {
+   "key": "mume:5727919",
+   "name": "Hidden Storage Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has a floor and walls of stone"
+  },
+  {
+   "key": "mume:1353237",
+   "name": "Narrow Niche",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a slightly larger cellar with"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "leads up through a hatch in the ceiling",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12182651",
+   "exit": "up",
+   "to": "Ruined Farmhouse",
+   "what": "stairs up through a gaping hole where the hatch rotted away"
+  }
+ ],
+ "doubts": [
+  "All three rooms are a cellar under the Ruined Farmhouse: the drawing should keep them under the burnt house, not as a building standing on its own.",
+  "The Root Cellar's and the Narrow Niche's walls are never said to be stone or earth (only shelves and a rack are named); built is a judgement from the stone-lined storage room beside them and could be hewn earth.",
+  "The way into the Hidden Storage Room is a hidden door named shelf in the Root Cellar, which its own text calls a narrow opening in the northern wall; the drawing should show it as a shelf from the cellar side."
+ ]
+}

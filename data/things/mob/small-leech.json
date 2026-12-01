@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "stated",
+   "brief": "A small leech, side view, pale grey-white nearly translucent round segmented body, small sucker with tiny dark eyes at the narrow end, larger round sucker at the broad end, slightly curled, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "pallid grey-white",
+    "translucent pale brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.005,
+   "input": {
+    "key": "small leech",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It is a pallid, almost diaphanous creature, about an inch long. At one end is a small sucker and tiny, undeveloped\neyes. The body is a round structure of 34 segments, leading to a large sucker at the other end.",
+     "kind": "snake",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A small leech",
+     "a small leech"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "animal",
+    "room": [
+     "A small leech is here, floating in the water."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Misty Mountains",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A tiny pallid leech about an inch long, almost see-through, with a round segmented body. It has a small sucker with tiny eyes at one end and a larger sucker at the other, and floats in the water.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f050acb5812a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0033",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a pallid, almost diaphanous creature, about an inch long",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a pallid, nearly transparent, segmented body with a sucker at each end. The current crawler is only a silhouette placeholder."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-leech",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small leech"
+ }
+}

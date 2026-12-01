@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of hardened leather leg armour trousers laid flat, front view, plain background. Stiff dark brown leather thigh plates and shin plates joined by rounded hardened knee caps, with softer brown leather between them, laced and stitched seams. Plain, weathered.",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "mid brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit stable-lad (hobbit)"
+    ],
+    "description": "The thigh and shin guards of these trousers-come-greaves have been joined together with strong hardened knee guards. It seems they will provide the wearer with decent protection, as well as perhaps shielding from the elements.",
+    "key": "sturdy pair of rigid leather trousers",
+    "keywords": [
+     "trousers",
+     "pants",
+     "rigid",
+     "leather",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of rigid leather trousers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Leg armour that is half trousers, half greaves: hardened leather thigh guards and shin guards joined by stiff, domed knee guards. Seams are stitched and laced. Plain and somewhat weathered.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d533d226608e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thigh and shin guards of these trousers-come-greaves have been joined together with strong hardened knee guards",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes thigh and shin guards joined by hardened knee guards as trousers-come-greaves. A hobbit stable-lad carries them, but the make is generic."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-rigid-leather-trousers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of rigid leather trousers"
+ }
+}

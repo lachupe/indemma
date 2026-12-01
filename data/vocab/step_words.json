@@ -1,0 +1,58 @@
+{
+	"about": "What the words say about how high a step is (strongest first). `elevation` is MapElevation.STEP_WORDS and the bake's story.py STORY_STEPS (one table, both read it). `planes_faces` is tools/planes_faces.py's separately tuned pair (far: ways between rooms that do not touch; neighbour: rooms that touch, tuned 2026-10-21): keep the two apart, they are shared by file only. tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd check both readers.",
+	"elevation": {
+		"default": 2.0,
+		"rows": [
+			{
+				"word": "cliff",
+				"step": 3.0,
+				"pattern": "\\b(?:cliffs?|scarps?|escarpment|precipices?|crags?|bluffs?|rock ?face|chalk face|sheer|wall of rock|rock wall|drop)\\b"
+			},
+			{
+				"word": "rock",
+				"step": 2.5,
+				"pattern": "\\b(?:ledges?|rocks?|rocky|boulders?|outcrops?|steep(?:ly)?|climb(?:s|ing|ed)?|shelf|crest)\\b"
+			},
+			{
+				"word": "hill",
+				"step": 2.0,
+				"pattern": "\\b(?:hills?|hillocks?|knolls?|mounds?|ridges?|rises?|rising|banks?|dunes?|hummocks?|embankments?|heights?|summit|hilltop)\\b"
+			},
+			{
+				"word": "slope",
+				"step": 1.5,
+				"pattern": "\\b(?:slopes?|sloping|inclines?|gentle|gradual(?:ly)?|upward|uphill|downhill)\\b"
+			}
+		]
+	},
+	"planes_faces": {
+		"far_default": 2.0,
+		"neighbour_default": 5.0,
+		"rows": [
+			{
+				"word": "cliff",
+				"pattern": "\\b(cliffs?|scarps?|escarpments?|precipices?|sheer)\\b",
+				"far": 3.0,
+				"neighbour": 8.0
+			},
+			{
+				"word": "rock",
+				"pattern": "\\b(ledges?|rocks?|boulders?)\\b",
+				"far": 2.5,
+				"neighbour": 6.0
+			},
+			{
+				"word": "hill",
+				"pattern": "\\b(hills?|ridges?)\\b",
+				"far": 2.0,
+				"neighbour": 5.0
+			},
+			{
+				"word": "slope",
+				"pattern": "\\b(slopes?)\\b",
+				"far": 1.5,
+				"neighbour": 3.0
+			}
+		]
+	}
+}

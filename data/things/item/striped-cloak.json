@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long wool cloak hanging from the shoulders to the ankles, back view, plain background. Simple closure at the neck. Broad vertical stripes of dark brown, muted green and faded cream. Neat seams, plain hem, matte cloth.",
+   "category": "cloak",
+   "colours": [
+    "dark brown",
+    "muted green",
+    "faded cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours and direction are not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "striped cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "striped"
+    ],
+    "names": [
+     "a striped cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long cloak of woven cloth falling from the shoulders to just above the ankles. It is closed at the neck and patterned with broad vertical stripes. The cloth is well sewn and kept in good order.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "983b7628938f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.0,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The name says striped and the text gives the length, shoulders to ankle. The stripe colours are not given and are chosen as muted earth tones."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped cloak"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular fist-sized lump of deep grey rock with bluish-green mineral veins and patches, rough surface partly crystalline and partly powdery, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "deep grey",
+    "blue-green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a piece of deep grey rock with some bluish-green intrusions, somewhat crystalline and at the same time powdery.",
+    "key": "chunk of copper ore",
+    "keywords": [
+     "ore",
+     "copper",
+     "chunk"
+    ],
+    "names": [
+     "a chunk of copper ore"
+    ],
+    "now": {},
+    "weight": 72
+   },
+   "kit": "",
+   "look": "An irregular, fist-sized lump of deep grey rock streaked with bluish-green veins. Its surface is partly crystalline and partly dusty.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ef8f0db9144b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "deep grey rock with some bluish-green intrusions",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.09,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes grey rock with bluish-green intrusions. It is raw material kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chunk-of-copper-ore",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chunk of copper ore"
+ }
+}

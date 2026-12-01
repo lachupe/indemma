@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A huge straight two-handed sword lying flat, side view, 1.7 m long. The broad blade is blue-grey steel with a single line of small engraved symbols up the middle, filled with dull dark red. It has a wide plain crossguard, a long dark leather grip and a heavy round pommel. Old steel with small edge nicks. Plain grey background.",
+   "category": "weapon",
+   "colours": [
+    "blue-grey steel",
+    "dark red",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The maker's culture is unknown."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "damage": "catastrophic",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "slashing",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 18.4,
+    "description": "This huge sword stands as tall as most men. Its blade is broad, made of a bluish metal that seems exceptionally sharp and heavy. The hilt is large and can only be grasped with two hands, and then even barely. The whole sword vibrates to some unknown call, perhaps the call of battle that it so yearns for. A slightly glowing red line traces runes up the flat side of the blade.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "great warsword",
+    "keywords": [
+     "warsword",
+     "great",
+     "sword",
+     "tweapon"
+    ],
+    "names": [
+     "a great warsword"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 393
+   },
+   "kit": "greatsword",
+   "look": "A huge, straight two-handed sword nearly as tall as a man, with a broad blade of bluish steel and a wide crossguard. The long grip ends in a heavy pommel. A single line of runes is engraved up the flat of the blade and inlaid in dull dark red, with no glow modelled. It is old and in satisfactory condition, with nicks along the edges.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7179fccb5cc2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This huge sword stands as tall as most men.",
+   "shown": "on back",
+   "size_m": [
+    1.7,
+    0.4,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says it is as tall as most men, with a broad bluish blade and a red rune line, so it goes beyond the stock greatsword; the glow is a magic effect and is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:great-warsword",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "great warsword"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A young mountain lion, side view, full body, plain background. Lithe body, plain tawny gold-brown fur, cream muzzle and belly, long tail with a dark tip, low stalking pose. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "pounce",
+    "run"
+   ],
+   "colours": [
+    "tawny gold-brown",
+    "cream muzzle",
+    "dark tail tip"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.65,
+   "input": {
+    "key": "young mountain lion",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The lion moves lightly about, keeping camouflaged as it stalks for prey. He is dressed in a fur coat fit for a king,\nbut he doesn't seem willing to part with it.",
+     "kind": "multipede",
+     "level": "12",
+     "sex": "neuter"
+    },
+    "names": [
+     "A young mountain lion",
+     "a young mountain lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A young mountain lion is sizing up his next meal from the nearby cover."
+    ],
+    "side": "neutral"
+   },
+   "look": "A young mountain lion, lithe and light-footed, with a rich, plain tawny fur coat, a pale muzzle and a long dark-tipped tail. Scale up the cat body and give it this coat. It moves low and quiet as it stalks prey from cover.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bd2cf776fad5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The lion moves lightly about, keeping camouflaged as it stalks for prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description has it moving lightly and staying camouflaged in a fine fur coat. The cat body, scaled up and coloured tawny, shows this."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-mountain-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young mountain lion"
+ }
+}

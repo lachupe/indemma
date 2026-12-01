@@ -1,0 +1,65 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The hand's spots of rock: a colour laid over the regions' rock (data/overlays/regions.json `land`) round a point of the world, whole within `whole` cells of `at` and easing into the rock there by `reach` (RegionRock.rock_spots(), paint_spots()). Read by the client when the land loads; the bake does not read it, so a change needs no bake.",
+		"A spot: id (RH.n), at [x, y] in MMapper cells of the world's frame as the client draws them, rock (a colour, sRGB hex), whole and reach (cells, reach over whole), reason, author, made. Undo: drop the spot.",
+		"`ranges` (MAPEDIT.162/330): a named range's rock over its whole mass: each {area (an area of data/overlays/regions.json whose `land` names a rock), summits (ids of the hand's summits, data/overlays/land_hand.json), reason, author, made}; every cell within a summit's radius is that area's land whole, easing out over the land round it as a room's region does (RegionRock.rock_ranges(), region_rock_image()). A spot never lies on a range's mass (tests/test_rock_ranges.py): one rock tone covers a mountain. Undo: drop the range."
+	],
+	"spots": [
+		{
+			"id": "RH.1",
+			"at": [
+				366.0,
+				-159.5
+			],
+			"rock": "6c6e72",
+			"whole": 4.0,
+			"reach": 10.0,
+			"reason": "MAPEDIT.149 (the user, 2026-10-26, of Moria's West-gate's granite wall, MAPEDIT.148: \"take care of the colour of the mountain south of redhorn pass, make it gradually more like the gate colour and mountains side close to the gate exactly like the gate\"): the mountain Moria is hidden in (the hand's summit LH.2, data/overlays/land_hand.json) in the gate's granite round its middle (6c6e72: the land's shader draws a rock lighter than the gate's does, so the colour the land draws as the gate's face is drawn, measured off screen on a west-facing cliff beside the gate: the face about 0.31, 0.32, 0.33 and Eregion's 665b54 at 0.74 of itself), whole out to the gate cliff of 14967/14963 and 14968, easing into the regions' rock (Eregion's reddish rock, the Redhorn Pass's red) by the Redhorn Pass. Undo: drop this spot.",
+			"author": "the user",
+			"made": "2026-10-26"
+		},
+		{
+			"id": "RH.4",
+			"at": [
+				378.0,
+				-148.0
+			],
+			"rock": "6a5651",
+			"whole": 3.0,
+			"reach": 5.5,
+			"reason": "Caradhras the Redhorn's massif in its red stone (MAPEDIT.126/141, the user, 2026-10-26: \"only what we count as caradhras should be red\"; batch 3, 2026-11-01): the red is given per room (regions.json), and the land of LH.3's summit (379.5,-146.5) and its shoulders LH.12-14 (376-379,-150..-149) has no room, so a trial bake drew it the Misty Mountains' grey. The Redhorn's red (6a5651, as the rooms' own) whole over the summit and the shoulders' rise (3 cells round 378,-148), easing into the rock there by 5.5 cells, short of the pass road's grey rooms. Read by the client, no bake. Undo: drop this spot.",
+			"author": "the user",
+			"made": "2026-11-01"
+		}
+	],
+	"ranges": [
+		{
+			"area": "the Blue Mountains",
+			"summits": [
+				"LH.4",
+				"LH.8",
+				"LH.9",
+				"LH.10",
+				"LH.11",
+				"LH.40",
+				"LH.41",
+				"LH.42",
+				"LH.43",
+				"LH.44"
+			],
+			"reason": "MAPEDIT.162/330 (the user, 2026-11-12, from End of the Worn Trail 87, asked about three times: \"The Blue Mountains' blue tint is too blue. It should be a realistic blue-grey rock\" and \"the west side of the same mountain does not have it. One rock tone should cover the whole mountain\"): the mountains behind the Dwarven Halls' gate are the hand's summits (no room stands on them: the Blue Mountains area's rooms are the halls' instance), so the land took the Lhun Valley's banded limestone from the foothill rooms at their foot, and four hand spots (RH.3, RH.10-12, a bluer slate 4a5d7a) tinted only the circles round them, fading out to the west. Now the whole mass is the Blue Mountains area's own blue-grey rock (regions.json 5a6068, the range's tone, not a hand colour), whole over every summit and easing out as a room's region does; the spots are gone. Undo: drop this range (and put RH.3, RH.10-12 back).",
+			"author": "the user",
+			"made": "2026-11-12"
+		},
+		{
+			"area": "Fornost",
+			"summits": [
+				"LH.6"
+			],
+			"reason": "MAPEDIT.329 (the user, 2026-11-28, Cities Icons: the castle hill's east face beside the town gate read as a raw earth wall; LH.6 is the \"granite hill, ruined castle on it\", the user 2026-10-30): every face on Fornost's castle hill is its rock, never the dry hills' sandstone of the rooms at its foot. The range takes over the hand spot RH.2 (the user, 2026-10-30, round 2: \"Yes, granite hill\"; Moria's grey granite 6c6e72, now the Fornost area's rock in regions.json). Undo: drop this range, the area's rock, and put RH.2 back.",
+			"author": "the user",
+			"made": "2026-11-28"
+		}
+	]
+}

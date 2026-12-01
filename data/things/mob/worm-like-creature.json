@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "guess",
+   "brief": "A giant segmented worm, side view, full body, plain background. Long legless ringed body about two metres long, pale pinkish-grey slick skin streaked with mud, blunt eyeless head with a round ringed mouth. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "burrow"
+   ],
+   "colours": [
+    "pale flesh pink",
+    "mud brown",
+    "dirty grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its size is unknown."
+   ],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "worm-like creature",
+    "names": [
+     "A worm-like creature"
+    ],
+    "now": {
+     "archetype": "crawler",
+     "how": "name",
+     "model": "silhouettes/crawler.tscn"
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A long, legless, segmented creature like a giant earthworm, with pale, slick, mud-streaked skin. It has a blunt eyeless head and a ringed round mouth. It moves by bunching and stretching along the ground.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1666cf030a6d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only a silhouette exists today, and the name asks for a worm shape, which needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:worm-like-creature",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "worm-like creature"
+ }
+}

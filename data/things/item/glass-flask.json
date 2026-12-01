@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A stout round-bodied glass flask with a short neck and a cork stopper, thick faintly greenish glass, filled with lumpy murky brown mush with plant fibres and chunks, a thin layer of oily rust red liquid, upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "murky brown",
+    "dull rust red",
+    "pale greenish glass"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The shape of the flask is not described, so a round-bodied corked flask is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "The sticky brownish mixture in the flask is lumpy, with semi-solid chunks of what seems to be rotten fruit and some tough fibres, possibly pieces of plant stems, which haven't been completely mashed to paste. The mush oozes an oily reddish liquid with a nauseating smell, which seems to be a mixture of the smell of swamp with the smell of decaying corpses and a sharp unpleasant flowery aroma that makes your eyes water.",
+    "flags": [
+     "Drake-slumber",
+     "Nosell"
+    ],
+    "identify": "potion",
+    "key": "glass flask",
+    "keywords": [
+     "flask",
+     "glass",
+     "potion",
+     "mixture"
+    ],
+    "names": [
+     "a glass flask"
+    ],
+    "now": {},
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A stout glass flask with a round body, a short neck and a cork stopper. Through the thick, faintly greenish glass you can see a lumpy brownish mush with fibres and chunks, and an oily reddish liquid seeping at its edges.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ec08f2fc899b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The sticky brownish mixture in the flask is lumpy",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.12,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes a 'sticky brownish mixture' that is lumpy and oozes 'an oily reddish liquid'. The weight of three pounds suggests a stout flask. It is a potion kept in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glass-flask",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glass flask"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "horse",
+   "basis": "implied",
+   "brief": "A newborn filly foal, side view, full body, small body on very long knobbly legs splayed unsteadily, fuzzy short mane, stub tail, soft chestnut coat with pale muzzle, low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "wobble_walk",
+    "lie_down",
+    "fall"
+   ],
+   "colours": [
+    "soft chestnut",
+    "fawn",
+    "dark hooves",
+    "pale muzzle"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The coat colour is not given."
+   ],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "young filly",
+    "names": [
+     "A young filly"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A young filly is just learning to walk.",
+     "A young filly is just learning to walk"
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "Fangorn",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "Use the pack Horse body, scaled down to a newborn filly with a small body on very long, knobbly legs, a fuzzy short mane and a stub tail. Retexture it to a soft chestnut. It stands unsteadily with its legs splayed, just learning to walk.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ad1a06657b27",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0011",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young filly is just learning to walk.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The horse body fits, but it must be shrunk to a newborn with foal proportions, as the room says it is just learning to walk. The white coat is replaced with chestnut."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-filly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young filly"
+ }
+}

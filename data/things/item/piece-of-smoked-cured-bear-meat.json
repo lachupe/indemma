@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single slab of smoked cured meat lying flat, dark brown dry matte surface, slightly cracked salted crust, darker edges, firm compact shape, plain background, side view",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "reddish brown",
+    "near black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured bear meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "bear-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured bear meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A firm, compact slab of smoked meat, dark brown all over. The surface is slightly dry and matte from salting, with a few cracks. Its edges are rounded and darker where the smoke took deepest.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db4f2ca30f8a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0040",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking and its outside is slightly dry",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "This is pack food. The text gives a dark brown smoked surface that is dry from salting, at about 0.75 kg, so it is smaller than the raw pieces."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-bear-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured bear meat"
+ }
+}

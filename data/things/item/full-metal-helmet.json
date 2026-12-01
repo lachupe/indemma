@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A closed steel helmet built from several plates joined by large clamps and rivets, enclosing the whole head with a small opening only around the eyes and mouth, and a pointed crown. Plain dull steel grey, no crest. Side view, upright, plain background.",
+   "category": "helm",
+   "colours": [
+    "worn steel grey",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "seven pounds"
+    },
+    "description": "Several metal plates have been skilfully attached to each other, forming this helmet. It encloses the head completely, leaving only a small area around the eyes and the mouth open. Its top is pointed, allowing it to fend off incoming blows to the head. Large vises keep the separate plates together.",
+    "identify": "metal plate mail armour",
+    "key": "full metal helmet",
+    "keywords": [
+     "helmet",
+     "metal",
+     "full"
+    ],
+    "names": [
+     "a full metal helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 292
+   },
+   "kit": "",
+   "look": "A closed helmet built from several riveted steel plates that enclose the whole head, leaving only a small opening at the eyes and mouth. The crown rises to a pointed top to deflect blows. The plates are held by large clamps and rivet heads at the seams. It is new and clean.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "76ef26e0c78b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It encloses the head completely, leaving only a small area around the eyes and the mouth open",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.22,
+    0.32
+   ],
+   "v": "iw-1",
+   "why": "The text gives the plate build, the closed face with eye and mouth openings, the pointed top and the vises. There is no helm kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:full-metal-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "full metal helmet"
+ }
+}

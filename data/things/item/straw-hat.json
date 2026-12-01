@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed hat of woven pale yellow straw, three-quarter view, plain background. Low rounded crown, broad flat brim, a band of dull red cloth around the crown with a small grey feather tucked into it. Slightly faded old straw, simple and homely.",
+   "category": "clothing",
+   "colours": [
+    "pale straw yellow",
+    "dull red",
+    "grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven farmer (elf)",
+     "hobbit stable-lad (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This hat is made of pale yellow straw and seems quite old. Its brim is large and gives good protection against sun or rain. The band is made of red cloth and a small, grey feather has been fixed to it.",
+    "identify": "clothing",
+    "key": "straw hat",
+    "keywords": [
+     "hat",
+     "straw"
+    ],
+    "names": [
+     "a straw hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A hat of woven pale yellow straw with a low crown and a wide, broad brim. A band of red cloth circles the crown, with a small grey feather tucked into it. The straw is old and slightly faded.",
+   "material": [
+    "straw",
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1f842124b584",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The band is made of red cloth and a small, grey feather has been fixed to it.",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.45,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text gives straw, a large brim, a red band and a grey feather. It is worn by an elven farmer and a hobbit stable-lad, so it is common country wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:straw-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "straw hat"
+ }
+}

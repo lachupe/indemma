@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A large lean lion with a tawny sand-coloured hide, a short scruffy dark umber mane and a tufted tail, prowling low with its head down. Side view, plain background, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_bite",
+    "attack_claw",
+    "crouch"
+   ],
+   "colours": [
+    "tawny",
+    "sand",
+    "dark umber",
+    "dusty brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "large, predatory brush-lion",
+    "names": [
+     "A large, predatory brush-lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A large predatory lion is on the prowl here, moving stealthily on soft paws."
+    ],
+    "side": "neutral"
+   },
+   "look": "A large lean lion of the dry scrublands with a tawny sand-coloured hide, a short scruffy darker mane and a tufted tail. It prowls low and stealthily on soft paws.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "440202c6e9a2",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large predatory lion is on the prowl here, moving stealthily on soft paws.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line names a predatory lion moving stealthily, so a lion is right here. The house cat model cannot be scaled to show it convincingly, so it needs a new model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-predatory-brush-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large, predatory brush-lion"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin fine silver chain necklace with one small dull black smooth stone pendant in a plain silver mount, softly tarnished silver, laid flat, top view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dim silver",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "The thin necklace is wrought from finest silver chain, with a dull, black stone hanging from it.",
+    "flags": [
+     "Enchanted",
+     "Magical aura"
+    ],
+    "identify": "silver object",
+    "key": "dark stone",
+    "keywords": [
+     "necklace",
+     "inlaid",
+     "dark",
+     "stone"
+    ],
+    "names": [
+     "a dark stone"
+    ],
+    "now": {},
+    "type": "Silver object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A thin, fine chain of silver worn round the neck. A single dull black stone hangs from it in a small plain silver mount. The stone is smooth but not shiny, and the silver is softly tarnished.",
+   "material": [
+    "silver",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3832aa00fe71",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrought from finest silver chain, with a dull, black stone hanging from it",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.02,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text names a thin silver chain with a dull black stone. Its magic aura is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark stone"
+ }
+}

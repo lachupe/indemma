@@ -1,0 +1,110 @@
+{
+ "prompt": "pr-1",
+ "place": "hidden-tunnel-10311124",
+ "space": "space:hidden-tunnel-2",
+ "bundle_hash": "c3e836df86a7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A smugglers' hidden tunnel under the plains: from the ruin of a dwarven outpost one passes west into a damp natural cave where bears sleep, then north along a dark tunnel that ends behind a hidden door (the chest) in the basement of an abandoned farmhouse. Everything lies on one level; the only climb is the basement's way up into the farmhouse.",
+ "kind": "tunnel",
+ "rooms": [
+  {
+   "key": "mume:7295594",
+   "name": "Old Ruins",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this was a dwarven outpost"
+  },
+  {
+   "key": "mume:14223025",
+   "name": "A Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You find yourself in a damp cave."
+  },
+  {
+   "key": "mume:14602158",
+   "name": "Hidden Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the light indeed does lead to the outside"
+  },
+  {
+   "key": "mume:9401342",
+   "name": "Hidden Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel continues directly south here"
+  },
+  {
+   "key": "mume:15355472",
+   "name": "Hidden Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This hidden tunnel seems rather clean"
+  },
+  {
+   "key": "mume:13594564",
+   "name": "Hidden Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The passageway is dark"
+  },
+  {
+   "key": "mume:3985716",
+   "name": "Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The damp smell in this room"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The tunnel continues directly south here",
+   "the narrow tunnel to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7295594",
+   "exit": "east",
+   "to": "Plains",
+   "what": "the open side of the ruined outpost onto the plains"
+  },
+  {
+   "room": "mume:7295594",
+   "exit": "south",
+   "to": "Plains",
+   "what": "the ruin's open side onto the plains"
+  },
+  {
+   "room": "mume:3985716",
+   "exit": "up",
+   "to": "Abandoned Farmhouse",
+   "what": "a door up from the basement into the farmhouse"
+  }
+ ],
+ "doubts": [
+  "Old Ruins has rubble from the roof and the walls on its floor yet is NO_SUNDEATH and INDOORS: drawn as a roofed ruin; check whether part of its roof should be open.",
+  "The Basement is a cellar under the Abandoned Farmhouse, written under_rock and built: the drawing should keep it under the house, at the north end of the tunnel.",
+  "No Hidden Tunnel room says whether the tunnel is dug by hands or a natural crevice; written hewn because it was used to hide thieves and ends in a basement, while the Damp Cave next to it is natural.",
+  "The tunnel rooms speak of light leading outside and a dry wind from the south, which fits the Damp Cave's hole to the east into the ruins; no room says the tunnel climbs or drops, so the basement is kept on the tunnel's level."
+ ]
+}

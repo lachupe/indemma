@@ -1,0 +1,262 @@
+{
+ "prompt": "pr-1",
+ "place": "narrow-passage-5182530",
+ "space": "space:narrow-passage",
+ "bundle_hash": "bb8b779cc9ff",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An old, abandoned mine in black basalt under the hills of Southern Mirkwood, entered from a tunnel mouth in a narrow canyon under a stone bridge or by a steep shaft from an abandoned mine on the hillside; a steep path drops to a lower level of mine tunnels ending at a rubble pile. Behind a hidden earthdoor the mine breaks into an ancient Elven passage of grey stone slabs, painted with the wyrm's story, through a hall of statues to a chamber whose dragon-skull opening leads into the vast natural cavern of a dragon's hoard.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:11614881",
+   "name": "Tunnel Entrance",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A dark tunnel runs north into darkness"
+  },
+  {
+   "key": "mume:4628006",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "One wall of the tunnel has collapsed inward"
+  },
+  {
+   "key": "mume:12793130",
+   "name": "Black Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "No light penetrates this section of the tunnel."
+  },
+  {
+   "key": "mume:13302730",
+   "name": "Decaying Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "deep fissures in the ceiling"
+  },
+  {
+   "key": "mume:14674440",
+   "name": "Old Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "carved into the black basalt rock"
+  },
+  {
+   "key": "mume:730462",
+   "name": "Dirty Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "An old mineshaft extends to the west"
+  },
+  {
+   "key": "mume:14758150",
+   "name": "Bottom of an Old Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the bottom level of an old mine shaft"
+  },
+  {
+   "key": "mume:323452",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "showing the black basalt rock behind"
+  },
+  {
+   "key": "mume:4067241",
+   "name": "Old Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The ceiling is a mix of great cracks"
+  },
+  {
+   "key": "mume:13180900",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the hall is three times as high"
+  },
+  {
+   "key": "mume:781784",
+   "name": "Disused Storage Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "building material stands stacked against the walls"
+  },
+  {
+   "key": "mume:15413060",
+   "name": "Craggy Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "top of the tunnel is bare rock"
+  },
+  {
+   "key": "mume:15663627",
+   "name": "Narrow Passage",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this underground passageway connects to a larger chamber"
+  },
+  {
+   "key": "mume:5467372",
+   "name": "Massive Pile of Rubble",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "lies at the end of this passage"
+  },
+  {
+   "key": "mume:8086606",
+   "name": "Watchful Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this large, open chamber"
+  },
+  {
+   "key": "mume:9383659",
+   "name": "Dusty Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "walls of slabs of grey rock"
+  },
+  {
+   "key": "mume:11397908",
+   "name": "Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A vast cavern of epic proportions"
+  },
+  {
+   "key": "mume:13149498",
+   "name": "Vast Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling so high"
+  },
+  {
+   "key": "mume:2662158",
+   "name": "Treasure-filled Part of a Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Ancient items litter this cavern."
+  },
+  {
+   "key": "mume:9137249",
+   "name": "Dark Corner in a Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "these vast caves extended to the north"
+  },
+  {
+   "key": "mume:10100901",
+   "name": "Vast Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the ground is slightly lower than the"
+  },
+  {
+   "key": "mume:5716185",
+   "name": "Far Corner in a Dragon's Hoard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "make up the walls and ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14758150",
+   "exit": "up",
+   "to": "mume:13302730",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A steep path leads up"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "A steep, rocky path leads down",
+   "A steep path leads up",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11614881",
+   "exit": "east",
+   "to": "Under a Stone Bridge",
+   "what": "a tunnel mouth opening east into a narrow canyon under a stone bridge"
+  },
+  {
+   "room": "mume:14674440",
+   "exit": "up",
+   "to": "Above an Abandoned Mine",
+   "what": "a very steep mine passage up to a dark opening in the hillside among old mine holes"
+  },
+  {
+   "room": "mume:5467372",
+   "exit": "south",
+   "to": "Precarious, Glistening Grotto",
+   "what": "a way through the miners' rubble pile into a damp limestone grotto"
+  }
+ ],
+ "doubts": [
+  "Bottom of an Old Mine Shaft lies north of the Decaying Mineshaft's steep path only on MMapper's sheet; no text gives the side, so the lower tunnels' placement should be checked.",
+  "Old Mineshaft says the tunnel connects to the outside world to the west while its exit out is up; draw the steep climb to the hillside mouth westward or straight up after a second look.",
+  "How far the steep path between Decaying Mineshaft and Bottom of an Old Mine Shaft drops is not said; it is written as a storey.",
+  "How deep the mine lies under the hillside of Above an Abandoned Mine (the way up is only very steep) is left open.",
+  "Disused Storage Chamber is INDOORS on the map (the found layer counts it roofed) but it is a stone-stacked chamber off the underground passage; it is read under_rock and built.",
+  "Watchful Hall (CAVERN) says nothing of its walls; it is read built from the grey-slab passage and Dusty Chamber either side of it.",
+  "The six Dragon's Hoard rooms are a natural cavern behind a SPECIAL exit through the dragon skull, a different kind from the mine and the Elven passage; check whether they should be their own space.",
+  "Massive Pile of Rubble's south exit (NO_MATCH) leads through the pile to the limestone grotto outside; check that the grotto and what lies beyond belong to a separate cave and that this passage is drawn as a squeeze through rubble."
+ ]
+}

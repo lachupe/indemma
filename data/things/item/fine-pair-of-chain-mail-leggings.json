@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of full-length leggings made of dense even steel chain mail, small round interlinked rings in a tight uniform weave, from waist to ankle, laid flat front view, plain background, dull steel grey, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Each of the thousands of rings seems to resemble its neighbour, all rings are perfectly round and of a very hard steel; they form a tight, yet very flexible pattern. The rings are soldered at their ends and thus do not break easily.",
+    "key": "fine pair of chain mail leggings",
+    "keywords": [
+     "leggings",
+     "chain",
+     "mail",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of chain mail leggings"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Full-length leggings of tight, even steel mail running from the waist to the ankles. The rings are perfectly round, soldered and all alike, forming a dense, flexible weave that drapes over the legs. The leggings are plain, with no plates or ornament.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ea8715620efd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "all rings are perfectly round and of a very hard steel",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes uniform, perfectly round, soldered steel rings in a tight pattern, which makes a plain mail legging. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-chain-mail-leggings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of chain mail leggings"
+ }
+}

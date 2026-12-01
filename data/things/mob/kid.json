@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "A baby goat, side view, full body, plain background. It has a small body on long thin legs and short fur, off-white with chestnut brown patches. Its ears are floppy, it has tiny horn nubs and a short upturned tail, and its hooves are small and dark. Low-poly, matte, muted farm colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "attack_butt",
+    "run"
+   ],
+   "colours": [
+    "off-white",
+    "chestnut brown",
+    "dark hooves"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.45,
+   "input": {
+    "key": "kid",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This young kid is only a few weeks old, but it is already capable of following its mother without falling behind.\nSkilfully it jumps and runs across the ground.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A kid",
+     "a kid"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "goat",
+    "room": [
+     "A young goat playfully charges and hops away."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Northern Anduin Vale",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A weeks-old young goat with long legs, a small body and short fur, off-white with brown patches. It has floppy ears, tiny horn nubs, a short upturned tail and small hooves. It is light and springy, always hopping.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f40216908a1b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young goat playfully charges and hops away.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws it today with a hunter model, which is wrong. The room and description give a young goat that hops and charges."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:kid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "kid"
+ }
+}

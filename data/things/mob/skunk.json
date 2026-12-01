@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A skunk, side view, low on four short legs, black fur, two white stripes from head down the back, large bushy black-and-white tail, small pointed snout, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "spray"
+   ],
+   "colours": [
+    "black",
+    "dull white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "skunk",
+    "names": [
+     "A skunk"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "A black and white skunk is scuttling about here, searching for food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small skunk with a black coat, two white stripes down its back and a big plumed tail. It scuttles low, snuffling for food.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e8c5aaeb16e6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A black and white skunk is scuttling about here, searching for food.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line says black and white and scuttling; the Rat stand-in is the wrong beast."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:skunk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "skunk"
+ }
+}

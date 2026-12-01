@@ -1,0 +1,156 @@
+{
+ "_comment": "A recipe for the tests (BAKE.13): the shape of data/world/bake.json's `heights` section as the tests need it, frozen so the live tuning can change without a test going red.",
+ "heights": {
+  "lifts": [],
+  "silent": [],
+  "seats": [
+   {
+    "room": "38005",
+    "level_of": "38005",
+    "evidence": "Upon the Peak of Zirakzigil (38005), the way in of the group of Above the Clouds: its cell laid level at its own land, a float16 the client reads as it is (first, so that the rooms below take it)"
+   },
+   {
+    "room": "38007",
+    "level_of": "38005",
+    "evidence": "Above the Clouds (38007), west of the peak, of the same group as 38006: seated as it is"
+   },
+   {
+    "room": "38008",
+    "level_of": "38005",
+    "evidence": "Above the Clouds (38008), north of the peak, of the same group as 38006: seated as it is"
+   },
+   {
+    "room": "38006",
+    "level_of": "38005",
+    "evidence": "Above the Clouds (38006) stands with the peak of Zirakzigil (38005), its way in, as the client lays it (MapLayout.settle_surface()); the solve leaves both out (a patch away from the main body, 0cdd6f44): its cell is laid at the peak's land, so that it sits on its land"
+   }
+  ],
+  "_comment": [
+   "Relative to the whole map and chosen for a good-looking picture and for play, not metres: a room is 16 units across and a storey 4.6.",
+   "height_curve maps ME-DEM steps above the sea to units: the lowlands gently, the hills more, the mountains steeply, so that ranges stand tall while the rooms of a pass keep walkable steps and sit in a notch between the peaks.",
+   "Only the main body of the map shapes the land: patches joined to it by exits of 10 cells or more only (the client's displaced rule: the Grey Havens, Tharbad, Bree town, Moria...) take the land's height where they stand.",
+   "Nor do the rooms of any local space the client finds (tools/spaces.gd rooms): a town, a city's halls, a cave, a house stand level in their own frame. The ground of a space's footprint is laid level at the rooms round it.",
+   "water_below: how far a water room stands under the lowest dry room beside it, let down at most water_drop; river_below: how far a river painted from Arda's lies under the dry ground within a room of it, cut down at most river_deepest. A river never runs along a ridge above its banks.",
+   "The rivers fall the way they flow (the surface notes, 'The rivers'): the rooms of MMapper's FLOW exits are the channel, with the unflagged water that joins one run of them to the next or carries a run on. river_join_rooms: how many water rooms without a FLOW exit may lie between the end of one run and the head of the next for the two to be joined by the nearest way; river_line_rooms: how far a run is carried on along a single line of unflagged water rooms. river_follow_leak: how fast the land's share of a river's move fades with every room away from it (a room takes the mean of the rooms round it, over 1 + the leak).",
+   "follow_rooms and follow_share: the land within that many rooms of the rooms keeps that share of their difference from the heightmap, and blend_rooms fades the rest at 0.7 a room -- so the land right beside the rooms follows them and does not stand up as fins among them, their cells being cut out of it where the client draws them. The gaps MUME draws in its roads and rivers, 2 to 5 cells, run on at the rooms' heights.",
+   "silent (FEAT.122): the hand's silent rooms, listed rooms only, never a rule: each takes its height from its neighbours and pushes on none of them (no other room hears it in the first solve, the readings, the clamps, the water's banks, the river's spread, an area's solve or the story's; it is placed last from the rooms round it: room_heights.listen(), story.story_listen()), and stays a plain room of the map. Required: id (HQ.n), rooms, reason, author, made, undo (an \"Undo:\" line); optional request. heights.json `hand_silent` reports each (skipped, not_silenced, placed with its height and the limits the rooms round it allowed)."
+  ],
+  "height_curve": [
+   [
+    0,
+    0
+   ],
+   [
+    40,
+    14
+   ],
+   [
+    90,
+    54
+   ],
+   [
+    240,
+    294
+   ]
+  ],
+  "sea_value": 16,
+  "prior_weight": 0.12,
+  "step_max": 2.4,
+  "rough_step_max": 4.6,
+  "climb_max": 6.9,
+  "terrain_lift": {
+   "HILLS": 3.0,
+   "MOUNTAINS": 6.0
+  },
+  "name_lift": [
+   {
+    "words": "crown|summit|peak|top of|atop|hilltop|pinnacle",
+    "lift": 6.0
+   },
+   {
+    "words": "flank|slopes? of|shoulder",
+    "lift": 3.0
+   },
+   {
+    "words": "foot of|base of|bottom of",
+    "lift": -3.0
+   }
+  ],
+  "displaced_cut": 10,
+  "storey_zero": [
+   {
+    "room": "745",
+    "reason": "Woody Slope: higher land, the land carries it",
+    "origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Higher land')"
+   },
+   {
+    "room": "115324",
+    "reason": "Deep Canyon: lower land in its words, storey 0",
+    "origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+   },
+   {
+    "room": "115325",
+    "reason": "Deep Canyon: lower land in its words, storey 0",
+    "origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+   },
+   {
+    "room": "115327",
+    "reason": "Deep Canyon: lower land in its words, storey 0",
+    "origin": "decision 2026-10-16 (SPEC decisions after the spec 2, 'Lower land')"
+   }
+  ],
+  "storey_keep": [
+   {
+    "room": "108052",
+    "reason": "a special room, Vertical Wall of Spider Web",
+    "origin": "decision 2026-10-16 (docs/tasks/archive/height-field/offstorey.json)"
+   },
+   {
+    "room": "112362",
+    "reason": "Camouflaged Hideout: an up exit leads into it and a down exit out, stacked in effect",
+    "origin": "decision 2026-10-16 (docs/tasks/archive/height-field/offstorey.json)"
+   }
+  ],
+  "shaping_terrain": [
+   "FIELD",
+   "FOREST",
+   "HILLS",
+   "MOUNTAINS",
+   "ROAD",
+   "BRUSH",
+   "SHALLOW",
+   "WATER",
+   "RAPIDS",
+   "CITY",
+   "INDOORS"
+  ],
+  "water_below": 0.6,
+  "water_drop": 8.0,
+  "river_below": 0.4,
+  "river_deepest": 6.0,
+  "river_join_rooms": 2,
+  "river_line_rooms": 40,
+  "river_follow_leak": 0.03,
+  "follow_rooms": 1,
+  "follow_share": 0.97,
+  "blend_rooms": 6,
+  "readings": {
+   "_comment": "TODO Y.1 option A: the room readings' heights (tools/terrain_facts.py --readings-everywhere, data/world/reading_facts.json) in the first map-wide solve, world_bake.py reading_pass(). off: the bake as it was. stated: the stated quotes alone; soft: the implied ones too; areas: the same per MMapper area tag. A reading weighs weight / sigma^2 on its exit; every room is pulled to its first-solve height at anchor and moves at most cap. Measured on scratch bakes 2026-10-10 (storage/scratch-bake/2026-10-10-y1-first-solve/RESULT.md).",
+   "mode": "soft",
+   "weight": 0.5,
+   "anchor": 0.1,
+   "cap": 2.3,
+   "areas": {}
+  },
+  "texels_per_room": 2
+ },
+ "facts": {
+  "prior": null,
+  "areas": {
+   "relief-area": {
+    "prior": "relief",
+    "scarp_least": 16.0
+   }
+  }
+ }
+}

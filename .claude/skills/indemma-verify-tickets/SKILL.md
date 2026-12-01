@@ -1,0 +1,18 @@
+---
+name: indemma-verify-tickets
+description: >-
+  Check landed Indemma tickets by off-screen pictures before they reach the user (stage shots: verify_tickets.py
+  capture, a verifier reads every picture, verdicts, apply). Use after each landed package as coordinator, when asked
+  to verify or judge tickets, or when acting as the verifier agent.
+---
+
+# Verify tickets
+
+Runs: the capture in the coordinator's session; the judging by a fresh verifier (Opus, high effort; Fable for a disputed room) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+
+Commands: docs/manual/landing.md, "Screenshot check"; rule: AGENTS.md "Integrate" and docs/manual/landing.md "Coordinator rules and lessons" (no ticket reaches the user unchecked; judge the WHOLE room).
+
+1. After a package: `python3 tools/verify_tickets.py capture --stage=shots` (one Light job on the test machine; waits for a running package).
+2. The verifier (Opus or Fable) gets `python3 tools/verify_tickets.py judge DIR`, Reads every picture against the user's words, and writes `DIR/verdicts.json`: `{"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}`. Pass only when the room matches the words, every side, floor and look; unsure is a fail naming what to look at.
+3. `python3 tools/verify_tickets.py apply DIR/verdicts.json` on a branch: pass moves to `user`, fail back to `fixing` with the reason and pictures.
+4. Never mark a map edit verified from a green gate. Only `user` tickets reach `tools/accept.py`.

@@ -1,0 +1,135 @@
+"""tools/preview_bake.sh without Godot (FEAT.222): the arguments, the planned commands and output layout of a dry run, the refusals
+(never data/world, the checkout, the store), and --verify refusing an output with no stamp or an old one.
+
+    python3 -m unittest tests.test_preview_bake
+"""
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class PreviewBake(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="preview-test-"))
+        self.map = self.tmp / "map.xml"
+        self.map.write_text("<map/>\n")
+        self.slots = self.tmp / "slots"           # no package runs here
+        self.slots.mkdir()
+        self.env = dict(os.environ, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
+                        PREVIEW_PACKAGE_WAIT="0")
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+
+    def run_tool(self, *args):
+        done = subprocess.run([str(ROOT / "tools/preview_bake.sh"), f"--map={self.map}", *args], cwd=ROOT, env=self.env,
+                              capture_output=True, text=True)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_dry_run_prints_the_commands_the_layout_and_writes_nothing(self):
+        out = self.tmp / "out"
+        code, said = self.run_tool("--steps=edges,sides", "--then=side_draw", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        for part in ("tools/edges_bake.sh", f"{out}/edges.json.gz", "bake.side_compose", "bake.side_pieces", f"{out}/side_pieces.bin",
+                     "tests/side_draw_smoke.gd", f"MUME_WORLD_FINE={out}", "preview.stamp", "DRY RUN"):
+            self.assertIn(part, said)
+        self.assertFalse(out.exists(), "a dry run writes nothing")
+
+    def test_land_is_the_whole_trial_bake_without_its_verify(self):
+        out = self.tmp / "out"
+        code, said = self.run_tool("--steps=land", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn("bake/release.sh --run", said)
+        self.assertIn("--no-verify", said)
+        self.assertNotIn("edges_bake.sh", said, "land includes the edges")
+
+    def test_the_default_output_is_one_per_worktree_in_the_scratch(self):
+        code, said = self.run_tool("--steps=sides", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"{self.tmp}/scratch/preview-{ROOT.name}", said)
+
+    def test_verify_alone_plans_no_bake_and_the_map_tier(self):
+        code, said = self.run_tool("--verify", f"--out={self.tmp / 'o'}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn("bake: none", said)
+        self.assertIn("tests/run_all.sh --tier=map", said)
+        self.assertNotIn("edges_bake.sh", said)
+
+    def test_a_capture_is_planned_with_the_scratch_folder(self):
+        out = self.tmp / "o"
+        code, said = self.run_tool("--no-bake", f"--then=capture:8186:{self.tmp / 'pics'}", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn("render_capture_set.sh", said)
+        self.assertIn(f"MUME_WORLD_FINE={out}", said)
+        self.assertIn(str(self.tmp / "pics"), said)
+
+    def test_a_capture_without_rooms_takes_the_edit_rooms_and_the_output_folder(self):
+        out = self.tmp / "o"
+        code, said = self.run_tool("--no-bake", "--rooms=8186,7625", "--then=capture", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"{out}/capture forward_plus 8186\\,7625", said)
+
+    def test_rooms_limit_the_edge_step_to_a_merged_patch(self):
+        out = self.tmp / "o"
+        code, said = self.run_tool("--steps=edges,sides", "--rooms=8186", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        for part in ("bake/steps/bake_edges.gd", "--rooms=8186", "--whole", "tools/edges_merge.py", "bake.side_pieces"):
+            self.assertIn(part, said)
+        self.assertNotIn("tools/edges_bake.sh", said)
+
+    def test_an_area_is_its_rooms(self):
+        self.map.write_text('<map><room id="5" name="a"><area>the Old Forest</area><coord x="0" y="0" z="0"/></room>'
+                            '<room id="6" name="b"><area>Bree</area><coord x="1" y="0" z="0"/></room></map>\n')
+        code, said = self.run_tool("--steps=edges", "--area=old forest", f"--out={self.tmp / 'o'}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn("--rooms=5 ", said)
+        code, said = self.run_tool("--steps=edges", "--area=Nowhere", "--dry-run")
+        self.assertEqual(code, 2, said)
+
+    def test_usage_errors(self):
+        for args in (["--bogus"], ["--steps=props"], ["--steps=nonsense"], ["--steps=edges", "--stale"], ["--then=no_such_thing", "--no-bake"],
+                     ["--rooms=1", "--area=x"], ["--rooms=a;b"], ["--then=capture", "--no-bake"], ["--test=side_draw"]):
+            code, said = self.run_tool(*args, "--dry-run")
+            self.assertEqual(code, 2, f"{args}: {said}")
+
+    def test_it_never_writes_data_world_or_the_checkout(self):
+        for out in (ROOT / "data/world", ROOT / "data/world/x", ROOT / "tools/x", ROOT / "bake/x"):
+            code, said = self.run_tool("--steps=edges", f"--out={out}", "--dry-run")
+            self.assertEqual(code, 5, f"{out}: {said}")
+            self.assertIn("refused", said)
+
+    def test_verify_refuses_an_output_without_a_stamp_or_older_than_the_head(self):
+        out = self.tmp / "o"
+        out.mkdir()
+        code, said = self.run_tool("--verify", f"--out={out}")
+        self.assertEqual(code, 5, said)
+        self.assertIn("no preview output", said)
+        (out / "preview.stamp").write_text("head=0000000000000000000000000000000000000000\nstate=x\nsteps=sides\n")
+        code, said = self.run_tool("--verify", f"--out={out}")
+        self.assertEqual(code, 5, said)
+        self.assertIn("baked at 0000000", said)
+
+    def test_a_running_package_is_yielded_to(self):
+        (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
+        code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
+        self.assertEqual(code, 75, said)
+        self.assertIn("packages first", said)
+
+    def test_a_running_package_is_waited_for_with_nothing_locked(self):
+        (self.slots / "package").write_text(f"{os.getpid()} {self.proc_start()} testpkg\n")
+        self.env["PREVIEW_PACKAGE_WAIT"] = "1"
+        code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
+        self.assertEqual(code, 75, said)
+        self.assertIn("waiting for its end", said)
+        self.assertIn("still runs after 1 s", said)
+        self.assertFalse((self.tmp / "jobs").exists(), "no job record before the package is gone")
+
+    @staticmethod
+    def proc_start():
+        return Path(f"/proc/{os.getpid()}/stat").read_text().rsplit(")", 1)[1].split()[19]
+
+
+if __name__ == "__main__":
+    unittest.main()

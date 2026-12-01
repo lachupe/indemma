@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single tiny cut clear gemstone with crisp facets, side view, plain background. Colourless and pale white, without glow.",
+   "category": "jewel",
+   "colours": [
+    "clear white",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "You see a tiny, sparkling diamond, reflecting the light from all around like a heavenly rainbow.",
+    "key": "beautiful diamond",
+    "keywords": [
+     "diamond",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a beautiful diamond"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A tiny cut diamond with clean facets.",
+   "material": [
+    "diamond"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "941d3ee64ed6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a tiny, sparkling diamond",
+   "shown": "not shown",
+   "size_m": [
+    0.008,
+    0.008,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text describes a tiny sparkling diamond. It is treasure kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beautiful-diamond",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beautiful diamond"
+ }
+}

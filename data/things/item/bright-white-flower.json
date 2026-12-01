@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single small wild flower with seven rounded white petals around a tight cluster of tiny yellow stamens, on a short thin green stem, lying flat, seen from above at a slight angle, plain light grey background, soft even light, natural matte petals.",
+   "category": "other",
+   "colours": [
+    "white",
+    "pale yellow",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The stem length is not given; a short cut stem is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "This delicate flower is less than an inch across with seven very bright white petals surrounding a cluster of tiny yellow stamens.",
+    "identify": "plant",
+    "key": "bright white flower",
+    "keywords": [
+     "flower",
+     "plant",
+     "white",
+     "bright",
+     "anemone"
+    ],
+    "names": [
+     "a bright white flower"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A tiny wild anemone less than an inch across, with seven bright white petals in a single ring around a small cluster of yellow stamens. A short thin green stem is cut below the bloom. It is fresh and unwilted.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "213973c69163",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "seven very bright white petals surrounding a cluster of tiny yellow stamens",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.025,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The text gives the petal count, colour and stamens exactly. It is a picked plant that stays in a pack, so no kit applies and it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bright-white-flower",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bright white flower"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "prompt": "pr-1",
+ "place": "a-hobbit-hole-6305497",
+ "space": "space:a-hobbit-hole",
+ "bundle_hash": "80fd1e9ec2a8",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A wealthy hobbit's comfortable hole in Scary, entered through a hidden door from the north edge of the party field. Inside a big fireplace stands on the east wall and a round window looks west onto a private garden, reached through a small round door, with flower, vegetable and spice beds inside a cut hedge.",
+ "kind": "smial",
+ "rooms": [
+  {
+   "key": "mume:994564",
+   "name": "A Hobbit Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "an extremely comfortable-looking hobbit hole"
+  },
+  {
+   "key": "mume:13286071",
+   "name": "A Pretty Garden",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "beds where flowers, vegetables, and spices"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "A small round window set in the western wall",
+   "Right to the east lies a small, round door"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:994564",
+   "exit": "south",
+   "to": "Well-tended Field",
+   "what": "a hidden door from the hobbit hole out onto the party field, behind its low hedges"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws the garden one level below the hole (level -1 against 0) although the round door between them is a plain west exit; the drawing should keep them on one level unless a second look finds a step down.",
+  "Neither room nor the field mentions a hill or bank, yet a hobbit hole is dug into one; the drawing should give the hole a grassy bank north of the field to sit in.",
+  "The garden is a tended plot with a path, beds and a cut hedge; it is written natural ground with no laid walls, which a second look may want as built."
+ ]
+}

@@ -1,0 +1,1045 @@
+place	space	key	name	terrain	made	today	reading	basis	quote	materials	batch	verdict	why_not
+a-damp-tunnel-14738615	cave:mume:14738615	mume:5236182	A Damp Tunnel	TUNNEL	natural	worked	natural	stated	A short and rough tunnel leads	worked	M1	no	the materials layer makes it worked
+a-dank-grotto-406831	cave:mume:406831	mume:13152626	A Blackened Cavern	CAVERN	natural	worked	natural	stated	the isolation of this small cavern	worked	M1	no	the materials layer makes it worked
+a-dank-grotto-406831	cave:mume:406831	mume:5971723	Cavern Pool	UNDERWATER	natural	worked	natural	stated	this icy pool	worked	M1	no	the materials layer makes it worked
+a-dark-tunnel-5852447	cave:mume:5852447	fp:3cc9fbd44808	In the Depths of an Underground Waterway	UNDERWATER	natural	worked	natural	implied	To the south the tunnel walls converge		M1	take	
+a-dark-tunnel-5852447	cave:mume:5852447	fp:00f4a291a0e6	In the Depths of the Underground Waterway	UNDERWATER	natural	worked	natural	stated	the cold, hard rock of the hills		M1	take	
+a-dark-tunnel-5852447	cave:mume:5852447	fp:d084d7600fe5	On an Underground Waterway	WATER	natural	worked	natural	stated	The cavern is large and lofty		M1	take	
+a-dark-tunnel-5852447	cave:mume:5852447	mume:5852447	A Dark and Chilly Waterway	WATER	natural	worked	natural	stated	this deep underground stream flow		M1	take	
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:7548357	A Little, Rocky Stairway	TUNNEL	built	natural	worked	context	terrain:TUNNEL	natural	M1	no	context
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:9498860	A Small Walkway	TUNNEL	natural	worked	natural	implied	a broad fissure in the wall of the cavern	worked	M1	no	the materials layer makes it worked
+a-hillside-cave-716753	cave:mume:716753	mume:9635295	Below the Anduin	UNDERWATER	natural	worked	natural	stated	The cave is completely filled with water		M1	take	
+a-hillside-cave-716753	cave:mume:716753	mume:216943	A Hillside Cave	INDOORS	natural	worked	natural	stated	a small cave has been		M1	no	doubt: A Hillside Cave is a packed-dirt den 'hollowed out over the years' without saying by whom; it is drawn natural, but a second look should decide whether it reads
+a-hillside-cave-716753	cave:mume:716753	mume:9648032	Watery Cavern	WATER	natural	worked	natural	stated	hollowed-out cavern system beneath the Anduin		M1	take	
+a-hollow-ridge-7873421	compact:mume:7873421	mume:13875530	A Hollow Ridge	INDOORS	natural	worked	natural	implied	rocky passages. You try to remember	worked	M1	no	the materials layer makes it worked
+a-hollow-ridge-7873421	compact:mume:7873421	mume:14730894	A Hollow Ridge	INDOORS	natural	worked	natural	implied	the tunnel dead-ends at a small cavern	worked	M1	no	the materials layer makes it worked
+a-hollow-ridge-7873421	compact:mume:7873421	mume:1580095	A Hollow Ridge	INDOORS	natural	worked	natural	implied	these corridors of stone	worked	M1	no	the materials layer makes it worked
+a-hollow-ridge-7873421	compact:mume:7873421	mume:6832411	Cave in the Hillside	INDOORS	natural	worked	natural	stated	The cave is much bigger than	worked	M1	no	the materials layer makes it worked
+a-hollow-ridge-7873421	compact:mume:7873421	mume:7721601	A Hollow Ridge	INDOORS	natural	worked	natural	implied	the twists and turns of the passages	worked	M1	no	the materials layer makes it worked
+a-limestone-passage-4340622	patch:mume:4340622	mume:15965921	A Limestone Passage	TUNNEL	natural	worked	natural	stated	water drips slowly from the ceiling	worked	M1	no	the materials layer makes it worked
+a-limestone-passage-4340622	patch:mume:4340622	mume:7278635	Glimmering Grotto	INDOORS	natural	worked	natural	stated	Water drips slowly from the ceiling		M1	no	doubt: The Glimmering Grotto has terrain INDOORS while its text is a natural cavern ('the cave floor'); it should be drawn as a cave, not a room.
+a-rushing-underground-stream-12467357	patch:mume:12467357	mume:10562996	A Rushing Underground Stream	UNDERWATER	natural	worked	natural	stated	As the underground stream becomes narrow		M1	take	
+a-rushing-underground-stream-12467357	patch:mume:12467357	mume:1634211	A Narrow and Deep Underground Stream	UNDERWATER	natural	worked	natural	implied	A Narrow and Deep Underground Stream		M1	take	
+a-rushing-underground-stream-12467357	patch:mume:12467357	mume:2726910	An Underground Stream	UNDERWATER	natural	worked	natural	implied	The rock is smoothly polished by		M1	take	
+a-rushing-underground-stream-12467357	patch:mume:12467357	mume:9154341	The Underground Lake	WATER	natural	worked	natural	stated	This underground lake measures nearly twelve		M1	take	
+a-secret-cave-4476609	cave:mume:4476609	mume:10466845	A Fallen Cellar	CAVERN	built	natural	worked	stated	Dry air fills the cellar		M1	take	
+a-secret-cave-4476609	cave:mume:4476609	mume:7066852	A Secret Cave	CAVERN	built	natural	worked	implied	The cave comes to an end here		M1	take	
+a-small-water-cave-6100644	patch:mume:6100644	mume:10092406	Damp Cave	CAVERN	natural	worked	natural	stated	A smelly, damp cave lies dark here.	worked	M1	no	the materials layer makes it worked
+a-steep-staircase-5334296	cave:mume:5334296	mume:12084810	Small Antechamber	TUNNEL	built	natural	worked	context	near:A Secret Passage		M1	no	context
+a-steep-staircase-5334296	cave:mume:5334296	mume:3962425	A Steep Staircase	TUNNEL	built	natural	worked	implied	the stairs descend into the depths	natural	M1	no	the materials layer makes it natural
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:12272352	A Niche	TUNNEL	natural	worked	natural	stated	the same red stone walls	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:14314029	Under the Mountain	TUNNEL	natural	worked	natural	stated	the unseen ceiling high above	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:15206625	An Underground Lake	WATER	natural	worked	natural	stated	A great underground lake		M1	take	
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:16031273	A Burrow	TUNNEL	natural	worked	natural	stated	standing in a natural burrow	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:2408342	Sleeping Quarters	CAVERN	natural	worked	natural	stated	a spacious cavern with reddish stone walls	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:2458819	A Tunnel Intersection	TUNNEL	natural	worked	natural	stated	This worn tunnel slopes gently	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:4005117	Torturer's Laboratory	TUNNEL	natural	worked	natural	stated	A long, low tunnel extends	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:4669240	A Smelly Pit	TUNNEL	natural	worked	natural	stated	It's a dark sullen cave	worked	M1	no	the materials layer makes it worked
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:6620544	High Cavehall	CAVERN	natural	worked	natural	stated	a high majestic cavehall	worked	M1	no	the materials layer makes it worked
+an-old-mill-8325376	house:mume:8325376	mume:6730299	A Dusty Cellar	TUNNEL	built	natural	worked	implied	between the mill above, and		M1	take	
+angmar-12994237	special:mume:12994237	mume:5745735	Passage	INDOORS	natural	worked	natural	stated	This appears to be a natural fissure	worked	M1	no	the materials layer makes it worked
+angmar-mound	cave:mume:12206087	mume:11309120	Grave	CAVERN	built	natural	worked	implied	this particular grave vault remains unguarded		M1	take	
+angmar-mound	cave:mume:12206087	mume:13497957	In the Grave	TUNNEL	built	natural	worked	implied	A stone made sarcophagus		M1	take	
+angmar-mound	cave:mume:12206087	mume:6174688	Inside an Angmar Burial Mound	TUNNEL	built	natural	worked	implied	as the room above		M1	take	
+angmar-mound	cave:mume:12206087	mume:8624503	Before a Portal	CAVERN	built	natural	worked	implied	A huge stone-portal can be seen		M1	take	
+antti-s-summer-cottage-near-warrens-874222	special:mume:874222	mume:7106088	Halls of the Zaugurz	INDOORS	natural	worked	natural	stated	The cave floor is		M1	no	doubt: Halls of the Zaugurz is INDOORS terrain but its text says cavern and cave floor; whether it is natural or hewn is not said.
+ascetic-quarters-137332	cave:mume:137332	mume:8504838	Ascetic Quarters	TUNNEL	built	natural	worked	context	terrain:TUNNEL		M1	no	context
+barracks-10207823	tower:mume:10207823	mume:3589345	Filthy Pen	INDOORS	built	natural	worked	context	near:Dank Dungeon	natural	M1	no	context
+beginning-of-a-dike-1934357	compact:mume:1934357	mume:13939420	Dusty Crack	CAVERN	natural	worked	natural	stated	from cracks in the ceiling continuously		M1	take	
+beneath-an-overhang-254416	cave:mume:254416	mume:16474698	Beneath an Overhang	CAVERN	natural	worked	natural	implied	A large overhang extends above	worked	M1	no	the materials layer makes it worked
+black-forest-13190100	cave:mume:13190100	mume:6056522	The Chamber	CAVERN	built	natural	worked	stated	The ceiling is a huge dome		M1	take	
+black-forest-13190100	cave:mume:13190100	mume:15709679	The Underground Garden	CAVERN	built	natural	worked	stated	Big pillars hold up a huge		M1	take	
+bottom-of-the-crack-5019414	cave:mume:5019414	mume:14144574	Collapsed Cavern	CAVERN	natural	worked	natural	stated	The rocky ceiling of the cavern		M1	take	
+broad-cave-7414911	cave:mume:7414911	mume:293247	Broad Cave	CAVERN	built	natural	worked	stated	clearly well-built at one time	natural	M1	no	the materials layer makes it natural
+broad-cave-7414911	cave:mume:7414911	mume:4315726	An Ancient Chamber	CAVERN	built	natural	worked	implied	Shards of broken masonry litter dusty corners		M1	take	
+carved-grotto-11826633	cave:mume:11826633	mume:2984296	Stone-lined Passage	TUNNEL	built	natural	worked	implied	water dripping from stalactites		M1	take	
+catacombs-valley	cave:mume:15558782	mume:11571584	Hidden Room	CAVERN	built	natural	worked	stated	a small five foot square room		M1	take	
+catacombs-valley	cave:mume:15558782	mume:14257255	Narrow Passage	MOUNTAINS	natural	worked	natural	stated	The walls arch slightly overhead, tunnel-like		M1	take	
+catacombs-valley	cave:mume:15558782	mume:15126950	Ancient Chamber	CAVERN	built	natural	worked	stated	walls of clean smooth stone		M1	take	
+catacombs-valley	cave:mume:15558782	mume:4025844	Catacombs	TUNNEL	built	natural	worked	stated	a high, smooth stone arch	natural	M1	no	the materials layer makes it natural
+catacombs-valley	cave:mume:15558782	mume:507391	Raised Dais	CAVERN	built	natural	worked	stated	an immense throne of iron		M1	take	
+catacombs-valley	cave:mume:15558782	mume:5928717	Wide Stairs	TUNNEL	built	natural	worked	stated	wide, shallow stairs leads up		M1	take	
+catacombs-valley	cave:mume:15558782	mume:686528	Entrance Hall	CAVERN	built	natural	worked	stated	vaulted ceilings fifty feet overhead		M1	take	
+cave-entrance-77096	cave:mume:77096	mume:2987992	Back of the Cave	CAVERN	natural	worked	natural	stated	This hollowed out cave comes to its end	worked	M1	no	the materials layer makes it worked
+cavern-entrance-8619416	cave:mume:8619416	mume:1867485	Cavern Entrance	INDOORS	natural	worked	natural	stated	This is the entrance of a huge cavern.		M1	take	
+cellar-10223830	cave:mume:10223830	mume:3150515	Cellar	TUNNEL	built	natural	worked	stated	This cellar under the deserted hut		M1	no	doubt: Both rooms are a cellar dug under the hut and walled (a stone floor in the Cellar); I wrote under_rock and built, and the drawing should keep them under the des
+cellar-10223830	cave:mume:10223830	mume:5532285	Hidden Backroom	TUNNEL	built	natural	worked	context	near:Cellar		M1	no	context
+cold-cellar-7369479	cave:mume:7369479	mume:15448425	Cold Cellar	CAVERN	built	natural	worked	stated	This cellar, deep under the hill		M1	no	doubt: The Cold Cellar is dug under the hill but has oak beams and a flagstone floor, and the Cheese Cellar is cut into the hill with a floor of wooden rods: built and
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	mume:13386564	Slanting Corridor	TUNNEL	natural	worked	natural	implied	lacking any sign of chisel or pickax	worked	M1	no	the materials layer makes it worked
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	mume:3146199	Slanting Corridor at the Bottom of a Shaft	TUNNEL	natural	worked	natural	implied	The corridor walls are very smooth	worked	M1	no	the materials layer makes it worked
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	mume:7491179	Large Hall with Massive Pillars	CAVERN	built	natural	worked	implied	This hall is gigantic, spreading dozens		M1	take	
+crumbling-passage-5097184	cave:mume:5097184	mume:2398406	Crumbling Passage	TUNNEL	built	natural	worked	stated	the exit from this underground chamber		M1	take	
+crumbling-passage-5097184	cave:mume:5097184	mume:5496393	Crumbling Passage	TUNNEL	built	natural	worked	implied	The walls here are in better shape		M1	take	
+dark-cave-15262894	cave:mume:15262894	mume:8253386	Steaming Lake	WATER	natural	worked	natural	stated	the surface of this underground lake		M1	take	
+dark-cave-15262894	cave:mume:15262894	mume:5199492	Steaming Lake	WATER	natural	worked	natural	context	near:Steaming Lake		M1	no	context
+dark-cave-15262894	cave:mume:15262894	mume:14082668	Steaming Lake	WATER	natural	worked	natural	stated	the vast chamber in which this lake sits		M1	take	
+dark-cavern-11699631	patch:mume:11699631	mume:2732528	Gusty Underground Cavity	CAVERN	built	natural	worked	stated	A constant gust of air flows through the underground cavity		M1	no	doubt: The Gusty Underground Cavity is a natural depression walled by slate slabs embedded on purpose; it is written built for the laid walls, natural for the floor wo
+dark-entryway-7902471	house:mume:7902471	mume:14598429	Cold Cellar	TUNNEL	built	natural	worked	implied	cool and dry, insulated from the		M1	take	
+dark-subterranean-cave-10871214	enclosed:mume:10871214	fp:3276772fce88	Subterranean Lake	WATER	natural	worked	natural	stated	A large cavern is filled with stagnant murky water.		M1	take	
+dark-subterranean-cave-10871214	enclosed:mume:10871214	fp:6428c039845e	Dark Underwater Cave	UNDERWATER	natural	worked	natural	implied	The grey rocks below the lake's surface		M1	take	
+dark-tunnel-2713166	cave:mume:2713166	mume:10190665	Barricaded Tunnel	TUNNEL	built	natural	worked	context	terrain:TUNNEL		M1	no	context
+dark-tunnel-2713166	cave:mume:2713166	mume:11356748	End of the Tunnel	TUNNEL	built	natural	worked	implied	a wooden walkway leading into the dark tunnel		M1	take	
+dark-tunnel-2713166	cave:mume:2713166	mume:7561329	Dark Storage Cellar	INDOORS	built	natural	worked	implied	the uneven floor of the cellar	natural	M1	no	the materials layer makes it natural
+deep-beneath-the-earth-1736654	cave:mume:1736654	fp:36a1d7d0ff76	Deep beneath the Earth	CAVERN	natural	worked	natural	stated	Far beneath the earth, this damp cave	worked	M1	no	the materials layer makes it worked
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	mume:4843434	At the Bottom of a Long Shaft	TUNNEL	natural	worked	natural	stated	an almost vertical natural fissure	worked	M1	no	the materials layer makes it worked
+deep-murky-mud-8584638	patch:mume:8584638	mume:1832809	Deadly Mud	INDOORS	natural	worked	natural	context	near:Very Foul, Stinking Water		M1	no	context
+deep-murky-mud-8584638	patch:mume:8584638	mume:6793244	Very Foul, Stinking Water	WATER	natural	worked	natural	context	near:A Foul, Shallow Pond of Mud		M1	no	context
+demolished-gate-in-a-rockwall-3363643	cave:mume:3363643	mume:14864922	Massive Tunnel	TUNNEL	natural	worked	natural	stated	a curtain of shadow obscures the ceiling	worked	M1	no	the materials layer makes it worked
+descending-into-the-depths-4510794	cave:mume:4510794	mume:6127590	Scorched Chamber	TUNNEL	natural	worked	natural	implied	The cavern resembles the inside of a bubble	worked	M1	no	the materials layer makes it worked
+descending-into-the-depths-4510794	cave:mume:4510794	mume:7302453	Scorched Chamber	TUNNEL	natural	worked	natural	implied	The walls of this cavern are	worked	M1	no	the materials layer makes it worked
+drier-cavern-1222514	patch:mume:1222514	fp:704396655cc2	Underwater Pool	WATER	natural	worked	natural	stated	The river must be right over		M1	take	
+dunland-7103648	patch:mume:7103648	fp:1fa54027d324		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	fp:7d87e84b123e		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	fp:4997ef6b2228	A Pit	WATER	natural	worked	natural	stated	the pit is some fifty feet deep		M1	take	
+dunland-7103648	patch:mume:7103648	fp:8d9c5ebabb76		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	fp:19ef8986d82f		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	fp:3676c4fbdd49		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	fp:bc728ad45815	A Pit	INDOORS	natural	worked	natural	stated	The pit is shallow and narrow	worked	M1	no	the materials layer makes it worked
+dunland-7103648	patch:mume:7103648	mume:12183101	Underwater Corridor	UNDERWATER	natural	worked	natural	stated	the end of the underground corridor		M1	take	
+dunland-7103648	patch:mume:7103648	fp:c373e9b01fb4		INDOORS	natural	worked	natural	guess			M1	no	guess
+dunland-7103648	patch:mume:7103648	mume:1015797	Icy Chamber	CAVERN	natural	worked	natural	stated	This room is composed of solid ice	worked	M1	no	the materials layer makes it worked
+dunland-7103648	patch:mume:7103648	mume:10535814	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	forming a small snug chamber		M1	take	
+dunland-7103648	patch:mume:7103648	mume:11393350	Underwater Cavern	UNDERWATER	natural	worked	natural	implied	This chamber is narrower towards the east	worked	M1	no	the materials layer makes it worked
+dunland-7103648	patch:mume:7103648	mume:12066613	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	forming a small underwater room		M1	take	
+dunland-7103648	patch:mume:7103648	mume:12112907	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	whips around this small cavern		M1	take	
+dunland-7103648	patch:mume:7103648	mume:12193364	Underwater Corridor	UNDERWATER	natural	worked	natural	stated	a narrow underwater corridor	worked	M1	no	the materials layer makes it worked
+dunland-7103648	patch:mume:7103648	mume:14851374	Underground River	WATER	natural	worked	natural	stated	a low corridor heading east through		M1	take	
+dunland-7103648	patch:mume:7103648	mume:15287054	An Air Pocket	WATER	natural	worked	natural	stated	a ragged ceiling some six inches above		M1	take	
+dunland-7103648	patch:mume:7103648	mume:16444863	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	a large underwater cavern		M1	take	
+dunland-7103648	patch:mume:7103648	mume:2163611	Underwater Corridor	UNDERWATER	natural	worked	natural	stated	where the mountain was ripped apart		M1	take	
+dunland-7103648	patch:mume:7103648	mume:2864603	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	a very large submerged cavern		M1	take	
+dunland-7103648	patch:mume:7103648	mume:5640450	Underwater Corridor	UNDERWATER	natural	worked	natural	stated	The corridor is very narrow and ragged	worked	M1	no	the materials layer makes it worked
+dunland-7103648	patch:mume:7103648	mume:640165	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	This is a very small cavern		M1	take	
+dunland-7103648	patch:mume:7103648	mume:9805699	Underwater Cavern	UNDERWATER	natural	worked	natural	stated	the ceiling has caved in		M1	take	
+earthen-barrow-11857105	house:mume:11857105	mume:4517450	Dry Earthy Hollow	INDOORS	natural	worked	natural	stated	this earthy hollow was not made by man		M1	take	
+elven-village-1415460	compact:mume:1415460	mume:10584603	Empty Corridor	TUNNEL	built	natural	worked	implied	Thick stone columns support the roof		M1	no	doubt: The Empty Corridor is terrain TUNNEL but its text gives a built undercroft with stone columns holding a roof; it is written under_rock and built, and how deep i
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:4635032	Vast Cavern	CAVERN	natural	worked	natural	stated	ceiling is hidden in a shroud of gloom	worked	M1	no	the materials layer makes it worked
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:786329	Great Cavern by an Alcove	CAVERN	natural	worked	natural	stated	this enormous tunnel-like cavern	worked	M1	no	the materials layer makes it worked
+entrance-to-a-dreadful-cave-7042586	cave:mume:7042586	mume:16376502	Dreadful Cave	CAVERN	natural	worked	natural	stated	ceiling are dark red-brown, smooth and sooted	worked	M1	no	the materials layer makes it worked
+entrance-to-a-tunnel-10331412	cave:mume:10331412	mume:12182403	Submerged Cavern	UNDERWATER	natural	worked	natural	stated	The cavern walls are marked by many		M1	take	
+forgotten-cellar-10271549	house:mume:10271549	mume:2396461	Dead-end Tunnel	CAVERN	natural	worked	natural	stated	The walls, ceiling, and floor are all	worked	M1	no	the materials layer makes it worked
+fortress-13373470	tower:mume:13373470	mume:12522787	Beneath the Fortress	CAVERN	built	natural	worked	implied	You can hear the ancient stones groan		M1	no	doubt: Beneath the Fortress has CAVERN terrain while its text speaks of ancient stones and carved walls, which reads as built masonry rather than a natural cave.
+glacier-ice-cave-11288230	cave:mume:11288230	mume:3003453	Glacier Ice Cave	CAVERN	natural	worked	natural	stated	broadens into a frozen cave	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:11322467	Caved-in Bend in a Tunnel	TUNNEL	natural	worked	natural	implied	ends abruptly in a huge cave-in	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:11447748	A Cave	INDOORS	natural	worked	natural	stated	dips lower into the bowels of the earth	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:12826579	Underground Stream	INDOORS	natural	worked	natural	stated	somewhere higher up in the caves	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:12999802	A Cavern	INDOORS	natural	worked	natural	stated	Naturally built by the forces of underground streams	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:1310515	Rocky Hole	INDOORS	natural	worked	natural	stated	lies a deep rocky hole	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:13367291	A Natural Crack	TUNNEL	natural	worked	natural	implied	leaving a natural opening in this wall	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:13690022	A Cave	INDOORS	natural	worked	natural	implied	an irregular and sunken hole	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:14905772	Rocky Passage	TUNNEL	natural	worked	natural	implied	twists and turns its way across the chasm	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:15781442	Well Bottom	UNDERWATER	built	natural	worked	implied	Ancient stones line the bottom of the well		M1	take	
+goblin-town-15758418	patch:mume:15758418	mume:3666142	A Rocky Cove	INDOORS	natural	worked	natural	implied	Sheltered by the jagged rocks encircling it	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:535656	Down a Well	UNDERWATER	built	natural	worked	context	near:Well of the Ancients		M1	no	context
+goblin-town-15758418	patch:mume:15758418	mume:5874698	Hidden Cavern	CAVERN	natural	worked	natural	stated	Stalactites still hang true	worked	M1	no	the materials layer makes it worked
+goblin-town-15758418	patch:mume:15758418	mume:896649	A Dark Lake	SHALLOW	natural	worked	natural	implied	emptying into a large, underground lake	worked	M1	no	the materials layer makes it worked
+hall-of-celebration-11017434	patch:mume:11017434	mume:13658174	Obsidian Room	CAVERN	built	natural	worked	context	near:Friendship Hall	natural	M1	no	context
+hall-of-celebration-11017434	patch:mume:11017434	mume:15422431	Obsidian Room	CAVERN	built	natural	worked	implied	The entire room is inlaid in obsidian	natural	M1	no	the materials layer makes it natural
+hidden-camp-6418369	patch:mume:6418369	mume:14056024	Hidden Camp	INDOORS	natural	worked	natural	implied	Hidden in a crevice, this camp		M1	no	doubt: The Hidden Camp is terrain INDOORS, but its text is a small natural cavern in a crevice with no built roof; it was drawn under_rock natural.
+hidden-passage-1758033	house:mume:1758033	mume:11914490	Cave in the Tower Hills	CAVERN	natural	worked	natural	stated	a very small cave in the Tower Hills	worked	M1	no	the materials layer makes it worked
+hidden-passage-1758033	house:mume:1758033	mume:16344413	Cave in the Tower Hills	CAVERN	natural	worked	natural	stated	a very small cave in the Tower Hills	worked	M1	no	the materials layer makes it worked
+humid-cavern-5679961	cave:mume:5679961	mume:11139000	Humid Cavern	INDOORS	natural	worked	natural	stated	in these subterranean confines		M1	take	
+humid-cavern-5679961	cave:mume:5679961	mume:12609419	The Lair of the Spider	INDOORS	natural	worked	natural	implied	The earthen walls are draped in layers		M1	take	
+in-a-low-roofed-cave-10551016	cave:mume:10551016	fp:a501ce8b666d	In a Low-Roofed Cave	TUNNEL	natural	worked	natural	stated	A wide, round hole punctures the low roof	worked	M1	no	the materials layer makes it worked
+in-the-corridor-169408	enclosed:mume:169408	mume:6022153	In the Corridor	TUNNEL	built	natural	worked	implied	The black and moist earthen floor		M1	take	
+in-the-rushing-torrent-14119973	patch:mume:14119973	fp:6965e9de1b8b	In an Underground Spring	UNDERWATER	natural	worked	natural	implied	polished rock sides of the waterway		M1	no	doubt: In an Underground Spring has 'polished rock sides', read as natural water-worn rock; check whether the drawing should show it as hewn.
+inside-a-farmhouse-9383626	house:mume:9383626	mume:5898411	Root Cellar	TUNNEL	built	natural	worked	stated	this crude cellar was dug		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:10851000	Inside the Catacombs	INDOORS	natural	worked	natural	implied	associated with this entire cavern		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:1253743	Eastward Branch	INDOORS	natural	worked	natural	implied	sparkling down the length of the tunnel	worked	M1	no	the materials layer makes it worked
+inside-the-catacombs-11682690	cave:mume:11682690	mume:16334992	Scalding Steam	INDOORS	natural	worked	natural	context	near:Side Shaft		M1	no	context
+inside-the-catacombs-11682690	cave:mume:11682690	mume:16549577	Inside the Catacombs	INDOORS	natural	worked	natural	stated	threads of web spindle to the ceiling		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:1895021	Inside the Catacombs	INDOORS	natural	worked	natural	context	near:Opened Cavern		M1	no	context
+inside-the-catacombs-11682690	cave:mume:11682690	mume:4452349	The Darkened Corridor	INDOORS	natural	worked	natural	implied	the moist earthen walls		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:4486565	Inside the Catacombs	INDOORS	natural	worked	natural	context	near:Inside the Catacombs		M1	no	context
+inside-the-catacombs-11682690	cave:mume:11682690	mume:4749400	Damp Cave	INDOORS	natural	worked	natural	stated	a crevice in the ceiling		M1	no	doubt: Eastward Branch, Damp Cave and the catacomb rooms read as natural rock ('smooth worn rock', 'A Natural Cavern', earthen and webbed walls) while the western corr
+inside-the-catacombs-11682690	cave:mume:11682690	mume:5923554	Inside the Catacombs	INDOORS	natural	worked	natural	implied	Thick cobwebs cover the tunnel		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:6548497	Inside the Catacombs	INDOORS	natural	worked	natural	context	near:Inside the Catacombs		M1	no	context
+inside-the-catacombs-11682690	cave:mume:11682690	mume:7505102	Inside the Catacombs	INDOORS	natural	worked	natural	implied	hanging from the walls and and corridors		M1	take	
+inside-the-catacombs-11682690	cave:mume:11682690	mume:7980240	Eastward Branch	INDOORS	natural	worked	natural	implied	echos from the walls ahead		M1	no	doubt: Eastward Branch, Damp Cave and the catacomb rooms read as natural rock ('smooth worn rock', 'A Natural Cavern', earthen and webbed walls) while the western corr
+inside-the-catacombs-11682690	cave:mume:11682690	mume:8448260	A Natural Cavern	INDOORS	natural	worked	natural	stated	from the high vaulted ceiling		M1	no	doubt: The one-way hidden crack down from A Natural Cavern lands in the Secret Tunnel, which the Bleak Hills also reach directly by a plug up and a door north; the tun
+inside-the-tree-trunk-4823071	house:mume:4823071	mume:6789829	Below the Huge Tree	INDOORS	natural	worked	natural	stated	this small cavern		M1	take	
+large-cave-in-a-hillside-16580498	cave:mume:16580498	mume:10689202	Backcave	CAVERN	natural	worked	natural	stated	support the looming ceiling, torn and cracked	worked	M1	no	the materials layer makes it worked
+muddy-tunnel-3642064	cave:mume:3642064	mume:15179098	Muddy Cavern	CAVERN	built	natural	worked	implied	Old and rotten wooden shores are stabilizing the		M1	no	doubt: Muddy Cavern's wooden shores are timber laid in a natural muddy cavern; written built for the shoring, but the walls may be better drawn natural with timber pro
+muggy-tunnel-15651190	patch:mume:15651190	mume:15710027	Collapsed End	TUNNEL	built	natural	worked	stated	The underground dwelling at one time		M1	no	doubt: Muggy Tunnel's walls are 'of natural materials' (mud and roots) but it reads as a burrow dug by the small folk of Collapsed End; check whether it should be draw
+narrow-crack-12163230	cave:mume:12163230	fp:a67f0be534a6	Long-forgotten Dungeon	TUNNEL	built	natural	worked	stated	The ceiling of this grim room is low	natural	M1	no	the materials layer makes it natural
+narrow-crack-12163230	cave:mume:12163230	mume:9315195	Underground Shore	CAVERN	natural	worked	natural	stated	A huge underground pool of water fills	worked	M1	no	the materials layer makes it worked
+narrow-tunnel-7698561	cave:mume:7698561	fp:6add1eae0e59	Bottom of the Pool	UNDERWATER	natural	worked	natural	stated	penetrate the surface above. The bottom of		M1	take	
+natural-cavern-4806058	cave:mume:4806058	mume:5558738	Natural Cavern	CAVERN	natural	worked	natural	stated	seeping through cracks in the cavern walls and ceiling	worked	M1	no	the materials layer makes it worked
+nether-route-12976958	cave:mume:12976958	mume:11028834	Wolf Cage	CAVERN	built	natural	worked	implied	A shadowed ledge has been made into a cage	natural	M1	no	the materials layer makes it natural
+nether-route-12976958	cave:mume:12976958	mume:12317325	Fissured Cavern	CAVERN	natural	worked	natural	stated	great fissures scar the ceiling between	worked	M1	no	the materials layer makes it worked
+nether-route-12976958	cave:mume:12976958	mume:13508717	Hidden Guardpost	CAVERN	built	natural	worked	stated	The ceiling has large wooden beams		M1	take	
+nether-route-12976958	cave:mume:12976958	mume:15566611	Immense Cavern	CAVERN	natural	worked	natural	implied	Smooth, grey rock walls line the cave	worked	M1	no	the materials layer makes it worked
+nether-route-12976958	cave:mume:12976958	mume:15637154	Underground Crossway	TUNNEL	built	natural	worked	stated	solid walls and a dry ceiling	natural	M1	no	the materials layer makes it natural
+nether-route-12976958	cave:mume:12976958	mume:7230941	Large Cavern	CAVERN	natural	worked	natural	implied	thin, dark roots protrude from the ceiling	worked	M1	no	the materials layer makes it worked
+ost-in-edhil-648794	patch:mume:648794	mume:10797729	Flooded Channel	UNDERWATER	natural	worked	natural	stated	leads north under the granite bluff		M1	take	
+ost-in-edhil-648794	patch:mume:648794	mume:11207079	Watery End	UNDERWATER	natural	worked	natural	implied	the close granite roof that covered this passage		M1	take	
+pitch-black-squalor-5784432	cave:mume:5784432	mume:5540032	Pitch Black Squalor	INDOORS	natural	worked	natural	implied	Small ridges along the cave wall	worked	M1	no	the materials layer makes it worked
+rimy-cave-11270315	cave:mume:11270315	mume:744952	Storage Room	CAVERN	natural	worked	natural	stated	essentially a natural cavern	worked	M1	no	the materials layer makes it worked
+rock-walled-tunnel-1383819	cave:mume:1383819	mume:14021393	Rock-walled Tunnel	TUNNEL	built	natural	worked	stated	up to the surface through a small opening	natural	M1	no	the materials layer makes it natural
+rock-walled-tunnel-1383819	cave:mume:1383819	mume:15901175	Rock-walled Tunnel	TUNNEL	built	natural	worked	stated	the ceiling is supported by thick beams	natural	M1	no	the materials layer makes it natural
+rocky-cavern-7048574	patch:mume:7048574	mume:11353338	Entrance to a Cave	CAVERN	natural	worked	natural	stated	The floor of this cave is covered	worked	M1	no	the materials layer makes it worked
+rocky-cavern-7048574	patch:mume:7048574	mume:582354	Rocky Cavern	CAVERN	natural	worked	natural	implied	The cavern is filled with all types	worked	M1	no	the materials layer makes it worked
+rough-cavern-5892487	cave:mume:5892487	mume:14629966	Grimy Pool	INDOORS	natural	worked	natural	implied	a depression in the cavern's floor	worked	M1	no	the materials layer makes it worked
+rough-cavern-5892487	cave:mume:5892487	mume:16195003	Stone Intersection	INDOORS	natural	worked	natural	implied	if this was originally a cave		M1	no	doubt: Rough Cavern, Storage Room and Dark and Eerie Sanctum say nothing of their walls; they are written hewn from the worked rooms round them, while Stone Intersecti
+rough-cavern-5892487	cave:mume:5892487	mume:259410	Deplorable Cell	INDOORS	natural	worked	natural	implied	bolted into the solid stone	worked	M1	no	the materials layer makes it worked
+rough-cavern-5892487	cave:mume:5892487	mume:2611173	At a Guard Post	INDOORS	natural	worked	natural	implied	The cavern narrows here	worked	M1	no	the materials layer makes it worked
+rough-cavern-5892487	cave:mume:5892487	mume:3624735	Soiled Troll-pit	INDOORS	natural	worked	natural	implied	The floor of this nasty cavern		M1	take	
+sandy-cave-9798646	cave:mume:9798646	mume:11179596	Sandy Cave	TUNNEL	natural	worked	natural	stated	arching until they join seamlessly overhead	worked	M1	no	the materials layer makes it worked
+sandy-cave-9798646	cave:mume:9798646	mume:8197506	Damp Cavern	CAVERN	natural	worked	natural	stated	water dripping through the ceiling	worked	M1	no	the materials layer makes it worked
+slate-tunnel-16754051	cave:mume:16754051	mume:9433446	Slate Tunnel	TUNNEL	natural	worked	natural	stated	slabs of slate have fallen from the ceiling	worked	M1	no	the materials layer makes it worked
+slimy-cave-14517899	cave:mume:14517899	mume:12612742	Slimy Cave	CAVERN	natural	worked	natural	stated	A small, black cave lies beneath the ruins	worked	M1	no	the materials layer makes it worked
+sloping-cave-4884049	enclosed:mume:4884049	mume:9382493	Black Lake	WATER	natural	worked	natural	stated	Drops fall in a constant shower from		M1	take	
+sloping-corridor-11747211	cave:mume:11747211	fp:fbd8a94148f3	Icy Blackness	UNDERWATER	natural	worked	natural	implied	through a narrow cleft barely big enough		M1	no	doubt: The three Icy Blackness rooms are a water-filled tube under rock (terrain UNDERWATER, flagged LIT): `under_rock`, natural; the Flooded Mineshaft behind a hidden
+small-cave-3340854	cave:mume:3340854	mume:3154511	Small Cave	TUNNEL	natural	worked	natural	implied	The entrance to the cave in the west	worked	M1	no	the materials layer makes it worked
+small-cave-5134608	cave:mume:5134608	mume:9703641	Dark Tunnel	TUNNEL	natural	worked	natural	implied	The walls of the tunnel are made	worked	M1	no	the materials layer makes it worked
+smelly-cave-15567552	cave:mume:15567552	mume:2846845	Home of the Giants	CAVERN	built	natural	worked	implied	The high arched vaulting still remains		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:12864466	Depository	CAVERN	built	natural	worked	stated	installed to keep the ceiling from collapsing		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:14408757	Landing	CAVERN	built	natural	worked	stated	with hand-worked walls and ceiling		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:16137126	Stream under an Overhang	WATER	natural	worked	natural	stated	the forest floor above forms a natural roof		M1	take	
+smugglers-burrow-8082597	patch:mume:8082597	mume:7871354	Smugglers' Burrow	CAVERN	built	natural	worked	stated	ducking under a very low ceiling		M1	take	
+steep-gravel-passageway-16061021	enclosed:mume:16061021	fp:807c55edb9b9	Cobwebbed Corridor	TUNNEL	built	natural	worked	implied	covers the stony ground of this old corridor		M1	take	
+steep-gravel-passageway-16061021	enclosed:mume:16061021	fp:834fa5ea1f5d	A Cobwebbed Chamber	CAVERN	built	natural	worked	implied	The floor is made of large flagstones		M1	take	
+subterranean-torrent-7317271	patch:mume:7317271	mume:11807469	Subterranean River	WATER	natural	worked	natural	stated	The arched ceiling lowers even more		M1	take	
+subterranean-torrent-7317271	patch:mume:7317271	mume:11918357	Narrow Tunnel	TUNNEL	natural	worked	natural	implied	Dark grey stone makes up most of the tunnel	worked	M1	no	the materials layer makes it worked
+subterranean-torrent-7317271	patch:mume:7317271	mume:14831961	Subterranean Torrent	WATER	natural	worked	natural	implied	constantly erode the walls into a smooth texture	worked	M1	no	the materials layer makes it worked
+subterranean-torrent-7317271	patch:mume:7317271	mume:16775837	Subterranean River	WATER	natural	worked	natural	stated	Below the arched ceiling, the underground streams		M1	take	
+subterranean-torrent-7317271	patch:mume:7317271	mume:4411724	Subterranean Torrent	WATER	natural	worked	natural	implied	the smooth, wet walls offer nearly no handholds	worked	M1	no	the materials layer makes it worked
+subterranean-torrent-7317271	patch:mume:7317271	mume:6222879	Subterranean Torrent	WATER	natural	worked	natural	context	flag:NO_SUNDEATH	worked	M1	no	context
+subterranean-torrent-7317271	patch:mume:7317271	mume:8825303	Large Subterranean Lake	WATER	natural	worked	natural	stated	water is dripping from the high ceiling		M1	take	
+subterranean-torrent-7317271	patch:mume:7317271	mume:9649189	Subterranean Torrent	WATER	natural	worked	natural	stated	Both the ceiling and walls are covered	worked	M1	no	the materials layer makes it worked
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:10179520	Smooth Winding Tunnel	CAVERN	natural	worked	natural	implied	Something dug or eroded this tunnel	worked	M1	no	the materials layer makes it worked
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:10282948	Submerged Cave	UNDERWATER	natural	worked	natural	stated	no space between the rock above the water		M1	take	
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:11852267	Ancient Stone Walkway	CAVERN	built	natural	worked	implied	Torches have been hung on the walls		M1	take	
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:13278431	Ancient Stone Walkway	CAVERN	built	natural	worked	implied	juts out from the wall like a sword		M1	take	
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:14062954	Dark Grotto	CAVERN	natural	worked	natural	stated	branching up to the ceiling	worked	M1	no	the materials layer makes it worked
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:14414370	Bridge over a Pool of Darkness	CAVERN	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:1563429	Weatherworn Guard Cave	CAVERN	natural	worked	natural	stated	A weather-beaten cave provides some form of shelter	worked	M1	no	the materials layer makes it worked
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:3623977	Ancient Stone Walkway	CAVERN	built	natural	worked	implied	dark metal doors contrast with the rock wall	natural	M1	no	the materials layer makes it natural
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:5494318	Stone Courtyard	CAVERN	natural	worked	natural	implied	the west wall of the tunnel	worked	M1	no	the materials layer makes it worked
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:7200729	Ancient Stone Walkway	CAVERN	built	natural	worked	implied	A stone causeway perfectly level and smooth		M1	take	
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:7776907	Curving Dirt Tunnel	CAVERN	natural	worked	natural	implied	a textured amalgamation of stone and earth	worked	M1	no	the materials layer makes it worked
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	fp:2bfbd6fb9211	The Snakepit	INDOORS	natural	worked	natural	implied	seems to be a natural cavity		M1	take	
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	mume:5452509	The Wightlord's Chamber	INDOORS	built	natural	worked	context	near:The Sacrificial Hall	natural	M1	no	context
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	mume:591796	The Sacrificial Hall	INDOORS	built	natural	worked	implied	North there is a small underground beach	natural	M1	no	the materials layer makes it natural
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	mume:7422441	The Underground Beach	SHALLOW	natural	worked	natural	stated	the stream that has hollowed out the hill		M1	take	
+the-brockenbores-4013152	cave:mume:4013152	mume:14980821	The Brockenbores	TUNNEL	natural	worked	natural	stated	cold stone walls seems to close in	worked	M1	no	the materials layer makes it worked
+the-dark-hall-10409313	cave:mume:10409313	mume:10992644	The Hidden Room	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:11580775	The Dark Hall	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:1201701	The Small Library	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:2388454	The Dark Hall	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:3083151	Entrance to the Dark Chapel	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:3951306	The Dark Hall	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-dark-hall-10409313	cave:mume:10409313	mume:7677064	The Praying Room	TUNNEL	built	natural	worked	context	flag:NO_SUNDEATH		M1	no	context
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:10293904	An Underground River	WATER	natural	worked	natural	stated	A swift underground stream		M1	take	
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:11719120	The Grey-tiled Tunnel	TUNNEL	built	natural	worked	stated	The neatly paved passage continues west		M1	take	
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:13681466	The Grey-tiled Tunnel	TUNNEL	built	natural	worked	stated	the grey tiling that paves the floor		M1	take	
+the-shire-10399411	cave:mume:10399411	mume:7586290	Underwater Cave	UNDERWATER	natural	worked	natural	stated	You have entered an underwater cave		M1	take	
+the-troll-warrens-5398320	patch:mume:5398320	mume:15572114	Bottom of a Natural Chimney	TUNNEL	natural	worked	natural	stated	a natural fissure in the rock	worked	M1	no	the materials layer makes it worked
+the-troll-warrens-5398320	patch:mume:5398320	mume:15827575	Marble Vault	CAVERN	natural	worked	natural	stated	The walls and ceiling of this vault	worked	M1	no	the materials layer makes it worked
+the-trollshaws-13878962	patch:mume:13878962	fp:a20515aedb23	Certain Death	INDOORS	natural	worked	natural	stated	this broad crack in the bedrock	worked	M1	no	the materials layer makes it worked
+the-trollshaws-13878962	patch:mume:13878962	mume:12825650	Conglomeration of Rubble	CAVERN	natural	worked	natural	stated	The ceiling is shaped like an enormous	worked	M1	no	the materials layer makes it worked
+the-trollshaws-13878962	patch:mume:13878962	mume:14415208	Certain Death	INDOORS	natural	worked	natural	stated	this broad crack in the bedrock	worked	M1	no	the materials layer makes it worked
+the-trollshaws-13878962	patch:mume:13878962	mume:15664787	Heart of the Mountain	CAVERN	natural	worked	natural	stated	far inside the mountain	worked	M1	no	the materials layer makes it worked
+the-trollshaws-13878962	patch:mume:13878962	mume:16769044	Webbed Tunnel	TUNNEL	natural	worked	natural	implied	cover holes and cavities in the walls	worked	M1	no	the materials layer makes it worked
+troll-lair-12000694	enclosed:mume:12000694	mume:3425248	Back Of Cave	INDOORS	natural	worked	natural	stated	the end of this dirty cave		M1	take	
+troll-lair-12000694	enclosed:mume:12000694	mume:4127540	Troll Lair	INDOORS	natural	worked	natural	stated	is roaming the cave		M1	take	
+tunnel-end-12660008	cave:mume:12660008	mume:15017645	Watery Chamber	WATER	natural	worked	natural	stated	The ceiling is higher than in other parts		M1	take	
+tunnel-entrance-2200333	cave:mume:2200333	mume:1162620	Underground Lake	WATER	natural	worked	natural	stated	This lake exists deep under the hills		M1	take	
+tunnel-entrance-2200333	cave:mume:2200333	mume:15183471	Long Winding Tunnel	TUNNEL	natural	worked	natural	stated	Stalactites hang from the ceiling	worked	M1	no	the materials layer makes it worked
+tunnel-entrance-2200333	cave:mume:2200333	mume:815658	Tunnel Entrance	TUNNEL	natural	worked	natural	stated	carved through the bedrock by a river	worked	M1	no	the materials layer makes it worked
+tunnel-under-the-cemetery-16550310	cave:mume:16550310	mume:7845250	In an Old Tomb	TUNNEL	built	natural	worked	implied	In an Old Tomb		M1	take	
+under-the-mountain-7620099	cave:mume:7620099	mume:10644624	Under the Mountain	CAVERN	natural	worked	natural	stated	you find a small cave	worked	M1	no	the materials layer makes it worked
+underground-crypt-9260672	cave:mume:9260672	mume:13221982	Collapsed Junction	TUNNEL	natural	worked	natural	stated	burrowing deep into the rock	worked	M1	no	the materials layer makes it worked
+underground-crypt-9260672	cave:mume:9260672	mume:2327783	Underground Crypt	CAVERN	natural	worked	natural	stated	one would expect so deep underground	worked	M1	no	the materials layer makes it worked
+underground-lake-13365065	cave:mume:13365065	mume:13365065	Underground Lake	RAPIDS	natural	worked	natural	stated	the roof becomes lower and lower	worked	M1	no	the materials layer makes it worked
+underground-lake-13365065	cave:mume:13365065	mume:7825967	Bend in the Lake	RAPIDS	natural	worked	natural	stated	the distance between the roof and the water		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:10142875	Bends of an Underground River	WATER	natural	worked	natural	stated	stalactites hang from the ceiling		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:12119062	Narrow Watery Passage	WATER	natural	worked	natural	implied	The underground river narrows here	worked	M1	no	the materials layer makes it worked
+underground-river-9133554	cave:mume:9133554	mume:14393380	Dank and Cavernous Pool	WATER	natural	worked	natural	stated	Water swirls around this cavern		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:15493030	Swirling Pool	WATER	natural	worked	natural	implied	wet walls of dirt and clay surround		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:1905342	Underground River	WATER	natural	worked	natural	stated	The ceiling hangs low over this underground river		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:3353509	Submerged Passage	UNDERWATER	natural	worked	natural	implied	come to a surface far above		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:7330770	Underground River	WATER	natural	worked	natural	implied	leaving little room for air		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:7482496	Pool of Swirling Water	WATER	natural	worked	natural	stated	The walls and ceiling covered in		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:768812	Submerged Passage	UNDERWATER	natural	worked	natural	implied	the muck-covered walls closing in		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:8147965	Underground River	WATER	natural	worked	natural	implied	slick brown walls guiding it		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:8876453	Underground Pool	WATER	natural	worked	natural	implied	surrounded by rock on all sides		M1	take	
+underground-river-9133554	cave:mume:9133554	mume:9133554	Underground River	WATER	natural	worked	natural	stated	An underground river flows through the dank tunnel		M1	take	
+underground-stream-10909634	cave:mume:10909634	mume:3722763	Underground Stream	WATER	natural	worked	natural	stated	the ceiling bulges downward		M1	take	
+underground-stream-13082250	patch:mume:13082250	fp:98d90a2d6b23	Underground Stream	WATER	natural	worked	natural	implied	The northern cavern above has been boarded off		M1	take	
+underground-stream-13082250	patch:mume:13082250	fp:9b7b3407d170	Cavern Lake	WATER	natural	worked	natural	stated	lake that fills the huge, domed cave		M1	take	
+underground-stream-13082250	patch:mume:13082250	mume:12765825	Boarded up Cave	CAVERN	built	natural	worked	stated	surround the walls of this dark cave	natural	M1	no	the materials layer makes it natural
+underground-stream-15906385	patch:mume:15906385	mume:4385030	Underground Stream	WATER	natural	worked	natural	stated	The blackened cavern walls have been worn smooth		M1	take	
+underground-stream-15906385	patch:mume:15906385	mume:4874663	Water-filled Tunnel	WATER	natural	worked	natural	implied	the walls of the tunnel have been smoothed		M1	take	
+underground-stream-15906385	patch:mume:15906385	mume:7816356	Underground Stream	WATER	natural	worked	natural	stated	The dark cave is smooth		M1	take	
+underground-stream-15906385	patch:mume:15906385	mume:8654437	Underground Pool	WATER	natural	worked	natural	implied	there are underground routes		M1	take	
+warm-cave-8899826	cave:mume:8899826	mume:3753592	Warm Cave	INDOORS	natural	worked	natural	stated	The red-stone walls of this cave	worked	M1	no	the materials layer makes it worked
+watery-cave-9955192	enclosed:mume:9955192	mume:6299171	Underwater Grave	UNDERWATER	natural	worked	natural	implied	Dark, still water fills this small cave.		M1	take	
+weathertop-16715582	patch:mume:16715582	mume:2714657	The Vault of Athoin	SHALLOW	natural	worked	natural	implied	reverberates within the great chamber		M1	take	
+a-cramped-earth-tunnel-12365082	cave:mume:12365082	mume:15793166	A Cramped Earth Tunnel	TUNNEL	hewn	natural	worked	stated	fall from the tunnel's roof occasionally		M2	no	hewn: batch M2, the user's word
+a-cramped-earth-tunnel-12365082	cave:mume:12365082	mume:1679753	A Cramped Earth Tunnel	TUNNEL	hewn	natural	worked	implied	not a natural thing		M2	no	hewn: batch M2, the user's word
+a-dark-hall-5452661	cave:mume:5452661	fp:a27ac977c94d	A Side Tunnel	TUNNEL	hewn	natural	worked	stated	You enter a small side tunnel.		M2	no	hewn: batch M2, the user's word
+a-dark-hall-5452661	cave:mume:5452661	fp:ef384fd318ea	A Rough Damp Tunnel	TUNNEL	hewn	natural	worked	implied	you have to keep one hand on the wall		M2	no	hewn: batch M2, the user's word
+a-dark-hall-5452661	cave:mume:5452661	fp:a67e9d821b6e	Rock Face	TUNNEL	hewn	natural	worked	stated	what must be the rock face		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:16012562	In a Low-roofed Tunnel	TUNNEL	hewn	natural	worked	implied	Cramped and dark, this tunnel would		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:2196982	At a Nexus	TUNNEL	hewn	natural	worked	implied	Three tunnels meet here, branching off		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:3485958	A Crumbling Tunnel	TUNNEL	hewn	natural	worked	stated	tunnel cuts into the cold, hard rock		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:4020832	At a Caved-in Tunnel	CAVERN	hewn	natural	worked	stated	has been burrowed into the rock		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:4317039	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof of the tunnel is		M2	no	hewn: batch M2, the user's word
+a-dark-tunnel-5852447	cave:mume:5852447	mume:6884661	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	as it squeezes through the bedrock		M2	no	hewn: batch M2, the user's word
+a-filthy-tunnel-9467343	cave:mume:9467343	mume:732241	Dark Tunnel	TUNNEL	hewn	natural	worked	implied	Sturdy supports line the tunnel, holding up		M2	no	hewn: batch M2, the user's word
+a-filthy-tunnel-9467343	cave:mume:9467343	mume:8909557	A Filthy Tunnel	TUNNEL	hewn	natural	worked	stated	Low tunnels were dug into the side		M2	no	hewn: batch M2, the user's word
+a-filthy-tunnel-9467343	cave:mume:9467343	mume:9515942	Squalid Cavern	CAVERN	hewn	natural	worked	implied	from the floor to the ceiling		M2	no	hewn: batch M2, the user's word
+a-flooded-escape-tunnel-7062201	enclosed:mume:7062201	mume:11207919	A Flooded Tunnel Bend	WATER	hewn	natural	worked	implied	towards the rocky walls	natural	M2	no	hewn: batch M2, the user's word
+a-flooded-escape-tunnel-7062201	enclosed:mume:7062201	mume:13279264	Entrance to a Flooded Tunnel	TUNNEL	hewn	natural	worked	stated	this passage was dug as		M2	no	hewn: batch M2, the user's word
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:16065325	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	a gaping maw carved in the very ground		M2	no	hewn: batch M2, the user's word
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:16125923	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	filter down from the ceiling		M2	no	hewn: batch M2, the user's word
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:16623680	A Crude Tunnel	TUNNEL	hewn	natural	worked	stated	the walls, floor and ceiling are all quite uneven	natural	M2	no	hewn: batch M2, the user's word
+a-gutted-tunnel-2151421	patch:mume:2151421	mume:5797446	A Gutted Tunnel	TUNNEL	hewn	natural	worked	implied	burrow indiscriminately through the thick dirt itself	natural	M2	no	hewn: batch M2, the user's word
+a-rough-hewn-tunnel-4132547	cave:mume:4132547	mume:1892528	A Rough-hewn Tunnel	TUNNEL	hewn	natural	worked	stated	a large stone trapdoor in the roof		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:10760459	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:13551419	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:12165185	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:12773357	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, giving the impression		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:14913899	A Tunnel in the Hills	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:3030358	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:391162	A Tunnel in the Hills	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-side-tunnel-2817864	cave:mume:2817864	mume:60648	A Side Tunnel	TUNNEL	hewn	natural	worked	implied	ceiling is high, such that you feel		M2	no	hewn: batch M2, the user's word
+a-small-earth-chamber-12409381	patch:mume:12409381	mume:12644820	A Small Earth Chamber	CAVERN	hewn	natural	worked	stated	This small cave in the ground		M2	no	hewn: batch M2, the user's word
+a-small-earth-chamber-12409381	patch:mume:12409381	mume:1325695	A Sloping Passage	CAVERN	hewn	natural	worked	implied	smoothly cut through the rock and dirt		M2	no	hewn: batch M2, the user's word
+a-small-water-cave-6100644	patch:mume:6100644	mume:11089859	Devastated Cave	CAVERN	hewn	natural	worked	implied	at the entrance to the northern cave		M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:2052238	A Low Tunnel	TUNNEL	hewn	natural	worked	stated	The tunnel ceiling beams are so low	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:3740204	Tunnel End	TUNNEL	hewn	natural	worked	stated	The tunnel comes to an abrupt end		M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:4334180	Tunnel into the Mountain	TUNNEL	hewn	natural	worked	stated	carving it through the red rock	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:4570780	A Kennel	TUNNEL	hewn	natural	worked	stated	A small cave has been hewn		M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:5000458	A Dark Cell	TUNNEL	hewn	natural	worked	stated	low ceiling and bare rock walls	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:5000747	Tunnel under the Mountain	TUNNEL	hewn	natural	worked	stated	carved through the solid red rock	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:5042776	A Low Tunnel	TUNNEL	hewn	natural	worked	stated	The low, greystone tunnel		M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:7727596	Tunnel Junction	TUNNEL	hewn	natural	worked	stated	The tunnel floor is even and smooth	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:7830564	A Steeply Descending Passage	TUNNEL	hewn	natural	worked	stated	roughly hewn into the rocky floor	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:790457	A Stairway	TUNNEL	hewn	natural	worked	stated	hewn into the grey rock of the mountain		M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:8318154	A Natural Cavern	CAVERN	hewn	natural	worked	stated	red rock of Caradhras, but carefully smoothed	natural	M2	no	hewn: batch M2, the user's word
+a-twisting-tunnel-16490480	cave:mume:16490480	mume:9351893	A Dark Cell	INDOORS	hewn	natural	worked	stated	low ceiling and bare rock walls	natural	M2	no	hewn: batch M2, the user's word
+a-waiting-room-15452486	cave:mume:15452486	mume:7093907	A Hidden Chamber	CAVERN	hewn	natural	worked	implied	The air is stale		M2	no	hewn: batch M2, the user's word
+a-widening-ingress-2925739	patch:mume:2925739	mume:11214810	Smooth Passage	TUNNEL	hewn	natural	worked	stated	sloped along the contours of the hill above		M2	no	hewn: batch M2, the user's word
+a-widening-ingress-2925739	patch:mume:2925739	mume:12598365	Transition	TUNNEL	hewn	natural	worked	stated	The ceiling overhead is low, but	natural	M2	no	hewn: batch M2, the user's word
+a-widening-ingress-2925739	patch:mume:2925739	mume:3132057	Inside the Hill	TUNNEL	hewn	natural	worked	stated	The interior of Dol Baran seems		M2	no	hewn: batch M2, the user's word
+a-widening-ingress-2925739	patch:mume:2925739	mume:5464521	Small Side Cavern	CAVERN	hewn	natural	worked	stated	This small, side cavern is clearly man-made	natural	M2	no	hewn: batch M2, the user's word
+a-widening-ingress-2925739	patch:mume:2925739	mume:5966551	A Side Passage	TUNNEL	hewn	natural	worked	implied	The surface of the passage walls		M2	no	hewn: batch M2, the user's word
+abandoned-dwarven-mine-8998838	cave:mume:8998838	mume:2887924	Abandoned Dwarven Mine	TUNNEL	hewn	natural	worked	stated	part of the ceiling has collapsed	natural	M2	no	hewn: batch M2, the user's word
+abandoned-mine-shaft-5365035	cave:mume:5365035	mume:1002193	Bear Hideaway	CAVERN	hewn	natural	worked	context	near:Abandoned Mine Shaft		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:10259175	Windy Mineshaft	TUNNEL	hewn	natural	worked	implied	the passage slopes gently down into the earth		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:11004411	Pillared Chamber	CAVERN	hewn	natural	worked	stated	too large for its roof		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:11895854	Creaky Mineshaft	TUNNEL	hewn	natural	worked	stated	sturdy old wooden posts shore up the roof		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:12484883	Cave-in	TUNNEL	hewn	natural	worked	stated	The roof above is comprised of a single		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:13106566	Climbing a Turning Tunnel	TUNNEL	hewn	natural	worked	stated	a large hole in the roof		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:14307470	Underground Tunnel	TUNNEL	hewn	natural	worked	stated	dripping slowly into it from the ceiling		M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:15192812	Abandoned Mine Workings	CAVERN	hewn	natural	worked	stated	the roof is held firmly aloft	natural	M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:196264	Rock-walled Tunnel	TUNNEL	hewn	natural	worked	stated	hole in the roof, which can be covered	natural	M2	no	hewn: batch M2, the user's word
+abandoned-mine-workings-9762923	cave:mume:9762923	mume:9192676	Abandoned Mine Workings	CAVERN	hewn	natural	worked	stated	supporting the roof above		M2	no	hewn: batch M2, the user's word
+abandoned-mining-tunnel-15917820	cave:mume:15917820	mume:3063068	Caved-in Mining Tunnel	CAVERN	hewn	natural	worked	stated	a giant rockfall further within the cave		M2	no	hewn: batch M2, the user's word
+abandoned-mining-tunnel-15917820	cave:mume:15917820	mume:9426974	Abandoned Mining Tunnel	CAVERN	hewn	natural	worked	stated	forming structure for this dig		M2	no	hewn: batch M2, the user's word
+abandoned-mountain-cabin-7267136	house:mume:7267136	mume:13392838	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	an underground tunnel system probably made	natural	M2	no	hewn: batch M2, the user's word
+abandoned-mountain-cabin-7267136	house:mume:7267136	mume:16089649	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	a large tunnel going east-west	natural	M2	no	hewn: batch M2, the user's word
+abandoned-mountain-cabin-7267136	house:mume:7267136	mume:3671603	End of Tunnel	TUNNEL	hewn	natural	worked	stated	the end of this tunnel		M2	no	hewn: batch M2, the user's word
+angmar-mound	cave:mume:12206087	mume:6615565	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	The tunnel is very dark and narrow		M2	no	hewn: batch M2, the user's word
+antti-s-summer-cottage-near-warrens-874222	special:mume:874222	mume:6908306	Trolls	CAVERN	hewn	natural	worked	stated	Deep in the ground, below the roots		M2	no	hewn: batch M2, the user's word
+antti-s-summer-cottage-near-warrens-874222	special:mume:874222	mume:6859461	Halls of the Uruk-Tarkhnarb	CAVERN	hewn	natural	worked	stated	the roof, and the floor are crudely cut	natural	M2	no	hewn: batch M2, the user's word
+ascetic-quarters-137332	cave:mume:137332	mume:14546363	Cramped Warehouse	TUNNEL	hewn	natural	worked	implied	the scent of damp soil		M2	no	hewn: batch M2, the user's word
+barracks-10207823	tower:mume:10207823	mume:16122570	Dank Dungeon	CAVERN	hewn	natural	worked	stated	it has been hacked and hewed	natural	M2	no	hewn: batch M2, the user's word
+barracks-10207823	tower:mume:10207823	mume:4759333	Littered Room	INDOORS	hewn	natural	worked	stated	an alcove chopped into the rock walls	natural	M2	no	hewn: batch M2, the user's word
+behind-a-waterfall-8920055	cave:mume:8920055	mume:10214322	Dead End Tunnel	TUNNEL	hewn	natural	worked	implied	blocked by a sheer rock wall	natural	M2	no	hewn: batch M2, the user's word
+behind-a-waterfall-8920055	cave:mume:8920055	mume:13062118	Lit Passageway	TUNNEL	hewn	natural	worked	implied	The narrow stone passageway bends between		M2	no	hewn: batch M2, the user's word
+behind-a-waterfall-8920055	cave:mume:8920055	mume:14523059	Tunnel Intersection	TUNNEL	hewn	natural	worked	stated	the ceiling to land in numerous		M2	no	hewn: batch M2, the user's word
+behind-a-waterfall-8920055	cave:mume:8920055	mume:2215732	Watery Tunnel	TUNNEL	hewn	natural	worked	stated	once an underground waterway that was		M2	no	hewn: batch M2, the user's word
+behind-a-waterfall-8920055	cave:mume:8920055	mume:9253406	Damp Tunnel	TUNNEL	hewn	natural	worked	stated	as it falls from the ceiling	natural	M2	no	hewn: batch M2, the user's word
+black-forest-13190100	cave:mume:13190100	mume:11229566	In the Crypt	CAVERN	hewn	natural	worked	implied	The air down here has a heavy stench		M2	no	hewn: batch M2, the user's word
+black-forest-13190100	cave:mume:13190100	mume:5419712	Dark Chamber	CAVERN	hewn	natural	worked	context	near:In the Crypt		M2	no	hewn: batch M2, the user's word
+black-forest-13190100	cave:mume:13190100	mume:13266459	A Dark Temple	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+carved-grotto-11826633	cave:mume:11826633	mume:308892	Rocky Hollow	TUNNEL	hewn	natural	worked	implied	raw, jagged stone and smooth, carved	natural	M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:11054692	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	burrows deep into the earth		M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:12505263	Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	you see four passages ahead		M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:13022849	Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	you see four passages ahead		M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:14251672	Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	you see four passages ahead		M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:5806366	Square Niche	TUNNEL	hewn	natural	worked	stated	chiselled by skilled hands		M2	no	hewn: batch M2, the user's word
+catacombs-valley	cave:mume:15558782	mume:998775	Before the Iron Door	TUNNEL	hewn	natural	worked	stated	a huge, grim iron portal		M2	no	hewn: batch M2, the user's word
+cave-7506037	cave:mume:7506037	mume:11446823	Abandoned Storage Cave	CAVERN	hewn	natural	worked	stated	this deep inside the mountain		M2	no	hewn: batch M2, the user's word
+cave-7506037	cave:mume:7506037	mume:352269	Cave	CAVERN	hewn	natural	worked	stated	a small cave room just inside the mountain		M2	no	hewn: batch M2, the user's word
+cave-7506037	cave:mume:7506037	mume:5793610	Deserted Mine Shaft	CAVERN	hewn	natural	worked	stated	This mining tunnel was built by dwarves		M2	no	hewn: batch M2, the user's word
+cavern-under-the-cairn-10802578	cave:mume:10802578	mume:10353205	Hidden Crypt beneath the Moor	TUNNEL	hewn	natural	worked	stated	Hidden Crypt beneath the Moor		M2	no	hewn: batch M2, the user's word
+cavern-under-the-cairn-10802578	cave:mume:10802578	mume:4447163	Warrior's Final Resting Place	TUNNEL	hewn	natural	worked	stated	carved into the rocks underneath the		M2	no	hewn: batch M2, the user's word
+cluttered-tomb-4227667	cave:mume:4227667	mume:11658688	Dank, Branching Passage	TUNNEL	hewn	natural	worked	implied	roughly cut from the surrounding	natural	M2	no	hewn: batch M2, the user's word
+cluttered-tomb-4227667	cave:mume:4227667	mume:2518933	Fusty Passage	TUNNEL	hewn	natural	worked	implied	Some sort of chute can be made out in the ceiling	natural	M2	no	hewn: batch M2, the user's word
+cluttered-tomb-4227667	cave:mume:4227667	mume:6791868	End of a Fusty Passage	TUNNEL	hewn	natural	worked	implied	cut roughly from the surrounding stone		M2	no	hewn: batch M2, the user's word
+cluttered-tomb-4227667	cave:mume:4227667	mume:9320081	End of a Passage	TUNNEL	hewn	natural	worked	implied	This passage was cut roughly from the surrounding stone		M2	no	hewn: batch M2, the user's word
+cold-cellar-7369479	cave:mume:7369479	mume:2294080	Cheese Cellar	CAVERN	hewn	natural	worked	context	near:Cold Cellar		M2	no	hewn: batch M2, the user's word
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	mume:4418738	Steep, Wet, Roughly-mined Tunnel	TUNNEL	hewn	natural	worked	stated	This crudely excavated tunnel runs mostly up		M2	no	hewn: batch M2, the user's word
+corridor-by-massive-metal-doors-4802593	cave:mume:4802593	mume:6422295	Crossroad of Stone Corridors	TUNNEL	hewn	natural	worked	implied	their uniform width and height suggest that	natural	M2	no	hewn: batch M2, the user's word
+crumbling-passage-5097184	cave:mume:5097184	mume:12316234	Beneath the Hill	CAVERN	hewn	natural	worked	stated	This entire hill seems to be hollow		M2	no	hewn: batch M2, the user's word
+damp-cavern-5474685	patch:mume:5474685	mume:10831499	Dark, Rocky Tunnel	TUNNEL	hewn	natural	worked	stated	made by unnatural means		M2	no	hewn: batch M2, the user's word
+damp-mine-13555752	patch:mume:13555752	mume:5190082	Damp Mine	CAVERN	hewn	natural	worked	implied	The black, rocky walls here are cut	natural	M2	no	hewn: batch M2, the user's word
+damp-mine-13555752	patch:mume:13555752	mume:5785233	Damp Mine	CAVERN	hewn	natural	worked	stated	this damp underground dig	natural	M2	no	hewn: batch M2, the user's word
+dark-cave-4810749	cave:mume:4810749	mume:13545980	Smelly Cavern	CAVERN	hewn	natural	worked	stated	excavated out of the mountain		M2	no	hewn: batch M2, the user's word
+dark-cave-4810749	cave:mume:4810749	mume:8814980	Dark Cave	CAVERN	hewn	natural	worked	stated	claw marks across the walls and ceiling		M2	no	hewn: batch M2, the user's word
+dark-cave-6262894	cave:mume:6262894	mume:10309731	Dark Cave	CAVERN	hewn	natural	worked	stated	formed deep within the bedrock		M2	no	hewn: batch M2, the user's word
+dark-cavern-11699631	patch:mume:11699631	mume:10803951	Tunnel Underpass	TUNNEL	hewn	natural	worked	stated	this underpass has not been used		M2	no	hewn: batch M2, the user's word
+dark-cavern-11699631	patch:mume:11699631	mume:4180892	Bend in a Tunnel Underpass	TUNNEL	hewn	natural	worked	stated	The ceiling was reinforced here		M2	no	hewn: batch M2, the user's word
+dark-tunnel-2713166	cave:mume:2713166	mume:12859486	Dark Limestone Tunnel	TUNNEL	hewn	natural	worked	implied	carved into the soft limestone in the		M2	no	hewn: batch M2, the user's word
+dead-end-14091629	cave:mume:14091629	mume:12037554	Long, Crude Steps	TUNNEL	hewn	natural	worked	stated	The ceiling of the tunnel looms somewhere above	natural	M2	no	hewn: batch M2, the user's word
+dead-end-14091629	cave:mume:14091629	mume:7265231	Bone-littered Prison Cell	TUNNEL	hewn	natural	worked	stated	It has been dug into the dark rock	natural	M2	no	hewn: batch M2, the user's word
+decaying-tunnel-4982924	cave:fp:a5a8ff5c7479	mume:16564555	A Damp Dark Chamber	CAVERN	hewn	natural	worked	stated	has been burrowed out of the ground		M2	no	hewn: batch M2, the user's word
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	mume:14926900	Dust-filled Chamber	CAVERN	hewn	natural	worked	implied	gashes in the walls		M2	no	hewn: batch M2, the user's word
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	mume:11299632	Mine Junction	TUNNEL	hewn	natural	worked	stated	the mining tunnels continue		M2	no	hewn: batch M2, the user's word
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	mume:11926033	Before a Dark Tunnel	TUNNEL	hewn	natural	worked	stated	comes to a sudden stop on a ledge		M2	no	hewn: batch M2, the user's word
+deep-corridor-within-the-mine-4528291	patch:mume:4528291	mume:12243527	Deep Corridor within the Mine	TUNNEL	hewn	natural	worked	stated	The Dwarven miners who carved these tunnels	natural	M2	no	hewn: batch M2, the user's word
+demolished-gate-in-a-rockwall-3363643	cave:mume:3363643	mume:16700264	Excavated Mine Tunnel	TUNNEL	hewn	natural	worked	stated	On the wet walls of this mine shaft		M2	no	hewn: batch M2, the user's word
+dense-tangled-bushes-8269571	enclosed:mume:8269571	mume:11594609	Pool of Water	TUNNEL	hewn	natural	worked	implied	Groundwater drips down the dirt walls		M2	no	hewn: batch M2, the user's word
+dense-tangled-bushes-8269571	enclosed:mume:8269571	mume:15596417	Entrance to a Damp Tunnel	TUNNEL	hewn	natural	worked	stated	binding the dirt walls and roof overhead		M2	no	hewn: batch M2, the user's word
+dense-tangled-bushes-8269571	enclosed:mume:8269571	mume:198757	Damp, Narrowing Tunnel	TUNNEL	hewn	natural	worked	stated	dug haphazardly through the earth		M2	no	hewn: batch M2, the user's word
+dense-tangled-bushes-8269571	enclosed:mume:8269571	mume:2348337	Dead-end in a Narrowing Tunnel	TUNNEL	hewn	natural	worked	stated	A narrow tunnel dug into the earth		M2	no	hewn: batch M2, the user's word
+descending-into-the-depths-4510794	cave:mume:4510794	mume:14945395	End of the Passage	TUNNEL	hewn	natural	worked	stated	The crumbling bits of this passage's ceiling		M2	no	hewn: batch M2, the user's word
+descending-into-the-depths-4510794	cave:mume:4510794	mume:8774659	Northern Passage	TUNNEL	hewn	natural	worked	implied	giving the tunnels any structural integrity	natural	M2	no	hewn: batch M2, the user's word
+dilapidated-hut-14527810	cave:mume:14527810	mume:1510498	Warchief's Quarters	CAVERN	hewn	natural	worked	context	near:Morbid Throne Hall	natural	M2	no	hewn: batch M2, the user's word
+dilapidated-hut-14527810	cave:mume:14527810	mume:16754503	Morbid Throne Hall	CAVERN	hewn	natural	worked	context	terrain:CAVERN	natural	M2	no	hewn: batch M2, the user's word
+dilapidated-hut-14527810	cave:mume:14527810	mume:5773219	Hidden Entrance	CAVERN	hewn	natural	worked	stated	from this underground network		M2	no	hewn: batch M2, the user's word
+dilapidated-hut-14527810	cave:mume:14527810	mume:6047929	Slave Chambers	CAVERN	hewn	natural	worked	stated	Carved into the stone, this chamber		M2	no	hewn: batch M2, the user's word
+dirty-cave-3771021	cave:mume:3771021	mume:14910938	Dirty Cave	CAVERN	hewn	natural	worked	implied	condensation on the ceiling		M2	no	hewn: batch M2, the user's word
+disturbed-stone-laden-hallway-12522652	cave:mume:12522652	mume:1014769	Disturbed, Stone-laden Hallway	CAVERN	hewn	natural	worked	implied	The earth opens up into a large black hallway		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:11831921	Damp Cave	CAVERN	hewn	natural	worked	stated	Dug from the moist earth		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:13002414	Cavern	CAVERN	hewn	natural	worked	implied	a small ladder leads up towards the ceiling		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:1338011	Down a Wet Tunnel	TUNNEL	hewn	natural	worked	implied	There is no hint of fresh air		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:13851423	Wet Tunnel	TUNNEL	hewn	natural	worked	stated	The walls, ceiling and floor are all		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:3306464	Down a Wet Tunnel	TUNNEL	hewn	natural	worked	stated	trickles down the walls and through the ceiling		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:6128862	Steep Wet Tunnel	TUNNEL	hewn	natural	worked	implied	dead silence of this slimy passage		M2	no	hewn: batch M2, the user's word
+down-a-wet-tunnel-12547801	patch:mume:12547801	mume:7268974	Muddy Cave	CAVERN	hewn	natural	worked	implied	the stale air of this muddy tunnel		M2	no	hewn: batch M2, the user's word
+dry-cave-12777237	patch:mume:12777237	mume:7564943	Dark Cave	CAVERN	hewn	natural	worked	implied	half dug out along the		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	fp:038f4b5f83d5	Chasm Trail	INDOORS	hewn	natural	worked	implied	the southeast corner of the trail	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	fp:298657fa1c91	Chasm Trail	INDOORS	hewn	natural	worked	stated	wall of the chasm, the trail slopes	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	fp:872ed4cebab5	Chasm Trail	INDOORS	hewn	natural	worked	implied	the caverns on the northern and eastern walls	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	fp:a65c72b30db3	Chasm Trail	INDOORS	hewn	natural	worked	implied	The northern wall is silky smooth	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:10835512	Chasm Trail	INDOORS	hewn	natural	worked	implied	Looping around in the darkness	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:11629300	Dark Cavern	CAVERN	hewn	natural	worked	stated	dug into the granite rock		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:12182505	Chasm Trail	INDOORS	hewn	natural	worked	stated	the floor of the cavern which is covered		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:12638969	Chasm Trail	INDOORS	hewn	natural	worked	stated	along the northern wall of the chasm		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:14852205	Pathway	INDOORS	hewn	natural	worked	stated	forming a ceiling above you	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:151169	Junction in the Chasm Trail	INDOORS	hewn	natural	worked	stated	At the foot of the granite wall	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:16551680	Chasm Trail	INDOORS	hewn	natural	worked	stated	by the southern wall of the cavern		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:16687122	Chasm Trail	INDOORS	hewn	natural	worked	stated	dug into the solid granite floor	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:2010589	Chasm Trail	INDOORS	hewn	natural	worked	stated	the ceiling of a cavern below		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:2491122	Chasm Trail	INDOORS	hewn	natural	worked	stated	etched into the rough granite	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:2862251	Chasm Trail	INDOORS	hewn	natural	worked	implied	the northeast corner of the chasm trail		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:3784832	Pathway	INDOORS	hewn	natural	worked	stated	chiselled into the granite floor	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:3809669	Start of the Chasm Trail	INDOORS	hewn	natural	worked	stated	has been moulded into solid granite	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:4996670	Chasm Trail	INDOORS	hewn	natural	worked	stated	cut a few yards into the southern wall	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:5174791	Chasm Trail	INDOORS	hewn	natural	worked	implied	leads into a crumbling cavern		M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:529713	Chasm Trail	INDOORS	hewn	natural	worked	implied	a barrier of solid granite blocks	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:9129782	Chasm Trail	INDOORS	hewn	natural	worked	stated	a passage deep inside the Misty Mountains	worked	M2	no	hewn: batch M2, the user's word
+dunland-7103648	patch:mume:7103648	mume:9664924	Under an Overhang	INDOORS	hewn	natural	worked	stated	dug into the western wall of the mountain	worked	M2	no	hewn: batch M2, the user's word
+durbuk-hai-refuge-13873352	cave:mume:13873352	mume:6672184	Durbuk-hai Refuge	CAVERN	hewn	natural	worked	stated	Burrowed into the mountain, this cramped hovel		M2	no	hewn: batch M2, the user's word
+earth-tunnel-14149713	cave:mume:14149713	fp:5509333237ea	Hidden Chamber	CAVERN	hewn	natural	worked	implied	a hidden chamber behind the wall		M2	no	hewn: batch M2, the user's word
+earth-tunnel-14149713	cave:mume:14149713	mume:13761433	Earth Tunnel	TUNNEL	hewn	natural	worked	stated	seem to have been dug out by someone		M2	no	hewn: batch M2, the user's word
+earth-tunnel-14149713	cave:mume:14149713	mume:7533682	Earth Tunnel	TUNNEL	hewn	natural	worked	stated	it is dug out of the earth	natural	M2	no	hewn: batch M2, the user's word
+earth-tunnel-14149713	cave:mume:14149713	mume:9142728	Bend in the Earth Tunnel	TUNNEL	hewn	natural	worked	implied	You wonder who made theese tunnels		M2	no	hewn: batch M2, the user's word
+earthy-passage-1950010	cave:mume:1950010	mume:222938	Earthy Crypt	CAVERN	hewn	natural	worked	stated	a large chamber within the hill		M2	no	hewn: batch M2, the user's word
+earthy-passage-1950010	cave:mume:1950010	mume:8055183	Earthy Passage	TUNNEL	hewn	natural	worked	stated	the weight of the earthen roof		M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:10304318	Guard Post in a Sombre Passageway	TUNNEL	hewn	natural	worked	implied	is carved straight and smooth	natural	M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:1506883	Juncture in a Sombre Passageway	TUNNEL	hewn	natural	worked	implied	A crude passageway cuts through black shale	natural	M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:16320566	Sombre Passageway before a Broken Portcullis	TUNNEL	hewn	natural	worked	implied	Natural rock formations line the walls and		M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:3345017	Atop Simple Stone Steps	CAVERN	hewn	natural	worked	implied	A cavern opens into a large circular grotto	natural	M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:6061807	Sombre Passageway	TUNNEL	hewn	natural	worked	implied	passageway carved from the dark bedrock	natural	M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:6190126	Chieftain's Quarters	CAVERN	hewn	natural	worked	stated	chamber that was rudely cut from solid rock	natural	M2	no	hewn: batch M2, the user's word
+emyn-nu-fuin-9188096	cave:mume:9188096	mume:7086542	Sombre Passageway at a Chasm	TUNNEL	hewn	natural	worked	implied	cleaves its way through a carved passageway		M2	no	hewn: batch M2, the user's word
+entrance-of-a-tomb-14080922	cave:mume:14080922	mume:1706169	A Decaying Tomb	CAVERN	hewn	natural	worked	stated	the already broken ceiling to fall down		M2	no	hewn: batch M2, the user's word
+entrance-to-a-cave-2547805	cave:mume:2547805	mume:13844617	Back of the Smelly Cave	TUNNEL	hewn	natural	worked	stated	hewn out of the rock with		M2	no	hewn: batch M2, the user's word
+entrance-to-a-dreadful-cave-7042586	cave:mume:7042586	mume:14791305	Trolls' Treasure Chamber	CAVERN	hewn	natural	worked	implied	open space in the hill with sheer force	natural	M2	no	hewn: batch M2, the user's word
+entrance-to-a-tunnel-10331412	cave:mume:10331412	mume:732003	Collapsed Tunnel	TUNNEL	hewn	natural	worked	stated	spans the ceiling, filled with moths		M2	no	hewn: batch M2, the user's word
+entrance-to-a-tunnel-10331412	cave:mume:10331412	mume:15874554	Narrow Tunnel	TUNNEL	hewn	natural	worked	stated	Some of the beams in the ceiling		M2	no	hewn: batch M2, the user's word
+entrance-to-a-tunnel-10331412	cave:mume:10331412	mume:4785128	Entrance to a Tunnel	TUNNEL	hewn	natural	worked	stated	The walls and ceiling are of		M2	no	hewn: batch M2, the user's word
+entrance-to-the-ruins-2620519	patch:mume:2620519	mume:15031799	Dirty Tunnel	TUNNEL	hewn	natural	worked	stated	consists of the floorboards and support beams		M2	no	hewn: batch M2, the user's word
+entry-cave-1109989	cave:mume:1109989	fp:7bfdc4a773a3	The Bear Gate	TUNNEL	hewn	natural	worked	stated	this underground stronghold		M2	no	hewn: batch M2, the user's word
+entry-cave-1109989	cave:mume:1109989	fp:fc221f4299a1	Ruined Sanctum	TUNNEL	hewn	natural	worked	stated	An ancient, underground riverbed has been transformed	natural	M2	no	hewn: batch M2, the user's word
+entry-cave-1109989	cave:mume:1109989	mume:15589947	Small Storage Chamber	TUNNEL	hewn	natural	worked	implied	this cave has not only been used		M2	no	hewn: batch M2, the user's word
+entry-cave-1109989	cave:mume:1109989	mume:15843159	Fountain Square inside the Stone	CAVERN	hewn	natural	worked	stated	skilfully carved to the stone		M2	no	hewn: batch M2, the user's word
+entry-cave-1109989	cave:mume:1109989	mume:7527977	Razed Sleeping Quarters	CAVERN	hewn	natural	worked	implied	the inhabitants of this cave		M2	no	hewn: batch M2, the user's word
+filthy-burrow-15963146	cave:mume:15963146	mume:4317887	Filthy Burrow	TUNNEL	hewn	natural	worked	stated	dark earthen burrow beneath an	natural	M2	no	hewn: batch M2, the user's word
+filthy-burrow-15963146	cave:mume:15963146	mume:6101157	Filthy Burrow	CAVERN	hewn	natural	worked	stated	Slanting earthen walls lean inward forming	natural	M2	no	hewn: batch M2, the user's word
+filthy-cave-6804124	cave:mume:6804124	mume:8962210	Prison Cell	CAVERN	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+filthy-cave-7926146	cave:mume:7926146	mume:4556667	Hollow Chamber	CAVERN	hewn	natural	worked	stated	carved out of the surrounding stone		M2	no	hewn: batch M2, the user's word
+foxhole-2706913	cave:mume:2706913	mume:12384008	A Really Long Corridor	TUNNEL	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+foxhole-2706913	cave:mume:2706913	mume:5547378	A Very Narrow Passage	TUNNEL	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+foxhole-2706913	cave:mume:2706913	mume:5763450	Foxhole	TUNNEL	hewn	natural	worked	implied	tight fit getting down here		M2	no	hewn: batch M2, the user's word
+foxhole-2706913	cave:mume:2706913	mume:6721964	A Passage Sloping Down	TUNNEL	hewn	natural	worked	implied	Torches hang in small brackets along both walls		M2	no	hewn: batch M2, the user's word
+front-hall-10610642	house:mume:10610642	mume:8880047	A Musty Food Cellar	TUNNEL	hewn	natural	worked	stated	dug from the earth, with no stone walls		M2	no	hewn: batch M2, the user's word
+gaping-mountain-chamber-9405505	cave:mume:9405505	fp:91b15f623662	Secluded Dwelling	TUNNEL	hewn	natural	worked	stated	A small dugout lies nestled deep	natural	M2	no	hewn: batch M2, the user's word
+gaping-mountain-chamber-9405505	cave:mume:9405505	mume:16605078	Lacerating Tunnel	TUNNEL	hewn	natural	worked	stated	The core of the mountain has been ripped	natural	M2	no	hewn: batch M2, the user's word
+gaping-mountain-chamber-9405505	cave:mume:9405505	mume:2611837	Serrated Tunnel	TUNNEL	hewn	natural	worked	stated	A seemingly unfinished tunnel	natural	M2	no	hewn: batch M2, the user's word
+gaping-mountain-chamber-9405505	cave:mume:9405505	mume:9499292	Gaping Mountain-Chamber	TUNNEL	hewn	natural	worked	stated	recklessly wrought out of the mountain	natural	M2	no	hewn: batch M2, the user's word
+ghastly-webbed-tunnel-12397136	cave:mume:12397136	mume:12990674	Ghastly Webbed Tunnel	TUNNEL	hewn	natural	worked	stated	creating a treacherous underground path		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10026491	A Tunnel	INDOORS	hewn	natural	worked	implied	stored deep from with the mountain		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10082296	The Commissary	CAVERN	hewn	natural	worked	implied	a shaft directly over it removing the smoke	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10089998	A Cave	INDOORS	hewn	natural	worked	implied	cramped cave was obviously built recently		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10125862	Cobwebbed Tunnel	CITY	hewn	natural	worked	context	flag:NO_SUNDEATH	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10336324	A Tunnel Bend	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10502855	Goblins' Pass	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1066162	The Great Hall	CAVERN	hewn	natural	worked	stated	vaults up to a cunningly crafted dome	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:10696189	A Worn Passageway	TUNNEL	hewn	natural	worked	implied	The jagged and protruding stone leaking	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11259005	Sloping Tunnel	INDOORS	hewn	natural	worked	stated	presses down on the ceiling	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11321702	Roughly Carved Tunnel	TUNNEL	hewn	natural	worked	implied	the walls close in and the footing	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11401093	Orc Living Area	CAVERN	hewn	natural	worked	implied	The grey walls of granite here	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11419685	Mineshaft	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1144670	Goblins' Pass	INDOORS	hewn	natural	worked	implied	Torches and lanterns are forbidden on the walls	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11545374	A Tunnel	INDOORS	hewn	natural	worked	implied	The granite walls around you	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11673920	An Animal Pen	INDOORS	hewn	natural	worked	implied	Another stone cul-de-sac has been formed here		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11883433	The Burrow	TUNNEL	hewn	natural	worked	stated	far beneath the skies and sun		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:11897804	A Worn Tunnel	TUNNEL	hewn	natural	worked	implied	The roughly carved rock has been worn		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12026642	The Kennels	INDOORS	hewn	natural	worked	context	terrain:INDOORS	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12069394	Slave Pits	INDOORS	hewn	natural	worked	implied	try to remember what the sky looks like		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12124112	Orc Living Area	CAVERN	hewn	natural	worked	stated	ceiling is tall even for the tallest	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12302741	The Great Hall	CAVERN	hewn	natural	worked	implied	enormity of the construction of this hall		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12351618	A Cave	INDOORS	hewn	natural	worked	implied	This stuffy cave serves as		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12361091	Narrow Tunnel	TUNNEL	hewn	natural	worked	stated	the ceiling is cracked and jagged	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12473867	A Tunnel Bend	TUNNEL	hewn	natural	worked	implied	a frozen river suspended on the wall		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12577904	A Cave	CAVERN	hewn	natural	worked	implied	this area was mined for precious metals	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12606457	Tunnel Bend	TUNNEL	hewn	natural	worked	stated	The rough-hewn tunnel makes a sharp bend		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12688798	Lair of the Trolls	CAVERN	hewn	natural	worked	stated	the cavern stretches yet higher above your head		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:12710188	The Great Hall	CAVERN	hewn	natural	worked	implied	drunkenly stagger inexorably to the oculus		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13027092	A Tunnel	INDOORS	hewn	natural	worked	implied	bitten by the picks and axes		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13028680	A Steep Tunnel	TUNNEL	hewn	natural	worked	implied	steps have been carved into the rock		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13195996	Goblins' Pass	INDOORS	hewn	natural	worked	implied	Sheltered by meters of hard, thick granite	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13286128	Narrow Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13287446	Guard Barracks	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13304833	Slaughter House	INDOORS	hewn	natural	worked	implied	been cut out of one wall	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13610250	A Side Tunnel in the Cavern	TUNNEL	hewn	natural	worked	stated	The ceiling is much taller and rougher	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13684372	A Tunnel	INDOORS	hewn	natural	worked	implied	this poorly made tunnel		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13699748	A Cave	INDOORS	hewn	natural	worked	implied	The worn tunnel is a relic		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13842130	Collapsed Tunnel	INDOORS	hewn	natural	worked	stated	stone and dust fall from the ceiling	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:13893453	The Great Hall	CAVERN	hewn	natural	worked	implied	the small hole drawing any smoke	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14227392	The Great Hall	CAVERN	hewn	natural	worked	stated	vaulting to a dome to the south	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14285161	A Small Ledge	INDOORS	hewn	natural	worked	implied	the two tunnels were meant to meet	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14441742	Slave Pen	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14570931	A Steep Tunnel	TUNNEL	hewn	natural	worked	stated	The low ceiling makes for slow going		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14651463	A Steep Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14769583	A Cave	CAVERN	hewn	natural	worked	implied	this area was mined for precious metals	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:14930181	Mineshaft	INDOORS	hewn	natural	worked	stated	The ceiling is very low and sagging	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1534591	Orc Guard Room	CAVERN	hewn	natural	worked	implied	A massive stone door lies to the south	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15413487	Inner Chamber	CAVERN	hewn	natural	worked	stated	hewn from the surrounding stone		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15419078	A Tunnel Bend	TUNNEL	hewn	natural	worked	stated	Though the ceiling is quite low		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15553563	Below the Ledge	INDOORS	hewn	natural	worked	implied	worn away a corner of the tunnel		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15605219	The Great Hall	CAVERN	hewn	natural	worked	implied	enormity of the construction of this hall		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1561356	A Tunnel	TUNNEL	hewn	natural	worked	implied	the stone worked to a soft sheen		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15653542	Orc Sleeping Warrens	CAVERN	hewn	natural	worked	implied	tapered off to a rather tall tunnel		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15664266	A Cave	INDOORS	hewn	natural	worked	implied	Built as a resting area for the Pass		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1574679	Broken Pit	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15869779	At a Checkpoint	INDOORS	hewn	natural	worked	implied	smoking torches obscure your vision	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:15892601	A Tunnel	INDOORS	hewn	natural	worked	stated	The walls and ceiling still bulge and twist		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16053865	A Tunnel	INDOORS	hewn	natural	worked	implied	this tunnel was made by no miner's hands		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16134710	Mineshaft	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16146187	Guards Post	INDOORS	hewn	natural	worked	stated	Carved out of the rocky granite	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16273103	A Cavern	INDOORS	hewn	natural	worked	implied	Flames lick at the walls from torches	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16384041	Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	Cracks in the ground zigzag across the floor		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1638415	A Steep Tunnel	TUNNEL	hewn	natural	worked	implied	The sloppily done work was never corrected	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:16649802	Midst of a Quarry	INDOORS	hewn	natural	worked	stated	illuminating the high ceiling	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1739894	Torture Chamber	CAVERN	hewn	natural	worked	implied	an opening leading to a cave below		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:182613	Abandoned Foreman's Office	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1902890	Goblins' Pass	INDOORS	hewn	natural	worked	implied	curves its way through this rocky		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1967850	Goblins' Pass	INDOORS	hewn	natural	worked	implied	the inescapable grasp of these tunneled walls	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:1993895	A Filthy Passage	TUNNEL	hewn	natural	worked	implied	Taking another sharp plunge downwards into its inward spiral		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2040283	Goblins' Pass	INDOORS	hewn	natural	worked	implied	Crafted by the most highly skilled goblins		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2060386	Drafty Tunnel	INDOORS	hewn	natural	worked	implied	howling eerily up and down the mineshafts		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2067508	Stone Tunnel	INDOORS	hewn	natural	worked	implied	The mark of chisel tools across the rock	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2200448	The Great Hall	CAVERN	hewn	natural	worked	stated	crashing down from the lofty dome		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:243963	The Great Hall	CAVERN	hewn	natural	worked	implied	a wooden door amidst a mass of stone		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2495828	A Tunnel	INDOORS	hewn	natural	worked	stated	Carved quickly and without skill		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2532245	Narrow Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2558650	A Tunnel	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2645367	A Tunnel	INDOORS	hewn	natural	worked	implied	a crudely crafted extension of the natural fissure	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2824150	A Tunnel Mouth	INDOORS	hewn	natural	worked	implied	the miners battled with the very forces		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2836685	A Tunnel	INDOORS	hewn	natural	worked	implied	whose origins lie deep in the mountain		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2836770	A Steep Tunnel	TUNNEL	hewn	natural	worked	implied	footholds have been carved into the rock	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:2872159	A Worn Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:3062112	The Kennels	INDOORS	hewn	natural	worked	implied	due to the lack of ventilation	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:306825	The Burrow	TUNNEL	hewn	natural	worked	implied	the hands of mortals that carved this place		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:3365738	A Tunnel	INDOORS	hewn	natural	worked	context	terrain:INDOORS	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:3541970	A Cave	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:3910098	Bend in the Tunnel	TUNNEL	hewn	natural	worked	implied	Obscured alcoves strangely line the walls	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:3990097	A Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	The crudely carved tunnel extends in either		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4123878	Kennels of the Uruk-Morruhk	CAVERN	hewn	natural	worked	stated	line the back of the cave		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4151172	The Great Hall	CAVERN	hewn	natural	worked	implied	the oculus high above		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4226723	A Cave	INDOORS	hewn	natural	worked	implied	Streaks of oxidized metal, turned bright red	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4228336	Tunnel Fork	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4231043	A Tunnel Bend	TUNNEL	hewn	natural	worked	implied	walls of the tunnel seem to crush in		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4234560	The Great Hall	CAVERN	hewn	natural	worked	stated	The lowest part of the dome		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:457300	Mineshaft	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4602165	A Long, Sloping Tunnel	TUNNEL	hewn	natural	worked	implied	plunges steeply into the depths		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:471580	A Crudely Carved Passage	TUNNEL	hewn	natural	worked	implied	Deeper and deeper this goes		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4726862	Hidden Cave	CAVERN	hewn	natural	worked	implied	Cunningly hidden by the Goblin stonemasons	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4790467	Warg Kennels	INDOORS	hewn	natural	worked	context	terrain:INDOORS	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4850246	A Crudely Carved Passage	TUNNEL	hewn	natural	worked	implied	this haphazardly hewn tunnel is indeed strange		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:4887962	A Tunnel Mouth	INDOORS	hewn	natural	worked	implied	this tunnel is smoothly crafted	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5131531	The Burrow	TUNNEL	hewn	natural	worked	stated	a pocket of life beneath the mountain stone		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5201495	Mineshaft	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5263923	A Worn Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5266335	A Tunnel	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5341511	Chamber of Combat	CAVERN	hewn	natural	worked	stated	brutally carved from the rock	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5375695	The Great Hall	CAVERN	hewn	natural	worked	implied	as it does to the ceiling		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5386629	Goblins' Pass	INDOORS	hewn	natural	worked	implied	built within these granite walls	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5455248	A Steep Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5497418	Goblins' Pass	INDOORS	hewn	natural	worked	implied	obscured in this subterranean gloom	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5715135	A Tunnel Bend	TUNNEL	hewn	natural	worked	implied	Many iron shod feet have tramped this way		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5731717	Narrow Opening	INDOORS	hewn	natural	worked	implied	The mining has broken through a wall		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5748472	A Cavern	CAVERN	hewn	natural	worked	implied	Made by the same crude labour	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:5827236	A Steep Tunnel	TUNNEL	hewn	natural	worked	stated	the ceiling height rises slightly		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:58344	The Burrow	TUNNEL	hewn	natural	worked	implied	withstood the tunnelling of The Burrow		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6074273	Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	The ceiling here is abruptly taller		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6151342	Treasure Chamber	INDOORS	hewn	natural	worked	stated	Water trickles down from somewhere above	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6247807	A Tunnel	INDOORS	hewn	natural	worked	context	terrain:INDOORS		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6258571	Barricade in a Passage	TUNNEL	hewn	natural	worked	implied	burrows its way downward into utter darkness	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:642871	A Circular Cave	CAVERN	hewn	natural	worked	stated	The ceiling is high	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6510190	Harkz's Horrible Sleeping Chamber	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6531051	A Sloping Tunnel	TUNNEL	hewn	natural	worked	implied	The roughly carved tunnel delves downward		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6566211	A Tunnel	INDOORS	hewn	natural	worked	implied	Torches line the walls at even intervals	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:669690	An Animal Pen	INDOORS	hewn	natural	worked	implied	worked into a rough cul-de-sac		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:6957408	The Kennels	INDOORS	hewn	natural	worked	implied	The stone is blotchily stained dark red	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7050337	A Blasted Furnace	CAVERN	hewn	natural	worked	implied	chiselled with a dull spoon	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7159750	The Great Hall	CAVERN	hewn	natural	worked	stated	directly beneath the centre of the huge dome	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7235989	Circular Chamber	TUNNEL	hewn	natural	worked	implied	roughly carved into a round room		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7239943	Caved-in Tunnel	TUNNEL	hewn	natural	worked	implied	fresh marks from picks and mattocks		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7323627	Demolished Living Quarters	INDOORS	hewn	natural	worked	stated	The cave was once quite comfortable		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7453939	A Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	and low ceilings make travelling rather difficult		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7486475	Ore Pit	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7521141	An Animal Pen	INDOORS	hewn	natural	worked	stated	another alcove hewn out of the stone		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7736264	Cave of the Old Trolls	INDOORS	hewn	natural	worked	implied	carving a large cul-de-sac out of the granite	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7806573	A Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel has been roughly worked here	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7833847	A Tunnel	INDOORS	hewn	natural	worked	implied	Built rather recently, this passage	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7941816	A Narrow Tunnel	TUNNEL	hewn	natural	worked	implied	rather narrow and rough-hewn tunnel		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:7958089	The Great Hall	CAVERN	hewn	natural	worked	stated	the hall vaults to massive heights		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8122228	A Worn Tunnel	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8465905	The Burrow	TUNNEL	hewn	natural	worked	stated	carved through the centre of the mountain	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8552389	The Burrow	TUNNEL	hewn	natural	worked	stated	hollow bowl of air submerged in earth		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8570066	A Tunnel	INDOORS	hewn	natural	worked	implied	Eru only knows why the miners felt		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8797625	A Crudely Carved Passage	TUNNEL	hewn	natural	worked	implied	a wide and tall tunnel	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8838217	The Great Hall	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8967857	Lair of the Trolls	CAVERN	hewn	natural	worked	implied	carve caverns out of the rock itself		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:8969719	The Burrow	TUNNEL	hewn	natural	worked	stated	the ceiling of this underground road	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9008205	Entrance to Mines	INDOORS	hewn	natural	worked	implied	From deeper in the mine you can hear		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9207088	The Great Hall	CAVERN	hewn	natural	worked	stated	vaults up to a cunningly crafted dome	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9320018	Sharp Bend	INDOORS	hewn	natural	worked	context	flag:NO_SUNDEATH		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9461049	A Filthy Passage	TUNNEL	hewn	natural	worked	implied	the powerful beings that built this tunnel		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9786655	A Narrow Tunnel	TUNNEL	hewn	natural	worked	stated	stalactites occasionally peak down from the roof		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9855583	The Burrow	TUNNEL	hewn	natural	worked	stated	The curving walls arch above you oppressively		M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9914998	Goblins' Pass	INDOORS	hewn	natural	worked	implied	nor clearly see the ceiling	natural	M2	no	hewn: batch M2, the user's word
+goblin-town-15758418	patch:mume:15758418	mume:9940890	The Great Hall	CAVERN	hewn	natural	worked	implied	The hall peaks at an oculus directly above	natural	M2	no	hewn: batch M2, the user's word
+hall-of-celebration-11017434	patch:mume:11017434	mume:16070344	Well-hewn Tunnel	TUNNEL	hewn	natural	worked	implied	the stone passage makes a corner	natural	M2	no	hewn: batch M2, the user's word
+hall-of-celebration-11017434	patch:mume:11017434	mume:413728	Dank Passageway	TUNNEL	hewn	natural	worked	implied	The tunnel ends abruptly here,	natural	M2	no	hewn: batch M2, the user's word
+hall-of-celebration-11017434	patch:mume:11017434	mume:6946344	Eerie Intersection	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+hall-of-celebration-11017434	patch:mume:11017434	mume:7747752	Dank Passageway	TUNNEL	hewn	natural	worked	implied	condensing on the walls, this tunnel is		M2	no	hewn: batch M2, the user's word
+hidden-burrow-12548235	cave:mume:12548235	mume:10830986	Spike Trap	TUNNEL	hewn	natural	worked	stated	This tunnel is quite deep underground,		M2	no	hewn: batch M2, the user's word
+hidden-burrow-12548235	cave:mume:12548235	mume:7719495	Hidden Burrow	TUNNEL	hewn	natural	worked	stated	Several cracks inhibit the earth above,	natural	M2	no	hewn: batch M2, the user's word
+hidden-passage-1758033	house:mume:1758033	mume:14420209	Hidden Passage	TUNNEL	hewn	natural	worked	stated	carved long ago into the rock		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-10311124	compact:mume:10311124	mume:13594564	Hidden Tunnel	TUNNEL	hewn	natural	worked	stated	The passageway is dark		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-10311124	compact:mume:10311124	mume:14602158	Hidden Tunnel	TUNNEL	hewn	natural	worked	implied	the light indeed does lead to the outside		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-10311124	compact:mume:10311124	mume:15355472	Hidden Tunnel	TUNNEL	hewn	natural	worked	stated	This hidden tunnel seems rather clean		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-10311124	compact:mume:10311124	mume:9401342	Hidden Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel continues directly south here		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-4203477	cave:mume:4203477	mume:12330647	Hidden Tunnel	TUNNEL	hewn	natural	worked	stated	an ancient tunnel that heads north		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-4203477	cave:mume:4203477	mume:14116184	Hidden Tunnel	TUNNEL	hewn	natural	worked	stated	in an ancient tunnel that winds east		M2	no	hewn: batch M2, the user's word
+hidden-tunnel-4203477	cave:mume:4203477	mume:3987247	Hidden Tunnel	TUNNEL	hewn	natural	worked	stated	in an ancient tunnel that goes south		M2	no	hewn: batch M2, the user's word
+in-a-natural-cave-730848	cave:mume:730848	fp:a0262bd7a09e	A Rough-hewn Chamber	CAVERN	hewn	natural	worked	implied	A Rough-hewn Chamber		M2	no	hewn: batch M2, the user's word
+in-the-corridor-169408	enclosed:mume:169408	mume:16602813	Under the Altar	CAVERN	hewn	natural	worked	stated	someone has dug out a rather large room		M2	no	hewn: batch M2, the user's word
+inside-a-small-cave-13224615	cave:mume:13224615	mume:15046574	Old Storage Room	CAVERN	hewn	natural	worked	implied	Some airducts are worked into the ceiling		M2	no	hewn: batch M2, the user's word
+inside-a-small-cave-13224615	cave:mume:13224615	mume:385264	Moist Cave	CAVERN	hewn	natural	worked	stated	not created just by the forces of nature		M2	no	hewn: batch M2, the user's word
+inside-a-stone-watchtower-11075357	tower:mume:11075357	mume:4485927	The Sleeping Quarters	CAVERN	hewn	natural	worked	stated	Under the tower a natural cave	natural	M2	no	hewn: batch M2, the user's word
+inside-the-catacombs-11682690	cave:mume:11682690	mume:2514866	Secret Tunnel	TUNNEL	hewn	natural	worked	stated	no support save the rock above it		M2	no	hewn: batch M2, the user's word
+lost-in-a-blizzard-778446	patch:mume:778446	mume:5719859	Snow Cave	TUNNEL	hewn	natural	worked	stated	protected by metres of packed snow		M2	no	hewn: batch M2, the user's word
+maggot-s-farm-4335860	patch:mume:4335860	mume:16492140	Under the Barn	TUNNEL	hewn	natural	worked	stated	you must be under Farmer		M2	no	hewn: batch M2, the user's word
+maggot-s-farm-4335860	patch:mume:4335860	mume:3545150	Barrel's Tunnel	TUNNEL	hewn	natural	worked	implied	You are inside a secret tunnel		M2	no	hewn: batch M2, the user's word
+michel-delving-4394113	cave:mume:4394113	mume:12812078	A Small Cavern	CAVERN	hewn	natural	worked	stated	deliberately carved out of the soft yellow rock.		M2	no	hewn: batch M2, the user's word
+michel-delving-4394113	cave:mume:4394113	mume:12846741	Storage Tunnel	TUNNEL	hewn	natural	worked	implied	This dark and musty tunnel		M2	no	hewn: batch M2, the user's word
+michel-delving-4394113	cave:mume:4394113	mume:14099053	The Tunnels	TUNNEL	hewn	natural	worked	stated	debris from the crumbling		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:13485264	Nexus	TUNNEL	hewn	natural	worked	implied	Cracked timber shores the ceiling		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:13884203	Twisting and Turning Tunnel	TUNNEL	hewn	natural	worked	implied	are supported by thick, dark logs		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:14046510	Excavation Site	TUNNEL	hewn	natural	worked	implied	Wooden beams steady the arched ceiling		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:15577975	Collapsed Mineshaft	CAVERN	hewn	natural	worked	stated	The cave was extensively mined in the past		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:15884516	Collapsed Mine	TUNNEL	hewn	natural	worked	stated	An old mining tunnel comes to an end		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:16127988	Storage Room	CAVERN	hewn	natural	worked	implied	heavy beams supports the ceiling		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:5773370	Above a Mineshaft	CAVERN	hewn	natural	worked	stated	appears to have been dug out carelessly		M2	no	hewn: batch M2, the user's word
+mine-entrance-6255226	cave:mume:6255226	mume:9472653	Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	has been dug through the rock here		M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:13a95dfc1ebf	Enlarged Tunnel	TUNNEL	hewn	natural	worked	stated	The tunnel here has been enlarged greatly	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:35761716f470	Dim Mines	TUNNEL	hewn	natural	worked	implied	The tunnel has dimmed considerably	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:48ac621d0ebf	Mines	TUNNEL	hewn	natural	worked	implied	the dusty air of the orkish tunnels	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:7331e70acf7f	Mines	TUNNEL	hewn	natural	worked	implied	the orkish mine of the Urughash	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:75d38f83ff28	Exit from the Mines	TUNNEL	hewn	natural	worked	stated	The black stones that line the cave	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:a67643176899	Dangerous Cave-in	TUNNEL	hewn	natural	worked	stated	The orkish tunnel has entirely collapsed here	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:b3c692f5f593	Crude Bend in the Mine	TUNNEL	hewn	natural	worked	stated	The ceiling consists of dark roughened rock	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	fp:d3e8d44ade7d	Mines	TUNNEL	hewn	natural	worked	stated	The tunnel walls of black rock gleam	natural	M2	no	hewn: batch M2, the user's word
+mines-12866561	cave:mume:12866561	mume:15071435	Supply Room	TUNNEL	hewn	natural	worked	stated	This shallow cave was delved using	natural	M2	no	hewn: batch M2, the user's word
+mineshaft-10273054	cave:mume:10273054	fp:0d3b8aee7926	Mineshaft	TUNNEL	hewn	natural	worked	stated	the ceiling is still where it ought		M2	no	hewn: batch M2, the user's word
+mineshaft-10273054	cave:mume:10273054	fp:c3b7bddb713c	Mineshaft	TUNNEL	hewn	natural	worked	implied	The shaft seems to have collapsed here,		M2	no	hewn: batch M2, the user's word
+mineshaft-10273054	cave:mume:10273054	fp:c70a2bb0626e	Mineshaft	TUNNEL	hewn	natural	worked	stated	The shaft leads north, its ceiling hanging		M2	no	hewn: batch M2, the user's word
+mineshaft-10273054	cave:mume:10273054	mume:16446662	In a Hole beneath the Alcove	TUNNEL	hewn	natural	worked	implied	The ground in this small burial chamber		M2	no	hewn: batch M2, the user's word
+moist-tunnel-4750226	cave:mume:4750226	mume:16679730	Humid Passageway	TUNNEL	hewn	natural	worked	implied	The seeping granite walls are carved flat	natural	M2	no	hewn: batch M2, the user's word
+muddy-entrance-14321418	cave:mume:14321418	mume:1710627	Muddy Entrance	CAVERN	hewn	natural	worked	stated	This small cave is dug out of the soft		M2	no	hewn: batch M2, the user's word
+muddy-entrance-14321418	cave:mume:14321418	mume:6680061	Damp Refuge	CAVERN	hewn	natural	worked	implied	dug by a large animal		M2	no	hewn: batch M2, the user's word
+muddy-tunnel-3642064	cave:mume:3642064	mume:15032714	Horrible Cavern	CAVERN	hewn	natural	worked	stated	someone has widened it into a large room		M2	no	hewn: batch M2, the user's word
+narrow-crack-12163230	cave:mume:12163230	mume:3559022	Collapsed, Eroded Tunnel	TUNNEL	hewn	natural	worked	stated	ceiling and from the walls, making travel		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:11614881	Tunnel Entrance	TUNNEL	hewn	natural	worked	stated	A dark tunnel runs north into darkness	natural	M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:12793130	Black Tunnel	TUNNEL	hewn	natural	worked	implied	No light penetrates this section of the tunnel.	natural	M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:13302730	Decaying Mineshaft	TUNNEL	hewn	natural	worked	stated	deep fissures in the ceiling		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:14674440	Old Mineshaft	TUNNEL	hewn	natural	worked	implied	carved into the black basalt rock	natural	M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:14758150	Bottom of an Old Mine Shaft	TUNNEL	hewn	natural	worked	implied	the bottom level of an old mine shaft		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:15413060	Craggy Tunnel	TUNNEL	hewn	natural	worked	stated	top of the tunnel is bare rock		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:4067241	Old Mine Tunnel	TUNNEL	hewn	natural	worked	stated	The ceiling is a mix of great cracks		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:4628006	Collapsed Tunnel	TUNNEL	hewn	natural	worked	implied	One wall of the tunnel has collapsed inward		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:5467372	Massive Pile of Rubble	TUNNEL	hewn	natural	worked	implied	lies at the end of this passage		M2	no	hewn: batch M2, the user's word
+narrow-passage-5182530	cave:mume:5182530	mume:730462	Dirty Tunnel	TUNNEL	hewn	natural	worked	implied	An old mineshaft extends to the west	natural	M2	no	hewn: batch M2, the user's word
+narrow-tunnel-12981627	cave:mume:12981627	mume:7181869	Narrow Tunnel	TUNNEL	hewn	natural	worked	stated	excavated by some form of wildlife		M2	no	hewn: batch M2, the user's word
+narrow-tunnel-12981627	cave:mume:12981627	mume:7802237	Cosy Sett	TUNNEL	hewn	natural	worked	stated	as it cut deeper into the ground		M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:10123156	Primitive Tunnel	TUNNEL	hewn	natural	worked	stated	notches and scars in the walls	natural	M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:12864984	A Filthy Pen	CAVERN	hewn	natural	worked	stated	A small cave excavated roughly from the stone	natural	M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:12988406	Sleeping Quarters	CAVERN	hewn	natural	worked	stated	A large cavern, excavated recently	natural	M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:2637475	Burrowed Tunnel	TUNNEL	hewn	natural	worked	stated	dug in a winding fashion		M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:2964105	Badly-Cut Tunnel	CAVERN	hewn	natural	worked	stated	This roughly fashioned passageway has been cut	natural	M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:3349459	Tunnel within a Fissure	TUNNEL	hewn	natural	worked	stated	the base of a huge natural fissure		M2	no	hewn: batch M2, the user's word
+natural-cavern-2486918	patch:mume:2486918	mume:9370945	Filthy Cave	CAVERN	hewn	natural	worked	stated	It is a round cavern	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:6403360	Den under the Hills	CAVERN	hewn	natural	worked	stated	Thin roots poke through the roof		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:14569836	Den under the Hills	CAVERN	hewn	natural	worked	stated	has been excavated beneath a hill		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:10487866	Crate-filled Storeroom	CAVERN	hewn	natural	worked	context	near:Underground Crossway		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:1287056	Atop a Narrow Set of Stairs	TUNNEL	hewn	natural	worked	stated	descends deep into the rock		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:14393501	Massive Wooden Gate	TUNNEL	hewn	natural	worked	stated	another downwards inside the mountain	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:15267594	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	has been delved into the mountain	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:15742839	Orkish Sleeping Quarters	CAVERN	hewn	natural	worked	context	near:Underground Crossway	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:16256300	Irregular, Malodorous Corridor	TUNNEL	hewn	natural	worked	implied	simple steps carved from the bedrock	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:3581082	Nether Route	TUNNEL	hewn	natural	worked	implied	the walls to the north and the south squeeze inward		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:3819258	Dark Tunnel at a Gate	TUNNEL	hewn	natural	worked	implied	bolted securely into the rock walls	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:4498235	Nether Route	TUNNEL	hewn	natural	worked	stated	Less care was taken when crafting the roof		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:6883291	Irregular, Malodorous Corridor	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:7114840	Nether Route	TUNNEL	hewn	natural	worked	implied	The floor of this hallway is level		M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:7166775	Irregular, Malodorous Corridor	TUNNEL	hewn	natural	worked	stated	The ceiling is unsupported	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:8502270	Irregular, Malodorous Corridor	TUNNEL	hewn	natural	worked	stated	barely support the ceiling	natural	M2	no	hewn: batch M2, the user's word
+nether-route-12976958	cave:mume:12976958	mume:8973754	Nether Route	TUNNEL	hewn	natural	worked	implied	too smooth to have resulted from natural processes	natural	M2	no	hewn: batch M2, the user's word
+old-mine-tunnel-8251808	cave:mume:8251808	mume:10649631	Junction in the Mine	CAVERN	hewn	natural	worked	implied	Red staining around the ceiling		M2	no	hewn: batch M2, the user's word
+old-mine-tunnel-8251808	cave:mume:8251808	mume:11236349	Old Mine Tunnel	TUNNEL	hewn	natural	worked	stated	The rough-cut tunnel extends far into	natural	M2	no	hewn: batch M2, the user's word
+old-mine-tunnel-8251808	cave:mume:8251808	mume:6058954	Rich Mine	CAVERN	hewn	natural	worked	implied	opens out into a vast, circular cavern		M2	no	hewn: batch M2, the user's word
+old-mine-tunnel-8251808	cave:mume:8251808	mume:6742847	A Mineshaft	CAVERN	hewn	natural	worked	stated	has been cut into the rock		M2	no	hewn: batch M2, the user's word
+old-mine-tunnel-8251808	cave:mume:8251808	mume:6824043	Depleted Ore Vein	TUNNEL	hewn	natural	worked	implied	The tunnel narrows here, twisting and turning		M2	no	hewn: batch M2, the user's word
+old-tomb-3444974	cave:mume:3444974	mume:8059717	Old Tomb	CAVERN	hewn	natural	worked	implied	the poor soul buried here		M2	no	hewn: batch M2, the user's word
+outpost-under-the-hills-15186114	cave:mume:15186114	mume:12794250	Outpost under the Hills	CAVERN	hewn	natural	worked	stated	detritus from expanding the cave	natural	M2	no	hewn: batch M2, the user's word
+outpost-under-the-hills-15186114	cave:mume:15186114	mume:16226566	Filthy Cave	CAVERN	hewn	natural	worked	stated	the rough-hewn walls show no decoration	natural	M2	no	hewn: batch M2, the user's word
+outpost-under-the-hills-15186114	cave:mume:15186114	mume:266748	Outpost under the Hills	CAVERN	hewn	natural	worked	implied	this room was carved out with	natural	M2	no	hewn: batch M2, the user's word
+outpost-under-the-hills-15186114	cave:mume:15186114	mume:9070246	Sleeping Quarters	CAVERN	hewn	natural	worked	implied	This small, rough-walled chamber	natural	M2	no	hewn: batch M2, the user's word
+overgrown-cave-11465540	cave:mume:11465540	mume:2685125	Putrid Warren	CAVERN	hewn	natural	worked	stated	evidently hollowed by some massive creatures.		M2	no	hewn: batch M2, the user's word
+private-tomb-12401207	cave:mume:12401207	mume:4253996	Shelved Tunnel	TUNNEL	hewn	natural	worked	stated	shelves cut into the rock		M2	no	hewn: batch M2, the user's word
+rough-cavern-5892487	cave:mume:5892487	mume:592487	Eroded Tunnel	TUNNEL	hewn	natural	worked	implied	tunnel made primarily of dark earth		M2	no	hewn: batch M2, the user's word
+rough-troll-tunnel-4748970	cave:mume:4748970	mume:1066854	Widening Troll Burrow	CAVERN	hewn	natural	worked	stated	brutishly carved out by giant hands		M2	no	hewn: batch M2, the user's word
+rough-troll-tunnel-4748970	cave:mume:4748970	mume:13479974	Troll Home	CAVERN	hewn	natural	worked	stated	carved out of hard, black soil		M2	no	hewn: batch M2, the user's word
+rough-troll-tunnel-4748970	cave:mume:4748970	mume:14788160	Rough Troll Tunnel	CAVERN	hewn	natural	worked	stated	descending rapidly from a crudely-dug hole		M2	no	hewn: batch M2, the user's word
+rough-troll-tunnel-4748970	cave:mume:4748970	mume:3603125	Narrow, Gouged Passage	CAVERN	hewn	natural	worked	implied	extends underground to the east	natural	M2	no	hewn: batch M2, the user's word
+sleeping-chambers-10872425	patch:mume:10872425	mume:7271683	Domed Hallway	TUNNEL	hewn	natural	worked	stated	this narrow, domed hallway		M2	no	hewn: batch M2, the user's word
+sleeping-chambers-10872425	patch:mume:10872425	mume:16174769	Sleeping Chambers	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+sleeping-chambers-10872425	patch:mume:10872425	mume:13002148	Dwarven Armoury	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	fp:950fc5bb35b0	Mineshaft	TUNNEL	hewn	natural	worked	stated	the walls and ceilings are scarred as if by picks	natural	M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	fp:9b541d6d4a57	A Mined-Out Vein	TUNNEL	hewn	natural	worked	stated	the tunnel follows the grain of the rock	natural	M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	fp:b420b7c7afca	Ladder to a Pit	TUNNEL	hewn	natural	worked	stated	This shaft runs vertically for many feet		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	fp:d9b506e3af58	Tunnel's End	TUNNEL	hewn	natural	worked	stated	Uncountable tons of stone surround you		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:11511820	Under the Mountain	TUNNEL	hewn	natural	worked	stated	the rough-hewn walls surround you like a tomb	natural	M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:12110244	Descent into Darkness	TUNNEL	hewn	natural	worked	implied	a ladder leading into the inky deepness		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:12240948	Mineshaft	TUNNEL	hewn	natural	worked	stated	A mineshaft extends from the cavern like		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:12343186	Sloping Corridor	TUNNEL	hewn	natural	worked	stated	The passageway here gets progressively smaller as		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:12554521	Vast Cavern	CAVERN	hewn	natural	worked	implied	safe from daylight and stinging swords		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:13186082	A Crumbling Shaft	TUNNEL	hewn	natural	worked	stated	This is a sharply-slanted shaft whose floor		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:13206174	Vast Cavern	CAVERN	hewn	natural	worked	stated	carved deep into the living rock		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:14519104	Sloping Corridor	TUNNEL	hewn	natural	worked	stated	The passageway gets progressively larger as it		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:15581701	Sloping Corridor	TUNNEL	hewn	natural	worked	stated	descend to the very root of the great mountain		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:16402488	Vast Cavern	CAVERN	hewn	natural	worked	stated	No sunshine from above could ever reach		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:201242	Large Corridor	TUNNEL	hewn	natural	worked	stated	The large tunnel here slopes up to the east		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:3071024	Mineshaft	TUNNEL	hewn	natural	worked	stated	it was hewn by picks from the hard grey stone		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:6341363	Vast Cavern	CAVERN	hewn	natural	worked	stated	encased here with you, deep below the earth		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:7650017	Sloping Corridor	TUNNEL	hewn	natural	worked	stated	the tunnel opens into an enormous cavern		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:9084288	Handsome Cavern	CAVERN	hewn	natural	worked	stated	A large domed chamber stretches off		M2	no	hewn: batch M2, the user's word
+sloping-corridor-11747211	cave:mume:11747211	mume:9763418	Large Corridor	TUNNEL	hewn	natural	worked	stated	The large tunnel here slopes down to the west		M2	no	hewn: batch M2, the user's word
+small-cave-3340854	cave:mume:3340854	mume:11727698	Smuggler's Treasure Room	TUNNEL	hewn	natural	worked	implied	resembling a crack in the cave's rock	natural	M2	no	hewn: batch M2, the user's word
+small-cave-3340854	cave:mume:3340854	mume:10236440	Smuggler's Hiding Place	TUNNEL	hewn	natural	worked	implied	evidently bear the marks of human craftsmanship		M2	no	hewn: batch M2, the user's word
+small-cavern-2533306	cave:mume:2533306	mume:5744343	Sleeping Chamber	CAVERN	hewn	natural	worked	implied	this rough cave is a work of		M2	no	hewn: batch M2, the user's word
+small-cavern-2533306	cave:mume:2533306	mume:660182	Small Cavern	CAVERN	hewn	natural	worked	stated	cut out of the rock of the	natural	M2	no	hewn: batch M2, the user's word
+small-tunnel-1388553	patch:mume:1388553	mume:11722640	Bend in a Tunnel	TUNNEL	hewn	natural	worked	stated	the jagged walls and ceiling		M2	no	hewn: batch M2, the user's word
+small-tunnel-1388553	patch:mume:1388553	mume:2563174	Small Tunnel	TUNNEL	hewn	natural	worked	stated	this crudely cut tunnel	natural	M2	no	hewn: batch M2, the user's word
+smelly-cave-15567552	cave:mume:15567552	mume:4312881	The Dimly-lit Sanctum	CAVERN	hewn	natural	worked	stated	the stone has been carved and manipulated	natural	M2	no	hewn: batch M2, the user's word
+smelly-cavern-3233700	cave:mume:3233700	mume:10891215	Damp Prison Cell	CAVERN	hewn	natural	worked	implied	Cold water drips from the roof	natural	M2	no	hewn: batch M2, the user's word
+smelly-cavern-3233700	cave:mume:3233700	mume:2154654	Troll Lair	CAVERN	hewn	natural	worked	stated	A small cavern has been dug out	natural	M2	no	hewn: batch M2, the user's word
+smelly-cavern-3233700	cave:mume:3233700	mume:6245361	Damp Cavern	CAVERN	hewn	natural	worked	stated	enlarged by crude hands		M2	no	hewn: batch M2, the user's word
+smugglers-burrow-8082597	patch:mume:8082597	mume:1198516	Small Nook	CAVERN	hewn	natural	worked	implied	chamber cut out from hard, rocky soil		M2	no	hewn: batch M2, the user's word
+smugglers-burrow-8082597	patch:mume:8082597	mume:1876779	Smugglers' Burrow	CAVERN	hewn	natural	worked	stated	runs upwards through the natural roof		M2	no	hewn: batch M2, the user's word
+smugglers-burrow-8082597	patch:mume:8082597	mume:226351	Escape Route	CAVERN	hewn	natural	worked	stated	forms the walls, floor and ceiling		M2	no	hewn: batch M2, the user's word
+smugglers-burrow-8082597	patch:mume:8082597	mume:5068592	Littered Office	CAVERN	hewn	natural	worked	context	near:Smugglers' Burrow		M2	no	hewn: batch M2, the user's word
+smugglers-burrow-8082597	patch:mume:8082597	mume:5232528	Smugglers' Burrow	CAVERN	hewn	natural	worked	stated	Hairy roots poke through the ceiling		M2	no	hewn: batch M2, the user's word
+steep-gravel-passageway-16061021	enclosed:mume:16061021	fp:3628be153339	Collapsed Underground Corridor	TUNNEL	hewn	natural	worked	stated	the walls and the ceiling have collapsed		M2	no	hewn: batch M2, the user's word
+steep-gravel-passageway-16061021	enclosed:mume:16061021	fp:695e87a4a0ce	Steep Gravel Passageway	TUNNEL	hewn	natural	worked	implied	leading further beneath the mound		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:10695274	Dark Tunnel	CAVERN	hewn	natural	worked	implied	carved by crude tools	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:12016212	Smoky Sleeping Quarters	CAVERN	hewn	natural	worked	stated	a small hole in the ceiling		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:12471336	Twisted Burrow	CAVERN	hewn	natural	worked	implied	a small, roughly square-shaped burrow		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:14192675	Troll Hall	CAVERN	hewn	natural	worked	stated	roughly cut into the mountain	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:14960614	Mess Hall	CAVERN	hewn	natural	worked	implied	A single lantern hangs above		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:15076236	Tunnel in the Dark	CAVERN	hewn	natural	worked	implied	clearly hewn from the rock	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:15250014	On an Unfinished Stair	CAVERN	hewn	natural	worked	implied	the spiralling nature of the steps		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:15257454	Gloomy Prison Cell	CAVERN	hewn	natural	worked	implied	comprised of solid grey rock	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:2709001	Dilapitated Tunnel	CAVERN	hewn	natural	worked	implied	The tunnel floor has been cut quite smooth	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:3706361	On an Unfinished Stair	CAVERN	hewn	natural	worked	implied	The granite from which they have been cut	natural	M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:5991762	Crumbling Stairs	CAVERN	hewn	natural	worked	implied	Masterfully they are carved yet very old		M2	no	hewn: batch M2, the user's word
+the-ancient-broken-road-11656483	patch:mume:11656483	mume:7858066	Disused Tunnel	CAVERN	hewn	natural	worked	stated	laps its way up the walls and ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	fp:22e5dd7a37d1	The Cave Crossing	INDOORS	hewn	natural	worked	stated	deep down under the hill	natural	M2	no	hewn: batch M2, the user's word
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	fp:9fed4e5068bd	The Treasure Chamber	INDOORS	hewn	natural	worked	stated	A small cavern has been hollowed out	natural	M2	no	hewn: batch M2, the user's word
+the-barrow-downs-and-the-old-forest-15856662	patch:mume:15856662	mume:16245025	The Treasure Chamber	INDOORS	hewn	natural	worked	stated	hollowed out in the rock	natural	M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:4412652	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the smooth mud walls seem to edge		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:5696548	The Brockenbores	TUNNEL	hewn	natural	worked	implied	You appear to have come to a dead end.		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:16025966	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the smooth mud walls seem to edge		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:14788361	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the smooth mud walls seem to edge		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:16293148	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the old Brockenbores		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:7144627	The Brockenbores	TUNNEL	hewn	natural	worked	implied	The tunnel seems to be slightly wider		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:10692221	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the smooth mud walls seem to edge		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:8401868	The Brockenbores	TUNNEL	hewn	natural	worked	stated	unbroken mud walls seem to mock you		M2	no	hewn: batch M2, the user's word
+the-brockenbores-4013152	cave:mume:4013152	mume:814697	The Brockenbores	TUNNEL	hewn	natural	worked	stated	the smooth mud walls seem to edge		M2	no	hewn: batch M2, the user's word
+the-chief-s-tent-470455	house:mume:470455	mume:8178697	The Chief's Cache	TUNNEL	hewn	natural	worked	implied	The walls are only plain earth		M2	no	hewn: batch M2, the user's word
+the-dark-hall-10409313	cave:mume:10409313	mume:10176738	A Small Tunnel	TUNNEL	hewn	natural	worked	stated	You are in small dark tunnel.		M2	no	hewn: batch M2, the user's word
+the-dark-hall-10409313	cave:mume:10409313	mume:15202848	A Small Tunnel	TUNNEL	hewn	natural	worked	stated	You are in a small dark tunnel.		M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:4226165	A Sunken Mining Shaft	TUNNEL	hewn	natural	worked	stated	cut at an extremely steep angle		M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:1985686	The Supported Passage	TUNNEL	hewn	natural	worked	stated	Although only recently dug, this passage	natural	M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:15819145	At the Mining Face	TUNNEL	hewn	natural	worked	stated	a completely new tunnel dug into the mountains	natural	M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:5329429	Cave of the Inferior	CAVERN	hewn	natural	worked	stated	This cave was dug for the female orcs	natural	M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:10184038	The Decorated Meeting of Tunnels	TUNNEL	hewn	natural	worked	stated	intricate carving on the eastern wall		M2	no	hewn: batch M2, the user's word
+the-grey-tiled-tunnel-1003782	patch:mume:1003782	mume:16449462	Spacious Cavern	CAVERN	hewn	natural	worked	stated	only recently extended and carved	natural	M2	no	hewn: batch M2, the user's word
+the-road-to-grey-havens-1590562	patch:mume:1590562	mume:10327792	Bend in a Low Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel leads from here to		M2	no	hewn: batch M2, the user's word
+the-road-to-grey-havens-1590562	patch:mume:1590562	mume:14381311	A Low Tunnel	TUNNEL	hewn	natural	worked	stated	The tunnel consists mostly of a hollowed		M2	no	hewn: batch M2, the user's word
+the-road-to-grey-havens-1590562	patch:mume:1590562	mume:358816	A Low Tunnel	TUNNEL	hewn	natural	worked	implied	Stagnant air combined with an inexplicable heat		M2	no	hewn: batch M2, the user's word
+the-road-to-grey-havens-1590562	patch:mume:1590562	mume:8092111	Near an Opening	TUNNEL	hewn	natural	worked	stated	earth have come loose from the ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16689298	Sleeping Chamber	CAVERN	hewn	natural	worked	implied	This squalid hole is filled		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4139883	Side Passage	TUNNEL	hewn	natural	worked	implied	The passageway dead-ends a short distance		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10360579	Tunnel of Blood-red Dirt	TUNNEL	hewn	natural	worked	stated	crumbles away from the walls and ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10476685	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10538607	Rough Passageway	TUNNEL	hewn	natural	worked	stated	The ceiling is low as well	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10581184	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	Occasionally you hear the rock groan	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10780214	Garbage Pile	TUNNEL	hewn	natural	worked	implied	any exit from this chamber		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10816725	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel here has stopped sloping downward		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:10901593	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The dark and disgusting tunnel is filled	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11124424	Trash-filled Tunnel	TUNNEL	hewn	natural	worked	implied	This tunnel is littered with remnants		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11349894	A Caved-in Passageway	TUNNEL	hewn	natural	worked	implied	Debris from a cave-in covers the ground		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11371044	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1142850	Rough Passageway	TUNNEL	hewn	natural	worked	stated	the ceiling drops to the south	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11478911	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11543516	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	cramped crawlway leads through the stone		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11565311	An Escape Route	TUNNEL	hewn	natural	worked	stated	A little tunnel through the rocks	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11591666	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11775024	Rubble-filled Tunnel	TUNNEL	hewn	natural	worked	stated	making the ceiling appear low		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:11878997	Rocky Passageway	TUNNEL	hewn	natural	worked	stated	the rock was shattered by brute force	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:12713920	A Dank and Putrid Chamber	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:12817219	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	bend your head beneath the low hanging	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13024248	A Narrow Crawlspace	TUNNEL	hewn	natural	worked	implied	your shoulders barely brush the walls		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13089480	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	just echoes from cave walls		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13240694	Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	the tunnel continues under the immense forest		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13280079	Intersection	TUNNEL	hewn	natural	worked	implied	the passage is not as cluttered		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13356778	Rough Passageway	TUNNEL	hewn	natural	worked	stated	very large hands dug these tunnels	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13469545	Cave	CAVERN	hewn	natural	worked	implied	You are in a cave littered		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13532689	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	filter down from the ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13579814	Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	cut through the hard, grey, granite bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:13671613	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:14107472	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	bend your head beneath the low hanging	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:14121913	A Deserted Cave	CAVERN	hewn	natural	worked	stated	has been burrowed into the rock		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:14501571	Lair of the Earth Trolls	CAVERN	hewn	natural	worked	stated	a massive ceiling of hard dirt and roots	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:14547584	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1460665	A Tunnel	TUNNEL	hewn	natural	worked	implied	a tunnel that seems old and unfinished	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:14786238	Storage Cave	CAVERN	hewn	natural	worked	implied	piled on the floor of this cave		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15044552	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	Occasionally you hear the rock groan		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15106626	Dangerous Cave-in	TUNNEL	hewn	natural	worked	stated	a tunnel through bedrock of coarse grey granite		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15163090	A Stone Stair	TUNNEL	hewn	natural	worked	stated	cut through the living rock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15281234	A Steep Tunnel	TUNNEL	hewn	natural	worked	implied	The downward slope of the tunnel		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15535315	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	quite large for one beneath the ground	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15547056	Crumbling Passage	TUNNEL	hewn	natural	worked	stated	A tunnel through unstable, crumbling bedrock		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15553794	A Refuse-littered Tunnel	CAVERN	hewn	natural	worked	stated	heaped nearly to the ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1589467	A Dark Shaft	TUNNEL	hewn	natural	worked	stated	A crude shaft, the walls bearing scars	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15906289	Rubble-filled Tunnel	TUNNEL	hewn	natural	worked	stated	reaching nearly to the ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:15911749	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	Vast sections of the tunnel walls		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16278048	Crude Tunnel	TUNNEL	hewn	natural	worked	stated	A burrow has been dug here	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16325637	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	a gaping maw carved in the very ground		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16513050	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel leads onward into the darkness		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16531136	Tunnel of Blood-red Dirt	TUNNEL	hewn	natural	worked	stated	the surrounding walls and ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16588628	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel leads onward into darkness		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:16748377	A Little, Rocky Stairway	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1690870	A Smelly Tunnel	TUNNEL	hewn	natural	worked	implied	fill the entire tunnel		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1691822	A Dark Shaft	TUNNEL	hewn	natural	worked	stated	has been dug out crudely	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1764149	Crumbling Passage	TUNNEL	hewn	natural	worked	stated	dust sifts down from cracks in the ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:1991557	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof of the tunnel is cracked	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2110251	Troll Den	CAVERN	hewn	natural	worked	stated	dug out of the bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2291721	A Crude, Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	snakes its way further through the soil	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2621568	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2693345	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	winds through the stone		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2936430	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof of the tunnel is cracked	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:2940618	A Gutted Tunnel	TUNNEL	hewn	natural	worked	stated	burrow indiscriminately through the thick	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3044593	Troll Crusher Cave	CAVERN	hewn	natural	worked	implied	scatter the floor of this cave	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3082597	A Crude, Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	from the ceiling of the tunnel		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3168508	At a Nexus	TUNNEL	hewn	natural	worked	stated	staircase makes its way up through the rock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3239977	Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	roots all form the walls, floor, and ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3488167	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3600298	Rubble-filled Tunnel	TUNNEL	hewn	natural	worked	stated	resulting in a low ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3724654	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof itself might collapse upon you		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3918315	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	A Crudely Carved Tunnel	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:3931577	Troll Burrow	TUNNEL	hewn	natural	worked	stated	the soft earthen floor of the tunnel	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4117456	A Crude, Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	the rock seems to have been tunneled	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4262586	Steep Ramp	TUNNEL	hewn	natural	worked	stated	The ceiling overhead slopes at less		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4323049	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel is dark and disgusting.	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4438529	Dead-end Tunnel	TUNNEL	hewn	natural	worked	stated	through the solid grey granite bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4543768	Rough Passageway	TUNNEL	hewn	natural	worked	stated	ceiling and floor are made of rough	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4589215	Subterranean Juncture	CAVERN	hewn	natural	worked	stated	The rock overhead is pitted	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4692412	Intersection	TUNNEL	hewn	natural	worked	implied	cut through heavily packed earth	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4718723	A Dark Cavern	CAVERN	hewn	natural	worked	implied	into a small, cleared-out cavern		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:4825650	Earthy Tunnel	TUNNEL	hewn	natural	worked	implied	muffled by the earthy walls	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5245942	Rough Junction	TUNNEL	hewn	natural	worked	implied	network of filthy and crude passages		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5294580	Crumbling Passage	TUNNEL	hewn	natural	worked	implied	Deep, wide cracks line the walls		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5596205	Troll Burrow	TUNNEL	hewn	natural	worked	stated	dug out of the loose, earthy soil		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5627886	Battered Tunnel	TUNNEL	hewn	natural	worked	implied	as if the excavation had just	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5794946	Refuse Room	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:5982736	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof of the tunnel is cracked	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:599421	Rough Passageway	TUNNEL	hewn	natural	worked	implied	the walls, ceiling and floor	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6014648	Caved-in Tunnel	TUNNEL	hewn	natural	worked	implied	the way up is impossible	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6023497	Battered Tunnel	TUNNEL	hewn	natural	worked	implied	The walls were made with brute force		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6370033	A Crudely Carved Tunnel	TUNNEL	hewn	natural	worked	implied	Occasionally you hear the rock groan	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6408652	A Damp Tunnel	TUNNEL	hewn	natural	worked	implied	the once compact and rich dirt	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:656490	Hidden Burrow	TUNNEL	hewn	natural	worked	implied	find yourself in an even smaller passage		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6572233	Stone Tunnel	TUNNEL	hewn	natural	worked	stated	rough sections along the ceiling and walls	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6658131	Hollowed-out Core	CAVERN	hewn	natural	worked	stated	a sort of crossroads deep underground	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6745621	Side Passage	TUNNEL	hewn	natural	worked	implied	The walls are rough-hewn, as usual	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6791414	Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	dug through the coarse-grained granite bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:6843803	A Dark Tunnel	TUNNEL	hewn	natural	worked	implied	remain lost down here for many		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7044277	Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	moves along under the massive trunks above	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7071903	Crude Tunnel	TUNNEL	hewn	natural	worked	stated	continues its path deep underground	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7085440	A Dark Shaft	TUNNEL	hewn	natural	worked	stated	Deep furrows mar floor and walls	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:714114	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	the roof itself might collapse upon you		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7413363	Trolls' Home	CAVERN	hewn	natural	worked	stated	a natural cave that has been expanded		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7421505	Grimy Little Burrow	CAVERN	hewn	natural	worked	stated	dug into musky, dark brown earth	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7547270	Narrow Drift	TUNNEL	hewn	natural	worked	stated	as it cuts through the rock		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7724927	Dirt Tunnel	TUNNEL	hewn	natural	worked	stated	passage is dug out of hard, rich	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:7945287	A Smelly Tunnel	TUNNEL	hewn	natural	worked	implied	You enter a dark, smelly tunnel.		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:8040221	Rough Passageway	TUNNEL	hewn	natural	worked	stated	The ceiling is roughly ten feet high	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:8106188	Earthy Burrow	TUNNEL	hewn	natural	worked	stated	A wide burrow of hard-packed dirt	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:8306992	Rubble-filled Tunnel	TUNNEL	hewn	natural	worked	stated	The cracks in the ceiling		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:8467768	Clumsy Intersection	TUNNEL	hewn	natural	worked	implied	the trolls decided to delve in those directions		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:8728310	An Underground Stream	TUNNEL	hewn	natural	worked	stated	No light seeps in from outside		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:904212	The Body Dump	CAVERN	hewn	natural	worked	context	terrain:CAVERN		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9244480	Troll Burrow	TUNNEL	hewn	natural	worked	stated	A crude tunnel has been dug	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9598289	Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	trolls dug this passage out	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9622082	A Dark Tunnel	TUNNEL	hewn	natural	worked	stated	bend your head beneath the low hanging	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9677828	Tunnel of Blood-red Dirt	TUNNEL	hewn	natural	worked	stated	above, a large, irregularly-shaped hole		M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9847201	Earthy Burrow	TUNNEL	hewn	natural	worked	stated	The walls and the ceiling of the tunnel	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9854577	Earthy Tunnel	TUNNEL	hewn	natural	worked	stated	from the unsupported ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-troll-warrens-5398320	patch:mume:5398320	mume:9882958	Food Storage	CAVERN	hewn	natural	worked	implied	this disgusting, reeking, little cave		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:10015999	Faltering Troll Lair	CAVERN	hewn	natural	worked	stated	The ceiling is rounded, with small arches	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:10647717	Sloping Earth Tunnel	TUNNEL	hewn	natural	worked	implied	winds its way down through layers		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:10789884	Unfinished Troll Burrow	TUNNEL	hewn	natural	worked	stated	This rounded, carved grotto	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:109219	Hewn Halls	CAVERN	hewn	natural	worked	stated	under the weight of the mountain	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11055363	Faltering Troll Lair	CAVERN	hewn	natural	worked	stated	throughout the vaulted crypt	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11064452	Narrow Hallway	CAVERN	hewn	natural	worked	stated	this hallway was quickly excavated	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11090481	Humid Earth Tunnel	TUNNEL	hewn	natural	worked	implied	wet and pliable dirt		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11258275	Shattered Troll-chamber	CAVERN	hewn	natural	worked	stated	opened in the centre of the ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11368118	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	having been mined too deeply		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11441754	Slanting Burrow	TUNNEL	hewn	natural	worked	implied	as if it were dug without proper guidance	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:11814178	Confluence of Tunnels	TUNNEL	hewn	natural	worked	stated	have low, rough ceilings, and crude walls	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:12445060	Rough Earth Tunnel	CAVERN	hewn	natural	worked	stated	support the walls and ceiling	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:12898411	Narrow Shaft	CAVERN	hewn	natural	worked	stated	Small ledges remain from a recent excavation		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:12943230	Precipitous Slope	TUNNEL	hewn	natural	worked	stated	make up the floor, ceiling and walls	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:13075588	Narrow Earth Tunnel	TUNNEL	hewn	natural	worked	implied	winds through hard, densely packed earth		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:14454223	Narrow Earth Tunnel	TUNNEL	hewn	natural	worked	stated	support the irregular ceiling and walls		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:14650211	Earth Tunnel at the Top of a Slope	TUNNEL	hewn	natural	worked	stated	too rounded to be a creation of nature		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:14925830	Pitch-black Corridor	TUNNEL	hewn	natural	worked	stated	remnants of the excavation process		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:14926117	Before a Great Portal	TUNNEL	hewn	natural	worked	stated	protruding from the ceiling and walls	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:15387208	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	with a ceiling of exposed, sharp	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:15552519	Unfinished Troll Burrow	TUNNEL	hewn	natural	worked	stated	in the depths of the mountain	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:15575554	Slanting Burrow	TUNNEL	hewn	natural	worked	implied	A smooth pathway runs through the burrow	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:15820648	Sloping Earth Tunnel	TUNNEL	hewn	natural	worked	implied	through soft, moist earth		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:16073409	Moist Earth Tunnel	TUNNEL	hewn	natural	worked	stated	barely ten feet from floor to ceiling		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:1624628	Five-way Crossing	TUNNEL	hewn	natural	worked	stated	The ceiling is high and the cave	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:16656181	Ruined Troll-hole	CAVERN	hewn	natural	worked	stated	the walls, ceiling and ground are dark		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:1993846	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	the architects of this cavern have dug		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:2248425	Accessway	TUNNEL	hewn	natural	worked	stated	The ceiling and walls have a rounded shape		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:2367488	Descending Staircase	CAVERN	hewn	natural	worked	stated	deeper into the dark mountain	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:3071389	Humid Earth Tunnel	CAVERN	hewn	natural	worked	stated	The logs keeping the tunnel from collapsing	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:3605302	Bottom of an Earth Tunnel	TUNNEL	hewn	natural	worked	implied	has been ploughed along this tunnel		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:3864591	Crossroad in the Depths	TUNNEL	hewn	natural	worked	implied	punched through from the other side	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:4577935	Accessway	TUNNEL	hewn	natural	worked	stated	The ceiling and floor slant	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:4650450	Underground Morass	CAVERN	hewn	natural	worked	stated	The roof is fissured		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:4854282	Unfinished Troll Burrow	TUNNEL	hewn	natural	worked	stated	An unfinished tunnel leading in		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:4870883	Troll Burrow	TUNNEL	hewn	natural	worked	stated	of obvious trollish origin	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:534821	Pitch-black Corridor	TUNNEL	hewn	natural	worked	implied	A dome-shaped tunnel comes to an end		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:5479389	Twisting Earth Tunnel	TUNNEL	hewn	natural	worked	implied	made of earth rather than hard rock		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:5483806	Precipitous Slope	TUNNEL	hewn	natural	worked	implied	rusting pickaxes and other tools		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:5551978	Foot of Stone Stairs	TUNNEL	hewn	natural	worked	stated	Huge steps have been hewn out		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:5665291	Unfinished Troll Burrow	TUNNEL	hewn	natural	worked	stated	created through the hard bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:5687686	Inclining Staircase	CAVERN	hewn	natural	worked	stated	another level of the underground caves	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:6267463	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	heads deep into the mountain		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:6360918	Dank Earth Tunnel	TUNNEL	hewn	natural	worked	stated	burrows through soft, moist earth		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:681950	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	The cave is black stone, crudely dug out		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:7043960	Moist Earth Tunnel	TUNNEL	hewn	natural	worked	implied	the surrounding earthen walls are dripping wet		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:7091428	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	has been mined too deeply		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:7117922	Accessway	TUNNEL	hewn	natural	worked	stated	dug out from the black bedrock		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:720447	Faltering Troll Burrow	CAVERN	hewn	natural	worked	stated	The ceiling is quite high, and vaults	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:7274279	Narrow Earth Tunnel	TUNNEL	hewn	natural	worked	stated	wet soil walls and ceiling		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8092807	Rancid Pond	CAVERN	hewn	natural	worked	stated	this crudely-mined cave	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8158212	Dark Grotto	CAVERN	hewn	natural	worked	stated	the roughly-cut walls of this cavern	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8211528	Unfinished Troll Burrow	TUNNEL	hewn	natural	worked	stated	dug through the dark bedrock	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8459446	Limestone Corridor	TUNNEL	hewn	natural	worked	stated	expanded with crude tools		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8551140	Precipitous Slope	TUNNEL	hewn	natural	worked	stated	walls and ceilings have been crudely dug out		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:8742190	Crude Passageway	CAVERN	hewn	natural	worked	implied	a massive, round stone door	natural	M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:9522056	Slanting Burrow	TUNNEL	hewn	natural	worked	stated	curving upwards to become the ceiling		M2	no	hewn: batch M2, the user's word
+the-trollshaws-13878962	patch:mume:13878962	mume:9945508	Faltering Troll Lair	CAVERN	hewn	natural	worked	stated	the vaults separating the crypts	natural	M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:13340299	Sloping Tunnel	TUNNEL	hewn	natural	worked	stated	The ceiling is taller than the tunnel is wide		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:14254304	Decrepit Temple	TUNNEL	hewn	natural	worked	context	terrain:TUNNEL		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:15826667	Living Chamber	CAVERN	hewn	natural	worked	implied	This large, carved-out chamber		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:16379009	Cluttered Storeroom	CAVERN	hewn	natural	worked	implied	The walls have the familiar cuts from human workmanship		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:16637320	Musty Corridor	TUNNEL	hewn	natural	worked	implied	obstacles hidden behind the earthen walls		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:2277665	Tunnel End	TUNNEL	hewn	natural	worked	stated	the ceiling is supported by beams and		M2	no	hewn: batch M2, the user's word
+tunnel-end-12660008	cave:mume:12660008	mume:2961361	Dark Tunnel	TUNNEL	hewn	natural	worked	stated	The roof of the tunnel has a slight arch		M2	no	hewn: batch M2, the user's word
+tunnel-of-the-hill-trolls-16593297	cave:mume:16593297	mume:10393207	Tunnel of the Hill Trolls	TUNNEL	hewn	natural	worked	implied	The walls of the tunnel are stricken	natural	M2	no	hewn: batch M2, the user's word
+tunnel-of-the-hill-trolls-16593297	cave:mume:16593297	mume:11897438	Tunnel of the Hill Trolls	TUNNEL	hewn	natural	worked	stated	has been hollowed out by the hill trolls	natural	M2	no	hewn: batch M2, the user's word
+tunnel-of-the-hill-trolls-16593297	cave:mume:16593297	mume:1454617	Tunnel of the Hill Trolls	TUNNEL	hewn	natural	worked	implied	roots grow down from the forest above		M2	no	hewn: batch M2, the user's word
+tunnel-of-the-hill-trolls-16593297	cave:mume:16593297	mume:6762113	Sullen Cave	CAVERN	hewn	natural	worked	stated	this gloomy cave has been dug out		M2	no	hewn: batch M2, the user's word
+tunnel-under-the-wall-7617192	cave:mume:7617192	mume:7373146	Tunnel under the Wall	TUNNEL	hewn	natural	worked	implied	A door leads out of the tunnel		M2	no	hewn: batch M2, the user's word
+under-an-archway-9195018	cave:mume:9195018	mume:6233985	The Shaft	TUNNEL	hewn	natural	worked	implied	a very old air ventilation shaft		M2	no	hewn: batch M2, the user's word
+under-an-archway-9195018	cave:mume:9195018	mume:3998372	Watery Tunnel	TUNNEL	hewn	natural	worked	implied	the water within the tunnel		M2	no	hewn: batch M2, the user's word
+underground-camp-site-15604118	cave:mume:15604118	mume:3003202	Underground Camp Site	CAVERN	hewn	natural	worked	stated	area opens up inside the rock		M2	no	hewn: batch M2, the user's word
+underground-cavern-14052005	cave:mume:14052005	mume:3498158	Underground Cavern	CAVERN	hewn	natural	worked	stated	little more than a hole in the ground	natural	M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:11065659	Collapsed Passage	TUNNEL	hewn	natural	worked	implied	with ornamented walls and curved ceiling		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:11281232	Collapsed Passage	TUNNEL	hewn	natural	worked	implied	an uneven opening in the rock		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:11710299	A Granite Passage	INDOORS	hewn	natural	worked	implied	perfection of this finely-wrought tunnel	natural	M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:14538808	A Chamber in the Rock	INDOORS	hewn	natural	worked	stated	the weight of many tons of rock above	natural	M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:14805821	Granite Chamber	INDOORS	hewn	natural	worked	stated	The ceiling here is very low	natural	M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:2114878	Large Chamber	CAVERN	hewn	natural	worked	implied	The ceiling of the chamber is very high		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:2539337	A Broken Passageway	TUNNEL	hewn	natural	worked	implied	The unfinished walls, floor and ceiling		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:2964174	At an Accumulation of Debris	TUNNEL	hewn	natural	worked	implied	a tunnel which is not yet completed		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:3300133	In a Sloped Tunnel	TUNNEL	hewn	natural	worked	implied	shaped with a circular cross-section		M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:7918978	Narrow Winding Stair	INDOORS	hewn	natural	worked	stated	the narrow shaft in the rock	natural	M2	no	hewn: batch M2, the user's word
+underground-crypt-9260672	cave:mume:9260672	mume:9270049	A Rocky Junction	TUNNEL	hewn	natural	worked	implied	cuts through the cold, hard bed rock		M2	no	hewn: batch M2, the user's word
+underground-lake-13365065	cave:mume:13365065	mume:13322086	End of the Tunnel	TUNNEL	hewn	natural	worked	implied	The tunnel comes to an end here.		M2	no	hewn: batch M2, the user's word
+underground-lake-13365065	cave:mume:13365065	mume:6738152	Wet Tunnel	TUNNEL	hewn	natural	worked	implied	As the tunnel continues westwards,		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:10771168	Hollowed Chamber	CAVERN	hewn	natural	worked	stated	chamber of dirt and rock has been hollowed		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:12765698	Dingy Storage Room	CAVERN	hewn	natural	worked	implied	Water drips from the ceiling		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:13590147	Narrow, Winding Stairway	TUNNEL	hewn	natural	worked	implied	winds its way around this dark excavation		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:1459732	Dirt-carved Ramp	TUNNEL	hewn	natural	worked	implied	the walls of this vertical tunnel		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:14698830	Hewn Tunnel-bend	TUNNEL	hewn	natural	worked	stated	hacked through the clay and earth		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:3724254	Makeshift Office	CAVERN	hewn	natural	worked	implied	This cavern has been made into an office		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:3990115	Base of an Earthen Stairway	CAVERN	hewn	natural	worked	stated	appears a mix of natural cavities		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:4313113	Cluttered Storage Area	CAVERN	hewn	natural	worked	implied	shelves have been set into the dirt walls		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:6117856	Mud-walled Chamber	CAVERN	hewn	natural	worked	implied	A thick layer of packed mud coats		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:6731012	Rough-cut Tunnel	TUNNEL	hewn	natural	worked	implied	pits that show the excavators	natural	M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:7096858	Junction in the Caverns	CAVERN	hewn	natural	worked	stated	The excavated tunnels form a junction here		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:8242394	Base of a Muddy Ramp	TUNNEL	hewn	natural	worked	implied	curves up around the tunnel walls		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:8606371	Steep Staircase of Packed Earth	TUNNEL	hewn	natural	worked	stated	hatch set in the earthen ceiling		M2	no	hewn: batch M2, the user's word
+underground-river-9133554	cave:mume:9133554	mume:9844631	Excavated Passageway	CAVERN	hewn	natural	worked	stated	cut through the earth and rock		M2	no	hewn: batch M2, the user's word
+underground-stream-13082250	patch:mume:13082250	mume:11370302	Cavern Ledge	TUNNEL	hewn	natural	worked	stated	The limestone tunnel opens up into a larger	natural	M2	no	hewn: batch M2, the user's word
+underground-stream-13082250	patch:mume:13082250	mume:4555800	Hewn Tunnel	TUNNEL	hewn	natural	worked	implied	The walls of the tunnel are marked		M2	no	hewn: batch M2, the user's word
+underground-stream-13082250	patch:mume:13082250	mume:4652443	Hewn Tunnel	TUNNEL	hewn	natural	worked	stated	A pickaxe-hewn tunnel stretches down towards the	natural	M2	no	hewn: batch M2, the user's word
+underground-stream-13082250	patch:mume:13082250	mume:6779145	Hidden Cavern	CAVERN	hewn	natural	worked	stated	This dark cave bares the marks	natural	M2	no	hewn: batch M2, the user's word
+underground-stream-13082250	patch:mume:13082250	mume:9967092	Horrid Cave	CAVERN	hewn	natural	worked	stated	This cavern is dug in the limestone	natural	M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:10978660	Shallow Pit	TUNNEL	hewn	natural	worked	implied	a shallow indentation in the tunnel		M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:14646025	Underground Tunnel	TUNNEL	hewn	natural	worked	implied	The stale air is motionless and ripe		M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:14837986	Dead End	TUNNEL	hewn	natural	worked	implied	The tunnel comes to a sudden end		M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:4955814	Underground Tunnel	TUNNEL	hewn	natural	worked	stated	the other digging deeper underground		M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:619193	Dead End	TUNNEL	hewn	natural	worked	implied	The tunnel comes to a sudden halt		M2	no	hewn: batch M2, the user's word
+underground-tunnel-11796632	cave:mume:11796632	mume:9427282	Underground Tunnel	TUNNEL	hewn	natural	worked	stated	dead roots hang from the ceiling		M2	no	hewn: batch M2, the user's word
+underneath-a-hatch-2994600	cave:mume:2994600	mume:16773595	A Long Passage Down	TUNNEL	hewn	natural	worked	stated	tunnel leading even further down into the hill		M2	no	hewn: batch M2, the user's word
+underneath-a-hatch-2994600	cave:mume:2994600	mume:6259284	Underneath a Hatch	CAVERN	hewn	natural	worked	stated	the underside of a great hill		M2	no	hewn: batch M2, the user's word

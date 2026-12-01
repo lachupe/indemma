@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall standing lamp post of weathered copper with pale green verdigris, upright, about eight feet tall, with a slender wrought shaft and a broad base. On top, copper prongs hold one large clear crystal, with a curved gold-leaf reflector panel behind it on one side. Streaked and weathered metal, no light. Side view, plain background.",
+   "category": "light",
+   "colours": [
+    "pale verdigris green",
+    "clear",
+    "dull gold"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which people built it beside the gulf."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The lamp stands about eight feet tall and is wrought from copper. The metal has been tarnished to a pale green by years of rain and salty spray. Atop the lamp a single large, transparent crystal is held firmly in place. During the day the crystal refracts the sunlight that falls upon it, but at night it glows with a bright, clear white light. A curved panel on the landward side of the lamp is coated by a thin layer of untarnished gold-leaf to help project the light further out into the gulf.",
+    "flags": [
+     "Enchanted",
+     "Anti-evil"
+    ],
+    "identify": "light source",
+    "key": "finely-wrought lamp",
+    "keywords": [
+     "lamp",
+     "crystal",
+     "finely-wrought",
+     "light"
+    ],
+    "names": [
+     "a finely-wrought lamp"
+    ],
+    "now": {},
+    "type": "Light source"
+   },
+   "kit": "",
+   "look": "A tall standing lamp post about eight feet high, wrought from copper that weathering has turned to pale green verdigris. On top, a cradle of copper prongs holds a single large clear crystal. A curved panel behind the crystal on one side is faced with gold leaf that has not tarnished. The metal is streaked and weathered by rain and sea spray.",
+   "material": [
+    "copper",
+    "crystal",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f0140f69c347",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about eight feet tall and is wrought from copper",
+   "shown": "not shown",
+   "size_m": [
+    2.4,
+    0.6,
+    0.6
+   ],
+   "v": "iw-1",
+   "why": "The text gives its height, copper, verdigris, crystal and gold-leaf panel plainly. It is a fixture in the world, not something a figure carries, and the glow is left for the client to add."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:finely-wrought-lamp",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "finely-wrought lamp"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small low hemispherical stone chamber like a beehive dome, of thick roughly squared pale limestone blocks laid in rings, a few grey-green lichens on them. One narrow low doorway with a flat slab lintel, a narrow stone stair of a few steps up to it. No markings, no carvings. Old and whole, not a ruin.",
+   "category": "building",
+   "condition": "kept",
+   "culture": "numenorean-ruined (Amon Sul, Weathertop)",
+   "fit": "new",
+   "look": "Inside the Cairn (adra 79970, mume:5567152): \"This small chamber is hemispherical in shape and built from thick limestone blocks which show a few lichens on their pale surface. This is no tomb for burial and there are no markings on the walls or floor.\"",
+   "placement": "Stood by hand (`cairn_chamber`) on Western Flank of Weathertop (4960), from which the slab leads down into 79970: a little north-west of the slab, its doorway facing it.",
+   "tool": "Meshy: picture nano-banana-2 (6), image-to-3D meshy-t2.5 (15), N1 retexture (10)",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:weathertop-cairn",
+ "jobs": [
+  {
+   "at": "2026-11-05 11:14",
+   "credits": 15,
+   "job": "n1trial-small-domed-stone-cairn",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ab33-552a-7331-98be-9ea6f87b90e5",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-05 11:16",
+   "credits": 10,
+   "job": "n1trial-small-domed-stone-cairn",
+   "model": "meshy-n1",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a1ab34-e8d4-746d-a30a-97fd470d5d5e",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the N1 trial session, on Blender stills (storage n1trial-2026-11-05/*-sheet.jpg) and game captures before and after (compare.jpg, final.jpg); for the user's look",
+   "bytes": 3011632,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/Cairn_Chamber.glb",
+    "pack": "meshy-mapedits-generated-2026-10-15"
+   },
+   "job": "n1trial-small-domed-stone-cairn",
+   "md5": "2a0c4b4864742bc67d7252ce32046136",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "meshy-t2.5 with Meshy 7 paint: crisp pale blocks and lichen as in the picture; N1 was close but softer."
+  },
+  {
+   "by": "the N1 trial session, on Blender stills (storage n1trial-2026-11-05/*-sheet.jpg) and game captures before and after (compare.jpg, final.jpg); for the user's look",
+   "bytes": 3108592,
+   "file": "retexture-meshy-n1.glb",
+   "job": "rejected/n1trial-small-domed-stone-cairn",
+   "md5": "0a5db1b89d0cb59e2501db90e256ca50",
+   "verdict": "rejected",
+   "when": "2026-11-05",
+   "why": "the same mesh retextured with Meshy N1: warmer and more even, softer blocks; the closest N1 came"
+  }
+ ],
+ "pictures": [
+  {
+   "credits": 6,
+   "id": "numenorean-ruined/buildings/small-domed-stone-cairn",
+   "model": "nano-banana-2",
+   "sha256": "b02fc65ca93fc23b145da7b0ecb92659a8cf40d957bd3fc2cbed724afe0328a0",
+   "used": true
+  }
+ ],
+ "prompts": [
+  {
+   "by": "tools/meshy/prompt.py",
+   "culture": "numenorean-ruined",
+   "model": "Single low-poly game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, flat muted colours, hard edges, matte. Sober Middle-earth style, not cartoonish. No text, no glow. Numenorean make of Arnor, long abandoned: huge weathered grey ashlar, lichen in the joints, chunky broken edges, massive and plain. Old and well kept, softened edges. Object: small domed stone cairn. About 4 m wide, 2.6 m high and 4 m deep. Colours: pale limestone, grey-green lichen.",
+   "on": "2026-11-05",
+   "picture": "A single 3D game asset, one building only, isolated on a plain light grey background, no ground, no shadow on the background, no text, no labels, seen from the front three-quarter and slightly from above, the whole building visible from roof to foundation. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, matte, flat colours, hard edges and simple clean shapes with few small parts, no glow, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size. Style of the Numenoreans of Arnor, as found now: Arnor's works, left a thousand years since the wars with Angmar: grey stone weathered to the hills' colour, lichen in the joints. Materials: huge close-fitted grey ashlar with no mortar showing, dark iron, dark oak. Colours: pale grey, weathered grey-white, slate grey, dull silver, a little dark green, muted and matte. Ornament: plain heavy mouldings, rounded arches; a White Tree or seven stars only small and rare. No gothic tracery, no Greek columns, no gold, no busy carving. Old and well kept: softened edges, faded colours, cared for, nothing broken. The building: small domed stone cairn. About 4 m wide, 2.6 m high and 4 m deep. Colours: pale limestone, grey-green lichen. A small low hemispherical stone chamber like a beehive dome, of thick roughly squared pale limestone blocks laid in rings, a few grey-green lichens on them. One narrow low doorway with a flat slab lintel, a narrow stone stair of a few steps up to it. No markings, no carvings. Old and whole, not a ruin. No people, no plants growing on it. Only this one building in the picture.",
+   "quote": "This small chamber is hemispherical in shape and built from thick limestone blocks",
+   "source": "Inside the Cairn (adra 79970, mume:5567152), MMapper export adra-2026-09-20",
+   "why": "FEAT.178 Meshy N1 trial (2026-11-05): the user, through the coordinator, asked to try Meshy N1 texturing and meshy-t2.5 on three wanted models, budget 150 credits"
+  }
+ ],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

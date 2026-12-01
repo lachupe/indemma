@@ -1,0 +1,81 @@
+{
+ "_comment": "The icons batch of 2026-11-17 (docs/image-batches/2026-11-17-icons.md): outside looks of instances asked for by map tickets 904, 906, 837, 840 and 842; made and placed by the icons session. Pack assets/props/meshy-icons, prefix icons_. Stood by hand only: no prop kinds here. Installed as Meshy returned them (the user, 2026-11-17: \"do not reduce the quality, smoothen or re-shape it\"): `tris` is the model's own count, so nothing is decimated; textures stay at Meshy's 2048; Meshy's normals kept; `height` is the final height in metres (a uniform scale), stated from the picture's size.",
+ "kit": "icons-1117",
+ "culture": "general",
+ "dest": "assets/props/meshy-icons",
+ "piece_prefix": "icons_",
+ "texture": 2048,
+ "provenance": {
+  "id": "meshy-icons-2026-11-17",
+  "name": "Meshy AI: map ticket icons, five pieces (2026-11-17)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through the Meshy MCP, image-to-3D (meshy-t2.5, smart topology) from pictures the user made in the ChatGPT desktop app from Indemma's prompts",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-11-17",
+  "notes": [
+   "75 credits (2026-11-17): 5 x meshy-t2.5 smart topology with the meshy-n1 texture (15); jobs keep/meshy/icons-1117-<slug>; asked 12,000 (camp), 15,000 (city), 8,000 (mill), 6,000 (hythe, oak); never decimated, textures 2048.",
+   "15 credits more (2026-11-17): the castle of MAPEDIT.562, meshy-t2.5 + meshy-n1, 15,000 asked, 13,885 made; never decimated, texture 2048."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Tent_Camp_Eregion",
+   "piece": "tent_camp_eregion",
+   "what": "a war camp of Men, 14 m across: a rickety pole fence round trampled mud with one wagon gap, six patched ridge tents, a long barracks tent, a large fine pavilion, a smith's lean-to, a tethering post and a fire ring",
+   "source_file": {"path": "icons-1117-tent-camp-eregion/model.glb", "name": "model.glb", "md5": "60ac5d392ba853e8a9d427740cb8a9df", "time": "2026-11-17T17:27:26Z", "bytes": 3631740},
+   "tris": 13121,
+   "metallic": 0,
+   "height": 3.18
+  },
+  "2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Caras_Galadhon_City",
+   "piece": "caras_galadhon_city",
+   "what": "Caras Galadhon as one outside model, 14 m across: a closed ring of high green wall with one gate lane on its front, a dozen great mallorns with pale gold crowns inside, a few flets, ladders and lamps",
+   "source_file": {"path": "icons-1117-caras-galadhon-city/model.glb", "name": "model.glb", "md5": "16d5b3d4d7e99c66a1481fb204bd1843", "time": "2026-11-17T17:27:27Z", "bytes": 4436696},
+   "tris": 15695,
+   "metallic": 0,
+   "height": 6.9
+  },
+  "3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Watermill_Ruined_Stone",
+   "piece": "watermill_ruined_stone",
+   "what": "a ruined stone watermill on a two-level stone base 14 m long: fieldstone walls, a half-fallen slate roof with bare rafters, a doorway to the upper floor on one end at the high bank, a broken wooden wheel and a low arched basement opening down in the dry channel",
+   "source_file": {"path": "icons-1117-watermill-ruined-stone/model.glb", "name": "model.glb", "md5": "b8bb442c0f1505ac662f0586b4f6edac", "time": "2026-11-17T17:27:28Z", "bytes": 3431416},
+   "tris": 7967,
+   "metallic": 0,
+   "height": 8.04
+  },
+  "4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Hythe_Boathouse_Elven",
+   "piece": "hythe_boathouse_elven",
+   "what": "a small white elven boathouse, 8 m wide: a white plank floor on stone pylons over the water with two boat slots and two moored boats, white stone walls at the back and one side, a vaulted grey wooden roof on posts, a plank door in the back wall, a strip of bank with reeds",
+   "source_file": {"path": "icons-1117-hythe-boathouse-elven/model.glb", "name": "model.glb", "md5": "eed73bb05eb53d171a4644ef0f9dc945", "time": "2026-11-17T17:27:29Z", "bytes": 2820296},
+   "tris": 6523,
+   "metallic": 0,
+   "height": 4.45
+  },
+  "5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Hollow_Oak_Trunk_Fallen_Span",
+   "piece": "hollow_oak_trunk_fallen_span",
+   "what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan",
+   "source_file": {"path": "icons-1117-hollow-oak-trunk-fallen-span/model.glb", "name": "model.glb", "md5": "44877893883b8ad8dca6da53132f2d9f", "time": "2026-11-17T17:27:30Z", "bytes": 3052560},
+   "tris": 7280,
+   "metallic": 0,
+   "height": 6.57
+  },
+  "6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Castle_Ruined_Broken_Road",
+   "piece": "castle_ruined_broken_road",
+   "what": "the ruined castle of the Ancient Broken Road as one outside model, 14 m square: ivy-hung curtain walls, a round four-storey tower with a lookout roof at one front corner, its open arched door on the side face, shut wooden gates in the middle of the front wall, a broken second tower at the opposite corner, the keep's shell, a well and a stable inside; the fourth side plain wall",
+   "source_file": {"path": "icons-1117-castle-ruined-broken-road/model.glb", "name": "model.glb", "md5": "da191ecc54019752b72a85bd3b2277d0", "time": "2026-11-17T17:53:33Z", "bytes": 3867756},
+   "tris": 14885,
+   "metallic": 0,
+   "height": 9.47
+  }
+ }
+}

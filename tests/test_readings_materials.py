@@ -1,0 +1,317 @@
+"""tools/readings_materials.py (TODO Y.21): the readings' wall and floor materials, masonry by culture, wear and the rugs
+the words name per room as data/overlays/readings_materials.json (loaded and drawn since step 2).
+
+Synthetic rooms pin the keyword pass (the first material named wins, the finish and the cave pick the stone kind),
+what is not the walls (a bridge's material, a floor's), MMapper's terrain as a hard fact (no timber in a cave, a
+cave's rock floor and an outdoor field's grass not written), guesses dropped unless the region agrees, the building
+fill, and culture and state only where something is built; the shipped layer is checked against the vocabulary.
+"""
+import collections
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import readings_materials as rm  # noqa: E402
+
+LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_materials.json')
+
+
+def room(exits=(), terrain='INDOORS', area='town', desc='', name='A Room'):
+    return {'name': name, 'terrain': terrain, 'area': area, 'desc': desc, 'flags': {},
+            'exs': {'n': list(exits)}, 'xf': {'n': set()}}
+
+
+def reading(features=(), ground=('boards', 'guess'), indoors=True, sky='roofed', landform='building'):
+    return {'text_hash': 'h', 'features': [list(f) for f in features],
+            'verdicts': {'ground': list(ground), 'indoors': [indoors, 'stated'], 'sky': [sky, 'stated'],
+                         'landform': [landform, 'stated']}}
+
+
+class Words(unittest.TestCase):
+    def test_first_material_wins(self):
+        self.assertEqual(rm.wall_kind('stone and timber', False), 'dressed_stone')
+        self.assertEqual(rm.wall_kind('timber and stone', False), 'timber')
+        self.assertEqual(rm.wall_kind('white marble', False), 'marble')
+        self.assertEqual(rm.wall_kind('reddish bricks', False), 'brick')
+        self.assertEqual(rm.wall_kind('coarse canvas on poles', False), 'hide')
+        self.assertEqual(rm.wall_kind('whitewashed plaster', False), 'wattle')
+        self.assertEqual(rm.wall_kind('packed earth', False), 'earth')
+
+    def test_stone_by_finish_and_place(self):
+        self.assertEqual(rm.wall_kind('rough stone', False), 'rough_stone')
+        self.assertEqual(rm.wall_kind('granite', False), 'dressed_stone')
+        self.assertEqual(rm.wall_kind('rock', False), 'rough_stone')
+        self.assertEqual(rm.wall_kind('rock', True), 'living_rock')
+        self.assertEqual(rm.wall_kind('rock', True, 'chiselled out of the solid rock'), 'hewn_rock')
+        self.assertEqual(rm.wall_kind('rock', False, '', under_rock=True), 'hewn_rock')
+        self.assertEqual(rm.wall_kind('dark stone blocks with mortar', True), 'dressed_stone')
+        self.assertEqual(rm.wall_kind('rough, untooled', True), 'living_rock')
+        self.assertIsNone(rm.wall_kind('featureless', False))
+
+    def test_floor_words(self):
+        self.assertEqual(rm.floor_kind('boards'), 'planks')
+        self.assertEqual(rm.floor_kind('mosaic'), 'tiles')
+        self.assertEqual(rm.floor_kind('straw'), 'rushes')
+        self.assertEqual(rm.floor_kind('stone'), 'flagstones')
+        self.assertEqual(rm.floor_kind('stone', cave=True), 'rock')
+        self.assertEqual(rm.floor_kind('flagstones', cave=True), 'flagstones')
+        self.assertEqual(rm.tone_of('black basalt'), 'dark')
+
+
+class Plan(unittest.TestCase):
+    def setUp(self):
+        self.saved = rm.rr.text_hash
+        rm.rr.text_hash = lambda mm, i: 'h'
+
+    def tearDown(self):
+        rm.rr.text_hash = self.saved
+
+    def run_plan(self, mm, readings, masonry=None, area_region=None):
+        return rm.plan(mm, {'k:%d' % i: i for i in mm}, {'k:%d' % i: r for i, r in readings.items()},
+                       masonry or {}, area_region or {})
+
+    def test_walls_and_floor(self):
+        mm = {1: room()}
+        rooms, _ = self.run_plan(mm, {1: reading([('built', 'walls_inside', 'wooden panels', 'stated', 'oak panels')],
+                                                 ground=('boards', 'stated', 'the floorboards creak'))})
+        m = rooms['k:1']['materials']
+        self.assertEqual((m['walls'], m['floor']), ('timber', 'planks'))
+        self.assertNotIn('family', m)
+        # Walls of wood say the roof is timber too (ARCH.26, roof_plan()).
+        self.assertEqual(m['how'], {'walls': 'stated', 'floor': 'stated', 'roof': 'implied'})
+        self.assertEqual(m['roof'], 'timber')
+        self.assertTrue(m['evidence'].startswith(rm.EVIDENCE))
+
+    def test_rug_where_the_words_name_it(self):
+        # Y.21 step 2: a carpet floor whose quote, in the room's words, names a rug is drawn as a rug prop.
+        mm = {1: room(desc='A thick red carpet covers the floor.'), 2: room(desc='The floor is bare.'),
+              3: room(desc='A green carpet of moss covers the floor.')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(ground=('carpet', 'stated', 'A thick red carpet covers')),
+            2: reading(ground=('carpet', 'stated', 'A thick red carpet covers')),
+            3: reading(ground=('carpet', 'stated', 'A green carpet of moss'))})
+        self.assertEqual(rooms['k:1']['materials']['rug'], 'A thick red carpet covers')
+        self.assertNotIn('rug', rooms['k:2']['materials'])
+        self.assertNotIn('rug', rooms['k:3']['materials'])
+
+    def test_rugged_is_no_rug(self):
+        # "rugged" named a rug in step 1's description pass (DESC_FLOOR had no word end).
+        self.assertIsNone(rm.DESC_FLOOR.search('the rugged stone walls rise'))
+        self.assertIsNotNone(rm.DESC_FLOOR.search('a rug lies here'))
+
+    def test_not_the_walls(self):
+        mm = {1: room(terrain='FIELD'), 2: room()}
+        count = collections.Counter()
+        bridge = reading([('built', 'material', 'timber', 'stated', 'A sturdy wooden bridge')], indoors=False, sky='open')
+        self.assertIsNone(rm.walls_of(mm[1], bridge, count))
+        floor = reading([('built', 'material', 'marble', 'stated', 'features marble floors')], ground=('x', 'guess'))
+        self.assertIsNone(rm.walls_of(mm[2], floor, count))
+        self.assertEqual(rm.floor_of(mm[2], floor, count)[0], 'marble')
+        self.assertEqual(count['walls: a material of the floor (taken for the floor)'], 1)
+
+    def test_terrain_is_hard(self):
+        mm = {1: room(terrain='TUNNEL'), 2: room(terrain='FIELD')}
+        rooms, report = self.run_plan(mm, {
+            1: reading([('built', 'walls_inside', 'timber', 'stated', 'timber props')], ground=('rock', 'stated', 'x'),
+                       sky='under_rock', landform='tunnel'),
+            2: reading(ground=('dirt', 'stated', 'x'), indoors=False, sky='open', landform='plain')})
+        self.assertEqual(rooms, {})
+        self.assertEqual(report['counts']['walls: timber in a cave (the terrain says rock)'], 1)
+        self.assertEqual(report['counts']["floor: rock in a cave (the terrain's own)"], 1)
+        self.assertEqual(report['counts']["floor: natural ground outdoors (the terrain's own)"], 1)
+
+    def test_a_street_keeps_its_ground(self):
+        # FIX.116: a town's street (CITY, no walls) is paving by its terrain, so its earth and sand are its words;
+        # gravel on a street is its sand, bare stones no floor of its own; a field's dirt stays the terrain's.
+        street = dict(indoors=False, sky='open', landform='town')
+        mm = {1: room(terrain='CITY'), 2: room(terrain='CITY'), 3: room(terrain='CITY'), 4: room(terrain='FIELD')}
+        rooms, report = self.run_plan(mm, {
+            1: reading(ground=('mud', 'stated', 'More a muddy trail'), **street),
+            2: reading(ground=('gravel', 'stated', 'The gravel road leads north'), **street),
+            3: reading(ground=('stones', 'stated', 'loose stones'), **street),
+            4: reading(ground=('dirt', 'stated', 'x'), indoors=False, sky='open', landform='plain')})
+        self.assertEqual(rooms['k:1']['materials']['floor'], 'earth')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'sand')
+        self.assertNotIn('k:3', rooms)
+        self.assertNotIn('k:4', rooms)
+        self.assertEqual(report['counts']["floor: a street's rock read as sand"], 1)
+
+    def test_broken_paving_by_the_words(self):
+        street = dict(indoors=False, sky='open', landform='town')
+        mm = {1: room(terrain='CITY', desc='The paved street is quite broken and covered with mud and rubbish.'),
+              2: room(terrain='CITY', desc='Thick mud lurches underfoot. A few stones poke out of the mud.'),
+              3: room(terrain='CITY', desc='Some of the stones are missing from the rim of the well.'),
+              4: room(terrain='CITY', desc='The cobblestones are clean and free of the usual mud.')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(ground=('paving', 'stated', 'The paved street'), **street),
+            2: reading(ground=('mud', 'stated', 'Thick mud'), **street),
+            3: reading(ground=('dirt', 'stated', 'dirt'), **street),
+            4: reading(ground=('cobbles', 'stated', 'The cobblestones'), **street)})
+        self.assertEqual(rooms['k:1']['materials']['floor'], 'broken')
+        self.assertEqual(rooms['k:1']['materials']['how']['floor'], 'desc')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'broken')
+        self.assertEqual(rooms['k:3']['materials']['floor'], 'earth', 'damaged stones on a dirt street are no paving')
+        self.assertEqual(rooms['k:4']['materials']['floor'], 'cobbles')
+
+    def test_one_road_one_paving(self):
+        # FEAT.248 (117089 Old East Road, Bree): one road "paved with large stones" read flagstones in one room and
+        # cobbles in the next; its paved rooms take the road's paving, a silent room its nearest named floor, and
+        # earth stays where the words say earth. Another road (another name) keeps its own.
+        street = dict(indoors=False, sky='open', landform='town')
+        chain = {1: [2], 2: [1, 3], 3: [2, 4, 6], 4: [3, 5], 5: [4], 6: [3]}
+        mm = {}
+        for i, links in chain.items():
+            r = room(terrain='CITY', name='Side Lane' if i == 6 else 'Old Road')
+            r['exs'] = {d: [t] for d, t in zip('nesw', links)}
+            r['xf'] = {d: set() for d in r['exs']}
+            mm[i] = r
+        rooms, report = self.run_plan(mm, {
+            1: reading(ground=('cobbles', 'stated', 'Paved with large stones'), **street),
+            2: reading(ground=('flagstones', 'stated', 'Paved with large stones'), **street),
+            3: reading(ground=('flagstones', 'implied', 'paved'), **street),
+            4: reading(ground=('x', 'guess'), **street),
+            5: reading(ground=('mud', 'stated', 'a muddy track'), **street),
+            6: reading(ground=('cobbles', 'stated', 'cobbles'), **street)})
+        floor = {k: v['materials'].get('floor') for k, v in rooms.items()}
+        self.assertEqual([floor.get('k:%d' % i) for i in (1, 2, 3)], ['flagstones'] * 3)
+        self.assertEqual(rooms['k:1']['materials']['how']['floor'], 'road')
+        self.assertIn('was cobbles', rooms['k:1']['materials']['evidence'])
+        self.assertIn(floor.get('k:4'), ('flagstones', 'earth'), 'a silent room takes a floor its road names')
+        self.assertEqual(rooms['k:4']['materials']['how']['floor'], 'road')
+        self.assertEqual(floor.get('k:5'), 'earth')
+        self.assertEqual(floor.get('k:6'), 'cobbles')
+
+    def test_guess_needs_the_region(self):
+        guess = reading([('built', 'material', 'stone', 'guess', '')], ground=('x', 'guess'))
+        rooms, _ = self.run_plan({1: room(area='m')}, {1: guess})
+        self.assertEqual(rooms, {})
+        rooms, _ = self.run_plan({1: room(area='m')}, {1: guess}, {'moria': 'worked'}, {'m': 'moria'})
+        self.assertEqual(rooms['k:1']['materials']['walls'], 'dressed_stone')
+        self.assertEqual(rooms['k:1']['materials']['how']['walls'], 'region')
+
+    def test_building_fill(self):
+        mm = {1: room([2], name='The Hall'), 2: room([1, 3]), 3: room([2], terrain='FIELD')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading([('built', 'walls_inside', 'brick', 'stated', 'brick walls')], ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess'), indoors=False, sky='open')})
+        self.assertEqual(rooms['k:2']['materials']['walls'], 'brick')
+        self.assertEqual(rooms['k:2']['materials']['how']['walls'], 'building')
+        self.assertIn('The Hall', rooms['k:2']['materials']['evidence'])
+        self.assertNotIn('k:3', rooms)
+
+    def test_building_fill_without_an_area(self):
+        """FIX.653: a room with no area (found since the areas were drawn: A Cozy Bedroom behind a hidden door) is of its
+        neighbours' area and takes its building's walls; it never carries walls between two named areas."""
+        mm = {1: room([2], name='The Hall'), 2: room([1, 3], area=''), 3: room([2], area='')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading([('built', 'walls_inside', 'timber', 'stated', 'oak panels')], ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['walls'], 'timber')
+        self.assertEqual(rooms['k:3']['materials']['walls'], 'timber')
+        mm = {1: room([2], name='The Hall'), 2: room([1, 3], area=''), 3: room([2], area='elsewhere')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading([('built', 'walls_inside', 'timber', 'stated', 'oak panels')], ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['walls'], 'timber')
+        self.assertNotIn('walls', rooms.get('k:3', {}).get('materials', {}))
+
+    def test_culture_and_state(self):
+        built = [('built', 'structures', 'hut', 'stated', 'a hut'),
+                 ('provenance', 'built_by', 'elven_silvan', 'implied', 'woven branches'),
+                 ('provenance', 'state', 'ruined', 'stated', 'crumbling')]
+        rooms, _ = self.run_plan({1: room()}, {1: reading(built, ground=('x', 'guess'))})
+        m = rooms['k:1']['materials']
+        self.assertEqual((m['culture'], m['state']), ('silvan', 'ruined'))
+        bare = [('provenance', 'built_by', 'dwarven', 'stated', 'dwarves'), ('provenance', 'state', 'lived_in', 'stated', 'x')]
+        rooms, report = self.run_plan({1: room(terrain='FIELD')}, {1: reading(bare, ground=('x', 'guess'), indoors=False,
+                                                                            sky='open')})
+        self.assertEqual(rooms, {})
+        guessed = [('built', 'structures', 'hut', 'stated', 'a hut'), ('provenance', 'built_by', 'dwarven', 'guess'),
+                   ('provenance', 'state', 'lived_in', 'stated', 'x')]
+        rooms, _ = self.run_plan({1: room()}, {1: reading(guessed, ground=('x', 'guess'))})
+        self.assertEqual(rooms, {})
+
+
+class Shipped(unittest.TestCase):
+    def test_vocabulary(self):
+        with open(LAYER, encoding='utf-8') as f:
+            rooms = json.load(f)['rooms']
+        self.assertGreater(len(rooms), 1000)
+        allowed = {'walls': rm.WALLS, 'floor': rm.FLOORS, 'culture': rm.CULTURES, 'state': rm.STATES,
+                   'family': ('natural', 'worked'), 'tone': tuple(k for k, _ in rm.TONES), 'roof': rm.ROOFS}
+        for key, entry in rooms.items():
+            self.assertEqual(set(entry), {'materials'}, key)
+            m = entry['materials']
+            self.assertLessEqual(set(m), set(allowed) | {'how', 'evidence', 'rug', 'floor_look'}, key)
+            if 'rug' in m:
+                self.assertEqual(m['floor'], 'carpet', key)
+            for field, kinds in allowed.items():
+                if field in m:
+                    self.assertIn(m[field], kinds, key)
+            self.assertEqual(m.get('family'), rm.STONE_WALLS.get(m.get('walls')), key)
+            self.assertEqual(set(m['how']), set(m) & {'walls', 'floor', 'culture', 'state', 'roof'}, key)
+            self.assertNotIn('guess', m['how'].values(), key)
+            self.assertTrue(m['evidence'].startswith(rm.EVIDENCE), key)
+
+
+class Roofs(unittest.TestCase):
+    """ARCH.26: what a roofed room's ceiling is built of, worked out here (RoomCeiling walked the building and the area
+    at run time until then): its own words about the roof first, then its reading's, then its words about the building
+    or walls of wood, then the rooms of its building by nearness, then its area's lean; the seam keeps a name's last
+    word from joining the description's first."""
+    def setUp(self):
+        self.saved = rm.rr.text_hash
+        rm.rr.text_hash = lambda mm, i: 'h'
+
+    def tearDown(self):
+        rm.rr.text_hash = self.saved
+
+    def test_seam(self):
+        words = rm.room_words()
+        self.assertEqual(rm.roof_score(rm.joined_words(room(name='Grey Stone', desc='Walls of rough plaster.')), words), 0)
+        self.assertEqual(rm.roof_score(rm.joined_words(room(name='A Room', desc='The stone walls are bare.')), words), 1)
+
+    def test_roof_plan(self):
+        mm = {
+            40: room(desc='The cold stone walls are bare.'),
+            41: room(exits=[42], desc='A plain room with a table.'),
+            42: room(exits=[41], desc='A vaulted ceiling arches over the chapel.'),
+            43: room(desc='A small hut of mud and reeds.'),
+            44: room(area='Stoneland', desc='A plain room with a table.'),
+            49: room(desc='A plain room with a table.'),
+            50: room(desc='Smoke-blackened beams run along the low ceiling.'),
+            51: room(exits=[52], desc='A plain room.'),
+            52: room(exits=[51], desc='A vaulted hall.'),
+            60: room(terrain='CAVERN', desc='A vaulted cavern.'),
+            61: room(desc='Rafters hold up the vaulted roof.'),
+        }
+        for k in range(4):
+            mm[45 + k] = room(area='Stoneland', desc='Stone walls rise round a cold hearth.')
+        current = {51: reading()}
+        walls = {51: ('timber', 'stated', '"of logs"', '')}
+        roofs = rm.roof_plan(mm, current, walls)
+        self.assertEqual(roofs[40][:2], ('stone', 'implied'))     # its words say its walls are stone
+        self.assertEqual(roofs[41][:2], ('stone', 'building'))    # a room of its building says its roof is stone
+        self.assertEqual(roofs[42][:2], ('stone', 'desc'))
+        self.assertEqual(roofs[43][:2], ('timber', 'implied'))    # it is a hut
+        self.assertEqual(roofs[44][:2], ('stone', 'region'))      # its area's rooms say stone
+        self.assertNotIn(49, roofs)                               # nothing says: RoomCeiling's timber
+        self.assertEqual(roofs[50][:2], ('timber', 'desc'))
+        self.assertEqual(roofs[61][:2], ('timber', 'desc'))       # timber words first, even beside a vault
+        self.assertEqual(roofs[51][:2], ('timber', 'implied'))    # walls of wood beside a vaulted room: timber
+        self.assertEqual(roofs[60][:2], ('stone', 'desc'))         # read only if the cave is drawn roofed
+
+    def test_reading_row(self):
+        mm = {1: room(desc='A plain room.')}
+        current = {1: reading(features=[('built', 'roof', 'thatch', 'stated', 'thick thatch roofing')])}
+        self.assertEqual(rm.roof_plan(mm, current, {})[1][:2], ('timber', 'stated'))
+
+
+if __name__ == '__main__':
+    unittest.main()

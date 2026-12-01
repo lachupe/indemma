@@ -1,0 +1,50 @@
+---
+id: "PERF.3"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: ["FEAT.331"]
+owner: "unassigned"
+---
+
+# PERF.3 — asynchronous model loading with cheap stand-ins: never wait for a file in a frame
+Depends on: PERF.1 (the load test tour)
+## Goal and scope
+
+The user's basic idea (2026-11-21): models load asynchronously, off the main thread; until a room's real model is
+loaded, a cheap model stands in for it, and figures without their body yet get a dummy one. A frame never waits for a
+file.
+
+- A stand-in kit loaded at warm-up and kept: a cheap tree, bush, rock, wall, house, a dummy figure per main race and mob
+  shape (taken in from PERF.12).
+- KitLoad.scene() today waits for a file still being read (load_threaded_get) or reads it there and then; on 2026-11-20
+  one frame waited 5.2 s (hrtimer_nanosleep) for a background read. Instead: the piece is placed with its stand-in, the
+  file is asked for, and the real mesh replaces the stand-in once it is in (no visible pop where it can be helped:
+  swap out of view or with a short fade).
+- The long-frame log names the file of a slow read (today it names only the phase).
+
+## Acceptance
+
+- No frame in the tour has kit.load over 16 ms.
+- Every model kind and figure has a stand-in; the stand-in kit's memory and the start's time are in the results table.
+- A stand-in is replaced within a second or two of its file arriving; nothing stays a stand-in.
+
+## Validation
+
+the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
+
+## Decisions and evidence
+
+Frame 13648 of the cold run 2026-11-20: kit.load 5258 ms, of it 5171 ms hrtimer_nanosleep. Design call (how a stand-in swaps without a pop) for a Fable adviser if it stops the ticket.
+Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
+Fable adviser where a design call stops it.
+
+## Handoff / resume
+
+Updated: 2026-11-21
+Commit: ticket only
+Implemented: nothing yet
+Validation: none
+Next action: refine, then measure with the tour
+Blockers / unverified: the tour (PERF.1)

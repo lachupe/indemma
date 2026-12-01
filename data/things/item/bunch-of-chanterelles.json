@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose bunch of chanterelle mushrooms lying together, side view, plain background. Sizes range from button to finger length. Club-like stems widen into vase-shaped caps with wavy inrolled edges and thin pale folds underneath, coloured from cream to deep yellow.",
+   "category": "other",
+   "colours": [
+    "cream",
+    "deep yellow",
+    "pale orange"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This small bunch of chanterelles contains mushrooms ranging in size from button to finger-length. Club-like stems turn smoothly into vase-shaped caps, their underside covered with thin pale folds. The tasty-looking round caps have inrolled irregular margins, and the remaining parts of the mushrooms range in colour from cream to deep yellow. A pleasant smell wafting from them bodes well for their culinary value also.",
+    "identify": "food",
+    "key": "bunch of chanterelles",
+    "keywords": [
+     "chanterelles",
+     "mushrooms",
+     "mushroom",
+     "orange"
+    ],
+    "names": [
+     "a bunch of chanterelles"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A small loose bunch of chanterelle mushrooms, from button size to finger length. Each has a club-like stem that widens into a vase-shaped cap with an inrolled, wavy edge and thin pale folds underneath. Their colour runs from cream to deep yellow.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "726f98c693ea",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Club-like stems turn smoothly into vase-shaped caps",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the shape (club-like stems, vase-shaped caps, inrolled margins) and the colours cream to deep yellow. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bunch-of-chanterelles",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bunch of chanterelles"
+ }
+}

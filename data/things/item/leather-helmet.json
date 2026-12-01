@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple rounded skullcap helmet of soft brown leather, made of curved stitched panels, a thin rim of grey-white rabbit fur showing at the edge, two small leather straps with a small iron buckle at the back, matte leather, plain and practical, side view, plain background",
+   "category": "helm",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "grey-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Rabbit fur lines the inside of this skullcap making it both comfortable and\nwarm. Two small straps at the back of the cap can be tightened to ensure a snug\nfit, which will be useful in high winds.",
+    "identify": "soft leather armour",
+    "key": "leather helmet",
+    "keywords": [
+     "helmet",
+     "leather"
+    ],
+    "names": [
+     "a leather helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Soft leather armour",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A close-fitting rounded skullcap of soft brown leather, sewn from a few curved panels with plain stitched seams. A thin edge of grey-white rabbit fur shows at the rim where the lining turns out. Two small leather straps with a tiny iron buckle sit at the back of the cap for tightening. Supple and clean, barely worn.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1bbd0ee09ba6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Rabbit fur lines the inside of this skullcap",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.19,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text describes a fur-lined leather skullcap with two straps at the back, and no stock kit covers helmets. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather helmet"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "stated",
+   "brief": "small girl about seven years old, long pale blond hair in two braids, fair round face, simple moss green wool dress over cream linen underdress, brown cloth belt, soft brown leather shoes, hands clasped, shy posture, full body, A-pose, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "look_around",
+    "hide_shy"
+   ],
+   "colours": [
+    "moss green",
+    "undyed linen",
+    "flaxen gold",
+    "soft brown"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.15,
+   "input": {
+    "key": "line:a little rohir girl peers about shyly",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "quaternius/people/Medieval_Woman.gltf"
+    },
+    "race": "man",
+    "room": [
+     "A little Rohir girl peers about shyly."
+    ],
+    "side": "free",
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A small girl of about seven with long flaxen hair in two braids and a round, fair face. She wears a simple green wool dress over a linen underdress, with a brown belt and soft leather shoes. She holds her hands together and keeps her head ducked shyly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3c463c4a4b73",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A little Rohir girl peers about shyly.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The adult woman model is too tall. A child of the horse-folk needs a small new body in Rohirrim colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-little-rohir-girl-peers-about-shyly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a little rohir girl peers about shyly"
+ }
+}

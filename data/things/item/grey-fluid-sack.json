@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded organic sac with a thin translucent grey membrane, dark liquid visible inside, a torn tissue stub at one end, resting on a plain background, side view.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "dark brown-black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The creature it came from is not named."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This was undoubtedly once a part of some creature. It is not large, and inside you can clearly see some dark fluid.",
+    "key": "grey fluid-sack",
+    "keywords": [
+     "sack",
+     "fluid-filled",
+     "grey",
+     "fluid-sack",
+     "greyfluid-sack"
+    ],
+    "names": [
+     "a grey fluid-sack"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small, rounded organic sac, part of some creature's body, with a thin, slightly translucent grey membrane. Dark fluid can be seen sloshing inside. A torn stub of tissue remains where it was cut free.",
+   "material": [
+    "flesh"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bf13a7e2ec7e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "inside you can clearly see some dark fluid",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.09,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text says it was once part of a creature, is not large and holds dark fluid. It is a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-fluid-sack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey fluid-sack"
+ }
+}

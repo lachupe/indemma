@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A chain mail hood made of small interlinked iron rings, standing upright on a plain background, side view. A rounded cap of mail with an open face. Long loose lengths of chain hang down over the cheeks and fall around the neck like a short cape. Plain dull grey iron, no decoration, clean and unrusted.",
+   "category": "helm",
+   "colours": [
+    "dull iron grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is carried by a dwarven gateguard, but the text gives no dwarven make, so it is treated as common work."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven gateguard (dwarf)"
+    ],
+    "consider": {
+     "absorbs": "small",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "good",
+     "weight_words": "four pounds"
+    },
+    "description": "Many small rings have been interwoven to form a decent armour for the head. Long chains hang over the neck and the cheeks, improving protection but also hindering sight as well as the head's freedom of movement.",
+    "identify": "chain mail armour",
+    "key": "chain mail coif",
+    "keywords": [
+     "coif",
+     "chain",
+     "mail"
+    ],
+    "names": [
+     "a chain mail coif"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 154
+   },
+   "kit": "",
+   "look": "A close hood of small interwoven iron rings that covers the crown of the head and leaves the face open. Long hanging lengths of chain fall over the cheeks and down around the neck in a loose skirt of mail. The rings are plain and evenly made, and the piece is new and unrusted.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3bfb3bb4521b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long chains hang over the neck and the cheeks",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.22,
+    0.32
+   ],
+   "v": "iw-1",
+   "why": "The text describes a mail hood with chains hanging over the cheeks and neck. No stock kit covers headgear, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chain-mail-coif",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chain mail coif"
+ }
+}

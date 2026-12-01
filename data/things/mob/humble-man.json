@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A humble village storekeeper man, broad and rather short, brown hair and short beard, mild patient face, undyed linen shirt, chestnut brown wool waistcoat, grey canvas apron, worn dark leather shoes, ring of iron keys on a leather belt, full body, neutral A-pose, low-poly, muted earthy colours, plain background",
+   "build": "stocky",
+   "carries": [
+    "ring of keys at belt"
+   ],
+   "clips": [
+    "work",
+    "give"
+   ],
+   "colours": [
+    "undyed linen",
+    "chestnut brown wool",
+    "canvas grey",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "The text only gives his role, so his dress is drawn from Bree custom."
+   ],
+   "fit": "new",
+   "height_m": 1.72,
+   "input": {
+    "key": "humble man",
+    "names": [
+     "A humble man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Hero.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A humble man stands here, ready to help you with your things."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Rivendell"
+    ]
+   },
+   "look": "A plain Bree-man of middle years, broad and rather short, brown-haired with a short beard and a mild, patient face. He wears an undyed linen shirt, a brown wool waistcoat, a canvas apron and worn leather shoes. A ring of keys and a tally-stick hang at his belt. He stands ready and slightly stooped, like a porter or storekeeper waiting to take a bundle.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "git_blob": "44e67fb6b4496810c32a98c5c007e4ae137c3374",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "18c423877ab1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "ready to help you with your things",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "He 'helps you with your things', so he is a humble storekeeper, not the armoured hero the name match gives him today. A plain Bree-man in work clothes fits the lore of broad, brown-haired Bree-folk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:humble-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "humble man"
+ }
+}

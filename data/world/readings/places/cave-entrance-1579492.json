@@ -1,0 +1,79 @@
+{
+ "prompt": "pr-1",
+ "place": "cave-entrance-1579492",
+ "space": "space:cave-entrance",
+ "bundle_hash": "2fb51a7af003",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll cave in the escarpment above the plains: a twelve-foot crack in the cliff face opens into a dusty entrance cavity, which leads east into a dark T-shaped inner cave. South the floor rises to a low bat-roost that ends the cave; north lies the troll family's reeking square lair, and behind a rock slab set against its east wall a narrow alcove of hanging corpses and spoils.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12663676",
+   "name": "Cave Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "From the cave's ceiling hang strands"
+  },
+  {
+   "key": "mume:5508334",
+   "name": "Inner Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "reach down from the slightly domed ceiling"
+  },
+  {
+   "key": "mume:14208007",
+   "name": "Square Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "square, blackened cave room"
+  },
+  {
+   "key": "mume:8059618",
+   "name": "Dead End",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stalactite-covered ceiling here is considerably lower"
+  },
+  {
+   "key": "mume:10758162",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this unwholesome, dark hole"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the ground rises up to meet an equally lowering ceiling"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12663676",
+   "exit": "west",
+   "to": "Plains by the Escarpment",
+   "what": "a twelve-foot crack in the cliff face at the foot of the escarpment"
+  }
+ ],
+ "doubts": [
+  "From the Inner Cave the ground rises south to the Dead End under a lowering ceiling; the rise is taken as less than a man's height and kept on one level, so a second look should say whether Dead End wants a small raise.",
+  "Collapsed Tunnel has no sun flag; its text (a dark hole, a narrow alcove) puts it under rock, which should be confirmed in the game.",
+  "Collapsed Tunnel's name speaks of a tunnel and a collapse while its text describes a narrow alcove with one exit; it is drawn as a small natural alcove, and the rusty pickaxe hints it may be partly dug.",
+  "The door between Square Lair and Collapsed Tunnel is the huge jagged rock slab set against the eastern wall, and should be drawn as a slab rather than a built door."
+ ]
+}

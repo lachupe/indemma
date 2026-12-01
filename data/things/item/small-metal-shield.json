@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small round shield made of one sheet of plain dull iron, slightly dished, with a narrow rolled rim and a low round central boss, no decoration, light scuffs on the grey surface, a dark brown leather arm strap inside, front view, upright, plain background",
+   "category": "shield",
+   "colours": [
+    "dull iron grey",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The shape is not given; round is assumed as the commonest small shield."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "eight pounds"
+    },
+    "description": "It is a fairly simple shield made of metal. While quite small, some protection is given to the wearer.",
+    "identify": "shield",
+    "key": "small metal shield",
+    "keywords": [
+     "shield",
+     "metal",
+     "small"
+    ],
+    "names": [
+     "a small metal shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 338
+   },
+   "kit": "shield",
+   "look": "A small, plain shield beaten from a single iron sheet, slightly dished, with a narrow rolled rim and a low round boss. There is no device or decoration. The face is dull grey with light scuffs. A simple grip and arm strap sit inside.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bd4787b9cd91",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly simple shield made of metal",
+   "shown": "in hand",
+   "size_m": [
+    0.5,
+    0.5,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a 'fairly simple shield made of metal' and 'quite small', so the stock shield kit made a little smaller shows it well. The client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-metal-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small metal shield"
+ }
+}

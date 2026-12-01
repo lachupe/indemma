@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail leggings made of rough uneven dull iron rings, covering the legs from waist to ankle, with a plain brown leather tie strap at the waist. Laid flat, front view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "dark grey",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; iron is a guess from 'rough'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elite elven guard (elf)",
+     "gathrain (man)"
+    ],
+    "description": "This pair of chain leggings is made of rough rings. The interwoven rings offer moderate protection against blows, and the flexibility of the chain will not hamper the wearer as heavier armour would.",
+    "key": "sturdy pair of chain mail leggings",
+    "keywords": [
+     "leggings",
+     "chain",
+     "mail",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of chain mail leggings"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of mail leggings of rough, uneven iron rings covering the legs from waist to ankle, tied at the waist with a leather strap. The links are coarse and plain, and the mail hangs flexibly.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "808a970bdd0d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of rough rings",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives rough interwoven rings that bend freely. Elves and men carry them, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-chain-mail-leggings",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of chain mail leggings"
+ }
+}

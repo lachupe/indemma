@@ -1,0 +1,19 @@
+{
+	"name": "mapedit51-dry-cave",
+	"who": "the user, 2026-10-17",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:dry-cave-2": {
+			"display": "instance",
+			"origin": "hand",
+			"evidence": "MAPEDIT.51 (the user, 2026-10-17): \"The cave 8112 should be an instance\": the Dry Cave (8112), Sleeping Cave (8113) and Back of Cave (8114), entered from the Deep Valley (8109) by the south exit of 8109, drawn as an instance: its mouth a portal outside, its own frame inside"
+		}
+	},
+	"watch": [
+		8109.0,
+		8112.0,
+		8113.0,
+		8114.0
+	]
+}

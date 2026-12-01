@@ -1,0 +1,23 @@
+{
+ "name": "mapedit-1119-below-the-cliff-wall",
+ "who": "the user, 2026-11-04 (MAPEDIT.326; pack-1119, helper B)",
+ "rooms": [],
+ "spaces": {
+  "space:below-the-cliff-wall": {
+   "display": "instance",
+   "origin": "hand",
+   "evidence": "MAPEDIT.326 (the user, 2026-11-04: \"17155, 17156, 17157, 17158, 17159 - this got to be an instance instead.\"): the flooded cavern behind the cliff wall (Half-flooded Cavern 17155, An Underwater Passage 17156, A Water-filled Passage 17157, A Small Subterranean Lake 17158, At the Back of the Cavern 17159) drawn as an instance, not a miniature on the slope. The rules' place also holds its ledge, Below the Cliff Wall 17160 (\"A narrow ledge juts out of the high, sheer cliff wall that forms the riverbank\"), whose ways to the Anduin (16749 south, 16611 west) are 11-12 cells long and whose MMapper cell is taken; the ledge goes into the instance with them, the way in from the river. Undo: drop this line"
+  },
+  "space:an-underwater-passage": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.326 (the user, 2026-11-04: \"17155, 17156, 17157, 17158, 17159 - this got to be an instance instead.\"): the rules' cave of the four rooms down from the Half-flooded Cavern (An Underwater Passage 17156, 17157, 17158, At the Back of the Cavern 17159) inside the cliff place is taken back, so the five rooms are one instance. Undo: drop this line"
+  }
+ },
+ "watch": [
+  17155,
+  17160,
+  16749,
+  16611
+ ]
+}

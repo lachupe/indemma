@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large clay platter seen from above at an angle, plain background. Thick slices of roast meat in a pool of dark brown gravy, a heap of golden roast potatoes and mixed vegetables. Earthen brown platter.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "golden",
+    "green",
+    "earthen brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "Thick slices of juicy meat sit amid a pool of dark brown, aromatic gravy. Next to the mutton has been set a heaping pile of roasted potatoes, and the platter is filled out with a generous portion of mixed vegetables.",
+    "identify": "food",
+    "key": "plate of roast mutton",
+    "keywords": [
+     "mutton",
+     "roast",
+     "plate",
+     "food"
+    ],
+    "names": [
+     "a plate of roast mutton"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A platter of thick slices of roast mutton lying in dark brown gravy. Beside them sit a heap of roast potatoes and mixed vegetables. The meal is fresh.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96ac54a3db81",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0044",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thick slices of juicy meat sit amid a pool of dark brown, aromatic gravy.",
+   "shown": "not shown",
+   "size_m": [
+    0.38,
+    0.28,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is a food item that stays in the pack. The text gives the sliced mutton, the gravy, the potatoes and the vegetables."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plate-of-roast-mutton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plate of roast mutton"
+ }
+}

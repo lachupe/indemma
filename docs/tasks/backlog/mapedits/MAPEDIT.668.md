@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.668"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "60bafd7efdbe1fc098cca3e0f44d714f"
+requested_at: "2026-11-13T21:00:48Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.668 — we need a model of dunadan mansion for this and other similar places
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "4765",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "4765"
+  },
+  "created_at": "2026-11-13T21:00:48Z",
+  "description": "we need a model of dunadan mansion for this and other similar places",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "60bafd7efdbe1fc098cca3e0f44d714f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          233.0,
+          -72.0
+        ],
+        "frame": "space:left-wing-of-a-dunadan-mansion",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:left-wing-of-a-dunadan-mansion",
+        "position": [
+          233.0,
+          -72.0,
+          0.0
+        ]
+      },
+      "key": "mume:3920576",
+      "map_id": "4765",
+      "mmapper_cell": [
+        233,
+        -72,
+        0
+      ],
+      "name": "Left Wing of a Dunadan Mansion"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
+
+Open: needs a model. Added a row `building:dunedain-mansion-worn` to docs/model-requests.md (the Dunadan mansion for 4765 and similar manors); nothing in assets/, data/things or keep/meshy fits (only the generic house and the Numenorean tower/gatehouse briefs). The space (Left Wing, 3 rooms) already draws as a worn Dunedain house by its reading, so no hand data helps until the model exists. Visual acceptance: pending.

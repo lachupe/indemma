@@ -1,0 +1,18 @@
+{
+ "name": "mapedit-1116-newbury-office",
+ "who": "the user, 2026-11-16 (MAPEDIT.889 at the Mayor of Newbury's Office)",
+ "rooms": [],
+ "spaces": {
+  "space:mayor-of-newbury-s-office": {
+   "display": "instance",
+   "name": "Mayor of Newbury's Office",
+   "rooms": [
+    "map:3131"
+   ],
+   "front": "map:3130 north",
+   "icon": "house",
+   "origin": "hand",
+   "evidence": "MAPEDIT.889 (the user, 2026-11-16, at the Mayor of Newbury's Office 3131: \"this room is a model and a room at the same time. Has all the walls, probably should be an instance\"): the office 3131, one INDOORS room north of Newbury 3130 behind a hidden door, no rule space of its own, stood in the world with its kit walls while a building model stood beside it; it becomes an instance of its one room, entered by the way north from Newbury 3130 (the way 3130's north exit answers), shown at the front as a house. Undo: drop this line"
+  }
+ }
+}

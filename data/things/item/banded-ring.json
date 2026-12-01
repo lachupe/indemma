@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A finger ring made of two thin metal bands twisted together, standing upright, side view, plain background. One band is dark tarnished grey with faint worn scratches. The other band is clean polished silver. No gems, no glow.",
+   "category": "jewel",
+   "colours": [
+    "tarnished grey-black",
+    "bright silver"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "You see a very old ring composed of two silvery bands wound together. One band is heavily tarnished from the passage of time, but the other gleams as if new. Some runes were carved on the tarnished band of the ring, but are no longer readable.",
+    "flags": [
+     "Magic",
+     "Cursed"
+    ],
+    "identify": "object",
+    "key": "banded ring",
+    "keywords": [
+     "ring",
+     "banded"
+    ],
+    "names": [
+     "a banded ring"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A finger ring made of two thin silvery bands twisted around each other. One band is darkly tarnished and carries faint worn carvings. The other is bright and clean.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de8c48836c16",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two silvery bands wound together",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text describes two wound silvery bands, one tarnished and one gleaming. The runes are unreadable, so they are modelled only as worn marks, not as glowing signs."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:banded-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "banded ring"
+ }
+}

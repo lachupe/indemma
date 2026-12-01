@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small perfectly round buckler made of plain dull grey metal, gently domed, with a thin flat rim and no decoration, two brown leather straps with small iron buckles riveted on the inside for strapping to the forearm, shown at an angle so front and back are visible, plain background",
+   "category": "shield",
+   "colours": [
+    "dull steel grey",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "awful",
+     "weight_words": "four pounds"
+    },
+    "description": "The shield is quite small, perfectly round and completely made of metal. Two adjustable leather straps are attached to the inside as a means of securing it to ones lower arm.",
+    "identify": "buckler",
+    "key": "small metal target shield",
+    "keywords": [
+     "shield",
+     "target",
+     "metal",
+     "small",
+     "buckler"
+    ],
+    "names": [
+     "a small metal target shield"
+    ],
+    "now": {},
+    "slot": "Bucklers",
+    "weight": 195
+   },
+   "kit": "shield",
+   "look": "A small, perfectly round buckler made entirely of metal, gently domed, with a plain rim and no boss ornament. Two adjustable leather straps with small iron buckles are riveted inside to fasten it to the lower arm. The surface is clean and dull, as new.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "373293bffe6d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "quite small, perfectly round and completely made of metal",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.35,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text gives 'perfectly round', 'completely made of metal' and straps for the lower arm. It is a forearm buckler, smaller than the stock shield and strapped on rather than held, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-metal-target-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small metal target shield"
+ }
+}

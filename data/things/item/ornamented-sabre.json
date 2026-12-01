@@ -1,0 +1,107 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender single-edged gently curved steel sabre, fine gold filigree inlay running along the blade to the pommel, black leather grip embossed with a small red hill and setting sun, a cage hand guard made of curved silver bars, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "steel grey",
+    "dim gold",
+    "tarnished silver",
+    "black"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The red hill against a setting sun may be a house device, but whose make it is remains unknown.",
+    "The text does not say how strongly the blade curves."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "good",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "fast",
+     "weapon_class": "slashing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.9,
+    "description": "This narrow, single-edged blade has been inlaid with gold filigree from point to pommel. The grip is black leather, embossed with the image of a red hill against a setting sun. An intricately fashioned guard of silver cages the handle.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "metal slashing weapon",
+    "key": "ornamented sabre",
+    "keywords": [
+     "sabre",
+     "ornamented",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "an ornamented sabre"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 94
+   },
+   "kit": "curved",
+   "look": "A narrow, single-edged, gently curved steel blade inlaid with fine gold filigree from point to pommel. The grip is black leather embossed with a small image of a red hill against a setting sun. A cage-like guard of silver bars encloses the hand.",
+   "material": [
+    "steel",
+    "gold",
+    "silver",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "765bdd40583d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "narrow, single-edged blade has been inlaid with gold filigree from point to pommel",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The narrow single-edged blade fits the curved kit, but the gold filigree, the embossed grip and the silver cage guard are named, so it needs its own model. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ornamented-sabre",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ornamented sabre"
+ }
+}

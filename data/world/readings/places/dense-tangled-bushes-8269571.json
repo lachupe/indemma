@@ -1,0 +1,189 @@
+{
+ "prompt": "pr-1",
+ "place": "dense-tangled-bushes-8269571",
+ "space": "space:dense-tangled-bushes",
+ "bundle_hash": "a0f5918408b6",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A thicket of dense, thorny bushes and wild roses in the fields north of the Road to Fornost, entered through a hidden gap in the tangles from the Low Ridge to the west or through a door in the bushes from the creek slope to the south. In the northern thicket a hidden way down under a bush drops into a damp tunnel dug through the earth and propped with rotting timber, which runs north past a dripping pool to a ladder climbing up into a vine-covered hole by a brook outside.",
+ "kind": "thicket, tunnel",
+ "rooms": [
+  {
+   "key": "mume:305393",
+   "name": "Dense, Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Thorny bushes grow in dense clusters"
+  },
+  {
+   "key": "mume:10200858",
+   "name": "Tangled Dead End",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This area is overgrown with various bushes"
+  },
+  {
+   "key": "mume:16765941",
+   "name": "Dense, Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "heavy brush cover the terrain here"
+  },
+  {
+   "key": "mume:10831220",
+   "name": "Dense, Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Flowers can be seen poking through"
+  },
+  {
+   "key": "mume:11628270",
+   "name": "Dense, Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "leaving clear evidence that wild boars"
+  },
+  {
+   "key": "mume:5001485",
+   "name": "Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This meadow is filled with large snarled bushes"
+  },
+  {
+   "key": "mume:3705312",
+   "name": "Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Several large stands of hazel dot a landscape"
+  },
+  {
+   "key": "mume:1214257",
+   "name": "Wild Roses",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the air is full of insects"
+  },
+  {
+   "key": "mume:7650146",
+   "name": "Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Great snarls of roots cover the ground"
+  },
+  {
+   "key": "mume:9582629",
+   "name": "Corner in Some Tangled Bushes",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "bushes and shrubs grow on these fields"
+  },
+  {
+   "key": "mume:15596417",
+   "name": "Entrance to a Damp Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "binding the dirt walls and roof overhead"
+  },
+  {
+   "key": "mume:198757",
+   "name": "Damp, Narrowing Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "dug haphazardly through the earth"
+  },
+  {
+   "key": "mume:11594609",
+   "name": "Pool of Water",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Groundwater drips down the dirt walls"
+  },
+  {
+   "key": "mume:2348337",
+   "name": "Dead-end in a Narrowing Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A narrow tunnel dug into the earth"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15596417",
+   "exit": "up",
+   "to": "mume:7650146",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "binding the dirt walls and roof overhead",
+   "A narrow tunnel dug into the earth",
+   "ladder leading straight up into a hole",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:305393",
+   "exit": "west",
+   "to": "Low Ridge",
+   "what": "a hidden gap in the tangles below the low ridge"
+  },
+  {
+   "room": "mume:11628270",
+   "exit": "south",
+   "to": "Gentle Slope along a Creek",
+   "what": "a door through the bushes where they thin to the south"
+  },
+  {
+   "room": "mume:2348337",
+   "exit": "up",
+   "to": "Brookside Brush",
+   "what": "a ladder up into a hole overgrown with vines by a brook"
+  }
+ ],
+ "doubts": [
+  "The found layer calls the whole place a cave, but ten of its fourteen rooms are an open bush thicket and only the four tunnel rooms lie under earth: draw the thicket under the sky and only the tunnel as underground.",
+  "The bush rooms carry no sun flag; their open sky rests on their text alone (fields, meadow, flowers, insects), which a second look with a sun reading should confirm.",
+  "How deep the tunnel lies under the thicket is not said: the hidden way down under the bush has no ladder or stairs in either room's text, so the drop was written as one storey without support.",
+  "The tunnel's walls are dug earth propped with timber supports: drawn as hewn, but the drawing should show the timber props rather than bare cut walls.",
+  "The tunnel rises gently northwards from the pool ('descends slightly to the south', 'Toward the north the tunnel ascends') to the ladder; whether that slope makes the Dead-end higher than the entrance is left open.",
+  "The tunnel leaves the thicket's cells and comes up at Brookside Brush outside; check that the drawing runs it from under the northern thicket to that brook and not under the bush rooms west of it, since MMapper draws it in a column east of the thicket."
+ ]
+}

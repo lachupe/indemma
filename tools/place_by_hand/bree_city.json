@@ -1,0 +1,54 @@
+{
+	"name": "bree-city",
+	"who": "the user, 2026-10-04",
+	"queries": [
+		{
+			"frame": "space:bree",
+			"box": [
+				236.0,
+				-118.0,
+				248.0,
+				-99.0
+			]
+		}
+	],
+	"rooms": [],
+	"spaces": {
+		"space:seer-s-lodging": {
+			"state": "rejected",
+			"evidence": "FIX.78 (towns): Seer's Lodging (117687) and its cellar, the Dimly Lit Stone Crypt (119391) and the Quiet Resting Place (119392), are placed by hand in the town's frame, the lodging in its own cell between the Well-tended City Cemetery (117686) and Mason Road (117628), the cellar under it; the rules' house of them (a delving, fit at half scale) drew them as a separate instance: rejected"
+		},
+		"space:ashep-s-study-room": {
+			"state": "rejected",
+			"evidence": "FIX.78 (towns): Ashep's Study Room (119721), up from Mahadewi's Garden (119366), stands a storey straight over the garden in the stack of the garden and its bedroom; the rules' house of it alone, seated by a stairwell beside the garden, took it out of the town's place: rejected"
+		},
+		"space:mahadewi-s-garden": {
+			"name": "Mahadewi's Garden",
+			"rooms": [
+				"map:119366",
+				"map:119720",
+				"map:119721"
+			],
+			"display": "miniature",
+			"evidence": "FIX.78 (towns): Mahadewi's Garden (119366, east of Hummock Lane 117709) and the Simple Bedroom east of it (119720, reached only from the garden), with Ashep's Study Room (119721) up from the garden a storey straight over it, at full size in their own cells, the lifted-house recipe of the Fishnet Reception (1768); MMapper drew the study at 246,-101, beside the garden (the user: \"ALL ROOMS IN THE CITY part of the city, just up there, not in some field as a single room\")",
+			"front": "map:117709 east",
+			"portals": {
+				"map:117709 east": {
+					"own": true
+				}
+			}
+		}
+	},
+	"watch": [
+		117628.0,
+		117631.0,
+		117686.0,
+		117687.0,
+		117708.0,
+		117709.0,
+		117710.0,
+		119391.0,
+		119392.0,
+		119720.0
+	]
+}

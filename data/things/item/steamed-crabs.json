@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Three whole cooked crabs with dull orange-red shells and folded legs, piled on a plain round wooden platter with boiled green vegetables and pale roots beside them. Side view, plain white background. Muted natural colours, simple homely food.",
+   "category": "other",
+   "colours": [
+    "dull orange-red",
+    "muted green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text names no dish, so the platter is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These steamed crabs and the vegetables served with them look delicious.",
+    "identify": "food",
+    "key": "steamed crabs",
+    "keywords": [
+     "crabs",
+     "steamed",
+     "crab"
+    ],
+    "names": [
+     "some steamed crabs"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A few whole steamed crabs, their shells a dull orange-red, heaped with boiled vegetables. Plain food, shown on a simple wooden platter.",
+   "material": [
+    "food",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c377a8e8cb82",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These steamed crabs and the vegetables served with them",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.25,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text names steamed crabs served with vegetables. It is food, so it stays in the pack, and the platter is an assumption made for display."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steamed-crabs",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steamed crabs"
+ }
+}

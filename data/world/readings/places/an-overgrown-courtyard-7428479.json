@@ -1,0 +1,87 @@
+{
+ "prompt": "pr-1",
+ "place": "an-overgrown-courtyard-7428479",
+ "space": "space:an-overgrown-courtyard",
+ "bundle_hash": "b1b73e09efd7",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Through a crude wooden gate under a ruined arch one enters the shaded, overgrown courtyard of an old fortified farm, with a well, an apple tree and elven Marchwardens on guard. West a door leads into the patched-up remnants of a pen, east one climbs a high heap of collapsed masonry with a wide view, north lie the farm's blackened walls and a hidden way leads down the well.",
+ "kind": "ruin",
+ "rooms": [
+  {
+   "key": "mume:14005449",
+   "name": "An Overgrown Courtyard",
+   "setting": "ravine",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "concealing in the shade the chaos"
+  },
+  {
+   "key": "mume:3433122",
+   "name": "Atop a Pile of Rubble",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "provides a great view to the landscape"
+  },
+  {
+   "key": "mume:11515534",
+   "name": "Remnants of a Pen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "replaced by rough planks or bound dead"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:14005449",
+   "exit": "east",
+   "to": "mume:3433122",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The resulting high heap of broken"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "east",
+  "evidence": [
+   "The resulting high heap of broken",
+   "treacherous to walk over",
+   "flag:CLIMB"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14005449",
+   "exit": "south",
+   "to": "In Front of a Wooden Gate",
+   "what": "a crude wooden gate in a ruined arch"
+  },
+  {
+   "room": "mume:14005449",
+   "exit": "north",
+   "to": "Blackened Walls",
+   "what": "an open way into the farm's burnt ruin"
+  },
+  {
+   "room": "mume:14005449",
+   "exit": "down",
+   "to": "Down a Well Shaft",
+   "what": "a hidden way down the old well, roots for a stair"
+  }
+ ],
+ "doubts": [
+  "The courtyard is NO_SUNDEATH though its text describes an open courtyard of a ruined farm; I wrote it ravine because trees and shrubs keep it in shade, and the drawing should show it open but heavily overgrown rather than walled-in rock.",
+  "The FOREST terrain of the courtyard pulls against its text, which is a ruined built courtyard with a well and overturned tiles; I drew it built.",
+  "The Remnants of a Pen is INDOORS and NO_SUNDEATH, but its text names only crumbled walls patched with planks and branches and no roof; a second look should check whether it is roofed at all.",
+  "How high the heap of rubble rises over the courtyard is not given beyond a high heap one must climb; I wrote a storey."
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small mushroom with a golden-brown cap covered in mottled grey and green patches, dark brown stains on the rim and gills, a short pale stem, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "grey",
+    "sickly green",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This small mushroom's cap is mostly a healthy, luscious golden-brown hue, but the image of health is dispelled by mottled patches of grey and green. A dark fluid seems to seep from the blight, discolouring the rim and the gills on the underside.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "food",
+    "key": "blighted mushroom",
+    "keywords": [
+     "mushroom",
+     "inkcap",
+     "blighted",
+     "blotchy"
+    ],
+    "names": [
+     "a blighted mushroom"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small inkcap mushroom with a golden-brown cap blotched with mottled grey and green patches. A dark fluid stains the rim and the gills underneath. The stem is short and pale.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "07c6b3b857ed",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "mottled patches of grey and green",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the cap colour, the blight patches and the stained gills. It is food and is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blighted-mushroom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blighted mushroom"
+ }
+}

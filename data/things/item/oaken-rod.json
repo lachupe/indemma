@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight rod of dark hard oak, about two feet long, laid flat, side view, plain background. One end is carved into a key bit with square notches. Small carved pictures and simple glyphs run along the shaft. Matte, hand-worn wood, no paint.",
+   "category": "tool",
+   "colours": [
+    "dark oak brown",
+    "honey brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The content of the carved pictures and glyphs is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The rod is made of hard oak wood. It is almost two feet long and one end of it seems to be shaped into some kind of a key. Along the rod several pictures have been carved and beside them some glyphs can be seen.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "oaken rod",
+    "keywords": [
+     "rod",
+     "oak",
+     "oaken",
+     "key"
+    ],
+    "names": [
+     "an oaken rod"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 96
+   },
+   "kit": "staff",
+   "look": "A rod of hard oak almost two feet long. One end is carved into the bit of a key with notches and a ward. Small pictures and glyphs are carved along its length, worn smooth by handling.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c91fb3ca09f9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "one end of it seems to be shaped into some kind of a key",
+   "shown": "at belt",
+   "size_m": [
+    0.58,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a two-foot oak rod with a key-shaped end and carvings. It is too short for a staff and too distinctive for any kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:oaken-rod",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "oaken rod"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A mallard drake swimming, side view, full body, plain background. Muted dark green head, thin white neck ring, chestnut breast, grey body, dark tail, olive-yellow flat bill. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "swim",
+    "upend",
+    "fly"
+   ],
+   "colours": [
+    "dull bottle green",
+    "chestnut",
+    "ash grey",
+    "olive yellow",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The name might mean a red-breasted merganser rather than a mallard; it is drawn here as a mallard drake."
+   ],
+   "fit": "new",
+   "height_m": 0.35,
+   "input": {
+    "key": "red-breasted mallard",
+    "names": [
+     "A red-breasted mallard"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A red-breasted mallard swims about, periodically upending to look for food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A mallard drake with a muted bottle-green head, a thin white neck ring and a chestnut breast. Its body is grey, with a dark tail and an olive-yellow bill. It swims and upends to feed, tail in the air.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9e002551369e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A red-breasted mallard swims about, periodically upending to look for food.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room has a red-breasted mallard swimming and upending for food. The client has only a fowl silhouette today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:red-breasted-mallard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "red-breasted mallard"
+ }
+}

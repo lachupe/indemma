@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Original Indemma artwork, alias button glyph (FEAT.46, 2026-10-16): cast: a burst of light. -->
+  <path d="m12 3 2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1Z" fill="#e6d9b0" fill-opacity=".2" stroke="#e6d9b0" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#e6d9b0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5l2 2M19 5l-2 2M5 19l2-2M19 19l-2-2"/>
+  </g>
+</svg>

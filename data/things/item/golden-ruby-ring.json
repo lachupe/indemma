@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth gold finger ring whose top is wrapped by tiny gold vines with small engraved leaves, forming a setting that holds one cut deep red ruby. Dull aged gold. Upright, side view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "deep red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "An exceptionally smooth, polished band of gold wraps around in an unending circle to form this ring. Miniature gold vines with intricately engraved leaves weave around to form a small inset, in which rests a finely cut ruby.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Nosummon",
+     "+4 mana regeneration"
+    ],
+    "identify": "object",
+    "key": "golden ruby ring",
+    "keywords": [
+     "ring",
+     "jewelled",
+     "golden",
+     "golden-ring",
+     "ruby-ring",
+     "golden-ruby",
+     "golden-ruby-ring"
+    ],
+    "names": [
+     "a golden ruby ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A smooth, polished gold band. Tiny gold vines with engraved leaves twine around the top to form a small inset, which holds a finely cut ruby.",
+   "material": [
+    "gold",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f7b170977c69",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Miniature gold vines with intricately engraved leaves",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text describes the polished band, the gold vines with engraved leaves and the cut ruby."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-ruby-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden ruby ring"
+ }
+}

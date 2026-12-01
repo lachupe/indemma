@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "winemaker-s-hut-11788172",
+ "space": "space:winemaker-s-hut",
+ "bundle_hash": "f200b120f031",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A large winemaker's hut at the north edge of a vineyard in the Lhun Valley, holding tools, a grape mill and tapping equipment and kept by an elven vintner. A hidden oak-plank door in its floor opens on wooden stairs down into a cellar where wine bottles age in racks under spiderwebs, with barrels below the stairs.",
+ "kind": "hut",
+ "rooms": [
+  {
+   "key": "mume:829777",
+   "name": "Winemaker's Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is the home of the farmers"
+  },
+  {
+   "key": "fp:1412929b1154",
+   "name": "In a Moldy Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You enter the cellar of the hut."
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:1412929b1154",
+   "exit": "up",
+   "to": "mume:829777",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "just underneath the wooden stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "You enter the cellar of the hut.",
+   "just underneath the wooden stairs"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:829777",
+   "exit": "south",
+   "to": "Vineyard",
+   "what": "the hut's front door onto the vineyard"
+  }
+ ],
+ "doubts": [
+  "The cellar has no word of its own for being under the house: it is written under_rock, and the drawing should keep it directly under the hut, not beside it as MMapper's sheet draws it (one cell east, same level).",
+  "The text does not say whether the cellar is dug earth or walled; built is chosen from the wooden stairs and wall racks, and a second look should check it.",
+  "The cellar has no light flag although the hut is LIT; check whether it should be drawn dark."
+ ]
+}

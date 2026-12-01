@@ -1,0 +1,23 @@
+{
+ "name": "mapedit-1119-dunland-lodge",
+ "who": "the user, 2026-11-04 (MAPEDIT.324; pack-1119, 2026-11-19)",
+ "rooms": [],
+ "spaces": {
+  "space:a-space-in-dunland-1": {
+   "display": "instance",
+   "front": "map:13696 west",
+   "evidence": "MAPEDIT.324 (the user, 2026-11-04, at the Chieftain's Lodge: \"This whole miniature may be an instance instead. Its too big for one room. Also there is a bridge with the stream below it. In chieftains rooms the earth drips in the room as well\"): the Dunland village of eight rooms (Village Entrance 13769, Village Square 13768, the Wooden Bridge 13767, the Corral 13762, the Chieftain's Lodge 13763 and its Secret Cache 13764 and two more) is drawn as an instance entered west from A Faint Trail beside a Narrowing Stream 13696, not a miniature squeezed into one cell (so no land shows through the lodge's floor); its members and ways are those of the arrows batch's entry (arrow:A018), unchanged. FIX.593: its way in stated again (map:13696 west, the arrows batch's front, which the forced apply of this spec in pack-1119 dropped, leaving the instance entered from nowhere). Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:chieftain-s-lodge": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.324 (the user, 2026-11-04, at the Chieftain's Lodge: \"This whole miniature may be an instance instead. Its too big for one room\"; 2026-11-20 at the acceptance: \"Both rooms are still a miniature\"): the rules' house of the Chieftain's Lodge 13763 and its Secret Cache 13764, drawn as a miniature inside the village's instance, is turned down: both are rooms of the instance at full size (FIX.593). Undo: drop this line"
+  }
+ },
+ "watch": [
+  13696,
+  13763,
+  13764,
+  13767,
+  13769
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A narrow wristband of black wolf fur laid flat, short dense black fur on the outside, dark brown leather backing, fine stitched edges, a small leather tie at one end, plain grey background, top view.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "charcoal grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "dunadan",
+   "doubts": [
+    "\"Craftsman of Old\" does not name a people; Dúnadan make is only a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "a couple of ounces"
+    },
+    "description": "You see a beautifully knit piece of wolfskin. The wristband must have been made by a craftsman of Old.",
+    "identify": "clothing",
+    "key": "black wolfskin wristband",
+    "keywords": [
+     "wristband",
+     "strap",
+     "wolfskin",
+     "black"
+    ],
+    "names": [
+     "a black wolfskin wristband"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A narrow band of black wolfskin worn closed around the wrist, with the fur side out and short dense hair. The edges are finely stitched and the join is closed with a small leather tie. It is old work but kept in flawless condition, with the fur unworn.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f6bc2594ef31",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "beautifully knit piece of wolfskin",
+   "shown": "worn",
+   "size_m": [
+    0.24,
+    0.06,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text calls it knit wolfskin made by a craftsman of Old, so it is a fine fur band. No kit applies to a wrist item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-wolfskin-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black wolfskin wristband"
+ }
+}

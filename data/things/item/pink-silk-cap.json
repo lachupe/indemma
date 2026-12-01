@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small close-fitting skullcap sewn from many patchwork silk pieces, mostly dusty rose pink with a few muted gold, faded blue and soft green panels, slight soft sheen, two thin strings hanging to tie under the chin, three-quarter view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dusty rose",
+    "muted gold",
+    "faded blue",
+    "soft green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which other colours sit beside the pink."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "pink silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "pink"
+    ],
+    "names": [
+     "a pink silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting cap sewn from many pieces of silk in different colours, with pink the main one. The silk has a faint sheen. Two thin strings hang down to tie it under the chin.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fda92d97ba4f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a cap of many coloured silk pieces with a slight shimmer and two thin tie strings; pink is its main colour by name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink silk cap"
+ }
+}

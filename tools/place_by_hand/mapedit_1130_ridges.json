@@ -1,0 +1,44 @@
+{
+  "name": "mapedit-1130-ridges",
+  "who": "laptop map-edit batch, 2026-11-30 (MAPEDIT.1195, the hills and ridge along the Old East Road east of the Last Bridge)",
+  "rooms": [
+    {
+      "room": "map:5925",
+      "frame": "",
+      "at": [
+        341.0,
+        -75.75,
+        0
+      ],
+      "size": [
+        1.0,
+        0.5
+      ],
+      "evidence": "laptop map-edit batch, 2026-11-30: MAPEDIT.1195 (the user, 2026-11-25, at On a Rocky Hilltop 5925: \"the char stays mostly at the middle of the cliff, when coming from the south. could be a little bit more north\"). The room's words: \"Descending from this incredibly tall hilltop would only be possible to the south\": On a Rocky Hilltop keeps the north half of its own cell (341,-76), so the character stands on the top, not on the climb up from Secluded Valley 5926; the south half goes to Secluded Valley 5926 below it (next line), so the one way south still meets and the climb is that valley's slope up to the top. Undo: drop this line (tools/place_by_hand/mapedit_1130_ridges.json)"
+    },
+    {
+      "room": "map:5926",
+      "frame": "",
+      "at": [
+        341.0,
+        -76.75,
+        0
+      ],
+      "size": [
+        1.0,
+        1.5
+      ],
+      "evidence": "laptop map-edit batch, 2026-11-30: MAPEDIT.1195 (the user, 2026-11-25, at On a Rocky Hilltop 5925: \"the char stays mostly at the middle of the cliff, when coming from the south. could be a little bit more north\"). Secluded Valley 5926 (\"At the northern end of the valley, the ground rises far off towards the sky, forming a tall hill\") reaches north into the south half of 5925's cell, so its one way north meets the hilltop, now drawn in the north half of that cell (line above); its ways west, east and south keep meeting 5892, 5917 and 5927. Undo: drop this line (tools/place_by_hand/mapedit_1130_ridges.json)"
+    }
+  ],
+  "watch": [
+    5890,
+    5892,
+    5917,
+    5918,
+    5924,
+    5925,
+    5926,
+    5927
+  ]
+}

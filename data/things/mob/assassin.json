@@ -1,0 +1,137 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "Slender man with dark hair and calm face, brown hood, brown shirt, dark green trousers, grey cloak, grey leather belt with small coin pouch, soft tan leather gloves and boots, dagger in right hand, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "dagger"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak"
+   ],
+   "colours": [
+    "earth brown",
+    "slate grey",
+    "dark moss green",
+    "soft tan leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "assassin",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This slender, limber-looking man has dark hair and a calm expression. He moves silently, not attracting attention to\nhimself. If you blink your eyes, you may find that he has vanished from sight.",
+     "gear": [
+      "a dagger (wielded)",
+      "a brown hood (worn on head)",
+      "a brown shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a pair of soft leather gloves (worn on hands)",
+      "a green pair of pants (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)",
+      "a moneybag (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "16",
+     "sex": "male"
+    },
+    "names": [
+     "An assassin",
+     "an assassin"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A suspicious-looking man watches you carefully.",
+     "An assassin is here looking for fresh blood and shining coins."
+    ],
+    "zones": [
+     "Tharbad"
+    ]
+   },
+   "look": "A slender, limber man with dark hair and a calm, watchful face half under a brown hood. He wears a brown shirt, green trousers, a grey cloak, a grey leather belt with a moneybag, soft leather gloves and soft leather boots, with two plain rings. He holds a dagger low and moves lightly and quietly; recolour the poacher model to this dress.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tharbad.md",
+       "git_blob": "5517910798a9cfbcaf6bdf54319f933334c01058",
+       "sha": "47b341480588"
+      },
+      "painting": {
+       "file": "areas/tharbad.jpg",
+       "words_sha": "1d2508991119"
+      },
+      "zone": "Tharbad"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dcef734ebf65",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0030",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This slender, limber-looking man has dark hair and a calm expression. He moves silently",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The poacher body suits a hooded, light-footed man. The game's description and gear give his exact build and dress, so only the colours and the dagger need changing."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:assassin",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/assassin-model",
+   "sha256": "ee049b82eb76e666502bdb44d8b85f3b4ea8913cdc2ac570aca276eda34ea5a4",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "assassin"
+ }
+}

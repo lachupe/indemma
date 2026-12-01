@@ -1,0 +1,70 @@
+{
+ "prompt": "pr-1",
+ "place": "a-trail-through-a-great-tree-10478321",
+ "space": "space:a-trail-through-a-great-tree",
+ "bundle_hash": "1718e85b2f72",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Two enormous Mirkwood beeches grown into each other leave a cave-like hollow at their base, through which a forest trail runs east and west. From it one climbs the trunk to a perch in the crown, high above the forest roof, with a view south over plains and brush.",
+ "kind": "great tree",
+ "rooms": [
+  {
+   "key": "mume:5797933",
+   "name": "A Trail through a Great Tree",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "create a large underground cavern"
+  },
+  {
+   "key": "mume:5746805",
+   "name": "Atop the Crowns of the Trees",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The tree on whose crown you now perch"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5797933",
+   "exit": "up",
+   "to": "mume:5746805",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "rises far towards the sky"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The tree on whose crown you now perch",
+   "rises far towards the sky"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5797933",
+   "exit": "east",
+   "to": "A Path along the Forest Wall",
+   "what": "the trail out of the hollow eastwards along the forest wall"
+  },
+  {
+   "room": "mume:5797933",
+   "exit": "west",
+   "to": "A Path along the Forest Wall",
+   "what": "the trail out of the hollow westwards along the forest wall"
+  }
+ ],
+ "doubts": [
+  "The hollow at the base is called 'a large underground cavern' and 'this natural cave', while its terrain is FOREST and the found layer counts it roofed: the drawing should show a hollow under living roots and trunks, not a building; under_rock is written.",
+  "Whether the trail through the hollow lies below the forest floor ('underground') or at its level, as both outside paths enter it by plain east and west exits, is not said; level 0 is written for both.",
+  "The crown is a perch in a tree, SUNDEATH: outdoor_slope is the prompt's word for a perch, but there is no ground under it; how high it stands over the hollow is only 'rises far towards the sky' (deep is written)."
+ ]
+}

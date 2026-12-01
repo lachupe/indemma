@@ -1,0 +1,241 @@
+{
+ "prompt": "pr-1",
+ "place": "end-of-a-corridor-10874740",
+ "space": "space:end-of-a-corridor",
+ "bundle_hash": "054e9cd0f9cc",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hidden dwarven tomb under the Mystical Ring: a door in the stone ring leads into a black-rock corridor, past a mirrored hallway to a quartz chamber whose stairwell drops a storey to painted corridors far below the ground. There a guarded small chamber opens south through a vaulted corridor into a four-part great hall with a secret treasure chamber, east through a hidden dragonhead door to an earth chamber whose hatch drops to an antechamber and the burial chamber; a hidden trapdoor drops into a watery pit, and a hidden wall door leads into an earth tunnel that runs out into the bottom of a lake.",
+ "kind": "tomb",
+ "rooms": [
+  {
+   "key": "mume:13532856",
+   "name": "End of a Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls of black rock in this corridor"
+  },
+  {
+   "key": "mume:4173875",
+   "name": "Dark Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:End of a Corridor"
+  },
+  {
+   "key": "mume:725629",
+   "name": "Crystal Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12774387",
+   "name": "Stairs of Stone",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A series of stairs built of stone"
+  },
+  {
+   "key": "mume:2596294",
+   "name": "A Dark Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "there is a vague earthy smell"
+  },
+  {
+   "key": "mume:15900535",
+   "name": "A Dark Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The earthy smell is now tainted"
+  },
+  {
+   "key": "mume:1940443",
+   "name": "A Small Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "small chamber far below the ground"
+  },
+  {
+   "key": "fp:9a72be68ff2f",
+   "name": "An Earth Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Water is dripping from the walls"
+  },
+  {
+   "key": "fp:c5d13f4c6e37",
+   "name": "A Watery Pit",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "stated",
+   "quote": "Walls of stone surround you in every direction"
+  },
+  {
+   "key": "mume:13791501",
+   "name": "Small Earthchamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "making sure the ceiling doesn't crash down"
+  },
+  {
+   "key": "mume:9994800",
+   "name": "A Vaulted Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The walls and ceiling in this corridor"
+  },
+  {
+   "key": "mume:5323220",
+   "name": "Antechamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Above the centre stone a hatch leads upwards"
+  },
+  {
+   "key": "mume:2850209",
+   "name": "A Large Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ceiling is painted in a dark"
+  },
+  {
+   "key": "mume:6981772",
+   "name": "Burial Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The walls in here are made of black stone"
+  },
+  {
+   "key": "mume:8306987",
+   "name": "A Large Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the ceiling here is painted"
+  },
+  {
+   "key": "mume:2719216",
+   "name": "A Large Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "ceiling is painted in a dark blue"
+  },
+  {
+   "key": "mume:10492541",
+   "name": "A Large Hall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ceiling fades into a light"
+  },
+  {
+   "key": "mume:2936437",
+   "name": "A Treasure Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:A Large Hall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12774387",
+   "exit": "up",
+   "to": "mume:725629",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "down through a rectangular opening in the floor"
+  },
+  {
+   "from": "fp:c5d13f4c6e37",
+   "exit": "up",
+   "to": "mume:15900535",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "in every direction, fifteen feet high"
+  },
+  {
+   "from": "mume:5323220",
+   "exit": "up",
+   "to": "mume:13791501",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Above the centre stone a hatch leads upwards"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "down through a rectangular opening in the floor",
+   "small chamber far below the ground",
+   "Above the centre stone a hatch leads upwards",
+   "in every direction, fifteen feet high"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13532856",
+   "exit": "east",
+   "to": "Mystical Ring",
+   "what": "a door from the stone ring in the cliff-walled valley into the dark corridor"
+  },
+  {
+   "room": "fp:9a72be68ff2f",
+   "exit": "north",
+   "to": "At the Bottom of a Lake",
+   "what": "the earth tunnel runs into a dark pool, out onto the lake bottom"
+  }
+ ],
+ "doubts": [
+  "The found layer calls this a house of 4 roofed rooms with none underground, and the terrain is INDOORS/TUNNEL, but the text puts all 18 rooms under the ground (\"far below the ground\"): draw it as an underground tomb, not a house on the surface.",
+  "End of a Corridor and Dark Hallway say only \"black rock\" and \"rough stone floor\": whether these first rooms are hewn rock or natural is open, and whether they lie in the cliff beside the ring or under it the text does not say.",
+  "A Vaulted Corridor says the corridor \"ends in a large cave\" to the south, but the Large Hall rooms are built of black stones delicately put together: the hall is drawn built; a second look should check whether it is a built hall inside a cave.",
+  "The depth of the stairwell from the Crystal Chamber and of the hatch to the Antechamber is not given; both are read as one storey, and MMapper draws every room on level 0.",
+  "A Watery Pit has two exits to the same corridor (up, and west through a hidden ladder whose way back is down): drawn as one ladder up; the pit is entered by falling through the trapdoor but can be climbed out of, so it is not a fall.",
+  "The Earth Tunnel opens north onto the bottom of a lake, so it lies at or below the lake bed; how far below the corridor it lies is open (drawn at level -1)."
+ ]
+}

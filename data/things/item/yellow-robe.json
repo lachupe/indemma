@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length robe hanging upright, front view, plain background. Wide sleeves, plain neck opening, straight hem. Rough coarse-woven faded mustard-yellow cloth with no pattern, some loose threads and paler worn patches from many washings.",
+   "category": "clothing",
+   "colours": [
+    "faded mustard yellow",
+    "pale straw"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; wool is a guess from 'rough'."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "yellow robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "yellow"
+    ],
+    "names": [
+     "a yellow robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple ankle-length robe with wide sleeves and no patterns, made of rough plain cloth. The weave is coarse, with loose threads and faded, thin patches from many washings. A plain neck opening and a straight hem.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4b82087e1b68",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.65,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says rough patternless fabric with loose threads and wear from many washings, so it is shown worn despite the game calling it new; no kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow robe"
+ }
+}

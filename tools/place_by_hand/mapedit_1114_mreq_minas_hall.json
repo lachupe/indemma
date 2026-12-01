@@ -1,0 +1,27 @@
+{
+ "name": "mapedit-1114-mreq-minas-hall",
+ "who": "the user, 2026-11-14 (mapedit request 712 at Minas Brethil; batch mreq-1114)",
+ "queries": [
+  {
+   "frame": "space:minas-brethil",
+   "box": [
+    229,
+    -5,
+    231,
+    -3
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:3777",
+   "frame": "space:minas-brethil",
+   "fields": {
+    "boundaries": {
+     "north": "stone"
+    }
+   },
+   "evidence": "MAPEDIT.712 (the user, 2026-11-14, at The Hall of Ancient Tales 3777: \"exit to the north is just plain, non numenorean archway, without wall\"): the way north into the Cave of History 3776 stood as a loose archway on an edge neither room closed; the hall is made of stone (\"ten times thirty meters in size and made of stone\"), so its north side is now the hall stone wall with the opening in it and the arch set into that wall. Decided by worker, 2026-11-14. Undo: drop this line"
+  }
+ ]
+}

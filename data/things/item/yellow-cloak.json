@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long yellow cloth cloak, back view, hanging upright on a plain background. Muted mustard yellow fabric falling from the shoulders to near the ankles, neat straight seams, a simple tie at the neck. No pattern, no ornament.",
+   "category": "cloak",
+   "colours": [
+    "mustard yellow",
+    "ochre",
+    "pale brown"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "The fabric is not named; wool is assumed for warmth."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit shopkeeper (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "yellow cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "yellow"
+    ],
+    "names": [
+     "a yellow cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A plain full-length cloak reaching from the shoulders to just above the ankle, made of yellow cloth with neat seams. It is new and has no ornament.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c478044f7040",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.65,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes only a well-sewn, ankle-length cloak, and the name makes it yellow; it is sold by a hobbit shopkeeper, so it is modelled as plain homely cloth."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow cloak"
+ }
+}

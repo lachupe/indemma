@@ -1,0 +1,144 @@
+"""tools/finds_updates.py (FEAT.417): the review of play updates against the repo's data, and their apply.
+
+Temp copies of small fixture files stand in for data/items, data/world and data/mobs; no Worker, no network.
+"""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import finds
+import finds_updates as fu
+
+ITEMS = {"about": "x", "items": {"line:a sword": {"at": "2025-01-01", "description": "A sword.", "keywords": ["sword"]},
+                                   "line:z lamp": {"description": "A lamp."}}, "schema": 1}
+EXITS = {"about": "x", "exits": {"mume:1": {"west": {"at": "2026-10-03", "door": "oakendoor"}}}, "schema": 1}
+MOBS = {"about": "x", "mobs": {"an orc": {"names": ["An orc"], "sources": {"seen": {"n": 1}}}}, "schema": 1,
+        "sources": {"examined": {"note": "é"}}}
+
+
+def update(n, store, key, entry, install="aa", at="2026-11-29T10:00:00Z"):
+    return {"id": f"{n:032x}", "kind": "update", "install_id": install * 16, "created_at": at, "client_version": "0.9.0",
+            "payload": {"store": store, "key": key, "entry": entry}}
+
+
+class Updates(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / "repo"
+        for name, data in (("items/items.json", ITEMS), ("world/exits.json", EXITS), ("mobs/mobs.json", MOBS)):
+            path = self.root / "data" / name
+            path.parent.mkdir(parents=True)
+            path.write_text(fu.dump(data))
+        self.out = Path(self.tmp.name) / "keep"
+
+    def rows(self, *records):
+        return fu.build_rows(list(records), self.root)
+
+    def test_a_new_key_is_new_and_a_changed_field_shows_old_and_new(self):
+        rows, same, _ = self.rows(update(1, "items", "line:a shield", {"description": "A shield."}),
+                                  update(2, "items", "line:a sword", {"description": "A fine sword.", "keywords": ["sword"]}))
+        by_key = {r["key"]: r for r in rows}
+        self.assertEqual(by_key["line:a shield"]["state"], "new key")
+        self.assertEqual(by_key["line:a shield"]["diff"][0]["added"], True)
+        changed = by_key["line:a sword"]
+        self.assertEqual((changed["state"], [(d["field"], d["old"], d["new"]) for d in changed["diff"]]),
+                         ("changed", [("description", "A sword.", "A fine sword.")]))
+        self.assertEqual(same, [])
+
+    def test_an_entry_main_already_has_is_skipped(self):
+        rows, same, _ = self.rows(update(1, "exits", "mume:1", {"west": {"door": "oakendoor"}}))
+        self.assertEqual((rows, same), ([], [f"{1:032x}"]))
+
+    def test_an_entry_that_differs_only_in_its_day_stamps_is_already_in_main(self):
+        rows, same, _ = self.rows(update(1, "exits", "mume:1", {"west": {"door": "oakendoor", "at": "2026-11-29"}}),
+                                  update(2, "items", "line:a sword", {"description": "A sword.", "at": "2026-11-29"}))
+        self.assertEqual((rows, sorted(same)), ([], [f"{1:032x}", f"{2:032x}"]))
+
+    def test_two_installs_giving_different_values_are_a_conflict_shown_on_both(self):
+        rows, _, _ = self.rows(update(1, "mobs", "an orc", {"model": {"model": "a.glb"}}, install="aa"),
+                               update(2, "mobs", "an orc", {"model": {"model": "b.glb"}}, install="bb"))
+        self.assertEqual([r["state"] for r in rows], ["conflict", "conflict"])
+        self.assertEqual(rows[0]["conflicts"][0]["value"], "b.glb")
+        agree, _, _ = self.rows(update(1, "mobs", "an orc", {"model": {"model": "a.glb"}}, install="aa"),
+                                update(2, "mobs", "an orc", {"model": {"model": "a.glb"}}, install="bb"))
+        self.assertEqual([r["state"] for r in agree], ["changed"] * 2)
+
+    def test_the_newest_record_per_install_wins(self):
+        old = update(1, "items", "line:a shield", {"description": "old"}, at="2026-11-01T00:00:00Z")
+        new = update(2, "items", "line:a shield", {"description": "new"}, at="2026-11-02T00:00:00Z")
+        rows, _, older = self.rows(new, old)
+        self.assertEqual([r["entry"]["description"] for r in rows], ["new"])
+        self.assertEqual(older, [old["id"]])
+
+    def decisions(self, rows, verdict="take"):
+        return {"results": [{"id": r["id"], "store": r["store"], "key": r["key"], "entry": r["entry"], "verdict": verdict}
+                            for r in rows]}
+
+    def snapshot(self):
+        return {p.name: p.read_text() for p in (self.root / "data").rglob("*.json")}
+
+    def test_apply_merges_deeply_adds_sorted_and_a_repeat_is_a_no_op(self):
+        rows, _, _ = self.rows(update(1, "mobs", "an orc", {"sources": {"examined": {"r": "An orc."}}, "model": {"m": 1}}),
+                               update(2, "items", "line:b bow", {"description": "A bow."}))
+        decisions = self.decisions(rows)
+        lines, _ = fu.apply_decisions(decisions, self.root, write=False)
+        self.assertEqual(len(lines), 2)
+        before = self.snapshot()
+        fu.apply_decisions(decisions, self.root, write=False)
+        self.assertEqual(self.snapshot(), before)
+        fu.apply_decisions(decisions, self.root, write=True)
+        mobs = json.loads((self.root / "data/mobs/mobs.json").read_text())["mobs"]["an orc"]
+        self.assertEqual(mobs["sources"], {"seen": {"n": 1}, "examined": {"r": "An orc."}})
+        self.assertEqual(mobs["names"], ["An orc"])
+        items = json.loads((self.root / "data/items/items.json").read_text())["items"]
+        self.assertEqual(list(items), sorted(items))
+        after = self.snapshot()
+        self.assertNotEqual(after, before)
+        again, _ = fu.apply_decisions(decisions, self.root, write=True)
+        self.assertEqual((again, self.snapshot()), ([], after))
+
+    def test_a_null_removes_the_field_and_is_no_error_when_absent(self):
+        self.assertEqual(fu.deep_merge({"a": 1, "m": {"x": 1}}, {"m": None, "gone": None}), {"a": 1})
+        self.assertEqual(fu.deep_merge({}, {"m": {"x": None, "y": 2}}), {"m": {"y": 2}})
+        rows, same, _ = self.rows(update(1, "mobs", "an orc", {"names": None, "model": None}))
+        self.assertEqual([(d["field"], d["removed"]) for d in rows[0]["diff"]], [("names", True)])
+        self.assertEqual(self.rows(update(2, "mobs", "an orc", {"model": None}))[1], [f"{2:032x}"])
+        fu.apply_decisions(self.decisions(rows), self.root, write=True)
+        orc = json.loads((self.root / "data/mobs/mobs.json").read_text())["mobs"]["an orc"]
+        self.assertNotIn("names", orc)
+        self.assertIn("sources", orc)
+
+    def test_lists_are_replaced_and_untouched_entries_keep_their_layout(self):
+        rows, _, _ = self.rows(update(1, "items", "line:a sword", {"keywords": ["blade"]}))
+        fu.apply_decisions(self.decisions(rows), self.root, write=True)
+        text = (self.root / "data/items/items.json").read_text()
+        data = json.loads(text)
+        self.assertEqual(data["items"]["line:a sword"]["keywords"], ["blade"])
+        self.assertEqual(data["items"]["line:z lamp"], {"description": "A lamp."})
+        self.assertEqual(text, fu.dump(data))
+        self.assertEqual((self.root / "data/mobs/mobs.json").read_text(), fu.dump(MOBS))
+        self.assertIn("é", (self.root / "data/mobs/mobs.json").read_text())
+
+    def test_marking_decides_records_so_the_next_review_is_empty(self):
+        records = [update(1, "items", "line:a bow", {"description": "A bow."}), update(2, "items", "line:b", {"description": "B."})]
+        finds.log(self.out, records, "stored")
+        stored = fu.stored_updates(self.out)
+        self.assertEqual(len(stored), 2)
+        rows, same, older = fu.build_rows(stored, self.root)
+        decisions = {**self.decisions(rows[:1]), "already_in_main": same, "superseded": older}
+        decisions["results"].append({**self.decisions(rows[1:])["results"][0], "verdict": "drop", "comment": "wrong"})
+        done = fu.mark(self.out, decisions, {rows[0]["id"]}, stored)
+        self.assertEqual(sorted(done), sorted(r["id"] for r in records))
+        self.assertEqual(fu.stored_updates(self.out), [])
+        lines = [json.loads(line) for f in (self.out / "records").glob("*.jsonl") for line in f.read_text().splitlines()]
+        self.assertEqual(sorted((r["verdict"], r.get("reason", "")) for r in lines if r["verdict"] != "stored"),
+                         [("dropped", "wrong"), ("taken", "")])
+
+
+if __name__ == "__main__":
+    unittest.main()

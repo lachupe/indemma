@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. The lower trunk of a huge ancient living tree, as one piece cut flat at the bottom and top: a massive trunk 6 m across and 8 m tall with deep furrowed grey-brown bark, great buttress roots spreading and diving into the ground round its foot, a few thick low branch stumps, moss and a few ferns on the north side, and in the front a rounded low opening 1.4 m wide and 2 m tall into the heart of the tree, formed by the living wood itself with its edge rolled like a healed wound, dark inside, with two thick roots framing it. No door, no carving, no stairs, no lantern, no face. Muted brown, green and grey; ancient and calm. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "Mannish, Eriador",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "Inside the Tree Trunk 109563 and Below the Huge Tree 109565 (MAPEDIT.396, 397): a massive living tree with a small circular chamber in the middle of the trunk, living wood, mossy ground, a domed heartwood roof, roots below; an instance between two rooms, the trunk seen from outside",
+   "tool": "ChatGPT picture (the user, by hand, batch mapedits-b 2026-11-07); Meshy image-to-3D (building 6k goal / 8k cap)",
+   "when": "2026-11-07",
+   "why": "Giant living tree trunk with a chamber inside (Greyflood)"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:tree-trunk-giant-chamber",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "mapedits-b-tree-trunk-giant-chamber",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b621-73b7-7545-ae58-5eb9a4868285",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/p1b/)",
+   "bytes": 2413656,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+    "pack": "meshy-mapedits-b-batch-2026-11-07"
+   },
+   "job": "mapedits-b-tree-trunk-giant-chamber",
+   "md5": "f1aeb401640a05d3ed1617b16c16051a",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; the opening is shallow (a dark recess), 10 m wide with the buttress roots; never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "mapedits-b",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/tree-trunk-giant-chamber",
+   "sha256": "c562f3b68e5cb07e2b823b533963239667e0b8847d04f47382a14484f50d8724",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

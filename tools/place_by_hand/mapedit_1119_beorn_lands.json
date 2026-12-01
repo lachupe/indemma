@@ -1,0 +1,589 @@
+{
+ "name": "mapedit-1119-beorn-lands",
+ "who": "the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)",
+ "rooms": [
+  {
+   "room": "map:9697",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    508.0,
+    -63.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9697 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9698",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    508.0,
+    -62.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9698 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9699",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    509.0,
+    -62.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9699 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9700",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    509.0,
+    -63.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9700 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9702",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    507.0,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9702 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9703",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    509.0,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9703 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9704",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    510.0,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9704 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:115029",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    508.0,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 115029 in the farmstead instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9708",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    508.0,
+    -65.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9708 in the farmstead instance a row under its MMapper neighbours (MMapper drew it at row -68, four cells from In Front of a Barn 115029 it leads north to; Beorn's Hall between them is its own instance now). Undo: drop this line"
+  },
+  {
+   "room": "map:9709",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    509.0,
+    -65.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9709 in the farmstead instance a row under its MMapper neighbours (MMapper drew it at row -68, four cells from In Front of a Barn 115029 it leads north to; Beorn's Hall between them is its own instance now). Undo: drop this line"
+  },
+  {
+   "room": "map:9705",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -65.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 9705 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9706",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -66.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 9706 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:103153",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -67.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 103153 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:9574",
+   "frame": "",
+   "at": [
+    501.0,
+    -66.75,
+    0
+   ],
+   "evidence": "MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574: \"i think also this and souther rooms shall be squeezed togehter and placed in the room south of 9580\") and MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"this room should be placed in the world, where it belongs. watch out with the diagonal way up to the west south. The west south room should be raised, probably\"): Animal Paddock 9574 in the north half of the empty cell east of Worn Path 9514 (501,-67; the cell south of Grazed Field 9581, which the user called south of 9580), over Inside Honey Village 9575 (its way south), its way east to Pasture 9583 across the side. MMapper drew the village three cells east of its ways. Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:9575",
+   "frame": "",
+   "at": [
+    501.0,
+    -67.25,
+    0
+   ],
+   "evidence": "MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"this room should be placed in the world, where it belongs. watch out with the diagonal way up to the west south. The west south room should be raised, probably\") and MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574: \"i think also this and souther rooms shall be squeezed togehter and placed in the room south of 9580\"): Inside Honey Village 9575 in the south half of that cell, beside Worn Path 9514 (its way west) and diagonally under Hill above a Village 9513 (its way up, HS.682); the Trapper's Lodge east and the Bee-keeper's Abode south are instances. Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:9578",
+   "frame": "",
+   "at": [
+    501.0,
+    -68.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1033 (the user, 2026-11-18, at Bee Farm 9578: \"this room may also be placed 1w of 9512\"): Bee Farm 9578 one west of Cultivated Fields 9512 (its way east), south of Inside Honey Village 9575 across the Bee-keeper's Abode. Undo: drop this line"
+  },
+  {
+   "room": "map:9576",
+   "frame": "space:bee-keepers-abode",
+   "at": [
+    504.0,
+    -68.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\"): the Bee-keeper's Abode, the only room of its instance, at its MMapper cell in its own frame. Undo: drop this line"
+  },
+  {
+   "room": "map:9573",
+   "frame": "space:homestead-road",
+   "at": [
+    516.25,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1041 (the user, 2026-11-19, at Bear Trap 9573: \"squeeze into west\"): Bear Trap 9573 squeezed into the cell of Chieftain's Home 9568 (its way west), the east half. Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:9568",
+   "frame": "space:homestead-road",
+   "at": [
+    515.75,
+    -64.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1041 (the user, 2026-11-19): Chieftain's Home 9568 keeps the west half of its cell, Bear's Way 9572 still south of it. Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:10351",
+   "frame": "",
+   "at": [
+    497.0,
+    -27.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1030 (the user, 2026-11-18, at On Some Thick Branches in an Oak Tree 10351: \"place this right above parent room\"): the branches a storey straight over A Small Oak Forest 10248, the room it is up from (MMapper drew it three cells north).  Undo: drop this line"
+  },
+  {
+   "room": "map:103782",
+   "frame": "",
+   "at": [
+    510.0,
+    -34.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1026 (the user, 2026-11-18, at Dark Trees 103781: \"place the upper rooms above this room\"): Within the Forest Canopy 103782 a storey straight over Dark Trees 103781 (its way down), not three cells east. Undo: drop this line"
+  },
+  {
+   "room": "map:103783",
+   "frame": "",
+   "at": [
+    510.0,
+    -34.0,
+    2
+   ],
+   "evidence": "MAPEDIT.1026: The Top of a Large Tree 103783 a storey over Within the Forest Canopy 103782 (its way down), over Dark Trees 103781. Undo: drop this line"
+  },
+  {
+   "room": "map:103784",
+   "frame": "space:a-deep-hole",
+   "at": [
+    513.0,
+    -40.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1024 (the user, 2026-11-18, at A Deep Hole 103784: \"instance\"): A Deep Hole in its own instance frame at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104829",
+   "frame": "",
+   "at": [
+    492.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1039 (the user, 2026-11-19, at An Untouched Garden 104829: \"this room may probably be drawn south of 104535, or E S of it. Make this room part of the world and room D, and DE an instance\"): An Untouched Garden in the world one south of A High Hill 104535 (its MMapper cell, which the caves left), over the caves' instance it leads down into. Undo: drop this line"
+  },
+  {
+   "room": "map:104828",
+   "frame": "space:underground-cave",
+   "at": [
+    492.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1039: Underground Cave 104828 (the garden's D) in the caves' instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104827",
+   "frame": "space:underground-cave",
+   "at": [
+    493.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1039: Dark Cave 104827 (the garden's D E) east of the Underground Cave in the caves' instance. Undo: drop this line"
+  },
+  {
+   "room": "map:104579",
+   "frame": "space:farmyard",
+   "at": [
+    498.0,
+    -88.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104579 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104629",
+   "frame": "space:farmyard",
+   "at": [
+    498.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104629 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104627",
+   "frame": "space:farmyard",
+   "at": [
+    498.0,
+    -89.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104627 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104628",
+   "frame": "space:farmyard",
+   "at": [
+    498.0,
+    -89.0,
+    -1
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104628 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104580",
+   "frame": "space:farmyard",
+   "at": [
+    499.0,
+    -88.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104580 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104625",
+   "frame": "space:farmyard",
+   "at": [
+    499.0,
+    -89.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104625 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:104626",
+   "frame": "space:farmyard",
+   "at": [
+    499.0,
+    -90.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104626 in the farmyard's instance at its MMapper cell. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:inside-the-farmstead": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\") and MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): the rules' miniature of the 13 farmstead rooms at A Belt of Tall and Very Ancient Oaks 115027 is now two instances, space:beorns-farmstead and space:beorns-hall. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:beorns-farmstead": {
+   "name": "Beorn's Farmstead",
+   "rooms": [
+    "map:9697",
+    "map:9698",
+    "map:9699",
+    "map:9700",
+    "map:9702",
+    "map:9703",
+    "map:9704",
+    "map:115029",
+    "map:9708",
+    "map:9709"
+   ],
+   "display": "instance",
+   "family": "village",
+   "front": "map:115027 east",
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): the farmstead behind the hedge (\"A high and impenetrable hedge delimits this large farmhouse, whose only way in is apparently the broad wooden gate that breaks the hedge directly to the west\", 9697) an instance entered by the gate from A Belt of Tall and Very Ancient Oaks 115027: Inside the Farmstead 9697, the gardens 9698, the Giant Beehives 9699, the track 9700, the stables 9702, the outbuildings 9703, the granary 9704, In Front of a Barn 115029, the garden path 9708 and the Flowered Gardens 9709; Beorn's Hall with its courtyard and veranda is an instance of its own inside it (MAPEDIT.1021). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:beorns-hall": {
+   "name": "Beorn's Hall",
+   "rooms": [
+    "map:9705",
+    "map:9706",
+    "map:103153"
+   ],
+   "display": "instance",
+   "family": "house",
+   "front": "map:9703 south",
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): Beorn's Hall 9706 with the Courtyard 9705 north of it and A Veranda by the Gardens 103153 south an instance of its own inside the farmstead, entered south from the Path through Some Outbuildings 9703 (and north from the Flowered Gardens 9709). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:a-dusty-entrance-hall": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1022 (the user, 2026-11-18, at A Dusty Entrance Hall 9718: \"make this an instance all rooms, exit up is entrance\"): the rules' house of the six rooms under Soakedfeet Hill 9722 drawn as an instance, not a miniature; its way in stays the way down from 9722 (the hall's way up). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:inside-the-old-hobbit-mill": {
+   "display": "instance",
+   "model": "res://assets/nature/fantasytown/watermill.glb",
+   "evidence": "MAPEDIT.1023 (the user, 2026-11-18, at Inside the Old Hobbit Mill 9714: \"this is a mill, working one, place the model, entrance west\"): the mill (9714 and The Wheel Room 9715 under it) an instance drawn as the town kit's watermill (a working mill with its wheel), its way in from the west (9686 east, the rules' front). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:a-deep-hole": {
+   "name": "A Deep Hole",
+   "rooms": [
+    "map:103784"
+   ],
+   "display": "instance",
+   "family": "cave",
+   "front": "map:9831 down",
+   "evidence": "MAPEDIT.1024 (the user, 2026-11-18, at A Deep Hole 103784: \"instance\"): A Deep Hole, reached by the hidden way down from Mirky Shadows 9831, an instance of one room. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:country-courtyard": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1025 (the user, 2026-11-18, at Country Courtyard 10358: \"make this 4 rooms plus the hut 2n and room 2nd one instance\"): the rules' place of the Country Courtyard 10358, River Stone Circles 10359, Lush Garden 10363, Golden Wheat Fields 10362, Inside a Woodman's Hut 10360 (2n) and its Crawl Space 22635 drawn as an instance, not a miniature; its way in from Birch Gate 10332 east as before. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:inside-a-house": {
+   "display": "instance",
+   "icon": "house",
+   "portals": {
+    "map:10341 west": {
+     "at": [
+      498.5,
+      -39.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1027 (the user, 2026-11-18, at Backyard 10341: \"make this an instance. THis, 1w, 2w, 1w 1d\"), MAPEDIT.1028 (at Lead-in to a House 10343: \"nevermind, this room may be placed outside in the world. East is the house-instance\") and MAPEDIT.1029 (at Backyard 10341: \"or if you manage, this one is also outside, the house is in the middle between this and room 2w\"): the house (Inside a House 109439 and its Hiding Room 10344 down) an instance drawn as a house on the border between Backyard 10341 and Lead-in to a House 10343, both rooms of the world (the rules draw them side by side at 499 and 498,-39, MMapper two cells apart with the house between). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:bee-farm": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\") and MAPEDIT.1033 (the user, 2026-11-18, at Bee Farm 9578: \"this room may also be placed 1w of 9512\"): the rules' house of the Bee Farm 9578 and the Bee-keeper's Abode 9576 is taken back; the abode alone is an instance (space:bee-keepers-abode), the farm a room of the world. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:bee-keepers-abode": {
+   "name": "Bee-keeper's Abode",
+   "rooms": [
+    "map:9576"
+   ],
+   "display": "instance",
+   "family": "house",
+   "icon": "house",
+   "front": "map:9575 south",
+   "portals": {
+    "map:9575 south": {
+     "at": [
+      501.0,
+      -67.5
+     ],
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\"): the Bee-keeper's Abode 9576 an instance of one room drawn as a house on the border between Inside Honey Village 9575 (north) and the Bee Farm 9578 (south), its two ways. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:trapper-s-lodge": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1036 (the user, 2026-11-18, at Trapper's Lodge 9577: \"this one is an instance together with exit d\"): the lodge and the Trapper's Stash 9579 under it drawn as an instance, entered east from Inside Honey Village 9575. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:humble-home": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1037 (the user, 2026-11-19, at Humble Home 9547: \"possibly better of as an instance, beorning home on the eastern flank\"): the Humble Home an instance entered from Small Plantation 9546 east of it. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:farm-house": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): the rules' house of the Farm House 104627 and its Musty Cellar 104628 is now part of space:farmyard. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:basketmaker-s-house": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): the rules' house of the Basketmaker's House 104625 and Bedroom 104626 is now part of space:farmyard. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:farmyard": {
+   "name": "Farmyard",
+   "rooms": [
+    "map:104579",
+    "map:104629",
+    "map:104627",
+    "map:104628",
+    "map:104580",
+    "map:104625",
+    "map:104626"
+   ],
+   "display": "instance",
+   "family": "village",
+   "front": "map:104576 east",
+   "portals": {
+    "map:104576 east": {
+     "at": [
+      498.0,
+      -79.0
+     ],
+     "size": [
+      0.8,
+      0.8
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): the farm (Farmyard 104579, the Wooden Barn 104629 north, the Farm House 104627 south with its Musty Cellar 104628 down, Open Space 104580 east, the Basketmaker's House 104625 and Bedroom 104626 south of it) one instance; MMapper drew it ten cells south of its three ways in (Compost Pit 104576 east, Pasture and Fields 104573 south, Trail near a Village 104581 west), which all touch the empty cell (498,-79): the way in is drawn there. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:dark-cave-3": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1039 (the user, 2026-11-19): the rules' cave of the Untouched Garden 104829 and the two caves under it is taken back; the garden is a room of the world, the caves an instance (space:underground-cave). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:underground-cave": {
+   "name": "Underground Cave",
+   "rooms": [
+    "map:104828",
+    "map:104827"
+   ],
+   "display": "instance",
+   "family": "cave",
+   "front": "map:104829 down",
+   "evidence": "MAPEDIT.1039 (the user, 2026-11-19, at An Untouched Garden 104829: \"Make this room part of the world and room D, and DE an instance\"): Underground Cave 104828 and Dark Cave 104827 an instance entered down from the garden. Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:an-animal-paddock": {
+   "display": "instance",
+   "portals": {
+    "map:101771 east": {
+     "at": [
+      491.5,
+      -78.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1040 (the user, 2026-11-19, at An Animal Paddock 101802: \"this room, room 1e and 1e d - all three in an instance and place between rooms\"): the paddock and Inside a Large Farmhouse 101803 (with the way down from it, to no mapped room) an instance, not a miniature, drawn on the border between its two ways in, A Pasture near a Farmhouse 101771 (east) and Overgrown Fields 104517 (west). Undo: drop this line",
+   "origin": "hand"
+  },
+  "space:well-kept-barn": {
+   "display": "instance",
+   "portals": {
+    "map:104711 east": {
+     "at": [
+      504.5,
+      -79.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1043 (the user, 2026-11-19, at Wooden Farmhouse 104743: \"an instance this and western rooms, place between rooms\"): the Wooden Farmhouse and the Well-kept Barn 104742 west of it an instance, not a miniature, drawn on the border between its two ways in, Farmed Fields 104711 (east) and Bend in the Dusty Path 104714 (west). Undo: drop this line",
+   "origin": "hand"
+  }
+ },
+ "watch": [
+  115027,
+  9722,
+  9686,
+  9831,
+  10332,
+  10343,
+  10341,
+  10248,
+  9514,
+  9513,
+  9583,
+  9512,
+  9546,
+  104576,
+  104573,
+  104581,
+  104535,
+  101771,
+  104517,
+  104711,
+  104714
+ ]
+}

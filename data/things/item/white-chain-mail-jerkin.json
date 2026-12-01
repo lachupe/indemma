@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A hip-length chain mail shirt laid flat, front view, plain background. Close even fine rings of matte white-grey metal, short sleeves, plain neck and hem edges. No shine, well kept.",
+   "category": "armour",
+   "colours": [
+    "matte white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The strange metal is unnamed; it may be meant as a rare metal, which the text does not confirm."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "average",
+     "age": "seasoned",
+     "condition": "well-maintained",
+     "protection": "excellent",
+     "weight_words": "eleven pounds"
+    },
+    "description": "The metal it is made from is somewhat strange. It is of a matte white colour and also does not seem to grow warm or cold to the touch. All in all, the jerkin is heavier than could be expected, yet seems only little encumbering.",
+    "identify": "chain mail armour",
+    "key": "white chain mail jerkin",
+    "keywords": [
+     "jerkin",
+     "chain",
+     "white",
+     "mail"
+    ],
+    "names": [
+     "a white chain mail jerkin"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 484
+   },
+   "kit": "",
+   "look": "A sleeveless or short-sleeved shirt of fine chain mail reaching the hips, made of a strange matte white metal. The rings are close and even, with a plain edge at the neck and hem. It is well kept despite its age.",
+   "material": [
+    "white metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b56209e7cec3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is of a matte white colour",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes a matte white metal that stays neither warm nor cold to the touch, worked as chain mail. It is seasoned but well maintained."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-chain-mail-jerkin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white chain mail jerkin"
+ }
+}

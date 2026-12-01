@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A double-headed axe, a plain dark wooden shaft 90 cm long with two mirrored curved steel blades on opposite sides, each blade long and crescent shaped running down half the shaft, sturdy unadorned work, small nicks on the edges, upright, side view, plain white background",
+   "category": "weapon",
+   "colours": [
+    "worn steel grey",
+    "dark brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "attacking": "average",
+     "condition": "used",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "cleaving",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.4,
+    "description": "The favourite weapon of many a dwarf warrior, the double-headed axe is a nimble weapon considering its weight. This one is unadorned and simply crafted - a three foot plain wooden shaft with a curved steel blade running half its length on each side.",
+    "identify": "metal cleaving weapon",
+    "key": "double-headed axe",
+    "keywords": [
+     "axe",
+     "double-headed",
+     "double",
+     "clweapon"
+    ],
+    "names": [
+     "a double-headed axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 248
+   },
+   "kit": "axe",
+   "look": "A plain wooden shaft three feet long carrying a pair of curved steel blades, one on each side. The blades are mirrored and each runs half the shaft's length. The work is unadorned, sturdy and dwarven, with some use marks on the edges and haft.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cec3a6d80786",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a curved steel blade running half its length on each side",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.45,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "Two long curved blades on a three-foot shaft differ from the single-bladed stock axe. The text names it as a dwarf warrior's weapon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:double-headed-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "double-headed axe"
+ }
+}

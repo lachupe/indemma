@@ -1,0 +1,109 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "boar",
+   "basis": "guess",
+   "brief": "Large wild boar, coarse bristly dark brown hide, humped shoulders, sharp ivory tusks, short sturdy legs, side view, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_gore",
+    "run"
+   ],
+   "colours": [
+    "dark brown",
+    "rust brown",
+    "dull ivory tusks"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "fierce boar",
+    "names": [],
+    "now": {
+     "archetype": "boar",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "boar",
+    "room": [],
+    "side": "neutral",
+    "zones": [
+     "the Road to Fornost"
+    ]
+   },
+   "look": "A wild boar with coarse dark brown bristles, a humped back and sharp upturned tusks. It can share the new boar model.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest.md",
+       "git_blob": "7275fe16fa806b3c1617d59de1f6926e40282580",
+       "sha": "7abaad38584c"
+      },
+      "painting": {
+       "file": "areas/old-forest.jpg",
+       "words_sha": "f116c757345a"
+      },
+      "zone": "the Old Forest"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-forest-road.md",
+       "git_blob": "02b644bc7a196776ca1d8fe168b299048eeb3e3b",
+       "sha": "547a57b918ed"
+      },
+      "painting": {
+       "file": "areas/old-forest-road.jpg",
+       "words_sha": "1e1b29c2a1b3"
+      },
+      "zone": "the Old Forest Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-fornost.md",
+       "git_blob": "af77f2f174559cf3764460dfc8b81285096d1b51",
+       "sha": "525374f8874e"
+      },
+      "painting": {
+       "file": "areas/road-to-fornost.jpg",
+       "words_sha": "73c6d0bc3442"
+      },
+      "zone": "the Road to Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "966362373659",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0050",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "There is no text of its own; it takes the look of the boar from the same roads, and the farm pig does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fierce-boar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fierce boar"
+ }
+}

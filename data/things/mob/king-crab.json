@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crawler",
+   "basis": "stated",
+   "brief": "A large crab seen from the side, wide flat knobbly carapace about thirty centimetres across, eight jointed spiky walking legs, two long sharp pincers raised forward, short eye stalks. Dull brick red shell, sandy cream underside and leg joints, darker rust brown pincer tips. Low-poly game model, plain background.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "scuttle_sideways"
+   ],
+   "colours": [
+    "dull brick red",
+    "sandy cream",
+    "dark rust brown",
+    "wet slate grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "king crab",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This king crab is quite large. It probably measures just over a foot across. It would certainly provide a good meal.\nIts pincers are quite long and look very sharp. Small sea creatures probably try and stay clear of this creature.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "A king crab",
+     "a king crab"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "animal",
+    "room": [
+     "A king crab is crawling around in the sand here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Grey Havens",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A large shore crab, a broad flat carapace just over a foot across, on eight jointed walking legs. Two long sharp pincers held forward. The shell is rough and knobbly, dull brick red on top and fading to sandy cream underneath. It scuttles sideways over the sand.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e9520106aef1",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0040",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It probably measures just over a foot across",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text calls it quite large, over a foot across, with long sharp pincers. Today it is drawn with the fish silhouette, which cannot show a crab, so it needs a new non-human beast through tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:king-crab",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "king crab"
+ }
+}

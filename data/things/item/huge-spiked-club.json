@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large crude wooden club, side view, plain background. A rough tapered handle widens into a heavy round head. Several thick iron nails are driven through the head with their points sticking out on all sides. Dark brown wood, rusty black iron, split and stained grain.",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "rusty black iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "No carrier is given, so the culture is unknown; it may be orc or troll work."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "good",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "wood",
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "eight pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 10.4,
+    "description": "A crude weapon, this large wooden club has several thick and pointy iron nails driven through its head.",
+    "flags": [
+     "Eff vs metal/spirit",
+     "Non-enchantable"
+    ],
+    "identify": "wood and metal pounding weapon",
+    "key": "huge spiked club",
+    "keywords": [
+     "club",
+     "huge",
+     "spiked",
+     "cweapon"
+    ],
+    "names": [
+     "a huge spiked club"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 341
+   },
+   "kit": "club",
+   "look": "A large club of rough wood that thickens toward a heavy knobbed head. Several thick iron nails are driven right through the head, with their points sticking out on all sides. The work is crude, with the wood split and stained around the nails.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5d9f4a1b2962",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this large wooden club has several thick and pointy iron nails driven through its head",
+   "shown": "in hand",
+   "size_m": [
+    0.9,
+    0.16,
+    0.16
+   ],
+   "v": "iw-1",
+   "why": "The stock club kit has the right shape but lacks the iron nails the text names, so a new model is needed. There is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-spiked-club",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge spiked club"
+ }
+}

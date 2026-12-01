@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a small square silver setting on top holding one faceted pinkish-red gemstone, dull brushed silver, simple band with no decoration, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "deep pink-red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small\nmarking can be found on the inside of the ring, a signature of the silversmith\nthat forged it. The top of the ring features a square, silver setting with room\nfor a gem.\nThe ring has been embedded with a rubellite.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "ring with a cerise gem",
+    "keywords": [
+     "ring",
+     "cerise-ring",
+     "pink",
+     "cerise"
+    ],
+    "names": [
+     "a ring with a cerise gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain round silver finger band with a small square silver setting on top. The setting holds a single pinkish-red rubellite. A tiny maker's mark is stamped on the inside; otherwise it is undecorated.",
+   "material": [
+    "silver",
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c405d6a0e23e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "square, silver setting with room for a gem.\nThe ring has been embedded with a rubellite",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text describes a simple silversmith's band with a square setting and a rubellite. No weapon kit applies, so it needs a small new model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-with-a-cerise-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring with a cerise gem"
+ }
+}

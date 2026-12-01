@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A thick closed book lying flat, plain background. The cover is dark brown leather over boards and a small dull iron clasp holds it shut. The page edges are cream. It has scuffed corners and a creased spine.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "cream",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The game gives no description of the book's cover, so its look is entirely guessed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "You need to hold an open book to read it.",
+    "flags": [
+     "Nosell",
+     "Nopick",
+     "Quest item"
+    ],
+    "identify": "locked, pickproof container",
+    "key": "book of kormanole",
+    "keywords": [
+     "book",
+     "kormanole"
+    ],
+    "names": [
+     "the Book of Kormanole"
+    ],
+    "now": {},
+    "type": "Book",
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A thick, closed book bound in dark leather over boards, with a clasp holding it shut. The corners are scuffed and the spine is creased.",
+   "material": [
+    "leather",
+    "parchment",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e860338f09f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.22,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The description says nothing of its look. Because it is identified as a locked container, a clasped book is the likely shape, and as a quest book it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:book-of-kormanole",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "book of kormanole"
+ }
+}

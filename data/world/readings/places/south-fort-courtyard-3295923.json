@@ -1,0 +1,114 @@
+{
+ "prompt": "pr-1",
+ "place": "south-fort-courtyard-3295923",
+ "space": "space:south-fort-courtyard",
+ "bundle_hash": "098ec0010549",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The southern of the two earth forts on the Eyot in the Isen: through a reinforced wooden gate on the road one enters an open dirt courtyard walled with earth, with a stable on the east and a hay-roofed barracks on the south whose screened-off sleeping quarters hold an innkeeper. Ladders climb about fifteen feet to a wooden wall-walk along the earth battlements, and from its south corner a further ladder leads up to a roofed lookout platform on a wooden tower.",
+ "kind": "fort",
+ "rooms": [
+  {
+   "key": "mume:3295923",
+   "name": "South Fort Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Four earthen walls surround a sienna dirt courtyard"
+  },
+  {
+   "key": "mume:84400",
+   "name": "Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this carefully maintained stable"
+  },
+  {
+   "key": "mume:3504937",
+   "name": "South Fort Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "to create an effective roof"
+  },
+  {
+   "key": "mume:11537028",
+   "name": "Southern Battlements",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "wooden platforms that have been inserted into the earth walls"
+  },
+  {
+   "key": "mume:16271330",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This section of the barracks"
+  },
+  {
+   "key": "mume:2429949",
+   "name": "South Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3295923",
+   "exit": "up",
+   "to": "mume:11537028",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "some fifteen feet above the ground"
+  },
+  {
+   "from": "mume:11537028",
+   "exit": "up",
+   "to": "mume:2429949",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "In the south corner a wooden tower"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "some fifteen feet above the ground",
+   "A ladder leads from the walkway up to the tower",
+   "Standing nearly ten feet above the tallest battlements"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3295923",
+   "exit": "north",
+   "to": "Eyot in the Isen",
+   "what": "the fort's reinforced wooden north gate onto the road"
+  }
+ ],
+ "doubts": [
+  "The Courtyard and the Southern Battlements carry the terrain INDOORS, but both are SUNDEATH and their text is an open dirt yard and a wall-walk, so they are drawn under the sky; the terrain symbol should not give them a roof.",
+  "The South Tower is SUNDEATH yet its platform is 'covered with a slanted roof'; it is read as an open-sided platform under the sky, and the drawing should still put a small slanted roof over it.",
+  "The battlements run along all four walls, so the side the ladder from the courtyard leads to is not fixed; south is taken from the name 'Southern Battlements' and the tower in the south corner, and a second look should confirm it.",
+  "Both ways up are ladders, which could be drawn straight over, but the text never puts one room directly over the other and both ends are under the sky, so they are written along at the wall's edge; check that the drawing puts the wall-walk on the courtyard's south wall and the tower at its corner.",
+  "The north gate, described from the road as heavily reinforced wooden doors, is flagged as a HIDDEN door in the map; check whether that flag is a mapping error."
+ ]
+}

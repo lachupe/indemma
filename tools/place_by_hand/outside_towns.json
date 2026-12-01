@@ -1,0 +1,107 @@
+{
+	"name": "outside-towns",
+	"who": "the user, 2026-10-03",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:108326",
+			"frame": "",
+			"at": [
+				63.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				60.0,
+				-82.0,
+				1.0
+			],
+			"evidence": "TODO 2.23: Dense Bushes behind a House in the free cell east of A Sand Pit (108299), between the pit and the wooden buildings that block it off to the east (Hay Storage, 1389), by its exits: the pit's way up (a climb) is one-way, and the bushes' only way, west, leads back into the pit; the stack over the pit (FIX.52) taken out. MMapper drew it two cells west, a level up"
+		}
+	],
+	"spaces": {
+		"space:fallen-inn": {
+			"name": "Fallen Inn",
+			"rooms": [
+				"map:4725",
+				"map:4726"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): the Guest Room (MMapper: 248,-60) straight over the Fallen Inn (4725, 247,-60) at Weathertop it is up from, lifted a storey as the Fishnet Reception (1768) over its inn, one building; it stood on a storey of the instance, drawn only when the body is up there",
+			"front": "map:4724 north",
+			"portals": {
+				"map:4724 north": {
+					"own": true
+				}
+			}
+		},
+		"space:a-great-dirty-cave": {
+			"name": "A Great, Dirty Cave",
+			"rooms": [
+				"map:5102",
+				"map:5101"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): the Troll-Home (MMapper: 265,-94) straight under A Great, Dirty Cave (5102, 266,-94) it is down from, a storey below in the cave's own cell; it stood on a storey of the instance, drawn only when the body is down there",
+			"front": "map:5103 north",
+			"portals": {
+				"map:5103 north": {
+					"own": true
+				}
+			}
+		},
+		"stack:map:119840": {
+			"name": "Mirasantika's Chamber",
+			"rooms": [
+				"map:119840",
+				"map:119841"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): Maling's Chamber of Lightning (MMapper: 383,-9) straight over Mirasantika's Chamber (119840, 382,-9) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn",
+			"front": "map:113500 east",
+			"portals": {
+				"map:113500 east": {
+					"own": true
+				}
+			}
+		},
+		"space:at-the-base-of-a-large-tree": {
+			"name": "At the Base of a Large Tree",
+			"rooms": [
+				"map:2202",
+				"map:2201"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): Below the Tree (MMapper: 143,-85) straight under At the Base of a Large Tree (2202, 144,-85) by the East Road it is down from, a storey below in its own cell; the way up into the tree is a view of the terrain and stays as it is",
+			"front": "map:1891 north",
+			"portals": {
+				"map:1891 north": {
+					"own": true
+				}
+			}
+		},
+		"space:hilly-forests-of-the-emyn-nu-fuin": {
+			"name": "Hilly Forests of the Emyn-nu-Fuin",
+			"rooms": [
+				"map:111885",
+				"map:111965"
+			],
+			"display": "miniature",
+			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): the Dark Valley in the Hills (MMapper: 589,-63) straight under the Hilly Forests (111885, 590,-63) it is down from, a storey below in its own cell",
+			"front": "map:111950 south",
+			"portals": {
+				"map:111950 south": {
+					"own": true
+				}
+			}
+		}
+	},
+	"watch": [
+		4724.0,
+		5103.0,
+		113500.0,
+		1891.0,
+		110418.0,
+		111950.0
+	]
+}

@@ -1,0 +1,95 @@
+---
+id: "MAPEDIT.1086"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "b774c0d7f8c332720cd474ca62a2dbd6"
+requested_at: "2026-11-19T01:22:08Z"
+stage: "shots"
+branch: "mapedit/pack-1119"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_emyn_nu_fuin.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco"
+---
+
+# MAPEDIT.1086 — instance
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "111965",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "111965"
+  },
+  "created_at": "2026-11-19T01:22:08Z",
+  "description": "instance",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "b774c0d7f8c332720cd474ca62a2dbd6",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          590,
+          -63
+        ],
+        "frame": "space:hilly-forests-of-the-emyn-nu-fuin",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          590,
+          -63,
+          2.72758150100708
+        ]
+      },
+      "key": "mume:5457181",
+      "map_id": "111965",
+      "mmapper_cell": [
+        589,
+        -63,
+        0
+      ],
+      "name": "Dark Valley in the Hills"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-19T01:22:13.650Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The hand's two-room stack of Hilly Forests 111885 over Dark Valley 111965 (space:hilly-forests-of-the-emyn-nu-fuin, FIX.52 V) is turned down. Dark Valley in the Hills 111965 is a one-room instance (space:dark-valley-in-the-hills) entered down from 111885, which stands in the world. Spec mapedit_1119_emyn_nu_fuin.json (--force over the outside-towns spec's stack entry). Undo: drop the two lines (the outside-towns stack comes back with its apply). Visual acceptance: pending.
+
+## Acceptance 2026-11-20: broken
+
+The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
+
+> Actually place the room in the world west of the upper room (and a bit lower)
+
+Capture rooms: 111965, 1086

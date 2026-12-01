@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A smoked salted chicken leg and thigh joint, dark brown dry puckered skin, matte surface with faint salt, short pale bone end sticking out of the narrow tip, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "amber brown",
+    "bone white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether this is a joint or a boned piece; a leg joint is assumed so it reads as poultry."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured chicken",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "hen-meat",
+     "chicken"
+    ],
+    "names": [
+     "a piece of smoked, cured chicken"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A smoked chicken joint, a leg and thigh piece, with the bone end showing at the narrow tip. The skin is dark brown, dry and slightly puckered from salting and smoke. It is small and compact, with no garnish or string.",
+   "material": [
+    "meat",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "749e99dae21c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.09,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The shared text sets the dark brown, dry, salted surface, and 'chicken' implies a poultry joint. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-chicken",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured chicken"
+ }
+}

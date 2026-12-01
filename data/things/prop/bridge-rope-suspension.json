@@ -1,0 +1,64 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Rope suspension bridge. Planks slung on ropes across a gorge, a chasm or a cave's pit, sagging and swaying; often old and rickety, one at a time. Some are only ropes (104816: three ropes, the thickest lowest).",
+   "category": "prop",
+   "colours": [
+    "hemp",
+    "grey weathered planks"
+   ],
+   "condition": "old",
+   "culture": "",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "104816": "Rope Bridge: \"The bridge, which is constructed out of three ropes, spans the crevice from west to east allowing a somewhat safe route from one side of the crevice to the other side.\"",
+     "112509": "Rope Bridge: \"A bridge of strong planks supported by sturdy ropes spans a deep ravine.\"",
+     "113774": "Narrow, Wooden Rope-bridge: \"A narrow, weather-beaten rope bridge has been constructed over a shallow but steep chasm.\"",
+     "11691": "An Old and Decrepit Bridge: \"This old bridge looks as if it had seen better days and doesn't look as if it could now support much weight.\"",
+     "118715": "Gaping Chasm: \"Stretching several yards in length, it would be impossible to cross if it wasn't for the crude, rope bridge stretched across it.\"",
+     "3473": "Rickety Old Bridge: \"Over to the east is the end of the bridge, and safety.\"",
+     "3474": "A Rickety Rope Bridge: \"Moving on this bridge is difficult and one at a time is a good idea.\"",
+     "9124": "Old Rope Bridge: \"Crossing the swift waters of the river below an old and creaking rope-bridge passes the wild river here.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind rope_suspension)",
+   "look": "Planks slung on ropes across a gorge, a chasm or a cave's pit, sagging and swaying; often old and rickety, one at a time. Some are only ropes (104816: three ropes, the thickest lowest).",
+   "material": [
+    "planks",
+    "rope"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "Over to the east is the end of the bridge, and safety.",
+   "shown": "9 rooms: Rickety Old Bridge 3473, A Rickety Rope Bridge 3474, Old Rope Bridge 9124, An Old and Decrepit Bridge 11691, Rope Bridge 104816, Rope Bridge 112509, Narrow, Wooden Rope-bridge 113774, Gaping Chasm 118715, Rope Bridge 119246",
+   "size_m": [
+    16.0,
+    2.5,
+    2.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:rope (planks, rope rails, posts) (models: assets/props/meshy-singles-d/Single_Rope_Bridge_Long.glb (stands in for the built rope deck where no way down opens beside it); assets/props/meshy-singles-d/Single_Rope_Bridge_Mossy.glb). Covers the words: yes. Covered by the Meshy long rope bridge. Not drawn: the sag (the deck is level), icy ropes (119246), a bridge of ropes alone without planks (104816)."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-rope-suspension",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A small white egret, side view, standing, full body. Long neck, short dagger-shaped dull yellow bill, off-white feathers with a pale buff wash on crown and breast, dark olive legs. Low-poly, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_peck",
+    "peck_ground"
+   ],
+   "colours": [
+    "off-white",
+    "pale buff",
+    "dull yellow",
+    "dark olive"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "cattle egret",
+    "names": [
+     "A cattle egret"
+    ],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A long-necked bird, with a fairly short spear-like bill stands here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Road to Tharbad",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A small white heron-like bird with a long neck, a fairly short dagger-shaped yellow-buff bill, and dark legs. It has a pale buff wash on the crown and breast. It stands hunched or stalks with slow steps.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9049bba502a9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long-necked bird, with a fairly short spear-like bill",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line gives the long neck and the short, spear-like bill. Today only a silhouette stands for it, so it needs a new wading bird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cattle-egret",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cattle egret"
+ }
+}

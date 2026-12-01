@@ -1,0 +1,123 @@
+{
+ "prompt": "pr-1",
+ "place": "smugglers-burrow-8082597",
+ "space": "space:smugglers-burrow",
+ "bundle_hash": "03f78ac0c025",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A smugglers' den dug into the earth under a forested hillside: a stream slips through a hidden curtain of vines under a root-packed overhang into an underground lake with a wooden boat landing, and a door leads on into timbered burrows of crates, a depository with a hidden nook and the chief's office. A damp escape tunnel climbs through hidden boulders up to a hillock above.",
+ "kind": "smugglers' den",
+ "rooms": [
+  {
+   "key": "mume:16137126",
+   "name": "Stream under an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the forest floor above forms a natural roof"
+  },
+  {
+   "key": "mume:14408757",
+   "name": "Landing",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "with hand-worked walls and ceiling"
+  },
+  {
+   "key": "mume:1876779",
+   "name": "Smugglers' Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "runs upwards through the natural roof"
+  },
+  {
+   "key": "mume:7871354",
+   "name": "Smugglers' Burrow",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "ducking under a very low ceiling"
+  },
+  {
+   "key": "mume:5232528",
+   "name": "Smugglers' Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Hairy roots poke through the ceiling"
+  },
+  {
+   "key": "mume:5068592",
+   "name": "Littered Office",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Smugglers' Burrow"
+  },
+  {
+   "key": "mume:12864466",
+   "name": "Depository",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "installed to keep the ceiling from collapsing"
+  },
+  {
+   "key": "mume:226351",
+   "name": "Escape Route",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "forms the walls, floor and ceiling"
+  },
+  {
+   "key": "mume:1198516",
+   "name": "Small Nook",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "chamber cut out from hard, rocky soil"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "flows north, deeper underground",
+   "terrain:CAVERN"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16137126",
+   "exit": "south",
+   "to": "Bend in the Stream",
+   "what": "a hidden veil of tangled vines over the stream's opening"
+  },
+  {
+   "room": "mume:226351",
+   "exit": "up",
+   "to": "Hillock",
+   "what": "a climb up a hidden pile of boulders to the hillside"
+  }
+ ],
+ "doubts": [
+  "The stream 'flows north, deeper underground' from the overhang into the Landing by a plain compass exit; whether the Landing lies a little lower is not said, and both are put at level 0.",
+  "The Escape Route climbs up 'a small pile of boulders high along the northern wall' to the Hillock; how deep the burrow lies under the hillock is not given and should be chosen for play.",
+  "Stream under an Overhang is mapped WATER but its text puts it under a root-packed earth roof with a walkable bank beside the stream: draw a roofed stream, not open water.",
+  "The Escape Route's moist earth walls could be dug or natural; I wrote hewn because it is a smugglers' passage, but the text does not say.",
+  "The Littered Office's text says nothing of its ceiling or walls; under_rock and hewn come only from its neighbours."
+ ]
+}

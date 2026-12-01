@@ -1,0 +1,853 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-crypt-9260672",
+ "space": "space:the-last-bridge-fortress",
+ "bundle_hash": "c4b1b79bea95",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
+ "read_on": "2026-10-08",
+ "summary": "A door in the hillside under a ridge opens on a cast-iron stair in a rock shaft: up it lies a half-ruined hilltop temple of built halls, an altar hall, a priest's study and a bell-tower, and down it the crypt, a great natural cavern in the heart of the hills whose floor is cut into graves. West of the crypt a hidden door and a hewn passage lead past stone guardians into collapsed passages and a warren of clawed tunnels on two storeys, joined by holes in the roofs, which climb westward into a finely wrought granite passage and the escape tunnel under the Mitheithel. It ends in the basement of the last tower of a ruined Rhudaurian fortress, whose open courtyards, three-floored tower, battlements and gatehouse stand above the river, with a hidden lid from the granite chamber onto the Rocky Plains east of it.",
+ "kind": "crypt",
+ "rooms": [
+  {
+   "key": "mume:7918978",
+   "name": "Narrow Winding Stair",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the narrow shaft in the rock"
+  },
+  {
+   "key": "mume:16208868",
+   "name": "Small Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The ceiling and the walls of the chamber"
+  },
+  {
+   "key": "mume:8716606",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "cut in the ceiling of the cavern"
+  },
+  {
+   "key": "mume:14284122",
+   "name": "Dark Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this dark hallway which stretches north-south"
+  },
+  {
+   "key": "mume:4265879",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "have kept their natural shape"
+  },
+  {
+   "key": "mume:13678238",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "its dome-like ceiling lost in the dark"
+  },
+  {
+   "key": "mume:10014878",
+   "name": "By the Dark Altar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "in the domed roof of the hall"
+  },
+  {
+   "key": "mume:11107817",
+   "name": "Dark Hallway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "a wall and a part of the ceiling"
+  },
+  {
+   "key": "mume:1543841",
+   "name": "Domed Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "covered with a low ornamented dome"
+  },
+  {
+   "key": "mume:10885553",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a natural hollow in the rock"
+  },
+  {
+   "key": "mume:2327783",
+   "name": "Underground Crypt",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "one would expect so deep underground"
+  },
+  {
+   "key": "mume:1934200",
+   "name": "The Priest's Study",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "The high ceiling of the small dark study"
+  },
+  {
+   "key": "mume:2321585",
+   "name": "The Guardroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "once been a storage room of the temple"
+  },
+  {
+   "key": "mume:14538808",
+   "name": "A Chamber in the Rock",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the weight of many tons of rock above"
+  },
+  {
+   "key": "mume:10259480",
+   "name": "Wide Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Far overhead the stone walls bend slightly"
+  },
+  {
+   "key": "mume:3018430",
+   "name": "The Hidden Passage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:The Priest's Study"
+  },
+  {
+   "key": "mume:4836906",
+   "name": "Winding Stairwell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Carved from the bone of the hills"
+  },
+  {
+   "key": "mume:2114878",
+   "name": "Large Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ceiling of the chamber is very high"
+  },
+  {
+   "key": "mume:10141",
+   "name": "On a Landing",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:The Hidden Passage"
+  },
+  {
+   "key": "mume:11065659",
+   "name": "Collapsed Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "with ornamented walls and curved ceiling"
+  },
+  {
+   "key": "mume:7764429",
+   "name": "In the Bell-tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Overhead you can see two crossed beams"
+  },
+  {
+   "key": "mume:11281232",
+   "name": "Collapsed Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "an uneven opening in the rock"
+  },
+  {
+   "key": "mume:6302669",
+   "name": "Underground Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "its roof is disproportionately high"
+  },
+  {
+   "key": "mume:13221982",
+   "name": "Collapsed Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "burrowing deep into the rock"
+  },
+  {
+   "key": "mume:9266506",
+   "name": "Twisted Junction",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Three twisted tunnels make a rough intersection"
+  },
+  {
+   "key": "mume:8800314",
+   "name": "At the Edge of a Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The tunnel comes to a sudden end"
+  },
+  {
+   "key": "mume:9270049",
+   "name": "A Rocky Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "cuts through the cold, hard bed rock"
+  },
+  {
+   "key": "mume:15165778",
+   "name": "Cramped Intersection",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A wide shaft opens in the low ceiling"
+  },
+  {
+   "key": "mume:906363",
+   "name": "A Blind Alley-way",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a massive hole penetrates its roof"
+  },
+  {
+   "key": "mume:5262651",
+   "name": "In a Cluttered Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this long and otherwise featureless tunnel"
+  },
+  {
+   "key": "mume:14675762",
+   "name": "Collapsed Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The walls, floor and ceiling of this"
+  },
+  {
+   "key": "mume:2964174",
+   "name": "At an Accumulation of Debris",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a tunnel which is not yet completed"
+  },
+  {
+   "key": "mume:8681581",
+   "name": "Smooth Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "polished by many years of erosion"
+  },
+  {
+   "key": "mume:13503596",
+   "name": "Bend in a Wide Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The wide earth tunnel here takes"
+  },
+  {
+   "key": "mume:3300133",
+   "name": "In a Sloped Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "shaped with a circular cross-section"
+  },
+  {
+   "key": "mume:2539337",
+   "name": "A Broken Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The unfinished walls, floor and ceiling"
+  },
+  {
+   "key": "mume:11667003",
+   "name": "Collapsed Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "fairly straight tunnel seems to have been dug"
+  },
+  {
+   "key": "mume:13255421",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls arch to form the roof"
+  },
+  {
+   "key": "mume:11710299",
+   "name": "A Granite Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "perfection of this finely-wrought tunnel"
+  },
+  {
+   "key": "mume:14805821",
+   "name": "Granite Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ceiling here is very low"
+  },
+  {
+   "key": "mume:12691907",
+   "name": "Damp Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "narrow fissures in the roof above your head"
+  },
+  {
+   "key": "mume:2907417",
+   "name": "Escape Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "going east under the river, was dug"
+  },
+  {
+   "key": "mume:14384935",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Tower Basement"
+  },
+  {
+   "key": "mume:16704986",
+   "name": "Tower Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "stairway leads through the ceiling high above you"
+  },
+  {
+   "key": "mume:14550950",
+   "name": "Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "carved through dense bedrock"
+  },
+  {
+   "key": "mume:7602400",
+   "name": "Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "one of the four towers built to guard"
+  },
+  {
+   "key": "mume:1380519",
+   "name": "Ruined Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "seems to have collapsed under its own weight"
+  },
+  {
+   "key": "mume:2602442",
+   "name": "Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Before you stands the last remaining guard tower"
+  },
+  {
+   "key": "mume:1141816",
+   "name": "Tower Stairwell",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "lead up towards the second level of the tower"
+  },
+  {
+   "key": "mume:9131180",
+   "name": "Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "southeastern corner of this stronghold"
+  },
+  {
+   "key": "mume:14167366",
+   "name": "Inside the Gate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "only this courtyard, the gate house"
+  },
+  {
+   "key": "mume:678378",
+   "name": "Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The courtyard surface is made out of square stones"
+  },
+  {
+   "key": "mume:357989",
+   "name": "The Tower's Second Floor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "a rectangular hole in the ceiling"
+  },
+  {
+   "key": "mume:8348300",
+   "name": "Centre of the Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "Centre of the Old Courtyard"
+  },
+  {
+   "key": "mume:13312565",
+   "name": "Ruined Gatehouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "built from large rectangular stone blocks"
+  },
+  {
+   "key": "mume:9276546",
+   "name": "Crumbling Stairs",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "towards the third level of the tower"
+  },
+  {
+   "key": "mume:12365648",
+   "name": "Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "have fallen inwards onto the courtyard"
+  },
+  {
+   "key": "mume:4418886",
+   "name": "Guard Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "where the gate guards spent time between watches"
+  },
+  {
+   "key": "mume:12857458",
+   "name": "Top of the Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 4,
+   "basis": "stated",
+   "quote": "The partial roof above is what"
+  },
+  {
+   "key": "mume:2962707",
+   "name": "Old Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the northeastern guard tower used to stand"
+  },
+  {
+   "key": "mume:11447388",
+   "name": "Western Battlements",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "a crenellated parapet lined the top of the wall"
+  },
+  {
+   "key": "mume:12459352",
+   "name": "Southern Battlements",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "This battlement, the western section"
+  },
+  {
+   "key": "mume:16116450",
+   "name": "Above the Gatehouse",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "high above a ford in the river Mitheithel"
+  },
+  {
+   "key": "mume:9569706",
+   "name": "Decaying Battlements",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "This corner of the battlement"
+  },
+  {
+   "key": "mume:13677323",
+   "name": "The Gatehouse's Roof",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 4,
+   "basis": "implied",
+   "quote": "this section of the roof"
+  },
+  {
+   "key": "mume:14396405",
+   "name": "The Gatehouse's Armoury",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "implied",
+   "quote": "stairs leads upwards towards the roof"
+  },
+  {
+   "key": "mume:1307013",
+   "name": "The Second Floor",
+   "setting": "indoors",
+   "made": "built",
+   "level": 3,
+   "basis": "stated",
+   "quote": "protected behind thick stone walls"
+  },
+  {
+   "key": "mume:9229105",
+   "name": "The Entrance Hall of the Temple",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The walls and the roof of the hall"
+  },
+  {
+   "key": "fp:22e655c77936",
+   "name": "",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:7918978",
+   "exit": "up",
+   "to": "mume:16208868",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a heavy trapdoor in the ceiling"
+  },
+  {
+   "from": "mume:8716606",
+   "exit": "up",
+   "to": "mume:7918978",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "stair descends the shaft into the darkness"
+  },
+  {
+   "from": "mume:10141",
+   "exit": "up",
+   "to": "mume:7764429",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Some light and a draught of air"
+  },
+  {
+   "from": "mume:4836906",
+   "exit": "up",
+   "to": "mume:10141",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The wide stairs of the spiral stairwell"
+  },
+  {
+   "from": "mume:14538808",
+   "exit": "up",
+   "to": "mume:4836906",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The stairwell ends here with a wide arch"
+  },
+  {
+   "from": "mume:9270049",
+   "exit": "up",
+   "to": "mume:5262651",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "reach the hole in the roof overhead"
+  },
+  {
+   "from": "mume:15165778",
+   "exit": "up",
+   "to": "mume:14675762",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The hole in the passage-floor"
+  },
+  {
+   "from": "mume:906363",
+   "exit": "up",
+   "to": "mume:2964174",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a massive hole penetrates its roof"
+  },
+  {
+   "from": "mume:13255421",
+   "exit": "up",
+   "to": "mume:11710299",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to the west it slopes up"
+  },
+  {
+   "from": "mume:16704986",
+   "exit": "up",
+   "to": "mume:7602400",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a stone stairway leads through the ceiling"
+  },
+  {
+   "from": "mume:14550950",
+   "exit": "up",
+   "to": "mume:1380519",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A massive stone stair leads up through"
+  },
+  {
+   "from": "mume:7602400",
+   "exit": "east",
+   "to": "mume:1141816",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "staircase begins to spiral towards the second"
+  },
+  {
+   "from": "mume:9276546",
+   "exit": "up",
+   "to": "mume:12857458",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The stairs spirals upwards towards the third"
+  },
+  {
+   "from": "mume:14396405",
+   "exit": "up",
+   "to": "mume:13677323",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A narrow hatch in the roof"
+  },
+  {
+   "from": "mume:14396405",
+   "exit": "down",
+   "to": "mume:13312565",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "destroying the stairs that once led"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "a heavy trapdoor in the ceiling",
+   "The stairwell ends here with a wide arch",
+   "reach the hole in the roof overhead",
+   "to the west it slopes up"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7918978",
+   "exit": "east",
+   "to": "Forest under the Ridge",
+   "what": "an iron door set in the rock wall of the hillside"
+  },
+  {
+   "room": "mume:2321585",
+   "exit": "west",
+   "to": "Forest by the Temple Wall",
+   "what": "an iron door in the temple's western wall, onto the steep wooded slope"
+  },
+  {
+   "room": "mume:9229105",
+   "exit": "south",
+   "to": "Among the Ruins",
+   "what": "the temple's entrance hall onto its ruined courtyard"
+  },
+  {
+   "room": "mume:14805821",
+   "exit": "up",
+   "to": "Rocky Plains",
+   "what": "a hidden lid in the roof, worked by a rusty crank, up onto the plains"
+  },
+  {
+   "room": "mume:13312565",
+   "exit": "west",
+   "to": "Before the Gate",
+   "what": "the fortress gate under a rusty portcullis, a hidden door onto the river island"
+  }
+ ],
+ "doubts": [
+  "The temple (Small Chamber to the Bell-tower) is drawn as a building on the hilltop one storey above the hillside door of the Narrow Winding Stair, while Forest under the Ridge says the ruins are on top of a steep hill to the west: check whether the stair's door lies higher up the slope than its name suggests or the temple floor more than a storey above it.",
+  "The crypt's depth under the stair door is not given beyond a shaft that disappears in the dark and 'so deep underground'; it is set one level below (rise deep) and the hidden stairwell from the landing two storeys, which a second look should confirm against the crypt shaft.",
+  "The Hidden Passage and On a Landing say nothing of a roof; they are drawn as rooms of the temple building from their neighbours, though the landing's stair runs on down into the rock.",
+  "The creature tunnels west of the crypt (Collapsed Junction to the Sloping Tunnel) are drawn on two storeys from the holes in their roofs and floors, but their many one-way and unmapped exits (Twisted Junction south to two rooms, In a Sloped Tunnel north and south, Cramped Intersection east) leave their plan uncertain, and natural against clawed (hewn) is a judgement room by room.",
+  "The Sloping Tunnel says it slopes up west into a wider passage, while A Granite Passage has a rough-sided hole at the base of its stairway: the way may come up through the floor (over) rather than along.",
+  "The escape tunnel from the Granite Chamber to the Tower Basement is drawn on one level although it runs under the river through a low point (Damp Tunnel), and the Rocky Plains above the Granite Chamber and the fortress courtyards are both taken as ground level (+2) above it.",
+  "Above the Gatehouse is terrain INDOORS but SUNDEATH and is drawn as open wall-walk; the Bell-tower and the Top of the Ruined Tower are LIT and NO_SUNDEATH and drawn under their roofs, though both look out far.",
+  "The Gatehouse's Armoury's one-way way down into the Ruined Gatehouse is read as a drop where the stairs were destroyed (fall); it may be a climb through the oil holes.",
+  "The unnamed room fp:22e655c77936 has only a TUNNEL terrain and two unmapped exits; its setting and level 0 are guesses from the map cell beside the Collapsed Passages."
+ ]
+}

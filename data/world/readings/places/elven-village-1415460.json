@@ -1,0 +1,290 @@
+{
+ "prompt": "pr-1",
+ "place": "elven-village-1415460",
+ "space": "space:elven-village-2",
+ "bundle_hash": "80948d62ab64",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small hidden Elven village in a grove north of the Road to the Grey Havens: a street running east-west past guards' rooms, a temple, a council room, a bar and inn, a shrine with a glowing phial, and a camp of tents to the west, with cleared fields leading east to a barn. Under the barn's storage chamber a hidden door in the hay opens down to a dusty, stone-pillared corridor and stone stairs that climb up through a hidden floor door into an abandoned stone hut beside the road.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:15430841",
+   "name": "Elven Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The main street runs east-west here"
+  },
+  {
+   "key": "mume:14832254",
+   "name": "Guards' Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Steel doors and hard-wood furniture"
+  },
+  {
+   "key": "mume:5176",
+   "name": "Elven Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you walk on the main street"
+  },
+  {
+   "key": "mume:3099066",
+   "name": "Elven Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is the western end of the village."
+  },
+  {
+   "key": "mume:9896072",
+   "name": "Guards' Mess",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is the village guards' mess hall."
+  },
+  {
+   "key": "mume:3369052",
+   "name": "Warrior Barracks",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a large room with beds and couches"
+  },
+  {
+   "key": "mume:14387887",
+   "name": "A Wooden House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Tapestries, ancient beyond reckoning, line the walls."
+  },
+  {
+   "key": "mume:7524041",
+   "name": "Elven Village",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small grassy park has been"
+  },
+  {
+   "key": "mume:9207999",
+   "name": "Temple to the Valar",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This grand temple is dedicated to"
+  },
+  {
+   "key": "mume:11475129",
+   "name": "Council Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This large hall has a huge"
+  },
+  {
+   "key": "mume:2117307",
+   "name": "The Laughing Elf",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "parts of which still form the walls"
+  },
+  {
+   "key": "mume:5869407",
+   "name": "Common Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This simple tent is built out of"
+  },
+  {
+   "key": "mume:7093754",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "directly under the chimney"
+  },
+  {
+   "key": "mume:10837836",
+   "name": "The Refuge",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Tapestries adorn all four walls"
+  },
+  {
+   "key": "mume:2900806",
+   "name": "Quiet Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "cut out of the dark forest"
+  },
+  {
+   "key": "mume:13562046",
+   "name": "Priest's Abode",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A small lamp in a niche"
+  },
+  {
+   "key": "mume:12093608",
+   "name": "A Small, Cosy Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The inn is lit by lanterns on the walls"
+  },
+  {
+   "key": "mume:3278963",
+   "name": "Sleeping Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "At the east and west side of the tent"
+  },
+  {
+   "key": "mume:4175127",
+   "name": "Sleeping Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This tent belongs to the more important elves"
+  },
+  {
+   "key": "mume:5691754",
+   "name": "Large Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This building serves as a refuge"
+  },
+  {
+   "key": "mume:14783884",
+   "name": "Storage Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof looks sturdy and leak-proof."
+  },
+  {
+   "key": "mume:10584603",
+   "name": "Empty Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Thick stone columns support the roof"
+  },
+  {
+   "key": "mume:16051141",
+   "name": "Stairs",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "These stairs are made out of stone"
+  },
+  {
+   "key": "mume:13809097",
+   "name": "Abandoned Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a damp room with a low ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10584603",
+   "exit": "up",
+   "to": "mume:14783884",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  },
+  {
+   "from": "mume:16051141",
+   "exit": "up",
+   "to": "mume:13809097",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "These stairs are made out of stone"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Thick stone columns support the roof",
+   "These stairs are made out of stone",
+   "exit:down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15430841",
+   "exit": "south",
+   "to": "Hidden Path",
+   "what": "the hidden path through the grove reaching the village street"
+  },
+  {
+   "room": "mume:5869407",
+   "exit": "west",
+   "to": "Fireplace",
+   "what": "the tent's opening onto the camp's fireplace"
+  },
+  {
+   "room": "mume:13809097",
+   "exit": "south",
+   "to": "Road to the Grey Havens",
+   "what": "the hut's doorway onto the road"
+  }
+ ],
+ "doubts": [
+  "The Storage Chamber's hidden 'hay' door down to the Empty Corridor is read as a trapdoor straight down (over, a storey) only from the up/down exit and the door's keyword; no text describes the descent, so a second look should confirm it and its depth.",
+  "The Empty Corridor and the Stairs form a secret cellar passage from the barn to the Abandoned Hut; the drawing should keep the corridor under the Storage Chamber and the stairs' top under the hut, though MMapper's sheet draws the corridor two cells south of the chamber and the hut far from both.",
+  "The Empty Corridor is terrain TUNNEL but its text gives a built undercroft with stone columns holding a roof; it is written under_rock and built, and how deep it lies below ground (one storey or more) is left open.",
+  "The corridor's west exit to the Stairs is written level with no rise; the stairs' text says nothing of where they start, so whether the corridor itself slopes is unchecked.",
+  "The village streets are written built (a main street between houses) and the Quiet Fields natural; the text never says whether the street is paved, so the street's ground may better be drawn as a forest track.",
+  "The Abandoned Hut has a low ceiling, bare stone walls, mud and fungus like a half-sunk cellar, yet it opens level onto the road; it is written indoors at the village's level, and a second look should check whether it is partly dug into the ground.",
+  "The found layer calls this place a house; it is a whole village with streets under the sky, a camp of tents, fields, a barn and a hidden underground passage, and should be drawn as a village miniature rather than one house."
+ ]
+}

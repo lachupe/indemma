@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "An irregular thick slab of dark reptile hide covered in overlapping dull scales, ragged uneven edges, dark olive grey and blackish brown with faint dull bronze tints, grimy, a crude leather grip lashed to the back, used as a shield, front view, upright, plain background",
+   "category": "shield",
+   "colours": [
+    "dark olive grey",
+    "blackish brown",
+    "dull bronze"
+   ],
+   "condition": "used",
+   "culture": "dragon",
+   "doubts": [
+    "It is unclear whether the hide is shaped or left as a raw piece.",
+    "The colour and scale size of the worm are not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "one stone and six pounds"
+    },
+    "description": "As you look at the hide, its terrible stench makes you dizzy. An almost\ntangible aura of evil emanates from it. However its weight and resistance\nmake a perfect shield out of it.",
+    "flags": [
+     "Magic",
+     "+Spell defense"
+    ],
+    "identify": "shield",
+    "key": "smelly piece of worm hide",
+    "keywords": [
+     "hide",
+     "shield"
+    ],
+    "names": [
+     "a smelly piece of worm hide"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 880
+   },
+   "kit": "shield",
+   "look": "An irregular, thick slab of scaly hide cut from a great worm, used roughly as a shield. The scales overlap in dull plates, and the edges are ragged and uneven. A crude leather grip is lashed to the back. The surface is dark and grimy, and there is no glow.",
+   "material": [
+    "hide",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c97bc8d138bd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "smelly piece of worm hide",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.7,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "Its name is 'piece of worm hide' and the text says its weight makes 'a perfect shield', so it is raw scaly hide rather than a made shield. The evil aura is left out of the model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:smelly-piece-of-worm-hide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "smelly piece of worm hide"
+ }
+}

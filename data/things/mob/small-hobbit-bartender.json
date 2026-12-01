@@ -1,0 +1,116 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A small hobbit bartender, full body, neutral A-pose, plain background. Round grinning face, tousled brown hair, cream linen shirt, chestnut brown waistcoat, stained cream apron, brown breeches, bare hairy feet, holding up a wooden tankard. Low-poly, muted earth tones.",
+   "build": "slight",
+   "carries": [
+    "wooden tankard"
+   ],
+   "clips": [
+    "talk",
+    "work"
+   ],
+   "colours": [
+    "cream apron",
+    "chestnut brown",
+    "undyed linen",
+    "oak wood"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.0,
+   "input": {
+    "key": "small hobbit bartender",
+    "names": [
+     "A small hobbit bartender"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A small hobbit bartender is here, bragging about the beer."
+    ],
+    "side": "free",
+    "zones": [
+     "the Shire"
+    ]
+   },
+   "look": "A small, cheerful hobbit with a boastful grin and tousled hair. He wears a linen shirt, a brown waistcoat and a stained cream apron, and goes barefoot. He holds up a wooden tankard of beer. Replace the Hunter's gear with bar dress at a slightly smaller hobbit scale.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-grey-havens.md",
+       "git_blob": "153f9735f22e00c6a7c003f58da2103dc0073357",
+       "sha": "450faf59b5df"
+      },
+      "painting": {
+       "file": "areas/road-to-grey-havens.jpg",
+       "words_sha": "27e9e2bdbc2e"
+      },
+      "zone": "the Road to Grey Havens"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/road-to-tharbad.md",
+       "git_blob": "fa28d0358f9d19928a0d03b64e0f13ad7946133f",
+       "sha": "4cd986b559f3"
+      },
+      "painting": {
+       "file": "areas/road-to-tharbad.jpg",
+       "words_sha": "245f6cb31a33"
+      },
+      "zone": "the Road to Tharbad"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/shire.md",
+       "git_blob": "21911092328b657668aed21d87458001f4e7960c",
+       "sha": "5c01181f431f"
+      },
+      "painting": {
+       "file": "areas/shire.jpg",
+       "words_sha": "e76dc3a0c732"
+      },
+      "zone": "the Shire"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "efc5da7c3f54",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0051",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bragging about the beer",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a small bartender bragging about the beer, so he gets an apron and a tankard. The hobbit body fits, but the Hunter's dress does not."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:small-hobbit-bartender",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "small hobbit bartender"
+ }
+}

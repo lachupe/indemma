@@ -1,0 +1,46 @@
+---
+id: "FEAT.40"
+kind: "feature"
+status: "parked"
+priority: "P2"
+area: "gameplay/tracking"
+legacy_id: "FEAT.40"
+owner: "unassigned"
+---
+
+# FEAT.40 — Tracks: read the tracks in a room, quick track and pursue
+## Goal and scope
+
+The user, 2026-10-15, reviewing their Powwow warrior setup (`/home/db/mume/powwow`, `m` and `pow/`) for Indemma. Their starter aliases are in the Core profile files in the user folder (aliases.txt, vars.txt, bindings.txt, gags.txt).
+
+Powwow's `trt` (track $target) is kept as an alias. Wanted: quick actions to track and pursue, and reading the
+tracks in a room ("You see some tracks of X leading north, ...") so they can be shown in the room/3D view. The
+parsing belongs in MMapper.
+
+## Acceptance
+
+- Tracks seen in a room are parsed (MMapper) and shown.
+- A quick action tracks the target and one pursues along the tracks.
+
+## Validation
+
+To be set by the implementer.
+
+## Decisions and evidence
+
+Not started. Needs design questions to the user before building.
+
+## Decision, 2026-10-15 (the user)
+
+Keep this as a TODO. For now the tracks lines go to the Log: check that MMapper's ranking keeps "You see some tracks
+of ..." in the Log and that no default Gag hides it. The `trt` alias (track $target) is in the user's profile.
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
+Proposed TODO / changelog text: <outcome, reason and remaining check>

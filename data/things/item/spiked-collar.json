@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy iron neck collar, three-quarter view, plain background. A thick hammered dark iron band forming a ring, short sharp conical spikes evenly spaced all the way around the outside, a simple hinge and pin closure, a thin brown leather lining on the inside. Dull grey-black metal with hammer marks.",
+   "category": "armour",
+   "colours": [
+    "dark iron grey",
+    "black",
+    "dull brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The game identifies it as soft leather armour while the text says iron, so it may be iron spikes set on a leather band."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "new",
+     "condition": "flawless",
+     "protection": "awful",
+     "weight_words": "three pounds"
+    },
+    "description": "A hefty iron collar, it has short, sharp spikes all the way around.",
+    "identify": "soft leather armour",
+    "key": "spiked collar",
+    "keywords": [
+     "collar",
+     "spiked"
+    ],
+    "names": [
+     "a spiked collar"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "weight": 113
+   },
+   "kit": "",
+   "look": "A thick ring of iron that closes around the neck, set all round with short, sharp conical spikes. It is crudely hammered and has a simple hinge and pin closure at the back. The band is heavy and plain, and the spikes are short rather than fantastical.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "68a9960fe83d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hefty iron collar, it has short, sharp spikes all the way around.",
+   "shown": "worn",
+   "size_m": [
+    0.16,
+    0.16,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text names a hefty iron collar with short spikes all around, and it is worn on the neck. No kit is close."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spiked-collar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spiked collar"
+ }
+}

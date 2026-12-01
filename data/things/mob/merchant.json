@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "Full body, neutral A-pose, plain background. A stocky adult trader with a short beard. He wears a long dark moss-green wool coat over an undyed linen shirt, a brown leather belt with a bronze-clasped coin purse, and boots. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "coin purse"
+   ],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "dark moss green",
+    "undyed linen",
+    "brown leather",
+    "dull bronze"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.78,
+   "input": {
+    "key": "merchant",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "zones": [
+     "Fornost",
+     "Tharbad"
+    ]
+   },
+   "look": "The man body, dressed as a prosperous trader. He wears a long dark green wool coat over a linen shirt, with a belt hung with a coin purse. His bearing is portly and watchful.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0ef2598e6850",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The game gives no text, so he gets the plain look of a town merchant on the existing man body with recoloured clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:merchant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "merchant"
+ }
+}

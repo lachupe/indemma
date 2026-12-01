@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "Side view, plain background. A small plump sparrow standing on the ground, short conical beak, round head, brown back and wings streaked with dark brown and buff, plain grey-brown breast, short tail, thin pinkish legs. Low-poly, muted natural colours, simple flat materials.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hop",
+    "peck"
+   ],
+   "colours": [
+    "warm brown",
+    "dark streak brown",
+    "buff",
+    "ash grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "sparrow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This bird is small and its plumage is of various shades of brown. Though the colours are dowdy, the markings and\npatterns on the feathers are still quite pretty.",
+     "kind": "bird",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A sparrow",
+     "a sparrow"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A sparrow is flapping around on the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Road to Tharbad",
+     "the Shire"
+    ]
+   },
+   "look": "A small, plump sparrow with a short conical beak, its plumage in many shades of brown with darker streaks and buff patterning on the back and wings. It has a grey-brown breast and thin pinkish-brown legs. It hops and flutters about on the ground.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e133c20be501",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This bird is small and its plumage is of various shades of brown.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The current Eagle model is far too big and the wrong kind of bird. The description gives a small, dowdy brown bird with pretty markings, which needs a new small bird model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sparrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sparrow"
+ }
+}

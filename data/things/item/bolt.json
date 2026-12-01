@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short thick crossbow bolt with a straight hardwood shaft in brown wood, a sharp pointed iron head in dull dark grey, a square-cut rear end with a small notch, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "brown wood",
+    "dull dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether it has fletching, so none is assumed."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "damage": 7,
+    "description": "The quarrel is made from hard wood and has a sharp head of iron. The rear end is square and has a slight notch which allows it to be used in a crossbow.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "bolt",
+    "keywords": [
+     "bolt",
+     "quarrel"
+    ],
+    "names": [
+     "a bolt"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 8
+   },
+   "kit": "missile",
+   "look": "A short, thick crossbow quarrel with a hardwood shaft and a sharp iron head. The rear end is cut square, with a slight notch for the crossbow string. It is plain and functional.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7771c3280521",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from hard wood and has a sharp head of iron",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "A plain wooden quarrel with an iron head is exactly what the stock missile kit shows."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bolt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bolt"
+ }
+}

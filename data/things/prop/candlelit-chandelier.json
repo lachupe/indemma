@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:candlelit-chandelier",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 4933728,
+   "file": "Meshy_AI_Candlelit_Rustic_Chan_1011061400_texture.glb",
+   "job": "storage/meshy/community-1011-chandelier",
+   "md5": "cfc9ed9d7bec529c02a3ad70f06838b3",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A rustic wheel chandelier of dark wood and iron with candles: meant as the `torch` kind's look where the words name a chandelier (rule torch-desc), hung on an arm. 29,920 triangles: waits for a Meshy remesh (5 credits, the user's yes). Replaced by its Meshy remesh (2026-10-16)."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 7154440,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Chandelier_Candlelit.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-chandelier",
+   "md5": "6f78c01ff55ded8d0b008f99030c49b7",
+   "task": "01a14531-8976-7756-9c3b-0c9eb50eac8a",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The remesh in place of the download: the `torch` kind's look where the words name a chandelier (rule chandelier-desc: not crystal, glass, gilded, fallen or gone), hung on an arm, top 3.3 up, 0.9 deep; 8,226 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,183 @@
+"""tools/word_cliffs.py: the rooms' strong word cliffs (FEAT.71 step 1) -- a cut face along a wandering line on a side the words wall.
+
+A synthetic room with a 10-unit cliff stated on its north side pins lay()'s rules: the land beyond stands the fact's height over the
+floor behind a cut on the foot line, the line wanders, the room's own ground keeps its floor, a walk past the side's end keeps the
+solved land and carries no cut, one through its middle skips the side, another room beyond that is not over the top cancels the side (one over it keeps it, the step its cut), and candidates() leaves out weak, walked, `rises` and
+massif sides.
+
+    python3 -m unittest tests/test_word_cliffs.py
+"""
+import os
+import sys
+import unittest
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import word_cliffs as wc  # noqa: E402
+
+BOX = {"west": 0, "north": 10}
+RECT = (4.5, 4.5, 1.0, 1.0)
+CLIFF = {"kind": "cliff", "height": 10.0, "way": "up", "angle": 84.0, "source": "hand/cliff", "quote": "a rather high cliff towers"}
+
+
+def side(fact=CLIFF, letter="n", rect=RECT):
+    st = wc.candidates({"100": {letter: dict(fact)}}, {"specs": [{"id": "100", "rect": rect}]}, BOX)[0]
+    st.seen[:] = True
+    st.planes["100"] = (15.0, 0.0, 0.0)
+    st.info["100"] = {"rect": rect, "cx": rect[0] + 0.5, "cy": rect[1] + 0.5, "exits": []}
+    j0, j1, i0, i1 = st.win
+    jj, ii = np.mgrid[j0:j1, i0:i1]
+    ex = BOX["west"] - 0.5 + (ii + 0.5) / 8.0
+    ny = BOX["north"] + 0.5 - (jj + 0.5) / 8.0
+    stand = (np.abs(ex - 5.0) < 0.3) & (np.abs(ny - 5.0) < 0.3)
+    st.owner[stand] = "100"
+    return st, ex, ny, np.full(ex.shape, 15.5, np.float32)
+
+
+class Lay(unittest.TestCase):
+    def test_wall_beyond_behind_a_cut(self):
+        st, ex, ny, h = side()
+        new, bits, row = wc.lay(st, h)
+        self.assertNotIn("skipped", row)
+        beyond = (ex > 4.8) & (ex < 5.2) & (ny > 5.75) & (ny < 6.1)
+        self.assertGreaterEqual(float(np.median(new[beyond])), 15.0 + 9.5)
+        self.assertGreater(row["cut_edges"], 0)
+        self.assertGreaterEqual(row["middle_share_cut"], 0.9)
+        # the room's own ground keeps its floor
+        self.assertTrue(np.allclose(new[st.owner == "100"], 15.5))
+
+    def test_line_wanders(self):
+        st, ex, ny, h = side()
+        _new, bits, _row = wc.lay(st, h)
+        rows_cut = {int(j) for j in np.nonzero(bits & 2)[0]}      # south-edge cuts: the line's rows along a north side
+        self.assertGreaterEqual(len(rows_cut), 2)
+
+    def test_walk_through_the_middle_skips(self):
+        st, ex, ny, h = side()
+        st.keep[np.abs(ex - 5.0) < 0.08] = True
+        new, _bits, row = wc.lay(st, h)
+        self.assertIsNone(new)
+        self.assertIn("a walk or water beyond", row["skipped"])
+
+    def test_walk_past_the_end_keeps_the_land_and_no_cut(self):
+        st, ex, ny, h = side()
+        walk = (np.abs(ex - 5.62) < 0.08)
+        st.keep[walk] = True
+        new, bits, _row = wc.lay(st, h)
+        self.assertTrue(np.allclose(new[walk], 15.5))
+        self.assertEqual(int(np.count_nonzero(bits[walk])), 0)
+
+    def test_room_beyond_not_over_the_top_cancels(self):
+        # a room beyond, not over the top, nearer than FIN_GAP to the foot line: the side is the layout's
+        st, ex, ny, h = side()
+        other = (np.abs(ex - 5.0) < 0.2) & (ny > 5.66) & (ny < 6.0)
+        st.owner[other] = "200"
+        h[other] = 16.0
+        new, bits, row = wc.lay(st, h)
+        self.assertIsNone(new)
+        self.assertIn("a room stands beyond", row["skipped"])
+        self.assertLess(row["fin_gap"], wc.FIN_GAP)
+
+    def test_room_beyond_with_room_for_a_fin(self):
+        # FEAT.91 package 9 (the 351 word cliffs once skipped): with FIN_GAP or more between the foot line and the room beyond, the
+        # wall stands as a fin held short of it, falling back toward it, the room's own ground untouched, the step at the foot a cut
+        st, ex, ny, h = side()
+        other = (np.abs(ex - 5.0) < 0.2) & (np.abs(ny - 6.3) < 0.15)
+        st.owner[other] = "200"
+        h[other] = 16.0
+        new, bits, row = wc.lay(st, h)
+        self.assertIsNotNone(new)
+        self.assertNotIn("skipped", row)
+        self.assertGreaterEqual(row["fin"]["gap"], wc.FIN_GAP)
+        near = (np.abs(ex - 5.0) < 0.2) & (ny > 5.55) & (ny < 5.65)          # just past the foot line
+        self.assertGreater(float(np.median(new[near])), 15.0 + 7.0)
+        self.assertTrue(np.allclose(new[other], 16.0))                        # the room beyond keeps its ground
+        self.assertGreater(row["cut_edges"], 0)
+
+    def test_fin_lift(self):
+        o = np.array([0.0, 4.0, 8.0, 12.0])
+        self.assertEqual(list(wc.fin_lift(o, 10.0, 16.0, None)), [10.0, 10.0, 10.0, 10.0])   # a wall held for its depth
+        fin = wc.fin_lift(o, 10.0, 16.0, 10.0)                                 # a fin: held 6 (gap 10 less FIN_KEEP), then falling
+        self.assertEqual(list(fin[:2]), [10.0, 10.0])
+        self.assertAlmostEqual(float(fin[2]), 10.0 - wc.ROCK_FALL * 2.0)
+        self.assertAlmostEqual(float(fin[3]), max(10.0 - wc.ROCK_FALL * 6.0, 0.0))
+
+    def test_wall_over_a_lower_room_turns_into_its_drop(self):
+        # MAPEDIT.107: an up wall whose room across stands well under the foot (15248 over 15167, 7 units) is the step down to it,
+        # a sheer face on the foot line, not skipped
+        st, ex, ny, h = side()
+        st.info["200"] = {"rect": (4.5, 5.5, 1.0, 1.0), "cx": 5.0, "cy": 6.0, "exits": []}
+        other = (np.abs(ex - 5.0) < 0.25) & (np.abs(ny - 6.0) < 0.25)
+        st.owner[other] = "200"
+        h[other] = 8.0
+        slope = (np.abs(ex - 5.0) < 0.6) & (ny > 5.5) & ~other
+        h[slope] = 12.0
+        new, bits, row = wc.lay(st, h)
+        self.assertNotIn("skipped", row)
+        self.assertEqual(row["turned"]["down_to"], ["200"])
+        self.assertAlmostEqual(row["turned"]["step"], 7.0, delta=0.6)
+        self.assertGreater(row["cut_edges"], 0)
+        self.assertTrue(np.allclose(new[other], 8.0))
+        self.assertTrue(np.allclose(new[st.owner == "100"], 15.5))
+        below = (ex > 4.8) & (ex < 5.2) & (ny > 5.6) & (ny < 5.7)
+        self.assertLessEqual(float(np.median(new[below])), 9.0)
+
+    def test_room_beyond_a_little_lower_still_cancels(self):
+        st, ex, ny, h = side()
+        other = (np.abs(ex - 5.0) < 0.2) & (np.abs(ny - 6.3) < 0.15)
+        st.owner[other] = "200"
+        h[other] = 14.0
+        new, _bits, row = wc.lay(st, h)
+        # a room beyond only a little under the foot is no drop (MAPEDIT.107 turns a wall only at TURN_LEAST); with room for it the
+        # wall stands as package 9's fin, else the side is skipped
+        self.assertNotIn("turned", row)
+        if new is None:
+            self.assertIn("a room stands beyond", row["skipped"])
+        else:
+            self.assertIn("fin", row)
+
+    def test_room_across_over_the_top_is_cut(self):
+        st, ex, ny, h = side()
+        st.info["200"] = {"rect": (4.5, 5.5, 1.0, 1.0), "cx": 5.0, "cy": 6.0, "exits": []}
+        other = (np.abs(ex - 5.0) < 0.25) & (np.abs(ny - 6.0) < 0.25)
+        st.owner[other] = "200"
+        h[other] = 27.0
+        new, bits, row = wc.lay(st, h)
+        self.assertNotIn("skipped", row)
+        self.assertEqual(row["across"], ["200"])
+        self.assertGreater(row["cut_edges"], 0)
+        self.assertTrue(np.allclose(new[other], 27.0))
+        self.assertTrue(row["_probe"] and row["_inner"])
+
+    def test_drop(self):
+        st, ex, ny, h = side(dict(CLIFF, way="down", height=8.0), letter="s")
+        new, bits, row = wc.lay(st, h)
+        below = (ex > 4.8) & (ex < 5.2) & (ny < 4.25) & (ny > 3.9)
+        self.assertLessEqual(float(np.median(new[below])), 15.0 - 7.5)
+        self.assertGreater(row["cut_edges"], 0)
+
+
+class Candidates(unittest.TestCase):
+    def test_only_strong_free_sides(self):
+        specs = {"specs": [{"id": r, "rect": RECT} for r in ("1", "2", "3", "4", "5")]}
+        facts = {"1": {"n": dict(CLIFF)}, "2": {"n": dict(CLIFF, height=4.0)}, "3": {"n": dict(CLIFF, walked=True)},
+                 "4": {"n": dict(CLIFF, source="rises")}, "5": {"n": dict(CLIFF)}}
+        got = [st.rid for st in wc.candidates(facts, specs, BOX, massif_rooms={"5"})]
+        self.assertEqual(got, ["1"])
+
+
+class CutRims(unittest.TestCase):
+    def test_strong_takes_a_cut_rim(self):
+        # FEAT.91 package 9: a rim beside a walk the feature catalogue marks cut_rim is cut, walked or not; a low or doubtful one is not
+        rim = {"kind": "cleft", "height": 9.6, "way": "up", "source": "catalogue reading", "walked": True, "order_only": True,
+               "trust": "sure", "cut_rim": True}
+        self.assertTrue(wc.strong(rim))
+        self.assertFalse(wc.strong(dict(rim, height=4.0)))
+        self.assertFalse(wc.strong(dict(rim, trust="candidate")))
+        self.assertFalse(wc.strong(dict(rim, cut_rim=False)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A huge old beech tree, full height, side view, plain background. Thick smooth grey trunk, wide spreading surface roots with moss, broad domed crown of green leaves on long level branches, a few copper-brown dead leaves at the foot. Low-poly, one material per part, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slash"
+   ],
+   "colours": [
+    "smooth ash grey",
+    "beech green",
+    "moss green",
+    "leaf-litter copper brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 14,
+   "input": {
+    "key": "line:an imposing beech tree sways gently in the wind",
+    "names": [],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "An imposing beech tree sways gently in the wind."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A great beech with a smooth, massive grey trunk, wide surface roots and a broad spreading crown of fresh green leaves. Retexture the treant model with smooth grey bark and give it a wider, domed crown. It sways slowly and heavily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "545f7c0f6a4a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An imposing beech tree sways gently in the wind.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line names a beech and calls it imposing, and MUME's Fangorn has beech forest rooms. The treant model fits with new bark and a new crown shape."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-an-imposing-beech-tree-sways-gently-in-the-wind",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:an imposing beech tree sways gently in the wind"
+ }
+}

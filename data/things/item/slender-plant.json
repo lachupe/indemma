@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender plant, side view, plain background. Opposite pairs of green leaves at the base, long thin stalks rising up, bulbous white bell-like flowers with a faint pale blue tint at the petal bases.",
+   "category": "other",
+   "colours": [
+    "muted green",
+    "white",
+    "pale blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This plant is under a yard tall, and reasonably slender. At its base grow opposing pairs of leaves, and up long stalks bulbous white flowers sprout. The bases of the petals are slightly bluish.",
+    "identify": "plant",
+    "key": "slender plant",
+    "keywords": [
+     "plant",
+     "slender"
+    ],
+    "names": [
+     "a slender plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A slender plant just under a yard tall, with opposing pairs of leaves at its base. Long bare stalks rise from them, bearing bulbous white flowers whose petals turn faintly bluish at the base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "55bc93f0d2b7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bulbous white flowers sprout",
+   "shown": "not shown",
+   "size_m": [
+    0.8,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The description gives the height, the basal leaf pairs and the bulbous white flowers with bluish bases. It is a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender plant"
+ }
+}

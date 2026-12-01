@@ -1,0 +1,57 @@
+{
+ "prompt": "pr-1",
+ "place": "well-kept-kitchen-8279190",
+ "space": "space:well-kept-kitchen",
+ "bundle_hash": "7c7859ccdad9",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small farmhouse of two rooms between a rye field and a paddock: a tidy tiled kitchen entered by a door from the rye field to the north, and a plain dining room with sleeping alcoves to the east of it, which opens by a wooden door south onto the paddock.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:13218522",
+   "name": "Well-kept Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the scoured tiles"
+  },
+  {
+   "key": "mume:15867432",
+   "name": "Dining Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This dining room is sparsely decorated"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:INDOORS",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13218522",
+   "exit": "north",
+   "to": "Field of Rye",
+   "what": "the house door in the kitchen's north wall, out to the rye field"
+  },
+  {
+   "room": "mume:15867432",
+   "exit": "south",
+   "to": "Lush Paddock",
+   "what": "a wooden door out to the corral-fenced paddock"
+  }
+ ],
+ "doubts": [
+  "The text gives the floor (scoured tiles) and bare walls with tapestries but not what the walls are made of; check whether the farmhouse should be drawn in timber or stone.",
+  "The Lush Paddock outside has no sun flag while the Field of Rye is SUNDEATH; a second look should confirm the paddock lies under the open sky, as its corral and grass suggest."
+ ]
+}

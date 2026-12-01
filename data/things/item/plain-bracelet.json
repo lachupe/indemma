@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple bracelet laid flat in a circle, top view, plain background. Several fine plain chains linking six small flat metal settings spaced evenly, alternating teardrop shape and diamond shape, three of each, no clasp, dull tarnished silver metal.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not stated, and it is unclear whether the settings hold stones."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This bracelet is made of several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped, diamond and tear following each other. No clasp adorns the bracelet, thus it needs to be pulled over the hand to be worn.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "plain bracelet",
+    "keywords": [
+     "bracelet",
+     "plain"
+    ],
+    "names": [
+     "a plain bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A clasp-less bracelet of several fine, simple chains joining six small settings around the wrist. The settings alternate between teardrop and diamond shapes, three of each. It slips over the hand and has no ornament beyond its shapes.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ce83306c08cb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "several simple chains linked together to six settings. Three of the settings are teardrops and three are diamond-shaped",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives several simple chains linked to six settings, alternating teardrop and diamond, with no clasp. The metal is not stated, so dull silver is a guess."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain bracelet"
+ }
+}

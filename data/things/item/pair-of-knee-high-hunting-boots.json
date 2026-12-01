@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of slender knee-high soft leather boots, almost completely black, the tall shafts covered in fine tooled leaf and vine patterns in dark charcoal, close-fitting with thin soles, upright, side view, plain background",
+   "category": "armour",
+   "colours": [
+    "near black",
+    "charcoal",
+    "dark grey-brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The kind of decoration is not named; the tooled leaf pattern is chosen to match elven style."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The suppleness and comfort of these almost completely black, elaborately\ndecorated boots is nothing short of surprising, especially when considering\ntheir toughness and durability. The elaborate craftsmanship and uncompromising\nattention to detail that went into their making reveal their noble elven\norigins.",
+    "flags": [
+     "Move cost -16%",
+     "Magic"
+    ],
+    "identify": "soft leather armour",
+    "key": "pair of knee-high hunting boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "hunting-boots",
+     "leather-boots"
+    ],
+    "names": [
+     "a pair of knee-high hunting boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "weight": 82
+   },
+   "kit": "",
+   "look": "A pair of slender, knee-high boots of supple soft leather, almost entirely black. The tall shafts carry fine, finely tooled leaf-and-vine decoration in slightly lighter dark tones. The soles are thin and close-fitting. They are old but kept in flawless shape.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8c4ec5acc6b1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "almost completely black, elaborately\ndecorated boots",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.28,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names supple, near-black, elaborately decorated boots of noble elven make, and identify calls them soft leather armour, so they are given slender elven lines. No kit covers footwear, and the client shows nothing for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-knee-high-hunting-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of knee-high hunting boots"
+ }
+}

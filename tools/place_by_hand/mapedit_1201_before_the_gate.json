@@ -1,0 +1,35 @@
+{
+ "name": "mapedit-1201-before-the-gate",
+ "who": "map-edit worker, 2026-12-01 (the user, 2026-11-25: MAPEDIT.1170 at Before the Gate 5567)",
+ "rooms": [],
+ "spaces": {
+  "space:the-last-bridge-fortress": {
+   "portals": {
+    "mume:4403180 east": {
+     "at": [
+      325.0,
+      -74.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    },
+    "mume:776438 east": {
+     "evidence": "MAPEDIT.16 (the user, 2026-10-15: \"In 5567 the castle should be bigger!\"): the fort's gate at Before the Gate (5567), its hidden door east into the Ruined Gatehouse (5579), the castle (EntranceModels.fort_door(): a gate, the castle model the place's own is) 16 across, a cell's width at the scale of the fort's four cells, a quarter of its depth in the room and the rest in the free cell east of it; it stood a spot's size (5.5) inside the room MAPEDIT.1170 (the user, 2026-11-25, at Before the Gate 5567: \"well, it turns out there is not much place for the castle to the east. It's icon has to be down scale and placed on the right side of this very room space. squeezed in with this room\"): the fort's gate model down to 8 across (half the room, from 16), all of its depth inside the room (sized_front 1.0, from 0.25), so it fills the east half of Before the Gate up to its east side and no longer reaches into the cell east; a body coming out of the fort stands before its door (MAPEDIT.1112, walker). Undo: sized 16.0, sized_front 0.25 and drop this sentence",
+     "icon": "gate",
+     "look": "model",
+     "model": "res://assets/props/meshy-mapedit-models/Numenorean_Fort_Ruined.glb",
+     "sized": 8.0,
+     "sized_front": 1.0
+    }
+   },
+   "evidence": "map-edit worker, 2026-12-01: MAPEDIT.1170 (the user, 2026-11-25, at Before the Gate 5567: \"It's icon has to be down scale and placed on the right side of this very room space. squeezed in with this room\"): the Portal at mume:776438 east (the fort's gate model) sized 8, all inside the room. Undo: drop this line"
+  }
+ },
+ "watch": [
+  5567,
+  5579,
+  5566
+ ]
+}

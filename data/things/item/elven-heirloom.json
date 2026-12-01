@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat token shaped like a slender green leaf with fine dull silver veins inlaid on its face, smooth worn surface, laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "leaf green",
+    "dull silver"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The green material is unknown; it could be enamel, stone or glass."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This heirloom is precious to the family that owns it, for it has been passed along from older members of the house to younger members for many generations. It resembles a green leaf with veins with silver. It seems to belong to a larger collection of items and as such does not seem to be valuable by itself.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "object",
+    "key": "elven heirloom",
+    "keywords": [
+     "heirloom",
+     "elven"
+    ],
+    "names": [
+     "an elven heirloom"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small flat token shaped like a green leaf, with fine silver veins inlaid across its face. It is smooth and slightly worn from generations of handling.",
+   "material": [
+    "enamel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1adafb47b1c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It resembles a green leaf with veins with silver",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.03,
+    0.004
+   ],
+   "v": "iw-1",
+   "why": "The text says it resembles a green leaf with silver veins and has been passed down for many generations. It is a keepsake carried in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-heirloom",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven heirloom"
+ }
+}

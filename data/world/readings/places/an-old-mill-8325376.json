@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "an-old-mill-8325376",
+ "space": "space:an-old-mill",
+ "bundle_hash": "a4fe7eff98cb",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An old water mill by the road: from a flat rock landing one passes a hidden door into the flour-dusted ground floor, with a great oak waterwheel on its north wall. Above it is a tiny, dark, dusty attic reached where a decayed stairway once led up; below it, through a hidden trapdoor, a small storage cellar with flour sacks and the remains of a pulley that once lifted sacks to the mill above.",
+ "kind": "mill",
+ "rooms": [
+  {
+   "key": "mume:11685213",
+   "name": "An Old Mill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "small gaps in the floorboards"
+  },
+  {
+   "key": "mume:13004752",
+   "name": "In a Dusty Attic",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "In a Dusty Attic"
+  },
+  {
+   "key": "mume:6730299",
+   "name": "A Dusty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "between the mill above, and"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11685213",
+   "exit": "up",
+   "to": "mume:13004752",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "led to the upper level of the mill"
+  },
+  {
+   "from": "mume:6730299",
+   "exit": "up",
+   "to": "mume:11685213",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "between the mill above, and"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "led to the upper level of the mill",
+   "between the mill above, and",
+   "In a Dusty Attic"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11685213",
+   "exit": "east",
+   "to": "On a Rock",
+   "what": "a hidden door in the mill's east side onto a flat rock landing"
+  }
+ ],
+ "doubts": [
+  "The cellar has no word for its walls (terrain TUNNEL, a storage room under the mill): it is written under_rock and built, but whether it is dug earth (hewn) or laid walls is open, and the drawing should keep it under the mill house.",
+  "The ground floor's stairway to the upper level has 'long since decayed beyond use', yet the up exit to the attic exists: check how the attic is reached (a ladder, a climb) and whether the drawn stair should look broken.",
+  "MMapper draws the attic one cell west and the cellar one cell south of the mill on its flat sheet; the text puts the attic above and the cellar below, so both are drawn stacked, which a second look at the drawing should confirm.",
+  "The only way in is a door flagged HIDDEN on the mill's east side, odd for a mill's main entrance; check whether it is really secret or the flag belongs to another door."
+ ]
+}

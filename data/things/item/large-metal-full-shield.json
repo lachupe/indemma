@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large rectangular steel shield, front view, plain background. A flat grey steel face carries an inset picture plate showing two warriors with swords fighting, in muted ochre and dark red tones. Broad dark iron bands run down both long edges, fixed with rows of round nail heads. Two brown leather arm straps show on the back. Clean, plain steel.",
+   "category": "shield",
+   "colours": [
+    "grey steel",
+    "dark iron",
+    "muted ochre",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how the picture is made (painted, enamelled or embossed); a fixed painted plate is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "good",
+     "weight_words": "one stone and seven pounds"
+    },
+    "description": "This large, rectangular shield is forged out of pure steel. A picture of two warriors engaged in battle has been affixed on the front plate. The sides are reinforced with large bands of iron that are attached by nails. Two leather strips are pinched onto the shield, preventing it from slipping off the arm.",
+    "identify": "shield",
+    "key": "large metal full shield",
+    "keywords": [
+     "shield",
+     "full",
+     "metal",
+     "large"
+    ],
+    "names": [
+     "a large metal full shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 924
+   },
+   "kit": "shield",
+   "look": "A large rectangular steel shield with a picture of two warriors fighting fixed to the front plate. Broad iron bands, nailed in place, reinforce both side edges. Two leather strips clamped to the back hold it on the arm.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5eec6720b8b4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large, rectangular shield is forged out of pure steel. A picture of two warriors",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    1.0,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives it a rectangular shape, a picture of two warriors and nailed iron side bands, which the stock round shield cannot show."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-metal-full-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large metal full shield"
+ }
+}

@@ -1,0 +1,85 @@
+{
+	"name": "mapedit-1109-tharbad-eregion",
+	"who": "the user, 2026-11-09 (storage-notes/coordinator/USER-LOOK-2026-11-09.md item 10; mapedit requests 526-530)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				250,
+				-171,
+				258,
+				-166
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:99326",
+			"frame": "",
+			"at": [
+				255.0,
+				-168.25,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): the Glanduin Delta 99326 in the south half of the second cell (255,-168), the Wet Path 11898 in its north half. Undo: drop this line (spec mapedit-1109-tharbad-eregion)"
+		},
+		{
+			"room": "map:11898",
+			"frame": "",
+			"at": [
+				255.0,
+				-167.75,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): the Wet Path 11898 in the north half of the second cell (255,-168), the Glanduin Delta 99326 in its south half. Undo: drop this line (spec mapedit-1109-tharbad-eregion)"
+		},
+		{
+			"room": "map:11897",
+			"frame": "",
+			"at": [
+				254.0,
+				-167.75,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): Before a Wooden Bridge 11897 in the north half of the first cell (254,-168), the Glanduin Delta 99327 in its south half. Undo: drop this line (spec mapedit-1109-tharbad-eregion)"
+		},
+		{
+			"room": "map:99327",
+			"frame": "",
+			"at": [
+				254.0,
+				-168.25,
+				0.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): the Glanduin Delta 99327 in the south half of the first cell (254,-168), Before a Wooden Bridge 11897 in its north half. Undo: drop this line (spec mapedit-1109-tharbad-eregion)"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		11897,
+		11898,
+		99326,
+		99327,
+		119686,
+		95761,
+		12343,
+		12344,
+		12345
+	]
+}

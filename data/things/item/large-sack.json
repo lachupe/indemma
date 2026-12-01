@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A large plain cloth sack, upright, side view, plain background. Coarse woven oatmeal-brown fabric, lumpy and full, the neck gathered and tied shut with a thin tan drawstring cord, rough stitched seams slightly frayed.",
+   "category": "container",
+   "colours": [
+    "oatmeal brown",
+    "greyish tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The cloth and the closure are not described; a hemp sack with a drawstring is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dubious-looking man (man)",
+     "elven shepherdess (elf)",
+     "young dwarf (dwarf)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "In your large sack (in inventory):\na map of Bree\na map of the Tower Hills\na fishing rod\na fortune-cookie\na fortune-cookie",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "large sack",
+    "keywords": [
+     "sack"
+    ],
+    "names": [
+     "a large sack"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A large plain sack of coarse woven cloth, closed at the neck with a drawstring cord. It is plump and lumpy from what is packed inside. The weave is rough and slightly frayed at the seams.",
+   "material": [
+    "hemp cloth",
+    "cord"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1f3211e29a26",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large sack",
+   "shown": "on back",
+   "size_m": [
+    0.6,
+    0.4,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The description only lists the sack's contents, so its look rests on the name and on the Closeable flag, which suggests a drawstring. It is carried by men, elves and dwarves alike, so it is common make, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-sack",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large sack"
+ }
+}

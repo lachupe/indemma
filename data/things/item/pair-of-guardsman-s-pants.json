@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain dark trousers laid flat, front view, plain background. Coarse rough-woven charcoal wool, straight sturdy legs, simple belted waist, slightly frayed hems, no decoration.",
+   "category": "clothing",
+   "colours": [
+    "charcoal",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; coarse wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven captain (dwarf)",
+     "dwarven cityguard (dwarf)",
+     "dwarven sergeant (dwarf)",
+     "elite bree guard (man)",
+     "guard (man)"
+    ],
+    "description": "These are plain dark pants, made of some rough-looking material.",
+    "key": "pair of guardsman's pants",
+    "keywords": [
+     "pants",
+     "uniform"
+    ],
+    "names": [
+     "a pair of guardsman's pants"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Plain uniform trousers of a coarse, dark cloth, cut straight and sturdy. They are belted at the waist and have no ornament. The rough weave is visible, with slight fraying at the hems.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5f6de23aec4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "plain dark pants, made of some rough-looking material",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text says plain dark pants of a rough material. They are a guard uniform worn by Bree men and dwarves alike."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-guardsman-s-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of guardsman's pants"
+ }
+}

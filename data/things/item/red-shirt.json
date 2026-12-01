@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose long-sleeved shirt laid flat, hip length, V-neck closed with a criss-cross brown leather lace, heavy thick stitching along the shoulder and side seams, plain coarse cloth in dull brick red, matte fabric, front view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "dull red",
+    "brick red",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; linen is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit (hobbit)",
+     "nob (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "red shirt",
+    "keywords": [
+     "shirt",
+     "red"
+    ],
+    "names": [
+     "a red shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A loose common shirt cut long enough to hang outside the trousers, with long sleeves. It has a V-neck closed by a criss-cross leather lace. Heavy visible stitching runs along the shoulders and side seams, and it is kept clean and in good repair.",
+   "material": [
+    "linen",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9d92d86eb5a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It has heavy stitches that will prevent it from getting torn easily and a laced V-neck",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives a common shirt worn outside the pants, with heavy stitches and a laced V-neck. Hobbits carry it, which suits homely work. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red shirt"
+ }
+}

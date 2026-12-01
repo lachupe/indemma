@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A pair of stiff hardened leather gloves, dark brown, short flared cuffs, neat stitched seams along the fingers, plain and sturdy, laid flat side by side, top view, plain background, dark brown and tan, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These gloves are crafted from the finest rigid leather, offering exceptional protection and a refined look. The high-quality materials and craftsmanship ensure both durability and a comfortable fit.",
+    "key": "fine pair of rigid leather gloves",
+    "keywords": [
+     "gloves",
+     "leather",
+     "rigid",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of rigid leather gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Stiff gloves of hardened leather with short flared cuffs and neat stitched seams along the fingers. The leather is dark brown with a slight polish. They are plain and well made.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a3571dc07d7b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "crafted from the finest rigid leather",
+   "shown": "worn",
+   "size_m": [
+    0.25,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives only finest rigid leather and a refined look, so this is a plain hardened leather glove. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-rigid-leather-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of rigid leather gloves"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A large fly with a stout hairy sooty black body, big dull red-brown compound eyes and smoky grey translucent wings. Side view, plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_bite"
+   ],
+   "colours": [
+    "sooty black",
+    "dark brown",
+    "smoky grey",
+    "dull red-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.1,
+   "input": {
+    "key": "large dark fly",
+    "names": [
+     "A large dark fly"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A large dark fly is buzzing around here."
+    ],
+    "side": "neutral"
+   },
+   "look": "A big blackish fly the size of a hand, with a stout hairy body, large dull red-brown compound eyes and smoky translucent wings. Use the wasp model with the yellow stripes removed, recoloured dark, and the body made stouter.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "251e5f04e218",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large dark fly is buzzing around here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line has a large dark fly buzzing around. The wasp body serves if it is recoloured dark and loses its stripes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-dark-fly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large dark fly"
+ }
+}

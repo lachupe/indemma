@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender elf craftsman in a muted blue shirt and blue trousers, sturdy brown leather boots, long hair tied back, focused face, holding a small iron file, neutral A-pose, low-poly, plain background",
+   "build": "lean",
+   "carries": [
+    "metal file"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "muted blue",
+    "dark blue-grey",
+    "rigid leather brown",
+    "dull iron"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven craftsman",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elf's eyes are intensely focused and his attention is entirely consumed while he pursues his work. His strong\nhands move with grace and precision. He has spent hundreds of years perfecting his skills.",
+     "gear": [
+      "a metal file (held)",
+      "a blue shirt (worn on body)",
+      "a blue pair of pants (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "An elven craftsman",
+     "an elven craftsman"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven craftsman is here, performing intricate work."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens"
+    ]
+   },
+   "look": "Use the elf body recoloured into a blue shirt and trousers with rigid leather boots. He is intent and focused, with strong, precise hands holding a metal file over fine work.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/gladden-fields.md",
+       "git_blob": "eab302a40955cb69aba998c843f713c3d4b9d147",
+       "sha": "3a3a06d41a09"
+      },
+      "painting": {
+       "file": "areas/gladden-fields.jpg",
+       "words_sha": "ebdeeeafc95a"
+      },
+      "zone": "the Gladden Fields"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2fcfa2c9bece",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0038",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His strong hands move with grace and precision.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The gear gives blue clothes and a file; the elf body fits, recoloured to match."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-craftsman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven craftsman"
+ }
+}

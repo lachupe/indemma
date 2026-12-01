@@ -1,0 +1,79 @@
+{
+ "prompt": "pr-1",
+ "place": "sleeping-quarters-6751533",
+ "space": "space:sleeping-quarters",
+ "bundle_hash": "5be9caa471bd",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned cottage at the edge of a forest glade in Mirkwood, entered by an outer door from the gloomy woods into a windowless dormitory of grey bunk beds, or by a sturdy door from the glade into a dusty kitchen with boarded windows. A hatch in the kitchen floor opens on small ladders down into a cellar dug into the dark soil, where a ghost lingers.",
+ "kind": "cottage",
+ "rooms": [
+  {
+   "key": "mume:16751247",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the room contains beds, beds and beds"
+  },
+  {
+   "key": "mume:7914179",
+   "name": "Old Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this room is clearly an old kitchen"
+  },
+  {
+   "key": "mume:6515548",
+   "name": "Dark, Musty Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a hole of few square yards dug into the ground"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6515548",
+   "exit": "up",
+   "to": "mume:7914179",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "small ladders that lead upwards to a hatch"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "small ladders that lead upwards to a hatch on the ceiling",
+   "dug into the ground"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16751247",
+   "exit": "west",
+   "to": "Gloomy Woods",
+   "what": "an outer door at the west end of the passage through the dormitory, onto the gloomy woods"
+  },
+  {
+   "room": "mume:7914179",
+   "exit": "east",
+   "to": "An Old Cottage on the Forest Glade",
+   "what": "the kitchen's sturdy door out onto the glade"
+  }
+ ],
+ "doubts": [
+  "The cellar is a hole dug into the ground under the kitchen, its walls and floor of dark soil: under_rock and hewn are written because the vocabulary has no cellar, while the found layer counts it roofed like the house; the drawing should keep it under the house, not under cave rock.",
+  "The cottage is entered from two sides, the woods to the west and the glade to the east, and both rooms are level 0; the found layer joins it to the world only by exits ten cells long, so the cottage may be drawn far from the glade room that names it.",
+  "The dormitory is said to have no windows while the kitchen's are boarded: the outside of the cottage should show windows on the kitchen only, if anything draws them."
+ ]
+}

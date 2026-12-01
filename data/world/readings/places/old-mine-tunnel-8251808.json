@@ -1,0 +1,85 @@
+{
+ "prompt": "pr-1",
+ "place": "old-mine-tunnel-8251808",
+ "space": "space:old-mine-tunnel",
+ "bundle_hash": "30158e10c050",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An abandoned iron mine in the Tower Hills, entered by a rough-cut tunnel in a rock face where a broken cart lies. The tunnel runs north to a junction; north again a steep ventilation shaft with hacked steps and a hand-rail climbs up to a dell above the mine, and east a side-tunnel opens into a vast circular cavern of banded minerals, from which a narrowing, exhausted ore vein winds south to a dead end.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:11236349",
+   "name": "Old Mine Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The rough-cut tunnel extends far into"
+  },
+  {
+   "key": "mume:10649631",
+   "name": "Junction in the Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Red staining around the ceiling"
+  },
+  {
+   "key": "mume:6742847",
+   "name": "A Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "has been cut into the rock"
+  },
+  {
+   "key": "mume:6058954",
+   "name": "Rich Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "opens out into a vast, circular cavern"
+  },
+  {
+   "key": "mume:6824043",
+   "name": "Depleted Ore Vein",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel narrows here, twisting and turning"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the main north-south passage",
+   "The steep shaft has had\ncrude steps"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11236349",
+   "exit": "south",
+   "to": "Before an Entrance to a Tunnel",
+   "what": "a wide, rough-cut tunnel mouth in a moss-covered rock face"
+  },
+  {
+   "room": "mume:6742847",
+   "exit": "up",
+   "to": "Above an Old Mine",
+   "what": "the top of a steep ventilation shaft with hacked steps, in a grassy dell"
+  }
+ ],
+ "doubts": [
+  "A Mineshaft is itself a steep shaft climbing to the dell above: the drawing should give it a long sloping or stepped shaft rising north or upward from the junction, and how deep the mine lies under the dell is not said.",
+  "The Rich Mine is called a vast circular cavern; whether it is a natural cave widened by miners or wholly dug out is not said, and it is written hewn.",
+  "The entrance faces a rock face to the south and the shaft comes out in a dell with a steep rock face to its south, so the mine runs north under the hills; a second look should check that the dell lies over the northern end of the mine."
+ ]
+}

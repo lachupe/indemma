@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "beast",
+   "basis": "implied",
+   "brief": "A huge octopus-like lake creature with a bulbous mottled slate grey and murky green body and eight long thick tentacles with pale suckers, rising half out of dark water. Side view, plain background, low-poly.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_grab",
+    "attack_slam"
+   ],
+   "colours": [
+    "slate grey",
+    "murky green",
+    "pale ochre",
+    "dark purple-brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The tentacles are separate mobs in game and may need their own small model."
+   ],
+   "fit": "keep",
+   "height_m": 1.2,
+   "input": {
+    "key": "kraken",
+    "names": [
+     "Kraken"
+    ],
+    "now": {
+     "archetype": "beast",
+     "how": "hand",
+     "model": "res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+     "notable": {
+      "archetype": "beast",
+      "height": 1.2,
+      "models": [
+       "res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+       "res://assets/creatures/meshy/Fornost_Cephalopod_Meshy.glb"
+      ],
+      "role": "notable",
+      "title": "Kraken"
+     },
+     "smob": true
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral",
+    "wiki": {
+     "loads": "Dunadan blade, 5 gold. mume , smob , gear , pve , hero , group mobs/kraken.txt",
+     "location": "Old Fornost, from great hall: s open door d s w open floorstone d s.",
+     "strategy": "Kraken is large evil octopus, it lives in the old lake under Old Fornost. All group members should have boats (even ones who swim well - because one or two failed swims while fleeing from Kraken means mobdeath). First wait for two tentacles and kill them - otherwise tentacles will drag all who flee from kraken back to his pool, which means mobdeath too. Then rest for full hps/mana, walk in and nuke it. Always sanc your buffer before fight, because kraken hits very hard (almost same as willow), and if tentacles repop during fight - buffer will be dead for sure, and some casters maybe too: they can't free their hands (read: can't cast) if trapped by tentacles. Kraken is in water, so fireballs "
+    }
+   },
+   "look": "A large, evil, octopus-like creature of the dark lake beneath Old Fornost, with a bulbous mottled grey-green body half out of the water and long sucker-lined tentacles that grab and drag its prey. The hand-made cephalopod model already shows it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0192409c731f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Kraken",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki calls it a large evil octopus in the lake under Old Fornost whose tentacles drag people. The hand-chosen Tripo cephalopod fits, and as a super mob it stays on Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:kraken",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "kraken"
+ }
+}

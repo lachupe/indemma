@@ -1,0 +1,97 @@
+---
+id: "MAPEDIT.356"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c1c8b023806f8a74e271ac87757d0b79"
+requested_at: "2026-11-07T00:33:06Z"
+stage: "shots"
+branch: "mapedit/me1115b@79d20237a"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+---
+
+# MAPEDIT.356 — this seems to be a massive nest, not a watchtower
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "121787",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "121787"
+  },
+  "created_at": "2026-11-07T00:33:06Z",
+  "description": "this seems to be a massive nest, not a watchtower",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c1c8b023806f8a74e271ac87757d0b79",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          207,
+          -100
+        ],
+        "frame": "space:within-a-massive-hornet-nest",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:within-a-massive-hornet-nest",
+        "position": [
+          207,
+          -100,
+          0
+        ]
+      },
+      "key": "fp:25b32922b0c6",
+      "map_id": "121787",
+      "mmapper_cell": [
+        207,
+        -100,
+        0
+      ],
+      "name": "Within a Massive Hornet Nest"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "91f1a1f4",
+    "world_key": "",
+    "received_at": "2026-11-07T00:33:12.239Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Hornet nest drawn as an instance with a hut icon instead of a watchtower stair; a hornet nest model is wanted (model request). Spec tools/place_by_hand/mapedit_1107_greenway.json (batch mapedit-1107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
+
+Triage 2026-11-07: batch mapedit-1107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
+
+## Acceptance 2026-11-15: broken
+
+The user's words (tools/accept.py, acc0208b.json):
+
+> Still a watchtower
+
+## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
+
+The way up the tree is a vertical way: it draws a stair head (here a stone stub with a timber lid, seen at Massive Hornet Nest 120492) and erases the space model (local_space_root.gd configure(): shown.erase("model")), so the `model` of the 11-07 fix never showed; the user saw the watchtower stub. The entry now carries the hand field `stairwell_model` (Hornet_Nest_Massive.glb), as the catacomb entrance does over a way down: the massive nest stands in the tree at the way up. Spec mapedit_1107_greenway.json + layout_hand.json (applied with --force: the entry differed from the spec). Undo: drop stairwell_model from the entry. The inside (121787) is not changed.

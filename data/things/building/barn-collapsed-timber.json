@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A ruined timber hay barn of Men, 5 m by 4 m on the ground, one object, the bottom cut flat. Upright grey weathered plank walls and heavy timber posts on a low fieldstone footing, the roof of rough shingle and thatch fallen in on the left half: the left roof slope collapsed into the barn with broken rafters sticking up and out at angles, the right half of the roof still on, sagging, its ridge beam bent; a wide plain double barn door hanging open on one hinge in the front gable; rotting hay showing through the gaps in the left wall, a few planks missing, moss on the shingles, weeds at the foot. Old, abandoned, grey-brown, no animals, no people, no cart. Complete on all four sides, a plain fieldstone footing round the base. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "building",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "ruined or razed farm byres and hay barns (FEAT.318: 18760 Overgrown Farmyard's decaying hay barn, 5370 Abandoned Farm's barn, 18345 Ruins of a Stable)",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 12000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Row text of topic/desolation-2: 5 x 4 m, a timber byre with the roof fallen in on one side. Mannish farm work (Eriador, Dunland's farmers use the same sheds). Checked 2026-11-19: next-dunland-cattle-byre is whole; nothing collapsed in keep/meshy."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:barn-collapsed-timber",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-008-barn-collapsed-timber",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f34c-bddf-73d2-8363-2758f359f961",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 4037980,
+   "file": "clean.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Barn_Collapsed_Timber.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-008-barn-collapsed-timber",
+   "md5": "0eb0864a0ac9b62921358595998fca4c",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good: timber barn, one roof half fallen, thatch; 11,867 triangles (cap 12,000); 5 x 4 m; base plate removed (drop_plate.py, the user 2026-11-19)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/008-barn-collapsed-timber",
+   "sha256": "1cc0369f3cec2490a27887d3ac16dcea6f9ca9c591e677ad63484fd063ffe708",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

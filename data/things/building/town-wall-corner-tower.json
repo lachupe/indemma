@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A round stone corner tower of an old Mannish town wall, 6 m across and 9 m tall, with two stubs of the town wall (2 m thick, 6 m tall, 2 m long) joining it at a right angle, the stub ends and bottom cut flat. Rough-dressed grey limestone, a slight batter at the foot, a flat top with a parapet of plain square merlons and a small low conical slate roof over a stair hut on one side, three narrow arrow slits. Weathered stone, dark stains, a few tufts of ivy; no banner, no flag. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Mannish (Eriador)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "FEAT.178 row \"town wall kit (stone)\" (corner, tower); FEAT.200 slice 1 (walls and corner towers of the city icon)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (building 3000, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The kit has no wall-corner tower; a round tower with two wall stubs so the wall can turn."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:town-wall-corner-tower",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-town-wall-corner-tower",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f2-5709-7512-b9bd-73b116764fb8",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2855312,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Town_Wall_Corner_Tower.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-town-wall-corner-tower",
+   "md5": "de73d1b40128dc636769f6a64579abc3",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5624 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/town-wall-corner-tower",
+   "sha256": "3b01e3132858d93da7dbe8e892ff299b8aa139f1a0d3fc5bf995b8e07ac74950",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

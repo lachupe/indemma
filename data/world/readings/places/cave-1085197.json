@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "cave-1085197",
+ "space": "space:cave-2",
+ "bundle_hash": "e87dd87b0d23",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Under the ruins on a hilltop, where bones and human skulls lie in the ground, a hole among the fallen stones drops to the bottom of a narrow, humid tunnel. West of it lies a silent, dusty cave where shadows leave the walls and reach for the walker's neck.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8199171",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "reached the\nbottom of a narrow tunnel"
+  },
+  {
+   "key": "mume:16427114",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A sudden silence fills the cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "From west a calm sound enters",
+   "map:pandora"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8199171",
+   "exit": "up",
+   "to": "Ruins",
+   "what": "a hole among the fallen stones of the hilltop ruins"
+  }
+ ],
+ "doubts": [
+  "Nothing says whether the narrow tunnel and the cave are natural or dug by whoever built the ruins above; I wrote natural, and a second look should check whether they belong to the ruins as a crypt (hewn).",
+  "The way up to the Ruins is a door-flagged hole at the bottom of a narrow tunnel; its depth is not given, so how far below the hilltop the two caves lie is left open."
+ ]
+}

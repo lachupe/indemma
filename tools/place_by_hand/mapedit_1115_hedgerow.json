@@ -1,0 +1,11 @@
+{
+ "name": "mapedit-1115-hedgerow",
+ "who": "the user, 2026-11-14/15 (mapedit requests 813 at Among the Hedgerow; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:among-the-hedgerow": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.813 (the user, 2026-11-14, at Among the Hedgerow 11010: \"this does NOT have to be an instance and fits well into the world\"): the rules' instance of the six hedgerow rooms (11010, 11011, the rooms beyond) is turned down; they stand in the world at their MMapper cells, beside A Farm Yard 11008. Undo: drop this line"
+  }
+ }
+}

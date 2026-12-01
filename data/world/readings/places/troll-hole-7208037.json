@@ -1,0 +1,104 @@
+{
+ "prompt": "pr-1",
+ "place": "troll-hole-7208037",
+ "space": "space:troll-hole",
+ "bundle_hash": "53e49abbcb61",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "Dug-out troll holes under a dark forest, where smoke comes out of holes in the ground. Two holes lead down, one into the entrance with a path north through trash, the other into a stinking hole lit from the opening above; tunnels join them at an intersection, and west of it lie the main cave with its cooking pot, a grill room and a hidden treasure room.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4685890",
+   "name": "Troll Hole",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The hole was dug out"
+  },
+  {
+   "key": "mume:614533",
+   "name": "Tunnel Intersection",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "main part of this underground area"
+  },
+  {
+   "key": "mume:6500740",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Water is dropping from the ceiling"
+  },
+  {
+   "key": "mume:1134821",
+   "name": "Main Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Tunnel Intersection"
+  },
+  {
+   "key": "mume:15111286",
+   "name": "Troll Hole",
+   "setting": "pit",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "that comes from the opening above"
+  },
+  {
+   "key": "mume:14326347",
+   "name": "Grill Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Main Cave"
+  },
+  {
+   "key": "mume:350159",
+   "name": "Treasure Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The hole was dug out",
+   "main part of this underground area"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4685890",
+   "exit": "up",
+   "to": "Dark Forest",
+   "what": "a door in the forest floor over the dug-out hole"
+  },
+  {
+   "room": "mume:15111286",
+   "exit": "up",
+   "to": "Dark Forest",
+   "what": "an open hole in the ground of the dark forest"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS for all seven rooms and only the Treasure Cave has a sun flag. The text is a dug underground lair ('The hole was dug out', 'this underground area', 'the tunnel walls'): six rooms are read under rock and hewn, none as a building.",
+  "The eastern Troll Hole is 'barely lit with light that comes from the opening above' and its way up has no door: read as a `pit`, open above. The forest over it 'blocks the sunlight totally', so an open sky there means little light; a second look should say whether it is drawn open or as rock with a hole.",
+  "The Main Cave, the Grill Cave and the Treasure Cave are 'rooms' in their own words; only their names and their neighbours say cave.",
+  "The whole place lies one storey under the forest floor (both ways in go down); nothing inside climbs."
+ ]
+}

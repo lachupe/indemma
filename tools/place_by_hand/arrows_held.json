@@ -1,0 +1,13 @@
+{
+ "A005": "the slot miniature takes in the rooms of two found houses (house:mume:11588525, house:mume:6794714); nested in it, Farm House and Basketmaker's House no longer meet their yard (tools/place_by_hand.py check, 2026-10-10)",
+ "A016": "the slot miniature takes in the cottage's found house (house:mume:10706692); nested in it, the cottage no longer meets By the Neglected Cottage (tools/place_by_hand.py check, 2026-10-10)",
+ "A019": "the slot miniature leaves the farmhouse's found house (house:mume:5844336) behind in the world: Large Farm south to Large Farmhouse becomes a cut (tools/place_by_hand.py check, 2026-10-10)",
+ "A021": "the instance takes 11 rooms of the Goats Trail out of the world beside Moria's anchor (362,-160): found's fit for Moria (patch:mume:1399634) grows from scale 0.037 to 0.222 (tools/found_refresh.sh --dry-run flags it, 2026-10-10); wants a look before it ships",
+ "A028": "moving Atop a Stone Pile (110597) a storey up puts Promontory above the Ruins (110552) up to it into vertical_ways_smoke's queue (storeys rule, rises 0.39) (2026-10-11)",
+ "A040": "the well's rooms (7314-7316) a storey down put Inside the Dark Well (7316) up to At the Withered Well (7318) into vertical_ways_smoke's queue (storeys rule, rises 1.24) (2026-10-11)",
+ "A042": "two of its rooms (9577, 9579) are in a found house (house:mume:10455488): their position lines made in the world are stale (tools/place_by_hand.py check, 2026-10-10)",
+ "A046": "the squash moves Farm Courtyard (110450) and 110444 inside the window round the White Tower (1191), which local_spaces_smoke checks stands at its MMapper cells (\"every room is built where the layout puts it\"); wants the test to allow hand positions first (2026-10-11)",
+ "A065": "8348 already has a hand position line in spaces.json (at [464,-57,-1], was [465,-57,0], no evidence); the squash would replace it and its undo would not bring it back",
+ "A070": "the slot miniature takes Among Twisted, Fell Willows (112497) away from Thorns and Brambles (112505): their SPECIAL way south no longer meets (tools/place_by_hand.py check, 2026-10-10)",
+ "A072": "the slot miniature leaves A Dry Cave (119158, cave:mume:5588125) behind: A Ravine east to it becomes a cut (tools/place_by_hand.py check, 2026-10-10)"
+}

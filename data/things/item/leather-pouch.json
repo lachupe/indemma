@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small rounded leather pouch, side view, plain background. Tan-brown leather bag gathered closed at the top, with a long thin dark brown leather strap attached for wearing on the back.",
+   "category": "container",
+   "colours": [
+    "tan brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "You see a small leather bag, ideally suited to keep slingstones. A long strip of leather has been added, so that you can wear it on your back. To get more ammunition, just wear the pouch and reveal stone.",
+    "flags": [
+     "Slingstones quiver"
+    ],
+    "identify": "quiver",
+    "key": "leather pouch",
+    "keywords": [
+     "pouch",
+     "leather",
+     "bag"
+    ],
+    "names": [
+     "a leather pouch"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 47
+   },
+   "kit": "",
+   "look": "A small, rounded leather bag for sling stones, closed at the top. A long strip of leather is sewn on as a strap so it can be worn on the back. It is plain and practical.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "54cf47cb1080",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long strip of leather has been added, so that you can wear it on your back",
+   "shown": "on back",
+   "size_m": [
+    0.2,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text states a small leather bag for slingstones with a long strip added so it can be worn on the back. It acts as a quiver, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leather-pouch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leather pouch"
+ }
+}

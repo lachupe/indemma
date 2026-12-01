@@ -1,0 +1,54 @@
+{
+ "prompt": "pr-1",
+ "place": "an-old-grave-chamber-16385428",
+ "space": "space:an-old-grave-chamber",
+ "bundle_hash": "4261b134e78f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A warrior's grave dug into the rocky ground beneath an ancient burial mound crowned with black standing stones: one climbs down from the barren mound into a small square chamber with a raised dais, carved and painted walls, a funeral chest and stone guardians. Behind a secret door among the pillars to the north lies a small side alcove with a defiled altar.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "mume:3028178",
+   "name": "An Old Grave Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dug out in the rocky ground"
+  },
+  {
+   "key": "mume:11463543",
+   "name": "A Small Side Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "just north of the main grave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "In this small alcove, just north of the main grave",
+   "flag:NO_SUNDEATH"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3028178",
+   "exit": "up",
+   "to": "An Ancient Burial Mound",
+   "what": "a way up into the mound among the black standing stones"
+  }
+ ],
+ "doubts": [
+  "The grave chamber is dug into rock but walled with stone-block pillars and a ceiling clad in slabs, so it is between hewn and built; I wrote hewn, a second look may prefer built for its lining.",
+  "The side chamber's text says nothing of its walls; its made is taken from the main grave it adjoins, and the drawing should check it.",
+  "The terrain is INDOORS for both rooms, but the text puts them under the mound in rock: draw them under the earth, under the burial mound, not as a building on the surface.",
+  "How deep the chamber lies under the mound (the way up) is not given; a second look should check whether it is a climb or a short step down.",
+  "The door north to the side chamber is a HIDDEN door called pillars; the drawing should not show it as an open doorway."
+ ]
+}

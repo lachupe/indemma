@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A tall lean young man, grey eyes, dark hair, hooded grey-green cloak, dark green tunic, brown leather jerkin, long worn boots, sword at the belt, small pack on the back. Low-poly, muted earth tones, simple flat materials.",
+   "build": "lean",
+   "carries": [
+    "sword at belt",
+    "travelling pack"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "weathered grey",
+    "dark green",
+    "dark leather brown",
+    "dull steel"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.85,
+   "input": {
+    "key": "young man in ranger's attire",
+    "names": [
+     "A young man in ranger's attire"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Ranger_Meshy.glb"
+    },
+    "race": "man",
+    "room": [
+     "A young man in ranger's attire is here, travelling the roads."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley",
+     "the Road to Grey Havens",
+     "the Shire"
+    ]
+   },
+   "look": "A tall young man, lean and weathered, with grey eyes and dark hair. He wears a hooded grey-green cloak over a dark green tunic, a leather jerkin and long boots. A sword hangs at his belt and a pack is on his back for the road.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "dd7d6828bc6a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A young man in ranger's attire is here, travelling the roads.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "His model was chosen by hand, and the ranger look fits a young traveller in ranger's attire on the western roads."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-man-in-ranger-s-attire",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young man in ranger's attire"
+ }
+}

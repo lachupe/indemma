@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse laid flat, front view, plain background. Muted scarlet red cloth, simple round neck opening, a narrow band of simple cream stitched decoration along each sleeve, soft slightly faded fabric.",
+   "category": "clothing",
+   "colours": [
+    "scarlet",
+    "dull red",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "scarlet blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain linen blouse with long sleeves and a simple neck opening. There is a little simple embroidery along the sleeves. The cloth is soft from age but whole.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e9db6a7d00dd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives ordinary linen with simple sleeve decorations; the colour comes from the name. It is well-seasoned but flawless."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet blouse"
+ }
+}

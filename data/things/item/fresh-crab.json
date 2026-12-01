@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A single large crab, broad rounded rough shell in dark red-brown and muddy olive, two heavy pincer claws, eight jointed legs, paler cream underside at the edges, uncooked, top view, plain background",
+   "category": "other",
+   "colours": [
+    "dark red-brown",
+    "muddy olive",
+    "dull cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a very large crab. It will provide a fairly large meal. If I were you, I'd start cooking it right away.",
+    "identify": "food",
+    "key": "fresh crab",
+    "keywords": [
+     "crab"
+    ],
+    "names": [
+     "a fresh crab"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A very large crab with a broad, rounded shell, two heavy pincer claws and eight jointed legs tucked beside its body. The shell is rough and uncooked, dark on top and paler underneath.",
+   "material": [
+    "shell"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f1dd87b5262a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a very large crab",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.25,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text says only 'a very large crab' to be cooked. It is food kept in a pack, and its colours are taken from a raw sea crab."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fresh-crab",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fresh crab"
+ }
+}

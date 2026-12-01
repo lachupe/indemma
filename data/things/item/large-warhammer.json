@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large warhammer, side view, laid flat on a plain background. A massive rectangular block of dark iron forms the head, with flat striking faces. A thick dark wooden handle is wrapped in iron bands along its length. Plain, heavy and functional.",
+   "category": "weapon",
+   "colours": [
+    "dark iron",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "gildor the blacksmith (?)"
+    ],
+    "consider": {
+     "attacking": "poor",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 8.7,
+    "description": "Quite a bit larger than your average weapon of this type, this warhammer has a great iron-bound handle and a massive iron head.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "large warhammer",
+    "keywords": [
+     "warhammer",
+     "hammer",
+     "large",
+     "cweapon"
+    ],
+    "names": [
+     "a large warhammer"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 220
+   },
+   "kit": "hammer",
+   "look": "A one-handed warhammer, larger than usual, with a massive block-shaped iron head. A thick wooden handle is bound in iron bands along its length. Plain smith's work.",
+   "material": [
+    "iron",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e9839eaa6ead",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a great iron-bound handle and a massive iron head",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.25,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "This is a plain warhammer with an iron-bound handle and a big iron head, which the stock hammer kit, scaled up a little, shows well enough. It is carried by a blacksmith."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-warhammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large warhammer"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "a rough stained brown bag with a drawstring mouth, a stone pestle and a small crude iron knife poking from the opening, dirty and worn, plain background, side view",
+   "category": "container",
+   "colours": [
+    "dirty brown",
+    "stone grey",
+    "dull iron"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The bag's own material is not given; leather is a guess.",
+    "It may stay in the pack rather than hang at the belt."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "The bag is full of crude stone and metal tools to cut and grind herbs and other ingredients, mix them and distil their juices. The smell of the rotting leftovers from the previous brew still hangs in the air around the bag.",
+    "flags": [
+     "For mixing herblores"
+    ],
+    "identify": "container",
+    "key": "crude-looking bag",
+    "keywords": [
+     "bag",
+     "crude",
+     "herbal",
+     "kit"
+    ],
+    "names": [
+     "a crude-looking bag"
+    ],
+    "now": {},
+    "weight": 195
+   },
+   "kit": "",
+   "look": "A rough, stained bag with a drawstring mouth. Crude stone grinding tools and small metal blades poke from its opening. It is dirty and smells of old brews.",
+   "material": [
+    "leather",
+    "stone",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "de9384cfc363",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "full of crude stone and metal tools to cut and grind herbs",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.25,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text says it is full of crude stone and metal tools for grinding and mixing herbs, so it is an herb kit carried by the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crude-looking-bag",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crude-looking bag"
+ }
+}

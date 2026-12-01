@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large thorny bramble shrub standing alone, side view, plain background. Reddish-brown prickly canes, some upright, some arching and trailing down to the ground, with serrated dark green leaves growing in groups of three along each cane.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "reddish brown",
+    "grey-green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The prickly thorns of this shrub show some similarity to a rose bush. Serrated leaves grow in groups of three off the branches. The branches grow upright, trailing below, and at any direction between.",
+    "identify": "container",
+    "key": "large thorny branched shrub",
+    "keywords": [
+     "shrub",
+     "bush",
+     "thorny"
+    ],
+    "names": [
+     "a large thorny branched shrub"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 206
+   },
+   "kit": "",
+   "look": "A large bramble-like shrub with thorny canes that grow upright, arch over or trail on the ground, and go every way between. The serrated leaves grow in groups of three along the canes. It has no flowers or fruit.",
+   "material": [
+    "wood",
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2ec76fe74533",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Serrated leaves grow in groups of three off the branches",
+   "shown": "not shown",
+   "size_m": [
+    1.5,
+    1.2,
+    1.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives rose-like thorns, serrated leaves in threes and branches growing upright and trailing, which reads as a bramble. It is a room container, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-thorny-branched-shrub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large thorny branched shrub"
+ }
+}

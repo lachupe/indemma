@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin herb plant lying flat, side view, plain background. A square purplish stem with fine hairs and a few side branches, each ending in a clump of small oval green leaves and tiny lavender flowers. Muted natural colours. Low-poly.",
+   "category": "other",
+   "colours": [
+    "purple-brown",
+    "muted green",
+    "lavender"
+   ],
+   "condition": "new",
+   "culture": "natural",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Its stem is square and purplish, with fine hair. Sporadically another stem sprouts from the main one, or a clump of small, oval leaves and small lavender flowers grows from the end of a stem.",
+    "identify": "plant",
+    "key": "thin, hairy plant",
+    "keywords": [
+     "plant",
+     "thin",
+     "hairy"
+    ],
+    "names": [
+     "a thin, hairy plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A thin herb with a square, purplish, finely haired stem. A few side stems branch off it. Clumps of small oval leaves and small lavender flowers grow at the stem tips.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9ca0412623c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its stem is square and purplish, with fine hair",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a square purplish hairy stem with oval leaves and lavender flowers. It is a pack herb."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:thin-hairy-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "thin, hairy plant"
+ }
+}

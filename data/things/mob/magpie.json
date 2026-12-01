@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crow",
+   "basis": "implied",
+   "brief": "A magpie perched, side view, full body, plain background. Black head, breast and back, white belly and wing patches, long dark tail with a faint green sheen, stout black beak. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "sit",
+    "peck"
+   ],
+   "colours": [
+    "black",
+    "off-white",
+    "dull bottle-green sheen",
+    "dark grey beak"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "magpie",
+    "names": [
+     "A magpie"
+    ],
+    "now": {
+     "archetype": "crow",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A magpie is flying around looking for some food.",
+     "A magpie is sitting here protecting her nest."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lorien Surroundings",
+     "the Northern Anduin Vale",
+     "the Road to Fornost",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A magpie with a black head and back, white flanks and belly, and a long dark tail with a dull green sheen. It is shown flying about or sitting on a nest.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien-surroundings.md",
+       "git_blob": "9430a203eaf6e4ca12685de467f802a8b69afc16",
+       "sha": "e27743fcf3c5"
+      },
+      "painting": {
+       "file": "areas/lorien-surroundings.jpg",
+       "words_sha": "10d76ea4521c"
+      },
+      "zone": "the Lorien Surroundings"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "40ec4ac0d1c6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0043",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A magpie is sitting here protecting her nest.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The eagle mesh lacks a magpie's long tail and pied plumage, so a new small bird is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:magpie",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "magpie"
+ }
+}

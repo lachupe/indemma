@@ -1,0 +1,81 @@
+{
+ "prompt": "pr-1",
+ "place": "trolls-sleeping-cave-2524805",
+ "space": "space:trolls-sleeping-cave",
+ "bundle_hash": "b5e214ae1b69",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A dark, stinking troll cave behind a hidden rock door at the end of a trail in the hills. Great wooden doors lead from the entrance cave north and east into two sleeping caves, and under the eastern one a door in the floor leads down to a cellar the trolls use as prison and treasure room.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:16465010",
+   "name": "Entrance of the Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a dark, smelly cave"
+  },
+  {
+   "key": "mume:5720453",
+   "name": "Trolls Sleeping Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "numerous bones lie on the floor"
+  },
+  {
+   "key": "mume:239603",
+   "name": "Trolls Sleeping Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the sleeping cave for large"
+  },
+  {
+   "key": "mume:1131342",
+   "name": "Dark Cellar",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Dark Cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:239603",
+   "exit": "down",
+   "to": "mume:1131342",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Dark Cellar",
+   "exit:down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16465010",
+   "exit": "south",
+   "to": "A Little Trail through the Hills",
+   "what": "a hidden rock door at the end of a trampled trail"
+  }
+ ],
+ "doubts": [
+  "Nothing in either room's text says how the cellar is reached: the way down is a door in the map and the room is called a cellar, so `over` is read from the name and the exit alone.",
+  "No word says whether the caves are natural or dug; `natural` is read. 'Dark Cellar' has two words only, so its quote is the room's name."
+ ]
+}

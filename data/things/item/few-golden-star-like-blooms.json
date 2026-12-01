@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of tiny golden yellow star-shaped five-petalled flowers on short green stalks, fresh delicate petals, laid flat, top view, plain dark background",
+   "category": "other",
+   "colours": [
+    "golden yellow",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Like stars tumbled from the heavens, the petite blooms of elanor radiate an inner luminescence harkening to a long-ago dream...",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "few golden, star-like blooms",
+    "keywords": [
+     "blooms",
+     "elanor",
+     "flowers",
+     "golden",
+     "plant"
+    ],
+    "names": [
+     "a few golden, star-like blooms"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small cluster of short green stalks bearing petite, star-shaped golden-yellow flowers with five pointed petals. They are freshly picked and delicate. The inner light is not modelled.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "635469fd4a46",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few golden, star-like blooms",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.06,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The name gives golden, star-like blooms, and the description likens them to stars. They are elanor, flowers of elven woods; they stay in the pack, and the luminescence is the client's to add."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:few-golden-star-like-blooms",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "few golden, star-like blooms"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin gold link necklace chain laid in a loop, with a small zig-zag lightning bolt pendant of pale white polished metal at the bottom, muted dim gold, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dim gold",
+    "pale silver-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The white metal is not named; silver is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "Delicate links of gold form a light chain of about sixteen inches in length. At the midpoint of the chain is set a small, glimmering white, lightning-shaped metallic object.",
+    "flags": [
+     "Decreases the mana cost of control weather",
+     "100 charges"
+    ],
+    "identify": "object",
+    "key": "lightning-shaped pendant",
+    "keywords": [
+     "pendant",
+     "lightning-shaped"
+    ],
+    "names": [
+     "a lightning-shaped pendant"
+    ],
+    "now": {},
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A fine chain of delicate gold links about sixteen inches long. At its midpoint hangs a small zig-zag bolt of pale white metal. The bolt is polished but not glowing, and the gold is a little dim with age.",
+   "material": [
+    "gold",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "acdd49978c18",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "lightning-shaped metallic object",
+   "shown": "worn",
+   "size_m": [
+    0.41,
+    0.05,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives a sixteen-inch gold chain with a small white lightning-shaped metal piece. Its magic is left to the client, so it is not modelled, and there is no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lightning-shaped-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lightning-shaped pendant"
+ }
+}

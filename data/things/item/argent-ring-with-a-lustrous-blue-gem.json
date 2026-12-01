@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring, upright, side view, plain background, with a square silver setting on top holding a smooth blue opal with a soft milky sheen, dull silver finish, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "soft blue",
+    "milky white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a lustrous opal.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "argent ring with a lustrous blue gem",
+    "keywords": [
+     "ring",
+     "argent",
+     "lustrousblue-ring",
+     "lustrous",
+     "blue"
+    ],
+    "names": [
+     "an argent ring with a lustrous blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a lustrous blue opal with a soft milky sheen. A small smith's mark is stamped inside the band.",
+   "material": [
+    "silver",
+    "opal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6f1b56b5390e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a lustrous opal",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round silver band with a square setting, and the name makes the opal blue."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:argent-ring-with-a-lustrous-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "argent ring with a lustrous blue gem"
+ }
+}

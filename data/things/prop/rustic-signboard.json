@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:rustic-signboard",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 3018092,
+   "file": "Meshy_AI_A_rustic_wooden_signb_1011061701_texture.glb",
+   "job": "storage/meshy/community-1011-signboard",
+   "md5": "534e0cfe71f40aa7c1aff6d76ba137b4",
+   "verdict": "rejected",
+   "when": "2026-10-11",
+   "why": "A big rustic wooden signboard on two posts, mossy: meant as a second `notice` model (notice boards, shop and inn signs). 45,836 triangles: waits for a Meshy remesh (5 credits, the user's yes). Replaced by its Meshy remesh (2026-10-16)."
+  },
+  {
+   "by": "Meshy remesh (5 credits, the user's yes 2026-10-16)",
+   "bytes": 6369684,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-singles-d/Single_Signboard_Rustic.glb",
+    "pack": "meshy-community-singles-2026-10-11"
+   },
+   "job": "storage/meshy/community-1011-signboard",
+   "md5": "64760db6d98b5c81ea82e7bb86f4d0d0",
+   "task": "01a14530-8aac-7558-96a0-3ddb49807388",
+   "verdict": "accepted",
+   "when": "2026-10-16",
+   "why": "The remesh in place of the download: the `notice` kind's second model beside the roofed notice board (held to 1.45 wide), 6,217 triangles."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

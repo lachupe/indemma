@@ -1,0 +1,476 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The inventory's actions of FEAT.25 step 3, with FEAT.31 and FEAT.32, headless and without a map: the real inventory
+# feature, CharItems, TradeWindows and a QuietRead on a bare explorer handed over in typed contexts, with a link that
+# records what would be sent. MUME decides everything; these checks are of the commands only.
+#
+# - A drop on a full Hand sends only `wield <new>` (decision 29); the target over both Hands `wield <item> 2`, and the
+#   wielded weapon's grip `wield 2` / `wield 1` (MUME's help wield.txt).
+# - A plain drag moves a whole stack, one command per copy named by its own place, last first; Shift+drag asks how
+#   many in a small field, Enter sends, Escape and a wrong number send nothing (decision 30). Give mode gives a stack
+#   whole the same way (decision 31 stays a proposal: no world drop target).
+# - The dark coloured flask is oil: no Drink or Sip; dropped on a lantern, worn or carried, it sends
+#   `fill <N.lantern> <flask>` numbered worn and then carried; from its menu, or onto one of several lanterns alike in
+#   one row, the chooser lists `1.lantern (worn on belt)`, `2.lantern (carried)` (FEAT.31).
+# - In a shop (the room's MMapper flags) a carried thing has Offer and Sell, nothing worn or in a container, nothing
+#   outside a shop: Offer is `value <item>` as a quiet read whose line stands beside the row and in the status line
+#   (a typed `value` where MMapper does not let it through); Sell one MMapper shop.sell, a stack whole on the Sell
+#   target; the shop window's Offer is the same read (FEAT.32).
+# - The rest of 9.2's actions: Pour out, Recite (on oneself), Empty, Whet the wielded weapon, on only where MMapper
+#   tracks them (itemCommands 7 for the last three).
+#
+#   ./run.sh --headless --script tests/inventory_actions_smoke.gd
+
+const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
+const TradeWindowsScript = preload("res://src/runtime/hud/trade_windows.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+
+## A link that says it is attached and driving, and records what would be sent.
+var failed: bool = false
+var link: OfflineLink
+var app: Node
+var items: CharItemsScript
+var trade: TradeWindows
+var quiet: QuietRead
+var inventory: InventoryScript
+var catalogue := MapCatalogue.new()
+var body_room: String = "street"
+
+func feed(package: String, payload: Variant) -> void:
+	link.feed([[package, payload]])
+
+func state(item_commands: int) -> void:
+	feed("MMapper.Session.State", {"role": "driving", "upstream": "connected", "echo": true, "itemCommands": item_commands,
+		"trade": 1})
+
+static func thing(name: String, count: int = 1) -> Dictionary:
+	return {"name": name, "count": count, "condition": null, "flags": [], "text": name}
+
+static func worn(name: String, slot: String, label: String, two: bool = false) -> Dictionary:
+	var item: Dictionary = {"slot": slot, "label": label, "name": name, "count": 1, "condition": null, "flags": [],
+		"text": "<%s> %s" % [label, name]}
+	if two:
+		item["twoHanded"] = true
+	return item
+
+func carry(listed: Array) -> void:
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": listed})
+	inventory.window.refresh()
+
+func wear(listed: Array) -> void:
+	feed("MMapper.Char.Equipment", {"owner": "you", "items": listed})
+	inventory.window.refresh()
+
+## What a drag out of the `role` cell at `index` carries, as ItemSlot gives it.
+func drag_of(role: String, index: int, shift: bool = false) -> Dictionary:
+	var cell: Control = inventory.window.cell_for(role, index)
+	if cell == null:
+		return {}
+	var data: Dictionary = cell.source()
+	data["kind"] = "mume_item"
+	data["ask_amount"] = shift
+	return data
+
+## The commands sent since `from`.
+func since(from: int) -> Array[String]:
+	return link.sent.slice(from)
+
+func menu_has(label: String) -> bool:
+	var menu: PopupMenu = inventory.window.context_menu
+	for i: int in range(menu.item_count):
+		if menu.get_item_text(i) == label:
+			return true
+	return false
+
+func menu_index(label: String) -> int:
+	var menu: PopupMenu = inventory.window.context_menu
+	for i: int in range(menu.item_count):
+		if menu.get_item_text(i) == label:
+			return menu.get_item_id(i)
+	return -1
+
+func open_menu(role: String, index: int) -> void:
+	inventory.window.select_item(inventory.window.cell_for(role, index))
+	inventory.window.show_actions_menu()
+
+func quiet_packages() -> Array:
+	return link.packages.filter(func(one: Array) -> bool: return one[0] == Protocol.MMAPPER_INPUT_QUIET)
+
+func trade_requests() -> Array:
+	return link.packages.filter(func(one: Array) -> bool: return one[0] == TradeState.REQUEST)
+
+func answer_quiet(status: String, lines: Array, reason: String = "") -> void:
+	quiet.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out.get("id", "")), "status": status, "reason": reason,
+		"lines": lines, "paged": false, "complete": status == "done"})
+
+func run() -> void:
+	build()
+	await settle(2)
+	check_hands()
+	check_stacks()
+	check_give()
+	check_oil()
+	check_shop()
+	check_more_actions()
+	app.queue_free()
+	await settle(2)
+	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
+	end_test(1 if failed else 0)
+
+func build() -> void:
+	app = Node.new()
+	link = OfflineLink.new()
+	app.add_child(link)
+	var sheet := CharSheet.new()
+	sheet.listen(link)
+	app.add_child(sheet)
+	var chars := RoomChars.new()
+	app.add_child(chars)
+	var group := GroupState.new()
+	app.add_child(group)
+	items = CharItemsScript.new()
+	items.listen(link)
+	app.add_child(items)
+	quiet = QuietRead.new()
+	quiet.send_package = func(package: String, payload: Dictionary) -> void: link.send_package(package, payload)
+	quiet.may_send = func() -> bool: return true
+	quiet.playing = true
+	quiet.quiet = 1
+	app.add_child(quiet)
+	catalogue.rooms["smithy"] = {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}
+	catalogue.rooms["street"] = {"fields": {"mobflag": []}}
+	catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
+	var features: Array[Node] = [items]
+	var contexts := Contexts.new()
+	contexts.session.readers.use_char_items(items)
+	contexts.session.link = link
+	contexts.session.char_sheet = sheet
+	contexts.session.room_chars = chars
+	contexts.session.group = group
+	contexts.session.quiet = quiet
+	contexts.session._remote_echo = func() -> bool: return true
+	contexts.session._mume_upstream = func() -> String: return "connected"
+	contexts.session._last_position = func() -> Dictionary: return {}
+	contexts.session._profile = func() -> Dictionary: return {}
+	contexts.body._room = func() -> String: return body_room
+	contexts.body.host_view_mode = func() -> StringName: return &"high"
+	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
+	contexts.ui.features = features
+	contexts.commands._send_to_mume = func(text: String, _echo: bool) -> bool: return link.send_command(text)
+	trade = TradeWindowsScript.new()
+	trade.bind_contexts(contexts)
+	features.append(trade)
+	inventory = InventoryScript.new()
+	inventory.keep_unread_file = false
+	inventory.bind_contexts(contexts)
+	features.append(inventory)
+	root.add_child(app)
+	app.add_child(trade)
+	app.add_child(inventory)
+	app.add_child(inventory.window)
+	state(0)
+
+# -- Decision 29: the Hands ------------------------------------------------------------------------
+
+func check_hands() -> void:
+	var window: Variant = inventory.window
+	check(InventoryScript.Model.wear_command("claymore", "two_handed") == "wield claymore 2",
+		"two-handed is the help's `wield claymore 2`: %s" % InventoryScript.Model.wear_command("claymore", "two_handed"))
+	wear([worn("a long sword", "wielded", "wielded")])
+	carry([thing("a steel claymore"), thing("a dagger")])
+	var mark: int = link.sent.size()
+	window.transfer(drag_of("inventory", 1), window.doll.hand("right").target())
+	check(since(mark) == ["wield dagger"], "a drop on the full right Hand sends only `wield dagger`: %s" % [since(mark)])
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), window.doll.both_target.target())
+	check(since(mark) == ["wield claymore 2"], "the target over both Hands: %s" % [since(mark)])
+	mark = link.sent.size()
+	check(inventory.grip(2) and inventory.grip(1) and since(mark) == ["wield 2", "wield 1"],
+		"the wielded weapon's grip: `wield 2`, `wield 1`: %s" % [since(mark)])
+	wear([worn("a steel claymore", "wielded", "wielded")])
+	open_menu("equipment", 0)
+	check(menu_has("Grip with both hands") and not menu_has("Grip with one hand"), "a claymore wielded one-handed offers both hands")
+	window.context_menu.hide()
+	wear([worn("a steel claymore", "wielded", "wielded two-handed", true)])
+	open_menu("equipment", 0)
+	check(menu_has("Grip with one hand"), "wielded two-handed, one hand")
+	mark = link.sent.size()
+	window.run_quick_action(menu_index("Grip with one hand") - 100)
+	check(since(mark) == ["wield 1"], "and the entry sends `wield 1`: %s" % [since(mark)])
+	window.context_menu.hide()
+	wear([worn("a dagger", "wielded", "wielded")])
+	open_menu("equipment", 0)
+	check(not menu_has("Grip with both hands") and not menu_has("Grip with one hand"), "no grip for a weapon of one mode")
+	window.context_menu.hide()
+	wear([])
+
+# -- Decision 30: a stack whole, Shift asks how many -----------------------------------------------
+
+func check_stacks() -> void:
+	var window: Variant = inventory.window
+	# Rows 0 and 2 are one stack in the Stacked view: three loaves, MUME's grouped row of two and another one.
+	carry([thing("a loaf of bread", 2), thing("a long sword"), thing("a loaf of bread")])
+	var data: Dictionary = drag_of("inventory", 0)
+	check(int(data.get("count", 0)) == 3, "the stacked row carries its total: %s" % data.get("count"))
+	var mark: int = link.sent.size()
+	window.transfer(data, {"role": "ground"})
+	check(since(mark) == ["drop 3.bread", "drop bread", "drop bread"],
+		"a plain drag drops the whole stack, each copy by its place, last first: %s" % [since(mark)])
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 1), {"role": "ground"})
+	check(since(mark) == ["drop sword"], "one thing is one command: %s" % [since(mark)])
+	# Shift+drag: the field asks; a wrong number sends nothing, Escape puts it away, Enter sends that many.
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0, true), {"role": "ground"})
+	check(window.amount_bar.visible and since(mark).is_empty() and window.amount_words.text.contains("1–3"),
+		"Shift+drag asks how many first: %s" % window.amount_words.text)
+	window.amount_field.text = "4"
+	window.commit_amount()
+	check(window.amount_bar.visible and since(mark).is_empty(), "more than the stack holds is refused in the field")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	window.amount_field.gui_input.emit(escape)
+	check(not window.amount_bar.visible and not window.amount_asked() and since(mark).is_empty(), "Escape asks no more and sends nothing")
+	window.transfer(drag_of("inventory", 0, true), {"role": "ground"})
+	window.amount_field.text = "2"
+	window.amount_field.text_submitted.emit("2")
+	check(since(mark) == ["drop 3.bread", "drop bread"] and not window.amount_bar.visible, "Enter sends that many: %s" % [since(mark)])
+	# Wearing or removing is of one thing, even from a stack.
+	carry([thing("a ruby ring", 2)])
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), window.doll.cell("finger", 0).target())
+	check(since(mark).size() == 1 and since(mark)[0].begins_with("wear ring"), "a stack is worn one at a time: %s" % [since(mark)])
+	# With the bridge's confirmations each copy waits for MUME's answer to the one before.
+	state(5)
+	carry([thing("a loaf of bread", 2)])
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), {"role": "ground"})
+	check(since(mark) == ["drop bread"] and inventory.operations.active, "confirmed: the first copy goes, the next waits: %s" % [since(mark)])
+	inventory.on_command_observed({"id": "c1", "status": "pending", "command": "drop bread"})
+	inventory.on_command_observed({"id": "c1", "status": "observed", "replies": [{"item": "a loaf of bread"}]})
+	check(since(mark) == ["drop bread", "drop bread"], "and goes once MUME confirmed the first: %s" % [since(mark)])
+	inventory.operations.cancel()
+	state(0)
+
+# -- Give mode: a stack whole ------------------------------------------------------------------------
+
+func check_give() -> void:
+	var window: Variant = inventory.window
+	carry([thing("a loaf of bread", 2), thing("a long sword")])
+	window.enter_give({"id": 7, "name": "Bob", "word": "bob"})
+	window.give_item.connect(inventory.give_item)
+	var mark: int = link.sent.size()
+	window.select_item(window.cell_for("inventory", 0))
+	check(since(mark) == ["give bread bob", "give bread bob"], "a click in give mode gives the whole stack: %s" % [since(mark)])
+	mark = link.sent.size()
+	window.select_item(window.cell_for("inventory", 1))
+	check(since(mark) == ["give sword bob"], "and one thing once: %s" % [since(mark)])
+	check(window.give_receipt.state == ActionReceipt.SENT and window.give_receipt.get_parent() == window.give_bar,
+		"without the bridge's confirmations the gift is only sent, said beside Give (FEAT.433): %s" % window.give_receipt.text)
+	# FEAT.433: with them, the gift is pending until MUME answers; nothing more is given meanwhile; a stop after some copies
+	# is a partial result, a refusal MUME's words.
+	state(5)
+	carry([thing("a loaf of bread", 2), thing("a long sword")])
+	mark = link.sent.size()
+	window.select_item(window.cell_for("inventory", 0))
+	check(since(mark) == ["give bread bob"] and window.give_receipt.is_pending() and window.give_receipt.text.contains("Bob"),
+		"confirmed: the first copy goes and the gift is pending: %s" % window.give_receipt.text)
+	window.select_item(window.cell_for("inventory", 1))
+	window.ask_coins("gold")
+	window.give_amount.text = "5"
+	window.commit_coins()
+	check(since(mark) == ["give bread bob"], "while pending nothing more is given: %s" % [since(mark)])
+	check(window.give_coins_button.disabled, "and the coins' Give waits")
+	inventory.on_command_observed({"id": "g1", "status": "pending", "command": "give bread bob"})
+	inventory.on_command_observed({"id": "g1", "status": "observed", "replies": [{"item": "a loaf of bread"}]})
+	check(since(mark) == ["give bread bob", "give bread bob"], "the second copy goes once MUME confirmed the first: %s" % [since(mark)])
+	inventory.on_command_observed({"id": "g2", "status": "pending", "command": "give bread bob"})
+	inventory.on_command_observed({"id": "g2", "status": "refused", "text": ["Bob can't carry that much weight."]})
+	check(window.give_receipt.state == ActionReceipt.PARTIAL
+		and window.give_receipt.text == "Gave 1 of 2 a loaf of bread to Bob — Bob can't carry that much weight.",
+		"a stop after one copy: a partial result with MUME's words, beside Give: %s" % window.give_receipt.text)
+	check(not window.give_coins_button.disabled, "and Give is back")
+	mark = link.sent.size()
+	window.select_item(window.cell_for("inventory", 1))
+	inventory.on_command_observed({"id": "g3", "status": "pending", "command": "give sword bob"})
+	inventory.on_command_observed({"id": "g3", "status": "refused", "text": ["Bob refuses your gift."]})
+	check(window.give_receipt.state == ActionReceipt.REFUSED and window.give_receipt.text == "Bob refuses your gift.",
+		"a refusal: MUME's words beside Give: %s" % window.give_receipt.text)
+	inventory.operations.cancel()
+	state(0)
+	window.give_item.disconnect(inventory.give_item)
+	window.leave_give()
+
+# -- FEAT.31: the oil flask fills the lantern ---------------------------------------------------------
+
+func check_oil() -> void:
+	var window: Variant = inventory.window
+	var model: Variant = inventory.model
+	state(5)
+	var info: Dictionary = inventory.classifier.classify("a dark coloured flask")
+	check(info.kind == "oil" and info.category != "potion", "the dark coloured flask is oil, not a potion: %s/%s" % [info.category, info.kind])
+	check(inventory.classifier.classify("a small metal flask").category == "potion", "another flask stays a potion")
+	wear([worn("a brass lantern", "belt", "worn on belt"), worn("a dark coloured flask", "belt", "worn on belt")])
+	carry([thing("a long sword"), thing("a brass lantern")])
+	var labels: Array = model.lanterns().map(func(one: Dictionary) -> String: return str(one.label))
+	check(labels == ["1.lantern (worn on belt)", "2.lantern (carried)"], "the lanterns in MUME's order, worn first: %s" % [labels])
+	open_menu("equipment", 1)
+	check(not menu_has("Drink") and not menu_has("Sip") and not menu_has("Pour into…") and menu_has("Fill lantern…"),
+		"the flask's menu: Fill lantern…, no Drink or Sip")
+	window.run_quick_action(menu_index("Fill lantern…") - 100)
+	window.context_menu.hide()
+	check(window.fill_menu.item_count == 2 and window.fill_menu.get_item_text(1) == "2.lantern (carried)",
+		"from its menu the chooser lists the lanterns")
+	var mark: int = link.sent.size()
+	window.fill_menu.id_pressed.emit(1)
+	check(since(mark) == ["fill 2.lantern flask"], "the one chosen is filled: %s" % [since(mark)])
+	inventory.operations.cancel()
+	window.fill_menu.hide()
+	mark = link.sent.size()
+	var flask: Dictionary = drag_of("equipment", 1)
+	check(window.can_transfer(flask, window.cell_for("inventory", 1).target()), "a carried lantern takes the flask")
+	window.transfer(flask, window.cell_for("inventory", 1).target())
+	check(since(mark) == ["fill 2.lantern flask"], "dropped on the carried lantern: %s" % [since(mark)])
+	inventory.operations.cancel()
+	mark = link.sent.size()
+	window.transfer(drag_of("equipment", 1), window.slot_cell("belt", 0).target())
+	check(since(mark) == ["fill 1.lantern flask"], "dropped on the lantern on the belt: %s" % [since(mark)])
+	inventory.operations.cancel()
+	check(not window.can_transfer(drag_of("equipment", 1), window.cell_for("inventory", 0).target()) \
+		or not window.fills(drag_of("equipment", 1), window.cell_for("inventory", 0).target()), "a sword is no lantern")
+	# Two lanterns alike in one row: which one is not known, so the chooser asks.
+	carry([thing("a dark coloured flask"), thing("a brass lantern", 2)])
+	wear([])
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), window.cell_for("inventory", 1).target())
+	check(since(mark).is_empty() and window.fill_menu.item_count == 2 and window.fill_menu.get_item_text(1) == "2.lantern (carried)",
+		"onto one of two alike the chooser asks: %d" % window.fill_menu.item_count)
+	window.fill_menu.id_pressed.emit(0)
+	check(since(mark) == ["fill 1.lantern flask"], "the carried flask fills the first: %s" % [since(mark)])
+	inventory.operations.cancel()
+	window.fill_menu.hide()
+	state(0)
+
+# -- FEAT.32: Offer and Sell in a shop ----------------------------------------------------------------
+
+func check_shop() -> void:
+	var window: Variant = inventory.window
+	wear([worn("a long sword", "wielded", "wielded")])
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
+	body_room = "street"
+	open_menu("inventory", 0)
+	check(not menu_has("Offer") and not menu_has("Sell"), "no Offer or Sell outside a shop")
+	window.context_menu.hide()
+	body_room = "smithy"
+	check(inventory.in_shop(), "the smithy is a shop by its flags")
+	open_menu("inventory", 0)
+	check(menu_has("Offer") and menu_has("Sell"), "a carried thing in a shop: Offer and Sell")
+	window.context_menu.hide()
+	open_menu("equipment", 0)
+	check(not menu_has("Offer") and not menu_has("Sell"), "nothing worn is offered")
+	window.context_menu.hide()
+	# Offer: MMapper's shop.value; the keeper's words in the status line, the money MMapper read beside the row (FIX.363).
+	open_menu("inventory", 0)
+	window.run_quick_action(menu_index("Offer") - 100)
+	window.context_menu.hide()
+	var offers: Array = trade_requests()
+	check(not offers.is_empty() and (offers.back()[1] as Dictionary).get("action") == "shop.value" and (offers.back()[1] as Dictionary).get("item") == "helm",
+		"Offer asks for shop.value on the helm: %s" % [offers])
+	var offer_id: String = trade.state.current
+	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "helm", "request": offer_id, "amountCopper": 2300,
+		"said": "I'd give you 1 gold 3 silver for that."})
+	feed("MMapper.Trade.Operation", {"id": offer_id, "action": "shop.value", "status": "done"})
+	check(window.status.text == "Angdil: 'I'd give you 1 gold 3 silver for that.'", "the keeper's words, whole, in the status line: %s" % window.status.text)
+	check(inventory.offer_line(0) == TradeState.money(2300), "beside the row only the money MMapper read: %s" % inventory.offer_line(0))
+	var cell: Control = window.cell_for("inventory", 0)
+	check(cell.row_detail == null or cell.row_detail.text == TradeState.money(2300) or window.storage.grid_mode, "and stands beside the row: %s"
+		% (cell.row_detail.text if cell.row_detail != null else "<grid>"))
+	# An Offer MMapper refuses says why, in the status line.
+	inventory.ask_keeper("value", drag_of("inventory", 1))
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "refused", "reason": "closed"})
+	check(window.status.text == "Offer: closed.", "a refused Offer says why: %s" % window.status.text)
+	# Mend and Resize (FEAT.188): in the menu where the shop would take the item (ShopWindow.repair_verbs()).
+	carry([thing("a great helm"), thing("a loaf of bread", 3), {"name": "a long sword", "count": 1, "condition": "dented", "flags": [], "text": "a long sword"}])
+	open_menu("inventory", 2)
+	check(menu_has("Mend") and not menu_has("Resize"), "a dented sword at a weaponsmith: Mend, no Resize")
+	window.run_quick_action(menu_index("Mend") - 100)
+	window.context_menu.hide()
+	check((trade_requests().back()[1] as Dictionary).get("action") == "shop.mend" and (trade_requests().back()[1] as Dictionary).get("item") == "sword",
+		"Mend from the menu asks for shop.mend: %s" % [trade_requests().back()])
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.mend", "status": "done"})
+	open_menu("inventory", 1)
+	check(not menu_has("Mend") and not menu_has("Resize"), "a loaf: neither")
+	window.context_menu.hide()
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
+	# Sell from the menu: one; a drag on the Sell target: the whole stack, last first.
+	var before: int = trade_requests().size()
+	open_menu("inventory", 1)
+	window.run_quick_action(menu_index("Sell") - 100)
+	window.context_menu.hide()
+	var sold: Array = trade_requests().slice(before)
+	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("action") == "shop.sell" and (sold[0][1] as Dictionary).get("items") == ["bread"],
+		"Sell from the menu sells one: %s" % [sold])
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done", "text": "You sell a loaf of bread."})
+	check(window.status.text == "You sell a loaf of bread.", "the sale's line is said: %s" % window.status.text)
+	window.sell_cell.visible = true
+	check(window.can_transfer(drag_of("inventory", 1), window.sell_cell.target()), "the Sell target takes what is carried")
+	check(not window.can_transfer(drag_of("equipment", 0), window.sell_cell.target()), "not what is worn")
+	before = trade_requests().size()
+	window.transfer(drag_of("inventory", 1), window.sell_cell.target())
+	sold = trade_requests().slice(before)
+	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("items") == ["bread", "bread", "bread"], "a stack on Sell is sold whole: %s" % [sold])
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "refused", "reason": "busy"})
+	check(window.status.text.contains("busy"), "a refused sale says why: %s" % window.status.text)
+	# The shop window's Offer is the same request, its words in the status line, never in the row (a general shop buys a helm).
+	body_room = "market"
+	trade.open_shop("Angdil")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
+	trade.shop.show_tab("yours")
+	check(trade.shop.yours_controls.has("helm") and (trade.shop.yours_controls["helm"]["value_button"] as Button).text == "Offer",
+		"Yours has Offer: %s" % [trade.shop.yours_controls.keys()])
+	(trade.shop.yours_controls["helm"]["value_button"] as Button).pressed.emit()
+	check((trade_requests().back()[1] as Dictionary).get("action") == "shop.value", "the shop's Offer asks for shop.value")
+	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "helm", "request": trade.state.current, "said": "Two silver, no more.", "amountCopper": 200})
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
+	check((trade.shop.yours_controls["helm"]["value"] as MoneyView).copper == 200 and trade.shop.words.text.contains("Two silver, no more."),
+		"its words stand whole in the status line, the money as coins in the row: %s" % trade.shop.words.text)
+	trade.close_all()
+	body_room = "street"
+
+# -- The rest of 9.2's actions ---------------------------------------------------------------------
+
+func menu_enabled(label: String) -> bool:
+	var menu: PopupMenu = inventory.window.context_menu
+	for i: int in range(menu.item_count):
+		if menu.get_item_text(i) == label:
+			return not menu.is_item_disabled(i)
+	return false
+
+## Chooses `label` in the menu of the `role` row at `index`; the commands it sent.
+func choose(role: String, index: int, label: String) -> Array[String]:
+	open_menu(role, index)
+	var mark: int = link.sent.size()
+	var id: int = menu_index(label)
+	if id >= 100:
+		inventory.window.run_quick_action(id - 100)
+	inventory.window.context_menu.hide()
+	var sent: Array[String] = since(mark)
+	inventory.operations.cancel()
+	return sent
+
+func check_more_actions() -> void:
+	state(7)
+	wear([worn("a long sword", "wielded", "wielded"), worn("a grey whetstone", "belt", "worn on belt")])
+	carry([thing("a small metal flask"), thing("an azure scroll"), thing("a leather sack")])
+	check(choose("inventory", 0, "Pour out") == ["pour inventory.flask out"], "Pour out empties the vessel")
+	check(choose("inventory", 1, "Recite") == ["recite inventory.scroll"], "Recite, on oneself")
+	check(choose("inventory", 2, "Empty") == ["empty inventory.sack"], "Empty the sack")
+	check(choose("equipment", 0, "Whet the wielded weapon") == ["whet"], "Whet on the wielded weapon")
+	check(choose("equipment", 1, "Whet the wielded weapon") == ["whet"], "and on the whetstone")
+	state(6)
+	open_menu("inventory", 2)
+	check(menu_has("Empty") and not menu_enabled("Empty") and menu_enabled("Open"), "an MMapper before version 7: Empty is off, Open on")
+	inventory.window.context_menu.hide()
+	state(0)

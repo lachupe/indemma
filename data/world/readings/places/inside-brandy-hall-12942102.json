@@ -1,0 +1,60 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-brandy-hall-12942102",
+ "space": "space:inside-brandy-hall",
+ "bundle_hash": "3635f78c4066",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Brandy Hall, the great smial of the Brandybucks dug into Buck Hill, entered from Bucklebury's street to the south. A large, almost cylindrical hallway leads north to a big tidy kitchen and east to the great hall with its fireplace, portraits and round windows; all three rooms are on one floor.",
+ "kind": "smial",
+ "rooms": [
+  {
+   "key": "mume:9742238",
+   "name": "Inside Brandy Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You enter a large smial"
+  },
+  {
+   "key": "mume:14260689",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This is a large kitchen"
+  },
+  {
+   "key": "mume:6819468",
+   "name": "A Large Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the largest room of the Brandy Hall"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "almost cylindric\nhallway",
+   "terrain:INDOORS"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9742238",
+   "exit": "south",
+   "to": "Bucklebury",
+   "what": "the front door of the smial under Buck Hill"
+  }
+ ],
+ "doubts": [
+  "A smial is dug into Buck Hill, so earth lies over these rooms; I wrote indoors and built for the hobbit-hole's finished walls, but under_rock with hewn would also fit, and the drawing should keep the rooms inside the hill behind Bucklebury.",
+  "The Large Hall's round windows let light in from outside, so it should lie at the hill's face; no text says on which side of the hill the windows look."
+ ]
+}

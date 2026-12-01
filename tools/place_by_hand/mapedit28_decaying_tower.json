@@ -1,0 +1,219 @@
+{
+	"name": "mapedit28-decaying-tower",
+	"who": "the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				224.0,
+				-66.0,
+				240.0,
+				-44.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:117815",
+			"frame": "",
+			"at": [
+				228.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow\"): Creek Gap east of Stunted Hills (117814, 227,-62), its way west; undo: take the lines tagged mapedit28-decaying-tower out and apply this spec again"
+		},
+		{
+			"room": "map:117816",
+			"frame": "",
+			"at": [
+				228.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"moved where they belong on the map\"): Brushy Creekbed north of Creek Gap (117815), its way south; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117817",
+			"frame": "",
+			"at": [
+				229.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"moved where they belong on the map\"): Wild Gully east of Brushy Creekbed (117816), its way west; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117818",
+			"frame": "",
+			"at": [
+				229.0,
+				-60.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"up to 117818 ... without the arrow\"): Steep-walled Gully north of Wild Gully (117817) and east of the camp's miniature, whose 117935 is its way west; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117820",
+			"frame": "",
+			"at": [
+				229.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Bleak Hills east of Creek Gap (117815), reachable only through it, so it moves with it; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117821",
+			"frame": "",
+			"at": [
+				230.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Thicketed Hills east of Bleak Hills (117820), reachable only through Creek Gap; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117952",
+			"frame": "",
+			"at": [
+				230.0,
+				-61.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Cedar Brake north of Thicketed Hills (117821), reachable only through Creek Gap; its cave below (117954) follows; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117953",
+			"frame": "",
+			"at": [
+				231.0,
+				-62.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117815 and its adjacent rooms\"): Boulder-strewn Hills east of Thicketed Hills (117821), reachable only through Creek Gap; its pit below (117955) follows; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117935",
+			"frame": "space:map:117803",
+			"at": [
+				234.5,
+				-50.0,
+				0.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"was": [
+				234.0,
+				-50.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"): the Well-trodden Path stretched over the cell Steep-walled Gully left in the camp, so that it reaches the miniature's east side and its way east to 117818 is walked; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		{
+			"room": "map:117943",
+			"frame": "space:map:117803",
+			"at": [
+				230.0,
+				-50.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				230.0,
+				-51.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.28 (\"117950 is a tower, some small, decayed tower and it should be squeezed into 117943\"): North of a Decaying Tower keeps the north half of its cell, the tower stands in the south half; undo: remove this line and the house:map:117943 entry from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		}
+	],
+	"spaces": {
+		"space:foothills": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.28: the rule's displaced patch of the camp (Foothills) rejected by hand; the camp is the hand miniature space:map:117803 in one cell east of 117802, and Creek Gap with the rooms behind it stand in the world beside Stunted Hills (117814); undo: remove this entry from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again"
+		},
+		"space:base-of-a-decaying-tower": {
+			"display": "miniature",
+			"model": "res://assets/town/meshy-mannish/Overgrown_Watchtower.glb",
+			"model_scale": 2.0,
+			"evidence": "MAPEDIT.28 (\"117950 is a tower, some small, decayed tower and it should be squeezed into 117943\"): the rule's tower of the Base of a Decaying Tower (117950) with the Top (117951) a storey over it, stood by hand in the south half of North of a Decaying Tower's (117943) own cell, its door 117943's south side; undo: remove this entry from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again. 2026-10-15 (the user: drawn as a ruined tower model, a bit bigger than usual): drawn by the overgrown watchtower (the `ruined_tower` look's model, Meshy community) standing over its two rooms and coming off while the body is in them, on a footprint 12 deep instead of 8, reaching 4 south of 117943's cell, and the model drawn twice as large as that footprint (model_scale 2.0), its door still on the footprint's front, so that it reads as a tower clearly larger than the usual ruined tower (the coordinator's look: a slim column) (undo: back to display unsaid, footprint at [0, -8] size [16, 8], no model, no model_scale)",
+			"front": "map:117943 south",
+			"portals": {
+				"map:117943 south": {
+					"at": [
+						230.0,
+						-51.375
+					],
+					"size": [
+						1.0,
+						0.75
+					]
+				}
+			}
+		},
+		"space:map:117803": {
+			"name": "Camp in the Rolling Hills",
+			"rooms": [
+				"map:117803",
+				"map:117804",
+				"map:117805",
+				"map:117823",
+				"map:117923",
+				"map:117924",
+				"map:117925",
+				"map:117926",
+				"map:117927",
+				"map:117928",
+				"map:117929",
+				"map:117930",
+				"map:117931",
+				"map:117932",
+				"map:117933",
+				"map:117934",
+				"map:117935",
+				"map:117938",
+				"map:117942",
+				"map:117943",
+				"map:117944",
+				"map:117945",
+				"map:117946",
+				"map:117947",
+				"map:117948",
+				"map:117949",
+				"map:117950",
+				"map:117951"
+			],
+			"display": "instance",
+			"evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"; \"Then everything should fit\"): the camp, 28 rooms from Foothills (117803) to the Well-trodden Path (117935), as one miniature in the one cell (228,-60) east of High Rolling Plain (117802) that the exits leave it: 117803 west to 117802 and 117935 east to Steep-walled Gully (117818) are both walked; MAPEDIT.643 (the user, 2026-11-13, at Foothills 117803: \"place everything in this room in an intance instead. I mean from here to the exit E S S E E E S E\"): the camp, from Foothills 117803 to the Well-trodden Path 117935 and its way east to Steep-walled Gully 117818 (east, south, south, east, east, east, south, east), is an instance in the same cell east of High Rolling Plain 117802, not a miniature (mapedit batch 2 of 2026-11-14; undo: display back to miniature). undo: remove this entry and the lines in its frame from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again",
+			"front": "map:117802 east",
+			"anchor": {
+				"room": "map:117802",
+				"side": "east",
+				"to": "map:117803"
+			},
+			"footprint": {
+				"at": [
+					16.0,
+					0.0
+				],
+				"size": [
+					16.0,
+					16.0
+				]
+			}
+		}
+	},
+	"watch": [
+		117802.0,
+		117814.0,
+		117942.0,
+		117944.0,
+		117954.0,
+		117955.0
+	]
+}

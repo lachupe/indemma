@@ -1,0 +1,111 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall dark oak staff, upright, side view, plain background. Dull silver bands encircle it along its length, with thin engraved rune lines. At the top, three thin gold claws hold a pale blue crystal inside a black metal orb. Small dull coloured stones are set along the shaft, and an iron cap shods the foot. Dark brown, silver, pale blue, black.",
+   "category": "weapon",
+   "colours": [
+    "dark brown oak",
+    "dull silver",
+    "pale blue",
+    "dark iron"
+   ],
+   "condition": "ancient",
+   "culture": "istari",
+   "doubts": [
+    "It is unclear whether the black metal orb holds the crystal or replaces it at the tip.",
+    "The gems may be too small to read at a figure's scale."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "wood"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "striking",
+     "weight_words": "two stone",
+     "wield": "wielded two-handed, or it can be held for defense"
+    },
+    "damage": 10.0,
+    "description": "This six feet ancient oak wand has some mithril runic inscriptions on it. On its top a pale glowing blue crystal is fixed by three fine gold claws. Looking closer, you are able to see some more details: namely, an oblong, reddish-orange gemstone has been set in the staff's base, a barely visible piece of honey-coloured amber has been embedded deep into the staff, a small beryl has been embedded into the staff, a small gem, twinkling in shades of gold, red and brown is embedded near the staff's tip, a small oval-shaped gem glittering in shades of pink is inlaid in it, a six-rayed star shines from the middle of a blue stone set in the staff, an orb of black metal surrounds its tip, silvery bands encircle it from top to bottom, and its foot is shod with iron. You realise that this wand is owned by Barinak.",
+    "flags": [
+     "Magic",
+     "Glow",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral",
+     "Nosell",
+     "Eff vs spell",
+     "Attack spell +20",
+     "+Spell defense"
+    ],
+    "identify": "focus wood striking weapon",
+    "key": "istari wand",
+    "keywords": [
+     "wand",
+     "istar"
+    ],
+    "names": [
+     "an Istari wand"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 1232
+   },
+   "kit": "staff",
+   "look": "A six-foot staff of dark ancient oak, ringed from top to bottom with silvery bands and inscribed with thin unlit rune lines. At the top, three fine gold claws hold a pale blue crystal inside a black metal orb. Small gems are set along the shaft: an orange stone near the base, amber, beryl, a pink stone, a blue star stone and a golden-brown stone near the tip. The foot is shod with iron.",
+   "material": [
+    "oak",
+    "silver",
+    "gold",
+    "iron",
+    "gems"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "364895ba9ad6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On its top a pale glowing blue crystal is fixed by three fine gold claws.",
+   "shown": "in hand",
+   "size_m": [
+    1.83,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a six-foot oak staff with silvery bands, a crystal held by gold claws, many set gems and an iron foot, so it is far richer than the plain staff kit. The glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:istari-wand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "istari wand"
+ }
+}

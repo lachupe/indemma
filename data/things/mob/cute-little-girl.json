@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "implied",
+   "brief": "A small human girl about six years old, full body, neutral A-pose, plain background. Round face, long chestnut hair in two braids. Plain linen dress with a moss green wool pinafore, small brown leather shoes. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "play"
+   ],
+   "colours": [
+    "undyed linen",
+    "moss green",
+    "rust brown",
+    "chestnut hair"
+   ],
+   "culture": "eriadorian",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.1,
+   "input": {
+    "key": "cute little girl",
+    "names": [
+     "A cute little girl"
+    ],
+    "now": {
+     "archetype": "child",
+     "how": "name",
+     "model": "standout7/villager/Child.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A cute little girl is here."
+    ],
+    "zones": [
+     "the Lhun Valley",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small girl of about six with round cheeks and long hair in braids. She wears a simple linen dress under a dyed wool pinafore, with small leather shoes. Variant of the child model: a dress and braids.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "89190e8de40f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cute little girl is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The child model fits the body; only the name says it is a girl, so she gets a plain country dress and braids."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cute-little-girl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cute little girl"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "stated",
+   "brief": "A small slim cave fish seen from the side, pale pinkish-white skin without scales, no eyes, thin translucent fins and tail, low-poly, flat muted colours, plain background.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "swim"
+   ],
+   "colours": [
+    "bone white",
+    "pale pink",
+    "faint grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "albino fish",
+    "names": [
+     "An albino fish"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "An albino fish is swimming here, looking for some food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Goblin-town",
+     "Moria",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A small blind cave fish with a slim tapering body, pale pinkish-white scaleless skin and no visible eyes. It has thin fins and a translucent tail. It swims slowly near the bottom of black water, nosing for food.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "803611423dc0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An albino fish is swimming here, looking for some food.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says albino, and it lives in the dark lake and stream under the mountain. Today it is only a silhouette placeholder, so it needs a real beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:albino-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "albino fish"
+ }
+}

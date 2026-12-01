@@ -1,0 +1,116 @@
+{
+ "prompt": "pr-1",
+ "place": "mushroom-field-10336210",
+ "space": "space:the-fields-of-scary",
+ "bundle_hash": "9c76afea93dc",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Scary's fenced farm fields, entered through a hidden gate in the fence south of the village street. A row of vegetable, potato, turnip and wheat fields runs west under the open sky to two mushroom fields, and at the west end a small wooden toolshed and barn stand side by side, reached through doors from the fields.",
+ "kind": "farm",
+ "rooms": [
+  {
+   "key": "mume:15337660",
+   "name": "Vegetable Fields",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "used for growing vegetables"
+  },
+  {
+   "key": "mume:9956548",
+   "name": "Potato Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Potato tendrils run all over the field"
+  },
+  {
+   "key": "fp:c5d19c4126fb",
+   "name": "Turnip Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "neat rows of turnip shoots"
+  },
+  {
+   "key": "fp:761129bc86f6",
+   "name": "Wheat Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the field is bare save for stray stalks"
+  },
+  {
+   "key": "fp:a0c3bda09e8e",
+   "name": "Mushroom Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are at one end of a mushroom field."
+  },
+  {
+   "key": "fp:cccba19a3db4",
+   "name": "Wheat Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the field is bare save for stray stalks"
+  },
+  {
+   "key": "fp:ac712b428697",
+   "name": "Mushroom Field",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "You are at one end of a mushroom field."
+  },
+  {
+   "key": "fp:c56d5eccc0ad",
+   "name": "A Toolshed",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a small window"
+  },
+  {
+   "key": "fp:d847c0c4f562",
+   "name": "A Small Barn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dry hay is piled against another"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:FIELD",
+   "used for growing vegetables"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15337660",
+   "exit": "north",
+   "to": "Scary",
+   "what": "a hidden gate in the wooden fence"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; the fields are taken as open sky from their words and terrain FIELD alone.",
+  "The doors from the Wheat Field and the Mushroom Field into the Toolshed and the Barn are HIDDEN from the field side but plain doors from inside; a second look should check whether these are meant as secret doors in the buildings' walls.",
+  "The Toolshed's window looks out east on the furrowed fields, which agrees with the Wheat Field lying east; the toolshed and barn are wooden buildings and should be drawn as one small farm block at the west end.",
+  "Fields are tilled ground with fences; they are written natural since nothing is walled or paved, but the fences are built and should be drawn."
+ ]
+}

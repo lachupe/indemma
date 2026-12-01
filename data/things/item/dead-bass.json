@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh raw bass fish lying on its side, deep body, spiny dorsal fin, large mouth, olive green back fading to pale belly, moist scales, dull eye. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "olive green",
+    "dull bronze",
+    "off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This fresh fish stares lifelessly back at you. Its scales glisten, and it has not begun to smell bad yet...",
+    "identify": "food",
+    "key": "dead bass",
+    "keywords": [
+     "fish",
+     "raw",
+     "fresh",
+     "bass"
+    ],
+    "names": [
+     "a dead bass"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 47
+   },
+   "kit": "",
+   "look": "A whole raw bass lying on its side, with a deep body, a spiny dorsal fin and a large mouth. Its scales are fresh and slightly glossy, and its eye is dull. No cuts or gutting.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "40bbbab82bbd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This fresh fish stares lifelessly back at you. Its scales glisten",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.09,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "This is food kept in a pack, so it is not shown on a figure. The look follows the text's fresh glistening fish and the size follows its weight of about one pound."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dead-bass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dead bass"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender fair man with long pale hair and pointed ears, full body, neutral A-pose, plain background. Worn dusty dark leather jerkin, sleeves and trousers, with patches of grey and russet fur on shoulders and cuffs, brown leather belt with a small old dagger in a sheath, rigid leather boots. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "small dagger in belt sheath"
+   ],
+   "clips": [
+    "attack_stab",
+    "work"
+   ],
+   "colours": [
+    "dark leather brown",
+    "dusty grey fur",
+    "russet fox fur",
+    "dull bronze",
+    "pale gold hair"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven trapper",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "In front of you a tall and fair elf is pacing the room. His clothes are made of dark leather and furs from different\nanimals, they are dusty and worn out. The small dagger on his belt looks old and well used.",
+     "gear": [
+      "a soft leather jerkin (worn on body)",
+      "a sturdy pair of soft leather sleeves (worn on arms)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a weapon sheath with a dagger (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "17",
+     "sex": "male"
+    },
+    "names": [
+     "An elven trapper",
+     "an elven trapper"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "A tall elven trapper is walking around here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A tall, fair elf with long hair, lean and sober. He wears dusty, worn dark leather: jerkin, sleeves and trousers, with patches of furs from different animals, a brown belt and rigid boots. An old, well-used small dagger hangs in a sheath on his belt. Variant of the elf body: drop the fire colours and dress him in worn leather and furs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6a9214ad4a32",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His clothes are made of dark leather and furs from different animals, they are dusty and worn out.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The elf body fits, but the Fire_Elf colours clash with the description's dusty dark leather and furs; elves of Lindon by the Lune are Sindar of Círdan's folk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-trapper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven trapper"
+ }
+}

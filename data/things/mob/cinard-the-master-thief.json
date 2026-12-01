@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A lean man in a dark charcoal hooded cloak over close-fitting dark brown leather jerkin and trousers, soft leather boots, a belt with small pouches, holding a long steel dagger, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "long dagger"
+   ],
+   "clips": [
+    "attack_stab",
+    "sneak"
+   ],
+   "colours": [
+    "charcoal grey",
+    "dark brown leather",
+    "dull steel"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.76,
+   "input": {
+    "key": "cinard the master thief",
+    "names": [
+     "Cinard the Master Thief"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A lean, quick master thief in a dark hooded cloak over close-fitting leathers, with soft boots. He carries a long dagger. Use the brigand body made slighter than the thug, recoloured dark.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42234b825437",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Cinard the Master Thief",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond his title. A master thief reads as slighter and stealthier than the brute Thug body he has today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cinard-the-master-thief",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cinard the master thief"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round soldier's shield with a matte sooty-black face. A crude red skull is painted in rough strokes in the centre. It has a dark hammered iron rim, and the inside is covered with rough brown leather. The paint is chipped and the edges are scuffed. Shown upright, front-side view, plain background.",
+   "category": "shield",
+   "colours": [
+    "sooty black",
+    "dull blood red",
+    "dark brown leather"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [
+    "The shape is not stated; it is assumed round.",
+    "The text says the shield is light, yet it weighs about 4.5 kg."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "parrying": "poor",
+     "weight_words": "ten pounds"
+    },
+    "description": "An orkish shield, it is designed for the regular troops to fight with. Light and not too cumbersome in size, it provides protection without sacrificing mobility. The face of the shield is blackened to avoid reflections, while the inner surface has a crude leather covering. On the sable face is the crude design of a red skull, the effigy of the Ohurk-uai tribe.",
+    "identify": "shield",
+    "key": "red-skull shield",
+    "keywords": [
+     "shield",
+     "skull",
+     "red",
+     "orkish"
+    ],
+    "names": [
+     "a red-skull shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 456
+   },
+   "kit": "shield",
+   "look": "A light, modest-sized shield for the common soldier. Its face is blackened dull so it does not reflect light, and a red skull is painted crudely on it. The inside is lined roughly with leather. The paint is chipped and the edges are scuffed with age.",
+   "material": [
+    "wood",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "af89d8ee2b70",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0025",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "On the sable face is the crude design of a red skull",
+   "shown": "on back",
+   "size_m": [
+    0.6,
+    0.6,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a blackened face with a crude red skull and a leather-lined inside, a tribal device. That needs its own model, built on the shield kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-skull-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red-skull shield"
+ }
+}

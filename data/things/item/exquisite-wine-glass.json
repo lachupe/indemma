@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall clear crystal wine glass, rounded bowl, very thin fragile stem, flat round foot, fine engraved line and scroll patterns cut into the bowl, clear glass with faint grey edges, upright, side view, plain dark background",
+   "category": "container",
+   "colours": [
+    "clear",
+    "pale grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The engraving pattern is not described."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This has been made of the finest crystal, with intricate and beautiful engravings. It stands about eight inches tall, with the fragile stem broadening at one end to a stand, at the other to the glass itself.",
+    "flags": [
+     "28 water"
+    ],
+    "identify": "drink container",
+    "key": "exquisite wine glass",
+    "keywords": [
+     "glass",
+     "crystal",
+     "exquisite"
+    ],
+    "names": [
+     "an exquisite wine glass"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A tall crystal wine glass about eight inches high: a rounded bowl on a thin, fragile stem that widens to a flat round foot. Fine engraved patterns of lines and scrolls cover the bowl. The crystal is clear and unscratched.",
+   "material": [
+    "glass"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b61066adacba",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It stands about eight inches tall, with the fragile stem broadening at one end to a stand",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives fine crystal with engravings, about eight inches tall, with a fragile stem and a broad foot. A drink container stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:exquisite-wine-glass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "exquisite wine glass"
+ }
+}

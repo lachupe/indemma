@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Tall squat-bodied orc with brown leathery skin, very broad shoulders and long thick arms, flat hard face, small dark eyes, crude black iron shoulder plates over stained dark leather, rough belt, notched curved blade in one hand, bare clawed feet wrapped in leather, full body, neutral A-pose, plain background",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "earth brown",
+    "dull black iron",
+    "soot-stained leather",
+    "dark rust"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "brown-skinned orc",
+    "names": [
+     "A brown-skinned orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/orc/Ironbound_Marauder.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A tall brown-skinned orc, with wide arms, examines you harshly."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ettenmoors",
+     "the Northern Anduin Vale",
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall orc for its kind, with brown, leathery skin, broad shoulders and long, wide arms. Its face is flat and hard with small dark eyes. It wears crude black iron plates over stained leather and holds a notched scimitar. Use the current marauder body with the skin retinted brown and the arms and height scaled up a little.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3ed645c46eee",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall brown-skinned orc, with wide arms",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line makes it tall, brown-skinned and wide-armed; today's name-matched orc body fits once it is retinted and scaled."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:brown-skinned-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "orcs-trolls-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/brown-skinned-orc-model",
+   "sha256": "ce88de1d1322407b1537e41100d8cb8b5c6505edab103609788cb2325c5643ac",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "brown-skinned orc"
+ }
+}

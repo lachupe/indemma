@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plate leg armour pieces laid flat, front view, plain background. Many curved grey steel plates hinged together over the thigh, knee and shin, articulated overlapping lames at the knee and thigh, leather straps at the back, plain surface with small dents.",
+   "category": "armour",
+   "colours": [
+    "steel grey",
+    "dark grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "Numerous metal plates are hinged together to provide ample leg protection. The joints at the knees and thighs allow for a decent range of motion while engaged in strenuous activities.",
+    "key": "pair of plate greaves",
+    "keywords": [
+     "greaves",
+     "plate",
+     "metal"
+    ],
+    "names": [
+     "a pair of plate greaves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Full plate leg armour of many shaped metal plates hinged together over the thigh, knee and shin. Articulated joints at the knee and thigh let the leg bend. The plates are plain, held by straps behind, and dented in places.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "684f7f7e24cc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Numerous metal plates are hinged together to provide ample leg protection",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text states numerous metal plates hinged together, with joints at the knees and thighs."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-plate-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of plate greaves"
+ }
+}

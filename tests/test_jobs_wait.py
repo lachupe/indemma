@@ -1,0 +1,100 @@
+"""Recorded jobs and the one way to wait for them (tools/lib/job.sh, tools/job.sh, tools/wait_for.sh; 2026-11-15: `pgrep -f`
+waiters matched their own command line and hung for hours, others polled for a DONE line a killed job never wrote).
+
+    python3 -m unittest tests.test_jobs_wait
+"""
+import os
+import signal
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class JobsWait(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="jobs-test-"))
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.env = dict(os.environ, JOBS_DIR=str(self.tmp))
+
+    def tool(self, name, *args, timeout=30):
+        done = subprocess.run([str(ROOT / "tools" / name), *args], env=self.env, capture_output=True, text=True, timeout=timeout)
+        return done.returncode, done.stdout + done.stderr
+
+    def pid(self, name):
+        return int((self.tmp / f"{name}.job").read_text().split()[0])
+
+    def test_a_job_that_ended_well_is_done(self):
+        self.assertEqual(self.tool("job.sh", "run", "ok", "--", "true")[0], 0)
+        code, said = self.tool("wait_for.sh", "ok")
+        self.assertEqual(code, 0, said)
+        self.assertIn("ok DONE", said)
+
+    def test_a_job_that_failed_is_failed_with_its_code(self):
+        self.assertEqual(self.tool("job.sh", "run", "bad", "--", "sh", "-c", "exit 7")[0], 7)
+        code, said = self.tool("wait_for.sh", "bad")
+        self.assertEqual(code, 1, said)
+        self.assertIn("FAILED: exit 7", said)
+
+    def test_a_detached_job_is_waited_for(self):
+        self.tool("job.sh", "start", "slow", "--", "sleep", "2")
+        code, said = self.tool("wait_for.sh", "--poll=1", "slow")
+        self.assertEqual(code, 0, said)
+
+    def test_a_killed_job_ends_the_wait_as_failed(self):
+        self.tool("job.sh", "start", "killed", "--", "sleep", "60")
+        os.kill(self.pid("killed"), signal.SIGKILL)
+        began = time.time()
+        code, said = self.tool("wait_for.sh", "--poll=1", "killed")
+        self.assertEqual(code, 1, said)
+        self.assertIn("died without a status", said)
+        self.assertLess(time.time() - began, 10)
+
+    def test_a_stopped_job_says_so_at_once(self):
+        self.tool("job.sh", "start", "termed", "--", "sleep", "60")
+        os.kill(self.pid("termed"), signal.SIGTERM)
+        time.sleep(0.5)
+        code, said = self.tool("wait_for.sh", "--poll=1", "termed")
+        self.assertEqual(code, 1, said)
+        self.assertIn("FAILED: exit 143", said)
+
+    def test_the_wait_has_a_timeout_and_leaves_the_job_alone(self):
+        self.tool("job.sh", "start", "long", "--", "sleep", "8")
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "long")
+        self.assertEqual(code, 124, said)
+        os.kill(self.pid("long"), 0)   # still there
+
+    def test_a_job_never_started_is_no_record_not_a_wait_for_ever(self):
+        code, said = self.tool("wait_for.sh", "--poll=1", "--appear=1", "package-nothere")
+        self.assertEqual(code, 4, said)
+
+    def test_a_waiter_named_like_its_job_does_not_keep_itself_alive(self):
+        """The self-match trap: the waiter's own command line holds the job's name; the job is gone."""
+        self.tool("job.sh", "run", "land_package.sh-m1114p13", "--", "true")
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=5", "land_package.sh-m1114p13")
+        self.assertEqual(code, 0, said)
+
+    def test_a_new_run_of_a_name_forgets_the_old_status(self):
+        self.tool("job.sh", "run", "again", "--", "false")
+        self.tool("job.sh", "start", "again", "--", "sleep", "3")
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=1", "again")
+        self.assertEqual(code, 124, said)
+
+    def test_no_tool_waits_with_pgrep_f(self):
+        """wait_gone.sh is the one place a command-line match is allowed (it leaves its own chain out)."""
+        found = []
+        for path in sorted((ROOT / "tools").glob("*.sh")):
+            if path.name == "wait_gone.sh":
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                code = line.split("#", 1)[0]
+                if "pgrep -f" in code or "pkill -f" in code:
+                    found.append(f"{path.name}:{number}")
+        self.assertEqual(found, [], "pgrep/pkill -f in tools: wait on a job record (tools/wait_for.sh) or a pid")
+
+
+if __name__ == "__main__":
+    unittest.main()

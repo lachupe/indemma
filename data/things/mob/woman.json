@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "An ordinary village woman, full body, neutral A-pose, plain background. Brown hair tied back. Long moss green wool dress, undyed linen shawl, brown leather belt, simple shoes. Low-poly, muted earth tones.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "talk"
+   ],
+   "colours": [
+    "moss green wool",
+    "undyed linen",
+    "brown",
+    "grey"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The second line, a woman guarding her village, likely belongs to the Anduin Vale and may need a spear and plainer dress."
+   ],
+   "fit": "keep",
+   "height_m": 1.65,
+   "input": {
+    "key": "woman",
+    "names": [
+     "A woman"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "quaternius/people/Medieval_Woman.gltf"
+    },
+    "race": "man",
+    "room": [
+     "A woman is here, looking for someone to chat with.",
+     "A woman stands here carefully guarding her village."
+    ],
+    "zones": [
+     "Fornost",
+     "Tharbad",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "An ordinary woman of the town in a long wool dress of earthy brown or green, with a linen shawl and her hair tied back.",
+   "model_subject": "ordinary townswoman",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bbd8275a4c33",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0017",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A woman is here, looking for someone to chat with.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows a townswoman seeking a chat, and the medieval woman model matched by name already fits her."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:woman",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/woman-model",
+   "sha256": "704fb9a0dfce2cfdcb25602a5e2b704804156a65c93a278eead72939e60c746d",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "woman"
+ }
+}

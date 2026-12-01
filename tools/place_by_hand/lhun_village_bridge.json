@@ -1,0 +1,138 @@
+{
+	"name": "lhun-village-bridge",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:110559",
+			"frame": "",
+			"at": [
+				53.0,
+				-88.0,
+				0.0
+			],
+			"was": [
+				53.0,
+				-95.0,
+				0.0
+			],
+			"evidence": "FIX.63: the Narrow Stone Bridge (110559, \"a low arc from the top of one cliff-wall to another ... over the narrow rushing river below\") in the world over Beneath a Stone Bridge (110702, 53,-88: \"Stretching overhead, a well-crafted stone bridge crosses the span\"), one cell east of the elven village's instance (footprint 52,-88) and west of Field above a River (110558, 54,-88), which its ways lead to; MMapper drew it at 53,-95 with the village, seven cells south of the river it crosses (the user: outside the instance, over the river, one cell east)"
+		},
+		{
+			"room": "map:110562",
+			"frame": "space:cobblestone-street",
+			"at": [
+				49.5,
+				-94.5,
+				0.0
+			],
+			"size": [
+				2.0,
+				2.0
+			],
+			"was": [
+				50.0,
+				-95.0,
+				0.0
+			],
+			"evidence": "FIX.227: the village's west street two cells wide in the miniature's frame, out to its west edge, so that its way west meets Sandy Beach (110563) across the cell's west side; it still has Broad Pier (110637) north of it and the Fish Shop (110638) south; MAPEDIT.568: two cells deep too, up to the frame's north edge where the piers stood, so that its way north meets Broad Pier (110637) across the cell's north side"
+		},
+		{
+			"room": "map:110561",
+			"frame": "space:cobblestone-street",
+			"at": [
+				51.0,
+				-96.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				3.0
+			],
+			"was": [
+				51.0,
+				-95.0,
+				0.0
+			],
+			"evidence": "FIX.227: Ancient Trees, \"the village road becomes a loop here, running in a circle around a large grassy area\", three cells deep in the miniature's frame down to its south edge, so that its way south meets Low Rise (110631) across the cell's south side; the Wavecrest Tavern (110566) stays north of it"
+		},
+		{
+			"room": "map:110637",
+			"frame": "",
+			"at": [
+				52.0,
+				-87.25,
+				0.0
+			],
+			"was": [
+				50.0,
+				-94.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.568: Broad Pier (110637, \"stretches out into the junction of a wide river and Gulf of Lhun ... drops down at its northern end until it is only a foot above the water, allowing easy access in and out of the river mouth\") out of the village miniature, in the world in the south half of River Mouth's cell (110714, 52,-87), whose north half its way north leads into; its way south meets Cobblestone Street (110562) across the village cell's north side, its way west Narrow Pier (the user, 2026-11-12: \"It should be taken out of the miniature ... placed out there in the world\")",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:110713",
+			"frame": "",
+			"at": [
+				51.0,
+				-87.0,
+				1.0
+			],
+			"was": [
+				49.0,
+				-94.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.568: Narrow Pier (110713, \"meeting it at right angles ... extends out over the Gulf of Lhun, standing high above its surface\") out of the village miniature, in the world over Shallow Shoreline (110704, 51,-87), which its way down leads to; its way east meets Broad Pier (the user, 2026-11-12: \"The pier is above 110704\"); a storey over it, its way down leading down into it (FIX.593: on the shoreline's own storey the two stood in one cell)"
+		},
+		{
+			"room": "map:110714",
+			"frame": "",
+			"at": [
+				52.0,
+				-86.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				52.0,
+				-87.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.568: River Mouth (110714) the north half of its cell, Broad Pier (110637) the south half where it reaches into the river mouth, so that the river mouth's way south meets the pier across the half's line; its ways north (110684), east (Estuary 110685) and west (Shallow Shoreline 110704) still meet across their sides"
+		}
+	],
+	"spaces": {
+		"space:cobblestone-street": {
+			"remove": [
+				"map:110559",
+				"map:110637",
+				"map:110713"
+			],
+			"evidence": "FIX.63: the Narrow Stone Bridge (110559) is no room of the elven village (In Cobblestone Street): it stands in the world over the river one cell east of it, between Cobblestone Street (110560) and Field above a River (110558). FIX.227 (the user, 2026-10-16: \"it is not even clear that this is a village ... May be just make it a miniature?\"; their answer: fix it, as a miniature): the fishing hamlet is one village miniature in the cell between River Mouth (110714) and Low Rise (110631), no longer the one stand-in house of display portal: its streets, tavern, house, shop and piers drawn small, each way in on its side of the cell -- west Cobblestone Street (110562) to Sandy Beach (110563), south Ancient Trees (110561) to Low Rise, east Cobblestone Street (110560) to the bridge, north Cobblestone Street (110562) to Broad Pier (110637). MAPEDIT.568 (the user, 2026-11-12): Broad Pier (110637) and Narrow Pier (110713) out of the miniature, in the world over the water they reach into (River Mouth 110714, Shallow Shoreline 110704); the village keeps its six rooms",
+			"display": "miniature",
+			"front": "110637 south"
+		}
+	},
+	"watch": [
+		110560.0,
+		110558.0,
+		110702.0,
+		110685.0,
+		110640.0,
+		110631.0,
+		110563.0,
+		110704.0,
+		110714.0,
+		110637.0,
+		110713.0
+	]
+}

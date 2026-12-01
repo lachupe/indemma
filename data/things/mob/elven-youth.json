@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Young slender man with pointed ears and a fair face, full body, neutral A-pose, plain background. Plain undyed linen shirt, muted green vest, earth brown trousers, soft leather boots. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "muted green",
+    "earth brown",
+    "undyed linen"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.7,
+   "input": {
+    "key": "elven youth",
+    "names": [
+     "An elven youth"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven youth is busy attending to the animals."
+    ],
+    "side": "free",
+    "zones": [
+     "Rivendell",
+     "the Grey Havens"
+    ]
+   },
+   "look": "A young, slender elf tending the stable animals. He wears a plain shirt and trousers in muted green and brown, with soft boots. The current Elf model fits, shown a little smaller.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rivendell.md",
+       "git_blob": "ef3a5586e6f741ebe0424fc59d0b5ab456995fde",
+       "sha": "6d0e59d4207b"
+      },
+      "painting": {
+       "file": "areas/rivendell.jpg",
+       "words_sha": "7d2adc08b3ef"
+      },
+      "zone": "Rivendell"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "345b5998f002",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0027",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elven youth is busy attending to the animals.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the room gives his work with the animals; the plain Elf model shows a young elf well enough."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-youth",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven youth"
+ }
+}

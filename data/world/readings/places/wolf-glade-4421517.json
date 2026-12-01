@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "wolf-glade-4421517",
+ "space": "space:wolf-glade",
+ "bundle_hash": "dda5040d048d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small glade in the forest of the Northern Anduin Vale, ringed by large trees whose canopy cloaks it and whose bark bears the claw marks of wolves or worse; four forest paths meet here, one from each side. A walker can climb straight up one tall larch to its top, where sturdy branches give a perch under the open sky, a shelter from the animals heard prowling below.",
+ "kind": "glade",
+ "rooms": [
+  {
+   "key": "mume:8005545",
+   "name": "Wolf Glade",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "providing a natural cloak"
+  },
+  {
+   "key": "mume:379547",
+   "name": "At the Top of a Tall Larch",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "At the Top of a Tall Larch"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8005545",
+   "exit": "up",
+   "to": "mume:379547",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "At the Top of a Tall Larch"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "At the Top of a Tall Larch",
+   "Large sturdy branches form the base",
+   "flag:CLIMB"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8005545",
+   "exit": "north",
+   "to": "Dark Forest",
+   "what": "a way north into thick, crowded forest"
+  },
+  {
+   "room": "mume:8005545",
+   "exit": "east",
+   "to": "Mixed Forest",
+   "what": "a way east into mixed old and young forest"
+  },
+  {
+   "room": "mume:8005545",
+   "exit": "south",
+   "to": "Bleeding Forest",
+   "what": "a way south into scarred, broken forest"
+  },
+  {
+   "room": "mume:8005545",
+   "exit": "west",
+   "to": "Thick Forest",
+   "what": "a way west into dense brushy forest"
+  }
+ ],
+ "doubts": [
+  "Wolf Glade is NO_SUNDEATH although a glade reads as open ground: it is written ravine for a sunless clearing under the closed canopy of the ringing trees; the drawing should show a forest floor under leaves, not a rock-walled cleft.",
+  "The larch top is a perch in a tree, not ground: outdoor_slope is the nearest setting, and the drawing should place it in the crown of one tall larch standing in the glade.",
+  "How tall the larch is the text does not say beyond 'Tall Larch' and 'great larch'; the rise is written deep and a second look may lower it to a storey or two.",
+  "Which of the trees round the glade is the larch, and so on which side of the glade the climb stands, nobody gives; MMapper draws the top one cell north of the glade only as its usual step for a way up."
+ ]
+}

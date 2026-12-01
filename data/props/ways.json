@@ -1,0 +1,33 @@
+{
+	"_about": "What a room's words, its exit's door name and its flags say about the way up or down, read by src/world/room_ways.gd. Patterns are regular expressions over lower-case text (RoomWords.normalize()). The kinds are tried in the order listed, and the first to match the best-placed sentence wins; see RoomWays.derive().",
+	"kinds": [
+		{"kind": "rope_ladder", "words": "\\brope[- ]ladders?\\b|\\bladders? of rope\\b"},
+		{"kind": "ladder", "words": "\\bladders?\\b|\\brungs?\\b"},
+		{"kind": "rope", "words": "\\bropes? (?:hangs?|hanging|dangles?|dangling|leads?|leading|is tied|tied|descends?|descending|goes|runs? (?:up|down)|disappears|sways?)\\b|\\b(?:knotted|hanging|dangling|climbing) ropes?\\b|\\bclimb(?:s|ing)? (?:up |down )?(?:the |a )ropes?\\b|\\bropes? (?:up|down)\\b|\\bby (?:a|the) ropes?\\b|\\bold rope\\b"},
+		{"kind": "winding", "words": "\\b(?:spiral(?:ling)?|winding|twisting|circular|curving|helical) (?:stone |wooden |narrow |stairs?|stairwells?|staircases?|stairways?|steps|flights?)|\\b(?:stairs?|staircases?|stairways?|steps)\\b[^.;]{0,50}\\b(?:winds?|winding|spirals?|spiralling|coils?|curves? (?:up|down|around|round))\\b|\\bnewel\\b"},
+		{"kind": "stairs", "words": "\\bstair(?:s|case|cases|way|ways|well|wells)?\\b|\\bflights? of (?:stone |wooden |narrow |worn )?steps\\b|\\b(?:stone|wooden|worn|narrow|steep|broad|wide|rough|crude|marble|carved|few|rickety|hewn|rock|granite|slippery|crumbling|ancient|uneven|shallow) steps\\b|\\bsteps (?:lead|leading|go|going|climb|climbing|descend|descending|rise|rising|run|running|wind|winding|ascend|ascending|are cut|cut)\\b|\\bsteps (?:up|down)\\b"},
+		{"kind": "trapdoor", "words": "\\btrap-? ?doors?\\b|\\bhatch(?:way|es)?\\b"},
+		{"kind": "tree", "words": "\\bclimb(?:s|ing|ed)? (?:up |down )?(?:into |up )?(?:the |a |an )?(?:\\w+ )?(?:trees?|trunk|branches|boughs)\\b|\\b(?:up|high|higher) (?:in|into|among) (?:the |a )?(?:trees?|branches|boughs|canopy)\\b|\\btree-?tops?\\b|\\btree ?house\\b|\\bflets?\\b|\\btalans?\\b|\\b(?:lowest|lower|low|thick|sturdy|stout|great|huge|massive) (?:branch|branches|boughs?)\\b|\\b(?:trunk|branches) (?:of|to) (?:the|a|an) \\w+ ?(?:tree|oak|mallorn|beech)\\b|\\bbranches\\b[^.;]{0,40}\\b(?:climb|up|down|ladder)\\b|\\bthe trunk\\b"},
+		{"kind": "climb", "words": "\\bcliff(?:s|-face|side)?\\b|\\brock ?faces?\\b|\\bhand-?holds?\\b|\\bfoot-?holds?\\b|\\bclimb(?:s|ing|ed|able)?\\b(?! by)|\\bchimney\\b|\\bprecipice\\b|\\bcrags?\\b|\\bscramble\\b|\\bsheer (?:wall|face|drop|rock|side)s?\\b"},
+		{"kind": "slope", "words": "\\bslop(?:e|es|ed|ing)\\b|\\bramps?\\b|\\binclines?\\b|\\bscree\\b|\\b(?:passage|tunnel|path|trail|way|corridor|road|track|ground)s? (?:\\w+ )?(?:rises?|climbs?|descends?|drops?|leads? (?:up|down)|goes (?:up|down)|runs? (?:up|down)|dips?|falls? away)\\b|\\brises? (?:up|upwards|steeply|gently)\\b|\\b(?:up|down)(?:ward)?s? and (?:north|south|east|west)\\w*\\b"},
+		{"kind": "hole", "words": "\\bholes?\\b|\\bpits?\\b|\\bshafts?\\b|\\b(?:a|the|old|deep|dry|stone) wells?\\b|\\bchutes?\\b|\\bopenings? (?:in|above|below|overhead|beneath)\\b|\\bgap in the (?:floor|ceiling|roof|ground)\\b|\\bcracks?\\b|\\bcrevices?\\b|\\bfissures?\\b|\\bsinkholes?\\b|\\bburrows?\\b"}
+	],
+	"up": "\\b(?:up|upwards?|above|overhead|ascend\\w*|higher|upper|ceiling|roof|loft|attic|top|rises?|rising)\\b",
+	"down": "\\b(?:down|downwards?|below|beneath|descend\\w*|lower|underneath|depths|cellar|bottom|underground|drops?)\\b",
+	"doors": [
+		{"kind": "ladder", "name": "ladder"},
+		{"kind": "stairs", "name": "stair"},
+		{"kind": "trapdoor", "name": "trap|hatch|board|plank|floor|carpet|rug|mat|wood|lid|cover|grat|tile|flag|slat|door|ceiling|cellar|joist|rafter|beam|panel|seat|picture|fresco"},
+		{"kind": "tree", "name": "branch|trunk|stump|bark|log|canopy|tree"},
+		{"kind": "climb", "name": "cliff|hillside|climb"},
+		{"kind": "hole", "name": "."}
+	],
+	"unnamed_door": {"built": "trapdoor", "otherwise": "hole"},
+	"climb_flag": {"FOREST": "tree", "otherwise": "climb"},
+	"terrain": [["INDOORS", "stairs"], ["CITY", "stairs"], ["TUNNEL", "slope"], ["CAVERN", "slope"], ["FOREST", "tree"]],
+	"otherwise": "slope",
+	"materials": {
+		"wood": "\\b(?:wooden|wood|timber|timbered|planks?|oak|oaken|pine|beams?)\\b",
+		"stone": "\\b(?:stone|stones|rock|rocky|marble|granite|hewn|carved|masonry|brick|flagstones?)\\b"
+	}
+}

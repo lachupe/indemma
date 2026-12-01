@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A soft round skullcap made of many small triangular cloth patches sewn together, patches in faded red, ochre yellow, dull blue and moss green, fine seams, two thin cloth strings hanging from the sides as chin ties, no brim, no padding. Front three-quarter view, upright, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "faded red",
+    "ochre",
+    "dull blue",
+    "moss green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is\nmade of many brightly coloured silk pieces. The silk shimmers slightly and two\nthin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "silk cap",
+    "keywords": [
+     "silk",
+     "cap"
+    ],
+    "names": [
+     "a silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A soft, close-fitting cap sewn from many small wedge-shaped patches of silk in different colours. Two thin strings hang from the sides to tie under the chin. It is light and new, with no padding.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "384461929898",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0028",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of many brightly coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a patchwork cap of coloured silk pieces with two tie strings. The colours are muted to suit the client, and the shimmer is left to the material."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silk cap"
+ }
+}

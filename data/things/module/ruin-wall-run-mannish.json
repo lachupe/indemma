@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A straight section of ruined old grey stone wall, 4 m long, 2.5 m tall and 1.2 m thick at the foot, the ends and bottom cut flat. Close-fitted dressed grey blocks, the top broken and uneven with one lower gap, a few fallen blocks leaning at the foot, bands of moss and grass on top, some ivy hanging from the broken edge. Weathered, old, no ornament, no roof. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Mannish/Dunedain old stonework, Third Age ruin",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "sides-look-r3: ruin pieces for sides where the words say ruin; FEAT.178 row \"ruined wall run kit\"; Weather Hills and Cardolan ruins (Dunedain grey stone)",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A side blocker for ruined places: a broken wall run, instead of the intact wall stand-in."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-wall-run-mannish",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-ruin-wall-run-mannish",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0ed-3276-7285-8e82-90e68c54cfbf",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-ruin-wall-run-mannish/still_*.png on arch)",
+   "bytes": 2994124,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Ruin_Wall_Run_Mannish.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-ruin-wall-run-mannish",
+   "md5": "e964bf5e5f04ea68e2568ca9d6b6ebf4",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: dressed grey blocks, top broken low in the middle, a little ivy; ends flat; 2903 triangles, 4 m long"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/ruin-wall-run-mannish",
+   "sha256": "e6c64d3884ff847ad9bb8b167ae14f928692cad454130767cf5631c1b8421c43",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

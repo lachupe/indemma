@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bunch of rosemary leaves, narrow needle-shaped leaves on one short thin woody brown sprig, dark sage green leaves with pale grey-green undersides, laid flat, top view, plain light background, single object.",
+   "category": "other",
+   "colours": [
+    "dark sage green",
+    "pale grey-green",
+    "woody brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "These leaves are very slender and have retained their colour even though they have been picked. They give off a faint scent of rosemary.",
+    "identify": "plant",
+    "key": "several needlelike leaves",
+    "keywords": [
+     "leaves",
+     "rosemary",
+     "needlelike",
+     "herb"
+    ],
+    "names": [
+     "several needlelike leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A small loose bunch of slender, needle-shaped rosemary leaves, a few still on a short woody sprig. The leaves are narrow and stiff, dark green on top and paler beneath. They are freshly picked and have kept their colour.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "85cd15519cc2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "These leaves are very slender and have retained their colour",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes slender leaves that kept their colour and smell of rosemary. It is a herb that stays in the pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:several-needlelike-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "several needlelike leaves"
+ }
+}

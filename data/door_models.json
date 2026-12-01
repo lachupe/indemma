@@ -1,0 +1,11 @@
+{
+	"_comment": [
+		"Door models by the door's name (RoomDoors.door_model(), dress_model()): a door of the wall whose name is here is drawn with the model over its slab, carved face to the room it is hidden from. The user, 2026-10-09 (TODO MAPEDIT.21): a table by name, \"statuary\" first; each further name one entry and one generated model, with the user's yes on its cost."
+	],
+	"doors": {
+		"statuary": {
+			"model": "res://assets/doors/meshy/Statuary_Door_Meshy.glb",
+			"why": "MAPEDIT.21, the user: \"The statuary door model must be replaced\". A Great Hall (34276) south, Moria: a door hidden among the hall's statues; the Small Alcove (38018) behind it says \"The northern wall is smooth and well fit, revealing a moveable slab\". Meshy picture and meshy-t2 model from docs/statuary-door-prompt.json (21 credits; the statue lost its head and beard in the model, the user: use this one)."
+		}
+	}
+}

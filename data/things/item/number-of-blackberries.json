@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of ripe blackberries on a short green stem, side view, plain background. Round, deep purple-black berries made of tiny glossy beads, stem attached at one end.",
+   "category": "other",
+   "colours": [
+    "deep purple-black",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "A short stem is still fastened to the berries, breaking of the smooth, round surface. The berries are dark in colour and they look very tasty indeed.",
+    "identify": "food",
+    "key": "number of blackberries",
+    "keywords": [
+     "blackberries",
+     "berries"
+    ],
+    "names": [
+     "a number of blackberries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small cluster of dark, round blackberries still attached to a short green stem. The berries are smooth-surfaced and glossy.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cf8f5cbfae37",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A short stem is still fastened to the berries",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark berries and the short stem still attached."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:number-of-blackberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "number of blackberries"
+ }
+}

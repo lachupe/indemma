@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "construct",
+   "basis": "guess",
+   "brief": "A light round wooden shield faced with brown leather, with a dull iron rim and a dull iron boss, standing upright on its edge. Plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "dark wood",
+    "brown leather",
+    "dull iron"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "This is probably an item or a quest entry, not a mob, and may not need a model at all."
+   ],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "light shields",
+    "names": [
+     "Light shields"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx",
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "location": "See Maps",
+     "strategy": "To achieve shield of Cardolan you must go to Malardil's castle some nw of Tharbad and kill Malardil. All doors in his castle are locked, and most can be opened with castle key. Two mobs load this key: Malardil himself and rogue above hatch (s u from entrance). First kill gypsy woman: she casts. Malardil is soloable by any legend level char , and also easy to stab at hero level. Shiny dagger, amethyst and silver key for MA picks upgrade (in the pouch) loads on Malardil too. All castle is portable. Arthedain loads on the ground in Bill Ferny's house. Kill Ferny and all his thugs (they all soloable by any class on hero level), get root from Bill's corpse - it's key for secret wall east of him ("
+    }
+   },
+   "look": "This seems to be a set of quest shields, the shields of Cardolan and Arthedain, rather than a creature. If it must be drawn, show a light round shield of wood faced with leather and a dull iron rim, resting upright.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "459aa88d055d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The wiki text is a guide to getting the shields of Cardolan and Arthedain, not a description of a mob. The human Hunter model has nothing to do with it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:light-shields",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "light shields"
+ }
+}

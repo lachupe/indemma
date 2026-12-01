@@ -1,0 +1,41 @@
+---
+id: "FIX.340"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+stage_note: "landed on main: e312554d0 (2026-11-01) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# FIX.340 — Props: no house frontage where the building the words name is already drawn next door
+## Goal and scope
+
+User: props bake puts cottages/house frontages wherever a room says "building", but the building is the next room, already drawn (Backyard 15125/15124/15127 by The Huge Wooden Building 15120/15121). Cause: tools/props_bake.py hut_nearby() only knew hut/house names. Fix: tools/props_drawn.py drawn_building() (INDOORS or building/hall/tower named neighbour) suppresses the frontage.
+
+## Acceptance
+
+- No house/hut frontage in a room with a drawn building within NEAR_STEPS by the ways out.
+- Frontages with no drawn building near are kept.
+
+## Validation
+
+python3 -m unittest tests.test_props_frontage_rule tests.test_props_bake tests.test_props_layer_fresh; tools/props_bake.sh
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

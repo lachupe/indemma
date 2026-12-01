@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "the-valley-edge-1599541",
+ "space": "space:the-valley-edge",
+ "bundle_hash": "d27660a4595b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A stretch of the western rim of the Anduin valley where the bushland to the west gives way to flatter ground, with a huge rock some twenty feet high standing at the edge. A walker can climb the rock to a bird-fouled top with a wide view east to the river, and come back down by its western edge; a climb down leads off the rim into the vale below.",
+ "kind": "rock",
+ "rooms": [
+  {
+   "key": "mume:11200500",
+   "name": "The Valley Edge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ground becomes flatter"
+  },
+  {
+   "key": "mume:6833891",
+   "name": "On Top of the Huge Rock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "A wide vista opens up"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11200500",
+   "exit": "up",
+   "to": "mume:6833891",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "A huge rock, some twenty feet high"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A huge rock, some twenty feet high",
+   "The sides of the rock are sheer",
+   "On Top of the Huge Rock"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11200500",
+   "exit": "north",
+   "to": "The Valley Edge",
+   "what": "the valley rim going on north"
+  },
+  {
+   "room": "mume:11200500",
+   "exit": "south",
+   "to": "The Valley Edge",
+   "what": "the valley rim going on south"
+  },
+  {
+   "room": "mume:11200500",
+   "exit": "west",
+   "to": "Among the Strange Bushes",
+   "what": "the bushy ground to the west"
+  },
+  {
+   "room": "mume:11200500",
+   "exit": "down",
+   "to": "Fertile Cove",
+   "what": "a climb down the sloping edge into the vale"
+  }
+ ],
+ "doubts": [
+  "The rock top is written over the Valley Edge because the rock stands in that room with sheer sides, but no text says 'directly overhead'; a second look should decide whether to draw it as a rock standing beside the room's ground (along) instead.",
+  "The rock is some twenty feet high, more than a storey; check whether rise should be deep rather than storey.",
+  "The only climbable side of the rock is its western edge, so the rock body should lie east of where the walker climbs, but no bearing for the rock within the room is given; MMapper draws the top one cell north.",
+  "The mapper gives the rock top terrain MOUNTAINS though it is a single twenty-foot rock on grassland; draw it as a boulder, not a mountain."
+ ]
+}

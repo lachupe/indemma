@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "guess",
+   "brief": "Wolverine, stocky low-slung body, short thick legs, broad paws with long pale claws, shaggy dark brown fur with a pale tan stripe along each flank, blunt broad head, small round ears, bushy tail. Side view, standing, plain background, low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "run"
+   ],
+   "colours": [
+    "dark umber brown",
+    "dull tan",
+    "grey-brown",
+    "bone"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.45,
+   "input": {
+    "key": "grim wolverine",
+    "names": [
+     "grim wolverine"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A heavy-bodied, low-slung wolverine with short thick legs, broad paws and long pale claws. Its shaggy dark brown fur has a pale tan band along the flanks, and it has a blunt head and a bushy tail. It moves with a hunched, scowling bearing.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c4faf7f87d63",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name gives a wolverine, and the current rat model is the wrong animal. A new four-legged beast needs Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grim-wolverine",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grim wolverine"
+ }
+}

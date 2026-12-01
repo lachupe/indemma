@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "implied",
+   "brief": "A single butterfly, wings spread, top-side three-quarter view, plain background. Broad rounded wings patterned in soft rust orange and ochre with dark brown edges and small cream spots, slim dark body, thin antennae. Low-poly, simple flat materials, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly"
+   ],
+   "colours": [
+    "rust orange",
+    "ochre",
+    "dark brown",
+    "cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.05,
+   "input": {
+    "key": "colourful butterfly",
+    "names": [
+     "A colourful butterfly"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A colourful butterfly is fluttering around here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A butterfly with broad wings patterned in rust orange, ochre and dark brown, with cream spots. Its body is slim and dark. It flutters erratically. The colours stay soft and natural rather than bright.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e1e1218f5064",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A colourful butterfly is fluttering around here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The room line only says it is colourful and fluttering. The wasp model chosen by name is the wrong insect, so a butterfly is needed, coloured in the client's muted palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:colourful-butterfly",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "colourful butterfly"
+ }
+}

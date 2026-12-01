@@ -1,0 +1,152 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-farmstead-12408278",
+ "space": "space:inside-the-farmstead",
+ "bundle_hash": "15b2a3e1ba94",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Beorn's farmstead inside its high thorn hedge: through the hidden gate in the west a walker comes onto a gardened meadow that slopes gently southeast, past beehive fields, a stable and outbuildings to a courtyard before the long wooden house. The hall is roofed timber with a door south onto a veranda over the flower gardens, from which a garden path loops back north past the barn.",
+ "kind": "farmstead",
+ "rooms": [
+  {
+   "key": "mume:2706771",
+   "name": "Inside the Farmstead",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "ground seems to descend slightly southeastwards"
+  },
+  {
+   "key": "mume:16659059",
+   "name": "Gardens by the Hedge",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the vivid\ngarden, that shines"
+  },
+  {
+   "key": "mume:8548524",
+   "name": "A Track through the Gardens",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This wide path goes down through the hillside"
+  },
+  {
+   "key": "mume:6460537",
+   "name": "In Front of a Barn",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "comes running through wide gardens"
+  },
+  {
+   "key": "mume:6673579",
+   "name": "The Giant Beehives",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A deafening noise fills the air"
+  },
+  {
+   "key": "mume:2004822",
+   "name": "Path through Some Outbuildings",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the animals can lie on the grass"
+  },
+  {
+   "key": "mume:15573418",
+   "name": "The Garden Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Running through the wide gardens"
+  },
+  {
+   "key": "mume:10257530",
+   "name": "Beorn's Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This little long building always seems"
+  },
+  {
+   "key": "mume:11188952",
+   "name": "A Wooden Granary",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This high square building is divided"
+  },
+  {
+   "key": "mume:714704",
+   "name": "The Courtyard",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the sides\nof this little courtyard"
+  },
+  {
+   "key": "fp:64b689d048a2",
+   "name": "Flowered Gardens",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "like a great rainbow over the ground"
+  },
+  {
+   "key": "mume:15896248",
+   "name": "Beorn's Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "support the roof that, like the walls"
+  },
+  {
+   "key": "fp:27013cc6a1a8",
+   "name": "A Veranda by the Gardens",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This extensive porch, propped on wooden posts"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "ground seems to descend slightly southeastwards",
+   "This wide path goes down through the hillside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2706771",
+   "exit": "west",
+   "to": "A Belt of Tall and Very Ancient Oaks",
+   "what": "the broad wooden gate in the thorn hedge"
+  }
+ ],
+ "doubts": [
+  "Only the gate room is flagged SUNDEATH; the other open garden, track and courtyard rooms have no sun flag and are read as under the sky from their text, which a check of their flags in game could confirm.",
+  "The text says the ground descends slightly southeast from the gate down to the house, a gentle slope with no storey step; the drawing should lower the southern rooms a little without a level change, and nobody gives how much.",
+  "A Veranda by the Gardens is mapped as FIELD but its text is a roofed porch on wooden posts with broad steps down into the garden; it is read as indoors (built), and whether the drawing wants it open-sided under the house roof should be checked.",
+  "The found layer draws this place as a gate (its entrance); the text makes it a whole hedged farmstead of gardens, outbuildings and a long house, which should be drawn in place behind the hedge rather than as a gate."
+ ]
+}

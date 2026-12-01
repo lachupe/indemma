@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "A stooped older man standing in A-pose, full body, on a plain background. He wears a long stained brown wool robe with a heavy scorched leather apron over it and his sleeves rolled up. A belt of small pouches and corked bottles hangs at his waist and he holds a dull green glass flask. Short grey beard. Muted earthy colours.",
+   "build": "lean",
+   "carries": [
+    "glass flask",
+    "belt of small bottles and pouches"
+   ],
+   "clips": [
+    "work",
+    "pour",
+    "cower"
+   ],
+   "colours": [
+    "umber brown",
+    "scorched leather",
+    "undyed wool",
+    "dull green glass",
+    "soot grey"
+   ],
+   "culture": "mannish",
+   "doubts": [
+    "The game gives no race. A man is assumed."
+   ],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "alchemist",
+    "names": [
+     "The Alchemist"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "The Alchemist is here, carrying out some dangerous-looking experiments."
+    ]
+   },
+   "look": "A stooped man of middle years in a long, stained brown robe with a heavy leather apron over it and the sleeves rolled up. His hands and apron are scorched and stained. He holds a glass flask and has a belt of small pouches and stoppered bottles, and he moves with careful, absorbed hands. Use the robed monk body with the apron, flask and pouches added.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "efd48749167b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carrying out some dangerous-looking experiments",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room shows him at dangerous experiments, which calls for an apron, stains and glassware. The monk robe already chosen by name is a fair base to build on."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:alchemist",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "alchemist"
+ }
+}

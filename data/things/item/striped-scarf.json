@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long thick woven wool scarf laid straight, about five feet long, with even crosswise stripes in dark red, oatmeal and forest green, and short fringes at both ends. Laid flat, top view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "dark red",
+    "oatmeal",
+    "forest green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours are not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "striped scarf",
+    "keywords": [
+     "scarf",
+     "striped"
+    ],
+    "names": [
+     "a striped scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long woven scarf about five feet in length with even crosswise stripes and short fringed ends. The weave is thick and of good quality, and the scarf is new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7b66e00e1db2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the length and its use against the cold, which suits wool. It is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped scarf"
+ }
+}

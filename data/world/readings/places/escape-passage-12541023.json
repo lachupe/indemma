@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "escape-passage-12541023",
+ "space": "space:escape-passage-2",
+ "bundle_hash": "b6f336c8ef60",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "The rooms cut into the rock under an orc tower in the Grey Mountains: a chamber hacked out with axes under a trap-door from the barracks, a carved hall where the garrison sleeps round a fire, a mouldy alcove, the captain's round quarters, and behind the captain's desk a hidden chamber with a metal ladder up to a grille, the garrison's last way out. The walker comes down through the trap-door and, if he finds the desk, leaves by the ladder onto the road before the tower.",
+ "kind": "cellar",
+ "rooms": [
+  {
+   "key": "mume:14629994",
+   "name": "Escape Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "buried deep below the rocky pinnacle"
+  },
+  {
+   "key": "mume:16099447",
+   "name": "Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "carved with more skill or care"
+  },
+  {
+   "key": "mume:13160966",
+   "name": "Carved Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this hall was carved from"
+  },
+  {
+   "key": "mume:11947247",
+   "name": "Musty Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an alcove carved out of the"
+  },
+  {
+   "key": "mume:10207823",
+   "name": "Hewn Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A doorway was cleaved from the rock"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "buried deep below the rocky pinnacle",
+   "this hall was carved from"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10207823",
+   "exit": "up",
+   "to": "Barracks",
+   "what": "a faint trap-door in the ceiling, up into the Barracks of the tower"
+  },
+  {
+   "room": "mume:14629994",
+   "exit": "up",
+   "to": "A Road through the Grey Mountains",
+   "what": "a small metal ladder to a passage blocked by a metal grille, coming out on the road before the tower; no way back in"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is INDOORS for all five and the first room has no sun flag; every room's words say carved rock under the tower, so all five are read under rock and hewn, none under a built roof.",
+  "The five rooms lie on one floor under the tower's Barracks (a trap-door in the ceiling) AND under the road in front of the tower (the ladder): both ways out go up, and the text says 'buried deep', not how deep.",
+  "These rooms belong with the tower above them (the place 'barracks'): one building's lowest floor, found as a place of its own."
+ ]
+}

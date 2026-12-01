@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A single honeybee, side view, plain background. Round fuzzy dark brown thorax, plump abdomen banded in dull honey gold and black with a soft metallic golden sheen, four smoky translucent wings, short black legs, small sting. Low-poly, simple flat materials, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_sting",
+    "work"
+   ],
+   "colours": [
+    "honey gold",
+    "dark umber brown",
+    "smoky wing grey",
+    "black"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.02,
+   "input": {
+    "key": "angry bee",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This bee looks quite angry, maybe just very busy with what it is doing and doesn't like the interference of intruders\nlike you. You notice that its abdomen shines with an unusual golden lustre.",
+     "kind": "flying insect",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "An angry bee",
+     "an angry bee"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "An angry bee is working on a honeycomb here.",
+     "An angry bee is here, collecting nectar from all the flowers of the garden."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "the Central Anduin Vale",
+     "the Northern Anduin Vale",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A honeybee scaled up for readability. It has a fuzzy brown-black thorax, and its banded abdomen has a dull golden sheen. It has four smoky translucent wings and a short sting, and it darts in an agitated way. Keep the wasp body, but make it rounder and hairier, and recolour it from wasp yellow to honey gold and dark brown.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3143859205d9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "its abdomen shines with an unusual golden lustre",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text says the bee works honeycomb and has a golden-lustred abdomen. The wasp model has the right body class, but its colouring and slim build read as a wasp, so it needs a recolour and a rounder body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:angry-bee",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "angry bee"
+ }
+}

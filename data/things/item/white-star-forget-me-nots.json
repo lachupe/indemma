@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small cluster of tiny star-shaped flowers with light blue petals and white-yellow centres on thin green stems, laid flat, top view, plain background, soft blue, white and green colours, low-poly",
+   "category": "other",
+   "colours": [
+    "light blue",
+    "white",
+    "pale yellow",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The keyword simbelmynë suggests white flowers, but the text says light blue petals; the text is followed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "These beautiful star-shaped blooms have light blue petals and a white-yellow\nring together with a slight minty scent. Some say that this flora will keep\nyour love from forgetting you and serve as a symbol of love.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "white-star forget-me-nots",
+    "keywords": [
+     "simbelmynë",
+     "flower",
+     "flowers",
+     "white-star",
+     "forget-me-nots",
+     "cluster"
+    ],
+    "names": [
+     "some white-star forget-me-nots"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small cluster of tiny star-shaped flowers with light blue petals and a white-yellow ring at the centre, on thin green stems. Fresh.",
+   "material": [
+    "petal",
+    "stem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2d2939fb0f3a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "star-shaped blooms have light blue petals and a white-yellow\nring",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The description gives star-shaped blooms with light blue petals and a white-yellow ring. It is a plant kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-star-forget-me-nots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white-star forget-me-nots"
+ }
+}

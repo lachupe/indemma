@@ -1,0 +1,69 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-hut-11187317",
+ "space": "space:inside-the-hut",
+ "bundle_hash": "2538caafe267",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A hunters' hut of split logs at the end of a mountain path, with a tidy garden before its door. Inside are an entrance room, a living room with a table and trophies, a kitchen with a black stove to the north and sleeping quarters with straw pallets to the south: four rooms on one floor under one roof.",
+ "kind": "hut",
+ "rooms": [
+  {
+   "key": "mume:15448522",
+   "name": "Inside the Hut",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made of closely fitted split logs"
+  },
+  {
+   "key": "mume:14420684",
+   "name": "Living Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "belonging to the occupants of this hut"
+  },
+  {
+   "key": "mume:4022231",
+   "name": "Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with a chimney climbing the wall"
+  },
+  {
+   "key": "mume:1160025",
+   "name": "Sleeping Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "sleeping on the bare floorboards"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "made of closely fitted split logs",
+   "The hut extends to the west"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15448522",
+   "exit": "east",
+   "to": "End of the Path",
+   "what": "the hut's wooden door, onto the garden at the end of the path"
+  }
+ ],
+ "doubts": [
+  "The mapper's terrain is CAVERN for the Kitchen and TUNNEL for the Sleeping Quarters, and the client's rules count three of the four rooms as underground. The text is a log hut throughout (a stove with a chimney, shelves, a cupboard; floorboards, a lamp, a chest): all four are read `indoors` and built. No sun flag is set on any of them, so nothing measured decides it.",
+  "All four rooms are flagged DARK though the hut is lived in; the flag stands."
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small pile of three or four loose curved white lily petals with a faint yellow tint and torn edges, laid flat, top view, plain background, soft white and pale yellow colours, low-poly",
+   "category": "other",
+   "colours": [
+    "white",
+    "pale yellow",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The petals are white, and slightly yellow. They seem to have been broken from larger petals. A faint and pleasant scent still surrounds them.",
+    "identify": "plant",
+    "key": "white petals",
+    "keywords": [
+     "petals",
+     "lily",
+     "white"
+    ],
+    "names": [
+     "some white petals"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A few loose, curved white petals with a slight yellow tint, broken off from larger lily petals, so their edges are torn. Small and fragile.",
+   "material": [
+    "petal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b8590279746",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The petals are white, and slightly yellow. They seem to have been broken from larger petals.",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.002
+   ],
+   "v": "iw-1",
+   "why": "The text says the petals are white and slightly yellow and broken from larger petals, and the keyword names a lily. It is a pack item."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-petals",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white petals"
+ }
+}

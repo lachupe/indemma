@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Squat crooked orc, swart grey-green skin, brutally scarred face, torn ear, split lip, crude black iron shoulder plates and breastplate over dark ragged leather, holding a long leather lash whip, crude cleaver at belt, hunched cruel stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [
+    "whip",
+    "cleaver on belt"
+   ],
+   "clips": [
+    "attack_whip",
+    "attack_slash"
+   ],
+   "colours": [
+    "swart grey-green",
+    "crude black iron",
+    "dark rag brown",
+    "dried blood brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "grachul the ohurk-murg",
+    "names": [
+     "Grachul the Ohurk-murg"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "standout7/goblin/Basic_Goblin.glb"
+    },
+    "race": "orc",
+    "room": [
+     "The brutally disfigured lieutenant of the lurg whips his charges."
+    ],
+    "side": "shadow"
+   },
+   "look": "A squat, swart orc lieutenant, brutally disfigured, with a split lip, a torn ear and thick scars across his face. He wears crude black iron plates over rags and leather and wields a long lash whip, with a notched cleaver at his belt. He is hunched and cruel, driving others before him. The goblin body is kept, with the scars, black iron and whip added.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6cae6e6d7e33",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0059",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The brutally disfigured lieutenant of the lurg whips his charges.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His room line calls him a brutally disfigured lieutenant who whips his charges, so the orc body stays and he gains scars, a whip and crude iron."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grachul-the-ohurk-murg",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grachul the ohurk-murg"
+ }
+}

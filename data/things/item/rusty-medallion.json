@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round locket medallion of dull gold-coloured metal with faint silvery streaks, hinged lid covered in many tiny raised flowers, daisy-chain pattern around the edge, tarnished with green patina and brown rust spots, front view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "silver grey",
+    "verdigris green",
+    "rust brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how it is worn; a neck chain is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of the medallion is golden in colour with a few silvery threads\nrunning across its surface. Yet its material is neither gold nor silver as it\nis very light and tarnished by greenish mould and brownish spots of rust. A\nprofusion of tiny flowers decorates the finely crafted lid and a daisy-chain\npattern runs along the sides.",
+    "flags": [
+     "Enchanted",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "locked, pickproof container",
+    "key": "rusty medallion",
+    "keywords": [
+     "medallion",
+     "rusty"
+    ],
+    "names": [
+     "a rusty medallion"
+    ],
+    "now": {},
+    "type": "Locked, pickproof container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A small round locket-medallion with a hinged lid, made of a light gold-coloured metal threaded with silvery streaks. The lid is finely worked with a profusion of tiny flowers, and a daisy-chain pattern runs around the sides. It is tarnished with greenish mould and brown rust spots.",
+   "material": [
+    "alloy"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "00827d9097c7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A profusion of tiny flowers decorates the finely crafted lid and a daisy-chain\npattern runs along the sides",
+   "shown": "worn",
+   "size_m": [
+    0.05,
+    0.05,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text gives a flower-decorated lid, a daisy-chain rim and a tarnished, rusted surface. It is a locked locket, worn about the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rusty-medallion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rusty medallion"
+ }
+}

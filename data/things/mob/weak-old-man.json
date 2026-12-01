@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A frail stooped old man with long grey hair and a long grey beard, wearing a once-fine long robe of dark wool with faded trim, torn and stained, worn shoes. Full body, neutral A-pose, plain background, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sit",
+    "talk"
+   ],
+   "colours": [
+    "faded wine red",
+    "dark grey wool",
+    "dull gold trim",
+    "grey hair"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.7,
+   "input": {
+    "key": "weak old man",
+    "names": [
+     "A weak old man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A weak old man, with long hair and beard, clad in noble yet torn clothes."
+    ]
+   },
+   "look": "A frail, stooped old man with long grey hair and a long beard. He wears once-fine robes of dark wool with faded trim, now torn and stained. He stands weakly with an empty hand held out.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ce18813e0c53",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0070",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "with long hair and beard, clad in noble yet torn clothes",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room line says long hair and beard and noble yet torn clothes, so a fallen noble. The Adventurer body is too young and fit to show him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:weak-old-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "weak old man"
+ }
+}

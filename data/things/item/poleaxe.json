@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long polearm: a straight dark wooden pole about eight feet long topped with a large heavy single axe blade of dull grey iron, held on by iron straps and rivets, with a short spike at the top and a small iron butt cap. Shown upright, side view, on a plain background.",
+   "category": "weapon",
+   "colours": [
+    "dull iron grey",
+    "dark brown wood"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not mention a top spike; it is added because the game classes it as cleaving of stabbing nature."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "satisfactory",
+     "damage": "considerable",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "very slow",
+     "weapon_class": "cleaving",
+     "weight_words": "nine pounds",
+     "wield": "wielded two-handed"
+    },
+    "damage": 13.3,
+    "description": "This weapon was made by attaching an axeblade to an eight-foot pole. The blade is longer and heavier than that of a halberd, and the pole is longer.",
+    "identify": "metal cleaving weapon of stabbing nature",
+    "key": "poleaxe",
+    "keywords": [
+     "poleaxe",
+     "axe",
+     "tweapon"
+    ],
+    "names": [
+     "a poleaxe"
+    ],
+    "now": {},
+    "type": "Two-Handed Weapons",
+    "weight": 393
+   },
+   "kit": "greataxe",
+   "look": "A long wooden pole, about eight feet, with a large heavy axe blade fixed near the top, longer than a halberd's blade. The blade is plain iron, wedged and riveted to the haft with iron straps, with a short spike at the top. It is new, of plain common make.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1e7aa881973d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "attaching an axeblade to an eight-foot pole",
+   "shown": "on back",
+   "size_m": [
+    2.45,
+    0.4,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes an axe blade on an eight-foot pole, larger than a halberd's. The greataxe kit has the right head but far too short a haft, so it needs its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:poleaxe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "poleaxe"
+ }
+}

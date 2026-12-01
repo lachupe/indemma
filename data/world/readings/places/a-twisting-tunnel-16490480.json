@@ -1,0 +1,571 @@
+{
+ "prompt": "pr-1",
+ "place": "a-twisting-tunnel-16490480",
+ "space": "space:the-old-orc-caves",
+ "bundle_hash": "4d6da8b6aaca",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's account of the place, which this reading's own stated sky changed when it was applied through the found layer (branch found, TODO B.6): the rules' cave holds 50 rooms, not 51 (the watch room, roofed, is no longer under rock; the Pandora layer still places it in the cave's frame), its evidence and note say so, and its skies count underground 49. The reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "The orc-hold of the Morgundul under the Redhorn: behind a stone slab on a mountain trail lie a guardroom, a high torch-lit cavehall, cells, a torture chamber and long tunnels, some natural and some carved through the red rock. A hidden stair climbs from the guardroom to a windowed watch room high over the pass; a pit and a ladder lead down under the torture chamber and a burrow, and in the north-west a tunnel descends steeply to an underground lake.",
+ "kind": "orc caves",
+ "rooms": [
+  {
+   "key": "mume:11259183",
+   "name": "A Cave Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an ample natural cavern"
+  },
+  {
+   "key": "mume:11921428",
+   "name": "A Guardroom",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "spacious guardroom with cold rock walls"
+  },
+  {
+   "key": "mume:5000747",
+   "name": "Tunnel under the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved through the solid red rock"
+  },
+  {
+   "key": "mume:9944",
+   "name": "A Winding Stone Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "stairs have been carved into the rock"
+  },
+  {
+   "key": "mume:14314029",
+   "name": "Under the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the unseen ceiling high above"
+  },
+  {
+   "key": "mume:13156908",
+   "name": "The Redhorn Pass Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "dimly lit by six narrow windows"
+  },
+  {
+   "key": "mume:398807",
+   "name": "Tunnel Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "its red rock walls"
+  },
+  {
+   "key": "mume:10018126",
+   "name": "Tunnel Bend",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "narrow opening in the east wall"
+  },
+  {
+   "key": "mume:6620544",
+   "name": "High Cavehall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a high majestic cavehall"
+  },
+  {
+   "key": "mume:2052238",
+   "name": "A Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel ceiling beams are so low"
+  },
+  {
+   "key": "mume:4570780",
+   "name": "A Kennel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small cave has been hewn"
+  },
+  {
+   "key": "mume:10189883",
+   "name": "High Cavehall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the faint outline of the ceiling"
+  },
+  {
+   "key": "mume:10461732",
+   "name": "High Cavehall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The red rock walls of the cavehall"
+  },
+  {
+   "key": "mume:5042776",
+   "name": "A Low Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The low, greystone tunnel"
+  },
+  {
+   "key": "mume:5000458",
+   "name": "A Dark Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "low ceiling and bare rock walls"
+  },
+  {
+   "key": "mume:3921180",
+   "name": "A Warg Pen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "in a room so low"
+  },
+  {
+   "key": "mume:4733859",
+   "name": "A Descending Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "deeper into the heart of the Redhorn"
+  },
+  {
+   "key": "mume:12272352",
+   "name": "A Niche",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the same red stone walls"
+  },
+  {
+   "key": "mume:10111194",
+   "name": "High Cavehall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The red rock walls, blackened by"
+  },
+  {
+   "key": "mume:2458819",
+   "name": "A Tunnel Intersection",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This worn tunnel slopes gently"
+  },
+  {
+   "key": "mume:10200763",
+   "name": "Torture Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You have reached a dark cave"
+  },
+  {
+   "key": "mume:16031273",
+   "name": "A Burrow",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "standing in a natural burrow"
+  },
+  {
+   "key": "mume:9351893",
+   "name": "A Dark Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "low ceiling and bare rock walls"
+  },
+  {
+   "key": "mume:5640154",
+   "name": "A Turn in a Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "deeper into the heart of the"
+  },
+  {
+   "key": "mume:7262178",
+   "name": "A Dark Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the small grotto leaves the passage"
+  },
+  {
+   "key": "mume:8763926",
+   "name": "A Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stone tunnel runs north-south here"
+  },
+  {
+   "key": "mume:3426756",
+   "name": "Tunnel Bend",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hewn into the red rock"
+  },
+  {
+   "key": "mume:7830564",
+   "name": "A Steeply Descending Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "roughly hewn into the rocky floor"
+  },
+  {
+   "key": "mume:4669240",
+   "name": "A Smelly Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "It's a dark sullen cave"
+  },
+  {
+   "key": "mume:790457",
+   "name": "A Stairway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "hewn into the grey rock of the mountain"
+  },
+  {
+   "key": "mume:15331877",
+   "name": "Chamber of Suffering",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The red stone of the chamber walls"
+  },
+  {
+   "key": "mume:13596458",
+   "name": "A Narrow Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "slight downward slope towards the north"
+  },
+  {
+   "key": "mume:1021816",
+   "name": "A Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The narrow tunnel is coming from"
+  },
+  {
+   "key": "mume:4334180",
+   "name": "Tunnel into the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carving it through the red rock"
+  },
+  {
+   "key": "mume:9695512",
+   "name": "A Tunnel to the Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The narrow tunnel comes from the south"
+  },
+  {
+   "key": "mume:4005117",
+   "name": "Torturer's Laboratory",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A long, low tunnel extends"
+  },
+  {
+   "key": "mume:2408342",
+   "name": "Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a spacious cavern with reddish stone walls"
+  },
+  {
+   "key": "mume:15021866",
+   "name": "Small Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "roughly hewn into the solid rock"
+  },
+  {
+   "key": "mume:507464",
+   "name": "A Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "through the red rock mountain base"
+  },
+  {
+   "key": "mume:7727596",
+   "name": "Tunnel Junction",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel floor is even and smooth"
+  },
+  {
+   "key": "mume:8304858",
+   "name": "A Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Its appearance is clearly natural"
+  },
+  {
+   "key": "mume:8318154",
+   "name": "A Natural Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "red rock of Caradhras, but carefully smoothed"
+  },
+  {
+   "key": "mume:3740204",
+   "name": "Tunnel End",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel comes to an abrupt end"
+  },
+  {
+   "key": "mume:8702017",
+   "name": "A Twisting Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a steeply descending slope towards"
+  },
+  {
+   "key": "mume:2037496",
+   "name": "A Dimly Lit Cavern",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hewn into the red rock of Caradhras"
+  },
+  {
+   "key": "mume:9136570",
+   "name": "A Descending Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "footholds have been hewn into the stone"
+  },
+  {
+   "key": "mume:6411034",
+   "name": "Small Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "carved into the solid mountain"
+  },
+  {
+   "key": "mume:5833491",
+   "name": "A Tunnel Fork",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the tunnel splits into the three"
+  },
+  {
+   "key": "mume:14561414",
+   "name": "A Stone Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "stalagmites hanging from the ceiling"
+  },
+  {
+   "key": "mume:11809087",
+   "name": "A Storeroom",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a small dry cave"
+  },
+  {
+   "key": "mume:15206625",
+   "name": "An Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A great underground lake"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11921428",
+   "exit": "up",
+   "to": "mume:9944",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "rising sharply upwards"
+  },
+  {
+   "from": "mume:9944",
+   "exit": "up",
+   "to": "mume:13156908",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A stone stairway descends into the darkness"
+  },
+  {
+   "from": "mume:10200763",
+   "exit": "down",
+   "to": "mume:4669240",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Above you can be seen a trap"
+  },
+  {
+   "from": "mume:16031273",
+   "exit": "down",
+   "to": "mume:790457",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a trapdoor in the ceiling"
+  },
+  {
+   "from": "mume:9136570",
+   "exit": "south",
+   "to": "mume:8702017",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steeply descending slope towards the north"
+  },
+  {
+   "from": "mume:5833491",
+   "exit": "south",
+   "to": "mume:9136570",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Towards south it can be seen rising steeply"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "A Winding Stone Staircase",
+   "A wooden grid covers a large pit",
+   "a trapdoor in the ceiling",
+   "The tunnel floor is steeply descending to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11259183",
+   "exit": "west",
+   "to": "Mountain Trail",
+   "what": "a solid slab of stone, the gate onto the mountain trail"
+  },
+  {
+   "room": "mume:7830564",
+   "exit": "down",
+   "to": "A Small Cave",
+   "what": "the foot of an almost vertical stair tunnel, into a shallow cave on the slopes"
+  }
+ ],
+ "doubts": [
+  "The Redhorn Pass Watchtower is read as a room under a roof (six windows, the pass seen far and wide), reached by stairs carved in the rock: the text does not say whether it is a tower built on the mountain or a chamber cut high in its face, and the map calls it a tunnel.",
+  "The winding stair from the guardroom is read `over` (a staircase that winds and rises sharply): MMapper draws it and the watch room three cells west and north of the guardroom, Pandora straight over it.",
+  "The two steep tunnels in the north-west (the Descending Tunnel and the fork below it) are compass exits; each is written as a storey's drop along the ground, so the lake's end stands two levels under the hall. The gentle slopes elsewhere ('slight', 'gently') are not counted as levels.",
+  "Many tunnels say nothing of who made them; `natural` is written where no word of carving, hewing or beams stands in the room. 'A Natural Cavern' is written `hewn` because its walls are 'carefully smoothed' and its entrance carved.",
+  "The Chamber of Suffering, the Torturer's Laboratory and the Small Chamber have no sun flag; they are under rock by their text. Two rooms called A Dark Cell and the laboratory are not on Pandora's map."
+ ]
+}

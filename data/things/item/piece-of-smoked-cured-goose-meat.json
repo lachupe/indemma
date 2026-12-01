@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A broad smoked salted goose breast, rounded top, dark brown dry crinkled skin, pale fat layer visible along the edge, matte surface, no bone, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "mahogany",
+    "pale fat-cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cut is not stated; a breast piece is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured goose meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "goose-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured goose meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A broad smoked goose breast piece, rounded on top with a fatty dark skin. The skin is dark brown, dry and lightly crinkled, and a pale fat layer shows along the edge. It is larger and flatter than a duck piece.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a861af18d272",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.11,
+    0.045
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colour and salted dryness; goose implies a broad, fatty breast cut. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-goose-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured goose meat"
+ }
+}

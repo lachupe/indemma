@@ -1,0 +1,42 @@
+{
+	"name": "mapedit61-goblin-back-door",
+	"who": "the user, 2026-10-17",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				434.0,
+				-58.0,
+				434.0,
+				-58.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:8107",
+			"frame": "",
+			"fields": {
+				"boundaries": {
+					"north": "rock"
+				}
+			},
+			"evidence": "MAPEDIT.61: 8107's north side is the cliff the Inner Caves' cave-door model stands in (\"a large notch in the cliff directly to the north, and many boulders have been piled there\"): rock, not the forest's hedge (the portal's model stands inside the room against that side, so the side keeps its ordinary boundary)"
+		}
+	],
+	"spaces": {
+		"space:inner-caves": {
+			"display": "instance",
+			"icon": "cave",
+			"origin": "hand",
+			"evidence": "MAPEDIT.61 (the user, 2026-10-17: yes, Goblin-town's icon at the back door): 8107 Deep Valley's hidden north exit (a door; \"a large notch in the cliff directly to the north, and many boulders have been piled there to obscure whatever lies within it\") leads to 8130 Backdoor, a room of the Inner Caves (cave:mume:3585901, 17 rooms: 8115-8131), which is Goblin-town's back way (\"a powerful smell of goblin to the north\"). The Inner Caves are an instance of their own: their portal is the cave-door model (Goblin-town's main entrance kind, EntranceModels cave_door) set in the cliff notch north of 8107; the way down from 8176 into 8131 stays a way door of the Steep Slope miniature, which keeps its other rooms",
+			"front": "mume:4235360 north"
+		}
+	},
+	"watch": [
+		8107.0,
+		8130.0,
+		8131.0,
+		8176.0
+	]
+}

@@ -1,0 +1,4 @@
+{
+ "_what": "tests/test_no_client_door_look.py: lines per src/runtime file naming a door-look decider; may only go down, 0 when FEAT.217's client half has landed (python3 tests/test_no_client_door_look.py --lower-ratchet)",
+ "files": {}
+}

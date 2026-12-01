@@ -1,0 +1,91 @@
+{
+	"name": "mapedit34-old-castle",
+	"who": "the user, 2026-10-15, MAPEDIT.34: \"this whole zone, up to krakens room, should not be part of fornost instance (i mean starting with 3986)\"; \"4016 should be still in the same instance as 4015 and they should be next to each other. This is krakens lair after all!\"; \"there should be an icon of a ruined tower, not too big, but very prominent. 3986 is the beginning of the instance which should be literally where this silly building stands. decayed castle with a tower.\"",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:map:3986": {
+			"name": "the Old Castle",
+			"rooms": [
+				"map:3986",
+				"map:3989",
+				"map:3988",
+				"map:102599",
+				"map:3992",
+				"map:3987",
+				"map:102600",
+				"map:3991",
+				"map:102606",
+				"map:3996",
+				"map:102615",
+				"map:3997",
+				"map:3999",
+				"map:3998",
+				"map:4000",
+				"map:4001",
+				"map:4002",
+				"map:4004",
+				"map:116156",
+				"map:4006",
+				"map:4023",
+				"map:4010",
+				"map:4024",
+				"map:4013",
+				"map:4008",
+				"map:4011",
+				"map:4025",
+				"map:4012",
+				"map:4007",
+				"map:4021",
+				"map:4009",
+				"map:4022",
+				"map:4014",
+				"map:4028",
+				"map:4015",
+				"map:4027",
+				"map:4029",
+				"map:4016",
+				"map:4026",
+				"map:4030",
+				"map:4031",
+				"map:116158",
+				"map:4034",
+				"map:4033",
+				"map:4017"
+			],
+			"display": "instance",
+			"model": "res://assets/town/meshy-mannish/Overgrown_Watchtower.glb",
+			"model_ruins": true,
+			"model_scale": 0.45,
+			"footing": "draped",
+			"evidence": "MAPEDIT.34: the Old Castle north of Fornost, 45 rooms from On the Castle's Drawbridge (3986), entered east from the Sloping Path (3985, a room of the ruins' miniature space:mume:13322210), to In the Stinking Pool (4016), the kraken's room, and the Quick Stream of Water (4017) its pool runs out by, as an instance of its own, out of Fornost Erain's (patch:mume:1685212, whose hand list gave up its 43 of them the same day); 4016 and 4017, drawn alone in the world at their MMapper cells until now, stand east of By the Stinking Pool (4015) in it, the stream's one way down to In a Small Pool (4018) the way into Fornost's frame; Below the Drawbridge (3988), the dry dike under the bridge, is in it with the Guards' Quarters it opens into. Drawn from outside by the overgrown watchtower (the `ruined_tower` look's model, Meshy community, as MAPEDIT.28's Decaying Tower), 12 by 12 in the middle of the cell (217,-28) north of Stony Hill near Fornost (116642), its door west towards the ruins and 3985: the cell the Decaying Waystation (116656) left, where a closed block with a hipped roof stood (a VacatedMass in a hole: a footprint there is none). Anchored on 116642, from which the user saw it, since a space anchored on 3985 nests in the ruins' miniature and stands at its scale; 3985 east to 3986 is a way into it as it was into Fornost's. Undo: remove this entry from tools/place_by_hand/mapedit34_old_castle.json and apply it again, and put the 43 keys back into patch:mume:1685212's rooms (docs/tasks/backlog/mapedits/MAPEDIT.34.md)",
+			"front": "map:116642 north",
+			"anchor": {
+				"room": "map:116642",
+				"side": "north",
+				"to": "map:3986"
+			},
+			"footprint": {
+				"at": [
+					0.0,
+					16.0
+				],
+				"size": [
+					12.0,
+					12.0
+				],
+				"facing": 270.0
+			}
+		}
+	},
+	"watch": [
+		3985.0,
+		3986.0,
+		4008.0,
+		4015.0,
+		4016.0,
+		4017.0,
+		116642.0,
+		116656.0
+	]
+}

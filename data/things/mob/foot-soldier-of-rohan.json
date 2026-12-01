@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "implied",
+   "brief": "A man foot soldier, full body, neutral A-pose, plain background. He is tall, with long blond hair and a short blond beard, and wears an open steel helm with cheek guards. Under a moss-green wool tunic he wears a mail shirt and a brown leather coat, with leather boots and a belt. He holds a wooden spear and a round wooden shield painted dull green. Low-poly, matte, muted colours.",
+   "build": "average",
+   "carries": [
+    "spear",
+    "round wooden shield"
+   ],
+   "clips": [
+    "attack_thrust",
+    "block"
+   ],
+   "colours": [
+    "moss green",
+    "tan leather",
+    "dull steel",
+    "straw blond"
+   ],
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "aggro": "the Rohirrim's garrison",
+    "key": "foot-soldier of rohan",
+    "names": [
+     "A foot-soldier of Rohan"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/army/Army_Captain_Red.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A foot-soldier of Rohan is here."
+    ],
+    "side": "free",
+    "zones": [
+     "Dunland",
+     "Rohan"
+    ]
+   },
+   "look": "Keep the soldier body but recolour it from red to the Rohirrim's dress. He is a tall, fair-haired man with a long blond braid or beard. He wears a dull-steel open helm, a green wool tunic over a leather coat and mail, and leather boots. He holds a spear and a round green-painted shield, and stands steady as a garrison man.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "41541657f2fc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A foot-soldier of Rohan",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the name is given. The client's red army captain is the wrong colour for Rohan, and the Rohirrim are blond horse-folk in green and leather."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:foot-soldier-of-rohan",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "foot-soldier of rohan"
+ }
+}

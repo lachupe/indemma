@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round baked cake, golden-brown crust sprinkled with small dark caraway seeds, light fluffy crumb, side view, plain light grey background",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "pale cream",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "The hobbit culture is drawn from the lore, not from the text."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "A small cake which is seasoned with different seeds, it smells delightful and is light and fluffy in texture.",
+    "key": "seed-cake",
+    "keywords": [
+     "cake",
+     "seed"
+    ],
+    "names": [
+     "a seed-cake"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A small, round, light cake with a golden-brown crust flecked with seeds. It is food kept in a pack.",
+   "material": [
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c6d5d23ec93c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0050",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small cake which is seasoned with different seeds",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text names a small, light cake seasoned with seeds. Seed-cake is homely hobbit fare in the lore."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:seed-cake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "seed-cake"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "An old hunched creature, gnarled and bent double, wrinkled ashen grey skin, sparse lank white hair, head hanging low, ragged brown leather tunic and filthy wool wrap, thin limbs, full body, plain background.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sit",
+    "cower"
+   ],
+   "colours": [
+    "ashen grey skin",
+    "grimy brown",
+    "soot black",
+    "dirty white"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.3,
+   "input": {
+    "key": "gnarled and crouching old orc",
+    "names": [
+     "A gnarled and crouching old orc"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Pale_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "A gnarled and crouching old orc is here, his head hung low."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "An old orc, bent double and gnarled like a root, with wrinkled grey skin, a few lank white hairs and his head hung low. He wears a ragged leather tunic and a filthy wool wrap. Use the Meshy orc with a deep crouch, thinner limbs and rags.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "800cccb72117",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0018",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A gnarled and crouching old orc is here, his head hung low.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name and room say gnarled, crouching, old and head hung low. The pale Meshy orc suits an aged orc with a crouched pose and rags."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gnarled-and-crouching-old-orc",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gnarled and crouching old orc"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long plain wool cloak laid flat, front view, plain background. It reaches from the shoulders to just above the ankle, with a simple cord tie at the neck. Drab brown cloth dappled with irregular darker brown and olive-grey spots, neat seams, a straight hem. Muted earthy colours, new cloth.",
+   "category": "cloak",
+   "colours": [
+    "drab brown",
+    "dark brown",
+    "olive grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Neither the colours nor the pattern of the spots is described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "mean brigand (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "spotted cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "spotted"
+    ],
+    "names": [
+     "a spotted cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, plain cloth cloak that hangs from the shoulders to just above the ankle. It is closed at the neck by a simple tie. The cloth is dappled with irregular darker spots over a drab ground, and the seams are neat and well sewn. It is new and unfaded.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "53ae52008739",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a spotted cloak",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.9,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives only the length and the good sewing, and the name adds the spotting. A brigand carries it, so it is a plain, drab, dappled cloak."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted cloak"
+ }
+}

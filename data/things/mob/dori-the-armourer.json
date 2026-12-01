@@ -1,0 +1,123 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A stocky dwarf armourer, full body, A-pose, plain background. Long braided brown beard, hood, dark leather apron over iron mail, soot-stained forearms, heavy boots. Holds a heavy smithing hammer. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "forge hammer",
+    "iron bar"
+   ],
+   "clips": [
+    "work",
+    "attack_smash"
+   ],
+   "colours": [
+    "dull iron",
+    "dark leather",
+    "soot black",
+    "rust brown"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.35,
+   "input": {
+    "key": "dori the armourer",
+    "names": [
+     "Dori the armourer"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable dori",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+     "notable": {
+      "archetype": "dwarf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Dori"
+     }
+    },
+    "room": [
+     "Dori the armourer is here pounding on iron."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A stocky dwarf smith with a long braided beard, a leather apron over his mail and soot on his forearms. He swings a heavy forge hammer, pounding iron on an anvil. He keeps his hand-chosen dwarf warrior look.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bd71206efd93",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Dori the armourer is here pounding on iron.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "This is a hand-chosen notable on the dwarf warrior body, and that suits an armourer. He only needs a hammer and a work clip."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dori-the-armourer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dori the armourer"
+ }
+}

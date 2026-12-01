@@ -1,0 +1,66 @@
+{
+ "prompt": "pr-1",
+ "place": "small-cavern-7523443",
+ "space": "space:small-cavern-2",
+ "bundle_hash": "e9268c19aa6c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A hole with a door in the floor of a trimmed forest leads down into a dirty, insect-ridden earthen cavern littered with bones. The cavern descends further into a silent, airless dark cave where a giant termite lies dead.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7450867",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This cavern appears to be home"
+  },
+  {
+   "key": "mume:2961518",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "absorbed by the earthen walls"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2961518",
+   "exit": "up",
+   "to": "mume:7450867",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a passage seems to ascend towards the surface"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "The dirty cavern",
+   "a passage seems to ascend towards the surface",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7450867",
+   "exit": "up",
+   "to": "Trimmed Forest",
+   "what": "a door in the forest floor leading down into the cavern"
+  }
+ ],
+ "doubts": [
+  "Neither room says where the door up to the Trimmed Forest lies or what it is (a trapdoor, a hatch over a burrow); a second look at the forest room in the game should check how the opening is described.",
+  "Only MMapper's sheet puts the Small Cavern north of the Dark Cave; the text gives no side for the descending passage.",
+  "How far the passage descends is not given: storey is a guess between a short slope and a deep one.",
+  "The way from the forest down into the Small Cavern is a vertical drop through a door while the cavern's own text speaks only of earth and dirt; whether the cavern is dug by the termites (hewn by claws) or natural is not said."
+ ]
+}

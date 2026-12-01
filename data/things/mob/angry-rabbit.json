@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "implied",
+   "brief": "A wild brown rabbit in side view, full body, on a plain background. Grey-brown fur, white tail, long ears laid back, tense crouching pose.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "hop"
+   ],
+   "colours": [
+    "grey brown",
+    "dun",
+    "white tail"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "angry rabbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The rabbit seems to be annoyed at your presence, preferring to be alone.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "an angry rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A wild brown rabbit with a grey-brown coat, a white tail and long upright ears. It stands tense with its ears flat back, ready to bite.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7c913c218622",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The rabbit seems to be annoyed at your presence",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A rabbit cannot be shown with the rat stand-in. The text only says it is annoyed, which a tense pose covers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:angry-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "angry rabbit"
+ }
+}

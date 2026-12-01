@@ -1,0 +1,89 @@
+---
+id: "MAPEDIT.715"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c186e84e4f2198ac48eaac7f3f7536d9"
+requested_at: "2026-11-14T10:18:32Z"
+stage: "shots"
+branch: "mapedit/batch-mreq-1114"
+stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
+---
+
+# MAPEDIT.715 — this room should be this battlement when we finish battlements
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "17860",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "17860"
+  },
+  "created_at": "2026-11-14T10:18:32Z",
+  "description": "this room should be this battlement when we finish battlements",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "c186e84e4f2198ac48eaac7f3f7536d9",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          216,
+          -13
+        ],
+        "frame": "space:fornost-erain",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 3
+      },
+      "display": {
+        "frame": "space:fornost-erain",
+        "position": [
+          216,
+          -13,
+          3
+        ]
+      },
+      "key": "fp:d598f124bb36",
+      "map_id": "17860",
+      "mmapper_cell": [
+        218,
+        -17,
+        0
+      ],
+      "name": "Tower at the Gate"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T10:18:33.090Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
+
+Needs a model and a room kind, not hand data; the user's words are "when we finish battlements". Tower at the Gate 17860 (the tower's top, storey 3: "A brightly-coloured banner hangs from the ramparts") has the same cause as MAPEDIT.714 and MAPEDIT.619: the ruined/crenellated battlement module (`module:numenorean-battlement-ruined`, docs/model-requests.md, requested, none yet) and a room kind that places it along a tower top's closed sides. Left open.

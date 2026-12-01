@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plain unglazed clay pot filled to the brim with smooth homogenous orange carrot puree, no garnish, simple rounded terracotta pot with a thick rim, plain background, side view slightly from above, soft light.",
+   "category": "other",
+   "colours": [
+    "carrot orange",
+    "terracotta brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The pot's material is not stated, so clay is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "It is blatantly obvious that this puree lacks any kind of spices or finesse. Instead the only ingredients used for this menu are carrots, which have been mashed into a homogenous mass, and some sort of liquid both to create this puree and to cook the raw carrots in. There are absolutely no prominent features in this mass except the colour. Surely everyone who got the choice would choose a different menu, but this puree will nevertheless serve the the needs of a hungry traveller, especially before going on a sea-voyage.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "pot of carrot-puree",
+    "keywords": [
+     "food",
+     "puree",
+     "pot",
+     "carrot",
+     "carrot-puree"
+    ],
+    "names": [
+     "a pot of carrot-puree"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, plain earthenware pot filled with a smooth, homogenous orange carrot mash. The puree has no garnish or other features. The pot is simple and unglazed.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8327237113c1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carrots, which have been mashed into a homogenous mass",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The name says it is a pot, and the text says the mashed carrots are featureless apart from their colour. The pot's material is unstated, and it weighs a few ounces."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pot-of-carrot-puree",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pot of carrot-puree"
+ }
+}

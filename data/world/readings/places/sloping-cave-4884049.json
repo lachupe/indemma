@@ -1,0 +1,74 @@
+{
+ "prompt": "pr-1",
+ "place": "sloping-cave-4884049",
+ "space": "space:sloping-cave",
+ "bundle_hash": "7cf0c24d6c58",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dark, dripping cave entered by a door from a rocky valley on its west; it turns north and descends quickly into the depths, its floor slick with trickling water, to a black underground lake. Across the lake on the east a broad shelf of stone stands just above the water under a high domed ceiling, a dead end with a skeleton and a shade.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8923879",
+   "name": "Sloping Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "dozens of cracks in the ceiling"
+  },
+  {
+   "key": "mume:9382493",
+   "name": "Black Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Drops fall in a constant shower from"
+  },
+  {
+   "key": "mume:10658635",
+   "name": "Broad Shelf",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "merging into a domed ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9382493",
+   "exit": "south",
+   "to": "mume:8923879",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "descending quickly into the depths"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "descending quickly into the depths",
+   "a narrow trickle enters the lake",
+   "stands just above the surface"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8923879",
+   "exit": "west",
+   "to": "Rocky Valley",
+   "what": "a door from the cave into the walled rocky valley"
+  }
+ ],
+ "doubts": [
+  "The Sloping Cave 'descends quickly into the depths' but gives no depth: whether the lake lies a storey or far more below the entrance should be checked; I wrote a storey.",
+  "The Black Lake has terrain WATER but is under a ceiling; it should be drawn as water under rock, not open water.",
+  "The text calls the rock of the Broad Shelf 'flaking, sandy' with a domed ceiling and never says the cave is made; I wrote all three rooms natural, and a second look could check whether the door at the west entrance implies a worked mouth."
+ ]
+}

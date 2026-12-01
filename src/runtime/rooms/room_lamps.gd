@@ -1,0 +1,128 @@
+class_name RoomLamps
+extends RefCounted
+
+# The light a room's own words say is lit there (TODO Y.5, second step): a torch, a fire, a campfire, a lamp, a
+# glowing fungus, lava. tools/readings_light.py writes it from the room readings' quoted light sources as the
+# overlay's `lamp` {kind, from, dark, evidence}; MapRoomView.build_lamp() hangs it as the room's one RoomLamp, which
+# MapLighting.apply_lamps() fades by distance from the character as every room lamp is.
+#
+# One lamp a room at most, so the budget MapLighting.LAMP_NEAR and LAMP_FAR keep holds as it is: at most the lamps of
+# about twenty rooms lit in a frame, under the Compatibility renderer's 32. A lamp's reach is cut short of the
+# diagonal neighbours' floors wherever the words put it (reach()), so no floor has more than its own and its four
+# side neighbours' lamps and the carried light, under the eight a mesh may have.
+#
+# In a room under a roof the room already has its lamp (MapRoomView.LAMPS): the source takes it over, in a colour
+# between the two and never weaker, at the middle where it reaches as far as before. Elsewhere the source is a lamp
+# of its own kind, where its words put it.
+#
+# Readability over atmosphere: a lamp only ever adds light. Under rock it is kept low (UNDER_ROCK_ENERGY) -- the
+# underground's light is ambient, and a lamp in every cave room was "way too obvious" before.
+#
+# A DARK room (MMapper's flag from the game) is taken as it is, never overridden from its words (the user's standing
+# rule): it has no daylight. But its own named fixed light is drawn (TODO Y.5, third step; the user, 2026-10-04: "DARK
+# flag means that there is no sunlight ... But if the description says lamp or lantern or fireplace - add them, with
+# light source"): a lamp written `dark` hangs as any other, under rock kept low as any other. The lamp changes
+# nothing of the room's sky, so the daylight it gets (none under rock) stays the flag's and the map's.
+
+## Each kind: its strength, colour (authored as the room lamp's are), reach, height over the floor, how far from
+## the middle a `from` puts it, and its fall-off.
+const KINDS: Dictionary = {
+	"torch": {"energy": 1.1, "color": Color(1.0, 0.72, 0.44), "range": 8.0, "height": 2.3, "inset": 5.6, "attenuation": 1.6},
+	"fire": {"energy": 1.3, "color": Color(1.0, 0.66, 0.40), "range": 9.5, "height": 1.2, "inset": 4.5, "attenuation": 1.6},
+	"campfire": {"energy": 1.2, "color": Color(1.0, 0.68, 0.42), "range": 9.5, "height": 1.0, "inset": 3.0, "attenuation": 1.6},
+	"lamp": {"energy": 1.2, "color": Color(1.0, 0.80, 0.52), "range": 9.5, "height": 2.9, "inset": 4.0, "attenuation": 1.6},
+	"fungus": {"energy": 0.3, "color": Color(0.62, 0.84, 0.74), "range": 6.5, "height": 0.8, "inset": 5.6, "attenuation": 1.0},
+	"lava": {"energy": 0.8, "color": Color(1.0, 0.45, 0.26), "range": 9.0, "height": 0.4, "inset": 3.0, "attenuation": 1.2},
+	# A cold light the floor itself gives (the chasm of Unqalome's bottom, "a bright light ... glowing beneath the ice", FIX.639):
+	# low, wide and soft, so a shaft's floor reads lit under the dark levels over it.
+	# It lights the whole place, not only near the character (`whole_place`): from the rim, 46 units over it, the floor reads lit.
+	"glow": {"energy": 6.0, "color": Color(0.74, 0.88, 1.0), "range": 12.0, "height": 1.2, "inset": 0.0, "attenuation": 0.5, "whole_place": true},
+	# The light of the torches and lamps a hand stood along a room's walls (from_props()): one warm light high over the
+	# middle reaching every wall, so the room is lit by them (FEAT.285, the user 2026-12-01: "its quite dark in blue
+	# mountains, the torches do not light it up much"; a torch prop is a glowing shape, never a light of its own).
+	"wall_torches": {"energy": 2.0, "color": Color(1.0, 0.74, 0.47), "range": 12.0, "height": 3.2, "inset": 0.0, "attenuation": 1.0},
+}
+## The hand props that give a room its light when its words name none (from_props()).
+const PROP_LIGHTS: Array[String] = ["torch", "wall_lantern", "stone_bowl_lamp", "gem_chandelier", "lantern", "brazier", "hearth"]
+
+## The lamp a room hangs from its overlay entry `patch`: the one its words name (`lamp`), else the one its hand props
+## give (from_props()), else null. The one reader of a room's lamp source (MapRoomView, the lamps' smoke).
+static func source(patch: Dictionary) -> Variant:
+	var named: Variant = patch.get("lamp")
+	if named != null:
+		return named
+	var lit: Dictionary = from_props(patch.get("hand"))
+	return lit if not lit.is_empty() else null
+
+## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list.
+static func from_props(hand: Variant) -> Dictionary:
+	if not hand is Array:
+		return {}
+	for line: Variant in hand:
+		if line is Dictionary and str((line as Dictionary).get("prop", "")).get_slice(":", 0) in PROP_LIGHTS:
+			return {"kind": "wall_torches", "origin": "hand",
+				"evidence": "the light of its own %s (a hand prop)" % str((line as Dictionary)["prop"])}
+	return {}
+## Where a `from` puts the lamp, on the floor's square (x east, z south): a side, a corner, overhead or low.
+const FROM: Dictionary = {
+	"north": Vector2(0, -1), "south": Vector2(0, 1), "east": Vector2(1, 0), "west": Vector2(-1, 0),
+	"northeast": Vector2(0.7, -0.7), "northwest": Vector2(-0.7, -0.7), "southeast": Vector2(0.7, 0.7),
+	"southwest": Vector2(-0.7, 0.7),
+}
+const ABOVE_HEIGHT: float = 3.4
+const BELOW_HEIGHT: float = 0.3
+const UNDER_ROCK_ENERGY: float = 0.75
+## How much of the source's colour a roofed room's own lamp takes.
+const ROOFED_BLEND: float = 0.5
+## How far short of the diagonal neighbours' floors a lamp's reach stops.
+const CLEARANCE: float = 0.25
+
+## Whether `value` is a lamp the overlay may hold (OverlaySchema's "lamp", whose kinds are KINDS').
+static func valid(value: Variant) -> bool:
+	return OverlaySchema.valid_value("lamp", value)
+
+## The lamp a room under `sky` hangs for its overlay `lamp` (or {} for none; a lamp written `dark`, a DARK room's, too),
+## over `roofed`, the lamp the room has of its own (MapRoomView.LAMPS[sky], or {} when it has none), at `roofed_height` and `roofed_range`:
+## {energy, color, position, range, attenuation}. `position` is over the room's middle at floor level 0; the caller
+## lifts it by the ground there.
+static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_height: float, roofed_range: float) -> Dictionary:
+	var own: bool = not roofed.is_empty() and float(roofed.get("energy", 0.0)) > 0.0
+	if not valid(lamp):
+		if not own:
+			return {}
+		return {"energy": float(roofed["energy"]), "color": roofed["color"], "position": Vector3(0, roofed_height, 0),
+			"range": roofed_range, "attenuation": 1.6}
+	var kind: Dictionary = KINDS[str(lamp["kind"])]
+	if own:
+		return {"energy": maxf(float(roofed["energy"]), float(kind["energy"])),
+			"color": (roofed["color"] as Color).lerp(kind["color"] as Color, ROOFED_BLEND),
+			"position": Vector3(0, roofed_height, 0), "range": roofed_range, "attenuation": 1.6}
+	var where: String = str(lamp.get("from", ""))
+	var across: Vector2 = (FROM.get(where, Vector2.ZERO) as Vector2) * float(kind["inset"])
+	var height: float = float(kind["height"])
+	if where == "above":
+		height = ABOVE_HEIGHT
+	elif where == "below":
+		height = BELOW_HEIGHT
+	var energy: float = float(kind["energy"])
+	var range_: float = float(kind["range"])
+	if sky == RoomSky.UNDERGROUND:
+		energy *= UNDER_ROCK_ENERGY
+	var at := Vector3(across.x, height, across.y)
+	return {"energy": energy, "color": kind["color"], "position": at, "range": minf(range_, reach(at)),
+		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false))}
+
+## Marks a room's lamp for MapLighting.apply_lamps(): its full strength (`energy`), and whether it is lit wherever the character is
+## in the place (`whole_place`, a floor that lights a shaft) or fades with distance as every other room lamp.
+static func mark(lamp: Light3D, settings: Dictionary) -> void:
+	lamp.set_meta("energy", float(settings["energy"]))
+	if bool(settings.get("whole_place", false)):
+		lamp.set_meta("whole_place", true)
+
+## How far a lamp at `at` (room-local, over a floor at 0) may reach and still stop short of the four diagonal
+## neighbours' floors, the nearest corner of which is Grid.SIZE / 2 from the middle on both axes.
+static func reach(at: Vector3) -> float:
+	var half: float = Grid.SIZE * 0.5
+	var dx: float = maxf(half - absf(at.x), 0.0)
+	var dz: float = maxf(half - absf(at.z), 0.0)
+	return maxf(sqrt(dx * dx + dz * dz + at.y * at.y) - CLEARANCE, 0.5)

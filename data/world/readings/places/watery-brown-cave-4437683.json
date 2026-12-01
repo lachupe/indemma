@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "watery-brown-cave-4437683",
+ "space": "space:watery-brown-cave",
+ "bundle_hash": "5b329afeaaad",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave in the uneven hills: from the hills one walks west into a muddy cave where water seeps from a crack in the wall, then on west into a darker, damp cave with tree roots hanging through its quartz-flecked walls, a pool of dark liquid and the footprints of the trolls who live there. The second cave is a dead end.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10559530",
+   "name": "Watery Brown Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a crack in the rocky cave wall"
+  },
+  {
+   "key": "mume:14252157",
+   "name": "Damp Brown Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the dying ends of furry tree roots"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "terrain:CAVERN"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10559530",
+   "exit": "east",
+   "to": "Uneven Hills",
+   "what": "a cave mouth in a hillside"
+  }
+ ],
+ "doubts": [
+  "The Watery Brown Cave is LIT while its neighbour is DARK and neither text names a mouth; a second look should check whether the first room is the cave's open mouth, still under rock as the NO_SUNDEATH flag says.",
+  "Tree roots in the inner cave's walls put it shallow under the hill's soil; the drawing should keep its roof thin, close under the hillside's surface.",
+  "No text says what the opening to the Uneven Hills looks like (a mouth, a crack, a hole among boulders); its shape is left to the drawing."
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of iron arm guards laid flat, side view, plain background. Each is made of two curved grey iron plates, one for the upper arm and one for the forearm, joined at the elbow by a short patch of small chain links. Long brown leather straps hang from the sides and small iron buckles sit along the top edge. Plain, slightly worn.",
+   "category": "armour",
+   "colours": [
+    "dull iron grey",
+    "brown",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "This pair of vambraces is forged out of several plates of an alloy of iron. They are composed of two main pieces of metal, which are attached to each other by small, linked pieces of chain that cover the elbow. Long leather strips allow them to be closed around the arm. Several metal buckles are affixed on the top enabling a connection with other pieces of metal armour.",
+    "key": "sturdy pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of metal vambraces"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Two-piece iron vambraces: an upper and a lower arm plate linked by small pieces of chain over the elbow. Long leather strips close each one around the arm, and several metal buckles along the top let it join other armour. Plain forged iron with some wear.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f95b115ac4f4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0064",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two main pieces of metal, which are attached to each other by small, linked pieces of chain that cover the elbow",
+   "shown": "worn",
+   "size_m": [
+    0.55,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names the two main plates, the chain-linked elbow, the leather closing strips and the buckles. That is a full arm defence, not a weapon."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of metal vambraces"
+ }
+}

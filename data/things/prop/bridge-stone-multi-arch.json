@@ -1,0 +1,59 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long old stone bridge of three round arches on two stout piers with pointed cutwaters, about 32 m long and 6 m wide, carrying a road over a broad river: dressed grey stone blocks, a low parapet wall with plain coping, the roadway nearly level with a gentle rise over the middle arch; very old and worn, a few parapet blocks missing, others crumbled, moss and weed in the joints and on the cutwaters, water stains on the piers. Muted greys and dull greens, Arnorian masonry of the Third Age, solid and sober.",
+   "category": "prop",
+   "colours": [
+    "weathered grey stone",
+    "dark water stains",
+    "moss"
+   ],
+   "condition": "sound",
+   "culture": "Men of Arnor",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "3184": "Brandywine Bridge: \"The River Brandywine and the Brandywine Bridge define the eastern border of the Shire, home of the Hobbits.\"",
+     "5549": "The Last Bridge: \"A big and sturdy structure, this is the last bridge, before Tharbad, crossing the river Mitheithel which flows from its sources in the Ettenmoors.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind stone_multi_arch)",
+   "look": "The great river bridges of the old kingdoms: the Brandywine Bridge (the Bridge of Stonebows, built by Arnor's kings) and the Last Bridge over the Mitheithel with its three great arches, built by Rhudaur, blocks missing.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "The River Brandywine and the Brandywine Bridge define the eastern border of the Shire, home of the Hobbits.",
+   "shown": "2 rooms: Brandywine Bridge 3184, The Last Bridge 5549",
+   "size_m": [
+    32.0,
+    6.0,
+    9.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:stone. Covers the words: no. A flat slab on posts; the words say a long arched bridge on piers. They cross great rivers, so they are longer than one room: FEAT.124's longer decks are its other half. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-stone-multi-arch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"stone_piers\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

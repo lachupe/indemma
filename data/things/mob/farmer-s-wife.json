@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "A large cheerful farm woman, full body, neutral A-pose. Red cheeks, laugh lines, brown hair tied under a linen kerchief, a soft pale yellow wool working dress with rolled sleeves, a grey leather belt, heavy brown leather shoes. Low-poly, plain background.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "work",
+    "attack_punch"
+   ],
+   "colours": [
+    "pale straw yellow",
+    "grey leather",
+    "earth brown",
+    "undyed linen"
+   ],
+   "culture": "rural mannish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "farmer's wife",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "This large lively woman is dressed in working clothes appropriate to a farm wife. Her cheeks are red, her face has lots\nof laugh lines, and she hums to herself when she goes about her work.",
+     "gear": [
+      "a soft yellow dress (worn on body)",
+      "a pair of heavy shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "4",
+     "sex": "female"
+    },
+    "names": [
+     "The farmer's wife",
+     "a farmer's wife"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Healer.fbx"
+    },
+    "race": "man",
+    "room": [
+     "The farmer's wife is bustling busily around."
+    ],
+    "zones": [
+     "Isengard",
+     "the Lhun Valley",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A large, lively countrywoman with red cheeks and a laugh-lined face, her hair tied back under a kerchief. Change the healer model's dress to a soft pale-yellow working dress with a grey leather belt, heavy brown shoes and a plain ring. She bustles about with her sleeves rolled up, humming as she works.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6a3fed319695",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This large lively woman is dressed in working clothes appropriate to a farm wife. Her cheeks are red",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description and her gear give the yellow dress, the heavy shoes, the grey belt and the red cheeks. The civilian healer body fits her and needs only her clothes recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:farmer-s-wife",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "farmer's wife"
+ }
+}

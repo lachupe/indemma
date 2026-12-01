@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single arrow laid flat, side view, plain background. A thin straight shaft of pale pine wood, three grey feathers at one end and a small sharp iron point at the other. Plain, simple and slightly worn.",
+   "category": "weapon",
+   "colours": [
+    "pale pine yellow",
+    "goose grey",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "very little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "damage": 6,
+    "description": "The roughly three feet long shaft of this arrow is quite thin and straight. It is made of pine and has a fletching of grey goose feathers at one end while on the other one a sharp head of metal is attached.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "arrow",
+    "keywords": [
+     "arrow",
+     "missile"
+    ],
+    "names": [
+     "an arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 6
+   },
+   "kit": "missile",
+   "look": "A thin, straight pine shaft about 0.9 m long. At the back is a fletching of three grey goose feathers, and at the front a simple sharp head of iron. It is plain and serviceable.",
+   "material": [
+    "wood",
+    "iron",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b38b06980e8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of pine and has a fletching of grey goose feathers",
+   "shown": "on back",
+   "size_m": [
+    0.9,
+    0.04,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "A plain pine arrow with grey goose fletching and a metal head, which the stock missile kit shows well; it is carried in a quiver."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "arrow"
+ }
+}

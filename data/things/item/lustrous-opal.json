@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose polished oval opal cabochon, smooth domed top, side view, plain background. Milky white translucent stone with patches of blue colour inside. Small gemstone, no setting.",
+   "category": "jewel",
+   "colours": [
+    "milky white",
+    "pale blue",
+    "soft grey-blue"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the stone is faceted or polished smooth; a smooth cabochon is assumed, as opals usually are."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "Within this jewel, you can see a fire dancing as if it was living. Although the fire is coloured blue from the gem, it is obvious it is the light in the room, trapped within the opal's crystal.",
+    "key": "lustrous opal",
+    "keywords": [
+     "opal",
+     "lustrous",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a lustrous opal"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small, polished, domed opal of milky body with flecks of blue colour within it. It is a loose stone, smooth rather than faceted. The inner fire is shown only as blue patches in the texture, not as a glow.",
+   "material": [
+    "opal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fa67b39e13c3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the fire is coloured blue from the gem",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.015,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text speaks of a blue fire caught within the opal, so the blue is put in the texture and no glow is modelled. It is treasure and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lustrous-opal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lustrous opal"
+ }
+}

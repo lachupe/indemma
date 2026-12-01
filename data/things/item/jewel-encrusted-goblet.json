@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide drinking goblet of silver metal with a deep bowl, short stem and round foot, the bowl set with small blue stones and deep blue gems arranged as flower shapes, softly dulled metal, upright, side view, plain light background.",
+   "category": "container",
+   "colours": [
+    "dull silver",
+    "deep blue",
+    "lapis blue with gold flecks"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Its weight is very low for so large a silver cup, so its real size is unclear."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The large cup is meant large enough to be held with two hands. It is fashioned from a bright silver alloy and set with lapis lazuli and sapphires arranged in a floral motif.",
+    "flags": [
+     "74 water"
+    ],
+    "identify": "drink container",
+    "key": "jewel-encrusted goblet",
+    "keywords": [
+     "goblet",
+     "jewelled",
+     "jewelled-goblet"
+    ],
+    "names": [
+     "a jewel-encrusted goblet"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A large, wide goblet of bright silver alloy with a deep bowl, a short stem and a round foot, big enough to be held in both hands. The bowl is set with blue lapis lazuli and sapphires laid out as flowers. The silver is softly polished and a little dulled.",
+   "material": [
+    "silver",
+    "lapis lazuli",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e24216c91c06",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "set with lapis lazuli and sapphires arranged in a floral motif",
+   "shown": "in hand",
+   "size_m": [
+    0.22,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives a large silver cup set with lapis and sapphires in a floral motif, meant to be held in two hands."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:jewel-encrusted-goblet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "jewel-encrusted goblet"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of arm-length sleeves of stiff hardened dark brown leather, shaped panels joined by strong visible stitching, tapering to the wrist, laid flat side by side, plain background, dark brown and tan, low-poly game prop",
+   "category": "armour",
+   "colours": [
+    "dark brown",
+    "tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "gathrain (man)"
+    ],
+    "description": "These sleeves are made from the finest rigid leather, offering superior protection and a refined appearance. The craftsmanship is evident in the strong stitching and high-quality materials, ensuring both durability and comfort.",
+    "key": "fine pair of rigid leather sleeves",
+    "keywords": [
+     "sleeves",
+     "leather",
+     "rigid",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of rigid leather sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Arm-length sleeves of hardened leather made from shaped pieces joined by strong, visible stitching. The leather is stiff and dark brown, slightly polished, and tapers toward the wrists.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f203599ebb64",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The craftsmanship is evident in the strong stitching",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes rigid leather with strong stitching, so these are plain hardened leather arm pieces. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-rigid-leather-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of rigid leather sleeves"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long loose robe of heavy rough black woven cloth with wide sleeves, seen from the back, a large red painted lidless eye with a slit pupil on the back, coarse matte fabric, laid flat, plain white background",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark red",
+    "charcoal grey"
+   ],
+   "condition": "new",
+   "culture": "mordor",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The robe is made of a heavy and rough black fabric, which would probably irritate the skin of an unaccustomed wearer. Still, it is a good protection against the adverse elements. On the back, painted in red, the lidless eye of Sauron stares menacingly.",
+    "identify": "clothing",
+    "key": "black and red robe",
+    "keywords": [
+     "robe",
+     "black",
+     "red"
+    ],
+    "names": [
+     "a black and red robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A long, loose robe of heavy, rough black cloth with wide sleeves, falling to the shins. On the back a large lidless eye is painted in red, a slit pupil inside a ragged flame-like outline. It is new, with a coarse, matte weave.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5fc5767e19d1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "painted in red, the lidless eye of Sauron stares menacingly",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives heavy rough black fabric with the red lidless eye painted on the back, a device of the Dark Lord's servants. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-and-red-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black and red robe"
+ }
+}

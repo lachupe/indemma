@@ -1,0 +1,114 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A short burly dwarf soldier, full body, neutral A-pose, plain background. Thick dark braided beard, plain iron cap, mail shirt over slate blue wool, plain leather belt with a small iron lantern hanging from it, heavy boots. Holds a straight longsword and a large round oak shield. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "longsword",
+    "large wooden shield",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_slash",
+    "block"
+   ],
+   "colours": [
+    "dull iron",
+    "dark leather brown",
+    "slate blue wool",
+    "weathered oak",
+    "dark brown beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "aggro": "the dwarves' guard",
+    "key": "dwarven soldier",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "He's a short, burly dwarf who looks like a competent fighter.",
+     "gear": [
+      "a longsword (wielded)",
+      "a large wooden shield (worn as shield)",
+      "a plain leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "A dwarven soldier",
+     "a dwarven soldier"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A dwarven soldier is here, watching for trouble."
+    ],
+    "side": "free",
+    "zones": [
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A short, burly dwarf with a thick braided beard, under a hood or plain iron cap. He wears a mail shirt over wool, a plain leather belt with a lantern hanging from it, and heavy boots. He holds a longsword and a large round wooden shield. Variant of the dwarf warrior: swap the axe for a longsword and add the wooden shield and the belt lantern.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4f661b987059",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He's a short, burly dwarf who looks like a competent fighter.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The dwarf warrior model fits a burly fighter; the gear list asks for a longsword, a large wooden shield and a lantern on the belt."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-soldier",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven soldier"
+ }
+}

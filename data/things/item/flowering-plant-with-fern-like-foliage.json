@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small upright herb plant, side view, plain background. Slender green stems about thirty centimetres tall with paired fern-like frond leaves, small rounded clusters of tiny pale pinkish white flowers at the top of each stem and in pairs lower down. No pot, roots trimmed.",
+   "category": "other",
+   "colours": [
+    "mid green",
+    "pale pinkish white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The flower colour is not stated; pale pink-white is taken from the valerian keyword."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "Standing about a foot high, this slender-stemmed plant bears paired leaves, whose frond-like structure gives them a fern-like appearance. But atop each stem, and in pairs lower down the stalks, are small clusters of flowers.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "flowering plant with fern-like foliage",
+    "keywords": [
+     "plant",
+     "flowering",
+     "valerian"
+    ],
+    "names": [
+     "a flowering plant with fern-like foliage"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 223
+   },
+   "kit": "",
+   "look": "A slender plant about a foot high with several thin upright stems. Paired, frond-like leaves give it a fern-like look. Small flower clusters sit at the top of each stem and in pairs lower down the stalks.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1c2863fcdc0c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this slender-stemmed plant bears paired leaves, whose frond-like structure gives them a fern-like appearance",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes the plant's height, leaves and flower clusters, and its keyword names it valerian. It is gathered and kept in a pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:flowering-plant-with-fern-like-foliage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "flowering plant with fern-like foliage"
+ }
+}

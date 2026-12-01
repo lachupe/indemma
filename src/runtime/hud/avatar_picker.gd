@@ -1,0 +1,105 @@
+extends VBoxContainer
+
+signal selected(id: String)
+const Catalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
+const Portrait = preload("res://src/runtime/hud/avatar_portrait.gd")
+var catalogue := Catalogue.new()
+var selected_id: String = ""
+var _profile: Dictionary = {}
+var _filter := OptionButton.new()
+var _classes: Array[String] = [""]
+var _grid := GridContainer.new()
+var _empty := Label.new()
+var _buttons: Array[Button] = []
+var _group := ButtonGroup.new()
+
+func _init() -> void:
+	name = "AvatarPicker"
+	var header := HBoxContainer.new()
+	header.add_child(HudStyle.label("HUD portrait", HudStyle.SMALL_SIZE))
+	_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_filter.item_selected.connect(func(_index: int) -> void: _fill())
+	_filter.visible = Catalogue.CLASS_FILTERS
+	header.add_child(_filter)
+	var clear := Button.new()
+	clear.text = "Use silhouette"
+	clear.pressed.connect(func() -> void: choose(""))
+	header.add_child(clear)
+	add_child(header)
+	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	add_child(_empty)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 140
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_grid.columns = 5
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_grid)
+	add_child(scroll)
+
+func configure(profile: Dictionary, keep: String = "") -> void:
+	_profile = profile.duplicate(true)
+	if not Catalogue.CLASS_FILTERS:
+		_profile.erase("class")
+	selected_id = keep
+	var kept: Dictionary = catalogue.entry(keep)
+	if not keep.is_empty() and (kept.is_empty() or not catalogue.compatible(kept, profile)):
+		selected_id = ""
+	_classes = [""]
+	_filter.clear()
+	_filter.add_item("All portrait classes")
+	for item: Dictionary in catalogue.choices(profile):
+		var klass: String = str(item.get("class", ""))
+		if not klass in _classes:
+			_classes.append(klass)
+			_filter.add_item(klass.replace("-", " ").capitalize())
+	_filter.select(0)
+	_fill()
+
+func choose(id: String) -> void:
+	selected_id = id
+	for button: Button in _buttons:
+		button.set_pressed_no_signal(str(button.get_meta("avatar_id")) == id)
+	selected.emit(id)
+
+func _fill() -> void:
+	for child: Node in _grid.get_children():
+		_grid.remove_child(child)
+		child.queue_free()
+	_buttons.clear()
+	var choices: Array[Dictionary] = catalogue.choices(_profile)
+	_empty.visible = choices.is_empty()
+	_empty.text = "No portraits available for this race and sex yet. The race silhouette will be used."
+	var klass: String = _classes[maxi(_filter.selected, 0)] if Catalogue.CLASS_FILTERS else ""
+	for item: Dictionary in choices:
+		if not klass.is_empty() and item.get("class", "") != klass:
+			continue
+		var id: String = str(item["id"])
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(90, 110)
+		button.toggle_mode = true
+		button.button_group = _group
+		var highlight := StyleBoxFlat.new()
+		highlight.bg_color = Color("26352f")
+		highlight.border_color = HudStyle.TITLE
+		highlight.set_border_width_all(2)
+		highlight.set_corner_radius_all(3)
+		button.add_theme_stylebox_override("pressed", highlight)
+		button.set_meta("avatar_id", id)
+		button.tooltip_text = Catalogue.caption(item)
+		button.set_pressed_no_signal(id == selected_id)
+		var portrait := Portrait.new()
+		portrait.catalogue = catalogue
+		portrait.position = Vector2(7, 5)
+		portrait.size = Vector2(76, 76)
+		portrait.set_avatar(id)
+		button.add_child(portrait)
+		var label := HudStyle.label("%s %d" % [str(item.get("style", "")).capitalize(), int(item.get("variation", 1))], HudStyle.TINY_SIZE)
+		label.position = Vector2(3, 85)
+		label.size = Vector2(84, 20)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(label)
+		button.pressed.connect(func() -> void: choose(id))
+		_grid.add_child(button)
+		_buttons.append(button)

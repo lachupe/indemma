@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.1140"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "57dab6f875f4a13d8baf47055a4f29d2"
+requested_at: "2026-11-20T01:15:44Z"
+---
+
+# MAPEDIT.1140 — this whole block, like all rooms east, south etc including this one, may be placed further north. Ju
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "111408",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "111408"
+  },
+  "created_at": "2026-11-20T01:15:44Z",
+  "description": "this whole block, like all rooms east, south etc including this one, may be placed further north. Just as coordinates tell they follow. Just do the relayout",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "57dab6f875f4a13d8baf47055a4f29d2",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          599,
+          -78
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          599,
+          -78,
+          2.6613450050354
+        ]
+      },
+      "key": "mume:13626326",
+      "map_id": "111408",
+      "mmapper_cell": [
+        599,
+        -78,
+        0
+      ],
+      "name": "Black Brook in a Dark Mountainous Grove"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-20T01:15:58.446Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Worker 2026-12-01 (branch mapedit/land-rest-1201): left open with MAPEDIT.1139 (one relayout, the question is there): moving the block 3 north clashes with the chasm rooms at (600,-75) and (601,-75), and "all rooms east, south" reaches far into Mirkwood; a relayout job of its own (geo mrelax over a box) once the chasm question is answered.
+
+## Question for the user
+
+Answered with MAPEDIT.1139 (one relayout): should the chasm bottom (600,-75)/(601,-75) go under the crags as a storey below, or should the block move fewer cells?

@@ -1,0 +1,101 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A farm pitchfork, long straight smooth wooden handle, an iron cross-bar at one end with four straight thin pointed iron tines, plain dull grey iron, weathered brown wood, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "weathered brown",
+    "dull grey iron"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The game says it is wielded one-handed, though a pitchfork is normally held in two hands."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "elven farmer (elf)"
+    ],
+    "consider": {
+     "age": "seasoned",
+     "attacking": "awful",
+     "condition": "well-maintained",
+     "damage": "little",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "stabbing",
+     "weight_words": "three pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.1,
+    "description": "The fork consists of a long, wooden handle and a metal cross-bar with four spikes attached to its lower end. Although designed as a farmer's tool, it can nevertheless be quite deadly if used as weapon.",
+    "flags": [
+     "Eff vs riding"
+    ],
+    "identify": "metal stabbing weapon",
+    "key": "pitchfork",
+    "keywords": [
+     "pitchfork",
+     "fork",
+     "stweapon"
+    ],
+    "names": [
+     "a pitchfork"
+    ],
+    "now": {},
+    "type": "Stabbing Weapons",
+    "weight": 116
+   },
+   "kit": "spear",
+   "look": "A long, straight wooden handle ending in a metal cross-bar. Four straight iron spikes extend from the cross-bar as tines. It is a plain farm tool, well kept but with a seasoned, smooth handle.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db39e700dc68",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a long, wooden handle and a metal cross-bar with four spikes",
+   "shown": "in hand",
+   "size_m": [
+    1.6,
+    0.3,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text names a long wooden handle and a metal cross-bar with four spikes, a shape no stock kit has, so it is made new. It is carried by elven farmers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pitchfork",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pitchfork"
+ }
+}

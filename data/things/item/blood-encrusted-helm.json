@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rounded dark iron helmet with short spikes set at regular intervals around the crown, crusted with dried brown blood and a fresher dark red layer, crude hammered metal, side view, upright, plain light grey background",
+   "category": "helm",
+   "colours": [
+    "dark iron grey",
+    "dried-blood brown",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "large",
+     "age": "new",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "eight pounds"
+    },
+    "description": "Spikes protrude from the helm at regular intervals. The helm itself is covered with dried, brown blood, and a fresher layer covers that.",
+    "identify": "metal plate mail armour",
+    "key": "blood-encrusted helm",
+    "keywords": [
+     "helm",
+     "helmet",
+     "bloody",
+     "metal",
+     "blood-encrusted"
+    ],
+    "names": [
+     "a blood-encrusted helm"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "A rounded iron helm set with short spikes at regular intervals around the crown. It is caked in dried brown blood with a fresher, darker red layer over it.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42dc3f3b80c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0003",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Spikes protrude from the helm at regular intervals",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.24,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives regular spikes and layers of old and fresh blood. The spikes are kept short to suit the client's style."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blood-encrusted-helm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blood-encrusted helm"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old dagger lying flat, thick heavy leaf-shaped silvery blade covered with tiny engraved scenes of warriors fighting a dark army, slender plain crossguard, smooth grip wrapped in dark grey cord, small round pommel, dimmed metal, no glow, plain background, side view",
+   "category": "weapon",
+   "colours": [
+    "pale silver grey",
+    "dark grey",
+    "dull silver"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The hilt is not described.",
+    "The blade metal is only called silvery."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "attacking": "average",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "excellent",
+     "material": [
+      "metal"
+     ],
+     "mend": "starting to look difficult to mend",
+     "reach": "normal",
+     "speed": "very fast",
+     "weapon_class": "piercing",
+     "weight_words": "about one pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.0,
+    "description": "The silvery blade is heavier and thicker than most daggers and is obviously ancient. Miniature carvings on its surface depict battles against a dark army, resulting in the fall of Eregion.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Eff vs spirit/spell"
+    ],
+    "identify": "metal piercing weapon",
+    "key": "ceremonial dagger",
+    "keywords": [
+     "dagger",
+     "ceremonial",
+     "pweapon"
+    ],
+    "names": [
+     "a ceremonial dagger"
+    ],
+    "now": {},
+    "type": "Piercing Weapons",
+    "weight": 58
+   },
+   "kit": "dagger",
+   "look": "An ancient, heavy, thick-bladed dagger with a silvery leaf-shaped blade. Tiny carved scenes cover the blade: battles against a dark army. It has a simple slender elven guard and grip, and it is old but unharmed.",
+   "material": [
+    "steel",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "29ed80476582",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Miniature carvings on its surface depict battles against a dark army, resulting in the fall of Eregion.",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.06,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The carvings of Eregion's fall mark it as ancient elven work, so it needs a model beyond the stock dagger kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ceremonial-dagger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ceremonial dagger"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "name": "mapedit-1115-catacombs-hatch",
+ "who": "the user, 2026-11-14/15 (mapedit requests 809 at the Catacombs; batch mapedit-1115)",
+ "rooms": [
+  {
+   "room": "map:110062",
+   "frame": "space:the-catacombs",
+   "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062: \"place this room closer to its room below. I mean, real close.\"): the Hatch stands in the half cell directly over The Tunnel 110064 (its way down, 184,-131.75), a storey up, and In the Well 110063 north of it (the Hatch's way north) with it; they stood at 186,-130 and 186,-129, two cells away. Undo: drop this line",
+   "at": [
+    184,
+    -131.75,
+    1
+   ],
+   "size": [
+    1,
+    0.5
+   ]
+  },
+  {
+   "room": "map:110063",
+   "frame": "space:the-catacombs",
+   "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062: \"place this room closer to its room below. I mean, real close.\"): the Hatch stands in the half cell directly over The Tunnel 110064 (its way down, 184,-131.75), a storey up, and In the Well 110063 north of it (the Hatch's way north) with it; they stood at 186,-130 and 186,-129, two cells away. Undo: drop this line",
+   "at": [
+    184,
+    -131.25,
+    1
+   ],
+   "size": [
+    1,
+    0.5
+   ]
+  }
+ ],
+ "spaces": {}
+}

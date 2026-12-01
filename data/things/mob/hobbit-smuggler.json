@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "implied",
+   "brief": "A small man 1 metre tall with a sly round face, barefoot with furry feet, wearing a short charcoal hooded cloak, dark brown waistcoat and olive breeches, a lumpy sack slung on his back, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sack"
+   ],
+   "clips": [
+    "sneak",
+    "attack_stab"
+   ],
+   "colours": [
+    "charcoal grey",
+    "dark brown",
+    "dull olive",
+    "tan skin"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit smuggler",
+    "names": [
+     "A hobbit smuggler"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A suspicious-looking hobbit smuggler is here."
+    ],
+    "side": "free"
+   },
+   "look": "A shifty hobbit, barefoot, in a dark hooded short cloak over a drab waistcoat, with a bulging sack on his back. He has a suspicious, furtive bearing. The Blacksmith body is too burly: use a slimmer hobbit-scaled body in dark colours.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "42b668be23ee",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A suspicious-looking hobbit smuggler is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line calls him suspicious-looking, so he is drawn as a cloaked, furtive figure. The Blacksmith match is wrong for him."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-smuggler",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit smuggler"
+ }
+}

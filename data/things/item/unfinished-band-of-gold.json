@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small gold finger ring, upright, side view, plain background. Smooth polished band with tiny gold vines and engraved leaves winding around it, forming an empty small setting with no stone. Dim old gold, softly worn.",
+   "category": "jewel",
+   "colours": [
+    "old dim gold",
+    "dark gold"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Construction of this golden ring seems to have begun long ago. The band is smooth and polished, forming an unending circle. Miniature gold vines with intricately engraved leaves weave around to form a small inset, the perfect resting place for a finely cut gem.",
+    "flags": [
+     "for forgeing rings"
+    ],
+    "key": "unfinished band of gold",
+    "keywords": [
+     "ring",
+     "band",
+     "gold",
+     "unfinished"
+    ],
+    "names": [
+     "an unfinished band of gold"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A smooth, polished gold finger band. Tiny gold vines with finely engraved leaves wind around it and gather into a small, empty inset made to hold a gem. The setting is left bare because the ring is unfinished.",
+   "material": [
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f6168b5c2f9f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Miniature gold vines with intricately engraved leaves weave around to form a small inset",
+   "shown": "not shown",
+   "size_m": [
+    0.022,
+    0.022,
+    0.007
+   ],
+   "v": "iw-1",
+   "why": "The text gives the polished band, the vines with leaves and the empty inset. It is a forging material, not worn, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:unfinished-band-of-gold",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "unfinished band of gold"
+ }
+}

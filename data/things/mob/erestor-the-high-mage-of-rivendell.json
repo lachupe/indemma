@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "implied",
+   "brief": "Tall slender male with pointed ears and long straight dark hair, calm grave face, long layered robes of slate blue and silver grey wool with wide sleeves, plain dark belt, soft shoes, holding an open leather-bound book, no weapons, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "book"
+   ],
+   "clips": [
+    "cast",
+    "read",
+    "talk"
+   ],
+   "colours": [
+    "slate blue",
+    "silver grey",
+    "deep charcoal",
+    "parchment"
+   ],
+   "culture": "noldor",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "erestor the high mage of rivendell",
+    "names": [
+     "Erestor the High Mage of Rivendell"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable erestor",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "guildmaster",
+      "title": "Erestor"
+     }
+    },
+    "race": "elf",
+    "room": [
+     "Erestor the High Mage of Rivendell is studying here."
+    ],
+    "side": "free"
+   },
+   "look": "A tall, grave elf-lord of Rivendell with long dark hair and a thoughtful, ageless face. He wears long layered robes of deep blue-grey and silver-grey wool with a plain belt. He holds an open book or scroll and stands still, as one absorbed in study. Variant: keep the hand-picked elf body, but replace the archer's bow and quiver with robes and a book.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "05a3e00458c7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Erestor the High Mage of Rivendell is studying here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a High Mage and the room line shows him studying, so an archer's kit is clearly wrong even though the body was chosen by hand."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:erestor-the-high-mage-of-rivendell",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "erestor the high mage of rivendell"
+ }
+}

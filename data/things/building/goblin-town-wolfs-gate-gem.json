@@ -1,0 +1,51 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/gem-studies/goblin-town.md section 5",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:goblin-town-wolfs-gate-gem",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-2/wolfs-gate",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from a Meshy picture made from the study prompt (nano-banana-pro, the user allowed it 2026-11-22)",
+   "task": "01a203ad-5361-70e1-816e-450fe68d57d4",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "model.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 11.35 (14.95 x 14.99 x 11.35 m; never cut)",
+    "path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
+    "piece": "icons_goblin_town_wolfs_gate",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-2/wolfs-gate",
+   "triangles": 14355,
+   "verdict": "installed",
+   "why": "kept whole; its shut gate measured 3.37 m wide and high; row gem.goblin-town passes check-row but for the gate leaf (FEAT.324)"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "Meshy nano-banana-pro",
+   "file": "keep/meshy/places-2/wolfs-gate/image.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "Goblin-town's Wolf's Gate outside, 15 x 15 m: a shoulder of mountain rock with one cave mouth, steps and a shut studded double gate inside it, the other faces closed rock (gem.goblin-town)"
+}

@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small ivory gaming die, cube with slightly rounded edges, yellowed off-white surface, small black dot pips on each face, smooth worn finish. Object alone, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "yellowed ivory",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This cube of ivory has black dots on each face. It is obviously meant to be held and thrown.",
+    "key": "die",
+    "keywords": [
+     "die",
+     "dice"
+    ],
+    "names": [
+     "a die"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small cube of ivory with slightly rounded edges. Each face carries black pips from one to six. It is smooth from handling.",
+   "material": [
+    "ivory"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "074e94cfe1d9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This cube of ivory has black dots on each face.",
+   "shown": "not shown",
+   "size_m": [
+    0.015,
+    0.015,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text describes an ivory cube with black dots for throwing. It is a small pack item and is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:die",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "die"
+ }
+}

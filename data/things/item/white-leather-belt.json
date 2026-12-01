@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain belt of pale off-white cured leather with a simple square iron buckle at one end, laid flat and straight, top view, plain background, muted cream and dull grey colours, low-poly",
+   "category": "clothing",
+   "colours": [
+    "off-white",
+    "pale cream",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barman (man)",
+     "captain (man)",
+     "cirdan the shipwright (?)",
+     "elven baker (elf)",
+     "elven boy (elf)",
+     "elven herbalist (elf)",
+     "elven lieutenant (elf)",
+     "hobbit (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "white leather belt",
+    "keywords": [
+     "belt",
+     "white",
+     "leather"
+    ],
+    "names": [
+     "a white leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fairly long, plain strap of cured pale leather with a simple iron buckle at one end. There is no decoration. Lightly used.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "93154ac3e821",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text names cured leather and an iron buckle. Men, elves and hobbits all carry it, so it is common work and needs a simple model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white leather belt"
+ }
+}

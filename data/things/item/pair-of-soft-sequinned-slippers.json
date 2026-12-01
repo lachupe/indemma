@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of low soft leather slippers side by side, thin flexible soles, no heel, pale fawn leather, uppers decorated with fine curving lines of tiny dull silver sequins, slender narrow shape, plain background, side and top view",
+   "category": "clothing",
+   "colours": [
+    "soft fawn",
+    "pale cream",
+    "dull silver"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The colour of the leather and the sequins is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven woman (elf)"
+    ],
+    "description": "Made of exceptionally thin and supple leather, these pretty slippers would be soft and comfortable to wear, but would offer no protection from the stones and rocks along the road. However, their delicate and intricate decoration is pleasing to the eye.",
+    "key": "pair of soft, sequinned slippers",
+    "keywords": [
+     "slippers",
+     "slipper",
+     "sequinned"
+    ],
+    "names": [
+     "a pair of soft, sequinned slippers"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of low, close-fitting slippers of very thin, supple leather with thin soft soles and no heel. The uppers carry a delicate, intricate pattern of small sewn-on sequins in fine curving lines. They are clean and little worn.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7a7f501018b6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "exceptionally thin and supple leather",
+   "shown": "worn",
+   "size_m": [
+    0.26,
+    0.09,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin supple leather slippers with intricate decoration, and the name adds sequins. An elven woman carries them, so the shape is slender and plain. No stock kit fits clothing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-soft-sequinned-slippers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of soft, sequinned slippers"
+ }
+}

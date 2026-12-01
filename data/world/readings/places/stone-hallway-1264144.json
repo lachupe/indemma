@@ -1,0 +1,99 @@
+{
+ "prompt": "pr-1",
+ "place": "stone-hallway-1264144",
+ "space": "space:stone-hallway",
+ "bundle_hash": "176fca17aeae",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A soldiers' lair cut into a sheer rock face above a glade, long dead and deadly cold. Behind the door a bare stone entryway leads west through a hidden door into a narrow hallway that branches north and west, to old sleeping quarters, a larder whose stores the cold has kept, and a room of papers lit by one candle, all of it held by spirits.",
+ "kind": "lair",
+ "rooms": [
+  {
+   "key": "mume:8231176",
+   "name": "Cold Entryway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The bare stone walls and trodden floor"
+  },
+  {
+   "key": "mume:1493918",
+   "name": "Stone Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this rougly constructed hallway feels too"
+  },
+  {
+   "key": "mume:4107594",
+   "name": "Stone Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a rough archway leads to the west"
+  },
+  {
+   "key": "mume:16254782",
+   "name": "Stone Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Stone Hallway"
+  },
+  {
+   "key": "mume:7912493",
+   "name": "Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "when living things inhabited this lair"
+  },
+  {
+   "key": "mume:4565844",
+   "name": "Spoiling Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Stone Hallway"
+  },
+  {
+   "key": "mume:11772629",
+   "name": "Poorly-Lit Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Stone Hallway"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The bare stone walls and trodden floor",
+   "this rougly constructed hallway feels too"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8231176",
+   "exit": "south",
+   "to": "Rock Face",
+   "what": "a door in the foot of the sheer rock face north of the glade"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag and the mapper's terrain is INDOORS for all seven; the client's rules count four as roofed and three as underground. The way in is a door in 'a sheer rock face' and the walls are bare stone, so all seven are read as cut into the rock (`under_rock`, hewn). No room says so outright: a building of stone set against the cliff would fit the same words.",
+  "'Rougly constructed' (the text's spelling) could mean laid masonry (`built`) as well as cut rock (`hewn`).",
+  "Pandora draws the place two storeys ABOVE its reference level (z 4), the entry text speaks of coming in from 'the mountains': it may lie high on the face. Nothing inside climbs: one floor.",
+  "The Poorly-Lit Room is lit by a candle's 'ghastly glow' but flagged DARK: the flag stands."
+ ]
+}

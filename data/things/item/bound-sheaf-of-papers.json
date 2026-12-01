@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small stack of cream paper sheets lying flat, top view, plain background. The sheets are tied along one edge with a thin dark brown leather cord. The edges are uneven and the corners slightly curled.",
+   "category": "other",
+   "colours": [
+    "cream",
+    "pale brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "How the papers are bound is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These papers contain within them instructions for making a magical brew.\nHolding them and reading them would be more informative.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "bound sheaf of papers",
+    "keywords": [
+     "sheaf",
+     "papers",
+     "bound"
+    ],
+    "names": [
+     "a bound sheaf of papers"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A small stack of handwritten papers, bound along one edge with cord or thin leather thong. The sheets are uneven and slightly curled at the corners.",
+   "material": [
+    "parchment",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "67599715bfb0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a bound sheaf of papers",
+   "shown": "not shown",
+   "size_m": [
+    0.28,
+    0.2,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "It is named a bound sheaf of papers holding brewing instructions. Papers like these stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bound-sheaf-of-papers",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bound sheaf of papers"
+ }
+}

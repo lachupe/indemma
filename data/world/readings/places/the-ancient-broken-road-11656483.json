@@ -1,0 +1,721 @@
+{
+ "prompt": "pr-1",
+ "place": "the-ancient-broken-road-11656483",
+ "space": "space:the-ancient-broken-road-2",
+ "bundle_hash": "e2d2c38fbdd9",
+ "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
+ "read_on": "2026-10-08",
+ "summary": "A cave system under the Misty Mountains, entered from a mountain slope through a weatherworn cave that a Dunadan sentry guards. Behind it a Dunadan stronghold keeps one level of laid, torchlit stone walkway with a courtyard, training room, mess hall, sleeping quarters, a prison cell and a plank bridge over a chasm, while a carved spiral stair goes down three storeys to disused tunnels and wild caverns of trolls, a hidden drop into a flooded cave and an underground lake. From that deep level two climbs lead up, one through spider caves to a passage under loose earth that opens up among the mountains, the other by natural steps to white stone caverns, an uruk grotto past a rope-bridged chasm, a bat-filled dome and a way up to a steep mountain slope.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:1563429",
+   "name": "Weatherworn Guard Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A weather-beaten cave provides some form of shelter"
+  },
+  {
+   "key": "mume:5494318",
+   "name": "Stone Courtyard",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the west wall of the tunnel"
+  },
+  {
+   "key": "mume:5991762",
+   "name": "Crumbling Stairs",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Masterfully they are carved yet very old"
+  },
+  {
+   "key": "mume:7200729",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A stone causeway perfectly level and smooth"
+  },
+  {
+   "key": "mume:7889318",
+   "name": "Training Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The granite walls of the cave"
+  },
+  {
+   "key": "mume:3706361",
+   "name": "On an Unfinished Stair",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The granite from which they have been cut"
+  },
+  {
+   "key": "mume:13278431",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "juts out from the wall like a sword"
+  },
+  {
+   "key": "mume:11852267",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Torches have been hung on the walls"
+  },
+  {
+   "key": "mume:15250014",
+   "name": "On an Unfinished Stair",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the spiralling nature of the steps"
+  },
+  {
+   "key": "mume:639752",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "paved with wooden planks"
+  },
+  {
+   "key": "mume:14960614",
+   "name": "Mess Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A single lantern hangs above"
+  },
+  {
+   "key": "mume:3623977",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dark metal doors contrast with the rock wall"
+  },
+  {
+   "key": "mume:2709001",
+   "name": "Dilapitated Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The tunnel floor has been cut quite smooth"
+  },
+  {
+   "key": "mume:15257454",
+   "name": "Gloomy Prison Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "comprised of solid grey rock"
+  },
+  {
+   "key": "mume:14414370",
+   "name": "Bridge over a Pool of Darkness",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12016212",
+   "name": "Smoky Sleeping Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small hole in the ceiling"
+  },
+  {
+   "key": "mume:11952563",
+   "name": "Ancient Stone Walkway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the southwest corner of this cave"
+  },
+  {
+   "key": "mume:7858066",
+   "name": "Disused Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "laps its way up the walls and ceiling"
+  },
+  {
+   "key": "mume:5495364",
+   "name": "Back Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "from the depths of the mountain itself"
+  },
+  {
+   "key": "mume:12309969",
+   "name": "Disused Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Buried deep beneath the Misty Mountains"
+  },
+  {
+   "key": "mume:2132091",
+   "name": "Behind a Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "blocking this cave from view"
+  },
+  {
+   "key": "mume:1596495",
+   "name": "Crumbling Cavewall",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling in this cave hangs"
+  },
+  {
+   "key": "mume:15076236",
+   "name": "Tunnel in the Dark",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "clearly hewn from the rock"
+  },
+  {
+   "key": "mume:10282948",
+   "name": "Submerged Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "stated",
+   "quote": "no space between the rock above the water"
+  },
+  {
+   "key": "mume:1061110",
+   "name": "Pool of Water in the Rocks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "At the far end of the cave"
+  },
+  {
+   "key": "mume:12986318",
+   "name": "Cramped Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "disappearing into the rock"
+  },
+  {
+   "key": "mume:1934602",
+   "name": "Cave under the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The cave is tall and wide"
+  },
+  {
+   "key": "mume:10102226",
+   "name": "Shore of an Underground Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -4,
+   "basis": "implied",
+   "quote": "the cavern wall comes down to the water"
+  },
+  {
+   "key": "mume:11616789",
+   "name": "Narrow Crawlspace",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling of this little space hangs low"
+  },
+  {
+   "key": "mume:4717088",
+   "name": "Low Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The ceiling dips slightly"
+  },
+  {
+   "key": "mume:10179520",
+   "name": "Smooth Winding Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Something dug or eroded this tunnel"
+  },
+  {
+   "key": "mume:16497690",
+   "name": "Hovel within the Rock",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "akin to a bed than the cave floor"
+  },
+  {
+   "key": "mume:2084755",
+   "name": "Naturally Formed Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "stalactites hang down blocking vision"
+  },
+  {
+   "key": "mume:211772",
+   "name": "Black Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "stalactites and stalagmites scattered haphazardly"
+  },
+  {
+   "key": "mume:7222031",
+   "name": "Sticky Natural Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The cavern walls shine in the dark"
+  },
+  {
+   "key": "mume:8331595",
+   "name": "Beneath the Stalactites",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "stated",
+   "quote": "Its ceiling is low and very uneven"
+  },
+  {
+   "key": "mume:4505992",
+   "name": "White Stone Cavern",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A crack runs along the ceiling"
+  },
+  {
+   "key": "mume:16754677",
+   "name": "Amongst the Decaying Flesh",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:11285015",
+   "name": "Webbed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "showering the cave with their white"
+  },
+  {
+   "key": "mume:14192675",
+   "name": "Troll Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "roughly cut into the mountain"
+  },
+  {
+   "key": "mume:10695274",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "carved by crude tools"
+  },
+  {
+   "key": "mume:7537917",
+   "name": "Beneath the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A natural cave has formed here"
+  },
+  {
+   "key": "mume:11368652",
+   "name": "Partially Caved-in Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "pockets of space clearly visible in the ceiling"
+  },
+  {
+   "key": "mume:14166618",
+   "name": "Hanging Webs",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "As for the ceiling above"
+  },
+  {
+   "key": "mume:1735790",
+   "name": "Steam-filled Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The dark walls of the cave"
+  },
+  {
+   "key": "mume:12471336",
+   "name": "Twisted Burrow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "a small, roughly square-shaped burrow"
+  },
+  {
+   "key": "mume:5228197",
+   "name": "Troll's Home",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "the walls of this damp cavern"
+  },
+  {
+   "key": "mume:15469856",
+   "name": "Greystone Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "stab their way into the centre"
+  },
+  {
+   "key": "mume:14906015",
+   "name": "Stalagmite Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "from the ceiling and floor"
+  },
+  {
+   "key": "mume:2102037",
+   "name": "Gaping Chasm",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A huge pit cuts through the floor"
+  },
+  {
+   "key": "mume:6709952",
+   "name": "Rocky Dome",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "rises up into this rocky dome"
+  },
+  {
+   "key": "mume:2962517",
+   "name": "Slimy Nest",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "In the south of the cave"
+  },
+  {
+   "key": "mume:6507863",
+   "name": "Subterranean Intersection",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "this roughly rotund cavern section"
+  },
+  {
+   "key": "mume:14062954",
+   "name": "Dark Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "branching up to the ceiling"
+  },
+  {
+   "key": "mume:1669931",
+   "name": "Heap of Lifeless Corpses",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the centre of this grim den"
+  },
+  {
+   "key": "mume:7183898",
+   "name": "Partly Caved in Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "where a large cave-in occurred"
+  },
+  {
+   "key": "mume:14876438",
+   "name": "Smoky Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "this cave abruptly leads to a dead end"
+  },
+  {
+   "key": "mume:13985538",
+   "name": "Bone Heap",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:12909344",
+   "name": "Partly Caved in Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the surface lies not far above"
+  },
+  {
+   "key": "mume:3618445",
+   "name": "Dark Passageway",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:7776907",
+   "name": "Curving Dirt Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a textured amalgamation of stone and earth"
+  },
+  {
+   "key": "mume:4624647",
+   "name": "Beneath the Loose Earth",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "trickle from the soft earth above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3706361",
+   "exit": "up",
+   "to": "mume:5991762",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "They wind downward in a spiral"
+  },
+  {
+   "from": "mume:15250014",
+   "exit": "up",
+   "to": "mume:3706361",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The steps disappear above and below"
+  },
+  {
+   "from": "mume:2709001",
+   "exit": "up",
+   "to": "mume:15250014",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "at the base of the stair"
+  },
+  {
+   "from": "mume:12309969",
+   "exit": "down",
+   "to": "mume:10282948",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:down cavefloor HIDDEN one way"
+  },
+  {
+   "from": "mume:1934602",
+   "exit": "up",
+   "to": "mume:10179520",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Above, there is an opening"
+  },
+  {
+   "from": "mume:10102226",
+   "exit": "up",
+   "to": "mume:16497690",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "winds its way out of sight upwards"
+  },
+  {
+   "from": "mume:11616789",
+   "exit": "up",
+   "to": "mume:211772",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "while the floor slants upward"
+  },
+  {
+   "from": "mume:10179520",
+   "exit": "up",
+   "to": "mume:7222031",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The tunnel worms its way up and down"
+  },
+  {
+   "from": "mume:211772",
+   "exit": "up",
+   "to": "mume:4505992",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "what appears to be a cave above"
+  },
+  {
+   "from": "mume:11368652",
+   "exit": "up",
+   "to": "mume:6709952",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel floor can still be seen below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "They wind downward in a spiral",
+   "The steps disappear above and below",
+   "Naturally formed steps provide a path",
+   "the surface lies not far above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:1563429",
+   "exit": "north",
+   "to": "Mountain Slope",
+   "what": "the guarded mouth of a weather-beaten cave in the slope"
+  },
+  {
+   "room": "mume:7537917",
+   "exit": "up",
+   "to": "Steep Mountain Slope",
+   "what": "a door up out of a natural cave onto the steep ridge"
+  },
+  {
+   "room": "mume:4624647",
+   "exit": "up",
+   "to": "Among the Mountains",
+   "what": "a door up through soft, trickling earth to the peaks"
+  }
+ ],
+ "doubts": [
+  "The whole place sits on one MMapper level (mm z 0 for every room) and has no Pandora heights, so every level here comes from the up and down exits alone: the spiral stair is taken as three storeys down, the two climbs back as two storeys each, and the depth of each step is not in the text.",
+  "The two upper wings (the spider caves to Beneath the Loose Earth, and White Stone Cavern to Beneath the Mountain) both come out at level -1, a storey under the stronghold, while both open up to the mountains; the text does not say whether they lie as deep as each other or as the stronghold, so a hand may raise them.",
+  "The stronghold's rooms (walkways, mess hall, sleeping quarters, prison cell) mix laid stone, plank floors and walls with no mark of pick or chisel, so whether a room is built, hewn or natural is a choice per room; the walkways are taken as built, the side rooms as hewn, the walkway corner with the fissure as natural.",
+  "The hidden trapdoor in the floor of the Disused Tunnel drops one way into the Submerged Cave, read as a fall of about a storey into water under rock; the text gives neither its depth nor whether a swimmer could climb back.",
+  "The Hovel within the Rock's south exit to Cave under the Mountain is a one-way SPECIAL exit with no way back, read as on one level; how it is passed (a squeeze, the pick its note names) the text does not say.",
+  "Several chasms and fissures (the bridge over a Pool of Darkness, the Gaping Chasm, the fissures in Beneath the Stalactites and the walkway corner, the crack in the Back Passage) open downwards with no exit into them; they should be drawn as holes in the floor, not as rooms below.",
+  "The Rocky Dome's tiny crack leading outside to the west has no exit and the room is NO_SUNDEATH, so it stays under rock; the dome is put a storey over the caved-in passage only because its text sees the tunnel floor below."
+ ]
+}

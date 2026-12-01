@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short recurved bow made of two curved ridged black animal horns joined at a leather-wrapped central grip, notched pale horn tips, a thin sinew string, side view, upright, plain white background",
+   "category": "weapon",
+   "colours": [
+    "black",
+    "dark brown",
+    "dull bone"
+   ],
+   "condition": "used",
+   "culture": "easterling",
+   "doubts": [
+    "Who made it is unknown; the horn bow suggests eastern work, but that is a guess."
+   ],
+   "fit": "new",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "average",
+     "speed": "very fast",
+     "weight_words": "three pounds"
+    },
+    "description": "This is a very strange looking bow made from two horns of some animal. Surprisingly, it is very strong.",
+    "identify": "missile weapon",
+    "key": "black horn shortbow",
+    "keywords": [
+     "shortbow",
+     "bow",
+     "horn",
+     "black",
+     "fweapon"
+    ],
+    "names": [
+     "a black horn shortbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 146
+   },
+   "kit": "bow",
+   "look": "A short, strongly recurved bow made of two curving black animal horns joined at a central grip bound in leather. The limbs are ridged and tapered, with notched horn tips holding a sinew string. Strange-looking but stout, used.",
+   "material": [
+    "horn",
+    "leather",
+    "sinew"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78b99b561fae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a very strange looking bow made from two horns of some animal",
+   "shown": "in hand",
+   "size_m": [
+    1.0,
+    0.2,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives a bow built from two animal horns, a shape unlike the stock wooden bow kit. No model exists today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-horn-shortbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black horn shortbow"
+ }
+}

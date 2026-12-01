@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain robe standing upright on a plain background, front view. It reaches to the feet, with wide long sleeves and a simple round neck. Made of coarse rough-woven cloth in a very dark, near-black grey-brown that is matte and dull. No trim, no belt, no ornament.",
+   "category": "clothing",
+   "colours": [
+    "near black",
+    "very dark grey-brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The robe is made of coarse cloth, the colour so dark that it seems to absorb light itself. It has no feature or adornment, but seems to exude an aura of hidden power.",
+    "flags": [
+     "Magic",
+     "+20 Attack Spell for Fear/Blindness"
+    ],
+    "identify": "clothing",
+    "key": "coarse dusky robe",
+    "keywords": [
+     "robe",
+     "coarse",
+     "dusky"
+    ],
+    "names": [
+     "a coarse dusky robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A long, plain robe of coarse cloth so dark it is nearly black, reaching to the feet with wide long sleeves. It has no ornament, trim or device of any kind. It is seasoned but whole; its aura is left to the client and not modelled.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9397ff2f84ae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the colour so dark that it seems to absorb light itself",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.65,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives coarse cloth, a colour dark enough to seem to absorb light, and no adornment. The magical aura is a client effect and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:coarse-dusky-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "coarse dusky robe"
+ }
+}

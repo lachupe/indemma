@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "Tall slender male woodsman with pointed ears and long dark hair, soft brown leather cap helmet, rigid brown leather breastplate, leather gloves, grey trousers, soft leather boots, long forest green cloak, brown belt with a small iron lantern, holding a long wooden spear with an iron head, full body, neutral A-pose, plain background",
+   "build": "lean",
+   "carries": [
+    "longspear",
+    "lantern on belt"
+   ],
+   "clips": [
+    "attack_thrust",
+    "talk"
+   ],
+   "colours": [
+    "forest green",
+    "saddle brown leather",
+    "ash grey",
+    "dull iron"
+   ],
+   "culture": "silvan",
+   "doubts": [
+    "The zone is not given, so whether he is Silvan or Sindarin is a guess."
+   ],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elven ranger",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "The elven ranger protects the trees, plants and animals from all evil. He doesn't like to see any harm done to them.\nAbout your clumsy moves and the noise you make disturbing the life of the animals here he is quite upset. He tells you\n'Learn to live with nature not against it!'",
+     "gear": [
+      "a longspear (wielded)",
+      "a fine, soft leather helmet (worn on head)",
+      "a rigid leather breastplate (worn on body)",
+      "a green cloak (worn about body)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a grey pair of pants (worn on legs)",
+      "a sturdy pair of soft leather boots (worn on feet)",
+      "a brown leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "16",
+     "sex": "male"
+    },
+    "names": [
+     "an elven ranger"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Ice_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall, lean elf woodsman with a calm, stern face and long dark hair under a soft leather cap-helmet. He wears a rigid brown leather breastplate and gloves, grey trousers, soft leather boots and a long green cloak, with a lantern hanging at his brown belt. He carries a longspear upright and stands watchful and quiet. Variant: keep the elf body but swap the icy palette for green cloak, brown leathers and grey, and give it a spear and a belt lantern.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c56bfa70ccaa",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "protects the trees, plants and animals from all evil",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The gear lists a longspear, leather armour, a green cloak and grey pants. The Ice_Elf body is right, but its cold colours are wrong for a forest warden, so it needs a recolour and new gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-ranger",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven ranger"
+ }
+}

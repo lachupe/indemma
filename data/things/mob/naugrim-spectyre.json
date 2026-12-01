@@ -1,0 +1,71 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "implied",
+   "brief": "A pale grey ghost of a short stocky bearded man, full body, plain background. Long braided beard, deep hood, a mail shirt and belt, stout boots fading into wisps at the feet. Whole figure in pale ash-grey, semi-transparent material. No glow. Low-poly.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw"
+   ],
+   "colours": [
+    "ash grey",
+    "pale stone",
+    "smoke white"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.35,
+   "input": {
+    "key": "naugrim spectyre",
+    "names": [
+     "A naugrim spectyre"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "The ghost of a dwarf: a short, broad, bearded shape in a hood and mail, pale grey and half-translucent. The braided beard and stout boots of the Naugrim should still show. It drifts low over the ground with hands like smoke.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "47673a434a28",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A naugrim spectyre",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Naugrim means dwarves, so the human-shaped Ghost picked by its name has the wrong proportions; a dwarf-shaped spectre is a new non-human model, so route tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:naugrim-spectyre",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "naugrim spectyre"
+ }
+}

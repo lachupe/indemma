@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small evergreen bush about knee to waist height, thin brown stems, bright green lacy fine leaves at the top and lobed leaves near the bottom, small clusters of round ribbed pale seeds. Upright, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "bright green",
+    "dark green",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The seed colour is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "one stone and eight pounds"
+    },
+    "description": "This shrub is around three feet high, and is clearly an evergreen. The leaves on its branches are bright green, lacy, delicate near the top, and lobed near the bottom. There are clusters of small, spherical and ribbed seeds which emit an unpleasant odour.",
+    "identify": "container",
+    "key": "bright green shrub",
+    "keywords": [
+     "shrub",
+     "plant",
+     "green"
+    ],
+    "names": [
+     "a bright green shrub"
+    ],
+    "now": {},
+    "weight": 968
+   },
+   "kit": "",
+   "look": "A small evergreen bush about three feet high. Its foliage is fine and lacy at the top and lobed lower down. Clusters of small round ribbed seeds hang among the branches.",
+   "material": [
+    "wood",
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "49300d164a45",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "around three feet high, and is clearly an evergreen",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.7,
+    0.7
+   ],
+   "v": "iw-1",
+   "why": "The text describes a three-foot evergreen with lacy upper and lobed lower leaves and clusters of seeds. It is a heavy plant container, not something a figure carries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bright-green-shrub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bright green shrub"
+ }
+}

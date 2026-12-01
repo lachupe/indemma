@@ -1,0 +1,125 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-cave-15262894",
+ "space": "space:dark-cave-2",
+ "bundle_hash": "2088a7e513b3",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A water-worn cave in a rock wall on the mountainside, the home of trolls. Behind the lit entrance the cave spreads west and south in the dark, past a corner glowing with fungi, to the shore of a steaming, sulphurous underground lake in a vast chamber; out in the lake a low rocky island holds the trolls' stone chest.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15113711",
+   "name": "Cave Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cave has been worn from the rock"
+  },
+  {
+   "key": "mume:1491907",
+   "name": "Back of the Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the cave extends to the west"
+  },
+  {
+   "key": "mume:4778462",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the inhabitants of this cave complex"
+  },
+  {
+   "key": "mume:14702016",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you can see the cave extending east"
+  },
+  {
+   "key": "mume:12457054",
+   "name": "Smelly Corner",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "growing all over the walls and roof"
+  },
+  {
+   "key": "mume:14082668",
+   "name": "Steaming Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the vast chamber in which this lake sits"
+  },
+  {
+   "key": "mume:13178805",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Dark Cave"
+  },
+  {
+   "key": "mume:8253386",
+   "name": "Steaming Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the surface of this underground lake"
+  },
+  {
+   "key": "mume:5199492",
+   "name": "Steaming Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Steaming Lake"
+  },
+  {
+   "key": "mume:3840503",
+   "name": "Rocky Island",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the inhabitants of the caves kept"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the vast chamber in which this lake sits",
+   "This cave has been worn from the rock"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15113711",
+   "exit": "north",
+   "to": "On the Mountainside",
+   "what": "a dark hole in the middle of a large rock wall on the mountainside"
+  }
+ ],
+ "doubts": [
+  "No room has a sun flag; all ten are under rock by their words or their neighbours. The client's rules count one room as open today (probably a lake room by its WATER terrain or the entrance): the lake is 'this underground lake' in 'a vast chamber', and the entrance is inside the rock though 'lit by the light streaming in from outside'.",
+  "The lake lies a little lower than the caves ('You can also climb back to the cave in the north') and the island 'just high enough to prevent the mist covering it': steps, not levels, and no `ways` row is written for them.",
+  "The entrance is flagged DARK though the text says it is lit from outside, and the Smelly Corner glows with fungi: the flags stand.",
+  "Three rooms are water under rock: `under_rock` by the vocabulary, which leaves it to the terrain to say they are water."
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A whole fresh salmon lying on its side, side view, plain background. Silver flank, darker blue-grey back with small black spots, faint pink sheen, fins and forked tail intact. Moist scales, natural colours.",
+   "category": "other",
+   "colours": [
+    "silver grey",
+    "dark blue-grey",
+    "pale pink"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This salmon looks quite tasty. You are very tempted to take this right to the frying pan and start cooking it. It is not particularly large, but it will provide a good solid meal.",
+    "identify": "food",
+    "key": "nice fresh salmon",
+    "keywords": [
+     "salmon",
+     "fish"
+    ],
+    "names": [
+     "a nice fresh salmon"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 116
+   },
+   "kit": "",
+   "look": "A whole fresh salmon of modest size with a silver flank, a darker back and a pinkish sheen. It has fins, a tail and a closed mouth, and its scales are wet.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "da69f0b1462b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is not particularly large",
+   "shown": "not shown",
+   "size_m": [
+    0.55,
+    0.12,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a whole fresh salmon, not particularly large. The weight of about 1.2 kg fits a 0.55 m fish."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:nice-fresh-salmon",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "nice fresh salmon"
+ }
+}

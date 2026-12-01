@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail sleeves made of large thick tightly spaced dull steel rings, stiff tube shapes running from shoulder to wrist, with a small brown leather tie strap at each top. Laid flat side by side, top view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dull steel grey",
+    "dark grey",
+    "brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The massive rings that are interwoven within these sleeves are tightly spaced. The sleeves are stiff enough to protect, yet flexible enough to allow for ample movement of the arm.",
+    "key": "sturdy pair of chain mail sleeves",
+    "keywords": [
+     "sleeves",
+     "mail",
+     "chain",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of chain mail sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of mail sleeves of massive, tightly spaced rings, stiff enough to hold their tube shape and running from shoulder to wrist. Each has a leather strap at the top to tie it on. The make is heavy and plain.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39c7943d73d0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The massive rings that are interwoven within these sleeves are tightly spaced",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.15,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives massive, tightly spaced rings and stiff sleeves. No carrier is known, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-chain-mail-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of chain mail sleeves"
+ }
+}

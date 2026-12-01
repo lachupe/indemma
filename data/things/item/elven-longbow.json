@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall plain longbow standing upright, side view, plain background. A single smooth wooden stave in honey brown, evenly tapering limbs, a slight curve, plain tips, and a thin pale string. No carving, no paint, no metal fittings.",
+   "category": "weapon",
+   "colours": [
+    "honey brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "massive",
+     "speed": "fast",
+     "weight_words": "three pounds"
+    },
+    "description": "This is one of the great longbows of the Galadhrim. No decorations mar the perfect surface of the bow, made out of a single piece of solid wood. It has been crafted with great care by the hands of a master artisan. The bow has an air of lethal elegance. It is truly a tool meant for the hunt - no matter if the prey is the magnificent deer or the foul orc.",
+    "flags": [
+     "Magic",
+     "Eff vs spell"
+    ],
+    "identify": "missile weapon",
+    "key": "elven longbow",
+    "keywords": [
+     "longbow",
+     "bow",
+     "Galadhrim",
+     "Elven",
+     "fweapon"
+    ],
+    "names": [
+     "an elven longbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 135
+   },
+   "kit": "bow",
+   "look": "A tall self longbow made from a single stave of solid wood, smoothly finished and wholly undecorated. Its limbs taper evenly to plain nocked tips, and the grip is unwrapped or only lightly bound. It is the elegant, unadorned work of a master bowyer.",
+   "material": [
+    "wood",
+    "sinew"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "59ebef179e9e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "No decorations mar the perfect surface of the bow, made out of a single piece of solid wood",
+   "shown": "on back",
+   "size_m": [
+    1.8,
+    0.05,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says no decorations mar the single piece of solid wood, so the stock bow shows it well. Its great length marks it as a longbow. The client shows the stock bow today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:elven-longbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "elven longbow"
+ }
+}

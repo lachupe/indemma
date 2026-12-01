@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small sprig of narrow very dark green leaves, each leaf short and slender, joined at a pale green stem, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "very dark green",
+    "pale green stem"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "They have a pungent scent that clears your head. The leaves themselves are a very dark green, about the length of a man's thumb, and no wider than a fingernail.",
+    "identify": "plant",
+    "key": "long, slender green leaves",
+    "keywords": [
+     "leaves",
+     "long",
+     "slender",
+     "athelas"
+    ],
+    "names": [
+     "some long, slender green leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A small sprig of very dark green, narrow leaves. Each leaf is about the length of a thumb and no wider than a fingernail. They are fresh and gathered at the stem.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d09c30e247c2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "about the length of a man's thumb, and no wider than a fingernail",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives very dark green leaves of thumb length and fingernail width. The keyword marks them as the healing herb athelas. They are a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:long-slender-green-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "long, slender green leaves"
+ }
+}

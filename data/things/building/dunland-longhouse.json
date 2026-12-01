@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A Dunlending longhouse: a long low building about 12 m long, 5.5 m wide and 5 m tall to the ridge, walls of rough unbarked timber posts with wattle and daub infill in grey-brown, on a low footing of uneven fieldstones, a heavy low-pitched roof of sod turf with grass growing on it over thatch, rounded at both gable ends, a smoke hole with a small timber hood on the ridge, a low plank door on the long side and one small opening beside it, roof timbers crossing and sticking out at the gable ends. Poor, rough, weathered: dark wet timber, patched daub, green turf, no chimney, no tiles, no shutters, nothing around it. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "Dunlendings (hill-folk of Dunland: a poor, rough remnant people, kin of the Bree-men's ancestors; not Mannish-Bree, not hobbit)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); poor and rough, not Mannish-Bree",
+   "placement": "Dunland (#12998 palisaded village, rooms 13964-13969, the user 2026-11-06: \"houses are all different ... we need models for dunland too\"); FEAT.116, FEAT.200 slice 1",
+   "tool": "ChatGPT picture (the user, by hand, batch dunland 2026-11-06); Meshy image-to-3D (building 6000 goal, 8000 cap, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The family longhouse that shares one roof with its beasts; a long low silhouette to vary the round houses."
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:dunland-longhouse",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "next-dunland-longhouse",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4f3-2e5c-77ae-b360-d9844a03ca73",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 3125448,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-next/Dunland_Longhouse.glb",
+    "pack": "meshy-next-batch-2026-11-07"
+   },
+   "job": "next-dunland-longhouse",
+   "md5": "9c8f92cc2ca6b46a4ff4de72923ab6ec",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; good, no defects seen; 5692 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "next",
+   "by": "chatgpt (by hand)",
+   "id": "things/building/dunland-longhouse",
+   "sha256": "eb1a63f68d34cfd9e831a5be017baaeb90c2e2bcda3c0a3836ea4a5b95939850",
+   "when": "2026-11-07"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

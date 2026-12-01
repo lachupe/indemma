@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse, laid flat, front view, plain background. Muted violet cloth, simple loose cut, a few simple stitched decorations along the sleeves. Soft, slightly faded fabric.",
+   "category": "clothing",
+   "colours": [
+    "muted violet",
+    "pale grey-violet"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "violet blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "violet"
+    ],
+    "names": [
+     "a violet blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved blouse of violet linen. It is loose and ordinary in cut, with a few simple stitched decorations along the sleeves. The cloth is softened by long wear.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d95de15dcf77",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The blouse is made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives an ordinary linen blouse with simple decorations on the sleeves, and the name gives violet. Its age is well-seasoned, so it is shown as used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet blouse"
+ }
+}

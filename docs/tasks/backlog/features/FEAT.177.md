@@ -1,0 +1,37 @@
+---
+id: "FEAT.177"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.177 — A village instance's way in drawn as a village entrance at the room's side, with a village icon, not a gate in the room's middle (Flattened Grasses 110537)
+## Goal and scope
+
+The user, 2026-10-31, at Flattened Grasses 110537 (MAPEDIT.254): "south is a village, not a tower. Needs its own icon. This gate icon is also quite silly - it stands in the middle of the room, which hold the instance (village)".
+
+An instance that is a village gets a village entrance look and icon; its marker stands at the way's side of the room, not in the room's middle.
+
+## Acceptance
+
+- 110537's way south draws as a village entrance at the south side, with a village icon.
+
+## Validation
+
+Not started; filed from the 2026-11-01 mapedit batch.
+
+## Decisions and evidence
+
+Source: MAPEDIT.254.
+
+## Handoff / resume
+
+Updated: 2026-11-01
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: design
+Blockers / unverified: none

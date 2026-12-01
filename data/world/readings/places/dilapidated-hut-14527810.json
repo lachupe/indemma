@@ -1,0 +1,111 @@
+{
+ "prompt": "pr-1",
+ "place": "dilapidated-hut-14527810",
+ "space": "space:dilapidated-hut",
+ "bundle_hash": "7ad87b1be2b0",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A tumbledown travellers' hut on a flat plain by the Anduin, its roof propped on log columns, hides a secret hatch in its floor. Below it lies a small orc warren of the Morgundul: a guarded bottleneck entrance cavern, barracks to the east, warg kennels to the west, and north a throne hall with a bonfire, the warchief's quarters beyond it and a chained gate into a carved slave cell.",
+ "kind": "orc hideout",
+ "rooms": [
+  {
+   "key": "mume:5028714",
+   "name": "Dilapidated Hut",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:5773219",
+   "name": "Hidden Entrance",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "from this underground network"
+  },
+  {
+   "key": "mume:16754503",
+   "name": "Morbid Throne Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "terrain:CAVERN"
+  },
+  {
+   "key": "mume:13528290",
+   "name": "Barracks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The parallel walls of this cavern"
+  },
+  {
+   "key": "mume:16485617",
+   "name": "Warg Kennels",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "this tiny,\nfilthy cavern"
+  },
+  {
+   "key": "mume:1510498",
+   "name": "Warchief's Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Morbid Throne Hall"
+  },
+  {
+   "key": "mume:6047929",
+   "name": "Slave Chambers",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Carved into the stone, this chamber"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5773219",
+   "exit": "up",
+   "to": "mume:5028714",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "footprints that seem to stop in"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "footprints that seem to stop in",
+   "from this underground network"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5028714",
+   "exit": "east",
+   "to": "Flat Plain",
+   "what": "the hut's doorway onto the flat grassy plain"
+  }
+ ],
+ "doubts": [
+  "The hut carries SUNDEATH, so it is written under the sky, yet its text has a roof kept standing on log columns; the drawing should show a hut whose roof is broken or open enough to let the sun in, and a second look should check the flag.",
+  "Hidden Entrance says a steep slope on the south wall is the only exit to the outside, but its only way out is up through the hidden hatch into the hut; check whether the hatch climb should be drawn as a steep slope rising south rather than a straight shaft.",
+  "How deep the warren lies under the hut is not given; the hatch is drawn one storey down.",
+  "The Throne Hall, Barracks, Kennels and Warchief's Quarters say only cavern or chamber, so whether they are natural caves or dug by the orcs is open; Throne Hall and Quarters are written hewn and Barracks and Kennels natural by guess.",
+  "The warren under the hut spreads one cell west and south of it on MMapper's sheet; the drawing should keep the hatch room under the hut's floor."
+ ]
+}

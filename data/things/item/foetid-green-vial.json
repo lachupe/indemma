@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small narrow glass vial, upright, side view, plain background. Murky green glass tube with a rounded bottom and a brown cork stopper, dark olive streaks of dried liquid running down its outside. Dirty, stained surface.",
+   "category": "container",
+   "colours": [
+    "murky green",
+    "dark olive",
+    "brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "Its weight of five pounds is heavy for a vial; it may be larger or of thicker make."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "The green vial drips with a disgusting mixture which smells like rotten flesh.",
+    "flags": [
+     "Venom"
+    ],
+    "identify": "drink container",
+    "key": "foetid green vial",
+    "keywords": [
+     "vial",
+     "poison",
+     "venom",
+     "foetid",
+     "green"
+    ],
+    "names": [
+     "a foetid green vial"
+    ],
+    "now": {},
+    "weight": 204
+   },
+   "kit": "",
+   "look": "A small, narrow glass vial of murky green with a plugged neck. Its sides are smeared with dried, dripping residue. It is dirty and stained.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "237fb2d80187",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The green vial drips with a disgusting mixture",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives a green vial dripping with a disgusting mixture. It is a poison kept in a pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:foetid-green-vial",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "foetid green vial"
+ }
+}

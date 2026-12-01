@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "A dark shadowy humanoid shade, full body, plain background. Vague man-shaped outline fading to tatters at the bottom, wrapped in long torn soot-black and ash-grey rags hanging loose. Hollow dark face with two lidless bloodshot eyes in dull red, not glowing. Thin clawed hands. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "float",
+    "attack_claw"
+   ],
+   "colours": [
+    "soot black",
+    "ash grey",
+    "faded charcoal",
+    "dull blood red"
+   ],
+   "culture": "wraith",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "dark wraith",
+    "mumedb": {
+     "alignment": "Evil",
+     "attacks": [
+      "wraithlike",
+      "physical"
+     ],
+     "description": "The shape seems to shift and coalesce in the murky light, but a vague humanoid outline can be gleaned. Tattered rags\nhang from the creature's body, seeming to almost float about its ethereal body. The only noticeable feature of this\nwraith is the gaze of its bloodshot, lidless eyes.",
+     "kind": "spirit",
+     "level": "16",
+     "sex": "male"
+    },
+    "names": [
+     "A dark wraith",
+     "dark wraith",
+     "a dark wraith"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A dark intangible shadow turns to face you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fornost",
+     "the Ettenmoors",
+     "the Trollshaws"
+    ]
+   },
+   "look": "A tall man-shaped wraith in layered, torn soot-black rags and a deep ragged hood. Inside the hood a hollow dark face with two lidless, bloodshot eyes of dull red, clearly seen, not glowing. Thin grey-black hands with long fingers; the rags hang to the shins, over thin dark legs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d9ba331d8edb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Tattered rags hang from the creature's body, seeming to almost float about its ethereal body",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives a shifting humanoid outline, floating tattered rags and bloodshot lidless eyes. The ghost body fits; it needs darker colours and rags."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dark-wraith",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dark-wraith-model",
+   "sha256": "ef87cbd2b13708975f60a9e78d5fa0090c3909d95f7d4913882e0ec9a05f091b",
+   "when": "2026-10-28"
+  },
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dark-wraith-model-2",
+   "sha256": "26af9ac2273072e58226c4b68178c0e064b29208a3b3a5d67865362bb5a06f3a",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dark wraith"
+ }
+}

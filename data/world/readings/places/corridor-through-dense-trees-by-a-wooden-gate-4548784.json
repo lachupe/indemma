@@ -1,0 +1,159 @@
+{
+ "prompt": "pr-1",
+ "place": "corridor-through-dense-trees-by-a-wooden-gate-4548784",
+ "space": "space:corridor-through-dense-trees-by-a-wooden-gate",
+ "bundle_hash": "b7ede0e32ac4",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A guarded wooden gate between two massive trees opens from the fields to the north into a corridor through dense vegetation, with a watch platform in the treetop overhead reached by a trapdoor and rope ladder. South of it lies the hidden Elven village of Lhun: a grassy square among wooden houses and high trees, a grocer's store, a tall noble house, a street east past the Amber Inn to a glade under elms, and a street west past a fisher's house that slowly descends to a wicket and stairs down to the Amber river.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:5007421",
+   "name": "Corridor through Dense Trees by a Wooden Gate",
+   "setting": "ravine",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A corridor through dense walls of vegetation"
+  },
+  {
+   "key": "mume:8907203",
+   "name": "The Square of Lhun Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A square greensward is surrounded with wooden houses"
+  },
+  {
+   "key": "mume:11184641",
+   "name": "Platform in a Treetop",
+   "setting": "ravine",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "through gaps in the canopy"
+  },
+  {
+   "key": "mume:15109548",
+   "name": "Store of the White Swan",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hanging just under the ceiling"
+  },
+  {
+   "key": "mume:2360120",
+   "name": "The Southern End of the Village Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The grass-covered square extends to the north"
+  },
+  {
+   "key": "mume:1084701",
+   "name": "Street by the Amber Inn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A paved street runs from the west"
+  },
+  {
+   "key": "mume:11087207",
+   "name": "Tall Noble House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The entrance hall is a square room"
+  },
+  {
+   "key": "mume:15832914",
+   "name": "Street Leading to a Beach",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "to the west it slowly descends"
+  },
+  {
+   "key": "mume:10058288",
+   "name": "Glade among Towering Elms",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Lush, green grass covers a small round glade"
+  },
+  {
+   "key": "mume:8995469",
+   "name": "Amber Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "lit by crystal balls hanging from the ceiling"
+  },
+  {
+   "key": "mume:7003207",
+   "name": "Fisher's House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A short corridor leads from the front doors"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5007421",
+   "exit": "up",
+   "to": "mume:11184641",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a gate just below the platform"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a gate just below the platform",
+   "There is a trapdoor in the middle",
+   "with a rope ladder attached to iron rings"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5007421",
+   "exit": "north",
+   "to": "Flattened Grasses",
+   "what": "the iron-plated wooden gate between two massive trees, reached by a branch of the path"
+  },
+  {
+   "room": "mume:15832914",
+   "exit": "west",
+   "to": "Bend in the Amber River",
+   "what": "a wicket in a hedge, with stairs leading down round a crag to a small beach of the river"
+  }
+ ],
+ "doubts": [
+  "The gate corridor is NO_SUNDEATH although its text is a path between trees with no roof; it is written ravine (shut in by vegetation under a closed canopy), and a second look should decide whether it is drawn under a dense canopy or partly under the small shelter.",
+  "The treetop platform is NO_SUNDEATH and terrain INDOORS, yet its text gives only a palisade and gaps in the canopy, no roof; it is written ravine like the corridor and should probably be drawn as an open-sided platform under the tree's crown.",
+  "The gate corridor's terrain is INDOORS while its text is an outdoor corridor of vegetation with paved ground by the gate; the mapper's symbol and the text disagree.",
+  "How high the treetop platform stands above the gate is not given; storey was chosen for the trapdoor and rope ladder, but a massive tree could make it deep.",
+  "The corridor's walls are natural vegetation while its gate, paving and shelter are built; it is written built, and the drawing may want natural hedges with a built gate.",
+  "MMapper's sheet draws the platform one cell east of the gate, but the text puts the gate just below it; it should be stacked straight over the corridor.",
+  "The Glade among Towering Elms has no sun flag yet its text says the interwoven canopy acts as a natural roof; it is written outdoor_level, and whether the sun reaches it should be checked.",
+  "The Street Leading to a Beach slowly descends westward to a wicket and stairs down round a crag to the river, but how far it drops to the Bend in the Amber River is not given.",
+  "The noble house, the inn and the fisher's house all have stairs up to upper floors or a garret that no exit reaches, and the store has a door to inner rooms; those rooms are missing from the map.",
+  "The found layer calls this place a gate, but it holds the whole village of Lhun behind the gate; it would be better drawn as one village miniature entered by the gate and the wicket."
+ ]
+}

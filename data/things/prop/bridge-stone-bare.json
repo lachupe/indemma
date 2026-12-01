@@ -1,0 +1,69 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Bare stone span. A stone span with no rail or parapet: the dwarves' Durin's Bridge over the abyss, the Elves' Gracefully Arched Bridge without rail or kerb, old footbridges two feet wide, Khoin's broad traverse, the wind-sanded Weathered Narrow Bridge, the orcs' slab over the Red Eye with its mud sideguards.",
+   "category": "prop",
+   "colours": [
+    "grey stone",
+    "off-white stone"
+   ],
+   "condition": "sound",
+   "culture": "dwarves, Elves",
+   "doubts": [],
+   "fit": "variant",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "13669": "Mountain Bridge: \"You are upon a narrow icy bridge, near the mountain's boundary with the plains, which extends across an enormous chasm.\"",
+     "21792": "On a Small Stone Bridge: \"This bridge is but a narrow arc of weather-beaten stones spanning a lively brook, which splashes and gurgles over speckled grey stones.\"",
+     "34275": "Durin's Bridge: \"This extremely slender bridge was constructed by the dwarves as a last defence should the Eastern Gate and First Hall of Moria be taken.\"",
+     "37440": "Khoin's Traverse: \"Above, and to either side, a deep darkness seems to smother all it touches, and even the stone traverse appears to be enveloped in the gloom, making it difficult to tread with any confidence.\"",
+     "37441": "Khoin's Traverse: \"A seemingly bottomless chasm looms to the north and south of this broad stone bridge.\"",
+     "37442": "Khoin's Traverse: \"A broad stone bridge crosses a vast, seemingly bottomless chasm.\"",
+     "37960": "Durin's Chimney: \"You have reached the western and lower end of a narrow stone bridge crossing the Chimney.\"",
+     "8035": "Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind stone_bare)",
+   "look": "A stone span with no rail or parapet: the dwarves' Durin's Bridge over the abyss, the Elves' Gracefully Arched Bridge without rail or kerb, old footbridges two feet wide, Khoin's broad traverse, the wind-sanded Weathered Narrow Bridge, the orcs' slab over the Red Eye with its mud sideguards.",
+   "material": [
+    "ancient rock",
+    "grey stone",
+    "ice",
+    "off-white stone",
+    "rough-hewn stone",
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb.",
+   "shown": "13 rooms: Gracefully Arched Bridge 8035, Mountain Bridge 13669, On a Small Stone Bridge 21792, Durin's Bridge 34275, Khoin's Traverse 37440, Khoin's Traverse 37441, Khoin's Traverse 37442, Durin's Chimney 37960, Stone Bridge Spanning the Red Eye 38167, A Slender Bridge over the Stream 96230, Stone Bridge 115363, Weathered Narrow Bridge 118738, Old Thickets 120627",
+   "size_m": [
+    16.0,
+    3.0,
+    2.0
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge:stone (with parapet posts); bridge:natural where the words say natural (models: assets/props/meshy-singles/Single_Footbridge_Stone.glb (imported, placed by no rule)). Covers the words: partly. Drawn with the stone bridge's parapet posts, which the words deny ('no guardrails', 'without rail or kerb'); the narrow ones (two to three feet) are as wide as any deck. The Meshy footbridge fits the small mossy ones (21792, 120627) and is not placed."
+  }
+ ],
+ "decision": "placeholder",
+ "family": "prop",
+ "id": "prop:bridge-stone-bare",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"stone_bare\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "placeholder",
+ "subject": {
+  "db": "hand"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small plain wooden table with a square top on four straight legs joined by low stretchers, standing upright on a plain light background, side view. Solid dark oak, with a worn, darkened top. Dark brown and oak brown.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "oak brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Oak rests only on a keyword, not on the description.",
+    "Its weight of nearly 500 kg is far too great for a small table and is likely there to keep it from being carried."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "This is a small wooden table.",
+    "identify": "container",
+    "key": "small wooden table",
+    "keywords": [
+     "table",
+     "oak"
+    ],
+    "names": [
+     "a small wooden table"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 48532
+   },
+   "kit": "",
+   "look": "A small, plain table with a square top resting on four straight legs joined by low stretchers. The wood is dark and solid, with a worn, darkened top.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee7fed7a6eac",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0058",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a small wooden table.",
+   "shown": "not shown",
+   "size_m": [
+    0.8,
+    0.6,
+    0.7
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a small wooden table, and a keyword names oak; it is furniture that stands in a room, not something a figure carries."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-wooden-table",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small wooden table"
+ }
+}

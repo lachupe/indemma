@@ -1,0 +1,40 @@
+---
+id: "FIX.679"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "render/caves"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.679 — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings
+## Goal and scope
+
+Found by the cave shell census (tools/cave_shell_census.py, 2026-11-28) while checking FIX.655: 110036 (Smugglers' Burrow)
+lands in no shell class (its roof is there now), yet the 11-27 verifier pictures show dark flat "wings" in the cave view. They
+lie outside the shell's whole extent (the burrow's shell spans x 355.3-359.6; the wings run west of it along the outline of the
+stream at 6326): most likely the outside stream's water drawn into the cave view. Find what draws that water there (the
+water layer, the distant tiles or the land's river under a roof) and keep outside water out of a roofed cave's view.
+
+## Acceptance
+
+- At 110036 (and 110035) the cave view shows no outside water; the stream at 6326 is still drawn from outside.
+- A rule, not a case: no water of an outdoor room is drawn inside a cave room's view (a check over the map or a test).
+
+## Validation
+
+Off-screen pictures of 110036 before/after; plain quick_gate.
+
+## Decisions and evidence
+
+- Census evidence on FIX.655 (Decisions line of 2026-11-28).
+
+## Handoff / resume
+
+Updated: 2026-11-28 Europe/Berlin
+Commit: none
+Implemented: nothing yet (filed).
+Validation: none
+Next action: find the drawer of the wings.
+Blockers / unverified: the water explanation is a guess from the shell's extent.

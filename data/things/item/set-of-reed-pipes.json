@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small pan flute lying flat, front view, plain background. Seven dried hollow reed tubes in a row, stepping from long to short, open at the top. Bound together across the middle with a band of wound brown cord. Pale straw-yellow reed, rough and handmade.",
+   "category": "instrument",
+   "colours": [
+    "straw yellow",
+    "pale tan",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This simple musical instrument is made of seven dried reeds of varying lengths bound together with a length of cord. Though crude, it can produce haunting melodies in skilled hands.",
+    "key": "set of reed pipes",
+    "keywords": [
+     "pipes",
+     "instrument",
+     "pipe",
+     "reed"
+    ],
+    "names": [
+     "a set of reed pipes"
+    ],
+    "now": {},
+    "type": "Instrument",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "Seven dried reed tubes of stepped lengths, laid side by side in a row. They are bound across the middle with a wrapped length of cord. The make is simple and crude.",
+   "material": [
+    "reed",
+    "cord"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5a24621f35a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "seven dried reeds of varying lengths bound together with a length of cord",
+   "shown": "at belt",
+   "size_m": [
+    0.2,
+    0.12,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives seven dried reeds of varying lengths bound with cord, which is a panpipe. No kit fits an instrument."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:set-of-reed-pipes",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "set of reed pipes"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "stated",
+   "brief": "A flushed, swaying man thief in rough russet and dun clothes stained with wine, holding a clay wine bottle in one hand and a knife in the other, full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [
+    "wine bottle",
+    "knife"
+   ],
+   "clips": [
+    "attack_slash",
+    "stagger"
+   ],
+   "colours": [
+    "wine-stained russet",
+    "dun brown",
+    "dark leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "tipsy thief",
+    "names": [
+     "The tipsy thief"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "name",
+     "model": "standout7/bandits/Thug.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A tipsy thief is here, mad at you, because you disturbed his wine-testing."
+    ]
+   },
+   "look": "A thief in rough, wine-stained clothes, his face flushed, swaying on his feet. Use the pack thug body with a bottle or wine cup in one hand and a knife in the other.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b591a6083df4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "mad at you, because you disturbed his wine-testing",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line has him disturbed while wine-testing. The Thug body only needs the bottle and the stains added."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tipsy-thief",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tipsy thief"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "beast",
+   "basis": "implied",
+   "brief": "A large twisted pool creature, side view, full body on a plain background. Bulbous lumpy body, several long thick tentacles curling out, wide lipless mouth, small dull eyes, slimy mottled grey-green and black skin with pale yellowish underside. Low-poly, matte, muted colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_grab",
+    "attack_slam"
+   ],
+   "colours": [
+    "slimy grey-green",
+    "murky black",
+    "pale bilious yellow",
+    "mud brown"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its true shape and size are not described beyond large, twisted and tentacled."
+   ],
+   "fit": "new",
+   "height_m": 1.5,
+   "input": {
+    "key": "tentacled beast",
+    "names": [
+     "A tentacled beast"
+    ],
+    "now": {
+     "archetype": "beast",
+     "how": "name",
+     "model": "silhouettes/mound.tscn"
+    },
+    "race": "animal",
+    "room": [
+     "A large and twisted beast lurks in the rotten pool."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dol Guldur",
+     "Southern Mirkwood",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A large, twisted creature of a rotten pool, with a bulbous, lumpy body that is half sunk in the water. Several long, thick tentacles reach out from it. Its slimy skin is mottled grey-green and black, with a wide lipless mouth and small dull eyes, and it lurks low in the pool and reaches out to grasp.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dol-guldur.md",
+       "git_blob": "991160b4511109db84bb6f3e87f4480057e74535",
+       "sha": "2003786eb4ce"
+      },
+      "painting": {
+       "file": "areas/dol-guldur.jpg",
+       "words_sha": "7ec19754f4de"
+      },
+      "zone": "Dol Guldur"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6c6196d0cdae",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0002",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large and twisted beast lurks in the rotten pool.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says tentacled, and the room says large and twisted, lurking in a rotten pool. It is not shaped like a man and has only a mound placeholder today, so it needs a new beast model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tentacled-beast",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tentacled beast"
+ }
+}

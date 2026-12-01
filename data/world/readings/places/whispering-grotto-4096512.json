@@ -1,0 +1,93 @@
+{
+ "prompt": "pr-1",
+ "place": "whispering-grotto-4096512",
+ "space": "space:whispering-grotto",
+ "bundle_hash": "eca6b8a9cf5d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave under the Rugged Range of the Emyn-nu-Fuin: from the hollow between the summits one goes down into a cracked grotto where wind and shreds of light come through the walls, then east along a narrow twisting cavern that descends to a great pillared junction cavern. From the junction a hidden rock door leads south to a round cavern of tiny tunnels, and a hidden rockchute leads up to a narrow ledge high on the junction cavern's wall.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:11735385",
+   "name": "Whispering Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The walls of this cave are riven"
+  },
+  {
+   "key": "mume:9687866",
+   "name": "Whispering Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "small openings in the walls and ceiling"
+  },
+  {
+   "key": "mume:12451983",
+   "name": "Whispering Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of the cavern is largely"
+  },
+  {
+   "key": "mume:2949204",
+   "name": "Whispering Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A broad round cavern splits into"
+  },
+  {
+   "key": "mume:14119657",
+   "name": "Ledge above a Large Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "snakes high on the cavern wall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12451983",
+   "exit": "up",
+   "to": "mume:14119657",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "steep rock chimneys, and deep chutes"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "snakes high on the cavern wall",
+   "steep rock chimneys, and deep chutes",
+   "Ledge above a Large Cavern"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11735385",
+   "exit": "up",
+   "to": "Rugged Range of the Emyn-nu-Fuin",
+   "what": "a way up out of the grotto to the boulder-strewn hollow between the summits; its form is not described"
+  }
+ ],
+ "doubts": [
+  "The second grotto room says the cavern descends from west to east, but no depth is given, so the three east-west rooms are kept on one level; a second look should decide whether the junction lies a storey below the entrance grotto.",
+  "The ledge is reached from the junction both by a hidden rockchute up and by a CLIMB exit south back down, and MMapper draws it north of the junction; check whether it should be drawn over the junction floor (as written) or along its north wall.",
+  "The entrance grotto lets narrow shreds of light in through cracks yet is DARK with no sun flag; it is kept under rock, and the drawing should show the cracks without opening the roof.",
+  "Neither the grotto nor the mountain room describes the opening between them (a crack, a hole among the boulders, a chimney); its form is left open."
+ ]
+}

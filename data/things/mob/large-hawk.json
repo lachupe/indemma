@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bird",
+   "basis": "stated",
+   "brief": "A large hawk with russet brown back and wings, a cream breast streaked with dark umber, a hooked dark beak and dull yellow talons, wings half raised. Side view, plain background, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "fly",
+    "attack_claw",
+    "attack_bite"
+   ],
+   "colours": [
+    "russet brown",
+    "cream",
+    "dark umber",
+    "dull yellow"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.6,
+   "input": {
+    "key": "large hawk",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is a really large hawk, large enough to hunt not only small mice but much larger prey. She is deeply concerned\nabout her young and will do anything to protect them.",
+     "kind": "bird",
+     "level": "7",
+     "sex": "female"
+    },
+    "names": [
+     "A large hawk",
+     "a large hawk"
+    ],
+    "now": {
+     "archetype": "bird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A large hawk angrily rises from her nest and moves to attack."
+    ],
+    "side": "neutral"
+   },
+   "look": "A really large female hawk with brown back and wings, a pale streaked breast, a hooked beak and strong yellow talons. Use the eagle model scaled down a little and recoloured to hawk browns. She is fierce and defends her nest.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb1d44911dda",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0062",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a really large hawk, large enough to hunt not only small mice but much larger prey.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text describes a very large hawk guarding her young, and the eagle body fits once given hawk colouring and a smaller size."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-hawk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large hawk"
+ }
+}

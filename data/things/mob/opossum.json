@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "An opossum, side view, full body, plain background. Rat-like body with coarse grey and white fur, sharp pale snout, dark beady eyes, small rounded ears, long naked pinkish tail. Low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "climb",
+    "attack_bite"
+   ],
+   "colours": [
+    "coarse grey",
+    "dirty white",
+    "dusky pink",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.3,
+   "input": {
+    "key": "opossum",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "With dark, beady eyes, a thick coat of grey and white coarse fur, and a long, naked pinkish tail, the opossum looks a\nbit like a giant rat. But it is slower moving, and more at home in trees. Sensing your gaze, it gapes at you, revealing\na mouth full of small, yet pointy, teeth beneath its sharp snout.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "An opossum",
+     "an opossum"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "animal",
+    "room": [
+     "An opossum stands here, sniffing around the ground."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "Fangorn",
+     "the Lhun Valley"
+    ]
+   },
+   "look": "The pack rat body, made larger and slower. Its coat is recoloured to coarse grey and white fur, and it has dark beady eyes, a sharp pale snout and a long naked pinkish tail. It sniffs at the ground and gapes to show small pointed teeth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "816bbcf0dba7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0009",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a thick coat of grey and white coarse fur, and a long, naked pinkish tail",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description says it looks a bit like a giant rat, so the Rat model's body fits. It needs only a larger size, grey-white fur and a pink tail."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:opossum",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "opossum"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "Female domestic goat, side view, plain background. Lean angular body, short brown and white patched coat, small backswept grey horns, small chin beard, small udders, thin legs with dark hooves. Natural muted colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "graze"
+   ],
+   "colours": [
+    "chestnut brown",
+    "off-white",
+    "grey horn",
+    "dark hooves"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.7,
+   "input": {
+    "key": "goat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The goat is eating the grasses and shrubs that grow on the ground. A small beard hangs from her chin and small horns\nprotrude from her head. Her coat is brown and white. Below her belly are small udders, producing a very\ndifferent-tasting milk from that of a cow.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "A goat",
+     "a goat"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "goat",
+    "room": [
+     "A goat is here, grazing in the hills.",
+     "A goat is here, grazing peacefully."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Grey Havens",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A nanny goat with a lean, angular body and a short coat patched brown and white. She has small backswept horns, a little chin beard and small udders, and she nibbles grass and shrubs in the hills.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ecd79f986e1c",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small beard hangs from her chin and small horns protrude from her head. Her coat is brown and white.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The sheep model is a stand-in, and a goat's lean body, horns and beard do not read from a woolly sheep. The text gives the coat, beard, horns and udders."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:goat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "goat"
+ }
+}

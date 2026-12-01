@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A linden tree shaped faintly like a standing figure, full body, side view, plain background. Stout fissured grey-brown trunk, two thick boughs like arms, roots spread like feet, dense rounded crown of heart-shaped dull green leaves, moss at the base. Low-poly, one material per part, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slash"
+   ],
+   "colours": [
+    "grey-brown bark",
+    "dull green",
+    "moss green",
+    "olive"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "\"Embodied shape\" could mean a full Ent-like body rather than a tree hinting at one."
+   ],
+   "fit": "variant",
+   "height_m": 10,
+   "input": {
+    "key": "line:the embodied shape of a linden tree stands shiftlessly here",
+    "names": [],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "The embodied shape of a linden tree stands shiftlessly here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A linden tree whose shape suggests a standing body: a stout fissured grey-brown trunk splitting into limb-like boughs, with root-feet in the leaf-mould. Its dense crown is made of heart-shaped dull-green leaves. Reshape the treant model toward a broad linden crown. It stands still and patient.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "55561df6963b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0013",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The embodied shape of a linden tree stands shiftlessly here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line says this is the embodied shape of a linden, so it is a tree with a hint of a body, Entish or huorn-like. The treant model suits it with a linden crown."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-the-embodied-shape-of-a-linden-tree-stands-shiftlessly-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:the embodied shape of a linden tree stands shiftlessly here"
+ }
+}

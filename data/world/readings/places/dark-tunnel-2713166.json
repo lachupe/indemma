@@ -1,0 +1,346 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-tunnel-2713166",
+ "space": "space:dark-tunnel",
+ "bundle_hash": "719cadae28f1",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A limestone cave system and smugglers' den. From a crevice behind rubble at a cliff foot one climbs down into a huge stalagmite cavern, takes carved stairs down to a dark cave that opens onto a narrow canyon open to the sky, then follows dripping tunnels past a barricade into a cellar, up a trapdoor into the smugglers' map room and storerooms, through propped tunnels and up a ladder to a narrow tunnel that opens west onto a field above the canyon.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:9867890",
+   "name": "Narrow Limestone Crevice",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "hanging down from the ceiling"
+  },
+  {
+   "key": "mume:12193622",
+   "name": "Bottom of a Limestone Crevice",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "sleeping here, hanging from the ceiling"
+  },
+  {
+   "key": "mume:1936867",
+   "name": "Corner of a Huge Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The northwestern corner of the huge cavern"
+  },
+  {
+   "key": "mume:7527580",
+   "name": "Damp Limestone Pillar",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "seemingly holding up the whole"
+  },
+  {
+   "key": "mume:1264437",
+   "name": "Huge Limestone Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern ceiling is quite high above"
+  },
+  {
+   "key": "mume:6345922",
+   "name": "Puddle among the Stalagmites",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cavern ceiling is too high"
+  },
+  {
+   "key": "mume:5993625",
+   "name": "Forest of Stalagmites",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "like some sort of an underground rocky"
+  },
+  {
+   "key": "mume:11678918",
+   "name": "Broken Stalagmite",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The cavern seems to"
+  },
+  {
+   "key": "mume:12859486",
+   "name": "Dark Limestone Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "carved into the soft limestone in the"
+  },
+  {
+   "key": "mume:2028597",
+   "name": "Dark Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "The cavern walls are quite smooth and damp"
+  },
+  {
+   "key": "mume:2561176",
+   "name": "At the Entrance of a Cave",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The walls of the canyon are pretty close"
+  },
+  {
+   "key": "mume:14884171",
+   "name": "At the Bottom of the Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "a small outcropping that provides some"
+  },
+  {
+   "key": "mume:2713166",
+   "name": "In a Narrow Canyon",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "In a Narrow Canyon"
+  },
+  {
+   "key": "mume:3891549",
+   "name": "Moist Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The worn and uneven walls of the tunnel"
+  },
+  {
+   "key": "mume:5488644",
+   "name": "Damp Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "the tunnel's ceiling grows higher and"
+  },
+  {
+   "key": "mume:10190665",
+   "name": "Barricaded Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:7561329",
+   "name": "Dark Storage Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the uneven floor of the cellar"
+  },
+  {
+   "key": "mume:10781013",
+   "name": "Dimly-lit Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "is built at the end of the tunnel"
+  },
+  {
+   "key": "mume:11356748",
+   "name": "End of the Tunnel",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a wooden walkway leading into the dark tunnel"
+  },
+  {
+   "key": "mume:10749353",
+   "name": "Hidden Cache",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "is dug into the rock here"
+  },
+  {
+   "key": "mume:8479569",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "propped up to hold the northeastern corner"
+  },
+  {
+   "key": "mume:8507158",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "An intersection of tunnels sits on a slight slope"
+  },
+  {
+   "key": "mume:8127113",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "connects the northern and southern tunnels"
+  },
+  {
+   "key": "mume:3960368",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The walls and ceiling of the tunnel"
+  },
+  {
+   "key": "mume:1503318",
+   "name": "Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the tunnel ends at a cave-in"
+  },
+  {
+   "key": "mume:16144848",
+   "name": "End of a Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "dark walls closing in from all"
+  },
+  {
+   "key": "mume:7365946",
+   "name": "Very Narrow Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This narrow tunnel angles downward"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12193622",
+   "exit": "south",
+   "to": "mume:9867890",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The crevice slopes upward to the south"
+  },
+  {
+   "from": "mume:1936867",
+   "exit": "up",
+   "to": "mume:12193622",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "step",
+   "basis": "implied",
+   "quote": "almost hidden behind a large round boulder"
+  },
+  {
+   "from": "mume:2028597",
+   "exit": "up",
+   "to": "mume:12859486",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A huge set of stone stairs"
+  },
+  {
+   "from": "mume:7561329",
+   "exit": "up",
+   "to": "mume:10781013",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the large trapdoor in the ceiling"
+  },
+  {
+   "from": "mume:3960368",
+   "exit": "up",
+   "to": "mume:16144848",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A wooden ladder is mounted to the wall"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "leading to quite a steep drop",
+   "leading down toward an opening in the cavern's",
+   "the large trapdoor in the ceiling",
+   "A wooden ladder is mounted to the wall"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9867890",
+   "exit": "south",
+   "to": "Bushes below a Grassy Cliff",
+   "what": "a narrow crevice opened by fallen rubble at the foot of a limestone cliff"
+  },
+  {
+   "room": "mume:7365946",
+   "exit": "west",
+   "to": "Small Clearing next to a Canyon",
+   "what": "a tunnel mouth opening onto a wide field by the canyon edge"
+  }
+ ],
+ "doubts": [
+  "The drop from Narrow Limestone Crevice north to its Bottom is 'quite a steep drop' with rubble to climb: written as a storey, check whether it should be deep.",
+  "Bottom of a Limestone Crevice reaches Corner of a Huge Cavern by a 'down' exit, yet both texts set the cavern beside it to the east behind a boulder; written as a step along, check whether the cavern floor lies a storey lower.",
+  "The huge carved stairs down from Dark Limestone Tunnel to Dark Cave are written as one storey, but Dark Cave calls its side only a slight upward slope: the depth is not given.",
+  "That the far opening (End of a Narrow Tunnel, Very Narrow Tunnel) comes back to the entry's level 0 rests only on counting trapdoor and ladder as one storey each; no text compares the two entrances' heights.",
+  "The three SUNDEATH canyon rooms (At the Entrance of a Cave to In a Narrow Canyon) are an open ravine inside the cave place, two levels below the entry; check whether they are the floor of the same canyon seen from Small Clearing next to a Canyon and Bushes below a Grassy Cliff.",
+  "Dark Tunnel (8507158) names a narrow tunnel south turning west and Dark Tunnel (1503318) a side tunnel south through a crack, but neither has such an exit: rooms may be missing from the map.",
+  "The smugglers' Dark Tunnel rooms never say whether the tunnels are natural or dug; written natural with timber supports.",
+  "Dark Storage Cellar and Dimly-lit Room are INDOORS on the map but lie inside the tunnel system, so they are written under_rock and built: the drawing should keep them as timbered rooms under rock, not a house."
+ ]
+}

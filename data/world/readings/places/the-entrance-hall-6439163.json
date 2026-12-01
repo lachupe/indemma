@@ -1,0 +1,85 @@
+{
+ "prompt": "pr-1",
+ "place": "the-entrance-hall-6439163",
+ "space": "space:the-entrance-hall-2",
+ "bundle_hash": "86751671bffc",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A Dunadan tower on a low windswept ridge in the plains by the Old East Road, behind a hidden door of silvery metal. The entrance hall at its base, under oak beams arching to a conical ceiling, has stairs in its west wall rising to a rune-marked door and the oval Council of the Dunedain under the conical roof's oculus, and spiralling down into the floor to the Great Weavehall, a long lamp-lit corridor of tapestries of Numenor's fall and the tale of Radorac's grandson.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:2544433",
+   "name": "The Entrance Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a large room built at the base of the tower"
+  },
+  {
+   "key": "mume:3322875",
+   "name": "The Council of the Dunedain",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "this impressive oval chamber, panelled with stout woods"
+  },
+  {
+   "key": "mume:4693922",
+   "name": "The Great Weavehall",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "You descend the spiral stairs from the hall above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2544433",
+   "exit": "up",
+   "to": "mume:3322875",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "stairs which rise up to a door"
+  },
+  {
+   "from": "mume:4693922",
+   "exit": "up",
+   "to": "mume:2544433",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "You descend the spiral stairs from the hall above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "stairs which rise up to a door marked with runes",
+   "The stairs also spiral down into the floor",
+   "You descend the spiral stairs from the hall above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2544433",
+   "exit": "north",
+   "to": "The Windswept Ridge",
+   "what": "an impressive door of silvery metal, hidden, onto the ridge"
+  }
+ ],
+ "doubts": [
+  "The entrance hall has 'a conical ceiling' of oak beams and the council chamber above it 'the conical roof' with an oculus: the hall may be open to the roof round a gallery, or the two cones are one; a second look should say how high the tower stands.",
+  "The Great Weavehall is a long corridor with an eastern and a western hall and two doors, far longer than the tower is wide: under the ground it should be drawn running east and west beyond the tower's foot; MMapper draws it one cell east.",
+  "The weavehall is a hall under the tower: under_rock and built are written because the vocabulary has no cellar."
+ ]
+}

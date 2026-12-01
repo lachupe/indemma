@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "wraith",
+   "basis": "stated",
+   "brief": "Full body, plain background. A small pale grey ghostly figure the size of a child, floating, thin trailing mist-like wrappings below the waist instead of legs, a downcast sorrowful face with hollow dark eyes, arms hanging. Low-poly, muted colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "float"
+   ],
+   "colours": [
+    "pale grey",
+    "mist white",
+    "faded blue-grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.1,
+   "input": {
+    "key": "spirit slave",
+    "names": [
+     "A spirit slave"
+    ],
+    "now": {
+     "archetype": "wraith",
+     "how": "notable dunland-vellum-spirit",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "A small spirit floats around here, with despair in its eyes."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small, pale, half-seen spirit, child-sized and drifting a little above the ground. It is wrapped in thin grey wisps that trail away below the waist, with hollow, sorrowful eyes and a downcast face. Keep the notable ghost look at a smaller size.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "599adb66c782",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0048",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small spirit floats around here, with despair in its eyes.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The notable ghost look already fits a sad floating spirit. The text calls it small, so it should be scaled down."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:spirit-slave",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "spirit slave"
+ }
+}

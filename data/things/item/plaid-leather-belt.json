@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long leather belt laid flat and straight, top view, plain background. Cured brown leather strap with a faint crossed plaid pattern of darker dyed lines, a plain square dull iron buckle at one end, a few punched holes at the other, slight creases.",
+   "category": "clothing",
+   "colours": [
+    "brown leather",
+    "dark red-brown lines",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "bree-land",
+   "doubts": [
+    "How a plaid shows on leather is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "mayor of bree (man)",
+     "storyteller (man)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "plaid leather belt",
+    "keywords": [
+     "belt",
+     "plaid",
+     "leather"
+    ],
+    "names": [
+     "a plaid leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A long strap of cured leather with a plain iron buckle at one end. The surface carries a faint plaid of dyed or tooled lines. It is a simple townsman's belt with some creasing from use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "01c3c38c9ddb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle attached to one end",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives cured leather with an iron buckle, and the name gives the plaid. Its carriers are Bree men, the mayor and the storyteller."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plaid-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plaid leather belt"
+ }
+}

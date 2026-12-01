@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular lump of tough meat, mostly pale whitish gristle and sinew with patches of dull grey-brown flesh, lying flat, side view, plain background. The surface is dry and stringy and looks old and unappetizing. Simple, low-poly.",
+   "category": "other",
+   "colours": [
+    "grey-brown",
+    "dull white",
+    "dark red"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the meat is cooked or raw."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The stench coming from this meat is rancid, and the texture is tough and unappetizing. It looks to be mostly gristle.",
+    "identify": "food",
+    "key": "piece of gristly meat",
+    "keywords": [
+     "meat",
+     "gristly"
+    ],
+    "names": [
+     "a piece of gristly meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 107
+   },
+   "kit": "",
+   "look": "An irregular, tough lump of cooked or spoiled meat, mostly pale gristle and sinew. Some dull grey-brown flesh clings to it. The surface is dry and stringy.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0db4dae5e5fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0039",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It looks to be mostly gristle.",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.12,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text says the meat is rancid, tough and mostly gristle. It is food, so it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-gristly-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of gristly meat"
+ }
+}

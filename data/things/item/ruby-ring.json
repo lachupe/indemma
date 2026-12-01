@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A slender old finger ring of soft grey metal, several small deep red gemstones set around the band in a flowing leaf-like pattern, simple graceful shape, slightly dulled with age, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "soft grey",
+    "dim deep red"
+   ],
+   "condition": "ancient",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say what the pattern is; the flowing arrangement is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "The ring looks old and elven. It is made of some grey metal, with several rubies in a splendid pattern.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Magical aura"
+    ],
+    "identify": "object",
+    "key": "ruby ring",
+    "keywords": [
+     "ring",
+     "ruby",
+     "rubyring"
+    ],
+    "names": [
+     "a ruby ring"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A slender old ring of grey metal in plain, graceful elven work. Several small rubies are set around the band in a flowing pattern. The metal is dimmed with age.",
+   "material": [
+    "grey metal",
+    "ruby"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b6dfb9df3412",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring looks old and elven. It is made of some grey metal, with several rubies in a splendid pattern",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text says old and elven, grey metal with several rubies in a pattern. Elven work is slender and plain, and the gem pattern makes it a model of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ruby-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ruby ring"
+ }
+}

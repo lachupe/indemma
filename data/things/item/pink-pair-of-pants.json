@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain cloth trousers, dusty rose pink, simple straight legs, padded square patches stitched over the knees, belt loops around the waist, no pockets, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "dusty rose",
+    "faded pink"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth is not named, so wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "pink pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "pink"
+    ],
+    "names": [
+     "a pink pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply made cloth trousers with extra padded patches sewn over the knees. They have no pockets and carry belt loops around the waist. They are new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cfa57bd55cc6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.45,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives padding at the knees, no pockets and belt loops at the waist. The colour comes from its name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink pair of pants"
+ }
+}

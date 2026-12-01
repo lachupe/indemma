@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A giant ancient yew tree, full view, plain background. Very thick gnarled fluted trunk with flaking red-brown bark and hollows, low heavy branches, dense dark green needle foliage in a broad dark crown, some grey lichen. Low-poly, simple flat materials, muted dark colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "sway",
+    "attack_slam"
+   ],
+   "colours": [
+    "dark yew green",
+    "red-brown bark",
+    "deep shadow green",
+    "grey lichen"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 14,
+   "input": {
+    "key": "giant and ancient yew",
+    "names": [
+     "A giant and ancient yew"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "name",
+     "model": "treant/Tree01_FBX.fbx"
+    },
+    "race": "plant",
+    "room": [
+     "A giant and ancient yew stands here quite eerily."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A huge, squat, ancient yew. Its fluted, hollowing trunk has flaking red-brown bark, and its spreading crown of dense dark needles casts deep shade. It stands eerily still. The current tree model needs its foliage changed to dark evergreen and its trunk made thicker and gnarled.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "fa492a556cc7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0012",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A giant and ancient yew stands here quite eerily.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says giant and ancient yew, and the room line says it stands eerily. The tree model matched by name has the right body but reads as a broadleaf, so it needs yew foliage and bark."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:giant-and-ancient-yew",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "giant and ancient yew"
+ }
+}

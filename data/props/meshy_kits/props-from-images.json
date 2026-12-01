@@ -1,0 +1,106 @@
+{
+ "_comment": "FEAT.28 (the user, 2026-10-15: \"We have lots of new images for quite some things. Some of them were obviously props, like table, chair, wells, pools. Check our procedurally generated props. I recall seeing relatively ugly crops or grains and pool. So maybe we can replace at least some of the most used stuff, based on the images already generated.\"): five props made from pictures, the most used of the crude ones (the census in docs/tasks/backlog/features/FEAT.28.md). Two pictures already existed, made for the items of the same name (assets/items/generated, the codex item-images run): the dark pool and the post office's mail box, filed in the picture library as things/props/pool-dark-stone-rim and things/props/mailbox-pigeonholes. Three are new (nano-banana-2, 6 credits each, style prop): things/props/crops-wheat-patch, things/props/chair-plain-oak, things/props/shop-counter. Each model by Meshy image-to-3D, meshy-t2, 3,000 triangles asked, 15 credits. A model in place of a built shape names that shape (`built`, MapProps.place()), which stands where the model does not load.",
+ "kit": "props-from-images",
+ "culture": "general: the default look of each kind; the culture appearances (dwarven, orcish, trollish) stay as they were",
+ "dest": "assets/props/meshy-from-images",
+ "piece_prefix": "img_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-props-from-images-2026-10-15",
+  "name": "Meshy AI: five props from pictures (pool, mail box, wheat, chair, counter)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: two pictures by OpenAI's image generation (the codex item-images run, made for the items 'dark pool' and 'mail box'), three by Meshy text-to-image (nano-banana-2) from Indemma's prompts; the models by Meshy image-to-3D (meshy-t2)",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber; the two OpenAI pictures under OpenAI's terms (the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-10-15",
+  "notes": [
+   "93 credits: three pictures at 6 (18) and five image-to-3D at 15 (75), one candidate each, all used. Jobs storage/meshy/props3-pool, props3-mailbox, props3-crops, props3-chair, props3-counter. Balance 237 -> 144.",
+   "Finished by tools/meshy_kit/install.py from data/props/meshy_kits/props-from-images.json (tools/blender/meshy_finish.py --smooth, texture 1024); sized where they stand by their kinds' rules (height or width), as every prop is."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Pool_Rock_Rim",
+   "piece": "pool_rock_rim",
+   "what": "still dark water in a ring of broken grey rock, about 1.1 across for 0.33 high (the pool kind)",
+   "source_file": {
+    "path": "props3-pool/model.glb",
+    "name": "model.glb",
+    "md5": "0e2807338c5cee18ba1e0973fe73621e",
+    "time": "2026-10-15T13:44:00Z",
+    "bytes": 4032316
+   },
+   "tris": 3000,
+   "metallic": 0
+  },
+  "2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Mailbox_Pigeonholes",
+   "piece": "mailbox_pigeonholes",
+   "what": "a post office's mail box: twelve iron-fronted pigeonholes full of letters under a barrel lid, between two timber posts",
+   "source_file": {
+    "path": "props3-mailbox/model.glb",
+    "name": "model.glb",
+    "md5": "026694f56e1fee0e96c66c3276127d60",
+    "time": "2026-10-15T13:44:51Z",
+    "bytes": 3334104
+   },
+   "tris": 3000,
+   "metallic": 0
+  },
+  "3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Crops_Wheat_Patch",
+   "piece": "crops_wheat_patch",
+   "what": "a square patch of ripe standing wheat, the stalks close-set into one block under a rippling top of ears",
+   "source_file": {
+    "path": "props3-crops/model.glb",
+    "name": "model.glb",
+    "md5": "39f4ebea20bec21f3ab09342e69716af",
+    "time": "2026-10-15T13:45:57Z",
+    "bytes": 2916004
+   },
+   "tris": 3000,
+   "metallic": 0
+  },
+  "4": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Chair_Plain_Oak",
+   "piece": "chair_plain_oak",
+   "what": "a plain sturdy oak chair: a plank seat on four square legs with stretchers, a back of two posts and two slats",
+   "source_file": {
+    "path": "props3-chair/model.glb",
+    "name": "model.glb",
+    "md5": "3151710ccc5ba42c5022397fc4d2b9b0",
+    "time": "2026-10-15T13:46:31Z",
+    "bytes": 2009456
+   },
+   "tris": 3000,
+   "metallic": 0
+  },
+  "5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+   "name": "Counter_Plank",
+   "piece": "counter_plank",
+   "what": "a shop counter: a long closed box of upright oak planks under an overhanging plank top, iron corner straps",
+   "source_file": {
+    "path": "props3-counter/model.glb",
+    "name": "model.glb",
+    "md5": "1e8c8130b5779a70b8a41a1bb5d50fd7",
+    "time": "2026-10-15T13:47:20Z",
+    "bytes": 1983336
+   },
+   "tris": 3000,
+   "metallic": 0
+  }
+ },
+ "assign": {},
+ "assigned_by_hand": {
+  "pool": "still water in a ring of broken rock (2.2 across, 0.2 into the ground) with two reed clumps, a grass tuft and two lily pads; murky dyed, frozen the built ice",
+  "mailbox": "a post office's rack of pigeonholes, 1.2 high, in place of the built letter box on a post with its red flag (a modern mailbox)",
+  "crops": "six patches of standing wheat in two rows and a stook of sheaves (props-generated), straw-gold",
+  "chair": "a plain oak chair in place of the dungeon kit's toy chair (docs/model-fit-audit.md: poor, a third too fat), beside the temple kit's carved chair",
+  "counter": "a plank shop counter, 0.95 high and about 2.2 long, in place of the dungeon kit's toy table stretched to 1.8 times its length",
+  "_comment": "Written by install.py's assign at first, then by hand in data/props/rules.json (the pool and the crops stand several models each, of other kits too; the chair keeps the temple chair beside it; the spring, the pews, the cauldron over a fire, the smithy's and the landing's barrel use other kits' models): `assign` is empty so that installing again does not undo them, as stone-table.json does. FEAT.28 has the whole list."
+ }
+}

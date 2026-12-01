@@ -1,0 +1,321 @@
+{
+ "name": "mapedit-1119-dol-guldur",
+ "who": "the user, 2026-11-18 (map-edit pack 1119, helper A)",
+ "rooms": [
+  {
+   "room": "map:114025",
+   "frame": "",
+   "at": [
+    483.0,
+    -156.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1004 (the user, 2026-11-18, at Brush Maze 114027: \"this and southern room may be moved back to the parent room\"): Lone Beech Tree 114025 out of the orc outpost's cells (480,-160) to the cell west of Worn Road 114024 (483,-156), its east way; the outpost is an instance, its cells empty. Read: the parent room is the world room its east way leads to. Undo: drop this line"
+  },
+  {
+   "room": "map:114027",
+   "frame": "",
+   "at": [
+    483.0,
+    -155.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1004 (as above): Brush Maze 114027 north of Lone Beech Tree in the south half of the cell the Giant Pile of Garbage left (483,-155, MAPEDIT.1003); its hidden door north into the outpost faces Falling Ridge 114098's door south into it across the free north half, where the outpost's entrance stands. Undo: drop this line"
+  },
+  {
+   "room": "map:113967",
+   "frame": "",
+   "at": [
+    487.0,
+    -136.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1007 (the user, 2026-11-18, at Plain Nearing a Fault 113892: \"place eastern room literally east of this one, in depression sort of\"): Fault beneath a Canopy 113967 (\"a steep, rough and wide slide leads downwards to it\") in the cell east of Plain Nearing a Fault (487,-136), out of the cave of the Underground Stream (MMapper 494,-141). Undo: drop this line"
+  },
+  {
+   "room": "map:113966",
+   "frame": "",
+   "at": [
+    488.0,
+    -136.5,
+    0
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1008 (the user, 2026-11-18, at Entangled Cavern 113941: \"actually make this room an instance, free the space. below the fault has to connect with its eastern part\"): Jagged Fault 113966 two cells deep (488,-137 and the cell Entangled Cavern left, 488,-136), so the Fault beneath a Canopy 113967 west of it meets it and it still meets Jagged Fault 113965 east. Undo: drop this line"
+  },
+  {
+   "room": "map:116189",
+   "frame": "space:dol-guldur",
+   "at": [
+    512.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (the user, 2026-11-18, at Narrow Passage 116189: \"add to the souther instance and place next to souther room (all rooms i mean, move the block)\"): the block of the Narrow Passage and the dragon's hoard (12 rooms, 116189-116193, 116210-116216) two cells south in the Dol Guldur caves' frame, so Narrow Passage 116189 stands just north of Dirty Tunnel 115333, its way south (a two-cell gap before); with MAPEDIT.996 they are rooms of the one instance. Narrow Passage 116189 (512,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116190",
+   "frame": "space:dol-guldur",
+   "at": [
+    513.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Narrow Passage 116190 with the block, two cells south (513,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116191",
+   "frame": "space:dol-guldur",
+   "at": [
+    511.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Disused Storage Chamber 116191 with the block, two cells south (511,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116192",
+   "frame": "space:dol-guldur",
+   "at": [
+    514.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Narrow Passage 116192 with the block, two cells south (514,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116193",
+   "frame": "space:dol-guldur",
+   "at": [
+    515.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Watchful Hall 116193 with the block, two cells south (515,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116210",
+   "frame": "space:dol-guldur",
+   "at": [
+    516.0,
+    -140.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Dusty Chamber 116210 with the block, two cells south (516,-140). Undo: drop this line"
+  },
+  {
+   "room": "map:116211",
+   "frame": "space:dol-guldur",
+   "at": [
+    516.0,
+    -139.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Dragon's Hoard 116211 with the block, two cells south (516,-139). Undo: drop this line"
+  },
+  {
+   "room": "map:116216",
+   "frame": "space:dol-guldur",
+   "at": [
+    517.0,
+    -139.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Treasure-filled Part of a Dragon's Hoard 116216 with the block, two cells south (517,-139). Undo: drop this line"
+  },
+  {
+   "room": "map:116212",
+   "frame": "space:dol-guldur",
+   "at": [
+    516.0,
+    -138.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Vast Dragon's Hoard 116212 with the block, two cells south (516,-138). Undo: drop this line"
+  },
+  {
+   "room": "map:116215",
+   "frame": "space:dol-guldur",
+   "at": [
+    517.0,
+    -138.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Vast Dragon's Hoard 116215 with the block, two cells south (517,-138). Undo: drop this line"
+  },
+  {
+   "room": "map:116213",
+   "frame": "space:dol-guldur",
+   "at": [
+    516.0,
+    -137.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Dark Corner in a Dragon's Hoard 116213 with the block, two cells south (516,-137). Undo: drop this line"
+  },
+  {
+   "room": "map:116214",
+   "frame": "space:dol-guldur",
+   "at": [
+    517.0,
+    -137.0,
+    0
+   ],
+   "evidence": "MAPEDIT.997 (as above): Far Corner in a Dragon's Hoard 116214 with the block, two cells south (517,-137). Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:trail-in-the-camp": {
+   "add": [
+    "map:115248",
+    "map:115249",
+    "map:115250",
+    "map:115251",
+    "map:115252"
+   ],
+   "front": "map:115247 north",
+   "evidence": "MAPEDIT.994 (the user, 2026-11-18, at Trail to a Camp 115248: \"I do not quite like the idea, but lets add this room, rooms NW, NE, NN to the instance of the camp, instance NNN. This will allow us to place the other piece of the puzzle into the world\"): Trail to a Camp 115248, Blackened Trail near a Camp 115249 (N, the way between), Burning Knoll 115250 (NW), Small Knoll 115252 (NE) and Trail before a Bloody Gate 115251 (NN) are rooms of the orc camp's instance; its way in is now north from Road before a Large Camp 115247. It keeps MAPEDIT.73 G's walled-town icon (the user, 2026-10-18: \"Both icons on fifth screenshot should be actual towers,city or village - city better\"). Undo: drop this line (and put back the MAPEDIT.73 G entry: icon town)",
+   "icon": "town"
+  },
+  "space:dol-guldur": {
+   "add": [
+    "map:116215",
+    "map:116211",
+    "map:115328",
+    "map:115332",
+    "map:116212",
+    "map:116190",
+    "map:115334",
+    "map:115330",
+    "map:115335",
+    "map:115337",
+    "map:116192",
+    "map:116216",
+    "map:116189",
+    "map:115336",
+    "map:115329",
+    "map:116618",
+    "map:116214",
+    "map:115333",
+    "map:116191",
+    "map:116193",
+    "map:116213",
+    "map:116210"
+   ],
+   "front": "map:116022 north",
+   "evidence": "MAPEDIT.996 (the user, 2026-11-18, at Massive Pile of Rubble 116618: \"add this instance to the southern instance. or the other way around - doesn't matter\"): the 22 rooms of the Narrow Passage mine (entered west from Under a Stone Bridge 115326) are rooms of the Dol Guldur caves, which Massive Pile of Rubble's south way (through the rubble) reaches at Precarious, Glistening Grotto 116244; one instance with both ways in, its main way still north from Naked Hillside 116022. Undo: drop this line"
+  },
+  "space:narrow-passage": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.996 (as above): the Narrow Passage instance is taken into Dol Guldur's. Undo: drop this line"
+  },
+  "space:hidden-orkish-outpost": {
+   "add": [
+    "map:114102",
+    "map:114103",
+    "map:114101"
+   ],
+   "portals": {
+    "map:114027 north": {
+     "at": [
+      483.0,
+      -154.75
+     ],
+     "size": [
+      0.4375,
+      0.4375
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1002 (the user, 2026-11-18, at Labour Yard 114102: \"this and western room also in the instance\") and MAPEDIT.1003 (at Giant Pile of Garbage 114101: \"this one too\"): Labour Yard 114102 (\"the logs lie to the west\", its door to Storage Room 114103), Storage Room 114103 and Giant Pile of Garbage 114101 (\"almost tipping over the edge of the palisade to the north\") are rooms of the Hidden Orkish Outpost instance, entered by Brush Maze 114027's hidden door north and Falling Ridge 114098's door south; its entrance in the free half cell between the two (483,-154.75, MAPEDIT.1004). Undo: drop this line"
+  },
+  "space:underground-stream-2": {
+   "remove": [
+    "map:113967"
+   ],
+   "front": "map:113967 north",
+   "evidence": "MAPEDIT.1007 (as above): Fault beneath a Canopy 113967, an open fault (\"Far above, some branches ... can be sighted\"), is no room of the Underground Stream cave; the cave is entered by its hidden door north into Rubble-strewn Cavern 116033. Undo: drop this line"
+  },
+  "space:entangled-cavern": {
+   "name": "Entangled Cavern",
+   "rooms": [
+    "map:113941"
+   ],
+   "display": "instance",
+   "front": "map:113942 west",
+   "evidence": "MAPEDIT.1008 (the user, 2026-11-18, at Entangled Cavern 113941: \"actually make this room an instance, free the space\"): Entangled Cavern 113941 an instance of one room, entered west from Dark Sinkhole 113942 (\"The entrance of a root-covered cavern gapes to the west\") and by the hidden way up to Dark Oak Grove 113938; its cell is the Jagged Fault's. Undo: drop this line"
+  },
+  "space:rotting-vegetation": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.998 (the user, 2026-11-18, at Soggy Hole 115599: \"i'd say this has to be BELOW the upper room, storey down, may be an instance\"): the rule's two-room miniature of Rotting Vegetation 115597 and Soggy Hole 115599 (drawn side by side in one cell, the hole on storey 0) is turned down; Rotting Vegetation stands in the world at its own cell. Undo: drop this line"
+  },
+  "space:soggy-hole": {
+   "name": "Soggy Hole",
+   "rooms": [
+    "map:115599"
+   ],
+   "display": "instance",
+   "front": "map:115597 down",
+   "evidence": "MAPEDIT.998 (as above): Soggy Hole 115599 an instance of one room under Rotting Vegetation 115597, entered by its way down (the only way in). Undo: drop this line"
+  }
+ },
+ "watch": [
+  113892,
+  113941,
+  113942,
+  113965,
+  114024,
+  114098,
+  114102,
+  115247,
+  115248,
+  115251,
+  115322,
+  115323,
+  115324,
+  115325,
+  115326,
+  115327,
+  115328,
+  115332,
+  115333,
+  115363,
+  115506,
+  115517,
+  115518,
+  115519,
+  115520,
+  115521,
+  115522,
+  115523,
+  115524,
+  115527,
+  115528,
+  115590,
+  115597,
+  116022,
+  116033,
+  116189,
+  116190,
+  116191,
+  116192,
+  116193,
+  116210,
+  116211,
+  116212,
+  116213,
+  116214,
+  116215,
+  116216,
+  116244,
+  116615,
+  116618
+ ]
+}

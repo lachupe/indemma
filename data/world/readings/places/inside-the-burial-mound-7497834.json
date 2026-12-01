@@ -1,0 +1,75 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-burial-mound-7497834",
+ "space": "space:inside-the-burial-mound",
+ "bundle_hash": "1f14fcebdad2",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A barrow on the battle plain of the Ettenmoors. A hidden shield-door on top of the grassy mound lets one down into a bare, stifling burial chamber frescoed with battles against Angmar; a second hidden door, the fresco, leads further down into the crypt of Rhudaur's slain heroes, a vault too large for any light whose exits shift at random.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "mume:5995090",
+   "name": "Inside the Burial Mound",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Inside the Burial Mound"
+  },
+  {
+   "key": "mume:10659385",
+   "name": "Inside an Ancient Rhudaurian Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the deep gloom of a crypt"
+  },
+  {
+   "key": "mume:2607971",
+   "name": "Inside an Ancient Rhudaurian Crypt",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the deep gloom of a crypt"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10659385",
+   "exit": "up",
+   "to": "mume:5995090",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The walls and floor are frescoed"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Inside the Burial Mound",
+   "The walls and floor are frescoed",
+   "the deep gloom of a crypt"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5995090",
+   "exit": "up",
+   "to": "Burial Mound",
+   "what": "a hidden door, the shield, in the top of the grassy mound"
+  }
+ ],
+ "doubts": [
+  "The client's found layer counts all three rooms roofed (terrain INDOORS) while they are chambers inside and under a burial mound: the reading says under_rock; check which sky the drawing should give.",
+  "The burial chamber is read built (its walls and floor are frescoed) and the crypt hewn (carvings on its walls); neither text says whether the walls are laid stone or cut earth.",
+  "The way down through the hidden door 'fresco' is read straight down (a door in the frescoed floor), while MMapper's sheet draws the crypt one cell north on the same level; nothing in the text gives a side.",
+  "The two crypt rooms are one vault of identical rooms joined only by RANDOM exits, and the second has an unmapped RANDOM way up: the vault's size and its other rooms are not in the map, so it may be larger than two rooms."
+ ]
+}

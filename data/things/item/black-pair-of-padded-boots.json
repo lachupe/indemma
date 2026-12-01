@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of calf high boots of rough black leather standing upright, thick double layered leather soles with heavy visible stitching, soft padded lining showing at the tops, side view, plain light grey background.",
+   "category": "clothing",
+   "colours": [
+    "black",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The height of the boots is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "althof the shopkeeper (?)"
+    ],
+    "description": "The boots are made of a rough black leather. The soles have a double layer of it, reinforced by heavy stitching. The inside is comfortably padded, and would dampen one's footsteps over even the roughest terrain.",
+    "key": "black pair of padded boots",
+    "keywords": [
+     "boots",
+     "black",
+     "leather",
+     "padded"
+    ],
+    "names": [
+     "a black pair of padded boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of calf-high boots of rough black leather. The soles are a double layer of leather, joined with heavy visible stitching. A soft padded lining shows at the tops.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e9effb791186",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The soles have a double layer of it, reinforced by heavy stitching.",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.11,
+    0.35
+   ],
+   "v": "iw-1",
+   "why": "The text gives rough black leather, double soles with heavy stitching and padding. They are sold by a shopkeeper, so they are new."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-padded-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of padded boots"
+ }
+}

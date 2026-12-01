@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed hat stitched from rough brown leather pieces, the brim sloping down at the front and turned up at the back, with a faded grey cloth band around the base of the crown. Shown alone, side view, on a plain background.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "dark tan",
+    "faded grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "plain hat",
+    "keywords": [
+     "hat",
+     "plain"
+    ],
+    "names": [
+     "a plain hat"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat with a wide brim that slopes down at the front and curves up at the back. It is stitched together from rough pieces of leather. A cloth band circles the base of the crown where it meets the brim.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88380b5ce27a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stitched together from rough pieces of leather",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes the shape of the brim, the patched leather and the hat band. Headwear has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:plain-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "plain hat"
+ }
+}

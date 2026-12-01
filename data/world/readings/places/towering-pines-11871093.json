@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "towering-pines-11871093",
+ "space": "space:towering-pines",
+ "bundle_hash": "7597074b175c",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A patch of enormous pines on the Trollshaws' forest floor, dark and sunless under the canopy, with forest on three sides and the edge of a high plateau to the east. A hidden way through the dark canopy leads up the trunk to the top of a huge tree that stands out of the foliage into sunlight, with the forest roof spread below like a sea.",
+ "kind": "treetop",
+ "rooms": [
+  {
+   "key": "mume:9638211",
+   "name": "Towering Pines",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:713082",
+   "name": "Atop a Lofty Tree",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "at the top of a huge tree"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9638211",
+   "exit": "up",
+   "to": "mume:713082",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "The forest ceiling spreads all about below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "at the top of a huge tree",
+   "The forest ceiling spreads all about below",
+   "as they force their way skywards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9638211",
+   "exit": "north",
+   "to": "The Dark Trollshaws",
+   "what": "the forest floor going on into stone-grey, darker trees"
+  },
+  {
+   "room": "mume:9638211",
+   "exit": "east",
+   "to": "Border of a Forested Plateau",
+   "what": "the forest thinning out to the open edge of the high plain"
+  },
+  {
+   "room": "mume:9638211",
+   "exit": "south",
+   "to": "Dense Pine Forest",
+   "what": "the forest floor going on among straight pine trunks"
+  },
+  {
+   "room": "mume:9638211",
+   "exit": "west",
+   "to": "Trollshaws",
+   "what": "the forest floor going on into the deepest, strangest woods"
+  }
+ ],
+ "doubts": [
+  "Towering Pines is a forest floor under a closed canopy, but NO_SUNDEATH forbids outdoor_level, so it is written ravine; the drawing should show it as a dark forest floor under trees, not a cleft between rock walls.",
+  "Atop a Lofty Tree is a perch in a single treetop, written outdoor_slope for want of a treetop setting; the drawing should put a small natural platform at the crown of one tree rather than a hillside.",
+  "Neither room says how high the treetop is above the floor; the rise is written deep because the tree stands out of a canopy whose tops are hidden from below, but the height is open.",
+  "The found layer calls this a tower; it is a single tall tree climbed through a hidden way in the canopy (door darkcanopy / foliage), and should be drawn as a tree, not a built tower."
+ ]
+}

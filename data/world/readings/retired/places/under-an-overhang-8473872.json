@@ -1,0 +1,273 @@
+{
+ "prompt": "pr-1",
+ "place": "under-an-overhang-8473872",
+ "space": "space:under-an-overhang",
+ "bundle_hash": "96f9763eac35",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dark passage under a great overhang at the foot of a high mountain, between dark hills and the rocky flats, with a soot-blackened hillman's camp in a damp cave off it. Where the mountain opens like a mouth, a large cave leads to an extremely steep tunnel carved by Hill-men that runs down to a troll-held burial chamber thirty feet underground; a hidden staircase behind a panel goes down from it to a corridor of five sealed tomb chambers of Hill-men chieftains of Rhudaur.",
+ "kind": "overhang and barrow",
+ "rooms": [
+  {
+   "key": "mume:9605579",
+   "name": "Under an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "shelters you from hard winds and rain"
+  },
+  {
+   "key": "mume:4091529",
+   "name": "Under an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "It passed the overhang and deposited rocks"
+  },
+  {
+   "key": "mume:3810785",
+   "name": "Under an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "An overhang stretches out from the mountain"
+  },
+  {
+   "key": "mume:11593995",
+   "name": "Under an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sun never reaches this place."
+  },
+  {
+   "key": "mume:9616090",
+   "name": "A Damp Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "painted the mountain walls black"
+  },
+  {
+   "key": "mume:9346024",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is the entrance to a large cave."
+  },
+  {
+   "key": "mume:1155611",
+   "name": "Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this tunnel once was made by Hillmen"
+  },
+  {
+   "key": "mume:3287453",
+   "name": "Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "takes you no further down into the mountain"
+  },
+  {
+   "key": "mume:11095924",
+   "name": "In a Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "thirty feet below the surface of the ground"
+  },
+  {
+   "key": "mume:10924512",
+   "name": "Somewhere in a Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This is a burial chamber."
+  },
+  {
+   "key": "mume:8781187",
+   "name": "Deep inside a Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This corner of the chamber"
+  },
+  {
+   "key": "mume:6870121",
+   "name": "Deep inside a Dark Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "This chamber is really big"
+  },
+  {
+   "key": "mume:4685416",
+   "name": "Staircase",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "The air of this hidden staircase"
+  },
+  {
+   "key": "mume:12071263",
+   "name": "The Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "There are five doors in this corridor"
+  },
+  {
+   "key": "mume:9143624",
+   "name": "Chamber of 'Ghar-Bidch'",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This chamber contains the tomb"
+  },
+  {
+   "key": "mume:7880888",
+   "name": "The Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "You stand in the middle of a corridor."
+  },
+  {
+   "key": "mume:11591807",
+   "name": "Chamber of 'Ghar-Dehn'",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This chamber contains the tomb"
+  },
+  {
+   "key": "mume:343706",
+   "name": "Chamber of 'Ghar-Bledh'",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This chamber contains the tomb"
+  },
+  {
+   "key": "mume:6575038",
+   "name": "The Corridor",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "You are in the end of the corridor."
+  },
+  {
+   "key": "mume:3324584",
+   "name": "Chamber of 'Ghar-Adje'",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "This is the chamber where the tomb"
+  },
+  {
+   "key": "mume:141053",
+   "name": "Chamber of 'Ghar-Gleh'",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "His name is carved into the northern wall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1155611",
+   "exit": "up",
+   "to": "mume:9346024",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel is wide and extremely steep."
+  },
+  {
+   "from": "mume:3287453",
+   "exit": "up",
+   "to": "mume:1155611",
+   "run": "along",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "The tunnel continues further down."
+  },
+  {
+   "from": "mume:12071263",
+   "exit": "up",
+   "to": "mume:4685416",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the painting on the wall in the chamber above"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The tunnel is wide and extremely steep.",
+   "thirty feet below the surface of the ground",
+   "the painting on the wall in the chamber above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9605579",
+   "exit": "south",
+   "to": "Dark Hill",
+   "what": "the open side of the overhang, onto the wooded flat hill"
+  },
+  {
+   "room": "mume:9605579",
+   "exit": "west",
+   "to": "Dark Hill",
+   "what": "the overhang's west end, onto the hill of dark trees"
+  },
+  {
+   "room": "mume:11593995",
+   "exit": "east",
+   "to": "Rocky Flats",
+   "what": "the overhang running on east over the rocky flats"
+  }
+ ],
+ "doubts": [
+  "The four Under an Overhang rooms (terrain TUNNEL, no sun flag) are a passage sheltered by an overhang, not a tunnel: rock overhead but open to the south ('During day some light can be seen from south and east' on the Rocky Flats), so the drawing should give them an overhanging cliff, not a closed tube; under_rock is written.",
+  "The found layer counts 6 rooms under rock while the place has 21: the tunnel, the troll chamber and the tomb corridor may have been joined to the space after the found layer was counted; check the found entry for this space.",
+  "The extremely steep tunnel is read as walked along the ground in two storeys (the chamber is 'almost thirty feet below the surface'), but no text gives its side: MMapper's sheet puts the tunnel ten cells east of the cave, while Pandora draws it almost straight down, drifting north; the side is left open.",
+  "The hidden staircase is read as straight down because the corridor speaks of 'the chamber above'; it is a staircase and may instead run down beside the chamber, and MMapper draws the corridor two cells south of it.",
+  "The burial chamber and the tomb corridor are read hewn because the corridor says Hill-men 'built the chamber'; whether the large chamber is a natural cave the Hill-men used is not said.",
+  "The rocky flats east of the overhang are themselves under it ('shelterd from rain by an overhang') but are outside this place: the overhang may be drawn cut off at the place's edge."
+ ]
+}

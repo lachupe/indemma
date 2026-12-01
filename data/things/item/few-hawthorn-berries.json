@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small handful of oval hawthorn berries, half inch across, rusty orange to red, a few on short brown twig stems, smooth skins, laid flat, top view, plain light background",
+   "category": "other",
+   "colours": [
+    "rusty orange",
+    "red",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The berries have a rusty orange to bright red colour. Each berry is about one half of an inch in diameter, oval shaped with one small seed in the centre.",
+    "identify": "food",
+    "key": "few hawthorn berries",
+    "keywords": [
+     "haws",
+     "berries",
+     "hawthorn"
+    ],
+    "names": [
+     "a few hawthorn berries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small handful of oval berries about half an inch across, in shades from rusty orange to bright red, some still on short brown stems. Each holds a single seed.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0fd05fc02af0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The berries have a rusty orange to bright red colour.",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives rusty orange to bright red oval berries half an inch across. Food stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:few-hawthorn-berries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "few hawthorn berries"
+ }
+}

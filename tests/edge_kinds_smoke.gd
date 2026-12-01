@@ -1,0 +1,224 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Borders slice P1.1: the kind of every edge (EdgeWay, design §1) and the baked edge table (EdgeTable, bake/steps/bake_edges.gd), on
+# a small map made here -- rules, not rooms:
+#   T10  every side of every room is an edge with exactly one kind; no way across a side is CLOSED, a through-way (R2: a ROAD,
+#        a RANDOM way, water) is never CLOSED, a side with no way is CLOSED, a way up or down is VERTICAL, a Portal's way in is
+#        DRAWN (EdgeTable.problems() on the made map, the same checker the bake stops on);
+#   the kind function's order on made-up facts (EdgeWay.kind_from());
+#   B4   the edge bake's `outdoors_a`/`outdoors_b` (KitFace.annotate(), FEAT.67 S4 B4): a face whose INDOORS room the game draws under the
+#        open sky (a deathtrap's fall) is marked, a roofed room's face is not; `eased` only where the ground eases across;
+#   FIX.616 a building under the open sky (a ruin, a sun-flagged hut: INDOORS by the map, its name a building's) is no outdoors face and
+#        its sides with no exit are its kit's room-high wall (`kit` cause building); an open place of a building (a tower's top) stays outdoors;
+#   T11  the door look is resolved once per edge, at the bake: an owner reading the table asks MapPresentation.door_look() never,
+#        and gives every face the door the live owner gives, with the look the bake laid over it (DoorLook, FEAT.217).
+#
+#   ./run.sh --headless --script tests/edge_kinds_smoke.gd
+
+const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
+const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func exit_to(target: String, door: String = "", flags: Array = []) -> Dictionary:
+	var all: Array = ["EXIT"] + flags
+	if not door.is_empty():
+		all.append("DOOR")
+	return {"flags": all, "outgoing": [target], "door_name": door, "door_flags": [], "fields": {}}
+
+func add_room(map: MapCatalogue, id: String, cell: Array, terrain: String, description: String, exits: Dictionary, load: Array = []) -> void:
+	var fields: Dictionary = {"terrain": [terrain], "description": [description]}
+	if not load.is_empty():
+		fields["loadflag"] = load
+	map.index_room({"room_id": id, "server_id": str(9000 + int(id)), "name": "Room " + id, "attributes": {},
+		"map_position_enu": cell, "fields": fields, "exits": exits})
+
+func make_map() -> Array:
+	var map := MapCatalogue.new()
+	add_room(map, "1", [0, 0, 0], "INDOORS", "A hall.", {"east": exit_to("2", "door"), "north": exit_to("3"), "up": exit_to("5", "hatch"),
+		"south": exit_to("999")})
+	add_room(map, "2", [1, 0, 0], "INDOORS", "A side room.", {"west": exit_to("1", "door")})
+	add_room(map, "3", [0, 1, 0], "INDOORS", "A closet.", {})
+	add_room(map, "5", [0, 0, 1], "INDOORS", "An attic.", {"down": exit_to("1", "hatch")})
+	add_room(map, "10", [10, 0, 0], "FIELD", "A meadow.", {"east": exit_to("11")})
+	add_room(map, "11", [11, 0, 0], "FIELD", "Another meadow.", {"west": exit_to("10")})
+	add_room(map, "20", [20, 0, 0], "ROAD", "A road.", {"east": exit_to("21", "", ["ROAD"])})
+	add_room(map, "21", [21, 0, 0], "ROAD", "A road.", {"west": exit_to("20", "", ["ROAD"])})
+	add_room(map, "30", [30, 0, 0], "FIELD", "A field.", {"east": exit_to("31", "", ["RANDOM"])})
+	add_room(map, "31", [31, 0, 0], "FOREST", "Trees.", {})
+	add_room(map, "40", [40, 0, 0], "FIELD", "A bank.", {"east": exit_to("41")})
+	add_room(map, "41", [41, 0, 0], "WATER", "A river.", {"west": exit_to("40")})
+	add_room(map, "50", [50, 0, 0], "INDOORS", "You plummet towards the distant earth.", {}, ["DEATHTRAP"])
+	add_room(map, "60", [60, 0, 0], "CITY", "A cobbled street.", {"east": exit_to("61")})
+	add_room(map, "61", [61, 0, 0], "CITY", "A cobbled street.", {"west": exit_to("60")})
+	add_room(map, "62", [60, 1, 0], "CITY", "A back lane.", {})
+	# route A: 70's east side touches 71, whose own west face is a way to 72 far off (held by another record)
+	add_room(map, "70", [70, 0, 0], "MOUNTAINS", "A rocky shelf.", {})
+	add_room(map, "71", [71, 0, 0], "MOUNTAINS", "A rocky path.", {"west": exit_to("72")})
+	add_room(map, "72", [80, 0, 0], "MOUNTAINS", "A far ledge.", {"east": exit_to("71")})
+	var overlay := MapOverlay.new()
+	PropsLayerFixture.lay(overlay, map)
+	map.layout.apply_spaces(overlay.spaces())
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	return [map, overlay]
+
+func kind_order() -> void:
+	check_eq(EdgeWay.kind_from({})["kind"], EdgeWay.CLOSED, "no exit: closed")
+	check_eq(EdgeWay.kind_from({"exit": true})["kind"], EdgeWay.OPEN, "an exit: open")
+	check_eq(EdgeWay.kind_from({"exit": true, "opening": true})["kind"], EdgeWay.OPENING, "an exit with a door: opening")
+	check_eq(EdgeWay.kind_from({"exit": true, "opening": true, "through": true})["kind"], EdgeWay.OPEN, "a through-way beats an opening (R2)")
+	check_eq(EdgeWay.kind_from({"exit": true, "through": true, "void": true})["kind"], EdgeWay.VOID, "void beats through")
+	check_eq(EdgeWay.kind_from({"exit": true, "void": true, "drawn": true})["kind"], EdgeWay.DRAWN, "drawn beats void")
+	check_eq(EdgeWay.kind_from({"exit": true, "drawn": true, "vertical": true})["kind"], EdgeWay.VERTICAL, "vertical beats drawn")
+	check_eq(EdgeWay.kind_from({"vertical": true, "hand": "none"})["kind"], EdgeWay.OPEN, "a hand layer beats all: border off")
+	check_eq(EdgeWay.kind_from({"hand": "closed", "exit": true})["kind"], EdgeWay.CLOSED, "a hand layer beats all: border stood")
+
+func run() -> void:
+	kind_order()
+	var made: Array = make_map()
+	var map: MapCatalogue = made[0]
+	var overlay: MapOverlay = made[1]
+	var owner: EdgeWays = EdgeWays.of(map, overlay)
+	var edges: Array[EdgeWay] = owner.sides()
+	var problems: PackedStringArray = EdgeTable.problems(edges, map.rooms.keys())
+	check(problems.is_empty(), "T10: the rules hold on the made map: %s" % ", ".join(problems))
+	var by_key: Dictionary = {}
+	for edge: EdgeWay in edges:
+		by_key[edge.key] = edge
+	check_eq(by_key.size(), edges.size(), "T10: one key an edge")
+	check_eq(owner.sides().size(), edges.size(), "sides() twice gives the same edges")
+	_kind_of(owner, "1", "east", EdgeWay.OPENING, "a door")
+	_kind_of(owner, "1", "up", EdgeWay.VERTICAL, "a hatch up")
+	_kind_of(owner, "1", "south", EdgeWay.VOID, "a way to nowhere")
+	_kind_of(owner, "1", "north", EdgeWay.OPEN, "a plain way")
+	_kind_of(owner, "3", "east", EdgeWay.CLOSED, "no way")
+	_kind_of(owner, "2", "north", EdgeWay.CLOSED, "no way")
+	_kind_of(owner, "20", "east", EdgeWay.OPEN, "a road")
+	_kind_of(owner, "30", "east", EdgeWay.OPEN, "a RANDOM way")
+	check(owner.record("20", "east").through and owner.record("30", "east").through, "R2: a road and a RANDOM way are through-ways")
+	check(not owner.record("1", "east").through, "a hall's door is no through-way")
+
+	var touched: EdgeWay = owner.record("70", "east")
+	check(touched != null and touched.kind == EdgeWay.CLOSED and touched.b.is_empty() and touched.beside == "71",
+		"route A: a closed side a drawn room touches, whose own face is another record's, knows who touches it (never nothing across)")
+	check_eq(owner.record("3", "east").beside, "", "route A: a side nobody is drawn against touches nobody")
+	check_eq(EdgeWay.from_dict(touched.to_dict()).beside, "71", "route A: the table carries who touches a side")
+
+	outdoors_faces()
+	roofless_buildings()
+	town_sides(owner, map, overlay)
+
+	# T11: baked once, read without asking again.
+	var path: String = test_path("edge_kinds_smoke.json.gz")
+	var table: Dictionary = EdgeTable.build(owner, map)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_buffer(EdgeTable.encode(table))
+	file.close()
+	var again: Array = make_map()
+	var reader: EdgeWays = EdgeWays.of(again[0], again[1])
+	check(reader.use_baked(path), "the table reads for the same map")
+	var same: bool = true
+	for edge: EdgeWay in edges:
+		var held: EdgeWay = reader.record(edge.a, edge.dir_a)
+		same = same and held != null and held.key == edge.key and held.kind == edge.kind \
+			and JSON.stringify(EdgeTable.compact(held.to_dict())) == as_read(EdgeTable.record_of(owner, edge))
+	check(same, "T11: every baked record equals the live one with the bake's looks (EdgeTable.record_of())")
+	var doors_same: bool = true
+	for id: Variant in map.rooms:
+		for direction: String in EdgeWays.SIDE_DIRS:
+			doors_same = doors_same and JSON.stringify(reader.door(str(id), direction)) == as_read(EdgeTable.door_of(owner, str(id), direction))
+	check(doors_same, "T11: every face's door is the live one with its baked look (EdgeTable.door_of())")
+	check_eq(reader.door_looks, 0, "T11: the reader never asks door_look(); the bake asked once per edge")
+	check_eq(reader.sides().size(), edges.size(), "the reader holds every side")
+	DirAccess.remove_absolute(path)
+	end_test(1 if failed else 0)
+
+## FIX.530 (decided by Fable, 2026-11-15): a town's room under the sky closes its own sides. A street's side with no way out is the town's
+## wall, room-high (KitFace `built`), towards another street or towards nobody; a way between streets stays open floor; and the table's
+## rule (EdgeTable.town_side_open()) names a town's side nothing closes and nothing explains.
+func town_sides(owner: EdgeWays, map: MapCatalogue, overlay: MapOverlay) -> void:
+	for face: Array in [["60", "north"], ["60", "south"], ["61", "east"], ["62", "west"]]:
+		var held: EdgeWay = owner.record(str(face[0]), str(face[1]))
+		check(held != null and held.kind == EdgeWay.CLOSED and str(held.closure_of(str(face[0])).get("kind", "")) == "stone",
+			"FIX.530: a street's side with no way out is the town's wall: %s %s" % face)
+		var facts: Dictionary = KitFace.of(map, overlay, str(face[0]), EdgeWays.SIDE_DIRS.find(str(face[1])))
+		check(bool(facts.get("built", false)) and not facts.has("low"), "FIX.530: that wall is room-high, a building's: %s %s" % face)
+	check_eq(str(owner.record("60", "east").closure_of("60").get("kind", "")), "none", "FIX.530: a way between two streets stays open floor")
+	check_eq(str(owner.record("10", "north").closure_of("10").get("kind", "")), "none", "E1 stands in the open country: a meadow's side is the land's")
+	var bare := EdgeWay.new()
+	bare.a = "60"
+	bare.dir_a = "north"
+	bare.kind = EdgeWay.CLOSED
+	bare.class_pair = "city>/none"
+	bare.closure_a = {"kind": "none"}
+	check(EdgeTable.town_side_open(bare), "FIX.530: a town's side closed by nothing with no reason is a problem")
+	bare.closure_a = {"kind": "none", "open_by": "bridge"}
+	check(not EdgeTable.town_side_open(bare), "FIX.530: a bridge's deck says why it is open")
+	bare.closure_a = {"kind": "stone"}
+	check(not EdgeTable.town_side_open(bare), "FIX.530: a closed side is no problem")
+
+## `data` as the file gives it back (its whole numbers read as floats), in JSON.
+func as_read(data: Dictionary) -> String:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(data)))
+
+func _kind_of(owner: EdgeWays, id: String, direction: String, expected: String, why: String) -> void:
+	var held: EdgeWay = owner.record(id, direction)
+	check(held != null and held.kind == expected, "%s %s (%s): %s" % [id, direction, why, held.kind if held != null else "no record"])
+
+func named_room(map: MapCatalogue, id: String, name: String, cell: Array, terrain: String, sundeath: String, exits: Dictionary) -> void:
+	map.index_room({"room_id": id, "server_id": str(9000 + int(id)), "name": name, "attributes": {}, "map_position_enu": cell,
+		"fields": {"terrain": [terrain], "description": ["Bare walls and the sky above."], "sundeath": [sundeath]}, "exits": exits})
+
+## FIX.616 (the user, 2026-11-22: "buildings lacked walls ... Not rocks"): a building the sky rule draws under the open sky keeps its walls.
+func roofless_buildings() -> void:
+	var map := MapCatalogue.new()
+	named_room(map, "1", "Ruined Hut", [0, 0, 0], "INDOORS", "SUNDEATH", {"east": exit_to("2")})
+	named_room(map, "2", "A Muddy Field", [1, 0, 0], "FIELD", "SUNDEATH", {"west": exit_to("1")})
+	named_room(map, "3", "Top of the Tower", [10, 0, 0], "INDOORS", "SUNDEATH", {})
+	named_room(map, "4", "A Small Closet", [20, 0, 0], "INDOORS", "NO_SUNDEATH", {})
+	var overlay := MapOverlay.new()
+	PropsLayerFixture.lay(overlay, map)
+	map.layout.apply_spaces(overlay.spaces())
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	check(not MapPresentation.is_indoor(map, overlay, "1"), "FIX.616: the sun-flagged hut stays under the open sky (no roof)")
+	check(Settlements.roofless_building(map, overlay, "1"), "FIX.616: a sun-flagged INDOORS room named a hut is a building under the sky")
+	check(not Settlements.roofless_building(map, overlay, "3"), "FIX.616: a tower's top is an open place, no roofless building")
+	check(not Settlements.roofless_building(map, overlay, "4") and not Settlements.roofless_building(map, overlay, "2"),
+		"FIX.616: a roofed closet and a field are no roofless building")
+	check(not KitFace.outdoors(map, overlay, "1") and KitFace.outdoors(map, overlay, "3"), "FIX.616: the hut's faces are a building's, the top's outdoors")
+	for side: int in [0, 1, 3]:   # west, north, south (Grid.SIDES); east is the way out
+		check_eq(str(MapPresentation.boundary(map, overlay, "1", side).get("kind", "")), "stone", "FIX.616: the hut's side %d with no exit is closed by its wall" % side)
+		var face: Dictionary = KitFace.of(map, overlay, "1", side)
+		check_eq(str(face.get("cause", "")), "building", "FIX.616: the hut's side %d is its kit's room-high wall, not the field's low one" % side)
+	check_eq(str(MapPresentation.boundary(map, overlay, "3", 1).get("kind", "")), "none", "FIX.616: the tower's top keeps its open side")
+
+## B4: KitFace marks a face outdoors exactly where its INDOORS room is drawn under the sky, and an edge eased exactly where the ground eases.
+func outdoors_faces() -> void:
+	var made: Array = make_map()
+	var map: MapCatalogue = made[0]
+	var overlay: MapOverlay = made[1]
+	check(KitFace.outdoors(map, overlay, "50"), "B4: a deathtrap's fall under the open sky is outdoors")
+	check(not KitFace.outdoors(map, overlay, "3") and not KitFace.outdoors(map, overlay, "10"), "B4: a roofed closet and a meadow are not")
+	var table: Dictionary = EdgeTable.build(EdgeWays.of(map, overlay), map)
+	var marked: int = 0
+	var wrong: PackedStringArray = []
+	for record: Dictionary in table["edges"]:
+		KitFace.annotate(map, overlay, record)
+		var walled: bool = str(record.get("kind", "")) in KitFace.WALLED_KINDS
+		for face: String in ["a", "b"]:
+			var id: String = str(record.get(face, ""))
+			if record.has("outdoors_" + face) != (walled and KitFace.outdoors(map, overlay, id)):
+				wrong.append("%s %s" % [record["key"], face])
+			marked += 1 if record.has("outdoors_" + face) else 0
+		var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
+		var eased: bool = map.rooms.has(ids[0]) and map.rooms.has(ids[1]) and MapElevation.eased_between(map.layout, ids[0], ids[1])
+		var closed: bool = str(record.get("kind", "")) in [EdgeWay.CLOSED, EdgeWay.VOID]
+		if record.has("eased") != (eased and walled and not closed):     # FIX.616: a closed side over eased ground keeps its wall
+			wrong.append("%s eased" % record["key"])
+	check(wrong.is_empty(), "B4: outdoors_a/outdoors_b mark exactly the outdoors faces; eased only where the ground eases: %s" % ", ".join(wrong))
+	check(marked >= 4, "B4: the fall's four closed sides are marked (%d)" % marked)
+

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "vapour",
+   "basis": "stated",
+   "brief": "A small floating orb of pale grey mist with a thin trailing wisp of vapour, soft blurred edges, no face, no limbs, plain background. Low-poly, muted pale grey.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "float",
+    "beckon"
+   ],
+   "colours": [
+    "pale mist grey",
+    "faint off white",
+    "smoky grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It might be better drawn as a pure light effect with no mesh at all."
+   ],
+   "fit": "new",
+   "height_m": 0.4,
+   "input": {
+    "key": "line:the enchanting will-of-the-wisp beckons you with a blurred light",
+    "names": [],
+    "now": {
+     "archetype": "wraith",
+     "how": "name",
+     "model": "standout7/horror/Ghost.fbx"
+    },
+    "race": "spirit",
+    "room": [
+     "The enchanting will-of-the-wisp beckons you with a blurred light."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Old East Road",
+     "the Shire"
+    ]
+   },
+   "look": "A small drifting wisp of pale marsh vapour, a soft blurred orb trailing thin mist, with no limbs or face. The client adds the light itself. It floats low over the ground and bobs as if beckoning.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6caa2e05a7b7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "beckons you with a blurred light",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A will-of-the-wisp is a blurred marsh-light, not a ghost with a body, so the Ghost model should give way to a simple vapour shape that the client lights."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-the-enchanting-will-of-the-wisp-beckons-you-with-a-blurred-light",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:the enchanting will-of-the-wisp beckons you with a blurred light"
+ }
+}

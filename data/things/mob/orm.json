@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "guess",
+   "brief": "Large thick snake, long limbless body with dull brown scales and dark olive bands, pale belly, broad flat head, coiled low on the ground, side view, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "slither",
+    "coil"
+   ],
+   "colours": [
+    "earth brown",
+    "dark olive bands",
+    "dull bone belly"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "'Orm' could mean a small cold-drake rather than a large snake."
+   ],
+   "fit": "new",
+   "height_m": 0.5,
+   "input": {
+    "key": "orm",
+    "names": [
+     "An orm"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "snake",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A great serpent with a long, thick, limbless body covered in dull scales. It has a broad flat head and coils low to the ground. Its back is earth-brown with darker bands, and its belly is pale.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "01daaee14892",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0066",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is drawn as a Monk, which is wrong. Its race is snake and 'orm' is an old word for a worm or serpent, so it needs a new serpent model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orm"
+ }
+}

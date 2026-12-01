@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "implied",
+   "brief": "A large female moose with no antlers, side view, full body, on a plain background. She has a humped shoulder, long legs, a long drooping muzzle, large ears and a short tail. Coarse dark brown coat, grey-brown legs, pale fawn belly, black hooves. Her head is held high and a small twig is in her mouth. Low-poly, matte, muted earthy colours.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "graze",
+    "chew",
+    "attack_kick",
+    "run"
+   ],
+   "colours": [
+    "dark peat brown",
+    "grey-brown",
+    "pale fawn",
+    "black hooves"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A pack deer model with its antlers removed might serve, if the client has one."
+   ],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "elk cow",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This proud elk cow is the queen of the forest. She does not like to be disturbed.",
+     "kind": "multipede",
+     "level": "6",
+     "sex": "female"
+    },
+    "names": [
+     "An elk cow",
+     "an elk cow"
+    ],
+    "now": {
+     "archetype": "cattle",
+     "how": "name",
+     "model": "quaternius/animals/Cow.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "An elk cow gazes coldly at you, chewing on a small branch."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A big, long-legged elk cow with no antlers: a heavy, humped shoulder, a long drooping muzzle with an overhanging lip, large ears and a short tail. Her coat is coarse, dark brown on the body, greyer-brown on the legs and paler on the belly. She stands with her head up, chewing a twig, proud and wary.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d484d400bc07",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This proud elk cow is the queen of the forest.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws her today with a cow model, which is wrong. A cow elk of the northern forests is a moose-like beast, and the text gives her bearing: proud, cold, chewing a branch."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elk-cow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elk cow"
+ }
+}

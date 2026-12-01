@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A smoked salted duck breast, plump teardrop shape, dark brown crinkled dry skin on top, thin pale fat layer visible at the edge, matte surface, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "mahogany",
+    "pale fat-cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cut is not stated; a breast piece is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured duck",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "duck-meat",
+     "duck"
+    ],
+    "names": [
+     "a piece of smoked, cured duck"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A smoked duck breast piece, plump and teardrop-shaped, with a darker fatty skin side. The skin is dark brown and dry, slightly crinkled, and the edge shows a thin layer of pale fat. It has no bone.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "96e18d59b636",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.1,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The dark smoked, salted surface comes from the text, and 'duck' implies a fatty breast cut. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-duck",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured duck"
+ }
+}

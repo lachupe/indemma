@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A loose cloth hood, faded scarlet wool, roomy neck opening, cloth ties at the bottom edge, slightly frayed seams and faded patches, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "faded scarlet",
+    "dull red"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "well-maintained",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "half a pound"
+    },
+    "description": "This hood has been constructed of good cloth with a competent stitcher. The hood is designed so that it can be tied to the back of shirt, jerkin, or cloak and give warmth to the head. It is also designed not to restrict the neck or head in turning.",
+    "identify": "clothing",
+    "key": "scarlet hood",
+    "keywords": [
+     "hood",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A loose cloth hood in scarlet, cut roomy at the neck so the head can turn freely. Ties at its lower edge fasten it to a shirt, jerkin or cloak. It is aged, with faded patches and frayed seams.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "108fe4f6f490",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it can be tied to the back of shirt, jerkin, or cloak",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text describes ties for fastening it to other garments and a loose neck. Its age and hard-to-mend state suggest wear."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet hood"
+ }
+}

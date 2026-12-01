@@ -1,0 +1,296 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Room rendering
+
+How one room of the window is built: its sides (walls, banks, hedges, bands of growth and rock, faces and cliffs between
+floors), its doors and their leaves, the lid over a building and the ceiling seen from inside. Where a room stands and
+how large is in [map-layout.md](map-layout.md); its floor and the ground under it in [ground-and-ways.md](ground-and-ways.md).
+
+## File map
+
+| Path | Role |
+|---|---|
+| `src/runtime/rooms/map_room_view.gd` | `MapRoomView`: one room's build (`build_map_room()`), its faces and cliffs, cave and stone boundaries, town fronts |
+| `src/runtime/rooms/room_sides.gd` | `RoomSides`: what stands on a side: `build_side()`, and `build_segments()` for a side built a piece at a time |
+| `src/runtime/rooms/room_bands.gd` | `RoomBands`: the closed sides of open country: a band of growth or rock along a wandering line |
+| `src/runtime/rooms/side_kind_bands.gd` | `SideKindBands`: the finer side kinds the readings name (cliff, crag, scree, ruin_wall, thorns, brush, wood_edge, fence, bank) |
+| `src/runtime/rooms/band_bodies.gd`, `native/band_body/` | Which body a band gets: the C++ body (`NativeBands`) or GDScript's, and how many plan workers |
+| `src/runtime/rooms/room_hedges.gd`, `src/runtime/rooms/room_marks.gd` | Hedgerows and gates in them; the low mark along a side too steep for a band |
+| `src/runtime/rooms/sea_cliffs.gd` | `SeaCliffs`: a cliff top's open side onto the sea, a face of rock down into the water |
+| `src/runtime/rooms/room_doors.gd` | `RoomDoors`: doorways cut in a side and every kind of leaf hung in them; swing |
+| `src/runtime/rooms/door.gd` | `Door`: one leaf's hinge and swing state, kept on the leaf under the meta `door` |
+| `src/runtime/rooms/growth_doorway.gd` | `GrowthDoorway`: the tall flanks either side of a door through growth |
+| `src/runtime/features/door_state.gd` | `DoorState`: opens and shuts the leaves of the body's room from MUME's Room.Info |
+| `src/shared/map/map_presentation.gd` | `MapPresentation`: what bounds a side (`boundary()`), door families, `door_look()` for outdoor doors |
+| `src/runtime/rooms/cave_kit.gd`, `src/shared/map/cave_rule.gd` | `CaveKit`: the modular wall pieces in two families, natural rock and worked stone; `CaveRule` chooses |
+| `src/runtime/rooms/wall_pieces.gd`, `src/runtime/rooms/room_materials.gd`, `src/shared/map/wall_kit_rule.gd` | Wall looks built in code (timber, rough stone, earth); the swap into a side; wall kits |
+| `src/runtime/rooms/town_kit.gd` | `TownKit`: houses, fences and street things from the town pack (gitignored, installed) |
+| `src/shared/map/map_buildings.gd` | `MapBuildings`: which roofed rooms are one building, grouped by exits |
+| `src/runtime/rooms/map_roof.gd` | `MapRoof`: the lid over a building, its covering, its fade |
+| `src/runtime/rooms/room_ceiling.gd` | `RoomCeiling`: what is overhead seen from inside: rock, a vault, hewn rock, timber |
+| `src/runtime/rooms/room_phases.gd` | `RoomPhases`: what a room's build costs the main thread, by phase |
+| `src/runtime/world/shaders/terrain_cliff.gdshader` | The floor shader's `CLIFF` variant, for a room with a cliff side |
+| `data/overlays/readings_sides.json` | Generated: closed sides (`boundaries`) and `side_kinds` from the readings |
+| `data/overlays/layout_hand.json`, user overlay | Hand `boundaries`, `door_looks`, `door_leaves`, `building`, `masonry`, `wall_kit` |
+
+## A room's build
+
+`MapWindow.make_room()` makes a `MapRoomView` and calls `build_map_room(catalogue, overlay, id, index, ways_cache)`.
+`RoomPhases` names its phases in order:
+
+| Phase | What runs |
+|---|---|
+| node | the view made, put in the tree and placed |
+| plan | the room's facts read from its plan (`RoomPlans`), or worked out where it has none |
+| facts | palette, roads, layout facts the build still reads itself |
+| ground | `MapTerrain.build()`: the floor, its material, what grows on it |
+| steps | the floors across the sides, a tree's deck and trunk |
+| side_facts, sides | per side: its pieces, what bounds it, its door; then the wall, hedge, rock or band, its face, its doorway |
+| markers | the exit's marker and the grid's guide |
+| tail | the plinth, a town's fronts and props, the lamp, a cave mouth's daylight |
+| ways | ways up and down, their doors and markers |
+| props | `MapProps.build()` |
+| finish | bridge abutments, the unstretch, a miniature's labels, the rock layer, the ceiling |
+
+Every piece is in the room's own frame (16 units across, ±8) and is drawn at the room's scale; a long or small room is
+stretched from that frame (`RectIndex.size_basis()`).
+
+## What bounds a side
+
+`MapPresentation.boundary(catalogue, overlay, id, side)` answers for one side: `opening` (an exit leads across), `door`,
+and `kind`, one of `stone`, `rock`, `hedge`, `fence`, `none` (`OverlaySchema.TOWN_EDGE_KINDS`). A side with no way out
+is, by the room alone (`local_boundary()`): rock under rock, dressed stone indoors and in a town, rock in hills,
+mountains and by rocky water, a hedge in open country. Read from both rooms, the higher of the two kinds wins
+(`BOUNDARY_RANK`: none 0, fence 1, hedge 2, rock 3, stone 4), so the two copies agree. A hand's `boundaries` on either
+room wins; an opening with no door is open unless a hand says otherwise.
+
+**Shared walls.** A wall between two rooms is built by both, back to back, each kit piece facing its own room. The
+window shows one copy (`MapWindow.update_owners()`, per piece on a long side), decided where the built rooms are known,
+so a room at the window's edge shows its own wall. Between built rooms `shows_over()` picks: the smaller scale's copy
+(but the larger room's where it is under a lid and no way joins them, `carries_roof()`), then a building's room over
+one in the open, then the lower id. Two rules override it: against a bridge or deck the land room's wall shows where it
+is a walled town or building side (`walled_against_deck()`), and no copy shows round a standing hobbit-house model
+(`turf_walled()`, which depends on where the body is). The hidden copy is built all the same (FEAT.91: a third to a
+half of the sides in a window; skipping it at build time was measured and set aside, see the task).
+
+**Long and small rooms.** A side is built a piece at a time (`RoomSides.build_segments()`): each piece is the side of a
+room of one cell standing where the piece is, against whoever stands across it, drawn as long as the piece and at the
+room's scale. A side facing a miniature's rooms drawn smaller gets no band of world size: the place draws its own edge.
+
+**Walls of stone and rock.** `CaveKit` has two families of the same pieces (`CaveRule.FAMILIES`): natural rock for caves
+and worked stone. Above ground a stone side is dressed masonry; only a cave is natural rock. `MapRoomView.vary_wall()`
+varies the pieces. A room's `masonry` (natural, worked, hewn) and `materials` choose the look; `WallPieces` builds the
+looks the kits lack (upright boards, rough stone, packed earth) to the kit's module, and `RoomMaterials` swaps them in
+place. A `wall_kit` (`WallKitRule`) puts a named set of pieces, such as the dwarven and elven walls, over its family.
+
+**Town fronts.** A closed side of a CITY room carries the front of a building from the town kit (`TownKit`,
+`build_frontage()`), standing against the wall: one, or two where the place has many buildings
+(`MapPresentation.many_buildings()`); indoor rooms get indoor things instead. Without the pack the town is built in
+dressed stone and the tests that need it skip. `TownKit` uses each model's middle detail level (`DETAIL` "LOD1") and
+binds the pack's palette texture itself.
+
+**A town closes its own sides** (FIX.530, decided by Fable 2026-11-15). A side with no way out of a town's room under the sky
+(CITY: a street, a square, a yard, a gate room) is the town's wall (`Settlements.own_side()`, `TOWN_SIDE`, asked by
+`MapPresentation.local_boundary()`), room-high as a building's (`KitFace.of()`, `built`); round an open place of the town
+(`Settlements.open_place()`: a balcony, a terrace, a garden, a rampart, by the room's name) it is a waist-high one (`low`).
+That wall is a default: a row on the side, or what the room across states, wins (`Settlements.merge_side()`). The side stays
+open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade);
+`EdgeTable.problems()` stops the edge bake on a town side with neither, and the side pass holds a side open (`unstated`) only
+where the table says why. "Nothing closes a side under the sky unless something states it" (Fable E1) is the open country's
+rule, where the land's course closes the side. An archway or portcullis the props layer stands on a way makes the way an
+opening with its wall run (`EdgeRules.arch_named()`, the bake's R2), never an arch on open floor.
+
+**Beside a town, and a wall under another room's way** (FIX.532, decided by Fable 2026-11-15). Exits decide passage beside a
+town as anywhere else: the interface (`bake/side_city.py interface_keys()`, the sides along a town's footprint where nothing
+is laid) is only a WAY's side inside a place (a frame's storey; the world's land is held back, `LAND_HELD`, until the
+`d_soft_closed` ceiling of `tests/doors_census_ratchet.json` moves by the user's word). A side with no exit there gets what closes it (its stated closure, a building's wall, the
+land's course); the town's model stands inside its own cells and closes none of its neighbours' sides. A kit wall of a side
+with no exit stands whole from corner to corner (`bake/side_kits.py lay()`): it is opened only for the way of a room drawn on
+its own rectangle on its floor (`side_small.same_place()`, two rooms the layout draws as one place; the header's `twin_ways`).
+Any other way across its line (a one-face way of the room beside it that leads elsewhere, a way a storey below, a room the
+layout drew on another's way) is the layout's fault, listed in the header's `over_ways`, never a hole in the wall; T3 does
+not count the wall's pieces in those ways. `tools/place_walls_census.py` counts every side with no exit of every place (a
+town, another space, a building's room on the land) by what closes it, and `tests/test_place_walls.py` holds the wrong
+buckets (`tests/place_walls_ratchet.json`, each only falls).
+
+**Walls in two layers: a building's wall and the town's one ring** (FIX.535, decided by Fable 2026-11-15; the user: "Each building must
+have walls. City walls are additional, around the whole city. Higher, different. Not in every room - piers, sea, may be ruined walls
+stuff like that needs to be extracted from the room description. When looking at miniature from the outside, this are the walls that
+define it's exits outside too"; and of the village palisade: "Base it on it, if it fits, or replace with new solution everywhere. This
+should be a system"). Layer 1 is a room's own wall: a side with no exit of a building's room, or a street's side inside the town, is its
+kit's wall from corner to corner (`bake/side_kits.py`; FIX.530, FIX.532). Layer 2 is the ring, owned by `bake/city_ring.py` alone:
+`towns()` names the towns (a frame or an area of the land with 4 or more CITY rooms under the sky, or a palisaded settlement) and each
+ring's one kind (a hand's word, the edge table's palisade ring, the area's stated `town_edge`, then a wall or a palisade named in the
+rooms' words; a town whose words name none has no ring); `plan()` finds the outline, the sides past which the ground is outside the
+town's rooms (flooded from the border, so a yard the town encloses is inside), and the exceptions, each from the room's words or the
+edge table's stated facts (a pier's, quay's or ship's room, the sea or the water named on that side, a side open by `open_by`, water on
+the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, a ruin where the words
+say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
+where the town's way leaves (the stone gatehouse, a palisaded settlement's own gate), any other way's corridor left clear. The pieces
+are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
+ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
+(`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
+`LowWallRun`'s `town_wall` and its tower). A hedge, fence or low-wall town keeps the course `side_compose.town_courses()` lays; the ring
+counts it. side_pieces.bin's header carries `ring` ({key: [kind, why no ring, gate, laid]}); `tools/place_walls_census.py` holds it
+(`ring_missing`, `ring_inner`, `ring_on_exception`, `gate_missing`, a miniature's `exit_bare`: 0 each, `tests/place_walls_ratchet.json`)
+and `tests/test_city_ring.py` holds the rules and that no other file lays a town's wall. Since FIX.536 (the user, 2026-11-15: "It is in general always a ring, except for exceptions: piers, harbours, ferries, places where
+descriptions literally state, that there is some opening and exit out") every town, village and camp has a ring: the words choose only
+its kind, with a default by what the place is (a city and a dwarven place stone, a hobbit village and a farm a fence, an elven place
+its low wall, any other village or camp a palisade); a hedge, fence or low-wall ring is the side pass's course of that kind on the
+ring's line, behind buildings too; the exceptions are only a pier's, quay's, harbour's, ferry's or ship's room, a side open by a stated
+reason and a side whose own sentence states a way out (the header's `ring_towns`, the census's `town_no_ring`).
+Not yet the ring's: the symbols a town or a
+palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
+
+## Bands of open country
+
+A closed side under the sky is not masonry. `RoomBands.build_band()` lays a band of the land's growth or rock along a
+wandering line across the edge (`band_line()`), never along the cell's straight edge: places along it
+(`band_places()`), how far it runs (`band_range()`), where it thins (`band_open()`), each piece varied in size, turn,
+lean and shade. It is drawn from the edge, not the room, so both rooms build the same band. A hedgerow
+(`RoomHedges.hedge_run()`) varies the same way in shrubs; a side too steep for either gets a low mark
+(`RoomMarks.lay_steep_mark()`).
+
+Which of these a natural side lays is decided once (`SidePlan.decide()` from `RoomBorders.side_facts()`): nothing, the
+land's border, a band, a town's fence run, a hedgerow or an inline bank or row of shrubs, with the stretch it lays.
+`RoomBorders.lay_plan()` draws it; a fence run, a hedgerow and an inline run go into one `BarrierBatch` (a MultiMesh a
+mesh and material, the piece's shade its instance colour), laid into the window's `EdgeLayer` where the edge is shared.
+
+`side_kinds` from `readings_sides.json` (`MapPresentation.side_style()`) draw a finer band each (`SideKindBands`):
+`cliff` (a face of tall crags where the land steps), `crag` (low crags on level ground), `scree`, `ruin_wall`, `thorns`,
+`brush`, `wood_edge`, `fence` (with `RoomHedges.build_gate()` for a gate), `bank` (a soft mound in the ground's colour).
+`sea_edge` with a cliff is a `SeaCliffs` face: the side stays open, a ragged lip and a face of rock fall to the sea.
+
+**Native bodies.** A band's mesh body is built by `RoomBands.band_body()` or, line for line, by the C++ `NativeBands`
+(`native/band_body/`), chosen by `BandBodies`: `INDEMMA_NATIVE_BANDS=0|1` or `--native-bands`, else on with fast rooms.
+Where the library does not load (no `.so`, another OS, the web) GDScript builds it and one start line says why. The twins
+are kept equal by `tests/native_bands_smoke.gd`; [architecture.md](architecture.md#native-extensions-and-their-twins)
+has the rule.
+
+## Faces and cliffs between floors
+
+Where two rooms side by side stand at different heights, the higher room builds a face down to the lower
+(`MapRoomView.build_face()`, `lay_face()`), its foot following the ground beside it and its ends meeting the corners
+(`build_corner_lips()`, `build_corner_masses()`). From a bank's height up, a face no way crosses is a cliff of faceted
+rock (`build_cliff()`, `face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
+units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
+along the row. A floor with a cliff side is drawn with `terrain_cliff.gdshader` (`MapTerrain.lay_floor()`): the upper
+floor turns to the cliff's rock over its last 1.5 units and is cut along the cliff's line; the lower lays scree under its
+foot. Every other floor uses `terrain.gdshader`, which has none of this. [ground-and-ways.md](ground-and-ways.md) has
+the edges between floors and land.
+
+## Doors
+
+A door is cut in its side and given a doorway and a leaf (`RoomDoors.build_doorway()`, `hang_arch_leaf()`). Where the
+wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere a frame of boxes stands in the gap. Every
+leaf is sized to its clear opening (`LEAF_CLEARANCE`), hinged on the inside of a jamb, and hung shut. `DoorState` opens
+the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
+room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
+
+**By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family (`RoomDoors.leaf_family()`): a
+piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,
+statue, pillar, hearth ...) on a slab that turns; cloth (tapestry, curtain) or a web; growth; rock. A door nobody can
+block, break or pick, and a secret from one side only, is a piece of the wall too (`seamless_door()`,
+`one_sided_face()`). A wall kit hangs its own leaf by name (`WallKitRule.leaf_of()`), the lower-numbered room's name
+where both rooms name it.
+
+**Out of doors.** A door between two rooms both under the open sky, neither inside (`outdoor_edge()`), is what
+`MapPresentation.door_look()` reads, the first answer winning:
+
+1. a hand's `door_looks` on either room of the edge (`stated_look()`; `stone` means the built default);
+2. a town's room (CITY or INDOORS) on either side: the door's name alone, in the town's wall;
+3. the name: GROUND_DOOR_WORDS (burrow, hole, den ...) give `ground`; a growth or rock family gives that; built words
+   (gate, fence, palisade ...) give `fence`, or dressed stone where a wall or a castle is named (`built_look()`);
+4. the sentences of either room that speak of the way (its direction or a way-word): built words, then a fallen tree
+   (`log`), then growth, then rock;
+5. a wall kit either room wears: built in the kit;
+6. the land: two rooms of hills or mountains are rock, anything else grows.
+
+Both rooms read it the same way, so their copies agree. The looks: `growth` a gap in the band with `GrowthDoorway`'s
+tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
+a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth (`build_burrow()`);
+`fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
+
+**Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
+out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its
+leaf and "◇ name". With Discovery mode off every door is drawn as found. The label is always the map's own name
+(`door_label()`); no reading or room word ever reaches a label or a command.
+
+## Buildings and their lids
+
+**Grouping.** `MapBuildings.key_of(id)` groups roofed rooms (`encloses()`: the roofed sky, `MapLighting`) by their
+exits within one frame, never by touching: two interiors side by side with no way between them are two buildings with a
+party wall. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
+rock (`under_rock()`: its ways lead only to rooms under rock), a group with a room of its own under rock (`sunk()`), a
+town's streets (`streets()`, whose off-street groups are buildings of their own), a room up a tree (its canopy roofs it)
+and `lidless()` rooms. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
+rooms are asked.
+
+**The lid** (`MapRoof.build()`): one ridge per building the long way, a gable where the ridge reaches the footprint's
+edge, so two buildings side by side read as neighbours. From the town kit where installed (`build_kit_roof()`), else a
+plain ridge with gable ends (`build_plain_roof()`); an elven roof for an elven culture (`build_elven_roof()`); a smial's
+turf and its model for a hobbit hole (`build_turf()`, `build_turf_model()`). Its covering is thatch, shingles or slate
+(`COVERINGS`), weighted by area (`COVERING_WEIGHTS`) and size; a small thatched or shingled house has a chimney 45% of
+the time. Its base starts at `BASE` (4.15) and, once the rooms are built, lifts clear of the tallest wall, arch or door
+frame under or beside it (`fit()`), up to `MAX_BASE` (6.5); its eaves overhang (`EAVE`) with a fascia over the slot. A
+cell with a room directly over it gets no lid of its own.
+
+**Taking it off.** `MapWindow.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
+keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character
+(`blocks()`): inside the cone from the eye to the figure's middle, `SightCone.covers_box()`, the one test the leaves use
+too (`SightCone.cone_at()`, `RADIUS` 6 units at the figure at room scale, narrowing to the eye). A lid behind
+the figure or beside the cone stays (FIX.672; the near-the-character `looms()` rule, `CLOSE_REACH` 26, is gone). A wall
+fades by its own plane test (`Chamber.fades()`): its plane separates the camera from the character.
+
+## Ceilings
+
+From the character's eyes a roofed room has a ceiling; the map's camera never sees one. `RoomCeiling.build()` chooses
+the kind from the sky, the stone family and the room's words (`TIMBER_WORDS`, `STONE_WORDS`):
+
+| Kind | Over |
+|---|---|
+| `rock` | a cave: uneven, faceted, humped, with hanging rock; higher in a cavern |
+| `hewn` | a hall cut into rock by someone who meant it (Moria): a ribbed barrel vault of dressed blocks |
+| `cut` | rock cut by hand (`masonry: hewn`): a low even arch with the pick's marks |
+| `vault` | a building of stone: the vault, lower |
+| `timber` | any other house: boards on beams |
+
+Every ceiling meets its sides at one height, so open neighbours join into one roof; a vault runs the way its room is
+open; an opening onto open sky or no room is faced; a way up is a lined shaft with a cap. Large words raise it
+(`LARGE_RISE`); a hand's `ceiling_rise` and the readings' ceilings layer adjust it. Meshes are shared by kind, height,
+variant and sides.
+
+## Contracts
+
+1. Both rooms of a side read the same answer: `boundary()`, `door_look()` and the bands are functions of the edge, not
+   the room (`MapPresentation`, `RoomBands`; `tests/outdoor_doors_smoke.gd`).
+2. A wall is shown once, by the room with the lower key (`MapWindow.update_owners()`).
+3. Natural edges wander: no band, cliff or face runs along a cell's straight edge (the bake's courses on
+   their wandering centreline, `bake/side_pieces.py`; `tests/test_side_pieces.py`).
+4. A secret door not found leaves no trace with Discovery mode on, and no label ever names a hidden door from anything
+   but the map's name (`MapPresentation.boundary()`, `door_label()`; `tests/outdoor_doors_smoke.gd`, `doors_smoke`).
+5. Every leaf fills the opening built for it, in every kind of wall (`RoomDoors`; `tests/doors_smoke.gd`).
+6. Buildings are grouped by exits within one frame, never by touching (`MapBuildings.key_of()`;
+   `tests/buildings_smoke.gd`).
+7. The lid of the building the character stands in is off (`MapRoof.take_off()`).
+8. The C++ band body equals GDScript's, and the game runs without it (`BandBodies`; `tests/native_bands_smoke.gd`,
+   `tests/native_fallback_smoke.gd`).
+9. Code-built vertex-colour materials set `vertex_color_is_srgb`; kit pieces go through `Palette.shade()`.
+
+## How to verify
+
+| Test | Tier | What |
+|---|---|---|
+| `tests/doors_smoke.gd`, `tests/outdoor_doors_smoke.gd`, `tests/door_state_smoke.gd` | fast | leaves, labels, outdoor looks, swing |
+| `tests/wall_kits_smoke.gd`, `tests/elven_roof_smoke.gd`, `tests/plain_roof_smoke.gd` | fast | wall kits, roofs |
+| `tests/cliff_face_smoke.gd`, `tests/native_fallback_smoke.gd` | fast | the cliff look; the GDScript fallback |
+| `tests/native_bands_smoke.gd`, `tests/side_kinds_smoke.gd` | map | band bodies, side kinds |
+| `tests/buildings_smoke.gd`, `tests/ceilings_smoke.gd`, `tests/smial_roofs_smoke.gd` | map | buildings, lids, ceilings |
+| `tests/town_sides_smoke.gd` | map | towns' sides |
+
+## History
+
+- `git show docs-archive-d6:docs/outdoor-doors.md`
+- `git show docs-archive-d6:docs/guide/authoring.md` (the buildings section)

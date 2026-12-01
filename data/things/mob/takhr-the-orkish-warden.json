@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A thickset goblin warden, full body, neutral A-pose, swart grey skin, squinting greedy face, crude black iron plates strapped over dark brown leather, heavy iron key-ring at belt, short wooden cudgel, low-poly, plain background.",
+   "build": "stocky",
+   "carries": [
+    "iron key-ring",
+    "cudgel"
+   ],
+   "clips": [
+    "attack_bash",
+    "talk"
+   ],
+   "colours": [
+    "crude black iron",
+    "dark leather brown",
+    "swart grey",
+    "rust brown"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.65,
+   "input": {
+    "key": "takhr the orkish warden",
+    "names": [
+     "Takhr the orkish warden"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "notable takhr",
+     "model": "standout7/orc/Ironbound_Marauder.fbx",
+     "notable": {
+      "archetype": "orc",
+      "height": 1.65,
+      "models": [
+       "res://assets/creatures/standout7/orc/Ironbound_Marauder.fbx"
+      ],
+      "role": "innkeeper",
+      "title": "Takhr"
+     }
+    },
+    "race": "orc",
+    "room": [
+     "Takhr the orkish warden is standing here, looking greedily at your stuff."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "A thickset goblin warden in crude black iron plates over leather, with a heavy key-ring at his belt. Swart skin, a greedy squinting face and a broad grinning mouth. He watches what others carry with open avarice.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4a9e263be66d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0020",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "looking greedily at your stuff",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a hand-chosen notable using the Ironbound Marauder model, and an armoured warden of the town suits him. Nothing in the text contradicts the choice."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:takhr-the-orkish-warden",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "takhr the orkish warden"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "boar",
+   "basis": "stated",
+   "brief": "A wild boar piglet, side view, small rounded body, coarse brown bristly coat with pale tan lengthwise stripes, long snout, small ears, dark hooves, no tusks, playful stance, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "trot",
+    "sniff",
+    "attack_bite"
+   ],
+   "colours": [
+    "earth brown",
+    "pale tan stripes",
+    "dark umber"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.35,
+   "input": {
+    "key": "boar cub",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It seems to be a young, playful pig at this age, but in a year or so this will be an aggressive beast.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "neuter"
+    },
+    "names": [
+     "A boar cub",
+     "a boar cub"
+    ],
+    "now": {
+     "archetype": "boar",
+     "how": "name",
+     "model": "quaternius/farm/Pig.glb"
+    },
+    "race": "boar",
+    "room": [
+     "A boar cub is playing here, and exploring the wide world."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Road to Grey Havens",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "Use the pig body scaled down to a small wild piglet. Recolour it with a coarse brown coat and pale lengthwise stripes along the back and flanks, give it a longer snout and darker legs, and leave off the tusks. It is playful and bouncy, nosing about.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "b9205e6f6020",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0045",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It seems to be a young, playful pig at this age",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pig model fits the body. A wild boar young needs the striped brown coat and a smaller size rather than a pink farm pig."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:boar-cub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "boar cub"
+ }
+}

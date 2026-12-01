@@ -1,0 +1,72 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-house-9225450",
+ "space": "space:inside-a-house",
+ "bundle_hash": "04948bb94fb7",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A one-room Beorning house of solid dark wood standing between a flowered front path to the west and a backyard to the east, both through doors. Under a square of brighter floorboards in front of the bed a hidden hatch opens on a flight of stairs down to a dusty, dark hiding room, meant for a quick escape, whose only way out is back up through the hatch.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:9539412",
+   "name": "Inside a House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The house is built of a dark wood"
+  },
+  {
+   "key": "mume:1067569",
+   "name": "Hiding Room",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "get through the hatch above"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:1067569",
+   "exit": "up",
+   "to": "mume:9539412",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "walking up the flight of stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "get through the hatch above",
+   "A small square on the floor",
+   "walking up the flight of stairs"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9539412",
+   "exit": "west",
+   "to": "Lead-in to a House",
+   "what": "the front door at the end of a stone-lined flower path"
+  },
+  {
+   "room": "mume:9539412",
+   "exit": "east",
+   "to": "Backyard",
+   "what": "a wooden back door under ivy"
+  }
+ ],
+ "doubts": [
+  "The Hiding Room is a cellar under the house (under_rock with built is the stand-in): the drawing should keep it directly under the house room, not on the side where MMapper's sheet puts it one cell south.",
+  "Whether the Hiding Room's walls are laid timber or dug earth is not said (only a wooden bed, dust, moisture and decay); built is assumed from the house above and should be checked.",
+  "The depth of the stairs under the hatch is not given; one storey is assumed.",
+  "The hatch is a HIDDEN door ('floorboards') in the house room, matching the brighter square of wood before the bed; the drawing should not show an opening in the floor."
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "sheep",
+   "basis": "stated",
+   "brief": "Wide-bodied sheep with short legs, thick shaggy dirty off-white fleece with mud stains and matted burrs, dark grey face and legs, side view, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "graze",
+    "attack_butt"
+   ],
+   "colours": [
+    "dirty off-white",
+    "mud brown",
+    "dark grey face"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.9,
+   "input": {
+    "key": "sheep",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The fairly large sheep is covered with a coat of soft white wool, coloured only by the dirt that stains it. Burrs are\nmatted into its fleece, and it looks in need of a trim. Sheep are known to be docile unless threatened, in which case\nthey react with a speed and fierceness that belies their somewhat small stature. Short legs support its relatively wide\nbody.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "A sheep",
+     "a sheep"
+    ],
+    "now": {
+     "archetype": "sheep",
+     "how": "name",
+     "model": "quaternius/farm/Sheep.fbx"
+    },
+    "race": "sheep",
+    "room": [
+     "A woolly sheep is grazing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "The present farm sheep: a fairly large, wide-bodied ewe on short legs. Its soft white fleece is stained with dirt, matted with burrs and overgrown.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "bfae5f4a5e55",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0010",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "covered with a coat of soft white wool, coloured only by the dirt that stains it",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Quaternius sheep already fits. A dirtier fleece texture would match the description, but it is optional."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sheep",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sheep"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A tall slender male figure with long fair hair and a calm ageless face, long plain off-white wool robe, faded slate blue belt, heavy dark leather shoes, dignified stance, full body, neutral A-pose, plain grey background, low-poly, muted earthy colours",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "off-white wool",
+    "faded slate blue",
+    "dark leather"
+   ],
+   "culture": "falathrim",
+   "doubts": [
+    "It is not certain he is dressed like the other elven priest."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "elven priest (forlond cleric gm)",
+    "names": [
+     "An elven priest (Forlond Cleric GM)"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "The same as the elven priest of the Havens: a tall, ageless elf with long fair hair in a long white robe with a blue belt and heavy shoes. He stands calm and dignified, as a teacher of clerics.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "35904e8375b4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0057",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "There is no text beyond the name; as the cleric guildmaster of Forlond he should share the robed elven priest model rather than the Fire_Elf stand-in."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-priest-forlond-cleric-gm",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven priest (forlond cleric gm)"
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A tall slender woman with pointed ears, long loose dark hair, gentle smile, fine plain pale grey linen dress to the knee over dusky blue trousers, soft pale slippers, muted rose leather belt, full body, neutral A-pose, plain background, low-poly",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "talk",
+    "wave"
+   ],
+   "colours": [
+    "pale grey linen",
+    "dusky blue",
+    "muted rose",
+    "silver-grey"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "The current Fire_Elf model may be male; a female elf body may be needed."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "elven woman",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "This elven woman is tall and beautiful. She is dressed in lovely clothes and she appears quite happy. She smiles as you\nglance in her direction.",
+     "gear": [
+      "a fine plain dress (worn on body)",
+      "a blue pair of pants (worn on legs)",
+      "a pair of soft, sequinned slippers (worn on feet)",
+      "a pink leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "7",
+     "sex": "female"
+    },
+    "names": [
+     "An elven woman",
+     "an elven woman"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Fire_Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elven woman is here merrily walking along."
+    ],
+    "side": "free",
+    "zones": [
+     "the Grey Havens",
+     "the Road to Grey Havens",
+     "the Tower Hills"
+    ]
+   },
+   "look": "A tall, beautiful elf-woman with a happy smile and long dark hair falling loose. She wears a fine plain dress over blue trousers, soft slippers, and a dusky rose leather belt. Use a female elf body in sober town colours rather than the Fire_Elf palette. She walks lightly and merrily.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/grey-havens.md",
+       "git_blob": "8347f7c1872dbf91cb15e526ae1f3f4925de528b",
+       "sha": "81422bdcb31a"
+      },
+      "painting": {
+       "file": "areas/grey-havens.jpg",
+       "words_sha": "b569c7a1ffba"
+      },
+      "zone": "the Grey Havens"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ac7c376ddd09",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0039",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This elven woman is tall and beautiful. She is dressed in lovely clothes",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls her tall and beautiful in lovely clothes. The gear gives dress, blue pants, slippers and pink belt, toned down here to the client's muted palette."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elven-woman",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elven-woman-model",
+   "sha256": "fbcbae14b0658af2ef38c330a61831b24373a8c05801e633522c6649e22e6643",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elven woman"
+ }
+}

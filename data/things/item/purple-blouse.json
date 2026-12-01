@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain loose long-sleeved linen blouse laid flat, muted dull purple woven cloth, simple round neckline, a few thin plain embroidered bands along the sleeves in a slightly lighter faded lilac, slightly creased fabric, plain background, front view.",
+   "category": "clothing",
+   "colours": [
+    "muted purple",
+    "dull plum",
+    "faded lilac"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "purple blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "purple"
+    ],
+    "names": [
+     "a purple blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain, loose linen blouse with long sleeves and a simple round neck, dyed a muted purple. A few simple embroidered bands run along the sleeves. It is ordinary and somewhat aged.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "23ceaf626f94",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0045",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a few simple decorations along the sleeves",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text calls it ordinary linen with a few simple decorations along the sleeves, and the name gives the colour as purple. Its consider data says flawless but well-seasoned, so it is used."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple blouse"
+ }
+}

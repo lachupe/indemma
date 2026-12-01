@@ -1,0 +1,63 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A long old stone road bridge of three great round arches over a river, built long ago by the Dunedain of Rhudaur: big rectangular grey stone blocks worn smooth, two massive piers with pointed cutwaters on one side, a flat roadway on top about 5 m wide with low broken parapet stubs, each arch about 9 m across, the whole bridge about 32 m long and 9 m high. Some blocks missing and crumbled at the parapet and on one cutwater. The arches are open underneath (the river runs through them). Both ends cut flat and vertical where the bridge meets the banks. No river, no water, no ground: only the bridge. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "building",
+   "culture": "dunedain (Rhudaur)",
+   "look": "indemma-knowledge proposals/openings-2026-11-05 (PLAN.md §3, render/RENDER.md)",
+   "placement": "The user's fun pick (a): the aqueduct-type bridge. The Last Bridge over the Mitheithel (5549; under it 5774, 5552), today drawn with archway props in the water; this model is the bridge with its three great arches",
+   "tool": "ChatGPT picture (the user, bulk openings-1); Meshy image-to-3D meshy-7.1",
+   "when": "2026-11-05"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:last-bridge-three-arches",
+ "jobs": [
+  {
+   "at": "2026-11-05",
+   "credits": 30,
+   "job": "openings-last-bridge-three-arches",
+   "model": "meshy-7.1",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1ac4f-399f-7388-ba8d-1f7f4ae79a6d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the openings render session, on Blender stills (keep/meshy/openings-last-bridge-three-arches/still_*.png) and the finish's triangle count",
+   "bytes": 3243524,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-openings/Last_Bridge_Three_Arches.glb",
+    "pack": "meshy-openings-generated-2026-11-05"
+   },
+   "job": "openings-last-bridge-three-arches",
+   "md5": "972b9ff3c5bc6ae1fd6cfc8a58f103a6",
+   "verdict": "accepted",
+   "when": "2026-11-05",
+   "why": "as the picture; passage clear; about 3,000 triangles as generated, finished smooth at 1024"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "openings-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/building/last-bridge-three-arches",
+   "sha256": "aaec7ecf2a1114bba2c2a3e4b15b9ebd87fdd79b3ecc379334fd8664882bb7fe",
+   "when": "2026-11-05"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

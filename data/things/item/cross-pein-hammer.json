@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a small light smith's hammer, long slender smooth wooden handle shaped for the grip, narrow steel head set crosswise with a small face at one end and a larger face at the other, plain, plain background, side view",
+   "category": "tool",
+   "colours": [
+    "worn steel grey",
+    "pale brown wood"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "Its magic aura is not modelled."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "material": [
+      "metal"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "This hammer's handle is elongated and moulded to fit easily into elven hands. The narrow head runs perpendicular to the handle and sports both a small and large end for working out dents of all sizes.",
+    "flags": [
+     "Magic",
+     "Nosell"
+    ],
+    "identify": "metal object",
+    "key": "cross-pein hammer",
+    "keywords": [
+     "hammer",
+     "cross-pein"
+    ],
+    "names": [
+     "a cross-pein hammer"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "hammer",
+   "look": "A light smith's hammer with a long, slender wooden handle shaped to the grip. The narrow steel head runs across the handle, with a small striking end on one side and a larger one on the other. It is plain, fine elven work with no ornament.",
+   "material": [
+    "steel",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "429f111a3095",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The narrow head runs perpendicular to the handle and sports both a small and large end",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long handle moulded for elven hands and a narrow perpendicular head with a small and a large end. This is a light metalworking tool, not a war hammer, so the stock kit does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cross-pein-hammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cross-pein hammer"
+ }
+}

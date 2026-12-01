@@ -1,0 +1,75 @@
+{
+ "prompt": "pr-1",
+ "place": "below-the-tunnel-entrance-15343689",
+ "space": "space:below-the-tunnel-entrance",
+ "bundle_hash": "4c147f746329",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A dark rock tunnel under the edge of a forest, entered by a door down through a loose tree stump whose wooden pillar shows in the tunnel roof. The slippery, mossy tunnel runs east and gently descends past old storage chests and strange wall carvings, then drops steeply east down a wet, holdless slope to the bottom of a slimy pit where a skeleton lies among fungi.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10240843",
+   "name": "Below the Tunnel Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a strange, wooden pillar at the roof"
+  },
+  {
+   "key": "mume:10555728",
+   "name": "Descending Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Strange carvings decorate the northern cavern wall"
+  },
+  {
+   "key": "mume:6772709",
+   "name": "Bottom of a Slimy Pit",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A wet and mossy tunnel steeply rises"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6772709",
+   "exit": "west",
+   "to": "mume:10555728",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "steeply rises to the west, offering no"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "west",
+  "evidence": [
+   "A wet and mossy tunnel steeply rises",
+   "on a flat part of gently descending",
+   "water run down to the east"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10240843",
+   "exit": "up",
+   "to": "Edge of the Forest",
+   "what": "a door up through a loose, carved tree stump at the forest's edge"
+  }
+ ],
+ "doubts": [
+  "How far the steep slope from the Descending Tunnel drops to the Bottom of a Slimy Pit is not given; storey was chosen, and 'offering no hold for climbing' may mean a longer drop that the drawing should show as a steep chute.",
+  "The slope offers 'no hold for climbing' and the Descending Tunnel's exit east is flagged CLIMB, yet the pit has an exit back west; check whether the climb back up is meant to be hard rather than one way.",
+  "No room says whether the tunnel is natural or dug; natural was chosen from the solid rock floor, moss and lichen, but the carvings and the wooden pillar under the stump suggest hands, which a second look should weigh.",
+  "How deep the door from Below the Tunnel Entrance climbs to the Edge of the Forest is not given; the pillar at the roof suggests the tunnel lies just under the stump."
+ ]
+}

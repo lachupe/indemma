@@ -1,0 +1,202 @@
+{
+	"schema": 2,
+	"world": "mume",
+	"_comment": [
+		"A first pass of room-by-room curation from docs/room-content-survey.md's 48-region",
+		"reading survey. `props` overrides only ever name the eight kinds that survey shipped",
+		"(boulder, standing_stone, ford, ladder, cobweb, wall_painting, sarcophagus, vine) --",
+		"rules.json refuses an unknown kind, so a room whose real distinguishing feature is a",
+		"kind that doesn't exist yet (a flet, a windmill, a chessboard, a hanging chain, a",
+		"beehive, a cage, a stalactite, a bridge) carries a `note` instead, keyed for a future",
+		"pass once that kind is built. This is not a load-bearing file: merge its `rooms` into",
+		"data/world_overlay.json, or load it directly with --overlay=, to see it.",
+		"Not exhaustive -- see docs/room-content-survey.md and the per-region survey reports",
+		"for the many more named rooms each region's read turned up."
+	],
+	"rooms": {
+		"mume:6390640": {
+			"props": ["standing_stone"],
+			"note": "The Carrock (Anduin) -- Beorn's rock, carved steps and a cave at its base; standing_stone is a placeholder accent, the rock itself wants hand-built terrain.",
+			"curated": true
+		},
+		"mume:4573169": {
+			"props": ["standing_stone"],
+			"note": "Durin's Stone by Mirrormere (Misty Mountains) -- an iconic Tolkien landmark.",
+			"curated": true
+		},
+		"mume:11103010": {
+			"props": ["standing_stone"],
+			"note": "The Three-Farthings Stone (Shire) -- marks the meeting of the Shire's three farthings.",
+			"curated": true
+		},
+		"mume:5229349": {
+			"props": ["standing_stone"],
+			"note": "Circle of Stones (Eriador, Road to Tharbad) -- a prehistoric stone ring.",
+			"curated": true
+		},
+		"mume:15608289": {
+			"props": ["standing_stone"],
+			"note": "Standing Stones (Lorien Surroundings) -- a stone circle too symmetrical to be natural.",
+			"curated": true
+		},
+		"mume:7787639": {
+			"props": ["standing_stone"],
+			"note": "A Strange Monolith (Dunland) -- a carved limestone slab on a hillock.",
+			"curated": true
+		},
+		"mume:12401207": {
+			"props": ["standing_stone"],
+			"note": "Circle of Stones (Dunland) -- a megalithic ring around a blood-stained slab.",
+			"curated": true
+		},
+		"mume:8994772": {
+			"props": ["standing_stone"],
+			"note": "Vast Field stone circle (Eriador, Old East Road) -- standing stones ringed by trees.",
+			"curated": true
+		},
+		"mume:9178129": {
+			"props": ["standing_stone"],
+			"note": "A Circle of Stones (Eriador, Grey Havens road) -- ritual ring around a statue.",
+			"curated": true
+		},
+		"mume:4784801": {
+			"props": ["standing_stone"],
+			"note": "Blasted Trail (Eriador, Old East Road) -- a looming black monolith, evidently the source of some ancient evil.",
+			"curated": true
+		},
+		"mume:2846845": {
+			"props": ["wall_painting"],
+			"note": "Home of the Giants (Misty Mountains) -- subtle dwarven murals, defaced by the giants.",
+			"curated": true
+		},
+		"mume:10599586": {
+			"props": ["wall_painting", "cobweb"],
+			"note": "The Mathom-house (Shire) -- iconic Tolkien reference; stacked, cobweb-covered paintings.",
+			"curated": true
+		},
+		"mume:4170222": {
+			"props": ["wall_painting"],
+			"note": "Hall of Mirrors (Rivendell) -- 17 mirrored arcades hung with victory paintings; also wants chandeliers once that kind exists.",
+			"curated": true
+		},
+		"mume:13708690": {
+			"props": ["wall_painting"],
+			"note": "Arvedui's Memoir Chamber (Fornost) -- twin murals flanking a silver-plaqued royal portrait.",
+			"curated": true
+		},
+		"mume:2886449": {
+			"props": ["wall_painting"],
+			"note": "Treasure Room (Eriador, Road to Tharbad) -- hanging paintings beside a statue with sword and lion-shield.",
+			"curated": true
+		},
+		"mume:6326687": {
+			"props": ["wall_painting"],
+			"note": "Hall of Heroes, Castle of Minhiriath (Eriador) -- slashed portraits of the original inhabitants.",
+			"curated": true
+		},
+		"mume:323452": {
+			"props": ["wall_painting"],
+			"note": "First room of the wyrm-sealing mural corridor (Mirkwood/Dol Guldur) -- a sequential frieze telling the story of a dragon's defeat.",
+			"curated": true
+		},
+		"mume:1387584": {
+			"props": ["wall_painting"],
+			"note": "Well of the Ancients (Goblin-town) -- elvish murals unseen for ages, buried under goblin filth; also a marble well and a wall lever.",
+			"curated": true
+		},
+		"mume:2778917": {
+			"props": ["wall_painting"],
+			"note": "At a Caravanserai (Eriador, Old East Road) -- oaken panels with lifelike patron portraits; also wants a crystal chandelier and a standing clock once those kinds exist.",
+			"curated": true
+		},
+		"mume:7911330": {
+			"props": ["sarcophagus"],
+			"note": "Tomb of Khurakzegil (Moria) -- broken-open stone sarcophagus.",
+			"curated": true
+		},
+		"mume:16513628": {
+			"props": ["sarcophagus", "wall_painting"],
+			"note": "Tomb of Duraz II (Moria) -- stone sarcophagus with paintings depicting the dwarf-lord's life.",
+			"curated": true
+		},
+		"mume:8928178": {
+			"props": ["vine"],
+			"note": "Black Tower on an Isolated Badland (Eriador, Road to Fornost) -- a tilted, vine-and-thorn-wrapped tower visible for miles.",
+			"curated": true
+		},
+		"mume:9751100": {
+			"props": ["cobweb"],
+			"note": "Foul Nest (Mirkwood) -- spider boss lair: egg sacs, a brood-mother corpse, dozens of newborn-spider corpses.",
+			"curated": true
+		},
+		"mume:15850118": {
+			"props": ["cobweb"],
+			"note": "Giant, Webbed Cavern (Mirkwood) -- floor-to-ceiling webs rising to a silken throne.",
+			"curated": true
+		},
+		"mume:13576093": {
+			"note": "Wellinghall (Fangorn) -- Treebeard's home: stone table, clay bowl, arched stone bay, waterfall curtain. Hand-build; nothing here maps to a shipped kind yet.",
+			"curated": true
+		},
+		"mume:10084318": {
+			"note": "Derndingle (Fangorn) -- the Entmoot bowl: three silver birches, a small well, three hedge openings. Iconic; hand-build.",
+			"curated": true
+		},
+		"mume:10039002": {
+			"note": "Cerin Amroth (Lorien) -- the great mound, twin rings of white and gold trees, ladder to a white flet. The flet itself is future work (needs dedicated room geometry, not a prop).",
+			"curated": true
+		},
+		"mume:13325595": {
+			"note": "At the Mirror of Galadriel (Lorien) -- silver basin on a pedestal in a hidden hedged valley. Literal Mirror of Galadriel; worth a bespoke asset rather than a generic fountain.",
+			"curated": true
+		},
+		"mume:7771581": {
+			"note": "Chamber of Mazarbul (Moria) -- the Book of Mazarbul room: stone table, wooden chest, scattered bones and broken orc scimitars.",
+			"curated": true
+		},
+		"mume:15642136": {
+			"note": "The Last Bridge (Eriador) -- iconic three-arch stone bridge, a named MUME landmark. Needs the future bridge/\"span\" kind; do not place a generic prop here.",
+			"curated": true
+		},
+		"mume:1489760": {
+			"note": "Brandywine Bridge (Shire) -- solid arched stone bridge built by the kings of Arnor. Needs the future bridge kind.",
+			"curated": true
+		},
+		"mume:15422782": {
+			"note": "The Great Gates (Moria) -- Moria's eastern gate: four pillars, domed ceiling, nicked bronze doors. Hand-build the gate geometry.",
+			"curated": true
+		},
+		"mume:15949170": {
+			"note": "Game Room (Bree) -- \"a fine marble chessboard with ivory and ebony pieces\", verbatim across at least three unrelated regions. Worth a single MUME-wide chessboard kind once built.",
+			"curated": true
+		},
+		"mume:8682859": {
+			"note": "Hall of Fire (Rivendell) -- same chessboard sentence as mume:15949170.",
+			"curated": true
+		},
+		"mume:16565912": {
+			"note": "Vubur's Inn (Blue Mountains) -- full underground inn: pillars, chessboard, hearth, counter, stabled animals.",
+			"curated": true
+		},
+		"mume:9506489": {
+			"note": "Green Dragon Inn (Shire) -- \"a huge clock is standing here\": the standing-clock furniture easter egg, recurring verbatim in Grey Havens, Misty Mountains, small-Bree and Moria too. Worth a single clock kind once built.",
+			"curated": true
+		},
+		"mume:11283702": {
+			"note": "Outside the Old Windmill (Shire) -- rotating sail arms, squeaking wheel; a one-off hand-built landmark, not a generic mill kind.",
+			"curated": true
+		},
+		"mume:9940890": {
+			"note": "The Great Hall, Goblin-town -- Great Goblin's throne of jagged iron and stone, a warning sign, a bulletin board.",
+			"curated": true
+		},
+		"mume:11397908": {
+			"note": "Dragon's Hoard complex (Mirkwood) -- sprawling cave of rotted treasure, marble/ironbound/stone chests.",
+			"curated": true
+		},
+		"2448": {
+			"note": "Bag End (Shire) -- instantly recognisable smial interior; worth hand detailing regardless of generic hobbit-hole furniture.",
+			"curated": true
+		}
+	}
+}

@@ -1,0 +1,56 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, no letters, no labels, seen from slightly above at a three-quarter angle, the whole object visible with empty space all round it. An elven chest, 1.0 m long, 0.55 m deep and 0.55 m high, of pale silver-grey wood with a gently domed lid, its front carved in low relief with a long trailing vine and leaves, pale silver metal fittings shaped as leaves at the corners and a small leaf-shaped clasp, standing on four short rounded feet, lid shut. Elven work of Rivendell in the Third Age, made by Elves for Elves: pale silver-grey wood and pale grey stone, long flowing lines and gentle leaf curves carved in low relief, graceful but solid and sturdy, no gold, no gems, no glow, no runes. Old and lovingly kept, clean, whole. The bottom cut flat. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "prop",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the kind `chest`, appearance `elven`",
+   "tool": "ChatGPT picture (the user, by hand, batch models-3 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, 4000 triangles asked",
+   "when": "2026-11-19",
+   "why": "models 3 batch (docs/image-batches/2026-11-19-models-3.md block 4; docs/model-requests.md)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:elven-chest",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 15,
+   "job": "models3-004-elven-chest",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f4f6-598d-706b-894a-8cb0698f8987",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills, 2026-11-19 (storage/models3-1119)",
+   "bytes": 2645528,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-models-3-1119/Elven_Chest.glb",
+    "pack": "meshy-models-3-2026-11-19"
+   },
+   "job": "models3-004-elven-chest",
+   "md5": "7e94f1ade4919ccbcc0f869f6b96a9d3",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good; elven chest 1.0 x 0.6 x 0.625 m; drawn by the elven appearance of the chest kind"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

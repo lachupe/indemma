@@ -1,0 +1,81 @@
+{
+	"name": "grey-havens-bakery",
+	"who": "the user, 2026-10-04",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:1638",
+			"frame": "space:the-grey-havens",
+			"at": [
+				46.0,
+				-85.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"was": [
+				46.0,
+				-85.0,
+				0.0
+			],
+			"evidence": "The Bakery's cell holds the whole block (the user: \"should all be taking exactly 1 room cell, the one currently occupied by the bakery. Leave streets unoccupied\"): the Bakery (1638) in the south half of its cell (46,-85), entered from Main Road (1629) south of it; the Dusty Hall and the Guard Post in the quarters north of it"
+		}
+	],
+	"spaces": {
+		"space:dusty-hall": {
+			"name": "Dusty Hall",
+			"rooms": [
+				"map:101440",
+				"map:101441"
+			],
+			"display": "miniature",
+			"evidence": "The Bakery's cell holds the whole block (the user): the Dusty Hall (101440) behind the rusty door east of Small Cobblestone Street (1637) and its Tower Workshop (101441) over it, a miniature in the north-west quarter of the Bakery's cell (45.5..46, -85..-84.5), its door on the street's east side; it stood at the east edge of the street's own cell, which is a plain street again",
+			"front": "map:1637 east",
+			"portals": {
+				"map:1637 east": {
+					"at": [
+						45.75,
+						-84.75
+					],
+					"size": [
+						0.5,
+						0.5
+					]
+				}
+			}
+		},
+		"space:guard-post": {
+			"name": "Guard Post",
+			"rooms": [
+				"map:119420"
+			],
+			"display": "miniature",
+			"evidence": "The Bakery's cell holds the whole block (the user): the Guard Post (119420), the small barracks west of Rampart Road (1608), a miniature in the north-east quarter of the Bakery's cell (46..46.5, -85..-84.5), its door on the road's west side; it stood at the west edge of the road's own cell, which is a plain street again",
+			"front": "map:1608 west",
+			"portals": {
+				"map:1608 west": {
+					"at": [
+						46.25,
+						-84.75
+					],
+					"size": [
+						0.5,
+						0.5
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		1637.0,
+		1608.0,
+		1629.0,
+		1615.0,
+		1609.0,
+		1614.0,
+		17219.0,
+		1607.0
+	]
+}

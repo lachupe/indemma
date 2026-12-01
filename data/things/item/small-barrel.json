@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small wooden barrel standing upright, side view, plain background. Built from straight brown wooden staves, bound around the middle by two dull grey iron bands, with a solid round wooden lid fitted tightly on top. Lightly scuffed.",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dark brown",
+    "dull iron grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal of the bands is not named; iron is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "eight pounds"
+    },
+    "description": "This miniature barrel is made of many straight pieces of wood which are wrapped around the middle with two metal bands. A solid wooden lid is tightly secured over the top.",
+    "flags": [
+     "1156 water"
+    ],
+    "identify": "drink container",
+    "key": "small barrel",
+    "keywords": [
+     "barrel",
+     "small"
+    ],
+    "names": [
+     "a small barrel"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "A miniature barrel of straight wooden staves bound around the middle with two metal bands. A solid wooden lid is fitted tightly over the top. The wood is darkened and scuffed from use.",
+   "material": [
+    "wood",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "14d4756859bb",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped around the middle with two metal bands",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.25,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives its build exactly: straight staves, two metal bands and a tight wooden lid. It is a drink container too bulky to show on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-barrel",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small barrel"
+ }
+}

@@ -1,0 +1,214 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-entryway-7902471",
+ "space": "space:dark-entryway",
+ "bundle_hash": "0efd34695f81",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A ruined castle on the Road to Fornost turned into a barrow: from its gate one walks north through a dark entryway into crypts and grave halls where spirits howl, with a bare stone room up a door from the first crypt and a rubble climb inside a decrepit tower to its battlement. A hidden stone hatch in the mouldering ruins leads down to a stone-built tunnel under the castle, with a cold cellar, a corridor east to a collapsed dead end, and behind a hidden wall a flooded basement that opens east onto the river.",
+ "kind": "ruined castle",
+ "rooms": [
+  {
+   "key": "mume:387988",
+   "name": "Dark Entryway",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The dim barrow continues north"
+  },
+  {
+   "key": "mume:15527417",
+   "name": "Crumbling, Ancient Crypt",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "interior is sheltered from the utter ruin"
+  },
+  {
+   "key": "mume:3706232",
+   "name": "Darkened Barrow",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this castle hosted the living"
+  },
+  {
+   "key": "mume:378342",
+   "name": "Bare Stone Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "provide a defensible view of the outside"
+  },
+  {
+   "key": "mume:13498394",
+   "name": "In an Ancient Crypt",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Hallways, like tunnels into"
+  },
+  {
+   "key": "mume:6643608",
+   "name": "Mouldering Ruins",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "under the weight of the decaying roof"
+  },
+  {
+   "key": "mume:13021902",
+   "name": "An Earthen Grave",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The cold, dry air bears no"
+  },
+  {
+   "key": "mume:15739604",
+   "name": "Base of a Decrepit Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The old and decrepit tower seems"
+  },
+  {
+   "key": "mume:9566749",
+   "name": "Circular Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This enclosed section of the walls"
+  },
+  {
+   "key": "mume:2635586",
+   "name": "Beneath the Ruins",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "leading up towards a heavy hatch in the ceiling"
+  },
+  {
+   "key": "mume:4959263",
+   "name": "Crumbling Battlement",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:14598429",
+   "name": "Cold Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "cool and dry, insulated from the"
+  },
+  {
+   "key": "mume:10427186",
+   "name": "Empty Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Dry, stale air hangs in this quiet"
+  },
+  {
+   "key": "mume:16474715",
+   "name": "Rocky Dead-end",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The roof of the tunnel has given way"
+  },
+  {
+   "key": "mume:321824",
+   "name": "Flooded Basement",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Water covers the floor of this concealed basement"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15527417",
+   "exit": "up",
+   "to": "mume:378342",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:2635586",
+   "exit": "up",
+   "to": "mume:6643608",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leading up towards a heavy hatch in the ceiling"
+  },
+  {
+   "from": "mume:15739604",
+   "exit": "up",
+   "to": "mume:4959263",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "as the ruins pile upwards"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leading up towards a heavy hatch in the ceiling",
+   "as the ruins pile upwards",
+   "fortification on top of the tower",
+   "provide a defensible view of the outside"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:387988",
+   "exit": "south",
+   "to": "Gates of a Ruined Castle",
+   "what": "the collapsed gate archway of the ruined castle"
+  },
+  {
+   "room": "mume:321824",
+   "exit": "east",
+   "to": "Fast Flowing River",
+   "what": "a door through the cracked eastern wall onto the river"
+  }
+ ],
+ "doubts": [
+  "Crumbling Battlement is flagged NO_SUNDEATH and INDOORS, yet its text is an open platform with low battlements on top of the tower overlooking the countryside; it is held roofed here by the flag, and a second look should check in game whether the sun reaches it.",
+  "Nothing says on which side the Bare Stone Room lies or how the door up from Crumbling, Ancient Crypt climbs (a stair or a trapdoor); MMapper draws it east of the crypt, and it is written straight over here.",
+  "The tower's height is left open: the battlement is 'on top of the tower' up a rubble pile, so it may stand more than one storey above the Base of a Decrepit Tower and above the Bare Stone Room.",
+  "Rocky Dead-end has crumbled stone walls and a collapsed roof but its single reading called it a natural cave; it is written built like the stone corridor it ends, which should be checked.",
+  "Beneath the Ruins, Cold Cellar, Empty Corridor, Rocky Dead-end and Flooded Basement are cellars under the castle, but MMapper draws them east of the castle at the same level; the drawing should keep them under the castle (the hatch is under Mouldering Ruins).",
+  "The ground-floor rooms are called a barrow and a dolmen with earthworks heaped against the walls, so they could be drawn as earth-covered chambers rather than plain roofed halls; they are written indoors and built."
+ ]
+}

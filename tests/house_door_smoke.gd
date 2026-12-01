@@ -1,0 +1,73 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# FEAT.271: a house model's own door leaves move by the door state, on the one door path (RoomDoors.set_door_open(), what DoorState calls):
+#   - every installed house model has its leaf node(s), kept as pieces of the drawn model and found by the way they stand at;
+#   - opened it swings outward (toward the model's -Z, where its door faces), about its hinge; shut again it is back;
+#   - a way hidden from the room outside does not move in Discovery mode until it is found, then it does; with the mode off it moves;
+#   - another way of the room is not moved.
+#
+#   ./run.sh --headless --script tests/house_door_smoke.gd
+
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+## The installed house models and how many leaves each door has.
+const MODELS: Dictionary = {"Old_Mill": 1, "Small_Cabin": 1, "Cosy_Hut": 1, "Boat_House": 1, "Barn": 2, "Farmhouse": 1, "Hut_Round": 1, "Dunland_Round": 1,
+	"Tudor_Cottage": 1, "Village_Timber": 1, "Timbered_House": 1, "House_Ruined": 1, "Dark_Chapel": 1, "Small_Shed": 1}
+
+var failed: bool = false
+
+func _initialize() -> void: call_deferred("run")
+
+func run() -> void:
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	LayoutOrder.add_room(map, "2", Vector3i(50, 50, 0), "INDOORS", {"south": "1"})
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"north": "2", "east": "2"})
+	for pair: Array in [["1", "north"], ["2", "south"]]:
+		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
+		entry["flags"] = ["EXIT", "DOOR"]
+		entry["door_flags"] = ["HIDDEN"]
+	map.layout.ground = GroundHeight.new()
+	map.discovery = DiscoveryPolicy.new()
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	for name: String in MODELS:
+		check_model(map, view, name, int(MODELS[name]))
+	view.queue_free()
+	await process_frame
+	end_test(1 if failed else 0)
+
+func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int) -> void:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	var path: String = "res://assets/props/meshy-houses/%s.glb" % name
+	check(icon.place_model(path, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
+	check(HouseDoor.adopt(map, icon, "1", "north") == count, "%s has its %d leaf piece(s)" % [name, count])
+	map.discovery.enabled = true
+	map.discovery.secrets.clear()
+	check(HouseDoor.leaves_of(view, "north").is_empty(), "%s: hidden and not found, the door state moves nothing" % name)
+	check(RoomDoors.door_leaves(view, "north").filter(func(n: Node) -> bool: return n.get_parent() == icon).is_empty(), "%s: nor does the one door path find it" % name)
+	map.discovery.learn("1", "north")
+	var leaves: Array[Node] = HouseDoor.leaves_of(view, "north")
+	check(leaves.size() == count, "%s: found, its %d leaf piece(s) are the door's" % [name, count])
+	var shut: Array[Transform3D] = []
+	for leaf: Node in leaves:
+		shut.append((leaf as MeshInstance3D).transform)
+	RoomDoors.set_door_open(view, "north", true, false, false)
+	for i: int in range(leaves.size()):
+		var leaf := leaves[i] as MeshInstance3D
+		check(Door.of(leaf).open, "%s: opened" % name)
+		var was: Vector3 = shut[i] * leaf.mesh.get_aabb().get_center()
+		var now: Vector3 = leaf.transform * leaf.mesh.get_aabb().get_center()
+		check(now.z < was.z - 0.2, "%s: it swings outward, toward -Z: %.2f to %.2f" % [name, was.z, now.z])
+		check(leaf.transform.origin.is_equal_approx(shut[i].origin), "%s: about its hinge" % name)
+	RoomDoors.set_door_open(view, "north", false, false, false)
+	for i: int in range(leaves.size()):
+		check((leaves[i] as MeshInstance3D).transform.is_equal_approx(shut[i]), "%s: shut again, it is where it was" % name)
+	check(HouseDoor.leaves_of(view, "east").is_empty(), "%s: another way of the room has none of its leaves" % name)
+	map.discovery.secrets.clear()
+	map.discovery.enabled = false
+	check(HouseDoor.leaves_of(view, "north").size() == count, "%s: with Discovery mode off the door state moves it" % name)
+	root.remove_child(icon)
+	icon.free()

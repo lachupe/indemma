@@ -1,0 +1,57 @@
+{
+	"name": "mapedit46-lhun-mouth",
+	"who": "the user, 2026-10-16/18 (MAPEDIT.46, MAPEDIT.59)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				58,
+				-62,
+				66,
+				-53
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:104356",
+			"frame": "",
+			"evidence": "MAPEDIT.46/59 room side (the coordinator's decision for the user, 2026-10-18: \"Open 104356's west side and 104359's north side onto the carved water as inland open water, the river's kind. Do NOT use the sea hand list, which would show lighter sea patches\"): River Lhun 104356's west side onto the carved cell (61,-56), \"To your west, a portion of the current flows over an impassible, shallow mud flat\"",
+			"fields": {
+				"boundaries": {
+					"west": "none"
+				},
+				"side_kinds": {
+					"west": {
+						"kind": "open_water",
+						"evidence": "MAPEDIT.46/59 room side (the coordinator's decision for the user, 2026-10-18: \"Open 104356's west side and 104359's north side onto the carved water as inland open water, the river's kind. Do NOT use the sea hand list, which would show lighter sea patches\"): River Lhun 104356's west side onto the carved cell (61,-56), \"To your west, a portion of the current flows over an impassible, shallow mud flat\" (tools/place_by_hand.py, mapedit46-lhun-mouth)"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:104359",
+			"frame": "",
+			"evidence": "MAPEDIT.46/59 room side (the coordinator's decision for the user, 2026-10-18, as 104356): River Lhun 104359's north side onto the carved cell (61,-56), the side channel west of An Island in the River 104357",
+			"fields": {
+				"boundaries": {
+					"north": "none"
+				},
+				"side_kinds": {
+					"north": {
+						"kind": "open_water",
+						"evidence": "MAPEDIT.46/59 room side (the coordinator's decision for the user, 2026-10-18, as 104356): River Lhun 104359's north side onto the carved cell (61,-56), the side channel west of An Island in the River 104357 (tools/place_by_hand.py, mapedit46-lhun-mouth)"
+					}
+				}
+			}
+		}
+	],
+	"spaces": {},
+	"watch": [
+		104357,
+		104355,
+		104360,
+		878,
+		877
+	]
+}

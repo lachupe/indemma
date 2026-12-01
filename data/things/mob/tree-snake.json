@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A long thick snake about two metres long, side view, full body, plain background. Muscular body, narrow head, skin mottled moss green and bark brown with olive patches, dull yellow-green belly, loosely coiled. Low-poly game model, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "coil_idle",
+    "attack_bite",
+    "slither",
+    "climb"
+   ],
+   "colours": [
+    "moss green",
+    "bark brown",
+    "olive mottling",
+    "dull yellow-green belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.15,
+   "input": {
+    "key": "tree-snake",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This powerful snake has a mottled green and brown skin. In amongst the branches of the tree it almost seems to vanish.",
+     "kind": "snake",
+     "level": "6",
+     "sex": "neuter"
+    },
+    "names": [
+     "A tree-snake",
+     "a tree-snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A tree-snake lies wrapped around one of the tree branches."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A long, powerful snake with a thick muscled body and a narrow head. Its skin is mottled green and brown so that it vanishes among branches. It lies coiled around a bough.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7c819a95ff88",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This powerful snake has a mottled green and brown skin.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description gives a powerful snake with mottled green and brown skin. It is only a silhouette today, so a new beast model is needed, with clips for lying wrapped on a branch."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tree-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tree-snake"
+ }
+}

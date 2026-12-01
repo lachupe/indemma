@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin sheet of animal-skin parchment lying flat, top view, plain background. Uneven yellowed edges, the surface covered in rows of strange angular brown ink symbols. Pale cream and tan colours, slightly curled corners. Low-poly.",
+   "category": "other",
+   "colours": [
+    "pale parchment",
+    "brown ink",
+    "yellowed cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Written on a goat skin are strange indecipherable glyphs. Seeing the care which was taken to keep that parchment safe, it must be important.",
+    "flags": [
+     "Herblore - Antidote"
+    ],
+    "key": "thin parchment",
+    "keywords": [
+     "parchment",
+     "formula",
+     "note",
+     "thin"
+    ],
+    "names": [
+     "a thin parchment"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A thin sheet of goat-skin parchment, loosely rolled or folded. One face is covered in rows of strange dark ink glyphs. The edges are uneven and slightly yellowed.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2d1cbaece8a6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Written on a goat skin are strange indecipherable glyphs",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.18,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The description gives a goat skin written with indecipherable glyphs. It is a pack document."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:thin-parchment",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "thin parchment"
+ }
+}

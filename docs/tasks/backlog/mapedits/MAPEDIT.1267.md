@@ -1,0 +1,121 @@
+---
+id: "MAPEDIT.1267"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e03133b3958351c8ec5d4d4d5da15961"
+requested_at: "2026-11-28T00:35:17Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.1267 — this is not a chrone, this is a chair!
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "119278",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "119278"
+  },
+  "created_at": "2026-11-28T00:35:17Z",
+  "description": "this is not a chrone, this is a chair!",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 81264,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 67,
+      "looking_down_degrees": 14.3,
+      "position": [
+        5507.2,
+        -1.18,
+        1572.16
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "e03133b3958351c8ec5d4d4d5da15961",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          371,
+          -133
+        ],
+        "frame": "space:the-troll-caves",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:the-troll-caves",
+        "position": [
+          371,
+          -133,
+          -1
+        ]
+      },
+      "key": "mume:303962",
+      "map_id": "119278",
+      "mmapper_cell": [
+        374,
+        -133,
+        0
+      ],
+      "name": "Chieftain's Throneroom"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-28T00:35:24.178Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-west of the room's centre and looks north-east (heading 67°, about east-north-east), tilted down about 14°. The viewed and current room is Chieftain's Throneroom (map id 119278). The player stands near the centre-left of the view, marked by a cyan ring on the ground.
+
+**What is drawn:**
+- **Ground:** Rough, cracked, dark brown-grey rock floor across the whole view, lit dimly.
+- **Walls:** A tall cave wall of brown rock fills the far side, with a dark ceiling or overhang above it. The sky-like top band is near-black.
+- **Pillars:** Two dark, thick columns stand in the foreground, one at left and one at right, each on a lumpy rock base. A thinner column stands in the distance at the top centre.
+- **Platform:** A flat, raised, orange-brown square slab lies on the floor just right of the player, with a rim of about a step's height.
+- **Far-right prop:** Against the far wall, right of the slab, is a stacked object: two wooden blocks on a thin upright post. It reads as a crude chair or stool with a back post, not a throne-like seat.
+- **Figure:** The player stands on the floor, a small figure with reddish hair in a dark coat.
+- **Labels:** Yellow letters are drawn in the 3D view: "A" at left, "S" near the bottom, "D" at right, and a faint mark by the player's feet. These look like direction key hints.
+
+**What looks wrong against the request:** The request says the object is a chair, not a throne ("chrone"). The stacked wooden prop on the far wall, right of the slab, is the piece in question. Its drawn shape is a block-and-post form, which matches the chair description. If the map names it a throne, the name should be changed to chair.
+
+**Also seen:** The slab's rim and the pillar bases are blocky; the far column has a pale patch. None of these are clear gaps or floating pieces.
+
+**Likely target:** The stacked prop in Chieftain's Throneroom (119278). I am fairly sure (about 70%) that it is the object the request refers to. The room's name itself and the chair-like shape both point to it, but the picture cannot show the map label, so this is a guess.
+
+_Read at intake on 2026-11-28 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

@@ -1,0 +1,54 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no shadow on the background, no text, with empty space all round it. Seen from a high three-quarter angle: a whole old human skeleton lying on its back full length on the ground, 1.8 m long, the bones still in order, the skull turned a little to one side, the arms at its sides, the legs straight, the ribcage open; old yellowed and grey bone, chunky and simplified, a few scraps of rotten dark cloth and a cracked leather belt still lying on it, a little dust round it. Lying flat, the underside flat as on the ground. No figures standing, no weapons, no landscape, no plants. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone: muted bone, grey and brown, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, not cartoonish, not glossy, not a cartoon skull. Solid chunky forms, thick bones, no thin spindly parts. Only this one object in the picture. Even soft light. Crisp edges, no blur.",
+   "category": "prop",
+   "look": "muted Tolkien, sober and weathered, never gory",
+   "placement": "TODO Y.13: bodies the room's words say lie there for good; not a slain mob's corpse (the item view draws that)",
+   "when": "2026-11-13",
+   "why": "about 90 phrases of a whole skeleton lying in order (skeleton of humanoid, humanoid skeleton, intact skeleton of man, skeleton in dust, ancient skeleton)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:skeleton-lying-humanoid",
+ "jobs": [
+  {
+   "at": "2026-11-13",
+   "credits": 15,
+   "job": "corpses-002-skeleton-lying-humanoid",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1d209-8f00-7526-95a6-6dbb419867dc",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the corpse-models worker, off-screen Godot stills (storage-notes/corpse-models-2026-11-13/sheet.png)",
+   "bytes": 3025560,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-corpses/Skeleton_Lying_Humanoid.glb",
+    "pack": "props"
+   },
+   "job": "corpses-002-skeleton-lying-humanoid",
+   "md5": "9e81b5e6d292ccffa760886b38e8290c",
+   "verdict": "accepted",
+   "when": "2026-11-13",
+   "why": "installed scaled uniformly by one factor (never per axis, cut or decimated), 1.8 m long (X), 0.68 m wide (Z), 0.24 m high after scaling; origin at the centre of the footprint on the ground, nothing below 0; no rule uses it yet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

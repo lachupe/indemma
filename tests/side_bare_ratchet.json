@@ -1,0 +1,6 @@
+{
+ "what": "Edges data/world/side_pieces.bin lists with no piece that neither the raised land (header `land`), a city nor a city's interface holds: nothing of the bake stands there (MAPEDIT.523, Dead End 120445). May only fall, to 0; lower bare_max when a bake improves it, never raise it. First number: main 557b53e1a (2026-11-07).",
+ "bare_max": 214,
+ "no_row_what": "tests/test_side_rows.py: the faces of the edges the bake decides (kind closed, void, opening, drawn) with no header row, by their own key or their edge's: nothing draws them and nothing says why. 0 (sides block, 2026-11-11), and it stays 0.",
+ "no_row_max": 0
+}

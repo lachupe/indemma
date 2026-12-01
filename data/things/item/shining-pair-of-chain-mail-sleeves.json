@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail arm sleeves from shoulder to wrist, made of very fine small bright pale grey rings draping like cloth, with thin dark brown leather edging at the shoulder, laid flat side by side, top view, plain background.",
+   "category": "armour",
+   "colours": [
+    "bright pale grey",
+    "silver grey",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not name the maker."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The metal of the sleeves is very light, but very strong. The links are very fine, and the sleeves seem as comfortable as normal cloth.",
+    "key": "shining pair of chain mail sleeves",
+    "keywords": [
+     "sleeves",
+     "chain",
+     "shining"
+    ],
+    "names": [
+     "a shining pair of chain mail sleeves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of mail sleeves running from shoulder to wrist, made of very fine, small, closely linked rings that drape like cloth. The metal is bright and pale, and each sleeve has a thin leather edge at the shoulder for lacing.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d1a3d4f2a044",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The links are very fine, and the sleeves seem as comfortable as normal cloth",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.14,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The text describes very fine links, a light but strong metal, and sleeves that feel like cloth. They belong to the same shining set as the leggings."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shining-pair-of-chain-mail-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shining pair of chain mail sleeves"
+ }
+}

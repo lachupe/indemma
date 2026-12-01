@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A hard-faced man in a long charcoal-brown cloak over dark leather jerkin and trousers, soft padded leather boots, an iron ring on one hand, holding a plain iron sword, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "blade"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_stab"
+   ],
+   "colours": [
+    "charcoal brown",
+    "dark leather",
+    "dull iron",
+    "muddy grey"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "No description is known; the race and dress of his band in Tharbad are assumed."
+   ],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "chief of tharbad",
+    "names": [
+     "Chief of Tharbad"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "notable chief-of-tharbad",
+     "model": "standout7/bandits/Poacher.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak",
+        "tint": "#2e2a26"
+       }
+      ],
+      "archetype": "brigand",
+      "height": 1.8,
+      "models": [
+       "res://assets/creatures/standout7/bandits/Poacher.fbx"
+      ],
+      "role": "notable",
+      "title": "Chief of Tharbad"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Iron ring , Soft padded boots (notrack boots)",
+     "location": "From n gates of Tharbad - 7s w 3s w 2n e s.",
+     "strategy": "First, find a caster with 'break door' or warrior with good bash to destroy door to chief (otherwise, if the zone repops while you are in, the door will close and lock - and you all mobdie). A warlock sits in the same room with chief and keeps himself and chief sanced, sleep warlock first (or just kill him - shoot to death, preferably with venomed arrows). He is probably the most dangerous mob here - his fireballs ROCK. After the warlock dies, wait till sanc on chief wears off, and start to cast/flee him (or stab/flee). If you are worrying about your alignment - don't worry anymore: chief is evil as hell. And last: if you don't want to become wanted in Tharbad, kill all of chief 's guards an"
+    }
+   },
+   "look": "A hard, evil chief of the cutthroats in ruined Tharbad, in a dark cloak over a brigand's leathers. He wears an iron ring and soft padded boots. The hand-made Poacher body with a dark cloak should stay.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0788e820598a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Chief of Tharbad",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The look was chosen by hand as a notable and nothing in the wiki contradicts it. The wiki lists no signature attacks, only an iron ring and padded boots, so the pack model stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:chief-of-tharbad",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "chief of tharbad"
+ }
+}

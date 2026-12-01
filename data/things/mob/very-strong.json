@@ -1,0 +1,121 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "very strong"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "implied",
+   "brief": "A squat broad-shouldered orc warrior, full body, A-pose, plain background. Swart grey-green skin, crooked back, heavy long arms, flat nose, small sharp tusks, lank black hair. Crude black iron plates strapped over dark brown leather jerkin, rusted iron collar, rough wrappings on the legs. Holds a notched curved iron blade. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "notched scimitar"
+   ],
+   "clips": [
+    "attack_slash",
+    "run"
+   ],
+   "colours": [
+    "black iron",
+    "swart grey-green skin",
+    "dark brown leather",
+    "rust brown"
+   ],
+   "culture": "orcish",
+   "doubts": [
+    "This key looks like a parsing fragment of 'very strong orkish patrol-leader' and may be the same mob."
+   ],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "aggro": "the orc caves' garrison",
+    "key": "very strong",
+    "names": [
+     "A very strong"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "orc",
+    "room": [
+     "A very strong, orkish patrol-leader is looking for enemies here."
+    ],
+    "side": "shadow",
+    "zones": [
+     "the Ancient Broken Road"
+    ]
+   },
+   "look": "The same creature as the very strong orkish patrol-leader, whose name this is cut short from. It should use the orc marauder body, not the blacksmith it gets today. It is a squat, broad, crook-backed orc, heavier in the arms and shoulders than the rank and file, in crude black iron plates over dark leather, with a notched scimitar. It prowls hunched forward, looking about for enemies.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/barrow-downs.md",
+       "git_blob": "fe4d7fb20a25127772329ae2eccd7663bc5936fe",
+       "sha": "a7de1eb25d23"
+      },
+      "painting": {
+       "file": "areas/barrow-downs.jpg",
+       "words_sha": "2e92db02f250"
+      },
+      "zone": "the Barrow-downs"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "da055c3c9481",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0034",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A very strong, orkish patrol-leader is looking for enemies here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The room line shows this is the orkish patrol-leader under a truncated key, so the blacksmith name match is wrong. The existing orc pack body fits, made a little bulkier."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:very-strong",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a very strong, orkish patrol-leader is looking for enemies here"
+ }
+}

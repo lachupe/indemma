@@ -1,0 +1,238 @@
+class_name QuietRead
+extends Node
+
+# The one way the client sends a command of its own that only reads (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"; the spec's section
+# 36): KnownSkills' `prac` and CharLevelRequest's `info MMXP ...`. Where the last MMapper.Session.State says
+# `quiet` >= 1 the line goes as MMapper.Input.Quiet {id, text}: MMapper sends it when MUME is idle, answers MUME's
+# pager, keeps the reply out of the terminal, and ends it with one MMapper.Input.Reply. Its readers still publish
+# their packages of the reply (MMapper.Char.Skills, MMapper.Char.Level), before the reply, and those are what the
+# client reads: the reply's `lines` are not read and not kept.
+#
+# This changes how a read goes, never when: nothing here sends by itself. A read MMapper refused, or that failed or
+# was stopped, is told to whoever asked (and said in the Info tab, TranscriptFilter) and is not sent again; no timer
+# asks, nothing is polled. MMapper lets only
+# commands that read through (refused as `not allowed` otherwise), and a look at a person is never asked for here.
+#
+# One request is out at a time (MMapper refuses a second as `busy`): a few more wait their turn and go when the
+# reply comes, and a request for a line that is already out or waiting is dropped. Only while a character is in the
+# game and `may_send` allows it (this client drives, no trade runs), as the senders it replaces checked.
+#
+# FIX.714: a read the client asks for by itself (a `source`, not the player's own) also waits for the session's gate
+# (SessionGate.auto_wait(): no fight in the room, the character and the room known, quiet since the player's last
+# command), here and again when its turn comes. The reads owed once (HELD_SOURCES: the login's stat and prac, the
+# level check, the character sheet's info) wait in `held` until the gate opens; any other is dropped (Way.NONE).
+
+## A request is over, however it ended: the reply as MMapper sent it {id, text, status, reason, lines, paged,
+## complete}, or one made here for a request that never left or was never answered (`local` true).
+signal ended(reply: Dictionary)
+
+## How a request went: not at all, or as a quiet command (now, or waiting its turn).
+enum Way { NONE, QUIET, HELD }
+
+## How many requests may wait behind the one that is out.
+const QUEUE_LIMIT: int = 4
+## How long a reply is waited for before the request is given up here. MMapper answers every request, after at most
+## eight seconds of waiting for MUME to be idle and four for each page; this is for an answer that never comes.
+const ANSWER_SECONDS: float = 60.0
+const ID_PREFIX: String = "indemma-"
+## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
+const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
+	AutoCommands.SOURCE_CHARACTER_SHEET]
+## MMapper's refusal of a quiet command while MUME is not idle.
+const NOT_IDLE: String = "not idle"
+## How many reads may wait for the gate.
+const HELD_LIMIT: int = 4
+
+## (package: String, payload: Dictionary): MumeLink.send_package.
+var send_package: Callable
+## () -> bool: whether this client may send now (it drives, and no trade operation runs).
+var may_send: Callable
+## (said: String, source: String): a read of the client's own went (AutoCommands.note()): one muted line in the Log,
+## "· prac (auto: skills)". Called only for a request that names its `source`; the player's own ("Refresh skills")
+## names none and writes nothing.
+var note: Callable
+## Seconds, from a clock that only goes forward; the tests give their own.
+var clock: Callable
+## The session's gate (FIX.714): what an automatic read waits for; null lets every read go as before (a bare test).
+var gate: SessionGate
+## MMapper.Session.State's `quiet`: the version of the quiet command, 0 where MMapper has none.
+var quiet: int = 0
+## True while the session state says a character is in the game.
+var playing: bool = false
+## The request that is out: {id, text, on_reply, at}; empty for none.
+var out: Dictionary = {}
+## Those waiting their turn: {text, on_reply, source, said, auto} each.
+var queue: Array[Dictionary] = []
+## Automatic reads waiting for the gate to open, the same shape.
+var held: Array[Dictionary] = []
+## How many requests went as a quiet command.
+var sent_quiet: int = 0
+var _serial: int = 0
+
+func _init() -> void:
+	name = "QuietRead"
+
+func listen(link: MumeLink) -> void:
+	var router: PackageRouter = PackageRouter.of(link)
+	router.on(Protocol.MMAPPER_INPUT_REPLY, receive)
+	router.on_session_state(on_session_state)
+	router.on_link_state(func(state: String) -> void:
+		if state == "disconnected":
+			stop())
+
+## Sends `text`, one read-only command, quietly; `on_reply` (optional) is called once with the reply when a quiet
+## request is over. Way.NONE where nothing went: no character in the game, `may_send` says no, the same line is out
+## or waiting already, or too many wait. `source` names the automation that asks (an
+## AutoCommands.SOURCE_* word; "" for the player's own request), and `said` the words its Log line gives the command
+## (the command itself where empty): a read writes that line once, when it goes. `by_player`: the player pressed a button
+## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
+## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
+func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false) -> Way:
+	if not playing or not allowed():
+		return Way.NONE
+	if quiet < 1 or waiting_for(text) or not send_package.is_valid():
+		return Way.NONE
+	var request: Dictionary = {"text": text, "on_reply": on_reply, "source": source,
+		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
+	if bool(request["auto"]) and not gate_open():
+		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
+			held.append(request)
+			return Way.HELD
+		return Way.NONE
+	if not bool(request["auto"]) and gate != null:
+		gate.player_sent(text)
+	if out.is_empty():
+		dispatch(request)
+	elif queue.size() < QUEUE_LIMIT:
+		queue.append(request)
+	else:
+		return Way.NONE
+	return Way.QUIET
+
+## Whether an automatic read may go now (SessionGate.auto_wait()).
+func gate_open() -> bool:
+	return gate == null or gate.auto_wait().is_empty()
+
+func allowed() -> bool:
+	return not may_send.is_valid() or bool(may_send.call())
+
+## Whether `text` is out or waiting its turn.
+func waiting_for(text: String) -> bool:
+	if str(out.get("text", "")) == text and not out.is_empty():
+		return true
+	for one: Dictionary in queue + held:
+		if str(one["text"]) == text:
+			return true
+	return false
+
+## The read goes now, and a named source's one line in the Log with it.
+func dispatch(request: Dictionary) -> void:
+	_serial += 1
+	var text: String = request["text"]
+	out = {"id": ID_PREFIX + str(_serial), "text": text, "on_reply": request["on_reply"], "at": now(), "request": request}
+	sent_quiet += 1
+	send_package.call(Protocol.MMAPPER_INPUT_QUIET, {"id": out["id"], "text": text})
+	var source: String = request.get("source", "")
+	if not source.is_empty() and note.is_valid():
+		note.call(str(request["said"]), source)
+
+func receive(package: String, payload: Variant) -> void:
+	if package != Protocol.MMAPPER_INPUT_REPLY or not payload is Dictionary:
+		return
+	var reply: Dictionary = payload
+	# A late reply, or another client's (MMapper sends a reply to every client): not the answer to what is out.
+	if not out.is_empty() and str(reply.get("id", "")) == str(out["id"]):
+		finish(reply)
+
+## The request that is out is over: whoever asked is told, and the next one waiting goes.
+func finish(reply: Dictionary) -> void:
+	var on_reply: Callable = out.get("on_reply", Callable())
+	var request: Dictionary = out.get("request", {})
+	out = {}
+	# MMapper refuses a quiet command at once while MUME is not idle (FIX.714): an owed read waits for the gate again.
+	if str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
+			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
+		held.append(request)
+		if gate != null:
+			gate.stir()
+		send_next()
+		return
+	if on_reply.is_valid():
+		on_reply.call(reply)
+	ended.emit(reply)
+	send_next()
+
+func send_next() -> void:
+	while out.is_empty() and not queue.is_empty():
+		var next: Dictionary = queue.pop_front()
+		if bool(next.get("auto", false)) and not gate_open():
+			# Its turn came while the gate is shut (a fight began): owed reads wait for it, the rest are dropped.
+			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
+				held.append(next)
+			else:
+				end_unsent(next, "refused", "held back", true)
+		elif playing and quiet >= 1 and allowed() and send_package.is_valid():
+			dispatch(next)
+		else:
+			# Its turn came when this client may not send: it never left, and is not kept for later.
+			end_unsent(next, "refused", "not sent", true)
+
+## Ends a request here, with a reply of the client's own making.
+func end_unsent(request: Dictionary, status: String, reason: String, tell: bool) -> void:
+	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
+		"lines": [], "paged": false, "complete": false, "local": true}
+	var on_reply: Callable = request.get("on_reply", Callable())
+	if on_reply.is_valid():
+		on_reply.call(reply)
+	if tell:
+		ended.emit(reply)
+
+## MMapper.Session.State: whether MMapper has the quiet command, and whether a character is in the game. Out of the
+## game nothing waits any longer; MMapper ends the request that was running itself (`stopped`).
+func on_session_state(payload: Dictionary) -> void:
+	quiet = SessionState.of(payload).capability("quiet")
+	var state: SessionState = SessionState.of(payload)
+	if state.playing:
+		playing = true
+	elif state.gone() or not state.game.is_empty():
+		playing = false
+		drop("left the game")
+
+## The link to MMapper went: no reply can come any more.
+func stop() -> void:
+	playing = false
+	quiet = 0
+	drop("disconnected")
+
+## Whoever waits is told the wait is over; nothing is written about it, and nothing is sent.
+func drop(reason: String) -> void:
+	var waiting: Array[Dictionary] = queue.duplicate()
+	waiting.append_array(held)
+	queue.clear()
+	held.clear()
+	if not out.is_empty():
+		waiting.push_front(out)
+		out = {}
+	for request: Dictionary in waiting:
+		end_unsent(request, "stopped", reason, false)
+
+func now() -> float:
+	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
+
+## A reply that never came: the request is given up, so that the next can go. Nothing is sent again.
+func _process(_delta: float) -> void:
+	tick()
+
+## One frame's look: the gate's clock sampled, a held read sent once the gate opens, a lost reply given up.
+func tick() -> void:
+	# The gate's clock counts from when a fight, an unanswered command or a delayed action ended: looked at every frame.
+	if gate != null and gate.in_game:
+		gate.sample()
+	if out.is_empty() and queue.is_empty() and not held.is_empty() and playing and quiet >= 1 and allowed() \
+			and send_package.is_valid() and gate_open():
+		dispatch(held.pop_front())
+	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
+		var lost: Dictionary = out
+		out = {}
+		end_unsent(lost, "failed", "no answer", true)
+		send_next()

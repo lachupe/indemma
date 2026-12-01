@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A key carved from a single piece of black bone, simple toothed bit, the bow carved as a small animal skull with two dull opaque red stones for eyes, smooth uneven bone surface, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "black",
+    "dull red",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The kind of creature the skull shows is unknown; a generic small beast skull is used."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This is a most strange piece of work. The key seems to be made from a fragment of bone, but where in the world does a creature have black bones? The skull of an unknown creature ornaments the key, its eyes two opaque worthless red stones. On your hand it feels cold, and no matter how long you hold it, the key never seems to warm up.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "black bone key",
+    "keywords": [
+     "key",
+     "black",
+     "bone",
+     "bonekey"
+    ],
+    "names": [
+     "a black bone key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A key carved from a fragment of black bone, with a bit cut into simple teeth. The bow is carved as the small skull of an unknown beast, with two dull opaque red stones set as its eyes. The surface is smooth and slightly uneven, like old bone.",
+   "material": [
+    "bone",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3d7bee53642a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The skull of an unknown creature ornaments the key, its eyes two opaque worthless red stones",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text gives black bone, a skull ornament and red stone eyes. The cold touch is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-bone-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black bone key"
+ }
+}

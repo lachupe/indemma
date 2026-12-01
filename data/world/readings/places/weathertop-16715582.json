@@ -1,0 +1,159 @@
+{
+ "prompt": "pr-1",
+ "place": "weathertop-16715582",
+ "space": "space:weathertop-2",
+ "bundle_hash": "ac5898b67547",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "Not one cave but a scatter of underground rooms under Weathertop: a watery limestone cave whose natural stair climbs to the hill's eastern flank, the slippery bottom of Theddin's Deep from which a one-way slide pitches down east into that cave, the dwarf-worked approach to Athoin's Vault and the two disorienting crystal chambers of the Vault itself, and, apart from them, a small secret picture chamber under a throne-hall. A walker comes in from the hillside or down from the ledges of the Deep and finds every room dark and under rock.",
+ "kind": "caves",
+ "rooms": [
+  {
+   "key": "mume:4822682",
+   "name": "Watery Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "on the far side of the cave"
+  },
+  {
+   "key": "mume:452675",
+   "name": "Before Athoin's Vault",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "the passage is hewn from the rock"
+  },
+  {
+   "key": "mume:7888568",
+   "name": "The Vault of Athoin",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "a marvellous cavern of great height"
+  },
+  {
+   "key": "mume:2714657",
+   "name": "The Vault of Athoin",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 2,
+   "basis": "implied",
+   "quote": "reverberates within the great chamber"
+  },
+  {
+   "key": "mume:2260676",
+   "name": "A Secret Chamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "through a panel above your head"
+  },
+  {
+   "key": "mume:12699848",
+   "name": "The Bottom of Theddin's Deep",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "This thin scar underground has become"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12699848",
+   "exit": "east",
+   "to": "mume:4822682",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the waters threatening to pitch one down"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "the waters threatening to pitch one down",
+   "disappear down a narrow tunnel east",
+   "a small natural stair to the outside",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4822682",
+   "exit": "up",
+   "to": "Eastern Flank of Weathertop",
+   "what": "a small natural stair up to the open hillside"
+  },
+  {
+   "room": "mume:452675",
+   "exit": "east",
+   "to": "The Hewn Passageway Bends",
+   "what": "the plain hewn passage running on east"
+  },
+  {
+   "room": "mume:2714657",
+   "exit": "east",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "a muddy way out of the Vault onto the ledge (a shifting, random exit)"
+  },
+  {
+   "room": "mume:2260676",
+   "exit": "north",
+   "to": "End of the Long Tunnel",
+   "what": "a hidden door behind a picture into the end of a chalk tunnel"
+  },
+  {
+   "room": "mume:2260676",
+   "exit": "up",
+   "to": "The Throne-Hall",
+   "what": "a panel overhead up into the throne-hall"
+  },
+  {
+   "room": "mume:12699848",
+   "exit": "up",
+   "to": "End of the Ledge",
+   "what": "a climb up the wall of the Deep to the end of the ledge"
+  },
+  {
+   "room": "mume:12699848",
+   "exit": "",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "a drop from the ledge into the depths, no way back"
+  },
+  {
+   "room": "mume:12699848",
+   "exit": "",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "a drop from the ledge into the depths, no way back"
+  },
+  {
+   "room": "mume:12699848",
+   "exit": "",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "a drop from the ledge into the depths, no way back"
+  },
+  {
+   "room": "mume:12699848",
+   "exit": "",
+   "to": "The Ledge of Theddin's Deep",
+   "what": "a drop from the ledge into the depths, no way back"
+  }
+ ],
+ "doubts": [
+  "A Secret Chamber (area the Old East Road) sits under the Throne-Hall and behind a picture at the End of the Long Tunnel and has no link to the Weathertop caves; it should be drawn with the throne-hall, kept under that hall like a cellar, not in this cave.",
+  "Whether the Secret Chamber's walls are laid or cut is not said; it is written built for its pictures and the panel, and its level 0 is only a placeholder since it has no height relation to the rest.",
+  "The one-way slide east from the Bottom of Theddin's Deep down to the Watery Cave has no stated height; it is written a storey, and a second look should check how far it drops.",
+  "The Vault rooms lie at the level of the Deep's ledges, which the ledge text says are some way above the bottom; levels 2 over 1 are only an order and the climb up from the bottom is unmeasured.",
+  "The Vault rooms are mapped SHALLOW and the Bottom of the Deep WATER, while the text gives a muddy floor and a slippery sediment floor in a cleft; draw them as wet cave floors under rock, not open water.",
+  "The found layer counts four of these rooms under the open sky and one roofed, but all six are NO_SUNDEATH and their text puts every one under rock."
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall kite shield standing upright, front view, plain background. Rounded top tapering to a point at the bottom, plain dark iron rim. Face painted deep blue-black with seven small eight-pointed stars in dull silver arranged in an arc across the upper half. Austere, flat, matte, no other decoration.",
+   "category": "shield",
+   "colours": [
+    "deep blue-black",
+    "dull silver",
+    "dark iron grey",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "dunadan",
+   "doubts": [
+    "The colour of the field and the arrangement of the stars are not given."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "good",
+     "weight_words": "one stone and two pounds"
+    },
+    "description": "Seven shining stars adorn the front of this kite shield. Thick leather straps line the inside allowing you to get a firm grip on the handle, affording you good mobility and protection. It will take an impressive blow for this shield to break asunder.",
+    "identify": "shield",
+    "key": "shield of arthedain",
+    "keywords": [
+     "shield",
+     "Arthedain"
+    ],
+    "names": [
+     "a shield of Arthedain"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 704
+   },
+   "kit": "shield",
+   "look": "A tall kite shield, rounded at the top and tapering to a point below, with an iron-bound rim. Seven painted stars in dull silver adorn its face. Thick leather straps and a handle line the inside, and the shield is sound and new.",
+   "material": [
+    "wood",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5e177e95ce8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Seven shining stars adorn the front of this kite shield",
+   "shown": "in hand",
+   "size_m": [
+    0.6,
+    1.0,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text names a kite shield with seven stars on its face, the device of the northern Dúnedain realm, so it needs a new model with that device."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shield-of-arthedain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shield of arthedain"
+ }
+}

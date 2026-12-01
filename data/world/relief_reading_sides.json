@@ -1,0 +1,3181 @@
+{
+ "schema": 1,
+ "generated_by": "tools/relief_reading_sides.py",
+ "least": "order",
+ "about": "GENERATED from the stored room readings (never edited by hand): what they state of a way's rise or fall, as sides for tools/relief_read.py --sides. The hand's file wins on a pair both name.",
+ "map": {
+  "sha1": "1c40107a0265e6b252b65fc07a0ed44d4bfb9363"
+ },
+ "compared": [
+  {
+   "room": "mume:10448932",
+   "way": "west",
+   "mark": "+",
+   "rule": "run",
+   "sentence": "Ground slopes down from west to east.",
+   "had": [],
+   "name": "Wild Strawberry Field"
+  },
+  {
+   "room": "mume:9805706",
+   "way": "east",
+   "mark": "+~",
+   "rule": "traveller",
+   "sentence": "You have descended a bit in elevation from when you were east of here, and you are now surrounded completely by mountains.",
+   "had": [
+    "+ context"
+   ],
+   "name": "Grey Mountains"
+  },
+  {
+   "room": "mume:5781690",
+   "way": "south",
+   "mark": "-",
+   "rule": "than",
+   "sentence": "The flat land here is maybe two hundred feet higher than the valley of the Glanduin a few miles to the south.",
+   "had": [
+    "- context"
+   ],
+   "name": "Heath-covered Highland"
+  },
+  {
+   "room": "mume:3946438",
+   "way": "east",
+   "mark": "-",
+   "rule": "run",
+   "sentence": "The ground begins to slope upward from the east to the west.",
+   "had": [],
+   "name": "Sloping Field"
+  },
+  {
+   "room": "mume:5678240",
+   "way": "east",
+   "mark": "--",
+   "rule": "run",
+   "sentence": "This tunnel climbs rapidly as it turns from east to north.",
+   "had": [],
+   "name": "Steep Tunnel"
+  },
+  {
+   "room": "mume:7087868",
+   "way": "west",
+   "mark": "++",
+   "rule": "run",
+   "sentence": "The trail descends at a sharp angle from the west to the east, leading down towards a shallow valley cut into the rock.",
+   "had": [],
+   "name": "The Redhorn Pass"
+  }
+ ],
+ "areas": {
+  "misty-block": {
+   "sides": [
+    {
+     "upper": "mume:2509517",
+     "lower": "mume:644151",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Stream (456,-39) over Gap in the Mountain (454,-39)",
+     "why": "room reading (a stated rise along a way): mume:2509517 west - (stated) \"The river flows west\""
+    },
+    {
+     "upper": "mume:16599235",
+     "lower": "mume:8424721",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Stark Mountain Slope (423,-63) over Debris Filled Pass (423,-64)",
+     "why": "room reading (a stated rise along a way): mume:16599235 south - (stated) \"noticeably descending. While not easy,\"; mume:8424721 north + (context) \"near:Stark Mountain Slope = the north room\""
+    },
+    {
+     "upper": "mume:5651061",
+     "lower": "mume:16599235",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Deep in the Mountains (424,-63) over Stark Mountain Slope (423,-63)",
+     "why": "room reading (a stated rise along a way): mume:5651061 west - (implied) \"descend to flat land in the\""
+    },
+    {
+     "upper": "mume:13524235",
+     "lower": "mume:5651061",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Dead End (425,-63) over Deep in the Mountains (424,-63)",
+     "why": "room reading (a stated rise along a way): mume:5651061 east + (stated) \"higher to the east and north\"; mume:13524235 west = (context) \"the level of every way: exit:west\""
+    },
+    {
+     "upper": "mume:12343186",
+     "lower": "fp:950fc5bb35b0",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Sloping Corridor (449,-69) over Mineshaft (449,-70)",
+     "why": "room reading (a stated rise along a way): fp:950fc5bb35b0 up + (implied) \"far above and to the east\"; mume:12343186 down - (context) \"near:Mineshaft = the down room\""
+    },
+    {
+     "upper": "fp:d9b506e3af58",
+     "lower": "fp:9b541d6d4a57",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Tunnel's End (450,-70) over A Mined-Out Vein (450,-71)",
+     "why": "room reading (a stated rise along a way): fp:9b541d6d4a57 north + (implied) \"Slowly rising, the tunnel\"; fp:d9b506e3af58 south - (context) \"near:A Mined-Out Vein = the south room\""
+    },
+    {
+     "upper": "mume:1218443",
+     "lower": "mume:2305873",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Old Ledge (416,-70) over A Trail up the Mountainside (416,-71)",
+     "why": "room reading (a way up or down in open country): mume:2305873 up + (stated) \"leads up and around the mountain\"; mume:1218443 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:5067671",
+     "lower": "mume:10078192",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountain (456,-42) over Under a Hanging Rock (455,-42)",
+     "why": "room reading (a stated rise along a way): mume:10078192 east ++ (stated) \"the climb up the mountain\""
+    },
+    {
+     "upper": "mume:8283266",
+     "lower": "mume:10108843",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "End of the Cliff (418,-54) over A Path up an Incline (417,-54)",
+     "why": "room reading (a stated rise along a way): mume:10108843 east + (stated) \"Steeper and steeper the incline\"; mume:8283266 west - (context) \"near:A Path up an Incline = the west room\""
+    },
+    {
+     "upper": "mume:6632611",
+     "lower": "mume:10117668",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Mountain Peak (452,-56) over Trail beside a Peak (452,-55)",
+     "why": "room reading (a stated rise along a way): mume:10117668 south + (implied) \"higher peak rising to the south\""
+    },
+    {
+     "upper": "mume:14648975",
+     "lower": "mume:10203908",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Hills (432,-59) over Burned Hills (431,-59)",
+     "why": "room reading (a stated rise along a way): mume:10203908 east + (stated) \"Just east of you are some\""
+    },
+    {
+     "upper": "mume:11630152",
+     "lower": "mume:10216062",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (448,-55) over Misty Mountains (448,-56)",
+     "why": "room reading (a way up or down in open country): mume:10216062 up + (stated) \"coming to a peak above\"; mume:11630152 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:16765578",
+     "lower": "mume:10335322",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Sharp Bend (463,-57) over Road through the Lower Pass (463,-58)",
+     "why": "room reading (a way up or down in open country): mume:10335322 up + (stated) \"the road climbs steadily\"; mume:16765578 down - (context) \"near:Road through the Lower Pass = the down room\""
+    },
+    {
+     "upper": "mume:8449080",
+     "lower": "mume:10356338",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The Ford (469,-58) over Forest River (470,-58)",
+     "why": "room reading (a stated rise along a way): mume:8449080 east - (stated) \"stream running east\"; mume:10356338 west + (stated) \"Looking upstream, to the west\""
+    },
+    {
+     "upper": "mume:16188187",
+     "lower": "mume:10415786",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "River (445,-53) over River (444,-53)",
+     "why": "room reading (a stated rise along a way): mume:10415786 east + (stated) \"follow the river\"; mume:16188187 west - (stated) \"it flows towards the west\""
+    },
+    {
+     "upper": "mume:8999819",
+     "lower": "mume:10415786",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail along a River (444,-52) over River (444,-53)",
+     "why": "room reading (a stated rise along a way): mume:10415786 north + (stated) \"you can climb north on to\"; mume:8999819 south - (context) \"near:River = the south room\""
+    },
+    {
+     "upper": "mume:11075568",
+     "lower": "mume:10426586",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Dangerous Climb (443,-50) over Dangerous Climb (445,-51)",
+     "why": "room reading (a way up or down in open country): mume:10426586 up ++ (stated) \"harder the further you get\"; mume:11075568 down - (stated) \"path that you left\""
+    },
+    {
+     "upper": "mume:2305873",
+     "lower": "mume:10465434",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Trail up the Mountainside (416,-71) over The Foot of the Hill (417,-71)",
+     "why": "room reading (a stated rise along a way): mume:10465434 west + (stated) \"narrow trail leads up the mountainside\"; mume:2305873 east - (context) \"near:The Foot of the Hill = the east room\""
+    },
+    {
+     "upper": "mume:6675255",
+     "lower": "mume:10470035",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Close to the Top (450,-43) over Bottom of a Crack (452,-42)",
+     "why": "room reading (a stated rise along a way): mume:6675255 down - (stated) \"walk down into it\"; mume:10470035 up ++ (stated) \"possible to climb up on the\""
+    },
+    {
+     "upper": "mume:11093209",
+     "lower": "mume:10488065",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rough Path (465,-60) over Small Dell (465,-59)",
+     "why": "room reading (a stated rise along a way): mume:11093209 north - (stated) \"leaves the small dell to\"; mume:10488065 south + (context) \"near:Rough Path = the south room\""
+    },
+    {
+     "upper": "mume:2987498",
+     "lower": "mume:10488065",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Road through the Lower Pass (465,-58) over Small Dell (465,-59)",
+     "why": "room reading (a stated rise along a way): mume:2987498 south - (stated) \"dell below the level of\"; mume:10488065 north + (stated) \"lies just below the level\""
+    },
+    {
+     "upper": "mume:7402394",
+     "lower": "mume:10566775",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On the Mountainside (456,-57) over Trail on a Mountainside (457,-57)",
+     "why": "room reading (a stated rise along a way): mume:10566775 west + (stated) \"To the west the peaks\"; mume:7402394 east - (context) \"near:Trail on a Mountainside = the east room\""
+    },
+    {
+     "upper": "mume:11671643",
+     "lower": "mume:10610333",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Trail (418,-46) over Trail (417,-46)",
+     "why": "room reading (a stated rise along a way): mume:10610333 east + (implied) \"trail climbs ever upward\""
+    },
+    {
+     "upper": "mume:11450314",
+     "lower": "mume:10638113",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (456,-62) over On a Mountainside (457,-62)",
+     "why": "room reading (a stated rise along a way): mume:11450314 east - (stated) \"there is a traversable valley\"; mume:10638113 west + (context) \"near:On Top of a Mountain = the west room\""
+    },
+    {
+     "upper": "mume:2162761",
+     "lower": "mume:10638113",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The Trail (457,-58) over On a Mountainside (457,-62)",
+     "why": "room reading (a stated rise along a way): mume:2162761 south - (stated) \"dropping down into a valley which\""
+    },
+    {
+     "upper": "mume:1182940",
+     "lower": "mume:1067644",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (445,-55) over Misty Mountains (445,-54)",
+     "why": "room reading (a stated rise along a way): mume:1182940 north - (stated) \"going down towards the north\"; mume:1067644 south + (stated) \"the valley tends to gain altitude\""
+    },
+    {
+     "upper": "mume:13001504",
+     "lower": "mume:10860853",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Broken Mountains (421,-62) over Dirty Trail (421,-61)",
+     "why": "room reading (a stated rise along a way): mume:10860853 south + (stated) \"climbing up into the mountains\""
+    },
+    {
+     "upper": "mume:2323165",
+     "lower": "mume:10860853",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Dirty Trail (421,-60) over Dirty Trail (421,-61)",
+     "why": "room reading (a stated rise along a way): mume:2323165 south - (stated) \"further down the trail\""
+    },
+    {
+     "upper": "mume:16537551",
+     "lower": "mume:10902622",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Slope (466,-61) over Rough Path (466,-60)",
+     "why": "room reading (a stated rise along a way): mume:10902622 south + (stated) \"rising up the rocky slope\"; mume:16537551 north - (context) \"near:Rough Path = the north room\""
+    },
+    {
+     "upper": "mume:5763108",
+     "lower": "mume:10906076",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "North Side of a Mountain (449,-47) over East of a Mountain (450,-47)",
+     "why": "room reading (a stated rise along a way): mume:10906076 west + (stated) \"a huge mountain rising towards the sky\"; mume:5763108 east = (context) \"near:East of a Mountain = the east room\""
+    },
+    {
+     "upper": "mume:12642363",
+     "lower": "mume:11032922",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Small Sidetrail (449,-51) over A Small Sidetrail (450,-51)",
+     "why": "room reading (a stated rise along a way): mume:12642363 east - (stated) \"leading slightly downwards\"; mume:11032922 west + (context) \"near:A Small Sidetrail = the west room\""
+    },
+    {
+     "upper": "mume:12206087",
+     "lower": "mume:11051407",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Strange-looking Hill (398,-54) over Foggy Plain (398,-55)",
+     "why": "room reading (a stated rise along a way): mume:11051407 north + (stated) \"hill is about twice as high\"; mume:12206087 south = (context) \"near:Foggy Plain = the south room\""
+    },
+    {
+     "upper": "mume:7900035",
+     "lower": "mume:11075568",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Dangerous Climb (443,-49) over Dangerous Climb (443,-50)",
+     "why": "room reading (a way up or down in open country): mume:11075568 up + (stated) \"still a long way to climb\"; mume:7900035 down - (stated) \"Walking back down is the\""
+    },
+    {
+     "upper": "mume:15977393",
+     "lower": "mume:11138096",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Wide Trail (420,-48) over Mossy Path (420,-49)",
+     "why": "room reading (a stated rise along a way): mume:11138096 north + (stated) \"gentle climb up the mountainside\"; mume:15977393 south - (context) \"near:Mossy Path = the south room\""
+    },
+    {
+     "upper": "mume:1768062",
+     "lower": "mume:11295813",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail to the Misty Mountains (422,-56) over Trail to the Misty Mountains (421,-56)",
+     "why": "room reading (a stated rise along a way): mume:11295813 east + (stated) \"travel up a rocky incline\"; mume:1768062 west - (context) \"near:Trail to the Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:11554012",
+     "lower": "mume:11351437",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Road (467,-58) over Mountain Stream (468,-58)",
+     "why": "room reading (a stated rise along a way): mume:11554012 east -- (stated) \"a small cliff, below which\"; mume:11351437 west + (context) \"near:Bend in the Road = the west room\""
+    },
+    {
+     "upper": "mume:6814304",
+     "lower": "mume:11394261",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Windswept Ridge (429,-63) over Misty Mountains (430,-63)",
+     "why": "room reading (a stated rise along a way): mume:6814304 east - (stated) \"descends more gradually to the south\"; mume:11394261 west + (context) \"near:Windswept Ridge = the west room\""
+    },
+    {
+     "upper": "mume:9975462",
+     "lower": "mume:11453510",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Top of the Mountain Slope (467,-62) over Mountain Slope (467,-61)",
+     "why": "room reading (a way up or down in open country): mume:9975462 down - (stated) \"When you try to move down\"; mume:11453510 up ++ (context) \"exit:up\""
+    },
+    {
+     "upper": "fp:9b541d6d4a57",
+     "lower": "mume:11511820",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Mined-Out Vein (450,-71) over Under the Mountain (450,-72)",
+     "why": "room reading (a stated rise along a way): mume:11511820 north + (stated) \"a passage extends, slanting upwards\"; fp:9b541d6d4a57 south - (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:6490703",
+     "lower": "mume:11542231",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Barren Plain (394,-54) over Barren Plain (394,-55)",
+     "why": "room reading (a stated rise along a way): mume:11542231 north + (implied) \"half the way to the mountains\"; mume:6490703 south = (context) \"the level of every way: near:Barren Plain\""
+    },
+    {
+     "upper": "mume:921655",
+     "lower": "mume:11554012",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Road through the Lower Pass (466,-58) over Bend in the Road (467,-58)",
+     "why": "room reading (a stated rise along a way): mume:11554012 west + (stated) \"rising higher to the west\"; mume:921655 east = (context) \"the level of every way: near:Bend in the Road\""
+    },
+    {
+     "upper": "mume:7012964",
+     "lower": "mume:11584185",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Large Hill (410,-63) over Swamp (411,-63)",
+     "why": "room reading (a stated rise along a way): mume:11584185 west + (stated) \"South and west are large hills\"; mume:7012964 east - (context) \"near:Swamp = the east room\""
+    },
+    {
+     "upper": "mume:648894",
+     "lower": "mume:11613232",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (432,-51) over On a River (431,-51)",
+     "why": "room reading (a stated rise along a way): mume:648894 west - (stated) \"rushes west at a furious pace\"; mume:11613232 east + (context) \"near:On a River = the east room\""
+    },
+    {
+     "upper": "mume:2983571",
+     "lower": "mume:11638440",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Small Crossing (463,-56) over Trail through the Mountains (464,-56)",
+     "why": "room reading (a stated rise along a way): mume:2983571 east - (stated) \"to the east, down the\"; mume:11638440 west = (context) \"near:Small Crossing = the west room\""
+    },
+    {
+     "upper": "mume:2609743",
+     "lower": "mume:11671643",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail (419,-46) over Trail (418,-46)",
+     "why": "room reading (a stated rise along a way): mume:11671643 east + (stated) \"winds up between two ridges\"; mume:2609743 west = (implied) \"east-west path\""
+    },
+    {
+     "upper": "mume:1640392",
+     "lower": "mume:11682792",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Trail (448,-50) over Trail (449,-50)",
+     "why": "room reading (a stated rise along a way): mume:11682792 west + (implied) \"climb to the other side\"; mume:1640392 east = (context) \"the level of every way: near:Trail\""
+    },
+    {
+     "upper": "mume:21599",
+     "lower": "mume:11682792",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "By the Trail (464,-39) over Trail (449,-50)",
+     "why": "room reading (a way up or down in open country): mume:21599 down - (stated) \"path just a bit below you\""
+    },
+    {
+     "upper": "mume:9914352",
+     "lower": "mume:11730047",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tributary of the Bruinen (422,-55) over Tributary of the Bruinen (421,-55)",
+     "why": "room reading (a stated rise along a way): mume:9914352 west - (stated) \"the river flows guardedly west\"; mume:11730047 east = (context) \"the level of every way: near:Tributary of the Bruinen\""
+    },
+    {
+     "upper": "mume:2808919",
+     "lower": "mume:11767326",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Edge of a Small Forest (468,-62) over Pine Forest (469,-62)",
+     "why": "room reading (a stated rise along a way): mume:11767326 west + (stated) \"the terrain starts to slope up\""
+    },
+    {
+     "upper": "mume:3455616",
+     "lower": "mume:1182940",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (446,-55) over Misty Mountains (445,-55)",
+     "why": "room reading (a stated rise along a way): mume:1182940 east ++ (stated) \"fallen from the mountain\"; mume:3455616 west - (context) \"near:Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:4767493",
+     "lower": "mume:1182940",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (445,-56) over Misty Mountains (445,-55)",
+     "why": "room reading (a stated rise along a way): mume:1182940 south + (stated) \"upwards south of here, while going down\"; mume:4767493 north - (context) \"exit:north\""
+    },
+    {
+     "upper": "mume:2983571",
+     "lower": "mume:11851405",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Small Crossing (463,-56) over Steep Path (463,-62)",
+     "why": "room reading (a stated rise along a way): mume:11851405 north + (stated) \"only possible to travel north\""
+    },
+    {
+     "upper": "mume:9529705",
+     "lower": "mume:11876939",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The Eastern Spur (447,-61) over Near the Eastern Spur (447,-62)",
+     "why": "room reading (a stated rise along a way): mume:11876939 north + (stated) \"ground increases in pitch\"; mume:9529705 south - (context) \"near:Near the Eastern Spur = the south room\""
+    },
+    {
+     "upper": "mume:3974624",
+     "lower": "mume:11929862",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Mountain Top (442,-49) over Dangerous Mountains (442,-50)",
+     "why": "room reading (a stated rise along a way): mume:11929862 north + (implied) \"You risk your life climbing\"; mume:3974624 south - (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:2998644",
+     "lower": "mume:12000694",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rising Hills (460,-43) over Narrow Pass (459,-43)",
+     "why": "room reading (a stated rise along a way): mume:12000694 east + (stated) \"some hills are rising\"; mume:2998644 west = (implied) \"walking up and down on\""
+    },
+    {
+     "upper": "mume:4194467",
+     "lower": "mume:12116137",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (457,-64) over On the Mountainside (456,-64)",
+     "why": "room reading (a stated rise along a way): mume:12116137 east + (stated) \"A small trail leads up the mountain\"; mume:4194467 west - (context) \"near:On the Mountainside = the west room\""
+    },
+    {
+     "upper": "mume:5097184",
+     "lower": "mume:12127772",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Circle of Stones (439,-60) over Rocky Hills (438,-60)",
+     "why": "room reading (a stated rise along a way): mume:12127772 east + (stated) \"an especially large hill\"; mume:5097184 west - (implied) \"every direction save west\""
+    },
+    {
+     "upper": "mume:7646661",
+     "lower": "mume:12137128",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High Ledge (445,-38) over Steep Trail (447,-42)",
+     "why": "room reading (a stated rise along a way): mume:7646661 west -- (stated) \"trail leads down to the other\"; mume:12137128 east + (stated) \"rises at a sharp\""
+    },
+    {
+     "upper": "mume:11578751",
+     "lower": "mume:121826",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Narrow Passage (426,-49) over Sunken Slope (427,-49)",
+     "why": "room reading (a stated rise along a way): mume:11578751 east -- (stated) \"slopes downward quite rapidly\"; mume:121826 west + (context) \"near:Narrow Passage = the west room\""
+    },
+    {
+     "upper": "mume:2425971",
+     "lower": "mume:12274872",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Ledge above Canyon (437,-64) over Narrow Canyon (435,-53)",
+     "why": "room reading (a stated rise along a way): mume:2425971 east -- (stated) \"gravel-covered slope leading steeply down\""
+    },
+    {
+     "upper": "mume:6697913",
+     "lower": "mume:12274872",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Gentle Slope (435,-54) over Narrow Canyon (435,-53)",
+     "why": "room reading (a stated rise along a way): mume:12274872 south + (stated) \"south looks relatively easy to scale\"; mume:6697913 north - (context) \"near:Narrow Canyon = the north room\""
+    },
+    {
+     "upper": "mume:2427739",
+     "lower": "mume:1228060",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (426,-58) over Misty Mountains (427,-58)",
+     "why": "room reading (a stated rise along a way): mume:1228060 west + (stated) \"they rise up even further\"; mume:2427739 east - (context) \"near:Misty Mountains = the east room\""
+    },
+    {
+     "upper": "mume:9763418",
+     "lower": "mume:12343186",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Large Corridor (450,-69) over Sloping Corridor (449,-69)",
+     "why": "room reading (a stated rise along a way): mume:9763418 west - (stated) \"slopes down to the west\"; mume:12343186 east + (implied) \"as it descends to the west\""
+    },
+    {
+     "upper": "mume:14184194",
+     "lower": "mume:1235998",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Low Hills (411,-62) over Pine Forest (411,-61)",
+     "why": "room reading (a stated rise along a way): mume:1235998 south + (stated) \"rocky and steeper to the south\"; mume:14184194 north = (context) \"the level of every way: near:Pine Forest\""
+    },
+    {
+     "upper": "mume:3841791",
+     "lower": "mume:12464547",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Wide Canyon (437,-54) over A Gentle Slope (436,-54)",
+     "why": "room reading (a stated rise along a way): mume:12464547 east ++ (stated) \"possible to scramble up the cliff\""
+    },
+    {
+     "upper": "mume:1602759",
+     "lower": "mume:12468987",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Crossing of the Paths (458,-55) over Trail through the Mountains (459,-55)",
+     "why": "room reading (a stated rise along a way): mume:12468987 west + (stated) \"the west the path leads up\"; mume:1602759 east = (context) \"the level of every way: near:Trail through the Mountains\""
+    },
+    {
+     "upper": "mume:10502977",
+     "lower": "mume:12607960",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Branch of the Bruinen (403,-57) over Branch of the Bruinen (403,-58)",
+     "why": "room reading (a stated rise along a way): mume:10502977 south - (stated) \"flows south, its icy current\"; mume:12607960 north + (stated) \"The current comes from the north,\""
+    },
+    {
+     "upper": "mume:13635808",
+     "lower": "mume:12620877",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (430,-61) over A Rising Mountain Slope (429,-61)",
+     "why": "room reading (a way up or down in open country): mume:12620877 up + (stated) \"The climb looks easy but\"; mume:13635808 down - (stated) \"climb down the mountain side\""
+    },
+    {
+     "upper": "mume:6556220",
+     "lower": "mume:12642363",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "South of the Trail (448,-51) over A Small Sidetrail (449,-51)",
+     "why": "room reading (a stated rise along a way): mume:6556220 east - (stated) \"A descending trail leads to the\"; mume:12642363 west + (implied) \"leading slightly downwards\""
+    },
+    {
+     "upper": "mume:5929766",
+     "lower": "mume:12832051",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A Steep Mountainside (447,-43) over A Safe Trail (449,-40)",
+     "why": "room reading (a stated rise along a way): mume:5929766 east - (implied) \"the mountain is flatter\"; mume:12832051 west + (context) \"near:A Steep Mountainside = the west room\""
+    },
+    {
+     "upper": "mume:12775116",
+     "lower": "mume:12885598",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Trail up the Mountain (423,-45) over Mountainside (422,-45)",
+     "why": "room reading (a stated rise along a way): mume:12775116 west - (implied) \"A rudely carved channel\"; mume:12885598 east ++ (implied) \"passage up the side of\""
+    },
+    {
+     "upper": "mume:13377032",
+     "lower": "mume:12888913",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High on a Mountainside (443,-45) over High Ridge (443,-44)",
+     "why": "room reading (a stated rise along a way): mume:12888913 south + (stated) \"climbing steeply as it does\"; mume:13377032 north - (context) \"near:High Ridge = the north room\""
+    },
+    {
+     "upper": "mume:6246135",
+     "lower": "mume:12896620",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (457,-63) over On a Mountainside (460,-63)",
+     "why": "room reading (a stated rise along a way): mume:12896620 west + (stated) \"climb back up to the ridge\"; mume:6246135 east - (stated) \"You can descend the mountain to the east\""
+    },
+    {
+     "upper": "mume:6209968",
+     "lower": "mume:12989411",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Trail (415,-56) over Trail to the Misty Mountains (415,-57)",
+     "why": "room reading (a stated rise along a way): mume:12989411 north + (stated) \"The ground rises\""
+    },
+    {
+     "upper": "mume:11085708",
+     "lower": "mume:13001504",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Misty Mountains (422,-62) over Broken Mountains (421,-62)",
+     "why": "room reading (a stated rise along a way): mume:11085708 west - (implied) \"trail has been steep and cruel\"; mume:13001504 east + (context) \"near:Misty Mountains = the east room\""
+    },
+    {
+     "upper": "mume:2800341",
+     "lower": "mume:13054360",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mustering Hall (447,-37) over Steep Tunnel (448,-36)",
+     "why": "room reading (a stated rise along a way): mume:2800341 down - (stated) \"a hole in the floor is\"; mume:13054360 up + (context) \"near:Mustering Hall = the up room\""
+    },
+    {
+     "upper": "mume:5853879",
+     "lower": "mume:13054360",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Branching Tunnels (448,-35) over Steep Tunnel (448,-36)",
+     "why": "room reading (a stated rise along a way): mume:13054360 north + (stated) \"The tunnel rises to the north\"; mume:5853879 south - (context) \"near:Steep Tunnel = the south room\""
+    },
+    {
+     "upper": "mume:429176",
+     "lower": "mume:13121715",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (449,-56) over Narrow Trail (450,-56)",
+     "why": "room reading (a stated rise along a way): mume:13121715 west + (stated) \"follow a slope up towards the west\""
+    },
+    {
+     "upper": "mume:14876079",
+     "lower": "mume:13143815",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Foothills (430,-56) over Entering the Foothills (429,-56)",
+     "why": "room reading (a stated rise along a way): mume:13143815 east + (stated) \"To the east, foothills rise into\"; mume:14876079 west - (context) \"near:Entering the Foothills = the west room\""
+    },
+    {
+     "upper": "mume:5763108",
+     "lower": "mume:13213165",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "North Side of a Mountain (449,-47) over Deep Valley (449,-46)",
+     "why": "room reading (a stated rise along a way): mume:5763108 north -- (stated) \"hard to get back up here again\"; mume:13213165 south + (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:12888913",
+     "lower": "mume:13225311",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High Ridge (443,-44) over High Ridge (443,-43)",
+     "why": "room reading (a stated rise along a way): mume:12888913 north - (stated) \"follow the ridge north.\"; mume:13225311 south + (context) \"near:High Ridge = the south room\""
+    },
+    {
+     "upper": "mume:3418077",
+     "lower": "mume:13346417",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Broken Mountains (420,-62) over Rising Hills (419,-62)",
+     "why": "room reading (a stated rise along a way): mume:13346417 east + (stated) \"surge upward to meet\"; mume:3418077 west - (context) \"near:Rising Hills = the west room\""
+    },
+    {
+     "upper": "mume:6480684",
+     "lower": "mume:13377032",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "On a Mountain (442,-45) over High on a Mountainside (443,-45)",
+     "why": "room reading (a way up or down in open country): mume:13377032 up + (implied) \"even thicker higher up\"; mume:6480684 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:15455294",
+     "lower": "mume:13394905",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The High Hill (412,-62) over Low Hills (413,-62)",
+     "why": "room reading (a stated rise along a way): mume:15455294 east - (stated) \"rises up above its surroundings\"; mume:13394905 west + (implied) \"West lies a particularly large\""
+    },
+    {
+     "upper": "mume:9468112",
+     "lower": "mume:13437820",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The Mountainside (465,-64) over Vale in the Hithaeglir (466,-64)",
+     "why": "room reading (a stated rise along a way): mume:9468112 east - (stated) \"descends to the bottom of a valley\"; mume:13437820 west = (context) \"the level of every way: near:The Mountainside\""
+    },
+    {
+     "upper": "mume:138637",
+     "lower": "mume:13477573",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Tunnel through the Glacier (451,-40) over A Narrow Tunnel (451,-39)",
+     "why": "room reading (a stated rise along a way): mume:138637 north - (stated) \"tunnel going slightly down\"; mume:13477573 south = (context) \"the level of every way: near:A Tunnel through the Glacier\""
+    },
+    {
+     "upper": "mume:5773370",
+     "lower": "mume:13485264",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Above a Mineshaft (442,-57) over Nexus (442,-58)",
+     "why": "room reading (a stated rise along a way): mume:13485264 up + (stated) \"a steep, inclining tunnel\"; mume:5773370 down - (implied) \"descends deep into the mountain\""
+    },
+    {
+     "upper": "mume:6814304",
+     "lower": "mume:13624520",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Windswept Ridge (429,-63) over Rugged Mountains (429,-64)",
+     "why": "room reading (a stated rise along a way): mume:6814304 south - (stated) \"descends more gradually to the south\"; mume:13624520 north + (context) \"near:Windswept Ridge = the north room\""
+    },
+    {
+     "upper": "mume:15585549",
+     "lower": "mume:13669210",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Hills (415,-62) over Pine Forest (415,-61)",
+     "why": "room reading (a stated rise along a way): mume:15585549 north - (stated) \"slowly flattens out and gives way\"; mume:13669210 south + (context) \"near:Hills = the south room\""
+    },
+    {
+     "upper": "mume:463301",
+     "lower": "mume:13765566",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Winding Trail (454,-51) over A Trail (454,-50)",
+     "why": "room reading (a stated rise along a way): mume:463301 north - (stated) \"leads down into a valley\""
+    },
+    {
+     "upper": "mume:3430344",
+     "lower": "mume:13918016",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountainside (460,-65) over In a Valley (461,-65)",
+     "why": "room reading (a stated rise along a way): mume:13918016 west ++ (stated) \"climb the mountains to the west\"; mume:3430344 east - (stated) \"descend into a valley to\""
+    },
+    {
+     "upper": "mume:9373796",
+     "lower": "mume:14012412",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mossy Path (420,-51) over Mossy Path (420,-52)",
+     "why": "room reading (a stated rise along a way): mume:14012412 north + (stated) \"more gently northwards\"; mume:9373796 south = (context) \"the level of every way: near:Mossy Path\""
+    },
+    {
+     "upper": "mume:9413271",
+     "lower": "mume:14012412",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Crumbling Road (420,-53) over Mossy Path (420,-52)",
+     "why": "room reading (a stated rise along a way): mume:9413271 north - (stated) \"A smaller path descends\nnorthwards\"; mume:14012412 south + (stated) \"steeply to the south\""
+    },
+    {
+     "upper": "mume:14702016",
+     "lower": "mume:14082668",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Dark Cave (456,-67) over Steaming Lake (456,-68)",
+     "why": "room reading (a stated rise along a way): mume:14082668 north + (stated) \"climb back to the cave\"; mume:14702016 south - (context) \"near:Steaming Lake = the south room\""
+    },
+    {
+     "upper": "mume:7620099",
+     "lower": "mume:14097573",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Beneath the Trail (450,-52) over A Mountain Lake (450,-53)",
+     "why": "room reading (a stated rise along a way): mume:7620099 south - (stated) \"The shore is leading down\"; mume:14097573 north + (context) \"near:Beneath the Trail = the north room\""
+    },
+    {
+     "upper": "mume:4140369",
+     "lower": "mume:14111192",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Among the Mountains (451,-57) over Among the Mountains (450,-57)",
+     "why": "room reading (a stated rise along a way): mume:14111192 east + (stated) \"goes up towards another peak\""
+    },
+    {
+     "upper": "mume:6951738",
+     "lower": "mume:14111192",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (450,-58) over Among the Mountains (450,-57)",
+     "why": "room reading (a stated rise along a way): mume:14111192 south + (stated) \"south appears to lead up\"; mume:6951738 north - (context) \"near:Among the Mountains = the north room\""
+    },
+    {
+     "upper": "mume:13213165",
+     "lower": "mume:14147759",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Deep Valley (449,-46) over Deep Valley (448,-46)",
+     "why": "room reading (a stated rise along a way): mume:14147759 east ++ (stated) \"A tall spur of grey rock\"; mume:13213165 west = (context) \"the level of every way: near:Deep Valley\""
+    },
+    {
+     "upper": "mume:16530837",
+     "lower": "mume:14159344",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Empty Valley (421,-48) over Narrow Ravine (421,-49)",
+     "why": "room reading (a way up or down in open country): mume:16530837 down - (stated) \"A brisk descent leads to\"; mume:14159344 up ++ (implied) \"make a climb\""
+    },
+    {
+     "upper": "mume:15455294",
+     "lower": "mume:14184194",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The High Hill (412,-62) over Low Hills (411,-62)",
+     "why": "room reading (a stated rise along a way): mume:14184194 east + (stated) \"slope continues to ascend\"; mume:15455294 west - (stated) \"rises up above its surroundings\""
+    },
+    {
+     "upper": "mume:15455294",
+     "lower": "mume:14395252",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The High Hill (412,-62) over Low Hills (412,-61)",
+     "why": "room reading (a stated rise along a way): mume:15455294 north - (stated) \"rises up above its surroundings\"; mume:14395252 south + (stated) \"slope continues to ascend\""
+    },
+    {
+     "upper": "mume:2547805",
+     "lower": "mume:1444696",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On the Side of a Mountain (459,-54) over A Deep Valley (458,-53)",
+     "why": "room reading (a stated rise along a way): mume:2547805 north -- (stated) \"mountainside descends very steeply to the\""
+    },
+    {
+     "upper": "mume:201242",
+     "lower": "mume:14519104",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Large Corridor (449,-67) over Sloping Corridor (448,-67)",
+     "why": "room reading (a stated rise along a way): mume:14519104 east + (stated) \"as it ascends to the east\""
+    },
+    {
+     "upper": "mume:10356338",
+     "lower": "mume:1453019",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Forest River (470,-58) over Forest River (471,-58)",
+     "why": "room reading (a stated rise along a way): mume:10356338 east - (implied) \"Looking upstream, to the west\"; mume:1453019 west + (context) \"near:Forest River = the west room\""
+    },
+    {
+     "upper": "mume:5819477",
+     "lower": "mume:14628789",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Slope above a Stream (468,-60) over Cascades (468,-59)",
+     "why": "room reading (a stated rise along a way): mume:5819477 north -- (implied) \"top of a cliff and a series\"; mume:14628789 south ++ (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:3477939",
+     "lower": "mume:14648975",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (432,-58) over Steep Hills (432,-59)",
+     "why": "room reading (a stated rise along a way): mume:3477939 south -- (stated) \"attempting to climb down to the hills\"; mume:14648975 north + (context) \"near:Misty Mountains = the north room\""
+    },
+    {
+     "upper": "mume:11554774",
+     "lower": "mume:14673283",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Plateau (457,-48) over Path between the Mountains (457,-49)",
+     "why": "room reading (a stated rise along a way): mume:11554774 south -- (stated) \"a steep downward slope, all\"; mume:14673283 north ++ (context) \"exit:north\""
+    },
+    {
+     "upper": "mume:2650541",
+     "lower": "mume:14718764",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Burned Forest (424,-71) over Under the Burned Forest (424,-72)",
+     "why": "room reading (a way up or down in open country): mume:2650541 down - (stated) \"head down and deeper\"; mume:14718764 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:6062549",
+     "lower": "mume:14754001",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A Gentle Slope (439,-68) over A Gentle Slope (439,-69)",
+     "why": "room reading (a stated rise along a way): mume:14754001 north + (implied) \"climb lower down the mountain\"; mume:6062549 south - (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:213084",
+     "lower": "mume:14778697",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Slope up the Mountain (439,-41) over Misty Valley (438,-41)",
+     "why": "room reading (a stated rise along a way): mume:14778697 east + (stated) \"the ground slopes up to the east\"; mume:213084 west - (context) \"near:Misty Valley = the west room\""
+    },
+    {
+     "upper": "mume:9576061",
+     "lower": "mume:14781784",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Slope up the Mountain (438,-44) over Dark Valley (438,-45)",
+     "why": "room reading (a stated rise along a way): mume:9576061 south - (stated) \"dark valley to your south\"; mume:14781784 north + (context) \"near:Slope up the Mountain = the north room\""
+    },
+    {
+     "upper": "mume:6224702",
+     "lower": "mume:14876079",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (431,-56) over Foothills (430,-56)",
+     "why": "room reading (a stated rise along a way): mume:14876079 east + (stated) \"climb up into the mountains\""
+    },
+    {
+     "upper": "mume:11912950",
+     "lower": "mume:1489405",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Steep Slope (461,-44) over Hills (460,-44)",
+     "why": "room reading (a stated rise along a way): mume:1489405 east + (implied) \"you can enter a steep slope\""
+    },
+    {
+     "upper": "mume:3278185",
+     "lower": "mume:14923308",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Path to the Valley (434,-41) over Misty Valley (435,-41)",
+     "why": "room reading (a stated rise along a way): mume:3278185 east - (stated) \"east into a\"; mume:14923308 west + (context) \"near:Path to the Valley = the west room\""
+    },
+    {
+     "upper": "mume:3384277",
+     "lower": "mume:14931362",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Path (394,-57) over Path near the Cliffs (394,-58)",
+     "why": "room reading (a stated rise along a way): mume:14931362 north + (stated) \"fast up around a cliff\"; mume:3384277 south - (context) \"near:Path near the Cliffs = the south room\""
+    },
+    {
+     "upper": "mume:14762287",
+     "lower": "mume:14962609",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (439,-51) over On a River (438,-51)",
+     "why": "room reading (a stated rise along a way): mume:14962609 east + (stated) \"approaches its head\"; mume:14762287 west - (context) \"exit:west\""
+    },
+    {
+     "upper": "mume:5358887",
+     "lower": "mume:14978911",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Top of the Misty Mountains (439,-37) over Near the Top (439,-43)",
+     "why": "room reading (a way up or down in open country): mume:14978911 up + (stated) \"almost at the top of the\"; mume:5358887 down -- (context) \"near:Near the Top = the down room\""
+    },
+    {
+     "upper": "mume:2171954",
+     "lower": "mume:15098000",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Crest of the Ridge (465,-62) over Mountain Ridge (466,-62)",
+     "why": "room reading (a stated rise along a way): mume:15098000 west + (stated) \"its crest and the\"; mume:2171954 east - (context) \"near:Mountain Ridge = the east room\""
+    },
+    {
+     "upper": "mume:14137690",
+     "lower": "mume:15111286",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Dark Forest (399,-56) over Troll Hole (392,-56)",
+     "why": "room reading (a stated rise along a way): mume:14137690 down -- (implied) \"hole is in the ground\"; mume:15111286 up + (implied) \"comes from the opening above\""
+    },
+    {
+     "upper": "mume:6224702",
+     "lower": "mume:1512009",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (431,-56) over Trail to the Misty Mountains (431,-55)",
+     "why": "room reading (a stated rise along a way): mume:1512009 south + (stated) \"it slowly disappears as it climbs up\"; mume:6224702 north - (context) \"near:Trail to the Misty Mountains = the north room\""
+    },
+    {
+     "upper": "mume:7547451",
+     "lower": "mume:15127675",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (456,-63) over On the Mountainside (455,-63)",
+     "why": "room reading (a stated rise along a way): mume:15127675 east + (stated) \"climb back up to the mountain top\"; mume:7547451 west - (stated) \"To the west you can descend a little\""
+    },
+    {
+     "upper": "mume:7637198",
+     "lower": "mume:15170683",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "End of the Broken Trail (464,-52) over Trail to the High Pass (466,-55)",
+     "why": "room reading (a way up or down in open country): mume:7637198 down - (stated) \"down the steep slope\"; mume:15170683 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:7608791",
+     "lower": "mume:1523913",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Pass (424,-64) over Bush-covered Valley (424,-65)",
+     "why": "room reading (a stated rise along a way): mume:7608791 south - (stated) \"pass between tall mountains descends southerly\"; mume:1523913 north + (context) \"near:Mountain Pass = the north room\""
+    },
+    {
+     "upper": "mume:8844403",
+     "lower": "mume:15250635",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Foot of a Mountain (456,-45) over A Creaking Bridge (456,-46)",
+     "why": "room reading (a stated rise along a way): mume:15250635 north + (stated) \"tall mountain rising up before you\"; mume:8844403 south - (context) \"near:A Creaking Bridge = the south room\""
+    },
+    {
+     "upper": "mume:3473458",
+     "lower": "mume:15262894",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (458,-65) over On the Mountainside (457,-65)",
+     "why": "room reading (a stated rise along a way): mume:15262894 east + (stated) \"climb back up the mountain to\"; mume:3473458 west - (stated) \"go into the shelter of the mountainside\""
+    },
+    {
+     "upper": "mume:3382251",
+     "lower": "mume:15304834",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Eagles Watch (433,-42) over Path around the Mountain (433,-43)",
+     "why": "room reading (a stated rise along a way): mume:15304834 north + (stated) \"long, difficult climb\"; mume:3382251 south - (context) \"near:Path around the Mountain = the south room\""
+    },
+    {
+     "upper": "mume:10740876",
+     "lower": "mume:15375106",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (452,-54) over Misty Mountains (451,-54)",
+     "why": "room reading (a stated rise along a way): mume:15375106 east + (stated) \"you can climb to yet\"; mume:10740876 west - (context) \"near:Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:10410692",
+     "lower": "mume:15497907",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Very High Peak (459,-66) over On Top of a Mountain (459,-65)",
+     "why": "room reading (a stated rise along a way): mume:15497907 south ++ (stated) \"impossibly steep for climbing\"; mume:10410692 north - (stated) \"slowly descend into a shallow valley\""
+    },
+    {
+     "upper": "mume:16658211",
+     "lower": "mume:15553356",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Ridge above a Trail (444,-43) over A Mountainside (444,-44)",
+     "why": "room reading (a stated rise along a way): mume:16658211 south - (stated) \"descend at the gentler slopes to the south\"; mume:15553356 north + (context) \"near:Ridge above a Trail = the north room\""
+    },
+    {
+     "upper": "mume:4408105",
+     "lower": "mume:15567552",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Split in the Ridge (436,-47) over Underneath the Ridge (435,-48)",
+     "why": "room reading (a way up or down in open country): mume:4408105 down - (stated) \"climb down quite easily\"; mume:15567552 up + (stated) \"climb back up if you want\""
+    },
+    {
+     "upper": "mume:15884516",
+     "lower": "mume:15577975",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Collapsed Mine (443,-59) over Collapsed Mineshaft (443,-60)",
+     "why": "room reading (a stated rise along a way): mume:15577975 up + (stated) \"an upwards slope to the north\"; mume:15884516 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:139272",
+     "lower": "mume:15686276",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail to the Misty Mountains (417,-56) over Trail to the Misty Mountains (416,-56)",
+     "why": "room reading (a stated rise along a way): mume:15686276 east + (stated) \"detect an upward grade in\"; mume:139272 west - (context) \"near:Trail to the Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:9563335",
+     "lower": "mume:15695092",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Burnt Intersection in a Cavern (427,-72) over Deep Pit (427,-73)",
+     "why": "room reading (a stated rise along a way): mume:15695092 north + (implied) \"line the bottom of the pit\"; mume:9563335 south -- (context) \"near:Deep Pit = the south room\""
+    },
+    {
+     "upper": "mume:13626600",
+     "lower": "mume:15741525",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Rocky Path (459,-57) over A Slag Pit (459,-56)",
+     "why": "room reading (a stated rise along a way): mume:15741525 south + (implied) \"The path slopes downward quickly\"; mume:13626600 north - (context) \"near:A Slag Pit = the north room\""
+    },
+    {
+     "upper": "mume:3726030",
+     "lower": "mume:15755869",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Trail (449,-54) over Trail over a Mountain Top (449,-55)",
+     "why": "room reading (a stated rise along a way): mume:15755869 north + (stated) \"to a peak\"; mume:3726030 south - (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:10040546",
+     "lower": "mume:1581361",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Way-meet in the Mountains (458,-46) over Misty Path (458,-45)",
+     "why": "room reading (a way up or down in open country): mume:10040546 down - (stated) \"one can go down here\"; mume:1581361 up + (stated) \"try to climb\nupwards\""
+    },
+    {
+     "upper": "mume:10233165",
+     "lower": "mume:15836837",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "South of a Ford (469,-59) over Old Dwarven Road (469,-60)",
+     "why": "room reading (a stated rise along a way): mume:10233165 south - (implied) \"can take you down to\"; mume:15836837 north = (context) \"the level of every way: near:Bend in the Old Dwarven Road\""
+    },
+    {
+     "upper": "mume:5819477",
+     "lower": "mume:15836837",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Slope above a Stream (468,-60) over Old Dwarven Road (469,-60)",
+     "why": "room reading (a stated rise along a way): mume:15836837 west + (implied) \"passing a slope you can\"; mume:5819477 east - (context) \"near:Old Dwarven Road = the east room\""
+    },
+    {
+     "upper": "mume:14046510",
+     "lower": "mume:15884516",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Excavation Site (443,-58) over Collapsed Mine (443,-59)",
+     "why": "room reading (a stated rise along a way): mume:14046510 south - (stated) \"deeper into the mountain\"; mume:15884516 north = (context) \"near:Excavation Site = the north room\""
+    },
+    {
+     "upper": "mume:11339623",
+     "lower": "mume:15920999",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (434,-51) over On a River (433,-51)",
+     "why": "room reading (a stated rise along a way): mume:11339623 west - (stated) \"river pounds westward, leaving a shallow\"; mume:15920999 east + (implied) \"its source cannot be too much\""
+    },
+    {
+     "upper": "mume:14404909",
+     "lower": "mume:15928285",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (458,-64) over On a Mountainside (460,-64)",
+     "why": "room reading (a stated rise along a way): mume:15928285 west + (stated) \"to a ridge on the top of\"; mume:14404909 east - (stated) \"The mountain drops down to a\""
+    },
+    {
+     "upper": "mume:2784839",
+     "lower": "mume:16086552",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Path to the Mountain (432,-43) over Path around the Mountain (432,-42)",
+     "why": "room reading (a stated rise along a way): mume:16086552 south + (implied) \"wind its way up the mountain\""
+    },
+    {
+     "upper": "mume:9668276",
+     "lower": "mume:16091918",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Tunnel (445,-34) over Tunnel (446,-34)",
+     "why": "room reading (a stated rise along a way): mume:16091918 up + (stated) \"starts sloping upwards towards the\"; mume:9668276 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:6179053",
+     "lower": "mume:16104795",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "On Top of a Mountain (440,-67) over On Top of a Mountain (440,-68)",
+     "why": "room reading (a stated rise along a way): mume:6179053 south - (implied) \"a ridge that leads toward\"; mume:16104795 north + (context) \"near:On Top of a Mountain = the north room\""
+    },
+    {
+     "upper": "mume:7418982",
+     "lower": "mume:16183011",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Deep Valley (436,-58) over Deep Valley (435,-58)",
+     "why": "room reading (a stated rise along a way): mume:7418982 west - (stated) \"valley floor lies to the west\"; mume:16183011 east + (context) \"near:Deep Valley = the east room\""
+    },
+    {
+     "upper": "mume:7920746",
+     "lower": "mume:16188187",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bottom of a Waterfall (446,-53) over River (445,-53)",
+     "why": "room reading (a stated rise along a way): mume:7920746 west - (stated) \"flows west, down through\"; mume:16188187 east + (context) \"exit:east\""
+    },
+    {
+     "upper": "mume:97486",
+     "lower": "mume:16222711",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Green Slope (467,-56) over Maethel Road (468,-56)",
+     "why": "room reading (a stated rise along a way): mume:97486 east - (stated) \"slopes falling towards lowlands\"; mume:16222711 west + (context) \"near:Green Slope = the west room\""
+    },
+    {
+     "upper": "mume:15928285",
+     "lower": "mume:16370581",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountainside (460,-64) over In a Valley (461,-64)",
+     "why": "room reading (a stated rise along a way): mume:16370581 west ++ (stated) \"climb up the side of one\"; mume:15928285 east - (stated) \"descend to a valley in the east\""
+    },
+    {
+     "upper": "mume:15553356",
+     "lower": "mume:16455382",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A Mountainside (444,-44) over Angmarian Trail (445,-44)",
+     "why": "room reading (a way up or down in open country): mume:15553356 down - (implied) \"At the foot of the incline\"; mume:16455382 up ++ (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:15098000",
+     "lower": "mume:16537551",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Ridge (466,-62) over Mountain Slope (466,-61)",
+     "why": "room reading (a way up or down in open country): mume:16537551 up + (stated) \"climbing up the steep rocky slope\"; mume:15098000 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:10108843",
+     "lower": "mume:1657810",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Path up an Incline (417,-54) over A Road by the River (416,-54)",
+     "why": "room reading (a stated rise along a way): mume:1657810 east + (stated) \"definite upward grade to\"; mume:10108843 west - (context) \"near:A Road by the River = the west room\""
+    },
+    {
+     "upper": "mume:15950435",
+     "lower": "mume:16658576",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Trail (401,-59) over Hastily Built Bridge over a River (402,-59)",
+     "why": "room reading (a stated rise along a way): mume:16658576 west + (stated) \"steep to climb up\"; mume:15950435 east = (context) \"the level of every way: near:Trail under the Cliffs\""
+    },
+    {
+     "upper": "mume:391197",
+     "lower": "mume:16765578",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Path (464,-55) over Sharp Bend (463,-57)",
+     "why": "room reading (a stated rise along a way): mume:391197 south - (stated) \"path leading southwards\""
+    },
+    {
+     "upper": "mume:12433691",
+     "lower": "mume:1751117",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On the Glacier (450,-42) over At a Glacier (450,-41)",
+     "why": "room reading (a stated rise along a way): mume:1751117 south + (stated) \"the top of the glacier\"; mume:12433691 north - (context) \"near:At a Glacier = the north room\""
+    },
+    {
+     "upper": "mume:11551754",
+     "lower": "mume:176600",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (446,-61) over Misty Mountains (446,-62)",
+     "why": "room reading (a stated rise along a way): mume:176600 north + (stated) \"high peak just north of you\""
+    },
+    {
+     "upper": "mume:8463245",
+     "lower": "mume:176600",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Mountain Peak (445,-62) over Misty Mountains (446,-62)",
+     "why": "room reading (a stated rise along a way): mume:176600 west + (implied) \"climb a slope up to\"; mume:8463245 east - (context) \"near:Misty Mountains = the east room\""
+    },
+    {
+     "upper": "mume:3556893",
+     "lower": "mume:1768062",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Trail to the Misty Mountains (423,-56) over Trail to the Misty Mountains (422,-56)",
+     "why": "room reading (a stated rise along a way): mume:1768062 east + (implied) \"Your legs burn from the steep\""
+    },
+    {
+     "upper": "mume:5793610",
+     "lower": "mume:1875214",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Deserted Mine Shaft (471,-64) over Cave (470,-64)",
+     "why": "room reading (a stated rise along a way): mume:1875214 east + (stated) \"and upwards deeper into the mountain\"; mume:5793610 west = (context) \"the level of every way: near:Abandoned Storage Cave\""
+    },
+    {
+     "upper": "mume:9084288",
+     "lower": "mume:201242",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Handsome Cavern (450,-67) over Large Corridor (449,-67)",
+     "why": "room reading (a stated rise along a way): mume:201242 east + (stated) \"slopes up to the east\"; mume:9084288 west - (context) \"near:Large Corridor = the west room\""
+    },
+    {
+     "upper": "mume:16443185",
+     "lower": "mume:2040946",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tunnel End (450,-39) over Icy Cave (450,-38)",
+     "why": "room reading (a stated rise along a way): mume:16443185 down - (stated) \"the tunnel continues down into\"; mume:2040946 up + (stated) \"the other leading up to\""
+    },
+    {
+     "upper": "mume:6185052",
+     "lower": "mume:2067132",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Confluence of Tunnels (436,-67) over Under the Mountains (436,-68)",
+     "why": "room reading (a stated rise along a way): mume:6185052 down - (stated) \"slopes steeply down from north to\"; mume:2067132 up + (context) \"near:Confluence of Tunnels = the up room\""
+    },
+    {
+     "upper": "mume:11912950",
+     "lower": "mume:2090851",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Slope (461,-44) over Low Hills (461,-45)",
+     "why": "room reading (a way up or down in open country): mume:11912950 down - (stated) \"leading down to some small hills\"; mume:2090851 up + (stated) \"enter a steep slope up\""
+    },
+    {
+     "upper": "mume:6979512",
+     "lower": "mume:21599",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Outside the Cave (464,-38) over By the Trail (464,-39)",
+     "why": "room reading (a way up or down in open country): mume:6979512 down - (stated) \"the path you left below you\""
+    },
+    {
+     "upper": "mume:10566775",
+     "lower": "mume:2162761",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail on a Mountainside (457,-57) over The Trail (457,-58)",
+     "why": "room reading (a stated rise along a way): mume:10566775 south - (stated) \"dipping down to a valley bottom\"; mume:2162761 north + (context) \"near:Trail on a Mountainside = the north room\""
+    },
+    {
+     "upper": "mume:15836717",
+     "lower": "mume:2219340",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Dangerous Road (437,-58) over Rocky Hills (437,-59)",
+     "why": "room reading (a stated rise along a way): mume:15836717 south - (stated) \"becomes lost among some low hills\"; mume:2219340 north = (context) \"the level of every way: near:Rocky Hills\""
+    },
+    {
+     "upper": "mume:16455382",
+     "lower": "mume:248036",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Angmarian Trail (445,-44) over Angmarian Trail (445,-45)",
+     "why": "room reading (a stated rise along a way): mume:248036 north + (stated) \"follow the path up the valley-side.\"; mume:16455382 south - (context) \"near:Angmarian Trail = the south room\""
+    },
+    {
+     "upper": "mume:1751117",
+     "lower": "mume:2504072",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "At a Glacier (450,-41) over Bend around the Mountain (450,-40)",
+     "why": "room reading (a stated rise along a way): mume:1751117 north -- (stated) \"lying several hundreds of metres\"; mume:2504072 south = (context) \"the level of every way: near:A Safe Trail\""
+    },
+    {
+     "upper": "mume:15126813",
+     "lower": "mume:2575290",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Trail (429,-66) over Trail through a Rising Valley (428,-66)",
+     "why": "room reading (a stated rise along a way): mume:15126813 west - (stated) \"sloping down steeply to the west\"; mume:2575290 east + (stated) \"ascends steeply upward to the east\""
+    },
+    {
+     "upper": "mume:16721970",
+     "lower": "mume:2634133",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Almost at the Top (448,-48) over South Side of a Mountain (447,-49)",
+     "why": "room reading (a way up or down in open country): mume:16721970 down - (stated) \"travel down the mountainside again\"; mume:2634133 up ++ (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:4862538",
+     "lower": "mume:2650541",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Way through the Burned Forest (426,-61) over Burned Forest (424,-71)",
+     "why": "room reading (a way up or down in open country): mume:2650541 up + (stated) \"heading\nupwards\"; mume:4862538 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:14931362",
+     "lower": "mume:272145",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Path near the Cliffs (394,-58) over Junction in the Trail (394,-59)",
+     "why": "room reading (a stated rise along a way): mume:272145 north + (stated) \"leading north up to a cliff\"; mume:14931362 south - (context) \"near:Junction in the Trail = the south room\""
+    },
+    {
+     "upper": "mume:213084",
+     "lower": "mume:275377",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Slope up the Mountain (439,-41) over Slope up the Mountain (439,-42)",
+     "why": "room reading (a stated rise along a way): mume:275377 north + (stated) \"heading further up the mountain\"; mume:213084 south - (context) \"exit:south\""
+    },
+    {
+     "upper": "mume:14962609",
+     "lower": "mume:2764404",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (438,-51) over On a River (437,-51)",
+     "why": "room reading (a stated rise along a way): mume:2764404 east + (stated) \"continues toward its source\"; mume:14962609 west - (stated) \"significantly greater to the west\""
+    },
+    {
+     "upper": "mume:9975462",
+     "lower": "mume:2808919",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Top of the Mountain Slope (467,-62) over Edge of a Small Forest (468,-62)",
+     "why": "room reading (a stated rise along a way): mume:2808919 west + (stated) \"the rocky slope continue till\"; mume:9975462 east - (context) \"near:Edge of a Small Forest = the east room\""
+    },
+    {
+     "upper": "mume:4287255",
+     "lower": "mume:2897835",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Small Crossing (453,-52) over At the Base of a Cliff (452,-52)",
+     "why": "room reading (a stated rise along a way): mume:4287255 west - (stated) \"sloping downwards to the west\""
+    },
+    {
+     "upper": "mume:10216062",
+     "lower": "mume:2949595",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (448,-56) over Misty Mountains (448,-57)",
+     "why": "room reading (a stated rise along a way): mume:10216062 south - (stated) \"falling into a lower part\"; mume:2949595 north + (context) \"exit:north\""
+    },
+    {
+     "upper": "mume:1190327",
+     "lower": "mume:2955895",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Littered Grounds in the Cavern (430,-73) over Dark Hole in the Cavern (431,-73)",
+     "why": "room reading (a stated rise along a way): mume:2955895 west + (implied) \"slope toward the north and west\"; mume:1190327 east = (context) \"the level of every way: near:all CAVERN\""
+    },
+    {
+     "upper": "mume:1362718",
+     "lower": "mume:2955895",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Dusty Grounds in a Cavern (431,-72) over Dark Hole in the Cavern (431,-73)",
+     "why": "room reading (a stated rise along a way): mume:2955895 north + (implied) \"edges slope toward the north\"; mume:1362718 south = (context) \"the level of every way: near:all CAVERN\""
+    },
+    {
+     "upper": "mume:9467905",
+     "lower": "mume:2982552",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Worn Foothills (425,-57) over West of the Worn Foothills (424,-57)",
+     "why": "room reading (a stated rise along a way): mume:9467905 west - (stated) \"West of here, the hills get\"; mume:2982552 east = (context) \"the level of every way: near:Worn Foothills\""
+    },
+    {
+     "upper": "mume:1558171",
+     "lower": "mume:2983571",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Small Path (463,-55) over Small Crossing (463,-56)",
+     "why": "room reading (a stated rise along a way): mume:1558171 south - (stated) \"leads downwards and out to the\"; mume:2983571 north + (context) \"near:Small Path = the north room\""
+    },
+    {
+     "upper": "mume:543206",
+     "lower": "mume:2987498",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Road through the Lower Pass (464,-58) over Road through the Lower Pass (465,-58)",
+     "why": "room reading (a stated rise along a way): mume:543206 east - (implied) \"leave the mountains and head\""
+    },
+    {
+     "upper": "mume:13719555",
+     "lower": "mume:3023262",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Narrow Pass (426,-64) over Western end of a Narrow Pass (425,-64)",
+     "why": "room reading (a stated rise along a way): mume:3023262 east + (stated) \"gradually climb to the east\"; mume:13719555 west - (context) \"near:Western end of a Narrow Pass = the west room\""
+    },
+    {
+     "upper": "mume:3677675",
+     "lower": "mume:3067970",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Under the Cliff (442,-52) over Trail along a River (443,-52)",
+     "why": "room reading (a stated rise along a way): mume:3677675 east - (stated) \"gets much closer to the river\""
+    },
+    {
+     "upper": "mume:8999819",
+     "lower": "mume:3067970",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail along a River (444,-52) over Trail along a River (443,-52)",
+     "why": "room reading (a stated rise along a way): mume:3067970 east + (stated) \"stream becomes more narrow as its source nears\""
+    },
+    {
+     "upper": "mume:14519104",
+     "lower": "mume:3071024",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Sloping Corridor (448,-67) over Mineshaft (447,-67)",
+     "why": "room reading (a stated rise along a way): mume:3071024 east + (stated) \"slopes up to the east\""
+    },
+    {
+     "upper": "mume:16023733",
+     "lower": "mume:3131070",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Hill above the Burned Forest (424,-69) over Burned Forest (424,-70)",
+     "why": "room reading (a stated rise along a way): mume:16023733 south - (stated) \"This hill rises out of the\"; mume:3131070 north + (stated) \"there's a small hill\""
+    },
+    {
+     "upper": "mume:15585549",
+     "lower": "mume:3144548",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Hills (415,-62) over Low Hills (414,-62)",
+     "why": "room reading (a stated rise along a way): mume:3144548 east + (stated) \"continuing east, they become high and\""
+    },
+    {
+     "upper": "mume:13442824",
+     "lower": "mume:3278185",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Path around the Mountain (432,-41) over Path to the Valley (434,-41)",
+     "why": "room reading (a stated rise along a way): mume:3278185 west + (stated) \"west up to the mountain\"; mume:13442824 east - (context) \"near:Path to the Valley = the east room\""
+    },
+    {
+     "upper": "mume:2090851",
+     "lower": "mume:3296058",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Low Hills (461,-45) over Low Hills (461,-46)",
+     "why": "room reading (a stated rise along a way): mume:3296058 north + (stated) \"moving slightly upwards when you\"; mume:2090851 south - (context) \"near:Low Hills = the south room\""
+    },
+    {
+     "upper": "mume:13057154",
+     "lower": "mume:331881",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Trail to the High Pass (466,-57) over Road to the Lower Pass (467,-57)",
+     "why": "room reading (a stated rise along a way): mume:13057154 east - (implied) \"to the east it becomes wider\"; mume:331881 west + (context) \"exit:west\""
+    },
+    {
+     "upper": "mume:97486",
+     "lower": "mume:331881",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Green Slope (467,-56) over Road to the Lower Pass (467,-57)",
+     "why": "room reading (a stated rise along a way): mume:97486 south - (stated) \"grassy slope leads down from\"; mume:331881 north + (context) \"near:Green Slope = the north room\""
+    },
+    {
+     "upper": "mume:3023262",
+     "lower": "mume:3334902",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Western end of a Narrow Pass (425,-64) over Thriving Valley (425,-65)",
+     "why": "room reading (a stated rise along a way): mume:3023262 south -- (stated) \"suddenly descending to the south\"; mume:3334902 north + (context) \"near:Western end of a Narrow Pass = the north room\""
+    },
+    {
+     "upper": "mume:1743852",
+     "lower": "mume:3363643",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Demolished Gate in a Rockwall (427,-67) over Trail before a Darkened Delve (427,-66)",
+     "why": "room reading (a stated rise along a way): mume:3363643 south + (stated) \"steep mountains rise suddenly\"; mume:1743852 north = (context) \"the level of every way: near:Dark Tunnel\""
+    },
+    {
+     "upper": "mume:2575290",
+     "lower": "mume:3363643",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail through a Rising Valley (428,-66) over Trail before a Darkened Delve (427,-66)",
+     "why": "room reading (a stated rise along a way): mume:2575290 west - (stated) \"slopes downward westerly\"; mume:3363643 east = (context) \"the level of every way: near:Valley Trail South of a Ravine\""
+    },
+    {
+     "upper": "mume:824583",
+     "lower": "mume:3392374",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Angmarian Trail (441,-47) over Angmarian Trail (442,-47)",
+     "why": "room reading (a stated rise along a way): mume:3392374 west + (stated) \"higher up into the mountains\"; mume:824583 east = (context) \"the level of every way: near:Angmarian Trail\""
+    },
+    {
+     "upper": "mume:13001504",
+     "lower": "mume:3418077",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Broken Mountains (421,-62) over Broken Mountains (420,-62)",
+     "why": "room reading (a stated rise along a way): mume:13001504 west - (implied) \"leads down the mountainside\"; mume:3418077 east + (context) \"near:Broken Mountains = the east room\""
+    },
+    {
+     "upper": "mume:15497907",
+     "lower": "mume:3430344",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (459,-65) over On a Mountainside (460,-65)",
+     "why": "room reading (a stated rise along a way): mume:3430344 west + (stated) \"climb\"; mume:15497907 east - (stated) \"descend the mountain to a valley\""
+    },
+    {
+     "upper": "mume:5905677",
+     "lower": "mume:3437136",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Large Corridor (449,-68) over Sloping Corridor (448,-68)",
+     "why": "room reading (a stated rise along a way): mume:5905677 west - (stated) \"to the west it descends\"; mume:3437136 east + (context) \"near:Large Corridor = the east room\""
+    },
+    {
+     "upper": "mume:12507197",
+     "lower": "mume:3466531",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Junction (440,-51) over Near a Fork (440,-52)",
+     "why": "room reading (a stated rise along a way): mume:12507197 south - (stated) \"dipping down into the valley\"; mume:3466531 north + (context) \"near:Junction = the north room\""
+    },
+    {
+     "upper": "mume:10661606",
+     "lower": "mume:3556893",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Trail (424,-56) over Trail to the Misty Mountains (423,-56)",
+     "why": "room reading (a stated rise along a way): mume:3556893 east + (stated) \"it rises up to\""
+    },
+    {
+     "upper": "mume:10470035",
+     "lower": "mume:3612830",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bottom of a Crack (452,-42) over Bend in the Tunnel (452,-41)",
+     "why": "room reading (a stated rise along a way): mume:3612830 south + (stated) \"a tunnel sloping upwards to the\"; mume:10470035 north - (context) \"near:Bend in the Tunnel = the north room\""
+    },
+    {
+     "upper": "mume:5605080",
+     "lower": "mume:3645344",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rising Hills (418,-62) over Rising Hills (417,-62)",
+     "why": "room reading (a stated rise along a way): mume:3645344 east + (stated) \"to the mountains of the east\"; mume:5605080 west - (context) \"near:Rising Hills = the west room\""
+    },
+    {
+     "upper": "mume:14766490",
+     "lower": "mume:3646045",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Path by the River (414,-54) over Tributary of the Bruinen (414,-55)",
+     "why": "room reading (a stated rise along a way): mume:14766490 south -- (stated) \"immediate drop from the edge\"; mume:3646045 north + (context) \"near:A Path by the River = the north room\""
+    },
+    {
+     "upper": "mume:7408533",
+     "lower": "mume:3646045",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tributary of the Bruinen (415,-55) over Tributary of the Bruinen (414,-55)",
+     "why": "room reading (a stated rise along a way): mume:7408533 west - (stated) \"make travel west very easy\"; mume:3646045 east = (context) \"the level of every way: exit:east\""
+    },
+    {
+     "upper": "mume:10117668",
+     "lower": "mume:3647299",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail beside a Peak (452,-55) over Trail through the Mountains (451,-55)",
+     "why": "room reading (a stated rise along a way): mume:3647299 east + (stated) \"towards a ridge in the east\""
+    },
+    {
+     "upper": "mume:11757869",
+     "lower": "mume:3762628",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Peaceful Rapids (425,-54) over Tributary of the Bruinen (424,-54)",
+     "why": "room reading (a stated rise along a way): mume:3762628 east + (stated) \"rapids that are further upstream\"; mume:11757869 west - (context) \"exit:west\""
+    },
+    {
+     "upper": "mume:5795031",
+     "lower": "mume:3798050",
+     "least": 0.25,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Bend in the Path (400,-56) over Bend in the Path (400,-57)",
+     "why": "room reading (a stated rise along a way): mume:3798050 north + (implied) \"a mountain chain in the north\"; mume:5795031 south = (implied) \"The plains stretch north\""
+    },
+    {
+     "upper": "mume:2040946",
+     "lower": "mume:3856049",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Icy Cave (450,-38) over Winding Tunnel (449,-38)",
+     "why": "room reading (a stated rise along a way): mume:3856049 up + (stated) \"leading upwards into a cave.\"; mume:2040946 down - (stated) \"one leading down into a\""
+    },
+    {
+     "upper": "mume:4431404",
+     "lower": "mume:4046692",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Narrow Ridge (436,-46) over Broad Plateau (435,-46)",
+     "why": "room reading (a stated rise along a way): mume:4046692 east + (stated) \"climb up to a ridge\"; mume:4431404 west - (context) \"near:Broad Plateau = the west room\""
+    },
+    {
+     "upper": "mume:14038038",
+     "lower": "mume:4086870",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Plateau (438,-48) over Dark Valley (438,-47)",
+     "why": "room reading (a stated rise along a way): mume:14038038 north - (stated) \"a dark valley to the north\"; mume:4086870 south + (context) \"near:Plateau = the south room\""
+    },
+    {
+     "upper": "mume:7077558",
+     "lower": "mume:4140369",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (451,-58) over Among the Mountains (451,-57)",
+     "why": "room reading (a stated rise along a way): mume:4140369 south + (stated) \"Although it's a steep climb\"; mume:7077558 north - (context) \"near:Among the Mountains = the north room\""
+    },
+    {
+     "upper": "mume:10610333",
+     "lower": "mume:4167791",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail (417,-46) over Trail (417,-47)",
+     "why": "room reading (a stated rise along a way): mume:4167791 north + (stated) \"The mountain trail climbs up\""
+    },
+    {
+     "upper": "mume:13887497",
+     "lower": "mume:4232985",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tributary of the Bruinen (420,-55) over Tributary of the Bruinen (419,-55)",
+     "why": "room reading (a stated rise along a way): mume:13887497 west - (stated) \"still flows westward\"; mume:4232985 east + (context) \"upstream\""
+    },
+    {
+     "upper": "mume:8461912",
+     "lower": "mume:4287255",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Trail (453,-51) over A Small Crossing (453,-52)",
+     "why": "room reading (a way up or down in open country): mume:4287255 up + (stated) \"walk up to the trail\"; mume:8461912 down - (context) \"near:A Small Crossing = the down room\""
+    },
+    {
+     "upper": "mume:8978779",
+     "lower": "mume:430677",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Rocky Hill (458,-50) over Trail around the Mountain (458,-49)",
+     "why": "room reading (a way up or down in open country): mume:430677 up + (stated) \"have to climb up to continue\"; mume:8978779 down - (stated) \"Below you, a trail leads northwards\""
+    },
+    {
+     "upper": "mume:8009431",
+     "lower": "mume:463301",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Path to the Mountains (455,-51) over Winding Trail (454,-51)",
+     "why": "room reading (a stated rise along a way): mume:8009431 west - (stated) \"trail leading further down to the lowlands\"; mume:463301 east + (stated) \"the trail climbs tall mountains\""
+    },
+    {
+     "upper": "mume:10454839",
+     "lower": "mume:4643203",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail (443,-51) over Bend in the Trail (444,-51)",
+     "why": "room reading (a stated rise along a way): mume:4643203 west + (stated) \"climbs steadily toward a high pass\""
+    },
+    {
+     "upper": "mume:11613232",
+     "lower": "mume:4763111",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (431,-51) over Bend in the River (430,-51)",
+     "why": "room reading (a stated rise along a way): mume:11613232 west - (stated) \"rushes west at a furious pace\"; mume:4763111 east + (context) \"near:On a River = the east room\""
+    },
+    {
+     "upper": "mume:9467905",
+     "lower": "mume:4764462",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Worn Foothills (425,-57) over Worn Foothills (425,-56)",
+     "why": "room reading (a stated rise along a way): mume:4764462 south + (implied) \"rise up to some mountains south\""
+    },
+    {
+     "upper": "mume:1037371",
+     "lower": "mume:4767493",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (445,-57) over Misty Mountains (445,-56)",
+     "why": "room reading (a way up or down in open country): mume:4767493 up + (stated) \"is a fairly easy\"; mume:1037371 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:585149",
+     "lower": "mume:4807840",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Cliff (399,-58) over Rotten Forest (398,-58)",
+     "why": "room reading (a stated rise along a way): mume:585149 west - (implied) \"Down you can see a trail\"; mume:4807840 east + (context) \"near:Cliff = the east room\""
+    },
+    {
+     "upper": "mume:12059798",
+     "lower": "mume:4857925",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Ridge (419,-39) over Flat Ledge (418,-39)",
+     "why": "room reading (a stated rise along a way): mume:4857925 east + (stated) \"ascending granite terrace is a long\"; mume:12059798 west = (context) \"near:Flat Ledge = the west room\""
+    },
+    {
+     "upper": "mume:11767326",
+     "lower": "mume:4860972",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Pine Forest (469,-62) over Old Dwarven Road (470,-62)",
+     "why": "room reading (a stated rise along a way): mume:4860972 west + (stated) \"Green hills rise to the west\""
+    },
+    {
+     "upper": "mume:7926146",
+     "lower": "mume:4902620",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Dirty Trail (422,-58) over Filthy Cave (421,-63)",
+     "why": "room reading (a stated rise along a way): mume:7926146 down - (implied) \"A hole, in the middle\"; mume:4902620 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:822402",
+     "lower": "mume:5017022",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tributary of the Bruinen (411,-56) over Tributary of the Bruinen (410,-56)",
+     "why": "room reading (a stated rise along a way): mume:822402 west - (stated) \"flows strongly west\"; mume:5017022 east = (context) \"the level of every way: exit:east\""
+    },
+    {
+     "upper": "mume:14147759",
+     "lower": "mume:5247308",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Deep Valley (448,-46) over Pristine Lake (448,-45)",
+     "why": "room reading (a stated rise along a way): mume:5247308 south + (stated) \"of rocky ground extends between the\"; mume:14147759 north - (context) \"near:Pristine Lake = the north room\""
+    },
+    {
+     "upper": "mume:2826037",
+     "lower": "mume:5353228",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Flat Terrace (423,-47) over Terrace (423,-46)",
+     "why": "room reading (a way up or down in open country): mume:2826037 down - (stated) \"hop down to another terrace\"; mume:5353228 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:9599188",
+     "lower": "mume:5380399",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A High, Flattened Hill (421,-42) over A Flat Dell (422,-42)",
+     "why": "room reading (a way up or down in open country): mume:9599188 down - (implied) \"sharp, steeply rising sides\"; mume:5380399 up ++ (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:10335322",
+     "lower": "mume:543206",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Road through the Lower Pass (463,-58) over Road through the Lower Pass (464,-58)",
+     "why": "room reading (a stated rise along a way): mume:543206 west + (stated) \"climb the pass to the west\""
+    },
+    {
+     "upper": "mume:13143815",
+     "lower": "mume:5464965",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Entering the Foothills (429,-56) over Trail Meets a Tributary of the Bruinen (429,-55)",
+     "why": "room reading (a stated rise along a way): mume:5464965 south + (stated) \"You start your climb up into\"; mume:13143815 north - (stated) \"behind and below you\""
+    },
+    {
+     "upper": "mume:5890180",
+     "lower": "mume:5512125",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Branch of the Bruinen (405,-54) over Branch of the Bruinen (405,-55)",
+     "why": "room reading (a stated rise along a way): mume:5890180 south - (stated) \"pushes your southward\"; mume:5512125 north = (context) \"the level of every way: exit:north\""
+    },
+    {
+     "upper": "mume:121826",
+     "lower": "mume:5594869",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Sunken Slope (427,-49) over Sunken Slope (428,-49)",
+     "why": "room reading (a stated rise along a way): mume:121826 east - (stated) \"at the beginning of the incline\"; mume:5594869 west + (context) \"near:Sunken Slope = the west room\""
+    },
+    {
+     "upper": "mume:13346417",
+     "lower": "mume:5605080",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rising Hills (419,-62) over Rising Hills (418,-62)",
+     "why": "room reading (a stated rise along a way): mume:5605080 east + (stated) \"elevation increases quickly as you travel to the east\"; mume:13346417 west = (context) \"the level of every way: near:Rising Hills\""
+    },
+    {
+     "upper": "mume:6958928",
+     "lower": "mume:5618182",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Before a Cliff (404,-58) over Steppes (404,-59)",
+     "why": "room reading (a stated rise along a way): mume:5618182 north + (stated) \"and north the cliffs\"; mume:6958928 south = (context) \"the level of every way: near:Steppes\""
+    },
+    {
+     "upper": "mume:10415786",
+     "lower": "mume:579568",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "River (444,-53) over River (443,-53)",
+     "why": "room reading (a stated rise along a way): mume:579568 east + (stated) \"follow it east\"; mume:10415786 west - (stated) \"continues its journey\""
+    },
+    {
+     "upper": "mume:12127772",
+     "lower": "mume:5802114",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rocky Hills (438,-60) over Rocky Hills (437,-60)",
+     "why": "room reading (a stated rise along a way): mume:5802114 east + (stated) \"slanted rock tables, all tilted up\""
+    },
+    {
+     "upper": "mume:7693913",
+     "lower": "mume:5806307",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Narrow Ridge (436,-45) over Broad Plateau (435,-45)",
+     "why": "room reading (a way up or down in open country): mume:7693913 down - (stated) \"walk down to the\"; mume:5806307 up + (context) \"near:Narrow Ridge = the up room\""
+    },
+    {
+     "upper": "mume:13170287",
+     "lower": "mume:5806366",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Along a Stone Wall (422,-47) over Square Niche (422,-46)",
+     "why": "room reading (a stated rise along a way): mume:5806366 south + (stated) \"sunk about a yard and a half\"; mume:13170287 north - (context) \"near:Square Niche = the north room\""
+    },
+    {
+     "upper": "mume:4009165",
+     "lower": "mume:5813834",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Narrow Pass (424,-62) over Misty Mountains (423,-62)",
+     "why": "room reading (a stated rise along a way): mume:5813834 east ++ (stated) \"your climb gets much steeper\"; mume:4009165 west - (stated) \"descend from this place\""
+    },
+    {
+     "upper": "mume:11453510",
+     "lower": "mume:5867463",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Slope (467,-61) over Rocky Plains (467,-60)",
+     "why": "room reading (a stated rise along a way): mume:5867463 south + (stated) \"slope rises all the way to\"; mume:11453510 north - (context) \"near:Rocky Plains = the north room\""
+    },
+    {
+     "upper": "mume:13877011",
+     "lower": "mume:586765",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Mine Entrance (439,-59) over Hollow in the Mountain (440,-59)",
+     "why": "room reading (a stated rise along a way): mume:13877011 east - (implied) \"burrows deeper\""
+    },
+    {
+     "upper": "mume:9472653",
+     "lower": "mume:586765",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Sloping Tunnel (441,-59) over Hollow in the Mountain (440,-59)",
+     "why": "room reading (a stated rise along a way): mume:586765 up + (stated) \"with a steep incline from\"; mume:9472653 down - (stated) \"leads deeper down under the mountain\""
+    },
+    {
+     "upper": "mume:5374711",
+     "lower": "mume:5905677",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Handsome Cavern (450,-68) over Large Corridor (449,-68)",
+     "why": "room reading (a stated rise along a way): mume:5905677 east + (implied) \"to the west it descends\"; mume:5374711 west - (context) \"near:Large Corridor = the west room\""
+    },
+    {
+     "upper": "mume:507391",
+     "lower": "mume:5928717",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Raised Dais (427,-40) over Wide Stairs (427,-41)",
+     "why": "room reading (a stated rise along a way): mume:5928717 up + (stated) \"wide, shallow stairs leads up to\"; mume:507391 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:11276882",
+     "lower": "mume:5929766",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Angmarian Trail (446,-43) over A Steep Mountainside (447,-43)",
+     "why": "room reading (a stated rise along a way): mume:11276882 east -- (stated) \"a short and fast way down\"; mume:5929766 west + (implied) \"Far above you a trail\""
+    },
+    {
+     "upper": "mume:11638440",
+     "lower": "mume:6046056",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail through the Mountains (464,-56) over Sharp Bend (464,-57)",
+     "why": "room reading (a way up or down in open country): mume:6046056 up + (stated) \"going up the mountain side\"; mume:11638440 down - (context) \"near:Sharp Bend = the down room\""
+    },
+    {
+     "upper": "mume:16104795",
+     "lower": "mume:6062549",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (440,-68) over A Gentle Slope (439,-68)",
+     "why": "room reading (a way up or down in open country): mume:16104795 down - (stated) \"climb down the mountain pretty easily\"; mume:6062549 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:14978911",
+     "lower": "mume:6110050",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Near the Top (439,-43) over Slope up the Mountain (439,-44)",
+     "why": "room reading (a way up or down in open country): mume:6110050 up + (stated) \"head up to the top\"; mume:14978911 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:12855272",
+     "lower": "mume:6130636",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Steep Slope (455,-47) over Pebbled Path (456,-47)",
+     "why": "room reading (a stated rise along a way): mume:12855272 east - (stated) \"go back down to your east\"; mume:6130636 west + (implied) \"A steep slope leads to the\""
+    },
+    {
+     "upper": "mume:12066109",
+     "lower": "mume:6185052",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High Chamber (436,-66) over Confluence of Tunnels (436,-67)",
+     "why": "room reading (a stated rise along a way): mume:12066109 down - (stated) \"leads down to the south\"; mume:6185052 up + (context) \"near:High Chamber = the up room\""
+    },
+    {
+     "upper": "mume:928337",
+     "lower": "mume:6239600",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Inside the Cold Crack (440,-36) over Freezing Cave (440,-37)",
+     "why": "room reading (a way up or down in open country): mume:928337 down - (stated) \"down further into the mountain\"; mume:6239600 up + (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:11011448",
+     "lower": "mume:6274670",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Trail along a River (435,-52) over A Trail along a River (436,-52)",
+     "why": "room reading (a stated rise along a way): mume:11011448 east - (stated) \"trail begins to head down toward\"; mume:6274670 west = (context) \"the level of every way: near:all FIELD\""
+    },
+    {
+     "upper": "mume:8114520",
+     "lower": "mume:6375599",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail to the Misty Mountains (419,-56) over Trail to the Misty Mountains (418,-56)",
+     "why": "room reading (a stated rise along a way): mume:6375599 east + (stated) \"the path rises to the east\"; mume:8114520 west - (context) \"near:Trail to the Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:3726030",
+     "lower": "mume:6409420",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Trail (449,-54) over Trail over a Mountain Top (448,-54)",
+     "why": "room reading (a stated rise along a way): mume:6409420 east + (stated) \"the peak just east of here\"; mume:3726030 west - (context) \"exit:west\""
+    },
+    {
+     "upper": "mume:10638113",
+     "lower": "mume:6429296",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountainside (457,-62) over In a Valley (460,-62)",
+     "why": "room reading (a stated rise along a way): mume:6429296 west + (stated) \"climb the mountain to the west\"; mume:10638113 east - (stated) \"you can descend into the valley\""
+    },
+    {
+     "upper": "mume:13883181",
+     "lower": "mume:6460122",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail (421,-46) over Valley Entrance (421,-47)",
+     "why": "room reading (a stated rise along a way): mume:13883181 south - (stated) \"dips down back into a sheltered nook\"; mume:6460122 north + (context) \"near:Trail = the north room\""
+    },
+    {
+     "upper": "mume:9977426",
+     "lower": "mume:6480684",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High on a Mountain (442,-44) over On a Mountain (442,-45)",
+     "why": "room reading (a stated rise along a way): mume:6480684 north + (stated) \"the steep slope continues\"; mume:9977426 south - (context) \"near:On a Mountain = the south room\""
+    },
+    {
+     "upper": "mume:15920999",
+     "lower": "mume:648894",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a River (433,-51) over On a River (432,-51)",
+     "why": "room reading (a stated rise along a way): mume:15920999 west - (stated) \"torrent rages westward, threatening to sweep\"; mume:648894 east + (context) \"near:On a River = the east room\""
+    },
+    {
+     "upper": "mume:13054360",
+     "lower": "mume:6491210",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Steep Tunnel (448,-36) over Dried-up Underground Stream (449,-36)",
+     "why": "room reading (a stated rise along a way): mume:6491210 west + (stated) \"Small steps have been carved into\""
+    },
+    {
+     "upper": "mume:6946046",
+     "lower": "mume:6511312",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (431,-61) over Deep Ravine (431,-60)",
+     "why": "room reading (a stated rise along a way): mume:6511312 south + (stated) \"more climbing\"; mume:6946046 north - (context) \"near:Deep Ravine = the north room\""
+    },
+    {
+     "upper": "mume:9399081",
+     "lower": "mume:6553227",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail through the Mountains (456,-55) over Trail through the Mountains (457,-55)",
+     "why": "room reading (a stated rise along a way): mume:6553227 west + (stated) \"the path leads up a mountain\"; mume:9399081 east = (context) \"the level of every way: near:Trail through the Mountains\""
+    },
+    {
+     "upper": "mume:1640392",
+     "lower": "mume:6556220",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail (448,-50) over South of the Trail (448,-51)",
+     "why": "room reading (a stated rise along a way): mume:6556220 north + (stated) \"the trail is leading upwards\"; mume:1640392 south = (context) \"the level of every way: near:Trail\""
+    },
+    {
+     "upper": "mume:11453510",
+     "lower": "mume:6719173",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Slope (467,-61) over Small Forest (468,-61)",
+     "why": "room reading (a stated rise along a way): mume:11453510 east - (stated) \"A small forest can be seen below the\"; mume:6719173 west + (context) \"near:Mountain Slope = the west room\""
+    },
+    {
+     "upper": "mume:12896620",
+     "lower": "mume:6789695",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountainside (460,-63) over In a Valley (461,-63)",
+     "why": "room reading (a stated rise along a way): mume:6789695 west + (stated) \"a trail leading up the side\"; mume:12896620 east - (stated) \"descend further into the valley bottom\""
+    },
+    {
+     "upper": "mume:609340",
+     "lower": "mume:6958928",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Base of a Cliff (405,-58) over Before a Cliff (404,-58)",
+     "why": "room reading (a stated rise along a way): mume:6958928 east + (stated) \"The ground rises, approaching the\"; mume:609340 west = (context) \"near:Before a Cliff = the west room\""
+    },
+    {
+     "upper": "mume:7659154",
+     "lower": "mume:7114996",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Blind Gulch (423,-41) over Ravine (422,-41)",
+     "why": "room reading (a stated rise along a way): mume:7114996 east + (implied) \"rising area of rough, rocky\"; mume:7659154 west = (context) \"the level of every way: near:Ravine\""
+    },
+    {
+     "upper": "mume:275377",
+     "lower": "mume:7183698",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Slope up the Mountain (439,-42) over Edge of the Misty Forest (438,-42)",
+     "why": "room reading (a way up or down in open country): mume:275377 down - (stated) \"walk down the slope\"; mume:7183698 up + (context) \"near:Slope up the Mountain = the up room\""
+    },
+    {
+     "upper": "mume:14111192",
+     "lower": "mume:7243966",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Among the Mountains (450,-57) over Misty Mountains (449,-57)",
+     "why": "room reading (a way up or down in open country): mume:7243966 up + (stated) \"you notice a shelf that\""
+    },
+    {
+     "upper": "mume:2949595",
+     "lower": "mume:7243966",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (448,-57) over Misty Mountains (449,-57)",
+     "why": "room reading (a stated rise along a way): mume:7243966 west + (stated) \"the valley slopes upwards\"; mume:2949595 east - (stated) \"Sloping upwards from the east\""
+    },
+    {
+     "upper": "mume:429176",
+     "lower": "mume:7243966",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (449,-56) over Misty Mountains (449,-57)",
+     "why": "room reading (a stated rise along a way): mume:429176 south - (stated) \"the slope down to the south\"; mume:7243966 north + (stated) \"the valley slopes upwards\""
+    },
+    {
+     "upper": "mume:13624520",
+     "lower": "mume:7325523",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rugged Mountains (429,-64) over Mountain Dead End (430,-64)",
+     "why": "room reading (a stated rise along a way): mume:7325523 west + (stated) \"the mountains climb more gradual\""
+    },
+    {
+     "upper": "mume:6719173",
+     "lower": "mume:7339984",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Small Forest (468,-61) over Bend in the Old Dwarven Road (469,-61)",
+     "why": "room reading (a stated rise along a way): mume:7339984 west + (stated) \"To the west the pine-forest rises\""
+    },
+    {
+     "upper": "mume:4270548",
+     "lower": "mume:7353266",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Path to the Mountains (456,-50) over Sloping Ground (455,-50)",
+     "why": "room reading (a stated rise along a way): mume:4270548 west - (stated) \"you can go down to the lowlands\"; mume:7353266 east + (context) \"near:Path to the Mountains = the east room\""
+    },
+    {
+     "upper": "mume:15250635",
+     "lower": "mume:7370051",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Creaking Bridge (456,-46) over Mountain River (458,-38)",
+     "why": "room reading (a way up or down in open country): mume:15250635 down - (stated) \"enter the river itself down here\"; mume:7370051 up ++ (stated) \"leave up back to the bridge\""
+    },
+    {
+     "upper": "mume:13573959",
+     "lower": "mume:7402394",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (455,-57) over On the Mountainside (456,-57)",
+     "why": "room reading (a stated rise along a way): mume:7402394 west ++ (stated) \"climb further up this magnificent mountain\"; mume:13573959 east - (context) \"near:On the Mountainside = the east room\""
+    },
+    {
+     "upper": "mume:15836717",
+     "lower": "mume:7418982",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Dangerous Road (437,-58) over Deep Valley (436,-58)",
+     "why": "room reading (a stated rise along a way): mume:7418982 east + (stated) \"slopes steeply upward to the east\"; mume:15836717 west -- (implied) \"deep valley filled with a dark\""
+    },
+    {
+     "upper": "mume:1338986",
+     "lower": "mume:7521152",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "River Valley (434,-50) over River Valley (433,-50)",
+     "why": "room reading (a stated rise along a way): mume:7521152 east + (implied) \"valley starts to slope up\""
+    },
+    {
+     "upper": "mume:4057499",
+     "lower": "mume:7542499",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Cliff (395,-58) over Rocky Path (395,-57)",
+     "why": "room reading (a stated rise along a way): mume:7542499 south ++ (implied) \"you can climb up to its top\"; mume:4057499 north - (context) \"near:Rocky Path = the north room\""
+    },
+    {
+     "upper": "mume:12464547",
+     "lower": "mume:7544611",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Gentle Slope (436,-54) over Narrow Canyon (436,-53)",
+     "why": "room reading (a stated rise along a way): mume:7544611 south + (stated) \"ground slopes gently upward for a while\"; mume:12464547 north - (implied) \"is the floor of a canyon\""
+    },
+    {
+     "upper": "mume:5651061",
+     "lower": "mume:7608791",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Deep in the Mountains (424,-63) over Mountain Pass (424,-64)",
+     "why": "room reading (a stated rise along a way): mume:7608791 north + (implied) \"pass between tall mountains descends southerly\"; mume:5651061 south - (implied) \"descend to flat land in the\""
+    },
+    {
+     "upper": "mume:3455616",
+     "lower": "mume:7667063",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (446,-55) over Misty Mountains (447,-57)",
+     "why": "room reading (a way up or down in open country): mume:3455616 down - (stated) \"Looking back down the direction you came\"; mume:7667063 up ++ (stated) \"you can climb up\""
+    },
+    {
+     "upper": "mume:579568",
+     "lower": "mume:7851910",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "River (443,-53) over On a River (441,-53)",
+     "why": "room reading (a stated rise along a way): mume:579568 west - (stated) \"follow the water west\"; mume:7851910 east + (context) \"exit:east\""
+    },
+    {
+     "upper": "mume:11747211",
+     "lower": "mume:7855578",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Entrance to a Cave (452,-68) over Falling down a Cliff (453,-68)",
+     "why": "room reading (a stated rise along a way): mume:11747211 east -- (stated) \"ends abruptly at a sheer cliff\"; mume:7855578 west = (context) \"near:Entrance to a Cave = the west room\""
+    },
+    {
+     "upper": "mume:16600828",
+     "lower": "mume:7858619",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Craggy Summit in the Misty Mountains (427,-63) over Steep Slope (426,-63)",
+     "why": "room reading (a stated rise along a way): mume:7858619 east + (stated) \"climbs\nupward into the sky\"; mume:16600828 west - (context) \"near:Steep Slope = the west room\""
+    },
+    {
+     "upper": "mume:2780839",
+     "lower": "mume:7900035",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "At the Top (443,-48) over Dangerous Climb (443,-49)",
+     "why": "room reading (a way up or down in open country): mume:7900035 up + (stated) \"snow covering the peak\"; mume:2780839 down -- (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:3111890",
+     "lower": "mume:8009431",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountain Ridge (454,-52) over Steep Path to the Mountains (455,-51)",
+     "why": "room reading (a way up or down in open country): mume:3111890 down - (stated) \"climb down to the lowlands\"; mume:8009431 up ++ (implied) \"more time climbing than\""
+    },
+    {
+     "upper": "mume:4489276",
+     "lower": "mume:8102616",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Narrow Cleft (437,-67) over Dry Streambed (438,-67)",
+     "why": "room reading (a stated rise along a way): mume:8102616 west + (implied) \"the stream obviously once issued\"; mume:4489276 east - (context) \"near:Dry Streambed = the east room\""
+    },
+    {
+     "upper": "mume:2999201",
+     "lower": "mume:8114520",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail to the Misty Mountains (420,-56) over Trail to the Misty Mountains (419,-56)",
+     "why": "room reading (a stated rise along a way): mume:8114520 east + (stated) \"it climbs, higher and higher\"; mume:2999201 west - (context) \"near:Trail to the Misty Mountains = the west room\""
+    },
+    {
+     "upper": "mume:11696963",
+     "lower": "mume:8141005",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Trail along a River (437,-52) over Wide Canyon (437,-53)",
+     "why": "room reading (a stated rise along a way): mume:11696963 south - (stated) \"leads down into a canyon\"; mume:8141005 north = (context) \"near:A Trail along a River = the north room\""
+    },
+    {
+     "upper": "mume:3841791",
+     "lower": "mume:8141005",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Wide Canyon (437,-54) over Wide Canyon (437,-53)",
+     "why": "room reading (a stated rise along a way): mume:8141005 south + (stated) \"climbing a few rocks and boulders\""
+    },
+    {
+     "upper": "mume:1631956",
+     "lower": "mume:822402",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Tributary of the Bruinen (412,-56) over Tributary of the Bruinen (411,-56)",
+     "why": "room reading (a stated rise along a way): mume:1631956 west - (stated) \"The river flows to the\"; mume:822402 east + (context) \"exit:east\""
+    },
+    {
+     "upper": "mume:3638311",
+     "lower": "mume:8227580",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountains (417,-39) over Marches (417,-40)",
+     "why": "room reading (a stated rise along a way): mume:3638311 south - (stated) \"head back down to a dark\"; mume:8227580 north + (stated) \"mountains, which rise rapidly from the\""
+    },
+    {
+     "upper": "mume:2808919",
+     "lower": "mume:8265220",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Edge of a Small Forest (468,-62) over Rocky Path (468,-63)",
+     "why": "room reading (a stated rise along a way): mume:2808919 south - (stated) \"A path goes down the slope\"; mume:8265220 north = (context) \"the level of every way: near:Orc Camp\""
+    },
+    {
+     "upper": "mume:16329179",
+     "lower": "mume:8266057",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Some Woods (406,-55) over Branch of the Bruinen (406,-54)",
+     "why": "room reading (a stated rise along a way): mume:8266057 south + (stated) \"a slight rising in the ground\"; mume:16329179 north = (context) \"the level of every way: exit:south\""
+    },
+    {
+     "upper": "mume:9081015",
+     "lower": "mume:8266057",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Branch of the Bruinen (406,-53) over Branch of the Bruinen (406,-54)",
+     "why": "room reading (a stated rise along a way): mume:9081015 south - (stated) \"flows to the south\"; mume:8266057 north = (context) \"the level of every way: exit:north\""
+    },
+    {
+     "upper": "mume:6136932",
+     "lower": "mume:8283266",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Road up a Mountain (419,-54) over End of the Cliff (418,-54)",
+     "why": "room reading (a way up or down in open country): mume:8283266 up + (stated) \"way slowly up a hill before\"; mume:6136932 down - (context) \"near:End of the Cliff = the down room\""
+    },
+    {
+     "upper": "mume:9729715",
+     "lower": "mume:8419282",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A Steep Passage (433,-65) over Torchlit Chamber (434,-65)",
+     "why": "room reading (a stated rise along a way): mume:9729715 down - (implied) \"warm breeze coming from below\"; mume:8419282 up + (context) \"near:A Steep Passage = the up room\""
+    },
+    {
+     "upper": "mume:11450314",
+     "lower": "mume:8604653",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (456,-62) over On the Mountainside (456,-58)",
+     "why": "room reading (a stated rise along a way): mume:11450314 north - (stated) \"descend the side of the mountain\"; mume:8604653 south + (context) \"near:On Top of a Mountain = the south room\""
+    },
+    {
+     "upper": "mume:3580697",
+     "lower": "mume:8635837",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Old Path (453,-49) over Dried Out Lake (452,-49)",
+     "why": "room reading (a stated rise along a way): mume:3580697 west - (stated) \"descends gently to the west\"; mume:8635837 east + (implied) \"reached the bottom of the slope\""
+    },
+    {
+     "upper": "mume:2323165",
+     "lower": "mume:8673983",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Dirty Trail (421,-60) over Dirty Trail (422,-60)",
+     "why": "room reading (a stated rise along a way): mume:8673983 west + (implied) \"Twisting west and north, the\""
+    },
+    {
+     "upper": "mume:7792209",
+     "lower": "mume:8673983",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Dirty Trail (422,-59) over Dirty Trail (422,-60)",
+     "why": "room reading (a stated rise along a way): mume:8673983 north + (implied) \"Twisting west and north, the\"; mume:7792209 south = (context) \"the level of every way: near:Dirty Trail\""
+    },
+    {
+     "upper": "mume:2634133",
+     "lower": "mume:8697127",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "South Side of a Mountain (447,-49) over South Side of a Mountain (446,-49)",
+     "why": "room reading (a stated rise along a way): mume:8697127 east + (stated) \"get further up the mountain\""
+    },
+    {
+     "upper": "mume:12468987",
+     "lower": "mume:8721958",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail through the Mountains (459,-55) over Bend in the Trail (460,-55)",
+     "why": "room reading (a stated rise along a way): mume:8721958 west + (stated) \"continues, rising up the side of\"; mume:12468987 east = (context) \"exit:east\""
+    },
+    {
+     "upper": "mume:10333727",
+     "lower": "mume:885976",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountains above a Valley (428,-64) over Thriving Valley Floor (428,-65)",
+     "why": "room reading (a stated rise along a way): mume:10333727 south - (stated) \"A valley opens to the south\"; mume:885976 north + (context) \"near:Mountains above a Valley = the north room\""
+    },
+    {
+     "upper": "mume:383128",
+     "lower": "mume:885976",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Treacherous Slope (429,-65) over Thriving Valley Floor (428,-65)",
+     "why": "room reading (a stated rise along a way): mume:383128 west -- (stated) \"The mountain descends to the west\"; mume:885976 east + (context) \"near:Treacherous Slope = the east room\""
+    },
+    {
+     "upper": "mume:5802114",
+     "lower": "mume:894954",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Rocky Hills (437,-60) over Rocky Hills (436,-60)",
+     "why": "room reading (a stated rise along a way): mume:5802114 west - (implied) \"slanted rock tables, all tilted up\""
+    },
+    {
+     "upper": "mume:15755869",
+     "lower": "mume:8981238",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Trail over a Mountain Top (449,-55) over Trail through the Mountains (450,-55)",
+     "why": "room reading (a way up or down in open country): mume:8981238 up + (stated) \"up towards a mountain top\"; mume:15755869 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:1228060",
+     "lower": "mume:900065",
+     "least": 1.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (427,-58) over Part Way up the Misty Mountains (428,-58)",
+     "why": "room reading (a way up or down in open country): mume:1228060 down -- (stated) \"descend the east face of\"; mume:900065 up + (stated) \"back up into the untamed mountains\""
+    },
+    {
+     "upper": "mume:2987498",
+     "lower": "mume:921655",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Road through the Lower Pass (465,-58) over Road through the Lower Pass (466,-58)",
+     "why": "room reading (a stated rise along a way): mume:921655 west + (stated) \"narrow trail leads up to\"; mume:2987498 east - (context) \"near:Road through the Lower Pass = the east room\""
+    },
+    {
+     "upper": "mume:14038038",
+     "lower": "mume:9469670",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Plateau (438,-48) over Angmarian Trail (439,-49)",
+     "why": "room reading (a stated rise along a way): mume:14038038 east - (stated) \"flat plateau that overlooks the trail\"; mume:9469670 west + (context) \"near:Plateau = the west room\""
+    },
+    {
+     "upper": "mume:13884203",
+     "lower": "mume:9472653",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Twisting and Turning Tunnel (442,-59) over Sloping Tunnel (441,-59)",
+     "why": "room reading (a stated rise along a way): mume:13884203 west - (stated) \"slopes slightly downwards to the west\""
+    },
+    {
+     "upper": "mume:6110050",
+     "lower": "mume:9537890",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Slope up the Mountain (439,-44) over Dark Valley (439,-45)",
+     "why": "room reading (a stated rise along a way): mume:6110050 south - (stated) \"bouncing into the valley far below\"; mume:9537890 north + (context) \"near:Slope up the Mountain = the north room\""
+    },
+    {
+     "upper": "mume:14886924",
+     "lower": "mume:9668276",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Cave Overlooking a Trail (444,-34) over Steep Tunnel (445,-34)",
+     "why": "room reading (a stated rise along a way): mume:9668276 up + (stated) \"higher end of this steeply sloping\"; mume:14886924 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:11554012",
+     "lower": "mume:9686603",
+     "least": 1.0,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Bend in the Road (467,-58) over Cascades (467,-59)",
+     "why": "room reading (a stated rise along a way): mume:11554012 south -- (stated) \"a small cliff, below which\"; mume:9686603 north ++ (stated) \"Northward there is a small cliff\""
+    },
+    {
+     "upper": "mume:431560",
+     "lower": "mume:9686603",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Source of the Stream (466,-59) over Cascades (467,-59)",
+     "why": "room reading (a stated rise along a way): mume:9686603 west + (stated) \"the land tilts sharply upwards\"; mume:431560 east - (context) \"near:Cascades = the east room\""
+    },
+    {
+     "upper": "mume:5867463",
+     "lower": "mume:9686603",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rocky Plains (467,-60) over Cascades (467,-59)",
+     "why": "room reading (a stated rise along a way): mume:9686603 south + (stated) \"climb the rocky bank\"; mume:5867463 north -- (stated) \"a steep drop to a small stream\""
+    },
+    {
+     "upper": "mume:12566682",
+     "lower": "mume:9729715",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Inner Caves (433,-66) over A Steep Passage (433,-65)",
+     "why": "room reading (a stated rise along a way): mume:9729715 south + (implied) \"going down as it goes north\"; mume:12566682 north - (context) \"near:A Steep Passage = the north room\""
+    },
+    {
+     "upper": "mume:15455294",
+     "lower": "mume:9738036",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "The High Hill (412,-62) over Flats (412,-63)",
+     "why": "room reading (a stated rise along a way): mume:15455294 south - (stated) \"rises up above its surroundings\"; mume:9738036 north + (context) \"near:The High Hill = the north room\""
+    },
+    {
+     "upper": "mume:3444974",
+     "lower": "mume:97486",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Small Hill (466,-56) over Green Slope (467,-56)",
+     "why": "room reading (a stated rise along a way): mume:3444974 east - (stated) \"leads down from the small hill\"; mume:97486 west + (context) \"near:Small Hill = the west room\""
+    },
+    {
+     "upper": "mume:11485967",
+     "lower": "mume:9762108",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Warm Ledge (449,-34) over Sloping Tunnel (449,-35)",
+     "why": "room reading (a stated rise along a way): mume:11485967 south - (stated) \"a tunnel slopes sharply downward\"; mume:9762108 north = (context) \"the level of every way: near:Branching Tunnels\""
+    },
+    {
+     "upper": "mume:15098000",
+     "lower": "mume:9975462",
+     "least": 0.5,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "Mountain Ridge (466,-62) over Top of the Mountain Slope (467,-62)",
+     "why": "room reading (a stated rise along a way): mume:15098000 east - (implied) \"make your way down the\"; mume:9975462 west + (context) \"near:Mountain Ridge = the west room\""
+    },
+    {
+     "upper": "mume:2302529",
+     "lower": "mume:13398043",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Rocky Hillock (418,-70) over Base of the Lime-Kiln (417,-70)",
+     "why": "room reading (a way up or down in open country): mume:13398043 up ++ (stated) \"A path leads up around\"; mume:2302529 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:11632883",
+     "lower": "mume:13686190",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High in the Dark Mountains (424,-58) over Dangerous Cliff (424,-59)",
+     "why": "room reading (a way up or down in open country): mume:11632883 down -- (stated) \"Far below is a dangerous\"; mume:13686190 up + (context) \"near:High in the Dark Mountains = the up room\""
+    },
+    {
+     "upper": "mume:6804124",
+     "lower": "mume:10252951",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountainside (454,-58) over In a Deep Gully (452,-59)",
+     "why": "room reading (a way up or down in open country): mume:6804124 down -- (stated) \"down to a deep gully below\"; mume:10252951 up ++ (stated) \"climb back up a narrow channel\""
+    },
+    {
+     "upper": "mume:12433394",
+     "lower": "mume:10872380",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Ledge (439,-53) over On a River (440,-53)",
+     "why": "room reading (a way up or down in open country): mume:10872380 up ++ (stated) \"it may be accessible\"; mume:12433394 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:11032922",
+     "lower": "mume:7620099",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "implied",
+     "names": "A Small Sidetrail (450,-51) over Beneath the Trail (450,-52)",
+     "why": "room reading (a way up or down in open country): mume:11032922 down -- (implied) \"a small lake is lying far below\"; mume:7620099 up ++ (context) \"near:A Small Sidetrail = the up room\""
+    },
+    {
+     "upper": "mume:11382313",
+     "lower": "mume:8844403",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Mountain (456,-43) over Foot of a Mountain (456,-45)",
+     "why": "room reading (a way up or down in open country): mume:8844403 up ++ (stated) \"edged with brown grass leads up\"; mume:11382313 down - (context) \"near:Foot of a Mountain = the down room\""
+    },
+    {
+     "upper": "mume:11439557",
+     "lower": "mume:1444696",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Perilous Path (458,-54) over A Deep Valley (458,-53)",
+     "why": "room reading (a way up or down in open country): mume:1444696 up ++ (stated) \"getting back up may be\"; mume:11439557 north -- (stated) \"falls down to a deep valley\""
+    },
+    {
+     "upper": "mume:14864540",
+     "lower": "mume:11578751",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "High Ledge (426,-50) over Narrow Passage (426,-49)",
+     "why": "room reading (a way up or down in open country): mume:14864540 down -- (stated) \"high above the valley surface\"; mume:11578751 up ++ (stated) \"a rocky route starts directly\""
+    },
+    {
+     "upper": "mume:14907028",
+     "lower": "mume:11581285",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Steep Slope (442,-66) over A Steep Slope (442,-65)",
+     "why": "room reading (a way up or down in open country): mume:11581285 up ++ (stated) \"one can\""
+    },
+    {
+     "upper": "mume:11667171",
+     "lower": "mume:15741979",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (446,-64) over Misty Mountains (446,-63)",
+     "why": "room reading (a way up or down in open country): mume:15741979 up ++ (stated) \"climb up to a close mountain peak\"; mume:11667171 down -- (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:6328321",
+     "lower": "mume:13819380",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Summit (442,-42) over Below the Summit (442,-43)",
+     "why": "room reading (a way up or down in open country): mume:13819380 up ++ (stated) \"accessible by a difficult climb\"; mume:6328321 down -- (implied) \"slope to the south\""
+    },
+    {
+     "upper": "mume:13819380",
+     "lower": "mume:9977426",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Below the Summit (442,-43) over High on a Mountain (442,-44)",
+     "why": "room reading (a way up or down in open country): mume:13819380 down -- (stated) \"Several hundred feet\nbelow\"; mume:9977426 up ++ (context) \"exit:up\""
+    },
+    {
+     "upper": "mume:14209402",
+     "lower": "mume:5553256",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Above a Waterfall (455,-53) over Bottom of the Waterfall (457,-54)",
+     "why": "room reading (a way up or down in open country): mume:5553256 up ++ (stated) \"path leading up the rocks\""
+    },
+    {
+     "upper": "mume:15300499",
+     "lower": "mume:9537890",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Angmarian Trail (439,-47) over Dark Valley (439,-45)",
+     "why": "room reading (a way up or down in open country): mume:15300499 down -- (stated) \"far below you\"; mume:9537890 up ++ (stated) \"far below you\""
+    },
+    {
+     "upper": "mume:15819585",
+     "lower": "mume:4019049",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Top of a Mountain (457,-42) over On a Mountain (457,-43)",
+     "why": "room reading (a way up or down in open country): mume:4019049 up ++ (stated) \"all the way up to the top\"; mume:15819585 down -- (implied) \"get down before you\""
+    },
+    {
+     "upper": "mume:3549942",
+     "lower": "mume:15939033",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Cliff (455,-45) over Bottom of a Cliff (454,-47)",
+     "why": "room reading (a way up or down in open country): mume:15939033 up ++ (stated) \"possible to climb up the\"; mume:3549942 down -- (stated) \"you can go\ndown again\""
+    },
+    {
+     "upper": "mume:2943712",
+     "lower": "mume:5271142",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Snowy Peak of the Mountain (462,-46) over A Mountainside (462,-47)",
+     "why": "room reading (a way up or down in open country): mume:5271142 up ++ (stated) \"more heights to be conquered by you\"; mume:2943712 down -- (stated) \"not be easy to climb back down\""
+    },
+    {
+     "upper": "mume:3477939",
+     "lower": "mume:8741244",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Misty Mountains (432,-58) over A Gap between the Mountains (432,-57)",
+     "why": "room reading (a way up or down in open country): mume:8741244 up ++ (stated) \"You can climb up into the\"; mume:3477939 down - (context) \"near:A Gap between the Mountains = the down room\""
+    },
+    {
+     "upper": "mume:3755866",
+     "lower": "mume:6804124",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On Top of a Mountain (454,-57) over On a Mountainside (454,-58)",
+     "why": "room reading (a way up or down in open country): mume:6804124 up ++ (stated) \"back up to that\"; mume:3755866 down -- (implied) \"descend safely to the valley\""
+    },
+    {
+     "upper": "mume:5271142",
+     "lower": "mume:4577469",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "A Mountainside (462,-47) over Path among the Mountains (458,-47)",
+     "why": "room reading (a way up or down in open country): mume:4577469 up ++ (stated) \"try to climb up on the top\"; mume:5271142 down - (context) \"near:Path among the Mountains = the down room\""
+    },
+    {
+     "upper": "mume:5182426",
+     "lower": "mume:9823426",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Top of a Mountain (455,-52) over Mountain Trail (457,-51)",
+     "why": "room reading (a way up or down in open country): mume:9823426 up ++ (stated) \"have to climb to\"; mume:5182426 down - (context) \"near:Mountain Trail = the down room\""
+    },
+    {
+     "upper": "mume:6632611",
+     "lower": "mume:9590539",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "Mountain Peak (452,-56) over Among the Mountains (451,-56)",
+     "why": "room reading (a way up or down in open country): mume:9590539 up ++ (stated) \"you can climb to a mountain peak\"; mume:6632611 down - (context) \"exit:down\""
+    },
+    {
+     "upper": "mume:8111316",
+     "lower": "mume:8091981",
+     "least": 4.6,
+     "place": "room-reading",
+     "basis": "stated",
+     "names": "On a Cliff (454,-45) over Dark Valley (453,-46)",
+     "why": "room reading (a way up or down in open country): mume:8111316 down -- (stated) \"climb down to the bottom\"; mume:8091981 up ++ (context) \"near:On a Cliff = the up room\""
+    }
+   ],
+   "counts": {
+    "a room outside the area": 6,
+    "a storey of something built, dug or aloft (not the land's)": 18,
+    "an implied row whose words name no rise or fall: a sight or a destination": 39,
+    "contradicted between the two rooms (no side)": 20,
+    "sides: a stated rise along a way": 281,
+    "sides: a way up or down in open country": 63,
+    "the hand has a side for the pair": 19,
+    "the quote says the way is blocked: a sight, not the way's rise": 1
+   }
+  }
+ }
+}

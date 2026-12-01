@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long thick arrow laid flat, side view, plain background. Heavy dark brown wooden shaft, broad flat dull iron arrowhead, three grey feather vanes at the end. Plain and sturdy, slightly used.",
+   "category": "weapon",
+   "colours": [
+    "dark brown wood",
+    "dull iron grey",
+    "grey feather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The arrowhead's material is not named; iron is assumed."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "accuracy": "awful",
+     "damage": "little",
+     "material": [
+      "wood"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "damage": 7,
+    "description": "This arrow is longer and wider than most, and made from a heavier wood. It seems designed to damage the opponent more.",
+    "flags": [
+     "Eff vs spirit"
+    ],
+    "identify": "wood missile",
+    "key": "war arrow",
+    "keywords": [
+     "arrow",
+     "war",
+     "missile"
+    ],
+    "names": [
+     "a war arrow"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 11
+   },
+   "kit": "missile",
+   "look": "A long, thick arrow with a heavy wooden shaft, a broad iron head and plain feather fletching. It is longer and stouter than a common arrow. The make is plain and serviceable.",
+   "material": [
+    "wood",
+    "iron",
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "30ed4c4bd73f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This arrow is longer and wider than most, and made from a heavier wood",
+   "shown": "on back",
+   "size_m": [
+    0.85,
+    0.03,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is a plain arrow, only longer and heavier than most, so the stock missile kit fits. The spirit flag is a magic effect and is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:war-arrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "war arrow"
+ }
+}

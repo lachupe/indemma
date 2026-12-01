@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "guess",
+   "brief": "An old stooped man with long grey beard, long dark brown wool robe, undyed wool hood, rope belt, leather satchel of scrolls, plain wooden walking staff, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "walking staff",
+    "scroll satchel"
+   ],
+   "clips": [
+    "talk",
+    "read"
+   ],
+   "colours": [
+    "dark brown",
+    "undyed wool",
+    "ash grey"
+   ],
+   "culture": "mannish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "sage",
+    "names": [
+     "Sage"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "An old, grey-bearded man of learning, stooped a little, in a long dark brown robe with an undyed wool hood. He carries a walking staff and a satchel of scrolls. Use the Hunter body in a long robe, with the bow removed.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9b883ce57464",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0067",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He has only the name Sage, so he gets a plain old robed scholar on the civilian body."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:sage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "sage"
+ }
+}

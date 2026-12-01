@@ -1,0 +1,754 @@
+{
+  "_about": {
+    "source": "Freyja, MMapper default area images, github.com/MUME/images v1.0.0, DALL·E 3 with her art direction",
+    "use": "style reference for Indemma zone looks and generation prompts, TODO A.11",
+    "terms": "non-commercial / fair use for MUME MMapper; credit Freyja",
+    "painting_root": "shipped by MMapper: its build fetches github.com/MUME/images (CMake WITH_IMAGES, tag v26.04.0) and installs them with its assets (build-*/assets/areas, share/mmapper/assets/areas); prompt.py finds them, or env MUME_AREA_IMAGES"
+  },
+  "ancient-broken-road": {
+    "name": "Ancient Broken Road",
+    "painting": "areas/ancient-broken-road.jpg",
+    "landscape": "A cracked flagstone road climbs a dry grassy hill to a ruined stone gateway arch and broken towers, with toppled columns and boulders scattered along the verge.",
+    "palette": [
+      "worn grey flagstone",
+      "dry ochre grass",
+      "dark olive",
+      "weathered sandstone",
+      "smoky brown-grey"
+    ],
+    "mood": "Heavy storm clouds with a weak low light at dusk; abandoned and forlorn.",
+    "cultures": [
+      "dunedain"
+    ],
+    "notes": "Old Numenorean/Arnorian paving and masonry: large irregular flagstones, ashlar towers, round-arched gate, standing stone posts along the road. Culture is a judgment call (ruined Arnor-era road)."
+  },
+  "angmar": {
+    "name": "Angmar",
+    "painting": "areas/angmar.jpg",
+    "landscape": "A black spired fortress rises from a crag in a bleak mountain valley, with snow-capped peaks behind and thin streams winding through barren stony ground.",
+    "palette": [
+      "near-black slate",
+      "cold blue-grey",
+      "dim teal shadow",
+      "ash grey",
+      "dull ember red"
+    ],
+    "mood": "Dark storm light, almost night; oppressive and cold.",
+    "cultures": [
+      "angmar",
+      "orc"
+    ],
+    "notes": "Tall narrow spires, buttressed towers and curtain walls of black stone; a few tiny lit windows; jagged rock all around."
+  },
+  "barrow-downs": {
+    "name": "Barrow-downs",
+    "painting": "areas/barrow-downs.jpg",
+    "landscape": "Round grassy burial mounds crowned with tall standing stones, more stones dotting the turf, and a faint footpath winding through low scrub.",
+    "palette": [
+      "grey-green turf",
+      "pale mist grey",
+      "dull teal",
+      "weathered stone grey",
+      "dark moss"
+    ],
+    "mood": "Thick cold fog under a low overcast sky; eerie, silent, haunted.",
+    "cultures": [
+      "wild",
+      "dunedain"
+    ],
+    "notes": "Mounds with a tall rectangular stele on top and smaller upright stones around; no buildings. Dunedain listed for the old barrows."
+  },
+  "blue-mountains": {
+    "name": "Blue Mountains",
+    "painting": "areas/blue-mountains.jpg",
+    "landscape": "Steep jagged peaks above a narrow pine-filled valley with a faint track, rocky outcrops in the foreground.",
+    "palette": [
+      "slate-blue rock",
+      "dark fir green",
+      "dusty gold highlight",
+      "cold grey cloud",
+      "peat brown"
+    ],
+    "mood": "Storm clouds breaking with low warm light on the summits; austere and grand.",
+    "cultures": [
+      "dwarven"
+    ],
+    "notes": "No buildings seen; dwarf halls would be cut into the rock. Dark spruce and pine, scree and grey crags."
+  },
+  "bree": {
+    "name": "Bree",
+    "painting": "areas/bree.jpg",
+    "landscape": "A hillside village of timber-framed houses with steep tiled roofs and stone ground floors, a big inn with a pony sign, a wooded hill behind and a dirt lane in front.",
+    "palette": [
+      "warm timber brown",
+      "terracotta roof tile",
+      "mossy green",
+      "weathered stone",
+      "dusky amber"
+    ],
+    "mood": "Sunset glow with lit windows; cosy and lived-in.",
+    "cultures": [
+      "bree"
+    ],
+    "notes": "Half-timbered upper floors over rubble-stone, steep gabled tile roofs, brick chimneys, arched wooden door, hanging inn sign, low stone walls and rail fences, dormer windows."
+  },
+  "central-anduin-vale": {
+    "name": "Central Anduin Vale",
+    "painting": "areas/central-anduin-vale.jpg",
+    "landscape": "A broad grassy river valley with a slow river crossed by a low stone bridge of three arches, copses of broadleaf and fir trees, and hazy hills far off.",
+    "palette": [
+      "olive green",
+      "soft gold light",
+      "dull river bronze",
+      "pine dark green",
+      "pale haze"
+    ],
+    "mood": "Low sun on the horizon with mist over the water; peaceful, open, wild.",
+    "cultures": [
+      "woodmen"
+    ],
+    "notes": "Stone three-arch bridge is the only structure; judgment call whether it is ancient Numenorean or Rohirric work. Meadow grass with few wildflowers."
+  },
+  "dol-guldur": {
+    "name": "Dol Guldur",
+    "painting": "areas/dol-guldur.jpg",
+    "landscape": "The ruins of a tall fortress cling to a hill, overgrown and half hidden by dense dark forest and mist.",
+    "palette": [
+      "deep forest green",
+      "grey-black stone",
+      "mist grey-teal",
+      "dim moss",
+      "murky shadow"
+    ],
+    "mood": "Dark, foggy twilight; sickly and menacing.",
+    "cultures": [
+      "dol-guldur",
+      "orc"
+    ],
+    "notes": "Broken tower and wall stumps with arched windows, moss and ivy on dark stone, bare dead trees around the base."
+  },
+  "dunland": {
+    "name": "Dunland",
+    "painting": "areas/dunland.jpg",
+    "landscape": "Open windswept moorland of tussocky grass and scattered boulders with a faint trail, low mountains in the distance.",
+    "palette": [
+      "tawny straw grass",
+      "peat brown",
+      "granite grey",
+      "cold slate sky",
+      "dull olive"
+    ],
+    "mood": "Brooding storm clouds with a few light breaks; harsh and desolate.",
+    "cultures": [
+      "dunlending"
+    ],
+    "notes": "No buildings; hillfort/stone-and-timber huts would fit. Heather-like moor, grey boulders."
+  },
+  "emyn-nu-fuin": {
+    "name": "Emyn-nu-Fuin",
+    "painting": "areas/emyn-nu-fuin.jpg",
+    "landscape": "A dense spruce and fir forest covers rolling hills in the distance, with scattered dead standing trees and mist in the hollows.",
+    "palette": [
+      "near-black fir green",
+      "murky grey-green",
+      "pale straw dead wood",
+      "cold slate cloud",
+      "dim olive"
+    ],
+    "mood": "Dark overcast sky with a thin pale light on the horizon; gloomy and sick.",
+    "cultures": [
+      "wild",
+      "orc"
+    ],
+    "notes": "No buildings. Culture is uncertain (Mirkwood-mountains near Dol Guldur); orcs and spiders more likely than settlements."
+  },
+  "eregion": {
+    "name": "Eregion",
+    "painting": "areas/eregion.jpg",
+    "landscape": "Ancient elvish stone arches and broken walls stand in sunlit rolling grassland with scattered trees and a dirt path.",
+    "palette": [
+      "weathered honey-grey stone",
+      "dry olive grass",
+      "pale gold light",
+      "muted sage",
+      "dusty amber"
+    ],
+    "mood": "Warm late-afternoon light with soft clouds; wistful and forgotten.",
+    "cultures": [
+      "elven-ruin"
+    ],
+    "notes": "Slender round arches with carved capitals, columns, tumbled ashlar blocks, moss on the arch tops; Noldorin ruin style."
+  },
+  "ettenmoors": {
+    "name": "Ettenmoors",
+    "painting": "areas/ettenmoors.jpg",
+    "landscape": "A stony moor of dark boulders and rock pinnacles with a narrow trail winding down through mist toward distant ridges.",
+    "palette": [
+      "peat brown",
+      "charred rock black",
+      "dull amber",
+      "hazy grey",
+      "burnt ochre"
+    ],
+    "mood": "Low sun behind smoky cloud with mist in the valleys; barren and threatening.",
+    "cultures": [
+      "troll"
+    ],
+    "notes": "Dark crag towers and loose boulders; no structures."
+  },
+  "fangorn": {
+    "name": "Fangorn",
+    "painting": "areas/fangorn.jpg",
+    "landscape": "A canopy view of giant broad-crowned ancient trees with thick trunks rising from misty forest.",
+    "palette": [
+      "deep moss green",
+      "olive",
+      "mist-grey green",
+      "dusky gold sky",
+      "bark brown"
+    ],
+    "mood": "Soft dim light and ground mist at dawn or dusk; ancient, still, watchful.",
+    "cultures": [
+      "wild"
+    ],
+    "notes": "Immense oak/beech-like trees with wide flat crowns and buttressed trunks; no buildings."
+  },
+  "fornost": {
+    "name": "Fornost",
+    "painting": "areas/fornost.jpg",
+    "landscape": "A walled hill-town with round and square towers and red tiled roofs, an outer ring wall, and a ruined quarter of arches and broken houses outside the gates, set in green meadows with dirt roads.",
+    "palette": [
+      "warm sandstone",
+      "terracotta roof",
+      "meadow green",
+      "worn grey wall stone",
+      "soft gold light"
+    ],
+    "mood": "Warm hazy afternoon; settled yet half in ruin.",
+    "cultures": [
+      "dunedain"
+    ],
+    "notes": "Crenellated curtain walls, conical-capped round towers, gatehouses with round arches, gabled tile-roofed houses, tall central keep; nearby abandoned ruins with free-standing arches."
+  },
+  "gladden-fields": {
+    "name": "Gladden Fields",
+    "painting": "areas/gladden-fields.jpg",
+    "landscape": "A flat marshland of reeds, sedge islets and winding shallow channels under a pale hazy sun, with a few lone trees.",
+    "palette": [
+      "yellow-green reed",
+      "pale straw",
+      "soft olive",
+      "dull pewter water",
+      "hazy cream sky"
+    ],
+    "mood": "Pale low sun with haze; quiet and still.",
+    "cultures": [
+      "woodmen",
+      "wild"
+    ],
+    "notes": "No buildings; reed beds, small willow-like trees, open water."
+  },
+  "goblin-town": {
+    "name": "Goblin Town",
+    "painting": "areas/goblin-town.jpg",
+    "landscape": "A huge cave filled with a tiered goblin settlement of crude wooden huts, plank walkways, stairs and rope bridges, with a campfire and goblins in the open floor below.",
+    "palette": [
+      "near-black brown",
+      "smoke grey-green",
+      "dim ember orange",
+      "rotten timber brown",
+      "cave shadow"
+    ],
+    "mood": "Dark, lit by small lanterns and one fire; crowded and squalid.",
+    "cultures": [
+      "orc"
+    ],
+    "notes": "Rough stacked shacks with sagging shingle roofs on stilts, lashed poles, plank ramps, hanging lamps; stalactites above; faint daylight through a far opening."
+  },
+  "grey-havens": {
+    "name": "Grey Havens",
+    "painting": "areas/grey-havens.jpg",
+    "landscape": "White-stone elvish towers and sloped-roof houses crowd a wooded island and shores around a calm bay, with an arched stone bridge and sailing ships bearing tree sails.",
+    "palette": [
+      "pale cream stone",
+      "terracotta tile",
+      "dusk gold",
+      "slate-blue water",
+      "cypress dark green"
+    ],
+    "mood": "Golden sunset on calm water; serene and farewell-like.",
+    "cultures": [
+      "elven-noldor"
+    ],
+    "notes": "Tall slender spire towers with pointed arches, arcaded harbour houses with pale walls and orange tiled roofs, timber piers, white sailing ships with a tree emblem on the sail, cypress trees."
+  },
+  "isengard": {
+    "name": "Isengard",
+    "painting": "areas/isengard.jpg",
+    "landscape": "A tall black tower stands inside a circular stone ring wall with small corner towers, in a green wooded vale between mountain walls, with a single dirt road to the gate.",
+    "palette": [
+      "black basalt",
+      "forest green",
+      "autumn rust",
+      "soft gold light",
+      "weathered wall grey"
+    ],
+    "mood": "Warm evening light, uneasy calm.",
+    "cultures": [
+      "dunedain",
+      "orc"
+    ],
+    "notes": "Orthanc: a fluted black glassy spire with horned top; Numenorean ring wall with turret caps and a small arched gate. Culture uncertain: built by Numenoreans, held by Saruman's orcs and men in the Third Age."
+  },
+  "lhun-valley": {
+    "name": "Lhun Valley",
+    "painting": "areas/lhun-valley.jpg",
+    "landscape": "A green river valley winding between steep mountain slopes, with meadows, rounded broadleaf trees and a rocky foreground.",
+    "palette": [
+      "soft olive green",
+      "warm moss",
+      "faded gold light",
+      "slate-blue river",
+      "autumn amber leaf"
+    ],
+    "mood": "Late afternoon light with big soft clouds; gentle and open.",
+    "cultures": [
+      "elven-noldor"
+    ],
+    "notes": "No buildings visible; rolling meadow, scattered trees in autumn tints, rock outcrops."
+  },
+  "lorien": {
+    "name": "Lorien",
+    "painting": "areas/lorien.jpg",
+    "landscape": "Tall mallorn trunks hold elvish tree-houses with balconies and domed roofs, linked by railed wooden bridges over a river in a gold-leaved forest.",
+    "palette": [
+      "warm gold leaf",
+      "deep amber",
+      "dusk lilac sky",
+      "soft bark brown",
+      "pale lamplight cream"
+    ],
+    "mood": "Dusk with the first stars and lit windows; hushed and enchanted.",
+    "cultures": [
+      "elven-silvan"
+    ],
+    "notes": "Round talan-houses wrapped around trunks, arched lancet windows with warm light, carved balustrades, shingled conical roofs, long rail-lined plank bridges between trees."
+  },
+  "lorien-surroundings": {
+    "name": "Lorien Surroundings",
+    "painting": "areas/lorien-surroundings.jpg",
+    "landscape": "A golden-leaved broadleaf forest covers both banks of a small winding river, with distant hills and mist.",
+    "palette": [
+      "warm yellow-ochre leaf",
+      "moss green",
+      "dim river grey",
+      "pale gold haze",
+      "dark trunk brown"
+    ],
+    "mood": "Soft golden morning or evening haze; calm and luminous.",
+    "cultures": [
+      "elven-silvan",
+      "wild"
+    ],
+    "notes": "No buildings; tall slender trunks with gold canopies, marshy riverbank patches."
+  },
+  "midgewaters": {
+    "name": "Midgewaters",
+    "painting": "areas/midgewaters.jpg",
+    "landscape": "A foggy flooded marsh of tussocks, bare trees and shallow pools between low hills, with a muddy path in the foreground.",
+    "palette": [
+      "muddy olive",
+      "dull straw",
+      "grey-brown water",
+      "murky green",
+      "pale sallow light"
+    ],
+    "mood": "A low weak sun behind heavy grey cloud and mist; dank and dreary.",
+    "cultures": [
+      "wild"
+    ],
+    "notes": "No buildings; sparse leafless trees and sedge."
+  },
+  "misty-mountains": {
+    "name": "Misty Mountains",
+    "painting": "areas/misty-mountains.jpg",
+    "landscape": "Steep blue-grey peaks fade into haze above a narrow stony pass with a few spruces on the slope.",
+    "palette": [
+      "cold blue-grey",
+      "slate",
+      "misty teal",
+      "dark fir",
+      "dull brown scree"
+    ],
+    "mood": "Overcast cold dusk with fog in the valleys; remote and ominous.",
+    "cultures": [
+      "orc"
+    ],
+    "notes": "No buildings; goblin holes and cave mouths are implied. Rough rock path with scattered stones."
+  },
+  "moria": {
+    "name": "Moria",
+    "painting": "areas/moria.jpg",
+    "landscape": "A long dwarven hall of tall carved square pillars and rounded arches recedes toward a glowing far doorway, with hanging candelabra and a flooded, rubble-strewn floor.",
+    "palette": [
+      "dim sandstone brown",
+      "tarnished brass",
+      "shadow umber",
+      "dusty olive",
+      "dark ochre"
+    ],
+    "mood": "Lamplit gloom with a distant warm light; vast, ancient, abandoned.",
+    "cultures": [
+      "dwarven-ruined",
+      "orc"
+    ],
+    "notes": "Massive square piers with inlaid geometric and angular relief panels, stacked round arches, wide shallow stairs, chandeliers of iron ring with candles, flagstone floor with fallen blocks."
+  },
+  "northern-anduin-vale": {
+    "name": "Northern Anduin Vale",
+    "painting": "areas/northern-anduin-vale.jpg",
+    "landscape": "A wide meadow plain with a single winding river, scattered shrubs and a darker forest on the east bank, with distant low mountains.",
+    "palette": [
+      "yellow-green grass",
+      "soft gold light",
+      "dark conifer green",
+      "pale river bronze",
+      "hazy blue-grey ridge"
+    ],
+    "mood": "Low sun behind big clouds, golden haze; open and peaceful.",
+    "cultures": [
+      "woodmen"
+    ],
+    "notes": "No buildings seen; open grassland with sparse wildflowers."
+  },
+  "old-east-road": {
+    "name": "Old East Road",
+    "painting": "areas/old-east-road.jpg",
+    "landscape": "A cobbled road twists through a green hill valley with scattered broadleaf trees and shrubs, a standing milestone at the roadside, and mountains ahead.",
+    "palette": [
+      "grey-gold cobble",
+      "meadow green",
+      "dark foliage",
+      "warm haze",
+      "weathered stone"
+    ],
+    "mood": "Sunset with soft golden light; hopeful travel.",
+    "cultures": [
+      "dunedain",
+      "bree"
+    ],
+    "notes": "Irregular paving stones with edge curbs; a squared stone marker. Culture is a judgment call (Arnorian road through Eriador)."
+  },
+  "old-forest": {
+    "name": "Old Forest",
+    "painting": "areas/old-forest.jpg",
+    "landscape": "A canopy view of rich broadleaf forest with a huge weeping willow in a small clearing and a thin dirt path winding past.",
+    "palette": [
+      "fresh moss green",
+      "willow yellow-green",
+      "hazy olive",
+      "soft earth path",
+      "pale mist"
+    ],
+    "mood": "Soft hazy light with mist; sleepy and quietly sinister.",
+    "cultures": [
+      "wild"
+    ],
+    "notes": "Old Man Willow style: a vast willow with draping fronds and gnarled root base; small rocks by the path."
+  },
+  "old-forest-road": {
+    "name": "Old Forest Road",
+    "painting": "areas/old-forest-road.jpg",
+    "landscape": "A moss-grown flagstone path winds between huge gnarled, knotted trees in a misty forest, with small pale flowers along the way.",
+    "palette": [
+      "deep moss green",
+      "wet grey flagstone",
+      "fog teal",
+      "bark brown",
+      "pale cream blossom"
+    ],
+    "mood": "Dim, cool and fog-bound; hushed and watchful.",
+    "cultures": [
+      "wild"
+    ],
+    "notes": "Stones set flat in an old paving, heavy moss and roots; no buildings."
+  },
+  "ost-in-edhil": {
+    "name": "Ost-in-Edhil",
+    "painting": "areas/ost-in-edhil.jpg",
+    "landscape": "Elvish arcaded ruins overgrown with moss and ivy stand along a rocky stream in a deep woodland, with one intact slender spire in the background.",
+    "palette": [
+      "mossy green",
+      "pale weathered limestone",
+      "soft grey-green light",
+      "clear stream grey",
+      "dim leaf shade"
+    ],
+    "mood": "Soft diffused green light; melancholy and peaceful.",
+    "cultures": [
+      "elven-ruin"
+    ],
+    "notes": "Slender pointed and round arches on clustered columns, carved capitals, stepped terraces, moss-covered blocks, one tall needle spire still standing."
+  },
+  "redhorn-pass": {
+    "name": "Redhorn Pass",
+    "painting": "areas/redhorn-pass.jpg",
+    "landscape": "A snow-streaked mountain peak catches the last light above a dark rocky pass with a narrow stony track and a few spruces.",
+    "palette": [
+      "dark slate shadow",
+      "dull rust-red rock",
+      "cold dusk indigo",
+      "muted ember red",
+      "ash snow"
+    ],
+    "mood": "Dusk with the peak lit in red, the valley in near darkness; severe and lonely.",
+    "cultures": [
+      "orc",
+      "dwarven"
+    ],
+    "notes": "No buildings. Culture is uncertain: Caradhras is orc-haunted in MUME but dwarf-adjacent. Keep the red glow muted."
+  },
+  "rivendell": {
+    "name": "Rivendell",
+    "painting": "areas/rivendell.jpg",
+    "landscape": "Elvish gabled halls with slate roofs and slender towers sit on terraces beside a rushing river with a waterfall and arched stone bridges, in a deep mountain gorge full of autumn trees.",
+    "palette": [
+      "soft gold-green foliage",
+      "slate roof grey",
+      "pale cream stone",
+      "river blue-grey",
+      "hazy mountain blue"
+    ],
+    "mood": "Soft morning light with mist in the valley; peaceful and fair.",
+    "cultures": [
+      "elven-noldor"
+    ],
+    "notes": "Pointed-arch windows, steep slate gables, spired turrets, arched ashlar bridges, terraced stone walls, waterfall above the lower hall."
+  },
+  "road-to-fornost": {
+    "name": "Road to Fornost",
+    "painting": "areas/road-to-fornost.jpg",
+    "landscape": "A wide paved road with kerbstones and low drystone walls climbs through green farmland toward a castle of square towers on a hilltop, beneath large tall oaks.",
+    "palette": [
+      "warm sandstone paving",
+      "meadow green",
+      "gold evening light",
+      "dull castle stone",
+      "oak leaf olive"
+    ],
+    "mood": "Sunset with big clouds; stately and quiet.",
+    "cultures": [
+      "dunedain"
+    ],
+    "notes": "Neat rectangular paving slabs with curb edging, fieldstone walls, a keep with a corner towers on a knoll. Road looks well-kept compared to other Dunedain roads."
+  },
+  "road-to-grey-havens": {
+    "name": "Road to the Grey Havens",
+    "painting": "areas/road-to-grey-havens.jpg",
+    "landscape": "A dirt track with grassy middle winds beside a river under tall broadleaf trees to a small elvish pavilion with a slender spire, with white umbel flowers in the verge.",
+    "palette": [
+      "fresh leaf green",
+      "warm sand path",
+      "soft sky blue",
+      "pale cream pavilion",
+      "mellow gold light"
+    ],
+    "mood": "Clear, gentle afternoon; tranquil and welcoming.",
+    "cultures": [
+      "elven-noldor"
+    ],
+    "notes": "Open gazebo of slim columns and pointed ogee arches under a tall gilded cap with a finial; wildflowers."
+  },
+  "road-to-tharbad": {
+    "name": "Road to Tharbad",
+    "painting": "areas/road-to-tharbad.jpg",
+    "landscape": "A worn flagstone causeway with a kerb of cut stones runs through wet marshland and pools toward far ruined towers in the fog.",
+    "palette": [
+      "murky olive",
+      "wet stone grey",
+      "sallow haze",
+      "dark reed brown",
+      "pale cold sky"
+    ],
+    "mood": "Heavy, foggy overcast with weak light; damp and desolate.",
+    "cultures": [
+      "dunedain",
+      "wild"
+    ],
+    "notes": "Kerbed stone causeway raised above the water, short stone posts, wet willow trees; towers of Tharbad dim in the distance."
+  },
+  "rohan": {
+    "name": "Rohan",
+    "painting": "areas/rohan.jpg",
+    "landscape": "Golden grassland with fields of ripe grain and rail fences leads to a village of thatched wooden houses and a timber hall on a green hill, with a snowy mountain behind and a lone rider on the path.",
+    "palette": [
+      "wheat gold",
+      "grass green",
+      "timber brown",
+      "pale snow grey",
+      "soft evening yellow"
+    ],
+    "mood": "Warm sunset with big clouds; open and proud.",
+    "cultures": [
+      "rohirrim"
+    ],
+    "notes": "Steep gable roofs of thatch or wood shingle on low timber longhouses, a hall with carved gable and a horn-like finial on a hill, split-rail fences, one horse and rider."
+  },
+  "shire": {
+    "name": "Shire",
+    "painting": "areas/shire.jpg",
+    "landscape": "Rolling green hills with grass-roofed hobbit-holes with round green doors and round windows, split-rail fences, a winding dirt lane and big oaks.",
+    "palette": [
+      "soft meadow green",
+      "warm yellow-ochre light",
+      "earthy path brown",
+      "oak dark green",
+      "faded door green"
+    ],
+    "mood": "Golden late afternoon; warm, tidy and peaceful.",
+    "cultures": [
+      "hobbit"
+    ],
+    "notes": "Turf-roofed round-door smials built into hillsides, brick chimneys, small round-top windows, wattle-and-post fences, gardens with hedges."
+  },
+  "southern-mirkwood": {
+    "name": "Southern Mirkwood",
+    "painting": "areas/southern-mirkwood.jpg",
+    "landscape": "A wide sea of dense forest canopy glows with sunset light, a narrow trail winding below, and a small group of ruined stone towers rising from the trees.",
+    "palette": [
+      "dark olive",
+      "tarnished gold",
+      "brown-green shade",
+      "dusky amber sky",
+      "muted bark"
+    ],
+    "mood": "Low amber sun over endless forest; vast and uneasy.",
+    "cultures": [
+      "wild",
+      "dol-guldur"
+    ],
+    "notes": "Moss-covered ruin of broken square tower and arched walls above the canopy. Culture uncertain: wild forest with Dol Guldur influence."
+  },
+  "swanfleet": {
+    "name": "Swanfleet",
+    "painting": "areas/swanfleet.jpg",
+    "landscape": "A shallow reedy marsh with grass islands and swans swimming on still water at sunset, with trees along both edges and low hills far away.",
+    "palette": [
+      "deep amber sky",
+      "dark pond water",
+      "reed olive",
+      "muted copper",
+      "swan white"
+    ],
+    "mood": "Sunset glow with big clouds reflected in water; calm and melancholy.",
+    "cultures": [
+      "wild",
+      "dunlending"
+    ],
+    "notes": "No buildings; reeds and sedge in clumps. Culture uncertain (Swanfleet marsh south of Tharbad)."
+  },
+  "tharbad": {
+    "name": "Tharbad",
+    "painting": "areas/tharbad.jpg",
+    "landscape": "A drowned ruin of a great stone city: a large arched bridge across a muddy river, round towers with arched windows, and collapsed wooden beams and rubble in the shallows.",
+    "palette": [
+      "honey stone",
+      "muddy brown",
+      "tarnished gold",
+      "dim ivy green",
+      "smoky amber sky"
+    ],
+    "mood": "Dusk with a low sun through smoke-grey cloud; decayed and sorrowful.",
+    "cultures": [
+      "dunedain"
+    ],
+    "notes": "Multi-arched stone bridge, round towers with arcaded windows, weathered masonry houses with arched fronts, driftwood and rotten timbers in the river, ivy."
+  },
+  "tower-hills": {
+    "name": "Tower Hills",
+    "painting": "areas/tower-hills.jpg",
+    "landscape": "Rolling grassy hills rise to sharp peaks behind, with a lone tree on a ridge and a thin footpath in the foreground.",
+    "palette": [
+      "olive green",
+      "yellow-green light",
+      "dull stone",
+      "warm cloud gold",
+      "shadow green"
+    ],
+    "mood": "Heavy storm cloud with warm gaps; open and lonely.",
+    "cultures": [
+      "elven-noldor",
+      "dunedain"
+    ],
+    "notes": "No tower shown in the painting. Culture is uncertain: Emyn Beraid holds the Elostirion, which is an elven-noldor white tower site."
+  },
+  "troll-warrens": {
+    "name": "Troll Warrens",
+    "painting": "areas/troll-warrens.jpg",
+    "landscape": "Moss-covered ruined stone arcades with a smoky troll camp: large trolls sit by a stone-ringed fire among bones and skulls, with a hanging cage on a pillar.",
+    "palette": [
+      "mossy green-brown",
+      "dark stone",
+      "bone beige",
+      "dim ember orange",
+      "sickly olive"
+    ],
+    "mood": "Murky and smoky with only a small fire for light; brutal and squalid.",
+    "cultures": [
+      "troll"
+    ],
+    "notes": "Ruined round-arched colonnade (ancient stonework, ivy), trolls with stone-grey skin, bone piles, hanging wooden cage, rough stone-ring fire pit."
+  },
+  "trollshaws": {
+    "name": "Trollshaws",
+    "painting": "areas/trollshaws.jpg",
+    "landscape": "A misty forest of huge mossy, twisted trees with big roots and mossy boulders, ferns, and a narrow dirt path.",
+    "palette": [
+      "deep moss green",
+      "wet bark brown",
+      "dim fern green",
+      "fog grey-green",
+      "dark earth"
+    ],
+    "mood": "Dim damp mist; eerie and old.",
+    "cultures": [
+      "troll",
+      "wild"
+    ],
+    "notes": "No buildings; mossy rocks, bent oaks, ferns, a thin trail."
+  },
+  "valinor": {
+    "name": "Valinor",
+    "painting": "areas/valinor.jpg",
+    "landscape": "White marble towers with domes and slender minarets stand beside a calm lake below green mountains, with one very tall slim spire in the foreground.",
+    "palette": [
+      "pale cream marble",
+      "soft gold light",
+      "grass green",
+      "lake pale gold",
+      "distant olive hill"
+    ],
+    "mood": "Glowing golden evening haze; serene and timeless.",
+    "cultures": [
+      "valinor"
+    ],
+    "notes": "Smooth pale towers with banded balconies and tall needle caps, domed halls with small arcades, cypress trees; no metal or harsh colour."
+  },
+  "weathertop": {
+    "name": "Weathertop",
+    "painting": "areas/weathertop.jpg",
+    "landscape": "A steep hilltop crowned with broken, tall square-stone ruin pillars stands above a rocky path and tussock grass.",
+    "palette": [
+      "near-black slate",
+      "dull ochre grass",
+      "cold dark grey",
+      "faint ember sky",
+      "wet stone brown"
+    ],
+    "mood": "Dark storm sky with a thin red-brown glow at the horizon; ominous and watchful.",
+    "cultures": [
+      "dunedain"
+    ],
+    "notes": "Amon Sul: broken ring of rough square stone stumps on a rock crown, boulders and a worn trail up the slope."
+  }
+}

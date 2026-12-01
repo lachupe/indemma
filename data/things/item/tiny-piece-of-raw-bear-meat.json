@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An irregular chunk of raw bright red meat with fine veins, a little blood on its surface, a thin rim of pale cream fat along one edge, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "bright red",
+    "pale cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The name says tiny but it weighs about a pound, so a palm-sized piece is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The tiny piece of bright red meat is veiny. Some blood can be seen on its surface along with small bits of fatty tissue on its outer edge.",
+    "identify": "food",
+    "key": "tiny piece of raw bear meat",
+    "keywords": [
+     "meat",
+     "tiny",
+     "raw",
+     "piece",
+     "bear-meat"
+    ],
+    "names": [
+     "a tiny piece of raw bear meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 44
+   },
+   "kit": "",
+   "look": "An irregular chunk of raw, bright red meat with veins running through it. A little blood shows on the surface, and there is a thin rim of pale fat along one outer edge.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "72f978b242dc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0066",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The tiny piece of bright red meat is veiny",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives raw red veiny meat with blood and fatty edges. It is food, so no kit fits and it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tiny-piece-of-raw-bear-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tiny piece of raw bear meat"
+ }
+}

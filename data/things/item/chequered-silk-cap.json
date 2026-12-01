@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round close-fitting cap on a plain background, side view. It is sewn from many small square panels of silk in alternating dull wine red, muted gold, deep blue and cream. Two thin cords hang from the sides for tying under the chin. The fabric has a faint soft sheen. Plain and light.",
+   "category": "clothing",
+   "colours": [
+    "dull wine red",
+    "muted gold",
+    "deep blue",
+    "cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The actual colours of the silk pieces are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "chequered silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "chequered"
+    ],
+    "names": [
+     "a chequered silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, close-fitting cap sewn from many pieces of coloured silk in a chequered patchwork. It has two thin strings for tying under the chin. The silk has a soft, slight sheen and is well kept.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0139c8a2ca3f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of many coloured silk pieces",
+   "shown": "worn",
+   "size_m": [
+    0.22,
+    0.2,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives a light cap of many coloured silk pieces with two strings. The sheen is kept slight and muted to suit the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chequered-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chequered silk cap"
+ }
+}

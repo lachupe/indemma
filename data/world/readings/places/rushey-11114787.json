@@ -1,0 +1,160 @@
+{
+ "prompt": "pr-1",
+ "place": "rushey-11114787",
+ "space": "space:rushey",
+ "bundle_hash": "046fee41526d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "Rushey is a small hobbit village of houses on the Brandywine's west bank, entered from the Causeway into its central square with a stone fountain. Off the square lie a mushroom market, an old hobbit's home behind a hidden door, the River Inn with its stables and an upstairs reception hiding a secret room behind the desk, and an above-ground timber-and-stone cottage whose trapdoor opens on stairs down into a luxurious smial and its bedchamber, with round windows over the river.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:6232148",
+   "name": "Rushey",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the central square of the village of Rushey"
+  },
+  {
+   "key": "mume:1690896",
+   "name": "Mushroom Market",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a finely crafted, hand-built counter"
+  },
+  {
+   "key": "mume:8986711",
+   "name": "In Front of the River Inn",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the southern end of the central square"
+  },
+  {
+   "key": "mume:9010334",
+   "name": "A Wise Old Hobbit's Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "upon entering this home"
+  },
+  {
+   "key": "mume:11999839",
+   "name": "Earthen Cottage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this dwelling is above ground"
+  },
+  {
+   "key": "mume:11995625",
+   "name": "River Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the common room of the River Inn"
+  },
+  {
+   "key": "mume:16124015",
+   "name": "Stables of the River Inn",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "made out of logs with a thatched roof"
+  },
+  {
+   "key": "mume:16086090",
+   "name": "Well-appointed Smial",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The earthen walls are rubbed completely smooth"
+  },
+  {
+   "key": "mume:11197268",
+   "name": "The River Inn's Reception",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "As you step into the room"
+  },
+  {
+   "key": "mume:5079313",
+   "name": "Luxurious Bedchamber",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "context",
+   "quote": "near:Well-appointed Smial"
+  },
+  {
+   "key": "mume:1903660",
+   "name": "Secret Desk",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "squeeze through the opening behind the desk"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:11995625",
+   "exit": "up",
+   "to": "mume:11197268",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "upstairs where you can rent a room"
+  },
+  {
+   "from": "mume:16086090",
+   "exit": "up",
+   "to": "mume:11999839",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "iron-banded trapdoor set into the middle"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "upstairs where you can rent a room",
+   "iron-banded trapdoor set into the middle",
+   "A set of beautiful wooden stairs leads down"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6232148",
+   "exit": "east",
+   "to": "The Causeway",
+   "what": "the village square opens east onto the Causeway road along the Brandywine"
+  }
+ ],
+ "doubts": [
+  "The Well-appointed Smial lies under the Earthen Cottage by its trapdoor and stairs, yet its round windows overlook the Brandywine: draw it (and the Bedchamber) under the cottage but dug into the river bank on its east side so the windows can face the water.",
+  "The smial and the Luxurious Bedchamber are a cellar-like dwelling with no word of their own; the drawing should keep them under the cottage rather than where MMapper's sheet steps them aside (the smial at 182,-92, south of the cottage).",
+  "The smial's earthen walls are rubbed smooth and the bedchamber is wood-panelled: whether to draw them as hewn earth or as built panelled rooms is a choice; I wrote the smial hewn and the bedchamber built.",
+  "How far below the cottage the smial lies is not given beyond a trapdoor and a set of stairs; I took one storey.",
+  "The found layer calls the place an inn, but it is a whole village square with a market, homes, a cottage over a smial, and the River Inn with its stables; the inn is only the south part.",
+  "The two square rooms carry no sun flag and the CITY terrain alone puts them under the sky; their text speaks of a square with a fountain and houses round it, which fits, but no sky is named."
+ ]
+}

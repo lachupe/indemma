@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tightly rolled parchment scroll, side view, plain background. Fine pale cream parchment with a slight purple tint, partly unrolled at one end to show neat rows of small dark angular rune marks. Plain, no ribbon, no seal.",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "dark ink brown",
+    "faint dusky purple"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "description": "This carefully rolled scroll is inscribed with crisp runic writings no doubt\nwritten carefully with a sharp instrument. The runes and the fine parchment\nitself seem to carry a faint purple aura.",
+    "flags": [
+     "Magic",
+     "Level 20 cure blindness, sanctuary, and poison",
+     "Nosell"
+    ],
+    "identify": "scroll",
+    "key": "purple scroll",
+    "keywords": [
+     "scroll",
+     "purple",
+     "purplescroll"
+    ],
+    "names": [
+     "a purple scroll"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A tightly rolled scroll of fine parchment. Crisp, finely incised runic writing is visible at the edge. The faint purple aura is left to the client and is not modelled.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "049b4757089e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carefully rolled scroll is inscribed with crisp runic writings",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.04,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The description names fine parchment, carefully rolled, with crisp runes. The aura is a magic effect the client adds itself. It stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple scroll"
+ }
+}

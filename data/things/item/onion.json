@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single round onion, side view, plain background. Light brown papery skin, pointed dry top, short tuft of pale roots at the base with small crumbs of dark soil. Matte, natural.",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "pale tan",
+    "soil brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The surface of this onion is coloured light brown. Some small fragments of dirt are attached to the roots. The odour of this vegetable is quite noticeable.",
+    "identify": "food",
+    "key": "onion",
+    "keywords": [
+     "onion",
+     "vegetable"
+    ],
+    "names": [
+     "an onion"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A round onion with dry, light brown, papery skin. It has a pointed top and a tuft of small roots at the base with fragments of dirt.",
+   "material": [
+    "vegetable"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "244371ed123e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The surface of this onion is coloured light brown.",
+   "shown": "not shown",
+   "size_m": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text gives the light brown skin and the dirt on the roots."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:onion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "onion"
+ }
+}

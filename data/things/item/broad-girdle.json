@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide heavy dark brown leather belt laid flat in a curve, broader in the middle, with a row of small rectangular dull iron plates riveted along it between round iron studs, each plate engraved with simple knotwork, a plain square iron buckle at one end, plain background, worn creased leather.",
+   "category": "clothing",
+   "colours": [
+    "dark brown",
+    "dull iron grey",
+    "worn black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal and the kind of ornament are not named; iron and knotwork are assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This is a large and broad belt, not only holding up the wearer's pants but also supporting his back. Its leather backing is reinforced with metal plates and studs, and ornamentation covers each one.",
+    "identify": "belt",
+    "key": "broad girdle",
+    "keywords": [
+     "girdle",
+     "belt"
+    ],
+    "names": [
+     "a broad girdle"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 88
+   },
+   "kit": "",
+   "look": "A wide, heavy leather belt, broader at the back to support the spine, closed with a stout iron buckle. Rectangular iron plates are riveted along its length between rows of round studs. Each plate is engraved with simple knotwork. The leather is darkened and creased with use.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c13aaa9c7de9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Its leather backing is reinforced with metal plates and studs, and ornamentation covers each one.",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.12,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a broad leather belt that supports the back, reinforced with metal plates and studs, each one ornamented. It is worn at the waist and has no kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broad-girdle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broad girdle"
+ }
+}

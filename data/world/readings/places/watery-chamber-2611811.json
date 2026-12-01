@@ -1,0 +1,98 @@
+{
+ "prompt": "pr-1",
+ "place": "watery-chamber-2611811",
+ "space": "space:watery-chamber",
+ "bundle_hash": "5ab2d5fa883a",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A natural water-carved cave system entered through a door from a frothing pool cut into the hill by the Glanduin. From a small wet chamber with a hole in its floor and an old cut shelf, a twisting, rock-cluttered passage leads east and south to a huge stalactite cavern haunted by shadows; behind a secret door in a stalagmite lies a hermit's camp in an immense cavern, and east a small cavern opens into a dead-end shadowy passage.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3027912",
+   "name": "Watery Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the cave comes to an abrupt end"
+  },
+  {
+   "key": "mume:15739460",
+   "name": "Twisty Cave Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Many rocks protrude from\nthe walls of the passage"
+  },
+  {
+   "key": "mume:12898197",
+   "name": "Narrow Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this twisting natural passage"
+  },
+  {
+   "key": "mume:14752090",
+   "name": "Large Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling of this huge natural cavern"
+  },
+  {
+   "key": "mume:4454618",
+   "name": "Bed Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the sheer size of this immense cavern"
+  },
+  {
+   "key": "mume:10032279",
+   "name": "Small Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Stalactites hang from the ceiling of this cavern"
+  },
+  {
+   "key": "mume:2616589",
+   "name": "Shadowy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Shadows dance around the rough walls"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "natural passages branch out to the north and\nwest",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3027912",
+   "exit": "north",
+   "to": "Frothing Pool in the Glanduin",
+   "what": "a door from the cave onto a pool cut into the hill"
+  }
+ ],
+ "doubts": [
+  "The Watery Chamber has 'a large hole in the centre of the floor' but no exit down; draw it as a drain hole, not a way, and a second look should check whether MUME has a hidden way down there.",
+  "The entrance from the Frothing Pool is a door from open water; the text does not say whether one climbs up out of the pool into the cave, so the threshold's height is left open.",
+  "The Shadowy Cave's sides 'have been chipped away in places' and the Watery Chamber has a shelf 'cut into one side'; both are natural caves with small worked touches, so the drawing may add tool marks there but keep the rock natural.",
+  "The Bed Cavern lies behind a secret door hidden in a stalagmite; the drawing should show no open passage from the Large Cavern to the north, only stalagmites."
+ ]
+}

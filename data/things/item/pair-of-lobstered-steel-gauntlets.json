@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel gauntlets laid flat, top view, plain background. Smooth matte grey back-plate, fingers of small overlapping curved steel scales, short flared wrist cuff, a faint worn engraving of a letter A with two crossed swords and a shield below the wrist, dark leather lining.",
+   "category": "armour",
+   "colours": [
+    "matte steel grey",
+    "dark grey",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "dunadan",
+   "doubts": [
+    "Their origin is not stated; the 'A' crest could point to Arnor, but that is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "These gauntlets are made of smooth steel, patiently brushed and polished to a worn matte grey. The craftsmanship of the gauntlets is clearly the work of a master smith: the scales of steel that form the protection for the bearer's fingers are forged together so that they overlap when forming a closed fist and, smoothly slide into each other when relaxing the grip. This movement offers the wearer both excellent protection and significant flexibility. An old, mostly faded inscription can be seen just below the joint at the wrist, where the gauntlet's design allows it to be connected to a pair of vambraces. The markings are now mostly unreadable, although there is something that may be a stylized symbol involving an 'A', and some runes depicting two crossed swords and a shield.",
+    "key": "pair of lobstered steel gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "steel",
+     "lobstered"
+    ],
+    "names": [
+     "a pair of lobstered steel gauntlets"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Finely made steel gauntlets with a smooth back-plate and overlapping articulated lames over each finger, made to slide closed into a fist. The cuff at the wrist is shaped to join a vambrace. A faint, worn engraving below the wrist joint shows a stylised letter A over two crossed swords and a shield. The steel is brushed to a worn matte grey.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "927e42add66b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the scales of steel that form the protection for the bearer's fingers are forged together so that they overlap",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives overlapping finger scales, matte grey steel, master work and a faded crest of an A with crossed swords and a shield. The fine, austere make suggests Dúnedain work."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-lobstered-steel-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of lobstered steel gauntlets"
+ }
+}

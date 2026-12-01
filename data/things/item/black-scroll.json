@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An unevenly cut sheet of coal black parchment laid flat, brittle like a scorched leaf with ragged crumbling edges, covered in thin dull silver handwritten letters and a fine mesh of silver veins across the sheet, top view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "coal black",
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "This scroll is an unevenly cut piece of coal-black parchment covered by thin,\nsilvery letters. The fragile parchment has the look of a scorched leaf that\nwould crumble if not for the mesh of silvery veins holding it together.",
+    "flags": [
+     "Magic",
+     "Level 20 heal, strength and smother"
+    ],
+    "identify": "scroll",
+    "key": "black scroll",
+    "keywords": [
+     "scroll",
+     "black",
+     "blackscroll"
+    ],
+    "names": [
+     "a black scroll"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "An unevenly cut sheet of coal-black parchment, brittle like a scorched leaf. Thin silvery letters cover it, and a mesh of fine silver veins holds the fragile sheet together. The edges are ragged and crumbling.",
+   "material": [
+    "parchment",
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3c9bf2bcac8e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an unevenly cut piece of coal-black parchment covered by thin,",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.22,
+    0.002
+   ],
+   "v": "iw-1",
+   "why": "The text describes coal-black parchment with silvery letters and silver veins, like a scorched leaf. Scrolls stay in the pack, and no shine is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black scroll"
+ }
+}

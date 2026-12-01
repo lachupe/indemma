@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long black robe hanging upright, front view, plain background. Rough coarse cloth, ankle length, wide plain sleeves, simple round neck, no pattern. Faded black and dark grey from many washings, loose threads and small worn patches at the hem and cuffs.",
+   "category": "clothing",
+   "colours": [
+    "faded black",
+    "dark grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "aged",
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "black robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "black"
+    ],
+    "names": [
+     "a black robe"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple ankle-length black robe of rough, plain cloth with wide sleeves and no pattern. It is faded from many washings, with loose threads and small worn patches at the hem and cuffs.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ca311079b0e3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The fabric of the robes is a rough and lacking in any patterns",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text describes everyday robes of rough, unpatterned cloth that has been washed often; clothing has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black robe"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-gate-1400291",
+ "space": "space:inside-the-gate",
+ "bundle_hash": "0b1070e1a9c7",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A hillmen village behind a wooden stockade. The walker passes through a wooden gate-tunnel under the watch-tower into a muddy central square laid with planks, with the town hall north of it, stables east, a house west, and a ladder up to the roofed top of the watch-tower.",
+ "kind": "village",
+ "rooms": [
+  {
+   "key": "mume:8875886",
+   "name": "Inside the Gate",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "You are under the watch-tower"
+  },
+  {
+   "key": "mume:796343",
+   "name": "Inside the Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the central square of the village"
+  },
+  {
+   "key": "mume:7910088",
+   "name": "Town Hall",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "is the large wooden building"
+  },
+  {
+   "key": "mume:14232660",
+   "name": "Stables",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "separate boxes for the horses"
+  },
+  {
+   "key": "mume:9844192",
+   "name": "Hillmen House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the south part of the house"
+  },
+  {
+   "key": "mume:14112993",
+   "name": "Watchtower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The tower has a wooden roof"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:796343",
+   "exit": "up",
+   "to": "mume:14112993",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Climbing up a ladder you enter"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Climbing up a ladder you enter",
+   "You are under the watch-tower"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8875886",
+   "exit": "south",
+   "to": "Entrance to the Hillmen Village",
+   "what": "the wooden gate in the stockade, painted with evil signs"
+  }
+ ],
+ "doubts": [
+  "The watch-tower is 'built above the gate' (the outside room) and the gate-tunnel is 'under the watch-tower': by the text the tower's top stands OVER the gate room. Its ladder, though, is an exit of the central square, so the map joins it to the square; Pandora draws it over the square and MMapper north-east of it. A hand should decide whether the tower is drawn over the gate.",
+  "The gate-tunnel is flagged NO_SUNDEATH and has wooden walls with embrasures: a built passage under the tower (`indoors`), not a tunnel in rock; if the client draws it underground today, that is the terrain's doing.",
+  "The Hillmen House has a sleeping chamber and a storage room 'above you' with 'no obvious way up': rooms the map does not have.",
+  "The square is under the open sky and the four buildings stand round it: one small village, six rooms."
+ ]
+}

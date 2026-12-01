@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "warg",
+   "basis": "stated",
+   "brief": "A huge bulky wolf, side view, full body, plain background. Deep chest, heavy neck, thick iron-grey fur grizzled with pale hairs, scarred muzzle, dark eyes, bared teeth. Low-poly, muted grey tones.",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "howl"
+   ],
+   "colours": [
+    "iron grey",
+    "ash grey",
+    "charcoal",
+    "pale grizzle"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.1,
+   "input": {
+    "key": "grizzled werewolf",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "animal",
+      "wraithlike",
+      "physical"
+     ],
+     "description": "This grey-furred wolf is no ordinary wolf. The bulk of the beast tells you that he is stronger by far. Looking into its\neyes you see that an intelligence is at work, driving the wolf to commit evil deeds in the name of darkness.",
+     "kind": "multipede",
+     "level": "11",
+     "sex": "male"
+    },
+    "names": [
+     "A grizzled werewolf",
+     "a grizzled werewolf"
+    ],
+    "now": {
+     "archetype": "warg",
+     "how": "name",
+     "model": "tripo/Warg_Tripo.glb"
+    },
+    "race": "wolf",
+    "room": [
+     "An iron-grey wolf stands here, grizzled from countless hunts."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Old Forest Road",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A wolf far bulkier than any common one, with a deep chest and a heavy neck. Its coat is iron-grey, grizzled with paler hairs and old scars along the muzzle. The eyes are dark and knowing, not glowing. It stands still and watchful, then attacks in sudden fury.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "05cec627c455",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An iron-grey wolf stands here, grizzled from countless hunts.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The existing warg body fits a wolf inhabited by an evil spirit. The coat must become the iron-grey, grizzled one the room line names."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:grizzled-werewolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "grizzled werewolf"
+ }
+}

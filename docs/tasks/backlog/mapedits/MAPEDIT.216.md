@@ -1,0 +1,113 @@
+---
+id: "MAPEDIT.216"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "FIX.246"
+request_id: "aa59d78bb6f54fbeb709a06690193696"
+requested_at: "2026-10-31T13:41:35Z"
+---
+
+# MAPEDIT.216 — Iron Bridge #238 (exits north, south, down; over the River Lhun, west of A Bend in the Tributary #90
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "238",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "current",
+    "source": "chat (Claude session, typed by user, not in-game mrequest)",
+    "viewed_room": "238"
+  },
+  "created_at": "2026-10-31T13:41:35Z",
+  "description": "Iron Bridge #238 (exits north, south, down; over the River Lhun, west of A Bend in the Tributary #900).\n1. The same senseless depressions as at #900: pits with steep faceted walls in the banks on the left (west) side of the bridge, and also at the south abutment. Group with acf54fb71dda4a529f4ab0d1299ff2eb and the water tickets.\n2. Boulders right on the road: a huge rock cluster sits on the bridge's north end and almost blocks the path; more boulders lie beside the trail to the east. Why does rock scatter land on roads and bridge decks? Rule: no boulders or rock props on a way (road, trail, bridge deck, exit path); keep them clear of the walk line. Probably systemic; check the prop placer's exclusion of ways.",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "aa59d78bb6f54fbeb709a06690193696",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          64.0,
+          -60.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          64.0,
+          -60.0,
+          0.0
+        ]
+      },
+      "key": "mume:10991805",
+      "map_id": "238",
+      "mmapper_cell": [
+        64,
+        -60,
+        0
+      ],
+      "name": "Iron Bridge"
+    },
+    {
+      "authored": {
+        "centre": [
+          65.0,
+          -60.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          65.0,
+          -60.0,
+          0.0
+        ]
+      },
+      "key": "900",
+      "map_id": "900",
+      "mmapper_cell": [
+        65,
+        -60,
+        0
+      ],
+      "name": "A Bend in the Tributary"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Batch 2026-10-31
+
+Part 1 (pits) routed to the water track (BAKE.5). Part 2 (boulders on the road) is FEAT.169.
+
+Triage 2026-11-07 (map-edit coordinator): covered by FIX.246/FEAT.169; stays open until that fix lands.

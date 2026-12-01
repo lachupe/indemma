@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A small wild rabbit, side view, full body, plain background. Grey-brown fur, pale belly, white tail, ears laid back, tense crouch. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "attack_bite"
+   ],
+   "colours": [
+    "grey-brown",
+    "tawny",
+    "off white",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "line:a small rabbit glares angrily at you",
+    "names": [],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A small rabbit glares angrily at you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ancient Broken Road",
+     "the Northern Anduin Vale",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A small wild rabbit with brown-grey fur, a pale belly and a white tail. Its ears are laid back and its body crouched tense, as if glaring. Otherwise it is an ordinary rabbit.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1d089b13d261",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A small rabbit glares angrily at you.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A rabbit is drawn today with the Rat model, which is wrong. It needs a small new rabbit model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-small-rabbit-glares-angrily-at-you",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a small rabbit glares angrily at you"
+ }
+}

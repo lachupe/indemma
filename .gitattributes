@@ -1,0 +1,10 @@
+# TODO.md is generated (tools/task_index.py rebuild; land.sh rebuilds it after a merge): a merge never conflicts
+# there, and whatever the union leaves is replaced by the rebuild. `task_index.py check` finds a stale one.
+TODO.md merge=union
+# The pipeline view is generated like TODO.md (the same rebuild replaces whatever the union leaves).
+docs/tasks/pipeline.md merge=union
+# Tables that only gain lines, each line its own entry: both sides' new lines are kept (2026-11-15: branches dropped out of
+# packages again and again on these two). A line both sides changed stays twice: tools/tiers.py --check and
+# tests/test_tiers_declared.py name a test listed twice; a request row listed twice is read off the page.
+tests/tiers.txt merge=union
+docs/model-requests.md merge=union

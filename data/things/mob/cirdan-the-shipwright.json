@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A very tall slender old man with pointed ears, long silver hair and a long silver beard, a calm grave face, wearing a long off-white robe and white trousers under a deep sea-blue cloak, a plain gold necklace, a white leather belt with a small lantern, simple shoes, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "lantern on belt"
+   ],
+   "clips": [
+    "talk",
+    "cast"
+   ],
+   "colours": [
+    "off-white",
+    "deep sea blue",
+    "silver grey",
+    "dull gold"
+   ],
+   "culture": "sindar",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 2.05,
+   "input": {
+    "key": "cirdan the shipwright",
+    "mumedb": {
+     "alignment": "Sent",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "First here amongst all elves in Middle-earth, Cirdan the Shipwright will be the last to set out again for the west. His\ntimeless elven appearance is not altered by the many years, but rather by the burden of the Shadow rising anew. He also\nhas an unusually impressive beard for an Elf.",
+     "gear": [
+      "a white robe (worn on body)",
+      "a dark-blue cloak (worn about body)",
+      "a white pair of pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a golden necklace (worn around neck)",
+      "a ring (worn on finger)",
+      "a white leather belt (worn as belt)",
+      "a lit lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "26",
+     "sex": "male"
+    },
+    "names": [
+     "Cirdan the Shipwright"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "notable cirdan",
+     "model": "standout7/fantasy-heroes/Elf_Archer.fbx",
+     "notable": {
+      "archetype": "elf",
+      "height": 2.05,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Elf_Archer.fbx"
+      ],
+      "role": "notable",
+      "title": "Círdan"
+     }
+    },
+    "room": []
+   },
+   "look": "A very tall, ancient-seeming elf lord with long silver hair and, unusually for an elf, a long impressive beard. His face is timeless but grave. He wears a white robe and white trousers under a dark-blue cloak, with a golden necklace and a white leather belt holding a lantern.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0b8cab55e091",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0054",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "He also has an unusually impressive beard for an Elf.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text plainly gives him a beard, a white robe and a dark-blue cloak, which the hand-chosen Elf_Archer cannot show. The hand-set notable height of 2.05 m is kept."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:cirdan-the-shipwright",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "cirdan the shipwright"
+ }
+}

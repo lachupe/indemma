@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cat",
+   "basis": "implied",
+   "brief": "A wild forest cat, side view, lean muscular body larger than a house cat, grey-brown tabby fur with dark stripes, thick blunt tail with dark rings, alert ears, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "prowl",
+    "run",
+    "attack_claw",
+    "pounce"
+   ],
+   "colours": [
+    "grey-brown tabby",
+    "dark brown stripes",
+    "buff"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "line:a swift and agile forest cat moves silently through the vegetation",
+    "names": [],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A swift and agile forest cat moves silently through the vegetation."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Ost-in-Edhil",
+     "the Lorien Surroundings",
+     "the Old Forest Road"
+    ]
+   },
+   "look": "A wild forest cat, larger and lankier than a house cat, with a thick blunt ringed tail. The pack cat is scaled up and recoloured to a grey-brown tabby coat with dark stripes. It moves low and silent through the undergrowth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ost-in-edhil.md",
+       "git_blob": "79307537f960cb1c24b678530ad4ecf736ac673a",
+       "sha": "2e4f85681bd1"
+      },
+      "painting": {
+       "file": "areas/ost-in-edhil.jpg",
+       "words_sha": "69335dd4ce9e"
+      },
+      "zone": "Ost-in-Edhil"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "74de5d588ca7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0026",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A swift and agile forest cat moves silently through the vegetation.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The cat model fits the body. A wild forest cat needs a tabby coat and a larger size than a house cat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-swift-and-agile-forest-cat-moves-silently-through-the-vegetation",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a swift and agile forest cat moves silently through the vegetation"
+ }
+}

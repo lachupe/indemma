@@ -1,0 +1,85 @@
+---
+id: "FEAT.441"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)
+## Goal and scope
+
+<!-- rename_repos: keep-file (this record names the old name on purpose) -->
+
+ADR 0192: the project's official name is Indemma (logo: docs/brand/indemma-tengwar.png). First this ticket listed only
+the player-facing places that still said mume3d. On 2026-12-01 the user widened it to the whole name, in the FEAT.448
+freeze, in one go:
+
+- "We wanted to hold everyone once and rename the repos."
+- "Renaming - we also have to rename the skills now :(" (FEAT.452)
+- "Did we really finish renaming? No mume3d in any menus, docs etc? Scripts?"
+- asked how far the freeze should go (repos + skills + player-facing; everything at once including internal names;
+  repos + skills only): "Do all at once. Less issues".
+- on the history: "Docs, the historic ones can stay as they are".
+
+Scope, all at once (`tools/rename_repos.py --names`, which implies `--skills`, with `--siblings`): every "mume3d" in any
+spelling in the current files of the game repository, MMapper's `mume3d` branch sources, the libs, and the READMEs of
+the knowledge repository and the store becomes Indemma (the product name in prose and the UI) or indemma (paths,
+values, file and folder names), MUME3D_X becomes INDEMMA_X:
+- player-facing: the start screen ("Starting Indemma"), the window title (application/config/name "Indemma"), the
+  launcher's window and title, #createticket's help, the data collection texts, the User-Agent, the release files
+  (indemma.x86_64, indemma.exe, indemma.pck), play.sh, the boot splash (assets/boot/splash.png, redrawn on the
+  branch), the README and NOTICE;
+- user data: the release's and the launcher's user folder <data>/indemma (was mume3d) and the checkout's
+  app_userdata/Indemma (was "MUME · Room Playground") with a one-time move at the game's start, the renderer file's
+  [mume3d] section read and renamed to [indemma] (UserDataMigration, tests/user_data_migration_smoke.gd); the key preset
+  "mume3d" falls back to the default preset, now named indemma; the user's key files under ~/.config/indemma, else the
+  old ~/.config/mume3d (bake/paths.py user_config());
+- interop: no wire token carries the name: Core.Hello's "client" (MMapper shows it as the client's name) and the quiet
+  command ids are the game's own; both change with no alias;
+- internal: identifiers, variables (the old MUME3D_* still read: tools/env_names.sh through tools/machine.sh, and
+  bake/paths.py env()), paths in tools, tests, the bake's comments, docs and skills, file names (git mv), MMapper's
+  submodule path external/indemma-libs, the libs' CMake options (INDEMMA_LIBS_TESTS, INDEMMA_LIBS_CORE);
+- folders beside the checkout (store, libs, knowledge, the landing and mapedit worktrees, the main checkout over ssh):
+  the Indemma name first, the old one where only that is there (bake/paths.py sibling_checkout()), so each machine
+  renames its folders when it likes.
+
+Stays mume3d, on purpose (printed by every run of the tool): the Cloudflare Worker, D1 database and R2 bucket names and
+the workers.dev host; links into the old repository's commits; MMapper's branch `mume3d` (a GitHub ref); history
+(CHANGELOG, docs/history, docs/adr, docs/archive, docs/tasks/archive, docs/reviews, docs/perf/measurements, closed
+records, dated record lines, the knowledge repository's and the store's dated folders) and the names of kept history
+files; the fallback lines marked `rename_repos: keep`; the runbook and the rename tool.
+
+## Acceptance
+
+- A player sees Indemma, never mume3d, in the game, the launcher and the download.
+- After the apply, `git grep -i mume3d` in the current files finds only what the tool's "stays" list names.
+- A player's settings, profiles and rules come along to the new user folder on the first start; a machine with the old
+  folder names and variables keeps working.
+- The rename changes no bake output (bake/stale.py on the renamed tree).
+
+## Validation
+
+tests/test_rename_repos.py, tests/user_data_migration_smoke.gd, tests/test_store_paths.py (OldNamesTest); the dry run
+of `--names --siblings`; a scratch clone with everything applied: quick gate, the Python tests, bake/stale.py; a release
+start after the first release under the new names.
+
+## Decisions and evidence
+
+- ADR 0192 (the user, 2026-11-30).
+- 2026-12-01, the user (quoted above): all at once, internal names included; historic docs stay. FEAT.448 runs it
+  (runbook step 3, `--names` with `--skills`).
+- Prepared on branch prep/indemma-names; the dry run and the scratch proof in <storage>/indemma/
+  (dryrun-names-1201.txt, names-worker-log.md).
+
+## Handoff / resume
+
+Updated: 2026-12-01 CET
+Commit: prep/indemma-names (fallbacks, UserDataMigration, `rename_repos.py --names`; not applied)
+Implemented: the fallbacks and the migration (working under either name), the names pass of the tool, its tests
+Validation: see the hand-over of prep/indemma-names
+Next action: land prep/indemma-names; in the FEAT.448 freeze run `--names --siblings --apply` (runbook step 3), then
+check the dry run's "stays" list once more
+Blockers / unverified: the first release under the new names (the launcher replacing mume3d.* by indemma.* in an install)

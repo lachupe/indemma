@@ -1,0 +1,64 @@
+{
+ "prompt": "pr-1",
+ "place": "below-the-cliff-wall-12440359",
+ "space": "space:below-the-cliff-wall",
+ "bundle_hash": "6e33a109b239",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A narrow ledge, just above the water and washed by waves, at the foot of the sheer cliff where the Anduin bends, a landing for a small boat. A hidden cracked wall on its east side opens into a narrow, half-flooded grotto carved by the river, its ceiling hung with stalactites, from which a flooded passage leads down under the water.",
+ "kind": "ledge and grotto",
+ "rooms": [
+  {
+   "key": "mume:12287033",
+   "name": "Below the Cliff Wall",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A narrow ledge juts out of the high"
+  },
+  {
+   "key": "fp:f0eabdcabe72",
+   "name": "Half-flooded Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling is dotted"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the ledge that lies just above the water level",
+   "A narrow, dark grotto opens into"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12287033",
+   "exit": "south",
+   "to": "River Anduin",
+   "what": "the open river below the ledge, downstream"
+  },
+  {
+   "room": "mume:12287033",
+   "exit": "west",
+   "to": "Bend in the Anduin",
+   "what": "the river's bend beside the ledge, a boat's landing"
+  },
+  {
+   "room": "fp:f0eabdcabe72",
+   "exit": "down",
+   "to": "An Underwater Passage",
+   "what": "a flooded natural passage under the grotto's water"
+  }
+ ],
+ "doubts": [
+  "The ledge is SUNDEATH and drawn as an open ledge at the cliff's foot, but it is also awash (terrain SHALLOW), so the drawing should keep it just above the river, not on dry land.",
+  "The grotto has no sun flag; its text gives stalactites and a ceiling, so it is under rock, though found counts both rooms as open sky.",
+  "How far down the underwater passage lies below the grotto is not said in the text and is left open."
+ ]
+}

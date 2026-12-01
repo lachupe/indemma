@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small narrow metal bracelet band in dull tarnished silver, with a simple repeating old-fashioned engraved pattern around the outer face, soft dark grey in the recesses, upright, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The metal is not named; silver is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is a very nice bracelet indeed, carefully crafted in an old traditional way.",
+    "key": "small bracelet",
+    "keywords": [
+     "bracelet",
+     "small"
+    ],
+    "names": [
+     "a small bracelet"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small closed bracelet made as a narrow band, with a simple repeating traditional pattern worked around its outer face. The make is careful and old-fashioned, and the surface is softly dulled by age.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6c4870bfb424",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carefully crafted in an old traditional way",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives only careful work in an old traditional way. The metal is a modest guess, kept dim."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-bracelet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small bracelet"
+ }
+}

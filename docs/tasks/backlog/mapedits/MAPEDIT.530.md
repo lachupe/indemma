@@ -1,0 +1,87 @@
+---
+id: "MAPEDIT.530"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "eregion"
+renamed_from: []
+owner: "unassigned"
+---
+
+# MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
+
+## Request
+
+Request: <the user's words or a faithful short description>
+Rooms / stable keys: <IDs and names; relevant adjacent rooms>
+Expected result: <what should change in geometry/presentation>
+
+Small compatible requests share one batch owner/worktree and validation report;
+follow the batch workflow in `docs/agent-workflow.md`.
+These three lines are sufficient to file a request. Fill the remaining fields when
+processing it; expand into a separate design only when the change needs one.
+
+## Edit and acceptance
+
+Batch / shared handoff: <IDs or link; owner/worktree>
+Map identity: <when relevant>
+Authoring frame / displayed frame: <when relevant>
+Edit / owned layer entries: <before → after; reason/evidence>
+Undo: <script/diff/journal and this ticket's touched entries>
+Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
+Dependencies / unresolved choices: <IDs or none>
+
+Check direction first, then passages, overlaps, frame crossings and miniature
+entrances. Keep the source grid separate from float layout, compare arrows and
+exemptions before/after, and do not overwrite the game's live overlay. One named
+place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+
+## Result and handoff
+
+Geometry acceptance: <expected result met, outstanding issue or not checked>
+Focused checks / batch quick gate: <shared report link; relevant verdicts>
+Found refresh: <not needed, pending or completed; designated writer/shared evidence>
+Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
+Branch / SHA / dirty paths: <shared handoff link or record>
+Status / next action / blockers: <per-ticket result>
+
+Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
+ticket's evidence, undo and visual status distinct; headless green alone is not done.
+## Goal and scope
+
+The user's wish (through the coordinator, 2026-11-09): 12344 Alkarambar and 12345 Sanctuary of the High Daedeltir (Eregion, an
+ancient elven temple entered from 12343 south) become an instance, with a fine elven house or temple model as its entrance.
+P2.2 is fixing the broken floor and wall there now.
+
+## Acceptance
+
+- 12344 and 12345 are one instance (a space of their own), entered from 12343's south way.
+- The entrance outside stands as an elven temple/house model.
+
+## Validation
+
+hand_edits_hold_smoke; place_by_hand check; a picture of the entrance.
+
+## Decisions and evidence
+
+Model inventory, 2026-11-09: no elven temple model. Installed and placed nowhere: `mapedits_temple_ancient_stone`
+(building:temple-ancient-stone, a generic ancient stone temple for MAPEDIT.363). Requested with no prompt yet: `building:elven-hall`
+(docs/model-requests.md). No Meshy without the user's word: the user picks (a) the ancient stone temple now, or (b) a new
+elven-temple request, with the instance made now and the entrance model swapped in later.
+
+## Handoff / resume
+
+Updated: 2026-11-10 CET
+Commit: branch mapedit/tharbad-eregion-1109 (see the hand-over)
+Implemented: tools/place_by_hand/mapedit_1109_tharbad_eregion.json: space:alkarambar (12344 + 12345, the rules' space) display instance, front 12343 north (the door; the record's 'south' is 12344's way out to 12343), entrance model res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb (building:temple-ancient-stone; the user, 2026-11-10: 'Stone temple now, elven later'). Row building:temple-elven added to docs/model-requests.md (owner coordinator, P2, requested; Meshy approved by the user 2026-11-10 for this one model; no model generated). Undo: drop the space line (spec mapedit-1109-tharbad-eregion).
+Validation: place_by_hand check; hand_edits_hold_smoke; see the hand-over
+Next action: user looks at it in game
+Blockers / unverified: the stone temple is 18 x 17 m on a default portal of 2 x 1 cells; size and look not inspected
+
+Pulled from pkg-1110b (2026-11-10, follow-up session): as an instance, Alkarambar's two rooms left the land and their cells became a closed hollow 7.2 deep (release verify, pits: "1 unsaid hollow (286.5, -172.0)"). The bake's fill does not level the cells an instance vacates. Redo: give the vacated cells ground (the temple's footprint stands on them, or the land fill counts an instance's vacated cells), then the instance again. The stone temple model choice and the building:temple-elven request stand.
+
+## Fable review note, 2026-11-11
+
+The redo is blocked on FIX.442 (vacated cells become plain land); redo in one batch with the Sluice line of 531 after it lands.
+
+Note (2026-11-10, P2.2 vacate worker): the vacated-cells rule FIX.442 is on branch fix/vacated-cells (WIP); with it the preview of this edit has no hollow at Alkarambar's cells (temple on level land).

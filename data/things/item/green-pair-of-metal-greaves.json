@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel leg armour pieces laid flat, side view, each 95 cm long. A thigh plate and a shin plate are joined at the knee by interwoven chain links. Black leather laces run up the back, with small engraved metal buckles at the top. Polished steel with a muted green tint. Plain grey background.",
+   "category": "armour",
+   "colours": [
+    "dull green",
+    "polished grey steel",
+    "black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text calls the steel polished, which leaves unclear how strong the green colour of the name is."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "old",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "protection": "excellent",
+     "weight_words": "thirteen pounds"
+    },
+    "description": "These greaves are forged out of durable, polished steel plates. They cover the entire leg except for the knees, where strong, interwoven chains attach to the upper and lower leg parts. Black leather laces at the back of the greaves enable them to be adjusted to the size of the leg. An engraved set of buckles at the top allows attachment to other pieces of armour.",
+    "identify": "metal plate mail armour",
+    "key": "green pair of metal greaves",
+    "keywords": [
+     "greaves",
+     "metal",
+     "green"
+    ],
+    "names": [
+     "a green pair of metal greaves"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Metal plate mail armour",
+    "weight": 564
+   },
+   "kit": "",
+   "look": "Polished steel plate greaves covering the whole leg except the knees, where interwoven chains join the upper and lower plates. Black leather laces run up the back to adjust the fit. A set of engraved buckles at the top attaches them to other armour. They have a green finish and are old but flawless.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "910ca6733345",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "strong, interwoven chains attach to the upper and lower leg parts",
+   "shown": "worn",
+   "size_m": [
+    0.95,
+    0.18,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes polished steel plates, chain at the knees, black leather laces at the back and engraved buckles, and the name gives the green finish."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-pair-of-metal-greaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green pair of metal greaves"
+ }
+}

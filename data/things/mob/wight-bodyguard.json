@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "Tall gaunt undead warrior, thin bloodless grey face, hollow dark eye sockets, corroded old ring-mail, tattered pale grave shroud over it, dented open bronze helm, long pitted straight sword held upright, ragged dark edges like smoke around the figure, stiff guard stance, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [
+    "long straight sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "drift"
+   ],
+   "colours": [
+    "ash grey",
+    "corroded bronze",
+    "pale bone",
+    "dark shadow"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "Whether he should read as a ghost or as a solid corpse is unclear."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "wight bodyguard",
+    "names": [
+     "A wight bodyguard"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "name",
+     "model": "standout7/undead/Ghoul.glb"
+    },
+    "race": "undead",
+    "room": [
+     "The shadowy wight of a bodyguard stands here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A tall, gaunt shadow of an ancient warrior with a thin, bloodless face and hollow dark eyes. He wears corroded old ring-mail under a grave-rotted pale shroud and a dented open helm. He holds a long, pitted, straight sword. His form is dark and wispy at the edges, and he stands stiffly on guard over a barrow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "272b934a9fe4",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0049",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shadowy wight of a bodyguard",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "\"Shadowy wight\" calls for a barrow-wight in grave-armour, not the rotting Ghoul it has today. As an undead monster it goes to Tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:wight-bodyguard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "wight bodyguard"
+ }
+}

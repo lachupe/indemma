@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single pale ginseng root lying flat, top view, plain background. Thick tan central stem with several thin stringy rootlets branching like arms and legs, rough human-like figure shape, bits of brown soil.",
+   "category": "other",
+   "colours": [
+    "pale tan",
+    "earthy brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The shape of this root is rather odd. One thick root stem sprouts several smaller stringy roots which form what could be the limbs of a man.",
+    "identify": "plant",
+    "key": "man-like root",
+    "keywords": [
+     "root",
+     "man-like",
+     "ginseng"
+    ],
+    "names": [
+     "a man-like root"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A pale, gnarled ginseng root with one thick central stem. Several thinner, stringy rootlets branch off it like arms and legs, giving it a rough human shape. Bits of soil cling to it.",
+   "material": [
+    "root"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e4d8717a644d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "several smaller stringy roots which form what could be the limbs of a man",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a thick stem with stringy rootlets like a man's limbs, and the keywords name it ginseng. It is a herb and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:man-like-root",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "man-like root"
+ }
+}

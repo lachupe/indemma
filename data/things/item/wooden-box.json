@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small simple wooden box with a hinged lid, dark polished wood with deep brown and reddish grain streaks, plain butt joints, no metal fittings. Side view, plain background.",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "reddish brown",
+    "umber"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The size is guessed from its weight of about five pounds."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "This box, although simply constructed, is beautiful. The wood is dark and fragrant, with colours that compliment each other perfectly.",
+    "flags": [
+     "Closeable"
+    ],
+    "identify": "container",
+    "key": "wooden box",
+    "keywords": [
+     "box",
+     "wooden"
+    ],
+    "names": [
+     "a wooden box"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 223
+   },
+   "kit": "",
+   "look": "A small, plainly built box with a hinged lid, made from dark, finely grained wood. The plain joints let the wood's own colours show, deep browns and reddish streaks that suit each other. It has no fittings beyond a simple lid.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a9d9f22d9392",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0070",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The wood is dark and fragrant",
+   "shown": "not shown",
+   "size_m": [
+    0.35,
+    0.25,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a simply made but beautiful closeable box of dark, fragrant, richly coloured wood."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wooden-box",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wooden box"
+ }
+}

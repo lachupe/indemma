@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A smooth gold finger ring with tiny gold vines and engraved leaves twining around a small setting on top holding a cut dark green gemstone, muted gold, standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "dull gold",
+    "deep green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about an ounce"
+    },
+    "description": "An exceptionally smooth, polished band of gold wraps around in an unending\ncircle to form this ring. Miniature gold vines with intricately engraved leaves\nweave around to form a small inset, in which rests a finely cut emerald.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Nosummon",
+     "Remove poison"
+    ],
+    "identify": "object",
+    "key": "golden emerald ring",
+    "keywords": [
+     "ring",
+     "jewelled",
+     "golden",
+     "golden-ring",
+     "emerald-ring",
+     "golden-emerald",
+     "golden-emerald-ring"
+    ],
+    "names": [
+     "a golden emerald ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A smooth, polished gold band. Tiny gold vines with engraved leaves twine around the top to form a small setting. A finely cut emerald rests in the setting.",
+   "material": [
+    "gold",
+    "emerald"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b17d6ea79c28",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Miniature gold vines with intricately engraved leaves",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a smooth band with a gold-vine setting and an emerald; this model is shared with the garnet and opal rings. It has a magic effect, so it is likely worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:golden-emerald-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "golden emerald ring"
+ }
+}

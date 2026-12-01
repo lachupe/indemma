@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single feather quill pen, side view, plain background. A long grey-brown tail feather with an off-white hollow shaft cut to a sharp nib at the base, the nib stained black with ink. Plain and slightly ruffled.",
+   "category": "tool",
+   "colours": [
+    "grey-brown",
+    "off-white",
+    "ink black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "secretary (man)"
+    ],
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Made from the tail feather of a bird of flight, this pen is suitable for writing notes or messages.",
+    "flags": [
+     "To write notes"
+    ],
+    "identify": "pen",
+    "key": "quill pen",
+    "keywords": [
+     "pen",
+     "quill"
+    ],
+    "names": [
+     "a quill pen"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A single long tail feather with a hollow shaft, cut to a point at the base for writing. The tip is stained dark with ink. It is simple and slightly ruffled from use.",
+   "material": [
+    "feather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ef0490ec9459",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0046",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Made from the tail feather of a bird of flight",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The description says it is made from the tail feather of a bird. It is a small writing tool kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:quill-pen",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "quill pen"
+ }
+}

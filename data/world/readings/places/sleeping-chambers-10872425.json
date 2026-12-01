@@ -1,0 +1,179 @@
+{
+ "prompt": "pr-1",
+ "place": "sleeping-chambers-10872425",
+ "space": "space:sleeping-chambers",
+ "bundle_hash": "0768f62c47c9",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "The abandoned halls of Thrain's folk in the mountains over Dunland. A paved path ends at a grand carved gate; behind it a chamber with a broken stair to a watchpost over the gate, then a finely wrought tunnel east past great pillars with air shafts and two dormitories to a gathering hall, a silver door and the lords' corridor with the throne.",
+ "kind": "dwarven halls",
+ "rooms": [
+  {
+   "key": "mume:12465974",
+   "name": "Clearing before the Mountaingate",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a broad, paved path leading up"
+  },
+  {
+   "key": "mume:480071",
+   "name": "Chamber of the Mountaingate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "smooth walls and well-cut floor"
+  },
+  {
+   "key": "mume:8989417",
+   "name": "Elaborate Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A smooth, finely wrought tunnel"
+  },
+  {
+   "key": "mume:145625",
+   "name": "Watchpost above the Mountaingate",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "this part of the caves"
+  },
+  {
+   "key": "mume:2494080",
+   "name": "Pillars of Eternity",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Great pillars tower before you"
+  },
+  {
+   "key": "mume:16174769",
+   "name": "Sleeping Chambers",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:7271683",
+   "name": "Domed Hallway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this narrow, domed hallway"
+  },
+  {
+   "key": "mume:15323863",
+   "name": "Sleeping Chambers",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The chamber itself is rather crude"
+  },
+  {
+   "key": "mume:16244617",
+   "name": "Gathering Hall inside the Mountain",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Gathering Hall inside the Mountain"
+  },
+  {
+   "key": "mume:8353253",
+   "name": "Chamber of Preparation and Storage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Gathering Hall inside the Mountain"
+  },
+  {
+   "key": "mume:2304742",
+   "name": "Corridor of the Dwarven Lords",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the emptiness of this old corridor"
+  },
+  {
+   "key": "mume:12723649",
+   "name": "Master Bedroom",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:5191383",
+   "name": "Mountain Throne",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Thrain's folk left these halls"
+  },
+  {
+   "key": "mume:13002148",
+   "name": "Dwarven Armoury",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:480071",
+   "exit": "up",
+   "to": "mume:145625",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "it led to a guardpost above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Watchpost above the Mountaingate",
+   "it led to a guardpost above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12465974",
+   "exit": "west",
+   "to": "Forsaken Guardpost",
+   "what": "the paved path out past the barricades of the old guardpost, by a hidden door in the map"
+  },
+  {
+   "room": "mume:2494080",
+   "exit": "",
+   "to": "Climbing the Steep Mountainside",
+   "what": "the foot of a wide air shaft from a ledge high on the mountain face; a way in only"
+  }
+ ],
+ "doubts": [
+  "The watchpost is over the gate chamber by its name and 'a guardpost above' (its aperture looks out north over the gate); the stair 'runs along the western wall'. `over`. MMapper draws it a cell south-west.",
+  "The Gathering Hall is mapped INDOORS and drawn under rock with the rest; its name says 'inside the Mountain'.",
+  "Several rooms (the two Sleeping Chambers, the bedroom, the armoury, the store) say nothing of rock or walls: under rock from the terrain and the rooms round them, and `hewn` because the whole hall is the Dwarves' work.",
+  "The one-way entry into the Pillars of Eternity comes down a shaft from the mountainside: a fall from far above, which no `ways` row can say since the upper room is outside the place."
+ ]
+}

@@ -1,0 +1,245 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Actions, Gags and output zones (FEAT.368; docs/tasks/client-language/spec.md, "Actions, gags and output zones"),
+# pure: a CommandEngine fed MUME's lines as a session recorded them (tests/fixtures/gags/session_lines.txt), an
+# ImportantLog handed MMapper.Log.Line by hand, a ConsolePanel. No map, no MUME, no MMapper.
+#   - the ticket's acceptance: `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1` sets the variable from the line;
+#     a gagged line is gone from the Log and present in the Transcript; a routed line appears in its zone; an action
+#     cannot fire on text its own command produced (the loop bound);
+#   - powwow's pattern: $n one word, &n the shortest text (the rest at the end), ^ the line's start, else anywhere;
+#   - +label / -label, #unaction, #gag / #ungag, the Character layer winning, the files written and read back;
+#   - an action may send to MUME (ADR 0156), never on the player's own echoed command, and is bounded like an Alias;
+#   - the old gags.txt migrated once into #gag lines.
+#
+#   ./run.sh --headless --script tests/client_actions_smoke.gd        (no map)
+
+const SESSION: String = "res://tests/fixtures/gags/session_lines.txt"
+var ROOT: String = "user://client_actions_smoke-%d" % OS.get_process_id()
+var failed: bool = false
+var sent: Array[String] = []
+var notes: Array[String] = []
+var now: float = 100.0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func engine() -> CommandEngine:
+	var made := CommandEngine.new()
+	made.send = func(text: String) -> void: sent.append(text)
+	made.said.connect(func(text: String, _bad: bool) -> void: notes.append(text))
+	made.clock = func() -> float: return now
+	return made
+
+func typed(made: CommandEngine, line: String) -> void:
+	notes.clear()
+	made.run_typed(line)
+
+func recorded() -> PackedStringArray:
+	return FileAccess.get_file_as_string(SESSION).split("\n", false)
+
+func log_line(plain: String) -> Dictionary:
+	return {"seq": 1, "plain": plain, "text": plain, "priority": 2, "route": "log", "tags": []}
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	patterns()
+	acceptance_variable()
+	await acceptance_gag_and_zone()
+	acceptance_loop_bound()
+	rules()
+	migration()
+	if not failed:
+		print("PASS: actions, gags and output zones")
+	end_test(1 if failed else 0)
+
+func patterns() -> void:
+	var opened: Dictionary = ActionPattern.compile("^&1 opens the $2.")
+	var found: Dictionary = ActionPattern.captures(opened, "*Dagobert the Stoor Hobbit* opens the door.")
+	check(found.get("1") == "*Dagobert the Stoor Hobbit*" and found.get("2") == "door" and found.get("0") == "*Dagobert the Stoor Hobbit* opens the door.",
+		"&1 takes several words, $2 one, $0 the line: %s" % [found])
+	var one: Dictionary = ActionPattern.compile("^$1 opens the $2.")
+	check(ActionPattern.captures(one, "Ragface tells you 'Cthar opens the door.'").is_empty() and not ActionPattern.captures(one, "Cthar opens the gate.").is_empty(),
+		"^ holds the pattern to the line's start")
+	check(not ActionPattern.captures(ActionPattern.compile("opens the $1."), "Ragface tells you 'Cthar opens the door.'").is_empty(),
+		"without ^ a pattern may stand anywhere")
+	check(ActionPattern.captures(ActionPattern.compile("^$1 tells you &2"), "Ragface tells you 'i rent'").get("2") == "'i rent'",
+		"&n at the end is the rest of the line")
+	check(ActionPattern.captures(ActionPattern.compile("^$1 opens the"), "Two words opens the door.").is_empty(), "$n is one word")
+	check(not str(ActionPattern.compile("^").error).is_empty() and not str(ActionPattern.compile("$1 and $1").error).is_empty(),
+		"an empty pattern and a slot twice are refused")
+	check(not ActionPattern.captures(ActionPattern.compile("^Price \\$1 (gold)"), "Price $1 (gold) each").is_empty(), "\\$ is a dollar, and regex marks are text")
+	# Every recorded line: the pattern's verdict is what the words say.
+	var hits: int = 0
+	var expected: int = 0
+	for line: String in recorded():
+		# Somewhere after the start " opens the ", then a word holding a "." after its first letter.
+		var at: int = line.find(" opens the ")
+		var word: String = line.substr(at + 11).get_slice(" ", 0) if at >= 0 else ""
+		if word.find(".", 1) >= 0:
+			expected += 1
+		if not ActionPattern.captures(opened, line).is_empty():
+			hits += 1
+	check(expected > 0 and hits == expected, "on %d recorded lines the pattern finds every door opened, and nothing else: %d of %d" % [recorded().size(), hits, expected])
+
+func acceptance_variable() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1")
+	check(made.core.actions.has(">unlocks"), "the action is defined: %s" % [notes])
+	sent.clear()
+	made.hear_output("*Dagobert the Stoor Hobbit* unlocks the irondoor.\r\n")
+	check(made.vars.get("tmpdoor") == "irondoor" and sent.is_empty(), "ACCEPTANCE: the action sets $tmpdoor from the line: %s" % [made.vars])
+	# Lines arrive in chunks: a line is heard when it is whole; a prompt (go-ahead) is no line.
+	made.hear_output("*Cthar* unlocks the ")
+	check(made.vars["tmpdoor"] == "irondoor", "half a line is not heard yet")
+	made.hear_output("gate.\r\n")
+	check(made.vars["tmpdoor"] == "gate", "the rest of it completes the line")
+	made.hear_output("*Cthar* unlocks the hatch.", true)
+	check(made.vars["tmpdoor"] == "gate", "a go-ahead chunk (a prompt) is heard by no action")
+	made.hear_output("o+ CW>*Cthar* unlocks the grate.\n")
+	check(made.vars["tmpdoor"] == "grate", "a prompt glued to the front of a line does not hide it")
+	# An action may send to MUME (ADR 0156), and is not fired by the player's own command echoed back.
+	typed(made, "#action >opened ^The $1 is closed.=open $1")
+	sent.clear()
+	made.hear("The door is closed.")
+	check(sent == ["open door"], "an action sends to MUME: %s" % [sent])
+	sent.clear()
+	typed(made, "#action >echo ^open door=say heard myself")
+	made.run_typed("open door")
+	made.hear("open door")
+	check(sent == ["open door"], "the player's own command echoed fires no action: %s" % [sent])
+	# Bounded as an Alias is.
+	typed(made, "#alias spin=spin")
+	typed(made, "#action >spinner ^A wheel turns.=spin")
+	notes.clear()
+	made.hear("A wheel turns.")
+	check(notes.size() == 1 and notes[0].contains("deep"), "an action's run is bounded like an Alias's: %s" % [notes])
+
+func acceptance_gag_and_zone() -> void:
+	var made: CommandEngine = engine()
+	var feed := ImportantLog.new()
+	root.add_child(feed)
+	feed.gag = made.gags_entry
+	var console := ConsolePanel.new()
+	root.add_child(console)
+	await process_frame
+	console.set_source(feed, &"line_added", "log")
+	typed(made, "#gag ^$1 tells you &2")
+	var line: String = "Ragface tells you 'i rent'"
+	# The Transcript is what MUME sent, as it came; the Log is MMapper's ranked lines with the Gags on top.
+	console.write(line + "\n")
+	feed.add_line(log_line(line))
+	feed.add_line(log_line("Cthar closes the gate."))
+	var kept: PackedStringArray = []
+	for entry: Dictionary in feed.entries():
+		kept.append(str(entry["plain"]))
+	check(kept == PackedStringArray(["Cthar closes the gate."]) and console.lines_of("log").size() == 1,
+		"ACCEPTANCE: the gagged line is gone from the Log: %s" % [kept])
+	check(console.all_lines().size() == 1 and console.all_lines()[0].contains("i rent"), "ACCEPTANCE: and present in the Transcript")
+	var echo: Dictionary = log_line("Ragface tells you 'echo'")
+	echo["tags"] = ["echo"]
+	check(not made.gags_entry(echo), "the player's own command in the Log is never gagged")
+	typed(made, "#gag")
+	check(notes.size() == 1 and notes[0].contains("tells you") and notes[0].contains("1 hits"), "#gag lists the Gags with their hits: %s" % [notes])
+	# Routing: #show, and an action routing the line it matched.
+	var zones := OutputZones.new()
+	zones.console = console
+	var banners: Array[String] = []
+	zones.banner = func(text: String) -> void: banners.append(text)
+	made.handlers["show"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run(args, context)
+		if not why.is_empty():
+			notes.append(why)
+	typed(made, "#action >door ^&1 closes the $2.=#show comms")
+	made.hear("Cthar closes the gate.")
+	check(console.lines_of("comms").size() == 1 and console.lines_of("comms")[0].contains("Cthar closes the gate."),
+		"ACCEPTANCE: a routed line appears in its zone: %s" % [console.lines_of("comms")])
+	typed(made, "#action >flee ^&1 tells you 'flee'={#show banner $1: FLEE}")
+	made.hear("Ragface tells you 'flee'")
+	check(banners == ["Ragface: FLEE"], "the banner zone shows a line made of the captures: %s" % [banners])
+	typed(made, "#show nowhere hello")
+	check(notes.size() == 1 and notes[0].contains("no zone"), "an unknown zone is said: %s" % [notes])
+	feed.queue_free()
+	console.queue_free()
+	await process_frame
+
+func acceptance_loop_bound() -> void:
+	var made: CommandEngine = engine()
+	# What an action's command produces comes back at once (offline, MMapper's simulated output): no action hears it.
+	made.send = func(text: String) -> void:
+		sent.append(text)
+		made.hear_output("You say '%s'\n" % text)
+	typed(made, "#action >parrot ^You say '&1'=say $1")
+	sent.clear()
+	made.hear("You say 'hello'")
+	check(sent == ["say hello"], "ACCEPTANCE: an action does not fire on the text its own command produced: %s" % [sent])
+	# A loop through MUME (the reply comes later and matches again): FIRE_LIMIT fires in the window, then off.
+	made.send = func(text: String) -> void: sent.append(text)
+	sent.clear()
+	now += 10.0
+	for n: int in range(CommandEngine.FIRE_LIMIT + 5):
+		now += 0.01
+		made.hear("You say 'again'")
+	check(sent.size() == CommandEngine.FIRE_LIMIT, "a loop through MUME stops at the fire bound: %d sent" % sent.size())
+	check(notes.any(func(text: String) -> bool: return text.contains("off for this session")), "and says so")
+	typed(made, "#action +parrot")
+	sent.clear()
+	now += 10.0
+	made.hear("You say 'later'")
+	check(sent == ["say later"], "#action +label switches it on again: %s" % [sent])
+
+func rules() -> void:
+	var made: CommandEngine = engine()
+	made.character = InputProfile.new("Bn")
+	typed(made, "#action >hungry ^You are hungry.=eat bread")
+	typed(made, "#action -char >hungry ^You are hungry.=eat lembas")
+	sent.clear()
+	made.hear("You are hungry.")
+	check(sent == ["eat lembas"], "the Character's action of the same label wins: %s" % [sent])
+	typed(made, "#action -hungry")
+	sent.clear()
+	made.hear("You are hungry.")
+	check(sent.is_empty() and not bool(made.character.actions[">hungry"]["on"]), "#action -label switches it off")
+	typed(made, "#action ^You are thirsty.=drink water")
+	typed(made, "#gag >noise ^You hear some noise")
+	typed(made, "#action")
+	check(notes.size() == 1 and notes[0].contains("hungry") and notes[0].contains("thirsty") and not notes[0].contains("noise"),
+		"#action lists the actions, not the Gags: %s" % [notes])
+	var errors: PackedStringArray = made.core.save_to(ROOT)
+	errors.append_array(made.character.save_to(ROOT))
+	var core := InputProfile.new()
+	var mine := InputProfile.new("Bn")
+	errors.append_array(core.load_from(ROOT))
+	errors.append_array(mine.load_from(ROOT))
+	check(errors.is_empty() and core.actions == made.core.actions and mine.actions == made.character.actions,
+		"the actions are written to actions.txt and read back as they were: %s" % [errors])
+	typed(made, "#unaction ^You are thirsty.")
+	typed(made, "#ungag noise")
+	check(not made.core.actions.has("^You are thirsty.") and not made.core.actions.has(">noise"), "#unaction and #ungag take them away")
+	typed(made, "#action ^You are hungry.")
+	check(not notes.is_empty() and notes[0].contains("wants"), "an action without = is refused: %s" % [notes])
+
+func migration() -> void:
+	var folder: String = ROOT.path_join("migrate")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var old := FileAccess.open(folder.path_join("gags.txt"), FileAccess.WRITE)
+	old.store_string("# my gags\nYou are hungry.\n[combat]\n%w misses you*\n{A|The} rat leaves.\n[chatter]\n%w tells you * @ $1=bold\n")
+	old.close()
+	var state := FileAccess.open(folder.path_join("gags-state.json"), FileAccess.WRITE)
+	state.store_string("{\"schema\": 1, \"off\": [\"chatter\", \"combat\"], \"hits\": {}}")
+	state.close()
+	var said: PackedStringArray = RulesMigration.migrate_gags(folder)
+	var core := InputProfile.new()
+	var errors: PackedStringArray = core.load_from(folder)
+	var patterns: PackedStringArray = []
+	for key: String in core.actions:
+		patterns.append(str(core.actions[key]["pattern"]))
+	check(said.size() == 1 and errors.is_empty() and patterns == PackedStringArray(["^You are hungry.", "^$1 misses you&2", "^A rat leaves.", "^The rat leaves."]),
+		"gags.txt's rules become #gag lines: %s %s" % [patterns, errors])
+	check(not bool(core.actions[">combat"]["on"]) and core.actions.has(">combat.3") and FileAccess.get_file_as_string(folder.path_join("actions.txt")).contains("# not migrated"),
+		"a switched-off group's Gags are off, labelled by the group; a colour condition is kept as a comment")
+	check(FileAccess.file_exists(folder.path_join("gags.txt.bak")) and not FileAccess.file_exists(folder.path_join("gags.txt")), "gags.txt is kept as gags.txt.bak")
+	check(RulesMigration.migrate_gags(folder).is_empty(), "the pass runs once")
+	var made: CommandEngine = engine()
+	made.core = core
+	check(made.gags_entry(log_line("You are hungry.")) and not made.gags_entry(log_line("Grishnakh misses you.")), "a migrated Gag gags; one switched off does not")

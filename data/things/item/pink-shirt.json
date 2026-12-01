@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small plain linen shirt laid flat, front view, plain background. Long body meant to hang outside trousers, loose long sleeves, thick visible stitching along the seams, a V-neck opening closed with a criss-crossed off-white cord through small eyelets. Dusty faded pink cloth, slightly rumpled, simple and homely, no pattern.",
+   "category": "clothing",
+   "colours": [
+    "dusty pink",
+    "faded rose",
+    "off-white lacing"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [
+    "The same text is shared by other shirts, so the size depends on the wearer; hobbit-child size is taken from the carrier."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit child (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "used",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "pink shirt",
+    "keywords": [
+     "shirt",
+     "pink"
+    ],
+    "names": [
+     "a pink shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain pull-over shirt cut long to hang outside the breeches, with loose sleeves and heavy, visible stitching along the seams. A V-neck at the throat is closed by a criss-crossed lace through small eyelets. Cut small for a hobbit child, a little rumpled from use but sound.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5821d75755ff",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy stitches that will prevent it from getting torn easily and a laced V-neck",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.45,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text gives a common over-the-pants shirt with heavy stitches and a laced V-neck, and the name gives the colour. It is carried by a hobbit child, so it is cut small. No weapon kit applies and the client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink shirt"
+ }
+}

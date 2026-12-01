@@ -1,0 +1,168 @@
+{
+ "prompt": "pr-1",
+ "place": "mine-entrance-6255226",
+ "space": "space:mine-entrance",
+ "bundle_hash": "740b840d680f",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A mine under the Misty Mountains worked by orcs with slaves. From a guarded entrance in the rocky hills a narrow tunnel leads east into a vast natural cave thirty feet high, where a carved stone stair climbs steeply to a tunnel mouth in the north; above lie the dug tunnels of the mine, a nexus with a store room and an excavation site, a collapsed end with a buried shaft under its rubble, and a steep inclining tunnel north up to a small cavern with a hidden door out onto the mountains.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:13877011",
+   "name": "Mine Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "moss has spread across the ceiling"
+  },
+  {
+   "key": "mume:586765",
+   "name": "Hollow in the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A vast cave opens up inside the mountain"
+  },
+  {
+   "key": "mume:9472653",
+   "name": "Sloping Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "has been dug through the rock here"
+  },
+  {
+   "key": "mume:13884203",
+   "name": "Twisting and Turning Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "are supported by thick, dark logs"
+  },
+  {
+   "key": "mume:13485264",
+   "name": "Nexus",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Cracked timber shores the ceiling"
+  },
+  {
+   "key": "mume:15884516",
+   "name": "Collapsed Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "stated",
+   "quote": "An old mining tunnel comes to an end"
+  },
+  {
+   "key": "mume:14046510",
+   "name": "Excavation Site",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Wooden beams steady the arched ceiling"
+  },
+  {
+   "key": "mume:16127988",
+   "name": "Storage Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "implied",
+   "quote": "heavy beams supports the ceiling"
+  },
+  {
+   "key": "mume:5773370",
+   "name": "Above a Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 3,
+   "basis": "stated",
+   "quote": "appears to have been dug out carelessly"
+  },
+  {
+   "key": "mume:15577975",
+   "name": "Collapsed Mineshaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The cave was extensively mined in the past"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:586765",
+   "exit": "up",
+   "to": "mume:9472653",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "to a tunnel entrance in the north"
+  },
+  {
+   "from": "mume:13485264",
+   "exit": "up",
+   "to": "mume:5773370",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "leads into a steep, inclining tunnel"
+  },
+  {
+   "from": "mume:15577975",
+   "exit": "up",
+   "to": "mume:15884516",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "create an upwards slope to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "to a tunnel entrance in the north",
+   "leads into a steep, inclining tunnel",
+   "create an upwards slope to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13877011",
+   "exit": "west",
+   "to": "Rocky Hills",
+   "what": "the mine's entrance, a door in the rocky hills with a guard's desk beside it"
+  },
+  {
+   "room": "mume:5773370",
+   "exit": "east",
+   "to": "Misty Mountains",
+   "what": "a hidden door in the mountain wall, out onto the trackless mountains"
+  }
+ ],
+ "doubts": [
+  "All three ways up are walked ALONG the ground and each has its side in the text: the carved stair in the Hollow runs 'from the tunnel in the west, to a tunnel entrance in the north'; the Nexus has 'a hole in the northern wall [into] a steep, inclining tunnel'; the Collapsed Mineshaft's boulders 'create an upwards slope to the north'. MMapper's sheet draws the first to the east and Pandora stacks all of them.",
+  "The stair in the Hollow climbs inside a cave 'more than thirty feet tall', so the Sloping Tunnel's mouth is seen from the cave floor: a storey is read, it may be more.",
+  "The mineshaft from the Nexus 'descends deep into the mountain' and 'twists its way downwards': `deep` is the text's word, while Pandora draws the upper cavern one storey over the Nexus. Its level (3) is an order only.",
+  "The Twisting and Turning Tunnel 'slopes slightly downwards to the west' and the Excavation Site's tunnel 'leads deeper into the mountain to the south': slight slopes inside one level, no row.",
+  "The Entrance and the Hollow are read natural (a damp cave with a jagged roof; stalagmites), the stair in the Hollow is carved; everything above is dug and shored with timber. One drawing of natural rock for all ten would be wrong for eight.",
+  "The Collapsed Mineshaft has no Pandora room; only the text and MMapper's sheet (south of the Collapsed Mine, which agrees with 'an upwards slope to the north') place it."
+ ]
+}

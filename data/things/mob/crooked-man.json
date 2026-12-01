@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A crooked hunched man in neutral A-pose, full body, plain background. Narrow sallow face, hooked nose, greasy dark hair, rounded shoulders. Patched and torn soot-black wool coat over a frayed faded grey shirt, worn dark brown breeches, scuffed leather boots. Low-poly, muted earthy colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "work",
+    "lean"
+   ],
+   "colours": [
+    "soot black wool",
+    "dark brown",
+    "faded grey",
+    "scuffed leather"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "'Crooked' may mean dishonest rather than bent in body; the model takes both readings."
+   ],
+   "fit": "new",
+   "height_m": 1.65,
+   "input": {
+    "key": "crooked man",
+    "names": [
+     "A crooked man"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Paladin.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A crooked man, dressed in dark ragged clothes, is standing behind a long desk."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A bent, hunch-shouldered man with a narrow sallow face, hooked nose and greasy dark hair. His dark ragged clothes are a patched black-brown wool coat over a frayed grey shirt, with worn breeches and scuffed boots. He leans over a desk with shifty, grasping hands; nothing like today's paladin.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "1b1d59826b8f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A crooked man, dressed in dark ragged clothes",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The room says crooked, in dark ragged clothes, behind a desk, which suits a shady clerk or dealer. The paladin name match is wrong, so he needs a new hunched model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:crooked-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "crooked man"
+ }
+}

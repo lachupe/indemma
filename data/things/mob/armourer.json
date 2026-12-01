@@ -1,0 +1,113 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "civilian",
+   "basis": "stated",
+   "brief": "Old but very strong craftsman, full body, neutral A-pose, plain background. Grey short beard, weathered face, thick arms. Soft brown cloth cap, fitted tan leather jerkin over undyed wool shirt, plain brown trousers, grey leather belt, stiff dark leather gloves, sturdy rigid leather boots, one plain ring. Holds a dull iron smith's hammer. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "smith's hammer"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "tan leather",
+    "undyed wool",
+    "slate grey",
+    "dull iron",
+    "soot brown"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "armourer",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "An old but very strong armourer, he has made more armours in his lifetime than you have ever seen.",
+     "gear": [
+      "a soft cloth cap (worn on head)",
+      "a fine, soft leather jerkin (worn on body)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a pair of plain trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "20",
+     "sex": "male"
+    },
+    "names": [
+     "An armourer",
+     "an armourer"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": [
+     "An armourer stands here."
+    ],
+    "zones": [
+     "Bree",
+     "Fornost",
+     "Tharbad"
+    ]
+   },
+   "look": "An old but powerfully built craftsman, grey-bearded, with thick forearms and a broad chest. He wears a soft cloth cap, a fine soft leather jerkin over a plain shirt, plain trousers, a grey leather belt, rigid leather gloves and sturdy rigid leather boots. Swap the Monk body for the villager Blacksmith body and recolour it to leather browns and grey. He holds a smith's hammer and stands square and steady.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f8a96c6b30eb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old but very strong armourer",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives an old but very strong maker of armour in leather work clothes. The Monk robe does not fit, but the pack's villager Blacksmith body does once its colours and gear are changed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:armourer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "armourer"
+ }
+}

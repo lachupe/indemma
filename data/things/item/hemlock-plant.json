@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall single plant standing upright, side view, plain background: sturdy green stem, finely divided feathery leaves, flat clusters of tiny white flowers at the top, pale root top at the base.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "white",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is described as man-sized but weighs only half a pound, so its real size is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is a man-sized plant with very finely dissected leaves and large umbels of small, white flowers. Flowers and leaves are borne on a sturdy stem, and the top of the root is visible at ground level.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "plant",
+    "key": "hemlock plant",
+    "keywords": [
+     "hemlock",
+     "plant"
+    ],
+    "names": [
+     "a hemlock plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A tall hemlock plant on a sturdy stem with finely divided fern-like leaves. Its top is crowned with flat umbels of tiny white flowers, and the top of the pale root shows at the base.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "af524e316a2c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "large umbels of small, white flowers",
+   "shown": "not shown",
+   "size_m": [
+    1.8,
+    0.5,
+    0.5
+   ],
+   "v": "iw-1",
+   "why": "The text gives a man-sized plant with finely dissected leaves and white umbels. As a plant item it is not shown on a figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hemlock-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hemlock plant"
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "A lean pale old man standing in neutral A-pose, full body, plain background. Deep black hooded robe with dull grey-purple trim, a small dark red stone amulet on a cord, a leather pouch at the belt. A plain dark wooden staff in one hand. No glow. Muted dark colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "staff"
+   ],
+   "clips": [
+    "cast",
+    "summon"
+   ],
+   "colours": [
+    "black",
+    "dull purple-grey",
+    "bone white",
+    "dark leather"
+   ],
+   "culture": "sorcerer",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "necromancer",
+    "names": [
+     "Necromancer"
+    ],
+    "now": {
+     "archetype": "wizard",
+     "how": "notable necromancer",
+     "model": "standout7/fantasy-heroes/Necromancer.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "staff"
+       }
+      ],
+      "archetype": "wizard",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Necromancer.fbx"
+      ],
+      "role": "notable",
+      "title": "The Necromancer"
+     },
+     "smob": true
+    },
+    "race": "man",
+    "room": [],
+    "wiki": {
+     "loads": "Red amulet in pouch; fear scroll, fang and key for DK entrance (silver rod) in his treasure room in chest.",
+     "location": "From Nen-i-Sul bridge 5e, s, open hole, d is his area.",
+     "strategy": "First kill the half- orc and get the pouch from his corpse - it contains Necro key. Necro himself is located some north, behind closed and locked door. Ways down before his door are dts! (Um, can anyone confirm this? I could have sworn all exits down before his door were a one-way exit from his area to the Nen-i-Sul area, with high climb percentage required. -Belamir) Once you go in, Necro will close and lock door, so make aliases to unlock/open to flee if you aren't sure that you can kill him! This door is nobreak/nobash, btw . No point for buffer to attack him - skeletal warriors will rescue him instantly anyway. Don't nuke skeletals - they will die at the same moment that Necro dies, and "
+    }
+   },
+   "look": "A grim human sorcerer in dark hooded robes, pale and lean, ruling a pit of skeletal guards. He holds a plain dark staff, and a pouch hangs at his belt. He stands back while his dead fight for him.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "068ededeec88",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Necromancer",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-picked Necromancer pack model matches the name exactly and suits a master of skeletal warriors hidden below Nen-i-Sul."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:necromancer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "necromancer"
+ }
+}

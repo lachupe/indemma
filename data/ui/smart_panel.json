@@ -1,0 +1,54 @@
+{
+	"schema": 1,
+	"about": "The smart panel's ranking (TODO 8.13 step 4, docs/action-rules.md section 4): which action the large button offers, and which two stand beside it. The rows are read in this order; reorder them to change what comes first. Read by ActionModel.load_ranking() and ranked(); shown by src/runtime/hud/smart_panel.gd. Nothing here sends anything: an offer is sent only by the player's press.",
+	"how": {
+		"when": "The row is the right thing now when every entry holds. A name is one of ActionFacts' (position, fighting, pinned, bashed, at_wimpy, ally_fighting, followers_here, rested, tired, enemy_here, room_fight, ...) or one the panel hands in (rescue_ready, assist_ready, fight_ready, order_ready, and the *_here ones). true or false holds only when it was said; a word or a list of words holds when the fact is one of them. `any` is a list of such sets, one of which must hold; `not` is a set of which none may hold.",
+		"words": "The large line; `why` the small dim line under it. {rescue_title}, {assist_title}, {fight_words} and the other names in braces are filled in by the panel.",
+		"short": "The row's word in a cell of the strip under the minimap (src/runtime/hud/quick_strip.gd), a third of the minimap wide: the verb alone, never cut, where `words` carry whom it is at or more than one word; whom it is at stands in the cell's hint. A row without it shows its `words`. {fight_verb} is slot 1's word as its button has it (ActionButtons.short_of()), {place_verb} the first word of the place action's label; a timer's seconds follow it bare ('Bashed 7').",
+		"must": "A row that keeps its place over a lit armed action (the helpless states, Wake, Bashed, Stand, Flee).",
+		"alt": "A row that is never the large button: it only fills an alternative.",
+		"state": "A row that only says the state: no action, its click does nothing.",
+		"arm": "The row can be armed. `watch` says when it is listed, dim, as an alternative that is not yet possible; armed, it is lit on the large button the moment `when` holds and the action model calls the action available. It is never sent by itself.",
+		"moment": "For an armed row only: it is also the right thing when this holds (an armed Stand is lit as soon as the character sits, fight or no fight).",
+		"aggressive": "The row starts or joins violence: never armed or lit where that would be against a player (the panel says so of an assist and of the followers' assist).",
+		"victim": "The row's own target is the one attacked (the fight action): never armed at a player, and left out altogether, large or small, dim or lit, while that target is a friend or one not to be angered (the user's inn, 2026-10-02: 'Bash Innkeeper...' beside 'Do not anger: Innkeeper'). Such an attack exists only as the deliberate second press on the fight row, its slots and their keys.",
+		"ride": "Row `calm.ride` (the user's inn, 2026-10-02: 'Ride · your mount is here' as the large button inside an inn): never the large button, only an alternative, and only standing, out of a fight, with the player's own mount following and in the room, where the room takes mounts: `ridable` true (MMapper.Map.Position), or `place` says neither `noride` (`ridable` false) nor `indoors`. MUME's answer to `ride` under a roof is in no log (the rules' row ride.noride is unverified); https://mume.org/help/ride says riding is not permitted in some areas and https://mume.org/help/lead says 'lead to move indoors', so indoors it is offered only where the map says the room takes mounts.",
+		"click_when": "The row's click sends only while this holds too (Bashed: Flee once, only pinned and at the wimpy).",
+		"timer": "A timed state of data/ui/action_rules.json whose seconds left stand after the words.",
+		"alt_why": "As an alternative the row's small button says its `why` after its words: 'Dismount · no riding east'.",
+		"noride": "Row 9 (step 3; the user: 'only entering a noride room is a problem'): `noride_ahead` holds while the character rides beside an exit whose room takes no mounts (MMapper.Map.Position `exits.<side>.ridable` false, or MUME's refusal of a ride that way this session; ActionModel.noride_ways()), and {noride_dirs} names the sides. The offer is `lead`, which dismounts and keeps the mount following (the rules' row lead.riding; https://mume.org/help/lead: 'lead to move indoors'), not `dismount`, which leaves it behind. Never the large button, and never sent by itself.",
+		"place": "Row 11 (step 6): `place_ready` holds while a place action of data/place_actions.json applies in this room and all it requires is known to be there (the door row shows it lit); {place_words} is its label and {place_why} its one command. It is the large button only while nobody is on the character (`pinned`): pinned, it is an alternative. In a fight the fight action comes first, being the earlier row."
+	},
+	"left_out": {
+		"dismount": "Row 9 of the sketch (Dismount before the first blow) is dropped: the user, 2026-10-01, 'Riding in a fight is OK; only entering a noride room is a problem'. Dismount before a noride room is the row `noride.lead` below (step 3).",
+		"place": "Row 11 was left out of step 4 and is built since step 6: the rows `place` and `place.alt` below, between `order.assist` and `calm.wake`."
+	},
+	"armed": {"seconds": 60, "most": 3, "countdown": 10, "lit_seconds": 2.0},
+	"flat": {
+		"words": "{state} · nothing to do",
+		"states": {"standing": "Standing", "fighting": "Fighting", "sitting": "Sitting", "resting": "Resting", "sleeping": "Asleep", "riding": "Riding", "": "Ready"}
+	},
+	"rows": [
+		{"id": "helpless", "row": 1, "state": true, "must": true, "when": {"position": ["dead", "incapacitated", "stunned", "dying"]}, "words": "{state}", "short": "Helpless", "why": "nothing to do"},
+		{"id": "spellbound", "row": 2, "state": true, "must": true, "when": {"slept": true}, "words": "Spell-bound", "short": "Asleep", "why": "you cannot wake"},
+		{"id": "wake", "row": 3, "do": "wake", "action": "wake", "must": true, "arm": true, "when": {"position": "sleeping", "any": [{"pinned": true}, {"ally_fighting": true}, {"room_fight": true}]}, "watch": {"position": "sleeping"}, "words": "Wake", "why": "a fight in the room"},
+		{"id": "bashed", "row": 4, "do": "flee", "action": "flee", "must": true, "when": {"bashed": true}, "click_when": {"pinned": true, "at_wimpy": true}, "timer": "bashed", "words": "Bashed", "short": "Bashed", "why": "wait it out", "why_click": "at the wimpy · a click sends Flee, MUME holds it"},
+		{"id": "stand", "row": 5, "do": "stand", "action": "stand", "must": true, "arm": true, "when": {"position": ["sitting", "resting"], "any": [{"pinned": true}, {"ally_fighting": true}, {"enemy_here": true}]}, "watch": {"any": [{"position": "sleeping"}, {"bashed": true}]}, "moment": {"position": ["sitting", "resting"]}, "words": "Stand", "why": "a fight in the room"},
+		{"id": "flee", "row": 6, "do": "flee", "action": "flee", "must": true, "arm": true, "when": {"fighting": true, "at_wimpy": true, "not": {"fleeing": true, "mood": "berserk"}}, "watch": {"fighting": true}, "words": "Flee", "why": "at the wimpy"},
+		{"id": "rescue", "row": 7, "do": "rescue", "action": "rescue", "about": "rescue", "arm": true, "when": {"fighting": true, "rescue_ready": true}, "watch": {"rescue_here": true, "fighting": true}, "words": "Rescue {rescue_title}", "short": "Rescue", "why": "{rescue_why}"},
+		{"id": "assist", "row": 8, "do": "assist", "action": "assist", "about": "assist", "arm": true, "aggressive": true, "when": {"fighting": false, "position": "standing", "assist_ready": true}, "watch": {"assist_here": true, "fighting": false}, "words": "Assist {assist_title}", "short": "Assist", "why": "{assist_why}"},
+		{"id": "noride.lead", "row": 9, "do": "lead", "action": "lead", "alt": true, "alt_why": true, "when": {"riding": true, "noride_ahead": true, "not": {"fighting": true}}, "words": "Dismount", "why": "no riding {noride_dirs}"},
+		{"id": "flee.alt", "row": 6, "do": "flee", "action": "flee", "alt": true, "when": {"any": [{"fighting": true}, {"pinned": true}, {"ally_fighting": true}]}, "words": "Flee", "why": ""},
+		{"id": "fight", "row": 10, "do": "fight", "action": "{fight_action}", "about": "fight", "arm": true, "aggressive": true, "victim": true, "when": {"fighting": true, "fight_ready": true}, "watch": {"fight_aimed": true, "fighting": false}, "words": "{fight_words}", "short": "{fight_verb}", "why": "{fight_why}"},
+		{"id": "order.assist", "row": 10, "do": "order.assist", "action": "order.assist", "about": "order", "alt": true, "arm": true, "aggressive": true, "when": {"fighting": true, "followers_here": true, "order_ready": true}, "watch": {"followers_here": true, "order_ready": true}, "words": "Order assist", "short": "Order", "why": ""},
+		{"id": "place", "row": 11, "do": "place", "action": "place", "about": "place", "when": {"place_ready": true, "not": {"pinned": true}}, "words": "{place_words}", "short": "{place_verb}", "why": "{place_why}"},
+		{"id": "place.alt", "row": 11, "do": "place", "action": "place", "about": "place", "alt": true, "when": {"place_ready": true, "pinned": true}, "words": "{place_words}", "short": "{place_verb}", "why": "{place_why}"},
+		{"id": "calm.wake", "row": 12, "do": "wake", "action": "wake", "when": {"position": "sleeping", "rested": true}, "words": "Wake", "why": "rested"},
+		{"id": "calm.stand", "row": 12, "do": "stand", "action": "stand", "when": {"position": ["sitting", "resting"], "rested": true}, "words": "Stand", "why": "rested"},
+		{"id": "calm.ride", "row": 12, "do": "ride", "action": "ride", "alt": true, "when": {"fighting": false, "position": "standing", "riding": false, "leading": true, "mount_here": true, "any": [{"ridable": true}, {"not": {"place": ["indoors", "noride"]}}]}, "words": "Ride", "why": ""},
+		{"id": "calm.rest", "row": 12, "do": "rest", "action": "rest", "when": {"fighting": false, "position": "standing", "tired": true, "not": {"pinned": true, "ally_fighting": true, "enemy_here": true, "riding": true}}, "words": "Rest", "why": "tired · no enemy near"},
+		{"id": "wake.alt", "row": 12, "do": "wake", "action": "wake", "alt": true, "when": {"position": "sleeping"}, "words": "Wake", "why": ""},
+		{"id": "stand.alt", "row": 12, "do": "stand", "action": "stand", "alt": true, "when": {"position": ["sitting", "resting"]}, "words": "Stand", "why": ""},
+		{"id": "rest.alt", "row": 12, "do": "rest", "action": "rest", "alt": true, "when": {"fighting": false, "position": "standing", "rested": false, "not": {"pinned": true, "ally_fighting": true, "enemy_here": true, "riding": true}}, "words": "Rest", "why": ""}
+	]
+}

@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fish",
+   "basis": "implied",
+   "brief": "A large freshwater pike fish, side view, long slender torpedo body about one metre long, flat wide snout with an underslung toothed jaw, olive green back, rows of pale cream spots on the flanks, dull yellowish belly, dorsal and anal fins set far back by the forked tail, low-poly, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "swim",
+    "attack_bite"
+   ],
+   "colours": [
+    "olive green",
+    "pale cream spots",
+    "dull yellow belly",
+    "brown-green fins"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.2,
+   "input": {
+    "key": "large pike",
+    "names": [
+     "A large pike"
+    ],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "fish",
+    "room": [
+     "A large pike is lurking in the mud by the bottom."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Ost-in-Edhil",
+     "the Grey Havens",
+     "the Midgewaters"
+    ]
+   },
+   "look": "A large freshwater pike about a metre long, with a long torpedo body, a flat duck-billed snout and an underslung jaw full of small teeth. Olive-green back fading to a pale yellowish belly, the flanks marked with rows of pale bean-shaped spots, and the dorsal and anal fins set far back near the tail. It hangs still near the bottom, then darts forward to strike.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ost-in-edhil.md",
+       "git_blob": "79307537f960cb1c24b678530ad4ecf736ac673a",
+       "sha": "2e4f85681bd1"
+      },
+      "painting": {
+       "file": "areas/ost-in-edhil.jpg",
+       "words_sha": "69335dd4ce9e"
+      },
+      "zone": "Ost-in-Edhil"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6550e2b57c3b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0026",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large pike is lurking in the mud by the bottom.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a generic fish silhouette, and a pike's long body and duck-bill jaw need their own beast model. The room has it lurking in the mud at the bottom."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-pike",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large pike"
+ }
+}

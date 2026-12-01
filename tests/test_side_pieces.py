@@ -1,0 +1,1588 @@
+"""T0, T1, T3, T7, T8 of the borders design (§10) on the pieces, over synthetic land and synthetic sides: rules any correct map satisfies.
+
+    python3 -m unittest tests.test_side_pieces
+"""
+import colorsys
+import math
+import random
+import statistics
+import unittest
+from unittest import mock
+
+import numpy as np
+
+from bake import coarse_bodies as cb
+from bake import side_checks as chk
+from bake import side_compose as sc
+from bake import side_frame as sf
+from bake import side_pieces as sp
+from bake import side_water as sw
+from bake import side_small as sm
+
+
+def land(fn, west=-2, north=4, wide=8, deep=8, per=8):
+    """A Ground over fn(east_units, north_units) on the grid's points."""
+    xs = (west - 0.5) * 16 + (np.arange(wide * per) + 0.5) * (16.0 / per)
+    ys = (north + 0.5) * 16 - (np.arange(deep * per) + 0.5) * (16.0 / per)
+    X, Y = np.meshgrid(xs, ys)
+    return sp.Ground(fn(X, Y).astype(np.float32), west, north, wide, deep, per)
+
+
+def flat_ground(h=10.0):
+    return land(lambda X, Y: np.full(X.shape, h))
+
+
+def sloped(slope=0.3):
+    return land(lambda X, Y: 10.0 + slope * X)
+
+
+def banked():
+    """The fields closed by their stone and ruined walls alone (the table before FIX.546 picked them for these rooms; dropping its bank
+    moved the seeded pick): the tests of an opening framed in a low wall and of a bridge end keep their walls."""
+    from unittest import mock
+    return mock.patch.dict(sc.TERRAIN_KINDS, {"FIELD": {"drystone_wall": 4.0, "ruined_wall": 3.0}})
+
+
+def ditched():
+    """The fields closed by a ditch alone: a course whose pieces lie across the band, past the line (the table before FIX.546 gave these
+    rooms a ditch stretch; dropping the fields' bank and ditch moved it): the tests of a vacated cell and of a bridge end keep it."""
+    from unittest import mock
+    return mock.patch.dict(sc.TERRAIN_KINDS, {"FIELD": {"ditch": 1.0}})
+
+
+def room(x, y, terrain="FIELD", text=""):
+    return {"x": x, "y": y, "z": 0, "terrain": terrain, "region": "r", "floor": 10.0, "text": text}
+
+
+def closed(a, side, b="", dir_b=""):
+    return {"a": a, "b": b, "dir_a": side, "dir_b": dir_b, "kind": "closed", "key": "%s:%s|%s" % (a, side, ("%s:%s" % (b, dir_b)) if b else ""),
+            "closure_a": {"kind": "none"}}
+
+
+def opening(a, side, b, dir_b, way="gap"):
+    return {"a": a, "b": b, "dir_a": side, "dir_b": dir_b, "kind": "opening", "key": "%s:%s|%s:%s" % (a, side, b, dir_b), "way_kind": way,
+            "passage": "level", "exit_a": True, "exit_b": True, "closure_a": {"kind": "none"}, "closure_b": {"kind": "none"}}
+
+
+def pieces_of(rooms, edges, ground, bridges=()):
+    world = cb.make_world(rooms)
+    world["plates"] = {}
+    composed = sc.compose(world, edges)
+    doc = {"sides": composed["sides"], "runs": composed["runs"]}
+    result = sp.run(world, edges, doc, ground, (), bridges)
+    return world, doc, sp.verify(result, world, edges, doc, ground)
+
+
+def border(terrain="FIELD", text="", n=6):
+    rooms = {"g%d" % x: room(x, 0, terrain, text) for x in range(n)}
+    edges = [closed(r, "north") for r in rooms] + [closed(r, "south") for r in rooms]
+    return rooms, edges
+
+
+class Lip(unittest.TestCase):
+    """The crags on a ridge's lip (bake/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
+    LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
+
+    def lay(self, ground, lips=None):
+        world = cb.make_world({"a": room(0, 0)})
+        world["plates"] = {}
+        doc = {"sides": {}, "runs": {}}
+        return sp.verify(sp.run(world, [], doc, ground, (), (), lips or [self.LIP]), world, [], doc, ground)
+
+    def test_crags_stand_behind_the_step_and_reach_over_it(self):
+        result = self.lay(flat_ground(13.0))
+        ps = [p for k, v in result["pieces"].items() if k.startswith("lip:") for p in v]
+        self.assertGreater(len(ps), 3)
+        self.assertEqual(result["failures"]["T1"], [])
+        for p in ps:
+            self.assertGreater(p.y, 0.0)                    # on the crest side
+            self.assertGreater(p.wr * 2.0, p.h)             # low and wide, a rock lip, not upright blocks (trial 7)
+        self.assertTrue(any(p.wr > p.y for p in ps), "some crag's bulk reaches past the lip line")
+        self.assertGreater(len({round(p.h, 1) for p in ps}), 1, "the crags differ in height")
+
+    def test_crags_touch_or_overlap_into_one_broken_lip_unevenly(self):
+        result = self.lay(flat_ground(13.0))
+        ps = sorted((p for k, v in result["pieces"].items() if k.startswith("lip:") for p in v), key=lambda p: p.x)
+        free = chk.gaps([(p.x - p.wr, p.x + p.wr) for p in ps], ps[0].x, ps[-1].x)
+        self.assertLess(sum(b - a for a, b in free), 0.25 * (ps[-1].x - ps[0].x), "the crags cover most of the lip")
+        steps = [round(b.x - a.x, 1) for a, b in zip(ps, ps[1:])]
+        self.assertGreater(len(set(steps)), len(steps) // 2, "no even spacing")
+
+    def test_no_lip_crag_in_water(self):
+        g = flat_ground(13.0)
+        g.sheet = np.full(g.fine.shape, 20.0, np.float32)
+        result = self.lay(g)
+        self.assertFalse(any(k.startswith("lip:") for k in result["pieces"]))
+        self.assertEqual(result["failures"]["T9"], [])
+
+
+class CanyonDress(unittest.TestCase):
+    """The growth and scree a canyon-walled side's words name stand at its top (the rim) and its foot (the floor beside the wall), besides the wall."""
+
+    def canyon(self):
+        """The north line at Y = 8: the rim land above it at 10, the member's cell falling from the line to a bed of 4 within 4 units."""
+        return land(lambda X, Y: np.where(Y >= 8.0, 10.0, 10.0 - 6.0 * np.clip((8.0 - Y - 1.0) / 4.0, 0.0, 1.0)))
+
+    def lay(self, text, walls="n", ground=None):
+        rooms = {"g%d" % x: room(x, 0, "FIELD", text) for x in range(3)}
+        edges = [closed(r, "north") for r in rooms]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["canyon_walls"] = {r: walls for r in rooms} if walls else {}
+        ground = ground or self.canyon()
+        doc = {"sides": sc.compose(world, edges)["sides"], "runs": {}}
+        return sp.run(world, edges, doc, ground, (), ())
+
+    def dressed(self, result):
+        return {k: v for k, v in result["pieces"].items() if k.startswith("dress:")}
+
+    def test_named_thorns_stand_at_the_rim_and_the_foot(self):
+        result = self.lay("Thorns grow thick along the north edge.")
+        dressed = self.dressed(result)
+        tops = [p for k, v in dressed.items() if k.endswith(":top") for p in v]
+        foots = [p for k, v in dressed.items() if k.endswith(":foot") for p in v]
+        self.assertTrue(tops and foots)
+        self.assertTrue(all(p.y >= 7.0 for p in tops), "the rim growth stands on the high side of the line")
+        self.assertTrue(all(p.y < 7.0 for p in foots), "the foot growth stands in the canyon")
+        self.assertTrue(all(p.kind == "bramble" for p in tops + foots))
+        self.assertEqual(result["failures"]["T1"], [])
+
+    def test_scree_and_trees_name_their_own_pieces(self):
+        kinds = {p.kind for v in self.dressed(self.lay("Loose scree and a few trees lie to the north.")).values() for p in v}
+        self.assertIn("scree", kinds)
+        self.assertIn("forest_edge", kinds)
+
+    def test_nothing_named_or_no_wall_lays_nothing(self):
+        self.assertEqual(self.dressed(self.lay("A bare cliff edge lies to the north.")), {})
+        self.assertEqual(self.dressed(self.lay("Thorns grow thick along the north edge.", walls="")), {})
+        self.assertEqual(self.dressed(self.lay("Thorns grow thick along the north edge.", ground=flat_ground(10.0))), {})
+
+
+class Gaps(unittest.TestCase):
+    def test_a_gap_is_what_no_piece_covers(self):
+        free = chk.gaps([(0.0, 3.0), (3.5, 8.0)], 0.0, 10.0)
+        self.assertEqual([(round(a, 2), round(b, 2)) for a, b in free], [(3.0, 3.5), (8.0, 10.0)])
+
+    def test_the_land_and_an_exit_close_or_exempt_a_span(self):
+        self.assertEqual(chk.gaps([], 0.0, 4.0, closed_by_land=[(0.0, 4.0)]), [])
+        self.assertEqual(chk.gaps([(0.0, 1.0)], 0.0, 4.0, exempt=[(1.0, 4.0)]), [])
+
+    def test_a_band_too_steep_along_the_side_is_closed_by_the_land(self):
+        us, vs = np.arange(0.25, 10.0, 0.5), np.arange(-1.5, 1.51, 0.5)
+        steep = land(lambda X, Y: np.maximum(0.0, 4.0 - X) * 5.0)            # a cliff's end running into the side, flat from u 4 on
+        (a, b), = chk.land_closed(steep, lambda U, V: (U, V), us, vs)
+        self.assertTrue(a <= 0.0 and 4.0 <= b <= 6.0, (a, b))
+        gentle = land(lambda X, Y: X * 0.8)                                  # a slope one may walk (0.4 per 0.5): the land does not close it
+        self.assertEqual(chk.land_closed(gentle, lambda U, V: (U, V), us, vs), [])
+
+
+class Closed(unittest.TestCase):
+    def test_t0_a_closed_side_reads_closed(self):
+        for terrain in ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "SHALLOW"):
+            rooms, edges = border(terrain)
+            world, doc, result = pieces_of(rooms, edges, flat_ground())
+            self.assertEqual(result["failures"]["T0"], [], terrain)
+            for key, g in result["geos"].items():
+                ps = result["pieces"][key]
+                self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, g.L)), chk.GAP_MOST, (terrain, key))
+
+    def test_a_scree_course_closes_crest_to_crest(self):
+        """A heap of scree closes over its crest only (side_checks.HEAP_CREST): its pieces overlap so no gap a body could pass lies between
+        their crests, not just between their feet (the user, five times: ridge sides of scree read walkable)."""
+        rooms, edges = border("HILLS", "", 4)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": {k: dict(r, blocker="scree") for k, r in composed["sides"].items()}, "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        self.assertEqual(result["failures"]["T0"], [])
+        for key, g in result["geos"].items():
+            heaps = [p for p in result["pieces"][key] if p.mesh == "scree" and sp.closes(p)]
+            self.assertTrue(heaps, key)
+            crests = [(p.u - p.wr * chk.HEAP_CREST["scree"], p.u + p.wr * chk.HEAP_CREST["scree"]) for p in heaps]
+            others = [(p.u - p.ar, p.u + p.ar) for p in result["pieces"][key] if p.mesh != "scree" and sp.closes(p)]
+            self.assertLess(chk.widest(chk.gaps(crests + others, 0.0, g.L)), chk.GAP_MOST, key)
+            self.assertTrue(all(p.ar <= p.wr * chk.HEAP_CREST["scree"] + 1e-9 for p in heaps), key)
+
+    def test_t0_a_gap_in_the_course_gets_a_filler_cluster(self):
+        rooms, edges = border()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        key = edges[0]["key"]
+        rec = composed["sides"][key]
+        g = sp.geo_of(world, edges[0], rec, composed["runs"])
+        rng = random.Random(1)
+        ground = flat_ground()
+        ps = [sp.make(g, rng, "bramble", "core", 2.0, 3.0, 0.0), sp.make(g, rng, "bramble", "core", 12.0, 3.0, 0.0)]
+        ps, _ = sp.stand(ground, ps)
+        counts = __import__("collections").Counter()
+        out, left = sp.close_side(g, rng, "bramble", ps, ground, [], counts)
+        self.assertGreater(counts["filler_clusters"], 0)
+        self.assertLess(left, chk.GAP_MOST)
+
+    def test_t0_leaves_the_gap_of_a_plates_entrance_and_of_a_secrets_shown_leaf(self):
+        # batch D4 (FIX.597): a plate's entrance the bake lays and a secret whose leaf shows (FIX.512, `whole` false) are ways like any
+        # (corridor_of()): with none, T0 filled the gap (a fence's filler across its own field gate, a hedge's thicket before Beorn's gate) and a
+        # frame's ring ran across the door; a secret whose wall runs whole has none
+        g = side_geo()
+        rec = {"enclosure": {"family": "fence", "kind": "fence", "run": {"left": 30.0, "right": 30.0, "to_corner": True}},
+               "entrance": {"at": list(g.xy(32.0, 0.0)), "width": 2.4, "type": "gap", "state": "closed"}, "frame": "plate"}
+        rec["entrance"]["at"] = [rec["entrance"]["at"][0] + sp.PLAN_SHIFT, rec["entrance"]["at"][1] + sp.PLAN_SHIFT]
+        secret = dict(rec, secret=True, whole=False, entrance=dict(rec["entrance"], state="secret", leaf="timber_gate"))
+        self.assertIsNotNone(sp.corridor_of(g, rec))
+        self.assertIsNotNone(sp.corridor_of(g, secret))
+        self.assertIsNone(sp.corridor_of(g, dict(secret, whole=True)))
+        uc, w = sp.entrance_gap(g, rec)
+        rng = random.Random(3)
+        ground = flat_ground()
+        ps, _ = sp.stand(ground, sf.lay_enclosure(sp, g, rng, rec))
+        counts = __import__("collections").Counter()
+        kept, _ = sp.close_side(g, rng, "fence", ps, ground, [sp.corridor_of(g, rec)], counts)
+        self.assertFalse([p for p in kept if p.role == "filler" and abs(p.u - uc) < w / 2.0], "no filler stands in the gate's gap")
+        unkept, _ = sp.close_side(g, rng, "fence", ps, ground, [], counts)
+        self.assertTrue([p for p in unkept if p.role == "filler" and abs(p.u - uc) < w / 2.0])      # what T0 did with no corridor
+
+
+    def test_an_open_side_is_not_filled_where_the_land_closes_it(self):
+        rooms, edges = border()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        g = sp.geo_of(world, edges[0], composed["sides"][edges[0]["key"]], composed["runs"])
+        wall = land(lambda X, Y: np.where(np.abs(Y - 8.0) < 2.0, 10.0 + 6.0 * (np.abs(Y - 8.0) < 1.0), 10.0))
+        free = sp.side_gaps(g, [], wall, [])
+        flat = sp.side_gaps(g, [], flat_ground(), [])
+        self.assertLessEqual(chk.widest(free), chk.widest(flat))
+
+    def test_two_closed_sides_meeting_at_a_corner_are_one_course_round_it(self):
+        # FIX.549: the corner check terrain_smoke ran on the game's own bands (gone since the bake draws every side): a room's two stated
+        # closed sides that meet at a corner are one run, and their bodies reach the corner and run into each other there, no gap
+        def ends(g):
+            return [g.xy(0.0, 0.0), g.xy(g.L, 0.0)]
+        for terrain in ("FIELD", "HILLS"):
+            for text in ("A hedge surrounds the field.", "A low stone wall surrounds the field.", "Thick brambles surround the field."):
+                rooms = {"a": room(0, 0, terrain, text)}
+                edges = [closed("a", "south"), closed("a", "east")]
+                world, doc, result = pieces_of(rooms, edges, flat_ground())
+                south, east = (doc["sides"][e["key"]] for e in edges)
+                self.assertEqual(south["run"], east["run"], (terrain, text))
+                gs, ge = (result["geos"][e["key"]] for e in edges)
+                corner = [p for p in ends(gs) if any(math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6 for q in ends(ge))]
+                self.assertEqual(len(corner), 1)
+                cx, cy = corner[0]
+                bodies = [[p for p in result["pieces"][e["key"]] if p.role in ("core", "hero")] for e in edges]
+                for key, ps in zip((e["key"] for e in edges), bodies):
+                    self.assertLess(min(math.hypot(p.x - cx, p.y - cy) - p.wr for p in ps), 0.5, (terrain, text, key))
+                apart = min(math.hypot(p.x - q.x, p.y - q.y) - p.wr - q.wr for p in bodies[0] for q in bodies[1])
+                self.assertLess(apart, 0.0, (terrain, text))
+
+    def test_void_edges_get_pieces(self):
+        rooms = {"a": room(0, 0)}
+        edges = [{"a": "a", "b": "", "dir_a": "south", "kind": "void", "key": "a:south|"}]
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        self.assertTrue(result["pieces"]["a:south|"])
+
+
+class Opened(unittest.TestCase):
+    def test_a_side_closed_sides_opened_is_laid_with_a_kind_the_flat_closes(self):
+        """S4 B1: a composed side the final land shows no face under (closed_sides opened it, no exit crosses it) is never dropped: it is
+        re-composed with no face kind and laid, closed (T0), like any other."""
+        rooms, edges = border(text="A sheer cliff rises to the north.")
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        key = edges[0]["key"]
+        self.assertIn(doc["sides"][key]["blocker"], sc.FACE_KINDS, "the words compose a cliff here")
+        letters = {r: "FCFF" for r in rooms}           # north is "n" first: every room's north is C ...
+        letters[edges[0]["a"]] = "FFFF"                  # ... but this one's, which closed_sides opened
+        flat = sp.opened_keys(edges, {"%s:n" % edges[0]["a"]}, letters)
+        self.assertEqual(flat, {key})
+        out = sp.verify(sp.run(world, edges, doc, flat_ground(), flat), world, edges, doc, flat_ground())
+        self.assertTrue(out["pieces"][key], "laid, not dropped")
+        self.assertNotIn(out["sides"][key]["blocker"], sc.FACE_KINDS)
+        self.assertFalse({st["kind"] for st in out["sides"][key].get("secondary") or ()} & set(sc.FACE_KINDS))
+        self.assertEqual(out["counts"]["flat_recomposed"], 1)
+        self.assertEqual(sp.failed(out), 0)
+        self.assertNotIn("opened_dropped", out["counts"])
+
+    def test_opened_since_names_the_sides_that_stopped_being_c(self):
+        from bake import side_record as sr
+        was = {"1": "CCFC", "2": "FFFF"}
+        now = {"1": {"sides": "CFFC"}, "2": {"sides": "CCCC"}}
+        self.assertEqual(sr.opened_since(was, now), ["1:e"])
+
+    def test_a_side_still_closed_keeps_its_pieces(self):
+        rooms, edges = border()
+        letters = {r: "CCCC" for r in rooms}
+        self.assertEqual(sp.opened_keys(edges, {"%s:n" % edges[0]["a"]}, letters), set())
+        self.assertEqual(sp.opened_keys(edges, set(), {r: "FFFF" for r in rooms}), set())
+
+
+class Footing(unittest.TestCase):
+    def test_t1_footing_on_flat_and_sloped_land(self):
+        for ground in (flat_ground(), sloped(0.2), sloped(0.6)):
+            rooms, edges = border("MOUNTAINS")
+            world, doc, result = pieces_of(rooms, edges, ground)
+            self.assertEqual(result["failures"]["T1"], [])
+            keys, ps, c = sp.flat(result)
+            self.assertGreater(len(ps), 0)
+
+    def test_t1_hero_rocks_are_buried_and_nothing_floats(self):
+        rooms, edges = border("MOUNTAINS", "Crags and boulders.")
+        ground = sloped(0.3)
+        world, doc, result = pieces_of(rooms, edges, ground)
+        keys, ps, c = sp.flat(result)
+        px = c["x"][:, None] + c["r"][:, None] * chk.RING_X[None, :]
+        py = c["y"][:, None] + c["r"][:, None] * chk.RING_Y[None, :]
+        d = c["z"][:, None] - ground.at(px, py)
+        plain = c["lift"] <= 0
+        self.assertLessEqual(float(d[plain].max()), chk.FLOAT + 1e-6)
+        heroes = c["hero"] & plain
+        if heroes.any():
+            self.assertTrue(((ground.at(c["x"], c["y"]) - c["z"])[heroes] >= chk.HERO_BURY * c["h"][heroes] - 1e-6).all())
+
+    def test_t1_a_piece_the_ground_cannot_carry_is_shrunk_or_dropped(self):
+        cliff = land(lambda X, Y: np.where(X > 20.0, 40.0, 10.0))
+        z, r, h, ok = chk.footing(cliff, np.array([20.0, 40.0]), np.array([0.0, 0.0]), np.array([2.0, 2.0]), np.array([1.0, 1.0]), np.array([0.2, 0.2]),
+                                  np.array([0.3, 0.3]), np.zeros(2))
+        self.assertFalse(ok[0])
+        self.assertTrue(ok[1])
+
+    def test_t1_the_check_catches_a_floating_piece(self):
+        g = flat_ground()
+        off, hero, hang = chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([11.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]),
+                                            np.array([False]), np.zeros(1))
+        self.assertEqual(list(off), [0])
+
+
+    def test_t1_a_piece_standing_on_its_rooms_floor_is_read_on_that_floor_not_the_land(self):
+        # B5: a small room's side stands level on the floor its plate is drawn at (side_small.floor_of()); T1 reads that floor for its pieces
+        g = flat_ground(10.0)
+        args = (g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
+        self.assertEqual(list(chk.check_footing(*args)[0]), [0], "on the land it hangs 6 under it")
+        self.assertEqual(list(chk.check_footing(*args, np.array([4.0]))[0]), [], "on its floor it stands")
+        self.assertEqual(list(chk.check_footing(*args, np.array([np.nan]))[0]), [0], "a side with no floor: the land")
+
+
+class Canopy(unittest.TestCase):
+    def test_s31_a_canopy_is_leaves_and_a_limb_lifted_to_the_platform(self):
+        rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
+        edges = [closed("t", "north"), closed("t", "east", "g", "west")]
+        world = cb.make_world(rooms)
+        world["plates"], world["aloft"] = {}, {"t"}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for key in ("t:north|", "t:east|g:west"):
+            ps = result["pieces"][key]
+            self.assertEqual({p.mesh for p in ps}, {"crown", "limb"}, key)
+            self.assertTrue(all(p.z + p.lift >= 14.0 + 0.5 for p in ps), key)        # at the platform, not on the ground under it
+        self.assertEqual(result["failures"]["T0"], [])                                 # the drop closes the side
+
+
+    def test_c4_a_canopy_hangs_at_the_platform_over_a_slope_or_water_and_has_a_gap_at_a_way(self):
+        rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
+        for ground in (sloped(0.9), flat_ground(30.0)):                  # steep land, and ground above the platform: the leaves hang, nothing stands on it
+            for edges in ([closed("t", "north")], [opening("t", "east", "g", "west")]):
+                world = cb.make_world(rooms)
+                world["plates"], world["aloft"] = {}, {"t"}
+                composed = sc.compose(world, edges)
+                doc = {"sides": composed["sides"], "runs": composed["runs"]}
+                result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+                ps = result["pieces"][edges[0]["key"]]
+                self.assertTrue(ps, edges[0]["key"])
+                if "entrance" in doc["sides"][edges[0]["key"]]:
+                    mid = [p for p in ps if p.role == "cover" and abs(p.u - 8.0) < 1.5]
+                    self.assertEqual(mid, [])                              # the way out is clear of leaves
+                self.assertEqual(result["failures"]["T1"], [])
+
+
+class CanopyTones(unittest.TestCase):
+    def test_fix395_clumps_vary_in_tone_but_stay_muted(self):
+        from bake import side_canopy as canopy
+        rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
+        edges = [closed("t", "north"), closed("t", "east", "g", "west")]
+        world = cb.make_world(rooms)
+        world["plates"], world["aloft"] = {}, {"t"}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for key in ("t:north|", "t:east|g:west"):
+            crowns = [p for p in result["pieces"][key] if p.mesh == "crown"]
+            self.assertGreater(len(crowns), 6, key)
+            tones = {p.tint for p in crowns}
+            self.assertGreater(len(tones), len(crowns) // 2, key)                      # not one flat colour
+            for p in crowns:
+                h, s, v = colorsys.rgb_to_hsv(*(((p.tint >> sh) & 255) / 255.0 for sh in (16, 8, 0)))
+                self.assertTrue(canopy.TONE_SAT[0] - 0.02 <= s <= canopy.TONE_SAT[1] + 0.02, (key, s))
+                self.assertTrue(canopy.TONE_VAL[0] * canopy.LOWER_DARKER - 0.02 <= v <= canopy.TONE_VAL[1] + 0.02, (key, v))
+                self.assertTrue(0.15 <= h <= 0.35, (key, h))                           # green, olive to cool, never a bright other colour
+            limbs = [p for p in result["pieces"][key] if p.mesh == "limb"]
+            self.assertTrue(all(p.tint != canopy.LEAF and abs(((p.tint >> 16) & 255) - ((p.tint) & 255)) < 40 for p in limbs))   # bark stays bark
+        self.assertEqual(canopy.leaf_tone(3.0, 4.0, 1), canopy.leaf_tone(3.0, 4.0, 1))   # seeded by place
+        self.assertNotEqual(canopy.leaf_tone(3.0, 4.0, 1), canopy.leaf_tone(3.5, 4.0, 1))
+
+
+class Exits(unittest.TestCase):
+    def setup(self, way="gap", ground=None):
+        rooms = {"a": room(0, 0), "b": room(1, 0)}
+        edges = [opening("a", "east", "b", "west", way), closed("a", "north"), closed("b", "north"), closed("a", "south"), closed("b", "south")]
+        with banked():
+            return pieces_of(rooms, edges, ground or flat_ground())
+
+    def test_t3_t7_t8_an_opening_has_one_clear_entrance_in_its_enclosure(self):
+        for way in ("gap", "gate", "door", "arch", "stile", "ford", "cleft"):
+            world, doc, result = self.setup(way)
+            for rule in ("T3", "T7", "T8", "T0", "T1"):
+                self.assertEqual(result["failures"][rule], [], (way, rule))
+            key = "a:east|b:west"
+            self.assertIn(key, result["pieces"])
+            self.assertEqual(result["counts"]["entrances"], 1, way)
+
+    def test_t3_the_way_is_clear_of_tall_pieces(self):
+        world, doc, result = self.setup("gate")
+        way = result["ways"]["a:east|b:west"]
+        keys, ps, c = sp.flat(result)
+        hits = chk.corridor_hits(c["x"], c["y"], c["r"], c["h"], c["z"], flat_ground().at, way["cx"], way["cy"], way["ax"], way["ay"], way["hw"], way["hl"])
+        self.assertEqual([ps[i].role for i in hits if ps[i].lift <= 0 and ps[i].role not in sp.NONBLOCK_ROLES], [])
+
+    def test_t3_the_check_sees_a_piece_in_the_way(self):
+        hit = chk.corridor_hits(np.array([0.5]), np.array([0.0]), np.array([0.6]), np.array([1.0]), np.array([10.0]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
+                                1.3, 4.0)
+        self.assertEqual(list(hit), [0])
+        lintel = chk.corridor_hits(np.array([0.0]), np.array([0.0]), np.array([0.6]), np.array([0.3]), np.array([12.4]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
+                                   1.3, 4.0)
+        self.assertEqual(list(lintel), [])
+
+    def test_fix381_a_way_in_model_is_the_frame_the_course_runs_either_side(self):
+        from unittest import mock
+        from bake import side_bodies as sb
+        with mock.patch.object(sb, "model_sides", return_value={"a:east"}):
+            world, doc, result = self.setup("arch")
+        roles = {p.role for p in result["pieces"]["a:east|b:west"]}
+        self.assertFalse(roles & {"frame", "lintel", "mouth"}, roles)          # no mouth, posts or lintel under the openings' model
+        self.assertIn("enclosure", roles)
+        self.assertEqual(result["counts"]["entrance_model"], 1)
+        for rule in ("T3", "T7", "T8"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_s2_the_header_places_each_framed_entrance_for_the_leaf(self):
+        """FEAT.67 P2.2 S2: SideDraw draws an opening's frame and the client hangs only the leaf, where the header's `entrances` puts it: the gap's
+        middle from the side's middle (the posts stand either side of it) and its width; type "model" under a way-in model (the model's own leaf)."""
+        import json
+        import struct
+        import zlib
+        from unittest import mock
+        from bake import side_bodies as sb
+
+        def header(result):
+            data = sp.encode(result)
+            raw = __import__("compression.zstd").zstd.decompress(data[1:]) if data[:1] == b"Z" else zlib.decompress(data[1:])
+            n = struct.unpack("<I", raw[4:8])[0]
+            return json.loads(raw[8:8 + n])
+        key = "a:east|b:west"
+        for way in ("gap", "gate", "door", "stile"):
+            world, doc, result = self.setup(way)
+            along, width, kind, mesh, _look = header(result)["entrances"][key]
+            self.assertEqual(mesh, "", way)         # a land frame: no kit piece in the way (S3.3 C)
+            self.assertEqual(width, doc["sides"][key]["entrance"]["width"], way)
+            posts = sorted(p.y for p in result["pieces"][key] if p.role == "frame" and p.mesh in ("post", "block"))     # a low stone wall's posts are stones
+            self.assertAlmostEqual((posts[0] + posts[-1]) / 2.0, along, places=2, msg=way)        # an east side: along runs north (+y), the world's y
+        with mock.patch.object(sb, "model_sides", return_value={"a:east"}):
+            world, doc, result = self.setup("arch")
+        self.assertEqual(header(result)["entrances"][key][2], "model")        # the model holds its own leaf: the client hangs none
+
+    def test_fix381_the_model_list_is_found_jsons_model_portals(self):
+        import json
+        import os
+        import tempfile
+        from bake import side_bodies as sb
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "found.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"bake": {"spaces": {"space:c": {"portals": [{"room": "9020", "dir": "west", "look": "model"},
+                                                                       {"room": "9021", "dir": "east", "look": "window"}]}}}}, handle)
+            self.assertEqual(sb.model_sides(path), {"9020:west"})
+
+    def test_t7_the_entrance_stands_at_one_world_point_on_the_side(self):
+        world, doc, result = self.setup("door")
+        g = result["geos"]["a:east|b:west"]
+        uc, w = sp.entrance_gap(g, doc["sides"]["a:east|b:west"])
+        self.assertGreaterEqual(uc - w / 2, 0.0)
+        self.assertLessEqual(uc + w / 2, g.L)
+        # the plan point in the world frame is half a cell off the plan's
+        ent = doc["sides"]["a:east|b:west"]["entrance"]
+        x, y = g.xy(uc, 0)
+        self.assertAlmostEqual(x, ent["at"][0] - sp.PLAN_SHIFT, 2)
+        self.assertAlmostEqual(y, ent["at"][1] - sp.PLAN_SHIFT, 2)
+        self.assertEqual(len([p for p in result["pieces"]["a:east|b:west"] if p.role == "frame"]), 2)
+
+    def test_t8_the_enclosure_runs_three_units_each_side_of_the_entrance(self):
+        world, doc, result = self.setup("gate")
+        g = result["geos"]["a:east|b:west"]
+        uc, w = sp.entrance_gap(g, doc["sides"]["a:east|b:west"])
+        spans = sp.blocking_spans([p for p in result["pieces"]["a:east|b:west"] if p.role != "frame"])
+        self.assertLess(chk.widest(chk.gaps(spans, max(0.0, uc - w / 2 - 3.0), uc - w / 2)), chk.GAP_MOST)
+        self.assertLess(chk.widest(chk.gaps(spans, uc + w / 2, min(g.L, uc + w / 2 + 3.0))), chk.GAP_MOST)
+
+    def test_a_secret_is_a_whole_enclosure_with_no_way(self):
+        rooms = {"a": room(0, 0), "b": room(1, 0)}
+        e = opening("a", "east", "b", "west", "door")
+        e["discovery"] = {"secret": True, "hidden": True}
+        world, doc, result = pieces_of(rooms, [e], flat_ground())
+        self.assertEqual(result["ways"], {})
+        self.assertEqual(result["failures"]["T8"], [])
+
+    def test_t7_catches_an_opening_without_an_entrance(self):
+        rooms = {"a": room(0, 0), "b": room(1, 0)}
+        edges = [opening("a", "east", "b", "west")]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        doc = {"sides": {}, "runs": {}}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        self.assertTrue(result["failures"]["T7"])
+
+
+class EntranceRules(unittest.TestCase):
+    """The user's entrance rules (2026-11-08): R1 a way through a hedge is a plain break (a real door gets field-gate posts), a field gate only where the words name one; R2
+    a named arch gets a wall run either side; R7 a named gate with no hedge or fence course gets one running to it."""
+    KEY = "a:east|b:west"
+
+    def lay(self, terrain="FIELD", text="", way="door", door=None, neighbours=True):
+        rooms = {"a": room(0, 0, terrain, text), "b": room(1, 0, terrain)}
+        e = opening("a", "east", "b", "west", way)
+        if door is not None:
+            e["door"] = door
+        edges = [e] + ([closed("a", "north"), closed("b", "north"), closed("a", "south"), closed("b", "south")] if neighbours else [])
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        for rule in ("T3", "T7", "T8"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        return doc["sides"][self.KEY], result["pieces"][self.KEY], result["geos"][self.KEY]
+
+    def test_r1_a_hedge_way_with_no_door_and_no_gate_words_is_a_plain_gap(self):
+        for way in ("gate", "gap", "open"):
+            rec, ps, g = self.lay(text="A thick hedge runs along the east.", way=way)
+            self.assertEqual(rec["enclosure"]["family"], "hedge", way)
+            self.assertEqual(rec["entrance"]["type"], "gap", way)
+            self.assertEqual(rec["entrance"]["state"], "none", way)
+            roles = [p.role for p in ps]
+            self.assertNotIn("frame", roles, way)
+            self.assertNotIn("lintel", roles, way)
+            self.assertNotIn("path", roles, way)
+            self.assertIn("enclosure", roles, way)
+
+    def test_r1_a_hedge_way_with_a_real_door_has_field_gate_posts_to_hang_the_leaf_on(self):
+        for terrain, text in (("FIELD", "A thick hedge runs along the east."), ("FOREST", "")):
+            rec, ps, g = self.lay(terrain=terrain, text=text, way="door", door={"names": ["", ""], "flags": []}, neighbours=terrain == "FIELD")
+            self.assertEqual(rec["entrance"]["type"], "gap", terrain)
+            self.assertEqual(rec["entrance"]["state"], "closed", terrain)
+            posts = [p for p in ps if p.role == "frame" and p.mesh == "post"]
+            self.assertEqual(len(posts), 2, terrain)
+            self.assertTrue(all(p.h == sf.FIELD_GATE_H for p in posts), terrain)
+            self.assertFalse([p for p in ps if p.role == "lintel"], terrain)
+
+    def test_r1_a_secret_door_in_a_hedge_is_never_framed(self):
+        rec, ps, g = self.lay(text="A thick hedge runs along the east.", way="door", door={"names": ["", ""], "flags": [], "secret": True})
+        self.assertTrue(rec["secret"])
+        self.assertFalse([p for p in ps if p.role in ("frame", "lintel")])
+
+    def test_r1_a_hedge_way_whose_words_name_a_gate_has_posts_and_no_lintel(self):
+        for text, door in (("A gate in the hedge leads east.", None), ("A thick hedge runs along the east.", {"names": ["gate", ""], "flags": []})):
+            rec, ps, g = self.lay(text=text, door=door)
+            self.assertEqual(rec["enclosure"]["family"], "hedge", text)
+            self.assertEqual(rec["entrance"]["type"], "gate", text)
+            posts = [p for p in ps if p.role == "frame" and p.mesh == "post"]
+            self.assertEqual(len(posts), 2, text)
+            self.assertFalse([p for p in ps if p.role == "lintel"], text)
+
+    def test_r1_a_way_into_a_wood_is_a_plain_gap_and_nothing_built(self):
+        rec, ps, g = self.lay(terrain="FOREST", way="gap", neighbours=False)          # the family from the terrain
+        self.assertEqual(rec["enclosure"]["family"], "wood")
+        self.assertFalse([p for p in ps if p.role in ("frame", "lintel")])
+
+    def test_r2_a_named_arch_has_a_wall_run_on_both_sides(self):
+        rec, ps, g = self.lay(terrain="FOREST", way="arch")
+        flank = rec["enclosure"].get("flank")
+        self.assertTrue(flank)
+        self.assertAlmostEqual(rec["entrance"]["along"], 0.0)          # at the side's middle, where the arch piece stands
+        uc, w = sp.entrance_gap(g, rec)
+        walls = [p for p in ps if p.role == "enclosure" and p.kind == flank["kind"]]
+        left = [p for p in walls if p.u < uc]
+        right = [p for p in walls if p.u > uc]
+        self.assertTrue(left and right)
+        self.assertLess(uc - w / 2 - max(p.u + p.ar for p in left), 0.5)       # the walls meet the arch's gap
+        self.assertLess(min(p.u - p.ar for p in right) - (uc + w / 2), 0.5)
+        self.assertFalse([p for p in ps if p.role in ("frame", "lintel")])  # the arch is the client's piece (FEAT.144 T10)
+
+    def test_r2_an_arch_the_words_call_free_standing_stands_alone(self):
+        rec, ps, g = self.lay(terrain="FOREST", way="arch", text="A free-standing arch rises to the east.")
+        self.assertNotIn("flank", rec["enclosure"])
+
+    def test_r2_an_arch_in_a_wall_needs_no_flank(self):
+        rec, ps, g = self.lay(way="arch", text="A stone wall runs along the east.")
+        self.assertEqual(rec["enclosure"]["family"], "wall")
+        self.assertNotIn("flank", rec["enclosure"])
+
+    def test_r2_an_arch_in_a_named_hedge_stands_in_it_but_a_terrains_guessed_fence_gets_walls(self):
+        rec, ps, g = self.lay(way="arch", text="A thick hedge runs along the east.")
+        self.assertEqual(rec["enclosure"]["family"], "hedge")
+        self.assertNotIn("flank", rec["enclosure"])
+        rec, ps, g = self.lay(way="arch", neighbours=False)
+        self.assertEqual((rec["enclosure"]["family"], rec["enclosure"]["by"]), ("fence", "terrain"))
+        self.assertIn("flank", rec["enclosure"])
+
+    def test_r7_a_lone_gate_gets_the_course_running_to_it(self):
+        for text, kind in (("A wooden gate stands to the east.", "hedgerow"), ("A gate in a fence stands to the east.", "fence")):
+            rec, ps, g = self.lay(terrain="HILLS", way="gate", text=text)
+            self.assertEqual(rec["enclosure"]["kind"], kind, text)
+            uc, w = sp.entrance_gap(g, rec)
+            course = [p for p in ps if p.role == "enclosure" and p.kind == kind]
+            self.assertTrue([p for p in course if p.u < uc] and [p for p in course if p.u > uc], text)
+            self.assertLess(uc - w / 2 - max(p.u + p.ar for p in course if p.u < uc), 1.0, text)
+            self.assertLess(min(p.u - p.ar for p in course if p.u > uc) - (uc + w / 2), 1.0, text)
+
+
+def side_geo(length=64.0):
+    """A straight side of `length` along east with a strongly wandering centreline (what a natural course would follow)."""
+    return sp.Geo("k", (0.0, 0.0), (length, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 1.05, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, length, True)
+
+
+class FillerBesideAWay(unittest.TestCase):
+    """FIX.411: a filler whose place on the course reaches into a way the side keeps clear beside it (a bridge's approach along the side, which
+    the gap rule does not exempt) stands across the band where no way holds it, so the side still closes."""
+
+    def test_a_filler_moves_out_of_a_bridges_approach(self):
+        g = side_geo(16.0)
+        ground = flat_ground()
+        way = {"key": "bridge:x", "cx": 8.0, "cy": 9.2, "ax": 1.0, "ay": 0.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,
+               "bridge": True}
+        p = sp.make(g, random.Random(1), "bramble", "filler", 8.0, 3.0, 2.0)
+        self.assertTrue(sp.clear_ways([p], [way], ground)[1])          # on its course it stands in the approach
+        moved = sp.off_ways(g, ground, [way], p)
+        self.assertFalse(sp.clear_ways([moved], [way], ground)[1])
+        self.assertTrue(g.lo <= moved.v <= g.hi)
+        self.assertEqual(sp.exempt_spans(g, [way]), [])                # the approach does not cross the side: the gap rule holds there
+
+
+class UserRemarks(unittest.TestCase):
+    """The user's look at P1.6, 2026-11-05: rules, not places."""
+
+    def test_a_join_of_the_sides_own_kind_is_its_course(self):
+        # a gate's wall run on into a closed side of the same wall is that side's course (drawn); of another kind it stays the opening's
+        g = side_geo()
+        for main, kind, role in (("drystone_wall", "drystone_wall", "core"), ("bramble", "drystone_wall", "join")):
+            rec = {"blocker": main, "joins": [{"corner": [0.5, 0.5], "kind": kind, "units": 6.0}]}
+            roles = {p.role for p in sp.lay_side(g, random.Random(2), rec)}
+            self.assertIn(role, roles, main)
+            self.assertEqual("join" in roles, role == "join", main)
+
+    def test_a_side_touching_an_unframed_room_has_no_join_role(self):
+        # S4b B10: the client leaves out a whole edge carrying a join unless the bake framed it; a side beside a room drawn smaller than its cell keeps its course whole
+        g = side_geo()
+        rec = {"blocker": "bramble", "joins": [{"corner": [0.5, 0.5], "kind": "drystone_wall", "units": 6.0}]}
+        self.assertIn("join", {p.role for p in sp.lay_side(g, random.Random(2), rec)})
+        self.assertNotIn("join", {p.role for p in sp.lay_side(g, random.Random(2), rec, plain_joins=True)})
+
+    def test_built_lines_run_straight_natural_ones_wander(self):
+        for kind in [k for k in sp.STRAIGHT_KINDS if sp.SPEC[k][0] in ("fence", "wall", "post", "block") and k != "palisade"]:
+            g = side_geo()
+            ps = [p for p in sp.lay_course(g, random.Random(4), kind, 0.0, 64.0) if p.mesh in ("fence", "wall", "post", "block") and p.role not in ("cover", "small")]
+            self.assertTrue(ps, kind)
+            for p in ps:
+                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1, kind)             # one line, no wander (a stone's face a hair off it)
+                self.assertGreater(math.cos(p.yaw - g.dir), 0.98 if p.mesh == "block" else 0.999999, kind)       # no zigzag of turned posts
+        g = side_geo()
+        vs = [g.uv(p.x, p.y)[1] for p in sp.lay_course(g, random.Random(4), "bramble", 0.0, 64.0)]
+        self.assertGreater(max(vs) - min(vs), 1.0)
+
+    def test_every_natural_course_wanders_off_the_cell_line(self):
+        # FIX.404 (was tests/band_line_smoke.gd; the user, 2026-10-18: "nothing natural on a cell line"): every natural kind laid on a
+        # course's own centreline (sc.run_course(), both band depths) stays in and out of the side's straight line, not on one ruler line
+        natural = [k for k in sp.SPEC if k not in sp.STRAIGHT_KINDS and k not in ("lone_tree", "lip_crag", "canopy")]
+        self.assertIn("hedgerow", natural)
+        for kind in natural:
+            sds, ranges = [], []
+            for depth in sc.DEPTH:
+                for seed in range(8):
+                    key = "w%d" % seed
+                    g = sp.Geo(key, (0.0, 0.0), (sc.CELL, 0.0), (0.0, 1.0), -depth / 2.0, depth / 2.0, sc.run_course(key, 1, depth))
+                    vs = [g.uv(p.x, p.y)[1] for p in sp.lay_course(g, random.Random(seed), kind, 0.0, sc.CELL) if p.role != "cover"]
+                    if len(vs) < 6:
+                        continue
+                    sds.append(statistics.pstdev(vs))
+                    ranges.append(max(vs) - min(vs))
+                    self.assertGreaterEqual(max(vs) - min(vs), 0.2, (kind, depth, seed))        # no side on one ruler line
+            self.assertTrue(sds, kind)
+            self.assertGreaterEqual(statistics.median(sds), 0.3, kind)                         # the courses wander in and out
+            self.assertGreaterEqual(statistics.median(ranges), 0.8, kind)                      # and reach off their line
+
+    def test_no_string_of_beads(self):
+        for kind in ("boulder_field", "scree", "crag"):
+            for seed in range(8):
+                g = side_geo()
+                ps = sorted([p for p in sp.lay_course(g, random.Random(seed), kind, 0.0, 64.0) if p.role != "cover" and p.mesh in ("rock", "stone", "scree")], key=lambda p: p.u)
+                self.assertGreater(len(ps), 8)
+                gaps = [b.u - a.u for a, b in zip(ps, ps[1:])]
+                self.assertGreater(statistics.pstdev(gaps) / statistics.mean(gaps), 0.5, (kind, seed))      # spacing varies
+                overlap = sum(1 for a, b in zip(ps, ps[1:]) if math.hypot(a.u - b.u, a.v - b.v) < a.wr + b.wr) / (len(ps) - 1)
+                self.assertGreater(overlap, 0.2, (kind, seed))                                               # groups touch and overlap
+                self.assertGreater(statistics.pstdev([p.v for p in ps]), 0.5, (kind, seed))                  # not on one line
+
+    def test_tints_are_earth_and_stone(self):
+        tints = [spec[6] for spec in sp.SPEC.values()] + [spec[6] for spec in sp.SPEC.values()]
+        rng = random.Random(5)
+        tints = [sp.tint(c, rng, spread) for c in tints for spread in (14, 20) for _ in range(20)] + list(tints)
+        for rgb in tints:
+            h, sat, val = colorsys.rgb_to_hsv(*(((rgb >> s) & 255) / 255.0 for s in (16, 8, 0)))
+            self.assertTrue(sat < 0.16 or 0.03 <= h <= 0.45, "%06x is no earth, stone, wood or leaf colour (hue %.2f, sat %.2f)" % (rgb, h, sat))
+
+    def test_ruin_wall_gaps_get_rubble_and_t0_holds(self):
+        rooms, edges = border("FIELD", "A ruined wall stands to the north. Its stones lie to the south, crumbled.", 6)
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        self.assertEqual(result["failures"]["T0"], [])
+        kinds = {r["blocker"] for r in doc["sides"].values() if "blocker" in r}
+        self.assertIn("ruined_wall", kinds)
+        meshes = {p.mesh for k, ps in result["pieces"].items() if doc["sides"][k].get("blocker") == "ruined_wall" for p in ps}
+        self.assertIn("rubble", meshes)
+
+    def test_nothing_stands_beside_a_town_wall(self):
+        rooms, edges = border("FIELD", "", 6)
+        wall = closed("g5", "east")
+        wall["coarse"] = "town_wall:1.1.0"
+        world, doc, plain = pieces_of(rooms, edges, flat_ground())
+        world, doc, result = pieces_of(rooms, edges + [wall], flat_ground())
+        self.assertGreater(result["counts"]["beside_walls"], 0)
+        segs = sp.wall_lines(world, edges + [wall], doc["sides"])
+        self.assertEqual(len(segs), 1)
+        for key, ps in result["pieces"].items():
+            for p in ps:
+                if p.role not in ("frame", "lintel", "mouth", "ford"):
+                    self.assertGreaterEqual(float(sp.seg_dist(np.array([p.x]), np.array([p.y]), segs[0])[0]), sp.WALL_BESIDE + p.wr - 1e-9, key)
+        self.assertEqual(plain["counts"]["beside_walls"], 0)
+
+    def test_a_framed_rooms_plate_stands_no_wall_on_the_land(self):
+        rooms, edges = border("FIELD", "", 6)
+        wall = closed("t", "west")
+        wall["coarse"] = "town_wall:1.1.0"
+        world, doc, _ = pieces_of(rooms, edges, flat_ground())
+        world["plates"] = {"t": dict(rooms["g5"], x=rooms["g5"]["x"] + 1)}
+        self.assertEqual(len(sp.wall_lines(world, edges + [wall], doc["sides"])), 1)     # a plate on the land: its wall stands there
+        world["frame_of"] = {"t": "space:town"}
+        self.assertEqual(sp.wall_lines(world, edges + [wall], doc["sides"]), [])          # a room of a frame: drawn in the frame, not here
+
+    def test_t9_a_way_off_the_deck_across_its_axis_is_an_approach(self):
+        # a north-south bridge with a way west (257 Bridge before the Grey Havens, west to 1122): the west half of the across box is kept clear too
+        rooms = {"g%d" % y: room(0, y) for y in range(5)}
+        rooms["w"] = room(-1, 2)
+        edges = [{"a": "g%d" % y, "b": "g%d" % (y + 1), "dir_a": "north", "dir_b": "south", "kind": "open", "key": "g%d:north|g%d:south" % (y, y + 1)}
+                 for y in range(4)]
+        edges.append({"a": "w", "b": "g2", "dir_a": "east", "dir_b": "west", "kind": "open", "key": "w:east|g2:west"})
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        ways = sp.bridges_of(world, edges, {"g2": {"kind": "bridge"}})
+        self.assertEqual(len(ways), 2)
+        deck, west = ways
+        self.assertEqual((deck["ax"], deck["ay"]), (0.0, 1.0))
+        self.assertEqual((west["ax"], west["ay"], west["approach"]), (1.0, 0.0, "west"))
+        self.assertLess(west["cx"], deck["cx"], "the approach lies toward the way, west")
+        self.assertLessEqual(west["cx"] - west["hl"], deck["cx"] - cb.CELL / 2.0, "it reaches the deck room's west line")
+        self.assertEqual(sm.deck_sides(ways, edges), sm.deck_sides([deck], edges), "an approach has no deck sides of its own")
+
+    def test_t9_a_bridge_end_is_never_blocked(self):
+        rooms = {"g%d" % x: room(x, 0) for x in range(6)}
+        edges = [closed(r, "north") for r in rooms] + [closed(r, "south") for r in rooms]
+        edges += [{"a": "g%d" % x, "b": "g%d" % (x + 1), "dir_a": "east", "dir_b": "west", "kind": "open", "key": "g%d:east|g%d:west" % (x, x + 1)}
+                  for x in range(5)]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        ways = sp.bridges_of(world, edges, {"g2": {"kind": "bridge"}})
+        self.assertEqual(len(ways), 1)
+        self.assertEqual((ways[0]["ax"], ways[0]["ay"]), (1.0, 0.0))
+        with ditched():
+            _, _, free = pieces_of(rooms, edges, flat_ground(), ways)
+        self.assertEqual(free["failures"]["T9"], [])
+        self.assertEqual(free["failures"]["T0"], [])
+        self.assertGreater(free["counts"]["bridge_pieces_cleared"], 0)
+        for ps in free["pieces"].values():
+            for p in ps:
+                dx, dy = p.x - ways[0]["cx"], p.y - ways[0]["cy"]
+                if abs(dx) < ways[0]["hl"] + p.wr and abs(dy) < ways[0]["hw"] + p.wr - 0.05 and p.role not in sp.NONBLOCK_ROLES:
+                    self.assertLessEqual(p.h, chk.BRIDGE_CLEAR_H + 1e-9)
+        # the check sees a piece the way should not hold
+        with ditched():
+            world, doc, blocked = pieces_of(rooms, edges, flat_ground())
+        blocked["bridges"] = ways
+        sp.verify(blocked, world, edges, doc, flat_ground())
+        self.assertTrue(blocked["failures"]["T9"])
+
+    def test_t9_a_bridge_in_half_a_cell_keeps_its_way_in_its_own_rectangle(self):
+        """FEAT.210: a bridge room drawn smaller than its cell (a deck in the south half of a cell, its neighbour in the north half): its way stands
+        on its own rectangle, as wide across the deck in proportion as a full room's, so the side it shares with the room beside it stays out."""
+        full = sm.bridge_box({"x": 3, "y": 2, "rect": (3.0, 2.0, 4.0, 3.0)}, True)
+        self.assertEqual(full, sm.bridge_box({"x": 3, "y": 2}, True))          # a room on its whole cell: the cell's way
+        cx, cy, hw, hl = sm.bridge_box({"x": 3, "y": 2, "rect": (3.0, 2.0, 4.0, 2.5), "scale": 0.707}, True)
+        line = 2.5 * sp.CELL - sp.PLAN_SHIFT                                  # the side between the two half rooms
+        self.assertAlmostEqual(cx, full[0])
+        self.assertLess(cy + hw + 0.4 - 0.05, line)                           # a piece of the shared side (reach 0.4) stands outside the way
+        self.assertGreater(hw, 7.0 / 2.0 * 0.707)                             # the deck's half width at the room's scale stays in it
+        self.assertEqual(hl, full[3])
+
+
+def wet_land(wet_from_east=32.0, sheet_height=10.6):
+    """Flat land (10) with the water's sheet over it from `wet_from_east` units east on."""
+    ground = flat_ground()
+    sheet = np.full(ground.fine.shape, np.nan, np.float16)
+    cols = (ground.west - 0.5) * 16 + (np.arange(ground.fine.shape[1]) + 0.5) * (16.0 / ground.per)
+    sheet[:, cols >= wet_from_east] = sheet_height
+    ground.sheet = sheet
+    return ground
+
+
+def wet_rows(wet_from_y, sheet_height=10.6):
+    """Flat land (10) with the water's sheet over it beyond `wet_from_y` (y at or over it when positive, at or under it when negative)."""
+    ground = flat_ground()
+    sheet = np.full(ground.fine.shape, np.nan, np.float16)
+    rows = ((ground.north + 0.5) - (np.arange(ground.fine.shape[0]) + 0.5) / ground.per) * 16.0     # each row's y (north is up)
+    sheet[(rows >= wet_from_y) if wet_from_y > 0 else (rows <= wet_from_y), :] = sheet_height
+    ground.sheet = sheet
+    return ground
+
+
+class HandRapids(unittest.TestCase):
+    def test_only_a_hand_lines_rapids_stand_in_water(self):
+        """MAPEDIT.745, 750, 1104: a barrier between two water rooms where the user asked for one: a hand line's river rocks stand in the
+        water and over its sheet; nothing the bake chooses itself does (T9)."""
+        rooms, edges = border("FIELD", "", 4)
+        ground = wet_land(wet_from_east=-200.0)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["hand_sides"] = {("g1", "north"): ("rapids", "test-rapids")}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):       # T1: the rocks got their height before they stood (s1122g: a hero raised after)
+            self.assertEqual(result["failures"][rule], [], rule)
+        rocks = result["pieces"]["g1:north|"]
+        self.assertTrue(rocks)
+        self.assertTrue(all(p.kind == "rapids" for p in rocks if p.mesh == "rock"))
+        for p in rocks:
+            if p.kind == "rapids":
+                self.assertGreaterEqual(p.z + p.h, 10.6 + sw.RAPIDS_OVER - 1e-3)
+        for key, ps in result["pieces"].items():
+            if key != "g1:north|":
+                self.assertTrue(all(p.mesh in sw.WATER_OK_MESHES or p.role == "ford" for p in ps), key)
+        g = result["geos"]["g1:north|"]       # the whole side, the water too (it closes nothing to the eye): no gap a body could swim through
+        self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(rocks), 0.0, g.L)), chk.GAP_MOST)
+        self.assertTrue(all(p.h >= sw.RAPIDS_LEAST for p in rocks if p.kind == "rapids"))
+        self.assertTrue(all(p.wr >= sw.RAPIDS_WIDE / 2.0 - 1e-9 for p in rocks if p.kind == "rapids"))      # no thin spire (5443, 4b17's pictures)
+
+    def test_a_hand_lines_rapids_on_a_sloping_bed_keep_t1(self):
+        """The s1122g release verify (99326 east, hero_bury): a river rock grown over the water after it stood was buried too little for its
+        height; it gets its height first (side_water.over_water() in nudge_dry()), then stands."""
+        rooms, edges = border("FIELD", "", 4)
+        ground = land(lambda X, Y: 10.0 + 0.25 * X + 0.15 * Y)
+        ground.sheet = np.full(ground.fine.shape, 14.0, np.float16)     # deep water over a bed that slopes both ways
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["hand_sides"] = {(r, "north"): ("rapids", "test-rapids") for r in rooms}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        self.assertEqual(result["failures"]["T1"], [])
+        self.assertTrue(any(p.kind == "rapids" and p.role == "hero" for ps in result["pieces"].values() for p in ps))
+
+    def test_a_thicket_lies_long_along_its_side(self):
+        """MAPEDIT.407: a thicket's model is long; laid across the side it left see-through gaps its footprint said were closed."""
+        rooms, edges = border("FIELD", "", 1)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        g = sp.geo_of(world, edges[0], composed["sides"][edges[0]["key"]], composed["runs"])
+        rng = random.Random(3)
+        for _ in range(20):
+            p = sp.make(g, rng, "bramble", "core", 8.0, 1.8, 0.0)
+            turn = (p.yaw - g.dir) % math.pi
+            self.assertLessEqual(min(turn, math.pi - turn), 0.3 + 1e-9)
+
+
+class SecondLook(unittest.TestCase):
+    """The user's second look at the sides (2026-11-05): a city's surroundings, bridges and water, stone walls, marsh colours. Rules, not places."""
+
+    def test_no_side_piece_near_a_city(self):
+        # FIX.437: the interface is the sides running ALONG the city's outline (parallel to a footprint square's side, within MARGIN); a side that
+        # meets the city only at a corner (11214's west side at Tharbad) or runs away from it is the bake's own course
+        from bake import side_city
+        rooms = {"c": room(0, 0, "CITY"), "n": room(0, 1)}
+        rooms.update({"f%d" % x: room(x, 0) for x in range(1, 7)})
+        edges = [closed(r, side) for r in rooms for side in ("north", "south", "east", "west")]
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        near = side_city.near_keys(world, edges)
+        along = {"n:south|", "n:north|", "f1:west|", "f1:east|", "f2:west|"}       # on the outline, or a cell out (16 units, within MARGIN 17)
+        corner = {"n:east|", "n:west|", "f1:north|", "f1:south|"}                   # meet the city's square at a corner only
+        self.assertTrue(along <= near, along - near)
+        self.assertFalse(corner & near, corner & near)
+        self.assertFalse({k for k in near if k.startswith(("f3", "f4", "f5", "f6"))})
+        touching = side_city.city_keys(world, edges)
+        self.assertTrue({k for k in near if k.startswith("c:")} <= touching)    # the city's own edges are not the interface
+        # the interface: nothing at all, the client's old builders stand down; since LAND_HELD went False (2026-11-15) a side with no exit is no
+        # part of it on the land either (every edge here is closed), so these sides get their own pieces
+        self.assertEqual(set(result["interface"]), near - touching - {e["key"] for e in edges if e["kind"] in side_city.NO_EXIT})
+        self.assertFalse(set(result["interface"]) & set(result["city"]))
+        for key in result["interface"]:
+            self.assertFalse(result["pieces"].get(key), key)
+        # FIX.532: inside a place (a frame's storey) the interface is only a WAY's side: a side with no exit there is closed as anywhere else.
+        # The world's land closes its sides with no exit too (side_city.LAND_HELD False; the user raised d_soft_closed to 5471, 2026-11-15).
+        self.assertFalse(side_city.LAND_HELD)
+        inside = dict(world, framed=True)
+        self.assertEqual(side_city.interface_keys(inside, edges), set())
+        way = dict(closed("f1", "east", "f2", "west"), kind="open", exit_a=True, exit_b=True)
+        self.assertEqual(side_city.interface_keys(inside, [e for e in edges if e["key"] != "f1:east|"] + [way]), {"f1:east|f2:west"})
+        far = [k for k in result["pieces"] if k not in near]
+        self.assertTrue(any(result["pieces"][k] for k in far))          # further out the sides get their pieces as ever
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_a_city_keeps_only_its_walls_gates_and_entrances(self):
+        # S4c C5 (the user, 2026-11-09: "in general all sides are decided and drawn in bake"): the city keeps a town wall chain,
+        # a gate or door in its edge, a way between frames and a way out to a room the table lacks; every other side, an open street's side
+        # facing nothing or the open land and a stated hedge, fence or low garden wall among them, is the bake's
+        from bake import side_city
+        roof = {"roofed": True, "cause": "building"}
+        rooms = {"s": room(0, 0, "CITY"), "t": room(1, 0, "CITY"), "h": room(0, 1, "INDOORS"), "f": room(-1, 0), "g": room(0, -1), "k": room(5, 5, "CITY")}
+        gate, door = opening("s", "south", "g", "north", "gate"), dict(opening("t", "south", "g", "east", "gap"), closure_a={"kind": "fence", "door": True})
+        void = dict(closed("t", "north"), kind="void", exit_a=True)
+        edges = [closed("s", "east", "t", "west"), closed("s", "north", "h", "south"), closed("s", "west", "f", "east"), closed("t", "east"),
+                 dict(closed("k", "north"), kit_a=roof), dict(closed("k", "west"), kit_a=roof), opening("k", "east", "t", "west"), gate, door, void,
+                 opening("t", "south", "f", "north", "arch"), dict(closed("f", "north"), coarse="town_wall:1.0.0")]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        own = side_city.own_keys(world, edges)
+        self.assertEqual(own, {gate["key"], door["key"], void["key"]})        # the gates in its edge, a way to a room the table lacks
+        world["frame_of"] = {"k": "space:hall"}
+        self.assertEqual(side_city.own_keys(world, edges) - own, {"k:east|t:west"})       # the hall's way out: its entrance
+        edges.append(dict(closed("s", "south"), key="w", coarse="town_wall:1.0.0"))
+        self.assertIn("f:north|", side_city.own_keys(world, edges))                      # the chain is one wall, its land edge too
+        self.assertTrue(own <= side_city.city_keys(world, edges))
+        # a town whose area states its edge: a hedge, fence or low wall is the bake's course, a town wall the bake's ring (FIX.535)
+        world.update(town_edge=({"k": "Town", "s": "Town", "t": "Town"}, {"Town": "low_wall"}))
+        self.assertFalse({"k:north|", "k:west|", "t:east|"} & side_city.own_keys(world, edges))
+        world.update(town_edge=({"k": "Town", "s": "Town", "t": "Town"}, {"Town": "town_wall"}))
+        own = side_city.own_keys(world, edges)
+        self.assertFalse({"k:north|", "k:west|", "t:east|"} & own)                       # FIX.535: a stated town wall is the ring's (bake/city_ring.py), never the city's own
+        self.assertFalse({"s:east|t:west", "s:north|h:south"} & own)                     # nor a side towards a built room or another of its rooms
+
+    def test_a_towns_stated_hedge_and_low_wall_are_the_bakes_course(self):
+        # S4c C5: an open CITY room's side on its town's stated edge (regions.json town_edge) is laid as that course (no plate kit wall); a
+        # roofed room's side there stays its kit wall; an open street's side the edge bake closes with a hedge is a hedgerow
+        sky = {"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True}
+        for stated, closing, kind in (("hedge", "hedge", "hedgerow"), ("low_wall", "stone", "drystone_wall"), ("fence", "hedge", "fence")):
+            rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
+            edges = [dict(closed("c%d" % x, "north"), kit_a=sky, closure_a={"kind": closing}) for x in range(4)]
+            edges += [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
+            world = cb.make_world(rooms)
+            world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": stated}))
+            composed = sc.compose(world, edges)
+            doc = {"sides": composed["sides"], "runs": composed["runs"]}
+            result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+            for x in range(4):
+                key = "c%d:north|" % x
+                self.assertEqual(composed["sides"][key]["blocker"], kind, (stated, key))
+                self.assertFalse(composed["sides"][key]["plate"])
+                self.assertNotIn(key, result["city"])
+                self.assertTrue(result["pieces"].get(key), (stated, key))
+            for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+                self.assertEqual(result["failures"][rule], [], (stated, rule))
+        roofed = [dict(e, kit_a=dict(sky, roofed=True, cause="building")) if e["key"].endswith("|") else e for e in edges]
+        composed = sc.compose(world, roofed)
+        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge"})     # a hall on the edge keeps its wall
+        stone = [dict(e, closure_a={"kind": "stone"}) if e["key"].endswith("|") else e for e in edges]
+        composed = sc.compose(world, stone)
+        self.assertFalse({k for k, rec in composed["sides"].items() if rec.get("by") == "town_edge"})     # a stone wall a fenced town keeps
+        world.update(town_edge=({}, {"Town": "hedge"}))           # no stated edge for its area: the edge bake's hedge closure on an open street
+        edges = [dict(e, kit_a=None, closure_a={"kind": "hedge"}) if e["key"].endswith("|") else e for e in edges]
+        composed = sc.compose(world, edges)
+        self.assertEqual({composed["sides"]["c%d:north|" % x]["blocker"] for x in range(4)}, {"hedgerow"})
+
+    def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
+        # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
+        rooms = {"c%d" % x: room(x, 0) for x in range(4)}
+        edges = [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
+        world = cb.make_world(rooms, landmarks=[{"id": "town", "kind": "settlement", "rooms": list(rooms)}])
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        for e in edges:
+            self.assertNotIn(e["key"], result["city"])
+            self.assertTrue(result["pieces"].get(e["key"]), e["key"])
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_a_town_miniature_on_the_land_is_a_footprint_too(self):
+        from bake import side_city
+        rooms = {"f%d" % x: room(x, 0) for x in range(8)}
+        edges = [closed(r, side) for r in rooms for side in ("north", "south")]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        self.assertEqual(side_city.near_keys(world, edges), set())
+        world["town_cells"] = {(0, 0)}
+        near = side_city.near_keys(world, edges)
+        self.assertEqual({k.split(":")[0] for k in near}, {"f0"})      # f1's north and south sides meet the miniature's cell at a corner only (FIX.437)
+
+    def test_a_bridge_approach_is_wide_and_long(self):
+        self.assertGreaterEqual(chk.BRIDGE_HALF_LEN, 16.0)         # the whole bridge room and the near half of each bank room
+        self.assertGreaterEqual(chk.BRIDGE_HALF_W, 6.0)
+        self.assertLessEqual(chk.BRIDGE_CLEAR_H, 0.1)              # no block or boulder, however low, on the way
+
+    def test_t9_no_piece_stands_in_water(self):
+        rooms, edges = border("FIELD", "", 6)
+        ground = wet_land()
+        world, doc, result = pieces_of(rooms, edges, ground)
+        self.assertEqual(result["failures"]["T9"], [])
+        self.assertGreater(result["counts"]["moved_out_of_water"] + result["counts"]["dropped_in_water"], 0)
+        for ps in result["pieces"].values():
+            for p in ps:
+                if p.role != "ford" and p.mesh != "reed":
+                    self.assertLessEqual(float(ground.water_at([p.x], [p.y])[0] - ground.at([p.x], [p.y])[0]) if p.x >= 32.0 else 0.0, sw.WATER_DEEP)
+        # the check sees a piece in the water, and spares a ford's stones and a reed
+        keys = sorted(result["pieces"])
+        victim = sp.Piece(result["geos"][keys[0]], "rock", "core", 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, 0x888888, 0.1, 0.3, "boulder_field")
+        victim.x, victim.y, victim.z = 40.0, 0.0, 10.0
+        reed = sp.Piece(result["geos"][keys[0]], "reed", "core", 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, 0x6f9450, 0.1, 0.3, "reed_bed")
+        reed.x, reed.y, reed.z = 40.0, 2.0, 10.0
+        result["pieces"][keys[0]] = result["pieces"][keys[0]] + [victim, reed]
+        result["failures"]["T9"] = []
+        sp.verify(result, world, edges, doc, ground)
+        self.assertEqual([f for f in result["failures"]["T9"] if f[1].startswith("in water")], [(keys[0], "in water:rock")])
+
+    def test_fix396_no_stacked_or_fallen_stone_stands_in_water(self):
+        # water along the wall's line (north of it, at several distances), where a stone leaning or fallen off the run lands in it
+        for words in ("A dry stone wall runs along the field.", "The ruins of a stone wall crumble here."):
+            for wet_north in (-9.2, -8.6, -8.3, -7.9, 7.6, 8.0, 8.4, 8.9):
+                rooms, edges = border("FIELD", words, 6)
+                ground = wet_rows(wet_north)
+                world, doc, result = pieces_of(rooms, edges, ground)
+                self.assertEqual(result["failures"]["T9"], [], (words, wet_north))
+
+    def test_a_stone_wall_is_a_continuous_low_straight_wall(self):
+        g = side_geo()
+        for seed in range(6):
+            ps = sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)
+            self.assertEqual({p.mesh for p in ps}, {"block"})                       # stones, never a boulder or a heap
+            self.assertEqual(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, 64.0)), 0.0)    # T0: the base course shuts the line alone
+            for p in ps:
+                self.assertLessEqual(2 * p.wr, 1.0)                                # never a block
+                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)                   # one line, a stone's face a hair off it
+        for seed in range(6):
+            ps = sp.lay_course(g, random.Random(seed), "ruined_wall", 0.0, 64.0)
+            meshes = {p.mesh for p in ps}
+            self.assertEqual(meshes - {"block", "rubble", "ruin_run", "ruin_breach"}, set())          # a ruin's standing stretches are models (FEAT.318)
+            self.assertIn("rubble", meshes)
+            stubs = [p for p in ps if p.mesh == "block" and p.h < chk.WALL_H]
+            self.assertTrue(stubs or any(p.h >= chk.WALL_H for p in ps))                  # broken stretches are low stones among the standing ones
+
+    def stacked(self, kind, seed, length=64.0):
+        g = side_geo()
+        base = sp.lay_course(g, random.Random(seed), kind, 0.0, length)
+        return g, base, sp.stack_walls(g, base)
+
+    def test_fix396_a_dry_stone_run_is_courses_of_varied_staggered_stones(self):
+        for seed in range(4):
+            g, base, ps = self.stacked("drystone_wall", seed)
+            uppers = [p for p in ps if p.lift > 0]
+            self.assertGreater(len(uppers), len(base) // 2)
+            tops = {}
+            for p in ps:                                                            # the wall's height at each half unit along the line
+                for k in range(int((p.u - p.ar) * 2), int((p.u + p.ar) * 2) + 1):
+                    tops[k] = max(tops.get(k, 0.0), p.z + p.h)
+            for k in range(2, 120):
+                self.assertTrue(sp.WALL_TALL[0] - 0.02 <= tops[k] <= sp.WALL_TALL[1] + 0.02, (seed, k, tops[k]))          # within the dry-stone band (FIX.439), no gap through it
+            self.assertGreater(len({round(p.h, 2) for p in ps}), 12)                 # varied stones
+            self.assertGreater(len({round(2 * p.wr, 2) for p in ps}), 12)
+            self.assertGreater(len({round(p.yaw, 2) for p in ps}), 12)
+            courses = [[p for p in ps if lo <= p.z + 0.001 < hi] for lo, hi in ((-0.3, 0.3), (0.45, 0.75), (0.8, 1.25), (1.25, 2.0))]
+            courses = [c for c in courses if len(c) > 20]
+            self.assertGreaterEqual(len(courses), 3, seed)      # the base and two or three courses over it (FIX.439)
+            joints = lambda row: [p.u + p.ar for p in row if 1.0 < p.u < 63.0]
+            for lower, upper in zip(courses, courses[1:]):
+                for j in joints(upper):
+                    self.assertTrue(all(abs(j - b) > 0.03 for b in joints(lower)), (seed, round(j, 2)))   # staggered: no joint over a joint
+            for p in uppers:
+                self.assertTrue(any(abs(b.u - p.u) < b.ar + p.ar and b is not p and abs(b.z + b.h - 0.02 - p.z) < 1e-6 for b in ps), (seed, p.u))   # rests on a stone
+
+    def test_fix396_a_ruined_run_has_gaps_and_fallen_stones(self):
+        for seed in range(6):
+            g, base, ps = self.stacked("ruined_wall", seed, 96.0)
+            standing = [p for p in ps if p.mesh == "block" and p.lift > 0]
+            fallen = [p for p in ps if p.mesh == "block" and p.role == "small"]
+            self.assertTrue(fallen, seed)
+            for p in fallen:
+                self.assertGreaterEqual(abs(g.uv(p.x, p.y)[1]), 0.4)                 # beside the run, on the ground
+                self.assertLess(p.h, 0.3)
+            gaps = chk.gaps([(p.u - p.ar, p.u + p.ar) for p in base if p.mesh == "block" and p.h >= chk.WALL_H], 0.0, 96.0)
+            self.assertTrue(gaps, seed)                                              # the run is broken: stubs, heaps and missing stones
+
+    def test_fix396_the_stones_are_seeded_and_stable(self):
+        for kind in sp.WALL_BOX_KINDS:
+            a = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
+            b = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
+            self.assertEqual(a, b)
+            self.assertNotEqual(a, [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 4)[2]])
+
+    def test_mapedit505_no_green_growth_is_a_stand_in_mound(self):
+        # Circle of Trees 5323: steep_hillside drew its green growth as the stand-in mound, pale lime blobs (the client has no model for
+        # "mound"); a green kind's growth is the thicket model or a tuft, the mound is the earth's (banks, gullies, dunes)
+        for kind, spec in sp.SPEC.items():
+            if spec[0] == "mound":
+                h, s_, v = colorsys.rgb_to_hsv(*(((spec[6] >> b) & 255) / 255.0 for b in (16, 8, 0)))
+                self.assertFalse(0.17 <= h <= 0.45 and s_ > 0.25, (kind, round(h, 2), round(s_, 2)))
+
+    def test_marsh_tussocks_and_reeds_are_not_boulder_coloured(self):
+        def hsv(rgb):
+            return colorsys.rgb_to_hsv(*(((rgb >> s) & 255) / 255.0 for s in (16, 8, 0)))
+        tussock, reed, boulder = hsv(sp.SPEC["tussock"][6]), hsv(sp.SPEC["reed_bed"][6]), hsv(sp.SPEC["boulder_field"][6])
+        self.assertTrue(0.12 <= tussock[0] <= 0.22 and tussock[1] > 0.3)          # dry yellow-green sedge
+        self.assertTrue(0.2 <= reed[0] <= 0.4 and reed[1] > 0.3)                  # fresh green
+        self.assertGreater(abs(tussock[0] - reed[0]), 0.04)
+        self.assertLess(boulder[1], 0.16)
+        g = side_geo()
+        rng = random.Random(3)
+        for p in sp.lay_course(g, rng, "ditch", 0.0, 64.0):
+            if p.mesh == "reed":
+                self.assertTrue(0.2 <= hsv(p.tint)[0] <= 0.4)                      # a reed is a reed whatever kind stands it
+        (world, doc, result), edges = CoarseBodies().chain("marsh")
+        tussocks = [p for ps in result["pieces"].values() for p in ps if p.kind == "tussock"]
+        self.assertTrue(tussocks)
+        self.assertTrue(all(0.12 <= hsv(p.tint)[0] <= 0.24 for p in tussocks))
+
+
+class CoarseBodies(unittest.TestCase):
+    """The coarse bodies no land change draws (bake/side_bodies.py): a town wall, a ruin, a forest and a marsh along a chain of closed sides."""
+
+    def chain(self, body, gate=False, ground=None, n=6, text="", terrain="FIELD"):
+        rooms = {"g%d" % x: room(x, 0, terrain, text) for x in range(n)}
+        edges = []
+        for x in range(n):
+            e = closed("g%d" % x, "north")
+            e["coarse"] = "%s:1" % body
+            edges.append(e)
+        if gate:
+            rooms["up"] = room(2, 1)
+            edges[2] = opening("g2", "north", "up", "south", "gate")
+        edges += [closed("g%d" % x, "south") for x in range(n)]
+        return pieces_of(rooms, edges, ground or flat_ground()), edges
+
+    def drawn(self, result, body):
+        return [k for k, b in result["bodies"].items() if b.split(":")[0] == body]
+
+    def test_a_ridge_side_the_land_does_not_close_is_a_fine_blocker(self):
+        """FEAT.67 r2, the user's third look (room 5345: a loose boulder line on flat grass, the ridge 22 units back): a ridge or escarpment side
+        whose land is walkable across the band is no land side: dense blocking pieces close it (T0), and it is not listed as `land`."""
+        for body in ("ridge", "escarpment"):
+            (world, doc, result), edges = self.chain(body)
+            keys = self.drawn(result, body)
+            self.assertTrue(keys)
+            for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+                self.assertEqual(result["failures"][rule], [], (body, rule))
+            self.assertEqual(result["land"], [])
+            for key in keys:
+                self.assertTrue(result["pieces"][key])
+
+    def test_a_slope_the_land_closes_with_no_cut_face_gets_rocks_at_its_foot(self):
+        """P1.8 (FEAT.210 step 3): the raised land closes a ridge or escarpment side by its steepness alone, with no cut face to show it (MAPEDIT.523:
+        the user saw such sides as missing). The bake lays accent rocks and scree along the slope's foot line, so the side is the bake's (in the
+        header's edges, no `faceless` list) and the land still closes it (no T0 filler)."""
+        import json
+        import struct
+        import zlib
+        from bake import side_bodies as sb
+        ground = land(lambda X, Y: 10.0 + 2.0 * np.clip(Y - 8.0, 0.0, None))
+        for body in ("ridge", "escarpment"):
+            (world, doc, result), edges = self.chain(body, ground=ground)
+            keys = self.drawn(result, body)
+            self.assertEqual(sorted(keys), sorted(e["key"] for e in edges if e.get("coarse")))
+            for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+                self.assertEqual(result["failures"][rule], [], (body, rule))
+            for key in keys:
+                ps = result["pieces"][key]
+                self.assertTrue(ps, key)
+                self.assertLessEqual({p.kind for p in ps}, set(sb.FOOT_ROCK[body]) | {"scree"})
+                us, feet = sb.foot_line(sp, result["geos"][key], ground)
+                for p in ps:                                                   # each stands at the foot, where the slope begins
+                    self.assertLessEqual(abs(p.v - float(np.interp(p.u, us, feet))), max(abs(x) for x in sb.FOOT_IN) + 1e-6)
+            raw = sp.encode(result)
+            raw = __import__("compression.zstd", fromlist=["x"]).decompress(raw[1:]) if raw[:1] == b"Z" else zlib.decompress(raw[1:])
+            head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
+            self.assertNotIn("faceless", head)
+            self.assertLessEqual(set(keys), set(head["edges"]))                # the bake's: no old builder there
+
+    def test_fix496_a_ridge_side_the_land_closes_in_part_is_closed_along_the_rest(self):
+        """FIX.496 (the user, 2026-11-13: "north is fully open, though there is no exit at all", MAPEDIT.624 and twelve more): a ridge or escarpment
+        side whose raised land is unwalkable over most of its length but walkable over the rest is closed there by pieces (T0 on the spans the
+        land leaves walkable); it was the land's whole, the rest a way through where no exit is."""
+        steep = lambda X, Y: 10.0 + 2.0 * np.clip(Y - 8.0, 0.0, None) * (np.mod((X + 8.0) / 16.0, 1.0) < 0.65)
+        for body in ("ridge", "escarpment"):
+            (world, doc, result), edges = self.chain(body, ground=land(steep))
+            for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+                self.assertEqual(result["failures"][rule], [], (body, rule))
+            norths = [e["key"] for e in edges if e.get("coarse")]
+            self.assertTrue(norths)
+            for key in norths:
+                self.assertLess(result["open_gaps"][key], chk.GAP_MOST, (body, key))
+                g = result["geos"][key]
+                self.assertTrue(any(p.u > 0.65 * g.L and p.h + p.cap >= chk.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
+
+    def test_fix496_no_closed_side_is_closed_by_knee_high_pieces_alone(self):
+        """FIX.496: a closed side is closed by what stands at least side_checks.CLOSE_H tall (a wall's stone with its courses), or by the land; a
+        line of scree, a bank's or a ditch's low mounds and a ruin's low rubble alone read as a way through (MAPEDIT.630, 636, 656). Every closed
+        side with no exit, whatever its words, ends with no gap of GAP_MOST where nothing CLOSE_H tall stands (open_gaps())."""
+        for text in ("Loose scree lies along the north.", "A low grassy bank runs along the north.", "A muddy ditch runs to the north.",
+                     "The tumbled ruins of a wall lie to the north."):
+            rooms = {"r%d" % x: room(x, 0, "FIELD", text) for x in range(4)}
+            edges = [closed("r%d" % x, "north") for x in range(4)] + [closed("r%d" % x, "south") for x in range(4)]
+            world, doc, result = pieces_of(rooms, edges, flat_ground())
+            self.assertEqual(result["failures"]["T0"], [], text)
+            self.assertTrue(result["open_gaps"], text)
+            for key, gap in result["open_gaps"].items():
+                self.assertLess(gap, chk.GAP_MOST, (text, key))
+
+    def test_a_wall_run_is_straight_continuous_and_keeps_its_gate_open(self):
+        (world, doc, result), edges = self.chain("town_wall", gate=True, text="A solid stone wall runs along the north side. Masonry battlements.")
+        keys = self.drawn(result, "town_wall")
+        self.assertEqual(sorted(keys), sorted(e["key"] for e in edges if e.get("coarse")))
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        for key in keys:
+            g = result["geos"][key]
+            ps = result["pieces"][key]
+            walls = [p for p in ps if p.mesh == "wall" and p.role == "core"]
+            self.assertTrue(walls, key)
+            self.assertEqual(result["bodies"][key], "town_wall:stone")
+            for p in walls:
+                self.assertAlmostEqual(g.uv(p.x, p.y)[1], 0.0, 6)                    # straight, on the side's line
+                self.assertGreater(p.h, 2.0)                                        # a wall, not a hedge
+            self.assertEqual({p.role for p in ps} - set(("core", "hero", "filler")), set())    # roles the client draws as a closed course
+        gate = result["ways"]["g2:north|up:south"]
+        keys_, ps, c = sp.flat(result)
+        near = [p for p in ps if abs(p.x - gate["cx"]) < 1.0 and abs(p.y - gate["cy"]) < gate["hl"] and p.h > chk.CLEAR_H and p.role not in sp.NONBLOCK_ROLES]
+        self.assertEqual(near, [])
+        self.assertNotIn("g2:north|up:south", result["bodies"])                     # the gate's side keeps its own gate composition
+
+    def test_the_town_wall_material_is_read_from_the_words(self):
+        from bake import side_bodies as sb
+        cases = [
+            ([("sides", ""), ("rooms", ""), ("zone", "")], "palisade", "default"),
+            ([("sides", "a tall palisade of sharpened logs."), ("rooms", "masonry"), ("zone", "")], "palisade", "sides"),
+            ([("sides", ""), ("rooms", "a stockade; the stone road"), ("zone", "")], "palisade", "rooms"),
+            ([("sides", "a thorn hedge above a dike."), ("rooms", ""), ("zone", "")], "hedge", "sides"),
+            ([("sides", "the battlements of a stone wall."), ("rooms", "hedges"), ("zone", "")], "stone", "sides"),
+            ([("sides", "a road."), ("rooms", "grey masonry towers"), ("zone", "")], "stone", "rooms"),
+            ([("sides", "a road"), ("rooms", "houses"), ("zone", "bree dyke")], "hedge", "zone"),
+            ([("sides", "a hedge, a ditch and a stockade"), ("rooms", ""), ("zone", "")], "hedge", "sides"),
+            ([("sides", ""), ("rooms", "A low stone wall, crumbling, wraps around lawns in front of the houses. Hedges by the cottage."), ("zone", "")], "palisade", "default"),
+            ([("sides", "a hedge and a stockade"), ("rooms", ""), ("zone", "")], "palisade", "sides"),         # a tie goes to wood
+        ]
+        for tiers, material, tier in cases:
+            got = sb.wall_material(tiers)
+            self.assertEqual((got[0], got[2]), (material, tier), tiers)
+            self.assertEqual(bool(got[1]), tier != "default")
+
+    def test_t0_holds_for_each_town_wall_material(self):
+        words = {"stone": "A stone wall with battlements.", "palisade": "A wooden palisade.", "hedge": "A thick hedge and a ditch."}
+        for material, text in words.items():
+            for ground in (flat_ground(), sloped(0.3)):
+                (world, doc, result), edges = self.chain("town_wall", ground=ground, text=text)
+                self.assertEqual(set(result["bodies"].values()), {"town_wall:" + material}, material)
+                for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+                    self.assertEqual(result["failures"][rule], [], (material, rule))
+                for key in self.drawn(result, "town_wall"):
+                    g = result["geos"][key]
+                    ps = result["pieces"][key]
+                    self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, g.L, chk.land_closed(
+                        ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), chk.GAP_MOST, (material, key))
+                    top = max(p.h for p in ps)
+                    self.assertGreater(top, {"stone": 2.5, "palisade": 2.0, "hedge": 1.8}[material])
+
+    def test_a_town_wall_chain_with_one_city_edge_is_wholly_the_city(self):
+        rooms, edges = {"c": room(0, 0, "CITY"), "f": room(1, 0), "g": room(2, 0)}, []
+        for r in rooms:
+            e = closed(r, "north")
+            e["coarse"] = "town_wall:1.1.0"
+            edges.append(e)
+        world = cb.make_world(rooms)
+        from bake import side_city
+        self.assertEqual(side_city.city_keys(world, edges), {e["key"] for e in edges})
+
+    def test_a_forest_is_a_band_several_units_deep_on_the_closed_side(self):
+        (world, doc, result), edges = self.chain("forest")
+        for key in self.drawn(result, "forest"):
+            g = result["geos"][key]
+            ps = result["pieces"][key]
+            vs = [g.uv(p.x, p.y)[1] for p in ps]
+            self.assertGreater(min(vs), -1.2, key)                                  # nothing in the room
+            self.assertGreater(max(vs), 4.0, key)                                   # several units deep
+            self.assertGreaterEqual(sum(1 for p in ps if p.mesh == "tree"), 3, key)
+            self.assertTrue(any(p.mesh in ("mound", "thicket") for p in ps), key)                # undergrowth
+        self.assertEqual(result["failures"]["T0"], [])
+        self.assertEqual(result["failures"]["T1"], [])
+
+    def test_a_ruin_run_is_broken_stone_that_still_closes(self):
+        (world, doc, result), edges = self.chain("ruin")
+        keys = self.drawn(result, "ruin")
+        self.assertEqual(len(keys), 6)
+        meshes = {p.mesh for k in keys for p in result["pieces"][k]}
+        self.assertIn("rubble", meshes)
+        self.assertIn("block", meshes)
+        self.assertEqual(result["failures"]["T0"], [])
+        for k in keys:
+            g = result["geos"][k]
+            self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(result["pieces"][k]), 0.0, g.L)), chk.GAP_MOST, k)
+
+    def test_a_marsh_is_reeds_and_low_tussocks(self):
+        (world, doc, result), edges = self.chain("marsh")
+        meshes = {p.mesh for k in self.drawn(result, "marsh") for p in result["pieces"][k]}
+        self.assertIn("reed", meshes)
+        self.assertEqual(result["failures"]["T0"], [])
+
+    def test_t0_holds_over_coarse_sides_on_a_slope(self):
+        for body in ("town_wall", "ruin", "forest", "marsh"):
+            (world, doc, result), edges = self.chain(body, ground=sloped(0.3))
+            self.assertEqual(result["failures"]["T0"], [], body)
+            self.assertEqual(result["failures"]["T1"], [], body)
+            for key in self.drawn(result, body):
+                g = result["geos"][key]
+                self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(result["pieces"][key]), 0.0, g.L, chk.land_closed(
+                    sloped(0.3), g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), chk.GAP_MOST, (body, key))
+
+    def test_the_file_marks_the_drawn_coarse_bodies(self):
+        import json
+        import struct
+        import zlib
+        (world, doc, result), edges = self.chain("forest")
+        data = sp.encode(result)
+        raw = __import__("compression.zstd", fromlist=["x"]).decompress(data[1:]) if data[:1] == b"Z" else zlib.decompress(data[1:])
+        head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
+        for key, body in result["bodies"].items():
+            self.assertEqual(body, "forest")
+            self.assertIn(key, head["edges"])
+            self.assertEqual(head["bodies"][key], "forest")
+        (world, doc, result), edges = self.chain("town_wall")
+        self.assertEqual(set(result["bodies"].values()), {"town_wall:palisade"})          # no words: wood
+
+    def test_a_bridge_way_over_a_coarse_side_stays_clear(self):
+        bridge = {"key": "bridge:x", "cx": 40.0, "cy": 8.0, "ax": 0.0, "ay": 1.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,
+                  "bridge": True, "u": 0.0, "w": 2 * chk.BRIDGE_HALF_W}
+        rooms = {"g%d" % x: room(x, 0) for x in range(6)}
+        edges = [dict(closed("g%d" % x, "north"), coarse="forest:1") for x in range(6)]
+        world, doc, result = pieces_of(rooms, edges, flat_ground(), [bridge])
+        self.assertEqual(result["failures"]["T9"], [])
+        self.assertGreater(result["counts"]["bridge_pieces_cleared"], 0)
+
+
+class File(unittest.TestCase):
+    def test_the_file_round_trips_its_header_and_counts(self):
+        import json
+        import struct
+        import zlib
+        rooms, edges = border("FOREST")
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        data = sp.encode(result)
+        if data[:1] == b"Z":
+            from compression import zstd
+            raw = zstd.decompress(data[1:])
+        else:
+            raw = zlib.decompress(data[1:])
+        self.assertEqual(raw[:4], b"SIDP")
+        n = struct.unpack("<I", raw[4:8])[0]
+        head = json.loads(raw[8:8 + n])
+        self.assertEqual(len(raw) - 8 - n, head["count"] * sp.RECORD.itemsize)
+        self.assertEqual(sum(t[3] for t in head["tiles"]), head["count"])
+
+    def test_a_side_the_land_closes_with_no_piece_is_the_lands(self):
+        # (MAPEDIT.523: 203 ridge and escarpment sides with an empty list of pieces were in neither the drawn edges nor the land list)
+        import json
+        import struct
+        import zlib
+        rooms, edges = border("FOREST")
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        key = sorted(result["pieces"])[0]
+        result["pieces"][key], result["land"] = [], [key]
+        data = sp.encode(result)
+        raw = __import__("compression.zstd").zstd.decompress(data[1:]) if data[:1] == b"Z" else zlib.decompress(data[1:])
+        head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
+        self.assertEqual(head["land"], [key])
+        self.assertNotIn(key, sp.flat(result)[0])
+
+    def test_the_pass_is_deterministic(self):
+        rooms, edges = border("HILLS")
+        a = sp.encode(pieces_of(rooms, edges, flat_ground())[2])
+        b = sp.encode(pieces_of(rooms, edges, flat_ground())[2])
+        self.assertEqual(a, b)
+
+
+
+class ClientDrawsEveryMesh(unittest.TestCase):
+    """Every mesh name the file can carry has a drawing in the client (SideDraw.KIND_OF: a stand-in or the box; MODEL_OF on top): a name it does
+    not know got a MultiMesh with no mesh, and every side tree of bake 8 vanished that way (the kit's trees, side_draw.gd)."""
+    def test_every_mesh_name_is_drawn(self):
+        import os
+        import re
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "src", "runtime", "world", "side_draw.gd"), encoding="utf-8") as handle:
+            text = handle.read()
+        block = text[text.index("const KIND_OF"):]
+        block = block[:block.index("}")]
+        drawn = set(re.findall(r'"(\w+)":', block))
+        self.assertEqual([m for m in sp.MESHES if m not in drawn], [])
+        for kind, spec in sp.SPEC.items():
+            self.assertIn(spec[0], sp.MESHES, kind)
+            self.assertIn(spec[7], sp.MESHES, kind)
+
+class Listed(unittest.TestCase):
+    """FEAT.67 S4 K2: a composed side whose pieces all fall is listed by what shows it (the land, a twin's pieces, a town wall) or named
+    (`why`), never dropped silently (side_checks.listing())."""
+
+    def test_k2_a_twin_side_shows_its_twins_pieces_but_not_a_tree_rooms(self):
+        rooms = {"a": room(0, 0), "t": room(0, 0)}               # two rooms on one cell: one line, one composition
+        edges = [closed("a", "north"), closed("t", "north")]
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        self.assertEqual(doc["sides"]["t:north|"].get("same_as"), "a:north|")
+        self.assertTrue(result["pieces"]["a:north|"])
+        self.assertEqual(result["held"], {"t:north|": "twin"})
+        world["aloft"] = {"t"}
+        up = sp.run(world, edges, doc, flat_ground())
+        self.assertEqual(up["held"], {})
+        self.assertEqual(up["why"].get("t:north|"), "aloft_unlaid")
+
+    def test_k2_a_side_steep_land_closes_is_the_lands_where_a_face_shows_it_else_named(self):
+        rooms, edges = border("FIELD", "", 2)
+        steep = land(lambda X, Y: 10.0 + 10.0 * Y)                # a slope no piece stands on and no walker climbs
+        world, doc, result = pieces_of(rooms, edges, steep)
+        empty = sorted(k for k in result["geos"] if not result["pieces"][k])
+        self.assertTrue(empty)
+        self.assertEqual({result["why"].get(k) for k in empty}, {"foot_unlaid"})      # no cut face, and no foot rock stood (P1.8): named, not the land's
+        self.assertFalse(set(empty) & set(result["land"]))
+        with mock.patch.object(sp.sb, "face_shown", lambda g, ground: True):
+            world, doc, result = pieces_of(rooms, edges, steep)
+        self.assertTrue(set(empty) <= set(result["land"]))
+
+    def test_k2_a_side_a_town_wall_empties_is_held_by_the_wall(self):
+        rooms, edges = border("FIELD", "", 2)
+        with mock.patch.object(sp, "walls_near", lambda walls, g: [((0.0, 0.0), (1.0, 0.0))]), \
+                mock.patch.object(sp, "beside_walls", lambda ps, segs: ([], len(ps))), mock.patch.object(sp, "wall_spans", lambda g, segs: [(0.0, g.L)]):
+            world, doc, result = pieces_of(rooms, edges, flat_ground())
+        self.assertEqual(set(result["held"].values()), {"wall"})
+        self.assertEqual(set(result["held"]), {k for k in result["geos"] if not result["pieces"][k]})
+
+    def test_k2_a_kit_wall_left_for_a_way_is_named(self):
+        rooms, edges = border("FIELD", "", 1)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": {k: dict(r, blocker=sp.sk.KIT) for k, r in composed["sides"].items()}, "runs": composed["runs"]}
+        with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None: []):
+            result = sp.run(world, edges, doc, flat_ground())
+        self.assertEqual(set(result["why"].values()), {"kit_in_way"})
+
+    def test_k2_a_hand_side_is_the_lands_where_it_closes_else_named(self):
+        rooms = {"h": room(0, 0)}
+        edges = [dict(closed("h", "north"), coarse="hand:0.0.0")]
+        world, doc, result = pieces_of(rooms, edges, flat_ground())      # S4b B7: a hand ridge that stands back is a fine side, laid with its own course
+        self.assertEqual(result["why"], {})
+        self.assertTrue(result["pieces"]["h:north|"])
+        self.assertNotIn("h:north|", result["land"])
+        world, doc, result = pieces_of(rooms, edges, land(lambda X, Y: 10.0 + 10.0 * Y))     # P1.8: a slope with no face: a ridge's foot rocks, or named
+        self.assertNotIn("h:north|", result["land"])
+        self.assertTrue(result["pieces"].get("h:north|") or result["why"].get("h:north|") == "foot_unlaid")
+        world, doc, result = pieces_of(rooms, edges, land(lambda X, Y: 10.0 + 2.0 * np.clip(Y - 8.0, 0.0, None)))
+        self.assertTrue(result["pieces"]["h:north|"])                        # the slope begins inside the band: rocks at its foot
+
+    def test_b7_a_body_band_every_piece_of_which_fell_gets_its_own_course(self):
+        rooms = {"f": room(0, 0)}
+        edges = [dict(closed("f", "north"), coarse="forest:1")]
+        with mock.patch.object(sp.sb, "lay", lambda *a, **k: []), mock.patch.object(sp, "close_side", lambda g, rng, main, ps, *a: (ps, 0.0)):      # the band's trees, thicket and bramble all dropped (the water over a river room's band)
+            world, doc, result = pieces_of(rooms, edges, flat_ground())
+        self.assertEqual(result["why"], {})
+        self.assertTrue(result["pieces"]["f:north|"])
+        self.assertEqual(result["counts"]["emptied_made_fine"], 1)
+
+
+class StandsBack(unittest.TestCase):
+    def test_b9_a_ridge_that_stands_back_lays_its_course_along_the_line_in_a_fine_band(self):
+        """S4b B9: a body's side laid with its own fine course (the ridge stands back) lies in a fine course's band along its line, never strewn
+        across the body's mass (the banks' fingers round the courtyard miniature 105509)."""
+        rooms = {"r%d" % x: room(x, 0) for x in range(3)}
+        edges = [dict(closed(r, "north"), coarse="ridge:1.1.0") for r in rooms]
+        world, doc, result = pieces_of(rooms, edges, flat_ground())
+        for e in edges:
+            key, g = e["key"], result["geos"][e["key"]]
+            self.assertTrue(result["pieces"][key], key)
+            self.assertLessEqual(g.span(), sc.DEPTH[1] + 1e-6, key)
+            for p in result["pieces"][key]:
+                u, v = g.uv(p.x, p.y)
+                self.assertTrue(g.lo - 1e-6 <= v <= g.hi + 1e-6 and -1e-6 <= u <= g.L + 1e-6, (key, p.kind, round(u, 2), round(v, 2), g.lo, g.hi))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+class PortalFrames(unittest.TestCase):
+    """The user (D5 answer 6, 2026-11-08): no bare door frame; a way into a space takes its place's front from its words."""
+
+    def test_a_portal_lays_no_frame(self):
+        self.assertNotIn("portal", sf.FRAMED)
+
+
+
+class LowTops(unittest.TestCase):
+    """FIX.441 (the user's FIX.71): a wall top's closed sides are a waist-high parapet, the green earth wall's a low crest, never a room-high kit
+    wall. Faces as KitFace.of() writes them: `low` is the height."""
+
+    def laid_tops(self, low):
+        from tests import test_side_kits as tk
+        rooms = [room(0, 0, "CITY", "Atop the city wall"), room(1, 0, "CITY", "Atop the city wall")]
+        face = dict(tk.stone("stone", "dwarven"), low=low)
+        edge = closed("r0", "north")
+        edge["kit_a"] = face
+        world = cb.make_world({"r%d" % i: r for i, r in enumerate(rooms)})
+        world["plates"] = {}
+        composed = sc.compose(world, [edge])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        from bake import side_kits as sk
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+        self.addCleanup(sk.use, {"edges": []})
+        result = sp.verify(sp.run(world, [edge], doc, flat_ground()), world, [edge], doc, flat_ground())
+        return [p for ps in result["pieces"].values() for p in ps]
+
+    def test_a_wall_tops_sides_stand_under_two_and_no_room_high_wall(self):
+        out = self.laid_tops(1.6)
+        self.assertTrue(out)
+        self.assertNotIn("kit_wall", {p.role for p in out})
+        self.assertLess(max(p.h for p in out), 2.0)
+
+    def test_an_earth_crest_stands_under_one_and_a_half(self):
+        out = self.laid_tops(1.2)
+        self.assertTrue(out)
+        self.assertNotIn("kit_wall", {p.role for p in out})
+        self.assertLess(max(p.h for p in out), 1.5)
+
+
+class FallenFences(unittest.TestCase):
+    """FEAT.318: a fence of a desolated room has panels down, yet its side stays closed."""
+
+    def course(self, state, seed=3):
+        g = sp.Geo("7:north|", (0.0, 0.0), (64.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 64.0, True)
+        with mock.patch.dict(sp.DESOLATION, {"7": (state, ())}, clear=True):
+            return sp.lay_course(g, random.Random(seed), "fence", 0.0, 64.0)
+
+    def test_a_ruined_rooms_fence_has_fallen_panels_and_stays_closed(self):
+        for seed in range(5):
+            ps = self.course("ruined", seed)
+            self.assertIn("fence_fallen", {p.mesh for p in ps})
+            widest = lambda made: chk.widest(chk.gaps(sp.blocking_spans(made), 0.0, 64.0))
+            self.assertLessEqual(widest(ps), widest(self.course("kept", seed)) + 1e-9)      # no wider a gap than the standing fence left
+
+    def test_a_kept_rooms_fence_has_none_fallen(self):
+        self.assertNotIn("fence_fallen", {p.mesh for p in self.course("kept")})

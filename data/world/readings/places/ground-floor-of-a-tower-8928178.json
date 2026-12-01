@@ -1,0 +1,85 @@
+{
+ "prompt": "pr-1",
+ "place": "ground-floor-of-a-tower-8928178",
+ "space": "space:ground-floor-of-a-tower",
+ "bundle_hash": "397947bc4814",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A tilted black tower on a badland, entered from the south through a large stone door at the top of a flight of stairs. Inside, a dusty, torch-lit ground floor of old furnishings leads by a small staircase up to a lavish candle-lit bedchamber, and from there a trapdoor opens onto the battlements at the top, under the open sky.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:2518334",
+   "name": "Ground Floor of a Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "torches that are mounted on the stone walls"
+  },
+  {
+   "key": "mume:10734726",
+   "name": "Lavish Bedchamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "candles set on the stone walls"
+  },
+  {
+   "key": "mume:3234970",
+   "name": "Battlements of a Tower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 2,
+   "basis": "implied",
+   "quote": "The top of the tower measures"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2518334",
+   "exit": "up",
+   "to": "mume:10734726",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "allows access to the ground floor"
+  },
+  {
+   "from": "mume:10734726",
+   "exit": "up",
+   "to": "mume:3234970",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a fairly large trapdoor in one corner"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A small staircase allows access to the ground floor",
+   "and the battlements to the top",
+   "The top of the tower measures"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:2518334",
+   "exit": "south",
+   "to": "Black Tower on an Isolated Badland",
+   "what": "a large stone door at the top of a flight of stairs at the tower's base"
+  }
+ ],
+ "doubts": [
+  "The battlements are terrain INDOORS but SUNDEATH and the text gives an open tower top with an eagle soaring above; draw them as an open roof under the sky, not a roofed room.",
+  "MMapper draws the three storeys as a line of cells running north on one level (224,-43 to 224,-41); the text stacks them in one tower, so the layout should put them one over another rather than follow the sheet.",
+  "The bedchamber's small staircase and the trapdoor run inside the tower; where in the floor plan each sits (the trapdoor is only 'in one corner') is not given and is left to the drawing."
+ ]
+}

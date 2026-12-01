@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-1115-tharbad-dungeon",
+ "who": "the user, 2026-11-14/15 (mapedit requests 830 at the Tharbad dungeons; batch mapedit-1115)",
+ "rooms": [
+  {
+   "room": "map:93650",
+   "frame": "space:the-dungeons-of-tharbad",
+   "evidence": "MAPEDIT.830 (the user, 2026-11-15, at Muddy Cellar 93650: \"place this room in the same instance as 93648 and next to it (north of it)\"): the Muddy Cellar north of In a Long, Dark Corridor 93648 (230,-187, storey 2), in the dungeons' instance, so the way north from the corridor meets it; it stood at its MMapper cell, nine rows away. Undo: drop this line",
+   "at": [
+    230,
+    -186,
+    2
+   ]
+  }
+ ],
+ "spaces": {}
+}

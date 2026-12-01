@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "insect",
+   "basis": "stated",
+   "brief": "A giant bee about one metre long hovering, side view, full body, plain background. Fat furry abdomen with dark brown and dull golden bands, tawny fuzzy thorax, smoky translucent wings, dark legs, small stinger. Low-poly game model, muted natural colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hover",
+    "attack_sting"
+   ],
+   "colours": [
+    "dusky black-brown",
+    "dull honey gold",
+    "smoky grey wing",
+    "tawny fuzz"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.4,
+   "input": {
+    "key": "queen bee",
+    "names": [
+     "A queen bee"
+    ],
+    "now": {
+     "archetype": "insect",
+     "how": "name",
+     "model": "quaternius/enemies/Wasp.fbx"
+    },
+    "race": "insect",
+    "room": [
+     "A three-foot-long queen bee is here, buzzing agitatedly."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old Forest Road",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A bee about three feet long, of the great bee kind of Beorn's pastures. Keep the pack wasp body but make it fuller in the abdomen and thickly furred. Recolour it to a dark brown-black with dull golden bands, give it smoky translucent wings, and scale it up.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "0790a4676488",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A three-foot-long queen bee is here, buzzing agitatedly.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "'Three-foot-long' matches the very large bees of Beorn's clover fields. The wasp model already in place gives the right body plan and needs only bee colours, fur and size."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:queen-bee",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "queen bee"
+ }
+}

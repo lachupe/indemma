@@ -1,0 +1,121 @@
+{
+ "name": "mapedit-1115-dwarven-stair",
+ "who": "the user, 2026-11-14 (mapedit request 798 at the Marble Staircase; batch mapedit-1115)",
+ "rooms": [
+  {
+   "room": "map:50",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24,
+    -43,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 50 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:97313",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    23,
+    -43,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 97313 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:97325",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22,
+    -43,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 97325 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:97326",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    21,
+    -43,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 97326 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:97328",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    21,
+    -42,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 97328 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:97327",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    22,
+    -42,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 97327 one row north, the way north from 97328 now meets 97368 (the way east 97309 still meets 50). Undo: drop this line"
+  },
+  {
+   "room": "map:51",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    23,
+    -44,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Dum Khazdul 51 one north with its way north (97313); Ironworks 52 above it and 53 behind that go with it. Undo: drop this line"
+  },
+  {
+   "room": "map:52",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    23,
+    -44,
+    0
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Ironworks 52 one north, over Dum Khazdul 51 (its way down). Undo: drop this line"
+  },
+  {
+   "room": "map:53",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    23,
+    -45,
+    0
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-14, at Marble Staircase 18058: \"rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connected to them may also be adjust to take proper places. Like 51 18057 18058 and may be some more\"): Ironworks 53 one north, south of 52. Undo: drop this line"
+  },
+  {
+   "room": "map:18057",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    24,
+    -44,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-17, acceptance: \"almost but not quite, room 18058 must be moved 1n and the rooms may take their normal size\"; pack-1119, 2026-11-19): Broad Tunnel 18057 one cell again (24,-44), its way north meeting Dum Khazdul 50 (24,-43) and its way east the Marble Staircase 18058 now beside it (25,-44). Undo: drop this line",
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "room": "map:18058",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "at": [
+    25,
+    -44,
+    -1
+   ],
+   "evidence": "MAPEDIT.798 (the user, 2026-11-17, acceptance: \"almost but not quite, room 18058 must be moved 1n and the rooms may take their normal size\"; pack-1119, 2026-11-19): the Marble Staircase 18058 one cell north (25,-44), east of the Broad Tunnel 18057 (its only way west) and under Dum Khazdul 97309 (25,-43, one cell again in spec mapedit-1031-blue-mountains). Its way up to Fortune's Delving 44 (27,-45) did not meet before either. Undo: drop this line"
+  }
+ ],
+ "spaces": {}
+}

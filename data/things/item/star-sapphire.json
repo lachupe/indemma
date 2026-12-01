@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose oval gemstone cut as a smooth dome with a flat base, side and top view, plain white background. Deep blue polished stone with a faint pale six-rayed star pattern on the dome. No setting, no mount. Soft matte reflections, muted colours.",
+   "category": "jewel",
+   "colours": [
+    "deep blue",
+    "blue-white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "Cut in a cabochon, this deep blue gemstone displays a blue-white, six-rayed star in its middle. Unless kept in total darkness, the star seems to shine as bright as Helluin in a clear night.",
+    "key": "star sapphire",
+    "keywords": [
+     "sapphire",
+     "star",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a star sapphire"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A loose oval gem cut en cabochon, smoothly domed on top and flat beneath. It is deep blue, with a faint blue-white six-rayed star in its surface. It is unset, with no mount.",
+   "material": [
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4f3082c09e08",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Cut in a cabochon, this deep blue gemstone displays a blue-white, six-rayed star",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.016,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives the cut, the colour and the six-rayed star. The shining is a lighting effect, which the client adds, so it is not modelled. Treasure stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:star-sapphire",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "star sapphire"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin square wafer of pale cream bread, half wrapped in one large smooth leaf, side view, plain background. The leaf is silver-green with fine pale veins and is folded neatly around the wafer.",
+   "category": "other",
+   "colours": [
+    "pale cream",
+    "silver-green",
+    "light grey"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "The thin wafer doesn't look very filling, but it smells fresh and slightly sweet. It is wrapped in a silvery leaf of rare beauty.",
+    "flags": [
+     "Magic",
+     "Bless",
+     "Anti-evil",
+     "Anti-neutral"
+    ],
+    "key": "lembas wafer",
+    "keywords": [
+     "lembas",
+     "wafer",
+     "waybread"
+    ],
+    "names": [
+     "a lembas wafer"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A thin, pale square wafer of bread wrapped in a single large leaf. The leaf is silvery green with fine veins and is folded neatly around the cake. The work is simple and elegant.",
+   "material": [
+    "bread",
+    "leaf"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "95426a4293f3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0030",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is wrapped in a silvery leaf of rare beauty",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.12,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text states a thin wafer wrapped in a silvery leaf of rare beauty, which is elven waybread. It stays in the pack, and the client has no model for it."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lembas-wafer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lembas wafer"
+ }
+}

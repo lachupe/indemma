@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight single-edged sword, flat back spine, plain grey steel blade, simple straight crossguard, dark brown leather grip, round iron pommel, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "grey steel",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "attacking": "average",
+     "condition": "flawless",
+     "damage": "little",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "notes": [
+      "An elven girl leaves west."
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "slashing",
+     "weight_words": "a couple of pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 6.1,
+    "description": "A long straight sword, but with only one sharp edge.",
+    "identify": "metal slashing weapon",
+    "key": "sabre",
+    "keywords": [
+     "sabre",
+     "sword",
+     "sweapon"
+    ],
+    "names": [
+     "a sabre"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 102
+   },
+   "kit": "sword",
+   "look": "A long, straight, single-edged sword with a flat spine and a plain crossguard. It has a leather-wrapped grip and a simple round pommel. The steel is clean and newly made.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "94839a785baf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long straight sword, but with only one sharp edge.",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.12,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long straight sword with one sharp edge, not a curved blade. The stock sword kit shows that well enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sabre",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sabre"
+ }
+}

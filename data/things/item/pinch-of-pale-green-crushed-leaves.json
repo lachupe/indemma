@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tiny loose pile of crushed dried herb leaves, mostly pale green flakes with a few darker green bits, matte, side view, plain light background.",
+   "category": "other",
+   "colours": [
+    "pale green",
+    "dark green",
+    "dull olive"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The leaves are pale, but in places are darker. Their aroma is distinctive and unmistakable, that of marjoram.",
+    "identify": "plant",
+    "key": "pinch of pale-green, crushed leaves",
+    "keywords": [
+     "leaves",
+     "crushed",
+     "marjoram",
+     "herb",
+     "spice"
+    ],
+    "names": [
+     "a pinch of pale-green, crushed leaves"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A tiny loose pile of crushed dried herb leaves. Most of the flakes are pale green, with a few darker green bits mixed in.",
+   "material": [
+    "leaf"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "bf58b5701409",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0042",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The leaves are pale, but in places are darker",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.03,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text and name give pale-green crushed leaves with some darker places, which are marjoram. It is a herb carried in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pinch-of-pale-green-crushed-leaves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pinch of pale-green, crushed leaves"
+ }
+}

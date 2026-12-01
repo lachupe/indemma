@@ -1,0 +1,106 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "stated",
+   "brief": "A grey wolf standing tense, side view, full body, plain background. Long snout, bushy tail, ash-grey coat with darker back and pale belly, bared teeth with white foam dripping from the jaws, hunched as if wracked by spasms. Low-poly game model, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "growl",
+    "spasm",
+    "run"
+   ],
+   "colours": [
+    "ash grey",
+    "pale grey belly",
+    "dark grey back",
+    "off-white foam"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.8,
+   "input": {
+    "key": "rabid, grey wolf",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is an average grey wolf with the instantly recognisable snout and the bushy tail. However, it seems unusually\naggressive for a grey wolf and you notice the foamy saliva dripping from around the jaws. The wolf emits a low growl as\nspasms wrack its body.",
+     "kind": "multipede",
+     "level": "8",
+     "sex": "neuter"
+    },
+    "names": [
+     "A rabid, grey wolf",
+     "a rabid, grey wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "A grey wolf is here, salivating profusely."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Northern Anduin Vale",
+     "the Old East Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "An ordinary grey wolf with a long snout and bushy tail. Its jaws drip with foamy saliva and it twitches with spasms as it growls. The pack wolf serves, with flecks of white foam at the mouth.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/northern-anduin-vale.md",
+       "git_blob": "765bc2bccfe6278abe0efd673dbb0a5ceb794d04",
+       "sha": "32902362679a"
+      },
+      "painting": {
+       "file": "areas/northern-anduin-vale.jpg",
+       "words_sha": "6ab5573ec7e5"
+      },
+      "zone": "the Northern Anduin Vale"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7cf8323ce873",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0046",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is an average grey wolf with the instantly recognisable snout and the bushy tail.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description calls it an 'average grey wolf', so the matched pack wolf is right. Only the foam and a spasm clip set it apart."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rabid-grey-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rabid, grey wolf"
+ }
+}

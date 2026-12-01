@@ -1,0 +1,447 @@
+{
+ "prompt": "pr-1",
+ "place": "rope-bridge-4745428",
+ "space": "space:rope-bridge",
+ "bundle_hash": "c3770220b596",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A closely knit forest beyond the end of a trail, entered by a door from End of the Trail or by a loose plank in a fence from a berry patch: a level forest floor of eleven-odd glades, some so shaded that no sun comes down, with a fox den in a hillside and a rotted hole under a twisted tree below it. Hidden above the floor, reached by secret notches up a large tree or from inside a decaying trunk, is a tree village: plank platforms and rope bridges far above the ground linking small wooden homes and shops, with an archer's perch higher still.",
+ "kind": "forest, tree village",
+ "rooms": [
+  {
+   "key": "mume:7177054",
+   "name": "Entrance to a Large Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "rustles amongst the branches"
+  },
+  {
+   "key": "mume:4895348",
+   "name": "Enchanted Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a breeze slowly picks up through"
+  },
+  {
+   "key": "mume:11828164",
+   "name": "Base of the Forest Hill",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A small hill slopes up here"
+  },
+  {
+   "key": "mume:10540283",
+   "name": "Opening in the Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "now have opened up to reveal the sky"
+  },
+  {
+   "key": "mume:9052049",
+   "name": "At a Large Lovely Tree",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "obscuring any sight of the sky"
+  },
+  {
+   "key": "mume:15627440",
+   "name": "Forest Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the air that caresses it"
+  },
+  {
+   "key": "mume:13065411",
+   "name": "Earthy Hollow",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "maintains the roof of this tiny earthy hollow"
+  },
+  {
+   "key": "mume:9588567",
+   "name": "Forest Floor",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "pushed by the wind"
+  },
+  {
+   "key": "mume:11191788",
+   "name": "Beneath a Large Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The sky is masked from sight"
+  },
+  {
+   "key": "mume:2078372",
+   "name": "At an Old Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "perhaps brought down by some heavy wind"
+  },
+  {
+   "key": "mume:12434146",
+   "name": "Loud Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The small breeze that moves through them"
+  },
+  {
+   "key": "mume:16273488",
+   "name": "Large Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:13993043",
+   "name": "Rustling Woods",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with the growing wind slapping them"
+  },
+  {
+   "key": "mume:5724623",
+   "name": "Some Woods",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "wind rustling through branches"
+  },
+  {
+   "key": "mume:14937029",
+   "name": "Entrance to a Tree Village",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "wooden planks transformed into a platform"
+  },
+  {
+   "key": "mume:11642621",
+   "name": "A Twisted Tree",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:15586767",
+   "name": "Dimly Lit Woods",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "no light entering this part of the woods"
+  },
+  {
+   "key": "mume:14169340",
+   "name": "Rope Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "it does not wobble in the wind"
+  },
+  {
+   "key": "mume:286123",
+   "name": "Rope Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "nearly invisibile to the ground below"
+  },
+  {
+   "key": "mume:15448019",
+   "name": "Archer's Post",
+   "setting": "outdoor_slope",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "stands a small perch"
+  },
+  {
+   "key": "mume:16175009",
+   "name": "At the Edge of the Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The forest is thinning a little here"
+  },
+  {
+   "key": "mume:9262906",
+   "name": "Under the Twisted Tree",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The ground above has rotted away"
+  },
+  {
+   "key": "mume:4857854",
+   "name": "Clump of Trees",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:6072474",
+   "name": "General Store",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "shelves supported by branches of the tree"
+  },
+  {
+   "key": "mume:2167287",
+   "name": "Large Lovely Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "Animal furs hang along the walls of the home"
+  },
+  {
+   "key": "mume:7908869",
+   "name": "Home within the Trees",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "the house is supported solely by the trees"
+  },
+  {
+   "key": "mume:1678952",
+   "name": "Large Tree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "wooden floors of different sizes, heights, and shapes"
+  },
+  {
+   "key": "mume:7749058",
+   "name": "Thick Undergrowth",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "tall trees form a canopy overhead"
+  },
+  {
+   "key": "mume:14689290",
+   "name": "Inside a Decaying Tree",
+   "setting": "indoors",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the interior of this tree"
+  },
+  {
+   "key": "mume:7800488",
+   "name": "Baker's Home",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A large oven is embedded"
+  },
+  {
+   "key": "mume:2555288",
+   "name": "Rope Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The ground seems a far cry down below"
+  },
+  {
+   "key": "mume:13192427",
+   "name": "In the Outskirts of the Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:5227637",
+   "name": "At a Large Decaying Tree",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "to maintain a strong platform"
+  },
+  {
+   "key": "mume:4400979",
+   "name": "Tree Platform",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The leaves all around rustle in the soft wind"
+  },
+  {
+   "key": "mume:12961218",
+   "name": "Rope Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The rope bridge makes a turn in mid air"
+  },
+  {
+   "key": "mume:1968641",
+   "name": "Village Clothery",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "hang from hooks in the wall"
+  },
+  {
+   "key": "mume:410219",
+   "name": "Rope Bridge",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "nearly invisibile to the ground below"
+  },
+  {
+   "key": "mume:9030204",
+   "name": "House in the Trees",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "A few chairs stand in the middle of the room"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13065411",
+   "exit": "up",
+   "to": "mume:11828164",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "small hole at the base of the incline"
+  },
+  {
+   "from": "mume:9262906",
+   "exit": "up",
+   "to": "mume:11642621",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The ground above has rotted away"
+  },
+  {
+   "from": "mume:16273488",
+   "exit": "up",
+   "to": "mume:14937029",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "stated",
+   "quote": "The ground is far below"
+  },
+  {
+   "from": "mume:14937029",
+   "exit": "up",
+   "to": "mume:15448019",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "making a natural ladder"
+  },
+  {
+   "from": "mume:14689290",
+   "exit": "up",
+   "to": "mume:5227637",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "Inside a Decaying Tree"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "The ground is far below",
+   "unaware of the village above",
+   "The ground seems a far cry down below",
+   "small hole at the base of the incline"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7177054",
+   "exit": "east",
+   "to": "End of the Trail",
+   "what": "a door at the trail's end where the path meets the base of a large tree and the forest closes in"
+  },
+  {
+   "room": "mume:13192427",
+   "exit": "north",
+   "to": "Berry Patch",
+   "what": "a hidden loose plank in the old wooden fence bounding the berry patch"
+  }
+ ],
+ "doubts": [
+  "At a Large Lovely Tree is NO_SUNDEATH under a closed canopy ('obscuring any sight of the sky') and is written ravine; the drawing should keep it forest floor under dense leaves, not a cleft.",
+  "Dimly Lit Woods (NO_SUNDEATH, DARK) is written ravine for want of a sunless forest setting; a second look should decide how a canopy-shaded wood is drawn.",
+  "Thick Undergrowth (NO_SUNDEATH, DARK, 'tall trees form a canopy overhead') is written ravine; same canopy question as the other two sunless woods.",
+  "Under the Twisted Tree is mapped TUNNEL and NO_SUNDEATH, yet its text is a hole whose ground 'has rotted away' with flowers 'near the top of the hole'; written pit, but it may be a roofed burrow (under_rock).",
+  "Inside a Decaying Tree is a room inside a hollow trunk: no setting fits, written indoors with made natural; the drawing should put it inside the trunk at ground level.",
+  "The climb from Inside a Decaying Tree up to At a Large Decaying Tree is written deep from the village's height ('far below'); no text gives that climb's length.",
+  "Earthy Hollow's way up is written along (a den that 'does not go back very far' into the hill), bearing north only from MMapper's sheet; it may instead be a hole straight down under the hill.",
+  "MMapper draws the whole tree village (16 rooms) as a separate patch south of the forest floor; the text puts it over the forest ('the village above'), and which ground rooms lie under which platforms is given by nothing beyond the Large Tree and the decaying tree.",
+  "The found layer calls the place a house with no room underground; it is a forest with a tree village aloft and two burrows below the floor (Earthy Hollow, Under the Twisted Tree).",
+  "Opening in the Forest has no sun flag; it is written outdoor_level from its own words ('reveal the sky')."
+ ]
+}

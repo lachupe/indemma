@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A sleeveless hip-length silk vest, open front, with vertical stripes of dark wine red and muted cream with thin dull gold lines. Simple armholes, plain rounded neckline, slightly frayed edges. Front view, upright, plain background, simple low-poly clothing.",
+   "category": "clothing",
+   "colours": [
+    "dark wine red",
+    "muted cream",
+    "dull gold"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The stripe colours and the cut of the vest are not described."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The vest is made from fine and expensive silk.",
+    "identify": "clothing",
+    "key": "striped vest",
+    "keywords": [
+     "vest",
+     "striped"
+    ],
+    "names": [
+     "a striped vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A sleeveless, hip-length vest of fine silk, open at the front, with vertical stripes. It has simple armholes and a plain rounded neckline. The silk shows a little fraying at the edges from long use.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "07cec81db49b",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The vest is made from fine and expensive silk.",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives only fine, expensive silk, and the name gives the stripes. The consider note that it is hard to mend suggests some wear. There is no kit and no current model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped vest"
+ }
+}

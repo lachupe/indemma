@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A long plain wool scarf laid flat in a gentle S-curve, about 1.5 metres long and a hand-span wide, close-knit muted violet wool with short fringed ends, thick soft fabric, matte texture, no pattern, top view, plain light grey background",
+   "category": "clothing",
+   "colours": [
+    "muted violet",
+    "dusky purple"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text never names the material, so wool is assumed for a scarf against the cold."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "violet scarf",
+    "keywords": [
+     "scarf",
+     "violet"
+    ],
+    "names": [
+     "a violet scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long, plain woollen scarf about five feet long, wrapped once around the neck with both ends hanging down over the chest. The ends are cut straight with a short fringe, and the weave is close and even. It is clean and whole, with no fraying.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c8bfa3578adf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length and meant to protect the neck and chest from the cold",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length and its purpose, keeping the neck and chest warm, and no kit covers clothing. The name gives the colour, and the condition says it is new."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet scarf"
+ }
+}

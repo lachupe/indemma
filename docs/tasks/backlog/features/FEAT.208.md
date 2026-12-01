@@ -1,0 +1,40 @@
+---
+id: "FEAT.208"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.208 — A room scale along one axis (narrow a bridge room: MAPEDIT.142)
+## Goal and scope
+
+Request: MAPEDIT.142 (the user: narrow the bridge 118738). Found by batch e4-redhorn.
+Rooms: the bridge 118738 (Redhorn west, mapedit142_147_redhorn_west.json: narrowed to 0.5 on main).
+Finding: a room's size has one scale for both axes, so a bridge can only be narrowed together with its length, and the player/mob area stays as wide. Wanted: a room scale along one axis (width across the deck) in the spec/room fields, applied to the room's shape and its walkable area.
+
+## Acceptance
+
+- A spec states a room scale along one axis; the room is narrower across and keeps its length.
+- The walkable area follows.
+
+## Validation
+
+A small smoke of the room shape with an axis scale; capture of 118738.
+
+## Decisions and evidence
+
+See MAPEDIT.142 and the batch e4-redhorn note.
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

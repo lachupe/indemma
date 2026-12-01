@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A standing street lamp, upright, side view, plain background. Slender dark iron post on a small square base. On top, a lantern housing made of clear crystal panes in a simple dark metal frame, with a small wick inside and a small opening in the crystal. Plain, unlit, no glow.",
+   "category": "light",
+   "colours": [
+    "dark iron grey",
+    "clear pale crystal",
+    "dull black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether it stands on a post. A short post is assumed from the name and weight.",
+    "It is too heavy to be held, so how a figure would show it is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "The lamp is made out of fine metal, topped with a crystal booth. A small hole in the crystal allows for the lamp wick in the middle of the booth to be lit at night, illuminating the area.",
+    "identify": "light source",
+    "key": "street-lamp",
+    "keywords": [
+     "lamp",
+     "street-lamp",
+     "light"
+    ],
+    "names": [
+     "a street-lamp"
+    ],
+    "now": {},
+    "type": "Light source",
+    "weight": 2420
+   },
+   "kit": "",
+   "look": "A standing lamp with a slender post of dark wrought metal and a small base. At the top sits an enclosed housing of clear crystal panes with a wick at its centre. A small opening in the crystal allows the wick to be lit.",
+   "material": [
+    "iron",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f5cfe7f5aed4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made out of fine metal, topped with a crystal booth",
+   "shown": "not shown",
+   "size_m": [
+    2.2,
+    0.3,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "It weighs about 24 kilograms and is a street-lamp, so it is a fixed lamp on a post rather than a hand light. It is modelled whole, unlit, with the client adding light."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:street-lamp",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "street-lamp"
+ }
+}

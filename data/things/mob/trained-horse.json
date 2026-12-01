@@ -1,0 +1,140 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "horse",
+   "basis": "stated",
+   "brief": "A long-legged strong riding horse, side view, full body, plain background. Glossy chestnut-brown coat, chestnut mane and tail neatly combed, brown eyes, dark hooves. No saddle. Low-poly, muted natural colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "trot",
+    "gallop",
+    "attack_kick"
+   ],
+   "colours": [
+    "chestnut brown",
+    "dark chestnut mane",
+    "dark hoof grey"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.6,
+   "input": {
+    "key": "trained horse",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "magic",
+      "physical"
+     ],
+     "description": "Long-legged, with lustrous, well-curried mane and coat, this is a very strong-looking animal. His liquid brown eyes\nmatch his chestnut coat.",
+     "kind": "multipede",
+     "level": "7",
+     "sex": "male"
+    },
+    "names": [
+     "A trained horse",
+     "a trained horse"
+    ],
+    "now": {
+     "archetype": "horse",
+     "how": "name",
+     "model": "quaternius/animals/Horse_White.gltf"
+    },
+    "race": "horse",
+    "room": [
+     "A sturdy trained horse is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "Lorien",
+     "the Old East Road"
+    ]
+   },
+   "look": "A long-legged, strong riding horse with a lustrous, well-groomed chestnut coat, a matching chestnut mane and brown eyes. Today's horse body fits, but the white coat must be recoloured chestnut. It has no saddle and stands calm and alert.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "821f20efa74b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0006",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His liquid brown eyes\nmatch his chestnut coat.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives a long-legged horse with a chestnut coat. The horse body is right, but today's white skin contradicts the text."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:trained-horse",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1402756,
+   "file": "Chestnut_Riding_Steed_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/trained-horse",
+   "md5": "2a2d4d25a35ba4ac09bb8572e64520b2",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on horse, docile horse"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/trained-horse-model",
+   "sha256": "f526e7538903a13d6cdac4a1d983e5c807a76dafe93cb109cbc2085f3fdac648",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "trained horse"
+ }
+}

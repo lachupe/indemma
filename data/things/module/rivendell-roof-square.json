@@ -1,0 +1,57 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rivendell-roof-square",
+ "jobs": [
+  {
+   "at": "2026-11-29",
+   "credits": 15,
+   "job": "rivendell-roofs-1129-roof-square-8k",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a227b4-0a3f-75fe-9ab9-c3a88b2a7815",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-29",
+   "credits": 10,
+   "job": "rivendell-roofs-1129-roof-square-8k",
+   "model": "meshy-n1",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a227b4-eb5a-721d-ae5d-963c0c276728",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Rivendell house kit worker, on off-screen renders (storage rivendell-study/roof-models) and in-game captures (rivendell-study/pictures-roof4), 2026-11-29",
+   "bytes": 3684024,
+   "file": "retexture-meshy-n1.glb",
+   "installed": {
+    "asset": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square.glb",
+    "pack": "meshy-rivendell-roofs-2026-11-29"
+   },
+   "job": "rivendell-roofs-1129-roof-square-8k",
+   "md5": "cf6365032462575e947940c70a5126cf",
+   "verdict": "accepted",
+   "when": "2026-11-29",
+   "why": "chosen by the user for Rivendell's roof kit (FEAT.407); 6602 triangles, never decimated; a piece of MapRoof.LID_KITS"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "2026-11-29-rivendell-roofs",
+   "by": "chatgpt (by hand)",
+   "id": "keep/images/elven/roof/rivendell-roof-square-b.png",
+   "when": "2026-11-29"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

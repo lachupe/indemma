@@ -1,0 +1,737 @@
+{
+	"schema": 1,
+	"_comment": [
+		"The hand's river courses: water with no room in it, drawn as river on the grid (tools/world_bake.py read_hand_rivers(), height-field step 4 round 3). Only the bake reads this file.",
+		"A course is a line of points in MMapper cells of the world's frame as the client draws them (x east, y north), upstream first, with a width in cells. The bake paints it as river on the classes (water channel 200), carves its bed below the banks as every river, and lets the land along it down so that it never rises downstream (level_hand_rivers()).",
+		"Required in each: id (RV.n), points (two or more), reason, author, made (a date). Optional: width (default 0.5), request."
+	],
+	"courses": [
+		{
+			"id": "RV.1",
+			"points": [
+				[
+					452.5,
+					-51.5
+				],
+				[
+					453.0,
+					-52.0
+				],
+				[
+					453.75,
+					-52.25
+				],
+				[
+					455.0,
+					-52.3
+				],
+				[
+					456.1,
+					-52.15
+				],
+				[
+					456.85,
+					-52.2
+				],
+				[
+					457.05,
+					-52.75
+				],
+				[
+					457.3,
+					-52.95
+				],
+				[
+					457.75,
+					-52.7
+				],
+				[
+					458.5,
+					-52.5
+				],
+				[
+					459.5,
+					-52.4
+				],
+				[
+					460.5,
+					-52.3
+				],
+				[
+					461.5,
+					-52.25
+				]
+			],
+			"width": 0.5,
+			"reason": "the river below the Sparkling Spring 8470 and the Waterfall 8469, 8467 (MAPEDIT.52): the spring, the water above the waterfall and the pool under it lie in the cells the instance of 8466, 8464, 8467, 8469, 8470, 8471 leaves; it flows down the land east along their former row (the land falls 77, 66, 64, 62, 58, 56, 47, 38 over cells 454 to 461) to the river that runs at 466,-55 (classes: water 200 at 465-469, -55..-56); review 22 (the user, 2026-10-17): the course now starts at the outflow of the lake 8487-8489 (452.5,-51.5), which is raised as high as its neighbours allow (land_hand.json LK.1), and falls east as a canyon: its bed the running minimum of the lake's level and the land less 7, a half width of 1.6 units, walls rising 1.4 a unit MAPEDIT.75 (the user, 2026-10-19: \"RV.1 sinks into the rock at the foot of the High Pass wall and the spring at 8433 is where it comes out\"): the course no longer runs south-east over the High Pass trail (8345, 8295/8296) to the water at 466,-55; it ends at 461.5,-52.25 under the wall north of the trail, where it sinks; was [[460.5, -52.25], [462.0, -53.0], [464.0, -54.5], [465.5, -55.3]]. MAPEDIT.74 (the user, 2026-10-25: \"8469 and 8470 probably can also be added to the world, right in proper spots. Preferably with a waterfall below\"): 8466, 8464, 8467, 8463, 8469 and 8470 stand in the world again in rows -53 and -52; the course passes A Sparkling Spring 8470 and Above a Waterfall 8469, falls south over their side into the pool of Bottom of the Waterfall 8467 (readings.json waterfall 8469 top, 8467 foot), and runs on east along the north of 8466 and 8464 to where it sinks; was [[452.5, -51.5], [453.0, -52.0], [453.75, -52.25], [455.0, -52.25], [457.0, -52.25], [460.5, -52.25], [461.5, -52.25]].",
+			"author": "the user, 2026-10-17 (\"And below all those rooms, there should be a river flowing! like below 8470\"), the course chosen by the land and the rooms' words by the step-4 integrator",
+			"made": "2026-10-17",
+			"request": "MAPEDIT.52",
+			"from_lake": "LK.1",
+			"canyon": {
+				"depth": 7.0,
+				"half": 1.6,
+				"wall": 1.4
+			},
+			"sinks": "into the rock at the foot of the High Pass wall, west of At the Wolf Gate (8345); it comes out as the spring of Source of the Stream (8433), \"a small stream bubbles out of a little hole in the rocks to the west\""
+		},
+		{
+			"id": "RV.2",
+			"points": [
+				[
+					439.25,
+					-52.95
+				],
+				[
+					439.25,
+					-52.0
+				],
+				[
+					439.25,
+					-51.05
+				]
+			],
+			"width": 0.5,
+			"reason": "the river through the cell of the bridge 8088, east half beside the ledge 8207 (MAPEDIT.49): it runs north from On a River 8194 (110.9) to 8080 (109.4), level per course step, never climbing the gorge; the bed is cut under the ledge (113.9) and well under the deck (115.9)",
+			"author": "the user, 2026-10-17 (\"Water flows upwards in a strange way ... place a room with water below the bridge\"), as data by the rules-batch worker A",
+			"made": "2026-10-17",
+			"request": "MAPEDIT.49"
+		},
+		{
+			"id": "RV.3",
+			"points": [
+				[
+					430.0,
+					-51.6
+				],
+				[
+					430.0,
+					-52.0
+				],
+				[
+					430.0,
+					-53.0
+				],
+				[
+					430.0,
+					-53.4
+				]
+			],
+			"width": 0.5,
+			"reason": "the river between 7721 Bend in the River (430,-51) and 7720 Bend in the River (430,-54), which are one exit apart (7721 south -> 7720, FLOW) with the roomless cells (430,-52) and (430,-53) between them: the water with no room in it (the user's review item 10: \"rivers and lakes with no room in them\"); it flows south, the floors 82.7 -> 81.1, the land never rising along it",
+			"author": "the Misty-block scan of water rooms whose exit skips roomless cells (ways worker, 2026-10-17), as the user's item 10 asks: \"each river's course must be given\"",
+			"made": "2026-10-17",
+			"request": "AWAY-PLAN item 10"
+		},
+		{
+			"id": "RV.4",
+			"points": [
+				[
+					442.6,
+					-53.0
+				],
+				[
+					442.0,
+					-53.0
+				],
+				[
+					441.4,
+					-53.0
+				]
+			],
+			"width": 0.5,
+			"reason": "the river between 8196 River (443,-53) and 8195 On a River (441,-53), one exit apart (8195 east -> 8196) with the roomless cell (442,-53) between: the stream runs west (8195 west -> 8194 FLOW), the floors 115.8 -> 111.2, so the water falls in steps along it; the water with no room in it (review item 10)",
+			"author": "the Misty-block scan of water rooms whose exit skips roomless cells (ways worker, 2026-10-17), as the user's item 10 asks: \"each river's course must be given\"",
+			"made": "2026-10-17",
+			"request": "AWAY-PLAN item 10"
+		},
+		{
+			"id": "RV.6",
+			"points": [
+				[
+					465.6,
+					-58.7
+				],
+				[
+					466.2,
+					-58.65
+				],
+				[
+					466.7,
+					-58.8
+				],
+				[
+					467.0,
+					-59.0
+				]
+			],
+			"width": 0.25,
+			"author": "the user, 2026-10-19 (MAPEDIT.75: \"the spring at 8433 is where it comes out\")",
+			"made": "2026-10-19",
+			"request": "MAPEDIT.75",
+			"reason": "the spring of Source of the Stream (8433, 466,-59): \"A small stream bubbles out of a little hole in the rocks to the west. It runs along the road to the north\" (8303: \"the source of a small stream, flowing slowly along the road to the east\"): from the rocks at its west side along its north edge, under the road 8303, east into the Cascades (8376, 467,-59); the water RV.1 took under the High Pass wall comes out here"
+		},
+		{
+			"id": "RV.7",
+			"points": [
+				[
+					194.0,
+					-53.0
+				],
+				[
+					193.75,
+					-54.75
+				],
+				[
+					192.5,
+					-56.75
+				],
+				[
+					191.0,
+					-57.8
+				],
+				[
+					190.5,
+					-58.75
+				],
+				[
+					190.0,
+					-60.0
+				],
+				[
+					189.6,
+					-61.25
+				],
+				[
+					189.3,
+					-62.6
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"; pilot on the Brandywine), as data by the river-end pilot worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the River Brandywine 2590 (189,-63) runs north out of the mapped rooms, no room across its north side: its water goes on about 10 cells north-north-east along the low valley (the land falls to 1.5-2.6 along x 190-193, y -62..-55) to where the ME-GIS Baranduin line stands in the warped frame ((189.5,-61.25) (190.5,-58.75) (192.5,-56.75) (193.75,-54.75)); the water with no room in it; it opens 2590's north side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.8",
+			"points": [
+				[
+					402.5,
+					-165.0
+				],
+				[
+					403.0,
+					-165.0
+				],
+				[
+					412.0,
+					-165.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the The River Celebrant 110852 (402,-165) runs out of the mapped rooms by its east side, no room across it: its water goes on about 10 cells east (downstream) through the cells with no room, near the ME-GIS Celebrant line, which stands 2.5 cells from the side in the warped frame ((403,-165)); the water with no room in it; it opens 110852's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.9",
+			"points": [
+				[
+					455.0,
+					-175.5
+				],
+				[
+					455.0,
+					-176.0
+				],
+				[
+					454.0,
+					-177.0
+				],
+				[
+					454.0,
+					-180.0
+				],
+				[
+					456.0,
+					-180.0
+				],
+				[
+					457.0,
+					-181.0
+				],
+				[
+					460.0,
+					-181.0
+				],
+				[
+					460.0,
+					-179.0
+				],
+				[
+					463.0,
+					-176.0
+				],
+				[
+					466.0,
+					-176.0
+				]
+			],
+			"width": 0.6,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the Anduin River 98122 (455,-175) runs out of the mapped rooms by its south side, no room across it: its water goes on about 21 cells east (downstream) through the cells with no room, near the ME-GIS Anduin line, which stands 0.9 cells from the side in the warped frame ((455,-176), (454,-180), (457,-181), (460,-179), (466,-176)); the water with no room in it; it opens 98122's south side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.10",
+			"points": [
+				[
+					362.5,
+					-87.0
+				],
+				[
+					362.0,
+					-87.0
+				],
+				[
+					358.0,
+					-87.0
+				],
+				[
+					357.0,
+					-88.0
+				],
+				[
+					357.0,
+					-89.0
+				],
+				[
+					353.0,
+					-89.0
+				],
+				[
+					352.0,
+					-88.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the River Bruinen 15700 (363,-87) runs out of the mapped rooms by its west side, no room across it: its water goes on about 12 cells west (downstream) through the cells with no room, near the ME-GIS Bruinen line, which stands 0.2 cells from the side in the warped frame ((362,-87), (357,-88), (353,-89)); the water with no room in it; it opens 15700's west side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.11",
+			"points": [
+				[
+					242.5,
+					-179.0
+				],
+				[
+					242.0,
+					-179.0
+				],
+				[
+					241.0,
+					-180.0
+				],
+				[
+					240.0,
+					-180.0
+				],
+				[
+					238.0,
+					-182.0
+				],
+				[
+					238.0,
+					-186.0
+				],
+				[
+					241.0,
+					-189.0
+				],
+				[
+					242.0,
+					-189.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the The Greyflood 11272 (243,-179) runs out of the mapped rooms by its west side, no room across it: its water goes on about 15 cells south-west (downstream) through the cells with no room, near the ME-GIS Gwathl line, which stands 4.7 cells from the side in the warped frame ((242,-179), (240,-180), (238,-186), (242,-189)); the water with no room in it; it opens 11272's west side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.12",
+			"points": [
+				[
+					77.0,
+					-39.0
+				],
+				[
+					72.0,
+					-44.0
+				],
+				[
+					72.0,
+					-45.0
+				],
+				[
+					71.0,
+					-46.0
+				],
+				[
+					71.0,
+					-47.0
+				],
+				[
+					70.5,
+					-47.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the River Lhun 104303 (70,-47) runs out of the mapped rooms by its east side, no room across it: its water goes on about 11 cells north-east (upstream) through the cells with no room, near the ME-GIS Lune line, which stands 0.6 cells from the side in the warped frame ((71,-47), (72,-45), (77,-39)); the water with no room in it; it opens 104303's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.13",
+			"points": [
+				[
+					264.0,
+					-156.0
+				],
+				[
+					264.0,
+					-157.0
+				],
+				[
+					262.0,
+					-159.0
+				],
+				[
+					262.0,
+					-160.0
+				],
+				[
+					261.0,
+					-161.0
+				],
+				[
+					259.0,
+					-161.0
+				],
+				[
+					258.0,
+					-162.0
+				],
+				[
+					257.0,
+					-162.0
+				],
+				[
+					257.0,
+					-162.5
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the The River Hoarwell 11896 (257,-163) runs out of the mapped rooms by its north side, no room across it: its water goes on about 11 cells north (upstream) through the cells with no room, near the ME-GIS Mitheithel line, which stands 2.4 cells from the side in the warped frame ((257,-162), (259,-161), (262,-160), (264,-157)); the water with no room in it; it opens 11896's north side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.14",
+			"points": [
+				[
+					333.0,
+					-255.5
+				],
+				[
+					333.0,
+					-256.0
+				],
+				[
+					330.0,
+					-256.0
+				],
+				[
+					330.0,
+					-257.0
+				],
+				[
+					329.0,
+					-258.0
+				],
+				[
+					328.0,
+					-258.0
+				],
+				[
+					326.0,
+					-260.0
+				],
+				[
+					324.0,
+					-260.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the River Isen 18220 (333,-255) runs out of the mapped rooms by its south side, no room across it: its water goes on about 12 cells south (downstream) through the cells with no room, near the ME-GIS Isen line, which stands 1.5 cells from the side in the warped frame ((333,-256), (330,-257), (328,-258), (324,-260)); the water with no room in it; it opens 18220's south side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.15",
+			"points": [
+				[
+					456.0,
+					-114.0
+				],
+				[
+					462.0,
+					-114.0
+				],
+				[
+					463.0,
+					-113.0
+				],
+				[
+					465.0,
+					-113.0
+				],
+				[
+					465.0,
+					-114.0
+				],
+				[
+					465.5,
+					-114.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the Tributary 110879 (466,-114) runs out of the mapped rooms by its west side, no room across it: its water goes on about 10 cells west straight on the way it leaves (upstream) through the cells with no room; the ME-GIS map draws no line of its own for it (the nearest, the Anduin, is the river it runs into, 7.3 cells off), so no fit point; the water with no room in it; it opens 110879's west side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.16",
+			"points": [
+				[
+					372.5,
+					-224.0
+				],
+				[
+					373.0,
+					-224.0
+				],
+				[
+					378.0,
+					-224.0
+				],
+				[
+					379.0,
+					-225.0
+				],
+				[
+					382.0,
+					-225.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the Upon the Slow Entwash River 20722 (372,-224) runs out of the mapped rooms by its east side, no room across it: its water goes on about 10 cells east (downstream) through the cells with no room, near the ME-GIS Entwash line, which stands 0.2 cells from the side in the warped frame ((373,-224), (379,-225)); the water with no room in it; it opens 20722's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.17",
+			"points": [
+				[
+					392.5,
+					-197.0
+				],
+				[
+					393.0,
+					-197.0
+				],
+				[
+					395.0,
+					-195.0
+				],
+				[
+					400.0,
+					-195.0
+				],
+				[
+					401.0,
+					-196.0
+				],
+				[
+					403.0,
+					-196.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the A Sparkling River 20869 (392,-197) runs out of the mapped rooms by its east side, no room across it: its water goes on about 12 cells east (downstream) through the cells with no room, near the ME-GIS Limlight line, which stands 1.3 cells from the side in the warped frame ((393,-197), (400,-195), (403,-196)); the water with no room in it; it opens 20869's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.18",
+			"points": [
+				[
+					325.0,
+					-66.0
+				],
+				[
+					324.0,
+					-66.0
+				],
+				[
+					323.0,
+					-65.0
+				],
+				[
+					320.0,
+					-65.0
+				],
+				[
+					319.0,
+					-66.0
+				],
+				[
+					318.0,
+					-66.0
+				],
+				[
+					318.0,
+					-69.0
+				],
+				[
+					319.0,
+					-70.0
+				],
+				[
+					319.0,
+					-72.0
+				],
+				[
+					321.0,
+					-72.0
+				],
+				[
+					321.0,
+					-72.5
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the The Mitheithel 5557 (321,-73) runs out of the mapped rooms by its north side, no room across it: its water goes on about 17 cells north (upstream) through the cells with no room, near the ME-GIS Mitheithel line, which stands 0.8 cells from the side in the warped frame ((321,-72), (319,-70), (318,-66), (320,-65), (324,-66)); the water with no room in it; it opens 5557's north side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.19",
+			"points": [
+				[
+					315.0,
+					-82.5
+				],
+				[
+					315.0,
+					-83.0
+				],
+				[
+					315.0,
+					-84.0
+				],
+				[
+					314.0,
+					-85.0
+				],
+				[
+					314.0,
+					-88.0
+				],
+				[
+					313.0,
+					-89.0
+				],
+				[
+					313.0,
+					-91.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the The Mitheithel 5526 (315,-82) runs out of the mapped rooms by its south side, no room across it: its water goes on about 9 cells south (downstream) through the cells with no room, near the ME-GIS Mitheithel line, which stands 0.5 cells from the side in the warped frame ((315,-83), (314,-85), (313,-89)); the water with no room in it; it opens 5526's south side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.20",
+			"points": [
+				[
+					254.0,
+					-153.0
+				],
+				[
+					254.0,
+					-162.0
+				],
+				[
+					254.0,
+					-162.5
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the A Smelly Stream 11894 (254,-163) runs out of the mapped rooms by its north side, no room across it: its water goes on about 10 cells north straight on the way it leaves (upstream) through the cells with no room; the ME-GIS map draws no line of its own for it (the nearest, the Mitheithel, is the river it runs into, 4.1 cells off), so no fit point; the water with no room in it; it opens 11894's north side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.21",
+			"points": [
+				[
+					292.0,
+					-167.0
+				],
+				[
+					288.0,
+					-167.0
+				],
+				[
+					286.0,
+					-165.0
+				],
+				[
+					283.0,
+					-165.0
+				],
+				[
+					283.0,
+					-167.0
+				],
+				[
+					282.5,
+					-167.0
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-11-04 (FEAT.197 + FIX.369: \"hand-drawn courses about 10 cells out from each river end toward the real river\"), as data by the river-courses worker",
+			"made": "2026-11-04",
+			"request": "FEAT.197",
+			"reason": "the Muddy Tributary 12181 (282,-167) runs out of the mapped rooms by its east side, no room across it: its water goes on about 10 cells east straight on the way it leaves (upstream) through the cells with no room; the ME-GIS map draws no line of its own for it (the nearest, the Glanduin, is the river it runs into, 6.3 cells off), so no fit point; the water with no room in it; it opens 12181's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		}
+	]
+}

@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse laid flat, front view, on a plain background. Loose body with simple narrow stitched bands of decoration along the sleeves. Undyed off-white cloth with pale brown trim, softly worn. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "undyed off-white",
+    "pale brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The word spotted in the name is not explained by the text and may only be a variant tag."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "spotted blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "spotted"
+    ],
+    "names": [
+     "a spotted blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "An ordinary linen blouse with long sleeves and a loose body. A few simple stitched decorations run along the sleeves. The cloth is well-used and softened by age.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f1f7f4dec789",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives ordinary linen with simple decorations along the sleeves. The consider data calls it well-seasoned and hard to mend, so it is worn."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted blouse"
+ }
+}

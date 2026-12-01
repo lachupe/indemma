@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of plain cloth trousers laid flat, front view, plain background. Straight legs, extra padded patches sewn over the knees, belt loops around the waistband, no pockets. Drab brown cloth dappled with irregular darker brown and olive-grey spots, simple seams. Muted earthy colours.",
+   "category": "clothing",
+   "colours": [
+    "drab brown",
+    "dark brown",
+    "olive grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Designed to protect the wearer's legs from the elements, this garment has some extra padding at the knees. There are no pockets, and the garment is rather simply made with the exception of loops at the waist where a belt could be threaded to prevent them from falling down.",
+    "identify": "clothing",
+    "key": "spotted pair of pants",
+    "keywords": [
+     "breeches",
+     "trousers",
+     "pants",
+     "spotted"
+    ],
+    "names": [
+     "a spotted pair of pants"
+    ],
+    "now": {},
+    "slot": "Legs",
+    "type": "Clothing",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "Plain, simply made trousers with extra padding sewn over the knees. They have no pockets, and a row of belt loops runs around the waist. The cloth is dappled with darker spots, and the trousers are new and neat.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4ac384abb236",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this garment has some extra padding at the knees. There are no pockets",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives padded knees, no pockets and belt loops at the waist. The spotting comes from the name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-pair-of-pants",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted pair of pants"
+ }
+}

@@ -1,0 +1,387 @@
+{
+ "prompt": "pr-1",
+ "place": "foothills-14342778",
+ "space": "space:foothills",
+ "bundle_hash": "97ba69cb2d32",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A ruined bandit camp in the northern foothills. From the high rolling plain in the west a path crosses windswept golden foothills to a grassy peak, then winds steeply down into a hollow among the hills where leather tents (a guard post, a storage tent, an open barracks) stand among broken ancient ruins along a web of trodden paths; east of the camp the path drops into a dark, cliff-walled creek gully that runs south to a brushy creek gap, from which low bleak hills rise again east to boulder-strewn heights with holes leading down.",
+ "kind": "camp, hills",
+ "rooms": [
+  {
+   "key": "mume:6745393",
+   "name": "Foothills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Foothills roll over land covered by"
+  },
+  {
+   "key": "mume:15118570",
+   "name": "Rolling Hills above a Ruined Camp",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A peak in the grassy, rolling hills"
+  },
+  {
+   "key": "mume:13824577",
+   "name": "Fork in a Grassy Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The land here lies lower than"
+  },
+  {
+   "key": "mume:7683259",
+   "name": "Grassy Path between Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A grassy path here is shaded"
+  },
+  {
+   "key": "mume:208313",
+   "name": "Guard Post in Some Rolling Hills",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The air inside the tent smells"
+  },
+  {
+   "key": "mume:9566763",
+   "name": "Open Storage Tent",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a open-air storage tent"
+  },
+  {
+   "key": "mume:11812849",
+   "name": "Split in a Faint Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The branching path here is faint"
+  },
+  {
+   "key": "mume:5648131",
+   "name": "East of an Open Storage Tent",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "create a natural crease for a grassy path"
+  },
+  {
+   "key": "mume:15232110",
+   "name": "Before a Fortified Tent",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "indicating a well-trodden path"
+  },
+  {
+   "key": "mume:14246075",
+   "name": "Hitching Post",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Hoof prints and animal hair are"
+  },
+  {
+   "key": "mume:4610036",
+   "name": "Decaying Ruins Amongst Rolling Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The grassy path here is straddled"
+  },
+  {
+   "key": "mume:11656418",
+   "name": "Dip between Decaying Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "collected at the bottom of a"
+  },
+  {
+   "key": "mume:10765055",
+   "name": "North of a Decaying Tower",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "partially obscures a dirt path"
+  },
+  {
+   "key": "mume:10037495",
+   "name": "Turn in a Grassy Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "guide the grassy path west and southward"
+  },
+  {
+   "key": "mume:5631963",
+   "name": "Trampled Fork amongst Some Ruins",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Heavy use of this muddy path"
+  },
+  {
+   "key": "mume:7302042",
+   "name": "South of a Fortified Tent",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The east-west path here is partially obscured"
+  },
+  {
+   "key": "mume:2686268",
+   "name": "Before a Large Tent",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The trampled, muddy, and rooty ground here"
+  },
+  {
+   "key": "mume:5022925",
+   "name": "Meeting of Two Well-trodden Paths",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "sparse with heavy use of the trail"
+  },
+  {
+   "key": "mume:2378459",
+   "name": "Path through Overgrown Foliage",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "An obscured trail continues here"
+  },
+  {
+   "key": "mume:6533072",
+   "name": "Well-trodden Path in Rolling Hills",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "creating a natural path in this"
+  },
+  {
+   "key": "mume:921440",
+   "name": "Turn in an Overgrown Path",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The hills surrounding this small valley guide"
+  },
+  {
+   "key": "mume:12787507",
+   "name": "Airy Garrison",
+   "setting": "indoors",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The tan leather walls on three sides"
+  },
+  {
+   "key": "mume:4936962",
+   "name": "Steep-walled Gully",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "between the scarped walls of"
+  },
+  {
+   "key": "mume:2816981",
+   "name": "Wild Gully",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Steep cliffs loom over both sides"
+  },
+  {
+   "key": "mume:1241503",
+   "name": "Brushy Creekbed",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Tall cliff walls impose the land"
+  },
+  {
+   "key": "mume:5397484",
+   "name": "Creek Gap",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "at the bottom of this hilly gap"
+  },
+  {
+   "key": "mume:13718540",
+   "name": "Bleak Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The hills are low and strewn"
+  },
+  {
+   "key": "mume:12360038",
+   "name": "Thicketed Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "These foothills are thicketed with brambles"
+  },
+  {
+   "key": "mume:1494420",
+   "name": "Cedar Brake",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Low rolling foothills stretch as far"
+  },
+  {
+   "key": "mume:5809079",
+   "name": "Boulder-strewn Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Shallow rolling hills spread across the land"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13824577",
+   "exit": "west",
+   "to": "mume:15118570",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A steep path winds"
+  },
+  {
+   "from": "mume:7683259",
+   "exit": "north",
+   "to": "mume:15118570",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the landscape rises to a peak"
+  },
+  {
+   "from": "mume:5397484",
+   "exit": "east",
+   "to": "mume:13718540",
+   "run": "along",
+   "bearing": "east",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "at the bottom of this hilly gap"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "A steep path winds",
+   "The land here lies lower than",
+   "Steep cliffs loom over both sides",
+   "at the bottom of this hilly gap"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6745393",
+   "exit": "west",
+   "to": "High Rolling Plain",
+   "what": "the open plain sloping up from the west, the way in"
+  },
+  {
+   "room": "mume:15232110",
+   "exit": "south",
+   "to": "Fortified Tent",
+   "what": "the door of a black leather tent set in a ruined stone structure"
+  },
+  {
+   "room": "mume:10765055",
+   "exit": "south",
+   "to": "Base of a Decaying Tower",
+   "what": "the foot of a ruined tower on a small hill"
+  },
+  {
+   "room": "mume:7302042",
+   "exit": "north",
+   "to": "Fortified Tent",
+   "what": "the back door of the fortified tent among boulders"
+  },
+  {
+   "room": "mume:2686268",
+   "exit": "east",
+   "to": "Mess Hall",
+   "what": "the open, fluttering doorway of a large skull-marked tent"
+  },
+  {
+   "room": "mume:5397484",
+   "exit": "west",
+   "to": "Stunted Hills",
+   "what": "the creek gap opening west onto stunted hills"
+  },
+  {
+   "room": "mume:1494420",
+   "exit": "down",
+   "to": "Wide Cavern",
+   "what": "a hole in the cedar brake down into an eroded cavern"
+  },
+  {
+   "room": "mume:5809079",
+   "exit": "down",
+   "to": "Cramped Pit",
+   "what": "a hole among the boulders down into a cramped dirt pit"
+  }
+ ],
+ "doubts": [
+  "No outdoor room here carries a sun flag; every sky is read from the text and the HILLS/FIELD terrain alone.",
+  "The Foothills say nothing of a climb east to the grassy peak; both were set at level 0 and the camp one level lower, and a second look should check whether the peak stands above the Foothills too.",
+  "The Open Storage Tent and the Airy Garrison are called open-air tents yet are NO_SUNDEATH; they are drawn as roofed tents open on one side, which the drawing should keep.",
+  "The exit between the Well-trodden Path in Rolling Hills and the Steep-walled Gully is flagged DOOR on what reads as an open path; check what door or gate stands there, and whether the scarp-walled gully lies lower than the valley path.",
+  "The Steep-walled Gully is inclined north but has no north exit; whether the gully climbs or falls between the Wild Gully and the path west is not given, so all gully rooms share one level.",
+  "The rise from the Creek Gap east to the Bleak Hills is only implied by the gap's low-lying creek bed; the Bleak Hills' scarped drop to the north, which the map puts over the Wild Gully, should be checked against it.",
+  "The Brushy Creekbed has cliff walls only on the north and west; it was written ravine with the other gully rooms, but it may be an open gully floor.",
+  "The found layer calls this a path, but its heart is a ruined camp of tents among ruins; the Fortified Tent, the Mess Hall and the Decaying Tower lie outside the place though they belong to the camp."
+ ]
+}

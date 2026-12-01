@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A leather archer's bracer for the forearm, lying flat, top view, plain background. Brown leather finely tooled in the centre with small birds flying between two tall slender trees, edged with tooled leafy branches, two sets of thin cords laced through small metal tips, no glow.",
+   "category": "clothing",
+   "colours": [
+    "brown leather",
+    "dark brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [
+    "Elven make is inferred from the two trees; the text does not state it."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "This wrist guard is made of decoratively patterned leather. The quality of the handiwork is impressive and the decorations are etched with great skill and precision. Birds aflight between two tall, luminous trees adorn the centre of the leather band. Strong cords evoking leafy vines thread two sets of aglets used to fasten the guard upon the wearer's arm. The aglets are camouflaged amidst embellishments of branches and leaves. It looks very comfortable to wear around the wrist.",
+    "flags": [
+     "Magic",
+     "+5 missile_ob",
+     "-1pb"
+    ],
+    "identify": "clothing",
+    "key": "archer's wrist guard",
+    "keywords": [
+     "wristguard",
+     "decorated",
+     "wristband",
+     "wrist",
+     "guard"
+    ],
+    "names": [
+     "an archer's wrist guard"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A shaped leather bracer for the forearm, finely tooled at its centre with birds in flight between two tall trees. Leafy branch tooling surrounds the scene. Two sets of cords shaped like vines lace through small aglets hidden among the carved leaves. The leather is crisp and new, and the trees are drawn in the tooling with no glow.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dfe413c800dd",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Birds aflight between two tall, luminous trees",
+   "shown": "worn",
+   "size_m": [
+    0.18,
+    0.1,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text gives its leather, its tooled scene of two trees and birds, and its vine-like lacing. The two luminous trees point to elven work, but the light is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:archer-s-wrist-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "archer's wrist guard"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of heavy plate armour boots, thick steel toe caps, instep plates and ankle shells linked by short dark iron chains at the joints, leather sole, plates painted dark crimson with grey steel edges, sturdy and plain, side view standing upright, plain background",
+   "category": "armour",
+   "colours": [
+    "dark crimson",
+    "dull steel grey",
+    "dark iron"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the crimson is paint, enamel or tinted metal."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "fresh",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "six pounds"
+    },
+    "description": "Made from thick metal these boots offer great protection, yet are quite heavy. With the various metallic parts neatly linked together by chains, this pair makes out an extremely sturdy foot-wear for a warrior.",
+    "flags": [
+     "Move cost -3%"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "crimson pair of metal boots",
+    "keywords": [
+     "boots",
+     "metal",
+     "crimson",
+     "metal-boots"
+    ],
+    "names": [
+     "a crimson pair of metal boots"
+    ],
+    "now": {},
+    "slot": "Feet",
+    "type": "Metal plate mail armour",
+    "weight": 253
+   },
+   "kit": "",
+   "look": "A pair of heavy plate boots built from thick metal parts: toe caps, instep plates, heel cups and ankle shells. The parts are neatly linked together by short chains at the joints. They are coloured dark crimson over steel and are sturdy and unworn.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa5d82871881",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "various metallic parts neatly linked together by chains",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.38
+   ],
+   "v": "iw-1",
+   "why": "The text says the boots are made of thick metal parts neatly linked by chains, and the name makes them crimson. They match the crimson plate set."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-pair-of-metal-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson pair of metal boots"
+ }
+}

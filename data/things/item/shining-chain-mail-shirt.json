@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short chain mail shirt laid flat, front view, plain background. Very fine small interlocking rings in pale silver-grey metal. Hip length, short sleeves, round neck, close fitting. Thin and light, plain hem, no plates or trim. Soft matte metal sheen.",
+   "category": "armour",
+   "colours": [
+    "pale silver-grey",
+    "soft grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The maker is not stated, so the culture is left common."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "small",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "mithril"
+     ],
+     "mend": "starting to look difficult to mend",
+     "protection": "excellent",
+     "weight_words": "four pounds"
+    },
+    "description": "It is exceptionally light, and can fit even under normal clothes. However, the mesh of the shirt does not seem as though it would break easily.",
+    "identify": "mithril chain mail armour",
+    "key": "shining chain mail shirt",
+    "keywords": [
+     "shirt",
+     "chain",
+     "shining"
+    ],
+    "names": [
+     "a shining chain mail shirt"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 173
+   },
+   "kit": "",
+   "look": "A short, close-fitting shirt of very fine interlocking rings, hip-length with short sleeves. It is thin enough to wear under clothes, with no plates, trim or fastenings. The mesh is pale silver and well kept, though seasoned with use.",
+   "material": [
+    "mithril"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa144fbbe2c0",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "can fit even under normal clothes",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.5,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text and the identify line make it a very light mithril mail shirt that fits under clothing. No kit covers a mail shirt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shining-chain-mail-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shining chain mail shirt"
+ }
+}

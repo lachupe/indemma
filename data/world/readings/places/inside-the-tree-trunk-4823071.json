@@ -1,0 +1,72 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-the-tree-trunk-4823071",
+ "space": "space:inside-the-tree-trunk",
+ "bundle_hash": "251474f39c91",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A huge tree in a woodland clearing hides, behind secret mossy doors on its east and west sides, a small circular chamber hollowed in its living trunk, domed above with heartwood. A hidden tangle in its floor leads down into a small earthen cavern among the roots, webbed and full of spiders.",
+ "kind": "hollow tree",
+ "rooms": [
+  {
+   "key": "mume:14026702",
+   "name": "Inside the Tree Trunk",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:6789829",
+   "name": "Below the Huge Tree",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this small cavern"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:6789829",
+   "exit": "up",
+   "to": "mume:14026702",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "Below the Huge Tree"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Below the Huge Tree",
+   "Thick brown roots poke through the walls",
+   "forming a domed roof of heartwood"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14026702",
+   "exit": "east",
+   "to": "At a Huge Tree",
+   "what": "a hidden mossy door in the trunk"
+  },
+  {
+   "room": "mume:14026702",
+   "exit": "west",
+   "to": "At the Edge of a Clearing",
+   "what": "a hidden mossy wall-door in the trunk"
+  }
+ ],
+ "doubts": [
+  "Inside the Tree Trunk is flagged SUNDEATH, but its text closes it with a domed roof of heartwood; it is written pit (a hollow open above) only to obey the flag, so check the flag in the game or draw it roofed by hand.",
+  "Whether the trunk chamber was hollowed by hands or grew so is not said ('leaves enough living wood'); it is written natural.",
+  "How deep the root cavern lies under the trunk floor is not given; it is written one storey.",
+  "Below the Huge Tree is an earthen cavern among the roots, written under_rock; the drawing should keep it directly under the tree, not on the cell south of it where MMapper draws it."
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "brigand",
+   "basis": "implied",
+   "brief": "A lean human highwayman standing in neutral A-pose, full body, plain background. Unshaven hard face, dark lank hair. Long ragged black wool cloak over a dark brown leather jerkin, grey wool breeches, scuffed knee boots, a belt with a pouch. A plain double-edged iron sword in a worn scabbard at the hip. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "double-edged sword"
+   ],
+   "clips": [
+    "attack_slash",
+    "work"
+   ],
+   "colours": [
+    "soot black",
+    "dark leather brown",
+    "dull iron",
+    "mud grey"
+   ],
+   "culture": "brigand",
+   "doubts": [
+    "The blackened cloak loads on his partner Thena, so his own cloak colour is a guess drawn from his name."
+   ],
+   "fit": "keep",
+   "height_m": 1.8,
+   "input": {
+    "key": "morthan blacksoul",
+    "names": [
+     "Morthan Blacksoul"
+    ],
+    "now": {
+     "archetype": "brigand",
+     "how": "notable morthan-blacksoul",
+     "model": "standout7/bandits/Poacher.fbx",
+     "notable": {
+      "accessories": [
+       {
+        "kind": "cloak",
+        "tint": "#161414"
+       }
+      ],
+      "archetype": "brigand",
+      "height": 1.8,
+      "models": [
+       "res://assets/creatures/standout7/bandits/Poacher.fbx"
+      ],
+      "role": "notable",
+      "title": "Morthan"
+     },
+     "smob": true
+    },
+    "race": "man",
+    "room": [],
+    "wiki": {
+     "loads": "Double edged eket on Morthan, ragged, blackened cloak on Thena, swords/ /shields/bows for at least 15 gold.",
+     "location": "Greenway (road to Tharbad).",
+     "strategy": "When you enter his room, he will close both obstructions (n and s), and will start to rob you for money. Don't try to open obstruction and flee - he closes it faster than you can open it. But if you attack him, he will not close it anymore! So: make alias “open obstruction”, and start nuke /open/flee. There is also a secret underbrush w from Morthan. Btw, do not start cast anything in Morthan's room before giving him money - he will instahit you. But if you really want to cast inside without getting hit (if chasing opposite side player) - first give him his money. Though you need to do it each time when you leave/reenter him (conclusion: bn who wants to nuke whities in Morthan must enter wit"
+    }
+   },
+   "look": "A lean, hard-faced highwayman of the Greenway, unshaven, with dark lank hair and watchful eyes. He wears a long black travel-stained cloak over a dull leather jerkin, wool breeches and worn boots. A double-edged blade rides at his hip. He stands square in the road like a man who owns it.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7950bd06da79",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Morthan Blacksoul",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hand-picked Poacher with a near-black cloak suits a robber on the road to Tharbad who blocks the way and demands coin; the wiki's blade and blackened cloak match it."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:morthan-blacksoul",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "morthan blacksoul"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small round-shouldered glass bottle with a short neck, filled with dark red liquid, a thin layer of fine sediment at the bottom, closed with a small plain wooden cap, simple thick glass with a slight grey tint, standing upright, side view, plain background",
+   "category": "other",
+   "colours": [
+    "dark red",
+    "clear greyish glass",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a small glass bottle, there is dark red liquid inside. The bottle is closed tightly with small wooden cap. Looking closely, there is a thin layer of insoluble particles on the bottom of the glass, but a quick shake of the bottle makes them disappear.",
+    "flags": [
+     "Strength"
+    ],
+    "identify": "potion",
+    "key": "small, maroon bottle",
+    "keywords": [
+     "bottle",
+     "potion",
+     "maroon"
+    ],
+    "names": [
+     "a small, maroon bottle"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small, round-shouldered glass bottle with a short neck, filled with dark red liquid. A small turned wooden cap is pushed tightly into the neck. A faint layer of fine sediment rests on the inside of the base.",
+   "material": [
+    "glass",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7e83cc719260",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0059",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "small glass bottle, there is dark red liquid inside",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text describes a small glass bottle of dark red liquid with a wooden cap, and no stock kit is close. It is a potion kept in the pack, so it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-maroon-bottle",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small, maroon bottle"
+ }
+}

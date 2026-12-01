@@ -1,0 +1,68 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Plank bridge. The common wooden bridge of the Westlands: beams or timbers laid across the water or a gully and planked over, often lashed with rope, with or without a rail; Men's, hobbits' and orcs' work alike, from Hobbiton's solid bridge to rotten ones on forgotten trails and the orcs' makeshift spans over Moria's chasms where the dwarven stone fell.",
+   "category": "prop",
+   "colours": [
+    "weathered brown timber",
+    "grey rope lashings"
+   ],
+   "condition": "sound",
+   "culture": "",
+   "doubts": [],
+   "fit": "keep",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "1764": "A Small Bridged Stream: \"A small wooden bridge spans a stream that runs between the two sections of the building.\"",
+     "184": "Old Sturdy Bridge: \"Although very old, you can feel the strength of this bridge as you walk upon it.\"",
+     "220": "A Wooden Bridge: \"This bridge was built with strong wooden planks.\"",
+     "2434": "Bridge over the Water: \"A bridge made of solid wood allows travellers to pass over the water without fear of getting wet.\"",
+     "2791": "A Bridge: \"This small wooden bridge crosses the small river known as the Water.\"",
+     "3080": "Bridge across Stockbrook: \"You are standing on a bridge across a stream called Stockbrook.\"",
+     "667": "On a Bridge: \"From your vantage point on top of the bridge, you can see in every direction.\"",
+     "875": "A Bridge over the Tributary: \"The bridge you are standing on looks strong enough that you can walk over it with no problems.\""
+    }
+   },
+   "kit": "bridge (FEAT.124 catalogue, data/props/bridges.json kind plank)",
+   "look": "The common wooden bridge of the Westlands: beams or timbers laid across the water or a gully and planked over, often lashed with rope, with or without a rail; Men's, hobbits' and orcs' work alike, from Hobbiton's solid bridge to rotten ones on forgotten trails and the orcs' makeshift spans over Moria's chasms where the dwarven stone fell.",
+   "material": [
+    "old planks",
+    "one board",
+    "pine boards",
+    "planks",
+    "redwood",
+    "timber"
+   ],
+   "provenance": {
+    "request": "FEAT.124",
+    "who": "the user, 2026-10-27: bridges should turn, be narrower, longer, arched, and get more models from their words",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "Although very old, you can feel the strength of this bridge as you walk upon it.",
+   "shown": "32 rooms: Old Sturdy Bridge 184, A Wooden Bridge 220, On a Bridge 667, A Bridge over the Tributary 875, A Small Bridged Stream 1764, Bridge over the Water 2434, A Bridge 2791, Bridge across Stockbrook 3080, Bridge over the River 7176, A Creaking Bridge 8537, A Small Bridge over the Nen Kalthar 11216, A Small Bridge 11526, Bridge across the Mitheithel 11924, On a Plank Bridge 12833, Wooden Bridge 13767, Platform in a Tree 17209, A Dilapidated Stream Crossing 20238, Bridge over a Stream 21517, Durin's Chimney 34314, Durin's Chimney 34315, Durin's Chimney 37520, Durin's Chimney 37521, A Slender Bridge 96263, Black Stream Crossing 102783, Decaying Bridge over a Gully 113413, Flimsy Bridge 116112, On a Bridge 116820, Wooden Bridge 116915, On a Creaking Bridge 116924, Small Bridge over a Dike 117068, Bridge over a Pool of Darkness 118677, Dark Tunnel 122083",
+   "size_m": [
+    16.0,
+    4.0,
+    1.2
+   ],
+   "v": "hand-1",
+   "why": "Today: bridge (default: planks on two beams, posts and a rail); build_ruined_planks() and build_pilings() (piers only today) (models: assets/nature/naturekit/bridge_wood.glb (in NatureKit's table, placed by no rule)). Covers the words: partly. A sound plank bridge is drawn well. Not drawn: rotten or makeshift decks (gaps, sunk boards: build_ruined_planks() is wired for piers only), decks without a rail (every plank deck gets one), decks on a high trestle of beams (102783) or on columns (96263), a single board (17209)."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bridge-plank",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

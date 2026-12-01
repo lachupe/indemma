@@ -1,0 +1,94 @@
+---
+id: "PERF.33"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.33 — ground cover as precomputed textures: a pack of variations instead of the live cover shaders
+Depends on: PERF.1 (the load test tour)
+## Goal and scope
+
+The ground cover and its clutter (cover_ground.gdshaderinc, cover_clutter.gd, place_cover.gd) are worked out live in shaders and code. Idea (the user, 2026-11-21): run the shaders offline to make variations (field, clover, a trail from south to west...), code the wanted combination as parameters, hash them to a stored texture, and only apply it in play. To weigh: how many combinations the map really uses (at most one per room, ~29k), the pack's size (a 256 px texture compressed is ~64 KB: 29k would be ~1.9 GB, so variations must be shared), the seams between rooms, and what the land bake (LandBake) already does at run time.
+
+## Acceptance
+
+- The replaced or new pieces in use; the looks at least as good (pictures, the user's eye).
+- Per tour view: build time per room, nodes, draw calls, triangles and GPU ms before and after.
+
+## Validation
+
+The load test tour (PERF.1) before and after, on the ThinkPad and on arch; quick gate.
+
+## Decisions and evidence
+
+A design call for a Fable adviser before any code: count the map's combinations first.
+
+## Discussion of 2026-11-21 (the user and Claude)
+
+Two ways, both with the trails and roads as a layer of their own on top (today's road shader limited to its strip, or
+road texture strips along the line), so a trail never needs a texture of its own:
+
+1. **Shared centre pieces, shipped, with a live seam shader.** One texture per cover combination, keyed by the
+   combination itself, never the room's id: the room's cover code without the trail (base kind, state, accent, edges,
+   whatever else the code holds; e.g. field + thicket + worn). Two rooms of the same key share it; where a key has a few
+   variants, a hash of the position picks one, and a turn or mirror hides repeats. The seams are blended live in a band
+   along each side only: own texture against the neighbour's along a noisy, wandering line (no grid lines), 2-4 reads
+   there and one in the middle, far cheaper than today's per-pixel work. Disk: the number of distinct keys x ~64 KB.
+2. **Per room, computed in play, memory only.** When a room is built, its finished cover with exact seams is computed
+   once into a texture (as LandBake does for the land) and kept while the room lives. Nothing on disk; ~256 KB a room
+   at 256 x 256 uncompressed, ~75 MB for ~300 built rooms; the cost paid once per room instead of every frame. Shipping
+   such textures for every room instead would be ~1.9 GB (29k x ~64 KB): not that.
+
+Today's shader: every pixel reads the room's code and looks up dozens of rows in the cover tables (cover_codecs.gd,
+the cover_tables texture since FIX.572): BASE 31 kinds, STATE (tint, desaturation, char, dry plants), ACCENT 25 kinds
+(layer, far tint, strength, mask scale, density), LAYER 28 picture layers, ROAD 15 surfaces x 4 conditions, FLOOR,
+PEOPLE (paving), ROCK, ROCK_TINT 8, WARP, PATCH, FADE, CROP_ROW, EDGE 4; then mixes picture layers with noise. That
+mixing per pixel is what both ways compute ahead.
+
+First step: count the distinct cover codes (without the trail) the map really uses; that decides how big way 1 is.
+Then the Fable call between the two (or both: way 2 near, way 1 far). The user: "a rather great almost last
+optimization".
+
+## The count (2026-11-21, data/world/cover.json of the current bake: 19,106 rooms with a cover record)
+
+Distinct keys (trail and road left out), and how many keys cover half, 80 % and 95 % of the rooms:
+
+| key | keys | 50 % | 80 % | 95 % |
+|---|---|---|---|---|
+| everything: all base kinds, accents, state, variant, desolation, patch | 5,650 | 139 | 1,829 | 4,695 |
+| without desolation | 4,128 | 112 | 923 | 3,173 |
+| without desolation and patch | 2,931 | 47 | 429 | 1,976 |
+| main base kind + accents + state | 1,467 | 12 | 83 | 573 |
+| main base kind + state | 138 | 6 | 21 | 48 |
+
+With base shares rounded to 0.1 it is 6,596; with the region mix 12,381 (that one splits nearly every room). The most
+used: grass growing 713 rooms, leaf litter 559, grass 410, gravel 333, tall grass growing 300, grass with bushes 263.
+Desolation has 1,751 distinct values on its own.
+
+Reading: a long tail. The ground underneath (main base + state) is a tiny set, 138 keys; accents, desolation and patches
+make the tail. So way 1 fits as layers: the ground from a small shipped set (~140-600 textures, ~10-40 MB at 64 KB),
+accents and desolation drawn over it as their own cheap layers (as the trail is), or the tail done by way 2 in play.
+
+## Paired with PERF.15
+
+The full Fable review of the floor's shader (PERF.15) decides this ticket's way with it: the review weighs the shader
+as it is against the ground worked out ahead. The user, 2026-11-21: "main plus state is actually real strong"; the
+fear is load times and GPU memory, not disk. With main ground + state: 138 textures, ~6 MB at 256 px (~100 MB at
+1024 px) as one texture array read at the start; a room carries one index (cover.bin already holds a code per room).
+Rooms without cover (10,885 of 29,991): indoors 2,823, tunnels 2,012, caverns 1,904, water 1,630, city 1,042,
+underwater/shallows/rapids 267 by design; ~1,200 outdoor ones (forest 352, field 346, road 256, ...) most likely in
+instances or local spaces, not checked. Later: cave floors in the same scheme with a cave kit and baked cave systems;
+city keeps its kits; indoors and water stay special (the user).
+
+## Handoff / resume
+
+Updated: 2026-11-21
+Commit: ticket only
+Implemented: nothing yet
+Validation: none
+Next action: refine, then measure with the tour
+Blockers / unverified: the tour (PERF.1)

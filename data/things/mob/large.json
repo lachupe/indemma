@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "large"
+ ],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "implied",
+   "brief": "A big broad-shouldered man in A-pose, full body, plain background. Weathered ruddy face, unkempt dark beard and hair, patched undyed wool tunic, brown leather jerkin, worn dark olive cloak, heavy boots, plain wooden staff. Low-poly, muted earthy colours.",
+   "build": "heavy",
+   "carries": [
+    "walking staff"
+   ],
+   "clips": [],
+   "colours": [
+    "undyed wool",
+    "weathered brown leather",
+    "dark olive",
+    "smoky grey"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key covers two different mobs, a man and 'a large, yellow crab'; the crab needs its own crab model.",
+    "Which zone each of the two is met in is not known."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "large",
+    "names": [
+     "A large"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "room": [
+     "A large, weather-beaten man is here.",
+     "A large, yellow crab is crawling around here."
+    ],
+    "zones": [
+     "the Ancient Broken Road",
+     "the Central Anduin Vale"
+    ]
+   },
+   "look": "A big broad-shouldered man with a sun- and wind-beaten face, an unkempt beard and rough dark hair. He wears a patched undyed wool tunic, a brown leather jerkin, a worn travelling cloak and heavy boots. He looks like a man of the wilds, used to hard weather.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ancient-broken-road.md",
+       "git_blob": "031517198ca7ab44909e008c70486573bcc348d7",
+       "sha": "f73514f9f6b5"
+      },
+      "painting": {
+       "file": "areas/ancient-broken-road.jpg",
+       "words_sha": "39cae58833ec"
+      },
+      "zone": "the Ancient Broken Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "69876958e52a",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0032",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large, weather-beaten man is here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The key merges two room lines, and the 'weather-beaten man' matches the Blacksmith body the client uses today. He needs travel-worn outdoor clothing instead of smithing gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a large, weather-beaten man is here"
+ }
+}

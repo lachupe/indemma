@@ -1,0 +1,48 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:overgrown-watchtower",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (downloaded it)",
+   "bytes": 76024652,
+   "file": "Meshy_AI_Overgrown_Watchtower_1009104024_texture.glb",
+   "job": "meshy-community (the user's download, 2026-10-10)",
+   "md5": "2faf252728b3022c273223ab06500779",
+   "verdict": "rejected",
+   "when": "2026-10-10",
+   "why": "A ruined tower's look (EntranceModels \"ruined_tower\"); the user, 2026-10-10: \"add more variations to instance places, which are towers or guardposts\". Replaced the same day by its Meshy remesh (the local decimation left loose patches)."
+  },
+  {
+   "by": "Meshy remesh (5 credits)",
+   "bytes": 1141224,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Overgrown_Watchtower.glb",
+    "pack": "meshy-community-imports-2026-10-10"
+   },
+   "job": "storage/meshy/remesh-overgrown-watchtower",
+   "md5": "27e56f9c3b4a46faf8ac135b1d600193",
+   "recoloured": {
+    "also": "assets/texture_variants/meshy/low/town/meshy-mannish/Overgrown_Watchtower.glb",
+    "by": "tools/meshy/recolour_glb_texture.py: base-colour texture only; stone, mesh and material untouched (the material already had no emission, metallic 0, roughness 0.8)",
+    "original": "keep/meshy-community/overgrown-watchtower/before-recolour/ (Overgrown_Watchtower.glb, Overgrown_Watchtower.low.glb)",
+    "when": "2026-10-25",
+    "why": "The user, 2026-10-25, with a screenshot near rooms 117818 and 117815 (Road to Fornost): \"This acid green on the tower has to go\". The moss and ivy baked a saturated neon yellow-green; pulled to a dull dark olive moss."
+   },
+   "verdict": "accepted",
+   "when": "2026-10-10",
+   "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

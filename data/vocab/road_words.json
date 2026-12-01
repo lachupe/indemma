@@ -1,0 +1,144 @@
+{
+	"about": "FEAT.248: the words that sort a way's free words into a road surface and condition (bake/cover_codecs.py ROAD_SURFACES, ROAD_CONDITIONS), for a road room whose land reading (lc-3 `road.surface`) names no surface. bake/road_surfaces.py reads it in the cover stage (bake/cover_stage.py) over the room's stored readings' `ground.path` rows (data/world/readings: the kind and its quote) and the lc-3 road quote; nothing reads it at run time. `ignore` is cut out of the words first (a path lined with stones is no stony road). Each list is tried in its order, the first surface (and the first condition) whose pattern matches wins; the patterns are Python regular expressions, matched case-blind. A way's words that match no surface are counted in cover.json's census (`road_words_unmapped`) with the most common of them, never guessed. Cut stone (`flagstones`, `setts`) is only what its words say (or its builders' great road): plain paving and cobbles are a country way's round fieldstones, the default (the user, 2026-11-18). `builders` (roads-4, FEAT.248): who made the way. The readings' `provenance.built_by` rows (a stated or implied builder, or a builder of a road, trail or path: {who, what}) of a country way name a people by the first pattern of `builders` that matches the builder's word; `builder_looks` then turns the stone kinds the words or the reading named (never a way whose words name earth, grass, mud or sand) into the people's: the Elves' white stone, the dwarves' tiles, the Dúnedain's flags, the orcs' and trolls' rough stones, the hobbits' fieldstones. One table, no room ids; a street's own culture floor (bake/road_surfaces.py STREET_SURFACES) is not touched. `builder_what` is the pattern a {who, what} row's `what` must match to count as a way's builder.",
+	"ignore": [
+		"(?:stones?|rocks?|boulders?|trees?|bushes|hedges?)[- ](?:bordered|lined|edged|marked|flanked)",
+		"stepping[- ]stones?",
+		"(?:between|among|through|past|round|around|over) (?:the |some |a few |large |great )?(?:rocks|stones|boulders)",
+		"stone (?:walls?|markers?|posts?|cairns?|bridge|steps?|stairs?)",
+		"(?:grass|weeds|bushes|trees|ferns|heather) (?:on|at|along|beside|by) (?:either|both|each) sides?",
+		"grassy (?:banks?|verges?|sides?|edges?)",
+		"\\bun(?:paved|surfaced)\\b",
+		"\\b(?:bordered|lined|edged|marked|flanked|strewn|scattered|dotted)\\b[^.,;]{0,30}?\\b(?:stones?|rocks?|boulders?|pebbles?|cobbles?)\\b",
+		"\\b(?:to|towards?|toward|past|from|near|by) (?:the |a |an )?(?:\\w+ )?ruins?\\b",
+		"\\bcobbles? raked aside"
+	],
+	"surface": [
+		[
+			"white_stone",
+			"\\bwhite (?:stones?|paving|pavement|flags?|flagstones?|slabs?|marble|road|path|way)|\\bmarble\\b|\\bpale (?:stones?|paving|slabs?)"
+		],
+		[
+			"broken",
+			"\\bbroken\\b|\\bcrack(?:ed|s)?\\b|crumbl|shatter|heav(?:ed|ing)|\\bmissing (?:stones|slabs|flags)|\\bgaps (?:between|in)\\b|\\bruined (?:road|street|way|paving|pavement)"
+		],
+		[
+			"setts",
+			"\\bsetts?\\b|\\bsquared? (?:stones|cobbles)|\\bdressed cobbles?"
+		],
+		[
+			"flagstones",
+			"\\bflag(?:s|stones?|ged)\\b|\\bslabs?\\b|\\bcut stones?|\\bdressed (?:stones?|blocks?)|\\bgreat (?:road|highway|way)|\\b(?:king'?s|royal|imperial)\\s+(?:road|highway|way)|\\b(?:dwar(?:f|v)\\w*|n[uú]men[oó]re\\w*|gondor\\w*|arnor\\w*|dúnedain|dunedain)\\s+(?:road|highway|way|paving|pavement|street|stones?|work)"
+		],
+		[
+			"cobbles",
+			"cobble"
+		],
+		[
+			"paved",
+			"\\bpav(?:ed|ing|ement)|\\bbricks?\\b|\\bstone (?:road|street|way|path|blocks?)|\\bblocks\\b|\\blaid (?:with )?stones?|\\bstreet\\b"
+		],
+		[
+			"gravel",
+			"gravel|pebbl|shingle|\\bcrushed (?:rock|stone)|\\bgrit"
+		],
+		[
+			"stony",
+			"\\bston(?:y|es)\\b|\\brock(?:y|s)?\\b|boulder|rubble|\\bscree\\b|\\bflint"
+		],
+		[
+			"rutted",
+			"\\bruts?\\b|rutted|\\bwagon|\\bcart\\b|\\bcarts\\b|\\bwheels?\\b|furrow|pothole"
+		],
+		[
+			"sand",
+			"\\bsand|\\bbeach\\b|\\bdunes?\\b"
+		],
+		[
+			"mud",
+			"\\bmud|\\bmire\\b|\\bboggy\\b|\\bbog\\b|\\bmarshy\\b|\\bsoggy\\b|\\bwet\\b|\\bpuddl"
+		],
+		[
+			"grassy",
+			"\\bgrass|\\bturf\\b|overgrown|\\bweed|\\bmoss|\\bgreen (?:way|road|lane|path|track)|grown over|\\bsward"
+		],
+		[
+			"dirt",
+			"\\bdirt\\b|\\bearth|\\bsoil\\b|\\bdust|\\bpacked\\b|\\bclay\\b|\\btrodden\\b|\\btrampled\\b|\\bbeaten\\b|\\bbare\\b|\\bhard[- ]packed"
+		]
+	],
+	"condition": [
+		[
+			"ruined",
+			"\\bruined (?:road|street|way|paving|pavement|path|trail)|\\bbroken\\b|crumbl|shatter|\\bdecay|\\bgaps (?:between|in)\\b|\\bmissing (?:stones|slabs|flags)|\\bheav(?:ed|ing)|pothole|\\bwashed out"
+		],
+		[
+			"overgrown",
+			"overgrown|\\bweed|grown over|\\bfaint|\\bfad(?:ed|ing)\\b|\\bbarely\\b|\\bseldom|\\bdisused|\\bneglect|\\bforgotten|\\blost\\b|\\bhidden\\b|\\bchoked"
+		],
+		[
+			"kept",
+			"\\bsmooth|well[- ]kept|\\bmaintained|\\bclean\\b|\\bneat|\\bswept|\\bfirm\\b|well[- ](?:made|tended|prepared|crafted|laid)|\\bexcellent|\\bkept\\b"
+		],
+		[
+			"worn",
+			"\\bworn\\b|well[- ](?:worn|used|trodden|travelled|traveled)|\\btrodden\\b|\\btrampled\\b|\\bbeaten\\b|\\brutted\\b|\\bdusty\\b|\\bused\\b"
+		]
+	],
+	"builder_what": "\\b(?:roads?|trails?|paths?|tracks?|ways?|footpaths?|causeways?|highways?|paving|paved|lanes?|bridleways?|stairs?)\\b|greenway",
+	"builders": [
+		[
+			"elven",
+			"^elv|^elf|^noldo|^sinda|^silvan"
+		],
+		[
+			"dwarven",
+			"^dwar|^durin|^khaz"
+		],
+		[
+			"orcish",
+			"^orc|^troll|^goblin|^uruk|^snaga"
+		],
+		[
+			"hobbit",
+			"^hobbit|^halfling|^shire"
+		],
+		[
+			"numenorean",
+			"^numenor|^dunedain|^dúnedain|^arnor|^gondor|^cardolan|^arthedain"
+		],
+		[
+			"mannish",
+			"^mann|^men$|^human|^bree|^rohir|^beorn|^woodm|^hillm|^dunlend"
+		]
+	],
+	"builder_looks": {
+		"elven": {
+			"paved": "white_stone",
+			"cobbles": "white_stone",
+			"flagstones": "white_stone",
+			"setts": "white_stone",
+			"broken": "white_stone"
+		},
+		"dwarven": {
+			"paved": "dwarven_tiles",
+			"cobbles": "dwarven_tiles",
+			"flagstones": "dwarven_tiles",
+			"setts": "dwarven_tiles"
+		},
+		"orcish": {
+			"paved": "stony",
+			"cobbles": "stony",
+			"flagstones": "stony",
+			"setts": "stony",
+			"white_stone": "stony"
+		},
+		"hobbit": {
+			"flagstones": "paved",
+			"setts": "cobbles"
+		},
+		"numenorean": {
+			"paved": "flagstones",
+			"cobbles": "flagstones"
+		}
+	}
+}

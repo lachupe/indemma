@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of separate long black cloth sleeves laid flat, plain background. Tubes of wool from shoulder to wrist with an oval padded patch stitched over each elbow. Faded black and charcoal cloth, flat seams, rubbed and slightly worn.",
+   "category": "clothing",
+   "colours": [
+    "faded black",
+    "charcoal grey"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dealer (?)",
+     "young ranger (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "worn",
+     "weight_words": "about one pound"
+    },
+    "description": "These long sleeves are designed to cover the arms from the shoulder to the wrist. The elbows have an extra pad sewn into them for added protection. The stitching is such that it will not encumber the wearer.",
+    "identify": "clothing",
+    "key": "black pair of sleeves",
+    "keywords": [
+     "sleeves",
+     "black",
+     "black-sleeves"
+    ],
+    "names": [
+     "a black pair of sleeves"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Clothing",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A pair of long black cloth sleeves running from shoulder to wrist, with an extra pad sewn over each elbow. The stitching is flat and supple. The cloth is worn, slightly faded and rubbed at the elbows.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cb355ac5d148",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The elbows have an extra pad sewn into them",
+   "shown": "worn",
+   "size_m": [
+    0.65,
+    0.15,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text gives long sleeves with padded elbows, and the game rates their condition as worn. Clothing has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:black-pair-of-sleeves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "black pair of sleeves"
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "Small old male halfling, very large round belly, short stout arms, short legs, jolly round freckled face dusted with flour, curly grey-brown hair. White shirt with red-and-cream checked sleeves, stained linen apron, grey trousers, checked leather belt, plain shoes. Wooden rolling pin. Full body, neutral A-pose, plain background, low-poly, muted colours.",
+   "build": "heavy",
+   "carries": [
+    "rolling pin"
+   ],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "flour white",
+    "grey wool",
+    "faded red check",
+    "smudged linen"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "Hobbits usually go barefoot, but his gear lists a pair of shoes."
+   ],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "hobbit baker",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "This is a jolly looking old hobbit. You catch a glimpse of a patch of freckles under his flour encaked face. He has\nshort, stout arms and it looks like his legs are about to give out from the weight of his gargantuan belly.",
+     "gear": [
+      "a white shirt (worn on body)",
+      "a dirty apron (worn about body)",
+      "a chequered pair of sleeves (worn on arms)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of shoes (worn on feet)",
+      "a ring (worn on finger)",
+      "a chequered leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit baker"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A jolly old hobbit baker with a gargantuan round belly, short stout arms and bowed legs. His freckled face is caked with flour. He wears a white shirt with chequered sleeves, a dirty apron, grey trousers held by a chequered leather belt, and plain shoes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d952f771f488",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0060",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "his legs are about to give out from the weight of his gargantuan belly",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text gives a fat, floury old hobbit, and the client has no hobbit body, only a man-sized Blacksmith."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-baker",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit baker"
+ }
+}

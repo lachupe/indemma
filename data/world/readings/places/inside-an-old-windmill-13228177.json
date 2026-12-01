@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-an-old-windmill-13228177",
+ "space": "space:inside-an-old-windmill",
+ "bundle_hash": "6a8ced44086d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An old round windmill standing in neglected fields: a door on its south wall opens from the Poorly-tended Fields into a light ground-floor room with a flour trough and some furniture. A narrow staircase climbs to the millstone floor, and from there a hidden plank hatch beside the thickest axle leads up to the small top floor, where a platform circles the mill's engine and a hole in the wall shows the wings.",
+ "kind": "windmill",
+ "rooms": [
+  {
+   "key": "mume:8934570",
+   "name": "Inside an Old Windmill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This round windmill has one light"
+  },
+  {
+   "key": "mume:14071736",
+   "name": "By the Millstones",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The upper floor of the windmill"
+  },
+  {
+   "key": "mume:2094758",
+   "name": "Top Floor of a Windmill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "the top floor of the mill"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8934570",
+   "exit": "up",
+   "to": "mume:14071736",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A narrow staircase leads to the upper floor"
+  },
+  {
+   "from": "mume:14071736",
+   "exit": "up",
+   "to": "mume:2094758",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "the thickest axle leads through the roof"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A narrow staircase leads to the upper floor",
+   "The upper floor of the windmill",
+   "the thickest axle leads through the roof",
+   "the top floor of the mill"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8934570",
+   "exit": "south",
+   "to": "Poorly-tended Fields",
+   "what": "the mill's outer door in its southern wall"
+  }
+ ],
+ "doubts": [
+  "MMapper's sheet draws the three floors one cell apart northward on level 0, but the text stacks them inside one round mill: the drawing should put them over one another, not step them north.",
+  "The mill's walls are not said to be stone or timber (only the trough, pipe and furniture are wooden): the material of the round tower is open and should be chosen for the drawing.",
+  "Only the top floor mentions the four wooden wings, seen through a small hole in the wall; their side of the mill is not given, so the facing of the sails is a free choice."
+ ]
+}

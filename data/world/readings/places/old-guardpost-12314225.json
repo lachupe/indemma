@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "old-guardpost-12314225",
+ "space": "space:old-guardpost",
+ "bundle_hash": "37d6c508783b",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small stone guard tower beside the outer castlegate of the old castle of Minhiriath. A walker steps in through a door from the gate road into a cramped guardroom with a stone table and windows on the gate, and climbs a small iron staircase through a hidden trapdoor-like door to the tower's top, a walled platform with turrets and a view of the castle and a valley path.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:16489158",
+   "name": "Old Guardpost",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "When you step in, you realise"
+  },
+  {
+   "key": "mume:3038659",
+   "name": "Atop the Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16489158",
+   "exit": "up",
+   "to": "mume:3038659",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "a small staircase made of iron"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a small staircase made of iron",
+   "The top of the tower",
+   "This tower once served as"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16489158",
+   "exit": "north",
+   "to": "At the Outer Castlegate",
+   "what": "a door at the foot of the tower onto the castlegate road"
+  }
+ ],
+ "doubts": [
+  "Atop the Tower says the top of the tower is not enclosed, with a turreted wall and a clear view, yet the map flags it NO_SUNDEATH, so it is written indoors by the flag; a second look should check in game whether the sun reaches the tower top, and the drawing may want an open, crenellated roof platform.",
+  "MMapper's sheet draws Atop the Tower one cell east of the Old Guardpost on the same level; the text makes it the top of the same tower, so it should be drawn directly over the guardroom.",
+  "The iron staircase stands on the southern wall of the guardroom, so the opening to the top may lie over the south side of the room; whether the tower top covers the whole guardroom is not said."
+ ]
+}

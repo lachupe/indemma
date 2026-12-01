@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small compact smoked salted animal haunch, rounded, dark brown dry crust, short pale bone end at one tip, faint salt dusting, no fur, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "amber brown",
+    "bone white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cut is not stated; a haunch is assumed for a small animal."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured marmot meat",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "marmot-meat"
+    ],
+    "names": [
+     "a piece of smoked, cured marmot meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A small smoked haunch of marmot, rounded and compact, with a short bone end. The surface is dark brown, dry and slightly greasy-matte from the animal's fat. It has no fur.",
+   "material": [
+    "meat",
+    "bone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8eb1c6fe8467",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark smoked, salted surface; a marmot is a small animal, so the piece is shown as a haunch. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-marmot-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured marmot meat"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A straight span of an ancient dwarven viaduct, one piece about 16 m long: a paved stone road about 8 m wide with a low square parapet each side, carried about 18 m (sixty feet) above a marsh on two pairs of massive square columns of dark grey-black marble at its ends, plain dwarven masonry with heavy capitals and no ornament but broad bands; worn and battered, chipped edges, some parapet stones missing, a thin blanket of moss low on the columns, mud at their feet. Muted dark greys and dull greens, Middle-earth, Second Age dwarven work about five thousand years old, still standing.",
+   "category": "prop",
+   "colours": [
+    "dark grey-black marble",
+    "weathered grey paving",
+    "dull green moss low on the columns",
+    "brown mud at the feet"
+   ],
+   "condition": "worn",
+   "culture": "dwarven",
+   "doubts": [
+    "The deck's height in the game is the bake's (heights serve play): sixty feet is the words', the drawn height may be lower so the camera keeps the road in view."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "rooms": {
+     "12132": "On the Great Causeway: \"The great elevated structure marches north and south, following the River Glanduin curve for curve\"",
+     "12133": "On the Great Causeway: \"a monumental structure of stone, a great causeway elevated upon columns of black marble ... Built by the dwarves five thousand years ago and more ... battered but strong ... The road curves from the west toward the south here\"",
+     "12139": "The Great Causeway: \"Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone ... On the north side of the causeway debris lies thick\"",
+     "95762": "Under the Causeway: \"Great stone columns rise around you, fifty feet or more in height\"",
+     "99350": "Under the Causeway: \"On the outside of the columns, nearest the light of the rising and setting sun, the stone is covered with a thin blanket of moss\""
+    }
+   },
+   "kit": "dwarven-causeway (straight)",
+   "look": "One piece of a three-piece kit (span, corner, ruined span) for the Road of the Smiths' Great Causeway in Eregion (12132, 12133, 12138, 12139), one piece per cell.",
+   "material": [
+    "marble",
+    "stone"
+   ],
+   "provenance": {
+    "request": "FEAT.120",
+    "who": "the user, 2026-10-27: \"Is causeway bridge actually made of stone? If we need more bridge models - add ticket for the meshy generation list\"",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-27"
+   },
+   "quote": "a great causeway elevated upon columns of black marble",
+   "shown": "The Great Causeway 12139 and On the Great Causeway 12132: one piece per cell along the road, columns at the piece's ends so pieces join; the rooms under it stand among the columns.",
+   "size_m": [
+    16.0,
+    8.0,
+    19.0
+   ],
+   "v": "hand-1",
+   "why": "Drawn now as the generic stone deck every stone bridge gets (ObjectBridges.build_stone_deck(): flagstones, a low parapet, stubby posts) at the land's height; the words want a viaduct high over the marsh on tall columns. A kit (Tripo preferred for a non-humanoid kit, else Meshy); the user's yes on list and price first."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dwarven-causeway-span",
+ "jobs": [
+  {
+   "at": "2026-11-12",
+   "credits": 15,
+   "job": "ks2-029-dwarven-causeway-span",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1cce9-f902-77e4-ace2-67f5d5ddeba2",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the batch-2 kit-models worker, off-screen Godot stills (storage-notes/kit-models-2026-11-12/batch2-sheet.png)",
+   "bytes": 2678220,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-ks2/Dwarven_Causeway_Span.glb",
+    "pack": "props"
+   },
+   "job": "ks2-029-dwarven-causeway-span",
+   "md5": "555f35a9102944a48938c33dd411894e",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "installed scaled uniformly so the long axis (X) is 16.0 m, then (the user, 2026-11-12: \"Can you just scale the linear parts a bit?\") its straight parts stretched with tools/blender/stretch_band.py, no cut or remesh: the column shafts 0.25-4.0 m stretched to 0.25-7.55 m and the width (Z) x1.448, so it meets the corner: deck 7.3 m wide, deck top 10.15 m, parapet top 10.72 m, columns about 9 m; origin at the centre of the footprint on the column bases; no rule uses it yet"
+  }
+ ],
+ "pictures": [],
+ "placeholder": "ObjectBridges \"viaduct\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

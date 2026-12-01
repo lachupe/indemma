@@ -1,0 +1,108 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "child",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A small boy with short brown hair and brown eyes. He wears a muted green wool shirt, brown trousers and heavy dark leather shoes, with dirt smudges on the clothes. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "run",
+    "play"
+   ],
+   "colours": [
+    "muted green",
+    "earth brown",
+    "dark leather",
+    "dust grey"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.2,
+   "input": {
+    "key": "little boy",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A short-haired young boy, with brown eyes. His clothing is dirty from play.",
+     "gear": [
+      "a green shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a pair of heavy shoes (worn on feet)"
+     ],
+     "kind": "humanoid",
+     "level": "2",
+     "sex": "male"
+    },
+    "names": [
+     "A little boy",
+     "a little boy"
+    ],
+    "now": {
+     "archetype": "child",
+     "how": "name",
+     "model": "standout7/villager/Child.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A little boy is here, running around."
+    ],
+    "zones": [
+     "Fornost",
+     "Tharbad",
+     "the Lhun Valley"
+    ]
+   },
+   "look": "The existing child model, as a short-haired boy with brown eyes. He wears a muted green shirt, brown trousers and heavy shoes, all smudged with dirt from play. He moves restlessly, running about.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "106d68f49955",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A short-haired young boy, with brown eyes. His clothing is dirty from play.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The child model already fits, so this is a variant that only changes colours. The game's text and gear give a green shirt, brown pants, heavy shoes and dirty clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:little-boy",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "little boy"
+ }
+}

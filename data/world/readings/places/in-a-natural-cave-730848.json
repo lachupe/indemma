@@ -1,0 +1,77 @@
+{
+ "prompt": "pr-1",
+ "place": "in-a-natural-cave-730848",
+ "space": "space:in-a-natural-cave",
+ "bundle_hash": "a926aa7cb5dd",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A troll lair in the hills: from a boulder field one walks west through a wide cave mouth, half blocked by shattered slabs, into a natural cave hung with small stalactites. A hidden stone door south leads to a rough-hewn chamber where the trolls sleep on rotting furs, with a hidden stone block south to their walled treasure cave and a hidden swivelling stone west to a large gloomy cavern whose floor slopes down eastward and whose other door goes up to a ridge above.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:12876225",
+   "name": "In a Natural Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this cave appears to be a natural one"
+  },
+  {
+   "key": "fp:a0262bd7a09e",
+   "name": "A Rough-hewn Chamber",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A Rough-hewn Chamber"
+  },
+  {
+   "key": "fp:90b478e28158",
+   "name": "The Treasure Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Cold stone walls close in around you"
+  },
+  {
+   "key": "fp:c0731b5a7c75",
+   "name": "A Large and Gloomy Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The floor of this rough cave slopes"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "slopes downward to the east, deeper into the cold",
+   "the southern wall bears what can only"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:12876225",
+   "exit": "east",
+   "to": "Among the Boulders",
+   "what": "a wide cave mouth in the cliff face, half blocked by shattered slabs"
+  },
+  {
+   "room": "fp:c0731b5a7c75",
+   "exit": "up",
+   "to": "Climbing along a Ridge",
+   "what": "a door up to the open ridge above the hills"
+  }
+ ],
+ "doubts": [
+  "The gloomy cavern's floor slopes down eastward deeper into the rock, so the rough-hewn chamber east of it should lie somewhat lower than its western end; the text gives no height, so I kept one level and wrote no way.",
+  "The gloomy cavern opens up to a ridge high above the plains while the natural cave opens at the foot of a cliff on the boulder field; the place may lie well below the ridge, and a second look should place the cavern's up-door under the ridge.",
+  "The Treasure Cave has no sun flag; its closed stone walls put it under rock. I wrote it hewn from the square opening in its northern wall, but its name says cave and it may be natural.",
+  "The Rough-hewn Chamber is hewn only by its name; its text speaks of nothing but furs and the smell, so the drawing could equally keep it a natural troll cave with hewn doorways."
+ ]
+}

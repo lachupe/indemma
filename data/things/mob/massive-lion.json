@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A massive male lion, side view, standing, tawny straw-coloured coat, thick dark brown mane, pale buff underbelly, heavy shoulders, head low with lips drawn back showing long fangs, long tail with dark tuft, plain background, low-poly",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "run",
+    "attack_claw",
+    "attack_bite",
+    "roar"
+   ],
+   "colours": [
+    "tawny straw",
+    "dark umber mane",
+    "pale buff underbelly"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Lions are not of Middle-earth; it is drawn as written, but its mane and colour are kept sober."
+   ],
+   "fit": "new",
+   "height_m": 1.2,
+   "input": {
+    "key": "massive lion",
+    "names": [
+     "A massive lion"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [
+     "A massive lion is here, baring its glistening fangs."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Ettenmoors"
+    ]
+   },
+   "look": "A very large maned lion, tawny-coated with a heavy dark brown mane. It stands with its head low and lips drawn back from long fangs. The tawny coat blends with Dunland's straw-coloured grass.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "3fc29c8daf78",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0005",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A massive lion is here, baring its glistening fangs.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Its name and room line say lion outright, so a lion is drawn. The pack Cat.fbx is a small cat and cannot show a beast this size."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:massive-lion",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "massive lion"
+ }
+}

@@ -1,0 +1,414 @@
+skill	class	kind	delayed	target_form	perspective	outcome	message_example	count	parsed_kind
+(wounds / effects)	-	framing	-	character/mob	user	effect	Your victim is shocked by your hit!	2094	-
+(wounds / effects)	-	framing	-	character/mob	user	effect	You receive your share of experience.	1208	-
+(wounds / effects)	-	framing	-	character/mob	user	effect	You strike for a weakness in *an Orc*'s armour!	139	-
+(wounds / effects)	-	framing	-	character/mob	target	effect	*an Orc* strikes for a weakness in your armour!	176	-
+(wounds / effects)	-	framing	-	character/mob	room	effect	You hear a pack horse's death cry as he collapses.	3900	- 99%
+(wounds / effects)	-	framing	-	self	target	effect	You are wracked with overwhelming PAIN!	2273	-
+(wounds / effects)	-	framing	-	self	target	effect	You feel a sharp pain there!	1366	-
+(wounds / effects)	-	framing	-	self	target	effect	You wish that your wounds would stop BLEEDING so much!	35	-
+assist	-	command	Instant	character	user	refused	Who do you want to assist?	467	-
+assist	-	command	Instant	character	user	success	You assist Ugúlukk (lead).	386	-
+assist	-	command	Instant	character	room	success	Tâcö joins Ugúlukk (lead)'s fight.	3336	-
+assist	-	command	Instant	character	room	success	A mother eagle (AA) joins your fight.	1805	-
+assist	-	command	Instant	character	room	success (client-made wording)	A mother eagle (y) [JOINS] your fight.	44	-
+cast (framing)	-	framing	-	character/mob	user	refused	Your victim has disappeared!	5098	-
+cast (framing)	-	framing	-	none	user	start	You start to concentrate...	10258	cast|hit 96% / - 3%
+cast (framing)	-	framing	-	none	user	start (client-made wording)	Cast Quick 'Lightning Bolt' *man*	8771	- 99%
+cast (framing)	-	framing	-	none	user	failure	Argh! You cannot concentrate any more...	1147	-
+cast (framing)	-	framing	-	none	user	refused	Alas, not enough mana flows through you...	732	-
+cast (framing)	-	framing	-	none	user	failure	Impossible! You can't concentrate enough.	216	cast|hit 89% / - 10%
+cast (framing)	-	framing	-	none	user	refused	What should the spell be cast upon?	69	-
+cast (framing)	-	framing	-	none	user	failure	You were not able to keep your concentration while moving.	67	cast|hit
+cast (framing)	-	framing	-	none	user	refused	Try learning some spells first!	40	-
+cast (framing)	-	framing	-	none	user	failure	Your spell backfired! You feel drained.	31	-
+cast (framing)	-	framing	-	none	user	failure	You mispronounced the magical words... Your spell backfired! You feel exhausted.	10	-
+cast (framing)	-	framing	-	none	user	failure	You feel very confused and can't concentrate any more.	5	-
+cast (framing)	-	framing	-	none	room	start	*an Elf* begins some strange incantations...	10496	cast|hit 97% / - 2%
+cast (framing)	-	framing	-	none	room	done	*an Elf* utters the words 'lightning bolt'	3556	cast|hit 98% / - 1%
+cast (framing)	-	framing	-	none	room	done	*Farrah the Black Númenórean* utters the word 'gwahpzf'	1880	- 99%
+cast (framing)	-	framing	-	none	room	start (client-made wording)	You start casting 'cure crit'...	854	-
+cast (framing)	-	framing	-	none	room	start (client-made wording)	Sumba (L) begins (((C-A-S-T-I-N-G))) a spell!	196	-
+cast (framing)	-	framing	-	none	room	failure	Barclay (BB)'s spell backfires, and he squeals in surprise!	71	-
+cast (framing)	-	framing	-	none	room	done (client-made wording)	Kakadu utters the words --- DISPEL EVIL ---	37	-
+disengage	-	command	Delayed	none	user	refused	Nobody was fighting you.	45	-
+disengage	-	command	Delayed	none	user	refused	You are not fighting.	24	-
+disengage	-	command	Delayed	none	room	success	*an Orc* seems to avoid the fight.	377	-
+door commands	-	command	Instant	door	user	refused	It's already closed!	13402	-
+flee	-	command	Instant	none	user	success	You flee head over heels.	21682	flee|hit 92% / - 7%
+flee	-	command	Instant	none	user	success	You flee east.	14494	flee|hit 93% / - 6%
+flee	-	command	Instant	none	user	failure	PANIC! You couldn't escape!	5504	flee|hit 99%
+flee	-	command	Instant	none	user	failure	PANIC! You can't quit the fight!	2126	flee|hit 91% / - 8%
+flee	-	command	Instant	none	user	failure	You try to flee, but cannot!	835	-
+flee	-	command	Instant	none	user	success (client-made wording)	You flee vv SOUTH vv.	816	-
+flee	-	command	Instant	none	user	attempt	You will attempt to flee!	813	-
+flee	-	command	Instant	none	user	attempt	You are already attempting to flee!	587	-
+flee	-	command	Instant	none	user	failure	You are too exhausted.	501	refused|hit 98% / - 1%
+flee	-	command	Instant	none	user	success (client-made wording)	You flee  over heels.	333	-
+flee	-	command	Instant	none	user	failure	You can't seem to escape the roots!	140	-
+flee	-	command	Instant	none	user	failure (client-made wording)	*P*A*N*I*C* YOU CANT FLEE! *P*A*N*I*C*	52	-
+flee	-	command	Instant	none	user	end	You stop your fleeing attempts.	49	-
+flee	-	command	Instant	none	user	failure	You fight the web to get free, but just become more entangled.	39	-
+flee	-	command	Instant	none	room	attempt	*an Orc* panics, and attempts to flee.	26061	flee|hit 99%
+flee	-	command	Instant	none	room	failure	*an Orc* panics, but can't stop fighting to flee.	2838	-
+flee	-	command	Instant	none	room	attempt (client-made wording)	*a Man* attempts to -FLEE-	1554	-
+flee	-	command	Instant	none	room	success	*a noble Elf* (dead) escaped the fight.	230	flee|hit 86% / - 13%
+kill/hit	-	command	Instant	character/mob	user	refused	They aren't here.	18679	-
+kill/hit	-	command	Instant	character/mob	user	refused	No way! You are fighting for your life!	11484	refused|hit 87% / - 12%
+kill/hit	-	command	Instant	character/mob	user	refused	You're already fighting!	6623	-
+kill/hit	-	command	Instant	character/mob	user	attempt	You approach *an Orc*, trying to slash him.	4263	blow|hit 96% / - 3%
+kill/hit	-	command	Instant	character/mob	user	refused	Nobody here by that name.	3560	-
+kill/hit	-	command	Instant	character/mob	user	refused	You don't see any *orc* here.	2208	-
+kill/hit	-	command	Instant	character/mob	user	refused	Alas! You failed to reach him through the melee.	971	-
+kill/hit	-	command	Instant	character/mob	user	refused	Alas! There was no clear line of sight to him!	371	-
+kill/hit	-	command	Instant	character/mob	user	refused	You can't do that while fighting.	226	-
+kill/hit	-	command	Instant	character/mob	user	refused	You're already fighting him!	223	-
+kill/hit	-	command	Instant	character/mob	user	refused	Do you not consider fighting as standing?	139	-
+kill/hit	-	command	Instant	character/mob	user	refused	Alas! There is no fighting space left to reach him!	132	-
+kill/hit	-	command	Instant	character/mob	target	attempt	A mother eagle quickly approaches, trying to hit you.	4584	-
+mood	-	command	Instant	none	user	success	Your mood is aggressive. You will fight to the death.	257	-
+order	-	command	Instant	group	user	success	You demand that everyone obeys your orders.	2	-
+order	-	command	Instant	group	room	attempt	*a Man* issues the order 'assist'.	5528	-
+order	-	command	Instant	group	room	success	*a noble Elf* demands that everyone obeys his orders.	2	-
+protect	-	command	Instant	character	user	intercept	A lithe orc intercepts your blow.	250	blow|parry 99%
+protect	-	command	Instant	character	room	intercept	Glorizmaeg (g) intercepts *Troth the Cave Troll*'s blow.	945	blow|parry 97% / - 2%
+shoot	-	command	Delayed	character/mob	user	success	You strongly shoot the sage (k)'s body and tickle it.	703	blow|hit 94% / - 5%
+shoot	-	command	Delayed	character/mob	target	attempt	A dark orkish archer is aiming a vicious bow at you.	29	-
+shoot	-	command	Delayed	character/mob	room	attempt	A dark orkish archer nocks a missile in an orkish shortbow.	1341	-
+shoot	-	command	Delayed	none	user	ready	You load a metal-cased bolt into your crossbow.	129	-
+shoot	-	command	Delayed	none	user	refused	But your crossbow is already loaded!	19	-
+stand/rest/wake	-	command	Instant	none	user	refused	You are already standing.	394	-
+stand/rest/wake	-	command	Instant	none	user	success	You stand up.	265	self|hit 88% / - 11%
+stand/rest/wake	-	command	Instant	none	user	refused	You are already resting.	187	-
+stand/rest/wake	-	command	Instant	none	user	refused	You are already awake...	75	-
+use powder (item)	-	item	Instant	none	user	success	You throw a small pouch to the ground.	62	-
+use powder (item)	-	item	Instant	none	target	success	An extremely bright flash of light stuns you!	133	-
+use powder (item)	-	item	Instant	none	room	success	*Telperién the Black Númenórean* throws a small pouch to the ground.	62	-
+bless	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Vehement (veh) utters the word 'bless'	10	-
+bless	Cleric	spell	yes (casting time: Long)	self	user	effect-ends	The light of Aman fades away from you.	137	-
+bless	Cleric	spell	yes (casting time: Long)	self	user	success	You begin to feel the light of Aman shine upon you.	75	-
+bless	Cleric	spell	yes (casting time: Long)	self	user	refreshed	You feel a renewed light shine upon you.	21	-
+blindness	Cleric	spell	yes (casting time: Long)	character/mob	user	failure	Nothing seems to happen.	320	-
+blindness	Cleric	spell	yes (casting time: Long)	character/mob	user	refused	Your victim is already blind.	6	-
+blindness	Cleric	spell	yes (casting time: Long)	character/mob	target	success	You have been blinded!	12	-
+blindness	Cleric	spell	yes (casting time: Long)	character/mob	target	effect-ends	You feel a cloak of blindness dissolve.	8	-
+blindness	Cleric	spell	yes (casting time: Long)	character/mob	room	success	Bert the stone-troll seems to be blinded!	167	-
+blindness	Cleric	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'noselacri' (inferred from the effect that follows: 74/91)	*a Half-Elf* utters the word 'noselacri'	214	- 99%
+blindness	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Eriond utters the word 'blindness'	45	-
+break door	Cleric	spell	yes (casting time: Long)	door	user	resisted	The will blocking the door resisted your spell.	16	-
+break door	Cleric	spell	yes (casting time: Long)	door	room	success	The sturdydoor to the north suddenly shatters.	16	-
+break door	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	The sage utters the words 'break door'	4	cast|hit|done
+breath of briskness	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: incantation heard as gibberish 'bfzahp ay bfugtizgg' (inferred from the effect that follows: 45/46)	Malantur (mal) utters the words 'bfzahp ay bfugtizgg'	55	cast|hit|done
+breath of briskness	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Enzetee (enz) utters the words 'breath of briskness'	34	cast|hit|done
+breath of briskness	Cleric	spell	yes (casting time: Extremely long)	self	user	success	An energy begins to flow within your legs as your body becomes lighter.	203	-
+breath of briskness	Cleric	spell	yes (casting time: Extremely long)	self	user	refreshed	The energy in your legs is refreshed.	135	-
+create food	Cleric	spell	yes (casting time: Long)	none	user	success	A magic mushroom suddenly appears.	79	-
+create food	Cleric	spell	yes (casting time: Long)	none	room	success	Malantur (mal) magically creates a mushroom.	26	-
+create food	Cleric	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'qfzahz yaae' (inferred from the effect that follows: 28/28)	Malantur (mal) utters the words 'qfzahz yaae'	14	cast|hit|done
+create food	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Lixz utters the words 'create food'	11	cast|hit|done
+create water	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Noracatho utters the words 'create water'	3	cast|hit|done
+create water	Cleric	spell	yes (casting time: Long)	object	user	success	You feel less thirsty.	14	-
+cure blindness	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*Khamr the Noldorin Elf* utters the words 'cure blindness'	3	cast|hit|done
+cure critic	Cleric	spell	yes (casting time: Very long)	self	user	success	You can feel the broken bones within you heal and reshape themselves.	33	-
+cure light	Cleric	spell	yes (casting time: Normal)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Rektus utters the words 'cure light'	367	cast|hit|done 99%
+cure light	Cleric	spell	yes (casting time: Normal)	none	room	cast done: incantation heard as gibberish 'judicandus dies' (inferred from the effect that follows: 8/13)	Sno utters the words 'judicandus dies'	173	cast|hit|done
+cure light	Cleric	spell	yes (casting time: Normal)	self	user	success	Your scratches and bruises disappear.	860	-
+cure serious	Cleric	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'judicandus gzfuajg' (inferred from the effect that follows: 43/53)	Ramangth (ra) utters the words 'judicandus gzfuajg'	147	cast|hit|done
+cure serious	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Mahduk utters the words 'cure serious'	61	cast|hit|done 98% / - 1%
+cure serious	Cleric	spell	yes (casting time: Long)	self	user	success	You begin to see scars fade away and a feeling of health comes over you.	308	-
+darkness	Cleric	spell	yes (casting time: Short)	none	user	success	The light decreases.	23	-
+darkness	Cleric	spell	yes (casting time: Short)	none	room	cast done: incantation heard as gibberish 'eabratizgg' (inferred from the effect that follows: 12/12)	Malantur (mal) utters the word 'eabratizgg'	13	-
+dispel evil	Cleric	spell	yes (casting time: Long)	character/mob	user	success	As you call upon Elbereth, *an Orc* shivers in pain.	169	-
+dispel evil	Cleric	spell	yes (casting time: Long)	character/mob	target	success	*a Half-Elf* makes your evil soul suffer with his goodness.	132	-
+dispel evil	Cleric	spell	yes (casting time: Long)	character/mob	room	success	Minde cries 'Elbereth Gilthoniel' and makes the scaly beast shiver in pain.	116	-
+dispel evil	Cleric	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'eugszr zzur' (inferred from the effect that follows: 196/199)	*a Half-Elf* utters the words 'eugszr zzur'	234	cast|hit|done 99%
+dispel evil	Cleric	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Olwyn (x) utters the words 'dispel evil'	49	cast|hit|done 81% / - 18%
+harm	Cleric	spell	yes (casting time: Very long)	character/mob	user	success	As you call on ancient powers, the scaly beast (k) twists in great pain.	60	-
+harm	Cleric	spell	yes (casting time: Very long)	character/mob	target	success	*an Orc* raises his voice and calls great pain upon you.	69	- 98% / ### What have I done.......... 1%
+harm	Cleric	spell	yes (casting time: Very long)	character/mob	room	success	Warathrum (WA) raises his voice and ancient powers make *an Orc* twist in pain.	42	-
+harm	Cleric	spell	yes (casting time: Very long)	none	room	cast done: incantation heard as gibberish 'pabraw' (inferred from the effect that follows: 98/99)	*an Orc* utters the word 'pabraw'	112	-
+harm	Cleric	spell	yes (casting time: Very long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Vráduga utters the word 'harm'	18	-
+harm	Cleric	spell	yes (casting time: Very long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	> *Lir the Black Numenorean*  << utters the words 'HARM'	1	cast|hit|done
+heal	Cleric	spell	yes (casting time: Extremely long)	character	user	success	You heal Torkild (T).	50	-
+heal	Cleric	spell	yes (casting time: Extremely long)	character	room	success	*a Half-Elf* heals *Kuntet the Dwarf*.	106	-
+heal	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: incantation heard as gibberish 'pzar' (inferred from the effect that follows: 22/24)	Mieldor utters the word 'pzar'	22	-
+heal	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Ibuki utters the word 'heal'	2	-
+heal	Cleric	spell	yes (casting time: Extremely long)	self	user	success	A warm feeling fills your body.	203	-
+heal	Cleric	spell	yes (casting time: Extremely long)	self	user	success	You heal yourself.	178	-
+protection from evil	Cleric	spell	yes (casting time: Normal)	self	user	success	You have a righteous feeling!	13	-
+remove poison	Cleric	spell	yes (casting time: Very long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Tórwë utters the words 'remove poison'	3	- 66% / cast|hit|done 33%
+remove poison	Cleric	spell	yes (casting time: Very long)	self	user	success	A warm feeling runs through your body, you feel better.	22	-
+remove poison	Cleric	spell	yes (casting time: Very long)	self	user	success	A strange feeling runs through your body.	3	-
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	character	room	success	Ugúlukk (ug) is surrounded by a white aura.	125	- 99%
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: incantation heard as gibberish 'gaiqhjabral' (inferred from the effect that follows: 22/22)	Malantur (mal) utters the word 'gaiqhjabral'	25	-
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Kakaroto utters the word 'sanctuary'	8	-
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	self	user	success	You start glowing.	146	-
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	self	user	effect-ends	The white aura around your body fades.	89	-
+sanctuary	Cleric	spell	yes (casting time: Extremely long)	self	user	refreshed	Your aura glows more intensely.	8	-
+smother	Cleric	spell	yes (casting time: Short)	character/mob	target	success	Your lungs seem to burst as *Farrah the Black Númenórean* squeezes the air out of them.	41	-
+smother	Cleric	spell	yes (casting time: Short)	none	room	cast done: incantation heard as gibberish 'gwahpzf' (inferred from the effect that follows: 39/40)	*Farrah the Black Númenórean* utters the word 'gwahpzf'	49	-
+strength	Cleric	spell	yes (casting time: Very long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Aleallyra (al) utters the word 'strength'	1	-
+strength	Cleric	spell	yes (casting time: Very long)	self	user	success	You feel stronger.	41	-
+strength	Cleric	spell	yes (casting time: Very long)	self	user	refreshed	The duration of the strength spell has been improved.	28	-
+word of recall	Cleric	spell	yes (casting time: Extremely long)	none	user	refused	You are unable to leave this place.	4	-
+word of recall	Cleric	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*Azule the Orc* utters the words 'word of recall'	1	-
+armour	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Kinghal (KI) utters the word 'armour'	124	-
+armour	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	> *Akra the Black Numenorean*  << utters the words 'ARMOUR'	1	cast|hit|done
+armour	Mage	spell	yes (casting time: Long)	self	user	effect-ends	You feel less protected.	476	-
+armour	Mage	spell	yes (casting time: Long)	self	user	success	A blue transparent wall slowly appears around you.	342	-
+armour	Mage	spell	yes (casting time: Long)	self	user	refreshed	Your magic armour is revitalised.	138	-
+block door	Mage	spell	yes (casting time: Long)	direction	user	success	The exit south seems to blur for a while.	541	- 99%
+block door	Mage	spell	yes (casting time: Long)	door	user	resisted	Your power blocking the door resisted a breaking attempt!	78	-
+block door	Mage	spell	yes (casting time: Long)	door	user	refused	You can't proceed while the door is in motion.	29	-
+block door	Mage	spell	yes (casting time: Long)	door	user	success	The woodendoor seems to blur for a while.	27	-
+block door	Mage	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'braqt eaaf' (inferred from the effect that follows: 99/99)	Zongan (marc) utters the words 'braqt eaaf'	119	cast|hit|done 95% / - 4%
+block door	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*a Man* utters the words 'block door'	86	cast|hit|done 96% / - 3%
+burning hands	Mage	spell	yes (casting time: Short)	character/mob	user	success	You burn *Ripple the Black Númenórean*.	290	blow|hit
+burning hands	Mage	spell	yes (casting time: Short)	character/mob	target	success	*an Elf* burns you.	217	blow|hit
+burning hands	Mage	spell	yes (casting time: Short)	character/mob	room	success	Auluua (Au) burns *Thralk the Orc*.	67	-
+burning hands	Mage	spell	yes (casting time: Short)	none	room	cast done: incantation heard as gibberish 'mosailla paieg' (inferred from the effect that follows: 137/138)	*Knoty the Black Númenórean* utters the words 'mosailla paieg'	195	cast|hit|done
+burning hands	Mage	spell	yes (casting time: Short)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*an Elf* utters the words 'burning hands'	157	cast|hit|done
+call lightning	Mage	spell	yes (casting time: Very long)	character/mob	user	success	With a crack of thunder, you call down lightning on Old-Man Willow (k).	24	-
+call lightning	Mage	spell	yes (casting time: Very long)	character/mob	user	success	As you call down lightning, Old-Man Willow (k) is scorched to death.	5	-
+call lightning	Mage	spell	yes (casting time: Very long)	character/mob	target	success	A loud crack of thunder can be heard as *an Elf* calls down lightning on you.	1	-
+charm	Mage	spell	yes (casting time: Extremely long)	character/mob	target	success	You shudder while *Mumma the Silvan Elf* attempts to force his will upon you.	47	-
+charm	Mage	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	*an Elf* utters the word 'charm'	3	-
+chill touch	Mage	spell	yes (casting time: Short)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Thelo (aa) utters the words 'chill touch'	3	cast|hit|done
+colour spray	Mage	spell	yes (casting time: Long)	character/mob	user	success	You spray *an Orc* with many-coloured rays of bright light.	254	-
+colour spray	Mage	spell	yes (casting time: Long)	character/mob	target	success	*an Elf* sprays you with piercing rays of many-coloured light.	160	-
+colour spray	Mage	spell	yes (casting time: Long)	character/mob	room	success	Boltok sprays the Balrog with painfully bright, concentrated rays of light.	138	-
+colour spray	Mage	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'qahijf gsfal' (inferred from the effect that follows: 242/244)	*an Elf* utters the words 'qahijf gsfal'	317	cast|hit|done
+colour spray	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*an Elf* utters the words 'COLOUR SPRAY'	68	cast|hit|done 98% / - 1%
+detect magic	Mage	spell	yes (casting time: Normal)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Malantur (mal) utters the words 'detect magic'	12	cast|hit|done
+earthquake	Mage	spell	yes (casting time: Long)	none	user	success	The earth trembles beneath your feet!	1092	-
+earthquake	Mage	spell	yes (casting time: Long)	none	target	success	Some debris falls on you from above.	742	-
+earthquake	Mage	spell	yes (casting time: Long)	none	target	failure	You fall, and hit yourself!	704	-
+earthquake	Mage	spell	yes (casting time: Long)	none	room	success	The earth trembles and shivers.	720	-
+earthquake	Mage	spell	yes (casting time: Long)	none	room	success	*an Elf* makes the earth tremble and shiver.	676	-
+earthquake	Mage	spell	yes (casting time: Long)	none	room	cast done: incantation heard as gibberish 'zabrahpdjatz' (inferred from the effect that follows: 405/405)	*a Man* utters the word 'zabrahpdjatz'	339	-
+earthquake	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	*an Elf* utters the word 'earthquake'	312	-
+fireball	Mage	spell	yes (casting time: Very long)	character/mob	user	success	Your fireball completely envelops *an Elf* in flames.	197	blow|hit 98% / - 1%
+fireball	Mage	spell	yes (casting time: Very long)	character/mob	target	success	*a grim Man*'s fireball completely envelops you, causing infernal pain.	155	blow|hit 85% / - 14%
+fireball	Mage	spell	yes (casting time: Very long)	character/mob	room	success	Sumba (L) throws a fireball at a shadow, completely enveloping it in flames.	140	-
+fireball	Mage	spell	yes (casting time: Very long)	none	room	cast done: incantation heard as gibberish 'yufzbarr' (inferred from the effect that follows: 183/183)	Zongan (marc) utters the word 'yufzbarr'	222	-
+fireball	Mage	spell	yes (casting time: Very long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Ethar utters the word 'fireball'	89	-
+fireball	Mage	spell	yes (casting time: Very long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	> *Bray the Black Numenorean*  << utters the words 'FIREBALL'	4	cast|hit|done
+lightning bolt	Mage	spell	yes (casting time: Normal)	character/mob	user	success	The lightning bolt hits *an Elf* with full impact.	827	-
+lightning bolt	Mage	spell	yes (casting time: Normal)	character/mob	target	success	*an Elf* sends a powerful lightning bolt at you, you stagger from the impact.	632	-
+lightning bolt	Mage	spell	yes (casting time: Normal)	character/mob	room	success	Glorizmaeg (g) staggers back as the lightning bolt sent by *Ripple the Black Númenórean* hits him.	263	-
+lightning bolt	Mage	spell	yes (casting time: Normal)	none	room	cast done: incantation heard as gibberish 'diesilla barh' (inferred from the effect that follows: 422/426)	*a Man* utters the words 'diesilla barh'	585	cast|hit|done
+lightning bolt	Mage	spell	yes (casting time: Normal)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*an Elf* utters the words 'lightning bolt'	526	cast|hit|done 99%
+lightning bolt	Mage	spell	yes (casting time: Normal)	none	room	cast done (client-made wording): decorated incantation '<-~~~~ bolt ~~~~->'	Gritty (MAT) utters the words '<-~~~~ BOLT ~~~~->'	19	cast|hit|done
+locate life	Mage	spell	yes (casting time: Very long)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	Michio utters the words 'locate life'	4	cast|hit|done
+magic missile	Mage	spell	yes (casting time: Very short)	character/mob	user	success	Your magic missile hits Holey (c).	124	blow|hit 99%
+magic missile	Mage	spell	yes (casting time: Very short)	character/mob	target	success	A magic missile sent by *Imlach the Half-Elf* hits you, causing some pain.	70	-
+magic missile	Mage	spell	yes (casting time: Very short)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*Imlach the Half-Elf* utters the words 'magic missile'	65	cast|hit|done
+magic missile	Mage	spell	yes (casting time: Very short)	none	room	cast done: incantation heard as gibberish 'waouq wuggurz' (inferred from the effect that follows: 12/12)	Zongan (marc) utters the words 'waouq wuggurz'	32	cast|hit|done
+portal	Mage	spell	yes (casting time: Extremely long)	none	room	cast done: incantation heard as gibberish 'safhar' (inferred from the effect that follows: 3/5)	Sazukeka utters the word 'safhar'	3	-
+portal	Mage	spell	yes (casting time: Extremely long)	room key	user	success	A shimmering wall of colours has appeared floating above the ground, giving only hints to the other side of it.	14	-
+scry	Mage	spell	yes (casting time: Very long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Mildred utters the word 'scry'	1	-
+scry	Mage	spell	yes (casting time: Very long)	room key	user	success	You let your inner eye find the area... and you see:	7	-
+shield	Mage	spell	yes (casting time: Long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Mughôrnargh utters the word 'shield'	4	-
+shield	Mage	spell	yes (casting time: Long)	self	user	effect-ends	Your magical shield wears off.	53	-
+shield	Mage	spell	yes (casting time: Long)	self	user	success	You feel protected.	26	-
+shield	Mage	spell	yes (casting time: Long)	self	user	refreshed	Your protection is revitalised.	8	-
+shocking grasp	Mage	spell	yes (casting time: Normal)	character/mob	user	success	You grasp at *Thralk the Orc*, shocking him.	34	-
+shocking grasp	Mage	spell	yes (casting time: Normal)	character/mob	target	success	You get a shock as *an Orc* grasps at you.	70	-
+shocking grasp	Mage	spell	yes (casting time: Normal)	character/mob	room	success	A shadow looks shocked as Cârzah grasps at it.	21	-
+shocking grasp	Mage	spell	yes (casting time: Normal)	none	room	cast done: incantation heard as gibberish 'gpaqtuio ofags' (inferred from the effect that follows: 77/77)	Whinge utters the words 'gpaqtuio ofags'	91	cast|hit|done
+shocking grasp	Mage	spell	yes (casting time: Normal)	none	room	cast done: caster utters the multi-word spell name (observer understands the language)	*a Half-Elf* utters the words 'SHOCKING GRASP'	9	cast|hit|done
+shocking grasp	Mage	spell	yes (casting time: Normal)	none	room	cast done (client-made wording): decorated incantation '~~~~ shock ~~~~'	*Sumba the Black Númenórean* utters the words '~~~~ SHOCK ~~~~'	5	cast|hit|done
+shroud	Mage	spell	yes (casting time: Very long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Bray utters the word 'shroud'	1	-
+shroud	Mage	spell	yes (casting time: Very long)	self	user	success	You are surrounded by a misty shroud.	37	-
+sleep	Mage	spell	yes (casting time: Extremely long)	character/mob	target	success	You feel very sleepy... zzzzzz	11	-
+sleep	Mage	spell	yes (casting time: Extremely long)	character/mob	room	success	A mother eagle lies down and falls asleep.	246	-
+sleep	Mage	spell	yes (casting time: Extremely long)	none	room	cast done: incantation heard as gibberish 'grzzs' (inferred from the effect that follows: 19/21)	Morgase utters the word 'grzzs'	34	-
+sleep	Mage	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	*Squeegee the Half-Elf* utters the word 'sleep'	31	-
+sleep	Mage	spell	yes (casting time: Extremely long)	none	room	cast done (client-made wording): decorated incantation '"sleep"'	*Zôrzagar the Black Númenórean* utters the word '"sleep"'	4	-
+store	Mage	spell	yes (casting time: Extremely long)	none	room	cast done: caster utters the one-word spell name (observer understands the language)	Maddy utters the word 'store'	23	-
+store	Mage	spell	yes (casting time: Extremely long)	spell	user	success	You quickly recall your stored spell...	1162	-
+store	Mage	spell	yes (casting time: Extremely long)	spell	user	success	You stored it.	91	-
+bandage	Ranger	skill	Delayed	character/mob	room	effect	A mother eagle bleeds from open wounds.	699	-
+bandage	Ranger	skill	Delayed	self	user	effect	You bleed from open wounds.	409	-
+bandage	Ranger	skill	Delayed	self	user	attempt	You try to bind your wounds.	75	-
+bandage	Ranger	skill	Delayed	self	user	success	Your wound is now bound up.	42	-
+climb	Ranger	skill	Toggle/movement	direction	user	failure	You failed to climb there and fall down, hurting yourself.	57	refused|hit 92% / - 7%
+track	Ranger	skill	Delayed	none	user	attempt	You carefully examine the ground around you, looking for tracks...	1718	-
+track	Ranger	skill	Delayed	none	user	attempt	You follow the tracks east.	1664	-
+track	Ranger	skill	Delayed	none	user	end	You stop tracking your victim.	455	-
+track	Ranger	skill	Delayed	none	user	success (inferred)	Aha, you have found your victim!	337	-
+track	Ranger	skill	Delayed	none	user	failure	Hmm... you have lost the track.	42	-
+track	Ranger	skill	Delayed	none	room	attempt	Ugúlukk (lead) carefully examines the ground around him, looking for tracks...	290	-
+ride	Ranger?	skill	passive/command	direction	user	refused	You cannot ride there.	334	refused|hit 97% / - 2%
+ride	Ranger?	skill	passive/command	mob	user	success	You pick up a pack horse's reins and start riding him.	495	-
+ride	Ranger?	skill	passive/command	mob	user	refused	You are already riding.	33	-
+black breath	Shaman	spell	yes (casting time: Very long)	character/mob	target	success	You feel drained of life as a wight bodyguard touches you.	9	-
+black breath	Shaman	spell	yes (casting time: Very long)	character/mob	room	success	A wight bodyguard chills *a Hobbit* who suddenly seems less lively.	8	-
+black breath	Shaman	spell	yes (casting time: Very long)	none	room	cast done: incantation heard as gibberish 'qpurr hajqp' (inferred from the effect that follows: 12/12)	A wight bodyguard utters the words 'qpurr hajqp'	14	cast|hit|done
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	user	attempt	You begin to move silently to the back of your victim...	287	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	user	failure	Oops, your victim seems to have sensed a danger!	19	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	user	refused	You can't backstab a fighting person, too alert!	15	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	user	failure	Oops, your victim caught you by surprise!	14	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	user	refused	For a successful backstab you need to be wielding a suitable weapon.	4	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	target	attempt	An assassin tries to sneak behind you!	45	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	target	success	Suddenly *a Hobbit* stabs you in the back.	41	backstab|hit 70% / - 29%
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	character/mob	room	attempt	*Dalpha the Black Numenorean* tries to sneak behind a mother eagle (barry)...	12	-
+backstab	Thief	skill	no tag (acts like delayed; ~2 rounds)	none	user	refused	Backstab whom?	184	-
+escape	Thief	skill	Delayed	none/direction	user	success	You successfully escaped the fight!	239	-
+escape	Thief	skill	Delayed	none/direction	user	failure	You failed to escape the fight!	37	-
+escape	Thief	skill	Delayed	none/direction	room	attempt (client-made wording)	*Kur the Orc* tries to <E S C A P E>.	1475	-
+escape	Thief	skill	Delayed	none/direction	room	failure	*Gilhdur the Half-Elf* tried to escape but failed.	33	-
+hide	Thief	skill	Delayed	none	user	success	You feel so much better hiding in the shadows!	431	-
+hide	Thief	skill	Delayed	none	user	attempt	You attempt to hide yourself.	138	-
+hide	Thief	skill	Delayed	none	user	end	You leave your hiding place.	131	-
+hide	Thief	skill	Delayed	none	room	end	The hardened ranger leaves his hiding place.	1620	- 99%
+hide	Thief	skill	Delayed	none	room	attempt	A partridge attempts to hide in the undergrowth.	42	-
+pick	Thief	skill	Delayed	door	user	attempt	Using your lockpicks, you try to pick the lock...	503	-
+pick	Thief	skill	Delayed	door	user	failure	You stop trying to pick the lock.	174	-
+pick	Thief	skill	Delayed	door	user	success	You manage to enable the lock.	130	-
+pick	Thief	skill	Delayed	door	room	attempt	*Broseph the Orc* (x) is standing here picking a lock.	103	-
+pick	Thief	skill	Delayed	door	room	success	Zack (z) skilfully picks the lock of the stonedoor.	84	-
+pick	Thief	skill	Delayed	door	room	attempt	Using his lockpicks, Supersief tries to pick the stonedoor's lock...	56	-
+search	Thief	skill	Delayed	none	user	attempt	You begin to search...	1753	-
+search	Thief	skill	Delayed	none	user	failure	You didn't find anyone.	1370	-
+search	Thief	skill	Delayed	none	user	attempt	You stop searching.	875	-
+search	Thief	skill	Delayed	none	user	success (inferred)	You feel a hidden presence.	330	-
+search	Thief	skill	Delayed	none	user	attempt	You search the surroundings for your arrows...	24	-
+sneak	Thief	skill	Toggle	direction	room	success	*Dalpha the Black Numenorean* leaves west sneaking.	402	-
+sneak	Thief	skill	Toggle	none	user	end	You feel stealthy again.	740	-
+sneak	Thief	skill	Toggle	none	user	attempt	Ok, you'll try to move silently for a while.	86	-
+sneak	Thief	skill	Toggle	none	user	attempt	You are trying to sneak.	26	-
+bash	Warrior	skill	Delayed	character/mob	user	refused	Bash someone already bashed? Aren't we funny?	1609	-
+bash	Warrior	skill	Delayed	character/mob	user	success	Your bash at *a Man* sends him sprawling.	1082	bash|hit 95% / - 4%
+bash	Warrior	skill	Delayed	character/mob	user	effect-ends	Your head stops stinging.	785	bash|hit 96% / - 3%
+bash	Warrior	skill	Delayed	character/mob	user	avoided	As a hill giant avoids your bash, you topple over and lose your balance.	131	bash|hit 96% / - 3%
+bash	Warrior	skill	Delayed	character/mob	user	refused	You cannot bash someone you aren't fighting!	123	-
+bash	Warrior	skill	Delayed	character/mob	user	refused	Maybe learning how to bash would help?	10	-
+bash	Warrior	skill	Delayed	character/mob	target	success	A lithe orc sends you sprawling with a powerful bash.	717	bash|hit 94% / - 5%
+bash	Warrior	skill	Delayed	character/mob	target	avoided	You dodge a bash from *a Dwarf* who loses his balance.	187	bash|hit 96% / - 3%
+bash	Warrior	skill	Delayed	character/mob	target	effect	You are stunned and cannot realize what is going on!	133	self|hit 99%
+bash	Warrior	skill	Delayed	character/mob	target	effect-ends	You have recovered from being bashed!	20	-
+bash	Warrior	skill	Delayed	character/mob	room	effect-ends	*an Orc* seems to have recovered his senses.	1979	-
+bash	Warrior	skill	Delayed	character/mob	room	success	Someone sends Someone sprawling with a powerful bash.	1090	bash|hit 97% / - 2%
+bash	Warrior	skill	Delayed	character/mob	room	avoided	*Korp the Tarkhnarb Orc* avoids being bashed by a hillman-warrior who loses his balance.	118	bash|hit 97% / - 2%
+bash	Warrior	skill	Delayed	door	user	resisted	The will blocking the woodengate resisted your bash.	43	-
+bash	Warrior	skill	Delayed	door	user	refused	It seems too heavy to be bashed down...	3	-
+bash	Warrior	skill	Delayed	door	room	attempt	Zaghnar tries to bash the door.	160	-
+bash	Warrior	skill	Delayed	none	user	refused	Bash what or whom?	1135	-
+charge	Warrior	skill	Delayed	character/mob	target	success	An orkish warg-rider barely charges your body and tickles it.	23	-
+charge	Warrior	skill	Delayed	character/mob	target	avoided	An orkish warg-rider tries to charge you, but your parry is successful.	10	-
+charge	Warrior	skill	Delayed	character/mob	target	avoided	You swiftly dodge an orkish warg-rider's attempt to charge you.	9	-
+kick	Warrior	skill	Delayed	character/mob	user	success	You kick *an Elf* to death.	98	-
+kick	Warrior	skill	Delayed	character/mob	user	refused	You cannot kick someone you aren't fighting!	2	-
+kick	Warrior	skill	Delayed	character/mob	target	avoided	*Zippo the Stoor Hobbit* tries to kick you, but you manage to avoid his foot.	3	blow|dodge
+kick	Warrior	skill	Delayed	character/mob	room	success	Tevildo kicks *Tarram the Rohirric Man* really hard, killing him.	10	-
+kick	Warrior	skill	Delayed	character/mob	room	failure	A troll mother tries a kick at Faine but misses.	7	-
+rescue	Warrior	skill	Instant	character	user	refused	But nobody is fighting him?	68	-
+rescue	Warrior	skill	Instant	character	user	failure	You fail the rescue.	32	-
+rescue	Warrior	skill	Instant	character	user	success	Heroically you come to Eve's rescue!	28	-
+rescue	Warrior	skill	Instant	character	target	success	You are rescued by Glorizmaeg (g), you are confused!	58	-
+rescue	Warrior	skill	Instant	character	room	success	Kohrn (koh) heroically rescues Malantur (mal).	99	-
+rescue	Warrior	skill	Instant	none	user	refused	Who do you want to rescue?	25	-
+bless	Cleric	spell	yes (casting time: Long)	character/mob	-	-		0	-
+bless	Cleric	spell	yes (casting time: Long)	object	-	-		0	-
+call familiar	Mage	spell	yes (casting time: Normal)	none (area/self/no argument)	-	-		0	-
+call lightning	Mage	spell	yes (casting time: Very long)	none (current opponent when fighting)	-	-		0	-
+chill touch	Mage	spell	yes (casting time: Short)	character/mob	-	-		0	-
+control weather	Mage	spell	yes (casting time: Extremely long)	other (weather effect)	-	-		0	-
+create water	Cleric	spell	yes (casting time: Long)	self (default when no argument)	-	-		0	-
+create water	Cleric	spell	yes (casting time: Long)	character/mob	-	-		0	-
+create light	Mage	spell	yes (casting time: Long)	object	-	-		0	-
+create focus	All	spell	no	object	-	-		0	-
+cure blindness	Cleric	spell	yes (casting time: Long)	self (default when no argument)	-	-		0	-
+cure blindness	Cleric	spell	yes (casting time: Long)	character/mob	-	-		0	-
+cure disease	Cleric	spell	yes (casting time: Very long)	self (default when no argument)	-	-		0	-
+cure disease	Cleric	spell	yes (casting time: Very long)	none (defaults to self)	-	-		0	-
+cure disease	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+cure disease	Cleric	spell	yes (casting time: Very long)	object	-	-		0	-
+cure critic	Cleric	spell	yes (casting time: Very long)	none (defaults to self)	-	-		0	-
+cure critic	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+corrupt	All	spell	no	object	-	-		0	-
+cure serious	Cleric	spell	yes (casting time: Long)	character/mob	-	-		0	-
+cure light	Cleric	spell	yes (casting time: Normal)	character/mob	-	-		0	-
+detect evil	Cleric	spell	yes (casting time: Normal)	self	-	-		0	-
+detect invisibility	Mage	spell	yes (casting time: Normal)	self (default when no argument)	-	-		0	-
+detect invisibility	Mage	spell	yes (casting time: Normal)	none (area/self/no argument)	-	-		0	-
+detect magic	Mage	spell	yes (casting time: Normal)	self	-	-		0	-
+detect poison	Cleric	spell	yes (casting time: Normal)	self (default when no argument)	-	-		0	-
+detect poison	Cleric	spell	yes (casting time: Normal)	character/mob	-	-		0	-
+detect poison	Cleric	spell	yes (casting time: Normal)	object	-	-		0	-
+dispel magic	Mage	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+dispel magic	Mage	spell	yes (casting time: Very long)	object	-	-		0	-
+divination	Cleric	spell	yes (casting time: Extremely long)	character/mob	-	-		0	-
+enchant	Mage	spell	yes (casting time: Extremely long)	object	-	-		0	-
+energy drain	Shaman	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+fear	Cleric	spell	yes (casting time: Very long)	none (area/self/no argument)	-	-		0	-
+find the path	Mage	spell	yes (casting time: Very long)	room/key	-	-		0	-
+curse	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+curse	Cleric	spell	yes (casting time: Very long)	object	-	-		0	-
+hold	Cleric	spell	yes (casting time: Extremely long)	character/mob	-	-		0	-
+identify	Mage	spell	yes (casting time: Extremely long)	character/mob	-	-		0	-
+identify	Mage	spell	yes (casting time: Extremely long)	object	-	-		0	-
+locate	Mage	spell	yes (casting time: Very long)	room/key	-	-		0	-
+locate	Mage	spell	yes (casting time: Very long)	distance (optional)	-	-		0	-
+locate magic	Mage	spell	yes (casting time: Very long)	distance (optional)	-	-		0	-
+magic blast	Mage	spell	yes (casting time: Very long)	none (area/self/no argument)	-	-		0	-
+locate life	Mage	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+night vision	Mage	spell	yes (casting time: Normal)	self (default when no argument)	-	-		0	-
+night vision	Mage	spell	yes (casting time: Normal)	none (area/self/no argument)	-	-		0	-
+portal	Mage	spell	yes (casting time: Extremely long)	room/key	-	-		0	-
+poison	Cleric	spell	yes (casting time: Long)	none (current opponent when fighting)	-	-		0	-
+poison	Cleric	spell	yes (casting time: Long)	character/mob	-	-		0	-
+protection from evil	Cleric	spell	yes (casting time: Normal)	none (area/self/no argument)	-	-		0	-
+raise dead	Shaman	spell	yes (casting time: Extremely long)	object	-	-		0	-
+word of recall	Cleric	spell	yes (casting time: Extremely long)	self (default when no argument)	-	-		0	-
+remove curse	Cleric	spell	yes (casting time: Very long)	self (default when no argument)	-	-		0	-
+remove curse	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+remove curse	Cleric	spell	yes (casting time: Very long)	object	-	-		0	-
+remove poison	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+scry	Mage	spell	yes (casting time: Very long)	room/key	-	-		0	-
+sense life	Cleric	spell	yes (casting time: Normal)	self	-	-		0	-
+silence	Mage	spell	yes (casting time: Long)	character/mob	-	-		0	-
+shroud	Mage	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+strength	Cleric	spell	yes (casting time: Very long)	character/mob	-	-		0	-
+summon	Cleric	spell	yes (casting time: Extremely long)	character/mob	-	-		0	-
+teleport	Mage	spell	yes (casting time: Very long)	room/key	-	-		0	-
+transfer	Cleric	spell	yes (casting time: Extremely long)	character/mob	-	-		0	-
+ventriloquate	Mage	spell	yes (casting time: Very short)	character/mob	-	-		0	-
+ventriloquate	Mage	spell	yes (casting time: Very short)	object	-	-		0	-
+ventriloquate	Mage	spell	yes (casting time: Very short)	text	-	-		0	-
+watch room	Mage	spell	yes (casting time: Long)	room/key	-	-		0	-
+kick	Warrior	skill	Delayed	none (current opponent)	-	-		0	-
+parry	Warrior	skill	passive	(passive - no command)	-	-		0	-
+endurance	Warrior	skill	passive	(passive - no command)	-	-		0	-
+second wind	Warrior	skill	passive	(passive - no command)	-	-		0	-
+cleaving weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+concussion weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+slashing weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+stabbing weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+two-handed weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+crushing weapons	Warrior	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+unarmed combat	Warrior	skill	passive (Troll only)	(passive - no command)	-	-		0	-
+search	Thief	skill	Delayed	direction	-	-		0	-
+search	Thief	skill	Delayed	object	-	-		0	-
+pick	Thief	skill	Delayed	direction	-	-		0	-
+pick	Thief	skill	Delayed	object	-	-		0	-
+steal	Thief	skill	Delayed	character (+object)	-	-		0	-
+envenom	Thief	skill	Delayed	object	-	-		0	-
+dodge	Thief	skill	passive	(passive - no command)	-	-		0	-
+attack	Thief	skill	passive	(passive - no command)	-	-		0	-
+piercing weapons	Thief	skill	passive (weapon class)	(passive - no command)	-	-		0	-
+missile weapons	Thief	skill	passive (weapon class)	character/mob	-	-		0	-
+bandage	Ranger	skill	Delayed	none (self)	-	-		0	-
+track	Ranger	skill	Delayed	character/mob	-	-		0	-
+climb	Ranger	skill	Toggle/movement	none	-	-		0	-
+swim	Ranger	skill	Toggle	none	-	-		0	-
+command	Ranger	skill	passive	(passive - no command)	-	-		0	-
+leadership	Ranger	skill	passive	(passive - no command)	-	-		0	-
+wilderness	Ranger	skill	passive	(passive - no command)	-	-		0	-
+awareness	Ranger?	skill	passive	(passive - no command)	-	-		0	-
+dark oath	Ranger (Black Numenorean only)	skill	passive	(passive - no command)	-	-		0	-
+kill/hit	-	command	Instant	Nth target (N.name)	-	-		0	-
+stand/rest/wake	-	command	Instant	character	-	-		0	-
+door commands	-	command	Instant	direction	-	-		0	-
+(generic refusals/framing)	-	framing	-	-	-	-		0	-

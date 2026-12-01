@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "mouse",
+   "basis": "stated",
+   "brief": "A small field mouse, side view, round body, large round ears, pointed nose with whiskers, long thin tail, brown-grey fur with a pale cream belly, low-poly, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sniff",
+    "run"
+   ],
+   "colours": [
+    "mouse brown",
+    "grey",
+    "pale cream belly"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.04,
+   "input": {
+    "key": "mouse sniffs around",
+    "names": [
+     "A mouse sniffs around"
+    ],
+    "now": {
+     "archetype": "mouse",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "mouse",
+    "room": [
+     "A mouse sniffs around, searching for a morsel of food."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Ost-in-Edhil",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A small field mouse with large round ears, a pointed twitching nose and a long thin tail. The rat model is scaled well down and recoloured to a brown-grey coat with a pale belly. It sniffs the ground for crumbs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ost-in-edhil.md",
+       "git_blob": "79307537f960cb1c24b678530ad4ecf736ac673a",
+       "sha": "2e4f85681bd1"
+      },
+      "painting": {
+       "file": "areas/ost-in-edhil.jpg",
+       "words_sha": "69335dd4ce9e"
+      },
+      "zone": "Ost-in-Edhil"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "688112ab0850",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0026",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A mouse sniffs around, searching for a morsel of food.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The rat body works for a mouse once it is scaled down and given a mouse-brown coat."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mouse-sniffs-around",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mouse sniffs around"
+ }
+}

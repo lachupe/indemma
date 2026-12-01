@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.1198"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "6679b830f3d6e82d13de4ea2eba4db80"
+requested_at: "2026-11-25T22:45:55Z"
+---
+
+# MAPEDIT.1198 — i bet we had something better in mind for the cottage south. right now there is just one house hangi
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "6161",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "6161"
+  },
+  "created_at": "2026-11-25T22:45:55Z",
+  "description": "i bet we had something better in mind for the cottage south. right now there is just one house hanging in the middle of 2x2 room. We generated amodel for it didnät we?",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "6679b830f3d6e82d13de4ea2eba4db80",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          345,
+          -82
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          345,
+          -82,
+          1.00501024723053
+        ]
+      },
+      "key": "mume:11227556",
+      "map_id": "6161",
+      "mmapper_cell": [
+        345,
+        -82,
+        0
+      ],
+      "name": "A Concealed Enclosure"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:46:00.637Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the Ettenmoors rim): asks for a model: the caravan station's cottage south of A Concealed Enclosure 6161 (A Dusty Hallway 6165, hidden door); which made model fits needs the model process (check existing Meshy models first), not a hand line. Left open.

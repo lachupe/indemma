@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A tall cylindrical arrow quiver made of mismatched patches of discoloured brown leather, crooked uneven stitching, several leather reinforcing straps, one long strap with a small iron buckle, upright side view, plain background",
+   "category": "container",
+   "colours": [
+    "mottled brown",
+    "dark brown",
+    "faded tan"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "nine pounds"
+    },
+    "description": "Patches of discoloured leather have been roughly stitched together into a cylindrical form and fortified with several leather straps, forming an aqeduate quiver. Many of the stitches appear to have been done in haste, as they are of different lengths and are not very straight either. One of the straps is longer than the others and even features a small buckle, allowing the current owner to fit the quiver on a belt or over the shoulders.",
+    "flags": [
+     "Arrows quiver"
+    ],
+    "identify": "quiver",
+    "key": "rough, large quiver",
+    "keywords": [
+     "quiver",
+     "rough",
+     "large",
+     "crudely"
+    ],
+    "names": [
+     "a rough, large quiver"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 388
+   },
+   "kit": "",
+   "look": "A cylindrical quiver of mismatched, discoloured leather patches, joined with uneven, crooked stitching. Several leather straps reinforce it. One longer strap has a small buckle for wearing it on a belt or over the shoulder.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0e5f1d14a5fc",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Patches of discoloured leather have been roughly stitched together into a cylindrical form",
+   "shown": "on back",
+   "size_m": [
+    0.65,
+    0.15,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes a patchwork leather cylinder with hasty stitching and a buckled strap. It is worn on the back, and no weapon kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:rough-large-quiver",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "rough, large quiver"
+ }
+}

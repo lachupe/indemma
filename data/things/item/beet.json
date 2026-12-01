@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One round beet root lying flat, side view, plain background. Brownish-purple skin dusted with dry dirt. Three purple stems with green leaves rise from the top.",
+   "category": "other",
+   "colours": [
+    "brownish purple",
+    "earth brown",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Brownish-purple and round, this tuber still has a thick dusting of dirt. Three stems stick out of the top, purple with vivid, green leaves. If it were washed and roasted, it would probably taste delicious.",
+    "identify": "food",
+    "key": "beet",
+    "keywords": [
+     "beet",
+     "vegetable"
+    ],
+    "names": [
+     "a beet"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A round brownish-purple root dusted with dirt. Three purple stems rise from its top, ending in green leaves.",
+   "material": [
+    "vegetable"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "edc375deed4d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Three stems stick out of the top, purple with vivid, green leaves",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.1,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives the colour, the round shape, the dirt and the three leafy stems. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beet"
+ }
+}

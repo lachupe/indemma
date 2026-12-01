@@ -1,0 +1,15 @@
+[
+ {
+  "class": "prop",
+  "name": "Statuary door",
+  "culture": "dwarven",
+  "age": "worn",
+  "size_m": [
+   2.4,
+   2.6,
+   0.4
+  ],
+  "description": "A thick rectangular slab of dressed grey granite. Its front is carved as a shallow round-topped niche in a plain square frame. In the niche stands a carved stone statue of a dwarf lord, hands on a sword held point-down. He has a long carved beard and a plain helm. Statue and slab are one block of grey stone. The back is flat and plain. No handle, no hinge, no keyhole.",
+  "_why": "A hidden door among the statues of a great hall of Khazad-dum (MUME's A Great Hall, 34276, and the Small Alcove behind it: 'The northern wall is smooth and well fit, revealing a moveable slab')."
+ }
+]

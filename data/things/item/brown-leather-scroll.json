@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A rolled scroll of thin soft brown leather wrapped around a carved dark wooden rod, partly unrolled, lying flat, top view, plain background. The rod ends stick out and are carved. The visible leather shows a map pressed into its surface, small black charcoal crosses and a blotched, water-stained lower edge with one small mark in the corner.",
+   "category": "other",
+   "colours": [
+    "soft brown",
+    "dark brown wood",
+    "charcoal black"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The width of the sheet is not given, so the length of the rod is guessed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "This wide sheet of thin, soft leather has been wrapped around an ornate rod carved of dark wood. There is no parchment enclosed within, but a large illustration, or rather a map of sorts, has been imprinted into the leather itself. A number of small crosses, scribbled with charcoal, is also visible. It seems like there used to be some writing at the bottom edge of the scroll, but the text is now unreadable due to some moisture that has made the leather blotched. A single rune, however, stands out in the lower right corner.",
+    "flags": [
+     "Map of South Ingrove area"
+    ],
+    "key": "brown leather scroll",
+    "keywords": [
+     "scroll",
+     "brown",
+     "leather",
+     "map"
+    ],
+    "names": [
+     "a brown leather scroll"
+    ],
+    "now": {},
+    "weight": 173
+   },
+   "kit": "",
+   "look": "A wide sheet of thin, soft leather rolled around a carved dark wooden rod whose ends stick out past the roll. The rod ends are carved ornamentally. Partly unrolled, the leather shows a map pressed into its surface, small charcoal crosses, a blotched water-stained lower edge and a single plain rune in one corner.",
+   "material": [
+    "leather",
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a0b755bb1a8c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0009",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped around an ornate rod carved of dark wood",
+   "shown": "not shown",
+   "size_m": [
+    0.5,
+    0.07,
+    0.07
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin leather wrapped around an ornate dark wood rod, with an imprinted map and moisture blotches. It is a map item kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-leather-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown leather scroll"
+ }
+}

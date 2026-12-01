@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain cloak hanging upright, back view, plain background. Warm mid grey wool reaching nearly to the ground, neat hemmed edges, gathered at the neck with a small plain dark iron clasp, soft vertical folds, no pattern.",
+   "category": "cloak",
+   "colours": [
+    "mid grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The clasp is not mentioned and is guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "assassin (man)",
+     "dolbeth the seer (?)",
+     "elite elven guard (elf)",
+     "elven citizen (elf)",
+     "elven guard (elf)",
+     "mayor of bree (man)",
+     "ranger (man)",
+     "sorcerer (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "grey cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "grey"
+    ],
+    "names": [
+     "a grey cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long plain cloak that hangs from the shoulders to just above the ankles, gathered at the neck with a simple clasp. It is made of warm, well-sewn cloth with neat hems. New and clean.",
+   "material": [
+    "wool",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "211558c3fb23",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a plain, well-sewn cloak from shoulder to ankle. It is worn by elves, rangers and men of Bree alike, so it is kept common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:grey-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "grey cloak"
+ }
+}

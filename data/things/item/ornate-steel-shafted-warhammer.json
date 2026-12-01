@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed war hammer with a solid bright steel shaft and a heavy block-shaped steel head covered in engraved ornamental patterns, the head tinted blue-grey like blued steel, a plain wrapped grip at the end of the shaft, clean and unrusted, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "bright steel",
+    "blue-grey",
+    "dark steel"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say which people made it."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "pounding",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 12.7,
+    "description": "The hammer is heavy and solid to the touch, untouched by rust and time. The hammer-head is covered by engraved ornaments, tinted with a bluish metallic glow, and the shaft is made of bright, solid steel.",
+    "flags": [
+     "Magic",
+     "Eff vs metal/spell",
+     "Magical aura"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "ornate, steel-shafted warhammer",
+    "keywords": [
+     "warhammer",
+     "ornate",
+     "steel-shafted",
+     "hammer",
+     "steel",
+     "shafted",
+     "cweapon"
+    ],
+    "names": [
+     "an ornate, steel-shafted warhammer"
+    ],
+    "now": {},
+    "type": "Metal pounding weapon",
+    "weight": 261
+   },
+   "kit": "hammer",
+   "look": "A heavy one-handed warhammer with a solid steel shaft. The head is blocky and covered in engraved ornament, and the steel has a bluish, blued-metal tint rather than any glow. It shows no rust or wear.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ba1fc48de087",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hammer-head is covered by engraved ornaments, tinted with a bluish metallic glow",
+   "shown": "in hand",
+   "size_m": [
+    0.7,
+    0.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "It is a hammer, but the engraved, blue-tinted head and the all-steel shaft give it its own look. The 'glow' in the text is shown as a metal tint, since the client adds magic effects itself. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ornate-steel-shafted-warhammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ornate, steel-shafted warhammer"
+ }
+}

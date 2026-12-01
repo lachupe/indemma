@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "orc",
+   "basis": "stated",
+   "brief": "Lean sly orc assassin, full body, neutral A-pose, plain background. Wiry crooked body, long arms, sallow grey-green skin, narrow eyes, jagged teeth. Dark grey hood pulled low, wrapped near-black rags over a soft brown leather vest, cloth-wrapped feet. Long narrow notched iron knife in one hand. Muted dark brown and grey tones, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [
+    "long stabbing knife"
+   ],
+   "clips": [
+    "attack_stab",
+    "crouch",
+    "sneak"
+   ],
+   "colours": [
+    "near-black brown",
+    "smoke grey",
+    "sallow grey-green skin",
+    "dull iron"
+   ],
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.5,
+   "input": {
+    "key": "orc assassin",
+    "names": [
+     "An orc assassin"
+    ],
+    "now": {
+     "archetype": "orc",
+     "how": "name",
+     "model": "meshy/Orc_Warrior_Meshy.glb"
+    },
+    "race": "orc",
+    "room": [
+     "An orc assassin is hiding here, waiting for a victim to stab."
+    ],
+    "side": "shadow",
+    "zones": [
+     "Goblin-town"
+    ]
+   },
+   "look": "Today's orc warrior body, made leaner and re-dressed for stealth: dark rags and soft leather, a hood drawn low, and no clanking iron. He holds a long, narrow, notched stabbing knife low, ready to strike from hiding, and has a sly, crouched bearing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/goblin-town.md",
+       "git_blob": "f7615bd8c28e39a053e6b7992c613a6dfd9d02f8",
+       "sha": "be74136ca21b"
+      },
+      "painting": {
+       "file": "areas/goblin-town.jpg",
+       "words_sha": "6e96a8a2fd8c"
+      },
+      "zone": "Goblin-town"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ee3eab8a57f8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0019",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "hiding here, waiting for a victim to stab",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "An assassin hiding to stab a victim wants dark, quiet gear and a knife, not a warrior's armour. The orc body stays, with a new outfit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:orc-assassin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "orc assassin"
+ }
+}

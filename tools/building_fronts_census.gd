@@ -1,0 +1,136 @@
+extends SceneTree
+
+# The census of the ways into buildings drawn as a model (FEAT.224 tower entrances, 2026-11-12; the user at End of the Worn Trail 87: "the
+# tower is exactly this room's east exit, so its entrance must stand at the room's east side line"): for every space of the world drawn at
+# its main way by a model whose portal piece is a building (a tower, a dark tower, a house, a hut, a chapel, a gate) or a town drawn as its
+# model, built as the window builds it (LocalSpaceRoot, ModelFooting.seat()), where the model's front stands against the side line of the
+# room it is entered from: `off` units past the line (negative: inside the room), `aside` units along it from the side's middle, the
+# facing error in degrees (its door, -Z, against the way into the room), the foot of rock raised under it and its base over the room's
+# floor (`inside`: the bake stood it inside its room, its back on the line, where no seat beyond held). A town's row measures its gate ("CityGate", BuildingFront.add_gate()); a town with none is `gate: false`. Headless; writes --out.
+#
+#   ./run.sh --headless --script tools/building_fronts_census.gd -- --map=MAP.xml --out=FILE
+#
+# tests/building_fronts_smoke.gd holds the counts (tests/building_fronts_ratchet.json): off the line, turned away, raised on a spike.
+
+const MapReportTool = preload("res://tools/map_report.gd")
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
+## The portal pieces measured (bake/building_fronts.py PIECES and its CITY).
+const PIECES: Array[String] = ["tower", "dark_tower", "house", "hut", "chapel", "gate", "town"]
+## A front further than this off the side line (units), or turned more than FACING_MOST degrees, is off its line.
+const OFF_MOST: float = 1.0
+const FACING_MOST: float = 20.0
+## A foot of rock, or a base over the room's floor, higher than this (units) is a spike (bake/building_fronts.py FILL_MOST: the face).
+const SPIKE_MOST: float = 3.1
+
+func _initialize() -> void:
+	var map_path: String = HeadlessWorld.require()
+	var out: String = HeadlessWorld.argument("out", "")
+	if map_path.is_empty() or out.is_empty():
+		push_error("building_fronts_census: --map= and --out= are needed")
+		quit(2)
+		return
+	var loaded: Dictionary = MapReportTool.load_map(map_path, HeadlessWorld.stack(HeadlessWorld.overlays(OS.get_cmdline_user_args())))
+	if loaded.has("error"):
+		push_error(str(loaded["error"]))
+		quit(1)
+		return
+	var census: Dictionary = measure(self, loaded["catalogue"], loaded["overlay"])
+	var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
+	file.store_string(JSON.stringify(census, "\t", true) + "\n")
+	file.close()
+	print("building_fronts_census: %s" % JSON.stringify(census["counts"], "", true))
+	quit(0)
+
+## Every front measured: {"rows": [...], "counts": {fronts, off_line, turned, spikes, no_gate, by_piece: {piece: [fronts, off_line, spikes]}}}.
+static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var buildings := MapBuildings.new()
+	buildings.configure(catalogue, overlay)
+	var rows: Array[Dictionary] = []
+	for id: StringName in SpaceNesting.space_ids(layout):
+		var record: Dictionary = layout.space(id)
+		if str(record.get("display", "")) != "portal" or StringName(str(record.get("parent", ""))) != MapLayout.WORLD:
+			continue
+		var way: Dictionary = layout.front_way(id)
+		var room: String = str(way.get("room", ""))
+		var dir: String = str(way.get("dir", ""))
+		if not dir in ["north", "south", "east", "west"] or not catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+			continue
+		var portal: Dictionary = EdgeWays.portal_on(catalogue, overlay, room, dir, null, str(id))
+		var piece: String = str(portal.get("piece", ""))
+		if not piece in PIECES or str(portal.get("look", "")) != "model" or (piece == "town" and str(portal.get("model", "")).is_empty()):
+			continue
+		var made := LocalSpaceRoot.new()
+		tree.root.add_child(made)
+		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
+		made.follow("")
+		var shown: PortalIcon = made.icon
+		if piece == "town":
+			shown = made.get_node_or_null("CityGate") as PortalIcon
+		var row: Dictionary = {"space": str(id), "room": room, "dir": dir, "piece": piece, "name": str(catalogue.rooms[room].get("name", "")),
+			"model": str(made.icon.get_meta("model", made.icon.get_meta("entrance", ""))) if made.icon != null else ""}
+		if piece == "town":
+			row["gate"] = shown != null
+		if shown == null or shown.pieces.is_empty():
+			row["drawn"] = false
+		else:
+			row.merge(front_of(made, shown, layout, room, dir))
+			var stood: Variant = shown.get_meta(&"front_stand", {})
+			if stood is Dictionary and bool((stood as Dictionary).get("inside", false)):
+				row["inside"] = true
+				row["depth"] = float((stood as Dictionary)["depth"])
+				row["back"] = float((stood as Dictionary).get("back", 0.0))
+			elif stood is Dictionary and row.has("off"):
+				# the bake's `gap`: the front stood that far past the line, off the water at the line (118836 E, by a bridge)
+				row["gap"] = float((stood as Dictionary).get("gap", 0.0))
+				row["off"] = float(row["off"]) - float(row["gap"])
+		made.free()
+		rows.append(row)
+	var counts: Dictionary = {"fronts": rows.size(), "off_line": 0, "inside": 0, "turned": 0, "spikes": 0, "no_gate": 0, "by_piece": {}}
+	for row: Dictionary in rows:
+		var by: Array = (counts["by_piece"] as Dictionary).get(row["piece"], [0, 0, 0])
+		by[0] += 1
+		# a front the bake stood inside its room (no seat beyond the line: its BACK `back` short of the line, FIX.539) is its own count, not off its line
+		var inside: bool = bool(row.get("inside", false)) and absf(float(row.get("back_off", 0.0)) + float(row.get("back", 0.0))) <= OFF_MOST
+		counts["inside"] += int(inside)
+		var off: bool = not bool(row.get("drawn", true)) or absf(float(row.get("aside", 0.0))) > float(row.get("half", 8.0)) \
+			or (not inside and absf(float(row.get("off", 0.0))) > OFF_MOST)
+		var turned: bool = float(row.get("facing_error", 0.0)) > FACING_MOST
+		var spike: bool = float(row.get("foot", 0.0)) > SPIKE_MOST or float(row.get("base_over_floor", 0.0)) > SPIKE_MOST
+		row["off_line"] = off
+		row["turned"] = turned
+		row["spike"] = spike
+		counts["off_line"] += int(off)
+		counts["turned"] += int(turned)
+		counts["spikes"] += int(spike)
+		counts["no_gate"] += int(row["piece"] == "town" and not bool(row.get("gate", false)))
+		by[1] += int(off or turned)
+		by[2] += int(spike)
+		counts["by_piece"][row["piece"]] = by
+	return {"rows": rows, "counts": counts}
+
+## Where `icon` (a model of root `made`) stands against side `dir` of `room`: off, aside, half (the side's half length), facing_error,
+## foot, base_over_floor.
+static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, room: String, dir: String) -> Dictionary:
+	var placed_room: Transform3D = RectIndex.room_transform(layout, room, MapLayout.WORLD, Vector3i.ZERO)
+	var half := Vector2(placed_room.basis.x.length(), placed_room.basis.z.length()) * Grid.SIZE * 0.5
+	var normal: Vector3 = {"east": Vector3.RIGHT, "west": Vector3.LEFT, "north": Vector3.FORWARD, "south": Vector3.BACK}[dir]
+	var tangent: Vector3 = Vector3.FORWARD if dir in ["east", "west"] else Vector3.RIGHT
+	var reach: float = half.x if dir in ["east", "west"] else half.y
+	var line: Vector3 = placed_room.origin + normal * reach
+	var placed: Transform3D = made.global_transform * icon.transform if made.is_inside_tree() else made.transform * icon.transform
+	var box: AABB = ModelFooting.bounds(icon)
+	var front: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.position.z)
+	var door: Vector3 = placed.basis * Vector3.FORWARD
+	door.y = 0.0
+	var bottom: float = INF
+	for corner: int in range(8):
+		bottom = minf(bottom, (placed * box.get_endpoint(corner)).y)
+	var footing: Dictionary = icon.get_meta("footing", {})
+	var back: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.end.z)
+	return {"off": snappedf((front - line).dot(normal), 0.01), "back_off": snappedf((back - line).dot(normal), 0.01), "aside": snappedf((front - line).dot(tangent), 0.01),
+		"half": snappedf(half.y if dir in ["east", "west"] else half.x, 0.01),
+		"facing_error": snappedf(rad_to_deg(door.normalized().angle_to(-normal)), 0.1) if door.length() > 0.001 else 180.0,
+		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y, 0.01),
+		"size": [snappedf(box.size.x, 0.1), snappedf(box.size.y, 0.1), snappedf(box.size.z, 0.1)]}

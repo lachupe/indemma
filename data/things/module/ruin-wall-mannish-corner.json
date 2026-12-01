@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A corner of ruined old Mannish stone wall where two walls meet at a right angle, seen from outside the corner: each arm 2 m long, 4.15 m tall at the corner pier and 1 m thick, the arm ends and bottom cut flat. Mannish old stonework: rough-dressed grey limestone blocks in even courses with pale mortar and a slight batter at the foot, as the town wall of Eriador and Arnor, a thicker square pier of larger squared quoin blocks 1.4 m by 1.4 m standing at the corner to the full height, its top chipped and broken, the two arms dropping in ragged steps to about 3 m at their far ends, blocks fallen at the foot, ivy up the pier. No roof, no door, no window, no ornament. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane, no grass or turf round it. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.\n",
+   "category": "wall_module",
+   "culture": "see the brief",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "the corners of ruined Mannish enclosures and houses where two ruined runs meet (the kit's `corner`): the same rooms as the run",
+   "tool": "ChatGPT picture (the user, by hand, batch desolation 2026-11-19); Meshy image-to-3D meshy-t2.5 smart topology, raised cap 8000 triangles asked",
+   "when": "2026-11-19",
+   "why": "FEAT.318 desolation states; Fits the Mannish kit's corner piece (assets/wallkits/mannish/corner.glb, a corner pier joining two wall ends; the integrator confirms its box before the model is made, then the model maker fits it with tools/blender/fit_box.py). Picture shows the pier only with a short stub of wall each way."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruin-wall-mannish-corner",
+ "jobs": [
+  {
+   "at": "2026-11-19",
+   "credits": 30,
+   "job": "desolation-1119-003-ruin-wall-mannish-corner",
+   "model": "meshy latest (7.1)",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1f347-dff5-7538-9d55-c9291c704c50",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the model maker, off-screen Blender stills on arch, 2026-11-19 (storage/desolgen/sheet.png)",
+   "bytes": 3578416,
+   "file": "fitted.glb",
+   "installed": {
+    "asset": "assets/props/meshy-desolation-models/Ruin_Wall_Mannish_Corner.glb",
+    "pack": "meshy-desolation-models-2026-11-19"
+   },
+   "job": "desolation-1119-003-ruin-wall-mannish-corner",
+   "md5": "01e7ee50aaeee28f5580c14c07014030",
+   "verdict": "accepted",
+   "when": "2026-11-19",
+   "why": "good as a ruined L-corner with two broken arms; 8,265 triangles; fitted uniformly to 4.15 m high (about 4.4 m per arm), NOT to the kit corner pier's box (-1.15..0.15, 4.6 high): the integrator decides the corner box; base plate removed (drop_plate.py, the user 2026-11-19)"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "desolation-1119",
+   "by": "chatgpt (by hand)",
+   "id": "desolation-1119/003-ruin-wall-mannish-corner",
+   "sha256": "05101098b104f9cf310db01968a88cee8727d7143a6177f785c74020f516ac39",
+   "when": "2026-11-19"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

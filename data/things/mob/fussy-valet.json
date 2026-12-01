@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Neat thin manservant with tidy combed hair and a stiff forced smile, soft cream woollen shirt, fitted dark brown leather trousers, polished rigid leather boots, small brass ring, holding an iron house key, stiff upright posture, full body, neutral A-pose, plain background",
+   "build": "slight",
+   "carries": [
+    "house key"
+   ],
+   "clips": [
+    "talk",
+    "bow"
+   ],
+   "colours": [
+    "cream wool",
+    "dark brown leather",
+    "charcoal",
+    "dull brass"
+   ],
+   "culture": "bree-land",
+   "doubts": [
+    "His household and region are unknown."
+   ],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "fussy valet",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "The Valet barely acknowledges your existence with a forced smile.",
+     "gear": [
+      "a house key (held)",
+      "a soft woollen shirt (worn on body)",
+      "a sturdy pair of soft leather trousers (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "8",
+     "sex": "male"
+    },
+    "names": [
+     "a fussy Valet"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "A neat, upright manservant with a thin, forced smile and tidily combed hair. He wears a soft woollen shirt, well-kept soft leather trousers and polished rigid leather boots, with a ring on one finger. He holds a house key and stands stiffly, with a fussy air.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "60450fcb5970",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "barely acknowledges your existence with a forced smile",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The gear gives a valet's tidy clothes and key, and the description gives his forced smile. The Monk model is a poor fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fussy-valet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fussy valet"
+ }
+}

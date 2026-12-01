@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large wide-brimmed hat, side view, plain background. Rough leather patches stitched together and dyed muted scarlet red. The brim slopes down at the front and curves up at the back. A darker cloth band runs around the base of the crown. Visible seams.",
+   "category": "clothing",
+   "colours": [
+    "dull scarlet",
+    "dark brown",
+    "dark red"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "It is unclear whether the leather or only the band is scarlet.",
+    "The carrier is marked uncertain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "otho sackville (?)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "scarlet hat",
+    "keywords": [
+     "hat",
+     "scarlet"
+    ],
+    "names": [
+     "a scarlet hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large hat stitched from rough leather pieces. The wide brim slopes down at the front and curves up at the back. A cloth band circles the base of the crown.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "829afdcbbe6c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text gives the wide brim sloping down in front and up behind, stitched rough leather, and a cloth band. It may be carried by a hobbit, Otho Sackville."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scarlet-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scarlet hat"
+ }
+}

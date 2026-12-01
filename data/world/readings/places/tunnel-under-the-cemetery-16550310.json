@@ -1,0 +1,86 @@
+{
+ "prompt": "pr-1",
+ "place": "tunnel-under-the-cemetery-16550310",
+ "space": "space:tunnel-under-the-cemetery",
+ "bundle_hash": "6caffba9e23d",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A sealed old tomb under the Old Cemetery of Eregion, entered through a door down from the weed-grown graves. Its floor slopes south into a wet marble corridor with human bones, which drops on into a flooded marble tunnel running south under the cemetery to a dead end of piled bones haunted by a spirit and a shade.",
+ "kind": "tomb tunnel",
+ "rooms": [
+  {
+   "key": "mume:7845250",
+   "name": "In an Old Tomb",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "In an Old Tomb"
+  },
+  {
+   "key": "mume:709750",
+   "name": "A Corridor",
+   "setting": "under_rock",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the marble walls in this corridor"
+  },
+  {
+   "key": "mume:16550310",
+   "name": "Tunnel under the Cemetery",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Tunnel under the Cemetery"
+  },
+  {
+   "key": "mume:11979929",
+   "name": "Tunnel under the Cemetery",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The marble tunnel ends here."
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16550310",
+   "exit": "up",
+   "to": "mume:709750",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "The muddy ground is sloping"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "north",
+  "evidence": [
+   "the floor\ngoes slowly down towards the south",
+   "The muddy ground is sloping",
+   "there is an open room just up of here",
+   "The tunnel also continues southwards."
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7845250",
+   "exit": "up",
+   "to": "The Old Cemetery",
+   "what": "a door up out of the tomb into the old graveyard"
+  }
+ ],
+ "doubts": [
+  "The found layer counts 2 rooms under open sky, but all four rooms are NO_SUNDEATH and the text puts them all under the cemetery: draw none of them open.",
+  "The two tunnel rooms have terrain SHALLOW; the text makes them a flooded marble tunnel, so draw shallow water on the floor under a rock roof, not open water.",
+  "The way down from A Corridor is read as a continuing slope southwards, but the reflections of 'an open room just up of here' could also mean a short shaft; check whether it should be drawn over instead of along, and how deep it is.",
+  "The tomb room's own text names no walls or masonry; it is drawn built like the marble corridor beyond it, which a second look should confirm.",
+  "The door up from the tomb to The Old Cemetery is drawn as a hatch or tomb door straight overhead; the text does not say which, and the drawing should keep the tomb under the cemetery's graves."
+ ]
+}

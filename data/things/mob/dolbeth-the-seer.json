@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "An old hunched man with a long grey beard and a weathered face, grey wool robe and grey cloak, cream wool shawl over the shoulders, grey leather belt, soft brown leather boots, empty hands, full body, neutral A-pose, plain background, low-poly",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "sit",
+    "cast"
+   ],
+   "colours": [
+    "ash grey",
+    "undyed wool",
+    "slate grey",
+    "soft brown leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.7,
+   "input": {
+    "key": "dolbeth the seer",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "An old man with a long beard is hunched here, dressed in a grey robe and woolen shawl. His appearance is dominated by\nthe hardy look of the Bree-folk, but some traits of the Dunedain of Arnor etch his face. He is rumored to be gifted\nwith foresight, and has predicted events of the near and far future.",
+     "gear": [
+      "a soft woollen shirt (worn on body)",
+      "a grey cloak (worn about body)",
+      "a grey pair of pants (worn on legs)",
+      "a fine pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a grey leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "18",
+     "sex": "male"
+    },
+    "names": [
+     "Dolbeth the Seer"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "room": []
+   },
+   "look": "An old, hunched man with a long grey beard and a weathered face that shows both hardy Bree-folk and the finer lines of the Dúnedain. He wears a grey robe and cloak over a soft wool shirt, a wool shawl about his shoulders, a grey belt and fine leather boots. Keep the robed monk body, add the beard and shawl, and retint it to greys.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e0775b7fd3f5",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old man with a long beard is hunched here, dressed in a grey robe and woolen shawl.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives the beard, the grey robe, the shawl and his mixed Bree and Dúnedain blood. The robed monk body suits him once it is re-dressed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dolbeth-the-seer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dolbeth the seer"
+ }
+}

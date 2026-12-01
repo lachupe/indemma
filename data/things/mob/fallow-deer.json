@@ -1,0 +1,127 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "deer",
+   "basis": "stated",
+   "brief": "Small female fallow deer, side view, plain background, no antlers. Warm fawn-brown coat with white spots along the back and flanks, cream belly and rump, dark eyes, alert ears. Slender legs, head slightly lowered to graze. Natural muted colours, low-poly.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "graze",
+    "flee"
+   ],
+   "colours": [
+    "fawn brown",
+    "off-white",
+    "dark brown",
+    "pale cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.85,
+   "input": {
+    "key": "fallow deer",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This small brown and white deer nibbles at the vegetation, glancing up every few seconds to look for danger with its\nliquid brown eyes.",
+     "kind": "multipede",
+     "level": "2",
+     "sex": "female"
+    },
+    "names": [
+     "A fallow deer",
+     "a fallow deer"
+    ],
+    "now": {
+     "archetype": "deer",
+     "how": "name",
+     "model": "quaternius/animals/Deer.gltf"
+    },
+    "race": "deer",
+    "room": [
+     "A fallow deer is grazing peacefully here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Lhun Valley",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A small, slender, antlerless doe with a warm brown coat dappled with white spots, a pale belly and a pale rump. She has large dark liquid eyes, ears always alert, and a head that lowers to graze and lifts every few moments to watch. Use the pack deer, recoloured to the dappled fallow coat.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "6403c6ae3b4d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0008",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This small brown and white deer nibbles at the vegetation",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text calls her a small brown and white deer, and she is a doe. The pack Deer body fits and needs only the spotted fallow colouring, with no antlers."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fallow-deer",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the user (Tripo Studio)",
+   "bytes": 1353044,
+   "file": "Dama_Fallow_Tripo.glb",
+   "installed": {
+    "asset": "assets/creatures/tripo/Dama_Fallow_Tripo.glb",
+    "pack": "tripo-studio-beasts-1-2026-10-27"
+   },
+   "job": "keep/tripo-studio/beasts-1/fallow-deer",
+   "md5": "ed0b193ac14ef6fd5d1acb7488200906",
+   "verdict": "accepted",
+   "when": "2026-10-27",
+   "why": "beasts-1: the most-met beasts; also on crippled deer"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "beasts-1",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/fallow-deer-model",
+   "sha256": "9fff46645ec76d55908412af554ea40d086f957547f0a80f6d38b9561b8f0d53",
+   "when": "2026-10-27"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fallow deer"
+ }
+}

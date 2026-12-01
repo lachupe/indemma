@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose pile of dried crumbled tobacco leaf, side view, plain background. Fine flakes in mixed light brown, dark brown and a few nearly black pieces, dry and matte, a low little mound.",
+   "category": "other",
+   "colours": [
+    "light brown",
+    "dark brown",
+    "near black"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The dried and crumbled pieces of Halfling's Leaf are very small and have a light to dark brown colour, some of them nearly black. The weed does seem to smell only lightly, yet if it is crushed, the scent becomes strong and aromatic.",
+    "identify": "plant",
+    "key": "pipe-weed",
+    "keywords": [
+     "weed",
+     "pipe-weed"
+    ],
+    "names": [
+     "some pipe-weed"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A small loose heap of dried, crumbled leaf in fine flakes. The flakes range from light brown to dark brown, with a few nearly black. There is no container.",
+   "material": [
+    "dried leaf"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "122479cf00c9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0043",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dried and crumbled pieces of Halfling's Leaf are very small and have a light to dark brown colour",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.05,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives small dried, crumbled pieces from light to dark brown, some nearly black. It is a pack item, so it is not shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pipe-weed",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pipe-weed"
+ }
+}

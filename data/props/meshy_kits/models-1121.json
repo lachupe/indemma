@@ -1,0 +1,690 @@
+{
+	"_comment": "PERF.35 (docs/tasks/backlog/perf/PERF.35.md): the final full takes of the model set of 2026-11-21 (pictures by the user in ChatGPT, Meshy image-to-3D meshy-t2.5, smart topology, every job approved by the user), never decimated. Greenery, rocks, fences, gate leaves and barrier walls finished at 2048 px (PERF.34 'Two levels': the full keep 2048); trees as the ten of trees-1119 (1024 px, smoothing angle 35, class tree). Wired in code: SideDraw.MODEL_OF (thicket, tuft, crown, log, rock, stone, scree, fence), NatureKit.REPLACED (the Kenney fern, stump, logs, mushrooms, flowers and the Quaternius flowering bush answer with these), FenceDoors (gate leaves), RoomBorders._plan_growth() (barrier stems, canes and fallen trunks), BarrierRocks, data/props/tree_trial.json (species, dead, young). Item 16's source is model-noplate.glb (tools/blender/drop_plate.py --island-height 0.2 --island-span 0.3: an island of 224 faces removed, the one edit the ticket allows). Sources: keep/meshy/models1121-<job>/.",
+	"kit": "models-1121",
+	"culture": "general",
+	"dest": "assets/props/meshy-models-1121",
+	"piece_prefix": "m1121_",
+	"texture": 2048,
+	"provenance": {
+		"id": "meshy-models-2026-11-21",
+		"name": "Meshy AI: the model set of 2026-11-21, full takes (greenery, rocks, fences, gates, barriers, trees)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures the user made in the ChatGPT desktop app from Indemma's prompts (docs/image-batches/2026-11-21-models*.md)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-21",
+		"notes": [
+			"About 1,245 credits of the user's Meshy balance on 2026-11-21 for the whole set (full, light, redos); jobs keep/meshy/models1121-<NNN-slug>; rejected takes kept there, not installed (PERF.35)."
+		]
+	},
+	"assign": {
+		"bracken": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						5,
+						8,
+						10
+					]
+				}
+			],
+			"why": "bracken, thistles and dock (PERF.35)"
+		},
+		"flowers": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						6,
+						7
+					]
+				},
+				{
+					"index": 1,
+					"items": [
+						6
+					]
+				},
+				{
+					"index": 2,
+					"items": [
+						6,
+						7
+					]
+				}
+			],
+			"why": "the wildflower and clover patches (PERF.35)"
+		},
+		"mushrooms": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						12
+					]
+				}
+			],
+			"why": "the forest mushroom cluster (PERF.35)"
+		},
+		"stumps": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						13,
+						28
+					]
+				}
+			],
+			"why": "the old cut and the splintered stump (PERF.35)"
+		},
+		"log": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						14
+					]
+				}
+			],
+			"why": "the small fallen log (PERF.35)"
+		},
+		"boulder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						17,
+						18,
+						19
+					]
+				}
+			],
+			"why": "the rounded boulder, the angular rock, the flat slab (PERF.35)"
+		},
+		"bush": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						9,
+						11,
+						16
+					]
+				}
+			],
+			"why": "the wild rose, the blackthorn, the hawthorn (PERF.35)"
+		},
+		"fence_run": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						22,
+						23
+					]
+				},
+				{
+					"index": 1,
+					"items": [
+						22
+					]
+				},
+				{
+					"index": 2,
+					"items": [
+						22,
+						23
+					]
+				}
+			],
+			"why": "the split-rail and the wattle runs (PERF.35)"
+		}
+	},
+	"items": {
+		"1": {
+			"target": [
+				{
+					"none": "side piece thicket (src/runtime/world/side_draw.gd MODEL_OF), in place of Forest_Edge_Thicket_Dark"
+				}
+			],
+			"name": "Thicket_Forest_Edge_Dense",
+			"piece": "thicket_dense",
+			"what": "a low dense forest-edge thicket, 3 m long, 1.4 m high: hazel, blackthorn and bramble grown together",
+			"source_file": {"path": "models1121-001-thicket-forest-edge-dense/model.glb", "name": "model.glb", "md5": "eda461fc870f900e52701095dea9e3f8", "time": "2026-11-21T11:09:50Z", "bytes": 2136048},
+			"height": 1.4,
+			"metallic": 0
+		},
+		"2": {
+			"target": [
+				{
+					"none": "side piece thicket (side_draw.gd MODEL_OF), beside the dense one"
+				}
+			],
+			"name": "Thicket_Forest_Edge_Open",
+			"piece": "thicket_open",
+			"what": "an open forest-edge thicket, 3 m long, 1.8 m high (the 3,000-face take)",
+			"source_file": {"path": "models1121-002-thicket-forest-edge-open-3000/model.glb", "name": "model.glb", "md5": "ef6e505a0a362f904c91c5e2641a985b", "time": "2026-11-21T10:34:45Z", "bytes": 2545372},
+			"height": 1.8,
+			"metallic": 0
+		},
+		"3": {
+			"target": [
+				{
+					"none": "side piece tuft (side_draw.gd MODEL_OF); full model on both levels"
+				}
+			],
+			"name": "Tussock",
+			"piece": "tussock",
+			"what": "a tussock of coarse wild grass, 0.8 m across, 0.6 m high",
+			"source_file": {"path": "models1121-003-tussock/model.glb", "name": "model.glb", "md5": "87910ddd4587e98782bc19a772272b60", "time": "2026-11-21T10:06:13Z", "bytes": 2509216},
+			"height": 0.6,
+			"metallic": 0
+		},
+		"4": {
+			"target": [
+				{
+					"none": "side piece crown (side_draw.gd MODEL_OF) and the hedge and band crowns (NatureKit.HEDGE_CROWNS through NatureKit.crown())"
+				}
+			],
+			"name": "Leaf_Crown_Clump",
+			"piece": "leaf_crown",
+			"what": "a loose rounded mass of tree leaves, no trunk, 2.5 m across",
+			"source_file": {"path": "models1121-004-leaf-crown-clump/model.glb", "name": "model.glb", "md5": "637c2bb777b868f7925737ca44b31994", "time": "2026-11-21T11:10:06Z", "bytes": 2155260},
+			"height": 1.8,
+			"metallic": 0
+		},
+		"5": {
+			"target": [
+				"bracken"
+			],
+			"name": "Bracken_Fern_Clump",
+			"piece": "bracken",
+			"what": "a clump of bracken, 1.2 m across, 1 m high",
+			"source_file": {"path": "models1121-005-bracken-fern-clump/model.glb", "name": "model.glb", "md5": "dc32cf521b13b0356f2e5c9caa95da94", "time": "2026-11-21T11:10:05Z", "bytes": 2471452},
+			"height": 1.0,
+			"metallic": 0
+		},
+		"6": {
+			"target": [
+				"flowers"
+			],
+			"name": "Wildflowers_Meadow_Patch",
+			"piece": "wildflowers",
+			"what": "a small patch of wild meadow flowers, 1 m across",
+			"source_file": {"path": "models1121-006-wildflowers-meadow-patch/model.glb", "name": "model.glb", "md5": "bda726b18134a723a63f25869903e80b", "time": "2026-11-21T11:10:22Z", "bytes": 2651468},
+			"height": 0.5,
+			"metallic": 0
+		},
+		"7": {
+			"target": [
+				"flowers"
+			],
+			"name": "Clover_Patch",
+			"piece": "clover",
+			"what": "a low patch of clover, 0.9 m across",
+			"source_file": {"path": "models1121-007-clover-patch/model.glb", "name": "model.glb", "md5": "8837a427b919767cd2a7c30bd83f355e", "time": "2026-11-21T11:13:30Z", "bytes": 1816064},
+			"height": 0.2,
+			"metallic": 0
+		},
+		"8": {
+			"target": [
+				"bracken"
+			],
+			"name": "Thistle_Clump",
+			"piece": "thistle",
+			"what": "a clump of spear thistles, 0.8 m across, 1 m high",
+			"source_file": {"path": "models1121-008-thistle-clump/model.glb", "name": "model.glb", "md5": "2269b3c9d7725e98bffc17dc724410b9", "time": "2026-11-21T11:16:10Z", "bytes": 2628608},
+			"height": 1.0,
+			"metallic": 0
+		},
+		"9": {
+			"target": [
+				"bush"
+			],
+			"name": "Wild_Rose_Briar",
+			"piece": "wild_rose",
+			"what": "a wild rose briar bush, 1.5 m across, 1.2 m high",
+			"source_file": {"path": "models1121-009-wild-rose-briar/model.glb", "name": "model.glb", "md5": "df9f17e08d83174d718aa22de60e11a3", "time": "2026-11-21T11:13:46Z", "bytes": 2000468},
+			"height": 1.2,
+			"metallic": 0
+		},
+		"10": {
+			"target": [
+				"bracken"
+			],
+			"name": "Dock_Weeds_Clump",
+			"piece": "dock_weeds",
+			"what": "a clump of common weeds (dock), 1 m across",
+			"source_file": {"path": "models1121-010-dock-weeds-clump/model.glb", "name": "model.glb", "md5": "1716b9df91dfab85a832ddb72b1b852d", "time": "2026-11-21T11:13:30Z", "bytes": 2572264},
+			"height": 0.7,
+			"metallic": 0
+		},
+		"11": {
+			"target": [
+				"bush"
+			],
+			"name": "Blackthorn_Scrub",
+			"piece": "blackthorn",
+			"what": "a dense blackthorn bush, a plain dark dome, 1.8 m across",
+			"source_file": {"path": "models1121-011-blackthorn-thorn-scrub-r2/model.glb", "name": "model.glb", "md5": "34940da0440d693973fd31d5423ef6b7", "time": "2026-11-21T11:45:40Z", "bytes": 2079320},
+			"height": 1.5,
+			"metallic": 0
+		},
+		"12": {
+			"target": [
+				"mushrooms"
+			],
+			"name": "Mushrooms_Forest_Cluster",
+			"piece": "mushrooms",
+			"what": "a cluster of forest mushrooms, 0.5 m across",
+			"source_file": {"path": "models1121-012-mushrooms-forest-cluster/model.glb", "name": "model.glb", "md5": "4ef39ca18a8311c940a34a5a9870ad97", "time": "2026-11-21T11:13:30Z", "bytes": 2796212},
+			"height": 0.3,
+			"metallic": 0
+		},
+		"13": {
+			"target": [
+				"stumps"
+			],
+			"name": "Stump_Old_Cut",
+			"piece": "stump_cut",
+			"what": "an old cut tree stump, 1 m across, 0.6 m high",
+			"source_file": {"path": "models1121-013-stump-old-cut/model.glb", "name": "model.glb", "md5": "a970ae60471ffb37abee008652dc0df4", "time": "2026-11-21T11:13:15Z", "bytes": 3331940},
+			"height": 0.6,
+			"metallic": 0
+		},
+		"14": {
+			"target": [
+				"log",
+				{
+					"none": "side piece log (side_draw.gd MODEL_OF) and a barrier's fallen trunk (RoomBorders._plan_growth())"
+				}
+			],
+			"name": "Log_Fallen_Small",
+			"piece": "log_fallen",
+			"what": "a fallen log, 3 m long, 0.5 m thick",
+			"source_file": {"path": "models1121-014-log-fallen-small/model.glb", "name": "model.glb", "md5": "2ef396e697b1ae5fe2d7cfeeb527d48c", "time": "2026-11-21T11:13:14Z", "bytes": 3608772},
+			"height": 0.5,
+			"metallic": 0
+		},
+		"16": {
+			"target": [
+				"bush"
+			],
+			"name": "Hawthorn_Bush",
+			"piece": "hawthorn",
+			"what": "a round hawthorn bush, 2 m across, 1.8 m high (its base plate removed; blossom lost)",
+			"source_file": {"path": "models1121-016-hawthorn-bush-blossom/model-noplate.glb", "name": "model-noplate.glb", "md5": "3bc502fb8abf06d486c96a02e997d3af", "time": "2026-11-21T12:31:26Z", "bytes": 2229620},
+			"height": 1.8,
+			"metallic": 0
+		},
+		"17": {
+			"target": [
+				"boulder",
+				{
+					"none": "side pieces rock and stone (side_draw.gd MODEL_OF) and BarrierRocks"
+				}
+			],
+			"name": "Boulder_Rounded",
+			"piece": "boulder",
+			"what": "a rounded weathered boulder, 1.5 m across, 1 m high",
+			"source_file": {"path": "models1121-017-boulder-rounded/model.glb", "name": "model.glb", "md5": "d1855762c1826269d4153d0b175d7518", "time": "2026-11-21T10:31:40Z", "bytes": 3490940},
+			"height": 1.0,
+			"metallic": 0
+		},
+		"18": {
+			"target": [
+				"boulder",
+				{
+					"none": "side pieces rock and stone (side_draw.gd MODEL_OF) and BarrierRocks"
+				}
+			],
+			"name": "Rock_Angular",
+			"piece": "rock_angular",
+			"what": "an angular broken rock, 1.4 m across, 1.1 m high",
+			"source_file": {"path": "models1121-018-rock-angular/model.glb", "name": "model.glb", "md5": "7fef603d27a0e4d7c3f3465d823390c2", "time": "2026-11-21T11:10:06Z", "bytes": 3050792},
+			"height": 1.1,
+			"metallic": 0
+		},
+		"19": {
+			"target": [
+				"boulder",
+				{
+					"none": "side pieces rock and stone (side_draw.gd MODEL_OF) and BarrierRocks"
+				}
+			],
+			"name": "Rock_Flat_Slab",
+			"piece": "rock_slab",
+			"what": "a low flat slab of rock, 1.8 m long, 0.5 m high",
+			"source_file": {"path": "models1121-019-rock-flat-slab/model.glb", "name": "model.glb", "md5": "a464004e87eb8e0ec057f0ef03052648", "time": "2026-11-21T11:12:59Z", "bytes": 3187952},
+			"height": 0.5,
+			"metallic": 0
+		},
+		"20": {
+			"target": [
+				{
+					"none": "side piece stone, small (side_draw.gd MODEL_OF)"
+				}
+			],
+			"name": "Stones_Small_Cluster",
+			"piece": "stones",
+			"what": "a small cluster of five or six loose fieldstones, 0.8 m across",
+			"source_file": {"path": "models1121-020-stones-small-cluster/model.glb", "name": "model.glb", "md5": "1e8c1bfb4fddea24ef643df926900974", "time": "2026-11-21T11:16:26Z", "bytes": 2960584},
+			"height": 0.3,
+			"metallic": 0
+		},
+		"21": {
+			"target": [
+				{
+					"none": "side piece scree (side_draw.gd MODEL_OF)"
+				}
+			],
+			"name": "Scree_Heap",
+			"piece": "scree",
+			"what": "a low heap of scree, 2 m across, 0.8 m high",
+			"source_file": {"path": "models1121-021-scree-heap/model.glb", "name": "model.glb", "md5": "5e15471484131b86cddb3b811350754f", "time": "2026-11-21T11:16:25Z", "bytes": 2833768},
+			"height": 0.8,
+			"metallic": 0
+		},
+		"22": {
+			"target": [
+				"fence_run",
+				{
+					"none": "side piece fence (side_draw.gd MODEL_OF)"
+				}
+			],
+			"name": "Fence_Split_Rail_Run",
+			"piece": "fence_split_rail",
+			"what": "a straight run of split-rail fence, 3 m long, 1.2 m high",
+			"source_file": {"path": "models1121-022-split-rail-fence-run/model.glb", "name": "model.glb", "md5": "6a47d1bda0f178a941ca9111eaebd658", "time": "2026-11-21T10:31:40Z", "bytes": 3646472},
+			"height": 1.2,
+			"metallic": 0
+		},
+		"23": {
+			"target": [
+				"fence_run",
+				{
+					"none": "side piece fence (side_draw.gd MODEL_OF), one side in four"
+				}
+			],
+			"name": "Fence_Wattle_Run",
+			"piece": "fence_wattle",
+			"what": "a straight panel of wattle fence, 2 m long, 1.3 m high",
+			"source_file": {"path": "models1121-023-wattle-fence-run/model.glb", "name": "model.glb", "md5": "ef1b4d7f4e1a121a50648ed27db6acfe", "time": "2026-11-21T11:16:11Z", "bytes": 2816392},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"24": {
+			"target": [
+				{
+					"none": "a dead tree of the tree trial (data/props/tree_trial.json deep_dead, moods), not a prop kind"
+				}
+			],
+			"name": "Tree_Dead_Spreading",
+			"piece": "dead_spreading",
+			"what": "a dead oak, 11 m: grey peeled trunk, five or six heavy crooked bare limbs spreading wide",
+			"source_file": {"path": "models1121-024-dead-tree-spreading/model.glb", "name": "model.glb", "md5": "d85949eead99844c3208f6006b9a7840", "time": "2026-11-21T10:31:25Z", "bytes": 3909784},
+			"height": 11,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"25": {
+			"target": [
+				{
+					"none": "a dead tree of the tree trial (tree_trial.json)"
+				}
+			],
+			"name": "Tree_Dead_Tall_Bare",
+			"piece": "dead_tall",
+			"what": "a tall gnarled dead tree, 15 m, a narrow crown of thin crooked leafless branches",
+			"source_file": {"path": "models1121-025-dead-tree-tall-bare/model.glb", "name": "model.glb", "md5": "c0eb3ad5a46d65c001cba8aaee7d1e1b", "time": "2026-11-21T11:09:50Z", "bytes": 3643628},
+			"height": 15,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"26": {
+			"target": [
+				{
+					"none": "a dead tree of the tree trial (tree_trial.json)"
+				}
+			],
+			"name": "Tree_Dead_Leaning",
+			"piece": "dead_leaning",
+			"what": "an old dead tree leaning thirty degrees, 9 m long",
+			"source_file": {"path": "models1121-026-dead-tree-leaning/model.glb", "name": "model.glb", "md5": "3a7abd9319b2a89fc78a41d801ff1c5f", "time": "2026-11-21T11:12:59Z", "bytes": 3365536},
+			"height": 7.8,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"27": {
+			"target": [
+				{
+					"none": "a dead tree of the tree trial (tree_trial.json)"
+				}
+			],
+			"name": "Tree_Dead_Snag",
+			"piece": "dead_snag",
+			"what": "a standing dead snag, 5 m, a jagged splintered top",
+			"source_file": {"path": "models1121-027-dead-snag-broken/model.glb", "name": "model.glb", "md5": "38ff655666224d65b4d0e50fdc5dfad2", "time": "2026-11-21T11:16:10Z", "bytes": 3846060},
+			"height": 5,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"28": {
+			"target": [
+				"stumps"
+			],
+			"name": "Stump_Splintered",
+			"piece": "stump_splintered",
+			"what": "a broken tree stump, 1.2 m across, 1.3 m high, splintered",
+			"source_file": {"path": "models1121-028-stump-splintered/model.glb", "name": "model.glb", "md5": "855a2ce6a1f572b2c40dfea5cb9d3de2", "time": "2026-11-21T11:16:27Z", "bytes": 3847816},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"29": {
+			"target": [
+				{
+					"none": "a young tree of the tree trial (tree_trial.json young)"
+				}
+			],
+			"name": "Tree_Young_Broadleaf",
+			"piece": "young_broadleaf",
+			"what": "a young broadleaf tree, 4 m, a small open crown",
+			"source_file": {"path": "models1121-029-young-broadleaf-sapling/model.glb", "name": "model.glb", "md5": "fef1f922a1d9e896bbc47cfa7d343aeb", "time": "2026-11-21T10:31:25Z", "bytes": 2666328},
+			"height": 4,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"30": {
+			"target": [
+				{
+					"none": "a young tree of the tree trial (tree_trial.json young)"
+				}
+			],
+			"name": "Tree_Young_Fir",
+			"piece": "young_fir",
+			"what": "a young fir, 3 m, a narrow cone of five or six tiers",
+			"source_file": {"path": "models1121-030-young-conifer-small-fir/model.glb", "name": "model.glb", "md5": "dfc425de720eb197173227645a0073f2", "time": "2026-11-21T11:09:50Z", "bytes": 2330964},
+			"height": 3,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"31": {
+			"target": [
+				{
+					"none": "the poplar and aspen of the tree trial (tree_trial.json species)"
+				}
+			],
+			"name": "Tree_Slender_Poplar",
+			"piece": "poplar",
+			"what": "a tall slender poplar, 15 m, a narrow upright column of crown",
+			"source_file": {"path": "models1121-031-slender-poplar/model.glb", "name": "model.glb", "md5": "c8ecc8ebbeb008e973044c85016072bc", "time": "2026-11-21T11:18:59Z", "bytes": 2770748},
+			"height": 15,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"32": {
+			"target": [
+				{
+					"none": "the yew of the tree trial (tree_trial.json species)"
+				}
+			],
+			"name": "Tree_Yew",
+			"piece": "yew",
+			"what": "an old yew, 8 m, a broad dense rounded dome of very dark needles",
+			"source_file": {"path": "models1121-032-yew-round-conifer/model.glb", "name": "model.glb", "md5": "d64ad1b2a35db1f838ad0dd70545de1b", "time": "2026-11-21T11:19:15Z", "bytes": 2685584},
+			"height": 8,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"33": {
+			"target": [
+				{
+					"none": "Mirkwood's dark wood of the tree trial (tree_trial.json deep, regions)"
+				}
+			],
+			"name": "Tree_Mirkwood_Oak",
+			"piece": "mirkwood_oak",
+			"what": "a dark forest oak, 16 m, ivy and lichen, a high dense dark crown",
+			"source_file": {"path": "models1121-033-mirkwood-dark-oak/model.glb", "name": "model.glb", "md5": "c588b909795c10cad422781d4d42e3e9", "time": "2026-11-21T11:19:15Z", "bytes": 2824708},
+			"height": 16,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"34": {
+			"target": [
+				{
+					"none": "the ash of the tree trial (tree_trial.json species)"
+				}
+			],
+			"name": "Tree_Ash",
+			"piece": "ash",
+			"what": "an ash tree, 14 m, a light airy crown of five or six feathery masses",
+			"source_file": {"path": "models1121-034-ash-tree/model.glb", "name": "model.glb", "md5": "b6ecbbd299e08f646b27753bc71a0a60", "time": "2026-11-21T11:19:00Z", "bytes": 3075784},
+			"height": 14,
+			"metallic": 0,
+			"tree": true,
+			"class": "tree",
+			"texture": 1024,
+			"angle": 35
+		},
+		"35": {
+			"target": [
+				{
+					"none": "the canes of a barrier of growth (RoomBorders._plan_growth(), layer bramble)"
+				}
+			],
+			"name": "Barrier_Bramble",
+			"piece": "barrier_bramble",
+			"what": "a sprawling bramble patch, 4 m long, 1.8 m high: a low row of reddish arching canes",
+			"source_file": {"path": "models1121-035-bramble-barrier-wall-r3/model.glb", "name": "model.glb", "md5": "106f72e05ddfd3164f812c70d04332c4", "time": "2026-11-21T11:50:46Z", "bytes": 3189376},
+			"height": 1.8,
+			"metallic": 0
+		},
+		"36": {
+			"target": [
+				{
+					"none": "the stems of a barrier of growth (RoomBorders._plan_growth(), layers stem and snag)"
+				}
+			],
+			"name": "Barrier_Thorn_Hedge",
+			"piece": "barrier_thorn_hedge",
+			"what": "an old overgrown hawthorn hedge, 4 m long, 2.6 m high",
+			"source_file": {"path": "models1121-036-thorn-hedge-barrier-r3/model.glb", "name": "model.glb", "md5": "0582d0797a2d744a1c0d3780f319d017", "time": "2026-11-21T11:51:01Z", "bytes": 2864736},
+			"height": 2.6,
+			"metallic": 0
+		},
+		"37": {
+			"target": [
+				{
+					"none": "the stems of a barrier of growth (RoomBorders._plan_growth(), layers stem and snag)"
+				}
+			],
+			"name": "Barrier_Undergrowth",
+			"piece": "barrier_undergrowth",
+			"what": "old-forest undergrowth, 4 m long, 3 m high: thin saplings, holly, ivy",
+			"source_file": {"path": "models1121-037-tangled-undergrowth-barrier-r3/model.glb", "name": "model.glb", "md5": "6c99df3cba5254434a5f418c833bdb42", "time": "2026-11-21T11:51:32Z", "bytes": 2352496},
+			"height": 3.0,
+			"metallic": 0
+		},
+		"38": {
+			"target": [
+				{
+					"none": "the leaf of a field gate (FenceDoors, the record's leaf field_gate)"
+				}
+			],
+			"name": "Gate_Leaf_Field",
+			"piece": "gate_field",
+			"what": "a timber field gate leaf, 3 m wide, 1.3 m high",
+			"source_file": {"path": "models1121-038-field-gate-leaf/model.glb", "name": "model.glb", "md5": "3bc235d6bbaff3328502987c24342964", "time": "2026-11-21T11:19:00Z", "bytes": 3552780},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"39": {
+			"target": [
+				{
+					"none": "the leaf of a wattle or hurdle gate (FenceDoors: a door whose name says wattle or hurdle)"
+				}
+			],
+			"name": "Gate_Leaf_Wattle",
+			"piece": "gate_wattle",
+			"what": "a wattle hurdle gate leaf, 1.5 m wide, 1.3 m high",
+			"source_file": {"path": "models1121-039-wattle-gate-leaf/model.glb", "name": "model.glb", "md5": "626769ec60c1ba30126ebb8c9c0ea207", "time": "2026-11-21T11:19:14Z", "bytes": 2946432},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"40": {
+			"target": [
+				{
+					"none": "the leaf of a palisade gate (FenceDoors, the record's leaf palisade_gate)"
+				}
+			],
+			"name": "Gate_Leaf_Palisade",
+			"piece": "gate_palisade",
+			"what": "a palisade gate leaf, 2 m wide, 3 m high, pointed logs",
+			"source_file": {"path": "models1121-040-palisade-gate-leaf/model.glb", "name": "model.glb", "md5": "3b332c9f9cd11ebe37c9ea0992e46044", "time": "2026-11-21T11:18:59Z", "bytes": 2936284},
+			"height": 3.0,
+			"metallic": 0
+		}
+	}
+}

@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "old",
+   "archetype": "wizard",
+   "basis": "implied",
+   "brief": "A bent old man with a long grey-white beard, standing in neutral A-pose, full body, plain background. Hooded cloak of dirty white and ash-grey wool, ragged and patched at the hem, a rope belt, worn brown boots. Leaning on a plain dark wooden staff. Muted colours, low-poly.",
+   "build": "lean",
+   "carries": [
+    "plain wooden staff"
+   ],
+   "clips": [
+    "cast",
+    "talk"
+   ],
+   "colours": [
+    "soiled white",
+    "ash grey",
+    "mud brown",
+    "dark wood"
+   ],
+   "culture": "istari",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "old man (saruman)",
+    "names": [
+     "An old man (Saruman)"
+    ],
+    "now": {
+     "archetype": "man",
+     "how": "notable saruman",
+     "model": "standout7/fantasy-heroes/Wizard.fbx"
+    },
+    "race": "wizard",
+    "room": [],
+    "side": "shadow"
+   },
+   "look": "The pack Wizard reworked into a fallen wizard in disguise: an old man, bent and long-bearded, in a dirty, tattered grey-white cloak and hood. He leans on a plain staff, and his face is sly under the hood. Strip any finery, and dull and stain the robe.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9726d6210370",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An old man (Saruman)",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name says a wizard disguised as an old man, so the Wizard body stays but should look like the shabby beggar of the late Third Age, not a splendid mage."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:old-man-saruman",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "old man (saruman)"
+ }
+}

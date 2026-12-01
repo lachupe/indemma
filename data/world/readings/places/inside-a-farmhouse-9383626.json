@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-farmhouse-9383626",
+ "space": "space:inside-a-farmhouse",
+ "bundle_hash": "eb56403cf85c",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An elven farmhouse by a pasture near the Grey Havens, its several rooms along one corridor read as one room: a main room with a great oven, table and beds, and a storeroom, all lit by windows. A trapdoor at the end of the corridor leads down a set of stairs into a dug root cellar propped with planks and floored with flat stones.",
+ "kind": "farmhouse",
+ "rooms": [
+  {
+   "key": "mume:13707241",
+   "name": "Inside a Farmhouse",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This farmhouse consists of a several rooms"
+  },
+  {
+   "key": "mume:5898411",
+   "name": "Root Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this crude cellar was dug"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:5898411",
+   "exit": "up",
+   "to": "mume:13707241",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A set of stairs allows access to a trapdoor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A trap door at the end of the corridor leads down",
+   "A set of stairs allows access to a trapdoor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13707241",
+   "exit": "south",
+   "to": "Pasture by a Farm",
+   "what": "the farmhouse's front door onto the pasture"
+  }
+ ],
+ "doubts": [
+  "The cellar is dug under the house, propped with planks and floored with stones: under_rock and built are written because the vocabulary has no cellar; the drawing should keep it under the house.",
+  "The one room stands for a house of several rooms along a corridor, the cellar's trapdoor at the corridor's end: the house wants room for more than one cell."
+ ]
+}

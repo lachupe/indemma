@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very long plain wooden longbow carved from one dark reddish-brown yew stave, slim tapering limbs, a slightly thicker smooth grip in the middle, a sharp notch at each tip holding a tight pale tan string, gentle curve, upright side view, plain light background",
+   "category": "weapon",
+   "colours": [
+    "dark reddish brown",
+    "pale tan",
+    "dull amber"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "At seven feet it is taller than the figure, so the stock bow may need scaling up."
+   ],
+   "fit": "kit",
+   "hands": 2,
+   "input": {
+    "consider": {
+     "accuracy": "excellent",
+     "damage": "considerable",
+     "speed": "fast",
+     "weight_words": "three pounds"
+    },
+    "description": "This marvellous piece of carpentry has been carefully carved from a single, dark-reddish branch of the yew tree, well-known amongst foresters for its incredible flexibility and pliancy. At each end of the seven foot long bow you see a sharp notch, to which a tough string has been tightened.",
+    "identify": "missile weapon",
+    "key": "yew longbow",
+    "keywords": [
+     "longbow",
+     "bow",
+     "yew",
+     "fweapon"
+    ],
+    "names": [
+     "a yew longbow"
+    ],
+    "now": {},
+    "type": "Missile Weapons",
+    "weight": 146
+   },
+   "kit": "bow",
+   "look": "A very long, plain self bow carved from a single stave of dark reddish yew. It tapers evenly from a thicker grip to slim limbs, with a sharp nock cut at each tip. A tough pale string is drawn tight between the nocks. The wood is smooth and well kept, with no inlay or binding beyond a simple grip.",
+   "material": [
+    "wood",
+    "sinew"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5682a572c342",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0038",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "carved from a single, dark-reddish branch of the yew tree",
+   "shown": "in hand",
+   "size_m": [
+    2.13,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "This is a plain single-stave longbow with no decoration, so the stock bow kit fits. It only needs the length set to seven feet and the wood tinted dark reddish."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yew-longbow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yew longbow"
+ }
+}

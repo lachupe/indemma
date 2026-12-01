@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long dark brown leather sword scabbard, its surface inlaid with swirling gold and silver wire patterns curling around small set gemstones, metal throat and tip fittings, a leather belt loop near the top, laid flat, side view, plain background",
+   "category": "container",
+   "colours": [
+    "dark brown",
+    "dim gold",
+    "tarnished silver",
+    "deep red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colours of the stones are not named.",
+    "The text does not say whether it is shaped for a straight blade or a curved one."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "The leather of this scabbard has been inlaid with gold and silver designs, gracefully swirling around precious stones.",
+    "flags": [
+     "for slashing weapons",
+     "Closeable"
+    ],
+    "identify": "sheath for slashing weapons",
+    "key": "ornate scabbard",
+    "keywords": [
+     "scabbard",
+     "sheath",
+     "ornate"
+    ],
+    "names": [
+     "an ornate scabbard"
+    ],
+    "now": {},
+    "type": "Sheath",
+    "weight": 132
+   },
+   "kit": "",
+   "look": "A long leather scabbard for a sword. Its face is inlaid with swirling designs of gold and silver wire that curl around small set gemstones. It has a metal throat and chape and a belt loop near the top.",
+   "material": [
+    "leather",
+    "gold",
+    "silver",
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5de2e45cd3b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0020",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "inlaid with gold and silver designs, gracefully swirling around precious stones",
+   "shown": "at belt",
+   "size_m": [
+    0.95,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text names leather inlaid with swirling gold and silver around precious stones. As a sheath for slashing weapons it hangs at the belt, and no kit covers it. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ornate-scabbard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ornate scabbard"
+ }
+}

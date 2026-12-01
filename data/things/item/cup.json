@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "guess",
+   "brief": "A plain small drinking cup of turned brown wood, straight sides, flat base, no handle, filled with clear water, worn rim, side view, plain background",
+   "category": "container",
+   "colours": [
+    "mid brown",
+    "dark brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The material of the cup is not stated; wood or clay are equally likely."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "It is full of a clear liquid.",
+    "flags": [
+     "39 water"
+    ],
+    "identify": "drink container",
+    "key": "cup",
+    "keywords": [
+     "cup"
+    ],
+    "names": [
+     "a cup"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A plain small drinking cup with straight sides and a flat base, filled with clear water. The text gives no material, so it is shown as simple turned wood. It has light wear on the rim.",
+   "material": [
+    "wood"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5e7810af6f2c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "shown": "in hand",
+   "size_m": [
+    0.08,
+    0.08,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text only says it is full of a clear liquid. A plain common cup suits it, and its weight of about 110 g fits small wood or clay."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cup",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cup"
+ }
+}

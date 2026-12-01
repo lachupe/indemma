@@ -1,0 +1,92 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small stout man of child height, full body, neutral A-pose, plain background: round cheerful face, curly brown hair, undyed linen shirt, moss green waistcoat, grey canvas apron, brown breeches, bare hairy feet, wicker basket of silver fish on one arm, holding up a fish in the other hand, low-poly, muted colours",
+   "build": "stocky",
+   "carries": [
+    "basket of fish",
+    "a fish"
+   ],
+   "clips": [
+    "shout",
+    "gesture"
+   ],
+   "colours": [
+    "undyed linen",
+    "canvas grey",
+    "moss green",
+    "reed tan"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.05,
+   "input": {
+    "key": "line:a hobbit fishtrader loudly advertises his fresh fish here",
+    "names": [],
+    "now": {
+     "archetype": "fish",
+     "how": "name",
+     "model": "silhouettes/fish.tscn"
+    },
+    "race": "hobbit",
+    "room": [
+     "A hobbit fishtrader loudly advertises his fresh fish here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road",
+     "the Shire"
+    ]
+   },
+   "look": "A stout, cheerful halfling trader in a linen shirt, a canvas apron and a waistcoat, barefoot. He holds a fish up in one hand and has a wicker basket of fish on his arm. He calls out loudly.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7af81245aee9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A hobbit fishtrader loudly advertises his fresh fish here.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The name match drew a fish instead of the trader. He needs a hobbit body carrying his wares; a pack hobbit villager could serve as the base."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-hobbit-fishtrader-loudly-advertises-his-fresh-fish-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a hobbit fishtrader loudly advertises his fresh fish here"
+ }
+}

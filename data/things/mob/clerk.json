@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "An idle bath-house attendant man in neutral A-pose, full body, plain background. Pale face, lank dark hair. Loose undyed linen tunic to the knee, pale grey wool sash at the waist, light brown leather sandals, a folded off-white towel over one forearm. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "folded towel"
+   ],
+   "clips": [
+    "sit",
+    "yawn"
+   ],
+   "colours": [
+    "undyed linen",
+    "pale grey wool",
+    "light brown leather",
+    "off-white towel"
+   ],
+   "culture": "dunadan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "clerk",
+    "names": [
+     "A clerk"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A clerk sits here, lazily tending to the thermal baths."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A soft, idle townsman with a pale face and lank dark hair. He wears a loose undyed linen tunic suited to the warm damp of the baths, with a grey wool sash and sandals. A towel hangs over one arm. He slouches on a stool, lazy and bored; the monk robe becomes this light bath-house dress.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "29764f2471f8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0015",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "sits here, lazily tending to the thermal baths",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He 'sits here, lazily tending to the thermal baths', so he wears light linen and sits idle. The civilian body fits with a change of clothes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:clerk",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "clerk"
+ }
+}

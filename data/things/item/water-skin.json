@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small leather water skin, rounded pouch of thin brown leather with tight stitched seams, narrow neck drawn shut and tied with a leather lace, short carrying strap, creased darkened leather, side view, plain light grey background",
+   "category": "container",
+   "colours": [
+    "brown",
+    "dark tan"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "five pounds"
+    },
+    "description": "This is a piece of thin leather which has been shaped and sewn tightly so as to hold over a quart of water. It can be filled or drunk from using an opening which can be drawn shut and fastened with a lace.",
+    "flags": [
+     "157 water"
+    ],
+    "identify": "drink container",
+    "key": "water skin",
+    "keywords": [
+     "skin",
+     "waterskin"
+    ],
+    "names": [
+     "a water skin"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 209
+   },
+   "kit": "",
+   "look": "A small, rounded pouch of thin leather sewn tightly along its seams. The narrow neck is gathered shut with a leather lace. It hangs from a short strap at the hip, darkened and creased by use.",
+   "material": [
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "956249356142",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "thin leather which has been shaped and sewn tightly",
+   "shown": "at belt",
+   "size_m": [
+    0.3,
+    0.2,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes thin, tightly sewn leather holding a quart, with a drawstring opening fastened by a lace."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:water-skin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "water skin"
+ }
+}

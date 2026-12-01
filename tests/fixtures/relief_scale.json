@@ -1,0 +1,18 @@
+{
+  "_comment": "The rooms section of a relief_scale layer for tests/relief_scale_smoke.gd (ReliefScale, TODO R.2 L4-B), without an overlay's header: the test writes it out as a layer where OverlaySchema declares relief_scale, and merges it in memory until then.",
+  "rooms": {
+    "101": {"relief_scale": 0.8},
+    "102": {"relief_scale": 0.8},
+    "103": {"relief_scale": 0.8},
+    "111": {"relief_scale": 0.8},
+    "112": {"relief_scale": 0.8},
+    "113": {"relief_scale": 0.8},
+    "121": {"relief_scale": 0.8},
+    "122": {"relief_scale": 0.8},
+    "123": {"relief_scale": 0.8},
+    "100": {"relief_scale": 0.8},
+    "105": {"relief_scale": 0.8},
+    "60": {"relief_scale": 0.8},
+    "61": {"relief_scale": 0.8}
+  }
+}

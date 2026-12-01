@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin delicate copper key with a small ring bow, slender shank and small bit, dull copper colour with patches of green verdigris corrosion, laid flat, side view, plain background",
+   "category": "tool",
+   "colours": [
+    "dull copper",
+    "verdigris green",
+    "dark brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "A simple key made of copper, it is very light and delicate. Patches of green can be seen where the key has begun to decay.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "small copper key",
+    "keywords": [
+     "key",
+     "copper",
+     "small"
+    ],
+    "names": [
+     "a small copper key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A thin, delicate copper key with a small ring bow, a slender shank and a small bit. Patches of green verdigris spread over the surface where it has begun to decay.",
+   "material": [
+    "copper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "e753a7b45f1f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0054",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Patches of green can be seen where the key has begun to decay",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.02,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a light, delicate copper key with green patches of decay."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-copper-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small copper key"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A middle-aged man with short black hair and a scarred, stern face, upright soldierly stance, wearing a plain muted blue wool shirt, brown trousers and sturdy dark leather boots, holding a plain worn steel longsword. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "longsword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "muted blue wool",
+    "brown wool",
+    "dark leather",
+    "worn steel"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.8,
+   "input": {
+    "key": "bree cityguard",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A middle-aged man, clad in ordinary fashion, stands before you. His short, raven-black hair and military countenance\ngive away his identity as one of the Chief's personal guards. His job of keeping order in Bree and defending it has\ngiven him a wary attitude and a scarred, grim face. Still he gives comfort to the people of Bree with his smile.",
+     "gear": [
+      "a longsword (wielded)",
+      "a blue shirt (worn on body)",
+      "a brown pair of pants (worn on legs)",
+      "a sturdy pair of rigid leather boots (worn on feet)",
+      "a ring (worn on finger)"
+     ],
+     "kind": "humanoid",
+     "level": "12",
+     "sex": "male"
+    },
+    "names": [
+     "a Bree cityguard"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A middle-aged man of soldierly bearing with short raven-black hair and a grim, scarred face that can break into a smile. He is dressed in ordinary fashion: a blue wool shirt, brown trousers and sturdy leather boots, with a ring on one finger. He carries a longsword.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "47fbe2560af7",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "clad in ordinary fashion, stands before you. His short, raven-black hair and military countenance",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text says he is clad in ordinary fashion, with raven-black hair and a scarred, grim face, and the gear lists a blue shirt, brown pants and a longsword. The Monk model does not fit."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bree-cityguard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bree cityguard"
+ }
+}

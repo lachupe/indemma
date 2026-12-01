@@ -1,0 +1,9 @@
+# godot-cpp is cloned by tools/build_native.sh; the build folder is its own.
+godot-cpp/
+build/
+build-gags/
+build-mumecore/
+# The Tracy build (tools/build_tracy.sh): Tracy's sources, the build folder, the library.
+tracy/tracy-src/
+tracy/build/
+tracy/bin/

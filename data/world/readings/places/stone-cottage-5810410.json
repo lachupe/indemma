@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "stone-cottage-5810410",
+ "space": "space:stone-cottage",
+ "bundle_hash": "726b3ff62b04",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An old, long-abandoned stone cottage stands atop the bluffs, entered by a door in its southern wall, with windows looking down on the valley. Under a carpet a hidden trapdoor leads down small ladders to a cramped stone cellar; its narrow alcove to the north ends at a rock wall where a lever opens a hidden stone door east into a round armoury carved from the bedrock.",
+ "kind": "cottage",
+ "rooms": [
+  {
+   "key": "mume:13920453",
+   "name": "Stone Cottage",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This cottage has been made out of stone."
+  },
+  {
+   "key": "fp:b39e26e044d1",
+   "name": "Dusty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "low-hanging roof of this small cellar"
+  },
+  {
+   "key": "fp:82cb31880d49",
+   "name": "Cramped Alcove in a Dusty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "implied",
+   "quote": "stops at a grey rock wall"
+  },
+  {
+   "key": "fp:0d8fa12e3ce6",
+   "name": "Hidden Armoury",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This round underground chamber"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:b39e26e044d1",
+   "exit": "up",
+   "to": "mume:13920453",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "small ladders lead up to a trapdoor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "small ladders lead up to a trapdoor",
+   "a trapdoor in the ceiling",
+   "This round underground chamber"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:13920453",
+   "exit": "south",
+   "to": "Atop Bluffs",
+   "what": "the cottage door in its southern wall, onto the bluff top"
+  }
+ ],
+ "doubts": [
+  "The cellar, its alcove and the armoury are under the cottage (a cellar with a trapdoor): the drawing should keep them under the house, though the armoury lies one cell east of the alcove and may reach past the cottage's footprint.",
+  "The Dusty Cellar is masonry and beams (built) while the Hidden Armoury is carved from bedrock and reinforced with bricks (hewn); the alcove, with its rock wall and floor of smooth rocks, could be either.",
+  "The terrain INDOORS on the three underground rooms is the mapper's symbol; the text puts them under rock below the cottage.",
+  "MMapper draws the cellar one cell north of the cottage on the same level; the trapdoor and ladders say it lies directly under it."
+ ]
+}

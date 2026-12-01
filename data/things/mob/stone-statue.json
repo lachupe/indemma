@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "construct",
+   "basis": "implied",
+   "brief": "Huge carved stone statue of a tall robed warrior with a plain tall helm, weathered honey-grey stone, chipped edges, moss in carved folds, blank calm face, heavy stone hands, standing upright, full body, plain background, low-poly",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_smash",
+    "awaken"
+   ],
+   "colours": [
+    "weathered honey-grey stone",
+    "moss green",
+    "lichen ochre"
+   ],
+   "culture": "noldor",
+   "doubts": [
+    "The text does not say what the statue depicts; a robed warrior is a guess fitting the ruins."
+   ],
+   "fit": "new",
+   "height_m": 3.2,
+   "input": {
+    "key": "stone statue",
+    "names": [
+     "A stone statue"
+    ],
+    "now": {
+     "archetype": "construct",
+     "how": "name",
+     "model": "standout7/golem/Rock_Golem.fbx"
+    },
+    "race": "statue",
+    "room": [
+     "A huge statue made of stone suddenly turns to life."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Eregion",
+     "the Central Anduin Vale",
+     "the Lhun Valley"
+    ]
+   },
+   "look": "A huge carved statue of a robed, helmed warrior in weathered honey-grey ashlar stone, with moss in the folds and chipped edges. Its face is smooth and expressionless. It moves stiffly with heavy fists rather than as a rough boulder golem.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e92b8a8d686b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0010",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A huge statue made of stone suddenly turns to life.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text says a huge statue of stone, and in Eregion that means carved Elvish stonework. The current Rock_Golem is a heap of boulders, not a statue."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:stone-statue",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "stone statue"
+ }
+}

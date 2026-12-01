@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" font-family="sans-serif" font-size="16">
+<defs><g id="fig" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round" fill="none"><circle cx="0" cy="-88" r="10" fill="#2b2b2b"/><path d="M0 -76V-40M0 -40L-11 0M0 -40L11 0M0 -68L-16 -46M0 -68L16 -46"/></g>
+<radialGradient id="lamp"><stop offset="0" stop-color="#f3d27a" stop-opacity=".85"/><stop offset="1" stop-color="#f3d27a" stop-opacity="0"/></radialGradient>
+<linearGradient id="pil" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8d8a80"/><stop offset="1" stop-color="#1c1b1a"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#34322e"/><stop offset=".6" stop-color="#1c1b1a"/><stop offset="1" stop-color="#000"/></linearGradient>
+<radialGradient id="fog"><stop offset="0" stop-color="#cfd3d6" stop-opacity=".55"/><stop offset="1" stop-color="#cfd3d6" stop-opacity="0"/></radialGradient>
+<marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#555"/></marker></defs>
+<rect width="1100" height="700" fill="#fff"/>
+<text x="550" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#333">Underground: same cell width, different size</text>
+<!-- panels: x=60,400,740 w=300; ground y=540 -->
+<g font-weight="bold" fill="#333" text-anchor="middle" font-size="18"><text x="210" y="90">(a) tight</text><text x="550" y="90">(b) chamber (default)</text><text x="890" y="90">(c) great hall</text></g>
+<g text-anchor="middle" fill="#666" font-size="14"><text x="210" y="112">ceiling ~3 m</text><text x="550" y="112">ceiling ~5 m</text><text x="890" y="112">no ceiling in sight</text></g>
+<!-- a -->
+<rect x="60" y="130" width="300" height="410" fill="#4a4843"/>
+<rect x="60" y="484" width="300" height="56" fill="#e0dccf"/>
+<circle cx="210" cy="520" r="150" fill="url(#lamp)"/>
+<rect x="60" y="540" width="300" height="20" fill="#8a6a4a"/>
+<use href="#fig" transform="translate(210,540) scale(.32)"/>
+<path d="M60 484H360" stroke="#333" stroke-width="3"/>
+<!-- b -->
+<rect x="400" y="130" width="300" height="410" fill="#4a4843"/>
+<rect x="400" y="446" width="300" height="94" fill="#d3cfc2"/>
+<circle cx="550" cy="510" r="150" fill="url(#lamp)"/>
+<rect x="400" y="540" width="300" height="20" fill="#8a6a4a"/>
+<use href="#fig" transform="translate(550,540) scale(.32)"/>
+<path d="M400 446H700" stroke="#333" stroke-width="3"/>
+<!-- c -->
+<rect x="740" y="130" width="300" height="410" fill="url(#fade)"/>
+<g fill="url(#pil)"><rect x="775" y="150" width="22" height="390"/><rect x="845" y="190" width="26" height="350"/><rect x="915" y="170" width="26" height="370"/><rect x="985" y="150" width="22" height="390"/></g>
+<ellipse cx="750" cy="500" rx="60" ry="110" fill="url(#fog)"/><ellipse cx="1030" cy="500" rx="60" ry="110" fill="url(#fog)"/><ellipse cx="890" cy="535" rx="150" ry="25" fill="url(#fog)"/>
+<circle cx="890" cy="520" r="95" fill="url(#lamp)"/>
+<rect x="740" y="540" width="300" height="20" fill="#8a6a4a"/>
+<use href="#fig" transform="translate(890,540) scale(.32)"/>
+<text x="1032" y="300" text-anchor="end" fill="#aaa" font-size="14" transform="rotate(-90 1032 300)">pillars rise 2-3 storeys</text>
+<text x="890" y="452" text-anchor="middle" fill="#ddd" font-size="14">light reaches no wall</text>
+<!-- widths -->
+<g stroke="#333" stroke-width="2.5"><path d="M60 585H360M400 585H700M740 585H1040" marker-start="url(#a)" marker-end="url(#a)"/></g>
+<g text-anchor="middle" font-weight="bold" fill="#333"><text x="210" y="612">16 m</text><text x="550" y="612">16 m</text><text x="890" y="612">16 m</text></g>
+<text x="550" y="648" text-anchor="middle" fill="#444">Size shown by ceiling, darkness and fog - never by making the cell wider.</text>
+<text x="550" y="672" text-anchor="middle" fill="#444">Moria's Great Hall = 16 joined rooms drawn as one great space.</text>
+</svg>

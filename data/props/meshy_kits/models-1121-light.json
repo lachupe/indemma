@@ -1,0 +1,349 @@
+{
+	"_comment": "PERF.35 (docs/tasks/backlog/perf/PERF.35.md; PERF.34 'Two levels', 'The light versions: a low-poly picture of their own'): the light takes of the model set of 2026-11-21, one per family, from low-poly pictures of their own (Meshy image-to-3D meshy-t2.5, 100 to 900 faces), finished at 512 px, never decimated. Drawn on the light level only (Graphics > Trees light: NatureKit.LIGHT_OF). The tussock, fern, weeds, mushrooms and wattle gate keep their full model on both levels (their light takes failed, PERF.34); the three light barrier walls are not made yet (the full ones on both levels). Sources: keep/meshy/models1121-NNN-light-<slug>/.",
+	"kit": "models-1121-light",
+	"culture": "general",
+	"dest": "assets/props/meshy-models-1121-light",
+	"piece_prefix": "m1121l_",
+	"texture": 512,
+	"provenance": {
+		"id": "meshy-models-light-2026-11-21",
+		"name": "Meshy AI: the light models of 2026-11-21, one per family (trees, greenery, rocks, fences, gates)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, 100-900 faces) from low-poly pictures the user made in the ChatGPT desktop app from Indemma's prompts (docs/image-batches/2026-11-21-models-light.md, -models-redo*.md)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-11-21",
+		"notes": [
+			"Part of the 1,245 credits of 2026-11-21 (PERF.34); rejected light takes kept in keep/meshy, not installed (PERF.35)."
+		]
+	},
+	"items": {
+		"1": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Broadleaf",
+			"piece": "tree_broadleaf",
+			"what": "light broadleaf tree (oak, beech, elm, ash)",
+			"source_file": {"path": "models1121-001-light-tree-broadleaf/model.glb", "name": "model.glb", "md5": "a0484e855cd63e3244bbc1b45715c39c", "time": "2026-11-21T11:07:17Z", "bytes": 2378796},
+			"height": 12,
+			"metallic": 0,
+			"tree": true
+		},
+		"2": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Ancient_Giant",
+			"piece": "tree_ancient_giant",
+			"what": "light ancient giant (ancient giant, Mirkwood oak)",
+			"source_file": {"path": "models1121-002-light-tree-ancient-giant/model.glb", "name": "model.glb", "md5": "119e0d3b9400450cec84df067c8ced34", "time": "2026-11-21T11:21:16Z", "bytes": 2568552},
+			"height": 20,
+			"metallic": 0,
+			"tree": true
+		},
+		"3": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Pine",
+			"piece": "tree_pine",
+			"what": "light pine",
+			"source_file": {"path": "models1121-003-light-tree-pine/model.glb", "name": "model.glb", "md5": "017e2dd4ccabc0bc773bded2dccbfa96", "time": "2026-11-21T11:21:16Z", "bytes": 2457904},
+			"height": 16,
+			"metallic": 0,
+			"tree": true
+		},
+		"4": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Fir",
+			"piece": "tree_fir",
+			"what": "light fir (fir, spruce, cedar, larch, young fir)",
+			"source_file": {"path": "models1121-004-light-tree-fir/model.glb", "name": "model.glb", "md5": "857ceca093830f4767a8e3b56b66bcdc", "time": "2026-11-21T11:21:00Z", "bytes": 2349248},
+			"height": 14,
+			"metallic": 0,
+			"tree": true
+		},
+		"5": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Slender",
+			"piece": "tree_slender",
+			"what": "light slender tree (birch, poplar)",
+			"source_file": {"path": "models1121-005-light-tree-slender/model.glb", "name": "model.glb", "md5": "f36a938ebdb4db48228381fb0a8a6091", "time": "2026-11-21T11:21:01Z", "bytes": 2929668},
+			"height": 14,
+			"metallic": 0,
+			"tree": true
+		},
+		"6": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Willow",
+			"piece": "tree_willow",
+			"what": "light willow (willow, alder)",
+			"source_file": {"path": "models1121-006-light-tree-willow/model.glb", "name": "model.glb", "md5": "2d143f88358076344786eab9547ff049", "time": "2026-11-21T11:21:31Z", "bytes": 2304320},
+			"height": 10,
+			"metallic": 0,
+			"tree": true
+		},
+		"7": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Round_Dark",
+			"piece": "tree_round_dark",
+			"what": "light round dark tree (holly, yew, apple, hawthorn)",
+			"source_file": {"path": "models1121-007-light-tree-round-dark/model.glb", "name": "model.glb", "md5": "0a3beca2c743733995f6e03243eeac13", "time": "2026-11-21T11:21:15Z", "bytes": 2094532},
+			"height": 7,
+			"metallic": 0,
+			"tree": true
+		},
+		"8": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Mallorn",
+			"piece": "tree_mallorn",
+			"what": "light mallorn",
+			"source_file": {"path": "models1121-008-light-tree-mallorn/model.glb", "name": "model.glb", "md5": "2a3c92d58c548ac4810ebff9a495fc31", "time": "2026-11-21T11:21:16Z", "bytes": 2487596},
+			"height": 24,
+			"metallic": 0,
+			"tree": true
+		},
+		"9": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Dead_Spreading",
+			"piece": "tree_dead_spreading",
+			"what": "light dead tree, spreading (dead spreading and leaning)",
+			"source_file": {"path": "models1121-009-light-tree-dead-spreading/model.glb", "name": "model.glb", "md5": "1256696c7f84d118ce79141876a62b6c", "time": "2026-11-21T11:21:31Z", "bytes": 2159212},
+			"height": 11,
+			"metallic": 0,
+			"tree": true
+		},
+		"10": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Dead_Tall",
+			"piece": "tree_dead_tall",
+			"what": "light dead tree, tall (tall bare, snag)",
+			"source_file": {"path": "models1121-010-light-tree-dead-tall/model.glb", "name": "model.glb", "md5": "75593d7eac0873da63ef7b9e01d047b1", "time": "2026-11-21T11:21:00Z", "bytes": 2484264},
+			"height": 15,
+			"metallic": 0,
+			"tree": true
+		},
+		"11": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Tree_Young",
+			"piece": "tree_young",
+			"what": "light young tree",
+			"source_file": {"path": "models1121-011-light-tree-young/model.glb", "name": "model.glb", "md5": "4c4b027395e57c62f040abbad4cfe6a2", "time": "2026-11-21T11:21:01Z", "bytes": 2353772},
+			"height": 4,
+			"metallic": 0,
+			"tree": true
+		},
+		"12": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Thicket",
+			"piece": "thicket",
+			"what": "light thicket",
+			"source_file": {"path": "models1121-012-light-thicket/model.glb", "name": "model.glb", "md5": "dbf286a0895867e5e3b15c80241d425a", "time": "2026-11-21T11:07:17Z", "bytes": 2089548},
+			"height": 1.4,
+			"metallic": 0
+		},
+		"14": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Leaf_Crown",
+			"piece": "leaf_crown",
+			"what": "light leaf crown",
+			"source_file": {"path": "models1121-014-light-leaf-crown/model.glb", "name": "model.glb", "md5": "3b2083988863ae4f29fc17d89a594dcc", "time": "2026-11-21T11:21:49Z", "bytes": 1838364},
+			"height": 1.8,
+			"metallic": 0
+		},
+		"16": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Flower_Patch",
+			"piece": "flower_patch",
+			"what": "light flower patch (wildflowers, clover)",
+			"source_file": {"path": "models1121-016-light-flower-patch/model.glb", "name": "model.glb", "md5": "16e61c830f9c1d1232bfe712d2325390", "time": "2026-11-21T11:21:48Z", "bytes": 2440548},
+			"height": 0.5,
+			"metallic": 0
+		},
+		"18": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Bush",
+			"piece": "bush",
+			"what": "light bush (wild rose, blackthorn, hawthorn)",
+			"source_file": {"path": "models1121-018-light-bush/model.glb", "name": "model.glb", "md5": "59c615ba0639205db7315774319ff13c", "time": "2026-11-21T11:22:19Z", "bytes": 2122672},
+			"height": 1.5,
+			"metallic": 0
+		},
+		"20": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Stump",
+			"piece": "stump",
+			"what": "light stump (both stumps)",
+			"source_file": {"path": "models1121-020-light-stump/model.glb", "name": "model.glb", "md5": "9d93fbbe26f7bc8c4fbf978ee772e1e0", "time": "2026-11-21T11:22:04Z", "bytes": 2006140},
+			"height": 0.6,
+			"metallic": 0
+		},
+		"21": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Log",
+			"piece": "log",
+			"what": "light log",
+			"source_file": {"path": "models1121-021-light-log/model.glb", "name": "model.glb", "md5": "5c4aeee7bb97249356826ba19705c347", "time": "2026-11-21T11:22:05Z", "bytes": 2342504},
+			"height": 0.5,
+			"metallic": 0
+		},
+		"23": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Boulder",
+			"piece": "boulder",
+			"what": "light boulder (boulder, slab)",
+			"source_file": {"path": "models1121-023-light-boulder/model.glb", "name": "model.glb", "md5": "aea52dbdcc3f47236e6405498cbfcd2c", "time": "2026-11-21T11:34:59Z", "bytes": 1915360},
+			"height": 1.0,
+			"metallic": 0
+		},
+		"24": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Rock_Angular",
+			"piece": "rock_angular",
+			"what": "light angular rock (rock, scree)",
+			"source_file": {"path": "models1121-024-light-rock-angular/model.glb", "name": "model.glb", "md5": "f9deda6249c1ebf7bd027f3c151c1044", "time": "2026-11-21T11:35:34Z", "bytes": 1901568},
+			"height": 1.1,
+			"metallic": 0
+		},
+		"25": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Stones",
+			"piece": "stones",
+			"what": "light fieldstones",
+			"source_file": {"path": "models1121-025-light-stones/model.glb", "name": "model.glb", "md5": "97f6a7cbda4aa9f79680ee5342a799dd", "time": "2026-11-21T11:35:39Z", "bytes": 2426192},
+			"height": 0.3,
+			"metallic": 0
+		},
+		"26": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Fence_Split_Rail",
+			"piece": "fence_split_rail",
+			"what": "light split-rail fence run",
+			"source_file": {"path": "models1121-026-light-fence-split-rail/model.glb", "name": "model.glb", "md5": "0b8556eb7401e939b86cdaa4ac9dce47", "time": "2026-11-21T11:22:36Z", "bytes": 1882088},
+			"height": 1.2,
+			"metallic": 0
+		},
+		"27": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Fence_Wattle",
+			"piece": "fence_wattle",
+			"what": "light wattle fence run",
+			"source_file": {"path": "models1121-027-light-fence-wattle/model.glb", "name": "model.glb", "md5": "0ec6cfd37bac51aff4a3728b80bd22b0", "time": "2026-11-21T11:22:51Z", "bytes": 1688848},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"30": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Gate_Field",
+			"piece": "gate_field",
+			"what": "light field gate leaf (the 300-face take)",
+			"source_file": {"path": "models1121-030-light-gate-field-300/model.glb", "name": "model.glb", "md5": "488d1d0c437c184d6af0e62e63a86127", "time": "2026-11-21T11:40:03Z", "bytes": 1846876},
+			"height": 1.3,
+			"metallic": 0
+		},
+		"32": {
+			"target": [
+				{
+					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
+				}
+			],
+			"name": "Light_Gate_Palisade",
+			"piece": "gate_palisade",
+			"what": "light palisade gate leaf",
+			"source_file": {"path": "models1121-032-light-gate-palisade/model.glb", "name": "model.glb", "md5": "f5dc580186e9121cef540387a97bb100", "time": "2026-11-21T11:23:07Z", "bytes": 1997952},
+			"height": 3.0,
+			"metallic": 0
+		}
+	}
+}

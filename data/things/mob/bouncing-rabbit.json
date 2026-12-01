@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "Side view, plain background. A small wild rabbit with grey-brown fur, a cream belly, long upright ears, a white tail and strong hind legs, crouched ready to hop. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "hop",
+    "graze"
+   ],
+   "colours": [
+    "grey-brown fur",
+    "cream belly",
+    "white tail"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.25,
+   "input": {
+    "key": "bouncing rabbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The rabbit seems full of energy, jumping around in the grass. It ignores you totally when you arrive.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A bouncing rabbit",
+     "a bouncing rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A bouncing rabbit is here."
+    ],
+    "side": "neutral"
+   },
+   "look": "A small brown wild rabbit with long ears, a white scut and strong hind legs. It springs about the grass, full of energy.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5b34d9c2b289",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The rabbit seems full of energy, jumping around in the grass.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The text describes a lively rabbit jumping around in the grass. A rat model is the wrong animal, so a new rabbit is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bouncing-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bouncing rabbit"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single loose faceted gemstone, deep green emerald, evenly cut with precise flat facets, small step-cut rectangular shape, side view, plain background. Translucent dark green crystal, faint sheen on facets.",
+   "category": "jewel",
+   "colours": [
+    "deep green",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This faceted gem bears a deep green hue, and in the light shines brightly. Each side of the gem is perfectly aligned with the others, making this gem one of quality and value.",
+    "key": "lustrous green emerald",
+    "keywords": [
+     "emerald",
+     "jewel",
+     "green",
+     "lustrous",
+     "gem"
+    ],
+    "names": [
+     "a lustrous green emerald"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small, faceted emerald of deep green, cut evenly with precisely aligned facets. It is a loose gem with no setting. The client models no glow, only a slight sheen on the facets.",
+   "material": [
+    "emerald"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c25ef278a1b9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This faceted gem bears a deep green hue",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.02,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text names a faceted, deep green gem with perfectly aligned sides. It is treasure and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:lustrous-green-emerald",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "lustrous green emerald"
+ }
+}

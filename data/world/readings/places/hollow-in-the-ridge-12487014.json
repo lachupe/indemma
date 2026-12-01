@@ -1,0 +1,94 @@
+{
+ "prompt": "pr-1",
+ "place": "hollow-in-the-ridge-12487014",
+ "space": "space:hollow-in-the-ridge",
+ "bundle_hash": "fa6895d31de6",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small natural cave in the ridge north of the Tower Hills, entered through a thin crack (a door) in its southern wall. The level first hollow runs east into a damp cavern that dips slightly, from which a steep slope leads north and deeper underground into narrow shale caves, ending in a lit bat nest with carved shelves that once served as a hideout.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:6933334",
+   "name": "Hollow in the Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "walls of this cave have formed naturally"
+  },
+  {
+   "key": "mume:5364195",
+   "name": "Hollow in the Ridge",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "from the cavern's roof as water trickles"
+  },
+  {
+   "key": "mume:10548522",
+   "name": "Murky Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "fallen from the roof and walls"
+  },
+  {
+   "key": "mume:3675872",
+   "name": "Murky Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "grey and brown shale has naturally formed"
+  },
+  {
+   "key": "mume:5253758",
+   "name": "Bat Nest",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "high up on the northern cave wall"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10548522",
+   "exit": "up",
+   "to": "mume:5364195",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a steep slope leads deeper underground"
+  }
+ ],
+ "levels": {
+  "arrangement": "terraces",
+  "direction": "south",
+  "evidence": [
+   "a steep slope leads deeper underground",
+   "The cave ascends slightly as it",
+   "surprisingly level"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:6933334",
+   "exit": "south",
+   "to": "Tower Hills by a Ridge",
+   "what": "a thin crack (a door) in the cave's southern wall, at the ridge's foot"
+  }
+ ],
+ "doubts": [
+  "The second Hollow in the Ridge says the steep slope down leads north, but MMapper's sheet draws the lower Murky Cave one cell south of it; the layout should follow the text (lower cave to the north) unless a second look finds otherwise.",
+  "How deep the steep slope goes is not given; it was written as a storey, check whether it should be deeper.",
+  "Bat Nest is LIT though NO_SUNDEATH and under rock; the light may come through the cracks high in the north wall or from a source not seen, so keep it under rock and check what lights it.",
+  "The second Hollow's floor was levelled by 'some past effort' and the Bat Nest has crude shelves carved into its walls; both were written natural caves, a second look may want the shelves drawn as hewn detail.",
+  "The ascent west from the second Hollow back to the first is only 'slightly', written as no new level; the entrance room sits a little higher than its neighbour."
+ ]
+}

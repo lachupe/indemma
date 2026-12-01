@@ -1,0 +1,212 @@
+{
+ "prompt": "pr-1",
+ "place": "mines-12866561",
+ "space": "space:mines",
+ "bundle_hash": "cb240b392440",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "An orkish iron mine of the Urughash running from a mountain pass down to an orc camp on the plain. From the pass a natural rock ladder drops into the Sullen Cave and an underground lake; behind a hidden rubble door a collapsed orkish tunnel turns into a long, level, torchlit mine with cart rails running south past a bonfire hall to a wooden door, a hand-delved supply cave and, up from it, the base of a wooden watchtower inside a canopied camp whose ladder climbs to a boarded lookout.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:7106014",
+   "name": "Sullen Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Within the cavern lie dark slabs"
+  },
+  {
+   "key": "mume:16765254",
+   "name": "Cavern Well",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "reaches a small underground lake"
+  },
+  {
+   "key": "fp:a67643176899",
+   "name": "Dangerous Cave-in",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The orkish tunnel has entirely collapsed here"
+  },
+  {
+   "key": "fp:b3c692f5f593",
+   "name": "Crude Bend in the Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The ceiling consists of dark roughened rock"
+  },
+  {
+   "key": "fp:48ac621d0ebf",
+   "name": "Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the dusty air of the orkish tunnels"
+  },
+  {
+   "key": "fp:3d8e025b8c01",
+   "name": "Lit Mine",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A deep hole has been cut"
+  },
+  {
+   "key": "fp:e091d84ef879",
+   "name": "Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "broken from the solid rock walls"
+  },
+  {
+   "key": "fp:13a95dfc1ebf",
+   "name": "Enlarged Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel here has been enlarged greatly"
+  },
+  {
+   "key": "fp:d3e8d44ade7d",
+   "name": "Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The tunnel walls of black rock gleam"
+  },
+  {
+   "key": "fp:7331e70acf7f",
+   "name": "Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the orkish mine of the Urughash"
+  },
+  {
+   "key": "fp:35761716f470",
+   "name": "Dim Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The tunnel has dimmed considerably"
+  },
+  {
+   "key": "fp:75d38f83ff28",
+   "name": "Exit from the Mines",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The black stones that line the cave"
+  },
+  {
+   "key": "mume:15071435",
+   "name": "Supply Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This shallow cave was delved using"
+  },
+  {
+   "key": "mume:7867603",
+   "name": "Beneath the Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "the watchtower's thick support beams"
+  },
+  {
+   "key": "mume:13019343",
+   "name": "Inside the Camp",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "canopy hangs overhead, blocking out any natural light"
+  },
+  {
+   "key": "mume:15431693",
+   "name": "Orkish Lookout",
+   "setting": "indoors",
+   "made": "built",
+   "level": 2,
+   "basis": "stated",
+   "quote": "top of the tower is a cramped lookout"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15071435",
+   "exit": "up",
+   "to": "mume:7867603",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the entrance to what looks like a cave"
+  },
+  {
+   "from": "mume:7867603",
+   "exit": "up",
+   "to": "mume:15431693",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A rickety ladder runs up to the top"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "A rickety ladder runs up to the top",
+   "the entrance to what looks like a cave",
+   "map:mm",
+   "old set of rusted iron rails that lead southwards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7106014",
+   "exit": "up",
+   "to": "Mountain Pass",
+   "what": "a natural ladder of black rock steps up out of the cave to the pass"
+  },
+  {
+   "room": "mume:13019343",
+   "exit": "east",
+   "to": "In Front of a Camp",
+   "what": "the camp's gate, a hole between spiked skulls onto the trail"
+  }
+ ],
+ "doubts": [
+  "Sullen Cave says its ceiling is mostly open while the room is NO_SUNDEATH; draw it under rock with a broken, slab-strewn ceiling and check whether a skylight is meant.",
+  "The mine runs level on the text from the Sullen Cave, entered down from a mountain pass, to the Supply Room under a camp on the plain; how far the mine drops between pass and plain is left open.",
+  "Exit from the Mines says the cave sweeps downward to the north in a more constricted area; check whether that is its floor falling towards Dim Mines or only its roof, and draw a gentle drop if it is the floor.",
+  "The Supply Room is a shallow delved cave reached down from the tower base, whose entrance stands in front of the foremost tower support; draw it under or just beside the tower, like a cellar, not out in the mine strip.",
+  "The ladder from Beneath the Tower to the Orkish Lookout is given no height; storey was chosen, a tall watchtower may want more.",
+  "Inside the Camp, Beneath the Tower and the Orkish Lookout are a canopied orc camp and wooden tower on the plain, not part of the mine; the found layer split them off as a house, and the drawing should keep the camp above ground with the mine only below its Supply Room."
+ ]
+}

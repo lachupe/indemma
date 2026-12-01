@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small stocky man 1 metre tall with a round friendly face and curly brown hair, barefoot with furry feet, wearing a loose oversized faded blue shirt and baggy blue trousers, green leather belt, dull crimson cloak, striped wool cap, full body, neutral A-pose, plain background, low-poly",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "work",
+    "talk"
+   ],
+   "colours": [
+    "faded blue",
+    "dull crimson",
+    "moss green leather",
+    "tan skin",
+    "brown foot-fur"
+   ],
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "hobbit innkeeper",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Halfling",
+      "physical"
+     ],
+     "description": "A well-built hobbit has set up his inn here, welcoming the occasional traveller. However, a certain distrust has formed\nversus foreigners to the Shire, making them unable to seek shelter here. The hobbit is clothed in blue, although his\nshirt and trousers appear to be too large for him. No shoes can be seen on his feet, as hobbits like to walk barefoot,\nshowing off the fur on their feet.",
+     "gear": [
+      "a striped hat (worn on head)",
+      "a blue shirt (worn on body)",
+      "a crimson cloak (worn about body)",
+      "a blue pair of sleeves (worn on arms)",
+      "a blue pair of pants (worn on legs)",
+      "a ring (worn on finger)",
+      "a green leather belt (worn as belt)"
+     ],
+     "kind": "humanoid",
+     "level": "15",
+     "sex": "male"
+    },
+    "names": [
+     "a hobbit innkeeper"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "hobbit",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A well-built, round-faced hobbit innkeeper, barefoot with furry feet. He wears a blue shirt, sleeves and trousers that hang too large on him, a green leather belt, a crimson cloak and a striped hat. He stands welcoming but wary. Reuse the Hunter body scaled to hobbit height, recoloured blue and crimson, with bare feet.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "50b8f46ee3b9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0061",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hobbit is clothed in blue, although his shirt and trousers appear to be too large for him",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The description gives his dress closely: oversized blue clothes, barefoot. The Hunter model the name match picked fits as a body if it is scaled down and recoloured."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:hobbit-innkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "hobbit innkeeper"
+ }
+}

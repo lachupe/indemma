@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "in-the-treetops-243809",
+ "space": "space:in-the-treetops",
+ "bundle_hash": "fa7bbc2d314f",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An elven dwelling high in a great mallorn of the Golden Forest, reached by a climb up from the forest floor. One comes up onto a wooden platform on the strong branches, which runs on north into a flet hidden in a dense canopy of leaves, furnished with a pallet, a chest and elven ornaments.",
+ "kind": "tree flet",
+ "rooms": [
+  {
+   "key": "mume:147944",
+   "name": "In the Treetops",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a stable wooden platform has been built"
+  },
+  {
+   "key": "mume:14868717",
+   "name": "Inside the Treehouse",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "this part of the large platform"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The\nplatform extends to the north"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:147944",
+   "exit": "down",
+   "to": "The Golden Forest",
+   "what": "a climb down the mallorn's trunk to the forest floor"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag; the treehouse is named 'Inside' and shut in by a dense canopy of leaves, so a second look should decide whether it is drawn open to the sky or as a leafy roofed bower (indoors).",
+  "The climb down to the Golden Forest has no height in the text beyond 'High up in the trees'; the drawing should put the platform well above the forest floor, straight over the great mallorn.",
+  "The found layer drew this as a shaft; it is a tree platform and flet, and a hand entry may want a tree rather than a shaft."
+ ]
+}

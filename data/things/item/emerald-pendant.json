@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A delicate thin chain of small gold links, dull old gold, with a small deep green emerald in a simple gold mount at the middle, laid flat, top view, plain background.",
+   "category": "jewel",
+   "colours": [
+    "dull old gold",
+    "deep green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Delicate links of gold form a light chain of about sixteen inches in length. At the midpoint of the chain is set a small, green emerald giving off a heavy aura.",
+    "key": "emerald pendant",
+    "keywords": [
+     "pendant",
+     "emerald"
+    ],
+    "names": [
+     "an emerald pendant"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A light chain of delicate gold links, about 0.4 m long, with a small green emerald set at its midpoint in a simple gold mount. The gold is old and dim. Model no glow or aura.",
+   "material": [
+    "gold",
+    "emerald"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a3fc8ca33748",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Delicate links of gold form a light chain",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.02,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a gold-link chain of about sixteen inches with a small emerald at its midpoint; it is worn at the neck. The 'heavy aura' is left to the client's effects."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:emerald-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "emerald pendant"
+ }
+}

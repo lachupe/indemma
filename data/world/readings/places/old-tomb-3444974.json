@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "old-tomb-3444974",
+ "space": "space:old-tomb",
+ "bundle_hash": "ead6d0afa2a1",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A tomb under a small hill whose rocks were set by hands: one airless room where a hated man lies buried with his head cut off and an iron spike through his heart. Skeletal warriors guard it.",
+ "kind": "barrow",
+ "rooms": [
+  {
+   "key": "mume:8059717",
+   "name": "Old Tomb",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the poor soul buried here"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the poor soul buried here"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8059717",
+   "exit": "up",
+   "to": "Small Hill",
+   "what": "a door in the top of the small hill, the way down into the tomb"
+  }
+ ],
+ "doubts": [
+  "The room's text says nothing of its walls: `hewn` (a dug grave) is a guess, and `built` is as likely, since the hill outside has rocks 'put in their places' by hands.",
+  "The tomb lies under the hill it is entered from (a way down through a door): under it, not beside it."
+ ]
+}

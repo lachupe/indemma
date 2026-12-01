@@ -1,0 +1,73 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "bigcat",
+   "basis": "stated",
+   "brief": "A lioness in side view, full body, plain background. A lithe, muscular maneless body, smooth sandy-tawny coat, pale cream belly, a dark tuft at the tail tip. Low-poly, muted colours.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "attack_claw",
+    "run",
+    "stalk"
+   ],
+   "colours": [
+    "sandy tawny",
+    "pale cream",
+    "dark brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.95,
+   "input": {
+    "key": "lioness",
+    "names": [
+     "A lioness"
+    ],
+    "now": {
+     "archetype": "bigcat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A lithe, maneless lioness with a smooth sandy-tawny coat, a pale belly and a dark-tufted tail. She can share a base with the new lion, without the mane and slimmer.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ef3caa4f65c8",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0063",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A lioness",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name says lioness and the client has no big cat, so she gets a new model shared with the lion."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:lioness",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "lioness"
+ }
+}

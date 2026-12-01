@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round shield of matte black metal with a narrow raised rim, the face covered in fine etched and embossed thin line tracery around a central painted dull red eye with a slit pupil and no eyelids, flat paint without glow, front view, upright, plain white background",
+   "category": "shield",
+   "colours": [
+    "matte black",
+    "dark grey",
+    "dull red"
+   ],
+   "condition": "new",
+   "culture": "mordor",
+   "doubts": [
+    "The shield's outline is not described.",
+    "The text calls it light, yet its weight is about 9 kg."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "well-maintained",
+     "parrying": "good",
+     "weight_words": "one stone and seven pounds"
+    },
+    "description": "The light seems to play tricks with your eyes as you strain to make out the intricate design etched on the shield's surface. The shield itself is light and made of some dark metal. The fine tracery embossed upon it is dominated in the centre by a bright red lidless eye that seems to fix you in its gaze.",
+    "flags": [
+     "Magic",
+     "Anti-good"
+    ],
+    "identify": "shield",
+    "key": "dark shield",
+    "keywords": [
+     "shield",
+     "blackshield",
+     "dark"
+    ],
+    "names": [
+     "a dark shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 924
+   },
+   "kit": "shield",
+   "look": "A round shield of dark, near-black metal with a narrow raised rim. Its face is covered in fine etched and embossed tracery lines running toward the centre, where a single red lidless eye is painted. The red is dull, never glowing, and the shield is well kept.",
+   "material": [
+    "dark metal",
+    "paint"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "78c4e78580da",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "dominated in the centre by a bright red lidless eye",
+   "shown": "on back",
+   "size_m": [
+    0.7,
+    0.7,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dark metal shield with fine tracery and a red lidless eye, the Enemy's badge, which no stock shield carries. Its outline is not stated, so a round shape is assumed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:dark-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "dark shield"
+ }
+}

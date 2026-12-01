@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved shirt with a long hem, a laced V-neck tied with a thin cord, heavy visible stitching on the seams, cream linen with faded brown vertical stripes. Laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "undyed cream",
+    "faded brown",
+    "dull blue"
+   ],
+   "condition": "used",
+   "culture": "bree-land",
+   "doubts": [
+    "The fabric and the stripe colours are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "drunk hobbit (hobbit)",
+     "grocer (man)",
+     "mayor of bree (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "striped shirt",
+    "keywords": [
+     "shirt",
+     "striped"
+    ],
+    "names": [
+     "a striped shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved shirt cut to hang outside the trousers, with a laced V-neck closed by a thin cord. Heavy visible stitching runs along the seams. Simple vertical stripes run through the cloth.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d4aebcd5eb5f",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a laced V-neck that can be adjusted for warmth and comfort",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the long cut, heavy stitches and laced V-neck. Bree folk and hobbits wear it, so it is a Bree-land shirt."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped shirt"
+ }
+}

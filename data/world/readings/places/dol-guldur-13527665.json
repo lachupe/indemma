@@ -1,0 +1,63 @@
+{
+ "prompt": "pr-1",
+ "place": "dol-guldur-13527665",
+ "space": "space:dol-guldur-2",
+ "bundle_hash": "455707c00057",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "An out-of-game prison for the Enemy's players, named as dungeons deep beneath Barad-dur: a row of four rooms with no way in or out, from a dungeon cavern with a board and a chessboard, east through the pits with a mailbox and a hidden pit with another board, to a still, utterly black pool that seems to sink below Arda.",
+ "kind": "dungeon",
+ "rooms": [
+  {
+   "key": "mume:13527665",
+   "name": "In a Dungeon beneath Barad-dur",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In the deep foundations of Lugburz"
+  },
+  {
+   "key": "mume:54237",
+   "name": "In the Pits of Lugburz",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "delved exceedingly deep beneath the tower of"
+  },
+  {
+   "key": "mume:7158160",
+   "name": "In a Hidden Pit beneath Barad-dur",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "never reached by the light of the sun"
+  },
+  {
+   "key": "mume:15868283",
+   "name": "The Ancient Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "deep down below Barad-dur"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "stand many impenetrable caverns",
+   "deep down below Barad-dur"
+  ]
+ },
+ "openings": [],
+ "doubts": [
+  "The rooms say they lie beneath Barad-dur in Mordor yet the map files them under Dol Guldur and nothing joins them to the world; decide whether to draw them at all, and where.",
+  "Whether the caverns are natural or delved is mixed: the Pits say 'delved', the Dungeon only 'caverns' and the Hidden Pit 'vaults and caverns'; all three are written hewn, the pool natural.",
+  "The names say 'pit' but no text gives a way down or a drop between the rooms, and MMapper keeps them on one level; they are written as one level."
+ ]
+}

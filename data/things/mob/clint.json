@@ -1,0 +1,90 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "Stocky bearded dwarf, full body, neutral A-pose, plain background. Long braided brown beard, dark wool hood, dull iron mail shirt, leather belt and boots, axe in hand. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "axe"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dull iron",
+    "dark brown",
+    "slate grey",
+    "rust brown"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 1.35,
+   "input": {
+    "key": "clint",
+    "names": [
+     "Clint"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "hand",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "Clint the Dwarf is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "Bree"
+    ]
+   },
+   "look": "A stocky, bearded dwarf in practical mail and a hood, with an axe. Keep the hand-chosen Dwarf Warrior body in its present colours.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/bree.md",
+       "sha": "7af85ae3b42d"
+      },
+      "painting": {
+       "file": "areas/bree.jpg",
+       "words_sha": "89593c2568b4"
+      },
+      "zone": "Bree"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "5641bf02f20d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0001",
+    "run": "mobs-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Clint the Dwarf is standing here.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Dwarf Warrior body was chosen by hand and matches 'Clint the Dwarf'."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:clint",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "clint"
+ }
+}

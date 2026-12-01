@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "A tall man standing in neutral A-pose, full body, plain background. Long dark hair, dark beard, weathered face with a sad expression. Rough undyed wool tunic, dark brown fur mantle over the shoulders, worn leather belt, wrapped wool leggings, leather shoes. Muted earthy colours, low-poly.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "undyed wool",
+    "dark brown fur",
+    "rust brown",
+    "worn leather"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.88,
+   "input": {
+    "key": "tall dunlending man",
+    "names": [
+     "A tall Dunlending man"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A tall Dunlending man stands here, sad and solemn."
+    ],
+    "zones": [
+     "Fangorn"
+    ]
+   },
+   "look": "A tall hill-man with long dark hair, a dark beard and a weathered face that looks sad and solemn. He wears a rough undyed wool tunic, a fur mantle over his shoulders, a leather belt and wrapped leggings. The Poacher body is given rougher wool and furs and his height is raised.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "e7a8233f7d4b",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall Dunlending man stands here, sad and solemn.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The Poacher model matched by name is a fair hill-folk body; the lore asks for Dunlending rough wool, furs and dark hair. The room line adds only his height and his solemn mood."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall-dunlending-man",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tall dunlending man"
+ }
+}

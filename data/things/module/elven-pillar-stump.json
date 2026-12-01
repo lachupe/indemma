@@ -1,0 +1,66 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Broken column stump of pale elven grey dressed stone from Eregion, smooth worn surface with faint flowing carved leaf lines, cracked top, weathered, a little moss at the foot; hand-painted low-poly game art, muted, matte, no letters",
+   "category": "wall_module",
+   "culture": "Elven",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941)",
+   "placement": "kits study 2, first batch (culture-kits session)",
+   "tool": "Meshy retexture (meshy-7, 10 credits) of an installed model, texture prompt in keep/meshy/ks2-rt-elven-pillar-stump/tasks.jsonl",
+   "when": "2026-11-12",
+   "why": "a new look for an existing shape, kits study 2 (the user said yes to the three retextures)"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-pillar-stump",
+ "jobs": [
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "ks2-rt-elven-pillar-stump",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4ee-156b-77f6-8036-388175edf3b3",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-11",
+   "credits": 10,
+   "job": "ks2-rt-elven-pillar-stump",
+   "model": "meshy-7",
+   "status": "SUCCEEDED",
+   "step": "retexture",
+   "task": "01a1cc38-0d72-73af-b192-bde2cea7e217",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part2-sheet.png)",
+   "bytes": 2835784,
+   "file": "retexture-meshy-7.glb",
+   "installed": {
+    "asset": "assets/wallkits/elven_ruined/pillar-stump.glb",
+    "pack": "wallkits"
+   },
+   "job": "ks2-rt-elven-pillar-stump",
+   "md5": "c3c1bde2273a33ae7ca05b03215a34b9",
+   "verdict": "accepted",
+   "when": "2026-11-12",
+   "why": "Elven pillar stump: the ruined column stump (urgent-column-stump-ruin, meshy-t2.5) retextured with Meshy meshy-7 as pale Eregion stone, installed uniformly scaled to the original stump's 2.0 m height; no rule uses it yet, the user sees the stills first"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

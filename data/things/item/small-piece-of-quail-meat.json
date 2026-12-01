@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A very small piece of bird meat lying flat, lean pale tan flesh, browned outer surface, a little skin on one side, small traces of dark red blood, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "pale tan",
+    "dark red"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or did just brow from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of quail meat",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "quail-meat"
+    ],
+    "names": [
+     "a small piece of quail meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A very small piece of quail meat, browned outside with traces of blood. It is lean, with a bit of skin. It will not keep long.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8c07c6e7ffe5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives browned meat with blood traces, and quail is a tiny lean bird. It is pack food."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-quail-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of quail meat"
+ }
+}

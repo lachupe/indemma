@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "plump cheerful man with broad smile, ruddy cheeks, short fair beard, cream linen shirt, brown wool waistcoat, long off-white apron, green wool trousers, holding a cloth, full body, A-pose, low-poly, plain background",
+   "build": "stocky",
+   "carries": [
+    "cloth"
+   ],
+   "clips": [
+    "wave",
+    "work"
+   ],
+   "colours": [
+    "undyed linen",
+    "timber brown",
+    "moss green",
+    "flaxen gold"
+   ],
+   "culture": "rohirrim",
+   "doubts": [
+    "His people are not stated; a Rohir is assumed from the zone."
+   ],
+   "fit": "new",
+   "height_m": 1.75,
+   "input": {
+    "key": "smiling innkeeper",
+    "names": [
+     "A smiling innkeeper"
+    ],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A smiling innkeeper is here, ready to offer you a room."
+    ],
+    "zones": [
+     "Rohan"
+    ]
+   },
+   "look": "A plump, cheerful man with a broad smile, ruddy cheeks and a fair beard. He wears a linen shirt, a brown wool waistcoat and a long apron. He holds a cloth in one hand and stands welcoming.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "df5ecf20ba77",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0028",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A smiling innkeeper is here, ready to offer you a room.",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "A smiling host in an apron does not suit the hunter model he has today."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:smiling-innkeeper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "smiling innkeeper"
+ }
+}

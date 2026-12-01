@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Builds the release's native libraries in a container (FEAT.418): band_body, gag_index and mumecore_godot, the last with
+# Qt 6 Core linked in statically, so the release ships no Qt file. The libraries a checkout uses (tools/build_native.sh,
+# native/bin) are the host's and stay as they are.
+#
+#   tools/release/native.sh [--platform=linux|windows] <out_dir>
+#
+# linux (the default; tools/release/linux/Dockerfile, ADR 0182): libband_body.so, libgag_index.so and libmumecore_godot.so
+#   in the Ubuntu 22.04 builder, all three with libstdc++ inside, so a player needs glibc 2.35 or newer and nothing else.
+# windows (tools/release/windows/Dockerfile, ADR 0189): band_body.dll, gag_index.dll and mumecore_godot.dll cross-compiled
+#   with MinGW-w64, libgcc, libstdc++ and winpthread linked statically (no MinGW runtime DLL ships). Each DLL's imports
+#   are checked with objdump; a DLL that still imports Qt or a MinGW runtime is refused. loadcheck.exe, built beside
+#   them, LoadLibrary()s each DLL and looks up its entry symbol; it runs under wine when wine is installed.
+#
+# The image is built on the first run (it compiles Qt Core: half an hour or more at JOBS, 4 unless set; the Windows
+# image builds a host and a MinGW Qt, about twice that). The sources are mounted read-only and copied inside, so
+# nothing in the checkout is written; MMapper's core is indemma-libs' mumecore, INDEMMA_LIBS_DIR (tools/native_libs.py libs-dir). The build
+# runs at NICE inside the container.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+source tools/machine.sh
+usage="usage: tools/release/native.sh [--platform=linux|windows] <out_dir>"
+platform=linux out=""
+for argument in "$@"; do
+  case "$argument" in
+    --platform=linux|--platform=windows) platform="${argument#--platform=}" ;;
+    -*) echo "$usage" >&2; exit 2 ;;
+    *) [[ -z "$out" ]] || { echo "$usage" >&2; exit 2; }; out="$argument" ;;
+  esac
+done
+[[ -n "$out" ]] || { echo "$usage" >&2; exit 2; }
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+image="indemma-$platform-builder:qt6.12.0"
+libs_dir="$(python3 tools/native_libs.py libs-dir)"
+[[ -f "$libs_dir/mumecore/src/core/MumeCore.h" ]] || { echo "native.sh: no indemma-libs at $libs_dir" >&2; exit 1; }
+old_image="mume3d-$platform-builder:qt6.12.0"  # rename_repos: keep (the image built under the old name)
+if ! docker image inspect "$image" > /dev/null 2>&1 && [[ "$old_image" != "$image" ]] \
+    && docker image inspect "$old_image" > /dev/null 2>&1; then
+  docker tag "$old_image" "$image"
+fi
+if ! docker image inspect "$image" > /dev/null 2>&1; then
+  echo "native.sh: building $image (Qt Core from source; long)" >&2
+  docker build --build-arg "JOBS=${JOBS:-4}" -t "$image" "tools/release/$platform" >&2
+fi
+flags="$(python3 tools/native_cache.py flags)"
+# mumecore's build names its commit (git describe); a worktree's git folder lives in the main clone's, so that is
+# mounted too, read-only, at the same path.
+git_common="$(git -C "$libs_dir" rev-parse --path-format=absolute --git-common-dir)"
+if [[ "$platform" == windows ]]; then
+  # The two plain libraries take the MinGW toolchain, mumecore_godot Qt's (it chainloads the MinGW one and names the host
+  # tools). -static on the link takes libgcc, libstdc++ and winpthread from their static archives (godot-cpp asks for
+  # the same). CMake puts a DLL in the runtime folder, so that is native/bin too; the target's "lib" prefix is dropped
+  # in the copy, so the DLLs have the names the .gdextension files give.
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
+    -v "$PWD/native:/src/native:ro" -v "$PWD/tools/release/windows:/src/windows:ro" -v "$libs_dir:/src/indemma-libs:ro" \
+    -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
+      git config --global --add safe.directory "*"
+      mkdir -p /tmp/work/native/bin
+      for spec in band_body:band_body gags:gag_index mumecore_godot:mumecore_godot; do
+        src="${spec%%:*}" name="${spec##*:}"
+        cp -r "/src/native/$src" /tmp/work/native/
+        extra=(-DCMAKE_TOOLCHAIN_FILE=/opt/mingw-w64-x86_64.cmake)
+        [[ "$name" == mumecore_godot ]] && extra=(-DCMAKE_TOOLCHAIN_FILE=/opt/qt/lib/cmake/Qt6/qt.toolchain.cmake \
+          -DINDEMMA_LIBS_DIR=/src/indemma-libs -DCMAKE_PREFIX_PATH=/opt/qt)
+        nice -n "$NICE" cmake -S "/tmp/work/native/$src" -B "/tmp/work/build-$name" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+          -DGODOT_CPP_DIR=/opt/godot-cpp "-DMUME_PARITY_FLAGS=$FLAGS" "${extra[@]}" \
+          -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/tmp/work/native/bin \
+          "-DCMAKE_SHARED_LINKER_FLAGS=-static -static-libstdc++ -static-libgcc" > "/out/configure-$name.log"
+        nice -n "$NICE" cmake --build "/tmp/work/build-$name" --parallel "$JOBS" > "/out/build-$name.log"
+        x86_64-w64-mingw32-strip --strip-unneeded "/tmp/work/native/bin/lib$name.dll"
+        cp "/tmp/work/native/bin/lib$name.dll" "/out/$name.dll"
+        x86_64-w64-mingw32-objdump -p "/out/$name.dll" | awk "/DLL Name:/ {print \$3}" > "/out/imports-$name.txt"
+      done
+      x86_64-w64-mingw32-gcc-posix -O2 -static -o /out/loadcheck.exe /src/windows/loadcheck.c'
+  for spec in band_body:band_body_init gag_index:gag_index_init mumecore_godot:mumecore_godot_init; do
+    name="${spec%%:*}"
+    dll="$out/$name.dll"
+    imports="$(tr '\n' ' ' < "$out/imports-$name.txt")"
+    echo "native.sh: $name.dll $(( $(stat -c %s "$dll") / 1024 )) KB, imports $imports" >&2
+    if grep -qiE 'Qt6|libstdc\+\+|libgcc_s|libwinpthread|zlib1' <<<"$imports"; then
+      echo "native.sh: $name.dll still imports Qt, zlib or a MinGW runtime" >&2; exit 1
+    fi
+  done
+  if command -v wine > /dev/null; then
+    prefix="$(mktemp -d "${SCRATCH:-/tmp}/wine-loadcheck.XXXXXX")"
+    trap 'rm -rf "$prefix"' EXIT
+    # A fresh prefix of its own, off the screen (no DISPLAY), without wine's Mono and Gecko installers; the prefix's
+    # wineserver is stopped afterwards (its first-start setup can linger), so nothing is left running.
+    status=0
+    (cd "$out" && env -u DISPLAY -u WAYLAND_DISPLAY WINEPREFIX="$prefix" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+      nice -n "$NICE" wine loadcheck.exe band_body.dll band_body_init gag_index.dll gag_index_init \
+      mumecore_godot.dll mumecore_godot_init 2> /dev/null) >&2 || status=$?
+    WINEPREFIX="$prefix" wineserver -k 2> /dev/null || true
+    (( status == 0 )) || { echo "native.sh: a DLL did not load under wine (exit $status)" >&2; exit 1; }
+  else
+    echo "native.sh: no wine here; run loadcheck.exe on Windows to check the DLLs load" >&2
+  fi
+  exit 0
+fi
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
+  -v "$PWD/native:/src/native:ro" -v "$libs_dir:/src/indemma-libs:ro" -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
+    git config --global --add safe.directory "*"
+    mkdir -p /tmp/work/native/bin
+    for spec in band_body:band_body gags:gag_index mumecore_godot:mumecore_godot; do
+      src="${spec%%:*}" name="${spec##*:}"
+      cp -r "/src/native/$src" /tmp/work/native/
+      extra=()
+      [[ "$name" == mumecore_godot ]] && extra=(-DINDEMMA_LIBS_DIR=/src/indemma-libs -DCMAKE_PREFIX_PATH=/opt/qt)
+      nice -n "$NICE" cmake -S "/tmp/work/native/$src" -B "/tmp/work/build-$name" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DGODOT_CPP_DIR=/opt/godot-cpp "-DMUME_PARITY_FLAGS=$FLAGS" "${extra[@]}" \
+        "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -static-libgcc" > "/out/configure-$name.log"
+      nice -n "$NICE" cmake --build "/tmp/work/build-$name" --parallel "$JOBS" > "/out/build-$name.log"
+      strip --strip-unneeded "/tmp/work/native/bin/lib$name.so"
+      cp "/tmp/work/native/bin/lib$name.so" /out/
+    done'
+for lib in "$out"/lib*.so; do
+  needs="$(objdump -p "$lib" | awk '/NEEDED/ {print $2}' | tr '\n' ' ')"
+  glibc="$(objdump -T "$lib" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+  echo "native.sh: $(basename "$lib") $(( $(stat -c %s "$lib") / 1024 )) KB, needs $needs(newest $glibc)" >&2
+  if grep -q 'Qt6\|stdc++' <<<"$needs"; then
+    echo "native.sh: $(basename "$lib") still needs a shared Qt or libstdc++" >&2; exit 1
+  fi
+done

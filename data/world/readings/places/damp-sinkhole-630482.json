@@ -1,0 +1,65 @@
+{
+ "prompt": "pr-1",
+ "place": "damp-sinkhole-630482",
+ "space": "space:damp-sinkhole",
+ "bundle_hash": "3b8b88b0b32e",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A natural sinkhole in a forest on the Road to Tharbad: from the conical hollow above, a walker climbs down a deep shaft of damp, hard-packed earth, using shelf fungi on its walls as holds. At its foot lies a soft floor of rotting leaves and branches, grown with white fungi and guarded by giant man-eating green fungi.",
+ "kind": "sinkhole",
+ "rooms": [
+  {
+   "key": "mume:16713956",
+   "name": "Damp Sinkhole",
+   "setting": "pit",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A deep hole in the ground rises"
+  },
+  {
+   "key": "mume:13641841",
+   "name": "Bottom of a Sinkhole",
+   "setting": "pit",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The bottom of this deep sinkhole"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:13641841",
+   "exit": "up",
+   "to": "mume:16713956",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "rises above and below"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A deep hole in the ground rises",
+   "The bottom of this deep sinkhole",
+   "smelling more dank below, but fresher above"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16713956",
+   "exit": "up",
+   "to": "Above a Sinkhole",
+   "what": "the eight-foot mouth of the sinkhole in a conical forest hollow"
+  }
+ ],
+ "doubts": [
+  "Neither room has a sun flag; I read both as an open sinkhole shaft (pit), since the leaves and branches on the floor fall from the forest above, but the found layer counts both as underground and the terrains say TUNNEL and CAVERN; a SUNDEATH probe would settle whether sky reaches down.",
+  "The depth of the shaft is not given beyond 'deep'; the climb from the bottom to Damp Sinkhole and on to the rim is written as a storey each, and could be drawn deeper.",
+  "MMapper draws the bottom room one cell south of Damp Sinkhole on the same level; the text makes it straight below, so the drawing should stack them."
+ ]
+}

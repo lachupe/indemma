@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of smoked deer meat lying flat, side view, plain background. Irregular rectangular cut about 25 cm long, lean dark red meat inside, dry dark brown smoked crust with small cracks, a thin strip of pale fat along one edge, one cut face showing the grain. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "smoky brown",
+    "dark red",
+    "off-white fat"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "This large piece of meat is smoked to keep it from spoiling. It still has the odour of smoke and is surely nourishing.",
+    "identify": "food",
+    "key": "large piece of smoked venison",
+    "keywords": [
+     "meat",
+     "smoked",
+     "large",
+     "stag-meat",
+     "venison"
+    ],
+    "names": [
+     "a large piece of smoked venison"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 135
+   },
+   "kit": "",
+   "look": "A large irregular slab of lean deer meat, smoked until the outside is dark and dry. The crust is brown-black with a faint sheen and a few cracks, and a thin edge of fat runs along one side. The cut faces show dark red meat with little marbling.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "53e50e21ebcf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This large piece of meat is smoked to keep it from spoiling",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.15,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "Food that stays in the pack, so no stock kit applies. The text says it is smoked and still smells of smoke, and venison is lean dark meat."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-venison",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked venison"
+ }
+}

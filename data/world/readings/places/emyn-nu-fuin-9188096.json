@@ -1,0 +1,320 @@
+{
+ "prompt": "pr-1",
+ "place": "emyn-nu-fuin-9188096",
+ "space": "space:emyn-nu-fuin-2",
+ "bundle_hash": "5d67ced8d9ee",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A Durbuk-hai orc warren in natural caverns under the Emyn-nu-Fuin, entered by a steep tunnel off a rope bridge over a ravine, a broad cave mouth under the forest, or a tilted tunnel from a hillside depression. Great water-worn caverns with barracks, an alcove of supplies and a grotto lead down crude stairs to a carved passage past a chasm ringed by shelves, a guard post, an armoury and the chieftain's quarters, ending at a broken portcullis and a cave-in.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:5678240",
+   "name": "Steep Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This tunnel climbs rapidly as it turns"
+  },
+  {
+   "key": "mume:4356169",
+   "name": "Cluttered Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "a large alcove connected to vast caverns"
+  },
+  {
+   "key": "mume:786329",
+   "name": "Great Cavern by an Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "this enormous tunnel-like cavern"
+  },
+  {
+   "key": "mume:4635032",
+   "name": "Vast Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "ceiling is hidden in a shroud of gloom"
+  },
+  {
+   "key": "mume:11214821",
+   "name": "Expansive Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A large natural cavern is worn into"
+  },
+  {
+   "key": "mume:11941976",
+   "name": "Sloping Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the enormous cavern wraps itself around"
+  },
+  {
+   "key": "mume:10689468",
+   "name": "Expansive, Intersected Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the cavern's origin is no doubt natural"
+  },
+  {
+   "key": "mume:16579248",
+   "name": "Low Barracks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the ceiling is fairly low throughout"
+  },
+  {
+   "key": "mume:12309493",
+   "name": "Vast, Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Much of the ceiling of this vast cavern"
+  },
+  {
+   "key": "mume:2548880",
+   "name": "Damp Barracks",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "drips slowly from the ceiling"
+  },
+  {
+   "key": "mume:3345017",
+   "name": "Atop Simple Stone Steps",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A cavern opens into a large circular grotto"
+  },
+  {
+   "key": "mume:9968550",
+   "name": "Slanted Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Jagged cracks crisscross the walls and"
+  },
+  {
+   "key": "mume:7459997",
+   "name": "Broad Cavern Entrance",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the low arch of the opening"
+  },
+  {
+   "key": "mume:6061807",
+   "name": "Sombre Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "passageway carved from the dark bedrock"
+  },
+  {
+   "key": "mume:5520559",
+   "name": "Crooked Creviced Passage",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "passage slants steeply across its axis"
+  },
+  {
+   "key": "mume:1506883",
+   "name": "Juncture in a Sombre Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "A crude passageway cuts through black shale"
+  },
+  {
+   "key": "mume:6158355",
+   "name": "Tilted Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This cavern descends away from a cave mouth"
+  },
+  {
+   "key": "mume:11608832",
+   "name": "Smoky Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "a low chamber underground"
+  },
+  {
+   "key": "mume:7086542",
+   "name": "Sombre Passageway at a Chasm",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "cleaves its way through a carved passageway"
+  },
+  {
+   "key": "mume:12898391",
+   "name": "Bare Sleeping Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "to escape into the tunnels"
+  },
+  {
+   "key": "mume:4299864",
+   "name": "Silty Underground Pool",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "covers the entire floor of a high-ceilinged chamber"
+  },
+  {
+   "key": "mume:10304318",
+   "name": "Guard Post in a Sombre Passageway",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "is carved straight and smooth"
+  },
+  {
+   "key": "mume:550681",
+   "name": "Well-furnished Armoury",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "stated",
+   "quote": "A spacious chamber far underground"
+  },
+  {
+   "key": "mume:16320566",
+   "name": "Sombre Passageway before a Broken Portcullis",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "implied",
+   "quote": "Natural rock formations line the walls and"
+  },
+  {
+   "key": "mume:6190126",
+   "name": "Chieftain's Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -2,
+   "basis": "stated",
+   "quote": "chamber that was rudely cut from solid rock"
+  },
+  {
+   "key": "mume:4223265",
+   "name": "Collapsed Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "blocking the tunnel to the east"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:4356169",
+   "exit": "west",
+   "to": "mume:5678240",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "This tunnel climbs rapidly as it turns"
+  },
+  {
+   "from": "mume:2548880",
+   "exit": "south",
+   "to": "mume:10689468",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "descends sharply from its entrance to the south"
+  },
+  {
+   "from": "mume:6061807",
+   "exit": "up",
+   "to": "mume:3345017",
+   "run": "along",
+   "bearing": "west",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "set of crude stairs to the west"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "This tunnel climbs rapidly as it turns",
+   "descends sharply from its entrance to the south",
+   "set of crude stairs to the west",
+   "leads down into a deeper tunnel below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:5678240",
+   "exit": "north",
+   "to": "Rope Bridge",
+   "what": "the tunnel's mouth on a rocky ledge at the end of a rope bridge over a ravine"
+  },
+  {
+   "room": "mume:7459997",
+   "exit": "up",
+   "to": "Tangled Hillside Forest at a Cavern",
+   "what": "a great cave mouth with stalactites and trees in its lip, up into the forested hills"
+  },
+  {
+   "room": "mume:6158355",
+   "exit": "up",
+   "to": "Hillside Cavern Entrance",
+   "what": "a black cave mouth at the bottom of a sudden depression in the wooded hillside"
+  }
+ ],
+ "doubts": [
+  "Sombre Passageway puts the crude stairs up to Atop Simple Stone Steps on its west side, but MMapper's sheet draws Atop Simple Stone Steps north of it; the drawing should follow the text (west) or a second look should check.",
+  "Tilted Tunnel says its cave mouth lies to the south, but the only way out is its exit up to Hillside Cavern Entrance; the mouth should probably be drawn on the south side of the room, rising.",
+  "Steep Tunnel's well-worn solid stone floor does not say whether the tunnel is natural or cut; it is written natural.",
+  "The chasm in Sombre Passageway at a Chasm has neither ceiling nor floor in sight; its depth and height are left open and should be drawn as a deep crack under rock, not open to the sky.",
+  "Gentle slopes inside one level are not made ways: Sloping Cavern's floor runs down to the south into Vast Cavern, Vast, Natural Cavern rises east towards Broad Cavern Entrance, and Silty Underground Pool lies below Tilted Tunnel; a second look should decide whether any of these is a storey.",
+  "Broad Cavern Entrance has no sun flag and is a cave mouth with trees growing through its lip under the forest canopy; it is written under rock, but its east end may be open to the (canopied) sky.",
+  "Collapsed Cave calls the portcullis iron while its contents and the neighbouring passage call it dark wood; the drawing should use wood."
+ ]
+}

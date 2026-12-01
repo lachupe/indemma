@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel plate gauntlets, wide flared wrist cuffs, thick hinged steel plates over each finger knuckle, back of hand plate, brown leather straps and buckles at the wrist, plates painted dark crimson with grey steel edges, laid flat, top view, plain background",
+   "category": "armour",
+   "colours": [
+    "dark crimson",
+    "dull steel grey",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how the crimson colour is applied."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "seasoned",
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "five pounds"
+    },
+    "description": "These gauntlets have been masterfully forged out of steel. The metal of the wrists flare out to overlap the armour of the forearm. There are straps to attach the gauntlets securely. The back of each knuckle on every finger is protected by thick metal, and is hinged to allow free movement of the fingers.",
+    "identify": "metal plate mail armour",
+    "key": "crimson pair of metal gauntlets",
+    "keywords": [
+     "gauntlets",
+     "gloves",
+     "metal",
+     "crimson"
+    ],
+    "names": [
+     "a crimson pair of metal gauntlets"
+    ],
+    "now": {},
+    "slot": "Hands",
+    "type": "Metal plate mail armour",
+    "weight": 214
+   },
+   "kit": "",
+   "look": "A pair of steel plate gauntlets whose wrist cuffs flare out to overlap the forearm armour. Thick hinged plates cover the back of each finger knuckle, and leather straps buckle them on. They are coloured dark crimson and are well kept, with little wear.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fd8ccdcb26de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The metal of the wrists flare out to overlap the armour of the forearm",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.12,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes forged steel with flared wrists, straps, and thick hinged knuckle plates, and the name makes them crimson. They belong to the crimson plate set."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-pair-of-metal-gauntlets",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson pair of metal gauntlets"
+ }
+}

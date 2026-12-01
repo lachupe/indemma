@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A light thin cloak of soft cloth hanging upright as if on a figure, shading from muted leafy green at the shoulders to light brown at the hem. Plain small clasp at the throat, soft folds, simple and clean. Front view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "leafy green",
+    "light brown",
+    "dark green"
+   ],
+   "condition": "new",
+   "culture": "elven",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "curifil (?)",
+     "elven hunter (elf)"
+    ],
+    "consider": {
+     "age": "new",
+     "aura": [
+      "magical"
+     ],
+     "condition": "well-maintained",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "Leafy green hues swathe into light brown tones to make the fabric of this light cloak blend in to the surroundings of any forest. Although the cloth does not feel thick to the touch, it looks to provide an earthly warmth that reaches the tips of your toes.",
+    "flags": [
+     "Magic",
+     "Move regen +5"
+    ],
+    "identify": "clothing",
+    "key": "forest green cloak",
+    "keywords": [
+     "cloak",
+     "forest",
+     "green",
+     "green-cloak"
+    ],
+    "names": [
+     "a forest green cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A light cloak of thin, soft cloth, hanging long from the shoulders, with a plain clasp at the throat. Its colour shades from leafy green at the shoulders into light brown toward the hem, to blend into a forest. It is well kept.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "46a514356bc1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Leafy green hues swathe into light brown tones",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.9,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives the green and brown hues and the light cloth. It is carried by elven hunters."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:forest-green-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "forest green cloak"
+ }
+}

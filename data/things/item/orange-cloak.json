@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain wool cloak in dull orange, reaching from shoulders to ankle, neat seams, simple cloth tie at the throat, hanging flat, front view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "dull orange",
+    "rust brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The material is not named; wool is assumed for warmth."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "orange cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "orange"
+    ],
+    "names": [
+     "an orange cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, plain cloak hanging from the shoulders to just above the ankle. It is well sewn of warm wool, with neat seams and a simple tie at the throat. It is new.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c7d217cc1cf8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives its length and good sewing, and the name gives its colour, kept dull for the client's palette."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange cloak"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single round cabbage head, dark green outer leaves, paler green inner leaves with a few small insect holes, short cut root stump, outer leaves near the stump browned and wilted, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "dark green",
+    "pale green",
+    "rotten brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "The leaves of this cabbage have a dark green colour. Some small holes, possibly made by larvae, can be seen on the younger innermost leaves. Near the root of the plant the outer leaves smell rotten.",
+    "identify": "food",
+    "key": "cabbage",
+    "keywords": [
+     "cabbage",
+     "vegetable"
+    ],
+    "names": [
+     "a cabbage"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 16
+   },
+   "kit": "",
+   "look": "A round head of cabbage with dark green outer leaves wrapped tightly around paler inner leaves. A few small insect holes show in the inner leaves. The outer leaves near the root stump are browned and limp with rot.",
+   "material": [
+    "leaves"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "63bc84295b81",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0010",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The leaves of this cabbage have a dark green colour",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.18
+   ],
+   "v": "iw-1",
+   "why": "The text describes dark green leaves, larva holes and rotting outer leaves. It is food carried in a pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:cabbage",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "cabbage"
+ }
+}

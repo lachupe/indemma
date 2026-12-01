@@ -1,0 +1,93 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide thick plain bracelet band of solid dull copper, upright, side view, plain background. Smooth surface, rounded inner edges, a single line of small angular runes cut around the centre of the outside, dark brown in the grooves, faint greenish age patina, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull copper brown",
+    "dark brown",
+    "faint green"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The text does not say who made it, so its culture is unknown."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "aura": [
+      "magical"
+     ],
+     "condition": "satisfactory",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "This copper wristband designed in a simple, timeless fashion that displays fine craftmanship. It is made of what appears to be solid copper and it weighs considerabely more than one would expect from a bracelet of its size. It is roughly two inches wide and at least a quarter-inch thick. The surface is surprisingly smooth for an item made of copper, and its inside edges are rounded as to not chafe against the skin of the wearer. The only embellishment on the bracelet is a series of archaic runes going full circle around the outside, in line with the centre of the band. The meaning of the inscription is probably lost; however, the runes themselves glow with a faint, barely discernible golden light, revealing that this item may yet possess magical properties.",
+    "flags": [
+     "Magic",
+     "Anti-evil",
+     "Anti-neutral",
+     "-5 moves"
+    ],
+    "identify": "clothing",
+    "key": "archaic copper wristband",
+    "keywords": [
+     "wristband",
+     "archaic",
+     "copper",
+     "bracelet"
+    ],
+    "names": [
+     "an archaic copper wristband"
+    ],
+    "now": {},
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A plain wide closed band of solid copper, about five centimetres wide and thick for its size, with a smooth surface and rounded inner edges. Its only decoration is a single line of small archaic runes incised around the middle of the outside. The runes are modelled dark, without glow, since the client adds the glow. The copper is mellowed brown with age.",
+   "material": [
+    "copper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3ac5bc205422",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "series of archaic runes going full circle around the outside",
+   "shown": "worn",
+   "size_m": [
+    0.08,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "The text gives a smooth wide copper band with a row of runes as its only decoration. The rune glow is a magic effect left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:archaic-copper-wristband",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "archaic copper wristband"
+ }
+}

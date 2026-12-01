@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long slender ankle-length woman's dress of fine plain cotton, fitted bodice, long narrow sleeves, straight skirt, single plain pale grey-green colour, no pattern, no trim, simple seams, slightly faded cloth, laid flat, front view, plain background",
+   "category": "clothing",
+   "colours": [
+    "pale grey-green",
+    "faded cream"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The colour is not stated, so a pale undyed tone is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "elven woman (elf)"
+    ],
+    "consider": {
+     "age": "old",
+     "condition": "well-maintained",
+     "mend": "quite difficult to mend",
+     "weight_words": "about one pound"
+    },
+    "description": "This dress is woven together from fine cotton and has no flaws. It would fit a lady in good standing or nobility.",
+    "identify": "clothing",
+    "key": "fine plain dress",
+    "keywords": [
+     "dress",
+     "clothing",
+     "plain",
+     "fine"
+    ],
+    "names": [
+     "a fine plain dress"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A long, slender lady's dress of fine woven cotton in one plain undyed colour, with a fitted bodice, long narrow sleeves and a straight skirt to the ankle. It has no pattern or trim, only clean seams. It is old but well kept, with the cloth slightly softened and faded.",
+   "material": [
+    "cotton"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a24e36813a94",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fine plain dress",
+   "shown": "worn",
+   "size_m": [
+    1.45,
+    0.45,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text describes a flawless fine cotton dress, and the name calls it plain. An elven woman carries it, so it gets a slender, unadorned elven cut; no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-plain-dress",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine plain dress"
+ }
+}

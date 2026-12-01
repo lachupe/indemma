@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "an-abandoned-mountain-cabin-15204703",
+ "space": "space:an-abandoned-mountain-cabin",
+ "bundle_hash": "550e3f892087",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An abandoned timber cabin under a towering mountain: one main room with a window north and south, a tight storage room off it to the north, and under a wooden trapdoor in the floor a looted cellar study lined with bookshelves. A small unsteady staircase joins the cellar to the room above.",
+ "kind": "cabin",
+ "rooms": [
+  {
+   "key": "mume:11527892",
+   "name": "An Abandoned Mountain Cabin",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a simply constructed cabin"
+  },
+  {
+   "key": "mume:4561767",
+   "name": "Storage Room",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "opens into a main room to the south"
+  },
+  {
+   "key": "mume:9469636",
+   "name": "Underground Study",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The cellar is in complete disarray"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:9469636",
+   "exit": "up",
+   "to": "mume:11527892",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads up to another room above"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leads up to another room above",
+   "a trapdoor of solid-looking wood in the floor"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11527892",
+   "exit": "west",
+   "to": "Misty Mountains",
+   "what": "the cabin's door"
+  }
+ ],
+ "doubts": [
+  "The cellar is read `under_rock` (earth round it, under the ground) and built; it is a furnished room and not a cave, so cave rock would be the wrong drawing for it. The vocabulary has no word for a cellar.",
+  "MMapper's sheet draws the study two cells south of the cabin's main room; the text puts it under the trapdoor in the main room's floor, and Pandora draws it in the same place a storey down.",
+  "No sun flag is set on any room; the terrain is INDOORS for all three."
+ ]
+}

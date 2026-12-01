@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1245"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "28d9140959b78216dfddaaccb4b61422"
+requested_at: "2026-11-26T22:03:36Z"
+---
+
+# MAPEDIT.1245 — this and room 1e flicker, but BELOW the pier. the pier is ok
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1647",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1647"
+  },
+  "created_at": "2026-11-26T22:03:36Z",
+  "description": "this and room 1e flicker, but BELOW the pier. the pier is ok",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "28d9140959b78216dfddaaccb4b61422",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          35,
+          -89
+        ],
+        "frame": "space:the-grey-havens",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-grey-havens",
+        "position": [
+          35,
+          -89,
+          0
+        ]
+      },
+      "key": "mume:7638052",
+      "map_id": "1647",
+      "mmapper_cell": [
+        35,
+        -89,
+        0
+      ],
+      "name": "Light Jetty"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-26T22:03:47.820Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

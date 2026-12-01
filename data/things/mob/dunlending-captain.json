@@ -1,0 +1,102 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dunlending",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. Swarthy man with long black hair and thick black beard, dull iron cap, grey fur mantle over a brown leather jerkin and rough wool tunic, wool trousers wrapped with thongs, broad iron sword, round wooden shield. Low-poly, muted earthy colours.",
+   "build": "stocky",
+   "carries": [
+    "iron sword",
+    "round wooden shield"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "peat brown",
+    "undyed wool",
+    "grey wolf fur",
+    "dull iron",
+    "dull olive"
+   ],
+   "culture": "dunlending",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "dunlending captain",
+    "names": [
+     "A Dunlending Captain"
+    ],
+    "now": {
+     "archetype": "dunlending",
+     "how": "name",
+     "model": "standout7/bandits/Poacher.fbx"
+    },
+    "race": "man",
+    "room": [
+     "A Dunlending Captain is here, overseeing his men."
+    ],
+    "zones": [
+     "Dunland",
+     "Eregion",
+     "the Northern Anduin Vale"
+    ]
+   },
+   "look": "A swarthy, dark-haired Dunlending chief with a thick black beard, in a leather jerkin over rough wool, with a fur mantle on his shoulders and a plain dull iron cap. He carries a broad iron sword and a round wooden shield, and stands watching his men with authority. Recolour the poacher body and give it the fur mantle, helm and sword.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7b287d0e09dc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0003",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "overseeing his men",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He leads Dunlending men, so he is a hill-folk warrior in wool and furs with a little more iron. The poacher body works with a recolour and new gear."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dunlending-captain",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/dunlending-captain-model",
+   "sha256": "6bf05b721341208039487d20ec27dacec295ede3be51975c53b68b1dc17ab8e5",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dunlending captain"
+ }
+}

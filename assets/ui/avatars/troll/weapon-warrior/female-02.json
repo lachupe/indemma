@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "troll--weapon-warrior--female--02",
+  "race": "troll",
+  "subrace": "",
+  "sex": "female",
+  "class": "weapon-warrior",
+  "variation": 2,
+  "style": "",
+  "image": "assets/ui/avatars/troll/weapon-warrior/female-02.png"
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A short crossbow bolt with a slim hollow shaft covered in dull grey iron, a solid pointed iron tip, short stiff dark grey vanes at the tail, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dull iron grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "kit",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "accuracy": "poor",
+     "damage": "average",
+     "material": [
+      "metal"
+     ],
+     "weight_words": "a few ounces"
+    },
+    "damage": 8,
+    "description": "The shaft of this bolt is encased in metal, as is the tip which is composed entirely of metal. The shaft is hollow, which makes this type of missile light enough to travel far, but hit with more accuracy and force than its wooden equivalent.",
+    "identify": "metal missile",
+    "key": "metal-cased bolt",
+    "keywords": [
+     "bolt",
+     "cased",
+     "metal-cased"
+    ],
+    "names": [
+     "a metal-cased bolt"
+    ],
+    "now": {},
+    "type": "Missiles",
+    "weight": 11
+   },
+   "kit": "missile",
+   "look": "A short crossbow bolt whose hollow shaft is sheathed entirely in metal. It ends in a solid metal point, with short stiff fletching at the tail. It is plain and functional.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8170f6813708",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The shaft of this bolt is encased in metal",
+   "shown": "at belt",
+   "size_m": [
+    0.35,
+    0.02,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "This is ordinary ammunition carried in a quiver, so the stock missile kit covers it. The metal casing only changes the colour."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:metal-cased-bolt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "metal-cased bolt"
+ }
+}

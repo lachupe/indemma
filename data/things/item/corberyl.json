@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a single small loose gemstone, clear and faceted, cushion-shaped cut, pale muted bluish-green tint with faint orange and purple-red hints at the edges, no setting, resting on a plain grey background, side view",
+   "category": "jewel",
+   "colours": [
+    "dull bluish-green",
+    "faint orange",
+    "dim purple-red"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colour change is an effect; the model can only carry one base tint, and the client would have to show any shift."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "This clear, faceted gem plays wondrous tricks with the light it receives: depending on external conditions, its colour changes from bluish-green to orange to purple-red. It seems as if the gem were a living creature itself, waking up and sleeping as time passes.",
+    "key": "corberyl",
+    "keywords": [
+     "corberyl",
+     "jewel",
+     "gem"
+    ],
+    "names": [
+     "a corberyl"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small clear gemstone cut with many flat facets in a rounded, cushion-like outline. It is unset, with no mount or metal. Model it with a single dim, clear bluish-green tint and keep it plainly faceted.",
+   "material": [
+    "gem"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8ecc5213e4d6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This clear, faceted gem plays wondrous tricks with the light",
+   "shown": "not shown",
+   "size_m": [
+    0.02,
+    0.018,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text describes a clear, faceted gem that shifts colour. No kit fits, and the client shows nothing today, so it is a small new model kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:corberyl",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "corberyl"
+ }
+}

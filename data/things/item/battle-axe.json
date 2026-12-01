@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A one-handed battle axe laid flat, side view, plain background. A single broad iron blade on one side of the head and a short pointed spike on the other. Straight dark wooden haft with a leather-bound grip. Nicked edge, worn dull iron.",
+   "category": "weapon",
+   "colours": [
+    "dull iron",
+    "dark wood brown",
+    "worn leather brown"
+   ],
+   "condition": "worn",
+   "culture": "dwarven",
+   "doubts": [
+    "Whether the stock axe kit has a back spike is unknown."
+   ],
+   "fit": "kit",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven captain (dwarf)",
+     "dwarven gateguard (dwarf)",
+     "dwarven sergeant (dwarf)",
+     "mercenary-guard (man)"
+    ],
+    "consider": {
+     "age": "new",
+     "attacking": "poor",
+     "condition": "worn",
+     "damage": "average",
+     "defending": "average",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "cleaving",
+     "weight_words": "five pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.4,
+    "description": "This axe bears a single-edge and is balanced by a pointed spike on the opposite side of its handle. The grip is bound with leather to give the wielder ample defensive ability at close quarters.",
+    "identify": "metal cleaving weapon",
+    "key": "battle axe",
+    "keywords": [
+     "axe",
+     "battle",
+     "battleaxe",
+     "clweapon"
+    ],
+    "names": [
+     "a battle axe"
+    ],
+    "now": {},
+    "type": "Cleaving Weapons",
+    "weight": 234
+   },
+   "kit": "axe",
+   "look": "A one-handed axe with a single broad blade on one side of the head and a pointed spike on the other. The wooden haft is bound with leather at the grip. It is solid iron and wood, nicked and worn from use.",
+   "material": [
+    "iron",
+    "wood",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cafa9a391951",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0001",
+    "run": "items-1",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This axe bears a single-edge and is balanced by a pointed spike",
+   "shown": "in hand",
+   "size_m": [
+    0.75,
+    0.3,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "A common single-edged axe with a back spike and a leather grip, carried by dwarven guards and mercenaries; the stock axe kit is close enough."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:battle-axe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "battle axe"
+ }
+}

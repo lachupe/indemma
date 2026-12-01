@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single long-stemmed rose lying flat in side view, a straight dark green stem with small thorns and three oval leaves, topped by a full rounded bloom of many layered deep crimson petals, matte natural colours, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "deep crimson",
+    "dark green",
+    "muted olive"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "A long, straight emerald green stem with a few oval leaves is topped by many rounds of beautiful crimson red petals which emanate a sweet perfume smell.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "plant",
+    "key": "red rose with leaves and thorny stem",
+    "keywords": [
+     "rose",
+     "flower",
+     "stem",
+     "red"
+    ],
+    "names": [
+     "a red rose with leaves and thorny stem"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single long-stemmed rose: a straight green stem with small thorns and a few oval leaves, topped by a full bloom of many layered crimson petals. It is freshly cut.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1a1198db4cf7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0047",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A long, straight emerald green stem with a few oval leaves is topped by many rounds of beautiful crimson red petals",
+   "shown": "in hand",
+   "size_m": [
+    0.45,
+    0.08,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a long, straight green stem with oval leaves and many rounds of crimson petals. It is small enough to be held, no kit applies, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:red-rose-with-leaves-and-thorny-stem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "red rose with leaves and thorny stem"
+ }
+}

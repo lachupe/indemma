@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long cloak of thick dull plum purple wool, hanging straight from the shoulders to just above the ankles, simple tie at the throat, neat even seams, no decoration, upright back view, plain background.",
+   "category": "cloak",
+   "colours": [
+    "dull plum purple",
+    "dark purple"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "purple cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "purple"
+    ],
+    "names": [
+     "a purple cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A plain, full cloak of dyed cloth hanging from the shoulders to just above the ankles. It is fastened at the throat with a simple tie or plain clasp. The seams are neat and even, with no decoration. It is new and unworn.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7411ade5af70",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.65,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "The text describes a well-sewn, warm cloak reaching from the shoulders to just above the ankle, and the name gives its colour. The purple is kept muted to suit the client's look."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple cloak"
+ }
+}

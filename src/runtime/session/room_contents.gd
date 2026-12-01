@@ -1,0 +1,268 @@
+extends Node
+
+# What lies in the room where the body stands, and what the player has learnt of its containers,
+# as MMapper reads them off MUME's text.
+#
+# MUME has no GMCP package for a room's objects. Its room display lists them after the
+# description, mixed with the people there, and it never says there whether a chest is open or
+# locked: that is only told in its replies to commands aimed at the chest -- "Ok.", "*click*",
+# "It seems to be locked." -- which do not say what they are about. MMapper does both readings
+# once: it takes the room's lines less the people Room.Chars names and publishes them as
+# MMapper.Room.Contents, and it pairs each container command with MUME's reply and publishes that
+# as MMapper.Room.Container, keeping what the replies said per room so that the next
+# MMapper.Room.Contents carries it. This reads those two packages and nothing else, so this client
+# never matches MUME's prose itself.
+#
+# MMapper.Room.Contents comes at the prompt that ends a room display, after the
+# MMapper.Map.Position of that move, and names the same room. It comes again, with `entered`
+# false, at the prompt after a reply that changed what is known of a container, so the state
+# here is always MMapper's: a Container event is passed on as it is, and the state it implies
+# arrives with the contents that follow it.
+#
+# What a looked-into container here holds is kept too (`looked`), from the two packages that say
+# it: MMapper.Room.Container for a look that listed things (action "look", with the object's
+# `index`), and MMapper.Char.Container with where "here" (matched to the object by its `target`).
+# It is only as good as its moment, as MMapper's own cache is: a new room display, and any
+# successful MMapper.Char.Item (a get, a put, anything moved), drop it, as does a get or put
+# aimed at that container. The client never edits a listing on its own guess.
+#
+# It can stand on its own -- listen(link) -- or join the explorer through add_feature(), which
+# gives it the typed contexts (bind_contexts()); it then listens to the explorer's link itself, and
+# forgets on disconnect.
+#
+# The chest view and the room menu's container actions are built on this in
+# src/runtime/features/container_view.gd, which brings this node into the explorer and follows its signals;
+# the functions marked Stub below are left for anything that would rather override them.
+
+## MMapper.Room.Contents arrived: the room's MUME id (-1 when MUME gave none) and its objects,
+## each a Dictionary as the protocol spec describes: index, line, name, count, container,
+## keyword, target and state.
+signal contents_changed(server_id: int, objects: Array)
+## MMapper.Room.Container arrived: one reply to a container command, with target, action, result,
+## text, and index and items when they apply.
+signal container_event(event: Dictionary)
+
+## The room the objects lie in: MUME's id, -1 while unknown or where MUME gave none.
+var server_id: int = -1
+## False when the room display could not show the room (darkness, fog): the list is then empty
+## without meaning the room is.
+var seen: bool = true
+## True when the last contents came with a room display, false when only a container's state
+## changed.
+var entered: bool = true
+## The objects, in MUME's order: `index` is the position here, and the order MUME counts in.
+var objects: Array[Dictionary] = []
+## The last MMapper.Room.Container.
+var last_event: Dictionary = {}
+## What each looked-into container here was last listed as holding, by its index in `objects`:
+## {"items": [{name, count, text}], "listingMode": "separate", "grouped" or "unknown", "target"}.
+## An empty items list is a container seen empty.
+var looked: Dictionary = {}
+## How many of each package arrived, for the stubs and the tests.
+var contents_received: int = 0
+var events_received: int = 0
+
+var _link: MumeLink = null
+
+func listen(link: MumeLink) -> void:
+	if _link == link:
+		return
+	if _link != null:
+		PackageRouter.of(_link).off(receive)
+	_link = link
+	PackageRouter.of(link).on_each([Protocol.MMAPPER_ROOM_CONTENTS, Protocol.MMAPPER_ROOM_CONTAINER, Protocol.MMAPPER_CHAR_CONTAINER,
+		Protocol.MMAPPER_CHAR_ITEM], receive)
+
+func receive(package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	match package:
+		Protocol.MMAPPER_ROOM_CONTENTS:
+			on_contents(payload)
+		Protocol.MMAPPER_ROOM_CONTAINER:
+			on_container(payload)
+		Protocol.MMAPPER_CHAR_CONTAINER:
+			on_char_container(payload)
+		Protocol.MMAPPER_CHAR_ITEM:
+			# Something moved: what a container here was seen to hold may no longer be so.
+			if str((payload as Dictionary).get("action", "")) != "refused":
+				looked.clear()
+
+func on_contents(payload: Dictionary) -> void:
+	server_id = MumeLink.server_id(payload)
+	seen = bool(payload.get("seen", true))
+	entered = bool(payload.get("entered", true))
+	if entered:
+		# A new room display: MMapper forgets its container listings here too.
+		looked.clear()
+	objects.clear()
+	var listed: Variant = payload.get("objects", [])
+	if listed is Array:
+		for entry: Variant in listed:
+			if entry is Dictionary:
+				objects.append(_object(entry))
+	contents_received += 1
+	contents_changed.emit(server_id, objects)
+	show_containers()
+
+func on_container(event: Dictionary) -> void:
+	last_event = event
+	events_received += 1
+	var index: int = _id(event.get("index"))
+	var action: String = str(event.get("action", ""))
+	var result: String = str(event.get("result", ""))
+	if index >= 0:
+		if action == "look" and result in ["contents", "empty"]:
+			var items: Array[Dictionary] = _listed(event.get("items"))
+			# The same look may have come as MMapper.Char.Container first, which says how MUME laid it out.
+			var before: Dictionary = looked.get(index, {})
+			var mode: String = str(before.get("listingMode", "unknown")) if before.get("items") == items else "unknown"
+			looked[index] = {"items": items, "listingMode": mode, "target": str(event.get("target", ""))}
+		elif action in ["get", "put"] or result in ["closed", "not-found"]:
+			looked.erase(index)
+	container_event.emit(event)
+	react_to_container(event)
+
+## MMapper.Char.Container: a look into a container. One here (where "here", or no place but a
+## target naming a container of this room, as a closed one comes) is kept in `looked` under the
+## object it names; the player's own are the inventory's.
+func on_char_container(payload: Dictionary) -> void:
+	var where: String = "" if payload.get("where") == null else str(payload.get("where"))
+	if where != "here" and not where.is_empty():
+		return
+	var target: String = "" if payload.get("target") == null else str(payload.get("target"))
+	var index: int = index_for(target, "" if payload.get("keyword") == null else str(payload.get("keyword")))
+	if index < 0:
+		return
+	if bool(payload.get("closed", false)) or payload.get("contentsKnown") == false:
+		looked.erase(index)
+		return
+	if where.is_empty():
+		return
+	looked[index] = {"items": _listed(payload.get("items")),
+		"listingMode": str(payload.get("listingMode", "unknown")), "target": target}
+
+## The container here a listing is about: the one whose target is `target`, or, with no target,
+## the only container whose keyword is in MUME's own (a corpse keeps its whole phrase, "the corpse
+## of *an Elf*"). -1 when none or several could be.
+func index_for(target: String, keyword: String) -> int:
+	if not target.is_empty():
+		for object: Dictionary in containers():
+			if object.get("target") != null and str(object["target"]) == target:
+				return int(object["index"])
+		return -1
+	var found: int = -1
+	var word: String = keyword.to_lower()
+	for object: Dictionary in containers():
+		if object.get("keyword") == null or word.is_empty() or not str(object["keyword"]) in word:
+			continue
+		if found >= 0:
+			return -1
+		found = int(object["index"])
+	return found
+
+## What the container at `index` was last listed as holding (see `looked`), or empty when unknown.
+func looked_into(index: int) -> Dictionary:
+	return looked.get(index, {})
+
+## The link went away: nothing observed outlives it.
+func forget() -> void:
+	looked.clear()
+	server_id = -1
+	seen = true
+	entered = true
+	objects.clear()
+	last_event = {}
+
+## The objects MMapper takes for containers, in MUME's order.
+func containers() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for object: Dictionary in objects:
+		if bool(object.get("container", false)):
+			result.append(object)
+	return result
+
+## The object at `index` in MUME's list, or an empty Dictionary.
+func object_at(index: int) -> Dictionary:
+	if index < 0 or index >= objects.size():
+		return {}
+	return objects[index]
+
+## What a command sent now has to say to reach the container at `index`: "chest", "2.chest".
+## Empty for anything that is not a container.
+func target_for(index: int) -> String:
+	var target: Variant = object_at(index).get("target")
+	return "" if target == null else str(target)
+
+## What is known of the container at `index`: open, locked, pickproof and empty are true, false,
+## or null while unknown, and known is when the latest evidence came, in Unix seconds, 0 for none.
+func state_of(index: int) -> Dictionary:
+	var state: Variant = object_at(index).get("state", {})
+	return state if state is Dictionary else {}
+
+## Whether a state field is known to be true; null counts as not known.
+func is_state(index: int, field: String) -> bool:
+	return state_of(index).get(field) == true
+
+## The indices of the objects whose line is `line`, for matching a prop drawn from the map's saved
+## contents to the live object it stands for.
+func indices_of_line(line: String) -> PackedInt32Array:
+	var result := PackedInt32Array()
+	for object: Dictionary in objects:
+		if str(object.get("line", "")) == line:
+			result.append(int(object.get("index", -1)))
+	return result
+
+## Whether these objects lie in the room with this MUME id (ADR 0169: rooms are keyed by MUME's id alone). Objects
+## MUME named no room for belong to a room that has no MUME id either: MMapper sends a room's contents with its own
+## display, so they are the body's; a room with an id never takes objects without one.
+func is_for_room(room_server_id: int) -> bool:
+	if server_id >= 0 or room_server_id >= 0:
+		return server_id == room_server_id
+	return true
+
+## Stub. The room's objects changed: this is where the chest view places an observed container
+## (matching a prop from the room's words by its line where there is one) and shows its known
+## state -- open, a padlock when locked -- without any text. Nothing is drawn yet.
+func show_containers() -> void:
+	pass
+
+## Stub. One reply to a container command. The state it implies comes with the next contents, so
+## this is only for what is momentary: a chest lid opening as the reply arrives, the lock picking
+## under way, a failed pick. Nothing reacts yet.
+func react_to_container(_event: Dictionary) -> void:
+	pass
+
+func _object(entry: Dictionary) -> Dictionary:
+	var state: Variant = entry.get("state", {})
+	return {
+		"index": int(entry.get("index", objects.size())),
+		"line": str(entry.get("line", "")),
+		"name": entry.get("name"),
+		"count": int(entry.get("count", 1)),
+		"container": bool(entry.get("container", false)),
+		"keyword": entry.get("keyword"),
+		"target": entry.get("target"),
+		"selector": entry.get("selector"),
+		"handle": entry.get("handle"),
+		"targetEvidence": entry.get("targetEvidence"),
+		"state": state if state is Dictionary else {},
+	}
+
+## A listing's items as {name, count, text}, whatever else they carry.
+static func _listed(items: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not items is Array:
+		return result
+	for entry: Variant in items:
+		if entry is Dictionary:
+			var name: String = "" if entry.get("name") == null else str(entry.get("name"))
+			var text: String = "" if entry.get("text") == null else str(entry.get("text"))
+			result.append({"name": name, "count": maxi(int(entry.get("count", 1)), 1),
+				"text": text if not text.is_empty() else name})
+	return result
+
+static func _id(value: Variant) -> int:
+	if value is int or value is float:
+		return int(value)
+	return -1

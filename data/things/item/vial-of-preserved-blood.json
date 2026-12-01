@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small old glass vial, upright, side view, plain background. Slightly cloudy scratched glass, stoppered with a brown cork, almost full of dark red liquid. Simple narrow cylindrical shape.",
+   "category": "container",
+   "colours": [
+    "cloudy clear glass",
+    "dark red",
+    "brown"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The stopper is not described; a cork is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "It looks like an old glass vial, whose surface has withstood the passage of time. It is almost full of a reddish fluid, which looks like blood - but which hasn't coagulated in the meantime.",
+    "flags": [
+     "Ingridient"
+    ],
+    "key": "vial of preserved blood",
+    "keywords": [
+     "vial",
+     "red",
+     "blood",
+     "blood-vial"
+    ],
+    "names": [
+     "a vial of preserved blood"
+    ],
+    "now": {},
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A small old glass vial, slightly cloudy and scratched with age. It is stoppered and nearly full of a dark red liquid that has not clotted.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "01fe226e43b8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "an old glass vial, whose surface has withstood the passage of time. It is almost full of a reddish fluid",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.025,
+    0.025
+   ],
+   "v": "iw-1",
+   "why": "The description gives an old glass vial almost full of reddish fluid. It is an ingredient kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:vial-of-preserved-blood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "vial of preserved blood"
+ }
+}

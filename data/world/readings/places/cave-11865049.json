@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "cave-11865049",
+ "space": "space:cave-5",
+ "bundle_hash": "084090dcd24b",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A small dark cave behind a jagged crack in a sheer cliff face, one room and no more. Its edges are lost in the dark, its floor is fairly even and matted with dirt and dead grass, and a stone giant lives in it.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:8194592",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the edges of the cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "the edges of the cave"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8194592",
+   "exit": "south",
+   "to": "Rock Niche",
+   "what": "the mouth of the cave, a jagged crack split in a sheer cliff face"
+  }
+ ],
+ "doubts": [
+  "No sun flag is set: the room is under rock by its name, its terrain and the words 'the edges of the cave' alone.",
+  "Nothing says whether the cave is natural or dug; it is called irregular and the crack outside was split by 'geological forces', so natural is read."
+ ]
+}

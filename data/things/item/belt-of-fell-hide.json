@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick broad belt laid flat, side view, plain background. The outer face is covered with small overlapping dark scales in a regular pattern. The inner side is rough dark brown hide. A plain dull iron buckle.",
+   "category": "clothing",
+   "colours": [
+    "charcoal black",
+    "dark grey-brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The creature whose hide it is and the belt's maker are unclear, and the buckle is not mentioned."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "This durable belt is made of dark hide covered with thick scales. The scales make a steady pattern on this thick and broad belt. The inner side is rough hide, making the belt very robust. The scales feel sturdy and tightly attached to the hide. Considering the size, the belt is surprisingly light to carry.",
+    "flags": [
+     "Magic",
+     "Move regen +3",
+     "HP regen +3"
+    ],
+    "identify": "belt",
+    "key": "belt of fell hide",
+    "keywords": [
+     "belt",
+     "fell",
+     "hide"
+    ],
+    "names": [
+     "a belt of fell hide"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A thick, broad belt of dark hide, its outer face covered in tightly set scales in an even pattern. The inner side is rough hide and it has a plain buckle.",
+   "material": [
+    "leather",
+    "hide",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c2e6ae6a1ca9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of dark hide covered with thick scales",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.08,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a broad belt of dark hide with thick scales in a steady pattern. The client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:belt-of-fell-hide",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "belt of fell hide"
+ }
+}

@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.589"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
+requested_at: "2026-11-12T22:33:51Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.589 — this exit east should be more cliffy
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "120416",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "120416"
+  },
+  "created_at": "2026-11-12T22:33:51Z",
+  "description": "this exit east should be more cliffy",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "ba277cf3e2e9d6b492f3fadb7ffadbd4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          214.0,
+          -96.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          214.0,
+          -96.0,
+          1.99048912525177
+        ]
+      },
+      "key": "mume:13376057",
+      "map_id": "120416",
+      "mmapper_cell": [
+        214,
+        -96,
+        0
+      ],
+      "name": "Greenway"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Triage 2026-11-14 (arch worker, intake of 11 desktop requests)
+
+Group A, the blocker/hills class around 1204xx-1208xx (MAPEDIT.589-598): a closed side drawn as a walkable slope or rock where the
+words name a cliff, thorns, thistles, a ditch or an old wall, and rooms drawn as hills that only lie along hills. These are the
+samples of RC1, the blocker/hills redo (FEAT.226 round 7, branch feat/226-hills-r7 c3d54388b, coded, NOT baked or landed;
+plan storage-notes/blockers/blocker-looks-plan-2026-11-12.md). Owner: that track, not a mapedit batch. Do not hand-fix these rooms;
+verify each one against its words after feat/226-hills-r7 lands, and only what it leaves wrong becomes a hand fix.
+
+Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: a closed side drawn as a walkable slope where the words say cliff is the blocker/hills class (FEAT.226 round 7); verify after it lands.

@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chunky calf-high boots of thick soft brown leather, broad rounded toes, a cuff of cream fur around the top, woolly sheepskin lining visible inside, standing upright, side view, plain background, brown and cream, low-poly game prop",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "cream",
+    "grey brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dolbeth the seer (?)"
+    ],
+    "description": "These calf-high clodhoppers are constructed from thick brown leather, with a rather fetching fur lining around the top. Thanks to a sheepskin lining, they also keep your feet nice and warm during those long winter walks.",
+    "key": "fine pair of soft leather boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "soft",
+     "fine"
+    ],
+    "names": [
+     "a fine pair of soft leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Chunky calf-high boots of thick brown leather with a broad, rounded toe. A band of fur turns out around the top, and the boots are lined with sheepskin inside. They are homely, warm winter boots with light wear.",
+   "material": [
+    "leather",
+    "fur",
+    "sheepskin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "64b413594e39",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0018",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "calf-high clodhoppers are constructed from thick brown leather, with a rather fetching fur lining around the top",
+   "shown": "worn",
+   "size_m": [
+    0.4,
+    0.3,
+    0.12
+   ],
+   "v": "iw-1",
+   "why": "The text names calf-high thick brown leather clodhoppers with a fur top and sheepskin lining, a distinct winter boot. No kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:fine-pair-of-soft-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "fine pair of soft leather boots"
+ }
+}

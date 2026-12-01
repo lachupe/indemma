@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long narrow silk sash laid flat in a loose S-curve, top view, plain background. Smooth pale straw-yellow silk with a soft low sheen, plain with no pattern, hemmed ends.",
+   "category": "clothing",
+   "colours": [
+    "pale straw yellow",
+    "soft gold sheen"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Long and sleek, this piece of silk is shiny and smooth to the touch.",
+    "identify": "belt",
+    "key": "yellow silken sash",
+    "keywords": [
+     "sash",
+     "silk",
+     "yellow"
+    ],
+    "names": [
+     "a yellow silken sash"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "type": "Belt",
+    "weight": 11
+   },
+   "kit": "",
+   "look": "A long narrow band of smooth silk, tied about the waist with the ends left hanging. It has a soft sheen and is otherwise plain.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "82f88eb82580",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0071",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Long and sleek, this piece of silk is shiny",
+   "shown": "worn",
+   "size_m": [
+    1.6,
+    0.12,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text says long, sleek, shiny smooth silk, worn in the belt slot; its sheen is kept low for the client's muted look, and no kit fits."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:yellow-silken-sash",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "yellow silken sash"
+ }
+}

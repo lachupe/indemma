@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "under-the-mountain-7620099",
+ "space": "space:under-the-mountain",
+ "bundle_hash": "3ac5817b41c7",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A small cave at the head of a stony lake shore, far below the trail above. It is one cold wet room with dripping walls, lit from the south where the shore and the black lake lie; a stone giant lives in it.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:10644624",
+   "name": "Under the Mountain",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "you find a small cave"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "you find a small cave",
+   "far below the trail you left"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10644624",
+   "exit": "south",
+   "to": "Beneath the Trail",
+   "what": "the mouth of the cave, open to the daylight and the stony shore of the lake"
+  }
+ ],
+ "doubts": [
+  "'Far below the trail you left' places the cave and the shore well under the trail; the cave is level with the shore it opens on."
+ ]
+}

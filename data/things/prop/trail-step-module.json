@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. One single stone trail step as a repeating module: one wide flat slab tread of grey rough-dressed stone, 2.8 m wide, 0.8 m deep and 0.15 m thick, resting on a squared stone riser block 0.4 m tall below it, so the whole piece is 2.8 m wide, 0.8 m deep and 0.4 m tall, the back and both sides cut flat and plain so identical copies fit end to end and stacked in a staircase. Slightly worn front edge, a little moss, no handrail, no wall, no landing. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "prop",
+   "culture": "Mannish old roadwork, Dwarven roads; rustic variants later",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.8 land shapes: variable flights built from one module that repeats; steep trails, banks, FEAT.186 and FIX.371 stepped ways",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (prop 800, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "P1.8 says fixed flights do not fit variable flights: one made-by-people step (one slab per tread, rise up to 0.5, run 0.5-1, width 2.2-3.4) that tiles end to end."
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:trail-step-module",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-trail-step-module",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0eb-e7a2-76a3-aecb-e7cf95f828ba",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-trail-step-module/still_*.png on arch)",
+   "bytes": 2502712,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Trail_Step_Module.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-trail-step-module",
+   "md5": "e77a9e91d10268603e370cecc8335925",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "acceptable: one plain grey slab on a riser, mossy, sides plain; no real step profile or riser shape; 3162 triangles, 2.8 m wide"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/prop/trail-step-module",
+   "sha256": "590b089479fcd24a1be47095a2ddfdb990d49b58fac885842947ffa9b501a6cf",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

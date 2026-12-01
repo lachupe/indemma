@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft round cap sewn from many wedge-shaped silk panels in muted purple, dusty rose, slate blue and faded gold, mostly purple, faint soft sheen, two thin strings hanging from the sides as chin ties, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "muted purple",
+    "dusty rose",
+    "slate blue",
+    "faded gold"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not name the other colours, so they are a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "seasoned",
+     "condition": "flawless",
+     "weight_words": "a few ounces"
+    },
+    "description": "The only protection this cap offers is against a chilly morning breeze. It is made of many coloured silk pieces. The rich silk shimmers slightly and two thin strings can be used to secure the cap on the head.",
+    "identify": "clothing",
+    "key": "purple silk cap",
+    "keywords": [
+     "cap",
+     "silk",
+     "purple"
+    ],
+    "names": [
+     "a purple silk cap"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, soft, close-fitting cap stitched together from many wedge-shaped silk pieces in several colours, mostly purples. Two thin strings hang from the sides to tie under the chin. The silk has a soft sheen and shows the mild wear of age.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "790eaefed648",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is made of many coloured silk pieces.",
+   "shown": "worn",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text states a cap of many coloured silk pieces with two thin strings to secure it. The name makes purple the main colour, and the shimmer is kept as a soft cloth sheen rather than a glow."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:purple-silk-cap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "purple silk cap"
+ }
+}

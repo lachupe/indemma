@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Small silver pendant shaped as a six-pointed star, tiny faceted dark grey metallic stones set in small silver cups along each point, back braced with fine blackened silver wire folded into a snowflake lattice, small loop at the top with a thin fine-link silver chain, softly tarnished dull silver, laid flat, front view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "dark grey metallic",
+    "silver-black"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "about one pound"
+    },
+    "description": "This silver pendant is shaped as a six-ray star with tiny marcasite insets. The multi-faceted metallic stones glitter merrily in their silver cradles. The back of the pendant is supported by a very fine line of silver-black wire folded many times to form a symmetric pattern reminiscent of a snowflake. Its top loop extends slightly to let through a fine-linked silver chain of some length.",
+    "flags": [
+     "Magic",
+     "Nosell",
+     "Part of 'watch room' kit"
+    ],
+    "identify": "object",
+    "key": "small marcasite pendant",
+    "keywords": [
+     "pendant",
+     "marcasite",
+     "silver"
+    ],
+    "names": [
+     "a small marcasite pendant"
+    ],
+    "now": {},
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A small flat silver pendant shaped as a six-rayed star, each ray set with tiny faceted marcasite stones in little silver cradles. The back is braced by fine silver-black wire folded into a symmetric snowflake-like lattice. A top loop holds a fine-linked silver chain of some length. Kept in good order, the silver softly tarnished.",
+   "material": [
+    "silver",
+    "marcasite"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "adb4f7044e61",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0055",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "shaped as a six-ray star with tiny marcasite insets",
+   "shown": "worn",
+   "size_m": [
+    0.04,
+    0.04,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives a precise shape (six-ray star), stones and wire backing, so it needs its own small model worn at the neck; there is no stock kit for jewellery and nothing is shown today. The magic aura is left for the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-marcasite-pendant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small marcasite pendant"
+ }
+}

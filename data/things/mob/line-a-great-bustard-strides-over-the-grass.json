@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "fowl",
+   "basis": "stated",
+   "brief": "A great bustard bird, side view, plain background: large heavy ground bird, grey head and long neck, rufous brown back barred with black, white belly, white wing patches, stout grey legs, standing upright mid-stride, low-poly, muted colours",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "peck",
+    "fly",
+    "run"
+   ],
+   "colours": [
+    "ash grey",
+    "rufous brown",
+    "black",
+    "white"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "line:a great bustard strides over the grass",
+    "names": [],
+    "now": {
+     "archetype": "fowl",
+     "how": "name",
+     "model": "silhouettes/fowl.tscn"
+    },
+    "race": "bird",
+    "room": [
+     "A great bustard strides over the grass."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Road to Tharbad",
+     "the Swanfleet"
+    ]
+   },
+   "look": "A large, heavy ground bird of the open plains with a grey head and neck, a rufous back barred with black, and a white belly. It has stout legs and stands tall. It strides slowly through the grass.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "95d246dcf31e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A great bustard strides over the grass.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Only a fowl silhouette is drawn today. The room names a real bird of open grassland, which suits the plains of the Road."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-great-bustard-strides-over-the-grass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a great bustard strides over the grass"
+ }
+}

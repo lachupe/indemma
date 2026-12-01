@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large slab of salted smoked bear meat lying flat, side view, plain background. Irregular thick cut about 26 cm long, coarse deep red meat, dry dark brown smoked crust lightly dusted with white salt crystals, a thick band of yellowish fat on one side. Simple low-poly food prop with muted natural colours.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "deep red",
+    "yellowish fat",
+    "salt white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "three pounds"
+    },
+    "description": "Smoked and salted, this large piece of meat is going to last a while without decaying.",
+    "identify": "food",
+    "key": "large piece of smoked, cured bear meat",
+    "keywords": [
+     "meat",
+     "smoked",
+     "cured",
+     "large",
+     "bear-meat"
+    ],
+    "names": [
+     "a large piece of smoked, cured bear meat"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 121
+   },
+   "kit": "",
+   "look": "A heavy irregular slab of bear meat, salted and smoked. The crust is dark brown and dry, with salt dusting the surface and a thick layer of yellowish fat on one side. The cut face shows coarse, deep red meat.",
+   "material": [
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "61424f617c40",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0029",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Smoked and salted, this large piece of meat",
+   "shown": "not shown",
+   "size_m": [
+    0.26,
+    0.16,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "Pack food with no kit. Smoked and salted per the text; bear meat is coarse and fatty."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-piece-of-smoked-cured-bear-meat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large piece of smoked, cured bear meat"
+ }
+}

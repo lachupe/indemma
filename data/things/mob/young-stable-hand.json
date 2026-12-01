@@ -1,0 +1,94 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender youthful elf man, full body, neutral A-pose, plain background. Long dark hair tied back, calm face, pointed ears, soft tan leather jerkin, soft leather trousers and boots, brown leather belt with a small hooded brass lantern, no weapon. Low-poly, muted earthy colours.",
+   "build": "slight",
+   "carries": [
+    "hooded brass lantern"
+   ],
+   "clips": [
+    "work",
+    "pet_animal"
+   ],
+   "colours": [
+    "soft tan leather",
+    "dark brown",
+    "dull brass",
+    "grey-green"
+   ],
+   "culture": "elven",
+   "doubts": [
+    "The race field says man while the text says elf, so the elven kindred and home are unknown."
+   ],
+   "fit": "new",
+   "height_m": 1.85,
+   "input": {
+    "key": "young stable hand",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Though his features seem youthful, the eyes of this elf hold deep wisdom, and the gentle way he tends to and\ncommunicates with the animals bespeaks a special relationship with them.",
+     "gear": [
+      "a soft leather jerkin (worn on body)",
+      "a pair of soft leather trousers (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a brown leather belt (worn as belt)",
+      "a lit hooded brass lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "6",
+     "sex": "male"
+    },
+    "names": [
+     "a young stable hand"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "man",
+    "room": []
+   },
+   "look": "A slender elf who looks youthful but has deep, calm, wise eyes. He has long dark hair tied back. He wears a soft leather jerkin, soft leather trousers and boots, and a brown belt with a hooded brass lantern hung on it. He is unarmed and gentle in bearing, often reaching out to calm a horse.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "cba1f8343853",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0071",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "the eyes of this elf hold deep wisdom",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "Though its race is listed as man, the description and its Elven attacks make it an elf who tends animals, and nothing matches it today. A new graceful figure in plain leathers is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:young-stable-hand",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "young stable hand"
+ }
+}

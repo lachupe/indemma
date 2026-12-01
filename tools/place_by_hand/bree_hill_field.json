@@ -1,0 +1,51 @@
+{
+	"name": "bree-hill-field",
+	"who": "the user, 2026-10-28",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				211,
+				-79,
+				215,
+				-74
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:118170",
+			"frame": "",
+			"at": [
+				213.0,
+				-76.375,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28, on the view from above: \"This room could be squeezed north a tiny bit\"; then \"The bree hill could in fact take a whole room and the 118088 may accomodate the \"north of bree hill\" squeezed in\"): Field North of Bree-hill (118170) from its MMapper cell (213,-77) a quarter cell north, into the south half of Light, Sloped Forest's cell (213,-76) and the north quarter of its own (y -76.75..-76.0, 1 x 0.75), so that the Bree icon with its hill may take the rest of 213,-77 beside its own 213,-78, about 1.75 cells (FIX.308 plan, step d). Its north way to 118088 meets at y -76.0; its east way to the Village Trail 118169 in the pipe-weed field's miniature (214,-77) still meets along y -76.75..-76.5. Undo: drop the lines tagged bree-hill-field from data/overlays/layout_hand.json (tools/place_by_hand/bree_hill_field.json)"
+		},
+		{
+			"room": "map:118088",
+			"frame": "",
+			"at": [
+				213.0,
+				-75.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28: \"the 118088 may accomodate the \"north of bree hill\" squeezed in\"): Light, Sloped Forest (118088) keeps the north half of its own cell (213,-76), 118170 squeezed into the south half (and the north quarter of its own cell). Undo: drop the lines tagged bree-hill-field from data/overlays/layout_hand.json (tools/place_by_hand/bree_hill_field.json)"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		118170,
+		118088,
+		117063
+	]
+}

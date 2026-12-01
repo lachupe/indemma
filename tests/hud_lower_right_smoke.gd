@@ -1,0 +1,172 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const AffectsFeed = preload("res://tests/affects_feed.gd")
+
+# HUD v1's lower right (docs/specs/hud-v1.md §8 and §9), synthetic, no map:
+#   - the change notices (EffectNotices) from CharAffects and CharNeeds, placed by the place table (MessagePlaces):
+#     gained, refreshed (a repeat counted, not stacked), a lost protection an alert and not a notice, one line per
+#     effect in a fight; nothing for a snapshot (the first list, a stat, MMapper's package replay, a cleared list, the
+#     needs' first word); lines go after their lifetime, at most MOST;
+#   - the system strip (SystemButtons) runs the menu's own entries; Trading, Inn and Guild greyed where the
+#     room has neither -- as Account and the rest are too, where their menu entry is;
+#   - in the Hud: system strip, modes, OB/DB/PB stacked bottom up, right-aligned to one edge; the notices above.
+#
+#   ./run.sh --headless --script tests/hud_lower_right_smoke.gd
+
+var failed: bool = false
+
+func affect(told: AffectsFeed, what: String, phase: String) -> void:
+	match phase:
+		"up": told.up(what)
+		"refresh": told.refresh(what)
+		"down": told.down(what)
+
+func words(notices: EffectNotices) -> Array:
+	return notices.lines.map(func(line: Dictionary) -> String: return EffectNotices.words_of(line))
+
+func run() -> void:
+	var affects := CharAffects.new()
+	# MMapper's tracker: the lines and stats below become its whole list.
+	# A clock that goes on a second at each look, as MMapper's does between two lines.
+	var ticks: Array[float] = [100.0]
+	# The client ends a bleeding 90 s after its last bleed line (CharAffects.BLEED_QUIET_SECONDS): read on the same clock.
+	affects.clock = func() -> float: return ticks[0]
+	var told := AffectsFeed.new(func(frame: Array) -> void: affects.take_package(frame[1]), func() -> float:
+		ticks[0] += 1.0
+		return ticks[0])
+	var notices := EffectNotices.new()
+	root.add_child(notices)
+	var needs := CharNeeds.new()
+	var gate := SessionGate.new()
+	var fighting: Array[bool] = [false]
+	gate.room_fight_source = func() -> bool: return fighting[0]
+	var alerts: Array[String] = []
+	notices.bind(affects, HudIcons.new(), needs, gate, func(text: String) -> void: alerts.append(text))
+	told.stat(["armour", "strength"])
+	check(notices.lines.is_empty(), "a stat's list is a snapshot: no news")
+	affect(told, "shield", "up")
+	check(words(notices) == ["Shield gained"], "a spell taking hold: %s" % [words(notices)])
+	affect(told, "strength", "refresh")
+	affect(told, "strength", "refresh")
+	check(words(notices) == ["Shield gained", "Strength refreshed ×2"], "a repeated refresh is counted, not stacked: %s" % [words(notices)])
+	# The place table (ADR 0184): a protection lost is critical, said by the alert beside the frame and not here.
+	affect(told, "shield", "down")
+	check(alerts == ["Shield lost"] and not words(notices).has("Shield lost"), "a lost shield is an alert, not a notice too: %s %s" % [alerts, words(notices)])
+	affect(told, "strength", "down")
+	check(words(notices).back() == "Strength lost" and not bool(notices.lines.back()["critical"]), "a lost strength is an ordinary notice")
+	check(notices.lines.size() <= EffectNotices.MOST, "at most %d lines" % EffectNotices.MOST)
+	notices.advance(EffectNotices.LIFETIME + 0.1)
+	check(notices.lines.is_empty(), "the notices go after their lifetime")
+	# In a fight the notices of one effect join one line, saying the newest.
+	fighting[0] = true
+	affect(told, "bless", "up")
+	affect(told, "bless", "refresh")
+	affect(told, "bless", "down")
+	check(words(notices) == ["Bless lost ×3"], "in a fight one line per effect: %s" % [words(notices)])
+	fighting[0] = false
+	notices.lines.clear()
+	affects.clear()
+	check(notices.lines.is_empty(), "a cleared list (the session ended) says nothing was lost")
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}, {"name": "shield", "since": 100.0}]})
+	check(notices.lines.is_empty(), "MMapper's package replayed on attach is a snapshot")
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}]})
+	check(alerts.size() == 2 and notices.lines.is_empty(), "then its changes are news: %s" % [alerts])
+	# FIX.468: a need (hunger, thirst) is CharNeeds' to tell; its effect coming or going in the list is no notice.
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}, {"name": "hunger", "since": 101.0, "source": "line"}]})
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}]})
+	check(notices.lines.is_empty(), "no Hunger from the effects list: %s" % [words(notices)])
+	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": false})
+	check(notices.lines.is_empty(), "the needs' first word is a snapshot")
+	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": true})
+	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": true})
+	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": false})
+	check(words(notices) == ["Hunger gained", "Hunger lost"], "the needs say got and lost once each: %s" % [words(notices)])
+	notices.lines.clear()
+	# Round 4: a notice's tooltip says what its effect is; a wound keeps MMapper's detail.
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}, {"name": "strength", "since": 102.0, "source": "line"}]})
+	affects.take_package({"affects": [{"name": "armour", "since": 100.0}]})
+	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
+	check(notices.line_at(row) == notices.lines.size() - 1 and notices._get_tooltip(row).begins_with("Strength\nStronger"),
+		"a notice's tooltip names the effect and what it does: %s" % notices._get_tooltip(row))
+	affects.take_package({"affects": [{"name": "wound", "source": "stat", "severity": "deep", "location": "left foot", "state": "poorly bound"},
+		{"name": "wound", "source": "stat", "location": "right arm", "dirty": true, "bandaged": false}, {"name": "bleeding", "since": 100.0}]})
+	var wounds: Array = affects.list().filter(func(entry: Dictionary) -> bool: return entry["name"] == "wound")
+	check(wounds.size() == 2 and CharAffects.wound_label(wounds[0]) == "Deep wound, left foot: poorly bound"
+		and CharAffects.wound_label(wounds[1]) == "Wound, right arm: not bandaged, dirty" and CharAffects.wound_label({}) == "Wound"
+		and affects.has("bleeding") and affects.kind_of("bleeding") == "bad",
+		"two wounds kept apart with their detail, bleeding a trouble: %s" % [wounds.map(func(w: Dictionary) -> String: return CharAffects.wound_label(w))])
+	notices.queue_free()
+
+	# -- The system strip --
+	var registry := MenuRegistry.new()
+	var ran: Array[String] = []
+	registry.add(&"game.characters", "Game", "Characters…", func() -> void: ran.append("account"))
+	registry.add_check(&"character.inventory", "Character", "Inventory", func() -> void: ran.append("inventory"), func() -> bool: return false)
+	registry.add_check(&"character.sheet", "Character", "Character sheet", func() -> void: ran.append("sheet"), func() -> bool: return false)
+	var shop_open: Array[bool] = [false]
+	var inn_open: Array[bool] = [false]
+	registry.add(&"character.shop", "Character", "Shop", func() -> void: ran.append("shop")).when(func() -> bool: return shop_open[0])
+	registry.add(&"character.guild", "Character", "Guild", func() -> void: ran.append("guild")).when(func() -> bool: return false)
+	registry.add(&"character.inn", "Character", "Inn", func() -> void: ran.append("inn")).when(func() -> bool: return inn_open[0])
+	var system := SystemButtons.new()
+	root.add_child(system)
+	system.bind(registry)
+	for word: String in ["Account", "Inventory", "Info"]:
+		(system.get_node(word) as Button).pressed.emit()
+	check(ran == ["account", "inventory", "sheet"], "Account, Inventory and Info run the menu's entries: %s" % [ran])
+	check((system.get_node("Trading") as Button).disabled and (system.get_node("Inn") as Button).disabled and (system.get_node("Guild") as Button).disabled,
+		"Trading, Inn and Guild are greyed where the room has none")
+	var pictured: bool = true
+	for word: String in ["Account", "Inventory", "Info", "Trading", "Inn", "Guild"]:
+		var button: Button = system.get_node(word)
+		pictured = pictured and button.icon != null and button.text.is_empty() and button.tooltip_text == word
+	check(pictured and system.get_combined_minimum_size().x < 260.0,
+		"round 4: pictures with their names as tooltips, a small strip: %.0f wide" % system.get_combined_minimum_size().x)
+	shop_open[0] = true
+	inn_open[0] = true
+	system.refresh()
+	(system.get_node("Trading") as Button).pressed.emit()
+	(system.get_node("Inn") as Button).pressed.emit()
+	check(not (system.get_node("Trading") as Button).disabled and not (system.get_node("Inn") as Button).disabled and ran[-2] == "shop" and ran[-1] == "inn",
+		"with a shop and an inn they open them: %s" % [ran])
+	# The menu's own condition greys a button: Account's as the keeper's.
+	registry.find(&"game.characters").when(func() -> bool: return false)
+	system.refresh()
+	check((system.get_node("Account") as Button).disabled, "and Account is greyed where its menu entry is")
+	registry.find(&"game.characters").when(func() -> bool: return true)
+	system.refresh()
+	system.queue_free()
+	# Let go of the registry here: the coroutine's locals live until the test ends, and its entries' lambdas with them.
+	registry = null
+
+	# -- In the Hud --
+	root.size = Vector2i(1440, 880)
+	var hud := Hud.new()
+	root.add_child(hud)
+	await process_frame
+	var parts: Array[Node] = [CharSheet.new(), CharVitals.new(), CharModes.new()]
+	for part: Node in parts:
+		hud.add_child(part)
+	hud.stats.bind(parts[0], parts[1], parts[2], func(_command: String) -> void: pass, SessionGate.playing_when(func() -> bool: return true))
+	for frame: int in range(3):
+		await process_frame
+	hud.layout()
+	await process_frame
+	var edge: float = hud.screen.x - Hud.EDGE_PAD
+	check(absf(hud.system.get_rect().end.x - edge) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
+		and absf(hud.mode_row.get_rect().end.x - edge) < 0.5, "system strip, modes and figures share the right edge")
+	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > hud.stats.position.y,
+		"bottom up: system strip, modes, OB/DB/PB")
+	check(hud.mode_row.get_parent() == hud.base and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
+	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
+	# notices stand over those rows (FIX.750).
+	var troubles_top: float = hud.effects.get_rect().end.y - (hud.effects.column_height() if hud.effects.visible and hud.effects.rows_used > 0 else 0.0)
+	check(hud.notices.get_rect().end.y <= troubles_top + 0.5, "the notices stand over the ongoing states")
+	hud.queue_free()
+
+	for frame: int in range(5):
+		await process_frame
+	if not failed:
+		print("PASS: the lower right: change notices without snapshot bursts, the system strip, the right-aligned rows")
+	end_test(1 if failed else 0)

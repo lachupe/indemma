@@ -1,0 +1,83 @@
+{
+ "prompt": "pr-1",
+ "place": "rickety-residence-9976938",
+ "space": "space:rickety-residence",
+ "bundle_hash": "ae3fe3b1fff0",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The ruins of a stately farmhouse on an overgrown estate north of Bree, entered by a door from the thistle-grown lawns to the west. The main chamber is half wrecked, its fallen upper storey and smashed beams letting light and vines in, while an intact kitchen and a cramped servants' room lie beyond it to the east and south, and stairs lead down to a stone-lined food cellar under the house.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:8660095",
+   "name": "Rickety Residence",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the boards creak loudly"
+  },
+  {
+   "key": "mume:2565337",
+   "name": "Ruined Kitchen",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this room is intact. The ceiling is"
+  },
+  {
+   "key": "mume:3202687",
+   "name": "Mouldy Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Stairs lead down into a large food cellar"
+  },
+  {
+   "key": "mume:14968549",
+   "name": "Servants' Quarters",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "This small room sits off the kitchen"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3202687",
+   "exit": "up",
+   "to": "mume:8660095",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Thick wooden beams hold up the first floor"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Stairs lead down into a large food cellar",
+   "Thick wooden beams hold up the first floor",
+   "The room is man-high, lined with stones"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8660095",
+   "exit": "west",
+   "to": "Ruined Estate",
+   "what": "the door of the ruined farmhouse onto the overgrown lawns"
+  }
+ ],
+ "doubts": [
+  "The Rickety Residence has great holes above where the fallen upper storey exposes it to the elements, yet it is flagged NO_SUNDEATH; it is drawn indoors under a broken roof, and the drawing may want visible holes and smashed beams rather than an open sky.",
+  "The Mouldy Cellar is a stone-lined cellar dug under the house, written under_rock and built; the drawing should keep it directly under the Rickety Residence, not beside it as MMapper's sheet steps it south.",
+  "Which side of the house the kitchen's broken outer window faces is not said; the east bearing of the kitchen and the south bearing of the servants' room are only the exits' directions."
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small irregular lump of damp slimy mould, sickly olive green with pale yellow-green fuzzy patches and dark brown spots, glistening wet surface, resting on a plain background, side view.",
+   "category": "other",
+   "colours": [
+    "sickly olive green",
+    "pale yellow-green",
+    "dark brown spots"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This certainly does not look appetizing, but it may be edible.",
+    "identify": "food",
+    "key": "green slime mould",
+    "keywords": [
+     "slime",
+     "mould"
+    ],
+    "names": [
+     "a green slime mould"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A soft, lumpy clump of damp green mould with a glistening, uneven surface. Darker spots and pale fuzzy patches are scattered over it. It is irregular and unappetizing.",
+   "material": [
+    "fungus"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6b4014412f44",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0023",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This certainly does not look appetizing",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.05
+   ],
+   "v": "iw-1",
+   "why": "It is a food item that stays in the pack, so it needs only an inventory model. The text says it does not look appetizing."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:green-slime-mould",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "green slime mould"
+ }
+}

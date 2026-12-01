@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A white porcelain tankard with a side handle and a hinged metal lid, standing upright, side view, plain background. Off-white glaze with faint wear. The lid and hinge are dull old gold.",
+   "category": "container",
+   "colours": [
+    "off-white",
+    "dim gold"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "hobbit bartender (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "It is a mug of fine porcelain, with a golden lid.",
+    "flags": [
+     "96 water"
+    ],
+    "identify": "drink container",
+    "key": "beer mug",
+    "keywords": [
+     "mug",
+     "beer"
+    ],
+    "names": [
+     "a beer mug"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A porcelain tankard with a handle and a hinged lid of gold metal. Its glaze is smooth and slightly worn.",
+   "material": [
+    "porcelain",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a301a4262386",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a mug of fine porcelain, with a golden lid",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes a porcelain mug with a golden lid. It is carried by a hobbit bartender."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:beer-mug",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "beer mug"
+ }
+}

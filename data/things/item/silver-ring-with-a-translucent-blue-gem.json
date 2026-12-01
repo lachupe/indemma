@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A silver finger ring lying flat, side view, plain background. A plain round dull silver band with a square silver setting on top holding a domed translucent deep blue sapphire. A tiny mark inside the band. Simple, muted.",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "translucent deep blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a star sapphire.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "silver ring with a translucent blue gem",
+    "keywords": [
+     "ring",
+     "silver",
+     "translucentblue-ring",
+     "blue",
+     "translucent"
+    ],
+    "names": [
+     "a silver ring with a translucent blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round silver finger ring with a square silver setting on top. The setting holds a domed star sapphire of translucent blue. A small smith's mark is cut on the inside of the band.",
+   "material": [
+    "silver",
+    "sapphire"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "6a14eac6e646",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0052",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a square, silver setting with room for a gem. The ring has been embedded with a star sapphire",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text gives a round band, a square silver setting and a star sapphire, which matches the blue gem named in the item's name."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:silver-ring-with-a-translucent-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "silver ring with a translucent blue gem"
+ }
+}

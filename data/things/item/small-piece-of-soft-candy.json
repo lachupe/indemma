@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small soft sweet wrapped in thin translucent off-white paper twisted at both ends, butterscotch brown inside with lighter honey-yellow bands showing through, lying flat, side view, plain light grey background.",
+   "category": "other",
+   "colours": [
+    "butterscotch brown",
+    "honey yellow",
+    "pale off-white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether the paper is twisted at the ends or folded."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The sticky candy is wrapped in a sheet of very thin paper. The brown colour of butterscotch is mixed with lighter bands of yellow from a honey-mixture.",
+    "identify": "food",
+    "key": "small piece of soft candy",
+    "keywords": [
+     "candy",
+     "soft",
+     "small"
+    ],
+    "names": [
+     "a small piece of soft candy"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small soft, sticky sweet wrapped in a sheet of very thin paper, twisted closed at both ends. Through the paper, butterscotch brown shows, banded with lighter honey-yellow stripes.",
+   "material": [
+    "sugar",
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "913a9fb6b8a2",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0057",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "wrapped in a sheet of very thin paper. The brown colour of butterscotch is mixed with lighter bands of yellow",
+   "shown": "not shown",
+   "size_m": [
+    0.04,
+    0.02,
+    0.015
+   ],
+   "v": "iw-1",
+   "why": "The text gives the paper wrapping and the brown and yellow banding. It is a sweet kept in the pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-soft-candy",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of soft candy"
+ }
+}

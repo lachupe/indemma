@@ -1,0 +1,92 @@
+{
+ "prompt": "pr-1",
+ "place": "filthy-cave-6804124",
+ "space": "space:filthy-cave-2",
+ "bundle_hash": "a21f165ac241",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A shallow cave in a mountainside with claw-scratched walls, and under a hidden stone trap in its floor a filthy lair: a middle cave, a den east of it behind a hidden door, a refuse-strewn cave west of it, and north of that a prison cell with captives on rotten straw.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:7993605",
+   "name": "A Shallow Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A Shallow Cave"
+  },
+  {
+   "key": "mume:12823013",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This cave looks like it was"
+  },
+  {
+   "key": "mume:2584144",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "is roaming the cave"
+  },
+  {
+   "key": "mume:11772441",
+   "name": "Filthy Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  },
+  {
+   "key": "mume:8962210",
+   "name": "Prison Cell",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "context",
+   "quote": "flag:NO_SUNDEATH"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12823013",
+   "exit": "up",
+   "to": "mume:7993605",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "context",
+   "quote": "exit:stonetrap"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "exit:stonetrap",
+   "map:pandora"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:7993605",
+   "exit": "west",
+   "to": "On a Mountainside",
+   "what": "a dark opening in the rock east of the steep channel on the mountainside"
+  }
+ ],
+ "doubts": [
+  "The only word on the way down is the door's own, a hidden 'stonetrap': a trapdoor of stone in the upper cave's floor, so the lair is read as lying UNDER the shallow cave (`over`), as Pandora draws it; MMapper's sheet draws it two cells south.",
+  "Two of the lower rooms never say cave or rock in their own words (the western one, and the Prison Cell): they are under rock by the flag and their neighbours.",
+  "The Prison Cell has 'a small channel running down the side of the room' for sanitation and a sturdy door: read as hewn; the rest is read natural for want of any word of work.",
+  "The first room's description says nothing of what is overhead; its name says cave."
+ ]
+}

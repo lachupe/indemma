@@ -1,0 +1,132 @@
+{
+ "prompt": "pr-1",
+ "place": "beginning-of-a-dike-1934357",
+ "space": "space:beginning-of-a-dike",
+ "bundle_hash": "f33a1586cfde",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A deep trench dug across Nan Curunir as a defensive line, entered by climbing down its gentler walls from the plains at either end and in the middle. Its floor runs east from the mountain offshoot past a bend, littered with boulders and debris, under high walls that leave only a strip of sky; behind a makeshift rock wall on its south side a dusty collapsed cave opens up to the wastelands above.",
+ "kind": "dike",
+ "rooms": [
+  {
+   "key": "mume:8690729",
+   "name": "Beginning of a Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the bottom deeper than the tallest of"
+  },
+  {
+   "key": "mume:14065914",
+   "name": "Debris at the Bottom of a Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "most of the sky, but parts of it"
+  },
+  {
+   "key": "mume:15062102",
+   "name": "Deep Dark Crevice",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the plain above create long and deep"
+  },
+  {
+   "key": "mume:14896978",
+   "name": "A Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Dug deep, below the plains, a dike"
+  },
+  {
+   "key": "mume:6380456",
+   "name": "Down a Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with bare smooth walls on both sides."
+  },
+  {
+   "key": "mume:2445891",
+   "name": "In a Deep Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "does not seem to have eroded naturally"
+  },
+  {
+   "key": "mume:14439845",
+   "name": "End of a Dike",
+   "setting": "ravine",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The dike is deep with smooth earth walls."
+  },
+  {
+   "key": "mume:13939420",
+   "name": "Dusty Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "from cracks in the ceiling continuously"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "The dike continues to the east and west",
+   "The passage",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8690729",
+   "exit": "up",
+   "to": "Cracked Rocky Plains",
+   "what": "a less steep wall where the dike meets the mountain"
+  },
+  {
+   "room": "mume:15062102",
+   "exit": "up",
+   "to": "Cracked Rocky Plains",
+   "what": "a slanting south wall with hand and footholds"
+  },
+  {
+   "room": "mume:14896978",
+   "exit": "up",
+   "to": "Rocky Plains",
+   "what": "a slanting north wall with hand and footholds"
+  },
+  {
+   "room": "mume:14439845",
+   "exit": "up",
+   "to": "Rocky Plains",
+   "what": "an easier south wall to climb out of the trench"
+  },
+  {
+   "room": "mume:13939420",
+   "exit": "up",
+   "to": "Hard Wastelands",
+   "what": "the collapsed ground overhead, open to the wastelands"
+  }
+ ],
+ "doubts": [
+  "The seven trench rooms are mapped CAVERN and the found layer counts all 8 underground, but the text gives a dug trench with a strip of sky (NO_SUNDEATH from its depth); draw them as a ravine, not under a rock roof.",
+  "The trench's depth is only 'deeper than the tallest of trolls'; the drawing has to choose how far below the plains its floor lies.",
+  "The Dusty Crack is a collapsed cave behind a rock wall (the door) off the trench; check whether it belongs to this place or is a separate small cave under the Hard Wastelands, and how its up exit (no CLIMB flag) leads through the collapsed roof.",
+  "The dike's line bends: Deep Dark Crevice says it goes on to the northeast while the map draws it as steps north and east; the drawing should give the trench a wandering line, not straight cell edges."
+ ]
+}

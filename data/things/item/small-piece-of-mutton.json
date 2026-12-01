@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small chunk of mutton lying flat, outside browned and dull, traces of dark red blood on the surface, thin rim of greyish white fat, slightly dry edges, plain grey background, side view.",
+   "category": "other",
+   "colours": [
+    "dull brown",
+    "dark red",
+    "greyish white"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text leaves it unclear whether the meat is lightly cooked or merely aged."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The surface of this meat still shows traces of blood. Whether it was briefly cooked or just browned from age, it will not keep edible for long.",
+    "identify": "food",
+    "key": "small piece of mutton",
+    "keywords": [
+     "meat",
+     "small",
+     "piece",
+     "sheep-meat",
+     "mutton"
+    ],
+    "names": [
+     "a small piece of mutton"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 52
+   },
+   "kit": "",
+   "look": "A small chunk of mutton, browned on the outside with traces of blood still on its surface. It may be briefly seared or simply darkened by age, and a little fat runs along the edge. It is already past its freshest.",
+   "material": [
+    "meat",
+    "fat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a3fb9c90590e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0056",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "still shows traces of blood",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The shared text describes browned meat with traces of blood. Mutton suggests a fatty rim. It is food that stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:small-piece-of-mutton",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "small piece of mutton"
+ }
+}

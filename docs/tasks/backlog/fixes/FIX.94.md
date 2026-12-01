@@ -1,0 +1,70 @@
+---
+id: "FIX.94"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "bugfix"
+legacy_id: "FIX.94"
+owner: "unassigned"
+source: "docs/history/todo-before-2026-10-12.md"
+source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
+source_lines: "1440-1444"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): main commit d9b974eb9: Records: FIX.110, 111, 76, 133 (needs-verification), FIX.117, 135 (nee"
+---
+
+# FIX.94 An angular shard at the elven gate's right jamb
+
+## Current triage
+
+Elven gate shard remains described only; current focused reproduction required.
+
+Evidence: ["TODO.md:1440 (live snapshot 2026-10-12)"]
+
+## Acceptance and validation
+
+Reproduce the described defect, correct its cause and preserve a focused regression. Confirm the remaining scope rather than reopening a recorded fixed subcase.
+
+Use the named checks in the source when relevant, then the existing quick gate. Broad map/capture/live verification follows the assigned workflow. Do not infer visual acceptance from a cached headless pass.
+
+## Imported scope and evidence
+
+The following is dated source material; the triage above and current decisions/contracts govern what remains. Historical owners and test counts are not current assignments.
+
+### Source lines 1440–1444
+
+- **FIX.94 An angular shard at the elven gate's right jamb** (F S · U M · I S · C M) *the off-screen pictures of
+  2026-10-08 (14-wallkit-elven-e, Inside the Grey Havens 1607, eyes east); not chased*. A pale triangular facet
+  stands out of the wall between the gate's right pilaster and the wall beside it. Nothing else stands there: the
+  side holds four half walls and the `DoorArch` (assets/wallkits/elven/gate.glb), so the facet is in the gate's own
+  mesh (a Meshy model). Lead: look at the model's right jamb in Blender; a stray or flipped triangle.
+
+## Handoff
+
+### 2026-10-15 night-places (branch night/places): the mesh is clean at its ends; diagnosis, no fix
+
+**The mesh (scan of the GLB's triangles, welded by position, without Blender):** in assets/wallkits/elven/gate.glb
+(2,410 triangles, mirrored front to back) nothing stray or flipped stands at either end: the end caps at x = +-2.19 are
+flat (normals +-x), alike on both jambs; the only fold there is a zero-area pair (triangles 1121, 2324 at 2.19, 3.69,
+z 0), which draws nothing. Its 18 fins (triangles hinged by one edge, two edges open) are under 0.013 m2 each and
+all inside the opening (|x| < 0.9). gate-open.glb (now used at 1607: the door is open) has 20 fins under 0.04 m2, the
+largest at the pilaster heads (|x| 1.1-1.7, y 3.5-4.2), and one loose triangle (597 and its mirror 1399, at 1.3, 4.0),
+too small for the record's facet.
+
+**Where it stands (headless build of Inside the Grey Havens 1607, east side, the view's frame):** the gate (DoorArch,
+x 7.3..8.7, z -2.2..2.2, 4.4 tall) is 1.4 deep where the elven walls are 1.0 (x 7.5..8.5) and 4.15 tall; the half
+walls beside it end at z +-2.0. So at each jamb the gate stands 0.2 proud of the wall's room face, overlaps the half
+wall 0.2 along the side and rises 0.25 over it: the gate's end cap and the half wall's end and relief cross inside
+each other there. That crossing, seen at a slant with the cap's pale texture, is the likely "angular shard"; it is
+not proven without a picture.
+
+**Proposed fix (not made: it changes what is drawn on every elven gate and wants a look first):** fit the gate to the
+wall's depth (scale the DoorArch's depth by 1.0/1.4 where the kit's wall is 1.0 deep), or end the half walls at the
+gate's end (2.2) rather than 2.0. Next: a picture of 1607 eyes east when the user asks for one (the 2026-10-08 one was
+14-wallkit-elven-e), then one of the two.
+
+## Note 2026-11-17 (ticket housekeeping)
+
+Legacy import; needs one look at a picture of the place before closing; pictures are not allowed at present. Status unchanged.
+
+Capture rooms: 1607

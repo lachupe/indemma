@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "soldier",
+   "basis": "stated",
+   "brief": "Full body, neutral A-pose, plain background. A strapping young man with dark curly hair, wearing a worn steel chain mail hauberk with mail sleeves, an off-white wool cloak, grey trousers, leather gloves and boots, a black belt with a small lantern, holding a slim rapier. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [
+    "rapier",
+    "lantern"
+   ],
+   "clips": [
+    "attack_slash",
+    "attack_thrust"
+   ],
+   "colours": [
+    "worn steel mail",
+    "off-white cloak",
+    "grey wool",
+    "black leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.82,
+   "input": {
+    "aggro": "Bree's guards",
+    "key": "bree guard",
+    "mumedb": {
+     "alignment": "Believer",
+     "attacks": [
+      "Human",
+      "physical"
+     ],
+     "description": "A strapping fellow with dark, curly hair stands here in his military garb, ready to defend the Bree-land against\ncriminals and even against orcs and trolls. No doubt he longs for days of peace, so that he can go back to his farming,\nlogging, or hunting.",
+     "gear": [
+      "a rapier (wielded)",
+      "a chain mail hauberk (worn on body)",
+      "a white cloak (worn about body)",
+      "a pair of chain mail sleeves (worn on arms)",
+      "a pair of rigid leather gloves (worn on hands)",
+      "a grey pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a ring (worn on finger)",
+      "a black leather belt (worn as belt)",
+      "a lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "10",
+     "sex": "male"
+    },
+    "names": [
+     "a Bree guard"
+    ],
+    "now": {
+     "archetype": "soldier",
+     "how": "name",
+     "model": "standout7/knight/Knight_03.fbx"
+    },
+    "race": "man",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A strapping young man with dark curly hair, a farmer called up to guard duty. Change Knight_03 to a chain mail hauberk and sleeves, a white cloak, grey trousers, leather gloves and boots, and a black belt with a lantern. He holds a rapier.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "56c228a23ecb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A strapping fellow with dark, curly hair stands here in his military garb",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text and gear give dark curly hair, a mail hauberk, a white cloak and a rapier. Knight_03 fits as a body once the gear and colours are changed to these."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:bree-guard",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "bree guard"
+ }
+}

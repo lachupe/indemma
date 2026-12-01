@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain wool cloak, dusty rose pink, hanging from the shoulders to ankle length, simple tie at the throat, neat seams, soft heavy cloth folds, no decoration, upright on an invisible form, front view, plain background",
+   "category": "cloak",
+   "colours": [
+    "dusty rose",
+    "faded pink"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit female (hobbit)",
+     "trim bounder (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "three pounds"
+    },
+    "description": "This cloak is designed to stretch from the shoulders of the wearer to just above the ankle. The sewing is well done and will keep anyone who wears this garment warm.",
+    "identify": "clothing",
+    "key": "pink cloak",
+    "keywords": [
+     "cloak",
+     "large",
+     "cloth",
+     "pink"
+    ],
+    "names": [
+     "a pink cloak"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 146
+   },
+   "kit": "",
+   "look": "A long, plain wool cloak that hangs from the shoulders to just above the ankles. It is closed at the throat with a simple tie, and its seams are neat and well sewn. The undyed-looking pink wool is soft and new, with no ornament.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "49a8d4172f3d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0022",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "stretch from the shoulders of the wearer to just above the ankle",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    1.1,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain, well-sewn cloak that runs from the shoulders to above the ankle; the colour comes from its name. It is worn by hobbit women and bounders."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pink-cloak",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pink cloak"
+ }
+}

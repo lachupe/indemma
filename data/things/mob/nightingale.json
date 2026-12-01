@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "songbird",
+   "basis": "stated",
+   "brief": "A tiny songbird perched, side view, plain background. Plain warm brown back and wings, rufous brown tail, cream chest, thin brown bill, brown legs, black eye with a thin pale ring. Low-poly, muted natural colours.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "sing",
+    "fly",
+    "perch"
+   ],
+   "colours": [
+    "warm brown",
+    "russet brown",
+    "cream",
+    "black eye"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.1,
+   "input": {
+    "key": "nightingale",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "It is a very small bird, with wings in different hues of brown and a cream-coloured chest. The bill and feet of the\nnightingale are also brown in colour, while it's eyes are black, surrounded by a bit of white.",
+     "kind": "bird",
+     "level": "0",
+     "sex": "neuter"
+    },
+    "names": [
+     "A nightingale",
+     "a nightingale"
+    ],
+    "now": {
+     "archetype": "songbird",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A nightingale is here, chirping a sweet melody."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A very small songbird with wings in hues of brown, a cream-coloured chest, and a brown bill and feet. Its black eyes are ringed with a little white. It perches singing.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "18900ce84c20",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0041",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is a very small bird, with wings in different hues of brown and a cream-coloured chest.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client draws an eagle today, which is far too large and the wrong shape; the description gives a tiny brown and cream songbird."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nightingale",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nightingale"
+ }
+}

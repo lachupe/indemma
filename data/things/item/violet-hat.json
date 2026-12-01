@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A wide-brimmed leather hat, side view, plain background. Stitched from rough leather patches, brim sloping down at the front and curving up at the back, a cloth band around the base of the crown. Dull violet dyed leather, visible stitching, sturdy and plain.",
+   "category": "clothing",
+   "colours": [
+    "dull violet",
+    "brown",
+    "dark violet"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [
+    "It is unclear whether the leather or only the hat band is violet."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "hobbit (hobbit)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "This large hat has a wide brim that slopes downward in the front and curves upward in the back. Simple but sturdy, it was stitched together from rough pieces of leather, with a cloth hat band encircling the junction between crown and brim.",
+    "identify": "clothing",
+    "key": "violet hat",
+    "keywords": [
+     "hat",
+     "violet"
+    ],
+    "names": [
+     "a violet hat"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A large, wide-brimmed hat stitched from rough pieces of leather. The brim slopes down at the front and curves up at the back. A cloth band circles the join between crown and brim. It is simple and sturdy.",
+   "material": [
+    "leather",
+    "cloth"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "af008aae2f89",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a wide brim that slopes downward in the front and curves upward in the back",
+   "shown": "worn",
+   "size_m": [
+    0.36,
+    0.34,
+    0.14
+   ],
+   "v": "iw-1",
+   "why": "The description gives the brim shape, the stitched rough leather and the cloth band. It is carried by hobbits, so it is homely and hobbit-sized."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-hat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet hat"
+ }
+}

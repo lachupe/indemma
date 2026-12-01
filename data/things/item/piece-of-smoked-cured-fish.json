@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A flat split side of smoked salted fish, long tapering fillet with a small tail end, dark golden-brown dry flesh with faint flake lines, dull grey skin on the underside, stiff and matte, lying flat, side view, plain light background, simple low-poly shape.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "golden brown",
+    "dull silver-grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not say whether this is a whole fish or a fillet; a split side is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This piece of meat is coloured dark brown by smoking and its outside is slightly dry due to salting. These treatments keep this piece of meat edible for a long time.",
+    "identify": "food",
+    "key": "piece of smoked, cured fish",
+    "keywords": [
+     "meat",
+     "cured",
+     "smoked",
+     "fish-meat",
+     "fish"
+    ],
+    "names": [
+     "a piece of smoked, cured fish"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 74
+   },
+   "kit": "",
+   "look": "A flat split side of smoked fish, long and tapering toward the tail end. The flesh is dark golden-brown and dry, with faint flake lines, and the back is silvery-grey skin. It is stiff from salting.",
+   "material": [
+    "fish"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "74c10c8f9b12",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0041",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "coloured dark brown by smoking",
+   "shown": "not shown",
+   "size_m": [
+    0.3,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives the dark brown, dry, salted finish, and 'fish' implies a split, flattened fillet. It is pack food, so there is no kit and it is not shown."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-smoked-cured-fish",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of smoked, cured fish"
+ }
+}

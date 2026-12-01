@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A round bronze brooch, 7 cm across, front view, plain background. Flat disc with a slightly raised centre engraved with a simple sun: a circle with straight and wavy rays cut into the metal. Plain beaded rim. A stout pin is visible at the edge. Dull aged bronze, brown patina in the grooves, worn smooth high points. Low-poly, muted colours.",
+   "category": "jewel",
+   "colours": [
+    "dark bronze",
+    "dull gold-brown",
+    "brown patina"
+   ],
+   "condition": "used",
+   "culture": "rohirrim",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "Measuring three inches in diameter, this bronze cloakpin bears the signet of Rohan - a fiery sun engraved upon the centerpiece. The pin has been cleverly crafted to securely fasten to almost any cloak.",
+    "key": "sun-emblazoned cloakpin",
+    "keywords": [
+     "cloakpin",
+     "pin"
+    ],
+    "names": [
+     "a sun-emblazoned cloakpin"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A round bronze cloak-pin about three inches across. A sun disc with straight and wavy rays is engraved into the raised centre. A stout hinged pin and catch sit on the back. The bronze is darkened, with polished high points from handling.",
+   "material": [
+    "bronze"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "107a263cd915",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0065",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "bronze cloakpin bears the signet of Rohan - a fiery sun engraved upon the centerpiece",
+   "shown": "worn",
+   "size_m": [
+    0.076,
+    0.076,
+    0.012
+   ],
+   "v": "iw-1",
+   "why": "The text names a three-inch bronze pin with the sun signet of Rohan engraved on it. No weapon kit applies, so it needs a small worn jewel at the cloak's throat. Nothing is shown today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sun-emblazoned-cloakpin",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sun-emblazoned cloakpin"
+ }
+}

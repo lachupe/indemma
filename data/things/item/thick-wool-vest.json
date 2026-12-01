@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thick sleeveless wool vest, hip length, laid flat on a plain background. Heavy undyed oatmeal and creamy grey wool with a coarse, slightly pilled texture and a plain round neck. No buttons, no decoration.",
+   "category": "clothing",
+   "colours": [
+    "oatmeal",
+    "creamy grey",
+    "light brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The name says vest but the text calls it a sweater, so whether it has sleeves is unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "used",
+     "weight_words": "four pounds"
+    },
+    "description": "The garment you have acquired is made of thick scratchy wool. Soft and of fine quality, the sweater looks perfect for use in inclement weather. You assume that the thickness of the fabric will not affect your mobility, and will keep you warm and dry. The lands of Cardolan are heavy in sheep populations, and the people make a living exporting the wool from them. Perhaps that is where the sweater came from.",
+    "identify": "clothing",
+    "key": "thick wool vest",
+    "keywords": [
+     "vest",
+     "wool"
+    ],
+    "names": [
+     "a thick wool vest"
+    ],
+    "now": {},
+    "slot": "Body",
+    "weight": 165
+   },
+   "kit": "",
+   "look": "A thick, sleeveless garment of heavy undyed wool, knitted or woven tight, reaching to the hips. It has a plain round neck and no fastenings or ornament. Light pilling on the surface shows some use.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f4b93dfea8de",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made of thick scratchy wool",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text says it is made of thick scratchy wool, probably from Cardolan's sheep. That points to plain rural undyed wool."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:thick-wool-vest",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "thick wool vest"
+ }
+}

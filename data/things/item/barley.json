@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small bundle of ripe barley stalks lying flat, side view, plain background. Each head has a double row of small golden grains with long thin bristles. Pale straw-yellow stems.",
+   "category": "other",
+   "colours": [
+    "golden",
+    "straw yellow",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "A double row of small golden grains runs up and down the tip of each stalk. The barley is ripe and ready for use.",
+    "identify": "food",
+    "key": "barley",
+    "keywords": [
+     "barley",
+     "grain"
+    ],
+    "names": [
+     "some barley"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 58
+   },
+   "kit": "",
+   "look": "A small sheaf of ripe barley stalks. Each tip carries a double row of small golden grains with long bristles.",
+   "material": [
+    "barley"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "a787266a271c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A double row of small golden grains runs up and down the tip of each stalk",
+   "shown": "not shown",
+   "size_m": [
+    0.6,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes stalks with a double row of golden grains. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:barley",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "barley"
+ }
+}

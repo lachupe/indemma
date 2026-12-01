@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large round meat pie with a golden brown crimped pastry crust and a small steam vent in the top, sitting in a plain brown earthenware dish, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "dark brown",
+    "red-brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The text does not mention a dish; one is assumed so the pie has something to sit in."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "You see a large pie, filled with a steaming hot mixture of hearty chicken and chestnuts floating in a rich gravy and topped with a golden crust.",
+    "identify": "food",
+    "key": "chicken and chestnut pie",
+    "keywords": [
+     "pie",
+     "chicken",
+     "chestnut",
+     "dish",
+     "food"
+    ],
+    "names": [
+     "a chicken and chestnut pie"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A large round pie with a golden-brown crimped crust, baked in a plain earthenware dish. A small vent in the crust hints at the gravy filling beneath.",
+   "material": [
+    "pastry",
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f3d93bda497e",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a large pie",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.25,
+    0.08
+   ],
+   "v": "iw-1",
+   "why": "This is food that stays in the pack. The text names a large pie topped with a golden crust."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chicken-and-chestnut-pie",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chicken and chestnut pie"
+ }
+}

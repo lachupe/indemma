@@ -1,0 +1,732 @@
+# Since AGT.8 (FEAT.135) a smoke's tier is declared on its first line (`# tier: fast own`); each entry line below is generated from it by
+# tools/tiers.py --write (tools/tiers.py --check, tests/test_tiers_declared.py). Edit the test's header, then run --write; comments, `name@variant`
+# lines and python_unittests stay hand-written.
+# The tests' tiers, read by tests/run_all.sh --tier=... (docs/current/testing-and-tools.md, "Tiers"). One test per line: its
+# name and its tier. A test not listed is in the map tier.
+#   fast     needs no map, a few seconds; tools/verifier.sh runs these at every head of main (tools/land.sh no longer
+#            does: a landing runs tools/quick_gate.sh, since 2026-10-07)
+#   map      needs the map (the default)
+#   capture  draws off screen under xvfb; on demand
+#   live     needs a live MMapper; never run unless asked (--tier=live)
+#   nightly  the checks by the clock and the long full runs (FEAT.37, the user, 2026-10-15: "timing tests must not run
+#            under high load"; all of them belong to a nightly run): `tests/run_all.sh --tier=nightly --no-cache`, once a
+#            day on an idle machine (tools/verifier.sh's `nightly_hour`); never in a gate, a tier or the whole suite
+#            unless named
+#   parked   kept in the tree and run only by name; never by a tier or by the whole suite. Say why beside the line
+# A third word `serial` runs the test alone, after the others. `idle` (a test that checks wall-clock time; FEAT.37) runs
+# alone after those, each only once the machine is idle (the load at most INDEMMA_IDLE_LOAD and no Godot running,
+# tests/run_all.sh); a timing check in it skips with "SKIPPED: machine busy (...)" where the machine is busy all the same
+# (tests/test_support.gd's timing_check()), as when it is run by hand. A test that times itself belongs in nightly.
+# A word `timeout=SECONDS` after the tier gives that test its own limit instead of TEST_TIMEOUT (600 s): run_all.sh kills
+# it then, and its watchdog (INDEMMA_TIMEOUT, tests/test_support.gd) follows. A slow map test such as town_sides_smoke
+# needs it; fast-tier tests in the shared runner ignore it. It stands anywhere among the words after the tier.
+# The fast tier's tests run many to one Godot (tests/shared_runner.gd, TODO T.13), except the serial ones and those
+# whose third word is `own`: they need a Godot of their own, the reason in a comment above the line.
+# Since 2026-10-01: combat_timing (the camera, the swing's hit-stop, the recoil; combat_smoke's rest runs beside the
+# others), instance_surround and job_queue were serial for their ms budgets (timing_check() warnings since 2026-11-03). map runs beside the others: its
+# waits are generous. instance_cache's step by the clock is instance_step_perf_smoke's and local_spaces' budgets are its
+# nightly variant's since 2026-10-15 (FEAT.37): neither is serial any more.
+# Out of fast since 2026-10-03 (the user: landings cheaper): ledge (117 s), travel_zoom (87 s), rider_combat (39 s),
+# a quarter of the fast tier's time; they run by name when ledges, travel or riding change, and with the map tier.
+# Fast, as measured on 2026-09-30 (9bc8c3b): each passed without a map in under 20 s at nice 19.
+architecture_smoke fast
+client_bindings_smoke fast
+config_include_smoke fast
+client_verbs_smoke fast
+command_sink_smoke fast
+unclaimed_strips_smoke fast
+look_sky_smoke fast
+badges_smoke fast
+bottom_bars_smoke fast
+status_line_smoke fast
+soil_skirt_smoke fast
+char_items_smoke fast
+char_sheet_smoke fast
+char_sheet_info_smoke fast
+collector_smoke fast
+# Synthetic, 7 s, its times printed and not held: fast since 2026-10-08 (it was unlisted, so map).
+# moved 2026-10-21: timing/stress, the user's budget cut
+collector_perf_smoke nightly
+zone_scout_smoke fast
+creatures_smoke fast
+meshy_looks_smoke fast
+door_leaf_kits_smoke fast
+way_kit_smoke fast
+crowd_smoke fast
+figure_pool_smoke fast
+zone_models_smoke fast
+rider_combat_smoke map
+bridge_arch_smoke fast
+demo_looks_smoke fast
+demo_studio_smoke fast
+doors_smoke fast
+outdoor_doors_smoke fast
+exit_marks_smoke fast
+death_post_smoke fast
+sign_kit_smoke fast
+eye_height_smoke fast
+far_ways_smoke fast
+storeys_below_smoke fast
+floors_smoke fast
+# The ground's frozen digests on the fixture map (tests/fixtures/ground_map.*; R.3, 2026-10-04): ground_model_smoke on
+# adra.xml (map) prints them as a report.
+ground_model_fixture_smoke fast
+frame_budget_smoke fast
+editor_move_layout_smoke fast
+io_queue_smoke fast
+saved_store_smoke fast
+frame_cache_smoke fast
+frame_state_smoke fast
+window_seen_smoke fast
+geometry_ops_smoke fast
+mapedit_request_smoke fast
+grid_smoke fast
+group_figures_smoke fast
+friends_fight_smoke fast
+friend_guard_smoke fast
+exact_target_smoke fast
+group_frames_smoke fast
+group_minimap_smoke fast
+group_sync_smoke fast
+instance_surround_smoke fast
+# The vast places' envelope (FEAT.29): no map; a whole explorer load with fast rooms off.
+place_envelope_smoke fast
+inventory_model_smoke fast
+inventory_operations_smoke fast
+inventory_visual_smoke fast
+equipment_doll_smoke fast
+inventory_actions_smoke fast
+item_classifier_smoke fast
+job_queue_smoke fast
+workers_smoke fast
+key_hints_smoke fast
+found_doors_smoke fast
+flee_risk_smoke fast
+live_capture_smoke fast
+friend_sides_smoke fast
+fight_keys_smoke fast
+follower_frames_smoke fast
+followers_state_smoke fast
+follow_protect_smoke fast
+fight_tethers_smoke fast
+order_bar_smoke fast
+menu_smoke fast
+layout_order_smoke fast
+cliff_face_smoke fast
+# FIX.133 the farm house by hand and MAPEDIT.26 the fissure bridge: positions, the foyer's walls, door and stair.
+mob_gatherer_smoke fast
+mobs_smoke fast
+presentation_smoke fast
+protocol_smoke fast
+link_frame_size_smoke fast
+render_layers_smoke fast
+room_chars_smoke fast
+# its "in sight once through it, still walking" check is a timing_check() warning since 2026-11-03 (it failed under load).
+creature_entrances_smoke fast
+rooster_death_smoke fast
+sun_steps_smoke fast
+room_contents_smoke fast
+session_smoke fast
+skin_binding_smoke fast
+socials_smoke fast
+space_rules_cache_smoke fast
+space_model_smoke fast
+forest_portal_smoke fast
+legend_home_smoke fast
+space_shape_smoke fast
+entrance_models_smoke fast
+shop_window_smoke fast
+shop_mend_smoke fast
+trade_windows_smoke fast
+travel_zoom_smoke map
+# parked 2026-11-05 (the user): map camera at a place edge, run by name when the camera changes (FEAT.181)
+camera_edge_smoke parked
+unit_frame_smoke fast
+weapon_assets_smoke fast
+weapons_smoke fast
+grip_hold_smoke fast
+attachment_teardown_smoke fast
+weather_smoke fast
+call_lightning_smoke fast
+xml_stream_smoke fast
+xp_floor_smoke fast
+session_live_smoke live
+layout_pipeline_smoke map
+room_data_cache_smoke map
+material_library_smoke fast
+elven_roof_smoke fast
+watch_platform_smoke fast
+# Synthetic tests listed `map` because they are LONG, not because they read the map (2026-10-08): the fast tier's tests
+# share a few Godots and every landing's verifier pass runs them, so a test of a minute or more stays out of it.
+# combat_smoke (98 s on the desktop) and the four animation tests (54-87 s each) open no map at all; they ignore --map.
+combat_smoke map
+animation_smoke map
+animation_floor_smoke map
+animation_lab_smoke map
+animation_hands_smoke map
+# parked 2026-11-05 (the user): animation, run by name when bodies change (FEAT.181)
+animation_people_smoke parked
+# The ranger of Fornost's guild, replayed from a live capture on the real map (105 s).
+# moved 2026-10-21: timing/stress, the user's budget cut
+combat_timing_smoke nightly serial
+# Not serial since 2026-10-08: save_thread holds a RATIO of two times taken one after the other (a save on its thread
+# under a quarter of one in place; synthetic, 6 s, no map) and long_frames times its frames by the main thread's own
+# clock (/proc/thread-self/schedstat), so neither fails for a busy machine. Each passed three times beside two runs of
+# the fast tier at a load of 5-7 on the desktop. Not tried on the ThinkPad: put `serial` back if one fails there.
+save_thread_smoke map
+# instance_cache_smoke filled the body's whole reach again after each of its seven drops of everything (some 1,300 rooms
+# by this machine's memory, 45-70 s each) and compared 24 windows made afresh: 529 s on the Ryzen desktop on 2026-10-08,
+# 1,070 on the ThinkPad. Since FEAT.37 (2026-10-15) the map tier's run has the game's reach in its first case only and
+# compares one window a case (8); the nightly variant is the test as it was, every window and the whole reach, and
+# instance_step_perf_smoke the step by the clock that made it serial. Serial again since 2026-10-21: beside other
+# Godots its cache shrank to 1.3 GB under memory pressure and the frame-freeing budget was missed.
+instance_cache_smoke map serial timeout=900
+instance_cache_smoke@full nightly timeout=1800 -- --digest-all --full-reach
+instance_step_perf_smoke nightly idle
+# moved 2026-10-21: timing/stress, the user's budget cut
+long_frames_smoke nightly
+# moved 2026-10-21: timing/stress, the user's budget cut
+# the user, 2026-10-21: "keep, but make it a warning, sort of load test" (its checks print WARNING and do not fail)
+reach_preload_smoke nightly serial
+map_smoke map
+# The real map's half since 2026-10-15 (FEAT.37): the made-up maps' is local_spaces_synthetic_smoke (fast). It was serial
+# from 2026-10-04 for its "rules' result taken again" budget (250 ms), which failed four times under load 11-14 beside
+# other tests (301-565 ms) while every other check passed: that budget and the layout's are held only by the nightly
+# variant (--perf), on an idle machine, with every room's identity and the whole grid of picks (--full).
+local_spaces_smoke map
+local_spaces_smoke@full nightly idle -- --full --perf
+local_spaces_synthetic_smoke fast
+# A miniature on the land: its lifted rooms lay their own floors, it stands on the land under its rooms (MAPEDIT.120-124).
+miniature_lifts_smoke fast
+# The Portal read model, FEAT.83 step 1a (MapLayout.portals_of()), on a made-up map.
+portal_read_smoke fast
+portal_drawing_smoke fast
+renderer_choice_smoke fast
+render_scale_smoke fast
+graphics_settings_smoke fast
+spider_comfort_smoke fast
+settings_window_smoke fast
+discovery_options_smoke fast
+profile_creation_smoke fast
+shader_compile_smoke fast
+wall_settle_smoke fast
+ghost_look_smoke fast
+account_screen_smoke fast
+account_pager_smoke fast
+account_select_smoke fast
+account_profiles_smoke fast
+free_travel_smoke map
+login_dialog_smoke fast
+start_screen_smoke fast
+offline_start_smoke fast
+startup_in_game_smoke fast
+panel_description_smoke fast
+disconnect_start_smoke fast
+session_lifecycle_smoke fast
+log_off_smoke fast
+remember_login_smoke fast
+action_buttons_smoke fast
+skill_slots_smoke fast
+effect_bubbles_smoke fast
+char_affects_smoke fast
+effects_strip_smoke fast
+mob_panel_smoke fast
+# Off-screen runs (TODO T.2): `name@variant capture xvfb <engine arguments> -- <test arguments>` is one more run of
+# tests/name.gd under xvfb-run, never headless and never on the real display (run_all.sh's header). The GPU's own
+# compile of every shader, once in each renderer (Forward+, Mobile, Compatibility); the headless run above (fast) checks the shading language only.
+shader_compile_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan -- --renderer=forward_plus
+shader_compile_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan -- --renderer=mobile
+shader_compile_smoke@gl_compatibility capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3 -- --renderer=gl_compatibility
+# The pipeline cache keeps a warm start after play (FEAT.154): a start, a walk, the game's quit, a start again with the
+# driver's caches off, in a user:// of its own (two Godots, 1-2 minutes). Headless it only says SKIPPED.
+pipeline_cache_smoke capture
+pipeline_cache_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan timeout=900
+# The presentation's three pictures (cave, secret door, deathtrap), written to INDEMMA_CAPTURE_DIR or the tests'
+# user://captures/ (tests/capture_dir.gd); map-free, so the cheapest check that a --capture run still draws and saves.
+presentation_smoke@capture capture xvfb --rendering-driver opengl3 -- --capture
+terrain_facts_smoke fast
+door_state_smoke fast
+overlay_source_smoke fast
+hover_card_smoke fast
+item_stats_smoke fast
+action_rules_smoke fast
+script_run_guard_smoke fast
+action_model_smoke fast
+action_cutover_smoke fast
+smart_panel_smoke fast
+armed_actions_smoke fast
+door_row_smoke fast
+inlay_door_smoke fast
+zigzag_ledge_smoke fast
+region_rock_smoke fast
+place_actions_smoke fast
+refused_events_smoke fast
+nameplate_wrap_smoke fast
+noride_warning_smoke fast
+terrain_facts_layer_smoke fast
+# Parked on 2026-10-02 (the Misty block's ship candidate; the coordinator's word): the smoke of the outdoor placement's
+# PROTOTYPE, variant A. Its draft layer (data/overlays/drafts/misty-block-outdoor-a.json) was made against the block as
+# a draft with its seven rooms on MMapper's cells; the block is no draft now and P6 has closed ten of the lines it
+# counts (63 for its 73), so it fails three checks. The user has since chosen another layout ("west first"), which
+# gets its own smoke on its own branch: this one is not made again. Run it by name only.
+ansi_strip_smoke fast
+indoor_facts_smoke map
+readings_rule_fixes_smoke map
+rule_settings_smoke fast
+room_words_smoke fast
+word_lists_smoke fast
+found_ids_smoke fast
+found_family_smoke fast
+found_review_smoke fast
+found_tool_smoke fast
+shader_warmup_smoke map
+tangents_smoke map
+found_stale_smoke fast
+found_equivalence_smoke map
+found_live_area_smoke map
+found_fresh_smoke map
+block_batch_smoke fast
+warmup_default_smoke fast
+land_signatures_smoke map
+# relief_scale_smoke: red twice in the shared runner ("115 outside the block stays at full size"), 2026-10-04 (T.15), each
+# time the first test of its Godot, so nothing carried over; and red alone too in some checkouts (the Coordinator's
+# coord-todo and two landing worktrees) while green in a fresh one at the same commit. Not found: not reproduced here
+# in five runs (alone, shared, alone on one core). Its message now gives the drawn scale and the view's.
+relief_scale_smoke fast own
+quick_strip_smoke fast
+# What the transcript leaves out (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): synthetic, no map.
+transcript_filter_smoke fast
+quiet_read_smoke fast
+important_log_smoke fast
+line_assembly_smoke fast
+gag_engine_smoke fast
+client_actions_smoke fast
+gag_editor_smoke fast
+log_rule_editor_smoke fast
+# (Lines asked for by other sessions on 2026-10-08 go here, each with its reason.)
+# The room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): synthetic, a small catalogue of its own.
+room_card_smoke fast
+thing_card_smoke fast
+fixture_verbs_smoke fast
+# FEAT.24: the ground's loot pictures, the loot dialog and the right click that gets; synthetic, a small catalogue.
+loot_dialog_smoke fast
+# FEAT.434: the inventory (wide or narrow, Ground drawer, chooser and Get all words), Grab all and the sheet by task.
+inventory_layout_smoke fast
+wheel_panels_smoke fast
+place_trade_smoke fast
+keeper_card_smoke fast
+keeper_in_view_smoke fast
+drawn_height_smoke fast
+# Fast rooms on by default where the native library is missing (BandBodies' test hook): synthetic, no map.
+native_fallback_smoke fast
+ring0_tiles_smoke fast
+figures_ground_smoke map
+# The player is never sunk in water to the head (FIX.45): the real map.
+water_depth_smoke map
+walk_ground_smoke map
+camera_keep_out_smoke map
+path_rules_smoke fast
+path_floors_smoke fast
+path_walk_smoke fast
+path_land_smoke fast
+path_rivers_smoke fast
+path_climbs_smoke fast
+# R.3 P0, the ground audit (docs/current/ground-and-ways.md, "How to verify"): the FIX.44-46 rooms in their classes and 12 rounds spread over
+# the map, about 3 minutes; --all is the whole map (an hour), run by hand.
+ground_audit_smoke map
+town_sides_smoke map timeout=1500
+# FIX.104: the courses under a wall's foot are plain courses, round four rooms (--survey: every town, slow).
+wall_foot_courses_smoke map
+waterfront_smoke map
+# parked 2026-11-05 (the user): FIX.71 town storeys, a known red on main; run by name when town storeys change (FEAT.181)
+upper_storey_town_smoke parked
+elostirion_roof_smoke map
+plain_roof_smoke fast
+# terrain_smoke: 388-600+ s under load (24,000 checks), 2026-10-04.
+terrain_smoke map timeout=1200
+room_materials_smoke fast
+wall_kits_smoke fast
+timber_doorway_smoke fast
+# Every GDScript file loads (parses and compiles): the quick gate's one Godot (tools/quick_gate.sh, 2026-10-07).
+scripts_compile_smoke fast
+# The geo tool's one off-screen picture (`render` starts xvfb-run itself, so the test's own Godot stays headless: no
+# `xvfb` word): 30 s of software drawing, only when the capture tier is asked for. The map tier's geo_tool_smoke
+# checks everything else (2026-10-08).
+geo_tool_smoke@render capture -- --render
+chasm_smoke map
+# FIX.217: the Ice Mound's door down drawn, seen and climbed; a miniature's way arrows kept; every up or down exit placed.
+door_ways_down_smoke map
+# FEAT.50: the chasm of Unqalome iced over, more the deeper; no other room coated.
+ice_coat_smoke map
+chimney_shaft_smoke map
+fornost_ruins_smoke map
+hand_edits_hold_smoke map
+space_portals_smoke fast
+# MAPEDIT.623: a hand's size and place of a way in, in the bake's building front's terms.
+hand_front_smoke fast
+# FEAT.83 step 6: every space verb on a made-up space; with --map the shipped hand layer saved over and read back.
+space_verbs_smoke fast
+clashes_smoke fast
+lost_places_smoke fast
+height_commands_smoke fast
+edit_step_smoke fast
+overlay_layers_smoke fast
+lift_put_smoke fast
+space_shell_smoke map
+catacomb_entrance_smoke map
+smial_roofs_smoke map
+readings_places_smoke map
+console_lines_smoke map
+sloping_runs_smoke map
+lava_smoke map
+console_lines_smoke@drawn capture xvfb -- 
+orcish_set_smoke map
+# The readings' ground cover and particles (TODO Y.12) and the place mist's thinning near the camera (Y.11), no map.
+place_cover_smoke fast
+# Wire what's read, package 5: barns, stables and houses beside a room (Y.13); the synthetic part needs no map.
+frontage_smoke map
+# Wire what's read, package 5: a tent's walls of canvas or leather (Y.21), no map.
+tent_walls_smoke fast
+# Wire what's read, package 5: falls between storeys and in the stream beside land rooms (Y.15), no map.
+waterfall_addons_smoke fast
+hud_round3_smoke fast
+log_hookup_smoke fast
+slot_keys_smoke fast
+map_areas_smoke fast
+# FEAT.6 b-e: the Zones on the zoomed-out map (Zone map, hover, card, Discovery, found notices, zones.json), no map.
+zones_smoke fast
+mob_notes_smoke fast
+
+hud_resize_smoke fast
+room_window_interaction_smoke fast
+# The height field's five invariant checks (docs/tasks/archive/height-field/tests.md), on the release bake (data/world) here and
+# on the quick bake in the nightly variants (-- --bake=quick: tools/height_quick_world.sh's world, which run_all.sh
+# makes current first). `tests/run_all.sh height_checks` runs all four. shape, placement contract and height audit:
+height_invariants_smoke map
+height_invariants_smoke@quick nightly -- --bake=quick
+# ways on the ground (both ends on at(), aimed within 30 degrees, a pair drawn once; from height/ways):
+ways_ends_smoke map
+# The faces check drew 18467 cut quads twice (untiled 110 s, tiled 465 s: TIMEOUT at 601 s on main, 2026-10-28, the map tier's
+# long pole); the map tier samples 1000 of them spread over the whole map (the seed picks which; --seed=N repeats a red), the
+# full run is the nightly variant.
+float_smoke map timeout=600 -- --quads=1000
+float_smoke@full nightly timeout=1800
+ways_ends_smoke@quick nightly -- --bake=quick
+# Height field step 2b: the solve limited to the spaces' frames, the world's floors the ground's (rule checks; the recorded heights removed 2026-10-24).
+elevation_frames_smoke map
+# Placement (part C, 2026-10-18): every thing Placement.place() stood on the land within 0.05 of at() or its footing's rule, over
+# the Misty block and 50 random rooms of the world a day (the user, 2026-10-21; 300 in the nightly @full, 24 minutes on aza, 2026-10-18).
+# FIX.308: a walled town or a village sits draped over the land, never on a plinth (Placement.drape(), on a made-up slope).
+settled_drape_smoke fast
+# FIX.531: a path marker laid on the land piece by piece, no crag foot under its wide box.
+path_marker_drape_smoke fast
+# FIX.539: a building the bake stood inside its room has its back at the side line and fills its row (BuildingFront.placed_of()).
+inside_front_smoke fast
+# FIX.518: a way down placed by the rules opens on its room plate, its lining never through the face (RoomGround.hole_on_plate()).
+opening_record_smoke fast
+# MAPEDIT.606: the floor before a cave mouth (and under a building stood inside a room) is a strip of the room kept clear.
+mouth_approach_smoke fast
+placement_contract_smoke map timeout=2400 -- --random=50
+# nightly variant, 2026-10-21 (the user's budget cut): the 300 random rooms
+placement_contract_smoke@full nightly timeout=2400 -- --random=300
+# FEAT.67: round the user's five places, every side without an exit bordered, every exit open, no accent on a cell line or off the ground.
+borders_smoke map timeout=1200
+# The feature catalogue's dressing on the land (FeatureDressing): six pinned rooms, the skips, stable, off.
+feature_dressing_smoke map
+# FIX.247: doors through growth (bushes, branches, a hedge) drawn as a way through: the growth thick either side, the leaf tall.
+# FEAT.118: the miniatures' census at its ceilings (the user, 2026-10-26: "add the census numbers as a nightly check")
+miniature_census_smoke nightly
+# moved 2026-10-21: timing/stress, the user's budget cut
+spaces_index_smoke nightly
+# moved 2026-10-21: timing/stress, the user's budget cut
+ground_jobs_stress_smoke nightly
+# moved 2026-10-21: timing/stress, the user's budget cut
+parse_stress_smoke nightly
+# moved 2026-10-21: timing/stress, the user's budget cut
+startup_monitor_smoke nightly
+action_bar_smoke fast
+alias_buttons_smoke fast
+avatar_profiles_smoke fast
+command_engine_smoke fast
+connected_profile_smoke fast
+examine_popup_smoke fast
+selection_target_smoke fast
+found_land_smoke fast
+group_asks_smoke fast
+height_story_smoke fast
+vocab_parity_smoke fast
+# own: it sets MUME_WORLD_FINE and INDEMMA_HEIGHTS for the process (BAKE.1's contract), which the shared runner's others would read.
+bake_folder_smoke fast own
+fall_rule_smoke fast
+growth_barrier_smoke fast
+side_plan_smoke fast
+barrier_rocks_smoke fast
+stand_ins_smoke fast
+floating_stones_smoke fast
+rim_rule_smoke fast
+barrier_openings_smoke fast
+face_dressing_smoke fast
+highlight_smoke fast
+hud_action_block_smoke fast
+hud_edges_smoke fast
+hud_log_clock_smoke fast
+hud_lower_right_smoke fast
+hud_palette_smoke fast
+hud_top_band_smoke fast
+input_layer_smoke fast
+item_artwork_smoke fast
+key_combos_smoke fast
+last_teller_smoke fast
+ledge_rock_smoke fast
+lockpick_examine_smoke fast
+log_rent_smoke fast
+log_settings_smoke fast
+native_bands_smoke fast
+occupant_bodies_smoke fast
+occupant_spots_smoke fast
+offline_avatar_smoke map
+quiet_looks_smoke fast
+skills_window_smoke fast
+slot_bindings_smoke fast
+water_flume_smoke fast
+water_sheet_smoke fast
+# The sea's colour line on the rooms' side (FIX.298): past them the sea reach draws the deep sea; mapless.
+sea_beyond_smoke fast
+place_floor_smoke fast
+# Classified 2026-10-21 (optimize T3). The first 33 need no map and passed in the fast tier's
+# shared Godot. offline_avatar_smoke passes alone but aborts the shared runner's Godot at exit (134), so it is map.
+# The rest take the real map (MapSource or --map): map, which is what unlisted meant, now said.
+offline_avatar_smoke map
+adopt_overlay_smoke map
+arrangement_size_smoke map
+big_places_smoke map
+building_fronts_smoke map
+body_scale_smoke map
+buildings_smoke map
+ceilings_smoke map
+character_sheet_smoke map
+containers_smoke map
+context_menu_smoke map
+discovery_city_edges_smoke map
+discovery_smoke map
+# parked 2026-11-05 (the user): room editor, run by name when the editor changes (FEAT.181)
+editor_smoke parked
+entrances_smoke map
+exit_lines_smoke map
+exit_teardown_smoke map
+first_person_smoke map
+forest_filler_smoke map
+geo_tool_smoke map
+great_gates_smoke map
+goto_smoke map
+ground_build_smoke map
+ground_diff_smoke map
+ground_edges_smoke map
+ground_field_smoke map
+ground_height_smoke map
+ground_model_smoke map
+hooks_smoke map
+horizon_smoke map
+hud_smoke map
+hut_frontage_smoke map
+input_routing_smoke map
+instance_sea_smoke map
+inventory_smoke map
+lamp_spacing_smoke map
+lighting_smoke map
+# parked 2026-11-05 (the user): the map report tool on a made-up map, run by name when the report changes (FEAT.181)
+map_report_smoke parked
+maze_mist_smoke map
+miniature_ground_smoke map
+minimap_smoke map
+murals_smoke map
+explorer_root_smoke map
+notables_smoke map
+# parked 2026-11-05 (the user): overlay keys, run by name when overlay keys change (FEAT.181)
+overlay_keys_smoke parked
+# parked 2026-11-05 (the user): room editor dossier data, run by name when overlays change (FEAT.181)
+overlay_provenance_smoke parked
+panel_walk_description_smoke map
+place_mist_smoke map
+plans_late_smoke map
+portal_icons_smoke map
+profiles_smoke map
+props_placed_smoke map
+props_seeding_smoke map
+props_smoke map
+rectangles_smoke map
+redhorn_pass_smoke map
+region_smoke map
+relax_smoke map
+riding_smoke map
+road_facts_smoke map
+road_up_mountain_cliff_smoke map
+roads_smoke map
+room_dossier_smoke map
+room_facts_smoke map
+room_lamps_smoke map
+room_mobs_smoke map
+# parked 2026-11-05 (the user): room editor moves, run by name when the editor changes (FEAT.181)
+room_moves_smoke parked
+room_sky_smoke map
+rules_build_smoke map
+sea_colour_smoke map
+# parked 2026-11-05 (the user): layout equivalence, overlaps vertical_entrance and layout_pipeline (FEAT.181)
+seat_vertical_smoke parked
+# parked 2026-11-05 (the user): side segments, overlaps borders_smoke (FEAT.181)
+segments_smoke parked
+ship_moorings_smoke map
+side_kinds_smoke map
+stairs_smoke map
+under_bridge_smoke map
+variance_smoke map
+vertical_entrance_smoke map
+waterfalls_smoke map
+way_placement_smoke map
+ways_on_ground_smoke map
+ways_toward_smoke map
+way_looks_smoke map
+barrier_preload_smoke fast
+kit_load_smoke fast
+reed_beds_smoke fast
+bridge_deck_crowd_smoke map
+bridge_placeholders_smoke fast
+examine_marks_smoke fast
+edge_ways_smoke fast
+edge_owner_smoke map
+through_ways_smoke fast
+landmark_registry_smoke fast
+gpu_readback_smoke fast
+wall_fade_meta_smoke fast
+place_labels_smoke fast
+place_label_view_smoke fast
+offline_link_smoke fast
+space_schema_predicates_smoke fast
+land_codecs_smoke fast
+body_view_smoke fast
+overlay_relayout_smoke fast
+full_textures_smoke fast
+group_rules_smoke fast
+protocol_frames_contract_smoke fast
+protocol_frames_smoke fast
+session_gate_smoke fast
+session_readers_smoke fast
+edge_pieces_once_smoke map
+side_one_drawer_smoke map
+side_drawer_ratchet_smoke map
+plan_job_smoke fast
+way_builder_smoke fast
+cliff_side_agreement_smoke map
+water_level_agreement_smoke map
+overlay_stated_smoke fast
+rules_hash_smoke fast
+prop_amounts_smoke fast
+money_view_smoke fast
+land_hang_measure_smoke fast
+edge_kinds_smoke fast
+side_draw_smoke fast
+water_shore_smoke fast
+arch_bearing_smoke fast
+finds_share_smoke fast
+tree_leaves_smoke fast
+door_words_smoke fast
+doorways_smoke fast
+arches_smoke fast
+cave_mouths_smoke map
+place_fronts_smoke map
+named_openings_smoke fast
+elven_ways_smoke fast
+earth_bank_smoke fast
+wall_fade_same_smoke fast
+offline_doors_smoke fast
+door_leaf_dispatch_smoke fast
+door_rebake_smoke fast
+door_look_smoke fast
+face_cover_smoke map
+mouth_rule_smoke fast
+face_cover_made_up_smoke fast
+frame_land_made_up_smoke fast
+room_notes_smoke fast
+hand_lines_fresh_smoke map
+window_region_smoke fast
+hud_targets_smoke fast
+window_frame_smoke fast
+bottom_block_smoke fast
+developer_words_smoke fast
+dark_wood_smoke fast
+camera_keep_out_lines_smoke fast
+hud_corners_smoke fast
+instance_floors_smoke map
+deck_length_smoke fast
+ground_canopy_smoke map timeout=2400
+stairwell_icons_smoke map
+gate_not_towers_smoke fast
+deck_one_owner_smoke fast
+gem_stand_smoke fast
+gems_schema_smoke fast
+entrance_position_smoke map
+distance_dial_smoke fast
+distance_dial_twin_smoke capture
+structure_dial_smoke fast
+active_area_smoke fast
+landscape_view_rules_smoke fast
+view_modes_smoke map
+foliage_clear_rules_smoke fast
+filler_dial_smoke fast
+cover_plan_smoke fast
+piece_placer_smoke fast
+side_falloff_smoke fast
+landscape_view_rules_smoke fast
+view_modes_smoke map
+no_exits_smoke fast
+relative_keys_smoke fast
+third_person_keys_smoke map
+third_person_camera_smoke fast
+far_tree_smoke fast
+mouse_look_smoke fast
+label_kinds_smoke fast
+readable_size_smoke fast
+side_dial_smoke fast
+probe_empty_view_smoke fast
+far_levels_smoke fast
+prop_variants_smoke fast
+kit_darken_smoke fast
+side_dressing_wood_smoke fast
+deck_one_walk_smoke fast
+kit_misses_smoke fast
+land_way_out_smoke fast
+arrival_spots_smoke fast
+gem_leaves_smoke fast
+house_door_smoke fast
+play_zone_smoke fast
+capture_console_smoke map
+cave_shell_file_smoke fast
+keys_capture_smoke fast
+request_picture_smoke fast
+complex_rule_smoke fast
+dressing_ratchet_smoke map
+chest_looks_smoke fast
+map_doors_smoke fast
+editor_kind_search_smoke fast
+stones_lean_smoke fast
+instance_hand_floors_smoke map
+typed_read_smoke fast
+elven_lids_map_smoke map
+lid_height_map_smoke map
+# own: MumeCoreGodot is one per process (its settings and timers are process globals) and it loads Qt Core into the process.
+mumecore_godot_smoke fast own
+link_transports_smoke fast own
+position_sync_smoke fast own
+play_updates_smoke fast
+ceiling_halls_smoke fast
+pack_loader_smoke fast
+auto_gate_smoke fast
+ways_climb_smoke map
+moved_room_no_trace_smoke fast
+window_fit_smoke fast
+window_escape_smoke fast
+launcher_install_smoke fast
+action_receipt_smoke fast
+launcher_run_smoke fast
+launcher_http_smoke fast
+user_data_migration_smoke fast

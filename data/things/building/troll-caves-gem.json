@@ -1,0 +1,51 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "docs/gem-studies/the-troll-caves.md section 5",
+   "category": "building",
+   "when": "2026-11-22"
+  }
+ ],
+ "decision": "use",
+ "family": "building",
+ "id": "building:troll-caves-gem",
+ "jobs": [
+  {
+   "at": "2026-11-22",
+   "job": "keep/meshy/places-2/troll-caves",
+   "status": "SUCCEEDED",
+   "step": "image-to-3D from the user's picture image.png",
+   "task": "01a203a9-0031-718b-9347-af2b7d283dad",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "file": "model.glb",
+   "installed": {
+    "how": "tools/blender/meshy_finish.py --smooth --texture 2048 --height 10.7 (13.52 x 14.42 x 10.7 m; never cut)",
+    "path": "assets/props/meshy-icons/Troll_Caves_Mouth.glb",
+    "piece": "icons_troll_caves_mouth",
+    "when": "2026-11-22"
+   },
+   "job": "keep/meshy/places-2/troll-caves",
+   "triangles": 14192,
+   "verdict": "installed",
+   "why": "kept whole; its mouth measured 3.6 m wide, 4.2 m to the teeth; row gem.the-troll-caves passes check-row"
+  }
+ ],
+ "pictures": [
+  {
+   "by": "the user",
+   "file": "keep/meshy/places-2/troll-caves/image.png"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": "the Troll Caves' outside, 13.5 x 14.4 m: a snow-streaked crag of mountain rock with one wide cave mouth in the front face, hanging stone teeth, the other faces closed rock (gem.the-troll-caves, ticket 169)"
+}

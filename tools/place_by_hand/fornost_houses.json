@@ -1,0 +1,248 @@
+{
+	"name": "fornost-houses",
+	"who": "the user, 2026-10-11",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				212.0,
+				-12.0,
+				226.0,
+				2.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:3906",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.25,
+				-8.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Olly's Tavern (3906) in the east half of its cell (216,-8), west of the King's Road (3910) it opens onto. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:103261",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.75,
+				-8.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Cluttered Back Room (103261) west of Olly's Tavern in the west half of its cell: the cell west (215,-8) is the Poorhouse's (3905). Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:3898",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.25,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Guild of Warriors (3898) south of Guild Street (3897) in the east half of the cell. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:3932",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.75,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance Hall (3932) west of the Guild in the west half of its cell: the cell west (217,-6) holds the Savoury Tavern and the House of Merchants. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:102589",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.25,
+				-6.0,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Warrior's Relaxation Room (102589) one storey over the Guild (3898). Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:102590",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.25,
+				-7.0,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): A Warmaster's Bedchamber (102590) south of the Relaxation Room, a storey up over In the Pool (3915). Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:17888",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.75,
+				-6.0,
+				-1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Living Chamber (17888) one storey under the Entrance Hall (3932). Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:17889",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.75,
+				-6.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Bed Chamber (17889) one storey under the Living Chamber. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:102587",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.75,
+				-5.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Overgrown Garden (102587) west of the Arcade of Shops (102579) in the north-west quarter of their cell. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:102588",
+			"frame": "space:fornost-erain",
+			"at": [
+				215.75,
+				-6.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Marble Palace (102588) south of the Overgrown Garden in the south-west quarter: the cell south (216,-7) is the Ruined King's Road's. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:3917",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.75,
+				-6.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance of the Library (3917) south of Guild Street (3895) in the west half of its cell, beside the Narrow Alley (3918). Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:3916",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.25,
+				-5.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Writing Room (3916) west of the library's entrance, in the north-east quarter of the cell west. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:95679",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.25,
+				-6.25,
+				0.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Alchemist's Workroom (95679) south of the Writing Room in the south-east quarter: the cell south (219,-7) is the Traveller's Shop's. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:17890",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.75,
+				-6.0,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections"
+		},
+		{
+			"room": "map:17891",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.25,
+				-6.0,
+				1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17891) west of the other, a storey up. Undo: drop the fornost-houses spec's lines and rejections"
+		}
+	],
+	"spaces": {
+		"space:olly-s-tavern": {
+			"state": "rejected",
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): S-7's Olly's Tavern (parent compact:mume:13322210, itself rejected) drew it as a miniature at a third of a cell or less; rejected, its rooms drawn in place at full scale (the fornost-houses spec). Undo: drop this entry and the spec's lines"
+		},
+		"space:the-guild-of-warriors": {
+			"state": "rejected",
+			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): S-7's The Guild of Warriors (parent compact:mume:13322210, itself rejected) drew it as a miniature at a third of a cell or less; rejected, its rooms drawn in place at full scale (the fornost-houses spec). Undo: drop this entry and the spec's lines"
+		}
+	},
+	"watch": [
+		3897.0,
+		3895.0,
+		3910.0,
+		102573.0,
+		102579.0,
+		102591.0,
+		3918.0,
+		3905.0,
+		3915.0
+	]
+}

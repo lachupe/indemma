@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "ruined-tower-5846612",
+ "space": "space:ruined-tower-2",
+ "bundle_hash": "86e2e108375f",
+ "reader": "claude-opus-5-5",
+ "read_on": "2026-10-07",
+ "summary": "A broken-down round stone tower at a crossing of trails. A wooden staircase follows the wall up to the battlemented top, and under rubble a way leads down to a dusty wine cellar where shadows move.",
+ "kind": "tower",
+ "rooms": [
+  {
+   "key": "mume:15170408",
+   "name": "Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The stone walls of this circular building"
+  },
+  {
+   "key": "mume:11996681",
+   "name": "Top of the Ruined Tower",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "stated",
+   "quote": "The top of this tower"
+  },
+  {
+   "key": "mume:5916629",
+   "name": "Dusty Cellar",
+   "setting": "under_rock",
+   "made": "built",
+   "level": -1,
+   "basis": "stated",
+   "quote": "This dark and dusty cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:15170408",
+   "exit": "up",
+   "to": "mume:11996681",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A wooden staircase follows along the wall"
+  },
+  {
+   "from": "mume:15170408",
+   "exit": "down",
+   "to": "mume:5916629",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "head back up the stairs"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leading upwards towards the roof",
+   "Top of the Ruined Tower",
+   "head back up the stairs"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15170408",
+   "exit": "south",
+   "to": "Crossing in the Trail",
+   "what": "the tower door, hidden in the map"
+  }
+ ],
+ "doubts": [
+  "Top of the Ruined Tower is by its text an open top with broken battlements and a view all round, but it is flagged NO_SUNDEATH, which forbids open ground: `indoors` is written because the flag binds. The client draws it open today, and the text agrees with the client, not with the flag.",
+  "The cellar is under a built tower: `under_rock` and `built` for want of a word for a cellar (the design's question 9)."
+ ]
+}

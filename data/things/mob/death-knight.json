@@ -1,0 +1,74 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "guess",
+   "brief": "An undead knight in dull worn steel plate armour, tattered charcoal cloak, closed helm, holding a sword, full body, neutral A-pose, plain background, low-poly",
+   "build": "average",
+   "carries": [
+    "sword"
+   ],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dull worn steel",
+    "charcoal",
+    "bone ivory"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "It may be the same creature as the Dead Knight under another name."
+   ],
+   "fit": "keep",
+   "height_m": 1.9,
+   "input": {
+    "key": "death knight",
+    "names": [
+     "Death Knight"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "hand",
+     "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+    },
+    "race": "undead",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A dead knight in old, worn plate with a dark cloak; keep the hand-chosen knight model. Mute any bright blue in it to dull steel and charcoal.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "5e96559d24a9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0055",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The model was chosen by hand and there is no text to say otherwise. Only the palette needs muting."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:death-knight",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "death knight"
+ }
+}

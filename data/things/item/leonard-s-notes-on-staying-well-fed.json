@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small stack of folded off-white paper sheets with lines of faded brown handwriting, creased and slightly smudged, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Leonard's notes on staying well fed 1. There's no point staying hungry or thirsty out there. Tired legs won't get any fresher on an empty stomach or dry throat! 2. I must remember to pour water into my water skins whenever I come across a spring or stream of fresh water in the wild. 3. Hunting deer or even something smaller like a rabbit is a great way to renew my food supply. Just as long as I keep a knife handy for the butchering. 4. If I remember to bring a pan I can cook meat in it. Cooked meat always lasts longer than raw. Besides, I don't really want raw meat - yuck! And if I cook with salt, even better. Cured meat practically lasts forever!",
+    "key": "leonard's notes on staying well fed",
+    "keywords": [
+     "note",
+     "notes",
+     "paper"
+    ],
+    "names": [
+     "Leonard's notes on staying well fed"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A few loose sheets of plain paper, folded once and creased. They carry a numbered hand-written list in faded brown ink. The edges are soft and a little smudged.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "39c946f512c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Leonard's notes on staying well fed",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The keywords say note and paper, and the text is a handwritten list of advice on food and water. It is a pack item with no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leonard-s-notes-on-staying-well-fed",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leonard's notes on staying well fed"
+ }
+}

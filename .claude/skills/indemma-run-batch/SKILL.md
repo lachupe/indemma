@@ -1,0 +1,49 @@
+---
+name: indemma-run-batch
+description: >-
+  Run a Indemma landing batch as the coordinator, the one builder (the solo warrior loop): collect a coherent batch of
+  handed-over branches, try the bake as one package, fix a red on the branch and resume the same package, land, and get
+  its tickets checked on the whole room. Use for "solo warrior", "collect a batch", "land these", "try the bake",
+  "PLEASE LAND" queues, "the package failed", "resume s1128x", "what is the package doing". Workers use
+  gate-and-hand-over instead.
+---
+
+# Run a batch
+
+Runs: the coordinator's own session; never delegated ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+
+This skill is the one statement of the batch loop and its recovery (ADR 0140 one builder). Commands and the coordinator's lessons: docs/manual/landing.md; the checklist to reread after every compaction and before each package: docs/COORDINATOR.md; why recovery works as it does, with the pilot's timings: docs/tasks/batch-resume/spec.md. One coordinator session leads and lands; either machine can host it, the coordinator decides where, and the landing commands run on the test machine (ADR 0200).
+
+## The loop: solo warrior (the user, 2026-12-01)
+
+"You work in a solo warrior mode, write code (collect batches), try bake, if it fails, fix isntantly without throwing stuff
+out, retry, land asap." (Also 2026-11-30: "focus on fixing without rebaking and then actually landing things".) In order:
+
+1. **Code and collect.** Branches are coded and gated on their worktrees (yours or a worker's); gated ones go into ONE
+   batch (`tools/landing_queue.py add`). Do not wait for a perfect set: a coherent batch that is ready now goes.
+2. **Try the bake.** `tools/land_package.sh NAME BRANCH...` (Commands 4). One bake per batch.
+3. **It fails: fix at once, on the branch, yourself.** Read the evidence (Commands 5), fix the cause in the branch (or a fix
+   branch), commit, push. Never drop the batch, never start a new package, never throw a bake away, never hand the red
+   back to a worker and wait. Drop a branch only when it cannot be fixed within the hour (docs/COORDINATOR.md "2. Packages:
+   batch, always").
+4. **Retry the same package.** `tools/land_package.sh --resume NAME` (Commands 6): bake/stale.py redoes only what the fix made
+   stale; a test or docs fix bakes nothing.
+5. **Land as soon as it is green.** No extra look, no second bake, no waiting for more branches; pictures come after the
+   landing (Commands 7). Then the next batch. The one exception, topic mode: when the user wants to see a change before
+   it lands, preview and verify that one branch and land it on that bake, `tools/land_package.sh NAME --bake-from=OUT
+   BRANCH` (docs/manual/landing.md "land.sh (the integrator)", its topic-mode paragraph; exit 5: queue it normally).
+
+## Commands
+
+The loop's steps refer to these by number ("Commands 4"); "step N" elsewhere in the docs means this list.
+
+1. **Where things stand first**: `tools/coordinator_status.sh` (what runs, the queue, the last packages, job records) and `tools/channel.sh --as=SIDE new`. A package already running: wait with `tools/wait_for.sh package-NAME`; start nothing else on the test machine meanwhile.
+2. **Choose the batch**: the gated branches handed over as "PLEASE LAND branch @ SHA" (`tools/landing_queue.py`), one topic, several branches together. Check each: origin's SHA is the one handed over, the hand-over line (handover_check) is there, CONTAINS branches go together or not at all. Text-only branches land with `tools/land.sh --no-tests` (ADR 0057), outside a package. Two branches that edit the same hot file go to one worker, not one package.
+3. **Before the package**, on the merged integration branch: `tools/merge_survival.py BRANCH...` (every added line survives); a conflicted hand layer goes through `tools/hand_merge.py`, never by hand.
+4. **Run it**: `tools/land_package.sh NAME BRANCH...` in the background with a long timeout (two hours). It merges, applies specs, refreshes found, runs the preflight, then `land.sh --gate --bake`: bake/stale.py decides the bake, the gate runs once before it, the release verifies, the store push, the landing. Post the heavy job on the channel. Start it from a checkout at origin/main (`git -C CHECKOUT checkout --detach origin/main` first): it refuses a checkout whose tools/ or bake/ are behind main (exit 5, once at the start; `--allow-stale-tools` only when you mean it). No captures on that machine while a package runs.
+5. **Read the result, never steps.log by hand**: `python3 tools/package_status.py NAME` (attempts, the failed phase and check, each attempt's own evidence file, the next supported command). UNKNOWN means the run is not visible from here (another host or sandbox): ask where it runs; never resume on it.
+6. **A failure**: read the evidence it names, fix on the branch (or a new fix branch), commit, push, then `tools/land_package.sh --resume NAME [--dry-run] [BRANCH...]` (the flag FIRST, before NAME) on the SAME package, never a new one. bake/stale.py decides what is stale: a test, ticket or docs fix bakes nothing; a data fix restarts at its earliest stale stage. Observed: s1128g failed at the gate on an untracked `.uid` 87 s in, before any bake; the fix branch and `--resume` landed it with one bake across both attempts (land.attempt-1.log, land.log).
+   A red at the release verify: prove the fix offline on the failed bake's own `data/world` in the landing worktree first.
+   A failed store push: since FIX.686 the package publishes only a world that passed release verify and stops on exit 2 (never verified) or 3 (pushed, record not committed); read publish.log, fix, then `--resume`.
+7. **After LANDED**: the landing moved its tickets to stage `shots`; run indemma-verify-tickets (off-screen pictures, a verifier judges each on the WHOLE room). Reply LANDED to each branch's owner so it removes its worktree; remove the landing scratch you made (cleanup).
+8. **Record**: what the user decided goes into an ADR in the same landing; new findings become tickets (indemma-task-records); report with the indemma-report skill when asked.

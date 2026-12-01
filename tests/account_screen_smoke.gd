@@ -1,0 +1,315 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The character select (TODO 11.9), synthetic: the world scene with no map and a link that says it is
+# attached and driving and records what would have been sent, fed MMapper.Session.State and the
+# MMapper.Account packages by hand (docs/specs/mmapper_frontend_protocol_spec.md, section 35). That the
+# client subscribes to MMapper.Account; that nothing shows while MUME is not at its menu; that at the
+# menu the window appears and sends `list` once, echoed once, and not again when the state repeats;
+# that Chars makes a row per character (name, race, class and level, where, logon, rent, delete; the
+# playing one marked and its Play button off) and the menu's sorts make buttons that send `list
+# <sort>`; that Play sends `play <name>` and plays the profile of that character; that a Reply `wait`
+# and `unknown` show a notice; that "Create character" sends `create <name>` and refuses a name with
+# digits; that Escape closes it and a letter pressed outside it is not taken; that it hides when
+# `game` becomes "playing"; and that a new MUME connection forgets the account, so `list` goes once
+# more. It also pins FIX.145: that MMapper's `game` staying "rented" or "quit" after a rent or a quit
+# -- MUME is at its account menu then, as session_controller.gd knows -- still brings the window up,
+# that Escape still puts it away, and that a rent after a dismissal brings it back.
+#
+#   ./run.sh --headless --script tests/account_screen_smoke.gd
+
+const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+
+const CHARS: Dictionary = {"account": "dmitry", "chars": [
+	{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
+	{"name": "Azazello", "race": "orc", "lvl": "100", "level": 100, "logon": "7 mths", "playing": false, "area": "DolGldr",
+		"rent": "free", "delete": "retired"},
+	{"name": "Gjurza", "race": "orc", "lvl": "W40", "class": "W", "level": 40, "playing": true, "rent": "9 mths",
+		"delete": "never"},
+]}
+const MENU: Dictionary = {"commands": [{"name": "play", "usage": "Play <name>", "help": "Log the character <name> into MUME"},
+	{"name": "list", "usage": "List [<sort>]", "help": "Lists all your characters"}],
+	"sorts": ["side", "race", "level", "alphabetic", "custom"]}
+
+## The user's list of 2026-10-02 as MMapper gives it: `count` rows, with the subrace where the list has one.
+func long_list(count: int, more: bool) -> Dictionary:
+	var listed: Array = [
+		{"name": "Porien", "lvl": "Mc", "logon": "11 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
+		{"name": "Agronom", "race": "man", "sub": "dún", "lvl": "29", "level": 29, "logon": "2 yrs", "playing": false,
+			"area": "Valinor", "rent": "free", "delete": "retired"},
+		{"name": "Lator", "race": "h-e", "lvl": "43", "level": 43, "logon": "2 yrs", "playing": false, "area": "Valinor",
+			"rent": "free", "delete": "retired"},
+		{"name": "Kolbasjenish", "race": "bn", "lvl": "57", "level": 57, "logon": "1 yrs", "playing": false, "area": "DolGldr",
+			"rent": "free", "delete": "retired"},
+		{"name": "Burunduk", "race": "tro", "sub": "cav", "lvl": "W34", "class": "W", "level": 34, "logon": "3 yrs",
+			"playing": false, "area": "DolGldr", "rent": "free", "delete": "retired"},
+	]
+	for index: int in range(listed.size(), count):
+		listed.append({"name": "Orc%s" % char(97 + index), "race": "orc", "sub": "tar", "lvl": "50", "level": 50, "logon": "3 yrs",
+			"playing": false, "area": "DolGldr", "rent": "free", "delete": "retired"})
+	var payload: Dictionary = {"account": "dmitry", "chars": listed}
+	if more:
+		payload["more"] = true
+		payload["percent"] = 84
+	return payload
+
+## A list MUME's pager interrupts: the rows so far and a line that says so; the window answers the page by
+## itself, once (FIX.25, which tests/account_pager_smoke.gd checks in full); the whole list after it. A page shown
+## again is left to More and Stop.
+func pager(screen: Control, rows: VBoxContainer) -> void:
+	var before: int = link.sent.size()
+	link.feed([["MMapper.Account.Chars", long_list(20, true)]])
+	await settle(6)
+	var more_row: Control = screen.get("more_row")
+	var more_button: Button = screen.get("more_button")
+	check(rows.get_child_count() == 20 and more_row.visible and str((screen.get("more_label") as Label).text).contains("Asked MUME"),
+		"at MUME's pager the rows so far are shown, and a line says the rest is asked for: %s" % (screen.get("more_label") as Label).text)
+	check(link.sent.slice(before) == [""], "the page is answered by itself with the Return MUME waits for, once: %s" % [link.sent.slice(before)])
+	var texts: PackedStringArray = []
+	for label: Node in rows.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	var all: String = " | ".join(texts)
+	check(all.contains("Kolbasjenish") and all.contains("Warrior 34"), "a row gives the name and the level: %s" % all.left(400))
+	# The race with its subrace is the selection's (FEAT.436).
+	var races: PackedStringArray = []
+	for character: String in ["Agronom", "Lator", "Burunduk", "Kolbasjenish"]:
+		screen.call("select", character)
+		races.append(str((screen.get("details_line") as Label).text))
+	var said: String = " | ".join(races)
+	check(said.contains("Man · Dúnadan") and said.contains("Half-elf") and said.contains("Troll · Cave") and said.contains("Black Númenórean"),
+		"the selection gives the race with its subrace, and the half-elf's race: %s" % said.left(400))
+	screen.call("select", "")
+	var scroll: ScrollContainer = screen.get("rows_scroll")
+	check(scroll.custom_minimum_size.y < 20 * 30.0 and scroll.custom_minimum_size.y >= 10 * 30.0,
+		"the rows scroll where they are more than the window holds: %s" % scroll.custom_minimum_size.y)
+	more_button.pressed.emit()
+	check(link.sent.size() == before + 1 and more_button.disabled, "More sends nothing more while the rest is on its way")
+	link.feed([["MMapper.Account.Chars", long_list(24, false)]])
+	await settle(6)
+	screen.call("select", "Agronom")
+	check(rows.get_child_count() == 24 and not more_row.visible and not (screen.get("play_selected") as Button).disabled,
+		"the whole list after it: 24 rows, no pager line, Play on")
+	# The same page shown twice: the second is left to the buttons. Stop: `q`, and the rows shown are all there is.
+	link.feed([["MMapper.Account.Chars", long_list(20, true)]])
+	await settle()
+	link.feed([["MMapper.Account.Chars", long_list(20, true)]])
+	await settle()
+	var answered: int = link.sent.size()
+	(screen.get("stop_button") as Button).pressed.emit()
+	await settle()
+	check(link.sent.size() == answered + 1 and link.sent.back() == "q" and not more_row.visible,
+		"Stop sends the pager's `q` and the line goes: %s" % [link.sent.slice(before)])
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	await settle()
+
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func state(game: String, upstream: String = "connected") -> void:
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": game, "echo": true}]])
+
+func sent_count(text: String) -> int:
+	return link.sent.count(text)
+
+func press(keycode: Key, unicode: int = 0) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.unicode = unicode
+	key.pressed = true
+	root.push_input(key)
+	return key
+
+func run() -> void:
+	root.size = Vector2i(1600, 900)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	# A store of its own, in memory, with a profile that plays Azazello under another name.
+	app.profiles = ProfileStoreScript.new("user://account_screen_smoke_nowhere", false)
+	var made: Dictionary = app.profiles.create({"name": "Aza", "character": "Azazello", "side": "shadow", "race": "orc",
+		"class": "warrior"})
+	check(not made.is_empty(), "a profile for Azazello is made (%s)" % app.profiles.error)
+	var screen: Control = app.account_screen
+	check(MumeLink.MODULES.has("MMapper.Account 1"), "the client subscribes to MMapper.Account")
+	check(screen != null and not screen.visible, "no character select while MUME has said nothing")
+
+	# -- At the menu --
+	state("playing")
+	await settle()
+	check(not screen.visible and not link.sent.has("list"), "nothing while a character plays: %s" % [link.sent])
+	screen.reopen()
+	await settle()
+	check(screen.visible and sent_count("account") == 1 and not link.sent.has("list"),
+		"the Account button in the game sends MUME's `account`, not `list`, and opens the window: %s" % [link.sent])
+	# FIX.470 (decided by Fable, 2026-11-12): in the game the window shows `account`'s list read only.
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	await settle()
+	check(screen.visible and not (screen.get("row_panels") as Dictionary).is_empty()
+		and not (screen.get("play_selected") as Button).visible and not (screen.get("create_button") as Button).visible
+		and not (screen.get("sort_row") as Control).visible and (screen.get("refresh_account") as Button).visible
+		and (screen.get("viewing_line") as Control).visible, "in the game: the rows read only, Refresh and the rent line, no Play, sorts or Create")
+	check(str((screen.get("viewing_line") as Label).text).begins_with("Gjurza is in the game: this list only shows"),
+		"it names the character in the game and why it only shows (FEAT.436): %s" % (screen.get("viewing_line") as Label).text)
+	(screen.get("refresh_account") as Button).pressed.emit()
+	await settle()
+	check(sent_count("account") == 2 and not link.sent.has("list"), "Refresh sends `account` again: %s" % [link.sent])
+	screen.call("dismiss")
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	await settle()
+	check(not screen.visible, "an `account` typed by hand opens nothing")
+	# A new MUME connection forgets the account (as MMapper does), so the menu below asks for its list itself.
+	screen.call("forget")
+	state("menu")
+	await settle()
+	check(screen.visible, "the character select shows at the account menu")
+	check(sent_count("list") == 1, "`list` is sent once at the menu: %s" % [link.sent])
+	var echoes: int = 0
+	for line: Variant in app.console.get("_lines"):
+		if str(line).contains("&gt; list") or str(line).contains("> list"):
+			echoes += 1
+	check(echoes == 1, "and echoed once in the transcript: %d" % echoes)
+	state("menu")
+	link.feed([["MMapper.Account.Menu", MENU]])
+	await settle()
+	check(sent_count("list") == 1, "and not again when the state repeats")
+
+	# -- The rows --
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	await settle()
+	var rows: VBoxContainer = screen.get("rows")
+	check(rows.get_child_count() == 3, "a row per character: %d" % rows.get_child_count())
+	var texts: PackedStringArray = []
+	for label: Node in rows.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	var all: String = " | ".join(texts)
+	# FEAT.436: name, level and availability in the list; the rest on the selection panel.
+	check(all.contains("Azazello") and all.contains("100") and all.contains("ready") and not all.contains("DolGldr"),
+		"Azazello's row: name, level, availability: %s" % all)
+	check(all.contains("Warrior 40") and all.contains("Gjurza ●") and all.contains("in the game"),
+		"Gjurza's class and level, marked in the game")
+	check(all.contains("Porien") and all.contains("Mc"), "Porien's row keeps MUME's own Lvl letters")
+	check(str((screen.get("account_label") as Label).text).contains("dmitry"), "the account's name is shown")
+	var play: Button = screen.get("play_selected")
+	screen.call("select", "Gjurza")
+	check(play.disabled and play.text == "Play Gjurza", "the playing character's Play is off")
+	screen.call("select", "Azazello")
+	var details: String = (screen.get("details_line") as Label).text
+	check(not play.disabled and play.text == "Play Azazello" and details.contains("Orc") and details.contains("DolGldr")
+		and details.contains("7 mths") and details.contains("retired"),
+		"the others' on, one Play naming it, and the selection panel has race, area, logon, delete: %s" % details)
+	var foot: Node = play.get_parent()
+	check(foot.get_children().filter(func(child: Node) -> bool: return child is Button and (child as Button).visible).size() == 1,
+		"one foot action at the menu: Play [name]")
+	var sort_row: HBoxContainer = screen.get("sort_row")
+	var level_sort: Button = sort_row.get_node_or_null("Sort_level")
+	check(level_sort != null, "a button per sort the menu names")
+	if level_sort != null:
+		level_sort.pressed.emit()
+		check(link.sent.back() == "list level", "a sort sends `list level`: %s" % [link.sent])
+
+	# -- Play --
+	play.pressed.emit()
+	await settle()
+	check(link.sent.back() == "play Azazello", "Play sends `play Azazello`: %s" % [link.sent])
+	check(str(app.profile.get("name", "")) == "Aza", "and plays the profile that plays Azazello: %s" % app.profile.get("name", ""))
+
+	# -- Replies --
+	link.feed([["MMapper.Account.Reply", {"kind": "wait", "seconds": 360,
+		"text": "You must wait  6 mins before you can log in this character!"}]])
+	await settle()
+	var notice: Label = screen.get("notice")
+	var restriction: Label = screen.get("restriction_line")
+	check(restriction.visible and restriction.text.contains("Azazello") and restriction.text.contains("6 min") and not notice.visible
+		and str(screen.get("selected")) == "Azazello",
+		"a wait reply stands beside the selection, for the character played: %s" % restriction.text)
+	all = " | ".join(PackedStringArray(rows.find_children("*", "Label", true, false).map(func(label: Node) -> String: return (label as Label).text)))
+	check(all.contains("wait 6 min"), "and its availability says so: %s" % all)
+	link.feed([["MMapper.Account.Reply", {"kind": "unknown", "command": "look", "text": "Unknown account command 'look'"}]])
+	await settle()
+	check(notice.visible and notice.text.contains("look"), "an unknown reply too: %s" % notice.text)
+
+	# -- Create --
+	(screen.get("create_button") as Button).pressed.emit()
+	check(not (screen.get("rows_scroll") as Control).visible and (screen.get("create_title") as Control).visible
+		and not (screen.get("play_selected") as Button).visible, "Create character is its own step: the list goes while it shows")
+	var field: LineEdit = screen.get("create_field")
+	field.text = "Frodo2"
+	field.text_changed.emit(field.text)
+	(screen.get("create_go") as Button).pressed.emit()
+	check(not link.sent.has("create Frodo2"), "a name with a digit is refused")
+	field.text = "Frodo"
+	(screen.get("create_go") as Button).pressed.emit()
+	check(link.sent.back() == "create Frodo", "Create sends `create Frodo`: %s" % [link.sent])
+	field.release_focus()
+
+	# -- MUME's pager in the middle of a long list --
+	await pager(screen, rows)
+
+	# -- Keys --
+	var before: int = link.sent.size()
+	press(KEY_Q, 113)
+	await settle()
+	# The world's letter hotkeys still get it (a step goes out); the window neither takes it nor sends anything.
+	var after: Array[String] = link.sent.slice(before)
+	check(screen.visible and not after.any(func(text: String) -> bool:
+		return text.begins_with("list") or text.begins_with("play") or text.begins_with("create")),
+		"a letter outside it is left to the world's hotkeys: %s" % [after])
+	press(KEY_ESCAPE)
+	await settle()
+	check(not screen.visible, "Escape closes it")
+	screen.call("reopen")
+	await settle()
+	check(screen.visible, "Game > Characters… brings it back at the menu")
+
+	# -- Into the game --
+	state("playing")
+	await settle()
+	check(not screen.visible, "it hides when the character is in the game")
+	state("menu")
+	await settle()
+	check(screen.visible and sent_count("list") == 1, "back at the menu it shows the kept list without asking again")
+
+	# -- A rent, and a quit: MUME stays at its account menu (FIX.145) --
+	state("playing")
+	await settle()
+	check(not screen.visible, "a character playing again: the window stays away")
+	state("rented")
+	await settle()
+	check(screen.visible, "the character select comes up after a rent (MMapper keeps saying `rented` at the menu: %s)"
+		% screen.game)
+	check(sent_count("list") == 1 and rows.get_child_count() == 3,
+		"with the rows it has, and no `list` asked for again: %s" % [link.sent])
+	# Escape puts it away until MUME is at its menu again; a fresh rent is a menu anew.
+	press(KEY_ESCAPE)
+	await settle()
+	check(not screen.visible, "Escape puts it away at the rented menu too")
+	state("playing")
+	await settle()
+	state("rented")
+	await settle()
+	check(screen.visible and not bool(screen.get("dismissed")),
+		"a rent after a dismissal (playing -> rented) is a menu anew, and the window comes back with it")
+	state("quit")
+	await settle()
+	check(screen.visible, "and after a quit MUME is at its menu, so it stays up: %s" % screen.game)
+	state("playing")
+	await settle()
+	check(not screen.visible, "a character playing again hides it: %s" % screen.game)
+
+	# -- A new MUME connection --
+	state("", "disconnected")
+	await settle()
+	check(not screen.visible and rows.get_child_count() == 0, "MUME gone: the account is forgotten")
+	state("menu")
+	await settle()
+	check(sent_count("list") == 2, "and at the next menu `list` goes once more: %s" % [link.sent])
+	end_test(0)

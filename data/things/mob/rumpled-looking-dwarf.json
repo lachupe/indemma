@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A dwarf in a neutral A-pose, full body, plain background. He has a tangled, untidy dark beard and a crooked faded brown wool hood, and wears a wrinkled, ill-fitting dull ochre tunic, a loose belt and scuffed leather boots. His hands are empty and his shoulders slouch. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [],
+   "colours": [
+    "faded brown wool",
+    "dull ochre",
+    "scuffed leather",
+    "tangled dark beard"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "rumpled-looking dwarf",
+    "names": [
+     "A rumpled-looking dwarf"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A rumpled-looking dwarf walks around here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A dwarf with an untidy, tangled beard, in a creased, ill-fitting wool tunic and a crooked hood. He wears scuffed boots and wanders with a slouch. Use the pack dwarf body, unarmoured, in drab wrinkled wool.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cd4f0b3594b0",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A rumpled-looking dwarf",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Only the name says anything about him, and 'rumpled' means untidy common clothes; the dwarf body fits."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rumpled-looking-dwarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rumpled-looking dwarf"
+ }
+}

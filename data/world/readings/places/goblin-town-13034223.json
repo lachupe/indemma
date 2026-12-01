@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "goblin-town-13034223",
+ "space": "space:goblin-town-2",
+ "bundle_hash": "4afc853ff732",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A dry cave off a cliff trail, entered through a narrow arch, with a hidden crack in its north wall stopped by a wedged boulder. Behind the crack a second small cave leads by a narrow tunnel down into the guard room of an orc lair.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:15521020",
+   "name": "Dark Dry Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this dry cave really looks like"
+  },
+  {
+   "key": "mume:12154033",
+   "name": "Behind the Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the rock is marred by a large crack"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "this dry cave really looks like",
+   "so the surface must be quite near"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:15521020",
+   "exit": "south",
+   "to": "Trail at a Cave",
+   "what": "a narrow arch behind a fallen boulder on the cliff trail, the cave's only link to the outer world"
+  },
+  {
+   "room": "mume:12154033",
+   "exit": "down",
+   "to": "Orc Guard Room",
+   "what": "a narrow tunnel marked by iron-shod boots leading down into a hewn chamber, the orcs' guard room"
+  }
+ ],
+ "doubts": [
+  "The way down out of Behind the Crack is 'a narrow tunnel [that] leads down': a passage walked down, not a shaft; it is an opening of this place, so the guard room's own place decides where it stands.",
+  "Behind the Crack is not said to be worked; the 'hewn chamber' is the room below it. The boulder wedged in the crack is the door between the two caves.",
+  "Both rooms are filed under Goblin-town though they lie at the surface of the mountains ('the surface must be quite near')."
+ ]
+}

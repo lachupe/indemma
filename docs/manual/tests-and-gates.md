@@ -1,0 +1,161 @@
+---
+status: current
+checked: 2026-10-30
+---
+# Tests and gates: commands and examples
+
+Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs, niceness):
+[store-and-machine.md](store-and-machine.md). Every Godot run goes through `run.sh` / `tools/godot_slot.sh`.
+
+## quick_gate.sh (the worker's one gate)
+
+**For**: all a session runs before a hand-over: JSON parses, every script compiles, the Python modules the change
+needs (those whose imports, runs or written paths reach a changed file: `tools/pick_tests.py --python-modules --explain
+--files=...` says why; run by `tools/py_tests.sh`, a process per module), the tests the branch changed or you name, the always pair (architecture, overlay sources), no untracked `.uid`.
+
+```
+tools/quick_gate.sh                          # what the branch changed against origin/main
+tools/quick_gate.sh editor_smoke clashes_smoke   # plus these (names without .gd, from tests/)
+tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
+tools/quick_gate.sh --auto                   # the coordinator's only (its trial bake is preview_bake.sh --stale --verify); workers gate plain (ADR 0140)
+```
+
+**See**: a verdict line last; logs in the folder the last line names. Exit codes:
+
+| Exit | Meaning |
+|---|---|
+| 0 | all passed |
+| 1 | something failed (the failing tests and up to 8 error lines are listed) |
+| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
+| 75 | no Godot slot, or the worktree is not ready: **neither pass nor failure**, run it again |
+
+**Lint**: the gate also runs gdlint on the changed `.gd` files (no Godot), failing only on findings beyond
+`tools/gdlint_baseline.json`, and reports gdformat's view without failing: [profiling.md](profiling.md#gdlint-and-gdformat-in-the-quick-gate).
+
+**Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
+reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Docs only: it says "no test".
+
+**Stopping a gate** (or a landing): its `xargs -P ... work` loop is left to init and keeps starting smokes. Find it from a
+`godot_slot.sh` child up (`ps -o ppid=`), kill it by pid, then its children; check with `ps -eo pid,args | grep indemma-gate`.
+Never `pkill -f` a pattern your own command line contains: it kills your shell (2026-10-18).
+
+## preview_bake.sh (the one trial bake)
+
+**For**: look at a map or bake edit in minutes instead of a full trial. Bakes what the edit touches into the worktree's
+scratch, building on the kept trial and the incremental stages; never the found refresh, the store push, a census or a suite.
+Then ONE look, the one you name with `--then` (a smoke, or an off-screen capture); `--verify` later runs the bake's checks and
+the map tier on the SAME output. The full checks stay with the landing package. The one trial: `release.sh --out` trials, the
+old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it (`quick_gate --auto` calls it).
+What each step costs and what `--rooms` really limits: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
+
+```
+tools/preview_bake.sh --dry-run                                        # what stale.py makes stale, the planned commands
+tools/preview_bake.sh --then=capture:8186                              # the default plan (stale.py), one capture of room 8186
+tools/preview_bake.sh --steps=edges,sides --rooms=8186,7625 --then=side_draw_smoke   # door/side edit: those rooms' edges, one smoke
+tools/preview_bake.sh --verify                                         # checks + map tier on the same output; no new bake
+tools/preview_bake.sh --no-bake --then=NAME                            # another look at the output as it is
+```
+
+**See**: the output folder (`$SCRATCH/preview-<worktree>`, or `--out`), a timing per step, a last line `VERDICT: PASSED (...)`
+or `FAILED`. The folder is one complete bake: the baked files are real, the rest link to `data/world`; the client reads it
+through `MUME_WORLD_FINE=OUT` (`BakeFolder.named()` for edges.json.gz and side_pieces.bin too). Exit 0 / 1 failed / 2 usage /
+5 refused (output older than the head or tracked files changed since: `--verify`; `--out` inside the checkout, another
+worktree or the store) / 75 a landing package holds the machine, or no slot. **Traps**: props is not previewable; never
+write data/world (steps unlink their own files before writing); a capture is off screen (it is the request CAPTURES=ask waits for).
+
+## pick_tests.py
+
+**For**: which smokes exercise a file, nearest first.
+
+```
+tools/pick_tests.py --covers=src/runtime/features/edit/geometry_ops.gd
+tools/pick_tests.py --explain          # the tests the branch's diff would get, and why
+tools/pick_tests.py --always           # the fixed pair every gate adds
+```
+
+**See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
+nearest first. Pick two or three from the top and name them to the gate.
+
+A change to rule code (a script in `RulesHash.SOURCES`, or `rules_hash.gd`) makes `found_fresh_smoke` and
+`found_equivalence_smoke` (map tier) required: the picker names them with the picked tests, so a landing runs them
+(`RULE_TESTS` in `tools/pick_tests.py`, ARCH.16 S2).
+
+## run_all.sh tiers
+
+**For**: the verifier's and integrator's broad runs; a worker names tests instead.
+
+```
+tests/run_all.sh --tier=fast                    # no map needed, seconds each (and python_unittests)
+tests/run_all.sh --tier=map --jobs=1            # needs the map; add --no-cache for clean inputs
+tests/run_all.sh geometry_ops_smoke test_task_index.py   # named smokes or Python modules, nothing else
+```
+
+Tiers (`tests/tiers.txt`): `fast`, `map` (default for an unlisted test), `capture` (off screen) and `live` (both only when the user asks),
+`nightly` (timing checks and long full runs, idle machine), `parked` (by name only), `all` (every test but live, nightly and parked).
+A line's words: `serial` runs alone, `idle` waits for an idle machine, `xvfb` is off screen, `name@variant` is one more
+run. **See** a results line per test (name, exit, seconds, TIMEOUT) under `--out`. **Traps**: cached green is proof
+only over recorded inputs (`--no-cache`, `--cold` for clean ones); `./run.sh --quiet --headless --script
+tests/NAME.gd -- --map=...` runs one test and prints only the verdict lines and the log path.
+
+## Timing checks warn
+
+A check by the clock uses `timing_check()` (`tests/test_support.gd`) in a `nightly` test whose line says `idle`. On a
+busy machine it prints `SKIPPED: machine busy (load X)` instead of failing; read the line, do not call it green or
+red. Never add a clock check to an ordinary behaviour test.
+
+## remote_gate.sh (the edit machine hands over, the test machine tests)
+
+**For**: gate a pushed branch on the test machine (`TEST_HOST`) from the edit machine, the same way every time.
+
+```
+tools/remote_gate.sh feat/my-edits editor_smoke    # names as for quick_gate
+tools/remote_gate.sh --record-main                 # keep main's map-tier result, to tell a branch's reds from main's
+```
+
+**See**: it fetches, checks the branch out detached in the desktop's test checkout, pulls the store, imports, runs
+`quick_gate`, then prints the gate line, the reds and which are red on main too. Exit as quick_gate; 1 also for a refused
+checkout. **Traps**: `origin/BRANCH` must contain `origin/main` (merge main on the branch and push; never merge in the
+test checkout); one gate at a time (a flock waits up to `REMOTE_GATE_WAIT` seconds); settings `REMOTE_GATE_SSH`,
+`REMOTE_GATE_DIR`.
+
+## verifier.sh
+
+**For**: the one background verifier per machine; workers read it, only the verifier records traces.
+
+```
+tools/verifier.sh --status     # read-only: last head, GREEN/RED counts, red now, settings
+tools/verifier.sh --once       # verify the head as it is now, then stop (0 green, 1 red, 75 no slot)
+tools/verifier.sh --once --tests=editor_smoke   # try it on a few tests
+```
+
+**See** (status): `result: GREEN: fast 235 of 235, map 140 of 140, serial 5 of 5`, `red now:` with the landing that
+broke each test. `--stop` asks a running loop to stop. Settings live in `<git common dir>/verifier/config`.
+
+## typing_warnings.py (strict typing, FEAT.379)
+
+**For**: count the five strict-typing warnings per folder, folders that `project.godot`'s `directory_rules` still exclude
+included (ADR 0173, docs/current/plan-strict-typing-2026-11.md). A headless editor's language server, a few minutes.
+
+```
+tools/typing_warnings.py                          # every script: a table per folder and per warning
+tools/typing_warnings.py --zero res://src/shared/core   # a package's proof: exit 1 unless 0 there (folders or files)
+```
+
+## The proofs
+
+**For**: show a change moved nothing it should not. Each writes a JSON with `--out`, and `--against=OLD.json` compares
+and prints the first differences (exit 1 if any). Take the base before the change, the second run after it.
+
+```
+M=$(tools/store_paths.py map)
+./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/layout.json
+./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/after.json --against=$SCRATCH/layout.json
+./run.sh --headless --script tools/room_fingerprint.gd -- --map=$M --out=$SCRATCH/rooms.json --around=1917,117184 --reach=2
+./run.sh --headless --script tools/room_fingerprint.gd -- --map=$M --out=$SCRATCH/rooms2.json --around=1917,117184 --reach=2 --against=$SCRATCH/rooms.json
+```
+
+`space_dump.gd` modes: `--space=ID`, `--all` (every space's layout), `--nodes`, `--walker`, `--discovery`;
+`--overlay=PATH` (repeatable) lays a file over the shipped layers. `room_fingerprint.gd`: `--around=IDS --reach=N`
+(rooms built alone as the window builds them), `--reverse`, `--steps`, `--kit`. **See** (quiet) `run.sh: exit 0; log ...`;
+a difference names the room and its first differing line. **Traps**: use `$SCRATCH` (`source tools/machine.sh` sets it from machine.conf), not `/tmp`;
+`tools/mapedit_batch.py` runs the whole set for a batch; run the base on the same checkout state as the after.

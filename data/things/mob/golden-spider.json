@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "implied",
+   "brief": "Small spider, side view, plain background. Rounded abdomen in dull golden-brown with darker amber bands on the legs, eight thin legs. Low-poly style.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite"
+   ],
+   "colours": [
+    "dull gold",
+    "amber brown",
+    "dark umber"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "Its size is unclear; it may be larger than a common spider."
+   ],
+   "fit": "variant",
+   "height_m": 0.15,
+   "input": {
+    "key": "golden spider",
+    "names": [
+     "A golden spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A golden spider rests on a tree-branch."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Lorien",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A small forest spider with a dull golden-brown body and legs banded with darker amber, resting on a branch. Use the Quaternius spider, recoloured and scaled small.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "7db0881225bc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0022",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A golden spider rests on a tree-branch.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name gives the colour and it rests on a branch; the pack spider fits once recoloured and scaled down."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:golden-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "golden spider"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A thin gold finger ring with one small clear diamond set on top, surrounded by clusters of tiny dark green emeralds, slender band, soft dim gold finish. Object alone, side view, plain grey background.",
+   "category": "jewel",
+   "colours": [
+    "dim gold",
+    "clear white",
+    "deep green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The band is fine, and made from gold. A diamond has been fixed onto the ring, and around it tiny emeralds have been set in clusters.",
+    "flags": [
+     "Nosummon"
+    ],
+    "identify": "object",
+    "key": "diamond ring",
+    "keywords": [
+     "ring",
+     "diamond"
+    ],
+    "names": [
+     "a diamond ring"
+    ],
+    "now": {},
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A fine, thin gold band with one diamond set on top. Clusters of tiny emeralds are set around the diamond. The gold is old and soft in lustre.",
+   "material": [
+    "gold",
+    "diamond",
+    "emerald"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c0fbcc6b65d3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The band is fine, and made from gold. A diamond has been fixed onto the ring, and around it tiny emeralds",
+   "shown": "worn",
+   "size_m": [
+    0.021,
+    0.021,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text names a fine gold band with a diamond surrounded by clusters of tiny emeralds. No kit fits a jewel."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:diamond-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "diamond ring"
+ }
+}

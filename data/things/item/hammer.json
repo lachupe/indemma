@@ -1,0 +1,97 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small hand hammer with a short brown wooden handle about one foot long and a small dark iron head, one face rounded and one face flat. A tan leather thong loop is threaded through a hole at the end of the handle. Plain, worn, laid flat, side view, plain background.",
+   "category": "weapon",
+   "colours": [
+    "dark iron grey",
+    "brown wood",
+    "tan leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "angdil (?)"
+    ],
+    "consider": {
+     "attacking": "awful",
+     "damage": "very little",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "pounding",
+     "weight_words": "half a pound",
+     "wield": "wielded one-handed"
+    },
+    "damage": 3.8,
+    "description": "This is a wooden hammer with a metal head. One side of the head is rounded, the other flat. The wooden handle is roughly a foot long and has a hole at the end. A sturdy leather thong loops through the hole, tied into a circle.",
+    "flags": [
+     "Eff vs metal"
+    ],
+    "identify": "metal pounding weapon",
+    "key": "hammer",
+    "keywords": [
+     "hammer",
+     "cweapon"
+    ],
+    "names": [
+     "a hammer"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 28
+   },
+   "kit": "hammer",
+   "look": "A small work hammer with a short wooden handle about a foot long. The iron head has one rounded face and one flat face. A sturdy leather thong is threaded through a hole at the butt of the handle and tied in a loop. The wood is worn smooth with use.",
+   "material": [
+    "wood",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "db0199826f7c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0015",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "One side of the head is rounded, the other flat.",
+   "shown": "in hand",
+   "size_m": [
+    0.33,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "It is a small foot-long tool hammer with a rounded face, a flat face and a leather wrist loop, which is smaller and plainer than a stock war hammer. The client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:hammer",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "hammer"
+ }
+}

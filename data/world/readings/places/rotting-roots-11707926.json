@@ -1,0 +1,75 @@
+{
+ "prompt": "pr-1",
+ "place": "rotting-roots-11707926",
+ "space": "space:rotting-roots",
+ "bundle_hash": "dfdf658add19",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small foul hollow under the woody plains, reached by a way down through a door among the roots. From the first hollow of rotting roots a narrow crack in the stinking soil runs south and descends a bit, and behind a hidden door of roots a way down leads to a freezing, mist-filled space where the soil itself has rotted away.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:14798041",
+   "name": "Rotting Roots",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "All around are rotting roots"
+  },
+  {
+   "key": "mume:7473037",
+   "name": "A Narrow Crack",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A narrow crack in the soft"
+  },
+  {
+   "key": "mume:12393158",
+   "name": "Rotting Roots and Deep Mists",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "became victim to decay and fell apart"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12393158",
+   "exit": "up",
+   "to": "mume:7473037",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "leads further south and descends a",
+   "fell apart, creating this space",
+   "Rotting Roots and Deep Mists"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:14798041",
+   "exit": "up",
+   "to": "Woody Plains with Rotting Vegetation",
+   "what": "a door up through the roots into the woody plains"
+  }
+ ],
+ "doubts": [
+  "No text says whether the hidden root door down from A Narrow Crack drops straight under it or continues the crack's southward descent towards the grey mist at its southern end; check whether the way down should be drawn along to the south rather than over.",
+  "How deep Rotting Roots and Deep Mists lies below A Narrow Crack is not given; a storey was assumed.",
+  "The mapper's terrain is TUNNEL, but all three rooms are hollows in soft soil and rotting roots, not rock; the drawing should show earth and roots overhead rather than stone.",
+  "The way up from Rotting Roots to the plains is a door with no keyword and neither room's text describes it; check in the game what the opening looks like (a hole among roots, a trapdoor)."
+ ]
+}

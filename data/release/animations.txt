@@ -1,0 +1,12 @@
+# The release set of pack animations (FEAT.440, ADR 0196): files of the library pack that a release holds, one a
+# line, relative to assets/animations/. Their .import and the folders' READMEs and licences go with them.
+# Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
+# drawn. tools/asset_census.py check fails on a used file missing here.
+grip/two_handed_grip_clips.res
+kaykit/KayKit_Weapon_Clips.glb
+kaykit/character-animations-1.1/Rig_Medium/Rig_Medium_CombatMelee.glb  # reserved: tests/weapon_assets_smoke.gd loads it (a test of the KayKit bow retarget)
+kaykit/character-animations-1.1/Rig_Medium/Rig_Medium_CombatRanged.glb
+kaykit/character-animations-1.1/kaykit_bow_clips.res
+kaykit/kaykit_weapon_clips.res
+quaternius/UAL1.glb
+quaternius/UAL2.glb

@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An upright slender plant, side view, plain background. A single hairy green stem, lance-shaped leaves in opposite pairs, one leaf broken with pale sap at the break. A cluster of tiny pale pink flowers at the top.",
+   "category": "other",
+   "colours": [
+    "muted green",
+    "pale pink",
+    "pale cream"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "The stem is about three feet tall, and is covered with fine hairs. Its lance- shaped leaves are about six inches long, growing in opposing pairs, and one of these is broken, exuding some pale sap. A cluster of tiny, pale pink flowers tops the stalk of this upright plant.",
+    "flags": [
+     "Contaminated"
+    ],
+    "identify": "plant",
+    "key": "slender flowering plant",
+    "keywords": [
+     "plant",
+     "flowering",
+     "slender"
+    ],
+    "names": [
+     "a slender flowering plant"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 173
+   },
+   "kit": "",
+   "look": "An upright plant on a single stem about three feet tall, covered with fine hairs. Lance-shaped leaves about six inches long grow in opposing pairs; one is broken and seeps pale sap. A cluster of tiny pale pink flowers tops the stalk.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9ecf1c8d6f81",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0053",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A cluster of tiny, pale pink flowers tops the stalk",
+   "shown": "not shown",
+   "size_m": [
+    0.9,
+    0.25,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The description gives exact sizes, the leaf form, the broken leaf with sap and the pink flower cluster. It is a herb kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:slender-flowering-plant",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "slender flowering plant"
+ }
+}

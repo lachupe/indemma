@@ -1,0 +1,377 @@
+{
+	"name": "fix10",
+	"who": "the user, 2026-10-18 (fix10 walk of main baa487dbc)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				478.0,
+				-106.0,
+				486.0,
+				-100.0
+			]
+		},
+		{
+			"frame": "",
+			"box": [
+				512.0,
+				-157.0,
+				521.0,
+				-144.0
+			]
+		},
+		{
+			"frame": "space:trail-in-the-camp",
+			"box": [
+				500.0,
+				-180.0,
+				520.0,
+				-160.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:101929",
+			"frame": "",
+			"at": [
+				481.0,
+				-103.375,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.25
+			],
+			"evidence": "MAPEDIT.73 D (\"101929 - this up room somehow still sits with a arrow and outside of the map. ... I guess it should be squeezed in 101918, to the southern border and raised higher above terrain\"): Top of a Huge Boulder in the south quarter of Sharply Rising Plain's cell, raised over it by HS.28; MMapper had it at (484,-104), three cells east; round 2 (the user, 2026-10-19: \"this is a top of the hill. Cant go west and south, so probably there is cliffs? Set a manual override? remove vegeration, add ladder instead of stair, makle it a tick more hight and cliff at the edges where you cannot do up\"): no vegetation, its way down a ladder (\"a severely difficult climb down\"), rock faces on its three sides without exits, bare red sandstone; HS.28 raised to 7.0",
+			"fields": {
+				"vegetation": 0.0,
+				"ways": {
+					"down": "ladder"
+				},
+				"boundaries": {
+					"west": "rock",
+					"south": "rock",
+					"east": "rock"
+				},
+				"materials": {
+					"floor": "rock",
+					"tone": "red",
+					"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"remove vegeration\"): Top of a Huge Boulder, \"this massive red sandstone boulder\": bare red rock"
+				}
+			}
+		},
+		{
+			"room": "map:101918",
+			"frame": "",
+			"at": [
+				481.0,
+				-102.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.73 D (\"101929 - this up room somehow still sits with a arrow and outside of the map. ... I guess it should be squeezed in 101918, to the southern border and raised higher above terrain\"): Sharply Rising Plain keeps the north three quarters of its cell for the boulder"
+		},
+		{
+			"room": "map:115322",
+			"frame": "",
+			"at": [
+				516.0,
+				-148.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon's north end, the cell south of At a Twisted Tree (115303), between Ashen Slope (115358) west and Rugged Hills (115321) east, whose exits it now meets; lowered by its way up (no storey); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-147.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115323",
+			"frame": "",
+			"at": [
+				516.0,
+				-149.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): under the Natural Bridge (115356); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-148.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115324",
+			"frame": "",
+			"at": [
+				516.0,
+				-150.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-149.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115325",
+			"frame": "",
+			"at": [
+				516.0,
+				-151.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-150.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115326",
+			"frame": "",
+			"at": [
+				516.0,
+				-152.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): Under a Stone Bridge, under the Stone Bridge (115363); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-151.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115327",
+			"frame": "",
+			"at": [
+				516.0,
+				-153.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Dead-end, the free cell south of the bridge; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json)",
+			"was": [
+				516.0,
+				-152.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:115356",
+			"frame": "",
+			"at": [
+				516.0,
+				-149.0,
+				0.0
+			],
+			"over": true,
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Natural Bridge stands over the canyon room of its cell (over)"
+		},
+		{
+			"room": "map:115363",
+			"frame": "",
+			"at": [
+				516.0,
+				-152.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"over": true,
+			"evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Stone Bridge, the whole cell, over Under a Stone Bridge (over)"
+		},
+		{
+			"room": "map:115517",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				509.0,
+				-173.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower's ground floor at its MMapper cell, south of Path to the Guard Tower (115516)"
+		},
+		{
+			"room": "map:115518",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				509.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115519",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				510.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115520",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				511.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115521",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				512.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115522",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				513.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115523",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				514.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115524",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				515.0,
+				-173.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477"
+		},
+		{
+			"room": "map:115506",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				515.0,
+				-166.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): Guard Tower right above Under a Guard Tower (115505); its house miniature turned down"
+		},
+		{
+			"room": "map:116615",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				509.0,
+				-166.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): In a Broad Guard Tower right above Fenced Duelling Yard (115513); its house miniature turned down"
+		},
+		{
+			"room": "map:115527",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				511.0,
+				-173.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Warg Kennels a whole cell south of Rough Trail in the Camp (115480), its MMapper cell"
+		},
+		{
+			"room": "map:115528",
+			"frame": "space:trail-in-the-camp",
+			"at": [
+				510.0,
+				-173.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Pungent Stable a whole cell south of At a Scarred Palisade (115481), west of the kennels"
+		}
+	],
+	"spaces": {
+		"space:ground-floor-of-a-guard-tower": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower keep (8 rooms fitted west of the gate) turned down: its rooms stand over the rooms the user named"
+		},
+		"space:guard-tower-2": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): 115506 stands over 115505"
+		},
+		"space:in-a-broad-guard-tower": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): 116615 stands over 115513"
+		},
+		"space:warg-kennels": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): the two rooms laid in their own cells"
+		},
+		"space:trail-in-the-camp": {
+			"icon": "town",
+			"evidence": "MAPEDIT.73 G (\"Both icons on fifth screenshot should be actual towers,city or village - city better\"): the orc camp behind the Bloody Gate (115251) drawn as a walled town"
+		},
+		"space:rough-cavern": {
+			"model": "res://assets/props/meshy-models-1119/Dol_Guldur_Rockspire.glb",
+			"evidence": "MAPEDIT.999 (the user, 2026-11-18, at Stone Bridge 115363: \"to the east is actually a literal rockspire, we need to replace the model\"; coordinator 2026-11-19): the dark keep icon (MAPEDIT.73 I below) is replaced by the Dol_Guldur_Rockspire model, a black rock needle 30 m high with a flat top and its gate at the foot, facing the bridge. Undo: drop this line. MAPEDIT.73 I (\"115363 east of there must be a castle icon with high tower\"): the rockspire fortress behind the Stone Bridge's door (115420 Rough Cavern) drawn as a dark keep, a castle with a high tower; round 2 (the user, 2026-10-19: \"I guess the tower to the east may be smaller, like at least 1.5 times smaller\"): its footprint 10 units a side, its west edge where it was (at 13 east of the anchor), was the fitted cell (16): 1.6 times smaller",
+			"front": "map:115363 east",
+			"portals": {
+				"map:115363 east": {
+					"at": [
+						516.8125,
+						-152.0
+					],
+					"size": [
+						0.8,
+						0.75
+					]
+				}
+			}
+		}
+	},
+	"watch": [
+		115303.0,
+		115358.0,
+		115321.0,
+		115516.0,
+		115480.0,
+		115481.0,
+		115477.0,
+		115525.0,
+		115505.0,
+		115513.0,
+		115251.0,
+		115361.0,
+		115420.0
+	]
+}

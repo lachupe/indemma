@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of steel arm armour pieces, rounded reinforced shoulder plates, steel tube for the upper arm, elbow of several overlapping telescoping steel bands, narrower forearm tube ending in small hooks, leather straps inside, plates painted dark crimson with faint scuffs and grey steel edges, laid flat, side view, plain background",
+   "category": "armour",
+   "colours": [
+    "dark crimson",
+    "dull steel grey",
+    "dark brown leather"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text does not say how the crimson colour is applied."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "old",
+     "condition": "well-maintained",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "protection": "excellent",
+     "weight_words": "twelve pounds"
+    },
+    "description": "These vambraces have been masterfully forged out of steel. The reinforced shoulders are connected to a durable metal cylinder to protect the upper arm. The elbow section is made out of concentric telescoping bands that are fitted together to allow free movement without leaving a gap. The smaller metal tubes for the forearms have strong hooks to securely attach gauntlets.",
+    "identify": "metal plate mail armour",
+    "key": "crimson pair of metal vambraces",
+    "keywords": [
+     "vambraces",
+     "metal",
+     "crimson"
+    ],
+    "names": [
+     "a crimson pair of metal vambraces"
+    ],
+    "now": {},
+    "slot": "Arms",
+    "type": "Metal plate mail armour",
+    "weight": 514
+   },
+   "kit": "",
+   "look": "Full arm harness: reinforced shoulder plates over a steel cylinder for the upper arm, and an elbow of concentric telescoping bands. Smaller steel tubes guard the forearms and end in strong hooks for the gauntlets. They are coloured dark crimson, old but well maintained, with faint scuffs.",
+   "material": [
+    "steel",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8a5fc93057ae",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0007",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "concentric telescoping bands that are fitted together",
+   "shown": "worn",
+   "size_m": [
+    0.7,
+    0.2,
+    0.15
+   ],
+   "v": "iw-1",
+   "why": "The text describes reinforced shoulders, an upper-arm cylinder, telescoping elbow bands and forearm tubes with hooks, and the name makes them crimson. The game calls them old but well-maintained."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crimson-pair-of-metal-vambraces",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crimson pair of metal vambraces"
+ }
+}

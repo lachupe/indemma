@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple smoking pipe of smooth pale cream fired clay, small rounded bowl and a long gently curved thin stem, no decoration, side view, plain white background",
+   "category": "tool",
+   "colours": [
+    "pale cream",
+    "light grey"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [
+    "The colour of the clay is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "rekk the pipeweed trader (?)",
+     "wise old hobbit sage (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "A simple pipe, though it looks as though it was made with great care. There are no ornate decorations, but the smooth texture and curves are of great quality. The potter that made this pipe must blow a few smoke rings in his spare time.",
+    "flags": [
+     "Increases mana regen 1.5x for some hours",
+     "6 ticks cooldown"
+    ],
+    "identify": "container",
+    "key": "clay pipe",
+    "keywords": [
+     "pipe",
+     "clay"
+    ],
+    "names": [
+     "a clay pipe"
+    ],
+    "now": {},
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A simple smoking pipe of smooth fired clay, with a small rounded bowl and a long, gently curved stem. It has no ornament but is carefully shaped and finished.",
+   "material": [
+    "clay"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "eb542f96312d",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "There are no ornate decorations, but the smooth texture and curves are of great quality",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.05,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text describes a plain clay pipe with smooth curves and good craftsmanship, and a hobbit sage carries it. It is kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:clay-pipe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "clay pipe"
+ }
+}

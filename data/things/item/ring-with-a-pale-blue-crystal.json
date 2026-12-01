@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a small square silver setting on top holding one faceted clear pale blue crystal, dull silver band, no decoration, side view, plain background",
+   "category": "jewel",
+   "colours": [
+    "dull silver",
+    "pale blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "It weighs about a pound, far heavier than its sister rings, which a finger ring hardly explains."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small\nmarking can be found on the inside of the ring, a signature of the silversmith\nthat forged it. The top of the ring features a square, silver setting with room\nfor a gem.\nThe ring has been embedded with a blue crystal.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "ring with a pale blue crystal",
+    "keywords": [
+     "ring",
+     "paleblue",
+     "paleblue-ring"
+    ],
+    "names": [
+     "a ring with a pale blue crystal"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain round silver band with a square silver setting on top. The setting holds a faceted pale blue crystal. A small maker's mark is on the inside; otherwise it is undecorated.",
+   "material": [
+    "silver",
+    "crystal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7b1e2d0c82a7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0048",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a blue crystal",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "This is the same silversmith's band, set with a blue crystal that the name calls pale blue."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:ring-with-a-pale-blue-crystal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "ring with a pale blue crystal"
+ }
+}

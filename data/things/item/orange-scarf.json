@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long plain thick wool scarf in orange and rust, about five feet long, simple fringed ends, laid flat, top view, plain background",
+   "category": "clothing",
+   "colours": [
+    "orange",
+    "rust"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The material is not stated; wool is a guess from its use against the cold."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "about one pound"
+    },
+    "description": "This scarf is approximately five feet in length and meant to protect the neck and chest from the cold. It is a good quality scarf and will last a long time without being worn out.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "orange scarf",
+    "keywords": [
+     "scarf",
+     "orange"
+    ],
+    "names": [
+     "an orange scarf"
+    ],
+    "now": {},
+    "slot": "Neck",
+    "type": "Clothing",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A long, warm, plain scarf about 1.5 m long, of thick close-knit cloth. It is new and of good quality.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "47ee8f4c0aee",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0035",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "approximately five feet in length",
+   "shown": "worn",
+   "size_m": [
+    1.5,
+    0.25,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text gives a five-foot scarf made to keep out the cold. It is worn at the neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:orange-scarf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "orange scarf"
+ }
+}

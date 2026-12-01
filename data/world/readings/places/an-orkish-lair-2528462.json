@@ -1,0 +1,51 @@
+{
+ "prompt": "pr-1",
+ "place": "an-orkish-lair-2528462",
+ "space": "space:an-orkish-lair",
+ "bundle_hash": "fbb1a1d6dc61",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small orc cave under the rocky foot of the Misty Mountains: a door leads down from the boulder-strewn slope into a blood-stained lair with a bench and old bones, and north of it lies a fetid sleeping den with no light or fresh air.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:766203",
+   "name": "An Orkish Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Death, decay and decadence are this cave's decor."
+  },
+  {
+   "key": "mume:8432014",
+   "name": "Den of Orkish Slumber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "No light or fresh air enters here"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "flag:NO_SUNDEATH",
+   "near:An Orkish Lair"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:766203",
+   "exit": "up",
+   "to": "Base of the Misty Mountains",
+   "what": "a door up onto the boulder-strewn foot of the mountains"
+  }
+ ],
+ "doubts": [
+  "Neither room says whether the cave is natural or dug by the orcs; natural is a default, and a second look at the area's other orc holes should decide.",
+  "Neither room says how deep the lair lies below the mountain's foot; the way in is a door up, drawn as one storey unless other text gives more."
+ ]
+}

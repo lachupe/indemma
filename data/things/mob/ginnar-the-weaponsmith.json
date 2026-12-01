@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "implied",
+   "brief": "A stocky dwarf blacksmith in a neutral A-pose, full body, plain background. He has heavy arms and a dark beard tucked into his belt, and wears a short-sleeved rust red wool shirt, a long scorched brown leather apron, leather gloves and boots. He holds an iron forging hammer in one hand and tongs gripping an unfinished sword blade in the other. Low-poly, muted colours.",
+   "build": "stocky",
+   "carries": [
+    "forging hammer",
+    "tongs with an unfinished sword"
+   ],
+   "clips": [
+    "work"
+   ],
+   "colours": [
+    "soot black",
+    "scorched brown leather",
+    "dull iron",
+    "rust red wool"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "ginnar the weaponsmith",
+    "names": [
+     "Ginnar the weaponsmith"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "notable ginnar",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx",
+     "notable": {
+      "archetype": "dwarf",
+      "models": [
+       "res://assets/creatures/standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+      ],
+      "role": "shopkeeper",
+      "title": "Ginnar"
+     }
+    },
+    "room": [
+     "Ginnar the weaponsmith stands here pounding out a sword."
+    ],
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A thick-armed dwarf smith with a soot-darkened beard tucked into his belt. He wears a short-sleeved wool shirt under a heavy scorched leather apron, with leather gloves. In one hand is a forging hammer and in the other tongs holding a half-made sword. Keep the hand-chosen dwarf body; swap the armour for the apron and the axe for the hammer and tongs.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "be7e0116a91f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Ginnar the weaponsmith stands here pounding out a sword.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "He is a notable whose dwarf body is a hand choice, so it stays; the room shows him pounding out a sword, so the gear becomes a smith's."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:ginnar-the-weaponsmith",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "ginnar the weaponsmith"
+ }
+}

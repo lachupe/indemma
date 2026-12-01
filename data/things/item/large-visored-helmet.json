@@ -1,0 +1,99 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large, heavy, closed metal helmet with a full face mask, three-quarter view, plain background. Thick angular dark iron plates form the dome. The face mask is forged into several grimacing monster faces with bared teeth and deep eye holes, set around the front and sides. Grey steel with blackened recesses, solid and plain, no shine.",
+   "category": "helm",
+   "colours": [
+    "dark iron",
+    "grey steel",
+    "blackened grey"
+   ],
+   "condition": "new",
+   "culture": "dwarven",
+   "doubts": [
+    "The culture rests only on the dwarf-use flag."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "absorbs": "huge",
+     "age": "fresh",
+     "aura": [
+      "magical"
+     ],
+     "condition": "flawless",
+     "material": [
+      "metal"
+     ],
+     "protection": "excellent",
+     "weight_words": "eight pounds"
+    },
+    "description": "This is a huge helm made of compact thick metal. It is, however, very light to carry. The front mask is shaped into several hideous monsters that glare at you from every angle. It would take a very brave warrior to fight someone wearing this helmet.",
+    "flags": [
+     "Magic",
+     "Eff vs fire",
+     "Dwarves can use to bless/+2 str dwarves in gr"
+    ],
+    "identify": "metal plate mail armour",
+    "key": "large visored helmet",
+    "keywords": [
+     "helm",
+     "helmet",
+     "masked",
+     "visored",
+     "mask"
+    ],
+    "names": [
+     "a large visored helmet"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 338
+   },
+   "kit": "",
+   "look": "A large, heavy-looking helm of thick, compact metal with a full face mask. The mask is worked into several snarling monster faces that glare out in all directions. The construction is angular and solid, and the helm is unworn.",
+   "material": [
+    "iron",
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ee948264a535",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0017",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The front mask is shaped into several hideous monsters",
+   "shown": "worn",
+   "size_m": [
+    0.3,
+    0.26,
+    0.32
+   ],
+   "v": "iw-1",
+   "why": "The text describes a huge visored helm whose mask is shaped like hideous monsters. A flag that only dwarves can use points to dwarven make."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-visored-helmet",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large visored helmet"
+ }
+}

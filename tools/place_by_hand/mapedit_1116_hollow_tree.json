@@ -1,0 +1,31 @@
+{
+ "name": "mapedit-1116-hollow-tree",
+ "who": "the user, 2026-11-16 (mapedit request 895 at Hollow 12495; batch mapedit-1116)",
+ "rooms": [],
+ "spaces": {
+  "space:lair-of-the-termite": {
+   "name": "Hollow",
+   "rooms": [
+    "map:12495",
+    "map:12536"
+   ],
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:12400 south",
+   "portals": {
+    "map:12400 south": {
+     "at": [
+      271.0,
+      -177.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.895 (the user, 2026-11-16, at Hollow 12495: \"it turns out this is also a tree and this two rooms are tree insides\"): Hollow 12495 (\"Huge on the outside, the tree is totally hollow from the inside\"; the hidden door south of Flat Land 12400, which \"seems to encircle a very large tree to the south\") and the Lair of the Termite 12536 (\"Inside this tree the walls are made of wood\") are ONE instance, the insides of the tree, entered by the way south from Flat Land; it is drawn as the huge old tree, the Tree_Trunk_Giant_Chamber model (as the trunk of mapedit-1115-tree-trunk), in the cell the Hollow stood in (271,-177), 1 cell across, its door to the north, the way in. This takes the Hollow out of the world again (MAPEDIT.832 of 2026-11-15 had put it there, its fenced yard with a stair down) and widens MAPEDIT.443's one-room instance of the Lair; the rules' space:hollow-3 stays turned down. Undo: drop this line",
+   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+  }
+ }
+}

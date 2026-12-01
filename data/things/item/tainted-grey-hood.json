@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A plain grey wool hood with a deep cowl and a short shoulder cape, shown upright from the side on a plain background. Dull ash-grey cloth with blotchy dark brown-grey stains and frayed hems. No trim, no ornament.",
+   "category": "clothing",
+   "colours": [
+    "ash grey",
+    "dark grey",
+    "murky brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "With no description, both its make and what 'tainted' should look like are uncertain."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "description": "No examine text available.",
+    "flags": [
+     "Magic",
+     "Anti-good"
+    ],
+    "key": "tainted grey hood",
+    "keywords": [],
+    "names": [
+     "tainted grey hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain cloth hood of grey wool that comes down to the shoulders, with a deep cowl that shades the face. The fabric is dull and blotched with darker grey-brown stains, and the hems are frayed. There is no trim and no ornament.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "616c5657e1ad",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tainted grey hood",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "There is no examine text, so the look comes only from the name 'tainted grey hood'. The Anti-good flag suggests something sinister, so it is shown stained and sombre rather than with any effect."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:tainted-grey-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "tainted grey hood"
+ }
+}

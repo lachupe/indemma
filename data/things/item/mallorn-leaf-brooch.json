@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small brooch shaped like a single tree leaf, laid flat, top view, plain background. Pale dim gold metal, fine raised veins, slightly curled edges, slender pointed oval leaf shape with a short stem, pin clasp at back.",
+   "category": "jewel",
+   "colours": [
+    "dim gold",
+    "pale gold"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The consider says silver while the text says golden; it may be gilded silver, or golden in colour only."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "material": [
+      "silver"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "description": "Carefully crafted, this small and delicate golden brooch is shaped into the likeness of a mallorn leaf. The brooch is exquisitely detailed, giving the illusion of a just fallen spring leaf, glittering in golden splendour.",
+    "flags": [
+     "Anti-evil"
+    ],
+    "identify": "silver object",
+    "key": "mallorn-leaf brooch",
+    "keywords": [
+     "brooch",
+     "mallorn",
+     "leaf"
+    ],
+    "names": [
+     "a mallorn-leaf brooch"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A small, delicate brooch in the shape of a single mallorn leaf, with finely raised veins and a gently curled edge, like a freshly fallen leaf. Its golden surface is softly dimmed, with a pin on the back. It is slender, plain elven work.",
+   "material": [
+    "silver",
+    "gold"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4e33c59c4c87",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0032",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "golden brooch is shaped into the likeness of a mallorn leaf",
+   "shown": "worn",
+   "size_m": [
+    0.06,
+    0.035,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a golden brooch shaped like a mallorn leaf; mallorn trees grow in Lothlórien, so it is elven work. It is worn at the breast."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mallorn-leaf-brooch",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mallorn-leaf brooch"
+ }
+}

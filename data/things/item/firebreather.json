@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "An old dark green glass bottle, upright, side view, plain background. Round body, sloping shoulders, narrow neck closed with a brown cork. Slightly cloudy scratched glass, dull surface. No label.",
+   "category": "container",
+   "colours": [
+    "dark bottle green",
+    "cork brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "It is an old green bottle.",
+    "flags": [
+     "77 water"
+    ],
+    "identify": "drink container",
+    "key": "firebreather",
+    "keywords": [
+     "bottle",
+     "firebreather"
+    ],
+    "names": [
+     "a firebreather"
+    ],
+    "now": {},
+    "type": "Drink container",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "An old glass bottle with a rounded body, a narrow neck and a cork stopper. The glass is dark green and slightly cloudy. It is scratched and dulled with age.",
+   "material": [
+    "glass",
+    "cork"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f10ce7c77c59",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0019",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "It is an old green bottle.",
+   "shown": "not shown",
+   "size_m": [
+    0.28,
+    0.09,
+    0.09
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is an old green bottle. It is a drink container that stays in a pack, so no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:firebreather",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "firebreather"
+ }
+}

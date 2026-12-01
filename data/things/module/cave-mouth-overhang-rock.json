@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A natural rock overhang with a cave: a block of grey layered cliff rock 6 m wide, 5 m tall and 2.5 m deep, with the back, sides and bottom cut flat where it joins the mountain. A big roofed opening 4 m wide and 2.5 m high under a heavy projecting slab of rock; inside it a rough dark cave mouth going back, with scattered fallen boulders at the edge. No carving, no built parts, no timber. Weathered grey rock with orange-brown streaks, lichen, a few ferns hanging from the slab edge. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "natural (no culture)",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 plan O3 and FEAT.178 \"cave mouth rim\" (overhang 4 wide x 2.5 high); hill and mountain caves that read as natural rock",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "A wide sheltering overhang that leads into a cave: the third natural mouth type next to duck and fissure."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:cave-mouth-overhang-rock",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-cave-mouth-overhang-rock",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0eb-2300-73e2-a3d8-486cd5196b06",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-11-07",
+   "credits": 15,
+   "job": "urgent-cave-mouth-overhang-rock-8k",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b4e4-5ddf-732a-935b-de33e1ad777d",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-cave-mouth-overhang-rock/still_*.png on arch)",
+   "bytes": 2762700,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Cave_Mouth_Overhang_Rock.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-cave-mouth-overhang-rock",
+   "md5": "2b98c7d24644c07b4368db992a46c295",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "FLAW: reads as rock with a good cave mouth, but the opening is see-through (a small hole at the back); fine where the back is buried in a mountain, otherwise needs the hole closed; 3089 triangles, 6 m wide"
+  },
+  {
+   "by": "the models session, on off-screen Blender Workbench stills (quarter, quarter back, front) on arch, 2026-11-07 (sheet in storage-notes/models-2026-11-07/)",
+   "bytes": 2970000,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Cave_Mouth_Overhang_Rock_8k.glb",
+    "pack": "meshy-urgent-batch-2-2026-11-07"
+   },
+   "job": "urgent-cave-mouth-overhang-rock-8k",
+   "md5": "01e063d58ca7b1585146eb7727514c3a",
+   "verdict": "accepted",
+   "when": "2026-11-07",
+   "why": "looks right against its picture; opening is a clean through-hole (sky shows through from the front, only a small hole at the back): cap the back or place it with rock behind; better detail than the 3k one; 7816 triangles, never decimated"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/cave-mouth-overhang-rock",
+   "sha256": "b412be86be2c00728765f241c565436b5255de446cd2fd1510dc956b3d6cc12a",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

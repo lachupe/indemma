@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small handful of tiny red wild strawberries with small green leafy caps, piled loosely, top view, plain background, muted red and green colours, low-poly",
+   "category": "other",
+   "colours": [
+    "deep red",
+    "leaf green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "These are indeed strawberries. They are smaller in size than the garden variety, but what they lack in size they make up in taste. It might be that when Yavanna made wild strawberries she put forth all her skill. So delicate and subtle yet wholesome, fresh and sweet is their taste.",
+    "identify": "food",
+    "key": "wild strawberries",
+    "keywords": [
+     "strawberries",
+     "berries",
+     "fruit"
+    ],
+    "names": [
+     "some wild strawberries"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A small handful of tiny red wild strawberries, smaller than the garden kind, with small green leafy caps. Fresh.",
+   "material": [
+    "fruit"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2f06dc15e843",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0069",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "They are smaller in size than the garden variety",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text says they are strawberries, smaller than the garden variety. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:wild-strawberries",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "wild strawberries"
+ }
+}

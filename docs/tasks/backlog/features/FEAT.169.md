@@ -1,0 +1,38 @@
+---
+id: "FEAT.169"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.169 — No boulders or rock props on a way: roads, trails, bridge decks and exit paths kept clear of scatter
+## Goal and scope
+
+The user, 2026-10-31, at Iron Bridge 238 (MAPEDIT.216 part 2): "There are boulders right on the road, why? Huge one almost blocks the path": a rock cluster on the bridge's north end and boulders beside the trail to the east.
+
+Rule, at the source: the scatter of rocks and boulders (and other blocking props) never stands on a way: a road, trail or path line, a bridge deck, or the walk line of an exit. One exclusion the placers share, and a contract test that counts props over ways (ratchet to 0).
+
+## Acceptance
+
+- No rock or boulder prop's footprint overlaps a road, trail, bridge deck or exit walk line, map-wide (contract test).
+- Iron Bridge 238's north end and the trail east of it are clear.
+
+## Validation
+
+Not started; filed from the 2026-10-31 mapedit batch.
+
+## Decisions and evidence
+
+Related: FEAT.67 (room borders), FIX.84 (bridges). Source: MAPEDIT.216.
+
+## Handoff / resume
+
+Updated: 2026-10-31
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: design
+Blockers / unverified: none

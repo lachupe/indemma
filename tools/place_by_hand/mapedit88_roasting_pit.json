@@ -1,0 +1,54 @@
+{
+	"name": "mapedit88-roasting-pit",
+	"who": "the user, 2026-10-22",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				457,
+				-156,
+				463,
+				-149
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:98356",
+			"frame": "",
+			"at": [
+				460,
+				-152,
+				1
+			],
+			"size": [
+				1,
+				1
+			],
+			"was": [
+				460,
+				-153,
+				1
+			],
+			"evidence": "MAPEDIT.88 (\"its a two roomer perfectly fitting in it's place on the map with one more room up from the second one\"): Up in the Outlook Post, the open timber platform of the outlook in Outlook in the Plains (98338), a storey over 98338's cell, its one way down to 98338; MMapper put it over the pit's cell (98326)"
+		}
+	],
+	"spaces": {
+		"space:at-a-roasting-pit": {
+			"state": "rejected",
+			"family": "tower",
+			"evidence": "MAPEDIT.88 (\"98326 should not be an instance in the first place\"; \"98326 and 98338 are located north south from each other, connected by up & down\"; \"there is a timber outpost in the 98338\"): At a Roasting Pit (98326) and Outlook in the Plains (98338) stand in their own cells, the pit's stairs up to the outlook; the tower rule's instance of them and the outlook post made their six field exits ways into a tower: rejected"
+		}
+	},
+	"watch": [
+		98321,
+		98325,
+		98326,
+		98327,
+		98330,
+		98337,
+		98338,
+		98356,
+		98357
+	]
+}

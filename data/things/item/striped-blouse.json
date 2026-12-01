@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved linen blouse, loose cut with a simple round neck, cream cloth with narrow faded blue vertical stripes, and a few simple embroidered bands along the sleeves. Soft, slightly creased cloth. Laid flat, front view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "undyed cream",
+    "faded blue",
+    "pale brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The colour of the stripes is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "well-seasoned",
+     "condition": "flawless",
+     "mend": "starting to look difficult to mend",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The blouse is made from linen cloth and looks quite ordinary. Upon closer inspection, a few simple decorations along the sleeves can be spotted.",
+    "identify": "clothing",
+    "key": "striped blouse",
+    "keywords": [
+     "blouse",
+     "clothing",
+     "striped"
+    ],
+    "names": [
+     "a striped blouse"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A plain long-sleeved linen blouse with a loose body and a simple round neck, woven with narrow vertical stripes. A few simple embroidered bands decorate the sleeves. The cloth is soft from long wear but whole.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f2a90709f9a4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "made from linen cloth and looks quite ordinary",
+   "shown": "worn",
+   "size_m": [
+    0.6,
+    0.5,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text gives ordinary linen with simple sleeve decorations, and the name gives the stripes. Its age is well-seasoned, so it reads as used, and the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:striped-blouse",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "striped blouse"
+ }
+}

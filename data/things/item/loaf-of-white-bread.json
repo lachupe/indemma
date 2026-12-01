@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A fresh oval loaf of bread with a crisp golden-brown crust split along the top showing soft white bread inside, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "golden brown",
+    "soft white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The crust of the loaf is golden-brown and crisp, but the bread itself is white and soft without being too airy and seems as fresh as if it has just been taken out of an oven and cooled. It does not appear to be sweet, but it smells of honey and spices, among which you can recognise cinnamon and cardamom.",
+    "identify": "food",
+    "key": "loaf of white bread",
+    "keywords": [
+     "bread",
+     "loaf",
+     "white"
+    ],
+    "names": [
+     "a loaf of white bread"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A neat loaf with a crisp golden-brown crust, shown fresh as if just out of the oven. The crumb inside, glimpsed where the crust splits, is soft and white.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f4d0779385e6",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The crust of the loaf is golden-brown and crisp",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.14,
+    0.11
+   ],
+   "v": "iw-1",
+   "why": "The text names a golden-brown crisp crust and soft white bread inside. The honey and spice scent cannot be shown. It is food kept in the pack, with no model today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:loaf-of-white-bread",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "loaf of white bread"
+ }
+}

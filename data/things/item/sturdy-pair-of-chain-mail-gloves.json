@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of chain mail gloves of small tight dark grey steel rings, with mail continuing past the wrist into a short cuff, and fingers made of slightly larger rings. Laid flat side by side, top view, plain background.",
+   "category": "armour",
+   "colours": [
+    "dark grey",
+    "gunmetal",
+    "dull steel"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "dwarven gateguard (dwarf)",
+     "elite elven guard (elf)"
+    ],
+    "description": "These gloves are composed of tightly fitting rings of a dark-grey steel. The rings have been interwoven among themselves past the wrist. The fingers are composed of larger rings, which allows for greater flexibility and control.",
+    "key": "sturdy pair of chain mail gloves",
+    "keywords": [
+     "gloves",
+     "mail",
+     "chain",
+     "sturdy"
+    ],
+    "names": [
+     "a sturdy pair of chain mail gloves"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "A pair of gloves of tight, dark-grey steel mail, with the mail running past the wrist into a short cuff. The fingers are made of larger rings so they bend freely. They are well made with light wear.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "ae5105591edf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0063",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "tightly fitting rings of a dark-grey steel",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.12,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives tight dark-grey steel rings with larger rings at the fingers. Both dwarven and elven guards carry them, so the make is common."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:sturdy-pair-of-chain-mail-gloves",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "sturdy pair of chain mail gloves"
+ }
+}

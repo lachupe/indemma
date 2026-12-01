@@ -1,0 +1,91 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single life-size leaf made of thin pale silver metal, slender pointed leaf shape with a short stem, finely raised veins tinted muted green, slightly curved as if just fallen, laid flat, top view, plain dark background.",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "muted leaf green",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "elven",
+   "doubts": [
+    "The text does not say whether it is worn as a brooch or only carried."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "a couple of ounces"
+    },
+    "description": "At first this leaf looks as if it just fell from a living tree, while a close\ninspection reveals many fine details of elven craftsmanship. The leaf is made\nof some silvery metal, yet it has a strong touch of shimmering green running\nalong the veined surface.",
+    "flags": [
+     "Magic",
+     "Enchanted",
+     "Unsellable",
+     "Magical aura"
+    ],
+    "identify": "object",
+    "key": "shimmering leaf of metal",
+    "keywords": [
+     "leaf",
+     "shimmering",
+     "metal",
+     "silvery"
+    ],
+    "names": [
+     "a shimmering leaf of metal"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A single tree leaf worked in thin silvery metal, life-sized, with a short stem and finely raised veins. A soft green tint runs along the veins over the silver. The work is delicate and plain, with no setting or pin shown.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d0737765d5e8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0051",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The leaf is made\nof some silvery metal, yet it has a strong touch of shimmering green",
+   "shown": "not shown",
+   "size_m": [
+    0.08,
+    0.04,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The text calls it elven work that looks like a fallen leaf, silvery with green along the veins. The magic shimmer is left to the client, so only the green tint is modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:shimmering-leaf-of-metal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "shimmering leaf of metal"
+ }
+}

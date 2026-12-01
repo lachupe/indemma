@@ -1,0 +1,96 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A long straight forged iron pry bar, round shaft about two finger widths thick, one end hammered flat into a short slightly bent chisel lip, other end plain and blunt, dark grey iron with scuffs and light rust spots, laid flat, side view, plain background.",
+   "category": "tool",
+   "colours": [
+    "dark iron grey",
+    "rusty brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The text gives no length; 0.8 m is assumed from the weight of four pounds and the words 'long' and 'easy to handle'."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "awful",
+     "damage": "very little",
+     "defending": "awful",
+     "material": [
+      "metal"
+     ],
+     "reach": "normal",
+     "speed": "average",
+     "weapon_class": "crushing",
+     "weight_words": "four pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 2.9,
+    "description": "This long metal bar looks very sturdy. It weighs a considerable amount but is still fairly easy to handle. It looks useful for leverage purposes, or for fighting in a pinch.",
+    "flags": [
+     "Eff vs metal",
+     "Nosell",
+     "key for Amon Othar tombstone"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "pry-bar",
+    "keywords": [
+     "bar",
+     "pry-bar",
+     "cweapon"
+    ],
+    "names": [
+     "a pry-bar"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 173
+   },
+   "kit": "crush",
+   "look": "A long, straight round iron bar with one end hammered flat into a short, slightly bent chisel lip for prying. The other end is plain and blunt, and there is no grip wrapping. The surface is dark forged iron with some scuffing where it has been used for leverage.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c4cf741628cf",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0024",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This long metal bar looks very sturdy.",
+   "shown": "in hand",
+   "size_m": [
+    0.8,
+    0.04,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a long, sturdy metal bar meant for leverage, so it is a tool used as a club rather than a made weapon. The crush kit is the nearest stock kit, but a bar with a pry lip has a shape of its own."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pry-bar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pry-bar"
+ }
+}

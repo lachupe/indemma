@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One large baked potato lying flat, side view, plain background. Wrinkled brown skin peeling at the edges. A deep cross-shaped cut on top is opened up to show soft pale cream flesh inside.",
+   "category": "other",
+   "colours": [
+    "earthy brown",
+    "pale cream",
+    "dusty tan"
+   ],
+   "condition": "new",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "This potato is rather large, being the size of the head of a hobbit child. It must have been baked for quite some time in hot steam, making the skin peel on its own. On top of it, two large cuts in the shape of a cross have been made, opening it up and yielding a view into its interior. Although not being the most delicate menu, this potato will surely be a nice meal, especially if served together with some fresh butter or spicy cream.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "baked potato",
+    "keywords": [
+     "food",
+     "potato",
+     "baked",
+     "large",
+     "head"
+    ],
+    "names": [
+     "a baked potato"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A large oval baked potato. Its skin is peeling and wrinkled. Two deep cuts in a cross on top open it to show the pale floury inside.",
+   "material": [
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9696362e28c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0002",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "two large cuts in the shape of a cross",
+   "shown": "not shown",
+   "size_m": [
+    0.16,
+    0.12,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text describes its size, the peeling skin and the cross cut. It is food and stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:baked-potato",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "baked potato"
+ }
+}

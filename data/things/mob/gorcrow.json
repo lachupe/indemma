@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "crow",
+   "basis": "guess",
+   "brief": "Side view, plain background. A large carrion crow standing on the ground, dull ragged black feathers with a faint grey sheen, heavy black beak, dark scaly legs. Muted colours, low-poly, one material per part.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "fly",
+    "hop",
+    "attack_peck"
+   ],
+   "colours": [
+    "sooty black",
+    "dull grey sheen",
+    "dark horn"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.45,
+   "input": {
+    "key": "gorcrow",
+    "names": [
+     "A gorcrow"
+    ],
+    "now": {
+     "archetype": "crow",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Eagle.fbx"
+    },
+    "race": "bird",
+    "room": [
+     "A gorcrow is standing here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Old Forest Road",
+     "the Shire"
+    ]
+   },
+   "look": "A large carrion crow with dull black feathers, a heavy black beak and dark legs. It stands hunched on the ground with a ragged look.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "91815296dcb6",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A gorcrow is a carrion crow, and today it is drawn with an eagle model. It needs a crow of its own."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:gorcrow",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "gorcrow"
+ }
+}

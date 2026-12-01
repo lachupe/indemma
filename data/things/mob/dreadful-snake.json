@@ -1,0 +1,105 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "A huge snake, side view, plain background: very long thick body coiled in loops, brown scales with irregular black patches, dull tan belly, broad wedge-shaped head raised, mouth open showing two long fangs, low-poly, muted colours",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "coil",
+    "slither"
+   ],
+   "colours": [
+    "earth brown",
+    "black",
+    "dull tan",
+    "pale cream"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.8,
+   "input": {
+    "key": "dreadful snake",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The snake is huge, and could easily swallow an entire person. Its long fangs suggest that this beast is of the venomous\nvariety.",
+     "kind": "snake",
+     "level": "9",
+     "sex": "neuter"
+    },
+    "names": [
+     "A dreadful snake",
+     "a dreadful snake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A large brown snake with black patches is coiled here."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Old East Road",
+     "the Old Forest Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A huge serpent, thick enough to swallow a man, with brown scales broken by irregular black patches. It has a broad wedge head and long venomous fangs. It lies coiled, ready to strike.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9b4bbec0b1ae",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A large brown snake with black patches is coiled here.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The client has only a silhouette today. The room and description give the colours, the great size and the fangs."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dreadful-snake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dreadful snake"
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single plain metal key lying flat, side view, plain white background. Round open ring handle, straight round shank, small notched bit at the end. Dull matte grey steel with no rust and only a faint sheen. Simple, no decoration.",
+   "category": "other",
+   "colours": [
+    "dull grey",
+    "dark grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This is a steel key with a circular handle, allowing it to be put onto a keyring. The surfaces of the key show no signs of corrosion, but the metal is dull, with little shine.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "steel key",
+    "keywords": [
+     "key",
+     "steel"
+    ],
+    "names": [
+     "a steel key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A plain steel key with a round ring-shaped bow that can be threaded onto a keyring. It has a straight shank and a simple toothed bit. The metal is uncorroded but dull, with little shine.",
+   "material": [
+    "steel"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7aaf8005b784",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a steel key with a circular handle",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.03,
+    0.006
+   ],
+   "v": "iw-1",
+   "why": "The text states steel, a circular handle and a dull, uncorroded surface. Keys stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:steel-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "steel key"
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "snake",
+   "basis": "stated",
+   "brief": "Side view, plain background. A long tan snake coiled to strike, black diamond pattern along its back, pale cream belly, broad triangular head with mouth open showing two long fangs, tail raised with a horn rattle at the tip. Muted natural colours, low-poly, one material per part.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "rattle",
+    "coil"
+   ],
+   "colours": [
+    "sandy tan",
+    "black",
+    "pale cream belly",
+    "dull horn rattle"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "A rattlesnake is not a Middle-earth beast, but the game's text names it plainly."
+   ],
+   "fit": "new",
+   "height_m": 0.35,
+   "input": {
+    "key": "rattlesnake",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "physical"
+     ],
+     "description": "This long tan snake seems annoyed at your presence, and it lets you know by shaking its tail hundreds of times a\nminute. The sound it produces is enough to strike fear into the most seasoned fighter. The black diamond pattern along\nits back make the viper look sinister and dangerous. The most noticeable thing about it though, are the twin fangs\nprotruding out of its mouth. Sharp and glistening with venom, they would not feel good in your leg.",
+     "kind": "snake",
+     "level": "15",
+     "sex": "neuter"
+    },
+    "names": [
+     "A rattlesnake",
+     "a rattlesnake"
+    ],
+    "now": {
+     "archetype": "snake",
+     "how": "name",
+     "model": "silhouettes/serpent.tscn"
+    },
+    "race": "snake",
+    "room": [
+     "A diamond-back rattlesnake is coiled here, ready to strike."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Southern Mirkwood",
+     "the Northern Anduin Vale",
+     "the Old East Road"
+    ]
+   },
+   "look": "A long tan snake with a pattern of black diamonds along its back, a broad head with twin long fangs, and a rattle at the tip of its tail. It lies coiled and ready to strike, with its tail raised and shaking.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/rohan.md",
+       "git_blob": "79ea67b587c966142e8d1575cf23196d63937af8",
+       "sha": "5a6d99a60533"
+      },
+      "painting": {
+       "file": "areas/rohan.jpg",
+       "words_sha": "010fb0a3643b"
+      },
+      "zone": "Rohan"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/southern-mirkwood.md",
+       "git_blob": "3af21877d7335f4cf4607f21a85358087745a27c",
+       "sha": "d2f715b21800"
+      },
+      "painting": {
+       "file": "areas/southern-mirkwood.jpg",
+       "words_sha": "477440898339"
+      },
+      "zone": "Southern Mirkwood"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "ab820239f89d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0029",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This long tan snake... The black diamond pattern along its back",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette. The description gives its tan body, black diamonds, rattle and fangs."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:rattlesnake",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "rattlesnake"
+ }
+}

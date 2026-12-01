@@ -1,0 +1,98 @@
+---
+id: "MAPEDIT.362"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9c96b9d2d4821750b1675ff69f555f16"
+requested_at: "2026-11-07T00:37:40Z"
+stage: "shots"
+stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greenway.json"
+---
+
+# MAPEDIT.362 — and again, to the south ius not a cottage, but a small village or city like settlement
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "120663",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "120663"
+  },
+  "created_at": "2026-11-07T00:37:40Z",
+  "description": "and again, to the south ius not a cottage, but a small village or city like settlement",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "9c96b9d2d4821750b1675ff69f555f16",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          210,
+          -101
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          210,
+          -101,
+          4.15930700302124
+        ]
+      },
+      "key": "mume:9744613",
+      "map_id": "120663",
+      "mmapper_cell": [
+        210,
+        -101,
+        0
+      ],
+      "name": "Secluded Hills"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "91f1a1f4",
+    "world_key": "",
+    "received_at": "2026-11-07T00:37:46.020Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Overgrown Cart Path is one village instance (village icon); a settlement model is wanted (model request). Spec tools/place_by_hand/mapedit_1107_greenway.json (batch mapedit-1107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
+
+Triage 2026-11-07: batch mapedit-1107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
+
+## Acceptance 2026-11-15: broken
+
+The user's words (tools/accept.py, acc0208b.json):
+
+> The entrance is still broken. Proposal, add the room to the instance s
+
+## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
+
+Not fixed: the user's proposal (add the room to the instance; the comment is cut off in the acceptance file) changes membership and the way in of the village instance, whose entrance stands in Secluded Hills 120663's south half; entrance worker's ground, and the full words are lost. Picture before: a small village cluster south of 120663 inside a ring of boulders. Left in fixing.
+
+Capture rooms: 120663

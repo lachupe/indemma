@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "wolf",
+   "basis": "implied",
+   "brief": "Grey she-wolf with a thick grizzled coat and cream underside, hackles raised, snarling with teeth bared, standing guard, side view, plain background",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "snarl"
+   ],
+   "colours": [
+    "wolf grey",
+    "dusky brown",
+    "cream underside"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "keep",
+   "height_m": 0.8,
+   "input": {
+    "key": "mother wolf",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The mother glares angrily at you, snarling to give you fair warning that she will not tolerate any intruders in her\nden.",
+     "kind": "multipede",
+     "level": "7",
+     "sex": "female"
+    },
+    "names": [
+     "A mother wolf",
+     "a mother wolf"
+    ],
+    "now": {
+     "archetype": "wolf",
+     "how": "name",
+     "model": "quaternius/animals/Wolf.gltf"
+    },
+    "race": "wolf",
+    "room": [
+     "The mother wolf stands here, protecting her young cubs."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Ettenmoors",
+     "the Northern Anduin Vale",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A grey she-wolf of ordinary size, standing four-square before her den with her hackles up, snarling. The pack wolf as it is shows her well.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/ettenmoors.md",
+       "git_blob": "d9e60ef9a15f30d1e681b0bb9895eaf2eeb18754",
+       "sha": "64ae93d47bff"
+      },
+      "painting": {
+       "file": "areas/ettenmoors.jpg",
+       "words_sha": "8566826309b3"
+      },
+      "zone": "the Ettenmoors"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "48d3bb59a574",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0037",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "snarling to give you fair warning",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "Nothing in the text sets her apart from an ordinary wolf, so the name-matched pack wolf stays."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:mother-wolf",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "mother wolf"
+ }
+}

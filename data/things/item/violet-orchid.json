@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single orchid flower on a short green stem, side view, plain background. Delicate thin petals, deep violet at the centre fading to white borders. Natural soft colours.",
+   "category": "other",
+   "colours": [
+    "deep violet",
+    "white",
+    "green"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "A delicate flower sits here, looking as if it could fall apart if touched yet surviving the occasional strong gust of wind. The petals are a deep violet in the centre, surrounded by white borders. The fragrance of the orchid is light and ephemeral.",
+    "identify": "plant",
+    "key": "violet orchid",
+    "keywords": [
+     "orchid",
+     "flower",
+     "violet"
+    ],
+    "names": [
+     "a violet orchid"
+    ],
+    "now": {},
+    "type": "Plant",
+    "weight": 2
+   },
+   "kit": "",
+   "look": "A single delicate orchid bloom on a short green stem. Its thin petals are deep violet at the centre with white borders.",
+   "material": [
+    "plant"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4250c6c341a1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The petals are a deep violet in the centre, surrounded by white borders",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The description gives the deep violet centre and white borders of the petals. A plant is kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:violet-orchid",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "violet orchid"
+ }
+}

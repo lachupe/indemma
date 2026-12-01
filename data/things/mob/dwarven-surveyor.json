@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "dwarf",
+   "basis": "stated",
+   "brief": "A stocky bearded dwarf miner standing in a neutral A-pose, full body, plain background. He wears a deep slate grey wool hood pulled low over his brow, brown eyes, a thick dark brown beard, a belted grey wool tunic, a long peat brown leather work apron and heavy leather boots. A small dull iron rock-hammer hangs in one hand. Low-poly, muted earth tones.",
+   "build": "stocky",
+   "carries": [
+    "small iron rock-hammer"
+   ],
+   "clips": [
+    "work",
+    "attack_slash"
+   ],
+   "colours": [
+    "slate grey wool",
+    "peat brown leather",
+    "dark umber beard",
+    "dull iron"
+   ],
+   "culture": "dwarven",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.35,
+   "input": {
+    "key": "dwarven surveyor",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "Dwarven",
+      "physical"
+     ],
+     "description": "His brown eyes stare piercingly at you from below the hood. One of the dwarves from the Ered Luin where Thorin is the\nking, he is a skilful miner and now supervises the work in the dwarven mines. It is rumoured that without any\ninstruments, just by touch and hearing, he can detect every vein of ore and every irregularity in stone for hundreds of\nfeet in depth.",
+     "kind": "humanoid",
+     "level": "14",
+     "sex": "male"
+    },
+    "names": [
+     "A dwarven surveyor",
+     "a dwarven surveyor"
+    ],
+    "now": {
+     "archetype": "dwarf",
+     "how": "name",
+     "model": "standout7/fantasy-heroes/Dwarf_Warrior.fbx"
+    },
+    "race": "dwarf",
+    "room": [
+     "A dwarven surveyor is standing here."
+    ],
+    "side": "free",
+    "zones": [
+     "the Blue Mountains"
+    ]
+   },
+   "look": "A stocky dwarf in a deep wool hood pulled low, so that his sharp brown eyes look out from its shadow above a thick brown beard. Unlike the warrior model he wears no armour: a belted wool tunic, a heavy leather miner's apron and stout boots. He carries a short iron rock-hammer and rests a broad, calloused hand on it, ready to tap and listen to the stone. Recolour the pack dwarf to earthy work clothes, add the hood and swap the weapon for the hammer.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/blue-mountains.md",
+       "git_blob": "0266b1c5b3fe1db1a0d5b2f8722e8c2def1b2745",
+       "sha": "111208c1fafb"
+      },
+      "painting": {
+       "file": "areas/blue-mountains.jpg",
+       "words_sha": "b5d912353a26"
+      },
+      "zone": "the Blue Mountains"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "61ce87d35d1f",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0035",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "His brown eyes stare piercingly at you from below the hood",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The text gives the hood and the brown eyes and makes him a mining supervisor, so the matched pack dwarf fits in body but needs work clothes in place of armour."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:dwarven-surveyor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "dwarven surveyor"
+ }
+}

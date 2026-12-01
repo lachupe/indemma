@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round silver finger ring with a smooth band and a small square silver setting on top, four short prongs around an empty gem seat, soft dull silver finish, ring standing upright, side view, plain light grey background",
+   "category": "jewel",
+   "colours": [
+    "pale silver",
+    "grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The empty setting suggests this is a jeweller's blank waiting for a gem, so it may never be worn and could belong in the pack instead."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "glittering ring",
+    "keywords": [
+     "ring",
+     "glittering"
+    ],
+    "names": [
+     "a glittering ring"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A plain round silver band, smooth and evenly shaped, with a small maker's mark on the inside. On top sits a square silver setting with four low prongs around an empty seat where a gem would go. The silver has a soft shine with light wear.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "fb756deff0b7",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0021",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "square, silver setting with room for a gem",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.008
+   ],
+   "v": "iw-1",
+   "why": "The text describes a smith-made silver band with an empty square setting, so it needs a small model of its own. No weapon kit fits a ring, and the client shows nothing for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:glittering-ring",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "glittering ring"
+ }
+}

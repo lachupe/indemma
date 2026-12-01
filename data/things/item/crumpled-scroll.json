@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "a crumpled half-rolled sheet of old parchment, dense dark brown handwriting, crude ink sketches in the margin of a spider and a pile of bodies, plain background, top view",
+   "category": "other",
+   "colours": [
+    "dirty cream",
+    "dark brown ink"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "A dense text has been written on the crumpled scroll. In the margin crude drawings have been traced, in which a butchered spider and a pile of dead corpses can be recognised.",
+    "key": "crumpled scroll",
+    "keywords": [
+     "scroll",
+     "formula",
+     "note",
+     "arachnia",
+     "crumpled"
+    ],
+    "names": [
+     "a crumpled scroll"
+    ],
+    "now": {},
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A crumpled sheet of parchment, half rolled, covered in dense dark writing. In the margin are crude ink sketches of a butchered spider and a heap of bodies.",
+   "material": [
+    "parchment"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "aa53e29e1f70",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0013",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "In the margin crude drawings have been traced",
+   "shown": "not shown",
+   "size_m": [
+    0.25,
+    0.2,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text gives a dense text on a crumpled scroll with crude margin drawings. Scrolls stay in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crumpled-scroll",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crumpled scroll"
+ }
+}

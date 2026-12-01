@@ -1,0 +1,78 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A ragged clump of cut hair with a small patch of skin at the root, laid flat, top view, plain background. Matted sticky wisps of dark brown hair, clotted with dried dark red-brown stains.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dried red-brown"
+   ],
+   "condition": "battered",
+   "culture": "common",
+   "doubts": [
+    "The hair colour is not given."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "Someone did a really foul job on a fallen (?) foe, rudely cutting this poor bastard's hair off the head. The hair forms sticky wisps, full of clotted blood.",
+    "key": "scalp of valakhor",
+    "keywords": [
+     "scalp",
+     "Valakhor-scalp"
+    ],
+    "names": [
+     "the scalp of Valakhor"
+    ],
+    "now": {},
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A ragged patch of hair, roughly cut away with a little skin. The hair hangs in sticky wisps matted with dark clotted blood.",
+   "material": [
+    "hair",
+    "skin"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "4c8210101e02",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0049",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The hair forms sticky wisps, full of clotted blood.",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.1,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text matches the other scalp: hair rudely cut off, in sticky wisps with clotted blood. It is a trophy kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:scalp-of-valakhor",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "scalp of valakhor"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single large round hard biscuit, thick and slightly domed, rough cracked brown crust with darker baked spots, pale tan edges, plain dry surface, no icing, laid flat, side three-quarter view, plain grey background.",
+   "category": "other",
+   "colours": [
+    "brown",
+    "dark brown",
+    "pale tan"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This biscuit is bigger than a usual one. The baking has given the biscuit its\nbrown colour and it will remain edible for many days and may replace a frugal\nmeal.",
+    "identify": "food",
+    "key": "large biscuit",
+    "keywords": [
+     "biscuit"
+    ],
+    "names": [
+     "a large biscuit"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A thick, round baked biscuit, bigger than a common one, with a slightly domed top and rough edges. The crust is baked an even brown with a few darker spots and small cracks. Plain and dry, with no glaze or decoration.",
+   "material": [
+    "bread"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "20c161a8b5d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0027",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The baking has given the biscuit its\nbrown colour",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.15,
+    0.04
+   ],
+   "v": "iw-1",
+   "why": "The text gives only 'bigger than a usual one' and 'brown colour', so this is a plain hard travel biscuit. No kit fits food, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:large-biscuit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "large biscuit"
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "name": "mapedit-1298-castle-island-east",
+ "who": "the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")",
+ "rooms": [
+  {
+   "room": "map:11446",
+   "frame": "",
+   "at": [
+    235.0,
+    -171.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): At the Outer Castlegate 11446 moves (+4,+4) from its MMapper cell (231,-175) to (235,-171), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:11451",
+   "frame": "space:old-guardpost",
+   "at": [
+    235.0,
+    -172.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Old Guardpost 11451 moves (+4,+4) from its MMapper cell (231,-176) to (235,-172), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:11450",
+   "frame": "space:old-guardpost",
+   "at": [
+    236.0,
+    -172.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Atop the Tower 11450 moves (+4,+4) from its MMapper cell (232,-176) to (236,-172), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99279",
+   "frame": "",
+   "at": [
+    234.0,
+    -171.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): At the Old Well 99279 moves (+4,+4) from its MMapper cell (230,-175) to (234,-171), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99278",
+   "frame": "",
+   "at": [
+    234.0,
+    -170.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Forest Border 99278 moves (+4,+4) from its MMapper cell (230,-174) to (234,-170), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99265",
+   "frame": "",
+   "at": [
+    233.0,
+    -167.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99265 moves (+4,+4) from its MMapper cell (229,-171) to (233,-167), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99266",
+   "frame": "",
+   "at": [
+    233.0,
+    -168.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99266 moves (+4,+4) from its MMapper cell (229,-172) to (233,-168), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99267",
+   "frame": "",
+   "at": [
+    233.0,
+    -169.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99267 moves (+4,+4) from its MMapper cell (229,-173) to (233,-169), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99268",
+   "frame": "",
+   "at": [
+    234.0,
+    -169.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99268 moves (+4,+4) from its MMapper cell (230,-173) to (234,-169), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99269",
+   "frame": "",
+   "at": [
+    234.0,
+    -168.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99269 moves (+4,+4) from its MMapper cell (230,-172) to (234,-168), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  },
+  {
+   "room": "map:99270",
+   "frame": "",
+   "at": [
+    234.0,
+    -167.0,
+    0.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99270 moves (+4,+4) from its MMapper cell (230,-171) to (234,-167), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line"
+  }
+ ],
+ "spaces": {}
+}

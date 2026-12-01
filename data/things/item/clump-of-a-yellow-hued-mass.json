@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small loose clump of fluffy cooked omelette, soft pale yellow egg, irregular rounded shape with a few small round air holes like cheese, faintly browned edges, lying flat, side view, plain background.",
+   "category": "other",
+   "colours": [
+    "pale yellow",
+    "light golden brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The mass proves to be of a rather wobbly consistency, which probably is due to the mass being very fluffy. Here and there a few small holes can be seen in it, where a bit of hot air has searched its way through the mass during the cooking process, resembling some sort of cheese. The whole clump resembles a mixture of fat and protein with only a bit of liquid, giving the strong impression of deriving from some sort of eggs and being a sort of omelette.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "food",
+    "key": "clump of a yellow-hued mass",
+    "keywords": [
+     "food",
+     "omelette",
+     "clumb",
+     "mass"
+    ],
+    "names": [
+     "a clump of a yellow-hued mass"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 14
+   },
+   "kit": "",
+   "look": "A small, soft, irregular clump of cooked egg, folded loosely like a rough omelette. Its surface is fluffy and slightly wobbly, with a few small round air holes like those in cheese. The edges are faintly browned from the pan.",
+   "material": [
+    "egg"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2b703ed64901",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "being a sort of omelette",
+   "shown": "not shown",
+   "size_m": [
+    0.12,
+    0.08,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text calls it a fluffy, wobbly mass full of small holes, made from eggs, 'a sort of omelette'. No kit fits food, and the client shows nothing today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:clump-of-a-yellow-hued-mass",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "clump of a yellow-hued mass"
+ }
+}

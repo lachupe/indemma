@@ -1,0 +1,104 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "smallbeast",
+   "basis": "stated",
+   "brief": "A large wild rabbit, side view, full body, sitting, plain background. It has grey-brown fur, a buff belly and a white tail. Its ears are long and upright and its hind feet big. Low-poly, matte, earthy colours.",
+   "build": "stocky",
+   "carries": [],
+   "clips": [
+    "hop",
+    "run",
+    "attack_bite"
+   ],
+   "colours": [
+    "grey-brown",
+    "buff belly",
+    "white tail"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 0.3,
+   "input": {
+    "key": "large rabbit",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "This is a small, furry creature with long ears and big feet.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A large rabbit",
+     "a large rabbit"
+    ],
+    "now": {
+     "archetype": "smallbeast",
+     "how": "name",
+     "model": "quaternius/enemies/Rat.glb"
+    },
+    "race": "rabbit",
+    "room": [
+     "A large rabbit looks peacefully at you, ready to dart away."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Dunland",
+     "the Ancient Broken Road",
+     "the Lorien Surroundings"
+    ]
+   },
+   "look": "A plump wild rabbit with long ears, big hind feet and grey-brown fur, a pale belly and a white scut. It sits alert, ready to bolt.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/dunland.md",
+       "git_blob": "ca3870ba8f06210a32d0fdfc067041a5c47f546b",
+       "sha": "317e37d1740c"
+      },
+      "painting": {
+       "file": "areas/dunland.jpg",
+       "words_sha": "8f68e2890d7f"
+      },
+      "zone": "Dunland"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "4dddf1934bf3",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0004",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small, furry creature with long ears and big feet",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The rat model has no long ears or big feet, which are the text's whole description."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:large-rabbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "large rabbit"
+ }
+}

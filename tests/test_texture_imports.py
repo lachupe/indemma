@@ -1,0 +1,173 @@
+"""tools/texture_imports.py (FEAT.148): the one rule for a model's pictures. Its own tree first, then the shipped assets.
+
+    python3 -m unittest tests.test_texture_imports
+"""
+import hashlib
+import json
+import os
+import pathlib
+import struct
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import texture_imports as rule  # noqa: E402
+
+LOSSLESS = ('[remap]\n\nimporter="texture"\nuid="uid://%s"\n\n[params]\n\ncompress/mode=0\ncompress/normal_map=0\n'
+            'mipmaps/generate=false\nprocess/size_limit=0\ndetect_3d/compress_to=%d\n')
+
+
+def glb(path, doc):
+    encoded = json.dumps(doc).encode()
+    encoded += b" " * (-len(encoded) % 4)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(struct.pack("<III", 0x46546C67, 2, 20 + len(encoded)) + struct.pack("<II", len(encoded), 0x4E4F534A) + encoded)
+
+
+class Rule(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = pathlib.Path(self.tmp.name) / "assets"
+        # Image_2 is the normal map (texture 0 -> image 0 named Image_2), Image_0 the colour (texture 1 -> image 1).
+        glb(self.root / "props/Crate.glb", {
+            "images": [{"name": "Image_2", "bufferView": 0}, {"name": "Image_0", "bufferView": 1}],
+            "textures": [{"source": 0}, {"source": 1}],
+            "materials": [{"normalTexture": {"index": 0}, "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}}}]})
+        self.make("props/Crate_Image_0.jpg", 1, 1)
+        self.make("props/Crate_Image_2.jpg", 2, 1)
+        self.make("ui/Button_Image_0.png", 3, 1)       # beside no .glb under ui/
+        glb(self.root / "ui/Button.glb", {"images": [{"name": "Image_0"}]})  # even beside one: 2D pictures stay lossless
+        glb(self.root / "props/Chosen.glb", {"images": [{"name": "Image_0"}]})
+        self.make("props/Chosen_Image_0.jpg", 4, 0)    # compress_to=0: someone chose that
+        self.make("props/Lonely_Image_0.jpg", 5, 1)    # no .glb
+        self.make("props/Crate_Other_Image_0.jpg", 6, 1)  # another model's picture, the glob finds it
+
+    def make(self, name, uid, compress_to):
+        path = self.root / (name + ".import")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_bytes(b"x")
+        path.write_text(LOSSLESS % (uid, compress_to))
+
+    def text(self, name):
+        return (self.root / (name + ".import")).read_text()
+
+    def test_check_lists_exactly_the_model_pictures(self):
+        findings, strays, _ = rule.scan(self.root)
+        self.assertEqual(sorted(p.name for p, _, _ in findings), ["Crate_Image_0.jpg", "Crate_Image_2.jpg"])
+        self.assertEqual(sorted(p.name for p in strays), ["Crate_Other_Image_0.jpg"])
+        self.assertEqual({p.name: n for p, _, n in findings}, {"Crate_Image_0.jpg": False, "Crate_Image_2.jpg": True})
+
+    @staticmethod
+    def without_remap(text):
+        """The lines of an .import less the remap Godot writes (path.s3tc, metadata, [deps]) and blank lines."""
+        text = rule.STALE.sub("", text)
+        return [line for line in text.splitlines() if line and line != "[deps]" and not line.startswith("source_file=")]
+
+    def test_fix_changes_three_settings_writes_the_remap_and_nothing_else(self):
+        before = {n: self.text(n) for n in ("props/Crate_Image_0.jpg", "props/Crate_Image_2.jpg", "ui/Button_Image_0.png",
+                                           "props/Chosen_Image_0.jpg", "props/Lonely_Image_0.jpg", "props/Crate_Other_Image_0.jpg")}
+        findings, _, _ = rule.scan(self.root)
+        for picture, _, is_normal in findings:
+            settings = picture.with_name(picture.name + ".import")
+            settings.write_text(rule.rewrite(settings.read_text(), is_normal, rule.res_path(picture)))
+        colour, normal = self.text("props/Crate_Image_0.jpg"), self.text("props/Crate_Image_2.jpg")
+        self.assertEqual(self.without_remap(colour), self.without_remap(before["props/Crate_Image_0.jpg"].replace(
+            "compress/mode=0", "compress/mode=2").replace("mipmaps/generate=false", "mipmaps/generate=true")))
+        self.assertEqual(self.without_remap(normal), self.without_remap(colour.replace(
+            "compress/normal_map=0", "compress/normal_map=1").replace("uid://1", "uid://2")))
+        self.assertTrue(rule.remap_complete(colour, "res://assets/props/Crate_Image_0.jpg"))
+        for name in ("ui/Button_Image_0.png", "props/Chosen_Image_0.jpg", "props/Lonely_Image_0.jpg", "props/Crate_Other_Image_0.jpg"):
+            self.assertEqual(self.text(name), before[name], name)
+        self.assertEqual(rule.scan(self.root)[0], [])
+
+    def test_a_stale_lossless_remap_is_dropped_so_godot_imports_again(self):
+        stale = (LOSSLESS % (7, 1)).replace("compress/mode=0", "compress/mode=2").replace("mipmaps/generate=false", "mipmaps/generate=true")
+        old = 'path="res://.godot/imported/Crate_Image_0.jpg-x.ctex"'
+        stale = stale.replace('importer="texture"\n', 'importer="texture"\n%s\nmetadata={\n"vram_texture": false\n}\n'
+                              'generator_parameters={\n"md5": "a"\n}\n\n[deps]\ndest_files=["%s"]\n' % (old, old[6:-1]))
+        (self.root / "props/Crate_Image_0.jpg.import").write_text(stale)
+        findings, _, _ = rule.scan(self.root)
+        self.assertIn("stale remap", {p.name: b for p, b, _ in findings}["Crate_Image_0.jpg"])
+        fixed = rule.rewrite(stale, False, "res://assets/props/Crate_Image_0.jpg")
+        for gone in (old, "Crate_Image_0.jpg-x.ctex", '"vram_texture": false', "generator_parameters"):
+            self.assertNotIn(gone, fixed)
+        self.assertIn('uid="uid://7"', fixed)
+        self.assertFalse(rule.stale_remap(fixed))
+        self.assertTrue(rule.remap_complete(fixed, "res://assets/props/Crate_Image_0.jpg"))
+
+    def test_the_cli_fix_is_idempotent(self):
+        argv = sys.argv
+        self.addCleanup(setattr, sys, "argv", argv)
+        sys.argv = ["texture_imports.py", "fix", "--root=%s" % self.root]
+        self.assertEqual(rule.main(), 0)
+        once = {p: p.read_text() for p in self.root.rglob("*.import")}
+        self.assertEqual(rule.main(), 0)
+        self.assertEqual(once, {p: p.read_text() for p in self.root.rglob("*.import")})
+        sys.argv = ["texture_imports.py", "check", "--root=%s" % self.root]
+        self.assertEqual(rule.main(), 0)
+
+    def test_compress_pictures_writes_a_missing_import(self):
+        (self.root / "props/Crate_Image_2.jpg.import").unlink()
+        rule.compress_pictures(self.root / "props/Crate.glb")
+        self.assertIn("compress/normal_map=1", self.text("props/Crate_Image_2.jpg"))
+        self.assertIn("compress/mode=2", self.text("props/Crate_Image_0.jpg"))
+
+
+class Remap(unittest.TestCase):
+    """The remap is the one Godot's texture importer writes for a VRAM picture (FIX, 2026-11-28: a rule-form .import
+    with no remap does not load, and the store carried six such)."""
+    # What Godot 4 wrote for a VRAM picture with compress/mode=2 (the [remap] and [deps] halves; [params] after).
+    GODOT = ('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://9"\npath.s3tc="%(d)s"\nmetadata={\n'
+             '"imported_formats": ["s3tc_bptc"],\n"vram_texture": true\n}\n\n[deps]\n\nsource_file="%(r)s"\n'
+             'dest_files=["%(d)s"]\n\n[params]\n\ncompress/mode=2\ncompress/normal_map=0\nmipmaps/generate=true\n'
+             'detect_3d/compress_to=1\n')
+
+    def test_the_imported_name_is_the_file_and_the_md5_of_its_res_path(self):
+        res = "res://assets/props/meshy-icons/Some Model_Image_0.jpg"
+        self.assertEqual(rule.imported(res), "res://.godot/imported/Some Model_Image_0.jpg-%s.s3tc.ctex"
+                         % hashlib.md5(res.encode()).hexdigest())
+
+    def test_res_path_is_relative_to_the_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "project.godot").write_text("")
+            picture = pathlib.Path(tmp) / "assets/props/A_Image_0.jpg"
+            self.assertEqual(rule.res_path(picture), "res://assets/props/A_Image_0.jpg")
+
+    def test_a_rule_form_import_without_remap_breaks_and_is_written_as_godot_writes_it(self):
+        res = "res://assets/props/A_Image_0.jpg"
+        godot = self.GODOT % {"d": rule.imported(res), "r": res}
+        rule_form = ('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://9"\n\n[deps]\n\n'
+                     'source_file="%s"\n\n[params]\n\ncompress/mode=2\ncompress/normal_map=0\nmipmaps/generate=true\n'
+                     'detect_3d/compress_to=1\n' % res)
+        self.assertFalse(rule.remap_complete(rule_form, res))
+        self.assertEqual(rule.rewrite(rule_form, False, res), godot)
+        self.assertEqual(rule.rewrite(godot, False, res), godot)  # a complete one is left as Godot wrote it
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "assets"
+            glb(root / "props/A.glb", {"images": [{"name": "Image_0"}]})
+            (root / "props/A_Image_0.jpg").write_bytes(b"x")
+            (root / "props/A_Image_0.jpg.import").write_text(rule_form)
+            self.assertEqual([b for _, b, _ in rule.scan(root)[0]], [["no remap"]])
+            (root / "props/A_Image_0.jpg.import").write_text(godot)
+            self.assertEqual(rule.scan(root)[0], [])
+
+    def test_a_new_import_comes_with_its_remap(self):
+        res = "res://assets/props/A_Image_0.jpg"
+        self.assertTrue(rule.remap_complete(rule.rewrite(rule.IMPORT, True, res), res))
+
+
+class Shipped(unittest.TestCase):
+    def test_every_shipped_model_picture_follows_the_rule(self):
+        assets = ROOT / "assets"
+        if not any(assets.rglob("*.glb")):
+            self.skipTest("the store is not pulled: no models under assets/")
+        findings, _, _ = rule.scan(assets)
+        self.assertEqual([], [str(p.relative_to(ROOT)) for p, _, _ in findings][:20],
+                         "model pictures break the rule: run tools/texture_imports.py fix, then import")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,117 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "stated",
+   "brief": "A large tangled clump of thick woody brown vines rising from a mound of earth, many rope-thick tendrils coiling and reaching outward like grasping arms, rough bark texture, knots, a few dark green leaves, no face, low-poly game asset, muted earthy colours, full view, plain background",
+   "build": "heavy",
+   "carries": [],
+   "clips": [
+    "attack_whip",
+    "grab",
+    "writhe_idle"
+   ],
+   "colours": [
+    "bark brown",
+    "dark umber",
+    "dull moss green",
+    "dry grey-brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 1.6,
+   "input": {
+    "key": "thick tangle of vines",
+    "mumedb": {
+     "alignment": "Beauty",
+     "attacks": [
+      "wood",
+      "physical"
+     ],
+     "description": "Thick brown vines move in a twisting motion. A large number of them lash out in different directions, as if they were\ntrying to grab an unsuspecting traveller and slowly drain whatever life rests in him. The vines are quite sturdy and it\nwould take a serious effort to break them.",
+     "kind": "plant",
+     "level": "14",
+     "sex": "neuter"
+    },
+    "names": [
+     "A thick tangle of vines",
+     "a thick tangle of vines"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [
+     "Some thick writhing vines whip all around you."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Emyn-nu-Fuin",
+     "the Old Forest Road",
+     "the Road to Tharbad"
+    ]
+   },
+   "look": "A waist-to-head-high knot of thick, sturdy brown vines rooted in the forest floor, its many woody tendrils twisting and lashing outward in all directions. The stems are rope-thick, bark-skinned and knotted, with a few dark leaves, and they writhe as if grasping for prey. It has no face or eyes, only the coiling mass.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/emyn-nu-fuin.md",
+       "git_blob": "6c19c30f2da7775e4189ae285011745e10cb7ed3",
+       "sha": "899034e1cdb7"
+      },
+      "painting": {
+       "file": "areas/emyn-nu-fuin.jpg",
+       "words_sha": "3e9144dd15e5"
+      },
+      "zone": "Emyn-nu-Fuin"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/eregion.md",
+       "git_blob": "ae0a5651ae7bd5fc5aff37951ec11b405b38bb25",
+       "sha": "ee6feccbaccc"
+      },
+      "painting": {
+       "file": "areas/eregion.jpg",
+       "words_sha": "b0217cd577bb"
+      },
+      "zone": "Eregion"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "d3273cf621cb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0007",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Thick brown vines move in a twisting motion. A large number of them lash out in different directions",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The description says thick brown vines that twist and lash out to grab travellers, so the motion matters. The client only has a static bush silhouette, so it needs a new rigged plant with whipping tendrils."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:thick-tangle-of-vines",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "thick tangle of vines"
+ }
+}

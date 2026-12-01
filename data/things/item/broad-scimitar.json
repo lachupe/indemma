@@ -1,0 +1,95 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy broad curved single-edged sword, the blade widening toward the tip, crudely hammered black iron with rough forge marks and a nicked grey edge, a simple iron bar guard, a grip wrapped in coarse dark leather, laid flat, side view, plain background",
+   "category": "weapon",
+   "colours": [
+    "black iron",
+    "dull grey edge",
+    "dark brown leather"
+   ],
+   "condition": "worn",
+   "culture": "orcish",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "age": "old",
+     "attacking": "average",
+     "condition": "flawless",
+     "damage": "average",
+     "defending": "poor",
+     "material": [
+      "metal"
+     ],
+     "mend": "quite difficult to mend",
+     "reach": "normal",
+     "speed": "slow",
+     "weapon_class": "slashing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 9.2,
+    "description": "This is a huge scimitar, curving and broad. Its weight and size indicates any blow from this weapon would be brutal. It seems of orkish make.",
+    "identify": "metal slashing weapon",
+    "key": "broad scimitar",
+    "keywords": [
+     "scimitar",
+     "broad",
+     "sweapon",
+     "sword"
+    ],
+    "names": [
+     "a broad scimitar"
+    ],
+    "now": {},
+    "type": "Slashing Weapons",
+    "weight": 253
+   },
+   "kit": "curved",
+   "look": "A heavy, broad, curving orc scimitar with a single edge that widens toward the tip. The blade is of crudely hammered black iron, with rough forge marks and a nicked edge. It has a simple bar guard and a grip wrapped in coarse leather.",
+   "material": [
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "9988125e82b5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0004",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This is a huge scimitar, curving and broad",
+   "shown": "in hand",
+   "size_m": [
+    0.95,
+    0.13,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text calls it huge, broad and of orkish make, which is cruder and heavier than the stock curved kit, so it gets its own model."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broad-scimitar",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broad scimitar"
+ }
+}

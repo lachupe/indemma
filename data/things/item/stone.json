@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small flat oblong sharpening stone lying flat, side view, plain white background. Hard grey stone speckled with small white spots, smooth faces with a few faint scratches, rounded edges. Matte natural colours.",
+   "category": "tool",
+   "colours": [
+    "grey",
+    "white"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Its exact shape is not described, so an oblong whetstone is assumed."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "notes": [
+      "You need to pick it up first."
+     ]
+    },
+    "description": "You see a small grey stone sparkled with white spots. This stone seems to be very hard, maybe harder than iron. The whetstone is barely scratched and evidently has not been used much.",
+    "flags": [
+     "Nosell",
+     "whetstone"
+    ],
+    "identify": "object",
+    "key": "stone",
+    "keywords": [
+     "whetstone",
+     "stone"
+    ],
+    "names": [
+     "a stone"
+    ],
+    "now": {},
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A small, flat, oblong whetstone of hard grey stone speckled with white spots. It is barely scratched, its faces still nearly flat from little use.",
+   "material": [
+    "stone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0d74087d81c8",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0062",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small grey stone sparkled with white spots",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.04,
+    0.02
+   ],
+   "v": "iw-1",
+   "why": "The text states a small, hard, white-speckled grey whetstone, little used. The shape is a typical whetstone's."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:stone",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "stone"
+ }
+}

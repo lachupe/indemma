@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "undead",
+   "basis": "implied",
+   "brief": "A withered corpse-like man standing in neutral A-pose, full body, plain background. Grey sunken skin over bone, lank white hair, empty dark eye sockets, long thin clawed fingers. Long tattered black robe covered in dark stitched rune marks, a tarnished bronze clasp at the chest. No glow. Muted grey and black colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "cast",
+    "attack_claw",
+    "summon"
+   ],
+   "colours": [
+    "grave grey",
+    "faded black",
+    "bone white",
+    "tarnished bronze"
+   ],
+   "culture": "undead",
+   "doubts": [
+    "No text says whether he was once a man or something worse, and his name alone carries 'Abomination'."
+   ],
+   "fit": "new",
+   "height_m": 1.9,
+   "input": {
+    "key": "nagrorh the abomination",
+    "names": [
+     "Nagrorh the Abomination"
+    ],
+    "now": {
+     "archetype": "undead",
+     "how": "notable nagrorh",
+     "model": "standout7/horror/Vampire.fbx",
+     "notable": {
+      "archetype": "undead",
+      "height": 1.9,
+      "models": [
+       "res://assets/creatures/standout7/horror/Vampire.fbx"
+      ],
+      "role": "notable",
+      "title": "Nagrorh"
+     },
+     "smob": true
+    },
+    "room": [],
+    "wiki": {
+     "loads": "Enruned robe, 5 gold.",
+     "location": "From Greenholm junction - 4w 2s 2w open trunk(fungi) s e open crypt d e pick/open plaque s.",
+     "strategy": "When you open one-way plaque, he will instantly cast sanctuary on himself, so either go west from him, or rest outside for 3 ticks. Then start cast/flee or stab/flee him. Remember, after last changes he tracks inside his 2 rooms, so be careful! Irondoor e from him is way out, door s is locked with his black key. Don't stay too much time in his room, because he summon spectres (max 2 of them). Spectres disappear in some ticks (5?), you can kill them though. Nagrorh is level 20, spectres level 16."
+    }
+   },
+   "look": "A crypt-dwelling dead sorcerer, a withered, too-tall corpse with grey parchment skin drawn over bone and lank white hair. He wears a long enruned robe whose runes are dark stitched marks, not glowing ones. His long clawed hands are raised. He looks like a barrow-thing, not a fanged vampire.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "88f0e586438d",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0065",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Nagrorh the Abomination",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "A crypt-bound caster in an enruned robe who summons spectres reads as a wight more than as the Vampire stand-in; he is a super mob with signature magic, so route tripo."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:nagrorh-the-abomination",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "nagrorh the abomination"
+ }
+}

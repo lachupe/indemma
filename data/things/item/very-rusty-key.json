@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A large old iron key, laid flat, side view, plain background. Round ring bow, long shaft, simple toothed bit. Heavily corroded, flaking orange-brown rust over dark grey iron, pitted and crumbling edges.",
+   "category": "other",
+   "colours": [
+    "rust orange-brown",
+    "dark iron grey"
+   ],
+   "condition": "ancient",
+   "culture": "common",
+   "doubts": [
+    "The shape of the key is not described, so a simple large key is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "This iron key seems very ancient indeed. Flakes of rust shower from it; it seems ready to crumble completely at any moment.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "key",
+    "key": "very rusty key",
+    "keywords": [
+     "key",
+     "rusty"
+    ],
+    "names": [
+     "a very rusty key"
+    ],
+    "now": {},
+    "type": "Key",
+    "weight": 50
+   },
+   "kit": "",
+   "look": "A large old iron key with a ring bow, a long shaft and a simple toothed bit. It is deeply corroded and flaking all over with orange-brown rust. It looks close to crumbling apart.",
+   "material": [
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "480120f0cd03",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0067",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This iron key seems very ancient indeed. Flakes of rust shower from it",
+   "shown": "not shown",
+   "size_m": [
+    0.15,
+    0.05,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text says it is very ancient iron flaking with rust. Its weight of about half a kilogram suggests a large key, and it stays in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:very-rusty-key",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "very rusty key"
+ }
+}

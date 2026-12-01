@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single crumpled sheet of coarse off-white paper, partly flattened, deep creases, rows of small scribbled black ink handwriting, brown mud smears across the edges and one corner, lying flat, top view, plain background",
+   "category": "other",
+   "colours": [
+    "dirty off-white",
+    "mud brown",
+    "faded black ink"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about an ounce"
+    },
+    "description": "The names of local merchants are scribbled on this piece of dirty, mud-smeared paper. Next to the names there are descriptive terms documenting their physique and clothing, along with thorough details of the times and routes they take.",
+    "flags": [
+     "Unsellable"
+    ],
+    "identify": "object",
+    "key": "crumpled, mud-smeared piece of paper",
+    "keywords": [
+     "paper",
+     "crumpled",
+     "mud-smeared",
+     "note"
+    ],
+    "names": [
+     "a crumpled, mud-smeared piece of paper"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 3
+   },
+   "kit": "",
+   "look": "A small sheet of coarse paper, crumpled into creases and partly flattened again. Lines of hasty ink writing cover it. Brown mud smears and dirt stain the edges and one corner.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7b7aaa2945d4",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0014",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "scribbled on this piece of dirty, mud-smeared paper",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a dirty, mud-smeared paper with names scribbled on it, so it needs a simple new prop. It stays in a pack, and no kit applies."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:crumpled-mud-smeared-piece-of-paper",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "crumpled, mud-smeared piece of paper"
+ }
+}

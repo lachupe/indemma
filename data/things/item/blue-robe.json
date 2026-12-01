@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A simple ankle-length robe of rough plain woven cloth in faded muted blue, long loose sleeves, no pattern, a few loose threads and worn patches, front view, plain grey background.",
+   "category": "clothing",
+   "colours": [
+    "faded blue",
+    "grey-blue"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "The fabric is not named; wool is a guess."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "These are simple robes, made for everyday wear by those who favour this kind of apparel. The fabric of the robes is a rough and lacking in any patterns to distinguish, while the appearance of loose threads and small wear patterns to the cloth suggests that the robe has been washed many a time.",
+    "identify": "clothing",
+    "key": "blue robe",
+    "keywords": [
+     "robe",
+     "robes",
+     "blue"
+    ],
+    "names": [
+     "a blue robe"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A simple ankle-length robe of rough plain cloth in muted blue, with long loose sleeves and no pattern. The cloth is softened by many washings and shows loose threads and small worn patches.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "307849e8da36",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "simple robes",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The description calls it simple rough robes, washed many times, with loose threads, so it is shown worn despite being called new."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:blue-robe",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "blue robe"
+ }
+}

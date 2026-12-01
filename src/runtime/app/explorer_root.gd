@@ -1,0 +1,271 @@
+class_name ExplorerRoot
+extends RefCounted
+
+# The composition root of the explorer's features (ARCH.17 part 4, ARCH.5 part 3): the one place that builds them, in the
+# one order they have always been added in, and wires the few of them another needs (the card's keepers, the registry's
+# door and trade readers). MapExplorer._ready() calls it once, after the editor, before the settings are read back.
+# The order is fixed by tests/explorer_root_smoke.gd: a feature's _ready() finds what the ones before it wired.
+
+const DemoEntryScript = preload("res://src/runtime/features/demo_entry.gd")
+const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
+const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
+const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
+const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+
+## Builds every feature and puts it in `explorer` (MapExplorer.add_feature(): bound to the typed contexts, then in the tree).
+static func add_features(explorer: MapExplorer) -> void:
+	# The registry's item readers listen to the link from here, not from whichever window needs them first.
+	explorer.readers.char_items.listen(explorer.link)
+	explorer.readers.room_contents.listen(explorer.link)
+	# Features: each wires itself to the hooks in its own _ready().
+	var keepers: NotableMobsScript = NotableMobsScript.new()
+	explorer.keepers = keepers
+	explorer.add_feature(keepers) # named NPCs, keepers, shop and guild words
+	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new()) # refused steps on the room panel's line; the fight forgets on disconnect
+	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
+	explorer.thing_card.containers.card = explorer.thing_card # a tied fixture's menu takes the card's verbs (FEAT.189)
+	explorer.add_feature(explorer.thing_card.containers) # the room's objects (MMapper.Room) and its lootable containers
+	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
+	explorer.add_feature(inventory) # the inventory window (I, F5), with MMapper.Char through char_items.gd
+	var char_items: CharItemsScript = inventory.get("char_items")
+	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost])) # weapons in the player's (and the ghost's) hands
+	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new()) # the character sheet (P), from char_sheet and vitals
+	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new()) # the skills and spells (Character menu), from the `prac` table
+	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
+	explorer.trade_windows = trade_windows
+	explorer.add_feature(trade_windows) # the shop, guild, inn and trophies windows, asking MMapper (MMapper.Trade)
+	# A keeper's card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): his role's verbs, and the inn's price asked and kept there.
+	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
+	# A keeper MUME answered has his role on the room card from then on (once NotableMobs has learnt it).
+	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
+		explorer.refresh_present.call_deferred())
+	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
+	explorer.add_feature(door_state) # the body's room's doors open or shut, from Room.Info and Room.UpdateExits
+	# The doors' and the trade's timing comes from the registry's one clock (ARCH.5).
+	explorer.readers.doors = door_state
+	explorer.readers.trade = trade_windows.state
+	explorer.readers.use_clock()
+	explorer.add_feature(FarWays.new()) # a way to another storey of an instance: a stair and its words, no line
+	# Capture mode (Settings > Data and logs > Capture): MUME's lines nobody knows yet, written down while playing; sends nothing.
+	var live_capture := LiveCapture.new()
+	live_capture.save_profile = func(chosen: Dictionary, field: String, value: Variant) -> void:
+		if explorer.profiles != null:
+			explorer.profiles.set_field_now(chosen, field, value)
+		else:
+			ProfileStore.put_field(chosen, field, value)
+	explorer.add_feature(live_capture)
+	# The data collection program (Game > Data collection program…; FEAT.125 stage 2, FEAT.281): off as shipped, offered
+	# once; a #createticket goes only to the project's Worker, through FindsShare's outbox (FEAT.280).
+	var share := FindsShare.new()
+	explorer.session_controller.mapedit_requests.send = share.queue_request
+	# What play learns leaves only as updates, reviewed before they reach the data (FEAT.417, ADR 0175).
+	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
+	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)
+	share.listen_store("mobs", explorer.mob_db.learned, func() -> String: return explorer.mob_db.base_version)
+	explorer.add_feature(share)
+	explorer.add_feature(GroupAsks.new()) # the gtell button under the group, and "group" beside a player who raised a hand (FEAT.42)
+	var demo_entry: DemoEntryScript = DemoEntryScript.new()
+	demo_entry.app = explorer
+	explorer.add_feature(demo_entry) # Game > Demo studio…, a process of its own (TODO 7.14)
+
+## The peers each controller moved onto its ports calls (ARCH.17, docs/current/architecture.md, "Controllers take ports"),
+## handed over typed once every one of them is made (MapExplorer._ready(), after the contexts are filled).
+static func wire_controllers(explorer: MapExplorer) -> void:
+	explorer.start_controller.session_controller = explorer.session_controller
+	explorer.start_controller.profiles_controller = explorer.profiles_controller
+	explorer.start_controller.editor = explorer.editor
+	explorer.start_controller.loading_panel = explorer.loading_panel
+	explorer.loading_panel.above_of = explorer.hud.fight_row # it stands above the action bar, never over it
+	explorer.zones.camera = explorer.camera_controller
+	var cameras: CameraController = explorer.camera_controller
+	cameras.walker = explorer.walker
+	cameras.editor = explorer.editor
+	cameras.discovery = explorer.discovery
+	# What the camera controller writes of the explorer's body state, and the pace and framing it drives.
+	var body: Contexts.BodyContext = explorer.contexts.body
+	body.host_set_zoom_base = func(value: float) -> void: explorer.zoom_base = value
+	body.host_set_facing = func(value: Vector3) -> void: explorer.body_facing = value
+	body.host_set_view_mode = func(mode: StringName) -> void: explorer.view_mode = mode
+	body.host_view_mode = func() -> StringName: return explorer.view_mode
+	body.travel_zoom = explorer.travel_zoom
+	body.combat_camera = explorer.combat_camera
+	explorer.contexts.session.host_link_open = func() -> bool: return explorer.link.is_open()
+	body.timing = explorer.timing
+	body.host_set_came_from = func(side: String) -> void: explorer.body_came_from = side
+	body.host_set_underfoot_rock = func(on: bool) -> void:
+		explorer.underfoot_rock = on
+		explorer.rock_sweep = 0.0
+	explorer.contexts.ui.host_refresh_present = explorer.refresh_present
+	explorer.contexts.ui.objects_view = explorer.objects_view
+	explorer.contexts.map.horizon_view = explorer.horizon_view
+	var travel: Navigator = explorer.navigator
+	travel.session_controller = explorer.session_controller
+	travel.walker = explorer.walker
+	travel.discovery = explorer.discovery
+	travel.camera_controller = explorer.camera_controller
+	# A place built over many frames says so under the exits, rather than leaving the player to wonder at an empty town.
+	explorer.window.building_place.connect(func(place: String, rooms: int) -> void:
+		explorer.flash("Building %s: %d rooms…" % [place, rooms]))
+	var session: Contexts.SessionContext = explorer.contexts.session
+	session.host_link = func() -> MumeLink: return explorer.link
+	session.host_auto_connect = func() -> bool: return explorer.auto_connect
+	session.host_set_game_away = func(why: String) -> void: explorer.game_away = why
+	session.host_set_last_position = func(payload: Dictionary) -> void: explorer.last_remote_position = payload
+	session.host_set_remote_echo = func(on: bool) -> void: explorer.remote_echo = on
+	explorer.contexts.ui.host_show_away = explorer.show_away
+	explorer.contexts.ui.host_set_login_dialog = func(dialog: LoginDialog) -> void: explorer.login_dialog = dialog
+	explorer.contexts.ui.host_set_account_screen = func(screen: AccountScreenScript) -> void: explorer.account_screen = screen
+	var link_session: SessionController = explorer.session_controller
+	link_session.console = explorer.console
+	link_session.hud = explorer.hud
+	link_session.group = explorer.group
+	link_session.vitals = explorer.vitals
+	link_session.room_chars = explorer.room_chars
+	link_session.occupants = explorer.occupants
+	link_session.collector = explorer.collector
+	link_session.combat_feed = explorer.combat_feed
+	link_session.combat = explorer.combat
+	link_session.combat_camera = explorer.combat_camera
+	link_session.travel_zoom = explorer.travel_zoom
+	link_session.rig = explorer.rig
+	link_session.actor = explorer.actor
+	link_session.objects_view = explorer.objects_view
+	link_session.xml_stream = explorer.xml_stream
+	link_session.scout = explorer.scout
+	link_session.weather = explorer.weather
+	link_session.weather_view = explorer.weather_view
+	link_session.lighting = explorer.lighting
+	link_session.ground_cover = explorer.ground_cover
+	link_session.world_clock = explorer.world_clock
+	link_session.socials = explorer.socials
+	link_session.social_feed = explorer.social_feed
+	link_session.lifecycle = explorer.lifecycle
+	link_session.mob_db = explorer.mob_db
+	link_session.level_request = explorer.level_request
+	link_session.char_sheet = explorer.char_sheet
+	link_session.char_modes = explorer.char_modes
+	link_session.examine_popup = explorer.examine_popup
+	link_session.editor = explorer.editor
+	link_session.main_menu = explorer.main_menu
+	link_session.commands = explorer.commands
+	link_session.navigator = explorer.navigator
+	link_session.discovery = explorer.discovery
+	link_session.camera_controller = explorer.camera_controller
+	link_session.profiles_controller = explorer.profiles_controller
+	# What the document, the load and the profiles write of the explorer's state (OverlayDocument, StartupWatch, ProfilesController).
+	var map: Contexts.MapContext = explorer.contexts.map
+	map.host_map_path = func() -> String: return explorer.map_path
+	map.host_overlay_path = func() -> String: return explorer.overlay_path
+	map.host_set_overlay_path = func(path: String) -> void: explorer.overlay_path = path
+	map.host_set_overlay = func(adopted: MapOverlay) -> void: explorer.overlay = adopted
+	map.host_set_map_path = func(path: String) -> void: explorer.map_path = path
+	map.host_set_loading = func(on: bool) -> void: explorer.loading = on
+	map.host_set_catalogue = func(catalogue: MapCatalogue) -> void: explorer.catalogue = catalogue
+	map.host_world_surface = func() -> Variant: return explorer.world_surface
+	map.host_set_world_surface = func(surface: Variant) -> void: explorer.world_surface = surface
+	map.host_read_landmarks = explorer.read_landmarks
+	map.host_replace_window = func(fresh: MapWindow) -> void:
+		explorer.remove_child(explorer.window)
+		explorer.window.queue_free()
+		explorer.window = fresh
+		explorer.add_child(fresh)
+	var ui: Contexts.UiContext = explorer.contexts.ui
+	ui.props_report = explorer.props_report
+	ui.host_set_profile_screen = func(screen: ProfileScreen) -> void: explorer.profile_screen = screen
+	ui.host_bind_profile_store = func(store: ProfileStore) -> void: store.bind(explorer)
+	var start: Contexts.StartContext = explorer.contexts.start
+	start.host_worker = func() -> Thread: return explorer.worker
+	start.host_set_worker = func(thread: Thread) -> void: explorer.worker = thread
+	start.host_start_view_mode = func() -> StringName: return explorer.start_view_mode
+	start.host_set_start_view_mode = func(mode: StringName) -> void: explorer.start_view_mode = mode
+	start.host_initial_reference = func() -> String: return explorer.initial_reference
+	start.host_set_initial_reference = func(reference: String) -> void: explorer.initial_reference = reference
+	start.host_auto_load = func() -> bool: return explorer.auto_load
+	session.host_set_profile = func(chosen: Dictionary) -> void: explorer.profile = chosen
+	session.host_set_profiles = func(store: ProfileStore) -> void: explorer.profiles = store
+	session.host_set_knowledge = func(node: ProfileKnowledgeScript) -> void: explorer.knowledge = node
+	session.host_set_race_table = func(table: ProfileRacesScript) -> void: explorer.race_table = table
+	session.host_set_mume_upstream = func(state: String) -> void: explorer.mume_upstream = state
+	var writer: OverlayDocument = explorer.document
+	writer.editor = explorer.editor
+	writer.discovery = explorer.discovery
+	writer.walker = explorer.walker
+	writer.navigator = explorer.navigator
+	writer.camera_controller = explorer.camera_controller
+	writer.startup_watch = explorer.startup_watch
+	var loader: StartupWatch = explorer.startup_watch
+	loader.map_match = explorer.readers.map_match
+	loader.startup = explorer.startup
+	loader.session_controller = explorer.session_controller
+	loader.navigator = explorer.navigator
+	loader.discovery = explorer.discovery
+	loader.camera_controller = explorer.camera_controller
+	loader.editor = explorer.editor
+	loader.zones = explorer.zones
+	loader.mob_panel = explorer.mob_panel
+	loader.room_menu = explorer.room_menu
+	var players: ProfilesController = explorer.profiles_controller
+	players.start_controller = explorer.start_controller
+	players.session_controller = explorer.session_controller
+	players.discovery = explorer.discovery
+	players.main_menu = explorer.main_menu
+	players.navigator = explorer.navigator
+	players.camera_controller = explorer.camera_controller
+	players.editor = explorer.editor
+	players.commands = explorer.commands
+	players.loading_panel = explorer.loading_panel
+	var runner: CommandRunner = explorer.commands
+	runner.session_controller = explorer.session_controller
+	runner.input_controller = explorer.input_controller
+	runner.main_menu = explorer.main_menu
+	runner.room_menu = explorer.room_menu
+	runner.start_controller = explorer.start_controller
+	runner.thing_card = explorer.thing_card
+	runner.ground_loot = explorer.ground_loot
+	runner.examine_popup = explorer.examine_popup
+	explorer.walker.camera_controller = explorer.camera_controller
+	var input: InputController = explorer.input_controller
+	input.commands = explorer.commands
+	input.session_controller = explorer.session_controller
+	input.camera_controller = explorer.camera_controller
+	input.navigator = explorer.navigator
+	input.room_menu = explorer.room_menu
+	input.thing_card = explorer.thing_card
+	input.zones = explorer.zones
+	input.profiles_controller = explorer.profiles_controller
+	input.document = explorer.document
+	input.editor = explorer.editor
+	input.search = explorer.search
+	input.mob_panel = explorer.mob_panel
+	input.collector = explorer.collector
+	input.map_picker = explorer.map_picker
+	input.overlay_picker = explorer.overlay_picker
+	input.save_picker = explorer.save_picker
+	var found: DiscoveryController = explorer.discovery
+	found.walker = explorer.walker
+	found.zones = explorer.zones
+	found.editor = explorer.editor
+	found.navigator = explorer.navigator
+	found.document = explorer.document
+	found.mob_panel = explorer.mob_panel
+	found.main_menu = explorer.main_menu
+	found.camera_controller = explorer.camera_controller
+	var main: MainMenu = explorer.main_menu
+	main.session_controller = explorer.session_controller
+	main.profiles_controller = explorer.profiles_controller
+	main.camera_controller = explorer.camera_controller
+	main.input_controller = explorer.input_controller
+	main.commands = explorer.commands
+	main.discovery = explorer.discovery
+	main.document = explorer.document
+	main.editor = explorer.editor
+	main.navigator = explorer.navigator
+	main.mob_panel = explorer.mob_panel
+	var menu: RoomMenu = explorer.room_menu
+	menu.commands = explorer.commands
+	menu.editor = explorer.editor
+	menu.walker = explorer.walker
+	menu.navigator = explorer.navigator
+	menu.camera_controller = explorer.camera_controller
+	menu.search = explorer.search

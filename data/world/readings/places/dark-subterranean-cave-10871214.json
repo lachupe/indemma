@@ -1,0 +1,73 @@
+{
+ "prompt": "pr-1",
+ "place": "dark-subterranean-cave-10871214",
+ "space": "space:dark-subterranean-cave",
+ "bundle_hash": "79d6a28dc621",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A cave under a bare clearing in the lowlands on the road to Fornost. From the clearing a small path winds down between rocks and bushes into a dark, damp cave; behind a hidden rock slab lies a cavern flooded by a stagnant lake under a low ceiling, with a small rocky beach on its west side, and one can dive into the still, cold water down to the grey rocks of its bottom.",
+ "kind": "cave lake",
+ "rooms": [
+  {
+   "key": "mume:9759325",
+   "name": "Dark Subterranean Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "In this dark cave the damp walls"
+  },
+  {
+   "key": "fp:3276772fce88",
+   "name": "Subterranean Lake",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A large cavern is filled with stagnant murky water."
+  },
+  {
+   "key": "fp:6428c039845e",
+   "name": "Dark Underwater Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The grey rocks below the lake's surface"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:6428c039845e",
+   "exit": "up",
+   "to": "fp:3276772fce88",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "rather than ascending to the surface"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "The grey rocks below the lake's surface",
+   "A small path winds its way up between rocks"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:9759325",
+   "exit": "up",
+   "to": "Lowland Clearing",
+   "what": "a small path winding up between rocks and boulders to dense bushes at the clearing"
+  }
+ ],
+ "doubts": [
+  "The way out up to the clearing is a path that 'winds its way up between rocks and boulders': walked along the ground, not a shaft; it leaves the place, so it is an opening here, and its side is not given.",
+  "The lake cavern and the underwater cave carry no light or sun flag, while the cave beside them is DARK and NO_SUNDEATH; nothing in their text lets light in.",
+  "The lake's surface lies at the cave's level (its beach is to the west, the cave's side): the water room is read at level 0 and the dive one storey down."
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "implied",
+   "brief": "Full body, side view, plain background. A tall tree-shaped giant walking upright: trunk-like body of smooth pale grey bark, long branching arms with twig fingers, root-like feet, a wise bark face with a beard of moss, a crown of pale green beech leaves. No glow. Low-poly, muted earthy colours.",
+   "build": "huge",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "talk"
+   ],
+   "colours": [
+    "smooth beech grey",
+    "moss green",
+    "pale leaf green",
+    "dark root brown"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "new",
+   "height_m": 4.5,
+   "input": {
+    "key": "beechbone the ent",
+    "names": [
+     "Beechbone the Ent"
+    ],
+    "now": {
+     "archetype": "plant",
+     "how": "notable beechbone",
+     "model": "standout7/adventure/Monk.fbx"
+    },
+    "race": "ent",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A tall, tree-like ent with a body of smooth grey beech bark, long limbs that end in twig-like fingers, and a face of bark with a mossy beard. Pale green beech leaves grow from its head and shoulders. It walks slowly and deliberately on root-like feet.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "dc8b259bbbdb",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0053",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Beechbone the Ent",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The name and race say an ent, a beech-like tree-herd. The Monk model in its notable entry is clearly wrong, so a new tree-giant is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:beechbone-the-ent",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "beechbone the ent"
+ }
+}

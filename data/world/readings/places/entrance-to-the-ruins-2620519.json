@@ -1,0 +1,213 @@
+{
+ "prompt": "pr-1",
+ "place": "entrance-to-the-ruins-2620519",
+ "space": "space:entrance-to-the-ruins",
+ "bundle_hash": "5ce4bdc9d919",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small abandoned, burnt-out town on the Road to Tharbad (ruined Andrath): one walks south from the field through a gap in a palisade of tree trunks, past a dusty well, stables and a fallen watchtower, down a debris-strewn street to a market square, a roofless storeroom and the end of the road among wrecked houses. Under two of the houses hidden hatches lead down into a dug root cellar and a web of low tunnels, haunted by spirits and choked with fungus, which join the two houses underground.",
+ "kind": "ruined town",
+ "rooms": [
+  {
+   "key": "mume:16717939",
+   "name": "Entrance to the Ruins",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Smooth tree trunks stuck into the dirt"
+  },
+  {
+   "key": "mume:2692972",
+   "name": "Murky Well",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This is a large courtyard"
+  },
+  {
+   "key": "mume:3306239",
+   "name": "Ruined Stables",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "piles of collapsed wood on rotting hay"
+  },
+  {
+   "key": "mume:5511960",
+   "name": "Street filled with Debris",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Wheel ruts are vaguely identifiable in the dirt"
+  },
+  {
+   "key": "mume:7754105",
+   "name": "Collapsed Watchtower",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "a small, square roof collapsed"
+  },
+  {
+   "key": "mume:14350978",
+   "name": "Road through Andrath",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The road through town curves to"
+  },
+  {
+   "key": "mume:10743087",
+   "name": "Old House",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "remains to cover most of the first floor"
+  },
+  {
+   "key": "mume:510300",
+   "name": "Market Square",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "stalls appeared open to the air"
+  },
+  {
+   "key": "mume:16307071",
+   "name": "Roofless Storeroom",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the roof has long been absent"
+  },
+  {
+   "key": "mume:3796674",
+   "name": "End of the Road",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "with more open space in front of the"
+  },
+  {
+   "key": "mume:2399021",
+   "name": "Crude Root Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "taken there as opposed to the roughly-carved walls"
+  },
+  {
+   "key": "mume:15576431",
+   "name": "Demolished House",
+   "setting": "outdoor_level",
+   "made": "built",
+   "level": 0,
+   "basis": "context",
+   "quote": "flag:SUNDEATH"
+  },
+  {
+   "key": "mume:10419218",
+   "name": "Low Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "The roof of the tunnel is low"
+  },
+  {
+   "key": "mume:605228",
+   "name": "Curving Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "the depth of the tunnel"
+  },
+  {
+   "key": "mume:1487330",
+   "name": "Choking Darkness",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "A short tunnel leads to an unusually large room"
+  },
+  {
+   "key": "mume:15031799",
+   "name": "Dirty Tunnel",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "stated",
+   "quote": "consists of the floorboards and support beams"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:2399021",
+   "exit": "up",
+   "to": "mume:10743087",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "A small hatch in the floor is"
+  },
+  {
+   "from": "mume:15031799",
+   "exit": "up",
+   "to": "mume:15576431",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "consists of the floorboards and support beams"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A small hatch in the floor is",
+   "consists of the floorboards and support beams",
+   "Narrow tunnels to the north,",
+   "map:mm"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:16717939",
+   "exit": "north",
+   "to": "Field in Front of the Ruins",
+   "what": "the path out through the broken palisade onto the open field"
+  },
+  {
+   "room": "mume:5511960",
+   "exit": "east",
+   "to": "Abandoned Tavern",
+   "what": "the doorway of a half-standing tavern beside the street"
+  }
+ ],
+ "doubts": [
+  "Roofless Storeroom is INDOORS terrain but its text says the roof has long been absent and it has SUNDEATH: draw it as a walled shell open to the sky, not a roofed room.",
+  "Demolished House is INDOORS terrain but has SUNDEATH and its text names leaning walls and no roof: draw it as a roofless ruin; a second look should check whether any roof is meant.",
+  "Old House has no sun flag while its text gives only a partial roof (the remains of the second floor cover most of the first): drawn indoors, but it could be checked in game for SUNDEATH.",
+  "Curving Tunnel and Choking Darkness say neither natural nor hewn; written natural like Low Tunnel, but they may be dug like the Root Cellar and Dirty Tunnel they join.",
+  "Crude Root Cellar and Dirty Tunnel are cellars under houses: the drawing should keep the Root Cellar under the Old House and the Dirty Tunnel under the Demolished House, although MMapper's sheet draws each one cell west of its house.",
+  "Abandoned Tavern stands on the same street in the same ruined town but is left outside this place; it probably belongs to it.",
+  "The depth of the cellar and tunnels below the street is not given; written one storey."
+ ]
+}

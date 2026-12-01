@@ -1,0 +1,80 @@
+---
+id: "MAPEDIT.456"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "90f00447266c5a65e5f941cd5f04ac30"
+requested_at: "2026-11-07T01:03:29Z"
+stage: "shots"
+stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+---
+
+# MAPEDIT.456 — again, the chimney
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "12077",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "12077"
+  },
+  "created_at": "2026-11-07T01:03:29Z",
+  "description": "again, the chimney",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "90f00447266c5a65e5f941cd5f04ac30",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          252.0,
+          -162.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          252.0,
+          -162.0,
+          0.604407250881195
+        ]
+      },
+      "key": "mume:10706692",
+      "map_id": "12077",
+      "mmapper_cell": [
+        252,
+        -162,
+        0
+      ],
+      "name": "By the Neglected Cottage"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): not a hand fix: the Durin's Chimney shaft at By the Neglected Cottage is FIX.374 (as 386, 389, 399, 422). Visual acceptance: with FIX.374.

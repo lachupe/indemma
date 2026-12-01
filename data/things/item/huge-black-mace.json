@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A mace made of black metal, upright, side view, plain background. It has a long smooth slender shaft with a short leather-wrapped grip. A large open cage-shaped head is formed by six curved flanges joined at top and bottom. Matte black and dark grey, no ornament.",
+   "category": "weapon",
+   "colours": [
+    "matte black",
+    "dark grey",
+    "black leather grip"
+   ],
+   "condition": "used",
+   "culture": "mordor",
+   "doubts": [
+    "The maker is not named; the Mordor culture is inferred from the anti-good and anti-neutral flags."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "attacking": "excellent",
+     "aura": [
+      "magical"
+     ],
+     "damage": "considerable",
+     "defending": "poor",
+     "speed": "slow",
+     "weapon_class": "crushing",
+     "weight_words": "six pounds",
+     "wield": "wielded one-handed"
+    },
+    "damage": 13.7,
+    "description": "This formidable weapon has been forged from a strange, black material, much\ntoo heavy to be iron-shod wood or even solid iron. The long, smooth shaft\nalmost seems too slender to support the enormous, cage-shaped head, but the\nmassive strength of the material makes it hold. Judging from the hilt, the\nweapon is supposed to be wielded single-handed, but its sheer weight makes\nthis seem like an almost impossible task for anyone save the strongest of\nwarriors. Once swung properly though, this cruel mace is perfectly designed\nto pound and smash through anything that might dare stand in its way.",
+    "flags": [
+     "Magic",
+     "Anti-good",
+     "Anti-neutral",
+     "Eff vs dwarf/metal/spell"
+    ],
+    "identify": "metal crushing weapon",
+    "key": "huge, black mace",
+    "keywords": [
+     "mace",
+     "black",
+     "huge",
+     "cweapon"
+    ],
+    "names": [
+     "the huge, black mace"
+    ],
+    "now": {},
+    "type": "Crushing Weapons",
+    "weight": 278
+   },
+   "kit": "mace",
+   "look": "A long, smooth, slender shaft of black metal with a short wrapped hilt. At the top is an oversized open cage-shaped head made of curved flanges that meet at the top and bottom. It is all one dark, dense, unornamented material and looks cruel and well made.",
+   "material": [
+    "black metal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "2319b6eac966",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0016",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The long, smooth shaft almost seems too slender to support the enormous, cage-shaped head",
+   "shown": "in hand",
+   "size_m": [
+    0.85,
+    0.2,
+    0.2
+   ],
+   "v": "iw-1",
+   "why": "The text describes a slender smooth shaft carrying an enormous cage-shaped head of strange black material, which is distinct from the stock mace kit. Its anti-good flag points to a servant of the Enemy."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:huge-black-mace",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "huge, black mace"
+ }
+}

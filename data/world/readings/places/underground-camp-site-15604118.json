@@ -1,0 +1,88 @@
+{
+ "prompt": "pr-1",
+ "place": "underground-camp-site-15604118",
+ "space": "space:underground-camp-site",
+ "bundle_hash": "418d24619566",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A small crack in the eastern slope of a sunken bowl in the plains leads into a round, warm cavern used as a camp, with a circle of stones for a fire and a carved niche. From its north wall carved pillars frame steps up into a natural stair of cracks in the rock, which climbs to a narrow opening in the ceiling and out onto an open rock shelf a little above the plain, overlooking the hollow.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:3003202",
+   "name": "Underground Camp Site",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "area opens up inside the rock"
+  },
+  {
+   "key": "mume:11548547",
+   "name": "Natural Staircase",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 1,
+   "basis": "stated",
+   "quote": "a narrow opening in the ceiling"
+  },
+  {
+   "key": "mume:12542305",
+   "name": "Rock Shelf",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 2,
+   "basis": "stated",
+   "quote": "under the vastness of the sky"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:3003202",
+   "exit": "up",
+   "to": "mume:11548547",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "staircase leading up"
+  },
+  {
+   "from": "mume:11548547",
+   "exit": "up",
+   "to": "mume:12542305",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a narrow opening in the ceiling"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "staircase leading up",
+   "a narrow opening in the ceiling",
+   "leads to a mossy stairway",
+   "This narrow ledge opens a bit above the plain"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:3003202",
+   "exit": "west",
+   "to": "Sunken Patch of Ground",
+   "what": "a small crack between shelves of sand and rock on the bowl's eastern slope, behind a door"
+  }
+ ],
+ "doubts": [
+  "The camp is a cavern whose niche and pillars are carved but whose shape is not said to be dug; I wrote hewn, and a second look should decide whether natural rock with carved features reads better.",
+  "The text gives no side for the Rock Shelf against the Natural Staircase beyond the opening overhead; only MMapper's sheet puts it east, so draw the shelf above the stair's top and check its side.",
+  "The Rock Shelf overlooks a hollow in the grasslands, probably the Sunken Patch of Ground, yet has no exit to it; the drawing should set the shelf on the bowl's rim above the crack without adding a way.",
+  "How high the climb from the camp to the shelf is stays open: the shelf is only a bit above the plain while the camp lies below it inside the rock, so the two storeys may be less than full storeys.",
+  "The way from the camp up the stair is drawn along to the north from the steps in the northern wall, while the stair itself climbs straight to the ceiling; check that the stair room sits north of the camp and the shelf over the stair."
+ ]
+}

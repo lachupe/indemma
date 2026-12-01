@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round bronze finger ring with a square silver setting on top holding a smooth domed milky blue opal, side view at a slight angle, plain background, dull worn bronze, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull bronze",
+    "soft silver",
+    "milky blue"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a few ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a lustrous opal.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "bronze ring with a lustrous blue gem",
+    "keywords": [
+     "ring",
+     "bronze",
+     "lustrousblue-ring",
+     "lustrous",
+     "blue"
+    ],
+    "names": [
+     "a bronze ring with a lustrous blue gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 8
+   },
+   "kit": "",
+   "look": "A plain round bronze finger band with a small maker's mark inside. On top is a square silver setting holding a smooth domed blue opal with a milky sheen. The bronze is softly worn.",
+   "material": [
+    "bronze",
+    "silver",
+    "opal"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "f545ccd85663",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The ring has been embedded with a lustrous opal.",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round band and a square silver setting set with a lustrous opal; the name makes it blue. An opal is usually cut smooth and domed."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bronze-ring-with-a-lustrous-blue-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bronze ring with a lustrous blue gem"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "man",
+   "basis": "stated",
+   "brief": "A weary ragged man, full body, neutral A-pose, plain background: gaunt unshaven face, tangled dark hair, torn faded grey wool cloak, dirty linen shirt, mud-stained brown trousers, worn split leather boots, empty hands, slightly stooped, low-poly, muted colours",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "stumble"
+   ],
+   "colours": [
+    "mud brown",
+    "faded grey wool",
+    "dirty linen",
+    "worn leather"
+   ],
+   "culture": "bree-land",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.75,
+   "input": {
+    "key": "line:a bedraggled man stumbles as best he can across the terrain",
+    "names": [],
+    "now": {
+     "archetype": "man",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "room": [
+     "A bedraggled man stumbles as best he can across the terrain."
+    ],
+    "zones": [
+     "the Old East Road"
+    ]
+   },
+   "look": "A worn-out traveller in torn, mud-stained wool and a ragged cloak, unshaven, with tangled hair. He has no pack or weapon. He stoops and stumbles from weariness.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "391ba3556979",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A bedraggled man stumbles as best he can across the terrain.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The adventurer body fits a traveller. The room calls for him to be made bedraggled and stumbling, so this is a recolour, a strip of his gear, and a stumbling walk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-bedraggled-man-stumbles-as-best-he-can-across-the-terrain",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a bedraggled man stumbles as best he can across the terrain"
+ }
+}

@@ -1,0 +1,40 @@
+{
+	"_comment": "Single Meshy community models drawn as the way into an instance (TODO FEAT.7): a ruined arch, a broken castle's keep, wall and tower, and a skull gate for evil places. Each was remeshed by Meshy (tools/meshy/meshy.py remesh, about 8,000 triangles, 5 credits each), split whole with its own textures (tools/meshy_kit/split.py --whole --metallic 0) and finished at 1024 px (tools/blender/meshy_finish.py --smooth); installed with install.py --no-blender. EntranceModels picks among the pieces of a look by a hash of the space (docs/meshy-kits.md, Entrances).",
+	"kit": "entrances",
+	"culture": "general: ruins anywhere; the white castle for keeps and towers of Men; the skull gate only in orcish and evil places",
+	"dest": "assets/props/meshy-entrances",
+	"piece_prefix": "entrance_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-entrances-2026-10-07",
+		"name": "Meshy community entrances: Mystical Ruins (a ruined arch over stairs), Infernal Skull Portal, and the keep, wall with towers and tower of the Medieval Castle set",
+		"author": "Meshy community members (names not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community pages, per the user)",
+		"attribution_required": false,
+		"imported_formats": ["glb", "jpg"],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloads kept with Meshy's remesh output under storage/meshy/<job>/ (download.glb or source.glb, model.glb, tasks.jsonl). Remesh tasks: single-mystical-ruins 01a11384-f351-71ad-b807-3b07f54605c9 (10,000 asked, of a 400,000-triangle thinning, thinned.glb), single-infernal-skull-portal 01a11375-20b1-7350-a799-ebc0fb88ca37 (8,000), castle-tower 01a11392-b599-7477-bf21-570d7e0c6e8c, castle-wall-towers 01a11392-b64e-744c-b6ca-b6faf5f05204, castle-keep 01a11392-b693-7025-8819-72c14f3c7389 (8,000 each).",
+			"The Medieval Castle download (storage/meshy/kit-medieval-castle/download.glb, 1.79 million triangles) was split by tools/meshy_kit/split.py into six items; items 3 (a tower, 45,000 triangles), 4 (a wall with towers, 337,000) and 5 (a keep with flags, 377,000) were remeshed (source.glb in each job); 1, 2 (small) and 6 (the whole castle cluster, 1,009,000) were not.",
+			"The ruined arch was decimated from Meshy's 21,374 triangles to 10,000 in Blender (a remeshed closed surface, which keeps its shape).",
+			"The castle tower (item 3) came with two parts hanging in the air: a sliver of 66 triangles 0.32 over its top (the model's box 2.0 tall for a tower of 1.45) and a round drum of 1,270 triangles 0.32 over the walls under it, nothing holding it. Both taken out of the installed file with tools/meshy_kit/drop_floaters.py --write (TODO MAPEDIT.18, 2026-10-08; 8,285 triangles to 6,949); a new install from the kit's source needs it again."
+		]
+	},
+	"items": {
+		"1": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, "name": "Entrance_Ruined_Arch", "piece": "ruined_arch", "what": "ruined stone arch over a short flight of steps (Mystical Ruins); the steps' foot is the front (+Z)",
+			"source_file": {"path": "single-mystical-ruins/model.glb", "name": "model.glb"}, "tris": 10000,
+			"entrance": {"looks": ["ruin"], "tallest": 6.5}},
+		"2": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, "name": "Entrance_Skull_Gate", "piece": "skull_gate", "what": "dark demonic gate of skulls and spikes over steps (Infernal Skull Portal), for orcish and evil places only; the steps' foot is the front (+Z)",
+			"source_file": {"path": "single-infernal-skull-portal/model.glb", "name": "model.glb"},
+			"entrance": {"looks": ["evil"], "tallest": 7.5}},
+		"3": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, "name": "Entrance_Castle_Tower", "piece": "castle_tower", "what": "square castle tower of white stone with battlements (Medieval Castle item 3)",
+			"source_file": {"path": "castle-tower/model.glb", "name": "model.glb"},
+			"entrance": {"looks": ["tower"]}},
+		"4": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, "name": "Entrance_Castle_Wall_Towers", "piece": "castle_wall_towers", "what": "stretch of white castle wall between a round tower and square towers (Medieval Castle item 4); never a gate (FIX.522: no entrance look)",
+			"source_file": {"path": "castle-wall-towers/model.glb", "name": "model.glb"}},
+		"5": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, "name": "Entrance_Castle_Keep", "piece": "castle_keep", "what": "white castle keep of tall towers with flags (Medieval Castle item 5); never a gate (FIX.522: no entrance look)",
+			"source_file": {"path": "castle-keep/model.glb", "name": "model.glb"}}
+	},
+	"assign": {}
+}

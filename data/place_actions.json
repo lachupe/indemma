@@ -1,0 +1,60 @@
+{
+	"schema": 1,
+	"about": "Place actions (TODO 8.13 step 6, docs/action-rules.md 1.6): what can be done at one door of one room, or at any door in some state. Read by src/runtime/session/place_actions.gd, which documents every field; shown by the door row (src/runtime/hud/door_row.gd) as a lit button and by the smart panel as its row 11. Nothing here sends anything: an offer is sent only by the player's press, and one press sends one command. The player's own entries go in user://place_actions.json (the same format; an entry there replaces the shipped one of the same id, and {\"id\": .., \"disabled\": true} takes one away).",
+	"how_to_add": "Copy an entry, give it an id of its own, the room as mume:<server id> (MMapper's server id of the room, shown in the room panel) or {\"any_room\": true}, the exit's direction, a label, ONE command with $door and $dir, what it requires, the door's state it applies in (when) and ends in (until), and where it is known from (source). A door's name may stand in `where.door` only with `door_from` saying how it is known: user-logs (the player typed it in his own logs), user, or mume (MUME printed it). Never a hidden door's name from the map: MUME's rules forbid that.",
+	"actions": [
+		{
+			"id": "unqalome.backroom.ice",
+			"where": {"room": "mume:5988992", "exit": "west", "door": "door", "door_from": "user-logs"},
+			"door_note": "The map marks this exit DOOR and SPECIAL, not HIDDEN, and gives it no name; `door` is what the user typed at it (log-2005.11.02-01.27.58.txt:23473).",
+			"label": "Melt the ice",
+			"command": "cast '$spell' $door",
+			"requires": [{"spell": "burning hands"}, {"mana": "spell"}],
+			"alternatives": [
+				{"requires": [{"spell": "fireball"}, {"mana": "spell"}], "source": ["the user, 2026-10-01: fireball melts it too (not in the logs)"]}
+			],
+			"when": [{"door": "iced"}],
+			"until": [{"door": "molten"}, {"door": "open"}],
+			"repeat": true,
+			"answers": {"again": "Some of the ice melts down.", "done": "The ice layer is completely molten!"},
+			"source": ["log-2005.11.02-01.27.58.txt:23464-23477", "log-2005.09.05-19.23.16.txt:66914"],
+			"verified": "logs 2005-2006, not live",
+			"added": {"by": "research 8.13", "on": "2026-10-01"}
+		},
+		{
+			"id": "unqalome.icemound.ice",
+			"where": {"room": "mume:9049025", "exit": "down", "door": "stonedoor", "door_from": "user-logs"},
+			"door_note": "DOOR and SPECIAL in the map, not HIDDEN, no name there; `stonedoor` is what the user typed at it (log-2005.09.21-01.39.48.txt:26013-26044).",
+			"label": "Melt the ice",
+			"command": "cast '$spell' $door",
+			"requires": [{"spell": "burning hands"}, {"mana": "spell"}],
+			"alternatives": [
+				{"requires": [{"spell": "fireball"}, {"mana": "spell"}], "source": ["the user, 2026-10-01: fireball melts it too (not in the logs)"]}
+			],
+			"when": [{"door": "iced"}],
+			"until": [{"door": "molten"}, {"door": "open"}],
+			"repeat": true,
+			"answers": {"again": "Some of the ice melts down.", "done": "The ice layer is completely molten!"},
+			"note": "then unlock and open: a fragile key that breaks",
+			"source": ["log-2005.09.21-01.39.48.txt:26013-26051"],
+			"verified": "logs 2005-2006, not live",
+			"added": {"by": "research 8.13", "on": "2026-10-01"}
+		},
+		{
+			"id": "any.blocked-door.rock",
+			"where": {"any_room": true},
+			"label": "Use rock",
+			"command": "use rock $door $dir",
+			"requires": [{"item": "rock"}],
+			"alternatives": [
+				{"label": "Get rock", "command": "get rock $container", "requires": [{"item": "rock", "in": "container"}]}
+			],
+			"when": [{"door": "blocked"}],
+			"until": [{"door": "open"}],
+			"note": "His alias sent three commands (get rock backpack; use rock ${door}; get rock). One press sends one: with the rock in a container the offer is Get rock, with it at hand Use rock; picking the rock up again is his own.",
+			"source": ["/home/aza/data/powwow/m:84-85", "log-2005.10.04-03.05.23.txt:46509-46533"],
+			"verified": "logs 2005-2006, not live",
+			"added": {"by": "research 8.13", "on": "2026-10-01"}
+		}
+	]
+}

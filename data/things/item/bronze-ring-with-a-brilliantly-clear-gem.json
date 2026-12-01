@@ -1,0 +1,87 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain round bronze finger ring with a square silver setting on top holding a clear colourless faceted gemstone, side view at a slight angle, plain background, dull worn bronze, no glow.",
+   "category": "jewel",
+   "colours": [
+    "dull bronze",
+    "soft silver",
+    "clear"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "Corberyl is not a known stone; it is shown as a clear gem, as the name says."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of ounces"
+    },
+    "description": "The ring is round and perfectly shaped to fit around a finger. Only a small marking can be found on the inside of the ring, a signature of the silversmith that forged it. The top of the ring features a square, silver setting with room for a gem. The ring has been embedded with a corberyl.",
+    "flags": [
+     "Anti-summoning"
+    ],
+    "identify": "object",
+    "key": "bronze ring with a brilliantly clear gem",
+    "keywords": [
+     "ring",
+     "bronze",
+     "clear-ring",
+     "brilliantly-clear"
+    ],
+    "names": [
+     "a bronze ring with a brilliantly clear gem"
+    ],
+    "now": {},
+    "type": "Object",
+    "weight": 6
+   },
+   "kit": "",
+   "look": "A plain round bronze finger band with a small maker's mark inside. On top is a square silver setting holding a clear, colourless faceted gem. The bronze is softly worn.",
+   "material": [
+    "bronze",
+    "silver",
+    "gemstone"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "be199479d662",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The top of the ring features a square, silver setting with room for a gem.",
+   "shown": "worn",
+   "size_m": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes a round band, a square silver setting and a clear corberyl gem. It is worn on a finger."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bronze-ring-with-a-brilliantly-clear-gem",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bronze ring with a brilliantly clear gem"
+ }
+}

@@ -1,0 +1,47 @@
+# The release set of pack zones (FEAT.440, ADR 0196): files of the library pack that a release holds, one a
+# line, relative to assets/zones/. Their .import and the folders' READMEs and licences go with them.
+# Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
+# drawn. tools/asset_census.py check fails on a used file missing here.
+areas/ancient-broken-road.jpg
+areas/angmar.jpg
+areas/barrow-downs.jpg
+areas/blue-mountains.jpg
+areas/bree.jpg
+areas/central-anduin-vale.jpg
+areas/dol-guldur.jpg
+areas/dunland.jpg
+areas/emyn-nu-fuin.jpg
+areas/eregion.jpg
+areas/ettenmoors.jpg
+areas/fangorn.jpg
+areas/fornost.jpg
+areas/gladden-fields.jpg
+areas/goblin-town.jpg
+areas/grey-havens.jpg
+areas/isengard.jpg
+areas/lhun-valley.jpg
+areas/lorien-surroundings.jpg
+areas/lorien.jpg
+areas/midgewaters.jpg
+areas/misty-mountains.jpg
+areas/moria.jpg
+areas/northern-anduin-vale.jpg
+areas/old-east-road.jpg
+areas/old-forest-road.jpg
+areas/old-forest.jpg
+areas/ost-in-edhil.jpg
+areas/redhorn-pass.jpg
+areas/rivendell.jpg
+areas/road-to-fornost.jpg
+areas/road-to-grey-havens.jpg
+areas/road-to-tharbad.jpg
+areas/rohan.jpg
+areas/shire.jpg
+areas/southern-mirkwood.jpg
+areas/swanfleet.jpg
+areas/tharbad.jpg
+areas/tower-hills.jpg
+areas/troll-warrens.jpg
+areas/trollshaws.jpg
+areas/valinor.jpg
+areas/weathertop.jpg

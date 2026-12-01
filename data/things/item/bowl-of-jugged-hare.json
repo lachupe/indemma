@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A deep plain brown clay bowl, three-quarter view, plain background. It holds dark brown broth with large meat joints, sliced orange carrots, pale onion, green celery and plump round cream-coloured dumplings.",
+   "category": "other",
+   "colours": [
+    "dark brown",
+    "dull orange",
+    "pale cream",
+    "dull green"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The bowl's material is not stated."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "Large joints of meat sit amid coarsely sliced carrots, onions and celery, in a rich broth, seasoned with herbs. Plump herb dumplings fill out the meal.",
+    "identify": "food",
+    "key": "bowl of jugged hare",
+    "keywords": [
+     "stew",
+     "jugged",
+     "hare",
+     "bowl",
+     "food"
+    ],
+    "names": [
+     "a bowl of jugged hare"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A deep bowl of rich brown broth holding large joints of hare. Coarsely sliced carrots, onions and celery and plump round dumplings fill it out.",
+   "material": [
+    "clay",
+    "food"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0a1444e62e1c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0006",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Large joints of meat sit amid coarsely sliced carrots, onions and celery",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "v": "iw-1",
+   "why": "The text names large joints of meat, sliced vegetables and herb dumplings in a rich broth. It is food kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:bowl-of-jugged-hare",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "bowl of jugged hare"
+ }
+}

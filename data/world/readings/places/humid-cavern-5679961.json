@@ -1,0 +1,58 @@
+{
+ "prompt": "pr-1",
+ "place": "humid-cavern-5679961",
+ "space": "space:humid-cavern",
+ "bundle_hash": "950ec28b0d2a",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A spiders' den dug into the earth under a dark forest: through a hidden trap of dirt clods under the Treetop Canopy one drops into a reeking chamber hung with cobwebs and roots, and south of it lies the spider's lair, earthen walls draped in webs and bone shards. A second way in falls from the Forest of Shadows straight into the lair, with no way back up there.",
+ "kind": "burrow",
+ "rooms": [
+  {
+   "key": "mume:11139000",
+   "name": "Humid Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "in these subterranean confines"
+  },
+  {
+   "key": "mume:12609419",
+   "name": "The Lair of the Spider",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "The earthen walls are draped in layers"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "Old cobwebs hang from dirt-clotted roots above",
+   "The earthen walls are draped in layers"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:11139000",
+   "exit": "up",
+   "to": "Treetop Canopy",
+   "what": "a hidden opening of dirt clods up into the forest floor"
+  },
+  {
+   "room": "mume:12609419",
+   "exit": "",
+   "to": "Forest of Shadows",
+   "what": "a one-way drop from the forest floor into the lair"
+  }
+ ],
+ "doubts": [
+  "Both rooms are INDOORS on MMapper's sheet but their text is an earthen den under tree roots: drawn under_rock, not as a building.",
+  "Whether the den is a natural hollow or burrowed by the spiders is not said; written natural, which the drawing could change to hewn earth.",
+  "The way in from the Forest of Shadows into the Lair of the Spider has no way back; check in the game whether it is a fall or a hidden door that only opens from above."
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single round meat pie, light flaky golden-brown pastry crust with crimped edge and a small steam vent showing dark minced filling, sitting upright, side three-quarter view, plain light background, simple low-poly shapes, muted warm browns",
+   "category": "other",
+   "colours": [
+    "pale golden brown",
+    "dark brown",
+    "cream"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "This pie has a light and flaky crust. The meat of the pie smells well seasoned with a nutty flavour.",
+    "identify": "food",
+    "key": "mince-pie",
+    "keywords": [
+     "pie",
+     "mince",
+     "mince-pie"
+    ],
+    "names": [
+     "a mince-pie"
+    ],
+    "now": {},
+    "type": "Food",
+    "weight": 96
+   },
+   "kit": "",
+   "look": "A round baked pie with a golden, flaky top crust, crimped at the edge and slashed with a small vent. A filling of dark seasoned mince shows at the vent. It is homely, freshly baked and unmarked.",
+   "material": [
+    "pastry",
+    "meat"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "1de45c9e3f0a",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0033",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "This pie has a light and flaky crust.",
+   "shown": "not shown",
+   "size_m": [
+    0.18,
+    0.18,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The description names a light and flaky crust and a seasoned meat filling. It is food that stays in the pack, so no weapon kit applies and nothing is shown on the figure."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:mince-pie",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "mince-pie"
+ }
+}

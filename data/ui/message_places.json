@@ -1,0 +1,558 @@
+{
+	"_about": [
+		"Where each game message is shown (FEAT.419, ADR 0184): one table, read in one place; no view decides on its own.",
+		"places: where a message can be shown. classes: the kinds of message, each with the place its lasting state stands (state) and the side of the status line it stands on (side: good, bad, lock, neutral). rows: the place of the moment itself, per class, phase and severity; a severity 'critical' row wins over the 'any' row of the same class and phase.",
+		"phase: got (it starts), continuing (it goes on: a repeat, a bleed tick), refreshed (renewed), partly_cured (some of it taken away), lost (it ends).",
+		"effects: every effect name the client, MMapper or the community table (data/ui/effect_timings.json) knows, with its class. critical: the phases in which it is critical. word: its word stands beside its icon (FEAT.412's important list); word_when and critical_when for a wound name MUME's severity words. community: the community table's name when it differs. contested: the sources disagree on its timing or on the line that starts it, so no countdown is drawn (ADR 0184) until a capture settles it.",
+		"Rules, for every row: the Log and the game text always hold the line as well, and nothing else is shown twice; a continuing message updates its cell in place and never notifies again; change notices that come in a fight join into one line per effect; a reply to a command the player typed stays in the game text; no sound.",
+		"Read by MessagePlaces (src/runtime/session/message_places.gd), the one reader; checked by tests/test_message_places.py; the census tools/messages_census.py reads it too."
+	],
+	"places": {
+		"log": "the Log (src/runtime/session/important_log.gd, MMapper.Log.Line): every game message that MMapper's rules rank above 0, always",
+		"terminal": "the game text (MMapper.Terminal.Output): every line, always; the only place of a reply to a command the player typed",
+		"frame": "the row under the player's portrait (src/runtime/hud/character_effects.gd): the good effects that last, one icon each, a click casts a good spell again (ADR 0191)",
+		"status": "the troubles' column at the right edge (src/runtime/hud/effects_strip.gd; ADR 0191): what harm lasts, one row per effect, the newest at the foot, updated in place",
+		"change": "the change notices at the lower right (src/runtime/hud/effect_notices.gd): a short fading line when something starts, is renewed or ends",
+		"alert": "the alert beside the player's frame, top left (src/runtime/hud/highlight_notice.gd): what changes what the player must do now",
+		"none": "no place of its own (the Log and the game text still hold the line)"
+	},
+	"classes": {
+		"spell": {
+			"about": "a good spell on the player (armour, sanctuary)",
+			"state": "frame",
+			"side": "good"
+		},
+		"boon": {
+			"about": "a good effect that is not a spell: a potion, a draught, an item, a horn",
+			"state": "frame",
+			"side": "good"
+		},
+		"trouble": {
+			"about": "a lasting bad effect that slows or weakens (tiredness, lethargy, disease)",
+			"state": "status",
+			"side": "bad"
+		},
+		"condition": {
+			"about": "a sudden harmful condition that changes what to do now (poison, blindness, sleep, paralysis, webs)",
+			"state": "status",
+			"side": "bad"
+		},
+		"wound": {
+			"about": "a wound, one per wound as stat lists it; its severity word is MUME's (light, deep, serious, critical, grievous)",
+			"state": "status",
+			"side": "bad"
+		},
+		"bleeding": {
+			"about": "bleeding from open wounds, renewed by each bleed line",
+			"state": "status",
+			"side": "bad"
+		},
+		"need": {
+			"about": "hunger and thirst",
+			"state": "status",
+			"side": "bad"
+		},
+		"lock": {
+			"about": "why the player cannot quit, leave or hide now (noquit, novoid, nosneak, panic)",
+			"state": "status",
+			"side": "lock"
+		},
+		"heal": {
+			"about": "a heal or cure taking some harm away (cure light, cure critic): no state of its own",
+			"state": "none",
+			"side": "neutral"
+		},
+		"being": {
+			"about": "a state of being, neither good nor bad (mandos sleep, comfortable)",
+			"state": "frame",
+			"side": "neutral"
+		},
+		"other": {
+			"about": "an effect on somebody else or a thing, timed by the player (a blinded target, a stored spell, a follower): a group of its own later",
+			"state": "none",
+			"side": "neutral"
+		},
+		"reply": {
+			"about": "the game's reply to a command (stat, score, eat, inventory): not an effect",
+			"state": "none",
+			"side": "neutral"
+		}
+	},
+	"rows": [
+		{
+			"class": "spell",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "spell",
+			"phase": "refreshed",
+			"severity": "any",
+			"place": "change",
+			"note": "the same line counts up (×2), never a second line"
+		},
+		{
+			"class": "spell",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "spell",
+			"phase": "lost",
+			"severity": "critical",
+			"place": "alert",
+			"note": "a protection lost (sanctuary, armour, shield)"
+		},
+		{
+			"class": "boon",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "boon",
+			"phase": "refreshed",
+			"severity": "any",
+			"place": "change",
+			"note": "the same line counts up (×2), never a second line"
+		},
+		{
+			"class": "boon",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "boon",
+			"phase": "lost",
+			"severity": "critical",
+			"place": "alert",
+			"note": "a protection lost (sanctuary, armour, shield)"
+		},
+		{
+			"class": "trouble",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "trouble",
+			"phase": "continuing",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "trouble",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "condition",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "condition",
+			"phase": "got",
+			"severity": "critical",
+			"place": "alert"
+		},
+		{
+			"class": "condition",
+			"phase": "continuing",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "condition",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "wound",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "wound",
+			"phase": "got",
+			"severity": "critical",
+			"place": "alert",
+			"note": "a critical or grievous wound"
+		},
+		{
+			"class": "wound",
+			"phase": "continuing",
+			"severity": "any",
+			"place": "none",
+			"note": "a bind or clean changes the cell, says nothing"
+		},
+		{
+			"class": "wound",
+			"phase": "partly_cured",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "wound",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "bleeding",
+			"phase": "got",
+			"severity": "any",
+			"place": "alert"
+		},
+		{
+			"class": "bleeding",
+			"phase": "continuing",
+			"severity": "any",
+			"place": "none",
+			"note": "each bleed line renews the cell in place"
+		},
+		{
+			"class": "bleeding",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "need",
+			"phase": "got",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "need",
+			"phase": "continuing",
+			"severity": "any",
+			"place": "none",
+			"note": "'You are hungry.' repeats; it never notifies again"
+		},
+		{
+			"class": "need",
+			"phase": "lost",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "lock",
+			"phase": "got",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "lock",
+			"phase": "lost",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "heal",
+			"phase": "partly_cured",
+			"severity": "any",
+			"place": "change"
+		},
+		{
+			"class": "being",
+			"phase": "got",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "being",
+			"phase": "lost",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "other",
+			"phase": "got",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "other",
+			"phase": "refreshed",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "other",
+			"phase": "lost",
+			"severity": "any",
+			"place": "none"
+		},
+		{
+			"class": "reply",
+			"phase": "got",
+			"severity": "any",
+			"place": "terminal",
+			"note": "a reply to what the player typed stays in the game text only"
+		}
+	],
+	"effects": {
+		"armour": {
+			"class": "spell",
+			"critical": [
+				"lost"
+			]
+		},
+		"shield": {
+			"class": "spell",
+			"critical": [
+				"lost"
+			]
+		},
+		"strength": {
+			"class": "spell"
+		},
+		"bless": {
+			"class": "spell"
+		},
+		"breath of briskness": {
+			"class": "spell"
+		},
+		"sense life": {
+			"class": "spell"
+		},
+		"shroud": {
+			"class": "spell"
+		},
+		"detect magic": {
+			"class": "spell"
+		},
+		"night vision": {
+			"class": "spell"
+		},
+		"detect invisibility": {
+			"class": "spell"
+		},
+		"detect evil": {
+			"class": "spell"
+		},
+		"watch room": {
+			"class": "spell"
+		},
+		"invisibility": {
+			"class": "spell"
+		},
+		"shadow-veil": {
+			"class": "spell"
+		},
+		"sanctuary": {
+			"class": "spell",
+			"critical": [
+				"lost"
+			]
+		},
+		"protection from evil": {
+			"class": "spell"
+		},
+		"battle glory": {
+			"class": "boon"
+		},
+		"blood of sauron": {
+			"class": "boon"
+		},
+		"orkish draught": {
+			"class": "boon"
+		},
+		"potion": {
+			"class": "boon"
+		},
+		"miruvor": {
+			"class": "boon"
+		},
+		"antidote": {
+			"class": "boon"
+		},
+		"growth": {
+			"class": "boon"
+		},
+		"second wind": {
+			"class": "boon"
+		},
+		"anger": {
+			"class": "boon"
+		},
+		"shadow-link": {
+			"class": "boon"
+		},
+		"spectral health": {
+			"class": "boon"
+		},
+		"a pitch-black robe (pale tones)": {
+			"class": "boon"
+		},
+		"a pure white robe (pale tones)": {
+			"class": "boon"
+		},
+		"heightened senses": {
+			"class": "boon"
+		},
+		"dark aura": {
+			"class": "boon",
+			"contested": true
+		},
+		"haste": {
+			"class": "boon",
+			"community": "haste (active)"
+		},
+		"tiredness": {
+			"class": "trouble"
+		},
+		"haggardness": {
+			"class": "trouble"
+		},
+		"lethargy": {
+			"class": "trouble"
+		},
+		"depression": {
+			"class": "trouble"
+		},
+		"disorientation": {
+			"class": "trouble"
+		},
+		"disease": {
+			"class": "trouble"
+		},
+		"chill touch": {
+			"class": "trouble"
+		},
+		"smother": {
+			"class": "trouble",
+			"community": "smothered"
+		},
+		"winded": {
+			"class": "trouble",
+			"contested": true
+		},
+		"torpor": {
+			"class": "trouble"
+		},
+		"heavy burden": {
+			"class": "trouble"
+		},
+		"heightened senses (faded)": {
+			"class": "trouble",
+			"contested": true
+		},
+		"dark aura (faded)": {
+			"class": "trouble",
+			"contested": true
+		},
+		"haste (recovery)": {
+			"class": "trouble",
+			"contested": true
+		},
+		"poison": {
+			"class": "condition",
+			"word": true,
+			"critical": [
+				"got"
+			]
+		},
+		"blindness": {
+			"class": "condition",
+			"word": true,
+			"critical": [
+				"got"
+			]
+		},
+		"sleep": {
+			"class": "condition",
+			"word": true,
+			"critical": [
+				"got"
+			]
+		},
+		"paralysis": {
+			"class": "condition",
+			"word": true,
+			"critical": [
+				"got"
+			]
+		},
+		"entangled": {
+			"class": "condition",
+			"word": true,
+			"critical": [
+				"got"
+			]
+		},
+		"dreaming": {
+			"class": "condition",
+			"word": true
+		},
+		"blindfolded": {
+			"class": "condition",
+			"word": true
+		},
+		"wound": {
+			"class": "wound",
+			"word_when": [
+				"critical",
+				"grievous"
+			],
+			"critical_when": [
+				"critical",
+				"grievous"
+			]
+		},
+		"bleeding": {
+			"class": "bleeding",
+			"word": true
+		},
+		"hunger": {
+			"class": "need",
+			"word": true
+		},
+		"thirst": {
+			"class": "need",
+			"word": true
+		},
+		"noquit": {
+			"class": "lock"
+		},
+		"novoid": {
+			"class": "lock"
+		},
+		"nosneak": {
+			"class": "lock"
+		},
+		"panic": {
+			"class": "lock",
+			"word": true
+		},
+		"heal": {
+			"class": "heal"
+		},
+		"mandos sleep": {
+			"class": "being"
+		},
+		"comfortable": {
+			"class": "being"
+		},
+		"very comfortable": {
+			"class": "being"
+		},
+		"blinded target": {
+			"class": "other"
+		},
+		"stored spell": {
+			"class": "other"
+		},
+		"follower": {
+			"class": "other"
+		}
+	}
+}

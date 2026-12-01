@@ -1,0 +1,89 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy round shield of layered steel and dark iron plates, front view. Flat plain centre, with a broad flat border band engraved with a ring of small angular square symbols. Thick rim, sturdy rivets, dull steel grey. Plain background.",
+   "category": "shield",
+   "colours": [
+    "steel grey",
+    "dark iron",
+    "brown leather"
+   ],
+   "condition": "new",
+   "culture": "dwarven",
+   "doubts": [
+    "The text does not give its shape; round is a guess."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "carried_by": [
+     "dwarven captain (dwarf)"
+    ],
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "parrying": "average",
+     "weight_words": "one stone and five pounds"
+    },
+    "description": "This shield is composed out of several layers of steel and iron, ensuring its strength and durability. Two leather bands are pinched on the inside, which allows a firm grip to the shield. While the middle of the front plate is devoid of design, a small board around it is engraved with several icons.",
+    "identify": "shield",
+    "key": "full metal shield",
+    "keywords": [
+     "shield",
+     "full",
+     "metal"
+    ],
+    "names": [
+     "a full metal shield"
+    ],
+    "now": {},
+    "slot": "Shields",
+    "weight": 836
+   },
+   "kit": "shield",
+   "look": "A heavy round shield made of layered steel and iron plates, with a flat, plain centre face. A narrow raised border around the centre is engraved with a row of small angular icons. Two leather straps are riveted inside for the grip. It is very heavy and well made, in the dwarven style.",
+   "material": [
+    "steel",
+    "iron",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "adbd8eb64660",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0012",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a small board around it is engraved with several icons",
+   "shown": "on back",
+   "size_m": [
+    0.7,
+    0.7,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "It is carried by a dwarven captain, and the text gives the layered steel and iron and the engraved border. That is a device of its own, so it needs more than the stock shield."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:full-metal-shield",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "full metal shield"
+ }
+}

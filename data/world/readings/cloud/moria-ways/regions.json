@@ -1,0 +1,2560 @@
+[
+ {
+  "name": "Durin's Gate",
+  "kind": "gate",
+  "rooms": [
+   1,
+   2,
+   4
+  ],
+  "summary": "The West Door's great entrance hall, from which a monumental stairway two hundred feet wide climbs east to the Ruined Plaza; terraced, rising eastward.",
+  "quote": "a great, once-magnificent entrance hall",
+  "slopes": [
+   {
+    "rooms": [
+     1,
+     2,
+     4
+    ],
+    "rising_towards": "last",
+    "quote": "a monumental stairway, two hundred feet wide"
+   }
+  ]
+ },
+ {
+  "name": "The Western Roads",
+  "kind": "roads",
+  "rooms": [
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   15,
+   18,
+   22,
+   23,
+   30,
+   38,
+   43,
+   49,
+   13,
+   16,
+   20,
+   57,
+   59,
+   69,
+   84,
+   105,
+   124,
+   146,
+   125,
+   147,
+   171,
+   200,
+   229
+  ],
+  "summary": "Cargo Road and the East-West Tunnel descending east from the plaza to the Intersection of Four Ways and the Intersection of Roads, the Narrow Way to the Underground Square and Intersection, and the dark-surfaced roads north past a great slippage and down the Mining Road's ramps; it falls eastward with a branch plunging to the Brink.",
+  "quote": "A circular chamber about forty feet across",
+  "slopes": [
+   {
+    "rooms": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "rising_towards": "first",
+    "quote": "ascending to the west, descending to the east"
+   },
+   {
+    "rooms": [
+     13,
+     16,
+     20
+    ],
+    "rising_towards": "first",
+    "quote": "slopes upward to the north and downward"
+   },
+   {
+    "rooms": [
+     69,
+     84
+    ],
+    "rising_towards": "first",
+    "quote": "sloping downward to the north"
+   },
+   {
+    "rooms": [
+     125,
+     147,
+     171,
+     200,
+     229
+    ],
+    "rising_towards": "first",
+    "quote": "smooth-surfaced road ascends to the west"
+   }
+  ]
+ },
+ {
+  "name": "The Underground Lake, Stream and Torrent",
+  "kind": "water",
+  "rooms": [
+   19,
+   26,
+   27,
+   33,
+   34,
+   35,
+   41,
+   47,
+   55,
+   66,
+   80,
+   97,
+   117,
+   137,
+   162,
+   190,
+   98,
+   118,
+   138,
+   163,
+   191,
+   222,
+   253,
+   254,
+   255,
+   285,
+   286,
+   315,
+   316,
+   350,
+   385,
+   386,
+   351,
+   387,
+   425,
+   459,
+   460,
+   461,
+   492,
+   519,
+   550,
+   113,
+   133,
+   157,
+   184,
+   185,
+   216
+  ],
+  "summary": "A fissure down from the Level Tunnel to the deep lake where the Dark Road drowns, the stream winding east from it toward Mahal's Wells, and the torrent, whirlpool and submerged tunnels that fall from it into the Silent Lake; it lies under the western roads and descends eastward and down.",
+  "quote": "the eastern end of a deep underground lake.",
+  "slopes": [
+   {
+    "rooms": [
+     286,
+     316,
+     351
+    ],
+    "rising_towards": "last",
+    "quote": "The way west is now inclined upwards"
+   }
+  ]
+ },
+ {
+  "name": "Hwain's Way",
+  "kind": "roads",
+  "rooms": [
+   25,
+   32,
+   40,
+   46,
+   54,
+   65,
+   79,
+   96,
+   116,
+   136,
+   161,
+   189,
+   220,
+   251,
+   282,
+   312,
+   347,
+   382,
+   422,
+   457
+  ],
+  "summary": "The long straight corridor from below the Intersection of Roads toward the Seventh Deep, descending steadily eastward until it meets Durin's Chimney.",
+  "quote": "the long corridor that leads",
+  "slopes": [
+   {
+    "rooms": [
+     25,
+     32,
+     40,
+     46,
+     54,
+     65,
+     79,
+     96,
+     116,
+     136,
+     161,
+     189,
+     220,
+     251,
+     282,
+     312,
+     347,
+     382,
+     422,
+     457
+    ],
+    "rising_towards": "first",
+    "quote": "continues its long descent from the northwest"
+   }
+  ]
+ },
+ {
+  "name": "The Side Passages north of Hwain's Way",
+  "kind": "tunnels",
+  "rooms": [
+   53,
+   64,
+   76,
+   77,
+   78,
+   93,
+   94,
+   95,
+   114,
+   134,
+   158,
+   160,
+   186,
+   217,
+   247,
+   277,
+   248,
+   278,
+   306
+  ],
+  "summary": "Small damp passages and the Long Corridor north of Hwain's Way, a large smooth-walled passage climbing gently east from it, and the long spiral stair from Hwain's Way up past the Copper Road to the Cavern Crossroads.",
+  "quote": "A sharp turn in the passage is dominated",
+  "slopes": [
+   {
+    "rooms": [
+     78,
+     95,
+     93
+    ],
+    "rising_towards": "last",
+    "quote": "which climbs slowly to the north"
+   },
+   {
+    "rooms": [
+     160,
+     158,
+     186,
+     217,
+     247,
+     277
+    ],
+    "rising_towards": "last",
+    "quote": "climbs gently to the east"
+   },
+   {
+    "rooms": [
+     248,
+     278,
+     306
+    ],
+    "rising_towards": "last",
+    "quote": "a long and large spiral stair"
+   }
+  ]
+ },
+ {
+  "name": "The Exhausted Mines",
+  "kind": "mines",
+  "rooms": [
+   304,
+   336,
+   367,
+   381,
+   402,
+   403,
+   421,
+   423,
+   437,
+   438,
+   439,
+   454,
+   455,
+   458,
+   305,
+   337,
+   368,
+   404,
+   456,
+   490,
+   516,
+   547
+  ],
+  "summary": "A maze of worked-out mine tunnels around Hwain's Way with the Deep Shaft, the Miners' Resting Place and a narrow stair down; below the shaft lie natural caverns far beneath the Dwarves' tunnels, climbed out of by a natural shaft to the Sloping Passage.",
+  "quote": "Dozens and dozens of small, twisted passages",
+  "slopes": [
+   {
+    "rooms": [
+     404,
+     368,
+     337
+    ],
+    "rising_towards": "last",
+    "quote": "A narrow stair begins here its slow descent"
+   },
+   {
+    "rooms": [
+     423,
+     439,
+     404
+    ],
+    "rising_towards": "first",
+    "quote": "descending to the north and ascending"
+   }
+  ]
+ },
+ {
+  "name": "The Mines of Khulakal",
+  "kind": "mines",
+  "rooms": [
+   11,
+   14,
+   17,
+   21,
+   28,
+   29,
+   36,
+   37,
+   42,
+   48,
+   56,
+   67,
+   68,
+   82,
+   83,
+   103,
+   104,
+   123,
+   144,
+   145,
+   170
+  ],
+  "summary": "A vast cavern mine reached by a dark road climbing north from the Intersection of Four Ways, crossed by walkways and pillars over a precipice, with Khulakal's Treasury and a water-filled chamber below it.",
+  "quote": "the working face of the Mine of Khulakal.",
+  "slopes": [
+   {
+    "rooms": [
+     11,
+     14,
+     17
+    ],
+    "rising_towards": "last",
+    "quote": "it ascends to the east"
+   },
+   {
+    "rooms": [
+     67,
+     56
+    ],
+    "rising_towards": "last",
+    "quote": "Northwards the path ascends until it reaches"
+   }
+  ]
+ },
+ {
+  "name": "The Miners' Mine",
+  "kind": "mines",
+  "rooms": [
+   44,
+   50,
+   60,
+   61,
+   72,
+   73,
+   88,
+   89,
+   90,
+   109,
+   110,
+   129,
+   119,
+   99,
+   81,
+   100,
+   120,
+   139,
+   140,
+   141,
+   164,
+   165,
+   193,
+   194,
+   148,
+   126,
+   106,
+   85,
+   192,
+   223
+  ],
+  "summary": "The Dwarven mine above the Underground Square: the Miners' Barracks, Mine Office and Mithril Storage, mine galleries and a helical stair down to the Weapons Room, now held by orcs; mostly on one level with a ramp and stairs down.",
+  "quote": "part of the operations of the Dwarven mine",
+  "slopes": [
+   {
+    "rooms": [
+     73,
+     61,
+     50
+    ],
+    "rising_towards": "last",
+    "quote": "ascends to the west and descends"
+   }
+  ]
+ },
+ {
+  "name": "The Copper Caverns and the Copper Road",
+  "kind": "mines",
+  "rooms": [
+   111,
+   130,
+   153,
+   154,
+   180,
+   212,
+   241,
+   272,
+   300,
+   331,
+   338,
+   179,
+   210,
+   239,
+   269,
+   297,
+   327,
+   211,
+   240,
+   270,
+   271,
+   298,
+   328,
+   329,
+   299,
+   330,
+   362
+  ],
+  "summary": "The great copper mine cavern, the cart-tracked Copper Road falling east from it to the Long Spiral Stair, the dark sloping road north to the Roaring Waterfall, and twisting passages round the bat caverns between them.",
+  "quote": "connecting the famed copper caverns to the city",
+  "slopes": [
+   {
+    "rooms": [
+     154,
+     180,
+     212,
+     241,
+     272,
+     300,
+     331,
+     338
+    ],
+    "rising_towards": "first",
+    "quote": "climbs west towards the Copper Caverns"
+   },
+   {
+    "rooms": [
+     210,
+     239,
+     269
+    ],
+    "rising_towards": "last",
+    "quote": "then roll down to the west"
+   }
+  ]
+ },
+ {
+  "name": "The Emerald Way and the Avenue of Gold",
+  "kind": "roads",
+  "rooms": [
+   102,
+   122,
+   143,
+   168,
+   197,
+   227,
+   260,
+   273,
+   301,
+   242,
+   226,
+   259,
+   288,
+   318,
+   169,
+   198,
+   199,
+   228,
+   132,
+   156,
+   183,
+   215,
+   246,
+   261
+  ],
+  "summary": "A smooth gem-flecked avenue east from the Mines of Khulakal to Mahal's Wells, with the gold-inlaid avenue branching to an oak-pillared junction, a dark wide road climbing from it through the Huge Dripping Cavern to Azaghal's Way, and a winding accessway north to a stair.",
+  "quote": "the walls still twinkle with tiny flecks",
+  "slopes": [
+   {
+    "rooms": [
+     215,
+     183,
+     156
+    ],
+    "rising_towards": "last",
+    "quote": "follows the westward descent of the roadway"
+   },
+   {
+    "rooms": [
+     228,
+     261,
+     246
+    ],
+    "rising_towards": "last",
+    "quote": "descending gently, but perceptibly, to the north"
+   }
+  ]
+ },
+ {
+  "name": "Khoin's Traverse",
+  "kind": "roads",
+  "rooms": [
+   152,
+   178,
+   209,
+   238,
+   268,
+   296,
+   276,
+   245,
+   214,
+   182
+  ],
+  "summary": "A broad stone road and bridge hugging the cavern wall above a bottomless chasm, from the Large Junction Chamber to the Huge Dripping Cavern, rising steadily westward.",
+  "quote": "A broad stone bridge crosses a vast",
+  "slopes": [
+   {
+    "rooms": [
+     152,
+     178,
+     209,
+     238,
+     268,
+     296,
+     276,
+     245,
+     214,
+     182
+    ],
+    "rising_towards": "last",
+    "quote": "following an ascending path to the west"
+   }
+  ]
+ },
+ {
+  "name": "Mahal's Wells",
+  "kind": "water",
+  "rooms": [
+   221,
+   252,
+   283,
+   284,
+   313,
+   314,
+   332,
+   333,
+   348,
+   349,
+   363,
+   364,
+   383,
+   398
+  ],
+  "summary": "A great wet cavern of red-brown pools spanned by fragile catwalks at the Emerald Way's level, with stagnant pools and causeways far below; the two levels are joined only by drops and a broken stair.",
+  "quote": "the dank, red-brown pools, known as Mahal's Wells",
+  "slopes": []
+ },
+ {
+  "name": "Mahal's Way, west of the Chimney",
+  "kind": "roads",
+  "rooms": [
+   384,
+   424,
+   443,
+   409,
+   371,
+   408,
+   442,
+   479,
+   507,
+   410
+  ],
+  "summary": "The statue-lined road from Mahal's Wells east to Durin's Chimney, passing the Ceremonial Hall (with stairs down to the Cavern Crossroads and up to the Stair Chamber) and the Vault of Glory; level.",
+  "quote": "Alcoves are occasionally cut in the walls",
+  "slopes": []
+ },
+ {
+  "name": "Azaghal's Way, west of the Chimney",
+  "kind": "roads",
+  "rooms": [
+   45,
+   51,
+   62,
+   74,
+   91,
+   112,
+   131,
+   155,
+   181,
+   213,
+   243,
+   274,
+   302,
+   334,
+   365,
+   399,
+   434,
+   470,
+   480,
+   444,
+   481,
+   508,
+   537,
+   568,
+   24,
+   31,
+   39,
+   52,
+   63,
+   75,
+   92,
+   244,
+   275,
+   303,
+   335,
+   366,
+   401
+  ],
+  "summary": "The upper road from the top of the Switchbacks east to Durin's Chimney, climbing steadily through the Huge Glittering Cavern, the Chamber of Rainbows, the Cavern of Silence and Narvi's Smelting Hall, with a roadway rising west to a look-out post and a sloping tunnel south toward the trolls.",
+  "quote": "Azaghal's Way strides confidently on through the mountain",
+  "slopes": [
+   {
+    "rooms": [
+     45,
+     51,
+     62,
+     74,
+     91,
+     112,
+     131,
+     155,
+     181,
+     213,
+     243,
+     274,
+     302,
+     334,
+     365,
+     399,
+     434,
+     470,
+     480,
+     444,
+     481,
+     508,
+     537,
+     568
+    ],
+    "rising_towards": "last",
+    "quote": "rising steadily in its eastward progression"
+   },
+   {
+    "rooms": [
+     24,
+     31,
+     39
+    ],
+    "rising_towards": "last",
+    "quote": "It ascends continuously to the east"
+   },
+   {
+    "rooms": [
+     52,
+     63,
+     75,
+     92
+    ],
+    "rising_towards": "last",
+    "quote": "to the west, rising sharply"
+   },
+   {
+    "rooms": [
+     244,
+     275,
+     303,
+     335,
+     366,
+     401
+    ],
+    "rising_towards": "last",
+    "quote": "the tunnel here ascends to the south"
+   }
+  ]
+ },
+ {
+  "name": "The Great Hall of the Trolls",
+  "kind": "halls",
+  "rooms": [
+   529,
+   554,
+   556,
+   580,
+   581,
+   604,
+   605,
+   606,
+   607,
+   626,
+   627,
+   628,
+   629,
+   630,
+   655,
+   656,
+   657,
+   658,
+   681,
+   654,
+   679,
+   680,
+   583,
+   609,
+   632,
+   653,
+   678,
+   652,
+   677,
+   705,
+   706,
+   400,
+   435,
+   471,
+   499,
+   528,
+   553,
+   555,
+   579,
+   603,
+   625,
+   445,
+   482,
+   509,
+   538,
+   569,
+   592,
+   616
+  ],
+  "summary": "A natural cavern hundreds of feet long with the Obsidian Throne and the King's Cave, the trolls' tunnels, caves, larders and grave pit, the Temple of the Dark Lord and the old Chamber of Silver; level dark tunnels from the Cavern of Silence and a passage falling west from Narvi's Smelting Hall lead in.",
+  "quote": "this massive natural cavern",
+  "slopes": [
+   {
+    "rooms": [
+     616,
+     592,
+     569,
+     538
+    ],
+    "rising_towards": "last",
+    "quote": "leading downward to the west of here"
+   }
+  ]
+ },
+ {
+  "name": "The Trolls' Dark Lake",
+  "kind": "water",
+  "rooms": [
+   436,
+   472,
+   500,
+   474,
+   502,
+   531,
+   532,
+   558,
+   559,
+   560,
+   584,
+   610,
+   633,
+   660,
+   683,
+   707,
+   727
+  ],
+  "summary": "A shallow fog-covered lake with a sandy shore, the damp passage east to the Great Hall of the Trolls, and a steep passage climbing west to an ice cave and a ledge high above Hollin.",
+  "quote": "a vast dark underground lake",
+  "slopes": [
+   {
+    "rooms": [
+     584,
+     610,
+     633,
+     660
+    ],
+    "rising_towards": "last",
+    "quote": "Descending rapidly from west to east"
+   }
+  ]
+ },
+ {
+  "name": "The Long Stair",
+  "kind": "stair",
+  "rooms": [
+   473,
+   501,
+   530,
+   557,
+   582,
+   608,
+   631,
+   650,
+   659,
+   676,
+   682,
+   623,
+   601,
+   577,
+   551,
+   520,
+   493,
+   462,
+   427,
+   353,
+   389
+  ],
+  "summary": "A broad shallow stair climbing straight north from the trolls' lake, the snaking passage and rough-hewn tunnels beyond it, and the treacherous winding stair down to the underground stream.",
+  "quote": "the broad staircase climbs away from you",
+  "slopes": [
+   {
+    "rooms": [
+     473,
+     501,
+     530,
+     557,
+     582
+    ],
+    "rising_towards": "last",
+    "quote": "the broad staircase climbs away from you"
+   },
+   {
+    "rooms": [
+     631,
+     608
+    ],
+    "rising_towards": "last",
+    "quote": "Sloping downward from east to west"
+   },
+   {
+    "rooms": [
+     427,
+     462
+    ],
+    "rising_towards": "last",
+    "quote": "slopes gently away to the north"
+   }
+  ]
+ },
+ {
+  "name": "The Large Junction Chamber",
+  "kind": "halls",
+  "rooms": [
+   128,
+   150,
+   151,
+   174,
+   71,
+   87,
+   108,
+   203,
+   204,
+   233,
+   234,
+   177,
+   208,
+   237,
+   267,
+   294,
+   295,
+   324,
+   325,
+   326,
+   360,
+   176,
+   207,
+   236,
+   266,
+   293,
+   175,
+   205,
+   206,
+   235,
+   265,
+   291,
+   292,
+   322,
+   358,
+   395
+  ],
+  "summary": "A huge chamber where side roads from Durin's Way meet Khoin's Traverse, with accessways, hidden guard posts, the trolls' smelly caves to the south, a road climbing east to Roin's Scar and the Traversing Passage descending south and east toward the Durghash.",
+  "quote": "this place is dominated by the wide road",
+  "slopes": [
+   {
+    "rooms": [
+     71,
+     87,
+     108
+    ],
+    "rising_towards": "last",
+    "quote": "a slight decline downwards to the west"
+   },
+   {
+    "rooms": [
+     176,
+     207,
+     236,
+     266,
+     293
+    ],
+    "rising_towards": "last",
+    "quote": "runs climbing from west to east"
+   },
+   {
+    "rooms": [
+     175,
+     206,
+     235,
+     265,
+     291,
+     322,
+     358,
+     395
+    ],
+    "rising_towards": "first",
+    "quote": "steadily descending to the east"
+   }
+  ]
+ },
+ {
+  "name": "Roin's Scar",
+  "kind": "chasm",
+  "rooms": [
+   323,
+   359,
+   396,
+   433,
+   469,
+   441,
+   478,
+   506,
+   521,
+   494,
+   464,
+   429,
+   391,
+   522,
+   319,
+   354
+  ],
+  "summary": "A vast fault-canyon crossed by a road of ledges, pillars and bridges, met by Durin's Way at its crossing and by a dark road from the west, with a chilly crypt at its south-west end.",
+  "quote": "a vast underground canyon.",
+  "slopes": []
+ },
+ {
+  "name": "The Dark Road and the Underground Stream",
+  "kind": "roads",
+  "rooms": [
+   173,
+   202,
+   232,
+   264,
+   290,
+   321,
+   356,
+   357,
+   394,
+   231,
+   263,
+   361,
+   390,
+   428,
+   463,
+   465,
+   430
+  ],
+  "summary": "A dwarf-built road north from the Large Junction Chamber into the Deeps, joined by a hidden stairwell from Durin's Way, to a swift stream running east along a ledge road from the Roaring Waterfall to a fall into Roin's Scar.",
+  "quote": "the dwarf-built road travels onward",
+  "slopes": []
+ },
+ {
+  "name": "Durin's Way from the West",
+  "kind": "roads",
+  "rooms": [
+   58,
+   70,
+   86,
+   107,
+   127,
+   149,
+   172,
+   201,
+   230,
+   262,
+   289,
+   320,
+   355,
+   392,
+   393,
+   431,
+   466
+  ],
+  "summary": "The great avenue from the Underground Intersection north across a chasm by a stone arch and round through great chambers to its crossing with Roin's Scar; level throughout.",
+  "quote": "The grand roadway underneath the mountain, Durin's way",
+  "slopes": []
+ },
+ {
+  "name": "Durin's Way past the Cavern Crossroads",
+  "kind": "roads",
+  "rooms": [
+   407,
+   370,
+   339,
+   369,
+   405,
+   406,
+   440,
+   476,
+   504,
+   533,
+   561,
+   585
+  ],
+  "summary": "Durin's Way from Roin's Scar east through the Cavern Crossroads, where stairs lead up and down, past the ruined avenues to the brink of Durin's Chimney, with a black tunnel to a watch-post; level.",
+  "quote": "You have entered a cavernous complex",
+  "slopes": []
+ },
+ {
+  "name": "The Wide Twisting Tunnel",
+  "kind": "tunnels",
+  "rooms": [
+   101,
+   121,
+   142,
+   167,
+   196,
+   225,
+   257,
+   258,
+   115,
+   135,
+   159,
+   187,
+   218,
+   249,
+   279,
+   307,
+   188,
+   219,
+   250,
+   280,
+   309,
+   343,
+   375,
+   414,
+   397,
+   340,
+   372,
+   411,
+   373,
+   412,
+   447,
+   485,
+   512,
+   541
+  ],
+  "summary": "The tunnels around the Durghash caves: a wet spiral down from the Miners' Mine, a wide tunnel climbing from Hwain's Way to the Forge Door, a steep hidden tunnel to unfinished stairs, and a giant-sized passage climbing east into the Bronze Hall.",
+  "quote": "The wide tunnel makes a few detours",
+  "slopes": [
+   {
+    "rooms": [
+     101,
+     121,
+     142,
+     167,
+     196
+    ],
+    "rising_towards": "first",
+    "quote": "a pronounced downward slope to the west"
+   },
+   {
+    "rooms": [
+     135,
+     159,
+     187,
+     218,
+     249,
+     279
+    ],
+    "rising_towards": "last",
+    "quote": "sloping upward as it runs"
+   },
+   {
+    "rooms": [
+     280,
+     309,
+     343,
+     375
+    ],
+    "rising_towards": "last",
+    "quote": "The tunnel climbs sharply north"
+   },
+   {
+    "rooms": [
+     340,
+     372,
+     411
+    ],
+    "rising_towards": "last",
+    "quote": "The tunnel climbs to the east"
+   },
+   {
+    "rooms": [
+     541,
+     512,
+     485,
+     447,
+     412,
+     373,
+     340
+    ],
+    "rising_towards": "last",
+    "quote": "climbs steadily from east to west"
+   }
+  ]
+ },
+ {
+  "name": "The Great Hall of the Durghash",
+  "kind": "halls",
+  "rooms": [
+   311,
+   344,
+   376,
+   281,
+   310,
+   377,
+   346,
+   379,
+   380,
+   420,
+   345,
+   378,
+   418,
+   388,
+   426,
+   419,
+   451,
+   452,
+   453,
+   488,
+   489,
+   308,
+   341,
+   342,
+   374,
+   413,
+   415,
+   416,
+   448,
+   449,
+   486,
+   513,
+   514,
+   542,
+   544,
+   417,
+   450,
+   487,
+   515,
+   545,
+   574,
+   166,
+   195,
+   224,
+   256,
+   287,
+   317,
+   352
+  ],
+  "summary": "The Durghash orcs' assembly hall with its red granite throne, their tribal cavern and sleeping caves, the Forge Caves, the molten chasm of the Red Eye with its temple, the Slaves' Door, and the muddy sloping tunnel down to the Lurgs' Door; mostly on one level.",
+  "quote": "the main assembling area for the great mass",
+  "slopes": [
+   {
+    "rooms": [
+     417,
+     450,
+     487
+    ],
+    "rising_towards": "last",
+    "quote": "It climbs as it travels east"
+   },
+   {
+    "rooms": [
+     166,
+     195,
+     224,
+     256,
+     287,
+     317,
+     352
+    ],
+    "rising_towards": "first",
+    "quote": "descends slowly as it runs"
+   }
+  ]
+ },
+ {
+  "name": "The Gigantic Cavern",
+  "kind": "other",
+  "rooms": [
+   432,
+   467,
+   495,
+   496,
+   523,
+   524,
+   525,
+   468,
+   497,
+   498,
+   526,
+   527,
+   546,
+   543,
+   572,
+   596,
+   597,
+   573,
+   552,
+   578,
+   602,
+   624,
+   651
+  ],
+  "summary": "One of the largest caverns in Moria, entered from the Cave Junction at the foot of the Traversing Passage, with the Durghash battle pit and the troll barracks behind the Trolls' Door.",
+  "quote": "surely one of the largest in all Moria",
+  "slopes": []
+ },
+ {
+  "name": "The Bronze Hall",
+  "kind": "halls",
+  "rooms": [
+   446,
+   483,
+   510,
+   539,
+   570,
+   484,
+   503,
+   475,
+   593,
+   618,
+   643,
+   617,
+   641,
+   642,
+   669
+  ],
+  "summary": "A titanic bronze greathall with a halo of seven stars in its pit, the ruined avenue north to Durin's Way and the stately Bronze Avenue east into darkness.",
+  "quote": "this titanic bronze greathall",
+  "slopes": []
+ },
+ {
+  "name": "The Iron Hall and the Avenue of Iron",
+  "kind": "halls",
+  "rooms": [
+   477,
+   505,
+   535,
+   565,
+   589,
+   613,
+   638,
+   636,
+   663,
+   688,
+   711
+  ],
+  "summary": "The ruined avenue south from Durin's Way to the Iron Hall, and the Avenue of Iron with its crushed dwellings running to the jet-black eastern part of the hall; level.",
+  "quote": "Once- proud Dwarven homes lie crushed",
+  "slopes": []
+ },
+ {
+  "name": "Yavanna's Avenue",
+  "kind": "roads",
+  "rooms": [
+   534,
+   562,
+   564,
+   586,
+   588,
+   594,
+   612,
+   635,
+   662,
+   686,
+   687,
+   637,
+   664,
+   689,
+   712,
+   734,
+   754,
+   783,
+   816,
+   853,
+   897,
+   898,
+   899
+  ],
+  "summary": "A wide avenue from the Bronze Hall's brass portal south across Durin's Way to the Iron Hall, with a Durghash outpost off it and a wet tunnel from a trapdoor below it to the Durgash prison caves.",
+  "quote": "This section of Yavanna's Avenue is wide",
+  "slopes": []
+ },
+ {
+  "name": "The Cave-trolls' Cavern",
+  "kind": "dwellings",
+  "rooms": [
+   511,
+   540,
+   571,
+   595,
+   619,
+   644,
+   645,
+   646,
+   670,
+   696,
+   719,
+   741,
+   763,
+   796,
+   832,
+   833,
+   873,
+   874,
+   922,
+   963,
+   1001,
+   1041,
+   1079,
+   1117,
+   1150,
+   1182,
+   1209,
+   1238
+  ],
+  "summary": "A hole torn into the Ruined Avenue leading to a cavern of cave-trolls, freshly dug tunnels south to a hole, the gigantic many-coloured Large Room below, rough tunnels, and a cold decorated passage to a small tomb; descending by steps.",
+  "quote": "This gigantic cavern is occupied by some cavetrolls",
+  "slopes": []
+ },
+ {
+  "name": "Durin's Chimney",
+  "kind": "chasm",
+  "rooms": [
+   591,
+   615,
+   536,
+   566,
+   567,
+   563,
+   587,
+   895,
+   491,
+   517,
+   518,
+   548,
+   648,
+   673,
+   700,
+   723,
+   1065,
+   1102,
+   1134,
+   1166,
+   1198
+  ],
+  "summary": "The vast vertical shaft between the mines and the city, with its central tower, crossed at many levels by bridges and ledges (Azaghal's Way, Mahal's Way, Durin's Way, the Hall of Mourning, the wide road above it, Hwain's Way and the Seventh Deep); the levels are separate pieces bound by the words, joined only by a remnant of the central stair.",
+  "quote": "This vast chasm, thousands of feet deep",
+  "slopes": []
+ },
+ {
+  "name": "The Endless Stair",
+  "kind": "stair",
+  "rooms": [
+   621,
+   599,
+   575,
+   598,
+   620,
+   647,
+   671,
+   697,
+   720,
+   742,
+   764,
+   797,
+   834,
+   875,
+   923,
+   964,
+   1002,
+   1042,
+   1080,
+   1118,
+   1151,
+   1183,
+   1210,
+   1239,
+   1262,
+   1278,
+   1289,
+   1290,
+   1291
+  ],
+  "summary": "The unbroken spiral stair from its foot in the Seventh Deep, past a landing beside Durin's Chimney, up through Zirakzigil to Durin's Tower and the snowfield on the peak above the clouds.",
+  "quote": "the Endless Stair continues its steep ascent",
+  "slopes": [
+   {
+    "rooms": [
+     621,
+     599,
+     575,
+     598,
+     620,
+     647,
+     671,
+     697,
+     720,
+     742,
+     764,
+     797,
+     834,
+     875,
+     923,
+     964,
+     1002,
+     1042,
+     1080,
+     1118,
+     1151,
+     1183,
+     1210,
+     1239
+    ],
+    "rising_towards": "last",
+    "quote": "climbs ever onward through the heart of Zirakzigil"
+   }
+  ]
+ },
+ {
+  "name": "Hwain's Well Hall",
+  "kind": "halls",
+  "rooms": [
+   649,
+   674,
+   675,
+   701,
+   702,
+   704,
+   724,
+   725,
+   745,
+   549,
+   576,
+   600,
+   622,
+   699,
+   722,
+   726,
+   703,
+   746,
+   769,
+   804,
+   840,
+   881,
+   928,
+   968,
+   1006,
+   1046,
+   1084,
+   1085,
+   1119
+  ],
+  "summary": "A large vaulted hall in the Seventh Deep around Hwain's Well, with the end of Hwain's Way from the Chimney, Fror's Avenue crossing it east to a Ceremonial Hall, and a dark road north to the misty Dark Lake; level.",
+  "quote": "A large well, enclosed by a thick wall",
+  "slopes": [
+   {
+    "rooms": [
+     549,
+     576,
+     600,
+     622
+    ],
+    "rising_towards": "first",
+    "quote": "ascends, as usual, from the east"
+   }
+  ]
+ },
+ {
+  "name": "The Dark Road and the Filthy Hall",
+  "kind": "dwellings",
+  "rooms": [
+   672,
+   698,
+   721,
+   743,
+   765,
+   798,
+   766,
+   799,
+   800,
+   835
+  ],
+  "summary": "A low gloomy tunnel from the eastern side of Durin's Chimney to the Filthy Hall, an orc camp with a murky pool, north of the Royal Way.",
+  "quote": "Gaping as the open mouth of some great",
+  "slopes": [
+   {
+    "rooms": [
+     766,
+     799
+    ],
+    "rising_towards": "last",
+    "quote": "where the ground slopes down"
+   }
+  ]
+ },
+ {
+  "name": "The Royal Chambers",
+  "kind": "dwellings",
+  "rooms": [
+   744,
+   767,
+   802,
+   838,
+   879,
+   926,
+   801,
+   877,
+   836,
+   876,
+   837,
+   878,
+   924,
+   925,
+   965,
+   966,
+   967,
+   1003,
+   1004,
+   1005,
+   1043,
+   1044,
+   1045,
+   1081,
+   1082,
+   1083
+  ],
+  "summary": "The Royal Way from Hwain's Well Hall to the antechambers, the Throne Room and Great Throne, the circular Vaulted Corridor with the royal armouries, and the King's Chamber with its bedrooms; level.",
+  "quote": "The main access to the Royal Chambers",
+  "slopes": []
+ },
+ {
+  "name": "The Blackened Hall",
+  "kind": "halls",
+  "rooms": [
+   927,
+   969,
+   970,
+   1008,
+   1009,
+   1010,
+   1048,
+   1049,
+   1087,
+   1050,
+   1088,
+   768,
+   803,
+   839,
+   880
+  ],
+  "summary": "A large soot-encrusted hall with an obsidian statue, reached by the avenue rising east from Hwain's Well Hall under Kheled-zaram, with a muck-filled passage and a flooded armoury.",
+  "quote": "A huge statue, made of black stone",
+  "slopes": [
+   {
+    "rooms": [
+     768,
+     803,
+     839,
+     880
+    ],
+    "rising_towards": "last",
+    "quote": "mildly sloping up to the east"
+   }
+  ]
+ },
+ {
+  "name": "The Foul Road and the Road of Terror",
+  "kind": "roads",
+  "rooms": [
+   1007,
+   1047,
+   1086,
+   1120,
+   1152,
+   1184,
+   1211,
+   1212,
+   1240,
+   1241,
+   1246,
+   1263,
+   1011,
+   1051,
+   1090,
+   1123,
+   1156,
+   1188,
+   1216,
+   1245
+  ],
+  "summary": "A ruined road north from the Blackened Hall to filthy caves of the Uruks of the Black Chasm, Doom's Way round to the Road of Terror, and the skull-lined avenue west through the Obsidian Hall to the Dread Portal.",
+  "quote": "A ghastly line of bleached white skulls",
+  "slopes": [
+   {
+    "rooms": [
+     1086,
+     1120,
+     1152
+    ],
+    "rising_towards": "first",
+    "quote": "The floor slopes down gently"
+   }
+  ]
+ },
+ {
+  "name": "The Hidden Stair to the Seventh Deep",
+  "kind": "stair",
+  "rooms": [
+   929,
+   971,
+   1012,
+   1052,
+   1091,
+   1124,
+   1095,
+   1055,
+   1017,
+   976
+  ],
+  "summary": "A tortuous secret stair from beside the Ceremonial Hall of the Seventh Deep up to a small alcove off the Great Hall before Durin's Bridge.",
+  "quote": "More tortuous than the mind of a madman",
+  "slopes": [
+   {
+    "rooms": [
+     929,
+     971,
+     1012,
+     1052,
+     1091,
+     1124,
+     1095,
+     1055,
+     1017
+    ],
+    "rising_towards": "last",
+    "quote": "the slope of the stair remains"
+   }
+  ]
+ },
+ {
+  "name": "The Great Hall of Fire",
+  "kind": "halls",
+  "rooms": [
+   1266,
+   1280,
+   1281,
+   1282,
+   1294,
+   1295,
+   1296,
+   1305,
+   1306,
+   1313,
+   1314,
+   1316,
+   1325,
+   1326,
+   1327,
+   1335,
+   1336,
+   1337,
+   1338,
+   1342,
+   1348,
+   1349,
+   1351,
+   1346,
+   1307,
+   1317,
+   1318,
+   1330,
+   1343,
+   1352,
+   1358,
+   1364,
+   1367,
+   1368,
+   1315,
+   1328,
+   1329,
+   1340,
+   1308,
+   1319,
+   1320,
+   1331,
+   1332,
+   1341
+  ],
+  "summary": "The vast hall beyond the Dread Portal: platforms and laen arches over pools of lava, the Hall of Flame and the Graven Throne, with a troll-held hall and soot-filled smithy east of it and rooms of gloom and the blinding Hall of Crystal west; on one level.",
+  "quote": "only a sheer drop into magma",
+  "slopes": []
+ },
+ {
+  "name": "The Hall of the Valarauko",
+  "kind": "halls",
+  "rooms": [
+   1334,
+   1339,
+   1345,
+   1350,
+   1353,
+   1357,
+   1359,
+   1362,
+   1363,
+   1354,
+   1355,
+   1360,
+   1361,
+   1365,
+   1366,
+   1369,
+   1370,
+   1347,
+   1356
+  ],
+  "summary": "The antechambers and hall of the Balrog north of the lava, the Black Hold, the burial chambers and the jewelled alcoves, marble tomb and golden alcove; on one level.",
+  "quote": "the lord they serve is the fell Valarauko",
+  "slopes": []
+ },
+ {
+  "name": "The Fifth Deep",
+  "kind": "deeps",
+  "rooms": [
+   1089,
+   1121,
+   1153,
+   1185,
+   1213,
+   1186,
+   1214,
+   1243,
+   1244,
+   1154,
+   1122,
+   1155,
+   1187,
+   1215,
+   1242,
+   1250,
+   1264,
+   1268,
+   1098,
+   1128,
+   1160,
+   1161,
+   1192,
+   1193,
+   1220,
+   1221
+  ],
+  "summary": "A smooth road rising from the muck-filled passage by the Blackened Hall through the Fifth Deep, with a drain pipe up to a collapsed hall, a checkpoint, a sealed junction, and the ventilation shaft climbed by a ladder from the collapsed hall up to the looted storehouses.",
+  "quote": "part of the Fifth Deep of ruined Khazad-dum",
+  "slopes": [
+   {
+    "rooms": [
+     1089,
+     1121,
+     1153
+    ],
+    "rising_towards": "last",
+    "quote": "sloping upward into the blackness to the east"
+   },
+   {
+    "rooms": [
+     1155,
+     1122,
+     1154,
+     1186
+    ],
+    "rising_towards": "first",
+    "quote": "A hard-surfaced road ascending from the east"
+   }
+  ]
+ },
+ {
+  "name": "The Fissures and the Devastation",
+  "kind": "chasm",
+  "rooms": [
+   1265,
+   1279,
+   1292,
+   1293,
+   1304,
+   1312,
+   1323,
+   1324,
+   1333,
+   1344
+  ],
+  "summary": "A great crack in the mountain's foundation and the jumble of rock left by the destruction of the Fourth Deep above it.",
+  "quote": "the almost complete destruction of Khazad-dum's Fourth Deep",
+  "slopes": []
+ },
+ {
+  "name": "The Halls of the Sixth Deep",
+  "kind": "halls",
+  "rooms": [
+   732,
+   752,
+   780,
+   750,
+   751,
+   776,
+   777,
+   778,
+   779,
+   810,
+   811,
+   812,
+   813,
+   814,
+   846,
+   847,
+   848,
+   849,
+   851,
+   890,
+   891,
+   892,
+   942,
+   984,
+   941,
+   982,
+   983,
+   1021,
+   1058,
+   850,
+   893,
+   894,
+   943,
+   985,
+   1022,
+   1023,
+   1059,
+   1099,
+   1129,
+   1162,
+   1194,
+   1222,
+   1251,
+   1270,
+   1284,
+   1299,
+   1269,
+   1283,
+   1297,
+   1298,
+   1310,
+   1309,
+   1321,
+   1322
+  ],
+  "summary": "The great curving stairwell down from the Mustering Stairs and the halls around it (the Assembly Hall, the ten-sided Dining Hall, the Underground Plaza, salons, growing chambers and storehouses), the crushed avenue of shops and smithies, and the Silent Road falling west to the Hall of Contemplation.",
+  "quote": "an octagonal underground hall about 100 yards across",
+  "slopes": [
+   {
+    "rooms": [
+     1284,
+     1270,
+     1251,
+     1222,
+     1194
+    ],
+    "rising_towards": "last",
+    "quote": "slopes noticeably upward to the east"
+   }
+  ]
+ },
+ {
+  "name": "The Western Gathering Hall",
+  "kind": "halls",
+  "rooms": [
+   611,
+   634,
+   661,
+   684,
+   685,
+   708,
+   710,
+   728,
+   729,
+   731,
+   733,
+   747,
+   753,
+   770,
+   771,
+   805,
+   841,
+   882,
+   930,
+   972,
+   1013,
+   931,
+   932,
+   973,
+   781,
+   782,
+   815,
+   852,
+   896,
+   939,
+   938,
+   978,
+   1020
+  ],
+  "summary": "A huge square hall of basalt and obsidian on Durin's Way east of the Chimney, its guard rooms and marble tunnels, the rib-vaulted Ceremonial Chamber and a third gathering hall, and orc guard chambers with the Chamber of Skulls; level.",
+  "quote": "a huge square chamber with smooth, glimmering walls",
+  "slopes": []
+ },
+ {
+  "name": "The Central Gathering Hall",
+  "kind": "halls",
+  "rooms": [
+   730,
+   748,
+   749,
+   775,
+   772,
+   773,
+   774,
+   806,
+   807,
+   808,
+   842,
+   843,
+   844,
+   883,
+   884,
+   885,
+   888,
+   933,
+   887,
+   936,
+   937,
+   977,
+   1018,
+   1019,
+   1056,
+   1057,
+   1096,
+   1097,
+   809,
+   845,
+   889,
+   940,
+   979,
+   980,
+   981
+  ],
+  "summary": "A huge octagonal hall on Durin's Way with guard rooms, ebony and granite hallways, a troll chieftain's throneroom, the small avenue to old barracks, and a slimy well down to crystal chambers.",
+  "quote": "a huge octagonal chamber with smooth, slime-covered walls",
+  "slopes": []
+ },
+ {
+  "name": "The Great Hall before Durin's Bridge",
+  "kind": "halls",
+  "rooms": [
+   886,
+   934,
+   935
+  ],
+  "summary": "A pillared great hall at the east end of Durin's Way, ending at the chasm before Durin's Bridge.",
+  "quote": "Two parallel lines of large pillars march",
+  "slopes": []
+ },
+ {
+  "name": "Durin's Bridge",
+  "kind": "chasm",
+  "rooms": [
+   975,
+   1015,
+   1371
+  ],
+  "summary": "The slender stone bridge over the Chasm of Moria between the Great Hall and the First Hall, and the fall into the chasm.",
+  "quote": "In a single great spring of fifty feet",
+  "slopes": []
+ },
+ {
+  "name": "The First Hall of Moria",
+  "kind": "halls",
+  "rooms": [
+   1016,
+   1054,
+   1094,
+   1127,
+   1159,
+   1158,
+   1190,
+   1218,
+   1248,
+   1249
+  ],
+  "summary": "The First Hall east of Durin's Bridge, reached up a broad stair past a defensive door and lit by shafts above the eastern gates, with the outer passage north to a small dome open to the sky; terraced, rising east.",
+  "quote": "supported by lofty arches seemingly too slender",
+  "slopes": [
+   {
+    "rooms": [
+     1016,
+     1054,
+     1094
+    ],
+    "rising_towards": "last",
+    "quote": "grand stairs lead upward to the east"
+   }
+  ]
+ },
+ {
+  "name": "The Eastern Gate",
+  "kind": "gate",
+  "rooms": [
+   1191,
+   1219
+  ],
+  "summary": "The Hall of the Eastern Gate at the east end of the First Hall, with the great gates of Khazad-dum and the chamber of the orcs who guard them.",
+  "quote": "the great eastern gates of Khazad-dum",
+  "slopes": []
+ },
+ {
+  "name": "The Hidden Stairs below Mazarbul",
+  "kind": "stair",
+  "rooms": [
+   1171,
+   1202,
+   1234,
+   1261,
+   1276,
+   1288,
+   1303,
+   1311,
+   1277,
+   1267,
+   1247,
+   1217,
+   1189,
+   1157,
+   1126,
+   1092,
+   1125,
+   1053,
+   1093,
+   1014,
+   974
+  ],
+  "summary": "Dusty secret stairs from beside the Chamber of Mazarbul down past rough passages and a shattered chamber to a passageway north of the Great Hall before Durin's Bridge.",
+  "quote": "these ancient stairs have been undisturbed",
+  "slopes": [
+   {
+    "rooms": [
+     974,
+     1014,
+     1053,
+     1092,
+     1126,
+     1157,
+     1189,
+     1217,
+     1247,
+     1267,
+     1277,
+     1261,
+     1234,
+     1202,
+     1171
+    ],
+    "rising_towards": "last",
+    "quote": "these narrow stairs continue their journey"
+   }
+  ]
+ },
+ {
+  "name": "Mahal's Way and the Avenue of the Guard",
+  "kind": "roads",
+  "rooms": [
+   590,
+   614,
+   639,
+   666,
+   692,
+   715,
+   738,
+   759,
+   788,
+   821,
+   860,
+   861,
+   665,
+   667,
+   690,
+   693,
+   713,
+   716,
+   739,
+   761,
+   735,
+   736,
+   755,
+   691,
+   714,
+   709
+  ],
+  "summary": "Mahal's Way from the Chimney bridge east through the Western Hall, the Vault of the Maker and the Colonnade to the Rising Hall, with the spartan Avenue of the Guard crossing it and the Mustering Stairs down to Durin's Way; level but for the stairs.",
+  "quote": "A glorious climax to Mahal's Way",
+  "slopes": []
+ },
+ {
+  "name": "The Red Avenue and the Hall of Mourning",
+  "kind": "roads",
+  "rooms": [
+   789,
+   822,
+   862,
+   910,
+   951,
+   991,
+   1028,
+   855,
+   902,
+   903,
+   945,
+   946,
+   950,
+   986,
+   987,
+   989,
+   990,
+   1024,
+   1026,
+   1027,
+   1060,
+   1063,
+   1064,
+   1101,
+   1132,
+   756,
+   784,
+   817,
+   854,
+   900,
+   901,
+   944,
+   909
+  ],
+  "summary": "The black Hall of Mourning running west from the blocked Lore Stairs to Durin's Chimney, crossed at the Intersection by the Red Avenue with its Uruk barracks and the tombs of two Dwarven lords, and a ladder down to the Uruk-Moragog's dingy passages on the level below.",
+  "quote": "Grand arches carved of a reddish rock",
+  "slopes": []
+ },
+ {
+  "name": "The Burzruth Quarters",
+  "kind": "dwellings",
+  "rooms": [
+   760,
+   791,
+   792,
+   824,
+   825,
+   826,
+   827,
+   863,
+   865,
+   866,
+   867,
+   911,
+   913,
+   914,
+   952,
+   954,
+   864,
+   912,
+   953,
+   992,
+   1029,
+   1066,
+   1103,
+   1135,
+   1167
+  ],
+  "summary": "The Burzruth orcs' guardrooms, sleeping chambers, fire chamber and sewer south of the Vault of the Maker, the Southern Road to a watchroom over Rhovanion, and a piton-lined natural chimney up to their outpost below a black and gold staircase.",
+  "quote": "used for sleeping by the vanguard of Burzruth",
+  "slopes": []
+ },
+ {
+  "name": "The Larders and Storerooms",
+  "kind": "dwellings",
+  "rooms": [
+   737,
+   757,
+   758,
+   785,
+   786,
+   787,
+   790,
+   818,
+   819,
+   820,
+   823,
+   856,
+   857,
+   858,
+   859,
+   904,
+   905,
+   906,
+   907,
+   908,
+   947,
+   948,
+   949,
+   988,
+   1025,
+   1062,
+   1061,
+   1100,
+   1130,
+   1131,
+   1163
+  ],
+  "summary": "The service level below Mahal's Way: a troll lair, storerooms, larder, brewery, icehouse, fungus room, narrow ducts and defiles, and the colour-banded vaults with a steep channel draining to Mahal's Wells; level.",
+  "quote": "Once a storehouse for foodstuffs",
+  "slopes": [
+   {
+    "rooms": [
+     1025,
+     1061,
+     1100
+    ],
+    "rising_towards": "first",
+    "quote": "slopes steadily down from south to north"
+   }
+  ]
+ },
+ {
+  "name": "The Wide Road and the Dark Halls",
+  "kind": "roads",
+  "rooms": [
+   1227,
+   1200,
+   1229,
+   1236,
+   1206,
+   1237,
+   1174,
+   1205,
+   1235,
+   1233,
+   1260,
+   1275,
+   1136,
+   1168,
+   1201,
+   1232,
+   1259,
+   1255,
+   1226,
+   1197,
+   1199,
+   1225,
+   1254,
+   1271,
+   1274,
+   1258,
+   1231,
+   1273,
+   1257,
+   1230,
+   1133,
+   1164,
+   1165,
+   1195,
+   1196,
+   1223,
+   1224,
+   1252,
+   1253,
+   1228,
+   1256,
+   1272,
+   1286,
+   1287,
+   1301,
+   1302,
+   1300,
+   1285,
+   1108,
+   1142,
+   1173
+  ],
+  "summary": "The level above the Hall of Mourning: the pillared wide road from the upper Chimney bridge through the ruined Nexus to the Watcher's Hall, light-swallowing dark halls and alleys with cracks and crawlspaces, the Obsidian Stairs down to Silver Lace Alley, the old mess hall and kitchen, and the foot of the Lore Stairs.",
+  "quote": "This majestic road stretches off into the darkness",
+  "slopes": [
+   {
+    "rooms": [
+     1233,
+     1260,
+     1275
+    ],
+    "rising_towards": "last",
+    "quote": "going up some fairly broad and low stairs"
+   },
+   {
+    "rooms": [
+     1258,
+     1231
+    ],
+    "rising_towards": "last",
+    "quote": "slopes down at a sharp angle"
+   },
+   {
+    "rooms": [
+     1258,
+     1274
+    ],
+    "rising_towards": "last",
+    "quote": "plunges downward at a steep angle"
+   },
+   {
+    "rooms": [
+     1230,
+     1257
+    ],
+    "rising_towards": "last",
+    "quote": "extends upward to the west"
+   }
+  ]
+ },
+ {
+  "name": "Azaghal's Way, east of the Chimney",
+  "kind": "roads",
+  "rooms": [
+   640,
+   668,
+   694,
+   717,
+   695,
+   718,
+   740,
+   762,
+   794,
+   829,
+   870,
+   918,
+   958,
+   830,
+   871,
+   920,
+   960,
+   998,
+   1038,
+   1076,
+   1039,
+   1077,
+   1115,
+   1148,
+   1175,
+   1143,
+   1110
+  ],
+  "summary": "Azaghal's Way from the Chimney east past the Azure Cave and the crossing with Dimrill Road to the Hall of Lore, with small dwarven roads looping south past an old inn turned troll hall; level.",
+  "quote": "Azaghal's Way plunges eastward through the mountain",
+  "slopes": []
+ },
+ {
+  "name": "Dimrill Road and the Golden Road",
+  "kind": "roads",
+  "rooms": [
+   793,
+   795,
+   828,
+   831,
+   868,
+   869,
+   872,
+   915,
+   955,
+   993,
+   1030,
+   1067,
+   1104,
+   1138,
+   1169,
+   961,
+   999,
+   1031,
+   1068,
+   1040,
+   1078,
+   1116,
+   1149,
+   1180,
+   1181,
+   921,
+   962,
+   1000,
+   1037,
+   1075,
+   1114,
+   1137,
+   1147,
+   1178,
+   1179,
+   1207,
+   1208,
+   916,
+   956,
+   994,
+   917,
+   957,
+   1032,
+   1069,
+   1105,
+   1139,
+   1170
+  ],
+  "summary": "The district under a ceiling carved as a starry sky: Dimrill Road from Azaghal's Way to the cobbled Wide Path, the Hallway of Aule up to the Avenue of Stars, the Golden Crossing, the White Colonnade to a large dome and Durin's Alley, and the Golden Road along a gold vein to the Mustering Hall.",
+  "quote": "a very convincing illusion of being outside",
+  "slopes": [
+   {
+    "rooms": [
+     994,
+     1032
+    ],
+    "rising_towards": "last",
+    "quote": "a small ramp slopes down"
+   }
+  ]
+ },
+ {
+  "name": "The Road of Narvi and Nain's Way",
+  "kind": "roads",
+  "rooms": [
+   919,
+   959,
+   996,
+   997,
+   1036,
+   1073,
+   1074,
+   1111,
+   1112,
+   1145,
+   1144,
+   1176,
+   1204,
+   1113,
+   1146,
+   1177,
+   1203,
+   1172
+  ],
+  "summary": "Roads below Azaghal's Way: a small plaza, dark roads, the Road of Narvi with its hidden chamber of kings, and Nain's Way.",
+  "quote": "A wide road built at the height",
+  "slopes": []
+ },
+ {
+  "name": "The Chamber of Mazarbul",
+  "kind": "halls",
+  "rooms": [
+   1106,
+   1140,
+   1141
+  ],
+  "summary": "The scribbled Avenue of Balin, the Chamber of Mazarbul under a shaft to the sky, and the Old Dome below it.",
+  "quote": "this avenue are covered in scribbling",
+  "slopes": []
+ },
+ {
+  "name": "The Hall of Lore",
+  "kind": "halls",
+  "rooms": [
+   995,
+   1033,
+   1034,
+   1035,
+   1070,
+   1071,
+   1072,
+   1107,
+   1109
+  ],
+  "summary": "A hundred-foot pillared hall at the east end of Azaghal's Way around the Pool of Kheled-zaram; on one level.",
+  "quote": "The hall vaults up to a lofty",
+  "slopes": []
+ }
+]

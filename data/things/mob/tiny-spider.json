@@ -1,0 +1,103 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "spider",
+   "basis": "stated",
+   "brief": "Side view, plain background. A tiny ordinary garden spider, small round grey-brown abdomen, eight thin legs with faint dark bands, small head. Low-poly, muted natural colours, simple flat materials.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_bite",
+    "eat"
+   ],
+   "colours": [
+    "grey-brown",
+    "dark umber",
+    "dusty tan"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.02,
+   "input": {
+    "key": "tiny spider",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "The tiny spider seems completely harmless, doing a good job of keeping the insect population down. It is hard to\nbelieve the stories of spiders like this the size of wolves.",
+     "kind": "multipede",
+     "level": "1",
+     "sex": "neuter"
+    },
+    "names": [
+     "A tiny spider",
+     "a tiny spider"
+    ],
+    "now": {
+     "archetype": "spider",
+     "how": "name",
+     "model": "quaternius/enemies/Spider.glb"
+    },
+    "race": "spider",
+    "room": [
+     "A tiny spider is here, eating a tiny bug."
+    ],
+    "side": "neutral",
+    "zones": [
+     "the Lhun Valley",
+     "the Old Forest Road",
+     "the Shire"
+    ]
+   },
+   "look": "A tiny, harmless garden spider: use the pack Spider model scaled down to a few centimetres. Recolour it to a dull grey-brown with faint darker bands on the legs and a small round abdomen. It stays crouched over a speck of prey.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lhun-valley.md",
+       "git_blob": "64ac41999695ee0c237cc88a4895880b1f25b4df",
+       "sha": "76ef1a3e612e"
+      },
+      "painting": {
+       "file": "areas/lhun-valley.jpg",
+       "words_sha": "4fd7461e9d0e"
+      },
+      "zone": "the Lhun Valley"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "cf5426e821ac",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0042",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "The tiny spider seems completely harmless",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The name-matched Spider model has the right shape, but this one is tiny and harmless. It must be scaled far down and given plain colours."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tiny-spider",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tiny spider"
+ }
+}

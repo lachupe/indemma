@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A broad flexible belt made of tiny woven silver rings like fine chain mail, laid flat in a gentle curve, with a small plain silver clasp at one end, plain background, slightly tarnished dull silver.",
+   "category": "clothing",
+   "colours": [
+    "dull silver",
+    "soft grey"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [
+    "The clasp is not described; a plain one is assumed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "aura": [
+      "magical"
+     ],
+     "weight_words": "half a pound"
+    },
+    "description": "It is a broad belt made from tiny silver rings woven together.",
+    "flags": [
+     "Magic"
+    ],
+    "identify": "belt",
+    "key": "broad silver belt",
+    "keywords": [
+     "belt",
+     "silver",
+     "broad"
+    ],
+    "names": [
+     "a broad silver belt"
+    ],
+    "now": {},
+    "slot": "Belts",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A broad flexible band of tiny silver rings woven together like fine mail, closed with a small plain silver clasp. The rings are slightly dulled from wear. It hangs supple around the waist.",
+   "material": [
+    "silver"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "7c5c451e0bd1",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0008",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a broad belt made from tiny silver rings woven together",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.08,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text says it is a broad belt woven from tiny silver rings. The magic aura is not modelled."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:broad-silver-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "broad silver belt"
+ }
+}

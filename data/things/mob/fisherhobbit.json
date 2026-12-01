@@ -1,0 +1,98 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "hobbit",
+   "basis": "stated",
+   "brief": "A small stout man of child height, full body, neutral A-pose, plain background: round cheerful face, curly brown hair, battered straw hat, undyed linen shirt, rust brown waistcoat, faded green breeches rolled to the knee, bare hairy feet, holding a long wooden fishing rod, wicker creel on a strap, low-poly, muted colours",
+   "build": "stocky",
+   "carries": [
+    "fishing rod",
+    "wicker creel",
+    "reed boat (prop)"
+   ],
+   "clips": [
+    "row",
+    "fish",
+    "sit"
+   ],
+   "colours": [
+    "reed tan",
+    "rust brown",
+    "undyed linen",
+    "faded green"
+   ],
+   "culture": "hobbit",
+   "doubts": [
+    "The boat probably needs its own prop, and he may be drawn sitting in it."
+   ],
+   "fit": "variant",
+   "height_m": 1.05,
+   "input": {
+    "key": "fisherhobbit",
+    "names": [
+     "A fisherhobbit"
+    ],
+    "now": {
+     "archetype": "hobbit",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "hobbit",
+    "room": [
+     "A fisherhobbit is cruising the River in his reed boat, looking for fish."
+    ],
+    "side": "free",
+    "zones": [
+     "the Old East Road",
+     "the Shire"
+    ]
+   },
+   "look": "A small barefoot halfling of the river, in a brown waistcoat and rolled-up breeches under a battered broad hat, holding a fishing rod. Swap the adventurer's gear for the rod and a creel. He moves along in a small reed boat, so the boat should be a separate prop under him.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/old-east-road.md",
+       "git_blob": "bce26f1fb20bec871ace0de52b2a4d48b07c92fd",
+       "sha": "d522ac0ab195"
+      },
+      "painting": {
+       "file": "areas/old-east-road.jpg",
+       "words_sha": "8801d21f5068"
+      },
+      "zone": "the Old East Road"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "172af916291e",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0047",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "cruising the River in his reed boat, looking for fish",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The hobbit body fits. The room adds the reed boat and the fishing, so this needs gear and colour changes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:fisherhobbit",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "fisherhobbit"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A heavy wolf pelt worn as a cloak, thick nearly white fur, a dark grey stripe running down the middle along the spine, irregular hide edges with leg flaps, no head, laid flat from above, plain grey background",
+   "category": "cloak",
+   "colours": [
+    "off-white",
+    "pale grey",
+    "dark grey"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "It is unclear whether the wolf's head is kept on the pelt."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "twelve pounds"
+    },
+    "description": "This heavy fur is much lighter in colour than usual wolf fur, it is nearly white and has a dark stripe running along the back. Its original function was to protect the wolf against scratches, bites and other damage.",
+    "identify": "clothing",
+    "key": "white wolf fur",
+    "keywords": [
+     "fur",
+     "white",
+     "wolf-fur"
+    ],
+    "names": [
+     "a white wolf fur"
+    ],
+    "now": {},
+    "slot": "About body",
+    "type": "Clothing",
+    "weight": 534
+   },
+   "kit": "",
+   "look": "A heavy wolf pelt worn over the shoulders and back. The thick fur is nearly white, with a dark grey stripe running down the line of the spine. The raw edges keep the outline of the hide, and it is fresh and whole.",
+   "material": [
+    "fur",
+    "leather"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "0d7e69a8a987",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0036",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "it is nearly white and has a dark stripe running along the back",
+   "shown": "worn",
+   "size_m": [
+    1.4,
+    0.8,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text describes a heavy, nearly white wolf fur with a dark stripe along the back, worn about the body, so it is modelled as a pelt cloak."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:white-wolf-fur",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "white wolf fur"
+ }
+}

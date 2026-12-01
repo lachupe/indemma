@@ -1,0 +1,79 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small dense lump of iron ore, rough dark grey rock with rusty red-brown patches, side view, plain white background",
+   "category": "other",
+   "colours": [
+    "dark grey",
+    "rust brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The colours of the ore are not described and are guessed."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "four pounds"
+    },
+    "description": "Despite its small size, this piece of iron ore weighs heavily in your hand.",
+    "key": "chunk of ore",
+    "keywords": [
+     "ore",
+     "chunk",
+     "iron"
+    ],
+    "names": [
+     "a chunk of ore"
+    ],
+    "now": {},
+    "weight": 170
+   },
+   "kit": "",
+   "look": "A small, dense lump of iron ore. Its rough surface is dark grey with rusty red-brown patches.",
+   "material": [
+    "stone",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d9e44f404276",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0011",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "this piece of iron ore weighs heavily",
+   "shown": "not shown",
+   "size_m": [
+    0.1,
+    0.08,
+    0.06
+   ],
+   "v": "iw-1",
+   "why": "The text and keywords make it a small, heavy piece of iron ore. It is raw material kept in the pack."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:chunk-of-ore",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "chunk of ore"
+ }
+}

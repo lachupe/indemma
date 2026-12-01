@@ -1,0 +1,153 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "stated",
+   "brief": "A slender graceful elf man, full body, neutral A-pose. Long dark hair, calm face, soft undyed wool shirt, plain grey-green cloak, plain brown trousers, soft leather boots, plain leather belt with a dull brass hooded lantern and a dagger. Low-poly, plain background.",
+   "build": "lean",
+   "carries": [
+    "dagger",
+    "hooded brass lantern"
+   ],
+   "clips": [
+    "sit",
+    "read",
+    "fish",
+    "attack_stab"
+   ],
+   "colours": [
+    "blue-grey",
+    "undyed wool",
+    "soft grey",
+    "leather brown",
+    "dull brass"
+   ],
+   "culture": "silvan",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 1.85,
+   "input": {
+    "key": "elf",
+    "mumedb": {
+     "alignment": "Well-meaning",
+     "attacks": [
+      "Elven",
+      "physical"
+     ],
+     "description": "Fair and graceful this child of Eru is, and with but a cursory glance in your direction he continues to walk, dreaming\nof mysterious things.",
+     "gear": [
+      "a dagger (wielded)",
+      "a soft woollen shirt (worn on body)",
+      "a plain cloak (worn about body)",
+      "a plain pair of pants (worn on legs)",
+      "a pair of soft leather boots (worn on feet)",
+      "a plain leather belt (worn as belt)",
+      "a lit hooded brass lantern (worn on belt)"
+     ],
+     "kind": "humanoid",
+     "level": "9",
+     "sex": "male"
+    },
+    "names": [
+     "An elf",
+     "an elf"
+    ],
+    "now": {
+     "archetype": "elf",
+     "how": "name",
+     "model": "standout7/elf/Elf.fbx"
+    },
+    "race": "elf",
+    "room": [
+     "An elf, clad in the garments of a woodsman, moves stealthily among the trees.",
+     "An elf sits here delving into some old tomes of elven lore.",
+     "An elf is here walking around.",
+     "An elf is sitting here, fishing for a catch."
+    ],
+    "side": "free",
+    "zones": [
+     "Lorien",
+     "Rivendell",
+     "Southern Mirkwood",
+     "the Grey Havens",
+     "the Lhun Valley",
+     "the Lorien Surroundings",
+     "the Road to Grey Havens"
+    ]
+   },
+   "look": "A graceful elf with long straight dark hair and a calm face. He wears a soft blue-grey wool shirt, plain undyed trousers, soft leather boots and a short grey cloak, with a dagger and a hooded brass lantern at a plain leather belt.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/isengard.md",
+       "git_blob": "f8a639ed45afeef5cb4598ed6efbf3955b25d330",
+       "sha": "a2a3b05f2cdb"
+      },
+      "painting": {
+       "file": "areas/isengard.jpg",
+       "words_sha": "fe4bf4474624"
+      },
+      "zone": "Isengard"
+     },
+     {
+      "lore": {
+       "file": "data/world/readings/lore/lorien.md",
+       "git_blob": "9b045462f0c9980771dad972743ca52642104908",
+       "sha": "8768544210a0"
+      },
+      "painting": {
+       "file": "areas/lorien.jpg",
+       "words_sha": "43c2a72ace6c"
+      },
+      "zone": "Lorien"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "aec17f8f4e51",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0021",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "An elf, clad in the garments of a woodsman, moves stealthily among the trees.",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "His gear and room lines give the plain woodsman's clothes, the lantern, the dagger, and his reading and fishing. The elf body fits; only his gear changes."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:elf",
+ "jobs": [],
+ "models": [],
+ "pictures": [
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elf-model",
+   "sha256": "904cacef8f04800ee70b280b1b358c89243bead6e51987c4959ddb15b97afb5d",
+   "when": "2026-10-28"
+  },
+  {
+   "batch": "people-2",
+   "by": "chatgpt (bulk)",
+   "id": "things/mob/elf-model-2",
+   "sha256": "35df5fd4e7046503085dcf3224c857c55ccfa767e5d4cdb4029e2fc8e679d480",
+   "when": "2026-10-28"
+  }
+ ],
+ "prompts": [],
+ "status": "pictured",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "elf"
+ }
+}

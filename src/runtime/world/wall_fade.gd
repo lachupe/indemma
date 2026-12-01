@@ -1,0 +1,374 @@
+class_name WallFade
+extends RefCounted
+## The walls faded for the camera of a MapWindow, moved out of MapWindow (R3 of docs/tasks/optimize/PLAN.md): the
+## walls between the camera and the focus (update_walls()), only when what they depend on has changed and only in
+## the rooms where a wall could fade; the bridge seen through over a swimmer and the covered bridge's roof taken off
+## (update_bridge(), update_cover()), and making a node see-through (fade_all()). It owns what the walls were last
+## faded for, the rooms with a wall faded (`faded_rooms`, which go into the cache with their frame), and the bridge
+## and the cover faded. The window owns the switch (`transparent_walls`).
+
+## The window this belongs to: what it draws (`views`, `desired`, `pending`, `current`, the frame and storey), the
+## cache, the budget, the plans and the other subsystems are the window's, reached through it.
+var window: MapWindow
+
+## The window's other subsystems this one works with, set once by MapWindow._init() (link_subsystems()) and let go of when
+## the window is freed; the window is no longer the way to them (ARCH.14).
+var reach_preload: ReachPreload
+var roofing: WindowRoofs
+var local_spaces: LocalSpaces
+
+func _init(owner_window: MapWindow) -> void:
+	window = owner_window
+
+## Lets go of the links so the subsystems do not hold each other alive.
+func unlink() -> void:
+	reach_preload = null
+	roofing = null
+	local_spaces = null
+
+## The bridge view seen through while the character is in the river under it (update_bridge()), by
+## instance, or 0.
+var _faded_bridge: int = 0
+## The roof of a covered bridge taken off while the character is on it (update_cover()), by instance, or 0.
+var _uncovered: int = 0
+
+## While the camera moves, the walls are faded again (update_walls()) every FADE_GLIDE_FRAMES frames and only once
+## it has moved past FADE_MOVE (units, the focus's too), FADE_TURN (radians) or FADE_ZOOM (a share of its size) since
+## they were last; and at once for anything else of what they depend on, and once it has stopped, so that they
+## settle exactly as if faded every frame. Every frame of a glide it was 2.15 ms of an iGPU's frame (0.68 standing).
+const FADE_GLIDE_FRAMES: int = 2
+const FADE_MOVE: float = 0.05
+const FADE_TURN: float = 0.002
+const FADE_ZOOM: float = 0.002
+## However little it has moved, the walls are faded again at least every FADE_DRIFT_FRAMES frames while it moves.
+const FADE_DRIFT_FRAMES: int = 10
+
+## What the walls were last faded for: the camera, how it projects, the window's size, the focus
+## and the see-through setting. Standing still, fading every wall of every built room again each
+## frame cost 1.5-6 ms to reach the same answer, so the walls are looked at again only when one
+## of these changes or a room is built.
+var _fade_key: Array = []
+## What of it moves as the camera glides: the camera's transform, the focus and the camera's size, as faded for, as
+## seen the frame before, and the frame they were faded in (FADE_GLIDE_FRAMES).
+var _fade_moving: Array = []
+var _fade_seen: Array = []
+var _fade_frame: int = 0
+var _fade_focus := Vector3.ZERO
+## The lids were last looked at (update_roofs()) for this fade pass, room and change of the lids (WindowRoofs.roof_changes).
+var _roofs_for: Array = []
+var _spaces_for: Array[int] = []
+
+## Counts the changes of `_fade_key`: a room whose Chamber.fade_pass matches has been looked at.
+var _fade_pass: int = 0
+## The rooms built since the walls were last faded, to be looked at for the pass as it stands.
+var _fade_fresh: Array[String] = []
+## The rooms with a wall faded, by id, as the instance id of the view: these are put right even
+## where the rest need not be looked at.
+var faded_rooms: Dictionary[String, int] = {}
+## The rooms a kit wall of the bake's is faded of (SideKitDraw.fade()), by how many: their lids fade too (WindowRoofs.walls_faded()).
+var kit_faded_rooms: Dictionary = {}
+
+## A kit wall of the bake's faded or came back (SideDraw): the lids are looked at again on the next pass.
+func kit_walls_changed() -> void:
+	roofing.roof_changes += 1
+var _fade_planes: Array[Plane] = []
+var _fade_eye := Vector3.ZERO
+var _fade_forward := Vector3.FORWARD
+var _fade_reach: float = INF
+## The walls are faded again whatever moved (MapWindow.switch_frame(): another frame drawn).
+func fade_again() -> void:
+	_fade_key = []
+
+## Forgets the covered bridge seen through and the roof taken off (the window's rooms were put away).
+func forget_covers() -> void:
+	_faded_bridge = 0
+	_uncovered = 0
+
+## The covered bridge seen through and the roof taken off, by instance, each 0 for none.
+func covers() -> Array[int]:
+	return [_faded_bridge, _uncovered]
+
+## `view` goes to rest (RestingPool.put_to_rest()): the bridge it was is no longer seen through, and a roof of it taken
+## off is put back.
+func release(view: MapRoomView) -> void:
+	if _faded_bridge == view.get_instance_id():
+		_faded_bridge = 0
+	var cover: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
+	if cover != null and is_instance_valid(cover) and view.is_ancestor_of(cover):
+		cover.visible = true
+		_uncovered = 0
+
+## Room `id` was built or woken: its walls are looked at for the pass as it stands, and `view`'s, where given and a wall
+## of it stands faded, are put right whether or not they could fade now.
+func look_again(id: String, view: MapRoomView = null) -> void:
+	_fade_fresh.append(id)
+	if view != null and view.any_wall_faded():
+		faded_rooms[id] = view.get_instance_id()
+
+## How far from a room's middle anything of it can reach: its corners and its tallest walls, for
+## telling whether it is on screen; and its walls' measuring points, for how near it is.
+const ROOM_REACH: float = 13.0
+const WALL_POINTS_REACH: float = 8.2
+
+## Fades the walls between the camera and the focus (Chamber.update_wall_visibility), takes off
+## the lids in the way and names the prop under the mouse.
+##
+## Walls are looked at only when something they depend on has changed, and then only in the
+## rooms where a wall could fade: on screen, and near enough for a wall to fill the share of the
+## screen a fading one must. That leaves nothing to do in first person, where the walls are kept
+## solid, or in the whole-map view, where every wall is far too small, once any wall still faded
+## has been put back. While the camera glides they are looked at every FADE_GLIDE_FRAMES frames (moved_past()), and
+## once it stops for exactly where it stopped; the lids, the window's and the miniatures', along with them.
+func update_walls(camera: Camera3D, focus: Vector3) -> void:
+	window.budget.open(MapWindow.WALLS)
+	fade_walls(camera, focus)
+	window.budget.close()
+
+## The camera and the focus the walls were last faded for (fade_walls()): what SideDraw fades the bake's kit walls by (SideKitDraw.fade()).
+var last_camera: Camera3D = null
+var last_focus := Vector3.ZERO
+
+func fade_walls(camera: Camera3D, focus: Vector3) -> void:
+	last_camera = camera
+	last_focus = focus
+	var key: Array = [camera, camera.projection, camera.fov, camera.keep_aspect, camera.get_viewport().get_visible_rect().size,
+		window.transparent_walls]
+	var moving: Array = [camera.get_camera_transform(), focus, camera.size]
+	var frame: int = Engine.get_process_frames()
+	# Stopped: as it was the frame before. Faded then for exactly where it stopped, whatever was skipped on the way.
+	var stopped: bool = moving == _fade_seen
+	if not stopped:
+		reach_preload.camera_moved()
+	_fade_seen = moving
+	var changed: bool = key != _fade_key or _fade_moving.is_empty()
+	if not changed and moving != _fade_moving:
+		var since: int = frame - _fade_frame
+		changed = stopped or (since >= FADE_GLIDE_FRAMES and (since >= FADE_DRIFT_FRAMES or moved_past(moving)))
+	if changed:
+		_fade_key = key
+		_fade_moving = moving
+		_fade_frame = frame
+		_fade_focus = focus
+		_fade_pass += 1
+		_fade_planes = camera.get_frustum()
+		var eye: Transform3D = camera.get_camera_transform()
+		_fade_eye = eye.origin
+		_fade_forward = -eye.basis.z.normalized()
+		_fade_reach = fade_reach(camera)
+	var drawn: Dictionary[String, MapRoomView] = window.views
+	if changed:
+		_fade_fresh.clear()
+		for id: String in drawn:
+			fade_room(id, drawn[id], camera, focus)
+		for id: String in faded_rooms.keys():
+			if not drawn.has(id) or drawn[id].get_instance_id() != faded_rooms[id]:
+				faded_rooms.erase(id)
+	elif not _fade_fresh.is_empty():
+		# Only the rooms built since: the rest were looked at for this pass.
+		for id: String in _fade_fresh:
+			if drawn.has(id):
+				fade_room(id, drawn[id], camera, focus)
+		_fade_fresh.clear()
+	# The lids by the same rule: they are looked at again with the walls, and when the lids or the room change.
+	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, roofing.roofs.size()]
+	window.budget.open(MapWindow.WALLS_LIDS)
+	if lids_for != _roofs_for:
+		_roofs_for = lids_for
+		roofing.faded_rooms = faded_rooms
+		roofing.kit_faded_rooms = kit_faded_rooms
+		roofing.update_roofs(camera, focus)
+	update_bridge()
+	update_cover()
+	# The miniatures' lids likewise, when a lid, its rock or the room it is entered by changes; and every frame while
+	# a rock is held see-through (LocalSpaceRoot.CAP_HOLD_MS), which clears by the clock.
+	var spaces_for: Array[int] = [_fade_pass, window.current.hash()]
+	var holding: bool = false
+	for root: LocalSpaceRoot in local_spaces.space_roots.values():
+		spaces_for.append(root.get_instance_id())
+		for lid: MapRoof in root.roofs.values():
+			spaces_for.append(lid.get_instance_id())
+		spaces_for.append(root.icon.get_instance_id() if root.icon != null else 0)
+		spaces_for.append(root.cap.get_instance_id() if root.cap != null else 0)
+		spaces_for.append(root.shell.get_instance_id() if root.shell != null else 0)
+		spaces_for.append(root.body_room.hash())
+		holding = holding or root.cap_faded
+	if holding or spaces_for != _spaces_for:
+		_spaces_for = spaces_for
+		for root: LocalSpaceRoot in local_spaces.space_roots.values():
+			root.update_lids(camera, focus, window.transparent_walls, window.current)
+	window.budget.close()
+	window.budget.open(MapWindow.WALLS_SURROUND)
+	window.surround.update_view(camera, focus, window.transparent_walls)
+	window.budget.close()
+	window.budget.open(MapWindow.WALLS_TOOLTIP)
+	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
+	window.budget.close()
+
+## How deep in front of the camera a wall can still stand tall enough on screen to fade
+## (Chamber.FADE_SHARE): 0 where none can, INF where it cannot be told. Generous, so that it only
+## ever leaves out rooms that could not fade. In perspective a wall's height on screen falls with
+## its depth; it is bounded here for a wall anywhere across the view, allowing for the slant of
+## the view out at its corners. Orthographic, it does not depend on depth at all.
+func fade_reach(camera: Camera3D) -> float:
+	if not window.transparent_walls:
+		return 0.0
+	var screen: Vector2 = camera.get_viewport().get_visible_rect().size
+	var aspect: float = screen.x / maxf(1.0, screen.y)
+	var tall: float = Chamber.FADE_HEIGHT
+	match camera.projection:
+		Camera3D.PROJECTION_ORTHOGONAL:
+			return INF if tall * maxf(1.0, aspect) / maxf(camera.size, 0.001) > Chamber.FADE_SHARE else 0.0
+		Camera3D.PROJECTION_PERSPECTIVE:
+			var upright: float = tan(deg_to_rad(camera.fov) * 0.5)
+			if camera.keep_aspect == Camera3D.KEEP_WIDTH:
+				upright /= maxf(aspect, 0.001)
+			var corner: float = upright * sqrt(1.0 + aspect * aspect)
+			return tall * 2.0 * (2.0 + corner) / (2.0 * maxf(upright, 0.001) * Chamber.FADE_SHARE) + tall
+	return INF
+
+## Looks at one room's walls for the fade pass, unless it has been (update_walls()).
+func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) -> void:
+	if view.fade_pass == _fade_pass:
+		return
+	view.fade_pass = _fade_pass
+	var was_faded: bool = faded_rooms.get(id, 0) == view.get_instance_id()
+	if not was_faded and not may_fade(view):
+		return
+	view.transparent_walls = window.transparent_walls
+	view.update_wall_visibility(camera, focus)
+	if view.any_wall_faded():
+		faded_rooms[id] = view.get_instance_id()
+	elif was_faded:
+		faded_rooms.erase(id)
+
+## Whether the camera or the focus has moved past FADE_MOVE, FADE_TURN or FADE_ZOOM since the walls were faded.
+func moved_past(moving: Array) -> bool:
+	var eye: Transform3D = moving[0]
+	var was: Transform3D = _fade_moving[0]
+	if eye.origin.distance_to(was.origin) > FADE_MOVE or (moving[1] as Vector3).distance_to(_fade_moving[1]) > FADE_MOVE:
+		return true
+	if absf(float(moving[2]) - float(_fade_moving[2])) > FADE_ZOOM * maxf(float(_fade_moving[2]), 1.0):
+		return true
+	return eye.basis.get_rotation_quaternion().angle_to(was.basis.get_rotation_quaternion()) > FADE_TURN
+
+## Whether any wall of this room could be faded from where the camera is: whether the room is on
+## screen at all, and near enough (fade_reach()); and for a room square to the world, whether it stands
+## across the way from the camera to the focus, along x or along z: a wall fades only where its plane
+## parts the two (Chamber.update_wall_visibility()), and each of its walls runs along one of them.
+func may_fade(view: MapRoomView) -> bool:
+	if _fade_reach <= 0.0:
+		return false
+	var middle: Vector3 = view.global_position + Vector3.UP * (Chamber.FADE_HEIGHT * 0.5)
+	var turn: Basis = view.global_transform.basis
+	if absf(turn.x.z) < 0.001 or absf(turn.x.x) < 0.001:
+		var reach: float = ROOM_REACH * maxf(turn.x.length(), turn.z.length())
+		if (middle.x < minf(_fade_eye.x, _fade_focus.x) - reach or middle.x > maxf(_fade_eye.x, _fade_focus.x) + reach) \
+				and (middle.z < minf(_fade_eye.z, _fade_focus.z) - reach or middle.z > maxf(_fade_eye.z, _fade_focus.z) + reach):
+			return false
+	for plane: Plane in _fade_planes:
+		if plane.distance_to(middle) > ROOM_REACH:
+			return false
+	return _fade_reach == INF or (middle - _fade_eye).dot(_fade_forward) - WALL_POINTS_REACH < _fade_reach
+
+## Sees through the bridge over the room the character is in, when that room is the river run under it
+## (MapLayout.place_under_bridges()): its deck and all that stands on it, as a lid is taken off the
+## room under it, so the deck never hides the room below or who is in it -- from above, and overhead
+## in first person. "Just the bridge does not render full solid, so you see everything good enough."
+func update_bridge() -> void:
+	var bridge: String = LayoutLand.deck_over(window.catalogue.layout, window.current) if window.catalogue != null else ""
+	var view: MapRoomView = window.views.get(bridge) as MapRoomView
+	var faded: MapRoomView = instance_from_id(_faded_bridge) as MapRoomView if _faded_bridge != 0 else null
+	if faded == view and (view == null or bool(view.get_meta("deck_faded", false))):
+		return
+	if faded != null and is_instance_valid(faded):
+		fade_all(faded, false)
+		faded.set_meta("deck_faded", false)
+	_faded_bridge = view.get_instance_id() if view != null else 0
+	if view != null:
+		fade_all(view, true)
+		view.set_meta("deck_faded", true)
+
+## Takes the roof off a covered bridge (ObjectBridges.build_bridge_cover()) while the character is on it, as a lid
+## comes off over the room it roofs (update_roofs()), and puts it back once they are off it: from above, the roof
+## hid the deck and whoever stood on it. In first person (`eyes`) it stays on, overhead. Looked for only among the
+## room's bridge props (MapProps names a prop's holder by its kind), a handful of nodes.
+func update_cover() -> void:
+	var view: MapRoomView = window.views.get(window.current) as MapRoomView if not window.eyes else null
+	var holder: Node = view.get_node_or_null("Props/bridge") if view != null else null
+	var roof: Node3D = holder.find_child(ObjectBridges.COVER_NODE, true, false) as Node3D if holder != null else null
+	# An open watch platform's roof on its corner posts comes off the same way (WatchPlatform).
+	if roof == null:
+		roof = WatchPlatform.roof_of(view)
+	var before: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
+	if before == roof:
+		return
+	if before != null and is_instance_valid(before):
+		before.visible = true
+	_uncovered = roof.get_instance_id() if roof != null else 0
+	if roof != null:
+		roof.visible = false
+
+## How much of a bridge's deck shows while the character is in the river under it (update_bridge()): enough
+## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from
+## above. At a faded wall's Palette.FADE_OPACITY, with its shadow on the water, the swimmer under the
+## Nen-i-Sul bridge was "barely visible"; at 0.08 the bridge itself all but vanished. With the deck 5 over the
+## river (the bake's BRIDGE_CLEARANCE, bake/settle.py), the user chose 17% after captures at 8, 25, 45 and 70 ("Actually, go for 17", 2026-09-30).
+const DECK_OPACITY: float = 0.17
+
+## Makes everything drawn under `node` see-through at `opacity`, or solid again as it was: what is drawn
+## through the palette or a plain material. A shader of its own -- a flame, water -- is left as it is. What is
+## seen through casts no shadow while it is, and its own casting comes back with its materials: the deck's
+## shadow lay on the water under it and on everyone in it. A bridge's abutments (BridgeAbutment) stay solid.
+static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> void:
+	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		if on == piece.has_meta("solid_materials"):
+			continue
+		# A bridge's abutments stand on the ground at the deck's ends, beside the river, not over it: seen through,
+		# they stood as two tall panes of glass either side of the swimmer.
+		if on and piece.name == BridgeAbutment.NODE_NAME:
+			continue
+		var own := (piece.material_override if piece.material_override != null else piece.get_active_material(0)) as ShaderMaterial
+		if on and own != null and own.shader != Palette.SHADER:
+			continue
+		if not on:
+			var kept: Array = piece.get_meta("solid_materials")
+			piece.material_override = kept[0]
+			for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
+				piece.set_surface_override_material(index, kept[index + 1])
+			piece.remove_meta("solid_materials")
+			if piece.has_meta("solid_shadow"):
+				piece.cast_shadow = int(piece.get_meta("solid_shadow")) as GeometryInstance3D.ShadowCastingSetting
+				piece.remove_meta("solid_shadow")
+			continue
+		var kept: Array = [piece.material_override]
+		for index: int in range(piece.get_surface_override_material_count()):
+			kept.append(piece.get_surface_override_material(index))
+		piece.set_meta("solid_materials", kept)
+		piece.set_meta("solid_shadow", int(piece.cast_shadow))
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if piece.material_override != null:
+			piece.material_override = see_through(piece.material_override, opacity)
+			continue
+		for index: int in range(piece.get_surface_override_material_count()):
+			var active: Material = piece.get_active_material(index)
+			if active is StandardMaterial3D or (active is ShaderMaterial and (active as ShaderMaterial).shader == Palette.SHADER):
+				piece.set_surface_override_material(index, see_through(active, opacity))
+
+## A see-through copy of a material at `opacity`, as Chamber.translucent_copy() makes one at a faded wall's:
+## a palette material's faded twin (Palette.faded()), or a plain material with its alpha at `opacity`. Any
+## other is left as it is.
+static func see_through(material: Material, opacity: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null:
+		return Palette.faded(shaded, opacity) if shaded.shader == Palette.SHADER else material
+	# The library's twin, kept: see Chamber.translucent_copy().
+	return MaterialLibrary.see_through(material, opacity)
+
+## The frame is being put away (MapWindow.hide_frame()): the rooms with a wall faded go into `state`.
+func stash(state: FrameState) -> void:
+	state.faded = faded_rooms
+
+## The frame is shown again (MapWindow.show_frame()): its faded rooms are put right when it is drawn.
+func restore(state: FrameState) -> void:
+	faded_rooms = state.faded

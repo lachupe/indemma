@@ -1,0 +1,88 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "young",
+   "archetype": "civilian",
+   "basis": "implied",
+   "brief": "Full body, neutral A-pose, plain background. A young man with short brown hair and a clean-shaven face. He wears a long plain undyed cream-grey wool robe tied with a tan rope cord and a short dark brown hooded shoulder mantle. He wears simple leather sandals. Low-poly, muted earthy colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "bow",
+    "pray"
+   ],
+   "colours": [
+    "undyed wool",
+    "earth brown",
+    "hemp tan",
+    "dark grey"
+   ],
+   "culture": "dunadan",
+   "doubts": [
+    "The game does not say what the priest serves, so the robe is kept plain and carries no symbols."
+   ],
+   "fit": "new",
+   "height_m": 1.78,
+   "input": {
+    "key": "line:a disciple and follower of the priest stands here",
+    "names": [],
+    "now": {
+     "archetype": "civilian",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "room": [
+     "A disciple and follower of the priest stands here."
+    ],
+    "zones": [
+     "Fornost"
+    ]
+   },
+   "look": "A young man with short brown hair and a clean-shaven, earnest face. He wears a plain undyed wool robe girded with a rope cord and a short hooded mantle of darker brown. His hands are folded before him, and his bearing is humble and attentive.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fornost.md",
+       "git_blob": "78ca0b0548db2f598ef9ff656f5b524a2c663039",
+       "sha": "e9fd9ba135b7"
+      },
+      "painting": {
+       "file": "areas/fornost.jpg",
+       "words_sha": "95a14990f0c6"
+      },
+      "zone": "Fornost"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "389e1b1e5ffc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0016",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A disciple and follower of the priest",
+   "route": "meshy",
+   "v": "mw-1",
+   "why": "The text calls him a priest's disciple, so he gets a humble acolyte's robe. The hunter model the name match picked does not fit, so this is a new model."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:line-a-disciple-and-follower-of-the-priest-stands-here",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a disciple and follower of the priest stands here"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "prompt": "pr-1",
+ "place": "a-dimly-lit-livingroom-2572513",
+ "space": "space:a-dimly-lit-livingroom",
+ "bundle_hash": "82a0794b0b62",
+ "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A small, well-furnished house on the path climbing the hill north-west of Dwaling, kept by a master of extravagant taste with guards and a doorwarden. The door from the path opens east into a book-lined living room with a round fireplace; guarded doorways lead north to a carpeted sleeping chamber and east to a crammed pantry.",
+ "kind": "house",
+ "rooms": [
+  {
+   "key": "mume:8063356",
+   "name": "A Dimly Lit Livingroom",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A\nround fireplace has been built in the middle"
+  },
+  {
+   "key": "mume:8684711",
+   "name": "Sleeping Chamber",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "A wall to wall carpet covers the floor"
+  },
+  {
+   "key": "mume:12391595",
+   "name": "A Small Pantry",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Shelves line all the walls apart from"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "near the doorways to the north and west"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8063356",
+   "exit": "west",
+   "to": "Path through a Field",
+   "what": "the house's front door onto the hill path"
+  }
+ ],
+ "doubts": [
+  "The living room's text names doorways only to the north and west, and the pantry speaks of 'the low doorway to the east', though the pantry lies east of the living room and its only door is on its west: the exits stand, and the drawing should put the pantry door in the living room's east wall.",
+  "Nothing says whether this is a hobbit-hole dug into the hillside or a house on the ground; 'kinship to hobbits' and a man as servant suggest a non-hobbit owner, so it is drawn as a built house, but a second look should check that.",
+  "The path's text says 'a large building stands to the north', while this house is entered to the east: a second look should check whether that building is this house or another."
+ ]
+}

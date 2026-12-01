@@ -1,0 +1,405 @@
+{
+ "_comment": [
+  "The user's lines of closed sides (FEAT.91 package 17, the user 2026-10-25: \"I will sometimes give my opinion on what this or the other line (a set of neighbouring sides) should be ... And this should then be prefered\"). Read by tools/side_kinds.py: the strongest evidence, above a room's own words; a line's sides are one run.",
+  "lines: {\"<name>\": {\"kind\": one of tools/side_kinds.py KINDS, \"sides\": [\"<map room id> <north|east|south|west>\", ...], \"origin\": \"hand\", \"evidence\": who said it, when, their words}}. Write with tools/side_kinds.py --add-line."
+ ],
+ "lines": {
+  "river-1199-steep-slopes": {
+   "kind": "cliff",
+   "sides": [
+    "1199 north",
+    "1199 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.129/130 (the user, 2026-10-26, of A Fast Flowing River 1199: \"north and south in this room are not passable. make them look like it\"; of Bend in the Road to the Grey Havens 114522 north of it: \"and there is no exit north\"): its words \"Steep slopes rise upwards both to the north and south. It would be difficult to get a grip anywhere on the riverbank\"; the road: \"its slope appearing steep and muddy\""
+  },
+  "mapedit143-15177-closed": {
+   "kind": "cliff",
+   "sides": [
+    "15177 east",
+    "15177 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.143 (the user, 2026-10-26, at 15177 Misty Mountains: \"this room makes it very hard to recognize that there is no way S and E\"): its closed east and south sides drawn as cliffs (were mountain, an unmarked rock slope, and a cliff of a 7.4 drop); words: \"being surrounded on all sides by the Misty Mountains\". Undo: drop this line and run tools/side_kinds.py again"
+  },
+  "mapedit145-118729-closed": {
+   "kind": "cliff",
+   "sides": [
+    "118729 west",
+    "118729 east",
+    "118729 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.145 (the user, 2026-10-26, at 118729 Cairn on a High Peak: \"there i would also say west and east are available as exits\"): its closed west, east and north sides drawn as cliffs (were mountain and rock: unmarked rock slopes that read as ways); words: \"the only direction from here is down, whether by choice, or by a most untimely fall\". Undo: drop this line and run tools/side_kinds.py again"
+  },
+  "fix308-fornost-castle-hill-granite": {
+   "kind": "rock_slope",
+   "sides": [
+    "116642 north",
+    "3950 east",
+    "116754 south"
+   ],
+   "origin": "hand",
+   "evidence": "FIX.308 (the user, 2026-10-30, on round 2 of Fornost's castle hill, land_hand.json LH.6 on the cell (217,-28) with no room: \"Yes, granite hill\"; then \"Yes, make it rock\"): the hill's faces take the kind of the rooms either side of their edge (tools/bake/face_kinds.py edge_kind()), and its south and west neighbours, 116642 Stony Hill near Fornost and the ruins' 3950 Gallows Hill (HILLS in a dry region), drew them as sandstone, orange and banded; their sides toward the hill, and 116754 Isolated Rocky Hill's to its north, are rock. The words: 3934 \"the castle that lies on the cliff\", 116769 \"Sheer rock faces of smooth granite\", 116756 \"Tall granite cliffs\". The east face toward the town touches 3373 Before the Gates, whose north side is the gate's exit, so no line can say it. Undo: drop this line and run tools/side_kinds.py again"
+  },
+  "mapedit224-trail-glen-south": {
+   "kind": "rock_slope",
+   "sides": [
+    "943 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.224 (the user, 2026-10-31, of Worn Trail Descending Down to a Glen 943: \"there is no exit south, why is it completelly open? No height different, no hill, no cliff and yet its fully open\"); its words: \"In the south a chain of steep hills rises steeply above the valley\"; the Old Outpost hill (MAPEDIT.225) stands there now"
+  },
+  "mapedit210-dwarven-home-south": {
+   "kind": "growth",
+   "sides": [
+    "877 south",
+    "876 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.210 (the user, 2026-10-31, of Outside a Dwarven Home 877: \"there is no exit south, also in the room east there is no exit south. Place some bushes or so\"); 877: \"Trees flourish in these parts\""
+  },
+  "mapedit233-ridge-ravine-bridge": {
+   "kind": "chasm",
+   "sides": [
+    "113774 north",
+    "113774 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.233 (the user, 2026-10-31, of Meandering Ridgeline 113156: \"To the east of this room, terrain wise is a cliff and ravine. Currently it's replaced by a line of boulders. The same ravine as the room 1N states actually goes all the waz to the east and the rope bridge (exit east) is exactly for that\"); 113142: \"a deep ravine splits this hill away from the ridgeline beyond\""
+  },
+  "mapedit234-sloping-tower-hill-north": {
+   "kind": "cliff",
+   "sides": [
+    "113176 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.234 (the user, 2026-10-31, of Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"); its words: \"vertical escarpment\""
+  },
+  "mapedit236-canyon-floor-walls": {
+   "kind": "cliff",
+   "sides": [
+    "113034 north",
+    "113034 south",
+    "113035 north",
+    "113035 south",
+    "112730 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.236 (the user, 2026-10-31, of Canyon Floor 113034: \"south seems passable. This whole path east and west says canyon, but looks like small dip between the hills. Canyon should be strong wording\"); its words: \"The canyon walls continue to rise up to the north and south\"; 112730: \"A sheer wall on the southern edge of the canyon\""
+  },
+  "mapedit194-grove-hill-north": {
+   "kind": "slope",
+   "sides": [
+    "555 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.194 (the user, 2026-10-31: \"Descriptions of 555 and 554 state, that there is a hill to the north of them and something similar to the south of them. None of this is visible on the map\"); 555: \"north of it lies a tall, bracken-covered hill\""
+  },
+  "mapedit194-grove-ridge-south": {
+   "kind": "rock",
+   "sides": [
+    "555 south",
+    "554 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.194 (the user, 2026-10-31, as above); 555: \"A rocky ridge borders it to the south and east\""
+  },
+  "mapedit457-small-hill-west": {
+   "kind": "cliff",
+   "sides": [
+    "11781 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.457 (the user, 2026-11-07, at Small Hill 11781: \"exit west looks totally walkable\"): no way west; its words \"You also see water when you look down the hill to the west\" (The Greyflood 11262 below it): a drop from the hilltop to the water. Undo: drop this line"
+  },
+  "mapedit458-rolling-plains-south": {
+   "kind": "growth",
+   "sides": [
+    "11425 south",
+    "11424 south",
+    "11423 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.458 (the user, 2026-11-07, at On the Rolling Plains 11424: \"no exits south !\"): none of the three plain rooms of this row (Grassy Lowlands 11425, On the Rolling Plains 11424, Lush Green Grasslands 11423) has a way south; 11424 words \"Thick green grass and scattered bushes and shrubs cover these gently rolling plains\": a line of thick brush along their south side. Undo: drop this line"
+  },
+  "mapedit470-forglanduin-north": {
+   "kind": "ruin",
+   "sides": [
+    "12379 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.470 (the user, 2026-11-07, at Forglanduin River 12379: \"no exit north\"): no way north; north of the pool lies the Debris Pile under the causeway (95761: \"two of the supporting columns have fallen down here also and lie in sections, and some chunks of stone have collapsed from the roadway above\"): fallen stone of the causeway closes the side. Undo: drop this line"
+  },
+  "mapedit334-valley-hill-north": {
+   "kind": "slope",
+   "sides": [
+    "556 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.334 (the user, 2026-11-06, of Outside a Grove 555: \"i bet room west also is actually a green grove - it is BELOW the ridges south and north\"; e1 worker 2026-11-07): Between Hills 556, the valley floor west of 555, has the same hill on its north as 555 (line mapedit194-grove-hill-north, HS.604); its words: \"This valley floor is draped with dense green shrubbery\". Undo: delete this line from sides_hand.json"
+  },
+  "mapedit660-lost-trail-plateau": {
+   "kind": "slope",
+   "sides": [
+    "17753 west",
+    "17754 west",
+    "17755 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.660 (the user, 2026-11-13, at A Scorched Trail 17755: \"this room 1s 2s must be lowered a bit. WEST of all 3 is the higher up plateu. No need to place boulders, make it terrain\"): the west sides of A Scorched Trail 17755, The Lost Trail 17754 and A Lost Trail 17753, under the plateau (High Plains 4325, Bleak Plains 4322, Rocky Outcropping 4321), are the land rising to it, a slope of the terrain, not hedges or a band of boulders (they were hedge, hedge and rock); the trail lowered by HS.667-671. Undo: delete this line from sides_hand.json"
+  },
+  "mapedit644-small-ledge-west": {
+   "kind": "rock",
+   "sides": [
+    "117922 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.644 (the user, 2026-11-13, at On a Small Ledge 117922: \"this ledge looks totally unapproachable from the east and there is a cliff, but completelly OK to the west, but there is no exit west or exit down going west.\"): the ledge's one way is the climb down east to Windswept Plains 117884; its west side has no exit and is the rock wall the ledge runs along (\"It leads along a dense wall of rock. Tiny bushes and wild grass grow out of cracks in the surface of the rock in the wall\"), so it is drawn closed by rock, not walkable (the class: FIX.496). Mapedit batch 2 of 2026-11-14. Undo: delete this line from sides_hand.json"
+  },
+  "mapedit631-quiet-meadow-east": {
+   "kind": "growth",
+   "sides": [
+    "117265 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world\"; batch 2 of 2026-11-14): with the tangled bushes in the world, the east side of Quiet Meadow on a Low Ridge 117265 borders Tangled Dead End 117270 with no way between; its words: \"bordered by tangled, impassable shrubs to the east\", so the side is growth, not rock. Undo: delete this line from sides_hand.json"
+  },
+  "mapedit631-boulder-hillside-north": {
+   "kind": "growth",
+   "sides": [
+    "117281 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.631 (the user, 2026-11-13: \"this whole instance fits perfectly into the world\"; batch 2 of 2026-11-14): with the tangled bushes in the world, the north side of Rising Boulder-strewn Hillside 117281 borders Wild Roses 117278 with no way between; its words: \"mark the end of a gnarly bush-tangled wilderness that dominates the north\", so the side is growth, not rock. Undo: delete this line from sides_hand.json"
+  },
+  "mapedit453-mirrormere-east": {
+   "kind": "growth",
+   "sides": [
+    "16462 east",
+    "16463 east",
+    "16464 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.453 (the user, 2026-11-01, at Mirrormere 16463: \"this room states the water in this rooms \\\"lies undisturbed by the foliage from the deep forest running eastwards\\\". Where is the forest? Why THIS line leads to a single tree being planted right in the middle of the water?\"): the east shore of the lake (16462, 16463, 16464, none with a way east) is growth, the deep forest its words put eastwards, with the mountain rising behind it; the tree in the water is no longer drawn on main (the reading is not a prop there). Decided by Fable, 2026-11-14: a wooded east bank on all three lake rooms. Undo: delete this line from sides_hand.json"
+  },
+  "mapedit902-disused-dock-north": {
+   "kind": "fence",
+   "sides": [
+    "13144 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.902 (the user, 2026-11-16, at A Disused Dock 13144: \"no exits north and east actually ... but at least no exit north!\"): the dock has only its way west to the Rough Field 13143; the north edge of the deck is closed by a plank rail. Undo: delete this line"
+  },
+  "mapedit902-disused-dock-east": {
+   "kind": "reeds",
+   "sides": [
+    "13144 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.902 (the user, 2026-11-16: \"dock is supposed to have contact with the water, but at least no exit north\"): the east edge stays at the dried riverbed, a reed bed along the jetty edge, not an opening. Undo: delete this line"
+  },
+  "stoor-river-gorge": {
+   "kind": "cliff",
+   "sides": [
+    "5445 west",
+    "5445 north",
+    "5445 east",
+    "5441 north",
+    "5442 east",
+    "5442 south",
+    "5443 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.745-750 (the user, 2026-11-14, in the Stoor village river: 5444 \"exit south is not blocked\", \"exit west not blocked\"; 5445 \"texitsd W N E not blocked\"; 5441 \"exit north not blocked\"; 5442 \"exit east and may be south not blocked\"; 5443 \"exits N W S are not blocked\"): the closed sides of the river rooms 5441-5445 are the gorge walls (\"the mighty canyon walls that tower over you\" 5441; \"a gorge sixty feet deep. The cliffs rise sheerly\" 5442). Pack-1119, helper B. Undo: drop this line 2026-11-22: 5443 north / 5444 south (water on both sides) moved to the line stoor-river-rapids."
+  },
+  "slag-pit-rock-path": {
+   "kind": "rock",
+   "sides": [
+    "101262 east",
+    "8291 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.790 (the user, 2026-11-14, at A Slag Pit 101262: \"what happened here? Where is the east side block? It is fully open\") and MAPEDIT.791 (at Rocky Path 8291: \"north is fully open\"): the closed east side of the Slag Pit (\"The path slopes downward quickly into a large pit filled with loose rocks and gravel\") and the north side of the Rocky Path (\"Rocks and stones crunch ... In the west the Misty Mountains\") face the same empty cell between them; both drawn as rock. Pack-1119, helper B. Undo: drop this line"
+  },
+  "top-of-the-trail-hedge": {
+   "kind": "hedge",
+   "sides": [
+    "5001 north",
+    "5001 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.681 (the user, 2026-11-13, at Top of the Trail 5001: \"there got to be briar and hedge. I guess north and west and may be even east\"): \"The trail beside the impenetrable briars of the hedge ... the cultivators of the hedge have ensured continuity, barring the way north\": the hedge along its north and west sides. East is left open: the way down to the Ford over the Nen-i-Sul 5002 (east of it, \"the top of a steep descent\") goes there. Pack-1119, helper B. Undo: drop this line"
+  },
+  "mapedit1119-mitheithel-north-cliff": {
+   "kind": "cliff",
+   "sides": [
+    "5555 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.704 (the user, 2026-11-12, at The Mitheithel 5555: \"where is my \\\"sheer cliff\\\" forming the norther bank?\"; its words: \"A sheer cliff, forming the northern bank, rises sharply from the water and atop this bluff stands a large tower\"): the north side of 5555, up to the ruined fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1119-mitheithel-west-cliff": {
+   "kind": "cliff",
+   "sides": [
+    "5557 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.705 (the user, 2026-11-12, at The Mitheithel 5557: \"where is my steep cliff to the west??\"; its words: \"To the west, well protected behind the river and by a steep cliff, lies an old ruined fortress\"): the west side of 5557, up to the fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1119-havens-rocky-crag": {
+   "kind": "rock",
+   "sides": [
+    "1619 north",
+    "1619 west",
+    "1619 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.914 (the user, 2026-11-17, at Rocky Crag 1619: \"this and i think all western rooms shall have no walls.\"; its words: \"The sandy shore ends here at the beginning of a small cliff ... The rocky surface is smooth but bumpy ... covered with bright green moss\"): the Rocky Crag ends in low mossy rock on its closed sides, not a town wall. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1119-havens-quay-shore": {
+   "kind": "shore",
+   "sides": [
+    "1667 north",
+    "1666 north",
+    "1665 north",
+    "1664 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.914 (the user, 2026-11-17, at Rocky Crag 1619: \"this and i think all western rooms shall have no walls.\"): the rooms west of it along the Gulf (Shipyard 1667, Spider Garden 1666, Spider Yard 1665: \"the Gulf of Lhun is directly north\", Fish Quay 1664: \"Fishing-boats arrive\") are open to the shore on their north side, no town wall. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1119-ancient-gardens-west-wall": {
+   "kind": "wall",
+   "sides": [
+    "102570 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.614 (the user, 2026-11-14, at Ancient Gardens 102570: \"The low stones wall was used, while everywhere else big house or city walls are used\"; the verifier, 2026-11-15: still the low garden wall): the garden's west side, with no way out, is the town's own stone wall as at the rubble lot 102593 beside it, stated as a hand line, the strongest evidence, over the garden reading of a low wall. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1119-king-hill-east-rock": {
+   "kind": "rock",
+   "sides": [
+    "2162 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.803 (the user, 2026-11-17, at The King Hill 2162: \"east looks like an approachable exit. add more rocks\"): the hill's east side has no way (its one way is south to the Chalk Hills Trail 2161); its sides are \"covered in a skin of chalk, an immovable face\", so the side is a line of rock, not an open slope. Pack-1119, 2026-11-19. Undo: delete this line"
+  },
+  "mapedit1063-rocky-hills-west": {
+   "kind": "cliff",
+   "sides": [
+    "107778 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1063 (the user, 2026-11-18, at Rocky Hills 107778: \"totally missing the door and blocked exit here. rocks are not representing enough\"; the room: \"The view to the west is blocked by a steeply ascending hillside. There seem to be small cracks high up on the rock wall\"): its closed west side a cliff, not the rocks. Undo: drop this line"
+  },
+  "mapedit-322-mountain-stream-gorge": {
+   "kind": "rock",
+   "sides": [
+    "8552 north",
+    "8552 south",
+    "8553 north",
+    "8553 south",
+    "8554 north",
+    "8554 west",
+    "8555 east",
+    "8555 south",
+    "8556 south",
+    "8556 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.322 (the user, 2026-11-20, at Mountain Stream 8555: \"Everything here is broken\"; the request: \"a stream in a rocky gorge (rock walls both sides, no shore)\"; MUME 8553 \"rocky walls, making it impossible to climb up on any side\", 8555 \"big rocky walls which make it impossible for you to enter on any shore\", 8552 \"the water pouring out of the big gap on the side of the mountain east of you\", 8556 \"Here the river goes underground\"): every closed side of the stream 8552-8556 is the gorge's rock wall; 8554 west was a built wall (the hut 8558 beside it, now an instance) and 8556 south and west banks. Undo: delete this line. (8552 east moved to mapedit-1305-gorge-east-boulder, MAPEDIT.1305, 2026-11-29.)"
+  },
+  "stoor-river-rapids": {
+   "kind": "rapids",
+   "sides": [
+    "5443 north",
+    "5444 south",
+    "5443 west",
+    "5444 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.745 and 750 (the user, 2026-11-14, A Small River 5444: \"exit south is not blocked\"; 5443: \"exits N W S are not blocked\"; and 2026-11-22: a barrier between two water rooms only where asked): no way between the two river rooms of the Stoor village, water on both sides; 5443's words \"Rocks jut up from the bottom of the river bed at this point, making boat-travel an unwise choice\": rocks across the river (rapids, the one hand kind laid in water). 2026-11-22, fix/miniature-walls. Undo: delete this line and put the two sides back into stoor-river-gorge. 2026-11-22 (verifier at 4b17: \"water runs on past the west end\"): 5443 west and 5444 west, the pond's west edge, rocks too (out of stoor-river-gorge, whose cliff lays nothing in water)."
+  },
+  "mapedit1104-glanduin-delta-east": {
+   "kind": "rapids",
+   "sides": [
+    "99326 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1104 (the user, 2026-11-20, at Glanduin Delta 99326: \"no exit east, lacks a side\"): a one-sided closed side, its southern half in the flooded delta where no piece stood (T9); its words \"a kind of flooded valley ... not very comfortable to walk across\": stones and rocks across the shallows (rapids, the one hand kind laid in water), not reeds (the user rejected the reed look). 2026-11-22, fix/miniature-walls. Undo: delete this line."
+  },
+  "mapedit641-narrow-track-north": {
+   "kind": "thorns",
+   "sides": [
+    "117289 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.641 (the user, 2026-11-14, at Bend in a Narrow Track 117289: \"East is covered, north should get a better side\"): 117287:south|117289:north carried 4 filler rocks on part of the side, the rest left to the land (picture o641, 2026-11-22); its words \"Dense thickets at the edge of a steep slope guide the stony track to the west and south\", and 117287 across: \"To the south and west the upward slope becomes too steep for travel\": dense thickets along the side. 2026-11-22, fix/miniature-walls. Undo: delete this line."
+  },
+  "mapedit690-5245-south": {
+   "kind": "rock",
+   "sides": [
+    "5245 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.690 (the user, 2026-11-13, at 5245: \"south here is NOT AN EXIT. looks very sloppy and easylly walkable\"): the floors differ 3.2 across the side, a walkable slope of scree; for tonight a line of rock along it (decided by Fable, 2026-11-22: the better fix is the land, a level step with a cut face, its own ticket). 2026-11-22, fix/walls-2. Undo: delete this line."
+  },
+  "mapedit703-5806-east": {
+   "kind": "growth",
+   "sides": [
+    "5806 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.703 (the user, 2026-11-13, at 5806: \"no exit east\"; 2026-11-22: \"put it only in this 4 sites\"): a ridge's level side with a scree row that read walkable; its words: \"A few hardy trees remain here, the last guardians of a once lush forest ... leaning on one another for support ... a network of interwoven trees\": a tree line with its undergrowth. 2026-11-22, fix/walls-2. Undo: delete this line."
+  },
+  "mapedit-1305-gorge-east-boulder": {
+   "kind": "mountain",
+   "sides": [
+    "8552 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1305 (the user, 2026-11-29, of the east side of the gorge under A Creaking Bridge 8537: \"Drop some bulky boulder here, it must be clear, that there is no way east from under the bridge and back\"; 8552: \"the water pouring out of the big gap on the side of the mountain east of you. It seems impossible to move in that direction\"): the east end of the river gorge under the bridge, Mountain River 8552 east, closed by the bulkiest rock kind (mountain: the crag, its fin and tors) instead of the gorge line's boulder field. Replaces mapedit-1305-bridge-east-cliff (the cliff east of the deck, which the deck's parapet held and the user dropped: no rising cliff, no height edit east). Undo: delete this line and put \"8552 east\" back in mapedit-322-mountain-stream-gorge"
+  },
+  "mapedit-1278-shadowy-lake-west": {
+   "kind": "thorns",
+   "sides": [
+    "14640 west"
+   ],
+   "origin": "hand",
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1278 (the user, 2026-11-28, at Shadowy Lake 14640: \"there is no exit west. Its a lake\"): the lake has no way west (its ways are south to the shore and down); its words: \"The trees surround this place in all directions. Only to the south does there seem to be way ashore. Elsewhere the brambles and trees simply stand too thick\": its west side, against the Tributary of the Sirannon 14637 (which springs from \"A small waterfall tickling down the Misty Mountains\", not from the lake), is closed by the brambles (thorns, as its north and east sides read from the same words). Undo: delete this line."
+  },
+  "mapedit-1208-dark-ravine-west": {
+   "kind": "cliff",
+   "sides": [
+    "6600 west"
+   ],
+   "origin": "hand",
+   "evidence": "Laptop map-edit batch, 2026-11-30: MAPEDIT.1208 (the user, 2026-11-25, at Dark Ravine 6600: \"west should be blocked. And there is some sort of ravine, which is missing\"): the ravine has no way west (its ways are north, east, south and down); its words: \"A steep-sided ravine slashes through the old rotten hills here ... water drips from its sides\". Its west side against Hillocks 6601, drawn by the table as a bank with a drop of 2.5, is the ravine wall: a cliff, with HS.819 raising 6601 over the ravine floor. Undo: delete this line"
+  },
+  "mapedit1137-1138-chasm-walls": {
+   "kind": "cliff",
+   "sides": [
+    "112026 west",
+    "112027 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1137 (the user, 2026-11-20, at Bottom of a Chasm 112027: \"east should be closed a bit better\") and MAPEDIT.1138 (the user, 2026-11-20, at Bottom of a Chasm 112026: \"and west should be closed better. its a chasm\"): the two chasm-bottom rooms (one cell since MAPEDIT.1094) closed west and east by cliffs, the chasm walls (were rock, a 6.2 drop, west and a 0.3 mountain slope east). Undo: drop this line and run tools/side_kinds.py again"
+  },
+  "mapedit1073-111298-obstruction-east": {
+   "kind": "rock",
+   "sides": [
+    "111298 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1073 (the user, 2026-11-19, at Obstruction in the Old Forest Road 111298: \"the barricade should be placed atr the eastern corner\"): the obstruction (drawn as a rock heap from the words \"massive obstruction of uprooted trees\", read south) is laid on the east side, where the road would go on toward the other Obstruction 111837; its only way is west. Undo: drop this line and the line mapedit1073-111298-forest-south, then run tools/side_kinds.py again"
+  },
+  "mapedit1073-111298-forest-south": {
+   "kind": "growth",
+   "sides": [
+    "111298 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1073 (the user, 2026-11-19, at Obstruction in the Old Forest Road 111298: \"the barricade should be placed atr the eastern corner\"): with the obstruction moved east, the south side is the plain forest edge (growth) like its neighbours (was rock from the reading of the words). Undo: drop this line and mapedit1073-111298-obstruction-east, then run tools/side_kinds.py again"
+  }
+ }
+}

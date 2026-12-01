@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain long-sleeved shirt laid flat, front view, on a plain background. Long body meant to hang outside trousers. Heavy visible seam stitching. A V-neck laced with a brown cord. Undyed off-white cloth. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "undyed off-white",
+    "brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "The cloth and its colour are not named."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "flawless",
+     "weight_words": "a couple of pounds"
+    },
+    "description": "A common shirt which is designed to be worn outside the pants. It has heavy stitches that will prevent it from getting torn easily and a laced V-neck that can be adjusted for warmth and comfort.",
+    "identify": "clothing",
+    "key": "spotted shirt",
+    "keywords": [
+     "shirt",
+     "spotted"
+    ],
+    "names": [
+     "a spotted shirt"
+    ],
+    "now": {},
+    "type": "Clothing",
+    "weight": 72
+   },
+   "kit": "",
+   "look": "A common long-sleeved shirt cut to hang outside the trousers. It has heavy, visible stitching at the seams. A laced V-neck closes with a cord.",
+   "material": [
+    "linen"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "d90fd3d09766",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "heavy stitches that will prevent it from getting torn easily and a laced V-neck",
+   "shown": "worn",
+   "size_m": [
+    0.75,
+    0.55,
+    0.25
+   ],
+   "v": "iw-1",
+   "why": "The text gives a shirt worn outside the pants, with heavy stitches and a laced V-neck."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-shirt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted shirt"
+ }
+}

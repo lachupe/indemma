@@ -1,0 +1,72 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "undergrowth",
+   "basis": "guess",
+   "brief": "A low dense shrub of twisted, tangled grey-brown branches with small dark olive leaves and thorny twigs, rooted in earth, side view, plain background, low-poly, muted colours.",
+   "build": "average",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "dark olive green",
+    "grey-brown bark",
+    "dry tan"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "It is not clear whether the shrub attacks or is only an obstacle."
+   ],
+   "fit": "new",
+   "height_m": 1.0,
+   "input": {
+    "key": "tangly shrub",
+    "names": [
+     "A tangly shrub"
+    ],
+    "now": {
+     "archetype": "undergrowth",
+     "how": "name",
+     "model": "silhouettes/bush.tscn"
+    },
+    "race": "plant",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A low, dense shrub of twisted, interlocking branches with small dull leaves and thorny twigs. It is rooted in the ground and sways its branches to snag what passes.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "c4e888f1cedc",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0069",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "Today it is only a silhouette placeholder, so it needs a real low shrub model. The name is the only evidence."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tangly-shrub",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "tangly shrub"
+ }
+}

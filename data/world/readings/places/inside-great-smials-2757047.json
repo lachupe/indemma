@@ -1,0 +1,161 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-great-smials-2757047",
+ "space": "space:inside-great-smials",
+ "bundle_hash": "d784146bd8ff",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "The Great Smials, the Tooks' ancestral hole, entered by a hidden door down from Tuckborough Market Square. A passage-filled hall leads east into a maze-like network of corridors and west to an antechamber with a dining hall, kitchen and hidden pantry to the north and a game room to the south; stairs go up from the antechamber to a landing between the Thain's office and the living quarters, and a hidden door in the kitchen floor leads down to a musty wine cellar.",
+ "kind": "smial",
+ "rooms": [
+  {
+   "key": "mume:10437956",
+   "name": "Inside Great Smials",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "implied",
+   "quote": "you must be inside the Great Smials"
+  },
+  {
+   "key": "mume:2569287",
+   "name": "Network of Corridors",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:12521435",
+   "name": "Inside Great Smials",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:14284665",
+   "name": "Dining Hall",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:1612243",
+   "name": "Game Room",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:3291857",
+   "name": "A Landing",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:12900111",
+   "name": "Kitchen",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Inside Great Smials"
+  },
+  {
+   "key": "mume:16035258",
+   "name": "Living Quarters",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:A Landing"
+  },
+  {
+   "key": "mume:6125093",
+   "name": "Thain's Office",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 1,
+   "basis": "context",
+   "quote": "near:A Landing"
+  },
+  {
+   "key": "mume:12097834",
+   "name": "The Pantry",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "context",
+   "quote": "near:Kitchen"
+  },
+  {
+   "key": "mume:5456073",
+   "name": "Wine Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "You have entered a musty wine cellar"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:12521435",
+   "exit": "up",
+   "to": "mume:3291857",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "Stairs go up."
+  },
+  {
+   "from": "mume:5456073",
+   "exit": "up",
+   "to": "mume:12900111",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "You have entered a musty wine cellar"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "Stairs go up.",
+   "There is a room to the south, and a long hallway",
+   "You have entered a musty wine cellar"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:10437956",
+   "exit": "up",
+   "to": "Tuckborough Market Square",
+   "what": "a large hidden door leading down from the town square"
+  }
+ ],
+ "doubts": [
+  "Every room is terrain INDOORS and the found layer counts ten of them roofed, but the Great Smials is a smial entered by a way down from the market square, so I wrote all rooms under_rock (earth overhead); check whether the drawing should show them as a hole under the hill rather than a roofed house.",
+  "No room names its walls: I wrote hewn for a dug smial, but panelled or brick-lined rooms would be built; a second look at the area's other smials should decide.",
+  "The upper floor (A Landing, Living Quarters, Thain's Office) is up a stair from the antechamber, and no text says whether it is still under the hill or above ground with windows; I kept it under_rock.",
+  "The stairs up from the antechamber give no side, and MMapper draws A Landing one cell west of it on the same level; I wrote the way over with no bearing, but it could be a flight running west.",
+  "The entrance is reached by a way down from the square, and how deep the smial lies under Tuckborough is not said.",
+  "The Wine Cellar is a cellar under the Kitchen behind a hidden door in its floor; the drawing should keep it under the kitchen, and its depth and walls are not given.",
+  "Network of Corridors says one would only get lost further east, so it may stand for more of the smial than one room."
+ ]
+}

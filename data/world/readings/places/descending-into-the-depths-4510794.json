@@ -1,0 +1,172 @@
+{
+ "prompt": "pr-1",
+ "place": "descending-into-the-depths-4510794",
+ "space": "space:descending-into-the-depths",
+ "bundle_hash": "9a99227d1387",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A volcanic cave under a mountain summit: a rope down a great crack lands in a vast dark ash-floored hole, and from there lava-formed caverns go down storey by storey, about half a mile below the crack, to a cavern with a side corridor, a cascade of cinder steps and a run of glassy scorched chambers. At the far end a bone-strewn lair leads north into claw-carved passages that end where the ceiling has collapsed.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:729359",
+   "name": "Descending into the Depths",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "the vast cavernous hole"
+  },
+  {
+   "key": "mume:16703705",
+   "name": "Collapsed Corridor",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the weight of the mountain above"
+  },
+  {
+   "key": "mume:11425064",
+   "name": "Volcanic Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "implied",
+   "quote": "the pressure formed a cavernous hole"
+  },
+  {
+   "key": "mume:12391085",
+   "name": "Cinder Steps",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -2,
+   "basis": "context",
+   "quote": "terrain:TUNNEL"
+  },
+  {
+   "key": "mume:10438077",
+   "name": "Descending into the Depths",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "half a mile down from the crack"
+  },
+  {
+   "key": "mume:6127590",
+   "name": "Scorched Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The cavern resembles the inside of a bubble"
+  },
+  {
+   "key": "mume:2161277",
+   "name": "Charcoal Alcove",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "venturing into the dark cave"
+  },
+  {
+   "key": "mume:7302453",
+   "name": "Scorched Chamber",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "The walls of this cavern are"
+  },
+  {
+   "key": "mume:11054798",
+   "name": "Chamber of the Beast",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -3,
+   "basis": "implied",
+   "quote": "almost blends into the cavern walls"
+  },
+  {
+   "key": "mume:8774659",
+   "name": "Northern Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "implied",
+   "quote": "giving the tunnels any structural integrity"
+  },
+  {
+   "key": "mume:14945395",
+   "name": "End of the Passage",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -3,
+   "basis": "stated",
+   "quote": "The crumbling bits of this passage's ceiling"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:10438077",
+   "exit": "up",
+   "to": "mume:729359",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "deep",
+   "basis": "implied",
+   "quote": "Just as in the chamber above"
+  },
+  {
+   "from": "mume:11425064",
+   "exit": "up",
+   "to": "mume:10438077",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "guess",
+   "quote": ""
+  },
+  {
+   "from": "mume:6127590",
+   "exit": "up",
+   "to": "mume:12391085",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "map",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "This place resembles a great staircase"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "Just as in the chamber above",
+   "half a mile down from the crack",
+   "This place resembles a great staircase",
+   "home to a cascade of uneven"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:729359",
+   "exit": "up",
+   "to": "Mountain Summit",
+   "what": "a great crack in the summit, climbed by a hanging rope"
+  }
+ ],
+ "doubts": [
+  "The upper Descending into the Depths (mume:729359) has an unmapped down exit and the lower one (mume:10438077) has a one-way up into it; the unmapped down most likely leads to mume:10438077, which a mapper should confirm.",
+  "The way up from Volcanic Cavern to the lower Descending into the Depths is described by neither room; drawn as a shaft one storey high by guess, it may be a slope instead.",
+  "The way between the upper and lower Descending into the Depths is drawn deep because the lower room is half a mile below the summit crack, but how much of that drop lies between the two rooms is left open.",
+  "Cinder Steps is a cascade of steps leading down to Scorched Chamber, but only MMapper's sheet puts the steps north of the chamber.",
+  "The upper Descending into the Depths lies at the foot of the summit crack and could be drawn as a pit open above; the text says the crack is too high to let in light and there is no sun flag, so it is read under rock.",
+  "A mother eagle is seen sleeping in Volcanic Cavern and flying high above in Chamber of the Beast, deep underground; it is a mob following Alexia and says nothing about an open sky there."
+ ]
+}

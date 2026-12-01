@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A flat round spider web of thin off-white threads, straight lines radiating from the centre with spiral rings spaced wider toward the edge, a few loose broken strands hanging at the rim, front view, plain dark grey background",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "pale grey"
+   ],
+   "condition": "used",
+   "culture": "spider",
+   "doubts": [
+    "The text says it glows softly, but that effect is left out of the model; it is also unclear whether it should appear as a held object at all."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "a couple of pounds"
+    },
+    "description": "The meticulously woven webbing made of sticky insect silk, each thread finer than a single hair. White softly glowing, it has been firmly attached at ever expanding intervals, creating a starburst pattern against the background. A few loose strands indicate this web has been through recent activity and freshly repaired.",
+    "flags": [
+     "Nosell"
+    ],
+    "identify": "container",
+    "key": "web",
+    "keywords": [
+     "web",
+     "strands",
+     "silky"
+    ],
+    "names": [
+     "a web"
+    ],
+    "now": {},
+    "type": "Container",
+    "weight": 77
+   },
+   "kit": "",
+   "look": "A flat, round spider web of fine white silk threads radiating out from a centre in a starburst. Rings of thread are spaced wider as they move outward. A few loose, broken strands hang at the edges, with newer repaired patches.",
+   "material": [
+    "silk"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "515ec5ec91b3",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0068",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "attached at ever expanding intervals, creating a starburst pattern",
+   "shown": "not shown",
+   "size_m": [
+    1.0,
+    1.0,
+    0.01
+   ],
+   "v": "iw-1",
+   "why": "The text describes fine silk thread in a starburst pattern at expanding intervals, with loose strands from repair. Its glow is left to the client."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:web",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "web"
+ }
+}

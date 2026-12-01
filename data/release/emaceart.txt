@@ -1,0 +1,47 @@
+# The release set of pack emaceart (FEAT.440, ADR 0196): files of the library pack that a release holds, one a
+# line, relative to assets/emaceart/. Their .import and the folders' READMEs and licences go with them.
+# Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
+# drawn. tools/asset_census.py check fails on a used file missing here.
+EA03_FREE_Slavica.png
+LICENSE.txt
+models/EA03_EnvRock_01a.fbx
+models/EA03_Env_Rock_Slice_01a.fbx
+models/EA03_Environment_Rock_CatHead_01a.fbx
+models/EA03_Environment_Rock_CatHead_01b.fbx
+models/EA03_Environment_Rock_Flat_04c.fbx
+models/EA03_Environment_Rock_Head_01a.fbx
+models/EA03_Environment_Rock_Head_01b.fbx
+models/EA03_Environment_Rock_Head_01c.fbx
+models/EA03_Fence_Cobble_01a.fbx
+models/EA03_Fence_Cobble_End_01a.fbx
+models/EA03_Fence_Plank_02a.fbx
+models/EA03_Fence_Plank_02c.fbx
+models/EA03_Fence_RockGate_01a.fbx
+models/EA03_Fence_WallGate_01a.fbx
+models/EA03_Fence_Wall_01b.fbx
+models/EA03_Fence_Wall_01d.fbx
+models/EA03_Items_House_Firewood_01a.fbx
+models/EA03_Prop_Container_Bag_02a.fbx
+models/EA03_Prop_Container_Bale_01a.fbx
+models/EA03_Prop_Container_Basket_01a.fbx
+models/EA03_Prop_Container_Chest_02a.fbx
+models/EA03_Prop_Container_Crate_01a.fbx
+models/EA03_Prop_Container_Crate_03a.fbx
+models/EA03_Prop_Forester_wooden_01d.fbx
+models/EA03_Prop_Pier_03d.fbx
+models/EA03_Prop_Sign_Chapel_01.fbx
+models/EA03_Prop_Tool_Stump_02a.fbx
+models/EA03_Prop_Town_Bench_01a.fbx
+models/EA03_Prop_Village_Ladder_02a.fbx
+models/EA03_Prop_Village_Whell_01d.fbx
+models/EA03_Town_Building_Administrative _01a.fbx
+models/EA03_Village_AnimalBreeding_Hovel_01a.fbx
+models/EA03_Village_Fence_01a.fbx
+models/EA03_Village_OutBuilding_Convenience_01a.fbx
+models/EA03_Village_OutBuilding_Cubby_01d.fbx
+models/EA03_Village_OutBuilding_PentHouse_01a.fbx
+models/EA03_Village_OutBuilding_Shed_01a.fbx
+models/EA03_Village_OutBuilding_Shed_03b.fbx
+models/EA03_Village_OutBuilding_WoodRoof_01b.fbx
+models/EA03_Village_Tover_01a.fbx
+models/EA_Items_House_cauldron_soup_01a.fbx

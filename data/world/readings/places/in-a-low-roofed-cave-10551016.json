@@ -1,0 +1,84 @@
+{
+ "prompt": "pr-1",
+ "place": "in-a-low-roofed-cave-10551016",
+ "space": "space:in-a-low-roofed-cave",
+ "bundle_hash": "6cc3f4b129c7",
+ "reader": "claude-opus-5-5, a cloud session, one pass a place",
+ "read_on": "2026-10-08",
+ "summary": "A low natural cave entered from a scree-filled moraine hollow through a hidden rockslide door, running east through three low-roofed chambers where water seeps through cracked rock and pools on a slightly sloped floor. In its eastern end a rockfall has punched a round hole through the roof over a pile of boulders, and climbing up through it brings the walker out into a small secluded meadow in a basin ringed by cliffs and peaks.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "fp:81a31e0fbde6",
+   "name": "In a Low-Roofed Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the walls and roof describe a low"
+  },
+  {
+   "key": "fp:e2462fbe0925",
+   "name": "Deep in a Low-Roofed Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The roof, however, remains fairly low"
+  },
+  {
+   "key": "fp:a501ce8b666d",
+   "name": "In a Low-Roofed Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "A wide, round hole punctures the low roof"
+  },
+  {
+   "key": "fp:2c9ee822d55a",
+   "name": "In a Secluded Mountain Meadow",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 1,
+   "basis": "implied",
+   "quote": "Ringed about by steep cliffs and mountain peaks"
+  }
+ ],
+ "ways": [
+  {
+   "from": "fp:a501ce8b666d",
+   "exit": "up",
+   "to": "fp:2c9ee822d55a",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a large round hole lets down into"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "A wide, round hole punctures the low roof",
+   "lets down into a cavern below"
+  ]
+ },
+ "openings": [
+  {
+   "room": "fp:81a31e0fbde6",
+   "exit": "west",
+   "to": "Precipitous Gathering of Moraine",
+   "what": "a hidden door behind a rockslide into the scree hollow"
+  }
+ ],
+ "doubts": [
+  "The meadow has no sun flag; it is read as open sky from its cliffs, peaks and growing flowers, and a second look should confirm SUNDEATH there.",
+  "The meadow's flat centre is drawn outdoor_level, but its ground rises steeply to the rock faces of a closed basin, so it could be drawn as a sunken hollow (near pit) instead.",
+  "How high the hole climbs from the cave to the meadow is not given: a storey is assumed, the boulder pile beneath it serving as the climb.",
+  "The cave floor is said to slope slightly towards the pool at the west end, but no room says the cave as a whole lies lower than the moraine outside.",
+  "MMapper draws the meadow one cell north of the holed cave on the same level; the text puts it directly over the hole, so it should be stacked above that room."
+ ]
+}

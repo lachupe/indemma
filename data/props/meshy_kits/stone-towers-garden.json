@@ -1,0 +1,397 @@
+{
+	"_comment": "The Meshy community kit Stone Towers and Garden (docs/meshy-kits.md); items named from a numbered off-screen preview by a helper agent and reviewed by the session; drafts' guesses say so.",
+	"kit": "stone-towers-garden",
+	"culture": "Despite the name there are no towers: it is a garden-and-rockery kit of 44 items. Items 1-9 are tall mossy rock spires and outcrops, 10-15 low heaps of rounded stones, and 18-44 plants: broad-leaf rosettes, ferns, round shrubs, grass tufts, primroses and wildflowers, twiggy shrubs. General or mannish rather than any one culture. The rocks (moss on grey stone) fit a muted Tolkien world well as crag",
+	"source_file": {"path": "kit-stone-towers-garden/download.glb", "name": "download.glb"},
+	"split": {
+		"merge": [],
+		"drop": [
+			16,
+			17,
+			35
+		]
+	},
+	"dest": "assets/props/meshy-stone-towers-garden",
+	"piece_prefix": "towers_",
+	"texture": 1024,
+	"provenance": {
+		"id": "meshy-community-stone-towers-garden",
+		"name": "Meshy community kit: Stone Towers and Garden",
+		"author": "a Meshy community member (name not recorded)",
+		"url": "https://www.meshy.ai",
+		"license": "CC0-1.0 (marked CC0 on Meshy's community page, per the user)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-10-07",
+		"notes": [
+			"Downloaded by the user (2026-10-06/07); kept at storage/meshy/kit-stone-towers-garden/download.glb. Poor, fused and crumb items were left out (the draft in the session notes)."
+		]
+	},
+	"items": {
+		"1": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Spire_Slender",
+			"piece": "rock_spire_slender",
+			"what": "tall mossy rock spire cluster, several slender stone slabs leaning together, moss on the ledges",
+			"culture": "general"
+		},
+		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Spire_Tall_Single",
+			"piece": "rock_spire_tall_single",
+			"what": "tall mossy rock spire, one main slab with smaller slabs at its foot",
+			"culture": "general"
+		},
+		"3": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Spire_Broad",
+			"piece": "rock_spire_broad",
+			"what": "broad mossy rock outcrop with a central spire and side slabs",
+			"culture": "general"
+		},
+		"4": {
+			"name": "Towers_Rock_Spire_Narrow",
+			"piece": "rock_spire_narrow",
+			"what": "narrow mossy rock spire of stacked slabs",
+			"culture": "general"
+		},
+		"5": {
+			"name": "Towers_Rock_Spire_Needle",
+			"piece": "rock_spire_needle",
+			"what": "very slim mossy rock needle",
+			"culture": "general"
+		},
+		"6": {
+			"name": "Towers_Rock_Stump_Mossy",
+			"piece": "rock_stump_mossy",
+			"what": "short mossy rock stub with a flat moss-topped crown",
+			"culture": "general"
+		},
+		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Outcrop_Flat_Top",
+			"piece": "rock_outcrop_flat_top",
+			"what": "flat-topped mossy rock outcrop of stacked blocks, a low ledge or rock table",
+			"culture": "general"
+		},
+		"8": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Spire_Stepped",
+			"piece": "rock_spire_stepped",
+			"what": "stepped mossy rock cluster rising to one spire, with moss-grown ledges",
+			"culture": "general"
+		},
+		"9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Rock_Spire_Great",
+			"piece": "rock_spire_great",
+			"what": "the largest rock spire group, tall mossy stack of slabs with moss at the base (a crag or landmark rock)",
+			"culture": "general"
+		},
+		"10": {
+			"name": "Towers_Rock_Pile_Small",
+			"piece": "rock_pile_small",
+			"what": "small heap of rounded grey stones with moss",
+			"culture": "general"
+		},
+		"11": {
+			"name": "Towers_Rock_Pile_Cairn",
+			"piece": "rock_pile_cairn",
+			"what": "low heap of grey stones with a flat stone on top (a cairn)",
+			"culture": "general"
+		},
+		"12": {
+			"name": "Towers_Rock_Pile_Block_Centre",
+			"piece": "rock_pile_block_centre",
+			"what": "stone heap with a taller squared block in the middle, moss between",
+			"culture": "general"
+		},
+		"13": {
+			"name": "Towers_Rock_Pile_Pale",
+			"piece": "rock_pile_pale",
+			"what": "heap of pale rounded stones",
+			"culture": "general"
+		},
+		"14": {
+			"name": "Towers_Rock_Pile_Flat",
+			"piece": "rock_pile_flat",
+			"what": "low flat scatter of flat stones and rubble",
+			"culture": "general"
+		},
+		"15": {
+			"name": "Towers_Rock_Pile_Round",
+			"piece": "rock_pile_round",
+			"what": "round heap of pebbles and cobbles",
+			"culture": "general"
+		},
+		"18": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Broadleaf_Plant_A",
+			"piece": "broadleaf_plant_a",
+			"what": "low rosette of bright lime-green broad ribbed leaves (hosta or fern-like) - colour is too bright, needs muting",
+			"culture": "general"
+		},
+		"19": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Broadleaf_Plant_B",
+			"piece": "broadleaf_plant_b",
+			"what": "low rosette of bright lime-green broad ribbed leaves (hosta or fern-like) - colour is too bright, needs muting",
+			"culture": "general"
+		},
+		"20": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Broadleaf_Plant_C",
+			"piece": "broadleaf_plant_c",
+			"what": "low rosette of bright lime-green broad ribbed leaves (hosta or fern-like) - colour is too bright, needs muting",
+			"culture": "general"
+		},
+		"21": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Broadleaf_Plant_D",
+			"piece": "broadleaf_plant_d",
+			"what": "low rosette of bright lime-green broad ribbed leaves (hosta or fern-like) - colour is too bright, needs muting",
+			"culture": "general"
+		},
+		"22": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Purple_Flower_Spikes",
+			"piece": "purple_flower_spikes",
+			"what": "tall plant with purple flower spikes and slender leaves (lupine or buddleia-like)",
+			"culture": "general"
+		},
+		"23": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Leafy_Bush_Large",
+			"piece": "leafy_bush_large",
+			"what": "large rounded bush of pale lime broad leaves",
+			"culture": "general"
+		},
+		"24": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Wildflower_Yellow_Orange",
+			"piece": "wildflower_yellow_orange",
+			"what": "tangle of green leaves with orange-red blooms and a yellow flower on top (wild, ragged)",
+			"culture": "general"
+		},
+		"25": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Wildflower_Red",
+			"piece": "wildflower_red",
+			"what": "tangle of green leaves with red trumpet-like blooms (wild, ragged)",
+			"culture": "general"
+		},
+		"26": {
+			"name": "Towers_Fern_Dark",
+			"piece": "fern_dark",
+			"what": "flat dark-green fern rosette with fine fronds",
+			"culture": "general"
+		},
+		"27": {
+			"name": "Towers_Shrub_Bushy_Pale",
+			"piece": "shrub_bushy_pale",
+			"what": "low rounded bushy shrub with small pale-green leaves",
+			"culture": "general"
+		},
+		"28": {
+			"name": "Towers_Shrub_Bushy_Dense",
+			"piece": "shrub_bushy_dense",
+			"what": "low dense rounded bush of crinkled green leaves",
+			"culture": "general"
+		},
+		"29": {
+			"name": "Towers_Shrub_Bushy_Round",
+			"piece": "shrub_bushy_round",
+			"what": "round dense green shrub",
+			"culture": "general"
+		},
+		"30": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Grass_Tuft_A",
+			"piece": "grass_tuft_a",
+			"what": "clump of upright bright green grass blades (colour a little bright)",
+			"culture": "general"
+		},
+		"31": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Grass_Tuft_Small",
+			"piece": "grass_tuft_small",
+			"what": "small sparse tuft of grass blades (colour a little bright)",
+			"culture": "general"
+		},
+		"32": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Grass_Tuft_B",
+			"piece": "grass_tuft_b",
+			"what": "clump of upright green grass blades (colour a little bright)",
+			"culture": "general"
+		},
+		"33": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Grass_Tuft_C",
+			"piece": "grass_tuft_c",
+			"what": "small rounded grass clump (colour a little bright)",
+			"culture": "general"
+		},
+		"34": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Grass_Tuft_D",
+			"piece": "grass_tuft_d",
+			"what": "rounded grass clump with a few taller blades (colour a little bright)",
+			"culture": "general"
+		},
+		"36": {
+			"name": "Towers_Plantain_Rosette",
+			"piece": "plantain_rosette",
+			"what": "rosette of long ribbed pointed leaves (plantain or hosta), single plant",
+			"culture": "general"
+		},
+		"37": {
+			"name": "Towers_Primrose_Purple",
+			"piece": "primrose_purple",
+			"what": "primrose-like plant, rosette of leaves with three round purple flower heads",
+			"culture": "general"
+		},
+		"38": {
+			"name": "Towers_Primrose_Red",
+			"piece": "primrose_red",
+			"what": "rosette of leaves with round red flower heads and a leafy sprig",
+			"culture": "general"
+		},
+		"39": {
+			"name": "Towers_Primrose_Yellow_Small",
+			"piece": "primrose_yellow_small",
+			"what": "rosette of leaves with round yellow-orange flower heads and a leafy sprig",
+			"culture": "general"
+		},
+		"40": {
+			"name": "Towers_Primrose_Yellow",
+			"piece": "primrose_yellow",
+			"what": "rosette of leaves with several round yellow flower heads",
+			"culture": "general"
+		},
+		"41": {
+			"name": "Towers_Twiggy_Shrub_A",
+			"piece": "twiggy_shrub_a",
+			"what": "upright twiggy green shrub with a bare stem and small ragged leaves (young bush or weed)",
+			"culture": "general"
+		},
+		"42": {
+			"name": "Towers_Twiggy_Shrub_B",
+			"piece": "twiggy_shrub_b",
+			"what": "upright twiggy green shrub with a bare stem and small ragged leaves (young bush or weed)",
+			"culture": "general"
+		},
+		"43": {
+			"name": "Towers_Twiggy_Shrub_C",
+			"piece": "twiggy_shrub_c",
+			"what": "upright twiggy green shrub with a bare stem and small ragged leaves (young bush or weed)",
+			"culture": "general"
+		},
+		"44": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+			"name": "Towers_Pale_Flowering_Scrub",
+			"piece": "pale_flowering_scrub",
+			"what": "low spreading plant with whitish blossoms or silvery leaves, heavy mesh (62k tris) (guess)",
+			"culture": "general"
+		}
+	},
+	"assign": {
+		"boulder": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						6
+					]
+				}
+			],
+			"why": "the Stone Towers and Garden kit"
+		},
+		"bracken": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						26
+					]
+				}
+			],
+			"why": "the Stone Towers and Garden kit"
+		},
+		"cairn": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						10,
+						11,
+						12,
+						13,
+						14,
+						15
+					]
+				}
+			],
+			"why": "the Stone Towers and Garden kit"
+		},
+		"bush": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						28,
+						27,
+						29,
+						41,
+						42,
+						43
+					],
+					"widest": 1.6
+				}
+			],
+			"why": "three round shrubs and three twiggy ones"
+		},
+		"flowers": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						40,
+						39
+					],
+					"widest": 0.8
+				},
+				{
+					"index": 1,
+					"items": [
+						37
+					],
+					"widest": 0.8
+				},
+				{
+					"index": 2,
+					"items": [
+						38
+					],
+					"widest": 0.8
+				}
+			],
+			"why": "primroses, each among its colour"
+		},
+		"standing_stone": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 0,
+					"items": [
+						5,
+						4
+					],
+					"widest": 2.0
+				}
+			],
+			"why": "the two slim rock needles"
+		},
+		"herbs": {
+			"mode": "add",
+			"pieces": [
+				{
+					"index": 1,
+					"items": [
+						36
+					],
+					"tallest": 0.6
+				}
+			],
+			"why": "a plantain rosette"
+		}
+	}
+}

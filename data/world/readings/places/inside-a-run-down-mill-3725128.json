@@ -1,0 +1,88 @@
+{
+ "prompt": "pr-1",
+ "place": "inside-a-run-down-mill-3725128",
+ "space": "space:inside-a-run-down-mill",
+ "bundle_hash": "8cc3e7738766",
+ "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
+ "read_on": "2026-10-08",
+ "summary": "A run-down stone mill by the fields north of Bree: a door on the east leads into the ground floor with its central post and grain sacks, a sturdy wooden staircase climbs through the ceiling to the millstone floor, and a way down leads to a cramped, filthy cellar dug into the dirt under the mill.",
+ "kind": "mill",
+ "rooms": [
+  {
+   "key": "mume:8958341",
+   "name": "Inside a Run-down Mill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 0,
+   "basis": "stated",
+   "quote": "disappearing into the wooden ceiling."
+  },
+  {
+   "key": "mume:11381800",
+   "name": "Upper Level of a Mill",
+   "setting": "indoors",
+   "made": "built",
+   "level": 1,
+   "basis": "implied",
+   "quote": "gaps in the ivy that covers the windows"
+  },
+  {
+   "key": "mume:15496844",
+   "name": "Moist Cellar",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": -1,
+   "basis": "implied",
+   "quote": "The dirt ground underneath the thick layer"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:8958341",
+   "exit": "up",
+   "to": "mume:11381800",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "a surprisingly sturdy wooden staircase ascends"
+  },
+  {
+   "from": "mume:15496844",
+   "exit": "up",
+   "to": "mume:8958341",
+   "run": "over",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "moist cellar. Old, ratty clothes"
+  }
+ ],
+ "levels": {
+  "arrangement": "stacked",
+  "direction": "",
+  "evidence": [
+   "a surprisingly sturdy wooden staircase ascends",
+   "disappearing into the wooden ceiling.",
+   "The wooden post from the lower level",
+   "moist cellar. Old, ratty clothes"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:8958341",
+   "exit": "east",
+   "to": "Before a Large Mill",
+   "what": "the mill's door in its rotting front"
+  }
+ ],
+ "doubts": [
+  "The cellar is dug into dirt under the mill (written under_rock, hewn); the drawing should keep it directly under the mill's ground floor, not beside it.",
+  "No text describes the way between the ground floor and the cellar (stairs, ladder or trapdoor), so its run and its storey rise are inferred from the word cellar; a second look should check the cellar's exit.",
+  "MMapper draws the upper level one cell north and the cellar one cell south of the ground floor on one sheet; the text stacks them (the central post rises through the ceiling into the upper floor), so the side steps are the mapper's drawing, not a bearing.",
+  "The upper level is flagged LIT while its text gives only dim light through ivy-covered windows and a bat hanging in the darkness; a second look should check whether it is lit by day only.",
+  "The found layer counts 4 ways up or down inside the mill, but there are only two pairs (ground to upper, cellar to ground); check that its count is not doubling the back exits."
+ ]
+}

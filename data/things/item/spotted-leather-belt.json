@@ -1,0 +1,82 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain brown cured leather belt laid flat, top view, on a plain background. A long narrow strap with a simple square dull iron buckle at one end. Simple low-poly shape.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "dull iron"
+   ],
+   "condition": "used",
+   "culture": "hobbit",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "mr. mugwort (hobbit)"
+    ],
+    "consider": {
+     "weight_words": "half a pound"
+    },
+    "description": "You see a fairly long piece of cured leather, with an iron buckle attached to one end.",
+    "identify": "belt",
+    "key": "spotted leather belt",
+    "keywords": [
+     "belt",
+     "spotted",
+     "leather"
+    ],
+    "names": [
+     "a spotted leather belt"
+    ],
+    "now": {},
+    "type": "Belt",
+    "weight": 25
+   },
+   "kit": "",
+   "look": "A fairly long strap of cured brown leather. A plain iron buckle is fixed at one end. It is simple and homely in make.",
+   "material": [
+    "leather",
+    "iron"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "06ba3623095c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0061",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a fairly long piece of cured leather, with an iron buckle",
+   "shown": "worn",
+   "size_m": [
+    0.9,
+    0.035,
+    0.005
+   ],
+   "v": "iw-1",
+   "why": "The text gives cured leather with an iron buckle. It is carried by a hobbit, so it is small and homely."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:spotted-leather-belt",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "spotted leather belt"
+ }
+}

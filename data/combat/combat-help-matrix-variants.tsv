@@ -1,0 +1,1590 @@
+skill	target_form	perspective	outcome	message	count	origin
+bash	character/mob	user	success	Your bash at *a Man* sends him sprawling.	35	server
+bash	character/mob	user	success	Your bash at *an Orc* sends him sprawling.	29	server
+bash	character/mob	user	success	Your bash at *a Dwarf* sends him sprawling.	22	server
+bash	character/mob	user	success	Your bash at *a dreadful Orc* sends him sprawling.	20	server
+bash	character/mob	user	success	Your bash at *an Elf* sends him sprawling.	14	server
+bash	character/mob	user	success	Your bash at the old wight sends him sprawling.	14	server
+bash	character/mob	user	success	Your bash at *a grim Man* sends him sprawling.	12	server
+bash	character/mob	user	success	Your bash at *an Orc* (DEAD) sends him sprawling.	11	server
+bash	character/mob	target	success	A lithe orc sends you sprawling with a powerful bash.	48	server
+bash	character/mob	target	success	*an Orc* sends you sprawling with a powerful bash.	39	server
+bash	character/mob	target	success	*a Dwarf* sends you sprawling with a powerful bash.	25	server
+bash	character/mob	target	success	*a dreadful Orc* sends you sprawling with a powerful bash.	18	server
+bash	character/mob	target	success	*Ugúlukk the Orc* sends you sprawling with a powerful bash.	17	server
+bash	character/mob	target	success	*an Orc* (DEAD) sends you sprawling with a powerful bash.	16	server
+bash	character/mob	target	success	*a Troll* sends you sprawling with a powerful bash.	13	server
+bash	character/mob	target	success	*Mrruhk the Orc* (DEAD) sends you sprawling with a powerful bash.	11	server
+bash	character/mob	room	success	Someone sends Someone sprawling with a powerful bash.	20	server
+bash	character/mob	room	success	Impious sends *Hube the Rohirric Man* (FOOD) sprawling with a powerful bash.	8	server
+bash	character/mob	room	success	A mountain lion (lover) sends *Daemonicus the Orc* sprawling with a powerful bash.	7	server
+bash	character/mob	room	success	A lithe orc (pp) sends the sage (k) sprawling with a powerful bash.	7	server
+bash	character/mob	room	success	A lithe orc sends *Wadlbeissa the Zaugurz Orc* sprawling with a powerful bash.	6	server
+bash	character/mob	room	success	Frederik (Fr) sends *Ugúlukk the Orc* sprawling with a powerful bash.	6	server
+bash	character/mob	room	success	A lithe orc (two) sends *a noble Elf* sprawling with a powerful bash.	5	server
+bash	character/mob	room	success	A large earth troll (TRE) sends *a noble Elf* sprawling with a powerful bash.	5	server
+bash	character/mob	user	avoided	As a hill giant avoids your bash, you topple over and lose your balance.	9	server
+bash	character/mob	user	avoided	As *Frostwolf the Zaugurz Orc* avoids your bash, you topple over and lose your balance.	5	server
+bash	character/mob	user	avoided	As *a Woman* avoids your bash, you topple over and lose your balance.	5	server
+bash	character/mob	user	avoided	As *Jaagern the Noldorin Elf* avoids your bash, you topple over and lose your balance.	4	server
+bash	character/mob	user	avoided	As *a Dwarf* avoids your bash, you topple over and lose your balance.	4	server
+bash	character/mob	user	avoided	As *a Man* avoids your bash, you topple over and lose your balance.	3	server
+bash	character/mob	user	avoided	As a warhorse avoids your bash, you topple over and lose your balance.	3	server
+bash	character/mob	user	avoided	As *Arsenio the Rohirric Man* avoids your bash, you topple over and lose your balance.	3	server
+bash	character/mob	target	avoided	You dodge a bash from *a Dwarf* who loses his balance.	15	server
+bash	character/mob	target	avoided	You dodge a bash from *an Orc* who loses his balance.	13	server
+bash	character/mob	target	avoided	You dodge a bash from *a dreadful Orc* who loses his balance.	7	server
+bash	character/mob	target	avoided	You dodge a bash from a hillman-warrior who loses his balance.	7	server
+bash	character/mob	target	avoided	You dodge a bash from *Frostwolf the Zaugurz Orc* who loses his balance.	5	server
+bash	character/mob	target	avoided	You dodge a bash from *Arsenio the Rohirric Man* who loses his balance.	5	server
+bash	character/mob	target	avoided	You dodge a bash from *an Elf* who loses her balance.	5	server
+bash	character/mob	target	avoided	You dodge a bash from *Thezí the Orc* who loses his balance.	4	server
+bash	character/mob	room	avoided	*Korp the Tarkhnarb Orc* avoids being bashed by a hillman-warrior who loses his balance.	8	server
+bash	character/mob	room	avoided	A skeletal warrior avoids being bashed by Duîndel who loses his balance.	3	server
+bash	character/mob	room	avoided	A mother eagle (Kong) avoids being bashed by a hillman-warrior who loses his balance.	3	server
+bash	character/mob	room	avoided	A mother eagle (m) avoids being bashed by a hillman-warrior who loses his balance.	2	server
+bash	character/mob	room	avoided	Jabez avoids being bashed by *Zilly the Zaugurz Orc* who loses his balance.	2	server
+bash	character/mob	room	avoided	Mormaeg avoids being bashed by a mountain lion who loses his balance.	2	server
+bash	character/mob	room	avoided	Urzom avoids being bashed by *a Zaugurz Orc* who loses her balance.	2	server
+bash	character/mob	room	avoided	Arte avoids being bashed by *a Troll* who loses his balance and falls.	2	server
+bash	character/mob	user	effect-ends	Your head stops stinging.	760	server
+bash	character/mob	user	effect-ends	Your head stops stinging --- YOU RECOVERED !.	18	client-made?
+bash	character/mob	user	effect-ends	Your head stops stinging.!!**!!YOU'RE UNBASHED!!**!!	6	server
+bash	character/mob	user	effect-ends	kill *elf*bash *elf*statYour head stops stinging.	1	glued-to-typed-command
+bash	character/mob	target	effect-ends	You have recovered from being bashed!	15	server
+bash	character/mob	target	effect-ends	You have recovered from being Bashed.	5	server
+bash	character/mob	target	effect	You are stunned and cannot realize what is going on!	132	server
+bash	character/mob	target	effect	You are stunned and cannot realize what is going on!     ### You mean, nothing changed?! ###	1	client-made?
+bash	none	user	refused	Bash what or whom?	1066	server
+bash	none	user	refused	bashBash what or whom?	30	glued-to-typed-command
+bash	none	user	refused	nBash what or whom?	6	glued-to-typed-command
+bash	none	user	refused	eBash what or whom?	4	glued-to-typed-command
+bash	none	user	refused	wBash what or whom?	3	glued-to-typed-command
+bash	none	user	refused	sBash what or whom?	3	glued-to-typed-command
+bash	none	user	refused	basBash what or whom?	2	glued-to-typed-command
+bash	none	user	refused	bashsBash what or whom?	2	glued-to-typed-command
+bash	character/mob	user	refused	Bash someone already bashed? Aren't we funny?	1427	server
+bash	character/mob	user	refused	bashBash someone already bashed? Aren't we funny?	111	glued-to-typed-command
+bash	character/mob	user	refused	bashbashBash someone already bashed? Aren't we funny?	13	glued-to-typed-command
+bash	character/mob	user	refused	![ CW HP:Hurt Mana:Cold *Saksak the Beorning Man*:Hurt>bashBash someone already bashed? Aren't we funny?	5	glued-to-typed-command
+bash	character/mob	user	refused	![ CW HP:Awful Mana:Cold *a Dwarf* (tar):Awful a hungry warg:Dying>Bash someone already bashed? Aren't we funny?	4	glued-to-typed-command
+bash	character/mob	user	refused	![ CW HP:Fine Mana:Icy *Enfalas the Half-Elf*:Hurt>Bash someone already bashed? Aren't we funny?	3	glued-to-typed-command
+bash	character/mob	user	refused	![ CW HP:Wounded Mana:Cold *a Dwarf* (tar):Bad a hungry warg:Wounded>Bash someone already bashed? Aren't we funny?	3	glued-to-typed-command
+bash	character/mob	user	refused	bash dwarfBash someone already bashed? Aren't we funny?	3	glued-to-typed-command
+bash	character/mob	user	refused	You cannot bash someone you aren't fighting!	120	server
+bash	character/mob	user	refused	!O CW HP:Fine *Avrar the Dúnadan Man*:Fine a hungry warg:WOUNDED>>You cannot bash someone you aren't fighting!	1	client-made?
+bash	character/mob	user	refused	fleeYou cannot bash someone you aren't fighting!	1	glued-to-typed-command
+bash	character/mob	user	refused	bashYou cannot bash someone you aren't fighting!	1	glued-to-typed-command
+bash	character/mob	user	refused	Maybe learning how to bash would help?	9	server
+bash	character/mob	user	refused	![ C HP:Bad Mana:Warm Move:Weak *Aenol the Orc*:Wounded a dark wraith:Fine>Maybe learning how to bash would help?	1	glued-to-typed-command
+bash	door	room	attempt	Zaghnar tries to bash the door.	20	server
+bash	door	room	attempt	Sert tries to bash the woodendoor.	11	server
+bash	door	room	attempt	Netto tries to bash the metaldoor.	8	server
+bash	door	room	attempt	A dreadful warg tries to bash the irondoor.	6	server
+bash	door	room	attempt	Kadol tries to bash the sconce.	5	server
+bash	door	room	attempt	Peetie (pe) tries to bash the metaldoor.	4	server
+bash	door	room	attempt	Hardcôre (har) tries to bash the irondoor.	4	server
+bash	door	room	attempt	Tenderheart (T) tries to bash the door.	4	server
+bash	door	user	resisted	The will blocking the woodengate resisted your bash.	9	server
+bash	door	user	resisted	The will blocking the deadend resisted your bash.	6	server
+bash	door	user	resisted	The will blocking the hiddencrack resisted your bash.	4	server
+bash	door	user	resisted	The will blocking the door resisted your bash.	4	server
+bash	door	user	resisted	bash exit sThe will blocking the flap resisted your bash.	3	glued-to-typed-command
+bash	door	user	resisted	The will blocking the metaldoor resisted your bash.	2	server
+bash	door	user	resisted	bash exit sThe will blocking the ancient resisted your bash.	2	glued-to-typed-command
+bash	door	user	resisted	bash hatchThe will blocking the hatch resisted your bash.	2	glued-to-typed-command
+bash	door	user	refused	It seems too heavy to be bashed down...	3	server
+bash	character/mob	room	effect-ends	*an Orc* seems to have recovered his senses.	43	server
+bash	character/mob	room	effect-ends	A mother eagle seems to have recovered her senses.	31	server
+bash	character/mob	room	effect-ends	*a Man* seems to have recovered his senses.	31	server
+bash	character/mob	room	effect-ends	*a Dwarf* seems to have recovered his senses.	27	server
+bash	character/mob	room	effect-ends	*an Elf* seems to have recovered his senses.	20	server
+bash	character/mob	room	effect-ends	*a Troll* seems to have recovered his senses.	18	server
+bash	character/mob	room	effect-ends	*a dreadful Orc* seems to have recovered his senses.	16	server
+bash	character/mob	room	effect-ends	A lithe orc seems to have recovered his senses.	15	server
+kick	character/mob	user	success	You kick *an Elf* to death.	3	server
+kick	character/mob	user	success	You kick *a Dwarf* to death.	2	server
+kick	character/mob	user	success	You kick *a powerful Man* to death.	2	server
+kick	character/mob	user	success	You kick *an Orc* to death.	2	server
+kick	character/mob	user	success	You kick an orc-guard to death.	2	server
+kick	character/mob	user	success	You kick a great, wild boar to death.	2	server
+kick	character/mob	user	success	You kick *Leatherface the Orc* to death.	2	server
+kick	character/mob	user	success	kickopen rocksYou kick *a Woman* to death.	1	glued-to-typed-command
+kick	character/mob	room	success	Eowar kicks *Dreg the Black Numenorean* really hard, killing him.	1	server
+kick	character/mob	room	success	Carnez kicks *Tinùen the Noldorin Elf* really hard, killing her.	1	server
+kick	character/mob	room	success	*Globb the Hill Troll* kicks Rascal really hard, killing him.	1	server
+kick	character/mob	room	success	Tevildo kicks *Tarram the Rohirric Man* really hard, killing him.	1	server
+kick	character/mob	room	success	*Nockrip the Zaugurz Orc* kicks Canina really hard, killing her.	1	server
+kick	character/mob	room	success	*Honeyclaw the Bear* kicks *Sert the Tarkhnarb Orc* really hard, killing him.	1	server
+kick	character/mob	room	success	Gritty (MAT) kicks a dark wraith really hard, killing him.	1	server
+kick	character/mob	room	success	R dor (KK) kicks *Z d the Orc* really hard, killing him.	1	server
+kick	character/mob	room	failure	A troll mother tries a kick at Faine but misses.	2	server
+kick	character/mob	room	failure	*a Man* tries a kick at Ugúlukk (ug) but misses.	2	server
+kick	character/mob	room	failure	*a Dwarf* tries a kick at an assassin but misses.	1	server
+kick	character/mob	room	failure	A skeletal warrior tries a kick at *Maddy the Silvan Elf* but misses.	1	server
+kick	character/mob	room	failure	A citizen tries a kick at an enslaved shadow (AA) but misses.	1	server
+kick	character/mob	target	avoided	*Zippo the Stoor Hobbit* tries to kick you, but you manage to avoid his foot.	2	server
+kick	character/mob	target	avoided	*an Orc* tries to kick you, but you manage to avoid his foot.	1	server
+kick	character/mob	user	refused	You cannot kick someone you aren't fighting!	2	server
+rescue	character	user	success	Heroically you come to Eve's rescue!	3	server
+rescue	character	user	success	Heroically you come to Aramarth (ara)'s rescue!	2	server
+rescue	character	user	success	Heroically you come to Fyr's rescue!	2	server
+rescue	character	user	success	Heroically you come to Creed's rescue!	1	server
+rescue	character	user	success	Heroically you come to Peetie (pe)'s rescue!	1	server
+rescue	character	user	success	Heroically you come to a mother eagle (BUFF)'s rescue!	1	server
+rescue	character	user	success	Heroically you come to Wade's rescue!	1	server
+rescue	character	user	success	Heroically you come to Frederik (Fr)'s rescue!	1	server
+rescue	character	target	success	You are rescued by Glorizmaeg (g), you are confused!	7	server
+rescue	character	target	success	You are rescued by a thief, you are confused!	4	server
+rescue	character	target	success	You are rescued by Gildur (g), you are confused!	3	server
+rescue	character	target	success	You are rescued by a mountain troll (aa), you are confused!	2	server
+rescue	character	target	success	You are rescued by Brutto, you are confused!	2	server
+rescue	character	target	success	You are rescued by Cardinal, you are confused!	2	server
+rescue	character	target	success	You are rescued by a lithe orc, you are confused!	2	server
+rescue	character	target	success	You are rescued by Azmodan, you are confused!	2	server
+rescue	character	room	success	A great black orc heroically rescues a darkened orc.	4	server
+rescue	character	room	success	A tall granite statue heroically rescues a huge obsidian statue.	4	server
+rescue	character	room	success	Kohrn (koh) heroically rescues Malantur (mal).	4	server
+rescue	character	room	success	*Eiluvial the Eriadorian Man* heroically rescues *Gilhdur the Half-Elf*.	3	server
+rescue	character	room	success	An orc-guard heroically rescues Brolg the orkish shaman.	3	server
+rescue	character	room	success	A dwarven veteran heroically rescues Khàin the dwarf.	2	server
+rescue	character	room	success	*Hube the Rohirric Man* heroically rescues a warhorse (FOOD).	2	server
+rescue	character	room	success	An enslaved shadow heroically rescues *Borghozor the Orc*.	2	server
+rescue	none	user	refused	Who do you want to rescue?	25	server
+rescue	character	user	failure	You fail the rescue.	32	server
+rescue	character	user	refused	But nobody is fighting him?	51	server
+rescue	character	user	refused	![ CW HP:Fine Mana:Burning *a Woman*:Wounded>But nobody is fighting him?	6	glued-to-typed-command
+rescue	character	user	refused	resc sarBut nobody is fighting him?	5	glued-to-typed-command
+rescue	character	user	refused	But nobody is fighting her?	3	server
+rescue	character	user	refused	resc sarresc sarBut nobody is fighting him?	2	glued-to-typed-command
+rescue	character	user	refused	But nobody is fighting it?	1	server
+protect	character	user	intercept	A lithe orc intercepts your blow.	43	server
+protect	character	user	intercept	*a Dwarf* intercepts your blow.	25	server
+protect	character	user	intercept	A powerful lioness intercepts your blow.	9	server
+protect	character	user	intercept	*Mestan the Dwarf* intercepts your blow.	8	server
+protect	character	user	intercept	*Murduk the Orc* intercepts your blow.	7	server
+protect	character	user	intercept	*a sturdy Dwarf* intercepts your blow.	6	server
+protect	character	user	intercept	A mountain troll intercepts your blow.	5	server
+protect	character	user	intercept	*Svarten the Mountain Troll* intercepts your blow.	5	server
+protect	character	room	intercept	Glorizmaeg (g) intercepts *Troth the Cave Troll*'s blow.	12	server
+protect	character	room	intercept	Aldon (lead) intercepts *an Orc*'s blow.	12	server
+protect	character	room	intercept	A lithe orc (yx) intercepts *an Orc*'s blow.	11	server
+protect	character	room	intercept	A mountain troll (x) intercepts *Zûd the Orc*'s blow.	11	server
+protect	character	room	intercept	Glorizmaeg (g) intercepts *Gutom the Cave Troll*'s blow.	10	server
+protect	character	room	intercept	Glorizmaeg (g) intercepts *an Orc*'s blow.	10	server
+protect	character	room	intercept	Dolrakh (dol) intercepts a lithe orc's blow.	10	server
+protect	character	room	intercept	Curve intercepts *Murduk the Orc*'s blow.	10	server
+backstab	character/mob	user	attempt	You begin to move silently to the back of your victim...	275	server
+backstab	character/mob	user	attempt	You begin to move silently to the back of your victim.	2	server
+backstab	character/mob	user	attempt	backstab *orc*|You begin to move silently to the back of your victim...	1	glued-to-typed-command
+backstab	character/mob	user	attempt	backstab kYou begin to move silently to the back of your victim... /yes let's start with stab, i will be brave more to stay in ;-)	1	glued-to-typed-command
+backstab	character/mob	user	attempt	You begin to move silently to the back of your victim...                                                        ####Stupid move indeed...	1	client-made?
+backstab	character/mob	user	attempt	backstab *man*/You begin to move silently to the back of your victim...	1	glued-to-typed-command
+backstab	character/mob	user	attempt	backstab *orc*-You begin to move silently to the back of your victim...	1	glued-to-typed-command
+backstab	character/mob	user	attempt	backstab *orc*\You begin to move silently to the back of your victim...	1	glued-to-typed-command
+backstab	character/mob	target	success	Suddenly *a Hobbit* stabs you in the back.	4	server
+backstab	character/mob	target	success	Suddenly *an Orc* stabs you in the back.	2	server
+backstab	character/mob	target	success	Suddenly *Ghurgor the Orc* stabs you in the back.	2	server
+backstab	character/mob	target	success	Suddenly *Ugz the Zaugurz Orc* stabs you in the back.	2	server
+backstab	character/mob	target	success	Suddenly *Zepir the Silvan Elf* stabs you in the back.	2	server
+backstab	character/mob	target	success	Suddenly *Canina the Tarkhnarb Orc* stabs you in the back.	1	server
+backstab	character/mob	target	success	Suddenly *an Orc* stabs you in the back, you die.	1	server
+backstab	character/mob	target	success	Suddenly *Rísneth the Silvan Elf* stabs you in the back.	1	server
+backstab	character/mob	user	failure	Oops, your victim caught you by surprise!	13	server
+backstab	character/mob	user	failure	Oops, your victim caught you by surprise!                 <------sneak or backstab...its all the same to me.	1	client-made?
+backstab	character/mob	user	refused	You can't backstab a fighting person, too alert!	14	server
+backstab	character/mob	user	refused	northYou can't backstab a fighting person, too alert!	1	glued-to-typed-command
+backstab	none	user	refused	Backstab whom?	182	server
+backstab	none	user	refused	eastBackstab whom?	1	glued-to-typed-command
+backstab	none	user	refused	esc sBackstab whom?	1	glued-to-typed-command
+backstab	character/mob	user	refused	For a successful backstab you need to be wielding a suitable weapon.	4	server
+backstab	character/mob	target	attempt	An assassin tries to sneak behind you!	8	server
+backstab	character/mob	target	attempt	*an Orc* tries to sneak behind you!	5	server
+backstab	character/mob	target	attempt	*Dalpha the Black Numenorean* tries to sneak behind you!	4	server
+backstab	character/mob	target	attempt	*a Zaugurz Orc* tries to sneak behind you!	3	server
+backstab	character/mob	target	attempt	*Aral the Silvan Elf* tries to sneak behind you!	3	server
+backstab	character/mob	target	attempt	*a Hobbit* tries to sneak behind you!	2	server
+backstab	character/mob	target	attempt	*Canina the Orc* tries to sneak behind you!	2	server
+backstab	character/mob	target	attempt	*Berengar the Beorning Man* tries to sneak behind you!	1	server
+backstab	character/mob	room	attempt	*Dalpha the Black Numenorean* tries to sneak behind a mother eagle (barry)...	2	server
+backstab	character/mob	room	attempt	Zamdar tries to sneak behind *Mâlak the Orc*...	1	server
+backstab	character/mob	room	attempt	*Mathisen the Beorning Man* tries to sneak behind Tiesto...	1	server
+backstab	character/mob	room	attempt	An experienced trapper tries to sneak behind Mildred...	1	server
+backstab	character/mob	room	attempt	Heretic tries to sneak behind a shadow...	1	server
+backstab	character/mob	room	attempt	*an Elf* tries to sneak behind Dreg...	1	server
+backstab	character/mob	room	attempt	*Dalpha the Black Numenorean* tries to sneak behind a mother eagle (alan)...	1	server
+backstab	character/mob	room	attempt	*Mathisen the Beorning Man* tries to sneak behind Timur...	1	server
+backstab	character/mob	user	failure	Oops, your victim seems to have sensed a danger!	16	server
+backstab	character/mob	user	failure	esc wOops, your victim seems to have sensed a danger!	1	glued-to-typed-command
+backstab	character/mob	user	failure	Oops, your victim seems to have sensed a danger!       <------at least it was a backstab fail this time	1	client-made?
+backstab	character/mob	user	failure	Oops, your victim seems to have sensed a danger! <--------Even the horse???	1	client-made?
+escape	none/direction	user	success	You successfully escaped the fight!	239	server
+escape	none/direction	user	failure	You failed to escape the fight!	37	server
+escape	none/direction	room	failure	*Gilhdur the Half-Elf* tried to escape but failed.	3	server
+escape	none/direction	room	failure	*Cyndane the Black Númenórean* tried to escape but failed.	2	server
+escape	none/direction	room	failure	*an Orc* tried to escape but failed.	2	server
+escape	none/direction	room	failure	Hurikán tried to escape but failed.	2	server
+escape	none/direction	room	failure	Someone tried to escape but failed.	2	server
+escape	none/direction	room	failure	*Rael the Fallohid Hobbit* tried to escape but failed.	2	server
+escape	none/direction	room	failure	Dhekh (join) tried to escape but failed.	1	server
+escape	none/direction	room	failure	*Korp the Tarkhnarb Orc* tried to escape but failed.	1	server
+escape	none/direction	room	attempt (client-made wording)	*Kur the Orc* tries to <E S C A P E>.	76	client-made?
+escape	none/direction	room	attempt (client-made wording)	*a Man* tries to <E S C A P E>.	62	client-made?
+escape	none/direction	room	attempt (client-made wording)	*Kvällulv the Orc* --| Tries to escape |--	48	client-made?
+escape	none/direction	room	attempt (client-made wording)	*a dreadful Orc* IS TRYING TO ESCAPE!	46	client-made?
+escape	none/direction	room	attempt (client-made wording)	*Gilhdur the Half-Elf* TRIES TO ESCAPE.	40	client-made?
+escape	none/direction	room	attempt (client-made wording)	*Thralk the Orc* tries to <E S C A P E>.	38	client-made?
+escape	none/direction	room	attempt (client-made wording)	*Glasya the Black Númenórean* --<TRIES TO ESCAPE>--.	34	client-made?
+escape	none/direction	room	attempt (client-made wording)	*För the Dwarf* tries to <E S C A P E>.	31	client-made?
+flee	none	user	attempt	You are already attempting to flee!	550	server
+flee	none	user	attempt	fleeYou are already attempting to flee!	6	glued-to-typed-command
+flee	none	user	attempt	fYou are already attempting to flee!	5	glued-to-typed-command
+flee	none	user	attempt	open exit uYou are already attempting to flee!	2	glued-to-typed-command
+flee	none	user	attempt	fleeeYou are already attempting to flee!	1	glued-to-typed-command
+flee	none	user	attempt	open exit wYou are already attempting to flee!	1	glued-to-typed-command
+flee	none	user	attempt	upupYou are already attempting to flee!	1	glued-to-typed-command
+flee	none	user	attempt	!O CW HP:Bad Mana:Cold Move:Slow *Bomboclat the Black Númenórean*:Hurt>fleeYou are already attempting to flee!	1	glued-to-typed-command
+flee	none	room	attempt	*an Orc* panics, and attempts to flee.	1034	server
+flee	none	room	attempt	*an Elf* panics, and attempts to flee.	596	server
+flee	none	room	attempt	*a Dwarf* panics, and attempts to flee.	461	server
+flee	none	room	attempt	*Zûd the Orc* panics, and attempts to flee.	425	server
+flee	none	room	attempt	*a Man* panics, and attempts to flee.	402	server
+flee	none	room	attempt	*a Troll* panics, and attempts to flee.	298	server
+flee	none	room	attempt	*a dreadful Orc* panics, and attempts to flee.	286	server
+flee	none	room	attempt	*a Half-Elf* panics, and attempts to flee.	280	server
+flee	none	room	failure	*an Orc* panics, but can't stop fighting to flee.	116	server
+flee	none	room	failure	*a Man* panics, but can't stop fighting to flee.	68	server
+flee	none	room	failure	*an Elf* panics, but can't stop fighting to flee.	65	server
+flee	none	room	failure	*a Dwarf* panics, but can't stop fighting to flee.	47	server
+flee	none	room	failure	*a dreadful Orc* panics, but can't stop fighting to flee.	34	server
+flee	none	room	failure	*a Half-Elf* panics, but can't stop fighting to flee.	34	server
+flee	none	room	failure	*a grim Man* panics, but can't stop fighting to flee.	31	server
+flee	none	room	failure	*a Troll* panics, but can't stop fighting to flee.	25	server
+flee	none	user	failure	PANIC! You couldn't escape!	5483	server
+flee	none	user	failure	PANIC! You couldn't escape!     ## PLEASE !!! ##	1	client-made?
+flee	none	user	failure	!O CW HP:Bad Mana:Icy *an Orc* (tar):Wounded>PANIC! You couldn't escape!	1	glued-to-typed-command
+flee	none	user	failure	PANIC! You couldn't escape! [1]	1	server
+flee	none	user	failure	PANIC! You couldn't escape! [3]	1	server
+flee	none	user	failure	PANIC! You couldn't escape! >>>> NOOO!	1	client-made?
+flee	none	user	failure	over heels.PANIC! You couldn't escape!![ CW HP:Wounded Mana:Warm a dirty uruk:Fine>You swiftly	1	glued-to-typed-command
+flee	none	user	failure	PANIC! You couldn't escape! [9]	1	server
+flee	none	user	success	You flee east.	3212	server
+flee	none	user	success	You flee west.	3193	server
+flee	none	user	success	You flee north.	2404	server
+flee	none	user	success	You flee south.	2297	server
+flee	none	user	success	You flee down.	1274	server
+flee	none	user	success	You flee up.	1110	server
+flee	none	user	success	You flee WEST.	193	server
+flee	none	user	success	You flee EAST.	165	server
+flee	none	room	success	*a noble Elf* (dead) escaped the fight.	16	server
+flee	none	room	success	*an Orc* escaped the fight.	15	server
+flee	none	room	success	*a dreadful Orc* escaped the fight.	15	server
+flee	none	room	success	*Aral the Silvan Elf* escaped the fight.	10	server
+flee	none	room	success	dYou successfully escaped the fight!	9	glued-to-typed-command
+flee	none	room	success	*Lumpin the Fallohide Hobbit* escaped the fight.	9	server
+flee	none	room	success	*an Elf* (dead) escaped the fight.	9	server
+flee	none	room	success	*Timmas the Silvan Elf* escaped the fight.	7	server
+flee	none	user	failure	You are too exhausted.	487	server
+flee	none	user	failure	You are too exhausted!	4	server
+flee	none	user	failure	)% CW HP:Bad Move:Fainting>You are too exhausted.	3	glued-to-typed-command
+flee	none	user	failure	)f CSW HP:Wounded Move:Fainting>You are too exhausted.	3	glued-to-typed-command
+flee	none	user	failure	You are too exhausted.         ------------------------ all that i survived and now at my doorstep i die?	1	client-made?
+flee	none	user	failure	sYou are too exhausted.	1	glued-to-typed-command
+flee	none	user	failure	downYou are too exhausted.	1	glued-to-typed-command
+flee	none	user	failure	You are too exhausted.   <--- SHIT #4	1	client-made?
+flee	none	user	failure	You try to flee, but cannot!	834	server
+flee	none	user	failure	csqYou try to flee, but cannot!	1	glued-to-typed-command
+flee	none	user	attempt	You will attempt to flee!	776	server
+flee	none	user	attempt	fYou will attempt to flee!	25	glued-to-typed-command
+flee	none	user	attempt	fleeYou will attempt to flee!	2	glued-to-typed-command
+flee	none	user	attempt	![ CW HP:Fine Mana:Warm Move:Tired *Bifi the Dwarf*:Wounded>fYou will attempt to flee!	1	glued-to-typed-command
+flee	none	user	attempt	![ CW HP:Hurt Mana:Icy Move:Slow *Bifi the Dwarf*:Wounded>fYou will attempt to flee!	1	glued-to-typed-command
+flee	none	user	attempt	!O CW HP:Fine Mana:Hot *a Woman*:Healthy>fYou will attempt to flee!	1	glued-to-typed-command
+flee	none	user	attempt	eYou will attempt to flee!	1	glued-to-typed-command
+flee	none	user	attempt	![ CW HP:Wounded Mana:Cold *Saksak the Beorning Man*:Wounded>fleeYou will attempt to flee!	1	glued-to-typed-command
+flee	none	user	end	You stop your fleeing attempts.	49	server
+flee	none	user	failure	PANIC! You can't quit the fight!	1938	server
+flee	none	user	failure	PANIC! You can't quit the fight!     ++ P A N I C++	40	client-made?
+flee	none	user	failure	fleePANIC! You can't quit the fight!	32	glued-to-typed-command
+flee	none	user	failure	fPANIC! You can't quit the fight!	22	glued-to-typed-command
+flee	none	user	failure	fleesPANIC! You can't quit the fight!	2	glued-to-typed-command
+flee	none	user	failure	f0\b0 \cf1  (k):Wounded>PANIC! You can't quit the fight!	2	glued-to-typed-command
+flee	none	user	failure	ePANIC! You can't quit the fight!	1	glued-to-typed-command
+flee	none	user	failure	![ CW HP:Fine Mana:Cold *a Half-Elf*:Wounded>PANIC! You can't quit the fight!	1	glued-to-typed-command
+flee	none	user	success	You flee head over heels.	20051	server
+flee	none	user	success	You flee head over heels. === Y O U   F L E E ===	564	client-made?
+flee	none	user	success	fYou flee head over heels.	275	glued-to-typed-command
+flee	none	user	success	fleeYou flee head over heels.	268	glued-to-typed-command
+flee	none	user	success	You flee head over heels. You flee >>>  E A S T >>>	55	client-made?
+flee	none	user	success	You flee head over heels. You flee  <<<  W E S T  <<<	45	client-made?
+flee	none	user	success	You flee head over heels. You flee ^ ^ ^   N O R T H   ^ ^ ^	22	client-made?
+flee	none	user	success	You FLEE head over heels.	17	server
+flee	none	room	attempt (client-made wording)	*a Man* attempts to -FLEE-	65	client-made?
+flee	none	room	attempt (client-made wording)	*Canina the Orc* (xx) -------   FLEEING   -------	60	client-made?
+flee	none	room	attempt (client-made wording)	*Jessy the Half-Elf* -------   FLEEING   -------	50	client-made?
+flee	none	room	attempt (client-made wording)	*Varaug the Orc* ------ IS TRYING TO FLEE!!! ------	47	client-made?
+flee	none	room	attempt (client-made wording)	*an Orc* -------   FLEEING   -------	44	client-made?
+flee	none	room	attempt (client-made wording)	*Taelesse the Dúnadan Woman* panics, and attempts to <<< FLEE >>>>.	42	client-made?
+flee	none	room	attempt (client-made wording)	*Suave the Dwarf* ------ IS TRYING TO FLEE!!! ------	40	client-made?
+flee	none	room	attempt (client-made wording)	*Avrar the Dúnadan Man* -------   FLEEING   -------	39	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   E A S T   > > >	92	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   W E S T   > > >	80	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   S O U T H   > > >	69	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   N O R T H   > > >	61	client-made?
+flee	none	user	success (client-made wording)	You flee ^^^^^^^^ NORTH ^^^^^^^^.	48	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   U P   > > >	43	client-made?
+flee	none	user	success (client-made wording)	You FLEE ^^^ NORTH ^^^.	37	client-made?
+flee	none	user	success (client-made wording)	You flee    < < <   D O W N   > > >	33	client-made?
+flee	none	user	success (client-made wording)	You flee  over heels.	54	server
+flee	none	user	success (client-made wording)	You flee E A S T	47	client-made?
+flee	none	user	success (client-made wording)	You flee W E S T	44	client-made?
+flee	none	user	success (client-made wording)	You flee S O U T H.	21	client-made?
+flee	none	user	success (client-made wording)	You flee //UP//.	19	server
+flee	none	user	success (client-made wording)	You flee xxxxxxxx DOWN xxxxxxxx.	18	server
+flee	none	user	success (client-made wording)	You flee S O U T H	18	client-made?
+flee	none	user	success (client-made wording)	You flee \\DOWN\\.	16	server
+flee	none	user	failure	You can't seem to escape the roots!	101	server
+flee	none	user	failure	You can't seem to escape a clump of roots!	39	server
+flee	none	user	failure	You fight the web to get free, but just become more entangled.	39	server
+flee	none	user	failure (client-made wording)	*P*A*N*I*C* YOU CANT FLEE! *P*A*N*I*C*	52	server
+hide	none	user	attempt	You attempt to hide yourself.	136	server
+hide	none	user	attempt	hide tYou attempt to hide yourself.	1	glued-to-typed-command
+hide	none	user	attempt	hide qYou attempt to hide yourself.	1	glued-to-typed-command
+hide	none	room	end	The hardened ranger leaves his hiding place.	105	server
+hide	none	room	end	*an Orc* leaves his hiding place.	48	server
+hide	none	room	end	A Zaugurz orc scout leaves his hiding place.	47	server
+hide	none	room	end	*an Elf* leaves his hiding place.	43	server
+hide	none	room	end	*a dreadful Orc* leaves his hiding place.	37	server
+hide	none	room	end	An orkish scout leaves his hiding place.	36	server
+hide	none	room	end	An assassin leaves his hiding place.	35	server
+hide	none	room	end	A thief leaves his hiding place.	34	server
+hide	none	room	attempt	A partridge attempts to hide in the undergrowth.	42	server
+hide	none	user	success	You feel so much better hiding in the shadows!	375	server
+hide	none	user	success	eastYou feel so much better hiding in the shadows!	7	glued-to-typed-command
+hide	none	user	success	You feel so much BETTER hiding in the shadows!	6	server
+hide	none	user	success	northYou feel so much better hiding in the shadows!	5	glued-to-typed-command
+hide	none	user	success	dYou feel so much better hiding in the shadows!	4	glued-to-typed-command
+hide	none	user	success	sYou feel so much better hiding in the shadows!	4	glued-to-typed-command
+hide	none	user	success	downYou feel so much better hiding in the shadows!	4	glued-to-typed-command
+hide	none	user	success	southYou feel so much better hiding in the shadows!	3	glued-to-typed-command
+hide	none	user	end	You leave your hiding place.	89	server
+hide	none	user	end	You revealed your hiding spot.	42	server
+sneak	none	user	attempt	Ok, you'll try to move silently for a while.	67	server
+sneak	none	user	attempt	sneakOk, you'll try to move silently for a while.	8	glued-to-typed-command
+sneak	none	user	attempt	sneaOk, you'll try to move silently for a while.	3	glued-to-typed-command
+sneak	none	user	attempt	sneakdownOk, you'll try to move silently for a while.	1	glued-to-typed-command
+sneak	none	user	attempt	close exit upOk, you'll try to move silently for a while.	1	glued-to-typed-command
+sneak	none	user	attempt	sneaksouthOk, you'll try to move silently for a while.	1	glued-to-typed-command
+sneak	none	user	attempt	sneaaOk, you'll try to move silently for a while.	1	glued-to-typed-command
+sneak	none	user	attempt	o[ CW HP:Fine a huge tarantula:Fine>Ok, you'll try to move silently for a while.	1	glued-to-typed-command
+sneak	none	user	end	You feel stealthy again.	729	server
+sneak	none	user	end	restYou feel stealthy again.	1	glued-to-typed-command
+sneak	none	user	end	fleecha mood wimpyYou feel stealthy again.	1	glued-to-typed-command
+sneak	none	user	end	You feel stealthy again.    <---------ok, im sneaky again	1	client-made?
+sneak	none	user	end	!O sW HP:Bad Move:Slow *Vinter the Half-Elf*:Dying>fleeYou feel stealthy again.	1	glued-to-typed-command
+sneak	none	user	end	![ CsW HP:Fine Malardil's guardsman:Fine>fleedownYou feel stealthy again.	1	glued-to-typed-command
+sneak	none	user	end	You feel stealthy again.                                <-----man... just when I was feeling stealthy again	1	client-made?
+sneak	none	user	end	-\shoot vinter|You feel stealthy again.	1	glued-to-typed-command
+sneak	direction	room	success	*Dalpha the Black Numenorean* leaves west sneaking.	10	server
+sneak	direction	room	success	*Rael the Fallohide Hobbit* leaves east sneaking.	9	server
+sneak	direction	room	success	*Dalpha the Black Numenorean* leaves south sneaking.	9	server
+sneak	direction	room	success	*a dreadful Orc* leaves west sneaking.	9	server
+sneak	direction	room	success	*Dalpha the Black Numenorean* leaves north sneaking.	8	server
+sneak	direction	room	success	*a dreadful Orc* leaves east sneaking.	8	server
+sneak	direction	room	success	*an Orc* leaves west sneaking.	7	server
+sneak	direction	room	success	*Sardaukar the Zaugurz Orc* (l) leaves west sneaking.	6	server
+sneak	none	user	attempt	You are trying to sneak.	26	server
+search	none	user	attempt	You search the surroundings for your arrows...	13	server
+search	none	user	attempt	You search the surroundings for your bolts...	7	server
+search	none	user	attempt	You search the surroundings for spare arrows...	4	server
+search	none	user	attempt	You stop searching.	687	server
+search	none	user	attempt	You stop searching, you don't seem to find anything else.	139	server
+search	none	user	attempt	You stop searching, you don't recognise any tracks.	9	server
+search	none	user	attempt	northYou stop searching.	4	glued-to-typed-command
+search	none	user	attempt	aYou stop searching.	4	glued-to-typed-command
+search	none	user	attempt	southYou stop searching.	4	glued-to-typed-command
+search	none	user	attempt	eastYou stop searching.	3	glued-to-typed-command
+search	none	user	attempt	westYou stop searching.	3	glued-to-typed-command
+search	none	user	attempt	You begin to search...	1692	server
+search	none	user	attempt	reveal quickYou begin to search...	22	glued-to-typed-command
+search	none	user	attempt	search q|You begin to search...	8	glued-to-typed-command
+search	none	user	attempt	search q\You begin to search...	6	glued-to-typed-command
+search	none	user	attempt	search q-You begin to search...	5	glued-to-typed-command
+search	none	user	attempt	search qYou begin to search...	4	glued-to-typed-command
+search	none	user	attempt	flush qYou begin to search...	3	glued-to-typed-command
+search	none	user	attempt	search q/You begin to search...	3	glued-to-typed-command
+search	none	user	failure	You didn't find anyone.	1318	server
+search	none	user	failure	wYou didn't find anyone.	3	glued-to-typed-command
+search	none	user	failure	sccsnYou didn't find anyone.	3	glued-to-typed-command
+search	none	user	failure	flush thoYou didn't find anyone.	2	glued-to-typed-command
+search	none	user	failure	invYou didn't find anyone.	2	glued-to-typed-command
+search	none	user	failure	quYou didn't find anyone.	2	glued-to-typed-command
+search	none	user	failure	basYou didn't find anyone.	2	glued-to-typed-command
+search	none	user	failure	invscYou didn't find anyone.	1	glued-to-typed-command
+search	none	user	success (inferred)	You feel a hidden presence.	325	server
+search	none	user	success (inferred)	You feel a hidden presence.   ## ATI ATI ##	4	server
+search	none	user	success (inferred)	You feel a hidden presence.   ## ATI ATI ##  	1	server
+track	none	user	attempt	You carefully examine the ground around you, looking for tracks...	1607	server
+track	none	user	attempt	tr orcYou carefully examine the ground around you, looking for tracks...	14	glued-to-typed-command
+track	none	user	attempt	track\You carefully examine the ground around you, looking for tracks...	8	glued-to-typed-command
+track	none	user	attempt	track|You carefully examine the ground around you, looking for tracks...	8	glued-to-typed-command
+track	none	user	attempt	trYou carefully examine the ground around you, looking for tracks...	8	glued-to-typed-command
+track	none	user	attempt	tr elfYou carefully examine the ground around you, looking for tracks...	7	glued-to-typed-command
+track	none	user	attempt	track/You carefully examine the ground around you, looking for tracks...	5	glued-to-typed-command
+track	none	user	attempt	track-You carefully examine the ground around you, looking for tracks...	5	glued-to-typed-command
+track	none	user	success (inferred)	Aha, you have found your victim!	323	server
+track	none	user	success (inferred)	Aha, you have FOUND your victim!	11	server
+track	none	user	success (inferred)	Aha, you have found your victim! --- FOUND TARGET !!! ---	2	client-made?
+track	none	user	success (inferred)	Aha, you have found your victim!                                            # it will be another missed kill	1	client-made?
+track	none	user	attempt	You follow the tracks east.	436	server
+track	none	user	attempt	You follow the tracks west.	375	server
+track	none	user	attempt	You follow the tracks north.	359	server
+track	none	user	attempt	You follow the tracks south.	343	server
+track	none	user	attempt	You FOLLOW the tracks west.	57	server
+track	none	user	attempt	You FOLLOW the tracks north.	27	server
+track	none	user	attempt	You FOLLOW the tracks south.	21	server
+track	none	user	attempt	You follow the tracks down.	19	server
+track	none	user	end	You stop tracking your victim.	428	server
+track	none	user	end	trYou stop tracking your victim.	4	glued-to-typed-command
+track	none	user	end	trdYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	end	traYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	end	nYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	end	westYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	end	dYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	end	trackYou stop tracking your victim.	2	glued-to-typed-command
+track	none	user	failure	Hmm... you have lost the track.	37	server
+track	none	user	failure	aHmm... you have lost the track.	2	glued-to-typed-command
+track	none	user	failure	sHmm... you have lost the track.	2	glued-to-typed-command
+track	none	user	failure	east\east|Hmm... you have lost the track.	1	glued-to-typed-command
+track	none	room	attempt	Ugúlukk (lead) carefully examines the ground around him, looking for tracks...	35	server
+track	none	room	attempt	f0\b0  carefully examines the ground around him, looking for tracks...	22	glued-to-typed-command
+track	none	room	attempt	Derek carefully examines the ground around him, looking for tracks...	16	server
+track	none	room	attempt	Squeegee (sq) carefully examines the ground around him, looking for tracks...	13	server
+track	none	room	attempt	Czuscralaus (czu) carefully examines the ground around him, looking for tracks...	9	server
+track	none	room	attempt	Granvil carefully examines the ground around him, looking for tracks...	9	server
+track	none	room	attempt	*Ivin the Half-Elf* carefully examines the ground around him, looking for tracks...	6	server
+track	none	room	attempt	Kelsier carefully examines the ground around him, looking for tracks...	5	server
+pick	door	user	attempt	Using your lockpicks, you try to pick the lock...	210	server
+pick	door	user	attempt	Using your lockpicks, you try to enable the lock...	151	server
+pick	door	user	attempt	Using a strange set of lock picks, you try to pick the lock...	37	server
+pick	door	user	attempt	Using a strange set of lock picks, you try to enable the lock...	27	server
+pick	door	user	attempt	/Using your lockpicks, you try to enable the lock...	5	glued-to-typed-command
+pick	door	user	attempt	Using a strange set of lock picks, you try to pick the lock, but quickly give up.	5	server
+pick	door	user	attempt	pick exit\Using your lockpicks, you try to enable the lock...	4	glued-to-typed-command
+pick	door	user	attempt	pick exit|Using your lockpicks, you try to enable the lock...	4	glued-to-typed-command
+pick	door	user	failure	You stop trying to pick the lock.	167	server
+pick	door	user	failure	onYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	south\southYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	fYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	open mossydoorYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	order followers kill knotyorder followers bash knotyYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	oYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	failure	downYou stop trying to pick the lock.	1	glued-to-typed-command
+pick	door	user	success	You manage to enable the lock.	119	server
+pick	door	user	success	down|/kill *dwarf*-\|You manage to enable the lock.	1	glued-to-typed-command
+pick	door	user	success	You manage to enable the lock.  ## need to keep bn inside	1	server
+pick	door	user	success	cha mood agg/You manage to enable the lock.	1	glued-to-typed-command
+pick	door	user	success	doYou manage to enable the lock.	1	glued-to-typed-command
+pick	door	user	success	close exit/-\|kill *orc*/You manage to enable the lock.	1	glued-to-typed-command
+pick	door	user	success	east/-west\You manage to enable the lock.	1	glued-to-typed-command
+pick	door	user	success	north-\You manage to enable the lock.	1	glued-to-typed-command
+pick	door	room	attempt	*Broseph the Orc* (x) is standing here picking a lock.	10	server
+pick	door	room	attempt	Zongan the Black Númenórean (marc) is standing here picking a lock.	5	server
+pick	door	room	attempt	*a Dwarf* is standing here picking a lock.	4	server
+pick	door	room	attempt	*a Dwarf*, wielding an engraved broadsword, is standing here picking a lock.	4	server
+pick	door	room	attempt	*Frostwolf the Zaugurz Orc*, wielding a nimble blade, is standing here picking a lock.	3	server
+pick	door	room	attempt	*an Elf*, wielding a black runed dagger, is standing here picking a lock.	3	server
+pick	door	room	attempt	*Nockrip the Zaugurz Orc* is standing here picking a lock.	3	server
+pick	door	room	attempt	*Gloomer the Orc* is standing here picking a lock.	3	server
+pick	door	room	success	Zack (z) skilfully picks the lock of the stonedoor.	6	server
+pick	door	room	success	Supersief skilfully picks the lock of the stonedoor.	5	server
+pick	door	room	success	*an Orc* skilfully picks the lock of the frontdoor.	3	server
+pick	door	room	success	Zaghnar skilfully picks the lock of the door.	3	server
+pick	door	room	success	Nockrip (marc) skilfully picks the lock of the door.	2	server
+pick	door	room	success	Slit (gg) skilfully picks the lock of the stonegrate.	2	server
+pick	door	room	success	*Agânir the Black Númenórean* skilfully picks the lock of the stonegrate.	2	server
+pick	door	room	success	*an Orc* (x) skilfully picks the lock of the stonedoor.	2	server
+pick	door	room	attempt	Using a strange set of lock picks, *Frostwolf the Zaugurz Orc* tries to pick the panel's lock...	5	server
+pick	door	room	attempt	Using his lockpicks, Supersief tries to pick the stonedoor's lock...	5	server
+pick	door	room	attempt	Using his lockpicks, Zack (z) tries to pick the stonedoor's lock...	4	server
+pick	door	room	attempt	Using a strange set of lock picks, *Marty the Noldorin Elf* tries to pick the stonedoor's lock...	2	server
+pick	door	room	attempt	Using his lockpicks, Zaghnar tries to pick the door's lock...	2	server
+pick	door	room	attempt	Using his lockpicks, Supersief tries to pick the bars' lock...	2	server
+pick	door	room	attempt	Using his lockpicks, Fejd tries to pick the towerdoor's lock...	2	server
+pick	door	room	attempt	Using his lockpicks, Nockrip (marc) tries to pick the northdoor's lock...	1	server
+charge	character/mob	target	avoided	An orkish warg-rider tries to charge you, but your parry is successful.	8	server
+charge	character/mob	target	avoided	An orkish warg-rider tries to charge you, but you keep him at bay.	2	server
+charge	character/mob	target	avoided	You swiftly dodge an orkish warg-rider's attempt to charge you.	9	server
+charge	character/mob	target	success	An orkish warg-rider barely charges your body and tickles it.	6	server
+charge	character/mob	target	success	An orkish warg-rider barely charges your left foot and tickles it.	3	server
+charge	character/mob	target	success	An Ohurk-uai warg-rider barely charges your right foot and tickles it.	2	server
+charge	character/mob	target	success	An orkish warg-rider barely charges your right leg and tickles it.	2	server
+charge	character/mob	target	success	An Ohurk-uai warg-rider barely charges your left leg and tickles it.	2	server
+charge	character/mob	target	success	An orkish warg-rider barely charges your left arm and tickles it.	2	server
+charge	character/mob	target	success	An Ohurk-uai warg-rider barely charges your body and tickles it.	2	server
+charge	character/mob	target	success	An Ohurk-uai warg-rider barely charges your head and tickles it.	1	server
+climb	direction	user	failure	You failed to climb there and fall down, hurting yourself.	54	server
+climb	direction	user	failure	!% C HP:Awful Mana:Cold Move:Fainting>westYou failed to climb there and fall down, hurting yourself.	1	glued-to-typed-command
+climb	direction	user	failure	eastYou failed to climb there and fall down, hurting yourself.	1	glued-to-typed-command
+climb	direction	user	failure	downYou failed to climb there and fall down, hurting yourself.	1	glued-to-typed-command
+ride	mob	user	success	You pick up a pack horse's reins and start riding him.	98	server
+ride	mob	user	success	You pick up a mountain mule's reins and start riding him.	50	server
+ride	mob	user	success	You pick up a trained horse's reins and start riding him.	39	server
+ride	mob	user	success	You pick up a warhorse's reins and start riding him.	32	server
+ride	mob	user	success	You pick up a pack horse (minu)'s reins and start riding him.	27	server
+ride	mob	user	success	You pick up a trained horse (minu)'s reins and start riding him.	15	server
+ride	mob	user	success	You pick up a trained horse (mine)'s reins and start riding him.	13	server
+ride	mob	user	success	You pick up a trained horse (my)'s reins and start riding him.	12	server
+ride	mob	user	refused	You are already riding.	32	server
+ride	mob	user	refused	rideYou are already riding.	1	glued-to-typed-command
+ride	direction	user	refused	You cannot ride there.	324	server
+ride	direction	user	refused	sYou cannot ride there.	2	glued-to-typed-command
+ride	direction	user	refused	northYou cannot ride there.	1	glued-to-typed-command
+ride	direction	user	refused	westYou cannot ride there.	1	glued-to-typed-command
+ride	direction	user	refused	wYou cannot ride there.	1	glued-to-typed-command
+ride	direction	user	refused	southleadYou cannot ride there.	1	glued-to-typed-command
+ride	direction	user	refused	)<~ CRW HP:Hurt>nYou cannot ride there.	1	glued-to-typed-command
+ride	direction	user	refused	eastleadYou cannot ride there.	1	glued-to-typed-command
+stand/rest/wake	none	user	success	You stand up.	235	server
+stand/rest/wake	none	user	success	You stand UP.	7	server
+stand/rest/wake	none	user	success	You STAND UP.	5	server
+stand/rest/wake	none	user	success	)<* CW HP:Bad Move:Fainting>You stand up.	3	glued-to-typed-command
+stand/rest/wake	none	user	success	stYou stand up.	2	glued-to-typed-command
+stand/rest/wake	none	user	success	You stand up.}	2	server
+stand/rest/wake	none	user	success	staYou stand up.	2	glued-to-typed-command
+stand/rest/wake	none	user	success	stbashYou stand up.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	You are already standing.	316	server
+stand/rest/wake	none	user	refused	staYou are already standing.	47	glued-to-typed-command
+stand/rest/wake	none	user	refused	stYou are already standing.	8	glued-to-typed-command
+stand/rest/wake	none	user	refused	starqYou are already standing.	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	statlYou are already standing.	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	rqYou are already standing.	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	stacYou are already standing.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	eYou are already standing.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	You are already resting.	153	server
+stand/rest/wake	none	user	refused	restscYou are already resting.	15	glued-to-typed-command
+stand/rest/wake	none	user	refused	restYou are already resting.	12	glued-to-typed-command
+stand/rest/wake	none	user	refused	rYou are already resting.	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	lookYou are already resting.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	scscYou are already resting.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	rlYou are already resting.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	scYou are already resting.	1	glued-to-typed-command
+stand/rest/wake	none	user	refused	You are already awake...	70	server
+stand/rest/wake	none	user	refused	wakestandYou are already awake...	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	wakestaYou are already awake...	2	glued-to-typed-command
+stand/rest/wake	none	user	refused	wastaYou are already awake...	1	glued-to-typed-command
+assist	character	user	success	You assist Ugúlukk (lead).	52	server
+assist	character	user	success	You assist Burberry.	10	server
+assist	character	user	success	You assist Húngérián (hu).	9	server
+assist	character	user	success	You assist a mother eagle (BB).	9	server
+assist	character	user	success	You assist Khratt.	8	server
+assist	character	user	success	You assist Balduin (mo).	8	server
+assist	character	user	success	You assist a mother eagle.	8	server
+assist	character	user	success	You assist Aldon (lead).	7	server
+assist	character	room	success	A mother eagle (AA) joins your fight.	65	server
+assist	character	room	success	A lithe orc (yx) joins your fight.	62	server
+assist	character	room	success	A mother eagle joins your fight.	56	server
+assist	character	room	success	A mother eagle (Kaos) joins your fight.	46	server
+assist	character	room	success	A mother eagle (BB) joins your fight.	42	server
+assist	character	room	success	A lithe orc joins your fight.	32	server
+assist	character	room	success	A mother eagle (Kao) joins your fight.	28	server
+assist	character	room	success	A mother eagle (TWO) joins your fight.	28	server
+assist	character	user	refused	Who do you want to assist?	442	server
+assist	character	user	refused	asWho do you want to assist?	10	glued-to-typed-command
+assist	character	user	refused	aWho do you want to assist?	8	glued-to-typed-command
+assist	character	user	refused	Who do you want to assist?}	2	server
+assist	character	user	refused	abWho do you want to assist?	1	glued-to-typed-command
+assist	character	user	refused	nWho do you want to assist?	1	glued-to-typed-command
+assist	character	user	refused	![ CW HP:Awful Mana:Icy Move:Fainting>Who do you want to assist?	1	glued-to-typed-command
+assist	character	user	refused	lookWho do you want to assist?	1	glued-to-typed-command
+assist	character	room	success	An enslaved shadow joins *an Orc*'s fight.	44	server
+assist	character	room	success	Tâcö joins Ugúlukk (lead)'s fight.	44	server
+assist	character	room	success	An orc-soldier joins an orc-soldier's fight.	41	server
+assist	character	room	success	Kohrn (koh) joins Ugúlukk (lead)'s fight.	41	server
+assist	character	room	success	Grumbles joins Ugúlukk (lead)'s fight.	41	server
+assist	character	room	success	A mother eagle joins *an Elf*'s fight.	38	server
+assist	character	room	success	A lithe orc joins *Ena the Noldorin Elf*'s fight.	33	server
+assist	character	room	success	A lithe orc joins *a Man*'s fight.	33	server
+assist	character	room	success (client-made wording)	A mother eagle (y) [JOINS] your fight.	23	server
+assist	character	room	success (client-made wording)	A lithe orc (x) [JOINS] your fight.	6	server
+assist	character	room	success (client-made wording)	A mother eagle [ ONE ] [JOINS] your fight.	5	server
+assist	character	room	success (client-made wording)	A mother eagle [ TWO ] [JOINS] your fight.	5	server
+assist	character	room	success (client-made wording)	Crater [JOINS] your fight.	2	server
+assist	character	room	success (client-made wording)	Zamorak [JOINS] your fight.	2	server
+assist	character	room	success (client-made wording)	A lithe orc (mate) [JOINS] your fight.	1	server
+order	group	room	attempt	*a Man* issues the order 'assist'.	143	server
+order	group	room	attempt	*Gilgalbor the Dúnadan Man* issues the order 'assist'.	81	server
+order	group	room	attempt	*Icetee the Black Númenórean* issues the order 'bash'.	70	server
+order	group	room	attempt	*Blackten the Black Númenórean* issues the order 'k aghneidon'.	67	server
+order	group	room	attempt	*a grim Man* issues the order 'assist'.	65	server
+order	group	room	attempt	*a noble Elf* issues the order 'assist'.	64	server
+order	group	room	attempt	*an Orc* issues the order 'assist'.	59	server
+order	group	room	attempt	*Bigin the Broadbeam Dwarf* (DEAD) issues the order 'k kohrn'.	57	server
+order	group	user	success	You demand that everyone obeys your orders.	2	server
+order	group	room	success	*a noble Elf* demands that everyone obeys his orders.	1	server
+order	group	room	success	*Sert the Tarkhnarb Orc* demands that everyone obeys his orders.	1	server
+kill/hit	character/mob	user	attempt	You approach *an Orc*, trying to slash him.	43	server
+kill/hit	character/mob	user	attempt	You approach *an Elf*, trying to pound him.	39	server
+kill/hit	character/mob	user	attempt	You approach *a Man*, trying to slash him.	38	server
+kill/hit	character/mob	user	attempt	You approach *Leatherface the Orc*, trying to pound him.	34	server
+kill/hit	character/mob	user	attempt	You approach *an Orc*, trying to pound him.	33	server
+kill/hit	character/mob	user	attempt	You approach *Zakzirak the Orc*, trying to pound him.	31	server
+kill/hit	character/mob	user	attempt	You approach *Aiyir the Noldorin Elf*, trying to pound him.	29	server
+kill/hit	character/mob	user	attempt	You approach *Breaux the Orc*, trying to pound him.	26	server
+kill/hit	character/mob	target	attempt	A mother eagle quickly approaches, trying to hit you.	155	server
+kill/hit	character/mob	target	attempt	*an Orc* quickly approaches, trying to pound you.	112	server
+kill/hit	character/mob	target	attempt	A dwarven cityguard quickly approaches, trying to cleave you.	93	server
+kill/hit	character/mob	target	attempt	A lithe orc quickly approaches, trying to hit you.	90	server
+kill/hit	character/mob	target	attempt	*a Dwarf* quickly approaches, trying to cleave you.	62	server
+kill/hit	character/mob	target	attempt	*Sert the Orc* quickly approaches, trying to pound you.	51	server
+kill/hit	character/mob	target	attempt	The hardened ranger quickly approaches, trying to hit you.	51	server
+kill/hit	character/mob	target	attempt	*a Troll* quickly approaches, trying to hit you.	47	server
+kill/hit	character/mob	user	refused	No way! You are fighting for your life!	10032	server
+kill/hit	character/mob	user	refused	No way! You are FIGHTING for your life!	109	server
+kill/hit	character/mob	user	refused	eNo way! You are fighting for your life!	57	glued-to-typed-command
+kill/hit	character/mob	user	refused	sNo way! You are fighting for your life!	46	glued-to-typed-command
+kill/hit	character/mob	user	refused	uNo way! You are fighting for your life!	41	glued-to-typed-command
+kill/hit	character/mob	user	refused	fleeNo way! You are fighting for your life!	39	glued-to-typed-command
+kill/hit	character/mob	user	refused	westNo way! You are fighting for your life!	33	glued-to-typed-command
+kill/hit	character/mob	user	refused	wNo way! You are fighting for your life!	28	glued-to-typed-command
+kill/hit	character/mob	user	refused	You're already fighting!	6269	server
+kill/hit	character/mob	user	refused	You're already FIGHTING!	84	server
+kill/hit	character/mob	user	refused	fYou're already fighting!	32	glued-to-typed-command
+kill/hit	character/mob	user	refused	kill elfYou're already fighting!	29	glued-to-typed-command
+kill/hit	character/mob	user	refused	kill oYou're already fighting!	21	glued-to-typed-command
+kill/hit	character/mob	user	refused	kill dwarfYou're already fighting!	13	glued-to-typed-command
+kill/hit	character/mob	user	refused	dYou're already fighting!	13	glued-to-typed-command
+kill/hit	character/mob	user	refused	bashYou're already fighting!	12	glued-to-typed-command
+kill/hit	character/mob	user	refused	Alas! There was no clear line of sight to him!	297	server
+kill/hit	character/mob	user	refused	Alas! There was no clear line of sight to her!	46	server
+kill/hit	character/mob	user	refused	Alas! There was no clear line of sight to him!}	2	server
+kill/hit	character/mob	user	refused	Alas! There was no clear line of sight to him! -------------> OMFG 1	1	client-made?
+kill/hit	character/mob	user	refused	close exit north/shoot vinter-Alas! There was no clear line of sight to him!	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	-\draw dagger|/-\|bash *orc*/Alas! There was no clear line of sight to him!	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	fleAlas! There was no clear line of sight to him!	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	Alas! There was no clear line of sight to him!------------>5	1	client-made?
+kill/hit	character/mob	user	refused	You're already fighting him!	183	server
+kill/hit	character/mob	user	refused	You're already fighting her!	39	server
+kill/hit	character/mob	user	refused	You're already fighting it!	1	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach him through the melee.	792	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach her through the melee.	154	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach her through the MELEE	6	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach him through the MELEE	6	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach him through the melee. # Two	1	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach him through the melee.  ### ffs!	1	client-made?
+kill/hit	character/mob	user	refused	Alas! You failed to reach him through the melee. # Five	1	server
+kill/hit	character/mob	user	refused	Alas! You failed to reach her through the melee.                      #*Crys inside*#	1	client-made?
+kill/hit	character/mob	user	refused	Alas! There is no fighting space left to reach him!	102	server
+kill/hit	character/mob	user	refused	Alas! There is no fighting space left to reach her!	16	server
+kill/hit	character/mob	user	refused	Alas! There is no FIGHTING space left to reach him!	10	server
+kill/hit	character/mob	user	refused	kill *dwarf*bashAlas! There is no fighting space left to reach him!	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	Alas! There is no fighting space left to reach him!     #Come on....	1	client-made?
+kill/hit	character/mob	user	refused	Alas! There is no fighting space left to reach it!	1	server
+kill/hit	character/mob	user	refused	Alas! There is no fighting space left to reach him!                                 **** Lemme in on some of that action already!!!	1	client-made?
+kill/hit	character/mob	user	refused	Do you not consider fighting as standing?	118	server
+kill/hit	character/mob	user	refused	staDo you not consider fighting as standing?	2	glued-to-typed-command
+kill/hit	character/mob	user	refused	![ CW M1 S3 HP:Fine *Icetee the Black Númenórean*:Fine>Do you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	![ C HP:Wounded Mana:Warm Move:Tired *Aenol the Orc*:Wounded>Do you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	eastDo you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	stnorthDo you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	!< cW HP:Bad Mana:Cold Move:Weak *Amidemon the Orc* (x):Bad>Do you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	!O cW HP:Wounded Mana:Icy Move:Tired *Moraxus the Orc*:Wounded>Do you not consider fighting as standing?	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	You can't do that while fighting.	214	server
+kill/hit	character/mob	user	refused	scYou can't do that while fighting.	6	glued-to-typed-command
+kill/hit	character/mob	user	refused	![ C HP:Hurt Mana:Icy *Zilly the Zaugurz Orc*:Bad Jabez:Hurt>scYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	scoreYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	sclYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	order followers assistYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	stYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	scorescoreYou can't do that while fighting.	1	glued-to-typed-command
+kill/hit	character/mob	user	refused	Nobody here by that name.	3444	server
+kill/hit	character/mob	user	refused	Nobody here by that name.}	14	server
+kill/hit	character/mob	user	refused	westNobody here by that name.	5	glued-to-typed-command
+kill/hit	character/mob	user	refused	wNobody here by that name.	4	glued-to-typed-command
+kill/hit	character/mob	user	refused	eastNobody here by that name.	4	glued-to-typed-command
+kill/hit	character/mob	user	refused	northNobody here by that name.	3	glued-to-typed-command
+kill/hit	character/mob	user	refused	c n 'lightning bolt' raazNobody here by that name.	3	glued-to-typed-command
+kill/hit	character/mob	user	refused	![ C HP:Fine Mana:Warm *Zilly the Zaugurz Orc*:Healthy>Nobody here by that name.	3	glued-to-typed-command
+kill/hit	character/mob	user	refused	They aren't here.	17754	server
+kill/hit	character/mob	user	refused	kill oThey aren't here.	51	glued-to-typed-command
+kill/hit	character/mob	user	refused	kill morakThey aren't here.	51	glued-to-typed-command
+kill/hit	character/mob	user	refused	wThey aren't here.	47	glued-to-typed-command
+kill/hit	character/mob	user	refused	dThey aren't here.	43	glued-to-typed-command
+kill/hit	character/mob	user	refused	aThey aren't here.	40	glued-to-typed-command
+kill/hit	character/mob	user	refused	sThey aren't here.	30	glued-to-typed-command
+kill/hit	character/mob	user	refused	ofaThey aren't here.	30	glued-to-typed-command
+kill/hit	character/mob	user	refused	You don't see any *orc* here.	498	server
+kill/hit	character/mob	user	refused	You don't see any exit here.	250	server
+kill/hit	character/mob	user	refused	You don't see any *man* here.	124	server
+kill/hit	character/mob	user	refused	You don't see any *elf* here.	96	server
+kill/hit	character/mob	user	refused	You don't see any *troll* here.	80	server
+kill/hit	character/mob	user	refused	You don't see any *dwarf* here.	61	server
+kill/hit	character/mob	user	refused	You don't see any dead here.	59	server
+kill/hit	character/mob	user	refused	You don't see any more snow here.	48	server
+cast (framing)	none	room	start	*an Elf* begins some strange incantations...	492	server
+cast (framing)	none	room	start	*a Man* begins some strange incantations...	230	server
+cast (framing)	none	room	start	*a Half-Elf* begins some strange incantations...	186	server
+cast (framing)	none	room	start	*an Orc* begins some strange incantations...	142	server
+cast (framing)	none	room	start	*a grim Man* begins some strange incantations...	124	server
+cast (framing)	none	room	start	*a noble Elf* begins some strange incantations...	119	server
+cast (framing)	none	room	start	*a Dwarf* begins some strange incantations...	118	server
+cast (framing)	none	room	start	*a Woman* begins some strange incantations...	110	server
+cast (framing)	none	user	start	You start to concentrate...	9887	server
+cast (framing)	none	user	start	YOU START TO CONCENTRATE...	72	server
+cast (framing)	none	user	start	You start to concentrate...}	22	server
+cast (framing)	none	user	start	You start to concentrate...[normal]	8	server
+cast (framing)	none	user	start	c 'armour'|You start to concentrate...	6	glued-to-typed-command
+cast (framing)	none	user	start	/You start to concentrate...	5	glued-to-typed-command
+cast (framing)	none	user	start	>You start to concentrate...	5	glued-to-typed-command
+cast (framing)	none	user	start	c 'armour'/You start to concentrate...	5	glued-to-typed-command
+cast (framing)	none	room	done	*an Elf* utters the words 'lightning bolt'	40	server
+cast (framing)	none	room	done	*a Man* utters the words 'diesilla barh'	35	server
+cast (framing)	none	room	done	*an Elf* utters the words 'diesilla barh'	32	server
+cast (framing)	none	room	done	*a Half-Elf* utters the words 'eugszr zzur'	32	server
+cast (framing)	none	room	done	*an Elf* utters the words 'qahijf gsfal'	26	server
+cast (framing)	none	room	done	*Imlach the Half-Elf* utters the words 'magic missile'	18	server
+cast (framing)	none	room	done	Rektus utters the words 'cure light'	18	server
+cast (framing)	none	room	done	*a noble Elf* utters the words 'qahijf gsfal'	17	server
+cast (framing)	none	room	done	*Farrah the Black Númenórean* utters the word 'gwahpzf'	28	server
+cast (framing)	none	room	done	*a Half-Elf* utters the word 'noselacri'	27	server
+cast (framing)	none	room	done	*an Elf* utters the word 'earthquake'	23	server
+cast (framing)	none	room	done	*an Orc* utters the word 'pabraw'	21	server
+cast (framing)	none	room	done	Mieldor utters the word 'noselacri'	19	server
+cast (framing)	none	room	done	*a Man* utters the word 'earthquake'	18	server
+cast (framing)	none	room	done	*a Man* utters the word 'zabrahpdjatz'	16	server
+cast (framing)	none	room	done	*a grim Man* utters the word 'zabrahpdjatz'	14	server
+cast (framing)	none	user	failure	Impossible! You can't concentrate enough.	194	server
+cast (framing)	none	user	failure	![ cW HP:Fine a hillman-warrior:Healthy>Impossible! You can't concentrate enough.	2	glued-to-typed-command
+cast (framing)	none	user	failure	!O cW HP:Fine Mana:Burning *Fiend the Orc* (x):Fine>Impossible! You can't concentrate enough.	2	glued-to-typed-command
+cast (framing)	none	user	failure	>Impossible! You can't concentrate enough.	1	glued-to-typed-command
+cast (framing)	none	user	failure	![ CW HP:Hurt Mana:Hot *Grriknak the Zaugurz Orc*:Hurt>Impossible! You can't concentrate enough.	1	glued-to-typed-command
+cast (framing)	none	user	failure	!O CW HP:Fine a spirit:Healthy>Impossible! You can't concentrate enough.	1	glued-to-typed-command
+cast (framing)	none	user	failure	!O CW HP:Fine Mana:Hot *Sumba the Black Numenorean*:Fine>Impossible! You can't concentrate enough.	1	glued-to-typed-command
+cast (framing)	none	user	failure	!O CW HP:Fine Mana:Burning *Timajko the Zaugurz Orc*:Hurt>Impossible! You can't concentrate enough.	1	glued-to-typed-command
+cast (framing)	none	user	failure	You were not able to keep your concentration while moving.	67	server
+cast (framing)	none	user	failure	Argh! You cannot concentrate any more...	1145	server
+cast (framing)	none	user	failure	ody and tickles it.Argh! You cannot concentrate any more...![ CW HP:Fine Mana:Burning a renegad	1	glued-to-typed-command
+cast (framing)	none	user	failure	wiArgh! You cannot concentrate any more...	1	glued-to-typed-command
+cast (framing)	none	user	failure	You mispronounced the magical words... Your spell backfired! You feel exhausted.	9	server
+cast (framing)	none	user	failure	You mispronounced the magical words... Your spell backfired! You feel your life draining away.	1	server
+cast (framing)	none	user	failure	Your spell backfired! You feel drained.	12	server
+cast (framing)	none	user	failure	Your spell backfired! You feel your life draining away.	8	server
+cast (framing)	none	user	failure	Your spell backfired! You feel exhausted.	7	server
+cast (framing)	none	user	failure	Your spell backfired! }	2	server
+cast (framing)	none	user	failure	east|/-\Your spell backfired! You feel your life draining away.	1	glued-to-typed-command
+cast (framing)	none	user	failure	Your spell backfired! You feel drained.   ### Just stay positive! ###	1	client-made?
+cast (framing)	none	room	failure	Barclay (BB)'s spell backfires, and he squeals in surprise!	4	server
+cast (framing)	none	room	failure	*Mormeril the Noldorin Elf*'s spell backfires, and she squeals in surprise!	2	server
+cast (framing)	none	room	failure	Kohrn (koh)'s spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	room	failure	*Mantra the Fallohide Hobbit*'s spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	room	failure	A wight bodyguard's spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	room	failure	Thelo (aa)'s spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	room	failure	Zongan (marc)'s spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	room	failure	Rektus's spell backfires, and he squeals in surprise!	2	server
+cast (framing)	none	user	failure	You feel very confused and can't concentrate any more.	5	server
+cast (framing)	character/mob	user	refused	Your victim has disappeared!	5086	server
+cast (framing)	character/mob	user	refused	Your victim has disappeared!}	6	server
+cast (framing)	character/mob	user	refused	statYour victim has disappeared!	1	glued-to-typed-command
+cast (framing)	character/mob	user	refused	sa diee\Your victim has disappeared!	1	glued-to-typed-command
+cast (framing)	character/mob	user	refused	Your victim has disappeared!o[ CSW HP:Bad>Bodyguard's Chamber	1	server
+cast (framing)	character/mob	user	refused	cha spell normal\|Your victim has disappeared!	1	glued-to-typed-command
+cast (framing)	character/mob	user	refused	Your victim has disappeared!-----------------------------CRAP	1	client-made?
+cast (framing)	character/mob	user	refused	Your victim has disappeared!At a Caravanserai	1	server
+cast (framing)	none	user	refused	Alas, not enough mana flows through you...	698	server
+cast (framing)	none	user	refused	ALAS, NOT ENOUGH MANA FLOWS THROUGH YOU...	3	server
+cast (framing)	none	user	refused	![ cRW HP:Fine Mana:Icy *Nazrashu the Orc*:Hurt Reich:Hurt>Alas, not enough mana flows through you...	2	glued-to-typed-command
+cast (framing)	none	user	refused	westAlas, not enough mana flows through you...	1	glued-to-typed-command
+cast (framing)	none	user	refused	Alas, not enough mana flows through you... / in spam i didnt notice that only 3 quakes went in, my impression was damn sucky quakes 4 to get him hurt but maybe	1	server
+cast (framing)	none	user	refused	Alas, not enough mana flows through you...----------------> of course	1	client-made?
+cast (framing)	none	user	refused	![ CW S3 XP:537k HP:Wounded Mana:Icy *Ugúlukk the Orc*:Bad>Alas, not enough mana flows through you...	1	glued-to-typed-command
+cast (framing)	none	user	refused	kill 1.crizashAlas, not enough mana flows through you...	1	glued-to-typed-command
+cast (framing)	none	user	refused	What should the spell be cast upon?	65	server
+cast (framing)	none	user	refused	What should the spell be cast UPon?	4	server
+cast (framing)	none	user	refused	Try learning some spells first!	36	server
+cast (framing)	none	user	refused	cha spell normalTry learning some spells first!	2	glued-to-typed-command
+cast (framing)	none	user	refused	wheTry learning some spells first!	1	glued-to-typed-command
+cast (framing)	none	user	refused	!= CW HP:Hurt Move:Tired *Sert the Tarkhnarb Orc*:Wounded>Try learning some spells first!	1	glued-to-typed-command
+cast (framing)	none	room	start (client-made wording)	*Telperién the Black Númenórean* ### Starts CASTING! ###	54	client-made?
+cast (framing)	none	room	start (client-made wording)	Barclay (BB) -!-!-!- STARTS CASTING -!-!-!-	40	client-made?
+cast (framing)	none	room	start (client-made wording)	*Jessy the Half-Elf*     STARTS CASTING!	38	client-made?
+cast (framing)	none	room	start (client-made wording)	You start casting 'cure crit'...	37	server
+cast (framing)	none	room	start (client-made wording)	*Namir the Black Númenórean* ------   START CASTING   -----	31	client-made?
+cast (framing)	none	room	start (client-made wording)	*Manaja the Sindarin Elf* starts CASTING...	28	server
+cast (framing)	none	room	start (client-made wording)	*Avrar the Dúnadan Man*     STARTS CASTING!	26	client-made?
+cast (framing)	none	room	start (client-made wording)	*Kobayashi the Black Numenorean* starts CASTING...	26	server
+cast (framing)	none	room	done (client-made wording)	*Myrka the Half-Elf* utters the word --- FIREBALL ---	5	client-made?
+cast (framing)	none	room	done (client-made wording)	Kakadu utters the words --- DISPEL EVIL ---	5	client-made?
+cast (framing)	none	room	done (client-made wording)	Barclay (BB) utters the words --- DISPEL EVIL ---	4	client-made?
+cast (framing)	none	room	done (client-made wording)	*Cthulhu the Black Númenórean* utters the word --- SLEEP ---	3	client-made?
+cast (framing)	none	room	done (client-made wording)	*Dong the Black NÅmenórean* utters the word --- SLEEP ---	2	client-made?
+cast (framing)	none	room	done (client-made wording)	Beradûr utters the words --- LIGHTNING BOLT ---	2	client-made?
+cast (framing)	none	room	done (client-made wording)	Adams utters the words --- LIGHTNING BOLT ---	2	client-made?
+cast (framing)	none	room	done (client-made wording)	Barclay (BB) utters the words --- REMOVE POISON ---	2	client-made?
+cast (framing)	none	room	start (client-made wording)	Sumba (L) begins (((C-A-S-T-I-N-G))) a spell!	25	server
+cast (framing)	none	room	start (client-made wording)	*Jabez the Noldorin Elf* --IS CASTING!!!!--	24	server
+cast (framing)	none	room	start (client-made wording)	*an Elf* --IS CASTING!!!!--	23	server
+cast (framing)	none	room	start (client-made wording)	*Lyr the Noldorin Elf* begins (((C-A-S-T-I-N-G))) a spell!	22	server
+cast (framing)	none	room	start (client-made wording)	*Búlhgrak the Orc* begins (((C-A-S-T-I-N-G))) a spell!	18	server
+cast (framing)	none	room	start (client-made wording)	*a Half-Elf* --IS CASTING!!!!--	15	server
+cast (framing)	none	room	start (client-made wording)	*an Elf* begins (((C-A-S-T-I-N-G))) a spell!	12	server
+cast (framing)	none	room	start (client-made wording)	*Emllik the Black Númenórean* begins (((C-A-S-T-I-N-G))) a spell!	10	server
+cast (framing)	none	user	start (client-made wording)	cast 'earthquake'	449	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'cure light'	408	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'lightning bolt' *man*	185	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'lightning bolt' *orc*	162	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'armour'	125	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'dispel evil' *orc*	110	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cas 'earthquake'	107	glued-to-typed-command
+cast (framing)	none	user	start (client-made wording)	cast 'block door' exit	101	glued-to-typed-command
+lightning bolt	character/mob	user	success	The lightning bolt hits *an Elf* with full impact.	34	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *a Man* with full impact.	27	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *an Orc* with full impact.	19	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *Zûd the Orc* with full impact.	15	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *Knoty the Black Númenórean* with full impact.	14	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *Tjemara the Noldorin Elf* with full impact.	12	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *Kohrn the Orc* with full impact.	11	server
+lightning bolt	character/mob	user	success	The lightning bolt hits *a Dwarf* with full impact.	11	server
+lightning bolt	character/mob	target	success	*an Elf* sends a powerful lightning bolt at you, you stagger from the impact.	72	server
+lightning bolt	character/mob	target	success	*a Man* sends a powerful lightning bolt at you, you stagger from the impact.	40	server
+lightning bolt	character/mob	target	success	*an Orc* sends a powerful lightning bolt at you, you stagger from the impact.	18	server
+lightning bolt	character/mob	target	success	*Jaagern the Noldorin Elf* sends a powerful lightning bolt at you, you stagger from the impact.	15	server
+lightning bolt	character/mob	target	success	*a grim Man* sends a powerful lightning bolt at you, you stagger from the impact.	12	server
+lightning bolt	character/mob	target	success	*a Dwarf* sends a powerful lightning bolt at you, you stagger from the impact.	12	server
+lightning bolt	character/mob	target	success	*Sumba the Black Númenórean* sends a powerful lightning bolt at you, you stagger from the impact.	12	server
+lightning bolt	character/mob	target	success	*Fess the Dúnadan Man* sends a powerful lightning bolt at you, you stagger from the impact.	11	server
+lightning bolt	character/mob	room	success	*Kohrn the Orc* staggers back as the lightning bolt sent by Dana hits him.	6	server
+lightning bolt	character/mob	room	success	Glorizmaeg (g) staggers back as the lightning bolt sent by *Ripple the Black Númenórean* hits him.	6	server
+lightning bolt	character/mob	room	success	*a Dwarf* staggers back as the lightning bolt sent by Ripple (rip) hits her.	6	server
+lightning bolt	character/mob	room	success	*Berol the Dúnadan Man* staggers back as the lightning bolt sent by Zongan (marc) hits him.	5	server
+lightning bolt	character/mob	room	success	*Bulaba the Orc* staggers back as the lightning bolt sent by Hughes hits her.	5	server
+lightning bolt	character/mob	room	success	*a Man* staggers back as the lightning bolt sent by Nazril hits him.	4	server
+lightning bolt	character/mob	room	success	Fact staggers back as the lightning bolt sent by *a grim Man* hits her.	4	server
+lightning bolt	character/mob	room	success	*a Man* staggers back as the lightning bolt sent by Czuscralaus (czu) hits him.	4	server
+fireball	character/mob	user	success	Your fireball completely envelops *an Elf* in flames.	9	server
+fireball	character/mob	user	success	Your fireball completely envelops a shadow in flames.	8	server
+fireball	character/mob	user	success	Your fireball completely envelops *Troth the Cave Troll* in flames.	7	server
+fireball	character/mob	user	success	Your fireball completely envelops *a Dwarf* in flames.	7	server
+fireball	character/mob	user	success	Your fireball completely envelops *Lumpin the Fallohid Hobbit* (a) in flames.	6	server
+fireball	character/mob	user	success	Your fireball completely envelops *a Half-Elf* in flames.	6	server
+fireball	character/mob	user	success	Your fireball completely envelops *Telolet the Beorning Man* in flames.	6	server
+fireball	character/mob	user	success	Your fireball completely envelops *Rael the Fallohid Hobbit* in flames.	5	server
+fireball	character/mob	target	success	*Bray the Black Númenórean*'s fireball completely envelops you, causing infernal pain.	13	server
+fireball	character/mob	target	success	*a grim Man*'s fireball completely envelops you, causing infernal pain.	13	server
+fireball	character/mob	target	success	*a Man*'s fireball completely envelops you, causing infernal pain.	7	server
+fireball	character/mob	target	success	*Dawnreborn the Half-Elf*'s fireball completely envelops you, causing infernal pain.	6	server
+fireball	character/mob	target	success	*Bray the Black Numenorean*'s fireball completely envelops you, causing infernal pain.	6	server
+fireball	character/mob	target	success	*Myrka the Half-Elf*'s fireball completely envelops you, causing infernal pain.	5	server
+fireball	character/mob	target	success	*Aghneidon the Half-Elf*'s fireball completely envelops you, causing infernal pain.	4	server
+fireball	character/mob	target	success	*Thelxinoë the Black Númenórean*'s fireball completely envelops you, causing infernal pain.	4	server
+fireball	character/mob	room	success	Sumba (L) throws a fireball at a shadow, completely enveloping it in flames.	7	server
+fireball	character/mob	room	success	Someone throws a fireball at Someone, completely enveloping him in flames.	6	server
+fireball	character/mob	room	success	Corvus throws a fireball at *Ugurz the Zaugurz Orc*, completely enveloping him in flames.	4	server
+fireball	character/mob	room	success	Chappelle throws a fireball at Tom the stone-troll, completely enveloping him in flames.	4	server
+fireball	character/mob	room	success	Ethar throws a fireball at *Goretongue the Hill Troll*, completely enveloping her in flames.	4	server
+fireball	character/mob	room	success	*an Elf* throws a fireball at Tom the stone-troll, completely enveloping him in flames.	4	server
+fireball	character/mob	room	success	*Gimilzagar the Black Númenórean* throws a fireball at Robal (Ro), completely enveloping him in flames.	3	server
+fireball	character/mob	room	success	Ramangth (ra) throws a fireball at Narag, completely enveloping him in flames.	3	server
+burning hands	character/mob	user	success	You burn *Ripple the Black Númenórean*.	17	server
+burning hands	character/mob	user	success	You burn *Sumba the Black Númenórean*.	13	server
+burning hands	character/mob	user	success	You burn *Prodigy the Black Numenorean*.	12	server
+burning hands	character/mob	user	success	You burn *a grim Man*.	11	server
+burning hands	character/mob	user	success	You burn *a Half-Elf*.	11	server
+burning hands	character/mob	user	success	You burn *Icetee the Black Númenórean*.	10	server
+burning hands	character/mob	user	success	You burn *Sotis the Stoor Hobbit*.	9	server
+burning hands	character/mob	user	success	You burn *Heretic the Orc*.	8	server
+burning hands	character/mob	target	success	*an Elf* burns you.	21	server
+burning hands	character/mob	target	success	*Knoty the Black Númenórean* burns you.	11	server
+burning hands	character/mob	target	success	*a Man* burns you.	9	server
+burning hands	character/mob	target	success	*Akra the Black Numenorean* burns you.	9	server
+burning hands	character/mob	target	success	*Ripple the Black Númenórean* burns you.	9	server
+burning hands	character/mob	target	success	Mormeril burns you.	8	server
+burning hands	character/mob	target	success	*Tolthìren the Half-Elf* burns you.	6	server
+burning hands	character/mob	target	success	*Gilhdur the Half-Elf* burns you.	6	server
+burning hands	character/mob	room	success	Auluua (Au) burns *Thralk the Orc*.	4	server
+burning hands	character/mob	room	success	*a Man* burns Squeegee (sq).	3	server
+burning hands	character/mob	room	success	*Lonewülf the Black Númenórean* burns Tiamat.	3	server
+burning hands	character/mob	room	success	*Thralk the Orc* burns Auluua (Au).	3	server
+burning hands	character/mob	room	success	Solenya (sol) burns *a Dwarf*.	3	server
+burning hands	character/mob	room	success	Glasya burns *an Elf*.	3	server
+burning hands	character/mob	room	success	*Thelxinoë the Black Númenórean* burns Karhulina.	2	server
+burning hands	character/mob	room	success	Arosh burns *Varëth the Half-Elf*.	2	server
+magic missile	character/mob	user	success	Your magic missile hits Holey (c).	20	server
+magic missile	character/mob	user	success	Your magic missile hits Piloi.	17	server
+magic missile	character/mob	user	success	Your magic missile hits Thelo (aa).	15	server
+magic missile	character/mob	user	success	Your magic missile hits Kivyr.	15	server
+magic missile	character/mob	user	success	Your magic missile hits Frynk (dd).	13	server
+magic missile	character/mob	user	success	Your magic missile hits *Indomie the Half-Elf*.	12	server
+magic missile	character/mob	user	success	Your magic missile hits Coppa.	8	server
+magic missile	character/mob	user	success	Your magic missile hits Wave.	5	server
+magic missile	character/mob	target	success	A magic missile sent by *Imlach the Half-Elf* hits you, causing some pain.	17	server
+magic missile	character/mob	target	success	A magic missile sent by Piloi hits you, causing some pain.	11	server
+magic missile	character/mob	target	success	A magic missile sent by Thelo (aa) hits you, causing some pain.	9	server
+magic missile	character/mob	target	success	A magic missile sent by *Crak the Dwarf* hits you, causing some pain.	7	server
+magic missile	character/mob	target	success	A magic missile sent by Holey (c) hits you, causing some pain.	5	server
+magic missile	character/mob	target	success	A magic missile sent by *Prodigy the Black Numenorean* hits you, causing some pain.	3	server
+magic missile	character/mob	target	success	A magic missile sent by *Hughes the Silvan Elf* hits you, causing some pain.	3	server
+magic missile	character/mob	target	success	A magic missile sent by Frynk (dd) hits you, causing some pain.	3	server
+shocking grasp	character/mob	user	success	You grasp at *Thralk the Orc*, shocking him.	7	server
+shocking grasp	character/mob	user	success	You grasp at *Glasya the Black Numenorean*, shocking her.	4	server
+shocking grasp	character/mob	user	success	You grasp at *an Elf*, shocking him.	4	server
+shocking grasp	character/mob	user	success	You grasp at *Lyr the Noldorin Elf*, shocking him.	3	server
+shocking grasp	character/mob	user	success	You grasp at *a Man*, shocking him.	3	server
+shocking grasp	character/mob	user	success	You grasp at *Dolgu the Black Numenorean*, shocking her.	2	server
+shocking grasp	character/mob	user	success	You grasp at *Saksak the Beorning Man*, shocking him.	2	server
+shocking grasp	character/mob	user	success	You grasp at *a Half-Elf*, shocking him.	2	server
+shocking grasp	character/mob	target	success	You get a shock as *an Orc* grasps at you.	9	server
+shocking grasp	character/mob	target	success	You get a shock as *Lore the Sindarin Elf* grasps at you.	9	server
+shocking grasp	character/mob	target	success	You get a shock as *Lugbúrz the Orc* grasps at you.	6	server
+shocking grasp	character/mob	target	success	You get a shock as *a Half-Elf* grasps at you.	4	server
+shocking grasp	character/mob	target	success	You get a shock as *Terash the Orc* grasps at you.	4	server
+shocking grasp	character/mob	target	success	You get a shock as *Bordu the Orc* grasps at you.	4	server
+shocking grasp	character/mob	target	success	You get a shock as *Sumba the Black Númenórean* grasps at you.	3	server
+shocking grasp	character/mob	target	success	You get a shock as *Hargon the Orc* grasps at you.	3	server
+shocking grasp	character/mob	room	success	A shadow looks shocked as Cârzah grasps at it.	5	server
+shocking grasp	character/mob	room	success	*Ugúlukk the Orc* looks shocked as Whinge grasps at him.	3	server
+shocking grasp	character/mob	room	success	Voïx looks shocked as *Borghozor the Orc* grasps at her.	2	server
+shocking grasp	character/mob	room	success	*Daven the Beorning Man* looks shocked as Storm grasps at him.	1	server
+shocking grasp	character/mob	room	success	A mother eagle (bob) looks shocked as the Necromancer grasps at her.	1	server
+shocking grasp	character/mob	room	success	Auluua (A) looks shocked as *Psyduck the Orc* grasps at her.	1	server
+shocking grasp	character/mob	room	success	*a Hobbit* looks shocked as Enzetee grasps at him.	1	server
+shocking grasp	character/mob	room	success	Duîndel looks shocked as the Necromancer grasps at him.	1	server
+colour spray	character/mob	user	success	You spray *an Orc* with many-coloured rays of bright light.	39	server
+colour spray	character/mob	user	success	You spray a shadow with many-coloured rays of bright light.	9	server
+colour spray	character/mob	user	success	You spray *Gorbaz the Orc* with many-coloured rays of bright light.	8	server
+colour spray	character/mob	user	success	You spray *Troth the Cave Troll* with many-coloured rays of bright light.	7	server
+colour spray	character/mob	user	success	You spray *Ugurz the Zaugurz Orc* with many-coloured rays of bright light.	7	server
+colour spray	character/mob	user	success	You spray *Krejcí the Orc* with many-coloured rays of bright light.	6	server
+colour spray	character/mob	user	success	You spray *a Troll* with many-coloured rays of bright light.	6	server
+colour spray	character/mob	user	success	You spray *Terash the Orc* with many-coloured rays of bright light.	6	server
+colour spray	character/mob	target	success	*an Elf* sprays you with piercing rays of many-coloured light.	26	server
+colour spray	character/mob	target	success	*a noble Elf* sprays you with piercing rays of many-coloured light.	13	server
+colour spray	character/mob	target	success	*Zalasta the Noldorin Elf* sprays you with piercing rays of many-coloured light.	10	server
+colour spray	character/mob	target	success	*Tarram the Rohirric Man* (K) sprays you with piercing rays of many-coloured light.	6	server
+colour spray	character/mob	target	success	*a Man* (k) sprays you with piercing rays of many-coloured light.	6	server
+colour spray	character/mob	target	success	*Vidgri the Dwarf* sprays you with piercing rays of many-coloured light.	5	server
+colour spray	character/mob	target	success	*a powerful Woman* sprays you with piercing rays of many-coloured light.	4	server
+colour spray	character/mob	target	success	*Narugil the Noldorin Elf* (k) sprays you with piercing rays of many-coloured light.	4	server
+colour spray	character/mob	room	success	Boltok sprays the Balrog with painfully bright, concentrated rays of light.	6	server
+colour spray	character/mob	room	success	Voïx sprays *Mozgus the Orc* with painfully bright, concentrated rays of light.	5	server
+colour spray	character/mob	room	success	Tian sprays the Balrog with painfully bright, concentrated rays of light.	5	server
+colour spray	character/mob	room	success	Elrem sprays the Balrog with painfully bright, concentrated rays of light.	5	server
+colour spray	character/mob	room	success	Voïx sprays *Rasta the Orc* with painfully bright, concentrated rays of light.	5	server
+colour spray	character/mob	room	success	Felam sprays *Acidevil the Orc* with painfully bright, concentrated rays of light.	4	server
+colour spray	character/mob	room	success	*Jabez the Noldorin Elf* sprays Tom the stone-troll with painfully bright, concentrated rays of light.	4	server
+colour spray	character/mob	room	success	Pride sprays *a Troll* (dead) with painfully bright, concentrated rays of light.	3	server
+earthquake	none	user	success	The earth trembles beneath your feet!	993	server
+earthquake	none	user	success	The earth trembles beneath your feet! -- E A R T H Q U A K E  !! --	58	client-made?
+earthquake	none	user	success	eaThe earth trembles beneath your feet!	7	glued-to-typed-command
+earthquake	none	user	success	fleeThe earth trembles beneath your feet!	3	glued-to-typed-command
+earthquake	none	user	success	fThe earth trembles beneath your feet!	2	glued-to-typed-command
+earthquake	none	user	success	quThe earth trembles beneath your feet!	2	glued-to-typed-command
+earthquake	none	user	success	flee-\|The earth trembles beneath your feet!	2	glued-to-typed-command
+earthquake	none	user	success	flee\|The earth trembles beneath your feet!	1	glued-to-typed-command
+earthquake	none	target	success	Some debris falls on you from above.	741	server
+earthquake	none	target	success	Some debris falls on you from above.        ##### Oh no#####	1	client-made?
+earthquake	none	target	failure	You fall, and hit yourself!	702	server
+earthquake	none	target	failure	You fall, and hit yourself! #### sounds about right ####	1	client-made?
+earthquake	none	target	failure	You fall, and hit yourself! **** Crapper!	1	client-made?
+earthquake	none	room	success	*an Elf* makes the earth tremble and shiver.	41	server
+earthquake	none	room	success	*a Man* makes the earth tremble and shiver.	35	server
+earthquake	none	room	success	*a grim Man* makes the earth tremble and shiver.	16	server
+earthquake	none	room	success	*a noble Elf* makes the earth tremble and shiver.	13	server
+earthquake	none	room	success	Zongan (marc) makes the earth tremble and shiver.	12	server
+earthquake	none	room	success	*a Half-Elf* makes the earth tremble and shiver.	11	server
+earthquake	none	room	success	*Dong the Black Númenórean* makes the earth tremble and shiver.	9	server
+earthquake	none	room	success	*Telperién the Black Númenórean* makes the earth tremble and shiver.	7	server
+earthquake	none	room	success	The earth trembles and shivers.	708	server
+earthquake	none	room	success	The earth trembles and shivers.![ CW HP:Fine Mana:Fr	1	server
+earthquake	none	room	success	The earth trembles and shivers. -------------> I'm glad I avoided the quake :p	1	client-made?
+earthquake	none	room	success	fleeThe earth trembles and shivers.	1	glued-to-typed-command
+earthquake	none	room	success	The earth trembles and shivers. <<<  This sounds good to me ears :)	1	client-made?
+earthquake	none	room	success	The earth trembles and shivers.  <--- What can I say, it's a talent	1	client-made?
+earthquake	none	room	success	The earth trembles and shivers. ### Ouch :)	1	client-made?
+earthquake	none	room	success	The earth trembles and shivers.    <- that could've been really bad!	1	client-made?
+dispel evil	character/mob	user	success	As you call upon Elbereth, *an Orc* shivers in pain.	19	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, a shadow shivers in pain.	10	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *a Woman* shivers in pain.	8	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *a Man* shivers in pain.	8	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *Lonewülf the Black Númenórean* shivers in pain.	7	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *Zûd the Orc* shivers in pain.	7	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *a Troll* (z) shivers in pain.	6	server
+dispel evil	character/mob	user	success	As you call upon Elbereth, *Moraxus the Orc* shivers in pain.	5	server
+dispel evil	character/mob	target	success	*a Half-Elf* makes your evil soul suffer with his goodness.	20	server
+dispel evil	character/mob	target	success	*Gilhdur the Half-Elf* makes your evil soul suffer with his goodness.	9	server
+dispel evil	character/mob	target	success	*Sjivi the Half-Elf* makes your evil soul suffer with her goodness.	6	server
+dispel evil	character/mob	target	success	*Tjemara the Noldorin Elf* makes your evil soul suffer with her goodness.	6	server
+dispel evil	character/mob	target	success	*Nimféa the Half-Elf* makes your evil soul suffer with his goodness.	5	server
+dispel evil	character/mob	target	success	*Iminye the Noldorin Elf* makes your evil soul suffer with her goodness.	5	server
+dispel evil	character/mob	target	success	*a Half-Elf* makes your evil soul suffer with her goodness.	5	server
+dispel evil	character/mob	target	success	*a Half-Elf* (DEAD) makes your evil soul suffer with his goodness.	4	server
+dispel evil	character/mob	room	success	Minde cries 'Elbereth Gilthoniel' and makes the scaly beast shiver in pain.	9	server
+dispel evil	character/mob	room	success	*Pabraw the Half-Elf* cries 'Elbereth Gilthoniel' and makes Bill the stone-troll shiver in pain.	4	server
+dispel evil	character/mob	room	success	Barclay cries 'Elbereth Gilthoniel' and makes *a Troll* shiver in pain.	4	server
+dispel evil	character/mob	room	success	*Linenthel the Half-Elf* cries 'Elbereth Gilthoniel' and makes Basturasva (bas) shiver in pain.	4	server
+dispel evil	character/mob	room	success	Iminyë (iminye) cries 'Elbereth Gilthoniel' and makes the wight captain shiver in pain.	4	server
+dispel evil	character/mob	room	success	Chrizt (jesus) cries 'Elbereth Gilthoniel' and makes *an Orc* shiver in pain.	4	server
+dispel evil	character/mob	room	success	Derek cries 'Elbereth Gilthoniel' and makes a shadow shiver in pain.	3	server
+dispel evil	character/mob	room	success	*a Hobbit* cries 'Elbereth Gilthoniel' and makes Bill the stone-troll shiver in pain.	3	server
+harm	character/mob	user	success	As you call on ancient powers, *a dreadful Orc* twists in great pain.	6	server
+harm	character/mob	user	success	As you call on ancient powers, the scaly beast (k) twists in great pain.	6	server
+harm	character/mob	user	success	As you call on ancient powers, *a Half-Elf* twists in great pain.	6	server
+harm	character/mob	user	success	As you call on ancient powers, *a Dwarf* twists in great pain.	5	server
+harm	character/mob	user	success	As you call on ancient powers, *Suave the Dwarf* twists in great pain.	5	server
+harm	character/mob	user	success	As you call on ancient powers, *Ena the Noldorin Elf* twists in great pain.	4	server
+harm	character/mob	user	success	As you call on ancient powers, *Foxer the Zaugurz Orc* twists in great pain.	3	server
+harm	character/mob	user	success	As you call on ancient powers, *an Orc* twists in great pain.	2	server
+harm	character/mob	target	success	*an Orc* raises his voice and calls great pain upon you.	16	server
+harm	character/mob	target	success	*Krûzgukk the Orc* raises his voice and calls great pain upon you.	6	server
+harm	character/mob	target	success	*a dreadful Orc* raises his voice and calls great pain upon you.	6	server
+harm	character/mob	target	success	*a Woman* raises her voice and calls great pain upon you.	4	server
+harm	character/mob	target	success	*Borghozor the Orc* raises his voice and calls great pain upon you.	3	server
+harm	character/mob	target	success	*an Orc* (x) raises his voice and calls great pain upon you.	2	server
+harm	character/mob	target	success	*Zakzirak the Orc* raises his voice and calls great pain upon you.	2	server
+harm	character/mob	target	success	*Flum the Orc* raises his voice and calls great pain upon you.	2	server
+harm	character/mob	room	success	Someone raises his voice and ancient powers make Someone twist in pain.	3	server
+harm	character/mob	room	success	*Sumba the Black Numenorean* raises his voice and ancient powers make Reich twist in pain.	3	server
+harm	character/mob	room	success	Warathrum (WA) raises his voice and ancient powers make *an Orc* twist in pain.	3	server
+harm	character/mob	room	success	*an Orc* raises his voice and ancient powers make Martyrson twist in pain.	2	server
+harm	character/mob	room	success	*Vauts the Orc* raises his voice and ancient powers make Kargam twist in pain.	2	server
+harm	character/mob	room	success	Agânir (aga) raises his voice and ancient powers make *Ballista the Dwarf* twist in pain.	2	server
+harm	character/mob	room	success	Zee raises her voice and ancient powers make *Iminyë the Noldorin Elf* twist in pain.	2	server
+harm	character/mob	room	success	Fyr raises his voice and ancient powers make *Rennes the Eriadorian Man* twist in pain.	2	server
+smother	character/mob	target	success	Your lungs seem to burst as *Farrah the Black Númenórean* squeezes the air out of them.	31	server
+smother	character/mob	target	success	Your lungs seem to burst as *a Half-Elf* (DEAD) squeezes the air out of them.	3	server
+smother	character/mob	target	success	Your lungs seem to burst as *Sotis the Stoor Hobbit* squeezes the air out of them.	3	server
+smother	character/mob	target	success	Your lungs seem to burst as *a Dwarf* squeezes the air out of them.	2	server
+smother	character/mob	target	success	Your lungs seem to burst as *Ainariël the Noldorin Elf* squeezes the air out of them.	1	server
+smother	character/mob	target	success	Your lungs seem to burst as Gipsybob (G) squeezes the air out of them.	1	server
+charm	character/mob	target	success	You shudder while *Mumma the Silvan Elf* attempts to force his will upon you.	6	server
+charm	character/mob	target	success	You shudder while *Sardaukar the Zaugurz Orc* (l) attempts to force his will upon you.	5	server
+charm	character/mob	target	success	You shudder while *a Man* attempts to force his will upon you.	3	server
+charm	character/mob	target	success	You shudder while *Ramangth the Black Númenórean* attempts to force his will upon you.	3	server
+charm	character/mob	target	success	You shudder while *Sumba the Black N men rean* attempts to force his will upon you.	2	server
+charm	character/mob	target	success	You shudder while *Risha the Black Númenórean* (PERSE) attempts to force her will upon you.	2	server
+charm	character/mob	target	success	You shudder while *a Dwarf* attempts to force her will upon you.	2	server
+charm	character/mob	target	success	You shudder while *Tintattur the Dunadan Man* attempts to force his will UPon you.	2	server
+blindness	character/mob	target	success	You have been blinded!	12	server
+blindness	character/mob	room	success	Bert the stone-troll seems to be blinded!	11	server
+blindness	character/mob	room	success	Bill the stone-troll seems to be blinded!	10	server
+blindness	character/mob	room	success	A shadow seems to be blinded!	9	server
+blindness	character/mob	room	success	A lithe orc seems to be blinded!	9	server
+blindness	character/mob	room	success	Tom the stone-troll seems to be blinded!	8	server
+blindness	character/mob	room	success	*an Orc* seems to be blinded!	6	server
+blindness	character/mob	room	success	A demon wolf seems to be blinded!	5	server
+blindness	character/mob	room	success	A mother eagle seems to be blinded!	5	server
+blindness	character/mob	user	refused	Your victim is already blind.	5	server
+blindness	character/mob	user	refused	Your victim is already blind.-------> WTF i thought the bn that died was blind ... so in the end they were *man* *man* *paimon* *orc*	1	client-made?
+blindness	character/mob	user	failure	Nothing seems to happen.	296	server
+blindness	character/mob	user	failure	bash exit wNothing seems to happen.	9	glued-to-typed-command
+blindness	character/mob	user	failure	bash exit sNothing seems to happen.	4	glued-to-typed-command
+blindness	character/mob	user	failure	Nothing seems to happen.}	4	server
+blindness	character/mob	user	failure	Nothing seems to happen...	2	server
+blindness	character/mob	user	failure	Nothing seems to happen.                 <---- expected more company, wanted to slash the shadow down before leaving	1	client-made?
+blindness	character/mob	user	failure	bas exit wNothing seems to happen.	1	glued-to-typed-command
+blindness	character/mob	user	failure	Nothing seems to happen. <--- random blind fail on lithe ;P	1	client-made?
+blindness	character/mob	target	effect-ends	You feel a cloak of blindness dissolve.	8	server
+sleep	character/mob	target	success	You feel very sleepy... zzzzzz	11	server
+sleep	character/mob	room	success	A mother eagle lies down and falls asleep.	18	server
+sleep	character/mob	room	success	A mother eagle (alan) lies down and falls asleep.	9	server
+sleep	character/mob	room	success	A mother eagle (barry) lies down and falls asleep.	8	server
+sleep	character/mob	room	success	A lithe orc lies down and falls asleep.	8	server
+sleep	character/mob	room	success	A brown-skinned orc lies DOWN and falls asleep.	6	server
+sleep	character/mob	room	success	Barclay (BB) lies down and falls asleep.	6	server
+sleep	character/mob	room	success	A mother eagle (AA) lies down and falls asleep.	6	server
+sleep	character/mob	room	success	A mother eagle (yx) lies down and falls asleep.	6	server
+black breath	character/mob	target	success	You feel drained of life as a wight bodyguard touches you.	5	server
+black breath	character/mob	target	success	You feel drained of life as *a Man* touches you.	2	server
+black breath	character/mob	target	success	You feel drained of life as Thelo (aa) touches you.	1	server
+black breath	character/mob	target	success	You feel drained of life as Finwi (b) touches you.	1	server
+black breath	character/mob	room	success	A wight bodyguard chills *a Hobbit* who suddenly seems less lively.	3	server
+black breath	character/mob	room	success	An ebon wraith chills *a noble Elf* (dead) who suddenly seems less lively.	2	server
+black breath	character/mob	room	success	A wight bodyguard chills a lithe orc (ONE) who suddenly seems less lively.	1	server
+black breath	character/mob	room	success	A wight bodyguard chills Scab (LDR) who suddenly seems less lively.	1	server
+black breath	character/mob	room	success	An enslaved elven spirit chills *Sumba the Black Númenórean* who suddenly seems less lively.	1	server
+cure light	self	user	success	Your scratches and bruises disappear.	823	server
+cure light	self	user	success	cYour scratches and bruises disappear.	6	glued-to-typed-command
+cure light	self	user	success	statYour scratches and bruises disappear.	2	glued-to-typed-command
+cure light	self	user	success	sYour scratches and bruises disappear.	2	glued-to-typed-command
+cure light	self	user	success	eeYour scratches and bruises disappear.	1	glued-to-typed-command
+cure light	self	user	success	stat-Your scratches and bruises disappear.	1	glued-to-typed-command
+cure light	self	user	success	close exit nYour scratches and bruises disappear.	1	glued-to-typed-command
+cure light	self	user	success	e|kill *orc*/-Your scratches and bruises disappear.	1	glued-to-typed-command
+cure serious	self	user	success	You begin to see scars fade away and a feeling of health comes over you.	290	server
+cure serious	self	user	success	csnYou begin to see scars fade away and a feeling of health comes over you.	5	glued-to-typed-command
+cure serious	self	user	success	wYou begin to see scars fade away and a feeling of health comes over you.	2	glued-to-typed-command
+cure serious	self	user	success	nYou begin to see scars fade away and a feeling of health comes over you.	1	glued-to-typed-command
+cure serious	self	user	success	csYou begin to see scars fade away and a feeling of health comes over you.	1	glued-to-typed-command
+cure serious	self	user	success	/-\|/You begin to see scars fade away and a feeling of health comes over you.	1	glued-to-typed-command
+cure serious	self	user	success	east|/-\search qYou begin to see scars fade away and a feeling of health comes over you.	1	glued-to-typed-command
+cure serious	self	user	success	cha mood widrink skinYou begin to see scars fade away and a feeling of health comes over you.	1	glued-to-typed-command
+cure critic	self	user	success	You can feel the broken bones within you heal and reshape themselves.	33	server
+heal	self	user	success	You heal yourself.	176	server
+heal	self	user	success	You heal yourself.  /// YES!!! Exactly how I planned it!	1	server
+heal	self	user	success	joins *a Man*'s fight.You heal yourself.A warm feeling fills your body.A lithe orc hits your head hard.You flee head over heels.You flee east.The Huge Wooden B	1	glued-to-typed-command
+heal	character	user	success	You heal Aevastaja (AE).	5	server
+heal	character	user	success	You heal Torkild (T).	5	server
+heal	character	user	success	You heal Glorizmaeg (g).	4	server
+heal	character	user	success	You heal Rahsta (rah).	3	server
+heal	character	user	success	You heal Faine.	2	server
+heal	character	user	success	You heal Q  .	2	server
+heal	character	user	success	You heal Brenny.	2	server
+heal	character	user	success	You heal Kazlak (Kaz).	2	server
+heal	character	room	success	*a Half-Elf* heals *Kuntet the Dwarf*.	4	server
+heal	character	room	success	f0\b0 \cf1  (k) heals himself.	4	glued-to-typed-command
+heal	character	room	success	*Xoone the Orc* (k) heals himself.	4	server
+heal	character	room	success	The sage heals himself.	3	server
+heal	character	room	success	Ugúlukk (ug) heals himself.	3	server
+heal	character	room	success	Risneth (R) heals herself.	3	server
+heal	character	room	success	*Morgase the Sindarin Elf* heals *a Hobbit*.	2	server
+heal	character	room	success	*Jabez the Noldorin Elf* heals himself.	2	server
+heal	self	user	success	A warm feeling fills your body.	202	server
+heal	self	user	success	A warm feeling fills your body. <--- just to deny any hopes	1	client-made?
+remove poison	self	user	success	A warm feeling runs through your body, you feel better.	22	server
+remove poison	self	user	success	A strange feeling runs through your body.	3	server
+armour	self	user	success	A blue transparent wall slowly appears around you.	319	server
+armour	self	user	success	A blue transparent wall slowly appears around you. [Armour: up]	3	server
+armour	self	user	success	change wimpy-\|/-\A blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	success	rest\|/-\A blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	success	change wimpy|/-\|/north-\A blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	success	scA blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	success	wA blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	success	nn/-\|A blue transparent wall slowly appears around you.	1	glued-to-typed-command
+armour	self	user	refreshed	Your magic armour is revitalised.	127	server
+armour	self	user	refreshed	change wimpy|/-\|/-Your magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	rest|/-\|/-Your magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	north-west\north|lead/-\|Your magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	down|/-order followers assistYour magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	change mood wimpycureYour magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	cha mood widrink skinreYour magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	refreshed	nnYour magic armour is revitalised.	1	glued-to-typed-command
+armour	self	user	effect-ends	You feel less protected.	456	server
+armour	self	user	effect-ends	You feel less protected <<< ARMOUR DOWN >>>>	2	client-made?
+armour	self	user	effect-ends	You feel less protected. <--- this	1	client-made?
+armour	self	user	effect-ends	You feel less protected. ### Right ....	1	client-made?
+armour	self	user	effect-ends	You feel less protected. <- Starts out well enough.	1	server
+armour	self	user	effect-ends	You feel less protected. (Last 11:24)	1	server
+armour	self	user	effect-ends	You feel less protected. (Last 4:58)	1	server
+armour	self	user	effect-ends	You feel less protected.                       ### Who needs armour? He's toast ###	1	client-made?
+shield	self	user	success	You feel protected.	26	server
+shield	self	user	refreshed	Your protection is revitalised.	8	server
+shield	self	user	effect-ends	Your magical shield wears off.	52	server
+shield	self	user	effect-ends	Your magical shield wears off!!!! <<< SHIELD DOWN >>>>  !!!!!	1	client-made?
+sanctuary	self	user	success	You start glowing.	143	server
+sanctuary	self	user	success	You start glowing.  /// enough with the target practice, time for the real deal!	1	server
+sanctuary	self	user	success	restYou start glowing.	1	glued-to-typed-command
+sanctuary	self	user	success	grinYou start glowing.  /// I'm assuming that we're just going to charge straight into stonedoor. Little do I know,	1	glued-to-typed-command
+sanctuary	self	user	refreshed	Your aura glows more intensely.	8	server
+sanctuary	character	room	success	Ugúlukk (lead) is surrounded by a white aura.	3	server
+sanctuary	character	room	success	A lithe orc (yx) is surrounded by a white aura.	3	server
+sanctuary	character	room	success	Malantur (mal) is surrounded by a white aura.	3	server
+sanctuary	character	room	success	Ugúlukk (ug) is surrounded by a white aura.	3	server
+sanctuary	character	room	success	Djaqur is surrounded by a white aura.	2	server
+sanctuary	character	room	success	Bert the stone-troll is surrounded by a white aura.	2	server
+sanctuary	character	room	success	Bill the stone-troll is surrounded by a white aura.	2	server
+sanctuary	character	room	success	Kakaroto is surrounded by a white aura.	2	server
+sanctuary	self	user	effect-ends	The white aura around your body fades.	78	server
+sanctuary	self	user	effect-ends	The white aura around your body fades.   ----- SANCT DOWN -----	4	client-made?
+sanctuary	self	user	effect-ends	The white aura around your body fades.  /// Something tells me this was never going to come in handy in this encounter anyway...	1	server
+sanctuary	self	user	effect-ends	The white aura around your body fades. <--- is how i usually die :D	1	client-made?
+sanctuary	self	user	effect-ends	The white aura around your body fades. (Last 5:44)	1	server
+sanctuary	self	user	effect-ends	The white aura around your body fades. (4m 11s)	1	server
+sanctuary	self	user	effect-ends	fleeThe white aura around your body fades.	1	glued-to-typed-command
+sanctuary	self	user	effect-ends	The white aura around your body fades. >>>> YES! It ticked, im safe!!! :))))	1	client-made?
+bless	self	user	success	You begin to feel the light of Aman shine upon you.	69	server
+bless	self	user	success	You begin to feel the light of Aman shine UPon you.	4	server
+bless	self	user	success	dmYou begin to feel the light of Aman shine upon you.	1	glued-to-typed-command
+bless	self	user	success	kill *orc*|/-\|/cha mood agg-\|/You begin to feel the light of Aman shine upon you.	1	glued-to-typed-command
+bless	self	user	refreshed	You feel a renewed light shine upon you.	21	server
+bless	self	user	effect-ends	The light of Aman fades away from you.	126	server
+bless	self	user	effect-ends	The light of Aman fades away from you. (6m 51s)	1	server
+bless	self	user	effect-ends	The light of Aman fades away from you. (Last 6:13)	1	server
+bless	self	user	effect-ends	The light of Aman fades away from you. (7:21)	1	server
+bless	self	user	effect-ends	The light of Aman fades away from you.Exits/emulated: -north-, -east-, -west-.	1	server
+bless	self	user	effect-ends	fleeThe light of Aman fades away from you.	1	glued-to-typed-command
+bless	self	user	effect-ends	The light of Aman fades away from you. (Last 7:45)	1	server
+bless	self	user	effect-ends	The light of Aman fades away from you. (Last 8:37)	1	server
+shroud	self	user	success	You are surrounded by a misty shroud.	33	server
+shroud	self	user	success	tg ka n dong naYou are surrounded by a misty shroud.	1	glued-to-typed-command
+shroud	self	user	success	north-\|/-\|You are surrounded by a misty shroud.	1	glued-to-typed-command
+shroud	self	user	success	You are surrounded by a misty shroud. <-- this gives me a free pass between all the shitty aggro mobs	1	client-made?
+shroud	self	user	success	sYou are surrounded by a misty shroud.	1	glued-to-typed-command
+strength	self	user	success	You feel stronger.	40	server
+strength	self	user	success	cha mood aggdrink poolYou feel stronger.	1	glued-to-typed-command
+strength	self	user	refreshed	The duration of the strength spell has been improved.	28	server
+protection from evil	self	user	success	You have a righteous feeling!	13	server
+breath of briskness	self	user	success	An energy begins to flow within your legs as your body becomes lighter.	199	server
+breath of briskness	self	user	success	lAn energy begins to flow within your legs as your body becomes lighter.	1	glued-to-typed-command
+breath of briskness	self	user	success	An energy begins to flow within your legs as your body becomes lighter. ### Gottem!	1	client-made?
+breath of briskness	self	user	success	r\|/-An energy begins to flow within your legs as your body becomes lighter.	1	glued-to-typed-command
+breath of briskness	self	user	success	sAn energy begins to flow within your legs as your body becomes lighter.	1	glued-to-typed-command
+breath of briskness	self	user	refreshed	The energy in your legs is refreshed.	131	server
+breath of briskness	self	user	refreshed	sThe energy in your legs is refreshed.	1	glued-to-typed-command
+breath of briskness	self	user	refreshed	track packThe energy in your legs is refreshed.	1	glued-to-typed-command
+breath of briskness	self	user	refreshed	down\order followers hit mota|/-\|/-\a|The energy in your legs is refreshed.	1	glued-to-typed-command
+breath of briskness	self	user	refreshed	north|north/-\|/east-\eastThe energy in your legs is refreshed.	1	glued-to-typed-command
+block door	direction	user	success	The exit south seems to blur for a while.	111	server
+block door	direction	user	success	The exit north seems to blur for a while.	82	server
+block door	direction	user	success	The exit up seems to blur for a while.	81	server
+block door	direction	user	success	The exit east seems to blur for a while.	81	server
+block door	direction	user	success	The exit west seems to blur for a while.	61	server
+block door	direction	user	success	The exit down seems to blur for a while.	29	server
+block door	direction	user	success	The exit south blurs for a while.	14	server
+block door	direction	user	success	The exit EAST seems to blur for a while.	10	server
+block door	door	user	success	The woodendoor seems to blur for a while.	14	server
+block door	door	user	success	The stonedoor seems to blur for a while.	3	server
+block door	door	user	success	The oakdoor seems to blur for a while.	2	server
+block door	door	user	success	The irondoor seems to blur for a while.	2	server
+block door	door	user	success	The prisondoor seems to blur for a while.	2	server
+block door	door	user	success	The gravedoor seems to blur for a while.	1	server
+block door	door	user	success	The bronzedoor seems to blur for a while.	1	server
+block door	door	user	success	The trapdoor seems to blur for a while.	1	server
+block door	door	user	refused	You can't proceed while the door is in motion.	29	server
+block door	door	user	resisted	Your power blocking the door resisted a breaking attempt!	17	server
+block door	door	user	resisted	Your power blocking the woodendoor resisted a breaking attempt!	13	server
+block door	door	user	resisted	Your power blocking the rottendoor resisted a breaking attempt!	5	server
+block door	door	user	resisted	Your power blocking the hiddencrack resisted a breaking attempt!	5	server
+block door	door	user	resisted	Your power blocking the cellardoor resisted a breaking attempt!	4	server
+block door	door	user	resisted	Your power blocking the rock resisted a breaking attempt!	3	server
+block door	door	user	resisted	Your power blocking the wooden resisted a breaking attempt!	2	server
+block door	door	user	resisted	Your power blocking the floor resisted a breaking attempt!	2	server
+break door	door	user	resisted	The will blocking the door resisted your spell.	5	server
+break door	door	user	resisted	The will blocking the slab resisted your spell.	2	server
+break door	door	user	resisted	The will blocking the woodendoor resisted your spell.	1	server
+break door	door	user	resisted	The will blocking the rottendoor resisted your spell.	1	server
+break door	door	user	resisted	The will blocking the stonetrap resisted your spell.	1	server
+break door	door	user	resisted	The will blocking the oakdoor resisted your spell.	1	server
+break door	door	user	resisted	The will blocking the plank resisted your spell.	1	server
+break door	door	user	resisted	The will blocking the irondoor resisted your spell.	1	server
+break door	door	room	success	The sturdydoor to the north suddenly shatters.	4	server
+break door	door	room	success	The door to the south suddenly shatters.	4	server
+break door	door	room	success	The stonedoor to the west suddenly shatters.	2	server
+break door	door	room	success	The woodendoor to the east suddenly shatters.	1	server
+break door	door	room	success	The door to the south suddenly SHATTERs.	1	server
+break door	door	room	success	The stonedoor to the east suddenly shatters.  <---Muzgash rocked, being bad and now winding. We move towards plank, Bängen being bad also and having no wind up.	1	client-made?
+break door	door	room	success	The door to the east suddenly shatters.	1	server
+break door	door	room	success	The southdoor to the south suddenly shatters.	1	server
+create food	none	user	success	A magic mushroom suddenly appears.	77	server
+create food	none	user	success	eat mushroom|rest/-\|/A magic mushroom suddenly appears.	1	glued-to-typed-command
+create food	none	user	success	eat mushroomA magic mushroom suddenly appears.	1	glued-to-typed-command
+create food	none	room	success	Malantur (mal) magically creates a mushroom.	3	server
+create food	none	room	success	Lixz magically creates a mushroom.	2	server
+create food	none	room	success	Eälros magically creates a mushroom.	1	server
+create food	none	room	success	*Drizel the Noldorin Elf* magically creates a mushroom.	1	server
+create food	none	room	success	Kabur magically creates a mushroom.	1	server
+create food	none	room	success	Sumba (L) magically creates a mushroom.	1	server
+create food	none	room	success	Zakzirak magically creates a mushroom.	1	server
+create food	none	room	success	Dreg magically creates a mushroom.	1	server
+create water	object	user	success	You feel less thirsty.	14	server
+portal	room key	user	success	A shimmering wall of colours has appeared floating above the ground, giving only hints to the other side of it.	10	server
+portal	room key	user	success	A shimmering portal appears, giving hints about the other side of it.	3	server
+portal	room key	user	success	A shimmering wall of colours has appeared floating above the ground, giving only hints to	1	server
+scry	room key	user	success	You let your inner eye find the area... and you see:	7	server
+store	spell	user	success	You stored it.	86	server
+store	spell	user	success	rest/-You stored it.	1	glued-to-typed-command
+store	spell	user	success	cha spell normal/-\|rest/You stored it.	1	glued-to-typed-command
+store	spell	user	success	west/-\|/-\|/You stored it.	1	glued-to-typed-command
+store	spell	user	success	lookYou stored it.	1	glued-to-typed-command
+store	spell	user	success	north-west\|/-\|/-You stored it.	1	glued-to-typed-command
+store	spell	user	success	You quickly recall your stored spell...	1113	server
+store	spell	user	success	c 'earthquake'|You quickly recall your stored spell...	7	glued-to-typed-command
+store	spell	user	success	c 'earthquake'-You quickly recall your stored spell...	7	glued-to-typed-command
+store	spell	user	success	c 'earthquake'\You quickly recall your stored spell...	6	glued-to-typed-command
+store	spell	user	success	c 'earthquake'/You quickly recall your stored spell...	3	glued-to-typed-command
+store	spell	user	success	c 'armour'\You quickly recall your stored spell...	2	glued-to-typed-command
+store	spell	user	success	>You quickly recall your stored spell...	2	glued-to-typed-command
+store	spell	user	success	!# CW HP:Hurt Mana:Hot a huge tarantula:B A D>>You quickly recall your stored spell...	1	client-made?
+word of recall	none	user	refused	You are unable to leave this place.	4	server
+darkness	none	user	success	The light decreases.	22	server
+darkness	none	user	success	The light decreases. *** Hug Horast!	1	client-made?
+door commands	door	user	refused	It's already closed!	8493	server
+door commands	door	user	refused	It's already open!	2473	server
+door commands	door	user	refused	It's already locked!	377	server
+door commands	door	user	refused	It's already CLOSED!	232	server
+door commands	door	user	refused	close exit southIt's already closed!	112	glued-to-typed-command
+door commands	door	user	refused	close exit uIt's already closed!	95	glued-to-typed-command
+door commands	door	user	refused	close exit upIt's already closed!	72	glued-to-typed-command
+door commands	door	user	refused	close exit dIt's already closed!	71	glued-to-typed-command
+bandage	self	user	attempt	You try to bind your wounds.	74	server
+bandage	self	user	attempt	band/You try to bind your wounds.	1	glued-to-typed-command
+bandage	self	user	success	Your wound is now bound up.	26	server
+bandage	self	user	success	Your wound is now securely bound.	15	server
+bandage	self	user	success	Your wound is now bound UP.	1	server
+bandage	self	user	effect	You bleed from open wounds.	403	server
+bandage	self	user	effect	[31;1mYou bleed from open wounds. [0m	2	glued-to-typed-command
+bandage	self	user	effect	easteastYou bleed from open wounds.	1	glued-to-typed-command
+bandage	self	user	effect	eastYou bleed from open wounds.	1	glued-to-typed-command
+bandage	self	user	effect	fleeYou bleed from open wounds.	1	glued-to-typed-command
+bandage	self	user	effect	shoot *man*|/-\You bleed from open wounds.	1	glued-to-typed-command
+bandage	character/mob	room	effect	A mother eagle bleeds from open wounds.	30	server
+bandage	character/mob	room	effect	A lithe orc bleeds from open wounds.	22	server
+bandage	character/mob	room	effect	A warhorse bleeds from open wounds.	11	server
+bandage	character/mob	room	effect	*a Dwarf* bleeds from open wounds.	10	server
+bandage	character/mob	room	effect	A mother eagle (Kongo) bleeds from open wounds.	9	server
+bandage	character/mob	room	effect	A brown-skinned orc bleeds from open wounds.	8	server
+bandage	character/mob	room	effect	Bruenar bleeds from open wounds.	8	server
+bandage	character/mob	room	effect	*an Orc* bleeds from open wounds.	8	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on Old-Man Willow (k).	12	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on *an Orc*.	3	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on *Smiles the Mountain Troll*.	3	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on *Spatzle the Orc*.	2	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on *a Man*.	2	server
+call lightning	character/mob	user	success	With a crack of thunder, you call down lightning on *Gimilzagar the Black Númenórean*.	2	server
+call lightning	character/mob	user	success	As you call down lightning, *a Man* is scorched to death.	1	server
+call lightning	character/mob	user	success	As you call down lightning, *Spatzle the Orc* is scorched to death.	1	server
+call lightning	character/mob	user	success	As you call down lightning, *Ghurgor the Orc* is scorched to death.	1	server
+call lightning	character/mob	user	success	As you call down lightning, *Gimilzagar the Black Númenórean* is scorched to death.	1	server
+call lightning	character/mob	user	success	As you call down lightning, Old-Man Willow (k) is scorched to death.	1	server
+call lightning	character/mob	target	success	A loud crack of thunder can be heard as *an Elf* calls down lightning on you.	1	server
+shoot	character/mob	room	attempt	A dark orkish archer nocks a missile in an orkish shortbow.	95	server
+shoot	character/mob	room	attempt	Demure nocks a missile in an embellished longbow.	57	server
+shoot	character/mob	room	attempt	*Ghurgor the Orc* nocks a missile in an elven longbow.	42	server
+shoot	character/mob	room	attempt	*Dalpha the Black Numenorean* nocks a missile in an embellished longbow.	39	server
+shoot	character/mob	room	attempt	*Tsa the Harfoot Smurf* nocks a missile in a black horn shortbow.	37	server
+shoot	character/mob	room	attempt	*Buford the Orc* nocks a missile in a black horn shortbow.	33	server
+shoot	character/mob	room	attempt	*Maldoric the Stoor Hobbit* nocks a missile in an elven longbow.	27	server
+shoot	character/mob	room	attempt	*Variant the Orc* (x) nocks a missile in an embellished longbow.	26	server
+shoot	character/mob	target	attempt	A dark orkish archer is aiming a vicious bow at you.	29	server
+shoot	none	user	ready	You load a metal-cased bolt into your crossbow.	101	server
+shoot	none	user	ready	You load a bolt into your crossbow.	25	server
+shoot	none	user	ready	You load a blackened bolt into your crossbow.	3	server
+shoot	none	user	refused	But your crossbow is already loaded!	19	server
+shoot	character/mob	user	success	You strongly shoot the sage (k)'s body and tickle it.	8	server
+shoot	character/mob	user	success	You shoot *Mozgus the Orc*'s body extremely hard and shatter it.	4	server
+shoot	character/mob	user	success	You strongly shoot the sage (k)'s left foot and tickle it.	4	server
+shoot	character/mob	user	success	You shoot *an Elf*'s body extremely hard and shatter it.	4	server
+shoot	character/mob	user	success	You strongly shoot *a grim Man*'s body and shatter it.	3	server
+shoot	character/mob	user	success	You shoot *a powerful Woman*'s right leg and shatter it.	3	server
+shoot	character/mob	user	success	You strongly shoot *a powerful Woman*'s body and shatter it.	3	server
+shoot	character/mob	user	success	You shoot *Gilhdur the Half-Elf*'s left leg hard.	3	server
+(wounds / effects)	self	target	effect	You are wracked with overwhelming PAIN!	2263	server
+(wounds / effects)	self	target	effect	You are wracked with overwhelming PAIN! - Use scroll(s)? -	7	server
+(wounds / effects)	self	target	effect	You are wracked with overwhelming PAIN! < UCK! What is this!!	1	server
+(wounds / effects)	self	target	effect	You are wracked with overwhelming PAIN! ### NOOOO!!	1	client-made?
+(wounds / effects)	self	target	effect	You are wracked with overwhelming PAIN!You are wracked with overwhelming PAIN!	1	server
+(wounds / effects)	self	target	effect	You feel a sharp pain there!	1336	server
+(wounds / effects)	self	target	effect	You feel a sharp pain!	26	server
+(wounds / effects)	self	target	effect	You feel a sharp pain there!You feel a sharp pain there!	2	server
+(wounds / effects)	self	target	effect	You feel a sharp pain there! [WOUND]	1	server
+(wounds / effects)	self	target	effect	negade uruk's fight.A dirty uruk slashes your head.You feel a sharp pain there!![ CW HP:Fine Mana:Burning a renegade uruk:Fine>A mother eagle hits a renegade ur	1	glued-to-typed-command
+(wounds / effects)	self	target	effect	You wish that your wounds would stop BLEEDING so much!	35	server
+(wounds / effects)	character/mob	user	effect	Your victim is shocked by your hit!	2057	server
+(wounds / effects)	character/mob	user	effect	Your victim is SHOCKED by your HIT!	27	server
+(wounds / effects)	character/mob	user	effect	[36mYour victim is shocked by your hit! [0m	4	glued-to-typed-command
+(wounds / effects)	character/mob	user	effect	Your victim is SHOCKED by your hit!	2	server
+(wounds / effects)	character/mob	user	effect	Your victim is shocked by your hit!}	2	server
+(wounds / effects)	character/mob	user	effect	Your victim is shocked by your hit!info to level %X	1	server
+(wounds / effects)	character/mob	user	effect	Your victim is shocked by your hit!![ HP:Wounded *a Half-Elf*:Wounded>	1	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *an Orc*'s armour!	12	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *an Elf*'s armour!	11	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *a Dwarf*'s armour!	10	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *Kur the Orc*'s armour!	5	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *a Hobbit*'s armour!	4	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *a Half-Elf* (t)'s armour!	4	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *a Man*'s armour!	3	server
+(wounds / effects)	character/mob	user	effect	You strike for a weakness in *Gast the Sindarin Elf*'s armour!	3	server
+(wounds / effects)	character/mob	target	effect	*an Orc* strikes for a weakness in your armour!	15	server
+(wounds / effects)	character/mob	target	effect	The hardened ranger strikes for a weakness in your armour!	6	server
+(wounds / effects)	character/mob	target	effect	*Mrruhk the Orc* (DEAD) strikes for a weakness in your armour!	5	server
+(wounds / effects)	character/mob	target	effect	*a dreadful Orc* strikes for a weakness in your armour!	5	server
+(wounds / effects)	character/mob	target	effect	A lithe orc strikes for a weakness in your armour!	5	server
+(wounds / effects)	character/mob	target	effect	*a Zaugurz Orc* strikes for a weakness in your armour!	5	server
+(wounds / effects)	character/mob	target	effect	*Heretic the Orc* strikes for a weakness in your armour!	5	server
+(wounds / effects)	character/mob	target	effect	*Xoone the Orc* strikes for a weakness in your armour!	4	server
+(wounds / effects)	character/mob	room	effect	You hear a pack horse's death cry as he collapses.	173	server
+(wounds / effects)	character/mob	room	effect	You hear a death cry from the east.	171	server
+(wounds / effects)	character/mob	room	effect	You hear a death cry from the west.	168	server
+(wounds / effects)	character/mob	room	effect	You hear a death cry from the south.	165	server
+(wounds / effects)	character/mob	room	effect	You hear a death cry from the north.	116	server
+(wounds / effects)	character/mob	room	effect	You hear a death cry from below.	99	server
+(wounds / effects)	character/mob	room	effect	You hear a hungry warg's death cry as it collapses.	94	server
+(wounds / effects)	character/mob	room	effect	You hear *an Orc*'s death cry as he collapses.	73	server
+(wounds / effects)	character/mob	user	effect	You receive your share of experience.	1198	server
+(wounds / effects)	character/mob	user	effect	get coins corpseYou receive your share of experience.	6	glued-to-typed-command
+(wounds / effects)	character/mob	user	effect	shocked by your hit!You receive your share of experience.Yes! You're beginning to get the idea.You hear a dirty uruk (x)'s death cry as he collapses.A dirty uru	1	glued-to-typed-command
+(wounds / effects)	character/mob	user	effect	You receive your share of experience. <--------- missed last two quakes, that should be the end of me.	1	client-made?
+(wounds / effects)	character/mob	user	effect	You receive your share of experience	1	server
+(wounds / effects)	character/mob	user	effect	it.S H A T T E RYour victim is shocked by your hit!You receive your share of experience.Yes! You're beginning to get the idea.You hear a renegade uruk (x)'s dea	1	client-made?
+disengage	none	room	success	*an Orc* seems to avoid the fight.	24	server
+disengage	none	room	success	*a dreadful Orc* seems to avoid the fight.	22	server
+disengage	none	room	success	*a noble Elf* (dead) seems to avoid the fight.	18	server
+disengage	none	room	success	*Lumpin the Fallohide Hobbit* seems to avoid the fight.	14	server
+disengage	none	room	success	*an Elf* seems to avoid the fight.	13	server
+disengage	none	room	success	*Aral the Silvan Elf* seems to avoid the fight.	12	server
+disengage	none	room	success	*an Elf* (dead) seems to avoid the fight.	9	server
+disengage	none	room	success	*Bulgar the Orc* seems to avoid the fight.	8	server
+disengage	none	user	refused	You are not fighting.	22	server
+disengage	none	user	refused	escapeYou are not fighting.	1	glued-to-typed-command
+disengage	none	user	refused	escYou are not fighting.	1	glued-to-typed-command
+disengage	none	user	refused	Nobody was fighting you.	45	server
+mood	none	user	success	Your mood is aggressive. You will fight to the death.	69	server
+mood	none	user	success	Your mood is wimpy. You will fight to the death.	62	server
+mood	none	user	success	Your mood is wimpy. You will flee if your hit points go below 100.	25	server
+mood	none	user	success	Your mood is wimpy. You will flee if your hit points go below 50.	17	server
+mood	none	user	success	Your mood is aggressive. You will flee if your hit points go below 100.	15	server
+mood	none	user	success	Your mood is aggressive. You will flee if your hit points go below 200.	8	server
+mood	none	user	success	Your mood is wimpy. You will flee if your hit points go below 100.}	8	server
+mood	none	user	success	Your mood is normal. You will flee if your hit points go below 120.	5	server
+use powder (item)	none	user	success	You throw a small pouch to the ground.	57	server
+use powder (item)	none	user	success	use powderYou throw a small pouch to the ground.	4	glued-to-typed-command
+use powder (item)	none	user	success	use smallYou throw a small pouch to the ground.	1	glued-to-typed-command
+use powder (item)	none	room	success	*Dytra the Black Númenórean* throws a small pouch to the ground.	5	server
+use powder (item)	none	room	success	*Telperién the Black Númenórean* throws a small pouch to the ground.	5	server
+use powder (item)	none	room	success	*Rasta the Orc* throws a small pouch to the ground.	3	server
+use powder (item)	none	room	success	*Dong the Black Númenórean* throws a small pouch to the ground.	3	server
+use powder (item)	none	room	success	*Miltar the Half-Elf* throws a small pouch to the ground.	2	server
+use powder (item)	none	room	success	*Frostwolf the Zaugurz Orc* throws a small pouch to the ground.	2	server
+use powder (item)	none	room	success	*Lysithea the Half-Elf* throws a small pouch to the ground.	2	server
+use powder (item)	none	room	success	*an Orc* throws a small pouch to the ground.	2	server
+use powder (item)	none	target	success	An extremely bright flash of light stuns you!	133	server
+armour	none	room	cast done (name spoken)	Kinghal (KI) utters the word 'armour'	6	server
+armour	none	room	cast done (name spoken)	*Moraxus the Orc* utters the word 'armour'	4	server
+armour	none	room	cast done (name spoken)	Pewpew utters the word 'armour'	3	server
+armour	none	room	cast done (name spoken)	Kresen utters the word 'armour'	3	server
+armour	none	room	cast done (name spoken)	*an Orc* utters the word 'armour'	3	server
+armour	none	room	cast done (name spoken)	*Tölpa the Orc* utters the word 'armour'	2	server
+lightning bolt	none	room	cast done (name spoken)	*an Elf* utters the words 'lightning bolt'	40	server
+lightning bolt	none	room	cast done (name spoken)	*a Man* utters the words 'lightning bolt'	14	server
+lightning bolt	none	room	cast done (name spoken)	*an Orc* utters the words 'lightning bolt'	13	server
+lightning bolt	none	room	cast done (name spoken)	*Marty the Noldorin Elf* utters the words 'lightning bolt'	10	server
+lightning bolt	none	room	cast done (name spoken)	*Icetee the Black Númenórean* utters the words 'lightning bolt'	9	server
+lightning bolt	none	room	cast done (name spoken)	*Sumba the Black Númenórean* utters the words 'lightning bolt'	9	server
+sanctuary	none	room	cast done (name spoken)	Kakaroto utters the word 'sanctuary'	2	server
+sanctuary	none	room	cast done (name spoken)	Moyere utters the word 'sanctuary'	1	server
+sanctuary	none	room	cast done (name spoken)	*Manaja the Sindarin Elf* utters the word 'sanctuary'	1	server
+sanctuary	none	room	cast done (name spoken)	Kakaroto (K) utters the word 'sanctuary'	1	server
+sanctuary	none	room	cast done (name spoken)	Sanc utters the word 'sanctuary'	1	server
+sanctuary	none	room	cast done (name spoken)	*Kuntul the Half-Elf* utters the word 'sanctuary'	1	server
+cure light	none	room	cast done (name spoken)	Rektus utters the words 'cure light'	18	server
+cure light	none	room	cast done (name spoken)	Ugúlukk (lead) utters the words 'cure light'	16	server
+cure light	none	room	cast done (name spoken)	Burberry utters the words 'cure light'	13	server
+cure light	none	room	cast done (name spoken)	Rûhn utters the words 'cure light'	10	server
+cure light	none	room	cast done (name spoken)	*Sert the Orc* utters the words 'cure light'	10	server
+cure light	none	room	cast done (name spoken)	Rascal utters the words 'cure light'	9	server
+earthquake	none	room	cast done (name spoken)	*an Elf* utters the word 'earthquake'	23	server
+earthquake	none	room	cast done (name spoken)	*a Man* utters the word 'earthquake'	18	server
+earthquake	none	room	cast done (name spoken)	*a noble Elf* utters the word 'earthquake'	9	server
+earthquake	none	room	cast done (name spoken)	*Dytra the Black Númenórean* utters the word 'earthquake'	7	server
+earthquake	none	room	cast done (name spoken)	*Raudo the Noldorin Elf* utters the word 'earthquake'	5	server
+earthquake	none	room	cast done (name spoken)	*Indomie the Half-Elf* utters the word 'earthquake'	5	server
+block door	none	room	cast done (name spoken)	*a Man* utters the words 'block door'	5	server
+block door	none	room	cast done (name spoken)	*a noble Elf* utters the words 'block door'	3	server
+block door	none	room	cast done (name spoken)	Gimilzor (g) utters the words 'block door'	3	server
+block door	none	room	cast done (name spoken)	*an Elf* utters the words 'block door'	3	server
+block door	none	room	cast done (name spoken)	Kelsier utters the words 'block door'	3	server
+block door	none	room	cast done (name spoken)	*Gilhdur the Half-Elf* utters the words 'block door'	3	server
+burning hands	none	room	cast done (name spoken)	*an Elf* utters the words 'burning hands'	15	server
+burning hands	none	room	cast done (name spoken)	*a Man* utters the words 'burning hands'	9	server
+burning hands	none	room	cast done (name spoken)	*Akra the Black Numenorean* utters the words 'burning hands'	9	server
+burning hands	none	room	cast done (name spoken)	*Ripple the Black Númenórean* utters the words 'burning hands'	9	server
+burning hands	none	room	cast done (name spoken)	Mormeril utters the words 'burning hands'	8	server
+burning hands	none	room	cast done (name spoken)	*Kazongal the Dwarf* utters the words 'burning hands'	5	server
+colour spray	none	room	cast done (name spoken)	*an Elf* utters the words 'COLOUR SPRAY'	14	server
+colour spray	none	room	cast done (name spoken)	*Jabez the Noldorin Elf* utters the words 'COLOUR SPRAY'	11	server
+colour spray	none	room	cast done (name spoken)	Boltok utters the words 'colour spray'	6	server
+colour spray	none	room	cast done (name spoken)	Elrem utters the words 'colour spray'	5	server
+colour spray	none	room	cast done (name spoken)	Tian utters the words 'colour spray'	5	server
+colour spray	none	room	cast done (name spoken)	*Manaja the Sindarin Elf* utters the words 'COLOUR SPRAY'	4	server
+breath of briskness	none	room	cast done (name spoken)	Enzetee (enz) utters the words 'breath of briskness'	5	server
+breath of briskness	none	room	cast done (name spoken)	Mieldor utters the words 'breath of briskness'	3	server
+breath of briskness	none	room	cast done (name spoken)	Happi utters the words 'breath of briskness'	2	server
+breath of briskness	none	room	cast done (name spoken)	*an Elf* utters the words 'breath of briskness'	2	server
+breath of briskness	none	room	cast done (name spoken)	Granvil utters the words 'breath of briskness'	2	server
+breath of briskness	none	room	cast done (name spoken)	Memnoch (mem) utters the words 'breath of briskness'	1	server
+scry	none	room	cast done (name spoken)	Mildred utters the word 'scry'	1	server
+cure blindness	none	room	cast done (name spoken)	*Khamr the Noldorin Elf* utters the words 'cure blindness'	2	server
+cure blindness	none	room	cast done (name spoken)	*Olugaar the Orc* (my) utters the words 'cure blindness'	1	server
+harm	none	room	cast done (name spoken)	Vráduga utters the word 'harm'	3	server
+harm	none	room	cast done (name spoken)	Agânir (aga) utters the word 'harm'	2	server
+harm	none	room	cast done (name spoken)	Amidemon utters the word 'harm'	2	server
+harm	none	room	cast done (name spoken)	*Aíyír the Noldorin Elf* utters the word 'harm'	2	server
+harm	none	room	cast done (name spoken)	Erkhonk utters the word 'harm'	1	server
+harm	none	room	cast done (name spoken)	*a Dwarf* utters the word 'harm'	1	server
+fireball	none	room	cast done (name spoken)	Ethar utters the word 'fireball'	8	server
+fireball	none	room	cast done (name spoken)	*Taramikir the Half-Elf* (my) utters the word 'FIREBALL'	6	server
+fireball	none	room	cast done (name spoken)	*Myrka the Half-Elf* utters the word --- FIREBALL ---	5	client-made?
+fireball	none	room	cast done (name spoken)	Gimilzor (g) utters the word 'fireball'	4	server
+fireball	none	room	cast done (name spoken)	*Bray the Black Númenórean* utters the word 'FIREBALL'	4	server
+fireball	none	room	cast done (name spoken)	Corvus utters the word 'fireball'	4	server
+blindness	none	room	cast done (name spoken)	Eriond utters the word 'blindness'	12	server
+blindness	none	room	cast done (name spoken)	*Slider the Half-Elf* (my) utters the word 'blindness'	4	server
+blindness	none	room	cast done (name spoken)	Dúinhalm utters the word 'blindness'	4	server
+blindness	none	room	cast done (name spoken)	*an Orc* utters the word 'blindness'	3	server
+blindness	none	room	cast done (name spoken)	*Sumba the Black Númenórean* utters the word 'blindness'	2	server
+blindness	none	room	cast done (name spoken)	*Risha the Black Númenórean* (PERSE) utters the word 'blindness'	2	server
+store	none	room	cast done (name spoken)	Maddy utters the word 'store'	4	server
+store	none	room	cast done (name spoken)	Boltok utters the word 'store'	3	server
+store	none	room	cast done (name spoken)	Laurendil utters the word 'store'	3	server
+store	none	room	cast done (name spoken)	Tian utters the word 'store'	3	server
+store	none	room	cast done (name spoken)	Elrem utters the word 'store'	3	server
+store	none	room	cast done (name spoken)	Thanuin utters the word 'store'	2	server
+magic missile	none	room	cast done (name spoken)	*Imlach the Half-Elf* utters the words 'magic missile'	18	server
+magic missile	none	room	cast done (name spoken)	Piloi utters the words 'magic missile'	12	server
+magic missile	none	room	cast done (name spoken)	Thelo (aa) utters the words 'magic missile'	10	server
+magic missile	none	room	cast done (name spoken)	*Crak the Dwarf* utters the words 'magic missile'	5	server
+magic missile	none	room	cast done (name spoken)	Holey (c) utters the words 'magic missile'	5	server
+magic missile	none	room	cast done (name spoken)	*a Man* utters the words 'magic missile'	4	server
+break door	none	room	cast done (name spoken)	The sage utters the words 'break door'	2	server
+break door	none	room	cast done (name spoken)	*a Half-Elf* utters the words 'break door'	1	server
+break door	none	room	cast done (name spoken)	*Razgriz the Black Númenórean* utters the words 'break door'	1	server
+sleep	none	room	cast done (name spoken)	*Squeegee the Half-Elf* utters the word 'sleep'	5	server
+sleep	none	room	cast done (name spoken)	*Cthulhu the Black Númenórean* utters the word --- SLEEP ---	3	client-made?
+sleep	none	room	cast done (name spoken)	*Cthulhu the Black Númenórean* utters the word 'sleep'	3	server
+sleep	none	room	cast done (name spoken)	*Slider the Half-Elf* utters the word 'sleep'	2	server
+sleep	none	room	cast done (name spoken)	*Dong the Black Númenórean* utters the word 'sleep'	2	server
+sleep	none	room	cast done (name spoken)	*Dong the Black NÅmenórean* utters the word --- SLEEP ---	2	client-made?
+dispel evil	none	room	cast done (name spoken)	Kakadu utters the words --- DISPEL EVIL ---	5	client-made?
+dispel evil	none	room	cast done (name spoken)	Olwyn (x) utters the words 'dispel evil'	5	server
+dispel evil	none	room	cast done (name spoken)	*Iminye the Noldorin Elf* utters the words 'DISPEL EVIL'	5	server
+dispel evil	none	room	cast done (name spoken)	Chrizt (jesus) utters the words 'dispel evil'	4	server
+dispel evil	none	room	cast done (name spoken)	Faeona (F) utters the words 'dispel evil'	4	server
+dispel evil	none	room	cast done (name spoken)	Barclay (BB) utters the words --- DISPEL EVIL ---	4	client-made?
+cure serious	none	room	cast done (name spoken)	Maddy utters the words 'cure serious'	4	server
+cure serious	none	room	cast done (name spoken)	Mahduk utters the words 'cure serious'	4	server
+cure serious	none	room	cast done (name spoken)	*Vanzálrien the Black Númenórean* utters the words 'cure serious'	3	server
+cure serious	none	room	cast done (name spoken)	Faeona (F) utters the words 'cure serious'	3	server
+cure serious	none	room	cast done (name spoken)	*Mota the Black Númenórean* utters the words 'cure serious'	3	server
+cure serious	none	room	cast done (name spoken)	*Gilhdur the Half-Elf* utters the words 'cure serious'	2	server
+bless	none	room	cast done (name spoken)	Kinghal (KI) utters the word 'bless'	2	server
+bless	none	room	cast done (name spoken)	Vehement (veh) utters the word 'bless'	2	server
+bless	none	room	cast done (name spoken)	Day (d) utters the word 'bless'	2	server
+bless	none	room	cast done (name spoken)	Gimlung (gim) utters the word 'bless'	1	server
+bless	none	room	cast done (name spoken)	Slayah utters the word 'bless'	1	server
+bless	none	room	cast done (name spoken)	Aldon (lead) utters the word 'bless'	1	server
+shield	none	room	cast done (name spoken)	Calthrop utters the word 'shield'	1	server
+shield	none	room	cast done (name spoken)	Ethar utters the word 'shield'	1	server
+shield	none	room	cast done (name spoken)	Aleallyra (al) utters the word 'shield'	1	server
+shield	none	room	cast done (name spoken)	Mughôrnargh utters the word 'shield'	1	server
+create water	none	room	cast done (name spoken)	Noracatho utters the words 'create water'	2	server
+create water	none	room	cast done (name spoken)	Eileen utters the words 'create water'	1	server
+chill touch	none	room	cast done (name spoken)	Thelo (aa) utters the words 'chill touch'	2	server
+chill touch	none	room	cast done (name spoken)	Finwi (b) utters the words 'chill touch'	1	server
+create food	none	room	cast done (name spoken)	Lixz utters the words 'create food'	2	server
+create food	none	room	cast done (name spoken)	*Ripple the Black Númenórean* utters the words 'create food'	1	server
+create food	none	room	cast done (name spoken)	*Drizel the Noldorin Elf* utters the words 'create food'	1	server
+create food	none	room	cast done (name spoken)	Prodigy utters the words 'create food'	1	server
+create food	none	room	cast done (name spoken)	*Radion the Noldorin Elf* utters the words 'create food'	1	server
+create food	none	room	cast done (name spoken)	Mildred utters the words 'create food'	1	server
+detect magic	none	room	cast done (name spoken)	Malantur (mal) utters the words 'detect magic'	6	server
+detect magic	none	room	cast done (name spoken)	Kohrn (koh) utters the words 'detect magic'	4	server
+detect magic	none	room	cast done (name spoken)	Ramangth (ra) utters the words 'detect magic'	1	server
+detect magic	none	room	cast done (name spoken)	Brenny utters the words 'detect magic'	1	server
+locate life	none	room	cast done (name spoken)	Gipsybob (gip) utters the words 'locate life'	1	server
+locate life	none	room	cast done (name spoken)	Merilder utters the words 'locate life'	1	server
+locate life	none	room	cast done (name spoken)	Michio utters the words 'locate life'	1	server
+locate life	none	room	cast done (name spoken)	Lir utters the words 'locate life'	1	server
+word of recall	none	room	cast done (name spoken)	*Azule the Orc* utters the words 'word of recall'	1	server
+fireball	none	room	cast done (name spoken)	> *Bray the Black Numenorean*  << utters the words 'FIREBALL'	4	client-made?
+armour	none	room	cast done (name spoken)	> *Akra the Black Numenorean*  << utters the words 'ARMOUR'	1	client-made?
+shroud	none	room	cast done (name spoken)	Bray utters the word 'shroud'	1	server
+strength	none	room	cast done (name spoken)	Aleallyra (al) utters the word 'strength'	1	server
+heal	none	room	cast done (name spoken)	Ibuki utters the word 'heal'	1	server
+heal	none	room	cast done (name spoken)	Eriond utters the word 'heal'	1	server
+harm	none	room	cast done (name spoken)	> *Lir the Black Numenorean*  << utters the words 'HARM'	1	client-made?
+charm	none	room	cast done (name spoken)	*an Elf* utters the word 'charm'	1	server
+charm	none	room	cast done (name spoken)	*Sumba the Black Númenórean* utters the word 'charm'	1	server
+charm	none	room	cast done (name spoken)	*Telperién the Black Númenórean* utters the word 'charm'	1	server
+shocking grasp	none	room	cast done (name spoken)	*a Half-Elf* utters the words 'SHOCKING GRASP'	4	server
+shocking grasp	none	room	cast done (name spoken)	*Hargon the Orc* utters the words 'SHOCKING GRASP'	3	server
+shocking grasp	none	room	cast done (name spoken)	Snorlax (Sn) utters the words 'shocking grasp'	2	server
+remove poison	none	room	cast done (name spoken)	Barclay (BB) utters the words --- REMOVE POISON ---	2	client-made?
+remove poison	none	room	cast done (name spoken)	Tórwë utters the words 'remove poison'	1	server

@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A slender woman with pointed ears standing in A-pose, full body, on a plain background. Long dark hair and a calm face. She wears a fitted grey-green gown, a darker moss-green cloak and soft brown boots. Plain, sober, no jewels.",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "grey green",
+    "moss green",
+    "undyed linen",
+    "dark brown"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "Her sex rests only on her name."
+   ],
+   "fit": "variant",
+   "height_m": 1.8,
+   "input": {
+    "key": "anarwen",
+    "names": [
+     "Anarwen"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Hunter.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A slender elf-woman with long dark hair, dressed in a fitted grey-green gown with a darker travelling cloak and soft boots. Use the pack elf body without its bow, recoloured to these sober greens and greys.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "9c4e59ba0151",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name, and the Sindarin ending -wen suggests a woman. The hunter matched by name is a man, so she gets the plain look of an elf of the hills."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:anarwen",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "anarwen"
+ }
+}

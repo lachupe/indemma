@@ -1,0 +1,95 @@
+{
+ "prompt": "pr-1",
+ "place": "cave-7506037",
+ "space": "space:cave",
+ "bundle_hash": "c2205f137b80",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "An old dwarven mine just inside the mountain at the end of a flooded path, now the home of cave trolls. From the first cut cave the trolls' lair and the troll mother's hidden grotto lie west, and a low flooded mining tunnel leads north and then east, past caved-in side tunnels, to an empty storage cave deep inside the mountain.",
+ "kind": "mine",
+ "rooms": [
+  {
+   "key": "mume:352269",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a small cave room just inside the mountain"
+  },
+  {
+   "key": "mume:1875214",
+   "name": "Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "an old, long abandoned mining tunnel"
+  },
+  {
+   "key": "mume:1783501",
+   "name": "Trolls' Lair",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "lying in the corners of the cave"
+  },
+  {
+   "key": "mume:5793610",
+   "name": "Deserted Mine Shaft",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This mining tunnel was built by dwarves"
+  },
+  {
+   "key": "mume:12979588",
+   "name": "Trollmother's Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "forms the walls of the hidden grotto"
+  },
+  {
+   "key": "mume:11446823",
+   "name": "Abandoned Storage Cave",
+   "setting": "under_rock",
+   "made": "hewn",
+   "level": 0,
+   "basis": "stated",
+   "quote": "this deep inside the mountain"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "bearing the marks of picks",
+   "The tunnel leads east and upwards"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:352269",
+   "exit": "east",
+   "to": "Flooded Path",
+   "what": "the opening in the side of the mountain at the end of the flooded path"
+  },
+  {
+   "room": "mume:352269",
+   "exit": "up",
+   "to": "Birches",
+   "what": "a door up into the birch wood, by an opening between the trees that does not look natural"
+  }
+ ],
+ "doubts": [
+  "The mining tunnel 'leads east and upwards deeper into the mountain': the rooms east of it (the Deserted Mine Shaft, the Abandoned Storage Cave) lie somewhat higher than the entrance, by how much is not said, and water flows from there down to the entrance. No level is made of it and no `ways` row written; a relief hint for the east end, not a storey.",
+  "The first cave has two ways out: east along the ground onto the flooded path, and up through a door into the birches. So the mine is level with the path and under the wood.",
+  "The trolls' lair and the grotto are not said to be cut: natural is read, though the first room says the whole 'cave seems to have been a mine once'.",
+  "The first room calls the lair west of it 'well-lit' (burning logs); it is flagged DARK: the flag stands. Two rooms have no sun flag."
+ ]
+}

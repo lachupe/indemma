@@ -1,0 +1,41 @@
+{
+ "prompt": "pr-1",
+ "place": "troll-cave-14549253",
+ "space": "space:troll-cave",
+ "bundle_hash": "72e2288ac7be",
+ "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
+ "read_on": "2026-10-07",
+ "summary": "A small dark cave behind loose boulders at the dead end of a trail, the home of stone trolls. It is one room strewn with bones and corpses, and the only way out is back north.",
+ "kind": "cave",
+ "rooms": [
+  {
+   "key": "mume:4131097",
+   "name": "Troll Cave",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This small cave enclosed in darkness"
+  }
+ ],
+ "ways": [],
+ "levels": {
+  "arrangement": "single",
+  "direction": "",
+  "evidence": [
+   "This small cave enclosed in darkness"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4131097",
+   "exit": "north",
+   "to": "End of Trail",
+   "what": "a hidden hole behind loose boulders in the rock wall at the end of the trail"
+  }
+ ],
+ "doubts": [
+  "No sun flag is set; under rock by the room's own words.",
+  "Whether the cave is natural or dug is not said; natural is read for want of a word of work."
+ ]
+}

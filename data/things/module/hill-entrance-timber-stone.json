@@ -1,0 +1,64 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it. A doorway built into a grassy hillside: a block of earth bank 5 m wide, 3.5 m tall and 2 m deep covered with short grass and a few stones, with the back, sides and bottom cut flat. In the front, a rectangular doorway 1.4 m wide and 2.2 m tall framed by two squared oak posts and a heavy oak lintel, with a retaining wall of dry-laid grey stones on each side of the door where the earth meets the frame. The doorway is open, with a dark recess, no door leaf. Square, not round: no hobbit round door. Grey-brown weathered oak, mossy stone, green-brown turf. The passage goes right through and is clearly open and empty: you can see the grey background through it. Keep the sides beside the opening slim so the opening stays as wide as stated. Even size, standing on a flat level base cut flat at the bottom, as the object's own bottom face; no ground plane. Hand-painted low-poly game art, sober and weathered, Middle-earth in Tolkien's own tone, before the events of The Hobbit: muted stone, wood, iron and earth colours, matte, flat colours and hard edges like a Kenney or Quaternius kit piece, no glow, no magic effects, not cartoonish, not glossy. Solid chunky forms, no thin or lacy parts. Only this one object in the picture. Even soft light, no strong shadows. Crisp edges, no blur.",
+   "category": "wall_module",
+   "culture": "Mannish and Dunlending hill-folk; barrow and hill-fort ways",
+   "look": "muted Tolkien, before The Hobbit (T.A. 2941); openings-1 house look",
+   "placement": "P1.7 plan section 2b0 (the user, 2026-11-05: in a hill high enough, a hill-type entrance, not an extra cave in front); instance ways into hills outside the Shire",
+   "tool": "ChatGPT picture (the user, by hand, batch urgent 2026-11-06); Meshy image-to-3D (wall_module 1200, t2.5 (15))",
+   "when": "2026-11-06",
+   "why": "The user's rule: where the entrance is IN a hill the doorway sits in the bank itself. Earth-and-timber or stone, never round hobbit doors outside the Shire."
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:hill-entrance-timber-stone",
+ "jobs": [
+  {
+   "at": "2026-11-06",
+   "credits": 15,
+   "job": "urgent-hill-entrance-timber-stone",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a1b0ea-994b-7783-b465-4dd7fb46c924",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-hill-entrance-timber-stone/still_*.png on arch)",
+   "bytes": 2851576,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Hill_Entrance_Timber_Stone.glb",
+    "pack": "meshy-urgent-batch-2026-11-06"
+   },
+   "job": "urgent-hill-entrance-timber-stone",
+   "md5": "e702c82be5aabea446cc08f42dea5b2e",
+   "verdict": "accepted",
+   "when": "2026-11-06",
+   "why": "looks right: grassy hill with a timber frame in a dry-stone face, plain earth back; the opening goes through both faces; turf green toned down; 3114 triangles, 5 m wide"
+  }
+ ],
+ "pictures": [
+  {
+   "batch": "urgent",
+   "by": "chatgpt (by hand)",
+   "id": "things/module/hill-entrance-timber-stone",
+   "sha256": "51544bfda2aac909aadb355a5f5d99a75aafbe93a2825d8b38ca10320657b65c",
+   "when": "2026-11-06"
+  }
+ ],
+ "prompts": [],
+ "status": "installed",
+ "subject": {
+  "db": "hand"
+ }
+}

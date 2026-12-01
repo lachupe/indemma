@@ -1,0 +1,85 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A knee-length loose tunic of thick brown wool laid flat, wide body, simple round neckline, long sleeves, heavy coarse woven texture, even brown dye, plain hem, no decoration, plain background, front view",
+   "category": "clothing",
+   "colours": [
+    "even mid brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [
+    "Whether it has sleeves is not stated."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "new",
+     "condition": "satisfactory",
+     "weight_words": "four pounds"
+    },
+    "description": "Here is a comfortable tunic of thick wool, that covers from shoulders to knees. It is dyed in an uniform brown colour, and it is wide enough as to not hinder its wearer's movements, yet it still has a very warm look.",
+    "flags": [
+     "Eff vs cold"
+    ],
+    "identify": "clothing",
+    "key": "brown wool tunic",
+    "keywords": [
+     "tunic",
+     "wool"
+    ],
+    "names": [
+     "a brown wool tunic"
+    ],
+    "now": {},
+    "slot": "Body",
+    "type": "Clothing",
+    "weight": 184
+   },
+   "kit": "",
+   "look": "A wide, loose tunic of thick wool that falls from the shoulders to the knees, dyed an even brown. It has a simple round neck and is roomy enough to move freely. The heavy woven texture makes it look warm.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "8f35472c0b11",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0005",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a comfortable tunic of thick wool, that covers from shoulders to knees",
+   "shown": "worn",
+   "size_m": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "v": "iw-1",
+   "why": "The text gives a knee-length, wide, thick brown wool tunic, which no kit covers."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:brown-wool-tunic",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "brown wool tunic"
+ }
+}

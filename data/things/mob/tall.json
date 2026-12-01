@@ -1,0 +1,100 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [
+  "tall"
+ ],
+ "briefs": [
+  {
+   "age": "ancient",
+   "archetype": "plant",
+   "basis": "stated",
+   "brief": "A tall slender tree-giant walking upright, full body, side view, plain background. Smooth grey beech-like bark skin, long jointed branch arms ending in many twig fingers, legs like split roots, narrow trunk body. Tall knobbly head with deep-set brown eyes, a beard of grey-green twigs and moss, a few olive leaves on the shoulders. Muted earthy colours, low-poly.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slam",
+    "weep",
+    "sniff"
+   ],
+   "colours": [
+    "smooth beech grey",
+    "bark brown",
+    "moss green",
+    "olive",
+    "lichen grey-green"
+   ],
+   "culture": "wild",
+   "doubts": [
+    "The key 'tall' gathers several mobs, including a tall man with an axe and a tall ghost (probably from Weathertop); those need their own models and should not use this Ent."
+   ],
+   "fit": "new",
+   "height_m": 4.2,
+   "input": {
+    "key": "tall",
+    "names": [
+     "A tall"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/adventure/Adventurer.fbx"
+    },
+    "race": "ent",
+    "room": [
+     "A tall, beech-like Ent sniffs sadly and weeps with a deep, resonant Hrroom.",
+     "A tall, slender hornbeam Ent walks around here, keeping watch over his trees.",
+     "A tall, well-muscled man fingers an old axe hanging from his belt.",
+     "A tall, thin ghost paces the room, looking about malevolently."
+    ],
+    "side": "neutral",
+    "zones": [
+     "Fangorn",
+     "Weathertop"
+    ]
+   },
+   "look": "A tall, slender Ent, half tree and half man, with a smooth grey bark hide like beech or hornbeam, long jointed limbs and a narrow trunk-like body. Its head is tall and knobbly, with deep-set brown eyes and a beard of grey-green twigs and moss. Many-fingered root-like hands hang at its sides. It walks slowly and upright, watchful, sometimes stooping in sorrow.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/fangorn.md",
+       "git_blob": "c00b1ed1883bb731137a0f8dc6824f8d5a23c208",
+       "sha": "0bd5d23dde28"
+      },
+      "painting": {
+       "file": "areas/fangorn.jpg",
+       "words_sha": "45dee4935e1a"
+      },
+      "zone": "Fangorn"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "2f32a4d73374",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0014",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A tall, slender hornbeam Ent walks around here, keeping watch over his trees.",
+   "route": "tripo",
+   "v": "mw-1",
+   "why": "The Fangorn room lines describe beech-like and hornbeam Ents, and the race is ent. The Adventurer model it gets today by name match is wrong, and the client has no Ent model, so a new tree-giant is needed."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:tall",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "line:a tall, beech-like ent sniffs sadly and weeps with a deep, resonant hrroom"
+ }
+}

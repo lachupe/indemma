@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A crude necklace laid flat, top view, plain background. A twisted dark reddish-brown cord of dried gut strung with yellowed bones: curved boar tusks, a tiny rodent skull, small finger bones and odd irregular bone fragments. Grimy, matte, uneven.",
+   "category": "jewel",
+   "colours": [
+    "yellowed bone",
+    "dirty ivory",
+    "dark reddish brown"
+   ],
+   "condition": "worn",
+   "culture": "common",
+   "doubts": [
+    "No carrier is known, so its makers (orcs, wild men or others) are unclear."
+   ],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "The necklace is made of the skeletal remains of various creatures. You recognise the teeth of a boar, the skull of a squirrel, and finger bones of a humanoid. Others look so alien to your eyes that you can't even imagine what creatures they come from. The bones are strung along a twisted rope apparently made from the inner organs of some unfortunate animal.",
+    "key": "necklace of bones",
+    "keywords": [
+     "necklace",
+     "bone",
+     "bones"
+    ],
+    "names": [
+     "a necklace of bones"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 38
+   },
+   "kit": "",
+   "look": "A crude necklace of mixed bones threaded on a twisted cord of dried gut. It includes boar tusks, a tiny squirrel skull, human finger bones and some odd, unrecognisable bones. Rough and grimy.",
+   "material": [
+    "bone",
+    "gut"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "3314498c59c5",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0034",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "teeth of a boar, the skull of a squirrel, and finger bones of a humanoid",
+   "shown": "worn",
+   "size_m": [
+    0.5,
+    0.06,
+    0.03
+   ],
+   "v": "iw-1",
+   "why": "The text lists the boar teeth, squirrel skull and finger bones on a rope made of animal organs."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:necklace-of-bones",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "necklace of bones"
+ }
+}

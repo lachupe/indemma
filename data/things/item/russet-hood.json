@@ -1,0 +1,80 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A plain cloth hood with short shoulder cape, reddish-brown wool, neat seams, rounded crown, no decoration, side view, plain background.",
+   "category": "clothing",
+   "colours": [
+    "reddish-brown",
+    "dark brown"
+   ],
+   "condition": "new",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "consider": {
+     "age": "fresh",
+     "condition": "flawless",
+     "weight_words": "half a pound"
+    },
+    "description": "A well-made hood in a reddish-brown colour.",
+    "identify": "clothing",
+    "key": "russet hood",
+    "keywords": [
+     "hood",
+     "russet"
+    ],
+    "names": [
+     "a russet hood"
+    ],
+    "now": {},
+    "slot": "Head",
+    "type": "Clothing",
+    "weight": 19
+   },
+   "kit": "",
+   "look": "A simple well-made cloth hood in reddish-brown, with a rounded crown and a short cape falling over the shoulders. The seams are neat and the hood has no decoration. It is clean and fresh.",
+   "material": [
+    "wool"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "b443beab539c",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0026",
+    "run": "items-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "A well-made hood in a reddish-brown colour.",
+   "shown": "worn",
+   "size_m": [
+    0.35,
+    0.3,
+    0.28
+   ],
+   "v": "iw-1",
+   "why": "The text says only that it is a well-made reddish-brown hood, so it gets a plain shape. Head clothing has no stock kit."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:russet-hood",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "russet hood"
+ }
+}

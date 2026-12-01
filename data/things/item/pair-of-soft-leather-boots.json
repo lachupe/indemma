@@ -1,0 +1,83 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A pair of calf-high boots of thin supple brown leather standing upright, side view, plain background. Soft slightly slouching shafts with a pale fur lining showing at the top edge, thin soles, simple stitching. Brown leather, creased.",
+   "category": "clothing",
+   "colours": [
+    "brown",
+    "pale grey fur"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 0,
+   "input": {
+    "carried_by": [
+     "barman (man)",
+     "bree guard (man)",
+     "captain (man)",
+     "curifil (?)",
+     "dealer (?)",
+     "elderly herbalist (man)",
+     "elf (elf)",
+     "elven citizen (elf)"
+    ],
+    "description": "These calf-high boots have been fashioned from a thin brown leather, lined with soft fur to add some comfort for the wearer.",
+    "key": "pair of soft leather boots",
+    "keywords": [
+     "boots",
+     "leather",
+     "soft"
+    ],
+    "names": [
+     "a pair of soft leather boots"
+    ],
+    "now": {}
+   },
+   "kit": "",
+   "look": "Calf-high boots of thin, supple brown leather that slouch slightly at the shaft, with a soft fur lining showing at the top. The soles are thin and the stitching is simple. The leather is creased and worn.",
+   "material": [
+    "leather",
+    "fur"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "91aec6a696c9",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0037",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "fashioned from a thin brown leather, lined with soft fur",
+   "shown": "worn",
+   "size_m": [
+    0.28,
+    0.1,
+    0.4
+   ],
+   "v": "iw-1",
+   "why": "The text gives calf-high boots of thin brown leather lined with soft fur. They are carried by many common folk, so they are a common make, and nothing is shown for them today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:pair-of-soft-leather-boots",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "pair of soft leather boots"
+ }
+}

@@ -1,0 +1,1451 @@
+{
+	"name": "bree-hill-1129",
+	"who": "the user, 2026-11-29",
+	"rooms": [
+		{
+			"room": "map:117064",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117064 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117065",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117065 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117066",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117066 Bend in the Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117067",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117067 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117068",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117068 Small Bridge over a Dike: floor +0.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117070",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117070 Foot of Bree-hill: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117072",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117072 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117073",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117073 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117074",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117074 Metalworker's Bend: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117075",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117075 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117076",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117076 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117077",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117077 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117078",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117078 Sign of the Prancing Pony Inn: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117079",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117079 Prancing Pony Inn: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117080",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117080 Lodging Foyer: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117081",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117081 Cobble Street: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117082",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117082 Cobble Street: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117083",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117083 Mill Road: floor +0.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117084",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117084 Mill Road: floor +0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117085",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.8
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117085 Wide Part of Mill Road: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117086",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117086 Sharp Bend in the Cobble Street: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117087",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117087 Tranquil Grassy Park: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117088",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117088 Old East Road: floor +0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117089",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117089 Old East Road: floor +0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117090",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117090 Old East Road: floor +0.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117091",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.1
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117091 Old East Road: floor +0.1 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117092",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117092 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117093",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117093 Old East Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117094",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117094 West Gate of Bree: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117095",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117095 Outside the West Gate of Bree: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117096",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117096 Under a Large Hedge: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117610",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117610 The Prancing Pony Lounge: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117611",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117611 The Common Room: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117612",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117612 Game Room: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117613",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117613 Towering Stable: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117614",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117614 Animal Market: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117615",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117615 Mill Road: floor +1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117616",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117616 Archery Range: floor +0.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117617",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117617 Stone Road: floor +2.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117618",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 3.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117618 Stone Passage: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117619",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117619 At the Woodworkers' Cabins: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117620",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117620 Narrow Alley between Wooden Houses: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117621",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117621 Wide Brick Alleyway: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117622",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117622 Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117623",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117623 Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117624",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117624 Mason Road: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117625",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117625 Slow Creek: floor -1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117626",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117626 Placid Pond: floor -1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117627",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117627 Pier upon a Small Pond: floor -1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117628",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117628 Mason Road: floor -0.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117629",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.1
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117629 Mason Road: floor -0.1 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117630",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117630 End of Mason Road: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117631",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117631 Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117632",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117632 South Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117633",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117633 South Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117634",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117634 South Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117635",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117635 South Mason Road: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117636",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117636 Southwind Lane: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117637",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117637 Southwind Lane: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117638",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117638 Southwind Lane: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117639",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117639 Highbluff Plaza: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117640",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117640 Hilly Glade: floor +0.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117641",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117641 Guard Watering Hole: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117642",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117642 Mess Hall: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117643",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117643 Guards' Station: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117644",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117644 Base of the Guard Tower: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117648",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117648 Small Pond: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117649",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117649 Bill Ferny's House: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117650",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117650 Armour Shop: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117651",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117651 Metalworker's Square: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117652",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117652 Weapon Shop: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117653",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117653 Metalworker's Forge: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117654",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117654 Fletcher's Workshop: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117655",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117655 Rope Carver's Store: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117656",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117656 Spice Shop: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117657",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117657 Bazaar: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117658",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117658 Brightly Lit Bakery: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117659",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117659 Tidy Hobbit Hole: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117660",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117660 Dainty Home: floor +0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117661",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117661 Open Yard: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117662",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117662 Ranger's Retreat: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117663",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117663 Hill Road: floor +1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117664",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117664 Hill Road: floor +2.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117665",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 3.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117665 Hill Road: floor +3.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117666",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117666 Hill Road Passage: floor +4.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117667",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 3.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117667 Entrance to the Westhill: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117668",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117668 Tranquil Garden: floor +2.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117669",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117669 Bree-hill Park: floor +4.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117670",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117670 Training Grounds: floor +4.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117671",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117671 Quartermaster's Corner: floor +2.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117672",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 6.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117672 Bree-hill: floor +6.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117673",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 5.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117673 Hilly Playground: floor +4.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117674",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117674 Westhill Way: floor +2.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117675",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117675 Westhill Way: floor +2.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117676",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117676 Westhill Way: floor +2.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117677",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117677 Westhill Way: floor +2.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117678",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.9
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117678 Westhill Way: floor +1.9 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117679",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.8
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117679 Junction of Westhill Way and North Ridge Avenue: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117680",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117680 Training Yard: floor +1.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117681",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117681 Shaded Stone Building: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117682",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117682 Bree Official Planning Office: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117683",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117683 Freebooters' Society: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117684",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117684 Clint's Small House: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117685",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117685 Poor House: floor -0.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117686",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117686 Well-tended City Cemetery: floor -0.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117687",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": -0.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117687 Seer's Lodging: floor -0.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117690",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117690 A Small House: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117691",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117691 Harry's Manor: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117692",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.8
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117692 A Hillside Burrow: floor +3.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117693",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117693 Heavy Wool Marquee: floor +2.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117694",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117694 Sorcerer's Stone Tower: floor +2.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117696",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 5.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117696 Secluded Hobbit Smial: floor +5.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117697",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 5.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117697 Cosy Hobbit Hole: floor +5.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117698",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 3.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117698 Practice Yard: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117699",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117699 City Barracks: floor +4.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117700",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117700 Chief of Bree's Office: floor +4.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117701",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117701 Mayor's Front Office: floor +4.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117702",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117702 Mayor's Office: floor +4.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117703",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117703 Woodsman's Roofed Yard: floor +0.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117704",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.8
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117704 Tanner's Workshop: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117705",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117705 White Timber House: floor +1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117706",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117706 Long Dusty Sawmill: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117707",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117707 Hummock Lane: floor +2.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117708",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117708 Hummock Lane: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117709",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117709 Hummock Lane: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117710",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117710 Hummock Lane: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117711",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117711 Oak Hill Road: floor +1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117712",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117712 Cobblestone Avenue: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117713",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117713 Oak Hill Road: floor +1.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117714",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117714 Oak Hill Road: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117716",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117716 Curlybraid's Beauty Salon: floor +2.2 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117717",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117717 Small Courtyard: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117718",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117718 The Taphouse: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117719",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117719 In Front of the Riding Maiden's Inn: floor +2.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117720",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117720 The Riding Maiden's Inn: floor +2.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117721",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.7
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117721 North Ridge Avenue: floor +1.7 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117722",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117722 Westhill Way: floor +1.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117723",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117723 Westhill Way: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117724",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117724 Intersection of Bluff Street and Westhill Way: floor +1.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117725",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117725 Side Street: floor +1.6 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117726",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117726 End of a Small Alley: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117727",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117727 Bluff Street: floor +1.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117728",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117728 Western Square: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117729",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117729 Bluff Street: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:117730",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 117730 Small Pond: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119365",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119365 Elysian Sanctum: floor +1.8 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119366",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119366 Mahadewi's Garden: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119367",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119367 Telolet's War Room: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119384",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119384 Sonlayr's Hall: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119385",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119385 Cebol's Shelter: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119386",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119386 Arched Tunnel: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119401",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.3
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119401 Gilgamel's Sanctuary: floor +1.3 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119462",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119462 Sapo's Smial: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119463",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119463 Grand Hall of Eriador: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119464",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119464 Palatial Bedchamber: floor +3.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119479",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119479 Scylhiun's Shelter: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119720",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.4
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119720 Simple Bedroom: floor +1.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119725",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119725 Inside a Large Throne Room: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119726",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119726 Brogan's Quarters: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119729",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119729 Melchor's Bedroom: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119730",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119730 House of Ill fame: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119731",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119731 On a Descending Staircase: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119752",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119752 Shady Grove: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119753",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119753 Dark Council Chamber of Dwarves: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119754",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119754 Wrong-looking House: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:119755",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 1.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 119755 Theilthol's House: floor +1.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120170",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120170 An Old Garden: floor +3.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120171",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.6
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120171 A Cluttered House: floor +3.4 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120172",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120172 Entrance Hall: floor +2.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120173",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120173 Living Room: floor +2.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120174",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120174 The Training Room: floor +2.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120175",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 2.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120175 The Kitchen: floor +2.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120214",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120214 Outside the East Gate of Bree: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:120219",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 120219 East Gate of Bree: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:123191",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 4.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 123191 Inside the Battle Coach: floor +4.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:123193",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 123193 Lhu's Humble Home: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:123195",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.0
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 123195 Harpstone Haven: floor +0.0 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		},
+		{
+			"room": "map:123216",
+			"frame": "space:bree",
+			"fields": {
+				"elevation": 0.5
+			},
+			"evidence": "Bree on its hill, step 1 (the user, 2026-11-29: Bree-hill has a special form: level 0 at Bree (the Prancing Pony and the road), rising slowly away from the town to its maximum height far from the town, then dropping on the far side 5-6 times faster (a long gentle town-side slope, a short steep back face); the town edge is the lore's dike with a hedge on its inner side). 123216 Timber-framed Cottage: floor +0.5 over the road level (both gates 0; crest 117672 +6 as the outside summit LH.5 stands 6.1 over the road; the town's south and west streets 0 to -0.5, the creek and pond -1.2, the north foot at Hummock Lane and Oak Hill Road +1 to +2, Westhill falling gently west). Undo: drop this line (spec bree-hill-1129)"
+		}
+	],
+	"spaces": {
+		"space:bree": {
+			"evidence": "the town, drawn 36 cells east and 33 south of the Old East Road it opens onto: 191 rooms joined to the world only by exits of 10 cells or more; 2026-10-08: from outside it is its own model, a village of Men behind a tall hedge and a ditch at the foot of Bree-hill, a timber gatehouse and a humpback bridge in front, the long pale-blue inn among its houses, hobbit doors in the hill; no stone wall and no towers (the user: \"Will you update the bree icon as well?\"; the text: \"A sizable dike and a towering hedge that appear to comprise Bree's natural defences\"; Meshy, the old generation list entry 19) 2026-11-29: the outside is the composed gem gem.bree (gems_hand.json: Bree's houses, the hedge ring and the dike as parts on the town cell at the road level, Bree-hill rising behind its north-east edge), so the single Bree_Village.glb model is no longer the look (the user OK'd building Bree from parts and retiring the one model, 2026-11-29). Undo: put back \"model\": \"res://assets/town/meshy-mannish/Bree_Village.glb\" and drop gem.bree.",
+			"family": "patch",
+			"frame": {
+				"base": [
+					250,
+					-111,
+					0
+				]
+			},
+			"front": "mume:15286448 west",
+			"icon": "town",
+			"name": "Bree",
+			"origin": "hand",
+			"parent": "",
+			"rule": "displaced",
+			"seed": "mume:5449420",
+			"replace": true
+		}
+	}
+}

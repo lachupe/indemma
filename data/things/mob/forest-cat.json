@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "adult",
+   "archetype": "cat",
+   "basis": "stated",
+   "brief": "Lithe wild forest cat with striped grey brown tabby fur, bushy ringed tail, green eyes, alert ears, side view, plain background",
+   "build": "slight",
+   "carries": [],
+   "clips": [
+    "attack_claw",
+    "pounce",
+    "climb"
+   ],
+   "colours": [
+    "grey brown",
+    "dark stripe brown",
+    "sandy buff",
+    "moss green eyes"
+   ],
+   "culture": "wild",
+   "doubts": [],
+   "fit": "variant",
+   "height_m": 0.35,
+   "input": {
+    "key": "forest cat",
+    "mumedb": {
+     "alignment": "Balanced",
+     "attacks": [
+      "animal",
+      "physical"
+     ],
+     "description": "A quick forest cat moves around here. Her striped fur makes her hard to spot amongst all the vegetation and boulders.\nThe cat looks agile enough to easily climb a tree or hide if she is disturbed. She sizes you up with green\nintelligent-looking eyes before returning to her business.",
+     "kind": "multipede",
+     "level": "3",
+     "sex": "female"
+    },
+    "names": [
+     "a forest cat"
+    ],
+    "now": {
+     "archetype": "cat",
+     "how": "name",
+     "model": "quaternius/animals-vol2/Cat.fbx"
+    },
+    "race": "cat",
+    "room": [],
+    "side": "neutral"
+   },
+   "look": "A lithe wild cat with striped grey-brown tabby fur and green eyes. She is quick and agile, built to climb. Variant: keep the cat model but retexture it with a striped wildcat coat.",
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "224e7ac040c9",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0058",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Her striped fur makes her hard to spot",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "The pack cat body fits, but the description asks for striped camouflage fur."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:forest-cat",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "forest cat"
+ }
+}

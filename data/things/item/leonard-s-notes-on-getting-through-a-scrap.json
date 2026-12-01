@@ -1,0 +1,76 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "implied",
+   "brief": "A small stack of folded off-white paper sheets with lines of faded brown handwriting, creased and dog-eared corners, lying flat, top view, plain background.",
+   "category": "other",
+   "colours": [
+    "off-white",
+    "faded brown"
+   ],
+   "condition": "used",
+   "culture": "common",
+   "doubts": [],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "less than an ounce"
+    },
+    "description": "Leonard's notes on getting through a scrap 1. I have to change my mood to fit the fight. Aggressive to finish the fight quickly, wimpy to protect myself, the old warrior said. 2. If I get hurt, there is no shame in fleeing. Set a wimpy, the old warrior said - is that a state of being I wonder? Whatever he meant, it sounded important. 3. A dented blade deals little damage. I'll have to find myself a whetstone to whet my blades and keep a keen edge on them. 4. My armour, though, I can't mend that myself! I'll have to drop by a smith to help me mend those. 5. Best learn how to tend to a wound, the ranger said. Practice bandaging with me was his advice. Even though I have no desire to become a doctor, I guess being able to at least stop the bleeding is wise.",
+    "key": "leonard's notes on getting through a scrap",
+    "keywords": [
+     "note",
+     "notes",
+     "paper"
+    ],
+    "names": [
+     "Leonard's notes on getting through a scrap"
+    ],
+    "now": {},
+    "weight": 1
+   },
+   "kit": "",
+   "look": "A few loose sheets of plain paper, folded once and a little creased from being carried in a pack. They are covered in a hand-written list of numbered notes in faded brown ink. The edges are slightly soft and dog-eared.",
+   "material": [
+    "paper"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "92930cc81859",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0031",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "Leonard's notes on getting through a scrap",
+   "shown": "not shown",
+   "size_m": [
+    0.2,
+    0.15,
+    0.003
+   ],
+   "v": "iw-1",
+   "why": "The keywords call it paper notes, and the text is a novice's numbered list of fighting advice, so it is simple handwritten paper. It stays in the pack, and the client has no model for it today."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:leonard-s-notes-on-getting-through-a-scrap",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "leonard's notes on getting through a scrap"
+ }
+}

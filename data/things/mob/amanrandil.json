@@ -1,0 +1,86 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "age": "ageless",
+   "archetype": "elf",
+   "basis": "guess",
+   "brief": "A tall slender man with pointed ears standing in A-pose, full body, on a plain background. Long dark hair and a calm face. He wears a long grey-blue wool robe, a darker grey cloak and soft boots. Plain and sober.",
+   "build": "lean",
+   "carries": [],
+   "clips": [
+    "attack_slash"
+   ],
+   "colours": [
+    "sea grey",
+    "slate blue",
+    "undyed linen",
+    "dark hair brown"
+   ],
+   "culture": "sindar",
+   "doubts": [
+    "This is likely the same person as 'amanrandil the high daedeltir' and should probably share that model."
+   ],
+   "fit": "variant",
+   "height_m": 1.9,
+   "input": {
+    "key": "amanrandil",
+    "names": [
+     "Amanrandil"
+    ],
+    "now": {
+     "archetype": "(unmatched)",
+     "how": "name",
+     "model": "standout7/villager/Blacksmith.fbx"
+    },
+    "race": "elf",
+    "room": [],
+    "side": "free"
+   },
+   "look": "A tall elf of the Havens' folk in a long robe of grey-blue wool with a darker grey cloak. He has long dark hair and a calm face. Use the pack elf body without its bow, recoloured grey and blue.",
+   "provenance": {
+    "context": [
+     {
+      "lore": {
+       "file": "data/world/readings/lore/tower-hills.md",
+       "git_blob": "a64af25bb445dc50e3e348a04b63669617f49e51",
+       "sha": "0b7f5bfe5d75"
+      },
+      "painting": {
+       "file": "areas/tower-hills.jpg",
+       "words_sha": "7f294c6f6ef2"
+      },
+      "zone": "the Tower Hills"
+     }
+    ],
+    "effort": "medium",
+    "input_hash": "f4d7293eb791",
+    "prompt": "mw-1",
+    "prompt_file": "data/model_writeups/prompts/mw-1.txt",
+    "request": "mobs-0052",
+    "run": "mobs-2",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "",
+   "route": "pack",
+   "v": "mw-1",
+   "why": "There is no text beyond the name. The blacksmith matched by name is a wrong guess, so he gets the plain look of an elf of the Tower Hills under the care of the Havens' folk."
+  }
+ ],
+ "decision": null,
+ "family": "mob",
+ "id": "mob:amanrandil",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/mobs/mobs.json",
+  "key": "amanrandil"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "A small irregular lump of raw silver-grey metal ore, rough knobbly natural nugget with uneven facets, pale silver surfaces and darker grey crevices, unworked, no glow, resting on a plain background, side view",
+   "category": "other",
+   "colours": [
+    "pale silver",
+    "cool grey",
+    "dull pewter"
+   ],
+   "condition": "new",
+   "culture": "dwarven",
+   "doubts": [
+    "The culture is given as dwarven only because the text ties mithril to the dwarves; the nugget itself is raw ore with no make."
+   ],
+   "fit": "new",
+   "hands": 1,
+   "input": {
+    "consider": {
+     "weight_words": "about one pound"
+    },
+    "description": "You recognise this piece of silvery metal as a nugget of mithril, that priceless treasure which was the source of the dwarves' great wealth of old.",
+    "flags": [
+     "lockpicks upgrade in BM"
+    ],
+    "key": "piece of silvery metal",
+    "keywords": [
+     "metal",
+     "silvery",
+     "mithril",
+     "nugget"
+    ],
+    "names": [
+     "a piece of silvery metal"
+    ],
+    "now": {},
+    "type": "Treasure",
+    "weight": 33
+   },
+   "kit": "",
+   "look": "A small, irregular, lumpy nugget of raw metal, unworked and rough-surfaced. It is bright pale silver where facets catch the light and dimmer grey in its crevices. It shows no tool marks and gives no glow.",
+   "material": [
+    "mithril"
+   ],
+   "provenance": {
+    "context": [],
+    "effort": "medium",
+    "input_hash": "15463311f161",
+    "prompt": "iw-1",
+    "prompt_file": "data/model_writeups/prompts/iw-1.txt",
+    "request": "items-0040",
+    "run": "items-3",
+    "writer": "claude-opus-5-5",
+    "written_on": "2026-10-08"
+   },
+   "quote": "a nugget of mithril",
+   "shown": "not shown",
+   "size_m": [
+    0.06,
+    0.045,
+    0.035
+   ],
+   "v": "iw-1",
+   "why": "This is a treasure item kept in the pack, so no kit applies. The text names it a nugget of silvery mithril tied to the dwarves' old wealth, about a third of a kilogram."
+  }
+ ],
+ "decision": null,
+ "family": "item",
+ "id": "item:piece-of-silvery-metal",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "data/items/items.json",
+  "key": "piece of silvery metal"
+ }
+}

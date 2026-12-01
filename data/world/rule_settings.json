@@ -1,0 +1,644 @@
+{
+ "schema": 1,
+ "about": "The thresholds and word lists the space rules (S-*), the layout (L-*) and the sky rule read, fitted to adra.xml (docs/r4-found-layer.md section 6). Read once per load by RuleSettings (src/map/rule_settings.gd), whose built-in defaults are these values; a change here changes the space rules' cache key. Each group has \"ids\" (the rules) (docs/dynamic-rules.md) and a \"why\" for each value.",
+ "space": {
+  "ids": "S-*",
+  "cut": 10,
+  "covers": 0.9,
+  "text_sample": 60,
+  "split_links": 2,
+  "maze": {
+   "ids": "S-4",
+   "beside": 0.1,
+   "inside": 6,
+   "astray": 0.15,
+   "odd": 3,
+   "odd_share": 0.03,
+   "names": 3,
+   "why": {
+    "beside": "S-4: a maze drawn with at most this share of its rooms beside its parent is kept as a space",
+    "inside": "S-4: the fewest ways inside a displaced part for it to be tested as a maze",
+    "astray": "S-4: the share of inside ways that skip their grid neighbour",
+    "odd": "S-4: the fewest RANDOM or SPECIAL ways",
+    "odd_share": "S-4: and their share of the part's rooms",
+    "names": "S-4: the fewest rooms with maze words in their names"
+   }
+  },
+  "tower": {
+   "ids": "S-5",
+   "storeys": 3,
+   "per_storey": 2,
+   "grow_least": 12,
+   "grow_per": 3,
+   "why": {
+    "storeys": "S-5: the fewest storeys a stack of enclosed rooms needs to be a tower",
+    "per_storey": "S-5: the most rooms on any one storey",
+    "grow_least": "S-5: the cap on rooms a tower grows along the ground is the larger of this ...",
+    "grow_per": "S-5: ... and this many times the rooms of its stack"
+   }
+  },
+  "keep": {
+   "ids": "S-6",
+   "least": 9,
+   "most": 40,
+   "why": {
+    "least": "S-6: the fewest rooms of a building too large for a house that is a keep",
+    "most": "S-6: the most rooms of a keep"
+   }
+  },
+  "house": {
+   "ids": "S-7",
+   "max_rooms": 8,
+   "roofs": 3,
+   "cellars": 4,
+   "why": {
+    "max_rooms": "S-7: past this a group of rooms is not a building (the Prancing Pony has five); also what MapBuildings reads",
+    "roofs": "S-7: how far a dead end up to open sky is followed for a roof",
+    "cellars": "S-7: how far a dead end down into rock is followed for a cellar"
+   }
+  },
+  "cave": {
+   "ids": "S-8",
+   "openings": 3,
+   "city_share": 0.3,
+   "city_links": 2,
+   "why": {
+    "openings": "S-8: a delving with more openings to open sky than this is not a cave of its own",
+    "city_share": "S-8: the share of CITY rooms that makes the halls of a city, left with the city",
+    "city_links": "S-8: or this many ways into city rooms"
+   }
+  },
+  "compact": {
+   "ids": "S-10",
+   "least": 8,
+   "free": 4,
+   "terrain": [
+    "CITY",
+    "INDOORS",
+    "TUNNEL",
+    "CAVERN",
+    "UNDERWATER"
+   ],
+   "why": {
+    "least": "S-10: the fewest rooms of a compact place",
+    "free": "S-10: the fewest of them with a free way (half of least)",
+    "terrain": "S-10: the terrains a compact place is made of"
+   }
+  },
+  "enclosed": {
+   "ids": "S-11",
+   "least": 2,
+   "open_least": 4,
+   "island": 0.5,
+   "hidden": 0.7,
+   "why": {
+    "least": "S-11: the fewest rooms of a place behind doors",
+    "open_least": "S-11: the fewest rooms of one that is open across",
+    "island": "S-11: the share of its ways that lead out below which an open place is an island",
+    "hidden": "S-11: the same where a hidden door is among them"
+   }
+  },
+  "place": {
+   "ids": "S-18",
+   "rules": ["tower", "keep", "house", "cave", "compact", "enclosed"],
+   "pocket": 40,
+   "cap": 320,
+   "storey_cap": 320,
+   "why": {
+    "rules": "S-18: the rules whose spaces are pieces of one place when they join each other in one frame",
+    "pocket": "S-18: a part of the world's own rooms (no patch's, no maze room) no larger than this, reached only through such pieces, is the place's inside (a courtyard, battlements) and joins it",
+    "cap": "S-18: a place of more rooms than this is left in its pieces and flagged",
+    "storey_cap": "S-18: or one with more rooms than this on one storey (a storey is built whole)"
+   }
+  },
+  "settlement": {
+   "ids": "S-15",
+   "town_share": 0.15,
+   "city_rooms": 60,
+   "why": {
+    "town_share": "S-15: the share of streets or roofed rooms for a large open place drawn elsewhere to count as a town (a gate), not open country (a waymark)",
+    "city_rooms": "S-15: the rooms from which a place of streets and houses is a walled town, not a village (Bree 141, Tharbad 183, Bagshot Row 49)"
+   }
+  },
+  "name": {
+   "ids": "S-14",
+   "tagged": 0.3,
+   "top": 0.6,
+   "pair": 0.8,
+   "second": 0.2,
+   "own_area_rooms": 60,
+   "why": {
+    "tagged": "S-14: the share of rooms that must carry an area tag for the space to take the area's name",
+    "top": "S-14: the share of the tagged rooms the commonest area needs",
+    "pair": "S-14: the share two areas together need to name a space \"A and B\"",
+    "second": "S-14: and the share the second needs",
+    "own_area_rooms": "S-14: a space as large as this takes the name of the area it stands in"
+   }
+  },
+  "front": {
+   "ids": "S-13",
+   "home": 5.0,
+   "both_ways": 8.0,
+   "horizontal": 4.0,
+   "odd": -10.0,
+   "door": 1.0,
+   "road": 1.0,
+   "multi": -2.0,
+   "open_built": 2.0,
+   "word": 3.0,
+   "ends": 0.5,
+   "far": -0.2,
+   "merged": 20.0,
+   "why": {
+    "home": "S-13: score for a front room in the parent frame",
+    "both_ways": "S-13: for a way in and a way out",
+    "horizontal": "S-13: for a horizontal way",
+    "odd": "S-13: for a RANDOM or SPECIAL way",
+    "door": "S-13: for a door",
+    "road": "S-13: for a road",
+    "multi": "S-13: for several ways between the same two rooms",
+    "open_built": "S-13: a built place entered from open sky",
+    "word": "S-13: an entrance word (gate, door, mouth ...) in either room's name",
+    "ends": "S-13: per way the front room has to the space",
+    "far": "S-13: per cell a built place's member stands from its front room, past the first",
+    "merged": "S-13: a place drawn in pieces and merged keeps the way in of its largest piece"
+   }
+  },
+  "kind": {
+   "ids": "S-15",
+   "entrance": 3.0,
+   "own": 2.0,
+   "front": 2.0,
+   "door": 2.0,
+   "name_share": 3.0,
+   "text_share": 1.0,
+   "said": 0.5,
+   "rule": {
+    "tower": 3.0,
+    "cave": 2.0,
+    "house": 1.5,
+    "keep": 2.0,
+    "why": {
+     "tower": "S-15: a space the tower rule found",
+     "cave": "S-15: a cave, or mostly under rock",
+     "house": "S-15: a house",
+     "keep": "S-15: a keep"
+    }
+   },
+   "why": {
+    "entrance": "S-15: score for a kind named by the entrance room",
+    "own": "S-15: by the space's own name",
+    "front": "S-15: by the front room",
+    "door": "S-15: by the door's name",
+    "name_share": "S-15: times the share of rooms whose names say it",
+    "text_share": "S-15: times the share of sampled rooms whose words say it",
+    "said": "S-15: the front room's words say it"
+   }
+  },
+  "why": {
+   "cut": "S-2, L-8: how long an exit must be, |dx|+|dy|+|dz| in cells, before the displaced rule cuts it; at 10 the named places of adra.xml separate cleanly. The layout reads it too (the displaced patch of a seed)",
+   "covers": "S-5..S-8: the share of its frame a tower, keep, house or cave must cover to become the frame's kind",
+   "text_sample": "S-15: how many of a place's rooms have their words read for its kind",
+   "split_links": "S-3: fewer ways than this between two pieces of a split place and they are left apart"
+  }
+ },
+ "layout": {
+  "ids": "L-*",
+  "fit_reach": 12,
+  "miniature_floor": 0.25,
+  "max_stretch": 2.0,
+  "inside_spot": 7.0,
+  "inside_rooms": 6,
+  "inside_floor": 0.2,
+  "tower_cells": 2,
+  "model_cells": 2,
+  "stairwell_spot": 5.0,
+  "vertical_scales": [
+   1.0,
+   0.9,
+   0.8,
+   0.75,
+   0.6666666666666666,
+   0.6,
+   0.5,
+   0.4,
+   0.3333333333333333,
+   0.3,
+   0.25
+  ],
+  "give_way": 0.8,
+  "detached_rooms": 6,
+  "raised_reach": 3,
+  "storey_levels": 8,
+  "why": {
+   "fit_reach": "L-12: how far from the front room the fit check looks for empty cells, each way",
+   "miniature_floor": "L-13: the smallest scale a space is drawn at as a miniature; below it, a portal. A guess to tune",
+   "max_stretch": "L-12: how much longer one way than the other a miniature's rooms may be drawn to fill their footprint",
+   "inside_spot": "L-12: the square, in room units, a space stands in inside its front room when the cell across is taken",
+   "inside_rooms": "L-12: the most rooms of a building drawn as a miniature inside its front room",
+   "inside_floor": "L-12: and the smallest scale it may be drawn at there",
+   "tower_cells": "L-13: the most cells a tower's storeys may span and still be drawn as the model of a tower",
+   "model_cells": "L-13: the most cells a model standing for a space takes across and out from its front room's side",
+   "stairwell_spot": "L-14: the marker a space entered by a way up or down stands as at its front room's stairwell, in room units",
+   "vertical_scales": "L-14: the scales a space entered by a way up or down is tried at, largest first",
+   "give_way": "L-6: the share of a rules' space's rooms a hand's space must hold, and of its own, for the rules' space to give way",
+   "detached_rooms": "L-4: the most rooms of a group drawn away from its exits that a rule moves back",
+   "raised_reach": "L-4: how far apart, in cells, the ends of a way up or down on one level may stand and be left to the raised rooms",
+   "storey_levels": "L-10: how many levels up or down a storey that cannot be stacked is looked for a free place"
+  }
+ },
+ "words": {
+  "ids": "S-*, L-*, E-*",
+  "tower_hint": [
+   "tower",
+   "towers",
+   "lighthouse",
+   "spire",
+   "turret",
+   "watchtower",
+   "belfry",
+   "minaret",
+   "steeple"
+  ],
+  "tree": [
+   "trees?",
+   "branch(?:es)?",
+   "treetops?",
+   "canopy",
+   "boughs?",
+   "trunk",
+   "talan",
+   "flets?",
+   "mallorn",
+   "oak",
+   "beech",
+   "pine"
+  ],
+  "cliff": [
+   "cliffs?",
+   "scarp",
+   "escarpment",
+   "crag",
+   "precipice",
+   "ledge",
+   "rock face",
+   "bluff",
+   "ravine",
+   "gorge"
+  ],
+  "maze_name": [
+   "lost",
+   "maze",
+   "labyrinth",
+   "shifting",
+   "confusing",
+   "bewildering"
+  ],
+  "front": [
+   "gates?",
+   "entrance",
+   "door",
+   "doorway",
+   "outside",
+   "before",
+   "base of",
+   "foot of",
+   "mouth",
+   "threshold",
+   "porch",
+   "front"
+  ],
+  "proper_of": "\\b(?:gates?|walls?|entrance|doors?|doorway|outskirts|edge|streets?|centre|center|square) (?:of|to|into) (?:the )?([A-Z][\\w'-]+(?: [A-Z][\\w'-]+)*)",
+  "roadish": [
+   "road",
+   "trail",
+   "path",
+   "track",
+   "lane",
+   "way",
+   "street",
+   "bridge",
+   "ford",
+   "crossing",
+   "passage"
+  ],
+  "camp": [
+   "camps?",
+   "encampment",
+   "outpost",
+   "fort",
+   "fortress",
+   "stockade",
+   "palisade",
+   "bivouac",
+   "garrison",
+   "keep",
+   "hold",
+   "halls?"
+  ],
+  "town": [
+   "city",
+   "town",
+   "market"
+  ],
+  "village": [
+   "village",
+   "hamlet",
+   "row",
+   "homestead",
+   "farms?"
+  ],
+  "stacked": "\\b(tree|trees|treetop|treehouse|branch|branches|bough|boughs|flet|talan|platform|canopy|trunk|limb|limbs|nest|web|webs|mallorn|crown|loft|attic|roof|rooftop|tower|turret|wall|walls|battlement|battlements|rampart|parapet|cellar|basement|crypt|well|pit|hole|burrow|underwater|beneath|under|bottom|lake|pool)\\b",
+  "bank": "\\b(north|south|east|west)(?:ern)?\\s+(?:bank|side|shore)\\b",
+  "way": "\\b(?:stairs?|stairway|staircase|steps|path|trail|track|slope|ramp|ladder|climb\\w*|scramble|cut into)\\b",
+  "roofed": [
+   "tunnels?",
+   "caverns?",
+   "caves?",
+   "underground",
+   "ceilings?",
+   "carved (?:out of|from|into)(?! (?:the |a |an |its )?(?:[a-z]+ )?(?:road|roads|wood|woodwork|wooden|bark|trees?|doors?|oak|city wall|figures?|statues?|lintel|beams?|posts?))",
+   "hewn(?![^.]{0,30}\\b(?:oak|wood|wooden|timber|logs?|pine|beech|ash|planks?)\\b)",
+   "(?<!michel |little )delvings?",
+   "rock walls?",
+   "walls? of (?:solid |living |bare )?(?:rock|stone)",
+   "stalactites?",
+   "vaulted"
+  ],
+  "under_rock": [
+   "tunnels?",
+   "caverns?",
+   "caves?(?![- ]?bears?\\b)",
+   "underground",
+   "carved (?:out of|from|into)(?! (?:the |a |an |its )?(?:[a-z]+ )?(?:road|roads|wood|woodwork|wooden|bark|trees?|doors?|oak|city wall|figures?|statues?|lintel|beams?|posts?))",
+   "hewn(?![^.]{0,30}\\b(?:oak|wood|wooden|timber|logs?|pine|beech|ash|planks?)\\b)",
+   "(?<!michel |little )delvings?",
+   "rock walls?",
+   "walls? of (?:solid |living |bare )?(?:rock|stone)",
+   "stalactites?"
+  ],
+  "sunless": [
+   "underground",
+   "subterranean",
+   "beneath the (?:earth|mountains?|ground)",
+   "under the (?:earth|mountains?|ground)"
+  ],
+  "open_way": [
+   "street",
+   "road",
+   "way",
+   "lane",
+   "alley",
+   "avenue",
+   "square",
+   "bridge",
+   "ship",
+   "deck",
+   "foredeck",
+   "aftdeck",
+   "arcade",
+   "colonnade",
+   "portico",
+   "cloister",
+   "walkway",
+   "causeway"
+  ],
+  "building": [
+   "inn",
+   "tavern",
+   "stables?",
+   "house",
+   "hall",
+   "shop",
+   "station",
+   "room",
+   "chamber",
+   "hut",
+   "cabin",
+   "tower",
+   "temple",
+   "guild",
+   "office",
+   "store"
+  ],
+  "open_way_words": [
+   "arcade",
+   "colonnade",
+   "portico",
+   "cloister",
+   "covered (?:way|walk|walkway|street|road|bridge|passage|market)",
+   "on (?:the|this) (?:deck|bridge)",
+   "the deck of"
+  ],
+  "building_look": [
+   "house",
+   "home",
+   "manor",
+   "lodge",
+   "dwelling",
+   "halls?",
+   "hallway",
+   "temple",
+   "chapel",
+   "condo",
+   "condominium",
+   "inn",
+   "tavern"
+  ],
+  "kinds": [
+   [
+    "dark tower",
+    "\\b(?:dark|black|evil|shadowy|sinister) (?:tower|spire|keep|fortress)\\b"
+   ],
+   [
+    "tower",
+    [
+     "tower",
+     "lighthouse",
+     "spire",
+     "turret",
+     "watchtower",
+     "belfry",
+     "minaret",
+     "steeple"
+    ]
+   ],
+   [
+    "gate",
+    [
+     "gates?",
+     "gateway",
+     "gatehouse",
+     "portcullis",
+     "palisade",
+     "town walls?",
+     "city walls?",
+     "drawbridge"
+    ]
+   ],
+   [
+    "keep",
+    [
+     "keep",
+     "castle",
+     "fortress",
+     "fort",
+     "citadel",
+     "stronghold",
+     "bastion",
+     "battlements?",
+     "ramparts?",
+     "palace"
+    ]
+   ],
+   [
+    "temple",
+    [
+     "temple",
+     "shrine",
+     "chapel",
+     "sanctuary",
+     "altar"
+    ]
+   ],
+   [
+    "barrow",
+    [
+     "barrows?",
+     "tombs?",
+     "crypts?",
+     "cairns?",
+     "mausoleum",
+     "sepulchre",
+     "catacombs?",
+     "grave",
+     "burial"
+    ]
+   ],
+   [
+    "mine",
+    [
+     "mines?",
+     "mine shaft",
+     "mining",
+     "miners?",
+     "ore",
+     "lode",
+     "quarry",
+     "excavation"
+    ]
+   ],
+   [
+    "cave",
+    [
+     "caves?",
+     "caverns?",
+     "grotto",
+     "tunnels?",
+     "burrow",
+     "den",
+     "lair",
+     "warrens?",
+     "underground"
+    ]
+   ],
+   [
+    "inn",
+    [
+     "inn",
+     "tavern",
+     "pub",
+     "alehouse",
+     "taproom",
+     "common room"
+    ]
+   ],
+   [
+    "hut",
+    [
+     "hut",
+     "huts",
+     "cottage",
+     "hovel",
+     "shack",
+     "cabin",
+     "shed",
+     "lean-to",
+     "shanty",
+     "hermitage"
+    ]
+   ],
+   [
+    "house",
+    [
+     "hobbit[ -]holes?",
+     "house",
+     "home",
+     "farmhouse",
+     "smial",
+     "hall",
+     "manor",
+     "lodge",
+     "dwelling",
+     "shop",
+     "store",
+     "barn",
+     "stable",
+     "mill",
+     "workshop",
+     "bakery",
+     "smithy",
+     "forge"
+    ]
+   ],
+   [
+    "stair",
+    [
+     "stairs?",
+     "stairway",
+     "staircase",
+     "stairwell",
+     "steps",
+     "flight"
+    ]
+   ],
+   [
+    "shaft",
+    [
+     "shaft",
+     "chimney",
+     "pit",
+     "well(?!-)",
+     "hole",
+     "chute",
+     "ladder",
+     "rope",
+     "trapdoor"
+    ]
+   ]
+  ],
+  "why": {
+   "tower_hint": "S-5: words of a room that hint at a tower",
+   "tree": "S-5: tree words, for a climb that is not a building",
+   "cliff": "S-5: cliff words",
+   "maze_name": "S-4: maze words in a room's name",
+   "front": "S-13: entrance words",
+   "proper_of": "S-14: \"Gates of Tharbad\": the proper name after the gate word (one pattern, not alternatives)",
+   "roadish": "S-*: words of a road",
+   "camp": "S-15: names that keep a place's gate",
+   "town": "S-15: names that say town",
+   "village": "S-15: names that say village",
+   "stacked": "L-4: names of a room that stands over or under the way it is reached by (one pattern with a group)",
+   "bank": "L-2: a bank or side named by the compass (one pattern)",
+   "way": "L-2: a sentence about a way between a river and its bridge (one pattern)",
+   "roofed": "S-*, E-*: the sky rule's words that say a room is roofed",
+   "under_rock": "S-*, E-*: the sky rule's words that put a room under rock",
+   "sunless": "S-*, E-*: the sky rule's words for a room the sun does not reach",
+   "open_way": "S-7: names of a way rather than a room (a street, a bridge, a deck)",
+   "building": "S-7: names that are a building's however they go on",
+   "open_way_words": "S-7: words of a room that say it is an open way under a roof",
+   "building_look": "S-15 (FIX.64b): names that make a space drawn as its door a building (a house, a tower) when its rooms are roofed",
+   "kinds": "S-15: the kinds of place a portal can be, each with the words that say it, in the order ties are broken"
+  }
+ }
+}
